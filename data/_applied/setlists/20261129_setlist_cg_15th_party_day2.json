@@ -1,0 +1,524 @@
+{
+ "title": "公演 sh_シンデレラガールズ_15周年_大型イベント_2 のセットリスト追加",
+ "author": "Claude",
+ "source": "https://idolmaster-official.jp/news/01_20088.html / DJ 曲目: オーナー提供の参加者の投稿",
+ "note": "出典: 公式ニュース (DAY2 告知内容まとめ) の「セットリスト」画像 (全 24 曲)。歌唱者は声優名表記なので 01_20427 の出演キャスト一覧でアイドル名に置き換えた。THE IDOLM@STER CINDERELLA GIRLS (FABULOUS-Party/MIRACLE-Party) 表記は各パートの出演者。11・22 のシンデレラNo.1 はゲスト参加を notes に記載。DJ パート (FABULOUS: TAKU INOUE 9 曲 / MIRACLE: DJ KOO 12 曲) は公式画像に曲目が無く、オーナー提供の参加者の投稿から各パートの頭に kind=playback で入れた。",
+ "show_id": "sh_シンデレラガールズ_15周年_大型イベント_2",
+ "all_performers": [
+  "cg_渋谷凛",
+  "cg_白雪千夜",
+  "cg_二宮飛鳥",
+  "cg_多田李衣菜",
+  "cg_速水奏",
+  "cg_桐生つかさ",
+  "cg_松永涼",
+  "cg_三船美優",
+  "cg_神谷奈緒",
+  "cg_大和亜季",
+  "cg_南条光",
+  "cg_星輝子",
+  "cg_木村夏樹",
+  "cg_関裕美",
+  "cg_西園寺琴歌",
+  "cg_辻野あかり",
+  "cg_安部菜々",
+  "cg_森久保乃々",
+  "cg_望月聖",
+  "cg_北条加蓮",
+  "cg_喜多見柚",
+  "cg_村上巴",
+  "cg_向井拓海",
+  "cg_喜多日菜子",
+  "cg_イヴ_サンタクロース"
+ ],
+ "songs": [
+  {
+   "position": 1,
+   "song_id": "cg_hotel_moonside",
+   "section": "FABULOUS-Party DJ",
+   "performers": [],
+   "kind": "playback",
+   "unit_name": "DJ TAKU INOUE",
+   "notes": "DJ（TAKU INOUE）・ダンサブル"
+  },
+  {
+   "position": 2,
+   "song_id": "765as_ダンスダンスダンス",
+   "section": "FABULOUS-Party DJ",
+   "performers": [],
+   "kind": "playback",
+   "unit_name": "DJ TAKU INOUE",
+   "notes": "DJ（TAKU INOUE）・高垣楓ソロ"
+  },
+  {
+   "position": 3,
+   "song_id": "cg_radio_happy",
+   "section": "FABULOUS-Party DJ",
+   "performers": [],
+   "kind": "playback",
+   "unit_name": "DJ TAKU INOUE",
+   "notes": "DJ（TAKU INOUE）"
+  },
+  {
+   "position": 4,
+   "song_id": "cg_ミラーボールラブ",
+   "section": "FABULOUS-Party DJ",
+   "performers": [],
+   "kind": "playback",
+   "unit_name": "DJ TAKU INOUE",
+   "notes": "DJ（TAKU INOUE）"
+  },
+  {
+   "position": 5,
+   "song_id": "cg_tulip_-taku_inoue_remix-",
+   "section": "FABULOUS-Party DJ",
+   "performers": [],
+   "kind": "playback",
+   "unit_name": "DJ TAKU INOUE",
+   "notes": "DJ（TAKU INOUE）"
+  },
+  {
+   "position": 6,
+   "song_id": "cg_秘密のトワレ",
+   "section": "FABULOUS-Party DJ",
+   "performers": [],
+   "kind": "playback",
+   "unit_name": "DJ TAKU INOUE",
+   "notes": "DJ（TAKU INOUE）"
+  },
+  {
+   "position": 7,
+   "song_id": "cg_クレイジークレイジー",
+   "section": "FABULOUS-Party DJ",
+   "performers": [],
+   "kind": "playback",
+   "unit_name": "DJ TAKU INOUE",
+   "notes": "DJ（TAKU INOUE）"
+  },
+  {
+   "position": 8,
+   "song_id": "cg_さよならアンドロメダ",
+   "section": "FABULOUS-Party DJ",
+   "performers": [],
+   "kind": "playback",
+   "unit_name": "DJ TAKU INOUE",
+   "notes": "DJ（TAKU INOUE）"
+  },
+  {
+   "position": 9,
+   "song_id": "cg_ゴキゲンparty_night",
+   "section": "FABULOUS-Party DJ",
+   "performers": [],
+   "kind": "playback",
+   "unit_name": "DJ TAKU INOUE",
+   "notes": "DJ（TAKU INOUE）"
+  },
+  {
+   "position": 10,
+   "song_id": "cg_nation_blue",
+   "section": "FABULOUS-Party",
+   "performers": [
+    "cg_渋谷凛",
+    "cg_白雪千夜",
+    "cg_二宮飛鳥",
+    "cg_多田李衣菜",
+    "cg_速水奏",
+    "cg_桐生つかさ",
+    "cg_松永涼",
+    "cg_三船美優",
+    "cg_神谷奈緒",
+    "cg_大和亜季",
+    "cg_南条光",
+    "cg_星輝子",
+    "cg_木村夏樹"
+   ],
+   "unit_name": "THE IDOLM@STER CINDERELLA GIRLS (FABULOUS-Party)"
+  },
+  {
+   "position": 11,
+   "song_id": "cg_starry_night",
+   "section": "FABULOUS-Party",
+   "performers": [
+    "cg_松永涼",
+    "cg_三船美優",
+    "cg_大和亜季",
+    "cg_星輝子",
+    "cg_木村夏樹"
+   ]
+  },
+  {
+   "position": 12,
+   "song_id": "cg_ストリートランウェイ",
+   "section": "FABULOUS-Party",
+   "performers": [
+    "cg_多田李衣菜",
+    "cg_二宮飛鳥",
+    "cg_渋谷凛",
+    "cg_桐生つかさ",
+    "cg_神谷奈緒"
+   ]
+  },
+  {
+   "position": 13,
+   "song_id": "cg_cookiedough",
+   "section": "FABULOUS-Party",
+   "performers": [
+    "cg_三船美優",
+    "cg_大和亜季",
+    "cg_速水奏"
+   ]
+  },
+  {
+   "position": 14,
+   "song_id": "cg_咲いてjewel",
+   "section": "FABULOUS-Party",
+   "performers": [
+    "cg_二宮飛鳥",
+    "cg_渋谷凛",
+    "cg_松永涼",
+    "cg_南条光"
+   ]
+  },
+  {
+   "position": 15,
+   "song_id": "cg_rose_禁じられた愛",
+   "section": "FABULOUS-Party",
+   "performers": [
+    "cg_桐生つかさ",
+    "cg_木村夏樹",
+    "cg_白雪千夜"
+   ]
+  },
+  {
+   "position": 16,
+   "song_id": "cg_星環世界",
+   "section": "FABULOUS-Party",
+   "performers": [
+    "cg_速水奏",
+    "cg_多田李衣菜",
+    "cg_神谷奈緒"
+   ]
+  },
+  {
+   "position": 17,
+   "song_id": "cg_nornotes_of_revolution革命についての覚書",
+   "section": "FABULOUS-Party",
+   "performers": [
+    "cg_星輝子",
+    "cg_渋谷凛",
+    "cg_白雪千夜",
+    "cg_松永涼"
+   ]
+  },
+  {
+   "position": 18,
+   "song_id": "cg_just_us_justice",
+   "section": "FABULOUS-Party",
+   "performers": [
+    "cg_南条光",
+    "cg_二宮飛鳥",
+    "cg_三船美優",
+    "cg_神谷奈緒",
+    "cg_大和亜季"
+   ]
+  },
+  {
+   "position": 19,
+   "song_id": "cg_unlock_starbeat",
+   "section": "FABULOUS-Party",
+   "performers": [
+    "cg_星輝子",
+    "cg_白雪千夜",
+    "cg_多田李衣菜",
+    "cg_速水奏",
+    "cg_桐生つかさ",
+    "cg_南条光",
+    "cg_木村夏樹"
+   ]
+  },
+  {
+   "position": 20,
+   "song_id": "cg_シンデレラno1",
+   "section": "FABULOUS-Party",
+   "performers": [
+    "cg_渋谷凛",
+    "cg_白雪千夜",
+    "cg_二宮飛鳥",
+    "cg_多田李衣菜",
+    "cg_速水奏",
+    "cg_桐生つかさ",
+    "cg_松永涼",
+    "cg_三船美優",
+    "cg_神谷奈緒",
+    "cg_大和亜季",
+    "cg_南条光",
+    "cg_星輝子",
+    "cg_木村夏樹"
+   ],
+   "unit_name": "THE IDOLM@STER CINDERELLA GIRLS (FABULOUS-Party)",
+   "notes": "with たくみ靖明"
+  },
+  {
+   "position": 21,
+   "song_id": "cg_yes_party_time",
+   "section": "MIRACLE-Party DJ",
+   "performers": [],
+   "kind": "playback",
+   "unit_name": "DJ KOO",
+   "notes": "DJ（DJ KOO）"
+  },
+  {
+   "position": 22,
+   "song_id": "cg_brand_new",
+   "section": "MIRACLE-Party DJ",
+   "performers": [],
+   "kind": "playback",
+   "unit_name": "DJ KOO",
+   "notes": "DJ（DJ KOO）"
+  },
+  {
+   "position": 23,
+   "song_id": "cg_ダンシングデッド",
+   "section": "MIRACLE-Party DJ",
+   "performers": [],
+   "kind": "playback",
+   "unit_name": "DJ KOO",
+   "notes": "DJ（DJ KOO）"
+  },
+  {
+   "position": 24,
+   "song_id": "cg_nightwear",
+   "section": "MIRACLE-Party DJ",
+   "performers": [],
+   "kind": "playback",
+   "unit_name": "DJ KOO",
+   "notes": "DJ（DJ KOO）"
+  },
+  {
+   "position": 25,
+   "song_id": "cg_レッドソール",
+   "section": "MIRACLE-Party DJ",
+   "performers": [],
+   "kind": "playback",
+   "unit_name": "DJ KOO",
+   "notes": "DJ（DJ KOO）"
+  },
+  {
+   "position": 26,
+   "song_id": "cg_nswer",
+   "section": "MIRACLE-Party DJ",
+   "performers": [],
+   "kind": "playback",
+   "unit_name": "DJ KOO",
+   "notes": "DJ（DJ KOO）"
+  },
+  {
+   "position": 27,
+   "song_id": "cg_星環世界",
+   "section": "MIRACLE-Party DJ",
+   "performers": [],
+   "kind": "playback",
+   "unit_name": "DJ KOO",
+   "notes": "DJ（DJ KOO）"
+  },
+  {
+   "position": 28,
+   "song_id": "cg_バベル",
+   "section": "MIRACLE-Party DJ",
+   "performers": [],
+   "kind": "playback",
+   "unit_name": "DJ KOO",
+   "notes": "DJ（DJ KOO）"
+  },
+  {
+   "position": 29,
+   "song_id": "cg_cant_stop",
+   "section": "MIRACLE-Party DJ",
+   "performers": [],
+   "kind": "playback",
+   "unit_name": "DJ KOO",
+   "notes": "DJ（DJ KOO）"
+  },
+  {
+   "position": 30,
+   "song_id": "cg_sunhighgold",
+   "section": "MIRACLE-Party DJ",
+   "performers": [],
+   "kind": "playback",
+   "unit_name": "DJ KOO",
+   "notes": "DJ（DJ KOO）"
+  },
+  {
+   "position": 31,
+   "song_id": "cg_無重力シャトル",
+   "section": "MIRACLE-Party DJ",
+   "performers": [],
+   "kind": "playback",
+   "unit_name": "DJ KOO",
+   "notes": "DJ（DJ KOO）"
+  },
+  {
+   "position": 32,
+   "song_id": "other_survivaldance〜nonocrymore〜",
+   "section": "MIRACLE-Party DJ",
+   "performers": [],
+   "kind": "playback",
+   "unit_name": "DJ KOO",
+   "notes": "DJ（DJ KOO）"
+  },
+  {
+   "position": 33,
+   "song_id": "cg_お願いシンデレラ",
+   "section": "MIRACLE-Party",
+   "performers": [
+    "cg_関裕美",
+    "cg_西園寺琴歌",
+    "cg_辻野あかり",
+    "cg_安部菜々",
+    "cg_森久保乃々",
+    "cg_望月聖",
+    "cg_北条加蓮",
+    "cg_喜多見柚",
+    "cg_村上巴",
+    "cg_向井拓海",
+    "cg_喜多日菜子",
+    "cg_イヴ_サンタクロース"
+   ],
+   "unit_name": "THE IDOLM@STER CINDERELLA GIRLS (MIRACLE-Party)"
+  },
+  {
+   "position": 34,
+   "song_id": "cg_take_metake_you",
+   "section": "MIRACLE-Party",
+   "performers": [
+    "cg_森久保乃々",
+    "cg_安部菜々",
+    "cg_西園寺琴歌",
+    "cg_向井拓海",
+    "cg_喜多日菜子"
+   ]
+  },
+  {
+   "position": 35,
+   "song_id": "cg_恋が咲く季節",
+   "section": "MIRACLE-Party",
+   "performers": [
+    "cg_喜多見柚",
+    "cg_村上巴",
+    "cg_関裕美"
+   ]
+  },
+  {
+   "position": 36,
+   "song_id": "cg_winter_and_window",
+   "section": "MIRACLE-Party",
+   "performers": [
+    "cg_イヴ_サンタクロース",
+    "cg_望月聖",
+    "cg_喜多見柚",
+    "cg_喜多日菜子"
+   ]
+  },
+  {
+   "position": 37,
+   "song_id": "cg_never_ends",
+   "section": "MIRACLE-Party",
+   "performers": [
+    "cg_北条加蓮",
+    "cg_関裕美",
+    "cg_辻野あかり"
+   ]
+  },
+  {
+   "position": 38,
+   "song_id": "cg_absolute_nine",
+   "section": "MIRACLE-Party",
+   "performers": [
+    "cg_向井拓海",
+    "cg_西園寺琴歌",
+    "cg_森久保乃々",
+    "cg_望月聖",
+    "cg_村上巴"
+   ]
+  },
+  {
+   "position": 39,
+   "song_id": "cg_trust_me",
+   "section": "MIRACLE-Party",
+   "performers": [
+    "cg_安部菜々",
+    "cg_北条加蓮",
+    "cg_喜多日菜子",
+    "cg_辻野あかり",
+    "cg_イヴ_サンタクロース"
+   ]
+  },
+  {
+   "position": 40,
+   "song_id": "cg_lets_sail_away",
+   "section": "MIRACLE-Party",
+   "performers": [
+    "cg_西園寺琴歌",
+    "cg_関裕美",
+    "cg_森久保乃々"
+   ]
+  },
+  {
+   "position": 41,
+   "song_id": "cg_brand_new",
+   "section": "MIRACLE-Party",
+   "performers": [
+    "cg_辻野あかり",
+    "cg_望月聖",
+    "cg_イヴ_サンタクロース"
+   ]
+  },
+  {
+   "position": 42,
+   "song_id": "cg_輝く世界の魔法",
+   "section": "MIRACLE-Party",
+   "performers": [
+    "cg_安部菜々",
+    "cg_北条加蓮",
+    "cg_喜多見柚",
+    "cg_村上巴",
+    "cg_向井拓海"
+   ]
+  },
+  {
+   "position": 43,
+   "song_id": "cg_シンデレラno1",
+   "section": "MIRACLE-Party",
+   "performers": [
+    "cg_関裕美",
+    "cg_西園寺琴歌",
+    "cg_辻野あかり",
+    "cg_安部菜々",
+    "cg_森久保乃々",
+    "cg_望月聖",
+    "cg_北条加蓮",
+    "cg_喜多見柚",
+    "cg_村上巴",
+    "cg_向井拓海",
+    "cg_喜多日菜子",
+    "cg_イヴ_サンタクロース"
+   ],
+   "unit_name": "THE IDOLM@STER CINDERELLA GIRLS (MIRACLE-Party)",
+   "notes": "with 佐藤利奈"
+  },
+  {
+   "position": 44,
+   "song_id": "cg_クロスオーバー",
+   "section": "FABULOUS-Party & MIRACLE-Party",
+   "performers": "all",
+   "unit_name": "THE IDOLM@STER CINDERELLA GIRLS"
+  },
+  {
+   "position": 45,
+   "song_id": "cg_hourglass",
+   "section": "FABULOUS-Party & MIRACLE-Party",
+   "performers": "all",
+   "unit_name": "THE IDOLM@STER CINDERELLA GIRLS"
+  }
+ ]
+}
