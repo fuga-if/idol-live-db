@@ -89,6 +89,10 @@ struct SetlistRow: Codable, FetchableRecord, Identifiable, Sendable {
     var section: String?
     var notes: String?
     var unitName: String?
+    /// 行の種類 (setlist_items.kind)。nil = 歌った披露。
+    var kind: String? = nil
+    /// 出演者が歌った行か (コアが決める)。曲数はこれが真の行だけ数える。
+    var isSung: Bool = true
     var songId: String
     var songTitle: String
     var appleMusicId: String?
@@ -97,7 +101,8 @@ struct SetlistRow: Codable, FetchableRecord, Identifiable, Sendable {
     var songBrandId: String?
 
     enum CodingKeys: String, CodingKey {
-        case id, position, section, notes
+        case id, position, section, notes, kind
+        case isSung = "is_sung"
         case unitName = "unit_name"
         case songId = "song_id"
         case songTitle = "song_title"

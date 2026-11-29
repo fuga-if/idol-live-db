@@ -478,7 +478,7 @@ fn show_page() -> ShowPage {
                     // 原唱者 2 人のうち 1 人だけが歌う行 (オリメン一部・いたのに歌わなかった人付き)。
                     SetlistRow {
                         id: "si_1".to_string(),
-                        number: 1,
+                        number: Some(1),
                         notes: Some("M@STER VERSION".to_string()),
                         unit_label: Some("765MILLION ALLSTARS".to_string()),
                         song: song_sample(),
@@ -509,7 +509,7 @@ fn show_page() -> ShowPage {
                     // 歌唱メンバーが記録されていない行 (実データに多い)。
                     SetlistRow {
                         id: "si_2".to_string(),
-                        number: 2,
+                        number: Some(2),
                         notes: Some("映像のみ".to_string()),
                         unit_label: None,
                         song: song_no_artwork(),
@@ -534,7 +534,7 @@ fn show_page() -> ShowPage {
                 label: Some("アンコール".to_string()),
                 rows: vec![SetlistRow {
                     id: "si_3".to_string(),
-                    number: 3,
+                    number: Some(3),
                     notes: None,
                     unit_label: None,
                     song: song_sample(),

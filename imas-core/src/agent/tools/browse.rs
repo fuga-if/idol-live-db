@@ -389,7 +389,7 @@ pub(super) fn show_header(snap: &Snapshot, show_index: u32) -> Value {
     o.put("event_name", json!(event.name));
     o.put("date", json!(show.date));
     o.opt("venue", show.venue.clone());
-    o.put("song_count", json!(snap.setlist_items_by_show[show_index as usize].len()));
+    o.put("song_count", json!(snap.sung_items_by_show(show_index).count()));
     o.value()
 }
 
@@ -1056,7 +1056,7 @@ fn stats(snap: &Snapshot, arguments: &Value) -> Result<Value, ToolError> {
             let total = shows.len();
             // 同数は公演の添字で決定的に (日付順の入力なので、古い方が先に来る)。
             shows.sort_by_key(|&s| {
-                (Reverse(snap.setlist_items_by_show[s as usize].len()), s)
+                (Reverse(snap.sung_items_by_show(s).count()), s)
             });
             shows.truncate(limit as usize);
             let rows = shows

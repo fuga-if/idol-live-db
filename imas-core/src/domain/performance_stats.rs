@@ -56,12 +56,11 @@ pub struct CoOccurIndex {
 
 impl CoOccurIndex {
     pub fn build(snap: &Snapshot) -> Self {
-        let songs_by_show: Vec<Vec<u32>> = snap
-            .setlist_items_by_show
-            .iter()
-            .map(|items| {
+        let songs_by_show: Vec<Vec<u32>> = (0..snap.shows.len() as u32)
+            .map(|show| {
+                // 流れただけの行 (DJ・BGM) は一緒に歌われた曲に数えない。
                 let mut songs: Vec<u32> =
-                    items.iter().map(|&i| snap.setlist_items[i as usize].song).collect();
+                    snap.sung_items_by_show(show).map(|i| snap.setlist_items[i as usize].song).collect();
                 // 1 公演で 2 回演奏されても 1 と数える (アンコール再演で二重計上しない)。
                 songs.sort_unstable();
                 songs.dedup();

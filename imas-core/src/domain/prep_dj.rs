@@ -495,7 +495,7 @@ mod tests {
         let (show, n) = (0..snap.shows.len())
             .map(|s| {
                 let mut seen = HashSet::new();
-                (s, snap.setlist_items_by_show[s].iter().filter(|&&i| seen.insert(snap.setlist_items[i as usize].song)).count())
+                (s, snap.sung_items_by_show(s as u32).filter(|&i| seen.insert(snap.setlist_items[i as usize].song)).count())
             })
             .max_by_key(|&(_, n)| n)
             .unwrap();

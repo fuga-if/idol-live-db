@@ -14,7 +14,7 @@ use crate::domain::screen_composition::{
 use crate::domain::snapshot::Snapshot;
 use crate::domain::event_grouping::group_events_by_year;
 use crate::domain::setlist_lineup::{row_lineup, LineupSummary, FULL_CAST_LABEL, MISSING_LABEL};
-use crate::domain::setlist_sections::{group_consecutive, section_label};
+use crate::domain::setlist_sections::{group_consecutive, section_label, track_number};
 use crate::domain::show_naming::show_identity;
 use crate::domain::song_detail_queries::FIRST_PERFORMANCE_LABEL;
 use crate::domain::detail_tabs as detail_tabs_rule;
@@ -270,7 +270,9 @@ pub fn show_page(ctx: &Ctx, show_id: &str) -> Option<ShowPage> {
     let cast_ids = detail::show_cast_with_performers(ctx.snap, show_id);
     let cast: BTreeSet<&str> = cast_ids.iter().map(String::as_str).collect();
     let rows = setlist_rows(ctx, show_id, &cast);
-    let setlist_count = rows.len() as u32;
+    // 曲数は歌われた行だけ (公演カードの setlist_len と同じ数)。
+    let setlist_count = ctx.setlist_len(show_id);
+    let setlist_is_empty = rows.is_empty();
     let setlist_sections = group_consecutive(rows)
         .into_iter()
         .map(|(label, rows)| SetlistSection { label, rows })
@@ -315,7 +317,7 @@ pub fn show_page(ctx: &Ctx, show_id: &str) -> Option<ShowPage> {
     let forecast = ctx
         .forecasts
         .get(show_id)
-        .filter(|_| setlist_count == 0 && is_upcoming(ctx, Some(&show.date)))
+        .filter(|_| setlist_is_empty && is_upcoming(ctx, Some(&show.date)))
         .map(|f| ShowForecast {
             title: content::FORECAST_TITLE.to_string(),
             lede: content::forecast_lede(f.training_show_count),
@@ -350,7 +352,7 @@ pub fn show_page(ctx: &Ctx, show_id: &str) -> Option<ShowPage> {
         fact_rows: show_fact_rows(&show, venue.as_ref()),
         stat_tiles: show_stat_tiles(setlist_count, cast_ids.len() as u32),
         setlist_sections,
-        setlist_empty: content::empty_text(setlist_count == 0, content::EMPTY_SETLIST, Some(content::EMPTY_SETLIST_BODY)),
+        setlist_empty: content::empty_text(setlist_is_empty, content::EMPTY_SETLIST, Some(content::EMPTY_SETLIST_BODY)),
         costumes,
         forecast,
         cast: cast_ids.iter().filter_map(|id| ctx.idol_ref(id)).collect(),
@@ -398,13 +400,16 @@ fn setlist_rows(
     entries
         .iter()
         .zip(item_indices)
-        .enumerate()
-        .filter_map(|(n, (e, &item))| {
+        .filter_map(|(e, &item)| {
             let performers = performers.get(&e.id).map(Vec::as_slice).unwrap_or_default();
             let performer_ids: BTreeSet<&str> =
                 performers.iter().map(|p| p.idol_id.as_str()).collect();
+            // DJ・BGM などで流れただけの行は誰も歌っていないので、オリメンの札を付けない
+            // (アプリの setlist_row_meta と同じ規則)。
+            let sung = ctx.snap.setlist_items[item as usize].is_sung();
             let original_ids: Vec<&str> = originals
                 .get(&e.song_id)
+                .filter(|_| sung)
                 .map(|ids| ids.iter().map(String::as_str).collect())
                 .unwrap_or_default();
             // 「全員」の札とオリメンの札は 1 回で決まる (出演者 ∪ 歌唱メンバーで見る。アプリと同じ規則)。
@@ -413,8 +418,8 @@ fn setlist_rows(
             let debuts = new_performer_debuts(ctx.snap, item);
             let row = SetlistRow {
                 id: e.id.clone(),
-                // entries は position 昇順なので、添字がそのまま「何曲目か」になる。
-                number: n as u32 + 1,
+                // 番号は歌われた行だけに振る (流れただけの行は None)。規則は setlist_sections::track_number。
+                number: sung.then(|| track_number(ctx.snap, item) as u32),
                 notes: e.notes.clone(),
                 unit_label: e.unit_name.clone(),
                 song: ctx.song_ref(&e.song_id)?,

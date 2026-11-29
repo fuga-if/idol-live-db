@@ -111,7 +111,7 @@ const next = siblings[position + 1] ?? null;
           {show.setlistSections.map((section) => (
             <Fragment>
               {section.label && <h3 class="setlist__section">{section.label}</h3>}
-              <ol class="setlist__rows" start={section.rows[0]?.number} aria-label={section.label ?? undefined}>
+              <ol class="setlist__rows" start={section.rows.find((r) => r.number !== null)?.number ?? undefined} aria-label={section.label ?? undefined}>
                 {section.rows.map((row) => (
                   <SetlistRow row={row} />
                 ))}

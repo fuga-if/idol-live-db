@@ -206,6 +206,8 @@ enum CoreRecordMapping {
             section: record.section,
             notes: record.notes,
             unitName: record.unitName,
+            kind: record.kind,
+            isSung: record.isSung,
             songId: record.songId,
             songTitle: record.songTitle,
             appleMusicId: record.appleMusicId,

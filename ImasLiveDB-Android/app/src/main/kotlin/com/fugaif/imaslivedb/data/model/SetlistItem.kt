@@ -33,5 +33,9 @@ data class SetlistItem(
     val notes: String?,
 
     @ColumnInfo(name = "unit_name")
-    val unitName: String?
+    val unitName: String?,
+
+    /** 行の種類。null = 歌った披露、"playback" = DJ・BGM などで流れただけ (披露に数えない。規則はコア `SetlistItem::is_sung`)。 */
+    @ColumnInfo(name = "kind")
+    val kind: String? = null
 )

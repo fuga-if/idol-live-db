@@ -272,6 +272,8 @@ extension AppDatabase {
             WHERE e.kind IN (\(Self.realLiveKinds))
             AND COALESCE(sh.performer_type, '') NOT IN (\(Self.excludedPerformerTypes))
             AND COALESCE(sh.venue_mode, '') NOT IN (\(Self.excludedVenueModes))
+            -- DJ・BGM などで流れただけの行は聴いても回収にならない (コアの SetlistItem::is_sung と同じ)。
+            AND COALESCE(TRIM(si.kind), '') = ''
             AND (
                 sh.id IN (\(Self.attendedIdsSubquery(.show, attendedTypeCondition)))
                 OR sh.event_id IN (\(Self.attendedIdsSubquery(.event, attendedTypeCondition)))

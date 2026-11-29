@@ -471,7 +471,8 @@ object SyncMappers {
         rows.filterIsInstance<CkRow.SetlistItem>().map { (row) ->
             SetlistItem(
                 row.id, row.showId, row.songId, row.position.toInt(),
-                row.section.emptyToNull(), row.notes.emptyToNull(), row.unitName.emptyToNull()
+                row.section.emptyToNull(), row.notes.emptyToNull(), row.unitName.emptyToNull(),
+                row.kind.emptyToNull()
             )
         }
 

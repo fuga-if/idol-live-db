@@ -52,7 +52,8 @@ pub(crate) fn bundle_conn() -> Connection {
              JOIN songs so ON so.id = si.song_id
              JOIN idols i ON i.id = sp.idol_id
              WHERE IFNULL(sh.performer_type, '') <> 'screening'
-               AND IFNULL(sh.venue_mode, '') <> 'online';",
+               AND IFNULL(sh.venue_mode, '') <> 'online'
+               AND COALESCE(TRIM(si.kind), '') = '';",
     )
     .expect("song_artists の一時ビューを作れる");
     conn

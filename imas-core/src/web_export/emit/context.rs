@@ -451,7 +451,7 @@ impl<'a> Ctx<'a> {
         self.snap
             .show_index_by_id
             .get(show_id)
-            .map_or(0, |&s| self.snap.setlist_items_by_show[s as usize].len() as u32)
+            .map_or(0, |&s| self.snap.sung_items_by_show(s).count() as u32)
     }
 
     /// その公演で何曲目か (1 始まり)。分からなければ 0。
@@ -461,11 +461,11 @@ impl<'a> Ctx<'a> {
     /// (`setlist_items_by_show` は position 昇順で前計算済み)。
     pub fn setlist_number(&self, show_id: &str, position: i64) -> u32 {
         let Some(&show) = self.snap.show_index_by_id.get(show_id) else { return 0 };
-        let items = &self.snap.setlist_items_by_show[show as usize];
-        // `setlist_items_by_show` は position 昇順で前計算済みなので二分探索できる。
-        items
-            .binary_search_by_key(&position, |&i| self.snap.setlist_items[i as usize].position)
-            .map_or(0, |i| i as u32 + 1)
+        // 番号は歌われた行だけに振る (流れただけの行は 0 = 分からない扱い)。
+        // 規則は setlist_sections::numbered_setlist。
+        crate::domain::setlist_sections::numbered_setlist(self.snap, show)
+            .find(|&(_, i)| self.snap.setlist_items[i as usize].position == position)
+            .map_or(0, |(rank, _)| rank as u32)
     }
 
     // -----------------------------------------------------------------------

@@ -175,6 +175,7 @@ mod tests {
                 section: None,
                 notes: None,
                 unit_name: None,
+                kind: None,
             })
             .collect();
         build(RawTables {

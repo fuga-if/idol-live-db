@@ -997,12 +997,13 @@ mod real {
         let mut encore = 0usize;
         let mut raw_spellings: Vec<String> = Vec::new();
         for page in show_pages() {
-            let count: u32 = page.setlist_sections.iter().map(|s| s.rows.len() as u32).sum();
+            // 番号は歌われた行だけに振る (DJ・BGM などで流れただけの行は None)。
             let numbers: Vec<u32> = page
                 .setlist_sections
                 .iter()
-                .flat_map(|s| s.rows.iter().map(|r| r.number))
+                .flat_map(|s| s.rows.iter().filter_map(|r| r.number))
                 .collect();
+            let count = numbers.len() as u32;
             assert_eq!(numbers, (1..=count).collect::<Vec<_>>(), "{}", page.path);
             for pair in page.setlist_sections.windows(2) {
                 assert_ne!(pair[0].label, pair[1].label, "{}: 同じ見出しの塊が隣り合っている", page.path);

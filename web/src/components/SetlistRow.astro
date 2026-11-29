@@ -27,12 +27,13 @@ const hasBadges = !!(row.unitLabel || row.isCover || row.lineup || firsts.length
 ---
 
 {/* id は披露履歴 (曲ページ) からの飛び先 (`…/#setlist-N`)。番号は Rust が振ったもの。 */}
-<li class="setlist__row" id={setlistAnchorId(row.number)} data-theme={row.song.themeKey}>
+<li class="setlist__row" id={row.number !== null ? setlistAnchorId(row.number) : undefined} data-theme={row.song.themeKey}>
   {/* 表示する番号は `row.number` (Rust が公演内で 1 から振ったもの)。
       `row.position` は setlist_items 全体を通した並び順の鍵で、表示用ではない。
       描画側で連番を振らないのは、将来「アンコールは別番号」のような規則が
-      入ったときに番号の決め方が 2 実装になるため。 */}
-  <span class="setlist__no num num--small">{row.number}</span>
+      入ったときに番号の決め方が 2 実装になるため。
+      DJ・BGM などで流れただけの行は番号が無い (null) ので空けておく。 */}
+  <span class="setlist__no num num--small">{row.number ?? ""}</span>
   <Artwork title={row.song.name} artworkUrl={row.song.artworkUrl} size="sm" />
   <div class="setlist__main">
     <p class="setlist__head">

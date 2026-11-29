@@ -98,6 +98,11 @@ pub struct SetlistEntryRecord {
     pub section: Option<String>,
     pub notes: Option<String>,
     pub unit_name: Option<String>,
+    /// 行の種類 (`setlist_items.kind`)。NULL = 歌った披露。編集で行を作り直すときに引き継ぐ。
+    pub kind: Option<String>,
+    /// 出演者が歌った行か ([`crate::domain::snapshot::SetlistItem::is_sung`])。
+    /// 曲数を数えるときはこれが真の行だけ数える (DJ・BGM などで流れただけの行は数えない)。
+    pub is_sung: bool,
     pub song_id: String,
     pub song_title: String,
     pub apple_music_id: Option<String>,
@@ -812,6 +817,8 @@ pub fn setlist(snap: &Snapshot, show_id: &str) -> Vec<SetlistEntryRecord> {
                 // 綴りの揺れ (括弧・全角 ＠) はここで畳む。規則は domain::setlist_notes。
                 notes: display_notes(item.notes.as_deref()),
                 unit_name: item.unit_name.clone(),
+                kind: item.kind.clone(),
+                is_sung: item.is_sung(),
                 song_id: song.id.clone(),
                 song_title: song.title.clone(),
                 apple_music_id: song.apple_music_id.clone(),
@@ -1092,9 +1099,10 @@ pub fn event_stats(snap: &Snapshot, event_id: &str) -> EventStatsRecord {
     let mut unique_songs: HashSet<u32> = HashSet::new();
     let mut cast: HashSet<u32> = HashSet::new();
     for &s in shows {
-        let items = &snap.setlist_items_by_show[s as usize];
+        // 流れただけの行 (DJ・BGM) は曲数に数えない。
+        let items: Vec<u32> = snap.sung_items_by_show(s).collect();
         total_songs += items.len() as u32;
-        for &i in items {
+        for &i in &items {
             // COUNT(DISTINCT song_id)
             unique_songs.insert(snap.setlist_items[i as usize].song);
         }
@@ -1749,7 +1757,7 @@ mod tests {
         let mut stmt = db
             .prepare(
                 "SELECT si.id, si.position, si.section, si.notes, si.unit_name,
-                        s.id, s.title, s.apple_music_id, s.artwork_url, s.preview_url, s.brand_id
+                        s.id, s.title, s.apple_music_id, s.artwork_url, s.preview_url, s.brand_id, si.kind
                  FROM setlist_items si JOIN songs s ON si.song_id = s.id
                  WHERE si.show_id = ? ORDER BY si.position",
             )
@@ -1764,6 +1772,8 @@ mod tests {
                         section: r.get(2)?,
                         notes: display_notes(r.get::<_, Option<String>>(3)?.as_deref()),
                         unit_name: r.get(4)?,
+                        kind: r.get(11)?,
+                        is_sung: crate::domain::snapshot::is_sung_kind(r.get::<_, Option<String>>(11)?.as_deref()),
                         song_id: r.get(5)?,
                         song_title: r.get(6)?,
                         apple_music_id: r.get(7)?,
@@ -2148,8 +2158,8 @@ mod tests {
                 "WITH event_shows AS (SELECT id FROM shows WHERE event_id = ?)
                  SELECT
                      (SELECT COUNT(*) FROM event_shows) AS show_count,
-                     (SELECT COUNT(*) FROM setlist_items WHERE show_id IN (SELECT id FROM event_shows)) AS total_songs,
-                     (SELECT COUNT(DISTINCT song_id) FROM setlist_items WHERE show_id IN (SELECT id FROM event_shows)) AS unique_songs,
+                     (SELECT COUNT(*) FROM setlist_items WHERE show_id IN (SELECT id FROM event_shows) AND COALESCE(TRIM(kind), '') = '') AS total_songs,
+                     (SELECT COUNT(DISTINCT song_id) FROM setlist_items WHERE show_id IN (SELECT id FROM event_shows) AND COALESCE(TRIM(kind), '') = '') AS unique_songs,
                      (SELECT COUNT(DISTINCT idol_id) FROM (
                          SELECT idol_id FROM show_cast WHERE show_id IN (SELECT id FROM event_shows)
                          UNION

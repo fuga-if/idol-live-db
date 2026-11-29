@@ -83,14 +83,34 @@ pub fn group_consecutive<K: PartialEq, T>(
 /// その添字がそのまま曲順になる。**この 1 段を呼ぶ側に数えさせない** —
 /// LLM 向けツールの 2 ファイルがそれぞれ `enumerate()` を書いていて、片方だけ
 /// 生の position を出していた時期がある。
+///
+/// 番号が付くのは歌われた行だけ ([`crate::domain::snapshot::SetlistItem::is_sung`])。
+/// DJ・BGM などで流れただけの行は公式のセトリでも番号を振らないので、ここにも出さない。
 pub fn numbered_setlist(
     snap: &crate::domain::snapshot::Snapshot,
     show: u32,
 ) -> impl Iterator<Item = (usize, u32)> + '_ {
-    snap.setlist_items_by_show[show as usize]
-        .iter()
+    snap.sung_items_by_show(show)
         .enumerate()
-        .map(|(rank, &item)| (rank + 1, item))
+        .map(|(rank, item)| (rank + 1, item))
+}
+
+/// 公演のセトリの全行を position 順に、番号つきで返す。番号は [`numbered_setlist`] と同じで、
+/// DJ・BGM などで流れただけの行は番号が無い (`None`)。セトリをそのまま見せる用途
+/// (LLM の get_show) に使う。数える用途は [`numbered_setlist`]。
+pub fn setlist_with_numbers(
+    snap: &crate::domain::snapshot::Snapshot,
+    show: u32,
+) -> impl Iterator<Item = (Option<usize>, u32)> + '_ {
+    let mut rank = 0usize;
+    snap.setlist_items_by_show[show as usize].iter().map(move |&item| {
+        if snap.setlist_items[item as usize].is_sung() {
+            rank += 1;
+            (Some(rank), item)
+        } else {
+            (None, item)
+        }
+    })
 }
 
 /// その披露が、その公演の何曲目か (1 始まり)。

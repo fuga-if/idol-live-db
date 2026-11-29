@@ -23,6 +23,7 @@ use crate::domain::collection_gap::{
     ShowCollectionRecord,
 };
 use crate::domain::performance_gap::{
+    PerformanceGap,
     is_performance, new_performer_debut_label, new_performer_debuts, original_singers,
     performance_gap, row_singers,
 };
@@ -208,19 +209,26 @@ pub fn setlist_row_meta(
                 performers.iter().map(|p| p.idol_id.as_str()).collect();
             let performer_indices: HashSet<u32> =
                 snap.performers_by_item[item as usize].iter().copied().collect();
-            let original_ids: Vec<&str> = snap
-                .song_artists(&song.id, Some("original"))
-                .into_iter()
-                .map(|idol| idol.id.as_str())
-                .collect();
+            // DJ・BGM などで流れただけの行は誰も歌っていない。曲の名義 (ユニット名・原唱者) を
+            // 歌唱者の代わりに出すと「その人たちが歌った」と読めるので、行の名義
+            // (`setlist_items.unit_name`、例: 「DJ ○○」) だけを出し、オリメンの札も付けない。
+            let sung = row.is_sung();
+            let original_ids: Vec<&str> = if sung {
+                snap.song_artists(&song.id, Some("original"))
+                    .into_iter()
+                    .map(|idol| idol.id.as_str())
+                    .collect()
+            } else {
+                Vec::new()
+            };
             let RowLineup { is_full_cast: full_cast, summary } =
                 row_lineup(&original_ids, &performer_ids, &presence);
             let lineup = summary.map(|summary| summary.note());
 
             let label = setlist_performer_label(&SetlistNaming {
                 item_unit_name: row.unit_name.clone(),
-                song_unit_name: song.unit_name.clone(),
-                singer_label: song.singer_label.clone(),
+                song_unit_name: song.unit_name.clone().filter(|_| sung),
+                singer_label: song.singer_label.clone().filter(|_| sung),
                 lineup_unit_names: exact_matching_unit_names(snap, &performer_indices, &active),
                 has_original_artists: !original_ids.is_empty(),
                 is_full_cast: full_cast,
@@ -229,10 +237,11 @@ pub fn setlist_row_meta(
                     .map(|p| detail::performer_display_name(p, mode, is_character_live).joined())
                     .collect(),
             });
-            let gap = performance_gap(snap, item);
-            let mine = collection_gap(snap, item, &attended);
-            // 上映会の行は披露ではないので、世の中から見た軸 (披露・歌唱) を持たない。
+            // 上映会の行と流れただけの行は披露ではないので、世の中から見た軸 (披露・歌唱) を持たない。
             let performance = is_performance(snap, item);
+            // 流れただけの行に performance_gap を当てると、履歴に居ないので「初披露」に化ける。
+            let gap = if sung { performance_gap(snap, item) } else { PerformanceGap::default() };
+            let mine = collection_gap(snap, item, &attended);
             let debuts = new_performer_debuts(snap, item);
             let public = if performance {
                 let singers = original_singers(snap, item);
@@ -284,9 +293,16 @@ pub fn setlist_row_meta(
             });
             // 参加記録を 1 件も付けていない人に「未回収」を並べても情報にならないので、
             // そのときは回収の対象でない催しと同じ扱いにして自分の事実を伏せる。
-            let note_groups =
-                setlist_row_note_groups(display_mode, real_live && has_marks, public, &mine);
-            collection_rows.push((song.id.clone(), mine));
+            // 流れただけの行は回収の対象でないので、回収の段も要約の数にも入れない。
+            let note_groups = setlist_row_note_groups(
+                display_mode,
+                real_live && has_marks && performance,
+                public,
+                &mine,
+            );
+            if performance {
+                collection_rows.push((song.id.clone(), mine));
+            }
 
             SetlistRowMetaRecord {
                 item_id: row.id.clone(),
@@ -655,8 +671,10 @@ mod tests {
                     .get(&e.id)
                     .map(|ps| ps.iter().map(|p| p.idol_id.as_str()).collect())
                     .unwrap_or_default();
+                // 流れただけの行はオリメンを見ない (Web の setlist_rows と同じ)。
                 let original_ids: Vec<&str> = originals
                     .get(&e.song_id)
+                    .filter(|_| e.is_sung)
                     .map(|ids| ids.iter().map(String::as_str).collect())
                     .unwrap_or_default();
                 let web_full_cast = is_full_cast(&cast, &performer_ids);

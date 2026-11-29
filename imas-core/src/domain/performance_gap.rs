@@ -23,8 +23,8 @@ use crate::domain::snapshot::Snapshot;
 use crate::domain::song_detail_queries::{performance_ordinal_label, FIRST_PERFORMANCE_LABEL};
 use std::collections::HashSet;
 
-/// その披露の「何回目か」と「いつぶりか」。
-#[derive(Debug, Clone, PartialEq, Eq)]
+/// その披露の「何回目か」と「いつぶりか」。`Default` は披露でない行 (回数を持たない) 用。
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct PerformanceGap {
     /// 通算何回目か (1 = 初披露)。数える対象は [`performance_gap_filtered`] の述語次第。
     pub ordinal: u32,
@@ -149,11 +149,13 @@ pub fn performance_gap_filtered(
     }
 }
 
-/// その行は披露か。上映会や配信だけのライブの行は披露でないので、回数も間隔も持たない
-/// ([`crate::domain::snapshot::Show::counts_as_performance`])。**披露でない行に
+/// その行は披露か。上映会や配信だけのライブの行と、DJ・BGM などで流れただけの行は
+/// 披露でないので、回数も間隔も持たない
+/// ([`crate::domain::snapshot::Show::counts_as_performance`] / [`crate::domain::snapshot::SetlistItem::is_sung`])。**披露でない行に
 /// [`performance_gap`] を当てないこと** — 履歴に居ないので「初披露」に化ける。
 pub fn is_performance(snap: &Snapshot, item: u32) -> bool {
-    snap.shows[snap.setlist_items[item as usize].show as usize].counts_as_performance()
+    let row = &snap.setlist_items[item as usize];
+    snap.shows[row.show as usize].counts_as_performance() && row.is_sung()
 }
 
 /// 原唱者 (オリメン) 1 人ぶんの、その曲を歌うのが何回目か。

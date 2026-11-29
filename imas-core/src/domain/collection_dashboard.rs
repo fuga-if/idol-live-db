@@ -520,7 +520,8 @@ mod tests {
 
     /// リアルライブの披露の条件 (fetchLifetimePlayCounts の WHERE)。
     const REAL_LIVE_SQL: &str = "e.kind IN ('live','festival') AND COALESCE(sh.performer_type, '') <> 'screening'
-                                 AND COALESCE(sh.venue_mode, '') <> 'online'";
+                                 AND COALESCE(sh.venue_mode, '') <> 'online'
+                                 AND COALESCE(TRIM(si.kind), '') = ''";
 
     /// 参加したことにする公演: リアルライブの公演を日付順に 1 つおきに 60 公演。
     fn attended_songs(snap: &Snapshot) -> Vec<String> {

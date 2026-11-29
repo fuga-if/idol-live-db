@@ -452,7 +452,8 @@ enum CKRecordMapper {
             position: Int(row.position),
             section: row.section,
             notes: row.notes,
-            unitName: row.unitName
+            unitName: row.unitName,
+            kind: row.kind
         )
     }
 

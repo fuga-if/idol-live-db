@@ -429,12 +429,15 @@ impl ForecastPrep {
 
         let is_real = |show: usize| REAL_LIVE_KINDS.contains(&snap.events[snap.shows[show].event as usize].kind.as_str());
         let mut setlist: Vec<Vec<u32>> = vec![Vec::new(); snap.shows.len()];
-        for (si, items) in snap.setlist_items_by_show.iter().enumerate() {
+        for si in 0..snap.shows.len() {
             if !is_real(si) || show_day[si].is_none() {
                 continue;
             }
             let list = &mut setlist[si];
-            list.extend(items.iter().map(|&it| snap.variant_root(snap.setlist_items[it as usize].song)));
+            // 流れただけの行 (DJ・BGM) は歌われた曲として学ばない。
+            list.extend(
+                snap.sung_items_by_show(si as u32).map(|it| snap.variant_root(snap.setlist_items[it as usize].song)),
+            );
             list.sort_unstable();
             list.dedup();
         }
@@ -1096,7 +1099,7 @@ mod tests {
     }
 
     fn item(id: &str, show: u32, song: u32, position: i64) -> SetlistItem {
-        SetlistItem { id: id.into(), show, song, position, section: None, notes: None, unit_name: None }
+        SetlistItem { id: id.into(), show, song, position, section: None, notes: None, unit_name: None, kind: None }
     }
 
     /// 前のライブ (1/1) → 同じブランドのツアー (2/10 DAY1・2/11 DAY2・出演者未発表の 2/12 DAY3)。

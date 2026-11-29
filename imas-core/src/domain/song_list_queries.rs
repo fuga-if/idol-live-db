@@ -1168,7 +1168,8 @@ mod tests {
                     "SELECT s.id, COUNT(*) FROM songs s JOIN setlist_items si ON {FAMILY_JOIN}
                      JOIN shows sh ON sh.id = si.show_id
                      WHERE COALESCE(sh.performer_type, '') <> 'screening'
-                       AND COALESCE(sh.venue_mode, '') <> 'online' GROUP BY s.id"
+                       AND COALESCE(sh.venue_mode, '') <> 'online'
+                       AND COALESCE(TRIM(si.kind), '') = '' GROUP BY s.id"
                 ),
             )
             .unwrap();
@@ -1280,6 +1281,7 @@ mod tests {
              WHERE e.kind IN ('live','festival')
              AND COALESCE(sh.performer_type, '') <> 'screening'
              AND COALESCE(sh.venue_mode, '') <> 'online'
+             AND COALESCE(TRIM(si.kind), '') = ''
              AND (
                  si.show_id IN (
                      SELECT entity_id FROM user_marks

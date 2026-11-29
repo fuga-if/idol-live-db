@@ -34,7 +34,7 @@ use crate::domain::idol_song_queries as idol_songs;
 use crate::domain::search_queries;
 use crate::domain::setlist_lineup::is_full_cast;
 use crate::domain::event_grouping::is_upcoming_on;
-use crate::domain::setlist_sections::numbered_setlist;
+use crate::domain::setlist_sections::setlist_with_numbers;
 use crate::domain::snapshot::Snapshot;
 use crate::domain::song_detail_queries as songs;
 use crate::domain::costume_queries;
@@ -508,7 +508,7 @@ fn get_event(snap: &Snapshot, args: &Value) -> Result<Value, ToolError> {
                     x.opt("hall", show.hall.as_deref());
                     x.opt("start_time", show.start_time.as_deref());
                     // 0 は「セトリ未入力」を意味する (未来公演に多い)。落とさない。
-                    x.put("setlist_song_count", snap.setlist_items_by_show[s as usize].len());
+                    x.put("setlist_song_count", snap.sung_items_by_show(s).count());
                     x.put("performer_count", events::show_presence(snap, s).len());
                     x.value()
                 })
@@ -610,12 +610,12 @@ fn get_show(snap: &Snapshot, args: &Value) -> Result<Value, ToolError> {
         ),
     );
 
-    let items = &snap.setlist_items_by_show[si as usize];
-    o.put("setlist_song_count", items.len());
+    o.put("setlist_song_count", snap.sung_items_by_show(si).count());
     o.put(
         "setlist",
         Value::Array(
-            numbered_setlist(snap, si)
+            // DJ・BGM などで流れただけの行も並べる (番号は無く、kind で分かる)。
+            setlist_with_numbers(snap, si)
                 .map(|(rank, i)| setlist_row(snap, i, rank, &cast_ids))
                 .collect(),
         ),
@@ -631,7 +631,7 @@ fn get_show(snap: &Snapshot, args: &Value) -> Result<Value, ToolError> {
 fn setlist_row(
     snap: &Snapshot,
     item_index: u32,
-    position: usize,
+    position: Option<usize>,
     cast_ids: &BTreeSet<&str>,
 ) -> Value {
     let item = &snap.setlist_items[item_index as usize];
@@ -642,7 +642,8 @@ fn setlist_row(
 
     let mut x = Obj::new();
     x.put("id", item.id.as_str());
-    x.put("position", position);
+    x.opt("position", position);
+    x.opt("kind", item.kind.as_deref());
     x.opt("section", item.section.as_deref());
     x.put("song_id", song.id.as_str());
     x.put("title", song.title.as_str());

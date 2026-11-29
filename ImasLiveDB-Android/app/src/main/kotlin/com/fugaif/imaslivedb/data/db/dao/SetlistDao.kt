@@ -13,7 +13,7 @@ import com.fugaif.imaslivedb.data.model.SetlistRow
 interface SetlistDao {
 
     @Query("""
-        SELECT si.id, si.position, si.section, si.notes, si.unit_name,
+        SELECT si.id, si.position, si.section, si.notes, si.unit_name, si.kind,
                s.id AS song_id, s.title AS song_title, s.apple_music_id,
                s.artwork_url, s.preview_url, s.brand_id AS song_brand_id
         FROM setlist_items si

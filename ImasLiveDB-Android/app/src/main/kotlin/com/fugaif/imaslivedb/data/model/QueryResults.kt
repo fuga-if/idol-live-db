@@ -40,6 +40,7 @@ data class SetlistRow(
     @ColumnInfo(name = "section") val section: String?,
     @ColumnInfo(name = "notes") val notes: String?,
     @ColumnInfo(name = "unit_name") val unitName: String?,
+    @ColumnInfo(name = "kind") val kind: String? = null,
     @ColumnInfo(name = "song_id") val songId: String,
     @ColumnInfo(name = "song_title") val songTitle: String,
     @ColumnInfo(name = "apple_music_id") val appleMusicId: String?,

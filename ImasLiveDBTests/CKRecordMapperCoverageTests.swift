@@ -176,7 +176,7 @@ final class CKRecordMapperCoverageTests: XCTestCase {
             .showCast(row: CkShowCastRow(showId: v("showId"), idolId: v("idolId"), castRole: flag ? "lead" : "guest")),
             .setlistItem(row: CkSetlistItemRow(
                 id: v("id"), showId: v("showId"), songId: v("songId"), position: 7, section: v("section"),
-                notes: v("notes"), unitName: v("unitName"))),
+                notes: v("notes"), unitName: v("unitName"), kind: v("kind"))),
             .setlistPerformer(row: CkSetlistPerformerRow(setlistItemId: v("setlistItemId"), idolId: v("idolId"))),
             .songVideo(row: CkSongVideoRow(
                 id: v("id"), songId: v("songId"), youtubeUrl: v("youtubeUrl"), videoTitle: v("videoTitle"),

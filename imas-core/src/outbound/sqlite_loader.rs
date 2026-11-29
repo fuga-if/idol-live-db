@@ -421,11 +421,14 @@ fn load_setlist_items(
     show_index_by_id: &HashMap<String, u32>,
     song_index_by_id: &HashMap<String, u32>,
 ) -> Result<Vec<SetlistItem>, String> {
+    // kind は後から足した列。古い DB (Documents の移行前) に無くても読めるようにする。
+    let columns = table_columns(conn, "setlist_items")?;
+    let kind = optional_col(&columns, "kind");
     let mut stmt = conn
-        .prepare(
-            "SELECT id, show_id, song_id, position, section, notes, unit_name
-             FROM setlist_items ORDER BY id",
-        )
+        .prepare(&format!(
+            "SELECT id, show_id, song_id, position, section, notes, unit_name, {kind}
+             FROM setlist_items ORDER BY id"
+        ))
         .map_err(|e| e.to_string())?;
     let rows = stmt
         .query_map([], |r| {
@@ -437,12 +440,13 @@ fn load_setlist_items(
                 r.get::<_, Option<String>>(4)?,
                 r.get::<_, Option<String>>(5)?,
                 r.get::<_, Option<String>>(6)?,
+                r.get::<_, Option<String>>(7)?,
             ))
         })
         .map_err(|e| e.to_string())?;
     let mut items = Vec::new();
     for row in rows {
-        let (id, show_id, song_id, position, section, notes, unit_name) =
+        let (id, show_id, song_id, position, section, notes, unit_name, kind) =
             row.map_err(|e| e.to_string())?;
         let (Some(&show), Some(&song)) =
             (show_index_by_id.get(&show_id), song_index_by_id.get(&song_id))
@@ -457,6 +461,7 @@ fn load_setlist_items(
             section,
             notes,
             unit_name,
+            kind,
         });
     }
     Ok(items)
@@ -1168,7 +1173,8 @@ mod tests {
             c.prepare(
             "SELECT si.song_id, COUNT(*) FROM setlist_items si JOIN shows sh ON sh.id = si.show_id
              WHERE COALESCE(sh.performer_type, '') <> 'screening'
-                   AND COALESCE(sh.venue_mode, '') <> 'online' GROUP BY si.song_id",
+                   AND COALESCE(sh.venue_mode, '') <> 'online'
+                   AND COALESCE(TRIM(si.kind), '') = '' GROUP BY si.song_id",
         )
         .unwrap();
         let rows: Vec<(String, i64)> = stmt

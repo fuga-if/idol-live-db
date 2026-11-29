@@ -92,6 +92,8 @@ struct SetlistItemRow {
     section: Option<String>,
     notes: Option<String>,
     unit_name: Option<String>,
+    #[serde(default)]
+    kind: Option<String>,
 }
 
 #[derive(serde::Deserialize)]
@@ -294,6 +296,7 @@ impl MirrorLoader {
                     section: r.section,
                     notes: r.notes,
                     unit_name: r.unit_name,
+                    kind: r.kind,
                 })
             })
             .collect();

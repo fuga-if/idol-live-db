@@ -213,7 +213,7 @@ class SetlistEditViewModel(app: Application, private val show: Show) : AndroidVi
                 val existingIds = state.initialItemIds.toSet()
 
                 // 新しい SetlistItem を構築。既存行は元 ID 維持 (位置非依存)、新規行は sli_<uuid>。
-                // フォームに無い列 (notes / unitName) は元レコードから引き継ぐ。null で構築すると
+                // フォームに無い列 (notes / unitName / kind) は元レコードから引き継ぐ。null で構築すると
                 // 下の replaceSetlist (upsertItems = REPLACE) がその列を消してしまい、しかも
                 // 差分送信のせいでサーバの modifiedAt が動かないため増分同期でも戻ってこない。
                 data class Built(val item: SetlistItem, val castIds: Set<String>)
@@ -227,7 +227,8 @@ class SetlistEditViewModel(app: Application, private val show: Show) : AndroidVi
                             position = idx + 1,
                             section = row.section,
                             notes = original?.notes,
-                            unitName = original?.unitName
+                            unitName = original?.unitName,
+                            kind = original?.kind
                         ),
                         castIds = row.castIds
                     )

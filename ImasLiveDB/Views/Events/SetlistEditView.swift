@@ -188,7 +188,7 @@ struct SetlistEditView: View {
         }
 
         // 2. 新しい SetlistItem を構築。既存行は元 ID を維持 (位置非依存)、新規行は sli_<uuid>。
-        //    フォームに無いフィールド (notes / unitName) は元レコードから引き継ぐ
+        //    フォームに無いフィールド (notes / unitName / kind) は元レコードから引き継ぐ
         //    (nil で構築すると replaceSetlist のローカル全置換で消えてしまう)。
         let newItems: [SetlistItem] = rows.enumerated().map { idx, row in
             let position = idx + 1
@@ -201,7 +201,8 @@ struct SetlistEditView: View {
                 position: position,
                 section: row.section,
                 notes: original?.notes,
-                unitName: original?.unitName
+                unitName: original?.unitName,
+                kind: original?.kind
             )
         }
         var newPerformers: [SetlistPerformer] = []

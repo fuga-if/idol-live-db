@@ -637,6 +637,9 @@ pub struct CkSetlistItemRow {
     pub section: Option<String>,
     pub notes: Option<String>,
     pub unit_name: Option<String>,
+    /// 行の種類 (`kind`)。NULL = 歌った披露、`playback` = 流れただけ
+    /// ([`crate::domain::snapshot::SetlistItem::is_sung`])。
+    pub kind: Option<String>,
 }
 
 /// setlist_performers
@@ -1062,6 +1065,7 @@ pub fn setlist_item(record: &CkRecordInput) -> Option<CkSetlistItemRow> {
         section: f.str("section"),
         notes: f.str("notes"),
         unit_name: f.str("unitName"),
+        kind: f.str("kind"),
     })
 }
 
@@ -1840,6 +1844,17 @@ mod tests {
         .unwrap();
         assert_eq!((it.id.as_str(), it.position), ("sl1", 3));
         assert_eq!(it.section, None);
+        assert_eq!(it.kind, None);
+    }
+
+    #[test]
+    fn setlist_item_reads_kind() {
+        let it = setlist_item(&rec(
+            "sl1",
+            &[("showId", text("s1")), ("songId", text("song1")), ("kind", text("playback"))],
+        ))
+        .unwrap();
+        assert_eq!(it.kind.as_deref(), Some("playback"));
     }
 
     // ---- 会場系 (Android 未実装。iOS が正) ----

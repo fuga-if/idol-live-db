@@ -87,14 +87,15 @@ impl Scope {
 
     fn raw_song_indexes(&self, snap: &Snapshot) -> HashSet<u32> {
         match *self {
-            Scope::Show(show) => snap.setlist_items_by_show[show as usize]
-                .iter()
-                .map(|&i| snap.setlist_items[i as usize].song)
+            // 母数は歌われた曲だけ (DJ・BGM などで流れただけの行は数えない)。
+            Scope::Show(show) => snap
+                .sung_items_by_show(show)
+                .map(|i| snap.setlist_items[i as usize].song)
                 .collect(),
             Scope::Event(event) => snap.shows_by_event[event as usize]
                 .iter()
-                .flat_map(|&s| snap.setlist_items_by_show[s as usize].iter())
-                .map(|&i| snap.setlist_items[i as usize].song)
+                .flat_map(|&s| snap.sung_items_by_show(s))
+                .map(|i| snap.setlist_items[i as usize].song)
                 .collect(),
             Scope::Idol(idol) => snap.songs_by_idol[idol as usize]
                 .iter()

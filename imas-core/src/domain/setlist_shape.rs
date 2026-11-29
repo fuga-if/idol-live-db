@@ -147,7 +147,7 @@ pub fn setlist_shape(snap: &Snapshot, shows: &[u32], top: usize) -> SetlistShape
     let sampled: Vec<u32> = shows
         .iter()
         .copied()
-        .filter(|&s| !snap.setlist_items_by_show[s as usize].is_empty())
+        .filter(|&s| snap.sung_items_by_show(s).next().is_some())
         .collect();
 
     let mut song_counts: Vec<u32> = Vec::new();
@@ -367,7 +367,7 @@ pub fn song_position_profile(snap: &Snapshot, song_id: &str) -> SongPositionProf
     let mut sections: HashMap<Option<String>, u32> = HashMap::new();
     for &item in snap.setlist_items_by_song.get(song as usize).map_or(&[][..], Vec::as_slice) {
         let show = snap.setlist_items[item as usize].show;
-        let total = snap.setlist_items_by_show[show as usize].len();
+        let total = snap.sung_items_by_show(show).count();
         // 「その披露が何曲目か」は setlist_sections::track_number が正本。
         // 同じ数え方をここに書くと、曲順の規則が変わったとき片方だけ古くなる。
         let rank = track_number(snap, item);

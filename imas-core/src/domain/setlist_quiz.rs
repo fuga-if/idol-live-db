@@ -24,6 +24,11 @@ use crate::domain::snapshot::Snapshot;
 
 /// ノーヒント正解の素点。
 pub const SETLIST_QUIZ_BASE_POINTS: u32 = 10;
+/// 出題に使うセトリ (歌われた行だけ。DJ・BGM などで流れただけの行は並べない)。
+fn quiz_items(snap: &Snapshot, show: u32) -> Vec<u32> {
+    snap.sung_items_by_show(show).collect()
+}
+
 /// 出題できる公演のセトリの最低曲数。
 pub const MIN_SETLIST_SONGS: usize = 6;
 /// 最初に見せる、伏せた曲の前後の曲数。
@@ -147,7 +152,7 @@ fn event_brand(snap: &Snapshot, show: u32) -> Option<&str> {
 
 /// 伏せてよい行 (その公演で 1 回しか歌われていない曲) の位置。
 fn blankable_positions(snap: &Snapshot, show: u32) -> Vec<usize> {
-    let items = &snap.setlist_items_by_show[show as usize];
+    let items = quiz_items(snap, show);
     let songs: Vec<u32> = items.iter().map(|&i| snap.setlist_items[i as usize].song).collect();
     (0..songs.len())
         .filter(|&p| songs.iter().filter(|&&s| s == songs[p]).count() == 1)
@@ -162,7 +167,7 @@ fn eligible_shows(snap: &Snapshot, brand_ids: &[String]) -> Vec<u32> {
             brands.is_empty() || event_brand(snap, s).is_some_and(|b| brands.contains(b))
         })
         .filter(|&s| {
-            snap.setlist_items_by_show[s as usize].len() >= MIN_SETLIST_SONGS
+            snap.sung_items_by_show(s).count() >= MIN_SETLIST_SONGS
                 && !blankable_positions(snap, s).is_empty()
         })
         .collect()
@@ -176,7 +181,7 @@ pub fn pool_estimate(snap: &Snapshot, brand_ids: &[String]) -> SetlistQuizPoolEs
 /// ライブで歌われたことのある曲 (ブランドは曲が歌われたライブのブランド)。重複なし・添字順。
 fn performed_songs(snap: &Snapshot, brand: Option<&str>) -> Vec<u32> {
     let mut seen = vec![false; snap.songs.len()];
-    for item in &snap.setlist_items {
+    for item in snap.setlist_items.iter().filter(|it| it.is_sung()) {
         if brand.is_none() || event_brand(snap, item.show) == brand {
             seen[item.song as usize] = true;
         }
@@ -202,7 +207,7 @@ fn draw_songs(pool: &[u32], exclude: &HashSet<u32>, take: usize, rng: &mut Split
 }
 
 fn make_question(snap: &Snapshot, show: u32, rng: &mut SplitMix64) -> Option<SetlistQuizQuestion> {
-    let items = &snap.setlist_items_by_show[show as usize];
+    let items = &quiz_items(snap, show);
     let positions = blankable_positions(snap, show);
     let blank = *positions.get(rng.next_below(positions.len() as u64) as usize)?;
     let blank_item = &snap.setlist_items[items[blank] as usize];

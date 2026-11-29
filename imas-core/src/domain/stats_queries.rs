@@ -376,6 +376,7 @@ mod tests {
              JOIN shows sh ON sh.id = si.show_id
              WHERE COALESCE(sh.performer_type, '') <> 'screening'
                    AND COALESCE(sh.venue_mode, '') <> 'online'
+                   AND COALESCE(TRIM(si.kind), '') = ''
              GROUP BY s.id ORDER BY play_count DESC LIMIT ?",
         )
         .unwrap()
@@ -682,7 +683,7 @@ mod tests {
                      venue_id TEXT, hall TEXT, stream_platform TEXT, venue_mode TEXT);
                  CREATE TABLE setlist_items (id TEXT PRIMARY KEY, show_id TEXT NOT NULL,
                      song_id TEXT NOT NULL, position INTEGER, section TEXT, notes TEXT,
-                     unit_name TEXT);
+                     unit_name TEXT, kind TEXT);
                  CREATE TABLE setlist_performers (setlist_item_id TEXT NOT NULL,
                      idol_id TEXT NOT NULL);
                  CREATE TABLE show_cast (show_id TEXT NOT NULL, idol_id TEXT NOT NULL,

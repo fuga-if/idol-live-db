@@ -45,6 +45,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from lib import masterdb  # noqa: E402
 from lib.ck_tables import SCOPED_ID_SPACE, TABLE_ORDER as TABLE_PUSH_ORDER, scope_id  # noqa: E402
 DUMP_PATH = ROOT / "db" / "master.sql"
+# setlist_items.kind に書ける値。書かない (NULL) = 出演者が歌った披露。
+# playback = DJ・BGM などで音源が流れただけ (セトリには並ぶが披露に数えない。規則はコア SetlistItem::is_sung)。
+SETLIST_ITEM_KINDS = ("playback",)
 
 
 def ensure_db(db_path):
@@ -557,6 +560,10 @@ def validate(conn):
             sid = resolve_song(conn, brand_id, sg.get("song_id"), sg.get("title"), new_songs)
             if not sid:
                 problems.append(f"{tag}: 曲を特定できない (song_id か brand内一意なtitleが必要): {sg.get('title')}")
+            if sg.get("kind") not in (None, *SETLIST_ITEM_KINDS):
+                problems.append(f"{tag}: kind は {SETLIST_ITEM_KINDS} のどれか (歌った披露なら書かない): {sg.get('kind')}")
+            if sg.get("kind") and sg.get("performers") not in ([], None):
+                problems.append(f"{tag}: 流れただけの行 (kind={sg.get('kind')}) は誰も歌っていないので performers は [] にする")
             perf = sg.get("performers")
             if isinstance(perf, list):
                 for idol in perf:
@@ -1018,6 +1025,7 @@ def apply_all(conn):
                 "id": item_id, "show_id": show_id, "song_id": sid,
                 "position": sg["position"], "section": sg.get("section"),
                 "notes": sg.get("notes"), "unit_name": sg.get("unit_name"),
+                "kind": sg.get("kind"),
             })
             perf = sg.get("performers")
             idols = data.get("all_performers", []) if perf == "all" else (perf or [])

@@ -168,10 +168,12 @@ pub fn build(raw: RawTables) -> Snapshot {
     let mut setlist_items_by_show: Vec<Vec<u32>> = vec![Vec::new(); shows.len()];
     let mut setlist_items_by_song: Vec<Vec<u32>> = vec![Vec::new(); songs.len()];
     let mut all_setlist_items_by_song: Vec<Vec<u32>> = vec![Vec::new(); songs.len()];
-    // 上映会・配信だけのライブの行はセトリには並ぶが、曲の披露には数えない。
+    // 上映会・配信だけのライブの行と、DJ・BGM などで流れただけの行 (`SetlistItem::is_sung`) は
+    // セトリには並ぶが、曲の披露には数えない。
     // 披露回数・何回目・履歴・歌唱履歴・回収は全部この索引から出るので、ここで外せば揃う。
-    let is_performance =
-        |item: &SetlistItem| shows[item.show as usize].counts_as_performance();
+    let is_performance = |item: &SetlistItem| {
+        shows[item.show as usize].counts_as_performance() && item.is_sung()
+    };
     for (i, item) in setlist_items.iter().enumerate() {
         setlist_items_by_show[item.show as usize].push(i as u32);
         all_setlist_items_by_song[item.song as usize].push(i as u32);
@@ -717,4 +719,170 @@ fn idol_sort_key(idols: &[Idol], idol: u32) -> (i64, u32) {
 fn release_desc_key(songs: &[Song], song: u32) -> std::cmp::Reverse<Option<&str>> {
     // Option の Ord は None < Some なので、Reverse すると None (=NULL) が末尾に落ちる。
     std::cmp::Reverse(songs[song as usize].release_date.as_deref())
+}
+
+#[cfg(test)]
+mod playback_tests {
+    //! DJ・BGM などで流れただけの行 (`setlist_items.kind = 'playback'`) の扱い。
+    use super::*;
+    use crate::domain::event_detail_queries::PerformerNameMode;
+    use crate::domain::performance_gap::is_performance;
+    use crate::domain::screen_composition::SetlistDisplayMode;
+    use crate::domain::setlist_row_meta::setlist_row_meta;
+    use crate::domain::setlist_sections::numbered_setlist;
+    use crate::domain::snapshot::{Event, SetlistItem, Show, Song, SETLIST_KIND_PLAYBACK};
+
+    fn show(id: &str, date: &str) -> Show {
+        Show {
+            id: id.into(),
+            event: 0,
+            name: id.into(),
+            date: date.into(),
+            venue: None,
+            venue_city: None,
+            start_time: None,
+            sort_order: 0,
+            performer_type: None,
+            venue_id: None,
+            hall: None,
+            stream_platform: None,
+            venue_mode: None,
+            has_streaming: None,
+            has_live_viewing: None,
+        }
+    }
+
+    fn item(id: &str, show: u32, position: i64, kind: Option<&str>, unit: Option<&str>) -> SetlistItem {
+        SetlistItem {
+            id: id.into(),
+            show,
+            song: 0,
+            position,
+            section: None,
+            notes: None,
+            unit_name: unit.map(Into::into),
+            kind: kind.map(Into::into),
+        }
+    }
+
+    /// 曲 Tulip (名義 LiPPS) を、1 公演目で歌い、2 公演目は DJ がかけたあとに歌った。
+    fn snap() -> Snapshot {
+        build(RawTables {
+            songs: vec![Song {
+                id: "tulip".into(),
+                title: "Tulip".into(),
+                unit_name: Some("LiPPS".into()),
+                ..Song::default()
+            }],
+            idols: vec![],
+            events: vec![Event {
+                id: "e".into(),
+                brand_id: Some("cg".into()),
+                name: "PARTY".into(),
+                name_kana: None,
+                event_type: "live".into(),
+                is_streaming: false,
+                is_solo: false,
+                kind: "live".into(),
+                ticket_url: None,
+                joint_brand_ids: None,
+                has_streaming: None,
+                has_live_viewing: None,
+            }],
+            units: vec![],
+            brands: vec![],
+            creators: vec![],
+            venues: vec![],
+            staff: vec![],
+            anniversaries: vec![],
+            meta: Default::default(),
+            shows: vec![show("day1", "2026-11-01"), show("day2", "2026-11-28")],
+            setlist_items: vec![
+                item("a", 0, 1, None, None),
+                item("dj", 1, 2, Some(SETLIST_KIND_PLAYBACK), Some("DJ 篠崎あやと")),
+                item("b", 1, 3, None, None),
+            ],
+            venue_names: vec![],
+            venue_halls: vec![],
+            idol_voice_actors: vec![],
+            event_releases: vec![],
+            costumes: vec![],
+            costume_wears: vec![],
+            ticket_sales: vec![],
+            show_archives: vec![],
+            idol_facets: vec![],
+            idol_hairstyles: vec![],
+            song_artists: vec![],
+            setlist_performers: vec![],
+            show_cast: vec![],
+            show_cast_performers: vec![],
+            unit_members: vec![],
+            idol_brands: vec![],
+        })
+    }
+
+    fn idx(s: &Snapshot, id: &str) -> u32 {
+        s.setlist_items.iter().position(|it| it.id == id).unwrap() as u32
+    }
+
+    #[test]
+    fn 流れただけの行は披露に数えない() {
+        let s = snap();
+        let (a, dj, b) = (idx(&s, "a"), idx(&s, "dj"), idx(&s, "b"));
+        assert_eq!(s.performance_counts[0], 2, "DJ の行を披露回数に入れている");
+        assert!(!s.setlist_items_by_song[0].contains(&dj));
+        assert!(s.all_setlist_items_by_song[0].contains(&dj), "引き当て用の索引には残す");
+        assert_eq!((s.ordinal_by_item[a as usize], s.ordinal_by_item[b as usize]), (1, 2));
+        assert_eq!(s.ordinal_by_item[dj as usize], 0);
+        assert!(!is_performance(&s, dj) && is_performance(&s, b));
+    }
+
+    #[test]
+    fn 流れただけの行はセトリに並ぶが番号は振らない() {
+        let s = snap();
+        let (dj, b) = (idx(&s, "dj"), idx(&s, "b"));
+        assert_eq!(s.setlist_items_by_show[1], vec![dj, b]);
+        assert_eq!(numbered_setlist(&s, 1).collect::<Vec<_>>(), vec![(1, b)]);
+    }
+
+    #[test]
+    fn 流れただけの行は曲の名義を歌唱者として出さない() {
+        let s = snap();
+        let bundle =
+            setlist_row_meta(&s, "day2", PerformerNameMode::IdolOnly, SetlistDisplayMode::Detailed, &[], &[]);
+        let label = |id: &str| {
+            bundle.rows.iter().find(|r| r.item_id == id).unwrap().performer_label.clone()
+        };
+        assert_eq!(label("dj").as_deref(), Some("DJ 篠崎あやと"));
+        assert_eq!(label("b").as_deref(), Some("LiPPS"));
+        let dj_row = bundle.rows.iter().find(|r| r.item_id == "dj").unwrap();
+        assert!(dj_row.note_groups.is_empty(), "披露の段を出している: {:?}", dj_row.note_groups);
+    }
+
+    #[test]
+    fn 流れただけの行は聴いても回収にならない() {
+        let s = snap();
+        let attended = ["day2".to_string()];
+        let bundle = setlist_row_meta(
+            &s,
+            "day2",
+            PerformerNameMode::IdolOnly,
+            SetlistDisplayMode::Detailed,
+            &attended,
+            &[],
+        );
+        let row = |id: &str| bundle.rows.iter().find(|r| r.item_id == id).unwrap();
+        assert!(row("dj").note_groups.is_empty(), "DJ の行に回収の段: {:?}", row("dj").note_groups);
+        assert!(!row("b").note_groups.is_empty(), "歌った行には回収の段が出るはず");
+        let dj = idx(&s, "dj");
+        let gap = crate::domain::collection_gap::collection_gap(&s, dj, &[1u32].into_iter().collect());
+        assert_eq!(gap.ordinal, 0, "DJ の行が初回収に化けている");
+    }
+
+    #[test]
+    fn kind_の規則() {
+        use crate::domain::snapshot::is_sung_kind;
+        assert!(is_sung_kind(None) && is_sung_kind(Some("")) && is_sung_kind(Some("  ")));
+        assert!(!is_sung_kind(Some(SETLIST_KIND_PLAYBACK)));
+    }
 }
