@@ -1,0 +1,33 @@
+{
+ "title": "シンデレラ NEXT LIVE（大阪・東京）の追加",
+ "author": "claude (daily-data-crawl 2026-11-30)",
+ "source": "https://idolmaster-official.jp/news/01_20088 (15th PARTY DAY2 お知らせまとめ: THE IDOLM@STER CINDERELLA GIRLS NEXTLIVE OSAKA 大阪城ホール 2027年9月4日(土)・5日(日) / TOKYO 京王アリーナTOKYO 2027年11月13日(土)・14日(日)。正式名・詳細は後日発表)、https://x.com/imas_CGofficial/status/2127010503784608178",
+ "events": [
+  {
+   "id": "ev_the_idolm@ster_cinderella_girls_next_live_osaka",
+   "brand_id": "cg",
+   "name": "THE IDOLM@STER CINDERELLA GIRLS NEXT LIVE OSAKA",
+   "event_type": "",
+   "kind": "live",
+   "is_streaming": 0,
+   "is_solo": 0,
+   "shows": [
+    {"id": "sh_the_idolm@ster_cinderella_girls_next_live_osaka_1", "name": "DAY1", "date": "2027-09-04", "venue": "大阪城ホール", "venue_city": "大阪", "venue_id": "venue_大阪城ホール", "sort_order": 1, "performer_type": "cast"},
+    {"id": "sh_the_idolm@ster_cinderella_girls_next_live_osaka_2", "name": "DAY2", "date": "2027-09-05", "venue": "大阪城ホール", "venue_city": "大阪", "venue_id": "venue_大阪城ホール", "sort_order": 2, "performer_type": "cast"}
+   ]
+  },
+  {
+   "id": "ev_the_idolm@ster_cinderella_girls_next_live_tokyo",
+   "brand_id": "cg",
+   "name": "THE IDOLM@STER CINDERELLA GIRLS NEXT LIVE TOKYO",
+   "event_type": "",
+   "kind": "live",
+   "is_streaming": 0,
+   "is_solo": 0,
+   "shows": [
+    {"id": "sh_the_idolm@ster_cinderella_girls_next_live_tokyo_1", "name": "DAY1", "date": "2027-11-13", "venue": "京王アリーナTOKYO", "venue_city": "東京", "venue_id": "venue_京王アリーナtokyo", "sort_order": 1, "performer_type": "cast"},
+    {"id": "sh_the_idolm@ster_cinderella_girls_next_live_tokyo_2", "name": "DAY2", "date": "2027-11-14", "venue": "京王アリーナTOKYO", "venue_city": "東京", "venue_id": "venue_京王アリーナtokyo", "sort_order": 2, "performer_type": "cast"}
+   ]
+  }
+ ]
+}

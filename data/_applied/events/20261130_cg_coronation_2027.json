@@ -1,0 +1,20 @@
+{
+ "title": "シンデレラガール戴冠式2027 の追加",
+ "author": "claude (daily-data-crawl 2026-11-30)",
+ "source": "https://idolmaster-official.jp/news/01_20454 (シンデレラガール総選挙2026結果発表: 上位5名が出演する xRライブ「シンデレラガール戴冠式2027」が 2027年8月14日(土)、15日(日) ぴあアリーナMM で開催決定。ゲストアイドルに森久保乃々・松本沙理奈)、https://x.com/imas_CGofficial/status/2127003237635194903",
+ "events": [
+  {
+   "id": "ev_シンデレラガール戴冠式2027",
+   "brand_id": "cg",
+   "name": "シンデレラガール戴冠式2027",
+   "event_type": "",
+   "kind": "live",
+   "is_streaming": 0,
+   "is_solo": 0,
+   "shows": [
+    {"id": "sh_シンデレラガール戴冠式2027_1", "name": "DAY1", "date": "2027-08-14", "venue": "ぴあアリーナMM", "venue_city": "神奈川", "venue_id": "venue_ぴあアリーナmm", "sort_order": 1, "performer_type": "cast"},
+    {"id": "sh_シンデレラガール戴冠式2027_2", "name": "DAY2", "date": "2027-08-15", "venue": "ぴあアリーナMM", "venue_city": "神奈川", "venue_id": "venue_ぴあアリーナmm", "sort_order": 2, "performer_type": "cast"}
+   ]
+  }
+ ]
+}

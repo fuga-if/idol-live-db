@@ -1,0 +1,15 @@
+{
+ "title": "F@NFES WSI 幕張公演 アソビストア一般会員先行(SP席) の受付 URL",
+ "author": "daily-data-crawl",
+ "source": "https://x.com/SideM_official/status/2126881335784480822",
+ "fixes": [
+  {
+   "table": "ticket_sales",
+   "id": "ts_93a8ff1b4776",
+   "fields": {
+    "url": "https://asobiticket2.asobistore.jp/receptions/3c6ccf24-ae0a-4ab3-a61d-3cb4a01937d4"
+   },
+   "note": "SideM 公式 X (2026-11-29 12:30) の幕張公演 アソビストア一般会員先行の告知で SP席 の受付 URL として掲載"
+  }
+ ]
+}

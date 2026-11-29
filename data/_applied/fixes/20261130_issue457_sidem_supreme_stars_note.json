@@ -1,0 +1,15 @@
+{
+ "title": "SUPREME STARS !!! の補足 (#457)",
+ "author": "daily-data-crawl (triage-fix-requests #457)",
+ "source": "https://x.com/SideM_official/status/1944381301424889864",
+ "fixes": [
+  {
+   "table": "songs",
+   "id": "sidem_supreme_stars_",
+   "fields": {
+    "note": "SideM 10 周年記念楽曲"
+   },
+   "note": "SideM 公式 X「アイドルマスター SideM10周年を記念した全体曲『SUPREME STARS !!!』」。表記は既存の周年曲 (シンデレラガールズ 15 周年記念楽曲 等) に揃えた"
+  }
+ ]
+}
