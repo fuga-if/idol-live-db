@@ -46,6 +46,8 @@ enum AnniversaryKind: String, CaseIterable {
     case serviceEnd = "service_end"
     /// 受賞・記録達成。ギネス世界記録など、シリーズの節目になった出来事。
     case award = "award"
+    /// アニメ各話の放送日。年表には出さず、カレンダーと「何の日？」だけに出る。
+    case animeEpisode = "anime_episode"
 
     /// 表示アイコン (SF Symbol)。
     var systemImage: String {
@@ -57,6 +59,7 @@ enum AnniversaryKind: String, CaseIterable {
         case .cdDebut: return "opticaldisc"
         case .serviceEnd: return "moon.zzz"
         case .award: return "trophy"
+        case .animeEpisode: return "tv"
         }
     }
 }

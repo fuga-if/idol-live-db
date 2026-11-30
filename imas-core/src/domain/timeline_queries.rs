@@ -176,8 +176,16 @@ pub fn timeline_bars(snap: &Snapshot, brand_id: Option<&str>) -> Vec<TimelineBar
     bars
 }
 
+/// 年表の節目に出さない記念日の種類。アニメ各話の放送日のように毎週並ぶものは
+/// カレンダーと「何の日？」だけに出す (年表に並べると節目が埋もれる)。
+pub const NON_MILESTONE_ANNIVERSARY_KINDS: [&str; 1] = ["anime_episode"];
+
+fn is_milestone_kind(kind: &str) -> bool {
+    !NON_MILESTONE_ANNIVERSARY_KINDS.contains(&kind)
+}
+
 /// 節目 (anniversaries)。元 SQL:
-/// `WHERE IFNULL(date,'') != '' [AND brand_id = ?] ORDER BY date`。
+/// `WHERE IFNULL(date,'') != '' AND kind != 'anime_episode' [AND brand_id = ?] ORDER BY date`。
 /// anniversary_order が (date ASC, 添字) を前計算済みなのでそのまま流す。
 fn milestone_bars(
     snap: &Snapshot,
@@ -188,7 +196,7 @@ fn milestone_bars(
         .iter()
         .filter_map(|&ai| {
             let a = &snap.anniversaries[ai as usize];
-            if a.date.is_empty() {
+            if a.date.is_empty() || !is_milestone_kind(&a.kind) {
                 return None;
             }
             if brand_id.is_some_and(|b| a.brand_id != b) {
@@ -594,7 +602,7 @@ mod tests {
         let sql = format!(
             "SELECT id, brand_id, label, date, kind
              FROM anniversaries
-             WHERE IFNULL(date,'') != ''{filter_sql}
+             WHERE IFNULL(date,'') != '' AND kind != 'anime_episode'{filter_sql}
              ORDER BY date"
         );
         let mut stmt = c.prepare(&sql).unwrap();
