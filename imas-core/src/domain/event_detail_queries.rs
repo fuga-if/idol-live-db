@@ -101,7 +101,7 @@ pub struct SetlistEntryRecord {
     /// 行の種類 (`setlist_items.kind`)。NULL = 歌った披露。編集で行を作り直すときに引き継ぐ。
     pub kind: Option<String>,
     /// 出演者が歌った行か ([`crate::domain::snapshot::SetlistItem::is_sung`])。
-    /// 曲数を数えるときはこれが真の行だけ数える (DJ・BGM などで流れただけの行は数えない)。
+    /// 曲数を数えるときはこれが真の行だけ数える (DJ・BGM などの音源再生の行は数えない)。
     pub is_sung: bool,
     pub song_id: String,
     pub song_title: String,
@@ -1099,7 +1099,7 @@ pub fn event_stats(snap: &Snapshot, event_id: &str) -> EventStatsRecord {
     let mut unique_songs: HashSet<u32> = HashSet::new();
     let mut cast: HashSet<u32> = HashSet::new();
     for &s in shows {
-        // 流れただけの行 (DJ・BGM) は曲数に数えない。
+        // 音源再生の行 (DJ・BGM) は曲数に数えない。
         let items: Vec<u32> = snap.sung_items_by_show(s).collect();
         total_songs += items.len() as u32;
         for &i in &items {

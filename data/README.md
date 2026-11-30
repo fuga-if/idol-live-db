@@ -125,7 +125,7 @@ master.sqlite → CloudKit に一括反映します（直接 CloudKit に書く�
   - setlist_item は自動採番（`{show_id}_{4桁position}`）
   - ticket_sales も自動採番（`event_id` + `name` から決まる。id は書かない）
 - **performers**（setlist）: `"all"`（= `all_performers` 全員）か `idol_id` 配列
-- **kind**（setlist の各曲、任意）: DJ タイムや BGM などで音源が**流れただけ**の行は `"kind": "playback"`。セトリには並ぶが、披露回数・回収・曲順の番号には数えない。`performers` は `[]`、誰の DJ かは `unit_name`（例 `DJ 篠崎あやと`）と `section`（例 `LOVE-Party DJ`）に書く
+- **kind**（setlist の各曲、任意）: DJ タイムや BGM などの**音源再生**（歌唱なし）の行は `"kind": "playback"`。セトリには並ぶが、披露回数・回収・曲順の番号には数えない。`performers` は `[]`、誰の DJ かは `unit_name`（例 `DJ 篠崎あやと`）と `section`（例 `LOVE-Party DJ`）に書く
 - **衣装の `wears`**: `setlist_item_id` は分かるときだけ。省くと「この公演のどこか」の記録になる。
   `idol_id` も省いてよく、省くと「その場の全員」= 共通衣装。同じ曲でユニットごとに
   衣装が違うときだけ人ごとに書く。**着た公演が 1 つも無い衣装は入れない**

@@ -461,7 +461,7 @@ impl<'a> Ctx<'a> {
     /// (`setlist_items_by_show` は position 昇順で前計算済み)。
     pub fn setlist_number(&self, show_id: &str, position: i64) -> u32 {
         let Some(&show) = self.snap.show_index_by_id.get(show_id) else { return 0 };
-        // 番号は歌われた行だけに振る (流れただけの行は 0 = 分からない扱い)。
+        // 番号は歌われた行だけに振る (音源再生の行は 0 = 分からない扱い)。
         // 規則は setlist_sections::numbered_setlist。
         crate::domain::setlist_sections::numbered_setlist(self.snap, show)
             .find(|&(_, i)| self.snap.setlist_items[i as usize].position == position)

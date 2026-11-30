@@ -85,7 +85,7 @@ pub fn group_consecutive<K: PartialEq, T>(
 /// 生の position を出していた時期がある。
 ///
 /// 番号が付くのは歌われた行だけ ([`crate::domain::snapshot::SetlistItem::is_sung`])。
-/// DJ・BGM などで流れただけの行は公式のセトリでも番号を振らないので、ここにも出さない。
+/// DJ・BGM などの音源再生の行は公式のセトリでも番号を振らないので、ここにも出さない。
 pub fn numbered_setlist(
     snap: &crate::domain::snapshot::Snapshot,
     show: u32,
@@ -96,7 +96,7 @@ pub fn numbered_setlist(
 }
 
 /// 公演のセトリの全行を position 順に、番号つきで返す。番号は [`numbered_setlist`] と同じで、
-/// DJ・BGM などで流れただけの行は番号が無い (`None`)。セトリをそのまま見せる用途
+/// DJ・BGM などの音源再生の行は番号が無い (`None`)。セトリをそのまま見せる用途
 /// (LLM の get_show) に使う。数える用途は [`numbered_setlist`]。
 pub fn setlist_with_numbers(
     snap: &crate::domain::snapshot::Snapshot,

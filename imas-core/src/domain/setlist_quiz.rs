@@ -24,7 +24,7 @@ use crate::domain::snapshot::Snapshot;
 
 /// ノーヒント正解の素点。
 pub const SETLIST_QUIZ_BASE_POINTS: u32 = 10;
-/// 出題に使うセトリ (歌われた行だけ。DJ・BGM などで流れただけの行は並べない)。
+/// 出題に使うセトリ (歌われた行だけ。DJ・BGM などの音源再生の行は並べない)。
 fn quiz_items(snap: &Snapshot, show: u32) -> Vec<u32> {
     snap.sung_items_by_show(show).collect()
 }

@@ -637,7 +637,7 @@ pub struct CkSetlistItemRow {
     pub section: Option<String>,
     pub notes: Option<String>,
     pub unit_name: Option<String>,
-    /// 行の種類 (`kind`)。NULL = 歌った披露、`playback` = 流れただけ
+    /// 行の種類 (`kind`)。NULL = 歌った披露、`playback` = 音源再生
     /// ([`crate::domain::snapshot::SetlistItem::is_sung`])。
     pub kind: Option<String>,
 }

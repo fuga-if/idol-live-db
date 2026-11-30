@@ -168,7 +168,7 @@ pub fn build(raw: RawTables) -> Snapshot {
     let mut setlist_items_by_show: Vec<Vec<u32>> = vec![Vec::new(); shows.len()];
     let mut setlist_items_by_song: Vec<Vec<u32>> = vec![Vec::new(); songs.len()];
     let mut all_setlist_items_by_song: Vec<Vec<u32>> = vec![Vec::new(); songs.len()];
-    // 上映会・配信だけのライブの行と、DJ・BGM などで流れただけの行 (`SetlistItem::is_sung`) は
+    // 上映会・配信だけのライブの行と、DJ・BGM などの音源再生の行 (`SetlistItem::is_sung`) は
     // セトリには並ぶが、曲の披露には数えない。
     // 披露回数・何回目・履歴・歌唱履歴・回収は全部この索引から出るので、ここで外せば揃う。
     let is_performance = |item: &SetlistItem| {
@@ -723,7 +723,7 @@ fn release_desc_key(songs: &[Song], song: u32) -> std::cmp::Reverse<Option<&str>
 
 #[cfg(test)]
 mod playback_tests {
-    //! DJ・BGM などで流れただけの行 (`setlist_items.kind = 'playback'`) の扱い。
+    //! DJ・BGM などの音源再生の行 (`setlist_items.kind = 'playback'`) の扱い。
     use super::*;
     use crate::domain::event_detail_queries::PerformerNameMode;
     use crate::domain::performance_gap::is_performance;
@@ -826,7 +826,7 @@ mod playback_tests {
     }
 
     #[test]
-    fn 流れただけの行は披露に数えない() {
+    fn 音源再生の行は披露に数えない() {
         let s = snap();
         let (a, dj, b) = (idx(&s, "a"), idx(&s, "dj"), idx(&s, "b"));
         assert_eq!(s.performance_counts[0], 2, "DJ の行を披露回数に入れている");
@@ -838,7 +838,7 @@ mod playback_tests {
     }
 
     #[test]
-    fn 流れただけの行はセトリに並ぶが番号は振らない() {
+    fn 音源再生の行はセトリに並ぶが番号は振らない() {
         let s = snap();
         let (dj, b) = (idx(&s, "dj"), idx(&s, "b"));
         assert_eq!(s.setlist_items_by_show[1], vec![dj, b]);
@@ -846,7 +846,7 @@ mod playback_tests {
     }
 
     #[test]
-    fn 流れただけの行は曲の名義を歌唱者として出さない() {
+    fn 音源再生の行は曲の名義を歌唱者として出さない() {
         let s = snap();
         let bundle =
             setlist_row_meta(&s, "day2", PerformerNameMode::IdolOnly, SetlistDisplayMode::Detailed, &[], &[]);
@@ -860,7 +860,7 @@ mod playback_tests {
     }
 
     #[test]
-    fn 流れただけの行は聴いても回収にならない() {
+    fn 音源再生の行は聴いても回収にならない() {
         let s = snap();
         let attended = ["day2".to_string()];
         let bundle = setlist_row_meta(

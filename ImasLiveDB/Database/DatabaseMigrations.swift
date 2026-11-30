@@ -1308,7 +1308,7 @@ enum DatabaseMigrations {
             }
         }
 
-        // v53: setlist_items.kind (DJ・BGM などで流れただけの行。披露に数えない。規則はコアの SetlistItem::is_sung)。
+        // v53: setlist_items.kind (DJ・BGM などの音源再生の行。披露に数えない。規則はコアの SetlistItem::is_sung)。
         migrator.registerMigration("v53_setlist_items_kind") { db in
             let cols = try Row.fetchAll(db, sql: "PRAGMA table_info(setlist_items)").map { $0["name"] as String? }
             if !cols.contains("kind") {

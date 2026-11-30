@@ -177,7 +177,7 @@ const FIELD_RULES: Record<string, Record<string, FieldRule>> = {
     section: { type: "STRING", maxLen: 100 },
     notes: { type: "STRING", maxLen: 1000 },
     unitName: { type: "STRING", maxLen: 200 },
-    // 行の種類。未指定 = 歌った披露、playback = DJ・BGM などで流れただけ (披露に数えない)。
+    // 行の種類。未指定 = 歌った披露、playback = DJ・BGM などの音源再生 (歌唱なし) (披露に数えない)。
     kind: { type: "STRING", enum: ["playback"], maxLen: 30 },
   },
   SetlistPerformer: {

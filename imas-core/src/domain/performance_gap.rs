@@ -149,7 +149,7 @@ pub fn performance_gap_filtered(
     }
 }
 
-/// その行は披露か。上映会や配信だけのライブの行と、DJ・BGM などで流れただけの行は
+/// その行は披露か。上映会や配信だけのライブの行と、DJ・BGM などの音源再生の行は
 /// 披露でないので、回数も間隔も持たない
 /// ([`crate::domain::snapshot::Show::counts_as_performance`] / [`crate::domain::snapshot::SetlistItem::is_sung`])。**披露でない行に
 /// [`performance_gap`] を当てないこと** — 履歴に居ないので「初披露」に化ける。

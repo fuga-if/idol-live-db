@@ -434,7 +434,7 @@ impl ForecastPrep {
                 continue;
             }
             let list = &mut setlist[si];
-            // 流れただけの行 (DJ・BGM) は歌われた曲として学ばない。
+            // 音源再生の行 (DJ・BGM) は歌われた曲として学ばない。
             list.extend(
                 snap.sung_items_by_show(si as u32).map(|it| snap.variant_root(snap.setlist_items[it as usize].song)),
             );

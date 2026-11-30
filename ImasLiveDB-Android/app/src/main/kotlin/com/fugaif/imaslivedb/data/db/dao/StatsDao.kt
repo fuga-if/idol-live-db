@@ -20,7 +20,7 @@ interface StatsDao {
 
     // MARK: - Collection Dashboard (iOS AppDatabase の回収ダッシュボード関連クエリの移植)
 
-    /** 最新公演のセトリ曲数。DJ・BGM などで流れただけの行は数えない (コアの SetlistItem::is_sung と同じ)。 */
+    /** 最新公演のセトリ曲数。DJ・BGM などの音源再生の行は数えない (コアの SetlistItem::is_sung と同じ)。 */
     @Query("SELECT COUNT(*) FROM setlist_items WHERE show_id = :showId AND COALESCE(TRIM(kind), '') = ''")
     suspend fun fetchSetlistCount(showId: String): Int
 }

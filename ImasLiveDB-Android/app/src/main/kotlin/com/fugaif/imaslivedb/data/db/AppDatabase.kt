@@ -893,7 +893,7 @@ abstract class AppDatabase : RoomDatabase() {
         }
 
         /**
-         * v41: setlist_items.kind (DJ・BGM などで流れただけの行。披露に数えない。規則はコア
+         * v41: setlist_items.kind (DJ・BGM などの音源再生の行。披露に数えない。規則はコア
          * `SetlistItem::is_sung`)。iOS v53。
          */
         val MIGRATION_40_41 = object : Migration(40, 41) {
