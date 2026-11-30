@@ -222,7 +222,7 @@ pub struct GlowstickShowSummary {
     pub tally: GlowstickTally,
     /// 1 本以上折った曲の数。
     pub song_count: u32,
-    /// 「8 曲で 12 本」。
+    /// 合計の下に添える「8 曲ぶんの合計」。合計の数そのものは `tally.total` を大きく出す。
     pub detail: String,
 }
 
@@ -249,7 +249,7 @@ pub fn glowstick_show_summary(snap: &Snapshot, show_id: &str, marks: &[Glowstick
     let tally = tally_from(&sums);
     (tally.total > 0).then(|| GlowstickShowSummary {
         heading: GLOWSTICK_HEADING.into(),
-        detail: format!("{song_count} 曲で {} 本", tally.total),
+        detail: format!("{song_count} 曲ぶんの合計"),
         tally,
         song_count,
     })
@@ -274,7 +274,7 @@ pub struct GlowstickStats {
     pub tally: GlowstickTally,
     /// 1 本以上折った公演の数。
     pub show_count: u32,
-    /// 「3 公演で 40 本」。
+    /// 合計の下に添える「3 公演ぶんの合計」。
     pub detail: String,
     /// 折った本数の多い曲 (同数は折った披露の多い順 → 曲名順)。
     pub top_songs: Vec<GlowstickSongStat>,
@@ -329,7 +329,7 @@ pub fn glowstick_stats(snap: &Snapshot, marks: &[GlowstickMark], top_limit: u32)
     let show_count = shows.len() as u32;
     Some(GlowstickStats {
         heading: GLOWSTICK_HEADING.into(),
-        detail: format!("{show_count} 公演で {} 本", tally.total),
+        detail: format!("{show_count} 公演ぶんの合計"),
         tally,
         show_count,
         top_songs,
@@ -435,7 +435,7 @@ mod tests {
         assert_eq!(sum.tally.total, 4);
         assert_eq!(sum.tally.label, "UO 3・UW 1");
         assert_eq!(sum.song_count, 2);
-        assert_eq!(sum.detail, "2 曲で 4 本");
+        assert_eq!(sum.detail, "2 曲ぶんの合計");
         assert!(glowstick_show_summary(&s, "sh1", &[mark("b1", "orange:5")]).is_none(), "記録が無ければ出さない");
         assert!(glowstick_show_summary(&s, "nope", &marks).is_none());
     }
@@ -447,7 +447,7 @@ mod tests {
         let st = glowstick_stats(&s, &marks, 10).unwrap();
         assert_eq!(st.tally.total, 9, "マスタに無い行は数えない");
         assert_eq!(st.show_count, 2);
-        assert_eq!(st.detail, "2 公演で 9 本");
+        assert_eq!(st.detail, "2 公演ぶんの合計");
         assert_eq!(st.top_songs.len(), 2);
         assert_eq!(st.top_songs[0].song_id, "s2");
         assert_eq!(st.top_songs[0].tally.label, "UO 6・UW 1");

@@ -827,9 +827,13 @@ struct SetlistView: View {
                             }
                         }
                         if let summary = glowstickSummary {
+                            // いちばん知りたいのは「全部で何本折ったか」なので、合計を大きく出し、色の内訳を下に添える。
+                            HStack(alignment: .firstTextBaseline, spacing: DS.Space.gap) {
+                                ImasMetric(value: "\(summary.tally.total)", unit: "本", size: .large, emphasized: true)
+                                Text(summary.detail).imasText(.meta)
+                            }
                             ImasGlowstickTally(counts: summary.tally.counts,
-                                               accessibilityLabel: summary.tally.accessibilityLabel, size: .large)
-                            Text(summary.detail).imasText(.meta)
+                                               accessibilityLabel: summary.tally.accessibilityLabel)
                         }
                         if countingGlowsticks || glowstickSummary == nil {
                             Text(countingGlowsticks

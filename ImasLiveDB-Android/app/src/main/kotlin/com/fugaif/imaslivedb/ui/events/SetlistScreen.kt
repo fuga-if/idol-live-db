@@ -39,6 +39,8 @@ import com.fugaif.imaslivedb.ui.designsystem.ImasButtonSize
 import com.fugaif.imaslivedb.ui.designsystem.ImasCard
 import com.fugaif.imaslivedb.ui.designsystem.ImasGlowstickCounter
 import com.fugaif.imaslivedb.ui.designsystem.ImasGlowstickTally
+import com.fugaif.imaslivedb.ui.theme.ImasNumeralSize
+import com.fugaif.imaslivedb.ui.designsystem.ImasMetric
 import com.fugaif.imaslivedb.ui.designsystem.ImasPenlightFill
 import com.fugaif.imaslivedb.ui.designsystem.ImasPenlightStick
 import com.fugaif.imaslivedb.ui.designsystem.PenlightLook
@@ -983,8 +985,12 @@ private fun GlowstickSummaryCard(state: GlowstickState, onToggleCounting: () -> 
                 )
             }
             state.summary?.let { summary ->
-                ImasGlowstickTally(summary.tally.counts, summary.tally.accessibilityLabel, large = true)
-                ImasText(summary.detail, role = ImasTextRole.META)
+                // いちばん知りたいのは「全部で何本折ったか」なので、合計を大きく出し、色の内訳を下に添える (iOS と同じ)。
+                Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
+                    ImasMetric("${summary.tally.total}", unit = "本", size = ImasNumeralSize.LARGE, emphasized = true)
+                    ImasText(summary.detail, role = ImasTextRole.META)
+                }
+                ImasGlowstickTally(summary.tally.counts, summary.tally.accessibilityLabel)
             }
             if (state.counting || state.summary == null) {
                 ImasText(
