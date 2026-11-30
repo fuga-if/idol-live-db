@@ -91,9 +91,8 @@ struct UnitMultiPickerView: View {
             .task {
                 brands = (try? await AppContainer.shared.brandReading.brands()) ?? []
                 if units.isEmpty {
-                    // 呼び出し元 (Poll候補ピッカー等) は曲ありユニットのみを渡す前提だが、
-                    // 万一空のまま呼ばれた場合のフォールバックも同じ母集団に揃える。
-                    loadedUnits = (try? await AppContainer.shared.unitReading.unitsWithSongs()) ?? []
+                    // 呼び出し元は全ユニットを渡す。空のまま呼ばれた場合のフォールバックも同じ母集団。
+                    loadedUnits = (try? await AppContainer.shared.unitReading.allUnits()) ?? []
                 }
             }
             .onChange(of: sourceUnits.map(\.id), initial: true) { _, _ in

@@ -127,7 +127,7 @@ struct PollCreateSheet: View {
             .task {
                 async let brandsTask = AppContainer.shared.brandReading.brands()
                 async let idolsTask = AppContainer.shared.idolReading.idols(brandId: nil)
-                async let unitsTask = AppContainer.shared.unitReading.unitsWithSongs()
+                async let unitsTask = AppContainer.shared.unitReading.allUnits()
                 // 「その他」は寄せ集めで限る意味が無いので並べない (規則はコア)。
                 brands = ((try? await brandsTask) ?? []).filter { pollScopeBrandSelectable(brandId: $0.id) }
                 allIdolsForPicker = (try? await idolsTask) ?? []

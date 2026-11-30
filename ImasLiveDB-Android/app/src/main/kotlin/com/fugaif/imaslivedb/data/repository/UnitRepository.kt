@@ -46,26 +46,13 @@ class UnitRepository(
     }
 
     /**
-     * ユニット一覧画面用。曲の無いユニットも含む全件 (iOS `UnitListViewModel` と同じ)。
+     * ユニット一覧・投票候補・P名刺のピッカー用。曲の無いユニットも含む全件
+     * (iOS `UnitReading.allUnits` と同じ。選ぶ場面で曲の有無では絞らない)。
      * 並びは名前の BINARY 順。ブランドでのグルーピングは呼び出し側で行う。
      */
     suspend fun fetchAllUnitsForList(): List<ImasUnit> =
         snapshots.query { store ->
             store.unitIndexRecord().units
-                .map { it.toUnit() }
-                .sortedWith(compareBy(SQLITE_BINARY_ORDER, ImasUnit::name))
-        }
-
-    /** 投票候補などの曲ありユニットのみ (ブランドでのグルーピングは呼び出し側で行う)。 */
-    suspend fun fetchUnitsForList(): List<ImasUnit> =
-        snapshots.query { store ->
-            // unitIndexRecord は「全ユニット + 曲ありユニット id」を 1 呼び出しで返す。
-            // ただし並びはスナップショット順 (rowid) なので、SQL の `ORDER BY u.name`
-            // (BINARY 照合) に戻してから返す — 一覧の並びは UI がそのまま使う。
-            val index = store.unitIndexRecord()
-            val withSongs = index.songUnitIds.toSet()
-            index.units
-                .filter { it.id in withSongs }
                 .map { it.toUnit() }
                 .sortedWith(compareBy(SQLITE_BINARY_ORDER, ImasUnit::name))
         }

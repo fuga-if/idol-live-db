@@ -17,17 +17,9 @@ protocol UnitReading: Sendable {
     func unitSongs(unitId: String) async throws -> [Song]
     /// 指定ユニット集合のうち、曲を持つユニット id 集合。
     func unitIdsWithSongs(unitIds: [String]) async throws -> Set<String>
-    /// 全ユニット (ピッカー用)。
+    /// 全ユニット (ピッカー用)。曲の無いユニットも含む — 選ぶ場面で曲の有無では絞らない
+    /// (2026-11-30 オーナー判断。曲の無いユニットが投票やP名刺で選べなかった)。
     func allUnits() async throws -> [Unit]
     /// ユニットの呼称表。メンバーどうしの呼び方が無いユニットは nil (コア `unit_call_matrix`)。
     func callMatrix(unitId: String) async throws -> UnitCallMatrix?
-}
-
-extension UnitReading {
-    /// 曲ありユニットのみ (`UnitIndex.unitsWithSongs`)。ユニット一覧・Poll候補ピッカー等、
-    /// 曲を持たないユニットを対象外にしたい場面で共通して使う唯一の正。
-    func unitsWithSongs() async throws -> [Unit] {
-        let index = try await unitIndex()
-        return index.units.filter { index.unitsWithSongs.contains($0.id) }
-    }
 }

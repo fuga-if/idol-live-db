@@ -93,7 +93,7 @@ object ProfileSheetAssembler {
         val today = JstDay.today()
         // お気に入りの曲すべて (載せる曲と並びは選択からコアが決める。引けない曲は入れない)。
         val favorites = FavoriteSongSource.load(module)
-        val units = runCatching { module.unitRepository.fetchUnitsForList() }.getOrDefault(emptyList())
+        val units = runCatching { module.unitRepository.fetchAllUnitsForList() }.getOrDefault(emptyList())
 
         val oshi = withContext(Dispatchers.IO) {
             oshiIdols.map { idol ->

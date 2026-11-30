@@ -69,7 +69,7 @@ data class UnitPickerUiState(
     val isLoading: Boolean = true
 )
 
-/** 曲ありユニットをロードするだけの軽量 ViewModel。ピッカー表示中だけ生存する。 */
+/** 全ユニット (曲の無いユニットも含む) をロードするだけの軽量 ViewModel。ピッカー表示中だけ生存する。 */
 class UnitPickerViewModel(app: Application) : AndroidViewModel(app) {
     private val unitRepo = AppModule.from(app).unitRepository
     private val statsRepo = AppModule.from(app).statsRepository
@@ -78,7 +78,7 @@ class UnitPickerViewModel(app: Application) : AndroidViewModel(app) {
 
     init {
         viewModelScope.launch {
-            val units = runCatching { unitRepo.fetchUnitsForList() }.getOrDefault(emptyList())
+            val units = runCatching { unitRepo.fetchAllUnitsForList() }.getOrDefault(emptyList())
             val brands = runCatching { statsRepo.fetchBrands() }.getOrDefault(emptyList())
             _uiState.value = UnitPickerUiState(units = units, brands = brands, isLoading = false)
         }
