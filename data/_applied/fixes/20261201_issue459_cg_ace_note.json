@@ -1,0 +1,15 @@
+{
+ "title": "ACE の補足 (#459)",
+ "author": "daily-data-crawl (triage-fix-requests #459)",
+ "source": "https://youtu.be/xrtoaQjxoNE",
+ "fixes": [
+  {
+   "table": "songs",
+   "id": "cg_ace",
+   "fields": {
+    "note": "TVアニメ『アイドルマスター シンデレラガールズ U149』 第6話 ED テーマ"
+   },
+   "note": "アイドルマスターチャンネル公式動画「『アイドルマスター シンデレラガールズ U149』第6話ノンクレジットエンディング「ACE」」。表記は既存のアニメ系補足 (TVアニメ『…』 OP テーマ) に揃えた"
+  }
+ ]
+}
