@@ -69,6 +69,12 @@ struct ImasSetlistRow: View {
     var noteGroups: [SetlistRowNoteGroupRecord] = []
     /// 自由記述のメモ (MC・コメント等)。斜体の小さい文字で最後に添える。
     var note: String? = nil
+    /// 自分が折ったサイリウムの本数 (色ごと、0 本の色は来ない)。空なら出さない。並び・呼び名はコア。
+    var glowsticks: [GlowstickCount] = []
+    /// `glowsticks` の読み上げ (コアの文)。
+    var glowsticksAccessibilityLabel: String = ""
+    /// 本数を押したとき (色ごとに直すシートを開く)。nil なら押せない。
+    var onSelectGlowsticks: (() -> Void)? = nil
 
     @Environment(\.colorScheme) private var scheme
 
@@ -111,6 +117,17 @@ struct ImasSetlistRow: View {
             }
             if !noteGroups.isEmpty {
                 noteGroupsBlock
+            }
+            if !glowsticks.isEmpty {
+                if let onSelectGlowsticks {
+                    Button(action: onSelectGlowsticks) {
+                        ImasGlowstickTally(counts: glowsticks, accessibilityLabel: glowsticksAccessibilityLabel)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint("色ごとに直す")
+                } else {
+                    ImasGlowstickTally(counts: glowsticks, accessibilityLabel: glowsticksAccessibilityLabel)
+                }
             }
             if let note {
                 Text(note).imasText(.note).italic()

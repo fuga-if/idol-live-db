@@ -132,3 +132,74 @@ struct ImasPlayerPenlightLine: View {
         .accessibilityAddTraits(isActive ? .isSelected : [])
     }
 }
+
+// MARK: - 折ったサイリウムの本数 (docs/DESIGN_SYSTEM.md §10.5)
+
+/// 折ったサイリウムの本数を色ごとに並べる (棒 + 呼び名 + 本数。「▮UO 2  ▮UW 1」)。
+///
+/// - 用途: セトリの行の下段・公演の頭・統計で、自分が折った本数を見せる。
+/// - 使わない場面: ペンラ芸の指示 (→ `ImasPenlightCueLabel`)・色の組 (→ `ImasPenlightColorBar`)。
+/// - 構成: 色ごとに `ImasPenlightStick` + 「UO 2」を横一列に。並び・呼び名はコア。
+///   回り込み (`FlowLayout`) にしない: セトリの紙 (1 つの List 行に全曲) の中で使うと、
+///   スクロールで UICollectionView の再配置が止まらず落ちた (2026-11-30)。
+/// - 状態: 1 色以上 (0 本の色は来ない)。読み上げはコアの文 1 つにまとめる。
+struct ImasGlowstickTally: View {
+    let counts: [GlowstickCount]
+    let accessibilityLabel: String
+    var size: Size = .compact
+
+    enum Size { case compact, large }
+
+    var body: some View {
+        HStack(alignment: .center, spacing: size == .large ? DS.Space.gapLoose : DS.sp3) {
+            ForEach(counts, id: \.kind.key) { c in
+                HStack(alignment: .center, spacing: size == .large ? DS.sp3 : DS.sp2) {
+                    ImasPenlightStick(fill: .rgb(c.kind.rgb), height: size == .large ? 20 : 13)
+                    Text(c.kind.shortLabel)
+                        .font(size == .large ? .imasSubhead.weight(.semibold) : .imasCaption.weight(.semibold))
+                        .foregroundStyle(DS.ink2)
+                    Text("\(c.count)")
+                        .font(size == .large ? .imasDisplay(17) : .imasDisplay(12))
+                        .foregroundStyle(DS.ink)
+                }
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(accessibilityLabel)
+    }
+}
+
+/// セトリの行の末尾で、サイリウムを 1 本足すボタン (数えている間だけ Good と入れ替わる)。
+///
+/// - 用途: 参加した公演のセトリで、押すたびに 1 本足す。長押しで色ごとに直すシートを開く。
+/// - 構成: 足す色の棒 + 本数 (0 なら「+」)。押すと手応え。
+/// - 状態: 0 本 (縁だけの棒と +) / 1 本以上 (塗った棒と本数)。
+/// - 長押しは OS の `.contextMenu` にしない: セトリは 1 つの List 行に全曲を載せた紙なので、
+///   行ごとの `.contextMenu` は紙全体に掛かり、どの曲を押しても先頭の曲のメニューになる。
+struct ImasGlowstickCounter: View {
+    let rgb: UInt32
+    let shortLabel: String
+    let count: Int
+    let action: () -> Void
+    var onLongPress: (() -> Void)? = nil
+
+    var body: some View {
+        VStack(spacing: 2) {
+            ImasPenlightStick(fill: count > 0 ? .rgb(rgb) : .none, height: 20)
+            Text(count > 0 ? "\(count)" : "+")
+                .font(.imasDisplay(11))
+                .foregroundStyle(count > 0 ? DS.ink : DS.ink3)
+        }
+        .frame(minWidth: DS.Size.touch, minHeight: DS.Size.touch)
+        .contentShape(Rectangle())
+        .onTapGesture(perform: action)
+        .onLongPressGesture { onLongPress?() }
+        .sensoryFeedback(.increase, trigger: count)
+        .accessibilityElement(children: .ignore)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityLabel("\(shortLabel)を 1 本足す")
+        .accessibilityValue("\(count) 本")
+        .accessibilityAction(.default, action)
+        .accessibilityAction(named: "色ごとに直す") { onLongPress?() }
+    }
+}

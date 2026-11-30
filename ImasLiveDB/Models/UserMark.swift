@@ -12,6 +12,9 @@ enum UserMarkEntity: String, Codable, CaseIterable, Sendable {
     case release  // 映像円盤 (event_releases)
     /// チケット受付 (ticket_sales)。自分の申込の記録 (`.application`) だけを付ける。
     case ticketSale = "ticket_sale"
+    /// セトリの 1 行 (setlist_items)。折ったサイリウムの本数 (`.glowsticks`) だけを付ける。
+    /// 保存の語はコア (`glowstickMarkEntityType`) と同じ。
+    case setlistItem = "setlist_item"
 }
 
 // MARK: - AttendanceType
@@ -56,6 +59,9 @@ enum UserMarkKind: String, Codable, CaseIterable, Sendable {
     /// チケット受付への申込の記録。`text_value` に保存値 ("applied" / "won" / "lost")。
     /// 保存値・表示文字列・選べる段階はコア (`ticketApplication*`)。
     case application
+    /// 折ったサイリウム (UO・UW…) の本数。セトリ 1 行の `text_value` に色ごとの本数
+    /// (`orange:3,white:1`)。読み書き・並び・上限はコア (`glowstick*`)。
+    case glowsticks
 
     var label: String {
         switch self {
@@ -69,6 +75,7 @@ enum UserMarkKind: String, Codable, CaseIterable, Sendable {
         case .mastery:   return "習熟度"
         case .lyricLikes: return "ここ好き"
         case .application: return "申込"
+        case .glowsticks: return "折ったサイリウム"
         }
     }
 
@@ -86,6 +93,7 @@ enum UserMarkKind: String, Codable, CaseIterable, Sendable {
         case .mastery:   return "chart.bar"
         case .lyricLikes: return "heart"
         case .application: return "ticket"
+        case .glowsticks: return "light.max"
         }
     }
 
@@ -101,6 +109,7 @@ enum UserMarkKind: String, Codable, CaseIterable, Sendable {
         case .mastery:   return "chart.bar.fill"
         case .lyricLikes: return "heart.fill"
         case .application: return "ticket.fill"
+        case .glowsticks: return "light.max"
         }
     }
 
@@ -116,6 +125,7 @@ enum UserMarkKind: String, Codable, CaseIterable, Sendable {
         case .mastery:   return .indigo
         case .lyricLikes: return .pink
         case .application: return .primary
+        case .glowsticks: return .orange
         }
     }
 
@@ -134,6 +144,7 @@ enum UserMarkKind: String, Codable, CaseIterable, Sendable {
         case .mastery:   return [.song]
         case .lyricLikes: return [.song]
         case .application: return [.ticketSale]
+        case .glowsticks: return [.setlistItem]
         }
     }
 }

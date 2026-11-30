@@ -1228,6 +1228,23 @@ private struct SetlistPage: View {
                                    ],
                                    note: "この公演だけアレンジ違い")
                         .environment(\.imasRowPosition, .following)
+                    ImasSetlistRow(number: "05", title: "折った本数を記録した曲", brand: Sample.as765,
+                                   performers: [.init(id: "a", name: "天海春香", color: Sample.haruka, iconLabel: "春香")],
+                                   trailing: .custom(AnyView(ImasGlowstickCounter(rgb: 0xFF6A00, shortLabel: "UO", count: 2) {})),
+                                   glowsticks: glowstickCounts(textValue: "orange:2,white:1"),
+                                   glowsticksAccessibilityLabel: "折ったサイリウム ウルトラオレンジ 2 本、ウルトラホワイト 1 本")
+                        .environment(\.imasRowPosition, .following)
+                }
+            }
+            ImasSection("折ったサイリウム", style: .small, footer: "ImasGlowstickTally (行の下段・公演の頭・統計) と ImasGlowstickCounter (数えている間の行の末尾。押すと 1 本足す)。") {
+                VStack(alignment: .leading, spacing: DS.Space.gap) {
+                    ImasGlowstickTally(counts: glowstickCounts(textValue: "orange:10,white:2,blue:1"),
+                                       accessibilityLabel: "見本", size: .large)
+                    ImasGlowstickTally(counts: glowstickCounts(textValue: "orange:2,pink:1"), accessibilityLabel: "見本")
+                    HStack(spacing: DS.Space.gap) {
+                        ImasGlowstickCounter(rgb: 0xFF6A00, shortLabel: "UO", count: 0) {}
+                        ImasGlowstickCounter(rgb: 0xFF6A00, shortLabel: "UO", count: 3) {}
+                    }
                 }
             }
             ImasSection("機械予測", footer: "過去のセトリと出演者から計算した確率です。") {

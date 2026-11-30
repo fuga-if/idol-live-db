@@ -42,6 +42,8 @@ struct StatsView: View {
     private enum UncollectedScope: Int { case myPick, all }
     /// DEBUG の `INITIAL_UNCOLLECTED_BRAND` で開くブランドの未回収一覧 (シミュレータで撮るため)。
     @State private var debugBrandList: BrandCollectionProgress?
+    /// これまでに折ったサイリウムの本数 (記録が無ければ nil で区画ごと出さない)。集計はコア。
+    @State private var glowstickStats: GlowstickStats?
     /// 「イベント名を省略」の設定 (既定 ON)。省略した名前はコアが返す。
     @AppStorage(eventNameAbbreviateKey) private var abbreviateEventNames = true
 
@@ -52,6 +54,7 @@ struct StatsView: View {
                 brandProgressSection
                 catchChanceSection
                 uncollectedSection
+                glowstickSection
                 latestSection
                 heatSection
                 songPlayRankingSection
@@ -63,6 +66,10 @@ struct StatsView: View {
                 UncollectedSongsView(scope: .brand(id: item.brandId, name: item.shortName, color: item.color))
             }
             .task { await loadStats() }
+            .task(id: UserMarkService.shared.changeToken) {
+                glowstickStats = try? await AppContainer.shared.statsReading.glowstickStats(
+                    marks: UserMarkService.shared.glowstickMarks(), topLimit: 10)
+            }
             .sheet(item: $selectedSong) { song in
                 DetailSheetView(destination: .song(song))
                     .environment(database)
@@ -295,6 +302,46 @@ struct StatsView: View {
                     ImasNavRow(title: "すべて見る")
                 }
                 .buttonStyle(.plain)
+            }
+        }
+    }
+
+    // MARK: - 折ったサイリウム
+
+    @ViewBuilder
+    private var glowstickSection: some View {
+        if let stats = glowstickStats {
+            ImasSection(stats.heading, style: .small) {
+                VStack(alignment: .leading, spacing: DS.Space.gap) {
+                    ImasCard {
+                        VStack(alignment: .leading, spacing: DS.Space.gap) {
+                            ImasBoard(cells: [.init(value: "\(stats.tally.total)", unit: "本", label: stats.detail)])
+                            ImasGlowstickTally(counts: stats.tally.counts,
+                                               accessibilityLabel: stats.tally.accessibilityLabel, size: .large)
+                        }
+                    }
+                    ImasCardList {
+                        ForEach(Array(stats.topSongs.enumerated()), id: \.element.songId) { index, item in
+                            Button {
+                                Task { selectedSong = try? await AppContainer.shared.songReading.song(id: item.songId) }
+                            } label: {
+                                ImasRankingRow(
+                                    rank: index + 1,
+                                    lead: .artwork(title: item.title, imageURL: artworkURL(item.artworkUrl)),
+                                    title: item.title,
+                                    sub: item.tally.label,
+                                    metric: "\(item.tally.total)",
+                                    unit: "本",
+                                    brand: brandHex(for: item.brandId)
+                                )
+                            }
+                            .buttonStyle(.imasRow)
+                            if index < stats.topSongs.count - 1 {
+                                ImasRowDivider(inset: 52)
+                            }
+                        }
+                    }
+                }
             }
         }
     }

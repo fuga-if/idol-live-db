@@ -657,6 +657,15 @@ ImasSection("ライブ歌唱曲", count: "42曲", action: .seeAll { ... }, foote
 | `ImasLevelCell` | 段階 1 マス (習熟度の 1 曲・クイズの 1 項目)。未設定 (0) は面を持たず点線の枠だけ。色の塗り分けは呼び出し側のドメイン (`fill` クロージャ) が決める |
 | `ImasProgressBar` | ラベル無しの 0〜1 の割合を細い線で (対戦の進み具合・つづきからの達成率)。内訳を見せるなら `ImasStatBar`、輪なら `ImasProgressRing` |
 
+### 10.5 `ImasGlowstickTally` / `ImasGlowstickCounter` 折ったサイリウム
+- **用途** 参加した公演で、曲ごとに折ったサイリウム (UO・UW…) の本数を見せる・足す。自分の記録。
+- **使わない** ペンラ芸の指示 (→ `ImasPenlightCueLabel`)・色の組 (→ `ImasPenlightColorBar`)。
+- **構成** `ImasGlowstickTally` = 色ごとに `ImasPenlightStick` + 呼び名 + 本数を回り込みで並べる (`.compact` 行の下段 / `.large` 公演の頭・統計)。
+  `ImasGlowstickCounter` = 足す色の棒 + 本数 (0 なら「+」)。押すと 1 本足して手応え。
+  色の並び・呼び名・上限・読み上げはコア (`glowstick*`)。新しい印は足さない (棒は今のペンライトの部品)。
+- **置き方** セトリの行の下段は `ImasSetlistRow(glowsticks:)`。「数える」の間だけ行の末尾を Good から `ImasGlowstickCounter` に入れ替える。
+  色ごとに直すのは行の長押し → 編集シート (色ごとの `ImasStepper`)。セトリの行は 1 枚の紙に並ぶので引く操作 (`.imasSwipe`) は使えない。
+
 ---
 
 ## 11. 状態とお知らせ
@@ -825,6 +834,7 @@ ImasSection("ライブ歌唱曲", count: "42曲", action: .seeAll { ... }, foote
 | 行・区画の中身をその場で開閉する | `ImasDisclosureRow` |
 | 料金表を見せる | `ImasPriceList` |
 | セトリに Good を付ける | `ImasLikeButton` |
+| 折ったサイリウムの本数を見せる・足す | `ImasGlowstickTally` / `ImasGlowstickCounter` |
 | ユニットを並べる・名札を見せる | `ImasUnitAvatar` / `ImasUnitCell` |
 | 日付に印を付ける (カレンダー) | `ImasDateMark` |
 | 写真サムネイルの角に印を乗せる | `ImasMediaBadge` |

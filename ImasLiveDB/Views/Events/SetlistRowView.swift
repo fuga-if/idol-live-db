@@ -56,6 +56,23 @@ struct SetlistRowView: View {
     /// Good 投票で未ログイン/失効を検知した時に親へログイン誘導を依頼する
     /// (同一 View に sheet を重ねると発火しないため、提示は親 SetlistView に集約)。
     var onRequireLogin: (() -> Void)? = nil
+    /// 折ったサイリウムの本数を記録できる行か (参加した、開催済みの公演)。記録の表示と長押しの入口。
+    var recordsGlowsticks: Bool = false
+    /// 数えている間か。末尾の Good を「1 本足す」ボタンに入れ替える。
+    var countingGlowsticks: Bool = false
+    /// 色ごとに直すシートを開く (提示は親。行ごとにシートを持たない)。入口は数えるボタンの長押しと、
+    /// 行の本数を押すこと。行の `.contextMenu` には載せない (紙全体に掛かって先頭の曲になる)。
+    var onEditGlowsticks: (() -> Void)? = nil
+
+    /// 押して 1 本足す色 (コアが決める。UO)。
+    private static let quickKind: GlowstickKind? = {
+        let key = glowstickQuickKind()
+        return glowstickKinds().first { $0.key == key }
+    }()
+
+    private var glowsticks: [GlowstickCount] {
+        recordsGlowsticks ? UserMarkService.shared.glowstickCounts(setlistItemId: item.id) : []
+    }
 
     /// 遷移の単一窓口。sheet 内は共有 path に push、standalone は自前 sheet。
     private func go(_ dest: DetailDestination) {
@@ -172,7 +189,14 @@ struct SetlistRowView: View {
 
     @ViewBuilder
     private var trailing: some View {
-        if showId != nil {
+        if countingGlowsticks, recordsGlowsticks, let kind = Self.quickKind {
+            ImasGlowstickCounter(
+                rgb: kind.rgb, shortLabel: kind.shortLabel,
+                count: Int(glowsticks.first { $0.kind.key == kind.key }?.count ?? 0),
+                action: { try? UserMarkService.shared.addGlowstick(setlistItemId: item.id, kind: kind.key, delta: 1) },
+                onLongPress: onEditGlowsticks
+            )
+        } else if showId != nil {
             ImasLikeButton(isOn: likeEntry?.hasUserLiked ?? false, count: likeEntry?.likeCount ?? 0,
                           isBusy: likeBusy, action: toggleLike)
         }
@@ -232,16 +256,14 @@ struct SetlistRowView: View {
             avatarSize: 26 * CGFloat(textScale),
             artworkSize: 44 * CGFloat(textScale),
             noteGroups: noteGroups,
-            note: item.notes
+            note: item.notes,
+            glowsticks: glowsticks,
+            glowsticksAccessibilityLabel: glowstickAccessibilityLabel(counts: glowsticks),
+            onSelectGlowsticks: onEditGlowsticks
         )
         // 長押し → 感想カード (曲名 + コメントのシェア画像) を作る。
-        .contextMenu {
-            Button {
-                showCommentShare = true
-            } label: {
-                Label("感想カードを作る", systemImage: "square.and.arrow.up")
-            }
-        }
+        // 数えている間は外す: OS のメニューが長押しを先に取り、数えるボタンの長押し (色ごとに直す) が届かない。
+        .modifier(CommentCardMenu(isEnabled: !(countingGlowsticks && recordsGlowsticks)) { showCommentShare = true })
         .sheet(isPresented: $showCommentShare) {
             SetlistCommentComposeSheet(
                 songTitle: item.songTitle,
@@ -269,6 +291,24 @@ struct SetlistRowView: View {
                 go(dest)
             }
             .environment(database)
+        }
+    }
+}
+
+/// 行の長押しの「感想カードを作る」。止めたいとき (サイリウムを数えている間) は付けない。
+private struct CommentCardMenu: ViewModifier {
+    let isEnabled: Bool
+    let action: () -> Void
+
+    func body(content: Content) -> some View {
+        if isEnabled {
+            content.contextMenu {
+                Button(action: action) {
+                    Label("感想カードを作る", systemImage: "square.and.arrow.up")
+                }
+            }
+        } else {
+            content
         }
     }
 }
