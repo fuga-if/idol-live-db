@@ -29,7 +29,7 @@ packages:
 settings:
   base:
     MARKETING_VERSION: "2.11.0"
-    CURRENT_PROJECT_VERSION: "75"
+    CURRENT_PROJECT_VERSION: "76"
 
 targets:
   ImasLiveDB:
