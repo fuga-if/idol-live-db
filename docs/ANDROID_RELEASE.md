@@ -90,3 +90,8 @@ Play への上げは `tools/play_release.py` (Android Publisher API v3) で行�
 - ChatGPT とつなぐチャット・文で探す・コール表の取り込み、予習 DJ / 復習 DJ。iOS との突き合わせで見つけた Android だけの不具合 (お題のブランド限定ほか約 25 件) の修正。
 - develop の 85bb8f14 からビルド。`checkCoreBindings` を通り、署名 (`jar verified`)・両 ABI の libimas_core.so とシンボル表の同梱を確かめた。
 - 本番に下書きで置き、オーナーの go で `promote` (completed)。次の Android リリースは versionCode 24 以上。
+
+## 2026-11-30: 2.11.0 (versionCode 25)
+
+- 11/27 に作った versionCode 24 の下書きを、その後 develop に入った変更 (投票候補・P名刺のユニット選択に曲の無いユニット、セトリの kind、利用規約) 込みで差し替えた。iOS は同じコミットの Build 76 を審査に提出。
+- 本番に下書きで置いた。公開はオーナーの go のあと `promote`。
