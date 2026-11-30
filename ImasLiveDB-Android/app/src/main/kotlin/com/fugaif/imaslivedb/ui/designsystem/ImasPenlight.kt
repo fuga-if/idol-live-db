@@ -1,6 +1,18 @@
 package com.fugaif.imaslivedb.ui.designsystem
 
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.onLongClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.runtime.remember
+import androidx.compose.ui.semantics.Role
+import com.fugaif.imaslivedb.ui.theme.rememberImasHaptics
+import uniffi.imas_core.GlowstickCount
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -136,5 +148,75 @@ fun ImasPlayerPenlightLine(marker: String, look: PenlightLook, isActive: Boolean
     ) {
         Text(marker, style = ImasType.text(12.sp), color = DS.ink3, textAlign = TextAlign.End, modifier = Modifier.width(16.dp))
         ImasPenlightCueLabel(look, player = true, isActive = isActive)
+    }
+}
+
+// ---- 折ったサイリウムの本数 (iOS `ImasGlowstickTally` / `ImasGlowstickCounter`、DESIGN_SYSTEM §10.5) ----
+
+/**
+ * 折ったサイリウムの本数を色ごとに並べる (棒 + 呼び名 + 本数)。セトリの行の下段・公演の頭・統計。
+ * 並び・呼び名・読み上げはコア。0 本の色は来ない。
+ */
+@Composable
+fun ImasGlowstickTally(
+    counts: List<GlowstickCount>,
+    accessibilityLabel: String,
+    modifier: Modifier = Modifier,
+    large: Boolean = false
+) {
+    // 横一列 (iOS と同じ。iOS は回り込みにするとセトリの紙の中で落ちたので揃えている)。
+    Row(
+        modifier.clearAndSetSemantics { contentDescription = accessibilityLabel },
+        horizontalArrangement = Arrangement.spacedBy(if (large) DS.Space.gapLoose else DS.sp3),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        counts.forEach { c ->
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(if (large) DS.sp3 else DS.sp2),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                ImasPenlightStick(ImasPenlightFill.Solid(PenlightLook.rgbColor(c.kind.rgb)), height = if (large) 20.dp else 13.dp)
+                Text(c.kind.shortLabel, style = ImasType.text(if (large) 15.sp else 12.sp, FontWeight.SemiBold), color = DS.ink2)
+                Text("${c.count}", style = ImasType.numeral(if (large) 17.sp else 12.sp, FontWeight.SemiBold), color = DS.ink)
+            }
+        }
+    }
+}
+
+/**
+ * セトリの行の末尾で、サイリウムを 1 本足すボタン (数えている間だけ Good と入れ替わる)。
+ * 0 本は縁だけの棒と「+」、1 本以上は塗った棒と本数。押すと手応え。長押しで色ごとに直すシート ([onLongClick])。
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun ImasGlowstickCounter(
+    rgb: UInt,
+    shortLabel: String,
+    count: Int,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    onLongClick: (() -> Unit)? = null
+) {
+    val haptics = rememberImasHaptics()
+    Column(
+        modifier
+            .sizeIn(minWidth = DS.Size.touch, minHeight = DS.Size.touch)
+            .clearAndSetSemantics {
+                contentDescription = "${shortLabel}を 1 本足す、$count 本"
+                role = Role.Button
+                onClick(label = "1 本足す") { haptics.impactLight(); onClick(); true }
+                if (onLongClick != null) onLongClick(label = "色ごとに直す") { onLongClick(); true }
+            }
+            .combinedClickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                role = Role.Button,
+                onLongClick = onLongClick
+            ) { haptics.impactLight(); onClick() },
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically)
+    ) {
+        ImasPenlightStick(if (count > 0) ImasPenlightFill.Solid(PenlightLook.rgbColor(rgb)) else ImasPenlightFill.None, height = 20.dp)
+        Text(if (count > 0) "$count" else "+", style = ImasType.numeral(11.sp, FontWeight.SemiBold), color = if (count > 0) DS.ink else DS.ink3)
     }
 }

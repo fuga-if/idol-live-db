@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import uniffi.imas_core.GlowstickCount
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -147,7 +148,10 @@ fun ImasSetlistRow(
     artworkSize: Dp = 44.dp,
     noteGroups: List<SetlistRowNoteGroupRecord> = emptyList(),
     note: String? = null,
-    position: ImasRowPosition? = null
+    position: ImasRowPosition? = null,
+    /** 自分が折ったサイリウムの本数 (色ごと、0 本の色は来ない)。空なら出さない。並び・呼び名はコア。 */
+    glowsticks: List<GlowstickCount> = emptyList(),
+    glowsticksAccessibilityLabel: String = ""
 ) {
     val leading: ImasRowLeading = if (customArtwork == null) {
         ImasRowLeading.NumberedArtwork(
@@ -223,6 +227,9 @@ fun ImasSetlistRow(
             }
             if (noteGroups.isNotEmpty()) {
                 NoteGroupsBlock(noteGroups, imasThemeForBrand(seed, brand).accent, onSelectPerformers)
+            }
+            if (glowsticks.isNotEmpty()) {
+                ImasGlowstickTally(glowsticks, glowsticksAccessibilityLabel)
             }
             if (note != null) {
                 Text(note, style = ImasTextRole.NOTE.style.copy(fontStyle = FontStyle.Italic), color = ImasTextRole.NOTE.color)

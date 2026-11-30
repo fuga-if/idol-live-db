@@ -13,6 +13,7 @@ import com.fugaif.imaslivedb.data.community.SetlistLikeService
 import com.fugaif.imaslivedb.data.local.localWrite
 import com.fugaif.imaslivedb.data.model.AttendanceType
 import com.fugaif.imaslivedb.data.model.Idol
+import com.fugaif.imaslivedb.data.model.JstDay
 import com.fugaif.imaslivedb.data.model.PerformerRow
 import com.fugaif.imaslivedb.data.model.SetlistRow
 import com.fugaif.imaslivedb.data.model.Show
@@ -30,7 +31,10 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import uniffi.imas_core.GlowstickCount
+import uniffi.imas_core.GlowstickShowSummary
 import uniffi.imas_core.PerformerNameMode
+import uniffi.imas_core.glowstickQuickKind
 import uniffi.imas_core.SetlistDisplayMode
 import uniffi.imas_core.SetlistDisplayModeOption
 import uniffi.imas_core.SetlistRowMetaRecord
@@ -101,6 +105,16 @@ data class SetlistUiState(
         }
 }
 
+/** 折ったサイリウムの本数 (iOS SetlistView の glowstick*)。 */
+data class GlowstickState(
+    /** 記録できる公演か (参加した、今日までの公演)。 */
+    val records: Boolean = false,
+    /** 数えている間か (行の末尾が「1 本足す」に替わる)。 */
+    val counting: Boolean = false,
+    val byItemId: Map<String, List<GlowstickCount>> = emptyMap(),
+    val summary: GlowstickShowSummary? = null
+)
+
 /** この公演に付けた自分のマーク (参加 / お気に入り / メモ / 座席)。 */
 data class ShowMarks(
     /** 付いている参加形態 (複数可。空 = 不参加)。 */
@@ -131,6 +145,10 @@ class SetlistViewModel(app: Application, private val showId: String) : AndroidVi
     val showMarks: StateFlow<ShowMarks> = _marks.asStateFlow()
 
     /** 曲 ID → 👍 の集計と自分の 👍。 */
+    /** セトリ行ごとに折ったサイリウムの本数と、公演の頭の集計 (参加した公演だけ読む)。 */
+    private val _glowsticks = MutableStateFlow(GlowstickState())
+    val glowsticks: StateFlow<GlowstickState> = _glowsticks.asStateFlow()
+
     private val _likes = MutableStateFlow<Map<String, SetlistLikeService.LikeEntry>>(emptyMap())
     val likes: StateFlow<Map<String, SetlistLikeService.LikeEntry>> = _likes.asStateFlow()
 
@@ -235,6 +253,44 @@ class SetlistViewModel(app: Application, private val showId: String) : AndroidVi
             brandShortName = brandShortName,
             venues = venueDirectory
         )
+        loadGlowsticks()
+    }
+
+    /** 本数と公演の頭を読み直す。記録できるのは参加した、今日までの公演だけ (iOS `recordsGlowsticks`)。 */
+    private suspend fun loadGlowsticks() {
+        val show = _uiState.value.show
+        val records = show != null && show.date <= JstDay.today() && _marks.value.attendance.isNotEmpty()
+        if (!records) {
+            _glowsticks.update { GlowstickState(counting = it.counting) }
+            return
+        }
+        val byItem = marks.glowstickCounts(_uiState.value.setlist.map { it.id })
+        val summary = try {
+            module.statsRepository.fetchGlowstickShowSummary(showId, marks.glowstickMarks())
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e(TAG, "load_failed glowstick_summary", e)
+            null
+        }
+        _glowsticks.update { it.copy(records = true, byItemId = byItem, summary = summary) }
+    }
+
+    fun setCountingGlowsticks(on: Boolean) = _glowsticks.update { it.copy(counting = on) }
+
+    /** 押して 1 本足す (色はコアの `glowstickQuickKind`)。 */
+    fun addQuickGlowstick(setlistItemId: String) = write {
+        localWrite("サイリウムの記録") { marks.addGlowstick(setlistItemId, glowstickQuickKind(), 1) } ?: return@write
+        loadGlowsticks()
+    }
+
+    /** 色ごとの本数をまとめて書く (シートの ✓)。変わった色だけ渡す。 */
+    fun setGlowsticks(setlistItemId: String, counts: Map<String, Int>, onSaved: () -> Unit) = write {
+        localWrite("サイリウムの記録") {
+            counts.forEach { (kind, count) -> marks.setGlowstick(setlistItemId, kind, count) }
+        } ?: return@write
+        loadGlowsticks()
+        withContext(Dispatchers.Main) { onSaved() }
     }
 
     private suspend fun loadMarks() {
