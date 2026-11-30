@@ -222,6 +222,8 @@ pub struct GlowstickShowSummary {
     pub tally: GlowstickTally,
     /// 1 本以上折った曲の数。
     pub song_count: u32,
+    /// 「8 曲で 12 本」。
+    pub detail: String,
 }
 
 /// 見出しの語。行の段・公演の頭・統計で同じ語を使う。
@@ -245,7 +247,12 @@ pub fn glowstick_show_summary(snap: &Snapshot, show_id: &str, marks: &[Glowstick
         add_into(&mut sums, &counts);
     }
     let tally = tally_from(&sums);
-    (tally.total > 0).then(|| GlowstickShowSummary { heading: GLOWSTICK_HEADING.into(), tally, song_count })
+    (tally.total > 0).then(|| GlowstickShowSummary {
+        heading: GLOWSTICK_HEADING.into(),
+        detail: format!("{song_count} 曲で {} 本", tally.total),
+        tally,
+        song_count,
+    })
 }
 
 /// 統計の 1 曲。
@@ -253,6 +260,8 @@ pub fn glowstick_show_summary(snap: &Snapshot, show_id: &str, marks: &[Glowstick
 pub struct GlowstickSongStat {
     pub song_id: String,
     pub title: String,
+    pub artwork_url: Option<String>,
+    pub brand_id: Option<String>,
     pub tally: GlowstickTally,
     /// 折った披露の数 (公演をまたいで何回折ったか)。
     pub performance_count: u32,
@@ -265,6 +274,8 @@ pub struct GlowstickStats {
     pub tally: GlowstickTally,
     /// 1 本以上折った公演の数。
     pub show_count: u32,
+    /// 「3 公演で 40 本」。
+    pub detail: String,
     /// 折った本数の多い曲 (同数は折った披露の多い順 → 曲名順)。
     pub top_songs: Vec<GlowstickSongStat>,
 }
@@ -296,7 +307,14 @@ pub fn glowstick_stats(snap: &Snapshot, marks: &[GlowstickMark], top_limit: u32)
         .into_iter()
         .map(|(song, (sums, performance_count))| {
             let s = &snap.songs[song as usize];
-            GlowstickSongStat { song_id: s.id.clone(), title: s.title.clone(), tally: tally_from(&sums), performance_count }
+            GlowstickSongStat {
+                song_id: s.id.clone(),
+                title: s.title.clone(),
+                artwork_url: s.artwork_url.clone(),
+                brand_id: s.brand_id.clone(),
+                tally: tally_from(&sums),
+                performance_count,
+            }
         })
         .collect();
     top_songs.sort_by(|a, b| {
@@ -308,7 +326,14 @@ pub fn glowstick_stats(snap: &Snapshot, marks: &[GlowstickMark], top_limit: u32)
             .then_with(|| a.song_id.cmp(&b.song_id))
     });
     top_songs.truncate(top_limit as usize);
-    Some(GlowstickStats { heading: GLOWSTICK_HEADING.into(), tally, show_count: shows.len() as u32, top_songs })
+    let show_count = shows.len() as u32;
+    Some(GlowstickStats {
+        heading: GLOWSTICK_HEADING.into(),
+        detail: format!("{show_count} 公演で {} 本", tally.total),
+        tally,
+        show_count,
+        top_songs,
+    })
 }
 
 #[cfg(test)]
@@ -410,6 +435,7 @@ mod tests {
         assert_eq!(sum.tally.total, 4);
         assert_eq!(sum.tally.label, "UO 3・UW 1");
         assert_eq!(sum.song_count, 2);
+        assert_eq!(sum.detail, "2 曲で 4 本");
         assert!(glowstick_show_summary(&s, "sh1", &[mark("b1", "orange:5")]).is_none(), "記録が無ければ出さない");
         assert!(glowstick_show_summary(&s, "nope", &marks).is_none());
     }
@@ -421,6 +447,7 @@ mod tests {
         let st = glowstick_stats(&s, &marks, 10).unwrap();
         assert_eq!(st.tally.total, 9, "マスタに無い行は数えない");
         assert_eq!(st.show_count, 2);
+        assert_eq!(st.detail, "2 公演で 9 本");
         assert_eq!(st.top_songs.len(), 2);
         assert_eq!(st.top_songs[0].song_id, "s2");
         assert_eq!(st.top_songs[0].tally.label, "UO 6・UW 1");
