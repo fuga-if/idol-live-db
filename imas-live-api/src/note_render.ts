@@ -5,6 +5,8 @@
 //   - アプリ内リンク `href="/__ref/<種類>/<id>"` → 札の path (札が無ければリンクを外して文字だけ)
 //   - 差し込み `<div data-note-embed=…>` → 札の HTML (札が無ければ消す)
 // 札の中の文字はすべて escapeHtml を通す (札は自前のデータだが、HTML として信じない)。
+// 色は style 属性に書かない: Web の CSP (style-src 'self') で黙って捨てられる。SVG の fill 属性
+// (表示属性は CSP の style-src の外) で塗る。
 
 import { renderNoteMarkdown } from "./article_markdown";
 
@@ -32,9 +34,15 @@ function unescapeHtml(s: string): string {
   return s.replace(/&(amp|lt|gt|quot|#39);/g, (_, e: string) => ({ amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'" })[e]!);
 }
 
-/** 色は #RRGGBB だけ通す (style 属性に入るので)。 */
+/** 色は #RRGGBB だけ通す。無い・形が違うなら文字の色 (CSS 側で薄い墨にしてある)。 */
 function color(c: string | null | undefined): string {
-  return c && /^#[0-9a-fA-F]{6}$/.test(c) ? c : "var(--ds-ink3)";
+  return c && /^#[0-9a-fA-F]{6}$/.test(c) ? c : "currentColor";
+}
+
+/** 色見本 (四角、アイドルは丸)。 */
+function swatch(cls: string, c: string | null | undefined, round = false): string {
+  const shape = round ? `<circle cx="5" cy="5" r="5" fill="${color(c)}"/>` : `<rect width="10" height="10" fill="${color(c)}"/>`;
+  return `<svg class="${cls}${round ? ` ${cls}--round` : ""}" viewBox="0 0 10 10" aria-hidden="true">${shape}</svg>`;
 }
 
 /** URL はサイト内の絶対パスか https だけ通す。 */
@@ -70,7 +78,7 @@ function chipCard(card: Card): string {
   const href = safeHref(card.path);
   const art = card.kind === "song" && card.artworkUrl && safeHref(card.artworkUrl)
     ? `<img class="note-card__art" src="${escapeHtml(card.artworkUrl)}" alt="" loading="lazy" width="48" height="48">`
-    : `<span class="note-card__swatch${card.kind === "idol" ? " note-card__swatch--round" : ""}" style="background:${color(card.color)}"></span>`;
+    : swatch("note-card__swatch", card.color, card.kind === "idol");
   const sub = [KIND_LABEL[card.kind], card.brand].filter(Boolean).map((s) => escapeHtml(s!)).join(" · ");
   const inner = `${art}<span class="note-card__body"><span class="note-card__sub">${sub}</span><span class="note-card__title">${escapeHtml(card.title)}</span></span><span class="note-card__chev" aria-hidden="true">›</span>`;
   return href ? `<a class="note-card" href="${escapeHtml(href)}">${inner}</a>` : `<div class="note-card">${inner}</div>`;
@@ -88,7 +96,7 @@ function setlistCard(card: Card, from: number | null, to: number | null): string
     .map((r) => {
       const songHref = safeHref(r.path);
       const title = songHref ? `<a href="${escapeHtml(songHref)}">${escapeHtml(r.title)}</a>` : escapeHtml(r.title);
-      return `<li class="note-setlist__row"><span class="note-setlist__no">${r.no}</span><span class="note-setlist__swatch" style="background:${color(r.color)}"></span><span class="note-setlist__title">${title}</span></li>`;
+      return `<li class="note-setlist__row"><span class="note-setlist__no">${r.no}</span>${swatch("note-setlist__swatch", r.color)}<span class="note-setlist__title">${title}</span></li>`;
     })
     .join("");
   return `<section class="note-setlist">${head}<ol class="note-setlist__list">${items}</ol></section>`;

@@ -2,8 +2,9 @@
 // フォロー・下書き・通報で自動で伏せる・運営が戻す。
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AUTO_HIDE_REPORTS, MAX_PUBLISH_PER_DAY } from "../src/routes/notes";
-import { bearer, callJson } from "./support/worker";
-import { env } from "cloudflare:test";
+import { bearer, callJson, makeEnv } from "./support/worker";
+import { createExecutionContext, env, waitOnExecutionContext } from "cloudflare:test";
+import { webRead } from "../src/index";
 import { exec, insertUser, row } from "./support/d1";
 
 const A = "001094.note_a";
@@ -200,5 +201,32 @@ describe("ノート", () => {
 
     const list = await callJson("GET", fresh("/notes?sort=latest&with=show"));
     expect(list.body.notes[0].show).toMatchObject({ eventName: "定期公演" });
+  });
+});
+
+describe("Web の Worker からの読み取り (WebReader → webRead)", () => {
+  async function read(path: string, init: RequestInit = {}) {
+    const ctx = createExecutionContext();
+    const res = await webRead(new Request(`https://api.internal${path}`, init), makeEnv({ APP_ATTEST_MODE: "enforce" }), ctx);
+    await waitOnExecutionContext(ctx);
+    return res;
+  }
+
+  it("アプリ証明が enforce でも、一覧・記事・書き手は読める", async () => {
+    await env.MASTER_DB!.prepare("CREATE TABLE IF NOT EXISTS docs (kind TEXT NOT NULL, id TEXT NOT NULL, body TEXT NOT NULL, PRIMARY KEY (kind, id))").run();
+    const { body } = await publish(A);
+    expect((await callJson("GET", fresh("/notes"), { env: makeEnv({ APP_ATTEST_MODE: "enforce" }) })).status).toBe(401);
+    expect((await read(fresh("/notes"))).status).toBe(200);
+    expect((await read(fresh(`/notes/${body.note.id}/rendered`))).status).toBe(200);
+    const writer = body.note.author.publicId as string;
+    expect((await read(fresh(`/writers/${writer}`))).status).toBe(200);
+  });
+
+  it("書き込みや本人向けの読み取りは通さない。ログインも持ち込めない", async () => {
+    const { body } = await publish(A);
+    expect((await read(`/notes/${body.note.id}/like`, { method: "PUT" })).status).toBe(404);
+    expect((await read(`/notes/${body.note.id}/me`)).status).toBe(404);
+    expect((await read("/me/notes", { headers: await bearer(A) })).status).toBe(404);
+    expect((await read(`/notes/${body.note.id}`)).status).toBe(404);
   });
 });

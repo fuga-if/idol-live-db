@@ -1,7 +1,8 @@
 import type { Env } from "./env";
 import { runScheduledTasks } from "./scheduled";
 import type { RouteContext } from "./routes/context";
-import { gateCommunityRead, handleAppAttest } from "./routes/app_attest";
+import { WorkerEntrypoint } from "cloudflare:workers";
+import { gateCommunityRead, handleAppAttest, internalReads } from "./routes/app_attest";
 import { handleAppLinks } from "./routes/app_links";
 import { handleSyncManifest } from "./routes/sync_manifest";
 import { handleAuth } from "./routes/auth";
@@ -383,7 +384,7 @@ async function dispatch(ctx: RouteContext): Promise<Response> {
 // Main fetch handler
 // ---------------------------------------------------------------------------
 
-export default {
+const worker = {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const requestId = crypto.randomUUID();
     const { json, error, rateLimitResponse, rateLimitSimple, cors } = makeResponders(request, env);
@@ -472,3 +473,29 @@ export default {
     await runScheduledTasks(event.cron, env);
   },
 };
+export default worker;
+
+/** Web の Worker が読んでよいもの: ノートの一覧・記事 (札で埋めたもの)・書き手。GET だけ。 */
+export const WEB_READABLE = /^\/(notes|notes\/[a-z0-9]{1,20}\/rendered|writers\/[a-z0-9]{1,20})$/;
+
+/** WebReader の中身 (クラスの外に出してあるのはテストから呼ぶため)。 */
+export async function webRead(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  const url = new URL(request.url);
+  if (request.method !== "GET" || !WEB_READABLE.test(url.pathname)) {
+    return new Response(JSON.stringify({ error: "Not found" }), { status: 404, headers: { "Content-Type": "application/json; charset=utf-8" } });
+  }
+  const inner = new Request(url.toString(), { method: "GET" });
+  internalReads.add(inner);
+  return worker.fetch(inner, env, ctx);
+}
+
+/**
+ * Web の Worker (imas-live-web) 専用の口。wrangler の services で entrypoint: "WebReader" を
+ * 指して繋ぐ。インターネットからは届かないので、ここを通った読み取りはアプリ証明の関所を通す。
+ * ログインや端末の印は持ち込ませない (誰が読んでも同じ中身 = 公開キャッシュに載る形だけ)。
+ */
+export class WebReader extends WorkerEntrypoint<Env> {
+  async fetch(request: Request): Promise<Response> {
+    return webRead(request, this.env, this.ctx);
+  }
+}
