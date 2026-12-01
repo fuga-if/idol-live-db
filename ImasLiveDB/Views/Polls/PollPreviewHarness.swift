@@ -120,9 +120,12 @@ final class SamplePollVoting: CommunityVoting {
     }
 
     func polls(status: String) async throws -> [Poll] { polls.filter { $0.isActive == (status == "active") } }
-    func activePolls(offset: Int, limit: Int) async throws -> [Poll] { polls.filter(\.isActive) }
+    func activePolls(offset: Int, limit: Int, sort: PollListSort) async throws -> [Poll] { polls.filter(\.isActive) }
     func pollMonths() async throws -> [PollMonth] { [PollMonth(month: "2026-11", label: "2026.11", count: 1)] }
-    func pastPolls(month: String) async throws -> [Poll] { polls.filter { !$0.isActive } }
+    func pastPolls(month: String, sort: PollListSort) async throws -> [Poll] { polls.filter { !$0.isActive } }
+    func pollCounts() async throws -> PollCounts {
+        PollCounts(active: polls.filter(\.isActive).count, past: polls.filter { !$0.isActive }.count)
+    }
     func poll(id: String) async throws -> PollDetail {
         guard let p = polls.first(where: { $0.id == id }) else { throw URLError(.badURL) }
         let e = entries(id)

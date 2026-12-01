@@ -260,7 +260,7 @@ fun IdolDetailScreen(
                     3 -> com.fugaif.imaslivedb.ui.polls.PollSubjectSection(
                         subjects = listOf(com.fugaif.imaslivedb.data.community.CommunityApi.PollSubject(uniffi.imas_core.PollSubjectKind.IDOL, idol.id)),
                         onOpenPoll = onPollClick,
-                        modifier = Modifier.padding(top = 16.dp, start = 16.dp, end = 16.dp)
+                        modifier = Modifier.padding(top = DS.Space.screen, start = DS.Space.screen, end = DS.Space.screen)
                     )
                     else -> Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
                         CommunityBody(
