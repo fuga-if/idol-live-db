@@ -18,7 +18,7 @@ const item = (over: Partial<NoteItem> = {}): NoteItem => ({
   publishedAt: "2026-11-30 16:00:00",
   updatedAt: "2026-11-30 16:00:00",
   author: { name: "しおりP", publicId: "p1x" },
-  show: { title: "DAY2", eventName: "定期公演", date: "2026-11-29", venue: "会場", color: "#ffc30b", path: "/shows/show_1/", songCount: 24 },
+  show: { title: "DAY2", eventName: "定期公演", date: "2026-11-29", venue: "会場", color: "#ffc30b", themeKey: "brand:ml", path: "/shows/show_1/", songCount: 24 },
   ...over,
 });
 
@@ -44,9 +44,9 @@ describe("一覧", () => {
   it("題を無害化し、公演のチケットを付け、並びと種類を選べる", () => {
     const page = listPage({ notes: [item()], next: "2026-11-30 16:00:00|abc123" }, { sort: "latest", kind: null, before: null }, NOW);
     expect(page.main).toContain("DAY2 &lt;b&gt;泣いた&lt;/b&gt;");
-    expect(page.main).toContain('fill="#ffc30b"');
+    expect(page.main).toContain('class="ticket" data-theme="brand:ml"');
     expect(page.main).toContain("定期公演 DAY2");
-    expect(page.main).toContain("11.29");
+    expect(page.main).toContain('<b class="num num--countdown" aria-hidden="true">29</b>');
     expect(page.main).toContain('href="/notes/abc123/"');
     expect(page.main).toContain("12月1日");
     expect(page.main).toContain('href="/notes/?before=2026-11-30+16%3A00%3A00%7Cabc123"');
@@ -61,11 +61,12 @@ describe("一覧", () => {
 });
 
 describe("記事", () => {
-  it("札の HTML はそのまま、枠の文字は無害化。色は SVG で塗る", () => {
-    const page = notePage({ note: item({ show: { ...item().show!, color: 'red" onload="x' } }), html: "<p><strong>本文</strong></p>" }, "https://site", NOW);
+  it("札の HTML はそのまま、枠の文字は無害化。色は data-theme (形を絞る)", () => {
+    const page = notePage({ note: item({ show: { ...item().show!, themeKey: 'brand:ml" onload="x' } }), html: "<p><strong>本文</strong></p>" }, "https://site", NOW);
     expect(page.main).toContain("<p><strong>本文</strong></p>");
-    expect(page.main).toContain('fill="currentColor"');
     expect(page.main).not.toContain("onload");
+    expect(page.theme).toBeUndefined();
+    expect(notePage({ note: item(), html: "" }, "https://site", NOW).theme).toBe("brand:ml");
     expect(page.main).toContain("4分で読めます");
     expect(page.main).toContain('href="/notes/writers/p1x/"');
     expect(page.main).toContain('href="/shows/show_1/"');
@@ -75,7 +76,8 @@ describe("記事", () => {
 
   it("公演の無いノートは種類だけを出す。書き手の id が変なら札にしない", () => {
     const page = notePage({ note: item({ kind: "oshi", show: null, author: { name: "", publicId: "../x" } }), html: "" }, "https://site", NOW);
-    expect(page.main).toContain('<p class="note-kind">推し語り</p>');
+    expect(page.main).toContain('<p class="note-kicker">推し語り</p>');
+    expect(page.main).not.toContain("ticket-wrap");
     expect(page.main).not.toContain("/notes/writers/");
   });
 });

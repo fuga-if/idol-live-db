@@ -102,6 +102,7 @@ async function shell(env: Env, page: Page, status: number, ogType: "article" | "
     .on('meta[name="twitter:title"]', set("content", head.title))
     .on('meta[name="twitter:description"]', set("content", head.description))
     .on("[data-note-root]", { element: (e) => void e.setInnerContent(page.main, { html: true }) });
+  if (page.theme) rw = rw.on("body", set("data-theme", page.theme));
   if (head.jsonLd) {
     const json = JSON.stringify(head.jsonLd).replace(/</g, "\\u003c");
     rw = rw.on("head", { element: (e) => void e.append(`<script type="application/ld+json">${json}</script>`, { html: true }) });

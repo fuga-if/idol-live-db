@@ -1,254 +1,137 @@
 /* =============================================================================
  * ノート (/notes/*) — 一覧・記事・書き手
  *
- * 中身は web の Worker がその場で差し込む (web/worker/render.ts と imas-article の to_html)。
- * 世界はほかのページと同じ「会場とチケット」: 公演のある参戦レポは電光掲示板の色のチケットを頭に、
- * 本文は紙の上の読みもの。平らな色だけ (ぼかし・グラデーションなし)、札は四角。
- * 色の帯・色見本は SVG の fill で塗る (CSP で style 属性が使えないため)。
+ * 中身は web の Worker がその場で差し込む (web/worker/render.ts と、API が札で埋めた本文)。
+ * **形はサイトの部品をそのまま使う**: 紙のチケット (.ticket)・半券の行 (.stub)・一覧の行 (.list-row)・
+ * セトリ (.setlist)・ジャケ (.artwork)・判子 (.stamp)・見出し (.dhead)・パンくず・切替の帯 (.segmented)。
+ * 色は data-theme (公演・曲のブランド) で当て、style 属性は使わない (CSP)。
+ * ここに書くのは、ノートにしか無い並べ方 (本文の組み・書いた人・いいね) だけ。
  * ========================================================================== */
 
 .notes {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp6);
-  max-width: 44rem;
+  align-self: center;
   inline-size: 100%;
+  max-inline-size: 46rem;
   margin-inline: auto;
 }
 
-/* --- 見出し ------------------------------------------------------------------ */
-.note-head__eyebrow {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--fs-caption);
-  font-weight: 700;
-  letter-spacing: 0.2em;
-  color: var(--ds-ink2);
-}
-.note-head__title {
-  margin: var(--sp1) 0 0;
-  font-family: var(--font-heading);
-  font-size: var(--fs-title1);
-  font-weight: 900;
-  line-height: 1.3;
-}
-.note-head .lede {
-  margin-block-start: var(--sp3);
-}
-.note-head--writer {
+/* --- 一覧 ---------------------------------------------------------------------- */
+.note-lede {
   display: flex;
-  align-items: center;
-  gap: var(--sp5);
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp3) var(--sp5);
 }
-.note-head__stats {
-  display: flex;
-  gap: var(--sp5);
-  margin: var(--sp3) 0 0;
-  font-size: var(--fs-footnote);
-  color: var(--ds-ink2);
-}
-.note-head__stats b {
-  font-size: var(--num-small);
-  color: var(--ds-ink);
-}
-
-/* --- 並び (下線のタブ) と種類 (四角い札をつなげた列) ------------------------------ */
-.note-tabs {
-  display: flex;
-  gap: var(--sp7);
-  border-block-end: 1px solid var(--ds-sep);
-}
-.note-tabs__tab {
-  padding-block: 10px 9px;
+.note-sorts {
+  display: inline-flex;
+  gap: var(--sp4);
   font-size: var(--fs-subhead);
-  font-weight: 500;
+}
+.note-sorts a {
   color: var(--ds-ink2);
-  border-block-end: 3px solid transparent;
-  margin-block-end: -1px;
 }
-.note-tabs__tab[aria-current="page"] {
-  font-weight: 700;
+.note-sorts a[aria-current="page"] {
   color: var(--ds-ink);
-  border-block-end-color: var(--ds-ink);
-}
-.note-kinds {
-  display: flex;
-  overflow-x: auto;
-  scrollbar-width: none;
-  margin-block-start: calc(-1 * var(--sp3));
-}
-.note-kinds__kind {
-  flex: none;
-  padding: 7px 12px;
-  font-size: var(--fs-footnote);
-  white-space: nowrap;
-  color: var(--ds-ink);
-  box-shadow: 0 0 0 1px var(--ds-line) inset;
-}
-.note-kinds__kind + .note-kinds__kind {
-  margin-inline-start: -1px;
-}
-.note-kinds__kind[aria-current="page"] {
-  background: var(--ds-sys);
-  color: var(--ds-on-sys);
   font-weight: 700;
-  box-shadow: none;
 }
-
-/* --- 一覧の行 ------------------------------------------------------------------ */
-.note-rows {
+.note-list {
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--sp5);
+  gap: var(--sp4);
 }
-.note-row {
-  display: block;
-  color: var(--ds-ticket-ink);
-  background: var(--ds-ticket);
-  box-shadow: 0 0 0 1px var(--ds-sep) inset;
-}
-.note-row:hover {
-  background: var(--ds-ticket-hover);
-}
-.note-row__ticket {
-  display: flex;
-  align-items: stretch;
-  background: var(--ds-board);
-  color: var(--ds-board-ink);
-  border-block-end: 2px dashed var(--ds-ticket-dash);
-}
-/* 公演の色の帯。flex で縦に伸ばした箱に、SVG を目一杯に敷く。色が無ければ黄 (担当色の既定)。 */
-.note-band {
-  position: relative;
-  flex: none;
-  inline-size: 6px;
-  color: var(--ds-favorite);
-}
-.note-band svg {
-  position: absolute;
-  inset: 0;
-  inline-size: 100%;
-  block-size: 100%;
-}
-.note-row__ticket-body {
-  flex: 1;
-  min-inline-size: 0;
+/* 公演の無いノートはチケットと同じ並びのカード (切り欠き・半券なし)。 */
+.note-item {
   display: flex;
   flex-direction: column;
-  padding: 10px 12px;
+  gap: 5px;
+  padding: 14px 14px 14px 16px;
+  color: var(--ds-ink);
 }
-.note-row__kind {
-  font-size: var(--fs-caption2);
-  letter-spacing: 0.08em;
-  color: var(--ds-board-dim);
+.note-item:hover {
+  background: var(--ds-surface2);
 }
-.note-row__kind--plain {
-  display: block;
-  padding: 12px 12px 0;
-  color: var(--ds-ticket-sub);
+.note-item .ticket__label,
+.note-item .ticket__meta {
+  color: var(--ds-ink2);
 }
-.note-row__show {
-  margin-block-start: var(--sp1);
-  font-size: var(--fs-footnote);
-  font-weight: 700;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.note-item .ticket__title {
+  color: var(--ds-ink);
 }
-.note-row__date {
-  align-self: flex-end;
-  padding: 10px 12px;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: var(--num-medium);
-  line-height: 1;
-}
-.note-row__body {
-  display: flex;
-  flex-direction: column;
-  padding: 12px;
-}
-.note-row--ticket .note-row__body {
-  padding-block-start: 12px;
-}
-.note-row:not(.note-row--ticket) .note-row__body {
-  padding-block-start: var(--sp2);
-}
-.note-row__title {
+.note-list .ticket__title {
   font-size: var(--fs-body);
-  font-weight: 700;
-  line-height: 1.45;
 }
-.note-row__preview {
-  margin-block-start: var(--sp2);
-  font-size: var(--fs-footnote);
-  line-height: 1.6;
-  color: var(--ds-ticket-sub);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-.note-row__meta {
+/* 書いた人・日付・いいね。 */
+.note-item__by {
   display: flex;
   align-items: center;
-  gap: var(--sp3);
-  margin-block-start: 10px;
+  gap: 6px;
+  margin-block-start: var(--sp2);
   font-size: var(--fs-caption);
   color: var(--ds-ticket-sub);
 }
-.note-row__author {
-  color: var(--ds-ticket-ink);
-  font-weight: 500;
+.note-item .note-item__by {
+  color: var(--ds-ink2);
 }
-.note-row__likes,
-.note-actions__likes {
+.note-item__author {
+  font-weight: 700;
+  color: var(--ds-ticket-ink);
+}
+.note-item .note-item__author {
+  color: var(--ds-ink);
+}
+.note-likes {
   display: inline-flex;
   align-items: center;
-  gap: var(--sp2);
-}
-.note-row__likes {
+  gap: 3px;
   margin-inline-start: auto;
+  padding-inline-end: var(--sp2);
 }
-.note-row__likes svg {
-  inline-size: 14px;
-  block-size: 14px;
+.note-likes svg {
+  inline-size: 13px;
+  block-size: 13px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 2;
+  stroke-width: 2.2;
 }
-.note-row__likes .num {
-  font-family: var(--font-display);
-  font-weight: 600;
+.note-likes .num {
   font-size: var(--num-small);
+  font-weight: 600;
 }
 
-/* 書いた人の印 (頭文字の丸。写真は持たない)。 */
-.note-mark {
+/* 書いた人の印。写真は持たないので、紙の丸に墨の輪と頭文字 (判子と同じ作り)。 */
+.note-avatar {
+  --size: 20px;
   flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  inline-size: 22px;
-  block-size: 22px;
+  display: inline-grid;
+  place-items: center;
+  inline-size: var(--size);
+  block-size: var(--size);
   border-radius: 50%;
-  background: var(--ds-sys);
-  color: var(--ds-on-sys);
-  font-size: var(--fs-caption2);
-  font-weight: 900;
+  background: var(--ds-ticket);
+  box-shadow: inset 0 0 0 1.5px var(--ds-ink);
+  color: var(--ds-ticket-ink);
+  font-size: 0.625rem;
+  font-weight: 700;
+  line-height: 1;
 }
-.note-mark--lg {
-  inline-size: 36px;
-  block-size: 36px;
+.note-avatar--md {
+  --size: 40px;
   font-size: var(--fs-subhead);
+  box-shadow: inset 0 0 0 2px var(--ds-ink);
 }
-.note-mark--xl {
-  inline-size: 48px;
-  block-size: 48px;
+.note-avatar--lg {
+  --size: 48px;
   font-size: var(--fs-title3);
+  box-shadow: inset 0 0 0 2px var(--ds-ink);
+}
+.note-avatar--xl {
+  --size: 64px;
+  font-size: var(--fs-title2);
+  box-shadow: inset 0 0 0 2px var(--ds-ink);
 }
 
 .note-more {
@@ -256,106 +139,50 @@
   align-items: center;
   justify-content: center;
   gap: var(--sp2);
-  min-block-size: 44px;
+  min-block-size: 48px;
+  margin-block-start: var(--sp4);
   font-size: var(--fs-subhead);
   font-weight: 700;
   color: var(--ds-ink);
 }
-.note-more:hover {
-  background: var(--ds-surface2);
-}
 
-.note-empty {
-  padding: var(--sp8) var(--sp5);
-  text-align: center;
-  background: var(--ds-surface);
-  box-shadow: 0 0 0 1px var(--ds-sep) inset;
+/* 書き手の頭。 */
+.note-writer-head {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: var(--sp1) var(--sp5);
 }
-.note-empty p {
+.note-writer-head .note-avatar {
+  grid-row: span 2;
+}
+.note-writer-head__stats {
+  display: flex;
+  gap: var(--sp5);
   margin: 0;
 }
-.note-empty p + p {
-  margin-block-start: var(--sp3);
-  font-size: var(--fs-footnote);
+.note-writer-head__stats > span {
+  display: inline-flex;
+  align-items: baseline;
 }
 
 /* --- 記事 ---------------------------------------------------------------------- */
 .note {
   display: flex;
   flex-direction: column;
+  gap: var(--sp5);
 }
-.note-ticket {
-  display: flex;
-  align-items: stretch;
-  gap: var(--sp4);
-  padding: var(--sp5);
-  background: var(--ds-board);
-  color: var(--ds-board-ink);
-  border-block-end: 2px dashed var(--ds-ticket-dash);
-}
-.note-ticket .note-band {
-  inline-size: 8px;
-}
-.note-ticket__body {
-  flex: 1;
-  min-inline-size: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-}
-.note-ticket__kind {
-  font-size: var(--fs-caption2);
-  letter-spacing: 0.12em;
-  color: var(--ds-board-dim);
-}
-.note-ticket__show {
-  margin-block-start: var(--sp2);
-  font-size: var(--fs-subhead);
-  font-weight: 700;
-  color: var(--ds-board-ink);
-}
-a.note-ticket__show:hover {
-  text-decoration: underline;
-}
-.note-ticket__sub {
-  margin-block-start: var(--sp1);
-  font-size: var(--fs-caption);
-  color: var(--ds-board-dim);
-}
-.note-ticket__date {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  justify-content: flex-end;
-  text-align: end;
-}
-.note-ticket__md {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: var(--num-large);
-  line-height: 1;
-}
-.note-ticket__yr {
-  margin-block-start: var(--sp1);
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: var(--fs-footnote);
-  letter-spacing: 0.1em;
-  color: var(--ds-board-dim);
-}
-.note-kind {
-  margin: 0;
+.note-kicker {
+  margin: 0 0 var(--sp2);
   font-size: var(--fs-caption);
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   color: var(--ds-ink2);
 }
+/* 記事の題は読みものの題なので、詳細ページの題 (title2) より一段大きく。 */
 .note__title {
-  margin: var(--sp5) 0 0;
-  font-family: var(--font-heading);
   font-size: var(--fs-title2);
-  font-weight: 900;
-  line-height: 1.45;
+  line-height: 1.4;
 }
 @media (min-width: 44rem) {
   .note__title {
@@ -365,16 +192,20 @@ a.note-ticket__show:hover {
 .note-byline {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-block-start: 14px;
+  gap: var(--sp4);
+  margin-block-start: var(--sp5);
   color: var(--ds-ink);
+}
+a.note-byline:hover .note-byline__name {
+  text-decoration: underline;
 }
 .note-byline__text {
   display: flex;
   flex-direction: column;
+  gap: 2px;
 }
 .note-byline__name {
-  font-size: var(--fs-chip);
+  font-size: var(--fs-subhead);
   font-weight: 700;
 }
 .note-byline__sub {
@@ -382,164 +213,94 @@ a.note-ticket__show:hover {
   color: var(--ds-ink2);
 }
 
-/* 本文 (imas-article の to_html と、API が札で埋めた差し込み)。 */
+/* 本文。紙の上の読みもの: 17px・行間ゆったり・段落の間を空ける。 */
 .note-body {
-  margin-block-start: var(--sp6);
-  font-size: var(--fs-callout);
-  line-height: 1.9;
+  color: var(--ds-ink);
+  font-size: var(--fs-body);
+  line-height: 1.95;
+  letter-spacing: 0.01em;
   overflow-wrap: anywhere;
 }
-.note-body > * {
-  margin: 0 0 14px;
+.note-body > * + * {
+  margin-block-start: 1.1em;
 }
 .note-body h2 {
-  margin-block: var(--sp7) 10px;
+  margin-block-start: 2em;
   padding-block-end: 6px;
   font-family: var(--font-heading);
   font-size: var(--fs-title3);
-  font-weight: 900;
+  font-weight: var(--fw-heading);
   line-height: 1.5;
   border-block-end: 2px solid var(--ds-ink);
 }
-.note-body a {
+.note-body strong {
+  font-weight: 700;
+  /* 蛍光ペンの線。下 4 割だけを塗る (ぼかさない)。 */
+  box-shadow: inset 0 -0.42em 0 color-mix(in srgb, var(--accent, var(--ds-favorite)) 35%, transparent);
+}
+.note-body > p a,
+.note-body > ul a {
   text-decoration: underline;
+  text-decoration-thickness: 1px;
   text-decoration-color: var(--ds-ink3);
   text-underline-offset: 3px;
 }
-.note-body a:hover {
+.note-body > p a:hover,
+.note-body > ul a:hover {
   text-decoration-color: currentColor;
 }
 .note-body ul {
-  padding-inline-start: 1.4em;
+  padding-inline-start: 1.3em;
+}
+.note-body li + li {
+  margin-block-start: 0.3em;
 }
 .note-body blockquote {
-  padding: var(--sp1) 0 var(--sp1) 14px;
-  box-shadow: 2px 0 0 var(--ds-ink) inset;
+  margin-inline: 0;
+  padding: var(--sp1) 0 var(--sp1) var(--sp5);
+  border-inline-start: 3px solid var(--ds-line);
   color: var(--ds-ink2);
-}
-.note-body blockquote p {
-  margin: 0;
 }
 .note-body hr {
   border: 0;
   border-block-start: 2px dashed var(--ds-perforation);
-  margin-block: var(--sp7);
+  margin-block: 2em;
 }
 
-/* 差し込み: 曲・アイドル・ユニット・ライブ・公演の札。 */
-.note-body .note-card {
-  display: flex;
-  align-items: center;
-  gap: var(--sp4);
-  padding: 10px 12px;
-  background: var(--ds-ticket);
-  color: var(--ds-ticket-ink);
-  box-shadow: 0 0 0 1px var(--ds-sep) inset;
-  text-decoration: none;
+/* 差し込み (札・セトリ・外の画像・リンク)。本文の行間から切り離して、部品の詰まり方に戻す。 */
+.note-embed {
+  line-height: var(--lh-snug, 1.4);
+  letter-spacing: 0;
 }
-.note-body a.note-card:hover {
-  background: var(--ds-ticket-hover);
+.note-body > .note-embed {
+  margin-block: 1.4em;
 }
-.note-card__art,
-.note-card__swatch {
-  flex: none;
-  inline-size: 48px;
-  block-size: 48px;
-  color: var(--ds-ink3);
+.note-embed--card.card {
+  overflow: hidden;
 }
-.note-card__art {
-  object-fit: cover;
-}
-.note-card__swatch--round {
-  border-radius: 50%;
-}
-.note-card__body {
-  flex: 1;
-  min-inline-size: 0;
-  display: flex;
-  flex-direction: column;
-  line-height: 1.5;
-}
-.note-card__sub {
-  font-size: var(--fs-caption2);
-  letter-spacing: 0.08em;
-  color: var(--ds-ticket-sub);
-}
-.note-card__title {
-  font-size: var(--fs-subhead);
-  font-weight: 700;
-}
-.note-card__chev {
-  color: var(--ds-ticket-sub);
-  font-size: var(--fs-title3);
-}
-
-/* 差し込み: セトリの抜き出し。 */
-.note-setlist {
-  background: var(--ds-ticket);
-  color: var(--ds-ticket-ink);
-  box-shadow: 0 0 0 1px var(--ds-sep) inset;
-  line-height: 1.5;
+.note-embed--card .list-row {
+  border-radius: 0;
 }
 .note-setlist__head {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: var(--sp4);
-  padding: 10px 12px;
-  border-block-end: 1px solid var(--ds-sep);
+  gap: 6px;
+  padding: var(--sp4) var(--sp5);
+  border-block-end: 2px dashed var(--ds-perforation);
+  font-size: var(--fs-caption);
 }
 .note-setlist__range {
-  font-size: var(--fs-caption);
   font-weight: 700;
-  letter-spacing: 0.08em;
-  color: var(--ds-ticket-sub);
+  color: var(--ds-ink);
 }
-.note-body .note-setlist__all {
-  font-size: var(--fs-caption);
-  color: var(--ds-ticket-sub);
-  text-decoration: none;
+.note-setlist__all {
+  margin-inline-start: auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ds-ink2);
 }
-.note-setlist__list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.note-setlist__row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-}
-.note-setlist__row + .note-setlist__row {
-  border-block-start: 1px dashed var(--ds-line);
-}
-.note-setlist__no {
-  inline-size: 28px;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: var(--num-small);
-  color: var(--ds-ticket-sub);
-}
-.note-setlist__swatch {
-  flex: none;
-  inline-size: 28px;
-  block-size: 28px;
-  color: var(--ds-ink3);
-}
-.note-setlist__title {
-  font-size: var(--fs-chip);
-  font-weight: 700;
-}
-.note-body .note-setlist__title a {
-  color: inherit;
-  text-decoration: none;
-}
-.note-body .note-setlist__title a:hover {
-  text-decoration: underline;
-}
-
-/* 差し込み: 外の画像とリンク。 */
 .note-embed--image {
   margin-inline: 0;
 }
@@ -547,6 +308,7 @@ a.note-ticket__show:hover {
   display: block;
   max-inline-size: 100%;
   block-size: auto;
+  border-radius: var(--r-inner);
   background: var(--ds-surface2);
 }
 .note-embed--image figcaption {
@@ -557,11 +319,12 @@ a.note-ticket__show:hover {
 .note-body .note-embed--web {
   display: flex;
   flex-direction: column;
-  padding: 10px 12px;
+  gap: 2px;
+  padding: var(--sp4) var(--sp5);
+  border-radius: var(--r-inner);
   background: var(--ds-surface);
-  box-shadow: 0 0 0 1px var(--ds-sep) inset;
-  text-decoration: none;
-  line-height: 1.5;
+  box-shadow: var(--ds-surface-edge);
+  color: var(--ds-ink);
 }
 .note-body .note-embed--web:hover {
   background: var(--ds-surface2);
@@ -569,7 +332,6 @@ a.note-ticket__show:hover {
 .note-embed__host {
   font-size: var(--fs-footnote);
   font-weight: 700;
-  color: var(--ds-ink);
 }
 .note-embed__url {
   font-size: var(--fs-caption);
@@ -584,11 +346,14 @@ a.note-ticket__show:hover {
   display: flex;
   align-items: center;
   gap: var(--sp5);
-  margin-block-start: var(--sp6);
+  margin-block-start: var(--sp5);
   padding-block: var(--sp3);
-  border-block: 1px solid var(--ds-sep);
+  border-block: 2px dashed var(--ds-perforation);
 }
 .note-actions__likes {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   color: var(--ds-stamp);
 }
 .note-actions__likes svg {
@@ -597,18 +362,16 @@ a.note-ticket__show:hover {
   fill: currentColor;
 }
 .note-actions__likes .num {
-  font-family: var(--font-display);
-  font-weight: 700;
   font-size: var(--num-medium);
 }
 .note-actions__btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  display: inline-grid;
+  place-items: center;
   inline-size: 44px;
   block-size: 44px;
   margin-inline-start: auto;
   border: 0;
+  border-radius: var(--r-ctl-md);
   background: transparent;
   color: var(--ds-ink);
   cursor: pointer;
@@ -629,31 +392,30 @@ a.note-ticket__show:hover {
   color: var(--ds-success-ink);
 }
 
-.note-writer {
-  display: flex;
-  align-items: center;
-  gap: var(--sp4);
-  margin-block-start: var(--sp7);
-  padding: 14px;
-  background: var(--ds-surface2);
+/* .card は子の間に罫を引くが、ノートの行と差し込みの札では引かない (区切りは部品が持つ)。 */
+.note-list .note-item > * + *,
+.note-body .note-embed--card > * + * {
+  border-block-start: 0;
+}
+.note-setlist__range {
+  flex: none;
+  white-space: nowrap;
+}
+/* 差し込みのアイドル・ユニットの判子。行の高さに合わせて一回り大きく。 */
+.note-embed .stamp--sm {
+  --stamp-size: 36px;
+  font-family: var(--font-body);
+  font-size: var(--fs-footnote);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+/* 本文と書き手の札の文字は墨 (サイトの段落の既定の灰にしない)。 */
+.note-body p,
+.note-body h2,
+.note-body li,
+.note-writer .entry-card__title {
   color: var(--ds-ink);
 }
-.note-writer:hover {
-  background: var(--ds-fill);
-}
-.note-writer__text {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-}
-.note-writer__name {
-  font-size: var(--fs-chip);
-  font-weight: 700;
-}
-.note-writer__sub {
-  font-size: var(--fs-caption);
+.note-body blockquote p {
   color: var(--ds-ink2);
-}
-.note .note-more {
-  margin-block-start: var(--sp5);
 }
