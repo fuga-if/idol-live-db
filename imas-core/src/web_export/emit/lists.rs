@@ -709,6 +709,7 @@ pub fn tag_lists(ctx: &Ctx) -> (Option<Emitted<TagListPage>>, Vec<Emitted<TagPag
                     badge: tag_badge(tag),
                     description: tag.description.clone(),
                     lede: content::tag_page_lede(&tag.name),
+                    article: super::glossary::web_article(ctx, "song_tag", &tag.id),
                     total,
                     items,
                     all_tags_link: all_tags_link.clone(),

@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "path": "/glossary/",
+  "title": "用語辞典",
+  "lede": "曲のタグと、タグでない言葉の記事を五十音で並べています。書き足すのはアプリから（ユーザー登録が要ります）。",
+  "sections": [
+    {
+      "label": "か",
+      "items": [
+        {
+          "name": "かわいい",
+          "path": "/tags/tag_kawaii/",
+          "kindLabel": "曲のタグ",
+          "preview": "かわいらしさが前に出る曲に付けるタグ。"
+        }
+      ]
+    },
+    {
+      "label": "は",
+      "items": [
+        {
+          "name": "ペンラ芸",
+          "path": "/words/%E3%83%9A%E3%83%B3%E3%83%A9%E8%8A%B8/",
+          "kindLabel": "言葉",
+          "preview": "ペンライトの色や振り方で曲を彩ること。"
+        }
+      ]
+    }
+  ],
+  "total": 2,
+  "seo": {
+    "title": "用語辞典 | アイドルライブDB",
+    "description": "アイドルマスターのライブや曲にまつわる言葉の記事。曲のタグと、タグでない言葉を五十音で引けます。",
+    "canonical": "https://idollivedb.fugaapp.site/glossary/",
+    "ogImage": "https://idollivedb.fugaapp.site/og/default.png",
+    "robots": "index,follow",
+    "jsonLd": {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebPage",
+          "name": "用語辞典",
+          "url": "https://idollivedb.fugaapp.site/glossary/"
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "item": "https://idollivedb.fugaapp.site/",
+              "name": "ホーム",
+              "position": 1
+            }
+          ]
+        }
+      ]
+    },
+    "breadcrumbs": [
+      {
+        "name": "ホーム",
+        "path": "/"
+      }
+    ]
+  }
+}

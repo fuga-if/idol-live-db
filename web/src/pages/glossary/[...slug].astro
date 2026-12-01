@@ -1,0 +1,36 @@
+---
+import ListLayout from "../../layouts/ListLayout.astro";
+import ListContainer from "../../components/ListContainer.astro";
+import ListRow from "../../components/ListRow.astro";
+import Section from "../../components/Section.astro";
+import { optionalPage, page } from "../../lib/data";
+import type { GlossaryPage } from "../../lib/schema/GlossaryPage";
+
+/**
+ * 用語辞典の索引。記事のある曲タグと、タグでない言葉を五十音の行で区切って並べる。
+ *
+ * **読むだけ。** 書くのはアプリ。並び・区切り・どの語を載せるかは Rust が決めている
+ * (記事が 1 本も無ければページごと出ない)。
+ */
+export const getStaticPaths = () => optionalPage("glossaryIndex", "/glossary/");
+
+const glossary = page<GlossaryPage>(Astro.props.data);
+---
+
+<ListLayout seo={glossary.seo} title={glossary.title} total={glossary.total}>
+  <p slot="lede" class="u-muted">{glossary.lede}</p>
+
+  {
+    glossary.sections.map((section, i) => (
+      <Section title={section.label} count={section.items.length} id={`glossary-${i}`}>
+        <ListContainer as="ul" rows>
+          {section.items.map((item) => (
+            <li>
+              <ListRow href={item.path} title={item.name} meta={[item.kindLabel, item.preview]} />
+            </li>
+          ))}
+        </ListContainer>
+      </Section>
+    ))
+  }
+</ListLayout>

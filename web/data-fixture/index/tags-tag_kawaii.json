@@ -10,6 +10,66 @@
   },
   "description": "かわいい曲につけるタグ",
   "lede": "「かわいい」のタグが付いた曲を、付けた人の多い順に並べています。",
+  "article": {
+    "title": "記事",
+    "notice": "この記事は AI が書いた最初の版のままです。間違いや足りないところは、アプリから直せます。",
+    "blocks": [
+      {
+        "kind": "heading",
+        "runs": [
+          {
+            "text": "概要",
+            "href": null
+          }
+        ],
+        "items": []
+      },
+      {
+        "kind": "paragraph",
+        "runs": [
+          {
+            "text": "かわいらしさが前に出る曲に付けるタグ。似たタグに",
+            "href": null
+          },
+          {
+            "text": "かわいい",
+            "href": "/tags/tag_kawaii/"
+          },
+          {
+            "text": "がある。",
+            "href": null
+          }
+        ],
+        "items": []
+      },
+      {
+        "kind": "list",
+        "runs": [],
+        "items": [
+          [
+            {
+              "text": "振り付けが愛らしい",
+              "href": null
+            }
+          ],
+          [
+            {
+              "text": "歌い方が甘い",
+              "href": null
+            }
+          ]
+        ]
+      }
+    ],
+    "footnote": "1 版・1 人が書いています。書き足すのはアプリから（ユーザー登録が要ります）。",
+    "glossaryLink": {
+      "label": "用語辞典の索引",
+      "path": "/glossary/",
+      "current": false,
+      "themeKey": null,
+      "count": null
+    }
+  },
   "items": [
     {
       "ref": {

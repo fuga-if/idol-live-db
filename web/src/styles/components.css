@@ -1972,3 +1972,66 @@ a.chip--selected:hover {
   color: var(--ds-ink2);
   text-align: end;
 }
+
+/* --- 記事 (用語辞典) -----------------------------------------------------------
+   iOS / Android の ImasArticleProse と同じ組み: 小見出しは太字、段落は本文の大きさ、
+   箇条書きは「・」。リンクは色を付けず墨の点線の下線 (DESIGN_SYSTEM §1-3)。 */
+.article {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem 1.125rem;
+  max-inline-size: 48em;
+}
+/* 読み物なので、カードが行の間に引く罫は引かない (罫は一覧の行の区切り)。 */
+.card.article > * + * {
+  border-top: 0;
+}
+.article__heading {
+  font-size: var(--fs-title3);
+  font-weight: 700;
+  color: var(--ds-ink);
+  margin: 0.5rem 0 0;
+}
+.article__heading:first-child {
+  margin-top: 0;
+}
+.article__paragraph {
+  font-size: var(--fs-body);
+  line-height: 1.75;
+  color: var(--ds-ink);
+  margin: 0;
+}
+.article__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.25rem;
+  font-size: var(--fs-body);
+  line-height: 1.75;
+}
+.article__list > li {
+  padding-inline-start: 1em;
+  text-indent: -1em;
+}
+.article__list > li::before {
+  content: "・";
+}
+.article__link {
+  color: inherit;
+  text-decoration: underline dotted var(--ds-ink3);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+.article__link:hover {
+  text-decoration-color: var(--ds-ink);
+}
+.article__notice {
+  color: var(--ds-ink2);
+  font-size: var(--fs-footnote);
+  margin: 0 0 0.5rem;
+  max-inline-size: 48em;
+}
+.article__footnote {
+  margin-top: 0.5rem;
+}

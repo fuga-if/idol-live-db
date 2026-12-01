@@ -4,6 +4,7 @@ import ListContainer from "../../components/ListContainer.astro";
 import RankingRow from "../../components/RankingRow.astro";
 import CommunityTagChip from "../../components/CommunityTagChip.astro";
 import NavLinkLine from "../../components/NavLinkLine.astro";
+import ArticleProse from "../../components/ArticleProse.astro";
 import { page, pathsFor } from "../../lib/data";
 import type { TagPage } from "../../lib/schema/TagPage";
 
@@ -19,6 +20,8 @@ const tag = page<TagPage>(Astro.props.data);
     {tag.description}
   </p>
   <p slot="lede" class="u-muted">{tag.lede}</p>
+
+  {tag.article && <ArticleProse article={tag.article} id="tag-article" />}
 
   <ListContainer as="ol">
     {

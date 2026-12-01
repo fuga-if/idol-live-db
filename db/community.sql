@@ -22,8 +22,9 @@ CREATE TABLE IF NOT EXISTS "song_favorites" ("song_id", "count");
 CREATE TABLE IF NOT EXISTS "penlight_color_set_votes" ("song_id", "color_set_key", "count");
 CREATE TABLE IF NOT EXISTS "polls" ("id", "title", "description", "target_type", "created_at", "ends_at", "status");
 CREATE TABLE IF NOT EXISTS "poll_entries" ("poll_id", "entity_id", "vote_count");
+CREATE TABLE IF NOT EXISTS "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at");
 
--- tags: 曲タグの語彙 (作成者 created_by/updated_by は出さない) (161 行)
+-- tags: 曲タグの語彙 (作成者 created_by/updated_by は出さない) (157 行)
 INSERT INTO "tags" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('10', '10分越え曲', NULL, NULL, NULL, 0, 'active');
 INSERT INTO "tags" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('blooming-clover', 'Blooming Clover', NULL, NULL, '#6BCB77', 0, 'active');
 INSERT INTO "tags" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('cm', 'CM', NULL, NULL, '#4D96FF', 0, 'active');
@@ -34,7 +35,6 @@ INSERT INTO "tags" ("id", "name", "description", "category", "color", "is_offici
 INSERT INTO "tags" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_44GL44KP44GE44GE', 'かわいい', 'かわいい曲につけるタグ', NULL, NULL, 0, 'active');
 INSERT INTO "tags" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_44GN44GE44Gf', 'きいた', NULL, NULL, NULL, 0, 'active');
 INSERT INTO "tags" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_44GX44Gj44Go44KK', 'しっとり', NULL, NULL, NULL, 0, 'active');
-INSERT INTO "tags" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_44Gy', 'ひ', NULL, NULL, '#FF6B6B', 0, 'active');
 INSERT INTO "tags" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_44K044K344OD44Kv', 'ゴシック', 'ゴシックロリータ・ゴシックメタル系だなーと感じた曲に付けてます', 'special', '#000000', 0, 'active');
 INSERT INTO "tags" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_44K344OG44Kj44O8', 'シティーポップ', NULL, NULL, NULL, 0, 'active');
 INSERT INTO "tags" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_44K344Oj44Km44OI', 'シャウト', NULL, NULL, NULL, 0, 'active');
@@ -152,8 +152,6 @@ INSERT INTO "tags" ("id", "name", "description", "category", "color", "is_offici
 INSERT INTO "tags" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_5aSa5bm45oSf', '多幸感', NULL, 'mood', NULL, 0, 'active');
 INSERT INTO "tags" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_5aSc', '夜', NULL, NULL, '#5F6CAF', 0, 'active');
 INSERT INTO "tags" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_5aSx5oGL44K944Oz', '失恋ソング', NULL, NULL, '#4D96FF', 0, 'active');
-INSERT INTO "tags" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_5aW944G_IOOBjeOC', '好み きゃわ曲', NULL, NULL, '#F15BB5', 0, 'active');
-INSERT INTO "tags" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_5aW944G_IOOBjeOC-2', '好み きゃわ', NULL, NULL, '#F15BB5', 0, 'active');
 INSERT INTO "tags" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_5b-c5o-044K944Oz', '応援ソング', NULL, NULL, NULL, 0, 'active');
 INSERT INTO "tags" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_5o6b44GR5YCk44Gq', '掛け値なしに', NULL, 'special', '#6BCB77', 0, 'active');
 INSERT INTO "tags" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_5oCd5oOz5by344KB', '思想強め', NULL, 'special', '#9B5DE5', 0, 'active');
@@ -182,13 +180,12 @@ INSERT INTO "tags" ("id", "name", "description", "category", "color", "is_offici
 INSERT INTO "tags" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_6Z2S5pil', '青春', NULL, NULL, '#4D96FF', 0, 'active');
 INSERT INTO "tags" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_6Zu75rOi', '電波', NULL, NULL, NULL, 0, 'active');
 INSERT INTO "tags" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_6Zu75rOi5puy', '電波曲', NULL, NULL, '#F15BB5', 0, 'active');
-INSERT INTO "tags" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_772I', 'ｈ', '神戸を含む', NULL, NULL, 0, 'active');
 INSERT INTO "tags" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_N-aLjeWtkA', '7拍子', NULL, NULL, NULL, 0, 'active');
 INSERT INTO "tags" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_NeaLjeWtkA', '5拍子', NULL, NULL, NULL, 0, 'active');
 INSERT INTO "tags" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('uo', 'UO曲', NULL, 'mood', '#FF8C42', 0, 'active');
 INSERT INTO "tags" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('vo', 'Vo力団', NULL, 'free', '#4D96FF', 0, 'active');
 
--- idol_tag_master: アイドルタグの語彙 (327 行)
+-- idol_tag_master: アイドルタグの語彙 (321 行)
 INSERT INTO "idol_tag_master" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('17', '永遠の17歳', NULL, 'charm', '#FF6B6B', 0, 'active');
 INSERT INTO "idol_tag_master" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('961', '961プロ関係者', NULL, 'free', NULL, 0, 'active');
 INSERT INTO "idol_tag_master" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('ab', 'AB型', NULL, NULL, NULL, 0, 'active');
@@ -200,7 +197,6 @@ INSERT INTO "idol_tag_master" ("id", "name", "description", "category", "color",
 INSERT INTO "idol_tag_master" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_44GG44GV44GO', 'うさぎ', NULL, NULL, '#F15BB5', 0, 'active');
 INSERT INTO "idol_tag_master" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_44GG44GZ44G744Gd', 'うすほそ', NULL, NULL, '#3CFFFE', 0, 'active');
 INSERT INTO "idol_tag_master" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_44GG44Gp44KT', 'うどん', NULL, 'talent', '#4D96FF', 0, 'active');
-INSERT INTO "idol_tag_master" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_44GK', 'お', 'おにぎり🍙好き', 'personality', NULL, 0, 'active');
 INSERT INTO "idol_tag_master" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_44GK44GG44GX5bqn', 'おうし座', NULL, NULL, NULL, 0, 'active');
 INSERT INTO "idol_tag_master" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_44GK44GY44GE44Gh', 'おじいちゃんっ子', NULL, NULL, '#8D99AE', 0, 'active');
 INSERT INTO "idol_tag_master" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_44GK44Gj44Go44KK', 'おっとり', NULL, 'personality', NULL, 0, 'active');
@@ -225,11 +221,9 @@ INSERT INTO "idol_tag_master" ("id", "name", "description", "category", "color",
 INSERT INTO "idol_tag_master" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_44GL44Gr5bqn', 'かに座', NULL, NULL, NULL, 0, 'active');
 INSERT INTO "idol_tag_master" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_44GL44KP44GE44GE', 'かわいい', NULL, NULL, '#F15BB5', 0, 'active');
 INSERT INTO "idol_tag_master" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_44GM44KT44Gw44KK', 'がんばりや', NULL, NULL, NULL, 0, 'active');
-INSERT INTO "idol_tag_master" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_44GN', 'き', NULL, 'free', NULL, 0, 'active');
 INSERT INTO "idol_tag_master" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_44GP44Gb44Gj5q-b', 'くせっ毛', NULL, 'charm', NULL, 0, 'active');
 INSERT INTO "idol_tag_master" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_44GQ44O844Gf44KJ', 'ぐーたら', NULL, NULL, NULL, 0, 'active');
 INSERT INTO "idol_tag_master" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_44GX44GX5bqn', 'しし座', NULL, NULL, NULL, 0, 'active');
-INSERT INTO "idol_tag_master" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_44GZ44GN', 'すき', NULL, NULL, '#9B5DE5', 0, 'active');
 INSERT INTO "idol_tag_master" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_44Gf44G244KT6Iq4', 'たぶん芸名', NULL, NULL, NULL, 0, 'active');
 INSERT INTO "idol_tag_master" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_44Gm44KT44Gz44KT', 'てんびん座', NULL, NULL, NULL, 0, 'active');
 INSERT INTO "idol_tag_master" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_44Gn44G444G444Cc', 'でへへ〜', 'ゆるみきった笑い方', 'free', '#FF6B6B', 0, 'active');
@@ -253,7 +247,6 @@ INSERT INTO "idol_tag_master" ("id", "name", "description", "category", "color",
 INSERT INTO "idol_tag_master" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_44KC44Go44KC44Go', 'もともと楽器経験者', NULL, 'talent', NULL, 0, 'active');
 INSERT INTO "idol_tag_master" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_44KE44GO5bqn', 'やぎ座', NULL, NULL, NULL, 0, 'active');
 INSERT INTO "idol_tag_master" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_44KG44KL44G144KP', 'ゆるふわ', NULL, 'free', '#7FFF7F', 0, 'active');
-INSERT INTO "idol_tag_master" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_44KJ', 'ら', NULL, 'free', NULL, 0, 'active');
 INSERT INTO "idol_tag_master" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_44KK44KT44GU', 'りんご', NULL, NULL, NULL, 0, 'active');
 INSERT INTO "idol_tag_master" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_44K_44Os55uu', 'タレ目', NULL, NULL, NULL, 0, 'active');
 INSERT INTO "idol_tag_master" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_44Ki44Kk44K55aW9', 'アイス好き', NULL, 'free', NULL, 0, 'active');
@@ -350,7 +343,6 @@ INSERT INTO "idol_tag_master" ("id", "name", "description", "category", "color",
 INSERT INTO "idol_tag_master" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_55SY44GE44KC44Gu', '甘いもの好き', NULL, 'personality', '#F15BB5', 0, 'active');
 INSERT INTO "idol_tag_master" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_55Sf5b6S5Lya', '生徒会', NULL, NULL, NULL, 0, 'active');
 INSERT INTO "idol_tag_master" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_55Sf5b6S5Lya6ZW3', '生徒会長', NULL, NULL, NULL, 0, 'active');
-INSERT INTO "idol_tag_master" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_55W25bGx55yM5Ye6', '當山県出身', NULL, NULL, NULL, 0, 'active');
 INSERT INTO "idol_tag_master" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_55Ww5oCn44GM6Ium', '異性が苦手', '異性が苦手なアイドル', 'personality', NULL, 0, 'active');
 INSERT INTO "idol_tag_master" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_55m75bGx', '登山', NULL, 'free', NULL, 0, 'active');
 INSERT INTO "idol_tag_master" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_55m96auq44O76YqA', '白髪・銀髪', '白〜薄めのグレー・水色・紫あたりの髪色', 'charm', NULL, 0, 'active');
@@ -521,14 +513,12 @@ INSERT INTO "idol_tag_master" ("id", "name", "description", "category", "color",
 INSERT INTO "idol_tag_master" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_6buE6Imy44Gu57O7', '黄色の系譜', NULL, NULL, '#FFD93D', 0, 'active');
 INSERT INTO "idol_tag_master" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_6buS6auq', '黒髪', NULL, 'charm', NULL, 0, 'active');
 INSERT INTO "idol_tag_master" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_6by744GM5Yip44GP', '鼻が利く', NULL, 'talent', NULL, 0, 'active');
-INSERT INTO "idol_tag_master" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_772I', 'ｈ', '兵庫県出身', 'free', NULL, 0, 'active');
 INSERT INTO "idol_tag_master" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_QeWeiw', 'A型', NULL, NULL, NULL, 0, 'active');
 INSERT INTO "idol_tag_master" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_QuWeiw', 'B型', NULL, NULL, NULL, 0, 'active');
 INSERT INTO "idol_tag_master" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_T-Weiw', 'O型', NULL, NULL, NULL, 0, 'active');
 
--- unit_tag_master: ユニットタグの語彙 (43 行)
+-- unit_tag_master: ユニットタグの語彙 (41 行)
 INSERT INTO "unit_tag_master" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_44GV44KP44KE44GL', 'さわやか', NULL, 'mood', '#6BCB77', 0, 'active');
-INSERT INTO "unit_tag_master" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_44Gf', 'た', NULL, NULL, NULL, 0, 'active');
 INSERT INTO "unit_tag_master" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_44K044K344OD44Kv', 'ゴシック', NULL, 'mood', '#9B5DE5', 0, 'active');
 INSERT INTO "unit_tag_master" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_44K144Kk44OQ44O8', 'サイバー', NULL, 'mood', NULL, 0, 'active');
 INSERT INTO "unit_tag_master" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_44K744Kv44K344O8', 'セクシー', NULL, 'concept', '#9B5DE5', 0, 'active');
@@ -563,7 +553,6 @@ INSERT INTO "unit_tag_master" ("id", "name", "description", "category", "color",
 INSERT INTO "unit_tag_master" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_6Ieq54S2', '自然', '花や草木など、自然をモチーフにしたユニットに付けるタグです', 'concept', '#6BCB77', 0, 'active');
 INSERT INTO "unit_tag_master" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_6YeN5L2O6Z-z', '重低音', NULL, NULL, NULL, 0, 'active');
 INSERT INTO "unit_tag_master" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_6Z2S5pil', '青春', NULL, NULL, NULL, 0, 'active');
-INSERT INTO "unit_tag_master" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_772N', 'ｍ', '漫画に出てくオリジナルユニット', NULL, NULL, 0, 'active');
 INSERT INTO "unit_tag_master" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_77yD44Om44OL44OD', '＃ユニット名募集中', NULL, NULL, NULL, 0, 'active');
 INSERT INTO "unit_tag_master" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_M-S6uue1hA', '3人組', NULL, NULL, NULL, 0, 'active');
 INSERT INTO "unit_tag_master" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_MuS6uue1hA', '2人組', NULL, NULL, NULL, 0, 'active');
@@ -571,7 +560,7 @@ INSERT INTO "unit_tag_master" ("id", "name", "description", "category", "color",
 INSERT INTO "unit_tag_master" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_NeS6uue1hA', '5人組', NULL, NULL, NULL, 0, 'active');
 INSERT INTO "unit_tag_master" ("id", "name", "description", "category", "color", "is_official", "status") VALUES ('tag_NuS6uue1hA', '6人組', NULL, NULL, NULL, 0, 'active');
 
--- song_tags: 曲へのタグ付与数 (集計のみ) (6588 行)
+-- song_tags: 曲へのタグ付与数 (集計のみ) (6592 行)
 INSERT INTO "song_tags" ("song_id", "tag_id", "vote_count") VALUES ('765as_1人ぼっちの歌', 'tag_44Ki44OL44Oh', 1);
 INSERT INTO "song_tags" ("song_id", "tag_id", "vote_count") VALUES ('765as_1人ぼっちの歌', 'tag_44OI44Oz44OB44Kt', 1);
 INSERT INTO "song_tags" ("song_id", "tag_id", "vote_count") VALUES ('765as_1人ぼっちの歌', 'tag_5LqL5YuZ5ZOh44O7', 2);
@@ -2489,9 +2478,13 @@ INSERT INTO "song_tags" ("song_id", "tag_id", "vote_count") VALUES ('cg_メモ�
 INSERT INTO "song_tags" ("song_id", "tag_id", "vote_count") VALUES ('cg_メルヘンデビュー', 'tag_44GL44KP44GE44GE', 1);
 INSERT INTO "song_tags" ("song_id", "tag_id", "vote_count") VALUES ('cg_メルヘンデビュー', 'tag_44K744Oq44OV', 1);
 INSERT INTO "song_tags" ("song_id", "tag_id", "vote_count") VALUES ('cg_メルヘンデビュー', 'tag_44Kz44O844Or5puy', 5);
-INSERT INTO "song_tags" ("song_id", "tag_id", "vote_count") VALUES ('cg_メルヘンデビュー', 'tag_44OI44Oz44OB44Kt', 2);
+INSERT INTO "song_tags" ("song_id", "tag_id", "vote_count") VALUES ('cg_メルヘンデビュー', 'tag_44OI44Oz44OB44Kt', 3);
+INSERT INTO "song_tags" ("song_id", "tag_id", "vote_count") VALUES ('cg_メルヘンデビュー', 'tag_44OO44Oq44OO44Oq', 1);
+INSERT INTO "song_tags" ("song_id", "tag_id", "vote_count") VALUES ('cg_メルヘンデビュー', 'tag_55a-6LWw5oSf', 1);
 INSERT INTO "song_tags" ("song_id", "tag_id", "vote_count") VALUES ('cg_メルヘンデビュー', 'tag_55ub44KK5LiK44GM', 3);
+INSERT INTO "song_tags" ("song_id", "tag_id", "vote_count") VALUES ('cg_メルヘンデビュー', 'tag_5YWD5rCX44Gr44GX', 1);
 INSERT INTO "song_tags" ("song_id", "tag_id", "vote_count") VALUES ('cg_メルヘンデビュー', 'tag_5piO44KL44GE', 2);
+INSERT INTO "song_tags" ("song_id", "tag_id", "vote_count") VALUES ('cg_メルヘンデビュー', 'tag_5rOj44GR44KL', 1);
 INSERT INTO "song_tags" ("song_id", "tag_id", "vote_count") VALUES ('cg_メルヘンデビュー', 'tag_6Zu75rOi5puy', 1);
 INSERT INTO "song_tags" ("song_id", "tag_id", "vote_count") VALUES ('cg_メルヘンメタモルフォーゼ', 'tag_44K744Oq44OV', 1);
 INSERT INTO "song_tags" ("song_id", "tag_id", "vote_count") VALUES ('cg_メルヘンメタモルフォーゼ', 'tag_44Kz44O844Or5puy', 1);
@@ -14405,7 +14398,7 @@ INSERT INTO "polls" ("id", "title", "description", "target_type", "created_at", 
 INSERT INTO "polls" ("id", "title", "description", "target_type", "created_at", "ends_at", "status") VALUES ('a398e4a6-72bb-4982-ba01-428eb27d2a12', '儚そうで儚くないアイドルといえば？', '見た目、名前などが儚そうでも別に儚くないアイドルを募集しています', 'idol', '2026-12-01 13:29:12', '2026-12-15 13:29:12', 'active');
 INSERT INTO "polls" ("id", "title", "description", "target_type", "created_at", "ends_at", "status") VALUES ('507dca65-d8bf-405a-b0b9-04676b046543', 'スポーツドリンクのCMに起用されても違和感ない楽曲', 'イメージはポカ○やアクエ○アス', 'song', '2026-12-01 15:03:03', '2026-12-08 15:03:03', 'removed');
 
--- poll_entries: お題の得票 (first_voted_by は出さない) (8598 行)
+-- poll_entries: お題の得票 (first_voted_by は出さない) (8644 行)
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('016ba21b-bb89-408b-876d-4002d524f181', 'sidem_アトモスフィア', 11);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('016ba21b-bb89-408b-876d-4002d524f181', 'ml_オレンジの空の下', 7);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('016ba21b-bb89-408b-876d-4002d524f181', 'sc_青とオレンジ', 7);
@@ -14417,15 +14410,16 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('016ba
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('016ba21b-bb89-408b-876d-4002d524f181', 'cg_twilight_sky', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('016ba21b-bb89-408b-876d-4002d524f181', 'sidem_伝えたいのはこんなきもち', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('016ba21b-bb89-408b-876d-4002d524f181', 'cg_ソウソウ', 1);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('016ba21b-bb89-408b-876d-4002d524f181', 'sc_よりみちサンセット', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('016ba21b-bb89-408b-876d-4002d524f181', 'sidem_our_song_-それは世界でひとつだけ-', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('016ba21b-bb89-408b-876d-4002d524f181', 'sidem_タソガレドキbluesy', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('016ba21b-bb89-408b-876d-4002d524f181', 'sidem_ハイパービリーバー', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('01732724-e1f1-482f-8b24-d7dff48b8c71', 'cg_諸星きらり', 46);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('01732724-e1f1-482f-8b24-d7dff48b8c71', 'sidem_葛之葉雨彦', 39);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('01732724-e1f1-482f-8b24-d7dff48b8c71', 'sidem_葛之葉雨彦', 40);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('01732724-e1f1-482f-8b24-d7dff48b8c71', 'cg_及川雫', 19);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('01732724-e1f1-482f-8b24-d7dff48b8c71', 'sidem_円城寺道流', 18);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('01732724-e1f1-482f-8b24-d7dff48b8c71', 'sidem_円城寺道流', 19);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('01732724-e1f1-482f-8b24-d7dff48b8c71', 'sc_月岡恋鐘', 16);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('01732724-e1f1-482f-8b24-d7dff48b8c71', 'sidem_黒野玄武', 11);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('01732724-e1f1-482f-8b24-d7dff48b8c71', 'sidem_黒野玄武', 12);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('01732724-e1f1-482f-8b24-d7dff48b8c71', 'sc_白瀬咲耶', 10);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('01732724-e1f1-482f-8b24-d7dff48b8c71', 'ml_豊川風花', 9);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('01732724-e1f1-482f-8b24-d7dff48b8c71', 'sidem_信玄誠司', 9);
@@ -14463,26 +14457,27 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('0175d
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('0175d296-db3f-47b1-abd2-69ec60c37b0e', '765as_星井美希', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('0175d296-db3f-47b1-abd2-69ec60c37b0e', 'cg_藤原肇', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('0175d296-db3f-47b1-abd2-69ec60c37b0e', 'ml_舞浜歩', 4);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('0175d296-db3f-47b1-abd2-69ec60c37b0e', 'sidem_古論クリス', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('0175d296-db3f-47b1-abd2-69ec60c37b0e', 'sidem_花園百々人', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('0175d296-db3f-47b1-abd2-69ec60c37b0e', 'sidem_都築圭', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('0175d296-db3f-47b1-abd2-69ec60c37b0e', '876_サラ_レトラ_オリヴェイラ_ウタガワ', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('0175d296-db3f-47b1-abd2-69ec60c37b0e', 'gakuen_秦谷美鈴', 3);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('0175d296-db3f-47b1-abd2-69ec60c37b0e', 'sc_樋口円香', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('0175d296-db3f-47b1-abd2-69ec60c37b0e', 'sc_白瀬咲耶', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('0175d296-db3f-47b1-abd2-69ec60c37b0e', 'sidem_円城寺道流', 3);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('0175d296-db3f-47b1-abd2-69ec60c37b0e', 'sidem_古論クリス', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('0175d296-db3f-47b1-abd2-69ec60c37b0e', 'sidem_岡村直央', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('0175d296-db3f-47b1-abd2-69ec60c37b0e', 'sidem_華村翔真', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('0175d296-db3f-47b1-abd2-69ec60c37b0e', 'cg_三船美優', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('0175d296-db3f-47b1-abd2-69ec60c37b0e', 'cg_赤城みりあ', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('0175d296-db3f-47b1-abd2-69ec60c37b0e', 'gakuen_氷渡香名江', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('0175d296-db3f-47b1-abd2-69ec60c37b0e', 'gakuen_花海咲季', 2);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('0175d296-db3f-47b1-abd2-69ec60c37b0e', 'sc_樋口円香', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('0175d296-db3f-47b1-abd2-69ec60c37b0e', 'sc_福丸小糸', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('0175d296-db3f-47b1-abd2-69ec60c37b0e', 'sc_芹沢あさひ', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('0175d296-db3f-47b1-abd2-69ec60c37b0e', 'sc_西城樹里', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('0175d296-db3f-47b1-abd2-69ec60c37b0e', 'sidem_ピエール', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('0175d296-db3f-47b1-abd2-69ec60c37b0e', 'sidem_九十九一希', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('0175d296-db3f-47b1-abd2-69ec60c37b0e', 'sidem_天峰秀', 2);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('0175d296-db3f-47b1-abd2-69ec60c37b0e', 'sidem_山下次郎', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('0175d296-db3f-47b1-abd2-69ec60c37b0e', 'sidem_握野英雄', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('0175d296-db3f-47b1-abd2-69ec60c37b0e', 'sidem_鷹城恭二', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('0175d296-db3f-47b1-abd2-69ec60c37b0e', '765as_天海春香', 1);
@@ -14513,13 +14508,12 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('0175d
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('0175d296-db3f-47b1-abd2-69ec60c37b0e', 'sc_杜野凛世', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('0175d296-db3f-47b1-abd2-69ec60c37b0e', 'sidem_伊瀬谷四季', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('0175d296-db3f-47b1-abd2-69ec60c37b0e', 'sidem_冬美旬', 1);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('0175d296-db3f-47b1-abd2-69ec60c37b0e', 'sidem_山下次郎', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('0175d296-db3f-47b1-abd2-69ec60c37b0e', 'sidem_東雲荘一郎', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('0175d296-db3f-47b1-abd2-69ec60c37b0e', 'sidem_榊夏来', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('0175d296-db3f-47b1-abd2-69ec60c37b0e', 'sidem_渡辺みのり', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('0175d296-db3f-47b1-abd2-69ec60c37b0e', 'sidem_神楽麗', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('0175d296-db3f-47b1-abd2-69ec60c37b0e', 'sidem_蒼井悠介', 1);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('01d88d27-f001-46dc-8795-4781d994e3d9', 'sidem_岡村直央', 17);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('01d88d27-f001-46dc-8795-4781d994e3d9', 'sidem_岡村直央', 18);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('01d88d27-f001-46dc-8795-4781d994e3d9', 'sidem_北村想楽', 8);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('01d88d27-f001-46dc-8795-4781d994e3d9', 'sc_市川雛菜', 6);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('01d88d27-f001-46dc-8795-4781d994e3d9', 'gakuen_篠澤広', 5);
@@ -14745,7 +14739,7 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('08069
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('08069343-c962-411f-88ee-ab1f556de360', 'sidem_いつかのトライアングル', 7);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('08069343-c962-411f-88ee-ab1f556de360', 'sidem_permafrost', 6);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('08069343-c962-411f-88ee-ab1f556de360', 'sidem_サヨナラ_summer_holiday', 6);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('08069343-c962-411f-88ee-ab1f556de360', 'sc_グッバイ', 4);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('08069343-c962-411f-88ee-ab1f556de360', 'sc_グッバイ', 5);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('08069343-c962-411f-88ee-ab1f556de360', 'sidem_冬の日のエトランゼ', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('08069343-c962-411f-88ee-ab1f556de360', '765as_マリオネットの心', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('08069343-c962-411f-88ee-ab1f556de360', '765as_目が逢う瞬間', 2);
@@ -14809,10 +14803,10 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('0eb4a
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('0eb4ad8a-9a00-44dd-8ea6-93ce15774128', 'ml_高坂海美', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('0eb4ad8a-9a00-44dd-8ea6-93ce15774128', 'ml_高山紗代子', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('0f40dfac-9000-4c90-95af-93cf963f743d', 'sidem_give_me_fusion', 38);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('0f40dfac-9000-4c90-95af-93cf963f743d', 'sidem_heat_beat_identity', 22);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('0f40dfac-9000-4c90-95af-93cf963f743d', 'sidem_heat_beat_identity', 23);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('0f40dfac-9000-4c90-95af-93cf963f743d', '765as_i_want', 18);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('0f40dfac-9000-4c90-95af-93cf963f743d', 'ml_初恋バタフライ', 14);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('0f40dfac-9000-4c90-95af-93cf963f743d', 'sc_paradox', 13);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('0f40dfac-9000-4c90-95af-93cf963f743d', 'ml_初恋バタフライ', 15);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('0f40dfac-9000-4c90-95af-93cf963f743d', 'sc_paradox', 14);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('0f40dfac-9000-4c90-95af-93cf963f743d', 'sc_ダミーガール', 12);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('0f40dfac-9000-4c90-95af-93cf963f743d', 'sc_take_ur_time', 11);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('0f40dfac-9000-4c90-95af-93cf963f743d', 'cg_そのままで', 10);
@@ -15045,8 +15039,8 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1189c
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1189c925-c670-41cb-a8e2-f95565f1f130', 'sc_明日もbeautiful_day', 14);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1189c925-c670-41cb-a8e2-f95565f1f130', 'ml_週末だけのハーレクイン', 10);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1189c925-c670-41cb-a8e2-f95565f1f130', 'cg_すりーぷすきっぷ', 9);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1189c925-c670-41cb-a8e2-f95565f1f130', 'sidem_teatime_cliché', 9);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1189c925-c670-41cb-a8e2-f95565f1f130', 'sidem_casually', 8);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1189c925-c670-41cb-a8e2-f95565f1f130', 'sidem_teatime_cliché', 8);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1189c925-c670-41cb-a8e2-f95565f1f130', 'sidem_beginning_tomorrow', 7);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1189c925-c670-41cb-a8e2-f95565f1f130', 'ml_i_do', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1189c925-c670-41cb-a8e2-f95565f1f130', 'sc_take_ur_time', 4);
@@ -15095,9 +15089,9 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('121a1
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('121a1abd-9b2b-49e8-ac54-75a9265a70bc', 'sc_sos', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('121a1abd-9b2b-49e8-ac54-75a9265a70bc', 'sc_チョコデートサンデー', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('121a1abd-9b2b-49e8-ac54-75a9265a70bc', 'sc_ハピリリ', 1);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1284e4eb-3601-4399-a3c1-544d9d3849a2', 'sidem_黒野玄武', 44);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1284e4eb-3601-4399-a3c1-544d9d3849a2', 'sidem_紅井朱雀', 39);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1284e4eb-3601-4399-a3c1-544d9d3849a2', 'sidem_都築圭', 23);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1284e4eb-3601-4399-a3c1-544d9d3849a2', 'sidem_黒野玄武', 45);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1284e4eb-3601-4399-a3c1-544d9d3849a2', 'sidem_紅井朱雀', 40);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1284e4eb-3601-4399-a3c1-544d9d3849a2', 'sidem_都築圭', 24);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1284e4eb-3601-4399-a3c1-544d9d3849a2', 'sc_緋田美琴', 17);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1284e4eb-3601-4399-a3c1-544d9d3849a2', 'sc_八宮めぐる', 15);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1284e4eb-3601-4399-a3c1-544d9d3849a2', 'sc_小宮果穂', 14);
@@ -15115,24 +15109,25 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1284e
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1284e4eb-3601-4399-a3c1-544d9d3849a2', 'gakuen_花海咲季', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1284e4eb-3601-4399-a3c1-544d9d3849a2', 'gakuen_葛城リーリヤ', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1284e4eb-3601-4399-a3c1-544d9d3849a2', 'sc_樋口円香', 3);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1284e4eb-3601-4399-a3c1-544d9d3849a2', 'sc_白瀬咲耶', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1284e4eb-3601-4399-a3c1-544d9d3849a2', 'cg_双葉杏', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1284e4eb-3601-4399-a3c1-544d9d3849a2', 'gakuen_紫雲清夏', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1284e4eb-3601-4399-a3c1-544d9d3849a2', 'sc_斑鳩ルカ', 2);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1284e4eb-3601-4399-a3c1-544d9d3849a2', 'sc_白瀬咲耶', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1284e4eb-3601-4399-a3c1-544d9d3849a2', 'sidem_桜庭薫', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1284e4eb-3601-4399-a3c1-544d9d3849a2', 'gakuen_秦谷美鈴', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1284e4eb-3601-4399-a3c1-544d9d3849a2', 'sc_月岡恋鐘', 1);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1284e4eb-3601-4399-a3c1-544d9d3849a2', 'sc_西城樹里', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('13055882-8eab-4d32-a7a0-98475ed252a6', '765as_秋月律子', 14);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('13055882-8eab-4d32-a7a0-98475ed252a6', 'sc_黛冬優子', 10);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('13055882-8eab-4d32-a7a0-98475ed252a6', 'gakuen_十王星南', 9);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('13055882-8eab-4d32-a7a0-98475ed252a6', 'sc_三峰結華', 6);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('13055882-8eab-4d32-a7a0-98475ed252a6', 'sc_三峰結華', 7);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('13055882-8eab-4d32-a7a0-98475ed252a6', 'sidem_華村翔真', 5);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('13055882-8eab-4d32-a7a0-98475ed252a6', 'sc_風野灯織', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('13055882-8eab-4d32-a7a0-98475ed252a6', 'gakuen_花海咲季', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('13055882-8eab-4d32-a7a0-98475ed252a6', 'sidem_伊集院北斗', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('13055882-8eab-4d32-a7a0-98475ed252a6', 'sidem_天道輝', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('13055882-8eab-4d32-a7a0-98475ed252a6', 'sidem_蒼井享介', 3);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('13055882-8eab-4d32-a7a0-98475ed252a6', 'sc_樋口円香', 1);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('13055882-8eab-4d32-a7a0-98475ed252a6', 'sc_樋口円香', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('13055882-8eab-4d32-a7a0-98475ed252a6', 'sidem_天峰秀', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1333ddcc-972f-46ba-81d2-4b5a635beb5b', 'sidem_秋山隼人', 20);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1333ddcc-972f-46ba-81d2-4b5a635beb5b', 'sidem_天峰秀', 13);
@@ -15220,11 +15215,11 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('13623
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('136233bc-4575-4740-9b6b-8cf3932cea6f', 'ml_百花は月下に散りぬるを', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('136233bc-4575-4740-9b6b-8cf3932cea6f', 'ml_週末だけのハーレクイン', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('136233bc-4575-4740-9b6b-8cf3932cea6f', 'ml_電波感傷', 1);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('13ca2d26-919c-4e0a-9d4e-dfa333830b0b', 'sc_樋口円香', 20);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('13ca2d26-919c-4e0a-9d4e-dfa333830b0b', 'sc_樋口円香', 21);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('13ca2d26-919c-4e0a-9d4e-dfa333830b0b', 'sidem_秋山隼人', 17);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('13ca2d26-919c-4e0a-9d4e-dfa333830b0b', 'sc_西城樹里', 12);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('13ca2d26-919c-4e0a-9d4e-dfa333830b0b', 'cg_多田李衣菜', 9);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('13ca2d26-919c-4e0a-9d4e-dfa333830b0b', 'sidem_伊瀬谷四季', 8);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('13ca2d26-919c-4e0a-9d4e-dfa333830b0b', 'sidem_伊瀬谷四季', 9);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('13ca2d26-919c-4e0a-9d4e-dfa333830b0b', 'cg_本田未央', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('13ca2d26-919c-4e0a-9d4e-dfa333830b0b', 'sidem_若里春名', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('13ca2d26-919c-4e0a-9d4e-dfa333830b0b', 'ml_馬場このみ', 3);
@@ -15262,6 +15257,7 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('14f47
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('14f4735c-5b31-4b5d-8bfa-fd2d1d4b7a51', 'cg_輝けビートシューター', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('14f4735c-5b31-4b5d-8bfa-fd2d1d4b7a51', 'ml_餞の鳥', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('14f4735c-5b31-4b5d-8bfa-fd2d1d4b7a51', 'sc_karma', 1);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('14f4735c-5b31-4b5d-8bfa-fd2d1d4b7a51', 'sc_migratory_echoes', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('17570c93-ff8f-4605-9b93-2590f9281a2e', 'sc_輝きにかわる', 6);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('17570c93-ff8f-4605-9b93-2590f9281a2e', 'gakuen_メタモルフォーゼ', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('17570c93-ff8f-4605-9b93-2590f9281a2e', 'cg_サマーサイダー', 3);
@@ -15273,6 +15269,9 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('17570
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('17570c93-ff8f-4605-9b93-2590f9281a2e', 'ml_home_is_a_coming_now', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('17570c93-ff8f-4605-9b93-2590f9281a2e', 'ml_カンパリーナ', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('17570c93-ff8f-4605-9b93-2590f9281a2e', 'ml_月曜日のクリームソーダ', 1);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('17570c93-ff8f-4605-9b93-2590f9281a2e', 'sc_mytime', 1);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('17570c93-ff8f-4605-9b93-2590f9281a2e', 'sc_キャットスクワッド', 1);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('17570c93-ff8f-4605-9b93-2590f9281a2e', 'sidem_jokerオールマイティ', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('17570c93-ff8f-4605-9b93-2590f9281a2e', 'sidem_piece_montee', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('17570c93-ff8f-4605-9b93-2590f9281a2e', 'sidem_secret_ornament', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('17570c93-ff8f-4605-9b93-2590f9281a2e', 'sidem_フェイバリットに踊らせて', 1);
@@ -15481,14 +15480,14 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1c987
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1c98744a-f487-4060-ad31-61cec77c7590', 'sidem_蒼井享介', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1c98744a-f487-4060-ad31-61cec77c7590', 'sidem_黒野玄武', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1cfb6fa4-6578-46a3-ac2a-addee3be51e9', 'ml_ランニングハイッ', 36);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1cfb6fa4-6578-46a3-ac2a-addee3be51e9', 'sidem_ultimate_flame', 33);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1cfb6fa4-6578-46a3-ac2a-addee3be51e9', 'sidem_ultimate_flame', 34);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1cfb6fa4-6578-46a3-ac2a-addee3be51e9', 'sc_過純性ブリーチ', 23);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1cfb6fa4-6578-46a3-ac2a-addee3be51e9', 'cg_追い風running', 20);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1cfb6fa4-6578-46a3-ac2a-addee3be51e9', 'gakuen_wildest_flower', 13);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1cfb6fa4-6578-46a3-ac2a-addee3be51e9', 'ml_sparkers', 12);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1cfb6fa4-6578-46a3-ac2a-addee3be51e9', 'sidem_rule_牙ヲ穿テヨ', 12);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1cfb6fa4-6578-46a3-ac2a-addee3be51e9', 'sidem_その場所へ行くために-keep_on_fighting-', 12);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1cfb6fa4-6578-46a3-ac2a-addee3be51e9', 'gakuen_star-mine', 11);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1cfb6fa4-6578-46a3-ac2a-addee3be51e9', 'sidem_rule_牙ヲ穿テヨ', 11);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1cfb6fa4-6578-46a3-ac2a-addee3be51e9', 'sidem_その場所へ行くために-keep_on_fighting-', 11);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1cfb6fa4-6578-46a3-ac2a-addee3be51e9', 'sidem_from_teacher_to_future', 8);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1cfb6fa4-6578-46a3-ac2a-addee3be51e9', 'cg_サマーサイダー', 5);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1cfb6fa4-6578-46a3-ac2a-addee3be51e9', 'cg_凸凹スピードスター', 3);
@@ -15518,10 +15517,10 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1d1b0
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1d1b0db1-4399-4747-b96c-595770d928d7', 'gakuen_花海佑芽', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1d1b0db1-4399-4747-b96c-595770d928d7', 'sc_樋口円香', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1d1b0db1-4399-4747-b96c-595770d928d7', 'sc_福丸小糸', 1);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1d2094ff-ccaf-450a-8846-7a3a06414a60', 'sc_今しかない瞬間を', 12);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1d2094ff-ccaf-450a-8846-7a3a06414a60', 'sc_愛しき日々', 6);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1d2094ff-ccaf-450a-8846-7a3a06414a60', 'sc_今しかない瞬間を', 13);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1d2094ff-ccaf-450a-8846-7a3a06414a60', 'sc_愛しき日々', 7);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1d2094ff-ccaf-450a-8846-7a3a06414a60', 'cg_unlock_starbeat', 6);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1d2094ff-ccaf-450a-8846-7a3a06414a60', 'cg_max_beat', 5);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1d2094ff-ccaf-450a-8846-7a3a06414a60', 'cg_unlock_starbeat', 5);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1d2094ff-ccaf-450a-8846-7a3a06414a60', 'sc_365日のストーリー', 5);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1d2094ff-ccaf-450a-8846-7a3a06414a60', 'gakuen_ガラクタロード', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1d2094ff-ccaf-450a-8846-7a3a06414a60', 'sc_アスファルトを鳴らして', 4);
@@ -15530,27 +15529,30 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1d209
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1d2094ff-ccaf-450a-8846-7a3a06414a60', 'ml_retale', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1d2094ff-ccaf-450a-8846-7a3a06414a60', 'cg_spring_screaming', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1d2094ff-ccaf-450a-8846-7a3a06414a60', 'sidem_究極fighting', 2);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1d2094ff-ccaf-450a-8846-7a3a06414a60', 'gakuen_campus_mode', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1d2094ff-ccaf-450a-8846-7a3a06414a60', 'gakuen_star-mine', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1d2094ff-ccaf-450a-8846-7a3a06414a60', 'ml_アイル', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1d2094ff-ccaf-450a-8846-7a3a06414a60', 'ml_想定心理外_-outside_isotope-', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1d2094ff-ccaf-450a-8846-7a3a06414a60', 'ml_流星群', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1d2094ff-ccaf-450a-8846-7a3a06414a60', 'sc_いつだって僕らは', 1);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1d2094ff-ccaf-450a-8846-7a3a06414a60', 'sc_よりみちサンセット', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1d2094ff-ccaf-450a-8846-7a3a06414a60', 'sc_快盗vを見逃すな', 1);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1d2094ff-ccaf-450a-8846-7a3a06414a60', 'sc_相合学舎', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1d2094ff-ccaf-450a-8846-7a3a06414a60', 'sc_青とオレンジ', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1d2094ff-ccaf-450a-8846-7a3a06414a60', 'sidem_crown_us_king', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1d2094ff-ccaf-450a-8846-7a3a06414a60', 'sidem_were_the_one', 1);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1d47291e-dc44-4b89-b171-2dfeb6eccbe4', 'cg_夢見りあむ', 14);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1d47291e-dc44-4b89-b171-2dfeb6eccbe4', 'sidem_天峰秀', 13);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1d47291e-dc44-4b89-b171-2dfeb6eccbe4', 'cg_夢見りあむ', 15);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1d47291e-dc44-4b89-b171-2dfeb6eccbe4', 'sidem_天峰秀', 14);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1d47291e-dc44-4b89-b171-2dfeb6eccbe4', '876_水谷絵理', 10);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1d47291e-dc44-4b89-b171-2dfeb6eccbe4', '876_上水流宇宙', 5);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1d47291e-dc44-4b89-b171-2dfeb6eccbe4', 'cg_荒木比奈', 4);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1d47291e-dc44-4b89-b171-2dfeb6eccbe4', 'sc_大崎甜花', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1d47291e-dc44-4b89-b171-2dfeb6eccbe4', 'cg_大石泉', 3);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1d47291e-dc44-4b89-b171-2dfeb6eccbe4', 'gakuen_葛城リーリヤ', 2);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1d47291e-dc44-4b89-b171-2dfeb6eccbe4', 'gakuen_葛城リーリヤ', 3);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1d47291e-dc44-4b89-b171-2dfeb6eccbe4', 'sc_黛冬優子', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1d47291e-dc44-4b89-b171-2dfeb6eccbe4', 'sc_三峰結華', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1d47291e-dc44-4b89-b171-2dfeb6eccbe4', '765as_亜夜', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1d47291e-dc44-4b89-b171-2dfeb6eccbe4', 'ml_望月杏奈', 1);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1d47291e-dc44-4b89-b171-2dfeb6eccbe4', 'sc_大崎甜花', 1);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1d47291e-dc44-4b89-b171-2dfeb6eccbe4', 'sc_黛冬優子', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1eec676d-6cad-47a1-a7ff-8921f9310f86', 'sidem_スリーブレス', 31);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1eec676d-6cad-47a1-a7ff-8921f9310f86', 'sidem_ミュージアムジカ', 18);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1eec676d-6cad-47a1-a7ff-8921f9310f86', 'sidem_from_teacher_to_future', 17);
@@ -15673,10 +15675,10 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1f026
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1f0269f7-b791-44e0-bfaf-2f4f6f58d27e', 'sidem_愛笑華', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1f314a1b-8b9e-4aa6-a90f-9656db8b949d', 'sidem_made_in_', 33);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1f314a1b-8b9e-4aa6-a90f-9656db8b949d', 'cg_華蕾夢ミル狂詩曲魂ノ導', 18);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1f314a1b-8b9e-4aa6-a90f-9656db8b949d', 'ml_餞の鳥', 16);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1f314a1b-8b9e-4aa6-a90f-9656db8b949d', 'ml_チョー元気showアイドルchng', 15);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1f314a1b-8b9e-4aa6-a90f-9656db8b949d', 'ml_餞の鳥', 15);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1f314a1b-8b9e-4aa6-a90f-9656db8b949d', 'sidem_来来美食', 11);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1f314a1b-8b9e-4aa6-a90f-9656db8b949d', 'ml_dans_lobscurité', 9);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1f314a1b-8b9e-4aa6-a90f-9656db8b949d', 'ml_dans_lobscurité', 10);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1f314a1b-8b9e-4aa6-a90f-9656db8b949d', 'sidem_cupids', 8);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1f314a1b-8b9e-4aa6-a90f-9656db8b949d', '765as_→→→sp', 5);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('1f314a1b-8b9e-4aa6-a90f-9656db8b949d', 'sc_泥濘鳴鳴', 5);
@@ -15869,10 +15871,10 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('23344
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('23344981-a9f9-45ee-bc50-43c8b9ac4779', 'gakuen_花海咲季', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('23344981-a9f9-45ee-bc50-43c8b9ac4779', 'gakuen_篠澤広', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('23344981-a9f9-45ee-bc50-43c8b9ac4779', 'ml_北上麗花', 1);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('239d1824-88d3-4597-9f6f-fdbf078fb341', 'sidem_amber_color_oasis', 13);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('239d1824-88d3-4597-9f6f-fdbf078fb341', 'sidem_dear_you_cheers', 12);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('239d1824-88d3-4597-9f6f-fdbf078fb341', 'sidem_amber_color_oasis', 14);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('239d1824-88d3-4597-9f6f-fdbf078fb341', 'sidem_dear_you_cheers', 13);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('239d1824-88d3-4597-9f6f-fdbf078fb341', 'sc_monochromatic', 9);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('239d1824-88d3-4597-9f6f-fdbf078fb341', 'sidem_teatime_cliché', 7);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('239d1824-88d3-4597-9f6f-fdbf078fb341', 'sidem_teatime_cliché', 8);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('239d1824-88d3-4597-9f6f-fdbf078fb341', 'gakuen_メタモルフォーゼ', 6);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('239d1824-88d3-4597-9f6f-fdbf078fb341', 'cg_night_time_wander', 5);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('239d1824-88d3-4597-9f6f-fdbf078fb341', 'cg_nightwear', 4);
@@ -15915,9 +15917,9 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('25276
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('252760e8-d1d2-425b-a394-1331d9968663', 'cg_相葉夕美', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('252760e8-d1d2-425b-a394-1331d9968663', 'ml_豊川風花', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('252760e8-d1d2-425b-a394-1331d9968663', 'sc_幽谷霧子', 2);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('252760e8-d1d2-425b-a394-1331d9968663', 'sidem_九十九一希', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('252760e8-d1d2-425b-a394-1331d9968663', 'sidem_神谷幸広', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('252760e8-d1d2-425b-a394-1331d9968663', 'cg_及川雫', 1);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('252760e8-d1d2-425b-a394-1331d9968663', 'sidem_九十九一希', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('252760e8-d1d2-425b-a394-1331d9968663', 'sidem_姫野かのん', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('252760e8-d1d2-425b-a394-1331d9968663', 'sidem_舞田類', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('258caf5d-c3f1-47d1-abbf-4d9b1e11ad22', 'sidem_都築圭', 17);
@@ -15927,7 +15929,7 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('258ca
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('258caf5d-c3f1-47d1-abbf-4d9b1e11ad22', 'sidem_柏木翼', 6);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('258caf5d-c3f1-47d1-abbf-4d9b1e11ad22', 'sidem_牙崎漣', 6);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('258caf5d-c3f1-47d1-abbf-4d9b1e11ad22', 'cg_前川みく', 4);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('258caf5d-c3f1-47d1-abbf-4d9b1e11ad22', 'sc_福丸小糸', 2);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('258caf5d-c3f1-47d1-abbf-4d9b1e11ad22', 'sc_福丸小糸', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('258caf5d-c3f1-47d1-abbf-4d9b1e11ad22', 'cg_依田芳乃', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('258caf5d-c3f1-47d1-abbf-4d9b1e11ad22', 'cg_新田美波', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('258caf5d-c3f1-47d1-abbf-4d9b1e11ad22', 'sidem_御手洗翔太', 1);
@@ -15957,15 +15959,15 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('27384
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('27384517-a77f-4d30-b654-84d08b79e105', 'sidem_若里春名', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('27384517-a77f-4d30-b654-84d08b79e105', 'sidem_葛之葉雨彦', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('28f40e8f-be21-4ad4-b18b-2650a6535eee', 'ml_エミリースチュアート', 50);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('28f40e8f-be21-4ad4-b18b-2650a6535eee', 'sidem_円城寺道流', 32);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('28f40e8f-be21-4ad4-b18b-2650a6535eee', 'sidem_円城寺道流', 33);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('28f40e8f-be21-4ad4-b18b-2650a6535eee', 'sc_三峰結華', 29);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('28f40e8f-be21-4ad4-b18b-2650a6535eee', 'sidem_牙崎漣', 28);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('28f40e8f-be21-4ad4-b18b-2650a6535eee', 'sidem_牙崎漣', 29);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('28f40e8f-be21-4ad4-b18b-2650a6535eee', 'sidem_花園百々人', 28);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('28f40e8f-be21-4ad4-b18b-2650a6535eee', 'gakuen_倉本千奈', 18);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('28f40e8f-be21-4ad4-b18b-2650a6535eee', 'gakuen_紫雲清夏', 18);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('28f40e8f-be21-4ad4-b18b-2650a6535eee', 'sidem_黒野玄武', 15);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('28f40e8f-be21-4ad4-b18b-2650a6535eee', 'ml_周防桃子', 14);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('28f40e8f-be21-4ad4-b18b-2650a6535eee', 'ml_大神環', 14);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('28f40e8f-be21-4ad4-b18b-2650a6535eee', 'sidem_黒野玄武', 14);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('28f40e8f-be21-4ad4-b18b-2650a6535eee', 'sidem_アスランbbⅱ世', 10);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('28f40e8f-be21-4ad4-b18b-2650a6535eee', 'gakuen_葛城リーリヤ', 9);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('28f40e8f-be21-4ad4-b18b-2650a6535eee', 'cg_龍崎薫', 8);
@@ -15991,12 +15993,12 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('28f40
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('295abd71-cfbd-4e0d-a74c-c6d25713fc02', 'sidem_天峰秀', 18);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('295abd71-cfbd-4e0d-a74c-c6d25713fc02', 'cg_渋谷凛', 11);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('295abd71-cfbd-4e0d-a74c-c6d25713fc02', 'gakuen_月村手毬', 7);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('295abd71-cfbd-4e0d-a74c-c6d25713fc02', 'sc_三峰結華', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('295abd71-cfbd-4e0d-a74c-c6d25713fc02', 'sc_樋口円香', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('295abd71-cfbd-4e0d-a74c-c6d25713fc02', 'sc_浅倉透', 2);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('295abd71-cfbd-4e0d-a74c-c6d25713fc02', 'sc_鈴木羽那', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('295abd71-cfbd-4e0d-a74c-c6d25713fc02', 'sc_黛冬優子', 2);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('295abd71-cfbd-4e0d-a74c-c6d25713fc02', 'sc_三峰結華', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('295abd71-cfbd-4e0d-a74c-c6d25713fc02', 'sc_緋田美琴', 1);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('295abd71-cfbd-4e0d-a74c-c6d25713fc02', 'sc_鈴木羽那', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('295abd71-cfbd-4e0d-a74c-c6d25713fc02', 'sidem_花園百々人', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('29abcf9b-b098-43ec-be3f-8c1fa203f365', 'sidem_saillightsail', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('29abcf9b-b098-43ec-be3f-8c1fa203f365', '765as_輝夜', 1);
@@ -16033,13 +16035,14 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('2be05
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('2be0533a-0e7f-4845-ae13-b6b9fe1b7d5d', 'sc_とある英雄たちの物語', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('2be0533a-0e7f-4845-ae13-b6b9fe1b7d5d', 'sidem_gloria_moment', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('2be0533a-0e7f-4845-ae13-b6b9fe1b7d5d', 'sidem_喜怒哀楽万国共通-burn_it_up-', 1);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('2be0533a-0e7f-4845-ae13-b6b9fe1b7d5d', 'sidem_笑顔の祭りにゃ福来る', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('2c029453-8dcc-4c9a-8794-fe2a7b5701cd', 'sc_市川雛菜', 16);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('2c029453-8dcc-4c9a-8794-fe2a7b5701cd', 'sidem_天峰秀', 10);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('2c029453-8dcc-4c9a-8794-fe2a7b5701cd', 'cg_輿水幸子', 8);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('2c029453-8dcc-4c9a-8794-fe2a7b5701cd', '765as_星井美希', 6);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('2c029453-8dcc-4c9a-8794-fe2a7b5701cd', 'ml_野々原茜', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('2c029453-8dcc-4c9a-8794-fe2a7b5701cd', 'sidem_姫野かのん', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('2c029453-8dcc-4c9a-8794-fe2a7b5701cd', 'sidem_御手洗翔太', 3);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('2c029453-8dcc-4c9a-8794-fe2a7b5701cd', 'ml_野々原茜', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('2e020565-0d64-41f0-ae30-dd21da357365', 'ml_sparkers', 30);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('2e020565-0d64-41f0-ae30-dd21da357365', 'sc_karma', 26);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('2e020565-0d64-41f0-ae30-dd21da357365', 'sc_shower_of_light', 25);
@@ -16221,7 +16224,7 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('2ec4a
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('2ec4a3e3-7637-44f5-aca8-c2949a9f3b25', 'sc_僕らだけの未来の空', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('2f9d534a-5091-4d6f-8dcd-5128b76cce1b', 'sc_浅倉透', 24);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('2f9d534a-5091-4d6f-8dcd-5128b76cce1b', 'cg_夢見りあむ', 18);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('2f9d534a-5091-4d6f-8dcd-5128b76cce1b', 'sidem_硲道夫', 16);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('2f9d534a-5091-4d6f-8dcd-5128b76cce1b', 'sidem_硲道夫', 17);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('2f9d534a-5091-4d6f-8dcd-5128b76cce1b', 'sc_大崎甜花', 12);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('2f9d534a-5091-4d6f-8dcd-5128b76cce1b', 'sc_園田智代子', 7);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('2f9d534a-5091-4d6f-8dcd-5128b76cce1b', 'ml_佐竹美奈子', 6);
@@ -16246,18 +16249,18 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('2f9d5
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('2f9d534a-5091-4d6f-8dcd-5128b76cce1b', 'ml_野々原茜', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('2f9d534a-5091-4d6f-8dcd-5128b76cce1b', 'sidem_伊瀬谷四季', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('2f9d534a-5091-4d6f-8dcd-5128b76cce1b', 'sidem_榊夏来', 1);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('305099ae-fa3c-4b08-bb2a-c824ef8c471b', 'cg_佐久間まゆ', 23);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('305099ae-fa3c-4b08-bb2a-c824ef8c471b', 'sidem_花園百々人', 16);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('305099ae-fa3c-4b08-bb2a-c824ef8c471b', 'cg_佐久間まゆ', 24);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('305099ae-fa3c-4b08-bb2a-c824ef8c471b', 'sidem_花園百々人', 18);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('305099ae-fa3c-4b08-bb2a-c824ef8c471b', 'sc_大崎甘奈', 13);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('305099ae-fa3c-4b08-bb2a-c824ef8c471b', 'gakuen_篠澤広', 8);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('305099ae-fa3c-4b08-bb2a-c824ef8c471b', 'gakuen_篠澤広', 9);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('305099ae-fa3c-4b08-bb2a-c824ef8c471b', 'gakuen_秦谷美鈴', 5);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('305099ae-fa3c-4b08-bb2a-c824ef8c471b', 'sc_樋口円香', 5);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('305099ae-fa3c-4b08-bb2a-c824ef8c471b', 'sidem_蒼井享介', 5);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('305099ae-fa3c-4b08-bb2a-c824ef8c471b', 'sc_杜野凛世', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('305099ae-fa3c-4b08-bb2a-c824ef8c471b', 'sc_浅倉透', 3);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('305099ae-fa3c-4b08-bb2a-c824ef8c471b', 'sidem_円城寺道流', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('305099ae-fa3c-4b08-bb2a-c824ef8c471b', '765as_星井美希', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('305099ae-fa3c-4b08-bb2a-c824ef8c471b', 'cg_北条加蓮', 2);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('305099ae-fa3c-4b08-bb2a-c824ef8c471b', 'sidem_円城寺道流', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('305099ae-fa3c-4b08-bb2a-c824ef8c471b', 'ml_望月杏奈', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('305099ae-fa3c-4b08-bb2a-c824ef8c471b', 'ml_田中琴葉', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('306e7c74-a3cf-4375-8937-565f4f80f293', 'sc_太陽キッス', 28);
@@ -16297,8 +16300,8 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('30c9b
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('329b5392-bf6b-47d2-9283-bb651a8fdd01', 'sidem_信玄誠司', 6);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('329b5392-bf6b-47d2-9283-bb651a8fdd01', '765as_萩原雪歩', 5);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('329b5392-bf6b-47d2-9283-bb651a8fdd01', 'cg_柊志乃', 5);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('329b5392-bf6b-47d2-9283-bb651a8fdd01', 'sc_樋口円香', 3);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('329b5392-bf6b-47d2-9283-bb651a8fdd01', 'sc_浅倉透', 3);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('329b5392-bf6b-47d2-9283-bb651a8fdd01', 'sc_樋口円香', 4);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('329b5392-bf6b-47d2-9283-bb651a8fdd01', 'sc_浅倉透', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('329b5392-bf6b-47d2-9283-bb651a8fdd01', 'sidem_古論クリス', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('329b5392-bf6b-47d2-9283-bb651a8fdd01', 'cg_イヴ_サンタクロース', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('329b5392-bf6b-47d2-9283-bb651a8fdd01', 'cg_市原仁奈', 2);
@@ -16344,8 +16347,8 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3479f
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3479f369-3400-4188-9990-583da1c53fce', 'cg_twilight_sky', 9);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3479f369-3400-4188-9990-583da1c53fce', 'ml_ローリングさんかく', 5);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3479f369-3400-4188-9990-583da1c53fce', 'cg_nswer', 4);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3479f369-3400-4188-9990-583da1c53fce', 'sidem_study_equal_magic', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3479f369-3400-4188-9990-583da1c53fce', 'sc_ハナムケのハナタバ', 3);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3479f369-3400-4188-9990-583da1c53fce', 'sidem_study_equal_magic', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3479f369-3400-4188-9990-583da1c53fce', 'sidem_victory_believer', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3479f369-3400-4188-9990-583da1c53fce', 'cg_trinity_field', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3479f369-3400-4188-9990-583da1c53fce', 'cg_2nd_side', 1);
@@ -16356,6 +16359,7 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('34e8f
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('34e8f843-cecd-4c7f-ad5d-b5423f60ddab', 'cg_乙倉悠貴', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('34e8f843-cecd-4c7f-ad5d-b5423f60ddab', 'sc_大崎甘奈', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('34e8f843-cecd-4c7f-ad5d-b5423f60ddab', 'sc_大崎甜花', 1);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('34e8f843-cecd-4c7f-ad5d-b5423f60ddab', 'sc_浅倉透', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('34e8f843-cecd-4c7f-ad5d-b5423f60ddab', 'sidem_舞田類', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('34e8f843-cecd-4c7f-ad5d-b5423f60ddab', 'sidem_若里春名', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('35b552bf-78b7-433a-b70a-db3dc5d7471f', '765as_エージェント夜を往く', 28);
@@ -16430,11 +16434,11 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('35d80
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('35d80ad6-7b81-4a2b-9107-d9e51df7ca2a', '961_アライアンススターダスト', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('35d80ad6-7b81-4a2b-9107-d9e51df7ca2a', 'gakuen_campus_mode', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('35d80ad6-7b81-4a2b-9107-d9e51df7ca2a', 'sidem_リトルマイシューズ', 1);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3605d011-0bf6-480b-a26d-d36bbfdf1a44', 'sidem_アスランbbⅱ世', 7);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3605d011-0bf6-480b-a26d-d36bbfdf1a44', 'sidem_アスランbbⅱ世', 8);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3605d011-0bf6-480b-a26d-d36bbfdf1a44', 'sidem_都築圭', 7);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3605d011-0bf6-480b-a26d-d36bbfdf1a44', 'sidem_天道輝', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3605d011-0bf6-480b-a26d-d36bbfdf1a44', 'sidem_山下次郎', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3605d011-0bf6-480b-a26d-d36bbfdf1a44', 'sidem_桜庭薫', 3);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3605d011-0bf6-480b-a26d-d36bbfdf1a44', 'sidem_天道輝', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3605d011-0bf6-480b-a26d-d36bbfdf1a44', 'sidem_木村龍', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3605d011-0bf6-480b-a26d-d36bbfdf1a44', 'sidem_硲道夫', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3605d011-0bf6-480b-a26d-d36bbfdf1a44', 'sidem_ピエール', 1);
@@ -16776,9 +16780,9 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('39f5a
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3a878cac-7e55-4f0a-9110-a604ff87290a', 'cg_久川凪', 7);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3a878cac-7e55-4f0a-9110-a604ff87290a', 'sc_園田智代子', 5);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3a878cac-7e55-4f0a-9110-a604ff87290a', 'cg_赤城みりあ', 4);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3a878cac-7e55-4f0a-9110-a604ff87290a', 'sc_七草にちか', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3a878cac-7e55-4f0a-9110-a604ff87290a', 'cg_輿水幸子', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3a878cac-7e55-4f0a-9110-a604ff87290a', 'gakuen_雨夜燕', 3);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3a878cac-7e55-4f0a-9110-a604ff87290a', 'sc_七草にちか', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3a878cac-7e55-4f0a-9110-a604ff87290a', 'sidem_舞田類', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3a878cac-7e55-4f0a-9110-a604ff87290a', 'sidem_伊集院北斗', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3a878cac-7e55-4f0a-9110-a604ff87290a', 'cg_工藤忍', 1);
@@ -16923,13 +16927,13 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3bcc6
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3bcc66b1-590d-4bb6-a7af-d8cd86d547a2', 'sc_わたしの主人公はわたしだから', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3bcc66b1-590d-4bb6-a7af-d8cd86d547a2', 'sc_シャイニーエクササイズ', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3bda3cd6-d09c-4175-a336-f2a861352f37', 'sidem_柏木翼', 24);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3bda3cd6-d09c-4175-a336-f2a861352f37', 'sidem_握野英雄', 20);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3bda3cd6-d09c-4175-a336-f2a861352f37', 'sidem_握野英雄', 21);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3bda3cd6-d09c-4175-a336-f2a861352f37', 'sidem_硲道夫', 16);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3bda3cd6-d09c-4175-a336-f2a861352f37', 'sidem_天道輝', 10);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3bda3cd6-d09c-4175-a336-f2a861352f37', 'sidem_榊夏来', 8);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3bda3cd6-d09c-4175-a336-f2a861352f37', 'sidem_山下次郎', 6);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3bda3cd6-d09c-4175-a336-f2a861352f37', 'sidem_若里春名', 6);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3bda3cd6-d09c-4175-a336-f2a861352f37', 'sidem_円城寺道流', 5);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3bda3cd6-d09c-4175-a336-f2a861352f37', 'sidem_山下次郎', 5);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3bda3cd6-d09c-4175-a336-f2a861352f37', 'sidem_九十九一希', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3bda3cd6-d09c-4175-a336-f2a861352f37', 'sidem_葛之葉雨彦', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3bda3cd6-d09c-4175-a336-f2a861352f37', 'sidem_天ヶ瀬冬馬', 2);
@@ -16946,15 +16950,16 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3bda3
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3bda3cd6-d09c-4175-a336-f2a861352f37', 'sidem_秋月涼', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3bda3cd6-d09c-4175-a336-f2a861352f37', 'sidem_華村翔真', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3bda3cd6-d09c-4175-a336-f2a861352f37', 'sidem_蒼井悠介', 1);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3c7e9781-cc98-4900-a154-bdb57622d054', 'cg_happy_new_yeah', 2);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3c7e9781-cc98-4900-a154-bdb57622d054', 'cg_wish_you_happiness', 2);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3c7e9781-cc98-4900-a154-bdb57622d054', 'cg_初夢をあなたと', 2);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3bda3cd6-d09c-4175-a336-f2a861352f37', 'sidem_黒野玄武', 1);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3c7e9781-cc98-4900-a154-bdb57622d054', 'cg_happy_new_yeah', 3);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3c7e9781-cc98-4900-a154-bdb57622d054', 'cg_wish_you_happiness', 3);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3c7e9781-cc98-4900-a154-bdb57622d054', 'cg_初夢をあなたと', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3c7e9781-cc98-4900-a154-bdb57622d054', 'cg_満願成就巫女の神頼み', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3d0ad472-c112-4742-ac82-057a5fb270fb', 'cg_エチュードは1曲だけ', 11);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3d0ad472-c112-4742-ac82-057a5fb270fb', 'sidem_moon_nightのせいにして', 10);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3d0ad472-c112-4742-ac82-057a5fb270fb', 'sidem_宵闇のイリュージョン', 9);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3d0ad472-c112-4742-ac82-057a5fb270fb', 'sidem_moon_nightのせいにして', 11);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3d0ad472-c112-4742-ac82-057a5fb270fb', 'sidem_宵闇のイリュージョン', 10);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3d0ad472-c112-4742-ac82-057a5fb270fb', 'gakuen_agitato', 9);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3d0ad472-c112-4742-ac82-057a5fb270fb', '765as_honey_heartbeat', 8);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3d0ad472-c112-4742-ac82-057a5fb270fb', 'gakuen_agitato', 8);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3d0ad472-c112-4742-ac82-057a5fb270fb', 'ml_emergence_vibe', 8);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3d0ad472-c112-4742-ac82-057a5fb270fb', '765as_エージェント夜を往く', 5);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3d0ad472-c112-4742-ac82-057a5fb270fb', 'cg_nightwear', 5);
@@ -16970,6 +16975,7 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3d0ad
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3d0ad472-c112-4742-ac82-057a5fb270fb', 'ml_eternal_spiral', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3d0ad472-c112-4742-ac82-057a5fb270fb', 'ml_red_zone', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3d0ad472-c112-4742-ac82-057a5fb270fb', 'ml_嘆きのfraction', 1);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3d0ad472-c112-4742-ac82-057a5fb270fb', 'sidem_サヨナラ_summer_holiday', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3d6d4112-051b-4c68-b134-6c1e693aa5f4', 'sidem_eterniteen_age', 8);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3d6d4112-051b-4c68-b134-6c1e693aa5f4', 'sidem_スリーブレス', 7);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('3d6d4112-051b-4c68-b134-6c1e693aa5f4', 'sidem_good_new_morning', 3);
@@ -17049,12 +17055,12 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('40ab3
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('40ab37f9-22dc-4487-b771-1a6c2f3a127f', 'sidem_蒼井享介', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('418234df-eba3-4be6-9337-f68d0b0abe21', 'sidem_happy_starting', 8);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('418234df-eba3-4be6-9337-f68d0b0abe21', 'cg_谷の底で咲く花は', 4);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('418234df-eba3-4be6-9337-f68d0b0abe21', 'sc_here_for_you', 3);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('418234df-eba3-4be6-9337-f68d0b0abe21', 'sc_here_for_you', 4);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('418234df-eba3-4be6-9337-f68d0b0abe21', 'sc_泡沫に染まる', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('418234df-eba3-4be6-9337-f68d0b0abe21', 'sc_進路は超銀河', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('418234df-eba3-4be6-9337-f68d0b0abe21', 'cg_home_sweet_home', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('418234df-eba3-4be6-9337-f68d0b0abe21', 'gakuen_ヨルニテ', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('418234df-eba3-4be6-9337-f68d0b0abe21', 'sc_スマイルシンフォニア', 2);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('418234df-eba3-4be6-9337-f68d0b0abe21', 'sc_泡沫に染まる', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('418234df-eba3-4be6-9337-f68d0b0abe21', 'sidem_à_la_carte_freedom', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('418234df-eba3-4be6-9337-f68d0b0abe21', 'cg_darkness', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('418234df-eba3-4be6-9337-f68d0b0abe21', 'cg_あんきら狂騒曲', 1);
@@ -17340,32 +17346,33 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('46a81
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('46a8139d-c0d6-444c-a854-92021c14f54d', 'ml_田中琴葉', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('46e8cde7-ec87-4a82-98a1-405c31caab56', 'sidem_円城寺道流', 39);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('46e8cde7-ec87-4a82-98a1-405c31caab56', 'sidem_信玄誠司', 36);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('46e8cde7-ec87-4a82-98a1-405c31caab56', 'gakuen_花海佑芽', 25);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('46e8cde7-ec87-4a82-98a1-405c31caab56', 'gakuen_花海佑芽', 26);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('46e8cde7-ec87-4a82-98a1-405c31caab56', 'sidem_牙崎漣', 13);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('46e8cde7-ec87-4a82-98a1-405c31caab56', 'ml_徳川まつり', 10);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('46e8cde7-ec87-4a82-98a1-405c31caab56', 'cg_大和亜季', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('46e8cde7-ec87-4a82-98a1-405c31caab56', 'sc_有栖川夏葉', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('46e8cde7-ec87-4a82-98a1-405c31caab56', 'sidem_大河タケル', 3);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('46e8cde7-ec87-4a82-98a1-405c31caab56', 'sidem_黒野玄武', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('46e8cde7-ec87-4a82-98a1-405c31caab56', '876_灯里愛夏', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('46e8cde7-ec87-4a82-98a1-405c31caab56', 'cg_ヘレン', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('46e8cde7-ec87-4a82-98a1-405c31caab56', 'sc_市川雛菜', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('46e8cde7-ec87-4a82-98a1-405c31caab56', 'sc_白瀬咲耶', 1);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('46e8cde7-ec87-4a82-98a1-405c31caab56', 'sidem_黒野玄武', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('4750899f-84bc-47b8-8297-3cb54d699664', 'cg_財前時子', 11);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('4750899f-84bc-47b8-8297-3cb54d699664', 'cg_横山千佳', 10);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('4750899f-84bc-47b8-8297-3cb54d699664', 'cg_水木聖來', 9);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('4750899f-84bc-47b8-8297-3cb54d699664', 'cg_村松さくら', 6);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('4750899f-84bc-47b8-8297-3cb54d699664', 'cg_土屋亜子', 5);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('4750899f-84bc-47b8-8297-3cb54d699664', 'cg_岡崎泰葉', 5);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('4750899f-84bc-47b8-8297-3cb54d699664', 'cg_長富蓮実', 5);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('4750899f-84bc-47b8-8297-3cb54d699664', 'cg_三好紗南', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('4750899f-84bc-47b8-8297-3cb54d699664', 'cg_松尾千鶴', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('4750899f-84bc-47b8-8297-3cb54d699664', 'cg_福山舞', 4);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('4750899f-84bc-47b8-8297-3cb54d699664', 'cg_長富蓮実', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('4750899f-84bc-47b8-8297-3cb54d699664', 'cg_ヘレン', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('4750899f-84bc-47b8-8297-3cb54d699664', 'cg_高峯のあ', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('4750899f-84bc-47b8-8297-3cb54d699664', 'cg_黒川千秋', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('4750899f-84bc-47b8-8297-3cb54d699664', 'cg_愛野渚', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('4750899f-84bc-47b8-8297-3cb54d699664', 'cg_栗原ネネ', 2);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('4750899f-84bc-47b8-8297-3cb54d699664', 'cg_池袋晶葉', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('4750899f-84bc-47b8-8297-3cb54d699664', 'cg_衛藤美紗希', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('4750899f-84bc-47b8-8297-3cb54d699664', 'cg_クラリス', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('4750899f-84bc-47b8-8297-3cb54d699664', 'cg_今井加奈', 1);
@@ -17377,7 +17384,6 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('47508
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('4750899f-84bc-47b8-8297-3cb54d699664', 'cg_松本沙理奈', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('4750899f-84bc-47b8-8297-3cb54d699664', 'cg_梅木音葉', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('4750899f-84bc-47b8-8297-3cb54d699664', 'cg_楊菲菲', 1);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('4750899f-84bc-47b8-8297-3cb54d699664', 'cg_池袋晶葉', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('4750899f-84bc-47b8-8297-3cb54d699664', 'cg_海老原菜帆', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('4750899f-84bc-47b8-8297-3cb54d699664', 'cg_真鍋いつき', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('4750899f-84bc-47b8-8297-3cb54d699664', 'cg_若林智香', 1);
@@ -17596,10 +17602,13 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('4a003
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('4a00370d-75e4-4012-bf77-5b6da0cd35f8', 'cg_諸星きらり', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('4a00370d-75e4-4012-bf77-5b6da0cd35f8', 'cg_高峯のあ', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('4a00370d-75e4-4012-bf77-5b6da0cd35f8', 'cg_黒埼ちとせ', 1);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('4a00370d-75e4-4012-bf77-5b6da0cd35f8', 'gakuen_花海咲季', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('4a00370d-75e4-4012-bf77-5b6da0cd35f8', 'gakuen_藤田ことね', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('4a00370d-75e4-4012-bf77-5b6da0cd35f8', 'ml_徳川まつり', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('4a00370d-75e4-4012-bf77-5b6da0cd35f8', 'sc_八宮めぐる', 1);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('4a00370d-75e4-4012-bf77-5b6da0cd35f8', 'sidem_伊瀬谷四季', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('4a00370d-75e4-4012-bf77-5b6da0cd35f8', 'sidem_伊集院北斗', 1);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('4a00370d-75e4-4012-bf77-5b6da0cd35f8', 'sidem_天ヶ瀬冬馬', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('4a00370d-75e4-4012-bf77-5b6da0cd35f8', 'sidem_水嶋咲', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('4a00370d-75e4-4012-bf77-5b6da0cd35f8', 'sidem_秋月涼', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('4a00370d-75e4-4012-bf77-5b6da0cd35f8', 'sidem_鷹城恭二', 1);
@@ -17696,15 +17705,15 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('4dbbb
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('4dbbbe11-965b-4d8f-8af0-bc5b6c6eebd3', 'sidem_神楽麗', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('4e51cb80-30e0-41ac-bc12-346b79b94dc0', 'sc_borderline', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('4e51cb80-30e0-41ac-bc12-346b79b94dc0', 'sc_summer_night_paradise', 1);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('4ff62a17-dcbd-4ee4-a694-642a1d561deb', 'sidem_ultimate_flame', 7);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('4ff62a17-dcbd-4ee4-a694-642a1d561deb', 'sidem_ultimate_flame', 8);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('4ff62a17-dcbd-4ee4-a694-642a1d561deb', 'cg_trust_me', 5);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('4ff62a17-dcbd-4ee4-a694-642a1d561deb', 'cg_純情midnight伝説', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('4ff62a17-dcbd-4ee4-a694-642a1d561deb', 'sc_時限式狂騒ワンダーランド', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('4ff62a17-dcbd-4ee4-a694-642a1d561deb', 'sidem_the_symphonic_daylight', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('4ff62a17-dcbd-4ee4-a694-642a1d561deb', 'sc_burn_burn', 2);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('4ff62a17-dcbd-4ee4-a694-642a1d561deb', 'sidem_熱情_burning_voltage', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('4ff62a17-dcbd-4ee4-a694-642a1d561deb', 'cg_nornotes_of_revolution革命についての覚書', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('4ff62a17-dcbd-4ee4-a694-642a1d561deb', 'sidem_彩リノ歌', 1);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('4ff62a17-dcbd-4ee4-a694-642a1d561deb', 'sidem_熱情_burning_voltage', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('507dca65-d8bf-405a-b0b9-04676b046543', 'ml_catch_my_dream', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('5170c7bc-608b-4139-9f12-5b938ed8d80a', 'sidem_信玄誠司', 16);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('5170c7bc-608b-4139-9f12-5b938ed8d80a', 'cg_大和亜季', 11);
@@ -17733,7 +17742,7 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('5170c
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('522e8474-c494-4f71-b116-f5d83b93eaa7', 'sc_七草にちか', 25);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('522e8474-c494-4f71-b116-f5d83b93eaa7', 'sc_小宮果穂', 22);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('522e8474-c494-4f71-b116-f5d83b93eaa7', '765as_高槻やよい', 21);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('522e8474-c494-4f71-b116-f5d83b93eaa7', 'ml_周防桃子', 15);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('522e8474-c494-4f71-b116-f5d83b93eaa7', 'ml_周防桃子', 16);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('522e8474-c494-4f71-b116-f5d83b93eaa7', 'ml_箱崎星梨花', 9);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('522e8474-c494-4f71-b116-f5d83b93eaa7', 'cg_市原仁奈', 8);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('522e8474-c494-4f71-b116-f5d83b93eaa7', 'gakuen_倉本千奈', 7);
@@ -17747,29 +17756,29 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('522e8
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('522e8474-c494-4f71-b116-f5d83b93eaa7', 'ml_永吉昴', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('522e8474-c494-4f71-b116-f5d83b93eaa7', 'cg_結城晴', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('522e8474-c494-4f71-b116-f5d83b93eaa7', 'cg_遊佐こずえ', 2);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('522e8474-c494-4f71-b116-f5d83b93eaa7', 'gakuen_花海佑芽', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('522e8474-c494-4f71-b116-f5d83b93eaa7', 'gakuen_葛城リーリヤ', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('522e8474-c494-4f71-b116-f5d83b93eaa7', 'gakuen_賀陽燐羽', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('522e8474-c494-4f71-b116-f5d83b93eaa7', 'ml_中谷育', 2);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('522e8474-c494-4f71-b116-f5d83b93eaa7', 'ml_高坂海美', 2);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('522e8474-c494-4f71-b116-f5d83b93eaa7', 'sc_田中摩美々', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('522e8474-c494-4f71-b116-f5d83b93eaa7', 'sc_芹沢あさひ', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('522e8474-c494-4f71-b116-f5d83b93eaa7', '765as_星井美希', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('522e8474-c494-4f71-b116-f5d83b93eaa7', 'cg_佐城雪美', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('522e8474-c494-4f71-b116-f5d83b93eaa7', 'cg_喜多見柚', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('522e8474-c494-4f71-b116-f5d83b93eaa7', 'gakuen_姫崎莉波', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('522e8474-c494-4f71-b116-f5d83b93eaa7', 'gakuen_月村手毬', 1);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('522e8474-c494-4f71-b116-f5d83b93eaa7', 'gakuen_花海佑芽', 1);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('522e8474-c494-4f71-b116-f5d83b93eaa7', 'ml_高坂海美', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('522e8474-c494-4f71-b116-f5d83b93eaa7', 'sc_桑山千雪', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('522e8474-c494-4f71-b116-f5d83b93eaa7', 'sc_樋口円香', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('522e8474-c494-4f71-b116-f5d83b93eaa7', 'sc_浅倉透', 1);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('522e8474-c494-4f71-b116-f5d83b93eaa7', 'sc_田中摩美々', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('522e8474-c494-4f71-b116-f5d83b93eaa7', 'sc_風野灯織', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('522e8474-c494-4f71-b116-f5d83b93eaa7', 'sidem_清澄九郎', 1);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('52ce69bb-8f22-42a4-af31-4b3d7a0cb78b', 'sidem_卯月巻緒', 10);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('52ce69bb-8f22-42a4-af31-4b3d7a0cb78b', 'sidem_卯月巻緒', 12);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('52ce69bb-8f22-42a4-af31-4b3d7a0cb78b', 'sidem_花園百々人', 7);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('52ce69bb-8f22-42a4-af31-4b3d7a0cb78b', 'sidem_握野英雄', 4);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('52ce69bb-8f22-42a4-af31-4b3d7a0cb78b', 'sidem_握野英雄', 5);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('52ce69bb-8f22-42a4-af31-4b3d7a0cb78b', 'sidem_天ヶ瀬冬馬', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('52ce69bb-8f22-42a4-af31-4b3d7a0cb78b', 'sidem_硲道夫', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('52ce69bb-8f22-42a4-af31-4b3d7a0cb78b', 'sidem_都築圭', 4);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('52ce69bb-8f22-42a4-af31-4b3d7a0cb78b', 'sidem_天ヶ瀬冬馬', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('52ce69bb-8f22-42a4-af31-4b3d7a0cb78b', 'sidem_九十九一希', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('52ce69bb-8f22-42a4-af31-4b3d7a0cb78b', 'sidem_円城寺道流', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('52ce69bb-8f22-42a4-af31-4b3d7a0cb78b', 'sidem_古論クリス', 2);
@@ -17973,37 +17982,40 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('5bdd5
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('5bdd5978-12b5-4221-b84d-ba23c04fb194', 'ml_especially_angel', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('5bdd5978-12b5-4221-b84d-ba23c04fb194', 'sidem_happy_starting', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('5c93ec5d-4a67-4bcf-8fd8-9b2c33b2fa1b', 'cg_さよならアンドロメダ', 8);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('5c93ec5d-4a67-4bcf-8fd8-9b2c33b2fa1b', 'sidem_arrive_to_star', 4);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('5c93ec5d-4a67-4bcf-8fd8-9b2c33b2fa1b', 'sidem_arrive_to_star', 5);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('5c93ec5d-4a67-4bcf-8fd8-9b2c33b2fa1b', 'cg_スバル', 3);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('5c93ec5d-4a67-4bcf-8fd8-9b2c33b2fa1b', 'sidem_my_starry_song', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('5c93ec5d-4a67-4bcf-8fd8-9b2c33b2fa1b', 'sidem_toward_pole_star', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('5c93ec5d-4a67-4bcf-8fd8-9b2c33b2fa1b', 'cg_star', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('5c93ec5d-4a67-4bcf-8fd8-9b2c33b2fa1b', 'ml_未完成のポラリス', 2);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('5c93ec5d-4a67-4bcf-8fd8-9b2c33b2fa1b', 'sidem_my_starry_song', 2);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('5c93ec5d-4a67-4bcf-8fd8-9b2c33b2fa1b', 'sc_星をめざして', 2);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('5c93ec5d-4a67-4bcf-8fd8-9b2c33b2fa1b', 'sidem_star_over_star', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('5c93ec5d-4a67-4bcf-8fd8-9b2c33b2fa1b', 'sidem_運命光年', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('5c93ec5d-4a67-4bcf-8fd8-9b2c33b2fa1b', 'cg_youre_stars_shine_on_me', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('5c93ec5d-4a67-4bcf-8fd8-9b2c33b2fa1b', 'ml_stellar_light', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('5c93ec5d-4a67-4bcf-8fd8-9b2c33b2fa1b', 'sc_プラニスフィア_planisphere_-9_colors-', 1);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('5c93ec5d-4a67-4bcf-8fd8-9b2c33b2fa1b', 'sc_星をめざして', 1);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('5c93ec5d-4a67-4bcf-8fd8-9b2c33b2fa1b', 'sidem_star_over_star', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('5c93ec5d-4a67-4bcf-8fd8-9b2c33b2fa1b', 'sidem_supernova', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('5c93ec5d-4a67-4bcf-8fd8-9b2c33b2fa1b', 'sidem_千夜一夜に瞬く星よ', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('5e2c3661-b4a4-4bdd-9ea8-092c2ec75590', 'gakuen_花海咲季', 5);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('5e2c3661-b4a4-4bdd-9ea8-092c2ec75590', '765as_水瀬伊織', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('5e2c3661-b4a4-4bdd-9ea8-092c2ec75590', 'sidem_伊集院北斗', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('5e2c3661-b4a4-4bdd-9ea8-092c2ec75590', 'cg_衛藤美紗希', 2);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('5e2c3661-b4a4-4bdd-9ea8-092c2ec75590', 'sc_市川雛菜', 2);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('5e2c3661-b4a4-4bdd-9ea8-092c2ec75590', 'sc_黛冬優子', 2);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('5e2c3661-b4a4-4bdd-9ea8-092c2ec75590', 'sidem_天道輝', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('5e2c3661-b4a4-4bdd-9ea8-092c2ec75590', '765as_天海春香', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('5e2c3661-b4a4-4bdd-9ea8-092c2ec75590', '876_灯里愛夏', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('5e2c3661-b4a4-4bdd-9ea8-092c2ec75590', 'cg_長富蓮実', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('5e2c3661-b4a4-4bdd-9ea8-092c2ec75590', 'gakuen_十王星南', 1);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('5e2c3661-b4a4-4bdd-9ea8-092c2ec75590', 'sc_園田智代子', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('5e2c3661-b4a4-4bdd-9ea8-092c2ec75590', 'sc_大崎甘奈', 1);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('5e2c3661-b4a4-4bdd-9ea8-092c2ec75590', 'sc_市川雛菜', 1);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('5e2c3661-b4a4-4bdd-9ea8-092c2ec75590', 'sc_有栖川夏葉', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('5e2c3661-b4a4-4bdd-9ea8-092c2ec75590', 'sc_緋田美琴', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('5e2c3661-b4a4-4bdd-9ea8-092c2ec75590', 'sc_西城樹里', 1);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('5e2c3661-b4a4-4bdd-9ea8-092c2ec75590', 'sc_黛冬優子', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('5e2c3661-b4a4-4bdd-9ea8-092c2ec75590', 'sidem_天ヶ瀬冬馬', 1);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('5e2c3661-b4a4-4bdd-9ea8-092c2ec75590', 'sidem_天道輝', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('5e2c3661-b4a4-4bdd-9ea8-092c2ec75590', 'sidem_握野英雄', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('5e2c3661-b4a4-4bdd-9ea8-092c2ec75590', 'sidem_硲道夫', 1);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('5e2c3661-b4a4-4bdd-9ea8-092c2ec75590', 'sidem_葛之葉雨彦', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('5e8f27dc-7170-49a6-a9fa-dfdc532fe8c3', 'sidem_cupids', 14);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('5e8f27dc-7170-49a6-a9fa-dfdc532fe8c3', 'sc_happier', 13);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('5e8f27dc-7170-49a6-a9fa-dfdc532fe8c3', 'cg_kawaii_make_my_day', 9);
@@ -18086,7 +18098,7 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6004a
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6004a510-7580-4279-9ef9-6965796aa052', 'sidem_伊瀬谷四季', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6004a510-7580-4279-9ef9-6965796aa052', 'cg_小日向美穂', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6004a510-7580-4279-9ef9-6965796aa052', 'ml_高坂海美', 2);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('60c505b8-7bad-426b-b984-05310b55e7c5', 'sidem_天ヶ瀬冬馬', 17);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('60c505b8-7bad-426b-b984-05310b55e7c5', 'sidem_天ヶ瀬冬馬', 18);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('60c505b8-7bad-426b-b984-05310b55e7c5', 'sc_浅倉透', 6);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('60c505b8-7bad-426b-b984-05310b55e7c5', 'sc_芹沢あさひ', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('60c505b8-7bad-426b-b984-05310b55e7c5', 'sc_樋口円香', 3);
@@ -18094,6 +18106,7 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('60c50
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('60c505b8-7bad-426b-b984-05310b55e7c5', 'sidem_花園百々人', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('60c505b8-7bad-426b-b984-05310b55e7c5', 'gakuen_有村麻央', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('60c505b8-7bad-426b-b984-05310b55e7c5', 'sidem_円城寺道流', 2);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('60c505b8-7bad-426b-b984-05310b55e7c5', 'sidem_秋月涼', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('60c505b8-7bad-426b-b984-05310b55e7c5', '765as_詩花', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('60c505b8-7bad-426b-b984-05310b55e7c5', '961_奥空心白', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('60c505b8-7bad-426b-b984-05310b55e7c5', 'cg_久川凪', 1);
@@ -18114,7 +18127,6 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('60c50
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('60c505b8-7bad-426b-b984-05310b55e7c5', 'sidem_岡村直央', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('60c505b8-7bad-426b-b984-05310b55e7c5', 'sidem_握野英雄', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('60c505b8-7bad-426b-b984-05310b55e7c5', 'sidem_木村龍', 1);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('60c505b8-7bad-426b-b984-05310b55e7c5', 'sidem_秋月涼', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('60c505b8-7bad-426b-b984-05310b55e7c5', 'sidem_蒼井悠介', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('60c505b8-7bad-426b-b984-05310b55e7c5', 'sidem_鷹城恭二', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('60c505b8-7bad-426b-b984-05310b55e7c5', 'sidem_黒野玄武', 1);
@@ -18300,7 +18312,7 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('63f2f
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('63f2f87d-044c-46fb-8e50-abe0ed9b932c', 'lmbg', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('63f2f87d-044c-46fb-8e50-abe0ed9b932c', 'unit_reversi', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('63f2f87d-044c-46fb-8e50-abe0ed9b932c', 'unit_アルストロメリア', 1);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6412f31a-75f3-40c7-a911-fbcb1e824fc3', 'sidem_study_equal_magic', 49);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6412f31a-75f3-40c7-a911-fbcb1e824fc3', 'sidem_study_equal_magic', 50);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6412f31a-75f3-40c7-a911-fbcb1e824fc3', 'sidem_from_teacher_to_future', 42);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6412f31a-75f3-40c7-a911-fbcb1e824fc3', 'sidem_multiple_entertainment_show', 29);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6412f31a-75f3-40c7-a911-fbcb1e824fc3', 'sidem_focus_on_your_life', 5);
@@ -18378,8 +18390,8 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('65feb
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('65febfb5-3866-48ae-a288-50fd79578ade', 'sc_樋口円香', 18);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('65febfb5-3866-48ae-a288-50fd79578ade', 'sidem_握野英雄', 18);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('65febfb5-3866-48ae-a288-50fd79578ade', 'gakuen_賀陽燐羽', 13);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('65febfb5-3866-48ae-a288-50fd79578ade', 'sidem_花園百々人', 12);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('65febfb5-3866-48ae-a288-50fd79578ade', 'sc_浅倉透', 11);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('65febfb5-3866-48ae-a288-50fd79578ade', 'sidem_花園百々人', 11);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('65febfb5-3866-48ae-a288-50fd79578ade', 'cg_佐久間まゆ', 9);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('65febfb5-3866-48ae-a288-50fd79578ade', 'sc_鈴木羽那', 9);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('65febfb5-3866-48ae-a288-50fd79578ade', 'sidem_円城寺道流', 8);
@@ -18406,6 +18418,7 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('65feb
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('65febfb5-3866-48ae-a288-50fd79578ade', 'cg_神崎蘭子', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('65febfb5-3866-48ae-a288-50fd79578ade', 'cg_関裕美', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('65febfb5-3866-48ae-a288-50fd79578ade', 'gakuen_氷渡香名江', 1);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('65febfb5-3866-48ae-a288-50fd79578ade', 'ml_周防桃子', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('65febfb5-3866-48ae-a288-50fd79578ade', 'sc_七草にちか', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('65febfb5-3866-48ae-a288-50fd79578ade', 'sc_大崎甜花', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('65febfb5-3866-48ae-a288-50fd79578ade', 'sc_福丸小糸', 1);
@@ -18463,16 +18476,19 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('68a3f
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('68a3f1aa-fd4b-4b73-83c4-87b4f95b4e8d', 'sidem_天道輝', 5);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('68a3f1aa-fd4b-4b73-83c4-87b4f95b4e8d', 'sidem_桜庭薫', 5);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('68a3f1aa-fd4b-4b73-83c4-87b4f95b4e8d', 'gakuen_倉本千奈', 4);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('68a3f1aa-fd4b-4b73-83c4-87b4f95b4e8d', 'gakuen_十王星南', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('68a3f1aa-fd4b-4b73-83c4-87b4f95b4e8d', 'gakuen_姫崎莉波', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('68a3f1aa-fd4b-4b73-83c4-87b4f95b4e8d', 'gakuen_有村麻央', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('68a3f1aa-fd4b-4b73-83c4-87b4f95b4e8d', 'gakuen_篠澤広', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('68a3f1aa-fd4b-4b73-83c4-87b4f95b4e8d', 'gakuen_花海咲季', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('68a3f1aa-fd4b-4b73-83c4-87b4f95b4e8d', 'ml_七尾百合子', 4);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('68a3f1aa-fd4b-4b73-83c4-87b4f95b4e8d', 'sc_七草にちか', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('68a3f1aa-fd4b-4b73-83c4-87b4f95b4e8d', 'sc_三峰結華', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('68a3f1aa-fd4b-4b73-83c4-87b4f95b4e8d', 'sc_斑鳩ルカ', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('68a3f1aa-fd4b-4b73-83c4-87b4f95b4e8d', 'sc_杜野凛世', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('68a3f1aa-fd4b-4b73-83c4-87b4f95b4e8d', 'sc_櫻木真乃', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('68a3f1aa-fd4b-4b73-83c4-87b4f95b4e8d', 'sc_芹沢あさひ', 4);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('68a3f1aa-fd4b-4b73-83c4-87b4f95b4e8d', 'sidem_古論クリス', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('68a3f1aa-fd4b-4b73-83c4-87b4f95b4e8d', 'sidem_天ヶ瀬冬馬', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('68a3f1aa-fd4b-4b73-83c4-87b4f95b4e8d', 'sidem_眉見鋭心', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('68a3f1aa-fd4b-4b73-83c4-87b4f95b4e8d', '765as_星井美希', 3);
@@ -18480,17 +18496,14 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('68a3f
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('68a3f1aa-fd4b-4b73-83c4-87b4f95b4e8d', 'cg_南条光', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('68a3f1aa-fd4b-4b73-83c4-87b4f95b4e8d', 'cg_本田未央', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('68a3f1aa-fd4b-4b73-83c4-87b4f95b4e8d', 'cg_白雪千夜', 3);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('68a3f1aa-fd4b-4b73-83c4-87b4f95b4e8d', 'gakuen_十王星南', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('68a3f1aa-fd4b-4b73-83c4-87b4f95b4e8d', 'gakuen_秦谷美鈴', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('68a3f1aa-fd4b-4b73-83c4-87b4f95b4e8d', 'gakuen_紫雲清夏', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('68a3f1aa-fd4b-4b73-83c4-87b4f95b4e8d', 'ml_横山奈緒', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('68a3f1aa-fd4b-4b73-83c4-87b4f95b4e8d', 'ml_真壁瑞希', 3);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('68a3f1aa-fd4b-4b73-83c4-87b4f95b4e8d', 'sc_七草にちか', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('68a3f1aa-fd4b-4b73-83c4-87b4f95b4e8d', 'sc_小宮果穂', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('68a3f1aa-fd4b-4b73-83c4-87b4f95b4e8d', 'sc_桑山千雪', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('68a3f1aa-fd4b-4b73-83c4-87b4f95b4e8d', 'sc_緋田美琴', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('68a3f1aa-fd4b-4b73-83c4-87b4f95b4e8d', 'sc_郁田はるき', 3);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('68a3f1aa-fd4b-4b73-83c4-87b4f95b4e8d', 'sidem_古論クリス', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('68a3f1aa-fd4b-4b73-83c4-87b4f95b4e8d', 'sidem_東雲荘一郎', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('68a3f1aa-fd4b-4b73-83c4-87b4f95b4e8d', 'sidem_水嶋咲', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('68a3f1aa-fd4b-4b73-83c4-87b4f95b4e8d', 'sidem_秋山隼人', 3);
@@ -18584,8 +18597,8 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('68a3f
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('68a3f1aa-fd4b-4b73-83c4-87b4f95b4e8d', 'sidem_渡辺みのり', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('68a3f1aa-fd4b-4b73-83c4-87b4f95b4e8d', 'sidem_蒼井享介', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('68adeb2d-475e-4ec7-a93f-be4b2ea98154', 'sidem_伊瀬谷四季', 9);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('68adeb2d-475e-4ec7-a93f-be4b2ea98154', 'sc_小宮果穂', 5);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('68adeb2d-475e-4ec7-a93f-be4b2ea98154', 'sc_浅倉透', 3);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('68adeb2d-475e-4ec7-a93f-be4b2ea98154', 'sc_小宮果穂', 6);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('68adeb2d-475e-4ec7-a93f-be4b2ea98154', 'sc_浅倉透', 5);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('68adeb2d-475e-4ec7-a93f-be4b2ea98154', '765as_我那覇響', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('68adeb2d-475e-4ec7-a93f-be4b2ea98154', '765as_双海亜美', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('68adeb2d-475e-4ec7-a93f-be4b2ea98154', '765as_双海真美', 1);
@@ -18596,8 +18609,8 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('68ade
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('68adeb2d-475e-4ec7-a93f-be4b2ea98154', 'sidem_橘志狼', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('68adeb2d-475e-4ec7-a93f-be4b2ea98154', 'sidem_猫柳キリオ', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('68dd2675-5591-4935-a654-d086cea909fb', 'sc_園田智代子', 11);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('68dd2675-5591-4935-a654-d086cea909fb', 'sidem_握野英雄', 8);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('68dd2675-5591-4935-a654-d086cea909fb', 'sidem_卯月巻緒', 7);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('68dd2675-5591-4935-a654-d086cea909fb', 'sidem_握野英雄', 7);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('68dd2675-5591-4935-a654-d086cea909fb', 'sc_市川雛菜', 6);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('68dd2675-5591-4935-a654-d086cea909fb', 'sidem_紅井朱雀', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('68dd2675-5591-4935-a654-d086cea909fb', 'cg_椎名法子', 2);
@@ -18657,8 +18670,8 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6a530
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6a530f65-1400-4f09-8446-943ed79d64f8', 'sc_青とオレンジ', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6a9a62d1-e002-43ab-a681-81b7d9d12950', 'cg_always', 17);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6a9a62d1-e002-43ab-a681-81b7d9d12950', '765as_destiny', 14);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6a9a62d1-e002-43ab-a681-81b7d9d12950', 'sidem_リフレインアトリウム', 8);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6a9a62d1-e002-43ab-a681-81b7d9d12950', '765as_voyger', 7);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6a9a62d1-e002-43ab-a681-81b7d9d12950', 'sidem_リフレインアトリウム', 7);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6a9a62d1-e002-43ab-a681-81b7d9d12950', '765as_msterpiece', 6);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6a9a62d1-e002-43ab-a681-81b7d9d12950', 'cg_hourglass', 5);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6a9a62d1-e002-43ab-a681-81b7d9d12950', 'sc_shower_of_light', 5);
@@ -18705,10 +18718,10 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6d40a
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6d40ae27-c833-4123-8321-c717e19bc271', 'sidem_北村想楽', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6d40ae27-c833-4123-8321-c717e19bc271', 'sidem_握野英雄', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6d40ae27-c833-4123-8321-c717e19bc271', 'sidem_神楽麗', 1);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6d62247a-77d7-48ec-a7cc-071b93300808', 'sidem_牙崎漣', 59);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6d62247a-77d7-48ec-a7cc-071b93300808', 'sidem_牙崎漣', 61);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6d62247a-77d7-48ec-a7cc-071b93300808', 'ml_春日未来', 49);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6d62247a-77d7-48ec-a7cc-071b93300808', 'cg_堀裕子', 24);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6d62247a-77d7-48ec-a7cc-071b93300808', 'sc_浅倉透', 14);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6d62247a-77d7-48ec-a7cc-071b93300808', 'cg_堀裕子', 25);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6d62247a-77d7-48ec-a7cc-071b93300808', 'sc_浅倉透', 15);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6d62247a-77d7-48ec-a7cc-071b93300808', 'gakuen_花海佑芽', 12);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6d62247a-77d7-48ec-a7cc-071b93300808', 'ml_矢吹可奈', 11);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6d62247a-77d7-48ec-a7cc-071b93300808', 'sidem_舞田類', 11);
@@ -18722,21 +18735,21 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6d622
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6d62247a-77d7-48ec-a7cc-071b93300808', 'ml_高坂海美', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6d62247a-77d7-48ec-a7cc-071b93300808', 'sidem_渡辺みのり', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6e772e54-3ba0-4678-8e4d-2cb9e3d47dbc', 'sc_月岡恋鐘', 27);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6e772e54-3ba0-4678-8e4d-2cb9e3d47dbc', 'sidem_天道輝', 26);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6e772e54-3ba0-4678-8e4d-2cb9e3d47dbc', 'sidem_天道輝', 27);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6e772e54-3ba0-4678-8e4d-2cb9e3d47dbc', 'sidem_アスランbbⅱ世', 25);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6e772e54-3ba0-4678-8e4d-2cb9e3d47dbc', 'ml_佐竹美奈子', 24);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6e772e54-3ba0-4678-8e4d-2cb9e3d47dbc', 'cg_五十嵐響子', 22);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6e772e54-3ba0-4678-8e4d-2cb9e3d47dbc', 'sidem_天ヶ瀬冬馬', 15);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6e772e54-3ba0-4678-8e4d-2cb9e3d47dbc', 'sidem_天ヶ瀬冬馬', 16);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6e772e54-3ba0-4678-8e4d-2cb9e3d47dbc', 'sc_風野灯織', 12);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6e772e54-3ba0-4678-8e4d-2cb9e3d47dbc', 'sidem_信玄誠司', 10);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6e772e54-3ba0-4678-8e4d-2cb9e3d47dbc', 'sidem_円城寺道流', 9);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6e772e54-3ba0-4678-8e4d-2cb9e3d47dbc', '765as_高槻やよい', 6);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6e772e54-3ba0-4678-8e4d-2cb9e3d47dbc', 'sc_七草にちか', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6e772e54-3ba0-4678-8e4d-2cb9e3d47dbc', '765as_我那覇響', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6e772e54-3ba0-4678-8e4d-2cb9e3d47dbc', 'cg_首藤葵', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6e772e54-3ba0-4678-8e4d-2cb9e3d47dbc', 'cg_龍崎薫', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6e772e54-3ba0-4678-8e4d-2cb9e3d47dbc', 'gakuen_秦谷美鈴', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6e772e54-3ba0-4678-8e4d-2cb9e3d47dbc', 'ml_永吉昴', 3);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6e772e54-3ba0-4678-8e4d-2cb9e3d47dbc', 'sc_七草にちか', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6e772e54-3ba0-4678-8e4d-2cb9e3d47dbc', 'sidem_山下次郎', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6e772e54-3ba0-4678-8e4d-2cb9e3d47dbc', 'sidem_舞田類', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6e772e54-3ba0-4678-8e4d-2cb9e3d47dbc', '876_灯里愛夏', 2);
@@ -18750,9 +18763,9 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6e772
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6e772e54-3ba0-4678-8e4d-2cb9e3d47dbc', 'ml_横山奈緒', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6e772e54-3ba0-4678-8e4d-2cb9e3d47dbc', 'sidem_握野英雄', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6e772e54-3ba0-4678-8e4d-2cb9e3d47dbc', 'sidem_東雲荘一郎', 1);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6eb698a9-8404-4c08-a592-fae4961f05b6', 'sidem_伊瀬谷四季', 36);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6eb698a9-8404-4c08-a592-fae4961f05b6', '765as_天海春香', 20);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6eb698a9-8404-4c08-a592-fae4961f05b6', 'sc_小宮果穂', 20);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6eb698a9-8404-4c08-a592-fae4961f05b6', 'sidem_伊瀬谷四季', 37);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6eb698a9-8404-4c08-a592-fae4961f05b6', '765as_天海春香', 21);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6eb698a9-8404-4c08-a592-fae4961f05b6', 'sc_小宮果穂', 21);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6eb698a9-8404-4c08-a592-fae4961f05b6', '876_灯里愛夏', 14);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6eb698a9-8404-4c08-a592-fae4961f05b6', 'sidem_舞田類', 14);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6eb698a9-8404-4c08-a592-fae4961f05b6', 'sc_七草にちか', 7);
@@ -18789,20 +18802,20 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6eb69
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6eb698a9-8404-4c08-a592-fae4961f05b6', 'sidem_天道輝', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6eb698a9-8404-4c08-a592-fae4961f05b6', 'sidem_山下次郎', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6eb698a9-8404-4c08-a592-fae4961f05b6', 'sidem_紅井朱雀', 1);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6ef5f935-17f9-47ad-be6e-fef181a11941', 'sidem_清澄九郎', 13);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6ef5f935-17f9-47ad-be6e-fef181a11941', 'sidem_硲道夫', 8);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6ef5f935-17f9-47ad-be6e-fef181a11941', 'sidem_清澄九郎', 14);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6ef5f935-17f9-47ad-be6e-fef181a11941', 'sidem_硲道夫', 9);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6ef5f935-17f9-47ad-be6e-fef181a11941', 'sidem_神楽麗', 7);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6ef5f935-17f9-47ad-be6e-fef181a11941', 'sc_園田智代子', 6);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6ef5f935-17f9-47ad-be6e-fef181a11941', 'ml_田中琴葉', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6ef5f935-17f9-47ad-be6e-fef181a11941', 'sidem_信玄誠司', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6ef5f935-17f9-47ad-be6e-fef181a11941', 'sidem_握野英雄', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6ef5f935-17f9-47ad-be6e-fef181a11941', 'sidem_木村龍', 1);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6f19710a-a0e7-47db-888d-b7d00e8a46ed', 'sidem_御手洗翔太', 21);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6f19710a-a0e7-47db-888d-b7d00e8a46ed', 'gakuen_秦谷美鈴', 16);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6f19710a-a0e7-47db-888d-b7d00e8a46ed', '765as_星井美希', 15);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6f19710a-a0e7-47db-888d-b7d00e8a46ed', 'sidem_御手洗翔太', 22);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6f19710a-a0e7-47db-888d-b7d00e8a46ed', 'gakuen_秦谷美鈴', 17);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6f19710a-a0e7-47db-888d-b7d00e8a46ed', '765as_星井美希', 16);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6f19710a-a0e7-47db-888d-b7d00e8a46ed', 'sidem_都築圭', 14);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6f19710a-a0e7-47db-888d-b7d00e8a46ed', 'cg_双葉杏', 9);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6f19710a-a0e7-47db-888d-b7d00e8a46ed', 'sc_大崎甜花', 8);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6f19710a-a0e7-47db-888d-b7d00e8a46ed', 'sc_大崎甜花', 9);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6f19710a-a0e7-47db-888d-b7d00e8a46ed', 'sidem_牙崎漣', 5);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6f19710a-a0e7-47db-888d-b7d00e8a46ed', 'cg_遊佐こずえ', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6f19710a-a0e7-47db-888d-b7d00e8a46ed', 'cg_小日向美穂', 2);
@@ -18823,7 +18836,7 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6fae8
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6fae881c-6cda-4d6a-8eb5-afaa98c218f5', 'sidem_柏木翼', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('6fae881c-6cda-4d6a-8eb5-afaa98c218f5', 'sidem_橘志狼', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('722fc5f9-0668-41bc-92ba-2d1be58fa0fd', 'cg_orange_sapphire', 18);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('722fc5f9-0668-41bc-92ba-2d1be58fa0fd', 'sidem_愛笑華', 16);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('722fc5f9-0668-41bc-92ba-2d1be58fa0fd', 'sidem_愛笑華', 17);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('722fc5f9-0668-41bc-92ba-2d1be58fa0fd', 'cg_yes_party_time', 10);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('722fc5f9-0668-41bc-92ba-2d1be58fa0fd', 'gakuen_自己肯定感爆上げしゅきしゅきソング', 9);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('722fc5f9-0668-41bc-92ba-2d1be58fa0fd', 'sidem_バーニンクールで輝いて', 8);
@@ -18855,18 +18868,18 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('73b86
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('73b86f2d-0e5f-46a0-acb1-66d75043e478', 'cg_私色ギフト', 5);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('73b86f2d-0e5f-46a0-acb1-66d75043e478', '765as_キラメキラリ', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('73b86f2d-0e5f-46a0-acb1-66d75043e478', 'ml_ココロがかえる場所', 4);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('73b86f2d-0e5f-46a0-acb1-66d75043e478', '765as_voyger', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('73b86f2d-0e5f-46a0-acb1-66d75043e478', 'sc_チョコデートサンデー', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('73b86f2d-0e5f-46a0-acb1-66d75043e478', 'sidem_vivaファミリーリズム', 3);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('73b86f2d-0e5f-46a0-acb1-66d75043e478', '765as_voyger', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('73b86f2d-0e5f-46a0-acb1-66d75043e478', '765as_なんどでも笑おう', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('73b86f2d-0e5f-46a0-acb1-66d75043e478', 'cg_キラメキ', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('73b86f2d-0e5f-46a0-acb1-66d75043e478', 'gakuen_桜フォトグラフ', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('73b86f2d-0e5f-46a0-acb1-66d75043e478', 'sidem_aloha_happy_creator', 2);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('73b86f2d-0e5f-46a0-acb1-66d75043e478', 'sidem_愛笑華', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('73b86f2d-0e5f-46a0-acb1-66d75043e478', 'cg_shine_in_the_sky', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('73b86f2d-0e5f-46a0-acb1-66d75043e478', 'gakuen_どんタスティック', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('73b86f2d-0e5f-46a0-acb1-66d75043e478', 'ml_rat_a_tat', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('73b86f2d-0e5f-46a0-acb1-66d75043e478', 'sc_happy_funny_lucky', 1);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('73b86f2d-0e5f-46a0-acb1-66d75043e478', 'sidem_愛笑華', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('73fedca0-8455-4a17-a080-1a9e3d44b76f', 'sc_快盗vを見逃すな', 7);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('73fedca0-8455-4a17-a080-1a9e3d44b76f', 'sc_純白トロイメライ', 7);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('73fedca0-8455-4a17-a080-1a9e3d44b76f', 'cg_fantasia_for_the_girls', 6);
@@ -19058,7 +19071,7 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('7ef9f
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('7f576149-9891-473d-aaab-3c5a97ec587c', 'ml_永吉昴', 31);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('7f576149-9891-473d-aaab-3c5a97ec587c', 'cg_姫川友紀', 12);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('7f576149-9891-473d-aaab-3c5a97ec587c', 'gakuen_花海咲季', 9);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('7f576149-9891-473d-aaab-3c5a97ec587c', 'sidem_秋山隼人', 8);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('7f576149-9891-473d-aaab-3c5a97ec587c', 'sidem_秋山隼人', 9);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('7f576149-9891-473d-aaab-3c5a97ec587c', 'gakuen_花海佑芽', 7);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('7f576149-9891-473d-aaab-3c5a97ec587c', 'ml_徳川まつり', 7);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('7f576149-9891-473d-aaab-3c5a97ec587c', 'sc_芹沢あさひ', 4);
@@ -19089,9 +19102,9 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('805c7
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('805c7b82-212f-4857-82e0-4b41b5b15bc2', 'cg_アタシガルール', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('805c7b82-212f-4857-82e0-4b41b5b15bc2', 'ml_justice_or_voice', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('805c7b82-212f-4857-82e0-4b41b5b15bc2', 'sidem_reflection_breakers', 1);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('806f1a96-987c-4723-88e3-668ecbe4a9ba', 'cg_夢見りあむ', 7);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('806f1a96-987c-4723-88e3-668ecbe4a9ba', '765as_音無小鳥', 3);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('806f1a96-987c-4723-88e3-668ecbe4a9ba', 'cg_双葉杏', 3);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('806f1a96-987c-4723-88e3-668ecbe4a9ba', 'cg_夢見りあむ', 8);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('806f1a96-987c-4723-88e3-668ecbe4a9ba', '765as_音無小鳥', 4);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('806f1a96-987c-4723-88e3-668ecbe4a9ba', 'cg_双葉杏', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('806f1a96-987c-4723-88e3-668ecbe4a9ba', 'sidem_天峰秀', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('806f1a96-987c-4723-88e3-668ecbe4a9ba', 'sc_大崎甜花', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('806f1a96-987c-4723-88e3-668ecbe4a9ba', 'cg_三好紗南', 1);
@@ -19167,6 +19180,7 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('80fab
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('80fab7dd-0c30-4fe7-9983-58b36aa277e9', 'gakuen_アイヴイ', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('80fab7dd-0c30-4fe7-9983-58b36aa277e9', 'ml_頂上決戦ヴィクトリー', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('80fab7dd-0c30-4fe7-9983-58b36aa277e9', 'sc_fashionable', 2);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('80fab7dd-0c30-4fe7-9983-58b36aa277e9', 'sc_sleepless_nights', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('80fab7dd-0c30-4fe7-9983-58b36aa277e9', 'sc_散花-sanka-', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('80fab7dd-0c30-4fe7-9983-58b36aa277e9', 'cg_beyond_the_starlight', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('80fab7dd-0c30-4fe7-9983-58b36aa277e9', 'cg_just_us_justice', 1);
@@ -19185,7 +19199,7 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('80fab
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('80fab7dd-0c30-4fe7-9983-58b36aa277e9', 'ml_百花は月下に散りぬるを', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('80fab7dd-0c30-4fe7-9983-58b36aa277e9', 'sc_catch_the_breeze', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('80fab7dd-0c30-4fe7-9983-58b36aa277e9', 'sc_heads_or_tails', 1);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('80fab7dd-0c30-4fe7-9983-58b36aa277e9', 'sc_sleepless_nights', 1);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('80fab7dd-0c30-4fe7-9983-58b36aa277e9', 'sc_karma', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('80fab7dd-0c30-4fe7-9983-58b36aa277e9', 'sc_アスファルトを鳴らして', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('80fab7dd-0c30-4fe7-9983-58b36aa277e9', 'sidem_awakened', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('80fab7dd-0c30-4fe7-9983-58b36aa277e9', 'sidem_dream_journey', 1);
@@ -19199,14 +19213,14 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('80fab
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('80fab7dd-0c30-4fe7-9983-58b36aa277e9', 'sidem_ハイパービリーバー', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('80fab7dd-0c30-4fe7-9983-58b36aa277e9', 'sidem_来来美食', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('80fab7dd-0c30-4fe7-9983-58b36aa277e9', 'sidem_竜宮逢幻記', 1);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('814fe9e4-4fb2-43fa-9f3a-090b8e1e1416', 'sidem_牙崎漣', 42);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('814fe9e4-4fb2-43fa-9f3a-090b8e1e1416', 'sidem_牙崎漣', 43);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('814fe9e4-4fb2-43fa-9f3a-090b8e1e1416', 'sc_芹沢あさひ', 38);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('814fe9e4-4fb2-43fa-9f3a-090b8e1e1416', 'ml_舞浜歩', 28);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('814fe9e4-4fb2-43fa-9f3a-090b8e1e1416', '876_上水流宇宙', 24);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('814fe9e4-4fb2-43fa-9f3a-090b8e1e1416', 'sidem_御手洗翔太', 20);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('814fe9e4-4fb2-43fa-9f3a-090b8e1e1416', 'gakuen_紫雲清夏', 19);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('814fe9e4-4fb2-43fa-9f3a-090b8e1e1416', 'sidem_御手洗翔太', 19);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('814fe9e4-4fb2-43fa-9f3a-090b8e1e1416', 'sc_緋田美琴', 18);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('814fe9e4-4fb2-43fa-9f3a-090b8e1e1416', 'sidem_橘志狼', 17);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('814fe9e4-4fb2-43fa-9f3a-090b8e1e1416', 'sidem_橘志狼', 18);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('814fe9e4-4fb2-43fa-9f3a-090b8e1e1416', '765as_菊地真', 14);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('814fe9e4-4fb2-43fa-9f3a-090b8e1e1416', 'cg_水木聖來', 12);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('814fe9e4-4fb2-43fa-9f3a-090b8e1e1416', '765as_我那覇響', 8);
@@ -19240,16 +19254,16 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('83c55
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('83c55dce-e532-46ad-ad52-56c7100efdd2', 'sidem_ピエール', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('83c55dce-e532-46ad-ad52-56c7100efdd2', 'gakuen_藍井撫子', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('848cc0a8-beef-4a15-81e3-1773ec31ceb9', 'gakuen_雨夜燕', 44);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('848cc0a8-beef-4a15-81e3-1773ec31ceb9', 'sidem_アスランbbⅱ世', 26);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('848cc0a8-beef-4a15-81e3-1773ec31ceb9', 'ml_北上麗花', 25);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('848cc0a8-beef-4a15-81e3-1773ec31ceb9', 'sidem_アスランbbⅱ世', 25);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('848cc0a8-beef-4a15-81e3-1773ec31ceb9', 'sidem_都築圭', 16);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('848cc0a8-beef-4a15-81e3-1773ec31ceb9', 'sidem_都築圭', 17);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('848cc0a8-beef-4a15-81e3-1773ec31ceb9', 'sc_浅倉透', 16);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('848cc0a8-beef-4a15-81e3-1773ec31ceb9', 'cg_藤原肇', 15);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('848cc0a8-beef-4a15-81e3-1773ec31ceb9', 'gakuen_倉本千奈', 15);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('848cc0a8-beef-4a15-81e3-1773ec31ceb9', 'sc_浅倉透', 14);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('848cc0a8-beef-4a15-81e3-1773ec31ceb9', 'sc_斑鳩ルカ', 10);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('848cc0a8-beef-4a15-81e3-1773ec31ceb9', 'sc_斑鳩ルカ', 11);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('848cc0a8-beef-4a15-81e3-1773ec31ceb9', 'sc_芹沢あさひ', 10);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('848cc0a8-beef-4a15-81e3-1773ec31ceb9', 'sidem_桜庭薫', 10);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('848cc0a8-beef-4a15-81e3-1773ec31ceb9', 'cg_望月聖', 9);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('848cc0a8-beef-4a15-81e3-1773ec31ceb9', 'sc_芹沢あさひ', 9);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('848cc0a8-beef-4a15-81e3-1773ec31ceb9', 'sidem_桜庭薫', 9);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('848cc0a8-beef-4a15-81e3-1773ec31ceb9', '765as_如月千早', 8);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('848cc0a8-beef-4a15-81e3-1773ec31ceb9', 'ml_桜守歌織', 8);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('848cc0a8-beef-4a15-81e3-1773ec31ceb9', 'gakuen_月村手毬', 7);
@@ -19264,25 +19278,26 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('848cc
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('848cc0a8-beef-4a15-81e3-1773ec31ceb9', 'ml_馬場このみ', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('848cc0a8-beef-4a15-81e3-1773ec31ceb9', 'ml_高山紗代子', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('848cc0a8-beef-4a15-81e3-1773ec31ceb9', 'sc_七草にちか', 2);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('848cc0a8-beef-4a15-81e3-1773ec31ceb9', 'sc_八宮めぐる', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('848cc0a8-beef-4a15-81e3-1773ec31ceb9', 'sc_緋田美琴', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('848cc0a8-beef-4a15-81e3-1773ec31ceb9', 'cg_島村卯月', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('848cc0a8-beef-4a15-81e3-1773ec31ceb9', 'cg_木村夏樹', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('848cc0a8-beef-4a15-81e3-1773ec31ceb9', 'cg_神崎蘭子', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('848cc0a8-beef-4a15-81e3-1773ec31ceb9', 'gakuen_紫雲清夏', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('848cc0a8-beef-4a15-81e3-1773ec31ceb9', 'ml_白石紬', 1);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('848cc0a8-beef-4a15-81e3-1773ec31ceb9', 'sc_八宮めぐる', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('848cc0a8-beef-4a15-81e3-1773ec31ceb9', 'sc_市川雛菜', 1);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('848cc0a8-beef-4a15-81e3-1773ec31ceb9', 'sc_樋口円香', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('848cc0a8-beef-4a15-81e3-1773ec31ceb9', 'sidem_九十九一希', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('848cc0a8-beef-4a15-81e3-1773ec31ceb9', 'sidem_木村龍', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('848cc0a8-beef-4a15-81e3-1773ec31ceb9', 'sidem_蒼井享介', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('854fe3b7-813b-4ab9-be1e-6c8d88eb3933', 'gakuen_十王星南', 20);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('854fe3b7-813b-4ab9-be1e-6c8d88eb3933', 'gakuen_篠澤広', 17);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('854fe3b7-813b-4ab9-be1e-6c8d88eb3933', 'gakuen_有村麻央', 16);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('854fe3b7-813b-4ab9-be1e-6c8d88eb3933', 'gakuen_篠澤広', 16);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('854fe3b7-813b-4ab9-be1e-6c8d88eb3933', 'gakuen_葛城リーリヤ', 11);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('854fe3b7-813b-4ab9-be1e-6c8d88eb3933', 'gakuen_紫雲清夏', 10);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('854fe3b7-813b-4ab9-be1e-6c8d88eb3933', 'gakuen_雨夜燕', 9);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('854fe3b7-813b-4ab9-be1e-6c8d88eb3933', 'gakuen_花海咲季', 8);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('854fe3b7-813b-4ab9-be1e-6c8d88eb3933', 'gakuen_月村手毬', 6);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('854fe3b7-813b-4ab9-be1e-6c8d88eb3933', 'gakuen_月村手毬', 7);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('854fe3b7-813b-4ab9-be1e-6c8d88eb3933', 'gakuen_氷渡香名江', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('854fe3b7-813b-4ab9-be1e-6c8d88eb3933', 'gakuen_花海佑芽', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('854fe3b7-813b-4ab9-be1e-6c8d88eb3933', 'gakuen_姫崎莉波', 2);
@@ -19606,6 +19621,7 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('8cbca
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('8cbcaa52-78f1-49c2-90d2-bc86ef0c3c94', 'gakuen_藤田ことね', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('8cbcaa52-78f1-49c2-90d2-bc86ef0c3c94', 'ml_木下ひなた', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('8cbcaa52-78f1-49c2-90d2-bc86ef0c3c94', 'ml_福田のり子', 2);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('8cbcaa52-78f1-49c2-90d2-bc86ef0c3c94', 'sc_斑鳩ルカ', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('8cbcaa52-78f1-49c2-90d2-bc86ef0c3c94', 'sc_有栖川夏葉', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('8cbcaa52-78f1-49c2-90d2-bc86ef0c3c94', 'sidem_都築圭', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('8cbcaa52-78f1-49c2-90d2-bc86ef0c3c94', 'cg_向井拓海', 1);
@@ -19615,12 +19631,11 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('8cbca
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('8cbcaa52-78f1-49c2-90d2-bc86ef0c3c94', 'cg_桐生つかさ', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('8cbcaa52-78f1-49c2-90d2-bc86ef0c3c94', 'gakuen_秦谷美鈴', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('8cbcaa52-78f1-49c2-90d2-bc86ef0c3c94', 'ml_春日未来', 1);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('8cbcaa52-78f1-49c2-90d2-bc86ef0c3c94', 'sc_斑鳩ルカ', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('8cbcaa52-78f1-49c2-90d2-bc86ef0c3c94', 'sc_緋田美琴', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('8cbcaa52-78f1-49c2-90d2-bc86ef0c3c94', 'sidem_円城寺道流', 1);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('8de0549a-057a-4a0d-9267-6ad0591faa74', 'cg_島村卯月', 38);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('8de0549a-057a-4a0d-9267-6ad0591faa74', 'sc_七草にちか', 30);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('8de0549a-057a-4a0d-9267-6ad0591faa74', 'sc_緋田美琴', 19);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('8de0549a-057a-4a0d-9267-6ad0591faa74', 'cg_島村卯月', 39);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('8de0549a-057a-4a0d-9267-6ad0591faa74', 'sc_七草にちか', 31);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('8de0549a-057a-4a0d-9267-6ad0591faa74', 'sc_緋田美琴', 21);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('8de0549a-057a-4a0d-9267-6ad0591faa74', 'ml_高山紗代子', 12);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('8de0549a-057a-4a0d-9267-6ad0591faa74', 'sc_風野灯織', 12);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('8de0549a-057a-4a0d-9267-6ad0591faa74', '765as_天海春香', 11);
@@ -19635,6 +19650,7 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('8de05
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('8de0549a-057a-4a0d-9267-6ad0591faa74', 'cg_栗原ネネ', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('8de0549a-057a-4a0d-9267-6ad0591faa74', 'cg_赤城みりあ', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('8de0549a-057a-4a0d-9267-6ad0591faa74', 'cg_輿水幸子', 1);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('8de0549a-057a-4a0d-9267-6ad0591faa74', 'sc_斑鳩ルカ', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('8de0549a-057a-4a0d-9267-6ad0591faa74', 'sc_月岡恋鐘', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('8de0549a-057a-4a0d-9267-6ad0591faa74', 'sidem_ピエール', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('8de0549a-057a-4a0d-9267-6ad0591faa74', 'sidem_牙崎漣', 1);
@@ -19685,12 +19701,14 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('92066
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('920667e0-ccf4-4ee9-9cda-3548b714a467', 'sc_浅倉透', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('920667e0-ccf4-4ee9-9cda-3548b714a467', 'cg_双葉杏', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('920667e0-ccf4-4ee9-9cda-3548b714a467', 'sc_市川雛菜', 2);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('920667e0-ccf4-4ee9-9cda-3548b714a467', 'sc_斑鳩ルカ', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('920667e0-ccf4-4ee9-9cda-3548b714a467', 'cg_白菊ほたる', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('920667e0-ccf4-4ee9-9cda-3548b714a467', 'cg_高森藍子', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('920667e0-ccf4-4ee9-9cda-3548b714a467', 'ml_エミリースチュアート', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('920667e0-ccf4-4ee9-9cda-3548b714a467', 'ml_望月杏奈', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('920667e0-ccf4-4ee9-9cda-3548b714a467', 'ml_横山奈緒', 1);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('920667e0-ccf4-4ee9-9cda-3548b714a467', 'sc_斑鳩ルカ', 1);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('920667e0-ccf4-4ee9-9cda-3548b714a467', 'sc_大崎甜花', 1);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('920667e0-ccf4-4ee9-9cda-3548b714a467', 'sc_田中摩美々', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('920667e0-ccf4-4ee9-9cda-3548b714a467', 'sc_鈴木羽那', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('920667e0-ccf4-4ee9-9cda-3548b714a467', 'sidem_卯月巻緒', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('920667e0-ccf4-4ee9-9cda-3548b714a467', 'sidem_柏木翼', 1);
@@ -19760,8 +19778,8 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('92c7f
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('92c7fcdf-465e-4965-94f7-a8d20e5a9c60', 'sc_神様は死んだって', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('92c7fcdf-465e-4965-94f7-a8d20e5a9c60', 'sc_秋の終わり僕の記憶', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('92c7fcdf-465e-4965-94f7-a8d20e5a9c60', 'sc_運命前夜', 1);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('931a8e71-e2f8-4487-a6d1-dbd12b45975a', 'sc_市川雛菜', 14);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('931a8e71-e2f8-4487-a6d1-dbd12b45975a', 'cg_桐生つかさ', 13);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('931a8e71-e2f8-4487-a6d1-dbd12b45975a', 'sc_市川雛菜', 15);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('931a8e71-e2f8-4487-a6d1-dbd12b45975a', 'cg_桐生つかさ', 14);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('931a8e71-e2f8-4487-a6d1-dbd12b45975a', 'gakuen_倉本千奈', 5);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('931a8e71-e2f8-4487-a6d1-dbd12b45975a', 'sc_鈴木羽那', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('931a8e71-e2f8-4487-a6d1-dbd12b45975a', 'sidem_天ヶ瀬冬馬', 4);
@@ -19794,17 +19812,18 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('93dad
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('93dad1d8-6f9b-4f39-9fd8-ecee5bf3017d', 'sidem_vivaファミリーリズム', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('93dad1d8-6f9b-4f39-9fd8-ecee5bf3017d', 'sidem_vsbelievers', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('93dad1d8-6f9b-4f39-9fd8-ecee5bf3017d', 'sidem_究極fighting', 1);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('951ebd60-14ef-4f87-bdb5-66a21946c53d', 'sidem_葛之葉雨彦', 13);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('951ebd60-14ef-4f87-bdb5-66a21946c53d', 'sidem_葛之葉雨彦', 14);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('951ebd60-14ef-4f87-bdb5-66a21946c53d', 'sc_浅倉透', 11);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('951ebd60-14ef-4f87-bdb5-66a21946c53d', 'sc_芹沢あさひ', 10);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('951ebd60-14ef-4f87-bdb5-66a21946c53d', 'sidem_北村想楽', 4);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('951ebd60-14ef-4f87-bdb5-66a21946c53d', 'sidem_古論クリス', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('951ebd60-14ef-4f87-bdb5-66a21946c53d', 'cg_一ノ瀬志希', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('951ebd60-14ef-4f87-bdb5-66a21946c53d', 'gakuen_花海咲季', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('951ebd60-14ef-4f87-bdb5-66a21946c53d', 'gakuen_葛城リーリヤ', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('951ebd60-14ef-4f87-bdb5-66a21946c53d', 'sc_緋田美琴', 3);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('951ebd60-14ef-4f87-bdb5-66a21946c53d', 'sidem_北村想楽', 3);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('951ebd60-14ef-4f87-bdb5-66a21946c53d', 'sidem_古論クリス', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('951ebd60-14ef-4f87-bdb5-66a21946c53d', 'gakuen_秦谷美鈴', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('951ebd60-14ef-4f87-bdb5-66a21946c53d', 'sc_斑鳩ルカ', 2);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('951ebd60-14ef-4f87-bdb5-66a21946c53d', '765as_萩原雪歩', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('951ebd60-14ef-4f87-bdb5-66a21946c53d', 'cg_川島瑞樹', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('951ebd60-14ef-4f87-bdb5-66a21946c53d', 'cg_白菊ほたる', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('951ebd60-14ef-4f87-bdb5-66a21946c53d', 'cg_遊佐こずえ', 1);
@@ -19861,7 +19880,10 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('967cb
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('967cb107-b480-4790-809a-69ea99c630fd', 'sidem_御手洗翔太', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('967cb107-b480-4790-809a-69ea99c630fd', 'sidem_花園百々人', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('967cb107-b480-4790-809a-69ea99c630fd', 'sidem_ピエール', 1);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('967cb107-b480-4790-809a-69ea99c630fd', 'sidem_九十九一希', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('967cb107-b480-4790-809a-69ea99c630fd', 'sidem_木村龍', 1);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('967cb107-b480-4790-809a-69ea99c630fd', 'sidem_柏木翼', 1);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('967cb107-b480-4790-809a-69ea99c630fd', 'sidem_清澄九郎', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('967cb107-b480-4790-809a-69ea99c630fd', 'sidem_神楽麗', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('967cb107-b480-4790-809a-69ea99c630fd', 'sidem_秋山隼人', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('976c5ee6-f5a6-46d8-b5bb-436bdee8bca2', 'ml_dans_lobscurité', 11);
@@ -19907,7 +19929,7 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('9830d
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('99c8aaed-dfc1-46e8-885a-e83325fde824', 'sidem_円城寺道流', 22);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('99c8aaed-dfc1-46e8-885a-e83325fde824', 'sidem_信玄誠司', 18);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('99c8aaed-dfc1-46e8-885a-e83325fde824', 'sc_黛冬優子', 8);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('99c8aaed-dfc1-46e8-885a-e83325fde824', 'gakuen_花海佑芽', 6);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('99c8aaed-dfc1-46e8-885a-e83325fde824', 'gakuen_花海佑芽', 7);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('99c8aaed-dfc1-46e8-885a-e83325fde824', 'gakuen_月村手毬', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('99c8aaed-dfc1-46e8-885a-e83325fde824', 'sc_七草にちか', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('99c8aaed-dfc1-46e8-885a-e83325fde824', 'cg_三村かな子', 2);
@@ -19984,7 +20006,7 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('99f8d
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('99f8dcb1-3ea9-476f-bac2-710db508af02', 'sidem_天ヶ瀬冬馬', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('99f8dcb1-3ea9-476f-bac2-710db508af02', 'sidem_牙崎漣', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('99f8dcb1-3ea9-476f-bac2-710db508af02', 'sidem_黒野玄武', 1);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('9b02944d-f7a4-4dd0-bfb2-c96e61f4310a', 'sidem_猫柳キリオ', 29);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('9b02944d-f7a4-4dd0-bfb2-c96e61f4310a', 'sidem_猫柳キリオ', 30);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('9b02944d-f7a4-4dd0-bfb2-c96e61f4310a', 'cg_前川みく', 28);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('9b02944d-f7a4-4dd0-bfb2-c96e61f4310a', 'ml_野々原茜', 15);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('9b02944d-f7a4-4dd0-bfb2-c96e61f4310a', 'sc_斑鳩ルカ', 10);
@@ -20025,7 +20047,6 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('9fc91
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('9fc91ff3-71b5-4106-8af7-d8bb00f23ea8', '876_クリスタライン', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('9fc91ff3-71b5-4106-8af7-d8bb00f23ea8', 'cg_evermore', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('9fc91ff3-71b5-4106-8af7-d8bb00f23ea8', 'cg_evil_live', 1);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('9fc91ff3-71b5-4106-8af7-d8bb00f23ea8', 'cg_イリュージョニスタ', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('9fc91ff3-71b5-4106-8af7-d8bb00f23ea8', 'cg_キラメキ', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('9fc91ff3-71b5-4106-8af7-d8bb00f23ea8', 'cg_チョコレートレモネードどっち', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('9fc91ff3-71b5-4106-8af7-d8bb00f23ea8', 'cg_ハイファイデイズ', 1);
@@ -20132,22 +20153,27 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('a2bb5
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('a2bb502a-c858-4beb-b4b8-42e2036e549f', 'cg_緒方智絵里', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('a2bb502a-c858-4beb-b4b8-42e2036e549f', 'sc_市川雛菜', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('a2bb502a-c858-4beb-b4b8-42e2036e549f', 'sidem_水嶋咲', 1);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('a398e4a6-72bb-4982-ba01-428eb27d2a12', 'sidem_清澄九郎', 4);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('a398e4a6-72bb-4982-ba01-428eb27d2a12', 'gakuen_秦谷美鈴', 3);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('a398e4a6-72bb-4982-ba01-428eb27d2a12', 'sc_幽谷霧子', 2);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('a398e4a6-72bb-4982-ba01-428eb27d2a12', 'sc_浅倉透', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('a398e4a6-72bb-4982-ba01-428eb27d2a12', 'sidem_九十九一希', 2);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('a398e4a6-72bb-4982-ba01-428eb27d2a12', 'sidem_古論クリス', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('a398e4a6-72bb-4982-ba01-428eb27d2a12', 'sidem_桜庭薫', 2);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('a398e4a6-72bb-4982-ba01-428eb27d2a12', 'sidem_清澄九郎', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('a398e4a6-72bb-4982-ba01-428eb27d2a12', 'cg_白菊ほたる', 1);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('a398e4a6-72bb-4982-ba01-428eb27d2a12', 'gakuen_秦谷美鈴', 1);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('a3c2315c-d159-474c-a1d3-28d4cd8ec593', 'sem', 22);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('a3c2315c-d159-474c-a1d3-28d4cd8ec593', 'highjoker', 18);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('a3c2315c-d159-474c-a1d3-28d4cd8ec593', 'sem', 24);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('a3c2315c-d159-474c-a1d3-28d4cd8ec593', 'highjoker', 19);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('a3c2315c-d159-474c-a1d3-28d4cd8ec593', '放課後クライマックスガールズ', 18);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('a3c2315c-d159-474c-a1d3-28d4cd8ec593', 'jupiter', 7);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('a3c2315c-d159-474c-a1d3-28d4cd8ec593', 'jupiter', 8);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('a3c2315c-d159-474c-a1d3-28d4cd8ec593', 'lipps', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('a3c2315c-d159-474c-a1d3-28d4cd8ec593', 'miroir', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('a3c2315c-d159-474c-a1d3-28d4cd8ec593', 'もふもふえん', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('a3c2315c-d159-474c-a1d3-28d4cd8ec593', 'f-lags', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('a3c2315c-d159-474c-a1d3-28d4cd8ec593', 'unit_begrazia', 1);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('a3c2315c-d159-474c-a1d3-28d4cd8ec593', 'unit_im_a_cutie_finder', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('a3c2315c-d159-474c-a1d3-28d4cd8ec593', 'unit_reiris', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('a3c2315c-d159-474c-a1d3-28d4cd8ec593', 'unit_コメティック', 1);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('a3c2315c-d159-474c-a1d3-28d4cd8ec593', 'unit_ノクチル', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('a3c2315c-d159-474c-a1d3-28d4cd8ec593', 'w', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('a6183df3-dcff-46dd-9db2-ac420147a942', 'sidem_リトルマイシューズ', 14);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('a6183df3-dcff-46dd-9db2-ac420147a942', 'sc_パラボラ', 10);
@@ -20367,9 +20393,9 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('ac1ff
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('ac1ffaca-c67a-458c-afe8-f3910034bccb', '876_あっちこっちプリンセス', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('ac1ffaca-c67a-458c-afe8-f3910034bccb', '876_はらぺこ泣き虫', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('ac1ffaca-c67a-458c-afe8-f3910034bccb', '876_アエルシグナル', 1);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('ad9aaf99-00ef-4558-9a66-b1ed3392d892', 'sc_園田智代子', 22);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('ad9aaf99-00ef-4558-9a66-b1ed3392d892', 'sidem_秋山隼人', 22);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('ad9aaf99-00ef-4558-9a66-b1ed3392d892', 'sc_櫻木真乃', 11);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('ad9aaf99-00ef-4558-9a66-b1ed3392d892', 'sc_園田智代子', 23);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('ad9aaf99-00ef-4558-9a66-b1ed3392d892', 'sidem_秋山隼人', 23);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('ad9aaf99-00ef-4558-9a66-b1ed3392d892', 'sc_櫻木真乃', 12);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('ad9aaf99-00ef-4558-9a66-b1ed3392d892', 'cg_久川凪', 6);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('ad9aaf99-00ef-4558-9a66-b1ed3392d892', 'cg_結城晴', 6);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('ad9aaf99-00ef-4558-9a66-b1ed3392d892', 'sc_大崎甜花', 6);
@@ -20450,6 +20476,9 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('af750
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('af750ca8-6821-40bd-b9ec-c86ef71f5a65', 'sidem_舞田類', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('af750ca8-6821-40bd-b9ec-c86ef71f5a65', 'cg_安部菜々', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('af750ca8-6821-40bd-b9ec-c86ef71f5a65', 'cg_橘ありす', 1);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('af750ca8-6821-40bd-b9ec-c86ef71f5a65', 'sc_七草にちか', 1);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('af750ca8-6821-40bd-b9ec-c86ef71f5a65', 'sc_大崎甘奈', 1);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('af750ca8-6821-40bd-b9ec-c86ef71f5a65', 'sc_樋口円香', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('af750ca8-6821-40bd-b9ec-c86ef71f5a65', 'sc_黛冬優子', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('af750ca8-6821-40bd-b9ec-c86ef71f5a65', 'sidem_ピエール', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('af7588f0-4859-4de6-8a1d-fe26e08cebd5', 'sidem_plus_1_good_day', 19);
@@ -20595,11 +20624,11 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('b0bf7
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('b0bf79d5-bc28-4f31-8734-9e09d1c3e937', 'sc_有栖川夏葉', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('b0bf79d5-bc28-4f31-8734-9e09d1c3e937', 'sc_黛冬優子', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('b0bf79d5-bc28-4f31-8734-9e09d1c3e937', 'sidem_華村翔真', 1);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('b18d5230-3523-48ed-a94f-076c7bc31a8f', 'sidem_伊集院北斗', 16);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('b18d5230-3523-48ed-a94f-076c7bc31a8f', 'sidem_葛之葉雨彦', 13);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('b18d5230-3523-48ed-a94f-076c7bc31a8f', 'sidem_伊集院北斗', 17);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('b18d5230-3523-48ed-a94f-076c7bc31a8f', 'sidem_葛之葉雨彦', 14);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('b18d5230-3523-48ed-a94f-076c7bc31a8f', 'sidem_山下次郎', 8);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('b18d5230-3523-48ed-a94f-076c7bc31a8f', 'sidem_円城寺道流', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('b18d5230-3523-48ed-a94f-076c7bc31a8f', 'sidem_硲道夫', 4);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('b18d5230-3523-48ed-a94f-076c7bc31a8f', 'sidem_円城寺道流', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('b18d5230-3523-48ed-a94f-076c7bc31a8f', 'sidem_柏木翼', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('b18d5230-3523-48ed-a94f-076c7bc31a8f', 'sidem_渡辺みのり', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('b18d5230-3523-48ed-a94f-076c7bc31a8f', 'sidem_冬美旬', 1);
@@ -20612,21 +20641,21 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('b18d5
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('b18d5230-3523-48ed-a94f-076c7bc31a8f', 'sidem_秋山隼人', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('b18d5230-3523-48ed-a94f-076c7bc31a8f', 'sidem_舞田類', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('b33dad8d-8215-46ba-852b-205e1d8e33d2', 'sc_浅倉透', 30);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('b33dad8d-8215-46ba-852b-205e1d8e33d2', 'sc_鈴木羽那', 22);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('b33dad8d-8215-46ba-852b-205e1d8e33d2', 'sc_鈴木羽那', 23);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('b33dad8d-8215-46ba-852b-205e1d8e33d2', '765as_菊地真', 20);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('b33dad8d-8215-46ba-852b-205e1d8e33d2', 'gakuen_葛城リーリヤ', 12);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('b33dad8d-8215-46ba-852b-205e1d8e33d2', 'sc_杜野凛世', 9);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('b33dad8d-8215-46ba-852b-205e1d8e33d2', 'sidem_秋月涼', 9);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('b33dad8d-8215-46ba-852b-205e1d8e33d2', '765as_萩原雪歩', 7);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('b33dad8d-8215-46ba-852b-205e1d8e33d2', 'ml_大神環', 7);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('b33dad8d-8215-46ba-852b-205e1d8e33d2', 'sidem_水嶋咲', 7);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('b33dad8d-8215-46ba-852b-205e1d8e33d2', '765as_萩原雪歩', 6);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('b33dad8d-8215-46ba-852b-205e1d8e33d2', 'gakuen_篠澤広', 6);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('b33dad8d-8215-46ba-852b-205e1d8e33d2', 'cg_小日向美穂', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('b33dad8d-8215-46ba-852b-205e1d8e33d2', 'gakuen_秦谷美鈴', 4);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('b33dad8d-8215-46ba-852b-205e1d8e33d2', 'sc_幽谷霧子', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('b33dad8d-8215-46ba-852b-205e1d8e33d2', '765as_如月千早', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('b33dad8d-8215-46ba-852b-205e1d8e33d2', 'cg_高森藍子', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('b33dad8d-8215-46ba-852b-205e1d8e33d2', 'ml_北上麗花', 3);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('b33dad8d-8215-46ba-852b-205e1d8e33d2', 'sc_幽谷霧子', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('b33dad8d-8215-46ba-852b-205e1d8e33d2', 'sc_福丸小糸', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('b33dad8d-8215-46ba-852b-205e1d8e33d2', 'cg_工藤忍', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('b33dad8d-8215-46ba-852b-205e1d8e33d2', 'cg_鷺沢文香', 2);
@@ -20660,7 +20689,7 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('b3a82
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('b3a8231c-38e6-42a7-b896-c17952940309', 'sidem_天峰秀', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('b534a64d-fe90-43be-8a9d-d7293dffa45a', '765as_i_want', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('b534a64d-fe90-43be-8a9d-d7293dffa45a', 'ml_鳥籠スクリプチュア', 4);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('b534a64d-fe90-43be-8a9d-d7293dffa45a', 'sidem_platinum_mask', 3);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('b534a64d-fe90-43be-8a9d-d7293dffa45a', 'sidem_platinum_mask', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('b534a64d-fe90-43be-8a9d-d7293dffa45a', 'cg_otahen_アンセム', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('b534a64d-fe90-43be-8a9d-d7293dffa45a', 'cg_アッパレmaharajapaaan', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('b534a64d-fe90-43be-8a9d-d7293dffa45a', 'cg_あんずのうた', 1);
@@ -20808,10 +20837,10 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('b93cf
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('b944c389-b91c-4d1a-b7a8-d8d4e764d877', 'sidem_都築圭', 17);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('b944c389-b91c-4d1a-b7a8-d8d4e764d877', 'sidem_木村龍', 15);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('b944c389-b91c-4d1a-b7a8-d8d4e764d877', 'gakuen_月村手毬', 12);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('b944c389-b91c-4d1a-b7a8-d8d4e764d877', 'sc_浅倉透', 7);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('b944c389-b91c-4d1a-b7a8-d8d4e764d877', 'sc_浅倉透', 8);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('b944c389-b91c-4d1a-b7a8-d8d4e764d877', 'sidem_牙崎漣', 7);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('b944c389-b91c-4d1a-b7a8-d8d4e764d877', 'sc_芹沢あさひ', 6);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('b944c389-b91c-4d1a-b7a8-d8d4e764d877', 'cg_夢見りあむ', 5);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('b944c389-b91c-4d1a-b7a8-d8d4e764d877', 'sc_芹沢あさひ', 5);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('b944c389-b91c-4d1a-b7a8-d8d4e764d877', 'sidem_神谷幸広', 5);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('b944c389-b91c-4d1a-b7a8-d8d4e764d877', 'cg_道明寺歌鈴', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('b944c389-b91c-4d1a-b7a8-d8d4e764d877', 'cg_一ノ瀬志希', 2);
@@ -20951,8 +20980,11 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('bbfde
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('bbfdebb0-8b88-44da-92fd-768d3b2fa8fc', 'gakuen_サンフェーデッド', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('bbfdebb0-8b88-44da-92fd-768d3b2fa8fc', 'gakuen_メタモルフォーゼ', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('bbfdebb0-8b88-44da-92fd-768d3b2fa8fc', 'sc_catch_the_breeze', 1);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('bbfdebb0-8b88-44da-92fd-768d3b2fa8fc', 'sc_mytime', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('bbfdebb0-8b88-44da-92fd-768d3b2fa8fc', 'sc_we_can_go_now', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('bbfdebb0-8b88-44da-92fd-768d3b2fa8fc', 'sc_カウントダウンラブ', 1);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('bbfdebb0-8b88-44da-92fd-768d3b2fa8fc', 'sidem_moon_nightのせいにして', 1);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('bbfdebb0-8b88-44da-92fd-768d3b2fa8fc', 'sidem_study_equal_magic', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('bc7d7211-999c-42a7-96b3-8242ea953f6f', 'ml_ジュリア', 31);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('bc7d7211-999c-42a7-96b3-8242ea953f6f', 'sidem_都築圭', 17);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('bc7d7211-999c-42a7-96b3-8242ea953f6f', 'cg_木村夏樹', 14);
@@ -21128,7 +21160,7 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c2c21
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c2c217f7-b38f-4c9e-9f0f-fdcc69d6068d', 'sc_郁田はるき', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c2c217f7-b38f-4c9e-9f0f-fdcc69d6068d', 'sidem_冬美旬', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c2c217f7-b38f-4c9e-9f0f-fdcc69d6068d', 'sidem_神楽麗', 1);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c2e38baf-2043-4026-a627-846b8d125530', 'sidem_meteoric_swarm', 15);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c2e38baf-2043-4026-a627-846b8d125530', 'sidem_meteoric_swarm', 16);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c2e38baf-2043-4026-a627-846b8d125530', 'sidem_arrive_to_star', 9);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c2e38baf-2043-4026-a627-846b8d125530', '765as_オーバーマスター', 8);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c2e38baf-2043-4026-a627-846b8d125530', 'gakuen_冠菊', 8);
@@ -21164,17 +21196,17 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c38a0
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c38a0714-6431-46ed-9879-fa7ddf5349f4', 'sidem_セブンデイズアルペジオ', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c38a0714-6431-46ed-9879-fa7ddf5349f4', '765as_megare', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c38a0714-6431-46ed-9879-fa7ddf5349f4', 'cg_life_is_harmony', 2);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c38a0714-6431-46ed-9879-fa7ddf5349f4', 'cg_シンデレラno1', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c38a0714-6431-46ed-9879-fa7ddf5349f4', 'cg_認めてくれなくたっていいよ', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c38a0714-6431-46ed-9879-fa7ddf5349f4', 'ml_glow_map', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c38a0714-6431-46ed-9879-fa7ddf5349f4', 'ml_hypernova', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c38a0714-6431-46ed-9879-fa7ddf5349f4', 'sidem_focus_on_your_life', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c38a0714-6431-46ed-9879-fa7ddf5349f4', '765as_the_world_is_all_one_', 1);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c38a0714-6431-46ed-9879-fa7ddf5349f4', 'cg_シンデレラno1', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c38a0714-6431-46ed-9879-fa7ddf5349f4', 'cg_ラブレター', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c38a0714-6431-46ed-9879-fa7ddf5349f4', 'sidem_baile_apasionado', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c38a0714-6431-46ed-9879-fa7ddf5349f4', 'sidem_joyful_heart_maker', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c38a0714-6431-46ed-9879-fa7ddf5349f4', 'sidem_pride_star', 1);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c3b4f75a-1fce-4657-bf8d-fdaa37ef4004', 'cg_happy_new_yeah', 6);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c3b4f75a-1fce-4657-bf8d-fdaa37ef4004', 'cg_happy_new_yeah', 7);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c3b4f75a-1fce-4657-bf8d-fdaa37ef4004', '765as_紅白応援v_ビクトリー', 5);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c3b4f75a-1fce-4657-bf8d-fdaa37ef4004', 'cg_初夢をあなたと', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c3b4f75a-1fce-4657-bf8d-fdaa37ef4004', 'sidem_笑顔の祭りにゃ福来る', 3);
@@ -21242,10 +21274,10 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c559b
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c559bb87-b3c4-4d0e-90ec-dc41c6de0073', 'sidem_冬の日のエトランゼ', 7);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c559bb87-b3c4-4d0e-90ec-dc41c6de0073', 'cg_あいくるしい', 5);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c559bb87-b3c4-4d0e-90ec-dc41c6de0073', 'sc_どっちみちlove', 4);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c559bb87-b3c4-4d0e-90ec-dc41c6de0073', 'sc_グッバイ', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c559bb87-b3c4-4d0e-90ec-dc41c6de0073', 'cg_palette', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c559bb87-b3c4-4d0e-90ec-dc41c6de0073', 'gakuen_ねえ言っちゃうよ', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c559bb87-b3c4-4d0e-90ec-dc41c6de0073', 'ml_ハルマチ女子', 3);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c559bb87-b3c4-4d0e-90ec-dc41c6de0073', 'sc_グッバイ', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c559bb87-b3c4-4d0e-90ec-dc41c6de0073', 'sidem_マイドラマティックヒロイン', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c559bb87-b3c4-4d0e-90ec-dc41c6de0073', 'ml_ps_i_love_you', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c559bb87-b3c4-4d0e-90ec-dc41c6de0073', 'ml_彼氏になってよ', 2);
@@ -21304,14 +21336,14 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c6925
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c69253db-5e1f-46c8-a79a-019ff4dc6893', 'sidem_stories', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c69253db-5e1f-46c8-a79a-019ff4dc6893', 'sidem_sunny_day_perfect_day', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c69253db-5e1f-46c8-a79a-019ff4dc6893', 'sidem_劇星戦隊ドラスターズ', 1);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c7a5ec11-8130-496d-bfda-826b042ca9bc', 'sc_大崎甜花', 6);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c7a5ec11-8130-496d-bfda-826b042ca9bc', 'cg_双葉杏', 5);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c7a5ec11-8130-496d-bfda-826b042ca9bc', 'cg_夢見りあむ', 5);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c7a5ec11-8130-496d-bfda-826b042ca9bc', 'sc_大崎甜花', 5);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c7a5ec11-8130-496d-bfda-826b042ca9bc', 'sidem_蒼井悠介', 5);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c7a5ec11-8130-496d-bfda-826b042ca9bc', 'sidem_都築圭', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c7a5ec11-8130-496d-bfda-826b042ca9bc', 'sidem_御手洗翔太', 2);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c7a5ec11-8130-496d-bfda-826b042ca9bc', 'sidem_木村龍', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c7a5ec11-8130-496d-bfda-826b042ca9bc', 'sidem_牙崎漣', 2);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c7a5ec11-8130-496d-bfda-826b042ca9bc', 'sidem_木村龍', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c8b7f7eb-91d8-4dc8-9305-6eebd67bffb9', 'sidem_all_nor_nothing', 22);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c8b7f7eb-91d8-4dc8-9305-6eebd67bffb9', 'sc_karma', 10);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c8b7f7eb-91d8-4dc8-9305-6eebd67bffb9', 'sc_rewriting', 8);
@@ -21384,13 +21416,13 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c928b
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c928b53a-ad64-412d-9d2c-e31c7e32c717', 'cg_和久井留美', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c928b53a-ad64-412d-9d2c-e31c7e32c717', 'cg_多田李衣菜', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c928b53a-ad64-412d-9d2c-e31c7e32c717', 'sidem_天ヶ瀬冬馬', 2);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c928b53a-ad64-412d-9d2c-e31c7e32c717', 'sidem_天道輝', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c928b53a-ad64-412d-9d2c-e31c7e32c717', 'sidem_木村龍', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c928b53a-ad64-412d-9d2c-e31c7e32c717', 'sidem_桜庭薫', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c928b53a-ad64-412d-9d2c-e31c7e32c717', 'sidem_硲道夫', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c928b53a-ad64-412d-9d2c-e31c7e32c717', '765as_菊地真', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c928b53a-ad64-412d-9d2c-e31c7e32c717', 'cg_南条光', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c928b53a-ad64-412d-9d2c-e31c7e32c717', 'sc_八宮めぐる', 1);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('c928b53a-ad64-412d-9d2c-e31c7e32c717', 'sidem_天道輝', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('ca539033-d8f4-489f-87b8-6f518fa396d0', 'gakuen_たいせつなもの', 9);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('ca539033-d8f4-489f-87b8-6f518fa396d0', 'gakuen_unhappy_light', 7);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('ca539033-d8f4-489f-87b8-6f518fa396d0', 'sc_sleepless_nights', 7);
@@ -21541,12 +21573,13 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('cea3d
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('cfc1ad0b-b3cc-4cf4-86b5-33ee931865f1', 'gakuen_花海咲季', 10);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('cfc1ad0b-b3cc-4cf4-86b5-33ee931865f1', 'ml_伴田路子', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('cfc1ad0b-b3cc-4cf4-86b5-33ee931865f1', 'sidem_天道輝', 2);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('cfc1ad0b-b3cc-4cf4-86b5-33ee931865f1', 'sc_樋口円香', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('cfc1ad0b-b3cc-4cf4-86b5-33ee931865f1', 'sc_浅倉透', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('d069d8df-bbf1-4520-9a0a-e39c303a616d', '765as_天海春香', 16);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('d069d8df-bbf1-4520-9a0a-e39c303a616d', '765as_菊地真', 10);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('d069d8df-bbf1-4520-9a0a-e39c303a616d', 'gakuen_月村手毬', 6);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('d069d8df-bbf1-4520-9a0a-e39c303a616d', 'sc_樋口円香', 6);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('d069d8df-bbf1-4520-9a0a-e39c303a616d', 'cg_渋谷凛', 5);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('d069d8df-bbf1-4520-9a0a-e39c303a616d', 'sc_樋口円香', 5);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('d069d8df-bbf1-4520-9a0a-e39c303a616d', 'sc_浅倉透', 5);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('d069d8df-bbf1-4520-9a0a-e39c303a616d', 'sidem_桜庭薫', 5);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('d069d8df-bbf1-4520-9a0a-e39c303a616d', '765as_高槻やよい', 4);
@@ -21619,11 +21652,11 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('d07ed
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('d07ed15b-bcaa-4909-8720-cbc410f08990', 'sidem_舞田類', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('d0dcf962-a8d7-4364-9f76-0b2fa29fa6b3', 'sc_樋口円香', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('d0dcf962-a8d7-4364-9f76-0b2fa29fa6b3', 'sidem_花園百々人', 1);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('d1713f1c-f3a9-48a2-a8a8-9df187252ad5', 'sidem_花園百々人', 18);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('d1713f1c-f3a9-48a2-a8a8-9df187252ad5', 'sidem_花園百々人', 19);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('d1713f1c-f3a9-48a2-a8a8-9df187252ad5', 'cg_佐久間まゆ', 16);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('d1713f1c-f3a9-48a2-a8a8-9df187252ad5', 'sc_杜野凛世', 9);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('d1713f1c-f3a9-48a2-a8a8-9df187252ad5', 'sidem_黒野玄武', 9);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('d1713f1c-f3a9-48a2-a8a8-9df187252ad5', 'sc_浅倉透', 6);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('d1713f1c-f3a9-48a2-a8a8-9df187252ad5', 'sc_浅倉透', 7);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('d1713f1c-f3a9-48a2-a8a8-9df187252ad5', 'sidem_蒼井享介', 6);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('d1713f1c-f3a9-48a2-a8a8-9df187252ad5', 'cg_緒方智絵里', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('d1713f1c-f3a9-48a2-a8a8-9df187252ad5', 'ml_田中琴葉', 2);
@@ -21632,8 +21665,9 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('d1713
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('d1713f1c-f3a9-48a2-a8a8-9df187252ad5', '765as_高槻やよい', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('d1713f1c-f3a9-48a2-a8a8-9df187252ad5', 'gakuen_氷渡香名江', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('d1713f1c-f3a9-48a2-a8a8-9df187252ad5', 'gakuen_紫雲清夏', 1);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('d21a761e-50af-492a-98c6-9acae15ee345', 'sidem_水嶋咲', 30);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('d21a761e-50af-492a-98c6-9acae15ee345', 'sc_福丸小糸', 10);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('d1713f1c-f3a9-48a2-a8a8-9df187252ad5', 'sc_樋口円香', 1);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('d21a761e-50af-492a-98c6-9acae15ee345', 'sidem_水嶋咲', 31);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('d21a761e-50af-492a-98c6-9acae15ee345', 'sc_福丸小糸', 11);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('d21a761e-50af-492a-98c6-9acae15ee345', 'cg_緒方智絵里', 9);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('d21a761e-50af-492a-98c6-9acae15ee345', '765as_高槻やよい', 8);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('d21a761e-50af-492a-98c6-9acae15ee345', 'cg_横山千佳', 4);
@@ -21825,11 +21859,11 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('dade7
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('dade7d9d-2eac-473d-9a87-f6b8633c7ac7', 'ml_diamond_joker', 7);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('dade7d9d-2eac-473d-9a87-f6b8633c7ac7', 'cg_ace', 6);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('dade7d9d-2eac-473d-9a87-f6b8633c7ac7', 'gakuen_wildest_flower', 6);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('dade7d9d-2eac-473d-9a87-f6b8633c7ac7', 'sc_fashionable', 5);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('dade7d9d-2eac-473d-9a87-f6b8633c7ac7', '765as_voyger', 4);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('dade7d9d-2eac-473d-9a87-f6b8633c7ac7', 'sc_fashionable', 6);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('dade7d9d-2eac-473d-9a87-f6b8633c7ac7', '765as_voyger', 5);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('dade7d9d-2eac-473d-9a87-f6b8633c7ac7', 'gakuen_真っ白いページと水彩の主人公', 4);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('dade7d9d-2eac-473d-9a87-f6b8633c7ac7', 'sc_paradox', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('dade7d9d-2eac-473d-9a87-f6b8633c7ac7', 'sidem_リトルマイシューズ', 4);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('dade7d9d-2eac-473d-9a87-f6b8633c7ac7', 'sc_paradox', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('dade7d9d-2eac-473d-9a87-f6b8633c7ac7', 'sc_無自覚アプリオリ', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('dade7d9d-2eac-473d-9a87-f6b8633c7ac7', 'sidem_spacy_paradise', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('dade7d9d-2eac-473d-9a87-f6b8633c7ac7', 'sidem_dance_in_the_school', 2);
@@ -21945,21 +21979,22 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e0b06
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e0b068c9-364a-416b-a3f7-4948221db29e', 'ml_クルリウタ', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e0b068c9-364a-416b-a3f7-4948221db29e', 'ml_ジャングルパーティー', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e0b068c9-364a-416b-a3f7-4948221db29e', 'ml_赤い世界が消える頃', 1);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e1219179-107b-49c9-acb4-f4c204c1249a', 'sidem_北村想楽', 20);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e1219179-107b-49c9-acb4-f4c204c1249a', 'sidem_北村想楽', 21);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e1219179-107b-49c9-acb4-f4c204c1249a', 'gakuen_秦谷美鈴', 15);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e1219179-107b-49c9-acb4-f4c204c1249a', 'sidem_花園百々人', 12);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e1219179-107b-49c9-acb4-f4c204c1249a', 'sc_櫻木真乃', 11);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e1219179-107b-49c9-acb4-f4c204c1249a', 'sidem_花園百々人', 11);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e1219179-107b-49c9-acb4-f4c204c1249a', 'sc_郁田はるき', 8);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e1219179-107b-49c9-acb4-f4c204c1249a', 'sc_浅倉透', 6);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e1219179-107b-49c9-acb4-f4c204c1249a', 'sc_鈴木羽那', 6);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e1219179-107b-49c9-acb4-f4c204c1249a', 'sidem_葛之葉雨彦', 6);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e1219179-107b-49c9-acb4-f4c204c1249a', 'sidem_九十九一希', 5);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e1219179-107b-49c9-acb4-f4c204c1249a', 'sidem_葛之葉雨彦', 5);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e1219179-107b-49c9-acb4-f4c204c1249a', 'gakuen_姫崎莉波', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e1219179-107b-49c9-acb4-f4c204c1249a', 'gakuen_花海佑芽', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e1219179-107b-49c9-acb4-f4c204c1249a', 'sidem_柏木翼', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e1219179-107b-49c9-acb4-f4c204c1249a', 'cg_依田芳乃', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e1219179-107b-49c9-acb4-f4c204c1249a', 'ml_箱崎星梨花', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e1219179-107b-49c9-acb4-f4c204c1249a', 'sc_大崎甜花', 3);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e1219179-107b-49c9-acb4-f4c204c1249a', 'sc_幽谷霧子', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e1219179-107b-49c9-acb4-f4c204c1249a', '765as_水瀬伊織', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e1219179-107b-49c9-acb4-f4c204c1249a', '876_水谷絵理', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e1219179-107b-49c9-acb4-f4c204c1249a', 'cg_佐々木千枝', 2);
@@ -21968,7 +22003,6 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e1219
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e1219179-107b-49c9-acb4-f4c204c1249a', 'gakuen_藤田ことね', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e1219179-107b-49c9-acb4-f4c204c1249a', 'ml_伴田路子', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e1219179-107b-49c9-acb4-f4c204c1249a', 'ml_北沢志保', 2);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e1219179-107b-49c9-acb4-f4c204c1249a', 'sc_幽谷霧子', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e1219179-107b-49c9-acb4-f4c204c1249a', 'sidem_岡村直央', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e1219179-107b-49c9-acb4-f4c204c1249a', '765as_菊地真', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e1219179-107b-49c9-acb4-f4c204c1249a', '876_上水流宇宙', 1);
@@ -21982,6 +22016,7 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e1219
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e1219179-107b-49c9-acb4-f4c204c1249a', 'sidem_天道輝', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e1219179-107b-49c9-acb4-f4c204c1249a', 'sidem_握野英雄', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e1219179-107b-49c9-acb4-f4c204c1249a', 'sidem_木村龍', 1);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e1219179-107b-49c9-acb4-f4c204c1249a', 'sidem_東雲荘一郎', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e1219179-107b-49c9-acb4-f4c204c1249a', 'sidem_都築圭', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e1c9174c-e43a-443b-abfb-99b4f4c9346c', 'sc_チョコデートサンデー', 39);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e1c9174c-e43a-443b-abfb-99b4f4c9346c', 'cg_恋のhamburg', 27);
@@ -22011,7 +22046,7 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e1c91
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e1c9174c-e43a-443b-abfb-99b4f4c9346c', 'ml_月曜日のクリームソーダ', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e1c9174c-e43a-443b-abfb-99b4f4c9346c', 'sidem_heartmade_cookies', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e1c9174c-e43a-443b-abfb-99b4f4c9346c', 'sidem_我が混沌のサバトマリアージュ', 1);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e2ea3598-8dd2-4562-bc3b-070738641644', 'sidem_花園百々人', 15);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e2ea3598-8dd2-4562-bc3b-070738641644', 'sidem_花園百々人', 16);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e2ea3598-8dd2-4562-bc3b-070738641644', 'gakuen_秦谷美鈴', 5);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e2ea3598-8dd2-4562-bc3b-070738641644', 'sidem_舞田類', 5);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e2ea3598-8dd2-4562-bc3b-070738641644', 'sidem_蒼井享介', 5);
@@ -22034,10 +22069,10 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e45e6
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e45e64a0-609e-4adb-801c-e0e92c580098', 'sidem_舞田類', 5);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e45e64a0-609e-4adb-801c-e0e92c580098', 'sidem_華村翔真', 5);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e45e64a0-609e-4adb-801c-e0e92c580098', '765as_菊地真', 4);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e45e64a0-609e-4adb-801c-e0e92c580098', 'sc_斑鳩ルカ', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e45e64a0-609e-4adb-801c-e0e92c580098', 'sidem_水嶋咲', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e45e64a0-609e-4adb-801c-e0e92c580098', 'gakuen_雨夜燕', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e45e64a0-609e-4adb-801c-e0e92c580098', 'ml_田中琴葉', 3);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e45e64a0-609e-4adb-801c-e0e92c580098', 'sc_斑鳩ルカ', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e45e64a0-609e-4adb-801c-e0e92c580098', 'cg_井村雪菜', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e45e64a0-609e-4adb-801c-e0e92c580098', 'cg_佐久間まゆ', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e45e64a0-609e-4adb-801c-e0e92c580098', 'sc_桑山千雪', 2);
@@ -22073,6 +22108,7 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e53f4
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e53f4106-6b9a-4aa0-9817-10e16cd76dc6', 'sc_三峰結華', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e53f4106-6b9a-4aa0-9817-10e16cd76dc6', 'sc_大崎甜花', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e53f4106-6b9a-4aa0-9817-10e16cd76dc6', 'sidem_九十九一希', 1);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e53f4106-6b9a-4aa0-9817-10e16cd76dc6', 'sidem_柏木翼', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e53f4106-6b9a-4aa0-9817-10e16cd76dc6', 'sidem_蒼井享介', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e53f4106-6b9a-4aa0-9817-10e16cd76dc6', 'sidem_蒼井悠介', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('e58a5bf6-d61f-4363-a8be-b61a8790c669', 'sc_泡沫に染まる', 20);
@@ -22331,10 +22367,10 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('ea8b2
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('ea8b2ef4-1be3-4c6a-a467-968789a5d7af', 'sidem_九十九一希', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('ee6b5bf3-d6d4-438e-996d-bf1d4ad8926c', 'sidem_組曲_-to_all_ages_concerto-', 23);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('ee6b5bf3-d6d4-438e-996d-bf1d4ad8926c', 'sidem_eterniteen_age', 16);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('ee6b5bf3-d6d4-438e-996d-bf1d4ad8926c', 'sidem_ミュージアムジカ', 6);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('ee6b5bf3-d6d4-438e-996d-bf1d4ad8926c', 'sidem_infinite_octave', 5);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('ee6b5bf3-d6d4-438e-996d-bf1d4ad8926c', 'sidem_アニマフォルトゥナ', 5);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('ee6b5bf3-d6d4-438e-996d-bf1d4ad8926c', 'sidem_スリーブレス', 5);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('ee6b5bf3-d6d4-438e-996d-bf1d4ad8926c', 'sidem_ミュージアムジカ', 5);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('ee6b5bf3-d6d4-438e-996d-bf1d4ad8926c', 'sidem_冬の日のエトランゼ', 5);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('ee6b5bf3-d6d4-438e-996d-bf1d4ad8926c', 'sidem_starting', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('ee6b5bf3-d6d4-438e-996d-bf1d4ad8926c', 'sidem_take_a_stump', 4);
@@ -22344,6 +22380,7 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('ee6b5
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('ee6b5bf3-d6d4-438e-996d-bf1d4ad8926c', 'sidem_mermaid_fermata', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('ee6b5bf3-d6d4-438e-996d-bf1d4ad8926c', 'sidem_symphonic_brave', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('ee6b5bf3-d6d4-438e-996d-bf1d4ad8926c', 'sidem_いつかのトライアングル', 3);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('ee6b5bf3-d6d4-438e-996d-bf1d4ad8926c', 'sidem_moon_nightのせいにして', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('ee6b5bf3-d6d4-438e-996d-bf1d4ad8926c', 'sidem_permafrost', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('ee6b5bf3-d6d4-438e-996d-bf1d4ad8926c', 'sidem_present_for_you_a_day_in_the_café', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('ee6b5bf3-d6d4-438e-996d-bf1d4ad8926c', 'sidem_reversed_masquerade', 2);
@@ -22363,7 +22400,6 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('ee6b5
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('ee6b5bf3-d6d4-438e-996d-bf1d4ad8926c', 'sidem_hundreds_color', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('ee6b5bf3-d6d4-438e-996d-bf1d4ad8926c', 'sidem_joyful_heart_maker', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('ee6b5bf3-d6d4-438e-996d-bf1d4ad8926c', 'sidem_magic_of_princess', 1);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('ee6b5bf3-d6d4-438e-996d-bf1d4ad8926c', 'sidem_moon_nightのせいにして', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('ee6b5bf3-d6d4-438e-996d-bf1d4ad8926c', 'sidem_ring_ding_wrong', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('ee6b5bf3-d6d4-438e-996d-bf1d4ad8926c', 'sidem_sign_of_hope', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('ee6b5bf3-d6d4-438e-996d-bf1d4ad8926c', 'sidem_star_over_star', 1);
@@ -22389,20 +22425,20 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('eed26
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('eed26f6f-915c-46bd-a014-cfcdb3160615', 'unit_アルストロメリア', 33);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('eed26f6f-915c-46bd-a014-cfcdb3160615', 'w', 26);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('eed26f6f-915c-46bd-a014-cfcdb3160615', 'リコッタ', 21);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('eed26f6f-915c-46bd-a014-cfcdb3160615', 'unit_ストレイライト', 13);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('eed26f6f-915c-46bd-a014-cfcdb3160615', 'unit_ストレイライト', 14);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('eed26f6f-915c-46bd-a014-cfcdb3160615', 'the虎牙道', 10);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('eed26f6f-915c-46bd-a014-cfcdb3160615', 'miroir', 9);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('eed26f6f-915c-46bd-a014-cfcdb3160615', 'the虎牙道', 9);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('eed26f6f-915c-46bd-a014-cfcdb3160615', 'sem', 5);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('eed26f6f-915c-46bd-a014-cfcdb3160615', 'frame', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('eed26f6f-915c-46bd-a014-cfcdb3160615', '放課後クライマックスガールズ', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('eed26f6f-915c-46bd-a014-cfcdb3160615', 'clover', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('eed26f6f-915c-46bd-a014-cfcdb3160615', 'unit_café_parade', 3);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('eed26f6f-915c-46bd-a014-cfcdb3160615', 'unit_reiris', 2);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('eed26f6f-915c-46bd-a014-cfcdb3160615', 'unit_reiris', 3);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('eed26f6f-915c-46bd-a014-cfcdb3160615', 'unit_アンティーカ', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('eed26f6f-915c-46bd-a014-cfcdb3160615', 'もふもふえん', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('eed26f6f-915c-46bd-a014-cfcdb3160615', '竜宮小町', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('eed26f6f-915c-46bd-a014-cfcdb3160615', '4luxury', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('eed26f6f-915c-46bd-a014-cfcdb3160615', 'escape', 1);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('eed26f6f-915c-46bd-a014-cfcdb3160615', 'unit_アンティーカ', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('eed26f6f-915c-46bd-a014-cfcdb3160615', 'unit_イルミネーションスターズ', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('eed26f6f-915c-46bd-a014-cfcdb3160615', 'ファミリアツイン', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('ef16093e-325e-4be6-a53f-0ba0090f31de', 'sc_斑鳩ルカ', 18);
@@ -22414,9 +22450,9 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('efdb6
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('efdb6153-a6c0-45df-b0b2-b0dbd35d7d17', 'sc_小宮果穂', 16);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('efdb6153-a6c0-45df-b0b2-b0dbd35d7d17', 'sc_福丸小糸', 8);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('efdb6153-a6c0-45df-b0b2-b0dbd35d7d17', '765as_高槻やよい', 4);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('efdb6153-a6c0-45df-b0b2-b0dbd35d7d17', 'sc_芹沢あさひ', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('efdb6153-a6c0-45df-b0b2-b0dbd35d7d17', 'cg_龍崎薫', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('efdb6153-a6c0-45df-b0b2-b0dbd35d7d17', 'ml_中谷育', 3);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('efdb6153-a6c0-45df-b0b2-b0dbd35d7d17', 'sc_芹沢あさひ', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('efdb6153-a6c0-45df-b0b2-b0dbd35d7d17', 'cg_一ノ瀬志希', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('efdb6153-a6c0-45df-b0b2-b0dbd35d7d17', 'cg_今井加奈', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('efdb6153-a6c0-45df-b0b2-b0dbd35d7d17', 'cg_夢見りあむ', 2);
@@ -22427,23 +22463,25 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('efdb6
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('efdb6153-a6c0-45df-b0b2-b0dbd35d7d17', 'ml_伴田路子', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('efdb6153-a6c0-45df-b0b2-b0dbd35d7d17', 'ml_矢吹可奈', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('efdb6153-a6c0-45df-b0b2-b0dbd35d7d17', 'sidem_ピエール', 1);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('efdb6153-a6c0-45df-b0b2-b0dbd35d7d17', 'sidem_伊瀬谷四季', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('efdb6153-a6c0-45df-b0b2-b0dbd35d7d17', 'sidem_渡辺みのり', 1);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('efdb6153-a6c0-45df-b0b2-b0dbd35d7d17', 'sidem_秋山隼人', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('f0d838ce-6791-4d9c-8033-6a7947da2965', 'sc_郁田はるき', 35);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('f0d838ce-6791-4d9c-8033-6a7947da2965', 'ml_伴田路子', 26);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('f0d838ce-6791-4d9c-8033-6a7947da2965', 'sidem_花園百々人', 20);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('f0d838ce-6791-4d9c-8033-6a7947da2965', 'sidem_花園百々人', 21);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('f0d838ce-6791-4d9c-8033-6a7947da2965', 'cg_古澤頼子', 10);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('f0d838ce-6791-4d9c-8033-6a7947da2965', 'sc_幽谷霧子', 9);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('f0d838ce-6791-4d9c-8033-6a7947da2965', 'sc_幽谷霧子', 10);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('f0d838ce-6791-4d9c-8033-6a7947da2965', 'sidem_神楽麗', 6);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('f0d838ce-6791-4d9c-8033-6a7947da2965', 'cg_成宮由愛', 5);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('f0d838ce-6791-4d9c-8033-6a7947da2965', 'gakuen_篠澤広', 4);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('f0d838ce-6791-4d9c-8033-6a7947da2965', 'gakuen_篠澤広', 5);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('f0d838ce-6791-4d9c-8033-6a7947da2965', 'sidem_桜庭薫', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('f0d838ce-6791-4d9c-8033-6a7947da2965', 'cg_吉岡沙紀', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('f0d838ce-6791-4d9c-8033-6a7947da2965', 'sc_福丸小糸', 3);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('f0d838ce-6791-4d9c-8033-6a7947da2965', 'sidem_九十九一希', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('f0d838ce-6791-4d9c-8033-6a7947da2965', 'sidem_華村翔真', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('f0d838ce-6791-4d9c-8033-6a7947da2965', 'cg_白雪千夜', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('f0d838ce-6791-4d9c-8033-6a7947da2965', 'gakuen_倉本千奈', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('f0d838ce-6791-4d9c-8033-6a7947da2965', 'ml_最上静香', 2);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('f0d838ce-6791-4d9c-8033-6a7947da2965', 'sidem_九十九一希', 2);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('f0d838ce-6791-4d9c-8033-6a7947da2965', 'cg_白菊ほたる', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('f0d838ce-6791-4d9c-8033-6a7947da2965', 'cg_神崎蘭子', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('f0d838ce-6791-4d9c-8033-6a7947da2965', 'cg_藤原肇', 1);
@@ -22716,6 +22754,7 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('f7f64
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('f7f64a60-bf8f-4990-9c7a-d84f6034f634', 'cg_速水奏', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('f7f64a60-bf8f-4990-9c7a-d84f6034f634', 'ml_エミリースチュアート', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('f7f64a60-bf8f-4990-9c7a-d84f6034f634', 'ml_北沢志保', 1);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('f7f64a60-bf8f-4990-9c7a-d84f6034f634', 'sidem_兜大吾', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('f7f64a60-bf8f-4990-9c7a-d84f6034f634', 'sidem_天ヶ瀬冬馬', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('f7f64a60-bf8f-4990-9c7a-d84f6034f634', 'sidem_渡辺みのり', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('f7f64a60-bf8f-4990-9c7a-d84f6034f634', 'sidem_紅井朱雀', 1);
@@ -22874,7 +22913,7 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('faad8
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('faad82d9-33d5-4479-946a-6d69b3ec2f72', 'sidem_花園百々人', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('fc085b1f-e426-4ae9-96dc-a10467250c1d', 'ml_episode_tiara', 5);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('fc085b1f-e426-4ae9-96dc-a10467250c1d', 'ml_prima_princess', 5);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('fc085b1f-e426-4ae9-96dc-a10467250c1d', '765as_乙女よ大志を抱け', 3);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('fc085b1f-e426-4ae9-96dc-a10467250c1d', '765as_乙女よ大志を抱け', 4);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('fc085b1f-e426-4ae9-96dc-a10467250c1d', 'ml_princess_be_ambitious', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('fc085b1f-e426-4ae9-96dc-a10467250c1d', 'sc_migratory_echoes', 3);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('fc085b1f-e426-4ae9-96dc-a10467250c1d', 'sidem_true_ends_tapestry', 3);
@@ -22886,7 +22925,7 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('fc085
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('fc085b1f-e426-4ae9-96dc-a10467250c1d', 'sc_poison_berry_daughters', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('fc085b1f-e426-4ae9-96dc-a10467250c1d', 'sidem_study_equal_magic', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('fc085b1f-e426-4ae9-96dc-a10467250c1d', 'sidem_tomorrow_diamond', 1);
-INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('fe0654a6-5a03-464f-aa4d-ed2f12a39113', 'sidem_花園百々人', 18);
+INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('fe0654a6-5a03-464f-aa4d-ed2f12a39113', 'sidem_花園百々人', 19);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('fe0654a6-5a03-464f-aa4d-ed2f12a39113', 'sidem_御手洗翔太', 13);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('fe0654a6-5a03-464f-aa4d-ed2f12a39113', 'sidem_蒼井享介', 13);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('fe0654a6-5a03-464f-aa4d-ed2f12a39113', 'sidem_天峰秀', 6);
@@ -23004,3 +23043,4249 @@ INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('ffd4f
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('ffd4f067-b097-4bcb-8445-195e4976ff43', 'sidem_牙崎漣', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('ffd4f067-b097-4bcb-8445-195e4976ff43', 'sidem_硲道夫', 1);
 INSERT INTO "poll_entries" ("poll_id", "entity_id", "vote_count") VALUES ('ffd4f067-b097-4bcb-8445-195e4976ff43', 'sidem_華村翔真', 1);
+
+-- articles: 記事 (用語辞典) の今の版 (書き手 edited_by は出さない。版の数と人数だけ) (518 行)
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', '17', '## 概要
+
+自分の年齢を「17歳」と言い張るアイドルに付けるタグ。
+
+## 付ける目安
+
+安部菜々が名乗る「永遠の17歳」から生まれた言葉。本人の言うとおりに受け止めるのがお約束。
+', 1, 1, 1, '2026-12-01 17:05:40');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', '961', '## 概要
+
+961プロダクションに関わるアイドルに付けるタグ。
+
+## 付ける目安
+
+961プロに所属している、または所属していたことがあるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:41');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'ab', '## 概要
+
+血液型がAB型のアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールの血液型がAB型のアイドル。
+', 1, 1, 1, '2026-12-01 17:05:36');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'not', '## 概要
+
+アイドル本人が演技を得意としているアイドルに付けるタグ。演じる声優（キャスト）の演技の話ではない、という断り書きが名前に付いている。
+
+## 付ける目安
+
+作中で、お芝居の実力や役への打ち込み方が描かれているアイドル。
+', 1, 1, 1, '2026-12-01 17:05:41');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44G-44Go44KB6auq', '## 概要
+
+髪をまとめた髪型のアイドルに付けるタグ。
+
+## 付ける目安
+
+公式のイラストなどで、そう分かるアイドル。衣装やカードによって違うときは、いつもの姿で判断する。
+', 1, 1, 1, '2026-12-01 17:05:36');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44G144Gf44GU5bqn', '## 概要
+
+星座がふたご座のアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールの誕生日から星座がふたご座になるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:34');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44G744GP44KN', '## 概要
+
+ほくろが印象的なアイドルに付けるタグ。
+
+## 付ける目安
+
+公式のイラストなどで、そう分かるアイドル。衣装やカードによって違うときは、いつもの姿で判断する。
+', 1, 1, 1, '2026-12-01 17:05:39');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44GE44Gm5bqn', '## 概要
+
+星座がいて座のアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールの誕生日から星座がいて座になるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:34');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44GG44GV44GO', '## 概要
+
+うさぎに縁のあるアイドルに付けるタグ。
+
+## 付ける目安
+
+うさぎが好き、うさぎをモチーフにした持ち物や衣装がある、うさぎを思わせるキャラクター性があるなど。どこにうさぎらしさがあるかは、アイドルの記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:05:20');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44GG44GZ44G744Gd', '## 概要
+
+体つきが「薄くて細い」アイドルに付けるタグ。
+
+## 由来
+
+肉付きが薄く、身体が細いキャラクターの体型を言い表すファンの言葉。厳密な決まりは無い。
+
+## 付ける目安
+
+公式のイラストなどで、細く華奢な体つきが印象的なアイドル。
+', 1, 1, 1, '2026-12-01 17:05:20');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44GG44Gp44KT', '## 概要
+
+うどんに縁のあるアイドルに付けるタグ。
+
+## 付ける目安
+
+うどんが好き、出身地の名物など。どんな縁かは、アイドルの記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:05:41');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44GK44GG44GX5bqn', '## 概要
+
+星座がおうし座のアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールの誕生日から星座がおうし座になるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:34');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44GK44GY44GE44Gh', '## 概要
+
+おじいちゃんに可愛がられて育った、おじいちゃんと仲のいいアイドルに付けるタグ。
+
+## 付ける目安
+
+作中の描写で、祖父との近しい関係が分かるアイドル。おばあちゃんとの関係なら[おばあちゃんっ子](idol_tag:tag_44GK44Gw44GC44Gh)を使う。
+', 1, 1, 1, '2026-12-01 17:05:41');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44GK44Gj44Go44KK', '## 概要
+
+のんびりと落ち着いた、おっとりしたアイドルに付けるタグ。
+
+## 付ける目安
+
+話し方やふるまいに、急がないやわらかさがあるアイドル。近いタグに[穏やか](idol_tag:tag_56mP44KE44GL)や[マイペース](idol_tag:tag_44Oe44Kk44Oa44O8)がある。
+', 1, 1, 1, '2026-12-01 17:05:42');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44GK44Gn44GT', '## 概要
+
+おでこを出した髪型が印象的なアイドルに付けるタグ。
+
+## 付ける目安
+
+公式のイラストなどで、そう分かるアイドル。衣装やカードによって違うときは、いつもの姿で判断する。
+', 1, 1, 1, '2026-12-01 17:05:39');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44GK44Go44KB5bqn', '## 概要
+
+星座がおとめ座のアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールの誕生日から星座がおとめ座になるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:34');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44GK44Gw44GC44Gh', '## 概要
+
+おばあちゃんに可愛がられて育った、おばあちゃんと仲のいいアイドルに付けるタグ。
+
+## 付ける目安
+
+作中の描写で、祖母との近しい関係が分かるアイドル。おじいちゃんとの関係なら[おじいちゃんっ子](idol_tag:tag_44GK44GY44GE44Gh)を使う。
+', 1, 1, 1, '2026-12-01 17:05:41');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44GK44Gy44Gk44GY', '## 概要
+
+星座がおひつじ座のアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールの誕生日から星座がおひつじ座になるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:34');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44GK44Gy44KB44Gh', '## 概要
+
+四条貴音の呼び名「お姫ちん」に関わるタグ。
+
+## 付ける目安
+
+双海亜美・双海真美が四条貴音をこう呼ぶ。呼び名で探したいときに使う。
+', 1, 1, 1, '2026-12-01 17:05:42');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44GK56yR44GE5aW9', '## 概要
+
+お笑いが好きなアイドルに付けるタグ。
+
+## 付ける目安
+
+漫才やコントが好き、自分でもネタを考えるなどの描写があるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:42');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44GK5Zuj5a2Q44OY', '## 概要
+
+髪をお団子にまとめた髪型のアイドルに付けるタグ。
+
+## 付ける目安
+
+公式のイラストなどで、そう分かるアイドル。衣装やカードによって違うときは、いつもの姿で判断する。
+', 1, 1, 1, '2026-12-01 17:05:36');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44GK5aeJ44GV44KT', '## 概要
+
+周りから頼られる、お姉さんらしいアイドルに付けるタグ。
+
+## 付ける目安
+
+年齢に限らず、面倒見のよさや包容力など、お姉さんらしさを感じるアイドル。年齢で探すなら[大人](idol_tag:tag_5aSn5Lq6)もある。
+', 1, 1, 1, '2026-12-01 17:05:20');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44GK5aer5qeY', '## 概要
+
+お姫様のようなアイドルに付けるタグ。
+
+## 付ける目安
+
+お姫様らしいふるまいや装い、またはお姫様に憧れる描写があるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:42');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44GK5ayi5qeY', '## 概要
+
+お嬢様のアイドルに付けるタグ。
+
+## 付ける目安
+
+家柄や育ち、言葉づかいやふるまいにお嬢様らしさがあるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:20');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44GK5ayi5qeY77yf', '## 概要
+
+お嬢様らしい言動をしながら、本当にお嬢様なのかには疑問符が付くアイドルに付けるタグ。
+
+## 付ける目安
+
+お嬢様と言い切れる場合は[お嬢様](idol_tag:tag_44GK5ayi5qeY)を使う。どこに疑問符が付くのかは、アイドルの記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:05:42');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44GK5pel44GV44G-', '## 概要
+
+お日さまのように明るいアイドル、またはお日さまに縁のあるアイドルに付けるタグ。
+
+## 付ける目安
+
+周りを照らすような明るさが魅力のアイドルや、太陽のモチーフがあるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:43');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44GK5pi85a-d5aW9', '## 概要
+
+お昼寝が好きなアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールや作中の描写で、昼寝が好きだと分かるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:43');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44GK5q-N44GV44KT', '## 概要
+
+お母さんのように面倒見がいい、またはお母さんであるアイドルに付けるタグ。
+
+## 付ける目安
+
+周りを世話するふるまいがお母さんらしいアイドル。近いタグに[世話焼き](idol_tag:tag_5LiW6Kmx54S844GN)や[ママ](idol_tag:tag_44Oe44Oe)がある。
+', 1, 1, 1, '2026-12-01 17:05:43');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44GK6I-T5a2Q5L2c', '## 概要
+
+お菓子作りを趣味にしているアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールや作中の描写で、お菓子を作るのが好きだと分かるアイドル。料理全般なら[料理が得意](idol_tag:tag_5paZ55CG44GM5b6X)、食べるほうなら[甘いもの好き](idol_tag:tag_55SY44GE44KC44Gu)もある。
+', 1, 1, 1, '2026-12-01 17:05:20');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44GK6Iy255uu', '## 概要
+
+ちょっといたずらっぽく、愛嬌のあるアイドルに付けるタグ。
+
+## 付ける目安
+
+茶目っ気のあるふるまいが魅力のアイドル。近いタグに[イタズラ](idol_tag:tag_44Kk44K_44K644Op)がある。
+', 1, 1, 1, '2026-12-01 17:05:43');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44GK6YWS5aW944GN', '## 概要
+
+お酒が好きなアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールや作中の描写で、お酒を好んで飲むと分かる成人のアイドル。
+', 1, 1, 1, '2026-12-01 17:05:43');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44GL44Gj44GT44GE', '## 概要
+
+かっこいいアイドルに付けるタグ。
+
+## 付ける目安
+
+感じ方のタグなので、自分がかっこいいと思えば付けてよい。
+', 1, 1, 1, '2026-12-01 17:05:43');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44GL44Gr5bqn', '## 概要
+
+星座がかに座のアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールの誕生日から星座がかに座になるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:35');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44GL44KP44GE44GE', '## 概要
+
+かわいいアイドルに付けるタグ。
+
+## 付ける目安
+
+感じ方のタグなので、自分がかわいいと思えば付けてよい。
+', 1, 1, 1, '2026-12-01 17:05:43');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44GM44KT44Gw44KK', '## 概要
+
+いつも一生懸命にがんばるアイドルに付けるタグ。
+
+## 付ける目安
+
+目標に向かってこつこつと努力する姿が描かれているアイドル。近いタグに[努力家](idol_tag:tag_5Yqq5Yqb5a62)がある。
+', 1, 1, 1, '2026-12-01 17:05:43');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44GP44Gb44Gj5q-b', '## 概要
+
+くせのある髪が印象的なアイドルに付けるタグ。
+
+## 付ける目安
+
+公式のイラストなどで、そう分かるアイドル。衣装やカードによって違うときは、いつもの姿で判断する。
+', 1, 1, 1, '2026-12-01 17:05:36');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44GQ44O844Gf44KJ', '## 概要
+
+だらけるのが好きな、ぐーたらなアイドルに付けるタグ。
+
+## 付ける目安
+
+面倒くさがりだったり、のんびり過ごすのが好きだったりする描写があるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:43');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44GX44GX5bqn', '## 概要
+
+星座がしし座のアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールの誕生日から星座がしし座になるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:35');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44Gf44G244KT6Iq4', '## 概要
+
+名前が本名ではなく、芸名なのではと思われるアイドルに付けるタグ。
+
+## 付ける目安
+
+作中の描写や名前の響きから、芸名らしいと感じるアイドル。公式に芸名と明かされている場合は、そのことをアイドルの記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:05:21');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44Gm44KT44Gz44KT', '## 概要
+
+星座がてんびん座のアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールの誕生日から星座がてんびん座になるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:35');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44Gn44G444G444Cc', '## 概要
+
+「でへへ〜」という照れ笑いが印象的なアイドルに付けるタグ。
+
+## 付ける目安
+
+照れたときや褒められたときに、この笑い方をする描写があるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:43');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44Gn44GZ44KP', '## 概要
+
+語尾に「ですわ」を付けて話すアイドルに付けるタグ。
+
+## 付ける目安
+
+お嬢様言葉の「〜ですわ」で話すアイドル。近いタグに[お嬢様](idol_tag:tag_44GK5ayi5qeY)がある。
+', 1, 1, 1, '2026-12-01 17:05:44');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44Gy44Go44Gk57ib', '## 概要
+
+髪を一つに縛った髪型のアイドルに付けるタグ。
+
+## 付ける目安
+
+公式のイラストなどで、そう分かるアイドル。衣装やカードによって違うときは、いつもの姿で判断する。
+', 1, 1, 1, '2026-12-01 17:05:36');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44K044K344OD44Kv', '## 概要
+
+ゴシックやゴシック・ロリータの装いが印象的なアイドルに付けるタグ。
+
+## 付ける目安
+
+普段着や衣装、好みにゴシックな雰囲気があるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:44');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44K144Kk44OJ44OG', '## 概要
+
+髪を横で一つに結んだ髪型のアイドルに付けるタグ。
+
+## 付ける目安
+
+公式のイラストなどで、そう分かるアイドル。衣装やカードによって違うときは、いつもの姿で判断する。
+', 1, 1, 1, '2026-12-01 17:05:36');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44K144O844OV44Kj', '## 概要
+
+サーフィンに縁のあるアイドルに付けるタグ。
+
+## 付ける目安
+
+サーフィンが趣味・特技など。
+', 1, 1, 1, '2026-12-01 17:05:44');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44K144OD44Kr44O8', '## 概要
+
+サッカーに縁のあるアイドルに付けるタグ。
+
+## 付ける目安
+
+サッカーが好き、プレーしていたなど。
+', 1, 1, 1, '2026-12-01 17:05:44');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44K344Oj44Kk', '## 概要
+
+恥ずかしがり屋のアイドルに付けるタグ。
+
+## 付ける目安
+
+人前で照れたり、緊張したりする描写があるアイドル。近いタグに[引っ込み思案](idol_tag:tag_5byV44Gj6L6844G_)がある。
+', 1, 1, 1, '2026-12-01 17:05:44');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44K344On44O844OI', '## 概要
+
+短い髪のアイドルに付けるタグ。
+
+## 付ける目安
+
+公式のイラストなどで、そう分かるアイドル。衣装やカードによって違うときは、いつもの姿で判断する。
+', 1, 1, 1, '2026-12-01 17:05:36');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44K544Kk44O844OE', '## 概要
+
+スイーツが好きなアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールや作中の描写で、お菓子やデザートが好きだと分かるアイドル。同じ意味のタグに[甘いもの好き](idol_tag:tag_55SY44GE44KC44Gu)がある。
+', 1, 1, 1, '2026-12-01 17:05:45');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44K544Kr44Km44OI', '## 概要
+
+スカウトされてアイドルになったアイドルに付けるタグ。
+
+## 付ける目安
+
+プロデューサーなどに声をかけられて事務所に入った描写があるアイドル。オーディションから入ったアイドルには[オーディション](idol_tag:tag_44Kq44O844OH44Kj)を使う。
+', 1, 1, 1, '2026-12-01 17:05:45');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44K544OI44Kk44OD', '## 概要
+
+自分に厳しく、努力を重ねるストイックなアイドルに付けるタグ。
+
+## 付ける目安
+
+目標のために練習や節制を欠かさない描写があるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:22');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44K544Od44O844OE', '## 概要
+
+スポーツに縁のあるアイドルに付けるタグ。
+
+## 付ける目安
+
+スポーツが趣味・特技、部活での経験があるなどのアイドル。何のスポーツかは、アイドルの記事に書き足すとよい。体を動かすことが見せ場につながるアイドルには[ダンス・アクション得意](idol_tag:tag_44OA44Oz44K544O7)もある。
+', 1, 1, 1, '2026-12-01 17:05:22');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44K744Kv44K344O8', '## 概要
+
+大人っぽい色気が魅力のアイドルに付けるタグ。
+
+## 付ける目安
+
+装いやふるまい、歌い方に色気を感じるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:22');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44K744Kv44OB44O8', '## 概要
+
+「セクシー」をくだけて言った言葉。くだけた言い方で色気を語りたくなるアイドルに付けるタグ。
+
+## 付ける目安
+
+大人っぽさや色気を、少しおどけて表したいアイドル。近いタグに[セクシー](idol_tag:tag_44K744Kv44K344O8)がある。
+', 1, 1, 1, '2026-12-01 17:05:45');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44K744O844OW44GX', '## 概要
+
+「セーブしよう！！」という掛け声に関わるタグ。
+
+## 由来
+
+『アイドルマスター ディアリースターズ』で、日高愛がゲームの記録をするときに叫ぶ声から来ている。声の大きさで知られる、元気いっぱいの掛け声。
+
+## 付ける目安
+
+ゲームの記録（セーブ）にまつわる掛け声で探したいときに使う。
+', 1, 1, 1, '2026-12-01 17:16:21');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44K744Os44OW', '## 概要
+
+裕福で華やかな暮らしぶりのアイドルに付けるタグ。
+
+## 付ける目安
+
+家柄や暮らしぶりに、セレブらしさが描かれているアイドル。近いタグに[お嬢様](idol_tag:tag_44GK5ayi5qeY)がある。
+', 1, 1, 1, '2026-12-01 17:05:45');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44KA44GN44KA44GN', '## 概要
+
+七草にちかの「ムキムキにちか」に関わるタグ。
+
+## 由来
+
+シャイニーカラーズの七草にちかのストーリーで、にちかが体を鍛えることに打ち込む場面から生まれた言葉。
+
+## 付ける目安
+
+呼び名で探したいときに使う。
+', 1, 1, 1, '2026-12-01 17:16:21');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44KC44Go44KC44Go', '## 概要
+
+アイドルになる前から楽器を演奏していたアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールや作中の描写で、楽器の経験があると分かるアイドル。曲を作るアイドルには[作曲](idol_tag:tag_5L2c5puy)もある。
+', 1, 1, 1, '2026-12-01 17:05:21');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44KE44GO5bqn', '## 概要
+
+星座がやぎ座のアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールの誕生日から星座がやぎ座になるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:35');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44KG44KL44G144KP', '## 概要
+
+ゆるくてふわふわした雰囲気のアイドルに付けるタグ。
+
+## 付ける目安
+
+話し方やふるまい、装いにやわらかさがあるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:45');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44KK44KT44GU', '## 概要
+
+りんごに縁のあるアイドルに付けるタグ。
+
+## 付ける目安
+
+りんごが好き、出身地の名産、持ち物や衣装のモチーフなど。どこにりんごの縁があるかは、アイドルの記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:05:21');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44K_44Os55uu', '## 概要
+
+目尻が下がったタレ目のアイドルに付けるタグ。
+
+## 付ける目安
+
+公式のイラストなどで、そう分かるアイドル。衣装やカードによって違うときは、いつもの姿で判断する。
+', 1, 1, 1, '2026-12-01 17:05:38');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44Ki44Kk44K55aW9', '## 概要
+
+アイスが好きなアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールや作中の描写で、アイスが好きだと分かるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:46');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44Ki44Kk44OJ44Or', '## 概要
+
+アイドルが好きなアイドルに付けるタグ。
+
+## 付ける目安
+
+ほかのアイドルのファンである描写や、アイドルへの強い憧れがあるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:21');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44Ki44Kk44OJ44Or-2', '## 概要
+
+プロデューサーと出会う前にも、アイドルとして活動した経験があるアイドルに付けるタグ。
+
+## 付ける目安
+
+前の事務所やグループでアイドルをしていた描写があるアイドル。アイドル以外の仕事から来たアイドルには[他の職種から転向](idol_tag:tag_5LuW44Gu6IG356iu)を使う。
+', 1, 1, 1, '2026-12-01 17:05:21');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44Ki44OA44Or44OG', '## 概要
+
+大人の魅力があふれるアイドルに付けるタグ。
+
+## 付ける目安
+
+落ち着きや色気など、大人らしい魅力を感じるアイドル。近いタグに[セクシー](idol_tag:tag_44K744Kv44K344O8)や[大人](idol_tag:tag_5aSn5Lq6)がある。
+', 1, 1, 1, '2026-12-01 17:05:46');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44Ki44OL44Oh5ryr', '## 概要
+
+アニメや漫画が好きなアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールや作中の描写で、アニメや漫画を好んでいると分かるアイドル。近いタグに[オタク](idol_tag:tag_44Kq44K_44Kv)や[ゲーム好き](idol_tag:tag_44Ky44O844Og5aW9)がある。
+', 1, 1, 1, '2026-12-01 17:05:21');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44Ki44Ob5q-b', '## 概要
+
+頭の上でぴょんと跳ねた毛（アホ毛）があるアイドルに付けるタグ。
+
+## 付ける目安
+
+公式のイラストなどで、そう分かるアイドル。衣装やカードによって違うときは、いつもの姿で判断する。
+', 1, 1, 1, '2026-12-01 17:05:38');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44Kk44K_44K644Op', '## 概要
+
+いたずら好きのアイドルに付けるタグ。
+
+## 付ける目安
+
+周りにいたずらを仕掛ける描写があるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:46');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44Kk44Ku44Oq44K5', '## 概要
+
+イギリスで生まれ育った、またはイギリスにルーツのあるアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールの出身地がイギリスのアイドル。海外出身のアイドル全体には[海外出身](idol_tag:tag_5rW35aSW5Ye66Lqr)もある。
+', 1, 1, 1, '2026-12-01 17:05:28');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44Kk44Op44K544OI', '## 概要
+
+イラストや絵画など、アートの趣味や特技があるアイドルに付けるタグ。
+
+## 付ける目安
+
+絵を描く、作品をつくるなどの描写があるアイドル。手芸なら[ハンドメイド](idol_tag:tag_44OP44Oz44OJ44Oh)、写真なら[カメラ](idol_tag:tag_44Kr44Oh44Op)もある。
+', 1, 1, 1, '2026-12-01 17:05:21');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44Km44Or44OV44Kr', '## 概要
+
+襟足を長く残し、上を段にしたウルフカットのアイドルに付けるタグ。
+
+## 付ける目安
+
+公式のイラストなどで、そう分かるアイドル。衣装やカードによって違うときは、いつもの姿で判断する。
+', 1, 1, 1, '2026-12-01 17:05:36');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44Ko44OT', '## 概要
+
+エビに縁のあるアイドルに付けるタグ。主に、シンデレラガールズの関裕美に付けられている。
+
+## 由来
+
+ゲームのストーリーで、裕美がお店で料理を頼む場面に「私は、エビね。」というセリフがある。このひと言が印象に残り、裕美とエビが結びつけて語られるようになった。
+
+## 付ける目安
+
+エビにまつわるセリフやネタ、縁があるアイドル。どんな縁かは、アイドルの記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:19:24');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44Kq44K_44Kv', '## 概要
+
+何かに深くのめり込んでいる、オタク気質のアイドルに付けるタグ。
+
+## 付ける目安
+
+好きなものへの熱量や知識の深さが描かれているアイドル。何のオタクかはアイドルの記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:05:21');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44Kq44O844OH44Kj', '## 概要
+
+オーディションを受けてアイドルになったアイドルに付けるタグ。
+
+## 付ける目安
+
+オーディションを経て事務所に入った描写があるアイドル。声をかけられて入ったアイドルには[スカウト](idol_tag:tag_44K544Kr44Km44OI)を使う。
+', 1, 1, 1, '2026-12-01 17:05:46');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44Kq44OD44OJ44Ki', '## 概要
+
+左右の目の色が違うアイドルに付けるタグ。
+
+## 付ける目安
+
+公式のイラストなどで、そう分かるアイドル。衣装やカードによって違うときは、いつもの姿で判断する。
+', 1, 1, 1, '2026-12-01 17:05:39');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44Kq44Os44Gj5aiY', '## 概要
+
+自分のことを「オレ」と呼ぶアイドルに付けるタグ。
+
+## 付ける目安
+
+一人称が「オレ」のアイドル。「ボク」なら[ボクっ子](idol_tag:tag_44Oc44Kv44Gj5a2Q)を使う。
+', 1, 1, 1, '2026-12-01 17:05:46');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44Kr44Oh44Op', '## 概要
+
+カメラや写真が好きなアイドルに付けるタグ。
+
+## 付ける目安
+
+写真を撮るのが趣味、カメラを持ち歩くなどの描写があるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:21');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44Kr44Oq44K544Oe', '## 概要
+
+人を惹きつけるカリスマ性のあるアイドルに付けるタグ。
+
+## 付ける目安
+
+周りがついていきたくなるような存在感が描かれているアイドル。
+', 1, 1, 1, '2026-12-01 17:05:47');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44Kr44Os44O8', '## 概要
+
+カレーに縁のあるアイドルに付けるタグ。
+
+## 付ける目安
+
+カレーが好き、作るのが得意など。
+', 1, 1, 1, '2026-12-01 17:05:47');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44Ku44K_44O8', '## 概要
+
+ギターを弾くアイドルに付けるタグ。
+
+## 付ける目安
+
+ギターの演奏が趣味・特技のアイドル。近いタグに[もともと楽器経験者](idol_tag:tag_44KC44Go44KC44Go)や[楽器](idol_tag:tag_5qW95Zmo)がある。
+', 1, 1, 1, '2026-12-01 17:05:47');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44Ku44Oj44Or', '## 概要
+
+ギャルのアイドルに付けるタグ。
+
+## 付ける目安
+
+装いや言葉づかい、ノリにギャルらしさがあるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:21');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44Kv44O844Or', '## 概要
+
+クールな魅力のアイドルに付けるタグ。
+
+## 付ける目安
+
+落ち着いた態度や、感情をあまり表に出さないふるまいに魅力があるアイドル。ブランドの属性の意味で使うかどうかは、まだ決まっていない。近いタグに[ポーカーフェイス](idol_tag:tag_44Od44O844Kr44O8)がある。
+', 1, 1, 1, '2026-12-01 17:05:22');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44Ky44O844Og5aW9', '## 概要
+
+ゲームが好きなアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールや作中の描写で、ゲームを好んで遊んでいると分かるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:22');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44Kz44Ot44OD44Kx', '## 概要
+
+コロッケに縁のあるアイドルに付けるタグ。
+
+## 付ける目安
+
+コロッケが好き、実家やゆかりの店の名物など。どんな縁かは、アイドルの記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:05:47');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44Kz44Oz44K344Ol', '## 概要
+
+家庭用ゲーム機の作品から登場したアイドルに付けるタグ。
+
+## 付ける目安
+
+家庭用ゲーム機の作品で初めて登場したアイドル。どの作品で登場したかは、アイドルの記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:05:47');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44OA44O844OE', '## 概要
+
+ダーツが趣味・特技のアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールや作中の描写で、ダーツをすると分かるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:48');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44OA44Oz44K544O7', '## 概要
+
+ダンスやアクションが得意なアイドルに付けるタグ。
+
+## 付ける目安
+
+ダンスの経験者、スポーツの経験者など、体の動きが見せ場になるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:23');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44OB44Oj44Kq4piG', '## 概要
+
+あいさつの「チャオ☆」が印象的なアイドルに付けるタグ。
+
+## 付ける目安
+
+伊集院北斗のあいさつとして知られる言葉。
+', 1, 1, 1, '2026-12-01 17:05:48');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44OE44Kk44Oz44OG', '## 概要
+
+髪を左右二つに結んだ髪型のアイドルに付けるタグ。
+
+## 付ける目安
+
+公式のイラストなどで、そう分かるアイドル。衣装やカードによって違うときは、いつもの姿で判断する。
+', 1, 1, 1, '2026-12-01 17:05:37');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44OE44OD44Kz44Of', '## 概要
+
+周りのボケに切れ味よくツッコむアイドルに付けるタグ。
+
+## 付ける目安
+
+ユニットや仲間内で、ツッコミ役を担う描写があるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:48');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44OE44Oq55uu', '## 概要
+
+目尻が上がったツリ目のアイドルに付けるタグ。
+
+## 付ける目安
+
+公式のイラストなどで、そう分かるアイドル。衣装やカードによって違うときは、いつもの姿で判断する。
+', 1, 1, 1, '2026-12-01 17:05:38');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44OE44Oz44OH44Os', '## 概要
+
+普段はそっけない態度を取りながら、ふとした場面で好意や優しさがのぞくアイドルに付けるタグ。
+
+## 付ける目安
+
+どの場面でそう感じたかは人によって違う。付けた理由をアイドルの記事に書き足してもらえると、初めて知る人の手がかりになる。
+', 1, 1, 1, '2026-12-01 17:05:23');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44OJ44K444Gj5a2Q', '## 概要
+
+よく転んだり失敗したりする、ドジなアイドルに付けるタグ。
+
+## 付ける目安
+
+失敗も含めて愛される描写があるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:48');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44ON44OD44OI44Ki', '## 概要
+
+インターネットでの配信などから活動を始めたアイドルに付けるタグ。
+
+## 付ける目安
+
+アイドルになる前、またはアイドルと並んで、ネットで発信していた描写があるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:48');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44OO44Oq44GM44GE', '## 概要
+
+ノリがよく、何にでも楽しく乗っかるアイドルに付けるタグ。
+
+## 付ける目安
+
+場を楽しく盛り上げる描写があるアイドル。近いタグに[盛り上げ上手](idol_tag:tag_55ub44KK5LiK44GS)がある。
+', 1, 1, 1, '2026-12-01 17:05:48');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44OP44O844OV', '## 概要
+
+ルーツに複数の国や地域を持つアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールや作中の描写で、そう分かるアイドル。海外で生まれ育ったアイドルには[海外出身](idol_tag:tag_5rW35aSW5Ye66Lqr)もある。
+', 1, 1, 1, '2026-12-01 17:05:23');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44OP44O844OV44K1', '## 概要
+
+髪の一部だけを横で結んだ髪型のアイドルに付けるタグ。
+
+## 付ける目安
+
+公式のイラストなどで、そう分かるアイドル。衣装やカードによって違うときは、いつもの姿で判断する。
+', 1, 1, 1, '2026-12-01 17:05:37');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44OP44O844OV44Ki', '## 概要
+
+上半分の髪を左右二つに結んだ髪型のアイドルに付けるタグ。
+
+## 付ける目安
+
+公式のイラストなどで、そう分かるアイドル。衣装やカードによって違うときは、いつもの姿で判断する。
+', 1, 1, 1, '2026-12-01 17:05:37');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44OP44O844OV44Ki-2', '## 概要
+
+上半分の髪だけを結んだ髪型のアイドルに付けるタグ。
+
+## 付ける目安
+
+公式のイラストなどで、そう分かるアイドル。衣装やカードによって違うときは、いつもの姿で判断する。
+', 1, 1, 1, '2026-12-01 17:05:37');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44OP44Oz44OJ44Oh', '## 概要
+
+手芸など、手づくりの趣味があるアイドルに付けるタグ。
+
+## 付ける目安
+
+裁縫・編み物・アクセサリーづくりなどの描写があるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:23');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44OQ44K544Kx', '## 概要
+
+バスケットボールに縁のあるアイドルに付けるタグ。
+
+## 付ける目安
+
+バスケットボールが趣味・特技である、または経験があるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:48');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44OQ44Kk44Kq44Oq', '## 概要
+
+バイオリンを演奏するアイドルに付けるタグ。
+
+## 付ける目安
+
+バイオリンの演奏が趣味・特技のアイドル。楽器の経験全般には[もともと楽器経験者](idol_tag:tag_44KC44Go44KC44Go)もある。
+', 1, 1, 1, '2026-12-01 17:05:49');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44OQ44Kk44Kv', '## 概要
+
+バイクに縁のあるアイドルに付けるタグ。
+
+## 付ける目安
+
+バイクに乗る、バイクが好きなどの描写があるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:50');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44OQ44OI44Oz44OI', '## 概要
+
+バトントワリングに縁のあるアイドルに付けるタグ。
+
+## 付ける目安
+
+バトントワリングが趣味・特技である、または経験があるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:48');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44OQ44Os44Ko', '## 概要
+
+バレエに縁のあるアイドルに付けるタグ。
+
+## 付ける目安
+
+バレエが趣味・特技である、または経験があるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:48');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44OS44O844Ot44O8', '## 概要
+
+ヒーローが好きなアイドルに付けるタグ。
+
+## 付ける目安
+
+特撮やヒーローものが好きな描写や、ヒーローへの憧れがあるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:23');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44OU44Ki44OO', '## 概要
+
+ピアノを演奏するアイドルに付けるタグ。
+
+## 付ける目安
+
+ピアノの演奏が趣味・特技のアイドル。楽器の経験全般には[もともと楽器経験者](idol_tag:tag_44KC44Go44KC44Go)もある。
+', 1, 1, 1, '2026-12-01 17:05:50');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44OU44Oz44Kv6auq', '## 概要
+
+ピンク色の髪のアイドルに付けるタグ。
+
+## 付ける目安
+
+公式のイラストなどで、そう分かるアイドル。色の見え方は絵によって変わるので、迷ったら公式のプロフィールや説明に合わせる。
+', 1, 1, 1, '2026-12-01 17:05:39');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44OV44Kh44Oz44K1', '## 概要
+
+ファンサービス（ファンサ）が上手なアイドルに付けるタグ。
+
+## 付ける目安
+
+ファンへの手の振り方や目線、言葉かけなど、ファンを喜ばせる描写があるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:50');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44OW44Op44K444Or', '## 概要
+
+ブラジルで生まれ育った、またはブラジルにルーツのあるアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールの出身地がブラジルのアイドル。海外出身のアイドル全体には[海外出身](idol_tag:tag_5rW35aSW5Ye66Lqr)もある。
+', 1, 1, 1, '2026-12-01 17:05:28');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44OX44Ot44Os44K5', '## 概要
+
+プロレスに縁のあるアイドルに付けるタグ。
+
+## 付ける目安
+
+プロレスが趣味・特技である、または経験があるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:48');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44OX44Ot5oSP6K2Y', '## 概要
+
+アイドルとしてのプロ意識が高いアイドルに付けるタグ。
+
+## 付ける目安
+
+仕事への責任感や、見せ方へのこだわりが描かれているアイドル。
+', 1, 1, 1, '2026-12-01 17:05:51');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44OZ44O844K344K5', '## 概要
+
+ベースを演奏するアイドルに付けるタグ。
+
+## 付ける目安
+
+ベースの演奏が趣味・特技のアイドル。楽器の経験全般には[もともと楽器経験者](idol_tag:tag_44KC44Go44KC44Go)もある。
+', 1, 1, 1, '2026-12-01 17:05:50');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44Oa44OD44OI44KS', '## 概要
+
+ペットを飼っているアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールや作中の描写で、ペットを飼っていると分かるアイドル。何を飼っているかは、アイドルの記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:05:51');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44Oc44Kv44Gj5a2Q', '## 概要
+
+自分のことを「ボク」と呼ぶアイドルに付けるタグ。
+
+## 付ける目安
+
+一人称が「ボク」のアイドル。「オレ」なら[オレっ娘](idol_tag:tag_44Kq44Os44Gj5aiY)を使う。
+', 1, 1, 1, '2026-12-01 17:05:51');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44Oc44O844Kk44OD', '## 概要
+
+ボーイッシュ、またはマニッシュな魅力も持ち合わせたアイドルに付けるタグ。
+
+## 付ける目安
+
+装いやふるまいに、少年らしさ・男性的なかっこよさを感じるアイドル。近いタグに[王子様](idol_tag:tag_546L5a2Q5qeY)がある。
+', 1, 1, 1, '2026-12-01 17:05:23');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44Oc44OW44Cc44Of', '## 概要
+
+ボブからミディアムくらいの長さの髪のアイドルに付けるタグ。
+
+## 付ける目安
+
+公式のイラストなどで、そう分かるアイドル。衣装やカードによって違うときは、いつもの姿で判断する。
+', 1, 1, 1, '2026-12-01 17:05:37');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44Od44O844Kr44O8', '## 概要
+
+表情をあまり変えないアイドルに付けるタグ。
+
+## 付ける目安
+
+感情が顔に出にくい描写があるアイドル。表情の奥の気持ちが見える瞬間が魅力になることも多い。
+', 1, 1, 1, '2026-12-01 17:05:23');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44Od44OL44O844OG', '## 概要
+
+髪を後ろで高く一つに結んだ髪型のアイドルに付けるタグ。
+
+## 付ける目安
+
+公式のイラストなどで、そう分かるアイドル。衣装やカードによって違うときは、いつもの姿で判断する。
+', 1, 1, 1, '2026-12-01 17:05:38');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44Oe44K544Kz44OD', '## 概要
+
+相棒になるマスコット（ぬいぐるみやペットなど）がいるアイドルに付けるタグ。
+
+## 付ける目安
+
+いつも一緒にいる動物やぬいぐるみなどが描かれているアイドル。
+', 1, 1, 1, '2026-12-01 17:05:51');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44Oe44Kk44Oa44O8', '## 概要
+
+自分のペースを崩さないアイドルに付けるタグ。
+
+## 付ける目安
+
+周りに流されず、のんびり、または自由にふるまう描写があるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:51');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44Oe44OD44K544Or', '## 概要
+
+鍛えた体や力強さが魅力のアイドルに付けるタグ。
+
+## 付ける目安
+
+同じ意味のタグに[筋肉](idol_tag:tag_562L6IKJ)がある。
+', 1, 1, 1, '2026-12-01 17:05:51');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44Oe44Oe', '## 概要
+
+「ママ」と呼びたくなる包容力のあるアイドル、または周りからママ扱いされるアイドルに付けるタグ。
+
+## 付ける目安
+
+年齢に関係なく、包み込むようなやさしさを感じるアイドル。近いタグに[お母さん](idol_tag:tag_44GK5q-N44GV44KT)がある。
+', 1, 1, 1, '2026-12-01 17:05:51');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44Oe44Or44OB44Oq', '## 概要
+
+いくつもの言葉を話せるアイドルに付けるタグ。
+
+## 付ける目安
+
+日本語のほかに複数の言語を話す描写があるアイドル。近いタグに[英語が話せる](idol_tag:tag_6Iux6Kqe44GM6Kmx)がある。
+', 1, 1, 1, '2026-12-01 17:05:51');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44Of44K544OG44Oq', '## 概要
+
+謎めいた雰囲気のアイドルに付けるタグ。
+
+## 付ける目安
+
+素性や考えがつかみきれない、ミステリアスな魅力があるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:23');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44Oh44Kk44OJ44GV', '## 概要
+
+メイドに縁のあるアイドルに付けるタグ。
+
+## 付ける目安
+
+メイドとして働いた経験や、メイドの装いが印象的なアイドル。
+', 1, 1, 1, '2026-12-01 17:05:51');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44Oh44Kr44Kv44Os', '## 概要
+
+前髪などで片目や両目が隠れているアイドルに付けるタグ。
+
+## 付ける目安
+
+公式のイラストなどで、そう分かるアイドル。衣装やカードによって違うときは、いつもの姿で判断する。
+', 1, 1, 1, '2026-12-01 17:05:38');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44Oh44Ks44ON', '## 概要
+
+メガネをかけたアイドルに付けるタグ。
+
+## 付ける目安
+
+普段からメガネをかけている、またはメガネ姿が印象的なアイドル。
+', 1, 1, 1, '2026-12-01 17:05:23');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44Ok44Oz44OB44Oj', '## 概要
+
+元気があり余ってやんちゃなアイドルに付けるタグ。
+
+## 付ける目安
+
+活発で、ときに周りを振り回す描写があるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:51');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44Op44O844Oh44Oz', '## 概要
+
+ラーメンに縁のあるアイドルに付けるタグ。
+
+## 付ける目安
+
+ラーメンが好き、食べ歩くなど。
+', 1, 1, 1, '2026-12-01 17:05:52');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44Ot44O844OE44Kk', '## 概要
+
+低い位置で左右二つに結んだ髪型のアイドルに付けるタグ。
+
+## 付ける目安
+
+公式のイラストなどで、そう分かるアイドル。衣装やカードによって違うときは、いつもの姿で判断する。
+', 1, 1, 1, '2026-12-01 17:05:38');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44Ot44OD44Kv', '## 概要
+
+ロックが好きな、またはロックな生き方のアイドルに付けるタグ。
+
+## 付ける目安
+
+ロックを好んで聴く・演奏する、反骨心のあるふるまいなど。
+', 1, 1, 1, '2026-12-01 17:05:52');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_44Ot44Oz44Kw44OY', '## 概要
+
+長い髪のアイドルに付けるタグ。
+
+## 付ける目安
+
+公式のイラストなどで、そう分かるアイドル。衣装やカードによって違うときは、いつもの姿で判断する。
+', 1, 1, 1, '2026-12-01 17:05:38');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_546L5a2Q5qeY', '## 概要
+
+王子様のようなふるまいが魅力のアイドルに付けるタグ。
+
+## 付ける目安
+
+凛々しさや、相手をエスコートするようなふるまいがあるアイドル。近いタグに[ボーイッシュ・マニッシュ](idol_tag:tag_44Oc44O844Kk44OD)がある。
+', 1, 1, 1, '2026-12-01 17:05:27');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_54aK5pys5Ye66Lqr', '## 概要
+
+出身地が熊本のアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールの出身地が熊本のアイドル。方言や郷土の話題が魅力になることも多いので、気づいたことはアイドルの記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:05:28');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_54ax6KGA', '## 概要
+
+熱い心で突き進むアイドルに付けるタグ。
+
+## 付ける目安
+
+情熱的でまっすぐなふるまいが魅力のアイドル。近いタグに[全力](idol_tag:tag_5YWo5Yqb)がある。
+', 1, 1, 1, '2026-12-01 17:05:26');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_54qs', '## 概要
+
+犬に縁のあるアイドルに付けるタグ。
+
+## 付ける目安
+
+犬を飼っている、犬が好き、犬を思わせるキャラクター性があるなど。どんな縁かは、アイドルの記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:05:26');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_54us54m544Gq5Y-j', '## 概要
+
+独特な話し方をするアイドルに付けるタグ。
+
+## 付ける目安
+
+語尾や言葉づかいに、そのアイドルならではの癖があるアイドル。方言の場合は[方言](idol_tag:tag_5pa56KiA)も合わせて付けるとよい。
+', 1, 1, 1, '2026-12-01 17:05:52');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_54yr', '## 概要
+
+猫に縁のあるアイドルに付けるタグ。
+
+## 付ける目安
+
+猫を飼っている、猫が好き、猫を思わせるキャラクター性があるなど。どんな縁かは、アイドルの記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:05:27');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_54yr5aW944GN', '## 概要
+
+猫が好きなアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールや作中の描写で、猫が好きだと分かるアイドル。近いタグに[猫](idol_tag:tag_54yr)がある。
+', 1, 1, 1, '2026-12-01 17:05:52');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_55-z5bed55yM5Ye6', '## 概要
+
+出身地が石川県のアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールの出身地が石川県のアイドル。方言や郷土の話題が魅力になることも多いので、気づいたことはアイドルの記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:05:28');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_552A44GQ44KL44G_', '## 概要
+
+着ぐるみに縁のあるアイドルに付けるタグ。
+
+## 付ける目安
+
+着ぐるみを着る、着ぐるみの仕事をする描写があるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:52');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_55CG57O7', '## 概要
+
+理系の知識や考え方が魅力のアイドルに付けるタグ。
+
+## 付ける目安
+
+科学や数学が得意、理系の学問を学んでいるなどの描写があるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:53');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_55S35oCn5b2557WM', '## 概要
+
+お芝居で男性の役を演じたことがあるアイドルに付けるタグ。
+
+## 付ける目安
+
+作中の舞台やドラマで、男性の役を演じた描写があるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:53');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_55SY44GE44KC44Gu', '## 概要
+
+甘いものが好きなアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールや作中の描写で、お菓子やスイーツが好きだと分かるアイドル。作るほうなら[お菓子作りが趣味](idol_tag:tag_44GK6I-T5a2Q5L2c)もある。
+', 1, 1, 1, '2026-12-01 17:05:27');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_55Sf5b6S5Lya', '## 概要
+
+生徒会に関わるアイドルに付けるタグ。
+
+## 付ける目安
+
+生徒会の役員をしている、またはしていた描写があるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:27');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_55Sf5b6S5Lya6ZW3', '## 概要
+
+生徒会長のアイドルに付けるタグ。
+
+## 付ける目安
+
+生徒会長をしている、またはしていた描写があるアイドル。生徒会全般には[生徒会](idol_tag:tag_55Sf5b6S5Lya)もある。
+', 1, 1, 1, '2026-12-01 17:05:53');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_55Ww5oCn44GM6Ium', '## 概要
+
+異性と話すのが苦手なアイドルに付けるタグ。
+
+## 付ける目安
+
+異性を前にすると緊張したり、距離を取ったりする描写があるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:53');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_55m75bGx', '## 概要
+
+登山に縁のあるアイドルに付けるタグ。
+
+## 付ける目安
+
+登山が趣味・特技である、または経験があるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:49');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_55m96auq44O76YqA', '## 概要
+
+白や銀色の髪のアイドルに付けるタグ。
+
+## 付ける目安
+
+公式のイラストなどで、そう分かるアイドル。色の見え方は絵によって変わるので、迷ったら公式のプロフィールや説明に合わせる。
+', 1, 1, 1, '2026-12-01 17:05:39');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_55mS44GX57O7', '## 概要
+
+一緒にいると癒されるアイドルに付けるタグ。
+
+## 付ける目安
+
+穏やかな雰囲気や、ほっとする言動が魅力のアイドル。
+', 1, 1, 1, '2026-12-01 17:05:53');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_55u06KuH5Yik', '## 概要
+
+自分から直接かけ合って道を切り開いたアイドルに付けるタグ。
+
+## 付ける目安
+
+アイドルになるため、または仕事を得るために、自ら直談判した描写があるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:53');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_55ub44KK5LiK44GS', '## 概要
+
+場を盛り上げるのが上手なアイドルに付けるタグ。
+
+## 付ける目安
+
+ライブや仲間内で、周りを楽しくさせる描写があるアイドル。近いタグに[ノリがいい](idol_tag:tag_44OO44Oq44GM44GE)がある。
+', 1, 1, 1, '2026-12-01 17:05:53');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_55yf5Ly8L-OCs-OD', '## 概要
+
+人の真似やコピーが得意なアイドルに付けるタグ。
+
+## 付ける目安
+
+ほかの人の歌い方やふるまいを真似る、すぐに覚えて再現するなどの描写があるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:53');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_55yf6Z2i55uu', '## 概要
+
+真面目なアイドルに付けるタグ。
+
+## 付ける目安
+
+誠実で、物事にきちんと向き合う描写があるアイドル。近いタグに[誠実](idol_tag:tag_6Kqg5a6f)がある。
+', 1, 1, 1, '2026-12-01 17:05:53');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_562L6IKJ', '## 概要
+
+鍛えた体や力強さが魅力のアイドルに付けるタグ。
+
+## 付ける目安
+
+筋トレをしている、力持ちであるなどの描写があるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:27');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_56We56eY55qE', '## 概要
+
+神秘的な雰囲気のアイドルに付けるタグ。
+
+## 付ける目安
+
+不思議な力や、俗世から離れた雰囲気が描かれているアイドル。近いタグに[ミステリアス](idol_tag:tag_44Of44K544OG44Oq)や[浮世離れ](idol_tag:tag_5rWu5LiW6Zui44KM)がある。
+', 1, 1, 1, '2026-12-01 17:05:53');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_56We5aWI5bed55yM', '## 概要
+
+出身地が神奈川県のアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールの出身地が神奈川県のアイドル。方言や郷土の話題が魅力になることも多いので、気づいたことはアイドルの記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:05:29');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_56aP5LqV55yM5Ye6', '## 概要
+
+出身地が福井県のアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールの出身地が福井県のアイドル。方言や郷土の話題が魅力になることも多いので、気づいたことはアイドルの記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:05:29');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_56aP5bKh55yM5Ye6', '## 概要
+
+出身地が福岡県のアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールの出身地が福岡県のアイドル。方言や郷土の話題が魅力になることも多いので、気づいたことはアイドルの記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:05:29');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_56aP5bO255yM5Ye6', '## 概要
+
+出身地が福島県のアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールの出身地が福島県のアイドル。方言や郷土の話題が魅力になることも多いので、気づいたことはアイドルの記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:05:29');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_56eL55Sw55yM5Ye6', '## 概要
+
+出身地が秋田県のアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールの出身地が秋田県のアイドル。方言や郷土の話題が魅力になることも多いので、気づいたことはアイドルの記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:05:29');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_56mP44KE44GL', '## 概要
+
+穏やかな性格のアイドルに付けるタグ。
+
+## 付ける目安
+
+落ち着いていて、声を荒げない描写があるアイドル。近いタグに[おっとり](idol_tag:tag_44GK44Gj44Go44KK)がある。
+', 1, 1, 1, '2026-12-01 17:05:54');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_56ul6aGU', '## 概要
+
+年齢より幼く見える顔立ちのアイドルに付けるタグ。
+
+## 付ける目安
+
+公式のイラストなどで、そう分かるアイドル。衣装やカードによって違うときは、いつもの姿で判断する。
+', 1, 1, 1, '2026-12-01 17:05:39');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_576k6aas55yM5Ye6', '## 概要
+
+出身地が群馬県のアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールの出身地が群馬県のアイドル。方言や郷土の話題が魅力になることも多いので、気づいたことはアイドルの記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:05:30');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_57O455uu', '## 概要
+
+細い糸のような目のアイドルに付けるタグ。
+
+## 付ける目安
+
+公式のイラストなどで、そう分かるアイドル。衣装やカードによって違うときは、いつもの姿で判断する。
+', 1, 1, 1, '2026-12-01 17:05:38');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_57SF6Iy2', '## 概要
+
+紅茶に縁のあるアイドルに付けるタグ。
+
+## 付ける目安
+
+紅茶が好き、紅茶に詳しいなど。
+', 1, 1, 1, '2026-12-01 17:05:54');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_57SU57KL', '## 概要
+
+心のまっすぐな、純粋なアイドルに付けるタグ。
+
+## 付ける目安
+
+人を疑わず、素直に物事を受け止める描写があるアイドル。近いタグに[素直](idol_tag:tag_57Sg55u0)がある。
+', 1, 1, 1, '2026-12-01 17:05:54');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_57SU5aSW5Zu95Lq6', '## 概要
+
+日本以外の国にルーツを持つアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールや作中の描写で、そう分かるアイドル。近いタグに[海外出身](idol_tag:tag_5rW35aSW5Ye66Lqr)や[ハーフ](idol_tag:tag_44OP44O844OV)がある。
+', 1, 1, 1, '2026-12-01 17:05:54');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_57Sg55u0', '## 概要
+
+素直なアイドルに付けるタグ。
+
+## 付ける目安
+
+思ったことをまっすぐに受け止め、表す描写があるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:55');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_57Sr6auq', '## 概要
+
+紫色の髪のアイドルに付けるタグ。
+
+## 付ける目安
+
+公式のイラストなどで、そう分かるアイドル。色の見え方は絵によって変わるので、迷ったら公式のプロフィールや説明に合わせる。
+', 1, 1, 1, '2026-12-01 17:05:40');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_57eR6auq', '## 概要
+
+緑色の髪のアイドルに付けるタグ。
+
+## 付ける目安
+
+公式のイラストなどで、そう分かるアイドル。色の見え方は絵によって変わるので、迷ったら公式のプロフィールや説明に合わせる。
+', 1, 1, 1, '2026-12-01 17:05:40');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5L2c5puy', '## 概要
+
+曲を作るアイドルに付けるタグ。
+
+## 付ける目安
+
+作曲や作詞をする描写があるアイドル。楽器の経験は[もともと楽器経験者](idol_tag:tag_44KC44Go44KC44Go)もある。
+', 1, 1, 1, '2026-12-01 17:05:24');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5LiA5Lq644Gj5a2Q', '## 概要
+
+きょうだいのいないアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールや作中の描写で、一人っ子だと分かるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:55');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5LiA5Lq65pqu44KJ', '## 概要
+
+一人暮らしをしているアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールや作中の描写で、一人で暮らしていると分かるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:55');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5LiJ44Gk57eo44G_', '## 概要
+
+三つ編みや編み込みの髪型のアイドルに付けるタグ。
+
+## 付ける目安
+
+公式のイラストなどで、そう分かるアイドル。衣装やカードによって違うときは、いつもの姿で判断する。
+', 1, 1, 1, '2026-12-01 17:05:38');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5LiJ6YeN55yM5Ye6', '## 概要
+
+出身地が三重県のアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールの出身地が三重県のアイドル。方言や郷土の話題が魅力になることも多いので、気づいたことはアイドルの記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:05:30');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5LiN6YGL5L2T6LOq', '## 概要
+
+不運に見舞われやすいアイドルに付けるタグ。
+
+## 付ける目安
+
+運の悪い出来事に巻き込まれがちな描写があるアイドル。反対のタグに[幸運](idol_tag:tag_5bm46YGL)がある。
+', 1, 1, 1, '2026-12-01 17:05:55');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5LiW6Kmx54S844GN', '## 概要
+
+周りの世話を焼くのが好きなアイドルに付けるタグ。
+
+## 付ける目安
+
+仲間の面倒を見る描写があるアイドル。近いタグに[お母さん](idol_tag:tag_44GK5q-N44GV44KT)がある。
+', 1, 1, 1, '2026-12-01 17:05:55');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5LiW6ZaT55-l44KJ', '## 概要
+
+世の中のことに少しうといアイドルに付けるタグ。
+
+## 付ける目安
+
+常識とのずれが、魅力やおかしみとして描かれているアイドル。近いタグに[浮世離れ](idol_tag:tag_5rWu5LiW6Zui44KM)がある。
+', 1, 1, 1, '2026-12-01 17:05:55');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5Lih5Yip44GN', '## 概要
+
+両手を同じように使える両利きのアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールや作中の描写で、そう分かるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:40');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5Lit5LqM55eFL-WO', '## 概要
+
+「中二病」と呼ばれるような、特別な力や設定にあこがれる言動のアイドルに付けるタグ。
+
+## 付ける目安
+
+独特の言い回しや世界観で話す描写があるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:55');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5Lit5a2m55Sf', '## 概要
+
+中学生のアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールで中学生と分かるアイドル。作品の時間の流れで学年が変わることがあるので、どの時点の設定かはアイドルの記事に書き足すとよい。ほかの学年には[小学生](idol_tag:tag_5bCP5a2m55Sf)・[高校生](idol_tag:tag_6auY5qCh55Sf)がある。
+', 1, 1, 1, '2026-12-01 17:05:23');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5Lit5oCn55qE', '## 概要
+
+中性的な魅力のアイドルに付けるタグ。
+
+## 付ける目安
+
+見た目やふるまいに、性別を感じさせない魅力があるアイドル。近いタグに[ボーイッシュ・マニッシュ](idol_tag:tag_44Oc44O844Kk44OD)がある。
+', 1, 1, 1, '2026-12-01 17:05:55');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5LmX6aas', '## 概要
+
+乗馬に縁のあるアイドルに付けるタグ。
+
+## 付ける目安
+
+乗馬が趣味・特技である、または経験があるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:48');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5LqL5YuZ5ZOh', '## 概要
+
+事務所の事務員に付けるタグ。
+
+## 付ける目安
+
+アイドルではなく、事務所で事務の仕事をしている登場人物。
+', 1, 1, 1, '2026-12-01 17:05:55');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5LqM6Z2i5oCn', '## 概要
+
+見せる顔と内面に、大きな違いがあるアイドルに付けるタグ。
+
+## 付ける目安
+
+表と裏、オンとオフで印象ががらりと変わる描写があるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:56');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5Lqs6YO95Ye66Lqr', '## 概要
+
+出身地が京都のアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールの出身地が京都のアイドル。方言や郷土の話題が魅力になることも多いので、気づいたことはアイドルの記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:05:30');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5LuW44Gu6IG356iu', '## 概要
+
+アイドルになる前に、別の仕事をしていたアイドルに付けるタグ。
+
+## 付ける目安
+
+前の仕事がプロフィールや作中の描写で分かるアイドル。前もアイドルだった場合は[アイドル→アイドル](idol_tag:tag_44Ki44Kk44OJ44Or-2)を使う。モデルの経験は[元モデル・読モ](idol_tag:tag_5YWD44Oi44OH44Or)、子役は[元子役](idol_tag:tag_5YWD5a2Q5b25)もある。
+', 1, 1, 1, '2026-12-01 17:05:24');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5Y-M5a2Q', '## 概要
+
+双子のアイドルに付けるタグ。
+
+## 付ける目安
+
+双子のきょうだいがいるアイドル。きょうだいもアイドルかどうかは、アイドルの記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:05:24');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5Y-k6aKo', '## 概要
+
+古風なふるまいや好みのアイドルに付けるタグ。
+
+## 付ける目安
+
+昔ながらの言葉づかいや価値観、趣味が描かれているアイドル。近いタグに[大和撫子](idol_tag:tag_5aSn5ZKM5pKr5a2Q)がある。
+', 1, 1, 1, '2026-12-01 17:05:56');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5Y-z5Yip44GN', '## 概要
+
+右利きのアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールや作中の描写で、そう分かるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:40');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5Y2D6JGJ55yM5Ye6', '## 概要
+
+出身地が千葉県のアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールの出身地が千葉県のアイドル。方言や郷土の話題が魅力になることも多いので、気づいたことはアイドルの記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:05:30');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5Y2g44GE', '## 概要
+
+占いに縁のあるアイドルに付けるタグ。
+
+## 付ける目安
+
+占いが趣味・特技である、または経験があるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:49');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5YW15bqr55yM5Ye6', '## 概要
+
+出身地が兵庫県のアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールの出身地が兵庫県のアイドル。方言や郷土の話題が魅力になることも多いので、気づいたことはアイドルの記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:05:30');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5YWD44Oi44OH44Or', '## 概要
+
+モデルや読者モデルの経験があるアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールや作中の描写で、モデルの経験があると分かるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:24');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5YWD5a2Q5b25', '## 概要
+
+子役として活動した経験があるアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールや作中の描写で、子役の経験があると分かるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:24');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5YWD5rCX5ouF5b2T', '## 概要
+
+ユニットや仲間内で元気を担当するアイドルに付けるタグ。
+
+## 付ける目安
+
+明るさで周りを引っ張る描写があるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:56');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5YWo5Yqb', '## 概要
+
+何ごとにも全力で向かうアイドルに付けるタグ。
+
+## 付ける目安
+
+手を抜かず、まっすぐぶつかっていく姿が魅力のアイドル。近いタグに[熱血](idol_tag:tag_54ax6KGA)がある。
+', 1, 1, 1, '2026-12-01 17:05:24');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5YaF5byB5oW2', '## 概要
+
+親しい人の前では強気なのに、外では控えめになるアイドルに付けるタグ。
+
+## 付ける目安
+
+身内と外とで態度が変わる描写があるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:56');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5Yqq5Yqb5a62', '## 概要
+
+努力を重ねるアイドルに付けるタグ。
+
+## 付ける目安
+
+練習や勉強をこつこつ積み重ねる描写があるアイドル。近いタグに[がんばりや](idol_tag:tag_44GM44KT44Gw44KK)や[ストイック](idol_tag:tag_44K544OI44Kk44OD)がある。
+', 1, 1, 1, '2026-12-01 17:05:56');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5YuJ5by344GM5b6X', '## 概要
+
+勉強が得意なアイドルに付けるタグ。
+
+## 付ける目安
+
+成績がいい、勉強を教えるなどの描写があるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:57');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5YuV54mp5aW944GN', '## 概要
+
+動物が好きなアイドルに付けるタグ。
+
+## 付ける目安
+
+動物が好きな描写があるアイドル。好きな動物が決まっているなら、[犬](idol_tag:tag_54qs)・[猫](idol_tag:tag_54yr)・[うさぎ](idol_tag:tag_44GG44GV44GO)などのタグもある。
+', 1, 1, 1, '2026-12-01 17:05:24');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5Yy755mC57O7', '## 概要
+
+医療に関わるアイドルに付けるタグ。
+
+## 付ける目安
+
+医療の仕事の経験や、医療の道を目指している描写があるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:24');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5YyX5rW36YGT5Ye6', '## 概要
+
+出身地が北海道のアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールの出身地が北海道のアイドル。方言や郷土の話題が魅力になることも多いので、気づいたことはアイドルの記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:05:30');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5Z-8546J55yM5Ye6', '## 概要
+
+出身地が埼玉県のアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールの出身地が埼玉県のアイドル。方言や郷土の話題が魅力になることも多いので、気づいたことはアイドルの記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:05:30');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5ZKM6KOF', '## 概要
+
+和装が似合う、または和装の印象が強いアイドルに付けるタグ。
+
+## 付ける目安
+
+普段着や衣装に着物などの和装が多いアイドル。近いタグに[大和撫子](idol_tag:tag_5aSn5ZKM5pKr5a2Q)がある。
+', 1, 1, 1, '2026-12-01 17:05:24');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5ZKM6aKo', '## 概要
+
+和の雰囲気が魅力のアイドルに付けるタグ。
+
+## 付ける目安
+
+装いや言葉づかい、趣味に和の要素があるアイドル。近いタグに[和装](idol_tag:tag_5ZKM6KOF)や[大和撫子](idol_tag:tag_5aSn5ZKM5pKr5a2Q)がある。
+', 1, 1, 1, '2026-12-01 17:05:57');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5Zyf5pa544OQ44Kk', '## 概要
+
+工事現場などで働いた（土方のアルバイト）経験があるアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールや作中の描写で、そうした経験があると分かるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:24');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5a-C44GX44GM44KK', '## 概要
+
+寂しがり屋のアイドルに付けるタグ。
+
+## 付ける目安
+
+一人になるのが苦手、構ってほしがるなどの描写があるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:57');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5a-M5bGx55yM5Ye6', '## 概要
+
+出身地が富山県のアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールの出身地が富山県のアイドル。方言や郷土の話題が魅力になることも多いので、気づいたことはアイドルの記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:05:30');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5a-u5L2P44G-44GE', '## 概要
+
+寮で暮らしているアイドルに付けるタグ。
+
+## 付ける目安
+
+事務所や学校の寮に住んでいる描写があるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:57');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5a2m55Sf', '## 概要
+
+学生のアイドルに付けるタグ。
+
+## 付ける目安
+
+学年が分かるなら、[小学生](idol_tag:tag_5bCP5a2m55Sf)・[中学生](idol_tag:tag_5Lit5a2m55Sf)・[高校生](idol_tag:tag_6auY5qCh55Sf)・[大学・短大・専門学生](idol_tag:tag_5aSn5a2m44O755-t)のタグを使うと探しやすい。
+', 1, 1, 1, '2026-12-01 17:05:25');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5a2r', '## 概要
+
+祖父母との関わりが描かれる、孫としての一面があるアイドルに付けるタグ。
+
+## 付ける目安
+
+おじいちゃん・おばあちゃんとの思い出や会話が描かれているアイドル。近いタグに[おじいちゃんっ子](idol_tag:tag_44GK44GY44GE44Gh)や[おばあちゃんっ子](idol_tag:tag_44GK44Gw44GC44Gh)がある。
+', 1, 1, 1, '2026-12-01 17:16:21');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5a625peP44Gr5pyJ', '## 概要
+
+家族に有名人がいるアイドルに付けるタグ。
+
+## 付ける目安
+
+親やきょうだいなどが有名人だと描かれているアイドル。
+', 1, 1, 1, '2026-12-01 17:05:57');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5a6M55Kn5Li7576p', '## 概要
+
+何ごとも完璧を求めるアイドルに付けるタグ。
+
+## 付ける目安
+
+妥協を許さない姿勢が描かれているアイドル。近いタグに[ストイック](idol_tag:tag_44K544OI44Kk44OD)がある。
+', 1, 1, 1, '2026-12-01 17:05:58');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5a6f5a6244GM44GK', '## 概要
+
+実家がお店を営んでいるアイドルに付けるタグ。
+
+## 付ける目安
+
+家が商店や飲食店などだと分かるアイドル。何のお店かは、アイドルの記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:05:58');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5a6u5Z-O55yM5Ye6', '## 概要
+
+出身地が宮城県のアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールの出身地が宮城県のアイドル。方言や郷土の話題が魅力になることも多いので、気づいたことはアイドルの記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:05:30');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5aOw44GM5aSn44GN', '## 概要
+
+声の大きなアイドルに付けるタグ。
+
+## 付ける目安
+
+よく通る大声が描かれているアイドル。
+', 1, 1, 1, '2026-12-01 17:05:58');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5aSW44Gv44Gt', '## 概要
+
+毛先が外にはねた髪型のアイドルに付けるタグ。
+
+## 付ける目安
+
+公式のイラストなどで、そう分かるアイドル。衣装やカードによって違うときは、いつもの姿で判断する。
+', 1, 1, 1, '2026-12-01 17:05:38');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5aSn5L2_', '## 概要
+
+実在の自治体や団体から「大使」を任されたアイドルに付けるタグ。
+
+## 由来
+
+アイドルマスターのアイドルが、町の観光大使や特産品の大使などに任命されることがある。アイドルの出身地や好きなものにちなんだものが多い。
+
+## 付ける目安
+
+公式に大使として発表されたアイドル。どこの何の大使か、いつ任命されたかは、アイドルの記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:05:25');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5aSn5Lq6', '## 概要
+
+大人のアイドルに付けるタグ。
+
+## 付ける目安
+
+成人しているアイドル。年齢ではなく雰囲気でお姉さんらしいアイドルには[お姉さん](idol_tag:tag_44GK5aeJ44GV44KT)もある。
+', 1, 1, 1, '2026-12-01 17:05:25');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5aSn5ZKM5pKr5a2Q', '## 概要
+
+奥ゆかしく、清楚で可憐な日本女性らしさが魅力のアイドルに付けるタグ。
+
+## 付ける目安
+
+ふるまいや言葉づかいに大和撫子らしさを感じるアイドル。近いタグに[和装](idol_tag:tag_5ZKM6KOF)がある。
+', 1, 1, 1, '2026-12-01 17:05:25');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5aSn5a2m44O755-t', '## 概要
+
+大学・短大・専門学校に通っているアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールや作中の描写で、そう分かるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:25');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5aSn5a2m55Sf', '## 概要
+
+大学に通っているアイドルに付けるタグ。
+
+## 付ける目安
+
+同じ意味を含むタグに[大学・短大・専門学生](idol_tag:tag_5aSn5a2m44O755-t)がある。
+', 1, 1, 1, '2026-12-01 17:05:58');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5aSn5a2m6aOb44Gz', '## 概要
+
+飛び級で大学に進んだアイドルに付けるタグ。
+
+## 付ける目安
+
+年齢より早く大学に入った、または卒業した描写があるアイドル。近いタグに[天才肌](idol_tag:tag_5aSp5omN6IKM)がある。
+', 1, 1, 1, '2026-12-01 17:05:58');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5aSn5a625peP', '## 概要
+
+きょうだいの多い大家族のアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールや作中の描写で、大家族だと分かるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:58');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5aSn6Ziq5bqc5Ye6', '## 概要
+
+出身地が大阪府のアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールの出身地が大阪府のアイドル。方言や郷土の話題が魅力になることも多いので、気づいたことはアイドルの記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:05:30');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5aSn6aOf44GE', '## 概要
+
+よく食べるアイドルに付けるタグ。
+
+## 付ける目安
+
+たくさん食べる描写があるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:58');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5aSp54S2', '## 概要
+
+天然ボケのアイドルに付けるタグ。
+
+## 付ける目安
+
+悪気のないずれた言動が、魅力として描かれているアイドル。
+', 1, 1, 1, '2026-12-01 17:05:58');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5aSp54S244Gf44KJ', '## 概要
+
+本人にその気がないのに、相手の心をつかんでしまうアイドルに付けるタグ。
+
+## 付ける目安
+
+何気ない言葉やふるまいで、周りをどきっとさせる描写があるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:58');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5aSp5omN6IKM', '## 概要
+
+天才肌のアイドルに付けるタグ。
+
+## 付ける目安
+
+並外れた才能や、すぐにこなしてしまう器用さが描かれているアイドル。
+', 1, 1, 1, '2026-12-01 17:05:58');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5aSq55yJ', '## 概要
+
+太めの眉が印象的なアイドルに付けるタグ。
+
+## 付ける目安
+
+公式のイラストなどで、そう分かるアイドル。衣装やカードによって違うときは、いつもの姿で判断する。
+', 1, 1, 1, '2026-12-01 17:05:38');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5aWI6Imv55yM5Ye6', '## 概要
+
+出身地が奈良県のアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールの出身地が奈良県のアイドル。方言や郷土の話題が魅力になることも多いので、気づいたことはアイドルの記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:05:31');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5aWz5a2Q5Yqb', '## 概要
+
+女子力の高いアイドルに付けるタグ。
+
+## 付ける目安
+
+料理・身だしなみ・気配りなど、女子力の高さが描かれているアイドル。
+', 1, 1, 1, '2026-12-01 17:05:58');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5aa544O75byf', '## 概要
+
+妹や弟がいるアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールや作中の描写で、年下のきょうだいがいると分かるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:59');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5aeJ44O75YWE', '## 概要
+
+姉や兄がいるアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールや作中の描写で、年上のきょうだいがいると分かるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:59');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5b-D6YWN5oCn', '## 概要
+
+心配性のアイドルに付けるタグ。
+
+## 付ける目安
+
+先のことや周りのことを気にかけすぎる描写があるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:59');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5bCG5qOL44GM6Laj', '## 概要
+
+将棋が趣味のアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールや作中の描写で、将棋を指すと分かるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:59');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5bCP5YuV54mp57O7', '## 概要
+
+小動物のような愛らしさのアイドルに付けるタグ。
+
+## 付ける目安
+
+小柄さやしぐさに、小動物らしさを感じるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:59');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5bCP5a2m55Sf', '## 概要
+
+小学生のアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールで小学生と分かるアイドル。作品の時間の流れで学年が変わることがあるので、どの時点の設定かはアイドルの記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:05:26');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5bCP6Kqs44KS6Kqt', '## 概要
+
+小説を読む・書くことが好きなアイドルに付けるタグ。
+
+## 付ける目安
+
+読書が趣味のアイドル、小説を書くのが趣味のアイドル、小説家の経験があるアイドルなど。プロフィールに書かれていなくても、よく本を読んでいる描写があれば付けてよい。
+', 1, 1, 1, '2026-12-01 17:05:26');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5bGx5Y-j55yM5Ye6', '## 概要
+
+出身地が山口県のアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールの出身地が山口県のアイドル。方言や郷土の話題が魅力になることも多いので、気づいたことはアイドルの記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:05:31');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5bGx5b2i55yM5Ye6', '## 概要
+
+出身地が山形県のアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールの出身地が山形県のアイドル。方言や郷土の話題が魅力になることも多いので、気づいたことはアイドルの記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:05:31');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5bGx5qKo55yM5Ye6', '## 概要
+
+出身地が山梨県のアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールの出身地が山梨県のアイドル。方言や郷土の話題が魅力になることも多いので、気づいたことはアイドルの記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:05:31');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5bKQ6Zic5Ye66Lqr', '## 概要
+
+出身地が岐阜のアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールの出身地が岐阜のアイドル。方言や郷土の話題が魅力になることも多いので、気づいたことはアイドルの記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:05:31');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5bKh5bGx55yM5Ye6', '## 概要
+
+出身地が岡山県のアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールの出身地が岡山県のアイドル。方言や郷土の話題が魅力になることも多いので、気づいたことはアイドルの記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:05:32');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5bKp5omL55yM5Ye6', '## 概要
+
+出身地が岩手県のアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールの出身地が岩手県のアイドル。方言や郷土の話題が魅力になることも多いので、気づいたことはアイドルの記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:05:32');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5bem5Yip44GN', '## 概要
+
+左利きのアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールや作中の描写で、そう分かるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:40');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5bem5oqV5bem5omT', '## 概要
+
+野球で左で投げ、左で打つアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールや作中の描写で、そう分かるアイドル。野球の好きなアイドルには[野球好き](idol_tag:tag_6YeO55CD5aW944GN)もある。
+', 1, 1, 1, '2026-12-01 17:05:40');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5biw5Zu95a2Q5aWz', '## 概要
+
+海外で暮らした経験がある帰国子女のアイドルに付けるタグ。
+
+## 付ける目安
+
+海外で育ち、日本に戻ってきた描写があるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:59');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5bm06b2i5LiN6Kmz', '## 概要
+
+年齢が明かされていない、またははっきりしないアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールの年齢が非公開だったり、謎めいていたりするアイドル。
+', 1, 1, 1, '2026-12-01 17:05:26');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5bm46YGL', '## 概要
+
+運に恵まれたアイドルに付けるタグ。
+
+## 付ける目安
+
+幸運を呼ぶ、運がいいという描写があるアイドル。反対のタグに[不運体質](idol_tag:tag_5LiN6YGL5L2T6LOq)がある。
+', 1, 1, 1, '2026-12-01 17:05:55');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5bqD5bO255yM5Ye6', '## 概要
+
+出身地が広島県のアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールの出身地が広島県のアイドル。方言や郷土の話題が魅力になることも多いので、気づいたことはアイドルの記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:05:32');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5byV44Gj6L6844G_', '## 概要
+
+控えめで前に出るのが苦手なアイドルに付けるタグ。
+
+## 付ける目安
+
+人前で縮こまったり、自分から話しかけられなかったりする描写があるアイドル。近いタグに[シャイ](idol_tag:tag_44K344Oj44Kk)がある。
+', 1, 1, 1, '2026-12-01 17:06:00');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5oSb55-l55yM5Ye6', '## 概要
+
+出身地が愛知県のアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールの出身地が愛知県のアイドル。方言や郷土の話題が魅力になることも多いので、気づいたことはアイドルの記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:05:32');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5oSb5aqb55yM5Ye6', '## 概要
+
+出身地が愛媛県のアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールの出身地が愛媛県のアイドル。方言や郷土の話題が魅力になることも多いので、気づいたことはアイドルの記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:05:32');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5omL5YWI44GM5Zmo', '## 概要
+
+手先が器用なアイドルに付けるタグ。
+
+## 付ける目安
+
+細かい作業や工作が得意な描写があるアイドル。近いタグに[ハンドメイド](idol_tag:tag_44OP44Oz44OJ44Oh)がある。
+', 1, 1, 1, '2026-12-01 17:06:00');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5omL5ZOB', '## 概要
+
+手品に縁のあるアイドルに付けるタグ。
+
+## 付ける目安
+
+手品が趣味・特技である、または経験があるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:49');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5p2x5Lqs6YO95Ye6', '## 概要
+
+出身地が東京都のアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールの出身地が東京都のアイドル。方言や郷土の話題が魅力になることも多いので、気づいたことはアイドルの記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:05:33');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5pWj5q2p5aW944GN', '## 概要
+
+散歩が好きなアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールや作中の描写で、散歩が好きだと分かるアイドル。
+', 1, 1, 1, '2026-12-01 17:06:00');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5pa56KiA', '## 概要
+
+方言で話すアイドルに付けるタグ。
+
+## 付ける目安
+
+話し言葉に出身地の方言が出るアイドル。どこの方言かは、アイドルの記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:05:26');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5paZ55CG44GM5b6X', '## 概要
+
+料理が得意なアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールや作中の描写で、料理が得意だと分かるアイドル。お菓子作りなら[お菓子作りが趣味](idol_tag:tag_44GK6I-T5a2Q5L2c)もある。
+', 1, 1, 1, '2026-12-01 17:05:26');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5paw5r2f55yM5Ye6', '## 概要
+
+出身地が新潟県のアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールの出身地が新潟県のアイドル。方言や郷土の話題が魅力になることも多いので、気づいたことはアイドルの記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:05:33');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5peF6KGM5aW944GN', '## 概要
+
+旅行が好きなアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールや作中の描写で、旅が好きだと分かるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:26');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5pel5pys6Iy2', '## 概要
+
+日本茶に縁のあるアイドルに付けるタグ。
+
+## 付ける目安
+
+日本茶が好き、お茶の作法に通じているなど。
+', 1, 1, 1, '2026-12-01 17:05:54');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5pig55S75aW944GN', '## 概要
+
+映画が好きなアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールや作中の描写で、映画が好きだと分かるアイドル。
+', 1, 1, 1, '2026-12-01 17:06:00');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5pmC6ZaT44GM44Gq', '## 概要
+
+時間に追われている、焦りを抱えたアイドルに付けるタグ。
+
+## 付ける目安
+
+限られた時間の中で目標を目指す描写があるアイドル。
+', 1, 1, 1, '2026-12-01 17:06:00');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5pu46YGT', '## 概要
+
+書道に縁のあるアイドルに付けるタグ。
+
+## 付ける目安
+
+書道が趣味・特技である、または経験があるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:49');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5pyd44GM5byx44GE', '## 概要
+
+朝が苦手なアイドルに付けるタグ。
+
+## 付ける目安
+
+寝起きが悪い、朝に弱いなどの描写があるアイドル。
+', 1, 1, 1, '2026-12-01 17:06:01');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5q-S6IiM', '## 概要
+
+歯に衣着せぬ物言いのアイドルに付けるタグ。
+
+## 付ける目安
+
+鋭い言葉で本音を言う描写があるアイドル。
+', 1, 1, 1, '2026-12-01 17:06:01');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5q2M44GM5LiK5omL', '## 概要
+
+歌の上手さが際立つアイドルに付けるタグ。
+
+## 付ける目安
+
+作中で歌の実力が描かれているアイドル。
+', 1, 1, 1, '2026-12-01 17:05:26');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5qC86ZeY5oqA', '## 概要
+
+格闘技に縁のあるアイドルに付けるタグ。
+
+## 付ける目安
+
+格闘技が趣味・特技である、または経験があるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:48');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5qCD5pyo55yM5Ye6', '## 概要
+
+出身地が栃木県のアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールの出身地が栃木県のアイドル。方言や郷土の話題が魅力になることも多いので、気づいたことはアイドルの記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:05:33');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5qW95Zmo', '## 概要
+
+楽器を演奏するアイドルに付けるタグ。
+
+## 付ける目安
+
+楽器の演奏が趣味・特技のアイドル。楽器が決まっているなら、[ギター](idol_tag:tag_44Ku44K_44O8)・[ピアノ](idol_tag:tag_44OU44Ki44OO)などのタグも合わせて付けるとよい。
+', 1, 1, 1, '2026-12-01 17:05:50');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5qmf5qKw6Z-z55e0', '## 概要
+
+機械の扱いが苦手なアイドルに付けるタグ。
+
+## 付ける目安
+
+スマートフォンや家電の操作に苦戦する描写があるアイドル。
+', 1, 1, 1, '2026-12-01 17:06:01');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5rC055O25bqn', '## 概要
+
+星座が水瓶座のアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールの誕生日から星座が水瓶座になるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:35');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5rKW57iE', '## 概要
+
+沖縄に縁のあるアイドルに付けるタグ。
+
+## 付ける目安
+
+沖縄の出身、沖縄の文化や言葉が描かれているなど。どんな縁かは、アイドルの記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:05:34');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5rOV6J666LKd', '## 概要
+
+法螺貝に縁のあるアイドルに付けるタグ。
+
+## 付ける目安
+
+依田芳乃が法螺貝を吹く描写から生まれたタグ。
+', 1, 1, 1, '2026-12-01 17:06:01');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5rW3', '## 概要
+
+海に縁のあるアイドルに付けるタグ。
+
+## 付ける目安
+
+海の近くの出身、海が好き、海のスポーツをするなど。どんな縁かは、アイドルの記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:05:26');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5rW35aSW5Ye66Lqr', '## 概要
+
+日本の外で生まれ育ったアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールの出身地が海外のアイドル。
+', 1, 1, 1, '2026-12-01 17:05:26');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5rWu5LiW6Zui44KM', '## 概要
+
+俗世から少し離れた雰囲気のアイドルに付けるタグ。
+
+## 付ける目安
+
+常識とは違う独自の時間を生きているような描写があるアイドル。近いタグに[神秘的](idol_tag:tag_56We56eY55qE)がある。
+', 1, 1, 1, '2026-12-01 17:06:01');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_5ruL6LOA55yM5Ye6', '## 概要
+
+出身地が滋賀県のアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールの出身地が滋賀県のアイドル。方言や郷土の話題が魅力になることも多いので、気づいたことはアイドルの記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:05:33');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_6Iqx', '## 概要
+
+花に縁のあるアイドルに付けるタグ。
+
+## 付ける目安
+
+花が好き、花屋の家、花を育てるなどの描写があるアイドル。
+', 1, 1, 1, '2026-12-01 17:06:01');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_6Iux6Kqe44GM6Kmx', '## 概要
+
+英語を話せるアイドルに付けるタグ。
+
+## 付ける目安
+
+英語で会話する描写があるアイドル。もっと多くの言語なら[マルチリンガル](idol_tag:tag_44Oe44Or44OB44Oq)もある。
+', 1, 1, 1, '2026-12-01 17:06:02');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_6Iy26auq', '## 概要
+
+茶色の髪のアイドルに付けるタグ。
+
+## 付ける目安
+
+公式のイラストなどで、そう分かるアイドル。色の見え方は絵によって変わるので、迷ったら公式のプロフィールや説明に合わせる。
+', 1, 1, 1, '2026-12-01 17:05:40');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_6Iyo5Z-O55yM5Ye6', '## 概要
+
+出身地が茨城県のアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールの出身地が茨城県のアイドル。方言や郷土の話題が魅力になることも多いので、気づいたことはアイドルの記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:05:33');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_6JK844Gu57O76K2c', '## 概要
+
+各ブランドで「蒼」の流れをくむとされるアイドルに付けるタグ。
+
+## 由来
+
+ファンの間で生まれた呼び名で、公式の分類ではない。765プロの如月千早を源流に、青をイメージカラーに持ち、歌に打ち込むストイックな気質のアイドルが各ブランドに続いている、という見立て。シンデレラガールズの渋谷凛が好きな色に「蒼」を挙げたことから、「蒼」の字が当てられるようになった。
+
+## 付ける目安
+
+この見立てに当てはまるとされるアイドル。同じ形の呼び名に[赤の系譜](idol_tag:tag_6LWk44Gu57O76K2c)と[黄色の系譜](idol_tag:tag_6buE6Imy44Gu57O7)がある。
+', 1, 1, 1, '2026-12-01 17:05:28');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_6KSQ6Imy', '## 概要
+
+褐色の肌が印象的なアイドルに付けるタグ。
+
+## 付ける目安
+
+公式のイラストなどで、そう分かるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:28');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_6Kqg5a6f', '## 概要
+
+誠実なアイドルに付けるタグ。
+
+## 付ける目安
+
+嘘をつかず、相手にまっすぐ向き合う描写があるアイドル。近いタグに[真面目](idol_tag:tag_55yf6Z2i55uu)がある。
+', 1, 1, 1, '2026-12-01 17:06:02');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_6Kqt5pu45aW944GN', '## 概要
+
+本を読むのが好きなアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールや作中の描写で、読書が好きだと分かるアイドル。小説を書くことも含めるなら[小説を読む・書く](idol_tag:tag_5bCP6Kqs44KS6Kqt)もある。
+', 1, 1, 1, '2026-12-01 17:06:02');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_6L6b5Y-j5aW944GN', '## 概要
+
+辛い食べ物が好きなアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールや作中の描写で、辛いものが好きだと分かるアイドル。
+', 1, 1, 1, '2026-12-01 17:06:02');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_6LGa6aqo', '## 概要
+
+豚骨ラーメンに強いこだわりを持つアイドルに付けるタグ。
+
+## 付ける目安
+
+豚骨ラーメンへの愛を語る描写や配信があるアイドル。ラーメン全般には[ラーメン](idol_tag:tag_44Op44O844Oh44Oz)もある。
+', 1, 1, 1, '2026-12-01 17:16:21');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_6LKg44GR44Ga5auM', '## 概要
+
+負けず嫌いのアイドルに付けるタグ。
+
+## 付ける目安
+
+勝負ごとにこだわり、負けると悔しがる描写があるアイドル。
+', 1, 1, 1, '2026-12-01 17:06:02');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_6LWk44Gu57O76K2c', '## 概要
+
+各ブランドで「赤」の流れをくむとされるアイドルに付けるタグ。
+
+## 由来
+
+ファンの間で生まれた呼び名で、公式の分類ではない。765プロの天海春香を源流に、赤をイメージカラーに持ち、まっすぐで親しみやすい主人公格のアイドルが各ブランドに続いている、という見立て。「普通の系譜」と呼ばれることもある。
+
+## 付ける目安
+
+この見立てに当てはまるとされるアイドル。同じ形の呼び名に[蒼の系譜](idol_tag:tag_6JK844Gu57O76K2c)と[黄色の系譜](idol_tag:tag_6buE6Imy44Gu57O7)がある。
+', 1, 1, 1, '2026-12-01 17:05:28');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_6LWk6auq', '## 概要
+
+赤色の髪のアイドルに付けるタグ。
+
+## 付ける目安
+
+公式のイラストなどで、そう分かるアイドル。色の見え方は絵によって変わるので、迷ったら公式のプロフィールや説明に合わせる。
+', 1, 1, 1, '2026-12-01 17:05:40');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_6YGL5YuV', '## 概要
+
+運動が好き・得意なアイドルに付けるタグ。
+
+## 付ける目安
+
+体を動かすのが好きな描写があるアイドル。近いタグに[スポーツ](idol_tag:tag_44K544Od44O844OE)や[運動神経抜群](idol_tag:tag_6YGL5YuV56We57WM)がある。
+', 1, 1, 1, '2026-12-01 17:06:03');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_6YGL5YuV56We57WM', '## 概要
+
+運動神経がとてもいいアイドルに付けるタグ。
+
+## 付ける目安
+
+どんなスポーツもこなす描写があるアイドル。近いタグに[ダンス・アクション得意](idol_tag:tag_44OA44Oz44K544O7)がある。
+', 1, 1, 1, '2026-12-01 17:06:03');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_6YO35Zyf5oSb', '## 概要
+
+ふるさとを愛するアイドルに付けるタグ。
+
+## 付ける目安
+
+出身地の魅力を語る、地元を大切にする描写があるアイドル。
+', 1, 1, 1, '2026-12-01 17:06:03');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_6YeO55CD5aW944GN', '## 概要
+
+野球が好きなアイドルに付けるタグ。
+
+## 付ける目安
+
+野球をする・観る描写があるアイドル。
+', 1, 1, 1, '2026-12-01 17:06:03');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_6YeR6auq', '## 概要
+
+金色の髪のアイドルに付けるタグ。
+
+## 付ける目安
+
+公式のイラストなどで、そう分かるアイドル。色の見え方は絵によって変わるので、迷ったら公式のプロフィールや説明に合わせる。
+', 1, 1, 1, '2026-12-01 17:05:40');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_6Yej44KK5aW944GN', '## 概要
+
+釣りが好きなアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールや作中の描写で、釣りが好きだと分かるアイドル。
+', 1, 1, 1, '2026-12-01 17:06:03');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_6Z2S5qOu55yM5Ye6', '## 概要
+
+出身地が青森県のアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールの出身地が青森県のアイドル。方言や郷土の話題が魅力になることも多いので、気づいたことはアイドルの記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:05:34');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_6Z2Z5bKh55yM5Ye6', '## 概要
+
+出身地が静岡県のアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールの出身地が静岡県のアイドル。方言や郷土の話題が魅力になることも多いので、気づいたことはアイドルの記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:05:34');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_6ZW36YeO55yM5Ye6', '## 概要
+
+出身地が長野県のアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールの出身地が長野県のアイドル。方言や郷土の話題が魅力になることも多いので、気づいたことはアイドルの記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:05:34');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_6Zai6KW_5byB', '## 概要
+
+関西弁で話すアイドルに付けるタグ。
+
+## 付ける目安
+
+話し言葉が関西弁のアイドル。方言全般には[方言](idol_tag:tag_5pa56KiA)もある。
+', 1, 1, 1, '2026-12-01 17:06:04');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_6Zm26Iq4', '## 概要
+
+陶芸に縁のあるアイドルに付けるタグ。
+
+## 付ける目安
+
+陶芸が趣味・特技である、または経験があるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:49');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_6a2a5bqn', '## 概要
+
+星座が魚座のアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールの誕生日から星座が魚座になるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:35');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_6aGU44GM44GE44GE', '## 概要
+
+顔立ちが美しいアイドルに付けるタグ。
+
+## 付ける目安
+
+感じ方のタグなので、自分が顔がいいと思えば付けてよい。
+', 1, 1, 1, '2026-12-01 17:06:04');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_6aaZ5bed55yM5Ye6', '## 概要
+
+出身地が香川県のアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールの出身地が香川県のアイドル。方言や郷土の話題が魅力になることも多いので、気づいたことはアイドルの記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:05:34');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_6auY55-l55yM5Ye6', '## 概要
+
+出身地が高知県のアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールの出身地が高知県のアイドル。方言や郷土の話題が魅力になることも多いので、気づいたことはアイドルの記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:05:34');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_6auY5qCh55Sf', '## 概要
+
+高校生のアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールで高校生と分かるアイドル。作品の時間の流れで学年が変わることがあるので、どの時点の設定かはアイドルの記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:05:28');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_6auq6ImyMuiJsuS7', '## 概要
+
+髪に 2 色以上の色が入っているアイドルに付けるタグ。
+
+## 付ける目安
+
+メッシュやグラデーションなどで、髪に複数の色があるアイドル。
+', 1, 1, 1, '2026-12-01 17:05:40');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_6buE6Imy44Gu57O7', '## 概要
+
+各ブランドで「黄色」の流れをくむとされるアイドルに付けるタグ。
+
+## 由来
+
+ファンの間で生まれた呼び名で、公式の分類ではない。765プロの星井美希を源流に、黄色をイメージカラーに持ち、自由で個性の強いアイドルが各ブランドに続いている、という見立て。
+
+## 付ける目安
+
+この見立てに当てはまるとされるアイドル。同じ形の呼び名に[赤の系譜](idol_tag:tag_6LWk44Gu57O76K2c)と[蒼の系譜](idol_tag:tag_6JK844Gu57O76K2c)がある。
+', 1, 1, 1, '2026-12-01 17:05:28');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_6buS6auq', '## 概要
+
+黒色の髪のアイドルに付けるタグ。
+
+## 付ける目安
+
+公式のイラストなどで、そう分かるアイドル。色の見え方は絵によって変わるので、迷ったら公式のプロフィールや説明に合わせる。
+', 1, 1, 1, '2026-12-01 17:05:40');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_6by744GM5Yip44GP', '## 概要
+
+嗅覚が鋭いアイドルに付けるタグ。
+
+## 付ける目安
+
+匂いをかぎ分ける描写があるアイドル。
+', 1, 1, 1, '2026-12-01 17:06:04');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_QeWeiw', '## 概要
+
+血液型がA型のアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールの血液型がA型のアイドル。
+', 1, 1, 1, '2026-12-01 17:05:36');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_QuWeiw', '## 概要
+
+血液型がB型のアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールの血液型がB型のアイドル。
+', 1, 1, 1, '2026-12-01 17:05:36');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('idol_tag', 'tag_T-Weiw', '## 概要
+
+血液型がO型のアイドルに付けるタグ。
+
+## 付ける目安
+
+プロフィールの血液型がO型のアイドル。
+', 1, 1, 1, '2026-12-01 17:05:36');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', '10', '## 概要
+
+演奏時間が 10 分を超える、とても長い曲に付けるタグ。
+
+## 付ける目安
+
+音源の長さが 10 分を超える曲。メドレーや組曲のように、いくつもの場面がつながる曲が多い。
+', 1, 1, 1, '2026-12-01 17:05:11');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'blooming-clover', '## 概要
+
+ミリオンライブ！のコミック『アイドルマスター ミリオンライブ！ Blooming Clover』に関わる曲に付けるタグ。
+
+## 由来
+
+稲山覚也によるミリオンライブ！の漫画で、「ミリオンBC」「BC」とも呼ばれる。シアターのアイドルたちと、4 人のユニットを中心に物語が進む。単行本の限定版に付く CD などで、この漫画から生まれた曲がある。
+
+## 付ける目安
+
+この漫画のために作られた曲や、漫画の中で印象的に使われた曲。漫画全般のタグには[漫画](song_tag:tag_5ryr55S7)もある。
+', 1, 1, 1, '2026-12-01 17:04:55');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'cm', '## 概要
+
+CM（テレビやネットの広告）で使われた曲に付けるタグ。
+
+## 付ける目安
+
+何の CM で使われたかが分かる曲。CM の名前と時期は、曲の記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:05:11');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'dubstep', '## 概要
+
+ダブステップの要素が入った曲に付けるタグ。重く揺れる低音（ワブルベース）や、半分の速さに感じるビートが特徴の電子音楽。
+
+## 付ける目安
+
+日本語の[ダブステップ](song_tag:tag_44OA44OW44K544OG)と同じ意味のタグ。どちらを使うかは、まだ決まっていない。
+', 1, 1, 1, '2026-12-01 17:04:55');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44GK44GX44KD44KM', '## 概要
+
+聴いていて「おしゃれ」と感じる曲に付けるタグ。洗練された和音や、ジャズ・シティポップ・ハウスのような都会的な音づくりの曲によく付く。
+
+## 付ける目安
+
+感じ方のタグなので、自分がおしゃれだと思えば付けてよい。近いタグに[シティーポップ](song_tag:tag_44K344OG44Kj44O8)がある。
+', 1, 1, 1, '2026-12-01 17:04:57');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44GK56Wt44KK', '## 概要
+
+お祭りの賑わいを感じる曲に付けるタグ。
+
+## 付ける目安
+
+歌詞や音に、縁日・神輿・はやし太鼓のようなお祭りの景色がある曲。和の響きなら[和風](song_tag:tag_5ZKM6aKo)も合わせて付けるとよい。
+', 1, 1, 1, '2026-12-01 17:05:11');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44GL44Gj44GT44GE', '## 概要
+
+聴いていて「かっこいい」と感じる曲に付けるタグ。
+
+## 付ける目安
+
+感じ方のタグなので、自分がかっこいいと思えば付けてよい。音の方向がはっきりしているなら、[ロック](song_tag:tag_44Ot44OD44Kv)や[クール](song_tag:tag_44Kv44O844Or)も合わせて付けると探しやすくなる。
+', 1, 1, 1, '2026-12-01 17:04:57');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44GL44KP44GE44GE', '## 概要
+
+聴いていて「かわいい」と感じる曲に付けるタグ。
+
+## 付ける目安
+
+感じ方のタグなので、自分がかわいいと思えば付けてよい。近いタグに[キュート](song_tag:tag_44Kt44Ol44O844OI)がある。
+', 1, 1, 1, '2026-12-01 17:04:58');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44GN44GE44Gf', '## 概要
+
+「聴いた曲」の印として付けられているタグ。
+
+## 付ける目安
+
+みんなで共有するタグなので、自分が聴いたかどうかの記録には向かない。自分だけの記録は、アプリの自分用のタグを使うとよい。同じ意味のタグに[聞いた](song_tag:tag_6IGe44GE44Gf)がある。
+', 1, 1, 1, '2026-12-01 17:04:58');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44GX44Gj44Go44KK', '## 概要
+
+落ち着いた、湿り気のある雰囲気の曲に付けるタグ。バラードや、ゆったりしたテンポの曲によく付く。
+
+## 付ける目安
+
+聴いていて静かに沁みると感じた曲。近いタグに[チル](song_tag:tag_44OB44Or)や[泣ける](song_tag:tag_5rOj44GR44KL)がある。
+', 1, 1, 1, '2026-12-01 17:04:58');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44K044K344OD44Kv', '## 概要
+
+ゴシックな雰囲気の曲に付けるタグ。ゴシック・ロリータの装いを思わせる耽美な曲や、ゴシック・メタルのような重く荘厳な曲など。
+
+## 付ける目安
+
+感じ方のタグ。近いタグに[ダーク](song_tag:tag_44OA44O844Kv)がある。
+', 1, 1, 1, '2026-12-01 17:05:01');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44K344OG44Kj44O8', '## 概要
+
+シティーポップの響きがある曲に付けるタグ。都会の夜や海辺のドライブを思わせる、洗練されたポップス。
+
+## 付ける目安
+
+音づくりがシティーポップに近いと感じた曲。近いタグに[おしゃれ](song_tag:tag_44GK44GX44KD44KM)や[レトロ](song_tag:tag_44Os44OI44Ot)がある。
+', 1, 1, 1, '2026-12-01 17:05:01');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44K344Oj44Km44OI', '## 概要
+
+叫ぶような歌い方（シャウト）が入る曲に付けるタグ。
+
+## 付ける目安
+
+歌の中に叫ぶ声がはっきり聞こえる曲。さらに激しい歌い方なら[デスボ](song_tag:tag_44OH44K544Oc)を使う。
+', 1, 1, 1, '2026-12-01 17:05:02');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44K344Oj44OL44K9', '## 概要
+
+シャイニーカラーズのリズムゲーム『アイドルマスター シャイニーカラーズ Song for Prism』（シャニソン）で遊べる曲に付けるタグ。
+
+## 付ける目安
+
+シャニソンに入っている曲。あとから追加された曲には[シャニソン追加曲](song_tag:tag_44K344Oj44OL44K9-2)もある。
+', 1, 1, 1, '2026-12-01 17:05:11');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44K344Oj44OL44K9-2', '## 概要
+
+『シャイニーカラーズ Song for Prism』（シャニソン）に、サービスが始まった後から追加された曲に付けるタグ。
+
+## 付ける目安
+
+シャニソンに後から加わった曲。シャニソンで遊べる曲全体には[シャニソン](song_tag:tag_44K344Oj44OL44K9)を使う。
+', 1, 1, 1, '2026-12-01 17:05:11');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44K344Ol44O844Ky', '## 概要
+
+シューゲイザーの響きがある曲に付けるタグ。歪んだギターの音を幾重にも重ね、声を音の壁に溶かしこむロックの一派。
+
+## 付ける目安
+
+音づくりがシューゲイザーに近いと感じた曲。
+', 1, 1, 1, '2026-12-01 17:05:02');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44K444Oj44K6', '## 概要
+
+ジャズの響きがある曲に付けるタグ。
+
+## 付ける目安
+
+即興的な演奏や、ジャズらしい和音・リズムが聞こえる曲。跳ねるリズムなら[スウィング](song_tag:tag_44K544Km44Kj44Oz)も合わせて付けるとよい。
+', 1, 1, 1, '2026-12-01 17:05:11');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44K444Ol44O844Oz', '## 概要
+
+6 月の花嫁（ジューンブライド）や結婚式を題材にした曲に付けるタグ。
+
+## 付ける目安
+
+歌詞や見せ方に、結婚や花嫁のイメージがある曲。
+', 1, 1, 1, '2026-12-01 17:05:02');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44K444On44Oz44OZ', '## 概要
+
+「ジョンベベベヤイヤイ」と聞こえるような、うねる低音（ワブルベース）が鳴る曲に付けるタグ。
+
+## 由来
+
+ミリオンライブ！の曲を多く手がけるサウンドプロデュースチーム AstroNoteS の曲によく出てくる、うねるベースの音を口で言い表した言葉。チームの曲の目印のように親しまれている。
+
+## 付ける目安
+
+この音が聞こえる曲。音づくりの近いタグに[ダブステップ](song_tag:tag_44OA44OW44K544OG)がある。
+', 1, 1, 1, '2026-12-01 17:05:02');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44K544Km44Kj44Oz', '## 概要
+
+スウィングの曲に付けるタグ。ジャズに由来する、跳ねるような 3 連のリズムで進む曲。
+
+## 付ける目安
+
+リズムが跳ねていて、体が揺れるような曲。ビッグバンドの響きなら[壮大](song_tag:tag_5aOu5aSn)が付くこともある。
+', 1, 1, 1, '2026-12-01 17:05:02');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44K744Kv44K344O8', '## 概要
+
+大人っぽく、色気のある曲に付けるタグ。
+
+## 付ける目安
+
+感じ方のタグ。歌詞・歌い方・音のどこかに色気を感じた曲。
+', 1, 1, 1, '2026-12-01 17:05:03');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44K744Oq44OV', '## 概要
+
+曲の中に、歌ではなく語りのセリフが入る曲に付けるタグ。
+
+## 付ける目安
+
+音源にセリフが入っている曲。ライブでだけ入るセリフは、曲の記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:05:03');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44KE44GV44GX44GE', '## 概要
+
+やわらかく、包み込むような曲調の曲に付けるタグ。
+
+## 付ける目安
+
+音の当たりがやさしいと感じた曲。[しっとり](song_tag:tag_44GX44Gj44Go44KK)ほど落ち着いていなくても付けてよい。
+', 1, 1, 1, '2026-12-01 17:04:58');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44K_44Kq44Or5puy', '## 概要
+
+ライブでタオルを使って盛り上がる曲に付けるタグ。
+
+## 使われ方
+
+タオルを頭の上で回したり、決まった場所で投げ上げたりする。[UO曲](song_tag:uo)や[コール曲](song_tag:tag_44Kz44O844Or5puy)と同じく、客席で受け継がれてきた楽しみ方。
+
+## 付ける目安
+
+ライブでタオルを回す・振る人が多い曲。
+', 1, 1, 1, '2026-12-01 17:05:03');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44Ki44Kk44Oe44K5', '## 概要
+
+アイドルマスターの外の作品・アーティスト・企業と一緒に作られた曲に付けるタグ。
+
+## 付ける目安
+
+コラボ先がはっきり分かる曲。アイマスの中のブランドどうしの曲は[ブランド合同曲](song_tag:tag_44OW44Op44Oz44OJ)を使う。
+', 1, 1, 1, '2026-12-01 17:04:58');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44Ki44OE44GE', '## 概要
+
+聴いていて胸が熱くなる、燃えるような曲に付けるタグ。
+
+## 付ける目安
+
+感じ方のタグ。近いタグに[情熱的](song_tag:tag_5oOF54ax55qE)や[盛り上がる](song_tag:tag_55ub44KK5LiK44GM)がある。
+', 1, 1, 1, '2026-12-01 17:04:59');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44Ki44OL44Oh', '## 概要
+
+アニメに関わる曲に付けるタグ。
+
+## 付ける目安
+
+アニメの主題歌・挿入歌として使われた曲や、アニメの作中で歌われた曲。どの作品のどの話で使われたかは、曲の記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:04:59');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44Ki44Oz44K144O8', '## 概要
+
+別の曲への「返事」になっている曲に付けるタグ。もとの曲と対になるように、同じ出来事を別の目線から歌ったり、問いかけに答えたりする。
+
+## 付ける目安
+
+どの曲への返事なのかが分かる曲。対になる曲は、曲の記事にリンクで書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:05:11');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44Km44Kj44K544OR', '## 概要
+
+ささやくような声（ウィスパーボイス）が印象的な曲に付けるタグ。
+
+## 付ける目安
+
+歌やセリフの中に、息まじりのささやき声がはっきり聞こえる曲。
+', 1, 1, 1, '2026-12-01 17:05:11');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44Ko44K544OL44OD', '## 概要
+
+異国の民族音楽の響きを取り入れた曲に付けるタグ。
+
+## 付ける目安
+
+特定の地域の楽器や音階、リズムが聞こえる曲。日本の伝統的な響きなら[和風](song_tag:tag_5ZKM6aKo)を使う。
+', 1, 1, 1, '2026-12-01 17:04:59');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44Ko44Oi44O844K3', '## 概要
+
+気持ちを強く揺さぶられる曲に付けるタグ。「エモい」と言いたくなる曲。
+
+## 付ける目安
+
+感じ方のタグなので、心が動いたと思えば付けてよい。涙が出るほどなら[泣ける](song_tag:tag_5rOj44GR44KL)も合わせて付けるとよい。
+', 1, 1, 1, '2026-12-01 17:04:59');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44Ko44Os44Kv44OI', '## 概要
+
+エレクトロスウィングの曲に付けるタグ。昔のジャズやスウィングの音に、電子音楽のビートを重ねたジャンル。
+
+## 付ける目安
+
+音づくりがこのジャンルに近いと感じた曲。近いタグに[スウィング](song_tag:tag_44K544Km44Kj44Oz)や[テクノ](song_tag:tag_44OG44Kv44OO)がある。
+', 1, 1, 1, '2026-12-01 17:05:12');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44Kq44Or44K_44OK', '## 概要
+
+オルタナティヴ・ロックの響きがある曲に付けるタグ。王道のロックから少し外れた、ひねりや陰りのあるロック。
+
+## 付ける目安
+
+音づくりがこのジャンルに近いと感じた曲。広くロックの曲には[ロック](song_tag:tag_44Ot44OD44Kv)を使う。
+', 1, 1, 1, '2026-12-01 17:05:12');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44Kr44Op44Kq44Kx', '## 概要
+
+カラオケでまだ歌えない曲に付けるタグ。
+
+## 付ける目安
+
+主なカラオケで配信されていない曲。配信が始まったら、このタグは外してよい。
+', 1, 1, 1, '2026-12-01 17:05:12');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44Kr44Ov44Kk44Kk', '## 概要
+
+[フューチャーベース](song_tag:tag_44OV44Ol44O844OB)の派手なシンセサイザーに、ゲームのような電子音やきらきらした音色を重ねた、かわいさを前に出した電子音楽に付けるタグ。
+
+## 付ける目安
+
+音づくりがこのジャンルに近いと感じた曲。
+', 1, 1, 1, '2026-12-01 17:04:59');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44Ks44O844Oq44O8', '## 概要
+
+女の子らしさを前に出した、甘くかわいいポップスに付けるタグ。
+
+## 付ける目安
+
+音づくりや歌詞が、ガーリーでポップだと感じた曲。近いタグに[かわいい](song_tag:tag_44GL44KP44GE44GE)がある。
+', 1, 1, 1, '2026-12-01 17:05:12');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44Ks44O844Or44K6', '## 概要
+
+同性から見ても憧れるような、強くてかっこいい女性像を打ち出した曲に付けるタグ。
+
+## 付ける目安
+
+歌詞や見せ方が、かわいさより強さ・自信を前に出していると感じた曲。
+', 1, 1, 1, '2026-12-01 17:05:00');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44Kt44Oj44K544OI', '## 概要
+
+アイドルの声を担当するキャストが作詞した曲に付けるタグ。
+
+## 付ける目安
+
+クレジットの作詞者に、そのアイドルのキャストの名前がある曲。
+', 1, 1, 1, '2026-12-01 17:05:12');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44Kt44Ol44O844OI', '## 概要
+
+キュートな雰囲気の曲に付けるタグ。
+
+## 付ける目安
+
+感じ方のタグ。近いタグに[かわいい](song_tag:tag_44GL44KP44GE44GE)がある。ブランドの属性の意味で使うかどうかは、まだ決まっていない。
+', 1, 1, 1, '2026-12-01 17:05:00');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44Kv44O844Or', '## 概要
+
+クールな雰囲気の曲に付けるタグ。
+
+## 付ける目安
+
+感じ方のタグ。近いタグに[かっこいい](song_tag:tag_44GL44Gj44GT44GE)がある。ブランドの属性の意味で使うかどうかは、まだ決まっていない。
+', 1, 1, 1, '2026-12-01 17:05:01');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44Kv44Op44K344OD', '## 概要
+
+クラシック音楽の響きがある曲に付けるタグ。
+
+## 付ける目安
+
+オーケストラや室内楽の音、クラシックの名曲の引用などがある曲。スケールの大きさなら[壮大](song_tag:tag_5aOu5aSn)も合わせて付けるとよい。
+', 1, 1, 1, '2026-12-01 17:05:13');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44Kv44Op44OD44OX', '## 概要
+
+客席の手拍子（クラップ）が入る曲に付けるタグ。
+
+## 使われ方
+
+ライブで、決まった場所で手を叩くのが定着している曲がある。音源の中に手拍子の音が入っている曲もある。
+
+## 付ける目安
+
+ライブで手拍子が起きる、または音源に手拍子が入っている曲。声を出すかけ声なら[コール曲](song_tag:tag_44Kz44O844Or5puy)を使う。
+', 1, 1, 1, '2026-12-01 17:05:00');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44Kv44Oq44K544Oe', '## 概要
+
+クリスマスを題材にした曲や、クリスマスの時期に聴きたくなる曲に付けるタグ。
+
+## 付ける目安
+
+歌詞や音（鈴の音など）にクリスマスらしさがある曲。季節のタグには[冬](song_tag:tag_5Yas)もある。
+', 1, 1, 1, '2026-12-01 17:05:00');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44Kv44Oq44K544Oe-2', '## 概要
+
+クリスマスに関わる曲に付けるタグ。
+
+## 付ける目安
+
+同じ意味のタグに[クリスマス曲](song_tag:tag_44Kv44Oq44K544Oe)があり、今はそちらに多く付いている。
+', 1, 1, 1, '2026-12-01 17:05:00');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44Kv44Ot44K544Ov', '## 概要
+
+クロスワードパズルをモチーフにした曲に付けるタグ。
+
+## 付ける目安
+
+歌詞や見せ方に、クロスワードや言葉のパズルが出てくる曲。
+', 1, 1, 1, '2026-12-01 17:16:21');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44Kz44O844Or5puy', '## 概要
+
+客席から声を出す「コール」が定着している曲に付けるタグ。
+
+## 使われ方
+
+コールは、曲の決まった場所で客席が声を合わせるかけ声。アイドルの名前を呼ぶもの、歌詞を一緒に歌うもの、合いの手を入れるものなどがある。公式に決まっているものもあれば、客席で生まれて広まったものもある。このアプリのコールガイドで、曲ごとのコールを見られる。
+
+## 付ける目安
+
+ライブでコールが起きる曲。手拍子だけなら[クラップ](song_tag:tag_44Kv44Op44OD44OX)を使う。
+', 1, 1, 1, '2026-12-01 17:05:01');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44OA44K444Oj44Os', '## 概要
+
+歌詞にダジャレが入っている曲に付けるタグ。
+
+## 付ける目安
+
+言葉遊びやダジャレが歌詞の聴きどころになっている曲。
+', 1, 1, 1, '2026-12-01 17:05:13');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44OA44O844Kv', '## 概要
+
+暗く、影のある雰囲気の曲に付けるタグ。
+
+## 付ける目安
+
+感じ方のタグ。近いタグに[ゴシック](song_tag:tag_44K044K344OD44Kv)がある。
+', 1, 1, 1, '2026-12-01 17:05:04');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44OA44OW44K544OG', '## 概要
+
+ダブステップの要素が入った曲に付けるタグ。重く揺れる低音（ワブルベース）や、半分の速さに感じるビートが特徴の電子音楽。
+
+## 付ける目安
+
+英語表記の[Dubstep](song_tag:dubstep)と同じ意味のタグ。
+', 1, 1, 1, '2026-12-01 17:05:03');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44OA44Oz44K5', '## 概要
+
+踊りたくなる曲や、ダンスが見どころの曲に付けるタグ。
+
+## 付ける目安
+
+ダンスミュージックとしての音づくりの曲や、ライブで振り付けが印象に残る曲。客席が振りを真似る曲には[振りコピ](song_tag:tag_5oyv44KK44Kz44OU)もある。
+', 1, 1, 1, '2026-12-01 17:05:03');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44OB44OD44OX44OB', '## 概要
+
+チップチューンの曲に付けるタグ。昔のゲーム機の音源のような、ピコピコした電子音で作られた音楽。
+
+## 付ける目安
+
+ゲーム機風の電子音がはっきり使われている曲。近いタグに[レトロ](song_tag:tag_44Os44OI44Ot)がある。
+', 1, 1, 1, '2026-12-01 17:05:04');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44OB44Or', '## 概要
+
+落ち着く、くつろげる曲に付けるタグ。
+
+## 付ける目安
+
+聴いていて肩の力が抜けると感じた曲。近いタグに[しっとり](song_tag:tag_44GX44Gj44Go44KK)がある。
+', 1, 1, 1, '2026-12-01 17:05:04');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44OG44Kv44OO', '## 概要
+
+テクノやエレクトロなど、電子音を中心にした曲に付けるタグ。
+
+## 付ける目安
+
+シンセサイザーや打ち込みの音が曲の中心にある曲。ジャンルをもっと絞れるなら、[フューチャーベース](song_tag:tag_44OV44Ol44O844OB)や[ダブステップ](song_tag:tag_44OA44OW44K544OG)などのタグも合わせて付けるとよい。
+', 1, 1, 1, '2026-12-01 17:05:04');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44OG44Oz44Od5aSJ', '## 概要
+
+曲の途中で速さ（テンポ）が変わる曲に付けるタグ。
+
+## 付ける目安
+
+途中で急に速くなる・遅くなる曲。曲調そのものが変わるなら[曲調がガラッと変わる](song_tag:tag_5puy6Kq_44GM44Ks)や[急展開](song_tag:tag_5oCl5bGV6ZaL)も合わせて付けるとよい。
+', 1, 1, 1, '2026-12-01 17:05:04');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44OH44K544Oc', '## 概要
+
+デスボイス（デスボ）が入る曲に付けるタグ。喉を強く使って出す、うなるような激しい声。
+
+## 付ける目安
+
+歌の中にデスボイスがはっきり聞こえる曲。叫ぶ声なら[シャウト](song_tag:tag_44K344Oj44Km44OI)、音の方向は[メタル](song_tag:tag_44Oh44K_44Or)も合わせて付けるとよい。
+', 1, 1, 1, '2026-12-01 17:05:04');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44OH44O844OI', '## 概要
+
+デートを題材にした曲に付けるタグ。
+
+## 付ける目安
+
+歌詞が、好きな人と出かける場面を描いている曲。近いタグに[恋愛ソング](song_tag:tag_5oGL5oSb44K944Oz)がある。
+', 1, 1, 1, '2026-12-01 17:05:13');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44OI44Op44Oz44K5', '## 概要
+
+トランスの曲に付けるタグ。高揚感のあるシンセサイザーと、くり返しで気持ちを持ち上げていくダンスミュージック。
+
+## 付ける目安
+
+音づくりがトランスに近いと感じた曲。電子音楽全般には[テクノ](song_tag:tag_44OG44Kv44OO)もある。
+', 1, 1, 1, '2026-12-01 17:05:13');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44OI44Op44Oz44OX', '## 概要
+
+トランプに関わる曲に付けるタグ。
+
+## 付ける目安
+
+歌詞や見せ方にトランプ（カードゲーム）のモチーフがある曲。
+', 1, 1, 1, '2026-12-01 17:05:04');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44OI44Oz44OB44Kt', '## 概要
+
+突拍子もない歌詞や展開で、聴いた人を良い意味で戸惑わせる曲（トンチキソング）に付けるタグ。
+
+## 使われ方
+
+ほめ言葉として使われることが多い。ライブで披露されると客席がざわつき、一気に盛り上がる曲もある。
+
+## 付ける目安
+
+感じ方のタグなので、「なんだこれは」と思えば付けてよい。
+', 1, 1, 1, '2026-12-01 17:05:04');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44OL44Kz44OL44Kz', '## 概要
+
+ニコニコ動画に関わる曲に付けるタグ。
+
+## 付ける目安
+
+ニコニコ動画で広まった曲や、ニコニコ動画の文化と結びついた曲。どう関わるかは、曲の記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:05:13');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44ON44Kq44O744K3', '## 概要
+
+昔のシティポップの響きを、今の音で作り直したような曲に付けるタグ。
+
+## 付ける目安
+
+音づくりがシティポップに近いが、今っぽさも感じる曲。近いタグに[シティーポップ](song_tag:tag_44K344OG44Kj44O8)がある。
+', 1, 1, 1, '2026-12-01 17:05:13');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44OO44K544K_44Or', '## 概要
+
+懐かしさを感じる曲に付けるタグ。
+
+## 付ける目安
+
+聴いていて、昔の景色や思い出がよみがえるような曲。近いタグに[レトロ](song_tag:tag_44Os44OI44Ot)がある。
+', 1, 1, 1, '2026-12-01 17:05:13');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44OO44Oq44OO44Oq', '## 概要
+
+体が勝手に動き出すような、ノリのいい曲に付けるタグ。
+
+## 付ける目安
+
+感じ方のタグ。近いタグに[盛り上がる](song_tag:tag_55ub44KK5LiK44GM)がある。
+', 1, 1, 1, '2026-12-01 17:05:04');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44OP44Km44K5', '## 概要
+
+ハウスミュージックの曲に付けるタグ。四つ打ちのビートが続く、踊るための電子音楽。
+
+## 付ける目安
+
+音づくりがハウスに近いと感じた曲。近いタグに[ダンス](song_tag:tag_44OA44Oz44K5)や[おしゃれ](song_tag:tag_44GK44GX44KD44KM)がある。
+', 1, 1, 1, '2026-12-01 17:05:13');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44OP44Ot44Km44Kj', '## 概要
+
+ハロウィンを題材にした曲に付けるタグ。
+
+## 付ける目安
+
+歌詞や見せ方に、仮装・お化け・お菓子などハロウィンのモチーフがある曲。
+', 1, 1, 1, '2026-12-01 17:05:04');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44OQ44OI44Oz', '## 概要
+
+思いや役目を次へ受け渡す、バトンをつなぐことを歌った曲に付けるタグ。
+
+## 付ける目安
+
+歌詞が、先を走った人から受け取ったものを次へつないでいく姿を描いている曲。どこにバトンを感じたかは、曲の記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:16:21');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44OQ44Op44O844OJ', '## 概要
+
+ゆったりとしたテンポで、歌をじっくり聴かせるバラードに付けるタグ。
+
+## 付ける目安
+
+テンポが遅めで、歌の表現が中心にある曲。近いタグに[しっとり](song_tag:tag_44GX44Gj44Go44KK)がある。
+', 1, 1, 1, '2026-12-01 17:05:13');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44OQ44Os44Oz44K_', '## 概要
+
+バレンタインデーを題材にした曲に付けるタグ。
+
+## 付ける目安
+
+歌詞にチョコレートや告白など、バレンタインのモチーフがある曲。お返しの日の曲には[ホワイトデー](song_tag:tag_44Ob44Ov44Kk44OI)がある。
+', 1, 1, 1, '2026-12-01 17:05:05');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44OR44OD44K344On', '## 概要
+
+パッションな雰囲気の曲に付けるタグ。
+
+## 付ける目安
+
+感じ方のタグ。近いタグに[情熱的](song_tag:tag_5oOF54ax55qE)がある。ブランドの属性の意味で使うかどうかは、まだ決まっていない。
+', 1, 1, 1, '2026-12-01 17:05:05');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44OU44Ki44OO', '## 概要
+
+ピアノの音が印象的な曲に付けるタグ。
+
+## 付ける目安
+
+ピアノが伴奏の中心にある曲や、ピアノのフレーズが耳に残る曲。
+', 1, 1, 1, '2026-12-01 17:05:13');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44OV44Kh44Oz44K_', '## 概要
+
+ファンタジーの世界を感じる曲に付けるタグ。
+
+## 付ける目安
+
+歌詞や音に、魔法・冒険・異世界のようなモチーフがある曲。近いタグに[メルヘン](song_tag:tag_44Oh44Or44OY44Oz)がある。
+', 1, 1, 1, '2026-12-01 17:05:14');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44OV44Ol44O844K4', '## 概要
+
+フュージョンの響きがある曲に付けるタグ。ジャズにロックやファンクを混ぜた、楽器の演奏の妙を聴かせる音楽。
+
+## 付ける目安
+
+音づくりがフュージョンに近いと感じた曲。
+', 1, 1, 1, '2026-12-01 17:05:05');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44OV44Ol44O844OB', '## 概要
+
+フューチャーベースの曲に付けるタグ。きらびやかで厚いシンセサイザーの和音と、加工した声の断片を刻む音づくりが特徴の電子音楽。
+
+## 付ける目安
+
+音づくりがこのジャンルに近いと感じた曲。さらにかわいさを前に出したものには[カワイイフューチャーベース](song_tag:tag_44Kr44Ov44Kk44Kk)がある。
+', 1, 1, 1, '2026-12-01 17:05:05');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44OW44Op44Oz44OJ', '## 概要
+
+アイドルマスターの複数のブランドのアイドルが一緒に歌う曲に付けるタグ。
+
+## 付ける目安
+
+歌唱者に 2 つ以上のブランドのアイドルがいる曲。アイマスの外との曲には[アイマス外とのコラボ曲](song_tag:tag_44Ki44Kk44Oe44K5)を使う。
+', 1, 1, 1, '2026-12-01 17:05:05');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44OX44Ot44Kw44Os', '## 概要
+
+プログレッシブ・ロックの響きがある曲に付けるタグ。長い曲の中で展開や拍子が次々に変わる、凝った構成のロック。
+
+## 付ける目安
+
+構成や展開の凝り方がこのジャンルに近いと感じた曲。近いタグに[変拍子](song_tag:tag_5aSJ5ouN5a2Q)や[急展開](song_tag:tag_5oCl5bGV6ZaL)がある。
+', 1, 1, 1, '2026-12-01 17:05:14');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44OZ44O844K544GM', '## 概要
+
+ベースの音がいい曲に付けるタグ。
+
+## 付ける目安
+
+ベースのフレーズや音色が聴きどころだと感じた曲。
+', 1, 1, 1, '2026-12-01 17:05:14');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44Oa44Oz44Op6Iq4', '## 概要
+
+ペンライトの色や振り方で客席が一体になって演出する（ペンラ芸）曲に付けるタグ。
+
+## 使われ方
+
+曲の場面に合わせて色を替えたり、決まった振り方をそろえたりする。このアプリのコールガイドでは、ペンライトの色の替え方もコールと一緒に見られる。
+
+## 付ける目安
+
+ライブでペンライトの色替えや振り方の決まりがある曲。
+', 1, 1, 1, '2026-12-01 17:05:05');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44Ob44Op44O8', '## 概要
+
+怖さを感じる曲に付けるタグ。
+
+## 付ける目安
+
+歌詞や音に、怪談・恐怖・不気味さのモチーフがある曲。近いタグに[ダーク](song_tag:tag_44OA44O844Kv)がある。
+', 1, 1, 1, '2026-12-01 17:05:14');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44Ob44Ov44Kk44OI', '## 概要
+
+ホワイトデーを題材にした曲に付けるタグ。
+
+## 付ける目安
+
+歌詞にバレンタインのお返しなど、ホワイトデーのモチーフがある曲。
+', 1, 1, 1, '2026-12-01 17:05:05');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44Od44OD44OX', '## 概要
+
+ポップスの曲に付けるタグ。親しみやすいメロディを中心にした、広く聴かれる音楽。
+
+## 付ける目安
+
+音づくりがポップスらしいと感じた曲。
+', 1, 1, 1, '2026-12-01 17:05:14');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44Of44Ol44O844K4', '## 概要
+
+ミュージカルのような作りの曲に付けるタグ。
+
+## 付ける目安
+
+歌の掛け合いや語りで物語が進む、舞台のような構成の曲。物語の中の曲として出たものには[劇中劇](song_tag:tag_5YqH5Lit5YqH)もある。
+', 1, 1, 1, '2026-12-01 17:05:05');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44Oh44K_44Or', '## 概要
+
+ヘヴィメタルの響きがある曲に付けるタグ。歪んだ重いギターと速く激しいドラムが特徴。
+
+## 付ける目安
+
+音づくりがメタルに近いと感じた曲。近いタグに[ロック](song_tag:tag_44Ot44OD44Kv)や[デスボ](song_tag:tag_44OH44K544Oc)がある。
+', 1, 1, 1, '2026-12-01 17:05:05');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44Oh44Kk44Kv44O7', '## 概要
+
+メイクやファッションを題材にした曲に付けるタグ。
+
+## 付ける目安
+
+歌詞に、化粧や服、おしゃれのモチーフがある曲。
+', 1, 1, 1, '2026-12-01 17:05:15');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44Oh44Or44OY44Oz', '## 概要
+
+童話の世界のような、夢見がちな雰囲気の曲に付けるタグ。
+
+## 付ける目安
+
+歌詞や音に、おとぎ話のようなモチーフがあると感じた曲。
+', 1, 1, 1, '2026-12-01 17:05:05');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44Oh44Ot44GE', '## 概要
+
+「メロい」曲に付けるタグ。心がとろけるほど魅了される、という意味のくだけた言い方。
+
+## 付ける目安
+
+感じ方のタグなので、自分がメロいと思えば付けてよい。
+', 1, 1, 1, '2026-12-01 17:05:15');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44Op44Kk44OW44Gn', '## 概要
+
+音源の発売より前に、ライブで初めて披露された曲に付けるタグ。
+
+## 付ける目安
+
+CD や配信の前に、ライブで先にお披露目された曲。どの公演で初披露されたかは、このアプリのライブ履歴でも確かめられる。
+', 1, 1, 1, '2026-12-01 17:05:15');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44Op44OD44OX', '## 概要
+
+ラップが入る曲に付けるタグ。
+
+## 付ける目安
+
+歌の一部か全体に、リズムに乗せて言葉を刻むラップがある曲。
+', 1, 1, 1, '2026-12-01 17:05:06');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44Oq44Of44OD44Kv', '## 概要
+
+元の曲を作り替えたリミックスや、編曲を変えた別のバージョンに付けるタグ。
+
+## 付ける目安
+
+元の曲が別にある、作り替えのバージョン。元の曲には付けない。
+', 1, 1, 1, '2026-12-01 17:05:06');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44Os44OI44Ot', '## 概要
+
+懐かしい時代の響きがある曲に付けるタグ。
+
+## 付ける目安
+
+昔の歌謡曲やディスコ、昔のゲーム音楽などを思わせる曲。近いタグに[シティーポップ](song_tag:tag_44K344OG44Kj44O8)や[チップチューン](song_tag:tag_44OB44OD44OX44OB)がある。
+', 1, 1, 1, '2026-12-01 17:05:06');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44Ot44OD44Kv', '## 概要
+
+ロックの曲に付けるタグ。ギターの音が前に出た曲によく付く。
+
+## 付ける目安
+
+バンドの音、とくにギターの響きが曲の中心にある曲。さらに重く激しいものには[メタル](song_tag:tag_44Oh44K_44Or)もある。
+', 1, 1, 1, '2026-12-01 17:05:06');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44Ot44Oe44Oz44OB', '## 概要
+
+ロマンチックな曲に付けるタグ。
+
+## 付ける目安
+
+歌詞や音に、夢見るような甘い雰囲気を感じた曲。近いタグに[恋愛ソング](song_tag:tag_5oGL5oSb44K944Oz)がある。
+', 1, 1, 1, '2026-12-01 17:05:15');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_44Ov44Or44OE', '## 概要
+
+ワルツの曲に付けるタグ。3 拍子で、くるくる回るように進む舞曲。
+
+## 付ける目安
+
+曲の全体、または目立つ部分が 3 拍子のワルツになっている曲。
+', 1, 1, 1, '2026-12-01 17:05:06');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_54i944KE44GL', '## 概要
+
+爽やかな曲に付けるタグ。
+
+## 付ける目安
+
+感じ方のタグ。風が吹き抜けるような軽やかさを感じた曲。近いタグに[青春](song_tag:tag_6Z2S5pil)や[疾走感](song_tag:tag_55a-6LWw5oSf)がある。
+', 1, 1, 1, '2026-12-01 17:05:09');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_54mH5oCd44GE44K9', '## 概要
+
+片思いを歌った曲に付けるタグ。
+
+## 付ける目安
+
+歌詞が、まだ届かない恋の気持ちを描いている曲。恋の曲全般には[恋愛ソング](song_tag:tag_5oGL5oSb44K944Oz)を使う。
+', 1, 1, 1, '2026-12-01 17:05:15');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_54yr5puy', '## 概要
+
+猫が出てくる、または猫を思わせる曲に付けるタグ。
+
+## 付ける目安
+
+歌詞や見せ方に猫のモチーフがある曲。
+', 1, 1, 1, '2026-12-01 17:05:09');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_552h55yg', '## 概要
+
+眠りに関わる曲に付けるタグ。
+
+## 付ける目安
+
+歌詞が夢や眠りを題材にしている曲や、眠る前に聴きたくなるような穏やかな曲。
+', 1, 1, 1, '2026-12-01 17:05:16');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_55S36KOF', '## 概要
+
+アイドルが男装して歌う、または男装の見せ方がある曲に付けるタグ。
+
+## 付ける目安
+
+衣装や歌詞・見せ方に男装の要素がある曲。
+', 1, 1, 1, '2026-12-01 17:05:09');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_55a-6LWw5oSf', '## 概要
+
+駆け抜けるような疾走感のある曲に付けるタグ。
+
+## 付ける目安
+
+速いテンポや前へ進むリズムで、走り出したくなるような曲。
+', 1, 1, 1, '2026-12-01 17:05:09');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_55ub44KK5LiK44GM', '## 概要
+
+ライブなどで盛り上がる曲に付けるタグ。
+
+## 付ける目安
+
+感じ方のタグ。客席の熱が上がる曲。盛り上がり方がはっきりしているなら、[コール曲](song_tag:tag_44Kz44O844Or5puy)や[クラップ](song_tag:tag_44Kv44Op44OD44OX)も合わせて付けるとよい。
+', 1, 1, 1, '2026-12-01 17:05:10');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_56We44CF44GX44GE', '## 概要
+
+神々しさを感じる曲に付けるタグ。
+
+## 付ける目安
+
+聴いていて、ひれ伏したくなるような荘厳さを感じた曲。近いタグに[壮大](song_tag:tag_5aOu5aSn)がある。
+', 1, 1, 1, '2026-12-01 17:05:16');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_56eL', '## 概要
+
+秋を感じる曲に付けるタグ。
+
+## 付ける目安
+
+歌詞や音に、紅葉・月見・夜長など秋の景色がある曲。
+', 1, 1, 1, '2026-12-01 17:05:16');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_57S55LuL44K944Oz', '## 概要
+
+ユニットやメンバーを紹介する曲に付けるタグ。
+
+## 付ける目安
+
+歌詞の中で、メンバーの名前や特徴を紹介していく曲。メンバーどうしが互いを紹介し合う曲には[他己紹介](song_tag:tag_5LuW5bex57S55LuL)もある。
+', 1, 1, 1, '2026-12-01 17:05:16');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_57WQ5ama', '## 概要
+
+結婚を題材にした曲に付けるタグ。
+
+## 付ける目安
+
+歌詞や見せ方に、結婚式・花嫁・誓いのモチーフがある曲。6 月の花嫁なら[ジューンブライド](song_tag:tag_44K444Ol44O844Oz)もある。
+', 1, 1, 1, '2026-12-01 17:05:16');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_5LqI55-l5aSi', '## 概要
+
+先のことを夢に見る「予知夢」や、未来を予知するモチーフがある曲に付けるタグ。
+
+## 付ける目安
+
+歌詞に、未来を見通す力や夢のお告げが出てくる曲。
+', 1, 1, 1, '2026-12-01 17:05:17');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_5LqL5YuZ5ZOh44O7', '## 概要
+
+アイドル以外の登場人物（事務員・社長・プロデューサーなど）が歌に加わる曲に付けるタグ。
+
+## 付ける目安
+
+歌唱者に、アイドルではない登場人物が入っている曲。
+', 1, 1, 1, '2026-12-01 17:05:07');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_5LuW5bex57S55LuL', '## 概要
+
+メンバーがほかのメンバーを紹介する曲に付けるタグ。
+
+## 付ける目安
+
+歌詞の中で、メンバーどうしが互いの魅力を紹介し合う曲。自己紹介も含む紹介の曲には[紹介ソング](song_tag:tag_57S55LuL44K944Oz)がある。
+', 1, 1, 1, '2026-12-01 17:05:17');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_5LyR5pel', '## 概要
+
+休日を題材にした曲に付けるタグ。
+
+## 付ける目安
+
+歌詞が、お休みの日の過ごし方や、のんびりした時間を描いている曲。
+', 1, 1, 1, '2026-12-01 17:05:17');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_5Y2S5qWt44K944Oz', '## 概要
+
+卒業を歌った曲に付けるタグ。
+
+## 付ける目安
+
+歌詞が、卒業や旅立ち、別れと新しい始まりを描いている曲。近いタグに[青春](song_tag:tag_6Z2S5pil)がある。
+', 1, 1, 1, '2026-12-01 17:05:17');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_5YSq6ZuF', '## 概要
+
+優雅な雰囲気の曲に付けるタグ。
+
+## 付ける目安
+
+聴いていて、気品やゆとりを感じた曲。近いタグに[ワルツ](song_tag:tag_44Ov44Or44OE)がある。
+', 1, 1, 1, '2026-12-01 17:05:17');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_5YWD5rCX44Gr44GX', '## 概要
+
+聴くと元気が出る曲に付けるタグ。
+
+## 付ける目安
+
+感じ方のタグなので、自分が元気をもらえたと思えば付けてよい。近いタグに[応援ソング](song_tag:tag_5b-c5o-044K944Oz)や[明るい](song_tag:tag_5piO44KL44GE)がある。
+', 1, 1, 1, '2026-12-01 17:05:18');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_5YWo5L2T5puy', '## 概要
+
+ブランドやタイトルの全体曲に付けるタグ。そのブランドのアイドルの多くがそろって歌う、看板になる曲。
+
+## 使われ方
+
+ライブの始まりや終わりなど、大事な場面で歌われることが多い。曲によっては、後から加わったアイドルも歌唱に入る。
+
+## 付ける目安
+
+そのブランド・タイトルを代表する、大人数で歌う曲。
+', 1, 1, 1, '2026-12-01 17:05:07');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_5YaG55Kw8J-YrQ', '## 概要
+
+シャイニーカラーズの「円環 -Halo around-」に関わる曲に付けるタグ。泣きの顔文字のとおり、胸に迫る曲に付けられている。
+
+## 付ける目安
+
+シャイニーカラーズのライブツアーと CD シリーズ「円環 -Halo around-」に関わる曲。どう関わるかは、曲の記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:05:18');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_5Yas', '## 概要
+
+冬を感じる曲に付けるタグ。
+
+## 付ける目安
+
+歌詞や音に、雪や寒さなど冬の景色がある曲。クリスマスの曲には[クリスマス曲](song_tag:tag_44Kv44Oq44K544Oe)もある。
+', 1, 1, 1, '2026-12-01 17:05:07');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_5YiH44Gq44GE', '## 概要
+
+切ない気持ちになる曲に付けるタグ。
+
+## 付ける目安
+
+感じ方のタグ。近いタグに[泣ける](song_tag:tag_5rOj44GR44KL)や[失恋ソング](song_tag:tag_5aSx5oGL44K944Oz)がある。
+', 1, 1, 1, '2026-12-01 17:05:18');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_5YqH5Lit5YqH', '## 概要
+
+アイドルがドラマや舞台などの役を演じる企画で、その物語の主題歌や挿入歌として出た曲に付けるタグ。
+
+## 使われ方
+
+歌っているのはアイドル本人だが、歌詞や曲調は演じる役や物語の世界に合わせて作られていることが多い。いつものユニット曲とは違う顔が見られるのが魅力。
+
+## 付ける目安
+
+物語の中の曲として発表された曲。舞台のような作りの曲には[ミュージカル風楽曲](song_tag:tag_44Of44Ol44O844K4)もある。
+', 1, 1, 1, '2026-12-01 17:05:07');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_5ZCI5ZSx', '## 概要
+
+合唱のように、大勢の声が重なる曲に付けるタグ。
+
+## 付ける目安
+
+大人数のコーラスや、合唱曲のような作りの曲。
+', 1, 1, 1, '2026-12-01 17:05:18');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_5ZKM6aKo', '## 概要
+
+和の響きがある曲に付けるタグ。
+
+## 付ける目安
+
+琴・三味線・尺八などの和楽器や、日本の伝統的な音階・言葉づかいが聞こえる曲。日本以外の民族音楽の響きなら[エスニック](song_tag:tag_44Ko44K544OL44OD)を使う。
+', 1, 1, 1, '2026-12-01 17:05:07');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_5a6H5a6Z', '## 概要
+
+宇宙を感じる曲に付けるタグ。
+
+## 付ける目安
+
+歌詞や音に、宇宙・惑星・銀河のモチーフがある曲。近いタグに[星](song_tag:tag_5pif)がある。
+', 1, 1, 1, '2026-12-01 17:05:18');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_5aOu5aSn', '## 概要
+
+スケールの大きな、壮大な曲に付けるタグ。
+
+## 付ける目安
+
+オーケストラやビッグバンド風の厚い音や、大きく盛り上がっていくバラードなど。
+', 1, 1, 1, '2026-12-01 17:05:07');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_5aSJ5ouN5a2Q', '## 概要
+
+拍子が途中で変わる、または 4 拍子・3 拍子以外の拍子で進む曲に付けるタグ。
+
+## 付ける目安
+
+数えていて拍がずれるように感じる曲。拍子が分かるなら[5拍子](song_tag:tag_NeaLjeWtkA)や[7拍子](song_tag:tag_N-aLjeWtkA)も合わせて付けるとよい。
+', 1, 1, 1, '2026-12-01 17:05:07');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_5aSP', '## 概要
+
+夏を感じる曲に付けるタグ。
+
+## 付ける目安
+
+歌詞や音に、海・花火・日差しなど夏の景色がある曲。海の曲には[海](song_tag:tag_5rW3)もある。
+', 1, 1, 1, '2026-12-01 17:05:07');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_5aSa5bm45oSf', '## 概要
+
+幸せな気持ちがあふれる曲に付けるタグ。
+
+## 付ける目安
+
+聴いていて、満ち足りた幸福感に包まれた曲。
+', 1, 1, 1, '2026-12-01 17:05:18');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_5aSc', '## 概要
+
+夜を感じる曲に付けるタグ。
+
+## 付ける目安
+
+歌詞や音に、夜の街・夜空・真夜中の景色がある曲。
+', 1, 1, 1, '2026-12-01 17:05:18');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_5aSx5oGL44K944Oz', '## 概要
+
+失恋を歌った曲に付けるタグ。
+
+## 付ける目安
+
+歌詞が、恋が終わった気持ちや別れを描いている曲。恋の始まりや最中を歌った曲には[恋愛ソング](song_tag:tag_5oGL5oSb44K944Oz)を使う。
+', 1, 1, 1, '2026-12-01 17:05:07');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_5b-c5o-044K944Oz', '## 概要
+
+聴く人の背中を押す、応援の曲に付けるタグ。
+
+## 付ける目安
+
+歌詞が、がんばる人を励ましたり、一歩を踏み出す勇気をくれたりする曲。
+', 1, 1, 1, '2026-12-01 17:05:07');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_5o6b44GR5YCk44Gq', '## 概要
+
+「掛け値なしに」いいと言いたくなる曲に付けるタグ。
+
+## 由来
+
+ディアリースターズに登場する音楽プロデューサー・武田蒼一が、ライブを認めるときに口にするほめ言葉から来ている。誇張も遠慮もなく、心からそう言える、という意味。
+
+## 付ける目安
+
+感じ方のタグ。
+', 1, 1, 1, '2026-12-01 17:16:21');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_5oCd5oOz5by344KB', '## 概要
+
+歌詞の主張や世界観がとても強い曲に付けるタグ。
+
+## 付ける目安
+
+感じ方のタグ。言いたいことがはっきりしていて、聴き手が圧倒されるような曲。
+', 1, 1, 1, '2026-12-01 17:05:08');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_5oCl5bGV6ZaL', '## 概要
+
+曲の途中で、まるで別の曲になったかのように曲調が変わる曲に付けるタグ。
+
+## 付ける目安
+
+途中の変わり方に驚かされた曲。近いタグに[曲調がガラッと変わる](song_tag:tag_5puy6Kq_44GM44Ks)や[テンポ変化](song_tag:tag_44OG44Oz44Od5aSJ)がある。
+', 1, 1, 1, '2026-12-01 17:05:08');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_5oGL5oSb44K944Oz', '## 概要
+
+恋を歌った曲に付けるタグ。
+
+## 付ける目安
+
+歌詞が、恋の始まり・片思い・両思いなどを描いている曲。終わった恋の曲には[失恋ソング](song_tag:tag_5aSx5oGL44K944Oz)を使う。
+', 1, 1, 1, '2026-12-01 17:05:08');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_5oOF54ax55qE', '## 概要
+
+熱い感情があふれる、情熱的な曲に付けるタグ。
+
+## 付ける目安
+
+感じ方のタグ。近いタグに[アツい](song_tag:tag_44Ki44OE44GE)がある。
+', 1, 1, 1, '2026-12-01 17:05:08');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_5oyv44KK44Kz44OU', '## 概要
+
+ライブで客席がアイドルの振り付けを真似して踊る（振りコピ）曲に付けるタグ。
+
+## 使われ方
+
+サビなど覚えやすい振り付けを、客席がそろって真似る。
+
+## 付ける目安
+
+ライブで振りコピをする人が多い曲。
+', 1, 1, 1, '2026-12-01 17:05:08');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_5paZ55CG44O76aOf', '## 概要
+
+料理や食べ物を題材にした曲に付けるタグ。
+
+## 付ける目安
+
+歌詞に、料理・お菓子・食べ物のモチーフがある曲。
+', 1, 1, 1, '2026-12-01 17:05:18');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_5piO44KL44GE', '## 概要
+
+明るい曲に付けるタグ。
+
+## 付ける目安
+
+感じ方のタグなので、聴いて明るいと思えば付けてよい。
+', 1, 1, 1, '2026-12-01 17:05:09');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_5pif', '## 概要
+
+星を感じる曲に付けるタグ。
+
+## 付ける目安
+
+歌詞や音に、星・星空・流れ星のモチーフがある曲。近いタグに[宇宙](song_tag:tag_5a6H5a6Z)がある。
+', 1, 1, 1, '2026-12-01 17:05:18');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_5pil', '## 概要
+
+春を感じる曲に付けるタグ。
+
+## 付ける目安
+
+歌詞や音に、桜・出会い・新生活など春の景色がある曲。
+', 1, 1, 1, '2026-12-01 17:05:18');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_5puy6Kq_44GM44Ks', '## 概要
+
+曲の途中で曲調が大きく変わる曲に付けるタグ。
+
+## 付ける目安
+
+同じ意味のタグに[急展開](song_tag:tag_5oCl5bGV6ZaL)がある。速さが変わる曲には[テンポ変化](song_tag:tag_44OG44Oz44Od5aSJ)もある。
+', 1, 1, 1, '2026-12-01 17:05:09');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_5pyI', '## 概要
+
+月を感じる曲に付けるタグ。
+
+## 付ける目安
+
+歌詞や音に、月・月夜のモチーフがある曲。近いタグに[夜](song_tag:tag_5aSc)がある。
+', 1, 1, 1, '2026-12-01 17:05:18');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_5rOj44GR44KL', '## 概要
+
+聴いていて泣けてくる曲に付けるタグ。
+
+## 付ける目安
+
+感じ方のタグなので、自分が泣けたと思えば付けてよい。ライブでの思い出と結びついて泣ける曲も多い。
+', 1, 1, 1, '2026-12-01 17:05:09');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_5rW3', '## 概要
+
+海を感じる曲に付けるタグ。
+
+## 付ける目安
+
+歌詞や音に、海・波・浜辺の景色がある曲。季節のタグには[夏](song_tag:tag_5aSP)もある。
+', 1, 1, 1, '2026-12-01 17:05:09');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_5ryU5q2M', '## 概要
+
+演歌の響きがある曲に付けるタグ。こぶしを利かせた歌い方や、哀愁のある節回しが特徴。
+
+## 付ける目安
+
+歌い方や音づくりが演歌に近いと感じた曲。
+', 1, 1, 1, '2026-12-01 17:05:09');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_5ryr55S7', '## 概要
+
+漫画に関わる曲に付けるタグ。
+
+## 付ける目安
+
+漫画を題材にした曲や、漫画作品と結びついた曲。どの作品とどう関わるかは、曲の記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:05:09');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_6IGe44GE44Gf', '## 概要
+
+「聴いた曲」の印として付けられているタグ。
+
+## 付ける目安
+
+みんなで共有するタグなので、自分が聴いたかどうかの記録には向かない。自分だけの記録は、アプリの自分用のタグを使うとよい。同じ意味のタグに[きいた](song_tag:tag_44GN44GE44Gf)がある。
+', 1, 1, 1, '2026-12-01 17:05:10');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_6Iqx', '## 概要
+
+花を感じる曲に付けるタグ。
+
+## 付ける目安
+
+歌詞や見せ方に、花のモチーフがある曲。
+', 1, 1, 1, '2026-12-01 17:05:19');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_6JC944Gh44K144OT', '## 概要
+
+落ちサビが印象的な曲に付けるタグ。
+
+## 使われ方
+
+落ちサビは、曲の終盤で伴奏を絞って歌を際立たせる部分。ライブでは客席が静かに聴き入ったり、ソロのパートで歌い手が目立ったりする見せ場になる。
+
+## 付ける目安
+
+落ちサビが聴きどころだと感じた曲。
+', 1, 1, 1, '2026-12-01 17:05:10');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_6JK8', '## 概要
+
+「蒼」を感じる曲に付けるタグ。[蒼の系譜](idol_tag:tag_6JK844Gu57O76K2c)と呼ばれるアイドルたちの歌う曲に多く付いている。
+
+## 由来
+
+渋谷凛（シンデレラガールズ）が好きな色に「蒼」を挙げるセリフから、凛と「蒼」を結びつけるネタがファンの間で広まった。そこから、青をイメージカラーに持ち、歌に打ち込むアイドルたちを「蒼の系譜」と呼ぶようにもなった。ファンの呼び名で、公式の分類ではない。
+
+## 付ける目安
+
+凛やその系譜のアイドルが歌う、蒼さを感じる曲。どこに蒼さを感じたかは、曲の記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:05:10');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_6Lu95b-r', '## 概要
+
+軽やかで、弾むような曲に付けるタグ。
+
+## 付ける目安
+
+テンポのいいリズムで、足取りが軽くなるような曲。近いタグに[爽やか](song_tag:tag_54i944KE44GL)がある。
+', 1, 1, 1, '2026-12-01 17:05:19');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_6Lui6Kq_44GM5aSa', '## 概要
+
+曲の途中で何度も調（キー）が変わる曲に付けるタグ。
+
+## 付ける目安
+
+転調が何度も起きる曲。最後のサビだけ上がる 1 回の転調では付けないことが多い。
+', 1, 1, 1, '2026-12-01 17:05:11');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_6YGL5YuV', '## 概要
+
+運動やスポーツに関わる曲に付けるタグ。
+
+## 付ける目安
+
+歌詞や見せ方に、運動・スポーツ・体を動かすモチーフがある曲。
+', 1, 1, 1, '2026-12-01 17:05:11');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_6YmE6YGT', '## 概要
+
+鉄道を題材にした曲に付けるタグ。
+
+## 付ける目安
+
+歌詞や見せ方に、電車・駅・線路のモチーフがある曲。
+', 1, 1, 1, '2026-12-01 17:05:19');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_6Z2S5pil', '## 概要
+
+青春を感じる曲に付けるタグ。
+
+## 付ける目安
+
+歌詞や音に、学生時代・友情・夢を追う日々のような青春の景色がある曲。近いタグに[爽やか](song_tag:tag_54i944KE44GL)がある。
+', 1, 1, 1, '2026-12-01 17:05:11');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_6Zu75rOi', '## 概要
+
+電波ソングの曲に付けるタグ。中毒性の高い早口や、意味よりノリを優先した歌詞で、頭から離れなくなる曲。
+
+## 付ける目安
+
+同じ意味のタグに[電波曲](song_tag:tag_6Zu75rOi5puy)があり、どちらを使うかはまだ決まっていない。
+', 1, 1, 1, '2026-12-01 17:05:19');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_6Zu75rOi5puy', '## 概要
+
+電波ソングの曲に付けるタグ。中毒性の高い早口や、意味よりノリを優先した歌詞で、頭から離れなくなる曲。
+
+## 付ける目安
+
+同じ意味のタグに[電波](song_tag:tag_6Zu75rOi)がある。
+', 1, 1, 1, '2026-12-01 17:05:19');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_N-aLjeWtkA', '## 概要
+
+1 小節を 7 拍で数える拍子の曲に付けるタグ。4 拍子と 3 拍子をつないだような、先へ先へとつんのめる感覚が出やすい。
+
+## 付ける目安
+
+曲の全体、または目立つ部分が 7 拍子で進む曲。拍子が何度も変わる曲には[変拍子](song_tag:tag_5aSJ5ouN5a2Q)も合わせて付けるとよい。
+', 1, 1, 1, '2026-12-01 17:04:55');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'tag_NeaLjeWtkA', '## 概要
+
+1 小節を 5 拍で数える拍子の曲に付けるタグ。4 拍子に慣れた耳には、拍が 1 つ余るような、つまずくような独特の揺れが残る。
+
+## 付ける目安
+
+曲の全体、または目立つ部分が 5 拍子で進む曲。途中だけ拍子が変わる曲は[変拍子](song_tag:tag_5aSJ5ouN5a2Q)も合わせて付けるとよい。
+', 1, 1, 1, '2026-12-01 17:04:30');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'uo', '## 概要
+
+UO（ウルトラオレンジ）は、折ると強いオレンジ色に光る使い捨てのライト。曲の山場に合わせて客席の多くが一斉に折り、会場がオレンジ一色になる。
+
+## 使われ方
+
+どこで折るかは公式の決まりではなく、[[ペンラ芸]]や[コール曲](song_tag:tag_44Kz44O844Or5puy)と同じく、客席で受け継がれてきた習わし。同じ曲でも、公演や会場によって折る人の数は変わる。
+
+## 付ける目安
+
+ライブでこの曲に UO を折る人が多い、と感じた曲。
+', 1, 1, 1, '2026-12-01 17:04:57');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('song_tag', 'vo', '## 概要
+
+歌唱力の高いアイドルたちの組み合わせ「Vo力団」が歌う曲や、そう呼びたくなる曲に付けるタグ。
+
+## 由来
+
+ミリオンライブ！の周りで生まれた呼び名。圧倒的な歌唱力を「Vocal の暴力」と言い表したところから「Vo力（ぼうりょく）」となり、それを持つ面々を暴力団になぞらえて「Vo力団」と呼ぶようになった。今はミリオンライブ！の外の組み合わせにも使われる。
+
+## 付ける目安
+
+歌声の力で押し切るような、歌唱力の高い面々が歌う曲。誰を Vo力団とするかは人によって違うので、曲の記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:04:57');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('unit_tag', 'tag_44GV44KP44KE44GL', '## 概要
+
+爽やかな雰囲気のユニットに付けるタグ。
+
+## 付ける目安
+
+ユニットの曲・衣装・コンセプトにその雰囲気を感じるユニット。感じ方のタグなので、自分がそう思えば付けてよい。
+', 1, 1, 1, '2026-12-01 17:06:06');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('unit_tag', 'tag_44K044K344OD44Kv', '## 概要
+
+ゴシックな雰囲気のユニットに付けるタグ。
+
+## 付ける目安
+
+ユニットの曲・衣装・コンセプトにその雰囲気を感じるユニット。感じ方のタグなので、自分がそう思えば付けてよい。
+', 1, 1, 1, '2026-12-01 17:06:06');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('unit_tag', 'tag_44K144Kk44OQ44O8', '## 概要
+
+近未来的でサイバーな雰囲気のユニットに付けるタグ。
+
+## 付ける目安
+
+ユニットの曲・衣装・コンセプトにその雰囲気を感じるユニット。感じ方のタグなので、自分がそう思えば付けてよい。
+', 1, 1, 1, '2026-12-01 17:06:06');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('unit_tag', 'tag_44K744Kv44K344O8', '## 概要
+
+大人っぽく色気のある雰囲気のユニットに付けるタグ。
+
+## 付ける目安
+
+ユニットの曲・衣装・コンセプトにその雰囲気を感じるユニット。感じ方のタグなので、自分がそう思えば付けてよい。
+', 1, 1, 1, '2026-12-01 17:06:06');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('unit_tag', 'tag_44K944Ot44Om44OL', '## 概要
+
+メンバーが 1 人のユニットに付けるタグ。
+
+## 付ける目安
+
+1 人のアイドルがユニット名を名乗って活動するユニット。
+', 1, 1, 1, '2026-12-01 17:06:10');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('unit_tag', 'tag_44Ko44Oi', '## 概要
+
+胸を揺さぶるエモい雰囲気のユニットに付けるタグ。
+
+## 付ける目安
+
+ユニットの曲・衣装・コンセプトにその雰囲気を感じるユニット。感じ方のタグなので、自分がそう思えば付けてよい。
+', 1, 1, 1, '2026-12-01 17:06:06');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('unit_tag', 'tag_44Kt44Ol44O844OI', '## 概要
+
+かわいらしい雰囲気のユニットに付けるタグ。
+
+## 付ける目安
+
+ユニットの曲・衣装・コンセプトにその雰囲気を感じるユニット。感じ方のタグなので、自分がそう思えば付けてよい。
+', 1, 1, 1, '2026-12-01 17:06:07');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('unit_tag', 'tag_44Kv44O844OrL-OD', '## 概要
+
+クール・フェアリー・インテリの属性のアイドルが集まったユニットに付けるタグ。
+
+## 付ける目安
+
+各ブランドの青系の属性（クール・フェアリー・インテリなど）のメンバーで組むユニット。属性でまとめたユニット全般には[属性](unit_tag:tag_5bGe5oCn)もある。
+', 1, 1, 1, '2026-12-01 17:06:09');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('unit_tag', 'tag_44Kz44O844Or5puy', '## 概要
+
+コールの入る曲が多いユニットに付けるタグ。
+
+## 付ける目安
+
+ライブで客席のコールが起きる曲を多く持つユニット。
+', 1, 1, 1, '2026-12-01 17:06:09');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('unit_tag', 'tag_44OA44O844Kv', '## 概要
+
+暗く影のある雰囲気のユニットに付けるタグ。
+
+## 付ける目安
+
+ユニットの曲・衣装・コンセプトにその雰囲気を感じるユニット。感じ方のタグなので、自分がそう思えば付けてよい。
+', 1, 1, 1, '2026-12-01 17:06:07');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('unit_tag', 'tag_44OA44Oz44K5', '## 概要
+
+ダンスが見どころのユニットに付けるタグ。
+
+## 付ける目安
+
+踊りの見せ場が多い、ダンスミュージックを歌うなどのユニット。
+', 1, 1, 1, '2026-12-01 17:06:08');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('unit_tag', 'tag_44OH44K444K_44Or', '## 概要
+
+電子音を中心にした曲を歌うユニットに付けるタグ。
+
+## 付ける目安
+
+ユニットの曲に、シンセサイザーや打ち込みの音が多いユニット。
+', 1, 1, 1, '2026-12-01 17:06:09');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('unit_tag', 'tag_44OH44OT44Ol44O8', '## 概要
+
+ユニットを組む前から、メンバーどうしが知り合いだったユニットに付けるタグ。
+
+## 付ける目安
+
+同じ学校・幼なじみ・前の職場など、アイドルになる前からのつながりが描かれているユニット。どんなつながりかは、ユニットの記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:06:05');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('unit_tag', 'tag_44OR44OD44K344On', '## 概要
+
+パッションな雰囲気のユニットに付けるタグ。
+
+## 付ける目安
+
+感じ方のタグ。ブランドの属性の意味で使うかどうかは、まだ決まっていない。属性でまとめたユニットには[属性](unit_tag:tag_5bGe5oCn)もある。
+', 1, 1, 1, '2026-12-01 17:06:08');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('unit_tag', 'tag_44Of44K544OG44Oq', '## 概要
+
+謎めいた雰囲気のユニットに付けるタグ。
+
+## 付ける目安
+
+ユニットの曲・衣装・コンセプトにその雰囲気を感じるユニット。感じ方のタグなので、自分がそう思えば付けてよい。
+', 1, 1, 1, '2026-12-01 17:06:07');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('unit_tag', 'tag_44Oh44Oz44OQ44O8', '## 概要
+
+メンバーが決まっていないユニットに付けるタグ。
+
+## 付ける目安
+
+特定のメンバーを指す名前ではなく、企画や条件によってメンバーが入れ替わるユニット。
+', 1, 1, 1, '2026-12-01 17:06:05');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('unit_tag', 'tag_44Oi44OQ44Oe44K5', '## 概要
+
+モバマス（Mobage 版のシンデレラガールズ）から生まれたユニットに付けるタグ。
+
+## 付ける目安
+
+モバマスのイベントや企画で結成されたユニット。
+', 1, 1, 1, '2026-12-01 17:06:10');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('unit_tag', 'tag_44Oi44OQ44Oe44K5-2', '## 概要
+
+モバマスで、おそろいの衣装をきっかけに組まれたユニットに付けるタグ。
+
+## 付ける目安
+
+モバマスの衣装のシリーズからユニットとして扱われるようになったユニット。
+', 1, 1, 1, '2026-12-01 17:06:10');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('unit_tag', 'tag_44Om44OL44OD44OI', '## 概要
+
+メンバーどうしがライバル関係にあるユニットに付けるタグ。
+
+## 付ける目安
+
+仲間でありながら、互いに競い合う関係が描かれているユニット。
+', 1, 1, 1, '2026-12-01 17:06:05');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('unit_tag', 'tag_44Ot44OD44Kv', '## 概要
+
+ロックな曲や見せ方のユニットに付けるタグ。
+
+## 付ける目安
+
+ユニットの曲の中心がロックだと感じるユニット。
+', 1, 1, 1, '2026-12-01 17:06:08');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('unit_tag', 'tag_55mS44GX', '## 概要
+
+癒やされる雰囲気のユニットに付けるタグ。
+
+## 付ける目安
+
+ユニットの曲・衣装・コンセプトにその雰囲気を感じるユニット。感じ方のタグなので、自分がそう思えば付けてよい。
+', 1, 1, 1, '2026-12-01 17:06:07');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('unit_tag', 'tag_5L-h5Y-35qmf', '## 概要
+
+赤・青・黄のように、メンバーのイメージカラーが信号機の 3 色に並ぶユニットに付けるタグ。
+
+## 付ける目安
+
+メンバーの色が赤・青・黄（緑）の組み合わせになっているユニット。
+', 1, 1, 1, '2026-12-01 17:06:09');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('unit_tag', 'tag_5YWD5rCX44GE44Gj', '## 概要
+
+元気いっぱいの雰囲気のユニットに付けるタグ。
+
+## 付ける目安
+
+ユニットの曲・衣装・コンセプトにその雰囲気を感じるユニット。感じ方のタグなので、自分がそう思えば付けてよい。
+', 1, 1, 1, '2026-12-01 17:06:07');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('unit_tag', 'tag_5YWo5ZOh5Lit5a2m', '## 概要
+
+メンバー全員が中学生のユニットに付けるタグ。
+
+## 付ける目安
+
+プロフィールで全員が中学生と分かるユニット。作品の時間の流れで学年が変わることがあるので、どの時点の設定かはユニットの記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:06:10');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('unit_tag', 'tag_5YWo5ZOh5bCP5a2m', '## 概要
+
+メンバー全員が小学生のユニットに付けるタグ。
+
+## 付ける目安
+
+プロフィールで全員が小学生と分かるユニット。
+', 1, 1, 1, '2026-12-01 17:06:10');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('unit_tag', 'tag_5YWo5ZOh6auY5qCh', '## 概要
+
+メンバー全員が高校生のユニットに付けるタグ。
+
+## 付ける目安
+
+プロフィールで全員が高校生と分かるユニット。作品の時間の流れで学年が変わることがあるので、どの時点の設定かはユニットの記事に書き足すとよい。
+', 1, 1, 1, '2026-12-01 17:06:06');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('unit_tag', 'tag_5YqH5Lit5YqH', '## 概要
+
+ドラマや舞台などの物語の中で組まれたユニットに付けるタグ。
+
+## 付ける目安
+
+アイドルが役を演じる企画の中のユニット。
+', 1, 1, 1, '2026-12-01 17:06:09');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('unit_tag', 'tag_5ZKM6aKo', '## 概要
+
+和の雰囲気のユニットに付けるタグ。
+
+## 付ける目安
+
+ユニットの曲・衣装・コンセプトにその雰囲気を感じるユニット。感じ方のタグなので、自分がそう思えば付けてよい。
+', 1, 1, 1, '2026-12-01 17:06:08');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('unit_tag', 'tag_5aSn5Lq65pWw', '## 概要
+
+大人数で組むユニットに付けるタグ。
+
+## 付ける目安
+
+メンバーが多いユニット。何人から大人数と呼ぶかは、まだ決まっていない。6 人までは人数のタグ（[6人組](unit_tag:tag_NuS6uue1hA) など）がある。
+', 1, 1, 1, '2026-12-01 17:06:06');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('unit_tag', 'tag_5bGe5oCn', '## 概要
+
+ブランドの「属性」ごとにアイドルをまとめたユニットに付けるタグ。
+
+## 由来
+
+多くのブランドでは、アイドル一人ひとりに属性（タイプ）が決まっている。その属性ごとに、同じ属性のアイドルが集まって組むユニットがある。
+
+## 付ける目安
+
+メンバーが「同じ属性であること」で決まっているユニット。メンバーが入れ替わるユニットには[メンバー流動](unit_tag:tag_44Oh44Oz44OQ44O8)もある。
+', 1, 1, 1, '2026-12-01 17:06:06');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('unit_tag', 'tag_5bm06b2i5beu', '## 概要
+
+メンバーの年齢が大きく離れているユニットに付けるタグ。
+
+## 付ける目安
+
+年の差が、ユニットの関係性や魅力になっているユニット。
+', 1, 1, 1, '2026-12-01 17:06:06');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('unit_tag', 'tag_5bm86aa05p-T', '## 概要
+
+メンバーどうしが幼なじみのユニットに付けるタグ。
+
+## 付ける目安
+
+子どもの頃からの付き合いが描かれているユニット。近いタグに[デビュー前から知り合い](unit_tag:tag_44OH44OT44Ol44O8)がある。
+', 1, 1, 1, '2026-12-01 17:06:11');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('unit_tag', 'tag_6Ieq54S2', '## 概要
+
+自然を感じる雰囲気のユニットに付けるタグ。
+
+## 付ける目安
+
+ユニットの曲・衣装・コンセプトにその雰囲気を感じるユニット。感じ方のタグなので、自分がそう思えば付けてよい。
+', 1, 1, 1, '2026-12-01 17:06:08');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('unit_tag', 'tag_6YeN5L2O6Z-z', '## 概要
+
+重く響く低音が印象的な曲を歌うユニットに付けるタグ。
+
+## 付ける目安
+
+ユニットの曲に、ずしんと響くベースやキックが多いユニット。
+', 1, 1, 1, '2026-12-01 17:06:09');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('unit_tag', 'tag_6Z2S5pil', '## 概要
+
+青春を感じる雰囲気のユニットに付けるタグ。
+
+## 付ける目安
+
+ユニットの曲・衣装・コンセプトにその雰囲気を感じるユニット。感じ方のタグなので、自分がそう思えば付けてよい。
+', 1, 1, 1, '2026-12-01 17:06:07');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('unit_tag', 'tag_77yD44Om44OL44OD', '## 概要
+
+シンデレラガールズのユニット「＃ユニット名募集中」（ユニ募）に付けるタグ。
+
+## 由来
+
+辻野あかり・砂塚あきら・夢見りあむの 3 人によるユニットの名前。「ユニット名を募集している」という体そのものを名前にして活動した。
+
+## 付ける目安
+
+このユニットに付ける。
+', 1, 1, 1, '2026-12-01 17:06:06');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('unit_tag', 'tag_M-S6uue1hA', '## 概要
+
+3 人で組むユニットに付けるタグ。
+
+## 付ける目安
+
+メンバーが 3 人のユニット。
+', 1, 1, 1, '2026-12-01 17:06:04');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('unit_tag', 'tag_MuS6uue1hA', '## 概要
+
+2 人で組むユニットに付けるタグ。
+
+## 付ける目安
+
+メンバーが 2 人のユニット。2 人ならではの掛け合いやハーモニーが聴きどころになることが多い。
+', 1, 1, 1, '2026-12-01 17:06:04');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('unit_tag', 'tag_NOS6uue1hA', '## 概要
+
+4 人で組むユニットに付けるタグ。
+
+## 付ける目安
+
+メンバーが 4 人のユニット。
+', 1, 1, 1, '2026-12-01 17:06:04');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('unit_tag', 'tag_NeS6uue1hA', '## 概要
+
+5 人で組むユニットに付けるタグ。
+
+## 付ける目安
+
+メンバーが 5 人のユニット。
+', 1, 1, 1, '2026-12-01 17:06:05');
+INSERT INTO "articles" ("target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at") VALUES ('unit_tag', 'tag_NuS6uue1hA', '## 概要
+
+6 人で組むユニットに付けるタグ。
+
+## 付ける目安
+
+メンバーが 6 人のユニット。もっと多い場合は[大人数](unit_tag:tag_5aSn5Lq65pWw)を使う。
+', 1, 1, 1, '2026-12-01 17:06:05');
