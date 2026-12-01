@@ -240,9 +240,9 @@ data class ImasProducerCardContent(
 /** 名刺の幅の上限 (広い画面で紙が大きくなりすぎないように)。 */
 private const val CARD_MAX_WIDTH = 480f
 
-/** 端末の「動きを減らす」(アニメーションの倍率が 0)。回さずに入れ替える。 */
+/** 端末の「動きを減らす」(アニメーションの倍率が 0)。回さずに入れ替える。P 活動報告の部品も使う。 */
 @Composable
-private fun rememberReduceMotion(): Boolean {
+fun rememberReduceMotion(): Boolean {
     val resolver = LocalContext.current.contentResolver
     return remember(resolver) {
         runCatching { Settings.Global.getFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }.getOrDefault(false)
