@@ -929,6 +929,28 @@ Android (`ui`・`widget`。`ui/designsystem`・`ui/theme`・`ui/share`・クイ�
 - `HorizontalDivider(` / `CircularProgressIndicator(` の直書き、`Text("エラー")` (→ `ImasErrorAlert`)
 - Material の見た目の部品 `Card(` / `FilterChip(` / `Button(` / `TextButton(` / `Switch(` ほか (→ `ImasCard`・`ImasChip`・`ImasButton`・`ImasSwitch`)
 
+### 崩れの検知 (`ImasLayoutAudit`)
+
+面を描く部品 (`imasSurfaceEdge` を通る面と、`ImasStatGrid` のマス) は、自分の位置を `ImasPage` に報告する。
+`ImasPage` は集めた位置をコアの `auditLayout` (imas-core `layout_audit.rs`) に渡し、次の崩れを見つける。
+
+- 縦に並んだ面の間が `gapTight` より狭い (区画の中で間を取り忘れた)
+- 面が食い込み合う (入れ子は除く)・本文の幅の外へはみ出す
+- 数の格子の最後の段が列の半分に満たない (9 枚を 4 列で 1 枚だけ余る)
+- 格子の同じ段でマスの背丈が違う (縮んだ数のマスだけ低く、段の中で上下にずれる)
+
+ふだんは切れていて、描き方も変えない。動かすのはデバッグ版だけ。
+iOS は環境変数 `LAYOUT_AUDIT=1` で、Android は `am start … --ez layout_audit true` で起動する。
+崩れた面は赤枠で囲まれ、ログ (iOS は category `layout-audit`、Android は tag `layout-audit`) に出る。
+
+- iOS: `ImasLiveDBUITests/LayoutAuditUITests` がタブ・一覧の先頭の行の詳細・プロデュースから行ける画面を巡回する。
+  1 件でもあれば落ちる (iOS Guard の「Layout audit」の段)。手元では
+  `xcodebuild test … -only-testing:ImasLiveDBUITests` で回す (10 分ほど)。
+- Android: `ImasLayoutAuditTest` (Robolectric) が部品を組んで配線を見る。
+- 対象は `ImasPage` で組んだ画面だけ。OS の List の画面は見ないので、目で確かめる。
+- 新しい面の部品は `imasSurfaceEdge` を通せば報告に乗る。`auditID:` に崩れの説明で読める名前を渡す。
+  横に流れる列 (はみ出すのが正しい) は `imasAuditExcluded()` で外す。
+
 ---
 
 ## 16. 文言の決まり

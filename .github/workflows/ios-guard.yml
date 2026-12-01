@@ -12,6 +12,7 @@ on:
     paths:
       - 'ImasLiveDB/**'
       - 'ImasLiveDBTests/**'
+      - 'ImasLiveDBUITests/**'
       - 'ImasLiveDBWidget/**'
       - 'imas-core/**'
       - 'imas-text-fold/**'
@@ -21,6 +22,7 @@ on:
     paths:
       - 'ImasLiveDB/**'
       - 'ImasLiveDBTests/**'
+      - 'ImasLiveDBUITests/**'
       - 'ImasLiveDBWidget/**'
       - 'imas-core/**'
       - 'imas-text-fold/**'
@@ -139,6 +141,7 @@ jobs:
           xcodebuild test \
             -scheme ImasLiveDB \
             -destination "id=${{ steps.sim.outputs.udid }}" \
+            -skip-testing:ImasLiveDBUITests \
             -resultBundlePath TestResults.xcresult \
             -test-timeouts-enabled YES \
             -maximum-test-execution-time-allowance 300 \
@@ -157,6 +160,32 @@ jobs:
               exit 1
             }
           tail -20 xcodebuild.log
+
+      # 画面の崩れの検知。LAYOUT_AUDIT=1 で起動したアプリのタブとプロデュースの行き先を巡回し、
+      # 面のくっつき・重なり・はみ出し・数の格子の取り残しと段のずれ (imas-core layout_audit.rs) が
+      # 1 件でもあれば落ちる。失敗文に「画面 — どの面がどう崩れたか」が並ぶ。
+      - name: Layout audit (UI test)
+        run: |
+          set -o pipefail
+          xcodebuild test-without-building \
+            -scheme ImasLiveDB \
+            -destination "id=${{ steps.sim.outputs.udid }}" \
+            -only-testing:ImasLiveDBUITests \
+            -resultBundlePath LayoutAudit.xcresult \
+            -test-timeouts-enabled YES \
+            -maximum-test-execution-time-allowance 1200 \
+            CODE_SIGN_IDENTITY="-" \
+            CODE_SIGN_STYLE=Manual \
+            DEVELOPMENT_TEAM="" \
+            PROVISIONING_PROFILE_SPECIFIER="" \
+            > layout-audit.log 2>&1 || {
+              echo "::group::崩れ"
+              grep -nE "崩れが| — |error:" layout-audit.log | tail -80
+              echo "::endgroup::"
+              tail -60 layout-audit.log
+              exit 1
+            }
+          tail -5 layout-audit.log
 
       # テストホストが起動中に SIGTRAP で落ちると、原因（強制アンラップ・境界外・
       # precondition のどれか）はシミュレータのクラッシュレポート (.ips) にしか出ない。
@@ -193,5 +222,7 @@ jobs:
           path: |
             TestResults.xcresult
             xcodebuild.log
+            LayoutAudit.xcresult
+            layout-audit.log
             crashlogs
           retention-days: 7

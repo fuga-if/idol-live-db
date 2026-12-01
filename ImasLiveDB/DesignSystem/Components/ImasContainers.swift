@@ -177,6 +177,7 @@ struct ImasPage<Content: View>: View {
             LazyVStack(alignment: .leading, spacing: DS.Space.section) {
                 content
             }
+            .imasLayoutAuditRoot()
             .padding(.horizontal, DS.Space.screen)
             .padding(.top, DS.Space.gapLoose)
             .padding(.bottom, DS.Space.section)
@@ -217,7 +218,7 @@ struct ImasCard<Content: View>: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(padding)
                 .background(DS.surface(on: backdrop), in: RoundedRectangle(cornerRadius: DS.rCard, style: .continuous))
-                .imasSurfaceEdge(cornerRadius: DS.rCard)
+                .imasSurfaceEdge(cornerRadius: DS.rCard, auditID: "ImasCard")
         }
     }
 }
@@ -253,7 +254,7 @@ struct ImasCardList<Content: View>: View {
                 .environment(\.imasDividerStyle, style == .sheet ? .perforated : .hairline)
                 .background(DS.surface(on: backdrop), in: RoundedRectangle(cornerRadius: DS.rCard, style: .continuous))
                 .clipShape(RoundedRectangle(cornerRadius: DS.rCard, style: .continuous))
-                .imasSurfaceEdge(cornerRadius: DS.rCard)
+                .imasSurfaceEdge(cornerRadius: DS.rCard, auditID: "ImasCardList")
         case .plain:
             VStack(alignment: .leading, spacing: 0) { content }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -424,8 +425,11 @@ struct ImasDateHeader: View {
 
 extension View {
     /// 面の縁。ライトはロビーの紙が浮くような薄い影、ダークは客席の暗がりで面が溶けないよう細い線。
-    func imasSurfaceEdge(cornerRadius: CGFloat) -> some View {
+    ///
+    /// 面はどれもここを通るので、崩れの検知 (`ImasLayoutAudit`) への報告もここでする。`auditID` は崩れの説明に出る名前。
+    func imasSurfaceEdge(cornerRadius: CGFloat, auditID: String = "面") -> some View {
         modifier(ImasSurfaceEdge(cornerRadius: cornerRadius))
+            .imasAuditBox(auditID)
     }
 }
 

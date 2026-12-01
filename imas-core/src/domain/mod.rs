@@ -56,6 +56,7 @@ pub mod intro_quiz_choices;
 pub mod jst_day;
 pub mod kamisabi_cards;
 pub mod kana_row;
+pub mod layout_audit;
 pub mod ledger;
 pub mod list_facets;
 pub mod list_grouping;

@@ -71,6 +71,7 @@ import com.fugaif.imaslivedb.ui.theme.imasPress
 import com.fugaif.imaslivedb.ui.theme.imasRowPress
 import com.fugaif.imaslivedb.ui.theme.imasThemeForBrand
 import com.fugaif.imaslivedb.ui.theme.penlight
+import uniffi.imas_core.LayoutBoxKind
 import uniffi.imas_core.progressPercent
 
 // =============================================================================
@@ -271,7 +272,7 @@ fun ImasEntryCard(
             .fillMaxWidth()
             .then(if (onClick != null) Modifier.imasPress(onClick = onClick) else Modifier.semantics(mergeDescendants = true) { })
             // 縁 (ダーク) と影 (ライト) もほかの面 (ImasCard・ImasCardList) と同じに付ける。
-            .imasSurface(shape)
+            .imasSurface(shape, auditId = "ImasEntryCard「$title」")
             .padding(DS.Space.card),
         horizontalArrangement = Arrangement.spacedBy(DS.Space.gapLoose),
         verticalAlignment = Alignment.CenterVertically
@@ -324,6 +325,11 @@ fun ImasStatTile(
         modifier
             .then(if (onClick != null) Modifier.imasPress(onClick = onClick) else Modifier.semantics(mergeDescendants = true) { })
             .then(if (!inGrid) Modifier.background(DS.surface, RoundedCornerShape(DS.rCard)) else Modifier)
+            .imasAuditBox(
+                "ImasStatTile「$label」",
+                kind = if (inGrid) LayoutBoxKind.GRID_CELL else LayoutBoxKind.SURFACE,
+                gridId = LocalImasAuditGridId.current
+            )
             .padding(horizontal = if (inGrid) DS.Space.gapLoose else DS.Space.card, vertical = DS.Space.gapLoose),
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
@@ -360,12 +366,15 @@ fun ImasStatTile(
  */
 @Composable
 fun ImasStatGrid(modifier: Modifier = Modifier, columns: Int = 2, content: @Composable () -> Unit) {
-    CompositionLocalProvider(LocalImasInStatGrid provides true) {
+    // 崩れの検知で格子を指す名前 (同じ画面に格子が何枚あっても混ざらないよう、1 枚ごとに振る)。
+    val auditId = remember { "ImasStatGrid#" + java.util.UUID.randomUUID().toString().take(4) }
+    LocalLayoutAuditCollector.current?.gridColumns?.set(auditId, columns)
+    CompositionLocalProvider(LocalImasInStatGrid provides true, LocalImasAuditGridId provides auditId) {
         Layout(
             content = content,
             modifier = modifier
                 .fillMaxWidth()
-                .imasSurface(RoundedCornerShape(DS.rCard))
+                .imasSurface(RoundedCornerShape(DS.rCard), auditId = auditId)
                 .padding(DS.Space.gapTight)
         ) { measurables, constraints ->
             val cols = columns.coerceAtLeast(1)
@@ -616,6 +625,17 @@ fun <T> ImasCarousel(
         Column(modifier.fillMaxWidth()) { items.forEach { card(it) } }
         return
     }
+    // 横に流れる列は本文の幅の外へ出るのが正しいので、崩れの検知から外す。
+    ImasAuditExcluded { CarouselRow(items, modifier, key, card) }
+}
+
+@Composable
+private fun <T> CarouselRow(
+    items: List<T>,
+    modifier: Modifier,
+    key: ((T) -> Any)?,
+    card: @Composable (T) -> Unit
+) {
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val cardWidth = maxWidth - 48.dp
         val state = rememberLazyListState()

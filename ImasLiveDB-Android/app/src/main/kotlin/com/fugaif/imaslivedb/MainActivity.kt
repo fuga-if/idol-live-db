@@ -83,6 +83,10 @@ class MainActivity : ComponentActivity() {
         // 端末のモードに関係なく下端まで暗い画面 (ゲームのステージ) は、ImasDarkNavigationBar で
         // ナビゲーションバーのアイコンだけ個別に明るくする。
         enableEdgeToEdge()
+        // 画面の崩れの検知 (デバッグ版だけ。`am start … --ez layout_audit true` で起動したとき)。
+        if (BuildConfig.DEBUG && intent?.getBooleanExtra("layout_audit", false) == true) {
+            com.fugaif.imaslivedb.ui.designsystem.ImasLayoutAudit.enabled = true
+        }
         val module = AppModule.from(this)
         val boot = module.databaseBoot
         val sync = module.syncEngine

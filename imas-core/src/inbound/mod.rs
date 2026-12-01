@@ -24,6 +24,7 @@ pub mod image_template_json;
 pub mod intro_quiz_choices;
 pub mod jst_day;
 pub mod kamisabi_cards;
+pub mod layout_audit;
 pub mod ledger;
 pub mod lyrics_quiz;
 pub mod mastery;
