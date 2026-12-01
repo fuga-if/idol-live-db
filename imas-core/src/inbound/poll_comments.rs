@@ -1,7 +1,7 @@
 //! お題のひとことの FFI 面。規則は domain::poll_comments (決めたことは docs/POLL-COMMENTS.md)。
 
 use crate::domain::poll_comments::{
-    self, PollComment, PollCommentDraftView, PollCommentLikeResult, PollCommentMine, PollCommentOp, PollCommentPage,
+    self, PollComment, PollCommentDraftView, PollCommentLikeResult, PollCommentLimits, PollCommentMine, PollCommentOp, PollCommentPage,
     PollCommentRejection, PollCommentReportReason, PollCommentRequest, PollCommentSectionInput, PollCommentSectionView,
     PollCommentSortOption, PollCommentTexts,
 };
@@ -68,4 +68,9 @@ pub fn poll_comment_report_reasons() -> Vec<PollCommentReportReason> {
 #[uniffi::export]
 pub fn poll_comment_texts() -> PollCommentTexts {
     poll_comments::poll_comment_texts()
+}
+
+#[uniffi::export]
+pub fn poll_comment_limits() -> PollCommentLimits {
+    poll_comments::poll_comment_limits()
 }

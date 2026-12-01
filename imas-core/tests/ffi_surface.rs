@@ -560,6 +560,7 @@ declare_and_call_checksums! {
     uniffi_imas_core_checksum_func_poll_comment_default_entity,
     uniffi_imas_core_checksum_func_poll_comment_draft,
     uniffi_imas_core_checksum_func_poll_comment_like_from_json,
+    uniffi_imas_core_checksum_func_poll_comment_limits,
     uniffi_imas_core_checksum_func_poll_comment_mine_from_json,
     uniffi_imas_core_checksum_func_poll_comment_page_from_json,
     uniffi_imas_core_checksum_func_poll_comment_rejection,

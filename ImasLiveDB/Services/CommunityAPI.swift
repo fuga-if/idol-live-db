@@ -666,3 +666,23 @@ extension CommunityAPI: CommunityVoting {}
 /// Presentation はこの actor 具象ではなく `any CommunityTagReading` / `any CommunityTagWriting` に依存する。
 extension CommunityAPI: CommunityTagReading {}
 extension CommunityAPI: CommunityTagWriting {}
+
+/// お題のひとこと (Domain の口 `PollCommenting`)。中身はコアが組んだ要求をそのまま送る。
+extension CommunityAPI: PollCommenting {
+    func send(_ request: PollCommentRequest) async throws -> String {
+        do {
+            let data = try await APIClient.shared.requestKeepingRejection(
+                request.method, path: request.path,
+                queryItems: request.query.isEmpty ? nil : request.query.map { URLQueryItem(name: $0.name, value: $0.value) },
+                jsonBody: request.jsonBody, authorized: request.authorized
+            )
+            return String(decoding: data, as: UTF8.self)
+        } catch let rejection as APIRejection {
+            throw PollCommentFailure(status: rejection.status, body: rejection.body)
+        } catch APIClientError.notAuthorized {
+            throw PollCommentFailure(status: 401, body: "")
+        } catch {
+            throw PollCommentFailure(status: 0, body: "")
+        }
+    }
+}

@@ -26,6 +26,24 @@ pub const POLL_COMMENT_PREVIEW_COUNT: u32 = 3;
 /// 一覧を 1 回に読む件数。
 pub const POLL_COMMENT_PAGE_SIZE: u32 = 20;
 
+/// 数の決まり (画面と一覧の読み方が使う)。
+#[derive(uniffi::Record, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct PollCommentLimits {
+    pub max_chars: u32,
+    pub max_lines: u32,
+    pub preview_count: u32,
+    pub page_size: u32,
+}
+
+pub fn poll_comment_limits() -> PollCommentLimits {
+    PollCommentLimits {
+        max_chars: POLL_COMMENT_MAX_CHARS,
+        max_lines: POLL_COMMENT_MAX_LINES,
+        preview_count: POLL_COMMENT_PREVIEW_COUNT,
+        page_size: POLL_COMMENT_PAGE_SIZE,
+    }
+}
+
 // ---------------------------------------------------------------------------
 // 型
 // ---------------------------------------------------------------------------
@@ -716,7 +734,7 @@ fn find_contacts(body: &str, kind: PollCommentRejectKind) -> Vec<PollCommentRang
     let mut out = Vec::new();
     // 空白で区切った塊ごとに見る。
     let mut start: Option<usize> = None;
-    let mut push_token = |from: usize, to: usize, out: &mut Vec<PollCommentRange>| {
+    let push_token = |from: usize, to: usize, out: &mut Vec<PollCommentRange>| {
         let t = &body[from..to];
         let lower = t.to_lowercase();
         let is_url = lower.contains("://") || lower.starts_with("www.") || lower.contains(".com") || lower.contains(".jp");

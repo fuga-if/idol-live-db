@@ -36,6 +36,26 @@ struct PollPreviewHarness: View {
         return ProcessInfo.processInfo.environment["POLL_PREVIEW_AUTOLATER"].flatMap(Double.init)
     }
 
+    /// `POLL_COMMENTS_AUTO=compose|report|list`: 詳細を開いたら、ひとことの書くシート (禁止語で断られたところ)・
+    /// 通報シート・一覧を開く (見た目の確認用)。
+    @MainActor
+    static func autoComments(_ vm: PollCommentsViewModel, openList: () -> Void) async {
+        guard envMode != nil, let auto = ProcessInfo.processInfo.environment["POLL_COMMENTS_AUTO"] else { return }
+        try? await Task.sleep(for: .seconds(1.5))
+        switch auto {
+        case "compose":
+            vm.startCompose()
+            vm.draft = "秋はこれ一択。ほかの曲はにわか向け"
+            try? await Task.sleep(for: .seconds(1))
+            _ = await vm.send()
+        case "report":
+            vm.reportTarget = vm.comments.dropFirst().first
+        case "list":
+            openList()
+        default: break
+        }
+    }
+
     let mode: Mode
     @State private var voting = SamplePollVoting()
 
@@ -45,9 +65,9 @@ struct PollPreviewHarness: View {
             case .list:
                 PollListView(voting: voting)
                     .navigationDestination(for: PollRoute.self) { PollDetailView(pollId: $0.pollId ?? "", voting: voting) }
-            case .active: PollDetailView(pollId: "active", voting: voting)
+            case .active: PollDetailView(pollId: "active", voting: voting, commenting: SamplePollCommenting(hideEntity: false))
             case .ended: PollDetailView(pollId: "ended", voting: voting)
-            case .hidden: PollDetailView(pollId: "hidden", voting: voting)
+            case .hidden: PollDetailView(pollId: "hidden", voting: voting, commenting: SamplePollCommenting(hideEntity: true))
             case .pair: PollDetailView(pollId: "pair", voting: voting)
             case .live: PollDetailView(pollId: "live", voting: voting)
             case .create:
@@ -161,6 +181,45 @@ final class SamplePollVoting: CommunityVoting {
            {"segment":"gakuen","voters":120,"hidden":false,"entries":[{"entity_id":"\(k("gakuen_roar"))","vote_count":50}]},
            {"segment":"shiny","voters":22,"hidden":false,"entries":[{"entity_id":"\(k("gakuen_め"))","vote_count":9}]}]}]}
         """
+    }
+}
+/// 見た目確認用のひとこと。禁止語「にわか」を書くと 422 で断る。
+final class SamplePollCommenting: PollCommenting, @unchecked Sendable {
+    let hideEntity: Bool
+    init(hideEntity: Bool) { self.hideEntity = hideEntity }
+
+    private func comment(_ id: String, _ name: String, _ entity: String, _ body: String, likes: Int,
+                         status: String = "published", minutes: Int, author: String) -> String {
+        let e = hideEntity ? "null" : "\"\(entity)\""
+        let at = Int(Date().timeIntervalSince1970) - minutes * 60
+        return """
+        {"id":"\(id)","body":"\(body)","entityId":\(e),"author":{"name":"\(name)","publicId":"\(author)"},        "likeCount":\(likes),"status":"\(status)","createdAt":\(at),"edited":false}
+        """
+    }
+
+    func send(_ request: PollCommentRequest) async throws -> String {
+        switch (request.method, request.path) {
+        case ("GET", let p) where p.hasSuffix("/comments"):
+            let list = [
+                comment("c1", "はるかP", "gakuen_ハッピーミルフィーユ", "咲季の真っすぐな声にいちばん合う。サビで一気に景色が開ける", likes: 31, minutes: 120, author: "u1"),
+                comment("c2", "しまむー推し", "gakuen_roar", "イントロだけで泣ける。ライブで聴いてほしい", likes: 18, minutes: 300, author: "u2"),
+                comment("c3", "ななし", "gakuen_め", "（通報で隠れた）", likes: 0, status: "hidden", minutes: 400, author: "u3"),
+                comment("c4", "みらい", "gakuen_め", "落ちサビの息づかいが好き", likes: 9, minutes: 1500, author: "u4"),
+                comment("c5", "ことねのP", "gakuen_roar", "強い曲を咲季が歌うところが見たい", likes: 4, minutes: 3000, author: "u5"),
+            ]
+            return #"{"comments":[\#(list.joined(separator: ","))],"total":24,"nextOffset":null}"#
+        case ("GET", _):
+            return #"{"comment":null,"likedIds":["c1"],"reportedIds":[],"votedEntityIds":["gakuen_ハッピーミルフィーユ"],"canWrite":"ok"}"#
+        case ("PUT", let p) where p.hasSuffix("/comment"):
+            if request.jsonBody?.contains("にわか") == true {
+                throw PollCommentFailure(status: 422, body: #"{"error":"x","code":"ng_word","word":"にわか"}"#)
+            }
+            return "{\"comment\":\(comment("me", "わたし", "gakuen_ハッピーミルフィーユ", "いい曲", likes: 0, status: "pending", minutes: 0, author: "me"))}"
+        case ("PUT", _), ("DELETE", _):
+            return #"{"liked":true,"likeCount":32,"withdrawn":true}"#
+        default:
+            return #"{"reported":true}"#
+        }
     }
 }
 #endif
