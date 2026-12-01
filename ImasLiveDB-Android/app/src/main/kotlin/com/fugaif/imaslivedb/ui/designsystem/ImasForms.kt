@@ -26,6 +26,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -88,6 +89,7 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -290,7 +292,9 @@ private fun FormInput(
     modifier: Modifier = Modifier,
     singleLine: Boolean = true,
     minLines: Int = 1,
-    keyboardOptions: KeyboardOptions = KeyboardOptions.Default
+    enabled: Boolean = true,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    keyboardActions: KeyboardActions = KeyboardActions.Default
 ) {
     val ink = DS.ink
     // 複数行の欄は、カーソル (選んでいる範囲の終わり) が見える所までページを送る。Compose の欄は
@@ -321,7 +325,9 @@ private fun FormInput(
         textStyle = style.copy(color = ink),
         singleLine = singleLine,
         minLines = minLines,
+        enabled = enabled,
         keyboardOptions = keyboardOptions,
+        keyboardActions = keyboardActions,
         cursorBrush = SolidColor(ink),
         decorationBox = { inner ->
             Box {
@@ -353,6 +359,11 @@ private fun rememberFieldValue(text: String): androidx.compose.runtime.MutableSt
  * @param count 数え方を呼び出し側が決めるとき。null なら見た目の文字数 ([graphemeCount])。
  * @param countUnit 「N / 上限」の後に付ける単位 (「文字」等)。既定は無し (今の呼び出しのまま)。
  * @param isError 文言を足さずに欄・文字数を朱にしたい時 (空白だけの必須欄など)。
+ * @param prefix 入力の前に薄く置く固定の字 (書き手の ID の「@」)。
+ * @param isIdentifier ID・URL のような英数字の値。大文字にせず、変換の候補も出さない。
+ * @param enabled 打てなくする (変えられない期間の ID など)。
+ * @param autofocus 開いたら自動でキーボードを出す。
+ * @param onDone キーボードの「完了」。
  */
 @Composable
 fun ImasFormTextField(
@@ -369,24 +380,48 @@ fun ImasFormTextField(
     isTitle: Boolean = false,
     limit: Int? = null,
     count: Int? = null,
-    countUnit: String = ""
+    countUnit: String = "",
+    prefix: String? = null,
+    isIdentifier: Boolean = false,
+    enabled: Boolean = true,
+    autofocus: Boolean = false,
+    onDone: (() -> Unit)? = null
 ) {
     var field by rememberFieldValue(text)
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(autofocus) { if (autofocus && enabled) focus.requestFocus() }
+    val style = if (isTitle) ImasType.heading(22.sp, FontWeight.ExtraBold) else ImasType.heading(17.sp, FontWeight.Bold)
     ImasFormField(label = label, modifier = modifier, imprint = imprint, icon = icon, error = error, isError = isError) {
         Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(DS.Space.gapTight)) {
-            FormInput(
-                value = field,
-                onValueChange = {
-                    field = it
-                    if (it.text != text) onTextChange(it.text)
-                },
-                prompt = prompt ?: label,
-                style = if (isTitle) ImasType.heading(22.sp, FontWeight.ExtraBold) else ImasType.heading(17.sp, FontWeight.Bold),
-                label = label,
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = !isTitle,
-                keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = ImeAction.Done)
-            )
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                if (prefix != null) {
+                    Text(prefix, style = style, color = DS.ink2, modifier = Modifier.clearAndSetSemantics {})
+                }
+                FormInput(
+                    value = field,
+                    onValueChange = {
+                        field = it
+                        if (it.text != text) onTextChange(it.text)
+                    },
+                    prompt = prompt ?: label,
+                    style = style,
+                    label = label,
+                    modifier = Modifier.weight(1f).focusRequester(focus),
+                    singleLine = !isTitle,
+                    enabled = enabled,
+                    keyboardOptions = if (isIdentifier) {
+                        KeyboardOptions(
+                            capitalization = KeyboardCapitalization.None,
+                            autoCorrectEnabled = false,
+                            keyboardType = KeyboardType.Ascii,
+                            imeAction = ImeAction.Done
+                        )
+                    } else {
+                        KeyboardOptions(keyboardType = keyboardType, imeAction = ImeAction.Done)
+                    },
+                    keyboardActions = onDone?.let { done -> KeyboardActions(onDone = { done() }) } ?: KeyboardActions.Default
+                )
+            }
             if (limit != null) {
                 val n = count ?: graphemeCount(text)
                 Text(

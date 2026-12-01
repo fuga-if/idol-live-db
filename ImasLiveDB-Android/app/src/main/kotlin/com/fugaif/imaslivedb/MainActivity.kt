@@ -206,6 +206,8 @@ class MainActivity : ComponentActivity() {
                 ProducerCardIncomingHost()
                 // 端末にしか無いデータの書き込み失敗は、どの画面で起きてもここで知らせる。
                 LocalWriteFailureAlert()
+                // ログイン直後・ノートを公開する前の書き手の @ID 決め (iOS は最前面のウィンドウ)。
+                com.fugaif.imaslivedb.ui.writer.WriterHandlePromptHost()
                 if (showBrandSetup) {
                     BrandRoleSetupSheet(onDismiss = { showBrandSetup = false })
                 } else if (showDailyPick) {

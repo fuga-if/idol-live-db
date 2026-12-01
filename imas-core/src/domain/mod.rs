@@ -26,6 +26,7 @@ pub mod color_names;
 pub mod color_quiz;
 pub mod community;
 pub mod community_limits;
+pub mod writer_handle;
 pub mod community_ranking;
 pub mod contribution_feedback;
 pub mod costume_queries;

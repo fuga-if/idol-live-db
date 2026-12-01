@@ -75,6 +75,7 @@ pub mod chatgpt_plan;
 pub mod color_engine;
 pub mod color_names;
 pub mod community_limits;
+pub mod writer_handle;
 pub mod community_ranking;
 pub mod event_hero;
 pub mod event_naming;

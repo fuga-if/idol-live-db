@@ -156,6 +156,14 @@ sealed interface ImasSheetToolbarKind {
 
     /** 後で答えてよい問いかけ (チケット代の記録など)。左 = あとで、右 = 記録する (§16)。 */
     class Prompt(val canRecord: Boolean = true, val onLater: () -> Unit, val onRecord: () -> Unit) : ImasSheetToolbarKind
+
+    /** 後回しにできる決めごと (書き手の ID など)。左 = あとで、右 = 決める (決めている間はくるくる)。 */
+    class Decide(
+        val canDecide: Boolean = true,
+        val isDeciding: Boolean = false,
+        val onLater: () -> Unit,
+        val onDecide: () -> Unit
+    ) : ImasSheetToolbarKind
 }
 
 private enum class SheetButtonRole { CANCEL, CONFIRM, CLOSE }
@@ -238,6 +246,18 @@ fun ImasSheetToolbar(kind: ImasSheetToolbarKind, modifier: Modifier = Modifier, 
             is ImasSheetToolbarKind.Prompt -> {
                 leading = { SheetButton("あとで", SheetButtonRole.CANCEL, onClick = kind.onLater) }
                 trailing = { SheetButton("記録する", SheetButtonRole.CONFIRM, enabled = kind.canRecord, onClick = kind.onRecord) }
+            }
+            is ImasSheetToolbarKind.Decide -> {
+                leading = { SheetButton("あとで", SheetButtonRole.CANCEL, onClick = kind.onLater) }
+                trailing = {
+                    SheetButton(
+                        "決める",
+                        SheetButtonRole.CONFIRM,
+                        enabled = kind.canDecide && !kind.isDeciding,
+                        isLoading = kind.isDeciding,
+                        onClick = kind.onDecide
+                    )
+                }
             }
         }
         if (leading != null) Box(Modifier.align(Alignment.CenterStart)) { leading() }

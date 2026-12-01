@@ -28,6 +28,8 @@ enum ImasSheetToolbarKind {
     case read(onClose: () -> Void)
     /// 後で答えてよい問いかけ (チケット代の記録など)。左 = あとで、右 = 記録する (§16)。
     case prompt(canRecord: Bool = true, onLater: () -> Void, onRecord: () -> Void)
+    /// 後回しにできる決めごと (書き手の ID など)。左 = あとで、右 = 決める (決めている間はくるくる)。
+    case decide(canDecide: Bool = true, isDeciding: Bool = false, onLater: () -> Void, onDecide: () -> Void)
 }
 
 extension View {
@@ -58,6 +60,7 @@ private struct ImasSheetToolbarContent: ToolbarContent {
         case let .select(_, onCancel, _): return Spec(title: "キャンセル", role: .cancel, action: onCancel)
         case .read: return nil
         case let .prompt(_, onLater, _): return Spec(title: "あとで", role: .cancel, action: onLater)
+        case let .decide(_, _, onLater, _): return Spec(title: "あとで", role: .cancel, action: onLater)
         }
     }
 
@@ -75,6 +78,9 @@ private struct ImasSheetToolbarContent: ToolbarContent {
             return Spec(title: "閉じる", role: .close, action: onClose)
         case let .prompt(canRecord, _, onRecord):
             return Spec(title: "記録する", role: .confirm, isEnabled: canRecord, action: onRecord)
+        case let .decide(canDecide, isDeciding, _, onDecide):
+            return Spec(title: "決める", role: .confirm, isLoading: isDeciding,
+                        isEnabled: canDecide && !isDeciding, action: onDecide)
         }
     }
 

@@ -26,6 +26,7 @@ import uniffi.imas_core.authAdoptSessionResponse
 import uniffi.imas_core.authRestoreStoredState
 import uniffi.imas_core.authSessionRefreshCandidate
 import uniffi.imas_core.authStoredFlagValue
+import uniffi.imas_core.writerHandleNeedsSetup
 import java.security.KeyStore
 
 data class AuthState(
@@ -41,7 +42,9 @@ data class AuthState(
      */
     val isBanned: Boolean = false,
     /** 公演ページの奥付に表示名を載せるか (`GET /auth/me` の creditOptIn。既定は載せない)。 */
-    val creditOptIn: Boolean = false
+    val creditOptIn: Boolean = false,
+    /** 書き手の @ID (ノートの書き手のページ `/notes/@ID/`)。まだ決めていなければ null。 */
+    val writerHandle: String? = null
 )
 
 /**
@@ -101,11 +104,29 @@ class AuthService(
                 displayName = it.getString(KEY_DISPLAY_NAME, null),
                 isAdmin = it.getBoolean(KEY_IS_ADMIN, false),
                 // 起動直後 (refreshMe が返る前) にも編集導線を畳めるよう、前回判明した BAN を復元する。
-                isBanned = it.getBoolean(KEY_IS_BANNED, false)
+                isBanned = it.getBoolean(KEY_IS_BANNED, false),
+                writerHandle = it.getString(KEY_WRITER_HANDLE, null)
             )
         } ?: AuthState()
     )
     val state: StateFlow<AuthState> = _state.asStateFlow()
+
+    private val _writerHandlePrompt = MutableStateFlow(false)
+    /**
+     * ログイン直後に書き手の @ID を決める画面を出すか (`/auth/login` が @ID を返さなかった)。
+     * アプリのルート ([com.fugaif.imaslivedb.ui.writer.WriterHandlePromptHost]) が見て出し、閉じたら [consumeWriterHandlePrompt]。
+     */
+    val writerHandlePrompt: StateFlow<Boolean> = _writerHandlePrompt.asStateFlow()
+
+    fun consumeWriterHandlePrompt() {
+        _writerHandlePrompt.value = false
+    }
+
+    /** 書き手の @ID を決めた/変えた/サーバから読んだときに写す。 */
+    fun adoptWriterHandle(handle: String?) {
+        prefs?.edit()?.let { if (handle != null) it.putString(KEY_WRITER_HANDLE, handle) else it.remove(KEY_WRITER_HANDLE) }?.apply()
+        _state.value = _state.value.copy(writerHandle = handle)
+    }
 
     /** activityContext は UI (アカウント選択シート) を出すため Activity context が必要。 */
     suspend fun signIn(activityContext: Context): Result<Unit> = withContext(Dispatchers.Main) {
@@ -136,6 +157,7 @@ class AuthService(
     fun signOut() {
         prefs?.edit()?.clear()?.apply()
         _state.value = AuthState()
+        _writerHandlePrompt.value = false
         signOutListeners.forEach { it() }
     }
 
@@ -172,15 +194,19 @@ class AuthService(
             // JSON null は optString が "null" 文字列で返すので isNull で先に弾く。
             val displayName =
                 if (json.isNull("displayName")) null else json.optString("displayName").ifEmpty { null }
+            // 書き手の @ID (古いサーバは返さない → 手元の値を保つ)。
+            val handle = if (json.isNull("handle")) null else json.optString("handle").ifEmpty { null }
             prefs?.edit()?.let { editor ->
                 editor.putBoolean(KEY_IS_ADMIN, isAdmin).putBoolean(KEY_IS_BANNED, isBanned)
                 if (displayName != null) editor.putString(KEY_DISPLAY_NAME, displayName)
+                if (handle != null) editor.putString(KEY_WRITER_HANDLE, handle)
                 editor.apply()
             }
             _state.value = _state.value.copy(
                 isAdmin = isAdmin,
                 isBanned = isBanned,
                 displayName = displayName ?: _state.value.displayName,
+                writerHandle = handle ?: _state.value.writerHandle,
                 creditOptIn = json.optBoolean("creditOptIn", _state.value.creditOptIn)
             )
         } catch (e: Exception) {
@@ -368,10 +394,13 @@ class AuthService(
                 val sessionToken = json.getString("sessionToken")
                 val displayName = json.optString("displayName").ifEmpty { null }
                 val isAdmin = json.optBoolean("isAdmin", false)
+                // 書き手の @ID。null ならまだ決めていない (古いサーバは返さない)。
+                val handle = if (json.isNull("handle")) null else json.optString("handle").ifEmpty { null }
                 prefs.edit()
                     .putString(KEY_SESSION_TOKEN, sessionToken)
                     .putString(KEY_DISPLAY_NAME, displayName)
                     .putBoolean(KEY_IS_ADMIN, isAdmin)
+                    .putString(KEY_WRITER_HANDLE, handle)
                     .apply()
                 _state.value = AuthState(
                     isSignedIn = true,
@@ -379,8 +408,11 @@ class AuthService(
                     isAdmin = isAdmin,
                     // `/auth/login` は isBanned を返さない契約なので直近の判明値を引き継ぐ (iOS と同じ)。
                     // signOut で prefs ごと消えるため、別アカウントへ BAN が漏れることはない。
-                    isBanned = prefs.getBoolean(KEY_IS_BANNED, false)
+                    isBanned = prefs.getBoolean(KEY_IS_BANNED, false),
+                    writerHandle = handle
                 )
+                // まだ @ID を決めていなければ、ログイン直後に決める画面を出す (あとで、もできる)。
+                if (writerHandleNeedsSetup(handle)) _writerHandlePrompt.value = true
                 Result.success(Unit)
             } catch (e: Exception) {
                 Log.w(TAG, "exchangeForSession failed: ${e.message}")
@@ -425,5 +457,6 @@ class AuthService(
         private const val KEY_DISPLAY_NAME = "display_name"
         private const val KEY_IS_ADMIN = "is_admin"
         private const val KEY_IS_BANNED = "is_banned"
+        private const val KEY_WRITER_HANDLE = "writer_handle"
     }
 }
