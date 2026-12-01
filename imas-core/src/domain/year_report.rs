@@ -36,7 +36,7 @@ use crate::domain::jst_day::jst;
 use crate::domain::ledger::{expense_categories, format_yen, ExpenseCategory, ExpenseEntry};
 use crate::domain::share_text::{HASHTAG, WEB_ORIGIN};
 use crate::domain::show_naming::show_title;
-use crate::domain::snapshot::Snapshot;
+use crate::domain::snapshot::{idol_short_name, Snapshot};
 use crate::domain::song_family::SongFamilies;
 
 /// 画像の「参加した公演」に載せる直近の公演の数。
@@ -131,6 +131,8 @@ pub struct YearReportIdol {
     pub rank: u32,
     pub idol_id: String,
     pub name: String,
+    /// 判子に書く短い名前 (写真の無いとき)。
+    pub short_name: String,
     /// メンバーカラー (写真の無いときの判子の色)。
     pub color: Option<String>,
     pub brand_id: Option<String>,
@@ -697,6 +699,7 @@ pub fn year_report(snap: &Snapshot, input: &YearReportInput) -> YearReport {
             rank: i as u32 + 1,
             idol_id: d.id.clone(),
             name: d.name.clone(),
+            short_name: idol_short_name(&d.name, d.given_name.as_deref(), d.nickname.as_deref()).to_string(),
             color: d.color.clone(),
             brand_id: d.brand_id.clone(),
             is_oshi: oshi.contains(&idol),
