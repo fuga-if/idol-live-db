@@ -36,7 +36,7 @@ struct MyFanartView: View {
                 FanartPostView(prefill: prefill) { Task { await load() } }
                 .environment(database)
             }
-            .sheet(item: $sheetDestination) { DetailSheetView(destination: $0).environment(database) }
+            .sheet(item: $sheetDestination, onDismiss: { Task { await load() } }) { DetailSheetView(destination: $0).environment(database) }
             .imasConfirmDestructive("この絵を削除しますか？",
                                     isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
                                     message: "削除すると元に戻せません。") {
@@ -143,6 +143,7 @@ struct MyFanartView: View {
     private func delete(_ f: Fanart) async {
         do {
             try await gallery.delete(id: f.id)
+            FanartSession.shared.didDelete(f.id)
             items.removeAll { $0.id == f.id }
         } catch {
             errorMessage = error.localizedDescription

@@ -86,6 +86,8 @@ struct ImasFanartBoard<Item: Identifiable, Cell: View>: View {
 /// 詳細の段。3 枚を 3:4 に切って横に並べる (足りないときも 1 枚の幅は 3 等分のまま)。
 struct ImasFanartStrip: View {
     let urls: [URL?]
+    /// 読み上げ (題と作者)。無ければ「ファンアート」。
+    var labels: [String] = []
     let onTap: (Int) -> Void
 
     var body: some View {
@@ -93,7 +95,8 @@ struct ImasFanartStrip: View {
             ForEach(0..<3, id: \.self) { i in
                 if i < urls.count {
                     Button { onTap(i) } label: {
-                        ImasFanartThumb(url: urls[i], cropAspect: 4.0 / 3.0)
+                        ImasFanartThumb(url: urls[i], cropAspect: 4.0 / 3.0,
+                                        accessibilityLabel: i < labels.count && !labels[i].isEmpty ? labels[i] : "ファンアート")
                     }
                     .buttonStyle(.imasPress)
                 } else {
@@ -205,7 +208,8 @@ struct ImasFanartCredit: View {
     var isLikeBusy: Bool = false
     let onArtist: () -> Void
     var onSource: (() -> Void)? = nil
-    let onLike: () -> Void
+    /// nil なら ♡ を出さない (確認待ちの自分の絵など)。
+    let onLike: (() -> Void)?
 
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Space.gapLoose) {
@@ -225,7 +229,9 @@ struct ImasFanartCredit: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("\(artistName) さんの作品。作者のページへ")
-                ImasHeartButton(isOn: isLiked, count: likeCount, isBusy: isLikeBusy, action: onLike)
+                if let onLike {
+                    ImasHeartButton(isOn: isLiked, count: likeCount, isBusy: isLikeBusy, action: onLike)
+                }
             }
             if let sourceTitle, let onSource {
                 Button(action: onSource) {
@@ -256,6 +262,7 @@ struct ImasZoomableImage: View {
     @State private var lastOffset: CGSize = .zero
     @State private var heartPulse = 0
     @State private var showsHeart = false
+    @State private var frameSize: CGSize = .zero
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -273,6 +280,7 @@ struct ImasZoomableImage: View {
                 .offset(offset)
             }
             .clipped()
+            .onGeometryChange(for: CGSize.self) { $0.size } action: { frameSize = $0 }
             .overlay {
                 Image(systemName: "heart.fill")
                     .font(.imasScaled(84, weight: .bold))
@@ -298,21 +306,26 @@ struct ImasZoomableImage: View {
                     .onChanged { v in scale = min(4, max(0.8, lastScale * v.magnification)) }
                     .onEnded { _ in
                         withAnimation(.imasStandard) {
-                            if scale < 1 { scale = 1; offset = .zero; lastOffset = .zero }
+                            if scale <= 1 { scale = 1; offset = .zero; lastOffset = .zero }
                         }
                         lastScale = scale
                     }
             )
-            .simultaneousGesture(scale > 1 ? panGesture : nil)
+            .highPriorityGesture(scale > 1 ? panGesture : nil)
             .accessibilityElement()
             .accessibilityAddTraits(.isImage)
             .accessibilityAction(named: "♡") { onDoubleTap?() }
     }
 
+    /// 拡大中に指で動かす。絵が枠の外へ抜けない範囲 (拡大で増えた分の半分) に収める。
     private var panGesture: some Gesture {
         DragGesture()
             .onChanged { v in
-                offset = CGSize(width: lastOffset.width + v.translation.width, height: lastOffset.height + v.translation.height)
+                let limitX = (scale - 1) * frameSize.width / 2
+                let limitY = (scale - 1) * frameSize.height / 2
+                offset = CGSize(
+                    width: min(limitX, max(-limitX, lastOffset.width + v.translation.width)),
+                    height: min(limitY, max(-limitY, lastOffset.height + v.translation.height)))
             }
             .onEnded { _ in lastOffset = offset }
     }

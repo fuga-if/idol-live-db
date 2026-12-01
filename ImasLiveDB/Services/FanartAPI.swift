@@ -6,7 +6,9 @@ actor FanartAPI: FanartGallery {
     static let shared = FanartAPI()
     private init() {}
 
-    private var api: APIClient { APIClient.shared }
+    /// 端末の URLCache に残さない口を使う (一覧は max-age=120 なので、`shared` だと投稿・削除の後に
+    /// 引っ張って更新しても古い一覧が出る)。エッジに残る分は画面側が手元の投稿・削除で足し引きする。
+    private var api: APIClient { APIClient.noDiskCache }
 
     func list(scope: FanartScope?, before: String?, limit: Int) async throws -> FanartPage {
         var query: [String: String] = ["limit": String(limit)]

@@ -19,6 +19,7 @@ struct FanartPostView: View {
 
     @State private var photo: PhotosPickerItem?
     @State private var showPhotoPicker = false
+    @State private var prepareTask: Task<Void, Never>?
     @State private var prepared: FanartImagePrep.Prepared?
     @State private var preview: UIImage?
     @State private var isPreparing = false
@@ -131,7 +132,11 @@ struct FanartPostView: View {
             }
             .onChange(of: photo) { _, item in
                 guard let item else { return }
-                Task { await prepare(item) }
+                // 同じ写真を選び直しても読み直せるように、選んだ値はすぐ空に戻す。
+                // 続けて選んだら前の読み込みは止め、最後に選んだものだけを使う。
+                photo = nil
+                prepareTask?.cancel()
+                prepareTask = Task { await prepare(item) }
             }
             .onChange(of: AuthService.shared.isSignedIn) { _, _ in Task { await checkGate() } }
             .task {
@@ -349,24 +354,27 @@ struct FanartPostView: View {
     private func prepare(_ item: PhotosPickerItem) async {
         isPreparing = true
         imageError = nil
-        defer { isPreparing = false }
+        prepared = nil
+        preview = nil
+        defer { if !Task.isCancelled { isPreparing = false } }
         guard let data = try? await item.loadTransferable(type: Data.self) else {
-            imageError = FanartImagePrep.Failure.unreadable.errorDescription
+            if !Task.isCancelled { imageError = FanartImagePrep.Failure.unreadable.errorDescription }
             return
         }
         do {
             let result = try await Task.detached(priority: .userInitiated) { try FanartImagePrep.prepare(data) }.value
+            guard !Task.isCancelled else { return }
             prepared = result
             preview = UIImage(data: result.thumb)
         } catch {
-            prepared = nil
-            preview = nil
+            guard !Task.isCancelled else { return }
             imageError = error.localizedDescription
         }
     }
 
     private func submit() async {
-        guard let prepared, check.canSubmit else { return }
+        // 二度押しで 2 枚送らない (同じフレームで 2 回呼ばれても 1 回だけ)。
+        guard let prepared, check.canSubmit, !isPosting else { return }
         isPosting = true
         defer { isPosting = false }
         let c = check
@@ -376,9 +384,11 @@ struct FanartPostView: View {
                 idolIds: idolIds, songIds: songIds, showIds: showIds,
                 title: c.title, caption: c.caption, sourceUrl: c.sourceUrl))
             AppAnalytics.tap("fanart.posted")
+            FanartSession.shared.didPost(posted)
             postedMessage = fanartPostedMessage(status: posted.status ?? "pending")
         } catch {
-            errorMessage = error.localizedDescription
+            // 画像の置き場がまだ無い (503) ときは、汎用の失敗ではなく準備中として出す。
+            if FanartUnavailable.matches(error) { gate = .unavailable } else { errorMessage = error.localizedDescription }
         }
     }
 }

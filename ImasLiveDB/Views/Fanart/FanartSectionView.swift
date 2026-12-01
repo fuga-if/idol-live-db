@@ -8,18 +8,27 @@ import SwiftUI
 @MainActor
 @Observable
 final class FanartSectionModel {
-    private(set) var items: [Fanart] = []
-    private(set) var total = 0
+    private var loaded: [Fanart] = []
+    private var serverTotal = 0
+    private var scope: FanartScope?
     private(set) var isVisible = false
 
     nonisolated init() {}
 
+    private var session: FanartSession { FanartSession.shared }
+
+    /// 手元で投稿・削除した分を足し引きした絵 (一覧はエッジに 2 分残るため)。
+    var items: [Fanart] { session.merged(loaded, scope: scope) }
+    /// 枚数 (サーバの数に、手元で足し引きした分を反映)。
+    var total: Int { max(0, serverTotal + items.count - loaded.count) }
+
     func load(_ target: FanartListTarget) async {
-        await FanartSession.shared.refreshIfNeeded()
+        scope = target.scope
+        await session.refreshIfNeeded()
         do {
             let page = try await AppContainer.shared.fanartGallery.list(scope: target.scope, before: nil, limit: 6)
-            items = page.fanarts
-            total = page.total ?? page.fanarts.count
+            loaded = page.fanarts
+            serverTotal = page.total ?? page.fanarts.count
             isVisible = true
         } catch {
             isVisible = false
@@ -45,7 +54,8 @@ struct FanartSectionView: View {
     var body: some View {
         let shown = fanartVisibleIndices(tiles: model.items.map(\.tileInput), blockedArtistIds: session.blockedIds, limit: 3)
             .map { model.items[Int($0)] }
-        let isEmpty = model.total == 0 || shown.isEmpty
+        // 見ない作者の絵ばかりで 3 枚が空でも、絵があれば「すべて見る」は残す。
+        let isEmpty = model.total == 0
         VStack(alignment: .leading, spacing: DS.Space.header) {
             ImasSectionHeader("ファンアート", style: headerStyle, seeAllTitle: "すべて見る \(model.total)枚",
                               seeAll: isEmpty ? nil : {
@@ -58,8 +68,11 @@ struct FanartSectionView: View {
                     AppAnalytics.tap("fanart.section_first_post")
                     postPrefill = target.prefill
                 }
-            } else {
-                ImasFanartStrip(urls: shown.map(\.thumbURL)) { i in
+            } else if !shown.isEmpty {
+                ImasFanartStrip(urls: shown.map(\.thumbURL),
+                                labels: shown.map { f in
+                                    [f.title, f.artist.map { "\($0.name) さんの作品" }].compactMap { $0 }.joined(separator: "、")
+                                }) { i in
                     navigate(.fanart(id: shown[i].id))
                 }
             }

@@ -79,7 +79,8 @@ struct FanartDetailView: View {
     @ViewBuilder
     private func content(_ f: Fanart) -> some View {
         VStack(alignment: .leading, spacing: DS.Space.gapLoose) {
-            ImasZoomableImage(url: f.imageURL, aspect: f.aspect) { Task { await doubleTapLike(f) } }
+            ImasZoomableImage(url: f.imageURL, aspect: f.aspect,
+                              onDoubleTap: isLikable(f) ? { Task { await doubleTapLike(f) } } : nil)
                 .contextMenu { menuItems(f) }
                 .accessibilityLabel(f.title ?? "ファンアート")
 
@@ -97,7 +98,7 @@ struct FanartDetailView: View {
                 isLikeBusy: likeBusy,
                 onArtist: { if let a = f.artist { navigate(.fanartArtist(id: a.id)) } },
                 onSource: f.sourceUrl.flatMap(URL.init(string:)).map { url in { openURL(url) } },
-                onLike: { Task { await toggleLike(f) } }
+                onLike: isLikable(f) ? { Task { await toggleLike(f) } } : nil
             )
 
             if f.title != nil || f.caption != nil {
@@ -158,6 +159,9 @@ struct FanartDetailView: View {
 
     // MARK: - 操作
 
+    /// ♡ は公開中の絵だけ (確認待ち・非公開に付けるとサーバが 404 を返す)。
+    private func isLikable(_ f: Fanart) -> Bool { (f.status ?? "published") == "published" }
+
     private func requireSignIn(_ action: () -> Void) {
         if session.isSignedIn { action() } else { showSignIn = true }
     }
@@ -215,6 +219,7 @@ struct FanartDetailView: View {
     private func delete() async {
         do {
             try await AppContainer.shared.fanartGallery.delete(id: fanartId)
+            session.didDelete(fanartId)
             dismiss()
         } catch {
             errorMessage = error.localizedDescription

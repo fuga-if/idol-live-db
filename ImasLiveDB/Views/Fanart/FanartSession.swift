@@ -31,20 +31,63 @@ final class FanartSession {
     private var gallery: any FanartGallery { AppContainer.shared.fanartGallery }
 
     /// ログインしていれば、♡・見ない作者・作者登録を 1 回読む (読めなくても画面は止めない)。
+    /// 3 つとも読めたときだけ「読んだ」にする (圏外で失敗したら次に開いたときに読み直す)。
+    /// ログアウト・アカウントの切り替えでは手元を空にし、遅れて届いた前の人の結果は捨てる。
     func refreshIfNeeded() async {
         let user = isSignedIn ? (AuthService.shared.userId ?? "signed-in") : nil
         guard let user else {
-            if loadedFor != nil { reset() }
+            if loadedFor != nil || !likedIds.isEmpty || myArtist != nil { reset() }
             return
         }
+        if let loadedFor, loadedFor != user { reset() }
         guard loadedFor != user else { return }
-        loadedFor = user
-        async let likes = try? gallery.myLikes()
-        async let blocks = try? gallery.blockedArtists()
-        async let artist = try? gallery.myArtist()
-        likedIds = await likes ?? []
-        blockedArtists = await blocks ?? []
-        if let a = await artist { myArtist = a; hasLoadedArtist = true }
+        do {
+            async let likes = gallery.myLikes()
+            async let blocks = gallery.blockedArtists()
+            async let artist = gallery.myArtist()
+            let (l, b, a) = try await (likes, blocks, artist)
+            let now = isSignedIn ? (AuthService.shared.userId ?? "signed-in") : nil
+            guard now == user else { return }
+            likedIds = l
+            blockedArtists = b
+            myArtist = a
+            hasLoadedArtist = true
+            loadedFor = user
+        } catch {
+            // 読めなかった。次の呼び出しで読み直す。
+        }
+    }
+
+    // MARK: - 手元の投稿・削除 (一覧はエッジに 2 分残るので、手元で先に足し引きする)
+
+    /// このセッションで投稿した絵 (新しい順)。
+    private(set) var postedHere: [Fanart] = []
+    /// このセッションで消した絵。
+    private(set) var deletedHere: Set<String> = []
+
+    func didPost(_ fanart: Fanart) {
+        postedHere.insert(fanart, at: 0)
+    }
+
+    func didDelete(_ id: String) {
+        deletedHere.insert(id)
+        postedHere.removeAll { $0.id == id }
+    }
+
+    /// 読んだ一覧に、手元で投稿した絵 (その絞り方に当たり公開中のもの) を頭に足し、消した絵を外す。
+    func merged(_ items: [Fanart], scope: FanartScope?) -> [Fanart] {
+        let known = Set(items.map(\.id))
+        let added = postedHere.filter { f in
+            guard !known.contains(f.id), (f.status ?? "published") == "published" else { return false }
+            switch scope {
+            case .idol(let id): return f.idolIds.contains(id)
+            case .song(let id): return f.songIds.contains(id)
+            case .show(let id): return f.showIds.contains(id)
+            case .artist(let id): return f.artist?.id == id
+            case nil: return true
+            }
+        }
+        return (added + items).filter { !deletedHere.contains($0.id) }
     }
 
     /// 作者登録を読み直す (投稿の前)。読めなければ投げる。
@@ -90,6 +133,8 @@ final class FanartSession {
     }
 
     private func reset() {
+        postedHere = []
+        deletedHere = []
         likedIds = []
         blockedArtists = []
         myArtist = nil

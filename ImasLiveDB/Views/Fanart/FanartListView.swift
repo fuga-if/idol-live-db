@@ -46,21 +46,29 @@ struct FanartListView: View {
 final class FanartBoardModel {
     enum Phase: Equatable { case loading, unavailable, failed, loaded }
 
-    private(set) var items: [Fanart] = []
+    /// 読んだ絵 (手元の投稿・削除を足し引きする前)。
+    private var loaded: [Fanart] = []
     private(set) var total: Int?
     private(set) var phase: Phase = .loading
     private(set) var isLoadingMore = false
+    private(set) var loadMoreFailed = false
     private var next: String?
     private var scope: FanartScope?
 
     nonisolated init() {}
 
     private var gallery: any FanartGallery { AppContainer.shared.fanartGallery }
+    private var session: FanartSession { FanartSession.shared }
     private static let pageSize = 30
+
+    /// 並べる絵。手元で投稿した絵を頭に足し、消した絵を外す (一覧はエッジに 2 分残るため)。
+    var items: [Fanart] { session.merged(loaded, scope: scope) }
+
+    var hasMore: Bool { next != nil }
 
     func start(scope: FanartScope) async {
         self.scope = scope
-        await FanartSession.shared.refreshIfNeeded()
+        await session.refreshIfNeeded()
         await reload()
     }
 
@@ -68,25 +76,36 @@ final class FanartBoardModel {
         guard let scope else { return }
         do {
             let page = try await gallery.list(scope: scope, before: nil, limit: Self.pageSize)
-            items = page.fanarts
+            loaded = page.fanarts
             total = page.total
             next = page.next
+            loadMoreFailed = false
             phase = .loaded
         } catch {
             phase = FanartUnavailable.matches(error) ? .unavailable : .failed
         }
     }
 
-    /// 最後の数枚が見えたら呼ぶ。
-    func loadMoreIfNeeded(after item: Fanart) async {
-        guard let next, !isLoadingMore, let scope,
-              let i = items.firstIndex(where: { $0.id == item.id }), i >= items.count - 6 else { return }
+    /// 見えている最後の数枚に来たら呼ぶ。読み足した分が見ない作者の絵ばかりなら、もう 1 ページ続けて読む。
+    func loadMore() async {
+        guard !isLoadingMore, let scope else { return }
         isLoadingMore = true
         defer { isLoadingMore = false }
-        guard let page = try? await gallery.list(scope: scope, before: next, limit: Self.pageSize) else { return }
-        let known = Set(items.map(\.id))
-        items += page.fanarts.filter { !known.contains($0.id) }
-        self.next = page.next
+        for _ in 0..<3 {
+            guard let before = next else { return }
+            do {
+                let page = try await gallery.list(scope: scope, before: before, limit: Self.pageSize)
+                let known = Set(loaded.map(\.id))
+                let fresh = page.fanarts.filter { !known.contains($0.id) }
+                loaded += fresh
+                next = page.next
+                loadMoreFailed = false
+                if fresh.contains(where: { !session.isBlocked($0.artist?.id) }) { return }
+            } catch {
+                loadMoreFailed = true
+                return
+            }
+        }
     }
 
     /// 見ない作者の絵を外した 2 列の並び (コア)。
@@ -122,6 +141,9 @@ struct FanartBoardContent: View {
                            actionTitle: onPost == nil ? nil : "最初の 1 枚を投稿する", action: onPost)
         case .loaded:
             let layout = model.layout(blocked: session.blockedIds)
+            // 見えている絵の最後の 6 枚 (列ごとの最後を混ぜて、並べた順で後ろから)。
+            let visible = layout.columns.flatMap { $0 }.map(Int.init).sorted()
+            let nearEnd = model.hasMore ? Set(visible.suffix(6).map { model.items[$0].id }) : []
             VStack(alignment: .leading, spacing: DS.Space.gap) {
                 if showsSummary, let total = model.total {
                     ImasListSummary(count: total, unit: "枚")
@@ -133,9 +155,16 @@ struct FanartBoardContent: View {
                                             .compactMap { $0 }.joined(separator: "、"))
                     }
                     .buttonStyle(.imasPress)
-                    .task { await model.loadMoreIfNeeded(after: item) }
+                    .task(id: item.id) {
+                        if nearEnd.contains(item.id) { await model.loadMore() }
+                    }
                 }
-                if model.isLoadingMore { ImasInlineLoading() }
+                if model.isLoadingMore {
+                    ImasInlineLoading()
+                } else if model.loadMoreFailed || (visible.isEmpty && model.hasMore) {
+                    ImasButton(title: "続きを読み込む", systemImage: "arrow.clockwise", role: .secondary,
+                               size: .medium, fillsWidth: true) { Task { await model.loadMore() } }
+                }
             }
         }
     }
