@@ -180,8 +180,11 @@ describe("ノート", () => {
     await master.prepare("CREATE TABLE IF NOT EXISTS docs (kind TEXT NOT NULL, id TEXT NOT NULL, body TEXT NOT NULL, PRIMARY KEY (kind, id))").run();
     const show = {
       kind: "show", id: "show_ml_2026_d2", title: "DAY2", eventName: "定期公演", date: "2026-11-29", venue: "会場",
-      color: "#FFC30B", path: "/shows/show_ml_2026_d2/",
-      setlist: [18, 19, 20, 21, 22].map((no) => ({ no, section: null, songId: `s${no}`, title: no === 20 ? "<b>曲20</b>" : `曲${no}`, color: "#F34F6D", path: `/songs/s${no}/` })),
+      color: "#FFC30B", themeKey: "brand:ml", path: "/shows/show_ml_2026_d2/",
+      setlist: [18, 19, 20, 21, 22].map((no) => ({
+        no, section: null, songId: `s${no}`, title: no === 20 ? "<b>曲20</b>" : `曲${no}`, color: "#F34F6D",
+        themeKey: no === 19 ? 'brand:ml" onmouseover="x' : "brand:ml", path: `/songs/s${no}/`,
+      })),
     };
     await master.prepare("INSERT OR REPLACE INTO docs (kind, id, body) VALUES ('card', ?, ?)").bind("show:show_ml_2026_d2", JSON.stringify(show)).run();
     const { body } = await publish(A);
@@ -189,8 +192,10 @@ describe("ノート", () => {
     expect(res.status).toBe(200);
     const html: string = res.body.html;
     expect(html).toContain("<strong>2階スタンド</strong>");
-    expect(html).toContain('<li class="note-setlist__row"><span class="note-setlist__no">19</span>');
+    expect(html).toContain('<span class="setlist__no num num--small">19</span>');
     expect(html).not.toContain(">18<");
+    expect(html).toContain('<div class="note-setlist__head" data-theme="brand:ml">');
+    expect(html).not.toContain("onmouseover");
     expect(html).toContain("&lt;b&gt;曲20&lt;/b&gt;");
     expect(html).toContain("<blockquote><p>また会おうね</p></blockquote>");
     // song:s20 の札は無いのでリンクにしない。

@@ -5,18 +5,28 @@
 //   - アプリ内リンク `href="/__ref/<種類>/<id>"` → 札の path (札が無ければリンクを外して文字だけ)
 //   - 差し込み `<div data-note-embed=…>` → 札の HTML (札が無ければ消す)
 // 札の中の文字はすべて escapeHtml を通す (札は自前のデータだが、HTML として信じない)。
-// 色は style 属性に書かない: Web の CSP (style-src 'self') で黙って捨てられる。SVG の fill 属性
-// (表示属性は CSP の style-src の外) で塗る。
+// 形は Web のほかのページの部品 (list-row・stub・setlist・artwork・stamp) と同じクラスで組み、
+// 色は data-theme (themes.css のキー) で当てる。style 属性は使わない (Web の CSP で捨てられる)。
 
 import { renderNoteMarkdown } from "./article_markdown";
 
-export type CardSetlistRow = { no: number; section: string | null; songId: string; title: string; color: string | null; path: string };
+export type CardSetlistRow = {
+  no: number;
+  section: string | null;
+  songId: string;
+  title: string;
+  color: string | null;
+  themeKey?: string;
+  artworkUrl?: string | null;
+  path: string;
+};
 export type Card = {
   kind: string;
   id: string;
   title: string;
   brand?: string | null;
   color?: string | null;
+  themeKey?: string;
   path: string;
   releaseDate?: string | null;
   artworkUrl?: string | null;
@@ -34,15 +44,9 @@ function unescapeHtml(s: string): string {
   return s.replace(/&(amp|lt|gt|quot|#39);/g, (_, e: string) => ({ amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'" })[e]!);
 }
 
-/** 色は #RRGGBB だけ通す。無い・形が違うなら文字の色 (CSS 側で薄い墨にしてある)。 */
-function color(c: string | null | undefined): string {
-  return c && /^#[0-9a-fA-F]{6}$/.test(c) ? c : "currentColor";
-}
-
-/** 色見本 (四角、アイドルは丸)。 */
-function swatch(cls: string, c: string | null | undefined, round = false): string {
-  const shape = round ? `<circle cx="5" cy="5" r="5" fill="${color(c)}"/>` : `<rect width="10" height="10" fill="${color(c)}"/>`;
-  return `<svg class="${cls}${round ? ` ${cls}--round` : ""}" viewBox="0 0 10 10" aria-hidden="true">${shape}</svg>`;
+/** Web の themes.css のキー (`brand:ml` `idol:…` `neutral`) だけ通す。属性に入るので形を絞る。 */
+export function themeAttr(k: string | null | undefined): string {
+  return k && /^(neutral|[a-z]+:[A-Za-z0-9_-]{1,80})$/.test(k) ? ` data-theme="${k}"` : "";
 }
 
 /** URL はサイト内の絶対パスか https だけ通す。 */
@@ -52,6 +56,16 @@ function safeHref(p: string | null | undefined): string | null {
   if (p.startsWith("https://")) return p;
   return null;
 }
+
+/** ジャケ (Web の Artwork 部品と同じ形)。画像が無ければ色の面に曲名。 */
+function artwork(title: string, url: string | null | undefined): string {
+  const src = url && safeHref(url)?.startsWith("https://") ? url : null;
+  return src
+    ? `<span class="artwork artwork--sm"><img src="${escapeHtml(src)}" alt="" width="44" height="44" loading="lazy" decoding="async"></span>`
+    : `<span class="artwork artwork--sm"><span class="artwork__fallback">${escapeHtml(title)}</span></span>`;
+}
+
+const CHEVRON = `<span class="chevron" aria-hidden="true">›</span>`;
 
 const KIND_LABEL: Record<string, string> = { song: "曲", idol: "アイドル", unit: "ユニット", event: "ライブ", show: "公演" };
 
@@ -74,32 +88,60 @@ export async function loadCards(db: D1Database | undefined, refs: { kind: string
   return out;
 }
 
+const MONTH = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+const WEEK = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+
+/** 曲・ユニット・アイドル・ライブ・公演の札。Web の一覧の行 (list-row / stub) と同じ形で、カードに入れる。 */
 function chipCard(card: Card): string {
   const href = safeHref(card.path);
-  const art = card.kind === "song" && card.artworkUrl && safeHref(card.artworkUrl)
-    ? `<img class="note-card__art" src="${escapeHtml(card.artworkUrl)}" alt="" loading="lazy" width="48" height="48">`
-    : swatch("note-card__swatch", card.color, card.kind === "idol");
   const sub = [KIND_LABEL[card.kind], card.brand].filter(Boolean).map((s) => escapeHtml(s!)).join(" · ");
-  const inner = `${art}<span class="note-card__body"><span class="note-card__sub">${sub}</span><span class="note-card__title">${escapeHtml(card.title)}</span></span><span class="note-card__chev" aria-hidden="true">›</span>`;
-  return href ? `<a class="note-card" href="${escapeHtml(href)}">${inner}</a>` : `<div class="note-card">${inner}</div>`;
+  const theme = themeAttr(card.themeKey);
+  const tag = href ? "a" : "div";
+  const hrefAttr = href ? ` href="${escapeHtml(href)}"` : "";
+  if ((card.kind === "show" || card.kind === "event") && card.date) {
+    // ライブ・公演は半券の行 (日付の半券 ┆ 帯 題 / 副題)。
+    const m = card.date.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    const wd = m ? WEEK[new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).getUTCDay()] : "";
+    const date = m
+      ? `<span class="stub__top" aria-hidden="true">${MONTH[+m[2] - 1]}</span><span class="stub__big num num--date" aria-hidden="true">${m[3]}</span><span class="stub__bottom" data-weekday="${wd === "SAT" ? "saturday" : wd === "SUN" ? "sunday" : "weekday"}" aria-hidden="true">${wd}</span><span class="u-visually-hidden">${+m[1]}年${+m[2]}月${+m[3]}日</span>`
+      : `<span class="stub__none">未定</span>`;
+    const title = [card.eventName, card.kind === "show" ? card.title : null].filter(Boolean).join(" ");
+    const meta = [card.kind === "event" ? null : card.venue, card.setlist?.length ? `${card.setlist.length}曲` : null].filter(Boolean).map((s) => escapeHtml(s!));
+    return `<div class="note-embed note-embed--card"><${tag} class="stub"${theme}${hrefAttr}><span class="stub__date">${date}</span><span class="stub__perf" aria-hidden="true"></span><span class="stub__bar" aria-hidden="true"></span><span class="stub__body"><span class="stub__title u-underline-hover">${escapeHtml(
+      title || card.title
+    )}</span>${meta.length ? `<span class="stub__sub">${meta.join(" · ")}</span>` : ""}</span><span class="stub__trailing">${CHEVRON}</span></${tag}></div>`;
+  }
+  const lead =
+    card.kind === "song"
+      ? artwork(card.title, card.artworkUrl)
+      : `<span class="stamp stamp--sm" aria-hidden="true">${escapeHtml([...card.title][0] ?? "")}</span>`;
+  return `<div class="note-embed note-embed--card card"><${tag} class="list-row${card.kind === "song" ? " list-row--song" : ""}"${theme}${hrefAttr}><span class="lead-bar" aria-hidden="true"></span>${lead}<span class="list-row__body"><span class="list-row__title u-underline-hover">${escapeHtml(
+    card.title
+  )}</span><span class="list-row__sub">${sub}</span></span><span class="list-row__trailing">${CHEVRON}</span></${tag}></div>`;
 }
 
+/** セトリの抜き出し。Web の公演ページのセトリ (card setlist) と同じ形。 */
 function setlistCard(card: Card, from: number | null, to: number | null): string {
   const rows = (card.setlist ?? []).filter((r) => (from === null || r.no >= from) && (to === null || r.no <= to));
   const total = card.setlist?.length ?? 0;
   const range = from !== null && to !== null ? (from === to ? `M${from}` : `M${from} — M${to}`) : `全${total}曲`;
   const href = safeHref(card.path);
-  const head = `<div class="note-setlist__head"><span class="note-setlist__range">セトリ ${escapeHtml(range)}</span>${
-    href ? `<a class="note-setlist__all" href="${escapeHtml(href)}">${escapeHtml(card.title)}のセトリ ›</a>` : ""
+  const name = [card.eventName, card.title].filter(Boolean).join(" ");
+  const head = `<div class="note-setlist__head"${themeAttr(card.themeKey)}><span class="penlight" aria-hidden="true"></span><span class="note-setlist__range">セトリ ${escapeHtml(range)}</span>${
+    href
+      ? `<a class="note-setlist__all u-underline-hover" href="${escapeHtml(href)}">${escapeHtml(name)}${total ? ` · 全${total}曲` : ""} ›</a>`
+      : `<span class="note-setlist__all">${escapeHtml(name)}</span>`
   }</div>`;
   const items = rows
     .map((r) => {
       const songHref = safeHref(r.path);
-      const title = songHref ? `<a href="${escapeHtml(songHref)}">${escapeHtml(r.title)}</a>` : escapeHtml(r.title);
-      return `<li class="note-setlist__row"><span class="note-setlist__no">${r.no}</span>${swatch("note-setlist__swatch", r.color)}<span class="note-setlist__title">${title}</span></li>`;
+      const title = songHref
+        ? `<a class="setlist__title u-underline-hover" href="${escapeHtml(songHref)}">${escapeHtml(r.title)}</a>`
+        : `<span class="setlist__title">${escapeHtml(r.title)}</span>`;
+      return `<li class="setlist__row"${themeAttr(r.themeKey)}><span class="setlist__no num num--small">${r.no}</span>${artwork(r.title, r.artworkUrl)}<div class="setlist__main"><p class="setlist__head">${title}</p></div></li>`;
     })
     .join("");
-  return `<section class="note-setlist">${head}<ol class="note-setlist__list">${items}</ol></section>`;
+  return `<section class="note-embed note-setlist card setlist">${head}<ol class="setlist__rows" start="${rows[0]?.no ?? 1}">${items}</ol></section>`;
 }
 
 export type RenderedNote = { html: string; cards: Map<string, Card> };

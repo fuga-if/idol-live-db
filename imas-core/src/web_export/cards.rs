@@ -5,6 +5,7 @@
 //! URL は Web の詳細ページと同じ規則 ([`path_key`]) で作るので、記事からそのまま飛べる。
 
 use crate::domain::snapshot::Snapshot;
+use crate::web_export::theme;
 use crate::web_export::url::{detail_path, path_key, reserved_for};
 use serde_json::{json, Value};
 
@@ -15,6 +16,14 @@ fn path(collection: &str, id: &str) -> String {
 fn brand(snap: &Snapshot, brand_id: Option<&str>) -> (Option<String>, Option<String>) {
     let b = brand_id.and_then(|id| snap.brand_index_by_id.get(id)).map(|&i| &snap.brands[i as usize]);
     (b.map(|b| b.short_name.clone()), b.and_then(|b| b.color.clone()))
+}
+
+/// Web の `themes.css` のキー (`data-theme`)。詳細ページと同じ決め方 (emit/context.rs の brand_theme)。
+fn brand_theme(snap: &Snapshot, brand_id: Option<&str>) -> String {
+    match brand_id {
+        Some(b) if snap.brand_index_by_id.contains_key(b) => theme::brand_key(b),
+        _ => theme::NEUTRAL_KEY.to_string(),
+    }
 }
 
 /// 札の文書を (id, 中身) で全部返す。id は `<種類>:<id>`。
@@ -32,6 +41,7 @@ pub fn card_documents(snap: &Snapshot) -> Vec<(String, Value)> {
                 "color": brand_color,
                 "releaseDate": song.release_date,
                 "artworkUrl": song.artwork_url,
+                "themeKey": brand_theme(snap, song.brand_id.as_deref()),
                 "path": path("songs", &song.id),
             }),
         ));
@@ -46,6 +56,7 @@ pub fn card_documents(snap: &Snapshot) -> Vec<(String, Value)> {
                 "title": idol.name,
                 "brand": brand_name,
                 "color": idol.color.clone().or(brand_color),
+                "themeKey": theme::idol_key(&idol.id),
                 "path": path("idols", &idol.id),
             }),
         ));
@@ -60,6 +71,7 @@ pub fn card_documents(snap: &Snapshot) -> Vec<(String, Value)> {
                 "title": unit.name,
                 "brand": brand_name,
                 "color": brand_color,
+                "themeKey": brand_theme(snap, Some(&unit.brand_id)),
                 "path": path("units", &unit.id),
             }),
         ));
@@ -74,6 +86,7 @@ pub fn card_documents(snap: &Snapshot) -> Vec<(String, Value)> {
                 "title": event.name,
                 "brand": brand_name,
                 "color": brand_color,
+                "themeKey": brand_theme(snap, event.brand_id.as_deref()),
                 "path": path("events", &event.id),
             }),
         ));
@@ -95,6 +108,8 @@ pub fn card_documents(snap: &Snapshot) -> Vec<(String, Value)> {
                     "songId": song.id,
                     "title": song.title,
                     "color": song_color,
+                    "themeKey": brand_theme(snap, song.brand_id.as_deref()),
+                    "artworkUrl": song.artwork_url,
                     "path": path("songs", &song.id),
                 })
             })
@@ -110,6 +125,7 @@ pub fn card_documents(snap: &Snapshot) -> Vec<(String, Value)> {
                 "venue": show.venue,
                 "brand": brand_name,
                 "color": brand_color,
+                "themeKey": brand_theme(snap, event.brand_id.as_deref()),
                 "path": path("shows", &show.id),
                 "setlist": setlist,
             }),

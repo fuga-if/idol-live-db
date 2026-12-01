@@ -459,7 +459,7 @@ export async function handleNotes(ctx: RouteContext): Promise<Response | null> {
 /** 一覧の見出しに使う公演の札の要約 (セトリは含めない)。 */
 function showSummary(card: Card | undefined) {
   if (!card) return null;
-  return { title: card.title, eventName: card.eventName ?? null, date: card.date ?? null, venue: card.venue ?? null, color: card.color ?? null, path: card.path, songCount: card.setlist?.length ?? 0 };
+  return { title: card.title, eventName: card.eventName ?? null, date: card.date ?? null, venue: card.venue ?? null, color: card.color ?? null, themeKey: card.themeKey ?? null, path: card.path, songCount: card.setlist?.length ?? 0 };
 }
 
 /** `?with=show` のとき、一覧の各ノートに公演の札の要約を足す。 */
