@@ -254,43 +254,52 @@ struct ProduceTabView: View {
 
     private var activitySection: some View {
         ImasSection("あなたの記録") {
-            ImasStatGrid(columns: 4) {
-                statTileLink(route: .attendedEvents) {
-                    ImasStatTile(systemImage: "music.mic", value: numberString(attendedCount), label: "参加ライブ", seed: pickBrandSeed, tappable: true)
+            // 数の格子・手応えのカード・プレイリストの行は、どれも角丸の面 1 枚ずつ。面どうしは同じ間隔で積む
+            // (ImasSection は中身を詰めて重ねるので、ここで間を取らないと面がくっついて見える)。
+            VStack(spacing: DS.Space.gap) {
+                // 9 枚は 3 列 × 3 段で割り切る (4 列だと最後の 1 枚が 3 段目に取り残される)。
+                // 3 列なら収支の金額も縮まずに収まる。
+                ImasStatGrid(columns: 3) {
+                    statTileLink(route: .attendedEvents) {
+                        ImasStatTile(systemImage: "music.mic", value: numberString(attendedCount), label: "参加ライブ", seed: pickBrandSeed, tappable: true)
+                    }
+                    statTileLink(route: .myPredictions) {
+                        ImasStatTile(systemImage: "sparkles", value: numberString(predictionCount), label: "予想", seed: pickBrandSeed, tappable: true)
+                    }
+                    statTileLink(route: .favorites) {
+                        ImasStatTile(systemImage: "star.fill", value: numberString(favoriteCount), label: "お気に入り", seed: pickBrandSeed, tappable: true)
+                    }
+                    statTileLink(route: .myContributions) {
+                        ImasStatTile(systemImage: "square.and.pencil", value: numberString(contributionCount), label: "投稿", seed: pickBrandSeed, tappable: true)
+                    }
+                    statTileLink(route: .myVotes) {
+                        ImasStatTile(systemImage: "chart.bar.doc.horizontal", value: numberString(voteLog.votedPollCount), label: "投票", seed: pickBrandSeed, tappable: true)
+                    }
+                    statTileLink(route: .collectedSongs) {
+                        ImasStatTile(systemImage: "music.note", value: numberString(collectedCount), label: "回収", seed: pickBrandSeed, tappable: true)
+                    }
+                    statTileLink(route: .mastery) {
+                        ImasStatTile(systemImage: "chart.bar.fill", value: numberString(masteryCount), label: "習熟度", seed: pickBrandSeed, tappable: true)
+                    }
+                    statTileLink(route: .ledger) {
+                        ImasStatTile(systemImage: "yensign.circle.fill", value: formatYen(amount: ledgerTotal), label: "収支", seed: pickBrandSeed, tappable: true)
+                    }
+                    statTileLink(route: .cardCase) {
+                        ImasStatTile(systemImage: "tray.full.fill", value: numberString(cardCaseCount), label: "名刺入れ", seed: pickBrandSeed, tappable: true)
+                    }
                 }
-                statTileLink(route: .myPredictions) {
-                    ImasStatTile(systemImage: "sparkles", value: numberString(predictionCount), label: "予想", seed: pickBrandSeed, tappable: true)
-                }
-                statTileLink(route: .favorites) {
-                    ImasStatTile(systemImage: "star.fill", value: numberString(favoriteCount), label: "お気に入り", seed: pickBrandSeed, tappable: true)
-                }
-                statTileLink(route: .myContributions) {
-                    ImasStatTile(systemImage: "square.and.pencil", value: numberString(contributionCount), label: "投稿", seed: pickBrandSeed, tappable: true)
-                }
-                statTileLink(route: .myVotes) {
-                    ImasStatTile(systemImage: "chart.bar.doc.horizontal", value: numberString(voteLog.votedPollCount), label: "投票", seed: pickBrandSeed, tappable: true)
-                }
-                statTileLink(route: .collectedSongs) {
-                    ImasStatTile(systemImage: "music.note", value: numberString(collectedCount), label: "回収", seed: pickBrandSeed, tappable: true)
-                }
-                statTileLink(route: .mastery) {
-                    ImasStatTile(systemImage: "chart.bar.fill", value: numberString(masteryCount), label: "習熟度", seed: pickBrandSeed, tappable: true)
-                }
-                statTileLink(route: .ledger) {
-                    ImasStatTile(systemImage: "yensign.circle.fill", value: formatYen(amount: ledgerTotal), label: "収支", seed: pickBrandSeed, tappable: true)
-                }
-                statTileLink(route: .cardCase) {
-                    ImasStatTile(systemImage: "tray.full.fill", value: numberString(cardCaseCount), label: "名刺入れ", seed: pickBrandSeed, tappable: true)
+                feedbackCards
+                // 行は面を持たないので、ほかの面と同じ角丸の面に入れる。
+                ImasCardList {
+                    Button {
+                        if NavThrottle.allow() { navPath.append(ActivityRoute.playlists) }
+                    } label: {
+                        ImasNavRow(title: "プレイリスト", subtitle: "曲を並べて Apple Music で続けて聴く",
+                                   systemImage: "music.note.list")
+                    }
+                    .buttonStyle(.imasRow)
                 }
             }
-            feedbackCards
-            Button {
-                if NavThrottle.allow() { navPath.append(ActivityRoute.playlists) }
-            } label: {
-                ImasNavRow(title: "プレイリスト", subtitle: "曲を並べて Apple Music で続けて聴く",
-                           systemImage: "music.note.list")
-            }
-            .buttonStyle(.imasRow)
         }
     }
 
