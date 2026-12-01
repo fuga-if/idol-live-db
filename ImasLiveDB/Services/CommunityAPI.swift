@@ -525,11 +525,12 @@ actor CommunityAPI {
             "GET", path: "/polls", query: ["status": status, "kinds": "v2"], authorized: true)
     }
 
-    func activePolls(offset: Int, limit: Int, sort: PollListSort) async throws -> [Poll] {
+    func activePolls(offset: Int, limit: Int, sort: PollListSort, category: String?) async throws -> [Poll] {
         return try await APIClient.shared.request(
             "GET", path: "/polls",
             query: ["status": "active", "offset": String(offset), "limit": String(limit), "kinds": "v2"]
-                .merging(sort.query) { current, _ in current },
+                .merging(sort.query) { current, _ in current }
+                .merging(Self.categoryQuery(category)) { current, _ in current },
             authorized: true
         )
     }
@@ -538,12 +539,18 @@ actor CommunityAPI {
         return try await APIClient.shared.request("GET", path: "/polls/months")
     }
 
-    func pastPolls(month: String, sort: PollListSort) async throws -> [Poll] {
+    func pastPolls(month: String, sort: PollListSort, category: String?) async throws -> [Poll] {
         return try await APIClient.shared.request(
             "GET", path: "/polls",
-            query: ["status": "past", "month": month, "kinds": "v2"].merging(sort.query) { current, _ in current },
+            query: ["status": "past", "month": month, "kinds": "v2"].merging(sort.query) { current, _ in current }
+                .merging(Self.categoryQuery(category)) { current, _ in current },
             authorized: true
         )
+    }
+
+    /// 一覧をカテゴリで絞る `category=`。nil なら付けない。
+    private static func categoryQuery(_ category: String?) -> [String: String] {
+        category.map { ["category": $0] } ?? [:]
     }
 
     func pollCounts() async throws -> PollCounts {
@@ -576,7 +583,8 @@ actor CommunityAPI {
         scopeBrandIds: [String]?,
         scopeEntityIds: [String]?,
         subject: PollSubject?,
-        hideInterim: Bool
+        hideInterim: Bool,
+        category: String?
     ) async throws -> Poll {
         struct Body: Encodable {
             let title: String
@@ -589,6 +597,7 @@ actor CommunityAPI {
             let subjectType: String?
             let subjectId: String?
             let hideInterim: Bool
+            let category: String?
         }
         return try await APIClient.shared.request(
             "POST", path: "/polls",
@@ -602,7 +611,8 @@ actor CommunityAPI {
                 scopeEntityIds: candidateScope == .manual ? scopeEntityIds : nil,
                 subjectType: subject?.wire,
                 subjectId: subject?.id,
-                hideInterim: hideInterim
+                hideInterim: hideInterim,
+                category: category
             ),
             authorized: true
         )

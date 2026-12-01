@@ -166,8 +166,11 @@ struct PollListView: View {
                     LazyVStack(alignment: .leading, spacing: 0) {
                         listHeader("終了したお題")
                         ForEach(vm.pastSections) { section in
-                            ImasDateHeader(big: section.month.label, imprint: "\(section.month.count) 件", isPast: true)
-                            pollCards(vm.filtered(section.polls))
+                            // カテゴリで絞って空になった月は見出しごと出さない。
+                            if vm.categoryFilter == nil || !section.polls.isEmpty {
+                                ImasDateHeader(big: section.month.label, imprint: "\(vm.pastCount(section)) 件", isPast: true)
+                                pollCards(vm.filtered(section.polls))
+                            }
                         }
                         if vm.hasMorePast {
                             ImasInlineLoading()
@@ -188,17 +191,52 @@ struct PollListView: View {
 
     private static let topAnchor = "poll-list-top"
 
-    /// 区画の見出しと、右に種類の絞り込み (端末で絞る)。
+    /// 区画の見出しと、右に種類 (端末で絞る) とカテゴリ (サーバで絞る) の絞り込み。
     private func listHeader(_ title: String) -> some View {
         HStack(alignment: .firstTextBaseline) {
             ImasSectionHeader(title, style: .small)
-            ImasHeaderMenu(options: [nil] + PollTargetType.inCreateOrder.map(Optional.some),
-                           selection: Binding(get: { vm.kindFilter }, set: { vm.kindFilter = $0 }),
-                           label: { $0?.label ?? "すべての種類" })
-                .fixedSize()
+            ImasHeaderFilterMenu(title: vm.filterLabel) {
+                Section("種類") {
+                    ForEach([nil] + PollTargetType.inCreateOrder.map(Optional.some), id: \.self) { kind in
+                        Toggle(kind?.label ?? "すべての種類", isOn: Binding(
+                            get: { vm.kindFilter == kind },
+                            set: { on in
+                                guard on else { return }
+                                AppAnalytics.tap("poll_list.kind_filter")
+                                Task { await vm.changeKindFilter(kind) }
+                            }))
+                    }
+                }
+                let groups = vm.categoryGroups
+                Section("カテゴリ") {
+                    categoryToggle(nil, label: "すべてのカテゴリ")
+                    if groups.count == 1, let group = groups.first {
+                        ForEach(group.options, id: \.wire) { categoryToggle($0.wire, label: $0.label) }
+                    }
+                }
+                // 種類を選んでいなければ、アイドル系・曲系の組をその組の種類の名前を見出しにして分ける。
+                if groups.count > 1 {
+                    ForEach(groups) { group in
+                        Section(group.title) {
+                            ForEach(group.options, id: \.wire) { categoryToggle($0.wire, label: $0.label) }
+                        }
+                    }
+                }
+            }
+            .fixedSize()
         }
         .padding(.horizontal, DS.Space.rowH)
         .padding(.bottom, DS.Space.header)
+    }
+
+    private func categoryToggle(_ wire: String?, label: String) -> some View {
+        Toggle(label, isOn: Binding(
+            get: { vm.categoryFilter == wire },
+            set: { on in
+                guard on else { return }
+                AppAnalytics.tap("poll_list.category_filter")
+                Task { await vm.changeCategoryFilter(wire) }
+            }))
     }
 
     /// 担当のお題の keys: 担当アイドル (`idol:ID`) とそのユニット (`unit:ID`)。20 個まで。
@@ -237,7 +275,8 @@ struct PollListView: View {
 
 // MARK: - PollRowView
 
-/// お題の一覧の行。題の上に種類の印字 (主役があれば「SONG · 花海咲季のお題」、文言はコアの `pollRowImprint`)。
+/// お題の一覧の行。題の上に種類の印字 (主役があれば「SONG · 花海咲季のお題」、文言はコアの `pollRowImprint`)、
+/// カテゴリがあれば後ろに名前 (「SONG · 季節・時間」、コアの `pollRowImprintWithCategory`)。
 /// 顔は主役 (アイドルの写真か判子・ユニットの顔・曲のジャケ・ライブは記号)、主役が無ければ 1 位、
 /// まだ票が無い (伏せたお題も) なら種類の記号。
 struct PollRowView: View {
@@ -265,7 +304,9 @@ struct PollRowView: View {
 
     var body: some View {
         ImasRow(title: poll.title, leading: leading, trailing: .chevron,
-                eyebrow: pollRowImprint(target: poll.targetType.cardTarget, subjectName: subject?.title)) {
+                eyebrow: pollRowImprintWithCategory(
+                    rowImprint: pollRowImprint(target: poll.targetType.cardTarget, subjectName: subject?.title),
+                    target: poll.targetType.cardTarget, wire: poll.category)) {
             VStack(alignment: .leading, spacing: DS.Space.gapTight) {
                 HStack(spacing: DS.Space.gapTight) {
                     // 自分が入れたお題か。先頭に置いて、一覧を流し見しても入れたかどうかが拾えるように。

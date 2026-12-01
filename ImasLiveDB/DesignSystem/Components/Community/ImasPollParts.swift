@@ -248,13 +248,39 @@ struct ImasHeaderMenu<Option: Hashable>: View {
                 ForEach(options, id: \.self) { Text(label($0)).tag($0) }
             }
         } label: {
-            HStack(spacing: DS.Space.gapTight) {
-                Image(systemName: systemImage).font(.imasScaled(12, weight: .semibold))
-                Text(label(selection)).font(.imasScaled(14, weight: .semibold))
-                Image(systemName: "chevron.up.chevron.down").font(.imasScaled(10, weight: .semibold))
-            }
-            .foregroundStyle(DS.ink)
+            ImasHeaderMenuLabel(title: label(selection), systemImage: systemImage)
         }
         .sensoryFeedback(.selection, trigger: selection)
+    }
+}
+
+/// 見出しの右のメニューで、絞る軸が 2 つ以上あるもの (お題の種類 + カテゴリ)。
+/// 見た目は `ImasHeaderMenu` と同じ。中身は見出し付きの `Section` と選択の `Toggle` を並べる
+/// (Toggle はメニューの中で選んだ印が付く)。`title` は今の値をまとめた言葉。
+struct ImasHeaderFilterMenu<Content: View>: View {
+    let title: String
+    var systemImage: String = "line.3.horizontal.decrease"
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        Menu(content: content) {
+            ImasHeaderMenuLabel(title: title, systemImage: systemImage)
+        }
+        .sensoryFeedback(.selection, trigger: title)
+    }
+}
+
+/// 見出しの右のメニューの顔: 記号 + 今の値 + 上下の矢印。文字は墨、地なし。
+private struct ImasHeaderMenuLabel: View {
+    let title: String
+    let systemImage: String
+
+    var body: some View {
+        HStack(spacing: DS.Space.gapTight) {
+            Image(systemName: systemImage).font(.imasScaled(12, weight: .semibold))
+            Text(title).font(.imasScaled(14, weight: .semibold))
+            Image(systemName: "chevron.up.chevron.down").font(.imasScaled(10, weight: .semibold))
+        }
+        .foregroundStyle(DS.ink)
     }
 }

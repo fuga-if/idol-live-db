@@ -216,6 +216,13 @@ struct PollDetailView: View {
                 }
             }
 
+            // カテゴリの印字 (「SONG · 季節・時間」、一覧の行と同じコアの言葉)。未分類のお題には出さない。
+            if poll.categoryOption != nil {
+                Text(pollRowImprintWithCategory(rowImprint: poll.targetType.meta.imprint,
+                                                target: poll.targetType.cardTarget, wire: poll.category))
+                    .imasText(.imprint, color: DS.ink3)
+            }
+
             Text(poll.title).imasText(.sectionTitle)
 
             if let desc = poll.description, !desc.isEmpty {

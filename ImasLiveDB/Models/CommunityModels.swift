@@ -514,14 +514,41 @@ struct Poll: Codable, Identifiable, Hashable, Sendable {
     var subjectId: String? = nil
     /// 締切まで順位を伏せるお題か。古いサーバでは nil (= 伏せない)。
     var hideInterim: Bool? = nil
+    /// カテゴリの値 (`looks` / `season` …)。古いサーバ・振り分け前のお題は nil (未分類)。
+    var category: String? = nil
 
     /// nil 時のフォールバックを内包したアクセサ。
     var scope: PollCandidateScope { candidateScope ?? .all }
+
+    /// カテゴリ (種類に合わない・知らない値は nil = 未分類)。読み方はコア (`pollCategory`)。
+    var categoryOption: PollCategoryOption? { pollCategory(target: targetType.cardTarget, wire: category) }
 
     /// 主役 (読めない種類は nil)。読み方はコア (`pollSubjectFromWire`)。
     var subject: PollSubject? {
         guard let subjectType, let subjectId, let kind = pollSubjectFromWire(wire: subjectType) else { return nil }
         return PollSubject(kind: kind, id: subjectId)
+    }
+}
+
+/// カテゴリの組 (アイドル系・曲系)。見出しはその組の種類の名前を「・」でつないだもの。
+/// 組の中身と並びはコア (`pollCategoryOptions`)。同じ組かどうかは中身で決め、画面で種類を振り分けない。
+struct PollCategoryGroup: Identifiable {
+    let targets: [PollTargetType]
+    let options: [PollCategoryOption]
+    var id: String { options.first?.wire ?? "" }
+    var title: String { targets.map(\.label).joined(separator: "・") }
+
+    static func groups(for targets: [PollTargetType]) -> [PollCategoryGroup] {
+        var result: [PollCategoryGroup] = []
+        for target in targets {
+            let options = pollCategoryOptions(target: target.cardTarget)
+            if let i = result.firstIndex(where: { $0.options.map(\.wire) == options.map(\.wire) }) {
+                result[i] = PollCategoryGroup(targets: result[i].targets + [target], options: options)
+            } else {
+                result.append(PollCategoryGroup(targets: [target], options: options))
+            }
+        }
+        return result
     }
 }
 

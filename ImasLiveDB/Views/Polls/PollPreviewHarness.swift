@@ -73,26 +73,28 @@ final class SamplePollVoting: CommunityVoting {
 
     private func poll(_ id: String, _ title: String, _ target: PollTargetType, active: Bool = true,
                       subject: PollSubject? = nil, hide: Bool = false, top: String? = nil, total: Int = 0,
-                      mine: Int = 0, scope: PollCandidateScope = .all, manual: [String]? = nil) -> Poll {
+                      mine: Int = 0, scope: PollCandidateScope = .all, manual: [String]? = nil,
+                      category: String? = nil) -> Poll {
         Poll(id: id, title: title, description: nil, targetType: target, createdBy: nil,
              createdAt: Date().addingTimeInterval(-86_400 * 7),
              endsAt: Date().addingTimeInterval(active ? 86_400 * 5 : -86_400 * 2), status: "active",
              totalVotes: total, entryCount: 0, myVoteCount: mine, candidateScope: scope, scopeBrandIds: nil,
              scopeEntityIds: manual, topEntityId: top, topVoteCount: top == nil ? nil : 42,
-             subjectType: subject?.wire, subjectId: subject?.id, hideInterim: hide)
+             subjectType: subject?.wire, subjectId: subject?.id, hideInterim: hide, category: category)
     }
 
     private var polls: [Poll] {
         [
             poll("active", "咲季に歌ってほしい曲は？", .song, subject: PollSubject(kind: .idol, id: "gakuen_花海咲季"),
-                 top: "gakuen_ハッピーミルフィーユ", total: 128, mine: 1),
-            poll("hidden", "学マスで一番好きなアイドル", .idol, hide: true, total: 77),
-            poll("pair", "最高のペアは？", .pair, top: pollPairKey(a: "gakuen_花海咲季", b: "gakuen_月村手毬"), total: 64),
-            poll("live", "今年いちばんのライブは？", .event, total: 31),
+                 top: "gakuen_ハッピーミルフィーユ", total: 128, mine: 1, category: "favorite"),
+            poll("hidden", "学マスで一番好きなアイドル", .idol, hide: true, total: 77, category: "oshi"),
+            poll("pair", "最高のペアは？", .pair, top: pollPairKey(a: "gakuen_花海咲季", b: "gakuen_月村手毬"), total: 64,
+                 category: "relation"),
+            poll("live", "今年いちばんのライブは？", .event, total: 31, category: "live"),
             poll("ended", "Kアリーナ DAY2 のベスト披露", .performance, active: false,
                  subject: PollSubject(kind: .show, id: Self.showId),
                  top: pollPerformanceKey(showId: Self.showId, songId: "gakuen_roar"), total: 212, scope: .manual,
-                 manual: entries("ended").map(\.entityId)),
+                 manual: entries("ended").map(\.entityId), category: "live"),
         ]
     }
 
@@ -120,9 +122,13 @@ final class SamplePollVoting: CommunityVoting {
     }
 
     func polls(status: String) async throws -> [Poll] { polls.filter { $0.isActive == (status == "active") } }
-    func activePolls(offset: Int, limit: Int, sort: PollListSort) async throws -> [Poll] { polls.filter(\.isActive) }
+    func activePolls(offset: Int, limit: Int, sort: PollListSort, category: String?) async throws -> [Poll] {
+        polls.filter { $0.isActive && (category == nil || $0.category == category) }
+    }
     func pollMonths() async throws -> [PollMonth] { [PollMonth(month: "2026-11", label: "2026.11", count: 1)] }
-    func pastPolls(month: String, sort: PollListSort) async throws -> [Poll] { polls.filter { !$0.isActive } }
+    func pastPolls(month: String, sort: PollListSort, category: String?) async throws -> [Poll] {
+        polls.filter { !$0.isActive && (category == nil || $0.category == category) }
+    }
     func pollCounts() async throws -> PollCounts {
         PollCounts(active: polls.filter(\.isActive).count, past: polls.filter { !$0.isActive }.count)
     }
@@ -137,7 +143,9 @@ final class SamplePollVoting: CommunityVoting {
     }
     func createPoll(title: String, description: String?, targetType: PollTargetType, days: Int,
                     candidateScope: PollCandidateScope, scopeBrandIds: [String]?, scopeEntityIds: [String]?,
-                    subject: PollSubject?, hideInterim: Bool) async throws -> Poll { throw URLError(.cancelled) }
+                    subject: PollSubject?, hideInterim: Bool, category: String?) async throws -> Poll {
+        throw URLError(.cancelled)
+    }
     func votePoll(pollId: String, entityId: String, attrsJson: String?) async throws -> PollVoteResult {
         NSLog("POLL_PREVIEW vote sent: %@ attrs=%@", entityId, attrsJson ?? "nil")
         return PollVoteResult(entityId: entityId, voteCount: 1, myVoteCount: 2)
