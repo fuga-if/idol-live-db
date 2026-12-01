@@ -75,20 +75,20 @@ import com.fugaif.imaslivedb.ui.theme.imasRowPress
 import com.fugaif.imaslivedb.ui.theme.rememberImasHaptics
 
 // =============================================================================
-// ひとこと (公開コメント) の部品 (docs/DESIGN_SYSTEM.md §6.22)。iOS `Community/ImasComment.swift` の移植。
+// コメント (公開コメント) の部品 (docs/DESIGN_SYSTEM.md §6.22)。iOS `Community/ImasComment.swift` の移植。
 //
-// ImasCommentRow           ひとこと 1 件。行頭の帯 = 投票先の色、名前・投票先の札・相対時刻、本文、右下に ♥ と数。
+// ImasCommentRow           コメント 1 件。行頭の帯 = 投票先の色、名前・投票先の札・相対時刻、本文、右下に ♥ と数。
 //                          ♥ はタップ (行のダブルタップでも付く) で手応えを返す。長押しのコピーは付けない。
-// ImasCommentCollapsedRow  畳んだひとこと (「通報が多いため隠しています　表示」「非表示にしたひとこと　戻す」)。
-// ImasCommentEntry         書く入口 (✎ + 「◯◯ に入れた理由をひとこと」)。書けないときは理由だけを灰で出す。
+// ImasCommentCollapsedRow  畳んだコメント (「通報が多いため隠しています　表示」「非表示にしたコメント　戻す」)。
+// ImasCommentEntry         書く入口 (✎ + 「◯◯ に入れた理由をコメント」)。書けないときは理由だけを灰で出す。
 // ImasCommentField         書く欄。字数 (22/140) と、断られた語に朱の下線を引く。
-// ImasCommentSheet / ImasCommentSegment  ひとことの紙 (切り取り線で区切る) とその 1 行ぶん。
+// ImasCommentSheet / ImasCommentSegment  コメントの紙 (切り取り線で区切る) とその 1 行ぶん。
 // =============================================================================
 
 // MARK: - 1 件
 
 /**
- * ひとこと 1 件 (iOS `ImasCommentRow`)。
+ * コメント 1 件 (iOS `ImasCommentRow`)。
  *
  * @param entityName 投票先の名前 (札)。順位を伏せるお題の開催中は null (札を出さない)。
  * @param seed 帯の色の手がかり (実体の色 hex)。[brand] もなければ墨。
@@ -196,7 +196,7 @@ private fun CommentLikeButton(liked: Boolean, count: Int, enabled: Boolean, onCl
 
 // MARK: - 畳んだ 1 件
 
-/** 畳んだひとこと (iOS `ImasCommentCollapsedRow`)。 */
+/** 畳んだコメント (iOS `ImasCommentCollapsedRow`)。 */
 @Composable
 fun ImasCommentCollapsedRow(text: String, actionTitle: String, modifier: Modifier = Modifier, onAction: () -> Unit) {
     Row(
@@ -279,7 +279,7 @@ fun ImasCommentEntry(
 // MARK: - 書く欄
 
 /**
- * ひとことを書く欄 (iOS `ImasCommentField`)。断られた語 ([highlights]、Unicode スカラー = コードポイントの位置) に
+ * コメントを書く欄 (iOS `ImasCommentField`)。断られた語 ([highlights]、Unicode スカラー = コードポイントの位置) に
  * 朱の太い下線と朱の字を付け、右下に字数を出す。
  *
  * @param counter 「22/140」。
@@ -323,7 +323,7 @@ fun ImasCommentField(
                     .fillMaxWidth()
                     .heightIn(min = minHeight)
                     .focusRequester(focus)
-                    .semantics { contentDescription = "ひとこと" }
+                    .semantics { contentDescription = "コメント" }
                     .drawBehind {
                         val result = layout ?: return@drawBehind
                         for (range in ranges) drawUnderline(result, range, danger, thickness)
@@ -412,9 +412,9 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawUnderline(
     }
 }
 
-// MARK: - ひとことの紙
+// MARK: - コメントの紙
 
-/** ひとことの紙 (切り取り線で区切る)。中は [ImasCommentSegment] で 1 行ずつ包む。 */
+/** コメントの紙 (切り取り線で区切る)。中は [ImasCommentSegment] で 1 行ずつ包む。 */
 @Composable
 fun ImasCommentSheet(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     ImasCardList(modifier, style = ImasCardListStyle.SHEET, content = content)

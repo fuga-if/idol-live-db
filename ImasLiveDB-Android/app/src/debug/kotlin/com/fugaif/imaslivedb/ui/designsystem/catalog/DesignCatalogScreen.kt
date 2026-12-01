@@ -2193,13 +2193,13 @@ private fun CommunityPage() {
             }
         }
         ImasSection(
-            "ひとこと",
+            "コメント",
             style = Small,
             footer = "お題の下の公開コメント。帯は投票先の色 (順位を伏せる間は墨)、札は投票先。♥ はタップか行のダブルタップ。左に引くと 非表示・通報 (自分のは 直す・消す)。"
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
-                ImasCommentEntry(text = "M@STERPIECE に入れた理由をひとこと", onClick = {})
-                ImasCommentEntry(text = "投票するとひとことを書けます", isEnabled = false, onClick = {})
+                ImasCommentEntry(text = "M@STERPIECE に入れた理由をコメント", onClick = {})
+                ImasCommentEntry(text = "投票するとコメントを書けます", isEnabled = false, onClick = {})
                 ImasCommentSheet {
                     ImasCommentSegment(isFirst = true) {
                         ImasCommentRow(
@@ -2224,12 +2224,12 @@ private fun CommunityPage() {
                         ImasCommentCollapsedRow(text = "通報が多いため隠しています", actionTitle = "表示", onAction = {})
                     }
                     ImasCommentSegment(isFirst = false) {
-                        ImasCommentCollapsedRow(text = "非表示にしたひとこと", actionTitle = "戻す", onAction = {})
+                        ImasCommentCollapsedRow(text = "非表示にしたコメント", actionTitle = "戻す", onAction = {})
                     }
                 }
             }
         }
-        ImasSection("ひとことを書く欄", style = Small, footer = "断られた語に朱の下線。字数は書記素で数える (コアの pollCommentDraft)。") {
+        ImasSection("コメントを書く欄", style = Small, footer = "断られた語に朱の下線。字数は書記素で数える (コアの pollCommentDraft)。") {
             CatalogCommentField()
         }
         ImasSection("ペアの顔・主役の名札", style = Small) {
@@ -2583,7 +2583,7 @@ private fun CatalogCommentField() {
     ImasCommentField(
         text = text,
         onTextChange = { text = it },
-        prompt = "推しのいいところをひとこと",
+        prompt = "推しのいいところを書いてください",
         counter = draft.counterLabel,
         highlights = draft.highlights.map { it.start.toInt() until it.end.toInt() },
         isOver = draft.overLimit,

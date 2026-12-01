@@ -52,7 +52,7 @@ final class PollCommentsViewModelTests: XCTestCase {
         let view = vm.section(limit: 3, signedIn: true, votedNames: names)
         XCTAssertEqual(view.rows.map(\.comment.id), ["c1", "c2", "c3"])
         XCTAssertEqual(view.rows[1].kind, .reported)
-        XCTAssertEqual(view.entry.text, "M@STERPIECE に入れた理由をひとこと")
+        XCTAssertEqual(view.entry.text, "M@STERPIECE に入れた理由をコメント")
         XCTAssertNil(view.seeAll)
     }
 

@@ -1,4 +1,4 @@
-// routes/poll_comments.ts — お題のひとこと (公開コメント)。
+// routes/poll_comments.ts — お題のコメント (公開コメント)。
 //
 // 対立煽りが起きにくい形にしてある (docs/POLL-COMMENTS.md)。
 //   - 返信・宛先・DM は無い。人に向けて書く場所を作らない (電気通信事業の届出が要らない形でもある)。
@@ -7,10 +7,10 @@
 //   - 禁止語は送る前に止める (どの語かを返す)。注意語は本人にだけ見える pending にして運営へ知らせる。
 //   - 3 人の通報で自動で隠す。運営が戻すか消す。
 //   - 作ったばかりのアカウント (24 時間) は書けない。30 秒に 1 回・1 日 20 回まで。締切から 30 日で書けなくなる。
-//   - 順位を伏せるお題は、締切まで他の人のひとことの投票先を出さない。
+//   - 順位を伏せるお題は、締切まで他の人のコメントの投票先を出さない。
 //
 //   GET    /polls/:id/comments?sort=popular|latest&before=&limit=  一覧 (公開キャッシュ 60 秒)
-//   GET    /polls/:id/comments/me                                自分のひとこと (確認中も) と ♥・通報した id
+//   GET    /polls/:id/comments/me                                自分のコメント (確認中も) と ♥・通報した id
 //   PUT    /polls/:id/comment { entityId, body }                 書く・書き直す
 //   DELETE /polls/:id/comment                                    取り下げる
 //   PUT|DELETE /poll-comments/:cid/like                          ♥
@@ -288,7 +288,7 @@ export async function handlePollComments(ctx: RouteContext): Promise<Response | 
     const id = existing?.id ?? newId(12);
     await ensurePublicId(ctx, uid);
     if (existing) {
-      // 投票先を変えたら ♥ は数え直さない (同じ人の同じ場所のひとことなので)。
+      // 投票先を変えたら ♥ は数え直さない (同じ人の同じ場所のコメントなので)。
       await env.DB.prepare(
         `UPDATE poll_comments SET entity_id = ?, body = ?, status = ?, flagged_word = ?,
                 updated_at = datetime('now'),
@@ -310,7 +310,7 @@ export async function handlePollComments(ctx: RouteContext): Promise<Response | 
     if (status === "pending") {
       notifyMods(
         ctx,
-        `お題のひとこと 確認待ち (注意語「${flagged}」): お題「${poll.title}」 comment=${id}\n> ${body.replace(/\n/g, "\n> ")}\n通す: PUT /admin/poll-comments/${id} {"status":"published"}`
+        `お題のコメント 確認待ち (注意語「${flagged}」): お題「${poll.title}」 comment=${id}\n> ${body.replace(/\n/g, "\n> ")}\n通す: PUT /admin/poll-comments/${id} {"status":"published"}`
       );
     }
     const row = await readComment(ctx, id);
@@ -412,7 +412,7 @@ async function handleOne(ctx: RouteContext, id: string, sub: "like" | "report"):
     if (hiddenNow) purge(ctx, c.poll_id);
     notifyMods(
       ctx,
-      `お題のひとことの通報 (${reason}${hiddenNow ? "・自動で隠しました" : ""}) ${after?.report_count ?? 1} 件目: comment=${id} 書き手「${c.author_name ?? "?"}」\n> ${c.body.replace(/\n/g, "\n> ")}${detail ? `\n理由: ${detail}` : ""}`
+      `お題のコメントの通報 (${reason}${hiddenNow ? "・自動で隠しました" : ""}) ${after?.report_count ?? 1} 件目: comment=${id} 書き手「${c.author_name ?? "?"}」\n> ${c.body.replace(/\n/g, "\n> ")}${detail ? `\n理由: ${detail}` : ""}`
     );
     return json({ reported: true }, 200, PRIVATE);
   }
@@ -438,7 +438,7 @@ async function moderate(ctx: RouteContext, id: string): Promise<Response> {
   return ctx.json({ id, status });
 }
 
-/** 退会したとき。本人のひとこと・♥・通報を消し、♥ を付けた先の数を数え直す。 */
+/** 退会したとき。本人のコメント・♥・通報を消し、♥ を付けた先の数を数え直す。 */
 export function pollCommentsAccountDeletionStatements(db: D1Database, uid: string): D1PreparedStatement[] {
   return [
     db.prepare("UPDATE poll_comments SET like_count = like_count - 1 WHERE id IN (SELECT comment_id FROM poll_comment_likes WHERE user_id = ?)").bind(uid),

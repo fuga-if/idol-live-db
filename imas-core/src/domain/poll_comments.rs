@@ -1,11 +1,11 @@
-//! お題のひとこと (公開コメント)。決めたことは docs/POLL-COMMENTS.md、API は
+//! お題のコメント (公開コメント)。決めたことは docs/POLL-COMMENTS.md、API は
 //! imas-live-api/src/routes/poll_comments.ts。
 //!
 //! ここに置くもの (iOS / Android で同じにしたい判断と言葉):
 //! - API の口 (メソッド・パス・本文) と応答の読み方
 //! - 断られたときの出し分け (禁止語の位置・言い回し・✓ を押せるか)
 //! - 字数 (書記素で 140)・行数 (4) の数え方。サーバーの `cleanBody` と同じ整え方で数える
-//! - 区画と一覧の行 (自分のひとことを先頭に・通報したものは消す・隠したものは畳む)
+//! - 区画と一覧の行 (自分のコメントを先頭に・通報したものは消す・隠したものは畳む)
 //! - 書く入口の言葉 (投票していない・新しいアカウント・締切から 30 日・運営が隠した)
 //!
 //! 端末にだけ覚える「非表示」の保存は各 OS (UserDefaults / SharedPreferences)。判断はここ。
@@ -69,7 +69,7 @@ impl PollCommentStatus {
     }
 }
 
-/// ひとこと 1 件。
+/// コメント 1 件。
 #[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
 pub struct PollComment {
     pub id: String,
@@ -77,7 +77,7 @@ pub struct PollComment {
     /// 投票先。順位を伏せるお題の開催中は None (札を出さず、帯は墨)。
     pub entity_id: Option<String>,
     pub author_name: String,
-    /// 書き手の公開 id (「この人のひとことを全部隠す」の鍵)。
+    /// 書き手の公開 id (「この人のコメントを全部隠す」の鍵)。
     pub author_public_id: Option<String>,
     pub like_count: u32,
     pub status: PollCommentStatus,
@@ -203,9 +203,9 @@ pub struct PollCommentTexts {
     /// 通報シートの言葉のボタン。
     pub report_button: String,
     pub report_rule: String,
-    /// 自分の確認中のひとことの札。
+    /// 自分の確認中のコメントの札。
     pub pending_badge: String,
-    /// 自分のひとことが隠されたときの札。
+    /// 自分のコメントが隠されたときの札。
     pub hidden_badge: String,
     pub reported_collapsed: String,
     pub reveal_action: String,
@@ -228,34 +228,34 @@ pub struct PollCommentTexts {
 
 pub fn poll_comment_texts() -> PollCommentTexts {
     PollCommentTexts {
-        section_title: "ひとこと".into(),
+        section_title: "コメント".into(),
         section_imprint: "COMMENTS".into(),
-        compose_title: "ひとこと".into(),
+        compose_title: "コメント".into(),
         compose_as_voter: "に投票した人として書きます".into(),
         compose_choose_entity: "どの投票先について書くか".into(),
-        compose_placeholder: "推しのいいところをひとこと".into(),
+        compose_placeholder: "推しのいいところを書いてください".into(),
         compose_rule: "推しのいいところを書く場所です。ほかの推しとの比べ合い・返信・URLは載りません。".into(),
         report_title: "通報する".into(),
         report_button: "通報する".into(),
-        report_rule: "3人から通報されたひとことは自動で隠し、運営が確認します。通報した人の名前は相手に伝わりません。"
+        report_rule: "3人から通報されたコメントは自動で隠し、運営が確認します。通報した人の名前は相手に伝わりません。"
             .into(),
         pending_badge: "確認中（自分にだけ見えています）".into(),
         hidden_badge: "隠されています（運営が確認します）".into(),
         reported_collapsed: "通報が多いため隠しています".into(),
         reveal_action: "表示".into(),
-        hidden_by_me_collapsed: "非表示にしたひとこと".into(),
+        hidden_by_me_collapsed: "非表示にしたコメント".into(),
         restore_action: "戻す".into(),
         swipe_hide: "非表示".into(),
         swipe_report: "通報".into(),
         swipe_edit: "直す".into(),
         swipe_delete: "消す".into(),
-        hide_this: "このひとことを隠す".into(),
-        hide_author: "この人のひとことを全部隠す".into(),
-        delete_confirm_title: "ひとことを消しますか？".into(),
+        hide_this: "このコメントを隠す".into(),
+        hide_author: "この人のコメントを全部隠す".into(),
+        delete_confirm_title: "コメントを消しますか？".into(),
         delete_confirm_message: "消したあとも、また書けます。".into(),
-        empty_title: "まだひとことがありません".into(),
+        empty_title: "まだコメントがありません".into(),
         empty_message: "投票した人が、投票先のいいところを書けます。".into(),
-        web_open_in_app: "ひとことを書く・通報するのはアプリから".into(),
+        web_open_in_app: "コメントを書く・通報するのはアプリから".into(),
     }
 }
 
@@ -592,7 +592,7 @@ pub fn poll_comment_rejection(status: u16, response_json: &str, sent_body: &str)
         PollCommentRejectKind::DailyLimit => "今日はこれ以上書けません。明日また書いてください".into(),
         PollCommentRejectKind::TooLong => format!("{POLL_COMMENT_MAX_CHARS}字までです"),
         PollCommentRejectKind::TooManyLines => format!("{POLL_COMMENT_MAX_LINES}行までです"),
-        PollCommentRejectKind::Empty => "ひとことを書いてください".into(),
+        PollCommentRejectKind::Empty => "コメントを書いてください".into(),
         PollCommentRejectKind::Blocked => gate_message(gate.unwrap_or(PollCommentGate::Closed)),
         PollCommentRejectKind::SignedOut => "サインインし直してから送ってください".into(),
         PollCommentRejectKind::Other => "送れませんでした。時間をおいてもう一度送ってください".into(),
@@ -610,10 +610,10 @@ pub fn poll_comment_rejection(status: u16, response_json: &str, sent_body: &str)
 fn gate_message(gate: PollCommentGate) -> String {
     match gate {
         PollCommentGate::Ok => String::new(),
-        PollCommentGate::NotVoted => "投票するとひとことを書けます".into(),
+        PollCommentGate::NotVoted => "投票するとコメントを書けます".into(),
         PollCommentGate::NewAccount => "アカウントを作ってから24時間たつと書けます".into(),
-        PollCommentGate::Closed => "締切から30日たったので、新しいひとことは書けません".into(),
-        PollCommentGate::Removed => "このお題のあなたのひとことは運営が隠したため、書けません".into(),
+        PollCommentGate::Closed => "締切から30日たったので、新しいコメントは書けません".into(),
+        PollCommentGate::Removed => "このお題のあなたのコメントは運営が隠したため、書けません".into(),
     }
 }
 
@@ -965,7 +965,7 @@ pub fn poll_comment_section(input: &PollCommentSectionInput) -> PollCommentSecti
         let texts_collapsed = match kind {
             PollCommentRowKind::Comment => (None, None),
             PollCommentRowKind::Reported => (Some("通報が多いため隠しています".to_string()), Some("表示".to_string())),
-            PollCommentRowKind::HiddenByMe => (Some("非表示にしたひとこと".to_string()), Some("戻す".to_string())),
+            PollCommentRowKind::HiddenByMe => (Some("非表示にしたコメント".to_string()), Some("戻す".to_string())),
         };
         let badge = match (is_mine, c.status) {
             (true, PollCommentStatus::Pending) => Some("確認中（自分にだけ見えています）".to_string()),
@@ -1020,7 +1020,7 @@ pub fn poll_comment_section(input: &PollCommentSectionInput) -> PollCommentSecti
         .filter(|c| Some(c.id.as_str()) != my_id && !reported.contains(c.id.as_str()))
         .count() as u32;
     let see_all = (input.limit.is_some() && (input.has_more || others < available))
-        .then(|| format!("{}件すべて見る", input.total));
+        .then(|| format!("{}件のコメントをすべて見る", input.total));
     PollCommentSectionView {
         is_empty: rows.is_empty(),
         rows,
@@ -1033,15 +1033,15 @@ pub fn poll_comment_section(input: &PollCommentSectionInput) -> PollCommentSecti
 fn entry_for(input: &PollCommentSectionInput, my_comment: Option<&PollComment>) -> PollCommentEntry {
     let disabled = |text: String| PollCommentEntry { kind: PollCommentEntryKind::Disabled, text };
     if !input.signed_in {
-        return PollCommentEntry { kind: PollCommentEntryKind::SignIn, text: "サインインするとひとことを書けます".into() };
+        return PollCommentEntry { kind: PollCommentEntryKind::SignIn, text: "サインインするとコメントを書けます".into() };
     }
     let Some(mine) = input.mine.as_ref() else {
         // サインインしているのに自分の分を読めなかった (通信の失敗)。
-        return disabled("ひとことの状態を読み込めませんでした。引っぱって読み直してください".into());
+        return disabled("コメントの状態を読み込めませんでした。引っぱって読み直してください".into());
     };
     if let Some(c) = my_comment {
         if c.status != PollCommentStatus::Hidden && mine.gate != PollCommentGate::Closed {
-            return PollCommentEntry { kind: PollCommentEntryKind::Edit, text: "自分のひとことを直す".into() };
+            return PollCommentEntry { kind: PollCommentEntryKind::Edit, text: "自分のコメントを直す".into() };
         }
     }
     match mine.gate {
@@ -1052,8 +1052,8 @@ fn entry_for(input: &PollCommentSectionInput, my_comment: Option<&PollComment>) 
                 .filter_map(|id| input.voted_names.iter().find(|n| &n.entity_id == id).map(|n| n.name.as_str()))
                 .collect();
             let text = match names.as_slice() {
-                [one] if mine.voted_entity_ids.len() == 1 => format!("{one} に入れた理由をひとこと"),
-                _ => "投票した理由をひとこと".into(),
+                [one] if mine.voted_entity_ids.len() == 1 => format!("{one} に入れた理由をコメント"),
+                _ => "投票した理由をコメント".into(),
             };
             PollCommentEntry { kind: PollCommentEntryKind::Write, text }
         }
@@ -1311,7 +1311,7 @@ mod tests {
         assert_eq!(v.rows.iter().map(|r| r.comment.id.as_str()).collect::<Vec<_>>(), ["me", "c0", "c1"]);
         assert_eq!(v.rows[0].badge.as_deref(), Some("確認中（自分にだけ見えています）"));
         assert!(v.rows[0].can_edit && !v.rows[0].can_like && !v.rows[0].can_report);
-        assert_eq!(v.see_all.as_deref(), Some("24件すべて見る"));
+        assert_eq!(v.see_all.as_deref(), Some("24件のコメントをすべて見る"));
         assert_eq!(v.count_label, "24");
         assert_eq!(v.entry.kind, PollCommentEntryKind::Edit);
         assert_eq!(v.rows[1].time_label, "2時間前");
@@ -1325,7 +1325,7 @@ mod tests {
         let v = poll_comment_section(&inp);
         assert_eq!(v.rows.len(), 2);
         assert_eq!(v.see_all, None);
-        assert_eq!(v.entry.text, "M@STERPIECE に入れた理由をひとこと");
+        assert_eq!(v.entry.text, "M@STERPIECE に入れた理由をコメント");
     }
 
     #[test]
@@ -1371,14 +1371,14 @@ mod tests {
             poll_comment_section(&inp).entry
         };
         assert_eq!(text(PollCommentGate::Ok, false).kind, PollCommentEntryKind::SignIn);
-        assert_eq!(text(PollCommentGate::NotVoted, true).text, "投票するとひとことを書けます");
+        assert_eq!(text(PollCommentGate::NotVoted, true).text, "投票するとコメントを書けます");
         assert_eq!(text(PollCommentGate::NewAccount, true).kind, PollCommentEntryKind::Disabled);
-        assert_eq!(text(PollCommentGate::Closed, true).text, "締切から30日たったので、新しいひとことは書けません");
-        assert_eq!(text(PollCommentGate::Removed, true).text, "このお題のあなたのひとことは運営が隠したため、書けません");
+        assert_eq!(text(PollCommentGate::Closed, true).text, "締切から30日たったので、新しいコメントは書けません");
+        assert_eq!(text(PollCommentGate::Removed, true).text, "このお題のあなたのコメントは運営が隠したため、書けません");
         let mut m = mine(None, PollCommentGate::Ok);
         m.voted_entity_ids = vec!["song-x".into(), "song-y".into()];
         let v = poll_comment_section(&input(vec![], Some(m)));
-        assert_eq!(v.entry.text, "投票した理由をひとこと");
+        assert_eq!(v.entry.text, "投票した理由をコメント");
         assert!(v.is_empty);
     }
 

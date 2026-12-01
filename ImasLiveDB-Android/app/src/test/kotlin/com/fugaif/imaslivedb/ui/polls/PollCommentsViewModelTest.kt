@@ -41,7 +41,7 @@ class MemoryHideStore : PollCommentHideStoring {
     }
 }
 
-/** お題のひとこと ([PollCommentsViewModel]) の取り決め。iOS `PollCommentsViewModelTests` と同じ観点。 */
+/** お題のコメント ([PollCommentsViewModel]) の取り決め。iOS `PollCommentsViewModelTests` と同じ観点。 */
 class PollCommentsViewModelTest {
     private val page = """
     {"comments":[
@@ -73,7 +73,7 @@ class PollCommentsViewModelTest {
         val view = r.section(3u)
         assertEquals(listOf("c1", "c2", "c3"), view.rows.map { it.comment.id })
         assertEquals(PollCommentRowKind.REPORTED, view.rows[1].kind)
-        assertEquals("M@STERPIECE に入れた理由をひとこと", view.entry.text)
+        assertEquals("M@STERPIECE に入れた理由をコメント", view.entry.text)
         assertNull(view.seeAll)
     }
 

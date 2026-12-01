@@ -488,12 +488,12 @@ ImasSection("ライブ歌唱曲", count: "42曲", action: .seeAll { ... }, foote
 - **用途** 区画の見出しの右に置き、区画の中身を端末で絞る (お題の種類)。値の多い切り替えを一覧の頭のチップの列にしない。
 - **構成** 記号 + 今の値 + 上下の矢印 (墨・地なし)。押すとその場に選択肢 (`Menu` + `Picker`)。
 
-### 6.22 `ImasCommentRow` / `ImasCommentCollapsedRow` / `ImasCommentEntry` / `ImasCommentField` ひとこと
-- **用途** お題の詳細の下の公開コメント「ひとこと」(docs/POLL-COMMENTS.md)。並び・畳み方・言葉はコア (`poll_comments`)。
+### 6.22 `ImasCommentRow` / `ImasCommentCollapsedRow` / `ImasCommentEntry` / `ImasCommentField` コメント
+- **用途** お題の詳細の下の公開コメント (docs/POLL-COMMENTS.md)。並び・畳み方・言葉はコア (`poll_comments`)。
 - **`ImasCommentRow`** [帯 (投票先の色。順位を伏せる間は墨)] [名前・投票先の札 (`ImasBadge` 線)・相対時刻・自分の確認中の札] / [本文] / [右下に ♥ と数]。
   ♥ はタップか行のダブルタップで付き、手応えを返す。長押しのコピーは付けない。左に引く操作は画面が `.imasSwipe` で付ける (§8.5)。
-- **`ImasCommentCollapsedRow`** 畳んだ 1 件 (「通報が多いため隠しています　表示」「非表示にしたひとこと　戻す」)。
-- **`ImasCommentEntry`** 書く入口。墨の四角に ✎ + 「◯◯ に入れた理由をひとこと」。書けないときは錠の記号と理由を灰で出し、押せない。
+- **`ImasCommentCollapsedRow`** 畳んだ 1 件 (「通報が多いため隠しています　表示」「非表示にしたコメント　戻す」)。
+- **`ImasCommentEntry`** 書く入口。墨の四角に ✎ + 「◯◯ に入れた理由をコメント」。書けないときは錠の記号と理由を灰で出し、押せない。
 - **`ImasCommentField`** 書く欄。右下に字数 (`22/140`、書記素で数える)、断られた語に朱の下線、欄の下に朱の一言。iOS は UITextView、Android は `BasicTextField` の見た目の変換。
 - **`.imasCommentSegment(isFirst:isLast:)`** List の 1 行を紙の 1 行ぶんにする (行ごとに引く操作を付けるため。`imasSheetSegment` と同じ理由)。
 
@@ -558,7 +558,7 @@ ImasSection("ライブ歌唱曲", count: "42曲", action: .seeAll { ... }, foote
 ### 8.5 指の操作 `.imasSwipe` / `.imasTabSwipe`
 - **行を引く** `.imasSwipe(leading:trailing:)`。右に引く (先頭側) = 記録を付ける (参加 `.attend` 朱・参加予定 `.plan` 墨)、
   左に引く (末尾側) = 手元に置く (お気に入り `.favorite`・メモ `.memo`・予想 `.predict`・削除 `.delete`)。色と記号は種類が決める。
-  ひとことでは、ほかの人のものに 非表示 `.hide` (灰)・通報 `.report` (朱)、自分のものに 直す `.edit` (墨)・消す `.delete`。
+  コメントでは、ほかの人のものに 非表示 `.hide` (灰)・通報 `.report` (朱)、自分のものに 直す `.edit` (墨)・消す `.delete`。
   選択肢を 3 つ以上並べるとき (現地 / 配信 / LV) は `showsIcon: false` で文字だけ。
 - **横に払う** `.imasTabSwipe(selection:options:)` で中身を払ってタブを替える (縦のスクロールは邪魔しない)。チケットの束も払ってめくる。
 - **長押し** 一覧の行にコピーを付けない (スクロールの指と取り違える)。名前のコピーは詳細画面の頭だけ (`imasCopyable`)。
