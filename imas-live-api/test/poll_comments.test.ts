@@ -85,7 +85,7 @@ describe("お題のひとこと", () => {
     expect((await write("001095.pc_novote", "いい曲")).body.code).toBe("not_voted");
     expect((await write(A, "いい曲", "s_shine")).body.code).toBe("entity_not_voted");
     const newbie = await write(NEWBIE, "いい曲");
-    expect(newbie.status).toBe(403);
+    expect(newbie.status).toBe(409);
     expect(newbie.body.code).toBe("new_account");
     // 2 つ投票した人は投票先を選ぶ
     expect((await write(B, "いい曲")).body.code).toBe("entity_not_voted");
@@ -108,7 +108,8 @@ describe("お題のひとこと", () => {
     expect((await write(A, "あ".repeat(141))).body.code).toBe("too_long");
     expect((await write(A, "   \n  ")).body.code).toBe("empty");
     expect((await write(A, "1\n2\n3\n4\n5")).body.code).toBe("too_many_lines");
-    expect((await write(A, "あ".repeat(140))).status).toBe(201);
+    // 字数は書記素で数える (絵文字の組み合わせは 1 字)。
+    expect((await write(A, "👨‍👩‍👧".repeat(140))).status).toBe(201);
   });
 
   it("禁止語は 422 で語を返し、何も残さない", async () => {

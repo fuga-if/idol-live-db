@@ -45,7 +45,12 @@ const PRIVATE = { "Cache-Control": "private, no-store" };
 const DEFAULT_LIMIT = 20;
 const MAX_LIMIT = 50;
 
-const chars = (s: string) => [...s].length;
+/**
+ * 字数は書記素 (見た目の 1 文字) で数える。アプリ (imas-core の poll_comment_draft) と同じ数え方。
+ * 絵文字の組み合わせ (👨‍👩‍👧 など) を 1 字にする。
+ */
+const graphemes = new Intl.Segmenter("ja", { granularity: "grapheme" });
+const chars = (s: string) => [...graphemes.segment(s)].length;
 
 type PollRow = { id: string; title: string; status: string; ends_at: number; hide_interim: number };
 
@@ -255,7 +260,8 @@ export async function handlePollComments(ctx: RouteContext): Promise<Response | 
       .first<{ id: string; status: string; entity_id: string }>();
 
     const blocker = await writeBlocker(ctx, poll, uid, voted.length > 0, existing?.status ?? null);
-    if (blocker !== "ok") return refuse(ctx, blocker === "new_account" || blocker === "not_voted" ? 403 : 409, blocker, blockerMessage(blocker));
+    // 403 にしない: アプリは 403 を「止められたアカウント」と読んでサインインを捨てる。
+    if (blocker !== "ok") return refuse(ctx, 409, blocker, blockerMessage(blocker));
     if (!entityId || !voted.includes(entityId)) return refuse(ctx, 400, "entity_not_voted", "entityId must be one of your votes");
 
     const verdict = checkWords(body);
