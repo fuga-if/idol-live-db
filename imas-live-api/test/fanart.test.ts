@@ -112,7 +112,7 @@ describe("入力の確かめ", () => {
 
 describe("ファンアート", () => {
   it("作者登録が無いと投稿できない。未ログインは 401", async () => {
-    expect((await post()).status).toBe(403);
+    expect((await post()).status).toBe(409);
     expect((await callJson("GET", "/me/fanart-artist")).status).toBe(401);
     const me = await callJson("GET", "/me/fanart-artist", { headers: await bearer(ARTIST) });
     expect(me.body).toEqual({ artist: null });
@@ -199,7 +199,7 @@ describe("ファンアート", () => {
     const mine = await callJson("GET", "/me/fanart", { headers: await bearer(ARTIST) });
     expect(mine.body.fanarts.map((f: { status: string }) => f.status)).toEqual(["published"]);
 
-    expect((await callJson("DELETE", `/fanart/${id}`, { headers: h })).status).toBe(403);
+    expect((await callJson("DELETE", `/fanart/${id}`, { headers: h })).status).toBe(409);
     expect((await callJson("DELETE", `/fanart/${id}`, { headers: await bearer(ARTIST) })).body).toEqual({ deleted: true });
     expect(await env.FANART!.get(`fanart/${id}/full.jpg`)).toBeNull();
     expect((await callJson("GET", `/fanart/${id}?v=2`)).status).toBe(404);

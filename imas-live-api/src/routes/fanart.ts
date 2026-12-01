@@ -630,7 +630,7 @@ async function handlePost(ctx: RouteContext): Promise<Response> {
   const user = await requireWriter(ctx, "fanart_post");
   if (user instanceof Response) return user;
   const artist = await loadArtistByUser(ctx, user.uid);
-  if (!artist) return error("artist registration required", 403);
+  if (!artist) return error("artist registration required", 409);
 
   let form: FormData;
   try {
@@ -737,7 +737,7 @@ async function handleDelete(ctx: RouteContext, id: string): Promise<Response> {
     await deleteImages(ctx, id);
     return json({ deleted: true });
   }
-  if (!(await checkIsAdmin(env, user.uid))) return error("Forbidden", 403);
+  if (!(await checkIsAdmin(env, user.uid))) return error("not your work", 409);
   const to = await applyModAction(ctx, id, "remove");
   return to ? json({ deleted: true }) : error("cannot remove in this state", 409);
 }
