@@ -76,6 +76,10 @@ struct UncollectedSongsView: View {
                       label: "披露済み（\(Self.percent(p.performedFraction))%）"),
             ])
             ImasNote("ユニットVer.・Game Size などの ver 違いは原曲にまとめて数えます。どれか 1 つを生で聴けば回収です。")
+            if scope == .myPick {
+                // 担当のオリ曲の線引きはコア (`collection_dashboard` の pick_roots)。
+                ImasNote("担当がその曲の原曲を歌っているものを数えます。ソロVer. などの ver 違いだけで歌っている曲は入りません。")
+            }
         }
     }
 

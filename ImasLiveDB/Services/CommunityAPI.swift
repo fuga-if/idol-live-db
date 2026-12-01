@@ -525,10 +525,11 @@ actor CommunityAPI {
             "GET", path: "/polls", query: ["status": status, "kinds": "v2"], authorized: true)
     }
 
-    func activePolls(offset: Int, limit: Int) async throws -> [Poll] {
+    func activePolls(offset: Int, limit: Int, sort: PollListSort) async throws -> [Poll] {
         return try await APIClient.shared.request(
             "GET", path: "/polls",
-            query: ["status": "active", "offset": String(offset), "limit": String(limit), "kinds": "v2"],
+            query: ["status": "active", "offset": String(offset), "limit": String(limit), "kinds": "v2"]
+                .merging(sort.query) { current, _ in current },
             authorized: true
         )
     }
@@ -537,10 +538,16 @@ actor CommunityAPI {
         return try await APIClient.shared.request("GET", path: "/polls/months")
     }
 
-    func pastPolls(month: String) async throws -> [Poll] {
+    func pastPolls(month: String, sort: PollListSort) async throws -> [Poll] {
         return try await APIClient.shared.request(
-            "GET", path: "/polls", query: ["status": "past", "month": month, "kinds": "v2"], authorized: true
+            "GET", path: "/polls",
+            query: ["status": "past", "month": month, "kinds": "v2"].merging(sort.query) { current, _ in current },
+            authorized: true
         )
+    }
+
+    func pollCounts() async throws -> PollCounts {
+        return try await APIClient.shared.request("GET", path: "/polls/counts", query: ["kinds": "v2"])
     }
 
     func poll(id: String) async throws -> PollDetail {

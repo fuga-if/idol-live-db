@@ -118,7 +118,7 @@ fun UncollectedSongsScreen(scope: UncollectedListScope, onBack: () -> Unit) {
             val current = list
             when {
                 current != null -> {
-                    Summary(current)
+                    Summary(current, isMyPick = scope is UncollectedListScope.MyPick)
                     if (current.performed.isEmpty() && current.unperformed.isEmpty()) {
                         ImasCard {
                             ImasEmptyState(
@@ -192,7 +192,7 @@ private fun creditLine(song: SongDetailRecord): String? =
     songCreditLabel(song.unitName, song.singerLabel, "").ifEmpty { null }
 
 @Composable
-private fun Summary(list: UncollectedListRecord) {
+private fun Summary(list: UncollectedListRecord, isMyPick: Boolean) {
     val percent = { got: UInt, total: UInt -> if (total > 0u) Math.round(got.toDouble() / total.toDouble() * 100).toInt() else 0 }
     Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
         ImasBoard(
@@ -206,6 +206,10 @@ private fun Summary(list: UncollectedListRecord) {
             )
         )
         ImasNote("ユニットVer.・Game Size などの ver 違いは原曲にまとめて数えます。どれか 1 つを生で聴けば回収です。")
+        if (isMyPick) {
+            // 担当のオリ曲の線引きはコア (`collection_dashboard` の pick_roots)。
+            ImasNote("担当がその曲の原曲を歌っているものを数えます。ソロVer. などの ver 違いだけで歌っている曲は入りません。")
+        }
     }
 }
 

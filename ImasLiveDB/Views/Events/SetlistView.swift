@@ -108,6 +108,14 @@ struct SetlistView: View {
     /// 「この公演の披露で投票を作る」(主役 = この公演・種類 = 披露・候補 = セトリ全曲)。
     @State private var showPollCreate = false
     @State private var showPollLogin = false
+    /// 折ったサイリウムを数えている間か (行の末尾が「1 本足す」に替わる)。
+    @State private var countingGlowsticks = false
+    /// 色ごとに本数を直すシートの対象。
+    @State private var glowstickEdit: GlowstickEditTarget?
+    /// シートで決まった本数。シートが閉じ終えてから書く (`applyPendingGlowsticks`)。
+    @State private var pendingGlowsticks: (itemId: String, counts: [String: Int])?
+    /// この公演で折った本数 (公演の頭)。集計はコア。
+    @State private var glowstickSummary: GlowstickShowSummary?
 
     /// 公演が未来か (今日も含む)。 セトリ未登録時の文言出し分けに使う。
     /// 「今日」は JST 固定 (`JSTDay`)。公演日は日本のライブの開催日なので、
@@ -146,6 +154,13 @@ struct SetlistView: View {
         } else {
             sheetDestination = dest
         }
+    }
+
+    /// 折ったサイリウムの本数を記録できる公演か。参加した (形態は問わない) 公演で、今日までのもの
+    /// (当日の終演後にすぐ数えられるよう、今日も含める)。
+    private var recordsGlowsticks: Bool {
+        !simpleMode && show.date <= JSTDay.today()
+            && !UserMarkService.shared.attendedTypes(entity: .show, id: show.id).isEmpty
     }
 
     /// 曲のフォールバックジャケ/チップ色シード。曲のブランド色 → 公演ブランド色の順。
@@ -196,7 +211,10 @@ struct SetlistView: View {
                 },
                 brandHex: brandHex(for: item),
                 navigate: navigate,
-                onRequireLogin: { showVoteLoginPrompt = true }
+                onRequireLogin: { showVoteLoginPrompt = true },
+                recordsGlowsticks: recordsGlowsticks,
+                countingGlowsticks: countingGlowsticks,
+                onEditGlowsticks: { glowstickEdit = GlowstickEditTarget(setlistItemId: item.id, songTitle: item.songTitle) }
             )
         }
     }
@@ -537,6 +555,12 @@ struct SetlistView: View {
             await loadRowMeta()
         }
         .task { await model.loadVenueDirectory() }
+        .task(id: UserMarkService.shared.changeToken) { await loadGlowstickSummary() }
+        .sheet(item: $glowstickEdit, onDismiss: applyPendingGlowsticks) { target in
+            GlowstickEditSheet(target: target) { changed in
+                pendingGlowsticks = (target.setlistItemId, changed)
+            }
+        }
         .task {
             creditLines = await ContributionFeedbackStore.shared.creditLines(showId: show.id)
             await ContributionFeedbackStore.shared.reportShowView(showId: show.id)
@@ -638,19 +662,25 @@ struct SetlistView: View {
             }
 
             collectionSummarySection
+            glowstickSection
 
             ForEach(sections) { section in
                 Section(header: ImasSectionHeader(section.sectionName, style: .small).textCase(nil)) {
-                    // セクションの曲を 1 枚の紙にまとめ、切り取り線で区切る (セトリ・申込書と同じ紙面)。
-                    ImasCardList(style: .sheet) {
-                        ForEach(Array(section.items.enumerated()), id: \.element.id) { index, item in
+                    // セクションの曲を 1 枚の紙に見せ、切り取り線で区切る (セトリ・申込書と同じ紙面)。
+                    // 曲ごとに List の行を分ける (`imasSheetSegment`)。全曲を 1 つの行に入れると、行ごとの
+                    // 長押しのメニューが紙全体に掛かってどの曲も 1 曲目になり、巨大なセルの再配置で落ちる。
+                    let lastIndex = section.items.count - 1
+                    ForEach(Array(section.items.enumerated()), id: \.element.id) { index, item in
+                        VStack(alignment: .leading, spacing: 0) {
                             if index > 0 { ImasRowDivider(inset: simpleMode ? 34 : 66) }
                             setlistRow(item: item, index: index)
                         }
+                        .imasSheetSegment(isFirst: index == 0, isLast: index == lastIndex)
+                        .listRowBackground(Color.clear)
+                        .listRowInsets(EdgeInsets(top: index == 0 ? 2 : 0, leading: 16,
+                                                  bottom: index == lastIndex ? 16 : 0, trailing: 16))
+                        .listRowSeparator(.hidden)
                     }
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets(top: 2, leading: 16, bottom: 16, trailing: 16))
-                    .listRowSeparator(.hidden)
                 }
             }
 
@@ -790,6 +820,70 @@ struct SetlistView: View {
                     .listRowSeparator(.hidden)
             }
         }
+    }
+
+    /// 折ったサイリウムの本数。参加した公演の頭に置き、ここから数え始める / 数え終わる。
+    /// 本数の文言 (「UO 10・UW 2」「8 曲で 12 本」) はコア。
+    @ViewBuilder
+    private var glowstickSection: some View {
+        if recordsGlowsticks, !setlist.isEmpty {
+            Section {
+                ImasCard {
+                    VStack(alignment: .leading, spacing: DS.Space.gap) {
+                        HStack(alignment: .center, spacing: DS.Space.gap) {
+                            // 記号の代わりに UO の棒 (この記録の目印はペンライトそのもの)。
+                            HStack(alignment: .center, spacing: DS.sp3) {
+                                if let rgb = glowstickKinds().first(where: { $0.key == glowstickQuickKind() })?.rgb {
+                                    ImasPenlightStick(fill: .rgb(rgb), height: 14)
+                                }
+                                Text(glowstickHeading())
+                                    .imasText(.eyebrow)
+                                    .foregroundStyle(DS.ink2)
+                            }
+                            Spacer(minLength: 0)
+                            ImasButton(title: countingGlowsticks ? "数え終わる" : "数える",
+                                       systemImage: countingGlowsticks ? "checkmark" : "plus",
+                                       role: countingGlowsticks ? .primary : .secondary, size: .small) {
+                                withAnimation(.imasStandard) { countingGlowsticks.toggle() }
+                            }
+                        }
+                        if let summary = glowstickSummary {
+                            // いちばん知りたいのは「全部で何本折ったか」なので、合計を大きく出し、色の内訳を下に添える。
+                            HStack(alignment: .firstTextBaseline, spacing: DS.Space.gap) {
+                                ImasMetric(value: "\(summary.tally.total)", unit: "本", size: .large, emphasized: true)
+                                Text(summary.detail).imasText(.meta)
+                            }
+                            ImasGlowstickTally(counts: summary.tally.counts,
+                                               accessibilityLabel: summary.tally.accessibilityLabel)
+                        }
+                        if countingGlowsticks || glowstickSummary == nil {
+                            Text(countingGlowsticks
+                                 ? "曲の右の棒を押すたびに UO が 1 本増えます。色ごとに直すときは棒を長押し。"
+                                 : "曲ごとに折った本数を残せます。")
+                                .imasText(.note)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                }
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets(top: 10, leading: 16, bottom: 0, trailing: 16))
+                .listRowSeparator(.hidden)
+            }
+        }
+    }
+
+    private func applyPendingGlowsticks() {
+        guard let pending = pendingGlowsticks else { return }
+        pendingGlowsticks = nil
+        for (kind, count) in pending.counts {
+            try? UserMarkService.shared.setGlowstick(
+                setlistItemId: pending.itemId, kind: kind, count: UInt32(max(0, count)))
+        }
+    }
+
+    private func loadGlowstickSummary() async {
+        glowstickSummary = try? await AppContainer.shared.statsReading.glowstickShowSummary(
+            showId: show.id, marks: UserMarkService.shared.glowstickMarks())
     }
 
     private func loadSetlist() async {

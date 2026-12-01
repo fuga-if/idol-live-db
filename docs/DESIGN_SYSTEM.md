@@ -396,7 +396,7 @@ ImasSection("ライブ歌唱曲", count: "42曲", action: .seeAll { ... }, foote
   画面は幅に合わせた倍率 (`scale`、幅の上限 480pt)、紙に刷る画像は 1 倍の紙を 4.5 倍で焼く (1638×990px)。文字も紙の上の大きさで固定 (名刺は物。大きな文字・読み上げは下の詳細が受け持つ)。
   紙はダークでも明るいチケットの紙 (`DS.ticket` / `ticketInk` / `ticketSub` / `ticketDash`、`ImasMeishiInk.screen`)。紙に刷る画像は固定色 (`ProducerCardPrint.colors`)。
 - **表** 名前 (デザインの書体)・P歴の印字 (`SINCE 2014`)・名刺の写真 (右に正方形の枠。X のアイコンは枠に内接する丸)・担当 (`ImasMeishiStamp`: 写真があれば写真、無ければ判子。縁は担当の色)・ハンドル 1 つ (右下に `IDOL LIVE DB`)。
-  表に並べる担当とハンドルはコアの `producerCardFace` (名刺に載る担当 5 人まで全員を、ブランドごとにまとめて並べる・描けない担当は数えない。ハンドルは X を優先)。
+  表に並べる担当とハンドルはコアの `producerCardFace` (判子はブランドごとの代表を先に 5 人まで、ブランドごとにまとめて並べる・描けない担当は数えない。並べきれない担当は判子の下に「ほかに 天道輝・櫻木真乃 など6人」と名前で刷る。ハンドルは X を優先)。
   判子の下はブランドが 1 つなら「星井美希 担当」(長ければ「5人 担当」)、2 つ以上なら判子だけ。ブランドの略称 (「765AS」「学マス」) は
   編集の「判子の下にブランド名を刷る」を入れたときだけ刷る (既定は刷らない。2026-10 ユーザー「ブランド名入れる必要はない」。
   名刺の中身 `showBrandLabels` に持つので、受け取った名刺・紙に刷る画像・Web でも同じ見え方)。
@@ -553,6 +553,9 @@ ImasSection("ライブ歌唱曲", count: "42曲", action: .seeAll { ... }, foote
 - **横に払う** `.imasTabSwipe(selection:options:)` で中身を払ってタブを替える (縦のスクロールは邪魔しない)。チケットの束も払ってめくる。
 - **長押し** 一覧の行にコピーを付けない (スクロールの指と取り違える)。名前のコピーは詳細画面の頭だけ (`imasCopyable`)。
   その行でしかできない操作 (感想カード・共有・編集) は OS の `.contextMenu`。
+  1 つの List 行に何行も載せた紙 (`ImasCardList` を List に入れたもの) では `.contextMenu` が紙全体に掛かり、どの行を押しても
+  先頭の行のメニューになる。行ごとのメニューが要る長い紙は、行ごとに List の行を分けて `.imasSheetSegment(isFirst:isLast:)` で
+  1 枚の紙に見せる (セトリ。2026-12-01)。
 - **手応え** 印を押す・選ぶ・切り替えるときは部品が触覚を返す (`sensoryFeedback`)。画面で足さない。
 
 ### 8.6 `ImasChoiceCards` 大きな札から選ぶ
@@ -680,6 +683,15 @@ ImasSection("ライブ歌唱曲", count: "42曲", action: .seeAll { ... }, foote
 | `ImasMeter` | 段階 (習熟度の 10 段・クイズの点数)。塗りは実体の色 1 色、段の高さはすべて同じ |
 | `ImasLevelCell` | 段階 1 マス (習熟度の 1 曲・クイズの 1 項目)。未設定 (0) は面を持たず点線の枠だけ。色の塗り分けは呼び出し側のドメイン (`fill` クロージャ) が決める |
 | `ImasProgressBar` | ラベル無しの 0〜1 の割合を細い線で (対戦の進み具合・つづきからの達成率)。内訳を見せるなら `ImasStatBar`、輪なら `ImasProgressRing` |
+
+### 10.5 `ImasGlowstickTally` / `ImasGlowstickCounter` 折ったサイリウム
+- **用途** 参加した公演で、曲ごとに折ったサイリウム (UO・UW…) の本数を見せる・足す。自分の記録。
+- **使わない** ペンラ芸の指示 (→ `ImasPenlightCueLabel`)・色の組 (→ `ImasPenlightColorBar`)。
+- **構成** `ImasGlowstickTally` = 色ごとに `ImasPenlightStick` + 呼び名 + 本数を回り込みで並べる (`.compact` 行の下段 / `.large` 公演の頭・統計)。
+  `ImasGlowstickCounter` = 足す色の棒 + 本数 (0 なら「+」)。押すと 1 本足して手応え。
+  色の並び・呼び名・上限・読み上げはコア (`glowstick*`)。新しい印は足さない (棒は今のペンライトの部品)。
+- **置き方** セトリの行の下段は `ImasSetlistRow(glowsticks:)`。「数える」の間だけ行の末尾を Good から `ImasGlowstickCounter` に入れ替える。
+  色ごとに直すのは行の長押し → 編集シート (色ごとの `ImasStepper`)。セトリの行は 1 枚の紙に並ぶので引く操作 (`.imasSwipe`) は使えない。
 
 ---
 
@@ -849,6 +861,7 @@ ImasSection("ライブ歌唱曲", count: "42曲", action: .seeAll { ... }, foote
 | 行・区画の中身をその場で開閉する | `ImasDisclosureRow` |
 | 料金表を見せる | `ImasPriceList` |
 | セトリに Good を付ける | `ImasLikeButton` |
+| 折ったサイリウムの本数を見せる・足す | `ImasGlowstickTally` / `ImasGlowstickCounter` |
 | ユニットを並べる・名札を見せる | `ImasUnitAvatar` / `ImasUnitCell` |
 | 日付に印を付ける (カレンダー) | `ImasDateMark` |
 | 写真サムネイルの角に印を乗せる | `ImasMediaBadge` |

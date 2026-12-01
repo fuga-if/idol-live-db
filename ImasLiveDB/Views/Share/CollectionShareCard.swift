@@ -28,7 +28,7 @@ struct CollectionShareStats {
     var seed: String? { idolLines.first?.color }
 
     /// 現在のマーク状態から回収率を集計する。数え方は回収ダッシュボードと同じ
-    /// (imas-core `collection_dashboard`。ver 違いは原曲にまとめる)。
+    /// (imas-core `collection_dashboard`。ver 違いは原曲にまとめ、担当の行は担当が原曲の原唱者の曲だけ)。
     @MainActor
     static func load() async -> CollectionShareStats {
         let pickIds = UserMarkService.shared.allMarked(kind: .myPick, entity: .idol)
