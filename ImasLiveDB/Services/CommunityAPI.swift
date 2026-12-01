@@ -262,14 +262,16 @@ actor CommunityAPI {
         )
     }
 
-    func applySongTags(songId: String, tagIds: [String]) async throws {
+    @discardableResult
+    func applySongTags(songId: String, tagIds: [String]) async throws -> [String] {
         struct Body: Encodable { let tagIds: [String] }
-        let _: SongTagApplyResponse = try await APIClient.shared.request(
+        let response: SongTagApplyResponse = try await APIClient.shared.request(
             "POST", path: "/songs/\(songId)/tags",
             body: Body(tagIds: tagIds)
         )
         // 自分のタグ付けで my_tag_ids・票数・類似関係が変わるので該当 song も無効化。
         invalidateTagsCache(songId: songId)
+        return response.appliedTagIds
     }
 
     func removeSongTag(songId: String, tagId: String) async throws {
@@ -290,14 +292,16 @@ actor CommunityAPI {
         return response
     }
 
-    func applyIdolTags(idolId: String, tagIds: [String]) async throws {
+    @discardableResult
+    func applyIdolTags(idolId: String, tagIds: [String]) async throws -> [String] {
         struct Body: Encodable { let tagIds: [String] }
-        let _: IdolTagApplyResponse = try await APIClient.shared.request(
+        let response: IdolTagApplyResponse = try await APIClient.shared.request(
             "POST", path: "/idols/\(idolId)/tags",
             body: Body(tagIds: tagIds)
         )
         // 自分のタグ付けで my_tag_ids・票数が変わるので該当 idol も無効化。
         invalidateTagsCache(idolId: idolId)
+        return response.appliedTagIds
     }
 
     func removeIdolTag(idolId: String, tagId: String) async throws {
@@ -320,14 +324,16 @@ actor CommunityAPI {
 
     // MARK: - Unit Tags
 
-    func applyUnitTags(unitId: String, tagIds: [String]) async throws {
+    @discardableResult
+    func applyUnitTags(unitId: String, tagIds: [String]) async throws -> [String] {
         struct Body: Encodable { let tagIds: [String] }
-        let _: UnitTagApplyResponse = try await APIClient.shared.request(
+        let response: UnitTagApplyResponse = try await APIClient.shared.request(
             "POST", path: "/units/\(unitId)/tags",
             body: Body(tagIds: tagIds)
         )
         // 自分のタグ付けで my_tag_ids・票数が変わるので該当 unit も無効化。
         invalidateTagsCache(unitId: unitId)
+        return response.appliedTagIds
     }
 
     func removeUnitTag(unitId: String, tagId: String) async throws {

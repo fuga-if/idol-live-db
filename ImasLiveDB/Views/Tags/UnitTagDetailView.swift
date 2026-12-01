@@ -14,6 +14,7 @@ struct UnitTagDetailView: View {
         self.tagId = tagId
         self.tagName = tagName
         _article = State(initialValue: ArticleModel(target: ArticleTarget(targetType: "unit_tag", targetId: tagId)))
+        _attach = State(initialValue: .unit(tagId: tagId))
     }
 
     @State private var detail: UnitTagDetailResponse?
@@ -25,6 +26,13 @@ struct UnitTagDetailView: View {
     @State private var alertError: CommunityAPIError?
     @State private var unitCache: [String: Unit] = [:]
     @State private var nextDestination: DetailDestination?
+    /// 付いたユニットのランキング。付けた・外した直後は読み直さずに自分の票を足し引きする
+    /// (詳細の応答は数分キャッシュされるので、読み直すと付けたものが出てこない)。
+    @State private var votes: [TagVote] = []
+    /// タグ詳細からユニットを探して付ける。
+    @State private var attach: TagAttachModel
+    @State private var showAttachPicker = false
+    @State private var showLoginPrompt = false
 
     var body: some View {
         List {
@@ -62,24 +70,26 @@ struct UnitTagDetailView: View {
 
                 Section {
                     ImasSegmented(options: TagDetailTab.allCases, selection: $tab) {
-                        $0.label(ranking: "付いたユニット \(detail.units.count)")
+                        $0.label(ranking: "付いたユニット \(votes.count)")
                     }
                     .imasArticleRow()
                 }
 
                 if tab == .article {
                     ArticleSections(model: article, title: detail.tag.name, navigate: { nextDestination = $0 })
-                } else if !detail.units.isEmpty {
-                    ImasListSection("「\(detail.tag.name)」なユニットランキング（\(detail.units.count)組）") {
-                        ForEach(Array(detail.units.enumerated()), id: \.element.id) { idx, entry in
+                } else if !votes.isEmpty {
+                    ImasListSection("「\(detail.tag.name)」なユニットランキング（\(votes.count)組）") {
+                        ForEach(Array(votes.enumerated()), id: \.element.targetId) { idx, entry in
                             unitRankRow(entry: entry, rank: idx + 1)
                         }
+                        attachRow
                     }
                 } else {
                     Section {
                         ImasEmptyState(systemImage: "tag", title: "まだこのタグが付いたユニットはいません")
                             .listRowBackground(DS.surface)
                             .listRowSeparatorTint(DS.sep)
+                        attachRow
                     }
                 }
             }
@@ -90,6 +100,9 @@ struct UnitTagDetailView: View {
         .navigationTitle(tagName)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                ImasToolbarButton(systemImage: "plus", label: "ユニットに付ける") { openAttachPicker() }
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
                     Button(role: .destructive) {
@@ -111,6 +124,17 @@ struct UnitTagDetailView: View {
             NavigationStack {
                 TagHistoryView(tagId: tagId, domain: .unit)
             }
+        }
+        .sheet(isPresented: $showAttachPicker) {
+            UnitMultiPickerView(selected: [], units: [], title: "タグを付ける") { ids in
+                Task { await attachTo(Array(ids)) }
+            }
+        }
+        .sheet(isPresented: $showLoginPrompt) {
+            LoginToEditSheet()
+        }
+        .tagAttachFeedback(attach) { removed in
+            withAnimation(.imasStandard) { votes = tagVotesAfter(votes: votes, added: [], removed: removed) }
         }
         .sheet(item: $nextDestination) { dest in
             DetailSheetView(destination: dest)
@@ -159,16 +183,50 @@ struct UnitTagDetailView: View {
         }
     }
 
+    /// ランキングの末尾の「ユニットを探して付ける」。
+    private var attachRow: some View {
+        ImasActionRow(title: "ユニットを探して付ける", systemImage: "plus") { openAttachPicker() }
+            .listRowBackground(DS.surface)
+            .listRowSeparatorTint(DS.sep)
+    }
+
+    private func openAttachPicker() {
+        AppAnalytics.tap("unit_tag_detail.attach")
+        // タグを付けるのは曲・アイドル詳細と同じくログインが要る (BAN 済みは何もしない)。
+        switch EditPermission.rules.outcomeOnEditTap {
+        case .present: showAttachPicker = true
+        case .promptLogin: showLoginPrompt = true
+        case .ignore: break
+        }
+    }
+
+    private func attachTo(_ ids: [String]) async {
+        let added = await attach.attach(ids)
+        guard !added.isEmpty else { return }
+        await resolve(added)
+        withAnimation(.imasStandard) {
+            votes = tagVotesAfter(votes: votes, added: added, removed: [])
+            tab = .ranking
+        }
+    }
+
     private func loadDetail() async {
         isLoading = true
         defer { isLoading = false }
         detail = try? await AppContainer.shared.communityTagReading.unitTagDetail(id: tagId)
-        if let units = detail?.units,
-           let index = try? await AppContainer.shared.unitReading.unitIndex() {
-            let missingIds = Set(units.map(\.unitId)).subtracting(unitCache.keys)
-            for unit in index.units where missingIds.contains(unit.id) {
-                unitCache[unit.id] = unit
-            }
+        if let units = detail?.units {
+            votes = units.map { TagVote(id: $0.unitId, count: $0.voteCount) }
+            await resolve(units.map(\.unitId))
+        }
+    }
+
+    /// ランキングの行に出すユニットを手元のマスタから引いておく。
+    private func resolve(_ ids: [String]) async {
+        let missingIds = Set(ids).subtracting(unitCache.keys)
+        guard !missingIds.isEmpty,
+              let index = try? await AppContainer.shared.unitReading.unitIndex() else { return }
+        for unit in index.units where missingIds.contains(unit.id) {
+            unitCache[unit.id] = unit
         }
     }
 
@@ -178,8 +236,8 @@ struct UnitTagDetailView: View {
 
     /// ユニットランキング 1 行。未解決ならタイトルの代わりに ID を薄字で出す。
     @ViewBuilder
-    private func unitRankRow(entry: TagUnitEntry, rank: Int) -> some View {
-        if let unit = unitCache[entry.unitId] {
+    private func unitRankRow(entry: TagVote, rank: Int) -> some View {
+        if let unit = unitCache[entry.targetId] {
             Button { nextDestination = .unit(unit) } label: {
                 HStack(spacing: DS.Space.gapTight) {
                     ImasRankBadge(rank: rank)
@@ -199,7 +257,7 @@ struct UnitTagDetailView: View {
         } else {
             HStack(spacing: DS.Space.gapTight) {
                 ImasRankBadge(rank: rank)
-                ImasRow(title: entry.unitId, trailing: .metric("\(entry.voteCount)", unit: "票"), emphasis: .dimmed)
+                ImasRow(title: entry.targetId, trailing: .metric("\(entry.voteCount)", unit: "票"), emphasis: .dimmed)
             }
         }
     }

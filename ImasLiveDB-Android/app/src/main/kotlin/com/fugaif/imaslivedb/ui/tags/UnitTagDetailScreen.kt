@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.MoreVert
@@ -55,6 +56,12 @@ import com.fugaif.imaslivedb.ui.designsystem.ImasRowTrailing
 import com.fugaif.imaslivedb.ui.designsystem.ImasTagHeaderCard
 import com.fugaif.imaslivedb.ui.designsystem.ImasUnitAvatar
 import com.fugaif.imaslivedb.ui.theme.DS
+import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.data.auth.startCommunityEdit
+import com.fugaif.imaslivedb.ui.components.CommunityLoginPromptDialog
+import com.fugaif.imaslivedb.ui.polls.UnitPollCandidatePicker
+import com.fugaif.imaslivedb.ui.designsystem.ImasActionRow
+import com.fugaif.imaslivedb.ui.designsystem.ImasSavingOverlay
 
 /** ユニットタグ詳細。IdolTagDetailScreen (アイドルタグ) と同じ構成の別プール (unit_tag_master) 版。 */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -71,6 +78,13 @@ fun UnitTagDetailScreen(
     var showReportConfirm by remember { mutableStateOf(false) }
     var showEditSheet by remember { mutableStateOf(false) }
     var showHistorySheet by remember { mutableStateOf(false) }
+    var showAttachPicker by remember { mutableStateOf(false) }
+    val attachState by viewModel.attacher.state.collectAsState()
+    var showLoginPrompt by remember { mutableStateOf(false) }
+    val authState by AppModule.from(context).authService.state.collectAsState()
+    // タグを付けるのは曲・アイドル詳細と同じくログインが要る (BAN 済みは無反応。優先順はコア)。
+    fun openAttachPicker() =
+        authState.startCommunityEdit(promptLogin = { showLoginPrompt = true }, present = { showAttachPicker = true })
 
     LaunchedEffect(tagId) { viewModel.load(context, tagId) }
     // 記事を先に読ませる (iOS TagDetailTab)。0 = 記事、1 = 付いた数のランキング。
@@ -87,6 +101,9 @@ fun UnitTagDetailScreen(
                     }
                 },
                 actions = {
+                    IconButton(onClick = { openAttachPicker() }) {
+                        Icon(Icons.Filled.Add, contentDescription = "ユニットに付ける")
+                    }
                     Box {
                         IconButton(onClick = { showMenu = true }) {
                             Icon(Icons.Filled.MoreVert, contentDescription = "メニュー")
@@ -100,6 +117,13 @@ fun UnitTagDetailScreen(
                         }
                     }
                 }
+            )
+        },
+        bottomBar = {
+            TagAttachUndoBar(
+                state = attachState,
+                onUndo = { viewModel.undoAttach() },
+                onDismiss = { viewModel.attacher.dismissOutcome() }
             )
         }
     ) { padding ->
@@ -159,6 +183,7 @@ fun UnitTagDetailScreen(
                                     } else {
                                         uiState.units.forEachIndexed { idx, row -> UnitRankRow(row, idx + 1, onUnitClick) }
                                     }
+                                    ImasActionRow(title = "ユニットを探して付ける", onClick = { openAttachPicker() }, icon = Icons.Filled.Add)
                                 }
                             }
                         }
@@ -172,8 +197,27 @@ fun UnitTagDetailScreen(
                     }
                 }
             }
+            ImasSavingOverlay(attachState.isWorking, label = "送信中")
         }
     }
+
+    if (showAttachPicker) {
+        UnitPollCandidatePicker(
+            alreadySelected = emptySet(),
+            remaining = Int.MAX_VALUE,
+            title = "タグを付ける",
+            onDismiss = { showAttachPicker = false },
+            onConfirm = { ids ->
+                showAttachPicker = false
+                tab = 1
+                viewModel.attach(ids)
+            }
+        )
+    }
+    if (showLoginPrompt) {
+        CommunityLoginPromptDialog(onDismiss = { showLoginPrompt = false })
+    }
+    TagAttachErrorAlert(attachState, onDismiss = { viewModel.attacher.clearError() })
 
     if (showEditSheet && uiState.tag != null) {
         TagEditSheet(
