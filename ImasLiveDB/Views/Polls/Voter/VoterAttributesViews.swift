@@ -14,7 +14,7 @@ struct VoterAttributesFields: View {
     var body: some View {
         ImasListSection("あなたについて", footer: ageOnly
                         ? "年代は 1 年に 1 度だけ確かめます。"
-                        : "どれも答えなくて投票できます。締切のあとに「女性P の 1 位」「P歴 10 年以上の 1 位」のように分けた結果が出ます。10 人に満たない区分は出しません。") {
+                        : "どれも答えなくても投票できます。締切のあとに「女性P の 1 位」「P歴 10 年以上の 1 位」のように分けた結果が出ます。10 人に満たない区分は出しません。") {
             if !ageOnly {
                 ImasMenuRow(title: "性別", systemImage: "person", options: Array(genders.indices),
                             selection: index(of: attributes.gender, in: genders.map(\.value)) { attributes.gender = genders[$0].value },
@@ -90,6 +90,14 @@ struct VoterAttributesPromptSheet: View {
         }
         .interactiveDismissDisabled()
         .trackScreen("voter_attributes_prompt")
+        #if DEBUG
+        .task {
+            // 見た目確認のハーネスで「あとで」を自動で押す (選ぶ画面 → 属性 → 投票の流れを通すため)。
+            guard let delay = PollPreviewHarness.autoLaterDelay else { return }
+            try? await Task.sleep(for: .seconds(delay))
+            finish(record: false)
+        }
+        #endif
     }
 
     private func finish(record: Bool) {

@@ -217,7 +217,7 @@ struct PollRowView: View {
             if case let .song(song) = face.face {
                 return .artwork(title: song.title, imageURL: song.artworkUrl.flatMap(URL.init(string:)))
             }
-            return .custom(AnyView(PollCandidateFace(candidate: face, size: 42)), width: 42)
+            return .custom(AnyView(PollCandidateFace(candidate: face, size: DS.Size.Face.row)), width: DS.Size.Face.row)
         }
         return .icon(poll.targetType.systemImage, tone: .themed, seed: poll.targetType.rawValue)
     }

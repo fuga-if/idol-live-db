@@ -16,6 +16,26 @@ struct PollPreviewHarness: View {
         ProcessInfo.processInfo.environment["POLL_PREVIEW"].flatMap(Mode.init(rawValue:))
     }
 
+    /// `POLL_PREVIEW_AUTOPICK=<entity id>`: 詳細を開いたら「候補を足す」の選ぶ画面を開き、その id を選んで閉じる。
+    /// 選ぶ画面が閉じてから属性のシートが出て、投票が送られるか (M6) を目で確かめる用。
+    @MainActor
+    static func autoPick(open: (PollPickerKind) -> Void, pick: (String) -> Void, close: () -> Void,
+                         target: PollTargetType?) async {
+        guard envMode != nil, let id = ProcessInfo.processInfo.environment["POLL_PREVIEW_AUTOPICK"],
+              let target else { return }
+        try? await Task.sleep(for: .seconds(1.5))
+        open(PollPickerKind(target: target))
+        try? await Task.sleep(for: .seconds(2))
+        pick(id)
+        close()
+    }
+
+    /// `POLL_PREVIEW_AUTOLATER=<秒>`: 属性のシートの「あとで」を自動で押す。
+    static var autoLaterDelay: Double? {
+        guard envMode != nil else { return nil }
+        return ProcessInfo.processInfo.environment["POLL_PREVIEW_AUTOLATER"].flatMap(Double.init)
+    }
+
     let mode: Mode
     @State private var voting = SamplePollVoting()
 
@@ -116,7 +136,8 @@ final class SamplePollVoting: CommunityVoting {
                     candidateScope: PollCandidateScope, scopeBrandIds: [String]?, scopeEntityIds: [String]?,
                     subject: PollSubject?, hideInterim: Bool) async throws -> Poll { throw URLError(.cancelled) }
     func votePoll(pollId: String, entityId: String, attrsJson: String?) async throws -> PollVoteResult {
-        PollVoteResult(entityId: entityId, voteCount: 1, myVoteCount: 2)
+        NSLog("POLL_PREVIEW vote sent: %@ attrs=%@", entityId, attrsJson ?? "nil")
+        return PollVoteResult(entityId: entityId, voteCount: 1, myVoteCount: 2)
     }
     func unvotePoll(pollId: String, entityId: String) async throws -> PollVoteResult {
         PollVoteResult(entityId: entityId, voteCount: 0, myVoteCount: 0)

@@ -26,6 +26,8 @@ struct PollDetailView: View {
     /// 披露の 2 段目 (曲を選んだあとに開く披露の一覧)。
     @State private var performanceSong: Song?
     @State private var pendingPerformanceSong: Song?
+    /// 選ぶ画面で決めた投票。選ぶ画面が閉じきってから (属性のシートと重ならないよう) `guarded` で送る。
+    @State private var pickedVote: (() -> Void)?
     /// はじめての投票・年代の見直しで聞くシート。閉じたら `pendingVote` を続ける。
     @State private var votePrompt: VoterPromptMode?
     @State private var pendingVote: (() -> Void)?
@@ -68,7 +70,13 @@ struct PollDetailView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) { voteTray }
         .navigationTitle(poll?.title ?? "お題")
         .navigationBarTitleDisplayMode(.inline)
-        .task { await loadDetail() }
+        .task {
+            await loadDetail()
+            #if DEBUG
+            await PollPreviewHarness.autoPick(open: { picker = $0 }, pick: { addCandidate($0) }, close: { picker = nil },
+                                              target: vm.poll?.targetType)
+            #endif
+        }
         .trackScreen("poll_detail")
         .sheet(isPresented: $showLogin) {
             // ログイン完了で再ロード → myVoteCount 反映 + 投票可能に。
@@ -93,11 +101,13 @@ struct PollDetailView: View {
             if let song = pendingPerformanceSong {
                 pendingPerformanceSong = nil
                 performanceSong = song
+            } else {
+                flushPickedVote()
             }
         }) { kind in
             pickerSheet(kind)
         }
-        .sheet(item: $performanceSong) { song in
+        .sheet(item: $performanceSong, onDismiss: { flushPickedVote() }) { song in
             PollPerformancePickerView(song: song) { key in addCandidate(key) }
         }
         .sheet(item: $votePrompt, onDismiss: {
@@ -202,7 +212,7 @@ struct PollDetailView: View {
             if let subject {
                 ImasSubjectPlate(imprint: "主役 · \(subjectImprint(poll))", name: subject.title,
                                  action: subject.destination.map { dest in { openSubject(dest) } }) {
-                    PollCandidateFace(candidate: subject, size: 40)
+                    PollCandidateFace(candidate: subject, size: DS.Size.Face.row)
                 }
             }
 
@@ -294,7 +304,7 @@ struct PollDetailView: View {
                 id: entry.entityId, rank: Int(ranks[index]), title: c?.title ?? "(削除済み)",
                 subtitle: "\(entry.voteCount)票",
                 visual: AnyView(Group {
-                    if let c { PollCandidateFace(candidate: c, size: index == 0 ? 72 : 52) }
+                    if let c { PollCandidateFace(candidate: c, size: index == 0 ? DS.Size.Face.podiumFirst : DS.Size.Face.podium) }
                 }),
                 action: { if let dest = c?.destination { sheetDestination = dest } })
         }
@@ -330,12 +340,15 @@ struct PollDetailView: View {
                 Spacer(minLength: DS.sp3)
                 // 画像 (私の投票) を先頭に。文字だけのシェア (X / その他) はその下。
                 Menu {
-                    Section {
-                        Button {
-                            AppAnalytics.tap("poll_detail.share_votes_image")
-                            showVoteShare = true
-                        } label: {
-                            Label("画像でシェア", systemImage: "photo")
+                    // 画像は自分の票のいまの順位と票数を刷るので、順位を伏せている間は出さない (文字だけのシェアは残す)。
+                    if !vm.isVotesHidden {
+                        Section {
+                            Button {
+                                AppAnalytics.tap("poll_detail.share_votes_image")
+                                showVoteShare = true
+                            } label: {
+                                Label("画像でシェア", systemImage: "photo")
+                            }
                         }
                     }
                     Section {
@@ -425,7 +438,7 @@ struct PollDetailView: View {
         let preview = song.flatMap { URL.safeHTTP(string: $0.previewUrl) }
         let customLeading: AnyView? = {
             switch candidate?.face {
-            case .idol, .unit, .pair: return candidate.map { AnyView(PollCandidateFace(candidate: $0, size: 40)) }
+            case .idol, .unit, .pair: return candidate.map { AnyView(PollCandidateFace(candidate: $0, size: DS.Size.Face.row)) }
             default: return nil
             }
         }()
@@ -511,9 +524,10 @@ struct PollDetailView: View {
     /// 候補のブランド別 (伏せたお題では出さない)。ブランドが 2 つ以上に分かれるときだけタブにする。
     private var brandSections: [PollBrandSection] {
         guard let detail = vm.detail, !detail.isVotesHidden else { return [] }
-        let input = detail.entries.compactMap { e -> PollBrandEntryInput? in
-            guard let brand = candidates[e.entityId]?.brandId else { return nil }
-            return PollBrandEntryInput(entityId: e.entityId, voteCount: UInt32(clamping: e.voteCount), brandId: brand)
+        // ブランドの引けない候補も "" で渡す (コアは空のブランドを区画に出さないが、全体の順位には数える)。
+        let input = detail.entries.map { e in
+            PollBrandEntryInput(entityId: e.entityId, voteCount: UInt32(clamping: e.voteCount),
+                                brandId: candidates[e.entityId]?.brandId ?? "")
         }
         return pollBrandBreakdown(entries: input, brandOrder: brands.sorted { $0.sortOrder < $1.sortOrder }.map(\.id))
     }
@@ -576,7 +590,7 @@ struct PollDetailView: View {
             customLeading: candidate.flatMap { c -> AnyView? in
                 if case .song = c.face { return nil }
                 if case .performance = c.face { return nil }
-                return AnyView(PollCandidateFace(candidate: c, size: 40))
+                return AnyView(PollCandidateFace(candidate: c, size: DS.Size.Face.row))
             }
         )
         .listRowInsets(EdgeInsets())
@@ -636,11 +650,19 @@ struct PollDetailView: View {
         }
     }
 
-    /// 選ぶ画面で決めた候補に入れる (もう入れてあれば何もしない)。
+    /// 選ぶ画面で決めた候補に入れる (もう入れてあれば何もしない)。選ぶ画面が閉じてから送る。
     private func addCandidate(_ entityId: String) {
         guard let detail = vm.detail,
               !detail.entries.contains(where: { $0.entityId == entityId && $0.hasUserVoted }) else { return }
-        guarded { Task { await vm.voteForEntities([entityId]) } }
+        pickedVote = { Task { await vm.voteForEntities([entityId]) } }
+    }
+
+    /// 選ぶ画面が閉じきったあとに、溜めた投票を送る (はじめてなら属性のシートを先に出す)。
+    /// 選ぶ画面の決定の中で属性のシートを立てると、閉じる動きと重なって出ないことがある。
+    private func flushPickedVote() {
+        guard let action = pickedVote else { return }
+        pickedVote = nil
+        guarded(action)
     }
 
     @ViewBuilder
@@ -656,19 +678,19 @@ struct PollDetailView: View {
                     let plan = planVoteSelection(
                         alreadyVoted: voted, selectedInOrder: songs.map(\.id),
                         myVoteCount: UInt32(clamping: detail.myVoteCount), unvoteDeselected: false)
-                    guarded { Task { await vm.voteForEntities(plan.toVote) } }
+                    pickedVote = { Task { await vm.voteForEntities(plan.toVote) } }
                 }
                 .environment(database)
             case .idol:
                 let pickIdols = brandIds.map { allowed in allIdols.filter { allowed.contains($0.brandId) } } ?? allIdols
                 IdolPickerView(title: "投票する", idols: pickIdols, selected: Set(voted)) { selectedIds in
-                    guarded { Task { await vm.applyPickerSelection(selectedIds, ordered: pickIdols.map(\.id)) } }
+                    pickedVote = { Task { await vm.applyPickerSelection(selectedIds, ordered: pickIdols.map(\.id)) } }
                 }
                 .environment(database)
             case .unit:
                 let pickUnits = brandIds.map { allowed in allUnits.filter { allowed.contains($0.brandId) } } ?? allUnits
                 UnitMultiPickerView(selected: Set(voted), units: pickUnits) { selectedIds in
-                    guarded { Task { await vm.applyPickerSelection(selectedIds, ordered: pickUnits.map(\.id)) } }
+                    pickedVote = { Task { await vm.applyPickerSelection(selectedIds, ordered: pickUnits.map(\.id)) } }
                 }
             case .pair:
                 // ペアは 2 人を選ぶ (候補の id はコアの pollPairKey)。

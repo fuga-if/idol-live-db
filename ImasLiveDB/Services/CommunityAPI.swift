@@ -547,12 +547,13 @@ actor CommunityAPI {
         // authorized: true 必須。これが無いとサーバが利用者を識別できず myVoteCount=0 で返り、
         // 投票済みでも「残り3/3」表示 → 投票するとサーバに重複拒否されてエラーになる。
         // 未ログインは匿名で取得 (myVoteCount=0)、期限切れトークンは 401→sliding refresh で自己回復。
-        return try await APIClient.shared.request("GET", path: "/polls/\(id)", authorized: true)
+        // kinds=v2: 新しい種類・開催中の伏せたお題は、付けない呼び出し (古いアプリ) には 404 で返る。
+        return try await APIClient.shared.request("GET", path: "/polls/\(id)", query: ["kinds": "v2"], authorized: true)
     }
 
     /// 指定エンティティ(曲/アイドル)の終了お題での順位実績 (上位3位)。
     func pollAchievements(entityId: String) async throws -> [PollAchievement] {
-        return try await APIClient.shared.request("GET", path: "/polls/achievements/\(entityId)")
+        return try await APIClient.shared.request("GET", path: "/polls/achievements/\(entityId)", query: ["kinds": "v2"])
     }
 
     func pollCreateQuota() async throws -> PollCreateQuota {
