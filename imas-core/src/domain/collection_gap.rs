@@ -201,7 +201,7 @@ pub fn collection_interval_label(gap: &CollectionGap) -> Option<String> {
 /// `attended` は [`attended_real_live_shows`] で解決した公演集合。
 pub fn collection_gap(snap: &Snapshot, item: u32, attended: &HashSet<u32>) -> CollectionGap {
     let row = &snap.setlist_items[item as usize];
-    // DJ・BGM などで流れただけの行は披露ではないので、聴いても回収にならない
+    // DJ・BGM などの音源再生の行は披露ではないので、聴いても回収にならない
     // (`setlist_items_by_song` にも入らないので、ここで外さないと「初回収」に化ける)。
     if !row.is_sung() {
         return CollectionGap::default();

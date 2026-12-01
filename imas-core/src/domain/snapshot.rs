@@ -344,17 +344,17 @@ pub struct SetlistItem {
     /// この披露限りのユニット表記 (恒常ユニットは songs.unit_name 側)。
     pub unit_name: Option<String>,
     /// 行の種類 (`setlist_items.kind`)。NULL = 出演者が歌った披露。
-    /// [`SETLIST_KIND_PLAYBACK`] は DJ・BGM などで音源が流れただけの行。規則は [`SetlistItem::is_sung`]。
+    /// [`SETLIST_KIND_PLAYBACK`] は DJ・BGM などの音源再生 (歌唱なし)の行。規則は [`SetlistItem::is_sung`]。
     pub kind: Option<String>,
 }
 
-/// `setlist_items.kind` の値: DJ タイムや BGM などで、音源が流れただけの行。
+/// `setlist_items.kind` の値: DJ タイムや BGM などの音源再生 (歌唱なし)の行。
 /// セトリには並べるが、曲の披露には数えない。
 pub const SETLIST_KIND_PLAYBACK: &str = "playback";
 
 impl SetlistItem {
     /// 出演者がその場で歌った行か。`kind` が空でなければ (今は [`SETLIST_KIND_PLAYBACK`]、
-    /// 将来ほかの「流れただけ」の種類が増えても) 披露ではない。
+    /// 将来ほかの「音源再生」の種類が増えても) 披露ではない。
     /// 公演そのものが披露に数えないもの ([`Show::counts_as_performance`]) とは別の軸で、
     /// 披露に数えるのは両方を満たす行だけ。
     pub fn is_sung(&self) -> bool {
@@ -943,7 +943,7 @@ impl Snapshot {
     }
 
     /// 公演のセトリのうち、出演者が歌った行 ([`SetlistItem::is_sung`]) だけを position 順に返す。
-    /// DJ・BGM などで流れただけの行はセトリには並ぶが、曲数・曲順・共起・出題には数えない。
+    /// DJ・BGM などの音源再生の行はセトリには並ぶが、曲数・曲順・共起・出題には数えない。
     pub fn sung_items_by_show(&self, show: u32) -> impl Iterator<Item = u32> + '_ {
         self.setlist_items_by_show[show as usize]
             .iter()

@@ -404,7 +404,7 @@ fn setlist_rows(
             let performers = performers.get(&e.id).map(Vec::as_slice).unwrap_or_default();
             let performer_ids: BTreeSet<&str> =
                 performers.iter().map(|p| p.idol_id.as_str()).collect();
-            // DJ・BGM などで流れただけの行は誰も歌っていないので、オリメンの札を付けない
+            // DJ・BGM などの音源再生の行は誰も歌っていないので、オリメンの札を付けない
             // (アプリの setlist_row_meta と同じ規則)。
             let sung = ctx.snap.setlist_items[item as usize].is_sung();
             let original_ids: Vec<&str> = originals
@@ -418,7 +418,7 @@ fn setlist_rows(
             let debuts = new_performer_debuts(ctx.snap, item);
             let row = SetlistRow {
                 id: e.id.clone(),
-                // 番号は歌われた行だけに振る (流れただけの行は None)。規則は setlist_sections::track_number。
+                // 番号は歌われた行だけに振る (音源再生の行は None)。規則は setlist_sections::track_number。
                 number: sung.then(|| track_number(ctx.snap, item) as u32),
                 notes: e.notes.clone(),
                 unit_label: e.unit_name.clone(),

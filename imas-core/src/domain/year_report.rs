@@ -201,7 +201,7 @@ fn parse_month_day(date: &str) -> Option<(u8, u8)> {
 }
 
 /// 公演の披露 (setlist_items の添字)。
-/// 流れただけの行 (DJ・BGM) は聴いた披露に数えない。
+/// 音源再生の行 (DJ・BGM) は聴いた披露に数えない。
 fn items_of(snap: &Snapshot, show: u32) -> impl Iterator<Item = u32> + '_ {
     snap.sung_items_by_show(show)
 }

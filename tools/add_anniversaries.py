@@ -30,7 +30,7 @@ DUMP_PATH = os.path.join(REPO, "db", "master.sql")
 
 # (brand_id, date, label, kind[, 出典 URL])
 # kind: service_start / app_start / anime_start / movie_release / cd_debut
-#     / service_end / award
+#     / service_end / award / anime_episode (各話の放送日。年表には出さない)
 ENTRIES = [
     # ---- 765AS: 家庭用移植とシリーズの節目 ----
     ("765as", "2007-01-25", "「THE IDOLM@STER」(Xbox 360)発売", "service_start"),
@@ -140,6 +140,66 @@ ENTRIES = [
      "https://www.famitsu.com/article/202405/4159"),
     ("gakuen", "2025-03-18", "学マス(DMM版)配信開始", "service_start",
      "https://www.famitsu.com/article/202503/36900"),
+
+    # ---- 2026-12-01 追加: TVアニメ「THE IDOLM@STER」(アニマス) 全話の放送日 ----
+    # 「何の日？」で「第N話の放送から N 年」を拾うための細かい記念日。kind=anime_episode は
+    # 年表 (timeline の節目レーン) には出さない (毎週並べると節目が埋もれる)。
+    # 日付は Wikipedia 各話リストの初放送日 (TBS 金曜 1:25 = 木曜深夜なので金曜の日付)。
+    # 表が深夜表記で書いている 2 話は放送局の表の実日付に揃えた: 第25話 12/22 深夜 → 12/23
+    # (TBS の放送期間は 12/23 まで)、第26話 特別編 BS-TBS 6/16 深夜 3:30 → 6/17。
+    # 放映開始の節目 (2011-07-07 anime_start) は木曜深夜表記のまま別に残す。
+    ("765as", "2011-07-08", "アニメ第1話「これからが彼女たちのはじまり」放送", "anime_episode",
+     "https://ja.wikipedia.org/wiki/THE_IDOLM@STER_(アニメ)#各話リスト"),
+    ("765as", "2011-07-15", "アニメ第2話「“準備”をはじめた少女たち」放送", "anime_episode",
+     "https://ja.wikipedia.org/wiki/THE_IDOLM@STER_(アニメ)#各話リスト"),
+    ("765as", "2011-07-22", "アニメ第3話「すべては一歩の勇気から」放送", "anime_episode",
+     "https://ja.wikipedia.org/wiki/THE_IDOLM@STER_(アニメ)#各話リスト"),
+    ("765as", "2011-07-29", "アニメ第4話「自分を変えるということ」放送", "anime_episode",
+     "https://ja.wikipedia.org/wiki/THE_IDOLM@STER_(アニメ)#各話リスト"),
+    ("765as", "2011-08-05", "アニメ第5話「みんなとすごす夏休み」放送", "anime_episode",
+     "https://ja.wikipedia.org/wiki/THE_IDOLM@STER_(アニメ)#各話リスト"),
+    ("765as", "2011-08-12", "アニメ第6話「先に進むという選択」放送", "anime_episode",
+     "https://ja.wikipedia.org/wiki/THE_IDOLM@STER_(アニメ)#各話リスト"),
+    ("765as", "2011-08-19", "アニメ第7話「大好きなもの、大切なもの」放送", "anime_episode",
+     "https://ja.wikipedia.org/wiki/THE_IDOLM@STER_(アニメ)#各話リスト"),
+    ("765as", "2011-08-26", "アニメ第8話「しあわせへの回り道」放送", "anime_episode",
+     "https://ja.wikipedia.org/wiki/THE_IDOLM@STER_(アニメ)#各話リスト"),
+    ("765as", "2011-09-02", "アニメ第9話「ふたりだから出来ること」放送", "anime_episode",
+     "https://ja.wikipedia.org/wiki/THE_IDOLM@STER_(アニメ)#各話リスト"),
+    ("765as", "2011-09-09", "アニメ第10話「みんなで、少しでも前へ」放送", "anime_episode",
+     "https://ja.wikipedia.org/wiki/THE_IDOLM@STER_(アニメ)#各話リスト"),
+    ("765as", "2011-09-16", "アニメ第11話「期待、不安、そして予兆」放送", "anime_episode",
+     "https://ja.wikipedia.org/wiki/THE_IDOLM@STER_(アニメ)#各話リスト"),
+    ("765as", "2011-09-23", "アニメ第12話「一方通行の終着点」放送", "anime_episode",
+     "https://ja.wikipedia.org/wiki/THE_IDOLM@STER_(アニメ)#各話リスト"),
+    ("765as", "2011-09-30", "アニメ第13話「そして、彼女たちはきらめくステージへ」放送", "anime_episode",
+     "https://ja.wikipedia.org/wiki/THE_IDOLM@STER_(アニメ)#各話リスト"),
+    ("765as", "2011-10-07", "アニメ第14話「変わりはじめた世界!」放送", "anime_episode",
+     "https://ja.wikipedia.org/wiki/THE_IDOLM@STER_(アニメ)#各話リスト"),
+    ("765as", "2011-10-14", "アニメ第15話「みんな揃って、生放送ですよ生放送!」放送", "anime_episode",
+     "https://ja.wikipedia.org/wiki/THE_IDOLM@STER_(アニメ)#各話リスト"),
+    ("765as", "2011-10-21", "アニメ第16話「ひとりぼっちの気持ち」放送", "anime_episode",
+     "https://ja.wikipedia.org/wiki/THE_IDOLM@STER_(アニメ)#各話リスト"),
+    ("765as", "2011-10-28", "アニメ第17話「真、まことの王子様」放送", "anime_episode",
+     "https://ja.wikipedia.org/wiki/THE_IDOLM@STER_(アニメ)#各話リスト"),
+    ("765as", "2011-11-04", "アニメ第18話「たくさんの、いっぱい」放送", "anime_episode",
+     "https://ja.wikipedia.org/wiki/THE_IDOLM@STER_(アニメ)#各話リスト"),
+    ("765as", "2011-11-11", "アニメ第19話「雲間に隠れる月の如く」放送", "anime_episode",
+     "https://ja.wikipedia.org/wiki/THE_IDOLM@STER_(アニメ)#各話リスト"),
+    ("765as", "2011-11-18", "アニメ第20話「約束」放送", "anime_episode",
+     "https://ja.wikipedia.org/wiki/THE_IDOLM@STER_(アニメ)#各話リスト"),
+    ("765as", "2011-11-25", "アニメ第21話「まるで花が咲くように」放送", "anime_episode",
+     "https://ja.wikipedia.org/wiki/THE_IDOLM@STER_(アニメ)#各話リスト"),
+    ("765as", "2011-12-02", "アニメ第22話「聖夜の夜に」放送", "anime_episode",
+     "https://ja.wikipedia.org/wiki/THE_IDOLM@STER_(アニメ)#各話リスト"),
+    ("765as", "2011-12-09", "アニメ第23話「私」放送", "anime_episode",
+     "https://ja.wikipedia.org/wiki/THE_IDOLM@STER_(アニメ)#各話リスト"),
+    ("765as", "2011-12-16", "アニメ第24話「夢」放送", "anime_episode",
+     "https://ja.wikipedia.org/wiki/THE_IDOLM@STER_(アニメ)#各話リスト"),
+    ("765as", "2011-12-23", "アニメ第25話「みんなと、いっしょに!」放送", "anime_episode",
+     "https://ja.wikipedia.org/wiki/THE_IDOLM@STER_(アニメ)#各話リスト"),
+    ("765as", "2012-06-17", "アニメ第26話(特別編)「765プロという物語」放送", "anime_episode",
+     "https://ja.wikipedia.org/wiki/THE_IDOLM@STER_(アニメ)#各話リスト"),
 ]
 
 SOURCES = {

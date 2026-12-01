@@ -87,7 +87,7 @@ impl Scope {
 
     fn raw_song_indexes(&self, snap: &Snapshot) -> HashSet<u32> {
         match *self {
-            // 母数は歌われた曲だけ (DJ・BGM などで流れただけの行は数えない)。
+            // 母数は歌われた曲だけ (DJ・BGM などの音源再生の行は数えない)。
             Scope::Show(show) => snap
                 .sung_items_by_show(show)
                 .map(|i| snap.setlist_items[i as usize].song)

@@ -209,7 +209,7 @@ pub fn setlist_row_meta(
                 performers.iter().map(|p| p.idol_id.as_str()).collect();
             let performer_indices: HashSet<u32> =
                 snap.performers_by_item[item as usize].iter().copied().collect();
-            // DJ・BGM などで流れただけの行は誰も歌っていない。曲の名義 (ユニット名・原唱者) を
+            // DJ・BGM などの音源再生の行は誰も歌っていない。曲の名義 (ユニット名・原唱者) を
             // 歌唱者の代わりに出すと「その人たちが歌った」と読めるので、行の名義
             // (`setlist_items.unit_name`、例: 「DJ ○○」) だけを出し、オリメンの札も付けない。
             let sung = row.is_sung();
@@ -237,9 +237,9 @@ pub fn setlist_row_meta(
                     .map(|p| detail::performer_display_name(p, mode, is_character_live).joined())
                     .collect(),
             });
-            // 上映会の行と流れただけの行は披露ではないので、世の中から見た軸 (披露・歌唱) を持たない。
+            // 上映会の行と音源再生の行は披露ではないので、世の中から見た軸 (披露・歌唱) を持たない。
             let performance = is_performance(snap, item);
-            // 流れただけの行に performance_gap を当てると、履歴に居ないので「初披露」に化ける。
+            // 音源再生の行に performance_gap を当てると、履歴に居ないので「初披露」に化ける。
             let gap = if sung { performance_gap(snap, item) } else { PerformanceGap::default() };
             let mine = collection_gap(snap, item, &attended);
             let debuts = new_performer_debuts(snap, item);
@@ -293,7 +293,7 @@ pub fn setlist_row_meta(
             });
             // 参加記録を 1 件も付けていない人に「未回収」を並べても情報にならないので、
             // そのときは回収の対象でない催しと同じ扱いにして自分の事実を伏せる。
-            // 流れただけの行は回収の対象でないので、回収の段も要約の数にも入れない。
+            // 音源再生の行は回収の対象でないので、回収の段も要約の数にも入れない。
             let note_groups = setlist_row_note_groups(
                 display_mode,
                 real_live && has_marks && performance,
@@ -671,7 +671,7 @@ mod tests {
                     .get(&e.id)
                     .map(|ps| ps.iter().map(|p| p.idol_id.as_str()).collect())
                     .unwrap_or_default();
-                // 流れただけの行はオリメンを見ない (Web の setlist_rows と同じ)。
+                // 音源再生の行はオリメンを見ない (Web の setlist_rows と同じ)。
                 let original_ids: Vec<&str> = originals
                     .get(&e.song_id)
                     .filter(|_| e.is_sung)

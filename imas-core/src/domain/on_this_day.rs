@@ -64,6 +64,12 @@ pub struct OnThisDayRelease {
     pub years: u32,
     /// 共有文と行の題に出す名前 (全曲が同じ CD なら「CD名」、それ以外は先頭の曲名)。
     pub title: String,
+    /// 共有文で題の後ろに付ける語。CD 名で出すときは「発売」、曲名で出すときは「初出」
+    /// (`release_date` は CD 発売日ではなく初出。ゲームの実装・MV 公開・アニメ放送も含む)。
+    pub verb: String,
+    /// どこで世に出たか (`songs.first_appearance_note`。「ミリシタ イベント「…」」)。
+    /// 1 曲だけの日で、記録があるときだけ入る。日付と「にて実装」は落とす。
+    pub detail: Option<String>,
 }
 
 /// 誕生日のアイドル 1 人。
@@ -234,18 +240,39 @@ fn collect_releases(snap: &Snapshot, day: &str, target_year: i32) -> Vec<OnThisD
     for group in hits.chunk_by(|a, b| a.0 == b.0) {
         let songs: Vec<_> = group.iter().map(|&(_, _, i)| &snap.songs[i]).collect();
         let cd = songs[0].cd_title.as_deref().filter(|t| !t.trim().is_empty());
-        let title = match cd {
-            Some(cd) if songs.iter().all(|s| s.cd_title.as_deref() == Some(cd)) => cd.to_string(),
-            _ => songs[0].title.clone(),
+        let (title, verb) = match cd {
+            Some(cd) if songs.iter().all(|s| s.cd_title.as_deref() == Some(cd)) => (cd.to_string(), "発売"),
+            _ => (songs[0].title.clone(), "初出"),
+        };
+        let detail = match songs.as_slice() {
+            [only] => only.first_appearance_note.as_deref().and_then(appearance_detail),
+            _ => None,
         };
         out.push(OnThisDayRelease {
             date: group[0].0.to_string(),
             song_ids: songs.iter().map(|s| s.id.clone()).collect(),
             years: group[0].1,
             title,
+            verb: verb.to_string(),
+            detail,
         });
     }
     out
+}
+
+/// 初出の記録から共有文に添える部分を作る。
+/// 「ミリシタ イベント「…」(2026-09-18) にて実装」→「ミリシタ イベント「…」」。
+fn appearance_detail(note: &str) -> Option<String> {
+    let mut s = note.trim();
+    s = s.strip_suffix("にて実装").map(str::trim_end).unwrap_or(s);
+    // 末尾の「(YYYY-MM-DD)」を落とす (日付は共有文の「N年前」と重なる)。
+    if let Some(open) = s.rfind(" (").or_else(|| s.rfind('(')) {
+        let inner = &s[open..].trim_start().trim_start_matches('(');
+        if inner.strip_suffix(')').is_some_and(|d| d.len() == 10 && d.as_bytes()[4] == b'-') {
+            s = s[..open].trim_end();
+        }
+    }
+    (!s.is_empty()).then(|| s.to_string())
 }
 
 // ---------------------------------------------------------------------------
@@ -286,7 +313,8 @@ fn share_lines(day: &OnThisDay) -> Vec<String> {
     }
     for r in &day.releases {
         let more = if r.song_ids.len() > 1 { format!("ほか{}曲", r.song_ids.len() - 1) } else { String::new() };
-        lines.push(format!("・「{}」{more}発売（{}年前）", r.title, r.years));
+        let detail = r.detail.as_deref().map(|d| format!(" ({d})")).unwrap_or_default();
+        lines.push(format!("・「{}」{more}{}{detail}（{}年前）", r.title, r.verb, r.years));
     }
     lines
 }
@@ -371,6 +399,29 @@ mod tests {
             keys.dedup();
             assert_eq!(keys.len(), lives.len(), "{day}: 同じライブ・同じ日は 1 件");
         }
+    }
+
+    #[test]
+    fn appearance_detail_drops_date_and_suffix() {
+        assert_eq!(
+            appearance_detail("ミリシタ イベント「プラチナスターツアービンゴ ～一旦愛して♡～」(2026-09-18) にて実装").as_deref(),
+            Some("ミリシタ イベント「プラチナスターツアービンゴ ～一旦愛して♡～」")
+        );
+        assert_eq!(appearance_detail("TVアニメ第14話 新OP").as_deref(), Some("TVアニメ第14話 新OP"));
+        assert_eq!(appearance_detail("  ").as_deref(), None);
+    }
+
+    #[test]
+    fn real_data_game_first_song_is_first_appearance_not_cd_release() {
+        let day = on_this_day(bundle_snapshot(), "2026-11-17");
+        let r = day
+            .releases
+            .iter()
+            .find(|r| r.song_ids.iter().any(|id| id == "ml_エンダーエンダー"))
+            .expect("エンダーエンダーの初出 (2023-11-17) が出る");
+        assert_eq!((r.verb.as_str(), r.years), ("初出", 3));
+        let lines = share_lines(&day);
+        assert!(lines.iter().any(|l| l.starts_with("・「エンダーエンダー」") && l.contains("初出") && !l.contains("発売")), "{lines:?}");
     }
 
     #[test]

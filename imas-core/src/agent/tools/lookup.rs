@@ -614,7 +614,7 @@ fn get_show(snap: &Snapshot, args: &Value) -> Result<Value, ToolError> {
     o.put(
         "setlist",
         Value::Array(
-            // DJ・BGM などで流れただけの行も並べる (番号は無く、kind で分かる)。
+            // DJ・BGM などの音源再生の行も並べる (番号は無く、kind で分かる)。
             setlist_with_numbers(snap, si)
                 .map(|(rank, i)| setlist_row(snap, i, rank, &cast_ids))
                 .collect(),

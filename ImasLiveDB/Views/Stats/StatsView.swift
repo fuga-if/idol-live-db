@@ -453,7 +453,7 @@ struct StatsView: View {
             let show = try await AppContainer.shared.showReading.latestShow()
             latestShow = show
             if let show {
-                // DJ・BGM などで流れただけの行は曲数に数えない (判定はコア)。
+                // DJ・BGM などの音源再生の行は曲数に数えない (判定はコア)。
                 latestShowSongCount = (try? await AppContainer.shared.showReading.setlist(showId: show.id)
                     .filter(\.isSung).count) ?? 0
                 let event = try? await AppContainer.shared.eventReading.event(id: show.eventId)

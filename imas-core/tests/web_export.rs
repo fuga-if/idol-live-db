@@ -997,7 +997,7 @@ mod real {
         let mut encore = 0usize;
         let mut raw_spellings: Vec<String> = Vec::new();
         for page in show_pages() {
-            // 番号は歌われた行だけに振る (DJ・BGM などで流れただけの行は None)。
+            // 番号は歌われた行だけに振る (DJ・BGM などの音源再生の行は None)。
             let numbers: Vec<u32> = page
                 .setlist_sections
                 .iter()

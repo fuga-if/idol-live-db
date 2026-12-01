@@ -11,7 +11,8 @@ enum class AnniversaryKind(val raw: String) {
     APP_START("app_start"),           // スマートフォンアプリ配信開始
     ANIME_START("anime_start"),       // TVアニメ放映開始
     MOVIE_RELEASE("movie_release"),   // 劇場版公開
-    CD_DEBUT("cd_debut");             // CDデビュー
+    CD_DEBUT("cd_debut"),             // CDデビュー
+    ANIME_EPISODE("anime_episode");   // アニメ各話の放送日 (年表には出さない)
 
     companion object {
         fun from(raw: String): AnniversaryKind =
