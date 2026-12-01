@@ -191,8 +191,8 @@ function checkInput(input: Record<string, unknown>): CheckedNote | string {
 
 function refStatements(db: D1Database, noteId: string, refs: CheckedNote["refs"]): D1PreparedStatement[] {
   return [
-    db.prepare("DELETE FROM note_refs WHERE note_id = ?").bind(noteId),
-    ...refs.map((r) => db.prepare("INSERT OR IGNORE INTO note_refs (note_id, ref_kind, ref_id) VALUES (?, ?, ?)").bind(noteId, r.kind, r.id)),
+    db.prepare("DELETE FROM page_refs WHERE from_kind = 'note' AND from_id = ?").bind(noteId),
+    ...refs.map((r) => db.prepare("INSERT OR IGNORE INTO page_refs (from_kind, from_id, ref_kind, ref_id) VALUES ('note', ?, ?, ?)").bind(noteId, r.kind, r.id)),
   ];
 }
 
@@ -305,7 +305,7 @@ export async function handleNotes(ctx: RouteContext): Promise<Response | null> {
     const limit = parsePositiveInt(url.searchParams.get("limit"), 20, 50);
     const before = beforeClause(url.searchParams.get("before"));
     const { results } = await env.DB.prepare(
-      `SELECT ${LIST_COLUMNS} FROM note_refs r JOIN notes n ON n.id = r.note_id LEFT JOIN users u ON u.id = n.author_id
+      `SELECT ${LIST_COLUMNS} FROM page_refs r JOIN notes n ON r.from_kind = 'note' AND n.id = r.from_id LEFT JOIN users u ON u.id = n.author_id
         WHERE r.ref_kind = ? AND r.ref_id = ? AND n.status = 'published' ${before.sql}
         ORDER BY n.published_at DESC, n.id DESC LIMIT ?`
     ).bind(refs[1], refId, ...before.binds, limit).all<NoteRow>();
@@ -351,7 +351,7 @@ export async function handleNotes(ctx: RouteContext): Promise<Response | null> {
     if (method === "DELETE") {
       await env.DB.batch([
         env.DB.prepare("UPDATE notes SET status = 'removed', updated_at = datetime('now') WHERE id = ?").bind(id),
-        env.DB.prepare("DELETE FROM note_refs WHERE note_id = ?").bind(id),
+        env.DB.prepare("DELETE FROM page_refs WHERE from_kind = 'note' AND from_id = ?").bind(id),
       ]);
       purge(ctx, id);
       return json({ id, status: "removed" });
@@ -512,7 +512,7 @@ async function covers(ctx: RouteContext, notes: { id: string; showId: string | n
   const refsBy = new Map<string, { kind: string; id: string }[]>();
   if (notes.length) {
     const { results } = await ctx.env.DB.prepare(
-      `SELECT note_id, ref_kind, ref_id FROM note_refs WHERE note_id IN (${notes.map(() => "?").join(",")})`
+      `SELECT from_id AS note_id, ref_kind, ref_id FROM page_refs WHERE from_kind = 'note' AND from_id IN (${notes.map(() => "?").join(",")})`
     ).bind(...notes.map((n) => n.id)).all<{ note_id: string; ref_kind: string; ref_id: string }>();
     for (const r of results ?? []) {
       const list = refsBy.get(r.note_id) ?? [];
@@ -673,7 +673,7 @@ async function moderate(ctx: RouteContext, id: string): Promise<Response> {
       stmts.push(...refStatements(ctx.env.DB, id, refs));
     }
   } else {
-    stmts.push(ctx.env.DB.prepare("DELETE FROM note_refs WHERE note_id = ?").bind(id));
+    stmts.push(ctx.env.DB.prepare("DELETE FROM page_refs WHERE from_kind = 'note' AND from_id = ?").bind(id));
   }
   await ctx.env.DB.batch(stmts);
   purge(ctx, id);

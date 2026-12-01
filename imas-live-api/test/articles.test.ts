@@ -127,6 +127,50 @@ describe("記事", () => {
   });
 });
 
+describe("つながり (page_refs)", () => {
+  it("本文のリンクが表に入り、リンク元と同じ先へのリンクが返る。伏せると外れる", async () => {
+    await exec(
+      "INSERT INTO tags (id, name, created_by, created_at, updated_at, is_official, status) VALUES ('call', 'コール曲', 'x', 0, 0, 0, 'active'), ('towel', 'タオル曲', 'x', 0, 0, 0, 'active')"
+    );
+    const call = (uid: string, md: string, base: number | null, tag: string) =>
+      bearer(uid).then((headers) => callJson("PUT", `/articles/song_tag/${tag}`, { headers, body: { markdown: md, baseRevisionId: base } }));
+    await call(A, "[コール曲](song_tag:call)と同じく習わし", null, TAG);
+    const towel = await call(B, "[コール曲](song_tag:call)と[UO曲](song_tag:uo)の仲間", null, "towel");
+
+    const refs = await callJson("GET", fresh("/articles/song_tag/call/links"));
+    expect(refs.body.linkedFrom.map((r: { targetId: string }) => r.targetId).sort()).toEqual(["towel", TAG]);
+    const uo = await callJson("GET", fresh(`/articles/song_tag/${TAG}/links`));
+    expect(uo.body.linkedFrom).toEqual([expect.objectContaining({ targetId: "towel" })]);
+    expect(uo.body.related).toEqual([expect.objectContaining({ targetId: "towel", shared: 1 })]);
+
+    await callJson("PUT", `/admin/article-revisions/${towel.body.article.revisionId}`, { headers: await bearer(ADMIN), body: { hidden: true } });
+    expect((await callJson("GET", fresh("/articles/song_tag/call/links"))).body.linkedFrom.map((r: { targetId: string }) => r.targetId)).toEqual([TAG]);
+    expect((await row<{ n: number }>("SELECT COUNT(*) AS n FROM page_refs WHERE from_id = 'towel'"))!.n).toBe(0);
+  });
+});
+
+describe("言葉のページ (term)", () => {
+  it("タグでない言葉にも記事が書け、[[言葉]] のリンクはまだ無い記事として並ぶ", async () => {
+    const headers = await bearer(A);
+    await callJson("PUT", `/articles/song_tag/${TAG}`, { headers, body: { markdown: "[[幕間]]で折ることもある" } });
+    const wanted = await callJson("GET", fresh("/articles/wanted?type=term"));
+    expect(wanted.body.wanted).toEqual([{ targetId: "幕間", refs: 1 }]);
+
+    const term = await callJson("PUT", `/articles/term/${encodeURIComponent("幕間")}`, { headers, body: { markdown: "ライブの合間の映像や MC" } });
+    expect(term.status).toBe(201);
+    expect((await callJson("GET", fresh("/articles/wanted?type=term"))).body.wanted).toEqual([]);
+    expect((await callJson("GET", fresh(`/articles/term/${encodeURIComponent("幕間")}/links`))).body.linkedFrom).toEqual([
+      expect.objectContaining({ targetType: "song_tag", targetId: TAG }),
+    ]);
+  });
+
+  it("そろえていない言葉・長すぎる言葉は書けない", async () => {
+    const headers = await bearer(A);
+    expect((await callJson("PUT", `/articles/term/${encodeURIComponent(" 幕間")}`, { headers, body: { markdown: "x" } })).status).toBe(400);
+    expect((await callJson("PUT", `/articles/term/${encodeURIComponent("あ".repeat(41))}`, { headers, body: { markdown: "x" } })).status).toBe(400);
+  });
+});
+
 describe("下書き", () => {
   async function draft(uid: string, method: string, body?: unknown) {
     return callJson(method, `/articles/song_tag/${TAG}/draft`, { headers: await bearer(uid), body });
@@ -171,6 +215,7 @@ describe("本文の確かめ (imas-article の wasm)", () => {
       markdown: "## 概要\n\nUO と[コール曲](song_tag:call)\n",
       preview: "UO とコール曲",
       charCount: 10,
+      links: [{ kind: "song_tag", id: "call" }],
     });
   });
 

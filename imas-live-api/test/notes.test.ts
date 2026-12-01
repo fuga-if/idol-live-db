@@ -65,7 +65,7 @@ describe("ノート", () => {
     // アプリ内リンクは差し込みではないので結ばない (差し込みだけ)。
     const bySong = await callJson("GET", fresh("/notes/refs/song/s20"));
     expect(bySong.body.notes).toEqual([]);
-    const refs = await row<{ n: number }>("SELECT COUNT(*) AS n FROM note_refs WHERE note_id = ?", body.note.id);
+    const refs = await row<{ n: number }>("SELECT COUNT(*) AS n FROM page_refs WHERE from_kind = 'note' AND from_id = ?", body.note.id);
     expect(refs?.n).toBe(1);
   });
 
