@@ -108,7 +108,8 @@ struct ArticleSections: View {
         Section {
             VStack(alignment: .leading, spacing: DS.Space.gapLoose) {
                 if article.isInitialAi {
-                    ImasNotice(kind: .info, message: articleInitialAiNotice())
+                    // 本文より前に出さない小さな断り (枠の案内にすると本文より目立つ)。
+                    ImasNote(articleInitialAiNotice(), systemImage: "info.circle")
                 }
                 ImasArticleProse(blocks: model.blocks) { kind, id, text in
                     Task { if let d = await ArticleLinkRouting.destination(kind: kind, id: id, text: text) { navigate(d) } }

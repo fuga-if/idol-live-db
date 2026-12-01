@@ -49,21 +49,6 @@ struct UnitTagDetailView: View {
                                               bottom: DS.Space.rowV, trailing: DS.Space.screen))
                     .listRowBackground(DS.surface)
                     .listRowSeparator(.hidden)
-
-                    HStack {
-                        Button("説明を編集") {
-                            AppAnalytics.tap("unit_tag_detail.edit")
-                            showEditSheet = true
-                        }
-                        .buttonStyle(.imas(.plain, size: .small))
-                        Spacer()
-                        Button("編集履歴") {
-                            AppAnalytics.tap("unit_tag_detail.history")
-                            showHistoryView = true
-                        }
-                        .buttonStyle(.imas(.plain, size: .small))
-                    }
-                    .imasArticleRow()
                 }
 
                 Section {
@@ -98,6 +83,20 @@ struct UnitTagDetailView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
+                    // タグの説明 (1 行の説明文) の編集と履歴。記事の編集とは別なので、本文の前に並べず
+                    // ここに置く (記事の「記事を編集・編集履歴」と取り違えない)。
+                    Button {
+                        AppAnalytics.tap("unit_tag_detail.edit")
+                        showEditSheet = true
+                    } label: {
+                        Label("タグの説明を編集", systemImage: "pencil")
+                    }
+                    Button {
+                        AppAnalytics.tap("unit_tag_detail.history")
+                        showHistoryView = true
+                    } label: {
+                        Label("タグの説明の編集履歴", systemImage: "clock.arrow.circlepath")
+                    }
                     Button(role: .destructive) {
                         AppAnalytics.tap("unit_tag_detail.report")
                         showReportAlert = true

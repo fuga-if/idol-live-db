@@ -1,5 +1,6 @@
 package com.fugaif.imaslivedb.ui.articles
 
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -110,10 +111,11 @@ fun ArticleSections(model: ArticleModel, title: String) {
             model.isLoading && article == null -> ImasInlineLoading()
             article != null -> {
                 if (article.isInitialAi) {
-                    ImasNotice(
-                        ImasNoticeKind.INFO,
+                    // 本文より前に出さない小さな断り (枠の案内にすると本文より目立つ)。
+                    ImasNote(
                         articleInitialAiNotice(),
-                        modifier = Modifier.padding(horizontal = DS.Space.screen)
+                        modifier = Modifier.padding(horizontal = DS.Space.screen),
+                        icon = Icons.Outlined.Info
                     )
                 }
                 ImasArticleProse(
