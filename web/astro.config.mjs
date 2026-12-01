@@ -188,7 +188,10 @@ export default defineConfig({
     writeHeaders(),
     sitemap({
       filter: (page) =>
-        !page.includes("/404") && !routes().noindex.has(decodePath(new URL(page).pathname)),
+        !page.includes("/404") &&
+        // ノートの枠 (web の Worker が中身を差し込む土台)。直接は開かない。
+        !page.includes("/notes-shell/") &&
+        !routes().noindex.has(decodePath(new URL(page).pathname)),
       // `loc` を routes.json の綴りに揃える (Astro は `@` を生で出すため)。
       serialize: (item) => {
         const url = new URL(item.url);

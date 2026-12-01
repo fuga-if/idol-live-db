@@ -1,0 +1,35 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import type { SeoBlock } from "../../lib/schema/SeoBlock";
+import "../../styles/notes.css";
+
+/**
+ * ノートのページの枠 (直接は開かない)。
+ *
+ * ノート (`/notes/*`) は利用者がいつでも書き足すので、日次ビルドでは焼けない。
+ * web の Worker (`web/worker/`) がこの HTML を土台にし、<head> の値と `[data-note-root]` の中身を
+ * その場で差し込む。ここの文言は差し込みに失敗したときにだけ見える仮のもの。
+ * サイトマップからは外し (astro.config)、直接来ても検索に載らないよう noindex。
+ */
+const seo: SeoBlock = {
+  title: "ノート | アイドルライブDB",
+  description: "アイマスのプロデューサーが書いたライブの参戦レポ、推し語り、曲の話。",
+  canonical: "/notes/",
+  ogImage: "/og/default.png",
+  robots: "noindex,follow",
+  jsonLd: {},
+  breadcrumbs: [
+    { name: "ホーム", path: "/" },
+    { name: "ノート", path: "/notes/" },
+  ],
+};
+---
+
+<BaseLayout seo={seo}>
+  <div class="notes" data-note-root></div>
+</BaseLayout>
+
+<script>
+  import { wireNoteShare } from "../../lib/note-share";
+  wireNoteShare();
+</script>

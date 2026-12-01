@@ -1,0 +1,95 @@
+/**
+ * ノートのページ (web の Worker がその場で組む) の枠。本文の HTML は API が組むので、
+ * ここで見るのは道順・文字の無害化・<head> の値・CSP の足し方だけ。
+ */
+import { describe, expect, it } from "vitest";
+import { csp, match } from "../worker/index";
+import { listPage, listQuery, notePage, writerPage, type NoteItem } from "../worker/render";
+
+const NOW = new Date("2026-12-01T12:00:00Z");
+const item = (over: Partial<NoteItem> = {}): NoteItem => ({
+  id: "abc123",
+  kind: "report",
+  title: "DAY2 <b>泣いた</b>",
+  preview: "2日目は2階スタンドから。",
+  charCount: 1800,
+  showId: "show_1",
+  likeCount: 12,
+  publishedAt: "2026-11-30 16:00:00",
+  updatedAt: "2026-11-30 16:00:00",
+  author: { name: "しおりP", publicId: "p1x" },
+  show: { title: "DAY2", eventName: "定期公演", date: "2026-11-29", venue: "会場", color: "#ffc30b", path: "/shows/show_1/", songCount: 24 },
+  ...over,
+});
+
+describe("道順", () => {
+  it("一覧・記事・書き手と、末尾の / 寄せ", () => {
+    expect(match("/notes/")).toEqual({ kind: "list" });
+    expect(match("/notes")).toBe("slash");
+    expect(match("/notes/abc123/")).toEqual({ kind: "note", id: "abc123" });
+    expect(match("/notes/abc123")).toBe("slash");
+    expect(match("/notes/writers/p1x/")).toEqual({ kind: "writer", publicId: "p1x" });
+    expect(match("/notes/writers/")).toBeNull();
+    expect(match("/notes/ABC/")).toBeNull();
+    expect(match("/notes/a/b/")).toBeNull();
+  });
+
+  it("知らないクエリは既定に倒す", () => {
+    expect(listQuery(new URL("https://x/notes/?sort=hot&kind=nope"))).toEqual({ sort: "latest", kind: null, before: null });
+    expect(listQuery(new URL("https://x/notes/?sort=popular&kind=oshi&before=x"))).toEqual({ sort: "popular", kind: "oshi", before: null });
+  });
+});
+
+describe("一覧", () => {
+  it("題を無害化し、公演のチケットを付け、並びと種類を選べる", () => {
+    const page = listPage({ notes: [item()], next: "2026-11-30 16:00:00|abc123" }, { sort: "latest", kind: null, before: null }, NOW);
+    expect(page.main).toContain("DAY2 &lt;b&gt;泣いた&lt;/b&gt;");
+    expect(page.main).toContain('fill="#ffc30b"');
+    expect(page.main).toContain("定期公演 DAY2");
+    expect(page.main).toContain("11.29");
+    expect(page.main).toContain('href="/notes/abc123/"');
+    expect(page.main).toContain("12月1日");
+    expect(page.main).toContain('href="/notes/?before=2026-11-30+16%3A00%3A00%7Cabc123"');
+    expect(page.main).not.toContain("style=");
+    expect(page.head.robots).toBe("index,follow");
+    expect(listPage({ notes: [], next: null }, { sort: "popular", kind: null, before: null }).head.robots).toBe("noindex,follow");
+  });
+
+  it("空なら書き方を案内する", () => {
+    expect(listPage({ notes: [], next: null }, { sort: "latest", kind: null, before: null }).main).toContain("まだノートはありません");
+  });
+});
+
+describe("記事", () => {
+  it("札の HTML はそのまま、枠の文字は無害化。色は SVG で塗る", () => {
+    const page = notePage({ note: item({ show: { ...item().show!, color: 'red" onload="x' } }), html: "<p><strong>本文</strong></p>" }, "https://site", NOW);
+    expect(page.main).toContain("<p><strong>本文</strong></p>");
+    expect(page.main).toContain('fill="currentColor"');
+    expect(page.main).not.toContain("onload");
+    expect(page.main).toContain("4分で読めます");
+    expect(page.main).toContain('href="/notes/writers/p1x/"');
+    expect(page.main).toContain('href="/shows/show_1/"');
+    expect(page.head).toMatchObject({ title: "DAY2 <b>泣いた</b> | ノート | アイドルライブDB", canonical: "/notes/abc123/", robots: "index,follow" });
+    expect(page.head.jsonLd).toMatchObject({ "@type": "BlogPosting", url: "https://site/notes/abc123/" });
+  });
+
+  it("公演の無いノートは種類だけを出す。書き手の id が変なら札にしない", () => {
+    const page = notePage({ note: item({ kind: "oshi", show: null, author: { name: "", publicId: "../x" } }), html: "" }, "https://site", NOW);
+    expect(page.main).toContain('<p class="note-kind">推し語り</p>');
+    expect(page.main).not.toContain("/notes/writers/");
+  });
+});
+
+describe("書き手", () => {
+  it("ノートが無ければ検索に載せない", () => {
+    const w = { writer: { publicId: "p1x", name: "しおりP", followerCount: 3, noteCount: 0 }, notes: [] };
+    expect(writerPage(w).head.robots).toBe("noindex,follow");
+    expect(writerPage({ ...w, writer: { ...w.writer, noteCount: 1 }, notes: [item()] }, NOW).head.canonical).toBe("/notes/writers/p1x/");
+  });
+});
+
+it("CSP は静的ページと同じものに、本文の外の画像だけを足す", () => {
+  const out = csp("default-src 'none'; img-src 'self' https://*.mzstatic.com; style-src 'self'");
+  expect(out).toBe("default-src 'none'; img-src 'self' https://*.mzstatic.com https://pbs.twimg.com https://i.imgur.com https://imgur.com; style-src 'self'");
+  expect(csp(null)).toContain("img-src 'self' https://*.mzstatic.com https://pbs.twimg.com");
+});

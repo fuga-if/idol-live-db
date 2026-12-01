@@ -27,6 +27,7 @@
 ## 2. 絶対制約
 
 1. **ランニングコスト 0**。従量課金・有料 SaaS・常駐サーバは禁止。→ 静的サイトを Cloudflare **Workers Static Assets** (assets-only Worker。`main` を持たない) にデプロイする。静的アセット配信は無料・リクエスト無制限・Worker 呼び出し 0 回。Pages は保守モードのため使わない。
+   - **例外 (2026-12): ノート (`/notes/*`)。** 利用者がいつでも書き足すので日次ビルドでは焼けない。`web/worker/` の Worker が `run_worker_first` で `/notes/*` だけを受け、Astro が焼いた枠 (`/notes-shell/`) に、imas-live-api の Web 専用の口 (service binding `WebReader`) から読んだ中身を HTMLRewriter で差し込む。組んだ HTML はエッジに 60 秒置く。ほかのパスは今まで通り Worker を起動しない。
 2. **表示ルールの唯一の正は imas-core (Rust)**。TypeScript に SQL や業務ルール (何を出す/隠す・並び・年グルーピング・クレジット分割・披露回数・色導出・検索の畳み込み) を一切書かない。imas-core に Web 専用の export バイナリ (`web-export`) を足し、既存の `domain::*` を呼んで JSON を吐く。Astro は JSON を HTML に置くだけ。
 3. **検索の照合規則もコア一本**。畳み込み (fold) 規則は `imas-text-fold` crate (imas-core から抽出した依存ゼロの独立 crate) が唯一の実体。ブラウザ側は wasm でその crate を直接呼ぶ (§8)。
 4. **版権物ゼロ**。キャラ画像・公式ロゴ・歌詞は掲載しない。ジャケ画像は `songs.artwork_url` (Apple Music CDN) のみ。アイドルは名前だけで出す (顔の丸も置かない)。

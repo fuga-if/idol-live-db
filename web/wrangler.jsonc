@@ -1,10 +1,12 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  // assets-only Worker: "main" を書かない。静的アセット配信は無料・リクエスト無制限・
-  // Worker 呼び出しは 0 回 (Web の絶対制約「ランニングコスト 0」。docs/ARCHITECTURE-web.md §2)。
+  // 静的アセットが主。Worker のスクリプト (main) は **/notes/* だけ** を受け持つ
+  // (assets.run_worker_first)。ほかのパスは今まで通り静的アセットだけで返り、Worker は起動しない
+  // (「ランニングコスト 0」の例外は利用者が書き足すノートだけ。docs/ARCHITECTURE-web.md §2)。
   // imas-live-api/wrangler.jsonc とは別ファイル・別 Worker 名。既存 Worker の設定・
   // ルート・cron には一切触れない。
   "name": "imas-live-web",
+  "main": "worker/index.ts",
   "compatibility_date": "2026-09-01",
   // 独自ドメイン 1 本に寄せる。workers.dev を残すと同じ内容が 2 つの URL で引けて
   // 検索評価が割れる (canonical は打っているが、そもそも 1 本の方が単純)。
@@ -29,7 +31,14 @@
     // /events/xxx を叩かれたら /events/xxx/ へ 308 で寄せ、URL を 1 本化する。
     "html_handling": "force-trailing-slash",
     // 未知パスは dist/404.html を 404 で返す。
-    "not_found_handling": "404-page"
+    "not_found_handling": "404-page",
+    // Worker が枠のページ (/notes-shell/) と 404.html を読むための口。
+    "binding": "ASSETS",
+    // ノートだけ Worker を先に通す (中身をその場で差し込む。worker/index.ts)。
+    "run_worker_first": ["/notes", "/notes/*"]
   },
+  // ノートの中身は API の Web 専用の口 (imas-live-api の WebReader) から読む。
+  // service binding なのでインターネットには出ず、ブラウザからも見えない。
+  "services": [{ "binding": "API", "service": "imas-live-api", "entrypoint": "WebReader" }],
   "observability": { "enabled": false }
 }
