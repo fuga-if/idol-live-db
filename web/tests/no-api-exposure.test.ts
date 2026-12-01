@@ -73,6 +73,8 @@ const FETCH_ALLOWED: Record<string, string> = {
   "src/lib/listfilter/query.ts": "/snapshot/",
   "src/components/SongLyrics.astro": "(Rust が出した sourceUrl)",
   "src/lib/card/island.ts": "/p/catalog.json",
+  // 「〜が出てくるノート」。同じオリジンの Web Worker (/notes/refs.json) だけ。
+  "src/lib/note-refs.ts": "/notes/refs.json",
 };
 
 describe("実行時の通信は同一オリジンだけ", () => {

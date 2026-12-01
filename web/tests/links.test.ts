@@ -30,7 +30,10 @@ describe("配信物の内部リンク", () => {
     }
     expect(hrefs.size).toBeGreaterThan(0);
 
+    // /notes/* は Worker がその場で組む (wrangler.jsonc の run_worker_first)。dist には無い。
+    const workerServed = (href: string) => href === "/notes/" || href.startsWith("/notes/");
     const missing = [...hrefs].filter((href) => {
+      if (workerServed(href)) return false;
       // href は percent-encode 済み。ファイル名は生の UTF-8 なので戻して照合する。
       let rel: string;
       try {
