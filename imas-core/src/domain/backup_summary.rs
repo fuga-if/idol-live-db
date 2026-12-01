@@ -1712,7 +1712,7 @@ mod tests {
         assert_eq!(parse_my_producer_card(&new).unwrap().design, "pop");
     }
 
-    /// 担当ブランドの設定を運ぶ。決めていなければキーを出さず、端末で決めていれば取り込まない。
+    /// 投票に添える属性を運ぶ。何も答えていなければキーを出さず、端末で答えていれば取り込まない。
     #[test]
     fn voter_attributes_round_trip_only_into_an_unanswered_device() {
         let plain = build_backup_envelope(&export_input(), BackupKindDialect::Canonical);
@@ -1740,6 +1740,7 @@ mod tests {
         assert!(!doc.payload_json.contains("voterAttributes"));
     }
 
+    /// 担当ブランドの設定を運ぶ。決めていなければキーを出さず、端末で決めていれば取り込まない。
     #[test]
     fn brand_roles_round_trip_only_into_an_unset_device() {
         let plain = build_backup_envelope(&export_input(), BackupKindDialect::Canonical);

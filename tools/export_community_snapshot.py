@@ -61,7 +61,10 @@ EXPORTS = [
      ["id", "title", "description", "target_type", "created_at", "ends_at", "status"],
      None, "created_at, id"),
     ("poll_entries", "お題の得票 (first_voted_by は出さない)",
-     ["poll_id", "entity_id", "vote_count"], None, "poll_id, vote_count DESC, entity_id"),
+     ["poll_id", "entity_id", "vote_count"],
+     # 締切まで順位を伏せたお題 (hide_interim) は、開催中の得票を出さない (docs/POLLS-V2.md)。
+     "poll_id NOT IN (SELECT id FROM polls WHERE hide_interim = 1 AND ends_at > datetime('now'))",
+     "poll_id, vote_count DESC, entity_id"),
 ]
 
 # 絶対に出力してはいけない列名。指定に紛れ込んでいたら止める。

@@ -1,6 +1,7 @@
 // @ts-check
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "astro/config";
 import sitemap from "@astrojs/sitemap";
 import { assetVersion, dataRoot } from "./scripts/data-root.mjs";
@@ -101,7 +102,7 @@ function copyGeneratedAssets() {
           let e = 0;
           for (const name of fs.readdirSync(emblems)) {
             if (!name.endsWith(".png")) continue;
-            fs.copyFileSync(path.join(emblems, name), new URL(encodeURIComponent(name), edest));
+            fs.copyFileSync(path.join(emblems, name), path.join(fileURLToPath(edest), name));
             e += 1;
           }
           logger.info(`判子画像 ${e} ファイルを dist/emblems/units/ に配置しました`);
