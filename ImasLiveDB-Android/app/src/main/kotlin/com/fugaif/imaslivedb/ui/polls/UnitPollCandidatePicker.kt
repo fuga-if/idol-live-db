@@ -96,6 +96,8 @@ fun UnitPollCandidatePicker(
     alreadySelected: Set<String>,
     remaining: Int,
     restrictedBrandIds: Set<String>? = null,
+    /** 上のタイトル (選んだ数が後ろに付く)。 */
+    title: String = "ユニットを選択",
     onDismiss: () -> Unit,
     onConfirm: (List<String>) -> Unit,
     viewModel: UnitPickerViewModel = viewModel()
@@ -154,7 +156,7 @@ fun UnitPollCandidatePicker(
         Column(modifier = Modifier.fillMaxWidth().fillMaxHeight(0.92f)) {
             ImasSheetToolbar(
                 kind = ImasSheetToolbarKind.Select(canFinish = selection != alreadySelected, onCancel = onDismiss, onFinish = { confirm() }),
-                title = "ユニットを選択 (${selection.size})"
+                title = "$title (${selection.size})"
             )
             Row(Modifier.fillMaxWidth().padding(horizontal = DS.Space.screen), horizontalArrangement = Arrangement.End) {
                 ImasIconButton(

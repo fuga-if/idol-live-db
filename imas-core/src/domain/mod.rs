@@ -159,5 +159,6 @@ pub mod entity_resolution;
 pub mod gallery_manifest;
 pub mod pending_favorites;
 pub mod sort_maker;
+pub mod tag_attach;
 pub mod tier_list;
 pub mod year_report;

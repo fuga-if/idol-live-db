@@ -20,6 +20,7 @@ struct IdolTagDetailView: View {
         self.tagName = tagName
         self.navigate = navigate
         _article = State(initialValue: ArticleModel(target: ArticleTarget(targetType: "idol_tag", targetId: tagId)))
+        _attach = State(initialValue: .idol(tagId: tagId))
     }
 
     @State private var detail: IdolTagDetailResponse?
@@ -31,6 +32,13 @@ struct IdolTagDetailView: View {
     @State private var alertError: CommunityAPIError?
     @State private var idolCache: [String: Idol] = [:]
     @State private var nextDestination: DetailDestination?
+    /// 付いたアイドルのランキング。付けた・外した直後は読み直さずに自分の票を足し引きする
+    /// (詳細の応答は数分キャッシュされるので、読み直すと付けたものが出てこない)。
+    @State private var votes: [TagVote] = []
+    /// タグ詳細からアイドルを探して付ける。
+    @State private var attach: TagAttachModel
+    @State private var showAttachPicker = false
+    @State private var showLoginPrompt = false
 
     var body: some View {
         List {
@@ -53,24 +61,26 @@ struct IdolTagDetailView: View {
 
                 Section {
                     ImasSegmented(options: TagDetailTab.allCases, selection: $tab) {
-                        $0.label(ranking: "付いたアイドル \(detail.idols.count)")
+                        $0.label(ranking: "付いたアイドル \(votes.count)")
                     }
                     .imasArticleRow()
                 }
 
                 if tab == .article {
                     ArticleSections(model: article, title: detail.tag.name, navigate: { go($0) })
-                } else if !detail.idols.isEmpty {
-                    ImasListSection("「\(detail.tag.name)」なアイドルランキング（\(detail.idols.count)人）") {
-                        ForEach(Array(detail.idols.enumerated()), id: \.element.id) { idx, entry in
+                } else if !votes.isEmpty {
+                    ImasListSection("「\(detail.tag.name)」なアイドルランキング（\(votes.count)人）") {
+                        ForEach(Array(votes.enumerated()), id: \.element.targetId) { idx, entry in
                             idolRankRow(entry: entry, rank: idx + 1)
                         }
+                        attachRow
                     }
                 } else {
                     Section {
                         ImasEmptyState(systemImage: "tag", title: "まだこのタグが付いたアイドルはいません")
                             .listRowBackground(DS.surface)
                             .listRowSeparatorTint(DS.sep)
+                        attachRow
                     }
                 }
             }
@@ -81,6 +91,9 @@ struct IdolTagDetailView: View {
         .navigationTitle(tagName)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                ImasToolbarButton(systemImage: "plus", label: "アイドルに付ける") { openAttachPicker() }
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
                     // タグの説明 (1 行の説明文) の編集と履歴。記事の編集とは別なので、本文の前に並べず
@@ -116,6 +129,18 @@ struct IdolTagDetailView: View {
             NavigationStack {
                 TagHistoryView(tagId: tagId, domain: .idol)
             }
+        }
+        .sheet(isPresented: $showAttachPicker) {
+            IdolPickerView(title: "タグを付ける", mode: .multi, selected: []) { ids in
+                Task { await attachTo(Array(ids)) }
+            }
+            .environment(database)
+        }
+        .sheet(isPresented: $showLoginPrompt) {
+            LoginToEditSheet()
+        }
+        .tagAttachFeedback(attach) { removed in
+            withAnimation(.imasStandard) { votes = tagVotesAfter(votes: votes, added: [], removed: removed) }
         }
         .sheet(item: $nextDestination) { dest in
             DetailSheetView(destination: dest)
@@ -168,16 +193,50 @@ struct IdolTagDetailView: View {
         }
     }
 
+    /// ランキングの末尾の「アイドルを探して付ける」。
+    private var attachRow: some View {
+        ImasActionRow(title: "アイドルを探して付ける", systemImage: "plus") { openAttachPicker() }
+            .listRowBackground(DS.surface)
+            .listRowSeparatorTint(DS.sep)
+    }
+
+    private func openAttachPicker() {
+        AppAnalytics.tap("idol_tag_detail.attach")
+        // タグを付けるのは曲・アイドル詳細と同じくログインが要る (BAN 済みは何もしない)。
+        switch EditPermission.rules.outcomeOnEditTap {
+        case .present: showAttachPicker = true
+        case .promptLogin: showLoginPrompt = true
+        case .ignore: break
+        }
+    }
+
+    private func attachTo(_ ids: [String]) async {
+        let added = await attach.attach(ids)
+        guard !added.isEmpty else { return }
+        await resolve(added)
+        withAnimation(.imasStandard) {
+            votes = tagVotesAfter(votes: votes, added: added, removed: [])
+            tab = .ranking
+        }
+    }
+
     private func loadDetail() async {
         isLoading = true
         defer { isLoading = false }
         detail = try? await AppContainer.shared.communityTagReading.idolTagDetail(id: tagId)
         if let idols = detail?.idols {
-            let missingIds = idols.map(\.idolId).filter { idolCache[$0] == nil }
-            if let fetched = try? await AppContainer.shared.idolReading.idols(ids: missingIds) {
-                for idol in fetched {
-                    idolCache[idol.id] = idol
-                }
+            votes = idols.map { TagVote(id: $0.idolId, count: $0.voteCount) }
+            await resolve(idols.map(\.idolId))
+        }
+    }
+
+    /// ランキングの行に出すアイドルを手元のマスタから引いておく。
+    private func resolve(_ ids: [String]) async {
+        let missingIds = ids.filter { idolCache[$0] == nil }
+        guard !missingIds.isEmpty else { return }
+        if let fetched = try? await AppContainer.shared.idolReading.idols(ids: missingIds) {
+            for idol in fetched {
+                idolCache[idol.id] = idol
             }
         }
     }
@@ -189,8 +248,8 @@ struct IdolTagDetailView: View {
     /// アイドルランキング 1 行。アイコンは写真があれば写真、無ければ `IdolAvatarView` 自身の判子
     /// (アイコンを消さない)。未解決ならタイトルの代わりに ID を薄字で出す。
     @ViewBuilder
-    private func idolRankRow(entry: TagIdolEntry, rank: Int) -> some View {
-        if let idol = idolCache[entry.idolId] {
+    private func idolRankRow(entry: TagVote, rank: Int) -> some View {
+        if let idol = idolCache[entry.targetId] {
             Button { go(.idol(idol)) } label: {
                 HStack(spacing: DS.Space.gapTight) {
                     ImasRankBadge(rank: rank)
@@ -210,7 +269,7 @@ struct IdolTagDetailView: View {
         } else {
             HStack(spacing: DS.Space.gapTight) {
                 ImasRankBadge(rank: rank)
-                ImasRow(title: entry.idolId, trailing: .metric("\(entry.voteCount)", unit: "票"), emphasis: .dimmed)
+                ImasRow(title: entry.targetId, trailing: .metric("\(entry.voteCount)", unit: "票"), emphasis: .dimmed)
             }
         }
     }

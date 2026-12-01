@@ -108,6 +108,7 @@ pub mod search_match_text;
 pub mod share_text;
 pub mod sort_maker;
 pub mod sync_decisions;
+pub mod tag_attach;
 pub mod tier_list;
 pub mod vocabulary;
 pub mod voice_answer;
