@@ -60,8 +60,8 @@ struct SetlistRowView: View {
     var recordsGlowsticks: Bool = false
     /// 数えている間か。末尾の Good を「1 本足す」ボタンに入れ替える。
     var countingGlowsticks: Bool = false
-    /// 色ごとに直すシートを開く (提示は親。行ごとにシートを持たない)。入口は数えるボタンの長押しと、
-    /// 行の本数を押すこと。行の `.contextMenu` には載せない (紙全体に掛かって先頭の曲になる)。
+    /// 色ごとに直すシートを開く (提示は親。行ごとにシートを持たない)。入口は数えるボタンの長押し・
+    /// 行の本数を押す・行の長押しのメニュー。
     var onEditGlowsticks: (() -> Void)? = nil
 
     /// 押して 1 本足す色 (コアが決める。UO)。
@@ -262,8 +262,10 @@ struct SetlistRowView: View {
             onSelectGlowsticks: onEditGlowsticks
         )
         // 長押し → 感想カード (曲名 + コメントのシェア画像) を作る。
+        // 曲ごとに List の行が分かれているので、メニューはこの曲のものになる (SetlistView の imasSheetSegment)。
         // 数えている間は外す: OS のメニューが長押しを先に取り、数えるボタンの長押し (色ごとに直す) が届かない。
-        .modifier(CommentCardMenu(isEnabled: !(countingGlowsticks && recordsGlowsticks)) { showCommentShare = true })
+        .modifier(CommentCardMenu(isEnabled: !(countingGlowsticks && recordsGlowsticks),
+                                  onEditGlowsticks: recordsGlowsticks ? onEditGlowsticks : nil) { showCommentShare = true })
         .sheet(isPresented: $showCommentShare) {
             SetlistCommentComposeSheet(
                 songTitle: item.songTitle,
@@ -298,6 +300,8 @@ struct SetlistRowView: View {
 /// 行の長押しの「感想カードを作る」。止めたいとき (サイリウムを数えている間) は付けない。
 private struct CommentCardMenu: ViewModifier {
     let isEnabled: Bool
+    /// 折ったサイリウムの本数を直す (記録できる行だけ)。
+    var onEditGlowsticks: (() -> Void)?
     let action: () -> Void
 
     func body(content: Content) -> some View {
@@ -305,6 +309,11 @@ private struct CommentCardMenu: ViewModifier {
             content.contextMenu {
                 Button(action: action) {
                     Label("感想カードを作る", systemImage: "square.and.arrow.up")
+                }
+                if let onEditGlowsticks {
+                    Button(action: onEditGlowsticks) {
+                        Label("折ったサイリウムの本数", systemImage: "light.max")
+                    }
                 }
             }
         } else {

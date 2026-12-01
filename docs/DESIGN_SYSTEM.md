@@ -529,6 +529,9 @@ ImasSection("ライブ歌唱曲", count: "42曲", action: .seeAll { ... }, foote
 - **横に払う** `.imasTabSwipe(selection:options:)` で中身を払ってタブを替える (縦のスクロールは邪魔しない)。チケットの束も払ってめくる。
 - **長押し** 一覧の行にコピーを付けない (スクロールの指と取り違える)。名前のコピーは詳細画面の頭だけ (`imasCopyable`)。
   その行でしかできない操作 (感想カード・共有・編集) は OS の `.contextMenu`。
+  1 つの List 行に何行も載せた紙 (`ImasCardList` を List に入れたもの) では `.contextMenu` が紙全体に掛かり、どの行を押しても
+  先頭の行のメニューになる。行ごとのメニューが要る長い紙は、行ごとに List の行を分けて `.imasSheetSegment(isFirst:isLast:)` で
+  1 枚の紙に見せる (セトリ。2026-12-01)。
 - **手応え** 印を押す・選ぶ・切り替えるときは部品が触覚を返す (`sensoryFeedback`)。画面で足さない。
 
 ### 8.6 `ImasChoiceCards` 大きな札から選ぶ

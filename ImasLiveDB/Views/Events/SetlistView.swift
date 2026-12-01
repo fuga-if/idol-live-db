@@ -650,16 +650,21 @@ struct SetlistView: View {
 
             ForEach(sections) { section in
                 Section(header: ImasSectionHeader(section.sectionName, style: .small).textCase(nil)) {
-                    // セクションの曲を 1 枚の紙にまとめ、切り取り線で区切る (セトリ・申込書と同じ紙面)。
-                    ImasCardList(style: .sheet) {
-                        ForEach(Array(section.items.enumerated()), id: \.element.id) { index, item in
+                    // セクションの曲を 1 枚の紙に見せ、切り取り線で区切る (セトリ・申込書と同じ紙面)。
+                    // 曲ごとに List の行を分ける (`imasSheetSegment`)。全曲を 1 つの行に入れると、行ごとの
+                    // 長押しのメニューが紙全体に掛かってどの曲も 1 曲目になり、巨大なセルの再配置で落ちる。
+                    let lastIndex = section.items.count - 1
+                    ForEach(Array(section.items.enumerated()), id: \.element.id) { index, item in
+                        VStack(alignment: .leading, spacing: 0) {
                             if index > 0 { ImasRowDivider(inset: simpleMode ? 34 : 66) }
                             setlistRow(item: item, index: index)
                         }
+                        .imasSheetSegment(isFirst: index == 0, isLast: index == lastIndex)
+                        .listRowBackground(Color.clear)
+                        .listRowInsets(EdgeInsets(top: index == 0 ? 2 : 0, leading: 16,
+                                                  bottom: index == lastIndex ? 16 : 0, trailing: 16))
+                        .listRowSeparator(.hidden)
                     }
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets(top: 2, leading: 16, bottom: 16, trailing: 16))
-                    .listRowSeparator(.hidden)
                 }
             }
 
