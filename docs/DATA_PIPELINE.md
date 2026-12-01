@@ -446,6 +446,10 @@ python3 tools/export_community_snapshot.py --local
 npx wrangler d1 execute imas-live-db --remote --file db_backups_local/d1_<日時>.sql
 ```
 
+> `db/community.sql` も同じ。Web (`/tags/` やアイドル・ユニットのタグ) は `web-deploy.yml` の
+> `community` ジョブが毎ビルド本番 D1 から取り直した写しを焼く (2026-12-01 まではリリース時の
+> 写しを焼いていたので、次のリリースまで新しいタグが Web に出なかった)。git 管理分はリリース時の記録。
+
 > `db/calls_dashboard.json` は Web の `/calls/` の素材。本番の鮮度は `web-deploy.yml` の
 > 日次ビルドが export 直前に取り直して担保するので、git 管理分はテスト・ローカルビルド用の
 > 写しでよい (docs/ARCHITECTURE-web.md)。
