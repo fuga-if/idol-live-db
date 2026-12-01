@@ -13,7 +13,7 @@ const ADMIN = "001094.poll-admin";
 
 // is_own_poll (呼び出した人のお題か) は Q-10 で足した。created_by はアプリの移行後に消す。
 const POLL_KEYS = [
-  "candidate_scope", "created_at", "created_by", "description", "ends_at", "entry_count", "hide_interim", "id",
+  "candidate_scope", "category", "created_at", "created_by", "description", "ends_at", "entry_count", "hide_interim", "id",
   "is_own_poll", "scope_brand_ids", "scope_entity_ids", "status", "subject_id", "subject_type",
   "target_type", "title", "total_votes",
 ];
