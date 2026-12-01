@@ -43,9 +43,10 @@ struct YearReportDetailView: View {
     private func rows(_ kind: YearDetailKind) -> some View {
         switch kind {
         case .shows:
-            ForEach(report.shows, id: \.showId) { show in
+            ForEach(report.showRows, id: \.eventId) { show in
                 ImasYearLedgerRow(lead: .date(show.dateLabel), bar: assets.brandColor(show.brandId),
-                                  title: show.title, note: show.venue)
+                                  title: show.title,
+                                  note: Self.showNote(show))
             }
         case .songs:
             ForEach(report.songs, id: \.songId) { song in
@@ -84,5 +85,13 @@ struct YearReportDetailView: View {
                 ImasYearLedgerRow(bar: assets.brandColor(song.brandId), title: song.title)
             }
         }
+    }
+}
+
+extension YearReportDetailView {
+    /// 公演の行の添え (会場 · 一部配信)。
+    static func showNote(_ show: YearReportShowRow) -> String? {
+        let parts = [show.venue, show.streamLabel].compactMap { $0 }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 }

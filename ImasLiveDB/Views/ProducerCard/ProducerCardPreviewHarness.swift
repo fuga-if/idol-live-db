@@ -594,7 +594,8 @@ struct ProducerCardPreviewHarness: View {
     }
 }
 
-/// P 活動報告の見本: 2025 年の公演 (セトリのあるもの) に参加の印を足して開く。4 つに 1 つは配信。
+/// P 活動報告の見本: 2025 年の公演 (セトリのあるもの) の始めの 24 公演に参加の印を足して開く
+/// (同じライブの DAY1・DAY2 がまとまる形と、行が画面に入りきらない形を見る)。5 つに 1 つは配信。
 private struct YearReportHarness: View {
     @Environment(AppDatabase.self) private var database
     @State private var ready = false
@@ -613,14 +614,14 @@ private struct YearReportHarness: View {
                     SELECT sh.id FROM shows sh JOIN events e ON e.id = sh.event_id
                     WHERE sh.date LIKE '2025-%' AND e.kind IN ('live', 'festival')
                       AND EXISTS (SELECT 1 FROM setlist_items si WHERE si.show_id = sh.id)
-                    ORDER BY sh.date LIMIT 60
+                    ORDER BY sh.date LIMIT 24
                     """)
-                for (i, id) in ids.enumerated() where i % 3 == 0 {
+                for (i, id) in ids.enumerated() {
                     attended.append(id)
                     try d.execute(sql: """
                         INSERT OR REPLACE INTO user_marks (entity_type, entity_id, kind, bool_value, text_value, updated_at)
                         VALUES ('show', ?, 'attended', 1, ?, ?)
-                        """, arguments: [id, i % 4 == 3 ? "stream" : "live", now])
+                        """, arguments: [id, i % 5 == 4 ? "stream" : "live", now])
                 }
                 // 使った金額 (全費目)。
                 let expenses: [(String, Int)] = [("ticket", 187_400), ("transport", 96_320), ("lodging", 71_500),

@@ -35,7 +35,7 @@ struct YearReportShareAssets {
         report.cardShows.forEach { if let b = $0.brandId { brandIds.insert(b) } }
         report.idols.forEach { if let b = $0.brandId { brandIds.insert(b) } }
         report.collectedSongs.forEach { if let b = $0.brandId { brandIds.insert(b) } }
-        report.shows.forEach { if let b = $0.brandId { brandIds.insert(b) } }
+        report.showRows.forEach { if let b = $0.brandId { brandIds.insert(b) } }
         for id in brandIds {
             if let hex = BrandColors.hex(for: id) { assets.brandColors[id] = Color(hexString: hex) }
         }
@@ -218,7 +218,7 @@ struct YearReportShareCard: View {
     private var list: some View {
         switch card.kind {
         case .shows:
-            rows(report.recentShows.map { show in
+            rows(report.recentShowRows.map { show in
                 Row(lead: .date(show.dateLabel), bar: assets.brandColor(show.brandId), title: show.title, count: nil)
             }, height: 35, titleSize: 14.5)
         case .songs:
@@ -280,7 +280,9 @@ struct YearReportShareCard: View {
                         Text(d)
                             .font(.system(size: 13, weight: .semibold, design: .monospaced))
                             .foregroundStyle(YearShareInk.sub)
-                            .frame(width: 50, alignment: .leading)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                            .frame(width: 66, alignment: .leading)
                     case nil: EmptyView()
                     }
                     if let bar = row.bar {

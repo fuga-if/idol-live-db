@@ -17,7 +17,11 @@ struct YearReportView: View {
     @State private var year: Int
     @State private var index = 0
     @State private var progress = 0.0
-    @State private var paused = false
+    /// 長押しの間だけ真 (指を離すと必ず戻る)。
+    @GestureState private var holding = false
+    /// 公演の一覧をスクロールしている間 (読んでいる間はページを進めない)。
+    @State private var scrolling = false
+    private var paused: Bool { holding || scrolling }
     @State private var shareError: String?
     /// シェアのページで選んだ画像 (コアの並び順で投稿する)。
     @State private var selected: Set<YearShareCardKind> = []
@@ -128,17 +132,12 @@ struct YearReportView: View {
                     ImasYearCountUp(value: Int(r.showCount), animate: true)
                     Text(r.showsCaption).imasYearNote()
                 }
-                ImasYearStubRoll(count: r.shows.count, animate: true) { i in
-                    let s = r.shows[i]
-                    ImasYearStubRow(monthImprint: s.monthImprint, day: Int(s.day), title: s.title,
-                                    venue: s.venue, isLocal: s.isLocal)
+                ImasYearStubRoll(count: r.showRows.count, animate: true,
+                                 onScrolling: { scrolling = $0 }) { i in
+                    let s = r.showRows[i]
+                    ImasYearStubRow(dateLabel: s.dateLabel, title: s.title, venue: s.venue,
+                                    streamLabel: s.streamLabel)
                 }
-            }
-        case .calendar:
-            VStack(alignment: .leading, spacing: DS.Space.gap) {
-                Text("\(imprint) · 現場カレンダー").imasYearImprint()
-                Text(r.calendarTitle).imasYearTitle()
-                ImasYearCalendar(counts: r.months.map { Int($0.count) }, animate: true)
             }
         case .travel:
             VStack(alignment: .leading, spacing: DS.Space.gap) {
@@ -161,6 +160,40 @@ struct YearReportView: View {
                     Text("「\(song.title)」 \(song.count) 回").imasYearTitle().multilineTextAlignment(.center)
                 }
                 Text(r.songNote).imasYearNote().multilineTextAlignment(.center)
+            }
+        case .collected:
+            VStack(alignment: .leading, spacing: DS.Space.gap) {
+                Text("\(imprint) · 回収").imasYearImprint()
+                Text("はじめて回収した曲").imasYearTitle()
+                HStack(alignment: .firstTextBaseline, spacing: DS.Space.gap) {
+                    ImasYearCountUp(value: Int(r.collectedSongCount), animate: true)
+                    Text("曲").imasYearNote()
+                }
+                ImasYearJacketGrid(
+                    items: r.collectedJackets.map {
+                        .init(id: $0.songId, title: $0.title, imageURL: $0.artworkUrl.flatMap(URL.safeHTTP(string:)))
+                    },
+                    seed: loaded.accentSeed, animate: true)
+            }
+        case .money:
+            VStack(alignment: .leading, spacing: DS.Space.gap) {
+                Text("\(imprint) · 収支").imasYearImprint()
+                Text("使った金額").imasYearTitle()
+                if let total = r.expenseTotalLabel {
+                    HStack(alignment: .firstTextBaseline, spacing: DS.Space.gap) {
+                        Text(total).font(ImasYearReportStyle.mid).monospacedDigit().foregroundStyle(DS.boardInk)
+                            .lineLimit(1).minimumScaleFactor(0.5)
+                        Text("円").imasYearNote()
+                    }
+                }
+                ScrollView {
+                    VStack(spacing: 0) {
+                        ForEach(r.expenses, id: \.label) { line in
+                            ImasYearBoardRow(title: line.label, trailing: line.amountLabel)
+                        }
+                    }
+                }
+                .scrollBounceBehavior(.basedOnSize)
             }
         case .share:
             sharePage(loaded)
@@ -242,6 +275,10 @@ struct YearReportView: View {
     // MARK: - 操作
 
     /// 右を押すと次、左で前。長押しの間は止める。
+    ///
+    /// 止める印は `@GestureState` で持つ。`LongPressGesture.onChanged` で立てて `onEnded` で戻す形だと、
+    /// 短く押した (長押しにならなかった) ときに `onEnded` が来ず止まったままになり、
+    /// 進み具合が満ちずにシェアのページで最後の棒が空のまま残っていた。
     private func paging(pages: [YearReportPage]) -> some Gesture {
         SpatialTapGesture()
             .onEnded { value in
@@ -254,30 +291,37 @@ struct YearReportView: View {
                 }
             }
             .simultaneously(with: LongPressGesture(minimumDuration: 0.3)
-                .onChanged { _ in paused = true }
-                .onEnded { _ in paused = false })
+                .sequenced(before: DragGesture(minimumDistance: 0))
+                .updating($holding) { value, state, _ in
+                    if case .second(true, _) = value { state = true }
+                })
     }
 
     private func go(_ next: Int, pages: [YearReportPage]) {
         guard next >= 0, next < pages.count else { return }
         progress = 0
+        scrolling = false
         index = next
     }
 
     /// 今のページの進み具合を進め、満ちたら次へ。止めている間・シェアのページでは進めない。
     private func tick() async {
-        guard let pages = loaded?.report.pages, !pages.isEmpty, !paused else { return }
+        guard let pages = loaded?.report.pages, !pages.isEmpty else { return }
+        // シェアのページは最後の棒まで満たして止める (止めている間でも)。
         if pages[min(index, pages.count - 1)] == .share {
             progress = 1
             return
         }
+        guard !paused else { return }
+        let start = index
         let step = 0.05
         while !Task.isCancelled, progress < 1 {
             try? await Task.sleep(for: .seconds(step))
             if Task.isCancelled || paused { return }
             progress = min(1, progress + step / Self.pageSeconds)
         }
-        if !Task.isCancelled { go(index + 1, pages: pages) }
+        // めくりが重なって 1 ページ飛ばさないよう、このページのままのときだけ次へ。
+        if !Task.isCancelled, index == start { go(start + 1, pages: pages) }
     }
 
     private func load() async {
