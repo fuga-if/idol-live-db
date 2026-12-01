@@ -42,8 +42,8 @@ struct UnitTagDetailView: View {
                     .listRowInsets(EdgeInsets(top: DS.Space.rowV, leading: DS.Space.screen,
                                               bottom: DS.Space.rowV, trailing: DS.Space.screen))
                     .listRowBackground(DS.surface)
-                    .listRowSeparatorTint(DS.sep)
-                } footer: {
+                    .listRowSeparator(.hidden)
+
                     HStack {
                         Button("説明を編集") {
                             AppAnalytics.tap("unit_tag_detail.edit")
@@ -57,13 +57,14 @@ struct UnitTagDetailView: View {
                         }
                         .buttonStyle(.imas(.plain, size: .small))
                     }
+                    .imasArticleRow()
                 }
 
                 Section {
                     ImasSegmented(options: TagDetailTab.allCases, selection: $tab) {
                         $0.label(ranking: "付いたユニット \(detail.units.count)")
                     }
-                    .listRowBackground(Color.clear)
+                    .imasArticleRow()
                 }
 
                 if tab == .article {

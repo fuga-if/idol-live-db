@@ -61,24 +61,29 @@ struct ArticleSections: View {
     var body: some View {
         Group {
             if model.isLoading && model.article == nil {
-                Section { ImasInlineLoading().listRowBackground(Color.clear) }
+                Section { ImasInlineLoading().imasArticleRow() }
             } else if let article = model.article {
                 articleBody(article)
                 linksSections
             } else if model.failed {
                 Section {
-                    ImasEmptyState(.failed, title: "記事を読み込めませんでした",
-                                   actionTitle: "もう一度") { Task { await model.load() } }
-                        .listRowBackground(DS.surface)
+                    ImasCard {
+                        ImasEmptyState(.failed, title: "記事を読み込めませんでした",
+                                       actionTitle: "もう一度") { Task { await model.load() } }
+                    }
+                    .imasArticleRow()
                 }
             } else {
                 Section {
-                    ImasEmptyState(systemImage: "doc.text", title: "この言葉の記事はまだありません",
-                                   message: "どんな言葉なのか、最初の一文を書いてみませんか。",
-                                   actionTitle: "最初に書く") { startEditing() }
-                        .listRowBackground(DS.surface)
-                } footer: {
-                    ImasNote("書くにはユーザー登録が要ります。")
+                    VStack(alignment: .leading, spacing: DS.Space.gap) {
+                        ImasCard {
+                            ImasEmptyState(systemImage: "doc.text", title: "この言葉の記事はまだありません",
+                                           message: "どんな言葉なのか、最初の一文を書いてみませんか。",
+                                           actionTitle: "最初に書く") { startEditing() }
+                        }
+                        ImasNote("書くにはユーザー登録が要ります。")
+                    }
+                    .imasArticleRow()
                 }
                 linksSections
             }
@@ -97,22 +102,19 @@ struct ArticleSections: View {
         .task(id: model.links?.linkedFrom.count ?? -1) { await resolveLinkNames() }
     }
 
-    @ViewBuilder
+    /// 記事の本文。断り・本文の面・編集の入口・数を 1 行にまとめる (List の行の区切り線と
+    /// 見出しの帯を出さない。plain の List では区画の見出し・脚注が黒い帯になるため)。
     private func articleBody(_ article: Article) -> some View {
         Section {
-            if article.isInitialAi {
-                ImasNotice(kind: .info, message: articleInitialAiNotice())
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets(top: 0, leading: DS.Space.screen, bottom: 0, trailing: DS.Space.screen))
-            }
-            ImasArticleProse(blocks: model.blocks) { kind, id, text in
-                Task { if let d = await ArticleLinkRouting.destination(kind: kind, id: id, text: text) { navigate(d) } }
-            }
-            .padding(.vertical, DS.Space.gap)
-            .listRowBackground(DS.surface)
-            .listRowSeparator(.hidden)
-        } footer: {
-            VStack(alignment: .leading, spacing: DS.Space.gap) {
+            VStack(alignment: .leading, spacing: DS.Space.gapLoose) {
+                if article.isInitialAi {
+                    ImasNotice(kind: .info, message: articleInitialAiNotice())
+                }
+                ImasCard {
+                    ImasArticleProse(blocks: model.blocks) { kind, id, text in
+                        Task { if let d = await ArticleLinkRouting.destination(kind: kind, id: id, text: text) { navigate(d) } }
+                    }
+                }
                 HStack {
                     Button("記事を編集") { startEditing() }
                         .buttonStyle(.imas(.plain, size: .small))
@@ -122,6 +124,7 @@ struct ArticleSections: View {
                 }
                 ImasNote("\(article.revisionCount) 版・\(article.editorCount) 人が書いています。他のサイトからの写しは載せません。")
             }
+            .imasArticleRow()
         }
     }
 
@@ -218,5 +221,14 @@ enum TagDetailTab: Hashable, CaseIterable {
         case .article: "記事"
         case .ranking: ranking
         }
+    }
+}
+
+extension View {
+    /// 記事の区画の行: 地のまま (面は中の ImasCard が持つ)・区切り線なし・画面の左右の余白。
+    func imasArticleRow() -> some View {
+        listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
+            .listRowInsets(EdgeInsets(top: DS.Space.gap, leading: DS.Space.screen, bottom: DS.Space.gap, trailing: DS.Space.screen))
     }
 }

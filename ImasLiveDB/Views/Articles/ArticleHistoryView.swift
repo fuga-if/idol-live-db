@@ -114,7 +114,7 @@ struct ArticleRevisionView: View {
         List {
             Section {
                 ImasSegmented(options: [true, false], selection: $showsDiff) { $0 ? "前の版との違い" : "この版の本文" }
-                    .listRowBackground(Color.clear)
+                    .imasArticleRow()
             }
             if markdown == nil {
                 ImasInlineLoading().listRowBackground(Color.clear)
@@ -124,19 +124,21 @@ struct ArticleRevisionView: View {
                 }
             } else if let markdown {
                 Section {
-                    ImasArticleProse(blocks: articleBlocks(markdown: markdown)) { _, _, _ in }
-                        .padding(.vertical, DS.Space.gap)
-                        .listRowBackground(DS.surface)
+                    ImasCard {
+                        ImasArticleProse(blocks: articleBlocks(markdown: markdown)) { _, _, _ in }
+                    }
+                    .imasArticleRow()
                 }
             }
             if revision.id != currentRevisionId, markdown != nil {
                 Section {
-                    Button("この版に戻す") { Task { await revert() } }
-                        .buttonStyle(.imas(.secondary))
-                        .disabled(isReverting)
-                        .listRowBackground(Color.clear)
-                } footer: {
-                    ImasNote("この版の本文を、新しい版として積みます。今までの版は履歴に残ります。")
+                    VStack(alignment: .leading, spacing: DS.Space.gap) {
+                        Button("この版に戻す") { Task { await revert() } }
+                            .buttonStyle(.imas(.secondary))
+                            .disabled(isReverting)
+                        ImasNote("この版の本文を、新しい版として積みます。今までの版は履歴に残ります。")
+                    }
+                    .imasArticleRow()
                 }
             }
         }

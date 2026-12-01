@@ -30,24 +30,25 @@ struct GlossaryIndexView: View {
     var body: some View {
         List {
             Section {
-                ImasSegmented(options: Pool.allCases, selection: $pool) { $0.label }
-                    .listRowBackground(Color.clear)
-            } footer: {
-                if let view {
-                    ImasNote("\(view.total) 語・記事あり \(view.withArticle) 語")
+                VStack(alignment: .leading, spacing: DS.Space.gap) {
+                    ImasSegmented(options: Pool.allCases, selection: $pool) { $0.label }
+                    if let view {
+                        ImasNote("\(view.total) 語・記事あり \(view.withArticle) 語")
+                    }
                 }
+                .imasArticleRow()
             }
             if isLoading && view == nil {
-                ImasInlineLoading().listRowBackground(Color.clear)
+                ImasInlineLoading().imasArticleRow()
             } else if failed && view == nil {
                 ImasEmptyState(.failed, title: "読み込めませんでした", actionTitle: "もう一度") {
                     Task { await load(force: true) }
                 }
-                .listRowBackground(Color.clear)
+                .imasArticleRow()
             } else if let view, view.sections.isEmpty {
                 ImasEmptyState(.empty, title: pool == .term ? "まだ言葉のページはありません" : "まだありません",
                                message: pool == .term ? "記事の中で [[言葉]] と書くと、ここに並びます。" : nil)
-                    .listRowBackground(Color.clear)
+                    .imasArticleRow()
             } else if let view {
                 ForEach(view.sections, id: \.label) { section in
                     ImasListSection(section.label) {

@@ -41,8 +41,8 @@ struct TagDetailView: View {
                     .listRowInsets(EdgeInsets(top: DS.Space.rowV, leading: DS.Space.screen,
                                               bottom: DS.Space.rowV, trailing: DS.Space.screen))
                     .listRowBackground(DS.surface)
-                    .listRowSeparatorTint(DS.sep)
-                } footer: {
+                    .listRowSeparator(.hidden)
+
                     HStack {
                         Button("説明を編集") {
                             AppAnalytics.tap("tag_detail.edit")
@@ -56,6 +56,7 @@ struct TagDetailView: View {
                         }
                         .buttonStyle(.imas(.plain, size: .small))
                     }
+                    .imasArticleRow()
                 }
 
                 // 付いた曲セクション
@@ -63,7 +64,7 @@ struct TagDetailView: View {
                     ImasSegmented(options: TagDetailTab.allCases, selection: $tab) {
                         $0.label(ranking: "付いた曲 \(detail.songs.count)")
                     }
-                    .listRowBackground(Color.clear)
+                    .imasArticleRow()
                 }
 
                 if tab == .article {

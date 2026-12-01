@@ -518,6 +518,12 @@ struct ProduceTabView: View {
             }
 
             ImasShortcutGroup("しらべる") {
+                Button {
+                    AppAnalytics.tap("produce.glossary")
+                    sheetDestination = .glossaryIndex
+                } label: {
+                    ImasShortcutTile(systemImage: "text.book.closed", label: "用語辞典", seed: pickBrandSeed)
+                }
                 NavigationLink { StatsView() } label: {
                     ImasShortcutTile(systemImage: "chart.bar.xaxis", label: "統計", seed: pickBrandSeed)
                 }

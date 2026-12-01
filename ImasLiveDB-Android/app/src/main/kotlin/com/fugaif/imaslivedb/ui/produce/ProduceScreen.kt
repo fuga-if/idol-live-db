@@ -1,5 +1,7 @@
 package com.fugaif.imaslivedb.ui.produce
 
+import com.fugaif.imaslivedb.ui.articles.LocalArticleNavigator
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.runtime.remember
 import com.fugaif.imaslivedb.ui.navigation.icon
 import com.fugaif.imaslivedb.ui.navigation.LocalOpenDestination
@@ -400,7 +402,11 @@ private fun ShortcutsSection(
                 )
             }
         }
+        val articleNavigator = LocalArticleNavigator.current
         ImasShortcutGroup("しらべる") {
+            if (articleNavigator != null) {
+                ImasShortcutTile(Icons.AutoMirrored.Outlined.MenuBook, "用語辞典", seed = pickSeed, onClick = { articleNavigator.openGlossary() })
+            }
             ImasShortcutTile(Icons.Filled.BarChart, "統計", seed = pickSeed, onClick = onNavigateToStats)
             // 年表は担当アイドルのブランドから開く (見たい歴史はたいてい担当の歴史)。
             ImasShortcutTile(Icons.Filled.Timeline, "年表", seed = pickSeed, onClick = { onNavigateToTimeline(timelineBrandId) })
