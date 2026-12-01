@@ -159,7 +159,7 @@ class PollsViewModelTest {
 
         viewModel.refresh()
         idleUntil { !viewModel.uiState.value.isLoading }
-        assertTrue(transport.listRequests().last().url.endsWith("limit=20&offset=0&sort=ends&order=asc"))
+        assertTrue(transport.listRequests().last().url.endsWith("limit=20&offset=0&sort=ends&order=asc&kinds=v2"))
         viewModel.loadMoreActive()
         idleUntil { !viewModel.uiState.value.isLoadingMore }
         assertEquals(40, viewModel.uiState.value.cards.size)
@@ -168,17 +168,17 @@ class PollsViewModelTest {
         assertEquals(CommunityApi.PollListSort(CommunityApi.PollSortKey.VOTES, ascending = false), viewModel.uiState.value.sort)
         idleUntil { transport.listRequests().size >= 3 }
         idleUntil { viewModel.uiState.value.cards.size == 20 }
-        assertTrue(transport.listRequests().last().url.endsWith("limit=20&offset=0&sort=votes&order=desc"))
+        assertTrue(transport.listRequests().last().url.endsWith("limit=20&offset=0&sort=votes&order=desc&kinds=v2"))
 
         viewModel.setSortAscending(true)
         idleUntil { transport.listRequests().size >= 4 }
-        assertTrue(transport.listRequests().last().url.endsWith("limit=20&offset=0&sort=votes&order=asc"))
+        assertTrue(transport.listRequests().last().url.endsWith("limit=20&offset=0&sort=votes&order=asc&kinds=v2"))
         idleUntil { transport.listRequests().size >= 4 && !viewModel.uiState.value.isLoading }
         shadowOf(Looper.getMainLooper()).idle()
 
         viewModel.loadMoreActive()
         idleUntil { !viewModel.uiState.value.isLoadingMore }
-        assertTrue(transport.listRequests().last().url.endsWith("limit=20&offset=20&sort=votes&order=asc"))
+        assertTrue(transport.listRequests().last().url.endsWith("limit=20&offset=20&sort=votes&order=asc&kinds=v2"))
 
         // 同じ並びを選び直しても読み直さない。
         val before = transport.listRequests().size
