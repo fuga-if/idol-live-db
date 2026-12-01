@@ -22,7 +22,7 @@ import java.net.URLEncoder
 /** 集計系コミュニティ (タグ / ペンライト投票 / お題) の Worker D1 クライアント。iOS CommunityAPI の移植。
  *  サインイン済みなら Authorization: Bearer を全リクエストに付与する ([WorkerHttpClient])
  *  (投票系エンドポイントはサーバ側で認証必須。タグ/ペンライト等は未指定でも動く匿名 read/write)。 */
-class CommunityApi(private val http: WorkerHttpClient) : PollCommenting {
+class CommunityApi(private val http: WorkerHttpClient) : PollCommenting, ArticleSending {
 
     data class SongTag(val id: String, val name: String, val color: String?, val voteCount: Int, val mine: Boolean)
     data class IdolTag(val id: String, val name: String, val color: String?, val voteCount: Int, val mine: Boolean)
@@ -1124,6 +1124,24 @@ class CommunityApi(private val http: WorkerHttpClient) : PollCommenting {
             response.code == 401 -> throw PollCommentFailure(401, "")
             else -> throw PollCommentFailure(response.code, response.body.orEmpty())
         }
+    }
+
+    /**
+     * 記事 (口 [ArticleSending])。中身はコアが組んだ要求をそのまま送る。
+     * 2xx でない応答は番号と本文を残して投げる (409 の今の版・断りの文を読むのはコア)。届かなかったときは番号 0。
+     */
+    override suspend fun send(request: uniffi.imas_core.ArticleRequest): String = withContext(Dispatchers.IO) {
+        val path = if (request.query.isEmpty()) {
+            request.path
+        } else {
+            request.path + "?" + request.query.joinToString("&") { "${enc(it.name)}=${enc(it.value)}" }
+        }
+        val response = try {
+            http.request(request.method, path, request.jsonBody?.let { JSONObject(it) }, authorized = request.authorized)
+        } catch (e: java.io.IOException) {
+            throw ArticleFailure(0, "")
+        }
+        if (response.isSuccess) response.body.orEmpty() else throw ArticleFailure(response.code, response.body.orEmpty())
     }
 
     private fun enc(s: String): String = URLEncoder.encode(s, "UTF-8").replace("+", "%20")
