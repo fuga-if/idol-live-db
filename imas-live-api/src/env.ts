@@ -13,6 +13,10 @@ export interface Env {
   APPLE_MUSIC_KEY_ID?: string;
   APPLE_MUSIC_TEAM_ID?: string;
   APPLE_BUNDLE_ID: string;
+  /** これより古い iOS アプリは開けなくなる (routes/minimum_version.ts)。空・読めない値は下限なし。 */
+  MINIMUM_VERSION_IOS?: string;
+  /** これより古い Android アプリは開けなくなる。同上。 */
+  MINIMUM_VERSION_ANDROID?: string;
   CLOUDKIT_KEY_ID: string;
   CLOUDKIT_PRIVATE_KEY: string;
   ADMIN_USER_IDS?: string;

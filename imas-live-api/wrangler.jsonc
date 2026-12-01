@@ -18,6 +18,10 @@
   ],
   "vars": {
     "APPLE_BUNDLE_ID": "com.fugaif.ImasLiveDB",
+    // これより古いアプリは開けなくなる (GET /minimum-version)。上げる前に docs/MINIMUM_VERSION.md を読む。
+    // 必ずストアで公開済みの版にする。空にすると下限なし。
+    "MINIMUM_VERSION_IOS": "2.11.0",
+    "MINIMUM_VERSION_ANDROID": "2.11.0",
     // ALLOWED_ORIGINS: Web フロントエンドの Origin をカンマ区切りで列挙。
     // iOS ネイティブは Origin ヘッダを送らないため、空文字列でも動作する。
     // 例: "https://yourapp.example.com,https://admin.example.com"

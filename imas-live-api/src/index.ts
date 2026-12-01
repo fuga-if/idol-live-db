@@ -5,6 +5,7 @@ import { WorkerEntrypoint } from "cloudflare:workers";
 import { gateCommunityRead, handleAppAttest, internalReads } from "./routes/app_attest";
 import { handleAppLinks } from "./routes/app_links";
 import { handleSyncManifest } from "./routes/sync_manifest";
+import { handleMinimumVersion } from "./routes/minimum_version";
 import { handleAuth } from "./routes/auth";
 import { handleUsers } from "./routes/users";
 import { handleEdits } from "./routes/edits";
@@ -182,6 +183,7 @@ async function handleRoot(ctx: RouteContext): Promise<Response | null> {
       "POST /auth/login",
       "GET /auth/me",
       "GET /sync/manifest",
+      "GET /minimum-version",
       "POST /edits",
       "GET /edits?brand_id=&record_type=&editor_id=&page=1&limit=20",
       "GET /me/edits?page=1&limit=20",
@@ -308,6 +310,8 @@ const ROUTES: ReadonlyArray<(ctx: RouteContext) => Promise<Response | null>> = [
   handleAppLinks,
   // 同期の目録 (型ごとの最新 modifiedAt)。公開キャッシュ 60 秒。
   handleSyncManifest,
+  // 古いアプリを締め出す下限 (wrangler.jsonc の vars)。公開キャッシュ 5 分。
+  handleMinimumVersion,
   handleAuth,
   // 手応え (Good の新着・セトリの閲覧数) と公演の奥付。/users/me/credit は handleUsers より前。
   handleContributionFeedback,
