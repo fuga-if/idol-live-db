@@ -33,6 +33,7 @@ import { checkRateLimit, type RateLimitAction } from "../rate_limit";
 import { checkIsAdmin, upsertUser } from "../users";
 import { parsePositiveInt, validateOpaqueKey } from "../validation";
 import type { RouteContext } from "./context";
+import { HANDLE_COOLDOWN_DAYS } from "./handles";
 import { readJsonBody, requireActiveUser } from "./guards";
 
 export const NOTE_KINDS = ["report", "oshi", "songs", "ranking", "free"] as const;
@@ -73,11 +74,12 @@ type NoteRow = {
   updated_at: string;
   author_name: string | null;
   author_public_id: string | null;
+  author_handle: string | null;
 };
 type FullRow = NoteRow & { body_md: string; author_id: string };
 
 const LIST_COLUMNS = `n.id, n.kind, n.title, n.preview, n.char_count, n.show_id, n.status, n.like_count,
-  n.published_at, n.updated_at, u.display_name AS author_name, u.public_id AS author_public_id`;
+  n.published_at, n.updated_at, u.display_name AS author_name, u.public_id AS author_public_id, u.handle AS author_handle`;
 const FROM = `FROM notes n LEFT JOIN users u ON u.id = n.author_id`;
 
 function presentListItem(r: NoteRow) {
@@ -91,7 +93,7 @@ function presentListItem(r: NoteRow) {
     likeCount: r.like_count,
     publishedAt: r.published_at,
     updatedAt: r.updated_at,
-    author: { name: r.author_name ?? "匿名", publicId: r.author_public_id },
+    author: { name: r.author_name ?? "匿名", publicId: r.author_public_id, handle: r.author_handle },
   };
 }
 
@@ -312,6 +314,21 @@ export async function handleNotes(ctx: RouteContext): Promise<Response | null> {
     return json(await withShows(ctx, page(results ?? [], limit)), 200, PUBLIC_CACHE);
   }
 
+  // 書き手は @ID (/writers/@<handle>) か、変わらない public_id (/writers/<publicId>) で指す。
+  const byHandle = path.match(/^\/writers\/@([a-z0-9_]{3,20})(\/follow)?$/);
+  if (byHandle) {
+    const row = await env.DB.prepare("SELECT public_id FROM users WHERE handle = ?").bind(byHandle[1]).first<{ public_id: string | null }>();
+    if (row?.public_id) return handleWriter(ctx, row.public_id, Boolean(byHandle[2]));
+    // 手放した @ID は、伏せている 30 日のあいだ持ち主の今の @ID を返す (Web はそこへ飛ばす)。
+    if (method === "GET" && !byHandle[2]) {
+      const moved = await env.DB.prepare(
+        `SELECT u.handle FROM handle_history h JOIN users u ON u.id = h.user_id
+          WHERE h.handle = ? AND h.released_at > datetime('now', '-${HANDLE_COOLDOWN_DAYS} days') AND u.handle IS NOT NULL`
+      ).bind(byHandle[1]).first<{ handle: string }>();
+      if (moved) return json({ movedTo: moved.handle }, 200, PUBLIC_CACHE);
+    }
+    return error("Writer not found", 404);
+  }
   const writer = path.match(/^\/writers\/([a-z0-9]{1,20})(\/follow)?$/);
   if (writer) return handleWriter(ctx, writer[1], Boolean(writer[2]));
 
@@ -537,9 +554,9 @@ async function withShows<T extends { notes: ReturnType<typeof presentListItem>[]
 
 async function handleWriter(ctx: RouteContext, publicId: string, follow: boolean): Promise<Response | null> {
   const { request, env, json, error } = ctx;
-  const target = await env.DB.prepare("SELECT id, display_name FROM users WHERE public_id = ?")
+  const target = await env.DB.prepare("SELECT id, display_name, handle FROM users WHERE public_id = ?")
     .bind(publicId)
-    .first<{ id: string; display_name: string }>();
+    .first<{ id: string; display_name: string; handle: string | null }>();
   if (!target) return error("Writer not found", 404);
   if (!follow && request.method === "GET") {
     const [notes, counts] = await Promise.all([
@@ -553,7 +570,7 @@ async function handleWriter(ctx: RouteContext, publicId: string, follow: boolean
     ]);
     return json(
       {
-        writer: { publicId, name: target.display_name, followerCount: counts?.followers ?? 0, noteCount: counts?.notes ?? 0 },
+        writer: { publicId, handle: target.handle, name: target.display_name, followerCount: counts?.followers ?? 0, noteCount: counts?.notes ?? 0 },
         ...(await withShows(ctx, { notes: (notes.results ?? []).map(presentListItem) })),
       },
       200,

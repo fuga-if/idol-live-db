@@ -43,11 +43,13 @@ export default {
   },
 };
 
-type Route = { kind: "list" } | { kind: "note"; id: string } | { kind: "writer"; publicId: string };
+type Route = { kind: "list" } | { kind: "note"; id: string } | { kind: "writer"; publicId: string } | { kind: "handle"; handle: string };
 
 export function match(path: string): Route | "slash" | null {
   if (path === "/notes" ) return "slash";
   if (path === "/notes/") return { kind: "list" };
+  const h = path.match(/^\/notes\/@([a-z0-9_]{3,20})(\/?)$/);
+  if (h) return h[2] ? { kind: "handle", handle: h[1]! } : "slash";
   const w = path.match(/^\/notes\/writers\/([a-z0-9]{1,20})(\/?)$/);
   if (w) return w[2] ? { kind: "writer", publicId: w[1]! } : "slash";
   const n = path.match(/^\/notes\/([a-z0-9]{1,20})(\/?)$/);
@@ -71,8 +73,15 @@ async function build(route: Route, url: URL, env: Env): Promise<Response> {
       if (typeof r === "number") return r === 404 || r === 410 ? notFound(env, r) : unavailable(env);
       page = notePage(r, SITE_ORIGIN, new Date(), await links(env));
     } else {
-      const r = await api<Writer>(env, `/writers/${route.publicId}?with=show`);
+      // @ID で来たら @ID で引く。手放された @ID は持ち主の今の @ID へ (伏せている 30 日のあいだだけ)。
+      // 公開 id の道で来た書き手に @ID があれば、@ID の道へ寄せる (URL を 1 つに)。
+      const r = await api<Writer | { movedTo: string }>(
+        env,
+        route.kind === "handle" ? `/writers/@${route.handle}?with=show` : `/writers/${route.publicId}?with=show`
+      );
       if (typeof r === "number") return r === 404 ? notFound(env, 404) : unavailable(env);
+      if ("movedTo" in r) return redirectTo(url, r.movedTo);
+      if (route.kind === "writer" && r.writer.handle) return redirectTo(url, r.writer.handle);
       page = writerPage(r);
     }
   } catch {
@@ -126,6 +135,12 @@ async function links(env: Env): Promise<Record<string, string>> {
   } catch {
     return {};
   }
+}
+
+/** 書き手の @ID の道へ 301。@ID の形のものだけ。 */
+function redirectTo(url: URL, handle: string): Response {
+  if (!/^[a-z0-9_]{3,20}$/.test(handle)) return new Response("Not Found", { status: 404 });
+  return new Response(null, { status: 301, headers: { Location: `${url.origin}/notes/@${handle}/`, "Cache-Control": "public, max-age=60" } });
 }
 
 async function api<T>(env: Env, path: string): Promise<T | number> {

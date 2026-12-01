@@ -152,6 +152,10 @@ export async function handleUsers(ctx: RouteContext): Promise<Response | null> {
 
       // 参照を外したので本人の編集 batch を削除し、最後に users 行を削除する。
       env.DB.prepare("DELETE FROM edit_batch WHERE editor_id = ?").bind(uid),
+      // @ID は 30 日伏せる (すぐ別の人が取って、退会した人を名乗れないように)。持ち主がいないので飛ばし先は無い。
+      env.DB
+        .prepare("INSERT OR REPLACE INTO handle_history (handle, user_id, released_at) SELECT handle, id, datetime('now') FROM users WHERE id = ? AND handle IS NOT NULL")
+        .bind(uid),
       env.DB.prepare("DELETE FROM users WHERE id = ?").bind(uid),
 
       // ここから下は、みんなの共有データ (お題・予想・タグの語彙と履歴) に残った本人の uid を

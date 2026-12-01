@@ -126,3 +126,15 @@ it("本文のタグ・言葉へのリンクは、ビルドの行き先表にあ�
   const out = resolveRefs(html, { "song_tag:uo": "/tags/uo/", "term:ペンラ芸": "/words/%E3%83%9A/", "song_tag:x": "//evil.example/" });
   expect(out).toBe('<p><a href="/tags/uo/">UO</a>と<a href="/words/%E3%83%9A/">ペンラ芸</a>と無いと外</p>');
 });
+
+it("書き手は @ID の道で開ける (@ID が無ければ公開 id の道)", async () => {
+  const { match } = await import("../worker/index");
+  const { writerPath } = await import("../worker/render");
+  expect(match("/notes/@shiori_p/")).toEqual({ kind: "handle", handle: "shiori_p" });
+  expect(match("/notes/@shiori_p")).toBe("slash");
+  expect(match("/notes/@ab/")).toBeNull();
+  expect(match("/notes/@Shiori/")).toBeNull();
+  expect(writerPath("pa", "shiori_p")).toBe("/notes/@shiori_p/");
+  expect(writerPath("pa", null)).toBe("/notes/writers/pa/");
+  expect(writerPath("pa", "../x")).toBe("/notes/writers/pa/");
+});

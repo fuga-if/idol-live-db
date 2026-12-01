@@ -7,6 +7,7 @@ import { handleAppLinks } from "./routes/app_links";
 import { handleSyncManifest } from "./routes/sync_manifest";
 import { handleAuth } from "./routes/auth";
 import { handleUsers } from "./routes/users";
+import { handleHandles } from "./routes/handles";
 import { handleEdits } from "./routes/edits";
 import { handleAdmin } from "./routes/admin";
 import { handleSetlistPredictions } from "./routes/setlist_predictions";
@@ -311,6 +312,8 @@ const ROUTES: ReadonlyArray<(ctx: RouteContext) => Promise<Response | null>> = [
   handleAuth,
   // 手応え (Good の新着・セトリの閲覧数) と公演の奥付。/users/me/credit は handleUsers より前。
   handleContributionFeedback,
+  // 書き手の @ID (/users/me/handle と /handles/:handle)。/users/me より前。
+  handleHandles,
   handleUsers,
   handleEdits,
   handleAdmin,
@@ -491,7 +494,7 @@ export default worker;
  * ひとことは公開の一覧だけ (本人向けの /comments/me は通さない)。
  */
 export const WEB_READABLE =
-  /^\/(notes|notes\/[a-z0-9]{1,20}\/rendered|notes\/refs\/[a-z_]{1,20}\/[^/]{1,200}|writers\/[a-z0-9]{1,20}|polls\/[A-Za-z0-9_-]{1,64}\/comments)$/;
+  /^\/(notes|notes\/[a-z0-9]{1,20}\/rendered|notes\/refs\/[a-z_]{1,20}\/[^/]{1,200}|writers\/[a-z0-9]{1,20}|writers\/@[a-z0-9_]{3,20}|polls\/[A-Za-z0-9_-]{1,64}\/comments)$/;
 
 /** WebReader の中身 (クラスの外に出してあるのはテストから呼ぶため)。 */
 export async function webRead(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {

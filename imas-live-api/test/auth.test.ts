@@ -78,7 +78,7 @@ describe("POST /auth/login", () => {
       body: { identity_token: await appleToken("apple-1"), display_name: "りん" },
     });
     expect(res.status).toBe(200);
-    expect(Object.keys(res.body).sort()).toEqual(["displayName", "email", "expiresIn", "isAdmin", "sessionToken", "uid"]);
+    expect(Object.keys(res.body).sort()).toEqual(["displayName", "email", "expiresIn", "handle", "isAdmin", "sessionToken", "uid"]);
     expect(res.body).toMatchObject({
       uid: "apple-1", email: "apple-1@example.com", isAdmin: false, displayName: "りん", expiresIn: YEAR,
     });
@@ -208,7 +208,7 @@ describe("GET /auth/me とトークンの検証", () => {
     expect(res.status).toBe(200);
     expect(res.body).toEqual({
       uid: UID, displayName: "わたし", avatarUrl: "https://example.com/a.png",
-      isAdmin: false, isBanned: false, editCount: 2, goodsReceived: 1, creditOptIn: false,
+      isAdmin: false, isBanned: false, editCount: 2, goodsReceived: 1, creditOptIn: false, handle: null,
     });
   });
 

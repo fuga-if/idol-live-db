@@ -31,7 +31,7 @@ export type NoteItem = {
   likeCount: number;
   publishedAt: string;
   updatedAt: string;
-  author: { name: string; publicId: string | null };
+  author: { name: string; publicId: string | null; handle?: string | null };
   show?: ShowSummary | null;
   cover?: Cover | null;
 };
@@ -41,7 +41,7 @@ export type Cover = { tiles: CoverTile[]; brand: string | null; themeKey: string
 
 export type NoteList = { notes: NoteItem[]; next: string | null };
 export type RenderedNote = { note: NoteItem; html: string };
-export type Writer = { writer: { publicId: string; name: string; followerCount: number; noteCount: number }; notes: NoteItem[] };
+export type Writer = { writer: { publicId: string; handle?: string | null; name: string; followerCount: number; noteCount: number }; notes: NoteItem[] };
 
 export type Head = {
   title: string;
@@ -120,7 +120,9 @@ function stubDate(date: string | null): { top: string; big: string; bottom: stri
   return { top: MONTH[mo - 1]!, big: m[3]!, bottom: WEEKDAY[wd]!, spoken: `${y}年${mo}月${d}日`, short: `${mo}/${d}` };
 }
 
-function writerPath(publicId: string | null): string | null {
+/** 書き手のページ。@ID があれば /notes/@<handle>/、まだ決めていなければ変わらない公開 id の道。 */
+export function writerPath(publicId: string | null, handle?: string | null): string | null {
+  if (handle && /^[a-z0-9_]{3,20}$/.test(handle)) return `/notes/@${handle}/`;
   return publicId && /^[a-z0-9]{1,20}$/.test(publicId) ? `/notes/writers/${publicId}/` : null;
 }
 
@@ -295,7 +297,7 @@ export function notePage(r: RenderedNote, siteOrigin: string, now = new Date(), 
   const show = n.show;
   const sd = show ? stubDate(show.date) : null;
   const showHref = show ? safePath(show.path) : null;
-  const wp = writerPath(n.author.publicId);
+  const wp = writerPath(n.author.publicId, n.author.handle);
 
   const author = `<span class="note-avatar note-avatar--md" aria-hidden="true">${initial(n.author.name)}</span><span class="note-byline__text"><span class="note-byline__name">${esc(
     n.author.name
@@ -360,7 +362,9 @@ export function writerPage(w: Writer, now = new Date()): Page {
   const { writer } = w;
   const main = `<div class="list-body"><div class="list-head">${crumbs([{ name: "ホーム", path: "/" }, { name: "ノート", path: "/notes/" }, { name: writer.name }])}<div class="note-writer-head"><span class="note-avatar note-avatar--xl" aria-hidden="true">${initial(
     writer.name
-  )}</span><div class="list-head__title"><h1>${esc(writer.name)}</h1></div><p class="note-writer-head__stats"><span><b class="num num--medium">${writer.noteCount}</b><span class="num__unit">ノート</span></span><span><b class="num num--medium">${
+  )}</span><div class="list-head__title"><h1>${esc(writer.name)}</h1>${
+    writer.handle && /^[a-z0-9_]{3,20}$/.test(writer.handle) ? `<p class="note-writer-head__handle">@${writer.handle}</p>` : ""
+  }</div><p class="note-writer-head__stats"><span><b class="num num--medium">${writer.noteCount}</b><span class="num__unit">ノート</span></span><span><b class="num num--medium">${
     writer.followerCount
   }</b><span class="num__unit">フォロワー</span></span></p></div></div>
 ${w.notes.length ? rows(w.notes, now) : EMPTY}<a class="note-more" href="/notes/"><span class="u-underline-hover">ノートの一覧へ</span><span class="chevron" aria-hidden="true">›</span></a></div>`;
@@ -368,7 +372,7 @@ ${w.notes.length ? rows(w.notes, now) : EMPTY}<a class="note-more" href="/notes/
     head: {
       title: `${writer.name}のノート | アイドルライブDB`,
       description: `${writer.name}さんが書いたノート ${writer.noteCount} 本。`,
-      canonical: `/notes/writers/${writer.publicId}/`,
+      canonical: writerPath(writer.publicId, writer.handle) ?? `/notes/writers/${writer.publicId}/`,
       robots: writer.noteCount > 0 ? "index,follow" : "noindex,follow",
     },
     main,

@@ -86,6 +86,8 @@ const LIMITS = {
   poll_comment_action: 500,
   // poll_comment_report: ひとことの通報。
   poll_comment_report: 20,
+  // handle: @ID を決める・変える (変えるのは 30 日に 1 回なので、ほぼ打ち間違いの直し分)。
+  handle: 20,
 } as const satisfies Record<string, number>;
 
 /** 日次枠の種類。LIMITS に無い名前は型で弾く (知らない名前に黙って既定値を当てない)。 */

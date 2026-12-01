@@ -781,3 +781,9 @@ a.note-byline:hover .note-byline__name {
   letter-spacing: 0.2em;
 }
 
+.note-writer-head__handle {
+  margin: 2px 0 0;
+  font-size: var(--fs-footnote);
+  color: var(--ds-ink2);
+  letter-spacing: 0.02em;
+}
