@@ -56,7 +56,7 @@ fun InfoScreenScaffold(title: String, onBack: () -> Unit, content: @Composable (
 }
 
 private const val LAST_UPDATED = "最終更新日: 2026年4月23日"
-private const val TERMS_LAST_UPDATED = "最終更新日: 2026年11月27日"
+private const val TERMS_LAST_UPDATED = "最終更新日: 2026年12月1日"
 
 @Composable
 fun PrivacyPolicyScreen(onBack: () -> Unit) {
@@ -122,7 +122,7 @@ fun TermsOfServiceScreen(onBack: () -> Unit) {
                         listOf(
                             "ジャケット画像: 公式配信ストアの正式 API 経由で取得したもののみを表示しています。",
                             "歌詞: 利用者が CD の歌詞カードなどを見て入力した歌詞を、JASRAC・NexTone の許諾の範囲で掲載しています。",
-                            "キャラクターイラスト: 使用していません。",
+                            "キャラクターイラスト: 公式のものは使用していません。利用者が投稿したファンアートは、下の「ファンアートの投稿」のとおり作者の許諾の範囲で表示しています。",
                             "公式ロゴ: 使用していません。"
                         )
                     ),
@@ -143,6 +143,18 @@ fun TermsOfServiceScreen(onBack: () -> Unit) {
                     ImasProseBlock.Paragraph(
                         "投稿された歌詞はすぐに公開されます。上のいずれかに当たるものや、権利者から削除の求めがあったものは、公開後でも予告なく削除します。悪質な場合は、投稿者のアカウントを停止します。"
                     ),
+                    ImasProseBlock.Heading("ファンアートの投稿"),
+                    ImasProseBlock.Paragraph("ファンアートは、描いた本人が作者として登録し、自分で描いた絵だけを投稿できます。"),
+                    ImasProseBlock.Bullets(
+                        listOf(
+                            "絵の著作権は作者のものです。運営は、アプリでの表示、縮小画像の作成、Discord での新着の紹介に限って、無償・非独占で使わせていただきます。",
+                            "作者はいつでも自分の絵を削除できます。",
+                            "AI で生成した絵、成人向けの絵、実在の人物を描いた絵、公式の画像やゲーム画面のトレース・加工は投稿できません。",
+                            "はじめの投稿は、運営が確認してから公開します。",
+                            "権利者からの求めや通報があった絵は、予告なく非公開にすることがあります。",
+                            "見る方は、作者の許可なく絵を保存・転載したり、AI の学習に使ったりしないでください。"
+                        )
+                    ),
                     ImasProseBlock.Heading("投稿コンテンツのライセンス"),
                     ImasProseBlock.Paragraph(
                         "ユーザーが投稿したコンテンツはサーバーに保存され、本アプリを利用する他のユーザーに公開されます。投稿することで、当該コンテンツをアプリ内で表示・利用することに同意したものとみなします。"
@@ -155,7 +167,8 @@ fun TermsOfServiceScreen(onBack: () -> Unit) {
                             "他のユーザーへの嫌がらせ・誹謗中傷",
                             "スパムや虚偽情報の投稿",
                             "本アプリのシステムへの不正アクセス・改ざん",
-                            "歌詞サイトや他のサービスからの、歌詞・データの転載"
+                            "歌詞サイトや他のサービスからの、歌詞・データの転載",
+                            "他人の絵の投稿（無断転載）"
                         )
                     ),
                     ImasProseBlock.Heading("サービスの変更・停止"),
@@ -164,7 +177,7 @@ fun TermsOfServiceScreen(onBack: () -> Unit) {
                     ),
                     ImasProseBlock.Heading("削除の求め・通報"),
                     ImasProseBlock.Paragraph(
-                        "掲載内容について権利者の方から削除のご依頼がある場合や、不適切な投稿を見つけた場合は、各歌詞の画面の「この歌詞を報告」または下記の連絡先からお知らせください。確認のうえ、速やかに非公開にします。"
+                        "掲載内容について権利者の方から削除のご依頼がある場合や、不適切な投稿を見つけた場合は、各歌詞の画面の「この歌詞を報告」、ファンアートの画面の「通報」、または下記の連絡先からお知らせください。確認のうえ、速やかに非公開にします。"
                     ),
                     ImasProseBlock.Heading("連絡先"),
                     ImasProseBlock.Paragraph(

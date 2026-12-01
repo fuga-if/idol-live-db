@@ -1,5 +1,9 @@
 package com.fugaif.imaslivedb.ui.songs
 
+import com.fugaif.imaslivedb.data.fanart.FanartScope
+import com.fugaif.imaslivedb.ui.fanart.FanartListTarget
+import com.fugaif.imaslivedb.ui.fanart.FanartSectionView
+import com.fugaif.imaslivedb.ui.fanart.rememberFanartSection
 import com.fugaif.imaslivedb.ui.designsystem.rememberProgressiveCount
 import com.fugaif.imaslivedb.data.lyrics.LyricsFeature
 import com.fugaif.imaslivedb.ui.components.singerLine
@@ -1173,6 +1177,12 @@ private fun CommunityTab(
     // 権限フラグは認証状態が変わった時だけコアへ問い合わせる。
     val canEditHere = remember(authState) { authState.showEditAffordance }
     val needsLogin = remember(authState) { authState.shouldPromptLogin }
+    // ファンアートの段はコミュニティタブの頭 (サーバにまだ無いときは出さない)。
+    val fanartTarget = state.song?.let { FanartListTarget(FanartScope.Song(it.id), "${it.title}のファンアート") }
+    val fanartSection = fanartTarget?.let { rememberFanartSection(it) }
+    if (fanartTarget != null && fanartSection != null && fanartSection.isVisible) {
+        FanartSectionView(fanartSection, fanartTarget, headerStyle = com.fugaif.imaslivedb.ui.designsystem.ImasSectionHeaderStyle.LARGE, modifier = Modifier.padding(top = DS.sp4))
+    }
     Column(
         modifier = Modifier.padding(horizontal = DS.sp5, vertical = DS.sp4),
         verticalArrangement = Arrangement.spacedBy(DS.sp5)

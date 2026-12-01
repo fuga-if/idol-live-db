@@ -229,6 +229,35 @@ sealed class NavRoutes(val route: String) {
         }
     }
 
+    /** ファンアートの一覧 (アイドル・曲・公演・作者で絞ったもの。iOS `DetailDestination.fanarts`)。値は Uri.encode して渡す。 */
+    data class FanartList(val kind: String, val value: String, val title: String) :
+        NavRoutes("fanart_list/{kind}/{value}/{title}") {
+        companion object {
+            const val ROUTE = "fanart_list/{kind}/{value}/{title}"
+            fun createRoute(kind: String, value: String, title: String) =
+                "fanart_list/${android.net.Uri.encode(kind)}/${android.net.Uri.encode(value)}/${android.net.Uri.encode(title)}"
+        }
+    }
+
+    /** ファンアート 1 枚 (iOS `DetailDestination.fanart`)。 */
+    data class FanartDetail(val fanartId: String) : NavRoutes("fanart_detail/{fanartId}") {
+        companion object {
+            const val ROUTE = "fanart_detail/{fanartId}"
+            fun createRoute(fanartId: String) = "fanart_detail/${android.net.Uri.encode(fanartId)}"
+        }
+    }
+
+    /** ファンアートの作者のページ (iOS `DetailDestination.fanartArtist`)。 */
+    data class FanartArtist(val artistId: String) : NavRoutes("fanart_artist/{artistId}") {
+        companion object {
+            const val ROUTE = "fanart_artist/{artistId}"
+            fun createRoute(artistId: String) = "fanart_artist/${android.net.Uri.encode(artistId)}"
+        }
+    }
+
+    /** 自分のファンアート (設定のアカウント・マイ投稿から)。 */
+    data object MyFanart : NavRoutes("my_fanart")
+
     /** ブランドの年表 (iOS BrandTimelineView)。 */
     data class BrandTimeline(val brandId: String) : NavRoutes("brand_timeline/{brandId}") {
         companion object {

@@ -1,5 +1,9 @@
 package com.fugaif.imaslivedb.ui.idols
 
+import com.fugaif.imaslivedb.data.fanart.FanartScope
+import com.fugaif.imaslivedb.ui.fanart.FanartListTarget
+import com.fugaif.imaslivedb.ui.fanart.FanartSectionView
+import com.fugaif.imaslivedb.ui.fanart.rememberFanartSection
 import com.fugaif.imaslivedb.ui.designsystem.rememberProgressiveCount
 import com.fugaif.imaslivedb.ui.designsystem.ImasFullScreenDialog
 import com.fugaif.imaslivedb.ui.components.singerLine
@@ -706,6 +710,10 @@ private fun ProfileBody(
         idol.description?.takeIf { it.isNotEmpty() }?.let { desc ->
             Text(desc, fontSize = 14.sp, color = DS.ink2, modifier = Modifier.padding(16.dp))
         }
+        // ファンアートの段 (サーバにまだ無いときは出さない)。
+        val fanartTarget = remember(idol.id) { FanartListTarget(FanartScope.Idol(idol.id), "${idol.name}のファンアート") }
+        val fanartSection = rememberFanartSection(fanartTarget)
+        if (fanartSection.isVisible) FanartSectionView(fanartSection, fanartTarget)
         // 見た目・話し方・呼び方はプロフィールの下の方 (項目・紹介文の後、ギャラリーの前) に置く
         // (iOS 0e842c9e、オーナー 2026-10-12 の指示と同じ並び)。
         Column(verticalArrangement = Arrangement.spacedBy(DS.Space.section / 2)) {

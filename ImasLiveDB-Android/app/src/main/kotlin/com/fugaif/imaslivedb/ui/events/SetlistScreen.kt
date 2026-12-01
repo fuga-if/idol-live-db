@@ -1,5 +1,9 @@
 package com.fugaif.imaslivedb.ui.events
 
+import com.fugaif.imaslivedb.data.fanart.FanartScope
+import com.fugaif.imaslivedb.ui.fanart.FanartListTarget
+import com.fugaif.imaslivedb.ui.fanart.FanartSectionView
+import com.fugaif.imaslivedb.ui.fanart.rememberFanartSection
 import androidx.compose.ui.platform.LocalContext
 import com.fugaif.imaslivedb.di.AppModule
 import com.fugaif.imaslivedb.ui.designsystem.ImasFullScreenDialog
@@ -183,6 +187,11 @@ fun SetlistScreen(
     viewModel: SetlistViewModel = viewModel(key = showId, factory = SetlistViewModel.factory(showId))
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    // 情報タブの「ファンアート」の段 (サーバにまだ無いときは出さない)。
+    val fanartTarget = remember(showId, uiState.show?.name) {
+        FanartListTarget(FanartScope.Show(showId), "${uiState.show?.name ?: "この公演"}のファンアート")
+    }
+    val fanartSection = rememberFanartSection(fanartTarget)
     val marks by viewModel.showMarks.collectAsState()
     val likes by viewModel.likes.collectAsState()
     val authState by viewModel.authState.collectAsState()
@@ -467,6 +476,9 @@ fun SetlistScreen(
                                     onFilteredShowsClick = onFilteredShowsClick
                                 )
                             }
+                        }
+                        if (fanartSection.isVisible) {
+                            item(key = "fanart") { FanartSectionView(fanartSection, fanartTarget) }
                         }
                         if (uiState.tickets.isNotEmpty()) {
                             item(key = "tickets") {
