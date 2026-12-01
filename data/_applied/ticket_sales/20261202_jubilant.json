@@ -1,0 +1,41 @@
+{
+ "title": "JubilanT のチケット受付 (プレミアム会員先行・アイナナアプリ最速先行・CD封入先行)",
+ "author": "claude (daily-data-crawl 2026-12-02)",
+ "ticket_sales": [
+  {
+   "event_id": "ev_jupiter_×_trigger_f@ntastic_visiblive_fes_jubilant",
+   "kind": "lottery",
+   "name": "アソビストアプレミアム会員先行",
+   "starts_at": "2026-12-01 21:30",
+   "ends_at": "2026-12-30 23:59",
+   "result_at": "2027-01-22 13:00",
+   "url": "https://asobiticket2.asobistore.jp/receptions/f3409f5c-711e-47dd-92cb-2663e9c31d00",
+   "note": "1公演4枚まで(複数公演申込可)。入金期間2027-01-22 13:00〜01-26 23:59。アソビストアプレミアム12か月会員のみ。",
+   "source_url": "https://idolmaster-official.jp/news/01_20477",
+   "sort_order": 1
+  },
+  {
+   "event_id": "ev_jupiter_×_trigger_f@ntastic_visiblive_fes_jubilant",
+   "kind": "lottery",
+   "name": "アイドリッシュセブン アプリ最速先行",
+   "starts_at": "2026-12-01 21:30",
+   "ends_at": "2026-12-30 23:59",
+   "result_at": "2027-01-22 13:00",
+   "url": "https://asobiticket2.asobistore.jp/receptions/7d2d72ba-8b76-4cf6-818b-30d409424dc6",
+   "note": "1公演4枚まで(複数公演申込可)。入金期間2027-01-22 13:00〜01-26 23:59。アプリ内で発行されるシリアルコードとアプリゲームIDが必要。",
+   "source_url": "https://idolmaster-official.jp/news/01_20477",
+   "sort_order": 2
+  },
+  {
+   "event_id": "ev_jupiter_×_trigger_f@ntastic_visiblive_fes_jubilant",
+   "kind": "lottery",
+   "name": "CD封入先行",
+   "starts_at": "2027-02-24 12:00",
+   "ends_at": "2027-03-22 23:59",
+   "result_at": "2027-04-03 13:00",
+   "note": "2027-02-24発売『Jupiter × TRIGGER F@NTASTIC VISIBLIVE FES \"JubilanT\" COLLABORATION SONG「Jubilant Refrain」』封入のシリアルで申込。1公演4枚まで。入金期間2027-04-03 13:00〜04-07 23:59。",
+   "source_url": "https://idolmaster-official.jp/news/01_20477",
+   "sort_order": 3
+  }
+ ]
+}
