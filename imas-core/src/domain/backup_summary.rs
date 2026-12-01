@@ -238,6 +238,9 @@ pub struct BackupExportInput {
     /// (キーごと出さない)。
     #[uniffi(default = "")]
     pub brand_roles_json: String,
+    /// 投票に添える属性 (保存の形 `voter_attributes_to_json`)。何も答えていなければキーごと出さない。
+    #[uniffi(default = "")]
+    pub voter_attributes_json: String,
 }
 
 /// 書き出し結果。`envelope_json` をそのままファイル/引き継ぎコードにすればよい。
@@ -298,6 +301,9 @@ pub struct BackupLocalState {
     /// はじめの案内を閉じた人の設定は何も言っていない)。
     #[uniffi(default = "")]
     pub brand_roles_json: String,
+    /// 端末の投票に添える属性 (保存の形のまま)。何か 1 つでも答えていれば取り込まない。
+    #[uniffi(default = "")]
+    pub voter_attributes_json: String,
 }
 
 /// envelope を検証して取り出したメタ情報 (取り込み前のプレビュー用)。
@@ -339,6 +345,8 @@ pub struct BackupImportPlan {
     pub card_meetings_to_insert: Vec<BackupCardMeetingRecord>,
     /// 端末に書く担当ブランドの設定 (空なら書かない)。
     pub brand_roles_json_to_restore: String,
+    /// 端末に書く投票に添える属性 (空なら書かない)。
+    pub voter_attributes_json_to_restore: String,
     pub added_marks: i64,
     pub added_votes: i64,
     pub added_personal_tags: i64,
@@ -695,6 +703,14 @@ fn build_payload_json(input: &BackupExportInput, dialect: BackupKindDialect) -> 
             String::new()
         };
 
+    // 投票に添える属性も何も答えていなければキーごと出さない。
+    let voter_attributes_field =
+        if crate::domain::poll_v2::voter_attributes_answered(&input.voter_attributes_json) {
+            format!(",\"voterAttributes\":{}", json_string_literal(&input.voter_attributes_json))
+        } else {
+            String::new()
+        };
+
     // プレイリストが無ければキーごと出さない (プレイリストを知らない版と同じ payload のまま)。
     let playlists_field = if input.playlists.is_empty() {
         String::new()
@@ -703,7 +719,7 @@ fn build_payload_json(input: &BackupExportInput, dialect: BackupKindDialect) -> 
     };
 
     format!(
-        "{{\"appVersion\":{}{},\"deviceId\":{},\"expenses\":[{}],\"exportedAt\":{}{},\"personalTags\":[{}],\"platform\":{}{},\"pollVotes\":[{}]{},\"schemaVersion\":{},\"userMarks\":[{}]}}",
+        "{{\"appVersion\":{}{},\"deviceId\":{},\"expenses\":[{}],\"exportedAt\":{}{},\"personalTags\":[{}],\"platform\":{}{},\"pollVotes\":[{}]{},\"schemaVersion\":{},\"userMarks\":[{}]{}}}",
         json_string_literal(&input.app_version),
         brand_roles_field,
         json_string_literal(&input.device_id),
@@ -717,6 +733,7 @@ fn build_payload_json(input: &BackupExportInput, dialect: BackupKindDialect) -> 
         producer_cards_field,
         BACKUP_SCHEMA_VERSION,
         marks,
+        voter_attributes_field,
     )
 }
 
@@ -762,6 +779,8 @@ struct ParsedBackup {
     my_producer_cards: Vec<BackupMyProducerCardRecord>,
     /// 担当ブランドの設定 (読めなければ空)。
     brand_roles_json: String,
+    /// 投票に添える属性 (読めなければ空)。
+    voter_attributes_json: String,
 }
 
 /// envelope を検証し、中身の件数とメタ情報だけを返す (書き込み前のプレビュー用)。
@@ -985,6 +1004,14 @@ pub fn plan_backup_import(
             parsed.brand_roles_json
         };
 
+    // 投票に添える属性も、端末でまだ何も答えていないときだけ入れる。
+    let voter_attributes_json_to_restore =
+        if crate::domain::poll_v2::voter_attributes_answered(&local.voter_attributes_json) {
+            String::new()
+        } else {
+            parsed.voter_attributes_json
+        };
+
     let added_marks = marks_to_insert.len() as i64;
     let added_personal_tags = personal_tags_to_insert.len() as i64;
     let added_votes: i64 = poll_votes_to_add
@@ -1007,6 +1034,7 @@ pub fn plan_backup_import(
         my_producer_cards_to_insert,
         card_meetings_to_insert,
         brand_roles_json_to_restore,
+        voter_attributes_json_to_restore,
         added_marks,
         added_votes,
         added_personal_tags,
@@ -1104,6 +1132,12 @@ fn parse_backup(envelope_json: &str) -> Result<ParsedBackup, BackupImportError> 
             .get("brandRoles")
             .and_then(|v| v.as_str())
             .filter(|j| crate::domain::brand_role::brand_roles_configured(j))
+            .map(str::to_string)
+            .unwrap_or_default(),
+        voter_attributes_json: payload
+            .get("voterAttributes")
+            .and_then(|v| v.as_str())
+            .filter(|j| crate::domain::poll_v2::voter_attributes_answered(j))
             .map(str::to_string)
             .unwrap_or_default(),
     })
@@ -1385,6 +1419,7 @@ mod tests {
             producer_cards: vec![],
             my_producer_cards: vec![],
             brand_roles_json: String::new(),
+            voter_attributes_json: String::new(),
         }
     }
 
@@ -1678,6 +1713,33 @@ mod tests {
     }
 
     /// 担当ブランドの設定を運ぶ。決めていなければキーを出さず、端末で決めていれば取り込まない。
+    #[test]
+    fn voter_attributes_round_trip_only_into_an_unanswered_device() {
+        let plain = build_backup_envelope(&export_input(), BackupKindDialect::Canonical);
+        assert!(!plain.payload_json.contains("voterAttributes"));
+
+        let mut input = export_input();
+        input.voter_attributes_json = r#"{"gender":"female","career_start_year":2018}"#.to_string();
+        let doc = build_backup_envelope(&input, BackupKindDialect::Canonical);
+        assert!(doc.payload_json.contains("voterAttributes"));
+        let plan = plan_backup_import(&doc.envelope_json, &BackupLocalState::default(), false, BackupKindDialect::Canonical)
+            .expect("読める");
+        assert_eq!(plan.voter_attributes_json_to_restore, input.voter_attributes_json);
+
+        // 端末で 1 つでも答えていれば戻さない。
+        let answered = BackupLocalState {
+            voter_attributes_json: r#"{"age":"20s"}"#.to_string(),
+            ..BackupLocalState::default()
+        };
+        let plan = plan_backup_import(&doc.envelope_json, &answered, false, BackupKindDialect::Canonical).expect("読める");
+        assert_eq!(plan.voter_attributes_json_to_restore, "");
+
+        // 何も答えていない (聞いただけ) の属性は運ばない。
+        input.voter_attributes_json = r#"{"prompted":true}"#.to_string();
+        let doc = build_backup_envelope(&input, BackupKindDialect::Canonical);
+        assert!(!doc.payload_json.contains("voterAttributes"));
+    }
+
     #[test]
     fn brand_roles_round_trip_only_into_an_unset_device() {
         let plain = build_backup_envelope(&export_input(), BackupKindDialect::Canonical);

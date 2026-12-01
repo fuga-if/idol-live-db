@@ -309,6 +309,12 @@ pub fn voter_attrs_payload(attrs: &VoterAttributes, main_brand_ids: &[String], c
     (!map.is_empty()).then(|| serde_json::Value::Object(map).to_string())
 }
 
+/// 保存の形の属性に 1 つでも答えがあるか (バックアップに載せる・取り込むの判定)。
+pub fn voter_attributes_answered(json: &str) -> bool {
+    let a = voter_attributes_from_json(json);
+    a.gender.is_some() || a.age.is_some() || a.career_start_year.is_some() || a.share_brands
+}
+
 const YEAR_SECONDS: i64 = 365 * 86_400;
 
 /// 年代の見直しを聞く時期か (年代を答えていて、確かめてから 365 日)。
