@@ -26,9 +26,7 @@ data class MyVotesUiState(
 class MyVotesViewModel(app: Application) : AndroidViewModel(app) {
 
     private val api = AppModule.from(app).communityApi
-    private val songRepo = AppModule.from(app).songRepository
-    private val idolRepo = AppModule.from(app).idolRepository
-    private val unitRepo = AppModule.from(app).unitRepository
+    private val resolver = PollCandidateResolver(AppModule.from(app))
     private val voteLog = AppModule.from(app).localPollVoteLog
 
     private val _uiState = MutableStateFlow(MyVotesUiState())
@@ -45,14 +43,9 @@ class MyVotesViewModel(app: Application) : AndroidViewModel(app) {
             }
             val entries = log.mapNotNull { (pollId, entityIds) ->
                 val detail = runCatching { api.pollDetail(pollId) }.getOrNull() ?: return@mapNotNull null
-                val choices = entityIds.sorted().map { id ->
-                    val label = when (detail.targetType) {
-                        "idol" -> idolRepo.fetchIdol(id)?.name ?: "(削除済み)"
-                        "unit" -> unitRepo.fetchUnit(id)?.displayName ?: "(削除済み)"
-                        else -> songRepo.fetchSong(id)?.title ?: "(削除済み)"
-                    }
-                    MyVoteChoice(id, label)
-                }
+                // 候補の名前は種類ごとに PollCandidateResolver で引く (ペア・ライブ・公演・披露も同じ道)。
+                val found = runCatching { resolver.resolve(entityIds.toList(), detail.target) }.getOrDefault(emptyMap())
+                val choices = entityIds.sorted().map { id -> MyVoteChoice(id, found[id]?.title ?: "(削除済み)") }
                 MyVoteEntry(detail, choices)
             }
             // 開催中→終了 の順、内部は締切新しい順。

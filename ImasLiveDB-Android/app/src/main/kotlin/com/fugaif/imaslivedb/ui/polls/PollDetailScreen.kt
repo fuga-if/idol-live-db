@@ -299,7 +299,7 @@ fun PollDetailScreen(
                             imprint = "主役 · ${kind?.let { pollTargetMeta(it.candidateTarget).imprint }.orEmpty()}",
                             name = subject.title,
                             onClick = subject.destination?.let { dest -> { onOpen(dest) } }
-                        ) { PollCandidateFace(subject, size = PollFaceSize.row) }
+                        ) { PollCandidateFace(subject, size = DS.Size.Face.row) }
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(detail.statusLabel, style = ImasTextRole.META.style, color = if (detail.isActive) DS.pick else DS.ink3)
@@ -518,7 +518,7 @@ private fun ResultBoard(
             rank = ranks[index].toInt(),
             title = c?.title ?: "(削除済み)",
             subtitle = "${entry.voteCount}票",
-            visual = { if (c != null) PollCandidateFace(c, size = if (index == 0) PollFaceSize.podiumFirst else PollFaceSize.podiumOther) },
+            visual = { if (c != null) PollCandidateFace(c, size = if (index == 0) DS.Size.Face.podiumFirst else DS.Size.Face.podium) },
             onClick = { c?.destination?.let(onOpen) }
         )
     }
@@ -649,7 +649,7 @@ private fun ForecastCandidateRow(
     val playback by AudioPreviewManager.playbackState.collectAsState()
     val isPreviewing = previewUrl != null && song != null && playback.isPlaying(song.id)
     val customLeading: (@Composable () -> Unit)? = when (candidate?.face) {
-        is PollFace.IdolFace, is PollFace.UnitFace, is PollFace.PairFace -> ({ PollCandidateFace(candidate, size = PollFaceSize.row) })
+        is PollFace.IdolFace, is PollFace.UnitFace, is PollFace.PairFace -> ({ PollCandidateFace(candidate, size = DS.Size.Face.row) })
         else -> null
     }
     ImasForecastRow(
@@ -767,7 +767,7 @@ private fun ResultRows(rows: List<PollSegmentRow>, state: PollDetailUiState, onO
                 brand = song?.brandId,
                 showsProportionLine = false,
                 showsChevron = open != null,
-                customLeading = if (candidate != null && song == null) ({ PollCandidateFace(candidate, size = PollFaceSize.row) }) else null,
+                customLeading = if (candidate != null && song == null) ({ PollCandidateFace(candidate, size = DS.Size.Face.row) }) else null,
                 onClick = open
             )
         }

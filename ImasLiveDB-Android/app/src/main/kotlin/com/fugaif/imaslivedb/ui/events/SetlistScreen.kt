@@ -183,6 +183,8 @@ fun SetlistScreen(
     viewModel: SetlistViewModel = viewModel(key = showId, factory = SetlistViewModel.factory(showId))
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    // 「この公演の披露で投票を作る」(主役 = この公演・種類 = 披露・候補 = セトリで歌った曲)。
+    var showPollCreate by remember { mutableStateOf(false) }
     val marks by viewModel.showMarks.collectAsState()
     val likes by viewModel.likes.collectAsState()
     val authState by viewModel.authState.collectAsState()
@@ -290,6 +292,12 @@ fun SetlistScreen(
                                 text = { Text("セトリを編集") },
                                 leadingIcon = { Icon(Icons.Filled.Edit, null) },
                                 onClick = { menuOpen = false; startEdit() }
+                            )
+                        }
+                        if (isSignedIn && uiState.show != null) {
+                            DropdownMenuItem(
+                                text = { Text("この公演の披露で投票を作る") },
+                                onClick = { menuOpen = false; showPollCreate = true }
                             )
                         }
                         DropdownMenuItem(
@@ -498,6 +506,15 @@ fun SetlistScreen(
         CommunityLoginPromptDialog(
             message = "セトリの編集や 👍 での投票にはログインが必要です。",
             onDismiss = viewModel::dismissLoginPrompt
+        )
+    }
+
+    if (showPollCreate) {
+        com.fugaif.imaslivedb.ui.polls.PollCreateSheet(
+            onDismiss = { showPollCreate = false },
+            onCreated = {},
+            initialSubject = com.fugaif.imaslivedb.data.community.CommunityApi.PollSubject(uniffi.imas_core.PollSubjectKind.SHOW, showId),
+            initialTarget = uniffi.imas_core.PollCardTarget.PERFORMANCE
         )
     }
 

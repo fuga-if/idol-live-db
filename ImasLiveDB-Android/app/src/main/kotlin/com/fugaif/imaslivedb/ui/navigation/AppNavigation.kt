@@ -921,7 +921,8 @@ private fun NavGraphBuilder.detailRoutes(navController: NavHostController) {
             onFilteredEventsClick = { kind, value ->
                 navController.navigate(NavRoutes.FilteredEvents.createRoute(kind, value))
             },
-            onCostumeClick = { navController.navigate(NavRoutes.CostumeShows.createRoute(it)) }
+            onCostumeClick = { navController.navigate(NavRoutes.CostumeShows.createRoute(it)) },
+            onPollClick = { navController.navigate(NavRoutes.PollDetail.createRoute(it)) }
         )
     }
     composable(NavRoutes.CostumeShows.ROUTE) { backStackEntry ->
@@ -1011,7 +1012,20 @@ private fun NavGraphBuilder.detailRoutes(navController: NavHostController) {
     }
     composable(NavRoutes.PollDetail.ROUTE) { backStackEntry ->
         val pollId = backStackEntry.arguments?.getString("pollId") ?: return@composable
-        PollDetailScreen(pollId = pollId, onBack = { navController.popBackStack() })
+        PollDetailScreen(
+            pollId = pollId,
+            onBack = { navController.popBackStack() },
+            onOpen = { dest ->
+                val route = when (dest) {
+                    is com.fugaif.imaslivedb.ui.polls.PollDestination.Idol -> NavRoutes.IdolDetail.createRoute(dest.id)
+                    is com.fugaif.imaslivedb.ui.polls.PollDestination.Unit -> NavRoutes.UnitDetail.createRoute(dest.id)
+                    is com.fugaif.imaslivedb.ui.polls.PollDestination.Song -> NavRoutes.SongDetail.createRoute(dest.id)
+                    is com.fugaif.imaslivedb.ui.polls.PollDestination.Event -> NavRoutes.EventDetail.createRoute(dest.id)
+                    is com.fugaif.imaslivedb.ui.polls.PollDestination.Show -> NavRoutes.Setlist.createRoute(dest.id)
+                }
+                navController.navigate(route)
+            }
+        )
     }
     composable(NavRoutes.IdolTagDetail.ROUTE) { backStackEntry ->
         val tagId = backStackEntry.arguments?.getString("tagId") ?: return@composable

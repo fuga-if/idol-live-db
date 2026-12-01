@@ -1179,6 +1179,10 @@ private fun CommunityTab(
     ) {
         state.song?.let { song ->
             com.fugaif.imaslivedb.ui.polls.PollAchievementBadges(entityId = song.id, onOpenPoll = onPollClick)
+            com.fugaif.imaslivedb.ui.polls.PollSubjectSection(
+                subjects = listOf(com.fugaif.imaslivedb.data.community.CommunityApi.PollSubject(uniffi.imas_core.PollSubjectKind.SONG, song.id)),
+                onOpenPoll = onPollClick
+            )
         }
         // shouldPromptLogin は BAN 済みを「無反応」に倒す (iOS の .ignore と同じ)。
         // ImasSignInPrompt 自身の isSignedIn チェックはこのゲートの内側でだけ働く。

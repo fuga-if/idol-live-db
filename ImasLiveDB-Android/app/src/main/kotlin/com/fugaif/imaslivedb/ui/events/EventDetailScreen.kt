@@ -137,6 +137,8 @@ fun EventDetailScreen(
     onFilteredEventsClick: (String, String) -> Unit = { _, _ -> },
     /** 情報タブの衣装行から、その衣装の着用公演一覧へ (引数は costume id)。 */
     onCostumeClick: (String) -> Unit = {},
+    /** 「このお題」の行から、お題の詳細へ。 */
+    onPollClick: (String) -> Unit = {},
     viewModel: EventDetailViewModel = viewModel(key = eventId)
 ) {
     val context = LocalContext.current
@@ -172,6 +174,9 @@ fun EventDetailScreen(
     var showCreate by remember { mutableStateOf(false) }
     var editingShow by remember { mutableStateOf<Show?>(null) }
     var historyShow by remember { mutableStateOf<Show?>(null) }
+    // 「この公演の披露で投票を作る」の公演。
+    var pollCreateShow by remember { mutableStateOf<Show?>(null) }
+    val pollSignedIn by AppModule.from(context).authService.state.collectAsState()
     var showLoginPrompt by remember { mutableStateOf(false) }
     val authState by AppModule.from(context).authService.state.collectAsState()
     // 権限フラグは認証状態が変わった時だけコアへ問い合わせる (詳細は data/auth/EditPermission.kt)。
@@ -277,14 +282,24 @@ fun EventDetailScreen(
                             canEdit = canEditHere,
                             onEditShow = { show -> startEdit { editingShow = show } },
                             onShowHistory = { show -> historyShow = show },
+                            onCreatePoll = if (pollSignedIn.isSignedIn) ({ show -> pollCreateShow = show }) else null,
                             onAttendanceChange = { scope.launch { reloadAttendance() } }
                         )
                         1 -> castSection(uiState, seed, brand, onIdolClick)
-                        else -> infoSection(uiState, seed, brand, brandId, onFilteredEventsClick, onCostumeClick)
+                        else -> infoSection(uiState, seed, brand, brandId, onFilteredEventsClick, onCostumeClick, eventId, onPollClick)
                     }
                 }
             }
         }
+    }
+
+    pollCreateShow?.let { show ->
+        com.fugaif.imaslivedb.ui.polls.PollCreateSheet(
+            onDismiss = { pollCreateShow = null },
+            onCreated = {},
+            initialSubject = com.fugaif.imaslivedb.data.community.CommunityApi.PollSubject(uniffi.imas_core.PollSubjectKind.SHOW, show.id),
+            initialTarget = uniffi.imas_core.PollCardTarget.PERFORMANCE
+        )
     }
 
     if (showAttendanceSheet) {
@@ -419,6 +434,7 @@ private fun LazyListScope.showsSection(
     canEdit: Boolean,
     onEditShow: (Show) -> Unit,
     onShowHistory: (Show) -> Unit,
+    onCreatePoll: ((Show) -> Unit)?,
     onAttendanceChange: () -> Unit
 ) {
     item { ImasSectionHeader(title = "公演", count = "${state.shows.size} 公演 → セトリへ", tight = true) }
@@ -439,6 +455,7 @@ private fun LazyListScope.showsSection(
                     canEdit = canEdit,
                     onEdit = { onEditShow(show) },
                     onHistory = { onShowHistory(show) },
+                    onCreatePoll = onCreatePoll?.let { f -> { f(show) } },
                     onClick = { onShowClick(show.id) }
                 )
             }
@@ -455,6 +472,7 @@ private fun ShowRow(
     canEdit: Boolean,
     onEdit: () -> Unit,
     onHistory: () -> Unit,
+    onCreatePoll: (() -> Unit)?,
     onClick: () -> Unit
 ) {
     // 公演そのものの編集はセトリ画面ではなくこの行から入る (セトリ画面は別担当)。
@@ -484,6 +502,12 @@ private fun ShowRow(
                     DropdownMenuItem(
                         text = { Text("公演を編集") },
                         onClick = { menuOpen = false; onEdit() }
+                    )
+                }
+                if (onCreatePoll != null) {
+                    DropdownMenuItem(
+                        text = { Text("この公演の披露で投票を作る") },
+                        onClick = { menuOpen = false; onCreatePoll() }
                     )
                 }
                 DropdownMenuItem(
@@ -689,13 +713,23 @@ private fun LazyListScope.infoSection(
     brand: String?,
     brandId: String?,
     onFilteredEventsClick: (String, String) -> Unit,
-    onCostumeClick: (String) -> Unit
+    onCostumeClick: (String) -> Unit,
+    eventId: String,
+    onPollClick: (String) -> Unit
 ) {
     state.stats?.let { stats ->
         item { StatsGrid(stats, seed, brand) }
     }
     if (state.ticketSales.isNotEmpty() || safeHttp(state.ticketUrl) != null || state.isFutureEvent) {
         item { TicketInfoSection(state, seed, brand) }
+    }
+    // このライブ (と各公演) が主役のみんなの投票。
+    item(key = "polls") {
+        com.fugaif.imaslivedb.ui.polls.PollSubjectSection(
+            subjects = listOf(com.fugaif.imaslivedb.data.community.CommunityApi.PollSubject(uniffi.imas_core.PollSubjectKind.EVENT, eventId)) +
+                state.shows.map { com.fugaif.imaslivedb.data.community.CommunityApi.PollSubject(uniffi.imas_core.PollSubjectKind.SHOW, it.id) },
+            onOpenPoll = onPollClick
+        )
     }
     // 衣装。行は衣装単位で、押すとイベントをまたいだ着用公演へ。
     state.costumes?.let { costumes ->

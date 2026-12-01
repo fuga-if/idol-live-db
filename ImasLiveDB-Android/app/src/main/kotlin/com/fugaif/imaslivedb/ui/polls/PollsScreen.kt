@@ -270,7 +270,7 @@ fun PollRow(
     val leading: ImasRowLeading = when (val f = face?.face) {
         null -> ImasRowLeading.Icon(pollTargetIcon(poll.target), tone = ImasIconTileTone.THEMED, seed = poll.targetType)
         is PollFace.SongFace -> ImasRowLeading.Artwork(f.song.title, brand = f.song.brandId, imageUrl = f.song.artworkUrl)
-        else -> ImasRowLeading.Custom(width = PollFaceSize.listRow) { PollCandidateFace(face, size = PollFaceSize.listRow) }
+        else -> ImasRowLeading.Custom(width = DS.Size.Face.row) { PollCandidateFace(face, size = DS.Size.Face.row) }
     }
     ImasRow(
         title = poll.title,

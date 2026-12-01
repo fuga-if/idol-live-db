@@ -21,25 +21,13 @@ import com.fugaif.imaslivedb.ui.designsystem.ImasIconTile
 import com.fugaif.imaslivedb.ui.designsystem.ImasIconTileSize
 import com.fugaif.imaslivedb.ui.designsystem.ImasIconTileTone
 import com.fugaif.imaslivedb.ui.designsystem.ImasPairAvatar
-import com.fugaif.imaslivedb.ui.designsystem.ImasRowDensity
+import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.designsystem.ImasUnitFace
 import com.fugaif.imaslivedb.ui.theme.AppPreferences
 import uniffi.imas_core.PollCardTarget
 import uniffi.imas_core.PollSubjectKind
 import uniffi.imas_core.pollPairMembers
 import uniffi.imas_core.pollPerformanceParts
-
-/** 候補の顔の大きさ (DS の行の顔の段から。数字を画面に書かない)。 */
-object PollFaceSize {
-    /** 行・名札の顔。 */
-    val row: Dp = ImasRowDensity.REGULAR.avatarSize
-    /** 一覧の行の顔 (ジャケと並ぶ)。 */
-    val listRow: Dp = ImasRowDensity.REGULAR.artworkSize
-    /** 表彰台の 1 位。 */
-    val podiumFirst: Dp = row * 1.8f
-    /** 表彰台の 2・3 位。 */
-    val podiumOther: Dp = row * 1.3f
-}
 
 /** 候補の顔の材料 (iOS `PollCandidate.Face`)。 */
 sealed interface PollFace {
@@ -221,7 +209,7 @@ class PollCandidateResolver(private val module: AppModule) {
  * 曲・披露はジャケ、ライブ・公演は記号のタイル。
  */
 @Composable
-fun PollCandidateFace(candidate: PollCandidate, modifier: Modifier = Modifier, size: Dp = PollFaceSize.row) {
+fun PollCandidateFace(candidate: PollCandidate, modifier: Modifier = Modifier, size: Dp = DS.Size.Face.row) {
     when (val face = candidate.face) {
         is PollFace.SongFace -> SongArtwork(face.song, modifier, size)
         is PollFace.PerformanceFace -> SongArtwork(face.song, modifier, size)

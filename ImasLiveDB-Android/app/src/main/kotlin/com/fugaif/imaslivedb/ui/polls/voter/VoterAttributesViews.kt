@@ -56,7 +56,7 @@ fun VoterAttributesFields(attributes: VoterAttributes, onChange: (VoterAttribute
     ImasListSection(
         "あなたについて",
         footer = if (ageOnly) "年代は 1 年に 1 度だけ確かめます。"
-        else "どれも答えなくて投票できます。締切のあとに「女性P の 1 位」「P歴 10 年以上の 1 位」のように分けた結果が出ます。10 人に満たない区分は出しません。"
+        else "どれも答えなくても投票できます。締切のあとに「女性P の 1 位」「P歴 10 年以上の 1 位」のように分けた結果が出ます。10 人に満たない区分は出しません。"
     ) {
         if (!ageOnly) {
             ImasMenuRow(

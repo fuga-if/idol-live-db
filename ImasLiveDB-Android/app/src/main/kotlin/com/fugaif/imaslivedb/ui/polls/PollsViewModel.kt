@@ -68,13 +68,13 @@ data class PollsUiState(
 class PollsViewModel internal constructor(
     app: Application,
     private val api: CommunityApi,
-    /** (種別, ID) → 表示名。端末の DB で引く (通信しない)。 */
-    private val entityName: suspend (String, String) -> String,
     /** 担当のお題を引く keys (`idol:ID` / `unit:ID`、20 個まで)。 */
-    private val pickSubjectKeys: suspend () -> List<String> = { emptyList() }
+    private val pickSubjectKeys: suspend () -> List<String> = { emptyList() },
+    /** (種別, ID) → 表示名。端末の DB で引く (通信しない)。 */
+    private val entityName: suspend (String, String) -> String
 ) : AndroidViewModel(app) {
 
-    constructor(app: Application) : this(app, AppModule.from(app).communityApi, localNameResolver(app), pickKeysResolver(app))
+    constructor(app: Application) : this(app, AppModule.from(app).communityApi, pickKeysResolver(app), localNameResolver(app))
 
     private val _uiState = MutableStateFlow(PollsUiState())
     val uiState: StateFlow<PollsUiState> = _uiState.asStateFlow()
