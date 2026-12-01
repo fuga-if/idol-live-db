@@ -11,8 +11,9 @@
 // ⚠️ 投票した人・お題を作った人は出さない。お題名は埋め込みの title (Markdown を解釈しない) にだけ入れ、
 //    メンションは allowed_mentions で止める。
 
-import { link, lookupNames } from "./discord_digest";
+import { link, lookupNames, md } from "./discord_digest";
 import type { Env } from "./env";
+import { readPollSegments } from "./poll_segments";
 
 const WEB_BASE = "https://idollivedb.fugaapp.site";
 const DISCORD_API = "https://discord.com/api/v10";
@@ -38,9 +39,59 @@ interface Entry {
   vote_count: number;
 }
 
-function entityUrl(targetType: string, id: string): string {
-  const path = targetType === "idol" ? "idols" : targetType === "unit" ? "units" : "songs";
-  return `${WEB_BASE}/${path}/${encodeURIComponent(id)}/`;
+/** 候補の id から CloudKit で名前を引く id を取り出す (pair は 2 人、performance は曲と公演)。 */
+function lookupIds(targetType: string, id: string): string[] {
+  if (targetType === "pair") return id.split("|");
+  if (targetType === "performance") {
+    const [showId, songId] = id.split("|");
+    return [songId, showId].filter((x) => x);
+  }
+  return [id];
+}
+
+type Names = Awaited<ReturnType<typeof lookupNames>>;
+
+/** 表示名。pair は「A × B」、performance は「曲名 (公演名)」。 */
+function entityName(targetType: string, id: string, info: Names): string {
+  const nameOf = (x: string) => info.get(x)?.name ?? x;
+  if (targetType === "pair") return id.split("|").map(nameOf).join(" × ");
+  if (targetType === "performance") {
+    const [showId, songId] = id.split("|");
+    return `${nameOf(songId ?? id)} (${nameOf(showId ?? id)})`;
+  }
+  return nameOf(id);
+}
+
+/** Web のページ。show は属するライブが分からないので無し。 */
+function entityUrl(targetType: string, id: string): string | null {
+  const enc = encodeURIComponent;
+  switch (targetType) {
+    case "idol": return `${WEB_BASE}/idols/${enc(id)}/`;
+    case "unit": return `${WEB_BASE}/units/${enc(id)}/`;
+    case "pair": return `${WEB_BASE}/idols/${enc(id.split("|")[0])}/`;
+    case "performance": return `${WEB_BASE}/songs/${enc(id.split("|")[1] ?? id)}/`;
+    case "event": return `${WEB_BASE}/events/${enc(id)}/`;
+    case "show": return null;
+    default: return `${WEB_BASE}/songs/${enc(id)}/`;
+  }
+}
+
+/** サムネ。unit / pair は Web の判子画像、曲と披露は曲のジャケ、そのほかは CloudKit の画像。 */
+function entityThumb(targetType: string, id: string, info: Names): string | undefined {
+  const enc = encodeURIComponent;
+  if (targetType === "unit") return `${WEB_BASE}/emblems/units/${enc(id)}.png`;
+  if (targetType === "pair") {
+    const [a, b] = id.split("|");
+    return `${WEB_BASE}/emblems/pairs/${enc(a)}__${enc(b ?? "")}.png`;
+  }
+  if (targetType === "performance") return info.get(id.split("|")[1] ?? "")?.artworkUrl;
+  return info.get(id)?.artworkUrl;
+}
+
+function entityLabel(targetType: string, id: string, info: Names): string {
+  const name = entityName(targetType, id, info);
+  const url = entityUrl(targetType, id);
+  return url ? link(name, url) : md(name);
 }
 
 /** 投稿したメッセージをアナウンスチャンネルで公開する。失敗しても投げない。 */
@@ -98,7 +149,37 @@ export async function postPollResults(env: PollEnv): Promise<void> {
   );
   const entriesOf = polls.map((_, i) => (entryResults[i].results ?? []) as Entry[]);
 
-  const info = await lookupNames(env, [...new Set(entriesOf.flat().map((e) => e.entity_id))]);
+  // 担当別の 1 位 (axis brand で伏せていない区分の先頭)。票があるお題だけ集計する。
+  const brandWinners = polls.map(() => [] as Array<{ brand: string; entity_id: string }>);
+  for (let i = 0; i < polls.length; i++) {
+    if (entriesOf[i].length === 0) continue;
+    try {
+      const segs = await readPollSegments(env.DB, polls[i].id);
+      const brandAxis = segs.axes.find((a) => a.axis === "brand");
+      for (const seg of brandAxis?.segments ?? []) {
+        if (!seg.hidden && seg.entries[0]) brandWinners[i].push({ brand: seg.segment, entity_id: seg.entries[0].entity_id });
+      }
+    } catch {
+      // 集計できなくても結果は出す。
+    }
+  }
+  const brandIds = [...new Set(brandWinners.flat().map((w) => w.brand))];
+  const brandNames = new Map<string, string>();
+  if (brandIds.length > 0) {
+    const { results } = await env.DB.prepare(
+      `SELECT id, short_name FROM brands WHERE id IN (${brandIds.map(() => "?").join(",")})`
+    )
+      .bind(...brandIds)
+      .all<{ id: string; short_name: string }>();
+    for (const r of results ?? []) brandNames.set(r.id, r.short_name);
+  }
+
+  const info = await lookupNames(env, [
+    ...new Set([
+      ...entriesOf.flatMap((es, i) => es.flatMap((e) => lookupIds(polls[i].target_type, e.entity_id))),
+      ...brandWinners.flatMap((ws, i) => ws.flatMap((w) => lookupIds(polls[i].target_type, w.entity_id))),
+    ]),
+  ]);
 
   let advanceTo: number | null = null;
   for (let i = 0; i < polls.length; i++) {
@@ -109,11 +190,13 @@ export async function postPollResults(env: PollEnv): Promise<void> {
       const total = Number((totals[i].results?.[0] as { total?: number } | undefined)?.total ?? 0);
       const ranking = entries
         .map((e, rank) => {
-          const name = info.get(e.entity_id)?.name ?? e.entity_id;
-          return `${MEDALS[rank]} ${link(name, entityUrl(poll.target_type, e.entity_id))}　${e.vote_count}票`;
+          return `${MEDALS[rank]} ${entityLabel(poll.target_type, e.entity_id, info)}　${e.vote_count}票`;
         })
         .join("\n");
-      const winnerArt = info.get(entries[0].entity_id)?.artworkUrl;
+      const byBrand = brandWinners[i]
+        .map((w) => `${md(brandNames.get(w.brand) ?? w.brand)}P: ${entityLabel(poll.target_type, w.entity_id, info)}`)
+        .join("\n");
+      const winnerArt = entityThumb(poll.target_type, entries[0].entity_id, info);
       const res = await fetch(`${DISCORD_API}/channels/${channelId}/messages`, {
         method: "POST",
         headers: { Authorization: `Bot ${env.DISCORD_BOT_TOKEN}`, "Content-Type": "application/json" },
@@ -123,7 +206,7 @@ export async function postPollResults(env: PollEnv): Promise<void> {
             {
               title: `🗳️ 「${poll.title}」の結果`.slice(0, 256),
               url: `${WEB_BASE}/polls/`,
-              description: `${ranking}\n\n合計 ${total}票`,
+              description: `${ranking}\n\n合計 ${total}票${byBrand ? `\n\n担当別の 1 位\n${byBrand}` : ""}`,
               color: RESULT_COLOR,
               ...(winnerArt ? { thumbnail: { url: winnerArt } } : {}),
             },

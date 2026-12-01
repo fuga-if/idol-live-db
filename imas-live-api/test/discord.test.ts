@@ -503,6 +503,43 @@ describe("#投票結果 (5 分 cron)", () => {
     // 出し終わったので、次の回は何も出さない。
     await runScheduled(cron, pollEnv());
   });
+
+  it("新しい種類は名前・リンク・サムネを種類ごとに作り、担当別の 1 位を末尾に並べる", async () => {
+    await insertUser(UID);
+    await runScheduled(cron, pollEnv());
+    await exec("UPDATE discord_digest_cursors SET last_rowid = CAST(strftime('%s', 'now', '-1 hour') AS INTEGER) WHERE source = 'poll_results'");
+    await exec("INSERT INTO brands (id, name, short_name, sort_order) VALUES ('283', '283プロ', 'シャニ', 1), ('765', '765プロ', 'ミリオン', 2)");
+    await exec(
+      `INSERT INTO polls (id, title, target_type, created_by, ends_at) VALUES
+       ('pr', '推しペア', 'pair', ?, datetime('now', '-10 minutes'))`,
+      UID
+    );
+    await exec("INSERT INTO poll_entries (poll_id, entity_id, vote_count, first_voted_at) VALUES ('pr', 'a|b', 12, '2026-01-01'), ('pr', 'a|c', 2, '2026-01-01')");
+    // 283 の 10 人は a|b、765 の 3 人 (10 人未満) は a|c。
+    for (let i = 0; i < 10; i++) {
+      await exec("INSERT INTO poll_votes (poll_id, entity_id, user_id, voter_brands) VALUES ('pr', 'a|b', ?, '[\"283\"]')", `u${i}`);
+    }
+    for (let i = 0; i < 3; i++) {
+      await exec("INSERT INTO poll_votes (poll_id, entity_id, user_id, voter_brands) VALUES ('pr', 'a|c', ?, '[\"765\"]')", `v${i}`);
+    }
+    fetchMock.get(DISCORD).intercept({ path: `/api/v10/channels/${CHANNEL}/messages`, method: "POST" }).reply(200, {});
+    let posted: any = null;
+    fetchMock.get(DISCORD).intercept({ path: `/api/v10/channels/${RESULTS}/messages`, method: "POST" })
+      .reply(200, (opts) => {
+        posted = JSON.parse(String(opts.body));
+        return { id: "m2" };
+      });
+    fetchMock.get(DISCORD).intercept({ path: `/api/v10/channels/${RESULTS}/messages/m2/crosspost`, method: "POST" }).reply(200, {});
+    await runScheduled(cron, pollEnv());
+
+    const e = posted.embeds[0];
+    expect(e.description).toBe(
+      "🥇 [a × b](<https://idollivedb.fugaapp.site/idols/a/>)　12票\n" +
+        "🥈 [a × c](<https://idollivedb.fugaapp.site/idols/a/>)　2票\n\n合計 14票" +
+        "\n\n担当別の 1 位\nシャニP: [a × b](<https://idollivedb.fugaapp.site/idols/a/>)"
+    );
+    expect(e.thumbnail.url).toBe("https://idollivedb.fugaapp.site/emblems/pairs/a__b.png");
+  });
 });
 
 
