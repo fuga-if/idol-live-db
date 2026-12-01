@@ -5,6 +5,15 @@ struct TagDetailView: View {
     let tagId: String
     let tagName: String
 
+    @State private var tab: TagDetailTab = .article
+    @State private var article: ArticleModel
+
+    init(tagId: String, tagName: String) {
+        self.tagId = tagId
+        self.tagName = tagName
+        _article = State(initialValue: ArticleModel(target: ArticleTarget(targetType: "song_tag", targetId: tagId)))
+    }
+
     @State private var detail: TagDetailResponse?
     @State private var isLoading = true
     @State private var showEditSheet = false
@@ -50,7 +59,16 @@ struct TagDetailView: View {
                 }
 
                 // 付いた曲セクション
-                if !detail.songs.isEmpty {
+                Section {
+                    ImasSegmented(options: TagDetailTab.allCases, selection: $tab) {
+                        $0.label(ranking: "付いた曲 \(detail.songs.count)")
+                    }
+                    .listRowBackground(Color.clear)
+                }
+
+                if tab == .article {
+                    ArticleSections(model: article, title: detail.tag.name, navigate: { nextDestination = $0 })
+                } else if !detail.songs.isEmpty {
                     // 「このタグが一番多く付いた曲」ランキング (票数降順)。順位バッジ + 票数。
                     ImasListSection("「\(detail.tag.name)」な曲ランキング（\(detail.songs.count)曲）") {
                         ForEach(Array(detail.songs.enumerated()), id: \.element.id) { idx, entry in
@@ -126,6 +144,7 @@ struct TagDetailView: View {
             }
         }
         .task { await loadDetail() }
+        .task { await article.load() }
         .trackScreen("tag_detail")
     }
 

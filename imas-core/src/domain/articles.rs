@@ -84,6 +84,11 @@ pub fn article_template(target_type: &str) -> String {
     s
 }
 
+/// 言葉のページの id (言葉をそろえた形)。ページにできない言葉 (空・40 字超・改行や [ ] 入り) は None。
+pub fn article_term_id(word: &str) -> Option<String> {
+    imas_article::term_id(word)
+}
+
 /// 今の版が AI の最初の版のままのとき、記事の頭に出す案内。
 pub fn article_initial_ai_notice() -> String {
     "この記事は AI が書いた最初の版のままです。間違いや足りないところがあれば、編集して直してください。".into()

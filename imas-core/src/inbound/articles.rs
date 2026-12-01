@@ -92,3 +92,9 @@ pub fn article_markdown_from_editor_json(json: String) -> String {
 pub fn article_diff(old_markdown: String, new_markdown: String) -> Vec<ArticleDiffLine> {
     articles::article_diff(&old_markdown, &new_markdown)
 }
+
+/// 言葉のページの id (言葉をそろえた形)。ページにできない言葉は None。
+#[uniffi::export]
+pub fn article_term_id(word: String) -> Option<String> {
+    articles::article_term_id(&word)
+}

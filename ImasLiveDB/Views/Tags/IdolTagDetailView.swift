@@ -7,6 +7,15 @@ struct IdolTagDetailView: View {
     let tagId: String
     let tagName: String
 
+    @State private var tab: TagDetailTab = .article
+    @State private var article: ArticleModel
+
+    init(tagId: String, tagName: String) {
+        self.tagId = tagId
+        self.tagName = tagName
+        _article = State(initialValue: ArticleModel(target: ArticleTarget(targetType: "idol_tag", targetId: tagId)))
+    }
+
     @State private var detail: IdolTagDetailResponse?
     @State private var isLoading = true
     @State private var showEditSheet = false
@@ -50,7 +59,16 @@ struct IdolTagDetailView: View {
                     }
                 }
 
-                if !detail.idols.isEmpty {
+                Section {
+                    ImasSegmented(options: TagDetailTab.allCases, selection: $tab) {
+                        $0.label(ranking: "付いたアイドル \(detail.idols.count)")
+                    }
+                    .listRowBackground(Color.clear)
+                }
+
+                if tab == .article {
+                    ArticleSections(model: article, title: detail.tag.name, navigate: { nextDestination = $0 })
+                } else if !detail.idols.isEmpty {
                     ImasListSection("「\(detail.tag.name)」なアイドルランキング（\(detail.idols.count)人）") {
                         ForEach(Array(detail.idols.enumerated()), id: \.element.id) { idx, entry in
                             idolRankRow(entry: entry, rank: idx + 1)
@@ -125,6 +143,7 @@ struct IdolTagDetailView: View {
             }
         }
         .task { await loadDetail() }
+        .task { await article.load() }
         .trackScreen("idol_tag_detail")
     }
 

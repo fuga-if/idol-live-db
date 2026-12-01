@@ -10,6 +10,8 @@ struct TagListView: View {
     @State private var vm = TagListViewModel()
     @State private var selectedCategory = ""
     @State private var selectedSort = "popular"
+    @Environment(AppDatabase.self) private var database
+    @State private var showsGlossary = false
     @State private var showCreateSheet = false
     @State private var showFilterSheet = false
     /// 一覧の名前絞り込み。タグは全件 (limit 1000) を取得済みなのでクライアント側で絞る。
@@ -87,6 +89,10 @@ struct TagListView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     HStack(spacing: DS.sp3) {
+                        ImasToolbarButton(systemImage: "text.book.closed", label: "用語辞典") {
+                            AppAnalytics.tap("tag_list.glossary")
+                            showsGlossary = true
+                        }
                         FilterBarButton(activeCount: activeFilterCount) {
                             showFilterSheet = true
                         }
@@ -115,6 +121,10 @@ struct TagListView: View {
                 case let .detail(id, name):
                     TagDetailView(tagId: id, tagName: name)
                 }
+            }
+            .sheet(isPresented: $showsGlossary) {
+                DetailSheetView(destination: .glossaryIndex)
+                    .environment(database)
             }
             .sheet(isPresented: $showCreateSheet) {
                 TagCreateSheet(onCreated: { newTag in

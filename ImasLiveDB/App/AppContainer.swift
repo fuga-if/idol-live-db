@@ -110,6 +110,9 @@ final class AppContainer: Sendable {
     /// お題のひとこと (公開コメント) の実装 (Worker D1 API)。
     let pollCommenting: any PollCommenting = CommunityAPI.shared
 
+    /// 記事 (用語辞典) の実装 (Worker D1 API)。
+    let articleSending: any ArticleSending = CommunityAPI.shared
+
     /// コミュニティタグ (曲/アイドル/ユニット) の読み取り実装 (Worker D1 集計 API)。
     let communityTagReading: any CommunityTagReading = CommunityAPI.shared
 

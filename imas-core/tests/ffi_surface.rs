@@ -43,6 +43,7 @@ macro_rules! declare_and_call_checksums {
 declare_and_call_checksums! {
     uniffi_imas_core_checksum_constructor_snapshotstore_new,
     uniffi_imas_core_checksum_constructor_textsearchcatalog_new,
+    uniffi_imas_core_checksum_func_article_term_id,
     uniffi_imas_core_checksum_func_article_editor_json,
     uniffi_imas_core_checksum_func_article_markdown_from_editor_json,
     uniffi_imas_core_checksum_func_article_diff,

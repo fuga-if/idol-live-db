@@ -696,3 +696,23 @@ extension CommunityAPI: PollCommenting {
         }
     }
 }
+
+/// 記事 (Domain の口 `ArticleSending`)。中身はコアが組んだ要求をそのまま送る。
+extension CommunityAPI: ArticleSending {
+    func send(_ request: ArticleRequest) async throws -> String {
+        do {
+            let data = try await APIClient.shared.requestKeepingRejection(
+                request.method, path: request.path,
+                queryItems: request.query.isEmpty ? nil : request.query.map { URLQueryItem(name: $0.name, value: $0.value) },
+                jsonBody: request.jsonBody, authorized: request.authorized
+            )
+            return String(decoding: data, as: UTF8.self)
+        } catch let rejection as APIRejection {
+            throw ArticleFailure(status: rejection.status, body: rejection.body)
+        } catch APIClientError.notAuthorized {
+            throw ArticleFailure(status: 401, body: "")
+        } catch {
+            throw ArticleFailure(status: 0, body: "")
+        }
+    }
+}

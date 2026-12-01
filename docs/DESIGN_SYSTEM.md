@@ -387,6 +387,12 @@ ImasSection("ライブ歌唱曲", count: "42曲", action: .seeAll { ... }, foote
 - **状態** カテゴリは「色で意味を分けない」のですべて同じ `.neutral` の札にする。
 - **置き換えるもの** 曲・アイドル・ユニットのタグ詳細 3 画面がそれぞれ手書きしていた、カテゴリごとに色を塗り分ける一字一句同一のコード。
 
+### 6.12 `ImasArticleProse` 記事 (用語辞典) の本文
+- **用途** タグ詳細の「記事」タブと言葉のページで、記事の本文 (小見出し・段落・箇条書き) を出す。
+- **構成** 中身はコアの `articleBlocks` (imas-article の読み方) をそのまま描く。小見出しは `.cardTitle`、本文は `.body`。
+- **リンク** 色を付けず、墨の文字に薄墨の点線の下線 (色はペンライトの用途に取っておく)。押すと `onLink(種類, id, 文字)` で呼び出し側に返す (行き先の解決は画面側の `ArticleLinkRouting`)。
+- **書く画面** 見たまま編集は WebView (`Resources/ArticleEditor/article_editor.html`。iOS と Android で同じ 1 ファイル) で、段落の種類とリンクはシートの下の道具 (`.imas(.plain/.primary, size: .small)`) で替える。
+
 ### 6.13 `ImasProducerCard` P名刺 / `ImasMeishiFront` / `ImasMeishiBack` / `ImasProducerCardDetails` / `ImasCardFace` / `ImasQRCode` / `ImasCameraFrame` / `ImasCardPortrait` / `ImasCardDesignPicker`
 - **用途** P名刺 (会場での名刺交換)。自分の名刺・受け取った名刺・受け取りの確認で同じ部品と同じ組み (名刺 → 名刺の下の詳細)。
   **名刺 = 交換するもの** (誰で、どうつながれるか)、**SNS に貼る画像 = 見せるもの** (どんな P か)。2026-10 にプロフィール帳を P名刺に一本化した。

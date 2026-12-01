@@ -7,6 +7,15 @@ struct UnitTagDetailView: View {
     let tagId: String
     let tagName: String
 
+    @State private var tab: TagDetailTab = .article
+    @State private var article: ArticleModel
+
+    init(tagId: String, tagName: String) {
+        self.tagId = tagId
+        self.tagName = tagName
+        _article = State(initialValue: ArticleModel(target: ArticleTarget(targetType: "unit_tag", targetId: tagId)))
+    }
+
     @State private var detail: UnitTagDetailResponse?
     @State private var isLoading = true
     @State private var showEditSheet = false
@@ -50,7 +59,16 @@ struct UnitTagDetailView: View {
                     }
                 }
 
-                if !detail.units.isEmpty {
+                Section {
+                    ImasSegmented(options: TagDetailTab.allCases, selection: $tab) {
+                        $0.label(ranking: "付いたユニット \(detail.units.count)")
+                    }
+                    .listRowBackground(Color.clear)
+                }
+
+                if tab == .article {
+                    ArticleSections(model: article, title: detail.tag.name, navigate: { nextDestination = $0 })
+                } else if !detail.units.isEmpty {
                     ImasListSection("「\(detail.tag.name)」なユニットランキング（\(detail.units.count)組）") {
                         ForEach(Array(detail.units.enumerated()), id: \.element.id) { idx, entry in
                             unitRankRow(entry: entry, rank: idx + 1)
@@ -125,6 +143,7 @@ struct UnitTagDetailView: View {
             }
         }
         .task { await loadDetail() }
+        .task { await article.load() }
         .trackScreen("unit_tag_detail")
     }
 
