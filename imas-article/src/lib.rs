@@ -17,6 +17,7 @@
 //! | `> 文` | 引用 (続く行は 1 つにまとまる) |
 //! | `---` | 区切り線 |
 //! | `::song[id]` / `::setlist[公演id]{from=19 to=21}` | 差し込み (種類は [`EMBED_KINDS`]。中身は表示側が DB から描く) |
+//! | `::web[https://…]` | 外のページ。X・Imgur の画像は画像で、ほかはリンクの札で描く (画像はこちらに置かない) |
 //!
 //! HTML・画像・外のサイトへのリンク・表は**解釈しない**。書き込みの確かめ ([`parse_strict`]) は、
 //! 画像と、種類の分からないリンク (`https:` など) と、`#` / `###` の見出しを断る。表示の読み ([`parse`]) は
@@ -55,7 +56,13 @@ impl Syntax {
 }
 
 /// 差し込みの種類。`setlist` は公演の id を持ち、範囲 (曲順の何番から何番) を付けられる。
-pub const EMBED_KINDS: [&str; 6] = ["song", "idol", "unit", "event", "show", "setlist"];
+/// `web` は外のページ (`::web[https://…]`)。画像を直接出せる所 ([`IMAGE_HOSTS`]) は画像、ほかはリンクの札で描く。
+/// 画像はこちらに置かない (外に上げてもらって参照する)。
+pub const EMBED_KINDS: [&str; 7] = ["song", "idol", "unit", "event", "show", "setlist", "web"];
+/// 画像として直接出してよい所 (ほかのサイトから読み込んでも止められない所)。それ以外の `web` は札。
+pub const IMAGE_HOSTS: [&str; 3] = ["pbs.twimg.com", "i.imgur.com", "imgur.com"];
+/// `web` の URL のバイト数の上限。
+pub const MAX_WEB_URL_BYTES: usize = 500;
 /// セトリの範囲で指せる曲順の上限。
 pub const MAX_SETLIST_POSITION: u32 = 999;
 
@@ -422,7 +429,11 @@ fn parse_embed(line: &str) -> Result<Embed, ErrorKind> {
     let after = &rest[open + 1..];
     let close = after.find(']').ok_or(ErrorKind::EmbedInvalid)?;
     let id = percent_decode(&after[..close]).ok_or(ErrorKind::EmbedInvalid)?;
-    if id.is_empty() || id.len() > MAX_LINK_ID_BYTES || id.chars().any(char::is_control) {
+    let max = if kind == "web" { MAX_WEB_URL_BYTES } else { MAX_LINK_ID_BYTES };
+    if id.is_empty() || id.len() > max || id.chars().any(|c| c.is_control() || (kind == "web" && c.is_whitespace())) {
+        return Err(ErrorKind::EmbedInvalid);
+    }
+    if kind == "web" && web_host(&id).is_none() {
         return Err(ErrorKind::EmbedInvalid);
     }
     let tail = after[close + 1..].trim();
@@ -449,6 +460,23 @@ fn parse_embed(line: &str) -> Result<Embed, ErrorKind> {
         }
     };
     Ok(Embed { kind: kind.to_string(), id, range })
+}
+
+/// `https://` の URL の host (小文字)。https でない・host が無いなら None。
+pub fn web_host(url: &str) -> Option<String> {
+    let rest = url.strip_prefix("https://")?;
+    let host = rest.split(['/', '?', '#']).next()?;
+    if host.is_empty() || host.contains('@') || host.contains(':') {
+        return None;
+    }
+    Some(host.to_ascii_lowercase())
+}
+
+impl Embed {
+    /// `web` の差し込みを画像として出すか (host が [`IMAGE_HOSTS`] のどれか)。
+    pub fn is_web_image(&self) -> bool {
+        self.kind == "web" && web_host(&self.id).is_some_and(|h| IMAGE_HOSTS.contains(&h.as_str()))
+    }
 }
 
 fn flush_list(list: &mut Vec<Vec<Inline>>, blocks: &mut Vec<Block>) {
@@ -570,7 +598,7 @@ fn percent_encode_id(id: &str) -> String {
     let mut out = String::new();
     for c in id.chars() {
         match c {
-            '%' | '(' | ')' | ' ' | '\\' | '[' | ']' => {
+            '%' | '(' | ')' | ' ' | '\\' | '[' | ']' | '{' | '}' => {
                 let mut buf = [0u8; 4];
                 for b in c.encode_utf8(&mut buf).bytes() {
                     out.push_str(&format!("%{b:02X}"));
@@ -755,6 +783,108 @@ impl Doc {
     }
 }
 
+/// HTML に描くときに、表示する側が決めること (URL の形と、差し込みの中身)。
+pub trait HtmlRenderer {
+    /// アプリ内リンクの行き先。None ならリンクにせず文字だけ出す。
+    fn link_href(&self, kind: &str, id: &str) -> Option<String>;
+    /// 差し込みの HTML (DB から描く)。None なら何も出さない (消えた曲など)。
+    /// `web` は [`default_web_embed_html`] を使える。
+    fn embed_html(&self, embed: &Embed) -> Option<String>;
+}
+
+/// HTML の文字として出すための置き換え。
+pub fn escape_html(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    for c in s.chars() {
+        match c {
+            '&' => out.push_str("&amp;"),
+            '<' => out.push_str("&lt;"),
+            '>' => out.push_str("&gt;"),
+            '"' => out.push_str("&quot;"),
+            '\'' => out.push_str("&#39;"),
+            c => out.push(c),
+        }
+    }
+    out
+}
+
+/// `web` の差し込みの決まった描き方。画像を出せる所は `<img>` (読み手の情報を渡しすぎないよう
+/// referrerpolicy を絞る)、ほかは host を見せるリンクの札。リンクは nofollow・別タブ。
+pub fn default_web_embed_html(embed: &Embed) -> Option<String> {
+    let host = web_host(&embed.id)?;
+    let url = escape_html(&embed.id);
+    if embed.is_web_image() {
+        return Some(format!(
+            "<figure class=\"note-embed note-embed--image\"><a href=\"{url}\" rel=\"nofollow noopener noreferrer\" target=\"_blank\"><img src=\"{url}\" alt=\"\" loading=\"lazy\" decoding=\"async\" referrerpolicy=\"no-referrer\"></a><figcaption>{}</figcaption></figure>",
+            escape_html(&host)
+        ));
+    }
+    Some(format!(
+        "<a class=\"note-embed note-embed--web\" href=\"{url}\" rel=\"nofollow noopener noreferrer ugc\" target=\"_blank\"><span class=\"note-embed__host\">{}</span><span class=\"note-embed__url\">{url}</span></a>",
+        escape_html(&host)
+    ))
+}
+
+fn inlines_html(inlines: &[Inline], r: &dyn HtmlRenderer, out: &mut String) {
+    for inline in inlines {
+        match inline {
+            Inline::Text(t) => out.push_str(&escape_html(t).replace('\n', "<br>")),
+            Inline::Strong(t) => {
+                out.push_str("<strong>");
+                out.push_str(&escape_html(t));
+                out.push_str("</strong>");
+            }
+            Inline::Link { text, kind, id } => match r.link_href(kind, id) {
+                Some(href) => {
+                    out.push_str(&format!("<a href=\"{}\">", escape_html(&href)));
+                    out.push_str(&escape_html(text));
+                    out.push_str("</a>");
+                }
+                None => out.push_str(&escape_html(text)),
+            },
+        }
+    }
+}
+
+impl Doc {
+    /// HTML に描く。文字はすべて置き換えるので、本文から HTML やスクリプトは入らない。
+    /// 小見出しは `<h2>` (記事の題が `<h1>`)。
+    pub fn to_html(&self, r: &dyn HtmlRenderer) -> String {
+        let mut out = String::new();
+        for b in &self.blocks {
+            match b {
+                Block::Heading(t) => out.push_str(&format!("<h2>{}</h2>", escape_html(t))),
+                Block::Paragraph(inlines) => {
+                    out.push_str("<p>");
+                    inlines_html(inlines, r, &mut out);
+                    out.push_str("</p>");
+                }
+                Block::List(items) => {
+                    out.push_str("<ul>");
+                    for it in items {
+                        out.push_str("<li>");
+                        inlines_html(it, r, &mut out);
+                        out.push_str("</li>");
+                    }
+                    out.push_str("</ul>");
+                }
+                Block::Quote(inlines) => {
+                    out.push_str("<blockquote><p>");
+                    inlines_html(inlines, r, &mut out);
+                    out.push_str("</p></blockquote>");
+                }
+                Block::Rule => out.push_str("<hr>"),
+                Block::Embed(e) => {
+                    if let Some(h) = r.embed_html(e) {
+                        out.push_str(&h);
+                    }
+                }
+            }
+        }
+        out
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -905,5 +1035,43 @@ mod tests {
         }
         let doc = Doc { blocks: vec![Block::Paragraph(vec![Inline::Strong("a*".into()), Inline::Text("*".into())])] };
         assert_eq!(parse_strict_n(&doc.to_markdown()).unwrap(), doc);
+    }
+
+    #[test]
+    fn web_embeds_need_https_and_pick_images_by_host() {
+        let doc = parse_strict_n("::web[https://pbs.twimg.com/media/abc?format=jpg]\n\n::web[https://www.pixiv.net/artworks/1]").unwrap();
+        let embeds = doc.embeds();
+        assert!(embeds[0].is_web_image());
+        assert!(!embeds[1].is_web_image());
+        assert_eq!(parse_strict_n(&doc.to_markdown()).unwrap(), doc);
+        assert_eq!(parse_strict_n("::web[http://example.com]").unwrap_err().kind, ErrorKind::EmbedInvalid);
+        assert_eq!(parse_strict_n("::web[javascript:alert(1)]").unwrap_err().kind, ErrorKind::EmbedInvalid);
+        assert_eq!(parse_strict_n("::web[https://u@evil.example]").unwrap_err().kind, ErrorKind::EmbedInvalid);
+    }
+
+    struct TestRenderer;
+    impl HtmlRenderer for TestRenderer {
+        fn link_href(&self, kind: &str, id: &str) -> Option<String> {
+            (kind == "song").then(|| format!("/songs/{id}/"))
+        }
+        fn embed_html(&self, e: &Embed) -> Option<String> {
+            if e.kind == "web" {
+                default_web_embed_html(e)
+            } else {
+                Some(format!("<div data-embed=\"{}\"></div>", escape_html(&e.id)))
+            }
+        }
+    }
+
+    #[test]
+    fn html_escapes_everything_and_renders_blocks() {
+        let doc = parse("## <見出し>\n\n**太**と[曲](song:a\"b)と[人](idol:x)\n2行目<script>\n\n> 引用\n\n---\n\n::song[s1]\n\n::web[https://i.imgur.com/a.png]\n\n::web[https://example.com/?q=\"x\"]", Syntax::NOTE);
+        let html = doc.to_html(&TestRenderer);
+        assert_eq!(
+            html,
+            "<h2>&lt;見出し&gt;</h2><p><strong>太</strong>と<a href=\"/songs/a&quot;b/\">曲</a>と人<br>2行目&lt;script&gt;</p><blockquote><p>引用</p></blockquote><hr><div data-embed=\"s1\"></div>\
+<figure class=\"note-embed note-embed--image\"><a href=\"https://i.imgur.com/a.png\" rel=\"nofollow noopener noreferrer\" target=\"_blank\"><img src=\"https://i.imgur.com/a.png\" alt=\"\" loading=\"lazy\" decoding=\"async\" referrerpolicy=\"no-referrer\"></a><figcaption>i.imgur.com</figcaption></figure>\
+<a class=\"note-embed note-embed--web\" href=\"https://example.com/?q=&quot;x&quot;\" rel=\"nofollow noopener noreferrer ugc\" target=\"_blank\"><span class=\"note-embed__host\">example.com</span><span class=\"note-embed__url\">https://example.com/?q=&quot;x&quot;</span></a>"
+        );
     }
 }
