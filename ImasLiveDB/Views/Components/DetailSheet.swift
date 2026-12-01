@@ -30,6 +30,12 @@ enum DetailDestination: Identifiable, Hashable {
     case poll(id: String)
     /// 衣装 1 着の着用公演一覧 (イベントをまたぐ)。
     case costume(CostumeRecord)
+    /// ファンアートの一覧 (アイドル・曲・公演・作者で絞ったもの)。
+    case fanarts(FanartListTarget)
+    /// ファンアート 1 枚。実体はサーバ側なので id だけ持つ。
+    case fanart(id: String)
+    /// ファンアートの作者のページ。
+    case fanartArtist(id: String)
 
     var id: String {
         switch self {
@@ -51,6 +57,9 @@ enum DetailDestination: Identifiable, Hashable {
         case .unitTagDetail(let t): return "unitTagDetail_\(t.id)"
         case .poll(let id): return "poll_\(id)"
         case .costume(let c): return "costume_\(c.id)"
+        case .fanarts(let t): return "fanarts_\(t.scope.query.key)_\(t.scope.query.value)"
+        case .fanart(let id): return "fanart_\(id)"
+        case .fanartArtist(let id): return "fanartArtist_\(id)"
         }
     }
 
@@ -153,6 +162,12 @@ struct DetailContentView: View {
             PollDetailView(pollId: id)
         case .costume(let costume):
             CostumeShowsView(costume: costume, navigate: { navigate($0) })
+        case .fanarts(let target):
+            FanartListView(target: target, navigate: { navigate($0) })
+        case .fanart(let id):
+            FanartDetailView(fanartId: id, navigate: { navigate($0) })
+        case .fanartArtist(let id):
+            FanartArtistView(artistId: id, navigate: { navigate($0) })
         }
     }
 
@@ -236,6 +251,8 @@ struct SongSheetContent: View {
     @State private var showCommunityLoginPrompt = false
 
     @State private var tab: SongDetailTab
+    /// コミュニティタブの「ファンアート」の段 (サーバにまだ無いときは出さない)。
+    @State private var fanartSection = FanartSectionModel()
     /// 出題箇所へのスクロールは 1 回だけ (読み直しや編集のたびに引き戻さない)。
     @State private var didScrollToFocus = false
     /// 歌詞タブが寄せてほしい行 (再生への追従・タイミング記録の次の行)。
@@ -782,9 +799,23 @@ struct SongSheetContent: View {
 
     /// 中身は `SongCommunityTab`。ここではシート表示を伴う操作だけ引き受ける。
     private var communityTab: some View {
-        SongCommunityTab(song: song, seed: songSeed, vm: vm, navigate: navigate) { intent in
-            handle(intent)
+        VStack(spacing: 0) {
+            if fanartSection.isVisible {
+                FanartSectionView(model: fanartSection, target: fanartTarget, navigate: navigate, headerStyle: .large)
+                    .padding(.horizontal, DS.sp5)
+                    .padding(.top, DS.sp4)
+            }
+            SongCommunityTab(song: song, seed: songSeed, vm: vm, navigate: navigate) { intent in
+                handle(intent)
+            }
         }
+        .task(id: song.id) { await fanartSection.load(fanartTarget) }
+    }
+
+    /// この曲のファンアート (コミュニティタブの頭の段・一覧・投稿の最初のタグ)。
+    private var fanartTarget: FanartListTarget {
+        FanartListTarget(scope: .song(song.id), title: "\(song.title)のファンアート",
+                         prefill: FanartPrefill(songIds: [song.id]))
     }
 
     /// コミュニティタブからの要求を、この画面が持つシート状態へ落とす。

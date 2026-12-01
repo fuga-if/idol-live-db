@@ -192,6 +192,46 @@ actor APIClient {
         )
     }
 
+    /// multipart/form-data の 1 片。`filename` があればファイルとして送る。
+    struct MultipartPart: Sendable {
+        let name: String
+        let data: Data
+        var filename: String? = nil
+        var contentType: String? = nil
+    }
+
+    /// multipart/form-data で送る (ファンアートの画像)。認証・401 の自動リフレッシュは他と同じ。
+    func requestMultipart<T: Decodable>(
+        _ method: String,
+        path: String,
+        parts: [MultipartPart],
+        authorized: Bool = true
+    ) async throws -> T {
+        let boundary = "imas-\(UUID().uuidString)"
+        var body = Data()
+        for part in parts {
+            body.append(Data("--\(boundary)\r\n".utf8))
+            var disposition = "Content-Disposition: form-data; name=\"\(part.name)\""
+            if let filename = part.filename { disposition += "; filename=\"\(filename)\"" }
+            body.append(Data("\(disposition)\r\n".utf8))
+            if let type = part.contentType { body.append(Data("Content-Type: \(type)\r\n".utf8)) }
+            body.append(Data("\r\n".utf8))
+            body.append(part.data)
+            body.append(Data("\r\n".utf8))
+        }
+        body.append(Data("--\(boundary)--\r\n".utf8))
+        let data = try await performRequest(
+            method, path: path, body: nil, queryItems: nil,
+            authorized: authorized, deviceIdHeader: true,
+            rawBody: body, contentType: "multipart/form-data; boundary=\(boundary)"
+        )
+        do {
+            return try decoder.decode(T.self, from: data)
+        } catch {
+            throw APIClientError.decoding(error)
+        }
+    }
+
     /// 明示した Bearer トークンでリクエストする (sliding refresh 専用)。
     /// 通常の authorized 経路 (AuthService.bearerToken) とは独立し、401 でも再 refresh しない。
     func requestWithBearer<T: Decodable>(
@@ -224,7 +264,8 @@ actor APIClient {
         treatConflictAsSuccess: Bool = false,
         bearerOverride: String? = nil,
         allowRefresh: Bool = true,
-        rawBody: Data? = nil
+        rawBody: Data? = nil,
+        contentType: String = "application/json"
     ) async throws -> Data {
         var components = URLComponents(
             url: APIEndpoints.baseURL.appendingPathComponent(path),
@@ -239,7 +280,7 @@ actor APIClient {
 
         var req = URLRequest(url: url)
         req.httpMethod = method
-        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        req.setValue(contentType, forHTTPHeaderField: "Content-Type")
 
         if deviceIdHeader {
             req.setValue(DeviceIdentity.shared, forHTTPHeaderField: "X-Device-Id")
@@ -292,7 +333,8 @@ actor APIClient {
                         authorized: authorized, deviceIdHeader: deviceIdHeader,
                         treatConflictAsSuccess: treatConflictAsSuccess,
                         allowRefresh: false,
-                        rawBody: rawBody
+                        rawBody: rawBody,
+                        contentType: contentType
                     )
                 }
                 if authorized {

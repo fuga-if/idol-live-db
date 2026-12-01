@@ -299,6 +299,11 @@ struct MyPageView: View {
                 if let email = AuthService.shared.userEmail {
                     ImasValueRow(key: "メールアドレス", value: email)
                 }
+                NavigationLink {
+                    MyFanartView()
+                } label: {
+                    ImasNavRow(title: "自分のファンアート", systemImage: "paintpalette", showsChevron: false)
+                }
                 ImasToggleRow(
                     title: "公演ページに名前を載せる",
                     subtitle: "セトリや歌唱者を入れた公演の末尾に、表示名がクレジットとして出ます",

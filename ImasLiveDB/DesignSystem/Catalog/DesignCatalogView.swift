@@ -10,7 +10,7 @@ import SwiftUI
 
 enum DesignCatalogPage: String, CaseIterable, Identifiable {
     case venue, venueRows, application, buttons, chips, rows, rows2, sections, heroSong, heroIdol, heroIdolColor, idolProfile, hub, hubColor,
-         feedback, setlist, list, form, setup, community, stage, karaoke, lyricShare
+         feedback, setlist, list, form, setup, community, stage, karaoke, lyricShare, fanart
 
     var id: String { rawValue }
 
@@ -39,6 +39,7 @@ enum DesignCatalogPage: String, CaseIterable, Identifiable {
         case .stage: return "あそぶ (ステージ)"
         case .karaoke: return "カラオケモード"
         case .lyricShare: return "歌詞の共有 (選んだ行・帯)"
+        case .fanart: return "ファンアート (石垣・札・作者)"
         }
     }
 }
@@ -82,6 +83,7 @@ struct DesignCatalogPageView: View {
             case .stage: StagePage()
             case .karaoke: KaraokePage()
             case .lyricShare: LyricSharePage()
+            case .fanart: FanartPartsPage()
             }
         }
         .navigationTitle(page.title)
@@ -1787,3 +1789,42 @@ private struct IdolProfilePartsPage: View {
 }
 
 #endif
+
+// MARK: - ファンアート
+
+private struct FanartPartsPage: View {
+    @State private var liked = true
+    @State private var step = 1
+    private let sizes: [(Int, Int)] = [(3, 4), (1, 1), (3, 4), (4, 3), (5, 8), (1, 1)]
+
+    private struct Tile: Identifiable { let id: Int; let aspect: CGFloat }
+
+    var body: some View {
+        let tiles = sizes.enumerated().map { Tile(id: $0.offset, aspect: CGFloat($0.element.1) / CGFloat($0.element.0)) }
+        ImasPage {
+            ImasSection("段の 3 枚", footer: "詳細の「ファンアート」の段。3:4 に切って横に並べる。足りないときも幅は 3 等分のまま。") {
+                ImasFanartStrip(urls: [nil, nil]) { _ in }
+            }
+            ImasSection("石垣", footer: "縦横比を保って 2 列。どの列に積むかはコア (fanartBoardLayout)。確認待ちは左上に札。") {
+                ImasFanartBoard(items: tiles, columns: [[0, 2, 4], [1, 3, 5]]) { t in
+                    ImasFanartThumb(url: nil, aspect: t.aspect, badge: t.id == 1 ? "確認待ち" : nil)
+                }
+            }
+            ImasSection("札", footer: "丸いチップにしない。行頭に色の帯、アイドルはアイコン (写真か判子) を必ず出す。投稿の画面では × で外せる。") {
+                FlowLayout(spacing: DS.Space.gap) {
+                    ImasFanartTag(text: "天海春香", kind: .idol(iconLabel: "春香", imageURL: nil), seed: Sample.haruka)
+                    ImasFanartTag(text: "如月千早", kind: .idol(iconLabel: "千早", imageURL: nil), seed: Sample.chihaya) {}
+                    ImasFanartTag(text: "READY!!", kind: .song, brand: Sample.as765)
+                    ImasFanartTag(text: "20th 1日目", kind: .show, brand: Sample.as765)
+                }
+            }
+            ImasSection("作者と元の投稿", footer: "作者名と元の投稿をいちばん目立たせる。♡ は押すと担当色。") {
+                ImasFanartCredit(artistName: "はるかぜ", date: "2026年11月20日", sourceTitle: "pixiv で元の投稿を見る",
+                                 isLiked: liked, likeCount: 12, onArtist: {}, onSource: {}, onLike: { liked.toggle() })
+            }
+            ImasSection("段の進み", footer: "済んだ段は ✓ で、押すと戻れる。") {
+                ImasStepIndicator(labels: ["絵", "タグ", "確認"], current: step) { step = $0 }
+            }
+        }
+    }
+}
