@@ -41,6 +41,7 @@ id に `|` を含む実体は無い (2026-12-01 実測)。作り方と読み方�
 古いアプリは知らない種類を `song` と読み違える。**一覧は `kinds=v2` を付けた呼び出しにだけ新しいお題を返す**。
 付けない呼び出しには `target_type IN ('song','idol','unit') AND hide_interim = 0` だけを返す (主役つきでも曲・アイドル・ユニットなら返す)。
 共有キャッシュのキーに kinds を入れる。`/polls/results` と `/polls/achievements` も kinds が無ければ旧 3 種だけ。
+`GET /polls/:id` も kinds が無ければ、新しい 4 種のお題と開催中で順位を伏せたお題を 404 にする (新アプリは詳細にも `kinds=v2` を付ける)。
 
 ### 3.3 応答に足すキー (一覧の行・詳細の poll・作成の応答)
 `subject_type` (string|null)、`subject_id` (string|null)、`hide_interim` (bool)。

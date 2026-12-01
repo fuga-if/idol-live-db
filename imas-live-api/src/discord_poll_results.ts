@@ -62,7 +62,7 @@ function entityName(targetType: string, id: string, info: Names): string {
   return nameOf(id);
 }
 
-/** Web のページ。show は属するライブが分からないので無し。 */
+/** Web のページ。 */
 function entityUrl(targetType: string, id: string): string | null {
   const enc = encodeURIComponent;
   switch (targetType) {
@@ -71,19 +71,15 @@ function entityUrl(targetType: string, id: string): string | null {
     case "pair": return `${WEB_BASE}/idols/${enc(id.split("|")[0])}/`;
     case "performance": return `${WEB_BASE}/songs/${enc(id.split("|")[1] ?? id)}/`;
     case "event": return `${WEB_BASE}/events/${enc(id)}/`;
-    case "show": return null;
+    case "show": return `${WEB_BASE}/shows/${enc(id)}/`;
     default: return `${WEB_BASE}/songs/${enc(id)}/`;
   }
 }
 
-/** サムネ。unit / pair は Web の判子画像、曲と披露は曲のジャケ、そのほかは CloudKit の画像。 */
+/** サムネ。unit は Web の判子画像 (pair は画像を持たないので無し)、曲と披露は曲のジャケ、そのほかは CloudKit の画像。 */
 function entityThumb(targetType: string, id: string, info: Names): string | undefined {
   const enc = encodeURIComponent;
   if (targetType === "unit") return `${WEB_BASE}/emblems/units/${enc(id)}.png`;
-  if (targetType === "pair") {
-    const [a, b] = id.split("|");
-    return `${WEB_BASE}/emblems/pairs/${enc(a)}__${enc(b ?? "")}.png`;
-  }
   if (targetType === "performance") return info.get(id.split("|")[1] ?? "")?.artworkUrl;
   return info.get(id)?.artworkUrl;
 }
@@ -150,14 +146,20 @@ export async function postPollResults(env: PollEnv): Promise<void> {
   const entriesOf = polls.map((_, i) => (entryResults[i].results ?? []) as Entry[]);
 
   // 担当別の 1 位 (axis brand で伏せていない区分の先頭)。票があるお題だけ集計する。
-  const brandWinners = polls.map(() => [] as Array<{ brand: string; entity_id: string }>);
+  const brandWinners = polls.map(() => [] as Array<{ brand: string; entity_ids: string[] }>);
   for (let i = 0; i < polls.length; i++) {
     if (entriesOf[i].length === 0) continue;
     try {
       const segs = await readPollSegments(env.DB, polls[i].id);
       const brandAxis = segs.axes.find((a) => a.axis === "brand");
       for (const seg of brandAxis?.segments ?? []) {
-        if (!seg.hidden && seg.entries[0]) brandWinners[i].push({ brand: seg.segment, entity_id: seg.entries[0].entity_id });
+        if (seg.hidden || !seg.entries[0]) continue;
+        // 同票の 1 位は全員並べる。
+        const top = seg.entries[0].vote_count;
+        brandWinners[i].push({
+          brand: seg.segment,
+          entity_ids: seg.entries.filter((e) => e.vote_count === top).map((e) => e.entity_id),
+        });
       }
     } catch {
       // 集計できなくても結果は出す。
@@ -177,7 +179,7 @@ export async function postPollResults(env: PollEnv): Promise<void> {
   const info = await lookupNames(env, [
     ...new Set([
       ...entriesOf.flatMap((es, i) => es.flatMap((e) => lookupIds(polls[i].target_type, e.entity_id))),
-      ...brandWinners.flatMap((ws, i) => ws.flatMap((w) => lookupIds(polls[i].target_type, w.entity_id))),
+      ...brandWinners.flatMap((ws, i) => ws.flatMap((w) => w.entity_ids.flatMap((id) => lookupIds(polls[i].target_type, id)))),
     ]),
   ]);
 
@@ -194,7 +196,7 @@ export async function postPollResults(env: PollEnv): Promise<void> {
         })
         .join("\n");
       const byBrand = brandWinners[i]
-        .map((w) => `${md(brandNames.get(w.brand) ?? w.brand)}P: ${entityLabel(poll.target_type, w.entity_id, info)}`)
+        .map((w) => `${md(brandNames.get(w.brand) ?? w.brand)}P: ${w.entity_ids.map((id) => entityLabel(poll.target_type, id, info)).join("・")}`)
         .join("\n");
       const winnerArt = entityThumb(poll.target_type, entries[0].entity_id, info);
       const res = await fetch(`${DISCORD_API}/channels/${channelId}/messages`, {

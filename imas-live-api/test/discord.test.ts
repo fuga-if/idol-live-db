@@ -517,10 +517,10 @@ describe("#投票結果 (5 分 cron)", () => {
     await exec("INSERT INTO poll_entries (poll_id, entity_id, vote_count, first_voted_at) VALUES ('pr', 'a|b', 12, '2026-01-01'), ('pr', 'a|c', 2, '2026-01-01')");
     // 283 の 10 人は a|b、765 の 3 人 (10 人未満) は a|c。
     for (let i = 0; i < 10; i++) {
-      await exec("INSERT INTO poll_votes (poll_id, entity_id, user_id, voter_brands) VALUES ('pr', 'a|b', ?, '[\"283\"]')", `u${i}`);
+      await exec("INSERT INTO poll_votes (poll_id, entity_id, user_id, voter_brands, voted_at) VALUES ('pr', 'a|b', ?, '[\"283\"]', datetime('now', '-1 day'))", `u${i}`);
     }
     for (let i = 0; i < 3; i++) {
-      await exec("INSERT INTO poll_votes (poll_id, entity_id, user_id, voter_brands) VALUES ('pr', 'a|c', ?, '[\"765\"]')", `v${i}`);
+      await exec("INSERT INTO poll_votes (poll_id, entity_id, user_id, voter_brands, voted_at) VALUES ('pr', 'a|c', ?, '[\"765\"]', datetime('now', '-1 day'))", `v${i}`);
     }
     fetchMock.get(DISCORD).intercept({ path: `/api/v10/channels/${CHANNEL}/messages`, method: "POST" }).reply(200, {});
     let posted: any = null;
@@ -538,7 +538,7 @@ describe("#投票結果 (5 分 cron)", () => {
         "🥈 [a × c](<https://idollivedb.fugaapp.site/idols/a/>)　2票\n\n合計 14票" +
         "\n\n担当別の 1 位\nシャニP: [a × b](<https://idollivedb.fugaapp.site/idols/a/>)"
     );
-    expect(e.thumbnail.url).toBe("https://idollivedb.fugaapp.site/emblems/pairs/a__b.png");
+    expect(e.thumbnail).toBeUndefined();
   });
 });
 

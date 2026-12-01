@@ -2,7 +2,13 @@
 
 import { describe, expect, it } from "vitest";
 import { bearer, callJson, makeEnv } from "./support/worker";
+import { env } from "cloudflare:test";
 import { exec, insertUser, row, rows } from "./support/d1";
+import { readPollSegments } from "../src/poll_segments";
+
+async function seedBrands() {
+  await exec("INSERT OR IGNORE INTO brands (id, name, short_name, sort_order) VALUES ('283', '283', 'S', 1), ('765', '765', 'M', 2)");
+}
 
 const OWNER = "001094.v2-owner";
 const VOTER = "001094.v2-voter";
@@ -71,20 +77,32 @@ describe("順位を伏せる (hide_interim)", () => {
     await vote("h", "s1");
 
     const list = await callJson("GET", "/polls?kinds=v2", { headers: await bearer(VOTER) });
-    expect(list.body[0]).toMatchObject({ id: "h", total_votes: 3, top_entity_id: null, top_vote_count: null, my_vote_count: 2 });
+    expect(list.body[0]).toMatchObject({ id: "h", total_votes: 3, top_entity_id: null, top_vote_count: null, my_vote_count: 2, entry_count: null });
 
-    const detail = await callJson("GET", "/polls/h", { headers: await bearer(VOTER) });
+    // 投票の応答も 0 票 (他人の票を漏らさない)。未投票の取消も 0。
+    await insertUser("001094.v2-third");
+    await insertUser("001094.v2-fourth");
+    expect((await vote("h", "s2", "001094.v2-third")).body.vote_count).toBe(0);
+    expect((await vote("h", "s2", "001094.v2-third")).body.vote_count).toBe(0); // 再投票 200
+    const del = await callJson("DELETE", "/polls/h/votes/s2", { headers: await bearer("001094.v2-fourth") });
+    expect(del.body.vote_count).toBe(0);
+    expect((await callJson("DELETE", "/polls/h/votes/s2", { headers: await bearer("001094.v2-third") })).body.vote_count).toBe(0);
+    await vote("h", "s2", "001094.v2-third");
+
+    // kinds=v2 が無い旧アプリには、開催中で伏せたお題の詳細も見せない。
+    expect((await callJson("GET", "/polls/h")).status).toBe(404);
+    const detail = await callJson("GET", "/polls/h?kinds=v2", { headers: await bearer(VOTER) });
     expect(detail.body.votes_hidden).toBe(true);
-    expect(detail.body.poll).toMatchObject({ hide_interim: true, total_votes: 3 });
+    expect(detail.body.poll).toMatchObject({ hide_interim: true, total_votes: 4, entry_count: null });
     expect(detail.body.entries).toEqual([
       { entity_id: "s1", vote_count: 0, has_user_voted: true },
       { entity_id: "s2", vote_count: 0, has_user_voted: true },
     ]);
 
     await exec("UPDATE polls SET ends_at = datetime('now', '-1 minute') WHERE id = 'h'");
-    const ended = await callJson("GET", "/polls/h");
+    const ended = await callJson("GET", "/polls/h?kinds=v2");
     expect(ended.body.votes_hidden).toBeUndefined();
-    expect(ended.body.entries[0]).toMatchObject({ entity_id: "s2", vote_count: 2 });
+    expect(ended.body.entries[0]).toMatchObject({ entity_id: "s2", vote_count: 3 });
   });
 });
 
@@ -141,6 +159,7 @@ describe("POST /polls/:id/votes (v2)", () => {
   it("attrs を検証して票の行に写す。brands は JSON、空や無しは NULL", async () => {
     await insertUser(VOTER);
     await insertPoll("p");
+    await seedBrands();
     expect((await vote("p", "s1", VOTER, { gender: "male", age: "20s", career: "3-5", brands: ["283", "765"] })).status).toBe(201);
     expect(await row("SELECT voter_gender, voter_age, voter_career, voter_brands FROM poll_votes WHERE entity_id = 's1'"))
       .toEqual({ voter_gender: "male", voter_age: "20s", voter_career: "3-5", voter_brands: '["283","765"]' });
@@ -153,6 +172,8 @@ describe("POST /polls/:id/votes (v2)", () => {
   it("知らない値・型違いは 400", async () => {
     await insertUser(VOTER);
     await insertPoll("p");
+    await seedBrands();
+    expect((await vote("p", "s1", VOTER, { brands: ["283", "nope"] })).status).toBe(400);
     const bad: unknown[] = [
       "x", [], { gender: "other" }, { gender: 1 }, { age: "60s" }, { career: "99" },
       { brands: "283" }, { brands: [1] }, { brands: [""] }, { brands: ["x".repeat(33)] },
@@ -160,7 +181,6 @@ describe("POST /polls/:id/votes (v2)", () => {
     ];
     for (const a of bad) expect((await vote("p", "s1", VOTER, a)).status, JSON.stringify(a)).toBe(400);
     expect(await rows("SELECT * FROM poll_votes")).toHaveLength(0);
-    expect((await vote("p", "s1", VOTER, { brands: Array.from({ length: 16 }, (_, i) => `b${i}`) })).status).toBe(201);
   });
 });
 
@@ -222,8 +242,8 @@ describe("GET /polls/:id/segments", () => {
     cols: { g?: string; a?: string; c?: string; b?: string[] }) {
     for (let i = 0; i < n; i++) {
       await exec(
-        `INSERT INTO poll_votes (poll_id, entity_id, user_id, voter_gender, voter_age, voter_career, voter_brands)
-         VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO poll_votes (poll_id, entity_id, user_id, voter_gender, voter_age, voter_career, voter_brands, voted_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, datetime('now', '-2 days'))`,
         pollId, entity, `${who}-${i}`, cols.g ?? null, cols.a ?? null, cols.c ?? null, cols.b ? JSON.stringify(cols.b) : null
       );
     }
@@ -247,7 +267,7 @@ describe("GET /polls/:id/segments", () => {
     await seedVotes("p", "n", 3, "s3", {});
     // 同じ人が 2 候補に入れても投票者は 1 人
     await exec(
-      "INSERT INTO poll_votes (poll_id, entity_id, user_id, voter_gender) VALUES ('p', 's9', 'm1-0', 'male')"
+      "INSERT INTO poll_votes (poll_id, entity_id, user_id, voter_gender, voted_at) VALUES ('p', 's9', 'm1-0', 'male', datetime('now', '-2 days'))"
     );
 
     const res = await callJson("GET", "/polls/p/segments");
@@ -262,20 +282,22 @@ describe("GET /polls/:id/segments", () => {
       segment: "male", voters: 12, hidden: false,
       entries: [{ entity_id: "s1", vote_count: 8 }, { entity_id: "s2", vote_count: 4 }, { entity_id: "s9", vote_count: 1 }],
     });
-    expect(gender[1]).toEqual({ segment: "female", voters: 7, hidden: true, entries: [] });
+    expect(gender[1]).toEqual({ segment: "female", voters: null, hidden: true, entries: [] });
 
     const age = res.body.axes[1].segments;
-    expect(age.map((s: any) => [s.segment, s.voters, s.hidden])).toEqual([["20s", 12, false], ["30s", 7, true]]);
+    expect(age.map((s: any) => [s.segment, s.voters, s.hidden])).toEqual([["20s", 12, false], ["30s", null, true]]);
 
     // 担当: 283 は 12 人 (m1 の 8 + m2 の 4)、765 は 4 人。多い順。
     const brand = res.body.axes[3].segments;
-    expect(brand.map((s: any) => [s.segment, s.voters, s.hidden])).toEqual([["283", 12, false], ["765", 4, true]]);
+    expect(brand.map((s: any) => [s.segment, s.voters, s.hidden])).toEqual([["283", 12, false], ["765", null, true]]);
     expect(brand[0].entries).toEqual([{ entity_id: "s1", vote_count: 8 }, { entity_id: "s2", vote_count: 4 }]);
 
-    // 集計し直さない: 票を足しても同じ (キャッシュを避けるためクエリを変える)。
+    // career 軸: 答えた 7 人は全員伏せ、答えていない人 15 + 7 >= 10 なので出る。
+    expect(res.body.axes[2].segments).toEqual([{ segment: "1-3", voters: null, hidden: true, entries: [] }]);
+
+    // 集計し直さない: 票を足しても同じ (キャッシュではなく集計表を直接読む)。
     await seedVotes("p", "late", 20, "s5", { g: "male" });
-    const again = await callJson("GET", "/polls/p/segments?again=1");
-    expect(again.body).toEqual(res.body);
+    expect(await readPollSegments(env.DB, "p")).toEqual(res.body);
     expect(await rows("SELECT poll_id FROM poll_segments_done")).toEqual([{ poll_id: "p" }]);
   });
 
@@ -283,5 +305,59 @@ describe("GET /polls/:id/segments", () => {
     await insertPoll("empty", { endsIn: "-1 day" });
     const res = await callJson("GET", "/polls/empty/segments");
     expect(res.body).toEqual({ total_voters: 0, answered_voters: 0, axes: [] });
+  });
+
+  it("軸ごとの引き算で伏せた区分の人数が割れるときは、軸ごと出さない", async () => {
+    await insertPoll("q", { endsIn: "-1 day" });
+    // 男性 12 + 女性 3 (伏せる) = 全員 15 人。答えていない人 0 + 伏せた 3 < 10 → gender 軸を出さない。
+    await seedVotes("q", "m", 12, "s1", { g: "male" });
+    await seedVotes("q", "f", 3, "s1", { g: "female" });
+    const res = await callJson("GET", "/polls/q/segments");
+    expect(res.body.total_voters).toBe(15);
+    expect(res.body.axes).toEqual([]);
+  });
+
+  it("締切後に入った票は数えない", async () => {
+    await insertPoll("r", { endsIn: "-1 day" });
+    await seedVotes("r", "ok", 10, "s1", { g: "male" });
+    await exec(
+      "INSERT INTO poll_votes (poll_id, entity_id, user_id, voter_gender, voted_at) VALUES ('r', 's1', 'late', 'male', datetime('now'))"
+    );
+    const res = await callJson("GET", "/polls/r/segments");
+    expect(res.body.total_voters).toBe(10);
+    expect(res.body.axes[0].segments[0]).toMatchObject({ segment: "male", voters: 10 });
+  });
+});
+
+describe("POST /polls の manual 候補 / 詳細の伏せ方 (v2)", () => {
+  it("manual の候補は 200 文字まで。pair の候補は a|b の形", async () => {
+    await insertUser(OWNER);
+    const create = async (body: unknown) => {
+      await exec("DELETE FROM rate_limits");
+      return callJson("POST", "/polls", { headers: await bearer(OWNER), body });
+    };
+    const long = "x".repeat(200);
+    expect((await create({ title: "t", target_type: "song", candidate_scope: "manual", scope_entity_ids: [long, "b"] })).status).toBe(201);
+    expect((await create({ title: "t", target_type: "pair", candidate_scope: "manual", scope_entity_ids: ["a|b", "b|a"] })).status).toBe(400);
+    expect((await create({ title: "t", target_type: "pair", candidate_scope: "manual", scope_entity_ids: ["a|b", "a|c"] })).status).toBe(201);
+    expect((await create({ title: "t", target_type: "performance", candidate_scope: "manual", scope_entity_ids: ["s|x", "bad"] })).status).toBe(400);
+  });
+
+  it("旧アプリ (kinds 無し) は新しい種類の詳細が 404。伏せた詳細は manual なら指定候補だけ、それ以外は自分の候補だけ", async () => {
+    await insertUser(VOTER);
+    await insertPoll("pairpoll", { type: "pair" });
+    expect((await callJson("GET", "/polls/pairpoll")).status).toBe(404);
+    expect((await callJson("GET", "/polls/pairpoll?kinds=v2")).status).toBe(200);
+
+    await insertPoll("h", { hide: true });
+    await insertUser("001094.v2-other");
+    await vote("h", "x", "001094.v2-other");
+    await vote("h", "y");
+    const mine = await callJson("GET", "/polls/h?kinds=v2", { headers: await bearer(VOTER) });
+    expect(mine.body.entries).toEqual([{ entity_id: "y", vote_count: 0, has_user_voted: true }]);
+
+    await exec("UPDATE polls SET candidate_scope = 'manual', scope_entity_ids = '[\"z\",\"y\"]' WHERE id = 'h'");
+    const manual = await callJson("GET", "/polls/h?kinds=v2", { headers: await bearer(VOTER) });
+    expect(manual.body.entries.map((e: any) => [e.entity_id, e.vote_count, e.has_user_voted])).toEqual([["y", 0, true], ["z", 0, false]]);
   });
 });
