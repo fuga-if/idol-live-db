@@ -77,8 +77,8 @@ struct SongCommunityTab: View {
 
     private func tagChip(_ tag: SongTagEntry, isMine: Bool) -> some View {
         Button { navigate(.tagDetail(tag)) } label: {
-            // 何人がこのタグを付けたか (票数) を常に表示。
-            ImasChip(text: "\(tag.name) \(tag.voteCount)",
+            // 何人がこのタグを付けたか (票数) を常に表示。↗ は押すとタグのページ (記事が先に開く) へ行く印。
+            ImasChip(text: "\(tag.name) \(tag.voteCount) ↗",
                      style: isMine ? .selected : .themed,
                      seed: seed)
         }
@@ -89,7 +89,7 @@ struct SongCommunityTab: View {
                     onIntent(.removeTag(id: tag.id))
                 } label: { Label("タグを外す", systemImage: "tag.slash") }
             }
-            Button { navigate(.tagDetail(tag)) } label: { Label("タグ詳細を見る", systemImage: "tag") }
+            Button { navigate(.tagDetail(tag)) } label: { Label("タグの記事を読む", systemImage: "text.book.closed") }
         }
     }
 
