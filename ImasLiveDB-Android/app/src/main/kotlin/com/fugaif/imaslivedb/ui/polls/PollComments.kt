@@ -107,19 +107,20 @@ private fun PollCommentRowCell(
     when (row.kind) {
         PollCommentRowKind.COMMENT -> {
             val info = row.comment.entityId?.let(entity)
+            // Android の ImasSwipe は並べた順に左から置く。iOS と同じ見え方 (端に 消す・通報) にする。
             val swipes = if (row.isMine) {
                 if (row.canEdit) {
                     listOf(
-                        ImasSwipeAction(ImasSwipeKind.DELETE, commentTexts.swipeDelete) { vm.setConfirmingWithdraw(true) },
-                        ImasSwipeAction(ImasSwipeKind.EDIT, commentTexts.swipeEdit) { vm.startCompose() }
+                        ImasSwipeAction(ImasSwipeKind.EDIT, commentTexts.swipeEdit) { vm.startCompose() },
+                        ImasSwipeAction(ImasSwipeKind.DELETE, commentTexts.swipeDelete) { vm.setConfirmingWithdraw(true) }
                     )
                 } else {
                     emptyList()
                 }
             } else {
                 buildList {
-                    if (row.canReport) add(reportAction)
                     if (row.canHide) add(ImasSwipeAction(ImasSwipeKind.HIDE, commentTexts.swipeHide) { vm.setHideTarget(row.comment) })
+                    if (row.canReport) add(reportAction)
                 }
             }
             ImasSwipe(trailing = swipes, allowsFullSwipe = false, background = DS.surface) {
