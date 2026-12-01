@@ -18,6 +18,22 @@
 //!
 //! 依存は無い (std のみ)。`wasm32-unknown-unknown` にそのまま乗る前提なので、crate 依存を足さないこと。
 
+/// 使える書き方の組。記事の種類ごとに決める (用語辞典は [`Syntax::GLOSSARY`])。
+///
+/// 今の読み方が扱うのは小見出し・段落・箇条書き・アプリ内リンクだけで、これはどの組でも使える。
+/// 太字・引用・区切り線・埋め込みのような書き方を足すときは、ここに項目を足し、
+/// 用語辞典の組では切ったままにする (使えない組では文字のまま読む)。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Syntax {
+    /// 箇条書き (`- 項目`)。
+    pub lists: bool,
+}
+
+impl Syntax {
+    /// 用語辞典の記事。
+    pub const GLOSSARY: Syntax = Syntax { lists: true };
+}
+
 /// リンク先の種類。記事の対象 (タグ 3 種・曲・アイドル・ユニット・イベント) に公演を足したもの。
 pub const LINK_KINDS: [&str; 8] = ["song_tag", "idol_tag", "unit_tag", "song", "idol", "unit", "event", "show"];
 
@@ -92,13 +108,13 @@ impl ErrorKind {
 }
 
 /// 表示用の読み。決して失敗しない (断る書き方は文字のまま、空の要素は落とす)。
-pub fn parse(src: &str) -> Doc {
-    Parser { strict: false, error: None }.doc(src)
+pub fn parse(src: &str, syntax: Syntax) -> Doc {
+    Parser { strict: false, error: None, syntax }.doc(src)
 }
 
 /// 書き込み用の読み。断る書き方があれば最初の 1 つを返す。
-pub fn parse_strict(src: &str) -> Result<Doc, ArticleError> {
-    let mut p = Parser { strict: true, error: None };
+pub fn parse_strict(src: &str, syntax: Syntax) -> Result<Doc, ArticleError> {
+    let mut p = Parser { strict: true, error: None, syntax };
     if let Some(line) = src.lines().position(|l| l.chars().any(|c| c.is_control() && c != '\t' && c != '\r')) {
         return Err(ArticleError { line: line + 1, kind: ErrorKind::ControlCharacter });
     }
@@ -121,6 +137,7 @@ pub fn parse_strict(src: &str) -> Result<Doc, ArticleError> {
 struct Parser {
     strict: bool,
     error: Option<ArticleError>,
+    syntax: Syntax,
 }
 
 impl Parser {
@@ -166,7 +183,7 @@ impl Parser {
                 blocks.push(Block::Heading(text));
                 continue;
             }
-            if let Some(item) = trimmed.strip_prefix("- ") {
+            if let Some(item) = trimmed.strip_prefix("- ").filter(|_| self.syntax.lists) {
                 self.flush_para(&mut para, &mut blocks);
                 let inlines = self.inlines(item.trim(), line_no);
                 if !inlines.is_empty() {
@@ -520,13 +537,23 @@ impl Doc {
 mod tests {
     use super::*;
 
+    fn parse_strict_g(src: &str) -> Result<Doc, ArticleError> {
+        parse_strict(src, Syntax::GLOSSARY)
+    }
+
+    #[test]
+    fn lists_off_reads_dash_as_text() {
+        let doc = parse("- 項目", Syntax { lists: false });
+        assert_eq!(doc.blocks, vec![Block::Paragraph(vec![Inline::Text("- 項目".into())])]);
+    }
+
     fn link(text: &str, kind: &str, id: &str) -> Inline {
         Inline::Link { text: text.into(), kind: kind.into(), id: id.into() }
     }
 
     #[test]
     fn reads_headings_paragraphs_lists_and_links() {
-        let doc = parse_strict("## 概要\nUO は[コール曲](song_tag:call)と同じく\n習わし。\n\n- [ペンラ芸](song_tag:penlight)\n- タオル曲\n").unwrap();
+        let doc = parse_strict_g("## 概要\nUO は[コール曲](song_tag:call)と同じく\n習わし。\n\n- [ペンラ芸](song_tag:penlight)\n- タオル曲\n").unwrap();
         assert_eq!(
             doc.blocks,
             vec![
@@ -543,26 +570,26 @@ mod tests {
 
     #[test]
     fn hash_without_space_is_text() {
-        let doc = parse_strict("#ユニット名募集中 のタグ").unwrap();
+        let doc = parse_strict_g("#ユニット名募集中 のタグ").unwrap();
         assert_eq!(doc.blocks, vec![Block::Paragraph(vec![Inline::Text("#ユニット名募集中 のタグ".into())])]);
     }
 
     #[test]
     fn strict_rejects_images_external_links_and_other_heading_levels() {
-        assert_eq!(parse_strict("a\n![x](song:a)").unwrap_err(), ArticleError { line: 2, kind: ErrorKind::Image });
-        assert_eq!(parse_strict("[x](https://example.com)").unwrap_err().kind, ErrorKind::LinkKind);
-        assert_eq!(parse_strict("# 大見出し").unwrap_err().kind, ErrorKind::HeadingLevel);
-        assert_eq!(parse_strict("### 小").unwrap_err().kind, ErrorKind::HeadingLevel);
-        assert_eq!(parse_strict("[](song:a)").unwrap_err().kind, ErrorKind::LinkEmptyText);
-        assert_eq!(parse_strict("  \n\n").unwrap_err().kind, ErrorKind::Empty);
-        assert_eq!(parse_strict("a\u{0}b").unwrap_err().kind, ErrorKind::ControlCharacter);
-        assert_eq!(parse_strict(&format!("## {}", "あ".repeat(61))).unwrap_err().kind, ErrorKind::HeadingTooLong);
-        assert_eq!(parse_strict(&"あ".repeat(MAX_CHARS + 1)).unwrap_err().kind, ErrorKind::TooLong);
+        assert_eq!(parse_strict_g("a\n![x](song:a)").unwrap_err(), ArticleError { line: 2, kind: ErrorKind::Image });
+        assert_eq!(parse_strict_g("[x](https://example.com)").unwrap_err().kind, ErrorKind::LinkKind);
+        assert_eq!(parse_strict_g("# 大見出し").unwrap_err().kind, ErrorKind::HeadingLevel);
+        assert_eq!(parse_strict_g("### 小").unwrap_err().kind, ErrorKind::HeadingLevel);
+        assert_eq!(parse_strict_g("[](song:a)").unwrap_err().kind, ErrorKind::LinkEmptyText);
+        assert_eq!(parse_strict_g("  \n\n").unwrap_err().kind, ErrorKind::Empty);
+        assert_eq!(parse_strict_g("a\u{0}b").unwrap_err().kind, ErrorKind::ControlCharacter);
+        assert_eq!(parse_strict_g(&format!("## {}", "あ".repeat(61))).unwrap_err().kind, ErrorKind::HeadingTooLong);
+        assert_eq!(parse_strict_g(&"あ".repeat(MAX_CHARS + 1)).unwrap_err().kind, ErrorKind::TooLong);
     }
 
     #[test]
     fn lenient_parse_keeps_unknown_syntax_as_text() {
-        let doc = parse("[外](https://evil.example)と<script>x</script>\n# 見出し");
+        let doc = parse("[外](https://evil.example)と<script>x</script>\n# 見出し", Syntax::GLOSSARY);
         assert_eq!(
             doc.blocks,
             vec![
@@ -575,7 +602,7 @@ mod tests {
     #[test]
     fn escapes_round_trip() {
         let src = "\\## 見出しではない\n\\- 項目ではない [括弧\\]](song:a%29b) \\[ \\\\\n";
-        let doc = parse_strict(src).unwrap();
+        let doc = parse_strict_g(src).unwrap();
         assert_eq!(
             doc.blocks,
             vec![Block::Paragraph(vec![
@@ -585,21 +612,21 @@ mod tests {
             ])]
         );
         assert_eq!(doc.to_markdown(), src);
-        assert_eq!(parse_strict(&doc.to_markdown()).unwrap(), doc);
+        assert_eq!(parse_strict_g(&doc.to_markdown()).unwrap(), doc);
     }
 
     #[test]
     fn canonical_form_collapses_blank_lines_and_trailing_spaces() {
-        let doc = parse_strict("\r\n## 見出し  \r\n\r\n\r\n段落  \n").unwrap();
+        let doc = parse_strict_g("\r\n## 見出し  \r\n\r\n\r\n段落  \n").unwrap();
         assert_eq!(doc.to_markdown(), "## 見出し\n\n段落\n");
     }
 
     #[test]
     fn preview_and_counts() {
-        let doc = parse_strict(&format!("## 見出し\n\n{}\n\n- 項目", "あ".repeat(100))).unwrap();
+        let doc = parse_strict_g(&format!("## 見出し\n\n{}\n\n- 項目", "あ".repeat(100))).unwrap();
         assert_eq!(doc.preview().unwrap(), format!("{}…", "あ".repeat(80)));
         assert_eq!(doc.char_count(), 3 + 100 + 2);
         assert_eq!(doc.block_count(), 3);
-        assert_eq!(parse_strict("- だけ").unwrap().preview().as_deref(), Some("だけ"));
+        assert_eq!(parse_strict_g("- だけ").unwrap().preview().as_deref(), Some("だけ"));
     }
 }

@@ -8,7 +8,7 @@
 //!   成功: `{"ok":true,"markdown":"…","preview":"…"|null,"charCount":n}`
 //!   失敗: `{"ok":false,"error":"…","line":n}`
 
-use imas_article::parse_strict;
+use imas_article::{parse_strict, Syntax};
 
 #[no_mangle]
 pub extern "C" fn alloc(len: usize) -> *mut u8 {
@@ -38,7 +38,7 @@ pub unsafe extern "C" fn check(ptr: *const u8, len: usize) -> u64 {
 
 /// 本文を確かめた結果の JSON (ホストのテストからも呼ぶ)。
 pub fn check_json(src: &str) -> String {
-    match parse_strict(src) {
+    match parse_strict(src, Syntax::GLOSSARY) {
         Ok(doc) => format!(
             "{{\"ok\":true,\"markdown\":{},\"preview\":{},\"charCount\":{}}}",
             json_str(&doc.to_markdown()),
