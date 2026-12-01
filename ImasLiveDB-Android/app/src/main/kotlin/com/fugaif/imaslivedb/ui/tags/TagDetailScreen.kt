@@ -1,5 +1,10 @@
 package com.fugaif.imaslivedb.ui.tags
 
+import com.fugaif.imaslivedb.ui.designsystem.ImasSegmented
+import com.fugaif.imaslivedb.ui.articles.rememberArticleModel
+import com.fugaif.imaslivedb.ui.articles.ArticleSections
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.foundation.layout.Arrangement
 import com.fugaif.imaslivedb.ui.components.singerLine
 import androidx.compose.foundation.layout.Box
@@ -69,6 +74,9 @@ fun TagDetailScreen(
     var showHistorySheet by remember { mutableStateOf(false) }
 
     LaunchedEffect(tagId) { viewModel.load(context, tagId) }
+    // 記事を先に読ませる (iOS TagDetailTab)。0 = 記事、1 = 付いた数のランキング。
+    var tab by rememberSaveable(tagId) { mutableIntStateOf(0) }
+    val article = rememberArticleModel("song_tag", tagId)
 
     Scaffold(
         topBar = {
@@ -134,12 +142,24 @@ fun TagDetailScreen(
                             }
                         }
                         item {
-                            // 見出しは曲が 0 件でも出す (前の版と同じ)。
-                            ImasListSection(title = "「${tag.name}」な曲ランキング (${uiState.songs.size}曲)") {
-                                if (uiState.songs.isEmpty()) {
-                                    ImasEmptyState(icon = Icons.Filled.Sell, title = "まだこのタグが付いた曲はありません")
-                                } else {
-                                    uiState.songs.forEachIndexed { idx, row -> SongRankRow(row, idx + 1, onSongClick) }
+                            ImasSegmented(
+                                labels = listOf("記事", "付いた曲 ${uiState.songs.size}"),
+                                selection = tab,
+                                onSelect = { tab = it },
+                                modifier = Modifier.padding(horizontal = DS.Space.screen, vertical = DS.Space.gap)
+                            )
+                        }
+                        if (tab == 0) {
+                            item { ArticleSections(article, tag.name) }
+                        } else {
+                            item {
+                                // 見出しは曲が 0 件でも出す (前の版と同じ)。
+                                ImasListSection(title = "「${tag.name}」な曲ランキング (${uiState.songs.size}曲)") {
+                                    if (uiState.songs.isEmpty()) {
+                                        ImasEmptyState(icon = Icons.Filled.Sell, title = "まだこのタグが付いた曲はありません")
+                                    } else {
+                                        uiState.songs.forEachIndexed { idx, row -> SongRankRow(row, idx + 1, onSongClick) }
+                                    }
                                 }
                             }
                         }

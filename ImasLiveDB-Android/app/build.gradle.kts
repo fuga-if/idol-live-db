@@ -117,6 +117,8 @@ android {
             // 複製せずリポジトリの fonts/ をそのまま assets に足す (assets の card-name/ に入る)。
             // 使用許諾 (SIL OFL 1.1) の全文 OFL-*.txt も一緒に同梱する。
             assets.srcDir(rootProject.file("../fonts"))
+            // 記事 (用語辞典) の見たまま編集。iOS と同じ HTML 1 枚をそのまま assets に足す (複製しない)。
+            assets.srcDir(rootProject.file("../ImasLiveDB/Resources/ArticleEditor"))
         }
         // Room の確定スキーマ (app/schemas) を JVM ユニットテストから読める assets に載せる。
         // MigrationTestHelper は assets の `<DB クラス名>/<版>.json` から旧版の DB を組み立てる。

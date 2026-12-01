@@ -24,7 +24,7 @@ struct ImasArticleProse: View {
                         .imasText(.body)
                         .fixedSize(horizontal: false, vertical: true)
                         .textSelection(.enabled)
-                case .list(let items):
+                case .bullets(let items):
                     VStack(alignment: .leading, spacing: DS.Space.gapTight) {
                         ForEach(Array(items.enumerated()), id: \.offset) { _, item in
                             HStack(alignment: .firstTextBaseline, spacing: DS.Space.gap) {

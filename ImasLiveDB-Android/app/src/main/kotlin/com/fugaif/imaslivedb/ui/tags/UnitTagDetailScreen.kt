@@ -1,5 +1,10 @@
 package com.fugaif.imaslivedb.ui.tags
 
+import com.fugaif.imaslivedb.ui.designsystem.ImasSegmented
+import com.fugaif.imaslivedb.ui.articles.rememberArticleModel
+import com.fugaif.imaslivedb.ui.articles.ArticleSections
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -68,6 +73,9 @@ fun UnitTagDetailScreen(
     var showHistorySheet by remember { mutableStateOf(false) }
 
     LaunchedEffect(tagId) { viewModel.load(context, tagId) }
+    // 記事を先に読ませる (iOS TagDetailTab)。0 = 記事、1 = 付いた数のランキング。
+    var tab by rememberSaveable(tagId) { mutableIntStateOf(0) }
+    val article = rememberArticleModel("unit_tag", tagId)
 
     Scaffold(
         topBar = {
@@ -133,12 +141,24 @@ fun UnitTagDetailScreen(
                             }
                         }
                         item {
-                            // 見出しは 0 組でも出す (前の版と同じ)。
-                            ImasListSection(title = "「${tag.name}」なユニットランキング (${uiState.units.size}組)") {
-                                if (uiState.units.isEmpty()) {
-                                    ImasEmptyState(icon = Icons.Filled.Sell, title = "まだこのタグが付いたユニットはいません")
-                                } else {
-                                    uiState.units.forEachIndexed { idx, row -> UnitRankRow(row, idx + 1, onUnitClick) }
+                            ImasSegmented(
+                                labels = listOf("記事", "付いたユニット ${uiState.units.size}"),
+                                selection = tab,
+                                onSelect = { tab = it },
+                                modifier = Modifier.padding(horizontal = DS.Space.screen, vertical = DS.Space.gap)
+                            )
+                        }
+                        if (tab == 0) {
+                            item { ArticleSections(article, tag.name) }
+                        } else {
+                            item {
+                                // 見出しは 0 組でも出す (前の版と同じ)。
+                                ImasListSection(title = "「${tag.name}」なユニットランキング (${uiState.units.size}組)") {
+                                    if (uiState.units.isEmpty()) {
+                                        ImasEmptyState(icon = Icons.Filled.Sell, title = "まだこのタグが付いたユニットはいません")
+                                    } else {
+                                        uiState.units.forEachIndexed { idx, row -> UnitRankRow(row, idx + 1, onUnitClick) }
+                                    }
                                 }
                             }
                         }

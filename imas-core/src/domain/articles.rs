@@ -32,7 +32,8 @@ pub struct ArticleRunView {
 pub enum ArticleBlockView {
     Heading { text: String },
     Paragraph { runs: Vec<ArticleRunView> },
-    List { items: Vec<Vec<ArticleRunView>> },
+    /// 箇条書き。名前を `List` にしないのは、Kotlin の生成コードで `List<…>` の型と取り違えるため。
+    Bullets { items: Vec<Vec<ArticleRunView>> },
 }
 
 fn runs(inlines: &[imas_article::Inline]) -> Vec<ArticleRunView> {
@@ -60,7 +61,7 @@ pub fn article_blocks(markdown: &str) -> Vec<ArticleBlockView> {
                 Some(ArticleBlockView::Paragraph { runs: runs(i) })
             }
             imas_article::Block::List(items) => {
-                Some(ArticleBlockView::List { items: items.iter().map(|i| runs(i)).collect() })
+                Some(ArticleBlockView::Bullets { items: items.iter().map(|i| runs(i)).collect() })
             }
             imas_article::Block::Rule | imas_article::Block::Embed(_) => None,
         })
@@ -649,7 +650,7 @@ pub fn article_editor_json(markdown: &str) -> String {
         .map(|b| match b {
             ArticleBlockView::Heading { text } => EditorBlock::Heading { text: text.clone() },
             ArticleBlockView::Paragraph { runs } => EditorBlock::Paragraph { runs: editor_runs(runs) },
-            ArticleBlockView::List { items } => EditorBlock::List { items: items.iter().map(|i| editor_runs(i)).collect() },
+            ArticleBlockView::Bullets { items } => EditorBlock::List { items: items.iter().map(|i| editor_runs(i)).collect() },
         })
         .collect();
     serde_json::to_string(&EditorDoc { blocks }).unwrap_or_else(|_| r#"{"blocks":[]}"#.into())
@@ -739,7 +740,7 @@ fn diff_units(markdown: &str) -> Vec<String> {
         match b {
             ArticleBlockView::Heading { text } => out.push(format!("■ {text}")),
             ArticleBlockView::Paragraph { runs } => out.push(plain(&runs)),
-            ArticleBlockView::List { items } => out.extend(items.iter().map(|i| format!("・{}", plain(i)))),
+            ArticleBlockView::Bullets { items } => out.extend(items.iter().map(|i| format!("・{}", plain(i)))),
         }
     }
     out
@@ -828,7 +829,7 @@ mod tests {
                         ArticleRunView { text: "コール曲".into(), link_kind: Some("song_tag".into()), link_id: Some("call".into()) },
                     ]
                 },
-                ArticleBlockView::List {
+                ArticleBlockView::Bullets {
                     items: vec![vec![ArticleRunView { text: "幕間".into(), link_kind: Some("term".into()), link_id: Some("幕間".into()) }]]
                 },
                 ArticleBlockView::Paragraph { runs: vec![ArticleRunView { text: "---".into(), link_kind: None, link_id: None }] },
