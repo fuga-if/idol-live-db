@@ -4,8 +4,8 @@
 //
 // 確かめること:
 //   - 本文が imas-article (Syntax::GLOSSARY) で読めること (Worker と同じ wasm を使う)
-//   - 対象のタグと、本文のリンク先のタグが db/community.sql にあって消されていないこと
-//   - 有効なタグのうち、記事の無いものが無いこと
+//   - 対象のタグと、本文のリンク先のタグが本番にあって消されていないこと
+//   - 有効なタグのうち、記事の無いものが無いこと (skip.txt に挙げたものを除く)
 // 入れるのは POST /admin/articles/seed (モデレーター。記事の無い対象だけ。50 件ずつ)。
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import path from "node:path";
@@ -29,15 +29,20 @@ function check(src) {
   return JSON.parse(json);
 }
 
-// db/community.sql の語彙 (有効なものだけ)。
-const sql = readFileSync(path.join(root, "db", "community.sql"), "utf8");
+// 語彙 (有効なものだけ)。本番の D1 から取ったもの (out/prod_<表>.json) を正にする。
+// db/community.sql のスナップショットは本番より大幅に少ないことがあるので使わない (2026-12-01 に 173 対 531)。
+//   取り方: npx wrangler d1 execute imas-live-db --remote --json \
+//             --command "SELECT id, name FROM <表> WHERE status != 'removed' ORDER BY id;" > out/prod_<表>.json
 const TABLE = { song_tag: "tags", idol_tag: "idol_tag_master", unit_tag: "unit_tag_master" };
 const vocab = {};
 for (const [type, table] of Object.entries(TABLE)) {
-  vocab[type] = new Map();
-  const re = new RegExp(`^INSERT INTO "${table}" .*? VALUES \\('((?:[^']|'')*)', '((?:[^']|'')*)',.*'(\\w+)'\\);$`, "gm");
-  for (const m of sql.matchAll(re)) if (m[3] !== "removed") vocab[type].set(m[1], m[2]);
+  const raw = readFileSync(path.join(here, "out", `prod_${table}.json`), "utf8");
+  vocab[type] = new Map(JSON.parse(raw.slice(raw.indexOf("[")))[0].results.map((r) => [r.id, r.name]));
 }
+// わざと書いていないタグ (打ち間違いに見える・意味が確かめられない)。記事が無くてもよい。
+const SKIP = new Set(
+  readFileSync(path.join(here, "skip.txt"), "utf8").split("\n").map((l) => l.replace(/#.*/, "").trim()).filter(Boolean)
+);
 
 const problems = [];
 mkdirSync(path.join(here, "out"), { recursive: true });
@@ -60,10 +65,12 @@ for (const type of Object.keys(TABLE)) {
     for (const l of checked.links) {
       if (TABLE[l.kind] && !vocab[l.kind].has(l.id)) problems.push(`${where}: リンク先 ${l.kind}:${l.id} が無い`);
     }
-    items.push({ targetId: id, markdown: checked.markdown });
+    items.push({ targetId: id, markdown: checked.markdown, preview: checked.preview, charCount: checked.charCount, links: checked.links });
   }
   const written = new Set(items.map((x) => x.targetId));
-  for (const [id, name] of vocab[type]) if (!written.has(id)) problems.push(`${type}:${id} (${name}): 記事が無い`);
+  for (const [id, name] of vocab[type]) {
+    if (!written.has(id) && !SKIP.has(`${type}:${id}`)) problems.push(`${type}:${id} (${name}): 記事が無い`);
+  }
   writeFileSync(path.join(here, "out", `${type}.json`), JSON.stringify({ targetType: type, items }, null, 2) + "\n");
   console.log(`${type}: ${items.length} 本`);
 }

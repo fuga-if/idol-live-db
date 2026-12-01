@@ -147,6 +147,13 @@ def main() -> int:
         lines.append("")
         print(f"  {table}: {len(stmts)} 行")
 
+    # 本番のタグ語彙が 0 件になることは無い。0 件なら取り違え (空の D1・別 DB) なので書かない
+    # (web-deploy が毎日この出力を焼くので、空の写しで Web のタグが全部消えるのを防ぐ)。
+    if args.remote and not any(
+        l.startswith('INSERT INTO "tags"') for l in lines
+    ):
+        sys.exit("✗ tags が 0 件。取り違えの疑いがあるので書き出さない")
+
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text("\n".join(lines), encoding="utf-8")
     print(f"\n✓ {OUT.relative_to(ROOT)} ({total} 行)")

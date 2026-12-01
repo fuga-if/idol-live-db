@@ -10,7 +10,7 @@
 使い方
     python3 tools/export_calls_dashboard.py            # 本番の公開エンドポイントから取る
     python3 tools/export_calls_dashboard.py --url http://127.0.0.1:8787/calls/dashboard
-    出力先: db/calls_dashboard.json (git 管理。community.sql と同じく日次で更新する)
+    出力先: db/calls_dashboard.json (git 管理。本番の鮮度は web-deploy の日次ビルドが取り直して担保する)
 """
 from __future__ import annotations
 
