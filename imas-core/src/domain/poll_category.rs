@@ -1,7 +1,7 @@
 //! お題のカテゴリ (2026-12-02)。作るときに必ず 1 つ選び、一覧で絞る・結果を棚に分けるのに使う。
 //!
 //! アイドル系 (曲以外の人の種類: idol / unit / pair) と曲系 (song / performance / event / show) で別の組。
-//! 値 (`wire`) は API の `polls.category` と同じ (imas-live-api migrations/0057_poll_category.sql)。
+//! 値 (`wire`) は API の `polls.category` と同じ (imas-live-api migrations/0058_poll_category.sql)。
 //! ここが並びと名前の正本。サーバは値を確かめるだけ。
 
 use crate::domain::poll_result_card::PollCardTarget;

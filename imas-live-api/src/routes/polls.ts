@@ -23,7 +23,7 @@ const TARGET_TYPES = ["song", "idol", "unit", "pair", "event", "show", "performa
 const SUBJECT_TYPES = ["idol", "unit", "song", "event", "show"];
 
 /**
- * お題のカテゴリ (migration 0057)。アイドル系 (idol / unit / pair) と曲系 (それ以外) で別の組。
+ * お題のカテゴリ (migration 0058)。アイドル系 (idol / unit / pair) と曲系 (それ以外) で別の組。
  * 並びと名前の正本は imas-core domain/poll_category.rs。ここは値の検証だけ。
  */
 export const IDOL_POLL_CATEGORIES = ["looks", "character", "relation", "together", "talent", "oshi", "neta"];

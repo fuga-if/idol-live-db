@@ -80,6 +80,12 @@ const LIMITS = {
   note_action: 500,
   // note_report: ノートの通報。
   note_report: 20,
+  // poll_comment: お題のひとことの書き込みと書き直し (30 秒に 1 回の間は poll_comments.ts)。
+  poll_comment: 20,
+  // poll_comment_action: ひとことの ♥ の付け外し。
+  poll_comment_action: 500,
+  // poll_comment_report: ひとことの通報。
+  poll_comment_report: 20,
 } as const satisfies Record<string, number>;
 
 /** 日次枠の種類。LIMITS に無い名前は型で弾く (知らない名前に黙って既定値を当てない)。 */

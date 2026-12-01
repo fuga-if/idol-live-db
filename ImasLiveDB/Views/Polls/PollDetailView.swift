@@ -10,6 +10,10 @@ struct PollDetailView: View {
     @Environment(AppDatabase.self) private var database
     @Environment(\.dismiss) private var dismiss
     @State private var vm: PollDetailViewModel
+    /// ひとこと (公開コメント) の区画。
+    @State private var comments: PollCommentsViewModel
+    /// 「すべて見る」の一覧へ。
+    @State private var showsAllComments = false
     @State private var showLogin = false
     /// 削除ボタンタップ→即実行を防ぐ確認ダイアログの表示状態。
     @State private var showDeleteConfirm = false
@@ -41,8 +45,10 @@ struct PollDetailView: View {
     @State private var allUnits: [Unit] = []
     @State private var brands: [Brand] = []
 
-    init(pollId: String, voting: any CommunityVoting = AppContainer.shared.communityVoting) {
+    init(pollId: String, voting: any CommunityVoting = AppContainer.shared.communityVoting,
+         commenting: any PollCommenting = AppContainer.shared.pollCommenting) {
         _vm = State(initialValue: PollDetailViewModel(pollId: pollId, voting: voting))
+        _comments = State(initialValue: PollCommentsViewModel(pollId: pollId, api: commenting))
     }
 
     /// 投票できる人か (ログイン済み)。見た目確認のハーネスはログインした体で撮る (DEBUG のみ)。
@@ -75,6 +81,7 @@ struct PollDetailView: View {
             #if DEBUG
             await PollPreviewHarness.autoPick(open: { picker = $0 }, pick: { addCandidate($0) }, close: { picker = nil },
                                               target: vm.poll?.targetType)
+            await PollPreviewHarness.autoComments(comments, openList: { showsAllComments = true })
             #endif
         }
         .trackScreen("poll_detail")
@@ -147,6 +154,19 @@ struct PollDetailView: View {
                 }
             }
         }
+        .pollCommentActions(vm: comments, entity: commentEntity, signedIn: isSignedIn)
+        // 一覧で書いた・消した・隠したものを、詳細の区画にも出す (一覧は別に読んでいる)。
+        .onChange(of: showsAllComments) { _, showing in
+            if !showing { Task { await comments.load(signedIn: isSignedIn) } }
+        }
+        .navigationDestination(isPresented: $showsAllComments) {
+            PollCommentsListView(pollId: vm.pollId, signedIn: isSignedIn, votedNames: commentVotedNames,
+                                 entity: commentEntity, onSignIn: { showLogin = true }, api: comments.api)
+        }
+        // 投票・取消で書けるか (投票先) が変わるので、自分の分を読み直す。
+        .onChange(of: vm.detail?.myVoteCount) { _, _ in
+            Task { await comments.load(signedIn: isSignedIn) }
+        }
         // 候補が変わるたびに名前と顔を引き直す (投票で増えた候補も)。
         .task(id: candidateKey) { await resolveCandidates() }
         .task(id: vm.segmentsJSON == nil) { resultTab = min(resultTab, max(0, resultTabs.count - 1)) }
@@ -200,9 +220,16 @@ struct PollDetailView: View {
             // 自分の投票のシェアは締切後も残す (結果が出てからの方が話題になる)。
             myVoteShareBar(poll: detail.poll)
                 .pollBlockRow()
+            PollCommentsSection(vm: comments, signedIn: isSignedIn,
+                                votedNames: commentVotedNames, entity: commentEntity,
+                                onSignIn: { showLogin = true }, onSeeAll: { showsAllComments = true })
         }
         .imasList()
-        .refreshable { await loadDetail() }
+        .refreshable {
+            async let detail: Void = loadDetail()
+            async let comment: Void = comments.load(signedIn: isSignedIn)
+            _ = await (detail, comment)
+        }
     }
 
     // MARK: - Header
@@ -749,6 +776,18 @@ struct PollDetailView: View {
     // MARK: - Data Loading
 
     /// 候補の id の並び (名前を引き直すきっかけ)。
+    // MARK: - ひとこと
+
+    /// ひとことの札と帯に使う投票先 (候補の名前とブランド色)。
+    private func commentEntity(_ entityId: String) -> PollCommentEntityInfo? {
+        candidates[entityId].map { PollCommentEntityInfo(name: $0.title, seed: $0.seed) }
+    }
+
+    /// 書く入口の言葉に使う、候補の名前 (自分の投票先かどうかはコアが見る)。
+    private var commentVotedNames: [PollCommentEntityName] {
+        candidates.values.map { PollCommentEntityName(entityId: $0.id, name: $0.title) }
+    }
+
     private var candidateKey: String { vm.detail?.entries.map(\.entityId).sorted().joined(separator: ",") ?? "" }
 
     private func resolveCandidates() async {

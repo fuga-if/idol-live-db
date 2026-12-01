@@ -1,4 +1,4 @@
-// お題のカテゴリ (migration 0057)。作るときの検証・一覧と詳細の応答・一覧の絞り込み。
+// お題のカテゴリ (migration 0058)。作るときの検証・一覧と詳細の応答・一覧の絞り込み。
 
 import { describe, expect, it } from "vitest";
 import { bearer, callJson } from "./support/worker";

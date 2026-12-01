@@ -11,6 +11,7 @@ import { handleEdits } from "./routes/edits";
 import { handleAdmin } from "./routes/admin";
 import { handleSetlistPredictions } from "./routes/setlist_predictions";
 import { handlePolls } from "./routes/polls";
+import { handlePollComments } from "./routes/poll_comments";
 import { handleDeviceAggregates } from "./routes/device_aggregates";
 import { handlePlays } from "./routes/plays";
 import { handleTags } from "./routes/tags";
@@ -213,6 +214,14 @@ async function handleRoot(ctx: RouteContext): Promise<Response | null> {
       "POST /polls/:id/votes",
       "DELETE /polls/:id/votes/:entityId",
       "DELETE /polls/:id",
+      "GET /polls/:id/comments",
+      "GET /polls/:id/comments/me",
+      "PUT /polls/:id/comment",
+      "DELETE /polls/:id/comment",
+      "PUT /poll-comments/:id/like",
+      "DELETE /poll-comments/:id/like",
+      "POST /poll-comments/:id/report",
+      "PUT /admin/poll-comments/:id",
       "GET /articles?type=",
       "GET /articles/:type/:id",
       "GET /articles/:type/:id/history",
@@ -306,6 +315,8 @@ const ROUTES: ReadonlyArray<(ctx: RouteContext) => Promise<Response | null>> = [
   handleEdits,
   handleAdmin,
   handleSetlistPredictions,
+  // お題のひとこと (公開コメント。返信・DM は無い)。一覧は公開キャッシュ。
+  handlePollComments,
   handlePolls,
   // みんなのプレイリスト (曲 id の並び・タイトル・ひとこと)。一覧と 1 つ取りは公開キャッシュ。
   handleCommunityPlaylists,
@@ -475,8 +486,12 @@ const worker = {
 };
 export default worker;
 
-/** Web の Worker が読んでよいもの: ノートの一覧・記事 (札で埋めたもの)・書き手。GET だけ。 */
-export const WEB_READABLE = /^\/(notes|notes\/[a-z0-9]{1,20}\/rendered|writers\/[a-z0-9]{1,20})$/;
+/**
+ * Web の Worker が読んでよいもの: ノートの一覧・記事 (札で埋めたもの)・書き手、お題のひとことの一覧。GET だけ。
+ * ひとことは公開の一覧だけ (本人向けの /comments/me は通さない)。
+ */
+export const WEB_READABLE =
+  /^\/(notes|notes\/[a-z0-9]{1,20}\/rendered|writers\/[a-z0-9]{1,20}|polls\/[A-Za-z0-9_-]{1,64}\/comments)$/;
 
 /** WebReader の中身 (クラスの外に出してあるのはテストから呼ぶため)。 */
 export async function webRead(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {

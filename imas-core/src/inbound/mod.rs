@@ -32,6 +32,7 @@ pub mod spotify;
 pub mod oshi_theme_resolution;
 pub mod poll_result_card;
 pub mod poll_category;
+pub mod poll_comments;
 pub mod poll_v2;
 pub mod card_meetings;
 pub mod card_stickers;

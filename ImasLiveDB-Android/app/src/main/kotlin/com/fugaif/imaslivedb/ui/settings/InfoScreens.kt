@@ -56,7 +56,7 @@ fun InfoScreenScaffold(title: String, onBack: () -> Unit, content: @Composable (
 }
 
 private const val LAST_UPDATED = "最終更新日: 2026年4月23日"
-private const val TERMS_LAST_UPDATED = "最終更新日: 2026年11月27日"
+private const val TERMS_LAST_UPDATED = "最終更新日: 2026年12月2日"
 
 @Composable
 fun PrivacyPolicyScreen(onBack: () -> Unit) {
@@ -143,6 +143,24 @@ fun TermsOfServiceScreen(onBack: () -> Unit) {
                     ImasProseBlock.Paragraph(
                         "投稿された歌詞はすぐに公開されます。上のいずれかに当たるものや、権利者から削除の求めがあったものは、公開後でも予告なく削除します。悪質な場合は、投稿者のアカウントを停止します。"
                     ),
+                    ImasProseBlock.Heading("お題のひとこと"),
+                    ImasProseBlock.Paragraph(
+                        "みんなの投票のお題には、投票した人が投票先について「ひとこと」を書けます。書いたひとことは、表示名と投票先と一緒に公開され、アプリと Web でだれでも読めます。"
+                    ),
+                    ImasProseBlock.Paragraph(
+                        "ひとことでは、次の書き込みはできません。"
+                    ),
+                    ImasProseBlock.Bullets(
+                        listOf(
+                            "ほかの推し・ブランド・ファンを下げる書き込み（対立をあおる書き込み）",
+                            "悪口・個人への攻撃",
+                            "ネタバレ・未発表の情報",
+                            "宣伝・URL・連絡先"
+                        )
+                    ),
+                    ImasProseBlock.Paragraph(
+                        "運営は、規約に反すると判断したひとことを予告なく隠したり消したりします。3人から通報されたひとことは自動で隠し、運営が確認します。退会すると、書いたひとこと・付けた ♥・通報はすべて消えます。"
+                    ),
                     ImasProseBlock.Heading("投稿コンテンツのライセンス"),
                     ImasProseBlock.Paragraph(
                         "ユーザーが投稿したコンテンツはサーバーに保存され、本アプリを利用する他のユーザーに公開されます。投稿することで、当該コンテンツをアプリ内で表示・利用することに同意したものとみなします。"
@@ -153,6 +171,7 @@ fun TermsOfServiceScreen(onBack: () -> Unit) {
                         listOf(
                             "他者の著作権・商標権・プライバシーを侵害するコンテンツの投稿",
                             "他のユーザーへの嫌がらせ・誹謗中傷",
+                            "ほかの推し・ブランド・ファンを下げる書き込み（対立をあおる書き込み）",
                             "スパムや虚偽情報の投稿",
                             "本アプリのシステムへの不正アクセス・改ざん",
                             "歌詞サイトや他のサービスからの、歌詞・データの転載"

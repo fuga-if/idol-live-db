@@ -56,6 +56,8 @@ serde_json = "1.0.151"
 # タイトル/ID 比較を Swift の String == (Unicode 正準等価) に合わせるための NFC 正規化
 unicode-normalization = "0.1.25"
 thiserror = "2.0.20"
+# お題のひとことの字数は書記素 (見た目の 1 文字) で数える。絵文字の組み合わせを 1 字にするため。
+unicode-segmentation = "1.13.3"
 
 # 検索の畳み込み規則の実体。ブラウザ (wasm) でも同じ規則を使うために切り出してある。
 # 依存ゼロ・std のみなので、iOS/Android には静的リンクでそのまま入る。
