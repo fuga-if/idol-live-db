@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import uniffi.imas_core.TagTargetKind
 
 data class UnitTagRankRow(val unitId: String, val voteCount: Int, val unit: ImasUnit?)
 
@@ -30,6 +31,48 @@ class UnitTagDetailViewModel : ViewModel() {
     private var api: CommunityApi? = null
     private var appModule: AppModule? = null
     private var tagId: String? = null
+
+    /** タグ詳細から探して付ける (iOS `TagAttachModel`)。付けた直後は読み直さずに自分の票を足し引きする
+     *  (詳細の応答は数分キャッシュされるので、読み直すと付けたものが出てこない)。 */
+    val attacher = TagAttacher(
+        TagTargetKind.UNIT,
+        attachOne = { id ->
+            val a = api
+            val t = tagId
+            if (a == null || t == null) null else a.applyUnitTags(id, listOf(t))?.contains(t)
+        },
+        detachOne = { id ->
+            val a = api
+            val t = tagId
+            a != null && t != null && a.removeUnitTag(id, t)
+        },
+    )
+
+    fun attach(ids: List<String>) {
+        viewModelScope.launch {
+            val added = attacher.attach(ids)
+            if (added.isNotEmpty()) applyVotes(added, emptyList())
+        }
+    }
+
+    fun undoAttach() {
+        viewModelScope.launch {
+            val removed = attacher.undo()
+            if (removed.isNotEmpty()) applyVotes(emptyList(), removed)
+        }
+    }
+
+    private suspend fun applyVotes(added: List<String>, removed: List<String>) {
+        val module = appModule ?: return
+        val rows = _uiState.value.units
+        val next = rows.withVotes(added, removed, { it.unitId }, { it.voteCount })
+        val known = rows.associateBy { it.unitId }
+        val missing = next.map { it.targetId }.filter { known[it]?.unit == null }
+        val fetched = if (missing.isEmpty()) emptyMap() else module.unitRepository.fetchUnitsByIds(missing).associateBy { it.id }
+        _uiState.value = _uiState.value.copy(
+            units = next.map { UnitTagRankRow(it.targetId, it.voteCount.toInt(), known[it.targetId]?.unit ?: fetched[it.targetId]) }
+        )
+    }
 
     fun load(context: Context, tagId: String) {
         this.tagId = tagId

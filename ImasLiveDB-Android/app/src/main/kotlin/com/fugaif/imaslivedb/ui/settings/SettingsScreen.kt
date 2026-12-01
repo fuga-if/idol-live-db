@@ -34,6 +34,7 @@ import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.CloudSync
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.AlternateEmail
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.FileUpload
@@ -58,6 +59,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -407,6 +409,41 @@ private fun DataSyncSection() {
 }
 
 /**
+ * 書き手の @ID。決めていれば「次に変えられる日」を添えて変える画面へ、まだなら決める画面へ
+ * (iOS `MyPageView.writerHandleRow`)。
+ */
+@Composable
+private fun WriterHandleRow(handle: String?) {
+    val context = LocalContext.current
+    val service = remember { AppModule.from(context).writerHandleService }
+    var changeableAt by remember { mutableStateOf<String?>(null) }
+    var editing by remember { mutableStateOf<com.fugaif.imaslivedb.ui.writer.WriterHandleMode?>(null) }
+    var reloadKey by remember { mutableStateOf(0) }
+    LaunchedEffect(reloadKey) { changeableAt = service.loadMine()?.changeableAt }
+    val note = uniffi.imas_core.writerHandleChangeNote(changeableAt, System.currentTimeMillis() / 1000)
+    ImasNavRow(
+        title = if (handle == null) "書き手の ID を決める" else "書き手の ID を変える",
+        subtitle = if (handle == null) "ノートの書き手のページの住所になります" else note.text,
+        icon = Icons.Filled.AlternateEmail,
+        value = handle?.let { "@$it" },
+        subtitleLineLimit = 2,
+        onClick = {
+            editing = if (handle == null) {
+                com.fugaif.imaslivedb.ui.writer.WriterHandleMode.Welcome
+            } else {
+                com.fugaif.imaslivedb.ui.writer.WriterHandleMode.Change(changeableAt)
+            }
+        }
+    )
+    editing?.let { mode ->
+        com.fugaif.imaslivedb.ui.writer.WriterHandleSheet(mode) {
+            editing = null
+            reloadKey++
+        }
+    }
+}
+
+/**
  * 投票 (お題) に必要なログイン状態の表示・切替 + 表示名変更・アカウント削除。
  * iOS `MyPageView.accountSection` (AuthService = Sign in with Apple) の Android 移植。
  */
@@ -435,6 +472,7 @@ private fun AccountSection(viewModel: AccountViewModel = viewModel()) {
                 }
             }
         )
+        WriterHandleRow(handle = authState.writerHandle)
         // 奥付の掲載。サーバが受け付けた値で表示を確定する (失敗したら元のまま)。
         ImasToggleRow(
             title = "公演ページに名前を載せる",

@@ -1,5 +1,6 @@
 //! FFI 面: #[uniffi::export] はこの層にだけ置く (domain への薄い委譲)。
 
+pub mod app_version_gate;
 pub mod attendance;
 pub mod backup_import_summary;
 pub mod backup_summary;
@@ -24,6 +25,7 @@ pub mod image_template_json;
 pub mod intro_quiz_choices;
 pub mod jst_day;
 pub mod kamisabi_cards;
+pub mod layout_audit;
 pub mod ledger;
 pub mod lyrics_quiz;
 pub mod mastery;
@@ -73,6 +75,7 @@ pub mod chatgpt_plan;
 pub mod color_engine;
 pub mod color_names;
 pub mod community_limits;
+pub mod writer_handle;
 pub mod community_ranking;
 pub mod event_hero;
 pub mod event_naming;
@@ -108,6 +111,7 @@ pub mod search_match_text;
 pub mod share_text;
 pub mod sort_maker;
 pub mod sync_decisions;
+pub mod tag_attach;
 pub mod tier_list;
 pub mod vocabulary;
 pub mod voice_answer;

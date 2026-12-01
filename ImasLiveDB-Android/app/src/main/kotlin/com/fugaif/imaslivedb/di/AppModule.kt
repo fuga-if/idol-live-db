@@ -227,6 +227,10 @@ class AppModule private constructor(context: Context) {
     /** 手応え (Good の新着・セトリの閲覧数) と公演の奥付。 */
     /** 自分の編集の件数と内訳 (マイ投稿)。値はサーバにだけある。 */
     val badgeService: BadgeService by lazy { BadgeService(workerHttpClient, authService) }
+    /** 書き手の @ID (ノートの書き手のページ)。 */
+    val writerHandleService: com.fugaif.imaslivedb.data.auth.WriterHandleService by lazy {
+        com.fugaif.imaslivedb.data.auth.WriterHandleService(workerHttpClient, authService)
+    }
     val contributionFeedbackService: com.fugaif.imaslivedb.data.community.ContributionFeedbackService by lazy {
         com.fugaif.imaslivedb.data.community.ContributionFeedbackService(appContext, workerHttpClient, authService)
     }
@@ -247,6 +251,10 @@ class AppModule private constructor(context: Context) {
     val sortMakerStore: SortMakerStore by lazy { SortMakerStore(appContext) }
     val tierListStore: TierListStore by lazy { TierListStore(appContext) }
     val backupTransferApi: BackupTransferApi by lazy { BackupTransferApi(workerHttpClient) }
+    /** 古い版を締め出す下限 (最低バージョン)。 */
+    val minimumVersionGate: com.fugaif.imaslivedb.data.version.MinimumVersionGate by lazy {
+        com.fugaif.imaslivedb.data.version.MinimumVersionGate(appContext)
+    }
 
     companion object {
         private const val TAG = "AppModule"

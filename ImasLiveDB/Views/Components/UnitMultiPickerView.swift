@@ -5,6 +5,8 @@ import SwiftUI
 struct UnitMultiPickerView: View {
     let initialSelection: Set<String>
     let units: [Unit]
+    /// ナビバーのタイトル (選んだ数が後ろに付く)。短く。
+    let title: String
     let onCommit: (Set<String>) -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -21,10 +23,12 @@ struct UnitMultiPickerView: View {
     init(
         selected: Set<String>,
         units: [Unit],
+        title: String = "ユニットを選択",
         onCommit: @escaping (Set<String>) -> Void
     ) {
         self.initialSelection = selected
         self.units = units
+        self.title = title
         self.onCommit = onCommit
         self._selection = State(initialValue: selected)
     }
@@ -64,7 +68,7 @@ struct UnitMultiPickerView: View {
                     unitList
                 }
             }
-            .navigationTitle("ユニットを選択 (\(selection.count))")
+            .navigationTitle("\(title) (\(selection.count))")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

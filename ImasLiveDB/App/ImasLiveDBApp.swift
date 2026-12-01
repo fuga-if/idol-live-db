@@ -30,6 +30,8 @@ struct ImasLiveDBApp: App {
     /// 起動時のシートの途中で届いたリンクを優先したので、続けて出すシート (担当ブランド) は出さない。
     @State private var openedByLink = false
     @State private var updateService = UpdateCheckService.shared
+    /// 古い版を締め出す下限。下限より古ければ DB も開かずに更新の画面だけを出す。
+    @State private var versionGate = MinimumVersionGate.shared
     /// 起動時 reseed が失敗したときに 1 度だけ出すアラートの表示フラグ。
     @State private var showReseedAlert = false
     @Environment(\.scenePhase) private var scenePhase
@@ -98,18 +100,33 @@ struct ImasLiveDBApp: App {
     var body: some Scene {
         WindowGroup {
             Group {
-                switch boot.state {
-                case .preparing:
-                    DatabasePreparingView()
-                case .failed(let detail):
-                    DatabaseRecoveryView(detail: detail) {
-                        Task { await boot.prepare() }
+                // 下限より古い版は、どの画面よりも先に止める (古い版のまま同期・編集させない)。
+                // 前回取れた下限で判定するので、取りに行く前から効いている。
+                if versionGate.requiresUpdate {
+                    ForceUpdateView()
+                } else {
+                    switch boot.state {
+                    case .preparing:
+                        DatabasePreparingView()
+                    case .failed(let detail):
+                        DatabaseRecoveryView(detail: detail) {
+                            Task { await boot.prepare() }
+                        }
+                    case .ready(let database):
+                        root(database)
                     }
-                case .ready(let database):
-                    root(database)
                 }
             }
             .task { await boot.prepare() }
+            .task {
+                guard !ProcessInfo.processInfo.isRunningTests else { return }
+                await versionGate.refresh(force: true)
+            }
+            .onChange(of: scenePhase) { _, phase in
+                // 前面に居続ける端末にも締め出しを届ける (取り直し間隔はコアが決める)。
+                guard phase == .active, !ProcessInfo.processInfo.isRunningTests else { return }
+                Task { await versionGate.refresh(force: false) }
+            }
             .onOpenURL { url in
                 // Spotify アプリから戻ってきた (SDK の繋ぎ直し)。詳細ページの深いリンクではない。
                 if url.host() == "spotify-callback" {

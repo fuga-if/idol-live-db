@@ -79,6 +79,8 @@ fun SongPollCandidatePicker(
     alreadySelected: Set<String>,
     remaining: Int,
     restrictedBrandIds: Set<String>? = null,
+    /** 上のタイトル (選んだ数が後ろに付く)。 */
+    title: String = "楽曲を選択",
     onDismiss: () -> Unit,
     onConfirm: (List<String>) -> Unit,
     viewModel: SongPollCandidatePickerViewModel = viewModel()
@@ -146,7 +148,7 @@ fun SongPollCandidatePicker(
                     onCancel = onDismiss,
                     onFinish = { confirm() }
                 ),
-                title = "楽曲を選択 (${selection.size})"
+                title = "$title (${selection.size})"
             )
             Row(Modifier.fillMaxWidth().padding(horizontal = DS.Space.screen), horizontalArrangement = Arrangement.End) {
                 ImasIconButton(

@@ -36,6 +36,8 @@ pub const WEB_ORIGIN: &str = "https://idollivedb.fugaapp.site";
 
 /// アプリ共通のハッシュタグ。文面ごとに書き分けると片方だけ変わるので 1 か所に置く。
 pub const HASHTAG: &str = "#アイドルライブDB";
+/// みんなの投票 (お題) のシェアに付けるタグ。HASHTAG と並べて 2 つ付ける。
+pub const POLL_HASHTAG: &str = "#imas_みんなの投票";
 
 /// セトリ共有文に載せる曲数の上限。これを超えた分は「ほか N 曲」に畳む。
 /// SNS の文字数制限に当たると本文ごと切られ、末尾の URL まで消えるため。
@@ -403,18 +405,18 @@ pub fn poll_votes_payload(
 ) -> SharePayload {
     SharePayload {
         message: format!(
-            "お題「{poll_title}」で{}に投票しました！ {HASHTAG}",
+            "お題「{poll_title}」で{}に投票しました！ {POLL_HASHTAG} {HASHTAG}",
             quoted_names(entity_names)
         ),
         url: Some(poll_url(poll_id)),
     }
 }
 
-/// 結果の画像に添える一言 (「お題「〇〇」の結果 #アイドルライブDB」)。画像に見出し・順位が刷ってあるので、
+/// 結果の画像に添える一言 (「お題「〇〇」の結果 #imas_みんなの投票 #アイドルライブDB」)。画像に見出し・順位が刷ってあるので、
 /// 本文はお題名とタグだけにする (公式アカウントの結果ポストと同じ形)。タグは画像に刷ってあっても
 /// 本文に無いと X で検索・タグ一覧に出ないので必ず付ける。
 pub fn poll_result_share_text(title: &str) -> String {
-    format!("お題「{title}」の結果 {HASHTAG}")
+    format!("お題「{title}」の結果 {POLL_HASHTAG} {HASHTAG}")
 }
 
 /// お題そのもののシェア。
@@ -433,9 +435,9 @@ pub fn poll_invite_payload(
         let deadline = ends_at_epoch_ms
             .map(|ms| format!(" 締切は{}！", month_day(ms, tz_offset_seconds)))
             .unwrap_or_default();
-        format!("お題「{title}」に投票しよう！{deadline} {HASHTAG}")
+        format!("お題「{title}」に投票しよう！{deadline} {POLL_HASHTAG} {HASHTAG}")
     } else {
-        format!("お題「{title}」の結果が出ました！ {HASHTAG}")
+        format!("お題「{title}」の結果が出ました！ {POLL_HASHTAG} {HASHTAG}")
     };
     SharePayload {
         message,
@@ -892,12 +894,12 @@ mod tests {
     #[test]
     fn plain_text_joins_message_and_url_with_newline() {
         let p = SharePayload {
-            message: "お題「ベストソング」に投票しよう！ #アイドルライブDB".into(),
+            message: "お題「ベストソング」に投票しよう！ #imas_みんなの投票 #アイドルライブDB".into(),
             url: Some(poll_url("p1")),
         };
         assert_eq!(
             p.plain_text(),
-            "お題「ベストソング」に投票しよう！ #アイドルライブDB\nhttps://idollivedb.fugaapp.site/polls/#poll-p1"
+            "お題「ベストソング」に投票しよう！ #imas_みんなの投票 #アイドルライブDB\nhttps://idollivedb.fugaapp.site/polls/#poll-p1"
         );
     }
 
@@ -915,12 +917,12 @@ mod tests {
     #[test]
     fn x_post_url_matches_swift_urlcomponents_encoding() {
         let p = SharePayload {
-            message: "お題「ベストソング」に投票しよう！ 締切は9月1日！ #アイドルライブDB".into(),
+            message: "お題「ベストソング」に投票しよう！ 締切は9月1日！ #imas_みんなの投票 #アイドルライブDB".into(),
             url: Some("https://imas-live-api.tokata3011.workers.dev/app/polls/p%401".into()),
         };
         assert_eq!(
             p.x_post_url(),
-            "https://x.com/intent/post?text=%E3%81%8A%E9%A1%8C%E3%80%8C%E3%83%99%E3%82%B9%E3%83%88%E3%82%BD%E3%83%B3%E3%82%B0%E3%80%8D%E3%81%AB%E6%8A%95%E7%A5%A8%E3%81%97%E3%82%88%E3%81%86%EF%BC%81%20%E7%B7%A0%E5%88%87%E3%81%AF9%E6%9C%881%E6%97%A5%EF%BC%81%20%23%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E3%83%A9%E3%82%A4%E3%83%96DB&url=https://imas-live-api.tokata3011.workers.dev/app/polls/p%25401"
+            "https://x.com/intent/post?text=%E3%81%8A%E9%A1%8C%E3%80%8C%E3%83%99%E3%82%B9%E3%83%88%E3%82%BD%E3%83%B3%E3%82%B0%E3%80%8D%E3%81%AB%E6%8A%95%E7%A5%A8%E3%81%97%E3%82%88%E3%81%86%EF%BC%81%20%E7%B7%A0%E5%88%87%E3%81%AF9%E6%9C%881%E6%97%A5%EF%BC%81%20%23imas_%E3%81%BF%E3%82%93%E3%81%AA%E3%81%AE%E6%8A%95%E7%A5%A8%20%23%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E3%83%A9%E3%82%A4%E3%83%96DB&url=https://imas-live-api.tokata3011.workers.dev/app/polls/p%25401"
         );
     }
 
@@ -940,7 +942,7 @@ mod tests {
 
     #[test]
     fn poll_result_share_text_wraps_title() {
-        assert_eq!(poll_result_share_text("ベストソング"), "お題「ベストソング」の結果 #アイドルライブDB");
+        assert_eq!(poll_result_share_text("ベストソング"), "お題「ベストソング」の結果 #imas_みんなの投票 #アイドルライブDB");
     }
 
     #[test]
@@ -988,7 +990,7 @@ mod tests {
         let p = poll_votes_payload("p1", "一番好きな夏曲", &names(&["Q&A", "LOVE & PEACH"]));
         assert_eq!(
             p.message,
-            "お題「一番好きな夏曲」で「Q&A」「LOVE & PEACH」に投票しました！ #アイドルライブDB"
+            "お題「一番好きな夏曲」で「Q&A」「LOVE & PEACH」に投票しました！ #imas_みんなの投票 #アイドルライブDB"
         );
         assert_eq!(p.url.as_deref(), Some("https://idollivedb.fugaapp.site/polls/#poll-p1"));
     }
@@ -1017,7 +1019,7 @@ mod tests {
         let p = poll_invite_payload("p1", "ベストソング", Some(1_756_652_400_000), true, 9 * 3600);
         assert_eq!(
             p.message,
-            "お題「ベストソング」に投票しよう！ 締切は9月1日！ #アイドルライブDB"
+            "お題「ベストソング」に投票しよう！ 締切は9月1日！ #imas_みんなの投票 #アイドルライブDB"
         );
     }
 
@@ -1025,7 +1027,7 @@ mod tests {
     #[test]
     fn poll_invite_tells_result_when_finished() {
         let p = poll_invite_payload("p1", "ベストソング", Some(1_756_652_400_000), false, 9 * 3600);
-        assert_eq!(p.message, "お題「ベストソング」の結果が出ました！ #アイドルライブDB");
+        assert_eq!(p.message, "お題「ベストソング」の結果が出ました！ #imas_みんなの投票 #アイドルライブDB");
         assert_eq!(p.url.as_deref(), Some("https://idollivedb.fugaapp.site/polls/#poll-p1"));
     }
 
@@ -1033,7 +1035,7 @@ mod tests {
     #[test]
     fn poll_invite_without_deadline_while_active() {
         let q = poll_invite_payload("p1", "ベストソング", None, true, 9 * 3600);
-        assert_eq!(q.message, "お題「ベストソング」に投票しよう！ #アイドルライブDB");
+        assert_eq!(q.message, "お題「ベストソング」に投票しよう！ #imas_みんなの投票 #アイドルライブDB");
     }
 
     /// 共有 URL と id の往復。旧い API ドメインの形も読む。

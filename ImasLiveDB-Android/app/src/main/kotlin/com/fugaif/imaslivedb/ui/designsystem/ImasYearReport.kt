@@ -28,6 +28,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -42,13 +44,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -80,9 +79,10 @@ import kotlin.math.roundToInt
 //
 // ImasStoryProgress        上の細い進み具合 (ページ数ぶんの棒)
 // ImasYearCountUp          数え上がる大きな数
-// ImasYearStubRow          ① 参加した公演の半券の行
-// ImasYearStubRoll         ① 半券の行が下から流れてくる束
-// ImasYearCalendar         ② 現場カレンダー (現場のあった月に判子)
+// ImasYearStubRow          ① 参加した公演の半券の行 (同じライブの DAY はまとめた 1 行)
+// ImasYearStubRoll         ① 半券の行が下から流れてくる束 (入りきらなければその中だけスクロール)
+// ImasYearJacketGrid       回収した曲のジャケットの格子
+// ImasYearBoardRow         暗い板の上の名前と数の 1 行 (使った金額の費目)
 // ImasJapanTileMap         ③ 都道府県の升の地図 (行った県が順に灯る)
 // ImasJacketFlip           ④ ジャケットが裏返って出てくる
 // ImasYearShareTile        ⑤ シェアする画像を選ぶ格子のます (画像そのものは ui/share/YearReportShareCard)
@@ -151,45 +151,47 @@ fun ImasYearCountUp(
     )
 }
 
-/** ① 半券の 1 行 (月の刻印と日・公演・会場・配信の札)。 */
+/** 半券の行の下の点線。 */
+private fun Modifier.boardDash(line: Color): Modifier = drawBehind {
+    drawLine(
+        line, Offset(0f, size.height), Offset(size.width, size.height),
+        strokeWidth = 1.dp.toPx(),
+        pathEffect = PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 3.dp.toPx()))
+    )
+}
+
+/** ① 半券の 1 行 (日付・公演・会場・配信の札)。日付は「4/25」「4/25–26」。 */
 @Composable
 fun ImasYearStubRow(
-    monthImprint: String,
-    day: Int,
+    dateLabel: String,
     title: String,
     venue: String?,
-    isLocal: Boolean,
+    /** 「配信」「一部配信」。全部現地なら無し。 */
+    streamLabel: String?,
     modifier: Modifier = Modifier
 ) {
-    val line = DS.boardLine
     Row(
         modifier
             .fillMaxWidth()
-            .padding(vertical = DS.Space.gapTight + 3.dp)
-            .drawBehind {
-                drawLine(
-                    line, Offset(0f, size.height), Offset(size.width, size.height),
-                    strokeWidth = 1.dp.toPx(),
-                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 3.dp.toPx()))
-                )
-            }
+            .boardDash(DS.boardLine)
+            .padding(vertical = DS.Space.gapTight + 2.dp)
             .semantics(mergeDescendants = true) {},
         horizontalArrangement = Arrangement.spacedBy(DS.Space.gap),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Column(Modifier.width(40.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(monthImprint, style = ImasType.mono(9.sp), color = DS.boardDim, maxLines = 1)
-            Text("$day", style = ImasType.numeral(16.sp, FontWeight.SemiBold), color = DS.boardInk)
-        }
+        Text(
+            dateLabel, style = ImasType.numeral(14.sp, FontWeight.SemiBold), color = DS.boardInk,
+            maxLines = 1, softWrap = false, modifier = Modifier.width(66.dp)
+        )
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(DS.Space.gapTight), verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     title, style = ImasType.text(12.sp, FontWeight.Bold), color = DS.boardInk,
                     maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false)
                 )
-                if (!isLocal) {
+                if (streamLabel != null) {
                     Text(
-                        "配信", style = ImasType.mono(9.sp), color = DS.lamp,
+                        streamLabel, style = ImasType.mono(9.sp), color = DS.lamp, maxLines = 1, softWrap = false,
                         modifier = Modifier
                             .border(1.dp, DS.lamp, RoundedCornerShape(3.dp))
                             .padding(horizontal = 3.dp)
@@ -203,16 +205,23 @@ fun ImasYearStubRow(
     }
 }
 
-/** ① 半券の束。下から流れて上がってくる (動きを減らす設定では止まったまま)。 */
+/**
+ * ① 半券の束。下から流れて上がってくる (動きを減らす設定では止まったまま)。
+ * 行が入りきらないときはこの中だけスクロールできる (下の行が切れて見えない形にしない)。
+ */
 @Composable
 fun ImasYearStubRoll(
     count: Int,
     animate: Boolean,
     modifier: Modifier = Modifier,
+    /** 指でスクロールしている間だけ真 (読んでいる間はページを進めないため)。 */
+    onScrolling: (Boolean) -> Unit = {},
     row: @Composable (Int) -> Unit
 ) {
     val reduce = rememberReduceMotion()
     val offset = remember { Animatable(0f) }
+    val scroll = rememberScrollState()
+    LaunchedEffect(scroll.isScrollInProgress) { onScrolling(scroll.isScrollInProgress) }
     BoxWithConstraints(
         modifier
             .fillMaxWidth()
@@ -227,82 +236,87 @@ fun ImasYearStubRoll(
                 offset.animateTo(
                     0f,
                     tween(
-                        (minOf(6.0, 1.2 + count * 0.25) * 1000).toInt(),
+                        (minOf(3.0, 1.0 + count * 0.15) * 1000).toInt(),
                         easing = CubicBezierEasing(0.25f, 0.1f, 0.25f, 1f)
                     )
                 )
             }
         }
-        Column(Modifier.offset { IntOffset(0, offset.value.roundToInt()) }) {
+        Column(
+            Modifier
+                .fillMaxSize()
+                .verticalScroll(scroll)
+                .offset { IntOffset(0, offset.value.roundToInt()) }
+                .padding(bottom = DS.Space.gap)
+        ) {
             repeat(count) { row(it) }
         }
     }
 }
 
-/** ② 現場カレンダー。月の升に、その月の現場の数の判子を順に押す。 */
+/** 回収した曲のジャケットを格子に並べる (5 列、順に出てくる)。 */
 @Composable
-fun ImasYearCalendar(counts: List<Int>, animate: Boolean, modifier: Modifier = Modifier) {
+fun ImasYearJacketGrid(
+    items: List<ImasYearJacket>,
+    animate: Boolean,
+    modifier: Modifier = Modifier,
+    seed: String? = null
+) {
     val reduce = rememberReduceMotion()
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
-        counts.chunked(4).forEachIndexed { r, rowCounts ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
-                rowCounts.forEachIndexed { c, n ->
-                    val i = r * 4 + c
-                    CalendarCell(month = i + 1, count = n, index = i, animate = animate, reduce = reduce, modifier = Modifier.weight(1f))
+    val shown = remember { Animatable(0f) }
+    LaunchedEffect(animate) {
+        if (!animate || reduce) {
+            shown.snapTo(items.size.toFloat())
+        } else {
+            shown.snapTo(0f)
+            shown.animateTo(items.size.toFloat(), tween(items.size * 60 + 400))
+        }
+    }
+    BoxWithConstraints(
+        modifier
+            .fillMaxWidth()
+            .semantics { contentDescription = items.joinToString("、") { it.title } }
+    ) {
+        val columns = 5
+        val side = (maxWidth - DS.Space.gap * (columns - 1)) / columns
+        Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
+            items.chunked(columns).forEachIndexed { r, rowItems ->
+                Row(horizontalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
+                    rowItems.forEachIndexed { c, item ->
+                        val i = r * columns + c
+                        Box(
+                            Modifier.graphicsLayer {
+                                val t = (shown.value - i).coerceIn(0f, 1f)
+                                alpha = t
+                                scaleX = 0.6f + 0.4f * t
+                                scaleY = 0.6f + 0.4f * t
+                            }
+                        ) {
+                            ImasArtwork(title = item.title, seed = seed, size = side, imageUrl = item.imageUrl)
+                        }
+                    }
                 }
             }
         }
     }
 }
 
+/** [ImasYearJacketGrid] の 1 枚。 */
+data class ImasYearJacket(val id: String, val title: String, val imageUrl: String?)
+
+/** 暗い板の上の名前と数の 1 行 (使った金額の費目)。 */
 @Composable
-private fun CalendarCell(month: Int, count: Int, index: Int, animate: Boolean, reduce: Boolean, modifier: Modifier) {
-    val line = DS.boardLine
-    val stamped = remember { Animatable(0f) }
-    LaunchedEffect(animate, count) {
-        if (count == 0) return@LaunchedEffect
-        if (!animate || reduce) {
-            stamped.snapTo(1f)
-        } else {
-            stamped.snapTo(0f)
-            delay(index * 120L)
-            stamped.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessMediumLow))
-        }
-    }
-    Box(
+fun ImasYearBoardRow(title: String, trailing: String, modifier: Modifier = Modifier) {
+    Row(
         modifier
-            .aspectRatio(1f)
-            .drawBehind {
-                drawRoundRect(
-                    line, cornerRadius = CornerRadius(6.dp.toPx()),
-                    style = Stroke(1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx())))
-                )
-            }
-            .semantics { contentDescription = if (count > 0) "${month}月 $count 公演" else "${month}月 現場なし" }
+            .fillMaxWidth()
+            .boardDash(DS.boardLine)
+            .padding(vertical = DS.Space.gap)
+            .semantics(mergeDescendants = true) {},
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
-            "${month}月", style = ImasType.mono(11.sp), color = DS.boardDim,
-            modifier = Modifier.align(Alignment.TopStart).padding(5.dp)
-        )
-        if (count > 0) {
-            Box(
-                Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(6.dp)
-                    .size(30.dp)
-                    .graphicsLayer {
-                        val s = stamped.value.coerceAtLeast(0.01f)
-                        scaleX = s
-                        scaleY = s
-                        alpha = stamped.value.coerceIn(0f, 1f)
-                    }
-                    .rotate(-12f)
-                    .border(2.dp, DS.stamp, CircleShape),
-                contentAlignment = Alignment.Center
-            ) {
-                Text("$count", style = ImasType.numeral(13.sp, FontWeight.SemiBold), color = DS.lamp)
-            }
-        }
+        Text(title, style = ImasType.text(12.sp, FontWeight.Bold), color = DS.boardInk, modifier = Modifier.weight(1f))
+        Text(trailing, style = ImasType.numeral(16.sp, FontWeight.SemiBold), color = DS.boardInk, maxLines = 1)
     }
 }
 

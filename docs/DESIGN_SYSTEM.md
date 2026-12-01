@@ -97,7 +97,7 @@
 - 申込書: `NavigationStack` + `ImasFormPage` に `ImasFormCard` (欄の間は切り取り線) と欄 (`ImasFormTextField`・`ImasFormTextArea`・`ImasFormLink`・`ImasFormToggle`・`ImasFormAmount`・自由な中身は `ImasFormField`)。大きな選択は `ImasChoiceCards`。
   入力の結果を見せる見本は `.imasPinnedPreview { … }` で画面の上に固定する (高さの決まった枠に縮めて収め、押すと原寸)。見本を欄と一緒にスクロールの中に置くと、入力のたびに見本の背が変わって欄がずれる。
   対象の公演はチケット (`ImasTicket`) で頭に置く。OS の `Form` + `.imasForm()` で組んでよいのは項目の多い設定寄りのシートだけ。タイトルは「〇〇を追加」「〇〇を編集」。
-- ツールバー `.imasSheetToolbar(.edit(onCancel:onSave:canSave:))`。左=×、右=✓ の記号だけ (文字のボタンを書かない。読み上げは「キャンセル」「保存」)。みんなに見えるものは `.submit`。複数を選ぶシートは `.select`、読むだけのシートは `.read`、後で答えてよい問いかけは `.prompt` (左=あとで、右=記録する。§16)。iOS 26 は OS のガラスの丸 (確定は塗り)、iOS 17/18 は記号のボタン。
+- ツールバー `.imasSheetToolbar(.edit(onCancel:onSave:canSave:))`。左=×、右=✓ の記号だけ (文字のボタンを書かない。読み上げは「キャンセル」「保存」)。みんなに見えるものは `.submit`。複数を選ぶシートは `.select`、読むだけのシートは `.read`、後で答えてよい問いかけは `.prompt` (左=あとで、右=記録する。§16)、後回しにできる決めごと (書き手の ID) は `.decide` (左=あとで、右=決める)。iOS 26 は OS のガラスの丸 (確定は塗り)、iOS 17/18 は記号のボタン。
 - 保存中は `.imasSavingOverlay(isSaving, label: "保存中")`、失敗は `.imasErrorAlert($error)`、書きかけを閉じるときは `.imasDiscardConfirmation(isDirty:)`。
 - 入力は §7 の入力行だけで組む。削除は最後の区画に `ImasActionRow(.destructive)` を 1 つ置き、確認を出す。
 
@@ -929,6 +929,28 @@ Android (`ui`・`widget`。`ui/designsystem`・`ui/theme`・`ui/share`・クイ�
 - `HorizontalDivider(` / `CircularProgressIndicator(` の直書き、`Text("エラー")` (→ `ImasErrorAlert`)
 - Material の見た目の部品 `Card(` / `FilterChip(` / `Button(` / `TextButton(` / `Switch(` ほか (→ `ImasCard`・`ImasChip`・`ImasButton`・`ImasSwitch`)
 
+### 崩れの検知 (`ImasLayoutAudit`)
+
+面を描く部品 (`imasSurfaceEdge` を通る面と、`ImasStatGrid` のマス) は、自分の位置を `ImasPage` に報告する。
+`ImasPage` は集めた位置をコアの `auditLayout` (imas-core `layout_audit.rs`) に渡し、次の崩れを見つける。
+
+- 縦に並んだ面の間が `gapTight` より狭い (区画の中で間を取り忘れた)
+- 面が食い込み合う (入れ子は除く)・本文の幅の外へはみ出す
+- 数の格子の最後の段が列の半分に満たない (9 枚を 4 列で 1 枚だけ余る)
+- 格子の同じ段でマスの背丈が違う (縮んだ数のマスだけ低く、段の中で上下にずれる)
+
+ふだんは切れていて、描き方も変えない。動かすのはデバッグ版だけ。
+iOS は環境変数 `LAYOUT_AUDIT=1` で、Android は `am start … --ez layout_audit true` で起動する。
+崩れた面は赤枠で囲まれ、ログ (iOS は category `layout-audit`、Android は tag `layout-audit`) に出る。
+
+- iOS: `ImasLiveDBUITests/LayoutAuditUITests` がタブ・一覧の先頭の行の詳細・プロデュースから行ける画面を巡回する。
+  1 件でもあれば落ちる (iOS Guard の「Layout audit」の段)。手元では
+  `xcodebuild test … -only-testing:ImasLiveDBUITests` で回す (10 分ほど)。
+- Android: `ImasLayoutAuditTest` (Robolectric) が部品を組んで配線を見る。
+- 対象は `ImasPage` で組んだ画面だけ。OS の List の画面は見ないので、目で確かめる。
+- 新しい面の部品は `imasSurfaceEdge` を通せば報告に乗る。`auditID:` に崩れの説明で読める名前を渡す。
+  横に流れる列 (はみ出すのが正しい) は `imasAuditExcluded()` で外す。
+
 ---
 
 ## 16. 文言の決まり
@@ -943,7 +965,7 @@ Android (`ui`・`widget`。`ui/designsystem`・`ui/theme`・`ui/share`・クイ�
 | 読むだけのシート | — | 閉じる |
 | 後で答えてよい問いかけ (チケット代の記録など) | あとで | 記録する |
 
-「やめる」「決定」「OK」(アラート以外) は使わない。文言と置き場所は `.imasSheetToolbar(.edit / .submit / .select / .read / .prompt)` が決める (画面で「閉じる」「完了」を書かない)。iOS 26 では OS のガラスのボタン (確定は白黒の塗り) になる。
+「やめる」「決定」「OK」(アラート以外) は使わない。文言と置き場所は `.imasSheetToolbar(.edit / .submit / .select / .read / .prompt / .decide)` が決める (画面で「閉じる」「完了」を書かない)。iOS 26 では OS のガラスのボタン (確定は白黒の塗り) になる。
 
 **確認とエラー**
 - 確認の題: 「〇〇を削除しますか？」(疑問符は全角)。ボタン: 「削除」(破壊) / 「キャンセル」。印を外すときは「取り消す」(「参加を取り消す」)。

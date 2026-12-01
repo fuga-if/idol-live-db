@@ -1,5 +1,6 @@
 package com.fugaif.imaslivedb.ui.songs
 
+import androidx.compose.material.icons.filled.NorthEast
 import com.fugaif.imaslivedb.ui.designsystem.rememberProgressiveCount
 import com.fugaif.imaslivedb.data.lyrics.LyricsFeature
 import com.fugaif.imaslivedb.ui.components.singerLine
@@ -1211,7 +1212,18 @@ private fun CommunityTab(
                             modifier = Modifier.combinedClickable(
                                 onClick = { onToggleTag(tag) },
                                 onLongClick = { onTagDetailClick(tag.id) }
-                            )
+                            ),
+                            // ↗ はタグのページ (記事が先に開く) へ。札そのものを押すのは票の付け外し。
+                            trailing = { tint ->
+                                androidx.compose.material3.Icon(
+                                    Icons.Filled.NorthEast,
+                                    contentDescription = "「${tag.name}」の記事を読む",
+                                    tint = tint,
+                                    modifier = Modifier
+                                        .size(16.dp)
+                                        .clickable { onTagDetailClick(tag.id) }
+                                )
+                            }
                         )
                     }
                 }

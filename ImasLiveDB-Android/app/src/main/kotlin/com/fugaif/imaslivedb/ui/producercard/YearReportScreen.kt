@@ -49,7 +49,10 @@ import com.fugaif.imaslivedb.ui.designsystem.ImasMeishiInk
 import com.fugaif.imaslivedb.ui.designsystem.ImasNavRow
 import com.fugaif.imaslivedb.ui.designsystem.ImasStoryProgress
 import com.fugaif.imaslivedb.ui.designsystem.ImasToolbarButton
-import com.fugaif.imaslivedb.ui.designsystem.ImasYearCalendar
+import com.fugaif.imaslivedb.ui.designsystem.ImasYearBoardRow
+import com.fugaif.imaslivedb.ui.designsystem.ImasYearJacket
+import com.fugaif.imaslivedb.ui.designsystem.ImasYearJacketGrid
+import com.fugaif.imaslivedb.ui.designsystem.ImasYearReportStyle
 import com.fugaif.imaslivedb.ui.designsystem.ImasYearCountUp
 import com.fugaif.imaslivedb.ui.designsystem.ImasYearImprint
 import com.fugaif.imaslivedb.ui.designsystem.ImasYearNote
@@ -102,7 +105,10 @@ fun YearReportScreen(initialYear: Int, onDismiss: () -> Unit) {
     var year by remember { mutableStateOf(initialYear) }
     var index by remember { mutableStateOf(0) }
     var progress by remember { mutableFloatStateOf(0f) }
-    var paused by remember { mutableStateOf(false) }
+    var held by remember { mutableStateOf(false) }
+    // 公演の一覧をスクロールしている間 (読んでいる間はページを進めない)。
+    var scrolling by remember { mutableStateOf(false) }
+    val paused = held || scrolling
     // シェアのページで選んだ画像 (コアの並び順で投稿する)。
     var selected by remember { mutableStateOf<Set<YearShareCardKind>>(emptySet()) }
     // 1 枚だけ開いた画像。
@@ -136,16 +142,19 @@ fun YearReportScreen(initialYear: Int, onDismiss: () -> Unit) {
     fun go(next: Int) {
         if (next < 0 || next >= pages.size) return
         progress = 0f
+        scrolling = false
         index = next
     }
 
     // 今のページの進み具合を進め、満ちたら次へ。止めている間・シェアのページでは進めない。
     LaunchedEffect(year, index, paused, current != null) {
-        if (pages.isEmpty() || paused) return@LaunchedEffect
+        if (pages.isEmpty()) return@LaunchedEffect
+        // シェアのページは最後の棒まで満たして止める (止めている間でも)。
         if (onSharePage) {
             progress = 1f
             return@LaunchedEffect
         }
+        if (paused) return@LaunchedEffect
         val step = 50L
         while (progress < 1f) {
             delay(step)
@@ -173,11 +182,11 @@ fun YearReportScreen(initialYear: Int, onDismiss: () -> Unit) {
                                     // 長押しの間は止める。
                                     val hold = scope.launch {
                                         delay(300)
-                                        paused = true
+                                        held = true
                                     }
                                     tryAwaitRelease()
                                     hold.cancel()
-                                    paused = false
+                                    held = false
                                 },
                                 onTap = { at ->
                                     // シェアのページは画像を選べるよう、めくりは左 (前へ) だけ。
@@ -206,7 +215,7 @@ fun YearReportScreen(initialYear: Int, onDismiss: () -> Unit) {
                                 }
                             )
                         } else {
-                            Page(page, current)
+                            Page(page, current, onScrolling = { scrolling = it })
                         }
                     }
                 }
@@ -296,7 +305,7 @@ private fun CloseButton(onClose: () -> Unit) {
 // MARK: - ページ
 
 @Composable
-private fun Page(page: YearReportPage, loaded: YearReportSource.Loaded) {
+private fun Page(page: YearReportPage, loaded: YearReportSource.Loaded, onScrolling: (Boolean) -> Unit) {
     val r = loaded.report
     val imprint = "${r.year}"
     when (page) {
@@ -307,18 +316,12 @@ private fun Page(page: YearReportPage, loaded: YearReportSource.Loaded) {
                 ImasYearCountUp(value = r.showCount.toInt(), animate = true, modifier = Modifier.alignByBaseline())
                 ImasYearNote(r.showsCaption, Modifier.alignByBaseline())
             }
-            ImasYearStubRoll(count = r.shows.size, animate = true, modifier = Modifier.weight(1f)) { i ->
-                val s = r.shows[i]
-                ImasYearStubRow(
-                    monthImprint = s.monthImprint, day = s.day.toInt(), title = s.title,
-                    venue = s.venue, isLocal = s.isLocal
-                )
+            ImasYearStubRoll(
+                count = r.showRows.size, animate = true, modifier = Modifier.weight(1f), onScrolling = onScrolling
+            ) { i ->
+                val s = r.showRows[i]
+                ImasYearStubRow(dateLabel = s.dateLabel, title = s.title, venue = s.venue, streamLabel = s.streamLabel)
             }
-        }
-        YearReportPage.CALENDAR -> Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
-            ImasYearImprint("$imprint · 現場カレンダー")
-            ImasYearTitle(r.calendarTitle)
-            ImasYearCalendar(counts = r.months.map { it.count.toInt() }, animate = true)
         }
         YearReportPage.TRAVEL -> Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
             ImasYearImprint("$imprint · 遠征")
@@ -345,6 +348,31 @@ private fun Page(page: YearReportPage, loaded: YearReportSource.Loaded) {
                 ImasYearTitle("「${song.title}」 ${song.count} 回", textAlign = TextAlign.Center)
             }
             ImasYearNote(r.songNote, textAlign = TextAlign.Center)
+        }
+        YearReportPage.COLLECTED -> Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
+            ImasYearImprint("$imprint · 回収")
+            ImasYearTitle("はじめて回収した曲")
+            Row(horizontalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
+                ImasYearCountUp(value = r.collectedSongCount.toInt(), animate = true, modifier = Modifier.alignByBaseline())
+                ImasYearNote("曲", Modifier.alignByBaseline())
+            }
+            ImasYearJacketGrid(
+                items = r.collectedJackets.map { ImasYearJacket(it.songId, it.title, it.artworkUrl) },
+                animate = true, seed = loaded.accentSeed
+            )
+        }
+        YearReportPage.MONEY -> Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
+            ImasYearImprint("$imprint · 収支")
+            ImasYearTitle("使った金額")
+            r.expenseTotalLabel?.let { total ->
+                Row(horizontalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
+                    Text(total, style = ImasYearReportStyle.mid, color = DS.boardInk, maxLines = 1, modifier = Modifier.alignByBaseline())
+                    ImasYearNote("円", Modifier.alignByBaseline())
+                }
+            }
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+                r.expenses.forEach { ImasYearBoardRow(title = it.label, trailing = it.amountLabel) }
+            }
         }
         YearReportPage.SHARE -> Unit
     }

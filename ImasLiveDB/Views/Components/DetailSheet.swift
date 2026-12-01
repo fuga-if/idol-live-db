@@ -806,6 +806,9 @@ struct SongSheetContent: View {
         case .votePenlight:  startCommunityEdit { showPenlightVoteSheet = true }
         case .removeTag(let id):
             Task { await vm.removeSongTag(song: song, tagId: id) }
+        // 票を入れるのは書き込みなので、付ける方向だけ共通のゲートを通す (Android と同じ)。
+        case .voteTag(let id):
+            startCommunityEdit { Task { await vm.voteSongTag(song: song, tagId: id) } }
         }
     }
 

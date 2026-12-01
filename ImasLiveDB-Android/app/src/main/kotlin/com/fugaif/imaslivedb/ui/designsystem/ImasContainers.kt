@@ -261,7 +261,8 @@ fun ImasPage(
     scrollState: ScrollState = rememberScrollState(),
     content: @Composable ColumnScope.() -> Unit
 ) {
-    CompositionLocalProvider(LocalImasBackdrop provides ImasBackdrop.PAPER) {
+    val audit = rememberLayoutAuditCollector()
+    CompositionLocalProvider(LocalImasBackdrop provides ImasBackdrop.PAPER, LocalLayoutAuditCollector provides audit) {
         Box(modifier.fillMaxSize().background(DS.paper)) {
             ReadableWidth { readable ->
                 Column(
@@ -270,7 +271,9 @@ fun ImasPage(
                         .verticalScroll(scrollState)
                         .padding(readable)
                         .padding(horizontal = DS.Space.screen)
-                        .padding(top = DS.Space.gapLoose, bottom = DS.Space.section),
+                        .padding(top = DS.Space.gapLoose, bottom = DS.Space.section)
+                        // 崩れの検知 (検知が切れているときは何もしない)。原点は本文の左上、幅は本文の幅。
+                        .imasLayoutAuditRoot(audit),
                     verticalArrangement = Arrangement.spacedBy(DS.Space.section),
                     content = content
                 )
@@ -347,7 +350,7 @@ fun ImasCard(
         Column(
             modifier
                 .fillMaxWidth()
-                .imasSurface(shape)
+                .imasSurface(shape, auditId = "ImasCard")
                 .padding(padding),
             content = content
         )
@@ -390,7 +393,7 @@ fun ImasCardList(
                 Column(
                     modifier
                         .fillMaxWidth()
-                        .imasSurface(shape)
+                        .imasSurface(shape, auditId = "ImasCardList")
                         .clip(shape),
                     content = content
                 )
@@ -614,12 +617,14 @@ fun ImasDateHeader(big: String, modifier: Modifier = Modifier, imprint: String? 
  * 面そのものを塗るなら [imasSurface] を使う (塗りと縁を 1 度に描く)。
  */
 @Composable
-fun Modifier.imasSurfaceEdge(shape: Shape, fill: Color = DS.surface): Modifier {
+fun Modifier.imasSurfaceEdge(shape: Shape, fill: Color = DS.surface, auditId: String = "面"): Modifier {
+    // 面はどれもここを通るので、崩れの検知 (ImasLayoutAudit) への報告もここでする。
+    val audited = imasAuditBox(auditId)
     return if (LocalImasColors.current.dark) {
-        border(1.dp, DS.sep, shape)
+        audited.border(1.dp, DS.sep, shape)
     } else {
         val ink = DS.ink
-        this
+        audited
             .imasSoftShadow(shape, fill = fill, color = ink.copy(alpha = 0.04f), blur = 0.dp, offsetY = 1.dp)
             .imasSoftShadow(shape, fill = fill, color = ink.copy(alpha = 0.06f), blur = 9.dp, offsetY = 6.dp)
     }
@@ -630,5 +635,5 @@ fun Modifier.imasSurfaceEdge(shape: Shape, fill: Color = DS.surface): Modifier {
  * [color] の既定は面 (`DS.surface`。どの地でも同じ面)。
  */
 @Composable
-fun Modifier.imasSurface(shape: Shape, color: Color = DS.surface): Modifier =
-    imasSurfaceEdge(shape, fill = color).background(color, shape)
+fun Modifier.imasSurface(shape: Shape, color: Color = DS.surface, auditId: String = "面"): Modifier =
+    imasSurfaceEdge(shape, fill = color, auditId = auditId).background(color, shape)

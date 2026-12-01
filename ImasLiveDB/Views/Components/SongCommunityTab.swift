@@ -13,6 +13,8 @@ enum SongCommunityIntent {
     case votePenlight
     /// タグを外す (自分が付けたタグのみ)。
     case removeTag(id: String)
+    /// 付いているタグに自分も 1 票入れる (札を押したとき)。
+    case voteTag(id: String)
 }
 
 /// 楽曲詳細のコミュニティタブ。タグ / 類似曲 / 参考動画 / ペンライト投票。
@@ -35,6 +37,9 @@ struct SongCommunityTab: View {
 
     private var permission: EditPermissionRules { EditPermission.rules }
 
+    /// 自分の票を外す前の確かめ (誤タップで外れないように)。
+    @State private var removingTag: SongTagEntry?
+
     var body: some View {
         VStack(spacing: DS.sp5) {
             PollAchievementBadges(entityId: song.id)
@@ -47,6 +52,15 @@ struct SongCommunityTab: View {
         }
         .padding(.top, DS.sp4)
         .padding(.horizontal, DS.sp5)
+        .confirmationDialog("「\(removingTag?.name ?? "")」の票を外しますか？",
+                            isPresented: Binding(get: { removingTag != nil }, set: { if !$0 { removingTag = nil } }),
+                            titleVisibility: .visible) {
+            Button("票を外す", role: .destructive) {
+                if let tag = removingTag { onIntent(.removeTag(id: tag.id)) }
+                removingTag = nil
+            }
+            Button("キャンセル", role: .cancel) { removingTag = nil }
+        }
     }
 
     // MARK: - タグ
@@ -75,21 +89,45 @@ struct SongCommunityTab: View {
         }
     }
 
+    /// 札を押すと票の付け外し (付ける / 自分の票を外す。外すときは確かめる)。
+    /// 右の ↗ はタグのページ (記事が先に開く) へ。Android の札と同じ動き。
     private func tagChip(_ tag: SongTagEntry, isMine: Bool) -> some View {
-        Button { navigate(.tagDetail(tag)) } label: {
-            // 何人がこのタグを付けたか (票数) を常に表示。
-            ImasChip(text: "\(tag.name) \(tag.voteCount)",
-                     style: isMine ? .selected : .themed,
-                     seed: seed)
+        HStack(spacing: 0) {
+            Button {
+                if isMine {
+                    removingTag = tag
+                } else {
+                    AppAnalytics.tap("song_detail.tag_vote")
+                    onIntent(.voteTag(id: tag.id))
+                }
+            } label: {
+                // 何人がこのタグを付けたか (票数) を常に表示。
+                ImasChip(text: "\(tag.name) \(tag.voteCount)",
+                         style: isMine ? .selected : .themed,
+                         seed: seed)
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(isMine ? "押すと自分の票を外します" : "押すとこのタグに 1 票入れます")
+            Button {
+                AppAnalytics.tap("song_detail.tag_article")
+                navigate(.tagDetail(tag))
+            } label: {
+                Image(systemName: "arrow.up.right")
+                    .font(.imasFootnote.weight(.semibold))
+                    .foregroundStyle(DS.ink2)
+                    .frame(width: 28, height: 32)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("「\(tag.name)」の記事を読む")
         }
-        .buttonStyle(.plain)
         .contextMenu {
             if isMine {
                 Button(role: .destructive) {
                     onIntent(.removeTag(id: tag.id))
                 } label: { Label("タグを外す", systemImage: "tag.slash") }
             }
-            Button { navigate(.tagDetail(tag)) } label: { Label("タグ詳細を見る", systemImage: "tag") }
+            Button { navigate(.tagDetail(tag)) } label: { Label("タグの記事を読む", systemImage: "text.book.closed") }
         }
     }
 

@@ -333,6 +333,9 @@ dependencies {
     testImplementation(libs.robolectric)
     // Room の移行を旧版のスキーマ JSON から組み立てて検証する (MigrationTestHelper)。
     testImplementation(libs.androidx.room.testing)
+    // 崩れの検知 (ImasLayoutAudit) を Robolectric の上で部品を組んで確かめる。
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.ui.test.junit4)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(platform(libs.androidx.compose.bom))
