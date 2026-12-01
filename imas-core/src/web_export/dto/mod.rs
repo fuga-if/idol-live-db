@@ -81,7 +81,8 @@ pub use index::{
     KanaSection, MonthSpan, NotFoundPage, PollEntryDto, PollListPage, PollSummaryDto, RankRow,
     RankingPage, RouteEntry, RouteKind, RoutesFile, SiteEntry, SongListItem, SongListKind,
     SongListPage, TagListItem, TagListPage, TagPage, TagSongRow, UnitListItem, UnitListPage,
-    VenueListItem, VenueListPage, YearBar, YearGroup,
+    VenueListItem, VenueListPage, WebArticle, WebArticleBlock, WebArticleBlockKind, WebArticleRun, YearBar,
+    YearGroup,
 };
 pub use producer_card::CardCatalog;
 pub use search::{

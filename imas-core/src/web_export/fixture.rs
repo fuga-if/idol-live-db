@@ -1299,6 +1299,36 @@ fn tag_page() -> TagPage {
         badge: tag_kawaii_badge(),
         description: Some("かわいい曲につけるタグ".to_string()),
         lede: content::tag_page_lede("かわいい"),
+        // 記事のある見本 (AI の最初の版・リンクの付いた文と付かない文・箇条書き)。
+        article: Some(WebArticle {
+            title: content::ARTICLE_SECTION_TITLE.to_string(),
+            notice: Some(content::ARTICLE_INITIAL_AI_NOTICE.to_string()),
+            blocks: vec![
+                WebArticleBlock {
+                    kind: WebArticleBlockKind::Heading,
+                    runs: vec![WebArticleRun { text: "概要".to_string(), href: None }],
+                    items: vec![],
+                },
+                WebArticleBlock {
+                    kind: WebArticleBlockKind::Paragraph,
+                    runs: vec![
+                        WebArticleRun { text: "かわいらしさが前に出る曲に付けるタグ。似たタグに".to_string(), href: None },
+                        WebArticleRun { text: "かわいい".to_string(), href: Some(path.clone()) },
+                        WebArticleRun { text: "がある。".to_string(), href: None },
+                    ],
+                    items: vec![],
+                },
+                WebArticleBlock {
+                    kind: WebArticleBlockKind::List,
+                    runs: vec![],
+                    items: vec![
+                        vec![WebArticleRun { text: "振り付けが愛らしい".to_string(), href: None }],
+                        vec![WebArticleRun { text: "歌い方が甘い".to_string(), href: None }],
+                    ],
+                },
+            ],
+            footnote: content::article_footnote(1, 1),
+        }),
         items: vec![
             TagSongRow {
                 reference: song_sample(),

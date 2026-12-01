@@ -257,6 +257,8 @@ web_dto! {
         pub description: Option<String>,
         /// 見出しの下の説明 (並び順の断り)。
         pub lede: String,
+        /// そのタグの記事 (用語辞典)。まだ書かれていなければ `None`。
+        pub article: Option<WebArticle>,
         pub items: Vec<TagSongRow>,
         pub total: u32,
         /// タグ一覧 (`/tags/`) へ戻る導線。
@@ -850,5 +852,49 @@ web_dto! {
         Venue,
         /// `/brands/[id]/`
         Brand,
+    }
+}
+
+web_dto! {
+    /// 記事 (用語辞典) の本文。書くのはアプリ (ログインが要る) で、Web は読むだけ。
+    ///
+    /// 本文の読み方 (小見出し・段落・箇条書き・リンク) はコアの `article_blocks` が決め、
+    /// リンクの行き先は Web にページがあるものだけ `href` を持つ (無ければ文字だけ)。
+    pub struct WebArticle {
+        /// 区画の見出し。
+        pub title: String,
+        /// AI が書いた最初の版のままなら、その断り。
+        pub notice: Option<String>,
+        pub blocks: Vec<WebArticleBlock>,
+        /// 版の数・書き手の人数と、書き足すのはアプリからという案内。
+        pub footnote: String,
+    }
+}
+
+web_dto! {
+    /// 記事の 1 まとまり。小見出しと段落は `runs`、箇条書きは `items` (1 項目 = runs の列)。
+    pub struct WebArticleBlock {
+        pub kind: WebArticleBlockKind,
+        pub runs: Vec<WebArticleRun>,
+        pub items: Vec<Vec<WebArticleRun>>,
+    }
+}
+
+web_dto! {
+    /// 記事のまとまりの種類。
+    #[derive(Copy, Eq)]
+    pub enum WebArticleBlockKind {
+        Heading,
+        Paragraph,
+        List,
+    }
+}
+
+web_dto! {
+    /// 記事の文の一続き。リンクなら `href` (Web のページの道)。
+    #[derive(Eq)]
+    pub struct WebArticleRun {
+        pub text: String,
+        pub href: Option<String>,
     }
 }

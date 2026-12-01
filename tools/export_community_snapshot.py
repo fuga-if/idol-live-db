@@ -65,12 +65,26 @@ EXPORTS = [
      # 締切まで順位を伏せたお題 (hide_interim) は、開催中の得票を出さない (docs/POLLS-V2.md)。
      "poll_id NOT IN (SELECT id FROM polls WHERE hide_interim = 1 AND ends_at > datetime('now'))",
      "poll_id, vote_count DESC, entity_id"),
+    ("articles", "記事 (用語辞典) の今の版 (書き手 edited_by は出さない。版の数と人数だけ)",
+     ["target_type", "target_id", "body_md", "is_initial_ai", "revision_count", "editor_count", "updated_at"],
+     None, "target_type, target_id"),
 ]
+
+# 表がそのままでは出せないもの (今の版の本文は article_revisions にある) の読み元。
+# 運営が伏せた版 (hidden) は出さない。
+SOURCES = {
+    "articles": (
+        "(SELECT a.target_type, a.target_id, r.body_md, a.is_initial_ai, a.revision_count,"
+        " a.editor_count, a.updated_at FROM articles a"
+        " JOIN article_revisions r ON r.id = a.current_revision_id WHERE r.hidden = 0)"
+    ),
+}
 
 # 絶対に出力してはいけない列名。指定に紛れ込んでいたら止める。
 FORBIDDEN_COLUMNS = {
     "user_id", "device_id", "created_by", "updated_by", "first_voted_by",
     "editor_id", "display_name", "avatar_url", "payload", "public_key", "code",
+    "edited_by",
 }
 
 
@@ -81,7 +95,7 @@ def build_sql(table: str, columns: list[str], where: str | None, order: str) -> 
     quoted = " || ', ' || ".join(f"quote({c})" for c in columns)
     sql = (
         f"SELECT 'INSERT INTO \"{table}\" ({col_list}) VALUES (' || {quoted} || ');' AS stmt "
-        f"FROM {table}"
+        f"FROM {SOURCES.get(table, table)}"
     )
     if where:
         sql += f" WHERE {where}"

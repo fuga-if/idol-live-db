@@ -3,6 +3,7 @@ import type { NavLink } from "./NavLink";
 import type { SeoBlock } from "./SeoBlock";
 import type { TagBadge } from "./TagBadge";
 import type { TagSongRow } from "./TagSongRow";
+import type { WebArticle } from "./WebArticle";
 
 /**
  * タグ 1 つの曲一覧。`/tags/<tagId>/`。付けた人の多い順。
@@ -15,7 +16,11 @@ description: string | null,
 /**
  * 見出しの下の説明 (並び順の断り)。
  */
-lede: string, items: Array<TagSongRow>, total: number, 
+lede: string, 
+/**
+ * そのタグの記事 (用語辞典)。まだ書かれていなければ `None`。
+ */
+article: WebArticle | null, items: Array<TagSongRow>, total: number, 
 /**
  * タグ一覧 (`/tags/`) へ戻る導線。
  */

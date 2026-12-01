@@ -736,3 +736,15 @@ mod tests {
         assert_eq!(search_description().contains("歌詞"), LYRICS_ON_WEB);
     }
 }
+
+/// 記事 (用語辞典) の区画の見出し。
+pub const ARTICLE_SECTION_TITLE: &str = "記事";
+
+/// AI が書いた最初の版のままの記事に添える断り (Web は読むだけなので、直すのはアプリから)。
+pub const ARTICLE_INITIAL_AI_NOTICE: &str =
+    "この記事は AI が書いた最初の版のままです。間違いや足りないところは、アプリから直せます。";
+
+/// 記事の下の一行 (版の数・書き手の人数と、書き足す入口)。
+pub fn article_footnote(revisions: u32, editors: u32) -> String {
+    format!("{revisions} 版・{editors} 人が書いています。書き足すのはアプリから（ユーザー登録が要ります）。")
+}
