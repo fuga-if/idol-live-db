@@ -105,6 +105,9 @@ struct SetlistView: View {
     /// 予想セトリの「曲を追加」picker。安定した List 上で presentation するため親が保持する
     /// (Section に sheet を付けると初回 presentation が行再評価で即閉じするため)。
     @State private var songPicker: SongPickerRequest?
+    /// 「この公演の披露で投票を作る」(主役 = この公演・種類 = 披露・候補 = セトリ全曲)。
+    @State private var showPollCreate = false
+    @State private var showPollLogin = false
 
     /// 公演が未来か (今日も含む)。 セトリ未登録時の文言出し分けに使う。
     /// 「今日」は JST 固定 (`JSTDay`)。公演日は日本のライブの開催日なので、
@@ -423,6 +426,12 @@ struct SetlistView: View {
                             Label("セトリを編集", systemImage: "pencil")
                         }
                     }
+                    Button {
+                        AppAnalytics.tap("setlist.create_performance_poll")
+                        if AuthService.shared.isSignedIn { showPollCreate = true } else { showPollLogin = true }
+                    } label: {
+                        Label("この公演の披露で投票を作る", systemImage: "chart.bar.doc.horizontal")
+                    }
                     // セトリ編集は show 単位スナップショット (ShowSetlist) として履歴化される。
                     NavigationLink {
                         EditHistoryView(recordType: "ShowSetlist", recordName: show.id, title: show.name)
@@ -476,6 +485,13 @@ struct SetlistView: View {
             }
         }
         .sheet(item: $prepDJ) { PrepDJSheet(showId: $0.showId) }
+        .sheet(isPresented: $showPollCreate) {
+            PollCreateSheet(initialSubject: PollSubject(kind: .show, id: show.id), initialTarget: .performance) { _ in }
+                .environment(database)
+        }
+        .sheet(isPresented: $showPollLogin) {
+            LoginToEditSheet(onSignedIn: { showPollCreate = true })
+        }
         // セトリが入ったら (予習 → 復習) 引き直す。
         .task(id: setlist.isEmpty) { prepDJLabel = await PrepDJRunner.entryLabel(showId: show.id) }
         .sheet(isPresented: $showSpotifyExport) {

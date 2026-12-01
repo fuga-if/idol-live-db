@@ -1,29 +1,41 @@
 import SwiftUI
 
-/// お題作成シート。デザインシステム準拠 (ImasSectionHeader / ImasCardList /
-/// ImasSegmented + 対象カード)。
+/// お題作成シート (申込書)。上に一覧での見え方の見本を固定し、種類を大きな札で先に選ぶ。
+///
+/// 欄: 種類 (曲/アイドル/ユニット/ペア/ライブ/公演/披露) → 題・説明 → 主役 (任意) → 候補の範囲 → 期間 → 締切まで順位を伏せる。
+/// 主役が公演で種類が披露のときは、その公演のセトリ全曲を指定候補にする。
 struct PollCreateSheet: View {
+    /// 主役を入れた状態で開く (アイドル・ユニット・曲・ライブ・公演の詳細の「このお題」から)。
+    var initialSubject: PollSubject? = nil
+    var initialTarget: PollTargetType? = nil
     let onCreate: (Poll) -> Void
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(AppDatabase.self) private var database
 
     @State private var title = ""
     @State private var description = ""
     @State private var targetType: PollTargetType = .song
     @State private var dayIndex = 1   // 0:7 / 1:14 / 2:30
     @State private var scopeIndex = 0 // 0:all 1:brand 2:manual
+    @State private var hideInterim = false
     @State private var selectedBrandIds: Set<String> = []
-    @State private var selectedSongs: [Song] = []
-    @State private var selectedIdols: [Idol] = []
-    @State private var selectedUnits: [Unit] = []
+    /// 指定候補 (選んだ順)。id は種類ごとの候補の id (ペア・披露はコアの形)。
+    @State private var manualIds: [String] = []
+    @State private var manualCandidates: [String: PollCandidate] = [:]
+    @State private var subject: PollSubject?
+    @State private var subjectCandidate: PollCandidate?
     @State private var brands: [Brand] = []
     @State private var allIdolsForPicker: [Idol] = []
     @State private var allUnitsForPicker: [Unit] = []
-    @State private var showSongPicker = false
-    @State private var showIdolPicker = false
-    @State private var showUnitPicker = false
+    @State private var candidatePicker: PollPickerKind?
+    @State private var subjectPicker: PollSubjectKind?
+    @State private var showSubjectKinds = false
+    @State private var pendingPerformanceSong: Song?
+    @State private var performanceSong: Song?
     @State private var isSubmitting = false
     @State private var errorMessage: String?
+    @State private var didApplyInitial = false
     /// 今日あと何件作れるか。読めなかったとき (古いサーバ・オフライン) は出さず、送信も止めない。
     @State private var quotaNote: PollCreateQuotaNote?
 
@@ -39,14 +51,7 @@ struct PollCreateSheet: View {
     }
 
     private var trimmedTitle: String { title.trimmingCharacters(in: .whitespaces) }
-    private var manualCount: Int {
-        switch targetType {
-        case .song: return selectedSongs.count
-        case .idol: return selectedIdols.count
-        case .unit: return selectedUnits.count
-        }
-    }
-
+    private var manualCount: Int { manualIds.count }
     private var targetLabel: String { targetType.label }
 
     private var canSubmit: Bool {
@@ -65,6 +70,13 @@ struct PollCreateSheet: View {
                 ImasNote("お題を作って、みんなに推しを投票してもらおう。期間中は誰でも\(CommunityVoteLimit.perTarget)票まで投票できます。")
 
                 quotaSection
+
+                VStack(alignment: .leading, spacing: DS.Space.header) {
+                    ImasSectionHeader("投票対象", style: .small)
+                    let kinds = PollTargetType.inCreateOrder
+                    ImasChoiceCards(choices: kinds.prefix(4).map(choice), selection: $targetType)
+                    ImasChoiceCards(choices: kinds.dropFirst(4).map(choice), selection: $targetType)
+                }
 
                 ImasFormCard {
                     ImasFormField(label: "タイトル", imprint: "TITLE") {
@@ -94,15 +106,12 @@ struct PollCreateSheet: View {
                                 .foregroundStyle(DS.ink3)
                         }
                     }
-                }
-
-                VStack(alignment: .leading, spacing: DS.Space.header) {
-                    ImasSectionHeader("投票対象", style: .small)
-                    ImasChoiceCards(choices: [
-                        .init(value: PollTargetType.song, title: "曲", systemImage: "music.note"),
-                        .init(value: PollTargetType.idol, title: "アイドル", systemImage: "person.fill"),
-                        .init(value: PollTargetType.unit, title: "ユニット", systemImage: "person.3.fill"),
-                    ], selection: $targetType)
+                    ImasFormLink(label: "主役（任意）", imprint: "SUBJECT", systemImage: "person.crop.square",
+                                 value: subjectCandidate.map { "\($0.title)（\(subjectKindLabel)）" },
+                                 placeholder: "選ばない") {
+                        AppAnalytics.tap("poll_create.subject")
+                        showSubjectKinds = true
+                    }
                 }
 
                 scopeSection
@@ -112,10 +121,17 @@ struct PollCreateSheet: View {
                     ImasSegmented(labels: dayOptions.map { "\($0)日間" }, selection: $dayIndex)
                 }
 
+                ImasFormCard {
+                    ImasFormToggle(label: "順位", imprint: "HIDE", systemImage: "eye.slash",
+                                   title: "締切まで順位を伏せる", isOn: $hideInterim)
+                }
+                ImasNote("伏せると、締切まで票数と順位が誰にも見えません。")
+
                 if let msg = errorMessage {
                     ImasNotice(kind: .error, message: msg)
                 }
             }
+            .imasPinnedPreview { preview }
             .navigationTitle("お題を投稿")
             .navigationBarTitleDisplayMode(.inline)
             .trackScreen("poll_create")
@@ -133,26 +149,72 @@ struct PollCreateSheet: View {
                 allIdolsForPicker = (try? await idolsTask) ?? []
                 allUnitsForPicker = (try? await unitsTask) ?? []
             }
+            .task { await applyInitial() }
             .onChange(of: targetType) { _, _ in
-                // 種類を切り替えたら manual 選択をリセット (混在不可)
-                selectedSongs.removeAll()
-                selectedIdols.removeAll()
-                selectedUnits.removeAll()
+                // 種類を切り替えたら指定候補をリセット (混在不可)
+                manualIds.removeAll()
+                Task { await fillSetlistIfNeeded() }
             }
-            .sheet(isPresented: $showSongPicker) {
-                SongSearchPickerView { songs in
-                    let existing = Set(selectedSongs.map(\.id))
-                    for s in songs where !existing.contains(s.id) {
-                        selectedSongs.append(s)
+            .onChange(of: subject) { _, _ in
+                Task {
+                    if let subject {
+                        subjectCandidate = await PollCandidateResolver.resolveSubject(subject)
+                    } else {
+                        subjectCandidate = nil
                     }
+                    await fillSetlistIfNeeded()
                 }
             }
-            .sheet(isPresented: $showIdolPicker) {
-                idolPickerSheet
+            .onChange(of: manualIds) { _, ids in
+                Task {
+                    let missing = ids.filter { manualCandidates[$0] == nil }
+                    guard !missing.isEmpty else { return }
+                    let found = await PollCandidateResolver.resolve(ids: missing, target: targetType)
+                    manualCandidates.merge(found) { _, new in new }
+                }
             }
-            .sheet(isPresented: $showUnitPicker) {
-                unitPickerSheet
+            .confirmationDialog("主役の種類", isPresented: $showSubjectKinds, titleVisibility: .visible) {
+                ForEach([PollSubjectKind.idol, .unit, .song, .event, .show], id: \.self) { kind in
+                    Button(kind.candidateTarget.label) { subjectPicker = kind }
+                }
+                if subject != nil {
+                    Button("主役を外す", role: .destructive) { subject = nil }
+                }
+                Button("キャンセル", role: .cancel) {}
             }
+            .sheet(item: $subjectPicker) { kind in subjectPickerSheet(kind) }
+            .sheet(item: $candidatePicker, onDismiss: {
+                if let song = pendingPerformanceSong {
+                    pendingPerformanceSong = nil
+                    performanceSong = song
+                }
+            }) { kind in candidatePickerSheet(kind) }
+            .sheet(item: $performanceSong) { song in
+                PollPerformancePickerView(song: song) { appendManual($0) }
+            }
+        }
+    }
+
+    private func choice(_ kind: PollTargetType) -> ImasChoiceCards<PollTargetType>.Choice {
+        .init(value: kind, title: kind.label, systemImage: kind.systemImage)
+    }
+
+    private var subjectKindLabel: String { subject?.kind.candidateTarget.label ?? "" }
+
+    // MARK: - 見本
+
+    /// 一覧での見え方 (題の上の印字・主役の顔)。
+    private var preview: some View {
+        ImasCardList {
+            PollRowView(poll: Poll(
+                id: "preview", title: trimmedTitle.isEmpty ? "お題のタイトル" : trimmedTitle, description: nil,
+                targetType: targetType, createdBy: nil, createdAt: Date(),
+                endsAt: Date().addingTimeInterval(TimeInterval(days * 86_400)), status: "active",
+                totalVotes: nil, entryCount: nil, candidateScope: scope,
+                scopeBrandIds: scope == .brand ? Array(selectedBrandIds) : nil,
+                scopeEntityIds: scope == .manual ? manualIds : nil, topEntityId: nil,
+                subjectType: subject?.wire, subjectId: subject?.id, hideInterim: hideInterim))
+            .id("\(targetType.rawValue)-\(subject?.queryKey ?? "")")
         }
     }
 
@@ -173,6 +235,52 @@ struct PollCreateSheet: View {
     private func loadQuota() async {
         guard let quota = try? await AppContainer.shared.communityVoting.pollCreateQuota() else { return }
         quotaNote = quota.note()
+    }
+
+    // MARK: - 主役
+
+    private func applyInitial() async {
+        guard !didApplyInitial else { return }
+        didApplyInitial = true
+        if let initialTarget { targetType = initialTarget }
+        if let initialSubject { subject = initialSubject }
+    }
+
+    @ViewBuilder
+    private func subjectPickerSheet(_ kind: PollSubjectKind) -> some View {
+        let set: (String) -> Void = { id in subject = PollSubject(kind: kind, id: id) }
+        switch kind {
+        case .idol:
+            IdolPickerView(title: "主役", mode: .single, idols: allIdolsForPicker) { ids in
+                if let id = ids.first { set(id) }
+            }
+            .environment(database)
+        case .unit:
+            UnitMultiPickerView(selected: [], units: allUnitsForPicker) { ids in
+                if let id = ids.first { set(id) }
+            }
+        case .song:
+            SongSearchPickerView { songs in
+                if let id = songs.first?.id { set(id) }
+            }
+            .environment(database)
+        case .event:
+            PollLivePickerView(mode: .event) { set($0) }
+        case .show:
+            PollLivePickerView(mode: .show) { set($0) }
+        }
+    }
+
+    /// 主役が公演で種類が披露なら、セトリ全曲 (歌った行) を指定候補にする。
+    private func fillSetlistIfNeeded() async {
+        guard targetType == .performance, let subject, subject.kind == .show else { return }
+        let rows = (try? await AppContainer.shared.showReading.setlist(showId: subject.id)) ?? []
+        var seen = Set<String>()
+        manualIds = rows.filter(\.isSung).compactMap { row in
+            let key = pollPerformanceKey(showId: subject.id, songId: row.songId)
+            return seen.insert(key).inserted ? key : nil
+        }
+        scopeIndex = 2
     }
 
     // MARK: - スコープ選択
@@ -217,27 +325,11 @@ struct PollCreateSheet: View {
             }
 
             ImasCardList {
-                switch targetType {
-                case .song:
-                    ForEach(Array(selectedSongs.enumerated()), id: \.element.id) { idx, song in
-                        if idx > 0 { ImasRowDivider() }
-                        manualRow(label: song.title, subtitle: song.titleKana) {
-                            selectedSongs.remove(at: idx)
-                        }
-                    }
-                case .idol:
-                    ForEach(Array(selectedIdols.enumerated()), id: \.element.id) { idx, idol in
-                        if idx > 0 { ImasRowDivider() }
-                        manualRow(label: idol.name, subtitle: idol.nameKana) {
-                            selectedIdols.remove(at: idx)
-                        }
-                    }
-                case .unit:
-                    ForEach(Array(selectedUnits.enumerated()), id: \.element.id) { idx, unit in
-                        if idx > 0 { ImasRowDivider() }
-                        manualRow(label: unit.displayName, subtitle: nil) {
-                            selectedUnits.remove(at: idx)
-                        }
+                ForEach(Array(manualIds.enumerated()), id: \.element) { idx, id in
+                    if idx > 0 { ImasRowDivider() }
+                    let c = manualCandidates[id]
+                    manualRow(label: c?.title ?? "読み込み中", subtitle: c?.subtitle) {
+                        manualIds.removeAll { $0 == id }
                     }
                 }
 
@@ -248,11 +340,7 @@ struct PollCreateSheet: View {
 
             ImasActionRow(title: "候補を追加", systemImage: "plus.circle.fill") {
                 AppAnalytics.tap("poll_create.add_manual_candidate")
-                switch targetType {
-                case .song: showSongPicker = true
-                case .idol: showIdolPicker = true
-                case .unit: showUnitPicker = true
-                }
+                candidatePicker = PollPickerKind(target: targetType)
             }
         }
     }
@@ -270,40 +358,46 @@ struct PollCreateSheet: View {
         )
     }
 
-    private var idolPickerSheet: some View {
-        IdolPickerView(
-            title: "候補アイドル",
-            idols: allIdolsForPicker,
-            selected: Set(selectedIdols.map(\.id))
-        ) { newIds in
-            // 順序保持: 既存はそのまま、新規分だけ末尾に追加
-            let existing = Set(selectedIdols.map(\.id))
-            let added = newIds.subtracting(existing)
-            let removed = existing.subtracting(newIds)
-            selectedIdols.removeAll { removed.contains($0.id) }
-            for id in added {
-                if let idol = allIdolsForPicker.first(where: { $0.id == id }) {
-                    selectedIdols.append(idol)
-                }
-            }
-        }
+    private func appendManual(_ id: String) {
+        if !manualIds.contains(id) { manualIds.append(id) }
     }
 
-    private var unitPickerSheet: some View {
-        UnitMultiPickerView(
-            selected: Set(selectedUnits.map(\.id)),
-            units: allUnitsForPicker
-        ) { newIds in
-            // 順序保持: 既存はそのまま、新規分だけ末尾に追加
-            let existing = Set(selectedUnits.map(\.id))
-            let added = newIds.subtracting(existing)
-            let removed = existing.subtracting(newIds)
-            selectedUnits.removeAll { removed.contains($0.id) }
-            for id in added {
-                if let unit = allUnitsForPicker.first(where: { $0.id == id }) {
-                    selectedUnits.append(unit)
-                }
+    /// 選択差分を順序を保って反映する (既存はそのまま、新規分だけ末尾に)。
+    private func applySelection(_ ids: Set<String>, ordered: [String]) {
+        manualIds.removeAll { !ids.contains($0) }
+        for id in ordered where ids.contains(id) && !manualIds.contains(id) { manualIds.append(id) }
+    }
+
+    @ViewBuilder
+    private func candidatePickerSheet(_ kind: PollPickerKind) -> some View {
+        switch kind.target {
+        case .song:
+            SongSearchPickerView { songs in
+                for s in songs { appendManual(s.id) }
             }
+            .environment(database)
+        case .idol:
+            IdolPickerView(title: "候補アイドル", idols: allIdolsForPicker, selected: Set(manualIds)) { ids in
+                applySelection(ids, ordered: allIdolsForPicker.map(\.id))
+            }
+            .environment(database)
+        case .unit:
+            UnitMultiPickerView(selected: Set(manualIds), units: allUnitsForPicker) { ids in
+                applySelection(ids, ordered: allUnitsForPicker.map(\.id))
+            }
+        case .pair:
+            IdolPickerView(title: "ペア", idols: allIdolsForPicker, exactCount: 2) { ids in
+                let list = Array(ids)
+                if list.count == 2, let key = pollPairKey(a: list[0], b: list[1]) { appendManual(key) }
+            }
+            .environment(database)
+        case .event:
+            PollLivePickerView(mode: .event, selectedIds: Set(manualIds)) { appendManual($0) }
+        case .show:
+            PollLivePickerView(mode: .show, selectedIds: Set(manualIds)) { appendManual($0) }
+        case .performance:
+            SongSearchPickerView { songs in pendingPerformanceSong = songs.first }
+                .environment(database)
         }
     }
 
@@ -316,14 +410,7 @@ struct PollCreateSheet: View {
 
         let trimmedDesc = description.trimmingCharacters(in: .whitespaces)
         let scopeBrandIds: [String]? = scope == .brand ? Array(selectedBrandIds).sorted() : nil
-        let manualEntityIds: [String] = {
-            switch targetType {
-            case .song: return selectedSongs.map(\.id)
-            case .idol: return selectedIdols.map(\.id)
-            case .unit: return selectedUnits.map(\.id)
-            }
-        }()
-        let scopeEntityIds: [String]? = scope == .manual ? manualEntityIds : nil
+        let scopeEntityIds: [String]? = scope == .manual ? manualIds : nil
 
         do {
             let poll = try await AppContainer.shared.communityVoting.createPoll(
@@ -333,7 +420,9 @@ struct PollCreateSheet: View {
                 days: days,
                 candidateScope: scope,
                 scopeBrandIds: scopeBrandIds,
-                scopeEntityIds: scopeEntityIds
+                scopeEntityIds: scopeEntityIds,
+                subject: subject,
+                hideInterim: hideInterim
             )
             onCreate(poll)
             dismiss()
@@ -345,4 +434,8 @@ struct PollCreateSheet: View {
             await loadQuota()
         }
     }
+}
+
+extension PollSubjectKind: Identifiable {
+    public var id: String { pollSubjectWire(kind: self) }
 }

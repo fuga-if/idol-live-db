@@ -39,6 +39,7 @@ struct SongCommunityTab: View {
         VStack(spacing: DS.sp5) {
             PollAchievementBadges(entityId: song.id)
             ImasSignInPrompt(message: "タグ・動画・投票にはログインが必要です")
+            PollSubjectSection(subjects: [PollSubject(kind: .song, id: song.id)])
             tags
             if !vm.similarTagSongs.isEmpty { similarByTags }
             videos

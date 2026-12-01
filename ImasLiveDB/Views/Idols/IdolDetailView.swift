@@ -210,7 +210,7 @@ struct IdolDetailView: View {
 
     private var segmentedBar: some View {
         ImasTabs(
-            labels: ["ライブ", "楽曲", "プロフィール", "コミュニティ"],
+            labels: ["ライブ", "楽曲", "プロフィール", "お題", "コミュニティ"],
             selection: $segment,
             seed: seed,
             brand: brandColor
@@ -228,6 +228,7 @@ struct IdolDetailView: View {
         case 0: liveBody
         case 1: songsBody
         case 2: profileBody
+        case 3: pollsBody
         default: communityBody
         }
     }
@@ -519,6 +520,14 @@ struct IdolDetailView: View {
             }
             .padding(.horizontal, DS.sp5)
         }
+    }
+
+    // MARK: - お題 (このアイドルが主役のみんなの投票)
+
+    private var pollsBody: some View {
+        PollSubjectSection(subjects: [PollSubject(kind: .idol, id: idol.id)])
+            .padding(.top, DS.sp4)
+            .padding(.horizontal, DS.sp5)
     }
 
     // MARK: - コミュニティ (投票の優勝経験 + タグ)

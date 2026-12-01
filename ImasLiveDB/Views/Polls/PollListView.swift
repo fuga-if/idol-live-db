@@ -24,7 +24,11 @@ struct PollRouteView: View {
 /// みんなの投票 — お題一覧。[開催中 / 終了] タブ切替。
 struct PollListView: View {
     @State private var segmentIndex = 0
-    @State private var vm = PollListViewModel(voting: AppContainer.shared.communityVoting)
+    @State private var vm: PollListViewModel
+
+    init(voting: any CommunityVoting = AppContainer.shared.communityVoting) {
+        _vm = State(initialValue: PollListViewModel(voting: voting))
+    }
     @State private var showCreateSheet = false
 
     private var currentPolls: [Poll] { vm.polls(active: segmentIndex == 0) }
@@ -84,7 +88,12 @@ struct PollListView: View {
             }
             // .task ではなく .onAppear にして、詳細画面 (削除・投票) から戻ってきた際にも
             // 再ロードされるようにする (削除したお題が一覧から消える等)。
-            .onAppear { Task { await vm.load(active: segmentIndex == 0) } }
+            .onAppear {
+                Task {
+                    await vm.load(active: segmentIndex == 0)
+                    await vm.loadPickSubjects(keys: await Self.pickSubjectKeys())
+                }
+            }
             .onChange(of: segmentIndex) { _, _ in Task { await vm.load(active: segmentIndex == 0) } }
             .refreshable { await vm.load(active: segmentIndex == 0) }
             .trackScreen("poll_list")
@@ -101,6 +110,15 @@ struct PollListView: View {
             if segmentIndex == 0 {
                 // 締切の近い順に 20 件ずつ。末尾まで来たら続きを読む。
                 LazyVStack(alignment: .leading, spacing: 0) {
+                    let picks = vm.filtered(vm.pickSubjectPolls)
+                    if !picks.isEmpty {
+                        ImasSectionHeader("担当のお題", count: "\(picks.count)", style: .small)
+                            .padding(.horizontal, DS.Space.rowH)
+                            .padding(.bottom, DS.Space.header)
+                        pollCards(picks)
+                            .padding(.bottom, DS.Space.section)
+                    }
+                    listHeader("開催中のお題")
                     pollCards(currentPolls)
                     if vm.hasMoreActive {
                         ImasInlineLoading()
@@ -112,9 +130,10 @@ struct PollListView: View {
             } else {
                 // 終了したお題は締切の月 (日本時間) ごとに区切り、末尾まで来たら 1 か月古い月を読む。
                 LazyVStack(alignment: .leading, spacing: 0) {
+                    listHeader("終了したお題")
                     ForEach(vm.pastSections) { section in
                         ImasDateHeader(big: section.month.label, imprint: "\(section.month.count) 件", isPast: true)
-                        pollCards(section.polls)
+                        pollCards(vm.filtered(section.polls))
                     }
                     if vm.hasMorePast {
                         ImasInlineLoading()
@@ -126,6 +145,34 @@ struct PollListView: View {
             }
         }
         .scrollContentBackground(.hidden)
+    }
+
+    /// 区画の見出しと、右に種類の絞り込み (端末で絞る)。
+    private func listHeader(_ title: String) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            ImasSectionHeader(title, style: .small)
+            ImasHeaderMenu(options: [nil] + PollTargetType.inCreateOrder.map(Optional.some),
+                           selection: Binding(get: { vm.kindFilter }, set: { vm.kindFilter = $0 }),
+                           label: { $0?.label ?? "すべての種類" })
+                .fixedSize()
+        }
+        .padding(.horizontal, DS.Space.rowH)
+        .padding(.bottom, DS.Space.header)
+    }
+
+    /// 担当のお題の keys: 担当アイドル (`idol:ID`) とそのユニット (`unit:ID`)。20 個まで。
+    @MainActor
+    static func pickSubjectKeys() async -> [String] {
+        let c = AppContainer.shared
+        let idolIds = (try? await c.markReading.markedEntityIds(entity: .idol, kind: .myPick)) ?? []
+        var keys = idolIds.map { pollSubjectQueryKey(kind: .idol, id: $0) }
+        for id in idolIds where keys.count < 20 {
+            for unit in (try? await c.idolReading.idolUnits(idolId: id)) ?? [] {
+                let key = pollSubjectQueryKey(kind: .unit, id: unit.id)
+                if !keys.contains(key) { keys.append(key) }
+            }
+        }
+        return Array(keys.prefix(20))
     }
 
     private func pollCards(_ polls: [Poll]) -> some View {
@@ -149,12 +196,14 @@ struct PollListView: View {
 
 // MARK: - PollRowView
 
-private struct PollRowView: View {
+/// お題の一覧の行。題の上に種類の印字 (主役があれば「SONG · 花海咲季のお題」、文言はコアの `pollRowImprint`)。
+/// 顔は主役 (アイドルの写真か判子・ユニットの顔・曲のジャケ・ライブは記号)、主役が無ければ 1 位、
+/// まだ票が無い (伏せたお題も) なら種類の記号。
+struct PollRowView: View {
     let poll: Poll
 
-    @State private var topSong: Song?
-    @State private var topIdol: Idol?
-    @State private var topUnit: Unit?
+    @State private var subject: PollCandidate?
+    @State private var top: PollCandidate?
 
     @ViewBuilder
     private var scopeBadge: some View {
@@ -163,29 +212,19 @@ private struct PollRowView: View {
         }
     }
 
-    /// 先頭の行の組み方。1位が解決できていれば曲ジャケ/アイドル・ユニットのアイコン (写真か判子) の
-    /// 「実写」、まだ無投票 (topEntityId なし) なら対象の種類を示す記号にフォールバックする。
     private var leading: ImasRowLeading {
-        if poll.targetType == .song, let topSong {
-            return .artwork(title: topSong.title, imageURL: topSong.artworkUrl.flatMap(URL.init(string:)))
-        } else if poll.targetType == .idol, let topIdol {
-            return .custom(AnyView(IdolAvatarView(idol: topIdol, size: 42)), width: 42)
-        } else if poll.targetType == .unit, let topUnit {
-            return .custom(AnyView(UnitAvatarView(unit: topUnit, size: 42)), width: 42)
+        if let face = subject ?? top {
+            if case let .song(song) = face.face {
+                return .artwork(title: song.title, imageURL: song.artworkUrl.flatMap(URL.init(string:)))
+            }
+            return .custom(AnyView(PollCandidateFace(candidate: face, size: 42)), width: 42)
         }
-        return .icon(thumbnailFallbackIcon, tone: .themed, seed: poll.targetType.rawValue)
-    }
-
-    private var thumbnailFallbackIcon: String {
-        switch poll.targetType {
-        case .song: return "music.note"
-        case .idol: return "person.fill"
-        case .unit: return "person.3.fill"
-        }
+        return .icon(poll.targetType.systemImage, tone: .themed, seed: poll.targetType.rawValue)
     }
 
     var body: some View {
-        ImasRow(title: poll.title, leading: leading, trailing: .chevron) {
+        ImasRow(title: poll.title, leading: leading, trailing: .chevron,
+                eyebrow: pollRowImprint(target: poll.targetType.cardTarget, subjectName: subject?.title)) {
             VStack(alignment: .leading, spacing: DS.Space.gapTight) {
                 HStack(spacing: DS.Space.gapTight) {
                     // 自分が入れたお題か。先頭に置いて、一覧を流し見しても入れたかどうかが拾えるように。
@@ -205,31 +244,22 @@ private struct PollRowView: View {
                 }
             }
         }
-        .task { await resolveTopEntity() }
+        .task(id: poll.id) { await resolve() }
     }
 
     /// 「1位 ○○ · N票」。1 位の名前が引けるまでは出さない。
     private var winnerLine: String? {
-        let name: String?
-        switch poll.targetType {
-        case .song: name = topSong?.title
-        case .idol: name = topIdol?.name
-        case .unit: name = topUnit?.displayName
-        }
-        guard let name else { return nil }
+        guard let name = top?.title else { return nil }
         if let votes = poll.topVoteCount { return "1位 \(name) · \(votes)票" }
         return "1位 \(name)"
     }
 
-    private func resolveTopEntity() async {
-        guard let topEntityId = poll.topEntityId else { return }
-        switch poll.targetType {
-        case .song:
-            topSong = try? await AppContainer.shared.songReading.song(id: topEntityId)
-        case .idol:
-            topIdol = try? await AppContainer.shared.idolReading.idol(id: topEntityId)
-        case .unit:
-            topUnit = try? await AppContainer.shared.unitReading.unit(id: topEntityId)
+    private func resolve() async {
+        if let s = poll.subject {
+            subject = await PollCandidateResolver.resolveSubject(s)
+        }
+        if let topEntityId = poll.topEntityId {
+            top = await PollCandidateResolver.resolve(ids: [topEntityId], target: poll.targetType)[topEntityId]
         }
     }
 }

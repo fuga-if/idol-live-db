@@ -417,6 +417,12 @@ struct MyPageView: View {
                 ImasNavRow(title: "担当ブランド", systemImage: "circle.circle", showsChevron: false)
             }
 
+            NavigationLink {
+                VoterAttributesSettingsView()
+            } label: {
+                ImasNavRow(title: "投票に添える属性", systemImage: "person.text.rectangle", showsChevron: false)
+            }
+
             ImasMenuRow(
                 title: "デフォルトブランド",
                 systemImage: "square.grid.2x2",

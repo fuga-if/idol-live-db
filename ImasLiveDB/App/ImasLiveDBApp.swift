@@ -241,6 +241,11 @@ struct ImasLiveDBApp: App {
                 ProfilePartsPreviewHarness(mode: ProfilePartsPreviewHarness.envMode ?? .profile)
                     .environment(appDatabase)
             }
+            // みんなの投票 v2 の見た目確認用 (DEBUG のみ。サンプルのお題で、本番 API に触らない)。
+            .fullScreenCover(isPresented: .constant(PollPreviewHarness.envMode != nil)) {
+                PollPreviewHarness(mode: PollPreviewHarness.envMode ?? .active)
+                    .environment(appDatabase)
+            }
             #endif
     }
 }
