@@ -119,8 +119,12 @@ struct TagListView: View {
             .navigationDestination(for: TagRoute.self) { route in
                 switch route {
                 case let .detail(id, name):
-                    TagDetailView(tagId: id, tagName: name)
+                    TagDetailView(tagId: id, tagName: name, navigate: { navPath.append($0) })
                 }
+            }
+            // タグ詳細・記事のリンクの先 (曲・ほかのタグ・言葉) も同じスタックに積む (シートを重ねない)。
+            .navigationDestination(for: DetailDestination.self) { dest in
+                DetailContentView(destination: dest) { navPath.append($0) }
             }
             .sheet(isPresented: $showsGlossary) {
                 DetailSheetView(destination: .glossaryIndex)

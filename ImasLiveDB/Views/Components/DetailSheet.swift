@@ -150,11 +150,11 @@ struct DetailContentView: View {
         case .filteredShows(let criterion):
             FilteredShowsView(criterion: criterion, navigate: { navigate($0) })
         case .tagDetail(let tag):
-            TagDetailView(tagId: tag.id, tagName: tag.name)
+            TagDetailView(tagId: tag.id, tagName: tag.name, navigate: { navigate($0) })
         case .idolTagDetail(let tag):
-            IdolTagDetailView(tagId: tag.id, tagName: tag.name)
+            IdolTagDetailView(tagId: tag.id, tagName: tag.name, navigate: { navigate($0) })
         case .unitTagDetail(let tag):
-            UnitTagDetailView(tagId: tag.id, tagName: tag.name)
+            UnitTagDetailView(tagId: tag.id, tagName: tag.name, navigate: { navigate($0) })
         case .poll(let id):
             PollDetailView(pollId: id)
         case .costume(let costume):

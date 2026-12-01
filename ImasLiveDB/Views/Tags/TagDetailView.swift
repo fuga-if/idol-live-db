@@ -8,9 +8,15 @@ struct TagDetailView: View {
     @State private var tab: TagDetailTab = .article
     @State private var article: ArticleModel
 
-    init(tagId: String, tagName: String) {
+    /// 詳細シートの中で開いたときの遷移 (同じシートの NavigationStack に push する)。
+    /// 無いとき (タグ一覧などから push されたとき) だけ、自前のシートを 1 枚開く
+    /// (その中の遷移はそのシートの中で push されるので、シートが何枚も重ならない)。
+    private let navigate: ((DetailDestination) -> Void)?
+
+    init(tagId: String, tagName: String, navigate: ((DetailDestination) -> Void)? = nil) {
         self.tagId = tagId
         self.tagName = tagName
+        self.navigate = navigate
         _article = State(initialValue: ArticleModel(target: ArticleTarget(targetType: "song_tag", targetId: tagId)))
     }
 
@@ -68,7 +74,7 @@ struct TagDetailView: View {
                 }
 
                 if tab == .article {
-                    ArticleSections(model: article, title: detail.tag.name, navigate: { nextDestination = $0 })
+                    ArticleSections(model: article, title: detail.tag.name, navigate: { go($0) })
                 } else if !detail.songs.isEmpty {
                     // 「このタグが一番多く付いた曲」ランキング (票数降順)。順位バッジ + 票数。
                     ImasListSection("「\(detail.tag.name)」な曲ランキング（\(detail.songs.count)曲）") {
@@ -149,6 +155,10 @@ struct TagDetailView: View {
         .trackScreen("tag_detail")
     }
 
+    private func go(_ destination: DetailDestination) {
+        if let navigate { navigate(destination) } else { nextDestination = destination }
+    }
+
     private func reportTag() async {
         do {
             try await AppContainer.shared.communityTagWriting.reportTag(id: tagId, reason: nil)
@@ -197,7 +207,7 @@ struct TagDetailView: View {
             }
             .contentShape(Rectangle())
             .onTapGesture {
-                nextDestination = .song(song)
+                go(.song(song))
             }
         } else {
             HStack(spacing: DS.Space.gapTight) {
