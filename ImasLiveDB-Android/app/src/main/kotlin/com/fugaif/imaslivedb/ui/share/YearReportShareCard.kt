@@ -287,7 +287,7 @@ private fun ListBody(report: YearReport, card: YearShareCard, assets: YearReport
             val lines = report.expenses
             Rows(
                 lines.map { ListRow(null, null, it.label, null, trailing = it.amountLabel) },
-                height = if (lines.size > 6) (300f / lines.size).dp else 53.dp, titleSize = 16f
+                height = if (lines.size > 5) (300f / lines.size).dp else 53.dp, titleSize = 16f
             )
         }
         YearShareCardKind.TRAVEL -> TileMap(report)

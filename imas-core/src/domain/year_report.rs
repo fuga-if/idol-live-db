@@ -20,6 +20,8 @@
 //! - 使った金額: 収支を付けている人だけ。その年の全費目の合計と費目ごと。
 //! - 折った UO: その年に参加した公演の行に記録したウルトラオレンジの本数。
 //! - 交換した P名刺: その年に会った記録 (公演の日、公演が無ければ受け取った日) の数と、公演ごと。
+//!   同じ人を同じ機会に読み直した記録は 1 枚に畳む。公演の無い受け取りは 1 行にまとめる。
+//! - 今日より後の公演 (参加予定の印) は数えない。
 //!
 //! 順位は同数でも 1 つずつ進める (画像の行番号として読む)。画像の一覧は件数で切るが、「ほか N 件」は
 //! 書かない (全部は「ぜんぶ」の画面で見る)。
@@ -50,6 +52,9 @@ pub const YEAR_CARD_ROWS: usize = 5;
 /// 一度に投稿できる画像の数 (X の 1 ポストの上限)。
 pub const YEAR_SHARE_MAX_CARDS: u32 = 4;
 
+/// 公演に紐づかない名刺の受け取りの行の名前。
+const CARDS_WITHOUT_SHOW: &str = "公演の外で受け取った名刺";
+
 /// 折った UO の色のキー ([`crate::domain::glowsticks`] のウルトラオレンジ)。
 const UO_KEY: &str = "orange";
 
@@ -57,6 +62,8 @@ const UO_KEY: &str = "orange";
 #[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
 pub struct YearReportInput {
     pub year: u16,
+    /// 今日 (`YYYY-MM-DD`、JST)。これより後の公演 (参加予定の印) は数えない。
+    pub today: String,
     /// 画像の右上に出す名前 (P名刺の名前)。空なら出さない。
     pub name: String,
     /// show 単位の参加マーク (形態つき)。
@@ -183,7 +190,7 @@ pub struct YearReportGlowstickSong {
     pub count: u32,
 }
 
-/// 名刺を交換した公演の 1 行。
+/// 名刺を交換した公演の 1 行。公演に紐づかない受け取りは `show_id` が空の 1 行にまとまる。
 #[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
 pub struct YearReportCardShow {
     pub rank: u32,
@@ -458,7 +465,10 @@ pub fn year_report(snap: &Snapshot, input: &YearReportInput) -> YearReport {
     let mut year_shows: Vec<u32> = types
         .keys()
         .copied()
-        .filter(|&s| snap.shows[s as usize].date.starts_with(&year_prefix))
+        .filter(|&s| {
+            let date = snap.shows[s as usize].date.as_str();
+            date.starts_with(&year_prefix) && date <= input.today.as_str()
+        })
         .collect();
     year_shows.sort_by(by_date);
     let year_show_set: HashSet<u32> = year_shows.iter().copied().collect();
@@ -699,7 +709,8 @@ pub fn year_report(snap: &Snapshot, input: &YearReportInput) -> YearReport {
             rank: i as u32 + 1,
             idol_id: d.id.clone(),
             name: d.name.clone(),
-            short_name: idol_short_name(&d.name, d.given_name.as_deref(), d.nickname.as_deref()).to_string(),
+            short_name: idol_short_name(&d.name, d.given_name.as_deref(), d.nickname.as_deref())
+                .to_string(),
             color: d.color.clone(),
             brand_id: d.brand_id.clone(),
             is_oshi: oshi.contains(&idol),
@@ -860,33 +871,39 @@ pub fn year_report(snap: &Snapshot, input: &YearReportInput) -> YearReport {
         .collect();
 
     // 交換した P名刺
-    let year_meetings: Vec<&CardMeetingRecord> = input
-        .card_meetings
-        .iter()
-        .filter(|m| meeting_day(m).is_some_and(|d| d.starts_with(&year_prefix)))
-        .collect();
-    let exchanged_card_count = year_meetings.len() as u32;
+    // 同じ人の名刺を同じ機会 (公演、公演が無ければ JST の日) に読み直した記録は 1 枚に畳む。
+    let mut seen_meetings: HashSet<(String, String)> = HashSet::new();
     let mut per_show: HashMap<u32, u32> = HashMap::new();
-    for m in &year_meetings {
-        if let Some(&show) = m
+    let mut unlinked = 0u32;
+    for m in &input.card_meetings {
+        let Some(day) = meeting_day(m).filter(|d| d.starts_with(&year_prefix)) else {
+            continue;
+        };
+        let show = m
             .show_id
             .as_deref()
             .and_then(|id| snap.show_index_by_id.get(id))
-        {
-            *per_show.entry(show).or_default() += 1;
+            .copied();
+        let occasion = show.map(|s| format!("show:{s}")).unwrap_or(day);
+        if !seen_meetings.insert((m.card_id.clone(), occasion)) {
+            continue;
+        }
+        match show {
+            Some(show) => *per_show.entry(show).or_default() += 1,
+            None => unlinked += 1,
         }
     }
-    let card_shows: Vec<YearReportCardShow> = ranked(
+    let exchanged_card_count = per_show.values().sum::<u32>() + unlinked;
+    let mut card_shows: Vec<YearReportCardShow> = ranked(
         per_show.into_iter().collect::<Vec<_>>(),
         |(_, n)| *n,
         |(a, _), (b, _)| by_date(a, b),
     )
     .into_iter()
-    .enumerate()
-    .map(|(i, (show, count))| {
+    .map(|(show, count)| {
         let s = &snap.shows[show as usize];
         YearReportCardShow {
-            rank: i as u32 + 1,
+            rank: 0,
             show_id: s.id.clone(),
             title: show_title(snap, &s.id).unwrap_or_else(|| s.name.clone()),
             brand_id: show_brand(snap, show),
@@ -894,6 +911,27 @@ pub fn year_report(snap: &Snapshot, input: &YearReportInput) -> YearReport {
         }
     })
     .collect();
+    // 公演に紐づかない受け取り (名刺ファイル・リンク・紙) は 1 行にまとめて数の順に入れる
+    // (見出しの枚数と行の合計を揃える)。
+    if unlinked > 0 {
+        let at = card_shows
+            .iter()
+            .position(|c| c.count < unlinked)
+            .unwrap_or(card_shows.len());
+        card_shows.insert(
+            at,
+            YearReportCardShow {
+                rank: 0,
+                show_id: String::new(),
+                title: CARDS_WITHOUT_SHOW.into(),
+                brand_id: None,
+                count: unlinked,
+            },
+        );
+    }
+    for (i, c) in card_shows.iter_mut().enumerate() {
+        c.rank = i as u32 + 1;
+    }
     let card_shows_card: Vec<YearReportCardShow> =
         card_shows.iter().take(YEAR_CARD_ROWS).cloned().collect();
 
@@ -1159,6 +1197,7 @@ mod tests {
     fn input(year: u16, show_marks: Vec<AttendanceMarkRecord>) -> YearReportInput {
         YearReportInput {
             year,
+            today: "9999-12-31".into(),
             name: "ふがP".into(),
             show_marks,
             event_marks: vec![],
@@ -1552,12 +1591,68 @@ mod tests {
                 .iter()
                 .map(|c| (c.rank, c.show_id.as_str(), c.count))
                 .collect::<Vec<_>>(),
-            vec![(1, ids[1].as_str(), 2), (2, ids[0].as_str(), 1)]
+            vec![(1, ids[1].as_str(), 2), (2, ids[0].as_str(), 1), (3, "", 1)]
+        );
+        // 公演の無い受け取りは 1 行にまとめ、行の合計を見出しの枚数に揃える。
+        assert_eq!(
+            r.card_shows.iter().map(|c| c.count).sum::<u32>(),
+            r.exchanged_card_count
         );
         assert!(r
             .share_cards
             .iter()
             .any(|c| c.kind == YearShareCardKind::Cards && c.value == "4"));
+    }
+
+    #[test]
+    fn the_same_card_read_twice_at_one_show_counts_once() {
+        let snap = bundle_snapshot();
+        let (year, ids) = shows_in_a_year(1);
+        let date = snap.shows[snap.show_index_by_id[&ids[0]] as usize]
+            .date
+            .clone();
+        let meeting = |id: &str, card: &str| CardMeetingRecord {
+            id: id.into(),
+            card_id: card.into(),
+            show_id: Some(ids[0].clone()),
+            show_date: Some(date.clone()),
+            via: None,
+            met_at: format!("{date}T10:00:00Z"),
+            payload: None,
+        };
+        let r = year_report(
+            &snap,
+            &YearReportInput {
+                card_meetings: vec![meeting("1", "a"), meeting("2", "a"), meeting("3", "b")],
+                ..input(year, vec![mark(&ids[0], None)])
+            },
+        );
+        assert_eq!(r.exchanged_card_count, 2);
+    }
+
+    #[test]
+    fn shows_after_today_are_not_counted() {
+        let snap = bundle_snapshot();
+        let (year, ids) = shows_in_a_year(3);
+        let marks: Vec<_> = ids.iter().map(|id| mark(id, None)).collect();
+        // 1 公演目の日を「今日」にすると、それより後の公演 (参加予定) は入らない。
+        let today = snap.shows[snap.show_index_by_id[&ids[0]] as usize]
+            .date
+            .clone();
+        let r = year_report(
+            &snap,
+            &YearReportInput {
+                today: today.clone(),
+                ..input(year, marks)
+            },
+        );
+        assert!(r.shows.iter().all(|s| s.date <= today));
+        assert!(r.shows.iter().any(|s| s.show_id == ids[0]));
+        let later = ids
+            .iter()
+            .filter(|id| snap.shows[snap.show_index_by_id[*id] as usize].date > today)
+            .count();
+        assert_eq!(r.show_count as usize, ids.len() - later);
     }
 
     #[test]

@@ -68,7 +68,7 @@ struct YearReportView: View {
                 ShareCardSheet(title: opened.card.title, screenName: "year_report_card") {
                     ShareCardActionPane(card: { size in
                         YearReportShareCard(report: loaded.report, card: opened.card, assets: loaded.assets, size: size)
-                    }, shareText: loaded.report.shareText)
+                    }, isPreparingCard: !loaded.assetsReady, shareText: loaded.report.shareText)
                 }
             }
         }
@@ -204,11 +204,13 @@ struct YearReportView: View {
                 .padding(.top, DS.Space.gapLoose)
             }
             .scrollIndicators(.hidden)
-            ImasButton(title: selected.isEmpty ? "画像を選んでください" : "\(selected.count) 枚をシェア",
-                       systemImage: selected.isEmpty ? nil : "square.and.arrow.up", role: .primary, size: .large) {
+            ImasButton(title: !loaded.assetsReady ? "画像を準備中…"
+                           : selected.isEmpty ? "画像を選んでください" : "\(selected.count) 枚をシェア",
+                       systemImage: selected.isEmpty || !loaded.assetsReady ? nil : "square.and.arrow.up",
+                       role: .primary, size: .large) {
                 shareSelected(loaded)
             }
-            .disabled(selected.isEmpty)
+            .disabled(selected.isEmpty || !loaded.assetsReady)
             .padding(.bottom, DS.Space.gap)
         }
         .onAppear {
@@ -286,13 +288,21 @@ struct YearReportView: View {
         loaded = next
         selected = []
         isLoading = false
+        if let next {
+            // 色はすぐ、ジャケット・写真は通信を待つので後から入れる (最初のページを待たせない)。
+            let assets = await YearReportShareAssets.load(for: next.report)
+            if loaded?.report.year == next.report.year {
+                loaded?.assets = assets
+                loaded?.assetsReady = true
+            }
+        }
         if next != nil { AppAnalytics.tap("year_report.open") }
         #if DEBUG
         // 撮るためのハーネス (`ProducerCardPreviewHarness` の yearReport)。
         let env = ProcessInfo.processInfo.environment
         if env["YEAR_REPORT_PAGE"] == "share", let pages = next?.report.pages { index = pages.count - 1 }
         if env["YEAR_REPORT_DETAIL"] == "1" { showsDetail = true }
-        if let next, let kind = env["YEAR_REPORT_EXPORT"] { Self.exportCards(next, only: kind) }
+        if let loaded, let kind = env["YEAR_REPORT_EXPORT"] { Self.exportCards(loaded, only: kind) }
         #endif
     }
 }

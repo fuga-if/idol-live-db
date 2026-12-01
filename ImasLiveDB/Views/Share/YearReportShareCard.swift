@@ -247,7 +247,7 @@ struct YearReportShareCard: View {
         case .money:
             let lines = report.expenses
             rows(lines.map { Row(lead: nil, bar: nil, title: $0.label, count: nil, trailing: $0.amountLabel) },
-                 height: lines.count > 6 ? 300 / CGFloat(lines.count) : 53, titleSize: 16)
+                 height: lines.count > 5 ? 300 / CGFloat(lines.count) : 53, titleSize: 16)
         case .travel:
             tileMap
         case .glowsticks:

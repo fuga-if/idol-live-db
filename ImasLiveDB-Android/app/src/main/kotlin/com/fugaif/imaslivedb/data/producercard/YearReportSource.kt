@@ -57,7 +57,7 @@ object YearReportSource {
         val name = module.producerCardRepository.myCard()?.name.orEmpty()
         val meetings = module.producerCardRepository.meetings().map { it.record }
         val input = YearReportInput(
-            year = year.toUShort(), name = name, showMarks = showMarks, eventMarks = eventMarks,
+            year = year.toUShort(), today = JstDay.today(), name = name, showMarks = showMarks, eventMarks = eventMarks,
             oshiIdolIds = oshiIds, collectionIncludesStream = marks.includeStreamInCollection,
             usesLedger = expenses.isNotEmpty(), expenses = expenses,
             glowstickMarks = marks.glowstickMarks(), cardMeetings = meetings

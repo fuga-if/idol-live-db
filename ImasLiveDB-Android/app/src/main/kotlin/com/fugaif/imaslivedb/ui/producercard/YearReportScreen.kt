@@ -96,6 +96,8 @@ fun YearReportScreen(initialYear: Int, onDismiss: () -> Unit) {
     val scope = rememberCoroutineScope()
     var loaded by remember { mutableStateOf<YearReportSource.Loaded?>(null) }
     var assets by remember { mutableStateOf(YearReportShareAssets()) }
+    // 絵を読み終えたか (読み終えるまで画像のシェアを待たせる)。
+    var assetsReady by remember { mutableStateOf(false) }
     var isLoading by remember { mutableStateOf(true) }
     var year by remember { mutableStateOf(initialYear) }
     var index by remember { mutableStateOf(0) }
@@ -112,12 +114,18 @@ fun YearReportScreen(initialYear: Int, onDismiss: () -> Unit) {
     LaunchedEffect(year) {
         isLoading = true
         val next = YearReportSource.load(context, year)
-        assets = next?.let { YearReportShareAssets.load(context, it.report) } ?: YearReportShareAssets()
+        assets = YearReportShareAssets()
+        assetsReady = false
         index = 0
         progress = 0f
         loaded = next
         selected = emptySet()
         isLoading = false
+        // ジャケット・写真は通信を待つので、報告を出してから後で入れる (最初のページを待たせない)。
+        if (next != null) {
+            assets = YearReportShareAssets.load(context, next.report)
+            assetsReady = true
+        }
     }
 
     val current = loaded
@@ -182,7 +190,7 @@ fun YearReportScreen(initialYear: Int, onDismiss: () -> Unit) {
                         val page = pages[index.coerceAtMost(lastIndex)]
                         if (page == YearReportPage.SHARE) {
                             SharePage(
-                                current.report, assets, selected, captures,
+                                current.report, assets, assetsReady, selected, captures,
                                 onToggle = { selected = YearReportSelection.toggle(selected, it, current.report.shareMaxCards.toInt()) },
                                 onOpen = { openedCard = it },
                                 onShowDetail = { showsDetail = true },
@@ -224,6 +232,7 @@ fun YearReportScreen(initialYear: Int, onDismiss: () -> Unit) {
         ShareCardSheet(title = opened.title, onDismiss = { openedCard = null }) {
             ShareCardActionPane(
                 ratios = listOf(ShareCardRatio.PORTRAIT),
+                isPreparingCard = !assetsReady,
                 shareText = report.shareText,
                 fileNamePrefix = "year_report_${opened.kind.name.lowercase()}"
             ) { size ->
@@ -347,6 +356,7 @@ private fun Page(page: YearReportPage, loaded: YearReportSource.Loaded) {
 private fun SharePage(
     r: YearReport,
     assets: YearReportShareAssets,
+    assetsReady: Boolean,
     selected: Set<YearShareCardKind>,
     captures: HashMap<YearShareCardKind, ShareCardCapture>,
     onToggle: (YearShareCardKind) -> Unit,
@@ -394,12 +404,16 @@ private fun SharePage(
             )
         }
         ImasButton(
-            title = if (selected.isEmpty()) "画像を選んでください" else "${selected.size} 枚をシェア",
+            title = when {
+                !assetsReady -> "画像を準備中…"
+                selected.isEmpty() -> "画像を選んでください"
+                else -> "${selected.size} 枚をシェア"
+            },
             onClick = onShare,
-            icon = if (selected.isEmpty()) null else Icons.Filled.Share,
+            icon = if (selected.isEmpty() || !assetsReady) null else Icons.Filled.Share,
             role = ImasButtonRole.PRIMARY,
             size = ImasButtonSize.LARGE,
-            enabled = selected.isNotEmpty(),
+            enabled = selected.isNotEmpty() && assetsReady,
             modifier = Modifier.padding(bottom = DS.Space.gap)
         )
     }
