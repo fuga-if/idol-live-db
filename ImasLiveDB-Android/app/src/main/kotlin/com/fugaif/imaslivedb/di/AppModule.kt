@@ -215,6 +215,22 @@ class AppModule private constructor(context: Context) {
     val lyricsApi: com.fugaif.imaslivedb.data.lyrics.LyricsApi by lazy {
         com.fugaif.imaslivedb.data.lyrics.LyricsApi(workerHttpClient)
     }
+    /**
+     * ファンアート (投稿・一覧・♡・通報・見ない作者)。
+     * DEBUG かつ `FAKE_FANART` のときは見本 (Worker 未デプロイ・ログイン無しで画面を確かめる)。
+     */
+    val fanartGallery: com.fugaif.imaslivedb.data.fanart.FanartGallery by lazy {
+        if (com.fugaif.imaslivedb.BuildConfig.DEBUG && com.fugaif.imaslivedb.data.fanart.FanartDebug.fake) {
+            com.fugaif.imaslivedb.data.fanart.FakeFanartGallery(appContext)
+        } else {
+            com.fugaif.imaslivedb.data.fanart.FanartApi(workerHttpClient)
+        }
+    }
+    /** ファンアートの手元の状態 (♡・見ない作者・作者登録)。サインアウトで捨てる。 */
+    val fanartSession: com.fugaif.imaslivedb.ui.fanart.FanartSession by lazy {
+        com.fugaif.imaslivedb.ui.fanart.FanartSession(fanartGallery, authService)
+            .also { session -> authService.addSignOutListener { session.reset() } }
+    }
     val editApi: EditApi by lazy { EditApi(workerHttpClient, authService) }
     val setlistLikeService: SetlistLikeService by lazy { SetlistLikeService(workerHttpClient) }
     /** 手応え (Good の新着・セトリの閲覧数) と公演の奥付。 */

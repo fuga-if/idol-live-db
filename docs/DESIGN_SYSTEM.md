@@ -470,6 +470,18 @@ ImasSection("ライブ歌唱曲", count: "42曲", action: .seeAll { ... }, foote
   選んだ組の双方向は `ImasCallPairCard` (切り取り線で左右に分けた紙に 22pt 極太)。
 - **振る舞い** マスを押すとその組を選ぶ (P の列と対角線は選べない)。行頭のアイコンを押すとその人の行へ移る。人数が多くマスが細くなりすぎると横に流す。
 
+### 6.18 ファンアート `ImasFanartThumb` / `ImasFanartBoard` / `ImasFanartStrip` / `ImasFanartTag` / `ImasFanartCredit` / `ImasHeartButton` / `ImasZoomableImage` / `ImasStepIndicator`
+- **用途** 利用者が投稿したファンアートの段・一覧・作品・投稿 (`Views/Fanart/`)。
+- **`ImasFanartThumb`** 絵 1 枚。縦横比を保つ (段の 3 枚は `cropAspect: 4/3` で切る)。紙に貼った絵の見立てで角丸 `DS.rTag` + 細い線の縁。読めないあいだは `DS.surface2` の地だけ。確認待ちは左上に `ImasMediaBadge`。投稿前の見本は `localImage`。
+- **`ImasFanartBoard`** 一覧の石垣 (2 列)。どの絵をどの列に積むか・見ない作者を外すのはコア (`fanartBoardLayout`)。
+- **`ImasFanartStrip`** 詳細の段の 3 枚 (アイドル・曲・公演)。見出しは `ImasSection(seeAllTitle: "すべて見る N枚")`。0 枚なら「最初の 1 枚を投稿する」の副ボタンだけ。
+- **`ImasFanartTag`** 作品に付いたアイドル・曲・公演の札。**丸いチップにしない**。四角い札の行頭に色の帯 (`ImasLeadBar`)、アイドルはアイコン 22 (写真か判子) を必ず出す。曲・公演は記号。`onRemove` で末尾に × (投稿の画面)。
+- **`ImasFanartCredit`** 作者の欄。上下を墨の線で挟み、`ARTIST` の印字・作者名 (大きく)・「さんの作品」・公開日、右に ♡。元の投稿は全幅の副ボタン (「pixiv で元の投稿を見る」、文言はコア)。
+- **`ImasHeartButton`** ♡ と数。ON は担当色 (`DS.pick`)。
+- **`ImasZoomableImage`** 作品を大きく。ピンチで 1〜4 倍、拡大中は指で動かせる。ダブルタップで ♡ (♡ が浮いて消える。光らせない)。
+- **`ImasStepIndicator`** 3 段ほどの手順の進み (① 絵 ― ② タグ ― ③ 確認)。今の段は墨の太字と下線、済んだ段は ✓ で押すと戻れる。
+- **やらない** 画像の保存・共有のボタン (作者の権利のため)。色の地のカードに絵を載せる。
+
 ## 7. 入力
 
 | 部品 | 用途 | 中身 |
@@ -841,6 +853,8 @@ ImasSection("ライブ歌唱曲", count: "42曲", action: .seeAll { ... }, foote
 | 髪色・髪型など見た目を見せる | `ImasLookStub` |
 | 一人称・P の呼び方を見せる | `ImasSpeechBoard` |
 | 誰が誰をどう呼ぶかを並べる | `ImasCallPairRow` (列の題 `ImasCallPairHeader`) / ユニットの表は `ImasCallMatrix` + `ImasCallPairCard` |
+| ファンアートを並べる・見せる | `ImasFanartBoard` / `ImasFanartStrip` / `ImasFanartThumb` / `ImasZoomableImage` / `ImasFanartCredit` / `ImasFanartTag` |
+| 手順の進みを見せる (投稿の 3 段) | `ImasStepIndicator` |
 
 ---
 

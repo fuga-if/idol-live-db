@@ -39,6 +39,7 @@ pub mod event_hero;
 pub mod event_list_filtering;
 pub mod event_list_queries;
 pub mod event_naming;
+pub mod fanart;
 pub mod fuzzy_search;
 pub mod game_progress;
 pub mod idol_attributes;

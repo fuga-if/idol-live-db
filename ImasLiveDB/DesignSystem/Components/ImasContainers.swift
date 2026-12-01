@@ -125,6 +125,8 @@ struct ImasSection<Content: View>: View {
     var imprint: String? = nil
     var style: ImasSectionHeader.Style = .large
     var footer: String? = nil
+    /// seeAll の文言 (「すべて見る 126枚」のように数を添えるとき)。
+    var seeAllTitle: String = "すべて見る"
     var seeAll: (() -> Void)? = nil
     /// 見出し右の文脈アクション (`seeAll` とは同時に出さない)。
     var actionTitle: String? = nil
@@ -133,7 +135,8 @@ struct ImasSection<Content: View>: View {
     @ViewBuilder var content: Content
 
     init(_ title: String? = nil, count: String? = nil, imprint: String? = nil,
-         style: ImasSectionHeader.Style = .large, footer: String? = nil, seeAll: (() -> Void)? = nil,
+         style: ImasSectionHeader.Style = .large, footer: String? = nil, seeAllTitle: String = "すべて見る",
+         seeAll: (() -> Void)? = nil,
          actionTitle: String? = nil, actionSystemImage: String? = nil, onAction: (() -> Void)? = nil,
          @ViewBuilder content: () -> Content) {
         self.title = title
@@ -141,6 +144,7 @@ struct ImasSection<Content: View>: View {
         self.imprint = imprint
         self.style = style
         self.footer = footer
+        self.seeAllTitle = seeAllTitle
         self.seeAll = seeAll
         self.actionTitle = actionTitle
         self.actionSystemImage = actionSystemImage
@@ -151,7 +155,7 @@ struct ImasSection<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             if let title {
-                ImasSectionHeader(title, count: count, imprint: imprint, style: style, seeAll: seeAll,
+                ImasSectionHeader(title, count: count, imprint: imprint, style: style, seeAllTitle: seeAllTitle, seeAll: seeAll,
                                   actionTitle: actionTitle, actionSystemImage: actionSystemImage, onAction: onAction)
                     .padding(.horizontal, style == .small ? DS.Space.rowH : 0)
                     .padding(.bottom, DS.Space.header)

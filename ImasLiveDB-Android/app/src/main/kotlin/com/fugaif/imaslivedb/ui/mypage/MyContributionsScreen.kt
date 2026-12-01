@@ -3,6 +3,8 @@ package com.fugaif.imaslivedb.ui.mypage
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.EditNote
+import androidx.compose.material.icons.filled.Palette
+import com.fugaif.imaslivedb.ui.designsystem.ImasNavRow
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -47,7 +49,7 @@ import uniffi.imas_core.relativeTimes
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MyContributionsScreen(onBack: () -> Unit) {
+fun MyContributionsScreen(onBack: () -> Unit, onNavigateToMyFanart: () -> Unit = {}) {
     val context = LocalContext.current
     var badges by remember { mutableStateOf<BadgeService.Badges?>(null) }
     LaunchedEffect(Unit) { badges = AppModule.from(context).badgeService.myBadges(force = true) }
@@ -107,6 +109,15 @@ fun MyContributionsScreen(onBack: () -> Unit) {
                         }
                     }
                 }
+            }
+
+            ImasCardList {
+                ImasNavRow(
+                    title = "自分のファンアート",
+                    subtitle = "投稿した絵・作者登録・見ないようにしている作者",
+                    icon = Icons.Filled.Palette,
+                    onClick = onNavigateToMyFanart
+                )
             }
 
             ImasNote("アプリから入れた編集の件数です。取り消された編集も数えます。")

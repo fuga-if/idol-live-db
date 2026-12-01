@@ -237,6 +237,11 @@ struct ImasLiveDBApp: App {
                     .environment(appDatabase)
             }
             // アイドルのプロフィール (見た目・話し方・呼び方) とユニットの呼称表の見た目確認用 (DEBUG のみ)。
+            // ファンアートの見た目確認用 (DEBUG のみ。FAKE_FANART=1 と一緒に)。
+            .fullScreenCover(isPresented: .constant(FanartPreviewHarness.envMode != nil)) {
+                FanartPreviewHarness(mode: FanartPreviewHarness.envMode ?? .list)
+                    .environment(appDatabase)
+            }
             .fullScreenCover(isPresented: .constant(ProfilePartsPreviewHarness.envMode != nil)) {
                 ProfilePartsPreviewHarness(mode: ProfilePartsPreviewHarness.envMode ?? .profile)
                     .environment(appDatabase)

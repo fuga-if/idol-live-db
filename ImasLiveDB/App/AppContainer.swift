@@ -180,6 +180,17 @@ final class AppContainer: Sendable {
         return CallGuideAPI.shared
     }()
 
+    /// ファンアート (投稿・一覧・♡・通報・見ない作者)。
+    /// DEBUG かつ `FAKE_FANART=1` のときは見本 (Worker 未デプロイ・ログイン無しで画面を確かめる)。
+    let fanartGallery: any FanartGallery = {
+        #if DEBUG
+        if ProcessInfo.processInfo.environment["FAKE_FANART"] == "1" {
+            return FakeFanartGallery()
+        }
+        #endif
+        return FanartAPI.shared
+    }()
+
     /// 手応え (Good の新着・セトリの閲覧数) と公演の奥付。
     /// DEBUG かつ `FAKE_FEEDBACK=1` のときは見本 (ログイン無しで画面を確かめる)。
     let contributionFeedback: any ContributionFeedbackReading = {

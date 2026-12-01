@@ -16,6 +16,8 @@ struct IdolDetailView: View {
     var initialSegment = 0
 
     @State private var vm = IdolDetailViewModel()
+    /// プロフィールの「ファンアート」の段 (サーバにまだ無いときは出さない)。
+    @State private var fanartSection = FanartSectionModel()
     @State private var showEmptyUnits = false
     @State private var selectedPhoto: PhotosPickerItem?
     @State private var imageService = CustomImageService.shared
@@ -54,6 +56,12 @@ struct IdolDetailView: View {
     private var nextShow: CastShowRow? {
         let shows = vm.castShows
         return nextShowIndex(dates: shows.map(\.date), todayKey: JSTDay.today()).map { shows[Int($0)] }
+    }
+
+    /// このアイドルのファンアート (段・一覧・投稿の最初のタグ)。
+    private var fanartTarget: FanartListTarget {
+        FanartListTarget(scope: .idol(idol.id), title: "\(idol.name)のファンアート",
+                         prefill: FanartPrefill(idolIds: [idol.id]))
     }
 
     /// 子遷移の単一窓口。sheet 内 (navigate 非 nil) は共有 path に push、standalone は自前 sheet。
@@ -107,6 +115,10 @@ struct IdolDetailView: View {
                     proxy.scrollTo("idol_profile_extras", anchor: .top)
                     return
                 }
+                if ProcessInfo.processInfo.environment["PREVIEW_SCROLL"] == "fanart" {
+                    proxy.scrollTo("idol_fanart", anchor: .center)
+                    return
+                }
                 #endif
                 proxy.scrollTo("idol_detail_top", anchor: .top)
             }
@@ -137,6 +149,7 @@ struct IdolDetailView: View {
             }
         }
         .imasLoadAfterTransition { await vm.loadDetails(idol: idol) }
+        .task(id: idol.id) { await fanartSection.load(fanartTarget) }
         .onAppear { if initialSegment != 0 { segment = initialSegment } }
         .trackScreen("idol_detail")
     }
@@ -432,6 +445,12 @@ struct IdolDetailView: View {
                     .foregroundStyle(DS.ink2)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, DS.sp5)
+            }
+
+            if fanartSection.isVisible {
+                FanartSectionView(model: fanartSection, target: fanartTarget, navigate: go)
+                    .padding(.horizontal, DS.sp5)
+                    .id("idol_fanart")
             }
 
             // 見た目・話し方・呼び方はプロフィールの下の方 (所属ユニット・項目の後) に置く (オーナー 2026-10-12)。

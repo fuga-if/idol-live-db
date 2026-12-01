@@ -83,6 +83,11 @@ class MainActivity : ComponentActivity() {
         // 端末のモードに関係なく下端まで暗い画面 (ゲームのステージ) は、ImasDarkNavigationBar で
         // ナビゲーションバーのアイコンだけ個別に明るくする。
         enableEdgeToEdge()
+        // DEBUG の見た目確認 (リリースでは常に無効): FAKE_FANART で見本の応答、FANART_PREVIEW で各画面を開く。
+        if (BuildConfig.DEBUG) {
+            com.fugaif.imaslivedb.data.fanart.FanartDebug.fake = intent.getBooleanExtra("FAKE_FANART", false)
+        }
+        val fanartPreview = if (BuildConfig.DEBUG) intent.getStringExtra("FANART_PREVIEW") else null
         val module = AppModule.from(this)
         val boot = module.databaseBoot
         val sync = module.syncEngine
@@ -103,7 +108,14 @@ class MainActivity : ComponentActivity() {
                     is DatabaseBoot.State.Failed -> DatabaseRecoveryScreen(bootState.detail, onRetry = ::openDatabase)
                     DatabaseBoot.State.Ready -> {
                         androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize()) {
-                            AppRoot(sync)
+                            if (fanartPreview != null) {
+                                com.fugaif.imaslivedb.ui.fanart.FanartPreviewHarness(
+                                    mode = fanartPreview,
+                                    step = intent.getIntExtra("FANART_POST_STEP", 0)
+                                )
+                            } else {
+                                AppRoot(sync)
+                            }
                             // 参考動画の小窓。画面を移っても流れ続けるよう、画面の一番上に重ねる。
                             com.fugaif.imaslivedb.ui.components.VideoPiPHost()
                         }

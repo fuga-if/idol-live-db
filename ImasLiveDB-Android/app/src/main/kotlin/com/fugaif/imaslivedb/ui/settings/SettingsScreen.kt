@@ -128,6 +128,8 @@ private const val GITHUB_ISSUE_URL = "https://github.com/fuga-if/imas-live-priva
 @Composable
 fun SettingsScreen(
     onBack: (() -> Unit)? = null,
+    /** アカウントの「自分のファンアート」から。 */
+    onNavigateToMyFanart: (() -> Unit)? = null,
     viewModel: SettingsViewModel = viewModel()
 ) {
     val state by viewModel.uiState.collectAsState()
@@ -160,7 +162,7 @@ fun SettingsScreen(
                 item { AppHeader() }
 
                 // アカウント (投票に必要)
-                item { ImasListSection("アカウント") { AccountSection() } }
+                item { ImasListSection("アカウント") { AccountSection(onNavigateToMyFanart = onNavigateToMyFanart) } }
 
                 // Apple Music (フル再生のサインイン。曲の行の再生ボタンは未サインインだと試聴に落ちるので入口をここにも置く)
                 item { ImasListSection("Apple Music") { AppleMusicSettingsRow() } }
@@ -403,7 +405,7 @@ private fun DataSyncSection() {
  * iOS `MyPageView.accountSection` (AuthService = Sign in with Apple) の Android 移植。
  */
 @Composable
-private fun AccountSection(viewModel: AccountViewModel = viewModel()) {
+private fun AccountSection(onNavigateToMyFanart: (() -> Unit)? = null, viewModel: AccountViewModel = viewModel()) {
     val context = LocalContext.current
     val authState by viewModel.authState.collectAsState()
     val state by viewModel.uiState.collectAsState()
@@ -427,6 +429,9 @@ private fun AccountSection(viewModel: AccountViewModel = viewModel()) {
                 }
             }
         )
+        if (onNavigateToMyFanart != null) {
+            ImasNavRow(title = "自分のファンアート", icon = Icons.Filled.Palette, onClick = onNavigateToMyFanart)
+        }
         // 奥付の掲載。サーバが受け付けた値で表示を確定する (失敗したら元のまま)。
         ImasToggleRow(
             title = "公演ページに名前を載せる",

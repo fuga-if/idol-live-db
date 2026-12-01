@@ -1,6 +1,9 @@
 package com.fugaif.imaslivedb.ui.navigation
 
 import androidx.compose.runtime.CompositionLocalProvider
+import com.fugaif.imaslivedb.ui.fanart.FanartNavigator
+import com.fugaif.imaslivedb.ui.fanart.LocalFanartNavigator
+import com.fugaif.imaslivedb.ui.fanart.fanartRoutes
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -374,12 +377,15 @@ private fun TabNavHost(
             RecentsStore.recordRoute(context, entry.destination.route) { entry.arguments?.getString(it) }
         }
     }
+    val fanartNavigator = remember(navController) { FanartNavigator(navController) }
+    CompositionLocalProvider(LocalFanartNavigator provides fanartNavigator) {
     NavHost(
         navController = navController,
         startDestination = startDestination,
         modifier = Modifier.fillMaxSize(),
         builder = graphBuilder
     )
+    }
 }
 
 // --- Per-tab nav graphs ---
@@ -431,7 +437,12 @@ internal fun NavGraphBuilder.scheduleNavGraph(navController: NavHostController) 
             onNavigateToTicketBoard = { navController.navigate(NavRoutes.TicketBoard.route) }
         )
     }
-    composable(NavRoutes.Settings.route) { SettingsScreen(onBack = navController.backOrNull()) }
+    composable(NavRoutes.Settings.route) {
+        SettingsScreen(
+            onBack = navController.backOrNull(),
+            onNavigateToMyFanart = { navController.navigate(NavRoutes.MyFanart.route) }
+        )
+    }
     composable(NavRoutes.TicketBoard.route) {
         TicketBoardScreen(
             onBack = { navController.popBackStack() },
@@ -572,7 +583,12 @@ internal fun NavGraphBuilder.produceNavGraph(navController: NavHostController) {
             onSongClick = { navController.navigate(NavRoutes.SongDetail.createRoute(it)) }
         )
     }
-    composable(NavRoutes.Settings.route) { SettingsScreen(onBack = navController.backOrNull()) }
+    composable(NavRoutes.Settings.route) {
+        SettingsScreen(
+            onBack = navController.backOrNull(),
+            onNavigateToMyFanart = { navController.navigate(NavRoutes.MyFanart.route) }
+        )
+    }
     composable(NavRoutes.Polls.route) {
         PollsScreen(
             onBack = navController.backOrNull(),
@@ -594,7 +610,10 @@ internal fun NavGraphBuilder.produceNavGraph(navController: NavHostController) {
         )
     }
     composable(NavRoutes.MyContributions.route) {
-        MyContributionsScreen(onBack = { navController.popBackStack() })
+        MyContributionsScreen(
+            onBack = { navController.popBackStack() },
+            onNavigateToMyFanart = { navController.navigate(NavRoutes.MyFanart.route) }
+        )
     }
     composable(NavRoutes.MyVotes.route) {
         MyVotesScreen(onBack = { navController.popBackStack() })
@@ -1031,4 +1050,5 @@ private fun NavGraphBuilder.detailRoutes(navController: NavHostController) {
     }
     idolsByBirthMonthRoute(navController)
     filteredListRoutes(navController)
+    fanartRoutes(navController)
 }

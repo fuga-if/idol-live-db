@@ -2,6 +2,11 @@ package com.fugaif.imaslivedb.data.net
 
 import android.content.Context
 import com.fugaif.imaslivedb.data.community.DeviceIdentity
+import okhttp3.Headers
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.MultipartBody
+import okhttp3.RequestBody.Companion.toRequestBody
+import okio.Buffer
 import org.json.JSONObject
 import java.io.IOException
 import java.net.HttpURLConnection
@@ -12,7 +17,9 @@ data class WorkerRequest(
     val method: String,
     val url: String,
     val headers: Map<String, String>,
-    val body: String?
+    val body: String?,
+    /** バイト列の本文 (multipart)。あれば [body] より優先する。 */
+    val rawBody: ByteArray? = null
 )
 
 /** Worker の応答。本文は 2xx なら応答本文、それ以外ならエラー本文 (どちらも無ければ null)。 */
@@ -39,9 +46,10 @@ object UrlConnectionTransport : WorkerTransport {
             request.headers.forEach { (name, value) -> setRequestProperty(name, value) }
         }
         try {
-            request.body?.let { body ->
+            val bytes = request.rawBody ?: request.body?.toByteArray(Charsets.UTF_8)
+            bytes?.let { body ->
                 conn.doOutput = true
-                conn.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
+                conn.outputStream.use { it.write(body) }
             }
             val code = conn.responseCode
             // Android の HttpURLConnection は 400 以上で inputStream が投げるので、エラー本文は errorStream から読む。
@@ -106,20 +114,57 @@ class WorkerHttpClient(
     }
 
     /**
+     * multipart/form-data で送る (ファンアートの画像)。認証・401 の再発行は [request] と同じ。
+     * 本文の組み立ては OkHttp の `MultipartBody` (境界つき)。
+     */
+    @Throws(IOException::class)
+    fun requestMultipart(method: String, path: String, parts: List<MultipartPart>): WorkerResponse {
+        val builder = MultipartBody.Builder().setType(MultipartBody.FORM)
+        for (part in parts) {
+            val body = part.data.toRequestBody(part.contentType?.toMediaTypeOrNull())
+            if (part.filename != null) builder.addFormDataPart(part.name, part.filename, body)
+            else builder.addPart(Headers.headersOf("Content-Disposition", "form-data; name=\"${part.name}\""), body)
+        }
+        val multipart = builder.build()
+        val bytes = Buffer().also { multipart.writeTo(it) }.readByteArray()
+        val contentType = multipart.contentType().toString()
+        val token = sessionToken()
+        val response = send(method, path, null, token, bytes, contentType)
+        if (response.code != 401 || token == null || renewer == null) return response
+        if (!renewer.renewAfterUnauthorized(token)) return response
+        return send(method, path, null, sessionToken(), bytes, contentType)
+    }
+
+    /** multipart の 1 片。[filename] があればファイルとして送る。 */
+    class MultipartPart(
+        val name: String,
+        val data: ByteArray,
+        val filename: String? = null,
+        val contentType: String? = null
+    )
+
+    /**
      * いまのセッション (無ければ null)。利用者ごとの値を覚えておく側が「誰の値か」を
      * 見分けるのに使う (サインアウト・別アカウントへの切り替えで前の人の値を出さない)。
      */
     fun currentSession(): String? = sessionToken()
 
-    private fun send(method: String, path: String, body: JSONObject?, token: String?): WorkerResponse {
+    private fun send(
+        method: String,
+        path: String,
+        body: JSONObject?,
+        token: String?,
+        rawBody: ByteArray? = null,
+        contentType: String = "application/json"
+    ): WorkerResponse {
         val headers = buildMap {
-            put("Content-Type", "application/json")
+            put("Content-Type", contentType)
             put("X-Device-Id", DeviceIdentity.get(appContext))
             // クライアントの種類を API に通知する。
             put("X-Client-Platform", "android")
             token?.let { put("Authorization", "Bearer $it") }
         }
-        return transport.execute(WorkerRequest(method, BASE_URL + path, headers, body?.toString()))
+        return transport.execute(WorkerRequest(method, BASE_URL + path, headers, body?.toString(), rawBody))
     }
 
     companion object {

@@ -41,6 +41,15 @@ struct MyContributionsView: View {
             }
             .buttonStyle(.plain)
 
+            NavigationLink {
+                MyFanartView()
+            } label: {
+                ImasEntryCard(systemImage: "paintpalette",
+                              title: "自分のファンアート",
+                              preview: "投稿した絵・作者登録・見ないようにしている作者")
+            }
+            .buttonStyle(.plain)
+
             ImasNote("アプリから入れた編集の件数です。取り消された編集も数えます。")
         }
         .navigationTitle("マイ投稿")

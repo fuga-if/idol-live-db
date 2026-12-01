@@ -46,6 +46,13 @@ struct SetlistView: View {
     }
     /// 読み込み (単位ごとに失敗を独立させてある)。表示は下の同じ名前の値から読む。
     @State private var model = SetlistViewModel()
+    /// 情報タブの「ファンアート」の段 (サーバにまだ無いときは出さない)。
+    @State private var fanartSection = FanartSectionModel()
+    /// この公演のファンアート (段・一覧・投稿の最初のタグ)。
+    private var fanartTarget: FanartListTarget {
+        FanartListTarget(scope: .show(show.id), title: "\(shareName)のファンアート",
+                         prefill: FanartPrefill(showIds: [show.id]))
+    }
     private var setlist: [SetlistRow] { model.setlist }
     private var venueDirectory: VenueDirectory { model.venueDirectory }
     private var performersByItemId: [String: [PerformerRow]] { model.performersByItemId }
@@ -521,6 +528,7 @@ struct SetlistView: View {
             await loadRowMeta()
         }
         .task { await model.loadVenueDirectory() }
+        .task(id: show.id) { await fanartSection.load(fanartTarget) }
         .task {
             creditLines = await ContributionFeedbackStore.shared.creditLines(showId: show.id)
             await ContributionFeedbackStore.shared.reportShowView(showId: show.id)
@@ -741,6 +749,15 @@ struct SetlistView: View {
                     ImasValueRow(key: "日付", value: show.date, isLink: true)
                 }
                 .buttonStyle(.plain)
+            }
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets(top: 10, leading: 16, bottom: 0, trailing: 16))
+            .listRowSeparator(.hidden)
+        }
+
+        if fanartSection.isVisible {
+            Section {
+                FanartSectionView(model: fanartSection, target: fanartTarget, navigate: go)
             }
             .listRowBackground(Color.clear)
             .listRowInsets(EdgeInsets(top: 10, leading: 16, bottom: 0, trailing: 16))
