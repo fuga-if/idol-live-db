@@ -11,6 +11,7 @@
 //   GET  /articles/:type/:id/revisions/:rev            ある版の本文 (違いを見る用。伏せた版は 410)
 //   PUT  /articles/:type/:id                           書き換える (要ログイン・article 枠)
 //   POST /articles/:type/:id/revert                    前の版に戻す (要ログイン・article 枠)
+//   GET  /articles/wanted?type=term                    リンクはあるのに記事がまだ無いもの (リンクの多い順)
 //   GET  /articles/:type/:id/links                     つながっている記事 (ここへのリンク・同じ先へのリンク)
 //   GET/PUT/DELETE /articles/:type/:id/draft          自分の下書き (要ログイン。公開するまで本人だけ)
 //   GET  /me/article-drafts                            自分の下書きの一覧
@@ -32,7 +33,8 @@ import type { RouteContext } from "./context";
 import { decodePathParam, readJsonBody, requireActiveUser, type JsonFields } from "./guards";
 
 /** 記事を持てる対象の種類。曲・アイドル・ユニットのタグは語彙の表が別なので種類も分ける。 */
-export const ARTICLE_TARGET_TYPES = ["song_tag", "idol_tag", "unit_tag", "song", "idol", "unit", "event"] as const;
+/** term はタグになっていない言葉のページ (id は imas-article の term_id でそろえた言葉そのもの)。 */
+export const ARTICLE_TARGET_TYPES = ["song_tag", "idol_tag", "unit_tag", "song", "idol", "unit", "event", "term"] as const;
 export type ArticleTargetType = (typeof ARTICLE_TARGET_TYPES)[number];
 
 /** タグの種類 → 語彙の表 (対象が実在し、消されていないことを確かめる)。他の種類はマスタが D1 に無い。 */
@@ -84,6 +86,13 @@ function isTargetType(v: string): v is ArticleTargetType {
 async function checkTarget(ctx: RouteContext, type: ArticleTargetType, id: string): Promise<Response | null> {
   const invalid = validateOpaqueKey(id, "target id");
   if (invalid) return ctx.error(invalid);
+  if (type === "term") {
+    // 言葉はそろえた形のときだけ (「UO 曲」と「UO  曲」が別のページに割れないように)。
+    // 読み方は imas-article にだけあるので、`[[言葉]]` を読ませて返ってきた id と比べる。
+    const checked = checkArticleMarkdown(`[[${id}]]`);
+    const ok = checked.ok && checked.links.length === 1 && checked.links[0].kind === "term" && checked.links[0].id === id;
+    return ok ? null : ctx.error("term is invalid");
+  }
   const table = TAG_MASTER[type];
   if (!table) return null;
   const tag = await ctx.env.DB.prepare(`SELECT 1 FROM ${table} WHERE id = ? AND status != 'removed'`).bind(id).first();
@@ -286,6 +295,20 @@ export async function handleArticles(ctx: RouteContext): Promise<Response | null
       200,
       PUBLIC_CACHE
     );
+  }
+
+  if (path === "/articles/wanted" && request.method === "GET") {
+    const type = url.searchParams.get("type") ?? "term";
+    if (!isTargetType(type)) return error("type is invalid");
+    const limit = parsePositiveInt(url.searchParams.get("limit"), 50, 200);
+    const { results } = await env.DB.prepare(
+      `SELECT r.ref_id, COUNT(*) AS refs FROM page_refs r
+        WHERE r.ref_kind = ?
+          AND NOT EXISTS (SELECT 1 FROM articles a
+                           WHERE a.target_type = r.ref_kind AND a.target_id = r.ref_id AND a.current_revision_id IS NOT NULL)
+        GROUP BY r.ref_id ORDER BY refs DESC, r.ref_id LIMIT ?`
+    ).bind(type, limit).all<{ ref_id: string; refs: number }>();
+    return json({ wanted: (results ?? []).map((r) => ({ targetId: r.ref_id, refs: r.refs })) }, 200, PUBLIC_CACHE);
   }
 
   const hide = path.match(/^\/admin\/article-revisions\/(\d+)$/);

@@ -149,6 +149,28 @@ describe("つながり (page_refs)", () => {
   });
 });
 
+describe("言葉のページ (term)", () => {
+  it("タグでない言葉にも記事が書け、[[言葉]] のリンクはまだ無い記事として並ぶ", async () => {
+    const headers = await bearer(A);
+    await callJson("PUT", `/articles/song_tag/${TAG}`, { headers, body: { markdown: "[[幕間]]で折ることもある" } });
+    const wanted = await callJson("GET", fresh("/articles/wanted?type=term"));
+    expect(wanted.body.wanted).toEqual([{ targetId: "幕間", refs: 1 }]);
+
+    const term = await callJson("PUT", `/articles/term/${encodeURIComponent("幕間")}`, { headers, body: { markdown: "ライブの合間の映像や MC" } });
+    expect(term.status).toBe(201);
+    expect((await callJson("GET", fresh("/articles/wanted?type=term"))).body.wanted).toEqual([]);
+    expect((await callJson("GET", fresh(`/articles/term/${encodeURIComponent("幕間")}/links`))).body.linkedFrom).toEqual([
+      expect.objectContaining({ targetType: "song_tag", targetId: TAG }),
+    ]);
+  });
+
+  it("そろえていない言葉・長すぎる言葉は書けない", async () => {
+    const headers = await bearer(A);
+    expect((await callJson("PUT", `/articles/term/${encodeURIComponent(" 幕間")}`, { headers, body: { markdown: "x" } })).status).toBe(400);
+    expect((await callJson("PUT", `/articles/term/${encodeURIComponent("あ".repeat(41))}`, { headers, body: { markdown: "x" } })).status).toBe(400);
+  });
+});
+
 describe("下書き", () => {
   async function draft(uid: string, method: string, body?: unknown) {
     return callJson(method, `/articles/song_tag/${TAG}/draft`, { headers: await bearer(uid), body });
