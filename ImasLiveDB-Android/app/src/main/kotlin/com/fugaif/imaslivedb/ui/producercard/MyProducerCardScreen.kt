@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Article
+import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.Badge
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Download
@@ -36,6 +37,7 @@ import com.fugaif.imaslivedb.data.producercard.ProducerCardAssembler
 import com.fugaif.imaslivedb.data.producercard.ProducerCardFiles
 import com.fugaif.imaslivedb.data.producercard.ProducerCardInbox
 import com.fugaif.imaslivedb.data.producercard.ProducerCardMyRecord
+import com.fugaif.imaslivedb.data.producercard.YearReportSource
 import com.fugaif.imaslivedb.di.AppModule
 import com.fugaif.imaslivedb.ui.designsystem.ImasCard
 import com.fugaif.imaslivedb.ui.designsystem.ImasCardList
@@ -94,6 +96,9 @@ fun MyProducerCardScreen(onBack: () -> Unit, onOpenCardCase: () -> Unit, onOpenI
     var portraitSource by remember { mutableStateOf(CardPhotoSource.PICKED) }
     var face by remember { mutableStateOf<ProducerCardFace?>(null) }
     var stickers by remember { mutableStateOf<List<ImasMeishiSticker>>(emptyList()) }
+    // P 活動報告の入口 (12 月・1 月はその年、それ以外は参加のある新しい年)。第 2 は「今年の報告」として出すか。
+    var reportEntry by remember { mutableStateOf<Pair<Int, Boolean>?>(null) }
+    var reportYear by remember { mutableStateOf<Int?>(null) }
 
     suspend fun load() {
         val repo = module.producerCardRepository
@@ -122,6 +127,10 @@ fun MyProducerCardScreen(onBack: () -> Unit, onOpenCardCase: () -> Unit, onOpenI
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { scope.launch { load() } }
     // 紙の名刺の書類カメラを電波のあるうちに入れておく (会場は圏外のことが多い)。
     LaunchedEffect(Unit) { prefetchPaperCardCamera(context) }
+    LaunchedEffect(Unit) {
+        val offer = YearReportSource.offerYear(context)
+        reportEntry = if (offer != null) offer to true else YearReportSource.years(context).firstOrNull()?.let { it to false }
+    }
     LaunchedEffect(Unit) {
         ProducerCardInbox.changes.collect { caseCount = module.producerCardRepository.receivedCount() }
     }
@@ -174,6 +183,16 @@ fun MyProducerCardScreen(onBack: () -> Unit, onOpenCardCase: () -> Unit, onOpenI
                     }
                     ImasProducerCardDetails(content, onOpenLink = { link -> runCatching { uriHandler.openUri(link.url) } })
                     enc.card.qrUrl?.let { own -> QrSection(enc, own, qrMode) { qrMode = it } }
+                    reportEntry?.let { (year, isOffer) ->
+                        ImasCard {
+                            ImasNavRow(
+                                title = if (isOffer) "$year 年の P 活動報告" else "P 活動報告",
+                                subtitle = if (isOffer) "1 年の現場を、1 枚ずつめくって振り返る" else "参加した年の現場を、1 枚ずつめくって振り返る",
+                                icon = Icons.Filled.AutoStories,
+                                onClick = { reportYear = year }
+                            )
+                        }
+                    }
                     ImasSection("渡す・しまう") {
                         ImasCardList {
                             ImasNavRow(
@@ -247,6 +266,7 @@ fun MyProducerCardScreen(onBack: () -> Unit, onOpenCardCase: () -> Unit, onOpenI
             }
         )
     }
+    reportYear?.let { year -> YearReportScreen(initialYear = year, onDismiss = { reportYear = null }) }
     if (showingExchange) {
         encoded?.let { ProducerCardExchangeSheet(myCard = it, onDismiss = { showingExchange = false }) }
     }

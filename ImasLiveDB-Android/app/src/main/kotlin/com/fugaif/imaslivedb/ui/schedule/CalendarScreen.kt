@@ -19,6 +19,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Album
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.Badge
 import androidx.compose.material.icons.filled.CardGiftcard
 import androidx.compose.material.icons.filled.ConfirmationNumber
@@ -32,6 +33,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -45,6 +47,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fugaif.imaslivedb.data.model.CalendarEntry
+import com.fugaif.imaslivedb.data.producercard.YearReportSource
+import com.fugaif.imaslivedb.ui.producercard.YearReportScreen
 import com.fugaif.imaslivedb.ui.components.AttendanceSwipeRow
 import com.fugaif.imaslivedb.ui.designsystem.ImasButton
 import com.fugaif.imaslivedb.ui.designsystem.ImasButtonRole
@@ -94,15 +98,27 @@ fun CalendarScreen(
     val selectedDate = state.selectedDate ?: if (isCurrentMonth) state.today else null
 
     // 日詳細シートの対象日 (null = 非表示)。
+    // P 活動報告の入口を出す年 (12 月・1 月だけ。参加の無い年は出さない)。
+    var reportOfferYear by remember { mutableStateOf<Int?>(null) }
+    var showYearReport by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { reportOfferYear = YearReportSource.offerYear(ctx) }
     var daySheetDate by remember { mutableStateOf<LocalDate?>(null) }
     // 「今日は何の日？」シートの対象日 (null = 非表示)。選択日の見出しから開く。
     var onThisDayDate by remember { mutableStateOf<LocalDate?>(null) }
 
+    if (showYearReport) {
+        reportOfferYear?.let { YearReportScreen(initialYear = it, onDismiss = { showYearReport = false }) }
+    }
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text("スケジュール", fontWeight = FontWeight.Bold) },
                 actions = {
+                    reportOfferYear?.let { year ->
+                        IconButton(onClick = { showYearReport = true }) {
+                            Icon(Icons.Filled.AutoStories, contentDescription = "$year 年の P 活動報告")
+                        }
+                    }
                     IconButton(onClick = onNavigateToTicketBoard) {
                         Icon(Icons.Filled.ConfirmationNumber, contentDescription = "チケット")
                     }

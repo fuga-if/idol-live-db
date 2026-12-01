@@ -257,13 +257,14 @@ object ShareCardFiles {
         }.onFailure { Log.e(TAG, "share_card_share_failed", it) }.isSuccess
     }
 
-    /** 何枚かの画像をまとめて共有シートに渡す (P名刺の表と裏)。 */
-    suspend fun shareAll(context: Context, bitmaps: List<Bitmap>, prefix: String): Boolean {
+    /** 何枚かの画像をまとめて共有シートに渡す (P名刺の表と裏・P 活動報告の選んだ画像)。[text] は画像に添える本文。 */
+    suspend fun shareAll(context: Context, bitmaps: List<Bitmap>, prefix: String, text: String? = null): Boolean {
         val uris = bitmaps.mapIndexedNotNull { i, bitmap -> cacheUri(context, bitmap, fileName("${prefix}_${i + 1}")) }
         if (uris.isEmpty()) return false
         val intent = Intent(Intent.ACTION_SEND_MULTIPLE).apply {
             type = "image/png"
             putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList(uris))
+            if (!text.isNullOrEmpty()) putExtra(Intent.EXTRA_TEXT, text)
             clipData = ClipData.newUri(context.contentResolver, "share_card", uris.first()).also { clip ->
                 uris.drop(1).forEach { clip.addItem(ClipData.Item(it)) }
             }
