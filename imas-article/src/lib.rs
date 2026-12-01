@@ -9,7 +9,16 @@
 //! | `- 項目` | 箇条書き |
 //! | `[文字](song_tag:uo)` | アプリの中へのリンク (種類は [`LINK_KINDS`]) |
 //!
-//! HTML・画像・外のサイトへのリンク・表・太字は**解釈しない**。書き込みの確かめ ([`parse_strict`]) は、
+//! ノート (ブログ, [`Syntax::NOTE`]) ではさらに次が使える。用語辞典では文字のまま。
+//!
+//! | 書き方 | 意味 |
+//! |---|---|
+//! | `**文字**` | 太字 |
+//! | `> 文` | 引用 (続く行は 1 つにまとまる) |
+//! | `---` | 区切り線 |
+//! | `::song[id]` / `::setlist[公演id]{from=19 to=21}` | 差し込み (種類は [`EMBED_KINDS`]。中身は表示側が DB から描く) |
+//!
+//! HTML・画像・外のサイトへのリンク・表は**解釈しない**。書き込みの確かめ ([`parse_strict`]) は、
 //! 画像と、種類の分からないリンク (`https:` など) と、`#` / `###` の見出しを断る。表示の読み ([`parse`]) は
 //! 決して失敗せず、分からないものは文字のまま出す (紛れ込んでも文字として見えるだけで、何も動かない)。
 //!
@@ -27,12 +36,28 @@
 pub struct Syntax {
     /// 箇条書き (`- 項目`)。
     pub lists: bool,
+    /// 太字 (`**文字**`)。中にリンクは置けない。
+    pub bold: bool,
+    /// 引用 (`> 文`)。続く行は 1 つの引用にまとまる。
+    pub quotes: bool,
+    /// 区切り線 (`---`。`-` だけが 3 つ以上の行)。
+    pub rules: bool,
+    /// 差し込み (`::種類[id]`、セトリは `::setlist[公演id]{from=19 to=21}`)。1 行に 1 つ。
+    /// 本文は id だけを持ち、曲名などの中身は表示する側が DB から描く。種類は [`EMBED_KINDS`]。
+    pub embeds: bool,
 }
 
 impl Syntax {
     /// 用語辞典の記事。
-    pub const GLOSSARY: Syntax = Syntax { lists: true };
+    pub const GLOSSARY: Syntax = Syntax { lists: true, bold: false, quotes: false, rules: false, embeds: false };
+    /// ノート (ブログ)。
+    pub const NOTE: Syntax = Syntax { lists: true, bold: true, quotes: true, rules: true, embeds: true };
 }
+
+/// 差し込みの種類。`setlist` は公演の id を持ち、範囲 (曲順の何番から何番) を付けられる。
+pub const EMBED_KINDS: [&str; 6] = ["song", "idol", "unit", "event", "show", "setlist"];
+/// セトリの範囲で指せる曲順の上限。
+pub const MAX_SETLIST_POSITION: u32 = 999;
 
 /// リンク先の種類。記事の対象 (タグ 3 種・曲・アイドル・ユニット・イベント) に公演を足したもの。
 pub const LINK_KINDS: [&str; 8] = ["song_tag", "idol_tag", "unit_tag", "song", "idol", "unit", "event", "show"];
@@ -52,6 +77,16 @@ pub const PREVIEW_CHARS: usize = 80;
 pub enum Inline {
     Text(String),
     Link { text: String, kind: String, id: String },
+    /// 太字。
+    Strong(String),
+}
+
+/// 差し込み。`range` はセトリの曲順の範囲 (両端を含む)。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Embed {
+    pub kind: String,
+    pub id: String,
+    pub range: Option<(u32, u32)>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -59,6 +94,11 @@ pub enum Block {
     Heading(String),
     Paragraph(Vec<Inline>),
     List(Vec<Vec<Inline>>),
+    /// 引用 (中の改行はそのまま改行)。
+    Quote(Vec<Inline>),
+    /// 区切り線。
+    Rule,
+    Embed(Embed),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -86,6 +126,8 @@ pub enum ErrorKind {
     LinkEmptyText,
     LinkIdInvalid,
     ControlCharacter,
+    EmbedKind,
+    EmbedInvalid,
 }
 
 impl ErrorKind {
@@ -103,6 +145,8 @@ impl ErrorKind {
             ErrorKind::LinkEmptyText => "link text is empty",
             ErrorKind::LinkIdInvalid => "link id is invalid",
             ErrorKind::ControlCharacter => "body has control characters",
+            ErrorKind::EmbedKind => "unknown embed kind",
+            ErrorKind::EmbedInvalid => "embed is invalid",
         }
     }
 }
@@ -152,6 +196,7 @@ impl Parser {
         let mut blocks = Vec::new();
         let mut para: Vec<(usize, &str)> = Vec::new();
         let mut list: Vec<Vec<Inline>> = Vec::new();
+        let mut quote: Vec<(usize, &str)> = Vec::new();
 
         for (i, raw) in src.split('\n').enumerate() {
             let line_no = i + 1;
@@ -160,7 +205,32 @@ impl Parser {
             if trimmed.is_empty() {
                 self.flush_para(&mut para, &mut blocks);
                 flush_list(&mut list, &mut blocks);
+                self.flush_quote(&mut quote, &mut blocks);
                 continue;
+            }
+            if let Some(body) = quote_body(trimmed).filter(|_| self.syntax.quotes) {
+                self.flush_para(&mut para, &mut blocks);
+                flush_list(&mut list, &mut blocks);
+                quote.push((line_no, body));
+                continue;
+            }
+            self.flush_quote(&mut quote, &mut blocks);
+            if self.syntax.rules && is_rule(trimmed) {
+                self.flush_para(&mut para, &mut blocks);
+                flush_list(&mut list, &mut blocks);
+                blocks.push(Block::Rule);
+                continue;
+            }
+            if self.syntax.embeds && trimmed.starts_with("::") {
+                match parse_embed(trimmed) {
+                    Ok(embed) => {
+                        self.flush_para(&mut para, &mut blocks);
+                        flush_list(&mut list, &mut blocks);
+                        blocks.push(Block::Embed(embed));
+                        continue;
+                    }
+                    Err(kind) => self.fail(line_no, kind),
+                }
             }
             if let Some(level) = heading_level(trimmed) {
                 self.flush_para(&mut para, &mut blocks);
@@ -196,30 +266,43 @@ impl Parser {
         }
         self.flush_para(&mut para, &mut blocks);
         flush_list(&mut list, &mut blocks);
+        self.flush_quote(&mut quote, &mut blocks);
         Doc { blocks }
+    }
+
+    fn flush_quote(&mut self, quote: &mut Vec<(usize, &str)>, blocks: &mut Vec<Block>) {
+        if quote.is_empty() {
+            return;
+        }
+        let out = self.join_lines(quote.drain(..));
+        if has_content(&out) {
+            blocks.push(Block::Quote(out));
+        }
+    }
+
+    /// 行をつないだ中身 (行の間は改行の文字)。
+    fn join_lines<'a>(&mut self, lines: impl Iterator<Item = (usize, &'a str)>) -> Vec<Inline> {
+        let mut out: Vec<Inline> = Vec::new();
+        for (n, (line_no, line)) in lines.enumerate() {
+            if n > 0 {
+                push_text(&mut out, "\n");
+            }
+            for inline in self.inlines(line, line_no) {
+                match inline {
+                    Inline::Text(t) => push_text(&mut out, &t),
+                    other => out.push(other),
+                }
+            }
+        }
+        out
     }
 
     fn flush_para(&mut self, para: &mut Vec<(usize, &str)>, blocks: &mut Vec<Block>) {
         if para.is_empty() {
             return;
         }
-        let mut out: Vec<Inline> = Vec::new();
-        for (n, (line_no, line)) in para.drain(..).enumerate() {
-            if n > 0 {
-                push_text(&mut out, "\n");
-            }
-            let inlines = self.inlines(line, line_no);
-            for inline in inlines {
-                match inline {
-                    Inline::Text(t) => push_text(&mut out, &t),
-                    link => out.push(link),
-                }
-            }
-        }
-        if out.iter().any(|i| match i {
-            Inline::Text(t) => !t.trim().is_empty(),
-            Inline::Link { .. } => true,
-        }) {
+        let out = self.join_lines(para.drain(..));
+        if has_content(&out) {
             blocks.push(Block::Paragraph(out));
         }
     }
@@ -239,6 +322,16 @@ impl Parser {
                 escaped_at = Some(i + 1);
                 i += 2;
                 continue;
+            }
+            if c == '*' && self.syntax.bold && chars.get(i + 1) == Some(&'*') {
+                if let Some((inner, end)) = strong_at(&chars, i) {
+                    if !text.is_empty() {
+                        push_text(&mut out, &std::mem::take(&mut text));
+                    }
+                    out.push(Inline::Strong(inner));
+                    i = end;
+                    continue;
+                }
             }
             if c == '[' {
                 if let Some((label, target, end)) = link_at(&chars, i) {
@@ -275,6 +368,89 @@ impl Parser {
     }
 }
 
+fn has_content(inlines: &[Inline]) -> bool {
+    inlines.iter().any(|i| match i {
+        Inline::Text(t) => !t.trim().is_empty(),
+        _ => true,
+    })
+}
+
+/// `> 文` / `>` の中身。
+fn quote_body(line: &str) -> Option<&str> {
+    let rest = line.strip_prefix('>')?;
+    if rest.is_empty() {
+        return Some("");
+    }
+    rest.strip_prefix(' ')
+}
+
+fn is_rule(line: &str) -> bool {
+    line.len() >= 3 && line.chars().all(|c| c == '-')
+}
+
+/// `**` の位置から `**文字**` を読む。読めたら (文字, 次の位置)。中身は空でなく、改行を持たない。
+fn strong_at(chars: &[char], start: usize) -> Option<(String, usize)> {
+    let mut inner = String::new();
+    let mut i = start + 2;
+    while i + 1 < chars.len() {
+        let c = chars[i];
+        if c == '\\' && chars.get(i + 1).is_some_and(|&n| is_escapable(n)) {
+            inner.push(chars[i + 1]);
+            i += 2;
+            continue;
+        }
+        if c == '*' && chars[i + 1] == '*' {
+            if inner.trim().is_empty() {
+                return None;
+            }
+            return Some((inner, i + 2));
+        }
+        inner.push(c);
+        i += 1;
+    }
+    None
+}
+
+/// `::種類[id]` / `::setlist[id]{from=1 to=3}` を読む。
+fn parse_embed(line: &str) -> Result<Embed, ErrorKind> {
+    let rest = &line[2..];
+    let open = rest.find('[').ok_or(ErrorKind::EmbedInvalid)?;
+    let kind = &rest[..open];
+    if !EMBED_KINDS.contains(&kind) {
+        return Err(ErrorKind::EmbedKind);
+    }
+    let after = &rest[open + 1..];
+    let close = after.find(']').ok_or(ErrorKind::EmbedInvalid)?;
+    let id = percent_decode(&after[..close]).ok_or(ErrorKind::EmbedInvalid)?;
+    if id.is_empty() || id.len() > MAX_LINK_ID_BYTES || id.chars().any(char::is_control) {
+        return Err(ErrorKind::EmbedInvalid);
+    }
+    let tail = after[close + 1..].trim();
+    let range = if tail.is_empty() {
+        None
+    } else {
+        if kind != "setlist" {
+            return Err(ErrorKind::EmbedInvalid);
+        }
+        let attrs = tail.strip_prefix('{').and_then(|t| t.strip_suffix('}')).ok_or(ErrorKind::EmbedInvalid)?;
+        let (mut from, mut to) = (None, None);
+        for part in attrs.split_whitespace() {
+            let (k, v) = part.split_once('=').ok_or(ErrorKind::EmbedInvalid)?;
+            let n: u32 = v.parse().map_err(|_| ErrorKind::EmbedInvalid)?;
+            match k {
+                "from" if from.is_none() => from = Some(n),
+                "to" if to.is_none() => to = Some(n),
+                _ => return Err(ErrorKind::EmbedInvalid),
+            }
+        }
+        match (from, to) {
+            (Some(f), Some(t)) if f >= 1 && f <= t && t <= MAX_SETLIST_POSITION => Some((f, t)),
+            _ => return Err(ErrorKind::EmbedInvalid),
+        }
+    };
+    Ok(Embed { kind: kind.to_string(), id, range })
+}
+
 fn flush_list(list: &mut Vec<Vec<Inline>>, blocks: &mut Vec<Block>) {
     if !list.is_empty() {
         blocks.push(Block::List(std::mem::take(list)));
@@ -290,7 +466,7 @@ fn push_text(out: &mut Vec<Inline>, s: &str) {
 }
 
 fn is_escapable(c: char) -> bool {
-    matches!(c, '\\' | '[' | ']' | '(' | ')' | '#' | '-' | '!')
+    matches!(c, '\\' | '[' | ']' | '(' | ')' | '#' | '-' | '!' | '*' | '>' | ':')
 }
 
 /// 行頭の `#` の数 (後ろに空白か行末が続くときだけ。`#タグ` は見出しではない)。
@@ -407,8 +583,10 @@ fn percent_encode_id(id: &str) -> String {
 }
 
 fn escape_text(s: &str, out: &mut String) {
-    for c in s.chars() {
-        if matches!(c, '\\' | '[' | ']') {
+    let chars: Vec<char> = s.chars().collect();
+    for (i, &c) in chars.iter().enumerate() {
+        // `*` は `**` (太字の印) になりうるときだけ。1 つきりの `*` はそのまま。
+        if matches!(c, '\\' | '[' | ']') || (c == '*' && chars.get(i + 1) == Some(&'*')) {
             out.push('\\');
         }
         out.push(c);
@@ -417,7 +595,12 @@ fn escape_text(s: &str, out: &mut String) {
 
 /// 段落・項目の 1 行の頭が書き方に読まれないように `\` を足す。
 fn escape_line_start(line: &str) -> String {
-    let needs = heading_level(line.trim_start()).is_some() || line.trim_start().starts_with("- ");
+    let t = line.trim_start();
+    let needs = heading_level(t).is_some()
+        || t.starts_with("- ")
+        || quote_body(t).is_some()
+        || is_rule(t)
+        || t.starts_with("::");
     if needs {
         format!("\\{}", line.trim_start())
     } else {
@@ -430,6 +613,17 @@ fn inlines_to_markdown(inlines: &[Inline]) -> String {
     for inline in inlines {
         match inline {
             Inline::Text(t) => escape_text(t, &mut out),
+            Inline::Strong(t) => {
+                out.push_str("**");
+                // 太字の中の `*` はすべて `\*` にする (終わりの `**` と取り違えないように)。
+                for c in t.chars() {
+                    if matches!(c, '\\' | '[' | ']' | '*') {
+                        out.push('\\');
+                    }
+                    out.push(c);
+                }
+                out.push_str("**");
+            }
             Inline::Link { text, kind, id } => {
                 out.push('[');
                 escape_text(text, &mut out);
@@ -448,7 +642,7 @@ fn inlines_plain(inlines: &[Inline]) -> String {
     inlines
         .iter()
         .map(|i| match i {
-            Inline::Text(t) => t.as_str(),
+            Inline::Text(t) | Inline::Strong(t) => t.as_str(),
             Inline::Link { text, .. } => text.as_str(),
         })
         .collect()
@@ -472,6 +666,19 @@ impl Doc {
                     .map(|it| format!("- {}", inlines_to_markdown(it).replace('\n', " ")))
                     .collect::<Vec<_>>()
                     .join("\n"),
+                Block::Quote(inlines) => inlines_to_markdown(inlines)
+                    .split('\n')
+                    .map(|l| if l.is_empty() { ">".to_string() } else { format!("> {l}") })
+                    .collect::<Vec<_>>()
+                    .join("\n"),
+                Block::Rule => "---".to_string(),
+                Block::Embed(e) => {
+                    let mut s = format!("::{}[{}]", e.kind, percent_encode_id(&e.id));
+                    if let Some((f, t)) = e.range {
+                        s.push_str(&format!("{{from={f} to={t}}}"));
+                    }
+                    s
+                }
             })
             .collect();
         let mut s = parts.join("\n\n");
@@ -487,6 +694,8 @@ impl Doc {
                 Block::Heading(t) => lines.push(t.clone()),
                 Block::Paragraph(inlines) => lines.push(inlines_plain(inlines)),
                 Block::List(items) => lines.extend(items.iter().map(|it| inlines_plain(it))),
+                Block::Quote(inlines) => lines.push(inlines_plain(inlines)),
+                Block::Rule | Block::Embed(_) => {}
             }
         }
         lines.join("\n")
@@ -506,6 +715,19 @@ impl Doc {
                 _ => 1,
             })
             .sum()
+    }
+
+    /// 差し込んだもの (書いた順、重なりは除く)。記事と曲・公演などを結ぶのに使う。
+    pub fn embeds(&self) -> Vec<&Embed> {
+        let mut out: Vec<&Embed> = Vec::new();
+        for b in &self.blocks {
+            if let Block::Embed(e) = b {
+                if !out.iter().any(|o| o.kind == e.kind && o.id == e.id) {
+                    out.push(e);
+                }
+            }
+        }
+        out
     }
 
     /// 一覧と記事の頭に出す文。最初の段落 (無ければ最初の項目) の頭 [`PREVIEW_CHARS`] 字。
@@ -543,7 +765,7 @@ mod tests {
 
     #[test]
     fn lists_off_reads_dash_as_text() {
-        let doc = parse("- 項目", Syntax { lists: false });
+        let doc = parse("- 項目", Syntax { lists: false, ..Syntax::GLOSSARY });
         assert_eq!(doc.blocks, vec![Block::Paragraph(vec![Inline::Text("- 項目".into())])]);
     }
 
@@ -628,5 +850,60 @@ mod tests {
         assert_eq!(doc.char_count(), 3 + 100 + 2);
         assert_eq!(doc.block_count(), 3);
         assert_eq!(parse_strict_g("- だけ").unwrap().preview().as_deref(), Some("だけ"));
+    }
+
+    fn parse_strict_n(src: &str) -> Result<Doc, ArticleError> {
+        parse_strict(src, Syntax::NOTE)
+    }
+
+    #[test]
+    fn note_reads_bold_quotes_rules_and_embeds() {
+        let src = "とても**よかった**。\n\n> 引用の1行目\n> [曲](song:s1)の2行目\n\n---\n\n::setlist[show%201]{from=19 to=21}\n::idol[i9]\n";
+        let doc = parse_strict_n(src).unwrap();
+        assert_eq!(
+            doc.blocks,
+            vec![
+                Block::Paragraph(vec![Inline::Text("とても".into()), Inline::Strong("よかった".into()), Inline::Text("。".into())]),
+                Block::Quote(vec![Inline::Text("引用の1行目\n".into()), link("曲", "song", "s1"), Inline::Text("の2行目".into())]),
+                Block::Rule,
+                Block::Embed(Embed { kind: "setlist".into(), id: "show 1".into(), range: Some((19, 21)) }),
+                Block::Embed(Embed { kind: "idol".into(), id: "i9".into(), range: None }),
+            ]
+        );
+        assert_eq!(doc.to_markdown(), src.replace("}\n::idol", "}\n\n::idol"));
+        assert_eq!(parse_strict_n(&doc.to_markdown()).unwrap(), doc);
+        assert_eq!(doc.embeds().len(), 2);
+        assert_eq!(doc.char_count(), "とてもよかった。".chars().count() + "引用の1行目曲の2行目".chars().count());
+    }
+
+    #[test]
+    fn glossary_keeps_note_syntax_as_text() {
+        let doc = parse_strict_g("**太字**\n> 引用\n---\n::song[a]").unwrap();
+        assert_eq!(doc.blocks, vec![Block::Paragraph(vec![Inline::Text("**太字**\n> 引用\n---\n::song[a]".into())])]);
+        // 書き戻した形を NOTE で読んでも同じ文字になる (行頭と ** は \ で守る)。
+        let md = doc.to_markdown();
+        assert_eq!(parse_strict_n(&md).unwrap().plain_text(), doc.plain_text());
+        assert_eq!(parse_strict_g(&md).unwrap(), doc);
+    }
+
+    #[test]
+    fn note_rejects_bad_embeds() {
+        assert_eq!(parse_strict_n("::photo[a]").unwrap_err().kind, ErrorKind::EmbedKind);
+        assert_eq!(parse_strict_n("::song[]").unwrap_err().kind, ErrorKind::EmbedInvalid);
+        assert_eq!(parse_strict_n("::song[a]{from=1 to=2}").unwrap_err().kind, ErrorKind::EmbedInvalid);
+        assert_eq!(parse_strict_n("::setlist[a]{from=3 to=2}").unwrap_err().kind, ErrorKind::EmbedInvalid);
+        assert_eq!(parse_strict_n("::setlist[a]{from=1}").unwrap_err().kind, ErrorKind::EmbedInvalid);
+        // 表示の読みでは文字のまま。
+        assert_eq!(parse("::photo[a]", Syntax::NOTE).blocks, vec![Block::Paragraph(vec![Inline::Text("::photo[a]".into())])]);
+    }
+
+    #[test]
+    fn note_bold_edge_cases_round_trip() {
+        for src in ["a**b", "a***b", "**x*y**", "** **", "**未完", "*ひとつ*"] {
+            let doc = parse(src, Syntax::NOTE);
+            assert_eq!(parse_strict_n(&doc.to_markdown()).unwrap(), doc, "{src}");
+        }
+        let doc = Doc { blocks: vec![Block::Paragraph(vec![Inline::Strong("a*".into()), Inline::Text("*".into())])] };
+        assert_eq!(parse_strict_n(&doc.to_markdown()).unwrap(), doc);
     }
 }
