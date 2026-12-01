@@ -1,5 +1,6 @@
 ---
 import Section from "./Section.astro";
+import NavLinkLine from "./NavLinkLine.astro";
 import type { WebArticle } from "../lib/schema/WebArticle";
 import type { WebArticleRun } from "../lib/schema/WebArticleRun";
 /** 記事 (用語辞典) の本文。iOS / Android の ImasArticleProse と同じ形: 小見出し・段落・箇条書き。
@@ -34,4 +35,5 @@ const { article, id } = Astro.props;
     }
   </div>
   <p class="lede lede--small article__footnote">{article.footnote}</p>
+  <NavLinkLine link={article.glossaryLink} />
 </Section>

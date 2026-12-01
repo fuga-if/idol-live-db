@@ -801,6 +801,10 @@ web_dto! {
         TagListIndex,
         /// `/tags/[tagId]/` — `key` = タグ id
         Tag,
+        /// `/glossary/` — 用語辞典の索引 (記事のある曲タグと言葉)
+        GlossaryIndex,
+        /// `/words/[wordId]/` — `key` = 言葉 (term id)
+        Word,
         /// `/calendar/` — 今月のカレンダー (正規 URL は月のページ)
         CalendarIndex,
         /// `/calendar/[month]/` — `key` = `YYYY-MM`
@@ -868,6 +872,8 @@ web_dto! {
         pub blocks: Vec<WebArticleBlock>,
         /// 版の数・書き手の人数と、書き足すのはアプリからという案内。
         pub footnote: String,
+        /// 用語辞典の索引 (`/glossary/`) への導線。
+        pub glossary_link: NavLink,
     }
 }
 
@@ -896,5 +902,51 @@ web_dto! {
     pub struct WebArticleRun {
         pub text: String,
         pub href: Option<String>,
+    }
+}
+
+web_dto! {
+    /// 言葉のページ。`/words/<wordId>/`。タグでない言葉の記事 (アプリで `[[言葉]]` と書いて作る)。
+    pub struct WordPage {
+        pub schema_version: u32,
+        pub path: String,
+        /// 見出し語。
+        pub title: String,
+        pub article: WebArticle,
+        pub seo: SeoBlock,
+    }
+}
+
+web_dto! {
+    /// 用語辞典の索引。`/glossary/`。記事のある曲タグと言葉を五十音の行で区切って並べる。
+    pub struct GlossaryPage {
+        pub schema_version: u32,
+        pub path: String,
+        pub title: String,
+        pub lede: String,
+        pub sections: Vec<GlossarySection>,
+        pub total: u32,
+        pub seo: SeoBlock,
+    }
+}
+
+web_dto! {
+    /// 索引の五十音の 1 行 (あ・か…)。
+    pub struct GlossarySection {
+        pub label: String,
+        pub items: Vec<GlossaryItem>,
+    }
+}
+
+web_dto! {
+    /// 索引の 1 語。
+    #[derive(Eq)]
+    pub struct GlossaryItem {
+        pub name: String,
+        pub path: String,
+        /// 種類 (「曲のタグ」「言葉」)。
+        pub kind_label: String,
+        /// 記事の頭の文。
+        pub preview: Option<String>,
     }
 }

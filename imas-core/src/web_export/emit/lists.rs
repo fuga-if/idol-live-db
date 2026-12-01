@@ -669,8 +669,6 @@ pub fn tag_lists(ctx: &Ctx) -> (Option<Emitted<TagListPage>>, Vec<Emitted<TagPag
         return (None, vec![]);
     };
 
-    // 記事のリンクで Web にページのある曲タグ (ページの無いタグへは文字だけにする)。
-    let tag_pages: HashSet<&str> = ctx.tag_ranking.iter().map(|r| r.tag.id.as_str()).collect();
     let pages: Vec<Emitted<TagPage>> = ctx
         .tag_ranking
         .iter()
@@ -711,7 +709,7 @@ pub fn tag_lists(ctx: &Ctx) -> (Option<Emitted<TagListPage>>, Vec<Emitted<TagPag
                     badge: tag_badge(tag),
                     description: tag.description.clone(),
                     lede: content::tag_page_lede(&tag.name),
-                    article: web_article(ctx, "song_tag", &tag.id, &tag_pages),
+                    article: super::glossary::web_article(ctx, "song_tag", &tag.id),
                     total,
                     items,
                     all_tags_link: all_tags_link.clone(),
@@ -754,63 +752,6 @@ pub fn tag_lists(ctx: &Ctx) -> (Option<Emitted<TagListPage>>, Vec<Emitted<TagPag
         },
     };
     (Some(index), pages)
-}
-
-/// 記事 (用語辞典) 1 本を Web の形に。読み方はコア (`article_blocks`)、ここはリンクの行き先を
-/// Web のページの道に置き換えるだけ。行き先のページが無いリンクは文字だけにする。
-fn web_article(ctx: &Ctx, target_type: &str, target_id: &str, tag_pages: &HashSet<&str>) -> Option<WebArticle> {
-    let row = ctx.community.article(target_type, target_id)?;
-    let href = |kind: &str, id: &str| -> Option<String> {
-        match kind {
-            "song_tag" => tag_pages.contains(id).then(|| ctx.tag_path(id)),
-            "song" => ctx.song_ref(id).map(|r| r.path),
-            "idol" => ctx.idol_ref(id).map(|r| r.path),
-            "unit" => ctx.unit_ref(id).map(|r| r.path),
-            "event" => ctx.event_ref(id).map(|r| r.path),
-            "show" => ctx.show_ref(id).map(|r| r.path),
-            _ => None,
-        }
-    };
-    let runs = |runs: &[crate::domain::articles::ArticleRunView]| -> Vec<WebArticleRun> {
-        runs.iter()
-            .map(|r| WebArticleRun {
-                text: r.text.clone(),
-                href: match (&r.link_kind, &r.link_id) {
-                    (Some(k), Some(i)) => href(k, i),
-                    _ => None,
-                },
-            })
-            .collect()
-    };
-    let blocks: Vec<WebArticleBlock> = crate::domain::articles::article_blocks(&row.body_md)
-        .into_iter()
-        .map(|b| match b {
-            crate::domain::articles::ArticleBlockView::Heading { text } => WebArticleBlock {
-                kind: WebArticleBlockKind::Heading,
-                runs: vec![WebArticleRun { text, href: None }],
-                items: vec![],
-            },
-            crate::domain::articles::ArticleBlockView::Paragraph { runs: r } => WebArticleBlock {
-                kind: WebArticleBlockKind::Paragraph,
-                runs: runs(&r),
-                items: vec![],
-            },
-            crate::domain::articles::ArticleBlockView::Bullets { items } => WebArticleBlock {
-                kind: WebArticleBlockKind::List,
-                runs: vec![],
-                items: items.iter().map(|i| runs(i)).collect(),
-            },
-        })
-        .collect();
-    if blocks.is_empty() {
-        return None;
-    }
-    Some(WebArticle {
-        title: content::ARTICLE_SECTION_TITLE.to_string(),
-        notice: row.is_initial_ai.then(|| content::ARTICLE_INITIAL_AI_NOTICE.to_string()),
-        blocks,
-        footnote: content::article_footnote(row.revision_count, row.editor_count),
-    })
 }
 
 // ---------------------------------------------------------------------------

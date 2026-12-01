@@ -1290,6 +1290,90 @@ fn tag_list_page() -> TagListPage {
     }
 }
 
+const GLOSSARY_FIXTURE_PATH: &str = "/glossary/";
+
+fn word_penlight_path() -> String {
+    detail_path("words", "ペンラ芸")
+}
+
+/// 言葉のページの見本 (人が書き直した版: AI の断りなし)。
+fn word_page() -> WordPage {
+    let path = word_penlight_path();
+    let title = "ペンラ芸".to_string();
+    WordPage {
+        schema_version: SCHEMA_VERSION,
+        path: path.clone(),
+        article: WebArticle {
+            title: content::ARTICLE_SECTION_TITLE.to_string(),
+            notice: None,
+            blocks: vec![
+                WebArticleBlock {
+                    kind: WebArticleBlockKind::Heading,
+                    runs: vec![WebArticleRun { text: "概要".to_string(), href: None }],
+                    items: vec![],
+                },
+                WebArticleBlock {
+                    kind: WebArticleBlockKind::Paragraph,
+                    runs: vec![
+                        WebArticleRun { text: "ペンライトの色や振り方で曲を彩ること。".to_string(), href: None },
+                        WebArticleRun { text: "かわいい".to_string(), href: Some(tag_kawaii_path()) },
+                        WebArticleRun { text: "曲でもよく見られる。".to_string(), href: None },
+                    ],
+                    items: vec![],
+                },
+            ],
+            footnote: content::article_footnote(3, 2),
+            glossary_link: nav(content::GLOSSARY_LINK_LABEL, GLOSSARY_FIXTURE_PATH, false, None, None),
+        },
+        seo: seo(
+            &title,
+            &content::word_page_description(&title, Some("ペンライトの色や振り方で曲を彩ること。")),
+            &path,
+            Robots::IndexFollow,
+            &[("ホーム", "/"), (content::GLOSSARY_TITLE, GLOSSARY_FIXTURE_PATH)],
+        ),
+        title,
+    }
+}
+
+/// 用語辞典の索引の見本 (曲のタグと言葉が同じ行に混ざる)。
+fn glossary_page() -> GlossaryPage {
+    GlossaryPage {
+        schema_version: SCHEMA_VERSION,
+        path: GLOSSARY_FIXTURE_PATH.to_string(),
+        title: content::GLOSSARY_TITLE.to_string(),
+        lede: content::GLOSSARY_LEDE.to_string(),
+        sections: vec![
+            GlossarySection {
+                label: "か".to_string(),
+                items: vec![GlossaryItem {
+                    name: "かわいい".to_string(),
+                    path: tag_kawaii_path(),
+                    kind_label: content::GLOSSARY_KIND_SONG_TAG.to_string(),
+                    preview: Some("かわいらしさが前に出る曲に付けるタグ。".to_string()),
+                }],
+            },
+            GlossarySection {
+                label: "は".to_string(),
+                items: vec![GlossaryItem {
+                    name: "ペンラ芸".to_string(),
+                    path: word_penlight_path(),
+                    kind_label: content::GLOSSARY_KIND_WORD.to_string(),
+                    preview: Some("ペンライトの色や振り方で曲を彩ること。".to_string()),
+                }],
+            },
+        ],
+        total: 2,
+        seo: seo(
+            content::GLOSSARY_TITLE,
+            content::GLOSSARY_DESCRIPTION,
+            GLOSSARY_FIXTURE_PATH,
+            Robots::IndexFollow,
+            &[("ホーム", "/")],
+        ),
+    }
+}
+
 fn tag_page() -> TagPage {
     let path = tag_kawaii_path();
     let title = content::tag_page_title("かわいい");
@@ -1328,6 +1412,7 @@ fn tag_page() -> TagPage {
                 },
             ],
             footnote: content::article_footnote(1, 1),
+            glossary_link: nav(content::GLOSSARY_LINK_LABEL, GLOSSARY_FIXTURE_PATH, false, None, None),
         }),
         items: vec![
             TagSongRow {
@@ -1818,6 +1903,8 @@ pub fn emit(dir: &Path, pretty: bool) -> Result<Stats> {
     w.write_json("index/units-brand-cg.json", &unit_list_page("/units/brand/cg/", "シンデレラガールズ のユニット"))?;
     w.write_json("index/tags.json", &tag_list_page())?;
     w.write_json("index/tags-tag_kawaii.json", &tag_page())?;
+    w.write_json("glossary/index.json", &glossary_page())?;
+    w.write_json("glossary/words-ペンラ芸.json", &word_page())?;
     w.write_json("index/calendar.json", &calendar_page(CALENDAR_PATH, "2026-09"))?;
     w.write_json("index/calendar-2026-09.json", &calendar_page("/calendar/2026-09/", "2026-09"))?;
     w.write_json("index/venues.json", &venue_list_page("/venues/", "会場", None))?;
@@ -1977,6 +2064,8 @@ fn routes(broken_key: &str) -> RoutesFile {
         listing(RouteKind::CalendarIndex, CALENDAR_PATH, "index/calendar.json", true),
         param_listing(RouteKind::CalendarMonth, "/calendar/2026-09/", "2026-09", "index/calendar-2026-09.json", true),
         param_listing(RouteKind::Tag, &tag_kawaii_path(), "tag_kawaii", "index/tags-tag_kawaii.json", true),
+        listing(RouteKind::GlossaryIndex, GLOSSARY_FIXTURE_PATH, "glossary/index.json", true),
+        param_listing(RouteKind::Word, &word_penlight_path(), "ペンラ芸", "glossary/words-ペンラ芸.json", true),
         listing(RouteKind::VenueListIndex, "/venues/", "index/venues.json", true),
         listing(RouteKind::BrandList, "/brands/", "index/brands.json", true),
         listing(RouteKind::Ranking, "/ranking/", "index/ranking.json", true),

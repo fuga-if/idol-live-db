@@ -129,6 +129,13 @@ fn grouped(
 }
 
 impl CommunitySnapshot {
+    /// ある種類の記事を全部 (id の昇順。毎回同じ順に出す)。
+    pub fn articles_of(&self, target_type: &str) -> Vec<&ArticleRow> {
+        let mut v: Vec<&ArticleRow> = self.articles.values().filter(|a| a.target_type == target_type).collect();
+        v.sort_by(|a, b| a.target_id.cmp(&b.target_id));
+        v
+    }
+
     /// 記事 (用語辞典) 1 本。無ければ `None`。
     pub fn article(&self, target_type: &str, target_id: &str) -> Option<&ArticleRow> {
         self.articles.get(&(target_type.to_string(), target_id.to_string()))

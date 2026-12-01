@@ -9,6 +9,7 @@ pub mod calls;
 pub mod context;
 pub mod emblems;
 pub mod events;
+pub mod glossary;
 pub mod glyph;
 pub mod idols;
 pub mod lists;
@@ -465,6 +466,9 @@ fn write_all(
     let (tag_index, tag_pages) = lists::tag_lists(ctx);
     write_lists!(tag_index);
     write_lists!(tag_pages);
+    // 用語辞典 (言葉のページと索引)。記事が 1 本も無ければ出さない。
+    write_lists!(glossary::word_pages(ctx));
+    write_lists!(glossary::glossary_index(ctx));
     // カレンダー (月ごと + 今月の写し)。
     write_lists!(calendar::calendar_pages(ctx));
 

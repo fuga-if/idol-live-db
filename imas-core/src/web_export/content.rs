@@ -748,3 +748,23 @@ pub const ARTICLE_INITIAL_AI_NOTICE: &str =
 pub fn article_footnote(revisions: u32, editors: u32) -> String {
     format!("{revisions} 版・{editors} 人が書いています。書き足すのはアプリから（ユーザー登録が要ります）。")
 }
+
+/// 用語辞典の索引の見出し・説明。
+pub const GLOSSARY_TITLE: &str = "用語辞典";
+pub const GLOSSARY_LEDE: &str =
+    "曲のタグと、タグでない言葉の記事を五十音で並べています。書き足すのはアプリから（ユーザー登録が要ります）。";
+pub const GLOSSARY_DESCRIPTION: &str =
+    "アイドルマスターのライブや曲にまつわる言葉の記事。曲のタグと、タグでない言葉を五十音で引けます。";
+/// 索引の種類の札。
+pub const GLOSSARY_KIND_SONG_TAG: &str = "曲のタグ";
+pub const GLOSSARY_KIND_WORD: &str = "言葉";
+/// 記事の下の、索引への導線の文言。
+pub const GLOSSARY_LINK_LABEL: &str = "用語辞典の索引";
+
+/// 言葉のページの説明 (検索結果の説明文)。
+pub fn word_page_description(word: &str, preview: Option<&str>) -> String {
+    match preview {
+        Some(p) => format!("「{word}」の記事。{p}"),
+        None => format!("「{word}」の記事。"),
+    }
+}

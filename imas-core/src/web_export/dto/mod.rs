@@ -77,11 +77,11 @@ pub use idol::{
 };
 pub use index::{
     AboutLink, AboutPage, AboutSection, BrandListItem, BrandListPage, Countdown, EventListItem,
-    EventListKind, EventListPage, HomePage, IdolColumn, IdolListItem, IdolListKind, IdolListPage,
+    EventListKind, EventListPage, GlossaryItem, GlossaryPage, GlossarySection, HomePage, IdolColumn, IdolListItem, IdolListKind, IdolListPage,
     KanaSection, MonthSpan, NotFoundPage, PollEntryDto, PollListPage, PollSummaryDto, RankRow,
     RankingPage, RouteEntry, RouteKind, RoutesFile, SiteEntry, SongListItem, SongListKind,
     SongListPage, TagListItem, TagListPage, TagPage, TagSongRow, UnitListItem, UnitListPage,
-    VenueListItem, VenueListPage, WebArticle, WebArticleBlock, WebArticleBlockKind, WebArticleRun, YearBar,
+    VenueListItem, VenueListPage, WebArticle, WebArticleBlock, WebArticleBlockKind, WebArticleRun, WordPage, YearBar,
     YearGroup,
 };
 pub use producer_card::CardCatalog;
