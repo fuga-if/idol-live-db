@@ -761,3 +761,70 @@ a.note-byline:hover .note-byline__name {
 .note__title {
   color: var(--ds-ink);
 }
+
+/* --- 文字の組み (note の記事に合わせる、2026-12-02) -------------------------------------
+   読みものの文字は見出しの書体 (Zen Kaku Gothic 900) を使わず、OS の和文ゴシックの太字。
+   大きさは note と同じ: 題 20px (広い画面 28px)、本文 16px / 行の高さ 2 (広い画面 18px)、段落の間 1.9em。 */
+.note__title,
+.note-item__title,
+.note-body h2,
+.note-body .note-song__title,
+.note-cover--type .note-cover__word {
+  font-family: var(--font-body);
+  font-weight: 700;
+}
+.note__title {
+  font-size: 1.25rem;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+}
+.note-body {
+  font-size: 1rem;
+  line-height: 2;
+  letter-spacing: normal;
+}
+.note-body > * + * {
+  margin-block-start: 1.9em;
+}
+.note-body h2 {
+  margin-block-start: 2.6em;
+  padding-block-end: 4px;
+  font-size: 1.125rem;
+  line-height: 1.6;
+  letter-spacing: 0.04em;
+  border-block-end-width: 1px;
+}
+.note-body h2 + * {
+  margin-block-start: 1.2em;
+}
+.note-body blockquote {
+  font-size: 0.9375rem;
+}
+.note-body > .note-embed {
+  margin-block: 2em;
+}
+.note-item__title {
+  font-size: 1rem;
+  line-height: 1.55;
+  letter-spacing: 0.02em;
+}
+.note-body .note-song__title {
+  font-size: 1.0625rem;
+  line-height: 1.45;
+}
+.note-cover--type .note-cover__word,
+.note-cover--hero.note-cover--type .note-cover__word {
+  font-size: var(--fs-title2);
+  letter-spacing: 0.2em;
+}
+@media (min-width: 44rem) {
+  .note__title {
+    font-size: 1.75rem;
+  }
+  .note-body {
+    font-size: 1.125rem;
+  }
+  .note-body h2 {
+    font-size: 1.25rem;
+  }
+}
