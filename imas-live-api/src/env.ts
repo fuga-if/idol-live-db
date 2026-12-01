@@ -5,6 +5,8 @@
 
 export interface Env {
   DB: D1Database;
+  /** ファンアートの画像 (R2)。無ければ投稿と画像の配信は 503 (一覧などの情報は読める)。 */
+  FANART?: R2Bucket;
   /** Apple Music のデベロッパトークンの署名鍵 (`.p8` の中身)。`wrangler secret put` で入れる。
    *  無ければ GET /music-token は 503 (Android は Apple Music に繋げないだけ)。 */
   APPLE_MUSIC_PRIVATE_KEY?: string;

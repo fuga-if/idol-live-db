@@ -32,6 +32,7 @@ import {
 } from "../discord";
 import { checkRateLimit } from "../rate_limit";
 import type { RouteContext } from "./context";
+import { handleFanartComponent } from "./fanart";
 import { requireActiveUser } from "./guards";
 
 /** 「データ協力」の条件 (編集件数)。badges.ts の bronze と揃える。 */
@@ -220,9 +221,10 @@ const EPHEMERAL = 64;
 
 interface Interaction {
   type: number;
-  data?: { name?: string; options?: Array<{ name: string; value: unknown }> };
-  member?: { user?: { id?: string } };
+  data?: { name?: string; custom_id?: string; options?: Array<{ name: string; value: unknown }> };
+  member?: { user?: { id?: string; username?: string }; permissions?: string };
   user?: { id?: string };
+  message?: { content?: string };
 }
 
 async function discordInteractions(ctx: RouteContext): Promise<Response> {
@@ -250,6 +252,11 @@ async function discordInteractions(ctx: RouteContext): Promise<Response> {
 
   const reply = (content: string, components?: unknown[]) =>
     json({ type: 4, data: { content, flags: EPHEMERAL, ...(components ? { components } : {}) } });
+
+  // #運営 に届いたファンアートのボタン (公開する・却下・隠す・戻す・消す)。
+  if (interaction.type === 3 && interaction.data?.custom_id?.startsWith("fanart:")) {
+    return handleFanartComponent(ctx, interaction);
+  }
 
   if (interaction.type !== 2 || interaction.data?.name !== "申請") {
     return reply("このコマンドには対応していません。");

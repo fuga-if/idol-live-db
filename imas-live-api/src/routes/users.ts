@@ -6,6 +6,7 @@
 //   GET    /users/:user_id/badges — 貢献バッジ
 
 import { lyricLikesAccountDeletionStatements } from "./lyric_likes";
+import { deleteFanartImagesOfUser, fanartAccountDeletionStatements } from "./fanart";
 import { getAuthUser } from "../auth";
 import { fetchBadges } from "../badges";
 import { checkRateLimit } from "../rate_limit";
@@ -98,7 +99,11 @@ export async function handleUsers(ctx: RouteContext): Promise<Response | null> {
     if (!user) return error("Unauthorized", 401);
     const uid = user.uid;
 
+    // ファンアートの画像 (R2) は D1 の行を消す前に、行から鍵を拾って消す。
+    await deleteFanartImagesOfUser(env, uid);
     await env.DB.batch([
+      // ファンアート (作者登録・絵・♡・通報・見ない作者)。
+      ...fanartAccountDeletionStatements(env.DB, uid),
       // 本人だけに紐づく個人データ。FK は無いのでそのまま削除する。
       env.DB.prepare("DELETE FROM rate_limits WHERE user_id = ?").bind(uid),
       env.DB.prepare("DELETE FROM setlist_prediction_votes WHERE user_id = ?").bind(uid),

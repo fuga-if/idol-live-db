@@ -28,6 +28,7 @@ import { handleSongDetail } from "./routes/song_detail";
 import { handleTransfer } from "./routes/transfer";
 import { handleDiscord } from "./routes/discord";
 import { handleContributionFeedback } from "./routes/contribution_feedback";
+import { handleFanart } from "./routes/fanart";
 
 // ALLOWED_ORIGINS は wrangler.jsonc の vars で設定する。
 // iOS ネイティブは Origin ヘッダを送らないため、空リストでも動作する。
@@ -264,6 +265,8 @@ const ROUTES: ReadonlyArray<(ctx: RouteContext) => Promise<Response | null>> = [
   handleContributionFeedback,
   handleUsers,
   handleEdits,
+  // ファンアート。/admin/fanart/:id/status を handleAdmin より前に見る。
+  handleFanart,
   handleAdmin,
   handleSetlistPredictions,
   handlePolls,

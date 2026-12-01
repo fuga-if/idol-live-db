@@ -9,6 +9,13 @@
       "database_id": "853e9879-df05-49f6-b215-e5ec1a6c0d6b"
     }
   ],
+  // ファンアートの画像 (routes/fanart.ts)。公開バケットにはせず、Worker が状態を見て配る。
+  "r2_buckets": [
+    {
+      "binding": "FANART",
+      "bucket_name": "imas-fanart"
+    }
+  ],
   "vars": {
     "APPLE_BUNDLE_ID": "com.fugaif.ImasLiveDB",
     // ALLOWED_ORIGINS: Web フロントエンドの Origin をカンマ区切りで列挙。

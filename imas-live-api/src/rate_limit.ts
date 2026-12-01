@@ -68,6 +68,14 @@ const LIMITS = {
   // play_batch: 再生回数のまとめ送り (POST /plays/batch)。端末ごとに数える (鍵は `device:<id>`)。
   // 端末は 1 時間に 1 回しか送らない (imas-core play_counts::SEND_INTERVAL_SECONDS) ので普通は 24 回まで。
   play_batch: 30,
+  // fanart_post: ファンアートの投稿。描いた絵を上げるだけなので 1 日 10 枚あれば足りる。
+  fanart_post: 10,
+  // fanart_artist: 作者登録・名前やリンクの変更。
+  fanart_artist: 10,
+  // fanart_report: ファンアートの通報。
+  fanart_report: 30,
+  // fanart_like: ファンアートの ♡ の付け外し。流し見しながら押すので緩め。
+  fanart_like: 500,
 } as const satisfies Record<string, number>;
 
 /** 日次枠の種類。LIMITS に無い名前は型で弾く (知らない名前に黙って既定値を当てない)。 */
