@@ -1,6 +1,7 @@
 import SwiftUI
 
 // ImasArticleProse — 記事 (用語辞典) の本文。小見出し・段落・箇条書きと、アプリ内リンク。
+// 百科事典の読み物の形: 面に入れず紙面に刷り、小見出しは墨の太い罫で区切って行間を広く取る。
 //
 // 本文の読み方はコア (`articleBlocks`) が決め、ここは描くだけ。リンクは色を付けず、
 // 墨の点線の下線で示す (色はペンライトの用途に取っておく。DESIGN_SYSTEM §1-3)。
@@ -15,13 +16,18 @@ struct ImasArticleProse: View {
             ForEach(Array(blocks.enumerated()), id: \.offset) { _, block in
                 switch block {
                 case .heading(let text):
-                    Text(text)
-                        .imasText(.cardTitle)
-                        .padding(.top, DS.Space.gap)
-                        .accessibilityAddTraits(.isHeader)
+                    // 百科事典の小見出し: 太字の下に墨の太い罫 (本文の区切りがひと目で分かる)。
+                    VStack(alignment: .leading, spacing: DS.Space.gapTight) {
+                        Text(text)
+                            .imasText(.cardTitle)
+                            .accessibilityAddTraits(.isHeader)
+                        Rectangle().fill(DS.ink).frame(height: 2)
+                    }
+                    .padding(.top, DS.Space.gapLoose)
                 case .paragraph(let runs):
                     Text(attributed(runs))
                         .imasText(.body)
+                        .lineSpacing(6)
                         .fixedSize(horizontal: false, vertical: true)
                         .textSelection(.enabled)
                 case .bullets(let items):

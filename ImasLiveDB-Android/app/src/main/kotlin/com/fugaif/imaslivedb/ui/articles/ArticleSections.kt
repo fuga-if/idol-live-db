@@ -116,12 +116,10 @@ fun ArticleSections(model: ArticleModel, title: String) {
                         modifier = Modifier.padding(horizontal = DS.Space.screen)
                     )
                 }
-                ImasListSection {
-                    ImasArticleProse(
-                        model.blocks,
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = DS.Space.rowH, vertical = DS.Space.gapLoose)
-                    ) { kind, id, text -> navigator?.open(kind, id, text) }
-                }
+                ImasArticleProse(
+                    model.blocks,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = DS.Space.screen)
+                ) { kind, id, text -> navigator?.open(kind, id, text) }
                 Column(Modifier.padding(horizontal = DS.Space.screen), verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         ImasButton("記事を編集", onClick = { startEditing() }, role = ImasButtonRole.PLAIN, size = ImasButtonSize.SMALL)
