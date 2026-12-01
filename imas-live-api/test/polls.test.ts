@@ -13,8 +13,9 @@ const ADMIN = "001094.poll-admin";
 
 // is_own_poll (呼び出した人のお題か) は Q-10 で足した。created_by はアプリの移行後に消す。
 const POLL_KEYS = [
-  "candidate_scope", "created_at", "created_by", "description", "ends_at", "entry_count", "id",
-  "is_own_poll", "scope_brand_ids", "scope_entity_ids", "status", "target_type", "title", "total_votes",
+  "candidate_scope", "created_at", "created_by", "description", "ends_at", "entry_count", "hide_interim", "id",
+  "is_own_poll", "scope_brand_ids", "scope_entity_ids", "status", "subject_id", "subject_type",
+  "target_type", "title", "total_votes",
 ];
 
 /** お題を直接入れる。ends_at は SQLite の datetime 修飾子 ("+1 day" 等)。 */
@@ -57,7 +58,8 @@ describe("POST /polls (お題の作成)", () => {
       [{ title: "  ", target_type: "song" }, "title is required"],
       [{ title: "t".repeat(81), target_type: "song" }, "title must be 80 characters or less"],
       [{ title: "ok", description: 1, target_type: "song" }, "description must be 280 characters or less"],
-      [{ title: "ok", target_type: "event" }, "target_type must be 'song', 'idol', or 'unit'"],
+      [{ title: "ok", target_type: "album" },
+        "target_type must be 'song', 'idol', 'unit', 'pair', 'event', 'show', or 'performance'"],
       [{ title: "ok", target_type: "song", candidate_scope: "x" }, "candidate_scope must be 'all', 'brand', or 'manual'"],
       [{ title: "ok", target_type: "song", candidate_scope: "manual", scope_entity_ids: ["a"] },
         "scope_entity_ids must contain at least 2 entries"],
