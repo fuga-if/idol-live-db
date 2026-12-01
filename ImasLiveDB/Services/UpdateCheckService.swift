@@ -23,7 +23,8 @@ final class UpdateCheckService {
     /// App Store にある版がインストール版より新しければ、お知らせの対象にする。
     private func adopt(version: String, url: String) {
         let installed = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0"
-        guard Self.isNewer(version, than: installed) else { return }
+        // 比べ方はコア (`app_version_gate.rs`。最低バージョンの締め出しと同じ数え方)。
+        guard appVersionIsNewer(candidate: version, installed: installed) else { return }
         availableVersion = version
         storeURL = URL(string: url)
     }
@@ -69,17 +70,5 @@ final class UpdateCheckService {
         } catch {
             // ネットワーク不通等は黙って無視 (お知らせは次回起動で再試行)
         }
-    }
-
-    /// セマンティックバージョン比較 ("1.7.10" > "1.7.2")。
-    static func isNewer(_ a: String, than b: String) -> Bool {
-        let pa = a.split(separator: ".").map { Int($0) ?? 0 }
-        let pb = b.split(separator: ".").map { Int($0) ?? 0 }
-        for i in 0..<max(pa.count, pb.count) {
-            let x = i < pa.count ? pa[i] : 0
-            let y = i < pb.count ? pb[i] : 0
-            if x != y { return x > y }
-        }
-        return false
     }
 }
