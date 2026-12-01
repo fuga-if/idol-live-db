@@ -84,30 +84,25 @@ pub struct YearReportInput {
     pub card_meetings: Vec<CardMeetingRecord>,
 }
 
-/// 参加した公演の 1 行。
+/// ① 参加した公演の 1 行。同じライブの公演 (DAY1・DAY2) は 1 行にまとめる
+/// (規則は [`show_rows`])。
 #[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
-pub struct YearReportShow {
-    pub show_id: String,
+pub struct YearReportShowRow {
+    pub event_id: String,
+    /// 行にまとめた公演 (古い順)。
+    pub show_ids: Vec<String>,
+    /// 最初の公演の日 (YYYY-MM-DD)。
     pub date: String,
-    pub month: u8,
-    pub day: u8,
-    /// 半券の月の刻印 (「SEP」)。
-    pub month_imprint: String,
-    /// 画像と「ぜんぶ」の日付 (「09/27」)。
+    /// 半券・画像・「ぜんぶ」の日付 (「4/25」「4/25–26」「4/30–5/1」)。
     pub date_label: String,
+    /// ライブ名 (先頭の「THE IDOLM@STER 」を省く) + 見分け (「DAY1・DAY2」「3 公演」)。
     pub title: String,
+    /// 会場 (公演で違えば最初の公演の会場)。
     pub venue: Option<String>,
     /// 公演のブランド (行の色の棒)。
     pub brand_id: Option<String>,
-    /// 現地で参加したか (偽なら配信・LV)。
-    pub is_local: bool,
-}
-
-/// ② 現場カレンダーの 1 か月。
-#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
-pub struct YearReportMonth {
-    pub month: u8,
-    pub count: u32,
+    /// 「配信」(全部配信・LV)・「一部配信」。全部現地なら無し。
+    pub stream_label: Option<String>,
 }
 
 /// ③ 行った都道府県 1 つ。
@@ -145,7 +140,7 @@ pub struct YearReportIdol {
     pub brand_id: Option<String>,
     /// 担当か (1 位の横に「担当」の札)。
     pub is_oshi: bool,
-    /// 歌唱メンバーに入っていた披露の数。
+    /// 歌唱メンバーに入っていた公演の数 (同数は曲の数 → アイドルの並び順)。
     pub count: u32,
 }
 
@@ -204,9 +199,12 @@ pub struct YearReportCardShow {
 #[derive(uniffi::Enum, Clone, Copy, Debug, PartialEq, Eq)]
 pub enum YearReportPage {
     Shows,
-    Calendar,
     Travel,
     Song,
+    /// はじめて回収した曲 (原曲単位の数とジャケット)。回収が 0 の年は無し。
+    Collected,
+    /// 使った金額 (合計と費目別)。収支を付けていない人・0 円の年は無し。
+    Money,
     /// 最後のページ: シェアする画像を選ぶ。
     Share,
 }
@@ -271,10 +269,11 @@ pub struct YearReport {
     /// 画像の上の帯の色: その年に参加した公演のブランド (ブランドの並び順、重複なし)。
     pub brand_ids: Vec<String>,
 
-    /// ① 参加した公演 (古い順)。
-    pub shows: Vec<YearReportShow>,
-    /// 画像に載せる直近の公演 (新しい順、[`YEAR_CARD_RECENT_SHOWS`] まで)。
-    pub recent_shows: Vec<YearReportShow>,
+    /// ① 参加した公演の行 (同じライブはまとめる。古い順)。
+    pub show_rows: Vec<YearReportShowRow>,
+    /// 画像に載せる直近の行 (新しい順、[`YEAR_CARD_RECENT_SHOWS`] 行まで)。
+    pub recent_show_rows: Vec<YearReportShowRow>,
+    /// 公演の数 (行の数ではない)。
     pub show_count: u32,
     pub local_count: u32,
     pub stream_count: u32,
@@ -282,10 +281,6 @@ pub struct YearReport {
     pub shows_title: String,
     /// ① の数の横 (「公演 · 現地 17 · 配信 6」)。
     pub shows_caption: String,
-    /// ② 1〜12 月 (現場の無い月も 0 で入る)。
-    pub months: Vec<YearReportMonth>,
-    /// ② の題 (「いちばん通ったのは 9 月」)。
-    pub calendar_title: String,
     /// ③ 初めて行った順。
     pub prefectures: Vec<YearReportPrefecture>,
     pub venue_count: u32,
@@ -322,6 +317,8 @@ pub struct YearReport {
 
     /// 使った金額 (円)。収支を付けていなければ無し。
     pub expense_total: Option<i64>,
+    /// 使った金額のページの大きな数 (「48,000」、単位の円は別)。0 円・収支なしなら無し。
+    pub expense_total_label: Option<String>,
     /// 費目ごと (多い順、0 円の費目は入れない)。
     pub expenses: Vec<YearReportExpense>,
 
@@ -351,9 +348,103 @@ pub struct YearReport {
     pub detail_sections: Vec<YearDetailSection>,
 }
 
-const MONTH_IMPRINTS: [&str; 12] = [
-    "JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC",
-];
+/// 行の題で省くライブ名の頭。
+const TITLE_PREFIXES: [&str; 2] = ["THE IDOLM@STER ", "THE IDOLM＠STER "];
+
+/// 題から先頭の「THE IDOLM@STER 」を省く (残りが空なら省かない)。
+fn short_title(title: &str) -> String {
+    TITLE_PREFIXES
+        .iter()
+        .find_map(|p| title.strip_prefix(p))
+        .map(str::trim_start)
+        .filter(|rest| !rest.is_empty())
+        .unwrap_or(title)
+        .to_string()
+}
+
+/// 公演名の「DAY1」「Day 2」を「DAY1」の形で取り出す。
+fn day_token(show_name: &str) -> Option<String> {
+    let upper = show_name.to_ascii_uppercase();
+    upper.match_indices("DAY").find_map(|(i, _)| {
+        let rest = upper[i + 3..].trim_start_matches(' ');
+        let digits: String = rest.chars().take_while(|c| c.is_ascii_digit()).collect();
+        (!digits.is_empty()).then(|| format!("DAY{digits}"))
+    })
+}
+
+/// 「4/25」「4/25–26」「4/30–5/1」(同じ年の 2 つの日付)。
+fn date_range_label(first: &str, last: &str) -> String {
+    let (m1, d1) = parse_month_day(first).unwrap_or((1, 1));
+    let (m2, d2) = parse_month_day(last).unwrap_or((m1, d1));
+    match (m1 == m2, d1 == d2) {
+        (true, true) => format!("{m1}/{d1}"),
+        (true, false) => format!("{m1}/{d1}–{d2}"),
+        _ => format!("{m1}/{d1}–{m2}/{d2}"),
+    }
+}
+
+/// 参加した公演 (古い順) を、同じライブごとに 1 行にまとめる。行は最初の公演の日の順。
+///
+/// - 日付: 最初と最後の公演の日の範囲。
+/// - 題: 1 公演ならその公演の呼び名。2 公演以上ならライブ名 + 公演名の DAY を「・」で並べる。
+///   DAY の無い公演や同じ DAY が重なる (昼・夜) なら公演の数 (「3 公演」)。
+/// - 会場: 同じならそれ、違えば最初の公演の会場。
+/// - 札: 全部配信なら「配信」、一部だけなら「一部配信」。
+fn show_rows(
+    snap: &Snapshot,
+    year_shows: &[u32],
+    is_local: &dyn Fn(u32) -> bool,
+) -> Vec<YearReportShowRow> {
+    let mut groups: Vec<(u32, Vec<u32>)> = Vec::new();
+    for &show in year_shows {
+        let event = snap.shows[show as usize].event;
+        match groups.iter_mut().find(|(e, _)| *e == event) {
+            Some((_, shows)) => shows.push(show),
+            None => groups.push((event, vec![show])),
+        }
+    }
+    groups
+        .into_iter()
+        .map(|(event, shows)| {
+            let e = &snap.events[event as usize];
+            let first = &snap.shows[shows[0] as usize];
+            let last = &snap.shows[shows[shows.len() - 1] as usize];
+            let title = if shows.len() == 1 {
+                show_title(snap, &first.id).unwrap_or_else(|| first.name.clone())
+            } else {
+                let days: Vec<String> = shows
+                    .iter()
+                    .filter_map(|&s| day_token(&snap.shows[s as usize].name))
+                    .collect();
+                let distinct: HashSet<&String> = days.iter().collect();
+                let label = if days.len() == shows.len() && distinct.len() == days.len() {
+                    days.join("・")
+                } else {
+                    format!("{} 公演", shows.len())
+                };
+                format!("{} {label}", e.name)
+            };
+            let local = shows.iter().filter(|&&s| is_local(s)).count();
+            YearReportShowRow {
+                event_id: e.id.clone(),
+                show_ids: shows
+                    .iter()
+                    .map(|&s| snap.shows[s as usize].id.clone())
+                    .collect(),
+                date: first.date.clone(),
+                date_label: date_range_label(&first.date, &last.date),
+                title: short_title(&title),
+                venue: first.venue.clone(),
+                brand_id: show_brand(snap, shows[0]),
+                stream_label: match local {
+                    0 => Some("配信".to_string()),
+                    n if n < shows.len() => Some("一部配信".to_string()),
+                    _ => None,
+                },
+            }
+        })
+        .collect()
+}
 
 /// 公演ごとの参加形態 (show 単位・event 単位のマークを合わせる)。
 fn attended_types(
@@ -480,33 +571,15 @@ pub fn year_report(snap: &Snapshot, input: &YearReportInput) -> YearReport {
     before.sort_by(by_date);
 
     // ① 参加した公演
-    let shows: Vec<YearReportShow> = year_shows
-        .iter()
-        .map(|&show| {
-            let s = &snap.shows[show as usize];
-            let (month, day) = parse_month_day(&s.date).unwrap_or((1, 1));
-            YearReportShow {
-                show_id: s.id.clone(),
-                date: s.date.clone(),
-                month,
-                day,
-                month_imprint: MONTH_IMPRINTS[(month.clamp(1, 12) - 1) as usize].to_string(),
-                date_label: format!("{month:02}/{day:02}"),
-                title: show_title(snap, &s.id).unwrap_or_else(|| s.name.clone()),
-                venue: s.venue.clone(),
-                brand_id: show_brand(snap, show),
-                is_local: is_local(show),
-            }
-        })
-        .collect();
-    let recent_shows: Vec<YearReportShow> = shows
+    let show_rows = show_rows(snap, &year_shows, &is_local);
+    let recent_show_rows: Vec<YearReportShowRow> = show_rows
         .iter()
         .rev()
         .take(YEAR_CARD_RECENT_SHOWS)
         .cloned()
         .collect();
-    let show_count = shows.len() as u32;
-    let local_count = shows.iter().filter(|s| s.is_local).count() as u32;
+    let show_count = year_shows.len() as u32;
+    let local_count = year_shows.iter().filter(|&&s| is_local(s)).count() as u32;
     let stream_count = show_count - local_count;
     let shows_caption = match (local_count, stream_count) {
         (_, 0) => "公演 · すべて現地".to_string(),
@@ -514,7 +587,11 @@ pub fn year_report(snap: &Snapshot, input: &YearReportInput) -> YearReport {
         (l, s) => format!("公演 · 現地 {l} · 配信 {s}"),
     };
     let brand_ids: Vec<String> = {
-        let seen: HashSet<&str> = shows.iter().filter_map(|s| s.brand_id.as_deref()).collect();
+        let year_brands: Vec<String> = year_shows
+            .iter()
+            .filter_map(|&s| show_brand(snap, s))
+            .collect();
+        let seen: HashSet<&str> = year_brands.iter().map(String::as_str).collect();
         let mut brands: Vec<&crate::domain::snapshot::Brand> = snap
             .brands
             .iter()
@@ -526,30 +603,6 @@ pub fn year_report(snap: &Snapshot, input: &YearReportInput) -> YearReport {
                 .then_with(|| a.id.cmp(&b.id))
         });
         brands.into_iter().map(|b| b.id.clone()).collect()
-    };
-
-    // ② 現場カレンダー
-    let mut month_counts = [0u32; 12];
-    for s in &shows {
-        month_counts[(s.month.clamp(1, 12) - 1) as usize] += 1;
-    }
-    let months: Vec<YearReportMonth> = month_counts
-        .iter()
-        .enumerate()
-        .map(|(i, &count)| YearReportMonth {
-            month: (i + 1) as u8,
-            count,
-        })
-        .collect();
-    let busiest = months
-        .iter()
-        .filter(|m| m.count > 0)
-        .max_by(|a, b| a.count.cmp(&b.count).then(b.month.cmp(&a.month)));
-    let active_months = months.iter().filter(|m| m.count > 0).count();
-    let calendar_title = match busiest {
-        None => String::new(),
-        Some(m) if active_months == 1 => format!("{} 月が現場の月", m.month),
-        Some(m) => format!("いちばん通ったのは {} 月", m.month),
     };
 
     // ③ 遠征 (現地だけ)
@@ -631,9 +684,11 @@ pub fn year_report(snap: &Snapshot, input: &YearReportInput) -> YearReport {
         .collect();
     // 曲 → (回数, 初めて聴いた公演の順)。
     let mut song_counts: HashMap<u32, (u32, usize)> = HashMap::new();
-    let mut idol_counts: HashMap<u32, u32> = HashMap::new();
+    // アイドル → (歌唱メンバーに入っていた公演の数, 曲の数)。
+    let mut idol_counts: HashMap<u32, (u32, u32)> = HashMap::new();
     let mut oshi_song_count = 0u32;
     for (order, &show) in year_shows.iter().enumerate() {
+        let mut idols_of_show: HashSet<u32> = HashSet::new();
         for item in items_of(snap, show) {
             let song = snap.setlist_items[item as usize].song;
             song_counts.entry(song).or_insert((0, order)).0 += 1;
@@ -644,9 +699,13 @@ pub fn year_report(snap: &Snapshot, input: &YearReportInput) -> YearReport {
             let distinct: HashSet<u32> = performers.iter().copied().collect();
             for idol in distinct {
                 if !snap.idols[idol as usize].is_external {
-                    *idol_counts.entry(idol).or_default() += 1;
+                    idol_counts.entry(idol).or_default().1 += 1;
+                    idols_of_show.insert(idol);
                 }
             }
+        }
+        for idol in idols_of_show {
+            idol_counts.entry(idol).or_default().0 += 1;
         }
     }
     let songs: Vec<YearReportSong> = ranked(
@@ -692,18 +751,20 @@ pub fn year_report(snap: &Snapshot, input: &YearReportInput) -> YearReport {
 
     let idols: Vec<YearReportIdol> = ranked(
         idol_counts.into_iter().collect::<Vec<_>>(),
-        |(_, n)| *n,
-        |(a, _), (b, _)| {
+        |(_, (shows, _))| *shows,
+        |(a, (_, songs_a)), (b, (_, songs_b))| {
             let (ia, ib) = (&snap.idols[*a as usize], &snap.idols[*b as usize]);
-            ia.sort_order
+            songs_b
+                .cmp(songs_a)
+                .then_with(|| ia.sort_order
                 .unwrap_or(i64::MAX)
-                .cmp(&ib.sort_order.unwrap_or(i64::MAX))
+                .cmp(&ib.sort_order.unwrap_or(i64::MAX)))
                 .then(a.cmp(b))
         },
     )
     .into_iter()
     .enumerate()
-    .map(|(i, (idol, count))| {
+    .map(|(i, (idol, (count, _)))| {
         let d = &snap.idols[idol as usize];
         YearReportIdol {
             rank: i as u32 + 1,
@@ -971,7 +1032,7 @@ pub fn year_report(snap: &Snapshot, input: &YearReportInput) -> YearReport {
                 YearShareCardKind::Idols,
                 "いちばん会えたアイドル",
                 idol.count.to_string(),
-                "曲",
+                "公演",
             ));
         }
         if collected_song_count > 0 {
@@ -1090,12 +1151,17 @@ pub fn year_report(snap: &Snapshot, input: &YearReportInput) -> YearReport {
     let mut pages = Vec::new();
     if !is_empty {
         pages.push(YearReportPage::Shows);
-        pages.push(YearReportPage::Calendar);
         if venue_count > 0 {
             pages.push(YearReportPage::Travel);
         }
         if top_song.is_some() {
             pages.push(YearReportPage::Song);
+        }
+        if collected_song_count > 0 {
+            pages.push(YearReportPage::Collected);
+        }
+        if money_total.is_some() {
+            pages.push(YearReportPage::Money);
         }
         pages.push(YearReportPage::Share);
     }
@@ -1108,15 +1174,13 @@ pub fn year_report(snap: &Snapshot, input: &YearReportInput) -> YearReport {
         imprint: format!("P 活動報告 · {year}"),
         name: (!name.is_empty()).then(|| name.to_string()),
         brand_ids,
-        shows,
-        recent_shows,
+        show_rows,
+        recent_show_rows,
         show_count,
         local_count,
         stream_count,
         shows_title: format!("{year} 年に参加した公演"),
         shows_caption,
-        months,
-        calendar_title,
         prefectures,
         venue_count,
         travel_title,
@@ -1135,6 +1199,7 @@ pub fn year_report(snap: &Snapshot, input: &YearReportInput) -> YearReport {
         collected_song_count,
         collected_jackets,
         expense_total,
+        expense_total_label: money_total.map(yen),
         expenses,
         glowstick_total,
         glowstick_songs,
@@ -1270,15 +1335,15 @@ mod tests {
         assert!(!r.is_empty);
         assert_eq!((r.show_count, r.local_count, r.stream_count), (3, 2, 1));
         assert_eq!(r.shows_caption, "公演 · 現地 2 · 配信 1");
-        assert_eq!(
-            r.shows
-                .iter()
-                .map(|s| s.show_id.clone())
-                .collect::<Vec<_>>(),
-            ids
-        );
-        assert_eq!(r.months.len(), 12);
-        assert_eq!(r.months.iter().map(|m| m.count).sum::<u32>(), 3);
+        let mut listed: Vec<String> = r
+            .show_rows
+            .iter()
+            .flat_map(|row| row.show_ids.clone())
+            .collect();
+        listed.sort();
+        let mut expected = ids.clone();
+        expected.sort();
+        assert_eq!(listed, expected);
         // 配信だけの公演の会場は遠征に入れない。
         assert!(r.venue_count >= 1 && r.venue_count <= 2);
         assert!(!r.prefectures.is_empty());
@@ -1289,17 +1354,20 @@ mod tests {
         assert_eq!(r.imprint, format!("P 活動報告 · {year}"));
         // 使った金額は収支を付けている人だけ。
         assert_eq!(r.expense_total, None);
+        assert!(!r.pages.contains(&YearReportPage::Money));
         assert!(!r
             .share_cards
             .iter()
             .any(|c| c.kind == YearShareCardKind::Money));
         assert!(r.first_live_song_count > 0);
         assert!(r.collected_song_count > 0);
-        // 直近の公演は新しい順。
-        assert_eq!(
-            r.recent_shows.first().map(|s| s.show_id.clone()),
-            Some(ids[2].clone())
-        );
+        assert!(r.pages.contains(&YearReportPage::Collected));
+        // 直近の行は新しい順。
+        assert!(r
+            .recent_show_rows
+            .first()
+            .is_some_and(|row| row.show_ids.last() == Some(&ids[2])
+                || r.show_rows.len() < 3));
         assert_eq!(
             r.share_cards.first().map(|c| c.kind),
             Some(YearShareCardKind::Shows)
@@ -1380,6 +1448,8 @@ mod tests {
             },
         );
         assert_eq!(r.expense_total, Some(48_000));
+        assert_eq!(r.expense_total_label.as_deref(), Some("48,000"));
+        assert!(r.pages.contains(&YearReportPage::Money));
         assert_eq!(
             r.expenses
                 .iter()
@@ -1440,15 +1510,21 @@ mod tests {
             .iter()
             .all(|i| !snap.idols[snap.idol_index_by_id[&i.idol_id] as usize].is_external));
         assert_eq!(r.idol_runners_up.first().map(|i| i.rank), Some(2));
-        // 1 位のアイドルの数 = 歌唱メンバーに入っていた披露の数。
+        // アイドルの数 = 歌唱メンバーに入っていた公演の数 (曲の数ではない)。
+        let shows_of = |idol_id: &str| {
+            let idol = snap.idol_index_by_id[idol_id];
+            ids.iter()
+                .filter(|id| {
+                    snap.sung_items_by_show(snap.show_index_by_id[*id])
+                        .any(|item| snap.performers_by_item[item as usize].contains(&idol))
+                })
+                .count() as u32
+        };
+        for i in &r.idols {
+            assert_eq!(i.count, shows_of(&i.idol_id), "{}", i.name);
+            assert!(i.count as usize <= ids.len());
+        }
         let top = &r.idols[0];
-        let idol = snap.idol_index_by_id[&top.idol_id];
-        let expected = ids
-            .iter()
-            .flat_map(|id| snap.sung_items_by_show(snap.show_index_by_id[id]))
-            .filter(|&item| snap.performers_by_item[item as usize].contains(&idol))
-            .count() as u32;
-        assert_eq!(top.count, expected);
         // 担当にすると札が付く。
         let with_oshi = year_report(
             &snap,
@@ -1646,8 +1722,8 @@ mod tests {
                 ..input(year, marks)
             },
         );
-        assert!(r.shows.iter().all(|s| s.date <= today));
-        assert!(r.shows.iter().any(|s| s.show_id == ids[0]));
+        assert!(r.show_rows.iter().all(|s| s.date <= today));
+        assert!(r.show_rows.iter().any(|s| s.show_ids.contains(&ids[0])));
         let later = ids
             .iter()
             .filter(|id| snap.shows[snap.show_index_by_id[*id] as usize].date > today)
@@ -1696,7 +1772,7 @@ mod tests {
             Some(YearDetailKind::Shows)
         );
         assert!(!r.brand_ids.is_empty());
-        assert!(r.recent_shows.len() <= YEAR_CARD_RECENT_SHOWS);
+        assert!(r.recent_show_rows.len() <= YEAR_CARD_RECENT_SHOWS);
         // 空の年は画像も節も無い。
         let empty = year_report(&snap, &input(year + 1, vec![mark(&ids[0], None)]));
         assert!(empty.share_cards.is_empty() && empty.detail_sections.is_empty());
@@ -1720,5 +1796,97 @@ mod tests {
             vec![year]
         );
         assert!(year_report_years(&snap, &marks, &[], &format!("{}-12-31", year - 1)).is_empty());
+    }
+
+    #[test]
+    fn row_labels_dates_days_and_prefix() {
+        assert_eq!(date_range_label("2026-04-25", "2026-04-25"), "4/25");
+        assert_eq!(date_range_label("2026-04-25", "2026-04-26"), "4/25–26");
+        assert_eq!(date_range_label("2026-04-30", "2026-05-01"), "4/30–5/1");
+        assert_eq!(day_token("DAY1"), Some("DAY1".into()));
+        assert_eq!(day_token("Day 2 -テセウスの少年-"), Some("DAY2".into()));
+        assert_eq!(day_token("DAY3 昼公演"), Some("DAY3".into()));
+        assert_eq!(day_token("Lantis DAYZ"), None);
+        assert_eq!(day_token("昼公演"), None);
+        assert_eq!(
+            short_title("THE IDOLM@STER SHINY COLORS 8th LIVE"),
+            "SHINY COLORS 8th LIVE"
+        );
+        assert_eq!(short_title("THE IDOLM@STER"), "THE IDOLM@STER");
+        assert_eq!(short_title("学園アイドルマスター"), "学園アイドルマスター");
+    }
+
+    /// 同じライブの DAY1・DAY2 (日付の違う 2 公演、名前に DAY を持つ) を探す。
+    fn two_day_event() -> (u16, String, Vec<String>) {
+        let snap = bundle_snapshot();
+        let mut by_event: HashMap<u32, Vec<u32>> = HashMap::new();
+        for (i, s) in snap.shows.iter().enumerate() {
+            by_event.entry(s.event).or_default().push(i as u32);
+        }
+        let mut found: Vec<(String, u32, Vec<u32>)> = by_event
+            .into_iter()
+            .filter_map(|(e, mut shows)| {
+                shows.sort_by_key(|&s| snap.shows[s as usize].date.clone());
+                let names: Vec<Option<String>> = shows
+                    .iter()
+                    .map(|&s| day_token(&snap.shows[s as usize].name))
+                    .collect();
+                let ok = shows.len() == 2
+                    && names == vec![Some("DAY1".to_string()), Some("DAY2".to_string())]
+                    && snap.shows[shows[0] as usize].date[..7]
+                        == snap.shows[shows[1] as usize].date[..7]
+                    && snap.shows[shows[0] as usize].date != snap.shows[shows[1] as usize].date;
+                ok.then(|| (snap.shows[shows[0] as usize].date.clone(), e, shows))
+            })
+            .collect();
+        found.sort();
+        let (date, event, shows) = found.pop().expect("DAY1/DAY2 のライブがある");
+        (
+            date[..4].parse().unwrap(),
+            snap.events[event as usize].name.clone(),
+            shows
+                .iter()
+                .map(|&s| snap.shows[s as usize].id.clone())
+                .collect(),
+        )
+    }
+
+    #[test]
+    fn days_of_one_event_become_one_row() {
+        let snap = bundle_snapshot();
+        let (year, event_name, ids) = two_day_event();
+        let r = year_report(
+            &snap,
+            &input(year, vec![mark(&ids[0], None), mark(&ids[1], None)]),
+        );
+        assert_eq!(r.show_count, 2);
+        assert_eq!(r.show_rows.len(), 1);
+        let row = &r.show_rows[0];
+        assert_eq!(row.show_ids, ids);
+        assert_eq!(row.title, format!("{} DAY1・DAY2", short_title(&event_name)));
+        assert!(!row.title.starts_with("THE IDOLM@STER "));
+        assert!(row.date_label.contains('–'), "{}", row.date_label);
+        assert!(!row.date_label.chars().any(|c| c.is_ascii_alphabetic()));
+        assert_eq!(row.stream_label, None);
+        assert_eq!(r.recent_show_rows, r.show_rows);
+    }
+
+    #[test]
+    fn stream_label_is_all_or_part() {
+        let snap = bundle_snapshot();
+        let (year, _, ids) = two_day_event();
+        let row = |marks| year_report(&snap, &input(year, marks)).show_rows[0].clone();
+        assert_eq!(
+            row(vec![mark(&ids[0], Some("stream")), mark(&ids[1], Some("stream"))]).stream_label,
+            Some("配信".to_string())
+        );
+        assert_eq!(
+            row(vec![mark(&ids[0], None), mark(&ids[1], Some("stream"))]).stream_label,
+            Some("一部配信".to_string())
+        );
+        // 1 公演だけならまとめず、その公演の日付 1 つ。
+        let single = row(vec![mark(&ids[1], None)]);
+        assert_eq!(single.show_ids, vec![ids[1].clone()]);
+        assert!(!single.date_label.contains('–'));
     }
 }
