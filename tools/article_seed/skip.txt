@@ -1,0 +1,24 @@
+# わざと記事を書いていないタグ (種類:id  # 名前と理由)
+# 打ち間違い・個人のメモに見えるもの (消すかどうか fuga に確認中)
+song_tag:tag_44Gy  # ひ
+song_tag:tag_772I  # ｈ
+idol_tag:tag_44GK  # お
+idol_tag:tag_44GN  # き
+idol_tag:tag_44KJ  # ら
+idol_tag:tag_44GZ44GN  # すき
+idol_tag:tag_772I  # ｈ
+unit_tag:tag_44Gf  # た
+unit_tag:tag_772N  # ｍ
+# 調べても意味が確かめられなかったもの・個人の好み (fuga に確認中)
+song_tag:tag_44Kv44Ot44K544Ov  # クロスワード (その曲 1 曲にだけ付いている)
+song_tag:tag_44OQ44OI44Oz  # バトン
+song_tag:tag_57W144Kz44Oz44OG  # 絵コンテ
+song_tag:tag_5aW944G_IOOBjeOC  # 好み きゃわ曲
+song_tag:tag_5aW944G_IOOBjeOC-2  # 好み きゃわ
+song_tag:tag_5o6b44GR5YCk44Gq  # 掛け値なしに
+idol_tag:tag_44KA44GN44KA44GN  # むきむきにちか
+idol_tag:tag_44Ko44OT  # エビ
+idol_tag:tag_6LGa6aqo  # 豚骨
+idol_tag:tag_5a2r  # 孫
+idol_tag:tag_44K744O844OW44GX  # セーブしよう！！
+idol_tag:tag_55W25bGx55yM5Ye6  # 當山県出身 (富山県の打ち間違い?)
