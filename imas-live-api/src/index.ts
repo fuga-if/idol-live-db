@@ -13,6 +13,7 @@ import { handlePolls } from "./routes/polls";
 import { handleDeviceAggregates } from "./routes/device_aggregates";
 import { handlePlays } from "./routes/plays";
 import { handleTags } from "./routes/tags";
+import { handleArticles } from "./routes/articles";
 import { handleLyrics } from "./routes/lyrics";
 import { handleLyricsCalls, handleCallsDashboard } from "./routes/calls";
 import { handleLyricsTimings } from "./routes/timings";
@@ -210,6 +211,14 @@ async function handleRoot(ctx: RouteContext): Promise<Response | null> {
       "POST /polls/:id/votes",
       "DELETE /polls/:id/votes/:entityId",
       "DELETE /polls/:id",
+      "GET /articles?type=",
+      "GET /articles/:type/:id",
+      "GET /articles/:type/:id/history",
+      "GET /articles/:type/:id/revisions/:rev",
+      "PUT /articles/:type/:id",
+      "POST /articles/:type/:id/revert",
+      "PUT /admin/article-revisions/:rev",
+      "POST /admin/articles/seed",
       // 曲詳細の集計束ね (tags + similar + penlight、認証時のみ lyrics も同梱)。
       "GET /songs/:song_id/detail",
       // 歌詞は 1 リクエスト 1 曲・認証必須 (JASRAC 許諾の「一括ダウンロード不可」)。
@@ -273,6 +282,8 @@ const ROUTES: ReadonlyArray<(ctx: RouteContext) => Promise<Response | null>> = [
   // 再生回数 (POST /plays/batch) と全曲の数 (GET /community/song-stats。公開キャッシュ 30 分)。
   handlePlays,
   handleTags,
+  // 記事 (用語辞典)。読み取りは公開キャッシュ、書き込みは要ログイン (routes/articles.ts 冒頭)。
+  handleArticles,
   // 歌詞 (GET /songs/:id/lyrics・/lyrics/search・/admin/lyrics/*)。
   // ⚠️ ゲートの対象 (isCommunityRead) には足さないこと。歌詞は下の isLyricsRead で
   //    edgeCacheEligible から明示的に外してあり、共有キャッシュに載らない。

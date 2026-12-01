@@ -68,6 +68,8 @@ const LIMITS = {
   // play_batch: 再生回数のまとめ送り (POST /plays/batch)。端末ごとに数える (鍵は `device:<id>`)。
   // 端末は 1 時間に 1 回しか送らない (imas-core play_counts::SEND_INTERVAL_SECONDS) ので普通は 24 回まで。
   play_batch: 30,
+  // article: 記事 (用語辞典) の保存・戻し。書きながら保存し直す分を見て 1 日 60 回。
+  article: 60,
 } as const satisfies Record<string, number>;
 
 /** 日次枠の種類。LIMITS に無い名前は型で弾く (知らない名前に黙って既定値を当てない)。 */

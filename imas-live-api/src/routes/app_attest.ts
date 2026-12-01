@@ -130,6 +130,8 @@ function isCommunityRead(path: string, method: string): boolean {
   if (path === "/lyrics/annotations") return true;
   // みんなのプレイリスト (曲 id の並びとタイトル)。
   if (/^\/playlists(\/|$)/.test(path)) return true;
+  // 記事 (用語辞典)。利用者が書いた読み物と版の一覧。
+  if (/^\/articles(\/|$)/.test(path)) return true;
   return false;
 }
 
