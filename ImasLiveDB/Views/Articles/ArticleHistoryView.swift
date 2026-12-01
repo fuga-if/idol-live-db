@@ -124,10 +124,8 @@ struct ArticleRevisionView: View {
                 }
             } else if let markdown {
                 Section {
-                    ImasCard {
-                        ImasArticleProse(blocks: articleBlocks(markdown: markdown)) { _, _, _ in }
-                    }
-                    .imasArticleRow()
+                    ImasArticleProse(blocks: articleBlocks(markdown: markdown)) { _, _, _ in }
+                        .imasArticleRow()
                 }
             }
             if revision.id != currentRevisionId, markdown != nil {

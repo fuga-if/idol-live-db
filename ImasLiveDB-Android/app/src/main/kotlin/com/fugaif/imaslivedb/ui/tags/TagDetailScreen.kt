@@ -1,5 +1,6 @@
 package com.fugaif.imaslivedb.ui.tags
 
+import androidx.compose.material.icons.filled.Edit
 import com.fugaif.imaslivedb.ui.designsystem.ImasSegmented
 import com.fugaif.imaslivedb.ui.articles.rememberArticleModel
 import com.fugaif.imaslivedb.ui.articles.ArticleSections
@@ -110,6 +111,18 @@ fun TagDetailScreen(
                             Icon(Icons.Filled.MoreVert, contentDescription = "メニュー")
                         }
                         DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
+                            // タグの説明 (1 行の説明文) の編集と履歴。記事の「記事を編集・編集履歴」と
+                            // 取り違えないよう、本文の前に並べずここに置く。
+                            DropdownMenuItem(
+                                text = { Text("タグの説明を編集", color = DS.ink) },
+                                leadingIcon = { Icon(Icons.Filled.Edit, contentDescription = null, tint = DS.ink) },
+                                onClick = { showMenu = false; showEditSheet = true }
+                            )
+                            DropdownMenuItem(
+                                text = { Text("タグの説明の編集履歴", color = DS.ink) },
+                                leadingIcon = { Icon(Icons.Filled.History, contentDescription = null, tint = DS.ink) },
+                                onClick = { showMenu = false; showHistorySheet = true }
+                            )
                             DropdownMenuItem(
                                 text = { Text("不適切なタグを通報", color = DS.danger) },
                                 leadingIcon = { Icon(Icons.Filled.Flag, contentDescription = null, tint = DS.danger) },
@@ -142,26 +155,6 @@ fun TagDetailScreen(
                                     colorHex = tag.color,
                                     categoryLabel = tag.category?.takeIf { it.isNotEmpty() }?.let { tagCategoryLabel(it) },
                                     description = tag.description
-                                )
-                            }
-                        }
-                        item {
-                            Row(
-                                Modifier.fillMaxWidth().padding(horizontal = DS.Space.screen),
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                ImasButton(
-                                    title = "説明を編集",
-                                    onClick = { showEditSheet = true },
-                                    role = ImasButtonRole.PLAIN,
-                                    size = ImasButtonSize.SMALL
-                                )
-                                ImasButton(
-                                    title = "編集履歴",
-                                    icon = Icons.Filled.History,
-                                    onClick = { showHistorySheet = true },
-                                    role = ImasButtonRole.PLAIN,
-                                    size = ImasButtonSize.SMALL
                                 )
                             }
                         }

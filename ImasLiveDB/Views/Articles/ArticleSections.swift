@@ -102,18 +102,17 @@ struct ArticleSections: View {
         .task(id: model.links?.linkedFrom.count ?? -1) { await resolveLinkNames() }
     }
 
-    /// 記事の本文。断り・本文の面・編集の入口・数を 1 行にまとめる (List の行の区切り線と
+    /// 記事の本文。断り・本文 (面に入れず紙面に刷る)・編集の入口・数を 1 行にまとめる (List の行の区切り線と
     /// 見出しの帯を出さない。plain の List では区画の見出し・脚注が黒い帯になるため)。
     private func articleBody(_ article: Article) -> some View {
         Section {
             VStack(alignment: .leading, spacing: DS.Space.gapLoose) {
                 if article.isInitialAi {
-                    ImasNotice(kind: .info, message: articleInitialAiNotice())
+                    // 本文より前に出さない小さな断り (枠の案内にすると本文より目立つ)。
+                    ImasNote(articleInitialAiNotice(), systemImage: "info.circle")
                 }
-                ImasCard {
-                    ImasArticleProse(blocks: model.blocks) { kind, id, text in
-                        Task { if let d = await ArticleLinkRouting.destination(kind: kind, id: id, text: text) { navigate(d) } }
-                    }
+                ImasArticleProse(blocks: model.blocks) { kind, id, text in
+                    Task { if let d = await ArticleLinkRouting.destination(kind: kind, id: id, text: text) { navigate(d) } }
                 }
                 HStack {
                     Button("記事を編集") { startEditing() }

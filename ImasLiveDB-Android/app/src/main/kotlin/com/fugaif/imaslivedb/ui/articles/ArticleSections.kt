@@ -1,5 +1,6 @@
 package com.fugaif.imaslivedb.ui.articles
 
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -110,18 +111,17 @@ fun ArticleSections(model: ArticleModel, title: String) {
             model.isLoading && article == null -> ImasInlineLoading()
             article != null -> {
                 if (article.isInitialAi) {
-                    ImasNotice(
-                        ImasNoticeKind.INFO,
+                    // 本文より前に出さない小さな断り (枠の案内にすると本文より目立つ)。
+                    ImasNote(
                         articleInitialAiNotice(),
-                        modifier = Modifier.padding(horizontal = DS.Space.screen)
+                        modifier = Modifier.padding(horizontal = DS.Space.screen),
+                        icon = Icons.Outlined.Info
                     )
                 }
-                ImasListSection {
-                    ImasArticleProse(
-                        model.blocks,
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = DS.Space.rowH, vertical = DS.Space.gapLoose)
-                    ) { kind, id, text -> navigator?.open(kind, id, text) }
-                }
+                ImasArticleProse(
+                    model.blocks,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = DS.Space.screen)
+                ) { kind, id, text -> navigator?.open(kind, id, text) }
                 Column(Modifier.padding(horizontal = DS.Space.screen), verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         ImasButton("記事を編集", onClick = { startEditing() }, role = ImasButtonRole.PLAIN, size = ImasButtonSize.SMALL)

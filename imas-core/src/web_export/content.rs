@@ -757,6 +757,8 @@ pub const GLOSSARY_DESCRIPTION: &str =
     "アイドルマスターのライブや曲にまつわる言葉の記事。曲のタグと、タグでない言葉を五十音で引けます。";
 /// 索引の種類の札 (タグでない言葉にだけ付ける)。
 pub const GLOSSARY_KIND_WORD: &str = "言葉";
+/// 曲のタグの記事の頭に添える種類。
+pub const GLOSSARY_KIND_SONG_TAG: &str = "曲のタグ";
 /// 記事の下の、索引への導線の文言。
 pub const GLOSSARY_LINK_LABEL: &str = "用語辞典の索引";
 

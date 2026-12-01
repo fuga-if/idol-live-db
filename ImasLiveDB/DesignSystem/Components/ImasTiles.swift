@@ -238,6 +238,8 @@ struct ImasEntryCard: View {
         }
         .padding(DS.Space.card)
         .background(DS.surface(on: backdrop), in: RoundedRectangle(cornerRadius: DS.rCard, style: .continuous))
+        // 縁 (ダーク) と影 (ライト) はほかの面 (ImasCard・ImasCardList) と同じに付ける。無いと並べたときこれだけ浮かない。
+        .imasSurfaceEdge(cornerRadius: DS.rCard)
         .contentShape(RoundedRectangle(cornerRadius: DS.rCard, style: .continuous))
     }
 }
@@ -282,7 +284,12 @@ struct ImasStatTile: View {
                 .padding(.bottom, 2)
             }
             // 金額のように桁が伸びる値でも折り返さない (タイルの高さが揃わなくなる)。
-            ImasMetric(value: value, unit: unit, size: .large)
+            // 入りきらずに縮んだときも、数の行の高さは縮める前のままにする (伏せた「0」で高さを取る)。
+            // 縮んだ分だけ背が低くなると、格子の同じ段でこの 1 枚だけ記号・数・名前が上下にずれる。
+            ZStack(alignment: .leading) {
+                Text(verbatim: "0").font(ImasNumeralSize.large.font).hidden().accessibilityHidden(true)
+                ImasMetric(value: value, unit: unit, size: .large)
+            }
             Text(label)
                 .font(.imasCaption.weight(.semibold))
                 .foregroundStyle(DS.ink2)
@@ -316,6 +323,7 @@ struct ImasStatGrid<Content: View>: View {
         .padding(DS.Space.gapTight)
         .environment(\.imasInStatGrid, true)
         .background(DS.surface(on: backdrop), in: RoundedRectangle(cornerRadius: DS.rCard, style: .continuous))
+        .imasSurfaceEdge(cornerRadius: DS.rCard)
     }
 }
 

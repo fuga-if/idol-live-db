@@ -867,6 +867,8 @@ web_dto! {
     pub struct WebArticle {
         /// 区画の見出し。
         pub title: String,
+        /// 見出し語の種類 (「曲のタグ」「言葉」)。記事の頭の題の下に添える。
+        pub kind_label: String,
         /// AI が書いた最初の版のままなら、その断り。
         pub notice: Option<String>,
         pub blocks: Vec<WebArticleBlock>,

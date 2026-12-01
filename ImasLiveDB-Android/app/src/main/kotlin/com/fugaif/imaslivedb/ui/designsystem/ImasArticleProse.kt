@@ -1,5 +1,9 @@
 package com.fugaif.imaslivedb.ui.designsystem
 
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -32,6 +36,7 @@ import uniffi.imas_core.ArticleRunView
 
 // ImasArticleProse — 記事 (用語辞典) の本文。小見出し・段落・箇条書きと、アプリ内リンク。iOS `ImasArticleProse` の移植。
 //
+// 百科事典の読み物の形: 面に入れず紙面に刷り、小見出しは墨の太い罫で区切って行間を広く取る。
 // 本文の読み方はコア (`articleBlocks`) が決め、ここは描くだけ。リンクは色を付けず、
 // 墨の点線の下線で示す (色はペンライトの用途に取っておく。DESIGN_SYSTEM §1-3)。
 // 押されたリンクは `onLink(kind, id, text)` で呼び出し側へ返す。
@@ -45,12 +50,19 @@ fun ImasArticleProse(
     Column(modifier, verticalArrangement = Arrangement.spacedBy(DS.Space.gapLoose)) {
         blocks.forEach { block ->
             when (block) {
-                is ArticleBlockView.Heading -> Text(
-                    block.text,
-                    style = ImasTextRole.CARD_TITLE.style,
-                    color = DS.ink,
-                    modifier = Modifier.padding(top = DS.Space.gap).semantics { heading() }
-                )
+                // 百科事典の小見出し: 太字の下に墨の太い罫 (本文の区切りがひと目で分かる)。
+                is ArticleBlockView.Heading -> Column(
+                    Modifier.padding(top = DS.Space.gapLoose),
+                    verticalArrangement = Arrangement.spacedBy(DS.Space.gapTight)
+                ) {
+                    Text(
+                        block.text,
+                        style = ImasTextRole.CARD_TITLE.style,
+                        color = DS.ink,
+                        modifier = Modifier.semantics { heading() }
+                    )
+                    Box(Modifier.fillMaxWidth().height(2.dp).background(DS.ink))
+                }
                 is ArticleBlockView.Paragraph -> SelectionContainer { ProseRuns(block.runs, onLink) }
                 is ArticleBlockView.Bullets -> Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gapTight)) {
                     block.items.forEach { item ->
@@ -82,7 +94,7 @@ private fun ProseRuns(
     val drop = with(density) { 3.dp.toPx() }
     Text(
         text,
-        style = ImasTextRole.BODY.style,
+        style = ImasTextRole.BODY.style.copy(lineHeight = ImasTextRole.BODY.style.fontSize * 1.75),
         color = DS.ink,
         onTextLayout = { layout = it },
         modifier = modifier.drawBehind {

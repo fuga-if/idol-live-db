@@ -63,6 +63,11 @@ pub(crate) fn web_article(ctx: &Ctx, target_type: &str, target_id: &str) -> Opti
     }
     Some(WebArticle {
         title: content::ARTICLE_SECTION_TITLE.to_string(),
+        kind_label: match target_type {
+            "term" => content::GLOSSARY_KIND_WORD,
+            _ => content::GLOSSARY_KIND_SONG_TAG,
+        }
+        .to_string(),
         notice: row.is_initial_ai.then(|| content::ARTICLE_INITIAL_AI_NOTICE.to_string()),
         blocks,
         footnote: content::article_footnote(row.revision_count, row.editor_count),

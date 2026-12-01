@@ -257,13 +257,10 @@ private fun ArticleRevisionScreen(
                     }
                 } else {
                     item {
-                        ImasListSection {
-                            ImasArticleProse(
-                                articleBlocks(md),
-                                modifier = Modifier.fillMaxWidth().background(DS.surface)
-                                    .padding(horizontal = DS.Space.rowH, vertical = DS.Space.gapLoose)
-                            ) { _, _, _ -> }
-                        }
+                        ImasArticleProse(
+                            articleBlocks(md),
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = DS.Space.screen, vertical = DS.Space.gap)
+                        ) { _, _, _ -> }
                     }
                 }
                 if (revision.id != currentRevisionId && md != null) {
