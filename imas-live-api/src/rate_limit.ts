@@ -72,6 +72,14 @@ const LIMITS = {
   article: 60,
   // article_draft: 記事の下書きの自動保存。書いている間に何度も送るので広く取る。
   article_draft: 2000,
+  // note: ノートの公開と書き直し。1 日 5 本の公開 + 直しを見て 20 回 (公開の本数は notes.ts でも数える)。
+  note: 20,
+  // note_draft: ノートの下書きの自動保存。
+  note_draft: 2000,
+  // note_action: いいね・あとで読む・フォローの付け外し。
+  note_action: 500,
+  // note_report: ノートの通報。
+  note_report: 20,
 } as const satisfies Record<string, number>;
 
 /** 日次枠の種類。LIMITS に無い名前は型で弾く (知らない名前に黙って既定値を当てない)。 */

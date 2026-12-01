@@ -14,6 +14,7 @@ import { handleDeviceAggregates } from "./routes/device_aggregates";
 import { handlePlays } from "./routes/plays";
 import { handleTags } from "./routes/tags";
 import { handleArticles } from "./routes/articles";
+import { handleNotes } from "./routes/notes";
 import { handleLyrics } from "./routes/lyrics";
 import { handleLyricsCalls, handleCallsDashboard } from "./routes/calls";
 import { handleLyricsTimings } from "./routes/timings";
@@ -223,6 +224,30 @@ async function handleRoot(ctx: RouteContext): Promise<Response | null> {
       "GET /me/article-drafts",
       "PUT /admin/article-revisions/:rev",
       "POST /admin/articles/seed",
+      "GET /notes",
+      "GET /notes/refs/:kind/:id",
+      "GET /notes/:id",
+      "GET /notes/:id/me",
+      "POST /notes",
+      "PUT /notes/:id",
+      "DELETE /notes/:id",
+      "PUT /notes/:id/like",
+      "DELETE /notes/:id/like",
+      "PUT /notes/:id/bookmark",
+      "DELETE /notes/:id/bookmark",
+      "POST /notes/:id/report",
+      "GET /writers/:publicId",
+      "PUT /writers/:publicId/follow",
+      "DELETE /writers/:publicId/follow",
+      "GET /me/notes",
+      "GET /me/note-bookmarks",
+      "GET /me/following-notes",
+      "GET /me/note-drafts",
+      "POST /me/note-drafts",
+      "GET /me/note-drafts/:id",
+      "PUT /me/note-drafts/:id",
+      "DELETE /me/note-drafts/:id",
+      "PUT /admin/notes/:id",
       // 曲詳細の集計束ね (tags + similar + penlight、認証時のみ lyrics も同梱)。
       "GET /songs/:song_id/detail",
       // 歌詞は 1 リクエスト 1 曲・認証必須 (JASRAC 許諾の「一括ダウンロード不可」)。
@@ -288,6 +313,8 @@ const ROUTES: ReadonlyArray<(ctx: RouteContext) => Promise<Response | null>> = [
   handleTags,
   // 記事 (用語辞典)。読み取りは公開キャッシュ、書き込みは要ログイン (routes/articles.ts 冒頭)。
   handleArticles,
+  // ノート (ユーザーのブログ)。読み取りは公開キャッシュ、書き込みは要ログイン (routes/notes.ts 冒頭)。
+  handleNotes,
   // 歌詞 (GET /songs/:id/lyrics・/lyrics/search・/admin/lyrics/*)。
   // ⚠️ ゲートの対象 (isCommunityRead) には足さないこと。歌詞は下の isLyricsRead で
   //    edgeCacheEligible から明示的に外してあり、共有キャッシュに載らない。

@@ -9,6 +9,7 @@ type Exports = {
   alloc(len: number): number;
   dealloc(ptr: number, len: number): void;
   check(ptr: number, len: number): bigint;
+  check_note(ptr: number, len: number): bigint;
 };
 
 let instance: Exports | null = null;
@@ -23,15 +24,28 @@ export type ArticleCheck =
 
 /** 本文を確かめ、保存する決まった形 (markdown)・頭の文・文字数を返す。断るなら理由と行。 */
 export function checkArticleMarkdown(src: string): ArticleCheck {
+  return call("check", src) as ArticleCheck;
+}
+
+export type NoteCheck =
+  | { ok: true; markdown: string; preview: string | null; charCount: number; embeds: { kind: string; id: string }[] }
+  | { ok: false; error: string; line: number };
+
+/** ノート (Syntax::NOTE) の本文を確かめる。差し込んだもの (種類と id) も返す。 */
+export function checkNoteMarkdown(src: string): NoteCheck {
+  return call("check_note", src) as NoteCheck;
+}
+
+function call(fn: "check" | "check_note", src: string): unknown {
   const w = wasm();
   const input = new TextEncoder().encode(src);
   const ptr = w.alloc(input.length);
   new Uint8Array(w.memory.buffer, ptr, input.length).set(input);
-  const packed = w.check(ptr, input.length);
+  const packed = w[fn](ptr, input.length);
   w.dealloc(ptr, input.length);
   const outPtr = Number(packed >> 32n);
   const outLen = Number(packed & 0xffffffffn);
   const json = new TextDecoder().decode(new Uint8Array(w.memory.buffer, outPtr, outLen));
   w.dealloc(outPtr, outLen);
-  return JSON.parse(json) as ArticleCheck;
+  return JSON.parse(json);
 }

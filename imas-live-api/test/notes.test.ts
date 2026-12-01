@@ -1,0 +1,175 @@
+// ノート (ユーザーのブログ)。公開・本人だけの書き直し・一覧・差し込みからの逆引き・いいね・
+// フォロー・下書き・通報で自動で伏せる・運営が戻す。
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { AUTO_HIDE_REPORTS, MAX_PUBLISH_PER_DAY } from "../src/routes/notes";
+import { bearer, callJson } from "./support/worker";
+import { exec, insertUser, row } from "./support/d1";
+
+const A = "001094.note_a";
+const B = "001094.note_b";
+const C = "001094.note_c";
+const D = "001094.note_d";
+const ADMIN = "001094.note_admin";
+const BANNED = "001094.note_banned";
+
+let bust = 0;
+const fresh = (path: string) => `${path}${path.includes("?") ? "&" : "?"}t=${++bust}`;
+
+beforeEach(async () => {
+  vi.spyOn(console, "log").mockImplementation(() => undefined);
+  await insertUser(A, { displayName: "しおりP" });
+  await insertUser(B, { displayName: "みなとP" });
+  await insertUser(C, { displayName: "C" });
+  await insertUser(D, { displayName: "D" });
+  await insertUser(ADMIN, { isAdmin: true });
+  await insertUser(BANNED, { isBanned: true });
+});
+afterEach(() => vi.restoreAllMocks());
+
+const REPORT = {
+  kind: "report",
+  title: "DAY2、アンコール前の3曲で泣いた話",
+  showId: "show_ml_2026_d2",
+  markdown: "2日目は**2階スタンド**から。\n\n::setlist[show_ml_2026_d2]{from=19 to=21}\n\n> また会おうね\n\n[曲](song:s20)が特に。\n\n::web[https://pbs.twimg.com/media/x.jpg]",
+};
+
+async function publish(uid: string, body: Record<string, unknown> = REPORT) {
+  return callJson("POST", "/notes", { headers: await bearer(uid), body });
+}
+
+describe("ノート", () => {
+  it("公開すると一覧と 1 本に出て、書き手は公開 id で指される (uid は出ない)", async () => {
+    const res = await publish(A);
+    expect(res.status).toBe(201);
+    const note = res.body.note;
+    expect(note).toMatchObject({ kind: "report", title: REPORT.title, preview: "2日目は2階スタンドから。", likeCount: 0 });
+    expect(note.author.name).toBe("しおりP");
+    expect(note.author.publicId).toMatch(/^[a-z0-9]{10}$/);
+    expect(note.markdown).toContain("::setlist[show_ml_2026_d2]{from=19 to=21}");
+
+    const got = await callJson("GET", fresh(`/notes/${note.id}`));
+    expect(got.body.note.id).toBe(note.id);
+    expect(JSON.stringify(got.body)).not.toContain(A);
+
+    const list = await callJson("GET", fresh("/notes?sort=latest"));
+    expect(list.body.notes.map((n: { id: string }) => n.id)).toEqual([note.id]);
+    expect(list.body.notes[0].markdown).toBeUndefined();
+  });
+
+  it("差し込んだ公演・曲から逆引きできる (外のページは結ばない)", async () => {
+    const { body } = await publish(A);
+    const byShow = await callJson("GET", fresh("/notes/refs/show/show_ml_2026_d2"));
+    expect(byShow.body.notes.map((n: { id: string }) => n.id)).toEqual([body.note.id]);
+    // アプリ内リンクは差し込みではないので結ばない (差し込みだけ)。
+    const bySong = await callJson("GET", fresh("/notes/refs/song/s20"));
+    expect(bySong.body.notes).toEqual([]);
+    const refs = await row<{ n: number }>("SELECT COUNT(*) AS n FROM note_refs WHERE note_id = ?", body.note.id);
+    expect(refs?.n).toBe(1);
+  });
+
+  it("本文の形が悪いと 400。HTML は文字のまま、画像の記法と http は断る", async () => {
+    expect((await publish(A, { ...REPORT, markdown: "![x](song:a)" })).status).toBe(400);
+    expect((await publish(A, { ...REPORT, markdown: "::web[http://example.com]" })).status).toBe(400);
+    expect((await publish(A, { ...REPORT, kind: "blog" })).status).toBe(400);
+    expect((await publish(A, { ...REPORT, title: "  " })).status).toBe(400);
+    const ok = await publish(A, { ...REPORT, markdown: "<script>alert(1)</script>" });
+    expect(ok.status).toBe(201);
+    expect(ok.body.note.markdown).toBe("<script>alert(1)</script>\n");
+  });
+
+  it("書き直しと取り下げは本人だけ", async () => {
+    const { body } = await publish(A);
+    const id = body.note.id;
+    const other = await callJson("PUT", `/notes/${id}`, { headers: await bearer(B), body: { ...REPORT, title: "乗っ取り" } });
+    expect(other.status).toBe(403);
+    const mine = await callJson("PUT", `/notes/${id}`, { headers: await bearer(A), body: { ...REPORT, title: "直した題", markdown: "短く" } });
+    expect(mine.status).toBe(200);
+    expect(mine.body.note).toMatchObject({ title: "直した題", preview: "短く" });
+    // 書き直しで差し込みが消えたが、見出しの公演は残るので公演からは引ける。
+    expect((await callJson("GET", fresh("/notes/refs/show/show_ml_2026_d2"))).body.notes).toHaveLength(1);
+
+    expect((await callJson("DELETE", `/notes/${id}`, { headers: await bearer(B) })).status).toBe(403);
+    expect((await callJson("DELETE", `/notes/${id}`, { headers: await bearer(A) })).status).toBe(200);
+    expect((await callJson("GET", fresh(`/notes/${id}`))).status).toBe(404);
+    expect((await callJson("GET", fresh("/notes/refs/show/show_ml_2026_d2"))).body.notes).toEqual([]);
+  });
+
+  it("1 日に公開できる本数には上限がある。BAN された人は書けない", async () => {
+    for (let i = 0; i < MAX_PUBLISH_PER_DAY; i++) expect((await publish(A)).status).toBe(201);
+    expect((await publish(A)).status).toBe(429);
+    expect((await publish(BANNED)).status).toBe(403);
+    expect((await callJson("POST", "/notes", { body: REPORT })).status).toBe(401);
+  });
+
+  it("いいね・あとで読む・フォロー", async () => {
+    const { body } = await publish(A);
+    const id = body.note.id;
+    const like = await callJson("PUT", `/notes/${id}/like`, { headers: await bearer(B) });
+    expect(like.body).toEqual({ liked: true, likeCount: 1 });
+    expect((await callJson("PUT", `/notes/${id}/like`, { headers: await bearer(B) })).body.likeCount).toBe(1);
+    await callJson("PUT", `/notes/${id}/bookmark`, { headers: await bearer(B) });
+    await callJson("PUT", `/writers/${body.note.author.publicId}/follow`, { headers: await bearer(B) });
+
+    const me = await callJson("GET", `/notes/${id}/me`, { headers: await bearer(B) });
+    expect(me.body).toEqual({ liked: true, bookmarked: true, following: true, reported: false, mine: false });
+    expect((await callJson("GET", "/me/note-bookmarks", { headers: await bearer(B) })).body.notes).toHaveLength(1);
+    expect((await callJson("GET", "/me/following-notes", { headers: await bearer(B) })).body.notes).toHaveLength(1);
+
+    const writer = await callJson("GET", fresh(`/writers/${body.note.author.publicId}`));
+    expect(writer.body.writer).toMatchObject({ name: "しおりP", followerCount: 1, noteCount: 1 });
+
+    expect((await callJson("PUT", `/writers/${body.note.author.publicId}/follow`, { headers: await bearer(A) })).status).toBe(400);
+    const unlike = await callJson("DELETE", `/notes/${id}/like`, { headers: await bearer(B) });
+    expect(unlike.body).toEqual({ liked: false, likeCount: 0 });
+  });
+
+  it("通報が集まると自動で伏せ、運営が戻せる", async () => {
+    const { body } = await publish(A);
+    const id = body.note.id;
+    expect((await callJson("POST", `/notes/${id}/report`, { headers: await bearer(A), body: { reason: "spam" } })).status).toBe(400);
+    expect((await callJson("POST", `/notes/${id}/report`, { headers: await bearer(B), body: { reason: "nope" } })).status).toBe(400);
+    const reporters = [B, C, D].slice(0, AUTO_HIDE_REPORTS);
+    for (const uid of reporters) {
+      expect((await callJson("POST", `/notes/${id}/report`, { headers: await bearer(uid), body: { reason: "rights" } })).status).toBe(200);
+    }
+    // 同じ人の 2 回目は数えない。
+    await callJson("POST", `/notes/${id}/report`, { headers: await bearer(B), body: { reason: "rights" } });
+    expect(await row("SELECT status, report_count FROM notes WHERE id = ?", id)).toEqual({ status: "hidden", report_count: AUTO_HIDE_REPORTS });
+    expect((await callJson("GET", fresh(`/notes/${id}`))).status).toBe(410);
+    expect((await callJson("GET", fresh("/notes/refs/show/show_ml_2026_d2"))).body.notes).toEqual([]);
+
+    expect((await callJson("PUT", `/admin/notes/${id}`, { headers: await bearer(B), body: { status: "published" } })).status).toBe(403);
+    expect((await callJson("PUT", `/admin/notes/${id}`, { headers: await bearer(ADMIN), body: { status: "published" } })).status).toBe(200);
+    expect((await callJson("GET", fresh(`/notes/${id}`))).status).toBe(200);
+    expect((await callJson("GET", fresh("/notes/refs/show/show_ml_2026_d2"))).body.notes).toHaveLength(1);
+  });
+
+  it("下書きは本人だけが読めて、公開すると消える", async () => {
+    const created = await callJson("POST", "/me/note-drafts", {
+      headers: await bearer(A),
+      body: { kind: "report", title: "書きかけ", markdown: "::setlist[", showId: "show_ml_2026_d2" },
+    });
+    expect(created.status).toBe(201);
+    const draftId = created.body.id;
+    expect((await callJson("PUT", `/me/note-drafts/${draftId}`, { headers: await bearer(A), body: { kind: "report", title: "書きかけ2", markdown: "続き" } })).status).toBe(200);
+    expect((await callJson("PUT", `/me/note-drafts/${draftId}`, { headers: await bearer(B), body: { kind: "report", markdown: "x" } })).status).toBe(404);
+    expect((await callJson("GET", `/me/note-drafts/${draftId}`, { headers: await bearer(B) })).status).toBe(404);
+    const mine = await callJson("GET", "/me/note-drafts", { headers: await bearer(A) });
+    expect(mine.body.drafts).toEqual([expect.objectContaining({ id: draftId, title: "書きかけ2", head: "続き" })]);
+
+    await publish(A, { ...REPORT, draftId });
+    expect((await callJson("GET", "/me/note-drafts", { headers: await bearer(A) })).body.drafts).toEqual([]);
+  });
+
+  it("注目は直近のものをいいねの多い順、種類で絞れる", async () => {
+    const first = (await publish(A)).body.note.id;
+    const second = (await publish(B, { kind: "free", title: "考察", markdown: "本文" })).body.note.id;
+    await callJson("PUT", `/notes/${second}/like`, { headers: await bearer(C) });
+    const popular = await callJson("GET", fresh("/notes?sort=popular"));
+    expect(popular.body.notes.map((n: { id: string }) => n.id)).toEqual([second, first]);
+    const reports = await callJson("GET", fresh("/notes?sort=latest&kind=report"));
+    expect(reports.body.notes.map((n: { id: string }) => n.id)).toEqual([first]);
+    await exec("UPDATE notes SET published_at = datetime('now', '-40 days') WHERE id = ?", second);
+    expect((await callJson("GET", fresh("/notes?sort=popular"))).body.notes.map((n: { id: string }) => n.id)).toEqual([first]);
+  });
+});

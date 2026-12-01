@@ -132,6 +132,8 @@ function isCommunityRead(path: string, method: string): boolean {
   if (/^\/playlists(\/|$)/.test(path)) return true;
   // 記事 (用語辞典)。利用者が書いた読み物と版の一覧。
   if (/^\/articles(\/|$)/.test(path)) return true;
+  // ノート (ユーザーのブログ) と書き手。Web の記事ページは D1 を直接読むのでここを通らない。
+  if (/^\/(notes|writers)(\/|$)/.test(path)) return true;
   return false;
 }
 
