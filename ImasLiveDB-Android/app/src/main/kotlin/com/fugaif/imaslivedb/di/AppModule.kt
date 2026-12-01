@@ -197,6 +197,11 @@ class AppModule private constructor(context: Context) {
     /** Worker (imas-live-api) への HTTP。セッションはリクエストの時点の値を付ける。 */
     val workerHttpClient: WorkerHttpClient by lazy { WorkerHttpClient(appContext, { authService.sessionToken }, renewer = authService) }
     val communityApi: CommunityApi by lazy { CommunityApi(workerHttpClient) }
+    /** お題のひとこと (公開コメント) の口と、非表示を覚える端末の置き場。 */
+    val pollCommenting: com.fugaif.imaslivedb.data.community.PollCommenting get() = communityApi
+    val pollCommentHideStore: com.fugaif.imaslivedb.data.local.PollCommentHideStoring by lazy {
+        com.fugaif.imaslivedb.data.local.PollCommentHideStore(appContext)
+    }
     /** みんなのプレイリスト (公開・一覧・差し替え・取り下げ)。 */
     val communityPlaylistApi: com.fugaif.imaslivedb.data.community.CommunityPlaylistApi by lazy {
         com.fugaif.imaslivedb.data.community.CommunityPlaylistApi(workerHttpClient)

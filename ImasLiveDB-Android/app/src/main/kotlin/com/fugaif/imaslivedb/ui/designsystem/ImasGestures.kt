@@ -26,8 +26,11 @@ import androidx.compose.material.icons.automirrored.outlined.Notes
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.ConfirmationNumber
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Verified
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -110,7 +113,16 @@ enum class ImasSwipeKind {
     DELETE,
 
     /** プレイリストに足す (墨)。 */
-    PLAYLIST;
+    PLAYLIST,
+
+    /** 自分の画面から隠す (灰。ひとことの非表示)。 */
+    HIDE,
+
+    /** 運営に知らせる (朱。ひとことの通報)。 */
+    REPORT,
+
+    /** 自分の書いたものを直す (墨)。 */
+    EDIT;
 
     /** 操作の地の色。 */
     val tint: Color
@@ -122,6 +134,9 @@ enum class ImasSwipeKind {
             UNDO -> DS.ink3
             DELETE -> DS.danger
             PLAYLIST -> DS.ink
+            HIDE -> DS.ink2
+            REPORT -> DS.stamp
+            EDIT -> DS.sys
         }
 
     /** 操作の記号。 */
@@ -135,6 +150,9 @@ enum class ImasSwipeKind {
             UNDO -> Icons.AutoMirrored.Filled.Undo
             DELETE -> Icons.Filled.Delete
             PLAYLIST -> Icons.AutoMirrored.Filled.PlaylistAdd
+            HIDE -> Icons.Filled.VisibilityOff
+            REPORT -> Icons.Filled.Flag
+            EDIT -> Icons.Filled.Edit
         }
 }
 
