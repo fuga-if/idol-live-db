@@ -11,6 +11,7 @@ import { handleEdits } from "./routes/edits";
 import { handleAdmin } from "./routes/admin";
 import { handleSetlistPredictions } from "./routes/setlist_predictions";
 import { handlePolls } from "./routes/polls";
+import { handlePollComments } from "./routes/poll_comments";
 import { handleDeviceAggregates } from "./routes/device_aggregates";
 import { handlePlays } from "./routes/plays";
 import { handleTags } from "./routes/tags";
@@ -213,6 +214,14 @@ async function handleRoot(ctx: RouteContext): Promise<Response | null> {
       "POST /polls/:id/votes",
       "DELETE /polls/:id/votes/:entityId",
       "DELETE /polls/:id",
+      "GET /polls/:id/comments",
+      "GET /polls/:id/comments/me",
+      "PUT /polls/:id/comment",
+      "DELETE /polls/:id/comment",
+      "PUT /poll-comments/:id/like",
+      "DELETE /poll-comments/:id/like",
+      "POST /poll-comments/:id/report",
+      "PUT /admin/poll-comments/:id",
       "GET /articles?type=",
       "GET /articles/:type/:id",
       "GET /articles/:type/:id/history",
@@ -306,6 +315,8 @@ const ROUTES: ReadonlyArray<(ctx: RouteContext) => Promise<Response | null>> = [
   handleEdits,
   handleAdmin,
   handleSetlistPredictions,
+  // お題のひとこと (公開コメント。返信・DM は無い)。一覧は公開キャッシュ。
+  handlePollComments,
   handlePolls,
   // みんなのプレイリスト (曲 id の並び・タイトル・ひとこと)。一覧と 1 つ取りは公開キャッシュ。
   handleCommunityPlaylists,

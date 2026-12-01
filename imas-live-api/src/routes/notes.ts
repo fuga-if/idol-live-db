@@ -132,7 +132,7 @@ async function requireUser(ctx: RouteContext, action: RateLimitAction): Promise<
 }
 
 /** 書き手の公開 id。無ければ作る。 */
-async function ensurePublicId(ctx: RouteContext, uid: string): Promise<string> {
+export async function ensurePublicId(ctx: RouteContext, uid: string): Promise<string> {
   const row = await ctx.env.DB.prepare("SELECT public_id FROM users WHERE id = ?").bind(uid).first<{ public_id: string | null }>();
   if (row?.public_id) return row.public_id;
   for (let i = 0; i < 3; i++) {
