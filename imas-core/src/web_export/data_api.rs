@@ -244,6 +244,11 @@ pub fn render_sql_with_tags(
 
     doc("brands", "all", &publish::brands_document(snap))?;
 
+    // --- ノートの差し込みの札 (cards.rs) ---
+    for (id, value) in super::cards::card_documents(snap) {
+        doc("card", &id, &value)?;
+    }
+
     // --- 組み立て ---
     let mut sql = String::new();
     sql.push_str(SCHEMA_SQL);
@@ -307,8 +312,21 @@ mod tests {
         assert_eq!(count("idols") as usize, snap.idols.len());
         assert_eq!(count("songs") as usize, snap.songs.len());
         assert_eq!(count("units") as usize, snap.units.len());
-        let docs: i64 = count("docs");
+        let docs: i64 = conn.query_row("SELECT count(*) FROM docs WHERE kind != 'card'", [], |r| r.get(0)).unwrap();
         assert_eq!(docs as usize, snap.idols.len() * 2 + snap.songs.len() + snap.units.len() + 1);
+        // ノートの差し込みの札は曲・アイドル・ユニット・イベント・公演ごとに 1 つ。
+        let cards: i64 = conn.query_row("SELECT count(*) FROM docs WHERE kind = 'card'", [], |r| r.get(0)).unwrap();
+        assert_eq!(
+            cards as usize,
+            snap.songs.len() + snap.idols.len() + snap.units.len() + snap.events.len() + snap.shows.len()
+        );
+        let show = &snap.shows[0];
+        let body: String = conn
+            .query_row("SELECT body FROM docs WHERE kind = 'card' AND id = ?1", [format!("show:{}", show.id)], |r| r.get(0))
+            .unwrap();
+        let card: serde_json::Value = serde_json::from_str(&body).unwrap();
+        assert_eq!(card["path"].as_str().unwrap(), super::super::url::detail_path("shows", &super::super::url::path_key(&show.id, super::super::url::reserved_for("shows"), "shows")));
+        assert_eq!(card["setlist"].as_array().unwrap().len(), snap.sung_items_by_show(0).count());
         assert!(count("terms") > 0 && count("song_idols") > 0);
         let version: String =
             conn.query_row("SELECT value FROM meta WHERE key='version'", [], |r| r.get(0)).unwrap();
