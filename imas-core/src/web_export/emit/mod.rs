@@ -7,6 +7,7 @@
 pub mod calendar;
 pub mod calls;
 pub mod context;
+pub mod emblems;
 pub mod events;
 pub mod glyph;
 pub mod idols;
@@ -509,6 +510,9 @@ fn write_all(
     let about = lists::about(ctx, counts);
     w.write_json("index/about.json", &about)?;
     book.listing(RouteKind::About, "/about/", "index/about.json", true);
+
+    // --- ユニットの判子画像 (Discord のサムネ専用。ページからは参照しない) ---
+    emblems::write_unit_emblems(ctx, &mut w)?;
 
     // --- 検索 ---
     let shards = search::shards(ctx);
