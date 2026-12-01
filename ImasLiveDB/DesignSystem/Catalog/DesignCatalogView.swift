@@ -262,7 +262,7 @@ private struct VenueRowsPage: View {
                              subtitle: "コミュニティで表示される名前", onOpen: {})
                 }
             }
-            ImasSection("P名刺", style: .small, footer: "名刺は 91:55 の横長の紙 1 枚 (紙に刷る画像と同じ組み)。表は名前・P歴・名刺の写真・担当 (写真か判子をブランドごとにまとめ、5 人まで全員。ブランドの略称は「刷る」を選んだ名刺だけ)・ハンドル 1 つ。押すと裏返って QR・参加公演数・回収曲数・日付。デザインは 8 つ (入場証・チケット・かしこまった名刺・縦書き・ポップ・墨一色・夜公演・担当を大きく) と自作の画像。刷る色は先頭の担当・載せた担当の誰か・墨から選ぶ。担当を大きく は左半分に担当の画像を大きく (無い担当は大きな判子)。紙はダークでも明るいチケットの紙。収まらない詳細 (ひとこと・担当・リンク・受け取った名刺の記録) は名刺の下に並べる。") {
+            ImasSection("P名刺", style: .small, footer: "名刺は 91:55 の横長の紙 1 枚 (紙に刷る画像と同じ組み)。表は名前・P歴・名刺の写真・担当 (写真か判子をブランドごとにまとめて 5 人まで、並べきれない担当は下に名前で。ブランドの略称は「刷る」を選んだ名刺だけ)・ハンドル 1 つ。押すと裏返って QR・参加公演数・回収曲数・日付。デザインは 8 つ (入場証・チケット・かしこまった名刺・縦書き・ポップ・墨一色・夜公演・担当を大きく) と自作の画像。刷る色は先頭の担当・載せた担当の誰か・墨から選ぶ。担当を大きく は左半分に担当の画像を大きく (無い担当は大きな判子)。紙はダークでも明るいチケットの紙。収まらない詳細 (ひとこと・担当・リンク・受け取った名刺の記録) は名刺の下に並べる。") {
                 let lead = ImasProducerCard(
                     sinceImprint: "SINCE 2014", name: "ふがP", message: "現地派・Pライブ皆勤目指してます",
                     oshi: Sample.cardOshi, faceGroups: Sample.cardFaceGroups,
@@ -1230,6 +1230,23 @@ private struct SetlistPage: View {
                                    ],
                                    note: "この公演だけアレンジ違い")
                         .environment(\.imasRowPosition, .following)
+                    ImasSetlistRow(number: "05", title: "折った本数を記録した曲", brand: Sample.as765,
+                                   performers: [.init(id: "a", name: "天海春香", color: Sample.haruka, iconLabel: "春香")],
+                                   trailing: .custom(AnyView(ImasGlowstickCounter(rgb: 0xFF6A00, shortLabel: "UO", count: 2) {})),
+                                   glowsticks: glowstickCounts(textValue: "orange:2,white:1"),
+                                   glowsticksAccessibilityLabel: "折ったサイリウム ウルトラオレンジ 2 本、ウルトラホワイト 1 本")
+                        .environment(\.imasRowPosition, .following)
+                }
+            }
+            ImasSection("折ったサイリウム", style: .small, footer: "ImasGlowstickTally (行の下段・公演の頭・統計) と ImasGlowstickCounter (数えている間の行の末尾。押すと 1 本足す)。") {
+                VStack(alignment: .leading, spacing: DS.Space.gap) {
+                    ImasGlowstickTally(counts: glowstickCounts(textValue: "orange:10,white:2,blue:1"),
+                                       accessibilityLabel: "見本", size: .large)
+                    ImasGlowstickTally(counts: glowstickCounts(textValue: "orange:2,pink:1"), accessibilityLabel: "見本")
+                    HStack(spacing: DS.Space.gap) {
+                        ImasGlowstickCounter(rgb: 0xFF6A00, shortLabel: "UO", count: 0) {}
+                        ImasGlowstickCounter(rgb: 0xFF6A00, shortLabel: "UO", count: 3) {}
+                    }
                 }
             }
             ImasSection("機械予測", footer: "過去のセトリと出演者から計算した確率です。") {

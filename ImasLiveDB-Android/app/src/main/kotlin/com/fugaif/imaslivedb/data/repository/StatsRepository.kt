@@ -12,6 +12,9 @@ import uniffi.imas_core.CollectionDashboardRecord
 import uniffi.imas_core.CollectionScope
 import uniffi.imas_core.UncollectedListRecord
 import uniffi.imas_core.CommunityRankingKind
+import uniffi.imas_core.GlowstickMark
+import uniffi.imas_core.GlowstickShowSummary
+import uniffi.imas_core.GlowstickStats
 
 /**
  * 統計・回収ダッシュボードの読み取り口。
@@ -98,6 +101,14 @@ class StatsRepository(
      */
     suspend fun fetchUncollectedSongs(collectedIds: Set<String>, scope: CollectionScope): UncollectedListRecord =
         snapshots.query { store -> store.uncollectedSongs(collectedIds.toList(), scope) }
+
+    /** その公演で折ったサイリウムの本数 (公演の頭)。記録が無ければ null。集計はコア。iOS `StatsReading` と対。 */
+    suspend fun fetchGlowstickShowSummary(showId: String, marks: List<GlowstickMark>): GlowstickShowSummary? =
+        snapshots.query { store -> store.glowstickShowSummary(showId, marks) }
+
+    /** これまでに折ったサイリウムの本数の統計。記録が無ければ null。 */
+    suspend fun fetchGlowstickStats(marks: List<GlowstickMark>, topLimit: Int): GlowstickStats? =
+        snapshots.query { store -> store.glowstickStats(marks, topLimit.coerceAtLeast(0).toUInt()) }
 
     /** 回収した原曲の数 (P名刺・プロフィール帳の「回収曲」。ダッシュボードの全体の回収数と同じ)。 */
     suspend fun fetchCollectedOriginalSongCount(collectedIds: Set<String>): Int =

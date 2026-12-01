@@ -42,6 +42,7 @@ pub mod event_naming;
 pub mod fanart;
 pub mod fuzzy_search;
 pub mod game_progress;
+pub mod glowsticks;
 pub mod idol_attributes;
 pub mod idol_detail;
 pub mod idol_list_filtering;

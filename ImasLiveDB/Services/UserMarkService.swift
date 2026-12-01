@@ -19,6 +19,7 @@ final class UserMarkService {
     private var showVersion = 0
     private var releaseVersion = 0
     private var ticketSaleVersion = 0
+    private var setlistItemVersion = 0
     private var masteryVersion = 0
     private var lyricLikeVersion = 0
 
@@ -30,6 +31,7 @@ final class UserMarkService {
         case .show: _ = showVersion
         case .release: _ = releaseVersion
         case .ticketSale: _ = ticketSaleVersion
+        case .setlistItem: _ = setlistItemVersion
         }
     }
 
@@ -41,6 +43,7 @@ final class UserMarkService {
         case .show: showVersion &+= 1
         case .release: releaseVersion &+= 1
         case .ticketSale: ticketSaleVersion &+= 1
+        case .setlistItem: setlistItemVersion &+= 1
         }
     }
 
@@ -58,7 +61,7 @@ final class UserMarkService {
     /// `.task(id:)` の鍵に混ぜれば、**本当に変わったときだけ**組み直せる。
     var changeToken: Int {
         songVersion &+ idolVersion &+ eventVersion &+ showVersion &+ releaseVersion &+ masteryVersion &+ lyricLikeVersion
-            &+ collectedVersion
+            &+ collectedVersion &+ setlistItemVersion
     }
 
     /// bool 系マーク (collected/favorite/myPick/attended) のインメモリ集合。
@@ -336,6 +339,45 @@ final class UserMarkService {
         refreshRow(.ticketSale, .application, saleId)
         bump(.ticketSale)
         scheduleBackup()
+    }
+
+    // MARK: - 折ったサイリウムの本数 (セトリ 1 行)
+
+    /// その行で折った本数 (色の定義の順・0 本は含めない)。読み方はコア (`glowstickCounts`)。
+    func glowstickCounts(setlistItemId: String) -> [GlowstickCount] {
+        observe(.setlistItem)
+        return ImasLiveDB.glowstickCounts(textValue: row(.setlistItem, .glowsticks, setlistItemId)?.textValue)
+    }
+
+    /// 1 色を `delta` 本動かす (0 本より下にはしない・上限はコア)。最後の 1 本を引くと行ごと消す。
+    func addGlowstick(setlistItemId: String, kind: String, delta: Int32) throws {
+        let current = row(.setlistItem, .glowsticks, setlistItemId)?.textValue
+        try writeGlowsticks(setlistItemId: setlistItemId,
+                            text: glowstickAdd(current: current, kind: kind, delta: delta))
+    }
+
+    /// 1 色を `count` 本にする。
+    func setGlowstick(setlistItemId: String, kind: String, count: UInt32) throws {
+        let current = row(.setlistItem, .glowsticks, setlistItemId)?.textValue
+        try writeGlowsticks(setlistItemId: setlistItemId,
+                            text: glowstickSet(current: current, kind: kind, count: count))
+    }
+
+    private func writeGlowsticks(setlistItemId: String, text: String?) throws {
+        try db.upsertUserMarkText(entity: .setlistItem, id: setlistItemId, kind: .glowsticks, text: text)
+        refreshRow(.setlistItem, .glowsticks, setlistItemId)
+        bump(.setlistItem)
+        scheduleBackup()
+    }
+
+    /// 記録ぜんぶ (コアの集計に 1 回で渡す形)。
+    func glowstickMarks() -> [GlowstickMark] {
+        observe(.setlistItem)
+        let entity = UserMarkEntity.setlistItem.rawValue, kind = UserMarkKind.glowsticks.rawValue
+        return rows.values
+            .filter { $0.entityType == entity && $0.kind == kind && $0.textValue != nil }
+            .sorted { $0.entityId < $1.entityId }
+            .map { GlowstickMark(setlistItemId: $0.entityId, textValue: $0.textValue) }
     }
 
     // MARK: - 歌詞の「ここ好き」

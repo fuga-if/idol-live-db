@@ -15,6 +15,8 @@ import com.fugaif.imaslivedb.di.AppModule
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import uniffi.imas_core.GlowstickStats
 import kotlinx.coroutines.launch
 import uniffi.imas_core.BrandCollectionProgressRecord
 import uniffi.imas_core.CatchChanceRecord
@@ -63,7 +65,9 @@ data class StatsUiState(
     val yearlyShowCounts: List<YearlyShowCount> = emptyList(),
     val songPlayCounts: List<SongPlayCount> = emptyList(),
     val castShowCounts: List<CastShowCount> = emptyList(),
-    val databaseStats: DatabaseStats? = null
+    val databaseStats: DatabaseStats? = null,
+    /** これまでに折ったサイリウムの本数 (記録が無ければ null で区画ごと出さない)。集計はコア。 */
+    val glowstickStats: GlowstickStats? = null
 ) {
     val uncollectedSongs: List<UncollectedSongRecord>
         get() = if (uncollectedScope == UncollectedScope.MY_PICK) pickUncollected else allUncollected
@@ -119,6 +123,10 @@ class StatsViewModel(app: Application) : AndroidViewModel(app) {
 
     /** 回収ダッシュボードの重い集計 (iOS StatsView.loadDashboard の移植)。 */
     private fun loadDashboard() {
+        viewModelScope.launch {
+            val glowstickStats = runCatching { statsRepo.fetchGlowstickStats(userMarkRepo.glowstickMarks(), 10) }.getOrNull()
+            _uiState.update { it.copy(glowstickStats = glowstickStats) }
+        }
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isLoadingDashboard = true)
             val collectedIds = songRepo.fetchCollectedSongIds()

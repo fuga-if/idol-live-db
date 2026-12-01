@@ -20,6 +20,8 @@
 //! - ブランドは根の曲の `brand_id`。
 //! - 披露回数は一族の合計 (どの ver でも「その曲が演られた」ので、定番/レアの目安も一族で見る)。
 //! - 「披露済み」は一族のどれかがリアルライブで 1 回以上演られたこと。
+//! - 担当のオリ曲は、担当が**原曲そのもの**の原唱者である曲 (2026-12-01)。ソロ Ver. や
+//!   M@STER VERSION など ver 違いだけで原唱者に載っている曲は数えない。
 
 use std::collections::{HashMap, HashSet};
 
@@ -88,7 +90,7 @@ pub struct BrandCollectionProgressRecord {
 pub struct IdolCollectionProgressRecord {
     pub idol_id: String,
     pub collected: u32,
-    /// そのアイドルが原唱者 (`role = original`) の曲 (ver 違いは根にまとめる) の数。
+    /// そのアイドルが原曲 (根) の原唱者 (`role = original`) である曲の数。ver 違いだけ原唱の曲は数えない。
     pub total: u32,
 }
 
@@ -145,7 +147,7 @@ pub struct CollectionDashboardRecord {
     /// ブランドの表示順 (`sort_order`)。曲の無いブランドも 0 / 0 で載る。
     pub brand_progress: Vec<BrandCollectionProgressRecord>,
     pub my_pick_collected: u32,
-    /// 担当アイドルのいずれかが原唱者 (`role = original`) の曲 (根にまとめる) の数。
+    /// 担当アイドルのいずれかが原曲 (根) の原唱者 (`role = original`) である曲の数。
     pub my_pick_total: u32,
     /// 担当 1 人ずつの回収率。`pick_idol_ids` の順 (重複と未知の id は落とす)。
     pub pick_progress: Vec<IdolCollectionProgressRecord>,
@@ -164,7 +166,7 @@ pub enum CollectionScope {
     All,
     /// 根の `brand_id` がこのブランドの原曲。
     Brand { brand_id: String },
-    /// 担当アイドルのいずれかが原唱者の曲 (根にまとめる)。
+    /// 担当アイドルのいずれかが原曲 (根) の原唱者である曲。
     MyPick { idol_ids: Vec<String> },
 }
 
@@ -227,14 +229,18 @@ impl<'a> Families<'a> {
         self.play[root as usize] > 0
     }
 
-    /// 担当のいずれかが原唱者の曲を根にまとめたもの (songs の添字順、重複なし)。
+    /// 担当のいずれかが**原曲 (根) の**原唱者である根 (songs の添字順、重複なし)。
+    ///
+    /// ver 違いだけで原唱者になっている曲は数えない (2026-12-01)。ソロ Ver. や M@STER VERSION で
+    /// 全員が原唱者に載る曲を担当曲に含めると、原曲を歌っていない曲まで「担当のオリ曲」になり、
+    /// 担当の回収率がその人の曲の実態からずれる。
     fn pick_roots(&self, idol_ids: &[String]) -> Vec<u32> {
         let mut hit = vec![false; self.snap.songs.len()];
         for id in idol_ids {
             let Some(&idol) = self.snap.idol_index_by_id.get(id) else { continue };
             for link in &self.snap.songs_by_idol[idol as usize] {
-                if link.role == "original" {
-                    hit[self.root_of[link.song as usize] as usize] = true;
+                if link.role == "original" && self.root_of[link.song as usize] == link.song {
+                    hit[link.song as usize] = true;
                 }
             }
         }
@@ -715,9 +721,10 @@ mod tests {
         assert!(d.all_uncollected.iter().any(|r| r.frequency == PlayFrequency::Staple));
         assert!(d.all_uncollected.iter().any(|r| !r.variants.is_empty()));
 
-        // 担当のオリ曲 (song_artists の原唱者) を根にまとめた回収率と未回収。
+        // 担当のオリ曲 (原曲そのものの原唱者に担当がいる根) の回収率と未回収。
+        let pick_songs = song_ids_with_any_artist(snap, &picks);
         let pick_roots: HashSet<&str> =
-            song_ids_with_any_artist(snap, &picks).iter().map(|id| roots[id].as_str()).collect();
+            pick_songs.iter().filter(|id| roots[*id] == **id).map(String::as_str).collect();
         assert!(!pick_roots.is_empty());
         assert_eq!(d.my_pick_total, pick_roots.len() as u32);
         let pick_collected = pick_roots.iter().filter(|id| collected_roots.contains(*id)).count() as u32;
@@ -736,6 +743,42 @@ mod tests {
             let one = collection_dashboard(snap, &collected, std::slice::from_ref(&line.idol_id), "2026-01-01", 0);
             assert_eq!((line.collected, line.total), (one.my_pick_collected, one.my_pick_total));
         }
+    }
+
+    /// ver 違いだけで原唱者になっている曲は、その人の担当のオリ曲に数えない。
+    #[test]
+    fn a_pick_who_sings_only_a_variant_does_not_own_the_original_song() {
+        let snap = bundle_snapshot();
+        let roots = roots_by_sql();
+        let conn = bundle_conn();
+        // 原曲の原唱者ではないが、その ver 違いの原唱者ではあるアイドルと、その原曲。
+        let (idol, root): (String, String) = conn
+            .query_row(
+                &format!(
+                    "SELECT sa.idol_id, {ROOT_SQL} FROM song_artists sa JOIN songs s ON s.id = sa.song_id
+                     WHERE sa.role = 'original' AND {ROOT_SQL} <> s.id
+                       AND NOT EXISTS (SELECT 1 FROM song_artists o
+                                       WHERE o.song_id = {ROOT_SQL} AND o.idol_id = sa.idol_id AND o.role = 'original')
+                     ORDER BY 1, 2 LIMIT 1"
+                ),
+                [],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .expect("ver 違いだけ原唱のアイドルがいる");
+        let picks = [idol.clone()];
+        let d = collection_dashboard(snap, &[], &picks, "2026-01-01", 0);
+        assert!(d.pick_uncollected.iter().all(|r| r.song.id != root), "{idol} の担当曲に {root} が入らない");
+
+        // 数は「原曲そのものの原唱者」の根だけ。
+        let owned: HashSet<&str> = song_ids_with_any_artist(snap, &picks)
+            .iter()
+            .filter(|id| roots[*id] == **id)
+            .map(|id| roots[id].as_str())
+            .collect();
+        assert_eq!(d.my_pick_total, owned.len() as u32);
+        let list = uncollected_songs(snap, &[], &CollectionScope::MyPick { idol_ids: picks.to_vec() });
+        assert_eq!(list.total, owned.len() as u32);
+        assert!(list.performed.iter().chain(&list.unperformed).all(|r| r.song.id != root));
     }
 
     #[test]

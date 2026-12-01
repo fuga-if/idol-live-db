@@ -17,6 +17,10 @@ import uniffi.imas_core.ticketApplicationFromRaw
 import uniffi.imas_core.TicketApplication
 import uniffi.imas_core.attendanceSetType
 import uniffi.imas_core.attendanceTypes
+import uniffi.imas_core.GlowstickCount
+import uniffi.imas_core.GlowstickMark
+import uniffi.imas_core.glowstickAdd
+import uniffi.imas_core.glowstickSet
 
 /** 参加が付いた (取り消しではない) 直後の通知。iOS `.attendanceMarked` 通知と対。 */
 data class AttendanceMarkedEvent(val showId: String, val type: AttendanceType)
@@ -225,6 +229,38 @@ class UserMarkRepository(
     /** 申込の記録を付ける。null で外す (行ごと消す)。 */
     suspend fun setTicketApplication(saleId: String, application: TicketApplication?) =
         setText(UserMark.TICKET_SALE, saleId, UserMark.APPLICATION, application?.let { ticketApplicationRaw(it) })
+
+    // ---- 折ったサイリウムの本数 (セトリ 1 行) ----
+
+    /** 公演のセトリ行ごとの本数 (記録の無い行は入らない)。読み方はコア。 */
+    suspend fun glowstickCounts(setlistItemIds: Collection<String>): Map<String, List<GlowstickCount>> {
+        if (setlistItemIds.isEmpty()) return emptyMap()
+        val ids = setlistItemIds.toSet()
+        return dao.marksOf(UserMark.SETLIST_ITEM, UserMark.GLOWSTICKS)
+            .filter { it.entityId in ids }
+            .mapNotNull { row -> uniffi.imas_core.glowstickCounts(row.textValue).takeIf { it.isNotEmpty() }?.let { row.entityId to it } }
+            .toMap()
+    }
+
+    /** 1 色を [delta] 本動かす (0 本より下にはしない・上限はコア)。最後の 1 本を引くと行ごと消す。 */
+    suspend fun addGlowstick(setlistItemId: String, kind: String, delta: Int) {
+        val current = dao.mark(UserMark.SETLIST_ITEM, setlistItemId, UserMark.GLOWSTICKS)?.textValue
+        setText(UserMark.SETLIST_ITEM, setlistItemId, UserMark.GLOWSTICKS, glowstickAdd(current, kind, delta))
+    }
+
+    /** 1 色を [count] 本にする。 */
+    suspend fun setGlowstick(setlistItemId: String, kind: String, count: Int) {
+        val current = dao.mark(UserMark.SETLIST_ITEM, setlistItemId, UserMark.GLOWSTICKS)?.textValue
+        setText(UserMark.SETLIST_ITEM, setlistItemId, UserMark.GLOWSTICKS,
+            glowstickSet(current, kind, count.coerceAtLeast(0).toUInt()))
+    }
+
+    /** 記録ぜんぶ (コアの集計に 1 回で渡す形)。 */
+    suspend fun glowstickMarks(): List<GlowstickMark> =
+        dao.marksOf(UserMark.SETLIST_ITEM, UserMark.GLOWSTICKS)
+            .filter { it.textValue != null }
+            .sortedBy { it.entityId }
+            .map { GlowstickMark(it.entityId, it.textValue) }
 
     /** その曲で「ここ好き」を付けた歌詞行の ID (本文は持たない)。 */
     suspend fun lyricLikes(songId: String): Set<String> =

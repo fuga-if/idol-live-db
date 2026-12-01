@@ -36,6 +36,23 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import com.fugaif.imaslivedb.ui.designsystem.ImasButton
+import com.fugaif.imaslivedb.ui.designsystem.ImasButtonRole
+import com.fugaif.imaslivedb.ui.designsystem.ImasButtonSize
+import com.fugaif.imaslivedb.ui.designsystem.ImasCard
+import com.fugaif.imaslivedb.ui.designsystem.ImasGlowstickCounter
+import com.fugaif.imaslivedb.ui.designsystem.ImasGlowstickTally
+import com.fugaif.imaslivedb.ui.theme.ImasNumeralSize
+import com.fugaif.imaslivedb.ui.designsystem.ImasMetric
+import com.fugaif.imaslivedb.ui.designsystem.ImasPenlightFill
+import com.fugaif.imaslivedb.ui.designsystem.ImasPenlightStick
+import com.fugaif.imaslivedb.ui.designsystem.PenlightLook
+import uniffi.imas_core.GlowstickCount
+import uniffi.imas_core.glowstickAccessibilityLabel
+import uniffi.imas_core.glowstickHeading
+import uniffi.imas_core.glowstickKinds
+import uniffi.imas_core.glowstickQuickKind
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Check
@@ -194,6 +211,7 @@ fun SetlistScreen(
     val fanartSection = rememberFanartSection(fanartTarget)
     val marks by viewModel.showMarks.collectAsState()
     val likes by viewModel.likes.collectAsState()
+    val glowsticks by viewModel.glowsticks.collectAsState()
     val authState by viewModel.authState.collectAsState()
     val showLoginPrompt by viewModel.loginPrompt.collectAsState()
     // 権限フラグは認証状態が変わった時だけコアへ問い合わせる (data/auth/EditPermission.kt のヘッダ参照)。
@@ -449,7 +467,8 @@ fun SetlistScreen(
                         viewModel = viewModel,
                         onSongClick = onSongClick,
                         onIdolClick = onIdolClick,
-                        creditLines = creditLines
+                        creditLines = creditLines,
+                        glowsticks = glowsticks
                     )
                     ShowTab.PREDICTION -> {
                         item(key = "prediction") {
@@ -567,8 +586,11 @@ private fun LazyListScope.setlistTabContent(
     viewModel: SetlistViewModel,
     onSongClick: (String) -> Unit,
     onIdolClick: (String) -> Unit,
-    creditLines: List<ShowCreditLine>
+    creditLines: List<ShowCreditLine>,
+    glowsticks: GlowstickState
 ) {
+    // 折ったサイリウムを記録できるか (参加した、今日までの公演。詳細でない表示では出さない)。
+    val recordsGlowsticks = glowsticks.records && !simpleMode
     if (!hasSetlist) {
         item(key = "empty") {
             // セットリストタブは過去の公演かセトリのある公演だけに出るので、ここに来る時点で
@@ -597,6 +619,15 @@ private fun LazyListScope.setlistTabContent(
     uiState.collectionSummary?.let { summary ->
         item(key = "collection_summary") {
             CollectionSummaryRow(summary = summary)
+        }
+    }
+
+    if (recordsGlowsticks) {
+        item(key = "glowstick_summary") {
+            GlowstickSummaryCard(
+                state = glowsticks,
+                onToggleCounting = { viewModel.setCountingGlowsticks(!glowsticks.counting) }
+            )
         }
     }
 
@@ -648,7 +679,12 @@ private fun LazyListScope.setlistTabContent(
                             likeEntry = likes[item.songId],
                             onToggleLike = { viewModel.toggleLike(item.songId) },
                             onSongClick = { onSongClick(item.songId) },
-                            onIdolClick = { idolId -> onIdolClick(idolId) }
+                            onIdolClick = { idolId -> onIdolClick(idolId) },
+                            recordsGlowsticks = recordsGlowsticks,
+                            countingGlowsticks = recordsGlowsticks && glowsticks.counting,
+                            glowsticks = glowsticks.byItemId[item.id].orEmpty(),
+                            onAddGlowstick = { viewModel.addQuickGlowstick(item.id) },
+                            onSaveGlowsticks = { counts, onSaved -> viewModel.setGlowsticks(item.id, counts, onSaved) }
                         )
                     }
                 }
@@ -933,6 +969,52 @@ private const val MISSING_MARK_ID = "missing_mark"
  * 札 (`ImasBadge`) は 1 行の短い値向けで、長い文だと大きい文字設定で切れる。
  * ここは文なので折り返す `ImasNote` を使う (iOS 版と同じ判断)。
  */
+/**
+ * 折ったサイリウムの本数 (iOS `SetlistView.glowstickSection`)。参加した公演の頭に置き、ここから数え始める /
+ * 数え終わる。本数の文言 (「UO 10・UW 2」「8 曲で 12 本」) はコア。
+ */
+@Composable
+private fun GlowstickSummaryCard(state: GlowstickState, onToggleCounting: () -> Unit) {
+    ImasCard(modifier = Modifier.padding(horizontal = DS.Space.screen, vertical = DS.Space.gapTight)) {
+        Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
+                // 記号の代わりに UO の棒 (この記録の目印はペンライトそのもの)。
+                Row(
+                    Modifier.weight(1f),
+                    horizontalArrangement = Arrangement.spacedBy(DS.sp3),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    val quick = remember { glowstickQuickKind().let { key -> glowstickKinds().firstOrNull { it.key == key } } }
+                    quick?.let { ImasPenlightStick(ImasPenlightFill.Solid(PenlightLook.rgbColor(it.rgb)), height = 14.dp) }
+                    ImasText(glowstickHeading(), role = ImasTextRole.EYEBROW)
+                }
+                ImasButton(
+                    title = if (state.counting) "数え終わる" else "数える",
+                    onClick = onToggleCounting,
+                    icon = if (state.counting) Icons.Filled.Check else Icons.Filled.Add,
+                    role = if (state.counting) ImasButtonRole.PRIMARY else ImasButtonRole.SECONDARY,
+                    size = ImasButtonSize.SMALL
+                )
+            }
+            state.summary?.let { summary ->
+                // いちばん知りたいのは「全部で何本折ったか」なので、合計を大きく出し、色の内訳を下に添える (iOS と同じ)。
+                Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
+                    ImasMetric("${summary.tally.total}", unit = "本", size = ImasNumeralSize.LARGE, emphasized = true)
+                    ImasText(summary.detail, role = ImasTextRole.META)
+                }
+                ImasGlowstickTally(summary.tally.counts, summary.tally.accessibilityLabel)
+            }
+            if (state.counting || state.summary == null) {
+                ImasText(
+                    if (state.counting) "曲の右の棒を押すたびに UO が 1 本増えます。色ごとに直すときは棒を長押し。"
+                    else "曲ごとに折った本数を残せます。",
+                    role = ImasTextRole.NOTE
+                )
+            }
+        }
+    }
+}
+
 @Composable
 private fun CollectionSummaryRow(summary: ShowCollectionRecord) {
     ImasNote(
@@ -1155,8 +1237,17 @@ private fun SetlistItemRow(
     likeEntry: SetlistLikeService.LikeEntry?,
     onToggleLike: () -> Unit,
     onSongClick: () -> Unit,
-    onIdolClick: (String) -> Unit
+    onIdolClick: (String) -> Unit,
+    /** 折ったサイリウムの本数を記録できる行か (長押しの入口と行の表示)。 */
+    recordsGlowsticks: Boolean = false,
+    /** 数えている間か。末尾の Good を「1 本足す」に入れ替える。 */
+    countingGlowsticks: Boolean = false,
+    glowsticks: List<GlowstickCount> = emptyList(),
+    onAddGlowstick: () -> Unit = {},
+    onSaveGlowsticks: (Map<String, Int>, () -> Unit) -> Unit = { _, _ -> }
 ) {
+    // 色ごとに直すシート。入口は数えるボタンの長押しと、行の本数を押すこと (iOS と同じ)。
+    var showGlowstickEdit by remember { mutableStateOf(false) }
     // 長押し → 感想カード (曲名 + コメントのシェア画像) を作る。
     // 曲名タップは従来どおり曲詳細なので、行そのものの長押しに逃がしている。
     var showCommentShare by remember { mutableStateOf(false) }
@@ -1268,6 +1359,14 @@ private fun SetlistItemRow(
             // 「この披露はどうだったか」(披露の履歴・自分の回収) の段。
             NoteGroupsBlock(noteGroups = noteGroups, seed = seed, onOpenPerformers = { showPerformersSheet = true })
 
+            if (glowsticks.isNotEmpty()) {
+                ImasGlowstickTally(
+                    glowsticks,
+                    glowstickAccessibilityLabel(glowsticks),
+                    modifier = Modifier.clickable(onClickLabel = "色ごとに直す") { showGlowstickEdit = true }
+                )
+            }
+
             // Notes
             if (item.notes != null) {
                 Text(
@@ -1278,7 +1377,29 @@ private fun SetlistItemRow(
             }
         }
 
-        LikeButton(entry = likeEntry, onClick = onToggleLike)
+        Box {
+            val quick = remember { glowstickQuickKind().let { key -> glowstickKinds().firstOrNull { it.key == key } } }
+            if (countingGlowsticks && quick != null) {
+                ImasGlowstickCounter(
+                    rgb = quick.rgb,
+                    shortLabel = quick.shortLabel,
+                    count = glowsticks.firstOrNull { it.kind.key == quick.key }?.count?.toInt() ?: 0,
+                    onClick = onAddGlowstick,
+                    onLongClick = { showGlowstickEdit = true }
+                )
+            } else {
+                LikeButton(entry = likeEntry, onClick = onToggleLike)
+            }
+        }
+    }
+
+    if (showGlowstickEdit) {
+        GlowstickEditSheet(
+            songTitle = item.songTitle,
+            current = glowsticks,
+            onSave = { counts -> onSaveGlowsticks(counts) { showGlowstickEdit = false } },
+            onDismiss = { showGlowstickEdit = false }
+        )
     }
 
     if (showCommentShare) {

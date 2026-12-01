@@ -17,6 +17,7 @@ pub mod event_list_filtering;
 pub mod event_list_queries;
 pub mod fanart;
 pub mod game_progress;
+pub mod glowsticks;
 pub mod idol_list_filtering;
 pub mod idol_queries;
 pub mod idol_song_queries;

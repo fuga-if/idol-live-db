@@ -77,7 +77,7 @@ data class CollectionShareStats(
          *
          * 全体の分子/分母はダッシュボードが既に持っているので呼び出し側から受け取り、
          * 担当ごとの数もダッシュボードと同じコア (`collectionDashboard` の pickProgress。ver 違いは原曲に
-         * まとめる) から引く (集計の二重定義を作らない)。
+         * まとめ、担当が原曲の原唱者の曲だけ数える) から引く (集計の二重定義を作らない)。
          */
         suspend fun load(context: Context, overallCollected: Int, overallTotal: Int): CollectionShareStats {
             val module = AppModule.from(context)

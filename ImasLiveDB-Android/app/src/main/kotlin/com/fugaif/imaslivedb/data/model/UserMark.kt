@@ -31,6 +31,8 @@ data class UserMark(
         const val RELEASE = "release"
         /** チケット受付 (ticket_sales)。自分の申込の記録 ([APPLICATION]) だけを付ける。iOS と同じ名前。 */
         const val TICKET_SALE = "ticket_sale"
+        /** セトリの 1 行 (setlist_items)。折ったサイリウムの本数 ([GLOWSTICKS]) だけを付ける。iOS・コアと同じ名前。 */
+        const val SETLIST_ITEM = "setlist_item"
         // kinds
         const val PICK = "pick"           // 担当
         const val FAVORITE = "favorite"   // お気に入り
@@ -44,6 +46,9 @@ data class UserMark(
         const val LYRIC_LIKES = "lyricLikes"
         /** チケット受付への申込の記録。text_value に保存値 ("applied"/"won"/"lost"、コアの ticketApplicationRaw)。 */
         const val APPLICATION = "application"
+        /** 折ったサイリウム (UO・UW…) の本数。セトリ 1 行の text_value に色ごとの本数 (`orange:3,white:1`)。
+         *  読み書き・並び・上限はコア (`glowstick*`)。iOS と同じ kind 名。 */
+        const val GLOWSTICKS = "glowsticks"
     }
 }
 

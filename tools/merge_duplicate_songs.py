@@ -13,8 +13,9 @@ Usage:
 やること:
     1. 子テーブル (setlist_items / song_units) の参照を残す側へ付け替える
     2. 消す側の song_artists / song_units を削除する
-    3. 消す側の songs 行を削除する
-    4. CloudKit から物理削除するための TSV を書き出す
+    3. 消す側にだけある値 (MERGES の 4 つ目に列名を書いたもの) を残す側へ移す
+    4. 消す側の songs 行を削除する
+    5. CloudKit から物理削除するための TSV を書き出す
 
 ⚠️ CloudKit は削除が差分同期に乗らないので、DB から消すだけでは端末に残る。
    出力した TSV を tools/seed_cloudkit.py --delete-file に食わせること。
@@ -34,7 +35,8 @@ DB_PATH = os.path.join(REPO, "ImasLiveDB", "Resources", "master.sqlite")
 DUMP_PATH = os.path.join(REPO, "db", "master.sql")
 OUT_TSV = os.path.join(HERE, "pending_cloudkit_deletions_song_merge.tsv")
 
-# (消す側, 残す側, 根拠)
+# (消す側, 残す側, 根拠[, 残す側へ移す列])
+# 移す列は「残す側が空で、消す側にだけ値がある」ときだけ書く。残す側の値は上書きしない。
 MERGES = [
     (
         "876_reloading", "876_リローディング",
@@ -63,6 +65,15 @@ MERGES = [
         "コロムビアの他の盤 (REM@STER-B / ファミソン 8BIT MIX) の DB 表記に揃えて ♡ 側を残す。"
         "残す側はセトリ 15 件、消す側はセトリ 1 件 (sh_L0987) とコミュニティのタグ/お気に入り/投票。",
     ),
+    (
+        "sidem_pleasureforever", "sidem_pleasure_forever",
+        "同じ曲の二重登録 (W の Pleasure Forever)。作詞作曲・配信 ID (1731760783)・歌詞が同じで、"
+        "消す側は ST@RTING LINE-05 W のシングル側の曲名 (末尾の三点リーダ・作曲者名の旧字) で"
+        "別 id に起こされ、残す側を親 (parent_song_id) にした ver 違い扱いになっていた。"
+        "残す側はセトリ 10 件・ユニット紐付けあり、消す側はセトリ 1 件 (sh_L0900) とお気に入り 1 件。"
+        "初出 CD の名前は消す側にしか無いので残す側へ移す。",
+        ("cd_title",),
+    ),
 ]
 
 
@@ -82,7 +93,8 @@ def main() -> None:
     db.execute("PRAGMA foreign_keys = ON")
     deletions: list[tuple[str, str]] = []
 
-    for dup, keep, why in MERGES:
+    for dup, keep, why, *rest in MERGES:
+        carry = rest[0] if rest else ()
         exists = lambda sid: db.execute("SELECT 1 FROM songs WHERE id=?", (sid,)).fetchone()
         # MERGES は「何を統合したか」の履歴も兼ねるので、適用済みの行はここに残り続ける。
         # 消す側がもう居ないなら統合は済んでいる。落とさずに飛ばす
@@ -110,6 +122,16 @@ def main() -> None:
         print(f"  付け替え: setlist_items {before['setlist_items']} 件 /"
               f" song_units {before['song_units']} 件")
         print(f"  削除: song_artists {before['song_artists']} 件 + songs 1 件")
+        moves = []
+        for col in carry:
+            kv, dv = db.execute(
+                f"SELECT k.{col}, d.{col} FROM songs k, songs d WHERE k.id=? AND d.id=?", (keep, dup)
+            ).fetchone()
+            if dv not in (None, "") and kv in (None, ""):
+                moves.append((col, dv))
+                print(f"  移す: {col} = {dv!r}")
+            elif dv not in (None, "") and kv != dv:
+                print(f"  移さない: {col} (残す側に {kv!r} がある。消す側は {dv!r})")
 
         # ⚠️ CloudKit 側の一覧は**削除する前に**作ること。DELETE 後に SELECT すると
         #    0 件になり、SongArtist が CloudKit に孤児として残る (端末で起動クラッシュ)。
@@ -126,6 +148,8 @@ def main() -> None:
             db.execute("DELETE FROM song_artists WHERE song_id=?", (dup,))
             # 派生曲がこの曲を親にしていたら、残す側へ付け替える。
             db.execute("UPDATE songs SET parent_song_id=? WHERE parent_song_id=?", (keep, dup))
+            for col, value in moves:
+                db.execute(f"UPDATE songs SET {col}=? WHERE id=?", (value, keep))
             db.execute("DELETE FROM songs WHERE id=?", (dup,))
 
     if not args.apply:

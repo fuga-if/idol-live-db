@@ -1,0 +1,6 @@
+# 二重登録の統合で不要になったレコード。子 (SongArtist) を先に消す。
+SongArtist	song_artists-sidem_pleasureforever-sidem_蒼井享介-original
+SongArtist	song_artists-sidem_pleasureforever-sidem_蒼井享介-performer
+SongArtist	song_artists-sidem_pleasureforever-sidem_蒼井悠介-original
+SongArtist	song_artists-sidem_pleasureforever-sidem_蒼井悠介-performer
+Song	sidem_pleasureforever

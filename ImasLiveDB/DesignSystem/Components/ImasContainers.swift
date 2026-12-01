@@ -267,6 +267,66 @@ struct ImasCardList<Content: View>: View {
 }
 
 
+// MARK: - 紙の 1 行ぶん (List の行を縦に繋いで 1 枚の紙に見せる)
+
+extension View {
+    /// List の 1 行を「紙 (`ImasCardList(style: .sheet)`) の 1 行ぶん」として描く。上下に並べると 1 枚の紙に見える。
+    ///
+    /// - 用途: 行ごとに OS の `.contextMenu`・`.swipeActions` が要る長い紙 (セトリ)。
+    ///   `ImasCardList` に全行を入れて 1 つの List 行にすると、行ごとの `.contextMenu` が紙全体に掛かって
+    ///   どの行も先頭の行のメニューになり、1 つの巨大なセルの高さが変わるたびに UICollectionView の再配置が
+    ///   止まらず落ちる (2026-12-01)。
+    /// - 構成: 先頭の行だけ上の角、最後の行だけ下の角を丸める。区切り線は 2 行目以降の頭に `ImasRowDivider`
+    ///   (切り取り線) を置く。ダークの縁は外周にだけ引き、ライトの影は最後の行の下にだけ落とす。
+    func imasSheetSegment(isFirst: Bool, isLast: Bool) -> some View {
+        modifier(ImasSheetSegment(isFirst: isFirst, isLast: isLast))
+    }
+}
+
+private struct ImasSheetSegment: ViewModifier {
+    let isFirst: Bool
+    let isLast: Bool
+    @Environment(\.imasBackdrop) private var backdrop
+    @Environment(\.colorScheme) private var scheme
+
+    private var shape: UnevenRoundedRectangle {
+        UnevenRoundedRectangle(
+            topLeadingRadius: isFirst ? DS.rCard : 0, bottomLeadingRadius: isLast ? DS.rCard : 0,
+            bottomTrailingRadius: isLast ? DS.rCard : 0, topTrailingRadius: isFirst ? DS.rCard : 0,
+            style: .continuous)
+    }
+
+    func body(content: Content) -> some View {
+        content
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .environment(\.imasDividerStyle, .perforated)
+            .background {
+                if scheme == .dark || !isLast {
+                    shape.fill(DS.surface(on: backdrop))
+                } else {
+                    shape.fill(DS.surface(on: backdrop))
+                        .shadow(color: DS.ink.opacity(0.04), radius: 0, y: 1)
+                        .shadow(color: DS.ink.opacity(0.06), radius: 9, y: 6)
+                }
+            }
+            .overlay {
+                if scheme == .dark {
+                    // 縁は外周だけ。行の継ぎ目に横線が出ないよう、継ぎ目側へはみ出させてから切り落とす。
+                    UnevenRoundedRectangle(
+                        topLeadingRadius: isFirst ? DS.rCard : 0, bottomLeadingRadius: isLast ? DS.rCard : 0,
+                        bottomTrailingRadius: isLast ? DS.rCard : 0, topTrailingRadius: isFirst ? DS.rCard : 0,
+                        style: .continuous)
+                        .strokeBorder(DS.sep, lineWidth: 1)
+                        .padding(.top, isFirst ? 0 : -2)
+                        .padding(.bottom, isLast ? 0 : -2)
+                        .clipped()
+                        .allowsHitTesting(false)
+                }
+            }
+            .contentShape(.contextMenuPreview, shape)
+    }
+}
+
 // MARK: - 補足文
 
 /// 区画の下の補足文。灰色の小さい文で、囲まない。
