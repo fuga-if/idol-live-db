@@ -594,6 +594,214 @@ pub fn article_index(mut entries: Vec<ArticleIndexInput>) -> ArticleIndexView {
     ArticleIndexView { sections, total, with_article }
 }
 
+// ---------------------------------------------------------------------------
+// 見たまま編集 (WebView) とのやりとり
+// ---------------------------------------------------------------------------
+//
+// 編集画面 (WebView の contenteditable) は Markdown を知らない。段落・小見出し・箇条書きと、
+// 文字の区切り (リンクなら行き先) だけを JSON でやりとりし、Markdown との行き来はここでする
+// (書き方の規則・書き戻しの形を JS に持たせない)。
+//
+//   {"blocks":[{"t":"h","text":"概要"},
+//              {"t":"p","runs":[{"text":"UO と"},{"text":"コール曲","kind":"song_tag","id":"call"}]},
+//              {"t":"ul","items":[[{"text":"項目"}]]}]}
+
+#[derive(serde::Serialize, Deserialize)]
+struct EditorRun {
+    text: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    kind: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    id: Option<String>,
+}
+
+#[derive(serde::Serialize, Deserialize)]
+#[serde(tag = "t")]
+enum EditorBlock {
+    #[serde(rename = "h")]
+    Heading { text: String },
+    #[serde(rename = "p")]
+    Paragraph { runs: Vec<EditorRun> },
+    #[serde(rename = "ul")]
+    List { items: Vec<Vec<EditorRun>> },
+}
+
+#[derive(serde::Serialize, Deserialize)]
+struct EditorDoc {
+    blocks: Vec<EditorBlock>,
+}
+
+fn editor_runs(runs: &[ArticleRunView]) -> Vec<EditorRun> {
+    runs.iter()
+        .map(|r| EditorRun { text: r.text.clone(), kind: r.link_kind.clone(), id: r.link_id.clone() })
+        .collect()
+}
+
+/// 本文を編集画面に渡す JSON にする。
+pub fn article_editor_json(markdown: &str) -> String {
+    let blocks = article_blocks(markdown)
+        .iter()
+        .map(|b| match b {
+            ArticleBlockView::Heading { text } => EditorBlock::Heading { text: text.clone() },
+            ArticleBlockView::Paragraph { runs } => EditorBlock::Paragraph { runs: editor_runs(runs) },
+            ArticleBlockView::List { items } => EditorBlock::List { items: items.iter().map(|i| editor_runs(i)).collect() },
+        })
+        .collect();
+    serde_json::to_string(&EditorDoc { blocks }).unwrap_or_else(|_| r#"{"blocks":[]}"#.into())
+}
+
+fn inlines_of(runs: Vec<EditorRun>) -> Vec<imas_article::Inline> {
+    let mut out: Vec<imas_article::Inline> = Vec::new();
+    for r in runs {
+        if r.text.is_empty() {
+            continue;
+        }
+        match (r.kind, r.id) {
+            (Some(kind), Some(id)) if !r.text.trim().is_empty() => out.push(imas_article::Inline::Link { text: r.text, kind, id }),
+            _ => match out.last_mut() {
+                Some(imas_article::Inline::Text(t)) => t.push_str(&r.text),
+                _ => out.push(imas_article::Inline::Text(r.text)),
+            },
+        }
+    }
+    out
+}
+
+fn has_text(inlines: &[imas_article::Inline]) -> bool {
+    inlines.iter().any(|i| match i {
+        imas_article::Inline::Text(t) | imas_article::Inline::Strong(t) => !t.trim().is_empty(),
+        imas_article::Inline::Link { .. } => true,
+    })
+}
+
+/// 編集画面の JSON を、保存する Markdown にする (空の段落・空の項目は落とす)。
+/// 読めない JSON は空文字 (保存で「本文が空です」になる)。
+pub fn article_markdown_from_editor_json(json: &str) -> String {
+    let Ok(doc) = serde_json::from_str::<EditorDoc>(json) else { return String::new() };
+    let mut blocks: Vec<imas_article::Block> = Vec::new();
+    for b in doc.blocks {
+        match b {
+            EditorBlock::Heading { text } => {
+                let t = text.split_whitespace().collect::<Vec<_>>().join(" ");
+                if !t.is_empty() {
+                    blocks.push(imas_article::Block::Heading(t));
+                }
+            }
+            EditorBlock::Paragraph { runs } => {
+                let i = inlines_of(runs);
+                if has_text(&i) {
+                    blocks.push(imas_article::Block::Paragraph(i));
+                }
+            }
+            EditorBlock::List { items } => {
+                let items: Vec<_> = items.into_iter().map(inlines_of).filter(|i| has_text(i)).collect();
+                if !items.is_empty() {
+                    blocks.push(imas_article::Block::List(items));
+                }
+            }
+        }
+    }
+    if blocks.is_empty() {
+        return String::new();
+    }
+    // 書き戻した形をもう一度読み直してそろえる (段落の頭の `## ` などの扱いを読み方と一致させる)。
+    let md = imas_article::Doc { blocks }.to_markdown();
+    imas_article::parse(&md, imas_article::Syntax::GLOSSARY).to_markdown()
+}
+
+// ---------------------------------------------------------------------------
+// 版どうしの違い
+// ---------------------------------------------------------------------------
+
+#[derive(uniffi::Enum, Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ArticleDiffKind {
+    Same,
+    Added,
+    Removed,
+}
+
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
+pub struct ArticleDiffLine {
+    pub kind: ArticleDiffKind,
+    /// 書式を抜いた 1 まとまり (小見出し・段落・項目)。小見出しは頭に「■ 」。
+    pub text: String,
+}
+
+fn diff_units(markdown: &str) -> Vec<String> {
+    let plain = |runs: &[ArticleRunView]| runs.iter().map(|r| r.text.as_str()).collect::<String>();
+    let mut out = Vec::new();
+    for b in article_blocks(markdown) {
+        match b {
+            ArticleBlockView::Heading { text } => out.push(format!("■ {text}")),
+            ArticleBlockView::Paragraph { runs } => out.push(plain(&runs)),
+            ArticleBlockView::List { items } => out.extend(items.iter().map(|i| format!("・{}", plain(i)))),
+        }
+    }
+    out
+}
+
+/// 前の版 (old) から今の版 (new) への違いを、まとまりごとに並べる (最長共通部分列)。
+pub fn article_diff(old_markdown: &str, new_markdown: &str) -> Vec<ArticleDiffLine> {
+    let a = diff_units(old_markdown);
+    let b = diff_units(new_markdown);
+    let (n, m) = (a.len(), b.len());
+    let mut lcs = vec![vec![0u32; m + 1]; n + 1];
+    for i in (0..n).rev() {
+        for j in (0..m).rev() {
+            lcs[i][j] = if a[i] == b[j] { lcs[i + 1][j + 1] + 1 } else { lcs[i + 1][j].max(lcs[i][j + 1]) };
+        }
+    }
+    let (mut i, mut j) = (0, 0);
+    let mut out = Vec::new();
+    while i < n || j < m {
+        if i < n && j < m && a[i] == b[j] {
+            out.push(ArticleDiffLine { kind: ArticleDiffKind::Same, text: a[i].clone() });
+            i += 1;
+            j += 1;
+        } else if j < m && (i == n || lcs[i][j + 1] >= lcs[i + 1][j]) {
+            out.push(ArticleDiffLine { kind: ArticleDiffKind::Added, text: b[j].clone() });
+            j += 1;
+        } else {
+            out.push(ArticleDiffLine { kind: ArticleDiffKind::Removed, text: a[i].clone() });
+            i += 1;
+        }
+    }
+    out
+}
+
+#[cfg(test)]
+mod editor_tests {
+    use super::*;
+
+    #[test]
+    fn editor_round_trip() {
+        let md = "## 概要\n\nUO と[コール曲](song_tag:call)\n\n- [[幕間]]\n";
+        let json = article_editor_json(md);
+        assert_eq!(article_markdown_from_editor_json(&json), md);
+    }
+
+    #[test]
+    fn editor_json_drops_empties_and_escapes() {
+        let json = r###"{"blocks":[{"t":"h","text":"  "},{"t":"p","runs":[{"text":"## 見出しではない [x]"}]},{"t":"p","runs":[]},{"t":"ul","items":[[{"text":""}],[{"text":"A","kind":"term","id":"A"}]]}]}"###;
+        assert_eq!(article_markdown_from_editor_json(json), "\\## 見出しではない \\[x\\]\n\n- [[A]]\n");
+        assert_eq!(article_markdown_from_editor_json("x"), "");
+    }
+
+    #[test]
+    fn diff_by_block() {
+        let d = article_diff("## 概要\n\n一\n\n二\n", "## 概要\n\n一\n\n三\n");
+        assert_eq!(
+            d.iter().map(|l| (l.kind, l.text.as_str())).collect::<Vec<_>>(),
+            vec![
+                (ArticleDiffKind::Same, "■ 概要"),
+                (ArticleDiffKind::Same, "一"),
+                (ArticleDiffKind::Added, "三"),
+                (ArticleDiffKind::Removed, "二"),
+            ]
+        );
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

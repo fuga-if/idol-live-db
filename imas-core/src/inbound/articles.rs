@@ -2,7 +2,7 @@
 
 use crate::domain::articles::{
     self, Article, ArticleBlockView, ArticleDraft, ArticleHistoryPage, ArticleIndexEntry, ArticleIndexInput, ArticleIndexView,
-    ArticleLinks, ArticleOp, ArticleRequest, ArticleSaveOutcome,
+    ArticleDiffLine, ArticleLinks, ArticleOp, ArticleRequest, ArticleSaveOutcome,
 };
 
 /// 本文を描く形にする (決して失敗しない)。
@@ -73,4 +73,22 @@ pub fn article_save_outcome(status: u16, response_json: String) -> ArticleSaveOu
 #[uniffi::export]
 pub fn article_index(entries: Vec<ArticleIndexInput>) -> ArticleIndexView {
     articles::article_index(entries)
+}
+
+/// 本文を見たまま編集の画面に渡す JSON にする。
+#[uniffi::export]
+pub fn article_editor_json(markdown: String) -> String {
+    articles::article_editor_json(&markdown)
+}
+
+/// 見たまま編集の画面の JSON を、保存する Markdown にする。
+#[uniffi::export]
+pub fn article_markdown_from_editor_json(json: String) -> String {
+    articles::article_markdown_from_editor_json(&json)
+}
+
+/// 前の版から今の版への違い (まとまりごと)。
+#[uniffi::export]
+pub fn article_diff(old_markdown: String, new_markdown: String) -> Vec<ArticleDiffLine> {
+    articles::article_diff(&old_markdown, &new_markdown)
 }
