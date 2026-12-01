@@ -486,8 +486,12 @@ const worker = {
 };
 export default worker;
 
-/** Web の Worker が読んでよいもの: ノートの一覧・記事 (札で埋めたもの)・書き手。GET だけ。 */
-export const WEB_READABLE = /^\/(notes|notes\/[a-z0-9]{1,20}\/rendered|writers\/[a-z0-9]{1,20})$/;
+/**
+ * Web の Worker が読んでよいもの: ノートの一覧・記事 (札で埋めたもの)・書き手、お題のひとことの一覧。GET だけ。
+ * ひとことは公開の一覧だけ (本人向けの /comments/me は通さない)。
+ */
+export const WEB_READABLE =
+  /^\/(notes|notes\/[a-z0-9]{1,20}\/rendered|writers\/[a-z0-9]{1,20}|polls\/[A-Za-z0-9_-]{1,64}\/comments)$/;
 
 /** WebReader の中身 (クラスの外に出してあるのはテストから呼ぶため)。 */
 export async function webRead(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {

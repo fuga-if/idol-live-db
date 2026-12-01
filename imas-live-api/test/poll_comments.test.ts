@@ -3,7 +3,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { COMMENT_AUTO_HIDE_REPORTS } from "../src/routes/poll_comments";
 import { checkWords } from "../src/ng_words";
-import { bearer, callJson } from "./support/worker";
+import { createExecutionContext, waitOnExecutionContext } from "cloudflare:test";
+import { webRead } from "../src/index";
+import { bearer, callJson, makeEnv } from "./support/worker";
 import { exec, insertUser, row } from "./support/d1";
 
 const A = "001095.pc_a";
@@ -187,5 +189,22 @@ describe("お題のひとこと", () => {
     expect((await callJson("DELETE", "/users/me", { headers: await bearer(C) })).status).toBe(200);
     expect((await row<{ like_count: number }>("SELECT like_count FROM poll_comments WHERE id = ?", a))?.like_count).toBe(0);
     expect(await row("SELECT id FROM poll_comments WHERE author_id = ?", C)).toBeNull();
+  });
+});
+
+describe("Web の Worker からの読み取り", () => {
+  it("一覧だけ読める。本人向けと書き込みは通さない", async () => {
+    await write(A, "劇場版のエンドロールを思い出す");
+    const read = async (path: string, init: RequestInit = {}) => {
+      const ctx = createExecutionContext();
+      const res = await webRead(new Request(`https://api.internal${path}`, init), makeEnv({ APP_ATTEST_MODE: "enforce" }), ctx);
+      await waitOnExecutionContext(ctx);
+      return res;
+    };
+    const list = await read(fresh(`/polls/${P}/comments`));
+    expect(list.status).toBe(200);
+    expect(((await list.json()) as { comments: unknown[] }).comments).toHaveLength(1);
+    expect((await read(`/polls/${P}/comments/me`)).status).toBe(404);
+    expect((await read(`/polls/${P}/comment`, { method: "PUT" })).status).toBe(404);
   });
 });
