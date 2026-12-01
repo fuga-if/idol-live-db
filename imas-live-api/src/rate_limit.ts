@@ -70,6 +70,8 @@ const LIMITS = {
   play_batch: 30,
   // article: 記事 (用語辞典) の保存・戻し。書きながら保存し直す分を見て 1 日 60 回。
   article: 60,
+  // article_draft: 記事の下書きの自動保存。書いている間に何度も送るので広く取る。
+  article_draft: 2000,
 } as const satisfies Record<string, number>;
 
 /** 日次枠の種類。LIMITS に無い名前は型で弾く (知らない名前に黙って既定値を当てない)。 */

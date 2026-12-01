@@ -43,3 +43,16 @@ CREATE TABLE IF NOT EXISTS articles (
   PRIMARY KEY (target_type, target_id)
 );
 CREATE INDEX IF NOT EXISTS idx_articles_type ON articles (target_type, target_id);
+
+-- 下書き。書いている人だけが読める (公開するまで他の人には見えない)。1 人 1 対象に 1 つ。
+-- 途中のものなので本文は確かめない (大きさだけ)。公開 (版を積んだ) か戻したときに消える。
+-- base_revision_id は書き始めたときの今の版 (公開のときの同時編集の確かめにそのまま使う)。
+CREATE TABLE IF NOT EXISTS article_drafts (
+  user_id TEXT NOT NULL,
+  target_type TEXT NOT NULL,
+  target_id TEXT NOT NULL,
+  markdown TEXT NOT NULL,
+  base_revision_id INTEGER,
+  updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (user_id, target_type, target_id)
+);

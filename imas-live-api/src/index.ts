@@ -217,6 +217,10 @@ async function handleRoot(ctx: RouteContext): Promise<Response | null> {
       "GET /articles/:type/:id/revisions/:rev",
       "PUT /articles/:type/:id",
       "POST /articles/:type/:id/revert",
+      "GET /articles/:type/:id/draft",
+      "PUT /articles/:type/:id/draft",
+      "DELETE /articles/:type/:id/draft",
+      "GET /me/article-drafts",
       "PUT /admin/article-revisions/:rev",
       "POST /admin/articles/seed",
       // 曲詳細の集計束ね (tags + similar + penlight、認証時のみ lyrics も同梱)。

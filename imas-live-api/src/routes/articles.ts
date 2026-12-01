@@ -11,6 +11,8 @@
 //   GET  /articles/:type/:id/revisions/:rev            ある版の本文 (違いを見る用。伏せた版は 410)
 //   PUT  /articles/:type/:id                           書き換える (要ログイン・article 枠)
 //   POST /articles/:type/:id/revert                    前の版に戻す (要ログイン・article 枠)
+//   GET/PUT/DELETE /articles/:type/:id/draft          自分の下書き (要ログイン。公開するまで本人だけ)
+//   GET  /me/article-drafts                            自分の下書きの一覧
 //   PUT  /admin/article-revisions/:rev                 版を伏せる / 戻す { hidden } (モデレーター)
 //   POST /admin/articles/seed                          AI の最初の記事を入れる (モデレーター。記事の無い対象だけ)
 //
@@ -46,6 +48,9 @@ const MAX_SOURCE_BYTES = 200_000;
 export const AI_EDITOR = "ai:initial";
 const PUBLIC_CACHE = { "Cache-Control": "public, max-age=300" };
 const HISTORY_CACHE = { "Cache-Control": "public, max-age=60" };
+const PRIVATE = { "Cache-Control": "private, no-store" };
+/** 1 人が持てる下書きの数。 */
+export const MAX_DRAFTS = 100;
 
 const chars = (s: string) => [...s].length;
 const hasControl = (s: string) => /[\u0000-\u001f\u007f]/.test(s);
@@ -166,6 +171,13 @@ type WriteInput = {
   baseRevisionId: number | null;
 };
 
+/** 公開 (または変わらなかった保存・戻し) のあと、その人のこの対象の下書きを消す。 */
+async function dropDraft(ctx: RouteContext, uid: string, type: string, id: string): Promise<void> {
+  await ctx.env.DB.prepare("DELETE FROM article_drafts WHERE user_id = ? AND target_type = ? AND target_id = ?")
+    .bind(uid, type, id)
+    .run();
+}
+
 /**
  * 版を 1 つ積む。今の版が baseRevisionId のときだけ積み、違えば conflict。
  * 本文が今の版と同じなら何も積まない (unchanged)。
@@ -259,7 +271,31 @@ export async function handleArticles(ctx: RouteContext): Promise<Response | null
   if (hide && request.method === "PUT") return hideRevision(ctx, Number(hide[1]));
   if (path === "/admin/articles/seed" && request.method === "POST") return seed(ctx);
 
-  const m = path.match(/^\/articles\/([^/]+)\/([^/]+)(?:\/(history|revert|revisions\/(\d+)))?$/);
+  if (path === "/me/article-drafts" && request.method === "GET") {
+    const user = await getAuthUser(request, env);
+    if (!user) return error("Unauthorized", 401);
+    const { results } = await env.DB.prepare(
+      `SELECT target_type, target_id, substr(markdown, 1, 200) AS head, base_revision_id, updated_at
+         FROM article_drafts WHERE user_id = ? ORDER BY updated_at DESC LIMIT ?`
+    ).bind(user.uid, MAX_DRAFTS).all<{
+      target_type: string; target_id: string; head: string; base_revision_id: number | null; updated_at: string;
+    }>();
+    return json(
+      {
+        drafts: (results ?? []).map((r) => ({
+          targetType: r.target_type,
+          targetId: r.target_id,
+          head: r.head,
+          baseRevisionId: r.base_revision_id,
+          updatedAt: r.updated_at,
+        })),
+      },
+      200,
+      PRIVATE
+    );
+  }
+
+  const m = path.match(/^\/articles\/([^/]+)\/([^/]+)(?:\/(history|revert|draft|revisions\/(\d+)))?$/);
   if (!m) return null;
   const type = m[1];
   if (!isTargetType(type)) return error("type is invalid");
@@ -333,9 +369,13 @@ export async function handleArticles(ctx: RouteContext): Promise<Response | null
     const result = await writeRevision(ctx, {
       type, id, body, summary, editor: uid, isAi: false, revertedFrom: null, baseRevisionId: base,
     });
+    // 409 のときは下書きを残す (読み直した今の版と見比べて書き直すため)。
     if (result === "conflict") return conflictResponse(ctx, type, id);
+    await dropDraft(ctx, uid, type, id);
     return saved(ctx, type, id, result === "written" ? 201 : 200);
   }
+
+  if (sub === "draft") return handleDraft(ctx, type, id);
 
   if (sub === "revert" && request.method === "POST") {
     const uid = await requireWriter(ctx);
@@ -358,6 +398,7 @@ export async function handleArticles(ctx: RouteContext): Promise<Response | null
       revertedFrom: revisionId, baseRevisionId: base,
     });
     if (result === "conflict") return conflictResponse(ctx, type, id);
+    await dropDraft(ctx, uid, type, id);
     return saved(ctx, type, id, result === "written" ? 201 : 200);
   }
 
@@ -426,4 +467,65 @@ async function seed(ctx: RouteContext): Promise<Response> {
     (result === "written" ? inserted : skipped).push(id);
   }
   return ctx.json({ inserted, skipped });
+}
+
+/**
+ * GET/PUT/DELETE /articles/:type/:id/draft — 自分の下書き。
+ * PUT { markdown, baseRevisionId } は途中の本文なので書き方を確かめない (大きさだけ)。
+ * 1 人 MAX_DRAFTS まで (新しく作るときだけ数える)。
+ */
+async function handleDraft(ctx: RouteContext, type: ArticleTargetType, id: string): Promise<Response | null> {
+  const { request, env, json, error } = ctx;
+  const user = await getAuthUser(request, env);
+  if (!user) return error("Unauthorized", 401);
+  const key = [user.uid, type, id] as const;
+  const where = "user_id = ? AND target_type = ? AND target_id = ?";
+
+  if (request.method === "GET") {
+    const row = await env.DB.prepare(
+      `SELECT markdown, base_revision_id, updated_at FROM article_drafts WHERE ${where}`
+    ).bind(...key).first<{ markdown: string; base_revision_id: number | null; updated_at: string }>();
+    return json(
+      { draft: row ? { markdown: row.markdown, baseRevisionId: row.base_revision_id, updatedAt: row.updated_at } : null },
+      200,
+      PRIVATE
+    );
+  }
+
+  if (request.method === "DELETE") {
+    await dropDraft(ctx, user.uid, type, id);
+    return json({ ok: true }, 200, PRIVATE);
+  }
+
+  if (request.method !== "PUT") return null;
+  const [inactive, rl] = await Promise.all([
+    requireActiveUser(ctx, user),
+    checkRateLimit(env.DB, user.uid, "article_draft"),
+  ]);
+  if (inactive) return inactive;
+  if (!rl.allowed) return ctx.rateLimitResponse(rl.used, rl.limit, rl.reset_at);
+  const target = await checkTarget(ctx, type, id);
+  if (target) return target;
+  const input = await readJsonBody(ctx);
+  if (input instanceof Response) return input;
+  if (typeof input.markdown !== "string") return error("markdown must be a string");
+  if (new TextEncoder().encode(input.markdown).length > MAX_SOURCE_BYTES) return error("body is too long");
+  const base = parseBase(input.baseRevisionId);
+  if (base instanceof Error) return error(base.message);
+
+  const exists = await env.DB.prepare(`SELECT 1 FROM article_drafts WHERE ${where}`).bind(...key).first();
+  if (!exists) {
+    const count = await env.DB.prepare("SELECT COUNT(*) AS n FROM article_drafts WHERE user_id = ?")
+      .bind(user.uid)
+      .first<{ n: number }>();
+    if ((count?.n ?? 0) >= MAX_DRAFTS) return error(`drafts must be ${MAX_DRAFTS} or less`);
+  }
+  const saved = await env.DB.prepare(
+    `INSERT INTO article_drafts (user_id, target_type, target_id, markdown, base_revision_id, updated_at)
+     VALUES (?, ?, ?, ?, ?, datetime('now'))
+     ON CONFLICT (user_id, target_type, target_id) DO UPDATE SET
+       markdown = excluded.markdown, base_revision_id = excluded.base_revision_id, updated_at = excluded.updated_at
+     RETURNING updated_at`
+  ).bind(...key, input.markdown, base).first<{ updated_at: string }>();
+  return json({ draft: { markdown: input.markdown, baseRevisionId: base, updatedAt: saved!.updated_at } }, 200, PRIVATE);
 }

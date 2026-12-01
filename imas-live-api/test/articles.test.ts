@@ -127,6 +127,43 @@ describe("記事", () => {
   });
 });
 
+describe("下書き", () => {
+  async function draft(uid: string, method: string, body?: unknown) {
+    return callJson(method, `/articles/song_tag/${TAG}/draft`, { headers: await bearer(uid), body });
+  }
+
+  it("書きかけは本人だけが読め、確かめずに預かる。公開すると消える", async () => {
+    const saved = await draft(A, "PUT", { markdown: "# 途中 ![まだ](x)", baseRevisionId: null });
+    expect(saved.status).toBe(200);
+    expect(saved.res.headers.get("Cache-Control")).toBe("private, no-store");
+    expect((await draft(A, "GET")).body.draft).toMatchObject({ markdown: "# 途中 ![まだ](x)", baseRevisionId: null });
+    expect((await draft(B, "GET")).body.draft).toBeNull();
+    expect((await callJson("GET", `/articles/song_tag/${TAG}/draft`)).status).toBe(401);
+
+    const mine = await callJson("GET", "/me/article-drafts", { headers: await bearer(A) });
+    expect(mine.body.drafts).toEqual([expect.objectContaining({ targetType: "song_tag", targetId: TAG, head: "# 途中 ![まだ](x)" })]);
+    // 記事にはまだ何も出ない。
+    expect((await callJson("GET", fresh(`/articles/song_tag/${TAG}`))).body.article).toBeNull();
+
+    expect((await put(A, para("公開した"), null)).status).toBe(201);
+    expect((await draft(A, "GET")).body.draft).toBeNull();
+  });
+
+  it("409 のときは下書きを残す。消すこともできる", async () => {
+    const first = await put(B, para("先に公開"), null);
+    await draft(A, "PUT", { markdown: "後から", baseRevisionId: null });
+    expect((await put(A, para("後から"), null)).status).toBe(409);
+    expect((await draft(A, "GET")).body.draft.markdown).toBe("後から");
+    expect((await draft(A, "DELETE")).status).toBe(200);
+    expect((await draft(A, "GET")).body.draft).toBeNull();
+    expect(first.status).toBe(201);
+  });
+
+  it("BAN は書けない", async () => {
+    expect((await draft(BANNED, "PUT", { markdown: "x" })).status).toBe(403);
+  });
+});
+
 describe("本文の確かめ (imas-article の wasm)", () => {
   it("決まった形にそろえ、頭の文と文字数を返す", () => {
     expect(checkArticleMarkdown("## 概要  \r\n\r\n\r\nUO と[コール曲](song_tag:call)\n")).toEqual({
