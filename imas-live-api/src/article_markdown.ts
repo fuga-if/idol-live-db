@@ -20,7 +20,7 @@ function wasm(): Exports {
 }
 
 export type ArticleCheck =
-  | { ok: true; markdown: string; preview: string | null; charCount: number }
+  | { ok: true; markdown: string; preview: string | null; charCount: number; links: { kind: string; id: string }[] }
   | { ok: false; error: string; line: number };
 
 /** 本文を確かめ、保存する決まった形 (markdown)・頭の文・文字数を返す。断るなら理由と行。 */

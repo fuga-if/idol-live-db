@@ -11,6 +11,7 @@
 //   GET  /articles/:type/:id/revisions/:rev            ある版の本文 (違いを見る用。伏せた版は 410)
 //   PUT  /articles/:type/:id                           書き換える (要ログイン・article 枠)
 //   POST /articles/:type/:id/revert                    前の版に戻す (要ログイン・article 枠)
+//   GET  /articles/:type/:id/links                     つながっている記事 (ここへのリンク・同じ先へのリンク)
 //   GET/PUT/DELETE /articles/:type/:id/draft          自分の下書き (要ログイン。公開するまで本人だけ)
 //   GET  /me/article-drafts                            自分の下書きの一覧
 //   PUT  /admin/article-revisions/:rev                 版を伏せる / 戻す { hidden } (モデレーター)
@@ -55,7 +56,7 @@ export const MAX_DRAFTS = 100;
 const chars = (s: string) => [...s].length;
 const hasControl = (s: string) => /[\u0000-\u001f\u007f]/.test(s);
 
-type CheckedBody = { markdown: string; preview: string | null; charCount: number };
+type CheckedBody = { markdown: string; preview: string | null; charCount: number; links: { kind: string; id: string }[] };
 
 /** 本文 (Markdown の文字列) を確かめて、保存する決まった形にする。断るなら理由の文。 */
 function checkBody(raw: unknown): CheckedBody | string {
@@ -153,7 +154,7 @@ function recomputeArticle(db: D1Database, type: string, id: string): D1PreparedS
 /** 記事・版の一覧・対象の一覧のエッジキャッシュを捨てる (この PoP の分だけ。他は max-age で切れる)。 */
 function purge(ctx: RouteContext, type: string, id: string) {
   const base = `/articles/${encodeURIComponent(type)}/${encodeURIComponent(id)}`;
-  for (const p of [base, `${base}/history`, `/articles?type=${encodeURIComponent(type)}`]) {
+  for (const p of [base, `${base}/history`, `${base}/links`, `/articles?type=${encodeURIComponent(type)}`]) {
     const url = new URL(p, ctx.url);
     ctx.waitUntil?.(caches.default.delete(new Request(url.toString(), { method: "GET" })));
   }
@@ -170,6 +171,25 @@ type WriteInput = {
   /** 前に読んだ今の版。null は「記事がまだ無い」と読んだ。 */
   baseRevisionId: number | null;
 };
+
+/**
+ * つながり (page_refs) のこの記事の行を、今の版の本文のリンクで差し替える。ノートと同じ表で、
+ * from_kind は記事の種類 (song_tag 等)、from_id は対象の id。今の版が無ければ行を消すだけ。
+ * 版を積んだ後と、伏せた・戻した後に呼ぶ (今の版が変わるのはこの 2 つだけ)。
+ */
+async function syncRefs(ctx: RouteContext, type: string, id: string): Promise<void> {
+  const db = ctx.env.DB;
+  const current = await readCurrent(ctx, type, id);
+  const checked = current ? checkArticleMarkdown(current.body_md) : null;
+  const links = checked?.ok ? checked.links : [];
+  await db.batch([
+    db.prepare("DELETE FROM page_refs WHERE from_kind = ? AND from_id = ?").bind(type, id),
+    ...links.map((l) =>
+      db.prepare("INSERT OR IGNORE INTO page_refs (from_kind, from_id, ref_kind, ref_id) VALUES (?, ?, ?, ?)")
+        .bind(type, id, l.kind, l.id)
+    ),
+  ]);
+}
 
 /** 公開 (または変わらなかった保存・戻し) のあと、その人のこの対象の下書きを消す。 */
 async function dropDraft(ctx: RouteContext, uid: string, type: string, id: string): Promise<void> {
@@ -203,6 +223,7 @@ async function writeRevision(ctx: RouteContext, input: WriteInput): Promise<"wri
     recomputeArticle(db, input.type, input.id),
   ]);
   if (!inserted.meta.changes) return "conflict";
+  await syncRefs(ctx, input.type, input.id);
   purge(ctx, input.type, input.id);
   return "written";
 }
@@ -295,7 +316,7 @@ export async function handleArticles(ctx: RouteContext): Promise<Response | null
     );
   }
 
-  const m = path.match(/^\/articles\/([^/]+)\/([^/]+)(?:\/(history|revert|draft|revisions\/(\d+)))?$/);
+  const m = path.match(/^\/articles\/([^/]+)\/([^/]+)(?:\/(history|revert|draft|links|revisions\/(\d+)))?$/);
   if (!m) return null;
   const type = m[1];
   if (!isTargetType(type)) return error("type is invalid");
@@ -376,6 +397,7 @@ export async function handleArticles(ctx: RouteContext): Promise<Response | null
   }
 
   if (sub === "draft") return handleDraft(ctx, type, id);
+  if (sub === "links" && request.method === "GET") return links(ctx, type, id);
 
   if (sub === "revert" && request.method === "POST") {
     const uid = await requireWriter(ctx);
@@ -427,6 +449,7 @@ async function hideRevision(ctx: RouteContext, revId: number): Promise<Response>
     db.prepare("UPDATE article_revisions SET hidden = ? WHERE id = ?").bind(input.hidden ? 1 : 0, revId),
     recomputeArticle(db, rev.target_type, rev.target_id),
   ]);
+  await syncRefs(ctx, rev.target_type, rev.target_id);
   purge(ctx, rev.target_type, rev.target_id);
   return saved(ctx, rev.target_type, rev.target_id, 200);
 }
@@ -528,4 +551,48 @@ async function handleDraft(ctx: RouteContext, type: ArticleTargetType, id: strin
      RETURNING updated_at`
   ).bind(...key, input.markdown, base).first<{ updated_at: string }>();
   return json({ draft: { markdown: input.markdown, baseRevisionId: base, updatedAt: saved!.updated_at } }, 200, PRIVATE);
+}
+
+/** つながりの一覧に載せる数の上限 (それぞれ)。 */
+const MAX_LINKED = 50;
+
+/**
+ * GET /articles/:type/:id/links — この対象とつながっている記事 (Scrapbox の考え方。階層は持たない)。
+ *   linkedFrom: この対象へリンクしている記事
+ *   related:    この記事がリンクしている先へ、同じくリンクしている記事 (2 ホップ。共有数の多い順)
+ * ノートは /notes/refs/:kind/:id が同じ表 (page_refs) から返すので、ここには含めない。
+ * 記事が無い対象 (まだ書かれていない言葉) でも linkedFrom は返る。
+ */
+async function links(ctx: RouteContext, type: string, id: string): Promise<Response> {
+  const db = ctx.env.DB;
+  const kinds = ARTICLE_TARGET_TYPES.map(() => "?").join(",");
+  const [from, related] = await db.batch<{ from_kind: string; from_id: string; preview: string | null; shared?: number }>([
+    db.prepare(
+      `SELECT r.from_kind, r.from_id, a.preview FROM page_refs r
+         JOIN articles a ON a.target_type = r.from_kind AND a.target_id = r.from_id AND a.current_revision_id IS NOT NULL
+        WHERE r.ref_kind = ? AND r.ref_id = ? AND r.from_kind IN (${kinds})
+        ORDER BY a.updated_at DESC LIMIT ?`
+    ).bind(type, id, ...ARTICLE_TARGET_TYPES, MAX_LINKED),
+    db.prepare(
+      `SELECT o.from_kind, o.from_id, a.preview, COUNT(*) AS shared
+         FROM page_refs mine
+         JOIN page_refs o ON o.ref_kind = mine.ref_kind AND o.ref_id = mine.ref_id
+         JOIN articles a ON a.target_type = o.from_kind AND a.target_id = o.from_id AND a.current_revision_id IS NOT NULL
+        WHERE mine.from_kind = ? AND mine.from_id = ? AND o.from_kind IN (${kinds})
+          AND NOT (o.from_kind = ? AND o.from_id = ?)
+        GROUP BY o.from_kind, o.from_id
+        ORDER BY shared DESC, a.updated_at DESC LIMIT ?`
+    ).bind(type, id, ...ARTICLE_TARGET_TYPES, type, id, MAX_LINKED),
+  ]);
+  const present = (r: { from_kind: string; from_id: string; preview: string | null; shared?: number }) => ({
+    targetType: r.from_kind,
+    targetId: r.from_id,
+    preview: r.preview,
+    ...(r.shared !== undefined ? { shared: r.shared } : {}),
+  });
+  return ctx.json(
+    { linkedFrom: (from.results ?? []).map(present), related: (related.results ?? []).map(present) },
+    200,
+    PUBLIC_CACHE
+  );
 }
