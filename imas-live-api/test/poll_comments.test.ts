@@ -204,6 +204,10 @@ describe("Web の Worker からの読み取り", () => {
     const list = await read(fresh(`/polls/${P}/comments`));
     expect(list.status).toBe(200);
     expect(((await list.json()) as { comments: unknown[] }).comments).toHaveLength(1);
+    // 通報で隠したものは、本文を渡さない。
+    await exec("UPDATE poll_comments SET status = 'hidden' WHERE author_id = ?", A);
+    const hidden = (await (await read(fresh(`/polls/${P}/comments`))).json()) as { comments: { body: string; status: string }[] };
+    expect(hidden.comments[0]).toMatchObject({ status: "hidden", body: "" });
     expect((await read(`/polls/${P}/comments/me`)).status).toBe(404);
     expect((await read(`/polls/${P}/comment`, { method: "PUT" })).status).toBe(404);
   });

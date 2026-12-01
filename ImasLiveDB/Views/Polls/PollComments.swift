@@ -98,15 +98,17 @@ struct PollCommentsSection: View {
     var body: some View {
         let view = vm.section(limit: PollCommentsViewModel.limits.previewCount, signedIn: signedIn, votedNames: votedNames)
         Section {
-            ImasCommentEntry(text: view.entry.text, isEnabled: view.entry.kind != .disabled,
-                             systemImage: view.entry.kind == .signIn ? "person.crop.circle" : "pencil") {
-                switch view.entry.kind {
-                case .signIn: onSignIn()
-                case .write, .edit: vm.startCompose()
-                case .disabled: break
+            if vm.didLoad {
+                ImasCommentEntry(text: view.entry.text, isEnabled: view.entry.kind != .disabled,
+                                 systemImage: view.entry.kind == .signIn ? "person.crop.circle" : "pencil") {
+                    switch view.entry.kind {
+                    case .signIn: onSignIn()
+                    case .write, .edit: vm.startCompose()
+                    case .disabled: break
+                    }
                 }
+                .imasCommentSegment(isFirst: true, isLast: true)
             }
-            .imasCommentSegment(isFirst: true, isLast: true)
             if view.isEmpty, vm.didLoad {
                 ImasNote(commentTexts.emptyMessage).pollCommentNoteRow()
             }
@@ -168,7 +170,6 @@ struct PollCommentsListView: View {
         .imasList()
         .navigationTitle("\(commentTexts.sectionTitle) \(view.countLabel)")
         .navigationBarTitleDisplayMode(.inline)
-        .task { await vm.load(signedIn: signedIn) }
         .refreshable { await vm.load(signedIn: signedIn) }
         .pollCommentActions(vm: vm, entity: entity, signedIn: signedIn)
         .trackScreen("poll_comments")
@@ -297,6 +298,7 @@ struct PollCommentReportSheet: View {
             .navigationTitle(commentTexts.reportTitle)
             .navigationBarTitleDisplayMode(.inline)
             .imasSheetToolbar(.read(onClose: { dismiss() }))
+            .imasErrorAlert("通報できませんでした", message: Binding(get: { vm.errorMessage }, set: { vm.errorMessage = $0 }))
         }
         .presentationDetents([.medium, .large])
     }

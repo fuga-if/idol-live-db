@@ -315,11 +315,19 @@ pub fn poll_comment_request(op: &PollCommentOp) -> PollCommentRequest {
     };
     match op {
         PollCommentOp::List { poll_id, sort, offset, limit } => PollCommentRequest {
-            query: vec![
-                PollCommentQuery { name: "sort".into(), value: sort.wire().into() },
-                PollCommentQuery { name: "offset".into(), value: offset.to_string() },
-                PollCommentQuery { name: "limit".into(), value: (*limit).clamp(1, 50).to_string() },
-            ],
+            // 既定の値 (先頭・既定の件数) は付けない。サーバーが書いたあとに捨てるエッジキャッシュの鍵
+            // (`?sort=popular` / `?sort=latest`) と同じ URL にするため。
+            query: {
+                let mut q = vec![PollCommentQuery { name: "sort".into(), value: sort.wire().into() }];
+                if *offset > 0 {
+                    q.push(PollCommentQuery { name: "offset".into(), value: offset.to_string() });
+                }
+                let limit = (*limit).clamp(1, 50);
+                if limit != POLL_COMMENT_PAGE_SIZE {
+                    q.push(PollCommentQuery { name: "limit".into(), value: limit.to_string() });
+                }
+                q
+            },
             ..req("GET", format!("/polls/{}/comments", seg(poll_id)), None, false)
         },
         PollCommentOp::Mine { poll_id } => req("GET", format!("/polls/{}/comments/me", seg(poll_id)), None, true),
@@ -661,11 +669,13 @@ pub fn poll_comment_draft(body: &str, rejection: Option<&PollCommentRejection>) 
                 }
             }
             PollCommentRejectKind::Link | PollCommentRejectKind::Contact => {
+                // 下線は目安 (サーバーと同じ形を探す)。止めるのは本文が断られたときのままの間だけ
+                // (目安が外れて、直したのに押せないことを起こさない)。
                 highlights = find_contacts(body, r.kind);
                 if !highlights.is_empty() || unchanged {
-                    blocked = true;
                     message = Some(r.message.clone());
                 }
+                blocked = unchanged;
             }
             PollCommentRejectKind::Blocked => {
                 blocked = true;
@@ -725,40 +735,111 @@ fn find_all(body: &str, word: &str) -> Vec<PollCommentRange> {
     out
 }
 
-fn is_digit(c: char) -> bool {
-    c.is_ascii_digit() || ('０'..='９').contains(&c)
+/// 全角の英数・記号を半角に寄せる (1 字は 1 字のまま。位置を保つため)。サーバーは NFKC で揃えてから見る。
+fn narrow(c: char) -> char {
+    match c as u32 {
+        0xFF01..=0xFF5E => char::from_u32(c as u32 - 0xFEE0).unwrap_or(c),
+        0x3000 => ' ',
+        _ => c,
+    }
+}
+
+/// サーバー (ng_words.ts) が URL とみなす末尾。
+const URL_TLDS: [&str; 12] = ["com", "net", "jp", "org", "io", "me", "ly", "be", "co", "app", "xyz", "info"];
+
+fn is_url_char(c: char) -> bool {
+    c.is_ascii_alphanumeric() || "-._~:/?#[]@!$&'()*+,;=%".contains(c)
 }
 
 /// URL・メール・電話番号らしい所 (下線を引く場所の目安。止めるかの判断はサーバー)。
+/// 形はサーバーの URL_RE / MAIL_RE / PHONE_RE と同じにしてある。位置は Unicode スカラー。
 fn find_contacts(body: &str, kind: PollCommentRejectKind) -> Vec<PollCommentRange> {
+    let cs: Vec<char> = body.chars().map(narrow).collect();
+    let lower: Vec<char> = cs.iter().map(|c| c.to_ascii_lowercase()).collect();
+    let range = |a: usize, b: usize| PollCommentRange { start: a as u32, end: b as u32 };
     let mut out = Vec::new();
-    // 空白で区切った塊ごとに見る。
-    let mut start: Option<usize> = None;
-    let push_token = |from: usize, to: usize, out: &mut Vec<PollCommentRange>| {
-        let t = &body[from..to];
-        let lower = t.to_lowercase();
-        let is_url = lower.contains("://") || lower.starts_with("www.") || lower.contains(".com") || lower.contains(".jp");
-        let is_mail = t.contains('@') || t.contains('＠');
-        let digits = t.chars().filter(|c| is_digit(*c)).count();
-        let hit = match kind {
-            PollCommentRejectKind::Link => is_url,
-            _ => is_mail || digits >= 10,
-        };
-        if hit {
-            out.push(PollCommentRange { start: scalar_index(body, from), end: scalar_index(body, to) });
-        }
-    };
-    for (i, c) in body.char_indices() {
-        if c.is_whitespace() {
-            if let Some(s) = start.take() {
-                push_token(s, i, &mut out);
+    match kind {
+        PollCommentRejectKind::Link => {
+            // 英数と記号の続く塊ごとに、http(s):// ・ www. ・ 「名前.末尾」を探す。
+            let mut i = 0;
+            while i < cs.len() {
+                if !is_url_char(cs[i]) {
+                    i += 1;
+                    continue;
+                }
+                let start = i;
+                while i < cs.len() && is_url_char(cs[i]) {
+                    i += 1;
+                }
+                let run: String = lower[start..i].iter().collect();
+                let hit = run.contains("http://")
+                    || run.contains("https://")
+                    || run.contains("www.")
+                    || run.split(|c: char| !(c.is_ascii_alphanumeric() || c == '-' || c == '.')).any(|part| {
+                        let mut labels = part.split('.');
+                        labels.next().is_some_and(|l| !l.is_empty())
+                            && part.split('.').skip(1).any(|t| URL_TLDS.contains(&t))
+                    });
+                if hit {
+                    out.push(range(start, i));
+                }
             }
-        } else if start.is_none() {
-            start = Some(i);
         }
-    }
-    if let Some(s) = start {
-        push_token(s, body.len(), &mut out);
+        _ => {
+            // メール: 名前@ドメイン.英字2字以上
+            for (at, c) in lower.iter().enumerate() {
+                if *c != '@' {
+                    continue;
+                }
+                let mut a = at;
+                while a > 0 && (lower[a - 1].is_ascii_alphanumeric() || "._%+-".contains(lower[a - 1])) {
+                    a -= 1;
+                }
+                let mut b = at + 1;
+                while b < lower.len() && (lower[b].is_ascii_alphanumeric() || ".-".contains(lower[b])) {
+                    b += 1;
+                }
+                let domain: String = lower[at + 1..b].iter().collect();
+                let domain = domain.trim_end_matches(['.', '-']);
+                let ok = a < at
+                    && domain
+                        .rsplit_once('.')
+                        .is_some_and(|(head, tld)| !head.is_empty() && tld.len() >= 2 && tld.chars().all(|c| c.is_ascii_alphabetic()));
+                if ok {
+                    out.push(range(a, at + 1 + domain.chars().count()));
+                }
+            }
+            // 電話番号: 数字 10〜11 個 (間に空白かハイフンを 1 つまで)
+            let mut i = 0;
+            while i < cs.len() {
+                if !cs[i].is_ascii_digit() {
+                    i += 1;
+                    continue;
+                }
+                let start = i;
+                let mut digits = 0;
+                let mut end = i;
+                let mut j = i;
+                while j < cs.len() && digits < 11 {
+                    if cs[j].is_ascii_digit() {
+                        digits += 1;
+                        j += 1;
+                        end = j;
+                    } else if (cs[j] == ' ' || cs[j] == '-') && j + 1 < cs.len() && cs[j + 1].is_ascii_digit() {
+                        j += 1;
+                    } else {
+                        break;
+                    }
+                }
+                if digits >= 10 {
+                    out.push(range(start, end));
+                    i = end;
+                } else {
+                    i = j.max(i + 1);
+                }
+            }
+            out.sort_by_key(|r| r.start);
+        }
     }
     out
 }
@@ -901,12 +982,12 @@ pub fn poll_comment_section(input: &PollCommentSectionInput) -> PollCommentSecti
             kind,
             is_mine,
             liked: liked.contains(c.id.as_str()),
-            can_like: published && !is_mine && input.signed_in && kind == PollCommentRowKind::Comment,
+            can_like: published && !is_mine && input.signed_in && mine.is_some() && kind == PollCommentRowKind::Comment,
             time_label,
             badge,
             collapsed_text: texts_collapsed.0,
             collapsed_action: texts_collapsed.1,
-            hidden_by_author: kind == PollCommentRowKind::HiddenByMe && !hidden_ids.contains(c.id.as_str()) && by_author,
+            hidden_by_author: kind == PollCommentRowKind::HiddenByMe && by_author,
             can_hide: !is_mine && kind == PollCommentRowKind::Comment,
             can_report: !is_mine && input.signed_in && kind != PollCommentRowKind::HiddenByMe,
             // 運営に隠されたものは本人も直せない。
@@ -955,8 +1036,8 @@ fn entry_for(input: &PollCommentSectionInput, my_comment: Option<&PollComment>) 
         return PollCommentEntry { kind: PollCommentEntryKind::SignIn, text: "サインインするとひとことを書けます".into() };
     }
     let Some(mine) = input.mine.as_ref() else {
-        // 自分の分をまだ読めていない。
-        return disabled("投票するとひとことを書けます".into());
+        // サインインしているのに自分の分を読めなかった (通信の失敗)。
+        return disabled("ひとことの状態を読み込めませんでした。引っぱって読み直してください".into());
     };
     if let Some(c) = my_comment {
         if c.status != PollCommentStatus::Hidden && mine.gate != PollCommentGate::Closed {
@@ -1112,6 +1193,20 @@ mod tests {
         let r = poll_comment_rejection(422, r#"{"code":"contact","word":"電話番号"}"#, "090-1234-5678");
         assert_eq!(r.message, "「電話番号」は使えません。連絡先は載せられません。");
         assert_eq!(poll_comment_draft("090-1234-5678", Some(&r)).highlights.len(), 1);
+
+        // M@STER は連絡先ではない。番号を消せば送れる。
+        let body = "IDOLM@STER最高 090 1234 5678";
+        let r = poll_comment_rejection(422, r#"{"code":"contact","word":"電話番号"}"#, body);
+        let d = poll_comment_draft(body, Some(&r));
+        assert_eq!(d.highlights, vec![PollCommentRange { start: 13, end: 26 }]);
+        assert!(!d.can_send);
+        let d = poll_comment_draft("IDOLM@STER最高", Some(&r));
+        assert!(d.can_send && d.highlights.is_empty() && d.message.is_none());
+        // メールと、サーバーが見る末尾の URL。全角でも当たる。
+        let r = poll_comment_rejection(422, r#"{"code":"contact","word":"メールアドレス"}"#, "");
+        assert_eq!(poll_comment_draft("連絡は ａｂｃ＠ｅｘａｍｐｌｅ．ｃｏｍ へ", Some(&r)).highlights, vec![PollCommentRange { start: 4, end: 19 }]);
+        let r = poll_comment_rejection(422, r#"{"code":"link","word":"URL"}"#, "");
+        assert_eq!(poll_comment_draft("詳しくはfoo.netで", Some(&r)).highlights, vec![PollCommentRange { start: 4, end: 11 }]);
     }
 
     #[test]
@@ -1177,7 +1272,16 @@ mod tests {
         });
         assert_eq!((r.method.as_str(), r.path.as_str(), r.authorized), ("GET", "/polls/p%201/comments", false));
         assert_eq!(r.query[0].value, "latest");
+        assert_eq!(r.query[1].value, "20");
         assert_eq!(r.query[2].value, "50");
+        // 先頭・既定の件数は付けない (サーバーが捨てるキャッシュの鍵と同じ URL)。
+        let r = poll_comment_request(&PollCommentOp::List {
+            poll_id: "p1".into(),
+            sort: PollCommentSort::Popular,
+            offset: 0,
+            limit: POLL_COMMENT_PAGE_SIZE,
+        });
+        assert_eq!(r.query.len(), 1);
         let r = poll_comment_request(&PollCommentOp::Write {
             poll_id: "p1".into(),
             entity_id: Some("s1".into()),

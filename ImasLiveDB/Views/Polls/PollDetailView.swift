@@ -155,6 +155,10 @@ struct PollDetailView: View {
             }
         }
         .pollCommentActions(vm: comments, entity: commentEntity, signedIn: isSignedIn)
+        // 一覧で書いた・消した・隠したものを、詳細の区画にも出す (一覧は別に読んでいる)。
+        .onChange(of: showsAllComments) { _, showing in
+            if !showing { Task { await comments.load(signedIn: isSignedIn) } }
+        }
         .navigationDestination(isPresented: $showsAllComments) {
             PollCommentsListView(pollId: vm.pollId, signedIn: isSignedIn, votedNames: commentVotedNames,
                                  entity: commentEntity, onSignIn: { showLogin = true }, api: comments.api)
@@ -221,7 +225,11 @@ struct PollDetailView: View {
                                 onSignIn: { showLogin = true }, onSeeAll: { showsAllComments = true })
         }
         .imasList()
-        .refreshable { await loadDetail() }
+        .refreshable {
+            async let detail: Void = loadDetail()
+            async let comment: Void = comments.load(signedIn: isSignedIn)
+            _ = await (detail, comment)
+        }
     }
 
     // MARK: - Header

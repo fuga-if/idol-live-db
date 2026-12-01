@@ -55,26 +55,38 @@ final class PollCommentsViewModel {
 
     // MARK: - 読む
 
+    /// 読み込みの世代。並びを素早く替えたとき、遅れて返った古い読み込みを捨てる。
+    private var generation = 0
+
     func load(signedIn: Bool) async {
         hides = hideStore.load()
+        generation += 1
+        let mine = generation
         isLoading = true
-        defer { isLoading = false; didLoad = true }
+        defer {
+            if mine == generation {
+                isLoading = false
+                didLoad = true
+            }
+        }
         async let page = fetchPage(offset: 0, limit: Self.limits.pageSize)
         async let me = signedIn ? fetchMine() : nil
         let (p, m) = await (page, me)
+        guard mine == generation else { return }
         if let p {
             comments = p.comments
             total = p.total
             nextOffset = p.nextOffset
         }
-        mine = m
+        self.mine = m
     }
 
     func loadMore() async {
         guard let offset = nextOffset, !isLoading else { return }
+        let started = generation
         isLoading = true
-        defer { isLoading = false }
-        guard let p = await fetchPage(offset: offset, limit: Self.limits.pageSize) else { return }
+        defer { if started == generation { isLoading = false } }
+        guard let p = await fetchPage(offset: offset, limit: Self.limits.pageSize), started == generation else { return }
         let known = Set(comments.map(\.id))
         comments += p.comments.filter { !known.contains($0.id) }
         total = p.total

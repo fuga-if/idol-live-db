@@ -24,6 +24,7 @@ import { checkRateLimit, type RateLimitAction } from "../rate_limit";
 import { sqliteTimestampToEpochSeconds } from "../time";
 import { checkIsAdmin, upsertUser } from "../users";
 import { parsePositiveInt } from "../validation";
+import { internalReads } from "./app_attest";
 import type { RouteContext } from "./context";
 import { decodePathParam, readJsonBody, requireActiveUser } from "./guards";
 import { ensurePublicId, newId } from "./notes";
@@ -77,10 +78,11 @@ const FROM = "FROM poll_comments c LEFT JOIN users u ON u.id = c.author_id";
  * hidden は本文を返すが、アプリは「隠しています」で畳み、押したときだけ開く。
  * entityId が null = 順位を伏せるお題の開催中 (投票先を伏せる)。
  */
-function present(row: CommentRow, hideEntity: boolean) {
+function present(row: CommentRow, hideEntity: boolean, hideHiddenBody = false) {
   return {
     id: row.id,
-    body: row.body,
+    // Web (WebReader) には通報で隠した本文を渡さない (HTML に出て検索に載るため)。
+    body: hideHiddenBody && row.status === "hidden" ? "" : row.body,
     entityId: hideEntity ? null : row.entity_id,
     author: { name: row.author_name ?? "名無しのP", publicId: row.author_public_id },
     likeCount: row.like_count,
@@ -191,7 +193,7 @@ export async function handlePollComments(ctx: RouteContext): Promise<Response | 
     const rows = results.slice(0, limit);
     return json(
       {
-        comments: rows.map((r) => present(r, hideEntity)),
+        comments: rows.map((r) => present(r, hideEntity, internalReads.has(request))),
         total: counts?.n ?? 0,
         nextOffset: results.length > limit ? offset + limit : null,
       },
