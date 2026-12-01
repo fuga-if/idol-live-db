@@ -212,6 +212,12 @@ import com.fugaif.imaslivedb.ui.designsystem.ImasPass
 import com.fugaif.imaslivedb.ui.designsystem.ImasPassStats
 import com.fugaif.imaslivedb.ui.designsystem.ImasPerforation
 import com.fugaif.imaslivedb.ui.designsystem.ImasPerformer
+import com.fugaif.imaslivedb.ui.designsystem.ImasVoteTray
+import com.fugaif.imaslivedb.ui.designsystem.ImasPairAvatar
+import com.fugaif.imaslivedb.ui.designsystem.ImasFaceMember
+import com.fugaif.imaslivedb.ui.designsystem.ImasSubjectPlate
+import com.fugaif.imaslivedb.ui.designsystem.ImasHeaderMenu
+import com.fugaif.imaslivedb.ui.designsystem.ImasSectionHeader
 import com.fugaif.imaslivedb.ui.designsystem.ImasPodium
 import com.fugaif.imaslivedb.ui.designsystem.ImasPodiumEntry
 import com.fugaif.imaslivedb.ui.designsystem.ImasPoint
@@ -2170,7 +2176,31 @@ private fun LyricSharePage() {
 @Composable
 private fun CommunityPage() {
     var tagColor by remember { mutableStateOf("#FF8C42") }
+    var pollKind by remember { mutableStateOf("すべての種類") }
     CatalogPage {
+        ImasSection("投票券の帯", style = Small, footer = "開催中のお題の下に固定。使った票は点線の空き枠。指定候補のお題・使い切りは「候補を足す」を出さない。") {
+            Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
+                ImasVoteTray(total = 3, used = 1, remainingLabel = "残り 2 票", onAdd = {})
+                ImasVoteTray(total = 3, used = 3, remainingLabel = "投票済み", message = "投票できませんでした")
+            }
+        }
+        ImasSection("ペアの顔・主役の名札", style = Small) {
+            Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(DS.Space.gapLoose), verticalAlignment = Alignment.CenterVertically) {
+                    ImasPairAvatar(ImasFaceMember("咲季", "#E8354B"), ImasFaceMember("手毬", "#3D7BD9"), size = 40.dp)
+                    ImasPairAvatar(ImasFaceMember("咲季", "#E8354B"), ImasFaceMember("手毬", "#3D7BD9"), size = 72.dp)
+                }
+                ImasSubjectPlate(imprint = "主役 · IDOL", name = "花海咲季", onClick = {}) {
+                    ImasAvatar(label = "咲季", seed = "#E8354B", size = 40.dp, reservesPickRing = false)
+                }
+            }
+        }
+        ImasSection("見出しの右のメニュー", style = Small) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f)) { ImasSectionHeader("開催中のお題", style = ImasSectionHeaderStyle.SMALL) }
+                ImasHeaderMenu(listOf("すべての種類", "曲", "ペア"), pollKind, { pollKind = it }, { it })
+            }
+        }
         ImasSection("タグ詳細の頭", style = Small) {
             ImasCard {
                 ImasTagHeaderCard("夏に聴きたい曲", colorHex = "#FF8C42", categoryLabel = "雰囲気", description = "海・花火・浴衣が似合う曲。")
