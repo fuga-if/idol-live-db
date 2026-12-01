@@ -3,7 +3,7 @@ import SwiftUI
 // =============================================================================
 // 今年の P 活動報告 (1 年の記録をめくって見せる物語) の部品。
 //
-// 地は客席の闇 (電光掲示板と同じ暗い板)。最後のまとめだけ明るい紙 (SNS に貼る 1 枚)。
+// 地は客席の闇 (電光掲示板と同じ暗い板)。SNS に貼る画像と「ぜんぶ」は明るい紙。
 // 動きは `animate` が真になったときに 1 回だけ。動きを減らす設定では最後の形をそのまま出す
 // (呼ぶ側が `animate` を真のまま、部品が `accessibilityReduceMotion` を見て動かさない)。
 //
@@ -14,7 +14,8 @@ import SwiftUI
 // ImasYearCalendar         ② 現場カレンダー (現場のあった月に判子)
 // ImasJapanTileMap         ③ 都道府県の升の地図 (行った県が順に灯る)
 // ImasJacketFlip           ④ ジャケットが裏返って出てくる
-// ImasYearSummarySheet     ⑤ まとめの明るい紙 (書き出す画像にもそのまま使う)
+// ImasYearShareTile        ⑤ シェアする画像を選ぶ格子のます (画像そのものは Views/Share/YearReportShareCard)
+// ImasYearLedgerSheet      「〈年〉 年のぜんぶ」の明るい紙 (+ ImasYearLedgerHeading / ImasYearLedgerRow)
 // =============================================================================
 
 enum ImasYearReportStyle {
@@ -282,61 +283,178 @@ struct ImasJacketFlip: View {
     }
 }
 
-/// ⑤ まとめの明るい紙。画面でも書き出しでも同じものを描く (`width` で大きさを決める)。
-struct ImasYearSummarySheet: View {
-    struct Row: Hashable {
-        let label: String
-        let value: String
-        let isNumber: Bool
-    }
-
-    let imprint: String
+/// ⑤ シェアする画像の 1 枚 (選ぶ格子のます)。実寸の画像 (`canvas` の大きさ) を幅に合わせて縮めて見せ、
+/// 右下 (画像の地の暗い所) に選択の印。印を押すと選ぶ / 外す、画像を押すとその 1 枚を大きく開く (1 枚だけ保存・シェア)。
+struct ImasYearShareTile<Card: View>: View {
     let title: String
-    let rows: [Row]
-    let accent: Color
-    var width: CGFloat = 340
+    let isSelected: Bool
+    /// 選べる数に達していて、まだ選んでいない (印を薄くする)。
+    var isSelectable: Bool = true
+    let canvas: CGSize
+    let onToggle: () -> Void
+    let onOpen: () -> Void
+    @ViewBuilder let card: () -> Card
 
-    private var s: CGFloat { width / 340 }
+    var body: some View {
+        Button(action: onOpen) {
+            GeometryReader { geo in
+                card()
+                    .frame(width: canvas.width, height: canvas.height)
+                    .scaleEffect(geo.size.width / canvas.width, anchor: .topLeading)
+            }
+            .aspectRatio(canvas.width / canvas.height, contentMode: .fit)
+            .clipShape(RoundedRectangle(cornerRadius: DS.rSM, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: DS.rSM, style: .continuous)
+                    .strokeBorder(isSelected ? DS.boardInk : DS.boardLine, lineWidth: isSelected ? 2 : 1)
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(title) の画像を開く")
+        .overlay(alignment: .bottomTrailing) {
+            Button(action: onToggle) {
+                ImasSelectionMark(isSelected: isSelected, color: DS.boardInk, size: 24)
+                    .background(DS.board, in: Circle())
+                    .padding(DS.Space.gapTight)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .opacity(isSelectable || isSelected ? 1 : 0.35)
+            .accessibilityLabel(title)
+            .accessibilityValue(isSelected ? "選択中" : "未選択")
+            .accessibilityAddTraits(isSelected ? .isSelected : [])
+        }
+    }
+}
+
+// MARK: - 「〈年〉 年のぜんぶ」
+
+/// 「ぜんぶ」の紙。上にその年のブランドの色の帯、題と下線、その下に節を縦に流す (暗い板の上の明るい紙)。
+struct ImasYearLedgerSheet<Content: View>: View {
+    let imprint: String
+    var name: String? = nil
+    let title: String
+    /// 帯の色 (その年に参加したブランド)。
+    let bandColors: [Color]
+    @ViewBuilder let content: () -> Content
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            accent.frame(height: 8 * s)
-            VStack(alignment: .leading, spacing: 0) {
-                Text(imprint)
-                    .font(.imasMono(10 * s))
-                    .tracking(1.4 * s)
-                    .foregroundStyle(DS.ticketSub)
-                Text(title)
-                    .font(.imasHeading(22 * s, weight: .heavy))
-                    .foregroundStyle(DS.ticketInk)
-                    .padding(.top, 4 * s)
-                    .padding(.bottom, 12 * s)
-                Rectangle().fill(DS.ticketInk).frame(height: 2 * s)
-                ForEach(rows, id: \.self) { row in
-                    HStack(alignment: .firstTextBaseline) {
-                        Text(row.label).font(.imasScaled(13 * s)).foregroundStyle(DS.ticketInk)
-                        Spacer(minLength: 8 * s)
-                        Text(row.value)
-                            .font(row.isNumber ? .imasDisplay(22 * s) : .imasScaled(13 * s, weight: .bold))
-                            .monospacedDigit()
-                            .foregroundStyle(DS.ticketInk)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.6)
-                    }
-                    .padding(.vertical, 8 * s)
-                    .overlay(alignment: .bottom) { Rectangle().fill(DS.ticketDash).frame(height: 1) }
+            HStack(spacing: 0) {
+                if bandColors.isEmpty {
+                    DS.ticketInk
+                } else {
+                    ForEach(Array(bandColors.enumerated()), id: \.offset) { _, c in c }
                 }
-                Spacer(minLength: 12 * s)
-                Text("IDOL LIVE DB")
-                    .font(.imasMono(9 * s))
-                    .tracking(2 * s)
-                    .foregroundStyle(DS.ticketSub)
-                    .frame(maxWidth: .infinity, alignment: .trailing)
             }
-            .padding(18 * s)
+            .frame(height: DS.Space.gap)
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(imprint).font(.imasMono(11)).tracking(2).foregroundStyle(DS.ticketSub)
+                    Spacer(minLength: DS.Space.gap)
+                    if let name {
+                        Text(name).font(.imasCaption2.weight(.semibold)).foregroundStyle(DS.ticketSub).lineLimit(1)
+                    }
+                }
+                Text(title)
+                    .font(.imasHeading(28, weight: .heavy))
+                    .foregroundStyle(DS.ticketInk)
+                    .padding(.top, DS.Space.gap)
+                    .padding(.bottom, DS.Space.gapLoose)
+                Rectangle().fill(DS.ticketInk).frame(height: 2)
+                content()
+            }
+            .padding(.horizontal, DS.Space.card)
+            .padding(.top, DS.Space.card)
+            .padding(.bottom, DS.Space.section)
         }
-        .frame(width: width, height: width * 1.25)
         .background(DS.ticket)
+        .clipShape(RoundedRectangle(cornerRadius: DS.rSM, style: .continuous))
+    }
+}
+
+/// 「ぜんぶ」の節の頭 (「参加した公演 ……… 19 公演」)。節の間は墨の細線で区切る。
+struct ImasYearLedgerHeading: View {
+    let title: String
+    let value: String
+    let unit: String
+    var isFirst: Bool = false
+
+    var body: some View {
+        VStack(spacing: 0) {
+            if !isFirst {
+                Rectangle().fill(DS.ticketInk).frame(height: 1.5).padding(.top, DS.Space.section)
+            }
+            HStack(alignment: .lastTextBaseline) {
+                Text(title).font(.imasHeading(19, weight: .heavy)).foregroundStyle(DS.ticketInk)
+                Spacer(minLength: DS.Space.gap)
+                Text(value).font(.imasDisplay(30, weight: .bold)).monospacedDigit().foregroundStyle(DS.ticketInk)
+                Text(unit).font(.imasCaption).foregroundStyle(DS.ticketSub)
+            }
+            .padding(.top, DS.Space.gapLoose)
+            .padding(.bottom, DS.Space.gap)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// 「ぜんぶ」の 1 行。頭 (順位か日付)・色の棒・アイコン・名前と下の添え (会場)・右の数。名前は省かない。
+struct ImasYearLedgerRow<Icon: View>: View {
+    enum Lead {
+        case rank(Int)
+        case date(String)
+    }
+
+    var lead: Lead? = nil
+    /// 行の色の棒 (ブランド・UO の色)。無ければ出さない。
+    var bar: Color? = nil
+    let title: String
+    /// 名前の右に薄く (会場・都道府県)。
+    var note: String? = nil
+    /// 右の数・金額。
+    var trailing: String? = nil
+    @ViewBuilder var icon: () -> Icon
+
+    var body: some View {
+        HStack(spacing: DS.Space.gap) {
+            switch lead {
+            case .rank(let r):
+                Text("\(r)").font(.imasDisplay(13, weight: .bold)).monospacedDigit().foregroundStyle(DS.ticketSub)
+                    .frame(minWidth: ImasRankNumber.width, alignment: .trailing)
+            case .date(let d):
+                Text(d).font(.imasMono(11)).foregroundStyle(DS.ticketSub)
+            case nil:
+                EmptyView()
+            }
+            if let bar {
+                Rectangle().fill(bar).frame(width: 3, height: 14)
+            }
+            icon()
+            // 「ぜんぶ」なので名前は省かない (折り返す)。添えは名前の下に。
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title).font(.imasSubhead).foregroundStyle(DS.ticketInk)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let note {
+                    Text(note).font(.imasCaption2).foregroundStyle(DS.ticketSub)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            Spacer(minLength: DS.Space.gap)
+            if let trailing {
+                Text(trailing).font(.imasDisplay(15, weight: .bold)).monospacedDigit().foregroundStyle(DS.ticketInk)
+                    .lineLimit(1)
+            }
+        }
+        .padding(.vertical, DS.Space.rowVCompact)
+        .overlay(alignment: .bottom) { Rectangle().fill(DS.ticketDash).frame(height: 0.5) }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+extension ImasYearLedgerRow where Icon == EmptyView {
+    init(lead: Lead? = nil, bar: Color? = nil, title: String, note: String? = nil, trailing: String? = nil) {
+        self.init(lead: lead, bar: bar, title: title, note: note, trailing: trailing) { EmptyView() }
     }
 }
 
