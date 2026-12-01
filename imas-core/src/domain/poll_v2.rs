@@ -408,7 +408,9 @@ struct SegEntryWire {
 #[derive(Deserialize)]
 struct SegWire {
     segment: String,
-    voters: u32,
+    /// 伏せた区分は null (人数から差し引きで割り出されないよう、サーバが出さない)。
+    #[serde(default)]
+    voters: Option<u32>,
     #[serde(default)]
     hidden: bool,
     #[serde(default)]
@@ -558,7 +560,7 @@ pub fn poll_segment_view(
         let sections: Vec<PollSegmentSection> = segs
             .into_iter()
             .map(|s| {
-                let hidden = s.hidden || s.voters < SEGMENT_MIN_VOTERS;
+                let hidden = s.hidden || s.voters.is_none_or(|v| v < SEGMENT_MIN_VOTERS);
                 let rows = if hidden {
                     Vec::new()
                 } else {
@@ -586,7 +588,8 @@ pub fn poll_segment_view(
                 PollSegmentSection {
                     key: s.segment.clone(),
                     title: segment_title(axis, &s.segment, &brands).unwrap_or_default(),
-                    voters_label: format!("{} 人", s.voters),
+                    // 伏せた区分は人数も出さない。
+                    voters_label: s.voters.filter(|_| !hidden).map(|v| format!("{v} 人")).unwrap_or_default(),
                     hidden_note: hidden.then(|| HIDDEN_NOTE.to_string()),
                     rows,
                 }
@@ -914,7 +917,7 @@ mod tests {
             {"segment":"male","voters":88,"hidden":false,"entries":[{"entity_id":"a","vote_count":41}]}]},
           {"axis":"brand","segments":[
             {"segment":"283","voters":40,"hidden":false,"entries":[{"entity_id":"c","vote_count":20},{"entity_id":"a","vote_count":3}]},
-            {"segment":"315","voters":4,"hidden":true,"entries":[]}]},
+            {"segment":"315","voters":null,"hidden":true,"entries":[]}]},
           {"axis":"age","segments":[]}
         ]}"#;
         let names = vec![BrandShortName { brand_id: "283".into(), short_name: "シャニ".into() }];
@@ -935,6 +938,7 @@ mod tests {
         assert_eq!(brand.sections[0].rows.len(), 1);
         assert_eq!(brand.sections[1].title, "315P");
         assert_eq!(brand.sections[1].hidden_note.as_deref(), Some("人数が少ないので出しません"));
+        assert_eq!(brand.sections[1].voters_label, "");
         assert!(brand.sections[1].rows.is_empty());
     }
 
