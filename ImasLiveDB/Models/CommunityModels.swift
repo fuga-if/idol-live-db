@@ -390,26 +390,81 @@ enum CommunityVoteLimit {
     }
 }
 
-enum PollTargetType: String, Codable, Sendable {
+enum PollTargetType: String, Codable, Sendable, CaseIterable {
     case song
     case idol
     case unit
+    /// アイドル 2 人の組 (v2)。entity_id は `a|b` (コアの `pollPairKey`)。
+    case pair
+    /// ライブ (v2)。
+    case event
+    /// 公演 (v2)。
+    case show
+    /// 披露 = 公演 × 曲 (v2)。entity_id は `show_id|song_id` (コアの `pollPerformanceKey`)。
+    case performance
 
-    /// 未知の値が来ても安全に `.song` フォールバック (前方互換)。
-    /// サーバが新ケースを返し始めた瞬間に既存クライアントのデコードが全滅しないようにするため。
+    /// 読み方はコア (`pollTargetFromWire`)。未知の値は `.song` (古い挙動のまま。一覧は `kinds=v2` で呼ぶので
+    /// 新しい種類はここまで来る)。
     init(from decoder: Decoder) throws {
         let raw = try decoder.singleValueContainer().decode(String.self)
-        self = PollTargetType(rawValue: raw) ?? .song
+        self = pollTargetFromWire(wire: raw).map(PollTargetType.init(card:)) ?? .song
     }
 
-    /// UI 表示用の日本語ラベル。
-    var label: String {
-        switch self {
-        case .song: return "曲"
-        case .idol: return "アイドル"
-        case .unit: return "ユニット"
+    init(card: PollCardTarget) {
+        switch card {
+        case .song: self = .song
+        case .idol: self = .idol
+        case .unit: self = .unit
+        case .pair: self = .pair
+        case .event: self = .event
+        case .show: self = .show
+        case .performance: self = .performance
         }
     }
+
+    var cardTarget: PollCardTarget {
+        switch self {
+        case .song: return .song
+        case .idol: return .idol
+        case .unit: return .unit
+        case .pair: return .pair
+        case .event: return .event
+        case .show: return .show
+        case .performance: return .performance
+        }
+    }
+
+    /// 名前・助数詞・印字・API の値 (コアの `pollTargetMeta`)。
+    var meta: PollTargetMeta { pollTargetMeta(target: cardTarget) }
+
+    /// UI 表示用の日本語ラベル。
+    var label: String { meta.label }
+
+    /// 作る画面に並べる順 (コアの `pollTargetsInOrder`)。
+    static var inCreateOrder: [PollTargetType] { pollTargetsInOrder().map(PollTargetType.init(card:)) }
+
+    /// 種類を表す記号 (作る画面の札・主役も 1 位も無い行の顔)。
+    var systemImage: String {
+        switch self {
+        case .song: return "music.note"
+        case .idol: return "person.fill"
+        case .unit: return "person.3.fill"
+        case .pair: return "person.2.fill"
+        case .event: return "ticket.fill"
+        case .show: return "calendar"
+        case .performance: return "music.mic"
+        }
+    }
+}
+
+/// お題の主役 (任意)。値はコアの `PollSubjectKind` と同じ。
+struct PollSubject: Hashable, Sendable {
+    let kind: PollSubjectKind
+    let id: String
+
+    var wire: String { pollSubjectWire(kind: kind) }
+    /// `/polls/subjects` の keys の 1 つ (`idol:ID`)。
+    var queryKey: String { pollSubjectQueryKey(kind: kind, id: id) }
 }
 
 /// 投票候補の絞り込みスコープ。
@@ -454,9 +509,20 @@ struct Poll: Codable, Identifiable, Hashable, Sendable {
     var topVoteCount: Int? = nil
     /// 呼び出した人のお題か (削除の導線を出す判定)。サーバが認証から決める。古いサーバでは nil。
     var isOwnPoll: Bool? = nil
+    /// 主役の種類 ('idol' / 'unit' / 'song' / 'event' / 'show')。古いサーバ・主役なしは nil。
+    var subjectType: String? = nil
+    var subjectId: String? = nil
+    /// 締切まで順位を伏せるお題か。古いサーバでは nil (= 伏せない)。
+    var hideInterim: Bool? = nil
 
     /// nil 時のフォールバックを内包したアクセサ。
     var scope: PollCandidateScope { candidateScope ?? .all }
+
+    /// 主役 (読めない種類は nil)。読み方はコア (`pollSubjectFromWire`)。
+    var subject: PollSubject? {
+        guard let subjectType, let subjectId, let kind = pollSubjectFromWire(wire: subjectType) else { return nil }
+        return PollSubject(kind: kind, id: subjectId)
+    }
 }
 
 struct PollEntry: Codable, Identifiable, Hashable, Sendable {
@@ -470,6 +536,10 @@ struct PollDetail: Codable, Sendable {
     let poll: Poll
     let entries: [PollEntry]
     let myVoteCount: Int
+    /// 開催中に順位を伏せているとき true (サーバが詳細の頭に足す)。票数は全部 0・並びは entity_id 順で来る。
+    var votesHidden: Bool? = nil
+
+    var isVotesHidden: Bool { votesHidden == true }
 }
 
 struct PollVoteResult: Codable, Sendable {

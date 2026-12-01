@@ -147,7 +147,9 @@ enum BackupExportImportService {
             producerCards: producerCards,
             myProducerCards: myProducerCards,
             // 担当ブランドはアプリ全体の設定 (端末の UserDefaults)。まだ決めていなければ空 (運ばない)。
-            brandRolesJson: BrandRoleStore.json
+            brandRolesJson: BrandRoleStore.json,
+            // 投票に添える属性 (端末の UserDefaults、コアの保存の形)。まだ保存していなければ空。
+            voterAttributesJson: VoterAttributesStore.json
         )
         // iOS の kind 表記 (UserMarkKind.rawValue) がそのまま JSON の canonical 表記。
         return buildBackupEnvelope(input: input, dialect: .canonical).envelopeJson
@@ -221,7 +223,8 @@ enum BackupExportImportService {
                 BackupCardMeetingRecord(id: $0.id, cardId: $0.cardId, showId: $0.showId, showDate: $0.showDate,
                                         via: $0.via, metAt: $0.metAt, payload: $0.payload)
             },
-            brandRolesJson: BrandRoleStore.json
+            brandRolesJson: BrandRoleStore.json,
+            voterAttributesJson: VoterAttributesStore.json
         )
 
         let plan: BackupImportPlan
@@ -297,6 +300,12 @@ enum BackupExportImportService {
         // 担当ブランドは端末の設定に担当・メインが 1 つも無いときだけ (コアが決める)。
         if !plan.brandRolesJsonToRestore.isEmpty {
             BrandRoleStore.restore(json: plan.brandRolesJsonToRestore)
+        }
+
+        // 投票に添える属性は端末でまだ何も答えていないときだけ (コアが決める。空なら書かない)。
+        if !plan.voterAttributesJsonToRestore.isEmpty {
+            let json = plan.voterAttributesJsonToRestore
+            Task { @MainActor in VoterAttributesStore.shared.restore(json: json) }
         }
 
         if plan.restoreDeviceId {

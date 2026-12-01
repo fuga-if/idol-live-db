@@ -27,12 +27,28 @@ final class PollListViewModel {
     private(set) var isLoading = false
     private(set) var isLoadingMore = false
     private(set) var loadError: String?
+    /// 担当のお題 (担当アイドル・担当のユニットが主役の開催中のお題)。
+    private(set) var pickSubjectPolls: [Poll] = []
+    /// 種類の絞り込み (端末で絞る)。nil = すべて。
+    var kindFilter: PollTargetType?
 
     nonisolated init(voting: any CommunityVoting) {
         self.voting = voting
     }
 
-    func polls(active: Bool) -> [Poll] { active ? activePolls : pastSections.flatMap(\.polls) }
+    func polls(active: Bool) -> [Poll] { filtered(active ? activePolls : pastSections.flatMap(\.polls)) }
+
+    /// 種類の絞り込みを掛けた並び。
+    func filtered(_ polls: [Poll]) -> [Poll] {
+        guard let kindFilter else { return polls }
+        return polls.filter { $0.targetType == kindFilter }
+    }
+
+    /// 担当のお題を読む。`keys` は `idol:ID` / `unit:ID` (担当アイドルとそのユニット、20 個まで)。
+    func loadPickSubjects(keys: [String]) async {
+        guard !keys.isEmpty else { pickSubjectPolls = []; return }
+        pickSubjectPolls = (try? await voting.pollsBySubjects(keys: Array(keys.prefix(20)), includeEnded: false)) ?? []
+    }
 
     /// まだ読んでいない古い月があるか。
     var hasMorePast: Bool { pastSections.count < pastMonths.count }

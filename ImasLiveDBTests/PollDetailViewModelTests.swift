@@ -68,7 +68,9 @@ final class FakeCommunityVoting: CommunityVoting {
         days: Int,
         candidateScope: PollCandidateScope,
         scopeBrandIds: [String]?,
-        scopeEntityIds: [String]?
+        scopeEntityIds: [String]?,
+        subject: PollSubject?,
+        hideInterim: Bool
     ) async throws -> Poll {
         if shouldThrow { throw FakeError.boom }
         createPollCalls.append((candidateScope, scopeBrandIds, scopeEntityIds))
@@ -76,9 +78,12 @@ final class FakeCommunityVoting: CommunityVoting {
         throw FakeError.boom
     }
 
-    func votePoll(pollId: String, entityId: String) async throws -> PollVoteResult {
+    private(set) var voteAttrs: [String?] = []
+
+    func votePoll(pollId: String, entityId: String, attrsJson: String?) async throws -> PollVoteResult {
         if shouldThrow { throw FakeError.boom }
         voteCalls.append(entityId)
+        voteAttrs.append(attrsJson)
         return voteResultByEntity[entityId] ?? PollVoteResult(entityId: entityId, voteCount: 1, myVoteCount: 1)
     }
 
@@ -90,6 +95,22 @@ final class FakeCommunityVoting: CommunityVoting {
 
     func deletePoll(id: String) async throws {
         if shouldThrow { throw FakeError.boom }
+    }
+
+    var subjectPolls: [Poll] = []
+    private(set) var subjectCalls: [(keys: [String], includeEnded: Bool)] = []
+
+    func pollsBySubjects(keys: [String], includeEnded: Bool) async throws -> [Poll] {
+        if shouldThrow { throw FakeError.boom }
+        subjectCalls.append((keys, includeEnded))
+        return subjectPolls
+    }
+
+    var segmentsJSON: String?
+
+    func pollSegmentsJSON(id: String) async throws -> String {
+        guard let segmentsJSON else { throw FakeError.boom }
+        return segmentsJSON
     }
 }
 

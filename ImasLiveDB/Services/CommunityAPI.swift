@@ -521,13 +521,14 @@ actor CommunityAPI {
     func polls(status: String) async throws -> [Poll] {
         // authorized: true で署名済みなら myVoteCount が入る (未投票お題の判定用)。
         // 未ログインは匿名取得 (myVoteCount=nil)。poll(id:) と同じ任意認証の扱い。
-        return try await APIClient.shared.request("GET", path: "/polls", query: ["status": status], authorized: true)
+        return try await APIClient.shared.request(
+            "GET", path: "/polls", query: ["status": status, "kinds": "v2"], authorized: true)
     }
 
     func activePolls(offset: Int, limit: Int) async throws -> [Poll] {
         return try await APIClient.shared.request(
             "GET", path: "/polls",
-            query: ["status": "active", "offset": String(offset), "limit": String(limit)],
+            query: ["status": "active", "offset": String(offset), "limit": String(limit), "kinds": "v2"],
             authorized: true
         )
     }
@@ -538,7 +539,7 @@ actor CommunityAPI {
 
     func pastPolls(month: String) async throws -> [Poll] {
         return try await APIClient.shared.request(
-            "GET", path: "/polls", query: ["status": "past", "month": month], authorized: true
+            "GET", path: "/polls", query: ["status": "past", "month": month, "kinds": "v2"], authorized: true
         )
     }
 
@@ -565,7 +566,9 @@ actor CommunityAPI {
         days: Int,
         candidateScope: PollCandidateScope,
         scopeBrandIds: [String]?,
-        scopeEntityIds: [String]?
+        scopeEntityIds: [String]?,
+        subject: PollSubject?,
+        hideInterim: Bool
     ) async throws -> Poll {
         struct Body: Encodable {
             let title: String
@@ -575,30 +578,54 @@ actor CommunityAPI {
             let candidateScope: String
             let scopeBrandIds: [String]?
             let scopeEntityIds: [String]?
+            let subjectType: String?
+            let subjectId: String?
+            let hideInterim: Bool
         }
         return try await APIClient.shared.request(
             "POST", path: "/polls",
             body: Body(
                 title: title,
                 description: description,
-                targetType: targetType.rawValue,
+                targetType: targetType.meta.wire,
                 days: days,
                 candidateScope: candidateScope.rawValue,
                 scopeBrandIds: candidateScope == .brand ? scopeBrandIds : nil,
-                scopeEntityIds: candidateScope == .manual ? scopeEntityIds : nil
+                scopeEntityIds: candidateScope == .manual ? scopeEntityIds : nil,
+                subjectType: subject?.wire,
+                subjectId: subject?.id,
+                hideInterim: hideInterim
             ),
             authorized: true
         )
     }
 
-    func votePoll(pollId: String, entityId: String) async throws -> PollVoteResult {
-        struct Body: Encodable { let entityId: String }
+    func votePoll(pollId: String, entityId: String, attrsJson: String?) async throws -> PollVoteResult {
+        /// 属性の中身はコア (`voterAttrsPayload`) が決めた JSON。形だけ写して本文に入れる。
+        struct Attrs: Codable { let gender: String?; let age: String?; let career: String?; let brands: [String]? }
+        struct Body: Encodable { let entityId: String; let attrs: Attrs? }
+        let attrs = attrsJson.flatMap { try? JSONDecoder().decode(Attrs.self, from: Data($0.utf8)) }
         return try await APIClient.shared.request(
             "POST", path: "/polls/\(pollId)/votes",
-            body: Body(entityId: entityId),
+            body: Body(entityId: entityId, attrs: attrs),
             authorized: true,
             treatConflictAsSuccess: true
         )
+    }
+
+    func pollsBySubjects(keys: [String], includeEnded: Bool) async throws -> [Poll] {
+        guard !keys.isEmpty else { return [] }
+        return try await APIClient.shared.request(
+            "GET", path: "/polls/subjects",
+            query: ["keys": keys.prefix(20).joined(separator: ","), "status": includeEnded ? "all" : "active",
+                    "kinds": "v2"],
+            authorized: true
+        )
+    }
+
+    func pollSegmentsJSON(id: String) async throws -> String {
+        let data = try await APIClient.shared.requestData("GET", path: "/polls/\(id)/segments")
+        return String(decoding: data, as: UTF8.self)
     }
 
     func unvotePoll(pollId: String, entityId: String) async throws -> PollVoteResult {

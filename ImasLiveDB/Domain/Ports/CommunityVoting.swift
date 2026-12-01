@@ -34,10 +34,17 @@ protocol CommunityVoting: Sendable {
         days: Int,
         candidateScope: PollCandidateScope,
         scopeBrandIds: [String]?,
-        scopeEntityIds: [String]?
+        scopeEntityIds: [String]?,
+        subject: PollSubject?,
+        hideInterim: Bool
     ) async throws -> Poll
-    /// 既存候補へ1票投じる。
-    func votePoll(pollId: String, entityId: String) async throws -> PollVoteResult
+    /// 既存候補へ1票投じる。`attrsJson` は投票者の属性 (コアの `voterAttrsPayload`)。nil なら添えない。
+    func votePoll(pollId: String, entityId: String, attrsJson: String?) async throws -> PollVoteResult
+    /// 主役で引く (`GET /polls/subjects`)。`keys` は `idol:ID` の形で 20 個まで。
+    /// `includeEnded` が false なら開催中だけ (締切の近い順)、true なら開催中→終了で 30 件まで。
+    func pollsBySubjects(keys: [String], includeEnded: Bool) async throws -> [Poll]
+    /// 締切後の区分の結果 (`GET /polls/:id/segments`)。応答の JSON をそのまま返す (読むのはコア)。
+    func pollSegmentsJSON(id: String) async throws -> String
     /// 自分の票を取り消す。
     func unvotePoll(pollId: String, entityId: String) async throws -> PollVoteResult
     /// お題を削除 (作成者/管理者)。
