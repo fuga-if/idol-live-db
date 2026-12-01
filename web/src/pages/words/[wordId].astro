@@ -1,6 +1,5 @@
 ---
-import ListLayout from "../../layouts/ListLayout.astro";
-import ArticleProse from "../../components/ArticleProse.astro";
+import ArticleLayout from "../../layouts/ArticleLayout.astro";
 import { page, pathsFor } from "../../lib/data";
 import type { WordPage } from "../../lib/schema/WordPage";
 
@@ -10,6 +9,4 @@ export const getStaticPaths = () => pathsFor("word", "wordId");
 const word = page<WordPage>(Astro.props.data);
 ---
 
-<ListLayout seo={word.seo} title={word.title}>
-  <ArticleProse article={word.article} id="word-article" />
-</ListLayout>
+<ArticleLayout seo={word.seo} title={word.title} article={word.article} />

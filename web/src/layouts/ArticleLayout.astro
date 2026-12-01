@@ -1,0 +1,82 @@
+---
+import BaseLayout from "./BaseLayout.astro";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+import type { SeoBlock } from "../lib/schema/SeoBlock";
+import type { WebArticle } from "../lib/schema/WebArticle";
+
+/**
+ * 記事 (用語辞典) のページの枠。百科事典の読み物の形にする:
+ *
+ *   見出し語 (極太) / 種類と版の数
+ *   AI の断り (あれば)
+ *   目次 (小見出しが 2 つ以上のとき)
+ *   本文 — 小見出しは太い罫で区切り、本文は読める幅で行間を広く
+ *   その下に、そのページ固有のもの (タグなら付いた曲) を既定のスロットで
+ *
+ * 面 (カード) には入れない。読み物は紙面にそのまま刷る。
+ * リンクは色を付けず墨の点線の下線 (色はペンライトの用途に取っておく)。行き先の無いリンクは
+ * 文字だけ (Rust が href を落としてある)。書くのはアプリで、Web は読むだけ。
+ */
+interface Props {
+  seo: SeoBlock;
+  /** 見出し語。 */
+  title: string;
+  article: WebArticle;
+}
+const { seo, title, article } = Astro.props;
+const headings = article.blocks.flatMap((b, i) => (b.kind === "heading" ? [{ i, text: b.runs.map((r) => r.text).join("") }] : []));
+const anchor = (i: number) => `a-${i}`;
+---
+
+<BaseLayout seo={seo}>
+  <div class="list-body article-page">
+    <Breadcrumbs crumbs={seo.breadcrumbs} />
+    <header class="article-page__head">
+      <p class="article-page__kind">{article.kindLabel}</p>
+      <h1 class="article-page__title">{title}</h1>
+      <p class="article-page__meta">{article.footnote}</p>
+      {article.notice && <p class="article-page__notice">{article.notice}</p>}
+    </header>
+
+    <div class:list={["article-page__main", headings.length >= 2 && "article-page__main--toc"]}>
+    {
+      headings.length >= 2 && (
+        <nav class="article-page__toc" aria-label="目次">
+          <p class="article-page__toc-title">目次</p>
+          <ol>
+            {headings.map((h) => (
+              <li>
+                <a href={`#${anchor(h.i)}`}>{h.text}</a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )
+    }
+
+    <div class="article-page__body">
+      {
+        article.blocks.map((block, i) =>
+          block.kind === "heading" ? (
+            <h2 class="article-page__h" id={anchor(i)}>{block.runs.map((r) => r.text).join("")}</h2>
+          ) : block.kind === "paragraph" ? (
+            <p>{block.runs.map((r) => (r.href ? <a class="article__link" href={r.href}>{r.text}</a> : r.text))}</p>
+          ) : (
+            <ul class="article__list">
+              {block.items.map((item) => (
+                <li>{item.map((r) => (r.href ? <a class="article__link" href={r.href}>{r.text}</a> : r.text))}</li>
+              ))}
+            </ul>
+          )
+        )
+      }
+    </div>
+    </div>
+
+    <slot />
+
+    <p class="article-page__index">
+      <a class="u-underline-hover" href={article.glossaryLink.path}>{article.glossaryLink.label}</a>
+    </p>
+  </div>
+</BaseLayout>

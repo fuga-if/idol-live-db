@@ -1305,6 +1305,7 @@ fn word_page() -> WordPage {
         path: path.clone(),
         article: WebArticle {
             title: content::ARTICLE_SECTION_TITLE.to_string(),
+            kind_label: content::GLOSSARY_KIND_WORD.to_string(),
             notice: None,
             blocks: vec![
                 WebArticleBlock {
@@ -1386,6 +1387,7 @@ fn tag_page() -> TagPage {
         // 記事のある見本 (AI の最初の版・リンクの付いた文と付かない文・箇条書き)。
         article: Some(WebArticle {
             title: content::ARTICLE_SECTION_TITLE.to_string(),
+            kind_label: content::GLOSSARY_KIND_SONG_TAG.to_string(),
             notice: Some(content::ARTICLE_INITIAL_AI_NOTICE.to_string()),
             blocks: vec![
                 WebArticleBlock {

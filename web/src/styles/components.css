@@ -1973,54 +1973,116 @@ a.chip--selected:hover {
   text-align: end;
 }
 
-/* --- 記事 (用語辞典) -----------------------------------------------------------
-   iOS / Android の ImasArticleProse と同じ組み: 小見出しは太字、段落は本文の大きさ、
-   箇条書きは「・」。読み物なので本文は 36em で止め、行間を広く取る。
+/* --- 記事 (用語辞典) のページ ---------------------------------------------------
+   百科事典の読み物の形。面に入れず紙面に刷る: 見出し語を極太で、小見出しは太い罫で区切り、
+   本文は読める幅 (38em) で行間を広く。目次は小見出しが 2 つ以上のときだけ。
    リンクは色を付けず墨の点線の下線 (DESIGN_SYSTEM §1-3)。 */
-.article {
+.article-page__head {
+  margin-block: 0.75rem 1.5rem;
   max-inline-size: 44rem;
 }
-/* 読み物なので、カードが子の間に引く罫は引かない (罫は一覧の行の区切り)。 */
-.card.article > * + * {
-  border-top: 0;
-}
-.article__notice {
+.article-page__kind {
   margin: 0;
-  padding: 0.75rem 1.5rem;
+  font-size: var(--fs-footnote);
+  font-weight: 700;
+  color: var(--ds-ink2);
+}
+.article-page__title {
+  margin: 0.25rem 0 0.5rem;
+  font-size: clamp(1.75rem, 1.2rem + 2.4vw, 2.5rem);
+  font-weight: 900;
+  line-height: 1.25;
+  color: var(--ds-ink);
+}
+.article-page__meta {
+  margin: 0;
   font-size: var(--fs-footnote);
   color: var(--ds-ink2);
-  border-block-end: 1px solid var(--ds-sep);
 }
-.card.article > .article__notice + .article__body {
-  border-top: 0;
+.article-page__notice {
+  margin: 1rem 0 0;
+  padding: 0.75rem 1rem;
+  font-size: var(--fs-footnote);
+  line-height: 1.7;
+  color: var(--ds-ink2);
+  border: 1px solid var(--ds-sep);
+  border-radius: var(--r-inner);
 }
-.article__body {
-  padding: 1.25rem 1.5rem 1.5rem;
-  max-inline-size: 38em;
+/* 目次は狭い画面では本文の前、広い画面では本文の右に寄せて追いかける。 */
+.article-page__main {
+  display: grid;
+  gap: 0 3rem;
 }
-.article__heading {
-  font-size: var(--fs-callout);
+@media (min-width: 64rem) {
+  .article-page__main--toc {
+    grid-template-columns: minmax(0, 38em) 15rem;
+    align-items: start;
+  }
+  .article-page__main--toc .article-page__toc {
+    grid-column: 2;
+    grid-row: 1;
+    position: sticky;
+    top: 5.5rem;
+  }
+  .article-page__main--toc .article-page__body {
+    grid-column: 1;
+    grid-row: 1;
+  }
+}
+.article-page__toc {
+  justify-self: start;
+  inline-size: fit-content;
+  min-inline-size: min(100%, 15rem);
+  margin-block-end: 2rem;
+  padding: 0.875rem 1.25rem 1rem;
+  border: 1px solid var(--ds-sep);
+  border-radius: var(--r-inner);
+}
+.article-page__toc-title {
+  margin: 0 0 0.5rem;
+  font-size: var(--fs-footnote);
   font-weight: 700;
-  color: var(--ds-ink);
-  margin: 1.75rem 0 0.5rem;
-  padding-block-end: 0.375rem;
-  border-block-end: 1px solid var(--ds-sep);
+  color: var(--ds-ink2);
 }
-.article__heading:first-child {
+.article-page__toc ol {
+  margin: 0;
+  padding-inline-start: 1.5em;
+  display: grid;
+  gap: 0.25rem;
+}
+.article-page__toc a {
+  color: var(--ds-ink);
+  text-decoration: none;
+}
+.article-page__toc a:hover {
+  text-decoration: underline;
+}
+.article-page__body {
+  max-inline-size: 38em;
+  margin-block-end: 2.5rem;
+  font-size: var(--fs-body);
+  line-height: 1.95;
+  color: var(--ds-ink);
+}
+.article-page__body p {
+  margin: 0 0 1rem;
+}
+.article-page__h {
+  margin: 2.25rem 0 0.875rem;
+  padding-block-end: 0.375rem;
+  font-size: var(--fs-title2);
+  font-weight: 800;
+  line-height: 1.4;
+  border-block-end: 2px solid var(--ds-ink);
+  scroll-margin-top: 5rem;
+}
+.article-page__h:first-child {
   margin-top: 0;
 }
-.article__paragraph {
-  font-size: var(--fs-body);
-  line-height: 1.9;
-  color: var(--ds-ink);
-  margin: 0 0 0.75rem;
-}
 .article__list {
-  margin: 0 0 0.75rem;
+  margin: 0 0 1rem;
   padding: 0;
   list-style: none;
-  font-size: var(--fs-body);
-  line-height: 1.9;
 }
 .article__list > li {
   padding-inline-start: 1em;
@@ -2038,15 +2100,9 @@ a.chip--selected:hover {
 .article__link:hover {
   text-decoration-color: var(--ds-ink);
 }
-.card.article > .article__foot {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.25rem 1rem;
-  padding: 0.75rem 1.5rem;
+.article-page__index {
+  margin-block-start: 1.5rem;
   font-size: var(--fs-footnote);
-  color: var(--ds-ink2);
-  border-top: 1px solid var(--ds-sep);
 }
 
 /* --- 用語辞典の索引 -------------------------------------------------------------

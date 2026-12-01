@@ -14,6 +14,10 @@ export type WebArticle = {
  */
 title: string, 
 /**
+ * 見出し語の種類 (「曲のタグ」「言葉」)。記事の頭の題の下に添える。
+ */
+kindLabel: string, 
+/**
  * AI が書いた最初の版のままなら、その断り。
  */
 notice: string | null, blocks: Array<WebArticleBlock>, 
