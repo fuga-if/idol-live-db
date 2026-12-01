@@ -407,7 +407,7 @@ fun ImasJacketFlip(
 
 /**
  * ⑤ シェアする画像の 1 枚 (選ぶ格子のます)。[card] に画像そのもの (縮めて見せる固定キャンバス) を渡す。
- * 右上に選択の印。印を押すと選ぶ / 外す、画像を押すとその 1 枚を大きく開く (1 枚だけ保存・シェア)。
+ * 右下 (画像の地の暗い所) に選択の印。印を押すと選ぶ / 外す、画像を押すとその 1 枚を大きく開く (1 枚だけ保存・シェア)。
  */
 @Composable
 fun ImasYearShareTile(
@@ -431,7 +431,7 @@ fun ImasYearShareTile(
         ) { card() }
         Box(
             Modifier
-                .align(Alignment.TopEnd)
+                .align(Alignment.BottomEnd)
                 .padding(DS.Space.gapTight)
                 .graphicsLayer { alpha = if (isSelectable || isSelected) 1f else 0.35f }
                 .size(DS.Size.touch)
@@ -441,9 +441,12 @@ fun ImasYearShareTile(
                     selected = isSelected
                 }
                 .imasPress(onClick = onToggle),
-            contentAlignment = Alignment.TopEnd
+            contentAlignment = Alignment.BottomEnd
         ) {
-            ImasSelectionMark(isSelected = isSelected, color = DS.boardInk, size = 24.dp)
+            // 画像の地の暗い所 (右下) に置き、印の下に板の色を敷いて紙の上でも読めるようにする。
+            Box(Modifier.background(DS.board, CircleShape)) {
+                ImasSelectionMark(isSelected = isSelected, color = DS.boardInk, size = 24.dp)
+            }
         }
     }
 }
@@ -534,7 +537,7 @@ fun ImasYearLedgerRow(
     lead: ImasYearLedgerLead? = null,
     /** 行の色の棒 (ブランド・UO の色)。無ければ出さない。 */
     bar: Color? = null,
-    /** 名前の右に薄く (会場・都道府県)。 */
+    /** 名前の下に薄く (会場・都道府県)。 */
     note: String? = null,
     /** 右の数・金額。 */
     trailing: String? = null,
@@ -560,11 +563,11 @@ fun ImasYearLedgerRow(
         }
         if (bar != null) Box(Modifier.width(DS.Size.leadBar).height(14.dp).background(bar))
         icon?.invoke()
-        Text(
-            title, style = ImasType.text(15.sp), color = DS.ticketInk, maxLines = 2, overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f)
-        )
-        if (note != null) Text(note, style = ImasType.text(11.sp), color = DS.ticketSub, maxLines = 1)
+        // 「ぜんぶ」なので名前は省かない (折り返す)。添えは名前の下に。
+        Column(Modifier.weight(1f)) {
+            Text(title, style = ImasType.text(15.sp), color = DS.ticketInk)
+            if (note != null) Text(note, style = ImasType.text(11.sp), color = DS.ticketSub)
+        }
         if (trailing != null) {
             Text(trailing, style = ImasType.numeral(15.sp, FontWeight.Bold), color = DS.ticketInk, maxLines = 1)
         }
