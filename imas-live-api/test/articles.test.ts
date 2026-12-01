@@ -1,6 +1,6 @@
 // 記事 (用語辞典)。書き換え・同時編集の 409・戻す・伏せる・AI の最初の記事・本文の確かめ。
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { previewOf, validateArticleBody } from "../src/routes/articles";
+import { checkArticleMarkdown } from "../src/article_markdown";
 import { bearer, callJson } from "./support/worker";
 import { exec, insertUser, row } from "./support/d1";
 
@@ -14,7 +14,7 @@ let bust = 0;
 /** 公開キャッシュを避けて読み直す (同じ URL の 2 回目はキャッシュから返るため)。 */
 const fresh = (path: string) => `${path}${path.includes("?") ? "&" : "?"}t=${++bust}`;
 
-const para = (...texts: string[]) => ({ blocks: texts.map((text) => ({ type: "paragraph", runs: [{ text }] })) });
+const para = (...texts: string[]) => texts.join("\n\n");
 
 beforeEach(async () => {
   vi.spyOn(console, "log").mockImplementation(() => undefined);
@@ -29,8 +29,8 @@ beforeEach(async () => {
 });
 afterEach(() => vi.restoreAllMocks());
 
-async function put(uid: string, body: unknown, baseRevisionId: number | null, summary?: string) {
-  return callJson("PUT", `/articles/song_tag/${TAG}`, { headers: await bearer(uid), body: { body, baseRevisionId, summary } });
+async function put(uid: string, markdown: string, baseRevisionId: number | null, summary?: string) {
+  return callJson("PUT", `/articles/song_tag/${TAG}`, { headers: await bearer(uid), body: { markdown, baseRevisionId, summary } });
 }
 
 describe("記事", () => {
@@ -46,7 +46,7 @@ describe("記事", () => {
     expect(second.body.article).toMatchObject({ revisionCount: 2, editorCount: 2 });
 
     const got = await callJson("GET", fresh(`/articles/song_tag/${TAG}`));
-    expect(got.body.article.body.blocks).toHaveLength(2);
+    expect(got.body.article.markdown).toBe("UO は折るとオレンジに光る。\n\n二段落目\n");
 
     const history = await callJson("GET", fresh(`/articles/song_tag/${TAG}/history`));
     expect(history.body.revisions.map((r: { editorName: string }) => r.editorName)).toEqual(["Bさん", "Aさん"]);
@@ -63,7 +63,7 @@ describe("記事", () => {
     expect((await put(B, para("二"), base)).status).toBe(201);
     const stale = await put(A, para("三"), base);
     expect(stale.status).toBe(409);
-    expect(stale.body.article.body.blocks[0].runs[0].text).toBe("二");
+    expect(stale.body.article.markdown).toBe("二\n");
 
     const same = await put(A, para("二"), stale.body.article.revisionId);
     expect(same.status).toBe(200);
@@ -98,12 +98,12 @@ describe("記事", () => {
   it("AI の最初の記事は記事の無い対象だけに入り、人が直すと案内が消える", async () => {
     const seeded = await callJson("POST", "/admin/articles/seed", {
       headers: await bearer(ADMIN),
-      body: { targetType: "song_tag", items: [{ targetId: TAG, body: para("AI の版") }] },
+      body: { targetType: "song_tag", items: [{ targetId: TAG, markdown: para("AI の版") }] },
     });
     expect(seeded.body).toEqual({ inserted: [TAG], skipped: [] });
     const again = await callJson("POST", "/admin/articles/seed", {
       headers: await bearer(ADMIN),
-      body: { targetType: "song_tag", items: [{ targetId: TAG, body: para("上書きしない") }] },
+      body: { targetType: "song_tag", items: [{ targetId: TAG, markdown: para("上書きしない") }] },
     });
     expect(again.body).toEqual({ inserted: [], skipped: [TAG] });
 
@@ -117,43 +117,35 @@ describe("記事", () => {
   });
 
   it("書くにはログインが要り、BAN と消えたタグは書けない", async () => {
-    expect((await callJson("PUT", `/articles/song_tag/${TAG}`, { body: { body: para("x") } })).status).toBe(401);
+    expect((await callJson("PUT", `/articles/song_tag/${TAG}`, { body: { markdown: para("x") } })).status).toBe(401);
     expect((await put(BANNED, para("x"), null)).status).toBe(403);
-    expect((await callJson("PUT", "/articles/song_tag/missing", { headers: await bearer(A), body: { body: para("x") } })).status).toBe(404);
-    expect((await callJson("PUT", "/articles/nope/x", { headers: await bearer(A), body: { body: para("x") } })).status).toBe(400);
+    expect((await callJson("PUT", "/articles/song_tag/missing", { headers: await bearer(A), body: { markdown: para("x") } })).status).toBe(404);
+    expect((await callJson("PUT", "/articles/nope/x", { headers: await bearer(A), body: { markdown: para("x") } })).status).toBe(400);
     // タグ以外 (曲など) はマスタが D1 に無いので形だけ確かめて書ける。
-    expect((await callJson("PUT", "/articles/song/sc_some", { headers: await bearer(A), body: { body: para("曲の記事") } })).status).toBe(201);
+    expect((await callJson("PUT", "/articles/song/sc_some", { headers: await bearer(A), body: { markdown: para("曲の記事") } })).status).toBe(201);
     expect((await row<{ n: number }>("SELECT COUNT(*) AS n FROM article_revisions"))!.n).toBe(1);
   });
 });
 
-describe("本文の確かめ", () => {
-  it("小見出し・段落・内部リンクだけを通し、余計な項目は落とす", () => {
-    const ok = validateArticleBody({
-      blocks: [
-        { type: "heading", text: " 概要 ", extra: 1 },
-        { type: "paragraph", runs: [{ text: "UO と " }, { text: "コール曲", link: { type: "song_tag", id: "call" }, bold: true }] },
-      ],
-    });
-    expect(ok.ok && ok.value).toEqual({
-      blocks: [
-        { type: "heading", text: "概要" },
-        { type: "paragraph", runs: [{ text: "UO と " }, { text: "コール曲", link: { type: "song_tag", id: "call" } }] },
-      ],
+describe("本文の確かめ (imas-article の wasm)", () => {
+  it("決まった形にそろえ、頭の文と文字数を返す", () => {
+    expect(checkArticleMarkdown("## 概要  \r\n\r\n\r\nUO と[コール曲](song_tag:call)\n")).toEqual({
+      ok: true,
+      markdown: "## 概要\n\nUO と[コール曲](song_tag:call)\n",
+      preview: "UO とコール曲",
+      charCount: 10,
     });
   });
 
-  it("空・知らない種類・外のリンク・長すぎは通さない", () => {
-    expect(validateArticleBody({ blocks: [] }).ok).toBe(false);
-    expect(validateArticleBody({ blocks: [{ type: "image", url: "x" }] }).ok).toBe(false);
-    expect(validateArticleBody({ blocks: [{ type: "paragraph", runs: [{ text: "x", link: { type: "url", id: "https://a" } }] }] }).ok).toBe(false);
-    expect(validateArticleBody({ blocks: [{ type: "paragraph", runs: [{ text: "  " }] }] }).ok).toBe(false);
-    expect(validateArticleBody({ blocks: [{ type: "heading", text: "あ".repeat(61) }] }).ok).toBe(false);
-    expect(validateArticleBody(para("あ".repeat(20001))).ok).toBe(false);
+  it("画像・外のリンク・# の見出しは行つきで断り、API は 400", async () => {
+    expect(checkArticleMarkdown("a\n![x](song:a)")).toEqual({ ok: false, error: "images are not allowed", line: 2 });
+    expect(checkArticleMarkdown("[x](https://example.com)")).toMatchObject({ ok: false, error: "only in-app links are allowed" });
+    const res = await put(A, "# 大見出し", null);
+    expect(res.status).toBe(400);
+    expect(res.body.error).toBe("only ## headings are allowed (line 1)");
   });
 
-  it("頭の文は最初の段落の 80 字まで", () => {
-    const body = { blocks: [{ type: "heading" as const, text: "見出し" }, { type: "paragraph" as const, runs: [{ text: "あ".repeat(100) }] }] };
-    expect(previewOf(body)).toBe(`${"あ".repeat(80)}…`);
+  it("2 回目の呼び出しも同じ結果 (wasm のメモリを返し忘れていない)", () => {
+    for (let i = 0; i < 200; i++) expect(checkArticleMarkdown("あ".repeat(1000)).ok).toBe(true);
   });
 });

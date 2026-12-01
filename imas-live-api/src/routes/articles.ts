@@ -16,12 +16,14 @@
 //
 // 書き込みは「前に読んだ版 (baseRevisionId) が今の版のときだけ積む」。同時に 2 人が直したとき、
 // 後の人の保存は 409 になり、今の版を読み直してもらう (黙って前の人の編集を消さない)。
-// 本文の形は validateArticleBody。段落・小見出し・内部リンクだけで、画像と外のリンクは持たない
-// (荒らしと転載の入口になるため)。読み物への描き方は imas-core が持つ。
+// 本文は絞った Markdown (小見出し・段落・箇条書き・アプリ内リンクだけ。画像と外のリンクは持たない。
+// 荒らしと転載の入口になるため)。読み方は Rust の imas-article が唯一の実体で、ここは wasm で
+// 確かめて決まった形にそろえるだけ (article_markdown.ts)。表示はアプリ (imas-core) と Web が同じ crate で読む。
 
 import { getAuthUser } from "../auth";
 import { checkRateLimit } from "../rate_limit";
 import { checkIsAdmin, upsertUser } from "../users";
+import { checkArticleMarkdown } from "../article_markdown";
 import { parsePositiveInt, validateOpaqueKey } from "../validation";
 import type { RouteContext } from "./context";
 import { decodePathParam, readJsonBody, requireActiveUser, type JsonFields } from "./guards";
@@ -29,8 +31,6 @@ import { decodePathParam, readJsonBody, requireActiveUser, type JsonFields } fro
 /** 記事を持てる対象の種類。曲・アイドル・ユニットのタグは語彙の表が別なので種類も分ける。 */
 export const ARTICLE_TARGET_TYPES = ["song_tag", "idol_tag", "unit_tag", "song", "idol", "unit", "event"] as const;
 export type ArticleTargetType = (typeof ARTICLE_TARGET_TYPES)[number];
-/** 本文の中のリンク先の種類 (記事の対象に公演を足したもの)。 */
-export const ARTICLE_LINK_TYPES = [...ARTICLE_TARGET_TYPES, "show"] as const;
 
 /** タグの種類 → 語彙の表 (対象が実在し、消されていないことを確かめる)。他の種類はマスタが D1 に無い。 */
 const TAG_MASTER: Partial<Record<ArticleTargetType, string>> = {
@@ -39,89 +39,26 @@ const TAG_MASTER: Partial<Record<ArticleTargetType, string>> = {
   unit_tag: "unit_tag_master",
 };
 
-export const MAX_BLOCKS = 300;
-export const MAX_RUNS = 200;
-export const MAX_TOTAL_CHARS = 20000;
-export const MAX_HEADING_CHARS = 60;
 export const MAX_SUMMARY_CHARS = 100;
-const PREVIEW_CHARS = 80;
+/** 送られてくる本文の大きさの上限 (確かめる前の空打ちを抑える。文字数の上限は imas-article)。 */
+const MAX_SOURCE_BYTES = 200_000;
 /** 最初の記事 (AI) の版の書き手。users の行は無い。 */
 export const AI_EDITOR = "ai:initial";
 const PUBLIC_CACHE = { "Cache-Control": "public, max-age=300" };
 const HISTORY_CACHE = { "Cache-Control": "public, max-age=60" };
 
-export type ArticleRun = { text: string; link?: { type: string; id: string } };
-export type ArticleBlock = { type: "heading"; text: string } | { type: "paragraph"; runs: ArticleRun[] };
-export type ArticleBody = { blocks: ArticleBlock[] };
-
 const chars = (s: string) => [...s].length;
-const hasControl = (s: string, allowNewline: boolean) =>
-  (allowNewline ? /[\u0000-\u0009\u000b-\u001f\u007f]/ : /[\u0000-\u001f\u007f]/).test(s);
+const hasControl = (s: string) => /[\u0000-\u001f\u007f]/.test(s);
 
-/**
- * 本文 `{ blocks: [...] }` を確かめて、余計な項目を落とした形で返す。
- *   heading   { type: "heading", text }            小見出し (改行なし・60 字まで)
- *   paragraph { type: "paragraph", runs: [...] }   段落。run は { text, link? }、link は { type, id }
- * 空の段落・空の run・知らない種類は 400。全体で 2 万字まで。
- */
-export function validateArticleBody(raw: unknown): { ok: true; value: ArticleBody; text: string } | { ok: false; error: string } {
-  if (typeof raw !== "object" || raw === null || Array.isArray(raw)) return { ok: false, error: "body must be an object" };
-  const blocks = (raw as JsonFields).blocks;
-  if (!Array.isArray(blocks) || blocks.length === 0) return { ok: false, error: "body.blocks must be a non-empty array" };
-  if (blocks.length > MAX_BLOCKS) return { ok: false, error: `body.blocks must be ${MAX_BLOCKS} or less` };
-  const out: ArticleBlock[] = [];
-  const texts: string[] = [];
-  for (const b of blocks) {
-    if (typeof b !== "object" || b === null) return { ok: false, error: "block must be an object" };
-    const block = b as JsonFields;
-    if (block.type === "heading") {
-      const text = typeof block.text === "string" ? block.text.trim() : "";
-      if (!text) return { ok: false, error: "heading text is required" };
-      if (chars(text) > MAX_HEADING_CHARS) return { ok: false, error: `heading must be ${MAX_HEADING_CHARS} characters or less` };
-      if (hasControl(text, false)) return { ok: false, error: "heading must be one line" };
-      out.push({ type: "heading", text });
-      texts.push(text);
-    } else if (block.type === "paragraph") {
-      const runs = block.runs;
-      if (!Array.isArray(runs) || runs.length === 0) return { ok: false, error: "paragraph.runs must be a non-empty array" };
-      if (runs.length > MAX_RUNS) return { ok: false, error: `paragraph.runs must be ${MAX_RUNS} or less` };
-      const outRuns: ArticleRun[] = [];
-      for (const r of runs) {
-        if (typeof r !== "object" || r === null) return { ok: false, error: "run must be an object" };
-        const run = r as JsonFields;
-        if (typeof run.text !== "string" || run.text.length === 0) return { ok: false, error: "run text is required" };
-        if (hasControl(run.text, true)) return { ok: false, error: "run text has control characters" };
-        const outRun: ArticleRun = { text: run.text };
-        if (run.link !== undefined && run.link !== null) {
-          const link = run.link as JsonFields;
-          if (typeof link !== "object" || !(ARTICLE_LINK_TYPES as readonly unknown[]).includes(link.type)) {
-            return { ok: false, error: "link type is invalid" };
-          }
-          const invalid = validateOpaqueKey(link.id, "link id");
-          if (invalid) return { ok: false, error: invalid };
-          outRun.link = { type: link.type as string, id: link.id as string };
-        }
-        outRuns.push(outRun);
-      }
-      if (!outRuns.some((r) => r.text.trim())) return { ok: false, error: "paragraph must have text" };
-      out.push({ type: "paragraph", runs: outRuns });
-      texts.push(outRuns.map((r) => r.text).join(""));
-    } else {
-      return { ok: false, error: "block type is invalid" };
-    }
-  }
-  const text = texts.join("\n");
-  if (chars(text) > MAX_TOTAL_CHARS) return { ok: false, error: `body must be ${MAX_TOTAL_CHARS} characters or less` };
-  return { ok: true, value: { blocks: out }, text };
-}
+type CheckedBody = { markdown: string; preview: string | null; charCount: number };
 
-/** 一覧と記事の頭に出す文。最初の段落の頭 (改行は空白に)。 */
-export function previewOf(body: ArticleBody): string | null {
-  const first = body.blocks.find((b) => b.type === "paragraph");
-  if (!first || first.type !== "paragraph") return null;
-  const text = first.runs.map((r) => r.text).join("").replace(/\s+/g, " ").trim();
-  const cs = [...text];
-  return cs.length > PREVIEW_CHARS ? `${cs.slice(0, PREVIEW_CHARS).join("")}…` : text;
+/** 本文 (Markdown の文字列) を確かめて、保存する決まった形にする。断るなら理由の文。 */
+function checkBody(raw: unknown): CheckedBody | string {
+  if (typeof raw !== "string") return "markdown must be a string";
+  if (new TextEncoder().encode(raw).length > MAX_SOURCE_BYTES) return "body is too long";
+  const checked = checkArticleMarkdown(raw);
+  if (!checked.ok) return checked.line > 0 ? `${checked.error} (line ${checked.line})` : checked.error;
+  return checked;
 }
 
 function parseSummary(raw: unknown): string | null | Error {
@@ -129,7 +66,7 @@ function parseSummary(raw: unknown): string | null | Error {
   if (typeof raw !== "string") return new Error("summary must be a string");
   const s = raw.trim();
   if (chars(s) > MAX_SUMMARY_CHARS) return new Error(`summary must be ${MAX_SUMMARY_CHARS} characters or less`);
-  if (hasControl(s, false)) return new Error("summary must be one line");
+  if (hasControl(s)) return new Error("summary must be one line");
   return s || null;
 }
 
@@ -158,28 +95,22 @@ type ArticleRow = {
   updated_at: string;
 };
 
-type CurrentRow = ArticleRow & { body_json: string; char_count: number };
+type CurrentRow = ArticleRow & { body_md: string; char_count: number };
 
 async function readCurrent(ctx: RouteContext, type: string, id: string): Promise<CurrentRow | null> {
   return ctx.env.DB.prepare(
-    `SELECT a.*, r.body_json, r.char_count FROM articles a
+    `SELECT a.*, r.body_md, r.char_count FROM articles a
        JOIN article_revisions r ON r.id = a.current_revision_id
       WHERE a.target_type = ? AND a.target_id = ?`
   ).bind(type, id).first<CurrentRow>();
 }
 
 function presentArticle(row: CurrentRow) {
-  let body: unknown = null;
-  try {
-    body = JSON.parse(row.body_json);
-  } catch {
-    body = null;
-  }
   return {
     targetType: row.target_type,
     targetId: row.target_id,
     revisionId: row.current_revision_id,
-    body,
+    markdown: row.body_md,
     preview: row.preview,
     isInitialAi: row.is_initial_ai === 1,
     revisionCount: row.revision_count,
@@ -226,8 +157,7 @@ function purge(ctx: RouteContext, type: string, id: string) {
 type WriteInput = {
   type: ArticleTargetType;
   id: string;
-  body: ArticleBody;
-  text: string;
+  body: CheckedBody;
   summary: string | null;
   editor: string;
   isAi: boolean;
@@ -245,17 +175,16 @@ async function writeRevision(ctx: RouteContext, input: WriteInput): Promise<"wri
   const current = await readCurrent(ctx, input.type, input.id);
   const currentId = current?.current_revision_id ?? null;
   if (currentId !== input.baseRevisionId) return "conflict";
-  const bodyJson = JSON.stringify(input.body);
-  if (current && current.body_json === bodyJson) return "unchanged";
-  const charCount = chars(input.text);
+  if (current && current.body_md === input.body.markdown) return "unchanged";
+  const charCount = input.body.charCount;
   const [inserted] = await db.batch([
     db.prepare(
-      `INSERT INTO article_revisions (target_type, target_id, body_json, preview, summary, edited_by, is_ai,
+      `INSERT INTO article_revisions (target_type, target_id, body_md, preview, summary, edited_by, is_ai,
                                       char_count, char_delta, reverted_from)
        SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
         WHERE (SELECT current_revision_id FROM articles WHERE target_type = ? AND target_id = ?) IS ?`
     ).bind(
-      input.type, input.id, bodyJson, previewOf(input.body), input.summary, input.editor, input.isAi ? 1 : 0,
+      input.type, input.id, input.body.markdown, input.body.preview, input.summary, input.editor, input.isAi ? 1 : 0,
       charCount, charCount - (current?.char_count ?? 0), input.revertedFrom,
       input.type, input.id, input.baseRevisionId
     ),
@@ -381,11 +310,11 @@ export async function handleArticles(ctx: RouteContext): Promise<Response | null
 
   if (sub?.startsWith("revisions/") && request.method === "GET") {
     const rev = await env.DB.prepare(
-      `SELECT id, body_json, hidden, created_at FROM article_revisions WHERE id = ? AND target_type = ? AND target_id = ?`
-    ).bind(Number(m[4]), type, id).first<{ id: number; body_json: string; hidden: number; created_at: string }>();
+      `SELECT id, body_md, hidden, created_at FROM article_revisions WHERE id = ? AND target_type = ? AND target_id = ?`
+    ).bind(Number(m[4]), type, id).first<{ id: number; body_md: string; hidden: number; created_at: string }>();
     if (!rev) return error("Revision not found", 404);
     if (rev.hidden) return error("Revision has been hidden", 410);
-    return json({ id: rev.id, body: JSON.parse(rev.body_json), createdAt: rev.created_at }, 200, PUBLIC_CACHE);
+    return json({ id: rev.id, markdown: rev.body_md, createdAt: rev.created_at }, 200, PUBLIC_CACHE);
   }
 
   if (!sub && request.method === "PUT") {
@@ -395,14 +324,14 @@ export async function handleArticles(ctx: RouteContext): Promise<Response | null
     if (target) return target;
     const input = await readJsonBody(ctx);
     if (input instanceof Response) return input;
-    const body = validateArticleBody(input.body);
-    if (!body.ok) return error(body.error);
+    const body = checkBody(input.markdown);
+    if (typeof body === "string") return error(body);
     const summary = parseSummary(input.summary);
     if (summary instanceof Error) return error(summary.message);
     const base = parseBase(input.baseRevisionId);
     if (base instanceof Error) return error(base.message);
     const result = await writeRevision(ctx, {
-      type, id, body: body.value, text: body.text, summary, editor: uid, isAi: false, revertedFrom: null, baseRevisionId: base,
+      type, id, body, summary, editor: uid, isAi: false, revertedFrom: null, baseRevisionId: base,
     });
     if (result === "conflict") return conflictResponse(ctx, type, id);
     return saved(ctx, type, id, result === "written" ? 201 : 200);
@@ -418,14 +347,14 @@ export async function handleArticles(ctx: RouteContext): Promise<Response | null
     const base = parseBase(input.baseRevisionId);
     if (base instanceof Error) return error(base.message);
     const rev = await env.DB.prepare(
-      `SELECT body_json, hidden FROM article_revisions WHERE id = ? AND target_type = ? AND target_id = ?`
-    ).bind(revisionId, type, id).first<{ body_json: string; hidden: number }>();
+      `SELECT body_md, hidden FROM article_revisions WHERE id = ? AND target_type = ? AND target_id = ?`
+    ).bind(revisionId, type, id).first<{ body_md: string; hidden: number }>();
     if (!rev) return error("Revision not found", 404);
     if (rev.hidden) return error("Revision has been hidden", 410);
-    const body = validateArticleBody(JSON.parse(rev.body_json));
-    if (!body.ok) return error(body.error);
+    const body = checkBody(rev.body_md);
+    if (typeof body === "string") return error(body);
     const result = await writeRevision(ctx, {
-      type, id, body: body.value, text: body.text, summary: null, editor: uid, isAi: false,
+      type, id, body, summary: null, editor: uid, isAi: false,
       revertedFrom: revisionId, baseRevisionId: base,
     });
     if (result === "conflict") return conflictResponse(ctx, type, id);
@@ -462,7 +391,7 @@ async function hideRevision(ctx: RouteContext, revId: number): Promise<Response>
 }
 
 /**
- * POST /admin/articles/seed { targetType, items: [{ targetId, body }] } — AI の最初の記事を入れる。
+ * POST /admin/articles/seed { targetType, items: [{ targetId, markdown }] } — AI の最初の記事を入れる。
  * 版が 1 つも無い対象だけに入れる (人が書いた記事や、伏せた版のある記事は上書きしない)。
  * 返すのは入れた id と飛ばした id。
  */
@@ -481,8 +410,8 @@ async function seed(ctx: RouteContext): Promise<Response> {
     const id = typeof item?.targetId === "string" ? item.targetId : "";
     const target = await checkTarget(ctx, type, id);
     if (target) return target;
-    const body = validateArticleBody(item.body);
-    if (!body.ok) return ctx.error(`${id}: ${body.error}`);
+    const body = checkBody(item.markdown);
+    if (typeof body === "string") return ctx.error(`${id}: ${body}`);
     const any = await ctx.env.DB.prepare(
       "SELECT 1 FROM article_revisions WHERE target_type = ? AND target_id = ? LIMIT 1"
     ).bind(type, id).first();
@@ -491,7 +420,7 @@ async function seed(ctx: RouteContext): Promise<Response> {
       continue;
     }
     const result = await writeRevision(ctx, {
-      type, id, body: body.value, text: body.text, summary: null, editor: AI_EDITOR, isAi: true,
+      type, id, body, summary: null, editor: AI_EDITOR, isAi: true,
       revertedFrom: null, baseRevisionId: null,
     });
     (result === "written" ? inserted : skipped).push(id);

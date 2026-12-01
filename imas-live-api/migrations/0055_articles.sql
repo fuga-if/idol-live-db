@@ -3,14 +3,15 @@
 -- 権利侵害の版を伏せること (hidden) と、荒らしアカウントの書き込み停止 (users.is_banned) だけ。
 --
 -- 本文は版ごとに全文を持つ (差分ではなく)。戻すときは古い版の本文を新しい版として積む。
--- 本文の形は JSON の段落の並び (routes/articles.ts の validateArticleBody)。読み物への描き方は imas-core。
+-- 本文は絞った Markdown (小見出し・段落・箇条書き・アプリ内リンクだけ)。読み方は Rust の imas-article が唯一の実体で、
+-- 保存の前に Worker が wasm で確かめ、決まった形にそろえてから入れる。
 
 -- 版。edited_by は uid か 'ai:initial' (最初の記事を AI が書いた版)。
 CREATE TABLE IF NOT EXISTS article_revisions (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   target_type TEXT NOT NULL,
   target_id TEXT NOT NULL,
-  body_json TEXT NOT NULL,
+  body_md TEXT NOT NULL,
   summary TEXT,
   -- 一覧と記事の頭に出す最初の段落の頭 (本文から作る)。
   preview TEXT,
