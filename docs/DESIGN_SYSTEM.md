@@ -470,6 +470,30 @@ ImasSection("ライブ歌唱曲", count: "42曲", action: .seeAll { ... }, foote
   選んだ組の双方向は `ImasCallPairCard` (切り取り線で左右に分けた紙に 22pt 極太)。
 - **振る舞い** マスを押すとその組を選ぶ (P の列と対角線は選べない)。行頭のアイコンを押すとその人の行へ移る。人数が多くマスが細くなりすぎると横に流す。
 
+### 6.18 `ImasVoteTray` 投票券の帯
+- **用途** 開催中のお題の詳細の下に固定 (`safeAreaInset(edge: .bottom)`) し、自分の残りの票と「候補を足す」をいつも見せる。今までの補足文 (「タップで投票/取消 残り N/3」) と大きな「候補を追加して投票」ボタンはここにまとめた。
+- **使わない** 締切後 (帯を出さない) / 未ログイン (`ImasSignInPrompt`)。
+- **構成** 上に切り取り線、面は `DS.surface`。[券 × 3 (残っている券は墨の線の紙、使った券は点線の空き枠)] [残り N 票 / 投票済み] …… [＋ 候補を足す (`ImasButton` secondary small)]。下に失敗の一言 (朱)。中身 (枚数・文言・足せるか) はコアの `pollVoteTray`。
+- **状態** `onAdd: nil` で「候補を足す」を出さない (指定候補のお題・残り 0)。`isBusy` で連打を止める。
+
+### 6.19 `ImasUnitFace` / `ImasPairAvatar` ユニットとペアの顔
+- **`ImasUnitFace`** みんなの投票のユニットの顔。端末の画像があれば `ImasUnitAvatar`、無ければ 48pt 以上は「集合」(メンバーの判子を円に寄せる。7 人以上は先頭 5 人 +「+N」)、未満は「縞」(メンバー色の縦縞の円)。どちらか・並べ方・縞の色はコア (`unitEmblemStyle` / `unitGatherLayout` / `unitStripeColors`)。メンバーが読めないときは `ImasUnitAvatar`。ユニットの一覧・名札は今の `ImasUnitAvatar` のまま。
+- **`ImasPairAvatar`** ペア (アイドル 2 人) の顔。2 人の `ImasAvatar` (写真か判子) を左上と右下に重ね、後ろの人に紙の色の縁。アイコンは消さない。
+
+### 6.20 `ImasSubjectPlate` 主役の名札
+- **用途** お題の詳細の頭 (題の上) で主役 (アイドル・ユニット・曲・ライブ・公演) を見せ、押すと主役の詳細を開く。
+- **構成** [顔 40] [印字「主役 · IDOL」/ 名前 (行の題)] [›]。面は `DS.surface`、角は `DS.rCard`。一覧の行には置かない (行は題の上の印字 `ImasRow(eyebrow:)` で主役を言う)。
+
+### 6.21 `ImasHeaderMenu` 見出しの右の絞り込み
+- **用途** 区画の見出しの右に置き、区画の中身を端末で絞る (お題の種類)。値の多い切り替えを一覧の頭のチップの列にしない。
+- **構成** 記号 + 今の値 + 上下の矢印 (墨・地なし)。押すとその場に選択肢 (`Menu` + `Picker`)。
+
+**既存部品に足した種類 (みんなの投票 v2)**
+- `ImasRow(eyebrow:)` — 題の上の等幅の印字 (「SONG · 花海咲季のお題」)。
+- `ImasForecastRow(measure: .hidden)` — 数も順位も出さない (締切まで順位を伏せるお題)。`customLeading:` で先頭の顔を差し替える (ペア・ユニットの顔)。
+- `ImasPodium(layout: .row)` — 2・1・3 位を横 1 列に、紙面のまま (みんなの投票の結果)。既定の `.stacked` はゲームの結果。
+- `IdolPickerView(exactCount:)` — ちょうどその人数を選ぶ (ペアは 2)。
+
 ## 7. 入力
 
 | 部品 | 用途 | 中身 |
@@ -840,6 +864,10 @@ ImasSection("ライブ歌唱曲", count: "42曲", action: .seeAll { ... }, foote
 | 順序のある段から 1 つ選ばせる (なし / 担当 / メイン) | `ImasStepSlider` / `ImasStepSliderRow` |
 | 髪色・髪型など見た目を見せる | `ImasLookStub` |
 | 一人称・P の呼び方を見せる | `ImasSpeechBoard` |
+| 投票の残りの票と「候補を足す」を下に固定する | `ImasVoteTray` |
+| ペア・ユニットの顔 (みんなの投票) | `ImasPairAvatar` / `ImasUnitFace` |
+| お題の主役を見せる | `ImasSubjectPlate` |
+| 区画の中身を見出しの右で絞る | `ImasHeaderMenu` |
 | 誰が誰をどう呼ぶかを並べる | `ImasCallPairRow` (列の題 `ImasCallPairHeader`) / ユニットの表は `ImasCallMatrix` + `ImasCallPairCard` |
 
 ---

@@ -1426,6 +1426,30 @@ private struct CommunityPage: View {
 
     var body: some View {
         ImasPage {
+            ImasSection("投票券の帯", style: .small, footer: "開催中のお題の下に固定。使った票は点線の空き枠。指定候補のお題・使い切りは「候補を足す」を出さない。") {
+                VStack(spacing: DS.Space.gap) {
+                    ImasVoteTray(total: 3, used: 1, remainingLabel: "残り 2 票", onAdd: {})
+                    ImasVoteTray(total: 3, used: 3, remainingLabel: "投票済み", message: "投票できませんでした")
+                }
+            }
+            ImasSection("ペアの顔・主役の名札", style: .small) {
+                VStack(alignment: .leading, spacing: DS.Space.gap) {
+                    HStack(spacing: DS.Space.gapLoose) {
+                        ImasPairAvatar(first: .init(label: "咲季", color: "#E8354B"), second: .init(label: "手毬", color: "#3D7BD9"), size: 40)
+                        ImasPairAvatar(first: .init(label: "咲季", color: "#E8354B"), second: .init(label: "手毬", color: "#3D7BD9"), size: 72)
+                    }
+                    ImasSubjectPlate(imprint: "主役 · IDOL", name: "花海咲季", action: {}) {
+                        ImasAvatar(label: "咲季", seed: "#E8354B", size: 40, reservesPickRing: false)
+                    }
+                }
+            }
+            ImasSection("見出しの右のメニュー", style: .small) {
+                HStack {
+                    ImasSectionHeader("開催中のお題", style: .small)
+                    ImasHeaderMenu(options: ["すべての種類", "曲", "ペア"], selection: .constant("すべての種類"), label: { $0 })
+                        .fixedSize()
+                }
+            }
             ImasSection("タグ詳細の頭", style: .small) {
                 ImasCard {
                     ImasTagHeaderCard(name: "夏に聴きたい曲", colorHex: "#FF8C42", categoryLabel: "雰囲気",

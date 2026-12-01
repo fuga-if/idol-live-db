@@ -20,6 +20,9 @@ struct IdolPickerView: View {
     /// 呼び出し元が既に持っているアイドル配列。空なら自力でロードする。
     var idols: [Idol] = []
     let initialSelection: Set<String>
+    /// ちょうどこの人数を選ぶ (ペアの投票は 2)。決まった人数のときは、それ以上は選べず、
+    /// その人数になるまで「決定」を押せない。ユニットからの一括追加も出さない。
+    var exactCount: Int? = nil
     let onCommit: (Set<String>) -> Void
 
     @Environment(AppDatabase.self) private var database
@@ -39,12 +42,14 @@ struct IdolPickerView: View {
         mode: Mode = .multi,
         idols: [Idol] = [],
         selected: Set<String> = [],
+        exactCount: Int? = nil,
         onCommit: @escaping (Set<String>) -> Void
     ) {
         self.title = title
         self.mode = mode
         self.idols = idols
         self.initialSelection = selected
+        self.exactCount = exactCount
         self.onCommit = onCommit
         self._selection = State(initialValue: selected)
     }
@@ -159,13 +164,15 @@ struct IdolPickerView: View {
             .accessibilityLabel(displayMode == .grid ? "リスト表示" : "グリッド表示")
         }
         if mode == .multi {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    showUnitPicker = true
-                } label: {
-                    Image(systemName: "person.3.fill")
+            if exactCount == nil {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        showUnitPicker = true
+                    } label: {
+                        Image(systemName: "person.3.fill")
+                    }
+                    .accessibilityLabel("ユニットから追加")
                 }
-                .accessibilityLabel("ユニットから追加")
             }
             ToolbarItem(placement: .confirmationAction) {
                 Button("決定") {
@@ -174,6 +181,7 @@ struct IdolPickerView: View {
                     dismiss()
                 }
                 .fontWeight(.bold)
+                .disabled(exactCount.map { selection.count != $0 } ?? false)
             }
         }
     }
@@ -293,7 +301,7 @@ struct IdolPickerView: View {
         case .multi:
             if selection.contains(idol.id) {
                 selection.remove(idol.id)
-            } else {
+            } else if exactCount.map({ selection.count < $0 }) ?? true {
                 selection.insert(idol.id)
             }
         }

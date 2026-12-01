@@ -145,6 +145,8 @@ struct ImasRow<Detail: View>: View {
     /// 題の読み上げを見た目の文字と変えたいとき (「タグ: 〇〇」など前置きを足す)。nil なら題の文字をそのまま読む。
     /// 行全体に付けると副題・末尾の札まで隠れて読めなくなるため、ここで題だけに絞って付ける。
     var titleAccessibilityLabel: String? = nil
+    /// 題の上に添える印字 (お題の種類「SONG · 花海咲季のお題」)。等幅の大文字の灰・1 行。
+    var eyebrow: String? = nil
     @ViewBuilder var detail: Detail
 
     @Environment(\.imasRowPosition) private var position
@@ -203,6 +205,9 @@ struct ImasRow<Detail: View>: View {
 
     private var textColumn: some View {
         VStack(alignment: .leading, spacing: DS.Space.gapTight) {
+            if let eyebrow, !eyebrow.isEmpty {
+                Text(eyebrow).imasText(.imprint, color: DS.ink3).lineLimit(1)
+            }
             titleView
 
             if let subtitle, !subtitle.isEmpty {
