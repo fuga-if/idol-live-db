@@ -5,6 +5,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.net.Uri
 import android.content.res.Configuration
 import android.os.Build
 import androidx.core.content.ContextCompat
@@ -19,6 +20,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -90,6 +92,7 @@ class MainActivity : ComponentActivity() {
         val module = AppModule.from(this)
         val boot = module.databaseBoot
         val sync = module.syncEngine
+        val versionGate = module.minimumVersionGate
         openDatabase()
         // P名刺のリンク・名刺ファイルで開かれた (回転などで作り直したときは二度受け取らない)。
         if (savedInstanceState == null) {
@@ -102,6 +105,13 @@ class MainActivity : ComponentActivity() {
         setUpLyricsPip()
         setContent {
             ImasLiveDBTheme {
+                // 下限より古い版は、どの画面よりも先に止める (古い版のまま同期・編集させない)。
+                // 前回取れた下限で判定するので、取りに行く前から効いている。
+                val minimumVersion by versionGate.minimum.collectAsState()
+                if (versionGate.requiresUpdate(minimumVersion)) {
+                    ForceUpdateScreen()
+                    return@ImasLiveDBTheme
+                }
                 when (val bootState = boot.state.collectAsState().value) {
                     DatabaseBoot.State.Preparing -> SyncLoadingScreen(CloudKitSyncEngine.SyncState.Idle, onRetry = {})
                     is DatabaseBoot.State.Failed -> DatabaseRecoveryScreen(bootState.detail, onRetry = ::openDatabase)
@@ -296,6 +306,11 @@ class MainActivity : ComponentActivity() {
         // 返らないため、これが無いと BAN 済みユーザーに編集導線が出続ける。前面に出たときに、
         // 間隔を空けて問い合わせる (iOS は起動時)。
         val module = AppModule.from(this)
+        // 古い版を締め出す下限を取り直す。起動 (作り直しを含む) では必ず、前面に戻ったときは
+        // 取り直し間隔 (コア) が経っていれば。
+        val forceVersionCheck = !versionCheckedThisProcess
+        versionCheckedThisProcess = true
+        module.appScope.launch { module.minimumVersionGate.refresh(force = forceVersionCheck) }
         // セッションの期限が近ければ先に再発行する (JWT は 1 年で切れる)。
         module.appScope.launch {
             module.authService.refreshSessionIfDue()
@@ -332,6 +347,49 @@ private fun LocalWriteFailureAlert() {
             text = { Text(shown.message) },
             confirmButton = { TextButton(onClick = { notice = null }) { Text("OK") } }
         )
+    }
+}
+
+/** プロセスの中で下限を一度でも取りに行ったか (最初の 1 回は間隔に関係なく取りに行く)。 */
+private var versionCheckedThisProcess = false
+
+/**
+ * この版のままでは開けないときの全画面 (iOS `ForceUpdateView` と同じ。[MinimumVersionGate])。
+ *
+ * **閉じられない。** ここに来るのは「古い版のまま動かすと共有のデータを壊す」ときだけ。
+ * 見た目は DB を開けなかったときの画面と同じ地に DS の空の状態を置き、端末のデータは
+ * 消えないことを必ず添える。
+ */
+@Composable
+private fun ForceUpdateScreen() {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        // 文字を大きくしている人でも読み切れるようにスクロールさせる。
+        Column(
+            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 32.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            ImasEmptyState(
+                icon = Icons.Filled.SystemUpdate,
+                title = "アプリの更新が必要です",
+                message = "このバージョンは使えなくなりました。Google Play で最新版に更新してください。" +
+                    "端末に保存しているデータは、更新しても消えません。",
+                actionTitle = "Google Play を開く",
+                onAction = { openPlayStore(context) }
+            )
+        }
+    }
+}
+
+private fun openPlayStore(context: Context) {
+    val id = context.packageName
+    runCatching {
+        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$id")))
+    }.onFailure {
+        runCatching {
+            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=$id")))
+        }
     }
 }
 

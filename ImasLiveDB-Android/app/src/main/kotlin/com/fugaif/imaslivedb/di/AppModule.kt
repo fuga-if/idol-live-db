@@ -247,6 +247,10 @@ class AppModule private constructor(context: Context) {
     val sortMakerStore: SortMakerStore by lazy { SortMakerStore(appContext) }
     val tierListStore: TierListStore by lazy { TierListStore(appContext) }
     val backupTransferApi: BackupTransferApi by lazy { BackupTransferApi(workerHttpClient) }
+    /** 古い版を締め出す下限 (最低バージョン)。 */
+    val minimumVersionGate: com.fugaif.imaslivedb.data.version.MinimumVersionGate by lazy {
+        com.fugaif.imaslivedb.data.version.MinimumVersionGate(appContext)
+    }
 
     companion object {
         private const val TAG = "AppModule"
