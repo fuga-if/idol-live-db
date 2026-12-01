@@ -42,6 +42,10 @@ pub fn card_documents(snap: &Snapshot) -> Vec<(String, Value)> {
                 "releaseDate": song.release_date,
                 "artworkUrl": song.artwork_url,
                 "themeKey": brand_theme(snap, song.brand_id.as_deref()),
+                // 歌った人 (表示用のラベル。無ければユニット名)。
+                "singer": song.singer_label.clone().or_else(|| song.unit_name.clone()),
+                // 試聴は Apple Music 公式の埋め込みプレイヤーに任せる (音源の URL は配らない)。
+                "appleMusicId": song.apple_music_id.as_deref().filter(|id| id.chars().all(|c| c.is_ascii_digit())),
                 "path": path("songs", &song.id),
             }),
         ));

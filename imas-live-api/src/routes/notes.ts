@@ -335,9 +335,11 @@ export async function handleNotes(ctx: RouteContext): Promise<Response | null> {
     if (!row || row.status === "removed") return error("Note not found", 404);
     if (row.status === "hidden") return error("Note has been hidden", 410);
     const extra = row.show_id ? [{ kind: "show", id: row.show_id }] : [];
-    const { html, cards } = await renderNote(env.MASTER_DB, row.body_md, extra);
+    const { html, cards, refs: bodyRefs } = await renderNote(env.MASTER_DB, row.body_md, extra);
     const { markdown: _md, ...note } = presentNote(row);
-    return json({ note: { ...note, show: showSummary(row.show_id ? cards.get(`show:${row.show_id}`) : undefined) }, html }, 200, PUBLIC_CACHE);
+    const show = showSummary(row.show_id ? cards.get(`show:${row.show_id}`) : undefined);
+    const embedRefs = bodyRefs.map((r) => ({ kind: r.kind === "setlist" ? "show" : r.kind, id: r.id }));
+    return json({ note: { ...note, show, cover: buildCover(embedRefs, row.show_id, cards) }, html }, 200, PUBLIC_CACHE);
   }
 
   if (!sub && (method === "PUT" || method === "DELETE")) {
@@ -462,12 +464,75 @@ function showSummary(card: Card | undefined) {
   return { title: card.title, eventName: card.eventName ?? null, date: card.date ?? null, venue: card.venue ?? null, color: card.color ?? null, themeKey: card.themeKey ?? null, path: card.path, songCount: card.setlist?.length ?? 0 };
 }
 
-/** `?with=show` のとき、一覧の各ノートに公演の札の要約を足す。 */
-async function withShows(ctx: RouteContext, body: { notes: ReturnType<typeof presentListItem>[]; next: string | null }) {
+export type CoverTile = { kind: "song" | "idol" | "unit"; title: string; artworkUrl: string | null; themeKey: string | null };
+export type Cover = { tiles: CoverTile[]; brand: string | null; themeKey: string | null };
+const COVER_TILES = 6;
+
+/**
+ * ノートの絵 (サムネ)。差し込んだ曲のジャケ → アイドル・ユニットの判子 → 公演のセトリのジャケ の順に
+ * 最大 6 枚。書き手は画像を用意しなくてよい (Pokenote のパーティの絵と同じ考え方)。
+ */
+export function buildCover(refs: { kind: string; id: string }[], showId: string | null, cards: Map<string, Card>): Cover {
+  const tiles: CoverTile[] = [];
+  const seen = new Set<string>();
+  const push = (t: CoverTile, key: string) => {
+    if (tiles.length >= COVER_TILES || seen.has(key)) return;
+    seen.add(key);
+    tiles.push(t);
+  };
+  let brand: string | null = null;
+  let themeKey: string | null = null;
+  const note = (c: Card | undefined) => {
+    if (c && !brand && c.brand) brand = c.brand;
+    if (c && !themeKey && c.themeKey && c.themeKey !== "neutral") themeKey = c.themeKey;
+  };
+  const show = showId ? cards.get(`show:${showId}`) : undefined;
+  note(show);
+  for (const r of refs) {
+    const c = cards.get(`${r.kind}:${r.id}`);
+    if (!c) continue;
+    note(c);
+    if (r.kind === "song") push({ kind: "song", title: c.title, artworkUrl: c.artworkUrl ?? null, themeKey: c.themeKey ?? null }, `song:${c.id}`);
+  }
+  for (const r of refs) {
+    const c = cards.get(`${r.kind}:${r.id}`);
+    if (c && (r.kind === "idol" || r.kind === "unit")) push({ kind: r.kind, title: c.title, artworkUrl: null, themeKey: c.themeKey ?? null }, `${r.kind}:${c.id}`);
+  }
+  const shows = [show, ...refs.filter((r) => r.kind === "show" && r.id !== showId).map((r) => cards.get(`show:${r.id}`))];
+  for (const sc of shows) {
+    for (const row of sc?.setlist ?? []) {
+      if (row.artworkUrl) push({ kind: "song", title: row.title, artworkUrl: row.artworkUrl, themeKey: row.themeKey ?? null }, `song:${row.songId}`);
+    }
+  }
+  return { tiles, brand, themeKey };
+}
+
+/** 札をまとめて引けるだけ引いて、各ノートの絵を作る。 */
+async function covers(ctx: RouteContext, notes: { id: string; showId: string | null }[]): Promise<{ covers: Map<string, Cover>; cards: Map<string, Card> }> {
+  const refsBy = new Map<string, { kind: string; id: string }[]>();
+  if (notes.length) {
+    const { results } = await ctx.env.DB.prepare(
+      `SELECT note_id, ref_kind, ref_id FROM note_refs WHERE note_id IN (${notes.map(() => "?").join(",")})`
+    ).bind(...notes.map((n) => n.id)).all<{ note_id: string; ref_kind: string; ref_id: string }>();
+    for (const r of results ?? []) {
+      const list = refsBy.get(r.note_id) ?? [];
+      list.push({ kind: r.ref_kind, id: r.ref_id });
+      refsBy.set(r.note_id, list);
+    }
+  }
+  const want = notes.flatMap((n) => [...(refsBy.get(n.id) ?? []), ...(n.showId ? [{ kind: "show", id: n.showId }] : [])]);
+  const cards = await loadCards(ctx.env.MASTER_DB, want);
+  return { covers: new Map(notes.map((n) => [n.id, buildCover(refsBy.get(n.id) ?? [], n.showId, cards)])), cards };
+}
+
+/** `?with=show` のとき、一覧の各ノートに公演の札の要約と絵を足す。 */
+async function withShows<T extends { notes: ReturnType<typeof presentListItem>[] }>(ctx: RouteContext, body: T) {
   if (ctx.url.searchParams.get("with") !== "show") return body;
-  const ids = [...new Set(body.notes.map((n) => n.showId).filter((v): v is string => Boolean(v)))];
-  const cards = await loadCards(ctx.env.MASTER_DB, ids.map((id) => ({ kind: "show", id })));
-  return { ...body, notes: body.notes.map((n) => ({ ...n, show: n.showId ? showSummary(cards.get(`show:${n.showId}`)) : null })) };
+  const { covers: cv, cards } = await covers(ctx, body.notes);
+  return {
+    ...body,
+    notes: body.notes.map((n) => ({ ...n, show: n.showId ? showSummary(cards.get(`show:${n.showId}`)) : null, cover: cv.get(n.id) ?? null })),
+  };
 }
 
 async function handleWriter(ctx: RouteContext, publicId: string, follow: boolean): Promise<Response | null> {
@@ -489,7 +554,7 @@ async function handleWriter(ctx: RouteContext, publicId: string, follow: boolean
     return json(
       {
         writer: { publicId, name: target.display_name, followerCount: counts?.followers ?? 0, noteCount: counts?.notes ?? 0 },
-        notes: (notes.results ?? []).map(presentListItem),
+        ...(await withShows(ctx, { notes: (notes.results ?? []).map(presentListItem) })),
       },
       200,
       PUBLIC_CACHE

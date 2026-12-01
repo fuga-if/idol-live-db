@@ -235,3 +235,27 @@ describe("Web の Worker からの読み取り (WebReader → webRead)", () => {
     expect((await read(`/notes/${body.note.id}`)).status).toBe(404);
   });
 });
+
+describe("ノートの絵と楽曲の札", () => {
+  it("差し込んだ曲は試聴つきの札になり、一覧と記事に絵 (ジャケ) が付く", async () => {
+    const master = env.MASTER_DB!;
+    await master.prepare("CREATE TABLE IF NOT EXISTS docs (kind TEXT NOT NULL, id TEXT NOT NULL, body TEXT NOT NULL, PRIMARY KEY (kind, id))").run();
+    const song = { kind: "song", id: "s99", title: "Thank You!", brand: "ミリオン", themeKey: "brand:ml", artworkUrl: "https://is1-ssl.mzstatic.com/a.jpg", singer: "765MILLION ALLSTARS", appleMusicId: "1451234567", path: "/songs/s99/" };
+    const idol = { kind: "idol", id: "i9", title: "春日未来", brand: "ミリオン", themeKey: "idol:i9", path: "/idols/i9/" };
+    await master.batch([
+      master.prepare("INSERT OR REPLACE INTO docs (kind, id, body) VALUES ('card', ?, ?)").bind("song:s99", JSON.stringify(song)),
+      master.prepare("INSERT OR REPLACE INTO docs (kind, id, body) VALUES ('card', ?, ?)").bind("idol:i9", JSON.stringify({ ...idol, appleMusicId: undefined })),
+    ]);
+    const { body } = await publish(A, { kind: "songs", title: "好きな曲", markdown: "まずはこれ。\n\n::song[s99]\n\n::idol[i9]" });
+    const res = await callJson("GET", fresh(`/notes/${body.note.id}/rendered`));
+    expect(res.body.html).toContain('data-am-embed="https://embed.music.apple.com/jp/song/1451234567"');
+    expect(res.body.html).toContain("765MILLION ALLSTARS");
+    expect(res.body.note.cover).toMatchObject({
+      brand: "ミリオン",
+      themeKey: "brand:ml",
+      tiles: [{ kind: "song", artworkUrl: "https://is1-ssl.mzstatic.com/a.jpg" }, { kind: "idol", title: "春日未来" }],
+    });
+    const list = await callJson("GET", fresh("/notes?with=show"));
+    expect(list.body.notes[0].cover.tiles).toHaveLength(2);
+  });
+});

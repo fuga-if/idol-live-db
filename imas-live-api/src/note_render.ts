@@ -30,6 +30,8 @@ export type Card = {
   path: string;
   releaseDate?: string | null;
   artworkUrl?: string | null;
+  singer?: string | null;
+  appleMusicId?: string | null;
   eventName?: string;
   date?: string;
   venue?: string | null;
@@ -111,6 +113,7 @@ function chipCard(card: Card): string {
       title || card.title
     )}</span>${meta.length ? `<span class="stub__sub">${meta.join(" · ")}</span>` : ""}</span><span class="stub__trailing">${CHEVRON}</span></${tag}></div>`;
   }
+  if (card.kind === "song") return songWidget(card);
   const lead =
     card.kind === "song"
       ? artwork(card.title, card.artworkUrl)
@@ -118,6 +121,29 @@ function chipCard(card: Card): string {
   return `<div class="note-embed note-embed--card card"><${tag} class="list-row${card.kind === "song" ? " list-row--song" : ""}"${theme}${hrefAttr}><span class="lead-bar" aria-hidden="true"></span>${lead}<span class="list-row__body"><span class="list-row__title u-underline-hover">${escapeHtml(
     card.title
   )}</span><span class="list-row__sub">${sub}</span></span><span class="list-row__trailing">${CHEVRON}</span></${tag}></div>`;
+}
+
+/**
+ * 曲の札 (楽曲ウィジェット)。ジャケを大きく、題・歌った人、試聴と Apple Music。
+ * 試聴は Apple Music 公式の埋め込みプレイヤーを押したときだけ開く (音源の URL は配らない。
+ * Web の note-player.ts が data-am-embed の URL で iframe を差し込む)。
+ */
+function songWidget(card: Card): string {
+  const href = safeHref(card.path);
+  const am = card.appleMusicId && /^\d{1,20}$/.test(card.appleMusicId) ? card.appleMusicId : null;
+  const sub = [KIND_LABEL.song, card.brand].filter(Boolean).map((s) => escapeHtml(s!)).join(" · ");
+  const art = card.artworkUrl && safeHref(card.artworkUrl)?.startsWith("https://")
+    ? `<img src="${escapeHtml(card.artworkUrl)}" alt="" width="96" height="96" loading="lazy" decoding="async">`
+    : `<span class="artwork__fallback">${escapeHtml(card.title)}</span>`;
+  const title = escapeHtml(card.title);
+  const actions = am
+    ? `<div class="note-song__actions"><button type="button" class="note-song__play" data-am-embed="https://embed.music.apple.com/jp/song/${am}" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>試聴</span></button><a class="note-song__am" href="https://music.apple.com/jp/song/${am}" target="_blank" rel="noopener">Apple Music<span aria-hidden="true"> ↗</span></a></div>`
+    : "";
+  return `<div class="note-embed note-song card"${themeAttr(card.themeKey)}><div class="note-song__main">${
+    href ? `<a class="note-song__art artwork" href="${escapeHtml(href)}" tabindex="-1" aria-hidden="true">${art}</a>` : `<span class="note-song__art artwork">${art}</span>`
+  }<div class="note-song__body"><span class="note-song__sub"><span class="penlight" aria-hidden="true"></span>${sub}</span>${
+    href ? `<a class="note-song__title u-underline-hover" href="${escapeHtml(href)}">${title}</a>` : `<span class="note-song__title">${title}</span>`
+  }${card.singer ? `<span class="note-song__singer">${escapeHtml(card.singer)}</span>` : ""}${actions}</div></div>${am ? `<div class="note-song__player" data-am-player hidden></div>` : ""}</div>`;
 }
 
 /** セトリの抜き出し。Web の公演ページのセトリ (card setlist) と同じ形。 */
@@ -144,7 +170,7 @@ function setlistCard(card: Card, from: number | null, to: number | null): string
   return `<section class="note-embed note-setlist card setlist">${head}<ol class="setlist__rows" start="${rows[0]?.no ?? 1}">${items}</ol></section>`;
 }
 
-export type RenderedNote = { html: string; cards: Map<string, Card> };
+export type RenderedNote = { html: string; cards: Map<string, Card>; refs: { kind: string; id: string }[] };
 
 /** 本文を HTML にし、札で埋める。 */
 export async function renderNote(db: D1Database | undefined, markdown: string, extraRefs: { kind: string; id: string }[] = []): Promise<RenderedNote> {
@@ -166,5 +192,5 @@ export async function renderNote(db: D1Database | undefined, markdown: string, e
         return chipCard(card);
       }
     );
-  return { html: filled, cards };
+  return { html: filled, cards, refs };
 }
