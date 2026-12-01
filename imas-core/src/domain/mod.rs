@@ -3,6 +3,7 @@
 pub mod ai_actions;
 pub mod ai_producer_card;
 pub mod app_navigation;
+pub mod articles;
 pub mod attendance;
 pub mod auth_rules;
 pub mod backup_import_summary;

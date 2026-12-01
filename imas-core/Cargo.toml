@@ -62,6 +62,8 @@ unicode-segmentation = "1.13.3"
 # 検索の畳み込み規則の実体。ブラウザ (wasm) でも同じ規則を使うために切り出してある。
 # 依存ゼロ・std のみなので、iOS/Android には静的リンクでそのまま入る。
 imas-text-fold = { path = "../imas-text-fold" }
+# 記事 (用語辞典・ノート) の本文の読み方の唯一の実体。API の Worker も同じ crate を wasm で使う。
+imas-article = { path = "../imas-article" }
 
 # TS 型の生成 (web-export feature 限定)。DTO と web/src/lib/schema/*.ts の
 # ドリフトを CI で落とすために使う。

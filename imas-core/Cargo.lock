@@ -379,10 +379,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "imas-article"
+version = "0.1.0"
+
+[[package]]
 name = "imas-core"
 version = "0.1.0"
 dependencies = [
  "chrono",
+ "imas-article",
  "imas-text-fold",
  "rusqlite",
  "serde",

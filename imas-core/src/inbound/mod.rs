@@ -64,6 +64,7 @@ pub mod unit_queries;
 pub mod weighted_sampling;
 
 pub mod app_navigation;
+pub mod articles;
 pub mod auth_rules;
 pub mod brand_role;
 pub mod brand_theme;
