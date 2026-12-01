@@ -285,7 +285,7 @@ struct PollDetailView: View {
             ImasBoard.Cell(value: "\(day.month ?? 0)/\(day.day ?? 0)", label: "締切"),
         ]
         if let share = segmentView?.answeredShareLabel, !share.isEmpty {
-            cells.append(ImasBoard.Cell(value: share, label: "属性を答えた人"))
+            cells.append(ImasBoard.Cell(value: share, label: "答えた人"))
         }
         let ranks = pollCompetitionRanks(votes: detail.entries.map { UInt32(clamping: $0.voteCount) })
         let podium = detail.entries.prefix(3).enumerated().map { index, entry in
@@ -366,6 +366,9 @@ struct PollDetailView: View {
             ForEach(Array(entries.enumerated()), id: \.element.id) { index, entry in
                 candidateRow(entry: entry, rank: Int(ranks[index + offset]), detail: detail)
             }
+            if hidden {
+                ImasNote("締切まで票数と順位は伏せてあります。").pollBlockRow()
+            }
         } header: {
             ImasSectionHeader(
                 hidden ? "候補" : (detail.poll.isActive ? "ランキング" : "4 位から"),
@@ -374,10 +377,6 @@ struct PollDetailView: View {
             )
             .textCase(nil)
             .opacity(!detail.poll.isActive && entries.isEmpty ? 0 : 1)
-        } footer: {
-            if hidden {
-                ImasNote("締切まで票数と順位は伏せてあります。")
-            }
         }
     }
 
@@ -394,15 +393,13 @@ struct PollDetailView: View {
         Group {
             switch candidate?.face {
             case let .event(event, date):
-                ImasEventRow(event: event, date: date, subtitle: candidate?.subtitle,
-                             badges: entry.hasUserVoted ? [ImasBadgeSpec(text: "投票済み", kind: .positive)] : []) {
+                ImasEventRow(event: event, date: date, subtitle: candidate?.subtitle) {
                     stubVoteLine(entry: entry, rank: rank, hidden: detail.isVotesHidden,
                                  canVote: canVote, disabled: voteDisabled, toggle: toggle)
                 }
             case let .show(show):
                 ImasShowRow(date: show.date, title: show.name, subtitle: candidate?.subtitle,
-                            brandHex: BrandColors.hex(for: candidate?.brandId),
-                            badges: entry.hasUserVoted ? [ImasBadgeSpec(text: "投票済み", kind: .positive)] : []) {
+                            brandHex: BrandColors.hex(for: candidate?.brandId)) {
                     stubVoteLine(entry: entry, rank: rank, hidden: detail.isVotesHidden,
                                  canVote: canVote, disabled: voteDisabled, toggle: toggle)
                 }

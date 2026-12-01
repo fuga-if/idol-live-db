@@ -71,7 +71,8 @@ final class SamplePollVoting: CommunityVoting {
             poll("live", "今年いちばんのライブは？", .event, total: 31),
             poll("ended", "Kアリーナ DAY2 のベスト披露", .performance, active: false,
                  subject: PollSubject(kind: .show, id: Self.showId),
-                 top: pollPerformanceKey(showId: Self.showId, songId: "gakuen_roar"), total: 212, scope: .manual),
+                 top: pollPerformanceKey(showId: Self.showId, songId: "gakuen_roar"), total: 212, scope: .manual,
+                 manual: entries("ended").map(\.entityId)),
         ]
     }
 

@@ -111,7 +111,13 @@ enum PollCandidateResolver {
     /// 主役の名前と顔 (主役の種類を候補の種類に読み替えて引く)。
     @MainActor
     static func resolveSubject(_ subject: PollSubject) async -> PollCandidate? {
-        await resolve(ids: [subject.id], target: subject.kind.candidateTarget)[subject.id]
+        guard let c = await resolve(ids: [subject.id], target: subject.kind.candidateTarget)[subject.id] else { return nil }
+        // 公演は「DAY2」だけでは何の公演か分からないので、主役としてはライブ名を前に付ける。
+        if case .show = c.face, let event = c.subtitle {
+            return PollCandidate(id: c.id, title: "\(event) \(c.title)", subtitle: nil, brandId: c.brandId,
+                                 face: c.face, destination: c.destination)
+        }
+        return c
     }
 
     static func songCandidate(_ song: Song) -> PollCandidate {
