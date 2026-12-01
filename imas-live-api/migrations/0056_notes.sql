@@ -24,15 +24,19 @@ CREATE INDEX IF NOT EXISTS idx_notes_latest ON notes (status, published_at DESC,
 CREATE INDEX IF NOT EXISTS idx_notes_kind ON notes (status, kind, published_at DESC, id);
 CREATE INDEX IF NOT EXISTS idx_notes_author ON notes (author_id, published_at DESC);
 
--- ノートが指すもの (差し込みとアプリ内リンク)。「この曲が出てくるノート」を引く。
--- 公開・書き換えのたびに、そのノートの行を全部入れ直す。
-CREATE TABLE IF NOT EXISTS note_refs (
-  note_id TEXT NOT NULL,
+-- ページが指すもの (差し込みとリンク)。ノートと用語辞典 (articles) で共通の表。
+-- from_kind: 'note' (from_id = notes.id) か、用語辞典の target_type (from_id = target_id)。
+-- ref_kind / ref_id: 指す先 (song / idol / unit / show / event / *_tag / note / term ...)。
+-- 「この曲が出てくるページ」は WHERE ref_kind = ? AND ref_id = ? の 1 本で、ノートも用語も返る。
+-- 公開・書き換え (用語は新しい版) のたびに、そのページの行を全部入れ直す。
+CREATE TABLE IF NOT EXISTS page_refs (
+  from_kind TEXT NOT NULL,
+  from_id TEXT NOT NULL,
   ref_kind TEXT NOT NULL,
   ref_id TEXT NOT NULL,
-  PRIMARY KEY (note_id, ref_kind, ref_id)
+  PRIMARY KEY (from_kind, from_id, ref_kind, ref_id)
 );
-CREATE INDEX IF NOT EXISTS idx_note_refs_target ON note_refs (ref_kind, ref_id, note_id);
+CREATE INDEX IF NOT EXISTS idx_page_refs_target ON page_refs (ref_kind, ref_id, from_kind, from_id);
 
 -- 下書き。本人だけが読める。note_id があれば公開済みのノートの書き直し。
 CREATE TABLE IF NOT EXISTS note_drafts (
