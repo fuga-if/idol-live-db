@@ -143,12 +143,12 @@ fun TermsOfServiceScreen(onBack: () -> Unit) {
                     ImasProseBlock.Paragraph(
                         "投稿された歌詞はすぐに公開されます。上のいずれかに当たるものや、権利者から削除の求めがあったものは、公開後でも予告なく削除します。悪質な場合は、投稿者のアカウントを停止します。"
                     ),
-                    ImasProseBlock.Heading("お題のひとこと"),
+                    ImasProseBlock.Heading("お題のコメント"),
                     ImasProseBlock.Paragraph(
-                        "みんなの投票のお題には、投票した人が投票先について「ひとこと」を書けます。書いたひとことは、表示名と投票先と一緒に公開され、アプリと Web でだれでも読めます。"
+                        "みんなの投票のお題には、投票した人が投票先について「コメント」を書けます。書いたコメントは、表示名と投票先と一緒に公開され、アプリと Web でだれでも読めます。"
                     ),
                     ImasProseBlock.Paragraph(
-                        "ひとことでは、次の書き込みはできません。"
+                        "コメントでは、次の書き込みはできません。"
                     ),
                     ImasProseBlock.Bullets(
                         listOf(
@@ -159,7 +159,7 @@ fun TermsOfServiceScreen(onBack: () -> Unit) {
                         )
                     ),
                     ImasProseBlock.Paragraph(
-                        "運営は、規約に反すると判断したひとことを予告なく隠したり消したりします。3人から通報されたひとことは自動で隠し、運営が確認します。退会すると、書いたひとこと・付けた ♥・通報はすべて消えます。"
+                        "運営は、規約に反すると判断したコメントを予告なく隠したり消したりします。3人から通報されたコメントは自動で隠し、運営が確認します。退会すると、書いたコメント・付けた ♥・通報はすべて消えます。"
                     ),
                     ImasProseBlock.Heading("投稿コンテンツのライセンス"),
                     ImasProseBlock.Paragraph(

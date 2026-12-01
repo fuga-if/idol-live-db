@@ -36,7 +36,7 @@ struct PollPreviewHarness: View {
         return ProcessInfo.processInfo.environment["POLL_PREVIEW_AUTOLATER"].flatMap(Double.init)
     }
 
-    /// `POLL_COMMENTS_AUTO=compose|report|list`: 詳細を開いたら、ひとことの書くシート (禁止語で断られたところ)・
+    /// `POLL_COMMENTS_AUTO=compose|report|list`: 詳細を開いたら、コメントの書くシート (禁止語で断られたところ)・
     /// 通報シート・一覧を開く (見た目の確認用)。
     @MainActor
     static func autoComments(_ vm: PollCommentsViewModel, openList: () -> Void) async {
@@ -183,7 +183,7 @@ final class SamplePollVoting: CommunityVoting {
         """
     }
 }
-/// 見た目確認用のひとこと。禁止語「にわか」を書くと 422 で断る。
+/// 見た目確認用のコメント。禁止語「にわか」を書くと 422 で断る。
 final class SamplePollCommenting: PollCommenting, @unchecked Sendable {
     let hideEntity: Bool
     init(hideEntity: Bool) { self.hideEntity = hideEntity }

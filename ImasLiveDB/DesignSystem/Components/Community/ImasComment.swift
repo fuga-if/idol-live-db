@@ -2,14 +2,14 @@ import SwiftUI
 import UIKit
 
 // =============================================================================
-// ひとこと (公開コメント) の部品 (docs/DESIGN_SYSTEM.md §6.22)
+// コメント (公開コメント) の部品 (docs/DESIGN_SYSTEM.md §6.22)
 //
-// ImasCommentRow           ひとこと 1 件。行頭の帯 = 投票先の色、名前・投票先の札・相対時刻、本文、右下に ♥ と数。
+// ImasCommentRow           コメント 1 件。行頭の帯 = 投票先の色、名前・投票先の札・相対時刻、本文、右下に ♥ と数。
 //                          ♥ はタップ (行のダブルタップでも付く) で手応えを返す。長押しのコピーは付けない。
-// ImasCommentCollapsedRow  畳んだひとこと (「通報が多いため隠しています　表示」「非表示にしたひとこと　戻す」)。
-// ImasCommentEntry         書く入口 (✎ + 「◯◯ に入れた理由をひとこと」)。書けないときは理由だけを灰で出す。
+// ImasCommentCollapsedRow  畳んだコメント (「通報が多いため隠しています　表示」「非表示にしたコメント　戻す」)。
+// ImasCommentEntry         書く入口 (✎ + 「◯◯ に入れた理由をコメント」)。書けないときは理由だけを灰で出す。
 // ImasCommentField         書く欄。字数 (22/140) と、断られた語に朱の下線を引く。
-// .imasCommentSegment      List の 1 行を、ひとことの紙の 1 行ぶんとして描く (紙・区切り・余白)。
+// .imasCommentSegment      List の 1 行を、コメントの紙の 1 行ぶんとして描く (紙・区切り・余白)。
 // =============================================================================
 
 // MARK: - 1 件
@@ -148,7 +148,7 @@ struct ImasCommentEntry: View {
 
 // MARK: - 書く欄
 
-/// ひとことを書く欄。断られた語 (`highlights`、Unicode スカラーの位置) に朱の下線を引き、右下に字数を出す。
+/// コメントを書く欄。断られた語 (`highlights`、Unicode スカラーの位置) に朱の下線を引き、右下に字数を出す。
 /// SwiftUI の入力欄は字の一部に下線を引けないので UITextView で組む。
 struct ImasCommentField: View {
     @Binding var text: String
@@ -212,7 +212,7 @@ private struct CommentTextView: UIViewRepresentable {
         view.textContainerInset = .zero
         view.textContainer.lineFragmentPadding = 0
         view.adjustsFontForContentSizeCategory = true
-        view.accessibilityLabel = "ひとこと"
+        view.accessibilityLabel = "コメント"
         view.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         view.text = text
         if autofocus {
@@ -278,7 +278,7 @@ private struct CommentTextView: UIViewRepresentable {
 // MARK: - List の 1 行ぶん
 
 extension View {
-    /// List の 1 行を、ひとことの紙の 1 行ぶんとして描く。2 行目からは頭に区切り (切り取り線) を引く。
+    /// List の 1 行を、コメントの紙の 1 行ぶんとして描く。2 行目からは頭に区切り (切り取り線) を引く。
     func imasCommentSegment(isFirst: Bool, isLast: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             if !isFirst { ImasRowDivider(inset: DS.Space.rowH) }
