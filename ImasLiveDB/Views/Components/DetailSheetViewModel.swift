@@ -231,6 +231,12 @@ final class DetailSheetViewModel {
     }
 
     /// 自分の付けたタグを外し、タグ一覧を再取得する。
+    /// 付いているタグに自分も 1 票入れる (札を押したとき)。
+    func voteSongTag(song: Song, tagId: String) async {
+        try? await CommunityAPI.shared.applySongTags(songId: song.id, tagIds: [tagId])
+        await loadSongTags(song: song)
+    }
+
     func removeSongTag(song: Song, tagId: String) async {
         try? await CommunityAPI.shared.removeSongTag(songId: song.id, tagId: tagId)
         await loadSongTags(song: song)
