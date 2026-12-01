@@ -1,0 +1,63 @@
+{
+ "title": "Jupiter × TRIGGER F@NTASTIC VISIBLIVE FES \"JubilanT\" の追加",
+ "author": "claude (daily-data-crawl 2026-12-02)",
+ "source": "https://idolmaster-official.jp/news/01_20477 (2026-12-01 公式ポータル: SideM×アイドリッシュセブン初のコラボライブ。2027年5月8日(土)昼15:00/夜19:00開演、9日(日)昼14:00/夜18:00開演、ぴあアリーナMM。出演 Jupiter・TRIGGER)、https://sidem-idolish7-fvfes-jt.bn-ent.net/",
+ "events": [
+  {
+   "id": "ev_jupiter_×_trigger_f@ntastic_visiblive_fes_jubilant",
+   "brand_id": "sidem",
+   "name": "Jupiter × TRIGGER F@NTASTIC VISIBLIVE FES \"JubilanT\"",
+   "event_type": "live",
+   "kind": "live",
+   "is_streaming": 0,
+   "is_solo": 0,
+   "ticket_url": "https://sidem-idolish7-fvfes-jt.bn-ent.net/",
+   "shows": [
+    {
+     "id": "sh_jupiter_×_trigger_f@ntastic_visiblive_fes_jubilant_1",
+     "name": "DAY1 昼公演",
+     "date": "2027-05-08",
+     "venue": "ぴあアリーナMM",
+     "venue_city": "神奈川",
+     "venue_id": "venue_ぴあアリーナmm",
+     "start_time": "15:00",
+     "sort_order": 1,
+     "performer_type": "cast"
+    },
+    {
+     "id": "sh_jupiter_×_trigger_f@ntastic_visiblive_fes_jubilant_2",
+     "name": "DAY1 夜公演",
+     "date": "2027-05-08",
+     "venue": "ぴあアリーナMM",
+     "venue_city": "神奈川",
+     "venue_id": "venue_ぴあアリーナmm",
+     "start_time": "19:00",
+     "sort_order": 2,
+     "performer_type": "cast"
+    },
+    {
+     "id": "sh_jupiter_×_trigger_f@ntastic_visiblive_fes_jubilant_3",
+     "name": "DAY2 昼公演",
+     "date": "2027-05-09",
+     "venue": "ぴあアリーナMM",
+     "venue_city": "神奈川",
+     "venue_id": "venue_ぴあアリーナmm",
+     "start_time": "14:00",
+     "sort_order": 3,
+     "performer_type": "cast"
+    },
+    {
+     "id": "sh_jupiter_×_trigger_f@ntastic_visiblive_fes_jubilant_4",
+     "name": "DAY2 夜公演",
+     "date": "2027-05-09",
+     "venue": "ぴあアリーナMM",
+     "venue_city": "神奈川",
+     "venue_id": "venue_ぴあアリーナmm",
+     "start_time": "18:00",
+     "sort_order": 4,
+     "performer_type": "cast"
+    }
+   ]
+  }
+ ]
+}
