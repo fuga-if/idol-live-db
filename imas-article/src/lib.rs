@@ -758,6 +758,28 @@ impl Doc {
         out
     }
 
+    /// アプリ内リンクの行き先 (書いた順、重なりは除く)。種類と id。
+    pub fn links(&self) -> Vec<(&str, &str)> {
+        fn push<'a>(inlines: &'a [Inline], out: &mut Vec<(&'a str, &'a str)>) {
+            for i in inlines {
+                if let Inline::Link { kind, id, .. } = i {
+                    if !out.iter().any(|(k, d)| k == kind && d == id) {
+                        out.push((kind.as_str(), id.as_str()));
+                    }
+                }
+            }
+        }
+        let mut out: Vec<(&str, &str)> = Vec::new();
+        for b in &self.blocks {
+            match b {
+                Block::Paragraph(i) | Block::Quote(i) => push(i, &mut out),
+                Block::List(items) => items.iter().for_each(|i| push(i, &mut out)),
+                _ => {}
+            }
+        }
+        out
+    }
+
     /// 一覧と記事の頭に出す文。最初の段落 (無ければ最初の項目) の頭 [`PREVIEW_CHARS`] 字。
     pub fn preview(&self) -> Option<String> {
         let first = self

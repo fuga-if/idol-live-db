@@ -3,6 +3,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AUTO_HIDE_REPORTS, MAX_PUBLISH_PER_DAY } from "../src/routes/notes";
 import { bearer, callJson } from "./support/worker";
+import { env } from "cloudflare:test";
 import { exec, insertUser, row } from "./support/d1";
 
 const A = "001094.note_a";
@@ -171,5 +172,33 @@ describe("ノート", () => {
     expect(reports.body.notes.map((n: { id: string }) => n.id)).toEqual([first]);
     await exec("UPDATE notes SET published_at = datetime('now', '-40 days') WHERE id = ?", second);
     expect((await callJson("GET", fresh("/notes?sort=popular"))).body.notes.map((n: { id: string }) => n.id)).toEqual([first]);
+  });
+
+  it("記事ページ用の HTML は札で埋め、札の無いリンクは文字だけにする", async () => {
+    const master = env.MASTER_DB!;
+    await master.prepare("CREATE TABLE IF NOT EXISTS docs (kind TEXT NOT NULL, id TEXT NOT NULL, body TEXT NOT NULL, PRIMARY KEY (kind, id))").run();
+    const show = {
+      kind: "show", id: "show_ml_2026_d2", title: "DAY2", eventName: "定期公演", date: "2026-11-29", venue: "会場",
+      color: "#FFC30B", path: "/shows/show_ml_2026_d2/",
+      setlist: [18, 19, 20, 21, 22].map((no) => ({ no, section: null, songId: `s${no}`, title: no === 20 ? "<b>曲20</b>" : `曲${no}`, color: "#F34F6D", path: `/songs/s${no}/` })),
+    };
+    await master.prepare("INSERT OR REPLACE INTO docs (kind, id, body) VALUES ('card', ?, ?)").bind("show:show_ml_2026_d2", JSON.stringify(show)).run();
+    const { body } = await publish(A);
+    const res = await callJson("GET", fresh(`/notes/${body.note.id}/rendered`));
+    expect(res.status).toBe(200);
+    const html: string = res.body.html;
+    expect(html).toContain("<strong>2階スタンド</strong>");
+    expect(html).toContain('<li class="note-setlist__row"><span class="note-setlist__no">19</span>');
+    expect(html).not.toContain(">18<");
+    expect(html).toContain("&lt;b&gt;曲20&lt;/b&gt;");
+    expect(html).toContain("<blockquote><p>また会おうね</p></blockquote>");
+    // song:s20 の札は無いのでリンクにしない。
+    expect(html).toContain("<p>曲が特に。</p>");
+    expect(html).toContain('<img src="https://pbs.twimg.com/media/x.jpg"');
+    expect(res.body.note.show).toMatchObject({ title: "DAY2", date: "2026-11-29", songCount: 5 });
+    expect(res.body.note.markdown).toBeUndefined();
+
+    const list = await callJson("GET", fresh("/notes?sort=latest&with=show"));
+    expect(list.body.notes[0].show).toMatchObject({ eventName: "定期公演" });
   });
 });

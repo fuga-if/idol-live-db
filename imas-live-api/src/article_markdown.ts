@@ -10,6 +10,7 @@ type Exports = {
   dealloc(ptr: number, len: number): void;
   check(ptr: number, len: number): bigint;
   check_note(ptr: number, len: number): bigint;
+  render_note(ptr: number, len: number): bigint;
 };
 
 let instance: Exports | null = null;
@@ -36,7 +37,18 @@ export function checkNoteMarkdown(src: string): NoteCheck {
   return call("check_note", src) as NoteCheck;
 }
 
-function call(fn: "check" | "check_note", src: string): unknown {
+export type NoteRender = { html: string; refs: { kind: string; id: string }[] };
+
+/**
+ * 保存済みのノートの本文を HTML にする。曲名や URL は入っていない: アプリ内リンクは
+ * `href="/__ref/<種類>/<id>"`、差し込みは `<div data-note-embed=…>` の置き場で返る
+ * (埋めるのは note_pages.ts。札は refs の分だけ引けばよい)。
+ */
+export function renderNoteMarkdown(src: string): NoteRender {
+  return call("render_note", src) as NoteRender;
+}
+
+function call(fn: "check" | "check_note" | "render_note", src: string): unknown {
   const w = wasm();
   const input = new TextEncoder().encode(src);
   const ptr = w.alloc(input.length);

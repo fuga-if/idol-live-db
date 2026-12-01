@@ -7,6 +7,13 @@
       "binding": "DB",
       "database_name": "imas-live-db",
       "database_id": "853e9879-df05-49f6-b215-e5ec1a6c0d6b"
+    },
+    {
+      // 公開データ API (imas-data-api) の D1。読むだけ (ノートの差し込みの札 = docs の kind card)。
+      // 中身は refresh-data が毎日入れ直す。ここから書き込まないこと。
+      "binding": "MASTER_DB",
+      "database_name": "imas-master-db",
+      "database_id": "a75ba9d1-4c7c-46e6-9500-2cf519d5a023"
     }
   ],
   "vars": {

@@ -8,9 +8,10 @@
 // 画像はこちらに置かない (`::web[https://…]` で外に上げたものを参照する)。
 // 書き手は uid を出さず、users.public_id (最初の公開で作る) で指す。
 //
-//   GET    /notes?sort=latest|popular&kind=&before=&limit=   一覧 (公開キャッシュ)
+//   GET    /notes?sort=latest|popular&kind=&before=&limit=   一覧 (公開キャッシュ。&with=show で公演の札も)
 //   GET    /notes/refs/:kind/:id                             その曲・公演などが出てくるノート
 //   GET    /notes/:id                                        1 本 (公開キャッシュ)
+//   GET    /notes/:id/rendered                               Web の記事ページ用の HTML (札で埋めたもの)
 //   GET    /notes/:id/me                                     自分のいいね・あとで読む・フォローの状態
 //   POST   /notes                                            公開 (要ログイン)
 //   PUT    /notes/:id                                        書き直し (本人)
@@ -26,6 +27,7 @@
 
 import { getAuthUser } from "../auth";
 import { checkNoteMarkdown } from "../article_markdown";
+import { loadCards, renderNote, type Card } from "../note_render";
 import { postChannelMessage } from "../discord";
 import { checkRateLimit, type RateLimitAction } from "../rate_limit";
 import { checkIsAdmin, upsertUser } from "../users";
@@ -223,7 +225,7 @@ export async function handleNotes(ctx: RouteContext): Promise<Response | null> {
           WHERE n.status = 'published' AND n.published_at >= datetime('now', '-30 days') ${kind ? "AND n.kind = ?" : ""}
           ORDER BY n.like_count DESC, n.published_at DESC LIMIT ?`
       ).bind(...(kind ? [kind] : []), limit).all<NoteRow>();
-      return json({ notes: (results ?? []).map(presentListItem), next: null }, 200, PUBLIC_CACHE);
+      return json(await withShows(ctx, { notes: (results ?? []).map(presentListItem), next: null }), 200, PUBLIC_CACHE);
     }
     if (sort !== "latest") return error("sort is invalid");
     const before = beforeClause(url.searchParams.get("before"));
@@ -232,7 +234,7 @@ export async function handleNotes(ctx: RouteContext): Promise<Response | null> {
         WHERE n.status = 'published' ${kind ? "AND n.kind = ?" : ""} ${before.sql}
         ORDER BY n.published_at DESC, n.id DESC LIMIT ?`
     ).bind(...(kind ? [kind] : []), ...before.binds, limit).all<NoteRow>();
-    return json(page(results ?? [], limit), 200, PUBLIC_CACHE);
+    return json(await withShows(ctx, page(results ?? [], limit)), 200, PUBLIC_CACHE);
   }
 
   if (path === "/notes" && method === "POST") {
@@ -307,7 +309,7 @@ export async function handleNotes(ctx: RouteContext): Promise<Response | null> {
         WHERE r.ref_kind = ? AND r.ref_id = ? AND n.status = 'published' ${before.sql}
         ORDER BY n.published_at DESC, n.id DESC LIMIT ?`
     ).bind(refs[1], refId, ...before.binds, limit).all<NoteRow>();
-    return json(page(results ?? [], limit), 200, PUBLIC_CACHE);
+    return json(await withShows(ctx, page(results ?? [], limit)), 200, PUBLIC_CACHE);
   }
 
   const writer = path.match(/^\/writers\/([a-z0-9]{1,20})(\/follow)?$/);
@@ -316,7 +318,7 @@ export async function handleNotes(ctx: RouteContext): Promise<Response | null> {
   const admin = path.match(/^\/admin\/notes\/([a-z0-9]{1,20})$/);
   if (admin && method === "PUT") return moderate(ctx, admin[1]);
 
-  const m = path.match(/^\/notes\/([a-z0-9]{1,20})(?:\/(me|like|bookmark|report))?$/);
+  const m = path.match(/^\/notes\/([a-z0-9]{1,20})(?:\/(me|like|bookmark|report|rendered))?$/);
   if (!m) return null;
   const id = m[1];
   const sub = m[2];
@@ -326,6 +328,16 @@ export async function handleNotes(ctx: RouteContext): Promise<Response | null> {
     if (!row || row.status === "removed") return error("Note not found", 404);
     if (row.status === "hidden") return error("Note has been hidden", 410);
     return json({ note: presentNote(row) }, 200, PUBLIC_CACHE);
+  }
+
+  if (sub === "rendered" && method === "GET") {
+    const row = await readNote(ctx, id);
+    if (!row || row.status === "removed") return error("Note not found", 404);
+    if (row.status === "hidden") return error("Note has been hidden", 410);
+    const extra = row.show_id ? [{ kind: "show", id: row.show_id }] : [];
+    const { html, cards } = await renderNote(env.MASTER_DB, row.body_md, extra);
+    const { markdown: _md, ...note } = presentNote(row);
+    return json({ note: { ...note, show: showSummary(row.show_id ? cards.get(`show:${row.show_id}`) : undefined) }, html }, 200, PUBLIC_CACHE);
   }
 
   if (!sub && (method === "PUT" || method === "DELETE")) {
@@ -442,6 +454,20 @@ export async function handleNotes(ctx: RouteContext): Promise<Response | null> {
   }
 
   return null;
+}
+
+/** 一覧の見出しに使う公演の札の要約 (セトリは含めない)。 */
+function showSummary(card: Card | undefined) {
+  if (!card) return null;
+  return { title: card.title, eventName: card.eventName ?? null, date: card.date ?? null, venue: card.venue ?? null, color: card.color ?? null, path: card.path, songCount: card.setlist?.length ?? 0 };
+}
+
+/** `?with=show` のとき、一覧の各ノートに公演の札の要約を足す。 */
+async function withShows(ctx: RouteContext, body: { notes: ReturnType<typeof presentListItem>[]; next: string | null }) {
+  if (ctx.url.searchParams.get("with") !== "show") return body;
+  const ids = [...new Set(body.notes.map((n) => n.showId).filter((v): v is string => Boolean(v)))];
+  const cards = await loadCards(ctx.env.MASTER_DB, ids.map((id) => ({ kind: "show", id })));
+  return { ...body, notes: body.notes.map((n) => ({ ...n, show: n.showId ? showSummary(cards.get(`show:${n.showId}`)) : null })) };
 }
 
 async function handleWriter(ctx: RouteContext, publicId: string, follow: boolean): Promise<Response | null> {

@@ -227,6 +227,7 @@ async function handleRoot(ctx: RouteContext): Promise<Response | null> {
       "GET /notes",
       "GET /notes/refs/:kind/:id",
       "GET /notes/:id",
+      "GET /notes/:id/rendered",
       "GET /notes/:id/me",
       "POST /notes",
       "PUT /notes/:id",
