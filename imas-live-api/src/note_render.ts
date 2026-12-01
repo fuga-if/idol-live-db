@@ -170,6 +170,9 @@ function setlistCard(card: Card, from: number | null, to: number | null): string
   return `<section class="note-embed note-setlist card setlist">${head}<ol class="setlist__rows" start="${rows[0]?.no ?? 1}">${items}</ol></section>`;
 }
 
+/** 行き先を Web の Worker が決めるリンクの種類 (タグと言葉)。 */
+const WEB_RESOLVED = new Set(["song_tag", "idol_tag", "unit_tag", "term"]);
+
 export type RenderedNote = { html: string; cards: Map<string, Card>; refs: { kind: string; id: string }[] };
 
 /** 本文を HTML にし、札で埋める。 */
@@ -178,7 +181,13 @@ export async function renderNote(db: D1Database | undefined, markdown: string, e
   const cards = await loadCards(db, [...refs, ...extraRefs]);
   const filled = html
     .replace(/<a href="\/__ref\/([a-z_]+)\/([^"]*)">([\s\S]*?)<\/a>/g, (_, kind: string, id: string, text: string) => {
-      const card = cards.get(`${kind}:${decodeURIComponent(id)}`);
+      const refId = decodeURIComponent(id);
+      // ほかのノートへは道が決まっている。
+      if (kind === "note" && /^[a-z0-9]{1,20}$/.test(refId)) return `<a href="/notes/${refId}/">${text}</a>`;
+      // タグ・言葉のページはあるかどうかが Web の日次ビルドで決まるので、印だけ付けて Web の Worker に任せる
+      // (Worker はビルドが書き出した行き先表で href を付けるか、文字だけにする)。
+      if (WEB_RESOLVED.has(kind)) return `<a data-ref="${escapeHtml(`${kind}:${refId}`)}">${text}</a>`;
+      const card = cards.get(`${kind}:${refId}`);
       const href = safeHref(card?.path);
       return href ? `<a href="${escapeHtml(href)}">${text}</a>` : text;
     })

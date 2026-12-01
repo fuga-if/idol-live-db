@@ -351,40 +351,10 @@ a.note-byline:hover .note-byline__name {
 }
 
 /* 本文。紙の上の読みもの: 17px・行間ゆったり・段落の間を空ける。 */
-.note-body {
-  color: var(--ds-ink);
-  font-size: var(--fs-body);
-  line-height: 1.95;
-  letter-spacing: 0.01em;
-  overflow-wrap: anywhere;
-}
-.note-body > * + * {
-  margin-block-start: 1.1em;
-}
-.note-body h2 {
-  margin-block-start: 2em;
-  padding-block-end: 6px;
-  font-family: var(--font-heading);
-  font-size: var(--fs-title3);
-  font-weight: var(--fw-heading);
-  line-height: 1.5;
-  border-block-end: 2px solid var(--ds-ink);
-}
 .note-body strong {
   font-weight: 700;
   /* 蛍光ペンの線。下 4 割だけを塗る (ぼかさない)。 */
   box-shadow: inset 0 -0.42em 0 color-mix(in srgb, var(--accent, var(--ds-favorite)) 35%, transparent);
-}
-.note-body > p a,
-.note-body > ul a {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-decoration-color: var(--ds-ink3);
-  text-underline-offset: 3px;
-}
-.note-body > p a:hover,
-.note-body > ul a:hover {
-  text-decoration-color: currentColor;
 }
 .note-body ul {
   padding-inline-start: 1.3em;
@@ -408,9 +378,6 @@ a.note-byline:hover .note-byline__name {
 .note-embed {
   line-height: var(--lh-snug, 1.4);
   letter-spacing: 0;
-}
-.note-body > .note-embed {
-  margin-block: 1.4em;
 }
 .note-embed--card.card {
   overflow: hidden;
@@ -481,7 +448,6 @@ a.note-byline:hover .note-byline__name {
 /* .card は子の間に罫を引くが、ノートの行と差し込みの札では引かない (区切りは部品が持つ)。 */
 .note-list .note-item > * + *,
 .note-item__body > * + *,
-.note-toc > * + *,
 .note-body .note-song > * + *,
 .note-body .note-embed--card > * + * {
   border-block-start: 0;
@@ -541,32 +507,6 @@ a.note-byline:hover .note-byline__name {
 }
 .note > .note-tags {
   margin-block-start: var(--sp3);
-}
-
-/* 目次 (小見出しが 2 つ以上のとき)。開け閉めは details。 */
-.note-toc {
-  padding: var(--sp4) var(--sp5);
-}
-.note-toc__summary {
-  font-size: var(--fs-footnote);
-  font-weight: 700;
-  color: var(--ds-ink2);
-  cursor: pointer;
-}
-.note-toc__list {
-  margin: var(--sp3) 0 0;
-  padding-inline-start: 1.4em;
-  font-size: var(--fs-subhead);
-  line-height: 1.7;
-}
-.note-toc__list a {
-  color: var(--ds-ink);
-}
-.note-toc__list a:hover {
-  text-decoration: underline;
-}
-.note-body h2 {
-  scroll-margin-block-start: calc(var(--header-h, 56px) + var(--sp4));
 }
 
 /* --- 楽曲ウィジェット: ジャケ大きめ・題・歌った人・試聴 (Apple Music 公式プレイヤー) --------- */
@@ -762,46 +702,69 @@ a.note-byline:hover .note-byline__name {
   color: var(--ds-ink);
 }
 
-/* --- 文字の組み (note の記事に合わせる、2026-12-02) -------------------------------------
-   読みものの文字は見出しの書体 (Zen Kaku Gothic 900) を使わず、OS の和文ゴシックの太字。
-   大きさは note と同じ: 題 20px (広い画面 28px)、本文 16px / 行の高さ 2 (広い画面 18px)、段落の間 1.9em。 */
+/* --- 用語辞典の記事ページ (ArticleLayout) と同じ組み (2026-12-02) ------------------------
+   題・小見出し・本文は本文の書体 (ヒラギノ / Noto) の太字。小見出しは墨の太い罫、目次は
+   狭い画面で本文の前・広い画面で本文の右 (.article-page__main / __toc / __h / __body をそのまま使う)。
+   ノートに残すのは、題が文になる分の大きさと、差し込みの札の間隔だけ。 */
+.notes:has(> .note) {
+  max-inline-size: 64rem;
+}
+/* サイトの .note (小さな注記の文字) と名前が重なるので、幅の上限だけ外す。 */
+.notes > .note {
+  max-inline-size: none;
+}
+.note > :not(.article-page__main) {
+  inline-size: 100%;
+  max-inline-size: 40rem;
+}
 .note__title,
 .note-item__title,
-.note-body h2,
 .note-body .note-song__title,
 .note-cover--type .note-cover__word {
   font-family: var(--font-body);
   font-weight: 700;
 }
 .note__title {
-  font-size: 1.25rem;
-  line-height: 1.5;
-  letter-spacing: 0.04em;
+  font-size: clamp(1.375rem, 1.15rem + 1.1vw, 1.875rem);
+  line-height: 1.35;
+  letter-spacing: 0.02em;
 }
-.note-body {
-  font-size: 1rem;
-  line-height: 2;
-  letter-spacing: normal;
+.note-body.article-page__body {
+  margin-block-end: 0;
+  overflow-wrap: anywhere;
 }
 .note-body > * + * {
-  margin-block-start: 1.9em;
+  margin-block-start: 1rem;
 }
-.note-body h2 {
-  margin-block-start: 2.6em;
-  padding-block-end: 4px;
-  font-size: 1.125rem;
-  line-height: 1.6;
-  letter-spacing: 0.04em;
-  border-block-end-width: 1px;
+.note-body > p {
+  margin: 0;
 }
-.note-body h2 + * {
-  margin-block-start: 1.2em;
+.note-body > .article-page__h {
+  margin-block: 2.25rem 0.875rem;
 }
-.note-body blockquote {
-  font-size: 0.9375rem;
+.note-body > .article-page__h:first-child {
+  margin-block-start: 0;
+}
+.note-body > .article-page__h + * {
+  margin-block-start: 0;
 }
 .note-body > .note-embed {
-  margin-block: 2em;
+  margin-block: 1.75rem;
+}
+/* 本文のリンクは記事と同じ墨の点線 (色はペンライトの用途に取っておく)。 */
+.note-body > p a,
+.note-body > ul a {
+  color: inherit;
+  text-decoration: underline dotted var(--ds-ink3);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}
+.note-body > p a:hover,
+.note-body > ul a:hover {
+  text-decoration-color: var(--ds-ink);
+}
+.note-body blockquote {
+  font-size: var(--fs-callout, 0.9375rem);
 }
 .note-item__title {
   font-size: 1rem;
@@ -817,14 +780,4 @@ a.note-byline:hover .note-byline__name {
   font-size: var(--fs-title2);
   letter-spacing: 0.2em;
 }
-@media (min-width: 44rem) {
-  .note__title {
-    font-size: 1.75rem;
-  }
-  .note-body {
-    font-size: 1.125rem;
-  }
-  .note-body h2 {
-    font-size: 1.25rem;
-  }
-}
+

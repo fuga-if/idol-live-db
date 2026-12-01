@@ -6,6 +6,7 @@ import RankingRow from "../../components/RankingRow.astro";
 import CommunityTagChip from "../../components/CommunityTagChip.astro";
 import NavLinkLine from "../../components/NavLinkLine.astro";
 import Section from "../../components/Section.astro";
+import NoteRefs from "../../components/NoteRefs.astro";
 import { page, pathsFor } from "../../lib/data";
 import type { TagPage } from "../../lib/schema/TagPage";
 
@@ -16,6 +17,7 @@ import type { TagPage } from "../../lib/schema/TagPage";
 export const getStaticPaths = () => pathsFor("tag", "tagId");
 
 const tag = page<TagPage>(Astro.props.data);
+const refKey = `song_tag:${Astro.params.tagId}`;
 ---
 
 {
@@ -41,6 +43,7 @@ const tag = page<TagPage>(Astro.props.data);
           ))}
         </ListContainer>
       </Section>
+      <NoteRefs refKey={refKey} title="このタグが出てくるノート" />
       <NavLinkLine link={tag.allTagsLink} />
     </ArticleLayout>
   ) : (
@@ -67,6 +70,7 @@ const tag = page<TagPage>(Astro.props.data);
           </li>
         ))}
       </ListContainer>
+      <NoteRefs refKey={refKey} title="このタグが出てくるノート" />
       <NavLinkLine link={tag.allTagsLink} />
     </ListLayout>
   )

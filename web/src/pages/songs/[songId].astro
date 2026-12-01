@@ -15,11 +15,13 @@ import StatStrip from "../../components/StatStrip.astro";
 import DetailTabs from "../../components/DetailTabs.astro";
 import { setlistAnchorId } from "../../lib/anchors";
 import EmptyState from "../../components/EmptyState.astro";
-import { page, pathsFor } from "../../lib/data";
+import { page, pathsFor, routeId } from "../../lib/data";
+import NoteRefs from "../../components/NoteRefs.astro";
 import type { SongPage } from "../../lib/schema/SongPage";
 
 export const getStaticPaths = () => pathsFor("song", "songId");
 
+const refId = routeId(Astro.props.data);
 const song = page<SongPage>(Astro.props.data);
 ---
 
@@ -244,4 +246,5 @@ const song = page<SongPage>(Astro.props.data);
     </Fragment>
   </DetailTabs>
 
+  {refId && <NoteRefs refKey={`song:${refId}`} title="この曲が出てくるノート" />}
 </DetailLayout>

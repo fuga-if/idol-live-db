@@ -116,6 +116,13 @@ it("小見出しが 2 つ以上なら目次を作り、見出しに飛び先を�
   const one = withToc("<h2>A</h2><p>x</p>");
   expect(one.toc).toBe("");
   const two = withToc("<h2>A</h2><p>x</p><h2>B &amp; C</h2>");
-  expect(two.html).toBe('<h2 id="h1">A</h2><p>x</p><h2 id="h2">B &amp; C</h2>');
+  expect(two.html).toBe('<h2 class="article-page__h" id="h1">A</h2><p>x</p><h2 class="article-page__h" id="h2">B &amp; C</h2>');
   expect(two.toc).toContain('<a href="#h2">B &amp; C</a>');
+});
+
+it("本文のタグ・言葉へのリンクは、ビルドの行き先表にあるものだけ道を付ける", async () => {
+  const { resolveRefs } = await import("../worker/render");
+  const html = '<p><a data-ref="song_tag:uo">UO</a>と<a data-ref="term:ペンラ芸">ペンラ芸</a>と<a data-ref="term:無い言葉">無い</a>と<a data-ref="song_tag:x">外</a></p>';
+  const out = resolveRefs(html, { "song_tag:uo": "/tags/uo/", "term:ペンラ芸": "/words/%E3%83%9A/", "song_tag:x": "//evil.example/" });
+  expect(out).toBe('<p><a href="/tags/uo/">UO</a>と<a href="/words/%E3%83%9A/">ペンラ芸</a>と無いと外</p>');
 });

@@ -26,6 +26,8 @@ export default {
     if (!url.pathname.startsWith("/notes")) return env.ASSETS.fetch(request);
     if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method Not Allowed", { status: 405, headers: { Allow: "GET, HEAD" } });
 
+    if (url.pathname === "/notes/refs.json") return refsJson(url, env, ctx);
+
     const route = match(url.pathname);
     if (route === "slash") return Response.redirect(`${url.origin}${url.pathname}/${url.search}`, 308);
     if (!route) return notFound(env, 404);
@@ -67,7 +69,7 @@ async function build(route: Route, url: URL, env: Env): Promise<Response> {
     } else if (route.kind === "note") {
       const r = await api<RenderedNote>(env, `/notes/${route.id}/rendered`);
       if (typeof r === "number") return r === 404 || r === 410 ? notFound(env, r) : unavailable(env);
-      page = notePage(r, SITE_ORIGIN);
+      page = notePage(r, SITE_ORIGIN, new Date(), await links(env));
     } else {
       const r = await api<Writer>(env, `/writers/${route.publicId}?with=show`);
       if (typeof r === "number") return r === 404 ? notFound(env, 404) : unavailable(env);
@@ -77,6 +79,53 @@ async function build(route: Route, url: URL, env: Env): Promise<Response> {
     return unavailable(env);
   }
   return shell(env, page, 200, route.kind === "note" ? "article" : "website");
+}
+
+/**
+ * 「このタグ (曲・言葉…) が出てくるノート」。静的なページ (NoteRefs.astro) が開いたときに読む。
+ * 題・道・書いた人・頭の一文だけを返す。60 秒エッジに置く。
+ */
+async function refsJson(url: URL, env: Env, ctx: ExecutionContext): Promise<Response> {
+  const kind = url.searchParams.get("kind") ?? "";
+  const id = url.searchParams.get("id") ?? "";
+  const headers = { "Content-Type": "application/json; charset=utf-8", "X-Content-Type-Options": "nosniff" };
+  if (!/^[a-z_]{1,20}$/.test(kind) || !id || id.length > 200 || id.includes("/")) {
+    return new Response('{"items":[]}', { status: 400, headers: { ...headers, "Cache-Control": "no-store" } });
+  }
+  const cache = (caches as unknown as CacheStorage).default;
+  const key = new Request(`${url.origin}/notes/refs.json?${new URLSearchParams({ kind, id })}`, { method: "GET" });
+  const hit = await cache.match(key);
+  if (hit) return hit;
+  let r: NoteList | number;
+  try {
+    r = await api<NoteList>(env, `/notes/refs/${kind}/${encodeURIComponent(id)}?limit=5`);
+  } catch {
+    r = 503;
+  }
+  if (typeof r === "number") return new Response('{"items":[]}', { status: r === 400 ? 400 : 503, headers: { ...headers, "Cache-Control": "no-store" } });
+  const items = r.notes.map((n) => ({
+    title: n.title,
+    path: `/notes/${n.id}/`,
+    author: n.author.name,
+    preview: n.preview ? n.preview.slice(0, 80) : null,
+  }));
+  const res = new Response(JSON.stringify({ items }), { headers: { ...headers, "Cache-Control": "public, max-age=60" } });
+  ctx.waitUntil(cache.put(key, res.clone()));
+  return res;
+}
+
+/** タグ・言葉のページの行き先表 (ビルドが書き出す /notes-links.json)。isolate ごとに 1 度だけ読む。 */
+let linksCache: { at: number; map: Record<string, string> } | null = null;
+async function links(env: Env): Promise<Record<string, string>> {
+  if (linksCache && Date.now() - linksCache.at < 600_000) return linksCache.map;
+  try {
+    const res = await env.ASSETS.fetch(new Request(`${SITE_ORIGIN}/notes-links.json`));
+    const map = res.ok ? ((await res.json()) as Record<string, string>) : {};
+    linksCache = { at: Date.now(), map };
+    return map;
+  } catch {
+    return {};
+  }
 }
 
 async function api<T>(env: Env, path: string): Promise<T | number> {

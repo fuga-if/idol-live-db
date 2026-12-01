@@ -1,5 +1,6 @@
 ---
 import ArticleLayout from "../../layouts/ArticleLayout.astro";
+import NoteRefs from "../../components/NoteRefs.astro";
 import { page, pathsFor } from "../../lib/data";
 import type { WordPage } from "../../lib/schema/WordPage";
 
@@ -9,4 +10,6 @@ export const getStaticPaths = () => pathsFor("word", "wordId");
 const word = page<WordPage>(Astro.props.data);
 ---
 
-<ArticleLayout seo={word.seo} title={word.title} article={word.article} />
+<ArticleLayout seo={word.seo} title={word.title} article={word.article}>
+  <NoteRefs refKey={`term:${word.title}`} title="この言葉が出てくるノート" />
+</ArticleLayout>

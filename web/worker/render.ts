@@ -68,6 +68,10 @@ export function esc(s: string): string {
   return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 }
 
+function unesc(s: string): string {
+  return s.replace(/&(amp|lt|gt|quot|#39|#x27);/g, (_, e: string) => ({ amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'", "#x27": "'" })[e]!);
+}
+
 /** themes.css のキー (`brand:ml` など) だけ通す。 */
 export function theme(k: string | null | undefined): string | undefined {
   return k && /^(neutral|[a-z]+:[A-Za-z0-9_-]{1,80})$/.test(k) ? k : undefined;
@@ -267,14 +271,26 @@ export function withToc(html: string): { html: string; toc: string } {
   const heads: string[] = [];
   const out = html.replace(/<h2>([\s\S]*?)<\/h2>/g, (_, inner: string) => {
     heads.push(inner);
-    return `<h2 id="h${heads.length}">${inner}</h2>`;
+    return `<h2 class="article-page__h" id="h${heads.length}">${inner}</h2>`;
   });
   if (heads.length < 2) return { html: out, toc: "" };
   const items = heads.map((h, i) => `<li><a href="#h${i + 1}">${h}</a></li>`).join("");
-  return { html: out, toc: `<details class="note-toc card" open><summary class="note-toc__summary">目次</summary><ol class="note-toc__list">${items}</ol></details>` };
+  // 目次は用語辞典の記事ページと同じ部品 (狭い画面は本文の前、広い画面は右に寄せて追いかける)。
+  return { html: out, toc: `<nav class="article-page__toc" aria-label="目次"><p class="article-page__toc-title">目次</p><ol>${items}</ol></nav>` };
 }
 
-export function notePage(r: RenderedNote, siteOrigin: string, now = new Date()): Page {
+/**
+ * 本文のタグ・言葉へのリンク (`<a data-ref="song_tag:id">`) に、ビルドが書き出した行き先表で道を付ける。
+ * ページの無いものは文字だけにする。道は表のもの (自分のサイトの道) しか入れない。
+ */
+export function resolveRefs(html: string, links: Record<string, string>): string {
+  return html.replace(/<a data-ref="([^"]*)">([\s\S]*?)<\/a>/g, (_, ref: string, text: string) => {
+    const path = safePath(links[unesc(ref)] ?? null);
+    return path ? `<a href="${esc(path)}">${text}</a>` : text;
+  });
+}
+
+export function notePage(r: RenderedNote, siteOrigin: string, now = new Date(), links: Record<string, string> = {}): Page {
   const n = r.note;
   const show = n.show;
   const sd = show ? stubDate(show.date) : null;
@@ -300,7 +316,7 @@ export function notePage(r: RenderedNote, siteOrigin: string, now = new Date()):
         }</a></div>`
       : "";
 
-  const { html, toc } = withToc(r.html);
+  const { html, toc } = withToc(resolveRefs(r.html, links));
   const url = `${siteOrigin}/notes/${n.id}/`;
   const shareBtn = `<button type="button" class="note-bar__btn" data-note-share data-url="${esc(url)}" data-title="${esc(n.title)}" aria-label="共有">${SHARE}</button>`;
   // 画面の下に浮かぶ いいね / 共有 (note の浮いた帯と同じ)。いいねはアプリから。
@@ -314,7 +330,7 @@ export function notePage(r: RenderedNote, siteOrigin: string, now = new Date()):
   const main = `<article class="note">${crumbs([{ name: "ホーム", path: "/" }, { name: "ノート", path: "/notes/" }, { name: KIND_LABEL[n.kind] ?? "ノート" }])}${coverArt(
     n,
     "hero"
-  )}<header class="note-head"><h1 class="note__title">${esc(n.title)}</h1>${likes(n.likeCount, "note-head__likes")}${tags(n, false)}${by}</header>${ticket}${toc}<div class="note-body">${html}</div>${tags(
+  )}<header class="note-head"><h1 class="note__title">${esc(n.title)}</h1>${likes(n.likeCount, "note-head__likes")}${tags(n, false)}${by}</header>${ticket}<div class="article-page__main${toc ? " article-page__main--toc" : ""}">${toc}<div class="note-body article-page__body">${html}</div></div>${tags(
     n,
     true
   )}${bar}${writer}<a class="note-more" href="/notes/"><span class="u-underline-hover">ノートの一覧へ</span><span class="chevron" aria-hidden="true">›</span></a></article>`;
