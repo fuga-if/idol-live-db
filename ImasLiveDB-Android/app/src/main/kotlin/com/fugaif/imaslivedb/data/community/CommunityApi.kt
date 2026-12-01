@@ -1,6 +1,13 @@
 package com.fugaif.imaslivedb.data.community
 
 import uniffi.imas_core.CommunityStats
+import uniffi.imas_core.PollCardTarget
+import uniffi.imas_core.PollSubjectKind
+import uniffi.imas_core.pollSubjectFromWire
+import uniffi.imas_core.pollSubjectWire
+import uniffi.imas_core.pollSubjectQueryKey
+import uniffi.imas_core.pollTargetFromWire
+import uniffi.imas_core.pollTargetMeta
 import uniffi.imas_core.communityStatsParse
 import android.util.Log
 import com.fugaif.imaslivedb.data.net.WorkerHttpClient
@@ -39,12 +46,37 @@ class CommunityApi(private val http: WorkerHttpClient) {
         val entryCount: Int = 0,
         /** 自分が入れた票数 (未ログインは 0)。 */
         val myVoteCount: Int = 0,
+        /** 主役の種類 ('idol' / 'unit' / 'song' / 'event' / 'show')。古いサーバ・主役なしは null。 */
+        val subjectType: String? = null,
+        val subjectId: String? = null,
+        /** 締切まで順位を伏せるお題か。古いサーバでは false。 */
+        val hideInterim: Boolean = false,
     ) {
         /** iOS Poll.isActive の移植: サーバが active かつ締切前。 */
         val isActive: Boolean get() = status == "active" && endsAtMs > System.currentTimeMillis()
 
         /** iOS Poll.statusLabel の移植。 */
         val statusLabel: String get() = pollStatusLabel(isActive, endsAtMs)
+
+        /** お題の種類 (読み方はコア。知らない値は曲)。 */
+        val target: PollCardTarget get() = pollTargetOrSong(targetType)
+
+        /** 主役 (読めない種類は null)。 */
+        val subject: PollSubject? get() = PollSubject.from(subjectType, subjectId)
+    }
+    /** お題の主役 (任意)。値はコアの [PollSubjectKind]。iOS `PollSubject` の移植。 */
+    data class PollSubject(val kind: PollSubjectKind, val id: String) {
+        val wire: String get() = pollSubjectWire(kind)
+        /** `/polls/subjects` の keys の 1 つ (`idol:ID`)。 */
+        val queryKey: String get() = pollSubjectQueryKey(kind, id)
+
+        companion object {
+            fun from(type: String?, id: String?): PollSubject? {
+                if (type == null || id == null) return null
+                val kind = pollSubjectFromWire(type) ?: return null
+                return PollSubject(kind, id)
+            }
+        }
     }
     data class PollEntry(val entityId: String, val voteCount: Int, val mine: Boolean)
     /** 終了したお題がある月 (日本時間) と件数。終了タブを月ごとにさかのぼる単位 (iOS PollMonth の移植)。 */
@@ -104,12 +136,20 @@ class CommunityApi(private val http: WorkerHttpClient) {
          * (作成者の uid との比較を端末でしない。created_by は後でサーバから消える)。
          */
         val isOwnPoll: Boolean = false,
+        val subjectType: String? = null,
+        val subjectId: String? = null,
+        val hideInterim: Boolean = false,
+        /** 開催中に順位を伏せているとき true (サーバの `votes_hidden`)。票数は全部 0・並びは entity_id 順で来る。 */
+        val votesHidden: Boolean = false,
     ) {
         /** iOS Poll.isActive の移植: サーバが active かつ締切前。 */
         val isActive: Boolean get() = status == "active" && endsAtMs > System.currentTimeMillis()
 
         /** iOS Poll.statusLabel の移植。 */
         val statusLabel: String get() = pollStatusLabel(isActive, endsAtMs)
+
+        val target: PollCardTarget get() = pollTargetOrSong(targetType)
+        val subject: PollSubject? get() = PollSubject.from(subjectType, subjectId)
     }
     /** 投票/取消のレスポンス (対象 entity の確定票数 + 自分の合計投票数)。 */
     data class PollVoteResult(val entityId: String, val voteCount: Int, val myVoteCount: Int)
@@ -741,7 +781,7 @@ class CommunityApi(private val http: WorkerHttpClient) {
      * 引っ張って更新が一度失敗しただけで表示中の一覧が消える (iOS も両者を区別している)。
      */
     suspend fun polls(status: String = "active"): List<PollSummary>? = withContext(Dispatchers.IO) {
-        val arr = getArray("/polls?status=${enc(status)}", authorized = true) ?: return@withContext null
+        val arr = getArray("/polls?status=${enc(status)}&kinds=v2", authorized = true) ?: return@withContext null
         (0 until arr.length()).mapNotNull { i -> parsePollSummary(arr.getJSONObject(i)) }
     }
 
@@ -751,7 +791,7 @@ class CommunityApi(private val http: WorkerHttpClient) {
      * (iOS と同じ契約)。通信失敗は null、「もう無い」は空リストで返す。
      */
     suspend fun activePolls(offset: Int, limit: Int = 20): List<PollSummary>? = withContext(Dispatchers.IO) {
-        val arr = getArray("/polls?status=active&limit=$limit&offset=$offset", authorized = true)
+        val arr = getArray("/polls?status=active&limit=$limit&offset=$offset&kinds=v2", authorized = true)
             ?: return@withContext null
         (0 until arr.length()).mapNotNull { i -> parsePollSummary(arr.getJSONObject(i)) }
     }
@@ -771,7 +811,7 @@ class CommunityApi(private val http: WorkerHttpClient) {
 
     /** GET /polls?status=past&month= — 締切がその月 (日本時間、"YYYY-MM") の終了したお題。新しい順。 */
     suspend fun pastPolls(month: String): List<PollSummary>? = withContext(Dispatchers.IO) {
-        val arr = getArray("/polls?status=past&month=${enc(month)}", authorized = true) ?: return@withContext null
+        val arr = getArray("/polls?status=past&month=${enc(month)}&kinds=v2", authorized = true) ?: return@withContext null
         (0 until arr.length()).mapNotNull { i -> parsePollSummary(arr.getJSONObject(i)) }
     }
 
@@ -788,7 +828,9 @@ class CommunityApi(private val http: WorkerHttpClient) {
         days: Int,
         candidateScope: PollCandidateScope,
         scopeBrandIds: List<String>?,
-        scopeEntityIds: List<String>?
+        scopeEntityIds: List<String>?,
+        subject: PollSubject? = null,
+        hideInterim: Boolean = false
     ): PollCreateResult = withContext(Dispatchers.IO) {
         val body = JSONObject()
             .put("title", title)
@@ -796,6 +838,10 @@ class CommunityApi(private val http: WorkerHttpClient) {
             .put("target_type", targetType)
             .put("days", days)
             .put("candidate_scope", candidateScope.raw)
+            .put("hide_interim", hideInterim)
+        if (subject != null) {
+            body.put("subject_type", subject.wire).put("subject_id", subject.id)
+        }
         if (candidateScope == PollCandidateScope.BRAND && scopeBrandIds != null) {
             body.put("scope_brand_ids", JSONArray(scopeBrandIds))
         }
@@ -863,6 +909,9 @@ class CommunityApi(private val http: WorkerHttpClient) {
             topVoteCount = if (o.isNull("top_vote_count")) null else o.optInt("top_vote_count"),
             entryCount = o.optInt("entry_count"),
             myVoteCount = o.optInt("my_vote_count"),
+            subjectType = o.strOrNull("subject_type"),
+            subjectId = o.strOrNull("subject_id"),
+            hideInterim = o.optBoolean("hide_interim", false),
         )
     }
 
@@ -889,6 +938,10 @@ class CommunityApi(private val http: WorkerHttpClient) {
             status = poll.strOrNull("status") ?: "active",
             endsAtMs = epochSecToMs(poll.optLong("ends_at")),
             isOwnPoll = poll.optBoolean("is_own_poll", false),
+            subjectType = poll.strOrNull("subject_type"),
+            subjectId = poll.strOrNull("subject_id"),
+            hideInterim = poll.optBoolean("hide_interim", false),
+            votesHidden = json.optBoolean("votes_hidden", false),
         )
     }
 
@@ -928,14 +981,40 @@ class CommunityApi(private val http: WorkerHttpClient) {
     }
 
     /** POST /polls/{id}/votes — entity に投票 (新規候補も可。サーバが未存在なら作る)。 */
-    suspend fun votePoll(pollId: String, entityId: String): PollVoteResult? = withContext(Dispatchers.IO) {
-        val json = sendVoteJson("POST", "/polls/${enc(pollId)}/votes", JSONObject().put("entity_id", entityId))
+    suspend fun votePoll(pollId: String, entityId: String, attrsJson: String? = null): PollVoteResult? = withContext(Dispatchers.IO) {
+        val body = JSONObject().put("entity_id", entityId)
+        // 属性の中身はコア (`voterAttrsPayload`) が決めた JSON。そのままオブジェクトとして本文に入れる。
+        attrsJson?.let { runCatching { JSONObject(it) }.getOrNull() }?.let { body.put("attrs", it) }
+        val json = sendVoteJson("POST", "/polls/${enc(pollId)}/votes", body)
             ?: return@withContext null
         PollVoteResult(
             entityId = json.strOrNull("entity_id") ?: entityId,
             voteCount = json.optInt("vote_count"),
             myVoteCount = json.optInt("my_vote_count"),
         )
+    }
+
+    /**
+     * GET /polls/subjects — 主役で引く (keys は `idol:ID` の形で 20 個まで)。
+     * [includeEnded] が false なら開催中だけ (締切の近い順)、true なら開催中→終了で 30 件まで。通信失敗は null。
+     */
+    suspend fun pollsBySubjects(keys: List<String>, includeEnded: Boolean): List<PollSummary>? = withContext(Dispatchers.IO) {
+        if (keys.isEmpty()) return@withContext emptyList()
+        val joined = enc(keys.take(20).joinToString(","))
+        val status = if (includeEnded) "all" else "active"
+        val arr = getArray("/polls/subjects?keys=$joined&status=$status&kinds=v2", authorized = true)
+            ?: return@withContext null
+        (0 until arr.length()).mapNotNull { i -> parsePollSummary(arr.getJSONObject(i)) }
+    }
+
+    /** GET /polls/{id}/segments — 締切後の区分の結果。応答の JSON をそのまま返す (読むのはコア)。読めなければ null。 */
+    suspend fun pollSegmentsJson(id: String): String? = withContext(Dispatchers.IO) {
+        try {
+            val response = http.request("GET", "/polls/${enc(id)}/segments")
+            if (response.isSuccess && !response.body.isNullOrEmpty()) response.body else null
+        } catch (e: Exception) {
+            Log.w(TAG, "GET segments failed: ${e.message}"); null
+        }
     }
 
     /** DELETE /polls/{id}/votes/{entityId} — 自分の票を取り消す。 */
@@ -1028,3 +1107,6 @@ private fun pollStatusLabel(isActive: Boolean, endsAtMs: Long): String {
     val days = ((endsAtMs - System.currentTimeMillis()) / 86_400_000L)
     return if (days <= 0) "本日締切" else "残り${days}日"
 }
+
+/** お題の種類 (読み方はコアの `pollTargetFromWire`。知らない値は古い挙動のまま曲)。 */
+fun pollTargetOrSong(wire: String): PollCardTarget = pollTargetFromWire(wire) ?: PollCardTarget.SONG

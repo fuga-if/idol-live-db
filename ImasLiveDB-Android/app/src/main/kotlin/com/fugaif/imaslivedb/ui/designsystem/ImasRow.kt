@@ -274,6 +274,8 @@ fun ImasRow(
     titleRole: ImasTextRole = ImasTextRole.ROW_TITLE,
     onSelectTitle: (() -> Unit)? = null,
     titleAccessibilityLabel: String? = null,
+    /** 題の上に添える印字 (お題の種類「SONG · 花海咲季のお題」)。等幅の大文字の灰・1 行。 */
+    eyebrow: String? = null,
     position: ImasRowPosition? = null,
     detail: (@Composable ColumnScope.() -> Unit)? = null
 ) {
@@ -314,6 +316,9 @@ fun ImasRow(
                     .then(if (alignment == null) Modifier.alignByBaseline() else Modifier),
                 verticalArrangement = Arrangement.spacedBy(DS.Space.gapTight)
             ) {
+                if (!eyebrow.isNullOrEmpty()) {
+                    Text(eyebrow, style = ImasTextRole.IMPRINT.style, color = DS.ink3, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
                 ImasRowTitle(title, attributedTitle, titleRole, emphasis, titleLineLimit, onSelectTitle, titleAccessibilityLabel)
                 if (attributedSubtitle != null) {
                     Text(

@@ -64,9 +64,22 @@ class ImasPodiumEntry(
     val onClick: () -> Unit
 )
 
+/** 表彰台の並べ方 (iOS `ImasPodium.Layout`)。 */
+enum class ImasPodiumLayout {
+    /** 1 位を上に大きく、2・3 位をその下に並べる (ゲームの結果)。1 位の面は実体色を薄く敷く。 */
+    STACKED,
+
+    /** 2・1・3 位を横 1 列に (1 位を中央に高く)。面は紙のまま (みんなの投票の結果)。 */
+    ROW
+}
+
 /** 1〜3 位を強調する表彰台 (iOS `ImasPodium`)。1 位を大きく中央に、2・3 位を横に並べる (先頭が 1 位)。 */
 @Composable
-fun ImasPodium(entries: List<ImasPodiumEntry>, modifier: Modifier = Modifier) {
+fun ImasPodium(entries: List<ImasPodiumEntry>, modifier: Modifier = Modifier, layout: ImasPodiumLayout = ImasPodiumLayout.STACKED) {
+    if (layout == ImasPodiumLayout.ROW) {
+        PodiumRow(entries, modifier)
+        return
+    }
     val first = entries.firstOrNull() ?: return
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         PodiumCard(first, large = true, modifier = Modifier.fillMaxWidth())
@@ -76,6 +89,50 @@ fun ImasPodium(entries: List<ImasPodiumEntry>, modifier: Modifier = Modifier) {
                 rest.forEach { PodiumCard(it, large = false, modifier = Modifier.weight(1f)) }
                 if (rest.size == 1) Spacer(Modifier.weight(1f))
             }
+        }
+    }
+}
+
+/** 2・1・3 位の横並び。1 位の枠だけ上に伸ばし、同じ高さの台に揃えない (紙面のまま)。 */
+@Composable
+private fun PodiumRow(entries: List<ImasPodiumEntry>, modifier: Modifier) {
+    val order = listOf(1, 0, 2).filter { it < entries.size }
+    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(DS.Space.gap), verticalAlignment = Alignment.Bottom) {
+        order.forEach { i -> PodiumSlot(entries[i], first = i == 0, modifier = Modifier.weight(1f)) }
+    }
+}
+
+@Composable
+private fun PodiumSlot(entry: ImasPodiumEntry, first: Boolean, modifier: Modifier) {
+    val shape = RoundedCornerShape(DS.rCard)
+    Column(
+        modifier
+            .clearAndSetSemantics {
+                contentDescription = "${entry.rank}位 ${entry.title}"
+                role = Role.Button
+                onClick { entry.onClick(); true }
+            }
+            .imasSurface(shape)
+            .imasPress(onClick = entry.onClick)
+            .padding(vertical = if (first) DS.Space.card else DS.Space.gap, horizontal = DS.Space.gapTight),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(DS.Space.gapTight)
+    ) {
+        Text(
+            "${entry.rank}",
+            style = ImasType.numeral(if (first) 28.sp else 20.sp, FontWeight.ExtraBold),
+            color = if (entry.rank == 1) DS.ink else DS.ink2
+        )
+        entry.visual()
+        Text(
+            entry.title,
+            style = if (first) ImasTextRole.ROW_TITLE.style else ImasTextRole.ROW_SUBTITLE.style,
+            color = DS.ink,
+            textAlign = TextAlign.Center,
+            maxLines = 2
+        )
+        if (entry.subtitle != null) {
+            Text(entry.subtitle, style = ImasTextRole.META.style, color = ImasTextRole.META.color, maxLines = 1)
         }
     }
 }

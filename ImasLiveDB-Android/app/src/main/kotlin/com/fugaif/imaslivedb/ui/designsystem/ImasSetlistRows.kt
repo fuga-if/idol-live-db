@@ -379,6 +379,9 @@ sealed interface ImasForecastMeasure {
 
     /** みんなの予想の票数と、いちばん多い票数に対する割合 (0〜1)。 */
     data class Votes(val count: Int, val share: Double) : ImasForecastMeasure
+
+    /** 数を出さない (締切まで順位を伏せるお題)。順位の数字も出さない。 */
+    data object Hidden : ImasForecastMeasure
 }
 
 /**
@@ -451,12 +454,14 @@ fun ImasForecastRow(
     showsChevron: Boolean = false,
     combineAccessibility: Boolean = true,
     accessory: (@Composable () -> Unit)? = null,
+    customLeading: (@Composable () -> Unit)? = null,
     expansion: (@Composable () -> Unit)? = null,
     onClick: (() -> Unit)? = null
 ) {
     val fraction = when (measure) {
         is ImasForecastMeasure.Probability -> measure.value
         is ImasForecastMeasure.Votes -> measure.share
+        ImasForecastMeasure.Hidden -> 0.0
     }
     // 押せるものを持つ行は要素をまとめない (まとめると中のボタンを読み上げから押せない)。
     val combines = combineAccessibility && onVote == null && expansion == null
@@ -468,8 +473,9 @@ fun ImasForecastRow(
             horizontalArrangement = Arrangement.spacedBy(DS.Space.rowGap),
             verticalAlignment = Alignment.Top
         ) {
-            ImasRankNumber(rank, Modifier.padding(top = 10.dp))
+            if (measure != ImasForecastMeasure.Hidden) ImasRankNumber(rank, Modifier.padding(top = 10.dp))
             when {
+                customLeading != null -> customLeading()
                 unit != null -> ImasUnitAvatar(unit, size = 40.dp)
                 // アイドル・ユニットの候補は写真があれば写真、無ければ判子 (アイコンを消さない)。
                 avatar != null -> ImasAvatar(
@@ -502,17 +508,20 @@ fun ImasForecastRow(
                             .weight(1f)
                             .alignByBaseline()
                     )
-                    val (value, unitText) = when (measure) {
+                    val metric = when (measure) {
                         is ImasForecastMeasure.Probability -> "${(measure.value * 100).roundToInt()}" to "%"
                         is ImasForecastMeasure.Votes -> "${measure.count}" to "票"
+                        ImasForecastMeasure.Hidden -> null
                     }
-                    ImasMetric(
-                        value,
-                        modifier = Modifier.alignByBaseline(),
-                        unit = unitText,
-                        size = ImasNumeralSize.MEDIUM,
-                        emphasized = rank <= 3
-                    )
+                    if (metric != null) {
+                        ImasMetric(
+                            metric.first,
+                            modifier = Modifier.alignByBaseline(),
+                            unit = metric.second,
+                            size = ImasNumeralSize.MEDIUM,
+                            emphasized = rank <= 3
+                        )
+                    }
                     if (showsChevron) ImasRowChevron(Modifier.align(Alignment.CenterVertically))
                 }
                 if (!subtitle.isNullOrEmpty()) {
