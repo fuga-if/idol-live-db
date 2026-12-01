@@ -1,0 +1,165 @@
+//! みんなの投票 v2 の FFI 面。規則は domain::poll_v2 (契約は docs/POLLS-V2.md)。
+
+use crate::domain::poll_result_card::PollCardTarget;
+use crate::domain::poll_v2::{
+    self, AgeBand, AgeBandOption, BrandShortName, CareerYearOption, PerformanceKeyParts, PollBrandEntryInput,
+    PollBrandSection, PollSegmentEntryInput, PollSegmentView, PollSubjectKind, PollTargetMeta, PollVoteTray,
+    UnitEmblemStyle, UnitGatherLayout, VoterAttributes, VoterGender, VoterGenderOption,
+};
+
+/// お題の種類の名前・助数詞・印字・API の値。
+#[uniffi::export]
+pub fn poll_target_meta(target: PollCardTarget) -> PollTargetMeta {
+    poll_v2::poll_target_meta(target)
+}
+
+/// 作る画面に並べる種類 (曲・アイドル・ユニット・ペア・ライブ・公演・披露)。
+#[uniffi::export]
+pub fn poll_targets_in_order() -> Vec<PollCardTarget> {
+    poll_v2::POLL_TARGETS_IN_ORDER.to_vec()
+}
+
+/// API の target_type から種類。知らない値は None (古いアプリは一覧に出さない)。
+#[uniffi::export]
+pub fn poll_target_from_wire(wire: String) -> Option<PollCardTarget> {
+    poll_v2::poll_target_from_wire(&wire)
+}
+
+/// ペアの候補 id (順番なし)。同じ人・空は None。
+#[uniffi::export]
+pub fn poll_pair_key(a: String, b: String) -> Option<String> {
+    poll_v2::poll_pair_key(&a, &b)
+}
+
+/// ペアの候補 id から 2 人の idol id。形が違えば空。
+#[uniffi::export]
+pub fn poll_pair_members(key: String) -> Vec<String> {
+    poll_v2::poll_pair_members(&key)
+}
+
+/// 披露の候補 id (`show_id|song_id`)。
+#[uniffi::export]
+pub fn poll_performance_key(show_id: String, song_id: String) -> String {
+    poll_v2::poll_performance_key(&show_id, &song_id)
+}
+
+#[uniffi::export]
+pub fn poll_performance_parts(key: String) -> Option<PerformanceKeyParts> {
+    poll_v2::poll_performance_parts(&key)
+}
+
+#[uniffi::export]
+pub fn poll_subject_wire(kind: PollSubjectKind) -> String {
+    kind.wire().to_string()
+}
+
+#[uniffi::export]
+pub fn poll_subject_from_wire(wire: String) -> Option<PollSubjectKind> {
+    poll_v2::poll_subject_from_wire(&wire)
+}
+
+/// `/polls/subjects` の keys の 1 つ (`idol:ID`)。
+#[uniffi::export]
+pub fn poll_subject_query_key(kind: PollSubjectKind, id: String) -> String {
+    poll_v2::poll_subject_query_key(kind, &id)
+}
+
+/// 「花海咲季のお題」。
+#[uniffi::export]
+pub fn poll_subject_heading(name: String) -> String {
+    poll_v2::poll_subject_heading(&name)
+}
+
+/// 一覧の行の題の上の印字 (「SONG · 花海咲季のお題」)。
+#[uniffi::export]
+pub fn poll_row_imprint(target: PollCardTarget, subject_name: Option<String>) -> String {
+    poll_v2::poll_row_imprint(target, subject_name.as_deref())
+}
+
+#[uniffi::export]
+pub fn voter_attributes_to_json(attrs: VoterAttributes) -> String {
+    poll_v2::voter_attributes_to_json(&attrs)
+}
+
+#[uniffi::export]
+pub fn voter_attributes_from_json(json: String) -> VoterAttributes {
+    poll_v2::voter_attributes_from_json(&json)
+}
+
+/// 投票に添える `attrs` の JSON。何も答えていなければ None (添えない)。
+#[uniffi::export]
+pub fn voter_attrs_payload(attrs: VoterAttributes, main_brand_ids: Vec<String>, current_year: u32) -> Option<String> {
+    poll_v2::voter_attrs_payload(&attrs, &main_brand_ids, current_year)
+}
+
+#[uniffi::export]
+pub fn voter_age_review_due(attrs: VoterAttributes, now_epoch: i64) -> bool {
+    poll_v2::voter_age_review_due(&attrs, now_epoch)
+}
+
+#[uniffi::export]
+pub fn voter_gender_options() -> Vec<VoterGenderOption> {
+    poll_v2::voter_gender_options()
+}
+
+#[uniffi::export]
+pub fn age_band_options() -> Vec<AgeBandOption> {
+    poll_v2::age_band_options()
+}
+
+#[uniffi::export]
+pub fn career_year_options(current_year: u32) -> Vec<CareerYearOption> {
+    poll_v2::career_year_options(current_year)
+}
+
+#[uniffi::export]
+pub fn voter_gender_label(gender: Option<VoterGender>) -> String {
+    poll_v2::voter_gender_label(gender)
+}
+
+#[uniffi::export]
+pub fn age_band_label(age: Option<AgeBand>) -> String {
+    poll_v2::age_band_label(age)
+}
+
+#[uniffi::export]
+pub fn career_year_label(year: Option<u32>) -> String {
+    poll_v2::career_year_label(year)
+}
+
+/// 締切後の切り口のタブ。`segments_json` はサーバの `/polls/:id/segments` の応答そのまま。
+#[uniffi::export]
+pub fn poll_segment_view(
+    segments_json: String,
+    overall: Vec<PollSegmentEntryInput>,
+    brand_names: Vec<BrandShortName>,
+) -> Option<PollSegmentView> {
+    poll_v2::poll_segment_view(&segments_json, &overall, &brand_names)
+}
+
+/// 候補のブランド別。
+#[uniffi::export]
+pub fn poll_brand_breakdown(entries: Vec<PollBrandEntryInput>, brand_order: Vec<String>) -> Vec<PollBrandSection> {
+    poll_v2::poll_brand_breakdown(&entries, &brand_order)
+}
+
+#[uniffi::export]
+pub fn unit_emblem_style(size_pt: f64) -> UnitEmblemStyle {
+    poll_v2::unit_emblem_style(size_pt)
+}
+
+#[uniffi::export]
+pub fn unit_gather_layout(member_count: u32) -> UnitGatherLayout {
+    poll_v2::unit_gather_layout(member_count)
+}
+
+#[uniffi::export]
+pub fn unit_stripe_colors(member_colors: Vec<Option<String>>) -> Vec<String> {
+    poll_v2::unit_stripe_colors(&member_colors)
+}
+
+/// 投票券の帯の中身。
+#[uniffi::export]
+pub fn poll_vote_tray(my_vote_count: u32, is_manual_scope: bool) -> PollVoteTray {
+    poll_v2::poll_vote_tray(my_vote_count, is_manual_scope)
+}
