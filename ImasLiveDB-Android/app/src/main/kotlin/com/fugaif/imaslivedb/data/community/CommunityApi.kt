@@ -917,7 +917,7 @@ class CommunityApi(private val http: WorkerHttpClient) {
 
     /** GET /polls/{id} — ポール詳細 (選択肢 + 票数 + 自分の投票)。 */
     suspend fun pollDetail(id: String): PollDetail? = withContext(Dispatchers.IO) {
-        val json = get("/polls/${enc(id)}", authorized = true) ?: return@withContext null
+        val json = get("/polls/${enc(id)}?kinds=v2", authorized = true) ?: return@withContext null
         val poll = json.optJSONObject("poll") ?: return@withContext null
         val entriesArr = json.optJSONArray("entries") ?: JSONArray()
         val entries = (0 until entriesArr.length()).map { i ->
@@ -947,7 +947,7 @@ class CommunityApi(private val http: WorkerHttpClient) {
 
     /** GET /polls/achievements/{entityId} — 終了お題での順位実績 (上位3位まで)。 */
     suspend fun pollAchievements(entityId: String): List<PollAchievement> = withContext(Dispatchers.IO) {
-        val arr = getArray("/polls/achievements/${enc(entityId)}") ?: return@withContext emptyList()
+        val arr = getArray("/polls/achievements/${enc(entityId)}?kinds=v2") ?: return@withContext emptyList()
         (0 until arr.length()).map { i ->
             val o = arr.getJSONObject(i)
             PollAchievement(

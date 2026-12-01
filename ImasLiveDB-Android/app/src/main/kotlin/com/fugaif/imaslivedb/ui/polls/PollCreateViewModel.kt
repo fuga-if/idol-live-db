@@ -10,19 +10,23 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import uniffi.imas_core.PollCardTarget
 import uniffi.imas_core.PollCreateQuotaNote
+import uniffi.imas_core.PollSubjectKind
+import uniffi.imas_core.pollPerformanceKey
+import uniffi.imas_core.pollTargetMeta
 import uniffi.imas_core.pollCreateQuotaNote
 import uniffi.imas_core.pollScopeBrandSelectable
 import java.time.Instant
 import java.time.ZoneId
 
-/** 手動指定した候補 1 件 (表示名はローカル master から解決したもの)。 */
-data class PollCandidate(val entityId: String, val displayName: String)
-
 data class PollCreateUiState(
     val brands: List<Brand> = emptyList(),
-    /** 候補指定スコープで選んだ候補。対象種別を切り替えたら混在させないため空にする。 */
+    /** 候補指定スコープで選んだ候補 (名前と顔つき)。対象種別を切り替えたら混在させないため空にする。 */
     val candidates: List<PollCandidate> = emptyList(),
+    /** 主役 (任意) とその名前・顔。 */
+    val subject: CommunityApi.PollSubject? = null,
+    val subjectCandidate: PollCandidate? = null,
     val isSubmitting: Boolean = false,
     val errorMessage: String? = null,
     /** 今日あと何件作れるか。読めなかったとき (古いサーバ・オフライン) は出さず、送信も止めない。 */
@@ -36,11 +40,10 @@ data class PollCreateUiState(
  */
 class PollCreateViewModel(app: Application) : AndroidViewModel(app) {
 
-    private val api = AppModule.from(app).communityApi
-    private val songRepo = AppModule.from(app).songRepository
-    private val idolRepo = AppModule.from(app).idolRepository
-    private val unitRepo = AppModule.from(app).unitRepository
-    private val statsRepo = AppModule.from(app).statsRepository
+    private val module = AppModule.from(app)
+    private val api = module.communityApi
+    private val statsRepo = module.statsRepository
+    private val resolver = PollCandidateResolver(module)
 
     private val _uiState = MutableStateFlow(PollCreateUiState())
     val uiState: StateFlow<PollCreateUiState> = _uiState.asStateFlow()
@@ -74,18 +77,50 @@ class PollCreateViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** ピッカーで選ばれた ID 群を、選択順を保ったまま候補リストへ反映する。 */
-    fun setCandidates(targetType: String, entityIds: List<String>) {
+    fun setCandidates(target: PollCardTarget, entityIds: List<String>) {
         viewModelScope.launch {
-            val names = resolveNames(targetType, entityIds)
-            _uiState.value = _uiState.value.copy(
-                candidates = entityIds.map { PollCandidate(it, names[it] ?: it) }
-            )
+            val found = resolver.resolve(entityIds, target)
+            _uiState.value = _uiState.value.copy(candidates = entityIds.mapNotNull { found[it] })
         }
+    }
+
+    /** 候補を 1 つ足す (もうあれば何もしない)。ペア・ライブ・公演・披露を選んだとき。 */
+    fun appendCandidate(target: PollCardTarget, entityId: String) {
+        if (_uiState.value.candidates.any { it.id == entityId }) return
+        viewModelScope.launch {
+            val c = resolver.resolve(listOf(entityId), target)[entityId] ?: return@launch
+            if (_uiState.value.candidates.none { it.id == entityId }) {
+                _uiState.value = _uiState.value.copy(candidates = _uiState.value.candidates + c)
+            }
+        }
+    }
+
+    /** 主役を決める (null で外す)。名前と顔はマスタから引く。 */
+    fun setSubject(subject: CommunityApi.PollSubject?) {
+        _uiState.value = _uiState.value.copy(subject = subject, subjectCandidate = null)
+        if (subject == null) return
+        viewModelScope.launch {
+            val c = runCatching { resolver.resolveSubject(subject) }.getOrNull()
+            if (_uiState.value.subject == subject) _uiState.value = _uiState.value.copy(subjectCandidate = c)
+        }
+    }
+
+    /**
+     * 主役が公演で種類が披露なら、セトリ全曲 (歌った行) を指定候補にする。入れたら true (呼び出し側が範囲を「候補指定」にする)。
+     */
+    suspend fun fillSetlistIfNeeded(target: PollCardTarget): Boolean {
+        val subject = _uiState.value.subject ?: return false
+        if (target != PollCardTarget.PERFORMANCE || subject.kind != PollSubjectKind.SHOW) return false
+        val songIds = runCatching { module.eventRepository.fetchSungSongIds(subject.id) }.getOrDefault(emptyList())
+        val keys = songIds.map { pollPerformanceKey(subject.id, it) }.distinct()
+        val found = resolver.resolve(keys, target)
+        _uiState.value = _uiState.value.copy(candidates = keys.mapNotNull { found[it] })
+        return true
     }
 
     fun removeCandidate(entityId: String) {
         _uiState.value = _uiState.value.copy(
-            candidates = _uiState.value.candidates.filterNot { it.entityId == entityId }
+            candidates = _uiState.value.candidates.filterNot { it.id == entityId }
         )
     }
 
@@ -98,10 +133,11 @@ class PollCreateViewModel(app: Application) : AndroidViewModel(app) {
     fun submit(
         title: String,
         description: String?,
-        targetType: String,
+        target: PollCardTarget,
         days: Int,
         scope: CommunityApi.PollCandidateScope,
         brandIds: Set<String>,
+        hideInterim: Boolean,
         onCreated: (CommunityApi.PollSummary) -> Unit
     ) {
         if (_uiState.value.isSubmitting) return
@@ -111,12 +147,14 @@ class PollCreateViewModel(app: Application) : AndroidViewModel(app) {
                 api.createPoll(
                     title = title,
                     description = description,
-                    targetType = targetType,
+                    targetType = pollTargetMeta(target).wire,
                     days = days,
                     candidateScope = scope,
                     // スコープ外の ID は送らない (サーバも無視するが、意図を body に出す)。
                     scopeBrandIds = brandIds.sorted(),
-                    scopeEntityIds = _uiState.value.candidates.map { it.entityId },
+                    scopeEntityIds = _uiState.value.candidates.map { it.id },
+                    subject = _uiState.value.subject,
+                    hideInterim = hideInterim,
                 )
             }.getOrElse { CommunityApi.PollCreateResult.Error(null) }
 
@@ -136,11 +174,5 @@ class PollCreateViewModel(app: Application) : AndroidViewModel(app) {
             }
             if (result !is CommunityApi.PollCreateResult.Success) loadQuota()
         }
-    }
-
-    private suspend fun resolveNames(targetType: String, ids: List<String>): Map<String, String> = when (targetType) {
-        "idol" -> ids.associateWith { idolRepo.fetchIdol(it)?.name ?: it }
-        "unit" -> unitRepo.fetchUnitsByIds(ids).associate { it.id to it.displayName }
-        else -> songRepo.fetchSongsByIds(ids).associate { it.id to it.title }
     }
 }

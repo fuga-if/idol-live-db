@@ -22,6 +22,7 @@ import com.fugaif.imaslivedb.data.model.VenueHall
 import com.fugaif.imaslivedb.data.model.VenueName
 import com.fugaif.imaslivedb.data.model.ShowWithEventName
 import com.fugaif.imaslivedb.data.model.Vocab
+import uniffi.imas_core.ShowWithEventNameRecord
 import uniffi.imas_core.PerformerNameMode
 import uniffi.imas_core.SetlistDisplayMode
 import uniffi.imas_core.SetlistRowMetaRecord
@@ -81,6 +82,18 @@ class EventRepository(
             store.eventsWithFirstDate(null, true, false, kinds).map { it.toEventWithDateRange() }
         }
     }
+
+    /** 公演のあるライブ (ライブ・フェス) を最初の公演日つきで。みんなの投票でライブを選ぶ母集団 (iOS `liveOnly: true`)。 */
+    suspend fun fetchLiveEventsWithDate(): List<EventWithDateRange> =
+        snapshots.query { store -> store.eventsWithFirstDate(null, false, true, null).map { it.toEventWithDateRange() } }
+
+    /** 公演のセトリで歌った曲の id (並び順・重複は呼び出し側で除く)。音源再生の行は入らない (規則はコア)。 */
+    suspend fun fetchSungSongIds(showId: String): List<String> =
+        snapshots.query { store -> store.showSetlist(showId).filter { it.isSung }.map { it.songId } }
+
+    /** 公演をイベント名つきで (新しい順)。みんなの投票で公演を選ぶ母集団。 */
+    suspend fun fetchAllShowsWithEventName(limit: Int = 20_000): List<ShowWithEventNameRecord> =
+        snapshots.query { store -> store.allShowsWithEventName(limit.toUInt()) }
 
     // ---- 絞り込み一覧 (FilteredEvents / FilteredShows) の母集団 ----
 

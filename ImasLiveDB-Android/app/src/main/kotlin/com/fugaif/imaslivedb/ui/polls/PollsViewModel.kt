@@ -4,6 +4,10 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.fugaif.imaslivedb.data.community.CommunityApi
+import com.fugaif.imaslivedb.data.community.pollTargetOrSong
+import uniffi.imas_core.PollCardTarget
+import uniffi.imas_core.PollSubjectKind
+import uniffi.imas_core.pollSubjectQueryKey
 import com.fugaif.imaslivedb.di.AppModule
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -40,8 +44,16 @@ data class PollsUiState(
     /** 表示中のセグメント。true=開催中 / false=終了。 */
     val showActive: Boolean = true,
     /** 直近の取得に失敗した時の文言。既に一覧が出ている時は消さず、空の時だけ画面に出す。 */
-    val loadError: String? = null
-)
+    val loadError: String? = null,
+    /** 担当のお題 (担当アイドル・担当のユニットが主役の開催中のお題)。 */
+    val pickCards: List<PollCard> = emptyList(),
+    /** 種類の絞り込み (端末で絞る)。null = すべて。 */
+    val kindFilter: PollCardTarget? = null
+) {
+    /** 種類の絞り込みを掛けた並び。 */
+    fun filtered(cards: List<PollCard>): List<PollCard> =
+        if (kindFilter == null) cards else cards.filter { it.poll.target == kindFilter }
+}
 
 /**
  * 投票のお題の一覧。`GET /polls` を 1 回呼ぶだけで、要約 (票の合計・状態・候補の範囲・1 位) を出す。
@@ -57,10 +69,12 @@ class PollsViewModel internal constructor(
     app: Application,
     private val api: CommunityApi,
     /** (種別, ID) → 表示名。端末の DB で引く (通信しない)。 */
-    private val entityName: suspend (String, String) -> String
+    private val entityName: suspend (String, String) -> String,
+    /** 担当のお題を引く keys (`idol:ID` / `unit:ID`、20 個まで)。 */
+    private val pickSubjectKeys: suspend () -> List<String> = { emptyList() }
 ) : AndroidViewModel(app) {
 
-    constructor(app: Application) : this(app, AppModule.from(app).communityApi, localNameResolver(app))
+    constructor(app: Application) : this(app, AppModule.from(app).communityApi, localNameResolver(app), pickKeysResolver(app))
 
     private val _uiState = MutableStateFlow(PollsUiState())
     val uiState: StateFlow<PollsUiState> = _uiState.asStateFlow()
@@ -82,6 +96,8 @@ class PollsViewModel internal constructor(
         if (active) {
             val cached = activeCards
             _uiState.value = PollsUiState(
+                pickCards = _uiState.value.pickCards,
+                kindFilter = _uiState.value.kindFilter,
                 cards = cached.orEmpty(),
                 hasMoreActive = cached != null && activeHasMore,
                 isLoading = cached == null,
@@ -91,6 +107,8 @@ class PollsViewModel internal constructor(
         } else {
             val cachedSections = pastSections
             _uiState.value = PollsUiState(
+                pickCards = _uiState.value.pickCards,
+                kindFilter = _uiState.value.kindFilter,
                 pastSections = cachedSections.orEmpty(),
                 hasMorePast = hasMorePast(pastMonths, cachedSections),
                 isLoading = cachedSections == null,
@@ -106,11 +124,30 @@ class PollsViewModel internal constructor(
      */
     fun refresh() {
         if (_uiState.value.showActive) {
+            loadPickSubjects()
             // 詳細から戻ったときの読み直しで、読み進めたページを畳まない (loadActive が既存の件数を保つ)。
             loadActive()
         } else {
             // 詳細から戻ったときの読み直しで、さかのぼった月を畳まない (loadPast が既存の件数を保つ)。
             loadPast()
+        }
+    }
+
+    /** 種類の絞り込みを替える (端末で絞るだけ。読み直さない)。 */
+    fun setKindFilter(kind: PollCardTarget?) {
+        _uiState.value = _uiState.value.copy(kindFilter = kind)
+    }
+
+    /** 担当のお題を読む。読めなかったときは今の表示を残す。 */
+    private fun loadPickSubjects() {
+        viewModelScope.launch {
+            val keys = runCatching { pickSubjectKeys() }.getOrDefault(emptyList()).take(20)
+            if (keys.isEmpty()) {
+                _uiState.value = _uiState.value.copy(pickCards = emptyList())
+                return@launch
+            }
+            val polls = runCatching { api.pollsBySubjects(keys, includeEnded = false) }.getOrNull() ?: return@launch
+            _uiState.value = _uiState.value.copy(pickCards = polls.map { buildCard(it) })
         }
     }
 
@@ -265,13 +302,26 @@ class PollsViewModel internal constructor(
             months != null && (sections?.size ?: 0) < months.size
 
         fun localNameResolver(app: Application): suspend (String, String) -> String {
-            val module = AppModule.from(app)
+            val resolver = PollCandidateResolver(AppModule.from(app))
             return { targetType, id ->
-                when (targetType) {
-                    "idol" -> module.idolRepository.fetchIdol(id)?.name ?: id
-                    "unit" -> module.unitRepository.fetchUnit(id)?.displayName ?: id
-                    else -> module.songRepository.fetchSong(id)?.title ?: id
+                resolver.resolve(listOf(id), pollTargetOrSong(targetType))[id]?.title ?: id
+            }
+        }
+
+        /** 担当のお題の keys: 担当アイドル (`idol:ID`) とそのユニット (`unit:ID`)。20 個まで。 */
+        fun pickKeysResolver(app: Application): suspend () -> List<String> {
+            val module = AppModule.from(app)
+            return {
+                val idolIds = module.userMarkRepository.pickedIdolIdList()
+                val keys = idolIds.mapTo(ArrayList()) { pollSubjectQueryKey(PollSubjectKind.IDOL, it) }
+                for (id in idolIds) {
+                    if (keys.size >= 20) break
+                    for (unit in module.unitRepository.fetchUnitsForIdol(id)) {
+                        val key = pollSubjectQueryKey(PollSubjectKind.UNIT, unit.id)
+                        if (key !in keys) keys.add(key)
+                    }
                 }
+                keys.take(20)
             }
         }
     }

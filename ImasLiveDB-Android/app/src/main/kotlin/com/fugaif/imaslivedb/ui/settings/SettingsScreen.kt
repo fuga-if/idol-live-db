@@ -64,6 +64,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.material.icons.filled.Badge
 import androidx.compose.material.icons.filled.RadioButtonChecked
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -105,6 +106,7 @@ import com.fugaif.imaslivedb.ui.designsystem.ImasRowTrailing
 import com.fugaif.imaslivedb.ui.designsystem.ImasSegmented
 import com.fugaif.imaslivedb.ui.designsystem.ImasToggleRow
 import com.fugaif.imaslivedb.ui.designsystem.ImasValueRow
+import com.fugaif.imaslivedb.ui.polls.voter.VoterAttributesSettingsScreen
 import com.fugaif.imaslivedb.ui.theme.AppPreferences
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.ImasTextRole
@@ -120,7 +122,7 @@ import uniffi.imas_core.InputField
 import uniffi.imas_core.inputIsAcceptable
 import uniffi.imas_core.inputLimitMax
 
-private enum class SettingsInfoScreen { SPOTIFY, CHATGPT, BRAND_ROLES, HELP, INBOX, PRIVACY, TERMS, SUPPORT, LICENSES }
+private enum class SettingsInfoScreen { SPOTIFY, CHATGPT, BRAND_ROLES, VOTER_ATTRIBUTES, HELP, INBOX, PRIVACY, TERMS, SUPPORT, LICENSES }
 
 private const val GITHUB_ISSUE_URL = "https://github.com/fuga-if/imas-live-privacy/issues/new"
 
@@ -179,6 +181,11 @@ fun SettingsScreen(
                             icon = Icons.Filled.RadioButtonChecked,
                             showsChevron = false
                         ) { infoScreen = SettingsInfoScreen.BRAND_ROLES }
+                        ImasNavRow(
+                            title = "投票に添える属性",
+                            icon = Icons.Filled.Badge,
+                            showsChevron = false
+                        ) { infoScreen = SettingsInfoScreen.VOTER_ATTRIBUTES }
                         DefaultBrandPicker(
                             brands = state.brands,
                             selectedBrandId = state.defaultBrandId,
@@ -329,6 +336,7 @@ fun SettingsScreen(
         SettingsInfoScreen.CHATGPT -> ImasFullScreenDialog(onDismissRequest = { infoScreen = null }) { ChatGptSettingsScreen(onBack = { infoScreen = null }) }
 
         SettingsInfoScreen.BRAND_ROLES -> ImasFullScreenDialog(onDismissRequest = { infoScreen = null }) { BrandRoleSettingsScreen(onBack = { infoScreen = null }) }
+        SettingsInfoScreen.VOTER_ATTRIBUTES -> ImasFullScreenDialog(onDismissRequest = { infoScreen = null }) { VoterAttributesSettingsScreen(onBack = { infoScreen = null }) }
 
         SettingsInfoScreen.PRIVACY -> ImasFullScreenDialog(onDismissRequest = { infoScreen = null }) { PrivacyPolicyScreen(onBack = { infoScreen = null }) }
 

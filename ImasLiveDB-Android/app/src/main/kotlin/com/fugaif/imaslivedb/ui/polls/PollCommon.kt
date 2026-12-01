@@ -3,10 +3,19 @@ package com.fugaif.imaslivedb.ui.polls
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.ConfirmationNumber
+import androidx.compose.material.icons.filled.Groups
+import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.People
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Sell
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import uniffi.imas_core.PollCardTarget
 import com.fugaif.imaslivedb.data.community.CommunityApi
 import com.fugaif.imaslivedb.ui.designsystem.ImasBadge
 import com.fugaif.imaslivedb.ui.designsystem.ImasBadgeKind
@@ -45,4 +54,15 @@ private fun ScopeBadge(scope: CommunityApi.PollCandidateScope, brandCount: Int, 
 fun MyVoteBadge(poll: CommunityApi.PollSummary, modifier: Modifier = Modifier) {
     val text = pollMyVoteBadge(poll.myVoteCount.coerceAtLeast(0).toUInt(), poll.isActive) ?: return
     ImasBadge(text = text, icon = Icons.Filled.Check, kind = ImasBadgeKind.POSITIVE, modifier = modifier.padding(end = DS.Space.gap))
+}
+
+/** 種類を表す記号 (作る画面の札・主役も 1 位も無い行の顔)。iOS `PollTargetType.systemImage`。 */
+fun pollTargetIcon(target: PollCardTarget): ImageVector = when (target) {
+    PollCardTarget.SONG -> Icons.Filled.MusicNote
+    PollCardTarget.IDOL -> Icons.Filled.Person
+    PollCardTarget.UNIT -> Icons.Filled.Groups
+    PollCardTarget.PAIR -> Icons.Filled.People
+    PollCardTarget.EVENT -> Icons.Filled.ConfirmationNumber
+    PollCardTarget.SHOW -> Icons.Filled.CalendarMonth
+    PollCardTarget.PERFORMANCE -> Icons.Filled.Mic
 }
