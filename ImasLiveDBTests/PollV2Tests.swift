@@ -41,6 +41,29 @@ final class PollV2Tests: XCTestCase {
         XCTAssertNil(old.hideInterim)
     }
 
+    // MARK: - カテゴリ
+
+    func testCategoryDecodesAndIsReadByCore() throws {
+        let poll = try decoder().decode(Poll.self, from: Data(pollJSON(target: "song", extra: #","category":"season""#).utf8))
+        XCTAssertEqual(poll.category, "season")
+        XCTAssertEqual(poll.categoryOption?.label, "季節・時間")
+        // 古いサーバ・未分類は nil。種類に合わない値も未分類として読む。
+        XCTAssertNil(try decoder().decode(Poll.self, from: Data(pollJSON(target: "song").utf8)).category)
+        let mismatched = try decoder().decode(Poll.self, from: Data(pollJSON(target: "idol", extra: #","category":"season""#).utf8))
+        XCTAssertNil(mismatched.categoryOption)
+    }
+
+    func testCategoryGroupsSplitIdolAndSongFamilies() {
+        let groups = PollCategoryGroup.groups(for: PollTargetType.inCreateOrder)
+        XCTAssertEqual(groups.count, 2)
+        XCTAssertEqual(Set(groups.flatMap(\.targets)), Set(PollTargetType.inCreateOrder))
+        let idol = groups.first { $0.targets.contains(.idol) }
+        XCTAssertEqual(Set(idol?.targets ?? []), [.idol, .unit, .pair])
+        XCTAssertEqual(idol?.options.count, 7)
+        XCTAssertEqual(PollCategoryGroup.groups(for: [.unit]).first?.options.map(\.wire),
+                       pollCategoryOptions(target: .idol).map(\.wire))
+    }
+
     func testDetailVotesHiddenDecodes() throws {
         let json = #"{"votes_hidden":true,"poll":"# + pollJSON(target: "song") + #","entries":[],"my_vote_count":0}"#
         let detail = try decoder().decode(PollDetail.self, from: Data(json.utf8))

@@ -66,10 +66,11 @@ class PollV2Test {
         api(transport).createPoll(
             title = "t", description = null, targetType = "performance", days = 7,
             candidateScope = CommunityApi.PollCandidateScope.ALL, scopeBrandIds = null, scopeEntityIds = null,
-            subject = CommunityApi.PollSubject(PollSubjectKind.SHOW, "s1"), hideInterim = true
+            subject = CommunityApi.PollSubject(PollSubjectKind.SHOW, "s1"), hideInterim = true, category = "live"
         )
         val body = transport.requests.single().body.toString()
         assertTrue(body, body.contains("\"subject_type\":\"show\"") && body.contains("\"subject_id\":\"s1\"") && body.contains("\"hide_interim\":true"))
+        assertTrue(body, body.contains("\"category\":\"live\""))
     }
 
     private fun hiddenDetail(entries: List<CommunityApi.PollEntry>) = CommunityApi.PollDetail(

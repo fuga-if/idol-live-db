@@ -12,5 +12,12 @@
             android:label="部品カタログ"
             android:theme="@style/Theme.ImasLiveDB"
             android:windowSoftInputMode="adjustResize" />
+        <!-- お題のコメント (区画・書くシート・通報・一覧) を見本のデータで見る入口。 -->
+        <activity
+            android:name="com.fugaif.imaslivedb.ui.polls.PollCommentsPreviewActivity"
+            android:exported="true"
+            android:label="コメント見本"
+            android:theme="@style/Theme.ImasLiveDB"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 </manifest>

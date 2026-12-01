@@ -42,6 +42,13 @@ enum APIClientError: LocalizedError, Sendable {
     }
 }
 
+/// 断りの本文を読む口 (`requestKeepingRejection`) で、2xx 以外が返ったとき。
+/// 本文の `code` で出し分ける API (お題のひとこと) のため、番号と本文をそのまま渡す。
+struct APIRejection: Error, Sendable {
+    let status: Int
+    let body: String
+}
+
 // MARK: - APIClient
 
 actor APIClient {
@@ -212,6 +219,24 @@ actor APIClient {
         }
     }
 
+    /// 組み立て済みの要求 (メソッド・パス・問い合わせ・JSON 本文) を送り、本文をそのまま返す。
+    /// 401 の取り直し・403 (止められたアカウント) はほかと同じ。それ以外の 2xx でない応答は
+    /// `APIRejection` (番号と本文) で投げる (断りの code を読むのは呼んだ側)。
+    func requestKeepingRejection(
+        _ method: String,
+        path: String,
+        queryItems: [URLQueryItem]?,
+        jsonBody: String?,
+        authorized: Bool
+    ) async throws -> Data {
+        try await performRequest(
+            method, path: path, body: nil, queryItems: queryItems,
+            authorized: authorized, deviceIdHeader: true,
+            rawBody: jsonBody.map { Data($0.utf8) },
+            keepsRejection: true
+        )
+    }
+
     // MARK: - Core
 
     private func performRequest(
@@ -224,7 +249,8 @@ actor APIClient {
         treatConflictAsSuccess: Bool = false,
         bearerOverride: String? = nil,
         allowRefresh: Bool = true,
-        rawBody: Data? = nil
+        rawBody: Data? = nil,
+        keepsRejection: Bool = false
     ) async throws -> Data {
         var components = URLComponents(
             url: APIEndpoints.baseURL.appendingPathComponent(path),
@@ -292,7 +318,8 @@ actor APIClient {
                         authorized: authorized, deviceIdHeader: deviceIdHeader,
                         treatConflictAsSuccess: treatConflictAsSuccess,
                         allowRefresh: false,
-                        rawBody: rawBody
+                        rawBody: rawBody,
+                        keepsRejection: keepsRejection
                     )
                 }
                 if authorized {
@@ -305,6 +332,8 @@ actor APIClient {
                     }
                 }
                 throw APIClientError.notAuthorized
+            case _ where keepsRejection:
+                throw APIRejection(status: status, body: bodyString ?? "")
             case 404:
                 throw APIClientError.notFound
             case 409:

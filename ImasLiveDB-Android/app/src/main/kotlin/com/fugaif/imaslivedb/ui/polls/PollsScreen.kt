@@ -46,7 +46,9 @@ import com.fugaif.imaslivedb.ui.designsystem.ImasDateHeader
 import com.fugaif.imaslivedb.ui.designsystem.ImasEmptyState
 import com.fugaif.imaslivedb.ui.designsystem.ImasEmptyStateKind
 import com.fugaif.imaslivedb.ui.designsystem.ImasInlineLoading
-import com.fugaif.imaslivedb.ui.designsystem.ImasHeaderMenu
+import com.fugaif.imaslivedb.ui.designsystem.ImasHeaderFilterMenu
+import com.fugaif.imaslivedb.ui.designsystem.ImasHeaderMenuItem
+import com.fugaif.imaslivedb.ui.designsystem.ImasHeaderMenuSection
 import com.fugaif.imaslivedb.ui.designsystem.ImasIconTileTone
 import com.fugaif.imaslivedb.ui.designsystem.ImasListSummary
 import com.fugaif.imaslivedb.ui.designsystem.ImasRow
@@ -67,6 +69,7 @@ import com.fugaif.imaslivedb.ui.share.ShareMessage
 import com.fugaif.imaslivedb.ui.share.SocialShareIconButton
 import uniffi.imas_core.PollCardTarget
 import uniffi.imas_core.pollRowImprint
+import uniffi.imas_core.pollRowImprintWithCategory
 import uniffi.imas_core.pollTargetMeta
 import uniffi.imas_core.pollTargetsInOrder
 
@@ -197,7 +200,7 @@ fun PollsScreen(
                             }
                             item(key = "picks-gap") { Spacer(Modifier.height(DS.Space.section)) }
                         }
-                        item(key = "active-header") { ListHeader("開催中のお題", state.kindFilter, viewModel::setKindFilter) }
+                        item(key = "active-header") { ListHeader("開催中のお題", state, viewModel::setKindFilter, viewModel::setCategoryFilter) }
                         itemsIndexed(state.filtered(state.cards), key = { _, c -> c.poll.id }) { idx, card ->
                             PollRow(
                                 card = card,
@@ -214,12 +217,13 @@ fun PollsScreen(
                         }
                     } else {
                         // 終了したお題は締切の月 (日本時間) ごとに区切り、末尾まで来たら 1 か月古い月を読む。
-                        item(key = "past-header") { ListHeader("終了したお題", state.kindFilter, viewModel::setKindFilter) }
-                        state.pastSections.forEach { section ->
+                        item(key = "past-header") { ListHeader("終了したお題", state, viewModel::setKindFilter, viewModel::setCategoryFilter) }
+                        // カテゴリで絞って空になった月は見出しごと出さない。
+                        state.pastSections.filter { state.categoryFilter == null || it.cards.isNotEmpty() }.forEach { section ->
                             item(key = "month-${section.month.month}") {
                                 ImasDateHeader(
                                     big = section.month.label,
-                                    imprint = "${section.month.count} 件",
+                                    imprint = "${state.pastCount(section)} 件",
                                     isPast = true,
                                     modifier = Modifier.padding(horizontal = DS.Space.screen)
                                 )
@@ -252,9 +256,14 @@ fun PollsScreen(
     }
 }
 
-/** 区画の見出しと、右に種類の絞り込み (端末で絞る)。 */
+/** 区画の見出しと、右に種類 (端末で絞る) とカテゴリ (サーバで絞る) の絞り込み。 */
 @Composable
-private fun ListHeader(title: String, filter: PollCardTarget?, onFilter: (PollCardTarget?) -> Unit) {
+private fun ListHeader(
+    title: String,
+    state: PollsUiState,
+    onKind: (PollCardTarget?) -> Unit,
+    onCategory: (String?) -> Unit
+) {
     Row(
         Modifier.fillMaxWidth().padding(start = DS.Space.rowH, end = DS.Space.gapTight),
         verticalAlignment = Alignment.CenterVertically
@@ -265,12 +274,25 @@ private fun ListHeader(title: String, filter: PollCardTarget?, onFilter: (PollCa
                 contentPadding = PaddingValues(vertical = DS.Space.header)
             )
         }
-        ImasHeaderMenu(
-            options = listOf<PollCardTarget?>(null) + pollTargetsInOrder(),
-            selection = filter,
-            onSelect = onFilter,
-            label = { it?.let { t -> pollTargetMeta(t).label } ?: "すべての種類" }
+        val groups = state.categoryGroups
+        val categoryItem = { wire: String?, label: String ->
+            ImasHeaderMenuItem(label, state.categoryFilter == wire) { onCategory(wire) }
+        }
+        val kinds = ImasHeaderMenuSection(
+            "種類",
+            (listOf<PollCardTarget?>(null) + pollTargetsInOrder()).map { kind ->
+                ImasHeaderMenuItem(kind?.let { pollTargetMeta(it).label } ?: "すべての種類", state.kindFilter == kind) { onKind(kind) }
+            }
         )
+        // 種類を選んでいなければ、アイドル系・曲系の組をその組の種類の名前を見出しにして分ける。
+        val categories = if (groups.size == 1) {
+            listOf(ImasHeaderMenuSection("カテゴリ", listOf(categoryItem(null, "すべてのカテゴリ")) +
+                groups.first().options.map { categoryItem(it.wire, it.label) }))
+        } else {
+            listOf(ImasHeaderMenuSection("カテゴリ", listOf(categoryItem(null, "すべてのカテゴリ")))) +
+                groups.map { g -> ImasHeaderMenuSection(g.title, g.options.map { categoryItem(it.wire, it.label) }) }
+        }
+        ImasHeaderFilterMenu(title = state.filterLabel, sections = listOf(kinds) + categories)
     }
 }
 
@@ -311,7 +333,7 @@ fun PollRow(
         modifier = Modifier.fillMaxWidth().imasRowPress(onClick = onClick),
         position = position,
         leading = leading,
-        eyebrow = pollRowImprint(poll.target, subject?.title),
+        eyebrow = pollRowImprintWithCategory(pollRowImprint(poll.target, subject?.title), poll.target, poll.category),
         trailing = if (showsShare) ImasRowTrailing.Custom {
             SocialShareIconButton(
                 payload = ShareMessage.pollInvitePayload(poll.id, poll.title, poll.endsAtMs, poll.isActive),

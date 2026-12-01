@@ -7,7 +7,7 @@
 //! 抽出ツール側にあり、このファイルにはもう入っていない。
 
 use crate::domain::community::{
-    CommunityRows, CommunitySnapshot, PenlightVoteRow, PollEntryRow, PollRow, TagRow, TaggedRow,
+    ArticleRow, CommunityRows, CommunitySnapshot, PenlightVoteRow, PollEntryRow, PollRow, TagRow, TaggedRow,
 };
 use rusqlite::Connection;
 
@@ -76,7 +76,36 @@ fn read_rows(conn: &Connection) -> Result<CommunityRows, String> {
                 })
             },
         )?,
+        articles: articles(conn)?,
     })
+}
+
+/// 記事 (用語辞典) の今の版。記事が入る前の写し (表が無い) は「記事なし」として読む。
+fn articles(conn: &Connection) -> Result<Vec<ArticleRow>, String> {
+    let exists: bool = conn
+        .query_row(
+            "SELECT EXISTS (SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'articles')",
+            [],
+            |r| r.get(0),
+        )
+        .map_err(|e| e.to_string())?;
+    if !exists {
+        return Ok(vec![]);
+    }
+    query(
+        conn,
+        "SELECT target_type, target_id, body_md, is_initial_ai, revision_count, editor_count FROM articles",
+        |r| {
+            Ok(ArticleRow {
+                target_type: r.get(0)?,
+                target_id: r.get(1)?,
+                body_md: r.get(2)?,
+                is_initial_ai: r.get::<_, i64>(3)? != 0,
+                revision_count: r.get::<_, i64>(4)?.max(0) as u32,
+                editor_count: r.get::<_, i64>(5)?.max(0) as u32,
+            })
+        },
+    )
 }
 
 fn tags(conn: &Connection, table: &str) -> Result<Vec<TagRow>, String> {

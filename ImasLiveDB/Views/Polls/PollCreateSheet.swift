@@ -2,7 +2,7 @@ import SwiftUI
 
 /// お題作成シート (申込書)。上に一覧での見え方の見本を固定し、種類を大きな札で先に選ぶ。
 ///
-/// 欄: 種類 (曲/アイドル/ユニット/ペア/ライブ/公演/披露) → 題・説明 → 主役 (任意) → 候補の範囲 → 期間 → 締切まで順位を伏せる。
+/// 欄: 種類 (曲/アイドル/ユニット/ペア/ライブ/公演/披露) → カテゴリ (必須) → 題・説明 → 主役 (任意) → 候補の範囲 → 期間 → 締切まで順位を伏せる。
 /// 主役が公演で種類が披露のときは、その公演のセトリ全曲を指定候補にする。
 struct PollCreateSheet: View {
     /// 主役を入れた状態で開く (アイドル・ユニット・曲・ライブ・公演の詳細の「このお題」から)。
@@ -16,6 +16,8 @@ struct PollCreateSheet: View {
     @State private var title = ""
     @State private var description = ""
     @State private var targetType: PollTargetType = .song
+    /// カテゴリの値 (必須)。選べる組は種類で変わる (コアの `pollCategoryOptions`)。
+    @State private var category: String?
     @State private var dayIndex = 1   // 0:7 / 1:14 / 2:30
     @State private var scopeIndex = 0 // 0:all 1:brand 2:manual
     @State private var hideInterim = false
@@ -57,6 +59,7 @@ struct PollCreateSheet: View {
     private var canSubmit: Bool {
         guard InputLimits.isAcceptable(.pollTitle, title), !isSubmitting else { return false }
         if quotaNote?.isExhausted == true { return false }
+        guard category != nil else { return false }
         switch scope {
         case .all: return true
         case .brand: return !selectedBrandIds.isEmpty
@@ -77,6 +80,8 @@ struct PollCreateSheet: View {
                     ImasChoiceCards(choices: kinds.prefix(4).map(choice), selection: $targetType)
                     ImasChoiceCards(choices: kinds.dropFirst(4).map(choice), selection: $targetType)
                 }
+
+                categorySection
 
                 ImasFormCard {
                     ImasFormField(label: "タイトル", imprint: "TITLE") {
@@ -150,9 +155,11 @@ struct PollCreateSheet: View {
                 allUnitsForPicker = (try? await unitsTask) ?? []
             }
             .task { await applyInitial() }
-            .onChange(of: targetType) { _, _ in
+            .onChange(of: targetType) { _, new in
                 // 種類を切り替えたら指定候補をリセット (混在不可)
                 manualIds.removeAll()
+                // カテゴリはその種類の組に無ければ外す (アイドル⇄ユニットのように同じ組なら選んだまま)。
+                if pollCategory(target: new.cardTarget, wire: category) == nil { category = nil }
                 Task { await fillSetlistIfNeeded() }
             }
             .onChange(of: subject) { _, _ in
@@ -201,6 +208,24 @@ struct PollCreateSheet: View {
 
     private var subjectKindLabel: String { subject?.kind.candidateTarget.label ?? "" }
 
+    // MARK: - カテゴリ
+
+    /// 種類を選んだ直後に必須で 1 つ選ぶ。並び・名前・例はコア。例は選択肢の下の小さな文字。
+    private var categorySection: some View {
+        VStack(alignment: .leading, spacing: DS.Space.header) {
+            ImasSectionHeader("カテゴリ", style: .small)
+            ImasChoiceCards(
+                choices: pollCategoryOptions(target: targetType.cardTarget).map {
+                    .init(value: Optional($0.wire), title: $0.label, subtitle: $0.hint)
+                },
+                selection: $category,
+                style: .row)
+            if category == nil {
+                ImasNote("1つ選んでください", systemImage: "info.circle")
+            }
+        }
+    }
+
     // MARK: - 見本
 
     /// 一覧での見え方 (題の上の印字・主役の顔)。
@@ -213,7 +238,7 @@ struct PollCreateSheet: View {
                 totalVotes: nil, entryCount: nil, candidateScope: scope,
                 scopeBrandIds: scope == .brand ? Array(selectedBrandIds) : nil,
                 scopeEntityIds: scope == .manual ? manualIds : nil, topEntityId: nil,
-                subjectType: subject?.wire, subjectId: subject?.id, hideInterim: hideInterim))
+                subjectType: subject?.wire, subjectId: subject?.id, hideInterim: hideInterim, category: category))
             .id("\(targetType.rawValue)-\(subject?.queryKey ?? "")")
         }
     }
@@ -422,7 +447,8 @@ struct PollCreateSheet: View {
                 scopeBrandIds: scopeBrandIds,
                 scopeEntityIds: scopeEntityIds,
                 subject: subject,
-                hideInterim: hideInterim
+                hideInterim: hideInterim,
+                category: category
             )
             onCreate(poll)
             dismiss()

@@ -94,6 +94,7 @@ describe("routes.json", () => {
       "unitListBrand",
       "venueListPref",
       "tag",
+      "word",
       "calendarMonth",
       "event",
       "show",

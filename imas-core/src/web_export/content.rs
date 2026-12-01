@@ -736,3 +736,36 @@ mod tests {
         assert_eq!(search_description().contains("歌詞"), LYRICS_ON_WEB);
     }
 }
+
+/// 記事 (用語辞典) の区画の見出し。
+pub const ARTICLE_SECTION_TITLE: &str = "記事";
+
+/// AI が書いた最初の版のままの記事に添える断り (Web は読むだけなので、直すのはアプリから)。
+pub const ARTICLE_INITIAL_AI_NOTICE: &str =
+    "この記事は AI が書いた最初の版のままです。間違いや足りないところは、アプリから直せます。";
+
+/// 記事の下の一行 (版の数・書き手の人数と、書き足す入口)。
+pub fn article_footnote(revisions: u32, editors: u32) -> String {
+    format!("{revisions} 版・{editors} 人が書いています。書き足すのはアプリから（ユーザー登録が要ります）。")
+}
+
+/// 用語辞典の索引の見出し・説明。
+pub const GLOSSARY_TITLE: &str = "用語辞典";
+pub const GLOSSARY_LEDE: &str =
+    "曲のタグと、タグでない言葉の記事を五十音で並べています。書き足すのはアプリから（ユーザー登録が要ります）。";
+pub const GLOSSARY_DESCRIPTION: &str =
+    "アイドルマスターのライブや曲にまつわる言葉の記事。曲のタグと、タグでない言葉を五十音で引けます。";
+/// 索引の種類の札 (タグでない言葉にだけ付ける)。
+pub const GLOSSARY_KIND_WORD: &str = "言葉";
+/// 曲のタグの記事の頭に添える種類。
+pub const GLOSSARY_KIND_SONG_TAG: &str = "曲のタグ";
+/// 記事の下の、索引への導線の文言。
+pub const GLOSSARY_LINK_LABEL: &str = "用語辞典の索引";
+
+/// 言葉のページの説明 (検索結果の説明文)。
+pub fn word_page_description(word: &str, preview: Option<&str>) -> String {
+    match preview {
+        Some(p) => format!("「{word}」の記事。{p}"),
+        None => format!("「{word}」の記事。"),
+    }
+}

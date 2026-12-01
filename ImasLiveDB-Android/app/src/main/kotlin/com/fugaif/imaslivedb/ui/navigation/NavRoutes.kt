@@ -221,6 +221,18 @@ sealed class NavRoutes(val route: String) {
         }
     }
 
+    /** 記事だけのページ (タグでない言葉など)。値は URL 経路に載るので Uri.encode する。 */
+    data class Article(val targetType: String, val targetId: String) : NavRoutes("article/{targetType}/{targetId}") {
+        companion object {
+            const val ROUTE = "article/{targetType}/{targetId}?title={title}"
+            fun createRoute(targetType: String, targetId: String, title: String) =
+                "article/${android.net.Uri.encode(targetType)}/${android.net.Uri.encode(targetId)}?title=${android.net.Uri.encode(title)}"
+        }
+    }
+
+    /** 用語辞典の索引。 */
+    data object Glossary : NavRoutes("glossary")
+
     /** ユニットタグの詳細 (曲/アイドルのタグ詳細と同型)。 */
     data class UnitTagDetail(val tagId: String) : NavRoutes("unit_tag_detail/{tagId}") {
         companion object {

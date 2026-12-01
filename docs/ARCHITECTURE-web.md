@@ -327,6 +327,9 @@ D1 の読み取りは 1 曲 = 数行、検索 1 回 = 数百行 (Paid の枠に�
   鮮度は `web-deploy.yml` が持つ: 日次ビルド (JST 05:00) の export 直前に写しを取り直す
   (秘密不要の GET 1 回)。取れなければ git 管理の写しのまま焼いて警告する。git 管理分は
   テストとローカルビルドの素材で、`community.sql` と同じくリリース時に手で更新する。
+- タグ・お気に入り・お題の集計 (`db/community.sql`) も同じく `web-deploy.yml` の `community` ジョブが
+  毎ビルド本番 D1 から取り直す (`tools/export_community_snapshot.py --remote`、environment `cloudflare`)。
+  PR と取れなかった日は git 管理分のまま焼いて警告する。git 管理分はリリース時に手で撮る記録。
 - 出す/出さないの唯一の判断は `content::LYRICS_ON_WEB`。許諾の掲示 (フッタのマークと番号) と
   文言も Rust (`content.rs`) が持つ。詳細は docs/JASRAC.md §6.5。
 

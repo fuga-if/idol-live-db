@@ -59,6 +59,7 @@ import com.fugaif.imaslivedb.ui.designsystem.ImasEmptyState
 import com.fugaif.imaslivedb.ui.designsystem.ImasErrorAlert
 import com.fugaif.imaslivedb.ui.designsystem.ImasEventRow
 import com.fugaif.imaslivedb.ui.designsystem.ImasForecastMeasure
+import com.fugaif.imaslivedb.ui.designsystem.ImasFullScreenDialog
 import com.fugaif.imaslivedb.ui.designsystem.ImasForecastRow
 import com.fugaif.imaslivedb.ui.designsystem.ImasIconButton
 import com.fugaif.imaslivedb.ui.designsystem.ImasIconButtonStyle
@@ -84,6 +85,7 @@ import com.fugaif.imaslivedb.ui.designsystem.ImasSwipeKind
 import com.fugaif.imaslivedb.ui.designsystem.ImasTabs
 import com.fugaif.imaslivedb.ui.designsystem.ImasVoteTray
 import com.fugaif.imaslivedb.ui.polls.voter.VoterAttributesPromptSheet
+import com.fugaif.imaslivedb.ui.components.signInWithFeedback
 import com.fugaif.imaslivedb.ui.share.ShareMessage
 import com.fugaif.imaslivedb.ui.share.SocialShareChip
 import com.fugaif.imaslivedb.ui.share.SocialShareIconButton
@@ -94,6 +96,7 @@ import java.util.Calendar
 import uniffi.imas_core.BrandShortName
 import uniffi.imas_core.PollBrandEntryInput
 import uniffi.imas_core.PollCardTarget
+import uniffi.imas_core.PollCommentEntityName
 import uniffi.imas_core.PollSegmentEntryInput
 import uniffi.imas_core.PollSegmentRow
 import uniffi.imas_core.PollSegmentTab
@@ -101,6 +104,7 @@ import uniffi.imas_core.pollBrandBreakdown
 import uniffi.imas_core.pollCompetitionRanks
 import uniffi.imas_core.pollPairKey
 import uniffi.imas_core.pollSegmentView
+import uniffi.imas_core.pollRowImprintWithCategory
 import uniffi.imas_core.pollTargetMeta
 import uniffi.imas_core.sharePayloadPlainText
 import uniffi.imas_core.voteLimitPerTarget
@@ -157,9 +161,27 @@ fun PollDetailScreen(
     val scope = rememberCoroutineScope()
     val authService = remember { AppModule.from(context).authService }
     val authState by authService.state.collectAsState()
+    // ひとこと (公開コメント) の区画と、「すべて見る」の一覧 (一覧は並び替えるので別に持つ)。
+    val commentModule = remember { AppModule.from(context) }
+    val comments = rememberPollCommentsViewModel(pollId, commentModule.pollCommenting, commentModule.pollCommentHideStore)
+    val commentVotedNames = remember(state.candidates) { state.candidates.values.map { PollCommentEntityName(it.id, it.title) } }
+    val commentEntity: (String) -> PollCommentEntityInfo? = remember(state.candidates) {
+        { id -> state.candidates[id]?.let { PollCommentEntityInfo(it.title, seed = (it.face as? PollFace.IdolFace)?.idol?.color, brand = it.brandId) } }
+    }
+    var showsAllComments by remember { mutableStateOf(false) }
+    // 一覧で書いた・消した・隠したものを、詳細の区画にも出す (一覧は別に読んでいる)。
+    var wasShowingAllComments by remember { mutableStateOf(false) }
+    LaunchedEffect(showsAllComments) {
+        if (wasShowingAllComments && !showsAllComments) comments.load(authService.state.value.isSignedIn)
+        wasShowingAllComments = showsAllComments
+    }
 
     LaunchedEffect(pollId) { viewModel.load(pollId) }
     LaunchedEffect(authState.isSignedIn) { viewModel.reloadForAuthChange() }
+    // 投票・取消で書けるか (投票先) が変わるので、自分の分を読み直す。
+    LaunchedEffect(authState.isSignedIn, state.detail?.myVoteCount) {
+        if (state.detail != null) comments.load(authState.isSignedIn)
+    }
 
     val detail = state.detail
     // 削除は作成者本人か管理者だけ (iOS PollDetailView.canDelete と同じ条件)。自分のお題かは
@@ -301,6 +323,13 @@ fun PollDetailScreen(
                             onClick = subject.destination?.let { dest -> { onOpen(dest) } }
                         ) { PollCandidateFace(subject, size = DS.Size.Face.row) }
                     }
+                    // カテゴリの印字 (「SONG · 季節・時間」、一覧の行と同じコアの言葉)。未分類のお題には出さない (iOS と同じ)。
+                    if (detail.categoryOption != null) {
+                        Text(
+                            pollRowImprintWithCategory(pollTargetMeta(detail.target).imprint, detail.target, detail.category),
+                            style = ImasTextRole.IMPRINT.style, color = DS.ink3, maxLines = 1
+                        )
+                    }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(detail.statusLabel, style = ImasTextRole.META.style, color = if (detail.isActive) DS.pick else DS.ink3)
                         ScopeBadge(detail)
@@ -379,7 +408,29 @@ fun PollDetailScreen(
                         )
                     }
                 }
+
+                PollCommentsSection(
+                    vm = comments,
+                    signedIn = authState.isSignedIn,
+                    votedNames = commentVotedNames,
+                    entity = commentEntity,
+                    onSignIn = { scope.launch { authService.signInWithFeedback(context) } },
+                    onSeeAll = { showsAllComments = true }
+                )
             }
+        }
+    }
+    PollCommentActions(comments, commentEntity)
+    if (showsAllComments) {
+        ImasFullScreenDialog(onDismissRequest = { showsAllComments = false }) {
+            val listVm = rememberPollCommentsViewModel(pollId, commentModule.pollCommenting, commentModule.pollCommentHideStore, scopeKey = "list")
+            PollCommentsListScreen(
+                vm = listVm,
+                signedIn = authState.isSignedIn,
+                votedNames = commentVotedNames,
+                entity = commentEntity,
+                onBack = { showsAllComments = false }
+            )
         }
     }
 

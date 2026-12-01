@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddCircle
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.PersonPin
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.DropdownMenu
@@ -37,6 +38,7 @@ import com.fugaif.imaslivedb.ui.designsystem.ImasCardList
 import com.fugaif.imaslivedb.ui.designsystem.ImasChipFlow
 import com.fugaif.imaslivedb.ui.designsystem.ImasChoice
 import com.fugaif.imaslivedb.ui.designsystem.ImasChoiceCards
+import com.fugaif.imaslivedb.ui.designsystem.ImasChoiceCardsStyle
 import com.fugaif.imaslivedb.ui.designsystem.ImasFormCard
 import com.fugaif.imaslivedb.ui.designsystem.ImasFormLink
 import com.fugaif.imaslivedb.ui.designsystem.ImasFormPage
@@ -64,6 +66,8 @@ import uniffi.imas_core.inputClamp
 import uniffi.imas_core.inputIsAcceptable
 import uniffi.imas_core.inputLength
 import uniffi.imas_core.inputLimitMax
+import uniffi.imas_core.pollCategory
+import uniffi.imas_core.pollCategoryOptions
 import uniffi.imas_core.pollPairKey
 import uniffi.imas_core.pollTargetMeta
 import uniffi.imas_core.pollTargetsInOrder
@@ -111,6 +115,8 @@ fun PollCreateSheet(
     var title by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
     var target by remember { mutableStateOf(initialTarget ?: PollCardTarget.SONG) }
+    /** カテゴリの値 (必須)。選べる組は種類で変わる (コアの `pollCategoryOptions`)。 */
+    var category by remember { mutableStateOf<String?>(null) }
     var dayIndex by remember { mutableIntStateOf(1) }   // 既定は 14 日間 (iOS と同じ)
     var scopeIndex by remember { mutableIntStateOf(0) }
     var hideInterim by remember { mutableStateOf(false) }
@@ -131,7 +137,7 @@ fun PollCreateSheet(
     }
 
     val canSubmit = inputIsAcceptable(InputField.POLL_TITLE, title) && !state.isSubmitting &&
-        state.quotaNote?.isExhausted != true && when (scope) {
+        state.quotaNote?.isExhausted != true && category != null && when (scope) {
         CommunityApi.PollCandidateScope.ALL -> true
         CommunityApi.PollCandidateScope.BRAND -> selectedBrandIds.isNotEmpty()
         CommunityApi.PollCandidateScope.MANUAL -> state.candidates.size >= 2
@@ -154,6 +160,7 @@ fun PollCreateSheet(
             scope = SCOPES[scopeIndex],
             brandIds = selectedBrandIds,
             hideInterim = hideInterim,
+            category = category,
             onCreated = { poll -> onCreated(poll); onDismiss() }
         )
     }
@@ -166,7 +173,7 @@ fun PollCreateSheet(
             )
             // 上に一覧での見え方 (題の上の印字・主役の顔) の見本を固定する。
             ImasPinnedPreview {
-                val summary = remember(title, target, dayIndex, scope, selectedBrandIds, state.candidates, state.subject, hideInterim) {
+                val summary = remember(title, target, dayIndex, scope, selectedBrandIds, state.candidates, state.subject, hideInterim, category) {
                     CommunityApi.PollSummary(
                         id = "preview",
                         title = title.trim().ifEmpty { "お題のタイトル" },
@@ -177,7 +184,8 @@ fun PollCreateSheet(
                         scopeEntityIds = if (scope == CommunityApi.PollCandidateScope.MANUAL) state.candidates.map { it.id } else emptyList(),
                         subjectType = state.subject?.wire,
                         subjectId = state.subject?.id,
-                        hideInterim = hideInterim
+                        hideInterim = hideInterim,
+                        category = category
                     )
                 }
                 ImasCardList { PollRow(PollCard(summary, null), onClick = {}, position = ImasRowPosition.STANDALONE, showsShare = false) }
@@ -201,10 +209,25 @@ fun PollCreateSheet(
                     val onSelect = { kind: PollCardTarget ->
                         // 種類をまたいだ候補は作れないので、切り替えたら選択済み候補は捨てる。
                         if (kind != target) viewModel.clearCandidates()
+                        // カテゴリはその種類の組に無ければ外す (アイドル⇄ユニットのように同じ組なら選んだまま)。
+                        if (pollCategory(kind, category) == null) category = null
                         target = kind
                     }
                     ImasChoiceCards(choices = kinds.take(4).map(choice), selection = target, onSelect = onSelect)
                     ImasChoiceCards(choices = kinds.drop(4).map(choice), selection = target, onSelect = onSelect)
+                }
+
+                // 種類を選んだ直後に必須で 1 つ選ぶ。並び・名前・例はコア。例は選択肢の下の小さな文字 (iOS と同じ)。
+                Column(verticalArrangement = Arrangement.spacedBy(DS.Space.header)) {
+                    ImasSectionHeader(title = "カテゴリ", style = ImasSectionHeaderStyle.SMALL)
+                    val options = remember(target) { pollCategoryOptions(target) }
+                    ImasChoiceCards(
+                        choices = options.map { ImasChoice<String?>(value = it.wire, title = it.label, subtitle = it.hint) },
+                        selection = category,
+                        onSelect = { category = it },
+                        style = ImasChoiceCardsStyle.ROW
+                    )
+                    if (category == null) ImasNote("1つ選んでください", icon = Icons.Filled.Info)
                 }
 
                 ImasFormCard {

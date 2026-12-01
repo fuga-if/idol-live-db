@@ -2,6 +2,8 @@ package com.fugaif.imaslivedb.data.community
 
 import uniffi.imas_core.CommunityStats
 import uniffi.imas_core.PollCardTarget
+import uniffi.imas_core.PollCategoryOption
+import uniffi.imas_core.pollCategory
 import uniffi.imas_core.PollSubjectKind
 import uniffi.imas_core.pollSubjectFromWire
 import uniffi.imas_core.pollSubjectWire
@@ -20,7 +22,7 @@ import java.net.URLEncoder
 /** 集計系コミュニティ (タグ / ペンライト投票 / お題) の Worker D1 クライアント。iOS CommunityAPI の移植。
  *  サインイン済みなら Authorization: Bearer を全リクエストに付与する ([WorkerHttpClient])
  *  (投票系エンドポイントはサーバ側で認証必須。タグ/ペンライト等は未指定でも動く匿名 read/write)。 */
-class CommunityApi(private val http: WorkerHttpClient) {
+class CommunityApi(private val http: WorkerHttpClient) : PollCommenting, ArticleSending {
 
     data class SongTag(val id: String, val name: String, val color: String?, val voteCount: Int, val mine: Boolean)
     data class IdolTag(val id: String, val name: String, val color: String?, val voteCount: Int, val mine: Boolean)
@@ -51,6 +53,8 @@ class CommunityApi(private val http: WorkerHttpClient) {
         val subjectId: String? = null,
         /** 締切まで順位を伏せるお題か。古いサーバでは false。 */
         val hideInterim: Boolean = false,
+        /** カテゴリの値 (`looks` / `season` …)。古いサーバ・振り分け前のお題は null (未分類)。 */
+        val category: String? = null,
     ) {
         /** iOS Poll.isActive の移植: サーバが active かつ締切前。 */
         val isActive: Boolean get() = status == "active" && endsAtMs > System.currentTimeMillis()
@@ -60,6 +64,9 @@ class CommunityApi(private val http: WorkerHttpClient) {
 
         /** お題の種類 (読み方はコア。知らない値は曲)。 */
         val target: PollCardTarget get() = pollTargetOrSong(targetType)
+
+        /** カテゴリ (種類に合わない・知らない値は null = 未分類)。読み方はコア。 */
+        val categoryOption: PollCategoryOption? get() = pollCategory(target, category)
 
         /** 主役 (読めない種類は null)。 */
         val subject: PollSubject? get() = PollSubject.from(subjectType, subjectId)
@@ -174,6 +181,8 @@ class CommunityApi(private val http: WorkerHttpClient) {
         val hideInterim: Boolean = false,
         /** 開催中に順位を伏せているとき true (サーバの `votes_hidden`)。票数は全部 0・並びは entity_id 順で来る。 */
         val votesHidden: Boolean = false,
+        /** カテゴリの値。未分類は null。 */
+        val category: String? = null,
     ) {
         /** iOS Poll.isActive の移植: サーバが active かつ締切前。 */
         val isActive: Boolean get() = status == "active" && endsAtMs > System.currentTimeMillis()
@@ -183,6 +192,7 @@ class CommunityApi(private val http: WorkerHttpClient) {
 
         val target: PollCardTarget get() = pollTargetOrSong(targetType)
         val subject: PollSubject? get() = PollSubject.from(subjectType, subjectId)
+        val categoryOption: PollCategoryOption? get() = pollCategory(target, category)
     }
     /** 投票/取消のレスポンス (対象 entity の確定票数 + 自分の合計投票数)。 */
     data class PollVoteResult(val entityId: String, val voteCount: Int, val myVoteCount: Int)
@@ -826,9 +836,13 @@ class CommunityApi(private val http: WorkerHttpClient) {
     suspend fun activePolls(
         offset: Int,
         limit: Int = 20,
-        sort: PollListSort = PollListSort.standard(active = true)
+        sort: PollListSort = PollListSort.standard(active = true),
+        category: String? = null
     ): List<PollSummary>? = withContext(Dispatchers.IO) {
-        val arr = getArray("/polls?status=active&limit=$limit&offset=$offset&${sort.query}&kinds=v2", authorized = true)
+        val arr = getArray(
+            "/polls?status=active&limit=$limit&offset=$offset&${sort.query}&kinds=v2${categoryQuery(category)}",
+            authorized = true
+        )
             ?: return@withContext null
         (0 until arr.length()).mapNotNull { i -> parsePollSummary(arr.getJSONObject(i)) }
     }
@@ -849,12 +863,19 @@ class CommunityApi(private val http: WorkerHttpClient) {
     /** GET /polls?status=past&month=&sort=&order= — 締切がその月 (日本時間、"YYYY-MM") の終了したお題を `sort` の並びで (既定は新しい順)。 */
     suspend fun pastPolls(
         month: String,
-        sort: PollListSort = PollListSort.standard(active = false)
+        sort: PollListSort = PollListSort.standard(active = false),
+        category: String? = null
     ): List<PollSummary>? = withContext(Dispatchers.IO) {
-        val arr = getArray("/polls?status=past&month=${enc(month)}&${sort.query}&kinds=v2", authorized = true)
+        val arr = getArray(
+            "/polls?status=past&month=${enc(month)}&${sort.query}&kinds=v2${categoryQuery(category)}",
+            authorized = true
+        )
             ?: return@withContext null
         (0 until arr.length()).mapNotNull { i -> parsePollSummary(arr.getJSONObject(i)) }
     }
+
+    /** 一覧をカテゴリで絞る `&category=`。null なら付けない。 */
+    private fun categoryQuery(category: String?): String = category?.let { "&category=${enc(it)}" } ?: ""
 
     /** GET /polls/counts — 開催中 / 終了のお題の件数。認証不要。通信失敗は null。 */
     suspend fun pollCounts(): PollCounts? = withContext(Dispatchers.IO) {
@@ -877,7 +898,9 @@ class CommunityApi(private val http: WorkerHttpClient) {
         scopeBrandIds: List<String>?,
         scopeEntityIds: List<String>?,
         subject: PollSubject? = null,
-        hideInterim: Boolean = false
+        hideInterim: Boolean = false,
+        /** カテゴリの値 (コアの `pollCategoryOptions` の `wire`)。作る画面では必須。 */
+        category: String? = null
     ): PollCreateResult = withContext(Dispatchers.IO) {
         val body = JSONObject()
             .put("title", title)
@@ -889,6 +912,7 @@ class CommunityApi(private val http: WorkerHttpClient) {
         if (subject != null) {
             body.put("subject_type", subject.wire).put("subject_id", subject.id)
         }
+        if (category != null) body.put("category", category)
         if (candidateScope == PollCandidateScope.BRAND && scopeBrandIds != null) {
             body.put("scope_brand_ids", JSONArray(scopeBrandIds))
         }
@@ -959,6 +983,7 @@ class CommunityApi(private val http: WorkerHttpClient) {
             subjectType = o.strOrNull("subject_type"),
             subjectId = o.strOrNull("subject_id"),
             hideInterim = o.optBoolean("hide_interim", false),
+            category = o.strOrNull("category"),
         )
     }
 
@@ -989,6 +1014,7 @@ class CommunityApi(private val http: WorkerHttpClient) {
             subjectId = poll.strOrNull("subject_id"),
             hideInterim = poll.optBoolean("hide_interim", false),
             votesHidden = json.optBoolean("votes_hidden", false),
+            category = poll.strOrNull("category"),
         )
     }
 
@@ -1076,6 +1102,47 @@ class CommunityApi(private val http: WorkerHttpClient) {
     }
 
     // --- HTTP ---
+
+    /**
+     * お題のひとこと (口 [PollCommenting])。中身はコアが組んだ要求をそのまま送る。
+     * 401 は本文なしの 401、それ以外の 2xx でない応答は番号と本文を残して投げる (断りの code を読むのは呼んだ側)。
+     * 届かなかったときは番号 0。
+     */
+    override suspend fun send(request: uniffi.imas_core.PollCommentRequest): String = withContext(Dispatchers.IO) {
+        val path = if (request.query.isEmpty()) {
+            request.path
+        } else {
+            request.path + "?" + request.query.joinToString("&") { "${enc(it.name)}=${enc(it.value)}" }
+        }
+        val response = try {
+            http.request(request.method, path, request.jsonBody?.let { JSONObject(it) }, authorized = request.authorized)
+        } catch (e: java.io.IOException) {
+            throw PollCommentFailure(0, "")
+        }
+        when {
+            response.isSuccess -> response.body.orEmpty()
+            response.code == 401 -> throw PollCommentFailure(401, "")
+            else -> throw PollCommentFailure(response.code, response.body.orEmpty())
+        }
+    }
+
+    /**
+     * 記事 (口 [ArticleSending])。中身はコアが組んだ要求をそのまま送る。
+     * 2xx でない応答は番号と本文を残して投げる (409 の今の版・断りの文を読むのはコア)。届かなかったときは番号 0。
+     */
+    override suspend fun send(request: uniffi.imas_core.ArticleRequest): String = withContext(Dispatchers.IO) {
+        val path = if (request.query.isEmpty()) {
+            request.path
+        } else {
+            request.path + "?" + request.query.joinToString("&") { "${enc(it.name)}=${enc(it.value)}" }
+        }
+        val response = try {
+            http.request(request.method, path, request.jsonBody?.let { JSONObject(it) }, authorized = request.authorized)
+        } catch (e: java.io.IOException) {
+            throw ArticleFailure(0, "")
+        }
+        if (response.isSuccess) response.body.orEmpty() else throw ArticleFailure(response.code, response.body.orEmpty())
+    }
 
     private fun enc(s: String): String = URLEncoder.encode(s, "UTF-8").replace("+", "%20")
 

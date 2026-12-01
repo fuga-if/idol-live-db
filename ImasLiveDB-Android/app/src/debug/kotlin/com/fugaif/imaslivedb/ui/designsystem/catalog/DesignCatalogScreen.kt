@@ -186,7 +186,15 @@ import com.fugaif.imaslivedb.ui.designsystem.ImasIdolGrid
 import com.fugaif.imaslivedb.ui.designsystem.ImasIdolHeader
 import com.fugaif.imaslivedb.ui.designsystem.ImasInlineSpinner
 import com.fugaif.imaslivedb.ui.designsystem.ImasLevelCell
+import com.fugaif.imaslivedb.ui.designsystem.ImasCommentCollapsedRow
+import com.fugaif.imaslivedb.ui.designsystem.ImasCommentEntry
+import com.fugaif.imaslivedb.ui.designsystem.ImasCommentField
+import com.fugaif.imaslivedb.ui.designsystem.ImasCommentRow
+import com.fugaif.imaslivedb.ui.designsystem.ImasCommentSegment
+import com.fugaif.imaslivedb.ui.designsystem.ImasCommentSheet
 import com.fugaif.imaslivedb.ui.designsystem.ImasLikeButton
+import uniffi.imas_core.pollCommentDraft
+import uniffi.imas_core.pollCommentRejection
 import com.fugaif.imaslivedb.ui.designsystem.ImasListBackdrop
 import com.fugaif.imaslivedb.ui.designsystem.ImasListSection
 import com.fugaif.imaslivedb.ui.designsystem.ImasListSummary
@@ -2184,6 +2192,46 @@ private fun CommunityPage() {
                 ImasVoteTray(total = 3, used = 3, remainingLabel = "投票済み", message = "投票できませんでした")
             }
         }
+        ImasSection(
+            "コメント",
+            style = Small,
+            footer = "お題の下の公開コメント。帯は投票先の色 (順位を伏せる間は墨)、札は投票先。♥ はタップか行のダブルタップ。左に引くと 非表示・通報 (自分のは 直す・消す)。"
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
+                ImasCommentEntry(text = "M@STERPIECE に入れた理由をコメント", onClick = {})
+                ImasCommentEntry(text = "投票するとコメントを書けます", isEnabled = false, onClick = {})
+                ImasCommentSheet {
+                    ImasCommentSegment(isFirst = true) {
+                        ImasCommentRow(
+                            author = "はるかP", entityName = "M@STERPIECE", seed = "#E22B30", time = "2時間前",
+                            text = "劇場版のエンドロールで流れた瞬間を思い出す。秋の夜長にいちばん合う",
+                            likeCount = 31, liked = true, canLike = true, onLike = {}
+                        )
+                    }
+                    ImasCommentSegment(isFirst = false) {
+                        ImasCommentRow(
+                            author = "わたし", entityName = "Shine!!", seed = "#2681C8", time = "たった今",
+                            text = "イントロのピアノだけで泣ける", badge = "確認中（自分にだけ見えています）", likeCount = 0
+                        )
+                    }
+                    ImasCommentSegment(isFirst = false) {
+                        ImasCommentRow(
+                            author = "みらい", time = "昨日", text = "順位を伏せている間は札を出さず、帯は墨",
+                            likeCount = 9, canLike = true, onLike = {}
+                        )
+                    }
+                    ImasCommentSegment(isFirst = false) {
+                        ImasCommentCollapsedRow(text = "通報が多いため隠しています", actionTitle = "表示", onAction = {})
+                    }
+                    ImasCommentSegment(isFirst = false) {
+                        ImasCommentCollapsedRow(text = "非表示にしたコメント", actionTitle = "戻す", onAction = {})
+                    }
+                }
+            }
+        }
+        ImasSection("コメントを書く欄", style = Small, footer = "断られた語に朱の下線。字数は書記素で数える (コアの pollCommentDraft)。") {
+            CatalogCommentField()
+        }
         ImasSection("ペアの顔・主役の名札", style = Small) {
             Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(DS.Space.gapLoose), verticalAlignment = Alignment.CenterVertically) {
@@ -2522,4 +2570,24 @@ private fun ExtrasPage() {
             }
         }
     }
+}
+
+/** 部品カタログの「ひとことを書く欄」(断られた語に下線が引かれた状態)。 */
+@Composable
+private fun CatalogCommentField() {
+    var text by remember { mutableStateOf("秋はこれ一択。ほかの曲はにわか向け") }
+    val rejection = remember {
+        pollCommentRejection(422u, """{"code":"ng_word","word":"にわか"}""", "秋はこれ一択。ほかの曲はにわか向け")
+    }
+    val draft = pollCommentDraft(text, rejection)
+    ImasCommentField(
+        text = text,
+        onTextChange = { text = it },
+        prompt = "推しのいいところを書いてください",
+        counter = draft.counterLabel,
+        highlights = draft.highlights.map { it.start.toInt() until it.end.toInt() },
+        isOver = draft.overLimit,
+        message = draft.message,
+        autofocus = false
+    )
 }

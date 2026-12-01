@@ -11,11 +11,12 @@ protocol CommunityVoting: Sendable {
     /// お題一覧。status は "active" / "past" など。
     func polls(status: String) async throws -> [Poll]
     /// 開催中のお題を `sort` の並びで `offset` から `limit` 件 (サーバの上限は 100)。
-    func activePolls(offset: Int, limit: Int, sort: PollListSort) async throws -> [Poll]
+    /// `category` を渡すとそのカテゴリのお題だけ (サーバで絞る)。
+    func activePolls(offset: Int, limit: Int, sort: PollListSort, category: String?) async throws -> [Poll]
     /// 終了したお題がある月 (新しい月から)。
     func pollMonths() async throws -> [PollMonth]
     /// 締切がその月 (日本時間、"YYYY-MM") の終了したお題を `sort` の並びで。
-    func pastPolls(month: String, sort: PollListSort) async throws -> [Poll]
+    func pastPolls(month: String, sort: PollListSort, category: String?) async throws -> [Poll]
     /// 開催中 / 終了のお題の件数 (一覧の頭に出す総数)。
     func pollCounts() async throws -> PollCounts
     /// お題詳細 (ランキング + 自分の投票数)。
@@ -29,6 +30,7 @@ protocol CommunityVoting: Sendable {
     ///   - candidateScope: 候補スコープ。`.all` で旧来挙動。
     ///   - scopeBrandIds: `.brand` 時の許可 brand_id 配列。それ以外では nil。
     ///   - scopeEntityIds: `.manual` 時の候補 entityId 配列。それ以外では nil。
+    ///   - category: カテゴリの値 (コアの `pollCategoryOptions` の `wire`)。作る画面では必須。
     func createPoll(
         title: String,
         description: String?,
@@ -38,7 +40,8 @@ protocol CommunityVoting: Sendable {
         scopeBrandIds: [String]?,
         scopeEntityIds: [String]?,
         subject: PollSubject?,
-        hideInterim: Bool
+        hideInterim: Bool,
+        category: String?
     ) async throws -> Poll
     /// 既存候補へ1票投じる。`attrsJson` は投票者の属性 (コアの `voterAttrsPayload`)。nil なら添えない。
     func votePoll(pollId: String, entityId: String, attrsJson: String?) async throws -> PollVoteResult

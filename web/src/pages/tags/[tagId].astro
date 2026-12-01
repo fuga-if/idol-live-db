@@ -1,44 +1,73 @@
 ---
 import ListLayout from "../../layouts/ListLayout.astro";
+import ArticleLayout from "../../layouts/ArticleLayout.astro";
 import ListContainer from "../../components/ListContainer.astro";
 import RankingRow from "../../components/RankingRow.astro";
 import CommunityTagChip from "../../components/CommunityTagChip.astro";
 import NavLinkLine from "../../components/NavLinkLine.astro";
+import Section from "../../components/Section.astro";
 import { page, pathsFor } from "../../lib/data";
 import type { TagPage } from "../../lib/schema/TagPage";
 
-/** タグ 1 つの曲一覧。付けた人の多い順 (順位と人数は Rust が振る。空のタグに一覧は無い)。 */
+/**
+ * タグ 1 つのページ。記事 (用語辞典) があれば百科事典の読み物の形 (ArticleLayout) で記事を主にし、
+ * 付いた曲はその下に置く。記事が無ければ曲の一覧 (付けた人の多い順。順位と人数は Rust が振る)。
+ */
 export const getStaticPaths = () => pathsFor("tag", "tagId");
 
 const tag = page<TagPage>(Astro.props.data);
 ---
 
-<ListLayout seo={tag.seo} title={tag.title} total={tag.total}>
-  <p slot="lede" class="lede lede--small u-row">
-    <CommunityTagChip tag={tag.badge} />
-    {tag.description}
-  </p>
-  <p slot="lede" class="u-muted">{tag.lede}</p>
-
-  <ListContainer as="ol">
-    {
-      tag.items.map((row) => (
-        <li>
-          <RankingRow
-            rank={row.rank}
-            artwork
-            artworkUrl={row.ref.artworkUrl}
-            title={row.ref.name}
-            sub={row.subtitle}
-            metric={row.votes}
-            unit="人"
-            href={row.ref.path}
-            themeKey={row.ref.themeKey}
-          />
-        </li>
-      ))
-    }
-  </ListContainer>
-
-  <NavLinkLine link={tag.allTagsLink} />
-</ListLayout>
+{
+  tag.article ? (
+    <ArticleLayout seo={tag.seo} title={tag.badge.name} article={tag.article}>
+      <Section title="付いた曲" count={tag.total} id="tag-songs">
+        <p class="u-muted lede--small">{tag.lede}</p>
+        <ListContainer as="ol">
+          {tag.items.map((row) => (
+            <li>
+              <RankingRow
+                rank={row.rank}
+                artwork
+                artworkUrl={row.ref.artworkUrl}
+                title={row.ref.name}
+                sub={row.subtitle}
+                metric={row.votes}
+                unit="人"
+                href={row.ref.path}
+                themeKey={row.ref.themeKey}
+              />
+            </li>
+          ))}
+        </ListContainer>
+      </Section>
+      <NavLinkLine link={tag.allTagsLink} />
+    </ArticleLayout>
+  ) : (
+    <ListLayout seo={tag.seo} title={tag.title} total={tag.total}>
+      <p slot="lede" class="lede lede--small u-row">
+        <CommunityTagChip tag={tag.badge} />
+        {tag.description}
+      </p>
+      <p slot="lede" class="u-muted">{tag.lede}</p>
+      <ListContainer as="ol">
+        {tag.items.map((row) => (
+          <li>
+            <RankingRow
+              rank={row.rank}
+              artwork
+              artworkUrl={row.ref.artworkUrl}
+              title={row.ref.name}
+              sub={row.subtitle}
+              metric={row.votes}
+              unit="人"
+              href={row.ref.path}
+              themeKey={row.ref.themeKey}
+            />
+          </li>
+        ))}
+      </ListContainer>
+      <NavLinkLine link={tag.allTagsLink} />
+    </ListLayout>
+  )
+}

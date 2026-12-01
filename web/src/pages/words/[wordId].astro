@@ -1,0 +1,12 @@
+---
+import ArticleLayout from "../../layouts/ArticleLayout.astro";
+import { page, pathsFor } from "../../lib/data";
+import type { WordPage } from "../../lib/schema/WordPage";
+
+/** 言葉のページ (タグでない言葉の記事)。記事のある言葉だけ Rust がページを作る。 */
+export const getStaticPaths = () => pathsFor("word", "wordId");
+
+const word = page<WordPage>(Astro.props.data);
+---
+
+<ArticleLayout seo={word.seo} title={word.title} article={word.article} />

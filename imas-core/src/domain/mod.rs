@@ -3,6 +3,7 @@
 pub mod ai_actions;
 pub mod ai_producer_card;
 pub mod app_navigation;
+pub mod articles;
 pub mod attendance;
 pub mod auth_rules;
 pub mod backup_import_summary;
@@ -87,6 +88,8 @@ pub mod play_counts;
 pub mod play_queue;
 pub mod prep_dj;
 pub mod poll_result_card;
+pub mod poll_category;
+pub mod poll_comments;
 pub mod poll_v2;
 pub mod prng;
 pub mod card_meetings;

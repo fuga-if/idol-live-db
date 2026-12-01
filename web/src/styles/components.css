@@ -1972,3 +1972,210 @@ a.chip--selected:hover {
   color: var(--ds-ink2);
   text-align: end;
 }
+
+/* --- 記事 (用語辞典) のページ ---------------------------------------------------
+   百科事典の読み物の形。面に入れず紙面に刷る: 見出し語を極太で、小見出しは太い罫で区切り、
+   本文は読める幅 (38em) で行間を広く。目次は小見出しが 2 つ以上のときだけ。
+   リンクは色を付けず墨の点線の下線 (DESIGN_SYSTEM §1-3)。 */
+.article-page__head {
+  margin-block: 0.75rem 1.5rem;
+  max-inline-size: 44rem;
+}
+.article-page__kind {
+  margin: 0;
+  font-size: var(--fs-footnote);
+  font-weight: 700;
+  color: var(--ds-ink2);
+}
+/* 読み物の題と小見出しは本文と同じ書体 (ヒラギノ / Noto) で組む。サイトの見出し書体
+   (Zen Kaku Gothic New の極太) は一覧の題には合うが、長い記事では字面が重く野暮ったい。 */
+.article-page__title {
+  margin: 0.25rem 0 0.5rem;
+  font-family: var(--font-body);
+  font-size: clamp(1.75rem, 1.2rem + 2.4vw, 2.375rem);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.25;
+  color: var(--ds-ink);
+}
+.article-page__meta {
+  margin: 0;
+  font-size: var(--fs-footnote);
+  color: var(--ds-ink2);
+}
+.article-page__notice {
+  margin: 1rem 0 0;
+  padding: 0.75rem 1rem;
+  font-size: var(--fs-footnote);
+  line-height: 1.7;
+  color: var(--ds-ink2);
+  border: 1px solid var(--ds-sep);
+  border-radius: var(--r-inner);
+}
+/* 目次は狭い画面では本文の前、広い画面では本文の右に寄せて追いかける。 */
+.article-page__main {
+  display: grid;
+  gap: 0 3rem;
+}
+@media (min-width: 64rem) {
+  .article-page__main--toc {
+    grid-template-columns: minmax(0, 38em) 15rem;
+    align-items: start;
+  }
+  .article-page__main--toc .article-page__toc {
+    grid-column: 2;
+    grid-row: 1;
+    position: sticky;
+    top: 5.5rem;
+  }
+  .article-page__main--toc .article-page__body {
+    grid-column: 1;
+    grid-row: 1;
+  }
+}
+.article-page__toc {
+  justify-self: start;
+  inline-size: fit-content;
+  min-inline-size: min(100%, 15rem);
+  margin-block-end: 2rem;
+  padding: 0.875rem 1.25rem 1rem;
+  border: 1px solid var(--ds-sep);
+  border-radius: var(--r-inner);
+}
+.article-page__toc-title {
+  margin: 0 0 0.5rem;
+  font-size: var(--fs-footnote);
+  font-weight: 700;
+  color: var(--ds-ink2);
+}
+.article-page__toc ol {
+  margin: 0;
+  padding-inline-start: 1.5em;
+  display: grid;
+  gap: 0.25rem;
+}
+.article-page__toc a {
+  color: var(--ds-ink);
+  text-decoration: none;
+}
+.article-page__toc a:hover {
+  text-decoration: underline;
+}
+.article-page__body {
+  max-inline-size: 38em;
+  font-family: var(--font-body);
+  letter-spacing: 0.03em;
+  margin-block-end: 2.5rem;
+  font-size: var(--fs-body);
+  line-height: 1.95;
+  color: var(--ds-ink);
+}
+.article-page__body p {
+  margin: 0 0 1rem;
+}
+.article-page__h {
+  margin: 2.25rem 0 0.875rem;
+  padding-block-end: 0.375rem;
+  font-family: var(--font-body);
+  font-size: var(--fs-title3);
+  font-weight: 700;
+  line-height: 1.4;
+  border-block-end: 2px solid var(--ds-ink);
+  scroll-margin-top: 5rem;
+}
+.article-page__h:first-child {
+  margin-top: 0;
+}
+.article__list {
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+.article__list > li {
+  padding-inline-start: 1em;
+  text-indent: -1em;
+}
+.article__list > li::before {
+  content: "・";
+}
+.article__link {
+  color: inherit;
+  text-decoration: underline dotted var(--ds-ink3);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}
+.article__link:hover {
+  text-decoration-color: var(--ds-ink);
+}
+.article-page__index {
+  margin-block-start: 1.5rem;
+  font-size: var(--fs-footnote);
+}
+
+/* --- 用語辞典の索引 -------------------------------------------------------------
+   本の巻末の索引。罫の詰まった表にせず、見出し語を大きく、頭の文を 2 行まで。 */
+.glossary__jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.875rem;
+  margin-block: 0.5rem 1.5rem;
+  font-weight: 700;
+  font-size: var(--fs-callout);
+}
+.glossary__jump a {
+  color: var(--ds-ink2);
+  text-decoration: none;
+}
+.glossary__jump a:hover {
+  color: var(--ds-ink);
+}
+.glossary__row {
+  margin-block-end: 2rem;
+  scroll-margin-top: 5rem;
+}
+.glossary__label {
+  font-family: var(--font-body);
+  font-size: var(--fs-title2);
+  font-weight: 700;
+  color: var(--ds-ink);
+  margin: 0 0 0.75rem;
+  padding-block-end: 0.375rem;
+  border-block-end: 2px solid var(--ds-ink);
+  scroll-margin-top: 5rem;
+}
+.glossary__entries {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  gap: 0.25rem 2rem;
+}
+.glossary__entry {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.75rem 0.25rem;
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--r-inner, 8px);
+}
+.glossary__entry:hover {
+  background: var(--ds-fill);
+}
+.glossary__name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--fs-callout);
+  font-weight: 700;
+  color: var(--ds-ink);
+}
+.glossary__preview {
+  font-size: var(--fs-footnote);
+  line-height: 1.6;
+  color: var(--ds-ink2);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}

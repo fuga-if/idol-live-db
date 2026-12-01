@@ -270,7 +270,8 @@ fun ImasEntryCard(
         modifier
             .fillMaxWidth()
             .then(if (onClick != null) Modifier.imasPress(onClick = onClick) else Modifier.semantics(mergeDescendants = true) { })
-            .background(DS.surface, shape)
+            // 縁 (ダーク) と影 (ライト) もほかの面 (ImasCard・ImasCardList) と同じに付ける。
+            .imasSurface(shape)
             .padding(DS.Space.card),
         horizontalArrangement = Arrangement.spacedBy(DS.Space.gapLoose),
         verticalAlignment = Alignment.CenterVertically
@@ -364,7 +365,7 @@ fun ImasStatGrid(modifier: Modifier = Modifier, columns: Int = 2, content: @Comp
             content = content,
             modifier = modifier
                 .fillMaxWidth()
-                .background(DS.surface, RoundedCornerShape(DS.rCard))
+                .imasSurface(RoundedCornerShape(DS.rCard))
                 .padding(DS.Space.gapTight)
         ) { measurables, constraints ->
             val cols = columns.coerceAtLeast(1)

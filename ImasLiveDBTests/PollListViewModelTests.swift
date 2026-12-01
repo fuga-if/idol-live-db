@@ -180,4 +180,64 @@ final class PollListViewModelTests: XCTestCase {
 
         XCTAssertEqual(vm.polls(active: true).map(\.id), ["new", "p1"])
     }
+
+    // MARK: - カテゴリの絞り込み
+
+    private func makePoll(id: String, target: PollTargetType, category: String?) -> Poll {
+        Poll(id: id, title: "お題\(id)", description: nil, targetType: target,
+             createdBy: "u1", createdAt: Date(), endsAt: Date().addingTimeInterval(86400),
+             status: "active", totalVotes: 0, entryCount: 0,
+             candidateScope: .all, scopeBrandIds: nil, scopeEntityIds: nil, topEntityId: nil, category: category)
+    }
+
+    func testCategoryFilterAsksServerAndReloadsFromTop() async {
+        let fake = FakeCommunityVoting()
+        fake.pollsByStatus["active"] = [
+            makePoll(id: "s1", target: .song, category: "season"),
+            makePoll(id: "s2", target: .song, category: "mood"),
+            makePoll(id: "i1", target: .idol, category: "looks"),
+        ]
+        let vm = PollListViewModel(voting: fake)
+        await vm.load(active: true)
+        XCTAssertEqual(vm.filterLabel, "すべて")
+
+        await vm.changeCategoryFilter("season")
+        XCTAssertEqual(fake.categoryCalls.last, "season")
+        XCTAssertEqual(vm.polls(active: true).map(\.id), ["s1"])
+        XCTAssertEqual(vm.filterLabel, "季節・時間")
+        // 絞っているときの件数は読んだ件数 (件数の口は絞りを知らない)。
+        XCTAssertEqual(vm.totalCount(active: true), 1)
+
+        await vm.changeCategoryFilter(nil)
+        XCTAssertEqual(fake.categoryCalls.last, .some(nil))
+        XCTAssertEqual(vm.polls(active: true).count, 3)
+    }
+
+    func testKindFilterDropsCategoryOfOtherFamily() async {
+        let fake = FakeCommunityVoting()
+        let vm = PollListViewModel(voting: fake)
+        await vm.changeCategoryFilter("looks")
+
+        // アイドル系どうし (アイドル→ペア) なら選んだまま。
+        await vm.changeKindFilter(.pair)
+        XCTAssertEqual(vm.categoryFilter, "looks")
+        XCTAssertEqual(vm.filterLabel, "ペア · 見た目")
+        XCTAssertEqual(vm.categoryGroups.count, 1)
+
+        // 曲系に変えたら外して読み直す。
+        await vm.changeKindFilter(.song)
+        XCTAssertNil(vm.categoryFilter)
+        XCTAssertEqual(fake.categoryCalls.last, .some(nil))
+
+        await vm.changeKindFilter(nil)
+        XCTAssertEqual(vm.categoryGroups.count, 2, "種類を選んでいなければアイドル系・曲系の両方")
+    }
+
+    func testInsertCreatedSkipsPollOutsideCategoryFilter() async {
+        let vm = PollListViewModel(voting: FakeCommunityVoting())
+        await vm.changeCategoryFilter("season")
+        vm.insertCreated(makePoll(id: "other", target: .song, category: "mood"))
+        vm.insertCreated(makePoll(id: "same", target: .song, category: "season"))
+        XCTAssertEqual(vm.polls(active: true).map(\.id), ["same"])
+    }
 }

@@ -1,5 +1,11 @@
 package com.fugaif.imaslivedb.ui.tags
 
+import androidx.compose.material.icons.filled.Edit
+import com.fugaif.imaslivedb.ui.designsystem.ImasSegmented
+import com.fugaif.imaslivedb.ui.articles.rememberArticleModel
+import com.fugaif.imaslivedb.ui.articles.ArticleSections
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.foundation.layout.Arrangement
 import com.fugaif.imaslivedb.ui.components.singerLine
 import androidx.compose.foundation.layout.Box
@@ -69,6 +75,9 @@ fun TagDetailScreen(
     var showHistorySheet by remember { mutableStateOf(false) }
 
     LaunchedEffect(tagId) { viewModel.load(context, tagId) }
+    // 記事を先に読ませる (iOS TagDetailTab)。0 = 記事、1 = 付いた数のランキング。
+    var tab by rememberSaveable(tagId) { mutableIntStateOf(0) }
+    val article = rememberArticleModel("song_tag", tagId)
 
     Scaffold(
         topBar = {
@@ -85,6 +94,18 @@ fun TagDetailScreen(
                             Icon(Icons.Filled.MoreVert, contentDescription = "メニュー")
                         }
                         DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
+                            // タグの説明 (1 行の説明文) の編集と履歴。記事の「記事を編集・編集履歴」と
+                            // 取り違えないよう、本文の前に並べずここに置く。
+                            DropdownMenuItem(
+                                text = { Text("タグの説明を編集", color = DS.ink) },
+                                leadingIcon = { Icon(Icons.Filled.Edit, contentDescription = null, tint = DS.ink) },
+                                onClick = { showMenu = false; showEditSheet = true }
+                            )
+                            DropdownMenuItem(
+                                text = { Text("タグの説明の編集履歴", color = DS.ink) },
+                                leadingIcon = { Icon(Icons.Filled.History, contentDescription = null, tint = DS.ink) },
+                                onClick = { showMenu = false; showHistorySheet = true }
+                            )
                             DropdownMenuItem(
                                 text = { Text("不適切なタグを通報", color = DS.danger) },
                                 leadingIcon = { Icon(Icons.Filled.Flag, contentDescription = null, tint = DS.danger) },
@@ -114,32 +135,24 @@ fun TagDetailScreen(
                             }
                         }
                         item {
-                            Row(
-                                Modifier.fillMaxWidth().padding(horizontal = DS.Space.screen),
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                ImasButton(
-                                    title = "説明を編集",
-                                    onClick = { showEditSheet = true },
-                                    role = ImasButtonRole.PLAIN,
-                                    size = ImasButtonSize.SMALL
-                                )
-                                ImasButton(
-                                    title = "編集履歴",
-                                    icon = Icons.Filled.History,
-                                    onClick = { showHistorySheet = true },
-                                    role = ImasButtonRole.PLAIN,
-                                    size = ImasButtonSize.SMALL
-                                )
-                            }
+                            ImasSegmented(
+                                labels = listOf("記事", "付いた曲 ${uiState.songs.size}"),
+                                selection = tab,
+                                onSelect = { tab = it },
+                                modifier = Modifier.padding(horizontal = DS.Space.screen, vertical = DS.Space.gap)
+                            )
                         }
-                        item {
-                            // 見出しは曲が 0 件でも出す (前の版と同じ)。
-                            ImasListSection(title = "「${tag.name}」な曲ランキング (${uiState.songs.size}曲)") {
-                                if (uiState.songs.isEmpty()) {
-                                    ImasEmptyState(icon = Icons.Filled.Sell, title = "まだこのタグが付いた曲はありません")
-                                } else {
-                                    uiState.songs.forEachIndexed { idx, row -> SongRankRow(row, idx + 1, onSongClick) }
+                        if (tab == 0) {
+                            item { ArticleSections(article, tag.name) }
+                        } else {
+                            item {
+                                // 見出しは曲が 0 件でも出す (前の版と同じ)。
+                                ImasListSection(title = "「${tag.name}」な曲ランキング (${uiState.songs.size}曲)") {
+                                    if (uiState.songs.isEmpty()) {
+                                        ImasEmptyState(icon = Icons.Filled.Sell, title = "まだこのタグが付いた曲はありません")
+                                    } else {
+                                        uiState.songs.forEachIndexed { idx, row -> SongRankRow(row, idx + 1, onSongClick) }
+                                    }
                                 }
                             }
                         }

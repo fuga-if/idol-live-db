@@ -6,7 +6,7 @@ use crate::domain::year_report::{self as domain, YearReport, YearReportInput};
 
 #[uniffi::export]
 impl SnapshotStore {
-    /// 1 年分の報告 (めくるページと、まとめの 1 枚の中身)。
+    /// 1 年分の報告 (めくるページ・SNS に貼る画像・「ぜんぶ」の画面の中身)。
     pub fn year_report(&self, input: YearReportInput) -> Result<YearReport, SnapshotError> {
         let snap = self.current()?;
         Ok(domain::year_report(&snap, &input))

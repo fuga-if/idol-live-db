@@ -84,6 +84,7 @@ mod tests {
             penlight: vec![],
             polls: vec![],
             poll_entries: vec![],
+            articles: vec![],
         });
         let ranking = song_tag_ranking(&community, s);
         let ids: Vec<&str> = ranking.iter().map(|r| r.tag.id.as_str()).collect();
@@ -107,6 +108,7 @@ mod tests {
             penlight: vec![],
             polls: vec![],
             poll_entries: vec![],
+            articles: vec![],
         });
         let ids: Vec<&str> = song_tag_ranking(&community, s).iter().map(|r| r.tag.id.as_str()).collect();
         assert_eq!(ids, vec!["t2", "t1"]);

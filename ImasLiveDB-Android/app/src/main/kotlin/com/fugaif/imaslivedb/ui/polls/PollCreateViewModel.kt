@@ -138,6 +138,7 @@ class PollCreateViewModel(app: Application) : AndroidViewModel(app) {
         scope: CommunityApi.PollCandidateScope,
         brandIds: Set<String>,
         hideInterim: Boolean,
+        category: String?,
         onCreated: (CommunityApi.PollSummary) -> Unit
     ) {
         if (_uiState.value.isSubmitting) return
@@ -155,6 +156,7 @@ class PollCreateViewModel(app: Application) : AndroidViewModel(app) {
                     scopeEntityIds = _uiState.value.candidates.map { it.id },
                     subject = _uiState.value.subject,
                     hideInterim = hideInterim,
+                    category = category,
                 )
             }.getOrElse { CommunityApi.PollCreateResult.Error(null) }
 

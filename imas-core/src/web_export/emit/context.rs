@@ -110,6 +110,8 @@ impl<'a> Ctx<'a> {
         add("brands", snap.brands.iter().map(|b| b.id.clone()).collect());
         // タグ id はコミュニティ由来なので、危険な文字・予約語の検査を他の id と同じ台帳で受ける。
         add("tags", community.song_tag_vocab.keys().cloned().collect());
+        // 言葉のページ (記事のある言葉だけ)。言葉は人が書いた文字そのままなので、同じ台帳で検査する。
+        add("words", community.articles_of("term").into_iter().map(|a| a.target_id.clone()).collect());
 
         // アイドルの主ブランド色。アイドル自身の色が無いときの落とし先で、
         // 優先順位の判断は color_engine::first_valid_hex が持つ。
@@ -170,6 +172,11 @@ impl<'a> Ctx<'a> {
             .key("tags", tag_id)
             .unwrap_or_else(|| panic!("tags に無い id を URL にしようとした: {tag_id:?}"));
         detail_path("tags", key)
+    }
+
+    /// 言葉のページの URL。記事の無い言葉 (ページが無い) は `None`。
+    pub fn word_path(&self, term_id: &str) -> Option<String> {
+        self.key("words", term_id).map(|k| detail_path("words", k))
     }
 
     /// タグ一覧 (`/tags/`) への導線。タグの付いた曲が 1 曲も無ければ一覧を作らないので `None`。
@@ -553,6 +560,8 @@ pub use crate::domain::show_naming::distinguishing_show_name;
 
 /// タグ一覧の入口。
 pub const TAGS_PATH: &str = "/tags/";
+/// 用語辞典の索引。
+pub const GLOSSARY_PATH: &str = "/glossary/";
 
 /// タグの付く相手。**一覧ページがあるのは曲のタグだけ** (`/tags/<tagId>/`) — どの札が押せるかの
 /// 判断はここ 1 箇所。

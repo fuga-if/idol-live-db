@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.ThumbUp
 import androidx.compose.material.icons.filled.UnfoldMore
@@ -359,20 +360,7 @@ fun <T> ImasHeaderMenu(
 ) {
     var expanded by remember { mutableStateOf(false) }
     Box(modifier) {
-        Row(
-            Modifier
-                .clickable(role = Role.DropdownList) { expanded = true }
-                .heightIn(min = DS.Size.touch)
-                .padding(horizontal = DS.Space.gapTight)
-                .semantics(mergeDescendants = true) { contentDescription = "絞り込み ${label(selection)}" },
-            horizontalArrangement = Arrangement.spacedBy(DS.Space.gapTight),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            val iconSize = with(LocalDensity.current) { 14.sp.toDp() }
-            Icon(icon, contentDescription = null, tint = DS.ink, modifier = Modifier.size(iconSize))
-            Text(label(selection), style = ImasType.text(14.sp, FontWeight.SemiBold), color = DS.ink, maxLines = 1)
-            Icon(Icons.Filled.UnfoldMore, contentDescription = null, tint = DS.ink, modifier = Modifier.size(iconSize))
-        }
+        ImasHeaderMenuLabel(label(selection), icon) { expanded = true }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             options.forEach { option ->
                 DropdownMenuItem(
@@ -381,5 +369,71 @@ fun <T> ImasHeaderMenu(
                 )
             }
         }
+    }
+}
+
+/** 見出しの右のメニューの 1 区画 (見出しは任意)。 */
+data class ImasHeaderMenuSection(val title: String?, val items: List<ImasHeaderMenuItem>)
+
+/** 見出しの右のメニューの 1 項目。選んでいれば印が付く。 */
+data class ImasHeaderMenuItem(val label: String, val selected: Boolean, val onSelect: () -> Unit)
+
+/**
+ * 見出しの右のメニューで、絞る軸が 2 つ以上あるもの (お題の種類 + カテゴリ)。iOS `ImasHeaderFilterMenu` と同じ。
+ * 見た目は [ImasHeaderMenu] と同じ。中身は見出し付きの区画に分け、選んでいる項目に印を付ける。
+ * `title` は今の値をまとめた言葉。
+ */
+@Composable
+fun ImasHeaderFilterMenu(
+    title: String,
+    sections: List<ImasHeaderMenuSection>,
+    modifier: Modifier = Modifier,
+    icon: androidx.compose.ui.graphics.vector.ImageVector = Icons.Filled.FilterList
+) {
+    var expanded by remember { mutableStateOf(false) }
+    Box(modifier) {
+        ImasHeaderMenuLabel(title, icon) { expanded = true }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            sections.forEach { section ->
+                section.title?.let {
+                    Text(
+                        it, style = ImasTextRole.IMPRINT.style, color = DS.ink3, maxLines = 1,
+                        modifier = Modifier.padding(horizontal = DS.Space.rowH, vertical = DS.Space.gapTight)
+                    )
+                }
+                section.items.forEach { item ->
+                    DropdownMenuItem(
+                        text = { Text(item.label, color = DS.ink) },
+                        trailingIcon = if (item.selected) {
+                            { Icon(Icons.Filled.Check, contentDescription = "選択中", tint = DS.ink) }
+                        } else null,
+                        onClick = { expanded = false; item.onSelect() }
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** 見出しの右のメニューの顔: 記号 + 今の値 + 上下の矢印。文字は墨、地なし。 */
+@Composable
+private fun ImasHeaderMenuLabel(
+    title: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    onClick: () -> Unit
+) {
+    Row(
+        Modifier
+            .clickable(role = Role.DropdownList, onClick = onClick)
+            .heightIn(min = DS.Size.touch)
+            .padding(horizontal = DS.Space.gapTight)
+            .semantics(mergeDescendants = true) { contentDescription = "絞り込み $title" },
+        horizontalArrangement = Arrangement.spacedBy(DS.Space.gapTight),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        val iconSize = with(LocalDensity.current) { 14.sp.toDp() }
+        Icon(icon, contentDescription = null, tint = DS.ink, modifier = Modifier.size(iconSize))
+        Text(title, style = ImasType.text(14.sp, FontWeight.SemiBold), color = DS.ink, maxLines = 1)
+        Icon(Icons.Filled.UnfoldMore, contentDescription = null, tint = DS.ink, modifier = Modifier.size(iconSize))
     }
 }

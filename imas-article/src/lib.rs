@@ -8,6 +8,7 @@
 //! | 空行で区切った行のまとまり | 段落 (中の改行はそのまま改行) |
 //! | `- 項目` | 箇条書き |
 //! | `[文字](song_tag:uo)` | アプリの中へのリンク (種類は [`LINK_KINDS`]) |
+//! | `[[言葉]]` | 言葉のページへのリンク (`[言葉](term:言葉)` と同じ。まだ記事の無い言葉でもよい) |
 //!
 //! ノート (ブログ, [`Syntax::NOTE`]) ではさらに次が使える。用語辞典では文字のまま。
 //!
@@ -66,8 +67,24 @@ pub const MAX_WEB_URL_BYTES: usize = 500;
 /// セトリの範囲で指せる曲順の上限。
 pub const MAX_SETLIST_POSITION: u32 = 999;
 
-/// リンク先の種類。記事の対象 (タグ 3 種・曲・アイドル・ユニット・イベント) に公演を足したもの。
-pub const LINK_KINDS: [&str; 8] = ["song_tag", "idol_tag", "unit_tag", "song", "idol", "unit", "event", "show"];
+/// リンク先の種類。記事の対象 (タグ 3 種・曲・アイドル・ユニット・イベント・言葉) に公演を足したもの。
+/// `term` はタグになっていない言葉のページ。id は [`term_id`] でそろえた言葉そのもの。
+pub const LINK_KINDS: [&str; 9] = ["song_tag", "idol_tag", "unit_tag", "song", "idol", "unit", "event", "show", "term"];
+
+/// 言葉のページ (`term`) の言葉の文字数の上限。
+pub const MAX_TERM_CHARS: usize = 40;
+
+/// 言葉をページの id にそろえる。前後の空白を落とし、中の空白の並びを 1 つの空白にする。
+/// 空・長すぎ・改行などの制御文字・`[` `]` を含むものは言葉にしない (None)。
+/// 表記の揺れ (全角半角・かなの違い) は畳まない: 別の言葉として別のページになる。
+pub fn term_id(word: &str) -> Option<String> {
+    let id = word.split_whitespace().collect::<Vec<_>>().join(" ");
+    let n = id.chars().count();
+    if n == 0 || n > MAX_TERM_CHARS || id.chars().any(|c| c.is_control() || c == '[' || c == ']') {
+        return None;
+    }
+    Some(id)
+}
 
 /// 本文の文字数 (改行を除く文字) の上限。
 pub const MAX_CHARS: usize = 20_000;
@@ -340,6 +357,29 @@ impl Parser {
                     continue;
                 }
             }
+            if c == '[' && chars.get(i + 1) == Some(&'[') {
+                if let Some((word, end)) = term_at(&chars, i) {
+                    match term_id(&word) {
+                        Some(id) => {
+                            if !text.is_empty() {
+                                push_text(&mut out, &std::mem::take(&mut text));
+                            }
+                            out.push(Inline::Link { text: id.clone(), kind: "term".into(), id });
+                        }
+                        None => {
+                            // `[[]]` (空) は書き間違いではなく文字として読む。長すぎ・改行入りは断る。
+                            if !word.trim().is_empty() {
+                                self.fail(line_no, ErrorKind::LinkIdInvalid);
+                            }
+                            text.push_str("[[");
+                            text.push_str(&word);
+                            text.push_str("]]");
+                        }
+                    }
+                    i = end;
+                    continue;
+                }
+            }
             if c == '[' {
                 if let Some((label, target, end)) = link_at(&chars, i) {
                     let is_image = i > 0 && chars[i - 1] == '!' && escaped_at != Some(i - 1);
@@ -564,6 +604,23 @@ fn link_at(chars: &[char], start: usize) -> Option<(String, String, usize)> {
     Some((label, target, j + 1))
 }
 
+/// `[[` の位置から `[[言葉]]` を読む。読めたら (言葉, 次の位置)。中に `[` があれば読まない。
+fn term_at(chars: &[char], start: usize) -> Option<(String, usize)> {
+    let mut word = String::new();
+    let mut i = start + 2;
+    loop {
+        let c = *chars.get(i)?;
+        if c == ']' {
+            return (chars.get(i + 1) == Some(&']')).then_some((word, i + 2));
+        }
+        if c == '[' {
+            return None;
+        }
+        word.push(c);
+        i += 1;
+    }
+}
+
 /// `種類:id` を読む。id は `%XX` を戻す (`)` や空白を含む id のため)。
 fn parse_target(target: &str) -> Result<(String, String), ErrorKind> {
     let (kind, raw_id) = target.trim().split_once(':').ok_or(ErrorKind::LinkKind)?;
@@ -572,6 +629,10 @@ fn parse_target(target: &str) -> Result<(String, String), ErrorKind> {
     }
     let id = percent_decode(raw_id).ok_or(ErrorKind::LinkIdInvalid)?;
     if id.is_empty() || id.len() > MAX_LINK_ID_BYTES || id.chars().any(char::is_control) {
+        return Err(ErrorKind::LinkIdInvalid);
+    }
+    // 言葉のページは、そろえた形の言葉だけを id にする (同じ言葉が 2 つのページに割れないように)。
+    if kind == "term" && term_id(&id).as_deref() != Some(id.as_str()) {
         return Err(ErrorKind::LinkIdInvalid);
     }
     Ok((kind.to_string(), id))
@@ -651,6 +712,12 @@ fn inlines_to_markdown(inlines: &[Inline]) -> String {
                     out.push(c);
                 }
                 out.push_str("**");
+            }
+            // 言葉のページへのリンクで、見える文字が言葉そのものなら短い形で書き戻す。
+            Inline::Link { text, kind, id } if kind == "term" && text == id => {
+                out.push_str("[[");
+                out.push_str(id);
+                out.push_str("]]");
             }
             Inline::Link { text, kind, id } => {
                 out.push('[');
@@ -913,6 +980,28 @@ mod tests {
 
     fn parse_strict_g(src: &str) -> Result<Doc, ArticleError> {
         parse_strict(src, Syntax::GLOSSARY)
+    }
+
+    #[test]
+    fn term_links() {
+        let doc = parse_strict_g("[[ 幕間  の 曲 ]]と[あの言葉](term:幕間)、[[]]").unwrap();
+        assert_eq!(
+            doc.blocks,
+            vec![Block::Paragraph(vec![
+                link("幕間 の 曲", "term", "幕間 の 曲"),
+                Inline::Text("と".into()),
+                link("あの言葉", "term", "幕間"),
+                Inline::Text("、[[]]".into()),
+            ])]
+        );
+        assert_eq!(doc.to_markdown(), "[[幕間 の 曲]]と[あの言葉](term:幕間)、\\[\\[\\]\\]\n");
+        assert_eq!(parse_strict_g(&doc.to_markdown()).unwrap(), doc);
+        assert_eq!(parse_strict_g(&format!("[[{}]]", "あ".repeat(41))).unwrap_err().kind, ErrorKind::LinkIdInvalid);
+        assert_eq!(parse_strict_g("[x](term:%20幕間)").unwrap_err().kind, ErrorKind::LinkIdInvalid);
+        assert_eq!(term_id(" UO  曲 "), Some("UO 曲".into()));
+        assert_eq!(term_id("a\nb").as_deref(), Some("a b"));
+        assert_eq!(term_id("a\u{7}b"), None);
+        assert_eq!(term_id("a]b"), None);
     }
 
     #[test]

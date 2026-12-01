@@ -121,7 +121,15 @@ pub fn render_note_json(src: &str) -> String {
 /// 本文を確かめた結果の JSON (ホストのテストからも呼ぶ)。
 pub fn check_json(src: &str) -> String {
     match parse_strict(src, Syntax::GLOSSARY) {
-        Ok(doc) => format!("{{{}}}", ok_fields(&doc)),
+        Ok(doc) => {
+            // links はつながり (page_refs) に入れる行き先。書いた順・重なりなし。
+            let links: Vec<String> = doc
+                .links()
+                .iter()
+                .map(|(k, i)| format!("{{\"kind\":{},\"id\":{}}}", json_str(k), json_str(i)))
+                .collect();
+            format!("{{{},\"links\":[{}]}}", ok_fields(&doc), links.join(","))
+        }
         Err(e) => error_json(e),
     }
 }
@@ -178,7 +186,11 @@ mod tests {
     fn ok_and_error_json() {
         assert_eq!(
             check_json("## 見\n\n\"引用\"と\\\\"),
-            "{\"ok\":true,\"markdown\":\"## 見\\n\\n\\\"引用\\\"と\\\\\\\\\\n\",\"preview\":\"\\\"引用\\\"と\\\\\",\"charCount\":7}"
+            "{\"ok\":true,\"markdown\":\"## 見\\n\\n\\\"引用\\\"と\\\\\\\\\\n\",\"preview\":\"\\\"引用\\\"と\\\\\",\"charCount\":7,\"links\":[]}"
+        );
+        assert_eq!(
+            check_json("[UO](song_tag:uo)と[UO](song_tag:uo)・[曲](song:s1)"),
+            "{\"ok\":true,\"markdown\":\"[UO](song_tag:uo)と[UO](song_tag:uo)・[曲](song:s1)\\n\",\"preview\":\"UOとUO・曲\",\"charCount\":7,\"links\":[{\"kind\":\"song_tag\",\"id\":\"uo\"},{\"kind\":\"song\",\"id\":\"s1\"}]}"
         );
         assert_eq!(check_json("![x](song:a)"), "{\"ok\":false,\"error\":\"images are not allowed\",\"line\":1}");
     }
@@ -189,7 +201,7 @@ mod tests {
             check_note_json("**よい**\n\n::song[s1]\n::song[s1]"),
             "{\"ok\":true,\"markdown\":\"**よい**\\n\\n::song[s1]\\n\\n::song[s1]\\n\",\"preview\":\"よい\",\"charCount\":2,\"embeds\":[{\"kind\":\"song\",\"id\":\"s1\"}]}"
         );
-        assert_eq!(check_json("**よい**"), "{\"ok\":true,\"markdown\":\"\\\\**よい\\\\**\\n\",\"preview\":\"**よい**\",\"charCount\":6}");
+        assert_eq!(check_json("**よい**"), "{\"ok\":true,\"markdown\":\"\\\\**よい\\\\**\\n\",\"preview\":\"**よい**\",\"charCount\":6,\"links\":[]}");
     }
 
     #[test]

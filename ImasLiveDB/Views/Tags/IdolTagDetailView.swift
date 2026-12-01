@@ -7,6 +7,21 @@ struct IdolTagDetailView: View {
     let tagId: String
     let tagName: String
 
+    @State private var tab: TagDetailTab = .article
+    @State private var article: ArticleModel
+
+    /// 詳細シートの中で開いたときの遷移 (同じシートの NavigationStack に push する)。
+    /// 無いとき (タグ一覧などから push されたとき) だけ、自前のシートを 1 枚開く
+    /// (その中の遷移はそのシートの中で push されるので、シートが何枚も重ならない)。
+    private let navigate: ((DetailDestination) -> Void)?
+
+    init(tagId: String, tagName: String, navigate: ((DetailDestination) -> Void)? = nil) {
+        self.tagId = tagId
+        self.tagName = tagName
+        self.navigate = navigate
+        _article = State(initialValue: ArticleModel(target: ArticleTarget(targetType: "idol_tag", targetId: tagId)))
+    }
+
     @State private var detail: IdolTagDetailResponse?
     @State private var isLoading = true
     @State private var showEditSheet = false
@@ -33,24 +48,19 @@ struct IdolTagDetailView: View {
                     .listRowInsets(EdgeInsets(top: DS.Space.rowV, leading: DS.Space.screen,
                                               bottom: DS.Space.rowV, trailing: DS.Space.screen))
                     .listRowBackground(DS.surface)
-                    .listRowSeparatorTint(DS.sep)
-                } footer: {
-                    HStack {
-                        Button("説明を編集") {
-                            AppAnalytics.tap("idol_tag_detail.edit")
-                            showEditSheet = true
-                        }
-                        .buttonStyle(.imas(.plain, size: .small))
-                        Spacer()
-                        Button("編集履歴") {
-                            AppAnalytics.tap("idol_tag_detail.history")
-                            showHistoryView = true
-                        }
-                        .buttonStyle(.imas(.plain, size: .small))
-                    }
+                    .listRowSeparator(.hidden)
                 }
 
-                if !detail.idols.isEmpty {
+                Section {
+                    ImasSegmented(options: TagDetailTab.allCases, selection: $tab) {
+                        $0.label(ranking: "付いたアイドル \(detail.idols.count)")
+                    }
+                    .imasArticleRow()
+                }
+
+                if tab == .article {
+                    ArticleSections(model: article, title: detail.tag.name, navigate: { go($0) })
+                } else if !detail.idols.isEmpty {
                     ImasListSection("「\(detail.tag.name)」なアイドルランキング（\(detail.idols.count)人）") {
                         ForEach(Array(detail.idols.enumerated()), id: \.element.id) { idx, entry in
                             idolRankRow(entry: entry, rank: idx + 1)
@@ -73,6 +83,20 @@ struct IdolTagDetailView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
+                    // タグの説明 (1 行の説明文) の編集と履歴。記事の編集とは別なので、本文の前に並べず
+                    // ここに置く (記事の「記事を編集・編集履歴」と取り違えない)。
+                    Button {
+                        AppAnalytics.tap("idol_tag_detail.edit")
+                        showEditSheet = true
+                    } label: {
+                        Label("タグの説明を編集", systemImage: "pencil")
+                    }
+                    Button {
+                        AppAnalytics.tap("idol_tag_detail.history")
+                        showHistoryView = true
+                    } label: {
+                        Label("タグの説明の編集履歴", systemImage: "clock.arrow.circlepath")
+                    }
                     Button(role: .destructive) {
                         AppAnalytics.tap("idol_tag_detail.report")
                         showReportAlert = true
@@ -125,7 +149,12 @@ struct IdolTagDetailView: View {
             }
         }
         .task { await loadDetail() }
+        .task { await article.load() }
         .trackScreen("idol_tag_detail")
+    }
+
+    private func go(_ destination: DetailDestination) {
+        if let navigate { navigate(destination) } else { nextDestination = destination }
     }
 
     private func reportTag() async {
@@ -162,7 +191,7 @@ struct IdolTagDetailView: View {
     @ViewBuilder
     private func idolRankRow(entry: TagIdolEntry, rank: Int) -> some View {
         if let idol = idolCache[entry.idolId] {
-            Button { nextDestination = .idol(idol) } label: {
+            Button { go(.idol(idol)) } label: {
                 HStack(spacing: DS.Space.gapTight) {
                     ImasRankBadge(rank: rank)
                     ImasRow(

@@ -1449,6 +1449,25 @@ private struct CommunityPage: View {
                     ImasVoteTray(total: 3, used: 3, remainingLabel: "投票済み", message: "投票できませんでした")
                 }
             }
+            ImasSection("コメント", style: .small, footer: "お題の下の公開コメント。帯は投票先の色 (順位を伏せる間は墨)、札は投票先。♥ はタップか行のダブルタップ。左に引くと 非表示・通報 (自分のは 直す・消す)。") {
+                VStack(alignment: .leading, spacing: DS.Space.gap) {
+                    ImasCommentEntry(text: "M@STERPIECE に入れた理由をコメント", action: {})
+                    ImasCommentEntry(text: "投票するとコメントを書けます", isEnabled: false, action: {})
+                    ImasCardList(style: .sheet) {
+                        ImasCommentRow(author: "はるかP", entityName: "M@STERPIECE", seed: "#E22B30", time: "2時間前",
+                                       text: "劇場版のエンドロールで流れた瞬間を思い出す。秋の夜長にいちばん合う",
+                                       likeCount: 31, liked: true, canLike: true, onLike: {})
+                        ImasCommentRow(author: "わたし", entityName: "Shine!!", seed: "#2681C8", time: "たった今",
+                                       text: "イントロのピアノだけで泣ける", badge: "確認中（自分にだけ見えています）", likeCount: 0)
+                        ImasCommentRow(author: "みらい", time: "昨日", text: "順位を伏せている間は札を出さず、帯は墨", likeCount: 9, canLike: true, onLike: {})
+                        ImasCommentCollapsedRow(text: "通報が多いため隠しています", actionTitle: "表示", action: {})
+                        ImasCommentCollapsedRow(text: "非表示にしたコメント", actionTitle: "戻す", action: {})
+                    }
+                }
+            }
+            ImasSection("コメントを書く欄", style: .small, footer: "断られた語に朱の下線。字数は書記素で数える (コアの pollCommentDraft)。") {
+                CatalogCommentField()
+            }
             ImasSection("ペアの顔・主役の名札", style: .small) {
                 VStack(alignment: .leading, spacing: DS.Space.gap) {
                     HStack(spacing: DS.Space.gapLoose) {
@@ -1828,3 +1847,18 @@ private struct IdolProfilePartsPage: View {
 }
 
 #endif
+
+/// 部品カタログの「コメントを書く欄」(断られた語に下線が引かれた状態)。
+private struct CatalogCommentField: View {
+    @State private var text = "秋はこれ一択。ほかの曲はにわか向け"
+
+    var body: some View {
+        let rejection = pollCommentRejection(status: 422, responseJson: #"{"code":"ng_word","word":"にわか"}"#,
+                                             sentBody: "秋はこれ一択。ほかの曲はにわか向け")
+        let draft = pollCommentDraft(body: text, rejection: rejection)
+        ImasCommentField(text: $text, prompt: "推しのいいところを書いてください",
+                         highlights: draft.highlights.map { Int($0.start)..<Int($0.end) },
+                         counter: draft.counterLabel, isOver: draft.overLimit, message: draft.message,
+                         autofocus: false)
+    }
+}
