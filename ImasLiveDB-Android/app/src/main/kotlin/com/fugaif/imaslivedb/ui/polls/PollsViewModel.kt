@@ -6,7 +6,12 @@ import androidx.lifecycle.viewModelScope
 import com.fugaif.imaslivedb.data.community.CommunityApi
 import com.fugaif.imaslivedb.data.community.pollTargetOrSong
 import uniffi.imas_core.PollCardTarget
+import uniffi.imas_core.PollCategoryOption
 import uniffi.imas_core.PollSubjectKind
+import uniffi.imas_core.pollCategory
+import uniffi.imas_core.pollCategoryOptions
+import uniffi.imas_core.pollTargetMeta
+import uniffi.imas_core.pollTargetsInOrder
 import uniffi.imas_core.pollSubjectQueryKey
 import com.fugaif.imaslivedb.di.AppModule
 import kotlinx.coroutines.async
@@ -23,6 +28,27 @@ data class PollCard(
     val poll: CommunityApi.PollSummary,
     val topEntityName: String?
 )
+
+/**
+ * カテゴリの組 (アイドル系・曲系)。見出しはその組の種類の名前を「・」でつないだもの (iOS `PollCategoryGroup`)。
+ * 組の中身と並びはコア (`pollCategoryOptions`)。同じ組かどうかは中身で決め、画面で種類を振り分けない。
+ */
+data class PollCategoryGroup(val targets: List<PollCardTarget>, val options: List<PollCategoryOption>) {
+    val title: String get() = targets.joinToString("・") { pollTargetMeta(it).label }
+
+    companion object {
+        fun groups(targets: List<PollCardTarget>): List<PollCategoryGroup> {
+            val result = mutableListOf<PollCategoryGroup>()
+            for (target in targets) {
+                val options = pollCategoryOptions(target)
+                val i = result.indexOfFirst { it.options == options }
+                if (i >= 0) result[i] = PollCategoryGroup(result[i].targets + target, options)
+                else result.add(PollCategoryGroup(listOf(target), options))
+            }
+            return result
+        }
+    }
+}
 
 /** 終了タブの 1 か月分 (iOS PollMonthSection の移植)。 */
 data class PollMonthSection(
@@ -50,6 +76,8 @@ data class PollsUiState(
     val pickCards: List<PollCard> = emptyList(),
     /** 種類の絞り込み (端末で絞る)。null = すべて。 */
     val kindFilter: PollCardTarget? = null,
+    /** カテゴリの絞り込み (`wire`)。null = すべて。読み込みごとサーバで絞る (`category=`)。 */
+    val categoryFilter: String? = null,
     /** 表示中のセグメントの並び (軸と向き)。 */
     val sort: CommunityApi.PollListSort = CommunityApi.PollListSort.standard(active = true),
     /**
@@ -58,9 +86,32 @@ data class PollsUiState(
      */
     val totalCount: Int? = null
 ) {
-    /** 種類の絞り込みを掛けた並び。 */
-    fun filtered(cards: List<PollCard>): List<PollCard> =
-        if (kindFilter == null) cards else cards.filter { it.poll.target == kindFilter }
+    /** 種類・カテゴリの絞り込みを掛けた並び (カテゴリはサーバで絞った後だが、担当のお題はここで絞る)。 */
+    fun filtered(cards: List<PollCard>): List<PollCard> = cards.filter {
+        (kindFilter == null || it.poll.target == kindFilter) && (categoryFilter == null || it.poll.category == categoryFilter)
+    }
+
+    /** 絞り込みのメニューに並べるカテゴリの組。種類を選んでいればその種類の組だけ、選んでいなければ両方。 */
+    val categoryGroups: List<PollCategoryGroup>
+        get() = PollCategoryGroup.groups(kindFilter?.let { listOf(it) } ?: pollTargetsInOrder())
+
+    /** 絞り込みのメニューの今の値 (「曲 · 季節・時間」)。 */
+    val filterLabel: String
+        get() {
+            val kind = kindFilter?.let { pollTargetMeta(it).label }
+            val category = categoryFilter?.let { wire ->
+                categoryGroups.asSequence().flatMap { it.options }.firstOrNull { it.wire == wire }?.label
+            }
+            return when {
+                kind != null && category != null -> "$kind · $category"
+                kind != null -> kind
+                category != null -> category
+                else -> "すべて"
+            }
+        }
+
+    /** 終了タブの月の見出しの件数。カテゴリで絞っていれば読んだ月の中の件数 (月の件数は絞る前の数)。 */
+    fun pastCount(section: PollMonthSection): Int = if (categoryFilter == null) section.month.count else section.cards.size
 }
 
 /**
@@ -115,12 +166,13 @@ class PollsViewModel internal constructor(
             _uiState.value = PollsUiState(
                 pickCards = _uiState.value.pickCards,
                 kindFilter = _uiState.value.kindFilter,
+                categoryFilter = categoryFilter,
                 cards = cached.orEmpty(),
                 hasMoreActive = cached != null && activeHasMore,
                 isLoading = cached == null,
                 showActive = true,
                 sort = activeSort,
-                totalCount = activeTotal
+                totalCount = activeTotalShown()
             )
             if (cached == null) loadActive()
         } else {
@@ -128,12 +180,13 @@ class PollsViewModel internal constructor(
             _uiState.value = PollsUiState(
                 pickCards = _uiState.value.pickCards,
                 kindFilter = _uiState.value.kindFilter,
+                categoryFilter = categoryFilter,
                 pastSections = cachedSections.orEmpty(),
                 hasMorePast = hasMorePast(pastMonths, cachedSections),
                 isLoading = cachedSections == null,
                 showActive = false,
                 sort = pastSort,
-                totalCount = pastTotal(pastMonths)
+                totalCount = pastTotalShown()
             )
             if (cachedSections == null) loadPast()
         }
@@ -154,10 +207,44 @@ class PollsViewModel internal constructor(
         }
     }
 
-    /** 種類の絞り込みを替える (端末で絞るだけ。読み直さない)。 */
+    /** カテゴリの絞り込み (`wire`)。null = すべて。 */
+    private var categoryFilter: String? = null
+
+    /**
+     * 種類の絞り込みを替える (端末で絞るだけ)。選んでいたカテゴリがその種類の組に無ければ外して読み直す。
+     */
     fun setKindFilter(kind: PollCardTarget?) {
         _uiState.value = _uiState.value.copy(kindFilter = kind)
+        val category = categoryFilter
+        if (kind != null && category != null && pollCategory(kind, category) == null) setCategoryFilter(null)
     }
+
+    /**
+     * カテゴリの絞り込みを替えて、開催中と (読んでいれば) 終了を先頭から読み直す。開催中は 20 件ずつしか
+     * 読まないので、端末で絞ると 21 件目以降のそのカテゴリのお題が出てこない (iOS と同じくサーバで絞る)。
+     */
+    fun setCategoryFilter(wire: String?) {
+        if (wire == categoryFilter) return
+        categoryFilter = wire
+        _uiState.value = _uiState.value.copy(categoryFilter = wire)
+        // 読んだ一覧は前のカテゴリのもの。表示中でない側は捨てて、次に開いたときに読み直す。
+        if (_uiState.value.showActive) {
+            pastMonths = null
+            pastSections = null
+            loadActive(resetPaging = true)
+        } else {
+            activeCards = null
+            loadPast(resetPaging = true)
+        }
+    }
+
+    /** カテゴリで絞っているときは件数の口が絞りを知らないので、読み切ったときだけ読んだ件数を出す。 */
+    private fun activeTotalShown(): Int? =
+        if (categoryFilter == null) activeTotal else activeCards?.takeIf { !activeHasMore }?.size
+
+    private fun pastTotalShown(): Int? =
+        if (categoryFilter == null) pastTotal(pastMonths)
+        else pastSections?.takeIf { !hasMorePast(pastMonths, it) }?.sumOf { it.cards.size }
 
     /** 担当のお題を読む。読めなかったときは今の表示を残す。 */
     private fun loadPickSubjects() {
@@ -206,15 +293,16 @@ class PollsViewModel internal constructor(
     private fun loadActive(resetPaging: Boolean = false) {
         viewModelScope.launch {
             val sort = activeSort
+            val category = categoryFilter
             // 既に読んだ件数 (最低 1 ページ、上限はサーバの 100) ぶんを先頭から読み直す。並びを変えたときは 1 ページだけ。
             val limit = if (resetPaging) ACTIVE_PAGE_SIZE
             else (activeCards?.size ?: 0).coerceIn(ACTIVE_PAGE_SIZE, ACTIVE_MAX_LIMIT)
             // 総数は一覧と並べて取る。取れなくても一覧は出す (並び替えの行に件数が出ないだけ)。
             val counts = async { runCatching { api.pollCounts() }.getOrNull() }
-            val polls = runCatching { api.activePolls(offset = 0, limit = limit, sort = sort) }.getOrNull()
+            val polls = runCatching { api.activePolls(offset = 0, limit = limit, sort = sort, category = category) }.getOrNull()
             counts.await()?.let { activeTotal = it.active }
-            // 待っている間に並びを変えられていたら、古い並びの結果は捨てる。
-            if (sort != activeSort) return@launch
+            // 待っている間に並び・カテゴリを変えられていたら、古い結果は捨てる。
+            if (sort != activeSort || category != categoryFilter) return@launch
             // 読み込み中に利用者がセグメントを切り替えていたら、こちらの結果は捨てる
             // (遅れて届いた前のセグメントの一覧で上書きしないため)。
             val stillCurrent = { _uiState.value.showActive }
@@ -232,7 +320,7 @@ class PollsViewModel internal constructor(
                     hasMoreActive = activeHasMore,
                     isLoading = false,
                     loadError = null,
-                    totalCount = activeTotal
+                    totalCount = activeTotalShown()
                 )
             }
         }
@@ -245,10 +333,13 @@ class PollsViewModel internal constructor(
         if (_uiState.value.isLoadingMore || _uiState.value.isLoading) return
         _uiState.value = _uiState.value.copy(isLoadingMore = true)
         val sort = activeSort
+        val category = categoryFilter
         viewModelScope.launch {
-            val polls = runCatching { api.activePolls(offset = cards.size, limit = ACTIVE_PAGE_SIZE, sort = sort) }.getOrNull()
+            val polls = runCatching {
+                api.activePolls(offset = cards.size, limit = ACTIVE_PAGE_SIZE, sort = sort, category = category)
+            }.getOrNull()
             // 待っている間に読み直し・作成・並び替えで中身が入れ替わっていたら付け足さない。
-            if (activeCards !== cards || sort != activeSort) {
+            if (activeCards !== cards || sort != activeSort || category != categoryFilter) {
                 _uiState.value = _uiState.value.copy(isLoadingMore = false)
                 return@launch
             }
@@ -267,7 +358,8 @@ class PollsViewModel internal constructor(
                     cards = newCards,
                     hasMoreActive = activeHasMore,
                     isLoadingMore = false,
-                    loadError = null
+                    loadError = null,
+                    totalCount = activeTotalShown()
                 )
             }
         }
@@ -276,6 +368,7 @@ class PollsViewModel internal constructor(
     private fun loadPast(resetPaging: Boolean = false) {
         viewModelScope.launch {
             val sort = pastSort
+            val category = categoryFilter
             val stillCurrent = { !_uiState.value.showActive }
             val months = runCatching { api.pollMonths() }.getOrNull()
             if (months == null) {
@@ -287,14 +380,14 @@ class PollsViewModel internal constructor(
             val keepCount = (if (resetPaging) 1 else maxOf(1, pastSections?.size ?: 0)).coerceAtMost(months.size)
             val sections = mutableListOf<PollMonthSection>()
             for (month in months.take(keepCount)) {
-                val polls = runCatching { api.pastPolls(month.month, sort) }.getOrNull()
+                val polls = runCatching { api.pastPolls(month.month, sort, category) }.getOrNull()
                 if (polls == null) {
                     if (stillCurrent()) _uiState.value = _uiState.value.copy(isLoading = false, loadError = "通信エラー")
                     return@launch
                 }
                 sections.add(PollMonthSection(month, polls.map { buildCard(it) }))
             }
-            if (sort != pastSort) return@launch
+            if (sort != pastSort || category != categoryFilter) return@launch
             pastMonths = months
             pastSections = sections
             if (stillCurrent()) {
@@ -303,7 +396,7 @@ class PollsViewModel internal constructor(
                     hasMorePast = hasMorePast(months, sections),
                     isLoading = false,
                     loadError = null,
-                    totalCount = pastTotal(months)
+                    totalCount = pastTotalShown()
                 )
             }
         }
@@ -317,11 +410,12 @@ class PollsViewModel internal constructor(
         if (_uiState.value.isLoadingMore || _uiState.value.isLoading) return
         val month = months[sections.size]
         val sort = pastSort
+        val category = categoryFilter
         _uiState.value = _uiState.value.copy(isLoadingMore = true)
         viewModelScope.launch {
-            val polls = runCatching { api.pastPolls(month.month, sort) }.getOrNull()
+            val polls = runCatching { api.pastPolls(month.month, sort, category) }.getOrNull()
             // 待っている間に読み直し・並び替えで中身が入れ替わっていたら付け足さない。
-            if (pastMonths !== months || pastSections !== sections || sort != pastSort) {
+            if (pastMonths !== months || pastSections !== sections || sort != pastSort || category != categoryFilter) {
                 _uiState.value = _uiState.value.copy(isLoadingMore = false)
                 return@launch
             }
@@ -337,7 +431,8 @@ class PollsViewModel internal constructor(
                     pastSections = newSections,
                     hasMorePast = hasMorePast(months, newSections),
                     isLoadingMore = false,
-                    loadError = null
+                    loadError = null,
+                    totalCount = pastTotalShown()
                 )
             }
         }
@@ -349,12 +444,13 @@ class PollsViewModel internal constructor(
      */
     fun insertCreated(poll: CommunityApi.PollSummary) {
         if (!poll.isActive) return
+        if (categoryFilter != null && poll.category != categoryFilter) return
         viewModelScope.launch {
             val card = buildCard(poll)
             activeCards = listOf(card) + activeCards.orEmpty()
             activeTotal = activeTotal?.plus(1)
             if (_uiState.value.showActive) {
-                _uiState.value = _uiState.value.copy(cards = activeCards.orEmpty(), isLoading = false, totalCount = activeTotal)
+                _uiState.value = _uiState.value.copy(cards = activeCards.orEmpty(), isLoading = false, totalCount = activeTotalShown())
             }
         }
     }

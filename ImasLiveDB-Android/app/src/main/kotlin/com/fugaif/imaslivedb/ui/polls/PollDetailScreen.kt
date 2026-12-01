@@ -101,6 +101,7 @@ import uniffi.imas_core.pollBrandBreakdown
 import uniffi.imas_core.pollCompetitionRanks
 import uniffi.imas_core.pollPairKey
 import uniffi.imas_core.pollSegmentView
+import uniffi.imas_core.pollRowImprintWithCategory
 import uniffi.imas_core.pollTargetMeta
 import uniffi.imas_core.sharePayloadPlainText
 import uniffi.imas_core.voteLimitPerTarget
@@ -300,6 +301,13 @@ fun PollDetailScreen(
                             name = subject.title,
                             onClick = subject.destination?.let { dest -> { onOpen(dest) } }
                         ) { PollCandidateFace(subject, size = DS.Size.Face.row) }
+                    }
+                    // カテゴリの印字 (「SONG · 季節・時間」、一覧の行と同じコアの言葉)。未分類のお題には出さない (iOS と同じ)。
+                    if (detail.categoryOption != null) {
+                        Text(
+                            pollRowImprintWithCategory(pollTargetMeta(detail.target).imprint, detail.target, detail.category),
+                            style = ImasTextRole.IMPRINT.style, color = DS.ink3, maxLines = 1
+                        )
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(detail.statusLabel, style = ImasTextRole.META.style, color = if (detail.isActive) DS.pick else DS.ink3)
