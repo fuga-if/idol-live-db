@@ -1,36 +1,46 @@
 ---
 import ListLayout from "../../layouts/ListLayout.astro";
-import ListContainer from "../../components/ListContainer.astro";
-import ListRow from "../../components/ListRow.astro";
-import Section from "../../components/Section.astro";
 import { optionalPage, page } from "../../lib/data";
 import type { GlossaryPage } from "../../lib/schema/GlossaryPage";
 
 /**
- * 用語辞典の索引。記事のある曲タグと、タグでない言葉を五十音の行で区切って並べる。
+ * 用語辞典の索引 (本の巻末の索引の形)。記事のある曲タグと、タグでない言葉を五十音の行で区切る。
  *
- * **読むだけ。** 書くのはアプリ。並び・区切り・どの語を載せるかは Rust が決めている
- * (記事が 1 本も無ければページごと出ない)。
+ * 一覧の行 (罫で区切った密な表) にはしない。見出し語を大きく、頭の文を 2 行まで読ませ、
+ * 行の頭の文字で飛べる目次を上に置く。**読むだけ。** 書くのはアプリ。
+ * 並び・区切り・どの語を載せるかは Rust が決めている (記事が 1 本も無ければページごと出ない)。
  */
 export const getStaticPaths = () => optionalPage("glossaryIndex", "/glossary/");
 
 const glossary = page<GlossaryPage>(Astro.props.data);
+const anchor = (i: number) => `glossary-row-${i}`;
 ---
 
 <ListLayout seo={glossary.seo} title={glossary.title} total={glossary.total}>
   <p slot="lede" class="u-muted">{glossary.lede}</p>
 
+  <nav class="glossary__jump" aria-label="行で飛ぶ">
+    {glossary.sections.map((section, i) => <a href={`#${anchor(i)}`}>{section.label}</a>)}
+  </nav>
+
   {
     glossary.sections.map((section, i) => (
-      <Section title={section.label} count={section.items.length} id={`glossary-${i}`}>
-        <ListContainer as="ul" rows>
+      <section class="glossary__row" aria-labelledby={anchor(i)}>
+        <h2 class="glossary__label" id={anchor(i)}>{section.label}</h2>
+        <ul class="glossary__entries">
           {section.items.map((item) => (
             <li>
-              <ListRow href={item.path} title={item.name} meta={[item.kindLabel, item.preview]} />
+              <a class="glossary__entry" href={item.path}>
+                <span class="glossary__name">
+                  {item.name}
+                  {item.kindLabel && <span class="badge">{item.kindLabel}</span>}
+                </span>
+                {item.preview && <span class="glossary__preview">{item.preview}</span>}
+              </a>
             </li>
           ))}
-        </ListContainer>
-      </Section>
+        </ul>
+      </section>
     ))
   }
 </ListLayout>

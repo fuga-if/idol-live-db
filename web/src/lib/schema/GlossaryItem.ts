@@ -5,9 +5,9 @@
  */
 export type GlossaryItem = { name: string, path: string, 
 /**
- * 種類 (「曲のタグ」「言葉」)。
+ * 種類の札。曲のタグ (索引のほとんど) は付けず、タグでない言葉だけ「言葉」。
  */
-kindLabel: string, 
+kindLabel: string | null, 
 /**
  * 記事の頭の文。
  */

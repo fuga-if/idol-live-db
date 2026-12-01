@@ -755,8 +755,7 @@ pub const GLOSSARY_LEDE: &str =
     "曲のタグと、タグでない言葉の記事を五十音で並べています。書き足すのはアプリから（ユーザー登録が要ります）。";
 pub const GLOSSARY_DESCRIPTION: &str =
     "アイドルマスターのライブや曲にまつわる言葉の記事。曲のタグと、タグでない言葉を五十音で引けます。";
-/// 索引の種類の札。
-pub const GLOSSARY_KIND_SONG_TAG: &str = "曲のタグ";
+/// 索引の種類の札 (タグでない言葉にだけ付ける)。
 pub const GLOSSARY_KIND_WORD: &str = "言葉";
 /// 記事の下の、索引への導線の文言。
 pub const GLOSSARY_LINK_LABEL: &str = "用語辞典の索引";

@@ -1,9 +1,9 @@
 ---
 import Section from "./Section.astro";
-import NavLinkLine from "./NavLinkLine.astro";
 import type { WebArticle } from "../lib/schema/WebArticle";
-import type { WebArticleRun } from "../lib/schema/WebArticleRun";
 /** 記事 (用語辞典) の本文。iOS / Android の ImasArticleProse と同じ形: 小見出し・段落・箇条書き。
+    読み物として、本文は読める幅で止め、行間を広く取る。AI の断り・版の数・索引への導線は
+    面の上下に小さく添える (本文より前に出さない)。
     リンクは色を付けず、墨の点線の下線 (色はペンライトの用途に取っておく)。行き先の無いリンクは文字だけ
     (Rust が href を落としてある)。書くのはアプリで、Web は読むだけ。 */
 interface Props {
@@ -14,26 +14,30 @@ const { article, id } = Astro.props;
 ---
 
 <Section title={article.title} id={id}>
-  {article.notice && <p class="article__notice">{article.notice}</p>}
-  <div class="card article">
-    {
-      article.blocks.map((block) =>
-        block.kind === "heading" ? (
-          <h3 class="article__heading">{block.runs.map((r) => r.text).join("")}</h3>
-        ) : block.kind === "paragraph" ? (
-          <p class="article__paragraph">
-            {block.runs.map((r) => (r.href ? <a class="article__link" href={r.href}>{r.text}</a> : r.text))}
-          </p>
-        ) : (
-          <ul class="article__list">
-            {block.items.map((item) => (
-              <li>{item.map((r) => (r.href ? <a class="article__link" href={r.href}>{r.text}</a> : r.text))}</li>
-            ))}
-          </ul>
+  <article class="card article">
+    {article.notice && <p class="article__notice">{article.notice}</p>}
+    <div class="article__body">
+      {
+        article.blocks.map((block) =>
+          block.kind === "heading" ? (
+            <h3 class="article__heading">{block.runs.map((r) => r.text).join("")}</h3>
+          ) : block.kind === "paragraph" ? (
+            <p class="article__paragraph">
+              {block.runs.map((r) => (r.href ? <a class="article__link" href={r.href}>{r.text}</a> : r.text))}
+            </p>
+          ) : (
+            <ul class="article__list">
+              {block.items.map((item) => (
+                <li>{item.map((r) => (r.href ? <a class="article__link" href={r.href}>{r.text}</a> : r.text))}</li>
+              ))}
+            </ul>
+          )
         )
-      )
-    }
-  </div>
-  <p class="lede lede--small article__footnote">{article.footnote}</p>
-  <NavLinkLine link={article.glossaryLink} />
+      }
+    </div>
+    <footer class="article__foot">
+      <span>{article.footnote}</span>
+      <a class="u-underline-hover" href={article.glossaryLink.path}>{article.glossaryLink.label}</a>
+    </footer>
+  </article>
 </Section>

@@ -10,7 +10,7 @@
         {
           "name": "かわいい",
           "path": "/tags/tag_kawaii/",
-          "kindLabel": "曲のタグ",
+          "kindLabel": null,
           "preview": "かわいらしさが前に出る曲に付けるタグ。"
         }
       ]

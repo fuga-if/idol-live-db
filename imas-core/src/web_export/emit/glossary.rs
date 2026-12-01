@@ -121,12 +121,12 @@ pub fn word_pages(ctx: &Ctx) -> Vec<Emitted<WordPage>> {
 /// 1 本も無ければ出さない。
 pub fn glossary_index(ctx: &Ctx) -> Option<Emitted<GlossaryPage>> {
     // 区切りはコアの article_index に任せる。id は種類を頭に付けて区別する。
-    let mut targets: HashMap<String, (String, &'static str)> = HashMap::new();
+    let mut targets: HashMap<String, (String, Option<&'static str>)> = HashMap::new();
     let mut inputs: Vec<ArticleIndexInput> = Vec::new();
     for r in &ctx.tag_ranking {
         if let Some(a) = ctx.community.article("song_tag", &r.tag.id) {
             let key = format!("song_tag:{}", r.tag.id);
-            targets.insert(key.clone(), (ctx.tag_path(&r.tag.id), content::GLOSSARY_KIND_SONG_TAG));
+            targets.insert(key.clone(), (ctx.tag_path(&r.tag.id), None));
             inputs.push(ArticleIndexInput {
                 target_id: key,
                 name: r.tag.name.clone(),
@@ -139,7 +139,7 @@ pub fn glossary_index(ctx: &Ctx) -> Option<Emitted<GlossaryPage>> {
     for a in ctx.community.articles_of("term") {
         let Some(path) = ctx.word_path(&a.target_id) else { continue };
         let key = format!("term:{}", a.target_id);
-        targets.insert(key.clone(), (path, content::GLOSSARY_KIND_WORD));
+        targets.insert(key.clone(), (path, Some(content::GLOSSARY_KIND_WORD)));
         inputs.push(ArticleIndexInput {
             target_id: key,
             name: a.target_id.clone(),
@@ -165,7 +165,7 @@ pub fn glossary_index(ctx: &Ctx) -> Option<Emitted<GlossaryPage>> {
                     Some(GlossaryItem {
                         name: row.name,
                         path: path.clone(),
-                        kind_label: kind.to_string(),
+                        kind_label: kind.map(str::to_string),
                         preview: row.has_article.then_some(row.subtitle),
                     })
                 })

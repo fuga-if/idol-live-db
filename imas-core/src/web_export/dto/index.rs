@@ -944,8 +944,8 @@ web_dto! {
     pub struct GlossaryItem {
         pub name: String,
         pub path: String,
-        /// 種類 (「曲のタグ」「言葉」)。
-        pub kind_label: String,
+        /// 種類の札。曲のタグ (索引のほとんど) は付けず、タグでない言葉だけ「言葉」。
+        pub kind_label: Option<String>,
         /// 記事の頭の文。
         pub preview: Option<String>,
     }

@@ -1349,7 +1349,7 @@ fn glossary_page() -> GlossaryPage {
                 items: vec![GlossaryItem {
                     name: "かわいい".to_string(),
                     path: tag_kawaii_path(),
-                    kind_label: content::GLOSSARY_KIND_SONG_TAG.to_string(),
+                    kind_label: None,
                     preview: Some("かわいらしさが前に出る曲に付けるタグ。".to_string()),
                 }],
             },
@@ -1358,7 +1358,7 @@ fn glossary_page() -> GlossaryPage {
                 items: vec![GlossaryItem {
                     name: "ペンラ芸".to_string(),
                     path: word_penlight_path(),
-                    kind_label: content::GLOSSARY_KIND_WORD.to_string(),
+                    kind_label: Some(content::GLOSSARY_KIND_WORD.to_string()),
                     preview: Some("ペンライトの色や振り方で曲を彩ること。".to_string()),
                 }],
             },

@@ -5,6 +5,7 @@ import RankingRow from "../../components/RankingRow.astro";
 import CommunityTagChip from "../../components/CommunityTagChip.astro";
 import NavLinkLine from "../../components/NavLinkLine.astro";
 import ArticleProse from "../../components/ArticleProse.astro";
+import Section from "../../components/Section.astro";
 import { page, pathsFor } from "../../lib/data";
 import type { TagPage } from "../../lib/schema/TagPage";
 
@@ -23,6 +24,7 @@ const tag = page<TagPage>(Astro.props.data);
 
   {tag.article && <ArticleProse article={tag.article} id="tag-article" />}
 
+  <Section title="付いた曲" count={tag.total} id="tag-songs">
   <ListContainer as="ol">
     {
       tag.items.map((row) => (
@@ -42,6 +44,7 @@ const tag = page<TagPage>(Astro.props.data);
       ))
     }
   </ListContainer>
+  </Section>
 
   <NavLinkLine link={tag.allTagsLink} />
 </ListLayout>
