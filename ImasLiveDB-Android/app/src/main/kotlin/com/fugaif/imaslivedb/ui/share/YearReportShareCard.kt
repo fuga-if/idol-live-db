@@ -83,7 +83,7 @@ class YearReportShareAssets(
                 report.cardShows.forEach { it.brandId?.let(::add) }
                 report.idols.forEach { it.brandId?.let(::add) }
                 report.collectedSongs.forEach { it.brandId?.let(::add) }
-                report.shows.forEach { it.brandId?.let(::add) }
+                report.showRows.forEach { it.brandId?.let(::add) }
             }
             val colors = brandIds.mapNotNull { id -> BrandColors.hex(id)?.let { id to hexToColor(it) } }.toMap()
             val jackets = report.collectedJackets.map { it.songId to it.artworkUrl } +
@@ -262,7 +262,7 @@ private data class ListRow(
 private fun ListBody(report: YearReport, card: YearShareCard, assets: YearReportShareAssets, size: ShareCardSize, inset: Dp) {
     when (card.kind) {
         YearShareCardKind.SHOWS -> Rows(
-            report.recentShows.map { ListRow(Lead.Date(it.dateLabel), assets.brandColor(it.brandId), it.title, null) },
+            report.recentShowRows.map { ListRow(Lead.Date(it.dateLabel), assets.brandColor(it.brandId), it.title, null) },
             height = 35.dp, titleSize = 14.5f
         )
         YearShareCardKind.SONGS -> Rows(
@@ -312,7 +312,7 @@ private fun Rows(rows: List<ListRow>, height: Dp, titleSize: Float) {
                         is Lead.Rank -> RankText(lead.rank)
                         is Lead.Date -> Text(
                             lead.label, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, fontFamily = Mono,
-                            color = YearShareInk.sub, maxLines = 1, softWrap = false, modifier = Modifier.width(50.dp)
+                            color = YearShareInk.sub, maxLines = 1, softWrap = false, modifier = Modifier.width(66.dp)
                         )
                         null -> Unit
                     }

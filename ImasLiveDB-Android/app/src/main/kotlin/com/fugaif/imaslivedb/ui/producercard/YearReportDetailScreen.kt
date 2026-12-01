@@ -68,10 +68,11 @@ fun YearReportDetailScreen(report: YearReport, assets: YearReportShareAssets, on
 @Composable
 private fun Rows(report: YearReport, assets: YearReportShareAssets, kind: YearDetailKind) {
     when (kind) {
-        YearDetailKind.SHOWS -> report.shows.forEach { show ->
+        YearDetailKind.SHOWS -> report.showRows.forEach { show ->
             ImasYearLedgerRow(
                 title = show.title, lead = ImasYearLedgerLead.Date(show.dateLabel),
-                bar = assets.brandColor(show.brandId), note = show.venue
+                bar = assets.brandColor(show.brandId),
+                note = listOfNotNull(show.venue, show.streamLabel).joinToString(" · ").ifEmpty { null }
             )
         }
         YearDetailKind.SONGS -> report.songs.forEach { song ->
