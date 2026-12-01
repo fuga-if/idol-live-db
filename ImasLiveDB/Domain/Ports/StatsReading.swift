@@ -36,4 +36,8 @@ protocol StatsReading: Sendable {
     func lyricCoverage(publishedSongIds: [String]) async throws -> LyricCoverageRecord
     /// 歌詞のある曲の id (`lyricCoverage` と同じ母集合)。`brandId` が nil なら全ブランド。
     func lyricSongIds(publishedSongIds: [String], brandId: String?) async throws -> [String]
+    /// その公演で折ったサイリウムの本数 (公演の頭)。記録が無ければ nil。`marks` は記録ぜんぶ。
+    func glowstickShowSummary(showId: String, marks: [GlowstickMark]) async throws -> GlowstickShowSummary?
+    /// これまでに折ったサイリウムの本数の統計。記録が無ければ nil。
+    func glowstickStats(marks: [GlowstickMark], topLimit: Int) async throws -> GlowstickStats?
 }

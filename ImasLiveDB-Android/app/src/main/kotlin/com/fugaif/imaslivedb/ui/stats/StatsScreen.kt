@@ -44,6 +44,7 @@ import com.fugaif.imaslivedb.ui.designsystem.ImasChip
 import com.fugaif.imaslivedb.ui.designsystem.ImasChipStyle
 import com.fugaif.imaslivedb.ui.designsystem.ImasEmptyState
 import com.fugaif.imaslivedb.ui.designsystem.ImasFullScreenDialog
+import com.fugaif.imaslivedb.ui.designsystem.ImasGlowstickTally
 import com.fugaif.imaslivedb.ui.designsystem.ImasInlineLoading
 import com.fugaif.imaslivedb.ui.designsystem.ImasLoadingState
 import com.fugaif.imaslivedb.ui.designsystem.ImasNavRow
@@ -157,6 +158,32 @@ fun StatsScreen(onBack: (() -> Unit)? = null, onOpenRanking: (() -> Unit)? = nul
                         uncollectedListKey = if (state.uncollectedScope == UncollectedScope.MY_PICK) "pick" else "all"
                     }
                 )
+
+                state.glowstickStats?.let { stats ->
+                    ImasSection(stats.heading, style = ImasSectionHeaderStyle.SMALL) {
+                        Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
+                            ImasCard {
+                                Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
+                                    ImasBoard(cells = listOf(ImasBoardCell(value = "${stats.tally.total}", unit = "本", label = stats.detail)))
+                                    ImasGlowstickTally(stats.tally.counts, stats.tally.accessibilityLabel, large = true)
+                                }
+                            }
+                            ImasCardList(items = stats.topSongs.withIndex().toList(), key = { it.value.songId }) { (index, s) ->
+                                ImasRankingRow(
+                                    rank = index + 1,
+                                    title = s.title,
+                                    sub = s.tally.label,
+                                    metric = "${s.tally.total}",
+                                    unit = "本",
+                                    brand = s.brandId,
+                                    onClick = { selectedSongId = s.songId }
+                                ) {
+                                    ImasArtwork(title = s.title, brand = s.brandId, size = 44.dp, imageUrl = s.artworkUrl)
+                                }
+                            }
+                        }
+                    }
+                }
 
                 state.latestShow?.let { show ->
                     LatestSection(

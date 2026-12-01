@@ -116,4 +116,16 @@ struct CoreStatsRepository: StatsReading {
             try store.lyricSongIds(publishedSongIds: publishedSongIds, brandId: brandId)
         }
     }
+
+    func glowstickShowSummary(showId: String, marks: [GlowstickMark]) async throws -> GlowstickShowSummary? {
+        try await snapshot.withStore { store in
+            try store.glowstickShowSummary(showId: showId, marks: marks)
+        }
+    }
+
+    func glowstickStats(marks: [GlowstickMark], topLimit: Int) async throws -> GlowstickStats? {
+        try await snapshot.withStore { store in
+            try store.glowstickStats(marks: marks, topLimit: UInt32(max(0, topLimit)))
+        }
+    }
 }
