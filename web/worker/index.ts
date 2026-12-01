@@ -16,6 +16,7 @@ const API = "https://api.internal";
 const SHELL = "/notes-shell/";
 /** 本文に貼れる外の画像 (imas-article の IMAGE_HOSTS と同じ)。CSP の img-src に足す。 */
 const IMAGE_HOSTS = ["https://pbs.twimg.com", "https://i.imgur.com", "https://imgur.com"];
+const PLAYER_HOST = "https://embed.music.apple.com";
 const FALLBACK_CSP =
   "default-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; img-src 'self' https://*.mzstatic.com; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; font-src 'self'; manifest-src 'self'";
 
@@ -68,7 +69,7 @@ async function build(route: Route, url: URL, env: Env): Promise<Response> {
       if (typeof r === "number") return r === 404 || r === 410 ? notFound(env, r) : unavailable(env);
       page = notePage(r, SITE_ORIGIN);
     } else {
-      const r = await api<Writer>(env, `/writers/${route.publicId}`);
+      const r = await api<Writer>(env, `/writers/${route.publicId}?with=show`);
       if (typeof r === "number") return r === 404 ? notFound(env, 404) : unavailable(env);
       page = writerPage(r);
     }
@@ -117,10 +118,11 @@ async function shell(env: Env, page: Page, status: number, ogType: "article" | "
   return rw.transform(new Response(base.body, { status, headers }));
 }
 
-/** 静的ページと同じ CSP に、本文の外の画像だけを足す。 */
+/** 静的ページと同じ CSP に、本文の外の画像と試聴のプレイヤーだけを足す。 */
 export function csp(fromAssets: string | null): string {
   const base = fromAssets || FALLBACK_CSP;
-  return base.replace(/img-src ([^;]*)/, (_, v: string) => `img-src ${v} ${IMAGE_HOSTS.join(" ")}`);
+  // 楽曲の札の試聴は Apple Music 公式の埋め込みプレイヤー (押したときだけ開く iframe)。
+  return `${base.replace(/img-src ([^;]*)/, (_, v: string) => `img-src ${v} ${IMAGE_HOSTS.join(" ")}`)}; frame-src ${PLAYER_HOST}`;
 }
 
 async function notFound(env: Env, status: number): Promise<Response> {

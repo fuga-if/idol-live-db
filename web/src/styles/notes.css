@@ -43,52 +43,60 @@
   flex-direction: column;
   gap: var(--sp4);
 }
-/* 公演の無いノートはチケットと同じ並びのカード (切り欠き・半券なし)。 */
+/* 1 件 = 絵 + 題 + タグ + 書いた人 (Pokenote の一覧の並び)。 */
+.note-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+}
 .note-item {
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  padding: 14px 14px 14px 16px;
+  block-size: 100%;
+  overflow: hidden;
   color: var(--ds-ink);
 }
 .note-item:hover {
   background: var(--ds-surface2);
 }
-.note-item .ticket__label,
-.note-item .ticket__meta {
-  color: var(--ds-ink2);
+.note-item__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp3);
+  flex: 1;
+  padding: var(--sp4) var(--sp5) var(--sp5);
 }
-.note-item .ticket__title {
-  color: var(--ds-ink);
-}
-.note-list .ticket__title {
+.note-item__title {
+  font-family: var(--font-heading);
   font-size: var(--fs-body);
+  font-weight: var(--fw-heading);
+  line-height: 1.5;
 }
-/* 書いた人・日付・いいね。 */
+.note-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp2);
+}
+/* 書いた人・いつ・いいね。 */
 .note-item__by {
   display: flex;
   align-items: center;
   gap: 6px;
-  margin-block-start: var(--sp2);
+  margin-block-start: auto;
   font-size: var(--fs-caption);
-  color: var(--ds-ticket-sub);
-}
-.note-item .note-item__by {
   color: var(--ds-ink2);
 }
 .note-item__author {
   font-weight: 700;
-  color: var(--ds-ticket-ink);
-}
-.note-item .note-item__author {
   color: var(--ds-ink);
+}
+.note-item__when::before {
+  content: "· ";
 }
 .note-likes {
   display: inline-flex;
   align-items: center;
   gap: 3px;
   margin-inline-start: auto;
-  padding-inline-end: var(--sp2);
 }
 .note-likes svg {
   inline-size: 13px;
@@ -100,6 +108,135 @@
 .note-likes .num {
   font-size: var(--num-small);
   font-weight: 600;
+}
+
+/* --- 自動の絵 (サムネ) -------------------------------------------------------------
+   暗い板の上に、差し込んだ曲のジャケ・アイドルの判子・セトリのジャケを 3 列で敷き詰める。
+   参戦レポは下に公演の帯 (ペンライトの色・日付・公演名)。何も無いノートは種類の文字を大きく。 */
+.note-cover {
+  position: relative;
+  display: block;
+  background: var(--ds-board);
+  overflow: hidden;
+}
+.note-cover__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  padding: 2px;
+}
+.note-cover__cell {
+  aspect-ratio: 1;
+  inline-size: 100%;
+  block-size: auto;
+  border-radius: 0;
+  --artwork-size: 100%;
+}
+.note-cover__cell img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+.note-cover__cell--stamp {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp2);
+  background: var(--ds-ticket);
+}
+.note-cover__cell--stamp .stamp {
+  --stamp-size: 52%;
+  aspect-ratio: 1;
+  block-size: auto;
+  font-family: var(--font-heading);
+  font-size: var(--fs-title2);
+  box-shadow: inset 0 0 0 3px var(--accent);
+}
+.note-cover__name {
+  max-inline-size: 90%;
+  font-size: var(--fs-caption2);
+  font-weight: 700;
+  color: var(--ds-ticket-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* 4 枚に満たない絵は 1 段で横に並べる。 */
+.note-cover[data-count="1"] .note-cover__grid {
+  grid-template-columns: 1fr 2fr;
+}
+.note-cover[data-count="1"] .note-cover__grid::after,
+.note-cover[data-count="2"] .note-cover__grid::after {
+  content: "";
+  background: var(--accent, var(--ds-board-hover));
+}
+.note-cover[data-count="4"] .note-cover__grid,
+.note-cover[data-count="5"] .note-cover__grid {
+  grid-template-columns: repeat(3, 1fr);
+}
+.note-cover[data-count="4"] .note-cover__grid::after,
+.note-cover[data-count="5"] .note-cover__grid::after {
+  content: "";
+  grid-column: span calc(6 - var(--n, 4));
+  background: var(--ds-board-hover);
+}
+.note-cover[data-count="4"] .note-cover__grid::after {
+  grid-column: span 2;
+}
+.note-cover[data-count="5"] .note-cover__grid::after {
+  grid-column: span 1;
+}
+.note-cover__band {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: var(--sp3) var(--sp4);
+  background: var(--ds-board);
+  color: var(--ds-board-ink);
+  font-size: var(--fs-caption);
+  font-weight: 700;
+  border-block-start: 2px dashed var(--ds-board-line);
+}
+.note-cover__band .num {
+  font-size: var(--num-small);
+}
+.note-cover__wd {
+  font-family: var(--font-display);
+  font-size: var(--fs-caption2);
+  letter-spacing: 0.08em;
+  color: var(--ds-board-dim);
+}
+.note-cover__show {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.note-cover--type {
+  display: flex;
+  flex-direction: column;
+  background: var(--accent, var(--ds-board));
+}
+.note-cover--type .note-cover__word {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-block-size: 7.5rem;
+  padding: var(--sp6);
+  font-family: var(--font-heading);
+  font-size: var(--fs-title1);
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  color: var(--on-accent, var(--ds-board-ink));
+}
+.note-cover--hero {
+  border-radius: var(--r-card);
+  box-shadow: var(--ds-surface-edge);
+}
+.note-cover--hero.note-cover--type .note-cover__word {
+  min-block-size: 10rem;
+  font-size: var(--fs-large);
 }
 
 /* 書いた人の印。写真は持たないので、紙の丸に墨の輪と頭文字 (判子と同じ作り)。 */
@@ -341,59 +478,11 @@ a.note-byline:hover .note-byline__name {
   white-space: nowrap;
 }
 
-/* 本文の下: いいねの数と共有。 */
-.note-actions {
-  display: flex;
-  align-items: center;
-  gap: var(--sp5);
-  margin-block-start: var(--sp5);
-  padding-block: var(--sp3);
-  border-block: 2px dashed var(--ds-perforation);
-}
-.note-actions__likes {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--ds-stamp);
-}
-.note-actions__likes svg {
-  inline-size: 22px;
-  block-size: 22px;
-  fill: currentColor;
-}
-.note-actions__likes .num {
-  font-size: var(--num-medium);
-}
-.note-actions__btn {
-  display: inline-grid;
-  place-items: center;
-  inline-size: 44px;
-  block-size: 44px;
-  margin-inline-start: auto;
-  border: 0;
-  border-radius: var(--r-ctl-md);
-  background: transparent;
-  color: var(--ds-ink);
-  cursor: pointer;
-}
-.note-actions__btn svg {
-  inline-size: 22px;
-  block-size: 22px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.note-actions__btn:hover {
-  background: var(--ds-fill);
-}
-.note-actions__btn[data-copied] {
-  color: var(--ds-success-ink);
-}
-
 /* .card は子の間に罫を引くが、ノートの行と差し込みの札では引かない (区切りは部品が持つ)。 */
 .note-list .note-item > * + *,
+.note-item__body > * + *,
+.note-toc > * + *,
+.note-body .note-song > * + *,
 .note-body .note-embed--card > * + * {
   border-block-start: 0;
 }
@@ -418,4 +507,257 @@ a.note-byline:hover .note-byline__name {
 }
 .note-body blockquote p {
   color: var(--ds-ink2);
+}
+
+/* --- 記事の頭: 絵 → 題 → いいね → タグ → 書いた人 (note の記事の頭の並び) --------------- */
+.note-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp4);
+}
+.note__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 900;
+}
+.note-head__likes {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ds-ink2);
+}
+.note-head__likes svg {
+  inline-size: 18px;
+  block-size: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.note-head__likes .num {
+  font-size: var(--num-small);
+}
+.note-head .note-byline {
+  margin-block-start: 0;
+}
+.note > .note-tags {
+  margin-block-start: var(--sp3);
+}
+
+/* 目次 (小見出しが 2 つ以上のとき)。開け閉めは details。 */
+.note-toc {
+  padding: var(--sp4) var(--sp5);
+}
+.note-toc__summary {
+  font-size: var(--fs-footnote);
+  font-weight: 700;
+  color: var(--ds-ink2);
+  cursor: pointer;
+}
+.note-toc__list {
+  margin: var(--sp3) 0 0;
+  padding-inline-start: 1.4em;
+  font-size: var(--fs-subhead);
+  line-height: 1.7;
+}
+.note-toc__list a {
+  color: var(--ds-ink);
+}
+.note-toc__list a:hover {
+  text-decoration: underline;
+}
+.note-body h2 {
+  scroll-margin-block-start: calc(var(--header-h, 56px) + var(--sp4));
+}
+
+/* --- 楽曲ウィジェット: ジャケ大きめ・題・歌った人・試聴 (Apple Music 公式プレイヤー) --------- */
+.note-song {
+  overflow: hidden;
+}
+.note-song__main {
+  display: flex;
+  gap: var(--sp5);
+  padding: var(--sp4);
+}
+.note-song__art {
+  --artwork-size: 104px;
+  flex: none;
+  inline-size: var(--artwork-size);
+  block-size: var(--artwork-size);
+  border-radius: var(--r-inner);
+}
+.note-song__art img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+.note-song__body {
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.note-song__sub {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-caption);
+  font-weight: 700;
+  color: var(--ds-ink2);
+}
+.note-body .note-song__title {
+  font-family: var(--font-heading);
+  font-size: var(--fs-title3);
+  font-weight: var(--fw-heading);
+  line-height: 1.35;
+  color: var(--ds-ink);
+  text-decoration: none;
+}
+.note-song__singer {
+  font-size: var(--fs-footnote);
+  color: var(--ds-ink2);
+}
+.note-song__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp3) var(--sp5);
+  margin-block-start: auto;
+  padding-block-start: var(--sp3);
+}
+.note-song__play {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  block-size: 36px;
+  padding-inline: 12px 16px;
+  border: 0;
+  border-radius: var(--r-ctl-sm);
+  background: var(--ds-sys);
+  color: var(--ds-on-sys);
+  font: inherit;
+  font-size: var(--fs-footnote);
+  font-weight: 700;
+  cursor: pointer;
+}
+.note-song__play svg {
+  inline-size: 16px;
+  block-size: 16px;
+  fill: currentColor;
+}
+.note-song__play[aria-expanded="true"] {
+  background: var(--ds-stamp);
+}
+.note-body .note-song__am {
+  font-size: var(--fs-footnote);
+  font-weight: 700;
+  color: var(--ds-ink2);
+  text-decoration: none;
+}
+.note-body .note-song__am:hover {
+  color: var(--ds-ink);
+}
+.note-song__player {
+  padding: 0 var(--sp4) var(--sp4);
+}
+.note-song__frame {
+  display: block;
+  inline-size: 100%;
+  block-size: 175px;
+  border: 0;
+  border-radius: var(--r-inner);
+  overflow: hidden;
+}
+
+/* --- 浮いた いいね / 共有 (note の浮いた帯)。下のタブバーの上に留まる。 -------------------- */
+.note-bar {
+  position: sticky;
+  inset-block-end: var(--sp4);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: var(--sp4);
+  margin-block-start: var(--sp6);
+  padding: var(--sp2) var(--sp2) var(--sp2) var(--sp5);
+  border-radius: var(--r-pill);
+  background: var(--ds-surface);
+  box-shadow: var(--ds-shadow1), 0 0 0 1px var(--ds-sep);
+}
+.note-bar__likes {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ds-stamp);
+}
+.note-bar__likes svg {
+  inline-size: 22px;
+  block-size: 22px;
+  fill: currentColor;
+}
+.note-bar__likes .num {
+  font-size: var(--num-medium);
+}
+.note-bar__hint {
+  font-size: var(--fs-caption);
+  color: var(--ds-ink2);
+}
+.note-bar__btn {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  margin-inline-start: auto;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ds-sys);
+  color: var(--ds-on-sys);
+  cursor: pointer;
+}
+.note-bar__btn svg {
+  inline-size: 20px;
+  block-size: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.note-bar__btn[data-copied] {
+  background: var(--ds-success);
+}
+@media (max-width: 62rem) {
+  /* 狭い画面は下にタブバー (高さ 64px) があるので、その上に留める。 */
+  .note-bar {
+    inset-block-end: calc(64px + env(safe-area-inset-bottom) + var(--sp3));
+  }
+}
+
+/* 絵のマスは角を落とさない (板の上に隙間 2px で敷き詰める)。 */
+.note-cover__cell.artwork,
+.note-cover__cell.artwork img {
+  border-radius: 0;
+}
+.note-cover__band .num,
+.note-cover__wd {
+  flex: none;
+  white-space: nowrap;
+}
+/* 文字だけの絵は暗い板。公演・曲のブランドがあればその色。 */
+.note-cover--type {
+  background: var(--ds-board);
+}
+.note-cover--type .note-cover__word {
+  color: var(--ds-board-ink);
+}
+.note-cover--type[data-theme]:not([data-theme="neutral"]) {
+  background: var(--accent);
+}
+.note-cover--type[data-theme]:not([data-theme="neutral"]) .note-cover__word {
+  color: var(--on-accent);
+}
+/* 差し込みのセトリは数曲なので、画面外の行を省く仕組み (公演ページ用) を切る。 */
+.note-setlist .setlist__rows > li {
+  content-visibility: visible;
+}
+.note__title {
+  color: var(--ds-ink);
 }

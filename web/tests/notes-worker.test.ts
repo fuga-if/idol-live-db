@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { csp, match } from "../worker/index";
-import { listPage, listQuery, notePage, writerPage, type NoteItem } from "../worker/render";
+import { listPage, listQuery, notePage, withToc, writerPage, type NoteItem } from "../worker/render";
 
 const NOW = new Date("2026-12-01T12:00:00Z");
 const item = (over: Partial<NoteItem> = {}): NoteItem => ({
@@ -41,14 +41,27 @@ describe("道順", () => {
 });
 
 describe("一覧", () => {
-  it("題を無害化し、公演のチケットを付け、並びと種類を選べる", () => {
-    const page = listPage({ notes: [item()], next: "2026-11-30 16:00:00|abc123" }, { sort: "latest", kind: null, before: null }, NOW);
+  it("題を無害化し、絵 (ジャケ・判子) と公演の帯とタグを付け、並びと種類を選べる", () => {
+    const cover = {
+      brand: "ミリオン",
+      themeKey: "brand:ml",
+      tiles: [
+        { kind: "song" as const, title: "曲", artworkUrl: "https://is1-ssl.mzstatic.com/a.jpg", themeKey: "brand:ml" },
+        { kind: "idol" as const, title: "春日未来", artworkUrl: null, themeKey: "idol:x" },
+        { kind: "song" as const, title: "曲2", artworkUrl: "javascript:x", themeKey: null },
+      ],
+    };
+    const page = listPage({ notes: [item({ cover })], next: "2026-11-30 16:00:00|abc123" }, { sort: "latest", kind: null, before: null }, NOW);
     expect(page.main).toContain("DAY2 &lt;b&gt;泣いた&lt;/b&gt;");
-    expect(page.main).toContain('class="ticket" data-theme="brand:ml"');
+    expect(page.main).toContain('data-count="3" data-theme="brand:ml"');
+    expect(page.main).toContain('<img src="https://is1-ssl.mzstatic.com/a.jpg"');
+    expect(page.main).not.toContain("javascript:");
+    expect(page.main).toContain('<span class="stamp">春</span>');
     expect(page.main).toContain("定期公演 DAY2");
-    expect(page.main).toContain('<b class="num num--countdown" aria-hidden="true">29</b>');
+    expect(page.main).toContain('<span class="num">11/29</span>');
+    expect(page.main).toContain('<span class="badge badge--themed" data-theme="brand:ml">ミリオン</span>');
     expect(page.main).toContain('href="/notes/abc123/"');
-    expect(page.main).toContain("12月1日");
+    expect(page.main).toContain("20時間前");
     expect(page.main).toContain('href="/notes/?before=2026-11-30+16%3A00%3A00%7Cabc123"');
     expect(page.main).not.toContain("style=");
     expect(page.head.robots).toBe("index,follow");
@@ -76,7 +89,8 @@ describe("記事", () => {
 
   it("公演の無いノートは種類だけを出す。書き手の id が変なら札にしない", () => {
     const page = notePage({ note: item({ kind: "oshi", show: null, author: { name: "", publicId: "../x" } }), html: "" }, "https://site", NOW);
-    expect(page.main).toContain('<p class="note-kicker">推し語り</p>');
+    expect(page.main).toContain('note-cover--type');
+    expect(page.main).toContain('<span class="badge badge--lead">推し語り</span>');
     expect(page.main).not.toContain("ticket-wrap");
     expect(page.main).not.toContain("/notes/writers/");
   });
@@ -92,6 +106,16 @@ describe("書き手", () => {
 
 it("CSP は静的ページと同じものに、本文の外の画像だけを足す", () => {
   const out = csp("default-src 'none'; img-src 'self' https://*.mzstatic.com; style-src 'self'");
-  expect(out).toBe("default-src 'none'; img-src 'self' https://*.mzstatic.com https://pbs.twimg.com https://i.imgur.com https://imgur.com; style-src 'self'");
+  expect(out).toBe(
+    "default-src 'none'; img-src 'self' https://*.mzstatic.com https://pbs.twimg.com https://i.imgur.com https://imgur.com; style-src 'self'; frame-src https://embed.music.apple.com",
+  );
   expect(csp(null)).toContain("img-src 'self' https://*.mzstatic.com https://pbs.twimg.com");
+});
+
+it("小見出しが 2 つ以上なら目次を作り、見出しに飛び先を振る", () => {
+  const one = withToc("<h2>A</h2><p>x</p>");
+  expect(one.toc).toBe("");
+  const two = withToc("<h2>A</h2><p>x</p><h2>B &amp; C</h2>");
+  expect(two.html).toBe('<h2 id="h1">A</h2><p>x</p><h2 id="h2">B &amp; C</h2>');
+  expect(two.toc).toContain('<a href="#h2">B &amp; C</a>');
 });
