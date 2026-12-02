@@ -263,6 +263,11 @@ struct ImasLiveDBApp: App {
                 PollPreviewHarness(mode: PollPreviewHarness.envMode ?? .active)
                     .environment(appDatabase)
             }
+            // ノートの一覧 (消す・通報する) の見た目確認用 (DEBUG のみ。サンプルで、本番 API に触らない)。
+            .fullScreenCover(isPresented: .constant(NotesPreviewHarness.envMode != nil)) {
+                NotesPreviewHarness(mode: NotesPreviewHarness.envMode ?? .everyone)
+                    .environment(appDatabase)
+            }
             #endif
     }
 }

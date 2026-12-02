@@ -72,18 +72,27 @@ enum NoteService {
     // MARK: - 読む
 
     static func latest() async throws -> [Item] {
+        #if DEBUG
+        if NotesPreviewHarness.envMode != nil { return NotesPreviewHarness.latest }
+        #endif
         struct R: Decodable { let notes: [Item] }
         let r: R = try await decode(send("GET", "/notes", query: [URLQueryItem(name: "sort", value: "latest")], authorized: false))
         return r.notes
     }
 
     static func mine() async throws -> [Item] {
+        #if DEBUG
+        if NotesPreviewHarness.envMode != nil { return NotesPreviewHarness.mine }
+        #endif
         struct R: Decodable { let notes: [Item] }
         let r: R = try await decode(send("GET", "/me/notes"))
         return r.notes
     }
 
     static func drafts() async throws -> [DraftItem] {
+        #if DEBUG
+        if NotesPreviewHarness.envMode != nil { return [] }
+        #endif
         struct R: Decodable { let drafts: [DraftItem] }
         let r: R = try await decode(send("GET", "/me/note-drafts"))
         return r.drafts
@@ -135,27 +144,51 @@ enum NoteService {
         return id
     }
 
-    /// 取り下げる (本人)。
+    /// 取り下げる (本人)。ページも見られなくなる。
     static func withdraw(id: String) async throws {
-        _ = try await send("DELETE", "/notes/\(id)")
+        _ = try await send("DELETE", "/notes/\(id)", rejection: noteModerationRejectionMessage)
+    }
+
+    // MARK: - 通報
+
+    /// 読む人とノートの間柄 (`GET /notes/:id/me`)。ここで使うのは通報に要る 2 つだけ。
+    struct ViewerState: Decodable, Sendable {
+        let reported: Bool
+        let mine: Bool
+    }
+
+    static func viewerState(id: String) async throws -> ViewerState {
+        #if DEBUG
+        if NotesPreviewHarness.envMode != nil { return ViewerState(reported: false, mine: false) }
+        #endif
+        let state: ViewerState = try decode(await send("GET", "/notes/\(id)/me", rejection: noteModerationRejectionMessage))
+        return state
+    }
+
+    /// 通報する (本人のノートはサーバが断る)。`reason` は `noteReportReasons()` の wire。
+    static func report(id: String, reason: String, detail: String) async throws {
+        let body = noteReportBodyJson(reason: reason, detail: detail)
+        _ = try await send("POST", "/notes/\(id)/report", rawJson: body, rejection: noteModerationRejectionMessage)
     }
 
     // MARK: - 通信
 
+    /// `rejection` は断られたときの言い方 (書く側と、消す・通報する側で言葉が違う。どちらもコア)。
     private static func send(_ method: String, _ path: String, query: [URLQueryItem]? = nil,
-                             json: [String: Any]? = nil, authorized: Bool = true) async throws -> Data {
-        let body = try json.map { String(decoding: try JSONSerialization.data(withJSONObject: $0), as: UTF8.self) }
+                             json: [String: Any]? = nil, rawJson: String? = nil, authorized: Bool = true,
+                             rejection: (UInt16, String) -> String = noteRejectionMessage) async throws -> Data {
+        let body = try rawJson ?? json.map { String(decoding: try JSONSerialization.data(withJSONObject: $0), as: UTF8.self) }
         do {
             return try await APIClient.shared.requestKeepingRejection(
                 method, path: path, queryItems: query, jsonBody: body, authorized: authorized)
         } catch let r as APIRejection {
-            throw Failure(message: noteRejectionMessage(status: UInt16(clamping: r.status), responseJson: r.body))
+            throw Failure(message: rejection(UInt16(clamping: r.status), r.body))
         } catch APIClientError.notAuthorized {
-            throw Failure(message: noteRejectionMessage(status: 401, responseJson: ""))
+            throw Failure(message: rejection(401, ""))
         } catch let f as Failure {
             throw f
         } catch {
-            throw Failure(message: noteRejectionMessage(status: 0, responseJson: ""))
+            throw Failure(message: rejection(0, ""))
         }
     }
 

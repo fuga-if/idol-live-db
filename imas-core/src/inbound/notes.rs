@@ -1,6 +1,6 @@
 //! ノートを書く側の FFI 面。規則は domain::notes (読み方は imas-article、通信の契約は routes/notes.ts)。
 
-use crate::domain::notes::{self, NoteEmbedName, NoteEmbedRef, NoteKindOption};
+use crate::domain::notes::{self, NoteEmbedName, NoteEmbedRef, NoteKindOption, NoteModerationTexts, NoteReportReason};
 
 /// 書く種類 (選ぶ順)。
 #[uniffi::export]
@@ -85,4 +85,28 @@ pub fn note_web_url_for(id: String) -> String {
 #[uniffi::export]
 pub fn note_max_title_chars() -> u32 {
     notes::NOTE_MAX_TITLE_CHARS
+}
+
+/// 通報の理由 (選ぶ順)。
+#[uniffi::export]
+pub fn note_report_reasons() -> Vec<NoteReportReason> {
+    notes::note_report_reasons()
+}
+
+/// 消す・通報するの決まった言葉。
+#[uniffi::export]
+pub fn note_moderation_texts() -> NoteModerationTexts {
+    notes::note_moderation_texts()
+}
+
+/// `POST /notes/:id/report` の本文。
+#[uniffi::export]
+pub fn note_report_body_json(reason: String, detail: String) -> String {
+    notes::note_report_body_json(&reason, &detail)
+}
+
+/// 消す・通報するが断られたときの 1 行 (`status` 0 は届かなかった)。
+#[uniffi::export]
+pub fn note_moderation_rejection_message(status: u16, response_json: String) -> String {
+    notes::note_moderation_rejection_message(status, &response_json)
 }

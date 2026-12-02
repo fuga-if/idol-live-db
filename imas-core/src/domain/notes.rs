@@ -451,9 +451,149 @@ pub fn note_web_url_for(id: &str) -> String {
     format!("{}/notes/{}/", crate::domain::share_text::WEB_ORIGIN, id)
 }
 
+// ---------------------------------------------------------------------------
+// 取り下げ・通報 (読む側)
+// ---------------------------------------------------------------------------
+
+/// この人数の通報で自動で伏せる (API の `AUTO_HIDE_REPORTS` と同じ)。
+pub const NOTE_AUTO_HIDE_REPORTS: u32 = 3;
+
+/// 通報の理由。
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
+pub struct NoteReportReason {
+    /// API の値 (`spam` / `abuse` / `rights` / `lyrics` / `privacy` / `other`、`REPORT_REASONS` と同じ)。
+    pub wire: String,
+    pub label: String,
+}
+
+/// 通報の理由 (選ぶ順)。
+pub fn note_report_reasons() -> Vec<NoteReportReason> {
+    [
+        ("spam", "スパム・宣伝"),
+        ("abuse", "嫌がらせ・誹謗中傷"),
+        ("rights", "権利侵害 (画像・文章の無断転載など)"),
+        ("lyrics", "歌詞の転載"),
+        ("privacy", "個人情報"),
+        ("other", "その他"),
+    ]
+    .into_iter()
+    .map(|(wire, label)| NoteReportReason { wire: wire.into(), label: label.into() })
+    .collect()
+}
+
+/// 消す・通報するで画面に出す決まった言葉。iOS と Android で同じ言葉にするため 1 か所に置く。
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
+pub struct NoteModerationTexts {
+    /// 自分のノートの行の「ノートを消す」。
+    pub delete_action: String,
+    /// 消す前の確かめ。
+    pub delete_confirm: String,
+    /// 確かめの「消す」。
+    pub delete_button: String,
+    /// 消せなかったときの見出し。
+    pub delete_failed_title: String,
+    /// みんなの行の「通報する」。
+    pub report_action: String,
+    /// 通報シートの題。
+    pub report_title: String,
+    /// 理由の上の一行。
+    pub report_lead: String,
+    /// 詳細の欄の見出しと置き文字。
+    pub report_detail_label: String,
+    pub report_detail_placeholder: String,
+    /// 通報シートの「通報する」。
+    pub report_button: String,
+    /// 通報シートの下の一行。
+    pub report_rule: String,
+    /// 通報済みのノートを開いたとき。
+    pub already_reported: String,
+    /// 送れたとき。
+    pub reported: String,
+    /// 送れなかったときの見出し。
+    pub report_failed_title: String,
+}
+
+pub fn note_moderation_texts() -> NoteModerationTexts {
+    NoteModerationTexts {
+        delete_action: "ノートを消す".into(),
+        delete_confirm: "このノートを消しますか。ページも見られなくなります。".into(),
+        delete_button: "消す".into(),
+        delete_failed_title: "消せませんでした".into(),
+        report_action: "通報する".into(),
+        report_title: "ノートを通報する".into(),
+        report_lead: "どこが問題か選んでください".into(),
+        report_detail_label: "詳しく (任意)".into(),
+        report_detail_placeholder: "どの部分か、なにが問題かなど".into(),
+        report_button: "通報する".into(),
+        report_rule: format!(
+            "{NOTE_AUTO_HIDE_REPORTS}人から通報されたノートは自動で伏せ、運営が確認します。通報した人の名前は、書いた人に伝わりません。"
+        ),
+        already_reported: "このノートはもう通報しています。".into(),
+        reported: "通報しました".into(),
+        report_failed_title: "通報できませんでした".into(),
+    }
+}
+
+/// 詳細の長さの上限 (サーバは 500 字で切る)。
+pub const NOTE_REPORT_DETAIL_MAX_CHARS: usize = 500;
+
+/// `POST /notes/:id/report` の本文。詳細は前後の空白を落とし、空なら付けない。
+pub fn note_report_body_json(reason: &str, detail: &str) -> String {
+    let d: String = detail.trim().chars().take(NOTE_REPORT_DETAIL_MAX_CHARS).collect();
+    let mut body = serde_json::json!({ "reason": reason });
+    if !d.is_empty() {
+        body["detail"] = serde_json::Value::String(d);
+    }
+    body.to_string()
+}
+
+/// 消す・通報するが断られたときの 1 行 (`status` 0 は届かなかった)。
+pub fn note_moderation_rejection_message(status: u16, response_json: &str) -> String {
+    match status {
+        0 => return "通信できませんでした。電波のよいところでもう一度試してください。".into(),
+        401 => return "ログインが要ります。".into(),
+        403 => return "このアカウントではできません。".into(),
+        404 => return "このノートは見つかりませんでした。もう消えているかもしれません。".into(),
+        429 => return "少し時間をおいて、もう一度試してください。".into(),
+        _ => {}
+    }
+    if response_json.contains("cannot report your own note") {
+        return "自分のノートは通報できません。".into();
+    }
+    if response_json.contains("reason is invalid") {
+        return "理由を選んでください。".into();
+    }
+    "うまくいきませんでした。もう一度試してください。".into()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn report_reasons_match_api() {
+        let w: Vec<_> = note_report_reasons().into_iter().map(|r| r.wire).collect();
+        assert_eq!(w, ["spam", "abuse", "rights", "lyrics", "privacy", "other"]);
+    }
+
+    #[test]
+    fn report_body_drops_empty_detail_and_caps_length() {
+        assert_eq!(note_report_body_json("spam", "  "), r#"{"reason":"spam"}"#);
+        let v: serde_json::Value = serde_json::from_str(&note_report_body_json("other", " あ ")).unwrap();
+        assert_eq!(v["detail"], "あ");
+        let long = "x".repeat(600);
+        let v: serde_json::Value = serde_json::from_str(&note_report_body_json("other", &long)).unwrap();
+        assert_eq!(v["detail"].as_str().unwrap().chars().count(), NOTE_REPORT_DETAIL_MAX_CHARS);
+    }
+
+    #[test]
+    fn moderation_rejection_reads_own_note() {
+        assert_eq!(
+            note_moderation_rejection_message(400, r#"{"error":"cannot report your own note"}"#),
+            "自分のノートは通報できません。"
+        );
+        assert!(note_moderation_rejection_message(0, "").starts_with("通信"));
+    }
 
     fn name(kind: &str, id: &str, name: &str) -> NoteEmbedName {
         NoteEmbedName { kind: kind.into(), id: id.into(), name: name.into() }

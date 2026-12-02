@@ -5,8 +5,11 @@ import SwiftUI
 /// 上の切り替えで「みんな」(新しく公開されたノート) と「自分」(下書きと公開したもの)。右上の ✎ で書く。
 /// みんなのノートは Web のページで読む。自分のノートと下書きは押すと書く画面で開く。
 /// 見た目はノートの紙 (`NotePaper`) に揃え、アプリのほかの画面より静かにする。
+/// 公開したノートは横に払うか長押しで消せる。みんなのノートは長押しで通報できる (自分のものには出さない)。
 struct NotesView: View {
-    @State private var tab = 0
+    private static let moderation = noteModerationTexts()
+
+    @State private var tab: Int
     @State private var latest: [NoteService.Item] = []
     @State private var mine: [NoteService.Item] = []
     @State private var drafts: [NoteService.DraftItem] = []
@@ -16,7 +19,18 @@ struct NotesView: View {
     @State private var showsStart = false
     @State private var showLogin = false
     @State private var errorMessage: String?
+    /// 自分が公開したノートの id (みんなの一覧で通報を出さないため)。
+    @State private var myNoteIds: Set<String> = []
+    @State private var withdrawing: NoteService.Item?
+    @State private var withdrawError: String?
+    @State private var reporting: NoteService.Item?
+    @State private var showsReported = false
     @Environment(\.openURL) private var openURL
+
+    /// `initialTab`: 0 = みんな、1 = 自分。
+    init(initialTab: Int = 0) {
+        _tab = State(initialValue: initialTab)
+    }
 
     var body: some View {
         List {
@@ -62,7 +76,20 @@ struct NotesView: View {
         .sheet(isPresented: $showLogin) {
             LoginToEditSheet(onSignedIn: { Task { await load() } })
         }
+        .sheet(item: $reporting) { item in
+            NoteReportSheet(noteId: item.id) { showsReported = true }
+        }
+        .imasConfirmDestructive(Self.moderation.deleteConfirm, isPresented: Binding(
+            get: { withdrawing != nil },
+            set: { if !$0 { withdrawing = nil } }
+        ), actionTitle: Self.moderation.deleteButton) {
+            if let item = withdrawing { Task { await withdraw(item) } }
+        }
+        .alert(Self.moderation.reported, isPresented: $showsReported) {
+            Button("OK", role: .cancel) {}
+        }
         .imasErrorAlert("開けませんでした", message: $errorMessage)
+        .imasErrorAlert(Self.moderation.deleteFailedTitle, message: $withdrawError)
         .trackScreen("notes")
     }
 
@@ -86,8 +113,24 @@ struct NotesView: View {
                 }
                 .buttonStyle(.plain)
                 .noteRow()
+                .contextMenu {
+                    if !isMine(item) {
+                        Button {
+                            AppAnalytics.tap("notes.report")
+                            if AuthService.shared.isSignedIn { reporting = item } else { showLogin = true }
+                        } label: { Label(Self.moderation.reportAction, systemImage: "flag") }
+                    }
+                }
             }
         }
+    }
+
+    /// 自分のノートか。公開したものの id で見る (書き手の @ID が同じでも見る)。
+    /// 読み込めていなければ通報シートが `GET /notes/:id/me` で確かめる。
+    private func isMine(_ item: NoteService.Item) -> Bool {
+        if myNoteIds.contains(item.id) { return true }
+        if let mine = AuthService.shared.writerHandle, !mine.isEmpty, item.author.handle == mine { return true }
+        return false
     }
 
     // MARK: - 自分
@@ -132,10 +175,18 @@ struct NotesView: View {
                     }
                     .buttonStyle(.plain)
                     .noteRow()
+                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                        Button(role: .destructive) { withdrawing = item } label: {
+                            Label(Self.moderation.deleteAction, systemImage: "trash")
+                        }
+                    }
                     .contextMenu {
                         if let url = URL(string: noteWebUrlFor(id: item.id)) {
                             Button { openURL(url) } label: { Label("ページを見る", systemImage: "safari") }
                             ShareLink(item: url) { Label("共有する", systemImage: "square.and.arrow.up") }
+                        }
+                        Button(role: .destructive) { withdrawing = item } label: {
+                            Label(Self.moderation.deleteAction, systemImage: "trash")
                         }
                     }
                 }
@@ -174,16 +225,34 @@ struct NotesView: View {
         do {
             if tab == 0 {
                 latest = try await NoteService.latest()
+                // 通報を自分のノートに出さないため。読めなくても一覧は出す (シートの側でも確かめる)。
+                if AuthService.shared.isSignedIn, let m = try? await NoteService.mine() {
+                    mine = m
+                    myNoteIds = Set(m.map(\.id))
+                }
             } else if AuthService.shared.isSignedIn {
                 async let d = NoteService.drafts()
                 async let m = NoteService.mine()
                 (drafts, mine) = try await (d, m)
+                myNoteIds = Set(mine.map(\.id))
             }
             loadError = nil
         } catch let f as NoteService.Failure {
             loadError = f.message
         } catch {
             loadError = noteRejectionMessage(status: 0, responseJson: "")
+        }
+    }
+
+    private func withdraw(_ item: NoteService.Item) async {
+        AppAnalytics.tap("notes.delete")
+        do {
+            try await NoteService.withdraw(id: item.id)
+            await load()
+        } catch let f as NoteService.Failure {
+            withdrawError = f.message
+        } catch {
+            withdrawError = noteModerationRejectionMessage(status: 0, responseJson: "")
         }
     }
 
@@ -205,6 +274,79 @@ struct NotesView: View {
         } catch let f as NoteService.Failure {
             errorMessage = f.message
         } catch {}
+    }
+}
+
+/// ノートの通報シート。理由を 1 つ選び、詳しく書くのは任意 (お題の通報シートと同じ形)。
+struct NoteReportSheet: View {
+    let noteId: String
+    let onReported: () -> Void
+
+    private static let reasons = noteReportReasons()
+    private static let texts = noteModerationTexts()
+
+    @Environment(\.dismiss) private var dismiss
+    @State private var reason = Self.reasons.first?.wire ?? "other"
+    @State private var detail = ""
+    @State private var isSending = false
+    @State private var alreadyReported = false
+    @State private var errorMessage: String?
+
+    var body: some View {
+        NavigationStack {
+            ImasFormPage {
+                ImasSectionHeader(title: Self.texts.reportLead, tight: true)
+                ImasCardList {
+                    ForEach(Self.reasons, id: \.wire) { item in
+                        ImasSelectableRow(title: item.label, isSelected: reason == item.wire, isSingle: true) {
+                            reason = item.wire
+                        }
+                    }
+                }
+                ImasFormCard {
+                    ImasFormTextArea(label: Self.texts.reportDetailLabel, imprint: nil, systemImage: nil,
+                                     text: $detail, prompt: Self.texts.reportDetailPlaceholder, limit: 500)
+                }
+                if alreadyReported {
+                    ImasNote(Self.texts.alreadyReported)
+                }
+                ImasButton(title: Self.texts.reportButton, role: .destructive, size: .large, isLoading: isSending) {
+                    AppAnalytics.tap("notes.report.send")
+                    Task { await send() }
+                }
+                .disabled(alreadyReported)
+                ImasNote(Self.texts.reportRule)
+            }
+            .navigationTitle(Self.texts.reportTitle)
+            .navigationBarTitleDisplayMode(.inline)
+            .imasSheetToolbar(.read(onClose: { dismiss() }))
+            .imasErrorAlert(Self.texts.reportFailedTitle, message: $errorMessage)
+        }
+        .presentationDetents([.large])
+        .interactiveDismissDisabled(isSending)
+        .task {
+            // 一覧で自分のものと分からなかったときのため、サーバにも訊く。
+            guard let state = try? await NoteService.viewerState(id: noteId) else { return }
+            if state.mine {
+                errorMessage = noteModerationRejectionMessage(
+                    status: 400, responseJson: #"{"error":"cannot report your own note"}"#)
+            }
+            alreadyReported = state.reported || state.mine
+        }
+    }
+
+    private func send() async {
+        isSending = true
+        defer { isSending = false }
+        do {
+            try await NoteService.report(id: noteId, reason: reason, detail: detail)
+            dismiss()
+            onReported()
+        } catch let f as NoteService.Failure {
+            errorMessage = f.message
+        } catch {
+            errorMessage = noteModerationRejectionMessage(status: 0, responseJson: "")
+        }
     }
 }
 
