@@ -59,7 +59,20 @@ impl Syntax {
 /// 差し込みの種類。`setlist` は公演の id を持ち、範囲 (曲順の何番から何番) を付けられる。
 /// `web` は外のページ (`::web[https://…]`)。画像を直接出せる所 ([`IMAGE_HOSTS`]) は画像、ほかはリンクの札で描く。
 /// 画像は外に上げたものを参照するか、ノートの画像置き場 ([`OWN_IMAGE_PREFIX`]) に上げたものを使う。
-pub const EMBED_KINDS: [&str; 7] = ["song", "idol", "unit", "event", "show", "setlist", "web"];
+/// `lyrics` は曲の id と行の範囲 (歌詞の何行目から何行目、[`MAX_LYRIC_LINES`] 行まで) を必ず持つ。
+/// 本文に歌詞の文字は持たない (読み手の画面が許諾済みの歌詞データから 1 曲ずつ取って描く)。
+pub const EMBED_KINDS: [&str; 8] = ["song", "idol", "unit", "event", "show", "setlist", "lyrics", "web"];
+/// 歌詞の差し込みで出せる行数の上限 (引用は短く)。
+pub const MAX_LYRIC_LINES: u32 = 8;
+
+/// 差し込みの札を引く相手の種類。セトリは公演、歌詞は曲。
+pub fn embed_card_kind(kind: &str) -> &str {
+    match kind {
+        "setlist" => "show",
+        "lyrics" => "song",
+        k => k,
+    }
+}
 /// 画像として直接出してよい所 (ほかのサイトから読み込んでも止められない所)。それ以外の `web` は札。
 pub const IMAGE_HOSTS: [&str; 3] = ["pbs.twimg.com", "i.imgur.com", "imgur.com"];
 /// ノートの画像置き場 (書き手がアプリから上げた画像。中身は API の R2)。この下の URL も画像で出す。
@@ -480,9 +493,12 @@ fn parse_embed(line: &str) -> Result<Embed, ErrorKind> {
     }
     let tail = after[close + 1..].trim();
     let range = if tail.is_empty() {
+        if kind == "lyrics" {
+            return Err(ErrorKind::EmbedInvalid);
+        }
         None
     } else {
-        if kind != "setlist" {
+        if kind != "setlist" && kind != "lyrics" {
             return Err(ErrorKind::EmbedInvalid);
         }
         let attrs = tail.strip_prefix('{').and_then(|t| t.strip_suffix('}')).ok_or(ErrorKind::EmbedInvalid)?;
@@ -497,7 +513,8 @@ fn parse_embed(line: &str) -> Result<Embed, ErrorKind> {
             }
         }
         match (from, to) {
-            (Some(f), Some(t)) if f >= 1 && f <= t && t <= MAX_SETLIST_POSITION => Some((f, t)),
+            (Some(f), Some(t)) if kind == "lyrics" && f >= 1 && f <= t && t - f < MAX_LYRIC_LINES => Some((f, t)),
+            (Some(f), Some(t)) if kind == "setlist" && f >= 1 && f <= t && t <= MAX_SETLIST_POSITION => Some((f, t)),
             _ => return Err(ErrorKind::EmbedInvalid),
         }
     };
@@ -1167,6 +1184,16 @@ mod tests {
             assert!(!e.is_own_image(), "{bad}");
             assert!(!e.is_web_image(), "{bad}");
         }
+    }
+
+    #[test]
+    fn lyrics_embed_needs_a_short_range() {
+        let doc = parse_strict_n("::lyrics[ml_mirai]{from=3 to=5}").unwrap();
+        assert_eq!(doc.embeds()[0].range, Some((3, 5)));
+        assert_eq!(embed_card_kind("lyrics"), "song");
+        assert_eq!(parse_strict_n("::lyrics[ml_mirai]").unwrap_err().kind, ErrorKind::EmbedInvalid);
+        assert_eq!(parse_strict_n("::lyrics[ml_mirai]{from=1 to=9}").unwrap_err().kind, ErrorKind::EmbedInvalid);
+        assert!(parse_strict_n("::lyrics[ml_mirai]{from=1 to=8}").is_ok());
     }
 
     #[test]

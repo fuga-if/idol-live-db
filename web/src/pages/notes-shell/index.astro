@@ -2,6 +2,7 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import type { SeoBlock } from "../../lib/schema/SeoBlock";
 import "../../styles/notes.css";
+import { meta } from "../../lib/data";
 
 /**
  * ノートのページの枠 (直接は開かない)。
@@ -23,15 +24,21 @@ const seo: SeoBlock = {
     { name: "ノート", path: "/notes/" },
   ],
 };
+// 歌詞の引用が取りに行く API の origin (Rust が出した歌詞検索の URL から)。Web で歌詞を出さないなら空。
+const lyricsSearch = meta().lyricsSearchUrl;
+const lyricsApi = lyricsSearch ? new URL(lyricsSearch).origin : undefined;
 ---
 
 <BaseLayout seo={seo}>
   <div class="notes" data-note-root></div>
+  <span hidden data-lyrics-api={lyricsApi}></span>
 </BaseLayout>
 
 <script>
   import { wireNoteShare } from "../../lib/note-share";
   import { wireNotePlayers } from "../../lib/note-player";
+  import { wireNoteLyrics } from "../../lib/note-lyrics";
   wireNoteShare();
   wireNotePlayers();
+  wireNoteLyrics();
 </script>

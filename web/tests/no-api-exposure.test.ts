@@ -75,6 +75,8 @@ const FETCH_ALLOWED: Record<string, string> = {
   "src/lib/card/island.ts": "/p/catalog.json",
   // 「〜が出てくるノート」。同じオリジンの Web Worker (/notes/refs.json) だけ。
   "src/lib/note-refs.ts": "/notes/refs.json",
+  // ノートの歌詞の引用。曲ページの歌詞と同じ API (1 回 1 曲)。origin は Rust の meta.lyricsSearchUrl から。
+  "src/lib/note-lyrics.ts": "(meta.lyricsSearchUrl の origin)/songs/:id/lyrics",
 };
 
 describe("実行時の通信は同一オリジンだけ", () => {
@@ -170,12 +172,13 @@ const lyricsSource = ((): { origin: string; attrs: RegExp[] } | null => {
   const first = JSON.parse(fs.readFileSync(songs[0]!, "utf8")) as { lyrics: { sourceUrl: string | null } };
   const url = new URL(first.lyrics.sourceUrl!);
   const origin = url.origin.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  // 曲ページの取得先 (1 曲ずつ) と、検索ページの歌詞検索の取得先。この 2 つの data 属性だけ。
+  // 曲ページの取得先 (1 曲ずつ) と、検索ページの歌詞検索の取得先と、ノートの枠の歌詞の引用の取得先 (origin だけ)。
   return {
     origin: url.origin,
     attrs: [
       new RegExp(`data-source="${origin}/songs/[^"]+/lyrics"`, "g"),
       new RegExp(`data-lyrics-search="${origin}/lyrics/search"`, "g"),
+      new RegExp(`data-lyrics-api="${origin}"`, "g"),
     ],
   };
 })();

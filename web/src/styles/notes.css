@@ -1180,3 +1180,44 @@ body[data-page="notes"] .site-footer__license-item {
   color: var(--ds-ink3);
 }
 .note-report a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+
+/* 歌詞の引用。紙に刷った一節のように、罫線 1 本と字だけ。字はブラウザが歌詞 API から 1 曲ずつ取って入れる。 */
+.note-lyrics {
+  margin: 28px 0;
+  padding: 18px 20px 14px;
+  border: 1px solid var(--ds-sep);
+  border-radius: 4px;
+  background: var(--ds-bg);
+}
+.note-lyrics__lines {
+  margin: 0;
+  padding: 0 0 0 14px;
+  border-left: 3px solid var(--accent, var(--ds-ink));
+  -webkit-user-select: none;
+  user-select: none;
+}
+.note-body .note-lyrics__line,
+.note-lyrics__line {
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 2.1;
+  color: var(--ds-ink);
+  font-feature-settings: "palt";
+}
+.note-lyrics__line rt { font-size: 0.55em; color: var(--ds-ink2); }
+.note-lyrics__aside { font-size: 0.85em; color: var(--ds-ink2); }
+.note-body .note-lyrics__wait,
+.note-lyrics__wait { margin: 0; font-size: var(--ds-font-footnote, 0.8125rem); color: var(--ds-ink3); line-height: 2; }
+.note-lyrics__cap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-top: 12px;
+  font-size: var(--ds-font-footnote, 0.8125rem);
+  color: var(--ds-ink2);
+}
+.note-lyrics__cap a { color: var(--ds-ink); }
+.note-lyrics__cap .penlight { inline-size: 3px; block-size: 12px; }
+.note-lyrics__singer { color: var(--ds-ink3); }
+@media print { .note-lyrics__lines { visibility: hidden; } }

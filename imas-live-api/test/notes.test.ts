@@ -259,3 +259,19 @@ describe("ノートの絵と楽曲の札", () => {
     expect(list.body.notes[0].cover.tiles).toHaveLength(2);
   });
 });
+
+describe("歌詞の引用 (歌詞ウィジェット)", () => {
+  it("本文に歌詞の文字は焼かず、曲の id と行の範囲だけを置く", async () => {
+    const master = env.MASTER_DB!;
+    await master.prepare("CREATE TABLE IF NOT EXISTS docs (kind TEXT NOT NULL, id TEXT NOT NULL, body TEXT NOT NULL, PRIMARY KEY (kind, id))").run();
+    const song = { kind: "song", id: "s_lyr", title: "曲<i>", singer: "春日未来", themeKey: "brand:ml", path: "/songs/s_lyr/" };
+    await master.prepare("INSERT OR REPLACE INTO docs (kind, id, body) VALUES ('card', ?, ?)").bind("song:s_lyr", JSON.stringify(song)).run();
+    const { status, body } = await publish(A, { kind: "songs", title: "好きな一節", markdown: "ここ。\n\n::lyrics[s_lyr]{from=3 to=4}" });
+    expect(status).toBe(201);
+    const html: string = (await callJson("GET", fresh(`/notes/${body.note.id}/rendered`))).body.html;
+    expect(html).toContain('data-note-lyrics="s_lyr" data-from="3" data-to="4"');
+    expect(html).toContain("曲&lt;i&gt;");
+    expect((await callJson("GET", fresh("/notes/refs/song/s_lyr"))).body.notes.length).toBe(1);
+    expect((await publish(A, { kind: "songs", title: "長い", markdown: "::lyrics[s_lyr]{from=1 to=9}" })).status).toBe(400);
+  });
+});

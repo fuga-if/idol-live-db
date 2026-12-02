@@ -100,7 +100,7 @@ pub fn render_note_json(src: &str) -> String {
     let doc = parse(src, Syntax::NOTE);
     let mut refs: Vec<(String, String)> = Vec::new();
     let mut add = |kind: &str, id: &str| {
-        let kind = if kind == "setlist" { "show" } else { kind };
+        let kind = imas_article::embed_card_kind(kind);
         if !refs.iter().any(|(k, i)| k == kind && i == id) {
             refs.push((kind.to_string(), id.to_string()));
         }

@@ -173,6 +173,25 @@ function setlistCard(card: Card, from: number | null, to: number | null): string
 /** 行き先を Web の Worker が決めるリンクの種類 (タグと言葉)。 */
 const WEB_RESOLVED = new Set(["song_tag", "idol_tag", "unit_tag", "term"]);
 
+/** 差し込みの札を引く相手の種類 (imas-article の embed_card_kind と同じ)。セトリは公演、歌詞は曲。 */
+export function embedCardKind(kind: string): string {
+  return kind === "setlist" ? "show" : kind === "lyrics" ? "song" : kind;
+}
+
+/**
+ * 歌詞の引用 (歌詞ウィジェット)。ここには歌詞の文字を入れない: 読み手のブラウザが
+ * 許諾済みの歌詞 API (GET /songs/:id/lyrics、1 回 1 曲・共有キャッシュなし・読まれた回数を数える) から
+ * 取って、from〜to 行目 (歌詞の行だけを数える) を描く (Web の note-lyrics.ts)。
+ * ノートの HTML はキャッシュに載るので、ここに文字を焼くと回数が数えられず、まとめ取りにもなる。
+ */
+function lyricsWidget(songId: string, card: Card, from: number, to: number): string {
+  const href = safeHref(card.path);
+  const title = escapeHtml(card.title);
+  return `<figure class="note-embed note-lyrics card"${themeAttr(card.themeKey)} data-note-lyrics="${escapeHtml(songId)}" data-from="${from}" data-to="${to}"><blockquote class="note-lyrics__lines" data-note-lyrics-lines><p class="note-lyrics__wait">歌詞を読み込んでいます</p></blockquote><figcaption class="note-lyrics__cap"><span class="penlight" aria-hidden="true"></span>${
+    href ? `<a class="u-underline-hover" href="${escapeHtml(href)}">${title}</a>` : `<span>${title}</span>`
+  }${card.singer ? `<span class="note-lyrics__singer">${escapeHtml(card.singer)}</span>` : ""}</figcaption></figure>`;
+}
+
 export type RenderedNote = { html: string; cards: Map<string, Card>; refs: { kind: string; id: string }[] };
 
 /** 本文を HTML にし、札で埋める。 */
@@ -195,8 +214,9 @@ export async function renderNote(db: D1Database | undefined, markdown: string, e
       /<div data-note-embed="([a-z_]+)" data-id="([^"]*)" data-from="(\d*)" data-to="(\d*)"><\/div>/g,
       (_, kind: string, rawId: string, from: string, to: string) => {
         const id = unescapeHtml(rawId);
-        const card = cards.get(`${kind === "setlist" ? "show" : kind}:${id}`);
+        const card = cards.get(`${embedCardKind(kind)}:${id}`);
         if (!card) return "";
+        if (kind === "lyrics" && from && to) return lyricsWidget(id, card, Number(from), Number(to));
         if (kind === "setlist") return setlistCard(card, from ? Number(from) : null, to ? Number(to) : null);
         return chipCard(card);
       }

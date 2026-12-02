@@ -27,7 +27,7 @@
 
 import { getAuthUser } from "../auth";
 import { checkNoteMarkdown } from "../article_markdown";
-import { loadCards, renderNote, type Card } from "../note_render";
+import { embedCardKind, loadCards, renderNote, type Card } from "../note_render";
 import { postChannelMessage } from "../discord";
 import { checkRateLimit, type RateLimitAction } from "../rate_limit";
 import { checkIsAdmin, upsertUser } from "../users";
@@ -180,7 +180,7 @@ function checkInput(input: Record<string, unknown>): CheckedNote | string {
     if (invalid) return invalid;
     showId = input.showId as string;
   }
-  const refs = checked.embeds.filter((e) => e.kind !== "web").map((e) => ({ kind: e.kind === "setlist" ? "show" : e.kind, id: e.id }));
+  const refs = checked.embeds.filter((e) => e.kind !== "web").map((e) => ({ kind: embedCardKind(e.kind), id: e.id }));
   if (showId && !refs.some((r) => r.kind === "show" && r.id === showId)) refs.push({ kind: "show", id: showId });
   const seen = new Set<string>();
   return {
@@ -361,7 +361,7 @@ export async function handleNotes(ctx: RouteContext): Promise<Response | null> {
     const { html, cards, refs: bodyRefs } = await renderNote(env.MASTER_DB, row.body_md, extra);
     const { markdown: _md, ...note } = presentNote(row);
     const show = showSummary(row.show_id ? cards.get(`show:${row.show_id}`) : undefined);
-    const embedRefs = bodyRefs.map((r) => ({ kind: r.kind === "setlist" ? "show" : r.kind, id: r.id }));
+    const embedRefs = bodyRefs.map((r) => ({ kind: embedCardKind(r.kind), id: r.id }));
     return json({ note: { ...note, show, cover: buildCover(embedRefs, row.show_id, cards) }, html }, 200, PUBLIC_CACHE);
   }
 
@@ -699,7 +699,7 @@ async function moderate(ctx: RouteContext, id: string): Promise<Response> {
   if (status === "published") {
     const checked = checkNoteMarkdown(row.body_md);
     if (checked.ok) {
-      const refs = checked.embeds.filter((e) => e.kind !== "web").map((e) => ({ kind: e.kind === "setlist" ? "show" : e.kind, id: e.id }));
+      const refs = checked.embeds.filter((e) => e.kind !== "web").map((e) => ({ kind: embedCardKind(e.kind), id: e.id }));
       if (row.show_id) refs.push({ kind: "show", id: row.show_id });
       stmts.push(...refStatements(ctx.env.DB, id, refs));
     }
