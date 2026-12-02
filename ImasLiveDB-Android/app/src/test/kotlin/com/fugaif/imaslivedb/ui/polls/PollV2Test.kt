@@ -5,8 +5,6 @@ import com.fugaif.imaslivedb.data.community.pollTargetOrSong
 import com.fugaif.imaslivedb.data.net.WorkerHttpClient
 import com.fugaif.imaslivedb.data.net.WorkerResponse
 import com.fugaif.imaslivedb.testing.FakeWorkerTransport
-import com.fugaif.imaslivedb.ui.polls.voter.voterAttributesAfterEdit
-import com.fugaif.imaslivedb.ui.polls.voter.voterAttributesAfterPrompt
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -15,10 +13,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
-import uniffi.imas_core.AgeBand
 import uniffi.imas_core.PollCardTarget
 import uniffi.imas_core.PollSubjectKind
-import uniffi.imas_core.VoterAttributes
 
 /** みんなの投票 v2 (種類・主役・順位を伏せる・属性) の取り決め。 */
 @RunWith(RobolectricTestRunner::class)
@@ -97,22 +93,6 @@ class PollV2Test {
         )
         val next = applyVoteToDetail(detail, "b", CommunityApi.PollVoteResult("b", 0, 0), mine = false)
         assertEquals(listOf("a"), next.entries.map { it.entityId })
-    }
-
-    @Test
-    fun attributeEditsConfirmAgeAndPrompted() {
-        val none = VoterAttributes(null, null, null, false, null, false)
-        val edited = voterAttributesAfterEdit(none, none.copy(age = AgeBand.TWENTIES), 1000L)
-        assertTrue(edited.prompted)
-        assertEquals(1000L, edited.ageConfirmedEpoch)
-        val cleared = voterAttributesAfterEdit(edited, edited.copy(age = null), 2000L)
-        assertNull(cleared.ageConfirmedEpoch)
-        // 「あとで」でも聞いたことにする。入力は捨てる。
-        val later = voterAttributesAfterPrompt(none, none.copy(age = AgeBand.TEENS), record = false, nowEpoch = 5L)
-        assertTrue(later.prompted)
-        assertNull(later.age)
-        val recorded = voterAttributesAfterPrompt(none, none.copy(age = AgeBand.TEENS), record = true, nowEpoch = 5L)
-        assertEquals(5L, recorded.ageConfirmedEpoch)
     }
 
     @Test

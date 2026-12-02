@@ -164,7 +164,11 @@ fun SettingsScreen(
                 item { AppHeader() }
 
                 // アカウント (投票に必要)
-                item { ImasListSection("アカウント") { AccountSection() } }
+                item {
+                    ImasListSection("アカウント") {
+                        AccountSection(onOpenVoterAttributes = { infoScreen = SettingsInfoScreen.VOTER_ATTRIBUTES })
+                    }
+                }
 
                 // Apple Music (フル再生のサインイン。曲の行の再生ボタンは未サインインだと試聴に落ちるので入口をここにも置く)
                 item { ImasListSection("Apple Music") { AppleMusicSettingsRow() } }
@@ -183,11 +187,6 @@ fun SettingsScreen(
                             icon = Icons.Filled.RadioButtonChecked,
                             showsChevron = false
                         ) { infoScreen = SettingsInfoScreen.BRAND_ROLES }
-                        ImasNavRow(
-                            title = "投票に添える属性",
-                            icon = Icons.Filled.Badge,
-                            showsChevron = false
-                        ) { infoScreen = SettingsInfoScreen.VOTER_ATTRIBUTES }
                         DefaultBrandPicker(
                             brands = state.brands,
                             selectedBrandId = state.defaultBrandId,
@@ -448,7 +447,7 @@ private fun WriterHandleRow(handle: String?) {
  * iOS `MyPageView.accountSection` (AuthService = Sign in with Apple) の Android 移植。
  */
 @Composable
-private fun AccountSection(viewModel: AccountViewModel = viewModel()) {
+private fun AccountSection(onOpenVoterAttributes: () -> Unit, viewModel: AccountViewModel = viewModel()) {
     val context = LocalContext.current
     val authState by viewModel.authState.collectAsState()
     val state by viewModel.uiState.collectAsState()
@@ -493,6 +492,14 @@ private fun AccountSection(viewModel: AccountViewModel = viewModel()) {
             }
         )
         ImasErrorAlert(creditError, onDismiss = { creditError = null }, title = "設定を変更できませんでした")
+        ImasNavRow(
+            title = "投票に添える属性",
+            subtitle = "みんなの投票で、答えた属性をすべての票に添えます",
+            icon = Icons.Filled.Badge,
+            showsChevron = false,
+            subtitleLineLimit = 2,
+            onClick = onOpenVoterAttributes
+        )
         ImasActionRow(title = "ログアウト", kind = ImasActionRowKind.DESTRUCTIVE, onClick = viewModel::signOut)
         ImasActionRow(
             title = if (state.isDeleting) "削除中..." else "アカウントを削除",

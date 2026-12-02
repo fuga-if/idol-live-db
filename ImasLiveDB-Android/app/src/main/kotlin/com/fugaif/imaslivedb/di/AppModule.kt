@@ -146,7 +146,13 @@ class AppModule private constructor(context: Context) {
     val showTicketRepository: ShowTicketRepository by lazy { ShowTicketRepository(database) }
     val authService: AuthService by lazy {
         // 自分の投票履歴は端末ローカルでアカウントに紐づかないので、サインアウトで捨てる。
-        AuthService(appContext).also { auth -> auth.addSignOutListener { localPollVoteLog.clear() } }
+        // 投票に添える属性はアカウントの値。写しを捨てて、次のアカウントに前の人の属性を添えない。
+        AuthService(appContext).also { auth ->
+            auth.addSignOutListener {
+                localPollVoteLog.clear()
+                com.fugaif.imaslivedb.data.local.VoterAttributesStore.resetForSignOut(appContext)
+            }
+        }
     }
     val spotifyService: SpotifyService by lazy { SpotifyService(appContext, snapshotStoreProvider) }
     /** ChatGPT のプランで「文で探す」を動かす連携 (サインイン状態・保存)。 */

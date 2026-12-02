@@ -135,9 +135,6 @@ private sealed interface ResultTab {
 /** 選ぶシートが閉じきるのを待つ時間。 */
 private const val SHEET_CLOSE_MS = 400L
 
-/** 投票者の属性を聞くシートの種類。 */
-private enum class VoterPromptMode { FIRST, AGE_REVIEW }
-
 /**
  * お題詳細・ランキング・投票。iOS PollDetailView の移植。実績バッジのタップ先や、お題一覧カードからの深掘りに使う。
  *
@@ -165,8 +162,8 @@ fun PollDetailScreen(
     // 結果の画像をシェアするシート。
     var showResultShare by remember { mutableStateOf(false) }
     var showVoteShare by remember { mutableStateOf(false) }
-    // はじめての投票・年代の見直しで聞くシート。閉じたら pendingVote を続ける。
-    var votePrompt by remember { mutableStateOf<VoterPromptMode?>(null) }
+    // はじめての投票で 1 度だけ聞くシート。閉じたら pendingVote を続ける。
+    var showsVotePrompt by remember { mutableStateOf(false) }
     var pendingVote by remember { mutableStateOf<(() -> Unit)?>(null) }
     var resultTab by remember { mutableIntStateOf(0) }
     // 選ぶシートが閉じきってから属性のシートを出すために溜めておく投票 (重ねて出すと投票が送られない)。
@@ -232,16 +229,19 @@ fun PollDetailScreen(
     }
     val activeTab = resultTabs.getOrElse(resultTab) { ResultTab.Overall }
 
-    /** はじめての投票で 1 度だけ属性を聞き、年代は 1 年ごとに見直しを聞いてから投票を続ける。 */
+    /**
+     * はじめての投票で 1 度だけ属性を聞いてから投票を続ける。聞いたかはアカウントの値で見る
+     * (別の端末で答えていれば聞かない)。以後は答えた属性がすべての投票に添えられる。
+     */
     fun guarded(action: () -> Unit) {
-        if (VoterAttributesStore.needsFirstPrompt(context)) {
-            pendingVote = action
-            votePrompt = VoterPromptMode.FIRST
-        } else if (VoterAttributesStore.ageReviewDue(context)) {
-            pendingVote = action
-            votePrompt = VoterPromptMode.AGE_REVIEW
-        } else {
-            action()
+        scope.launch {
+            VoterAttributesStore.ensureLoaded(context)
+            if (VoterAttributesStore.needsFirstPrompt(context)) {
+                pendingVote = action
+                showsVotePrompt = true
+            } else {
+                action()
+            }
         }
     }
 
@@ -547,9 +547,9 @@ fun PollDetailScreen(
         PollPerformancePicker(song = song, onDismiss = { performanceSong = null }, onPick = { addCandidate(it) })
     }
 
-    votePrompt?.let { mode ->
-        VoterAttributesPromptSheet(ageReview = mode == VoterPromptMode.AGE_REVIEW) {
-            votePrompt = null
+    if (showsVotePrompt) {
+        VoterAttributesPromptSheet {
+            showsVotePrompt = false
             val next = pendingVote
             pendingVote = null
             next?.invoke()
