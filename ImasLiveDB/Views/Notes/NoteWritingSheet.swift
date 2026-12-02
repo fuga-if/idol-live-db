@@ -1,3 +1,4 @@
+import PhotosUI
 import SwiftUI
 
 /// ノートを書く・書き直すシートを開くときの中身。
@@ -45,6 +46,12 @@ struct NoteWritingSheet: View {
     @State private var units: [Unit] = []
     /// 歌詞の引用で選んだ曲 (曲を選ぶシートが閉じてから行を選ぶシートを開く)。
     @State private var lyricsSong: Song?
+    @State private var showsPhotoPicker = false
+    @State private var photoItem: PhotosPickerItem?
+    /// 画像を上げている間の進み具合 (0〜1)。上げていなければ nil。
+    @State private var uploadProgress: Double?
+    @State private var uploadError: String?
+    private static let imageTexts = noteImageTexts()
 
     private enum SaveState: Equatable {
         case idle, saving, saved, failed
@@ -76,6 +83,14 @@ struct NoteWritingSheet: View {
             .modifier(SubmitToolbar(enabled: publishedId == nil, canSubmit: canPublish, isSubmitting: isPublishing,
                                     onCancel: close, onSubmit: { Task { await publish() } }))
             .imasSavingOverlay(isPublishing, label: "公開中")
+            .imasSavingOverlay(uploadProgress != nil, label: Self.imageTexts.uploading, progress: uploadProgress)
+            .imasErrorAlert(Self.imageTexts.failedTitle, message: $uploadError)
+            .photosPicker(isPresented: $showsPhotoPicker, selection: $photoItem, matching: .images)
+            .onChange(of: photoItem) { _, item in
+                guard let item else { return }
+                photoItem = nil
+                Task { await upload(item) }
+            }
             .imasErrorAlert("公開できませんでした", message: $errorMessage)
             .sheet(item: Binding(get: { linkText.map { LinkPick(text: $0) } }, set: { linkText = $0?.text })) { pick in
                 ArticleLinkPicker(text: pick.text) { kind, id, display in
@@ -93,7 +108,7 @@ struct NoteWritingSheet: View {
                 Button("差し込む") { insertWeb() }
                 Button("キャンセル", role: .cancel) {}
             } message: {
-                Text(webProblem ?? "画像は X か Imgur に上げて、その URL を貼ってください。ほかのページはリンクの札になります。")
+                Text(webProblem ?? Self.imageTexts.webPromptHint)
             }
             .interactiveDismissDisabled(editor.isDirty && publishedId == nil)
         }
@@ -174,11 +189,12 @@ struct NoteWritingSheet: View {
                 Button { picker = .unit } label: { Label("ユニット", systemImage: "person.3") }
                 Button { picker = .setlist } label: { Label("公演のセトリ", systemImage: "list.number") }
                 Button { picker = .lyrics } label: { Label("歌詞の引用", systemImage: "text.quote") }
+                Button { showsPhotoPicker = true } label: { Label(Self.imageTexts.menuLabel, systemImage: "photo.on.rectangle") }
                 Button {
                     webInput = ""
                     webProblem = nil
                     showsWebPrompt = true
-                } label: { Label("画像・ページ (URL)", systemImage: "photo") }
+                } label: { Label("ページ・画像の URL", systemImage: "link") }
             } label: {
                 toolLabel("plus", on: false)
             }
@@ -257,6 +273,27 @@ struct NoteWritingSheet: View {
 
     private func insert(kind: String, id: String, name: String) {
         editor.insertEmbed(json: noteEmbedBlockJson(kind: kind, id: id, from: nil, to: nil, name: name))
+    }
+
+    /// 選んだ写真を縮めて上げ、返った URL を差し込む。
+    private func upload(_ item: PhotosPickerItem) async {
+        AppAnalytics.tap("note_editor.image")
+        uploadProgress = 0
+        defer { uploadProgress = nil }
+        do {
+            guard let data = try await item.loadTransferable(type: Data.self) else {
+                uploadError = noteImageRejectionMessage(status: 400, responseJson: "")
+                return
+            }
+            let url = try await NoteService.uploadImage(data) { p in
+                Task { @MainActor in if uploadProgress != nil { uploadProgress = p } }
+            }
+            editor.insertEmbed(json: noteEmbedBlockJson(kind: "web", id: url, from: nil, to: nil, name: url))
+        } catch let f as NoteService.Failure {
+            uploadError = f.message
+        } catch {
+            uploadError = noteImageRejectionMessage(status: 400, responseJson: "")
+        }
     }
 
     private func insertWeb() {

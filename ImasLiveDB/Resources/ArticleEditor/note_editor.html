@@ -67,6 +67,7 @@
   #doc .embed img { display: block; max-width: 100%; max-height: 60vh; margin: 4px 0 6px; border-radius: 4px; }
   #doc .embed .lyric { font-size: 16px; line-height: 1.9; color: var(--ink); letter-spacing: 0.04em; }
   #doc .embed .lyric:last-of-type { margin-bottom: 4px; }
+  #doc .embed .hint { font-size: 11px; line-height: 1.6; color: var(--ink3); letter-spacing: 0.02em; }
   #doc .embed .remove {
     float: right; margin-left: 12px; padding: 0 2px; border: 0; background: none;
     font-size: 12px; color: var(--ink3); letter-spacing: 0.06em; -webkit-tap-highlight-color: transparent;
@@ -180,6 +181,13 @@
     const cap = document.createElement("span");
     cap.textContent = b.caption || b.id;
     div.appendChild(cap);
+    // 上げた画像の決まりなど、差し込みの下に小さく添える一行 (本文には入らない)。
+    if (b.hint) {
+      const hint = document.createElement("div");
+      hint.className = "hint";
+      hint.textContent = b.hint;
+      div.appendChild(hint);
+    }
     return div;
   }
 

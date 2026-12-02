@@ -1,6 +1,6 @@
 //! ノートを書く側の FFI 面。規則は domain::notes (読み方は imas-article、通信の契約は routes/notes.ts)。
 
-use crate::domain::notes::{self, NoteEmbedName, NoteEmbedRef, NoteKindOption, NoteLyricRange, NoteLyricSourceLine, NoteModerationTexts, NoteReportReason};
+use crate::domain::notes::{self, NoteEmbedName, NoteEmbedRef, NoteKindOption, NoteImageTexts, NoteLyricRange, NoteLyricSourceLine, NoteModerationTexts, NoteReportReason};
 
 /// 書く種類 (選ぶ順)。
 #[uniffi::export]
@@ -139,4 +139,28 @@ pub fn note_lyric_max_lines() -> u32 {
 #[uniffi::export]
 pub fn note_embed_name_kind(kind: String) -> String {
     imas_article::embed_card_kind(&kind).to_string()
+}
+
+/// 画像の差し込みの決まった言葉。
+#[uniffi::export]
+pub fn note_image_texts() -> NoteImageTexts {
+    notes::note_image_texts()
+}
+
+/// 画像を上げるのが断られたときの 1 行。
+#[uniffi::export]
+pub fn note_image_rejection_message(status: u16, response_json: String) -> String {
+    notes::note_image_rejection_message(status, &response_json)
+}
+
+/// 上げる前に縮める長辺 (px)。
+#[uniffi::export]
+pub fn note_image_max_edge() -> u32 {
+    notes::NOTE_IMAGE_MAX_EDGE
+}
+
+/// 縮めた JPEG の品質。
+#[uniffi::export]
+pub fn note_image_jpeg_quality() -> f64 {
+    notes::NOTE_IMAGE_JPEG_QUALITY
 }

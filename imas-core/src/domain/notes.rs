@@ -110,6 +110,9 @@ enum EditorBlock {
         caption: String,
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         image: bool,
+        /// 書く画面で差し込みの下に小さく添える一行 (上げた画像の決まりなど。Markdown に戻すときは読まない)。
+        #[serde(default, skip_serializing_if = "String::is_empty")]
+        hint: String,
         /// 歌詞の差し込みを書く画面で見せる行 (アプリの中だけ。Markdown に戻すときは読まない)。
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         lines: Vec<String>,
@@ -259,6 +262,60 @@ pub fn note_lyrics_block_json(song_id: &str, range: NoteLyricRange, song_title: 
     serde_json::to_string(&block).unwrap_or_default()
 }
 
+// ---------------------------------------------------------------------------
+// 画像を上げる (`POST /notes/images`)
+// ---------------------------------------------------------------------------
+
+/// 上げる前に縮める長辺 (px)。
+pub const NOTE_IMAGE_MAX_EDGE: u32 = 2048;
+/// 縮めた JPEG の品質。
+pub const NOTE_IMAGE_JPEG_QUALITY: f64 = 0.85;
+/// 上げた画像の差し込みの下に添える一行。
+pub const NOTE_IMAGE_GUIDELINE: &str = "権利者のガイドラインや利用規約に従った画像だけを上げてください";
+
+/// 画像の差し込みで使う決まった言葉。
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
+pub struct NoteImageTexts {
+    /// 差し込みのメニューの「画像」。
+    pub menu_label: String,
+    /// 上げている間の一行。
+    pub uploading: String,
+    /// 失敗したときの見出し。
+    pub failed_title: String,
+    /// 差し込みの下に添える一行。
+    pub guideline: String,
+    /// URL で差し込むときの案内。
+    pub web_prompt_hint: String,
+}
+
+pub fn note_image_texts() -> NoteImageTexts {
+    NoteImageTexts {
+        menu_label: "画像".into(),
+        uploading: "画像を上げています".into(),
+        failed_title: "画像を上げられませんでした".into(),
+        guideline: NOTE_IMAGE_GUIDELINE.into(),
+        web_prompt_hint: "ページの URL を貼ると、リンクの札になります。X と Imgur の画像の URL は画像で出ます。自分の写真は「画像」から上げてください。".into(),
+    }
+}
+
+/// 画像を上げるのが断られたときの 1 行 (`status` 0 は届かなかった)。
+pub fn note_image_rejection_message(status: u16, response_json: &str) -> String {
+    match status {
+        0 => "通信できませんでした。電波のよいところでもう一度試してください。".into(),
+        401 => "画像を上げるにはサインインが要ります。".into(),
+        403 => "このアカウントでは画像を上げられません。".into(),
+        413 => "画像が大きすぎます（5 MB まで）。".into(),
+        415 => "上げられるのは JPEG・PNG・WebP・GIF の画像だけです。".into(),
+        429 if response_json.contains("too many images") => {
+            "上げられる画像の数の上限（1000 枚）に達しました。使っていない画像は 30 日で消えます。".into()
+        }
+        429 => "続けて上げすぎています。少し時間をおいて、もう一度試してください。".into(),
+        400 => "画像を読めませんでした。別の画像で試してください。".into(),
+        503 => "いまは画像を上げられません。時間をおいて試してください。".into(),
+        _ => "画像を上げられませんでした。もう一度試してください。".into(),
+    }
+}
+
 fn embed_block(e: &Embed, names: &HashMap<(String, String), String>) -> EditorBlock {
     let (from, to) = e.range.map_or((None, None), |(f, t)| (Some(f), Some(t)));
     let name = if e.kind == "web" {
@@ -271,8 +328,16 @@ fn embed_block(e: &Embed, names: &HashMap<(String, String), String>) -> EditorBl
         id: e.id.clone(),
         from,
         to,
-        caption: note_embed_caption(&e.kind, &name, from, to),
+        // 上げた画像は「画像」、X・Imgur の画像は「画像 · 置き場」、ほかの web は「リンク · ホスト」。
+        caption: if e.is_own_image() {
+            "画像".into()
+        } else if e.is_web_image() {
+            format!("画像 · {name}")
+        } else {
+            note_embed_caption(&e.kind, &name, from, to)
+        },
         image: e.is_web_image(),
+        hint: if e.is_own_image() { NOTE_IMAGE_GUIDELINE.into() } else { String::new() },
         lines: Vec::new(),
     }
 }
@@ -468,7 +533,7 @@ fn error_ja(reason: &str) -> &'static str {
         "only ## headings are allowed" => "見出しは 1 段だけ使えます。",
         "heading is empty" => "空の見出しがあります。",
         "heading is too long" => "見出しが長すぎます（60 字まで）。",
-        "images are not allowed" => "画像は X か Imgur に上げて、URL で差し込んでください。",
+        "images are not allowed" => "画像は差し込みの「画像」から上げてください。",
         "only in-app links are allowed" => "リンクはアプリの中のページにだけ張れます。外のページは差し込みで入れてください。",
         "link text is empty" => "文字の無いリンクがあります。",
         "link id is invalid" => "リンク先が読めないリンクがあります。",
@@ -660,6 +725,26 @@ pub fn note_moderation_rejection_message(status: u16, response_json: &str) -> St
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn own_image_block_carries_the_guideline() {
+        let j = note_embed_block_json("web", "https://idollivedb.fugaapp.site/notes/img/abc12345.jpg", None, None, "");
+        assert!(j.contains(NOTE_IMAGE_GUIDELINE) && j.contains(r#""image":true"#), "{j}");
+        assert!(j.contains(r#""caption":"画像""#), "{j}");
+        let j = note_embed_block_json("web", "https://i.imgur.com/a.png", None, None, "");
+        assert!(!j.contains("hint"), "{j}");
+        let md = note_markdown_from_editor_json(&format!(r#"{{"blocks":[{}]}}"#,
+            note_embed_block_json("web", "https://idollivedb.fugaapp.site/notes/img/abc12345.jpg", None, None, "")));
+        assert_eq!(md, "::web[https://idollivedb.fugaapp.site/notes/img/abc12345.jpg]\n");
+    }
+
+    #[test]
+    fn image_rejections() {
+        assert!(note_image_rejection_message(413, "").contains("5 MB"));
+        assert!(note_image_rejection_message(415, "").contains("JPEG"));
+        assert!(note_image_rejection_message(429, r#"{"error":"too many images"}"#).contains("1000"));
+        assert!(note_image_rejection_message(429, "").contains("時間をおいて"));
+    }
 
     #[test]
     fn lyric_quote_lines_count_lyrics_only_and_strip_ruby() {

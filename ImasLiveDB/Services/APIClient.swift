@@ -237,6 +237,23 @@ actor APIClient {
         )
     }
 
+    /// バイト列をそのまま送る (ノートの画像など)。断りの本文は `APIRejection` で返す。
+    /// `progress` には送った割合 (0〜1) を流す。
+    func uploadKeepingRejection(
+        _ method: String,
+        path: String,
+        data: Data,
+        contentType: String,
+        progress: (@Sendable (Double) -> Void)? = nil
+    ) async throws -> Data {
+        try await performRequest(
+            method, path: path, body: nil, queryItems: nil,
+            authorized: true, deviceIdHeader: true,
+            rawBody: data, keepsRejection: true,
+            contentType: contentType, progress: progress
+        )
+    }
+
     // MARK: - Core
 
     private func performRequest(
@@ -250,7 +267,9 @@ actor APIClient {
         bearerOverride: String? = nil,
         allowRefresh: Bool = true,
         rawBody: Data? = nil,
-        keepsRejection: Bool = false
+        keepsRejection: Bool = false,
+        contentType: String = "application/json",
+        progress: (@Sendable (Double) -> Void)? = nil
     ) async throws -> Data {
         var components = URLComponents(
             url: APIEndpoints.baseURL.appendingPathComponent(path),
@@ -265,7 +284,7 @@ actor APIClient {
 
         var req = URLRequest(url: url)
         req.httpMethod = method
-        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        req.setValue(contentType, forHTTPHeaderField: "Content-Type")
 
         if deviceIdHeader {
             req.setValue(DeviceIdentity.shared, forHTTPHeaderField: "X-Device-Id")
@@ -282,9 +301,9 @@ actor APIClient {
             req.setValue(appToken, forHTTPHeaderField: "X-App-Token")
         }
 
-        if let rawBody {
+        if let rawBody, progress == nil {
             req.httpBody = rawBody
-        } else if let body {
+        } else if rawBody == nil, let body {
             do {
                 req.httpBody = try encoder.encode(body)
             } catch {
@@ -294,7 +313,11 @@ actor APIClient {
 
         let (data, response): (Data, URLResponse)
         do {
-            (data, response) = try await session.data(for: req)
+            if let rawBody, let progress {
+                (data, response) = try await session.upload(for: req, from: rawBody, delegate: UploadProgress(progress))
+            } else {
+                (data, response) = try await session.data(for: req)
+            }
         } catch {
             throw APIClientError.transport(error)
         }
@@ -319,7 +342,9 @@ actor APIClient {
                         treatConflictAsSuccess: treatConflictAsSuccess,
                         allowRefresh: false,
                         rawBody: rawBody,
-                        keepsRejection: keepsRejection
+                        keepsRejection: keepsRejection,
+                        contentType: contentType,
+                        progress: progress
                     )
                 }
                 if authorized {
@@ -357,5 +382,20 @@ actor APIClient {
     private func extractErrorMessage(from data: Data) -> String? {
         guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return nil }
         return json["error"] as? String
+    }
+}
+
+/// 送った割合を流す (`uploadKeepingRejection` の進み具合)。
+private final class UploadProgress: NSObject, URLSessionTaskDelegate, Sendable {
+    private let report: @Sendable (Double) -> Void
+
+    init(_ report: @escaping @Sendable (Double) -> Void) {
+        self.report = report
+    }
+
+    func urlSession(_ session: URLSession, task: URLSessionTask, didSendBodyData bytesSent: Int64,
+                    totalBytesSent: Int64, totalBytesExpectedToSend: Int64) {
+        guard totalBytesExpectedToSend > 0 else { return }
+        report(Double(totalBytesSent) / Double(totalBytesExpectedToSend))
     }
 }

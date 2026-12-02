@@ -1,4 +1,6 @@
 import Foundation
+import ImageIO
+import UIKit
 
 /// ノート (ブログ) の読み書き (`imas-live-api/src/routes/notes.ts`)。
 /// 書き方の規則・断られたときの言い方はコア (`notes.rs`)。ここは通信だけ。
@@ -150,6 +152,54 @@ enum NoteService {
     /// 取り下げる (本人)。ページも見られなくなる。
     static func withdraw(id: String) async throws {
         _ = try await send("DELETE", "/notes/\(id)", rejection: noteModerationRejectionMessage)
+    }
+
+    // MARK: - 画像
+
+    /// 写真を上げる。長辺と品質はコアの値に縮めた JPEG にしてから送る (位置情報などの付帯情報は付けない)。
+    /// 返すのは本文に差し込む URL。`progress` には送った割合 (0〜1)。
+    static func uploadImage(_ original: Data, progress: @escaping @Sendable (Double) -> Void) async throws -> String {
+        struct R: Decodable { let url: String }
+        #if DEBUG
+        // 見た目確認用: 縮めるところまでは本物、送るのは止めて進み具合だけ流す。
+        if NotesPreviewHarness.envMode != nil {
+            _ = jpegForUpload(original)
+            for step in 1...10 {
+                try? await Task.sleep(for: .milliseconds(120))
+                progress(Double(step) / 10)
+            }
+            return "https://idollivedb.fugaapp.site/notes/img/preview0001.jpg"
+        }
+        #endif
+        guard let jpeg = await Task.detached(priority: .userInitiated, operation: { jpegForUpload(original) }).value else {
+            throw Failure(message: noteImageRejectionMessage(status: 400, responseJson: ""))
+        }
+        do {
+            let data = try await APIClient.shared.uploadKeepingRejection(
+                "POST", path: "/notes/images", data: jpeg, contentType: "image/jpeg", progress: progress)
+            let r: R = try decode(data)
+            return r.url
+        } catch let r as APIRejection {
+            throw Failure(message: noteImageRejectionMessage(status: UInt16(clamping: r.status), responseJson: r.body))
+        } catch APIClientError.notAuthorized {
+            throw Failure(message: noteImageRejectionMessage(status: 401, responseJson: ""))
+        } catch let f as Failure {
+            throw f
+        } catch {
+            throw Failure(message: noteImageRejectionMessage(status: 0, responseJson: ""))
+        }
+    }
+
+    /// 長辺を縮めた JPEG。向きは焼き込み、元の付帯情報 (位置・機種など) は持ち越さない。
+    nonisolated static func jpegForUpload(_ data: Data) -> Data? {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: Int(noteImageMaxEdge()),
+        ]
+        guard let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { return nil }
+        return UIImage(cgImage: image).jpegData(compressionQuality: noteImageJpegQuality())
     }
 
     // MARK: - 通報
