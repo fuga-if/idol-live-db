@@ -57,7 +57,10 @@ export async function handleAuth(ctx: RouteContext): Promise<Response | null> {
       verified = await verifyGoogleToken(googleIdToken, env.GOOGLE_WEB_CLIENT_ID);
       if (!verified) return error("invalid googleIdToken", 401);
     } else if (identityToken) {
-      verified = await verifyAppleToken(identityToken, env.APPLE_BUNDLE_ID);
+      // Web のログイン (Sign in with Apple の Services ID) も同じ口。Apple の sub はチームで共通なので
+      // アプリと Web で同じ uid になる。
+      verified = (await verifyAppleToken(identityToken, env.APPLE_BUNDLE_ID))
+        ?? (env.APPLE_WEB_SERVICES_ID ? await verifyAppleToken(identityToken, env.APPLE_WEB_SERVICES_ID) : null);
       if (!verified) return error("invalid identityToken", 401);
     } else {
       return error("identityToken or googleIdToken required");

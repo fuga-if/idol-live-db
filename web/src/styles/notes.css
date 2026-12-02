@@ -1221,3 +1221,28 @@ body[data-page="notes"] .site-footer__license-item {
 .note-lyrics__cap .penlight { inline-size: 3px; block-size: 12px; }
 .note-lyrics__singer { color: var(--ds-ink3); }
 @media print { .note-lyrics__lines { visibility: hidden; } }
+
+/* ログイン・@ID を決める。紙 1 枚に、題と短い説明とボタンだけ。 */
+.note-auth { max-inline-size: 26rem; margin: 48px auto 72px; }
+.note-auth__title { margin: 0 0 16px; font-size: 1.5rem; font-weight: 400; letter-spacing: 0.03em; color: var(--ds-ink); }
+.note-auth__lead { margin: 0 0 28px; font-size: 0.9375rem; line-height: 1.9; color: var(--ds-ink2); }
+.note-auth__error { margin: 0 0 20px; font-size: 0.875rem; line-height: 1.8; color: var(--ds-danger, #c0392b); }
+.note-auth__btns { display: grid; gap: 12px; }
+.note-auth__btn {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  min-block-size: 48px; padding: 0 20px;
+  border: 1px solid var(--ds-line); border-radius: 6px; background: var(--ds-bg);
+  color: var(--ds-ink); font: inherit; font-size: 0.9375rem; text-decoration: none; cursor: pointer;
+}
+.note-auth__btn:hover { border-color: var(--ds-ink3); }
+.note-auth__btn svg { inline-size: 18px; block-size: 18px; fill: currentColor; }
+.note-auth__btn--ink { background: var(--ds-ink); border-color: var(--ds-ink); color: var(--ds-bg); }
+.note-auth__fine { margin: 28px 0 0; font-size: 0.75rem; line-height: 1.8; color: var(--ds-ink3); }
+.note-auth__fine a { color: inherit; }
+.note-auth__form { display: grid; gap: 16px; }
+.note-auth__field {
+  display: flex; align-items: center; gap: 4px; padding: 0 14px; min-block-size: 48px;
+  border: 1px solid var(--ds-line); border-radius: 6px; color: var(--ds-ink3); font-size: 1rem;
+}
+.note-auth__field:focus-within { border-color: var(--ds-ink2); }
+.note-auth__field input { flex: 1; min-inline-size: 0; border: 0; outline: none; background: transparent; color: var(--ds-ink); font: inherit; letter-spacing: 0.02em; }

@@ -39,6 +39,16 @@
   },
   // ノートの中身は API の Web 専用の口 (imas-live-api の WebReader) から読む。
   // service binding なのでインターネットには出ず、ブラウザからも見えない。
-  "services": [{ "binding": "API", "service": "imas-live-api", "entrypoint": "WebReader" }],
+  "services": [
+    { "binding": "API", "service": "imas-live-api", "entrypoint": "WebReader" },
+    // Web のログインと、ノートを書くための中継 (worker/auth.ts)。API の既定の入口。
+    { "binding": "API_RW", "service": "imas-live-api" },
+  ],
+  "vars": {
+    // Google の Web クライアント ID (アプリの Android のログインと同じ。秘密ではない)。
+    "GOOGLE_WEB_CLIENT_ID": "612236234738-q1ku8tnnf4ce9jm1q006jp45k6mmmluc.apps.googleusercontent.com",
+    // Sign in with Apple の Services ID。Apple Developer で作ったら入れる (空なら Apple のボタンは出ない)。
+    "APPLE_WEB_SERVICES_ID": "",
+  },
   "observability": { "enabled": false }
 }

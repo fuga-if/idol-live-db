@@ -7,9 +7,10 @@
 //   3. HTMLRewriter で <head> の値と main の中身を差し込む
 // 組んだ HTML はエッジに 60 秒置く (D1 を読むのは 1 URL につき 1 分に 1 回まで)。
 
-import { listPage, listQuery, notePage, writerPage, type NoteList, type Page, type RenderedNote, type Writer } from "./render";
+import { handleAuth, safeNext, type AuthEnv } from "./auth";
+import { listPage, listQuery, loginPage, notePage, welcomePage, writerPage, type NoteList, type Page, type RenderedNote, type Writer } from "./render";
 
-type Env = { ASSETS: Fetcher; API: Fetcher };
+type Env = { ASSETS: Fetcher; API: Fetcher } & AuthEnv;
 
 const SITE_ORIGIN = "https://idollivedb.fugaapp.site";
 const API = "https://api.internal";
@@ -24,6 +25,8 @@ export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
     if (!url.pathname.startsWith("/notes")) return env.ASSETS.fetch(request);
+    const auth = await handleAuth(request, url, env);
+    if (auth) return auth;
     if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method Not Allowed", { status: 405, headers: { Allow: "GET, HEAD" } });
 
     if (url.pathname === "/notes/refs.json") return refsJson(url, env, ctx);
@@ -33,6 +36,15 @@ export default {
     const route = match(url.pathname);
     if (route === "slash") return Response.redirect(`${url.origin}${url.pathname}/${url.search}`, 308);
     if (!route) return notFound(env, 404);
+    if (route.kind === "login" || route.kind === "welcome") {
+      const next = safeNext(url.searchParams.get("next"));
+      const error = url.searchParams.get("error");
+      const page =
+        route.kind === "login"
+          ? loginPage(next, error, { apple: !!env.APPLE_WEB_SERVICES_ID, google: !!env.GOOGLE_WEB_CLIENT_ID })
+          : welcomePage(next, error, (url.searchParams.get("handle") ?? "").slice(0, 20));
+      return shell(env, page, 200, "website", false);
+    }
 
     const cache = (caches as unknown as CacheStorage).default;
     const key = new Request(url.toString(), { method: "GET" });
@@ -62,21 +74,23 @@ async function image(file: string, env: Env): Promise<Response> {
   return new Response(res.body, { status: 200, headers });
 }
 
-type Route = { kind: "list" } | { kind: "note"; id: string } | { kind: "writer"; publicId: string } | { kind: "handle"; handle: string };
+type Route = { kind: "login" } | { kind: "welcome" } | { kind: "list" } | { kind: "note"; id: string } | { kind: "writer"; publicId: string } | { kind: "handle"; handle: string };
 
 export function match(path: string): Route | "slash" | null {
   if (path === "/notes" ) return "slash";
   if (path === "/notes/") return { kind: "list" };
+  if (path === "/notes/login/" || path === "/notes/login") return path.endsWith("/") ? { kind: "login" } : "slash";
+  if (path === "/notes/welcome/" || path === "/notes/welcome") return path.endsWith("/") ? { kind: "welcome" } : "slash";
   const h = path.match(/^\/notes\/@([a-z0-9_]{3,20})(\/?)$/);
   if (h) return h[2] ? { kind: "handle", handle: h[1]! } : "slash";
   const w = path.match(/^\/notes\/writers\/([a-z0-9]{1,20})(\/?)$/);
   if (w) return w[2] ? { kind: "writer", publicId: w[1]! } : "slash";
   const n = path.match(/^\/notes\/([a-z0-9]{1,20})(\/?)$/);
-  if (n && n[1] !== "writers") return n[2] ? { kind: "note", id: n[1]! } : "slash";
+  if (n && !["writers", "login", "welcome", "write", "img", "auth", "api"].includes(n[1]!)) return n[2] ? { kind: "note", id: n[1]! } : "slash";
   return null;
 }
 
-async function build(route: Route, url: URL, env: Env): Promise<Response> {
+async function build(route: Exclude<Route, { kind: "login" } | { kind: "welcome" }>, url: URL, env: Env): Promise<Response> {
   let page: Page;
   try {
     if (route.kind === "list") {
@@ -169,7 +183,7 @@ async function api<T>(env: Env, path: string): Promise<T | number> {
 }
 
 /** 枠のページに head と main を差し込む。 */
-async function shell(env: Env, page: Page, status: number, ogType: "article" | "website"): Promise<Response> {
+async function shell(env: Env, page: Page, status: number, ogType: "article" | "website", cacheable = true): Promise<Response> {
   const base = await env.ASSETS.fetch(new Request(`${SITE_ORIGIN}${SHELL}`));
   const { head } = page;
   const canonical = `${SITE_ORIGIN}${head.canonical}`;
@@ -198,7 +212,7 @@ async function shell(env: Env, page: Page, status: number, ogType: "article" | "
     "Content-Security-Policy": csp(base.headers.get("Content-Security-Policy")),
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "strict-origin-when-cross-origin",
-    "Cache-Control": status === 200 ? "public, max-age=60" : "no-store",
+    "Cache-Control": status === 200 && cacheable ? "public, max-age=60" : "no-store",
   });
   return rw.transform(new Response(base.body, { status, headers }));
 }

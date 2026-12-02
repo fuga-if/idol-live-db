@@ -146,3 +146,26 @@ it("ノートの画像は /notes/img/<id>.<ext> だけを API に回す", async 
   expect(noteImage("/notes/img/../x.jpg")).toBeNull();
   expect(noteImage("/notes/img/ABC123def456.png")).toBeNull();
 });
+
+describe("Web のログイン", () => {
+  it("戻す先はノートの中だけ、中継する API の口は決めたものだけ", async () => {
+    const { safeNext, apiAllowed, jwtPayload } = await import("../worker/auth");
+    expect(safeNext("/notes/write/")).toBe("/notes/write/");
+    expect(safeNext("https://evil.example/")).toBe("/notes/");
+    expect(safeNext("//evil.example/")).toBe("/notes/");
+    expect(safeNext("/notes/auth/logout")).toBe("/notes/");
+    expect(apiAllowed("POST", "/notes")).toBe(true);
+    expect(apiAllowed("PUT", "/me/note-drafts/abc")).toBe(true);
+    expect(apiAllowed("DELETE", "/users/me")).toBe(false);
+    expect(apiAllowed("PUT", "/admin/notes/abc")).toBe(false);
+    expect(apiAllowed("POST", "/notes/images")).toBe(true);
+    const tok = `x.${btoa(JSON.stringify({ nonce: "n1" })).replace(/=+$/, "")}.y`;
+    expect(jwtPayload(tok)?.nonce).toBe("n1");
+  });
+
+  it("ログインと @ID の画面は道を持ち、ノートの id と取り違えない", () => {
+    expect(match("/notes/login/")).toEqual({ kind: "login" });
+    expect(match("/notes/welcome/")).toEqual({ kind: "welcome" });
+    expect(match("/notes/write/")).toBeNull();
+  });
+});
