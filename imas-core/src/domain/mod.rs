@@ -5,6 +5,7 @@ pub mod ai_producer_card;
 pub mod app_navigation;
 pub mod app_version_gate;
 pub mod articles;
+pub mod notes;
 pub mod attendance;
 pub mod auth_rules;
 pub mod backup_import_summary;

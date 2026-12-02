@@ -1,0 +1,88 @@
+//! ノートを書く側の FFI 面。規則は domain::notes (読み方は imas-article、通信の契約は routes/notes.ts)。
+
+use crate::domain::notes::{self, NoteEmbedName, NoteEmbedRef, NoteKindOption};
+
+/// 書く種類 (選ぶ順)。
+#[uniffi::export]
+pub fn note_kinds() -> Vec<NoteKindOption> {
+    notes::note_kinds()
+}
+
+/// 種類の名前 (知らない値は「自由に」)。
+#[uniffi::export]
+pub fn note_kind_label(wire: String) -> String {
+    notes::note_kind_label(&wire)
+}
+
+/// 本文の差し込み (web を除く)。編集画面に渡す前に名前を引く。
+#[uniffi::export]
+pub fn note_embeds(markdown: String) -> Vec<NoteEmbedRef> {
+    notes::note_embeds(&markdown)
+}
+
+/// 本文を編集画面に渡す JSON。
+#[uniffi::export]
+pub fn note_editor_json(markdown: String, names: Vec<NoteEmbedName>) -> String {
+    notes::note_editor_json(&markdown, &names)
+}
+
+/// 差し込みを 1 つ足すときに編集画面へ渡す JSON (ブロック 1 つ)。
+#[uniffi::export]
+pub fn note_embed_block_json(kind: String, id: String, from: Option<u32>, to: Option<u32>, name: String) -> String {
+    notes::note_embed_block_json(&kind, &id, from, to, &name)
+}
+
+/// 編集画面の JSON を保存する Markdown に。
+#[uniffi::export]
+pub fn note_markdown_from_editor_json(json: String) -> String {
+    notes::note_markdown_from_editor_json(&json)
+}
+
+/// 本文の文字数 (書式と改行を除く)。
+#[uniffi::export]
+pub fn note_char_count(markdown: String) -> u32 {
+    notes::note_char_count(&markdown)
+}
+
+/// 外のページの URL を確かめた結果。
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
+pub struct NoteWebUrlCheck {
+    /// 使える URL (前後の空白を落としたもの)。だめなら None。
+    pub url: Option<String>,
+    /// だめな理由。
+    pub problem: Option<String>,
+    /// 画像として出るか (X・Imgur)。
+    pub is_image: bool,
+}
+
+#[uniffi::export]
+pub fn note_web_url_check(input: String) -> NoteWebUrlCheck {
+    match notes::note_web_url(&input) {
+        Ok(url) => NoteWebUrlCheck { is_image: notes::note_web_url_is_image(&url), url: Some(url), problem: None },
+        Err(p) => NoteWebUrlCheck { url: None, problem: Some(p), is_image: false },
+    }
+}
+
+/// 公開の前の確かめ (問題が無ければ None)。
+#[uniffi::export]
+pub fn note_publish_problem(title: String, markdown: String) -> Option<String> {
+    notes::note_publish_problem(&title, &markdown)
+}
+
+/// サーバに断られたときの 1 行 (`status` 0 は届かなかった)。
+#[uniffi::export]
+pub fn note_rejection_message(status: u16, response_json: String) -> String {
+    notes::note_rejection_message(status, &response_json)
+}
+
+/// 公開したノートの Web の URL。
+#[uniffi::export]
+pub fn note_web_url_for(id: String) -> String {
+    notes::note_web_url_for(&id)
+}
+
+/// 題の文字数の上限。
+#[uniffi::export]
+pub fn note_max_title_chars() -> u32 {
+    notes::NOTE_MAX_TITLE_CHARS
+}

@@ -496,6 +496,9 @@ struct ProduceTabView: View {
             }
 
             ImasShortcutGroup("みんな") {
+                NavigationLink { NotesView() } label: {
+                    ImasShortcutTile(systemImage: "pencil.line", label: "ノート", seed: pickBrandSeed)
+                }
                 NavigationLink { RecentEditsView() } label: {
                     ImasShortcutTile(systemImage: "person.2", label: "編集の動き", seed: pickBrandSeed)
                 }
