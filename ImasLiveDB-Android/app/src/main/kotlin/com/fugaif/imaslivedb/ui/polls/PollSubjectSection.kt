@@ -25,6 +25,7 @@ import com.fugaif.imaslivedb.ui.designsystem.ImasSectionHeaderStyle
 import com.fugaif.imaslivedb.ui.designsystem.ImasSignInPrompt
 import com.fugaif.imaslivedb.ui.theme.DS
 import uniffi.imas_core.PollCardTarget
+import uniffi.imas_core.pollListShows
 
 /**
  * 主役の詳細 (アイドル・ユニット・曲・ライブ・公演) に置く「このお題」の区画。iOS `PollSubjectSection` の移植。
@@ -55,7 +56,7 @@ fun PollSubjectSection(
 
     LaunchedEffect(subjects.map { it.queryKey }, reload) {
         val found = runCatching { module.communityApi.pollsBySubjects(subjects.map { it.queryKey }, includeEnded = true) }.getOrNull()
-        polls = found.orEmpty().map { PollCard(it, runCatching { it.topEntityId?.let { id -> resolver.resolve(listOf(id), it.target)[id]?.title } }.getOrNull()) }
+        polls = found.orEmpty().filter { pollListShows(it.reportedByMe) }.map { PollCard(it, runCatching { it.topEntityId?.let { id -> resolver.resolve(listOf(id), it.target)[id]?.title } }.getOrNull()) }
         didLoad = true
     }
 

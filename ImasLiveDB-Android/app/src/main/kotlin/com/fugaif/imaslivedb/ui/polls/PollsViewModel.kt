@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import uniffi.imas_core.pollListShows
 
 /**
  * 一覧の 1 行。お題の要約と、いま 1 位の候補の名前 (まだ票が無ければ null)。
@@ -86,9 +87,13 @@ data class PollsUiState(
      */
     val totalCount: Int? = null
 ) {
-    /** 種類・カテゴリの絞り込みを掛けた並び (カテゴリはサーバで絞った後だが、担当のお題はここで絞る)。 */
+    /**
+     * 種類・カテゴリの絞り込みを掛けた並び (カテゴリはサーバで絞った後だが、担当のお題はここで絞る)。
+     * 自分が通報したお題も外す (コアの `pollListShows`。ページ送りの数は変えないので cards からは外さない)。
+     */
     fun filtered(cards: List<PollCard>): List<PollCard> = cards.filter {
-        (kindFilter == null || it.poll.target == kindFilter) && (categoryFilter == null || it.poll.category == categoryFilter)
+        pollListShows(it.poll.reportedByMe) &&
+            (kindFilter == null || it.poll.target == kindFilter) && (categoryFilter == null || it.poll.category == categoryFilter)
     }
 
     /** 絞り込みのメニューに並べるカテゴリの組。種類を選んでいればその種類の組だけ、選んでいなければ両方。 */
