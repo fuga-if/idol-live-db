@@ -151,10 +151,10 @@ fun WriterHandleSheet(mode: WriterHandleMode, onFinish: (String?) -> Unit) {
     }
     val toolbar = when (mode) {
         WriterHandleMode.Welcome -> ImasSheetToolbarKind.Decide(
-            canDecide = canDecide, isDeciding = isSaving, onLater = { onFinish(null) }, onDecide = ::decide
+            canDecide = canDecide, isDeciding = isSaving, onLater = { onFinish(null) }, onDecide = { decide() }
         )
         else -> ImasSheetToolbarKind.Submit(
-            canSubmit = canDecide, isSubmitting = isSaving, onCancel = { onFinish(null) }, onSubmit = ::decide
+            canSubmit = canDecide, isSubmitting = isSaving, onCancel = { onFinish(null) }, onSubmit = { decide() }
         )
     }
     val shown = handle.ifEmpty { current.orEmpty() }
@@ -193,7 +193,7 @@ fun WriterHandleSheet(mode: WriterHandleMode, onFinish: (String?) -> Unit) {
                                 isIdentifier = true,
                                 enabled = !isLocked,
                                 autofocus = !isLocked,
-                                onDone = ::decide
+                                onDone = { decide() }
                             )
                         }
                         if (!isLocked) {
