@@ -30,13 +30,27 @@ enum AppAnalytics {
             logger.info("analytics: テスト実行中 → 計測は OSLog のみ")
             return
         }
-        if Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist") != nil {
+        if let path = Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist") {
+            // UI テストが起動したアプリは `isRunningTests` に掛からない (XCTest の環境変数はテスト側の
+            // プロセスにしか無い)。CI のダミー plist のまま configure すると上と同じ abort になる。
+            guard hasUsableAPIKey(plistPath: path) else {
+                logger.info("analytics: GoogleService-Info.plist の API_KEY がダミー → 計測は OSLog のみ")
+                return
+            }
             FirebaseApp.configure()
             logger.info("analytics: Firebase configured")
         } else {
             logger.info("analytics: GoogleService-Info.plist なし → 計測は OSLog のみ")
         }
         #endif
+    }
+
+    /// `FIRInstallations` は API_KEY が「A で始まる 39 文字」でないと NSException を投げる
+    /// (Swift から捕まえられない)。その形でなければ Firebase を呼ばない。
+    private static func hasUsableAPIKey(plistPath: String) -> Bool {
+        guard let plist = NSDictionary(contentsOfFile: plistPath),
+              let key = plist["API_KEY"] as? String else { return false }
+        return key.hasPrefix("A") && key.count == 39
     }
 
     /// 画面表示。`name` は安定したスクリーン識別子 (例 "events", "event_detail")。
