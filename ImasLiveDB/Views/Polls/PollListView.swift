@@ -353,12 +353,21 @@ extension Poll {
         status == "active" && endsAt > Date()
     }
 
-    var statusLabel: String {
-        if !isActive { return "終了" }
-        let days = Calendar.current.dateComponents([.day], from: Date(), to: endsAt).day ?? 0
-        if days == 0 { return "本日締切" }
-        return "残り\(days)日"
+    /// 一覧の札 (「残り3日」「本日締切」「終了」、コアの `pollStatusLabel`)。
+    var statusLabel: String { statusLabel(now: Date(), precise: false) }
+
+    /// 状態の札。詳細は `precise` で分まで (「残り 5時間12分」)。
+    func statusLabel(now: Date, precise: Bool) -> String {
+        pollStatusLabel(isActive: isActive, endsAtMs: Self.epochMs(endsAt), nowMs: Self.epochMs(now), precise: precise)
     }
+
+    /// 締切の日付と時刻 (端末の暦、コアの `pollDeadline`)。
+    var deadline: PollDeadline {
+        pollDeadline(endsAtMs: Self.epochMs(endsAt),
+                     tzOffsetSeconds: Int32(TimeZone.current.secondsFromGMT(for: endsAt)))
+    }
+
+    private static func epochMs(_ date: Date) -> Int64 { Int64((date.timeIntervalSince1970 * 1000).rounded()) }
 
     /// 一覧・ヘッダで使う、スコープを一目で示すバッジ用ラベル。 `.all` は nil。
     var scopeShortLabel: String? {

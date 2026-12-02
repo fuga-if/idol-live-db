@@ -492,8 +492,6 @@ pub struct PollSegmentTab {
 pub struct PollSegmentView {
     pub total_voters: u32,
     pub answered_voters: u32,
-    /// 掲示板の「答えた人」(「71%」)。投票者が 0 なら空。
-    pub answered_share_label: String,
     /// タブの下の注 (「答えない 61 人は全体にだけ入ります」)。答えない人がいなければ None。
     pub unanswered_note: Option<String>,
     /// 区分が 1 つも無い軸はタブを出さない。
@@ -600,16 +598,10 @@ pub fn poll_segment_view(
         }
     }
 
-    let answered_share_label = if wire.total_voters == 0 {
-        String::new()
-    } else {
-        format!("{}%", (wire.answered_voters as u64 * 100 + wire.total_voters as u64 / 2) / wire.total_voters as u64)
-    };
     let unanswered = wire.total_voters.saturating_sub(wire.answered_voters);
     Some(PollSegmentView {
         total_voters: wire.total_voters,
         answered_voters: wire.answered_voters,
-        answered_share_label,
         unanswered_note: (unanswered > 0).then(|| format!("答えない {unanswered} 人は全体にだけ入ります")),
         tabs,
     })
@@ -784,6 +776,61 @@ pub fn poll_vote_tray(my_vote_count: u32, is_manual_scope: bool) -> PollVoteTray
     }
 }
 
+// ---------------------------------------------------------------------------
+// 締切
+// ---------------------------------------------------------------------------
+
+/// お題の状態の札。一覧は日単位 (`precise = false`: 「残り3日」「本日締切」)、
+/// 詳細は分まで (`precise = true`: 「残り 2日5時間」「残り 5時間12分」「残り 12分」)。
+/// 締切を過ぎた・サーバが閉じたお題は「終了」。
+pub fn poll_status_label(is_active: bool, ends_at_ms: i64, now_ms: i64, precise: bool) -> String {
+    let left_ms = ends_at_ms - now_ms;
+    if !is_active || left_ms <= 0 {
+        return "終了".into();
+    }
+    const MINUTE: i64 = 60_000;
+    const HOUR: i64 = 60 * MINUTE;
+    const DAY: i64 = 24 * HOUR;
+    if !precise {
+        let days = left_ms / DAY;
+        return if days == 0 { "本日締切".into() } else { format!("残り{days}日") };
+    }
+    // 切り捨てで数える (「残り 1分」の間に締切が来る。切り上げると締切の瞬間まで 1 分が残る)。
+    let days = left_ms / DAY;
+    let hours = left_ms % DAY / HOUR;
+    let minutes = left_ms % HOUR / MINUTE;
+    if days > 0 {
+        if hours > 0 { format!("残り {days}日{hours}時間") } else { format!("残り {days}日") }
+    } else if hours > 0 {
+        if minutes > 0 { format!("残り {hours}時間{minutes}分") } else { format!("残り {hours}時間") }
+    } else if minutes > 0 {
+        format!("残り {minutes}分")
+    } else {
+        "まもなく締切".into()
+    }
+}
+
+/// 締切の日時を掲示板に出す形 (端末の暦)。日付は大きく、時刻は単位の位置に小さく。
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
+pub struct PollDeadline {
+    /// 「12/1」
+    pub date: String,
+    /// 「21:00」
+    pub time: String,
+}
+
+/// `tz_offset_seconds` は締切の瞬間の端末のオフセット (夏時間はここでは扱わない)。
+pub fn poll_deadline(ends_at_ms: i64, tz_offset_seconds: i32) -> PollDeadline {
+    use chrono::{DateTime, Datelike, FixedOffset, Timelike};
+    let utc = DateTime::from_timestamp_millis(ends_at_ms).unwrap_or(DateTime::UNIX_EPOCH);
+    let offset = FixedOffset::east_opt(tz_offset_seconds).unwrap_or(FixedOffset::east_opt(0).expect("0 は有効"));
+    let local = utc.with_timezone(&offset);
+    PollDeadline {
+        date: format!("{}/{}", local.month(), local.day()),
+        time: format!("{}:{:02}", local.hour(), local.minute()),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -922,7 +969,6 @@ mod tests {
         ]}"#;
         let names = vec![BrandShortName { brand_id: "283".into(), short_name: "シャニ".into() }];
         let v = poll_segment_view(json, &overall(), &names).unwrap();
-        assert_eq!(v.answered_share_label, "71%");
         assert_eq!(v.unanswered_note.as_deref(), Some("答えない 61 人は全体にだけ入ります"));
         // 区分の無い軸 (age) はタブを出さない
         assert_eq!(v.tabs.iter().map(|t| t.label.as_str()).collect::<Vec<_>>(), vec!["男女", "担当"]);
@@ -1001,5 +1047,37 @@ mod tests {
         assert_eq!(full.used, 3);
         assert_eq!(full.remaining_label, "投票済み");
         assert!(!full.can_add_candidate);
+    }
+
+    #[test]
+    fn status_label_counts_down_to_minutes_when_precise() {
+        let now = 1_000_000_000_000;
+        let m = 60_000;
+        let at = |mins: i64| poll_status_label(true, now + mins * m, now, true);
+        assert_eq!(at(2 * 1440 + 5 * 60 + 30), "残り 2日5時間");
+        assert_eq!(at(1440), "残り 1日");
+        assert_eq!(at(5 * 60 + 12), "残り 5時間12分");
+        assert_eq!(at(3 * 60), "残り 3時間");
+        assert_eq!(at(12), "残り 12分");
+        assert_eq!(poll_status_label(true, now + 30_000, now, true), "まもなく締切");
+        assert_eq!(poll_status_label(true, now, now, true), "終了");
+        assert_eq!(poll_status_label(false, now + 60 * m, now, true), "終了");
+    }
+
+    #[test]
+    fn status_label_is_daily_in_lists() {
+        let now = 1_000_000_000_000;
+        let h = 3_600_000;
+        assert_eq!(poll_status_label(true, now + 23 * h, now, false), "本日締切");
+        assert_eq!(poll_status_label(true, now + 50 * h, now, false), "残り2日");
+        assert_eq!(poll_status_label(true, now - 1, now, false), "終了");
+    }
+
+    #[test]
+    fn deadline_follows_device_offset() {
+        // 2026-12-01T12:00:00Z は JST で 12/1 21:00、UTC-10 で 12/1 2:00。
+        let ms = 1_796_126_400_000;
+        assert_eq!(poll_deadline(ms, 9 * 3600), PollDeadline { date: "12/1".into(), time: "21:00".into() });
+        assert_eq!(poll_deadline(ms, -10 * 3600), PollDeadline { date: "12/1".into(), time: "2:00".into() });
     }
 }

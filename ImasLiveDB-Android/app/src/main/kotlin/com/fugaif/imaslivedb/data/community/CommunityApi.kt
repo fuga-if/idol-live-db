@@ -1,6 +1,10 @@
 package com.fugaif.imaslivedb.data.community
 
+import java.util.TimeZone
 import uniffi.imas_core.CommunityStats
+import uniffi.imas_core.PollDeadline
+import uniffi.imas_core.pollDeadline
+import uniffi.imas_core.pollStatusLabel
 import uniffi.imas_core.PollCardTarget
 import uniffi.imas_core.PollCategoryOption
 import uniffi.imas_core.pollCategory
@@ -59,8 +63,14 @@ class CommunityApi(private val http: WorkerHttpClient) : PollCommenting, Article
         /** iOS Poll.isActive の移植: サーバが active かつ締切前。 */
         val isActive: Boolean get() = status == "active" && endsAtMs > System.currentTimeMillis()
 
-        /** iOS Poll.statusLabel の移植。 */
-        val statusLabel: String get() = pollStatusLabel(isActive, endsAtMs)
+        /** 一覧の札 (「残り3日」「本日締切」「終了」、コアの `pollStatusLabel`)。 */
+        val statusLabel: String get() = statusLabel(System.currentTimeMillis(), precise = false)
+
+        /** 状態の札。詳細は [precise] で分まで (「残り 5時間12分」)。 */
+        fun statusLabel(nowMs: Long, precise: Boolean): String = pollStatusLabel(isActive, endsAtMs, nowMs, precise)
+
+        /** 締切の日付と時刻 (端末の暦、コアの `pollDeadline`)。 */
+        val deadline: PollDeadline get() = pollDeadline(endsAtMs, TimeZone.getDefault().getOffset(endsAtMs) / 1000)
 
         /** お題の種類 (読み方はコア。知らない値は曲)。 */
         val target: PollCardTarget get() = pollTargetOrSong(targetType)
@@ -187,8 +197,14 @@ class CommunityApi(private val http: WorkerHttpClient) : PollCommenting, Article
         /** iOS Poll.isActive の移植: サーバが active かつ締切前。 */
         val isActive: Boolean get() = status == "active" && endsAtMs > System.currentTimeMillis()
 
-        /** iOS Poll.statusLabel の移植。 */
-        val statusLabel: String get() = pollStatusLabel(isActive, endsAtMs)
+        /** 一覧の札 (コアの `pollStatusLabel`)。 */
+        val statusLabel: String get() = statusLabel(System.currentTimeMillis(), precise = false)
+
+        /** 状態の札。詳細は [precise] で分まで。 */
+        fun statusLabel(nowMs: Long, precise: Boolean): String = pollStatusLabel(isActive, endsAtMs, nowMs, precise)
+
+        /** 締切の日付と時刻 (端末の暦)。 */
+        val deadline: PollDeadline get() = pollDeadline(endsAtMs, TimeZone.getDefault().getOffset(endsAtMs) / 1000)
 
         val target: PollCardTarget get() = pollTargetOrSong(targetType)
         val subject: PollSubject? get() = PollSubject.from(subjectType, subjectId)
@@ -1213,13 +1229,6 @@ class CommunityApi(private val http: WorkerHttpClient) : PollCommenting, Article
         const val TAG_HISTORY_PAGE_SIZE = 30
         private const val STATS_TTL_MS = 30 * 60 * 1000L
     }
-}
-
-/** お題の状態の札 (iOS Poll.statusLabel の移植)。一覧と詳細で同じ文言にする。 */
-private fun pollStatusLabel(isActive: Boolean, endsAtMs: Long): String {
-    if (!isActive) return "終了"
-    val days = ((endsAtMs - System.currentTimeMillis()) / 86_400_000L)
-    return if (days <= 0) "本日締切" else "残り${days}日"
 }
 
 /** お題の種類 (読み方はコアの `pollTargetFromWire`。知らない値は古い挙動のまま曲)。 */

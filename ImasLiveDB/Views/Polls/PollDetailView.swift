@@ -258,7 +258,10 @@ struct PollDetailView: View {
 
             HStack(spacing: DS.sp2) {
                 ImasChip(text: poll.targetType.label)
-                ImasChip(text: poll.statusLabel)
+                // 開催中は分まで数える (1 分ごとに書き換える)。
+                TimelineView(.everyMinute) { context in
+                    ImasChip(text: poll.statusLabel(now: context.date, precise: true))
+                }
                 if poll.hideInterim == true, poll.isActive {
                     ImasChip(text: "締切まで順位を伏せる", systemImage: "eye.slash")
                 }
@@ -321,16 +324,16 @@ struct PollDetailView: View {
 
     private func resultBoard(detail: PollDetail) -> some View {
         let meta = detail.poll.targetType.meta
-        let day = Calendar.current.dateComponents([.month, .day], from: detail.poll.endsAt)
+        let deadline = detail.poll.deadline
+        // 候補の数・属性を答えた人の割合は出さない (結果を見る人には要らない数)。
         var cells = [
             ImasBoard.Cell(value: (detail.poll.totalVotes ?? detail.entries.reduce(0) { $0 + $1.voteCount }).formatted(),
                            unit: "票", label: "投票"),
-            ImasBoard.Cell(value: detail.entries.count.formatted(), unit: meta.countUnit, label: "候補"),
-            ImasBoard.Cell(value: "\(day.month ?? 0)/\(day.day ?? 0)", label: "締切"),
         ]
-        if let share = segmentView?.answeredShareLabel, !share.isEmpty {
-            cells.append(ImasBoard.Cell(value: share, label: "答えた人"))
+        if let voters = segmentView?.totalVoters, voters > 0 {
+            cells.append(ImasBoard.Cell(value: voters.formatted(), unit: "人", label: "投票した人"))
         }
+        cells.append(ImasBoard.Cell(value: deadline.date, unit: deadline.time, label: "締切"))
         let ranks = pollCompetitionRanks(votes: detail.entries.map { UInt32(clamping: $0.voteCount) })
         let podium = detail.entries.prefix(3).enumerated().map { index, entry in
             let c = candidates[entry.entityId]
@@ -418,7 +421,7 @@ struct PollDetailView: View {
             }
         } header: {
             ImasSectionHeader(
-                hidden ? "候補" : (detail.poll.isActive ? "ランキング" : "4 位から"),
+                hidden ? "候補" : (detail.poll.isActive ? "ランキング" : "\(ranks[safe: offset].map { Int($0) } ?? 4) 位から"),
                 count: detail.entries.isEmpty ? nil : "\(detail.entries.count)\(detail.poll.targetType.meta.countUnit)",
                 style: .small
             )

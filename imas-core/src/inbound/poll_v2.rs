@@ -3,7 +3,7 @@
 use crate::domain::poll_result_card::PollCardTarget;
 use crate::domain::poll_v2::{
     self, AgeBand, AgeBandOption, BrandShortName, CareerYearOption, PerformanceKeyParts, PollBrandEntryInput,
-    PollBrandSection, PollSegmentEntryInput, PollSegmentView, PollSubjectKind, PollTargetMeta, PollVoteTray,
+    PollBrandSection, PollDeadline, PollSegmentEntryInput, PollSegmentView, PollSubjectKind, PollTargetMeta, PollVoteTray,
     UnitEmblemStyle, UnitGatherLayout, VoterAttributes, VoterGender, VoterGenderOption,
 };
 
@@ -162,4 +162,16 @@ pub fn unit_stripe_colors(member_colors: Vec<Option<String>>) -> Vec<String> {
 #[uniffi::export]
 pub fn poll_vote_tray(my_vote_count: u32, is_manual_scope: bool) -> PollVoteTray {
     poll_v2::poll_vote_tray(my_vote_count, is_manual_scope)
+}
+
+/// お題の状態の札 (一覧は日単位、詳細は分まで)。
+#[uniffi::export]
+pub fn poll_status_label(is_active: bool, ends_at_ms: i64, now_ms: i64, precise: bool) -> String {
+    poll_v2::poll_status_label(is_active, ends_at_ms, now_ms, precise)
+}
+
+/// 締切の日付と時刻 (端末の暦)。
+#[uniffi::export]
+pub fn poll_deadline(ends_at_ms: i64, tz_offset_seconds: i32) -> PollDeadline {
+    poll_v2::poll_deadline(ends_at_ms, tz_offset_seconds)
 }

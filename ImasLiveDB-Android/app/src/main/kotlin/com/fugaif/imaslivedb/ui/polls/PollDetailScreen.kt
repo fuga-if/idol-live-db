@@ -26,6 +26,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import kotlinx.coroutines.delay
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -92,7 +94,6 @@ import com.fugaif.imaslivedb.ui.share.SocialShareIconButton
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.ImasNumeralSize
 import com.fugaif.imaslivedb.ui.theme.ImasTextRole
-import java.util.Calendar
 import uniffi.imas_core.BrandShortName
 import uniffi.imas_core.PollBrandEntryInput
 import uniffi.imas_core.PollCardTarget
@@ -331,7 +332,14 @@ fun PollDetailScreen(
                         )
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(detail.statusLabel, style = ImasTextRole.META.style, color = if (detail.isActive) DS.pick else DS.ink3)
+                        // 開催中は分まで数える (1 分ごとに書き換える)。
+                        val now by produceState(System.currentTimeMillis()) {
+                            while (true) {
+                                delay(60_000L - value % 60_000L)
+                                value = System.currentTimeMillis()
+                            }
+                        }
+                        Text(detail.statusLabel(now, precise = true), style = ImasTextRole.META.style, color = if (detail.isActive) DS.pick else DS.ink3)
                         ScopeBadge(detail)
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
@@ -352,7 +360,7 @@ fun PollDetailScreen(
 
                 // 締切後は掲示板と表彰台。
                 if (!detail.isActive && detail.entries.isNotEmpty()) {
-                    ResultBoard(detail, state, segmentView?.answeredShareLabel, onOpen)
+                    ResultBoard(detail, state, segmentView?.totalVoters, onOpen)
                 }
 
                 if (resultTabs.size > 1) {
@@ -550,16 +558,16 @@ fun PollDetailScreen(
 private fun ResultBoard(
     detail: CommunityApi.PollDetail,
     state: PollDetailUiState,
-    answeredShareLabel: String?,
+    totalVoters: UInt?,
     onOpen: (PollDestination) -> Unit
 ) {
     val meta = pollTargetMeta(detail.target)
-    val cal = remember(detail.endsAtMs) { Calendar.getInstance().apply { timeInMillis = detail.endsAtMs } }
+    val deadline = remember(detail.endsAtMs) { detail.deadline }
+    // 候補の数・属性を答えた人の割合は出さない (結果を見る人には要らない数)。
     val cells = buildList {
         add(ImasBoardCell(value = detail.totalVotes.coerceAtLeast(detail.entries.sumOf { it.voteCount }).toString(), unit = "票", label = "投票"))
-        add(ImasBoardCell(value = detail.entries.size.toString(), unit = meta.countUnit, label = "候補"))
-        add(ImasBoardCell(value = "${cal.get(Calendar.MONTH) + 1}/${cal.get(Calendar.DAY_OF_MONTH)}", label = "締切"))
-        if (!answeredShareLabel.isNullOrEmpty()) add(ImasBoardCell(value = answeredShareLabel, label = "答えた人"))
+        if (totalVoters != null && totalVoters > 0u) add(ImasBoardCell(value = totalVoters.toString(), unit = "人", label = "投票した人"))
+        add(ImasBoardCell(value = deadline.date, unit = deadline.time, label = "締切"))
     }
     val ranks = pollCompetitionRanks(detail.entries.map { it.voteCount.coerceAtLeast(0).toUInt() })
     val podium = detail.entries.take(3).mapIndexed { index, entry ->
@@ -598,7 +606,7 @@ private fun RankingSection(
     Column {
         if (shown.isNotEmpty() || active) {
             ImasSectionHeader(
-                title = if (hidden) "候補" else if (active) "ランキング" else "4 位から",
+                title = if (hidden) "候補" else if (active) "ランキング" else "${ranks.getOrNull(offset)?.toInt() ?: 4} 位から",
                 count = if (detail.entries.isEmpty()) null else "${detail.entries.size}${pollTargetMeta(detail.target).countUnit}",
                 style = ImasSectionHeaderStyle.SMALL,
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = DS.Space.header)

@@ -53,11 +53,13 @@ struct ImasPodium: View {
     }
 
     /// 2・1・3 位の横並び。1 位の枠だけ上に伸ばし、同じ高さの台に揃えない (紙面のまま)。
+    /// 同票は同じ順位 (1・1・3 / 1・2・2) なので、枠の大きさは並びでなく順位で決める
+    /// (同票の 1 位が 2 人なら 2 人とも高い枠)。
     private var rowLayout: some View {
         let order = [1, 0, 2].filter { $0 < entries.count }
         return HStack(alignment: .bottom, spacing: DS.Space.gap) {
             ForEach(order, id: \.self) { i in
-                slot(entries[i], first: i == 0)
+                slot(entries[i], first: entries[i].rank == 1)
             }
         }
         .frame(maxWidth: .infinity)

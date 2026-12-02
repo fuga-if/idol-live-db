@@ -93,12 +93,15 @@ fun ImasPodium(entries: List<ImasPodiumEntry>, modifier: Modifier = Modifier, la
     }
 }
 
-/** 2・1・3 位の横並び。1 位の枠だけ上に伸ばし、同じ高さの台に揃えない (紙面のまま)。 */
+/**
+ * 2・1・3 位の横並び。1 位の枠だけ上に伸ばし、同じ高さの台に揃えない (紙面のまま)。
+ * 同票は同じ順位 (1・1・3 / 1・2・2) なので、枠の大きさは並びでなく順位で決める。
+ */
 @Composable
 private fun PodiumRow(entries: List<ImasPodiumEntry>, modifier: Modifier) {
     val order = listOf(1, 0, 2).filter { it < entries.size }
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(DS.Space.gap), verticalAlignment = Alignment.Bottom) {
-        order.forEach { i -> PodiumSlot(entries[i], first = i == 0, modifier = Modifier.weight(1f)) }
+        order.forEach { i -> PodiumSlot(entries[i], first = entries[i].rank == 1, modifier = Modifier.weight(1f)) }
     }
 }
 
