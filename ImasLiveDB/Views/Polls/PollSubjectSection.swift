@@ -71,6 +71,7 @@ struct PollSubjectSection: View {
     private func load() async {
         defer { didLoad = true }
         polls = (try? await AppContainer.shared.communityVoting.pollsBySubjects(
-            keys: subjects.map(\.queryKey), includeEnded: true)) ?? []
+            keys: subjects.map(\.queryKey), includeEnded: true))?
+            .filter { pollListShows(reportedByMe: $0.reportedByMe == true) } ?? []
     }
 }

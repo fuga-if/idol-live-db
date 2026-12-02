@@ -254,8 +254,10 @@ struct PollListView: View {
         return Array(keys.prefix(20))
     }
 
-    private func pollCards(_ polls: [Poll]) -> some View {
-        ImasCardList {
+    private func pollCards(_ all: [Poll]) -> some View {
+        // 自分が通報したお題は出さない (ページ送りの数は変えないので、配列からは外さない)。
+        let polls = all.filter { pollListShows(reportedByMe: $0.reportedByMe == true) }
+        return ImasCardList {
             ForEach(polls) { poll in
                 if poll.id != polls.first?.id {
                     ImasRowDivider(inset: DS.sp5)

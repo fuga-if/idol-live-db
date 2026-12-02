@@ -516,6 +516,8 @@ struct Poll: Codable, Identifiable, Hashable, Sendable {
     var hideInterim: Bool? = nil
     /// カテゴリの値 (`looks` / `season` …)。古いサーバ・振り分け前のお題は nil (未分類)。
     var category: String? = nil
+    /// 呼び出した人がこのお題を通報したか。一覧では外して出す (コアの `pollListShows`)。古いサーバ・未ログインは nil。
+    var reportedByMe: Bool? = nil
 
     /// nil 時のフォールバックを内包したアクセサ。
     var scope: PollCandidateScope { candidateScope ?? .all }

@@ -23,6 +23,10 @@ final class PollDetailViewModel {
     private(set) var isDeleting = false
     /// 削除失敗時のエラーメッセージ。投票エラー (errorMessage) とは表示箇所が異なるため分離する。
     var deleteErrorMessage: String?
+    /// 通報・運営の「戻す」の進行中 (連打防止)。
+    private(set) var isModerating = false
+    /// 通報・戻すの失敗。
+    var moderationErrorMessage: String?
 
     /// View の init (nonisolated) から生成できるよう init も nonisolated にする。
     nonisolated init(pollId: String, voting: any CommunityVoting,
@@ -134,6 +138,52 @@ final class PollDetailViewModel {
             deleteErrorMessage = (error as? APIClientError)?.errorDescription ?? "削除に失敗しました。時間をおいて再試行してください。"
             AppAnalytics.event("poll_delete_failed")
             return false
+        }
+    }
+
+    // MARK: - 通報・運営
+
+    /// 通報の印・隠したお題の帯・運営の「戻す」。出し分けはコア (`pollModerationView`)。
+    func moderation(isAdmin: Bool) -> PollModerationView? {
+        poll.map {
+            pollModerationView(input: PollModerationInput(
+                status: $0.status, isOwnPoll: $0.isOwnPoll == true, isAdmin: isAdmin, reportedByMe: $0.reportedByMe == true))
+        }
+    }
+
+    /// お題を通報する。成功したら「通報済み」にする (一覧は次に読むときサーバの印で外れる)。
+    @discardableResult
+    func report(reason: String) async -> Bool {
+        guard !isModerating, let detail else { return false }
+        isModerating = true
+        defer { isModerating = false }
+        moderationErrorMessage = nil
+        do {
+            try await voting.reportPoll(id: pollId, reason: reason)
+            var poll = detail.poll
+            poll.reportedByMe = true
+            self.detail = PollDetail(poll: poll, entries: detail.entries, myVoteCount: detail.myVoteCount,
+                                     votesHidden: detail.votesHidden)
+            AppAnalytics.event("poll_report")
+            return true
+        } catch {
+            moderationErrorMessage = pollReportTexts().reportFailed
+            return false
+        }
+    }
+
+    /// 運営が隠したお題を戻す。戻したら読み直す。
+    func restore() async {
+        guard !isModerating else { return }
+        isModerating = true
+        moderationErrorMessage = nil
+        do {
+            try await voting.moderatePoll(id: pollId, status: "active")
+            isModerating = false
+            await load()
+        } catch {
+            isModerating = false
+            moderationErrorMessage = pollReportTexts().restoreFailed
         }
     }
 
