@@ -419,9 +419,10 @@ mod tests {
 
         let show = snap.show_index_by_id[&id];
         let mut seen = HashSet::new();
-        let expected: Vec<&str> = snap.setlist_items_by_show[show as usize]
-            .iter()
-            .map(|&i| snap.setlist_items[i as usize].song)
+        // DJ・BGM などの音源再生の行は数えない (numbered_setlist と同じ)。
+        let expected: Vec<&str> = snap
+            .sung_items_by_show(show)
+            .map(|i| snap.setlist_items[i as usize].song)
             .filter(|s| seen.insert(*s))
             .map(|s| snap.songs[s as usize].id.as_str())
             .collect();
