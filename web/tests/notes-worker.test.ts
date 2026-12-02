@@ -138,3 +138,11 @@ it("書き手は @ID の道で開ける (@ID が無ければ公開 id の道)", 
   expect(writerPath("pa", null)).toBe("/notes/writers/pa/");
   expect(writerPath("pa", "../x")).toBe("/notes/writers/pa/");
 });
+
+it("ノートの画像は /notes/img/<id>.<ext> だけを API に回す", async () => {
+  const { noteImage } = await import("../worker/index");
+  expect(noteImage("/notes/img/abc123def456.jpg")).toBe("abc123def456.jpg");
+  expect(noteImage("/notes/img/abc123def456.svg")).toBeNull();
+  expect(noteImage("/notes/img/../x.jpg")).toBeNull();
+  expect(noteImage("/notes/img/ABC123def456.png")).toBeNull();
+});

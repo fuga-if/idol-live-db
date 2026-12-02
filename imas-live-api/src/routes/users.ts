@@ -8,6 +8,7 @@
 import { lyricLikesAccountDeletionStatements } from "./lyric_likes";
 import { pollCommentsAccountDeletionStatements } from "./poll_comments";
 import { pollReportsAccountDeletionStatements } from "./poll_reports";
+import { deleteUserImages } from "./note_images";
 import { getAuthUser } from "../auth";
 import { fetchBadges } from "../badges";
 import { checkRateLimit } from "../rate_limit";
@@ -100,7 +101,20 @@ export async function handleUsers(ctx: RouteContext): Promise<Response | null> {
     if (!user) return error("Unauthorized", 401);
     const uid = user.uid;
 
+    // ノートに上げた画像 (R2) は表の行と一緒に先に消す (batch の中では R2 を触れない)。
+    await deleteUserImages(env.DB, env.NOTE_IMAGES, uid);
     await env.DB.batch([
+      // ノート: 本人のノートは取り下げ (本文は読めなくなる)、下書き・いいね・あとで読む・フォロー・通報は消す。
+      env.DB.prepare("DELETE FROM page_refs WHERE from_kind = 'note' AND from_id IN (SELECT id FROM notes WHERE author_id = ?)").bind(uid),
+      env.DB.prepare("UPDATE notes SET status = 'removed', updated_at = datetime('now') WHERE author_id = ?").bind(uid),
+      env.DB.prepare("DELETE FROM note_drafts WHERE author_id = ?").bind(uid),
+      env.DB.prepare(
+        "UPDATE notes SET like_count = like_count - 1 WHERE id IN (SELECT note_id FROM note_likes WHERE user_id = ?) AND like_count > 0"
+      ).bind(uid),
+      env.DB.prepare("DELETE FROM note_likes WHERE user_id = ?").bind(uid),
+      env.DB.prepare("DELETE FROM note_bookmarks WHERE user_id = ?").bind(uid),
+      env.DB.prepare("DELETE FROM user_follows WHERE follower_id = ? OR followee_id = ?").bind(uid, uid),
+      env.DB.prepare("DELETE FROM note_reports WHERE reporter_id = ?").bind(uid),
       // 本人だけに紐づく個人データ。FK は無いのでそのまま削除する。
       env.DB.prepare("DELETE FROM rate_limits WHERE user_id = ?").bind(uid),
       env.DB.prepare("DELETE FROM setlist_prediction_votes WHERE user_id = ?").bind(uid),

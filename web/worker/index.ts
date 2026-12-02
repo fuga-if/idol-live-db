@@ -27,6 +27,8 @@ export default {
     if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method Not Allowed", { status: 405, headers: { Allow: "GET, HEAD" } });
 
     if (url.pathname === "/notes/refs.json") return refsJson(url, env, ctx);
+    const img = noteImage(url.pathname);
+    if (img) return image(img, env);
 
     const route = match(url.pathname);
     if (route === "slash") return Response.redirect(`${url.origin}${url.pathname}/${url.search}`, 308);
@@ -42,6 +44,23 @@ export default {
     return res;
   },
 };
+
+/** ノートに貼った画像 (/notes/img/<id>.<ext>)。中身と見せる条件は API (routes/note_images.ts)。 */
+export function noteImage(path: string): string | null {
+  const m = path.match(/^\/notes\/img\/([a-z0-9]{8,32}\.(?:jpg|png|webp|gif))$/);
+  return m ? m[1]! : null;
+}
+
+async function image(file: string, env: Env): Promise<Response> {
+  const res = await env.API.fetch(`${API}/note-images/${file}`);
+  if (!res.ok) return new Response("Not Found", { status: 404, headers: { "Cache-Control": "public, max-age=60" } });
+  const headers = new Headers();
+  for (const h of ["Content-Type", "Cache-Control", "X-Content-Type-Options", "Content-Security-Policy", "Cross-Origin-Resource-Policy"]) {
+    const v = res.headers.get(h);
+    if (v) headers.set(h, v);
+  }
+  return new Response(res.body, { status: 200, headers });
+}
 
 type Route = { kind: "list" } | { kind: "note"; id: string } | { kind: "writer"; publicId: string } | { kind: "handle"; handle: string };
 

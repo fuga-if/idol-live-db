@@ -1171,3 +1171,12 @@ body[data-page="notes"] .site-footer__license-item {
   flex-direction: row;
   gap: var(--sp2);
 }
+
+/* ノートの末尾の、問題の知らせ先。目立たせない。 */
+.note-report {
+  margin: 32px 0 0;
+  font-size: var(--ds-font-footnote, 0.8125rem);
+  line-height: 1.8;
+  color: var(--ds-ink3);
+}
+.note-report a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }

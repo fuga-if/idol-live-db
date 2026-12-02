@@ -74,6 +74,8 @@ const LIMITS = {
   article_draft: 2000,
   // note: ノートの公開と書き直し。1 日 5 本の公開 + 直しを見て 20 回 (公開の本数は notes.ts でも数える)。
   note: 20,
+  // note_image: ノートに貼る画像を上げる。1 本に数枚 × 1 日 5 本 + 上げ直し。
+  note_image: 60,
   // note_draft: ノートの下書きの自動保存。
   note_draft: 2000,
   // note_action: いいね・あとで読む・フォローの付け外し。

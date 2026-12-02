@@ -58,10 +58,12 @@ impl Syntax {
 
 /// 差し込みの種類。`setlist` は公演の id を持ち、範囲 (曲順の何番から何番) を付けられる。
 /// `web` は外のページ (`::web[https://…]`)。画像を直接出せる所 ([`IMAGE_HOSTS`]) は画像、ほかはリンクの札で描く。
-/// 画像はこちらに置かない (外に上げてもらって参照する)。
+/// 画像は外に上げたものを参照するか、ノートの画像置き場 ([`OWN_IMAGE_PREFIX`]) に上げたものを使う。
 pub const EMBED_KINDS: [&str; 7] = ["song", "idol", "unit", "event", "show", "setlist", "web"];
 /// 画像として直接出してよい所 (ほかのサイトから読み込んでも止められない所)。それ以外の `web` は札。
 pub const IMAGE_HOSTS: [&str; 3] = ["pbs.twimg.com", "i.imgur.com", "imgur.com"];
+/// ノートの画像置き場 (書き手がアプリから上げた画像。中身は API の R2)。この下の URL も画像で出す。
+pub const OWN_IMAGE_PREFIX: &str = "https://idollivedb.fugaapp.site/notes/img/";
 /// `web` の URL のバイト数の上限。
 pub const MAX_WEB_URL_BYTES: usize = 500;
 /// セトリの範囲で指せる曲順の上限。
@@ -513,9 +515,14 @@ pub fn web_host(url: &str) -> Option<String> {
 }
 
 impl Embed {
-    /// `web` の差し込みを画像として出すか (host が [`IMAGE_HOSTS`] のどれか)。
+    /// `web` の差し込みを画像として出すか (host が [`IMAGE_HOSTS`] のどれか、またはノートの画像置き場)。
     pub fn is_web_image(&self) -> bool {
-        self.kind == "web" && web_host(&self.id).is_some_and(|h| IMAGE_HOSTS.contains(&h.as_str()))
+        self.kind == "web" && (self.is_own_image() || web_host(&self.id).is_some_and(|h| IMAGE_HOSTS.contains(&h.as_str())))
+    }
+
+    /// ノートの画像置き場 ([`OWN_IMAGE_PREFIX`]) に上げた画像か。名前は英小文字と数字、拡張子は 4 種だけ。
+    pub fn is_own_image(&self) -> bool {
+        self.kind == "web" && own_image_file(&self.id).is_some()
     }
 }
 
@@ -897,11 +904,25 @@ pub fn escape_html(s: &str) -> String {
     out
 }
 
+/// ノートの画像置き場の URL なら、その名前 (`<id>.<ext>`)。
+pub fn own_image_file(url: &str) -> Option<&str> {
+    let file = url.strip_prefix(OWN_IMAGE_PREFIX)?;
+    let (id, ext) = file.split_once('.')?;
+    let ok_id = (8..=32).contains(&id.len()) && id.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit());
+    (ok_id && ["jpg", "png", "webp", "gif"].contains(&ext)).then_some(file)
+}
+
 /// `web` の差し込みの決まった描き方。画像を出せる所は `<img>` (読み手の情報を渡しすぎないよう
 /// referrerpolicy を絞る)、ほかは host を見せるリンクの札。リンクは nofollow・別タブ。
 pub fn default_web_embed_html(embed: &Embed) -> Option<String> {
     let host = web_host(&embed.id)?;
     let url = escape_html(&embed.id);
+    if embed.is_own_image() {
+        // 自前の画像は出どころを書かない (書き手が上げたもの)。大きい元画像へのリンクも付けない。
+        return Some(format!(
+            "<figure class=\"note-embed note-embed--image\"><img src=\"{url}\" alt=\"\" loading=\"lazy\" decoding=\"async\"></figure>"
+        ));
+    }
     if embed.is_web_image() {
         return Some(format!(
             "<figure class=\"note-embed note-embed--image\"><a href=\"{url}\" rel=\"nofollow noopener noreferrer\" target=\"_blank\"><img src=\"{url}\" alt=\"\" loading=\"lazy\" decoding=\"async\" referrerpolicy=\"no-referrer\"></a><figcaption>{}</figcaption></figure>",
@@ -1125,6 +1146,27 @@ mod tests {
         let md = doc.to_markdown();
         assert_eq!(parse_strict_n(&md).unwrap().plain_text(), doc.plain_text());
         assert_eq!(parse_strict_g(&md).unwrap(), doc);
+    }
+
+    #[test]
+    fn own_images_are_images_without_a_source_caption() {
+        let ok = Embed { kind: "web".into(), id: "https://idollivedb.fugaapp.site/notes/img/abc123def456.jpg".into(), range: None };
+        assert!(ok.is_own_image() && ok.is_web_image());
+        assert_eq!(
+            default_web_embed_html(&ok).unwrap(),
+            "<figure class=\"note-embed note-embed--image\"><img src=\"https://idollivedb.fugaapp.site/notes/img/abc123def456.jpg\" alt=\"\" loading=\"lazy\" decoding=\"async\"></figure>"
+        );
+        for bad in [
+            "https://idollivedb.fugaapp.site/notes/img/ABC123def456.jpg",
+            "https://idollivedb.fugaapp.site/notes/img/abc123def456.svg",
+            "https://idollivedb.fugaapp.site/notes/img/abc.jpg",
+            "https://idollivedb.fugaapp.site/notes/img/abc123def456.jpg?x=1",
+            "https://idollivedb.fugaapp.site/notes/abc123def456.jpg",
+        ] {
+            let e = Embed { kind: "web".into(), id: bad.into(), range: None };
+            assert!(!e.is_own_image(), "{bad}");
+            assert!(!e.is_web_image(), "{bad}");
+        }
     }
 
     #[test]

@@ -15,6 +15,7 @@ import { createLiveThreads } from "./discord_live_threads";
 import { syncDiscordInquiries } from "./discord_inquiries";
 import { postAppRelease, postDevWeekly } from "./discord_releases";
 import type { Env } from "./env";
+import { sweepUnusedImages } from "./routes/note_images";
 
 /**
  * 日次メンテナンス用の cron 式。wrangler.jsonc の crons と 1 文字でも
@@ -153,6 +154,11 @@ const DAILY: CronTask[] = [
         .run(),
   },
   { name: "song_tag_counts", run: refreshTagCounts },
+  {
+    name: "note_images_unused",
+    // どのノートにも使われないまま 30 日たったノートの画像を R2 と表から消す (note_images.ts)。
+    run: (env) => sweepUnusedImages(env.DB, env.NOTE_IMAGES),
+  },
 ];
 
 /** cron の 1 回ぶん。cron 式が日次なら日次のタスクも走らせる。 */

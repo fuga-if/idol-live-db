@@ -5,7 +5,7 @@
 // (フォローは新着を並べるためだけ)。
 //
 // 本文は imas-article の Syntax::NOTE の Markdown。読み方は Rust にだけあり、ここは wasm を呼ぶ。
-// 画像はこちらに置かない (`::web[https://…]` で外に上げたものを参照する)。
+// 画像は `::web[https://…]` で外に上げたものを参照するか、アプリから上げたもの (note_images.ts) を使う。
 // 書き手は uid を出さず、users.public_id (最初の公開で作る) で指す。
 //
 //   GET    /notes?sort=latest|popular&kind=&before=&limit=   一覧 (公開キャッシュ。&with=show で公演の札も)
@@ -35,6 +35,7 @@ import { parsePositiveInt, validateOpaqueKey } from "../validation";
 import type { RouteContext } from "./context";
 import { HANDLE_COOLDOWN_DAYS } from "./handles";
 import { readJsonBody, requireActiveUser } from "./guards";
+import { deleteNoteImages, foreignImage, imageUseStatements, ownImageIds, purgeNoteImages } from "./note_images";
 
 export const NOTE_KINDS = ["report", "oshi", "songs", "ranking", "free"] as const;
 export type NoteKind = (typeof NOTE_KINDS)[number];
@@ -158,6 +159,8 @@ type CheckedNote = {
   charCount: number;
   showId: string | null;
   refs: { kind: string; id: string }[];
+  /** 本文で使っている自前の画像 (note_images) の id。 */
+  images: string[];
 };
 
 /** 送られてきた題・種類・本文・公演を確かめる。断るなら理由。 */
@@ -188,6 +191,7 @@ function checkInput(input: Record<string, unknown>): CheckedNote | string {
     charCount: checked.charCount,
     showId,
     refs: refs.filter((r) => (seen.has(`${r.kind}:${r.id}`) ? false : (seen.add(`${r.kind}:${r.id}`), true))),
+    images: ownImageIds(checked.embeds.filter((e) => e.kind === "web").map((e) => e.id)),
   };
 }
 
@@ -250,6 +254,7 @@ export async function handleNotes(ctx: RouteContext): Promise<Response | null> {
       "SELECT COUNT(*) AS n FROM notes WHERE author_id = ? AND published_at >= datetime('now', '-1 day')"
     ).bind(uid).first<{ n: number }>();
     if ((today?.n ?? 0) >= MAX_PUBLISH_PER_DAY) return error(`you can publish ${MAX_PUBLISH_PER_DAY} notes a day`, 429);
+    if (await foreignImage(env.DB, uid, checked.images)) return error("image is not yours or was deleted");
     await ensurePublicId(ctx, uid);
     const id = newId();
     const draftId = typeof input.draftId === "string" ? input.draftId : null;
@@ -258,6 +263,7 @@ export async function handleNotes(ctx: RouteContext): Promise<Response | null> {
         `INSERT INTO notes (id, author_id, kind, title, body_md, preview, char_count, show_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
       ).bind(id, uid, checked.kind, checked.title, checked.markdown, checked.preview, checked.charCount, checked.showId),
       ...refStatements(env.DB, id, checked.refs),
+      ...imageUseStatements(env.DB, id, checked.images),
       ...(draftId ? [env.DB.prepare("DELETE FROM note_drafts WHERE id = ? AND author_id = ?").bind(draftId, uid)] : []),
     ]);
     purge(ctx, id);
@@ -370,6 +376,9 @@ export async function handleNotes(ctx: RouteContext): Promise<Response | null> {
         env.DB.prepare("UPDATE notes SET status = 'removed', updated_at = datetime('now') WHERE id = ?").bind(id),
         env.DB.prepare("DELETE FROM page_refs WHERE from_kind = 'note' AND from_id = ?").bind(id),
       ]);
+      // ほかのノートで使っていない画像は R2 からも消す。
+      await purgeNoteImages(ctx, id);
+      await deleteNoteImages(env.DB, env.NOTE_IMAGES, id);
       purge(ctx, id);
       return json({ id, status: "removed" });
     }
@@ -377,6 +386,7 @@ export async function handleNotes(ctx: RouteContext): Promise<Response | null> {
     if (input instanceof Response) return input;
     const checked = checkInput(input);
     if (typeof checked === "string") return error(checked);
+    if (await foreignImage(env.DB, uid, checked.images)) return error("image is not yours or was deleted");
     const draftId = typeof input.draftId === "string" ? input.draftId : null;
     await env.DB.batch([
       env.DB.prepare(
@@ -385,6 +395,7 @@ export async function handleNotes(ctx: RouteContext): Promise<Response | null> {
       ).bind(checked.kind, checked.title, checked.markdown, checked.preview, checked.charCount, checked.showId, id),
       // 伏せたノートは書き直しても伏せたまま (refs も戻さない)。
       ...(row.status === "published" ? refStatements(env.DB, id, checked.refs) : []),
+      ...imageUseStatements(env.DB, id, checked.images),
       ...(draftId ? [env.DB.prepare("DELETE FROM note_drafts WHERE id = ? AND author_id = ?").bind(draftId, uid)] : []),
     ]);
     purge(ctx, id);
@@ -464,7 +475,10 @@ export async function handleNotes(ctx: RouteContext): Promise<Response | null> {
     ).bind(id, AUTO_HIDE_REPORTS).run();
     const after = await env.DB.prepare("SELECT status, report_count FROM notes WHERE id = ?").bind(id).first<{ status: string; report_count: number }>();
     const hiddenNow = note.status === "published" && after?.status === "hidden";
-    if (hiddenNow) purge(ctx, id);
+    if (hiddenNow) {
+      purge(ctx, id);
+      await purgeNoteImages(ctx, id);
+    }
     await notifyMods(
       ctx,
       `ノートの通報 (${reason}${hiddenNow ? "・自動で伏せました" : ""}) ${after?.report_count ?? 1} 件目: 「${note.title}」 id=${id}${detail ? `\n> ${detail}` : ""}`
@@ -693,6 +707,8 @@ async function moderate(ctx: RouteContext, id: string): Promise<Response> {
     stmts.push(ctx.env.DB.prepare("DELETE FROM page_refs WHERE from_kind = 'note' AND from_id = ?").bind(id));
   }
   await ctx.env.DB.batch(stmts);
+  if (status !== "published") await purgeNoteImages(ctx, id);
+  if (status === "removed") await deleteNoteImages(ctx.env.DB, ctx.env.NOTE_IMAGES, id);
   purge(ctx, id);
   return ctx.json({ id, status });
 }
