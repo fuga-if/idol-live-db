@@ -544,4 +544,5 @@ private fun gameTitle(kind: GameKind): String = when (kind) {
     GameKind.setlistQuiz -> "セトリ当て"
     GameKind.introDon -> "イントロドン"
     GameKind.colorMatch -> "メンバーカラー合わせ"
+    GameKind.songGuess -> "曲当て"
 }

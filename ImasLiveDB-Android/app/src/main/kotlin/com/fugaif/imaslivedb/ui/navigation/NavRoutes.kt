@@ -281,6 +281,14 @@ sealed class NavRoutes(val route: String) {
             fun createRoute(kind: com.fugaif.imaslivedb.data.games.GameKind) = "games_resume/${kind.name}"
         }
     }
+    data object GamesSongGuessSetup : NavRoutes("games_songguess_setup")
+    data class GamesSongGuess(val brandIds: String, val mode: String) : NavRoutes("games_songguess/{brandIds}/{mode}") {
+        companion object {
+            const val ROUTE = "games_songguess/{brandIds}/{mode}"
+            fun createRoute(brandIds: Set<String>, mode: String) =
+                "games_songguess/" + (if (brandIds.isEmpty()) "all" else brandIds.sorted().joinToString(",")) + "/" + mode
+        }
+    }
     data object GamesSetlistQuizSetup : NavRoutes("games_setlistquiz_setup")
     data class GamesSetlistQuiz(val brandIds: String) : NavRoutes("games_setlistquiz/{brandIds}") {
         companion object {

@@ -55,6 +55,9 @@ import com.fugaif.imaslivedb.ui.games.IdolQuizScreen
 import com.fugaif.imaslivedb.ui.games.IdolQuizSetupScreen
 import com.fugaif.imaslivedb.ui.games.SetlistQuizScreen
 import com.fugaif.imaslivedb.ui.games.SetlistQuizSetupScreen
+import com.fugaif.imaslivedb.ui.games.SongGuessModeSetting
+import com.fugaif.imaslivedb.ui.games.SongGuessScreen
+import com.fugaif.imaslivedb.ui.games.SongGuessSetupScreen
 import com.fugaif.imaslivedb.ui.games.SongSingerQuizScreen
 import com.fugaif.imaslivedb.ui.games.SongSingerQuizSetupScreen
 import com.fugaif.imaslivedb.data.games.SortMakerSubject
@@ -654,6 +657,7 @@ internal fun NavGraphBuilder.produceNavGraph(navController: NavHostController) {
             onNavigateToIdolQuizSetup = { navController.navigate(NavRoutes.GamesIdolQuizSetup.route) },
             onNavigateToSongQuizSetup = { navController.navigate(NavRoutes.GamesSongQuizSetup.route) },
             onNavigateToSetlistQuizSetup = { navController.navigate(NavRoutes.GamesSetlistQuizSetup.route) },
+            onNavigateToSongGuessSetup = { navController.navigate(NavRoutes.GamesSongGuessSetup.route) },
             onNavigateToSortMakerSetup = { navController.navigate(NavRoutes.GamesSortMakerSetup.createRoute(it.key)) },
             onNavigateToTierListSetup = { navController.navigate(NavRoutes.GamesTierListSetup.createRoute(it.key)) },
             onResume = { navController.navigate(NavRoutes.GamesResume.createRoute(it)) }
@@ -761,6 +765,21 @@ internal fun NavGraphBuilder.produceNavGraph(navController: NavHostController) {
     composable(NavRoutes.GamesSongQuiz.ROUTE) { backStackEntry ->
         val brandIds = decodeGameBrandIds(backStackEntry.arguments?.getString("brandIds"))
         SongSingerQuizScreen(selectedBrandIds = brandIds, onBack = { navController.popBackStack() })
+    }
+    composable(NavRoutes.GamesSongGuessSetup.route) {
+        SongGuessSetupScreen(
+            onBack = { navController.popBackStack() },
+            onStart = { brandIds, mode -> navController.navigate(NavRoutes.GamesSongGuess.createRoute(brandIds, mode.name)) }
+        )
+    }
+    composable(NavRoutes.GamesSongGuess.ROUTE) { backStackEntry ->
+        val brandIds = decodeGameBrandIds(backStackEntry.arguments?.getString("brandIds"))
+        SongGuessScreen(
+            selectedBrandIds = brandIds,
+            mode = SongGuessModeSetting.fromName(backStackEntry.arguments?.getString("mode")),
+            onBack = { navController.popBackStack() },
+            onSongClick = { navController.navigate(NavRoutes.SongDetail.createRoute(it)) }
+        )
     }
     composable(NavRoutes.GamesSetlistQuizSetup.route) {
         SetlistQuizSetupScreen(
