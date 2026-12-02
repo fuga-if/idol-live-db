@@ -33,6 +33,8 @@ struct GamesHubView: View {
               blurb: "曲名当て／続きの行当て"),
         .init(kind: .setlistQuiz, systemImage: "list.number", title: "セトリ当て",
               blurb: "セトリの空欄に入る曲を当てる"),
+        .init(kind: .songGuess, systemImage: "checklist", title: "曲当て",
+              blurb: "曲名で答えて、合っている項目から当てる"),
         .init(kind: .introDon, systemImage: "music.note.list", title: "イントロドン",
               blurb: "イントロを聴いて曲を当てる"),
         .init(kind: .colorMatch, systemImage: "paintpalette.fill", title: "メンバーカラー合わせ",
@@ -304,6 +306,7 @@ struct GamesHubView: View {
         case .colorMatch: ColorMatchGameView()
         case .lyricsQuiz: LyricsQuizSetupView()
         case .setlistQuiz: SetlistQuizSetupView()
+        case .songGuess: SongGuessSetupView()
         }
     }
 }
@@ -319,6 +322,8 @@ struct QuizResumeDestination: View {
         case .songSingerQuiz: SongSingerQuizView(selectedBrandIds: Set(s.brandIds), resume: s)
         case .lyricsQuiz: LyricsQuizResumeView(suspended: s)
         case .setlistQuiz: SetlistQuizView(selectedBrandIds: Set(s.brandIds), resume: s)
+        // 曲当ては 1 問で終わるので中断を保存しない (ここには来ない)。
+        case .songGuess: SongGuessSetupView()
         case .colorMatch: ColorMatchGameView(resume: s)
         case .introDon: IntroDonHomeView()
         }

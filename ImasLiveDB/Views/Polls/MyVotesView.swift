@@ -82,48 +82,25 @@ struct MyVotesView: View {
         let log = LocalPollVoteLog.shared.votes
         guard !log.isEmpty else { entries = []; return }
 
-        // 必要な曲/アイドル ID を全部一括解決してから組み立てる (お題ごとに個別 API するより速い)。
-        var allSongIds: Set<String> = []
-        var allIdolIds: Set<String> = []
-        var allUnitIds: Set<String> = []
-
+        // 候補の名前は種類ごとにまとめて引く (お題ごとに個別に引くより速い。読み方は PollCandidateResolver)。
         var pollDetails: [(Poll, Set<String>)] = []
+        var idsByTarget: [PollTargetType: Set<String>] = [:]
         for (pollId, entityIds) in log {
             guard let detail = try? await AppContainer.shared.communityVoting.poll(id: pollId) else { continue }
-            switch detail.poll.targetType {
-            case .song:  allSongIds.formUnion(entityIds)
-            case .idol:  allIdolIds.formUnion(entityIds)
-            case .unit:  allUnitIds.formUnion(entityIds)
-            }
+            idsByTarget[detail.poll.targetType, default: []].formUnion(entityIds)
             pollDetails.append((detail.poll, entityIds))
         }
-
-        let songs = (try? await AppContainer.shared.songReading.songs(ids: Array(allSongIds))) ?? []
-        let idols = (try? await AppContainer.shared.idolReading.idols(ids: Array(allIdolIds))) ?? []
-        let allUnitsList = (try? await AppContainer.shared.unitReading.allUnits()) ?? []
-        let songById = Dictionary(uniqueKeysWithValues: songs.map { ($0.id, $0) })
-        let idolById = Dictionary(uniqueKeysWithValues: idols.map { ($0.id, $0) })
-        let unitById = Dictionary(uniqueKeysWithValues: allUnitsList.filter { allUnitIds.contains($0.id) }.map { ($0.id, $0) })
+        var resolvedByTarget: [PollTargetType: [String: PollCandidate]] = [:]
+        for (target, ids) in idsByTarget {
+            resolvedByTarget[target] = await PollCandidateResolver.resolve(ids: Array(ids), target: target)
+        }
 
         let resolved: [Entry] = pollDetails.map { (poll, ids) in
             let choices: [Choice] = ids.sorted().map { entityId in
-                switch poll.targetType {
-                case .song:
-                    if let s = songById[entityId] {
-                        return Choice(entityId: entityId, label: s.title, destination: .song(s))
-                    }
-                    return Choice(entityId: entityId, label: "(削除済み)", destination: nil)
-                case .idol:
-                    if let i = idolById[entityId] {
-                        return Choice(entityId: entityId, label: i.name, destination: .idol(i))
-                    }
-                    return Choice(entityId: entityId, label: "(削除済み)", destination: nil)
-                case .unit:
-                    if let u = unitById[entityId] {
-                        return Choice(entityId: entityId, label: u.displayName, destination: .unit(u))
-                    }
-                    return Choice(entityId: entityId, label: "(削除済み)", destination: nil)
+                if let c = resolvedByTarget[poll.targetType]?[entityId] {
+                    return Choice(entityId: entityId, label: c.title, destination: c.destination)
                 }
+                return Choice(entityId: entityId, label: "(削除済み)", destination: nil)
             }
             return Entry(poll: poll, myChoices: choices)
         }

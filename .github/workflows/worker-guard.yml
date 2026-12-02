@@ -12,10 +12,12 @@ on:
     branches: [main, develop]
     paths:
       - 'imas-live-api/**'
+      - 'imas-article/**'
       - '.github/workflows/worker-guard.yml'
   pull_request:
     paths:
       - 'imas-live-api/**'
+      - 'imas-article/**'
       - '.github/workflows/worker-guard.yml'
   workflow_dispatch:
 
@@ -41,6 +43,15 @@ jobs:
 
       - name: Install deps
         run: npm ci
+
+      # 記事の本文の確かめ (imas-article) を wasm にする。typecheck / test / deploy の前に
+      # npm の pre* が wasm/build.mjs を呼ぶので、ここでは Rust の wasm の出力先を足すだけ。
+      - name: Add wasm target
+        run: rustup target add wasm32-unknown-unknown
+
+      # 読み方の規則そのもののテスト (Worker とアプリの両方が使う)。
+      - name: Test imas-article
+        run: cargo test --manifest-path ../imas-article/Cargo.toml && cargo test --manifest-path wasm/imas-article-wasm/Cargo.toml
 
       - name: Typecheck
         run: npm run typecheck

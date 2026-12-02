@@ -10,7 +10,7 @@
 使い方
     python3 tools/export_calls_dashboard.py            # 本番の公開エンドポイントから取る
     python3 tools/export_calls_dashboard.py --url http://127.0.0.1:8787/calls/dashboard
-    出力先: db/calls_dashboard.json (git 管理。community.sql と同じく日次で更新する)
+    出力先: db/calls_dashboard.json (git 管理。本番の鮮度は web-deploy の日次ビルドが取り直して担保する)
 """
 from __future__ import annotations
 
@@ -23,7 +23,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "db" / "calls_dashboard.json"
 DEFAULT_URL = "https://imas-live-api.tokata3011.workers.dev/calls/dashboard"
-# Worker が返す鍵。これ以外 (本文や uid) が混ざったら壊れているので書かない。
+# Web が焼く鍵。写しにはこれだけを残す (本文や uid が混ざっても書かない)。
+# Worker 側に鍵が増えても (例: songsWithTimings、アプリ用) 写しは止めない。以前は「鍵が
+# 完全一致しなければ書かない」にしていたため、鍵が 1 つ増えた日から写しが黙って止まり、
+# /calls/ が 2026-09-06 のまま 3 か月焼かれ続けた。
 EXPECTED_KEYS = {"generatedAt", "songsWithCalls", "recentEdits", "taggedWithoutCalls", "callTag"}
 
 
@@ -38,9 +41,11 @@ def main() -> int:
     )
     with urllib.request.urlopen(req, timeout=30) as res:
         body = json.load(res)
-    if set(body) != EXPECTED_KEYS:
-        print(f"応答の鍵が想定と違う: {sorted(body)}", file=sys.stderr)
+    missing = EXPECTED_KEYS - set(body)
+    if missing:
+        print(f"応答に要る鍵が無い: {sorted(missing)} (届いた鍵: {sorted(body)})", file=sys.stderr)
         return 1
+    body = {k: body[k] for k in EXPECTED_KEYS}
     OUT.write_text(json.dumps(body, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     print(f"{OUT}: ガイドあり {len(body['songsWithCalls'])} / 編集 {len(body['recentEdits'])} / 募集中 {len(body['taggedWithoutCalls'])}")
     return 0

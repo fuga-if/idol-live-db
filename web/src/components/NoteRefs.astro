@@ -1,0 +1,55 @@
+---
+/**
+ * 「このページが出てくるノート」。ノートは利用者がいつでも書くので焼かず、開いたときに
+ * `/notes/refs.json` (Web の Worker、60 秒キャッシュ) から読む。1 本も無ければ何も出さない。
+ * 行は書き手の頭文字の判子 + 題 + 書いた人 (EntryCard と同じ形)。
+ */
+interface Props {
+  /** `song_tag:<id>` / `term:<言葉>` など。API の page_refs の (ref_kind, ref_id)。 */
+  refKey: string;
+  title: string;
+}
+const { refKey, title } = Astro.props;
+---
+
+<section class="section note-refs" data-note-refs={refKey} hidden>
+  <h2 class="note-refs__title">{title}</h2>
+  <div class="note-refs__list"></div>
+  <a class="note-refs__more" href="/notes/"><span class="u-underline-hover">ノートをもっと読む</span><span class="chevron" aria-hidden="true">›</span></a>
+</section>
+
+<script>
+  import { wireNoteRefs } from "../lib/note-refs";
+  wireNoteRefs();
+</script>
+
+<style is:global>
+/* 「このタグ (言葉) が出てくるノート」。行は JS が作るので global。
+   記事の小見出しと同じ墨の太い罫の見出し + 書き手の判子の入口の行。 */
+.note-refs {
+  max-inline-size: 38em;
+  margin-block: 2rem;
+}
+.note-refs__title {
+  margin: 0 0 0.875rem;
+  padding-block-end: 0.375rem;
+  font-family: var(--font-body);
+  font-size: var(--fs-title3);
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--ds-ink);
+  border-block-end: 2px solid var(--ds-ink);
+}
+.note-refs__list {
+  display: grid;
+  gap: var(--sp3);
+}
+.note-refs__more {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-block-start: var(--sp4);
+  font-size: var(--fs-footnote);
+  color: var(--ds-ink2);
+}
+</style>

@@ -11,11 +11,13 @@ import StatStrip from "../../components/StatStrip.astro";
 import EmptyState from "../../components/EmptyState.astro";
 import CommunityTags from "../../components/CommunityTags.astro";
 import DetailTabs from "../../components/DetailTabs.astro";
-import { page, pathsFor } from "../../lib/data";
+import { page, pathsFor, routeId } from "../../lib/data";
+import NoteRefs from "../../components/NoteRefs.astro";
 import type { IdolPage } from "../../lib/schema/IdolPage";
 
 export const getStaticPaths = () => pathsFor("idol", "idolId");
 
+const refId = routeId(Astro.props.data);
 const idol = page<IdolPage>(Astro.props.data);
 const songCount = idol.songSections.reduce((n, sec) => n + sec.songs.length, 0);
 ---
@@ -170,4 +172,5 @@ const songCount = idol.songSections.reduce((n, sec) => n + sec.songs.length, 0);
       }
     </Fragment>
   </DetailTabs>
+  {refId && <NoteRefs refKey={`idol:${refId}`} title="このアイドルが出てくるノート" />}
 </DetailLayout>

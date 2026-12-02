@@ -3,7 +3,10 @@ package com.fugaif.imaslivedb.ui.polls
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -25,6 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -42,8 +46,15 @@ import com.fugaif.imaslivedb.ui.designsystem.ImasDateHeader
 import com.fugaif.imaslivedb.ui.designsystem.ImasEmptyState
 import com.fugaif.imaslivedb.ui.designsystem.ImasEmptyStateKind
 import com.fugaif.imaslivedb.ui.designsystem.ImasInlineLoading
+import com.fugaif.imaslivedb.ui.designsystem.ImasHeaderFilterMenu
+import com.fugaif.imaslivedb.ui.designsystem.ImasHeaderMenuItem
+import com.fugaif.imaslivedb.ui.designsystem.ImasHeaderMenuSection
+import com.fugaif.imaslivedb.ui.designsystem.ImasIconTileTone
 import com.fugaif.imaslivedb.ui.designsystem.ImasListSummary
 import com.fugaif.imaslivedb.ui.designsystem.ImasRow
+import com.fugaif.imaslivedb.ui.designsystem.ImasRowLeading
+import com.fugaif.imaslivedb.ui.designsystem.ImasSectionHeader
+import com.fugaif.imaslivedb.ui.designsystem.ImasSectionHeaderStyle
 import com.fugaif.imaslivedb.ui.designsystem.ImasRowPosition
 import com.fugaif.imaslivedb.ui.designsystem.ImasRowTrailing
 import com.fugaif.imaslivedb.ui.designsystem.ImasSignInPrompt
@@ -56,6 +67,11 @@ import com.fugaif.imaslivedb.ui.theme.ImasTextRole
 import com.fugaif.imaslivedb.ui.theme.imasRowPress
 import com.fugaif.imaslivedb.ui.share.ShareMessage
 import com.fugaif.imaslivedb.ui.share.SocialShareIconButton
+import uniffi.imas_core.PollCardTarget
+import uniffi.imas_core.pollRowImprint
+import uniffi.imas_core.pollRowImprintWithCategory
+import uniffi.imas_core.pollTargetMeta
+import uniffi.imas_core.pollTargetsInOrder
 
 /** 投票・予想。Worker D1 のポールを表示し、選択肢に投票できる (端末ベース)。 */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -166,7 +182,26 @@ fun PollsScreen(
                         }
                     }
                     if (state.showActive) {
-                        itemsIndexed(state.cards, key = { _, c -> c.poll.id }) { idx, card ->
+                        // 担当のお題 (担当アイドル・担当のユニットが主役の開催中のお題)。
+                        val picks = state.filtered(state.pickCards)
+                        if (picks.isNotEmpty()) {
+                            item(key = "picks-header") {
+                                ImasSectionHeader(
+                                    title = "担当のお題", count = "${picks.size}", style = ImasSectionHeaderStyle.SMALL,
+                                    contentPadding = PaddingValues(horizontal = DS.Space.rowH, vertical = DS.Space.header)
+                                )
+                            }
+                            itemsIndexed(picks, key = { _, c -> "pick-${c.poll.id}" }) { idx, card ->
+                                PollRow(
+                                    card = card,
+                                    onClick = { onPollClick(card.poll.id) },
+                                    position = if (idx == 0) ImasRowPosition.FIRST else ImasRowPosition.FOLLOWING
+                                )
+                            }
+                            item(key = "picks-gap") { Spacer(Modifier.height(DS.Space.section)) }
+                        }
+                        item(key = "active-header") { ListHeader("開催中のお題", state, viewModel::setKindFilter, viewModel::setCategoryFilter) }
+                        itemsIndexed(state.filtered(state.cards), key = { _, c -> c.poll.id }) { idx, card ->
                             PollRow(
                                 card = card,
                                 onClick = { onPollClick(card.poll.id) },
@@ -182,16 +217,18 @@ fun PollsScreen(
                         }
                     } else {
                         // 終了したお題は締切の月 (日本時間) ごとに区切り、末尾まで来たら 1 か月古い月を読む。
-                        state.pastSections.forEach { section ->
+                        item(key = "past-header") { ListHeader("終了したお題", state, viewModel::setKindFilter, viewModel::setCategoryFilter) }
+                        // カテゴリで絞って空になった月は見出しごと出さない。
+                        state.pastSections.filter { state.categoryFilter == null || it.cards.isNotEmpty() }.forEach { section ->
                             item(key = "month-${section.month.month}") {
                                 ImasDateHeader(
                                     big = section.month.label,
-                                    imprint = "${section.month.count} 件",
+                                    imprint = "${state.pastCount(section)} 件",
                                     isPast = true,
                                     modifier = Modifier.padding(horizontal = DS.Space.screen)
                                 )
                             }
-                            itemsIndexed(section.cards, key = { _, c -> c.poll.id }) { idx, card ->
+                            itemsIndexed(state.filtered(section.cards), key = { _, c -> c.poll.id }) { idx, card ->
                                 PollRow(
                                     card = card,
                                     onClick = { onPollClick(card.poll.id) },
@@ -219,29 +256,90 @@ fun PollsScreen(
     }
 }
 
+/** 区画の見出しと、右に種類 (端末で絞る) とカテゴリ (サーバで絞る) の絞り込み。 */
+@Composable
+private fun ListHeader(
+    title: String,
+    state: PollsUiState,
+    onKind: (PollCardTarget?) -> Unit,
+    onCategory: (String?) -> Unit
+) {
+    Row(
+        Modifier.fillMaxWidth().padding(start = DS.Space.rowH, end = DS.Space.gapTight),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(Modifier.weight(1f)) {
+            ImasSectionHeader(
+                title = title, style = ImasSectionHeaderStyle.SMALL,
+                contentPadding = PaddingValues(vertical = DS.Space.header)
+            )
+        }
+        val groups = state.categoryGroups
+        val categoryItem = { wire: String?, label: String ->
+            ImasHeaderMenuItem(label, state.categoryFilter == wire) { onCategory(wire) }
+        }
+        val kinds = ImasHeaderMenuSection(
+            "種類",
+            (listOf<PollCardTarget?>(null) + pollTargetsInOrder()).map { kind ->
+                ImasHeaderMenuItem(kind?.let { pollTargetMeta(it).label } ?: "すべての種類", state.kindFilter == kind) { onKind(kind) }
+            }
+        )
+        // 種類を選んでいなければ、アイドル系・曲系の組をその組の種類の名前を見出しにして分ける。
+        val categories = if (groups.size == 1) {
+            listOf(ImasHeaderMenuSection("カテゴリ", listOf(categoryItem(null, "すべてのカテゴリ")) +
+                groups.first().options.map { categoryItem(it.wire, it.label) }))
+        } else {
+            listOf(ImasHeaderMenuSection("カテゴリ", listOf(categoryItem(null, "すべてのカテゴリ")))) +
+                groups.map { g -> ImasHeaderMenuSection(g.title, g.options.map { categoryItem(it.wire, it.label) }) }
+        }
+        ImasHeaderFilterMenu(title = state.filterLabel, sections = listOf(kinds) + categories)
+    }
+}
+
 /**
  * 一覧の 1 行 (要約だけ)。題・状態・票の合計・候補の範囲・いまの 1 位を出し、押すと詳細へ。
  * 候補ごとの票と投票は詳細画面で行う (iOS の PollRowView と同じ役割)。
+ *
+ * 題の上に種類の印字 (主役があれば「SONG · 花海咲季のお題」、文言はコアの `pollRowImprint`)。
+ * 顔は主役 (アイドルの写真か判子・ユニットの顔・曲のジャケ・ライブは記号)、主役が無ければ 1 位、
+ * まだ票が無い (伏せたお題も) なら種類の記号。
  */
 @Composable
-private fun PollRow(
+fun PollRow(
     card: PollCard,
     onClick: () -> Unit,
-    position: ImasRowPosition
+    position: ImasRowPosition,
+    showsShare: Boolean = true
 ) {
     val poll = card.poll
+    val context = LocalContext.current
+    val resolver = remember { PollCandidateResolver(AppModule.from(context)) }
+    val subject by produceState<PollCandidate?>(null, poll.id, poll.subjectType, poll.subjectId) {
+        value = poll.subject?.let { runCatching { resolver.resolveSubject(it) }.getOrNull() }
+    }
+    val top by produceState<PollCandidate?>(null, poll.id, poll.topEntityId) {
+        value = poll.topEntityId?.let { id -> runCatching { resolver.resolve(listOf(id), poll.target)[id] }.getOrNull() }
+    }
+    val face = subject ?: top
+    val leading: ImasRowLeading = when (val f = face?.face) {
+        null -> ImasRowLeading.Icon(pollTargetIcon(poll.target), tone = ImasIconTileTone.THEMED, seed = poll.targetType)
+        is PollFace.SongFace -> ImasRowLeading.Artwork(f.song.title, brand = f.song.brandId, imageUrl = f.song.artworkUrl)
+        else -> ImasRowLeading.Custom(width = DS.Size.Face.row) { PollCandidateFace(face, size = DS.Size.Face.row) }
+    }
     ImasRow(
         title = poll.title,
         // 前は行数制限なし (利用者が付けたお題名を途中で切らない)。
         titleLineLimit = Int.MAX_VALUE,
         modifier = Modifier.fillMaxWidth().imasRowPress(onClick = onClick),
         position = position,
-        trailing = ImasRowTrailing.Custom {
+        leading = leading,
+        eyebrow = pollRowImprintWithCategory(pollRowImprint(poll.target, subject?.title), poll.target, poll.category),
+        trailing = if (showsShare) ImasRowTrailing.Custom {
             SocialShareIconButton(
                 payload = ShareMessage.pollInvitePayload(poll.id, poll.title, poll.endsAtMs, poll.isActive),
                 contentDescription = "このお題をシェア"
             )
-        }
+        } else ImasRowTrailing.None
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             // 自分が入れたお題か。先頭に置いて、一覧を流し見しても入れたかどうかが拾えるように。
@@ -255,11 +353,17 @@ private fun PollRow(
             }
             ScopeBadge(poll)
         }
-        card.topEntityName?.let { name ->
-            // 終了したお題は確定した 1 位なので票数も添える (殿堂の代わり。古いサーバは票数を返さないので名前だけ)。
-            val votes = poll.topVoteCount?.takeIf { !poll.isActive }
-            val line = if (votes != null) "1位 $name · ${votes}票" else "1位 $name"
-            Text(line, style = ImasTextRole.ROW_SUBTITLE.style, color = DS.ink2, maxLines = 1)
+        // 終わったお題は確定した 1 位なので名前と票数を出す (殿堂の代わり。古いサーバは票数を返さないので名前だけ)。
+        if (!poll.isActive) {
+            (top?.title ?: card.topEntityName)?.let { name ->
+                val votes = poll.topVoteCount
+                val line = if (votes != null) "1位 $name · ${votes}票" else "1位 $name"
+                Text(line, style = ImasTextRole.ROW_SUBTITLE.style, color = DS.ink2, maxLines = 1)
+            }
+        } else {
+            card.topEntityName?.let { name ->
+                if (!poll.hideInterim) Text("1位 $name", style = ImasTextRole.ROW_SUBTITLE.style, color = DS.ink2, maxLines = 1)
+            }
         }
     }
 }

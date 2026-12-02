@@ -15,8 +15,11 @@ protocol CommunityTagWriting: Sendable {
     func updateTag(id: String, description: String?, category: String?, color: String?) async throws -> CommunityTag
     /// タグを不適切なコンテンツとして通報。
     func reportTag(id: String, reason: String?) async throws
-    /// 曲へタグをまとめて付与。
-    func applySongTags(songId: String, tagIds: [String]) async throws
+    /// 曲へタグをまとめて付与。この端末の票が新しく増えたタグの ID を返す (前から付けていたものは入らない)。
+    @discardableResult
+    func applySongTags(songId: String, tagIds: [String]) async throws -> [String]
+    /// 曲から自分の付けたタグを外す。
+    func removeSongTag(songId: String, tagId: String) async throws
 
     // MARK: - アイドルタグ (idol_tag_master — 曲タグとは別プール)
 
@@ -26,8 +29,9 @@ protocol CommunityTagWriting: Sendable {
     func updateIdolTag(id: String, description: String?, category: String?, color: String?) async throws -> CommunityTag
     /// アイドルタグを通報。
     func reportIdolTag(id: String, reason: String?) async throws
-    /// アイドルへタグをまとめて付与。
-    func applyIdolTags(idolId: String, tagIds: [String]) async throws
+    /// アイドルへタグをまとめて付与。この端末の票が新しく増えたタグの ID を返す。
+    @discardableResult
+    func applyIdolTags(idolId: String, tagIds: [String]) async throws -> [String]
     /// アイドルから自分の付けたタグを外す。
     func removeIdolTag(idolId: String, tagId: String) async throws
 
@@ -39,6 +43,9 @@ protocol CommunityTagWriting: Sendable {
     func updateUnitTag(id: String, description: String?, category: String?, color: String?) async throws -> CommunityTag
     /// ユニットタグを通報。
     func reportUnitTag(id: String, reason: String?) async throws
-    /// ユニットへタグをまとめて付与。
-    func applyUnitTags(unitId: String, tagIds: [String]) async throws
+    /// ユニットへタグをまとめて付与。この端末の票が新しく増えたタグの ID を返す。
+    @discardableResult
+    func applyUnitTags(unitId: String, tagIds: [String]) async throws -> [String]
+    /// ユニットから自分の付けたタグを外す。
+    func removeUnitTag(unitId: String, tagId: String) async throws
 }

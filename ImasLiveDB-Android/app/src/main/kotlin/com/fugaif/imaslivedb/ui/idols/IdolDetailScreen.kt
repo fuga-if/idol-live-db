@@ -241,7 +241,7 @@ fun IdolDetailScreen(
             Column(Modifier.fillMaxSize().padding(padding).verticalScroll(scroll)) {
                 Hero(idol, state.brand?.shortName, state.castShows.size, state.performedSongs.size)
                 ImasSegmented(
-                    labels = listOf("ライブ", "楽曲・ユニット", "プロフィール", "コミュニティ"),
+                    labels = listOf("ライブ", "楽曲・ユニット", "プロフィール", "お題", "コミュニティ"),
                     selection = segment, onSelect = { segment = it },
                     modifier = imasResetScrollOnTabChange(scroll, segment)
                         .fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)
@@ -255,6 +255,12 @@ fun IdolDetailScreen(
                         idol, state, state.brand, onNavigateToBirthMonth, onFilteredIdolsClick,
                         onNavigateToIdol = onNavigateToIdolDetail,
                         onSeeAllCalls = { onNavigateToIdolCalls(idol.id) }
+                    )
+                    // お題 (このアイドルが主役のみんなの投票)。
+                    3 -> com.fugaif.imaslivedb.ui.polls.PollSubjectSection(
+                        subjects = listOf(com.fugaif.imaslivedb.data.community.CommunityApi.PollSubject(uniffi.imas_core.PollSubjectKind.IDOL, idol.id)),
+                        onOpenPoll = onPollClick,
+                        modifier = Modifier.padding(top = DS.Space.screen, start = DS.Space.screen, end = DS.Space.screen)
                     )
                     else -> Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
                         CommunityBody(

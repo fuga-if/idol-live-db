@@ -146,7 +146,13 @@ class AppModule private constructor(context: Context) {
     val showTicketRepository: ShowTicketRepository by lazy { ShowTicketRepository(database) }
     val authService: AuthService by lazy {
         // 自分の投票履歴は端末ローカルでアカウントに紐づかないので、サインアウトで捨てる。
-        AuthService(appContext).also { auth -> auth.addSignOutListener { localPollVoteLog.clear() } }
+        // 投票に添える属性はアカウントの値。写しを捨てて、次のアカウントに前の人の属性を添えない。
+        AuthService(appContext).also { auth ->
+            auth.addSignOutListener {
+                localPollVoteLog.clear()
+                com.fugaif.imaslivedb.data.local.VoterAttributesStore.resetForSignOut(appContext)
+            }
+        }
     }
     val spotifyService: SpotifyService by lazy { SpotifyService(appContext, snapshotStoreProvider) }
     /** ChatGPT のプランで「文で探す」を動かす連携 (サインイン状態・保存)。 */
@@ -197,6 +203,13 @@ class AppModule private constructor(context: Context) {
     /** Worker (imas-live-api) への HTTP。セッションはリクエストの時点の値を付ける。 */
     val workerHttpClient: WorkerHttpClient by lazy { WorkerHttpClient(appContext, { authService.sessionToken }, renewer = authService) }
     val communityApi: CommunityApi by lazy { CommunityApi(workerHttpClient) }
+    /** 記事 (用語辞典) の口。実体は [communityApi]。 */
+    val articleSending: com.fugaif.imaslivedb.data.community.ArticleSending get() = communityApi
+    /** お題のひとこと (公開コメント) の口と、非表示を覚える端末の置き場。 */
+    val pollCommenting: com.fugaif.imaslivedb.data.community.PollCommenting get() = communityApi
+    val pollCommentHideStore: com.fugaif.imaslivedb.data.local.PollCommentHideStoring by lazy {
+        com.fugaif.imaslivedb.data.local.PollCommentHideStore(appContext)
+    }
     /** みんなのプレイリスト (公開・一覧・差し替え・取り下げ)。 */
     val communityPlaylistApi: com.fugaif.imaslivedb.data.community.CommunityPlaylistApi by lazy {
         com.fugaif.imaslivedb.data.community.CommunityPlaylistApi(workerHttpClient)
@@ -220,6 +233,10 @@ class AppModule private constructor(context: Context) {
     /** 手応え (Good の新着・セトリの閲覧数) と公演の奥付。 */
     /** 自分の編集の件数と内訳 (マイ投稿)。値はサーバにだけある。 */
     val badgeService: BadgeService by lazy { BadgeService(workerHttpClient, authService) }
+    /** 書き手の @ID (ノートの書き手のページ)。 */
+    val writerHandleService: com.fugaif.imaslivedb.data.auth.WriterHandleService by lazy {
+        com.fugaif.imaslivedb.data.auth.WriterHandleService(workerHttpClient, authService)
+    }
     val contributionFeedbackService: com.fugaif.imaslivedb.data.community.ContributionFeedbackService by lazy {
         com.fugaif.imaslivedb.data.community.ContributionFeedbackService(appContext, workerHttpClient, authService)
     }
@@ -240,6 +257,10 @@ class AppModule private constructor(context: Context) {
     val sortMakerStore: SortMakerStore by lazy { SortMakerStore(appContext) }
     val tierListStore: TierListStore by lazy { TierListStore(appContext) }
     val backupTransferApi: BackupTransferApi by lazy { BackupTransferApi(workerHttpClient) }
+    /** 古い版を締め出す下限 (最低バージョン)。 */
+    val minimumVersionGate: com.fugaif.imaslivedb.data.version.MinimumVersionGate by lazy {
+        com.fugaif.imaslivedb.data.version.MinimumVersionGate(appContext)
+    }
 
     companion object {
         private const val TAG = "AppModule"

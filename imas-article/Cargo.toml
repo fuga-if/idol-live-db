@@ -1,0 +1,9 @@
+[package]
+name = "imas-article"
+version = "0.1.0"
+edition = "2021"
+description = "記事 (用語辞典) の Markdown の読み方 (唯一の実体)"
+
+# 依存は空のまま保つこと。imas-core (iOS / Android) と、API の Worker で動く wasm の
+# 両方がこの crate を呼ぶ (書き込みの確かめと表示で読み方を分けないため)。
+[dependencies]

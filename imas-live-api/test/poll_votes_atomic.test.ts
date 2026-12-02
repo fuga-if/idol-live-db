@@ -112,8 +112,8 @@ describe("D1 の読み取り行数は変更前を超えない", () => {
     expect(await measure(() => vote("p", "e1", UID, env), 200)).toBeLessThanOrEqual(9);  // 同じ候補への再投票
     expect(await measure(() => vote("p", "e2", UID, env), 201)).toBeLessThanOrEqual(9);  // 自分 2 票・既存の候補
     expect(await measure(() => vote("p", "n2", UID, env), 409)).toBeLessThanOrEqual(8);  // 上限
-    expect(await measure(() => unvote("p", "zz", UID, env), 200)).toBeLessThanOrEqual(3); // 入れていない候補
-    expect(await measure(() => unvote("p", "e2", UID, env), 200)).toBeLessThanOrEqual(6); // 取り消し
-    expect(await measure(() => unvote("p", "n1", UID, env), 200)).toBeLessThanOrEqual(5); // 取り消して 0 票
+    expect(await measure(() => unvote("p", "zz", UID, env), 200)).toBeLessThanOrEqual(4); // 入れていない候補 (締切の確認でお題の 1 行を読むぶん +1)
+    expect(await measure(() => unvote("p", "e2", UID, env), 200)).toBeLessThanOrEqual(7); // 取り消し (締切の確認 +1)
+    expect(await measure(() => unvote("p", "n1", UID, env), 200)).toBeLessThanOrEqual(6); // 取り消して 0 票 (締切の確認 +1)
   });
 });

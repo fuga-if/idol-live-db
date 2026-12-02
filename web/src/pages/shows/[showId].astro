@@ -12,11 +12,13 @@ import Count from "../../components/Count.astro";
 import EmptyState from "../../components/EmptyState.astro";
 import Pager from "../../components/Pager.astro";
 import ForecastList from "../../components/ForecastList.astro";
-import { page, pathsFor } from "../../lib/data";
+import { page, pathsFor, routeId } from "../../lib/data";
+import NoteRefs from "../../components/NoteRefs.astro";
 import type { ShowPage } from "../../lib/schema/ShowPage";
 
 export const getStaticPaths = () => pathsFor("show", "showId");
 
+const refId = routeId(Astro.props.data);
 const show = page<ShowPage>(Astro.props.data);
 
 // 同じライブの公演の切替。帯 (数本) か前後への送り (ツアーのように多いとき) か、
@@ -175,4 +177,5 @@ const next = siblings[position + 1] ?? null;
       </Section>
     )
   }
+  {refId && <NoteRefs refKey={`show:${refId}`} title="この公演が出てくるノート" />}
 </DetailLayout>

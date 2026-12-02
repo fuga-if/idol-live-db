@@ -238,6 +238,8 @@ struct ImasEntryCard: View {
         }
         .padding(DS.Space.card)
         .background(DS.surface(on: backdrop), in: RoundedRectangle(cornerRadius: DS.rCard, style: .continuous))
+        // 縁 (ダーク) と影 (ライト) はほかの面 (ImasCard・ImasCardList) と同じに付ける。無いと並べたときこれだけ浮かない。
+        .imasSurfaceEdge(cornerRadius: DS.rCard, auditID: "ImasEntryCard「\(title)」")
         .contentShape(RoundedRectangle(cornerRadius: DS.rCard, style: .continuous))
     }
 }
@@ -256,6 +258,7 @@ struct ImasStatTile: View {
     var tappable: Bool = false
 
     @Environment(\.imasInStatGrid) private var inGrid
+    @Environment(\.imasAuditGridID) private var auditGridID
     @Environment(\.imasBackdrop) private var backdrop
     @Environment(\.imasTheme) private var envTheme
     @Environment(\.colorScheme) private var scheme
@@ -282,7 +285,12 @@ struct ImasStatTile: View {
                 .padding(.bottom, 2)
             }
             // 金額のように桁が伸びる値でも折り返さない (タイルの高さが揃わなくなる)。
-            ImasMetric(value: value, unit: unit, size: .large)
+            // 入りきらずに縮んだときも、数の行の高さは縮める前のままにする (伏せた「0」で高さを取る)。
+            // 縮んだ分だけ背が低くなると、格子の同じ段でこの 1 枚だけ記号・数・名前が上下にずれる。
+            ZStack(alignment: .leading) {
+                Text(verbatim: "0").font(ImasNumeralSize.large.font).hidden().accessibilityHidden(true)
+                ImasMetric(value: value, unit: unit, size: .large)
+            }
             Text(label)
                 .font(.imasCaption.weight(.semibold))
                 .foregroundStyle(DS.ink2)
@@ -297,6 +305,7 @@ struct ImasStatTile: View {
                 RoundedRectangle(cornerRadius: DS.rCard, style: .continuous).fill(DS.surface(on: backdrop))
             }
         }
+        .imasAuditBox("ImasStatTile「\(label)」", kind: inGrid ? .gridCell : .surface, gridID: auditGridID)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
@@ -309,13 +318,48 @@ struct ImasStatGrid<Content: View>: View {
 
     @Environment(\.imasBackdrop) private var backdrop
 
+    /// 崩れの検知で格子を指す名前 (同じ画面に格子が何枚あっても混ざらないよう、1 枚ごとに振る)。
+    @State private var auditID = "ImasStatGrid#\(UUID().uuidString.prefix(4))"
+
     var body: some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 0), count: columns), spacing: 0) {
-            content
+        grid
+            .padding(DS.Space.gapTight)
+            .environment(\.imasInStatGrid, true)
+            .environment(\.imasAuditGridID, auditID)
+            .background(DS.surface(on: backdrop), in: RoundedRectangle(cornerRadius: DS.rCard, style: .continuous))
+            .imasSurfaceEdge(cornerRadius: DS.rCard, auditID: auditID)
+    }
+
+    private var gridItems: [GridItem] { Array(repeating: GridItem(.flexible(), spacing: 0), count: columns) }
+
+    @ViewBuilder
+    private var grid: some View {
+        if #available(iOS 18, *), ImasLayoutAudit.isEnabled {
+            // 崩れの検知のときだけ、中の枚数を数えて格子の形 (列と枚数) を報告する。
+            Group(subviews: content) { subviews in
+                LazyVGrid(columns: gridItems, spacing: 0) {
+                    ForEach(subviews) { $0 }
+                }
+                .preference(key: ImasLayoutAuditGridsKey.self,
+                            value: [LayoutGrid(id: auditID, columns: UInt32(columns), itemCount: UInt32(subviews.count))])
+            }
+        } else {
+            LazyVGrid(columns: gridItems, spacing: 0) {
+                content
+            }
         }
-        .padding(DS.Space.gapTight)
-        .environment(\.imasInStatGrid, true)
-        .background(DS.surface(on: backdrop), in: RoundedRectangle(cornerRadius: DS.rCard, style: .continuous))
+    }
+}
+
+private struct ImasAuditGridIDKey: EnvironmentKey {
+    static let defaultValue: String? = nil
+}
+
+extension EnvironmentValues {
+    /// 中にいる数の格子の名前 (崩れの検知でマスを格子に結ぶ)。
+    var imasAuditGridID: String? {
+        get { self[ImasAuditGridIDKey.self] }
+        set { self[ImasAuditGridIDKey.self] = newValue }
     }
 }
 
@@ -527,6 +571,8 @@ struct ImasCarousel<Data: RandomAccessCollection, Card: View>: View where Data.E
             }
             .scrollTargetBehavior(.viewAligned)
             .scrollClipDisabled()
+            // 横に流れる列は本文の幅の外へ出るのが正しいので、崩れの検知から外す。
+            .imasAuditExcluded()
         }
     }
 }

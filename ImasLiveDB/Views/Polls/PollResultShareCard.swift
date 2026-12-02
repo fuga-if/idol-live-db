@@ -10,6 +10,10 @@ struct PollResultShareItem {
     var image: UIImage?
     /// 画像の無いアイドルの判子の文字 (略称)。曲・ユニットは nil。
     var monogram: String?
+    /// ペアの 2 人 (重ねて描く)。ペアでなければ空。
+    var partners: [PollResultShareItem] = []
+    /// ライブ・公演の半券の日付 (「11」「07」→ 月・日)。ライブ・公演でなければ nil。
+    var stubDate: (month: String, day: String)? = nil
 }
 
 /// みんなの投票の結果をシェアするシート。画像の中身 (見出し・順位・載せる数) はコアの `pollResultCard`。
@@ -62,47 +66,54 @@ enum PollShareItems {
     /// ImageRenderer は読み込みを待たないので、画像は UIImage にしてから渡す。
     static func resolve(ids: [String], imageIds: Set<String>, target: PollTargetType) async -> [String: PollResultShareItem] {
         var out: [String: PollResultShareItem] = [:]
-        switch target {
-        case .song:
-            let songs = (try? await AppContainer.shared.songReading.songs(ids: ids)) ?? []
-            for song in songs {
-                let image = imageIds.contains(song.id) ? await ShareCardArtwork.load(from: song.artworkUrl) : nil
-                out[song.id] = PollResultShareItem(name: song.title, seed: BrandColors.hex(for: song.brandId), image: image)
-            }
-        case .idol:
-            let idols = (try? await AppContainer.shared.idolReading.idols(ids: ids)) ?? []
-            for idol in idols {
-                out[idol.id] = PollResultShareItem(
-                    name: idol.name, seed: idol.color,
-                    image: imageIds.contains(idol.id) ? await localImage(idol.id, kind: .idol) : nil,
-                    monogram: idol.shortName)
-            }
-        case .unit:
-            let wanted = Set(ids)
-            let units = ((try? await AppContainer.shared.unitReading.allUnits()) ?? []).filter { wanted.contains($0.id) }
-            for unit in units {
-                out[unit.id] = PollResultShareItem(
-                    name: unit.displayName, seed: BrandColors.hex(for: unit.brandId),
-                    image: imageIds.contains(unit.id) ? await localImage(unit.id, kind: .unit) : nil)
+        let candidates = await PollCandidateResolver.resolve(ids: ids, target: target)
+        for (id, c) in candidates {
+            let wantsImage = imageIds.contains(id)
+            switch c.face {
+            case let .song(song), let .performance(song, _):
+                out[id] = PollResultShareItem(name: c.title, seed: BrandColors.hex(for: song.brandId),
+                                              image: wantsImage ? await ShareCardArtwork.load(from: song.artworkUrl) : nil)
+            case let .idol(idol):
+                out[id] = await idolItem(idol, wantsImage: wantsImage)
+            case let .unit(unit, _):
+                out[id] = PollResultShareItem(
+                    name: c.title, seed: BrandColors.hex(for: unit.brandId),
+                    image: wantsImage ? await localImage(unit.id, kind: .unit) : nil)
+            case let .pair(a, b):
+                // ペアは 2 人を重ねる (表彰台の顔)。
+                var item = PollResultShareItem(name: c.title, seed: a.color, image: nil)
+                item.partners = [await idolItem(a, wantsImage: wantsImage), await idolItem(b, wantsImage: wantsImage)]
+                out[id] = item
+            case let .event(_, date):
+                var item = PollResultShareItem(name: c.title, seed: c.seed, image: nil)
+                item.stubDate = date.flatMap(stub)
+                out[id] = item
+            case let .show(show):
+                var item = PollResultShareItem(name: c.title, seed: c.seed, image: nil)
+                item.stubDate = stub(show.date)
+                out[id] = item
             }
         }
         return out
+    }
+
+    private static func idolItem(_ idol: Idol, wantsImage: Bool) async -> PollResultShareItem {
+        PollResultShareItem(name: idol.name, seed: idol.color,
+                            image: wantsImage ? await localImage(idol.id, kind: .idol) : nil,
+                            monogram: idol.shortName)
+    }
+
+    /// `yyyy-MM-dd` の月と日 (半券の日付)。
+    private static func stub(_ ymd: String) -> (month: String, day: String)? {
+        let parts = ymd.split(separator: "-")
+        guard parts.count == 3 else { return nil }
+        return (String(parts[1]), String(parts[2]))
     }
 
     /// 端末に保存したアイドル・ユニットの代表画像 (無ければ nil → 判子か名前の札)。
     @MainActor
     private static func localImage(_ id: String, kind: GalleryKind) -> UIImage? {
         CustomImageService.shared.imageURL(for: id, kind: kind).flatMap { ProducerCardFiles.printImage(at: $0, maxPixels: 600) }
-    }
-}
-
-extension PollTargetType {
-    var cardTarget: PollCardTarget {
-        switch self {
-        case .song: return .song
-        case .idol: return .idol
-        case .unit: return .unit
-        }
     }
 }
 
@@ -229,7 +240,31 @@ struct PollShareVisual: View {
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: side * 0.08, style: .continuous)
-        if let image = item?.image {
+        if let partners = item?.partners, partners.count == 2 {
+            // ペア: 2 人を斜めに重ねる。
+            ZStack(alignment: .topLeading) {
+                PollShareVisual(item: partners[0], side: side * 0.68)
+                PollShareVisual(item: partners[1], side: side * 0.68)
+                    .offset(x: side * 0.32, y: side * 0.32)
+            }
+            .frame(width: side, height: side, alignment: .topLeading)
+        } else if let date = item?.stubDate {
+            // ライブ・公演: 半券の日付 (月・日を細長い太字で)。
+            let palette = ShareCardPalette(seed: item?.seed)
+            shape
+                .fill(palette.accentDeep)
+                .frame(width: side, height: side)
+                .overlay(
+                    VStack(spacing: side * 0.02) {
+                        Text(date.month)
+                            .font(.system(size: side * 0.16, weight: .bold).monospacedDigit())
+                            .foregroundStyle(palette.accent)
+                        Text(date.day)
+                            .font(.system(size: side * 0.42, weight: .black).width(.compressed).monospacedDigit())
+                            .foregroundStyle(.white)
+                    }
+                )
+        } else if let image = item?.image {
             Color.clear
                 .frame(width: side, height: side)
                 .overlay(alignment: .top) {

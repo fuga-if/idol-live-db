@@ -1,6 +1,7 @@
 // @ts-check
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "astro/config";
 import sitemap from "@astrojs/sitemap";
 import { assetVersion, dataRoot } from "./scripts/data-root.mjs";
@@ -93,6 +94,20 @@ function copyGeneratedAssets() {
           logger.warn(`${themes} がありません (色が neutral のままになります)`);
         }
 
+        // ユニットの判子画像 (Discord の #投票結果 のサムネ専用。docs/POLLS-V2.md §6)。
+        const emblems = path.join(root, "emblems", "units");
+        if (fs.existsSync(emblems)) {
+          const edest = new URL("emblems/units/", dir);
+          fs.mkdirSync(edest, { recursive: true });
+          let e = 0;
+          for (const name of fs.readdirSync(emblems)) {
+            if (!name.endsWith(".png")) continue;
+            fs.copyFileSync(path.join(emblems, name), path.join(fileURLToPath(edest), name));
+            e += 1;
+          }
+          logger.info(`判子画像 ${e} ファイルを dist/emblems/units/ に配置しました`);
+        }
+
         // 検索索引。
         const src = path.join(root, "search");
         if (!fs.existsSync(src)) {
@@ -173,7 +188,10 @@ export default defineConfig({
     writeHeaders(),
     sitemap({
       filter: (page) =>
-        !page.includes("/404") && !routes().noindex.has(decodePath(new URL(page).pathname)),
+        !page.includes("/404") &&
+        // ノートの枠 (web の Worker が中身を差し込む土台)。直接は開かない。
+        !page.includes("/notes-shell/") &&
+        !routes().noindex.has(decodePath(new URL(page).pathname)),
       // `loc` を routes.json の綴りに揃える (Astro は `@` を生で出すため)。
       serialize: (item) => {
         const url = new URL(item.url);

@@ -55,6 +55,9 @@ import com.fugaif.imaslivedb.ui.games.IdolQuizScreen
 import com.fugaif.imaslivedb.ui.games.IdolQuizSetupScreen
 import com.fugaif.imaslivedb.ui.games.SetlistQuizScreen
 import com.fugaif.imaslivedb.ui.games.SetlistQuizSetupScreen
+import com.fugaif.imaslivedb.ui.games.SongGuessModeSetting
+import com.fugaif.imaslivedb.ui.games.SongGuessScreen
+import com.fugaif.imaslivedb.ui.games.SongGuessSetupScreen
 import com.fugaif.imaslivedb.ui.games.SongSingerQuizScreen
 import com.fugaif.imaslivedb.ui.games.SongSingerQuizSetupScreen
 import com.fugaif.imaslivedb.data.games.SortMakerSubject
@@ -107,6 +110,10 @@ import com.fugaif.imaslivedb.ui.songs.SongListScreen
 import com.fugaif.imaslivedb.ui.stats.CommunityRankingScreen
 import com.fugaif.imaslivedb.ui.stats.StatsScreen
 import com.fugaif.imaslivedb.ui.tags.IdolTagDetailScreen
+import com.fugaif.imaslivedb.ui.articles.ArticleNavigator
+import com.fugaif.imaslivedb.ui.articles.ArticleScreen
+import com.fugaif.imaslivedb.ui.articles.GlossaryIndexScreen
+import com.fugaif.imaslivedb.ui.articles.LocalArticleNavigator
 import com.fugaif.imaslivedb.ui.tags.TagActivityScreen
 import com.fugaif.imaslivedb.ui.tags.TagDetailScreen
 import com.fugaif.imaslivedb.ui.tags.TagListScreen
@@ -374,13 +381,37 @@ private fun TabNavHost(
             RecentsStore.recordRoute(context, entry.destination.route) { entry.arguments?.getString(it) }
         }
     }
-    NavHost(
-        navController = navController,
-        startDestination = startDestination,
-        modifier = Modifier.fillMaxSize(),
-        builder = graphBuilder
-    )
+    // 記事のリンク (タグ・言葉・曲など) は、開いたタブの中に積む。
+    val articleNavigator = remember(navController) { articleNavigator(navController) }
+    CompositionLocalProvider(LocalArticleNavigator provides articleNavigator) {
+        NavHost(
+            navController = navController,
+            startDestination = startDestination,
+            modifier = Modifier.fillMaxSize(),
+            builder = graphBuilder
+        )
+    }
 }
+
+/** 記事のリンクの行き先。iOS `ArticleLinkRouting` の移植 (Android は id だけで開ける)。 */
+private fun articleNavigator(navController: NavHostController) = ArticleNavigator(
+    open = { kind, id, title ->
+        val route = when (kind) {
+            "song_tag" -> NavRoutes.TagDetail.createRoute(id)
+            "idol_tag" -> NavRoutes.IdolTagDetail.createRoute(id)
+            "unit_tag" -> NavRoutes.UnitTagDetail.createRoute(id)
+            "term" -> NavRoutes.Article.createRoute("term", id, title)
+            "song" -> NavRoutes.SongDetail.createRoute(id)
+            "idol" -> NavRoutes.IdolDetail.createRoute(id)
+            "unit" -> NavRoutes.UnitDetail.createRoute(id)
+            "event" -> NavRoutes.EventDetail.createRoute(id)
+            "show" -> NavRoutes.Setlist.createRoute(id)
+            else -> null
+        }
+        if (route != null) navController.navigate(route)
+    },
+    openGlossary = { navController.navigate(NavRoutes.Glossary.route) }
+)
 
 // --- Per-tab nav graphs ---
 
@@ -609,14 +640,6 @@ internal fun NavGraphBuilder.produceNavGraph(navController: NavHostController) {
             onSongClick = { navController.navigate(NavRoutes.SongDetail.createRoute(it)) }
         )
     }
-    composable(NavRoutes.TagDetail.ROUTE) { backStackEntry ->
-        val tagId = backStackEntry.arguments?.getString("tagId") ?: return@composable
-        TagDetailScreen(
-            tagId = tagId,
-            onBack = { navController.popBackStack() },
-            onSongClick = { navController.navigate(NavRoutes.SongDetail.createRoute(it)) }
-        )
-    }
     composable(NavRoutes.TagActivity.route) {
         TagActivityScreen(
             onBack = navController.backOrNull(),
@@ -634,6 +657,7 @@ internal fun NavGraphBuilder.produceNavGraph(navController: NavHostController) {
             onNavigateToIdolQuizSetup = { navController.navigate(NavRoutes.GamesIdolQuizSetup.route) },
             onNavigateToSongQuizSetup = { navController.navigate(NavRoutes.GamesSongQuizSetup.route) },
             onNavigateToSetlistQuizSetup = { navController.navigate(NavRoutes.GamesSetlistQuizSetup.route) },
+            onNavigateToSongGuessSetup = { navController.navigate(NavRoutes.GamesSongGuessSetup.route) },
             onNavigateToSortMakerSetup = { navController.navigate(NavRoutes.GamesSortMakerSetup.createRoute(it.key)) },
             onNavigateToTierListSetup = { navController.navigate(NavRoutes.GamesTierListSetup.createRoute(it.key)) },
             onResume = { navController.navigate(NavRoutes.GamesResume.createRoute(it)) }
@@ -741,6 +765,21 @@ internal fun NavGraphBuilder.produceNavGraph(navController: NavHostController) {
     composable(NavRoutes.GamesSongQuiz.ROUTE) { backStackEntry ->
         val brandIds = decodeGameBrandIds(backStackEntry.arguments?.getString("brandIds"))
         SongSingerQuizScreen(selectedBrandIds = brandIds, onBack = { navController.popBackStack() })
+    }
+    composable(NavRoutes.GamesSongGuessSetup.route) {
+        SongGuessSetupScreen(
+            onBack = { navController.popBackStack() },
+            onStart = { brandIds, mode -> navController.navigate(NavRoutes.GamesSongGuess.createRoute(brandIds, mode.name)) }
+        )
+    }
+    composable(NavRoutes.GamesSongGuess.ROUTE) { backStackEntry ->
+        val brandIds = decodeGameBrandIds(backStackEntry.arguments?.getString("brandIds"))
+        SongGuessScreen(
+            selectedBrandIds = brandIds,
+            mode = SongGuessModeSetting.fromName(backStackEntry.arguments?.getString("mode")),
+            onBack = { navController.popBackStack() },
+            onSongClick = { navController.navigate(NavRoutes.SongDetail.createRoute(it)) }
+        )
     }
     composable(NavRoutes.GamesSetlistQuizSetup.route) {
         SetlistQuizSetupScreen(
@@ -921,7 +960,8 @@ private fun NavGraphBuilder.detailRoutes(navController: NavHostController) {
             onFilteredEventsClick = { kind, value ->
                 navController.navigate(NavRoutes.FilteredEvents.createRoute(kind, value))
             },
-            onCostumeClick = { navController.navigate(NavRoutes.CostumeShows.createRoute(it)) }
+            onCostumeClick = { navController.navigate(NavRoutes.CostumeShows.createRoute(it)) },
+            onPollClick = { navController.navigate(NavRoutes.PollDetail.createRoute(it)) }
         )
     }
     composable(NavRoutes.CostumeShows.ROUTE) { backStackEntry ->
@@ -1011,7 +1051,44 @@ private fun NavGraphBuilder.detailRoutes(navController: NavHostController) {
     }
     composable(NavRoutes.PollDetail.ROUTE) { backStackEntry ->
         val pollId = backStackEntry.arguments?.getString("pollId") ?: return@composable
-        PollDetailScreen(pollId = pollId, onBack = { navController.popBackStack() })
+        PollDetailScreen(
+            pollId = pollId,
+            onBack = { navController.popBackStack() },
+            onOpen = { dest ->
+                val route = when (dest) {
+                    is com.fugaif.imaslivedb.ui.polls.PollDestination.Idol -> NavRoutes.IdolDetail.createRoute(dest.id)
+                    is com.fugaif.imaslivedb.ui.polls.PollDestination.Unit -> NavRoutes.UnitDetail.createRoute(dest.id)
+                    is com.fugaif.imaslivedb.ui.polls.PollDestination.Song -> NavRoutes.SongDetail.createRoute(dest.id)
+                    is com.fugaif.imaslivedb.ui.polls.PollDestination.Event -> NavRoutes.EventDetail.createRoute(dest.id)
+                    is com.fugaif.imaslivedb.ui.polls.PollDestination.Show -> NavRoutes.Setlist.createRoute(dest.id)
+                }
+                navController.navigate(route)
+            }
+        )
+    }
+    composable(NavRoutes.TagDetail.ROUTE) { backStackEntry ->
+        val tagId = backStackEntry.arguments?.getString("tagId") ?: return@composable
+        TagDetailScreen(
+            tagId = tagId,
+            onBack = { navController.popBackStack() },
+            onSongClick = { navController.navigate(NavRoutes.SongDetail.createRoute(it)) }
+        )
+    }
+    composable(
+        NavRoutes.Article.ROUTE,
+        arguments = listOf(navArgument("title") { type = NavType.StringType; defaultValue = "" })
+    ) { backStackEntry ->
+        val type = backStackEntry.arguments?.getString("targetType") ?: return@composable
+        val id = backStackEntry.arguments?.getString("targetId") ?: return@composable
+        ArticleScreen(
+            targetType = type,
+            targetId = id,
+            title = backStackEntry.arguments?.getString("title")?.ifEmpty { null } ?: id,
+            onBack = { navController.popBackStack() }
+        )
+    }
+    composable(NavRoutes.Glossary.route) {
+        GlossaryIndexScreen(onBack = { navController.popBackStack() })
     }
     composable(NavRoutes.IdolTagDetail.ROUTE) { backStackEntry ->
         val tagId = backStackEntry.arguments?.getString("tagId") ?: return@composable

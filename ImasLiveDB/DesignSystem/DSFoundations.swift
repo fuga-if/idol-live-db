@@ -112,6 +112,15 @@ extension DS {
         static let badge: CGFloat = 20
         /// リードバーの幅。
         static let leadBar: CGFloat = 3
+        /// 顔 (アイコン・ジャケ・ユニットとペアの顔) の段。`ImasAvatar` の段 (22/26/40/52/60/72) から選ぶ。
+        enum Face {
+            /// 行の先頭・名札 (40)。`ImasRowDensity.regular.avatarSize` と同じ。
+            static let row: CGFloat = 40
+            /// 表彰台の 2・3 位 (52)。
+            static let podium: CGFloat = 52
+            /// 表彰台の 1 位 (72)。詳細の頭のアイコンと同じ。
+            static let podiumFirst: CGFloat = 72
+        }
     }
 }
 

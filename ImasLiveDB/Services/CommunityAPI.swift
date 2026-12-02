@@ -262,14 +262,16 @@ actor CommunityAPI {
         )
     }
 
-    func applySongTags(songId: String, tagIds: [String]) async throws {
+    @discardableResult
+    func applySongTags(songId: String, tagIds: [String]) async throws -> [String] {
         struct Body: Encodable { let tagIds: [String] }
-        let _: SongTagApplyResponse = try await APIClient.shared.request(
+        let response: SongTagApplyResponse = try await APIClient.shared.request(
             "POST", path: "/songs/\(songId)/tags",
             body: Body(tagIds: tagIds)
         )
         // 自分のタグ付けで my_tag_ids・票数・類似関係が変わるので該当 song も無効化。
         invalidateTagsCache(songId: songId)
+        return response.appliedTagIds
     }
 
     func removeSongTag(songId: String, tagId: String) async throws {
@@ -290,14 +292,16 @@ actor CommunityAPI {
         return response
     }
 
-    func applyIdolTags(idolId: String, tagIds: [String]) async throws {
+    @discardableResult
+    func applyIdolTags(idolId: String, tagIds: [String]) async throws -> [String] {
         struct Body: Encodable { let tagIds: [String] }
-        let _: IdolTagApplyResponse = try await APIClient.shared.request(
+        let response: IdolTagApplyResponse = try await APIClient.shared.request(
             "POST", path: "/idols/\(idolId)/tags",
             body: Body(tagIds: tagIds)
         )
         // 自分のタグ付けで my_tag_ids・票数が変わるので該当 idol も無効化。
         invalidateTagsCache(idolId: idolId)
+        return response.appliedTagIds
     }
 
     func removeIdolTag(idolId: String, tagId: String) async throws {
@@ -320,14 +324,16 @@ actor CommunityAPI {
 
     // MARK: - Unit Tags
 
-    func applyUnitTags(unitId: String, tagIds: [String]) async throws {
+    @discardableResult
+    func applyUnitTags(unitId: String, tagIds: [String]) async throws -> [String] {
         struct Body: Encodable { let tagIds: [String] }
-        let _: UnitTagApplyResponse = try await APIClient.shared.request(
+        let response: UnitTagApplyResponse = try await APIClient.shared.request(
             "POST", path: "/units/\(unitId)/tags",
             body: Body(tagIds: tagIds)
         )
         // 自分のタグ付けで my_tag_ids・票数が変わるので該当 unit も無効化。
         invalidateTagsCache(unitId: unitId)
+        return response.appliedTagIds
     }
 
     func removeUnitTag(unitId: String, tagId: String) async throws {
@@ -521,14 +527,16 @@ actor CommunityAPI {
     func polls(status: String) async throws -> [Poll] {
         // authorized: true で署名済みなら myVoteCount が入る (未投票お題の判定用)。
         // 未ログインは匿名取得 (myVoteCount=nil)。poll(id:) と同じ任意認証の扱い。
-        return try await APIClient.shared.request("GET", path: "/polls", query: ["status": status], authorized: true)
+        return try await APIClient.shared.request(
+            "GET", path: "/polls", query: ["status": status, "kinds": "v2"], authorized: true)
     }
 
-    func activePolls(offset: Int, limit: Int, sort: PollListSort) async throws -> [Poll] {
+    func activePolls(offset: Int, limit: Int, sort: PollListSort, category: String?) async throws -> [Poll] {
         return try await APIClient.shared.request(
             "GET", path: "/polls",
-            query: ["status": "active", "offset": String(offset), "limit": String(limit)]
-                .merging(sort.query) { current, _ in current },
+            query: ["status": "active", "offset": String(offset), "limit": String(limit), "kinds": "v2"]
+                .merging(sort.query) { current, _ in current }
+                .merging(Self.categoryQuery(category)) { current, _ in current },
             authorized: true
         )
     }
@@ -537,28 +545,35 @@ actor CommunityAPI {
         return try await APIClient.shared.request("GET", path: "/polls/months")
     }
 
-    func pastPolls(month: String, sort: PollListSort) async throws -> [Poll] {
+    func pastPolls(month: String, sort: PollListSort, category: String?) async throws -> [Poll] {
         return try await APIClient.shared.request(
             "GET", path: "/polls",
-            query: ["status": "past", "month": month].merging(sort.query) { current, _ in current },
+            query: ["status": "past", "month": month, "kinds": "v2"].merging(sort.query) { current, _ in current }
+                .merging(Self.categoryQuery(category)) { current, _ in current },
             authorized: true
         )
     }
 
+    /// 一覧をカテゴリで絞る `category=`。nil なら付けない。
+    private static func categoryQuery(_ category: String?) -> [String: String] {
+        category.map { ["category": $0] } ?? [:]
+    }
+
     func pollCounts() async throws -> PollCounts {
-        return try await APIClient.shared.request("GET", path: "/polls/counts")
+        return try await APIClient.shared.request("GET", path: "/polls/counts", query: ["kinds": "v2"])
     }
 
     func poll(id: String) async throws -> PollDetail {
         // authorized: true 必須。これが無いとサーバが利用者を識別できず myVoteCount=0 で返り、
         // 投票済みでも「残り3/3」表示 → 投票するとサーバに重複拒否されてエラーになる。
         // 未ログインは匿名で取得 (myVoteCount=0)、期限切れトークンは 401→sliding refresh で自己回復。
-        return try await APIClient.shared.request("GET", path: "/polls/\(id)", authorized: true)
+        // kinds=v2: 新しい種類・開催中の伏せたお題は、付けない呼び出し (古いアプリ) には 404 で返る。
+        return try await APIClient.shared.request("GET", path: "/polls/\(id)", query: ["kinds": "v2"], authorized: true)
     }
 
     /// 指定エンティティ(曲/アイドル)の終了お題での順位実績 (上位3位)。
     func pollAchievements(entityId: String) async throws -> [PollAchievement] {
-        return try await APIClient.shared.request("GET", path: "/polls/achievements/\(entityId)")
+        return try await APIClient.shared.request("GET", path: "/polls/achievements/\(entityId)", query: ["kinds": "v2"])
     }
 
     func pollCreateQuota() async throws -> PollCreateQuota {
@@ -572,7 +587,10 @@ actor CommunityAPI {
         days: Int,
         candidateScope: PollCandidateScope,
         scopeBrandIds: [String]?,
-        scopeEntityIds: [String]?
+        scopeEntityIds: [String]?,
+        subject: PollSubject?,
+        hideInterim: Bool,
+        category: String?
     ) async throws -> Poll {
         struct Body: Encodable {
             let title: String
@@ -582,30 +600,56 @@ actor CommunityAPI {
             let candidateScope: String
             let scopeBrandIds: [String]?
             let scopeEntityIds: [String]?
+            let subjectType: String?
+            let subjectId: String?
+            let hideInterim: Bool
+            let category: String?
         }
         return try await APIClient.shared.request(
             "POST", path: "/polls",
             body: Body(
                 title: title,
                 description: description,
-                targetType: targetType.rawValue,
+                targetType: targetType.meta.wire,
                 days: days,
                 candidateScope: candidateScope.rawValue,
                 scopeBrandIds: candidateScope == .brand ? scopeBrandIds : nil,
-                scopeEntityIds: candidateScope == .manual ? scopeEntityIds : nil
+                scopeEntityIds: candidateScope == .manual ? scopeEntityIds : nil,
+                subjectType: subject?.wire,
+                subjectId: subject?.id,
+                hideInterim: hideInterim,
+                category: category
             ),
             authorized: true
         )
     }
 
-    func votePoll(pollId: String, entityId: String) async throws -> PollVoteResult {
-        struct Body: Encodable { let entityId: String }
+    func votePoll(pollId: String, entityId: String, attrsJson: String?) async throws -> PollVoteResult {
+        /// 属性の中身はコア (`voterAttrsPayload`) が決めた JSON。形だけ写して本文に入れる。
+        struct Attrs: Codable { let gender: String?; let age: String?; let career: String?; let brands: [String]? }
+        struct Body: Encodable { let entityId: String; let attrs: Attrs? }
+        let attrs = attrsJson.flatMap { try? JSONDecoder().decode(Attrs.self, from: Data($0.utf8)) }
         return try await APIClient.shared.request(
             "POST", path: "/polls/\(pollId)/votes",
-            body: Body(entityId: entityId),
+            body: Body(entityId: entityId, attrs: attrs),
             authorized: true,
             treatConflictAsSuccess: true
         )
+    }
+
+    func pollsBySubjects(keys: [String], includeEnded: Bool) async throws -> [Poll] {
+        guard !keys.isEmpty else { return [] }
+        return try await APIClient.shared.request(
+            "GET", path: "/polls/subjects",
+            query: ["keys": keys.prefix(20).joined(separator: ","), "status": includeEnded ? "all" : "active",
+                    "kinds": "v2"],
+            authorized: true
+        )
+    }
+
+    func pollSegmentsJSON(id: String) async throws -> String {
+        let data = try await APIClient.shared.requestData("GET", path: "/polls/\(id)/segments")
+        return String(decoding: data, as: UTF8.self)
     }
 
     func unvotePoll(pollId: String, entityId: String) async throws -> PollVoteResult {
@@ -618,6 +662,20 @@ actor CommunityAPI {
     func deletePoll(id: String) async throws {
         try await APIClient.shared.requestVoid(
             "DELETE", path: "/polls/\(id)",
+            authorized: true
+        )
+    }
+
+    func reportPoll(id: String, reason: String) async throws {
+        try await APIClient.shared.requestVoid(
+            "POST", path: "/polls/\(id)/report", body: ["reason": reason],
+            authorized: true
+        )
+    }
+
+    func moderatePoll(id: String, status: String) async throws {
+        try await APIClient.shared.requestVoid(
+            "PUT", path: "/admin/polls/\(id)", body: ["status": status],
             authorized: true
         )
     }
@@ -638,3 +696,43 @@ extension CommunityAPI: CommunityVoting {}
 /// Presentation はこの actor 具象ではなく `any CommunityTagReading` / `any CommunityTagWriting` に依存する。
 extension CommunityAPI: CommunityTagReading {}
 extension CommunityAPI: CommunityTagWriting {}
+
+/// お題のひとこと (Domain の口 `PollCommenting`)。中身はコアが組んだ要求をそのまま送る。
+extension CommunityAPI: PollCommenting {
+    func send(_ request: PollCommentRequest) async throws -> String {
+        do {
+            let data = try await APIClient.shared.requestKeepingRejection(
+                request.method, path: request.path,
+                queryItems: request.query.isEmpty ? nil : request.query.map { URLQueryItem(name: $0.name, value: $0.value) },
+                jsonBody: request.jsonBody, authorized: request.authorized
+            )
+            return String(decoding: data, as: UTF8.self)
+        } catch let rejection as APIRejection {
+            throw PollCommentFailure(status: rejection.status, body: rejection.body)
+        } catch APIClientError.notAuthorized {
+            throw PollCommentFailure(status: 401, body: "")
+        } catch {
+            throw PollCommentFailure(status: 0, body: "")
+        }
+    }
+}
+
+/// 記事 (Domain の口 `ArticleSending`)。中身はコアが組んだ要求をそのまま送る。
+extension CommunityAPI: ArticleSending {
+    func send(_ request: ArticleRequest) async throws -> String {
+        do {
+            let data = try await APIClient.shared.requestKeepingRejection(
+                request.method, path: request.path,
+                queryItems: request.query.isEmpty ? nil : request.query.map { URLQueryItem(name: $0.name, value: $0.value) },
+                jsonBody: request.jsonBody, authorized: request.authorized
+            )
+            return String(decoding: data, as: UTF8.self)
+        } catch let rejection as APIRejection {
+            throw ArticleFailure(status: rejection.status, body: rejection.body)
+        } catch APIClientError.notAuthorized {
+            throw ArticleFailure(status: 401, body: "")
+        } catch {
+            throw ArticleFailure(status: 0, body: "")
+        }
+    }
+}

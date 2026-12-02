@@ -21,13 +21,16 @@ final class FakeCommunityVoting: CommunityVoting {
     }
 
     private(set) var activePageCalls: [(offset: Int, limit: Int, sort: PollListSort)] = []
+    /// 一覧の読み込みに渡されたカテゴリ (開催中・終了の順に)。
+    private(set) var categoryCalls: [String?] = []
 
     /// `pollsByStatus["active"]` を offset/limit で切って返す (サーバの LIMIT/OFFSET と同じ)。
     /// 並べるのはサーバなので、フェイクは受け取った並びを記録するだけで中身は並べ替えない。
-    func activePolls(offset: Int, limit: Int, sort: PollListSort) async throws -> [Poll] {
+    func activePolls(offset: Int, limit: Int, sort: PollListSort, category: String?) async throws -> [Poll] {
         if shouldThrow { throw FakeError.boom }
         activePageCalls.append((offset, limit, sort))
-        let all = pollsByStatus["active"] ?? []
+        categoryCalls.append(category)
+        let all = (pollsByStatus["active"] ?? []).filter { category == nil || $0.category == category }
         guard offset < all.count else { return [] }
         return Array(all[offset..<min(all.count, offset + limit)])
     }
@@ -43,11 +46,12 @@ final class FakeCommunityVoting: CommunityVoting {
         return monthsToReturn
     }
 
-    func pastPolls(month: String, sort: PollListSort) async throws -> [Poll] {
+    func pastPolls(month: String, sort: PollListSort, category: String?) async throws -> [Poll] {
         if shouldThrow { throw FakeError.boom }
         pastPollMonthCalls.append(month)
         pastPollSorts.append(sort)
-        return pastPollsByMonth[month] ?? []
+        categoryCalls.append(category)
+        return (pastPollsByMonth[month] ?? []).filter { category == nil || $0.category == category }
     }
 
     func pollCounts() async throws -> PollCounts {
@@ -69,7 +73,7 @@ final class FakeCommunityVoting: CommunityVoting {
     }
 
     var createPollResult: Poll?
-    private(set) var createPollCalls: [(scope: PollCandidateScope, brandIds: [String]?, entityIds: [String]?)] = []
+    private(set) var createPollCalls: [(scope: PollCandidateScope, brandIds: [String]?, entityIds: [String]?, category: String?)] = []
 
     func createPoll(
         title: String,
@@ -78,17 +82,23 @@ final class FakeCommunityVoting: CommunityVoting {
         days: Int,
         candidateScope: PollCandidateScope,
         scopeBrandIds: [String]?,
-        scopeEntityIds: [String]?
+        scopeEntityIds: [String]?,
+        subject: PollSubject?,
+        hideInterim: Bool,
+        category: String?
     ) async throws -> Poll {
         if shouldThrow { throw FakeError.boom }
-        createPollCalls.append((candidateScope, scopeBrandIds, scopeEntityIds))
+        createPollCalls.append((candidateScope, scopeBrandIds, scopeEntityIds, category))
         if let r = createPollResult { return r }
         throw FakeError.boom
     }
 
-    func votePoll(pollId: String, entityId: String) async throws -> PollVoteResult {
+    private(set) var voteAttrs: [String?] = []
+
+    func votePoll(pollId: String, entityId: String, attrsJson: String?) async throws -> PollVoteResult {
         if shouldThrow { throw FakeError.boom }
         voteCalls.append(entityId)
+        voteAttrs.append(attrsJson)
         return voteResultByEntity[entityId] ?? PollVoteResult(entityId: entityId, voteCount: 1, myVoteCount: 1)
     }
 
@@ -100,6 +110,35 @@ final class FakeCommunityVoting: CommunityVoting {
 
     func deletePoll(id: String) async throws {
         if shouldThrow { throw FakeError.boom }
+    }
+
+    private(set) var reportCalls: [(id: String, reason: String)] = []
+    private(set) var moderateCalls: [(id: String, status: String)] = []
+
+    func reportPoll(id: String, reason: String) async throws {
+        if shouldThrow { throw FakeError.boom }
+        reportCalls.append((id, reason))
+    }
+
+    func moderatePoll(id: String, status: String) async throws {
+        if shouldThrow { throw FakeError.boom }
+        moderateCalls.append((id, status))
+    }
+
+    var subjectPolls: [Poll] = []
+    private(set) var subjectCalls: [(keys: [String], includeEnded: Bool)] = []
+
+    func pollsBySubjects(keys: [String], includeEnded: Bool) async throws -> [Poll] {
+        if shouldThrow { throw FakeError.boom }
+        subjectCalls.append((keys, includeEnded))
+        return subjectPolls
+    }
+
+    var segmentsJSON: String?
+
+    func pollSegmentsJSON(id: String) async throws -> String {
+        guard let segmentsJSON else { throw FakeError.boom }
+        return segmentsJSON
     }
 }
 
@@ -136,6 +175,35 @@ final class PollDetailViewModelTests: XCTestCase {
         XCTAssertEqual(vm.remaining, 2)
         XCTAssertEqual(fake.voteCalls, ["s1"])
         XCTAssertNil(vm.errorMessage)
+    }
+
+    func testReportMarksPollReportedAndHidesReportButton() async {
+        let fake = FakeCommunityVoting()
+        fake.detailToReturn = PollDetail(poll: makePoll(), entries: [], myVoteCount: 0)
+        let vm = PollDetailViewModel(pollId: "p1", voting: fake)
+        await vm.load()
+        XCTAssertEqual(vm.moderation(isAdmin: false)?.canReport, true)
+
+        let ok = await vm.report(reason: "abuse")
+
+        XCTAssertTrue(ok)
+        XCTAssertEqual(fake.reportCalls.map(\.reason), ["abuse"])
+        XCTAssertEqual(vm.moderation(isAdmin: false)?.canReport, false)
+        XCTAssertEqual(vm.moderation(isAdmin: false)?.notice?.kind, .reported)
+    }
+
+    func testReportFailureKeepsButton() async {
+        let fake = FakeCommunityVoting()
+        fake.detailToReturn = PollDetail(poll: makePoll(), entries: [], myVoteCount: 0)
+        let vm = PollDetailViewModel(pollId: "p1", voting: fake)
+        await vm.load()
+        fake.shouldThrow = true
+
+        let ok = await vm.report(reason: "spam")
+
+        XCTAssertFalse(ok)
+        XCTAssertNotNil(vm.moderationErrorMessage)
+        XCTAssertEqual(vm.moderation(isAdmin: false)?.canReport, true)
     }
 
     func testVoteErrorSetsMessage() async {

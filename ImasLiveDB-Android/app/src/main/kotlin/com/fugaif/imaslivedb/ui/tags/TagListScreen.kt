@@ -1,5 +1,7 @@
 package com.fugaif.imaslivedb.ui.tags
 
+import com.fugaif.imaslivedb.ui.articles.LocalArticleNavigator
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import uniffi.imas_core.songTagCategoryGroups
 import com.fugaif.imaslivedb.ui.designsystem.ImasSectionHeaderStyle
 import com.fugaif.imaslivedb.ui.designsystem.ImasSectionHeader
@@ -93,6 +95,15 @@ fun TagListScreen(
                     }
                 },
                 actions = {
+                    // 用語辞典 (五十音の索引) の入口。iOS は本の記号。
+                    val articleNavigator = LocalArticleNavigator.current
+                    if (articleNavigator != null) {
+                        ImasToolbarButton(
+                            icon = Icons.AutoMirrored.Outlined.MenuBook,
+                            label = "用語辞典",
+                            onClick = { articleNavigator.openGlossary() }
+                        )
+                    }
                     Box {
                         ImasToolbarButton(icon = Icons.Filled.Sort, label = "並び順", onClick = { showSortMenu = true })
                         DropdownMenu(expanded = showSortMenu, onDismissRequest = { showSortMenu = false }) {

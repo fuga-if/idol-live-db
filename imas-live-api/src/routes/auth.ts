@@ -71,9 +71,9 @@ export async function handleAuth(ctx: RouteContext): Promise<Response | null> {
     // 自前で表示名を復元できない。upsert 後の正準 display_name を返し、クライアントが
     // userName を即復元できるようにする (これが無いと再ログイン直後に表示名が空になる)。
     // admin の判定も、この行の is_admin と env の許可リストで済ませる (同じ行を読み直さない)。
-    const dbRow = await env.DB.prepare("SELECT display_name, is_admin FROM users WHERE id = ?")
+    const dbRow = await env.DB.prepare("SELECT display_name, is_admin, handle FROM users WHERE id = ?")
       .bind(verified.uid)
-      .first<{ display_name: string; is_admin: number }>();
+      .first<{ display_name: string; is_admin: number; handle: string | null }>();
     const isAdmin = isAllowlistedAdmin(env, verified.uid) || !!dbRow?.is_admin;
     return json({
       sessionToken,
@@ -81,6 +81,8 @@ export async function handleAuth(ctx: RouteContext): Promise<Response | null> {
       email: verified.email,
       isAdmin,
       displayName: dbRow?.display_name ?? null,
+      // 書き手の @ID。null ならアプリはログイン直後のチュートリアルで決めてもらう。
+      handle: dbRow?.handle ?? null,
       expiresIn: SESSION_JWT_TTL_SECONDS,
     });
   }
@@ -131,7 +133,7 @@ export async function handleAuth(ctx: RouteContext): Promise<Response | null> {
     //   editCount     = users.contribution_count (編集 batch 件数。finalize で +1)
     //   goodsReceived = 自分の編集が累計で受け取った Good 数 (edit_good を editor で都度 COUNT)
     const row = await env.DB.prepare(
-      `SELECT u.id, u.display_name, u.avatar_url, u.is_admin, u.is_banned, u.contribution_count, u.created_at,
+      `SELECT u.id, u.display_name, u.handle, u.avatar_url, u.is_admin, u.is_banned, u.contribution_count, u.created_at,
               COALESCE(u.credit_opt_in, 0) AS credit_opt_in,
               COALESCE((SELECT COUNT(*) FROM edit_good g
                         JOIN edit_batch eb ON eb.id = g.batch_id
@@ -142,6 +144,7 @@ export async function handleAuth(ctx: RouteContext): Promise<Response | null> {
       .first<{
         id: string;
         display_name: string;
+        handle: string | null;
         avatar_url: string | null;
         is_admin: number;
         is_banned: number;
@@ -160,6 +163,7 @@ export async function handleAuth(ctx: RouteContext): Promise<Response | null> {
     return json({
       uid: user.uid,
       displayName: row?.display_name ?? null,
+      handle: row?.handle ?? null,
       avatarUrl: row?.avatar_url ?? null,
       isAdmin,
       isBanned: !!row?.is_banned,

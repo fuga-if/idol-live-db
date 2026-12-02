@@ -11,21 +11,25 @@ const PODIUM_COUNT: usize = 3;
 /// 画像に載せる上限 (表彰台 + 下の 2 列で 10)。
 const CARD_LIMIT: usize = 10;
 
-/// お題の対象。助数詞 (曲 / 人 / 組) を決めるのに使う。
+/// お題の対象。助数詞 (曲 / 人 / 組 …) を決めるのに使う。名前・印字は poll_v2::poll_target_meta。
 #[derive(uniffi::Enum, Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PollCardTarget {
     Song,
     Idol,
     Unit,
+    /// アイドル 2 人の組 (v2)。
+    Pair,
+    /// ライブ (v2)。
+    Event,
+    /// 公演 (v2)。
+    Show,
+    /// 披露 = 公演 × 曲 (v2)。
+    Performance,
 }
 
 impl PollCardTarget {
-    fn counter(self) -> &'static str {
-        match self {
-            PollCardTarget::Song => "曲",
-            PollCardTarget::Idol => "人",
-            PollCardTarget::Unit => "組",
-        }
+    fn counter(self) -> String {
+        crate::domain::poll_v2::poll_target_meta(self).count_unit
     }
 }
 

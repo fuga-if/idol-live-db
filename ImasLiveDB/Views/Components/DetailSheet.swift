@@ -30,6 +30,10 @@ enum DetailDestination: Identifiable, Hashable {
     case poll(id: String)
     /// 衣装 1 着の着用公演一覧 (イベントをまたぐ)。
     case costume(CostumeRecord)
+    /// 記事 (用語辞典) だけを開く。タグでない言葉のページもこれ。
+    case article(ArticleTarget, title: String)
+    /// 用語辞典の索引。
+    case glossaryIndex
 
     var id: String {
         switch self {
@@ -51,6 +55,8 @@ enum DetailDestination: Identifiable, Hashable {
         case .unitTagDetail(let t): return "unitTagDetail_\(t.id)"
         case .poll(let id): return "poll_\(id)"
         case .costume(let c): return "costume_\(c.id)"
+        case .article(let t, _): return "article_\(t.targetType)_\(t.targetId)"
+        case .glossaryIndex: return "glossaryIndex"
         }
     }
 
@@ -144,15 +150,19 @@ struct DetailContentView: View {
         case .filteredShows(let criterion):
             FilteredShowsView(criterion: criterion, navigate: { navigate($0) })
         case .tagDetail(let tag):
-            TagDetailView(tagId: tag.id, tagName: tag.name)
+            TagDetailView(tagId: tag.id, tagName: tag.name, navigate: { navigate($0) })
         case .idolTagDetail(let tag):
-            IdolTagDetailView(tagId: tag.id, tagName: tag.name)
+            IdolTagDetailView(tagId: tag.id, tagName: tag.name, navigate: { navigate($0) })
         case .unitTagDetail(let tag):
-            UnitTagDetailView(tagId: tag.id, tagName: tag.name)
+            UnitTagDetailView(tagId: tag.id, tagName: tag.name, navigate: { navigate($0) })
         case .poll(let id):
             PollDetailView(pollId: id)
         case .costume(let costume):
             CostumeShowsView(costume: costume, navigate: { navigate($0) })
+        case .article(let target, let title):
+            ArticleScreen(target: target, title: title, navigate: { navigate($0) })
+        case .glossaryIndex:
+            GlossaryIndexView(navigate: { navigate($0) })
         }
     }
 
@@ -796,6 +806,9 @@ struct SongSheetContent: View {
         case .votePenlight:  startCommunityEdit { showPenlightVoteSheet = true }
         case .removeTag(let id):
             Task { await vm.removeSongTag(song: song, tagId: id) }
+        // 票を入れるのは書き込みなので、付ける方向だけ共通のゲートを通す (Android と同じ)。
+        case .voteTag(let id):
+            startCommunityEdit { Task { await vm.voteSongTag(song: song, tagId: id) } }
         }
     }
 

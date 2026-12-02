@@ -6,6 +6,9 @@
 //   GET    /users/:user_id/badges — 貢献バッジ
 
 import { lyricLikesAccountDeletionStatements } from "./lyric_likes";
+import { pollCommentsAccountDeletionStatements } from "./poll_comments";
+import { pollReportsAccountDeletionStatements } from "./poll_reports";
+import { deleteUserImages } from "./note_images";
 import { getAuthUser } from "../auth";
 import { fetchBadges } from "../badges";
 import { checkRateLimit } from "../rate_limit";
@@ -98,7 +101,20 @@ export async function handleUsers(ctx: RouteContext): Promise<Response | null> {
     if (!user) return error("Unauthorized", 401);
     const uid = user.uid;
 
+    // ノートに上げた画像 (R2) は表の行と一緒に先に消す (batch の中では R2 を触れない)。
+    await deleteUserImages(env.DB, env.NOTE_IMAGES, uid);
     await env.DB.batch([
+      // ノート: 本人のノートは取り下げ (本文は読めなくなる)、下書き・いいね・あとで読む・フォロー・通報は消す。
+      env.DB.prepare("DELETE FROM page_refs WHERE from_kind = 'note' AND from_id IN (SELECT id FROM notes WHERE author_id = ?)").bind(uid),
+      env.DB.prepare("UPDATE notes SET status = 'removed', updated_at = datetime('now') WHERE author_id = ?").bind(uid),
+      env.DB.prepare("DELETE FROM note_drafts WHERE author_id = ?").bind(uid),
+      env.DB.prepare(
+        "UPDATE notes SET like_count = like_count - 1 WHERE id IN (SELECT note_id FROM note_likes WHERE user_id = ?) AND like_count > 0"
+      ).bind(uid),
+      env.DB.prepare("DELETE FROM note_likes WHERE user_id = ?").bind(uid),
+      env.DB.prepare("DELETE FROM note_bookmarks WHERE user_id = ?").bind(uid),
+      env.DB.prepare("DELETE FROM user_follows WHERE follower_id = ? OR followee_id = ?").bind(uid, uid),
+      env.DB.prepare("DELETE FROM note_reports WHERE reporter_id = ?").bind(uid),
       // 本人だけに紐づく個人データ。FK は無いのでそのまま削除する。
       env.DB.prepare("DELETE FROM rate_limits WHERE user_id = ?").bind(uid),
       env.DB.prepare("DELETE FROM setlist_prediction_votes WHERE user_id = ?").bind(uid),
@@ -110,6 +126,10 @@ export async function handleUsers(ctx: RouteContext): Promise<Response | null> {
       env.DB.prepare("DELETE FROM setlist_song_likes WHERE user_id = ?").bind(uid),
       // 歌詞行の「ここ好き」。人数 (likes_json) を本人抜きで数え直してから消す。
       ...lyricLikesAccountDeletionStatements(env.DB, uid),
+      // お題のひとこと (本人が書いたもの・♥・通報)。
+      ...pollCommentsAccountDeletionStatements(env.DB, uid),
+      // お題の通報。
+      ...pollReportsAccountDeletionStatements(env.DB, uid),
 
       // Good は本人が付けた分と、本人の編集が受け取った分の双方を削除する。
       // edit_batch を消す前に、それを参照する edit_good を先に消す (FK)。
@@ -149,6 +169,10 @@ export async function handleUsers(ctx: RouteContext): Promise<Response | null> {
 
       // 参照を外したので本人の編集 batch を削除し、最後に users 行を削除する。
       env.DB.prepare("DELETE FROM edit_batch WHERE editor_id = ?").bind(uid),
+      // @ID は 30 日伏せる (すぐ別の人が取って、退会した人を名乗れないように)。持ち主がいないので飛ばし先は無い。
+      env.DB
+        .prepare("INSERT OR REPLACE INTO handle_history (handle, user_id, released_at) SELECT handle, id, datetime('now') FROM users WHERE id = ? AND handle IS NOT NULL")
+        .bind(uid),
       env.DB.prepare("DELETE FROM users WHERE id = ?").bind(uid),
 
       // ここから下は、みんなの共有データ (お題・予想・タグの語彙と履歴) に残った本人の uid を

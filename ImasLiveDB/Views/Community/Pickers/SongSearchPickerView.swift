@@ -22,6 +22,8 @@ struct SongSearchPickerView: View {
     /// 検索対象を特定の曲 ID 集合に限定する (例: 投票お題が manual スコープの時)。
     /// 値があるとき、ブランドフィルタも非表示にし、ヒットは集合内のみ。
     var restrictedSongIds: Set<String>? = nil
+    /// ナビバーのタイトル (タグ詳細から付けるときは「タグを付ける」)。
+    var title: String = "曲を追加"
     /// 選択確定時に選んだ曲をまとめて返す (選択順を保持)。
     let onSubmit: ([Song]) -> Void
 
@@ -121,7 +123,7 @@ struct SongSearchPickerView: View {
         content
             .background(DS.bg)
             .searchable(text: $query, prompt: "曲名で検索")
-            .navigationTitle("曲を追加")
+            .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbarContent }
             .sheet(isPresented: $showFilter) {

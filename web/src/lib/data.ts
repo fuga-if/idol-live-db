@@ -62,6 +62,16 @@ let routesCache: RoutesFile | null = null;
 /** `routes.json` — 全ルート。`getStaticPaths` はこれを返すだけにする。 */
 export const routes = (): RoutesFile => (routesCache ??= readJson<RoutesFile>("routes.json"));
 
+let idByData: Map<string, string> | null = null;
+/**
+ * 詳細ページの DB 上の id (`RouteEntry.id`)。URL には使わず、ノートの逆引き
+ * (NoteRefs.astro の `song:<id>` など) にだけ使う。
+ */
+export function routeId(dataPath: string): string | null {
+  idByData ??= new Map(routes().routes.flatMap((r) => (r.id ? [[r.data, r.id] as [string, string]] : [])));
+  return idByData.get(dataPath) ?? null;
+}
+
 /**
  * ページ 1 枚ぶんの JSON。`RouteEntry.data` に入っている相対パスをそのまま渡す
  * (ファイル名の組み立て規則を TS 側に持たないため)。

@@ -1,0 +1,18 @@
+[package]
+name = "imas-article-wasm"
+version = "0.1.0"
+edition = "2021"
+description = "記事の本文の確かめを Worker で行うための wasm ラッパ (wasm-bindgen なし)"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+# 規則の実体。ここには規則を 1 行も書かない。
+imas-article = { path = "../../../imas-article" }
+
+[profile.release]
+opt-level = "z"
+lto = true
+panic = "abort"
+codegen-units = 1

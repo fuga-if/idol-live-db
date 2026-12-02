@@ -159,7 +159,7 @@ class PollsViewModelTest {
 
         viewModel.refresh()
         idleUntil { !viewModel.uiState.value.isLoading }
-        assertTrue(transport.listRequests().last().url.endsWith("limit=20&offset=0&sort=ends&order=asc"))
+        assertTrue(transport.listRequests().last().url.endsWith("limit=20&offset=0&sort=ends&order=asc&kinds=v2"))
         viewModel.loadMoreActive()
         idleUntil { !viewModel.uiState.value.isLoadingMore }
         assertEquals(40, viewModel.uiState.value.cards.size)
@@ -168,17 +168,17 @@ class PollsViewModelTest {
         assertEquals(CommunityApi.PollListSort(CommunityApi.PollSortKey.VOTES, ascending = false), viewModel.uiState.value.sort)
         idleUntil { transport.listRequests().size >= 3 }
         idleUntil { viewModel.uiState.value.cards.size == 20 }
-        assertTrue(transport.listRequests().last().url.endsWith("limit=20&offset=0&sort=votes&order=desc"))
+        assertTrue(transport.listRequests().last().url.endsWith("limit=20&offset=0&sort=votes&order=desc&kinds=v2"))
 
         viewModel.setSortAscending(true)
         idleUntil { transport.listRequests().size >= 4 }
-        assertTrue(transport.listRequests().last().url.endsWith("limit=20&offset=0&sort=votes&order=asc"))
+        assertTrue(transport.listRequests().last().url.endsWith("limit=20&offset=0&sort=votes&order=asc&kinds=v2"))
         idleUntil { transport.listRequests().size >= 4 && !viewModel.uiState.value.isLoading }
         shadowOf(Looper.getMainLooper()).idle()
 
         viewModel.loadMoreActive()
         idleUntil { !viewModel.uiState.value.isLoadingMore }
-        assertTrue(transport.listRequests().last().url.endsWith("limit=20&offset=20&sort=votes&order=asc"))
+        assertTrue(transport.listRequests().last().url.endsWith("limit=20&offset=20&sort=votes&order=asc&kinds=v2"))
 
         // 同じ並びを選び直しても読み直さない。
         val before = transport.listRequests().size
@@ -213,6 +213,50 @@ class PollsViewModelTest {
         val cards = viewModel.uiState.value.pastSections.flatMap { it.cards }
         assertEquals(listOf(5, null), cards.map { it.poll.topVoteCount })
         assertEquals(listOf("song:s1", null), cards.map { it.topEntityName })
+    }
+
+    /**
+     * カテゴリの絞り込みはサーバに `category=` を付けて先頭から読み直す。種類を別の組に変えたら外す
+     * (iOS PollListViewModelTests と同じ契約)。一覧の行のカテゴリも読む。
+     */
+    @Test
+    fun categoryFilterAsksServerAndKindOfOtherFamilyDropsIt() {
+        val transport = FakeWorkerTransport { request ->
+            when {
+                request.url.contains("/polls/counts") -> WorkerResponse(200, COUNTS)
+                request.url.contains("category=season") -> WorkerResponse(
+                    200,
+                    """[{"id":"s1","title":"夏","target_type":"song","status":"active","ends_at":$FAR,"category":"season"}]"""
+                )
+                else -> WorkerResponse(200, POLLS)
+            }
+        }
+        val api = CommunityApi(WorkerHttpClient(app, { null }, transport))
+        val viewModel = PollsViewModel(app, api) { type, id -> "$type:$id" }
+        viewModel.refresh()
+        idleUntil { !viewModel.uiState.value.isLoading }
+        assertEquals("すべて", viewModel.uiState.value.filterLabel)
+        assertEquals(2, viewModel.uiState.value.categoryGroups.size)
+
+        viewModel.setCategoryFilter("season")
+        idleUntil { viewModel.uiState.value.cards.map { it.poll.id } == listOf("s1") }
+        assertTrue(transport.listRequests().last().url.contains("category=season"))
+        assertEquals("season", viewModel.uiState.value.cards.single().poll.category)
+        assertEquals("季節・時間", viewModel.uiState.value.cards.single().poll.categoryOption?.label)
+        assertEquals("季節・時間", viewModel.uiState.value.filterLabel)
+        // 絞っているときの件数は読んだ件数 (件数の口は絞りを知らない)。
+        assertEquals(1, viewModel.uiState.value.totalCount)
+
+        // 曲系どうし (曲→披露) なら選んだまま。
+        viewModel.setKindFilter(uniffi.imas_core.PollCardTarget.PERFORMANCE)
+        assertEquals("season", viewModel.uiState.value.categoryFilter)
+        assertEquals(1, viewModel.uiState.value.categoryGroups.size)
+
+        // アイドル系に変えたら外して読み直す。
+        viewModel.setKindFilter(uniffi.imas_core.PollCardTarget.IDOL)
+        idleUntil { viewModel.uiState.value.cards.size == 2 }
+        assertEquals(null, viewModel.uiState.value.categoryFilter)
+        assertTrue(!transport.listRequests().last().url.contains("category="))
     }
 
     /** 一覧 (`GET /polls?…`) の呼び出しだけ。総数 (`/polls/counts`) は数えない。 */

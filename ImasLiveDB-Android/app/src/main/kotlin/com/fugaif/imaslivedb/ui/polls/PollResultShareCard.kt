@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -73,15 +74,17 @@ data class PollResultShareItem(
     val name: String,
     val seed: String?,
     val image: ImageBitmap? = null,
-    val monogram: String? = null
+    val monogram: String? = null,
+    /** ペアの 2 人 (重ねて描く)。ペアでなければ空。 */
+    val partners: List<PollResultShareItem> = emptyList(),
+    /** ライブ・公演の半券の日付 (月・日)。ライブ・公演でなければ null。 */
+    val stubDate: Pair<String, String>? = null
 )
 
 @Composable
 fun PollResultShareSheet(
     detail: CommunityApi.PollDetail,
-    songsById: Map<String, Song>,
-    idolsById: Map<String, Idol>,
-    unitsById: Map<String, ImasUnit>,
+    candidates: Map<String, PollCandidate>,
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
@@ -95,11 +98,7 @@ fun PollResultShareSheet(
         val built = pollResultCard(
             PollResultCardInput(
                 title = detail.title,
-                target = when (detail.targetType) {
-                    "idol" -> PollCardTarget.IDOL
-                    "unit" -> PollCardTarget.UNIT
-                    else -> PollCardTarget.SONG
-                },
+                target = detail.target,
                 isActive = isActive,
                 endsAtEpochMs = detail.endsAtMs,
                 nowEpochMs = now,
@@ -110,10 +109,9 @@ fun PollResultShareSheet(
         )
         items = resolvePollShareItems(
             context = context,
-            targetType = detail.targetType,
             ids = (built.podium + built.rest).map { it.entityId },
             imageIds = built.podium.map { it.entityId }.toSet(),
-            songsById = songsById, idolsById = idolsById, unitsById = unitsById
+            candidates = candidates
         )
         card = built
     }
@@ -141,33 +139,47 @@ fun PollResultShareSheet(
  */
 internal suspend fun resolvePollShareItems(
     context: Context,
-    targetType: String,
     ids: List<String>,
     imageIds: Set<String>,
-    songsById: Map<String, Song>,
-    idolsById: Map<String, Idol>,
-    unitsById: Map<String, ImasUnit>
+    candidates: Map<String, PollCandidate>
 ): Map<String, PollResultShareItem> {
     val store = AppModule.from(context).customImageStore
     suspend fun localImage(id: String, kind: GalleryKind): ImageBitmap? = withContext(Dispatchers.IO) {
         store.primaryImageFile(id, kind)?.let { ProducerCardFiles.decodeBounded(it, maxPixels = 600) }?.asImageBitmap()
     }
+    suspend fun idolItem(idol: Idol, withImage: Boolean) =
+        PollResultShareItem(idol.name, idol.color, if (withImage) localImage(idol.id, GalleryKind.IDOL) else null, idol.shortName)
     val resolved = mutableMapOf<String, PollResultShareItem>()
     for (id in ids) {
+        val c = candidates[id] ?: continue
         val withImage = id in imageIds
-        resolved[id] = when (targetType) {
-            "idol" -> idolsById[id]?.let {
-                PollResultShareItem(it.name, it.color, if (withImage) localImage(id, GalleryKind.IDOL) else null, it.shortName)
-            }
-            "unit" -> unitsById[id]?.let {
-                PollResultShareItem(it.displayName, BrandColors.hex(it.brandId), if (withImage) localImage(id, GalleryKind.UNIT) else null)
-            }
-            else -> songsById[id]?.let {
-                PollResultShareItem(it.title, BrandColors.hex(it.brandId), if (withImage) ShareCardArtwork.load(context, it.artworkUrl) else null)
-            }
-        } ?: continue
+        resolved[id] = when (val face = c.face) {
+            is PollFace.IdolFace -> idolItem(face.idol, withImage)
+            is PollFace.UnitFace -> PollResultShareItem(
+                c.title, BrandColors.hex(face.unit.brandId), if (withImage) localImage(face.unit.id, GalleryKind.UNIT) else null
+            )
+            is PollFace.SongFace -> PollResultShareItem(
+                c.title, BrandColors.hex(face.song.brandId), if (withImage) ShareCardArtwork.load(context, face.song.artworkUrl) else null
+            )
+            is PollFace.PerformanceFace -> PollResultShareItem(
+                c.title, BrandColors.hex(face.song.brandId), if (withImage) ShareCardArtwork.load(context, face.song.artworkUrl) else null
+            )
+            // ペアは 2 人を重ねる (表彰台の顔)。
+            is PollFace.PairFace -> PollResultShareItem(
+                c.title, face.a.color, null,
+                partners = listOf(idolItem(face.a, withImage), idolItem(face.b, withImage))
+            )
+            is PollFace.EventFace -> PollResultShareItem(c.title, BrandColors.hex(c.brandId), null, stubDate = face.date?.let(::stubParts))
+            is PollFace.ShowFace -> PollResultShareItem(c.title, BrandColors.hex(c.brandId), null, stubDate = stubParts(face.show.date))
+        }
     }
     return resolved
+}
+
+/** `yyyy-MM-dd` の月と日 (半券の日付)。 */
+private fun stubParts(ymd: String): Pair<String, String>? {
+    val parts = ymd.split("-")
+    return if (parts.size == 3) parts[1] to parts[2] else null
 }
 
 /**
@@ -234,7 +246,25 @@ internal fun PollShareVisual(item: PollResultShareItem?, side: Dp) {
     val shape = RoundedCornerShape(side * 0.08f)
     val image = item?.image
     val monogram = item?.monogram
+    val partners = item?.partners.orEmpty()
+    val stub = item?.stubDate
     when {
+        partners.size == 2 -> Box(Modifier.size(side)) {
+            // ペア: 2 人を斜めに重ねる。
+            PollShareVisual(partners[0], side * 0.68f)
+            Box(Modifier.offset(x = side * 0.32f, y = side * 0.32f)) { PollShareVisual(partners[1], side * 0.68f) }
+        }
+        stub != null -> {
+            // ライブ・公演: 半券の日付 (月・日を太字で)。
+            val palette = rememberShareCardPalette(seed = item.seed)
+            Column(
+                Modifier.size(side).clip(shape).background(palette.accentDeep),
+                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center
+            ) {
+                Text(stub.first, fontSize = (side.value * 0.16f).sp, fontWeight = FontWeight.Bold, color = palette.accent)
+                Text(stub.second, fontSize = (side.value * 0.42f).sp, fontWeight = FontWeight.Black, color = Color.White)
+            }
+        }
         image != null -> Image(
             bitmap = image, contentDescription = null, contentScale = ContentScale.Crop, alignment = Alignment.TopCenter,
             modifier = Modifier.size(side).clip(shape)

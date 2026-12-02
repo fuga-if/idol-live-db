@@ -1,0 +1,41 @@
+{
+ "title": "曲「Season's Greetings Party！」(sidem・W＆神速一魂&C.FIRST) の追加",
+ "author": "claude (daily-data-crawl 2026-12-02)",
+ "source": [
+  "https://www.lantis.jp/sidem/releaseinfo/release_LACA-25317.html (2026.12.2 RELEASE LACA-25317、01. Season's Greetings Party！ 作詞 松井洋平／作曲 YAmai (SUPA LOVE)／編曲 YAmai, 江口寛至, 土肥真生 (SUPA LOVE)／歌 W＆神速一魂&C.FIRST)",
+  "https://itunes.apple.com/lookup?id=6829673046&country=jp (Season's Greetings Party! / W, 神速一魂 & C.FIRST、isStreamable=false)",
+  "derived:title_kana は曲名から起こした読み"
+ ],
+ "songs": [
+  {
+   "id": "sidem_seasons_greetings_party",
+   "title": "Season's Greetings Party！",
+   "title_kana": "しーずんずぐりーてぃんぐすぱーてぃー",
+   "brand_id": "sidem",
+   "song_type": "unit",
+   "release_date": "2026-12-02",
+   "cd_release_date": "2026-12-02",
+   "lyricist": "松井洋平",
+   "composer": "YAmai (SUPA LOVE)",
+   "arranger": "YAmai, 江口寛至, 土肥真生 (SUPA LOVE)",
+   "apple_music_id": "6829673046",
+   "apple_music_album_id": "6829673045",
+   "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/2a/4c/71/2a4c712e-8c78-6312-0fcb-4c697c93e380/4540774253173.png/600x600bb.jpg",
+   "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/02/47/72/0247722f-4f7f-0d1f-3526-4b5330a1820d/mzaf_16511248040201782373.plus.aac.p.m4a",
+   "duration_sec": 210,
+   "cd_series": "THE IDOLM@STER SideM Mフェス 2026 in Winter Wonderland テーマソング「Season's Greetings Party!」",
+   "note": "Mフェス 2026 in Winter Wonderland テーマソング",
+   "unit_name": "W＆神速一魂&C.FIRST",
+   "singer_label": "W＆神速一魂&C.FIRST（蒼井悠介、蒼井享介、紅井朱雀、黒野玄武、天峰秀、花園百々人、眉見鋭心）",
+   "original_singers": [
+    "sidem_蒼井悠介",
+    "sidem_蒼井享介",
+    "sidem_紅井朱雀",
+    "sidem_黒野玄武",
+    "sidem_天峰秀",
+    "sidem_花園百々人",
+    "sidem_眉見鋭心"
+   ]
+  }
+ ]
+}

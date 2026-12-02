@@ -60,6 +60,9 @@ final class AppContainer: Sendable {
     /// セトリ当てクイズの出題の実装。
     let setlistQuizReading: any SetlistQuizReading
 
+    /// 曲当ての判定・候補の実装。
+    let songGuessReading: any SongGuessReading
+
     private init() {
         let snapshot = CoreSnapshotManager()
         coreSnapshot = snapshot
@@ -78,6 +81,7 @@ final class AppContainer: Sendable {
         nextSongRecommending = CoreNextSongRepository(snapshot: snapshot)
         setlistForecastReading = CoreSetlistForecastRepository(snapshot: snapshot)
         setlistQuizReading = CoreSetlistQuizRepository(snapshot: snapshot)
+        songGuessReading = CoreSongGuessRepository(snapshot: snapshot)
         editFeedReading = GRDBEditFeedRepository(database: .shared, snapshot: snapshot)
 
         // ローカル編集 (モデレーターの .applied 経路やセトリ取込) は CloudKit sync を通らず
@@ -106,6 +110,12 @@ final class AppContainer: Sendable {
 
     /// 「みんなの投票」のユースケース実装 (Worker D1 集計 API)。
     let communityVoting: any CommunityVoting = CommunityAPI.shared
+
+    /// お題のひとこと (公開コメント) の実装 (Worker D1 API)。
+    let pollCommenting: any PollCommenting = CommunityAPI.shared
+
+    /// 記事 (用語辞典) の実装 (Worker D1 API)。
+    let articleSending: any ArticleSending = CommunityAPI.shared
 
     /// コミュニティタグ (曲/アイドル/ユニット) の読み取り実装 (Worker D1 集計 API)。
     let communityTagReading: any CommunityTagReading = CommunityAPI.shared

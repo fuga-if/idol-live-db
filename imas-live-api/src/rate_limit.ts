@@ -65,9 +65,35 @@ const LIMITS = {
   lyric_submission: 20,
   // credit: 公演ページの奥付に名前を載せるかの切り替え。設定を行き来する程度。
   credit: 20,
+  // voter_attrs: 投票に添える属性の保存 (PUT /users/me/voter-attributes)。設定で 1 項目ずつ動かすたびに送る。
+  voter_attrs: 60,
   // play_batch: 再生回数のまとめ送り (POST /plays/batch)。端末ごとに数える (鍵は `device:<id>`)。
   // 端末は 1 時間に 1 回しか送らない (imas-core play_counts::SEND_INTERVAL_SECONDS) ので普通は 24 回まで。
   play_batch: 30,
+  // article: 記事 (用語辞典) の保存・戻し。書きながら保存し直す分を見て 1 日 60 回。
+  article: 60,
+  // article_draft: 記事の下書きの自動保存。書いている間に何度も送るので広く取る。
+  article_draft: 2000,
+  // note: ノートの公開と書き直し。1 日 5 本の公開 + 直しを見て 20 回 (公開の本数は notes.ts でも数える)。
+  note: 20,
+  // note_image: ノートに貼る画像を上げる。1 本に数枚 × 1 日 5 本 + 上げ直し。
+  note_image: 60,
+  // note_draft: ノートの下書きの自動保存。
+  note_draft: 2000,
+  // note_action: いいね・あとで読む・フォローの付け外し。
+  note_action: 500,
+  // note_report: ノートの通報。
+  note_report: 20,
+  // poll_comment: お題のひとことの書き込みと書き直し (30 秒に 1 回の間は poll_comments.ts)。
+  poll_comment: 20,
+  // poll_comment_action: ひとことの ♥ の付け外し。
+  poll_comment_action: 500,
+  // poll_comment_report: ひとことの通報。
+  poll_comment_report: 20,
+  // handle: @ID を決める・変える (変えるのは 30 日に 1 回なので、ほぼ打ち間違いの直し分)。
+  handle: 20,
+  // poll_report: お題そのものの通報。
+  poll_report: 20,
 } as const satisfies Record<string, number>;
 
 /** 日次枠の種類。LIMITS に無い名前は型で弾く (知らない名前に黙って既定値を当てない)。 */

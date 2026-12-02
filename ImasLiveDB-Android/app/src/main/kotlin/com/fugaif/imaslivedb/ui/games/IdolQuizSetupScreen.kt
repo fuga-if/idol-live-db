@@ -215,12 +215,13 @@ fun QuizSetupBrandSection(
     brands: List<Brand>,
     selectedBrandIds: Set<String>,
     onToggle: (String) -> Unit,
-    onClearAll: () -> Unit
+    onClearAll: () -> Unit,
+    footer: String = "複数選択可 · 空=全ブランド対象"
 ) {
     ImasSection(
         title = "出題ブランド",
         style = ImasSectionHeaderStyle.SMALL,
-        footer = "複数選択可 · 空=全ブランド対象",
+        footer = footer,
         actionTitle = if (selectedBrandIds.isNotEmpty()) "全てに戻す" else null,
         onAction = if (selectedBrandIds.isNotEmpty()) onClearAll else null
     ) {

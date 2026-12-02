@@ -34,6 +34,7 @@ import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.CloudSync
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.AlternateEmail
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.FileUpload
@@ -58,12 +59,14 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.material.icons.filled.Badge
 import androidx.compose.material.icons.filled.RadioButtonChecked
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -105,6 +108,7 @@ import com.fugaif.imaslivedb.ui.designsystem.ImasRowTrailing
 import com.fugaif.imaslivedb.ui.designsystem.ImasSegmented
 import com.fugaif.imaslivedb.ui.designsystem.ImasToggleRow
 import com.fugaif.imaslivedb.ui.designsystem.ImasValueRow
+import com.fugaif.imaslivedb.ui.polls.voter.VoterAttributesSettingsScreen
 import com.fugaif.imaslivedb.ui.theme.AppPreferences
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.ImasTextRole
@@ -120,7 +124,7 @@ import uniffi.imas_core.InputField
 import uniffi.imas_core.inputIsAcceptable
 import uniffi.imas_core.inputLimitMax
 
-private enum class SettingsInfoScreen { SPOTIFY, CHATGPT, BRAND_ROLES, HELP, INBOX, PRIVACY, TERMS, SUPPORT, LICENSES }
+private enum class SettingsInfoScreen { SPOTIFY, CHATGPT, BRAND_ROLES, VOTER_ATTRIBUTES, HELP, INBOX, PRIVACY, TERMS, SUPPORT, LICENSES }
 
 private const val GITHUB_ISSUE_URL = "https://github.com/fuga-if/imas-live-privacy/issues/new"
 
@@ -160,7 +164,11 @@ fun SettingsScreen(
                 item { AppHeader() }
 
                 // アカウント (投票に必要)
-                item { ImasListSection("アカウント") { AccountSection() } }
+                item {
+                    ImasListSection("アカウント") {
+                        AccountSection(onOpenVoterAttributes = { infoScreen = SettingsInfoScreen.VOTER_ATTRIBUTES })
+                    }
+                }
 
                 // Apple Music (フル再生のサインイン。曲の行の再生ボタンは未サインインだと試聴に落ちるので入口をここにも置く)
                 item { ImasListSection("Apple Music") { AppleMusicSettingsRow() } }
@@ -329,6 +337,7 @@ fun SettingsScreen(
         SettingsInfoScreen.CHATGPT -> ImasFullScreenDialog(onDismissRequest = { infoScreen = null }) { ChatGptSettingsScreen(onBack = { infoScreen = null }) }
 
         SettingsInfoScreen.BRAND_ROLES -> ImasFullScreenDialog(onDismissRequest = { infoScreen = null }) { BrandRoleSettingsScreen(onBack = { infoScreen = null }) }
+        SettingsInfoScreen.VOTER_ATTRIBUTES -> ImasFullScreenDialog(onDismissRequest = { infoScreen = null }) { VoterAttributesSettingsScreen(onBack = { infoScreen = null }) }
 
         SettingsInfoScreen.PRIVACY -> ImasFullScreenDialog(onDismissRequest = { infoScreen = null }) { PrivacyPolicyScreen(onBack = { infoScreen = null }) }
 
@@ -399,11 +408,46 @@ private fun DataSyncSection() {
 }
 
 /**
+ * 書き手の @ID。決めていれば「次に変えられる日」を添えて変える画面へ、まだなら決める画面へ
+ * (iOS `MyPageView.writerHandleRow`)。
+ */
+@Composable
+private fun WriterHandleRow(handle: String?) {
+    val context = LocalContext.current
+    val service = remember { AppModule.from(context).writerHandleService }
+    var changeableAt by remember { mutableStateOf<String?>(null) }
+    var editing by remember { mutableStateOf<com.fugaif.imaslivedb.ui.writer.WriterHandleMode?>(null) }
+    var reloadKey by remember { mutableStateOf(0) }
+    LaunchedEffect(reloadKey) { changeableAt = service.loadMine()?.changeableAt }
+    val note = uniffi.imas_core.writerHandleChangeNote(changeableAt, System.currentTimeMillis() / 1000)
+    ImasNavRow(
+        title = if (handle == null) "書き手の ID を決める" else "書き手の ID を変える",
+        subtitle = if (handle == null) "ノートの書き手のページの住所になります" else note.text,
+        icon = Icons.Filled.AlternateEmail,
+        value = handle?.let { "@$it" },
+        subtitleLineLimit = 2,
+        onClick = {
+            editing = if (handle == null) {
+                com.fugaif.imaslivedb.ui.writer.WriterHandleMode.Welcome
+            } else {
+                com.fugaif.imaslivedb.ui.writer.WriterHandleMode.Change(changeableAt)
+            }
+        }
+    )
+    editing?.let { mode ->
+        com.fugaif.imaslivedb.ui.writer.WriterHandleSheet(mode) {
+            editing = null
+            reloadKey++
+        }
+    }
+}
+
+/**
  * 投票 (お題) に必要なログイン状態の表示・切替 + 表示名変更・アカウント削除。
  * iOS `MyPageView.accountSection` (AuthService = Sign in with Apple) の Android 移植。
  */
 @Composable
-private fun AccountSection(viewModel: AccountViewModel = viewModel()) {
+private fun AccountSection(onOpenVoterAttributes: () -> Unit, viewModel: AccountViewModel = viewModel()) {
     val context = LocalContext.current
     val authState by viewModel.authState.collectAsState()
     val state by viewModel.uiState.collectAsState()
@@ -427,6 +471,7 @@ private fun AccountSection(viewModel: AccountViewModel = viewModel()) {
                 }
             }
         )
+        WriterHandleRow(handle = authState.writerHandle)
         // 奥付の掲載。サーバが受け付けた値で表示を確定する (失敗したら元のまま)。
         ImasToggleRow(
             title = "公演ページに名前を載せる",
@@ -447,6 +492,14 @@ private fun AccountSection(viewModel: AccountViewModel = viewModel()) {
             }
         )
         ImasErrorAlert(creditError, onDismiss = { creditError = null }, title = "設定を変更できませんでした")
+        ImasNavRow(
+            title = "投票に添える属性",
+            subtitle = "みんなの投票で、答えた属性をすべての票に添えます",
+            icon = Icons.Filled.Badge,
+            showsChevron = false,
+            subtitleLineLimit = 2,
+            onClick = onOpenVoterAttributes
+        )
         ImasActionRow(title = "ログアウト", kind = ImasActionRowKind.DESTRUCTIVE, onClick = viewModel::signOut)
         ImasActionRow(
             title = if (state.isDeleting) "削除中..." else "アカウントを削除",

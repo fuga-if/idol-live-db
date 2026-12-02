@@ -59,6 +59,22 @@ impl Writer {
         Ok(())
     }
 
+    /// バイナリを 1 本書く (判子の PNG 用)。
+    pub fn write_bytes(&mut self, rel: &str, bytes: &[u8]) -> Result<()> {
+        let path = self.resolve(rel)?;
+        if let Some(parent) = path.parent() {
+            if self.created_dirs.insert(parent.to_path_buf()) {
+                std::fs::create_dir_all(parent)?;
+            }
+        }
+        let tmp = path.with_extension("tmp");
+        std::fs::write(&tmp, bytes)?;
+        std::fs::rename(&tmp, &path)?;
+        self.stats.files += 1;
+        self.stats.bytes += bytes.len() as u64;
+        Ok(())
+    }
+
     /// ページ数を数える (ファイル数とは別。1 ページ = 1 URL)。
     pub fn count_pages(&mut self, pages: usize) {
         self.stats.pages += pages;

@@ -594,29 +594,65 @@ struct ProducerCardPreviewHarness: View {
     }
 }
 
-/// P 活動報告の見本: 2025 年の公演 (セトリのあるもの) に参加の印を足して開く。4 つに 1 つは配信。
+/// P 活動報告の見本: 2025 年の公演 (セトリのあるもの) の始めの 24 公演に参加の印を足して開く
+/// (同じライブの DAY1・DAY2 がまとまる形と、行が画面に入りきらない形を見る)。5 つに 1 つは配信。
 private struct YearReportHarness: View {
     @Environment(AppDatabase.self) private var database
     @State private var ready = false
 
+    /// `YEAR_REPORT_PAGE=share` でシェアのページから、`YEAR_REPORT_DETAIL=1` で「ぜんぶ」を開く、
+    /// `YEAR_REPORT_EXPORT=all` で画像を Documents/year_report_exports/ に書き出す (撮るため)。
     var body: some View {
         Group {
             if ready { YearReportView(initialYear: 2025) } else { ImasLoadingState() }
         }
         .task {
             let now = "2026-10-06T00:00:00Z"
-            try? await database.dbQueue.write { d in
+            let attended: [String] = (try? await database.dbQueue.write { d -> [String] in
+                var attended: [String] = []
                 let ids = try String.fetchAll(d, sql: """
                     SELECT sh.id FROM shows sh JOIN events e ON e.id = sh.event_id
                     WHERE sh.date LIKE '2025-%' AND e.kind IN ('live', 'festival')
                       AND EXISTS (SELECT 1 FROM setlist_items si WHERE si.show_id = sh.id)
-                    ORDER BY sh.date LIMIT 60
+                    ORDER BY sh.date LIMIT 24
                     """)
-                for (i, id) in ids.enumerated() where i % 3 == 0 {
+                for (i, id) in ids.enumerated() {
+                    attended.append(id)
                     try d.execute(sql: """
                         INSERT OR REPLACE INTO user_marks (entity_type, entity_id, kind, bool_value, text_value, updated_at)
                         VALUES ('show', ?, 'attended', 1, ?, ?)
-                        """, arguments: [id, i % 4 == 3 ? "stream" : "live", now])
+                        """, arguments: [id, i % 5 == 4 ? "stream" : "live", now])
+                }
+                // 使った金額 (全費目)。
+                let expenses: [(String, Int)] = [("ticket", 187_400), ("transport", 96_320), ("lodging", 71_500),
+                                                 ("goods", 58_900), ("penlight", 9_800)]
+                for (i, (category, amount)) in expenses.enumerated() {
+                    try d.execute(sql: """
+                        INSERT OR REPLACE INTO expenses (id, date, category, amount, show_id, event_id, note, ticket_kind, updated_at)
+                        VALUES (?, '2025-06-01', ?, ?, NULL, NULL, NULL, NULL, ?)
+                        """, arguments: ["harness-\(i)", category, amount, now])
+                }
+                // 交換した P名刺 (受け取った名刺を参加した公演に割り振る)。
+                let cards = try String.fetchAll(d, sql: "SELECT id FROM received_producer_cards ORDER BY id")
+                for (i, card) in cards.enumerated() {
+                    let show = attended[(i * 2) % max(1, attended.count)]
+                    let date = try String.fetchOne(d, sql: "SELECT date FROM shows WHERE id = ?", arguments: [show])
+                    try d.execute(sql: """
+                        INSERT OR REPLACE INTO received_card_meetings (id, card_id, show_id, show_date, via, met_at, payload)
+                        VALUES (?, ?, ?, ?, 'nearby', ?, NULL)
+                        """, arguments: ["harness-m\(i)", card, show, date, "\(date ?? "2025-01-01")T12:00:00Z"])
+                }
+                return attended
+            }) ?? []
+            // 折った UO (参加した公演の始めの数曲)。
+            for (n, show) in attended.prefix(6).enumerated() {
+                let items = (try? await database.dbQueue.read { d in
+                    try String.fetchAll(d, sql: """
+                        SELECT id FROM setlist_items WHERE show_id = ? ORDER BY position LIMIT 4
+                        """, arguments: [show])
+                }) ?? []
+                for (i, item) in items.enumerated() {
+                    try? UserMarkService.shared.setGlowstick(setlistItemId: item, kind: "orange", count: UInt32(2 + (n + i) % 5))
                 }
             }
             ready = true

@@ -17,6 +17,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.QueueMusic
+import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.FormatListNumbered
 import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.Mic
@@ -92,6 +93,7 @@ private val entries = listOf(
     GameEntry(GameKind.idolQuiz, Icons.Filled.PersonSearch, "アイドル当て", "プロフィールから当てる"),
     GameEntry(GameKind.songSingerQuiz, Icons.Filled.Mic, "ソロ曲クイズ", "曲名から歌っているアイドルを"),
     GameEntry(GameKind.setlistQuiz, Icons.Filled.FormatListNumbered, "セトリ当て", "セトリの空欄に入る曲を当てる"),
+    GameEntry(GameKind.songGuess, Icons.Filled.Checklist, "曲当て", "曲名で答えて、合っている項目から当てる"),
     GameEntry(GameKind.introDon, Icons.AutoMirrored.Filled.QueueMusic, "イントロドン", "イントロを聴いて曲を当てる"),
     GameEntry(GameKind.colorMatch, Icons.Filled.PersonSearch, "メンバーカラー合わせ", "名前からイメージカラーを")
 )
@@ -105,6 +107,7 @@ fun GamesHubScreen(
     onNavigateToIdolQuizSetup: () -> Unit,
     onNavigateToSongQuizSetup: () -> Unit,
     onNavigateToSetlistQuizSetup: () -> Unit,
+    onNavigateToSongGuessSetup: () -> Unit,
     onNavigateToSortMakerSetup: (SortMakerSubject) -> Unit,
     onNavigateToTierListSetup: (SortMakerSubject) -> Unit,
     /** 「つづきから」。途中でやめたゲームへ直接入る。 */
@@ -164,6 +167,7 @@ fun GamesHubScreen(
                                 GameKind.songSingerQuiz -> onNavigateToSongQuizSetup()
                                 GameKind.colorMatch -> onNavigateToColorMatch()
                                 GameKind.setlistQuiz -> onNavigateToSetlistQuizSetup()
+                                GameKind.songGuess -> onNavigateToSongGuessSetup()
                             }
                         }
                     }

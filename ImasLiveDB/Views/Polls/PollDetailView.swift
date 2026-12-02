@@ -1,41 +1,72 @@
 import SwiftUI
 
 /// お題詳細・ランキング・投票。
+///
+/// 上から: 主役の名札 → 題・説明・札 → (締切後) 掲示板と表彰台 → 切り口のタブ → ランキング (候補) → 自分の投票のシェア。
+/// 開催中は下に投票券の帯を固定する (残りの票・「候補を足す」)。行は右に引いて投票 / 取消 (行の投票ボタンも残す)。
+/// 順位を伏せたお題は見出しが「候補」になり、票数と順位を出さない (並びはサーバが返す entity_id の順)。
+/// 投票の行は `.imasSwipe` を使うため、本体は `List`。
 struct PollDetailView: View {
     @Environment(AppDatabase.self) private var database
     @Environment(\.dismiss) private var dismiss
     @State private var vm: PollDetailViewModel
-    @State private var showVotePicker = false
+    /// ひとこと (公開コメント) の区画。
+    @State private var comments: PollCommentsViewModel
+    /// 「すべて見る」の一覧へ。
+    @State private var showsAllComments = false
     @State private var showLogin = false
     /// 削除ボタンタップ→即実行を防ぐ確認ダイアログの表示状態。
     @State private var showDeleteConfirm = false
+    /// お題の通報シート。
+    @State private var showReport = false
     /// 未ログイン時のログイン誘導シートを初回表示でのみ出すためのガード
     /// (pull-to-refresh のたびに再ポップしないように)。
     @State private var didPromptLogin = false
-    /// ランキングの曲/アイドルをタップで開く詳細シート。
+    /// ランキングの候補・主役をタップで開く詳細シート。
     @State private var sheetDestination: DetailDestination?
     /// 結果の画像をシェアするシート。
     @State private var showResultShare = false
     @State private var showVoteShare = false
+    /// 「候補を足す」で開く選ぶ画面。
+    @State private var picker: PollPickerKind?
+    /// 披露の 2 段目 (曲を選んだあとに開く披露の一覧)。
+    @State private var performanceSong: Song?
+    @State private var pendingPerformanceSong: Song?
+    /// 選ぶ画面で決めた投票。選ぶ画面が閉じきってから (属性のシートと重ならないよう) `guarded` で送る。
+    @State private var pickedVote: (() -> Void)?
+    /// はじめての投票で 1 度だけ聞くシート。閉じたら `pendingVote` を続ける。
+    @State private var showsVotePrompt = false
+    @State private var pendingVote: (() -> Void)?
+    /// 切り口のタブ (0 = 全体)。
+    @State private var resultTab = 0
 
-    // 投票用アイドル一覧（アイドルお題時に事前ロード）。master 参照なので View 側に残す。
+    // 候補の名前と顔 (master 参照なので View 側)。
+    @State private var candidates: [String: PollCandidate] = [:]
+    @State private var subject: PollCandidate?
     @State private var allIdols: [Idol] = []
-    // 投票用ユニット一覧（ユニットお題時に事前ロード）。
     @State private var allUnits: [Unit] = []
-    /// スコープ表示用のブランド辞書 (brand スコープ時のみ使う)。
-    @State private var brandsById: [String: Brand] = [:]
-    /// 自分が投票した候補の表示名 (シェア文面用)。entityId は不透明キーなので master で解決する。
-    @State private var myVoteNames: [String] = []
+    @State private var brands: [Brand] = []
 
-    init(pollId: String) {
-        _vm = State(initialValue: PollDetailViewModel(pollId: pollId, voting: AppContainer.shared.communityVoting))
+    init(pollId: String, voting: any CommunityVoting = AppContainer.shared.communityVoting,
+         commenting: any PollCommenting = AppContainer.shared.pollCommenting) {
+        _vm = State(initialValue: PollDetailViewModel(pollId: pollId, voting: voting))
+        _comments = State(initialValue: PollCommentsViewModel(pollId: pollId, api: commenting))
+    }
+
+    /// 投票できる人か (ログイン済み)。見た目確認のハーネスはログインした体で撮る (DEBUG のみ)。
+    private var isSignedIn: Bool {
+        #if DEBUG
+        if PollPreviewHarness.envMode != nil { return true }
+        #endif
+        return AuthService.shared.isSignedIn
     }
 
     private var poll: Poll? { vm.poll }
+    private var brandsById: [String: Brand] { Dictionary(brands.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a }) }
 
     var body: some View {
         Group {
-            if vm.isLoading {
+            if vm.isLoading && vm.detail == nil {
                 ImasLoadingState()
             } else if let detail = vm.detail {
                 contentView(detail: detail)
@@ -44,9 +75,18 @@ struct PollDetailView: View {
             }
         }
         .background(DS.bg.ignoresSafeArea())
+        .safeAreaInset(edge: .bottom, spacing: 0) { voteTray }
         .navigationTitle(poll?.title ?? "お題")
         .navigationBarTitleDisplayMode(.inline)
-        .task { await loadDetail() }
+        .task {
+            await loadDetail()
+            #if DEBUG
+            await PollPreviewHarness.autoPick(open: { picker = $0 }, pick: { addCandidate($0) }, close: { picker = nil },
+                                              target: vm.poll?.targetType)
+            await PollPreviewHarness.autoComments(comments, openList: { showsAllComments = true })
+            await PollPreviewHarness.autoReport(vm, openSheet: { showReport = true })
+            #endif
+        }
         .trackScreen("poll_detail")
         .sheet(isPresented: $showLogin) {
             // ログイン完了で再ロード → myVoteCount 反映 + 投票可能に。
@@ -66,12 +106,33 @@ struct PollDetailView: View {
             DetailSheetView(destination: dest)
                 .environment(database)
         }
+        .sheet(item: $picker, onDismiss: {
+            // 曲を選んだら 2 段目 (その曲の披露) を開く。
+            if let song = pendingPerformanceSong {
+                pendingPerformanceSong = nil
+                performanceSong = song
+            } else {
+                flushPickedVote()
+            }
+        }) { kind in
+            pickerSheet(kind)
+        }
+        .sheet(item: $performanceSong, onDismiss: { flushPickedVote() }) { song in
+            PollPerformancePickerView(song: song) { key in addCandidate(key) }
+        }
+        .sheet(isPresented: $showsVotePrompt, onDismiss: {
+            let next = pendingVote
+            pendingVote = nil
+            next?()
+        }) {
+            VoterAttributesPromptSheet {}
+        }
         .toolbar {
             if let poll {
                 ToolbarItem(placement: .topBarTrailing) {
                     // 結果の画像 (票が入ってから) と、お題そのもののシェア (開催中は誘い、終了後は結果の知らせ。常に出す)。
                     Menu {
-                        if vm.detail?.entries.isEmpty == false {
+                        if vm.detail?.entries.isEmpty == false, !vm.isVotesHidden {
                             Section {
                                 Button {
                                     AppAnalytics.tap("poll_detail.share_result_image")
@@ -90,14 +151,40 @@ struct PollDetailView: View {
                     .accessibilityLabel("シェア")
                 }
             }
+            if let moderation, moderation.showsReport {
+                ToolbarItem(placement: .topBarTrailing) {
+                    reportButton(moderation)
+                }
+            }
             if let poll, canDelete(poll: poll) {
                 ToolbarItem(placement: .topBarTrailing) {
                     deleteButton(poll: poll)
                 }
             }
         }
-        // 自分の票が変わるたびに表示名を解決し直す (シェア文面の候補名に使う)。
-        .task(id: myVotedEntityIds) { await loadMyVoteNames() }
+        .sheet(isPresented: $showReport) {
+            PollReportSheet(vm: vm)
+        }
+        .imasErrorAlert("できませんでした", message: Binding(
+            get: { showReport ? nil : vm.moderationErrorMessage },
+            set: { vm.moderationErrorMessage = $0 }
+        ))
+        .pollCommentActions(vm: comments, entity: commentEntity, signedIn: isSignedIn)
+        // 一覧で書いた・消した・隠したものを、詳細の区画にも出す (一覧は別に読んでいる)。
+        .onChange(of: showsAllComments) { _, showing in
+            if !showing { Task { await comments.load(signedIn: isSignedIn) } }
+        }
+        .navigationDestination(isPresented: $showsAllComments) {
+            PollCommentsListView(pollId: vm.pollId, signedIn: isSignedIn, votedNames: commentVotedNames,
+                                 entity: commentEntity, onSignIn: { showLogin = true }, api: comments.api)
+        }
+        // 投票・取消で書けるか (投票先) が変わるので、自分の分を読み直す。
+        .onChange(of: vm.detail?.myVoteCount) { _, _ in
+            Task { await comments.load(signedIn: isSignedIn) }
+        }
+        // 候補が変わるたびに名前と顔を引き直す (投票で増えた候補も)。
+        .task(id: candidateKey) { await resolveCandidates() }
+        .task(id: vm.segmentsJSON == nil) { resultTab = min(resultTab, max(0, resultTabs.count - 1)) }
         .imasErrorAlert("エラー", message: Binding(
             get: { vm.deleteErrorMessage },
             set: { vm.deleteErrorMessage = $0 }
@@ -116,27 +203,72 @@ struct PollDetailView: View {
 
     // MARK: - Content
 
-    @ViewBuilder
     private func contentView(detail: PollDetail) -> some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: DS.sp5) {
-                pollHeader(poll: detail.poll)
-                rankingSection(detail: detail)
-                voteSection(detail: detail)
-                // 自分の投票のシェアは締切後も残す (結果が出てからの方が話題になる)。
-                myVoteShareBar(poll: detail.poll)
+        List {
+            if let notice = moderation?.notice {
+                moderationNotice(notice)
+                    .pollBlockRow()
             }
-            .padding(.horizontal, DS.sp5)
-            .padding(.vertical, DS.sp4)
-            .padding(.bottom, DS.sp7)
+            pollHeader(poll: detail.poll)
+                .pollBlockRow()
+            if !detail.poll.isActive, !detail.entries.isEmpty {
+                resultBoard(detail: detail)
+                    .pollBlockRow()
+            }
+            if resultTabs.count > 1 {
+                VStack(alignment: .leading, spacing: DS.Space.gap) {
+                    ImasTabs(labels: resultTabs.map(\.label), selection: $resultTab)
+                    if resultTab > 0, let note = segmentView?.unansweredNote, case .segment = resultTabs[safe: resultTab] {
+                        ImasNote(note)
+                    }
+                }
+                .pollBlockRow()
+            }
+            switch resultTabs[safe: resultTab] ?? .overall {
+            case .overall:
+                rankingSection(detail: detail)
+            case let .segment(tab):
+                segmentSection(tab)
+            case .brand:
+                brandSection(detail: detail)
+            }
+            if !isSignedIn {
+                ImasSignInPrompt(message: "投票にはログインが必要です")
+                    .pollBlockRow()
+            }
+            // 自分の投票のシェアは締切後も残す (結果が出てからの方が話題になる)。
+            myVoteShareBar(poll: detail.poll)
+                .pollBlockRow()
+            PollCommentsSection(vm: comments, signedIn: isSignedIn,
+                                votedNames: commentVotedNames, entity: commentEntity,
+                                onSignIn: { showLogin = true }, onSeeAll: { showsAllComments = true })
         }
-        .refreshable { await loadDetail() }
+        .imasList()
+        .refreshable {
+            async let detail: Void = loadDetail()
+            async let comment: Void = comments.load(signedIn: isSignedIn)
+            _ = await (detail, comment)
+        }
     }
 
     // MARK: - Header
 
     private func pollHeader(poll: Poll) -> some View {
         VStack(alignment: .leading, spacing: DS.sp3) {
+            if let subject {
+                ImasSubjectPlate(imprint: "主役 · \(subjectImprint(poll))", name: subject.title,
+                                 action: subject.destination.map { dest in { openSubject(dest) } }) {
+                    PollCandidateFace(candidate: subject, size: DS.Size.Face.row)
+                }
+            }
+
+            // カテゴリの印字 (「SONG · 季節・時間」、一覧の行と同じコアの言葉)。未分類のお題には出さない。
+            if poll.categoryOption != nil {
+                Text(pollRowImprintWithCategory(rowImprint: poll.targetType.meta.imprint,
+                                                target: poll.targetType.cardTarget, wire: poll.category))
+                    .imasText(.imprint, color: DS.ink3)
+            }
+
             Text(poll.title).imasText(.sectionTitle)
 
             if let desc = poll.description, !desc.isEmpty {
@@ -145,11 +277,27 @@ struct PollDetailView: View {
 
             HStack(spacing: DS.sp2) {
                 ImasChip(text: poll.targetType.label)
-                ImasChip(text: poll.statusLabel)
+                // 開催中は分まで数える (1 分ごとに書き換える)。
+                TimelineView(.everyMinute) { context in
+                    ImasChip(text: poll.statusLabel(now: context.date, precise: true))
+                }
+                if poll.hideInterim == true, poll.isActive {
+                    ImasChip(text: "締切まで順位を伏せる", systemImage: "eye.slash")
+                }
             }
 
             scopeChips(poll: poll)
         }
+    }
+
+    private func subjectImprint(_ poll: Poll) -> String {
+        guard let kind = poll.subject?.kind else { return "" }
+        return kind.candidateTarget.meta.imprint
+    }
+
+    private func openSubject(_ dest: DetailDestination) {
+        AppAnalytics.tap("poll_detail.open_subject")
+        sheetDestination = dest
     }
 
     /// 候補スコープを表す小さなチップ列 (all は何も出さない)。
@@ -191,12 +339,46 @@ struct PollDetailView: View {
         }
     }
 
+    // MARK: - 掲示板と表彰台 (締切後)
+
+    private func resultBoard(detail: PollDetail) -> some View {
+        let meta = detail.poll.targetType.meta
+        let deadline = detail.poll.deadline
+        // 候補の数・属性を答えた人の割合は出さない (結果を見る人には要らない数)。
+        var cells = [
+            ImasBoard.Cell(value: (detail.poll.totalVotes ?? detail.entries.reduce(0) { $0 + $1.voteCount }).formatted(),
+                           unit: "票", label: "投票"),
+        ]
+        if let voters = segmentView?.totalVoters, voters > 0 {
+            cells.append(ImasBoard.Cell(value: voters.formatted(), unit: "人", label: "投票した人"))
+        }
+        cells.append(ImasBoard.Cell(value: deadline.date, unit: deadline.time, label: "締切"))
+        let ranks = pollCompetitionRanks(votes: detail.entries.map { UInt32(clamping: $0.voteCount) })
+        let podium = detail.entries.prefix(3).enumerated().map { index, entry in
+            let c = candidates[entry.entityId]
+            return ImasPodium.Entry(
+                id: entry.entityId, rank: Int(ranks[index]), title: c?.title ?? "(削除済み)",
+                subtitle: "\(entry.voteCount)票",
+                visual: AnyView(Group {
+                    if let c { PollCandidateFace(candidate: c, size: index == 0 ? DS.Size.Face.podiumFirst : DS.Size.Face.podium) }
+                }),
+                action: { if let dest = c?.destination { sheetDestination = dest } })
+        }
+        return VStack(alignment: .leading, spacing: DS.Space.gapLoose) {
+            ImasBoard(title: "RESULT", trailing: meta.imprint, cells: cells)
+            ImasPodium(entries: podium, layout: .row)
+        }
+    }
+
     // MARK: - Share
 
     /// 自分が投票した候補の entityId (ランキング順)。シェア文面と名前解決のキー。
     private var myVotedEntityIds: [String] {
         vm.detail?.entries.filter(\.hasUserVoted).map(\.entityId) ?? []
     }
+
+    /// 自分が投票した候補の名前 (引けない候補は落とす。シェア文面に生 ID を出さない)。
+    private var myVoteNames: [String] { myVotedEntityIds.compactMap { candidates[$0]?.title } }
 
     /// 「〇〇に投票しました！」のシェア内容。名前が1つも解決できていなければ nil。
     private func myVotePayload(poll: Poll) -> SharePayload? {
@@ -211,15 +393,18 @@ struct PollDetailView: View {
                 Text("あなたの投票 \(myVoteNames.count)/\(CommunityVoteLimit.perTarget)")
                     .font(.imasCaption)
                     .foregroundStyle(DS.ink3)
-                Spacer(minLength: 8)
+                Spacer(minLength: DS.sp3)
                 // 画像 (私の投票) を先頭に。文字だけのシェア (X / その他) はその下。
                 Menu {
-                    Section {
-                        Button {
-                            AppAnalytics.tap("poll_detail.share_votes_image")
-                            showVoteShare = true
-                        } label: {
-                            Label("画像でシェア", systemImage: "photo")
+                    // 画像は自分の票のいまの順位と票数を刷るので、順位を伏せている間は出さない (文字だけのシェアは残す)。
+                    if !vm.isVotesHidden {
+                        Section {
+                            Button {
+                                AppAnalytics.tap("poll_detail.share_votes_image")
+                                showVoteShare = true
+                            } label: {
+                                Label("画像でシェア", systemImage: "photo")
+                            }
                         }
                     }
                     Section {
@@ -234,163 +419,388 @@ struct PollDetailView: View {
         }
     }
 
-    /// entityId (不透明キー) を master から表示名に解決する。解決できない候補は落とす
-    /// (シェア文面に生 ID が出るより、その候補が抜けている方がマシ)。
-    private func loadMyVoteNames() async {
-        let ids = myVotedEntityIds
-        guard !ids.isEmpty, let targetType = vm.poll?.targetType else {
-            myVoteNames = []
-            return
-        }
-        // マイ投票一覧 (MyVotesView) と同じくバッチ解決する。1件ずつ await すると票数分の
-        // ラウンドトリップになるうえ、名前の出どころが2系統に割れる。
-        let namesById: [String: String]
-        switch targetType {
-        case .song:
-            let songs = (try? await AppContainer.shared.songReading.songs(ids: ids)) ?? []
-            namesById = Dictionary(uniqueKeysWithValues: songs.map { ($0.id, $0.title) })
-        case .idol:
-            let idols = (try? await AppContainer.shared.idolReading.idols(ids: ids)) ?? []
-            namesById = Dictionary(uniqueKeysWithValues: idols.map { ($0.id, $0.name) })
-        case .unit:
-            let units = (try? await AppContainer.shared.unitReading.allUnits()) ?? []
-            namesById = Dictionary(uniqueKeysWithValues: units.map { ($0.id, $0.displayName) })
-        }
-        myVoteNames = ids.compactMap { namesById[$0] }
-    }
-
     // MARK: - Ranking
 
+    @ViewBuilder
     private func rankingSection(detail: PollDetail) -> some View {
-        VStack(alignment: .leading, spacing: DS.sp3) {
-            ImasSectionHeader(
-                title: "ランキング",
-                count: detail.entries.isEmpty ? nil : "\(detail.entries.count)\(entryCountUnit(for: detail.poll.targetType))"
-            )
-
+        let hidden = detail.isVotesHidden
+        let entries = detail.poll.isActive ? detail.entries : Array(detail.entries.dropFirst(3))
+        let offset = detail.poll.isActive ? 0 : 3
+        let ranks = pollCompetitionRanks(votes: detail.entries.map { UInt32(clamping: $0.voteCount) })
+        Section {
             if detail.entries.isEmpty {
                 ImasEmptyState(systemImage: "chart.bar", title: "まだ票がありません", message: "最初の一票を入れましょう！")
+                    .pollBlockRow()
+            }
+            ForEach(Array(entries.enumerated()), id: \.element.id) { index, entry in
+                candidateRow(entry: entry, rank: Int(ranks[index + offset]), detail: detail)
+            }
+            if hidden {
+                ImasNote("締切まで票数と順位は伏せてあります。").pollBlockRow()
+            }
+        } header: {
+            ImasSectionHeader(
+                hidden ? "候補" : (detail.poll.isActive ? "ランキング" : "\(ranks[safe: offset].map { Int($0) } ?? 4) 位から"),
+                count: detail.entries.isEmpty ? nil : "\(detail.entries.count)\(detail.poll.targetType.meta.countUnit)",
+                style: .small
+            )
+            .textCase(nil)
+            .opacity(!detail.poll.isActive && entries.isEmpty ? 0 : 1)
+        }
+    }
+
+    @ViewBuilder
+    private func candidateRow(entry: PollEntry, rank: Int, detail: PollDetail) -> some View {
+        let candidate = candidates[entry.entityId]
+        let canVote = isSignedIn && detail.poll.isActive
+        let voteDisabled = (!entry.hasUserVoted && vm.remaining <= 0) || vm.isVoting
+        let toggle: () -> Void = { toggleVote(entry) }
+        let swipe: [ImasSwipeAction] = canVote && !voteDisabled
+            ? [entry.hasUserVoted ? ImasSwipeAction(.undo, title: "取消", action: toggle)
+                                  : ImasSwipeAction(.predict, title: "投票", action: toggle)]
+            : []
+        Group {
+            switch candidate?.face {
+            case let .event(event, date):
+                ImasEventRow(event: event, date: date, subtitle: candidate?.subtitle) {
+                    stubVoteLine(entry: entry, rank: rank, hidden: detail.isVotesHidden,
+                                 canVote: canVote, disabled: voteDisabled, toggle: toggle)
+                }
+            case let .show(show):
+                ImasShowRow(date: show.date, title: show.name, subtitle: candidate?.subtitle,
+                            brandHex: BrandColors.hex(for: candidate?.brandId)) {
+                    stubVoteLine(entry: entry, rank: rank, hidden: detail.isVotesHidden,
+                                 canVote: canVote, disabled: voteDisabled, toggle: toggle)
+                }
+            default:
+                forecastRow(entry: entry, rank: rank, candidate: candidate, hidden: detail.isVotesHidden,
+                            canVote: canVote, voteDisabled: voteDisabled, toggle: toggle)
+            }
+        }
+        .contentShape(Rectangle())
+        .onTapGesture { openCandidate(candidate) }
+        .accessibilityAction { openCandidate(candidate) }
+        .imasSwipe(leading: swipe)
+    }
+
+    private func forecastRow(entry: PollEntry, rank: Int, candidate: PollCandidate?, hidden: Bool,
+                             canVote: Bool, voteDisabled: Bool, toggle: @escaping () -> Void) -> some View {
+        let song: Song? = {
+            switch candidate?.face {
+            case let .song(s), let .performance(s, _): return s
+            default: return nil
+            }
+        }()
+        let preview = song.flatMap { URL.safeHTTP(string: $0.previewUrl) }
+        let customLeading: AnyView? = {
+            switch candidate?.face {
+            case .idol, .unit, .pair: return candidate.map { AnyView(PollCandidateFace(candidate: $0, size: DS.Size.Face.row)) }
+            default: return nil
+            }
+        }()
+        return ImasForecastRow(
+            rank: rank,
+            title: candidate?.title ?? "(削除済み)",
+            subtitle: candidate?.subtitle,
+            artworkURL: song?.artworkUrl.flatMap(URL.init(string:)),
+            brand: song.flatMap { BrandColors.hex(for: $0.brandId) },
+            previewURL: preview,
+            isPreviewing: song.map { MusicKitService.shared.isPlaying(songId: $0.id) } ?? false,
+            onPreviewTap: {
+                if let song, let preview { MusicKitService.shared.togglePreview(url: preview, songId: song.id) }
+            },
+            measure: hidden ? .hidden : .votes(entry.voteCount, share: 0),
+            showsProportionLine: false,
+            isMine: entry.hasUserVoted,
+            onVote: canVote ? toggle : nil,
+            voteLabel: "投票する",
+            votedLabel: "投票済み",
+            voteAccessibilityLabel: "投票",
+            votedAccessibilityLabel: "投票を取消",
+            voteDisabled: voteDisabled,
+            isVoteLoading: vm.isVoting && votingEntityId == entry.entityId,
+            showsChevron: candidate?.destination != nil,
+            combineAccessibility: false,
+            customLeading: customLeading
+        )
+        .listRowInsets(EdgeInsets())
+        .listRowBackground(DS.paper)
+    }
+
+    /// 半券の行 (ライブ・公演) の下段: 順位・票数・投票ボタン。
+    private func stubVoteLine(entry: PollEntry, rank: Int, hidden: Bool, canVote: Bool, disabled: Bool,
+                              toggle: @escaping () -> Void) -> some View {
+        HStack(spacing: DS.Space.gap) {
+            if !hidden {
+                ImasRankBadge(rank: rank)
+                ImasMetric(value: "\(entry.voteCount)", unit: "票", size: .small, emphasized: rank <= 3)
+            }
+            Spacer(minLength: 0)
+            if canVote {
+                ImasButton(title: entry.hasUserVoted ? "投票済み" : "投票する",
+                           systemImage: entry.hasUserVoted ? "checkmark" : "hand.thumbsup",
+                           role: entry.hasUserVoted ? .primary : .secondary, size: .small,
+                           isLoading: vm.isVoting && votingEntityId == entry.entityId, action: toggle)
+                    .disabled(disabled)
+                    .accessibilityLabel(entry.hasUserVoted ? "投票を取消" : "投票")
+            }
+        }
+    }
+
+    private func openCandidate(_ candidate: PollCandidate?) {
+        guard let dest = candidate?.destination else { return }
+        AppAnalytics.tap("poll_detail.open_entity")
+        sheetDestination = dest
+    }
+
+    // MARK: - 切り口
+
+    private enum ResultTab {
+        case overall
+        case segment(PollSegmentTab)
+        case brand
+
+        var label: String {
+            switch self {
+            case .overall: return "全体"
+            case let .segment(tab): return tab.label
+            case .brand: return "ブランド別"
+            }
+        }
+    }
+
+    private var segmentView: PollSegmentView? {
+        guard let json = vm.segmentsJSON, let detail = vm.detail else { return nil }
+        return pollSegmentView(
+            segmentsJson: json,
+            overall: detail.entries.map { PollSegmentEntryInput(entityId: $0.entityId, voteCount: UInt32(clamping: $0.voteCount)) },
+            brandNames: brands.map { BrandShortName(brandId: $0.id, shortName: $0.shortName) })
+    }
+
+    /// 候補のブランド別 (伏せたお題では出さない)。ブランドが 2 つ以上に分かれるときだけタブにする。
+    private var brandSections: [PollBrandSection] {
+        guard let detail = vm.detail, !detail.isVotesHidden else { return [] }
+        // ブランドの引けない候補も "" で渡す (コアは空のブランドを区画に出さないが、全体の順位には数える)。
+        let input = detail.entries.map { e in
+            PollBrandEntryInput(entityId: e.entityId, voteCount: UInt32(clamping: e.voteCount),
+                                brandId: candidates[e.entityId]?.brandId ?? "")
+        }
+        return pollBrandBreakdown(entries: input, brandOrder: brands.sorted { $0.sortOrder < $1.sortOrder }.map(\.id))
+    }
+
+    private var resultTabs: [ResultTab] {
+        var tabs: [ResultTab] = [.overall]
+        if let segmentView { tabs += segmentView.tabs.map { .segment($0) } }
+        if brandSections.count >= 2 { tabs.append(.brand) }
+        return tabs
+    }
+
+    @ViewBuilder
+    private func segmentSection(_ tab: PollSegmentTab) -> some View {
+        ForEach(tab.sections, id: \.key) { section in
+            Section {
+                if let note = section.hiddenNote {
+                    ImasNote(note).pollBlockRow()
+                } else {
+                    ForEach(section.rows, id: \.entityId) { row in
+                        resultRow(row)
+                    }
+                }
+            } header: {
+                ImasSectionHeader(section.title, count: section.votersLabel, style: .small).textCase(nil)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func brandSection(detail: PollDetail) -> some View {
+        ForEach(brandSections, id: \.brandId) { section in
+            Section {
+                ForEach(section.rows, id: \.entityId) { row in
+                    resultRow(row)
+                }
+            } header: {
+                ImasSectionHeader(brandsById[section.brandId]?.shortName ?? section.brandId, style: .small).textCase(nil)
+            }
+        }
+    }
+
+    /// 区分・ブランド別の 1 行 (投票はしない。全体と順位が違えば「全体では N 位」)。
+    private func resultRow(_ row: PollSegmentRow) -> some View {
+        let candidate = candidates[row.entityId]
+        let song: Song? = {
+            switch candidate?.face {
+            case let .song(s), let .performance(s, _): return s
+            default: return nil
+            }
+        }()
+        return ImasForecastRow(
+            rank: Int(row.rank),
+            title: candidate?.title ?? "(削除済み)",
+            subtitle: row.overallNote ?? candidate?.subtitle,
+            artworkURL: song?.artworkUrl.flatMap(URL.init(string:)),
+            brand: song.flatMap { BrandColors.hex(for: $0.brandId) },
+            measure: .votes(Int(row.voteCount), share: 0),
+            showsProportionLine: false,
+            showsChevron: candidate?.destination != nil,
+            customLeading: candidate.flatMap { c -> AnyView? in
+                if case .song = c.face { return nil }
+                if case .performance = c.face { return nil }
+                return AnyView(PollCandidateFace(candidate: c, size: DS.Size.Face.row))
+            }
+        )
+        .listRowInsets(EdgeInsets())
+        .listRowBackground(DS.paper)
+        .contentShape(Rectangle())
+        .onTapGesture { openCandidate(candidate) }
+    }
+
+    // MARK: - 投票券の帯
+
+    @ViewBuilder
+    private var voteTray: some View {
+        if let detail = vm.detail, detail.poll.isActive, isSignedIn, moderation?.votingLocked != true, let tray = vm.tray {
+            ImasVoteTray(
+                total: Int(tray.total), used: Int(tray.used), remainingLabel: tray.remainingLabel,
+                isBusy: vm.isVoting, message: vm.errorMessage,
+                onAdd: tray.canAddCandidate ? {
+                    AppAnalytics.tap("poll_detail.add_vote")
+                    picker = PollPickerKind(target: detail.poll.targetType)
+                } : nil
+            )
+        }
+    }
+
+    // MARK: - 投票
+
+    @State private var votingEntityId: String?
+
+    private func toggleVote(_ entry: PollEntry) {
+        guard !vm.isVoting else { return }
+        if entry.hasUserVoted {
+            run(entry.entityId) { await vm.unvote(entityId: entry.entityId) }
+        } else {
+            guarded { run(entry.entityId) { await vm.vote(entityId: entry.entityId) } }
+        }
+    }
+
+    private func run(_ entityId: String, _ body: @escaping () async -> Void) {
+        votingEntityId = entityId
+        Task {
+            await body()
+            votingEntityId = nil
+        }
+    }
+
+    /// はじめての投票で 1 度だけ属性を聞いてから投票を続ける。聞いたかはアカウントの値で見る
+    /// (別の端末で答えていれば聞かない)。以後は答えた属性がすべての投票に添えられる。
+    private func guarded(_ action: @escaping () -> Void) {
+        Task {
+            let store = VoterAttributesStore.shared
+            await store.ensureLoaded()
+            if store.needsFirstPrompt {
+                pendingVote = action
+                showsVotePrompt = true
             } else {
-                // 同票は同じ順位 (結果の画像と同じ数え方、コアの pollCompetitionRanks)。
-                let ranks = pollCompetitionRanks(votes: detail.entries.map { UInt32(clamping: $0.voteCount) })
-                ImasCardList {
-                    ForEach(Array(detail.entries.enumerated()), id: \.element.id) { index, entry in
-                        if index > 0 {
-                            ImasRowDivider(inset: 56)
-                        }
-                        PollEntryRow(
-                            rank: Int(ranks[index]),
-                            entry: entry,
-                            targetType: detail.poll.targetType,
-                            canVote: AuthService.shared.isSignedIn && detail.poll.isActive,
-                            remaining: vm.remaining,
-                            isAnyVoting: vm.isVoting,
-                            onVote: { await vm.vote(entityId: entry.entityId) },
-                            onUnvote: { await vm.unvote(entityId: entry.entityId) },
-                            onOpenDetail: { sheetDestination = $0 }
-                        )
-                    }
-                }
+                action()
             }
         }
     }
 
-    // MARK: - Vote Section
+    /// 選ぶ画面で決めた候補に入れる (もう入れてあれば何もしない)。選ぶ画面が閉じてから送る。
+    private func addCandidate(_ entityId: String) {
+        guard let detail = vm.detail,
+              !detail.entries.contains(where: { $0.entityId == entityId && $0.hasUserVoted }) else { return }
+        pickedVote = { Task { await vm.voteForEntities([entityId]) } }
+    }
+
+    /// 選ぶ画面が閉じきったあとに、溜めた投票を送る (はじめてなら属性のシートを先に出す)。
+    /// 選ぶ画面の決定の中で属性のシートを立てると、閉じる動きと重なって出ないことがある。
+    private func flushPickedVote() {
+        guard let action = pickedVote else { return }
+        pickedVote = nil
+        guarded(action)
+    }
 
     @ViewBuilder
-    private func voteSection(detail: PollDetail) -> some View {
-        if !AuthService.shared.isSignedIn {
-            ImasSignInPrompt(message: "投票にはログインが必要です")
-        } else if detail.poll.isActive {
-            let remaining = vm.remaining
+    private func pickerSheet(_ kind: PollPickerKind) -> some View {
+        if let detail = vm.detail {
             let scope = detail.poll.scope
-            VStack(spacing: DS.sp3) {
-                if let msg = vm.errorMessage {
-                    Text(msg).imasText(.note, color: DS.danger)
+            let brandIds = scope == .brand ? Set(detail.poll.scopeBrandIds ?? []) : nil
+            let voted = detail.entries.filter(\.hasUserVoted).map(\.entityId)
+            switch kind.target {
+            case .song:
+                // 投票済みの曲は除き、残票分だけ入れる (選び方はコアの planVoteSelection)。
+                SongSearchPickerView(restrictedBrandIds: brandIds) { songs in
+                    let plan = planVoteSelection(
+                        alreadyVoted: voted, selectedInOrder: songs.map(\.id),
+                        myVoteCount: UInt32(clamping: detail.myVoteCount), unvoteDeselected: false)
+                    pickedVote = { Task { await vm.voteForEntities(plan.toVote) } }
                 }
-
-                // ランキングの各行で直接投票できるので、このボタンは「新しい候補を追加」専用。
-                ImasNote("👍 上のランキングをタップで投票/取消（残り\(remaining)/\(CommunityVoteLimit.perTarget)）")
-
-                // manual スコープは候補がすでにランキングに全件並んでいるので「候補を追加」ボタン不要。
-                if scope != .manual {
-                    ImasButton(
-                        title: remaining > 0
-                            ? "候補を追加して投票（残り\(remaining)/\(CommunityVoteLimit.perTarget)）"
-                            : "投票済み（\(CommunityVoteLimit.perTarget)/\(CommunityVoteLimit.perTarget)）",
-                        systemImage: "plus.circle.fill",
-                        size: .large
-                    ) {
-                        AppAnalytics.tap("poll_detail.add_vote")
-                        showVotePicker = true
-                    }
-                    .disabled(remaining <= 0 || vm.isVoting)
+                .environment(database)
+            case .idol:
+                let pickIdols = brandIds.map { allowed in allIdols.filter { allowed.contains($0.brandId) } } ?? allIdols
+                IdolPickerView(title: "投票する", idols: pickIdols, selected: Set(voted)) { selectedIds in
+                    pickedVote = { Task { await vm.applyPickerSelection(selectedIds, ordered: pickIdols.map(\.id)) } }
                 }
-            }
-            .sheet(isPresented: $showVotePicker) {
-                votePicker(detail: detail)
-            }
-        }
-        // 終了済みの場合は投票 UI なし（ランキングのみ表示）
-    }
-
-    @ViewBuilder
-    private func votePicker(detail: PollDetail) -> some View {
-        let scope = detail.poll.scope
-        let brandIds = scope == .brand ? Set(detail.poll.scopeBrandIds ?? []) : nil
-        switch detail.poll.targetType {
-        case .song:
-            // 投票済みの曲は除き、残票分だけ入れる (選び方はコアの planVoteSelection)。
-            SongSearchPickerView(restrictedBrandIds: brandIds) { songs in
-                showVotePicker = false
-                let plan = planVoteSelection(
-                    alreadyVoted: detail.entries.filter(\.hasUserVoted).map(\.entityId),
-                    selectedInOrder: songs.map(\.id),
-                    myVoteCount: UInt32(clamping: detail.myVoteCount), unvoteDeselected: false)
-                Task { await vm.voteForEntities(plan.toVote) }
-            }
-            .environment(database)
-        case .idol:
-            let pickIdols: [Idol] = {
-                if let allowed = brandIds {
-                    return allIdols.filter { allowed.contains($0.brandId) }
+                .environment(database)
+            case .unit:
+                let pickUnits = brandIds.map { allowed in allUnits.filter { allowed.contains($0.brandId) } } ?? allUnits
+                UnitMultiPickerView(selected: Set(voted), units: pickUnits) { selectedIds in
+                    pickedVote = { Task { await vm.applyPickerSelection(selectedIds, ordered: pickUnits.map(\.id)) } }
                 }
-                return allIdols
-            }()
-            IdolPickerView(
-                title: "投票する",
-                idols: pickIdols,
-                selected: Set(detail.entries.filter(\.hasUserVoted).map(\.entityId))
-            ) { selectedIds in
-                showVotePicker = false
-                Task { await vm.applyPickerSelection(selectedIds, ordered: pickIdols.map(\.id)) }
-            }
-            .environment(database)
-        case .unit:
-            let pickUnits: [Unit] = {
-                if let allowed = brandIds {
-                    return allUnits.filter { allowed.contains($0.brandId) }
+            case .pair:
+                // ペアは 2 人を選ぶ (候補の id はコアの pollPairKey)。
+                let pickIdols = brandIds.map { allowed in allIdols.filter { allowed.contains($0.brandId) } } ?? allIdols
+                IdolPickerView(title: "ペア", idols: pickIdols, exactCount: 2) { selectedIds in
+                    let ids = Array(selectedIds)
+                    guard ids.count == 2, let key = pollPairKey(a: ids[0], b: ids[1]) else { return }
+                    addCandidate(key)
                 }
-                return allUnits
-            }()
-            UnitMultiPickerView(
-                selected: Set(detail.entries.filter(\.hasUserVoted).map(\.entityId)),
-                units: pickUnits
-            ) { selectedIds in
-                showVotePicker = false
-                Task { await vm.applyPickerSelection(selectedIds, ordered: pickUnits.map(\.id)) }
+                .environment(database)
+            case .event:
+                PollLivePickerView(mode: .event, restrictedBrandIds: brandIds, selectedIds: Set(voted)) { addCandidate($0) }
+            case .show:
+                PollLivePickerView(mode: .show, restrictedBrandIds: brandIds, selectedIds: Set(voted)) { addCandidate($0) }
+            case .performance:
+                SongSearchPickerView(restrictedBrandIds: brandIds) { songs in
+                    pendingPerformanceSong = songs.first
+                }
+                .environment(database)
             }
         }
     }
 
+    // MARK: - 通報
 
-    /// ランキング件数表示の単位。お題の対象種別で数え方の助数詞が変わる (曲/人/組)。
-    private func entryCountUnit(for targetType: PollTargetType) -> String {
-        switch targetType {
-        case .song: return "曲"
-        case .idol: return "人"
-        case .unit: return "組"
+    private var moderation: PollModerationView? { vm.moderation(isAdmin: AuthService.shared.isAdmin) }
+
+    /// 旗の記号。まだなら押すと通報シート (未ログインはログインへ)、通報したら塗った旗で押せない。
+    private func reportButton(_ moderation: PollModerationView) -> some View {
+        let texts = pollReportTexts()
+        return ImasIconButton(systemImage: moderation.canReport ? "flag" : "flag.fill",
+                              label: moderation.canReport ? texts.reportActionLabel : texts.reportedActionLabel,
+                              style: .plain) {
+            AppAnalytics.tap("poll_detail.report")
+            if isSignedIn { showReport = true } else { showLogin = true }
         }
+        .disabled(!moderation.canReport)
+    }
+
+    /// 隠したお題 (立てた本人・運営) と、通報したあとの帯。運営には「戻す」。
+    private func moderationNotice(_ notice: PollModerationNotice) -> some View {
+        ImasNotice(
+            kind: notice.kind == .hidden ? .warning : .info,
+            title: notice.title,
+            message: notice.message,
+            systemImage: notice.kind == .hidden ? "eye.slash" : "flag.fill",
+            actionTitle: vm.isModerating ? nil : notice.actionTitle,
+            actionSystemImage: "arrow.uturn.backward",
+            action: notice.actionTitle == nil ? nil : {
+                AppAnalytics.tap("poll_detail.restore")
+                Task { await vm.restore() }
+            }
+        )
     }
 
     // MARK: - Delete
@@ -420,25 +830,52 @@ struct PollDetailView: View {
 
     // MARK: - Data Loading
 
-    /// 投票ロジックは VM。ここでは VM のロードに加え、アイドルお題のピッカー用に
-    /// master (AppDatabase) から全アイドルを事前ロードする (master 参照は View 側の責務)。
+    /// 候補の id の並び (名前を引き直すきっかけ)。
+    // MARK: - ひとこと
+
+    /// ひとことの札と帯に使う投票先 (候補の名前とブランド色)。
+    private func commentEntity(_ entityId: String) -> PollCommentEntityInfo? {
+        candidates[entityId].map { PollCommentEntityInfo(name: $0.title, seed: $0.seed) }
+    }
+
+    /// 書く入口の言葉に使う、候補の名前 (自分の投票先かどうかはコアが見る)。
+    private var commentVotedNames: [PollCommentEntityName] {
+        candidates.values.map { PollCommentEntityName(entityId: $0.id, name: $0.title) }
+    }
+
+    private var candidateKey: String { vm.detail?.entries.map(\.entityId).sorted().joined(separator: ",") ?? "" }
+
+    private func resolveCandidates() async {
+        guard let detail = vm.detail else { return }
+        let missing = detail.entries.map(\.entityId).filter { candidates[$0] == nil }
+        guard !missing.isEmpty else { return }
+        let found = await PollCandidateResolver.resolve(ids: missing, target: detail.poll.targetType)
+        candidates.merge(found) { _, new in new }
+    }
+
+    /// 投票ロジックは VM。ここでは VM のロードに加え、ピッカー用のアイドル・ユニット、主役、ブランドを
+    /// master (AppDatabase) から読む (master 参照は View 側の責務)。
     private func loadDetail() async {
         await vm.load()
-        if vm.poll?.targetType == .idol {
+        guard let poll = vm.poll else { return }
+        if brands.isEmpty {
+            brands = (try? await AppContainer.shared.brandReading.brands()) ?? []
+        }
+        if [.idol, .pair].contains(poll.targetType), allIdols.isEmpty {
             allIdols = (try? await AppContainer.shared.idolReading.idols(brandId: nil)) ?? []
         }
-        if vm.poll?.targetType == .unit {
+        if poll.targetType == .unit, allUnits.isEmpty {
             allUnits = (try? await AppContainer.shared.unitReading.allUnits()) ?? []
         }
-        if vm.poll?.scope == .brand, brandsById.isEmpty {
-            let list = (try? await AppContainer.shared.brandReading.brands()) ?? []
-            brandsById = Dictionary(uniqueKeysWithValues: list.map { ($0.id, $0) })
+        if let s = poll.subject, subject == nil {
+            subject = await PollCandidateResolver.resolveSubject(s)
         }
+        await vm.loadSegments()
         // アクティブなお題を未ログインで開いたら、表示時点でログイン誘導 (投票はログイン必須)。
         // 「投票しようとして初めてログイン判定」を避け、最初に意図を明示する。
         // ただし初回のみ (didPromptLogin) — さもないと refreshable/再 loadDetail のたびに
         // ログインシートが再ポップしてしまう。
-        if vm.poll?.isActive == true, !AuthService.shared.isSignedIn, !didPromptLogin {
+        if poll.isActive, !isSignedIn, !didPromptLogin {
             didPromptLogin = true
             showLogin = true
             AppAnalytics.event("login_prompt", ["where": "poll"])
@@ -446,146 +883,57 @@ struct PollDetailView: View {
     }
 }
 
-// MARK: - PollEntryRow
+/// 「候補を足す」で開く選ぶ画面の種類 (sheet(item:) 用)。
+struct PollPickerKind: Identifiable {
+    let target: PollTargetType
+    var id: String { target.rawValue }
+}
 
-private struct PollEntryRow: View {
-    let rank: Int
-    let entry: PollEntry
-    let targetType: PollTargetType
-    /// 投票トグルを出すか (= ログイン済み かつ 開催中)。未ログイン/終了時は読み取り専用。
-    let canVote: Bool
-    /// 残り投票可能数 (未投票の候補に投票できるか判定)。
-    let remaining: Int
-    /// 画面内のいずれかの投票/取消が進行中か。連打防止のため他の行をロックする。
-    let isAnyVoting: Bool
-    let onVote: () async -> Void
-    let onUnvote: () async -> Void
-    /// 曲/アイドル名をタップしたとき、解決済みの詳細を開く。
-    let onOpenDetail: (DetailDestination) -> Void
-
-    @State private var resolvedSong: Song?
-    @State private var resolvedIdol: Idol?
-    @State private var resolvedUnit: Unit?
-    @State private var isBusy = false
-    @State private var imageService = CustomImageService.shared
-
-    /// 未投票だが残票が無い (この候補にはこれ以上投票できない)。
-    private var voteDisabled: Bool { !entry.hasUserVoted && remaining <= 0 }
-
-    /// 他の行/ボタンが投票処理中 (自分が処理中の場合は除く) なので操作をロックする。
-    private var lockedByOther: Bool { isAnyVoting && !isBusy }
-
-    private var title: String {
-        switch targetType {
-        case .song: return resolvedSong?.title ?? entry.entityId
-        case .idol: return resolvedIdol?.name ?? entry.entityId
-        case .unit: return resolvedUnit?.displayName ?? entry.entityId
-        }
+private extension View {
+    /// List の中に置く行でない塊 (頭・掲示板・タブ・注)。区切り線なし・紙面の地・画面の左右の余白。
+    func pollBlockRow() -> some View {
+        listRowInsets(EdgeInsets(top: DS.sp3, leading: DS.sp5, bottom: DS.sp3, trailing: DS.sp5))
+            .listRowSeparator(.hidden)
+            .listRowBackground(DS.paper)
     }
+}
 
-    /// アイドル候補は写真があれば写真、無ければ `ImasAvatar` 自身の判子 (アイコンを消さない)。
-    /// 判子の文字は前どおり略称。ユニット候補は `ImasForecastRow` に `unit:` を渡して解決する。
-    private var avatar: (label: String, imageURL: URL?, seed: String?)? {
-        guard targetType == .idol, let resolvedIdol else { return nil }
-        return (resolvedIdol.shortName, imageService.imageURL(for: resolvedIdol.id), resolvedIdol.color)
-    }
+private extension Array {
+    subscript(safe index: Int) -> Element? { indices.contains(index) ? self[index] : nil }
+}
 
-    /// 曲の副題 (ユニット名、無ければ歌唱者の表記)。アイドル・ユニット候補には付けない (前どおり)。
-    private var subtitle: String? {
-        guard targetType == .song, let resolvedSong else { return nil }
-        return resolvedSong.creditLine
-    }
+/// お題の通報シート。理由を 1 つ選び、朱の「通報する」(コメントの通報シートと同じ形)。
+struct PollReportSheet: View {
+    let vm: PollDetailViewModel
+    @Environment(\.dismiss) private var dismiss
+    @State private var reason = Self.reasons.first?.wire ?? "other"
 
-    /// ジャケが無いときの面の色 (曲のブランド色)。
-    private var brandHex: String? {
-        guard targetType == .song else { return nil }
-        return resolvedSong.flatMap { BrandColors.hex(for: $0.brandId) }
-    }
+    private static let reasons = pollReportReasons()
+    private static let texts = pollReportTexts()
 
-    /// 曲の試聴の配線 (楽曲一覧の行と同じ MusicKitService)。
-    private var previewURL: URL? {
-        guard targetType == .song else { return nil }
-        return resolvedSong.flatMap { URL.safeHTTP(string: $0.previewUrl) }
-    }
-
-    private var isPreviewing: Bool {
-        guard targetType == .song, let resolvedSong else { return false }
-        return MusicKitService.shared.isPlaying(songId: resolvedSong.id)
-    }
-
-    private func onPreviewTap() {
-        guard let resolvedSong, let previewURL else { return }
-        MusicKitService.shared.togglePreview(url: previewURL, songId: resolvedSong.id)
-    }
-
-    /// 長押しでコピーできる項目 (曲名・よみ・歌唱者 / アイドル名・よみ)。ユニットは前どおり無し。
     var body: some View {
-        ImasForecastRow(
-            rank: rank,
-            title: title,
-            subtitle: subtitle,
-            artworkURL: targetType == .song ? resolvedSong?.artworkUrl.flatMap(URL.init(string:)) : nil,
-            brand: brandHex,
-            avatar: avatar,
-            unit: targetType == .unit ? resolvedUnit : nil,
-            previewURL: previewURL,
-            isPreviewing: isPreviewing,
-            onPreviewTap: onPreviewTap,
-            measure: .votes(entry.voteCount, share: 0),
-            showsProportionLine: false,
-            isMine: entry.hasUserVoted,
-            onVote: canVote ? {
-                guard !isBusy, !voteDisabled, !lockedByOther else { return }
-                isBusy = true
-                Task {
-                    if entry.hasUserVoted { await onUnvote() } else { await onVote() }
-                    isBusy = false
+        NavigationStack {
+            ImasFormPage {
+                ImasSectionHeader(title: Self.texts.reportLead, tight: true)
+                ImasCardList {
+                    ForEach(Self.reasons, id: \.wire) { item in
+                        ImasSelectableRow(title: item.label, isSelected: reason == item.wire, isSingle: true) {
+                            reason = item.wire
+                        }
+                    }
                 }
-            } : nil,
-            voteLabel: "投票する",
-            votedLabel: "投票済み",
-            voteAccessibilityLabel: "投票",
-            votedAccessibilityLabel: "投票を取消",
-            voteDisabled: voteDisabled || lockedByOther,
-            isVoteLoading: isBusy,
-            showsChevron: true,
-            combineAccessibility: false
-        )
-        // Button でラップすると内側のジャケ写プレビュー再生タップが吸われてしまう
-        // (SongListView と同じ iOS 18 の button-in-button 問題)。行全体は onTapGesture
-        // で遷移を受け、投票ボタン自身のタップは独立して機能させる。
-        .contentShape(Rectangle())
-        .onTapGesture {
-            if detailDestination != nil { openDetail() }
+                ImasButton(title: Self.texts.reportButton, role: .destructive, size: .large, isLoading: vm.isModerating) {
+                    AppAnalytics.tap("poll_report.send")
+                    Task { if await vm.report(reason: reason) { dismiss() } }
+                }
+                ImasNote(Self.texts.reportRule)
+            }
+            .navigationTitle(Self.texts.reportTitle)
+            .navigationBarTitleDisplayMode(.inline)
+            .imasSheetToolbar(.read(onClose: { dismiss() }))
+            .imasErrorAlert("通報できませんでした", message: Binding(get: { vm.moderationErrorMessage }, set: { vm.moderationErrorMessage = $0 }))
         }
-        .accessibilityAction {
-            if detailDestination != nil { openDetail() }
-        }
-        .task { await resolveEntity() }
-    }
-
-    /// 解決済みの曲/アイドル/ユニットから詳細遷移先を作る (未解決なら nil)。
-    private var detailDestination: DetailDestination? {
-        if targetType == .song, let song = resolvedSong { return .song(song) }
-        if targetType == .idol, let idol = resolvedIdol { return .idol(idol) }
-        if targetType == .unit, let unit = resolvedUnit { return .unit(unit) }
-        return nil
-    }
-
-    private func openDetail() {
-        guard let dest = detailDestination else { return }
-        AppAnalytics.tap("poll_detail.open_entity")
-        onOpenDetail(dest)
-    }
-
-    private func resolveEntity() async {
-        switch targetType {
-        case .song:
-            resolvedSong = try? await AppContainer.shared.songReading.song(id: entry.entityId)
-        case .idol:
-            resolvedIdol = try? await AppContainer.shared.idolReading.idol(id: entry.entityId)
-        case .unit:
-            resolvedUnit = try? await AppContainer.shared.unitReading.unit(id: entry.entityId)
-        }
+        .presentationDetents([.medium, .large])
+        .interactiveDismissDisabled(vm.isModerating)
     }
 }

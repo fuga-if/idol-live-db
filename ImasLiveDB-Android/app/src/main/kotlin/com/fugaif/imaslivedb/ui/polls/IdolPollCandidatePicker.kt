@@ -95,6 +95,9 @@ fun IdolPollCandidatePicker(
     alreadySelected: Set<String>,
     remaining: Int,
     restrictedBrandIds: Set<String>? = null,
+    /** ちょうどこの人数を選ぶ (ペアの投票は 2、主役は 1)。決まった人数のときは、その人数になるまで「決定」を押せない。 */
+    exactCount: Int? = null,
+    title: String = "出演者を選択",
     onDismiss: () -> Unit,
     onConfirm: (List<String>) -> Unit,
     viewModel: IdolPickerViewModel = viewModel()
@@ -140,7 +143,13 @@ fun IdolPollCandidatePicker(
     val overRemaining = newlyAddedCount > remaining
 
     fun toggle(idol: Idol) {
-        selection = if (selection.contains(idol.id)) selection - idol.id else selection + idol.id
+        selection = when {
+            selection.contains(idol.id) -> selection - idol.id
+            // 1 人を選ぶときは選び直しで入れ替える。2 人以上は人数に達したらそれ以上は選べない。
+            exactCount == 1 -> setOf(idol.id)
+            exactCount != null && selection.size >= exactCount -> selection
+            else -> selection + idol.id
+        }
     }
 
     fun confirm() {
@@ -156,8 +165,8 @@ fun IdolPollCandidatePicker(
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         Column(modifier = Modifier.fillMaxWidth().fillMaxHeight(0.92f)) {
             ImasSheetToolbar(
-                kind = ImasSheetToolbarKind.Select(canFinish = selection != alreadySelected, onCancel = onDismiss, onFinish = { confirm() }),
-                title = "出演者を選択 (${selection.size})"
+                kind = ImasSheetToolbarKind.Select(canFinish = if (exactCount != null) selection.size == exactCount else selection != alreadySelected, onCancel = onDismiss, onFinish = { confirm() }),
+                title = if (exactCount != null) "$title (${selection.size}/$exactCount)" else "$title (${selection.size})"
             )
             Row(Modifier.fillMaxWidth().padding(horizontal = DS.Space.screen), horizontalArrangement = Arrangement.End) {
                 ImasIconButton(

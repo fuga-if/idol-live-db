@@ -61,10 +61,8 @@ import uniffi.imas_core.pollVoteCard
 @Composable
 fun PollVoteShareSheet(
     detail: CommunityApi.PollDetail,
-    songsById: Map<String, Song>,
-    idolsById: Map<String, Idol>,
-    unitsById: Map<String, ImasUnit>,
-    /** 添える本文 (「お題「…」で「A」に投票しました！ #アイドルライブDB」+ URL)。 */
+    candidates: Map<String, PollCandidate>,
+    /** 添える本文 (「お題「…」で「A」に投票しました！ (空行) #imas_みんなの投票 #アイドルライブDB」+ URL)。 */
     shareText: String,
     onDismiss: () -> Unit
 ) {
@@ -78,11 +76,7 @@ fun PollVoteShareSheet(
         val built = pollVoteCard(
             PollVoteCardInput(
                 title = detail.title,
-                target = when (detail.targetType) {
-                    "idol" -> PollCardTarget.IDOL
-                    "unit" -> PollCardTarget.UNIT
-                    else -> PollCardTarget.SONG
-                },
+                target = detail.target,
                 isActive = detail.isActive,
                 endsAtEpochMs = endsAt,
                 tzOffsetSeconds = TimeZone.getDefault().getOffset(endsAt ?: System.currentTimeMillis()) / 1000,
@@ -93,10 +87,9 @@ fun PollVoteShareSheet(
         val ids = built.picks.map { it.entityId }
         items = resolvePollShareItems(
             context = context,
-            targetType = detail.targetType,
             ids = ids,
             imageIds = ids.toSet(),
-            songsById = songsById, idolsById = idolsById, unitsById = unitsById
+            candidates = candidates
         )
         card = built
     }

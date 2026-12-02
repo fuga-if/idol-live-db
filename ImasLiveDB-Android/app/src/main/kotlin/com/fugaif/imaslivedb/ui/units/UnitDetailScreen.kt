@@ -356,6 +356,11 @@ private fun CommunityBody(
     val canEditHere = remember(authState) { authState.showEditAffordance }
     Column(verticalArrangement = Arrangement.spacedBy(DS.Space.section)) {
         PollAchievementBadges(entityId = unitId, onOpenPoll = onPollClick)
+        com.fugaif.imaslivedb.ui.polls.PollSubjectSection(
+            subjects = listOf(com.fugaif.imaslivedb.data.community.CommunityApi.PollSubject(uniffi.imas_core.PollSubjectKind.UNIT, unitId)),
+            onOpenPoll = onPollClick,
+            modifier = Modifier.padding(horizontal = DS.Space.screen)
+        )
         ImasSignInPrompt(
             modifier = Modifier.padding(horizontal = DS.Space.screen),
             message = "タグ付け・投票にはログインが必要です"

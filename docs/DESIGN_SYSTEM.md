@@ -97,7 +97,7 @@
 - 申込書: `NavigationStack` + `ImasFormPage` に `ImasFormCard` (欄の間は切り取り線) と欄 (`ImasFormTextField`・`ImasFormTextArea`・`ImasFormLink`・`ImasFormToggle`・`ImasFormAmount`・自由な中身は `ImasFormField`)。大きな選択は `ImasChoiceCards`。
   入力の結果を見せる見本は `.imasPinnedPreview { … }` で画面の上に固定する (高さの決まった枠に縮めて収め、押すと原寸)。見本を欄と一緒にスクロールの中に置くと、入力のたびに見本の背が変わって欄がずれる。
   対象の公演はチケット (`ImasTicket`) で頭に置く。OS の `Form` + `.imasForm()` で組んでよいのは項目の多い設定寄りのシートだけ。タイトルは「〇〇を追加」「〇〇を編集」。
-- ツールバー `.imasSheetToolbar(.edit(onCancel:onSave:canSave:))`。左=×、右=✓ の記号だけ (文字のボタンを書かない。読み上げは「キャンセル」「保存」)。みんなに見えるものは `.submit`。複数を選ぶシートは `.select`、読むだけのシートは `.read`、後で答えてよい問いかけは `.prompt` (左=あとで、右=記録する。§16)。iOS 26 は OS のガラスの丸 (確定は塗り)、iOS 17/18 は記号のボタン。
+- ツールバー `.imasSheetToolbar(.edit(onCancel:onSave:canSave:))`。左=×、右=✓ の記号だけ (文字のボタンを書かない。読み上げは「キャンセル」「保存」)。みんなに見えるものは `.submit`。複数を選ぶシートは `.select`、読むだけのシートは `.read`、後で答えてよい問いかけは `.prompt` (左=あとで、右=記録する。§16)、後回しにできる決めごと (書き手の ID) は `.decide` (左=あとで、右=決める)。iOS 26 は OS のガラスの丸 (確定は塗り)、iOS 17/18 は記号のボタン。
 - 保存中は `.imasSavingOverlay(isSaving, label: "保存中")`、失敗は `.imasErrorAlert($error)`、書きかけを閉じるときは `.imasDiscardConfirmation(isDirty:)`。
 - 入力は §7 の入力行だけで組む。削除は最後の区画に `ImasActionRow(.destructive)` を 1 つ置き、確認を出す。
 
@@ -387,6 +387,12 @@ ImasSection("ライブ歌唱曲", count: "42曲", action: .seeAll { ... }, foote
 - **状態** カテゴリは「色で意味を分けない」のですべて同じ `.neutral` の札にする。
 - **置き換えるもの** 曲・アイドル・ユニットのタグ詳細 3 画面がそれぞれ手書きしていた、カテゴリごとに色を塗り分ける一字一句同一のコード。
 
+### 6.12 `ImasArticleProse` 記事 (用語辞典) の本文
+- **用途** タグ詳細の「記事」タブと言葉のページで、記事の本文 (小見出し・段落・箇条書き) を出す。
+- **構成** 中身はコアの `articleBlocks` (imas-article の読み方) をそのまま描く。小見出しは `.cardTitle`、本文は `.body`。
+- **リンク** 色を付けず、墨の文字に薄墨の点線の下線 (色はペンライトの用途に取っておく)。押すと `onLink(種類, id, 文字)` で呼び出し側に返す (行き先の解決は画面側の `ArticleLinkRouting`)。
+- **書く画面** 見たまま編集は WebView (`Resources/ArticleEditor/article_editor.html`。iOS と Android で同じ 1 ファイル) で、段落の種類とリンクはシートの下の道具 (`.imas(.plain/.primary, size: .small)`) で替える。
+
 ### 6.13 `ImasProducerCard` P名刺 / `ImasMeishiFront` / `ImasMeishiBack` / `ImasProducerCardDetails` / `ImasCardFace` / `ImasQRCode` / `ImasCameraFrame` / `ImasCardPortrait` / `ImasCardDesignPicker`
 - **用途** P名刺 (会場での名刺交換)。自分の名刺・受け取った名刺・受け取りの確認で同じ部品と同じ組み (名刺 → 名刺の下の詳細)。
   **名刺 = 交換するもの** (誰で、どうつながれるか)、**SNS に貼る画像 = 見せるもの** (どんな P か)。2026-10 にプロフィール帳を P名刺に一本化した。
@@ -470,6 +476,39 @@ ImasSection("ライブ歌唱曲", count: "42曲", action: .seeAll { ... }, foote
   選んだ組の双方向は `ImasCallPairCard` (切り取り線で左右に分けた紙に 22pt 極太)。
 - **振る舞い** マスを押すとその組を選ぶ (P の列と対角線は選べない)。行頭のアイコンを押すとその人の行へ移る。人数が多くマスが細くなりすぎると横に流す。
 
+### 6.18 `ImasVoteTray` 投票券の帯
+- **用途** 開催中のお題の詳細の下に固定 (`safeAreaInset(edge: .bottom)`) し、自分の残りの票と「候補を足す」をいつも見せる。今までの補足文 (「タップで投票/取消 残り N/3」) と大きな「候補を追加して投票」ボタンはここにまとめた。
+- **使わない** 締切後 (帯を出さない) / 未ログイン (`ImasSignInPrompt`)。
+- **構成** 上に切り取り線、面は `DS.surface`。[券 × 3 (残っている券は墨の線の紙、使った券は点線の空き枠)] [残り N 票 / 投票済み] …… [＋ 候補を足す (`ImasButton` secondary small)]。下に失敗の一言 (朱)。中身 (枚数・文言・足せるか) はコアの `pollVoteTray`。
+- **状態** `onAdd: nil` で「候補を足す」を出さない (指定候補のお題・残り 0)。`isBusy` で連打を止める。
+
+### 6.19 `ImasUnitFace` / `ImasPairAvatar` ユニットとペアの顔
+- **`ImasUnitFace`** みんなの投票のユニットの顔。端末の画像があれば `ImasUnitAvatar`、無ければ 48pt 以上は「集合」(メンバーの判子を円に寄せる。7 人以上は先頭 5 人 +「+N」)、未満は「縞」(メンバー色の縦縞の円)。どちらか・並べ方・縞の色はコア (`unitEmblemStyle` / `unitGatherLayout` / `unitStripeColors`)。メンバーが読めないときは `ImasUnitAvatar`。ユニットの一覧・名札は今の `ImasUnitAvatar` のまま。
+- **`ImasPairAvatar`** ペア (アイドル 2 人) の顔。2 人の `ImasAvatar` (写真か判子) を左上と右下に重ね、後ろの人に紙の色の縁。アイコンは消さない。
+
+### 6.20 `ImasSubjectPlate` 主役の名札
+- **用途** お題の詳細の頭 (題の上) で主役 (アイドル・ユニット・曲・ライブ・公演) を見せ、押すと主役の詳細を開く。
+- **構成** [顔 40] [印字「主役 · IDOL」/ 名前 (行の題)] [›]。面は `DS.surface`、角は `DS.rCard`。一覧の行には置かない (行は題の上の印字 `ImasRow(eyebrow:)` で主役を言う)。
+
+### 6.21 `ImasHeaderMenu` 見出しの右の絞り込み
+- **用途** 区画の見出しの右に置き、区画の中身を端末で絞る (お題の種類)。値の多い切り替えを一覧の頭のチップの列にしない。
+- **構成** 記号 + 今の値 + 上下の矢印 (墨・地なし)。押すとその場に選択肢 (`Menu` + `Picker`)。
+
+### 6.22 `ImasCommentRow` / `ImasCommentCollapsedRow` / `ImasCommentEntry` / `ImasCommentField` コメント
+- **用途** お題の詳細の下の公開コメント (docs/POLL-COMMENTS.md)。並び・畳み方・言葉はコア (`poll_comments`)。
+- **`ImasCommentRow`** [帯 (投票先の色。順位を伏せる間は墨)] [名前・投票先の札 (`ImasBadge` 線)・相対時刻・自分の確認中の札] / [本文] / [右下に ♥ と数]。
+  ♥ はタップか行のダブルタップで付き、手応えを返す。長押しのコピーは付けない。左に引く操作は画面が `.imasSwipe` で付ける (§8.5)。
+- **`ImasCommentCollapsedRow`** 畳んだ 1 件 (「通報が多いため隠しています　表示」「非表示にしたコメント　戻す」)。
+- **`ImasCommentEntry`** 書く入口。墨の四角に ✎ + 「◯◯ に入れた理由をコメント」。書けないときは錠の記号と理由を灰で出し、押せない。
+- **`ImasCommentField`** 書く欄。右下に字数 (`22/140`、書記素で数える)、断られた語に朱の下線、欄の下に朱の一言。iOS は UITextView、Android は `BasicTextField` の見た目の変換。
+- **`.imasCommentSegment(isFirst:isLast:)`** List の 1 行を紙の 1 行ぶんにする (行ごとに引く操作を付けるため。`imasSheetSegment` と同じ理由)。
+
+**既存部品に足した種類 (みんなの投票 v2)**
+- `ImasRow(eyebrow:)` — 題の上の等幅の印字 (「SONG · 花海咲季のお題」)。
+- `ImasForecastRow(measure: .hidden)` — 数も順位も出さない (締切まで順位を伏せるお題)。`customLeading:` で先頭の顔を差し替える (ペア・ユニットの顔)。
+- `ImasPodium(layout: .row)` — 2・1・3 位を横 1 列に、紙面のまま (みんなの投票の結果)。既定の `.stacked` はゲームの結果。
+- `IdolPickerView(exactCount:)` — ちょうどその人数を選ぶ (ペアは 2)。
+
 ## 7. 入力
 
 | 部品 | 用途 | 中身 |
@@ -525,6 +564,7 @@ ImasSection("ライブ歌唱曲", count: "42曲", action: .seeAll { ... }, foote
 ### 8.5 指の操作 `.imasSwipe` / `.imasTabSwipe`
 - **行を引く** `.imasSwipe(leading:trailing:)`。右に引く (先頭側) = 記録を付ける (参加 `.attend` 朱・参加予定 `.plan` 墨)、
   左に引く (末尾側) = 手元に置く (お気に入り `.favorite`・メモ `.memo`・予想 `.predict`・削除 `.delete`)。色と記号は種類が決める。
+  コメントでは、ほかの人のものに 非表示 `.hide` (灰)・通報 `.report` (朱)、自分のものに 直す `.edit` (墨)・消す `.delete`。
   選択肢を 3 つ以上並べるとき (現地 / 配信 / LV) は `showsIcon: false` で文字だけ。
 - **横に払う** `.imasTabSwipe(selection:options:)` で中身を払ってタブを替える (縦のスクロールは邪魔しない)。チケットの束も払ってめくる。
 - **長押し** 一覧の行にコピーを付けない (スクロールの指と取り違える)。名前のコピーは詳細画面の頭だけ (`imasCopyable`)。
@@ -853,6 +893,10 @@ ImasSection("ライブ歌唱曲", count: "42曲", action: .seeAll { ... }, foote
 | 順序のある段から 1 つ選ばせる (なし / 担当 / メイン) | `ImasStepSlider` / `ImasStepSliderRow` |
 | 髪色・髪型など見た目を見せる | `ImasLookStub` |
 | 一人称・P の呼び方を見せる | `ImasSpeechBoard` |
+| 投票の残りの票と「候補を足す」を下に固定する | `ImasVoteTray` |
+| ペア・ユニットの顔 (みんなの投票) | `ImasPairAvatar` / `ImasUnitFace` |
+| お題の主役を見せる | `ImasSubjectPlate` |
+| 区画の中身を見出しの右で絞る | `ImasHeaderMenu` |
 | 誰が誰をどう呼ぶかを並べる | `ImasCallPairRow` (列の題 `ImasCallPairHeader`) / ユニットの表は `ImasCallMatrix` + `ImasCallPairCard` |
 
 ---
@@ -885,6 +929,28 @@ Android (`ui`・`widget`。`ui/designsystem`・`ui/theme`・`ui/share`・クイ�
 - `HorizontalDivider(` / `CircularProgressIndicator(` の直書き、`Text("エラー")` (→ `ImasErrorAlert`)
 - Material の見た目の部品 `Card(` / `FilterChip(` / `Button(` / `TextButton(` / `Switch(` ほか (→ `ImasCard`・`ImasChip`・`ImasButton`・`ImasSwitch`)
 
+### 崩れの検知 (`ImasLayoutAudit`)
+
+面を描く部品 (`imasSurfaceEdge` を通る面と、`ImasStatGrid` のマス) は、自分の位置を `ImasPage` に報告する。
+`ImasPage` は集めた位置をコアの `auditLayout` (imas-core `layout_audit.rs`) に渡し、次の崩れを見つける。
+
+- 縦に並んだ面の間が `gapTight` より狭い (区画の中で間を取り忘れた)
+- 面が食い込み合う (入れ子は除く)・本文の幅の外へはみ出す
+- 数の格子の最後の段が列の半分に満たない (9 枚を 4 列で 1 枚だけ余る)
+- 格子の同じ段でマスの背丈が違う (縮んだ数のマスだけ低く、段の中で上下にずれる)
+
+ふだんは切れていて、描き方も変えない。動かすのはデバッグ版だけ。
+iOS は環境変数 `LAYOUT_AUDIT=1` で、Android は `am start … --ez layout_audit true` で起動する。
+崩れた面は赤枠で囲まれ、ログ (iOS は category `layout-audit`、Android は tag `layout-audit`) に出る。
+
+- iOS: `ImasLiveDBUITests/LayoutAuditUITests` がタブ・一覧の先頭の行の詳細・プロデュースから行ける画面を巡回する。
+  1 件でもあれば落ちる (iOS Guard の「Layout audit」の段)。手元では
+  `xcodebuild test … -only-testing:ImasLiveDBUITests` で回す (10 分ほど)。
+- Android: `ImasLayoutAuditTest` (Robolectric) が部品を組んで配線を見る。
+- 対象は `ImasPage` で組んだ画面だけ。OS の List の画面は見ないので、目で確かめる。
+- 新しい面の部品は `imasSurfaceEdge` を通せば報告に乗る。`auditID:` に崩れの説明で読める名前を渡す。
+  横に流れる列 (はみ出すのが正しい) は `imasAuditExcluded()` で外す。
+
 ---
 
 ## 16. 文言の決まり
@@ -899,7 +965,7 @@ Android (`ui`・`widget`。`ui/designsystem`・`ui/theme`・`ui/share`・クイ�
 | 読むだけのシート | — | 閉じる |
 | 後で答えてよい問いかけ (チケット代の記録など) | あとで | 記録する |
 
-「やめる」「決定」「OK」(アラート以外) は使わない。文言と置き場所は `.imasSheetToolbar(.edit / .submit / .select / .read / .prompt)` が決める (画面で「閉じる」「完了」を書かない)。iOS 26 では OS のガラスのボタン (確定は白黒の塗り) になる。
+「やめる」「決定」「OK」(アラート以外) は使わない。文言と置き場所は `.imasSheetToolbar(.edit / .submit / .select / .read / .prompt / .decide)` が決める (画面で「閉じる」「完了」を書かない)。iOS 26 では OS のガラスのボタン (確定は白黒の塗り) になる。
 
 **確認とエラー**
 - 確認の題: 「〇〇を削除しますか？」(疑問符は全角)。ボタン: 「削除」(破壊) / 「キャンセル」。印を外すときは「取り消す」(「参加を取り消す」)。

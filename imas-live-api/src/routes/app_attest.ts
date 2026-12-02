@@ -114,6 +114,13 @@ async function readProof(
   }
 }
 
+/**
+ * Web の Worker (imas-live-web) から service binding で来た読み取り。index.ts の WebReader だけが
+ * 足す。WebReader は binding からしか呼べない (インターネットからは届かない) ので、ヘッダの
+ * ような偽れる印ではなく、Request そのものを覚えておく。
+ */
+export const internalReads = new WeakSet<Request>();
+
 /** ゲートの対象 = 認証不要で開いているコミュニティ集計の読み取り。 */
 function isCommunityRead(path: string, method: string): boolean {
   if (method !== "GET") return false;
@@ -130,6 +137,11 @@ function isCommunityRead(path: string, method: string): boolean {
   if (path === "/lyrics/annotations") return true;
   // みんなのプレイリスト (曲 id の並びとタイトル)。
   if (/^\/playlists(\/|$)/.test(path)) return true;
+  // 記事 (用語辞典)。利用者が書いた読み物と版の一覧。
+  if (/^\/articles(\/|$)/.test(path)) return true;
+  // ノート (ユーザーのブログ) と書き手。Web の記事ページは service binding の口 (WebReader) から
+  // 読み、そちらは internalReads で関所を通す。
+  if (/^\/(notes|writers)(\/|$)/.test(path)) return true;
   return false;
 }
 
@@ -141,6 +153,7 @@ export async function gateCommunityRead(ctx: RouteContext): Promise<Response | n
   const { request, env, path, error } = ctx;
   const attestMode = env.APP_ATTEST_MODE || "monitor";
   if (attestMode === "off" || !isCommunityRead(path, request.method)) return null;
+  if (internalReads.has(request)) return null;
   const secret = env.SESSION_JWT_SECRET;
   const appTok = request.headers.get("X-App-Token");
   const genuine =

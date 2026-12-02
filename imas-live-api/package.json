@@ -9,7 +9,11 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p test",
     "test": "vitest run",
     "test:watch": "vitest --coverage.enabled=false",
-    "cf-typegen": "wrangler types"
+    "cf-typegen": "wrangler types",
+    "wasm": "node wasm/build.mjs",
+    "predeploy": "npm run wasm",
+    "pretypecheck": "npm run wasm",
+    "pretest": "npm run wasm"
   },
   "devDependencies": {
     "@cloudflare/vitest-pool-workers": "^0.5.41",

@@ -20,7 +20,8 @@ enum class GameKind(val displayName: String, val scoreIsPercent: Boolean) {
     idolQuiz("アイドル当てクイズ", false),
     songSingerQuiz("ソロ曲クイズ", false),
     colorMatch("カラーマッチ", true),
-    setlistQuiz("セトリ当て", false)
+    setlistQuiz("セトリ当て", false),
+    songGuess("曲当て", false)
 }
 
 /**

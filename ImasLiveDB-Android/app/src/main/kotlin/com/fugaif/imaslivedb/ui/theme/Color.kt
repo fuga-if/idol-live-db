@@ -364,6 +364,16 @@ object DS {
         val leadBar: Dp = 3.dp
         /** フォームの中に並べる小さなアイコン (P名刺の担当。iOS の size: 26)。 */
         val avatarSmall: Dp = 26.dp
+
+        /** 顔 (アイコン・ジャケ・ユニットとペアの顔) の段。ImasAvatar の段から選ぶ。 */
+        object Face {
+            /** 行の先頭・名札。`ImasRowDensity.REGULAR.avatarSize` と同じ。 */
+            val row: Dp = 40.dp
+            /** 表彰台の 2・3 位。 */
+            val podium: Dp = 52.dp
+            /** 表彰台の 1 位。詳細の頭のアイコンと同じ。 */
+            val podiumFirst: Dp = 72.dp
+        }
     }
 }
 

@@ -1,0 +1,228 @@
+// imas-live-web の Worker。**`/notes/*` だけ**を受け持ち (wrangler.jsonc の run_worker_first)、
+// それ以外はすべて静的アセットのまま (Worker は起動しない。docs/ARCHITECTURE-web.md §2 の例外)。
+//
+// ノートは利用者がいつでも書き足すので、日次ビルドで焼くと翌日まで出ない。そこで:
+//   1. 枠は Astro が焼いた `/notes-shell/` (ヘッダ・フッタ・CSS が他のページと同じ)
+//   2. 中身は API の WebReader (service binding。インターネットからは届かない口) から読む
+//   3. HTMLRewriter で <head> の値と main の中身を差し込む
+// 組んだ HTML はエッジに 60 秒置く (D1 を読むのは 1 URL につき 1 分に 1 回まで)。
+
+import { listPage, listQuery, notePage, writerPage, type NoteList, type Page, type RenderedNote, type Writer } from "./render";
+
+type Env = { ASSETS: Fetcher; API: Fetcher };
+
+const SITE_ORIGIN = "https://idollivedb.fugaapp.site";
+const API = "https://api.internal";
+const SHELL = "/notes-shell/";
+/** 本文に貼れる外の画像 (imas-article の IMAGE_HOSTS と同じ)。CSP の img-src に足す。 */
+const IMAGE_HOSTS = ["https://pbs.twimg.com", "https://i.imgur.com", "https://imgur.com"];
+const PLAYER_HOST = "https://embed.music.apple.com";
+const FALLBACK_CSP =
+  "default-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; img-src 'self' https://*.mzstatic.com; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; font-src 'self'; manifest-src 'self'";
+
+export default {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+    const url = new URL(request.url);
+    if (!url.pathname.startsWith("/notes")) return env.ASSETS.fetch(request);
+    if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method Not Allowed", { status: 405, headers: { Allow: "GET, HEAD" } });
+
+    if (url.pathname === "/notes/refs.json") return refsJson(url, env, ctx);
+    const img = noteImage(url.pathname);
+    if (img) return image(img, env);
+
+    const route = match(url.pathname);
+    if (route === "slash") return Response.redirect(`${url.origin}${url.pathname}/${url.search}`, 308);
+    if (!route) return notFound(env, 404);
+
+    const cache = (caches as unknown as CacheStorage).default;
+    const key = new Request(url.toString(), { method: "GET" });
+    const hit = await cache.match(key);
+    if (hit) return hit;
+
+    const res = await build(route, url, env);
+    if (res.status === 200) ctx.waitUntil(cache.put(key, res.clone()));
+    return res;
+  },
+};
+
+/** ノートに貼った画像 (/notes/img/<id>.<ext>)。中身と見せる条件は API (routes/note_images.ts)。 */
+export function noteImage(path: string): string | null {
+  const m = path.match(/^\/notes\/img\/([a-z0-9]{8,32}\.(?:jpg|png|webp|gif))$/);
+  return m ? m[1]! : null;
+}
+
+async function image(file: string, env: Env): Promise<Response> {
+  const res = await env.API.fetch(`${API}/note-images/${file}`);
+  if (!res.ok) return new Response("Not Found", { status: 404, headers: { "Cache-Control": "public, max-age=60" } });
+  const headers = new Headers();
+  for (const h of ["Content-Type", "Cache-Control", "X-Content-Type-Options", "Content-Security-Policy", "Cross-Origin-Resource-Policy"]) {
+    const v = res.headers.get(h);
+    if (v) headers.set(h, v);
+  }
+  return new Response(res.body, { status: 200, headers });
+}
+
+type Route = { kind: "list" } | { kind: "note"; id: string } | { kind: "writer"; publicId: string } | { kind: "handle"; handle: string };
+
+export function match(path: string): Route | "slash" | null {
+  if (path === "/notes" ) return "slash";
+  if (path === "/notes/") return { kind: "list" };
+  const h = path.match(/^\/notes\/@([a-z0-9_]{3,20})(\/?)$/);
+  if (h) return h[2] ? { kind: "handle", handle: h[1]! } : "slash";
+  const w = path.match(/^\/notes\/writers\/([a-z0-9]{1,20})(\/?)$/);
+  if (w) return w[2] ? { kind: "writer", publicId: w[1]! } : "slash";
+  const n = path.match(/^\/notes\/([a-z0-9]{1,20})(\/?)$/);
+  if (n && n[1] !== "writers") return n[2] ? { kind: "note", id: n[1]! } : "slash";
+  return null;
+}
+
+async function build(route: Route, url: URL, env: Env): Promise<Response> {
+  let page: Page;
+  try {
+    if (route.kind === "list") {
+      const q = listQuery(url);
+      const p = new URLSearchParams({ sort: q.sort, with: "show", limit: "20" });
+      if (q.kind) p.set("kind", q.kind);
+      if (q.before) p.set("before", q.before);
+      const r = await api<NoteList>(env, `/notes?${p}`);
+      if (typeof r === "number") return r === 404 ? notFound(env, 404) : unavailable(env);
+      page = listPage(r, q);
+    } else if (route.kind === "note") {
+      const r = await api<RenderedNote>(env, `/notes/${route.id}/rendered`);
+      if (typeof r === "number") return r === 404 || r === 410 ? notFound(env, r) : unavailable(env);
+      page = notePage(r, SITE_ORIGIN, new Date(), await links(env));
+    } else {
+      // @ID で来たら @ID で引く。手放された @ID は持ち主の今の @ID へ (伏せている 30 日のあいだだけ)。
+      // 公開 id の道で来た書き手に @ID があれば、@ID の道へ寄せる (URL を 1 つに)。
+      const r = await api<Writer | { movedTo: string }>(
+        env,
+        route.kind === "handle" ? `/writers/@${route.handle}?with=show` : `/writers/${route.publicId}?with=show`
+      );
+      if (typeof r === "number") return r === 404 ? notFound(env, 404) : unavailable(env);
+      if ("movedTo" in r) return redirectTo(url, r.movedTo);
+      if (route.kind === "writer" && r.writer.handle) return redirectTo(url, r.writer.handle);
+      page = writerPage(r);
+    }
+  } catch {
+    return unavailable(env);
+  }
+  return shell(env, page, 200, route.kind === "note" ? "article" : "website");
+}
+
+/**
+ * 「このタグ (曲・言葉…) が出てくるノート」。静的なページ (NoteRefs.astro) が開いたときに読む。
+ * 題・道・書いた人・頭の一文だけを返す。60 秒エッジに置く。
+ */
+async function refsJson(url: URL, env: Env, ctx: ExecutionContext): Promise<Response> {
+  const kind = url.searchParams.get("kind") ?? "";
+  const id = url.searchParams.get("id") ?? "";
+  const headers = { "Content-Type": "application/json; charset=utf-8", "X-Content-Type-Options": "nosniff" };
+  if (!/^[a-z_]{1,20}$/.test(kind) || !id || id.length > 200 || id.includes("/")) {
+    return new Response('{"items":[]}', { status: 400, headers: { ...headers, "Cache-Control": "no-store" } });
+  }
+  const cache = (caches as unknown as CacheStorage).default;
+  const key = new Request(`${url.origin}/notes/refs.json?${new URLSearchParams({ kind, id })}`, { method: "GET" });
+  const hit = await cache.match(key);
+  if (hit) return hit;
+  let r: NoteList | number;
+  try {
+    r = await api<NoteList>(env, `/notes/refs/${kind}/${encodeURIComponent(id)}?limit=5`);
+  } catch {
+    r = 503;
+  }
+  if (typeof r === "number") return new Response('{"items":[]}', { status: r === 400 ? 400 : 503, headers: { ...headers, "Cache-Control": "no-store" } });
+  const items = r.notes.map((n) => ({
+    title: n.title,
+    path: `/notes/${n.id}/`,
+    author: n.author.name,
+    preview: n.preview ? n.preview.slice(0, 80) : null,
+  }));
+  const res = new Response(JSON.stringify({ items }), { headers: { ...headers, "Cache-Control": "public, max-age=60" } });
+  ctx.waitUntil(cache.put(key, res.clone()));
+  return res;
+}
+
+/** タグ・言葉のページの行き先表 (ビルドが書き出す /notes-links.json)。isolate ごとに 1 度だけ読む。 */
+let linksCache: { at: number; map: Record<string, string> } | null = null;
+async function links(env: Env): Promise<Record<string, string>> {
+  if (linksCache && Date.now() - linksCache.at < 600_000) return linksCache.map;
+  try {
+    const res = await env.ASSETS.fetch(new Request(`${SITE_ORIGIN}/notes-links.json`));
+    const map = res.ok ? ((await res.json()) as Record<string, string>) : {};
+    linksCache = { at: Date.now(), map };
+    return map;
+  } catch {
+    return {};
+  }
+}
+
+/** 書き手の @ID の道へ 301。@ID の形のものだけ。 */
+function redirectTo(url: URL, handle: string): Response {
+  if (!/^[a-z0-9_]{3,20}$/.test(handle)) return new Response("Not Found", { status: 404 });
+  return new Response(null, { status: 301, headers: { Location: `${url.origin}/notes/@${handle}/`, "Cache-Control": "public, max-age=60" } });
+}
+
+async function api<T>(env: Env, path: string): Promise<T | number> {
+  const res = await env.API.fetch(`${API}${path}`);
+  if (!res.ok) return res.status;
+  return (await res.json()) as T;
+}
+
+/** 枠のページに head と main を差し込む。 */
+async function shell(env: Env, page: Page, status: number, ogType: "article" | "website"): Promise<Response> {
+  const base = await env.ASSETS.fetch(new Request(`${SITE_ORIGIN}${SHELL}`));
+  const { head } = page;
+  const canonical = `${SITE_ORIGIN}${head.canonical}`;
+  const set = (attr: string, value: string) => ({ element: (e: HTMLRewriterElement) => void e.setAttribute(attr, value) });
+  let rw = new HTMLRewriter()
+    .on("title", { element: (e) => void e.setInnerContent(head.title) })
+    .on('meta[name="description"]', set("content", head.description))
+    .on('meta[name="robots"]', set("content", head.robots))
+    .on('link[rel="canonical"]', set("href", canonical))
+    .on('meta[property="og:type"]', set("content", ogType))
+    .on('meta[property="og:title"]', set("content", head.title))
+    .on('meta[property="og:description"]', set("content", head.description))
+    .on('meta[property="og:url"]', set("content", canonical))
+    .on('meta[name="twitter:title"]', set("content", head.title))
+    .on('meta[name="twitter:description"]', set("content", head.description))
+    .on("[data-note-root]", { element: (e) => void e.setInnerContent(page.main, { html: true }) });
+  // ノートのページだけは、サイトの紙とチケットの質感から離れた静かな地 (notes.css の body[data-page="notes"])。
+  rw = rw.on("body", set("data-page", "notes"));
+  if (page.theme) rw = rw.on("body", set("data-theme", page.theme));
+  if (head.jsonLd) {
+    const json = JSON.stringify(head.jsonLd).replace(/</g, "\\u003c");
+    rw = rw.on("head", { element: (e) => void e.append(`<script type="application/ld+json">${json}</script>`, { html: true }) });
+  }
+  const headers = new Headers({
+    "Content-Type": "text/html; charset=utf-8",
+    "Content-Security-Policy": csp(base.headers.get("Content-Security-Policy")),
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "Cache-Control": status === 200 ? "public, max-age=60" : "no-store",
+  });
+  return rw.transform(new Response(base.body, { status, headers }));
+}
+
+/** 静的ページと同じ CSP に、本文の外の画像と試聴のプレイヤーだけを足す。 */
+export function csp(fromAssets: string | null): string {
+  const base = fromAssets || FALLBACK_CSP;
+  // 楽曲の札の試聴は Apple Music 公式の埋め込みプレイヤー (押したときだけ開く iframe)。
+  return `${base.replace(/img-src ([^;]*)/, (_, v: string) => `img-src ${v} ${IMAGE_HOSTS.join(" ")}`)}; frame-src ${PLAYER_HOST}`;
+}
+
+async function notFound(env: Env, status: number): Promise<Response> {
+  const page = await env.ASSETS.fetch(new Request(`${SITE_ORIGIN}/404.html`));
+  return new Response(page.body, { status, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+}
+
+function unavailable(env: Env): Promise<Response> {
+  return shell(
+    env,
+    {
+      head: { title: "ノート | アイドルライブDB", description: "", canonical: "/notes/", robots: "noindex,follow" },
+      main: `<div class="note-empty"><p>ノートを読み込めませんでした。</p><p class="u-muted">少し時間をおいて開き直してください。</p></div>`,
+    },
+    503,
+    "website"
+  );
+}

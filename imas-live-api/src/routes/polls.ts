@@ -10,10 +10,74 @@ import { getAuthUser } from "../auth";
 import { checkRateLimit, peekRateLimit, VOTE_LIMIT } from "../rate_limit";
 import { upsertUser, checkIsAdmin } from "../users";
 import {
-  parsePositiveInt, parseScopeIds, validateScopeIdsAgainstTable,
+  parsePositiveInt, parseScopeIds, validateOpaqueKey, validateScopeIdsAgainstTable,
 } from "../validation";
+import { AGES, CAREERS, GENDERS, readPollSegments } from "../poll_segments";
 import type { RouteContext } from "./context";
 import { decodePathParam, readJsonBody, requireActiveUser, requireOpaqueKey } from "./guards";
+
+/** 古いアプリが読める種類。kinds=v2 が無い呼び出しにはこれだけ返す (docs/POLLS-V2.md §3.2)。 */
+const LEGACY_KINDS_SQL = "p.target_type IN ('song','idol','unit') AND p.hide_interim = 0";
+const LEGACY_TYPES = ["song", "idol", "unit"];
+const TARGET_TYPES = ["song", "idol", "unit", "pair", "event", "show", "performance"];
+const SUBJECT_TYPES = ["idol", "unit", "song", "event", "show"];
+
+/**
+ * お題のカテゴリ (migration 0058)。アイドル系 (idol / unit / pair) と曲系 (それ以外) で別の組。
+ * 並びと名前の正本は imas-core domain/poll_category.rs。ここは値の検証だけ。
+ */
+export const IDOL_POLL_CATEGORIES = ["looks", "character", "relation", "together", "talent", "oshi", "neta"];
+export const SONG_POLL_CATEGORIES = ["season", "mood", "feel", "craft", "live", "cover", "favorite"];
+export function pollCategoriesFor(targetType: string): string[] {
+  return ["idol", "unit", "pair"].includes(targetType) ? IDOL_POLL_CATEGORIES : SONG_POLL_CATEGORIES;
+}
+const ALL_POLL_CATEGORIES = [...IDOL_POLL_CATEGORIES, ...SONG_POLL_CATEGORIES];
+
+/** 開催中か (締切前か)。epoch 秒を受ける。 */
+function isOpen(status: string, endsAtEpoch: number): boolean {
+  return status === "active" && endsAtEpoch * 1000 > Date.now();
+}
+
+/** 投票の attrs を検証して票の行に写す 4 列にする。不正なら文字列 (エラー文) を返す。 */
+function parseVoteAttrs(raw: unknown):
+  | { gender: string | null; age: string | null; career: string | null; brands: string | null }
+  | string {
+  const out = { gender: null as string | null, age: null as string | null, career: null as string | null, brands: null as string | null };
+  if (raw === undefined || raw === null) return out;
+  if (typeof raw !== "object" || Array.isArray(raw)) return "attrs must be an object";
+  const a = raw as Record<string, unknown>;
+  for (const [key, allowed] of [["gender", GENDERS], ["age", AGES], ["career", CAREERS]] as const) {
+    const v = a[key];
+    if (v === undefined || v === null) continue;
+    if (typeof v !== "string" || !(allowed as readonly string[]).includes(v)) return `attrs.${key} is invalid`;
+    out[key] = v;
+  }
+  const b = a.brands;
+  if (b !== undefined && b !== null) {
+    if (!Array.isArray(b) || b.length > 16 || b.some((x) => typeof x !== "string" || x.length < 1 || x.length > 32)) {
+      return "attrs.brands is invalid";
+    }
+    const uniq = [...new Set(b as string[])];
+    out.brands = uniq.length > 0 ? JSON.stringify(uniq) : null;
+  }
+  return out;
+}
+
+/** 候補 id の形を種類ごとに確かめる。不正なら文字列 (エラー文) を返す。 */
+function checkEntityShape(targetType: string, id: string): string | null {
+  if (targetType === "pair") {
+    const parts = id.split("|");
+    if (parts.length !== 2 || parts[0] === "" || parts[1] === "" || parts[0] === parts[1] || !(parts[0] < parts[1])) {
+      return "entity_id must be 'a|b' with a < b for pair polls";
+    }
+  } else if (targetType === "performance") {
+    const parts = id.split("|");
+    if (parts.length !== 2 || parts[0] === "" || parts[1] === "") {
+      return "entity_id must be 'show_id|song_id' for performance polls";
+    }
+  }
+  return null;
+}
 
 /**
  * /polls/* を処理する。
@@ -51,14 +115,16 @@ export async function handlePolls(ctx: RouteContext): Promise<Response | null> {
     //   (一覧を開くたびに呼ばれるため。件数は最大 30 秒遅れる)。
     // ----------------------------------------------------------------
     if (path === "/polls/counts" && request.method === "GET") {
-      const countsKey = new Request(`${url.origin}/__cache/polls-counts`);
+      // 旧アプリ (kinds=v2 なし) には一覧と同じく旧 3 種だけを数える。
+      const countsV2 = url.searchParams.get("kinds") === "v2";
+      const countsKey = new Request(`${url.origin}/__cache/polls-counts?kinds=${countsV2 ? "v2" : "legacy"}`);
       const cachedCounts = await caches.default.match(countsKey);
       if (cachedCounts) return json(await cachedCounts.json());
       const r = await env.DB.prepare(`
         SELECT SUM(CASE WHEN ends_at > datetime('now') THEN 1 ELSE 0 END) AS active,
                SUM(CASE WHEN ends_at <= datetime('now') THEN 1 ELSE 0 END) AS past
-          FROM polls
-         WHERE status = 'active'
+          FROM polls p
+         WHERE status = 'active' ${countsV2 ? "" : `AND ${LEGACY_KINDS_SQL}`}
       `).first<any>();
       const counts = { active: r?.active ?? 0, past: r?.past ?? 0 };
       const put = caches.default.put(countsKey, json(counts, 200, { "Cache-Control": "public, max-age=30" }));
@@ -99,48 +165,62 @@ export async function handlePolls(ctx: RouteContext): Promise<Response | null> {
       const offset = parsePositiveInt(url.searchParams.get("offset"), 0, Number.MAX_SAFE_INTEGER);
 
       const isActive = statusParam !== "past";
+      const v2 = url.searchParams.get("kinds") === "v2";
       const sort = parsePollListSort(url.searchParams.get("sort"), url.searchParams.get("order"), isActive);
+      // category = そのカテゴリのお題だけ。知らない値は 400 (SQL には決まった値だけを埋める)。
+      const categoryParam = url.searchParams.get("category");
+      if (categoryParam != null && !ALL_POLL_CATEGORIES.includes(categoryParam)) {
+        return error("unknown category", 400);
+      }
 
       // 誰が見ても同じ部分 (お題・票数・1 位) は Worker の Cache API に 30 秒置いて使い回し、
       // 人ごとの部分 (自分の票数・自分のお題か) だけを毎回足す。応答の形は変えない。
       // 票数は最大 30 秒遅れる。キーは認証を含まないので、人ごとの値を shared に入れないこと。
+      // kinds (旧アプリ向けの絞り込みか) もキーに入れる。
       const sharedKey = new Request(
         `${url.origin}/__cache/polls-list?status=${isActive ? "active" : "past"}` +
           `&month=${monthMatch ? monthParam : ""}&sort=${sort.key}&order=${sort.ascending ? "asc" : "desc"}` +
-          `&limit=${limit}&offset=${offset}`
+          `&limit=${limit}&offset=${offset}&kinds=${v2 ? "v2" : "legacy"}&category=${categoryParam ?? ""}`
       );
-      let shared: any[];
-      const cached = await caches.default.match(sharedKey);
-      if (cached) {
-        shared = await cached.json();
-      } else {
-        shared = await fetchPollListShared(env.DB, isActive, monthMatch ? monthParam! : null, sort, limit, offset);
-        const put = caches.default.put(sharedKey, json(shared, 200, { "Cache-Control": "public, max-age=30" }));
-        if (ctx.waitUntil) ctx.waitUntil(put);
-        else await put;
-      }
-
-      // 自分の票数: ページのお題だけを (poll_id, user_id) の索引で数える。未ログインは 0。
-      const myVotes = new Map<string, number>();
-      if (uid !== "" && shared.length > 0) {
-        const ids = shared.map((r) => r.id);
-        const { results: mine } = await env.DB.prepare(
-          `SELECT poll_id, COUNT(*) AS c FROM poll_votes
-            WHERE user_id = ? AND poll_id IN (${ids.map(() => "?").join(",")})
-            GROUP BY poll_id`
-        ).bind(uid, ...ids).all<any>();
-        for (const m of mine) myVotes.set(m.poll_id, m.c);
-      }
-
-      // この応答は Cache-Control を付けない (エッジの共有キャッシュに載らない) ので、人ごとの値を入れてよい。
-      return json(
-        shared.map((r) => ({
-          ...r,
-          // 呼び出した人のお題か (削除の導線を出す判定)。アプリはこれに移り、created_by は後で消す。
-          is_own_poll: uid !== "" && r.created_by === uid,
-          my_vote_count: myVotes.get(r.id) ?? 0,
-        }))
+      const shared = await cachedShared(ctx, sharedKey, () =>
+        fetchPollListShared(env.DB, isActive, monthMatch ? monthParam! : null, sort, limit, offset, v2, categoryParam)
       );
+      return json(await personalizePollRows(env.DB, shared, uid));
+    }
+
+    // ----------------------------------------------------------------
+    // GET /polls/subjects?keys=idol:ID,unit:ID&status=active|all&kinds=v2 — 主役で引く (auth任意)
+    //   ※ /polls/:id より前に置く。形は一覧の行と同じ (自分の票数入り)
+    // ----------------------------------------------------------------
+    if (path === "/polls/subjects" && request.method === "GET") {
+      const authUser = await getAuthUser(request, env);
+      const uid = authUser?.uid ?? "";
+      const statusParam = url.searchParams.get("status") ?? "active";
+      if (statusParam !== "active" && statusParam !== "all") return error("status must be 'active' or 'all'", 400);
+      const rawKeys = (url.searchParams.get("keys") ?? "").split(",").filter((k) => k !== "");
+      if (rawKeys.length === 0) return error("keys is required", 400);
+      if (rawKeys.length > 20) return error("keys must be 20 or fewer", 400);
+      const pairs: Array<[string, string]> = [];
+      for (const k of rawKeys) {
+        const i = k.indexOf(":");
+        const type = i < 0 ? "" : k.slice(0, i);
+        const id = i < 0 ? "" : k.slice(i + 1);
+        if (!SUBJECT_TYPES.includes(type) || validateOpaqueKey(id, "id") !== null) {
+          return error("keys must be 'type:id' with type idol, unit, song, event or show", 400);
+        }
+        pairs.push([type, id]);
+      }
+      // キーを並べ替えて正規化 (同じ集合なら同じキャッシュ)。
+      const normalized = [...new Set(pairs.map(([t, i]) => `${t}:${i}`))].sort();
+      const v2 = url.searchParams.get("kinds") === "v2";
+      const sharedKey = new Request(
+        `${url.origin}/__cache/polls-subjects?keys=${encodeURIComponent(normalized.join(","))}` +
+          `&status=${statusParam}&kinds=${v2 ? "v2" : "legacy"}`
+      );
+      const shared = await cachedShared(ctx, sharedKey, () =>
+        fetchPollSubjectsShared(env.DB, normalized.map((k) => [k.slice(0, k.indexOf(":")), k.slice(k.indexOf(":") + 1)]), statusParam === "all", v2)
+      );
+      return json(await personalizePollRows(env.DB, shared, uid));
     }
 
     // ----------------------------------------------------------------
@@ -148,6 +228,8 @@ export async function handlePolls(ctx: RouteContext): Promise<Response | null> {
     //   ※ /polls/:id より前に置く (results が :id に食われないように)
     // ----------------------------------------------------------------
     if (path === "/polls/results" && request.method === "GET") {
+      // kinds=v2 が無ければ旧 3 種だけ (URL が違えば共有キャッシュも別になる)。
+      const legacyOnly = url.searchParams.get("kinds") !== "v2" ? `AND ${LEGACY_KINDS_SQL}` : "";
       const { results } = await env.DB.prepare(
         `SELECT poll_id, title, target_type, ends_at, entity_id, vote_count
            FROM (
@@ -160,6 +242,7 @@ export async function handlePolls(ctx: RouteContext): Promise<Response | null> {
               WHERE p.status = 'active'
                 AND p.ends_at < datetime('now')
                 AND pe.vote_count > 0
+                ${legacyOnly}
            )
           WHERE rnk = 1
           ORDER BY ends_at DESC
@@ -187,6 +270,7 @@ export async function handlePolls(ctx: RouteContext): Promise<Response | null> {
       // 1 回あたり 3,954 行 (poll_entries ほぼ全件) を読んでいた。
       // RANK() は「自分より票が多いエントリ数 + 1」と等価なので、
       // 対象お題ごとの数え上げに置き換えても同点の扱いを含めて結果は変わらない。
+      const legacyOnly = url.searchParams.get("kinds") !== "v2" ? `AND ${LEGACY_KINDS_SQL}` : "";
       const { results } = await env.DB.prepare(
         `SELECT poll_id, title, target_type, ends_at, vote_count, rnk
            FROM (
@@ -203,6 +287,7 @@ export async function handlePolls(ctx: RouteContext): Promise<Response | null> {
                 AND pe.vote_count > 0
                 AND p.status = 'active'
                 AND p.ends_at < datetime('now')
+                ${legacyOnly}
            )
           WHERE rnk <= 3
           ORDER BY rnk ASC, ends_at DESC
@@ -234,6 +319,10 @@ export async function handlePolls(ctx: RouteContext): Promise<Response | null> {
           p.candidate_scope,
           p.scope_brand_ids,
           p.scope_entity_ids,
+          p.subject_type,
+          p.subject_id,
+          p.hide_interim,
+          p.category,
           COALESCE(SUM(pe.vote_count), 0) AS total_votes,
           COUNT(pe.entity_id) AS entry_count
         FROM polls p
@@ -245,6 +334,16 @@ export async function handlePolls(ctx: RouteContext): Promise<Response | null> {
         .first<any>();
 
       if (!poll) return error("Poll not found", 404);
+      // 通報で隠したお題は、立てた本人と運営にだけ見せる (ほかの人には無いのと同じ)。
+      if (poll.status === "hidden" && (uid === "" || (poll.created_by !== uid && !(await checkIsAdmin(env, uid))))) {
+        return error("Poll not found", 404);
+      }
+
+      // kinds=v2 が無い (旧アプリ) には、新しい 4 種と開催中で伏せたお題は見せない。
+      const votesHidden = poll.hide_interim === 1 && isOpen(poll.status, poll.ends_at);
+      if (url.searchParams.get("kinds") !== "v2" && (!LEGACY_TYPES.includes(poll.target_type) || votesHidden)) {
+        return error("Poll not found", 404);
+      }
 
       const scopeBrandIds = parseScopeIds(poll.scope_brand_ids);
       const scopeEntityIds = parseScopeIds(poll.scope_entity_ids);
@@ -276,12 +375,25 @@ export async function handlePolls(ctx: RouteContext): Promise<Response | null> {
       }
 
       const myVoteRow = await env.DB.prepare(
-        "SELECT COUNT(*) AS c FROM poll_votes WHERE poll_id = ? AND user_id = ?"
+        `SELECT (SELECT COUNT(*) FROM poll_votes WHERE poll_id = ?1 AND user_id = ?2) AS c,
+                EXISTS (SELECT 1 FROM poll_reports WHERE poll_id = ?1 AND reporter_id = ?2) AS reported`
       )
         .bind(pollId, uid)
-        .first<{ c: number }>();
+        .first<{ c: number; reported: number }>();
+
+      // 順位を伏せたお題は、締切まで票数と順位を出さない (全部 0 票・entity_id の昇順)。
+      if (votesHidden) {
+        // manual は指定候補だけ、それ以外は自分が入れた候補だけ (他人の候補の有無も漏らさない)。
+        const manual = (poll.candidate_scope ?? "all") === "manual" && scopeEntityIds && scopeEntityIds.length > 0;
+        const allowed = manual ? new Set(scopeEntityIds) : null;
+        resultEntries = resultEntries
+          .filter((e: any) => (allowed ? allowed.has(e.entity_id) : e.has_user_voted === 1))
+          .map((e: any) => ({ ...e, vote_count: 0 }))
+          .sort((x: any, y: any) => (x.entity_id < y.entity_id ? -1 : x.entity_id > y.entity_id ? 1 : 0));
+      }
 
       return json({
+        ...(votesHidden ? { votes_hidden: true } : {}),
         poll: {
           id: poll.id,
           title: poll.title,
@@ -289,14 +401,20 @@ export async function handlePolls(ctx: RouteContext): Promise<Response | null> {
           target_type: poll.target_type,
           created_by: poll.created_by,
           is_own_poll: uid !== "" && poll.created_by === uid,
+          // 自分が通報したお題か (通報の印を「通報済み」にする)。
+          reported_by_me: myVoteRow?.reported === 1,
           created_at: poll.created_at,
           ends_at: poll.ends_at,
           status: poll.status,
           candidate_scope: poll.candidate_scope ?? "all",
           scope_brand_ids: scopeBrandIds,
           scope_entity_ids: scopeEntityIds,
+          subject_type: poll.subject_type ?? null,
+          subject_id: poll.subject_id ?? null,
+          hide_interim: poll.hide_interim === 1,
+          category: poll.category ?? null,
           total_votes: poll.total_votes,
-          entry_count: poll.entry_count,
+          entry_count: votesHidden ? null : poll.entry_count,
         },
         entries: resultEntries.map((e: any) => ({
           entity_id: e.entity_id,
@@ -341,8 +459,32 @@ export async function handlePolls(ctx: RouteContext): Promise<Response | null> {
           return error("description must be 280 characters or less");
         }
       }
-      if (!target_type || (target_type !== "song" && target_type !== "idol" && target_type !== "unit")) {
-        return error("target_type must be 'song', 'idol', or 'unit'");
+      if (!target_type || typeof target_type !== "string" || !TARGET_TYPES.includes(target_type)) {
+        return error("target_type must be 'song', 'idol', 'unit', 'pair', 'event', 'show', or 'performance'");
+      }
+      const { subject_type, subject_id, hide_interim } = body as {
+        subject_type?: unknown; subject_id?: unknown; hide_interim?: unknown;
+      };
+      const hasSubjectType = subject_type !== undefined && subject_type !== null;
+      const hasSubjectId = subject_id !== undefined && subject_id !== null;
+      if (hasSubjectType !== hasSubjectId) {
+        return error("subject_type and subject_id must be given together");
+      }
+      if (hasSubjectType) {
+        if (typeof subject_type !== "string" || !SUBJECT_TYPES.includes(subject_type)) {
+          return error("subject_type must be 'idol', 'unit', 'song', 'event', or 'show'");
+        }
+        const subjectIdError = validateOpaqueKey(subject_id, "subject_id");
+        if (subjectIdError) return error(subjectIdError);
+      }
+      if (hide_interim !== undefined && hide_interim !== null && typeof hide_interim !== "boolean") {
+        return error("hide_interim must be a boolean");
+      }
+      // カテゴリ。新しいアプリは必ず送る (作る画面で必須)。送らない旧アプリのお題は NULL (未分類) で受ける。
+      const { category } = body as { category?: unknown };
+      const hasCategory = category !== undefined && category !== null;
+      if (hasCategory && (typeof category !== "string" || !pollCategoriesFor(target_type).includes(category))) {
+        return error(`category must be one of: ${pollCategoriesFor(target_type).join(", ")}`);
       }
       if (candidateScope !== "all" && candidateScope !== "brand" && candidateScope !== "manual") {
         return error("candidate_scope must be 'all', 'brand', or 'manual'");
@@ -362,12 +504,17 @@ export async function handlePolls(ctx: RouteContext): Promise<Response | null> {
         // 実在チェックは行わない (バンドル master.sqlite と server D1 の同期ラグで
         // クライアントに存在する曲が server 側に未投入のケースがある)
         const result = await validateScopeIdsAgainstTable(env.DB, scopeEntityIdsInput, {
-          minLen: 2, maxLen: 500, maxEntryLen: 64,
+          minLen: 2, maxLen: 500, maxEntryLen: 200,
           allowDuplicates: false, table: null,
           fieldName: "scope_entity_ids",
         });
         if ("error" in result) return error(result.error);
         scopeEntityIdsStored = result.json;
+        // pair / performance の指定候補にも、投票と同じ形の検証をかける。
+        for (const id of parseScopeIds(result.json) ?? []) {
+          const shapeError = checkEntityShape(target_type, id);
+          if (shapeError) return error(`scope_entity_ids: ${shapeError}`);
+        }
       }
 
       const daysNum = typeof days === "number" ? Math.min(Math.max(1, Math.floor(days)), 30) : 14;
@@ -378,8 +525,9 @@ export async function handlePolls(ctx: RouteContext): Promise<Response | null> {
 
       await env.DB.prepare(
         `INSERT INTO polls (id, title, description, target_type, created_by, ends_at,
-                            candidate_scope, scope_brand_ids, scope_entity_ids)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+                            candidate_scope, scope_brand_ids, scope_entity_ids,
+                            subject_type, subject_id, hide_interim, category)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
       )
         .bind(
           pollId,
@@ -390,7 +538,11 @@ export async function handlePolls(ctx: RouteContext): Promise<Response | null> {
           endsAtStr,
           candidateScope,
           scopeBrandIdsStored,
-          scopeEntityIdsStored
+          scopeEntityIdsStored,
+          hasSubjectType ? subject_type : null,
+          hasSubjectType ? subject_id : null,
+          hide_interim === true ? 1 : 0,
+          hasCategory ? category : null
         )
         .run();
 
@@ -398,7 +550,8 @@ export async function handlePolls(ctx: RouteContext): Promise<Response | null> {
         `SELECT id, title, description, target_type, created_by,
                 CAST(strftime('%s', created_at) AS INTEGER) AS created_at,
                 CAST(strftime('%s', ends_at) AS INTEGER) AS ends_at,
-                status, candidate_scope, scope_brand_ids, scope_entity_ids
+                status, candidate_scope, scope_brand_ids, scope_entity_ids,
+                subject_type, subject_id, hide_interim, category
          FROM polls WHERE id = ?`
       )
         .bind(pollId)
@@ -418,6 +571,10 @@ export async function handlePolls(ctx: RouteContext): Promise<Response | null> {
           candidate_scope: created.candidate_scope ?? "all",
           scope_brand_ids: parseScopeIds(created.scope_brand_ids),
           scope_entity_ids: parseScopeIds(created.scope_entity_ids),
+          subject_type: created.subject_type ?? null,
+          subject_id: created.subject_id ?? null,
+          hide_interim: created.hide_interim === 1,
+          category: created.category ?? null,
           total_votes: 0,
           entry_count: 0,
         },
@@ -442,13 +599,24 @@ export async function handlePolls(ctx: RouteContext): Promise<Response | null> {
       if (body instanceof Response) return body;
       const entity_id = requireOpaqueKey(ctx, body.entity_id, "entity_id");
       if (entity_id instanceof Response) return entity_id;
+      const attrs = parseVoteAttrs(body.attrs);
+      if (typeof attrs === "string") return error(attrs, 400);
 
       const inactive = await requireActiveUser(ctx, user);
       if (inactive) return inactive;
 
+      // 担当ブランドは brands にあるものだけ (読み 1 回)。
+      if (attrs.brands) {
+        const ids = JSON.parse(attrs.brands) as string[];
+        const { results: known } = await env.DB.prepare(
+          `SELECT id FROM brands WHERE id IN (${ids.map(() => "?").join(",")})`
+        ).bind(...ids).all<{ id: string }>();
+        if ((known ?? []).length !== ids.length) return error("attrs.brands contains unknown id", 400);
+      }
+
       // poll 存在確認 + active チェック
       const poll = await env.DB.prepare(
-        "SELECT id, status, ends_at, target_type, candidate_scope, scope_brand_ids, scope_entity_ids FROM polls WHERE id = ?"
+        "SELECT id, status, ends_at, target_type, hide_interim, candidate_scope, scope_brand_ids, scope_entity_ids FROM polls WHERE id = ?"
       )
         .bind(pollId)
         .first<{
@@ -456,6 +624,7 @@ export async function handlePolls(ctx: RouteContext): Promise<Response | null> {
           status: string;
           ends_at: string;
           target_type: string;
+          hide_interim: number;
           candidate_scope: string | null;
           scope_brand_ids: string | null;
           scope_entity_ids: string | null;
@@ -471,6 +640,10 @@ export async function handlePolls(ctx: RouteContext): Promise<Response | null> {
         return error("Poll has ended", 409);
       }
 
+      // 種類ごとの候補 id の形 (pair は a|b で a < b、performance は show_id|song_id)
+      const shapeError = checkEntityShape(poll.target_type, entity_id);
+      if (shapeError) return error(shapeError, 400);
+
       // candidate_scope による entity_id 妥当性チェック
       // - manual: scope_entity_ids 配列との照合 (サーバ自己完結)
       // - brand : クライアントの picker UI 側で brand 内に絞り込むので、サーバでは検証しない。
@@ -485,6 +658,9 @@ export async function handlePolls(ctx: RouteContext): Promise<Response | null> {
           return error("entity_id is not in poll candidates", 422);
         }
       }
+
+      // 順位を伏せたお題 (ここまで来れば開催中) は、応答の票数も 0 にする。
+      const shown = (n: number) => (poll.hide_interim === 1 ? 0 : n);
 
       // 3票上限チェック
       const myVoteRow = await env.DB.prepare(
@@ -509,7 +685,7 @@ export async function handlePolls(ctx: RouteContext): Promise<Response | null> {
         )
           .bind(pollId, entity_id)
           .first<{ vote_count: number }>();
-        return json({ entity_id, vote_count: entry?.vote_count ?? 0, my_vote_count: myVoteCount }, 200);
+        return json({ entity_id, vote_count: shown(entry?.vote_count ?? 0), my_vote_count: myVoteCount }, 200);
       }
 
       await upsertUser(env, user.uid);
@@ -526,9 +702,10 @@ export async function handlePolls(ctx: RouteContext): Promise<Response | null> {
       // 同時の投票で票を取りこぼさず、同じ候補への同時の再送で二重に数えない。
       const [inserted] = await env.DB.batch([
         env.DB.prepare(
-          `INSERT OR IGNORE INTO poll_votes (poll_id, entity_id, user_id, voted_at)
-           VALUES (?, ?, ?, datetime('now'))`
-        ).bind(pollId, entity_id, user.uid),
+          `INSERT OR IGNORE INTO poll_votes (poll_id, entity_id, user_id, voted_at,
+                                             voter_gender, voter_age, voter_career, voter_brands)
+           VALUES (?, ?, ?, datetime('now'), ?, ?, ?, ?)`
+        ).bind(pollId, entity_id, user.uid, attrs.gender, attrs.age, attrs.career, attrs.brands),
         env.DB.prepare(
           `INSERT INTO poll_entries (poll_id, entity_id, vote_count, first_voted_by, first_voted_at)
            SELECT ?, ?, 1, ?, datetime('now') WHERE changes() > 0
@@ -542,10 +719,10 @@ export async function handlePolls(ctx: RouteContext): Promise<Response | null> {
         )
           .bind(pollId, entity_id)
           .first<{ vote_count: number }>();
-        return json({ entity_id, vote_count: current?.vote_count ?? 0, my_vote_count: myVoteCount + 1 }, 200);
+        return json({ entity_id, vote_count: shown(current?.vote_count ?? 0), my_vote_count: myVoteCount + 1 }, 200);
       }
 
-      return json({ entity_id, vote_count: (entry?.vote_count ?? 0) + 1, my_vote_count: myVoteCount + 1 }, 201);
+      return json({ entity_id, vote_count: shown((entry?.vote_count ?? 0) + 1), my_vote_count: myVoteCount + 1 }, 201);
     }
 
     // ----------------------------------------------------------------
@@ -560,18 +737,25 @@ export async function handlePolls(ctx: RouteContext): Promise<Response | null> {
       const user = await getAuthUser(request, env);
       if (!user) return error("Unauthorized", 401);
 
+      // 締切後は取り消せない (結果と区分の集計が動かないように)。お題の締切と自分の票を 1 文で読む。
       const vote = await env.DB.prepare(
-        "SELECT 1 FROM poll_votes WHERE poll_id = ? AND entity_id = ? AND user_id = ?"
+        `SELECT CAST(strftime('%s', p.ends_at) AS INTEGER) AS ends_at, p.hide_interim,
+                (SELECT 1 FROM poll_votes WHERE poll_id = p.id AND entity_id = ? AND user_id = ?) AS voted
+           FROM polls p WHERE p.id = ?`
       )
-        .bind(pollId, entityId, user.uid)
-        .first();
+        .bind(entityId, user.uid, pollId)
+        .first<{ ends_at: number; hide_interim: number; voted: number | null }>();
+      if (!vote) return error("Poll not found", 404);
+      if (vote.ends_at * 1000 <= Date.now()) return error("Poll has ended", 409);
 
-      if (!vote) {
-        const entry = await env.DB.prepare(
-          "SELECT vote_count FROM poll_entries WHERE poll_id = ? AND entity_id = ?"
-        )
-          .bind(pollId, entityId)
-          .first<{ vote_count: number }>();
+      const hiddenVotes = vote.hide_interim === 1;
+      if (!vote.voted) {
+        // 順位を伏せたお題では票数を読まない (0 を返す)。
+        const entry = hiddenVotes
+          ? null
+          : await env.DB.prepare("SELECT vote_count FROM poll_entries WHERE poll_id = ? AND entity_id = ?")
+              .bind(pollId, entityId)
+              .first<{ vote_count: number }>();
         const myVoteRow = await env.DB.prepare(
           "SELECT COUNT(*) AS c FROM poll_votes WHERE poll_id = ? AND user_id = ?"
         )
@@ -612,7 +796,33 @@ export async function handlePolls(ctx: RouteContext): Promise<Response | null> {
         ).bind(pollId, user.uid),
       ]);
 
-      return json({ entity_id: entityId, vote_count: Math.max(0, newCount), my_vote_count: mine.results[0]?.c ?? 0 });
+      return json({ entity_id: entityId, vote_count: hiddenVotes ? 0 : Math.max(0, newCount), my_vote_count: mine.results[0]?.c ?? 0 });
+    }
+
+    // ----------------------------------------------------------------
+    // GET /polls/:id/segments — 投票者の属性ごとの結果 (締切後だけ。docs/POLLS-V2.md §3.4)
+    // ----------------------------------------------------------------
+    const pollSegmentsMatch = path.match(/^\/polls\/([^/]+)\/segments$/);
+    if (pollSegmentsMatch && request.method === "GET") {
+      const pollId = decodePathParam(ctx, pollSegmentsMatch[1], "poll_id");
+      if (pollId instanceof Response) return pollId;
+      const poll = await env.DB.prepare(
+        "SELECT status, CAST(strftime('%s', ends_at) AS INTEGER) AS ends_at FROM polls WHERE id = ?"
+      )
+        .bind(pollId)
+        .first<{ status: string; ends_at: number }>();
+      if (!poll || poll.status === "removed" || poll.status === "hidden") return error("Poll not found", 404);
+      if (isOpen(poll.status, poll.ends_at)) return error("Poll is still open", 409);
+      // 締切後は動かないので 1 時間 Cache API に置く (キーは URL のクエリを含まない)。
+      const key = new Request(`${url.origin}/__cache/polls-segments?poll=${encodeURIComponent(pollId)}`);
+      const hit = await caches.default.match(key);
+      const body = hit ? await hit.json() : await readPollSegments(env.DB, pollId);
+      if (!hit) {
+        const put = caches.default.put(key, json(body, 200, { "Cache-Control": "public, max-age=3600" }));
+        if (ctx.waitUntil) ctx.waitUntil(put);
+        else await put;
+      }
+      return json(body, 200, { "Cache-Control": "public, max-age=3600" });
     }
 
     // ----------------------------------------------------------------
@@ -646,6 +856,55 @@ export async function handlePolls(ctx: RouteContext): Promise<Response | null> {
     }
 
   return null;
+}
+
+/** Cache API に 30 秒置く共有部分の取得。人ごとの値を入れないこと。 */
+async function cachedShared(ctx: RouteContext, key: Request, fetcher: () => Promise<any[]>): Promise<any[]> {
+  const cached = await caches.default.match(key);
+  if (cached) return cached.json();
+  const shared = await fetcher();
+  const put = caches.default.put(key, ctx.json(shared, 200, { "Cache-Control": "public, max-age=30" }));
+  if (ctx.waitUntil) ctx.waitUntil(put);
+  else await put;
+  return shared;
+}
+
+/** 共有部分に人ごとの値 (自分の票数・自分のお題か) を足し、伏せるお題の 1 位を消す。 */
+async function personalizePollRows(db: D1Database, shared: any[], uid: string): Promise<any[]> {
+  // 自分の票数: ページのお題だけを (poll_id, user_id) の索引で数える。未ログインは 0。
+  const myVotes = new Map<string, number>();
+  const reported = new Set<string>();
+  if (uid !== "" && shared.length > 0) {
+    const ids = shared.map((r) => r.id);
+    // 番号つきで同じ値を 2 か所で使う (無番号の ? は続きの番号になる)。
+    const marks = ids.map((_, i) => `?${i + 2}`).join(",");
+    // 自分の票数と、自分が通報したお題 (アプリは一覧から外して出す。ページの数は変えない)。
+    const { results: mine } = await db.prepare(
+      `SELECT poll_id, COUNT(*) AS c, 0 AS reported FROM poll_votes
+        WHERE user_id = ?1 AND poll_id IN (${marks})
+        GROUP BY poll_id
+       UNION ALL
+       SELECT poll_id, 0 AS c, 1 AS reported FROM poll_reports
+        WHERE reporter_id = ?1 AND poll_id IN (${marks})`
+    ).bind(uid, ...ids).all<any>();
+    for (const m of mine) {
+      if (m.reported === 1) reported.add(m.poll_id);
+      else myVotes.set(m.poll_id, m.c);
+    }
+  }
+  // この応答は Cache-Control を付けない (エッジの共有キャッシュに載らない) ので、人ごとの値を入れてよい。
+  return shared.map((r) => {
+    const hidden = r.hide_interim === true && isOpen(r.status, r.ends_at);
+    return {
+      ...r,
+      // 呼び出した人のお題か (削除の導線を出す判定)。アプリはこれに移り、created_by は後で消す。
+      is_own_poll: uid !== "" && r.created_by === uid,
+      my_vote_count: myVotes.get(r.id) ?? 0,
+      reported_by_me: reported.has(r.id),
+      // 開催中に順位を伏せるお題は 1 位も出さない。
+      ...(hidden ? { top_entity_id: null, top_vote_count: null, entry_count: null } : {}),
+    };
+  });
 }
 
 /** GET /polls の並び。`key` は軸、`ascending` は向き。 */
@@ -692,13 +951,15 @@ function pollListOrderBy(sort: PollListSort, alias?: string): string {
  * 票数順だけは並べる前に合計が要るので、条件に合うお題 (開催中、または終了の 1 か月) の候補を
  * 合計してからページを切る。終了タブは月で絞った後なので、全期間をなめることはない。
  */
-async function fetchPollListShared(
+function fetchPollListShared(
   db: D1Database,
   isActive: boolean,
   month: string | null,
   sort: PollListSort,
   limit: number,
-  offset: number
+  offset: number,
+  v2: boolean,
+  category: string | null = null
 ): Promise<any[]> {
   const timeCondition = isActive ? "p.ends_at > datetime('now')" : "p.ends_at <= datetime('now')";
   // 日本時間の月初〜翌月初を UTC に直した範囲で絞る (idx_polls_status_ends が効く形)。
@@ -706,7 +967,9 @@ async function fetchPollListShared(
   const monthCondition = monthStart
     ? "AND p.ends_at >= datetime(?, '-9 hours') AND p.ends_at < datetime(?, '+1 month', '-9 hours')"
     : "";
-  const where = `p.status = 'active' AND ${timeCondition} ${monthCondition}`;
+  // category は呼び出し側で ALL_POLL_CATEGORIES と照合済みの値だけが来る。
+  const categoryCondition = category && ALL_POLL_CATEGORIES.includes(category) ? `AND p.category = '${category}'` : "";
+  const where = `p.status = 'active' AND ${timeCondition} ${monthCondition} ${categoryCondition} ${v2 ? "" : `AND ${LEGACY_KINDS_SQL}`}`;
   const page =
     sort.key === "votes"
       ? `
@@ -732,6 +995,43 @@ async function fetchPollListShared(
       ORDER BY ${pollListOrderBy(sort)}
       LIMIT ? OFFSET ?
     )`;
+  return fetchPollRows(db, page, monthStart ? [monthStart, monthStart] : [], pollListOrderBy(sort, "p"), limit, offset);
+}
+
+/** GET /polls/subjects の共有部分。active は開催中を締切の近い順、all は開催中→終了 (締切の新しい順) で 30 件。 */
+function fetchPollSubjectsShared(
+  db: D1Database,
+  subjects: Array<[string, string]>,
+  includeEnded: boolean,
+  v2: boolean
+): Promise<any[]> {
+  const subjectCondition = subjects.map(() => "(p.subject_type = ? AND p.subject_id = ?)").join(" OR ");
+  const open = "p.ends_at > datetime('now')";
+  const orderBy = includeEnded
+    ? `CASE WHEN ${open} THEN 0 ELSE 1 END, CASE WHEN ${open} THEN p.ends_at END ASC, p.ends_at DESC`
+    : "p.ends_at ASC";
+  const page = `
+    page AS (
+      SELECT p.*, 0 AS sort_votes FROM polls p
+      WHERE p.status = 'active' AND (${subjectCondition}) ${includeEnded ? "" : `AND ${open}`} ${v2 ? "" : `AND ${LEGACY_KINDS_SQL}`}
+      ORDER BY ${orderBy}
+      LIMIT ? OFFSET ?
+    )`;
+  return fetchPollRows(db, page, subjects.flat(), orderBy, 30, 0);
+}
+
+/**
+ * お題の行 (一覧・主役つきで共通)。`page` は page (と前置きの CTE) の定義で、LIMIT ? OFFSET ? を 1 回含む。
+ * `binds` はその LIMIT より前の ? の値。`orderBy` は最後の並び (p. 付き)。
+ */
+async function fetchPollRows(
+  db: D1Database,
+  page: string,
+  binds: unknown[],
+  orderBy: string,
+  limit: number,
+  offset: number
+): Promise<any[]> {
   // 日付は iOS デコーダ (.secondsSince1970) に合わせ epoch 秒の数値で返す
   const { results } = await db.prepare(`
     WITH ${page},
@@ -756,6 +1056,10 @@ async function fetchPollListShared(
       p.candidate_scope,
       p.scope_brand_ids,
       p.scope_entity_ids,
+      p.subject_type,
+      p.subject_id,
+      p.hide_interim,
+      p.category,
       COALESCE(agg.total_votes, 0) AS total_votes,
       COALESCE(agg.entry_count, 0) AS entry_count,
       (SELECT pe2.entity_id FROM poll_entries pe2 WHERE pe2.poll_id = p.id AND pe2.vote_count > 0
@@ -763,9 +1067,9 @@ async function fetchPollListShared(
       agg.top_vote_count AS top_vote_count
     FROM page p
     LEFT JOIN agg ON agg.poll_id = p.id
-    ORDER BY ${pollListOrderBy(sort, "p")}
+    ORDER BY ${orderBy}
   `)
-    .bind(...(monthStart ? [monthStart, monthStart] : []), limit, offset)
+    .bind(...binds, limit, offset)
     .all();
 
   return results.map((r: any) => ({
@@ -781,6 +1085,10 @@ async function fetchPollListShared(
     candidate_scope: r.candidate_scope ?? "all",
     scope_brand_ids: parseScopeIds(r.scope_brand_ids),
     scope_entity_ids: parseScopeIds(r.scope_entity_ids),
+    subject_type: r.subject_type ?? null,
+    subject_id: r.subject_id ?? null,
+    hide_interim: r.hide_interim === 1,
+    category: r.category ?? null,
     total_votes: r.total_votes,
     entry_count: r.entry_count,
     my_vote_count: 0,

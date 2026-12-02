@@ -1,5 +1,7 @@
 package com.fugaif.imaslivedb.ui.produce
 
+import com.fugaif.imaslivedb.ui.articles.LocalArticleNavigator
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.runtime.remember
 import com.fugaif.imaslivedb.ui.navigation.icon
 import com.fugaif.imaslivedb.ui.navigation.LocalOpenDestination
@@ -56,6 +58,7 @@ import com.fugaif.imaslivedb.data.model.Idol
 import com.fugaif.imaslivedb.di.AppModule
 import com.fugaif.imaslivedb.ui.designsystem.ImasAvatar
 import com.fugaif.imaslivedb.ui.designsystem.ImasCard
+import com.fugaif.imaslivedb.ui.designsystem.ImasCardList
 import com.fugaif.imaslivedb.ui.designsystem.ImasCarousel
 import com.fugaif.imaslivedb.ui.designsystem.ImasChip
 import com.fugaif.imaslivedb.ui.designsystem.ImasChipFlow
@@ -400,7 +403,11 @@ private fun ShortcutsSection(
                 )
             }
         }
+        val articleNavigator = LocalArticleNavigator.current
         ImasShortcutGroup("しらべる") {
+            if (articleNavigator != null) {
+                ImasShortcutTile(Icons.AutoMirrored.Outlined.MenuBook, "用語辞典", seed = pickSeed, onClick = { articleNavigator.openGlossary() })
+            }
             ImasShortcutTile(Icons.Filled.BarChart, "統計", seed = pickSeed, onClick = onNavigateToStats)
             // 年表は担当アイドルのブランドから開く (見たい歴史はたいてい担当の歴史)。
             ImasShortcutTile(Icons.Filled.Timeline, "年表", seed = pickSeed, onClick = { onNavigateToTimeline(timelineBrandId) })
@@ -441,56 +448,63 @@ private fun ActivitySection(
         ActivityTile(Icons.Filled.Inbox, "${state.cardCaseCount}", "名刺入れ", onCardCaseClick)
     )
     ImasSection("あなたの記録", style = ImasSectionHeaderStyle.SMALL) {
-        ImasStatGrid(columns = 4) {
-            tiles.forEach { tile ->
-                ImasStatTile(
-                    icon = tile.icon,
-                    value = tile.value,
-                    label = tile.label,
+        // 数の格子・手応えのカード・プレイリストの行は、どれも角丸の面 1 枚ずつ。面どうしは同じ間隔で積む
+        // (ImasSection は中身を詰めて重ねるので、ここで間を取らないと面がくっついて見える)。
+        Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
+            ImasStatGrid(columns = 4) {
+                tiles.forEach { tile ->
+                    ImasStatTile(
+                        icon = tile.icon,
+                        value = tile.value,
+                        label = tile.label,
+                        seed = state.pickSeed,
+                        tappable = true,
+                        onClick = tile.onClick
+                    )
+                }
+            }
+            // 自分の編集への手応え。Good の新着と、先週セトリが見られた数 (どちらも 0 なら出さない)。
+            // 押すと「マイ投稿」へ (そこで新着を既読にする)。
+            val lyrics = feedback?.lyrics
+            if (lyrics != null && lyrics.newPublishedCount > 0) {
+                ImasEntryCard(
+                    icon = Icons.Filled.FormatQuote,
+                    title = "あなたが投稿した歌詞が ${lyrics.newPublishedCount} 曲公開されました",
+                    preview = if (lyrics.likeTotal > 0) "ここ好き ${lyrics.likeTotal}" else null,
                     seed = state.pickSeed,
-                    tappable = true,
-                    onClick = tile.onClick
+                    onClick = onContributionsClick
+                )
+            }
+            if (feedback != null && feedback.newGoodTotal > 0) {
+                ImasEntryCard(
+                    icon = Icons.Filled.ThumbUp,
+                    title = "あなたの編集に Good が ${feedback.newGoodTotal} 件届きました",
+                    preview = feedback.goods.firstOrNull { it.newGoodCount > 0 }?.summary,
+                    seed = state.pickSeed,
+                    onClick = onContributionsClick
+                )
+            }
+            val reach = feedback?.setlistReach
+            if (reach != null && reach.viewers > 0) {
+                ImasEntryCard(
+                    icon = Icons.Filled.Visibility,
+                    title = "先週、あなたが入れたセトリが のべ ${reach.viewers} 人に見られました",
+                    preview = "${reach.shows} 公演のセトリ",
+                    seed = state.pickSeed,
+                    onClick = onContributionsClick
+                )
+            }
+            // 行は面を持たないので、ほかの面と同じ角丸の面に入れる。
+            ImasCardList {
+                ImasNavRow(
+                    title = "プレイリスト",
+                    subtitle = "曲を並べて Apple Music で続けて聴く",
+                    icon = Icons.Filled.MusicNote,
+                    seed = state.pickSeed,
+                    onClick = onPlaylistsClick
                 )
             }
         }
-        // 自分の編集への手応え。Good の新着と、先週セトリが見られた数 (どちらも 0 なら出さない)。
-        // 押すと「マイ投稿」へ (そこで新着を既読にする)。
-        val lyrics = feedback?.lyrics
-        if (lyrics != null && lyrics.newPublishedCount > 0) {
-            ImasEntryCard(
-                icon = Icons.Filled.FormatQuote,
-                title = "あなたが投稿した歌詞が ${lyrics.newPublishedCount} 曲公開されました",
-                preview = if (lyrics.likeTotal > 0) "ここ好き ${lyrics.likeTotal}" else null,
-                seed = state.pickSeed,
-                onClick = onContributionsClick
-            )
-        }
-        if (feedback != null && feedback.newGoodTotal > 0) {
-            ImasEntryCard(
-                icon = Icons.Filled.ThumbUp,
-                title = "あなたの編集に Good が ${feedback.newGoodTotal} 件届きました",
-                preview = feedback.goods.firstOrNull { it.newGoodCount > 0 }?.summary,
-                seed = state.pickSeed,
-                onClick = onContributionsClick
-            )
-        }
-        val reach = feedback?.setlistReach
-        if (reach != null && reach.viewers > 0) {
-            ImasEntryCard(
-                icon = Icons.Filled.Visibility,
-                title = "先週、あなたが入れたセトリが のべ ${reach.viewers} 人に見られました",
-                preview = "${reach.shows} 公演のセトリ",
-                seed = state.pickSeed,
-                onClick = onContributionsClick
-            )
-        }
-        ImasNavRow(
-            title = "プレイリスト",
-            subtitle = "曲を並べて Apple Music で続けて聴く",
-            icon = Icons.Filled.MusicNote,
-            seed = state.pickSeed,
-            onClick = onPlaylistsClick
-        )
     }
 }
 
@@ -530,4 +544,5 @@ private fun gameTitle(kind: GameKind): String = when (kind) {
     GameKind.setlistQuiz -> "セトリ当て"
     GameKind.introDon -> "イントロドン"
     GameKind.colorMatch -> "メンバーカラー合わせ"
+    GameKind.songGuess -> "曲当て"
 }

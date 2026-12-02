@@ -232,6 +232,7 @@ fn fixture_covers_the_boundary_cases_the_web_needs() {
                 | RouteKind::TimelineBrand
                 | RouteKind::VenueListPref
                 | RouteKind::Tag
+                | RouteKind::Word
                 | RouteKind::CalendarMonth
                 | RouteKind::Event
                 | RouteKind::Show

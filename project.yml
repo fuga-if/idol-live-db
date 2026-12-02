@@ -202,6 +202,25 @@ targets:
     scheme:
       testTargets:
         - ImasLiveDBTests
+        - ImasLiveDBUITests
+
+  # 画面を巡回して崩れの検知 (LAYOUT_AUDIT=1) の報告が 0 件かを見る UI テスト。
+  # 重いので普段の単体テストとは別に、-only-testing:ImasLiveDBUITests で回す。
+  ImasLiveDBUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: ImasLiveDBUITests
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        DEVELOPMENT_TEAM: GQ3WP34LFW
+        PRODUCT_BUNDLE_IDENTIFIER: com.fugaif.ImasLiveDBUITests
+        SWIFT_VERSION: "6.0"
+        SWIFT_STRICT_CONCURRENCY: complete
+        TEST_TARGET_NAME: ImasLiveDB
+    dependencies:
+      - target: ImasLiveDB
 
   ImasLiveDBTests:
     type: bundle.unit-test

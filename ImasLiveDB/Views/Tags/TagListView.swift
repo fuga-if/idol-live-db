@@ -10,6 +10,8 @@ struct TagListView: View {
     @State private var vm = TagListViewModel()
     @State private var selectedCategory = ""
     @State private var selectedSort = "popular"
+    @Environment(AppDatabase.self) private var database
+    @State private var showsGlossary = false
     @State private var showCreateSheet = false
     @State private var showFilterSheet = false
     /// 一覧の名前絞り込み。タグは全件 (limit 1000) を取得済みなのでクライアント側で絞る。
@@ -87,6 +89,10 @@ struct TagListView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     HStack(spacing: DS.sp3) {
+                        ImasToolbarButton(systemImage: "text.book.closed", label: "用語辞典") {
+                            AppAnalytics.tap("tag_list.glossary")
+                            showsGlossary = true
+                        }
                         FilterBarButton(activeCount: activeFilterCount) {
                             showFilterSheet = true
                         }
@@ -113,8 +119,16 @@ struct TagListView: View {
             .navigationDestination(for: TagRoute.self) { route in
                 switch route {
                 case let .detail(id, name):
-                    TagDetailView(tagId: id, tagName: name)
+                    TagDetailView(tagId: id, tagName: name, navigate: { navPath.append($0) })
                 }
+            }
+            // タグ詳細・記事のリンクの先 (曲・ほかのタグ・言葉) も同じスタックに積む (シートを重ねない)。
+            .navigationDestination(for: DetailDestination.self) { dest in
+                DetailContentView(destination: dest) { navPath.append($0) }
+            }
+            .sheet(isPresented: $showsGlossary) {
+                DetailSheetView(destination: .glossaryIndex)
+                    .environment(database)
             }
             .sheet(isPresented: $showCreateSheet) {
                 TagCreateSheet(onCreated: { newTag in

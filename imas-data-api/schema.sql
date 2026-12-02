@@ -18,6 +18,7 @@ DROP TABLE IF EXISTS terms;
 DROP TABLE IF EXISTS meta;
 
 -- 1 件ぶんの完成した文書 (JSON)。詳細 API はこの 1 行を返すだけ。kind: idol | song | unit | brands
+-- kind = card はノートの差し込みの札 (id は `<種類>:<id>`。imas-core web_export/cards.rs)。ノートの記事ページを組む Worker が読む。
 CREATE TABLE docs (
   kind TEXT NOT NULL,
   id   TEXT NOT NULL,

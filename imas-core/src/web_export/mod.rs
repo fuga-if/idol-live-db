@@ -34,6 +34,7 @@
 //! 版を上げるときは実際に出力先を目で見て確かめること。
 
 pub mod calls_dashboard;
+pub mod cards;
 pub mod content;
 pub mod data_api;
 pub mod dto;

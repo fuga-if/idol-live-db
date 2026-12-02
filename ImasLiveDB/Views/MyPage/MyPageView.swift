@@ -73,6 +73,9 @@ struct MyPageView: View {
     @State private var feedbackStore = ContributionFeedbackStore.shared
     @State private var isSavingCredit = false
     @State private var creditErrorMessage: String?
+    /// 書き手の @ID の次に変えられる日時 (サーバの ISO 8601。nil = 今変えられる / まだ読んでいない)。
+    @State private var handleChangeableAt: String?
+    @State private var writerHandleEditor: WriterHandleEditor?
 
     // MARK: - バックアップ/引き継ぎコード
     /// 復元時に端末IDも引き継ぐか (上級者向け・既定OFF)。同一端末からの復元でない限りOFFのままにすべき。
@@ -192,6 +195,12 @@ struct MyPageView: View {
             .sheet(isPresented: $showHelp) {
                 HelpView()
             }
+            .sheet(item: $writerHandleEditor) { editor in
+                WriterHandleSheet(mode: editor.mode) { _ in
+                    writerHandleEditor = nil
+                    Task { await loadWriterHandle() }
+                }
+            }
             .alert("表示名を変更", isPresented: $showEditName) {
                 TextField("表示名", text: $editingName)
                     .textInputAutocapitalization(.never)
@@ -296,6 +305,7 @@ struct MyPageView: View {
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)
 
+                writerHandleRow
                 if let email = AuthService.shared.userEmail {
                     ImasValueRow(key: "メールアドレス", value: email)
                 }
@@ -306,6 +316,12 @@ struct MyPageView: View {
                 )
                 .disabled(isSavingCredit)
                 .imasErrorAlert("設定を変更できませんでした", message: $creditErrorMessage)
+                NavigationLink {
+                    VoterAttributesSettingsView()
+                } label: {
+                    ImasNavRow(title: "投票に添える属性", subtitle: "みんなの投票で、答えた属性をすべての票に添えます",
+                               systemImage: "person.text.rectangle", showsChevron: false, subtitleLineLimit: 2)
+                }
                 #if DEBUG
                 if let uid = AuthService.shared.userId {
                     ImasValueRow(key: "ID", value: uid, monospaced: true)
@@ -335,6 +351,34 @@ struct MyPageView: View {
                 .frame(maxWidth: .infinity)
             }
         }
+    }
+
+    /// 書き手の @ID。決めていれば「次に変えられる日」を添えて変える画面へ、まだなら決める画面へ。
+    private var writerHandleRow: some View {
+        let handle = AuthService.shared.writerHandle
+        let note = writerHandleChangeNote(
+            changeableAt: handleChangeableAt, nowEpochSeconds: Int64(Date().timeIntervalSince1970))
+        return Button {
+            AppAnalytics.tap("my_page.writer_handle")
+            writerHandleEditor = WriterHandleEditor(
+                mode: handle == nil ? .welcome : .change(changeableAt: handleChangeableAt))
+        } label: {
+            ImasNavRow(
+                title: handle == nil ? "書き手の ID を決める" : "書き手の ID を変える",
+                subtitle: handle == nil ? "ノートの書き手のページの住所になります" : note.text,
+                systemImage: "at",
+                value: handle.map { "@\($0)" },
+                subtitleLineLimit: 2
+            )
+        }
+        .buttonStyle(.plain)
+        .task { await loadWriterHandle() }
+    }
+
+    private func loadWriterHandle() async {
+        guard AuthService.shared.isSignedIn,
+              let mine = try? await WriterHandleService.loadMine() else { return }
+        handleChangeableAt = mine.changeableAt
     }
 
     /// 奥付の掲載の切り替え。サーバが受け付けた値で表示を確定する (失敗したら元のまま)。
@@ -989,6 +1033,11 @@ struct MyPageView: View {
 // MARK: - ModerationUserID
 
 /// `.sheet(item:)` 駆動用の userId ラッパ (admin モデレーション画面を開く)。
+private struct WriterHandleEditor: Identifiable {
+    let id = UUID()
+    let mode: WriterHandleSheet.Mode
+}
+
 private struct ModerationUserID: Identifiable {
     let id: String
 }

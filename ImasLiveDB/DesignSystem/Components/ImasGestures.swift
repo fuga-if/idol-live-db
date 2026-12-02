@@ -29,6 +29,12 @@ enum ImasSwipeKind {
     case undo
     /// 削除 (朱。OS の破壊的な操作として出す)。
     case delete
+    /// 自分の画面から隠す (灰。ひとことの非表示)。
+    case hide
+    /// 運営に知らせる (朱。ひとことの通報)。
+    case report
+    /// 自分の書いたものを直す (墨)。
+    case edit
 
     var tint: Color {
         switch self {
@@ -38,6 +44,9 @@ enum ImasSwipeKind {
         case .memo: return DS.ink2
         case .undo: return DS.ink3
         case .delete: return DS.danger
+        case .hide: return DS.ink2
+        case .report: return DS.stamp
+        case .edit: return DS.sys
         }
     }
 
@@ -50,6 +59,9 @@ enum ImasSwipeKind {
         case .predict: return "sparkles"
         case .undo: return "arrow.uturn.backward"
         case .delete: return "trash"
+        case .hide: return "eye.slash"
+        case .report: return "flag"
+        case .edit: return "pencil"
         }
     }
 }

@@ -58,6 +58,8 @@ struct EventDetailView: View {
 
     /// standalone 用の navigationDestination push トリガ。
     @State private var pushedShow: Show?
+    /// 「この公演の披露で投票を作る」の公演。
+    @State private var pollCreateShow: Show?
 
     /// ヒーロー / セグメントがまとうエンティティ色。合同ライブは中立 (rainbow は別途リードバーで)。
     private var seed: String? { isJoint ? nil : vm.brand?.color }
@@ -211,6 +213,10 @@ struct EventDetailView: View {
             DetailSheetView(destination: dest)
                 .environment(database)
         }
+        .sheet(item: $pollCreateShow) { show in
+            PollCreateSheet(initialSubject: PollSubject(kind: .show, id: show.id), initialTarget: .performance) { _ in }
+                .environment(database)
+        }
         .sheet(item: $editEvent) { ev in
             EventEditView(event: ev).environment(database)
         }
@@ -310,6 +316,12 @@ struct EventDetailView: View {
                     Label("公演を編集", systemImage: "pencil")
                 }
             }
+            Button {
+                AppAnalytics.tap("event_detail.create_performance_poll")
+                if AuthService.shared.isSignedIn { pollCreateShow = show } else { showLoginPrompt = true }
+            } label: {
+                Label("この公演の披露で投票を作る", systemImage: "chart.bar.doc.horizontal")
+            }
         }
     }
 
@@ -355,6 +367,11 @@ struct EventDetailView: View {
             }
 
             ticketInfoSection
+
+            // このライブ (と各公演) が主役のみんなの投票。
+            PollSubjectSection(subjects: [PollSubject(kind: .event, id: event.id)]
+                               + vm.shows.map { PollSubject(kind: .show, id: $0.id) })
+                .padding(.horizontal, DS.Space.screen)
 
             // 衣装。行は衣装単位で、押すとイベントをまたいだ着用公演へ。
             if let costumes = vm.costumes {

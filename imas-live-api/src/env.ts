@@ -5,12 +5,20 @@
 
 export interface Env {
   DB: D1Database;
+  /** 公開データ API の D1 (imas-master-db) の読み取り。ノートの差し込みの札 (docs の kind = card) を引く。 */
+  MASTER_DB?: D1Database;
+  /** ノートに貼る画像 (R2 の imas-note-images)。無ければ画像の上げ下ろしは 503。 */
+  NOTE_IMAGES?: R2Bucket;
   /** Apple Music のデベロッパトークンの署名鍵 (`.p8` の中身)。`wrangler secret put` で入れる。
    *  無ければ GET /music-token は 503 (Android は Apple Music に繋げないだけ)。 */
   APPLE_MUSIC_PRIVATE_KEY?: string;
   APPLE_MUSIC_KEY_ID?: string;
   APPLE_MUSIC_TEAM_ID?: string;
   APPLE_BUNDLE_ID: string;
+  /** これより古い iOS アプリは開けなくなる (routes/minimum_version.ts)。空・読めない値は下限なし。 */
+  MINIMUM_VERSION_IOS?: string;
+  /** これより古い Android アプリは開けなくなる。同上。 */
+  MINIMUM_VERSION_ANDROID?: string;
   CLOUDKIT_KEY_ID: string;
   CLOUDKIT_PRIVATE_KEY: string;
   ADMIN_USER_IDS?: string;

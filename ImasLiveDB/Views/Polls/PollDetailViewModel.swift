@@ -11,6 +11,8 @@ import Observation
 final class PollDetailViewModel {
     let pollId: String
     private let voting: any CommunityVoting
+    /// 投票に添える属性の JSON (コアの `voterAttrsPayload`)。テストでは差し替える。
+    private let attrsProvider: @MainActor () async -> String?
 
     private(set) var detail: PollDetail?
     private(set) var isLoading = true
@@ -21,14 +23,37 @@ final class PollDetailViewModel {
     private(set) var isDeleting = false
     /// 削除失敗時のエラーメッセージ。投票エラー (errorMessage) とは表示箇所が異なるため分離する。
     var deleteErrorMessage: String?
+    /// 通報・運営の「戻す」の進行中 (連打防止)。
+    private(set) var isModerating = false
+    /// 通報・戻すの失敗。
+    var moderationErrorMessage: String?
 
     /// View の init (nonisolated) から生成できるよう init も nonisolated にする。
-    nonisolated init(pollId: String, voting: any CommunityVoting) {
+    nonisolated init(pollId: String, voting: any CommunityVoting,
+                     attrsProvider: @escaping @MainActor () async -> String? = { await VoterAttributesStore.shared.payload() }) {
         self.pollId = pollId
         self.voting = voting
+        self.attrsProvider = attrsProvider
     }
 
     var poll: Poll? { detail?.poll }
+
+    /// 開催中に順位を伏せているか (サーバの `votes_hidden`)。
+    var isVotesHidden: Bool { detail?.isVotesHidden == true }
+
+    /// 投票券の帯の中身 (コアの `pollVoteTray`)。
+    var tray: PollVoteTray? {
+        detail.map { pollVoteTray(myVoteCount: UInt32(clamping: max(0, $0.myVoteCount)), isManualScope: $0.poll.scope == .manual) }
+    }
+
+    /// 締切後の区分の結果 (サーバの応答の JSON そのまま)。読めなかった・まだのときは nil。
+    private(set) var segmentsJSON: String?
+
+    /// 締切後だけ区分の結果を読む (開催中はサーバが 409)。
+    func loadSegments() async {
+        guard let poll, !poll.isActive, segmentsJSON == nil else { return }
+        segmentsJSON = try? await voting.pollSegmentsJSON(id: pollId)
+    }
 
     /// 残り投票可能数 (上限は CommunityVoteLimit が正)。
     var remaining: Int { detail.map { CommunityVoteLimit.remaining(myVoteCount: $0.myVoteCount) } ?? 0 }
@@ -42,7 +67,8 @@ final class PollDetailViewModel {
     /// 既存候補へワンタップ投票。
     func vote(entityId: String) async {
         await mutate(errorText: "投票できませんでした") {
-            let result = try await self.voting.votePoll(pollId: self.pollId, entityId: entityId)
+            let result = try await self.voting.votePoll(pollId: self.pollId, entityId: entityId,
+                                                        attrsJson: await self.attrsProvider())
             self.applyVote(entityId: entityId, voteCount: result.voteCount, hasUserVoted: true, myVoteCount: result.myVoteCount)
             LocalPollVoteLog.shared.recordVote(pollId: self.pollId, entityId: entityId)
         }
@@ -60,8 +86,9 @@ final class PollDetailViewModel {
     /// ピッカーから新規候補へまとめて投票 (曲/アイドル共通の entityId 配列)。
     func voteForEntities(_ entityIds: [String]) async {
         await mutate(errorText: "投票できませんでした") {
+            let attrs = await self.attrsProvider()
             for id in entityIds {
-                let result = try await self.voting.votePoll(pollId: self.pollId, entityId: id)
+                let result = try await self.voting.votePoll(pollId: self.pollId, entityId: id, attrsJson: attrs)
                 self.applyVote(entityId: id, voteCount: result.voteCount, hasUserVoted: true, myVoteCount: result.myVoteCount)
                 LocalPollVoteLog.shared.recordVote(pollId: self.pollId, entityId: id)
             }
@@ -114,6 +141,52 @@ final class PollDetailViewModel {
         }
     }
 
+    // MARK: - 通報・運営
+
+    /// 通報の印・隠したお題の帯・運営の「戻す」。出し分けはコア (`pollModerationView`)。
+    func moderation(isAdmin: Bool) -> PollModerationView? {
+        poll.map {
+            pollModerationView(input: PollModerationInput(
+                status: $0.status, isOwnPoll: $0.isOwnPoll == true, isAdmin: isAdmin, reportedByMe: $0.reportedByMe == true))
+        }
+    }
+
+    /// お題を通報する。成功したら「通報済み」にする (一覧は次に読むときサーバの印で外れる)。
+    @discardableResult
+    func report(reason: String) async -> Bool {
+        guard !isModerating, let detail else { return false }
+        isModerating = true
+        defer { isModerating = false }
+        moderationErrorMessage = nil
+        do {
+            try await voting.reportPoll(id: pollId, reason: reason)
+            var poll = detail.poll
+            poll.reportedByMe = true
+            self.detail = PollDetail(poll: poll, entries: detail.entries, myVoteCount: detail.myVoteCount,
+                                     votesHidden: detail.votesHidden)
+            AppAnalytics.event("poll_report")
+            return true
+        } catch {
+            moderationErrorMessage = pollReportTexts().reportFailed
+            return false
+        }
+    }
+
+    /// 運営が隠したお題を戻す。戻したら読み直す。
+    func restore() async {
+        guard !isModerating else { return }
+        isModerating = true
+        moderationErrorMessage = nil
+        do {
+            try await voting.moderatePoll(id: pollId, status: "active")
+            isModerating = false
+            await load()
+        } catch {
+            isModerating = false
+            moderationErrorMessage = pollReportTexts().restoreFailed
+        }
+    }
+
     // MARK: - Private
 
     /// 投票系の共通ガード。多重実行を弾き、エラー時にメッセージを立てる。
@@ -136,7 +209,7 @@ final class PollDetailViewModel {
         guard let detail else { return }
         // manual スコープは「指定候補のリストそのもの」が見えてないと選びようがないので、
         // 0 票になっても entries から削除せず 0 票エントリのまま残す。
-        let keepZeroVote = detail.poll.scope == .manual
+        let keepZeroVote = detail.poll.scope == .manual || detail.isVotesHidden
         var entries = detail.entries
         let updated = PollEntry(entityId: entityId, voteCount: voteCount, hasUserVoted: hasUserVoted)
         if let index = entries.firstIndex(where: { $0.entityId == entityId }) {
@@ -148,7 +221,14 @@ final class PollDetailViewModel {
         } else if voteCount > 0 || keepZeroVote {
             entries.append(updated)
         }
-        entries.sort { $0.voteCount > $1.voteCount }
-        self.detail = PollDetail(poll: detail.poll, entries: entries, myVoteCount: myVoteCount)
+        if detail.isVotesHidden {
+            // 伏せたお題は票数を持たない (サーバは全部 0 で返す)。並びは entity_id の順のまま。
+            entries = entries.map { PollEntry(entityId: $0.entityId, voteCount: 0, hasUserVoted: $0.hasUserVoted) }
+            entries.sort { $0.entityId < $1.entityId }
+        } else {
+            entries.sort { $0.voteCount > $1.voteCount }
+        }
+        self.detail = PollDetail(poll: detail.poll, entries: entries, myVoteCount: myVoteCount,
+                                 votesHidden: detail.votesHidden)
     }
 }

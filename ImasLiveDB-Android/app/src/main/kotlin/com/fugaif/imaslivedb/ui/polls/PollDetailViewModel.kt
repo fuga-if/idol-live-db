@@ -4,45 +4,130 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.fugaif.imaslivedb.data.community.CommunityApi
-import com.fugaif.imaslivedb.data.model.Idol
-import com.fugaif.imaslivedb.data.model.ImasUnit
-import com.fugaif.imaslivedb.data.model.Song
+import com.fugaif.imaslivedb.data.community.LocalPollVoteLog
+import com.fugaif.imaslivedb.data.local.VoterAttributesStore
+import com.fugaif.imaslivedb.data.model.Brand
+import com.fugaif.imaslivedb.data.community.pollTargetOrSong
 import com.fugaif.imaslivedb.di.AppModule
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import uniffi.imas_core.PollCardTarget
+import uniffi.imas_core.PollVoteTray
 import uniffi.imas_core.planVoteSelection
+import uniffi.imas_core.PollModerationInput
+import uniffi.imas_core.PollModerationView
+import uniffi.imas_core.pollModerationView
+import uniffi.imas_core.pollReportTexts
+import uniffi.imas_core.pollVoteTray
 
 data class PollDetailUiState(
     val isLoading: Boolean = true,
     val detail: CommunityApi.PollDetail? = null,
-    val entityNames: Map<String, String> = emptyMap(),
-    // ランキングの行をジャケ/アイコン付きの実体行 (ImasForecastRow) で出すための解決済み実体。
-    // targetType ごとに 1 つだけ埋まる (他は空)。
-    val songsById: Map<String, Song> = emptyMap(),
-    val idolsById: Map<String, Idol> = emptyMap(),
-    val unitsById: Map<String, ImasUnit> = emptyMap(),
-    /** ブランド限定のお題で候補になるブランドの略称 (お題の並び順)。それ以外は空。 */
-    val scopeBrandNames: List<String> = emptyList(),
+    /** 候補の名前・副題・顔・開く先。引けなかった id は入らない (画面は「(削除済み)」にする)。 */
+    val candidates: Map<String, PollCandidate> = emptyMap(),
+    /** 主役 (あれば)。 */
+    val subject: PollCandidate? = null,
+    val brands: List<Brand> = emptyList(),
+    /** 締切後の区分の結果 (サーバの応答の JSON そのまま)。読めなかった・まだのときは null。 */
+    val segmentsJson: String? = null,
     val isDeleting: Boolean = false,
     /** 投票/取消の通信中。多重に押されるのを弾く (iOS isVoting)。 */
     val isVoting: Boolean = false,
+    /** 通信中の候補 (その行のボタンだけくるくるにする)。 */
+    val votingEntityId: String? = null,
     /** 投票/取消に失敗したときの案内。次の操作で消す。 */
     val voteError: String? = null,
-    val deleteError: String? = null
-)
+    val deleteError: String? = null,
+    /** 通報・運営の「戻す」の通信中 (連打防止)。 */
+    val isModerating: Boolean = false,
+    /** 通報シートを開いているか。 */
+    val showsReport: Boolean = false,
+    /** 通報・戻すの失敗。 */
+    val moderationError: String? = null
+) {
+    /** 通報の印・隠したお題の帯・運営の「戻す」。出し分けはコア (iOS `PollDetailViewModel.moderation`)。 */
+    fun moderation(isAdmin: Boolean): PollModerationView? = detail?.let {
+        pollModerationView(PollModerationInput(status = it.status, isOwnPoll = it.isOwnPoll, isAdmin = isAdmin, reportedByMe = it.reportedByMe))
+    }
+
+    /** 開催中に順位を伏せているか (サーバの `votes_hidden`)。 */
+    val isVotesHidden: Boolean get() = detail?.votesHidden == true
+
+    /** 投票券の帯の中身 (コアの `pollVoteTray`)。 */
+    val tray: PollVoteTray?
+        get() = detail?.let {
+            pollVoteTray(it.myVoteCount.coerceAtLeast(0).toUInt(), it.candidateScope == CommunityApi.PollCandidateScope.MANUAL)
+        }
+
+    /** 名前 (シェアの文面用)。引けない候補は入らない。 */
+    val entityNames: Map<String, String> get() = candidates.mapValues { it.value.title }
+
+    /** ブランド限定のお題で候補になるブランドの略称 (お題の並び順)。それ以外は空。 */
+    val scopeBrandNames: List<String>
+        get() {
+            val d = detail ?: return emptyList()
+            if (d.candidateScope != CommunityApi.PollCandidateScope.BRAND) return emptyList()
+            val byId = brands.associateBy { it.id }
+            return d.scopeBrandIds.map { byId[it]?.shortName ?: it }
+        }
+}
+
+/**
+ * 投票/取消の結果を詳細に楽観反映する (iOS `PollDetailViewModel.applyVote` と同じ)。
+ * 順位を伏せたお題は票数を持たない (サーバは全部 0 で返す)。並びは entity_id の順のまま、取消した候補も消さない。
+ */
+internal fun applyVoteToDetail(
+    detail: CommunityApi.PollDetail,
+    entityId: String,
+    result: CommunityApi.PollVoteResult,
+    mine: Boolean
+): CommunityApi.PollDetail {
+    val hidden = detail.votesHidden
+    val keepZeroVote = detail.candidateScope == CommunityApi.PollCandidateScope.MANUAL || hidden
+    val entries = detail.entries.toMutableList()
+    val idx = entries.indexOfFirst { it.entityId == entityId }
+    val updated = CommunityApi.PollEntry(entityId, result.voteCount, mine)
+    if (idx >= 0) {
+        if (result.voteCount == 0 && !mine && !keepZeroVote) entries.removeAt(idx) else entries[idx] = updated
+    } else if (result.voteCount > 0 || keepZeroVote) {
+        entries.add(updated)
+    }
+    return if (hidden) {
+        val zeroed = entries.map { it.copy(voteCount = 0) }.sortedBy { it.entityId }
+        // 票の合計は出す (サーバと同じ)。自分の増減ぶんだけ動かす。
+        val delta = if (mine && (idx < 0 || !detail.entries[idx].mine)) 1 else if (!mine && idx >= 0 && detail.entries[idx].mine) -1 else 0
+        detail.copy(entries = zeroed, myVoteCount = result.myVoteCount, totalVotes = (detail.totalVotes + delta).coerceAtLeast(0))
+    } else {
+        entries.sortByDescending { it.voteCount }
+        detail.copy(entries = entries, myVoteCount = result.myVoteCount, totalVotes = entries.sumOf { it.voteCount })
+    }
+}
 
 /** お題詳細。iOS PollDetailView の移植 (単体お題の投票・候補追加)。 */
-class PollDetailViewModel(app: Application) : AndroidViewModel(app) {
+class PollDetailViewModel internal constructor(
+    app: Application,
+    private val api: CommunityApi,
+    private val voteLog: LocalPollVoteLog,
+    /** 候補の名前と顔を引く (テストでは差し替える)。 */
+    private val resolveCandidates: suspend (List<String>, PollCardTarget) -> Map<String, PollCandidate>,
+    private val resolveSubject: suspend (CommunityApi.PollSubject) -> PollCandidate?,
+    private val loadBrands: suspend () -> List<Brand>,
+    /** 投票に添える属性の JSON (コアの `voterAttrsPayload`)。テストでは差し替える。 */
+    private val attrsProvider: suspend () -> String?
+) : AndroidViewModel(app) {
 
-    private val api = AppModule.from(app).communityApi
-    private val songRepo = AppModule.from(app).songRepository
-    private val idolRepo = AppModule.from(app).idolRepository
-    private val unitRepo = AppModule.from(app).unitRepository
-    private val statsRepo = AppModule.from(app).statsRepository
-    private val voteLog = AppModule.from(app).localPollVoteLog
+    constructor(app: Application) : this(
+        app,
+        AppModule.from(app).communityApi,
+        AppModule.from(app).localPollVoteLog,
+        { ids, target -> PollCandidateResolver(AppModule.from(app)).resolve(ids, target) },
+        { PollCandidateResolver(AppModule.from(app)).resolveSubject(it) },
+        { AppModule.from(app).statsRepository.fetchBrands() },
+        { VoterAttributesStore.payload(app) }
+    )
 
     private val _uiState = MutableStateFlow(PollDetailUiState())
     val uiState: StateFlow<PollDetailUiState> = _uiState.asStateFlow()
@@ -72,33 +157,25 @@ class PollDetailViewModel(app: Application) : AndroidViewModel(app) {
             _uiState.value = _uiState.value.copy(isLoading = false)
             return
         }
-        val ids = detail.entries.map { it.entityId }
-        val names = resolveNames(detail.targetType, ids)
-        val songs = if (detail.targetType == "song") songRepo.fetchSongsByIds(ids).associateBy { it.id } else emptyMap()
-        val idols = if (detail.targetType == "idol") ids.mapNotNull { idolRepo.fetchIdol(it) }.associateBy { it.id } else emptyMap()
-        val units = if (detail.targetType == "unit") unitRepo.fetchUnitsByIds(ids).associateBy { it.id } else emptyMap()
-        val scopeBrandNames = if (detail.candidateScope == CommunityApi.PollCandidateScope.BRAND) {
-            val brands = runCatching { statsRepo.fetchBrands() }.getOrDefault(emptyList()).associateBy { it.id }
-            detail.scopeBrandIds.map { brands[it]?.shortName ?: it }
-        } else emptyList()
+        val candidates = runCatching { resolveCandidates(detail.entries.map { it.entityId }, detail.target) }.getOrDefault(emptyMap())
+        val subject = detail.subject?.let { runCatching { resolveSubject(it) }.getOrNull() }
+        val brands = _uiState.value.brands.ifEmpty { runCatching { loadBrands() }.getOrDefault(emptyList()) }
         _uiState.value = PollDetailUiState(
             isLoading = false,
             detail = detail,
-            entityNames = names,
-            songsById = songs,
-            idolsById = idols,
-            unitsById = units,
-            scopeBrandNames = scopeBrandNames
+            candidates = candidates,
+            subject = subject,
+            brands = brands
         )
+        loadSegments()
     }
 
-    private suspend fun resolveNames(targetType: String, ids: List<String>): Map<String, String> =
-        ids.associateWith { resolveOneName(targetType, it) }
-
-    private suspend fun resolveOneName(targetType: String, id: String): String = when (targetType) {
-        "idol" -> idolRepo.fetchIdol(id)?.name ?: id
-        "unit" -> unitRepo.fetchUnit(id)?.displayName ?: id
-        else -> songRepo.fetchSong(id)?.title ?: id
+    /** 締切後だけ区分の結果を読む (開催中はサーバが 409)。 */
+    private suspend fun loadSegments() {
+        val detail = _uiState.value.detail ?: return
+        if (detail.isActive || _uiState.value.segmentsJson != null) return
+        val json = runCatching { api.pollSegmentsJson(detail.id) }.getOrNull() ?: return
+        _uiState.value = _uiState.value.copy(segmentsJson = json)
     }
 
     /** 削除に成功したら [onDeleted] (詳細を閉じる) を呼ぶ。失敗理由は uiState.deleteError に出す。 */
@@ -120,6 +197,42 @@ class PollDetailViewModel(app: Application) : AndroidViewModel(app) {
         _uiState.value = _uiState.value.copy(deleteError = null)
     }
 
+    fun setShowsReport(shows: Boolean) {
+        _uiState.value = _uiState.value.copy(showsReport = shows, moderationError = null)
+    }
+
+    /** お題を通報する。成功したら「通報済み」にしてシートを閉じる (一覧は次に読むときサーバの印で外れる)。 */
+    fun report(reason: String) {
+        val id = pollId ?: return
+        if (_uiState.value.isModerating) return
+        _uiState.value = _uiState.value.copy(isModerating = true, moderationError = null)
+        viewModelScope.launch {
+            val ok = runCatching { api.reportPoll(id, reason) }.getOrDefault(false)
+            val s = _uiState.value
+            _uiState.value = if (ok) {
+                s.copy(isModerating = false, showsReport = false, detail = s.detail?.copy(reportedByMe = true))
+            } else {
+                s.copy(isModerating = false, moderationError = pollReportTexts().reportFailed)
+            }
+        }
+    }
+
+    /** 運営が隠したお題を戻す。戻したら読み直す。 */
+    fun restore() {
+        val id = pollId ?: return
+        if (_uiState.value.isModerating) return
+        _uiState.value = _uiState.value.copy(isModerating = true, moderationError = null)
+        viewModelScope.launch {
+            val ok = runCatching { api.moderatePoll(id, "active") }.getOrDefault(false)
+            _uiState.value = _uiState.value.copy(isModerating = false, moderationError = if (ok) null else pollReportTexts().restoreFailed)
+            if (ok) reload()
+        }
+    }
+
+    fun clearModerationError() {
+        _uiState.value = _uiState.value.copy(moderationError = null)
+    }
+
     /** 既存候補へワンタップ投票/取消のトグル。 */
     fun toggleVote(entityId: String, currentlyMine: Boolean) {
         if (currentlyMine) unvote(entityId) else vote(entityId)
@@ -127,8 +240,8 @@ class PollDetailViewModel(app: Application) : AndroidViewModel(app) {
 
     fun vote(entityId: String) {
         val id = pollId ?: return
-        mutate("投票できませんでした") {
-            val result = voteCall { api.votePoll(id, entityId) } ?: return@mutate false
+        mutate("投票できませんでした", entityId) {
+            val result = voteCall { api.votePoll(id, entityId, attrsProvider()) } ?: return@mutate false
             voteLog.recordVote(id, entityId)
             applyVoteResult(entityId, result, mine = true)
             true
@@ -137,7 +250,7 @@ class PollDetailViewModel(app: Application) : AndroidViewModel(app) {
 
     fun unvote(entityId: String) {
         val id = pollId ?: return
-        mutate("取消できませんでした") {
+        mutate("取消できませんでした", entityId) {
             val result = voteCall { api.unvotePoll(id, entityId) } ?: return@mutate false
             voteLog.removeVote(id, entityId)
             applyVoteResult(entityId, result, mine = false)
@@ -160,13 +273,14 @@ class PollDetailViewModel(app: Application) : AndroidViewModel(app) {
             unvoteDeselected
         )
         mutate("投票できませんでした") {
+            val attrs = attrsProvider()
             for (entityId in plan.toUnvote) {
                 val result = voteCall { api.unvotePoll(id, entityId) } ?: return@mutate false
                 voteLog.removeVote(id, entityId)
                 applyVoteResult(entityId, result, mine = false)
             }
             for (entityId in plan.toVote) {
-                val result = voteCall { api.votePoll(id, entityId) } ?: return@mutate false
+                val result = voteCall { api.votePoll(id, entityId, attrs) } ?: return@mutate false
                 voteLog.recordVote(id, entityId)
                 applyVoteResult(entityId, result, mine = true)
             }
@@ -183,16 +297,16 @@ class PollDetailViewModel(app: Application) : AndroidViewModel(app) {
      * 1 日の枠を使い切ったとき ([CommunityApi.PollVoteRateLimited]) は、通信失敗と同じ文言にせず
      * 枠切れと言う (以前は「投票できませんでした」だけで、壊れているように見えた)。iOS の文言と同じ。
      */
-    private fun mutate(errorText: String, body: suspend () -> Boolean) {
+    private fun mutate(errorText: String, entityId: String? = null, body: suspend () -> Boolean) {
         if (_uiState.value.isVoting) return
-        _uiState.value = _uiState.value.copy(isVoting = true, voteError = null)
+        _uiState.value = _uiState.value.copy(isVoting = true, votingEntityId = entityId, voteError = null)
         viewModelScope.launch {
             val error = try {
                 if (body()) null else errorText
             } catch (_: CommunityApi.PollVoteRateLimited) {
                 RATE_LIMITED_MESSAGE
             }
-            _uiState.value = _uiState.value.copy(isVoting = false, voteError = error)
+            _uiState.value = _uiState.value.copy(isVoting = false, votingEntityId = null, voteError = error)
         }
     }
 
@@ -207,38 +321,16 @@ class PollDetailViewModel(app: Application) : AndroidViewModel(app) {
         null
     }
 
-    /** 投票/取消の結果をローカルに楽観反映 (票数降順で並べ替え)。新規候補は名前を解決して追加する。 */
+    /** 投票/取消の結果をローカルに楽観反映。新規候補は名前と顔を解決して追加する。 */
     private suspend fun applyVoteResult(entityId: String, result: CommunityApi.PollVoteResult, mine: Boolean) {
         val detail = _uiState.value.detail ?: return
-        val keepZeroVote = detail.candidateScope == CommunityApi.PollCandidateScope.MANUAL
-        val entries = detail.entries.toMutableList()
-        val idx = entries.indexOfFirst { it.entityId == entityId }
-        val updated = CommunityApi.PollEntry(entityId, result.voteCount, mine)
-        if (idx >= 0) {
-            if (result.voteCount == 0 && !mine && !keepZeroVote) entries.removeAt(idx) else entries[idx] = updated
-        } else if (result.voteCount > 0 || keepZeroVote) {
-            entries.add(updated)
+        val next = applyVoteToDetail(detail, entityId, result, mine)
+        var candidates = _uiState.value.candidates
+        if (!candidates.containsKey(entityId)) {
+            val found = runCatching { resolveCandidates(listOf(entityId), detail.target) }.getOrDefault(emptyMap())
+            candidates = candidates + found
         }
-        entries.sortByDescending { it.voteCount }
-        val names = if (_uiState.value.entityNames.containsKey(entityId)) _uiState.value.entityNames
-        else _uiState.value.entityNames + (entityId to resolveOneName(detail.targetType, entityId))
-        // ピッカーから足した新しい候補は、ジャケ/アイコン描画のための実体もあわせて解決する。
-        var songs = _uiState.value.songsById
-        var idols = _uiState.value.idolsById
-        var units = _uiState.value.unitsById
-        when (detail.targetType) {
-            "song" -> if (!songs.containsKey(entityId)) songRepo.fetchSong(entityId)?.let { songs = songs + (entityId to it) }
-            "idol" -> if (!idols.containsKey(entityId)) idolRepo.fetchIdol(entityId)?.let { idols = idols + (entityId to it) }
-            "unit" -> if (!units.containsKey(entityId)) unitRepo.fetchUnit(entityId)?.let { units = units + (entityId to it) }
-        }
-
-        _uiState.value = _uiState.value.copy(
-            detail = detail.copy(entries = entries, myVoteCount = result.myVoteCount, totalVotes = entries.sumOf { it.voteCount }),
-            entityNames = names,
-            songsById = songs,
-            idolsById = idols,
-            unitsById = units
-        )
+        _uiState.value = _uiState.value.copy(detail = next, candidates = candidates)
     }
 
     private companion object {

@@ -4,6 +4,7 @@
 //! クライアント状態を持たないというユーザー指示の直接の帰結で、切替 UI は
 //! [`NavLink`] のリンク集になる。
 
+use crate::domain::poll_result_card::PollCardTarget;
 use super::context::{join_parts, page_title, simple_json_ld, tag_badge, Ctx, PARTS_SEPARATOR, TAGS_PATH};
 use crate::domain::date_display::until_display;
 use crate::domain::display_join::join_capped;
@@ -708,6 +709,7 @@ pub fn tag_lists(ctx: &Ctx) -> (Option<Emitted<TagListPage>>, Vec<Emitted<TagPag
                     badge: tag_badge(tag),
                     description: tag.description.clone(),
                     lede: content::tag_page_lede(&tag.name),
+                    article: super::glossary::web_article(ctx, "song_tag", &tag.id),
                     total,
                     items,
                     all_tags_link: all_tags_link.clone(),
@@ -1253,14 +1255,25 @@ pub fn poll_list(ctx: &Ctx) -> PollListPage {
         .polls
         .iter()
         .filter(|p| p.status == "active")
+        // ペア・披露は 1 つの候補が 2 つの実体を指し、出面の参照 (Ref) 1 つで表せないので出さない。
+        .filter(|p| {
+            !matches!(
+                crate::domain::poll_v2::poll_target_from_wire(&p.target_type),
+                Some(PollCardTarget::Pair | PollCardTarget::Performance)
+            )
+        })
         .map(|poll| {
+            let target = crate::domain::poll_v2::poll_target_from_wire(&poll.target_type).unwrap_or(PollCardTarget::Song);
             let all = ctx.community.poll_entries(&poll.id);
             let entries: Vec<PollEntryDto> = all
                 .iter()
                 .filter_map(|e| {
-                    // 消えた曲・アイドルを指す得票は落とす (id は D1 側の値)。
-                    let reference = match poll.target_type.as_str() {
-                        "idol" => ctx.idol_ref(&e.entity_id),
+                    // 消えた実体を指す得票は落とす (id は D1 側の値)。
+                    let reference = match target {
+                        PollCardTarget::Idol => ctx.idol_ref(&e.entity_id),
+                        PollCardTarget::Unit => ctx.unit_ref(&e.entity_id),
+                        PollCardTarget::Event => ctx.event_ref(&e.entity_id),
+                        PollCardTarget::Show => ctx.show_ref(&e.entity_id),
                         _ => ctx.song_ref(&e.entity_id),
                     }?;
                     Some((reference, e.vote_count))
@@ -1281,12 +1294,7 @@ pub fn poll_list(ctx: &Ctx) -> PollListPage {
                 id: poll.id.clone(),
                 title: poll.title.clone(),
                 description: poll.description.clone(),
-                target_label: match poll.target_type.as_str() {
-                    "idol" => "アイドル",
-                    "unit" => "ユニット",
-                    _ => "曲",
-                }
-                .to_string(),
+                target_label: crate::domain::poll_v2::poll_target_meta(target).label,
                 // 時刻は落として日付だけ見せる (分単位の締切に意味は無い)。
                 ends_on: poll.ends_at.as_ref().map(|e| e[..10.min(e.len())].to_string()),
                 // 締切前か。`ends_at` が無いお題は開いたまま。

@@ -29,6 +29,13 @@ final class PollListViewModel {
     private(set) var isLoading = false
     private(set) var isLoadingMore = false
     private(set) var loadError: String?
+    /// 担当のお題 (担当アイドル・担当のユニットが主役の開催中のお題)。
+    private(set) var pickSubjectPolls: [Poll] = []
+    /// 種類の絞り込み (端末で絞る)。nil = すべて。
+    var kindFilter: PollTargetType?
+    /// カテゴリの絞り込み (`wire`)。nil = すべて。読み込みごとサーバで絞る (`category=`)。
+    /// 開催中は 20 件ずつしか読まないので、端末で絞ると 21 件目以降のそのカテゴリのお題が出てこない。
+    private(set) var categoryFilter: String?
     /// 開催中 / 終了それぞれの並び。締切の既定の向きがタブで逆なので別々に持つ。
     private(set) var activeSort = PollListSort.standard(active: true)
     private(set) var pastSort = PollListSort.standard(active: false)
@@ -39,7 +46,63 @@ final class PollListViewModel {
         self.voting = voting
     }
 
-    func polls(active: Bool) -> [Poll] { active ? activePolls : pastSections.flatMap(\.polls) }
+    func polls(active: Bool) -> [Poll] { filtered(active ? activePolls : pastSections.flatMap(\.polls)) }
+
+    /// 絞り込む前に 1 件でもあるか (絞り込みで空になっても、一覧と絞り込みのメニューは出したままにする)。
+    func hasAny(active: Bool) -> Bool { active ? !activePolls.isEmpty : pastSections.contains { !$0.polls.isEmpty } }
+
+    /// 種類・カテゴリの絞り込みを掛けた並び (カテゴリはサーバで絞った後だが、担当のお題はここで絞る)。
+    func filtered(_ polls: [Poll]) -> [Poll] {
+        polls.filter { poll in
+            (kindFilter.map { poll.targetType == $0 } ?? true) && (categoryFilter.map { poll.category == $0 } ?? true)
+        }
+    }
+
+    /// 絞り込みのメニューに並べるカテゴリの組。種類を選んでいればその種類の組だけ、
+    /// 選んでいなければアイドル系・曲系の組を見出し (その組の種類の名前) で分けて並べる。
+    var categoryGroups: [PollCategoryGroup] {
+        PollCategoryGroup.groups(for: kindFilter.map { [$0] } ?? PollTargetType.inCreateOrder)
+    }
+
+    /// 絞り込みのメニューの今の値 (「曲 · 季節・時間」)。
+    var filterLabel: String {
+        let category = categoryFilter.flatMap { wire in
+            categoryGroups.lazy.flatMap(\.options).first { $0.wire == wire }?.label
+        }
+        switch (kindFilter?.label, category) {
+        case let (kind?, category?): return "\(kind) · \(category)"
+        case let (kind?, nil): return kind
+        case let (nil, category?): return category
+        case (nil, nil): return "すべて"
+        }
+    }
+
+    /// 種類の絞り込みを変える。選んでいたカテゴリがその種類の組に無ければ外して読み直す。
+    func changeKindFilter(_ kind: PollTargetType?) async {
+        kindFilter = kind
+        if let kind, let categoryFilter, pollCategory(target: kind.cardTarget, wire: categoryFilter) == nil {
+            await changeCategoryFilter(nil)
+        }
+    }
+
+    /// カテゴリの絞り込みを変えて、開催中と (読んでいれば) 終了を先頭から読み直す。
+    func changeCategoryFilter(_ wire: String?) async {
+        guard wire != categoryFilter else { return }
+        categoryFilter = wire
+        await load(active: true, resetPaging: true)
+        if !pastMonths.isEmpty { await load(active: false, resetPaging: true) }
+    }
+
+    /// 終了タブの月の見出しの件数。カテゴリで絞っていれば読んだ月の中の件数 (月の件数は絞る前の数)。
+    func pastCount(_ section: PollMonthSection) -> Int {
+        categoryFilter == nil ? section.month.count : section.polls.count
+    }
+
+    /// 担当のお題を読む。`keys` は `idol:ID` / `unit:ID` (担当アイドルとそのユニット、20 個まで)。
+    func loadPickSubjects(keys: [String]) async {
+        guard !keys.isEmpty else { pickSubjectPolls = []; return }
+        pickSubjectPolls = (try? await voting.pollsBySubjects(keys: Array(keys.prefix(20)), includeEnded: false)) ?? []
+    }
 
     /// まだ読んでいない古い月があるか。
     var hasMorePast: Bool { pastSections.count < pastMonths.count }
@@ -48,7 +111,12 @@ final class PollListViewModel {
 
     /// 一覧の頭に出す総数。開催中は `GET /polls/counts`、終了は月ごとの件数の合計。
     /// 開催中の総数がまだ取れていなければ nil (読んだ件数を総数のように見せない)。
+    /// カテゴリで絞っているときは件数の口が絞りを知らないので、読み切ったときだけ読んだ件数を出す。
     func totalCount(active: Bool) -> Int? {
+        if categoryFilter != nil {
+            if active { return hasMoreActive ? nil : activePolls.count }
+            return hasMorePast ? nil : pastSections.reduce(0) { $0 + $1.polls.count }
+        }
         if active { return counts?.active }
         return pastMonths.isEmpty ? nil : pastMonths.reduce(0) { $0 + $1.count }
     }
@@ -61,25 +129,27 @@ final class PollListViewModel {
         do {
             if active {
                 let sort = activeSort
+                let category = categoryFilter
                 let limit = resetPaging
                     ? Self.activePageSize
                     : min(Self.maxPageSize, max(Self.activePageSize, activePolls.count))
                 // 総数は一覧と並べて取る。取れなくても一覧は出す (並び替えの行に件数が出ないだけ)。
                 let voting = self.voting
                 async let newCounts = try? await voting.pollCounts()
-                let page = try await voting.activePolls(offset: 0, limit: limit, sort: sort)
+                let page = try await voting.activePolls(offset: 0, limit: limit, sort: sort, category: category)
                 let fetchedCounts = await newCounts
-                // 待っている間に並びを変えられていたら、古い並びの結果で上書きしない。
-                guard sort == activeSort else { return }
+                // 待っている間に並び・カテゴリを変えられていたら、古い結果で上書きしない。
+                guard sort == activeSort, category == categoryFilter else { return }
                 activePolls = page
                 hasMoreActive = page.count == limit
                 if let fetchedCounts { counts = fetchedCounts }
             } else {
                 let sort = pastSort
+                let category = categoryFilter
                 let months = try await voting.pollMonths()
                 let keep = months.prefix(resetPaging ? 1 : max(1, pastSections.count))
-                let loaded = try await sections(for: Array(keep), sort: sort)
-                guard sort == pastSort else { return }
+                let loaded = try await sections(for: Array(keep), sort: sort, category: category)
+                guard sort == pastSort, category == categoryFilter else { return }
                 pastSections = loaded
                 pastMonths = months
             }
@@ -117,10 +187,12 @@ final class PollListViewModel {
         defer { isLoadingMore = false }
         let offset = activePolls.count
         let sort = activeSort
+        let category = categoryFilter
         do {
-            let page = try await voting.activePolls(offset: offset, limit: Self.activePageSize, sort: sort)
+            let page = try await voting.activePolls(offset: offset, limit: Self.activePageSize, sort: sort,
+                                                    category: category)
             // 待っている間に読み直し・並び替えで中身が入れ替わっていたら付け足さない。
-            guard activePolls.count == offset, sort == activeSort else { return }
+            guard activePolls.count == offset, sort == activeSort, category == categoryFilter else { return }
             let known = Set(activePolls.map(\.id))
             activePolls += page.filter { !known.contains($0.id) }
             hasMoreActive = page.count == Self.activePageSize
@@ -137,10 +209,12 @@ final class PollListViewModel {
         defer { isLoadingMore = false }
         let month = pastMonths[pastSections.count]
         let sort = pastSort
+        let category = categoryFilter
         do {
-            let polls = try await voting.pastPolls(month: month.month, sort: sort)
+            let polls = try await voting.pastPolls(month: month.month, sort: sort, category: category)
             // 待っている間に読み直し・並び替えで中身が入れ替わっていたら付け足さない。
-            guard pastSections.count < pastMonths.count, pastMonths[pastSections.count] == month, sort == pastSort
+            guard pastSections.count < pastMonths.count, pastMonths[pastSections.count] == month, sort == pastSort,
+                  category == categoryFilter
             else { return }
             pastSections.append(PollMonthSection(month: month, polls: polls))
             loadError = nil
@@ -152,15 +226,16 @@ final class PollListViewModel {
     /// 作成直後のお題を一覧へ即時反映する (開催中のみ先頭に差し込む)。
     /// どの並びでも先頭に出す (作った直後に自分のお題が見えることを優先する。次の読み直しで並びの位置に戻る)。
     func insertCreated(_ poll: Poll) {
-        guard poll.isActive else { return }
+        guard poll.isActive, categoryFilter == nil || poll.category == categoryFilter else { return }
         activePolls.insert(poll, at: 0)
         if let counts { self.counts = PollCounts(active: counts.active + 1, past: counts.past) }
     }
 
-    private func sections(for months: [PollMonth], sort: PollListSort) async throws -> [PollMonthSection] {
+    private func sections(for months: [PollMonth], sort: PollListSort, category: String?) async throws -> [PollMonthSection] {
         var result: [PollMonthSection] = []
         for month in months {
-            result.append(PollMonthSection(month: month, polls: try await voting.pastPolls(month: month.month, sort: sort)))
+            let polls = try await voting.pastPolls(month: month.month, sort: sort, category: category)
+            result.append(PollMonthSection(month: month, polls: polls))
         }
         return result
     }

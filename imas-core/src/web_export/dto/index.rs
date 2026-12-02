@@ -257,6 +257,8 @@ web_dto! {
         pub description: Option<String>,
         /// 見出しの下の説明 (並び順の断り)。
         pub lede: String,
+        /// そのタグの記事 (用語辞典)。まだ書かれていなければ `None`。
+        pub article: Option<WebArticle>,
         pub items: Vec<TagSongRow>,
         pub total: u32,
         /// タグ一覧 (`/tags/`) へ戻る導線。
@@ -799,6 +801,10 @@ web_dto! {
         TagListIndex,
         /// `/tags/[tagId]/` — `key` = タグ id
         Tag,
+        /// `/glossary/` — 用語辞典の索引 (記事のある曲タグと言葉)
+        GlossaryIndex,
+        /// `/words/[wordId]/` — `key` = 言葉 (term id)
+        Word,
         /// `/calendar/` — 今月のカレンダー (正規 URL は月のページ)
         CalendarIndex,
         /// `/calendar/[month]/` — `key` = `YYYY-MM`
@@ -850,5 +856,99 @@ web_dto! {
         Venue,
         /// `/brands/[id]/`
         Brand,
+    }
+}
+
+web_dto! {
+    /// 記事 (用語辞典) の本文。書くのはアプリ (ログインが要る) で、Web は読むだけ。
+    ///
+    /// 本文の読み方 (小見出し・段落・箇条書き・リンク) はコアの `article_blocks` が決め、
+    /// リンクの行き先は Web にページがあるものだけ `href` を持つ (無ければ文字だけ)。
+    pub struct WebArticle {
+        /// 区画の見出し。
+        pub title: String,
+        /// 見出し語の種類 (「曲のタグ」「言葉」)。記事の頭の題の下に添える。
+        pub kind_label: String,
+        /// AI が書いた最初の版のままなら、その断り。
+        pub notice: Option<String>,
+        pub blocks: Vec<WebArticleBlock>,
+        /// 版の数・書き手の人数と、書き足すのはアプリからという案内。
+        pub footnote: String,
+        /// 用語辞典の索引 (`/glossary/`) への導線。
+        pub glossary_link: NavLink,
+    }
+}
+
+web_dto! {
+    /// 記事の 1 まとまり。小見出しと段落は `runs`、箇条書きは `items` (1 項目 = runs の列)。
+    pub struct WebArticleBlock {
+        pub kind: WebArticleBlockKind,
+        pub runs: Vec<WebArticleRun>,
+        pub items: Vec<Vec<WebArticleRun>>,
+    }
+}
+
+web_dto! {
+    /// 記事のまとまりの種類。
+    #[derive(Copy, Eq)]
+    pub enum WebArticleBlockKind {
+        Heading,
+        Paragraph,
+        List,
+    }
+}
+
+web_dto! {
+    /// 記事の文の一続き。リンクなら `href` (Web のページの道)。
+    #[derive(Eq)]
+    pub struct WebArticleRun {
+        pub text: String,
+        pub href: Option<String>,
+    }
+}
+
+web_dto! {
+    /// 言葉のページ。`/words/<wordId>/`。タグでない言葉の記事 (アプリで `[[言葉]]` と書いて作る)。
+    pub struct WordPage {
+        pub schema_version: u32,
+        pub path: String,
+        /// 見出し語。
+        pub title: String,
+        pub article: WebArticle,
+        pub seo: SeoBlock,
+    }
+}
+
+web_dto! {
+    /// 用語辞典の索引。`/glossary/`。記事のある曲タグと言葉を五十音の行で区切って並べる。
+    pub struct GlossaryPage {
+        pub schema_version: u32,
+        pub path: String,
+        pub title: String,
+        pub lede: String,
+        pub sections: Vec<GlossarySection>,
+        pub total: u32,
+        pub seo: SeoBlock,
+    }
+}
+
+web_dto! {
+    /// 索引の五十音の 1 行 (あ・か…)。
+    pub struct GlossarySection {
+        pub label: String,
+        pub items: Vec<GlossaryItem>,
+    }
+}
+
+web_dto! {
+    /// 索引の 1 語。
+    #[derive(Eq)]
+    pub struct GlossaryItem {
+        pub name: String,
+        pub path: String,
+        /// 種類の札。曲のタグ (索引のほとんど) は付けず、タグでない言葉だけ「言葉」。
+        pub kind_label: Option<String>,
+        /// 記事の頭の文。
+        pub preview: Option<String>,
     }
 }

@@ -7,10 +7,23 @@
       "binding": "DB",
       "database_name": "imas-live-db",
       "database_id": "853e9879-df05-49f6-b215-e5ec1a6c0d6b"
+    },
+    {
+      // 公開データ API (imas-data-api) の D1。読むだけ (ノートの差し込みの札 = docs の kind card)。
+      // 中身は refresh-data が毎日入れ直す。ここから書き込まないこと。
+      "binding": "MASTER_DB",
+      "database_name": "imas-master-db",
+      "database_id": "a75ba9d1-4c7c-46e6-9500-2cf519d5a023"
     }
   ],
+  // ノートに貼る画像 (routes/note_images.ts)。公開のバケットにはしない (見せる条件を API が決める)。
+  "r2_buckets": [{ "binding": "NOTE_IMAGES", "bucket_name": "imas-note-images" }],
   "vars": {
     "APPLE_BUNDLE_ID": "com.fugaif.ImasLiveDB",
+    // これより古いアプリは開けなくなる (GET /minimum-version)。上げる前に docs/MINIMUM_VERSION.md を読む。
+    // 必ずストアで公開済みの版にする。空にすると下限なし。
+    "MINIMUM_VERSION_IOS": "2.11.0",
+    "MINIMUM_VERSION_ANDROID": "2.11.0",
     // ALLOWED_ORIGINS: Web フロントエンドの Origin をカンマ区切りで列挙。
     // iOS ネイティブは Origin ヘッダを送らないため、空文字列でも動作する。
     // 例: "https://yourapp.example.com,https://admin.example.com"

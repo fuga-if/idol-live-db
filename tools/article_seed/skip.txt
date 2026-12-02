@@ -1,0 +1,15 @@
+# わざと記事を書いていないタグ (種類:id  # 名前と理由)
+# 打ち間違い・個人のメモに見えるもの (2026-12-01 fuga の OK で本番では消した。記録として残す)
+song_tag:tag_44Gy  # ひ
+song_tag:tag_772I  # ｈ
+idol_tag:tag_44GK  # お
+idol_tag:tag_44GN  # き
+idol_tag:tag_44KJ  # ら
+idol_tag:tag_44GZ44GN  # すき
+idol_tag:tag_772I  # ｈ
+unit_tag:tag_44Gf  # た
+unit_tag:tag_772N  # ｍ
+# 調べても意味が確かめられなかったもの・個人の好み (fuga に確認中)
+song_tag:tag_57W144Kz44Oz44OG  # 絵コンテ
+song_tag:tag_5aW944G_IOOBjeOC  # 好み きゃわ曲 (2026-12-01 fuga の OK で本番では消した)
+song_tag:tag_5aW944G_IOOBjeOC-2  # 好み きゃわ (同上)

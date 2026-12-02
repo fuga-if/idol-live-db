@@ -1,0 +1,18 @@
+{
+ "title": "ヴイアラ 3rdLIVE＆MEETING 現地チケット アソビストア一般会員2次先行",
+ "author": "claude (daily-data-crawl 2026-12-02)",
+ "ticket_sales": [
+  {
+   "event_id": "ev_project_imas_valiv_3rdlive_meeting_qonnect_as_one",
+   "kind": "lottery",
+   "name": "現地チケット アソビストア一般会員2次先行",
+   "starts_at": "2026-12-01 12:00",
+   "ends_at": "2026-12-15 23:59",
+   "result_at": "2026-12-25 13:00",
+   "url": "https://asobiticket2.asobistore.jp/receptions/501865fa-b199-4123-a07d-14fc54d34025",
+   "note": "1公演2枚まで(複数公演申込可)。入金期間12/25 13:00〜12/31 23:59。デジタルチケットのみ。",
+   "source_url": "https://idolmaster-official.jp/news/01_20474",
+   "sort_order": 1
+  }
+ ]
+}

@@ -17,6 +17,9 @@ final class AuthService {
     /// サーバ /auth/me で BAN 判定済みか。BAN ユーザーには編集導線を出さない。
     /// 起動時 / refreshMe / 編集 403 受信時に更新する (ローカル反映は best-effort)。
     var isBanned: Bool = false
+    /// 書き手の @ID (ノートの書き手のページ `/notes/@ID/`)。まだ決めていなければ nil。
+    /// ログイン (`/auth/login`)・`/auth/me`・決めた/変えたときに更新する。
+    var writerHandle: String?
 
     // Keychain key (kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly + 非同期)
     // sessionToken / identityToken / userId / userName は機密扱いで Keychain に保管。
@@ -27,6 +30,7 @@ final class AuthService {
     private let sessionTokenKey = "imas_session_token"
     private let isAdminKey = "imas_is_admin"
     private let isBannedKey = "imas_is_banned"
+    private let writerHandleKey = "imas_writer_handle"
 
     // トークンの判定 (claim の検証・期限・再発行の要否・応答の採否・リトライ) は
     // imas-core `domain/auth_rules.rs` が持つ。ここは Keychain と通信と状態の反映だけ。
@@ -61,6 +65,7 @@ final class AuthService {
         guard restored.isSignedIn else { return }
         userId = savedId
         userName = KeychainStore.get(userNameKey)
+        writerHandle = KeychainStore.get(writerHandleKey)
         identityToken = restored.identityToken
         sessionToken = restored.sessionToken
         isAdmin = restored.isAdmin
@@ -138,8 +143,9 @@ final class AuthService {
         sessionToken = nil
         isAdmin = false
         isBanned = false
+        writerHandle = nil
         isSignedIn = false
-        for k in [userIdKey, userNameKey, identityTokenKey, sessionTokenKey, isAdminKey, isBannedKey] {
+        for k in [userIdKey, userNameKey, identityTokenKey, sessionTokenKey, isAdminKey, isBannedKey, writerHandleKey] {
             KeychainStore.delete(key: k)
         }
         // user 依存の集計キャッシュ (has_user_liked / has_user_voted) を破棄。
@@ -151,6 +157,8 @@ final class AuthService {
         LocalPollVoteLog.shared.clear()
         BadgeService.shared.invalidateAll()
         ContributionFeedbackStore.shared.resetForSignOut()
+        // 投票に添える属性はアカウントの値。写しを捨てて、次のアカウントに前の人の属性を添えない。
+        VoterAttributesStore.shared.resetForSignOut()
     }
 
     /// App Store Review Guideline 5.1.1(v) 対応:
@@ -171,6 +179,16 @@ final class AuthService {
         )
         userName = name
         KeychainStore.set(name, forKey: userNameKey)
+    }
+
+    /// 書き手の @ID を決めた/変えた/サーバから読んだときに写す。
+    func adoptWriterHandle(_ handle: String?) {
+        writerHandle = handle
+        if let handle {
+            KeychainStore.set(handle, forKey: writerHandleKey)
+        } else {
+            KeychainStore.delete(key: writerHandleKey)
+        }
     }
 
     /// 401 で API 認証に使ったトークンが無効と判明した時に呼ぶ。
@@ -212,6 +230,8 @@ final class AuthService {
             let email: String?
             let isAdmin: Bool
             let displayName: String?
+            /// 書き手の @ID。null ならまだ決めていない (古いサーバは返さない)。
+            let handle: String?
             let expiresIn: Int
         }
         var attempt: UInt32 = 0
@@ -232,6 +252,11 @@ final class AuthService {
                     return
                 }
                 Logger.auth.notice("session_token_issued isAdmin=\(resp.isAdmin, privacy: .public)")
+                adoptWriterHandle(resp.handle)
+                // まだ @ID を決めていなければ、ログイン直後に決める画面を出す (あとで、もできる)。
+                if writerHandleNeedsSetup(handle: resp.handle) {
+                    Task { _ = await WriterHandlePrompt.present(.welcome) }
+                }
                 outcome = .succeeded
             } catch APIClientError.notAuthorized {
                 // identityToken が無効 (期限切れ等) ならリトライしても無駄。
@@ -328,6 +353,8 @@ final class AuthService {
         struct Me: Decodable {
             let uid: String
             let displayName: String?
+            /// 書き手の @ID (古いサーバは返さない → 手元の値を保つ)。
+            let handle: String?
             let isAdmin: Bool
             let isBanned: Bool
             let editCount: Int?
@@ -347,6 +374,9 @@ final class AuthService {
             if let name = refresh.displayName {
                 userName = name
                 KeychainStore.set(name, forKey: userNameKey)
+            }
+            if let handle = me.handle {
+                adoptWriterHandle(handle)
             }
             if let creditOptIn = me.creditOptIn {
                 ContributionFeedbackStore.shared.adoptCreditOptIn(creditOptIn)

@@ -1,18 +1,27 @@
 import type { Env } from "./env";
 import { runScheduledTasks } from "./scheduled";
 import type { RouteContext } from "./routes/context";
-import { gateCommunityRead, handleAppAttest } from "./routes/app_attest";
+import { WorkerEntrypoint } from "cloudflare:workers";
+import { gateCommunityRead, handleAppAttest, internalReads } from "./routes/app_attest";
 import { handleAppLinks } from "./routes/app_links";
 import { handleSyncManifest } from "./routes/sync_manifest";
+import { handleMinimumVersion } from "./routes/minimum_version";
 import { handleAuth } from "./routes/auth";
 import { handleUsers } from "./routes/users";
+import { handleHandles } from "./routes/handles";
+import { handleVoterAttributes } from "./routes/voter_attributes";
 import { handleEdits } from "./routes/edits";
 import { handleAdmin } from "./routes/admin";
 import { handleSetlistPredictions } from "./routes/setlist_predictions";
 import { handlePolls } from "./routes/polls";
+import { handlePollComments } from "./routes/poll_comments";
+import { handlePollReports } from "./routes/poll_reports";
 import { handleDeviceAggregates } from "./routes/device_aggregates";
 import { handlePlays } from "./routes/plays";
 import { handleTags } from "./routes/tags";
+import { handleArticles } from "./routes/articles";
+import { handleNotes } from "./routes/notes";
+import { handleNoteImages } from "./routes/note_images";
 import { handleLyrics } from "./routes/lyrics";
 import { handleLyricsCalls, handleCallsDashboard } from "./routes/calls";
 import { handleLyricsTimings } from "./routes/timings";
@@ -178,6 +187,7 @@ async function handleRoot(ctx: RouteContext): Promise<Response | null> {
       "POST /auth/login",
       "GET /auth/me",
       "GET /sync/manifest",
+      "GET /minimum-version",
       "POST /edits",
       "GET /edits?brand_id=&record_type=&editor_id=&page=1&limit=20",
       "GET /me/edits?page=1&limit=20",
@@ -188,6 +198,8 @@ async function handleRoot(ctx: RouteContext): Promise<Response | null> {
       "GET /users/me/badges",
       "GET /users/:user_id/badges",
       "POST /users/me/credit",
+      "GET /users/me/voter-attributes",
+      "PUT /users/me/voter-attributes",
       "GET /me/feedback?since=",
       "POST /shows/views",
       "GET /shows/:id/credits",
@@ -210,6 +222,51 @@ async function handleRoot(ctx: RouteContext): Promise<Response | null> {
       "POST /polls/:id/votes",
       "DELETE /polls/:id/votes/:entityId",
       "DELETE /polls/:id",
+      "GET /polls/:id/comments",
+      "GET /polls/:id/comments/me",
+      "PUT /polls/:id/comment",
+      "DELETE /polls/:id/comment",
+      "PUT /poll-comments/:id/like",
+      "DELETE /poll-comments/:id/like",
+      "POST /poll-comments/:id/report",
+      "PUT /admin/poll-comments/:id",
+      "GET /articles?type=",
+      "GET /articles/:type/:id",
+      "GET /articles/:type/:id/history",
+      "GET /articles/:type/:id/revisions/:rev",
+      "PUT /articles/:type/:id",
+      "POST /articles/:type/:id/revert",
+      "GET /articles/:type/:id/draft",
+      "PUT /articles/:type/:id/draft",
+      "DELETE /articles/:type/:id/draft",
+      "GET /me/article-drafts",
+      "PUT /admin/article-revisions/:rev",
+      "POST /admin/articles/seed",
+      "GET /notes",
+      "GET /notes/refs/:kind/:id",
+      "GET /notes/:id",
+      "GET /notes/:id/rendered",
+      "GET /notes/:id/me",
+      "POST /notes",
+      "PUT /notes/:id",
+      "DELETE /notes/:id",
+      "PUT /notes/:id/like",
+      "DELETE /notes/:id/like",
+      "PUT /notes/:id/bookmark",
+      "DELETE /notes/:id/bookmark",
+      "POST /notes/:id/report",
+      "GET /writers/:publicId",
+      "PUT /writers/:publicId/follow",
+      "DELETE /writers/:publicId/follow",
+      "GET /me/notes",
+      "GET /me/note-bookmarks",
+      "GET /me/following-notes",
+      "GET /me/note-drafts",
+      "POST /me/note-drafts",
+      "GET /me/note-drafts/:id",
+      "PUT /me/note-drafts/:id",
+      "DELETE /me/note-drafts/:id",
+      "PUT /admin/notes/:id",
       // 曲詳細の集計束ね (tags + similar + penlight、認証時のみ lyrics も同梱)。
       "GET /songs/:song_id/detail",
       // 歌詞は 1 リクエスト 1 曲・認証必須 (JASRAC 許諾の「一括ダウンロード不可」)。
@@ -259,13 +316,23 @@ const ROUTES: ReadonlyArray<(ctx: RouteContext) => Promise<Response | null>> = [
   handleAppLinks,
   // 同期の目録 (型ごとの最新 modifiedAt)。公開キャッシュ 60 秒。
   handleSyncManifest,
+  // 古いアプリを締め出す下限 (wrangler.jsonc の vars)。公開キャッシュ 5 分。
+  handleMinimumVersion,
   handleAuth,
   // 手応え (Good の新着・セトリの閲覧数) と公演の奥付。/users/me/credit は handleUsers より前。
   handleContributionFeedback,
+  // 書き手の @ID (/users/me/handle と /handles/:handle)。/users/me より前。
+  handleHandles,
+  // 投票に添える属性 (/users/me/voter-attributes)。/users/me より前。
+  handleVoterAttributes,
   handleUsers,
   handleEdits,
   handleAdmin,
   handleSetlistPredictions,
+  // お題のひとこと (公開コメント。返信・DM は無い)。一覧は公開キャッシュ。
+  handlePollComments,
+  // お題そのものの通報と、運営が隠す・戻す口 (/polls/:id/report・/admin/polls/:id)。
+  handlePollReports,
   handlePolls,
   // みんなのプレイリスト (曲 id の並び・タイトル・ひとこと)。一覧と 1 つ取りは公開キャッシュ。
   handleCommunityPlaylists,
@@ -273,6 +340,11 @@ const ROUTES: ReadonlyArray<(ctx: RouteContext) => Promise<Response | null>> = [
   // 再生回数 (POST /plays/batch) と全曲の数 (GET /community/song-stats。公開キャッシュ 30 分)。
   handlePlays,
   handleTags,
+  // 記事 (用語辞典)。読み取りは公開キャッシュ、書き込みは要ログイン (routes/articles.ts 冒頭)。
+  handleArticles,
+  // ノート (ユーザーのブログ)。読み取りは公開キャッシュ、書き込みは要ログイン (routes/notes.ts 冒頭)。
+  handleNoteImages,
+  handleNotes,
   // 歌詞 (GET /songs/:id/lyrics・/lyrics/search・/admin/lyrics/*)。
   // ⚠️ ゲートの対象 (isCommunityRead) には足さないこと。歌詞は下の isLyricsRead で
   //    edgeCacheEligible から明示的に外してあり、共有キャッシュに載らない。
@@ -340,7 +412,7 @@ async function dispatch(ctx: RouteContext): Promise<Response> {
 // Main fetch handler
 // ---------------------------------------------------------------------------
 
-export default {
+const worker = {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const requestId = crypto.randomUUID();
     const { json, error, rateLimitResponse, rateLimitSimple, cors } = makeResponders(request, env);
@@ -429,3 +501,33 @@ export default {
     await runScheduledTasks(event.cron, env);
   },
 };
+export default worker;
+
+/**
+ * Web の Worker が読んでよいもの: ノートの一覧・記事 (札で埋めたもの)・ある曲やタグが出てくるノート・書き手、お題のひとことの一覧。GET だけ。
+ * ひとことは公開の一覧だけ (本人向けの /comments/me は通さない)。
+ */
+export const WEB_READABLE =
+  /^\/(notes|notes\/[a-z0-9]{1,20}\/rendered|notes\/refs\/[a-z_]{1,20}\/[^/]{1,200}|writers\/[a-z0-9]{1,20}|writers\/@[a-z0-9_]{3,20}|polls\/[A-Za-z0-9_-]{1,64}\/comments|note-images\/[a-z0-9]{8,32}\.(?:jpg|png|webp|gif))$/;
+
+/** WebReader の中身 (クラスの外に出してあるのはテストから呼ぶため)。 */
+export async function webRead(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  const url = new URL(request.url);
+  if (request.method !== "GET" || !WEB_READABLE.test(url.pathname)) {
+    return new Response(JSON.stringify({ error: "Not found" }), { status: 404, headers: { "Content-Type": "application/json; charset=utf-8" } });
+  }
+  const inner = new Request(url.toString(), { method: "GET" });
+  internalReads.add(inner);
+  return worker.fetch(inner, env, ctx);
+}
+
+/**
+ * Web の Worker (imas-live-web) 専用の口。wrangler の services で entrypoint: "WebReader" を
+ * 指して繋ぐ。インターネットからは届かないので、ここを通った読み取りはアプリ証明の関所を通す。
+ * ログインや端末の印は持ち込ませない (誰が読んでも同じ中身 = 公開キャッシュに載る形だけ)。
+ */
+export class WebReader extends WorkerEntrypoint<Env> {
+  async fetch(request: Request): Promise<Response> {
+    return webRead(request, this.env, this.ctx);
+  }
+}

@@ -1,0 +1,667 @@
+//! ノート (ユーザーのブログ) を書く側の規則。
+//!
+//! 本文は imas-article の `Syntax::NOTE` の Markdown (読み方はあちらにだけある)。ここは
+//!
+//! - 種類の名前と説明 ([`note_kinds`])。Web の `KIND_LABEL` と同じ言葉。
+//! - 見たまま編集 (WebView) と Markdown の行き来 ([`note_editor_json`] / [`note_markdown_from_editor_json`])。
+//!   用語辞典の編集 (`articles.rs`) に、太字・引用・区切り線・差し込みを足した形。
+//! - 公開の前の確かめと、サーバに断られたときの言い方。
+//! - 公開したノートの URL。
+//!
+//! 通信の形 (パス・JSON) は `imas-live-api/src/routes/notes.ts` が契約。
+
+use std::collections::HashMap;
+
+use serde::{Deserialize, Serialize};
+
+use imas_article::{Block, Embed, Inline, Syntax};
+
+/// 題の文字数の上限 (サーバの `MAX_TITLE_CHARS` と同じ)。
+pub const NOTE_MAX_TITLE_CHARS: u32 = 80;
+
+// ---------------------------------------------------------------------------
+// 種類
+// ---------------------------------------------------------------------------
+
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
+pub struct NoteKindOption {
+    /// API の値 (`report` / `oshi` / `songs` / `ranking` / `free`)。
+    pub wire: String,
+    /// 「参戦レポ」。
+    pub label: String,
+    /// 選ぶときに添える 1 行。
+    pub hint: String,
+    /// 公演から始める種類か (参戦レポ)。
+    pub starts_from_show: bool,
+}
+
+const KINDS: [(&str, &str, &str); 5] = [
+    ("report", "参戦レポ", "行ったライブのこと。参加した公演から始められます"),
+    ("oshi", "推し語り", "担当や好きなアイドルのこと"),
+    ("songs", "曲の話", "好きな曲、聴きどころ、思い出"),
+    ("ranking", "ランキング", "自分だけの順位をつけて語る"),
+    ("free", "自由に", "決まりなしで書く"),
+];
+
+/// 書く種類 (選ぶ順)。
+pub fn note_kinds() -> Vec<NoteKindOption> {
+    KINDS
+        .iter()
+        .map(|(w, l, h)| NoteKindOption {
+            wire: (*w).into(),
+            label: (*l).into(),
+            hint: (*h).into(),
+            starts_from_show: *w == "report",
+        })
+        .collect()
+}
+
+/// 種類の名前。知らない値は「自由に」。
+pub fn note_kind_label(wire: &str) -> String {
+    KINDS.iter().find(|(w, ..)| *w == wire).map_or("自由に", |(_, l, _)| l).to_string()
+}
+
+// ---------------------------------------------------------------------------
+// 見たまま編集とのやりとり
+// ---------------------------------------------------------------------------
+//
+//   {"blocks":[{"t":"h","text":"MC"},
+//              {"t":"p","runs":[{"text":"とても"},{"text":"よかった","b":true},{"text":"曲","kind":"song","id":"s1"}]},
+//              {"t":"ul","items":[[{"text":"項目"}]]},
+//              {"t":"q","runs":[{"text":"引用"}]},
+//              {"t":"hr"},
+//              {"t":"embed","kind":"setlist","id":"show_1","from":19,"to":21,"caption":"…","image":false}]}
+//
+// `caption` と `image` は見せるためだけのもので、Markdown に戻すときは読まない。
+
+#[derive(Serialize, Deserialize, Default)]
+struct Run {
+    text: String,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    b: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    kind: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    id: Option<String>,
+}
+
+#[derive(Serialize, Deserialize)]
+#[serde(tag = "t")]
+enum EditorBlock {
+    #[serde(rename = "h")]
+    Heading { text: String },
+    #[serde(rename = "p")]
+    Paragraph { runs: Vec<Run> },
+    #[serde(rename = "ul")]
+    List { items: Vec<Vec<Run>> },
+    #[serde(rename = "q")]
+    Quote { runs: Vec<Run> },
+    #[serde(rename = "hr")]
+    Rule,
+    #[serde(rename = "embed")]
+    Embed {
+        kind: String,
+        id: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        from: Option<u32>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        to: Option<u32>,
+        #[serde(default, skip_serializing_if = "String::is_empty")]
+        caption: String,
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        image: bool,
+    },
+}
+
+#[derive(Serialize, Deserialize)]
+struct EditorDoc {
+    blocks: Vec<EditorBlock>,
+}
+
+/// 本文に出てくる差し込み 1 つ (名前を引くため)。
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
+pub struct NoteEmbedRef {
+    pub kind: String,
+    pub id: String,
+}
+
+/// 差し込みの名前 (曲名・公演名など。呼ぶ側が DB で引いたもの)。
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
+pub struct NoteEmbedName {
+    pub kind: String,
+    pub id: String,
+    pub name: String,
+}
+
+/// 本文の差し込み (`web` を除く。重なりは 1 つに)。編集画面に渡す前に名前を引く。
+pub fn note_embeds(markdown: &str) -> Vec<NoteEmbedRef> {
+    let doc = imas_article::parse(markdown, Syntax::NOTE);
+    let mut out: Vec<NoteEmbedRef> = Vec::new();
+    for e in doc.embeds() {
+        if e.kind == "web" || out.iter().any(|r| r.kind == e.kind && r.id == e.id) {
+            continue;
+        }
+        out.push(NoteEmbedRef { kind: e.kind.clone(), id: e.id.clone() });
+    }
+    out
+}
+
+/// 差し込みを編集画面で見せる 1 行 (「曲 · 自分REST@RT」「セトリ · 〇〇 DAY1 · 19〜21 曲目」)。
+pub fn note_embed_caption(kind: &str, name: &str, from: Option<u32>, to: Option<u32>) -> String {
+    let head = match kind {
+        "song" => "曲",
+        "idol" => "アイドル",
+        "unit" => "ユニット",
+        "event" => "ライブ",
+        "show" => "公演",
+        "setlist" => "セトリ",
+        "web" => "リンク",
+        _ => "差し込み",
+    };
+    let mut s = format!("{head} · {name}");
+    if let (Some(f), Some(t)) = (from, to) {
+        if f == t {
+            s.push_str(&format!(" · {f} 曲目"));
+        } else {
+            s.push_str(&format!(" · {f}〜{t} 曲目"));
+        }
+    }
+    s
+}
+
+fn embed_block(e: &Embed, names: &HashMap<(String, String), String>) -> EditorBlock {
+    let (from, to) = e.range.map_or((None, None), |(f, t)| (Some(f), Some(t)));
+    let name = if e.kind == "web" {
+        imas_article::web_host(&e.id).unwrap_or_else(|| e.id.clone())
+    } else {
+        names.get(&(e.kind.clone(), e.id.clone())).cloned().unwrap_or_else(|| "（見つからない項目）".into())
+    };
+    EditorBlock::Embed {
+        kind: e.kind.clone(),
+        id: e.id.clone(),
+        from,
+        to,
+        caption: note_embed_caption(&e.kind, &name, from, to),
+        image: e.is_web_image(),
+    }
+}
+
+fn runs_of(inlines: &[Inline]) -> Vec<Run> {
+    inlines
+        .iter()
+        .map(|i| match i {
+            Inline::Text(t) => Run { text: t.clone(), ..Run::default() },
+            Inline::Strong(t) => Run { text: t.clone(), b: true, ..Run::default() },
+            Inline::Link { text, kind, id } => Run { text: text.clone(), kind: Some(kind.clone()), id: Some(id.clone()), b: false },
+        })
+        .collect()
+}
+
+/// 本文を編集画面に渡す JSON にする。`names` は [`note_embeds`] の名前を引いたもの。
+pub fn note_editor_json(markdown: &str, names: &[NoteEmbedName]) -> String {
+    let names: HashMap<(String, String), String> =
+        names.iter().map(|n| ((n.kind.clone(), n.id.clone()), n.name.clone())).collect();
+    let doc = imas_article::parse(markdown, Syntax::NOTE);
+    let blocks = doc
+        .blocks
+        .iter()
+        .map(|b| match b {
+            Block::Heading(t) => EditorBlock::Heading { text: t.clone() },
+            Block::Paragraph(i) => EditorBlock::Paragraph { runs: runs_of(i) },
+            Block::List(items) => EditorBlock::List { items: items.iter().map(|i| runs_of(i)).collect() },
+            Block::Quote(i) => EditorBlock::Quote { runs: runs_of(i) },
+            Block::Rule => EditorBlock::Rule,
+            Block::Embed(e) => embed_block(e, &names),
+        })
+        .collect();
+    serde_json::to_string(&EditorDoc { blocks }).unwrap_or_else(|_| r#"{"blocks":[]}"#.into())
+}
+
+/// 差し込みを 1 つ足すときに編集画面へ渡す JSON (ブロック 1 つ)。`name` は表示名 (web は URL のままでよい)。
+pub fn note_embed_block_json(kind: &str, id: &str, from: Option<u32>, to: Option<u32>, name: &str) -> String {
+    let range = match (from, to) {
+        (Some(f), Some(t)) if f >= 1 && f <= t => Some((f, t)),
+        _ => None,
+    };
+    let e = Embed { kind: kind.into(), id: id.into(), range };
+    let names = HashMap::from([((kind.to_string(), id.to_string()), name.to_string())]);
+    serde_json::to_string(&embed_block(&e, &names)).unwrap_or_default()
+}
+
+fn inlines_of(runs: Vec<Run>) -> Vec<Inline> {
+    let mut out: Vec<Inline> = Vec::new();
+    for r in runs {
+        if r.text.is_empty() {
+            continue;
+        }
+        match (r.kind, r.id) {
+            (Some(kind), Some(id)) if !r.text.trim().is_empty() => out.push(Inline::Link { text: r.text, kind, id }),
+            // 太字は改行をまたげない (`**` は 1 行の中)。改行で割って、空白だけの所は地の文にする。
+            _ if r.b => {
+                for (n, line) in r.text.split('\n').enumerate() {
+                    if n > 0 {
+                        push_text(&mut out, "\n");
+                    }
+                    if line.trim().is_empty() {
+                        push_text(&mut out, line);
+                    } else {
+                        match out.last_mut() {
+                            Some(Inline::Strong(t)) => t.push_str(line),
+                            _ => out.push(Inline::Strong(line.to_string())),
+                        }
+                    }
+                }
+            }
+            _ => push_text(&mut out, &r.text),
+        }
+    }
+    out
+}
+
+fn push_text(out: &mut Vec<Inline>, text: &str) {
+    if text.is_empty() {
+        return;
+    }
+    match out.last_mut() {
+        Some(Inline::Text(t)) => t.push_str(text),
+        _ => out.push(Inline::Text(text.to_string())),
+    }
+}
+
+fn has_text(inlines: &[Inline]) -> bool {
+    inlines.iter().any(|i| match i {
+        Inline::Text(t) | Inline::Strong(t) => !t.trim().is_empty(),
+        Inline::Link { .. } => true,
+    })
+}
+
+/// 編集画面の JSON を、保存する Markdown にする (空の段落・空の項目は落とす)。読めない JSON は空文字。
+pub fn note_markdown_from_editor_json(json: &str) -> String {
+    let Ok(doc) = serde_json::from_str::<EditorDoc>(json) else { return String::new() };
+    let mut blocks: Vec<Block> = Vec::new();
+    for b in doc.blocks {
+        match b {
+            EditorBlock::Heading { text } => {
+                let t = text.split_whitespace().collect::<Vec<_>>().join(" ");
+                if !t.is_empty() {
+                    blocks.push(Block::Heading(t));
+                }
+            }
+            EditorBlock::Paragraph { runs } => {
+                let i = inlines_of(runs);
+                if has_text(&i) {
+                    blocks.push(Block::Paragraph(i));
+                }
+            }
+            EditorBlock::Quote { runs } => {
+                let i = inlines_of(runs);
+                if has_text(&i) {
+                    blocks.push(Block::Quote(i));
+                }
+            }
+            EditorBlock::List { items } => {
+                let items: Vec<_> = items.into_iter().map(inlines_of).filter(|i| has_text(i)).collect();
+                if !items.is_empty() {
+                    blocks.push(Block::List(items));
+                }
+            }
+            EditorBlock::Rule => {
+                // 頭と、続けて置いた区切り線は落とす。
+                if !blocks.is_empty() && !matches!(blocks.last(), Some(Block::Rule)) {
+                    blocks.push(Block::Rule);
+                }
+            }
+            EditorBlock::Embed { kind, id, from, to, .. } => {
+                let range = match (from, to) {
+                    (Some(f), Some(t)) if f >= 1 && f <= t => Some((f, t)),
+                    _ => None,
+                };
+                if !id.is_empty() {
+                    blocks.push(Block::Embed(Embed { kind, id, range }));
+                }
+            }
+        }
+    }
+    while matches!(blocks.last(), Some(Block::Rule)) {
+        blocks.pop();
+    }
+    if blocks.is_empty() {
+        return String::new();
+    }
+    // 書き戻した形をもう一度読み直してそろえる (段落の頭の `## ` などの扱いを読み方と一致させる)。
+    let md = imas_article::Doc { blocks }.to_markdown();
+    imas_article::parse(&md, Syntax::NOTE).to_markdown()
+}
+
+/// 本文の文字数 (書式と改行を除く)。書いている最中に小さく出す。
+pub fn note_char_count(markdown: &str) -> u32 {
+    imas_article::parse(markdown, Syntax::NOTE).char_count() as u32
+}
+
+// ---------------------------------------------------------------------------
+// 外の画像・ページ
+// ---------------------------------------------------------------------------
+
+/// 差し込む外のページの URL を確かめる。使えるなら前後の空白を落とした URL、だめなら理由 (Err)。
+pub fn note_web_url(input: &str) -> Result<String, String> {
+    let url = input.trim();
+    if url.is_empty() {
+        return Err("URL を入れてください。".into());
+    }
+    if imas_article::web_host(url).is_none() {
+        return Err("https:// で始まる URL を入れてください。".into());
+    }
+    match imas_article::parse_strict(&format!("::web[{url}]"), Syntax::NOTE) {
+        Ok(doc) if matches!(doc.blocks.as_slice(), [Block::Embed(_)]) => Ok(url.to_string()),
+        _ => Err("この URL は差し込めません。".into()),
+    }
+}
+
+/// 外のページの差し込みが画像として出るか (X・Imgur)。
+pub fn note_web_url_is_image(url: &str) -> bool {
+    Embed { kind: "web".into(), id: url.trim().into(), range: None }.is_web_image()
+}
+
+// ---------------------------------------------------------------------------
+// 公開の前の確かめ・断られたとき
+// ---------------------------------------------------------------------------
+
+fn error_ja(reason: &str) -> &'static str {
+    match reason {
+        "title is required" => "題を入れてください。",
+        "title must be 80 characters or less" => "題は 80 字までです。",
+        "title has control characters" | "body has control characters" => "使えない文字が入っています。",
+        "markdown is required" | "body is empty" => "本文が空です。",
+        "body is too long" => "本文が長すぎます（2 万字まで）。",
+        "body has too many blocks" => "段落や見出しが多すぎます。",
+        "only ## headings are allowed" => "見出しは 1 段だけ使えます。",
+        "heading is empty" => "空の見出しがあります。",
+        "heading is too long" => "見出しが長すぎます（60 字まで）。",
+        "images are not allowed" => "画像は X か Imgur に上げて、URL で差し込んでください。",
+        "only in-app links are allowed" => "リンクはアプリの中のページにだけ張れます。外のページは差し込みで入れてください。",
+        "link text is empty" => "文字の無いリンクがあります。",
+        "link id is invalid" => "リンク先が読めないリンクがあります。",
+        "unknown embed kind" | "embed is invalid" => "読めない差し込みがあります。",
+        "kind is invalid" => "種類を選んでください。",
+        "showId is invalid" => "公演が読めません。選び直してください。",
+        "you can keep 30 drafts" => "下書きは 30 本までです。使わない下書きを消してください。",
+        _ => "公開できませんでした。もう一度試してください。",
+    }
+}
+
+fn with_line(msg: &str, line: Option<usize>) -> String {
+    match line {
+        Some(l) if l > 0 => format!("{msg}（{l} 行目あたり）"),
+        _ => msg.to_string(),
+    }
+}
+
+/// 公開の前に手元で確かめる。問題が無ければ None、あれば出す 1 行。
+pub fn note_publish_problem(title: &str, markdown: &str) -> Option<String> {
+    let t = title.split_whitespace().collect::<Vec<_>>().join(" ");
+    if t.is_empty() {
+        return Some(error_ja("title is required").into());
+    }
+    if t.chars().count() > NOTE_MAX_TITLE_CHARS as usize {
+        return Some(error_ja("title must be 80 characters or less").into());
+    }
+    match imas_article::parse_strict(markdown, Syntax::NOTE) {
+        Ok(_) => None,
+        Err(e) => Some(with_line(error_ja(e.kind.message()), Some(e.line))),
+    }
+}
+
+/// 公開・書き直し・下書きの保存が断られたときの 1 行。`status` 0 は届かなかった。
+pub fn note_rejection_message(status: u16, response_json: &str) -> String {
+    match status {
+        0 => return "通信できませんでした。電波のよいところでもう一度試してください。".into(),
+        401 => return "書くにはサインインが要ります。".into(),
+        403 => return "このアカウントでは書けません。".into(),
+        404 => return "このノートは見つかりませんでした。".into(),
+        _ => {}
+    }
+    #[derive(Deserialize)]
+    struct E {
+        error: serde_json::Value,
+    }
+    let raw = serde_json::from_str::<E>(response_json)
+        .ok()
+        .and_then(|e| match e.error {
+            serde_json::Value::String(s) => Some(s),
+            serde_json::Value::Object(o) => o.get("message").and_then(|m| m.as_str()).map(str::to_string),
+            _ => None,
+        })
+        .unwrap_or_default();
+    if status == 429 {
+        return if raw.contains("a day") {
+            "公開できるのは 1 日 5 本までです。下書きに残して、明日公開してください。".into()
+        } else {
+            "少し時間をおいて、もう一度試してください。".into()
+        };
+    }
+    let (reason, line) = match raw.rsplit_once(" (line ") {
+        Some((r, rest)) => (r.to_string(), rest.trim_end_matches(')').parse::<usize>().ok()),
+        None => (raw.clone(), None),
+    };
+    with_line(error_ja(&reason), line)
+}
+
+/// 公開したノートの Web の URL。
+pub fn note_web_url_for(id: &str) -> String {
+    format!("{}/notes/{}/", crate::domain::share_text::WEB_ORIGIN, id)
+}
+
+// ---------------------------------------------------------------------------
+// 取り下げ・通報 (読む側)
+// ---------------------------------------------------------------------------
+
+/// この人数の通報で自動で伏せる (API の `AUTO_HIDE_REPORTS` と同じ)。
+pub const NOTE_AUTO_HIDE_REPORTS: u32 = 3;
+
+/// 通報の理由。
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
+pub struct NoteReportReason {
+    /// API の値 (`spam` / `abuse` / `rights` / `lyrics` / `privacy` / `other`、`REPORT_REASONS` と同じ)。
+    pub wire: String,
+    pub label: String,
+}
+
+/// 通報の理由 (選ぶ順)。
+pub fn note_report_reasons() -> Vec<NoteReportReason> {
+    [
+        ("spam", "スパム・宣伝"),
+        ("abuse", "嫌がらせ・誹謗中傷"),
+        ("rights", "権利侵害 (画像・文章の無断転載など)"),
+        ("lyrics", "歌詞の転載"),
+        ("privacy", "個人情報"),
+        ("other", "その他"),
+    ]
+    .into_iter()
+    .map(|(wire, label)| NoteReportReason { wire: wire.into(), label: label.into() })
+    .collect()
+}
+
+/// 消す・通報するで画面に出す決まった言葉。iOS と Android で同じ言葉にするため 1 か所に置く。
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
+pub struct NoteModerationTexts {
+    /// 自分のノートの行の「ノートを消す」。
+    pub delete_action: String,
+    /// 消す前の確かめ。
+    pub delete_confirm: String,
+    /// 確かめの「消す」。
+    pub delete_button: String,
+    /// 消せなかったときの見出し。
+    pub delete_failed_title: String,
+    /// みんなの行の「通報する」。
+    pub report_action: String,
+    /// 通報シートの題。
+    pub report_title: String,
+    /// 理由の上の一行。
+    pub report_lead: String,
+    /// 詳細の欄の見出しと置き文字。
+    pub report_detail_label: String,
+    pub report_detail_placeholder: String,
+    /// 通報シートの「通報する」。
+    pub report_button: String,
+    /// 通報シートの下の一行。
+    pub report_rule: String,
+    /// 通報済みのノートを開いたとき。
+    pub already_reported: String,
+    /// 送れたとき。
+    pub reported: String,
+    /// 送れなかったときの見出し。
+    pub report_failed_title: String,
+}
+
+pub fn note_moderation_texts() -> NoteModerationTexts {
+    NoteModerationTexts {
+        delete_action: "ノートを消す".into(),
+        delete_confirm: "このノートを消しますか。ページも見られなくなります。".into(),
+        delete_button: "消す".into(),
+        delete_failed_title: "消せませんでした".into(),
+        report_action: "通報する".into(),
+        report_title: "ノートを通報する".into(),
+        report_lead: "どこが問題か選んでください".into(),
+        report_detail_label: "詳しく (任意)".into(),
+        report_detail_placeholder: "どの部分か、なにが問題かなど".into(),
+        report_button: "通報する".into(),
+        report_rule: format!(
+            "{NOTE_AUTO_HIDE_REPORTS}人から通報されたノートは自動で伏せ、運営が確認します。通報した人の名前は、書いた人に伝わりません。"
+        ),
+        already_reported: "このノートはもう通報しています。".into(),
+        reported: "通報しました".into(),
+        report_failed_title: "通報できませんでした".into(),
+    }
+}
+
+/// 詳細の長さの上限 (サーバは 500 字で切る)。
+pub const NOTE_REPORT_DETAIL_MAX_CHARS: usize = 500;
+
+/// `POST /notes/:id/report` の本文。詳細は前後の空白を落とし、空なら付けない。
+pub fn note_report_body_json(reason: &str, detail: &str) -> String {
+    let d: String = detail.trim().chars().take(NOTE_REPORT_DETAIL_MAX_CHARS).collect();
+    let mut body = serde_json::json!({ "reason": reason });
+    if !d.is_empty() {
+        body["detail"] = serde_json::Value::String(d);
+    }
+    body.to_string()
+}
+
+/// 消す・通報するが断られたときの 1 行 (`status` 0 は届かなかった)。
+pub fn note_moderation_rejection_message(status: u16, response_json: &str) -> String {
+    match status {
+        0 => return "通信できませんでした。電波のよいところでもう一度試してください。".into(),
+        401 => return "ログインが要ります。".into(),
+        403 => return "このアカウントではできません。".into(),
+        404 => return "このノートは見つかりませんでした。もう消えているかもしれません。".into(),
+        429 => return "少し時間をおいて、もう一度試してください。".into(),
+        _ => {}
+    }
+    if response_json.contains("cannot report your own note") {
+        return "自分のノートは通報できません。".into();
+    }
+    if response_json.contains("reason is invalid") {
+        return "理由を選んでください。".into();
+    }
+    "うまくいきませんでした。もう一度試してください。".into()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn report_reasons_match_api() {
+        let w: Vec<_> = note_report_reasons().into_iter().map(|r| r.wire).collect();
+        assert_eq!(w, ["spam", "abuse", "rights", "lyrics", "privacy", "other"]);
+    }
+
+    #[test]
+    fn report_body_drops_empty_detail_and_caps_length() {
+        assert_eq!(note_report_body_json("spam", "  "), r#"{"reason":"spam"}"#);
+        let v: serde_json::Value = serde_json::from_str(&note_report_body_json("other", " あ ")).unwrap();
+        assert_eq!(v["detail"], "あ");
+        let long = "x".repeat(600);
+        let v: serde_json::Value = serde_json::from_str(&note_report_body_json("other", &long)).unwrap();
+        assert_eq!(v["detail"].as_str().unwrap().chars().count(), NOTE_REPORT_DETAIL_MAX_CHARS);
+    }
+
+    #[test]
+    fn moderation_rejection_reads_own_note() {
+        assert_eq!(
+            note_moderation_rejection_message(400, r#"{"error":"cannot report your own note"}"#),
+            "自分のノートは通報できません。"
+        );
+        assert!(note_moderation_rejection_message(0, "").starts_with("通信"));
+    }
+
+    fn name(kind: &str, id: &str, name: &str) -> NoteEmbedName {
+        NoteEmbedName { kind: kind.into(), id: id.into(), name: name.into() }
+    }
+
+    #[test]
+    fn kinds_match_web_labels() {
+        let k = note_kinds();
+        assert_eq!(k.iter().map(|o| o.wire.as_str()).collect::<Vec<_>>(), ["report", "oshi", "songs", "ranking", "free"]);
+        assert!(k[0].starts_from_show && !k[1].starts_from_show);
+        assert_eq!(note_kind_label("songs"), "曲の話");
+        assert_eq!(note_kind_label("??"), "自由に");
+    }
+
+    #[test]
+    fn editor_round_trip_keeps_note_syntax() {
+        let md = "## MC\n\nとても**よかった**し[自分REST@RT](song:s1)も\n2 行目\n\n- 項目\n\n> 引用の文\n> 続き\n\n---\n\n::setlist[show_1]{from=19 to=21}\n\n::web[https://i.imgur.com/a.png]\n";
+        let json = note_editor_json(md, &[name("setlist", "show_1", "〇〇 DAY1")]);
+        assert!(json.contains(r#""caption":"セトリ · 〇〇 DAY1 · 19〜21 曲目""#), "{json}");
+        assert!(json.contains(r#""image":true"#));
+        assert_eq!(note_markdown_from_editor_json(&json), md);
+    }
+
+    #[test]
+    fn bold_across_lines_and_stray_rules_are_tidied() {
+        let json = r#"{"blocks":[{"t":"hr"},{"t":"p","runs":[{"text":"a"},{"text":"太\n字","b":true}]},{"t":"hr"},{"t":"hr"},{"t":"p","runs":[{"text":"  "}]},{"t":"hr"}]}"#;
+        assert_eq!(note_markdown_from_editor_json(json), "a**太**\n**字**\n");
+    }
+
+    #[test]
+    fn embeds_list_skips_web_and_dupes() {
+        let md = "::song[s1]\n\n::song[s1]\n\n::web[https://x.com/a]\n\n::setlist[sh]";
+        assert_eq!(note_embeds(md), vec![
+            NoteEmbedRef { kind: "song".into(), id: "s1".into() },
+            NoteEmbedRef { kind: "setlist".into(), id: "sh".into() },
+        ]);
+    }
+
+    #[test]
+    fn embed_block_for_insert() {
+        let j = note_embed_block_json("song", "s1", None, None, "曲名");
+        assert_eq!(j, r#"{"t":"embed","kind":"song","id":"s1","caption":"曲 · 曲名"}"#);
+        let j = note_embed_block_json("setlist", "sh", Some(3), Some(3), "公演");
+        assert!(j.contains("3 曲目"));
+    }
+
+    #[test]
+    fn web_url_check() {
+        assert_eq!(note_web_url(" https://i.imgur.com/a.png "), Ok("https://i.imgur.com/a.png".into()));
+        assert!(note_web_url("http://example.com").is_err());
+        assert!(note_web_url("").is_err());
+        assert!(note_web_url_is_image("https://pbs.twimg.com/media/x.jpg"));
+        assert!(!note_web_url_is_image("https://example.com/x.jpg"));
+    }
+
+    #[test]
+    fn publish_problems() {
+        assert_eq!(note_publish_problem(" ", "本文").as_deref(), Some("題を入れてください。"));
+        assert_eq!(note_publish_problem("題", "").as_deref(), Some("本文が空です。"));
+        assert_eq!(note_publish_problem("題", "# 大見出し").as_deref(), Some("見出しは 1 段だけ使えます。（1 行目あたり）"));
+        assert_eq!(note_publish_problem("題", "本文"), None);
+    }
+
+    #[test]
+    fn rejection_messages() {
+        assert_eq!(note_rejection_message(400, r#"{"error":"heading is empty (line 3)"}"#), "空の見出しがあります。（3 行目あたり）");
+        assert!(note_rejection_message(429, r#"{"error":"you can publish 5 notes a day"}"#).contains("1 日 5 本"));
+        assert!(note_rejection_message(0, "").contains("通信"));
+        assert_eq!(note_web_url_for("abc"), "https://idollivedb.fugaapp.site/notes/abc/");
+    }
+}

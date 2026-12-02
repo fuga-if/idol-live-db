@@ -322,6 +322,8 @@ struct ImasForecastRow: View {
         case probability(Double)
         /// みんなの予想の票数と、いちばん多い票数に対する割合 (0〜1)。
         case votes(Int, share: Double)
+        /// 数を出さない (締切まで順位を伏せるお題)。順位の数字も出さない。
+        case hidden
     }
 
     let rank: Int
@@ -384,6 +386,8 @@ struct ImasForecastRow: View {
     var combineAccessibility: Bool = true
     /// 「予想する」の横に並べる補助の操作 (歌唱メンバー予想の開閉など)。
     var accessory: AnyView? = nil
+    /// 先頭の顔を差し替える (ペアの 2 人・ユニットの顔など。大きさ 40〜44 の枠に収める)。
+    var customLeading: AnyView? = nil
     /// 行の下に開く中身 (歌唱メンバー予想)。
     var expansion: AnyView? = nil
 
@@ -408,8 +412,10 @@ struct ImasForecastRow: View {
 
     private var mainRow: some View {
         HStack(alignment: .top, spacing: DS.Space.rowGap) {
-            ImasRankNumber(rank: rank)
-                .padding(.top, 10)
+            if case .hidden = measure {} else {
+                ImasRankNumber(rank: rank)
+                    .padding(.top, 10)
+            }
             leadingView
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .firstTextBaseline, spacing: DS.Space.gap) {
@@ -450,7 +456,9 @@ struct ImasForecastRow: View {
     }
 
     @ViewBuilder private var leadingView: some View {
-        if let unit {
+        if let customLeading {
+            customLeading
+        } else if let unit {
             ImasUnitAvatar(unit: unit, size: 40)
         } else if let avatar {
             // アイドル・ユニットの候補は写真があれば写真、無ければ ImasAvatar 自身の判子
@@ -496,6 +504,7 @@ struct ImasForecastRow: View {
         switch measure {
         case let .probability(p): return p
         case let .votes(_, share): return share
+        case .hidden: return 0
         }
     }
 
@@ -505,6 +514,8 @@ struct ImasForecastRow: View {
             ImasMetric(value: "\(Int((p * 100).rounded()))", unit: "%", size: .medium, emphasized: rank <= 3)
         case let .votes(n, _):
             ImasMetric(value: "\(n)", unit: "票", size: .medium, emphasized: rank <= 3)
+        case .hidden:
+            EmptyView()
         }
     }
 

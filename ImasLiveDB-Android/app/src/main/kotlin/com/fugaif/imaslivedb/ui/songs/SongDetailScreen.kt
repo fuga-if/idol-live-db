@@ -1,5 +1,6 @@
 package com.fugaif.imaslivedb.ui.songs
 
+import androidx.compose.material.icons.filled.NorthEast
 import com.fugaif.imaslivedb.ui.designsystem.rememberProgressiveCount
 import com.fugaif.imaslivedb.data.lyrics.LyricsFeature
 import com.fugaif.imaslivedb.ui.components.singerLine
@@ -1179,6 +1180,10 @@ private fun CommunityTab(
     ) {
         state.song?.let { song ->
             com.fugaif.imaslivedb.ui.polls.PollAchievementBadges(entityId = song.id, onOpenPoll = onPollClick)
+            com.fugaif.imaslivedb.ui.polls.PollSubjectSection(
+                subjects = listOf(com.fugaif.imaslivedb.data.community.CommunityApi.PollSubject(uniffi.imas_core.PollSubjectKind.SONG, song.id)),
+                onOpenPoll = onPollClick
+            )
         }
         // shouldPromptLogin は BAN 済みを「無反応」に倒す (iOS の .ignore と同じ)。
         // ImasSignInPrompt 自身の isSignedIn チェックはこのゲートの内側でだけ働く。
@@ -1207,7 +1212,18 @@ private fun CommunityTab(
                             modifier = Modifier.combinedClickable(
                                 onClick = { onToggleTag(tag) },
                                 onLongClick = { onTagDetailClick(tag.id) }
-                            )
+                            ),
+                            // ↗ はタグのページ (記事が先に開く) へ。札そのものを押すのは票の付け外し。
+                            trailing = { tint ->
+                                androidx.compose.material3.Icon(
+                                    Icons.Filled.NorthEast,
+                                    contentDescription = "「${tag.name}」の記事を読む",
+                                    tint = tint,
+                                    modifier = Modifier
+                                        .size(16.dp)
+                                        .clickable { onTagDetailClick(tag.id) }
+                                )
+                            }
                         )
                     }
                 }

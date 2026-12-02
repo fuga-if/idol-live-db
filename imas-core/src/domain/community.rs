@@ -25,6 +25,17 @@ pub struct TagRow {
     pub is_official: bool,
 }
 
+/// 記事 (用語辞典) の今の版 1 本。公開用の写しには「誰が」を含めない (版の数と書き手の人数だけ)。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ArticleRow {
+    pub target_type: String,
+    pub target_id: String,
+    pub body_md: String,
+    pub is_initial_ai: bool,
+    pub revision_count: u32,
+    pub editor_count: u32,
+}
+
 /// 何かに付いたタグ 1 件と、その付与数。
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TaggedRow {
@@ -81,6 +92,8 @@ pub struct CommunitySnapshot {
     penlight: HashMap<String, Vec<PenlightVoteRow>>,
     pub polls: Vec<PollRow>,
     poll_entries: HashMap<String, Vec<PollEntryRow>>,
+    /// 記事。鍵は (対象の種類, 対象の id)。
+    articles: HashMap<(String, String), ArticleRow>,
 }
 
 /// 読み込んだ生の行。ローダ (`outbound::community_loader`) が渡す。
@@ -95,6 +108,7 @@ pub struct CommunityRows {
     pub penlight: Vec<PenlightVoteRow>,
     pub polls: Vec<PollRow>,
     pub poll_entries: Vec<PollEntryRow>,
+    pub articles: Vec<ArticleRow>,
 }
 
 /// 付与の行を `key` で束ねる。各束は付与数の多い順、同数は `tie` の昇順
@@ -115,6 +129,18 @@ fn grouped(
 }
 
 impl CommunitySnapshot {
+    /// ある種類の記事を全部 (id の昇順。毎回同じ順に出す)。
+    pub fn articles_of(&self, target_type: &str) -> Vec<&ArticleRow> {
+        let mut v: Vec<&ArticleRow> = self.articles.values().filter(|a| a.target_type == target_type).collect();
+        v.sort_by(|a, b| a.target_id.cmp(&b.target_id));
+        v
+    }
+
+    /// 記事 (用語辞典) 1 本。無ければ `None`。
+    pub fn article(&self, target_type: &str, target_id: &str) -> Option<&ArticleRow> {
+        self.articles.get(&(target_type.to_string(), target_id.to_string()))
+    }
+
     pub fn build(rows: CommunityRows) -> Self {
         // 説明の空欄 (空文字・空白だけ) はここで `None` に畳む (読む側が毎回 trim しない)。
         let vocab = |v: Vec<TagRow>| -> HashMap<String, TagRow> {
@@ -172,6 +198,11 @@ impl CommunitySnapshot {
             penlight,
             polls,
             poll_entries,
+            articles: rows
+                .articles
+                .into_iter()
+                .map(|a| ((a.target_type.clone(), a.target_id.clone()), a))
+                .collect(),
         }
     }
 
@@ -259,6 +290,7 @@ mod tests {
             penlight: vec![],
             polls: vec![],
             poll_entries: vec![],
+            articles: vec![],
         })
     }
 

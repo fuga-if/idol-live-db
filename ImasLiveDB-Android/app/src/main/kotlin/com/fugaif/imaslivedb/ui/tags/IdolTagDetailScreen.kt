@@ -1,5 +1,11 @@
 package com.fugaif.imaslivedb.ui.tags
 
+import androidx.compose.material.icons.filled.Edit
+import com.fugaif.imaslivedb.ui.designsystem.ImasSegmented
+import com.fugaif.imaslivedb.ui.articles.rememberArticleModel
+import com.fugaif.imaslivedb.ui.articles.ArticleSections
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -9,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.MoreVert
@@ -50,6 +57,12 @@ import com.fugaif.imaslivedb.ui.designsystem.ImasRowEmphasis
 import com.fugaif.imaslivedb.ui.designsystem.ImasRowTrailing
 import com.fugaif.imaslivedb.ui.designsystem.ImasTagHeaderCard
 import com.fugaif.imaslivedb.ui.theme.DS
+import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.data.auth.startCommunityEdit
+import com.fugaif.imaslivedb.ui.components.CommunityLoginPromptDialog
+import com.fugaif.imaslivedb.ui.polls.IdolPollCandidatePicker
+import com.fugaif.imaslivedb.ui.designsystem.ImasActionRow
+import com.fugaif.imaslivedb.ui.designsystem.ImasSavingOverlay
 
 /** アイドルタグ詳細。TagDetailScreen (曲タグ) と同じ構成の別プール (idol_tag_master) 版。 */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -66,8 +79,18 @@ fun IdolTagDetailScreen(
     var showReportConfirm by remember { mutableStateOf(false) }
     var showEditSheet by remember { mutableStateOf(false) }
     var showHistorySheet by remember { mutableStateOf(false) }
+    var showAttachPicker by remember { mutableStateOf(false) }
+    val attachState by viewModel.attacher.state.collectAsState()
+    var showLoginPrompt by remember { mutableStateOf(false) }
+    val authState by AppModule.from(context).authService.state.collectAsState()
+    // タグを付けるのは曲・アイドル詳細と同じくログインが要る (BAN 済みは無反応。優先順はコア)。
+    fun openAttachPicker() =
+        authState.startCommunityEdit(promptLogin = { showLoginPrompt = true }, present = { showAttachPicker = true })
 
     LaunchedEffect(tagId) { viewModel.load(context, tagId) }
+    // 記事を先に読ませる (iOS TagDetailTab)。0 = 記事、1 = 付いた数のランキング。
+    var tab by rememberSaveable(tagId) { mutableIntStateOf(0) }
+    val article = rememberArticleModel("idol_tag", tagId)
 
     Scaffold(
         topBar = {
@@ -79,11 +102,26 @@ fun IdolTagDetailScreen(
                     }
                 },
                 actions = {
+                    IconButton(onClick = { openAttachPicker() }) {
+                        Icon(Icons.Filled.Add, contentDescription = "アイドルに付ける")
+                    }
                     Box {
                         IconButton(onClick = { showMenu = true }) {
                             Icon(Icons.Filled.MoreVert, contentDescription = "メニュー")
                         }
                         DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
+                            // タグの説明 (1 行の説明文) の編集と履歴。記事の「記事を編集・編集履歴」と
+                            // 取り違えないよう、本文の前に並べずここに置く。
+                            DropdownMenuItem(
+                                text = { Text("タグの説明を編集", color = DS.ink) },
+                                leadingIcon = { Icon(Icons.Filled.Edit, contentDescription = null, tint = DS.ink) },
+                                onClick = { showMenu = false; showEditSheet = true }
+                            )
+                            DropdownMenuItem(
+                                text = { Text("タグの説明の編集履歴", color = DS.ink) },
+                                leadingIcon = { Icon(Icons.Filled.History, contentDescription = null, tint = DS.ink) },
+                                onClick = { showMenu = false; showHistorySheet = true }
+                            )
                             DropdownMenuItem(
                                 text = { Text("不適切なタグを通報", color = DS.danger) },
                                 leadingIcon = { Icon(Icons.Filled.Flag, contentDescription = null, tint = DS.danger) },
@@ -92,6 +130,13 @@ fun IdolTagDetailScreen(
                         }
                     }
                 }
+            )
+        },
+        bottomBar = {
+            TagAttachUndoBar(
+                state = attachState,
+                onUndo = { viewModel.undoAttach() },
+                onDismiss = { viewModel.attacher.dismissOutcome() }
             )
         }
     ) { padding ->
@@ -113,32 +158,25 @@ fun IdolTagDetailScreen(
                             }
                         }
                         item {
-                            Row(
-                                Modifier.fillMaxWidth().padding(horizontal = DS.Space.screen),
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                ImasButton(
-                                    title = "説明を編集",
-                                    onClick = { showEditSheet = true },
-                                    role = ImasButtonRole.PLAIN,
-                                    size = ImasButtonSize.SMALL
-                                )
-                                ImasButton(
-                                    title = "編集履歴",
-                                    icon = Icons.Filled.History,
-                                    onClick = { showHistorySheet = true },
-                                    role = ImasButtonRole.PLAIN,
-                                    size = ImasButtonSize.SMALL
-                                )
-                            }
+                            ImasSegmented(
+                                labels = listOf("記事", "付いたアイドル ${uiState.idols.size}"),
+                                selection = tab,
+                                onSelect = { tab = it },
+                                modifier = Modifier.padding(horizontal = DS.Space.screen, vertical = DS.Space.gap)
+                            )
                         }
-                        item {
-                            // 見出しは 0 人でも出す (前の版と同じ)。
-                            ImasListSection(title = "「${tag.name}」なアイドルランキング (${uiState.idols.size}人)") {
-                                if (uiState.idols.isEmpty()) {
-                                    ImasEmptyState(icon = Icons.Filled.Sell, title = "まだこのタグが付いたアイドルはいません")
-                                } else {
-                                    uiState.idols.forEachIndexed { idx, row -> IdolRankRow(row, idx + 1, onIdolClick) }
+                        if (tab == 0) {
+                            item { ArticleSections(article, tag.name) }
+                        } else {
+                            item {
+                                // 見出しは 0 人でも出す (前の版と同じ)。
+                                ImasListSection(title = "「${tag.name}」なアイドルランキング (${uiState.idols.size}人)") {
+                                    if (uiState.idols.isEmpty()) {
+                                        ImasEmptyState(icon = Icons.Filled.Sell, title = "まだこのタグが付いたアイドルはいません")
+                                    } else {
+                                        uiState.idols.forEachIndexed { idx, row -> IdolRankRow(row, idx + 1, onIdolClick) }
+                                    }
+                                    ImasActionRow(title = "アイドルを探して付ける", onClick = { openAttachPicker() }, icon = Icons.Filled.Add)
                                 }
                             }
                         }
@@ -152,8 +190,27 @@ fun IdolTagDetailScreen(
                     }
                 }
             }
+            ImasSavingOverlay(attachState.isWorking, label = "送信中")
         }
     }
+
+    if (showAttachPicker) {
+        IdolPollCandidatePicker(
+            alreadySelected = emptySet(),
+            remaining = Int.MAX_VALUE,
+            title = "タグを付ける",
+            onDismiss = { showAttachPicker = false },
+            onConfirm = { ids ->
+                showAttachPicker = false
+                tab = 1
+                viewModel.attach(ids)
+            }
+        )
+    }
+    if (showLoginPrompt) {
+        CommunityLoginPromptDialog(onDismiss = { showLoginPrompt = false })
+    }
+    TagAttachErrorAlert(attachState, onDismiss = { viewModel.attacher.clearError() })
 
     if (showEditSheet && uiState.tag != null) {
         TagEditSheet(

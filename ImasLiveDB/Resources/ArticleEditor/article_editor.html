@@ -1,0 +1,332 @@
+<!doctype html>
+<!--
+  記事 (用語辞典) の見たまま編集。iOS (WKWebView) と Android (WebView) が同じこのファイルを読む。
+
+  ここは Markdown を知らない。小見出し (h2)・段落 (p)・箇条書き (ul/li) とリンク (a[data-kind][data-id]) だけを
+  扱い、アプリとは JSON でやりとりする。Markdown との行き来と書き方の規則は imas-core
+  (article_editor_json / article_markdown_from_editor_json) が持つ。
+
+  アプリ → ここ:  editor.load(json) / editor.setBlock('h'|'p'|'ul') / editor.beginLink()
+                  editor.insertLink(kind, id, text) / editor.removeLink() / editor.theme({...}) / editor.focus()
+  ここ → アプリ:  {type:'ready'} / {type:'change', json} / {type:'state', block, inLink}
+                  {type:'link', text}  (リンクにする文字を選んだ。アプリが行き先を選ばせる)
+-->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<style>
+  :root { --bg: #FFFDF8; --ink: #1D1A22; --ink2: #5B5560; --ink3: #9A938F; --sep: #E4DBCB; --accent: #1D1A22; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); }
+  body { font: 16px/1.85 -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; font-feature-settings: "palt"; -webkit-text-size-adjust: 100%; }
+  #doc { outline: none; padding: 16px 18px 120px; min-height: 60vh; word-break: break-word; }
+  #doc h2 { font-size: 18px; font-weight: 700; line-height: 1.5; margin: 22px 0 6px; }
+  #doc h2:first-child { margin-top: 4px; }
+  #doc p { margin: 0 0 14px; }
+  #doc ul { margin: 0 0 14px; padding-left: 1.3em; }
+  #doc li { margin: 2px 0; }
+  #doc a { color: var(--ink); text-decoration: underline dotted var(--ink3); text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+  #doc:empty::before, #doc.blank::before { content: attr(data-placeholder); color: var(--ink3); pointer-events: none; display: block; }
+</style>
+</head>
+<body>
+<div id="doc" contenteditable="true" spellcheck="false" autocapitalize="off" data-placeholder="ここに本文を書きます"></div>
+<script>
+(function () {
+  "use strict";
+  const doc = document.getElementById("doc");
+  let savedRange = null;
+  let changeTimer = null;
+
+  function send(msg) {
+    if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.editor) {
+      window.webkit.messageHandlers.editor.postMessage(msg);
+    } else if (window.AndroidEditor) {
+      window.AndroidEditor.postMessage(JSON.stringify(msg));
+    }
+  }
+
+  // ---------- JSON → DOM ----------
+  function runsToNodes(parent, runs) {
+    for (const r of runs || []) {
+      if (!r.text) continue;
+      if (r.kind && r.id) {
+        const a = document.createElement("a");
+        a.dataset.kind = r.kind;
+        a.dataset.id = r.id;
+        a.textContent = r.text;
+        parent.appendChild(a);
+      } else {
+        const parts = r.text.split("\n");
+        parts.forEach((p, i) => {
+          if (i > 0) parent.appendChild(document.createElement("br"));
+          if (p) parent.appendChild(document.createTextNode(p));
+        });
+      }
+    }
+  }
+
+  function load(json) {
+    const data = typeof json === "string" ? JSON.parse(json) : json;
+    doc.innerHTML = "";
+    for (const b of data.blocks || []) {
+      if (b.t === "h") {
+        const h = document.createElement("h2");
+        h.textContent = b.text;
+        doc.appendChild(h);
+      } else if (b.t === "p") {
+        const p = document.createElement("p");
+        runsToNodes(p, b.runs);
+        doc.appendChild(p);
+      } else if (b.t === "ul") {
+        const ul = document.createElement("ul");
+        for (const item of b.items || []) {
+          const li = document.createElement("li");
+          runsToNodes(li, item);
+          ul.appendChild(li);
+        }
+        doc.appendChild(ul);
+      }
+    }
+    if (!doc.firstChild) doc.appendChild(emptyParagraph());
+    refreshBlank();
+  }
+
+  function emptyParagraph() {
+    const p = document.createElement("p");
+    p.appendChild(document.createElement("br"));
+    return p;
+  }
+
+  // ---------- DOM → JSON ----------
+  function nodeRuns(el) {
+    const runs = [];
+    const push = (text, kind, id) => {
+      if (!text) return;
+      const last = runs[runs.length - 1];
+      if (!kind && last && !last.kind) last.text += text;
+      else runs.push(kind ? { text, kind, id } : { text });
+    };
+    (function walk(n) {
+      for (const c of n.childNodes) {
+        if (c.nodeType === Node.TEXT_NODE) push(c.nodeValue.replace(/ /g, " "));
+        else if (c.nodeName === "BR") push("\n");
+        else if (c.nodeName === "A" && c.dataset && c.dataset.kind) push(c.textContent, c.dataset.kind, c.dataset.id);
+        else if (c.nodeType === Node.ELEMENT_NODE) walk(c);
+      }
+    })(el);
+    // 末尾の改行 (contenteditable が入れる <br>) は落とす。
+    const last = runs[runs.length - 1];
+    if (last && !last.kind) last.text = last.text.replace(/\n+$/, "");
+    return runs.filter((r) => r.text);
+  }
+
+  function serialize() {
+    const blocks = [];
+    for (const el of doc.children) {
+      const tag = el.nodeName;
+      if (tag === "H2" || /^H[1-6]$/.test(tag)) blocks.push({ t: "h", text: el.textContent.replace(/\s+/g, " ").trim() });
+      else if (tag === "UL" || tag === "OL") blocks.push({ t: "ul", items: Array.from(el.querySelectorAll("li")).map(nodeRuns) });
+      else blocks.push({ t: "p", runs: nodeRuns(el) });
+    }
+    return JSON.stringify({ blocks });
+  }
+
+  function refreshBlank() {
+    const text = doc.textContent.trim();
+    doc.classList.toggle("blank", text === "" && doc.children.length <= 1);
+  }
+
+  function changed() {
+    refreshBlank();
+    clearTimeout(changeTimer);
+    changeTimer = setTimeout(() => send({ type: "change", json: serialize() }), 300);
+    reportState();
+  }
+
+  // ---------- 今いる段落 ----------
+  function currentBlock() {
+    const sel = window.getSelection();
+    if (!sel.rangeCount) return null;
+    let n = sel.getRangeAt(0).startContainer;
+    while (n && n.parentNode !== doc) n = n.parentNode;
+    return n && n.nodeType === Node.ELEMENT_NODE ? n : null;
+  }
+
+  function reportState() {
+    const b = currentBlock();
+    const kind = !b ? "p" : b.nodeName === "H2" ? "h" : b.nodeName === "UL" ? "ul" : "p";
+    const sel = window.getSelection();
+    let inLink = false;
+    if (sel.rangeCount) {
+      let n = sel.getRangeAt(0).startContainer;
+      while (n && n !== doc) {
+        if (n.nodeName === "A") { inLink = true; break; }
+        n = n.parentNode;
+      }
+    }
+    send({ type: "state", block: kind, inLink });
+  }
+
+  function placeCaretAtEnd(el) {
+    const r = document.createRange();
+    r.selectNodeContents(el);
+    r.collapse(false);
+    const s = window.getSelection();
+    s.removeAllRanges();
+    s.addRange(r);
+  }
+
+  /// 今いる段落の種類を替える (小見出し・本文・箇条書き)。中の文字はそのまま。
+  function setBlock(kind) {
+    const b = currentBlock();
+    if (!b) return;
+    let next;
+    if (kind === "h") {
+      next = document.createElement("h2");
+      next.textContent = b.nodeName === "UL" ? Array.from(b.querySelectorAll("li")).map((l) => l.textContent).join(" ") : b.textContent;
+    } else if (kind === "ul") {
+      if (b.nodeName === "UL") return;
+      next = document.createElement("ul");
+      const li = document.createElement("li");
+      if (b.nodeName === "H2") li.textContent = b.textContent;
+      else while (b.firstChild) li.appendChild(b.firstChild);
+      if (!li.firstChild) li.appendChild(document.createElement("br"));
+      next.appendChild(li);
+    } else {
+      next = document.createElement("p");
+      if (b.nodeName === "UL") {
+        Array.from(b.querySelectorAll("li")).forEach((li, i) => {
+          if (i > 0) next.appendChild(document.createElement("br"));
+          while (li.firstChild) next.appendChild(li.firstChild);
+        });
+      } else if (b.nodeName === "H2") next.textContent = b.textContent;
+      else return;
+    }
+    if (!next.firstChild) next.appendChild(document.createElement("br"));
+    b.replaceWith(next);
+    placeCaretAtEnd(next.nodeName === "UL" ? next.lastChild : next);
+    changed();
+  }
+
+  /// 「## 」「- 」を打ったら、その場で小見出し・箇条書きにする。
+  function applyShortcut() {
+    const b = currentBlock();
+    if (!b || b.nodeName !== "P") return;
+    const t = b.textContent;
+    if (/^##[\s ]/.test(t)) {
+      b.textContent = t.replace(/^##[\s ]/, "");
+      placeCaretAtEnd(b);
+      setBlock("h");
+    } else if (/^[-・][\s ]/.test(t)) {
+      b.textContent = t.replace(/^[-・][\s ]/, "");
+      placeCaretAtEnd(b);
+      setBlock("ul");
+    }
+  }
+
+  // ---------- リンク ----------
+  function beginLink() {
+    const sel = window.getSelection();
+    if (!sel.rangeCount) return;
+    savedRange = sel.getRangeAt(0).cloneRange();
+    send({ type: "link", text: sel.toString().trim() });
+  }
+
+  function insertLink(kind, id, text) {
+    const sel = window.getSelection();
+    if (savedRange) {
+      sel.removeAllRanges();
+      sel.addRange(savedRange);
+    }
+    if (!sel.rangeCount) return;
+    const range = sel.getRangeAt(0);
+    const a = document.createElement("a");
+    a.dataset.kind = kind;
+    a.dataset.id = id;
+    a.textContent = text || range.toString() || id;
+    range.deleteContents();
+    range.insertNode(a);
+    const after = document.createRange();
+    after.setStartAfter(a);
+    after.collapse(true);
+    sel.removeAllRanges();
+    sel.addRange(after);
+    savedRange = null;
+    changed();
+  }
+
+  function removeLink() {
+    const sel = window.getSelection();
+    if (!sel.rangeCount) return;
+    let n = sel.getRangeAt(0).startContainer;
+    while (n && n !== doc && n.nodeName !== "A") n = n.parentNode;
+    if (n && n.nodeName === "A") {
+      n.replaceWith(document.createTextNode(n.textContent));
+      changed();
+    }
+  }
+
+  function theme(t) {
+    const root = document.documentElement.style;
+    for (const [k, v] of Object.entries(t || {})) root.setProperty("--" + k, v);
+  }
+
+  // ---------- 入力 ----------
+  doc.addEventListener("input", () => {
+    if (!doc.firstChild) doc.appendChild(emptyParagraph());
+    // 直下に置かれた文字・div は段落にそろえる (Enter で div が入る端末がある)。
+    for (const c of Array.from(doc.childNodes)) {
+      if (c.nodeType === Node.TEXT_NODE && c.nodeValue.trim()) {
+        const p = document.createElement("p");
+        c.replaceWith(p);
+        p.appendChild(c);
+      } else if (c.nodeName === "DIV") {
+        const p = document.createElement("p");
+        while (c.firstChild) p.appendChild(c.firstChild);
+        c.replaceWith(p);
+      }
+    }
+    applyShortcut();
+    changed();
+  });
+
+  // 小見出しの中で Enter を押したら、次は本文の段落にする。
+  doc.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" || e.isComposing) return;
+    const b = currentBlock();
+    if (b && b.nodeName === "H2") {
+      e.preventDefault();
+      const p = emptyParagraph();
+      b.after(p);
+      placeCaretAtEnd(p);
+      changed();
+    }
+  });
+
+  // 貼り付けは文字だけ (他のサイトの書式やリンクを持ち込まない)。
+  doc.addEventListener("paste", (e) => {
+    e.preventDefault();
+    const text = (e.clipboardData || window.clipboardData).getData("text/plain");
+    document.execCommand("insertText", false, text);
+  });
+
+  // リンクを押しても飛ばない (編集中)。
+  doc.addEventListener("click", (e) => {
+    if (e.target.closest && e.target.closest("a")) e.preventDefault();
+    reportState();
+  });
+  document.addEventListener("selectionchange", reportState);
+
+  window.editor = {
+    load, setBlock, beginLink, insertLink, removeLink, theme,
+    focus: () => { doc.focus(); placeCaretAtEnd(doc.lastChild || doc); },
+    serialize,
+  };
+  load({ blocks: [] });
+  send({ type: "ready" });
+})();
+</script>
+</body>
+</html>

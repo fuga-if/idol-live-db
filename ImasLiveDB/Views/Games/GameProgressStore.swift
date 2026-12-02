@@ -20,6 +20,7 @@ enum GameKind: String, CaseIterable, Codable, Sendable {
     case colorMatch
     case lyricsQuiz
     case setlistQuiz
+    case songGuess
 
     /// 表示名 (リザルト・シェア文言で使う)。
     var displayName: String {
@@ -30,6 +31,7 @@ enum GameKind: String, CaseIterable, Codable, Sendable {
         case .colorMatch:     return "カラーマッチ"
         case .lyricsQuiz:     return "歌詞クイズ"
         case .setlistQuiz:    return "セトリ当て"
+        case .songGuess:      return "曲当て"
         }
     }
 
@@ -37,7 +39,7 @@ enum GameKind: String, CaseIterable, Codable, Sendable {
     var scoreIsPercent: Bool {
         switch self {
         case .colorMatch: return true
-        case .introDon, .idolQuiz, .songSingerQuiz, .lyricsQuiz, .setlistQuiz: return false
+        case .introDon, .idolQuiz, .songSingerQuiz, .lyricsQuiz, .setlistQuiz, .songGuess: return false
         }
     }
 }

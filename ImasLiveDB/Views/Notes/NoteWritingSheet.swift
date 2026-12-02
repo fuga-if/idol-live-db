@@ -1,0 +1,433 @@
+import SwiftUI
+
+/// ノートを書く・書き直すシートを開くときの中身。
+struct NoteEditorRequest: Identifiable {
+    var kind: String
+    var title: String = ""
+    var markdown: String = ""
+    var showId: String?
+    /// 書き直す元のノート (新しく書くなら nil)。
+    var noteId: String?
+    /// 続きから書く下書き。
+    var draftId: String?
+    let id = UUID()
+}
+
+/// ノートを書く画面。
+///
+/// 静かな紙 1 枚に、題と本文を書く (`note_editor.html`)。広い余白・細い題・ゆったりした本文で、
+/// 道具は本文を書いているときだけキーボードの上に出す。保存の状態は上に小さく出すだけ。
+/// 書いている途中は 2 秒止まるたびに下書きに残す (本人だけ・端末をまたぐ)。✓ で公開する。
+/// 公開の前に @ID を確かめ (`WriterHandleService.ensureBeforePublish`)、公開したら Web の URL を渡せる。
+struct NoteWritingSheet: View {
+    let request: NoteEditorRequest
+    /// 公開した・下書きを残した (一覧を読み直す)。
+    var onChange: () -> Void = {}
+
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
+    @State private var editor = NoteEditorBridge()
+    @State private var kind = "free"
+    @State private var showId: String?
+    @State private var showLabel: String?
+    @State private var draftId: String?
+    @State private var saveState: SaveState = .idle
+    @State private var draftTask: Task<Void, Never>?
+    @State private var lastSaved: NoteService.Payload?
+    @State private var isPublishing = false
+    @State private var errorMessage: String?
+    @State private var publishedId: String?
+    @State private var linkText: String?
+    @State private var picker: Chooser?
+    @State private var showsWebPrompt = false
+    @State private var webInput = ""
+    @State private var webProblem: String?
+    @State private var units: [Unit] = []
+
+    private enum SaveState: Equatable {
+        case idle, saving, saved, failed
+    }
+
+    private enum Chooser: String, Identifiable {
+        case song, idol, unit, setlist, show
+        var id: String { rawValue }
+    }
+
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                NotePaper.bg.ignoresSafeArea()
+                if let publishedId {
+                    NotePublishedView(noteId: publishedId, title: editor.title) { dismiss() }
+                } else {
+                    NoteEditorWebView(bridge: editor)
+                        .ignoresSafeArea(.container, edges: .bottom)
+                }
+            }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if publishedId == nil, editor.focused == "body" { tools }
+            }
+            .toolbar { header }
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(NotePaper.bg, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
+            .modifier(SubmitToolbar(enabled: publishedId == nil, canSubmit: canPublish, isSubmitting: isPublishing,
+                                    onCancel: close, onSubmit: { Task { await publish() } }))
+            .imasSavingOverlay(isPublishing, label: "公開中")
+            .imasErrorAlert("公開できませんでした", message: $errorMessage)
+            .sheet(item: Binding(get: { linkText.map { LinkPick(text: $0) } }, set: { linkText = $0?.text })) { pick in
+                ArticleLinkPicker(text: pick.text) { kind, id, display in
+                    editor.insertLink(kind: kind, id: id, text: display)
+                }
+            }
+            .sheet(item: $picker) { picker in pickerSheet(picker) }
+            .alert("画像やページを差し込む", isPresented: $showsWebPrompt) {
+                TextField("https://", text: $webInput)
+                    .keyboardType(.URL)
+                    .textInputAutocapitalization(.never)
+                Button("差し込む") { insertWeb() }
+                Button("キャンセル", role: .cancel) {}
+            } message: {
+                Text(webProblem ?? "画像は X か Imgur に上げて、その URL を貼ってください。ほかのページはリンクの札になります。")
+            }
+            .interactiveDismissDisabled(editor.isDirty && publishedId == nil)
+        }
+        .tint(NotePaper.ink)
+        .task { await prepare() }
+        .onChange(of: editor.json) { _, _ in scheduleDraft() }
+        .onChange(of: editor.title) { _, _ in scheduleDraft() }
+        .onChange(of: editor.linkRequest) { _, req in if let req { linkText = req.text } }
+        .onChange(of: editor.metaTaps) { _, _ in picker = kind == "report" ? .show : nil }
+        .onChange(of: kind) { _, _ in refreshMeta(); scheduleDraft() }
+        .trackScreen("note_editor")
+    }
+
+    // MARK: - 頭
+
+    @ToolbarContentBuilder
+    private var header: some ToolbarContent {
+        ToolbarItem(placement: .principal) {
+            VStack(spacing: 1) {
+                Menu {
+                    Picker("種類", selection: $kind) {
+                        ForEach(noteKinds(), id: \.wire) { option in
+                            Text(option.label).tag(option.wire)
+                        }
+                    }
+                } label: {
+                    HStack(spacing: 3) {
+                        Text(noteKindLabel(wire: kind))
+                        Image(systemName: "chevron.down").font(.system(size: 9, weight: .semibold))
+                    }
+                    .font(.system(size: 14, weight: .regular))
+                    .foregroundStyle(NotePaper.ink2)
+                }
+                .accessibilityLabel("種類 \(noteKindLabel(wire: kind))")
+                Text(statusLine)
+                    .font(.system(size: 11))
+                    .foregroundStyle(NotePaper.ink3)
+                    .contentTransition(.opacity)
+                    .animation(.easeOut(duration: 0.2), value: statusLine)
+            }
+        }
+    }
+
+    /// 保存の状態と文字数。小さく静かに。
+    private var statusLine: String {
+        let count = noteCharCount(markdown: editor.markdown)
+        let state: String = switch saveState {
+        case .idle: draftId == nil ? "" : "下書き"
+        case .saving: "保存しています"
+        case .saved: "下書きに保存しました"
+        case .failed: "下書きに保存できませんでした"
+        }
+        let chars = count > 0 ? "\(count.formatted()) 字" : ""
+        return [state, chars].filter { !$0.isEmpty }.joined(separator: " · ")
+    }
+
+    private var canPublish: Bool {
+        !isPublishing && !editor.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !editor.markdown.isEmpty
+    }
+
+    // MARK: - 道具 (本文を書いているときだけ)
+
+    private var tools: some View {
+        HStack(spacing: 0) {
+            tool("textformat.size", "見出し", on: editor.block == "h") { editor.setBlock("h") }
+            tool("bold", "太字", on: editor.bold) { editor.toggleBold() }
+            tool("text.quote", "引用", on: editor.block == "q") { editor.setBlock("q") }
+            tool("list.bullet", "箇条書き", on: editor.block == "ul") { editor.setBlock("ul") }
+            tool("minus", "区切り線", on: false) { editor.insertRule() }
+            if editor.inLink {
+                tool("link.badge.plus", "リンクを外す", on: true) { editor.removeLink() }
+            } else {
+                tool("link", "リンク", on: false) { editor.beginLink() }
+            }
+            Menu {
+                Button { picker = .song } label: { Label("曲", systemImage: "music.note") }
+                Button { picker = .idol } label: { Label("アイドル", systemImage: "person") }
+                Button { picker = .unit } label: { Label("ユニット", systemImage: "person.3") }
+                Button { picker = .setlist } label: { Label("公演のセトリ", systemImage: "list.number") }
+                Button {
+                    webInput = ""
+                    webProblem = nil
+                    showsWebPrompt = true
+                } label: { Label("画像・ページ (URL)", systemImage: "photo") }
+            } label: {
+                toolLabel("plus", on: false)
+            }
+            .accessibilityLabel("差し込む")
+            Spacer(minLength: 0)
+            tool("keyboard.chevron.compact.down", "キーボードを閉じる", on: false) { editor.dismissKeyboard() }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 4)
+        .background(NotePaper.bg)
+        .transition(.opacity)
+    }
+
+    private func tool(_ symbol: String, _ label: String, on: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) { toolLabel(symbol, on: on) }
+            .buttonStyle(.plain)
+            .accessibilityLabel(label)
+            .accessibilityAddTraits(on ? .isSelected : [])
+    }
+
+    private func toolLabel(_ symbol: String, on: Bool) -> some View {
+        Image(systemName: symbol)
+            .font(.system(size: 16, weight: on ? .semibold : .regular))
+            .foregroundStyle(on ? NotePaper.ink : NotePaper.ink3)
+            .frame(width: 40, height: 40)
+            .contentShape(Rectangle())
+    }
+
+    private struct LinkPick: Identifiable {
+        let text: String
+        var id: String { text }
+    }
+
+    // MARK: - 選ぶ画面
+
+    @ViewBuilder
+    private func pickerSheet(_ p: Chooser) -> some View {
+        switch p {
+        case .song:
+            SongSearchPickerView(title: "曲を差し込む") { songs in
+                for s in songs { insert(kind: "song", id: s.id, name: s.title) }
+            }
+            .environment(AppDatabase.shared)
+        case .idol:
+            IdolPickerView(title: "アイドル", mode: .single) { ids in
+                Task { for id in ids { insert(kind: "idol", id: id, name: await ArticleNameBook.shared.name(kind: "idol", id: id) ?? id) } }
+            }
+            .environment(AppDatabase.shared)
+        case .unit:
+            UnitMultiPickerView(selected: [], units: units, title: "ユニット") { ids in
+                for u in units where ids.contains(u.id) { insert(kind: "unit", id: u.id, name: u.name) }
+            }
+        case .setlist:
+            NoteShowPicker(title: "セトリを差し込む") { option in
+                if let option { insert(kind: "setlist", id: option.id, name: option.label) }
+            }
+        case .show:
+            NoteShowPicker(title: "どの公演のレポ？", allowsNone: true) { option in
+                showId = option?.id
+                showLabel = option?.label
+                refreshMeta()
+                scheduleDraft()
+            }
+        }
+    }
+
+    private func insert(kind: String, id: String, name: String) {
+        editor.insertEmbed(json: noteEmbedBlockJson(kind: kind, id: id, from: nil, to: nil, name: name))
+    }
+
+    private func insertWeb() {
+        let check = noteWebUrlCheck(input: webInput)
+        guard let url = check.url else {
+            webProblem = check.problem
+            // もう一度出して直してもらう (アラートは押すと閉じる)。
+            Task { @MainActor in showsWebPrompt = true }
+            return
+        }
+        editor.insertEmbed(json: noteEmbedBlockJson(kind: "web", id: url, from: nil, to: nil, name: url))
+    }
+
+    // MARK: - 読み込み
+
+    private func prepare() async {
+        kind = request.kind
+        showId = request.showId
+        draftId = request.draftId
+        if let showId = request.showId { showLabel = await Self.showName(showId) }
+        let names = await Self.embedNames(request.markdown)
+        editor.load(title: request.title, json: noteEditorJson(markdown: request.markdown, names: names))
+        lastSaved = payload
+        refreshMeta()
+        if request.title.isEmpty { editor.focusTitle() }
+        units = (try? await AppContainer.shared.unitReading.allUnits()) ?? []
+    }
+
+    private func refreshMeta() {
+        var parts = [noteKindLabel(wire: kind)]
+        if kind == "report" { parts.append(showLabel ?? "公演を選ぶ") }
+        editor.setMeta(parts.joined(separator: "  ·  "))
+    }
+
+    /// 差し込みの名前を引く (曲名・公演名など)。
+    static func embedNames(_ markdown: String) async -> [NoteEmbedName] {
+        var out: [NoteEmbedName] = []
+        for ref in noteEmbeds(markdown: markdown) {
+            let name: String? = switch ref.kind {
+            case "show", "setlist": await showName(ref.id)
+            default: await ArticleNameBook.shared.name(kind: ref.kind, id: ref.id)
+            }
+            if let name { out.append(NoteEmbedName(kind: ref.kind, id: ref.id, name: name)) }
+        }
+        return out
+    }
+
+    static func showName(_ id: String) async -> String? {
+        guard let show = try? await AppContainer.shared.showReading.show(id: id) else { return nil }
+        let event = try? await AppContainer.shared.eventReading.event(id: show.eventId)
+        return showDisplayTitle(eventName: event?.name ?? "", showName: show.name, date: show.date)
+    }
+
+    // MARK: - 下書き
+
+    private var payload: NoteService.Payload {
+        NoteService.Payload(kind: kind, title: editor.title.trimmingCharacters(in: .whitespacesAndNewlines),
+                            markdown: editor.markdown, showId: kind == "report" ? showId : nil, noteId: request.noteId)
+    }
+
+    /// 書いている途中は 2 秒止まったら下書きに残す (題か本文があるときだけ)。
+    private func scheduleDraft() {
+        guard publishedId == nil, AuthService.shared.isSignedIn else { return }
+        let p = payload
+        guard p != lastSaved, !(p.title.isEmpty && p.markdown.isEmpty) else { return }
+        draftTask?.cancel()
+        draftTask = Task {
+            try? await Task.sleep(for: .seconds(2))
+            guard !Task.isCancelled else { return }
+            await saveDraft(p)
+        }
+    }
+
+    private func saveDraft(_ p: NoteService.Payload) async {
+        saveState = .saving
+        do {
+            draftId = try await NoteService.saveDraft(p, draftId: draftId)
+            lastSaved = p
+            saveState = .saved
+            onChange()
+        } catch {
+            saveState = .failed
+        }
+    }
+
+    /// 閉じる。書きかけは下書きに残してから閉じる (捨てるかどうかは聞かない。一覧から消せる)。
+    private func close() {
+        draftTask?.cancel()
+        let p = payload
+        guard publishedId == nil, p != lastSaved, !(p.title.isEmpty && p.markdown.isEmpty), AuthService.shared.isSignedIn else {
+            dismiss()
+            return
+        }
+        Task {
+            await saveDraft(p)
+            dismiss()
+        }
+    }
+
+    // MARK: - 公開
+
+    private func publish() async {
+        draftTask?.cancel()
+        let p = payload
+        if let problem = notePublishProblem(title: p.title, markdown: p.markdown) {
+            errorMessage = problem
+            return
+        }
+        guard await WriterHandleService.ensureBeforePublish() != nil else { return }
+        isPublishing = true
+        defer { isPublishing = false }
+        do {
+            let id = try await NoteService.publish(p, draftId: draftId)
+            editor.isDirty = false
+            editor.dismissKeyboard()
+            withAnimation(.easeOut(duration: 0.25)) { publishedId = id }
+            onChange()
+        } catch let failure as NoteService.Failure {
+            errorMessage = failure.message
+        } catch {
+            errorMessage = noteRejectionMessage(status: 0, responseJson: "")
+        }
+    }
+}
+
+/// 書いている間は × と ✓ (みんなに見えるので送信の形)。公開したあとは出さない。
+private struct SubmitToolbar: ViewModifier {
+    let enabled: Bool
+    let canSubmit: Bool
+    let isSubmitting: Bool
+    let onCancel: () -> Void
+    let onSubmit: () -> Void
+
+    func body(content: Content) -> some View {
+        if enabled {
+            content.imasSheetToolbar(.submit(canSubmit: canSubmit, isSubmitting: isSubmitting,
+                                             onCancel: onCancel, onSubmit: onSubmit))
+        } else {
+            content
+        }
+    }
+}
+
+/// 公開したあと。静かに URL と共有だけ。
+private struct NotePublishedView: View {
+    let noteId: String
+    let title: String
+    let onClose: () -> Void
+
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        let url = URL(string: noteWebUrlFor(id: noteId))
+        VStack(alignment: .leading, spacing: 0) {
+            Text("公開しました")
+                .font(.system(size: 13))
+                .tracking(1)
+                .foregroundStyle(NotePaper.ink3)
+                .padding(.bottom, 18)
+            Text(title)
+                .font(.system(size: 24, weight: .light))
+                .tracking(0.6)
+                .foregroundStyle(NotePaper.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.bottom, 10)
+            if let url {
+                Text(url.absoluteString)
+                    .font(.system(size: 13))
+                    .foregroundStyle(NotePaper.ink2)
+                    .textSelection(.enabled)
+                    .padding(.bottom, 36)
+                HStack(spacing: 28) {
+                    ShareLink(item: url, subject: Text(title), message: Text(title)) {
+                        Text("共有する")
+                    }
+                    Button("ページを見る") { openURL(url) }
+                    Spacer()
+                    Button("閉じる", action: onClose)
+                }
+                .font(.system(size: 15))
+                .foregroundStyle(NotePaper.ink)
+                .buttonStyle(.plain)
+            }
+            Spacer()
+        }
+        .padding(.horizontal, 28)
+        .padding(.top, 48)
+        .frame(maxWidth: 640, maxHeight: .infinity, alignment: .topLeading)
+    }
+}

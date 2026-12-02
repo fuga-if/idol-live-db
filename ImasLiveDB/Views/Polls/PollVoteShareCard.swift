@@ -6,7 +6,7 @@ import UIKit
 struct PollVoteShareSheet: View {
     let poll: Poll
     let entries: [PollEntry]
-    /// 添える本文 (「お題「…」で「A」に投票しました！ #アイドルライブDB」+ URL)。
+    /// 添える本文 (「お題「…」で「A」に投票しました！ (空行) #imas_みんなの投票 #アイドルライブDB」+ URL)。
     let shareText: String
 
     @State private var card: PollVoteCard?

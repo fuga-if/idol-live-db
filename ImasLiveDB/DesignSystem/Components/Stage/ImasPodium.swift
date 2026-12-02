@@ -22,13 +22,23 @@ struct ImasPodium: View {
         let action: () -> Void
     }
 
+    enum Layout {
+        /// 1 位を上に大きく、2・3 位をその下に並べる (ゲームの結果)。1 位の面は実体色を薄く敷く。
+        case stacked
+        /// 2・1・3 位を横 1 列に (1 位を中央に高く)。面は紙のまま (みんなの投票の結果)。
+        case row
+    }
+
     /// 1〜3 位ぶん (先頭が 1 位)。
     let entries: [Entry]
+    var layout: Layout = .stacked
 
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        if let first = entries.first {
+        if layout == .row {
+            rowLayout
+        } else if let first = entries.first {
             VStack(spacing: 12) {
                 card(first, large: true)
                 let rest = Array(entries.dropFirst().prefix(2))
@@ -40,6 +50,45 @@ struct ImasPodium: View {
                 }
             }
         }
+    }
+
+    /// 2・1・3 位の横並び。1 位の枠だけ上に伸ばし、同じ高さの台に揃えない (紙面のまま)。
+    /// 同票は同じ順位 (1・1・3 / 1・2・2) なので、枠の大きさは並びでなく順位で決める
+    /// (同票の 1 位が 2 人なら 2 人とも高い枠)。
+    private var rowLayout: some View {
+        let order = [1, 0, 2].filter { $0 < entries.count }
+        return HStack(alignment: .bottom, spacing: DS.Space.gap) {
+            ForEach(order, id: \.self) { i in
+                slot(entries[i], first: entries[i].rank == 1)
+            }
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private func slot(_ entry: Entry, first: Bool) -> some View {
+        Button(action: entry.action) {
+            VStack(spacing: DS.Space.gapTight) {
+                Text("\(entry.rank)")
+                    .font(first ? ImasNumeralSize.large.font : ImasNumeralSize.medium.font)
+                    .foregroundStyle(entry.rank == 1 ? DS.ink : DS.ink2)
+                entry.visual
+                Text(entry.title)
+                    .font(first ? ImasTextRole.rowTitle.font : ImasTextRole.rowSubtitle.font)
+                    .foregroundStyle(DS.ink).multilineTextAlignment(.center).lineLimit(2)
+                if let sub = entry.subtitle {
+                    Text(sub).imasText(.meta).lineLimit(1)
+                }
+            }
+            .padding(.vertical, first ? DS.Space.card : DS.Space.gap)
+            .padding(.horizontal, DS.Space.gapTight)
+            .frame(maxWidth: .infinity)
+            .background(DS.surface, in: RoundedRectangle(cornerRadius: DS.rCard, style: .continuous))
+            .imasSurfaceEdge(cornerRadius: DS.rCard)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(entry.rank)位 \(entry.title)")
     }
 
     private func card(_ entry: Entry, large: Bool) -> some View {

@@ -22,12 +22,15 @@ import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.isSpecified
 
 // =============================================================================
 // 部品の中だけで使う描き方の道具 (iOS では SwiftUI が持っている物の代わり)。
@@ -125,9 +128,22 @@ internal fun ImasFitText(
     var ready by remember(text, style) { mutableStateOf(false) }
     // 置き場所の幅が変わったら (回転・分割画面) 測り直す。
     var measuredFor by remember(text, style) { mutableIntStateOf(-1) }
+    // 縮めても行の高さは縮める前のままにする。縮んだ分だけ背が低くなると、格子で隣と並べたとき
+    // 数と名前の位置がその 1 枚だけ上にずれる (収支の金額のタイル、2026-12-02)。
+    var baseLineHeightPx by remember(text, style) { mutableFloatStateOf(0f) }
+    val density = LocalDensity.current
+    val fitted = if (scale < 1f && baseLineHeightPx > 0f && !style.lineHeight.isSpecified) {
+        style.copy(
+            fontSize = style.fontSize * scale,
+            lineHeight = with(density) { baseLineHeightPx.toSp() },
+            lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None)
+        )
+    } else {
+        style.copy(fontSize = style.fontSize * scale)
+    }
     Text(
         text = text,
-        style = style.copy(fontSize = style.fontSize * scale),
+        style = fitted,
         color = color,
         maxLines = maxLines,
         softWrap = maxLines > 1,
@@ -144,6 +160,9 @@ internal fun ImasFitText(
                 return@Text
             }
             measuredFor = width
+            if (scale == 1f && r.lineCount > 0) {
+                baseLineHeightPx = r.getLineBottom(0) - r.getLineTop(0)
+            }
             if (!ready) {
                 if (r.hasVisualOverflow && scale > minScale) {
                     scale = maxOf(minScale, scale * 0.9f)
