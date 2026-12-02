@@ -81,9 +81,9 @@ id に `|` を含む実体は無い (2026-12-01 実測)。作り方と読み方�
 - `poll_performance_key(show_id, song_id) -> String`、`poll_performance_parts(key) -> Option<PerformanceKeyParts { show_id, song_id }>`
 - `PollSubjectKind { Idol, Unit, Song, Event, Show }` と wire 変換、`poll_subject_heading(name) -> "{name}のお題"`
 - 投票者の属性:
-  - `VoterAttributes { gender: Option<VoterGender>, age: Option<AgeBand>, career_start_year: Option<u32>, share_brands: bool, age_confirmed_epoch: Option<i64> }`、端末保存の JSON (`voter_attributes_to_json` / `_from_json`)。
+  - `VoterAttributes { gender: Option<VoterGender>, age: Option<AgeBand>, career_start_year: Option<u32>, share_brands: bool, prompted: bool }`。正はアカウント (`users.voter_attrs`、`GET`/`PUT /users/me/voter-attributes`、本文は `{"voter_attributes": {...}}`)。端末には写し (`voter_attributes_to_json` / `_from_json`) を持ち、通信できないときはそれで添える (2026-12-02 に端末保存から移した)。
+  - 本文の組み立て/読み取りは `voter_attributes_account_body` / `voter_attributes_from_account`。前の版が端末に保存した値は、アカウントに無いときだけ移す (`voter_attributes_account_sync`)。聞くシート・設定のあとの保存値は `voter_attributes_settled`。
   - `voter_attrs_payload(attrs, brand_ids, current_year) -> Option<String>` — POST の `attrs` の JSON。何も答えていなければ None。P歴は `current_year - start` で lt1(0)/1-3(1-2)/3-5(3-4)/5-10(5-9)/10+(10〜)。
-  - `voter_age_review_due(attrs, now_epoch) -> bool` (年代を答えていて、確かめてから 365 日)。
   - 選択肢の並びと文言: `voter_gender_options()` (男性/女性/答えない)、`age_band_options()`、`career_year_options(current_year)` (今年〜2005 と答えない)。
 - 区分の見せ方: `poll_segment_view(input) -> PollSegmentView` — 入力はサーバの segments 応答 (JSON 文字列) と全体の entries・ブランドの短い名前の表。出力はタブ (全体/男女/年代/P歴/担当) ごとの区画: 区分の名前 (男性P / 女性P / 20代 / P歴 3〜5年 / シャニP)・人数・行 (順位・entity_id・票数・「全体では N 位」(全体と違うときだけ))・伏せた区分は `hidden_note = "人数が少ないので出しません"`。担当タブは各担当の 1 位を 1 行ずつ。
 - 候補のブランド別: `poll_brand_breakdown(entries [(entity_id, votes, brand_id)], brand_order) -> [BrandSection]` (開催中から。伏せたお題では使わない)。
@@ -104,7 +104,7 @@ id に `|` を含む実体は無い (2026-12-01 実測)。作り方と読み方�
   - performance: 曲の行 + 副題「2026.03.01 初星音楽祭 DAY2 · M18」。選ぶのは 曲 (`SongSearchPickerView`) → その曲の披露の一覧 の 2 段。主役が公演のときはセトリ全曲を manual の候補として作る。
 - 主役の詳細: アイドル詳細にタブ「お題」、ユニット・曲・ライブ (公演) の詳細に区画「このお題」(`/polls/subjects?keys=…&status=all`)。
 - 作る画面: 種類を `ImasChoiceCards` で先に (曲/アイドル/ユニット/ペア/ライブ/公演/披露)、題・説明・主役 (任意)・候補の範囲・期間・「締切まで順位を伏せる」。上に一覧での見え方の見本を固定 (`.imasPinnedPreview`)。
-- 属性の設定: 設定に「投票に添える属性」。はじめて投票したときに 1 度だけ `.prompt` のシートで聞く。年代は 365 日ごとに見直しを 1 度だけ聞く。担当ブランドは設定のまま添えるかのスイッチだけ。
+- 属性の設定: 設定のアカウントに「投票に添える属性」。はじめて投票したときに 1 度だけ `.prompt` のシートで聞き (アカウント単位。別の端末でも聞き直さない)、以後は聞かずにすべての票に添える。年代の見直しは聞かない (2026-12-02 に廃止)。担当ブランドは設定のまま添えるかのスイッチだけ。
 - 結果画像: 新しい種類の表彰台の顔 (ペアは 2 人を重ねる・ライブ/公演は半券の日付・披露はジャケ)。区分のタブを開いているときは「女性P の 1 位」の 1 枚も作れる。
 
 ## 6. Web (判子の画像)

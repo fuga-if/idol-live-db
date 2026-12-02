@@ -157,6 +157,8 @@ final class AuthService {
         LocalPollVoteLog.shared.clear()
         BadgeService.shared.invalidateAll()
         ContributionFeedbackStore.shared.resetForSignOut()
+        // 投票に添える属性はアカウントの値。写しを捨てて、次のアカウントに前の人の属性を添えない。
+        VoterAttributesStore.shared.resetForSignOut()
     }
 
     /// App Store Review Guideline 5.1.1(v) 対応:

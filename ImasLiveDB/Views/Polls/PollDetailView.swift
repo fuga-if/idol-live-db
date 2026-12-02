@@ -34,8 +34,8 @@ struct PollDetailView: View {
     @State private var pendingPerformanceSong: Song?
     /// 選ぶ画面で決めた投票。選ぶ画面が閉じきってから (属性のシートと重ならないよう) `guarded` で送る。
     @State private var pickedVote: (() -> Void)?
-    /// はじめての投票・年代の見直しで聞くシート。閉じたら `pendingVote` を続ける。
-    @State private var votePrompt: VoterPromptMode?
+    /// はじめての投票で 1 度だけ聞くシート。閉じたら `pendingVote` を続ける。
+    @State private var showsVotePrompt = false
     @State private var pendingVote: (() -> Void)?
     /// 切り口のタブ (0 = 全体)。
     @State private var resultTab = 0
@@ -120,12 +120,12 @@ struct PollDetailView: View {
         .sheet(item: $performanceSong, onDismiss: { flushPickedVote() }) { song in
             PollPerformancePickerView(song: song) { key in addCandidate(key) }
         }
-        .sheet(item: $votePrompt, onDismiss: {
+        .sheet(isPresented: $showsVotePrompt, onDismiss: {
             let next = pendingVote
             pendingVote = nil
             next?()
-        }) { mode in
-            VoterAttributesPromptSheet(ageReview: mode == .ageReview) {}
+        }) {
+            VoterAttributesPromptSheet {}
         }
         .toolbar {
             if let poll {
@@ -692,17 +692,18 @@ struct PollDetailView: View {
         }
     }
 
-    /// はじめての投票で 1 度だけ属性を聞き、年代は 1 年ごとに見直しを聞いてから投票を続ける。
+    /// はじめての投票で 1 度だけ属性を聞いてから投票を続ける。聞いたかはアカウントの値で見る
+    /// (別の端末で答えていれば聞かない)。以後は答えた属性がすべての投票に添えられる。
     private func guarded(_ action: @escaping () -> Void) {
-        let store = VoterAttributesStore.shared
-        if store.needsFirstPrompt {
-            pendingVote = action
-            votePrompt = .first
-        } else if store.ageReviewDue() {
-            pendingVote = action
-            votePrompt = .ageReview
-        } else {
-            action()
+        Task {
+            let store = VoterAttributesStore.shared
+            await store.ensureLoaded()
+            if store.needsFirstPrompt {
+                pendingVote = action
+                showsVotePrompt = true
+            } else {
+                action()
+            }
         }
     }
 
@@ -886,13 +887,6 @@ struct PollDetailView: View {
 struct PollPickerKind: Identifiable {
     let target: PollTargetType
     var id: String { target.rawValue }
-}
-
-/// 投票者の属性を聞くシートの種類。
-enum VoterPromptMode: String, Identifiable {
-    case first
-    case ageReview
-    var id: String { rawValue }
 }
 
 private extension View {

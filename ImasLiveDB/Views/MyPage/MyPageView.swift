@@ -316,6 +316,12 @@ struct MyPageView: View {
                 )
                 .disabled(isSavingCredit)
                 .imasErrorAlert("設定を変更できませんでした", message: $creditErrorMessage)
+                NavigationLink {
+                    VoterAttributesSettingsView()
+                } label: {
+                    ImasNavRow(title: "投票に添える属性", subtitle: "みんなの投票で、答えた属性をすべての票に添えます",
+                               systemImage: "person.text.rectangle", showsChevron: false, subtitleLineLimit: 2)
+                }
                 #if DEBUG
                 if let uid = AuthService.shared.userId {
                     ImasValueRow(key: "ID", value: uid, monospaced: true)
@@ -453,12 +459,6 @@ struct MyPageView: View {
                 BrandRoleSettingsView()
             } label: {
                 ImasNavRow(title: "担当ブランド", systemImage: "circle.circle", showsChevron: false)
-            }
-
-            NavigationLink {
-                VoterAttributesSettingsView()
-            } label: {
-                ImasNavRow(title: "投票に添える属性", systemImage: "person.text.rectangle", showsChevron: false)
             }
 
             ImasMenuRow(
