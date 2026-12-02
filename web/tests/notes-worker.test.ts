@@ -59,7 +59,7 @@ describe("一覧", () => {
     expect(page.main).toContain('<span class="stamp">春</span>');
     expect(page.main).toContain("定期公演 DAY2");
     expect(page.main).toContain('<span class="num">11/29</span>');
-    expect(page.main).toContain('<span class="badge badge--themed" data-theme="brand:ml">ミリオン</span>');
+    expect(page.main).toContain('<span class="note-item__meta">参戦レポ · ミリオン</span>');
     expect(page.main).toContain('href="/notes/abc123/"');
     expect(page.main).toContain("20時間前");
     expect(page.main).toContain('href="/notes/?before=2026-11-30+16%3A00%3A00%7Cabc123"');
@@ -89,9 +89,9 @@ describe("記事", () => {
 
   it("公演の無いノートは種類だけを出す。書き手の id が変なら札にしない", () => {
     const page = notePage({ note: item({ kind: "oshi", show: null, author: { name: "", publicId: "../x" } }), html: "" }, "https://site", NOW);
-    expect(page.main).toContain('note-cover--type');
-    expect(page.main).toContain('<span class="badge badge--lead">推し語り</span>');
-    expect(page.main).not.toContain("ticket-wrap");
+    expect(page.main).toContain('<p class="note-head__kind">推し語り</p>');
+    expect(page.main).toContain("<span>#推し語り</span>");
+    expect(page.main).not.toContain("note-showref");
     expect(page.main).not.toContain("/notes/writers/");
   });
 });
