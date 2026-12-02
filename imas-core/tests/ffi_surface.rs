@@ -78,6 +78,7 @@ declare_and_call_checksums! {
     uniffi_imas_core_checksum_func_attendance_set_type,
     uniffi_imas_core_checksum_func_attendance_status,
     uniffi_imas_core_checksum_func_attendance_types,
+    uniffi_imas_core_checksum_func_audit_layout,
     uniffi_imas_core_checksum_func_auth_admin_capabilities,
     uniffi_imas_core_checksum_func_auth_adopt_session_response,
     uniffi_imas_core_checksum_func_auth_apply_me_response,
