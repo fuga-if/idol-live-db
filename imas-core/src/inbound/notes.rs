@@ -1,6 +1,6 @@
 //! ノートを書く側の FFI 面。規則は domain::notes (読み方は imas-article、通信の契約は routes/notes.ts)。
 
-use crate::domain::notes::{self, NoteEmbedName, NoteEmbedRef, NoteKindOption, NoteModerationTexts, NoteReportReason};
+use crate::domain::notes::{self, NoteEmbedName, NoteEmbedRef, NoteKindOption, NoteLyricRange, NoteLyricSourceLine, NoteModerationTexts, NoteReportReason};
 
 /// 書く種類 (選ぶ順)。
 #[uniffi::export]
@@ -109,4 +109,34 @@ pub fn note_report_body_json(reason: String, detail: String) -> String {
 #[uniffi::export]
 pub fn note_moderation_rejection_message(status: u16, response_json: String) -> String {
     notes::note_moderation_rejection_message(status, &response_json)
+}
+
+/// 歌詞の引用で選べる行 (本文の行だけ、番号順、振り仮名の記号は外す)。
+#[uniffi::export]
+pub fn note_lyric_quote_lines(lines: Vec<NoteLyricSourceLine>) -> Vec<String> {
+    notes::note_lyric_quote_lines(&lines)
+}
+
+/// 歌詞の行を押したときの選び方 (続いた行を上限まで)。
+#[uniffi::export]
+pub fn note_lyric_select(current: Option<NoteLyricRange>, tapped: u32) -> Option<NoteLyricRange> {
+    notes::note_lyric_select(current, tapped)
+}
+
+/// 歌詞の差し込みを書く画面に入れる JSON (`lines` は見せるだけ)。
+#[uniffi::export]
+pub fn note_lyrics_block_json(song_id: String, range: NoteLyricRange, song_title: String, lines: Vec<String>) -> String {
+    notes::note_lyrics_block_json(&song_id, range, &song_title, &lines)
+}
+
+/// 歌詞の引用で選べる行数の上限。
+#[uniffi::export]
+pub fn note_lyric_max_lines() -> u32 {
+    notes::NOTE_LYRIC_MAX_LINES
+}
+
+/// 差し込みの名前を引く相手の種類 (セトリは公演、歌詞は曲。ほかはそのまま)。
+#[uniffi::export]
+pub fn note_embed_name_kind(kind: String) -> String {
+    imas_article::embed_card_kind(&kind).to_string()
 }

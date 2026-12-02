@@ -65,6 +65,8 @@
     border-left: 2px solid var(--ink3); user-select: none; -webkit-user-select: none;
   }
   #doc .embed img { display: block; max-width: 100%; max-height: 60vh; margin: 4px 0 6px; border-radius: 4px; }
+  #doc .embed .lyric { font-size: 16px; line-height: 1.9; color: var(--ink); letter-spacing: 0.04em; }
+  #doc .embed .lyric:last-of-type { margin-bottom: 4px; }
   #doc .embed .remove {
     float: right; margin-left: 12px; padding: 0 2px; border: 0; background: none;
     font-size: 12px; color: var(--ink3); letter-spacing: 0.06em; -webkit-tap-highlight-color: transparent;
@@ -165,6 +167,15 @@
       img.loading = "lazy";
       img.referrerPolicy = "no-referrer";
       div.appendChild(img);
+    }
+    // 歌詞の引用は、差し込んだときだけ選んだ行を見せる (アプリの中だけ。本文には入らない)。
+    if (b.kind === "lyrics" && Array.isArray(b.lines)) {
+      for (const text of b.lines) {
+        const line = document.createElement("div");
+        line.className = "lyric";
+        line.textContent = text;
+        div.appendChild(line);
+      }
     }
     const cap = document.createElement("span");
     cap.textContent = b.caption || b.id;

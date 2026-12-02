@@ -43,13 +43,15 @@ struct NoteWritingSheet: View {
     @State private var webInput = ""
     @State private var webProblem: String?
     @State private var units: [Unit] = []
+    /// 歌詞の引用で選んだ曲 (曲を選ぶシートが閉じてから行を選ぶシートを開く)。
+    @State private var lyricsSong: Song?
 
     private enum SaveState: Equatable {
         case idle, saving, saved, failed
     }
 
     private enum Chooser: String, Identifiable {
-        case song, idol, unit, setlist, show
+        case song, idol, unit, setlist, show, lyrics
         var id: String { rawValue }
     }
 
@@ -81,6 +83,9 @@ struct NoteWritingSheet: View {
                 }
             }
             .sheet(item: $picker) { picker in pickerSheet(picker) }
+            .sheet(item: $lyricsSong) { song in
+                NoteLyricsQuoteSheet(song: song) { json in editor.insertEmbed(json: json) }
+            }
             .alert("画像やページを差し込む", isPresented: $showsWebPrompt) {
                 TextField("https://", text: $webInput)
                     .keyboardType(.URL)
@@ -168,6 +173,7 @@ struct NoteWritingSheet: View {
                 Button { picker = .idol } label: { Label("アイドル", systemImage: "person") }
                 Button { picker = .unit } label: { Label("ユニット", systemImage: "person.3") }
                 Button { picker = .setlist } label: { Label("公演のセトリ", systemImage: "list.number") }
+                Button { picker = .lyrics } label: { Label("歌詞の引用", systemImage: "text.quote") }
                 Button {
                     webInput = ""
                     webProblem = nil
@@ -225,6 +231,16 @@ struct NoteWritingSheet: View {
             UnitMultiPickerView(selected: [], units: units, title: "ユニット") { ids in
                 for u in units where ids.contains(u.id) { insert(kind: "unit", id: u.id, name: u.name) }
             }
+        case .lyrics:
+            SongSearchPickerView(title: "歌詞を引用する曲") { songs in
+                guard let song = songs.first else { return }
+                // 曲を選ぶシートが閉じきってから行を選ぶシートを開く (シートの上にシートを重ねない)。
+                Task { @MainActor in
+                    try? await Task.sleep(for: .milliseconds(350))
+                    lyricsSong = song
+                }
+            }
+            .environment(AppDatabase.shared)
         case .setlist:
             NoteShowPicker(title: "セトリを差し込む") { option in
                 if let option { insert(kind: "setlist", id: option.id, name: option.label) }
@@ -279,9 +295,11 @@ struct NoteWritingSheet: View {
     static func embedNames(_ markdown: String) async -> [NoteEmbedName] {
         var out: [NoteEmbedName] = []
         for ref in noteEmbeds(markdown: markdown) {
-            let name: String? = switch ref.kind {
-            case "show", "setlist": await showName(ref.id)
-            default: await ArticleNameBook.shared.name(kind: ref.kind, id: ref.id)
+            // セトリは公演の名前、歌詞は曲の名前で引く (対応はコア)。
+            let nameKind = noteEmbedNameKind(kind: ref.kind)
+            let name: String? = switch nameKind {
+            case "show": await showName(ref.id)
+            default: await ArticleNameBook.shared.name(kind: nameKind, id: ref.id)
             }
             if let name { out.append(NoteEmbedName(kind: ref.kind, id: ref.id, name: name)) }
         }

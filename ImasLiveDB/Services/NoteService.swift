@@ -114,6 +114,9 @@ enum NoteService {
 
     /// 下書きを残す。`draftId` が nil なら作り、作った id を返す。
     static func saveDraft(_ p: Payload, draftId: String?) async throws -> String {
+        #if DEBUG
+        if NotesPreviewHarness.envMode != nil { return draftId ?? "draft_preview" }
+        #endif
         struct R: Decodable { let draft: Ref?; let id: String? }
         struct Ref: Decodable { let id: String }
         var body: [String: Any] = ["kind": p.kind, "title": p.title, "markdown": p.markdown]

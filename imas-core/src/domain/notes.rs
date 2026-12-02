@@ -110,6 +110,9 @@ enum EditorBlock {
         caption: String,
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         image: bool,
+        /// 歌詞の差し込みを書く画面で見せる行 (アプリの中だけ。Markdown に戻すときは読まない)。
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        lines: Vec<String>,
     },
 }
 
@@ -155,18 +158,105 @@ pub fn note_embed_caption(kind: &str, name: &str, from: Option<u32>, to: Option<
         "event" => "ライブ",
         "show" => "公演",
         "setlist" => "セトリ",
+        "lyrics" => "歌詞",
         "web" => "リンク",
         _ => "差し込み",
     };
     let mut s = format!("{head} · {name}");
     if let (Some(f), Some(t)) = (from, to) {
-        if f == t {
+        if kind == "lyrics" {
+            if f == t {
+                s.push_str(&format!(" · {f} 行目"));
+            } else {
+                s.push_str(&format!(" · {f}〜{t} 行目"));
+            }
+        } else if f == t {
             s.push_str(&format!(" · {f} 曲目"));
         } else {
             s.push_str(&format!(" · {f}〜{t} 曲目"));
         }
     }
     s
+}
+
+// ---------------------------------------------------------------------------
+// 歌詞の引用 (`::lyrics[曲id]{from to}`)
+// ---------------------------------------------------------------------------
+//
+// 行の番号は歌詞の「本文の行 (`kind == lyric`)」だけを 1 から数えたもの (Web の note-lyrics.ts と同じ)。
+// 本文に歌詞の文字は持たない。書く画面で見せる行はアプリの中 (許諾内) だけ。
+
+/// 歌詞の引用で選べる行数の上限。
+pub const NOTE_LYRIC_MAX_LINES: u32 = imas_article::MAX_LYRIC_LINES;
+
+/// 歌詞 API の 1 行 (選ぶ画面に要るところだけ)。
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
+pub struct NoteLyricSourceLine {
+    /// `lyric` / `marker` / `blank`。
+    pub kind: String,
+    pub text: String,
+}
+
+/// 引用で選べる行 (本文の行だけ、番号順)。振り仮名の記号は外して読める字にする。
+pub fn note_lyric_quote_lines(lines: &[NoteLyricSourceLine]) -> Vec<String> {
+    lines
+        .iter()
+        .filter(|l| l.kind == "lyric")
+        .map(|l| {
+            crate::domain::lyric_display::lyric_line_display(&l.text, &[], &[], &[], &[])
+                .runs
+                .into_iter()
+                .map(|r| r.text)
+                .collect::<String>()
+        })
+        .collect()
+}
+
+/// 選んでいる範囲 (1 から数えた行の番号、両端を含む)。
+#[derive(uniffi::Record, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct NoteLyricRange {
+    pub from: u32,
+    pub to: u32,
+}
+
+/// 行を押したときの選び方。続いた行だけを [`NOTE_LYRIC_MAX_LINES`] 行まで選べる。
+///
+/// - 何も選んでいなければ、その行だけ。
+/// - 範囲の端を押すと、その行を外す (1 行だけのときは選び直し = 何も選ばない)。
+/// - 範囲の外を押すと、そこまで広げる。上限を超えるなら、押した行から上限の数だけ (押した側へ寄せる)。
+/// - 範囲の中 (端以外) を押すと、その行だけから選び直す。
+pub fn note_lyric_select(current: Option<NoteLyricRange>, tapped: u32) -> Option<NoteLyricRange> {
+    let max = NOTE_LYRIC_MAX_LINES;
+    let Some(r) = current else { return Some(NoteLyricRange { from: tapped, to: tapped }) };
+    if tapped == r.from && tapped == r.to {
+        return None;
+    }
+    if tapped == r.from {
+        return Some(NoteLyricRange { from: r.from + 1, to: r.to });
+    }
+    if tapped == r.to {
+        return Some(NoteLyricRange { from: r.from, to: r.to - 1 });
+    }
+    if tapped < r.from {
+        let to = r.to.min(tapped + max - 1);
+        return Some(NoteLyricRange { from: tapped, to });
+    }
+    if tapped > r.to {
+        let from = r.from.max(tapped + 1 - max.min(tapped));
+        return Some(NoteLyricRange { from, to: tapped });
+    }
+    Some(NoteLyricRange { from: tapped, to: tapped })
+}
+
+/// 歌詞の差し込みを書く画面に入れる JSON。`lines` は選んだ行 (書く画面で見せるだけ)。
+pub fn note_lyrics_block_json(song_id: &str, range: NoteLyricRange, song_title: &str, lines: &[String]) -> String {
+    let e = Embed { kind: "lyrics".into(), id: song_id.into(), range: Some((range.from, range.to)) };
+    let names = HashMap::from([(("lyrics".to_string(), song_id.to_string()), song_title.to_string())]);
+    let mut block = embed_block(&e, &names);
+    if let EditorBlock::Embed { lines: l, .. } = &mut block {
+        *l = lines.to_vec();
+    }
+    serde_json::to_string(&block).unwrap_or_default()
 }
 
 fn embed_block(e: &Embed, names: &HashMap<(String, String), String>) -> EditorBlock {
@@ -183,6 +273,7 @@ fn embed_block(e: &Embed, names: &HashMap<(String, String), String>) -> EditorBl
         to,
         caption: note_embed_caption(&e.kind, &name, from, to),
         image: e.is_web_image(),
+        lines: Vec::new(),
     }
 }
 
@@ -569,6 +660,37 @@ pub fn note_moderation_rejection_message(status: u16, response_json: &str) -> St
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn lyric_quote_lines_count_lyrics_only_and_strip_ruby() {
+        let src = |k: &str, t: &str| NoteLyricSourceLine { kind: k.into(), text: t.into() };
+        let lines = note_lyric_quote_lines(&[src("marker", "イントロ"), src("lyric", "輝く｜未来《みらい》へ"), src("blank", ""), src("lyric", "二行目")]);
+        assert_eq!(lines, vec!["輝く未来へ".to_string(), "二行目".to_string()]);
+    }
+
+    #[test]
+    fn lyric_select_keeps_a_short_contiguous_range() {
+        let r = |f, t| Some(NoteLyricRange { from: f, to: t });
+        assert_eq!(note_lyric_select(None, 3), r(3, 3));
+        assert_eq!(note_lyric_select(r(3, 3), 3), None);
+        assert_eq!(note_lyric_select(r(3, 3), 5), r(3, 5));
+        assert_eq!(note_lyric_select(r(3, 5), 1), r(1, 5));
+        assert_eq!(note_lyric_select(r(3, 5), 3), r(4, 5));
+        assert_eq!(note_lyric_select(r(3, 5), 5), r(3, 4));
+        assert_eq!(note_lyric_select(r(3, 6), 4), r(4, 4));
+        assert_eq!(note_lyric_select(r(1, 2), 20), r(13, 20));
+        assert_eq!(note_lyric_select(r(18, 20), 2), r(2, 9));
+    }
+
+    #[test]
+    fn lyrics_block_round_trips_without_the_lines() {
+        let j = note_lyrics_block_json("s1", NoteLyricRange { from: 3, to: 5 }, "曲名", &["あ".into(), "い".into(), "う".into()]);
+        assert!(j.contains(r#""caption":"歌詞 · 曲名 · 3〜5 行目""#), "{j}");
+        assert!(j.contains(r#""lines":["あ","い","う"]"#), "{j}");
+        let md = note_markdown_from_editor_json(&format!(r#"{{"blocks":[{j}]}}"#));
+        assert_eq!(md, "::lyrics[s1]{from=3 to=5}\n");
+        assert!(note_publish_problem("題", &md).is_none());
+    }
 
     #[test]
     fn report_reasons_match_api() {
