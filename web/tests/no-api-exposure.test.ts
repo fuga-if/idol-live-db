@@ -77,6 +77,8 @@ const FETCH_ALLOWED: Record<string, string> = {
   "src/lib/note-refs.ts": "/notes/refs.json",
   // ノートの歌詞の引用。曲ページの歌詞と同じ API (1 回 1 曲)。origin は Rust の meta.lyricsSearchUrl から。
   "src/lib/note-lyrics.ts": "(meta.lyricsSearchUrl の origin)/songs/:id/lyrics",
+  // ノートを書く画面。同じオリジンの Worker の中継 (/notes/api/…) と検索索引 (/search/) だけ。
+  "src/lib/note-write.ts": "/notes/api/… · /search/",
 };
 
 describe("実行時の通信は同一オリジンだけ", () => {

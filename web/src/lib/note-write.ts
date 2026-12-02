@@ -1,0 +1,815 @@
+/**
+ * ノートを書く画面 (/notes/write/) の動き。アプリの書く画面 (NoteWritingSheet.swift) を Web に移したもの。
+ *
+ * - 本文の編集面はアプリと同じ note_editor.html を iframe で開く (同じ origin なので `editor.*` を直に呼び、
+ *   向こうからは postMessage で {type:'change'|'title'|'state'|'link'|'meta'|'ready'} が来る)。
+ * - Markdown との行き来・公開の前の確かめ・断られたときの言葉・歌詞の行の選び方は imas-core (wasm)。
+ *   ここに規則は書かない。
+ * - 読み書きは Worker の中継 (/notes/api/…。Cookie のセッションを Bearer にして API へ) だけ。
+ * - 書いている途中は 2 秒止まるたびに下書きに残す (アプリと同じ下書き。端末をまたいで続きから書ける)。
+ *
+ * 開き方: /notes/write/?draft=<下書き> | ?note=<書き直すノート> | ?kind=<種類>
+ */
+import { loadFold, type Fold } from "./search/fold";
+
+type Wasm = typeof import("./query/imas_query_wasm");
+type Kind = { wire: string; label: string; hint: string };
+type Payload = { kind: string; title: string; markdown: string; showId: string | null; noteId: string | null };
+type Row = { n: string; s: string | null; k: string; f: string };
+type Shard = { kind: string; label: string; sep: string; rows: Row[] };
+type Pick = { kind: "song" | "idol" | "event"; id: string; name: string; sub: string | null };
+
+const API = "/notes/api";
+const SAVE_AFTER_MS = 2000;
+
+const $ = <T extends Element>(sel: string) => document.querySelector<T>(sel)!;
+
+export function startNoteWriter(): void {
+  new Writer().start().catch((e) => {
+    console.error(e);
+    toast("書く画面を開けませんでした。開き直してください。", "error");
+  });
+}
+
+class Writer {
+  private wasm!: Wasm;
+  private frame = $<HTMLIFrameElement>("[data-nw-frame]");
+  private kindSelect = $<HTMLSelectElement>("[data-nw-kind]");
+  private status = $<HTMLElement>("[data-nw-status]");
+  private publishBtn = $<HTMLButtonElement>("[data-nw-publish]");
+  private dialog = $<HTMLDialogElement>("[data-nw-dialog]");
+
+  private kind = "free";
+  private title = "";
+  private json = '{"blocks":[]}';
+  private showId: string | null = null;
+  private noteId: string | null = null;
+  private draftId: string | null = null;
+  private lastSaved = "";
+  private saveTimer: number | undefined;
+  private saving: Promise<void> | null = null;
+  private saveState: "idle" | "saving" | "saved" | "failed" = "idle";
+  private publishing = false;
+  private state = { block: "p", inLink: false, bold: false, focused: "" };
+
+  async start(): Promise<void> {
+    const ready = new Promise<void>((resolve) => {
+      window.addEventListener("message", (e) => {
+        if (e.origin !== location.origin || e.source !== this.frame.contentWindow) return;
+        const msg = e.data as { type?: string } & Record<string, unknown>;
+        if (msg.type === "ready") resolve();
+        else this.onEditor(msg);
+      });
+    });
+    this.frame.src = "/notes/write/editor/";
+    const [wasm] = await Promise.all([loadWasm(), ready]);
+    this.wasm = wasm;
+
+    this.applyTheme();
+    matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => this.applyTheme());
+    this.wireBar();
+    this.wireTools();
+
+    const kinds = JSON.parse(wasm.note_kinds_json()) as Kind[];
+    for (const k of kinds) this.kindSelect.append(new Option(k.label, k.wire));
+
+    await this.loadInitial(kinds);
+    this.lastSaved = this.key(this.payload());
+    this.refresh();
+    if (!this.title) this.editor().focusTitle();
+    else this.editor().focusBody();
+  }
+
+  // ---------------------------------------------------------------- 読み込み
+
+  private async loadInitial(kinds: Kind[]): Promise<void> {
+    const q = new URLSearchParams(location.search);
+    const draft = q.get("draft");
+    const note = q.get("note");
+    let markdown = "";
+    if (draft && /^[a-z0-9]{1,20}$/.test(draft)) {
+      const r = await api<{ draft: { id: string; noteId: string | null; kind: string; title: string; markdown: string; showId: string | null } }>("GET", `/me/note-drafts/${draft}`);
+      if (r.ok) {
+        const d = r.body.draft;
+        this.draftId = d.id;
+        this.noteId = d.noteId;
+        this.kind = d.kind;
+        this.title = d.title;
+        this.showId = d.showId;
+        markdown = d.markdown;
+      } else if (r.status === 401) return goLogin();
+      else toast("下書きが見つかりませんでした。新しく書きます。", "error");
+    } else if (note && /^[a-z0-9]{1,20}$/.test(note)) {
+      const [r, mine] = await Promise.all([
+        api<{ note: { id: string; kind: string; title: string; markdown: string; show?: { id: string } | null; showId?: string | null } }>("GET", `/notes/${note}`),
+        api<{ notes: { id: string }[] }>("GET", "/me/notes"),
+      ]);
+      if (r.status === 401 || mine.status === 401) return goLogin();
+      if (r.ok && mine.ok && mine.body.notes.some((n) => n.id === note)) {
+        const n = r.body.note;
+        this.noteId = n.id;
+        this.kind = n.kind;
+        this.title = n.title;
+        this.showId = n.showId ?? n.show?.id ?? null;
+        markdown = n.markdown;
+      } else toast("このノートは書き直せません。新しく書きます。", "error");
+    } else {
+      const k = q.get("kind");
+      if (k && kinds.some((x) => x.wire === k)) this.kind = k;
+      const show = q.get("show");
+      if (show && /^[\w@.\-]{1,120}$/.test(show)) this.showId = show;
+    }
+    if (!kinds.some((x) => x.wire === this.kind)) this.kind = "free";
+    this.kindSelect.value = this.kind;
+
+    const names = markdown ? await embedNames(JSON.parse(this.wasm.note_embeds_json(markdown)) as { kind: string; id: string }[]) : [];
+    this.json = this.wasm.note_editor_json(markdown, JSON.stringify(names));
+    const ed = this.editor();
+    ed.load(this.json);
+    ed.setTitle(this.title);
+    this.refreshMeta();
+  }
+
+  // ---------------------------------------------------------------- 編集面
+
+  private editor(): EditorApi {
+    return (this.frame.contentWindow as unknown as { editor: EditorApi }).editor;
+  }
+
+  private onEditor(msg: Record<string, unknown>): void {
+    switch (msg.type) {
+      case "change":
+        this.json = String(msg.json ?? this.json);
+        this.changed();
+        break;
+      case "title":
+        this.title = String(msg.text ?? "");
+        this.changed();
+        break;
+      case "state":
+        this.state = {
+          block: String(msg.block ?? "p"),
+          inLink: !!msg.inLink,
+          bold: !!msg.bold,
+          focused: String(msg.focused ?? ""),
+        };
+        this.refreshTools();
+        break;
+      case "link":
+        this.openSearch("link", String(msg.text ?? ""));
+        break;
+      case "meta":
+        this.kindSelect.focus();
+        this.kindSelect.showPicker?.();
+        break;
+    }
+  }
+
+  private applyTheme(): void {
+    const css = getComputedStyle(document.body);
+    const v = (name: string) => css.getPropertyValue(name).trim();
+    this.editor()?.theme({ bg: v("--ds-bg"), ink: v("--ds-ink"), ink2: v("--ds-ink2"), ink3: v("--ds-ink3"), sep: v("--ds-sep") });
+  }
+
+  private refreshMeta(): void {
+    this.editor().setMeta(this.kindSelect.selectedOptions[0]?.text ?? "");
+  }
+
+  // ---------------------------------------------------------------- 上の帯
+
+  private wireBar(): void {
+    this.kindSelect.addEventListener("change", () => {
+      this.kind = this.kindSelect.value;
+      this.refreshMeta();
+      this.changed();
+    });
+    $<HTMLButtonElement>("[data-nw-close]").addEventListener("click", () => void this.close());
+    this.publishBtn.addEventListener("click", () => void this.publish());
+    window.addEventListener("beforeunload", (e) => {
+      if (this.publishing) return;
+      if (this.key(this.payload()) !== this.lastSaved && !this.isEmpty()) {
+        void this.saveNow();
+        e.preventDefault();
+      }
+    });
+    document.addEventListener("keydown", (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+        e.preventDefault();
+        void this.publish();
+      }
+    });
+  }
+
+  private markdown(): string {
+    return this.wasm.note_markdown_from_editor_json(this.json);
+  }
+
+  private payload(): Payload {
+    return {
+      kind: this.kind,
+      title: this.title.trim(),
+      markdown: this.markdown(),
+      showId: this.kind === "report" ? this.showId : null,
+      noteId: this.noteId,
+    };
+  }
+
+  private key(p: Payload): string {
+    return JSON.stringify(p);
+  }
+
+  private isEmpty(): boolean {
+    const p = this.payload();
+    return !p.title && !p.markdown;
+  }
+
+  private refresh(): void {
+    const count = this.wasm.note_char_count(this.markdown());
+    const state =
+      this.saveState === "saving" ? "保存しています"
+      : this.saveState === "saved" ? "下書きに保存しました"
+      : this.saveState === "failed" ? "下書きに保存できませんでした"
+      : this.draftId ? "下書き" : this.noteId ? "書き直し" : "";
+    this.status.textContent = [state, count > 0 ? `${count.toLocaleString("ja-JP")} 字` : ""].filter(Boolean).join(" · ");
+    this.status.dataset.state = this.saveState;
+    this.publishBtn.disabled = this.publishing || !this.title.trim() || !this.markdown();
+  }
+
+  // ---------------------------------------------------------------- 下書き
+
+  private changed(): void {
+    this.refresh();
+    clearTimeout(this.saveTimer);
+    if (this.publishing) return;
+    this.saveTimer = window.setTimeout(() => void this.saveNow(), SAVE_AFTER_MS);
+  }
+
+  private async saveNow(): Promise<void> {
+    clearTimeout(this.saveTimer);
+    if (this.saving) await this.saving;
+    const p = this.payload();
+    const key = this.key(p);
+    if (key === this.lastSaved || (!p.title && !p.markdown)) return;
+    this.saving = (async () => {
+      this.saveState = "saving";
+      this.refresh();
+      const body = { kind: p.kind, title: p.title, markdown: p.markdown, showId: p.showId ?? undefined, noteId: p.noteId ?? undefined };
+      const r = await api<{ id: string }>(this.draftId ? "PUT" : "POST", this.draftId ? `/me/note-drafts/${this.draftId}` : "/me/note-drafts", body);
+      if (r.ok) {
+        this.lastSaved = key;
+        this.saveState = "saved";
+        if (!this.draftId) {
+          this.draftId = r.body.id;
+          const u = new URL(location.href);
+          u.search = `?draft=${this.draftId}`;
+          history.replaceState(null, "", u);
+        }
+      } else {
+        this.saveState = "failed";
+        if (r.status === 401) toast("ログインが切れました。ログインし直してください。", "error");
+        else if (r.status === 409 || r.status === 400) toast(this.wasm.note_rejection_message(r.status, r.text), "error");
+      }
+      this.refresh();
+    })();
+    try {
+      await this.saving;
+    } finally {
+      this.saving = null;
+    }
+  }
+
+  /** 閉じる。書きかけは下書きに残してから (捨てるかどうかは聞かない。下書きは一覧から消せる)。 */
+  private async close(): Promise<void> {
+    await this.saveNow();
+    if (this.saveState === "failed" && !confirm("下書きに保存できませんでした。閉じると書いたものが消えます。閉じますか？")) return;
+    this.lastSaved = this.key(this.payload());
+    const back = document.referrer && new URL(document.referrer).origin === location.origin && !document.referrer.includes("/notes/write/");
+    if (back && history.length > 1) history.back();
+    else location.href = this.noteId ? `/notes/${this.noteId}/` : "/notes/";
+  }
+
+  // ---------------------------------------------------------------- 公開
+
+  private async publish(): Promise<void> {
+    if (this.publishing) return;
+    // 編集面は 0.3 秒まとめて知らせてくるので、最新の中身を直に読む。
+    this.json = this.editor().serialize();
+    const p = this.payload();
+    const problem = this.wasm.note_publish_problem(p.title, p.markdown);
+    if (problem) {
+      toast(problem, "error");
+      return;
+    }
+
+    const me = await api<{ handle: string | null }>("GET", "/auth/me");
+    if (me.status === 401) return goLogin();
+    if (me.ok && !me.body.handle) {
+      // @ID が無いと公開できない (ノートの URL と書き手のページに出る)。下書きに残して @ID を決めに行く。
+      await this.saveNow();
+      const next = this.draftId ? `/notes/write/?draft=${this.draftId}` : "/notes/write/";
+      location.href = `/notes/welcome/?next=${encodeURIComponent(next)}`;
+      return;
+    }
+
+    this.publishing = true;
+    clearTimeout(this.saveTimer);
+    this.publishBtn.setAttribute("aria-busy", "true");
+    this.refresh();
+    if (this.saving) await this.saving;
+    const body: Record<string, unknown> = { kind: p.kind, title: p.title, markdown: p.markdown, showId: p.showId };
+    if (this.draftId) body.draftId = this.draftId;
+    const r = await api<{ note: { id: string } | null }>(p.noteId ? "PUT" : "POST", p.noteId ? `/notes/${p.noteId}` : "/notes", body);
+    if (r.ok && r.body.note) {
+      this.lastSaved = this.key(p);
+      location.href = `/notes/${r.body.note.id}/`;
+      return;
+    }
+    this.publishing = false;
+    this.publishBtn.removeAttribute("aria-busy");
+    this.refresh();
+    if (r.status === 401) return goLogin();
+    toast(this.wasm.note_rejection_message(r.status, r.text), "error");
+  }
+
+  // ---------------------------------------------------------------- 道具
+
+  private wireTools(): void {
+    const tools = $<HTMLElement>("[data-nw-tools]");
+    // 押してもフォーカスを本文から動かさない (カーソルの位置で書式を当てるため)。
+    tools.addEventListener("mousedown", (e) => {
+      if ((e.target as Element).closest("button")) e.preventDefault();
+    });
+    tools.addEventListener("click", (e) => {
+      const b = (e.target as Element).closest<HTMLButtonElement>("button");
+      if (!b) return;
+      const ed = this.editor();
+      if (b.dataset.nwBlock) ed.setBlock(b.dataset.nwBlock);
+      else if ("nwBold" in b.dataset) ed.toggleBold();
+      else if ("nwRule" in b.dataset) ed.insertRule();
+      else if ("nwLink" in b.dataset) {
+        if (this.state.inLink) ed.removeLink();
+        else ed.beginLink();
+      } else if ("nwImage" in b.dataset) $<HTMLInputElement>("[data-nw-file]").click();
+      else if ("nwInsert" in b.dataset) this.openInsertMenu();
+    });
+    $<HTMLInputElement>("[data-nw-file]").addEventListener("change", (e) => {
+      const input = e.target as HTMLInputElement;
+      const file = input.files?.[0];
+      input.value = "";
+      if (file) void this.upload(file);
+    });
+    // ⌘B は編集面の中で押されるので、ここでは何もしない (contenteditable の既定)。
+    this.refreshTools();
+  }
+
+  private refreshTools(): void {
+    for (const b of document.querySelectorAll<HTMLButtonElement>("[data-nw-block]")) {
+      b.setAttribute("aria-pressed", String(this.state.focused === "body" && this.state.block === b.dataset.nwBlock));
+    }
+    $<HTMLButtonElement>("[data-nw-bold]").setAttribute("aria-pressed", String(this.state.bold));
+    const link = $<HTMLButtonElement>("[data-nw-link]");
+    link.setAttribute("aria-pressed", String(this.state.inLink));
+    link.setAttribute("aria-label", this.state.inLink ? "リンクを外す" : "リンク");
+    link.title = this.state.inLink ? "リンクを外す" : "リンク (アプリの中のページ)";
+  }
+
+  private insertEmbed(json: string): void {
+    this.editor().insertEmbed(json);
+  }
+
+  // ---------------------------------------------------------------- 画像
+
+  private async upload(file: File): Promise<void> {
+    const texts = JSON.parse(this.wasm.note_image_texts_json()) as { uploading: string; failedTitle: string };
+    let blob: Blob;
+    try {
+      blob = await shrink(file, this.wasm);
+    } catch {
+      toast(`${texts.failedTitle}。この画像は読めません。`, "error");
+      return;
+    }
+    const t = toast(texts.uploading, "info", 0);
+    const r = await sendImage(blob);
+    t.hidden = true;
+    if (r.status === 201 || r.status === 200) {
+      const url = (JSON.parse(r.text) as { url: string }).url;
+      this.insertEmbed(this.wasm.note_embed_block_json("web", url, url));
+      return;
+    }
+    if (r.status === 401) return goLogin();
+    toast(this.wasm.note_image_rejection_message(r.status, r.text), "error");
+  }
+
+  // ---------------------------------------------------------------- 小窓
+
+  private openDialog(build: (d: HTMLDialogElement) => void): void {
+    if (this.dialog.open) this.dialog.close();
+    this.dialog.replaceChildren();
+    build(this.dialog);
+    this.dialog.showModal();
+  }
+
+  private closeDialog(): void {
+    if (this.dialog.open) this.dialog.close();
+  }
+
+  private head(title: string): HTMLElement {
+    const head = el("div", "nw-dlg__head");
+    const h = el("h2", "nw-dlg__title");
+    h.textContent = title;
+    const x = el("button", "nw-icon") as HTMLButtonElement;
+    x.type = "button";
+    x.setAttribute("aria-label", "閉じる");
+    x.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+    x.addEventListener("click", () => this.closeDialog());
+    head.append(h, x);
+    return head;
+  }
+
+  private openInsertMenu(): void {
+    const items: [string, string, () => void][] = [
+      ["曲", ICONS.song, () => this.openSearch("song")],
+      ["アイドル", ICONS.idol, () => this.openSearch("idol")],
+      ["ライブ", ICONS.event, () => this.openSearch("event")],
+      ...(document.body.dataset.lyrics === "on" ? [["歌詞の引用", ICONS.quote, () => this.openSearch("lyrics")] as [string, string, () => void]] : []),
+      ["画像", ICONS.image, () => { this.closeDialog(); $<HTMLInputElement>("[data-nw-file]").click(); }],
+      ["ページ・画像の URL", ICONS.link, () => this.openUrl()],
+    ];
+    this.openDialog((d) => {
+      d.setAttribute("aria-label", "差し込む");
+      const ul = el("ul", "nw-rows nw-dlg__body");
+      for (const [label, icon, run] of items) {
+        const li = el("li");
+        const b = el("button", "nw-row") as HTMLButtonElement;
+        b.type = "button";
+        b.innerHTML = icon;
+        const span = el("span", "nw-row__name");
+        span.textContent = label;
+        b.append(span);
+        b.addEventListener("click", run);
+        li.append(b);
+        ul.append(li);
+      }
+      d.append(this.head("差し込む"), ul);
+    });
+  }
+
+  /** 曲・アイドル・ライブを探す。差し込み・リンク・歌詞の引用で同じ小窓を使う。 */
+  private openSearch(purpose: "song" | "idol" | "event" | "lyrics" | "link", text = ""): void {
+    const kinds: Pick["kind"][] = purpose === "link" ? ["song", "idol", "event"] : purpose === "lyrics" ? ["song"] : [purpose];
+    const title = { song: "曲を差し込む", idol: "アイドルを差し込む", event: "ライブを差し込む", lyrics: "歌詞を引用する曲", link: "リンクを張る" }[purpose];
+    this.openDialog((d) => {
+      d.setAttribute("aria-label", title);
+      const field = el("label", "nw-dlg__field");
+      field.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>';
+      const input = el("input") as HTMLInputElement;
+      input.type = "search";
+      input.placeholder = purpose === "link" ? "曲・アイドル・ライブの名前" : "名前で探す";
+      input.setAttribute("aria-label", "探す");
+      input.value = purpose === "link" ? text : "";
+      field.append(input);
+      const list = el("ul", "nw-rows nw-dlg__body");
+      list.setAttribute("aria-live", "polite");
+      const parts: HTMLElement[] = [this.head(title)];
+      if (purpose === "link") {
+        const lead = el("p", "nw-dlg__lead");
+        lead.textContent = text ? `「${text}」をアプリの中のページへのリンクにします。` : "選んだページへのリンクを、名前の文字で入れます。";
+        parts.push(lead);
+      }
+      d.append(...parts, field, list);
+      let seq = 0;
+      const run = async () => {
+        const mine = ++seq;
+        const hits = await search(input.value, kinds);
+        if (mine !== seq) return;
+        list.replaceChildren();
+        if (!input.value.trim()) return;
+        if (!hits.length) {
+          const p = el("p", "nw-empty");
+          p.textContent = "見つかりませんでした";
+          list.append(p);
+          return;
+        }
+        for (const h of hits) {
+          const li = el("li");
+          const b = el("button", "nw-row") as HTMLButtonElement;
+          b.type = "button";
+          b.innerHTML = ICONS[h.kind];
+          const t = el("span", "nw-row__text");
+          const n = el("span", "nw-row__name");
+          n.textContent = h.name;
+          t.append(n);
+          if (h.sub) {
+            const s = el("span", "nw-row__sub");
+            s.textContent = h.sub;
+            t.append(s);
+          }
+          b.append(t);
+          b.addEventListener("click", () => this.picked(purpose, h, text));
+          li.append(b);
+          list.append(li);
+        }
+      };
+      let timer: number | undefined;
+      input.addEventListener("input", () => {
+        clearTimeout(timer);
+        timer = window.setTimeout(() => void run(), 120);
+      });
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.isComposing) {
+          e.preventDefault();
+          list.querySelector<HTMLButtonElement>("button")?.click();
+        }
+      });
+      if (input.value) void run();
+      queueMicrotask(() => input.focus());
+    });
+  }
+
+  private picked(purpose: string, h: Pick, text: string): void {
+    if (purpose === "lyrics") return void this.openLyrics(h);
+    this.closeDialog();
+    if (purpose === "link") this.editor().insertLink(h.kind, h.id, text || h.name);
+    else this.insertEmbed(this.wasm.note_embed_block_json(h.kind, h.id, h.name));
+  }
+
+  /** 歌詞の行を選ぶ (続いた行を 8 行まで)。本文には曲と行の番号だけが入る。 */
+  private async openLyrics(song: Pick): Promise<void> {
+    const max = this.wasm.note_lyric_max_lines();
+    let range: number[] = [];
+    let lines: string[] = [];
+    this.openDialog((d) => {
+      d.setAttribute("aria-label", "歌詞を引用する");
+      const lead = el("p", "nw-dlg__lead");
+      lead.textContent = `${song.name}。引用する行を押して選んでください (続いた ${max} 行まで)。`;
+      const body = el("div", "nw-dlg__body");
+      body.setAttribute("data-nw-lyrics", "");
+      const wait = el("p", "nw-empty");
+      wait.textContent = "歌詞を読み込んでいます";
+      body.append(wait);
+      const foot = el("div", "nw-dlg__foot");
+      const note = el("span", "nw-dlg__note");
+      const ok = el("button", "nw-btn nw-btn--ink") as HTMLButtonElement;
+      ok.type = "button";
+      ok.textContent = "引用する";
+      ok.disabled = true;
+      foot.append(note, ok);
+      d.append(this.head("歌詞の引用"), lead, body, foot);
+      // 歌詞は選ぶ画面の中でも写せないようにする (曲ページと同じ)。
+      for (const type of ["copy", "cut", "dragstart"]) body.addEventListener(type, (e) => e.preventDefault());
+
+      const paint = () => {
+        for (const b of body.querySelectorAll<HTMLButtonElement>("[data-line]")) {
+          const n = Number(b.dataset.line);
+          b.setAttribute("aria-pressed", String(range.length === 2 && n >= range[0]! && n <= range[1]!));
+        }
+        ok.disabled = range.length !== 2;
+        note.textContent = range.length === 2 ? (range[0] === range[1] ? `${range[0]} 行目` : `${range[0]}〜${range[1]} 行目`) : "";
+      };
+      ok.addEventListener("click", () => {
+        if (range.length !== 2) return;
+        const [from, to] = range as [number, number];
+        this.closeDialog();
+        this.insertEmbed(this.wasm.note_lyrics_block_json(song.id, from, to, song.name, JSON.stringify(lines.slice(from - 1, to))));
+      });
+
+      void (async () => {
+        const r = await api<{ lines?: unknown[] }>("GET", `/songs/${encodeURIComponent(song.id)}/lyrics`);
+        if (!r.ok || !r.body.lines?.length) {
+          wait.textContent = r.status === 404 || r.ok ? "この曲の歌詞はまだありません" : "歌詞を読み込めませんでした";
+          return;
+        }
+        lines = JSON.parse(this.wasm.note_lyric_quote_lines(JSON.stringify(r.body.lines))) as string[];
+        if (!lines.length) {
+          wait.textContent = "この曲の歌詞はまだありません";
+          return;
+        }
+        body.replaceChildren(
+          ...lines.map((text, i) => {
+            const b = el("button", "nw-lyric") as HTMLButtonElement;
+            b.type = "button";
+            b.dataset.line = String(i + 1);
+            const no = el("span", "nw-lyric__no");
+            no.textContent = String(i + 1);
+            const t = el("span");
+            t.textContent = text;
+            b.append(no, t);
+            b.addEventListener("click", () => {
+              range = Array.from(this.wasm.note_lyric_select(range[0] ?? 0, range[1] ?? 0, i + 1));
+              paint();
+            });
+            return b;
+          })
+        );
+        paint();
+      })();
+    });
+  }
+
+  private openUrl(): void {
+    const texts = JSON.parse(this.wasm.note_image_texts_json()) as { webPromptHint: string };
+    this.openDialog((d) => {
+      d.setAttribute("aria-label", "ページ・画像の URL");
+      const lead = el("p", "nw-dlg__lead");
+      lead.textContent = texts.webPromptHint;
+      const problem = el("p", "nw-dlg__problem");
+      problem.hidden = true;
+      const field = el("label", "nw-dlg__field");
+      const input = el("input") as HTMLInputElement;
+      input.type = "url";
+      input.placeholder = "https://";
+      input.setAttribute("aria-label", "URL");
+      field.append(input);
+      const foot = el("div", "nw-dlg__foot");
+      const ok = el("button", "nw-btn nw-btn--ink") as HTMLButtonElement;
+      ok.type = "button";
+      ok.textContent = "差し込む";
+      foot.append(ok);
+      const go = () => {
+        const r = JSON.parse(this.wasm.note_web_url(input.value)) as { url?: string; problem?: string };
+        if (!r.url) {
+          problem.textContent = r.problem ?? "";
+          problem.hidden = false;
+          input.focus();
+          return;
+        }
+        this.closeDialog();
+        this.insertEmbed(this.wasm.note_embed_block_json("web", r.url, r.url));
+      };
+      ok.addEventListener("click", go);
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.isComposing) {
+          e.preventDefault();
+          go();
+        }
+      });
+      d.append(this.head("ページ・画像の URL"), lead, field, problem, foot);
+      queueMicrotask(() => input.focus());
+    });
+  }
+}
+
+// ---------------------------------------------------------------- 編集面の口
+
+type EditorApi = {
+  load(json: string): void;
+  setTitle(t: string): void;
+  setMeta(t: string): void;
+  setBlock(kind: string): void;
+  toggleBold(): void;
+  insertRule(): void;
+  insertEmbed(block: string): void;
+  beginLink(): void;
+  insertLink(kind: string, id: string, text: string): void;
+  removeLink(): void;
+  theme(t: Record<string, string>): void;
+  focusTitle(): void;
+  focusBody(): void;
+  serialize(): string;
+};
+
+// ---------------------------------------------------------------- 中継
+
+type Result<T> = { ok: true; status: number; body: T; text: string } | { ok: false; status: number; body: null; text: string };
+
+async function api<T>(method: string, path: string, body?: unknown): Promise<Result<T>> {
+  try {
+    const res = await fetch(`${API}${path}`, {
+      method,
+      credentials: "same-origin",
+      headers: body === undefined ? {} : { "Content-Type": "application/json" },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    const text = await res.text();
+    if (!res.ok) return { ok: false, status: res.status, body: null, text };
+    return { ok: true, status: res.status, body: JSON.parse(text) as T, text };
+  } catch {
+    return { ok: false, status: 0, body: null, text: "" };
+  }
+}
+
+/** 画像を送る (縮めた JPEG をそのまま本体に)。 */
+async function sendImage(body: Blob): Promise<{ status: number; text: string }> {
+  try {
+    const res = await fetch(`${API}/notes/images`, { method: "POST", credentials: "same-origin", headers: { "Content-Type": "image/jpeg" }, body });
+    return { status: res.status, text: await res.text() };
+  } catch {
+    return { status: 0, text: "" };
+  }
+}
+
+function goLogin(): void {
+  location.href = `/notes/login/?next=${encodeURIComponent(location.pathname + location.search)}`;
+}
+
+// ---------------------------------------------------------------- 画像を縮める
+
+/** 長辺を決まった大きさまで縮めて JPEG にする (写真の付帯情報もここで落ちる)。大きさと品質は core の値。 */
+async function shrink(file: File, wasm: Wasm): Promise<Blob> {
+  const max = wasm.note_image_max_edge();
+  const quality = wasm.note_image_jpeg_quality();
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, max / Math.max(bitmap.width, bitmap.height));
+  const w = Math.max(1, Math.round(bitmap.width * scale));
+  const h = Math.max(1, Math.round(bitmap.height * scale));
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d")!;
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, w, h);
+  ctx.drawImage(bitmap, 0, 0, w, h);
+  bitmap.close();
+  return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("toBlob"))), "image/jpeg", quality));
+}
+
+// ---------------------------------------------------------------- 探す (サイトの検索と同じ索引)
+
+let shards: Promise<Map<string, Shard>> | null = null;
+let fold: Promise<Fold> | null = null;
+
+function loadShards(): Promise<Map<string, Shard>> {
+  shards ??= (async () => {
+    const m = (await (await fetch("/search/manifest.json")).json()) as { shards: { kind: string; url: string; label: string }[] };
+    const out = new Map<string, Shard>();
+    await Promise.all(
+      m.shards
+        .filter((s) => ["song", "idol", "event"].includes(s.kind))
+        .map(async (s) => {
+          const body = (await (await fetch(s.url)).json()) as { sep: string; rows: Row[] };
+          out.set(s.kind, { kind: s.kind, label: s.label, sep: body.sep, rows: body.rows });
+        })
+    );
+    return out;
+  })();
+  return shards;
+}
+
+async function search(text: string, kinds: Pick["kind"][]): Promise<Pick[]> {
+  if (!text.trim()) return [];
+  const [all, f] = await Promise.all([loadShards(), (fold ??= loadFold())]);
+  const needle = f(text);
+  if (!needle) return [];
+  const out: Pick[] = [];
+  for (const kind of kinds) {
+    const shard = all.get(kind);
+    if (!shard || needle.includes(shard.sep)) continue;
+    let n = 0;
+    for (const row of shard.rows) {
+      if (!row.f.includes(needle)) continue;
+      out.push({ kind, id: row.k, name: row.n, sub: kinds.length > 1 ? [shard.label, row.s].filter(Boolean).join(" · ") : row.s });
+      if (++n >= 40) break;
+    }
+  }
+  return out;
+}
+
+/** 下書きの差し込みの名前 (曲名など) を索引から引く。引けなければ id のまま。 */
+async function embedNames(refs: { kind: string; id: string }[]): Promise<{ kind: string; id: string; name: string }[]> {
+  if (!refs.length) return [];
+  const all = await loadShards().catch(() => new Map<string, Shard>());
+  return refs.map((r) => {
+    const shard = all.get(r.kind === "lyrics" ? "song" : r.kind);
+    const row = shard?.rows.find((x) => x.k === r.id);
+    return { kind: r.kind, id: r.id, name: row?.n ?? r.id };
+  });
+}
+
+// ---------------------------------------------------------------- 小物
+
+let wasmMod: Promise<Wasm> | null = null;
+function loadWasm(): Promise<Wasm> {
+  wasmMod ??= (async () => {
+    const mod = await import("./query/imas_query_wasm");
+    await mod.default();
+    return mod;
+  })();
+  return wasmMod;
+}
+
+function el(tag: string, cls?: string): HTMLElement {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  return e;
+}
+
+let toastTimer: number | undefined;
+function toast(text: string, tone: "info" | "error" = "info", ms = 4000): HTMLElement {
+  const t = $<HTMLElement>("[data-nw-toast]");
+  t.textContent = text;
+  t.dataset.tone = tone;
+  t.hidden = false;
+  clearTimeout(toastTimer);
+  if (ms > 0) toastTimer = window.setTimeout(() => (t.hidden = true), ms);
+  return t;
+}
+
+const svg = (d: string) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const ICONS = {
+  song: svg('<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>'),
+  idol: svg('<circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/>'),
+  event: svg('<path d="M4 8h16v10H4zM4 8l2-3h12l2 3M9 12h6"/>'),
+  quote: svg('<path d="M5 5v14M10 8h9M10 12h9M10 16h6"/>'),
+  image: svg('<rect x="4" y="5" width="16" height="14" rx="1"/><path d="M4 16l5-5 4 4 2-2 5 5"/>'),
+  link: svg('<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>'),
+} satisfies Record<string, string>;

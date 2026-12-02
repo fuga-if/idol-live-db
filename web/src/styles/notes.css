@@ -1246,3 +1246,14 @@ body[data-page="notes"] .site-footer__license-item {
 }
 .note-auth__field:focus-within { border-color: var(--ds-ink2); }
 .note-auth__field input { flex: 1; min-inline-size: 0; border: 0; outline: none; background: transparent; color: var(--ds-ink); font: inherit; letter-spacing: 0.02em; }
+
+/* 一覧の「書く」(Web の書く画面へ。ログインしていなければログインから)。 */
+.note-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.note-write-link {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-block-size: 36px; padding: 0 14px;
+  border: 1px solid var(--ds-line); border-radius: 6px;
+  color: var(--ds-ink); font-size: 0.875rem; letter-spacing: 0.04em; text-decoration: none;
+}
+.note-write-link:hover { border-color: var(--ds-ink3); }
+.note-write-link svg { inline-size: 16px; block-size: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }

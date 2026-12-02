@@ -1,0 +1,262 @@
+/* =============================================================================
+ * ノートを書く画面 (/notes/write/)。アプリの書く画面と同じ静かな紙 1 枚。
+ * 色はノートのページと同じ (notes.css の body[data-page="notes"])。影・ぼかし・グラデーションは使わない。
+ * ========================================================================== */
+
+body.nw {
+  margin: 0;
+  block-size: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--ds-bg);
+  color: var(--ds-ink);
+}
+
+/* --- 上の帯: 閉じる · 種類と保存の状態 · 公開 --------------------------------- */
+.nw-bar {
+  flex: none;
+  display: grid;
+  grid-template-columns: 48px 1fr 48px;
+  align-items: center;
+  gap: 8px;
+  padding: 6px max(8px, env(safe-area-inset-left)) 2px;
+}
+.nw-icon {
+  display: grid;
+  place-items: center;
+  inline-size: 40px;
+  block-size: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--ds-ink2);
+  cursor: pointer;
+}
+.nw-icon:hover { color: var(--ds-ink); background: var(--ds-surface2); }
+.nw-icon svg, .nw-tool svg, .nw-kind svg {
+  inline-size: 20px;
+  block-size: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.nw-tool circle { fill: currentColor; stroke: none; }
+.nw-tool rect + path + circle { fill: none; stroke: currentColor; }
+.nw-publish {
+  justify-self: end;
+  background: var(--ds-ink);
+  color: var(--ds-bg);
+}
+.nw-publish:hover { background: var(--ds-ink); color: var(--ds-bg); opacity: 0.85; }
+.nw-publish:disabled { background: var(--ds-surface2); color: var(--ds-ink3); cursor: default; opacity: 1; }
+.nw-publish[aria-busy="true"] { opacity: 0.5; cursor: progress; }
+
+.nw-bar__mid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-inline-size: 0;
+  line-height: 1.3;
+}
+.nw-kind {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  color: var(--ds-ink2);
+}
+.nw-kind select {
+  appearance: none;
+  border: 0;
+  background: none;
+  field-sizing: content;
+  padding: 2px 20px 2px 4px;
+  color: inherit;
+  font: inherit;
+  font-size: 0.875rem;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+.nw-kind svg { position: absolute; inset-inline-end: 0; inline-size: 14px; block-size: 14px; pointer-events: none; }
+.nw-status {
+  min-block-size: 1.3em;
+  font-size: 0.6875rem;
+  letter-spacing: 0.04em;
+  color: var(--ds-ink3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-inline-size: 100%;
+}
+.nw-status[data-state="failed"] { color: var(--ds-danger); }
+
+/* --- 書式の道具 (本文のすぐ上に 1 列) ------------------------------------------- */
+.nw-tools {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 2px 8px 6px;
+  border-block-end: 1px solid var(--ds-sep);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.nw-tool {
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: 40px;
+  block-size: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ds-ink3);
+  cursor: pointer;
+}
+.nw-tool:hover { color: var(--ds-ink); }
+.nw-tool[aria-pressed="true"] { color: var(--ds-ink); background: var(--ds-surface2); }
+.nw-tool:disabled { opacity: 0.4; cursor: default; }
+.nw-tools__sep { flex: none; inline-size: 1px; block-size: 20px; margin: 0 6px; background: var(--ds-sep); }
+
+.nw-frame {
+  flex: 1;
+  inline-size: 100%;
+  min-block-size: 0;
+  border: 0;
+  background: var(--ds-bg);
+}
+
+/* --- 小窓 (差し込みを選ぶ・探す・歌詞の行・URL・確かめ) ------------------------ */
+.nw-dialog {
+  inline-size: min(34rem, calc(100vw - 32px));
+  max-block-size: min(40rem, calc(100dvh - 48px));
+  padding: 0;
+  border: 1px solid var(--ds-line);
+  border-radius: 12px;
+  background: var(--ds-bg);
+  color: var(--ds-ink);
+}
+.nw-dialog::backdrop { background: rgb(0 0 0 / 0.32); }
+.nw-dialog[open] { display: flex; flex-direction: column; }
+.nw-dlg__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 8px 6px 20px;
+}
+.nw-dlg__title { flex: 1; margin: 0; font-size: 1rem; font-weight: 500; letter-spacing: 0.04em; }
+.nw-dlg__lead { margin: 0 20px 12px; font-size: 0.8125rem; line-height: 1.8; color: var(--ds-ink2); }
+.nw-dlg__problem { margin: 0 20px 12px; font-size: 0.8125rem; line-height: 1.8; color: var(--ds-danger); }
+.nw-dlg__field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 20px 12px;
+  padding: 0 12px;
+  min-block-size: 44px;
+  border: 1px solid var(--ds-line);
+  border-radius: 8px;
+  color: var(--ds-ink3);
+}
+.nw-dlg__field:focus-within { border-color: var(--ds-ink2); }
+.nw-dlg__field svg { inline-size: 18px; block-size: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+.nw-dlg__field input {
+  flex: 1;
+  min-inline-size: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--ds-ink);
+  font: inherit;
+  font-size: 1rem;
+}
+.nw-dlg__body { flex: 1; min-block-size: 0; overflow-y: auto; padding: 0 8px 8px; }
+.nw-dlg__foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 10px 16px 14px;
+  border-block-start: 1px solid var(--ds-sep);
+}
+.nw-dlg__note { flex: 1; font-size: 0.75rem; color: var(--ds-ink3); }
+.nw-btn {
+  min-block-size: 40px;
+  padding: 0 18px;
+  border: 1px solid var(--ds-line);
+  border-radius: 8px;
+  background: var(--ds-bg);
+  color: var(--ds-ink);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+.nw-btn--ink { background: var(--ds-ink); border-color: var(--ds-ink); color: var(--ds-bg); }
+.nw-btn:disabled { opacity: 0.4; cursor: default; }
+
+/* 差し込みのメニュー・探した結果の行 */
+.nw-rows { list-style: none; margin: 0; padding: 0; }
+.nw-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  inline-size: 100%;
+  min-block-size: 48px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ds-ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.nw-row:hover, .nw-row:focus-visible { background: var(--ds-surface2); outline: none; }
+.nw-row svg { flex: none; inline-size: 20px; block-size: 20px; fill: none; stroke: var(--ds-ink2); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.nw-row__text { display: flex; flex-direction: column; min-inline-size: 0; }
+.nw-row__name { font-size: 0.9375rem; line-height: 1.5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nw-row__sub { font-size: 0.75rem; line-height: 1.5; color: var(--ds-ink3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nw-empty { margin: 16px 12px; font-size: 0.8125rem; color: var(--ds-ink3); }
+
+/* 歌詞の行を選ぶ */
+.nw-lyric {
+  display: flex;
+  gap: 12px;
+  inline-size: 100%;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--ds-ink2);
+  font: inherit;
+  font-size: 0.9375rem;
+  line-height: 1.8;
+  text-align: start;
+  cursor: pointer;
+  user-select: none;
+}
+.nw-lyric:hover { background: var(--ds-surface2); }
+.nw-lyric__no { flex: none; inline-size: 2em; font-size: 0.6875rem; line-height: 2.6; color: var(--ds-ink3); text-align: end; font-variant-numeric: tabular-nums; }
+.nw-lyric[aria-pressed="true"] { color: var(--ds-ink); background: var(--ds-surface2); box-shadow: inset 2px 0 0 var(--ds-ink); border-radius: 0 6px 6px 0; }
+
+/* 下に一瞬だけ出す知らせ */
+.nw-toast {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: max(20px, env(safe-area-inset-bottom));
+  inline-size: fit-content;
+  max-inline-size: calc(100vw - 32px);
+  margin: 0 auto;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: var(--ds-ink);
+  color: var(--ds-bg);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+}
+.nw-toast[data-tone="error"] { background: var(--ds-danger); color: #fff; }

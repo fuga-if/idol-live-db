@@ -254,7 +254,7 @@ export function listPage(list: NoteList, q: ListQuery, now = new Date()): Page {
   const more = list.next
     ? `<a class="note-more" href="${esc(listHref({ sort: q.sort, kind: q.kind, before: list.next }))}"><span class="u-underline-hover">もっと見る</span><span class="chevron" aria-hidden="true">›</span></a>`
     : "";
-  const main = `<div class="list-body"><div class="list-head">${crumbs([{ name: "ホーム", path: "/" }, { name: "ノート" }])}<div class="list-head__title"><h1>ノート</h1></div><div class="list-head__filters"><nav class="segmented" aria-label="種類">${kinds}</nav></div><p class="lede note-lede">プロデューサーが書いた参戦レポや推し語り。<span class="note-sorts" role="group" aria-label="並び">${sorts}</span></p></div>
+  const main = `<div class="list-body"><div class="list-head">${crumbs([{ name: "ホーム", path: "/" }, { name: "ノート" }])}<div class="list-head__title note-head"><h1>ノート</h1><a class="note-write-link" href="/notes/write/${q.kind ? `?kind=${esc(q.kind)}` : ""}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg>書く</a></div><div class="list-head__filters"><nav class="segmented" aria-label="種類">${kinds}</nav></div><p class="lede note-lede">プロデューサーが書いた参戦レポや推し語り。<span class="note-sorts" role="group" aria-label="並び">${sorts}</span></p></div>
 ${list.notes.length ? rows(list.notes, now) : EMPTY}${more}</div>`;
   const plain = !q.kind && q.sort === "latest" && !q.before;
   return {

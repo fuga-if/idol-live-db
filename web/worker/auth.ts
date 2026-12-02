@@ -19,7 +19,7 @@ export type AuthEnv = {
   GOOGLE_WEB_CLIENT_ID?: string;
 };
 
-const SESSION = "__Host-s";
+export const SESSION = "__Host-s";
 const LOGIN = "__Host-nl";
 const SESSION_MAX_AGE = 365 * 24 * 3600;
 const API = "https://api.internal";

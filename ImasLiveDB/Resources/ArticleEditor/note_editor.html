@@ -1,6 +1,6 @@
 <!doctype html>
 <!--
-  ノート (ブログ) の見たまま編集。iOS (WKWebView) が読む (Android も同じこのファイルを読む予定)。
+  ノート (ブログ) の見たまま編集。iOS (WKWebView) と Web の書く画面 (/notes/write/ の iframe) が読む (Android も同じこのファイルを読む予定)。
 
   見た目はアプリのほかの画面と分けて、静かな紙面にする (広い余白・細い題・ゆったりした本文・
   罫と飾りを減らす)。題と本文を 1 枚の紙に置き、スクロールも 1 つ。
@@ -96,6 +96,9 @@
       window.webkit.messageHandlers.editor.postMessage(msg);
     } else if (window.AndroidEditor) {
       window.AndroidEditor.postMessage(JSON.stringify(msg));
+    } else if (window.parent !== window) {
+      // Web の書く画面 (/notes/write/) の枠の中。同じ origin の親にだけ渡す。
+      window.parent.postMessage(msg, location.origin);
     }
   }
 

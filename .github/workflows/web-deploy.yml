@@ -22,6 +22,8 @@ on:
       - "imas-core/**"
       - "imas-text-fold/**"
       - "db/master.sql"
+      # Web の書く画面がアプリと同じ編集面を iframe で読む (web/src/pages/notes-editor.html.ts)。
+      - "ImasLiveDB/Resources/ArticleEditor/note_editor.html"
       - ".github/workflows/web-deploy.yml"
   pull_request:
     # push 側と揃える (Simplifier 指摘 Simpl C-14): db/master.sql だけを直す PR で
@@ -31,6 +33,8 @@ on:
       - "imas-core/**"
       - "imas-text-fold/**"
       - "db/master.sql"
+      # Web の書く画面がアプリと同じ編集面を iframe で読む (web/src/pages/notes-editor.html.ts)。
+      - "ImasLiveDB/Resources/ArticleEditor/note_editor.html"
       - ".github/workflows/web-deploy.yml"
   schedule:
     # 毎日 20:00 UTC = JST 05:00。データが動かない日でも「今日」(todayJst) を進め、

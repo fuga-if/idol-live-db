@@ -166,6 +166,15 @@ describe("Web のログイン", () => {
   it("ログインと @ID の画面は道を持ち、ノートの id と取り違えない", () => {
     expect(match("/notes/login/")).toEqual({ kind: "login" });
     expect(match("/notes/welcome/")).toEqual({ kind: "welcome" });
-    expect(match("/notes/write/")).toBeNull();
+  });
+});
+
+describe("書く画面", () => {
+  it("道を見分け、ノートの id と取り違えない", async () => {
+    const { match } = await import("../worker/index");
+    expect(match("/notes/write/")).toEqual({ kind: "write" });
+    expect(match("/notes/write")).toBe("slash");
+    expect(match("/notes/write/editor/")).toEqual({ kind: "editor" });
+    expect(match("/notes/write/x/")).toBeNull();
   });
 });

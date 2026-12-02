@@ -7,7 +7,7 @@
 //   3. HTMLRewriter で <head> の値と main の中身を差し込む
 // 組んだ HTML はエッジに 60 秒置く (D1 を読むのは 1 URL につき 1 分に 1 回まで)。
 
-import { handleAuth, safeNext, type AuthEnv } from "./auth";
+import { SESSION, handleAuth, readCookie, safeNext, type AuthEnv } from "./auth";
 import { listPage, listQuery, loginPage, notePage, welcomePage, writerPage, type NoteList, type Page, type RenderedNote, type Writer } from "./render";
 
 type Env = { ASSETS: Fetcher; API: Fetcher } & AuthEnv;
@@ -15,6 +15,12 @@ type Env = { ASSETS: Fetcher; API: Fetcher } & AuthEnv;
 const SITE_ORIGIN = "https://idollivedb.fugaapp.site";
 const API = "https://api.internal";
 const SHELL = "/notes-shell/";
+/** 書く画面の枠 (Astro が焼く。サイトのヘッダ・フッタは無い) と、その中の編集面 (アプリと同じ 1 枚)。 */
+const WRITE_SHELL = "/notes-write-shell/";
+const EDITOR = "/notes-editor.html";
+/** 編集面だけの CSP (インラインの script/style を持つ。開けるのは書く画面の中だけ)。 */
+const EDITOR_CSP =
+  "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src https: 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'";
 /** 本文に貼れる外の画像 (imas-article の IMAGE_HOSTS と同じ)。CSP の img-src に足す。 */
 const IMAGE_HOSTS = ["https://pbs.twimg.com", "https://i.imgur.com", "https://imgur.com"];
 const PLAYER_HOST = "https://embed.music.apple.com";
@@ -36,6 +42,8 @@ export default {
     const route = match(url.pathname);
     if (route === "slash") return Response.redirect(`${url.origin}${url.pathname}/${url.search}`, 308);
     if (!route) return notFound(env, 404);
+    if (route.kind === "write") return writePage(request, url, env);
+    if (route.kind === "editor") return editorPage(env);
     if (route.kind === "login" || route.kind === "welcome") {
       const next = safeNext(url.searchParams.get("next"));
       const error = url.searchParams.get("error");
@@ -74,13 +82,15 @@ async function image(file: string, env: Env): Promise<Response> {
   return new Response(res.body, { status: 200, headers });
 }
 
-type Route = { kind: "login" } | { kind: "welcome" } | { kind: "list" } | { kind: "note"; id: string } | { kind: "writer"; publicId: string } | { kind: "handle"; handle: string };
+type Route = { kind: "login" } | { kind: "welcome" } | { kind: "write" } | { kind: "editor" } | { kind: "list" } | { kind: "note"; id: string } | { kind: "writer"; publicId: string } | { kind: "handle"; handle: string };
 
 export function match(path: string): Route | "slash" | null {
   if (path === "/notes" ) return "slash";
   if (path === "/notes/") return { kind: "list" };
   if (path === "/notes/login/" || path === "/notes/login") return path.endsWith("/") ? { kind: "login" } : "slash";
   if (path === "/notes/welcome/" || path === "/notes/welcome") return path.endsWith("/") ? { kind: "welcome" } : "slash";
+  if (path === "/notes/write/" || path === "/notes/write") return path.endsWith("/") ? { kind: "write" } : "slash";
+  if (path === "/notes/write/editor/" || path === "/notes/write/editor") return path.endsWith("/") ? { kind: "editor" } : "slash";
   const h = path.match(/^\/notes\/@([a-z0-9_]{3,20})(\/?)$/);
   if (h) return h[2] ? { kind: "handle", handle: h[1]! } : "slash";
   const w = path.match(/^\/notes\/writers\/([a-z0-9]{1,20})(\/?)$/);
@@ -90,7 +100,7 @@ export function match(path: string): Route | "slash" | null {
   return null;
 }
 
-async function build(route: Exclude<Route, { kind: "login" } | { kind: "welcome" }>, url: URL, env: Env): Promise<Response> {
+async function build(route: Exclude<Route, { kind: "login" } | { kind: "welcome" } | { kind: "write" } | { kind: "editor" }>, url: URL, env: Env): Promise<Response> {
   let page: Page;
   try {
     if (route.kind === "list") {
@@ -215,6 +225,39 @@ async function shell(env: Env, page: Page, status: number, ogType: "article" | "
     "Cache-Control": status === 200 && cacheable ? "public, max-age=60" : "no-store",
   });
   return rw.transform(new Response(base.body, { status, headers }));
+}
+
+/**
+ * 書く画面 (/notes/write/?draft=… | ?note=… | ?kind=…)。ログインしていなければログインへ。
+ * 中身はページの JS が /notes/api/ から読む (本人だけのものなので置かない)。
+ */
+async function writePage(request: Request, url: URL, env: Env): Promise<Response> {
+  if (!readCookie(request, SESSION)) {
+    const next = safeNext(`${url.pathname}${url.search}`);
+    return new Response(null, { status: 302, headers: { Location: `/notes/login/?next=${encodeURIComponent(next)}`, "Cache-Control": "no-store" } });
+  }
+  const base = await env.ASSETS.fetch(new Request(`${SITE_ORIGIN}${WRITE_SHELL}`));
+  const headers = new Headers({
+    "Content-Type": "text/html; charset=utf-8",
+    "Content-Security-Policy": `${csp(base.headers.get("Content-Security-Policy"))} 'self'`,
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "same-origin",
+    "Cache-Control": "no-store",
+  });
+  return new Response(base.body, { status: base.ok ? 200 : 503, headers });
+}
+
+async function editorPage(env: Env): Promise<Response> {
+  const base = await env.ASSETS.fetch(new Request(`${SITE_ORIGIN}${EDITOR}`));
+  if (!base.ok) return new Response("Not Found", { status: 404 });
+  return new Response(base.body, {
+    headers: {
+      "Content-Type": "text/html; charset=utf-8",
+      "Content-Security-Policy": EDITOR_CSP,
+      "X-Content-Type-Options": "nosniff",
+      "Cache-Control": "public, max-age=300",
+    },
+  });
 }
 
 /** 静的ページと同じ CSP に、本文の外の画像と試聴のプレイヤーだけを足す。 */

@@ -1,0 +1,94 @@
+---
+import Head from "../../components/Head.astro";
+import type { SeoBlock } from "../../lib/schema/SeoBlock";
+import { meta } from "../../lib/data";
+import { versionedUrl } from "../../../scripts/data-root.mjs";
+import "../../styles/fonts.css";
+import "../../styles/tokens.css";
+import "../../styles/base.css";
+import "../../styles/notes.css";
+import "../../styles/note-write.css";
+
+/**
+ * ノートを書く画面の枠 (直接は開かない。Worker が /notes/write/ で返す。ログインしていなければログインへ)。
+ *
+ * アプリの書く画面と同じく、静かな紙 1 枚に題と本文を書く。本文の編集面はアプリと同じ
+ * note_editor.html を iframe で開き (/notes/write/editor/)、ここは上の帯 (閉じる・種類・保存の状態・公開) と
+ * 書式の道具、差し込みを選ぶ小窓だけを持つ。規則 (Markdown との行き来・公開の前の確かめ・言葉) は
+ * imas-core を wasm で呼ぶ (src/lib/note-write.ts)。サイトのヘッダとフッタは出さない (書くことに集中する)。
+ */
+const seo: SeoBlock = {
+  title: "ノートを書く | アイドルライブDB",
+  description: "ノートを書く",
+  canonical: "/notes/write/",
+  ogImage: "/og/default.png",
+  robots: "noindex,nofollow",
+  jsonLd: {},
+  breadcrumbs: [],
+};
+const THEMES_URL = versionedUrl("/themes.css", "themes.css");
+const lyricsSearch = meta().lyricsSearchUrl;
+---
+
+<html lang="ja">
+  <head>
+    <Head seo={seo} siteName={meta().siteName} />
+    <link rel="stylesheet" href={THEMES_URL} />
+  </head>
+  <body data-theme="neutral" data-page="notes" class="nw" data-lyrics={lyricsSearch ? "on" : undefined}>
+    <header class="nw-bar">
+      <button type="button" class="nw-icon" data-nw-close aria-label="閉じる" title="閉じる">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+      </button>
+      <div class="nw-bar__mid">
+        <label class="nw-kind">
+          <span class="u-visually-hidden">種類</span>
+          <select data-nw-kind></select>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" /></svg>
+        </label>
+        <span class="nw-status" data-nw-status aria-live="polite"></span>
+      </div>
+      <button type="button" class="nw-icon nw-publish" data-nw-publish aria-label="公開する" title="公開する" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+      </button>
+    </header>
+
+    <div class="nw-tools" role="toolbar" aria-label="書式と差し込み" data-nw-tools>
+      <button type="button" class="nw-tool" data-nw-block="h" aria-label="見出し" title="見出し">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M18 5v14M6 12h12" /></svg>
+      </button>
+      <button type="button" class="nw-tool" data-nw-bold aria-label="太字" title="太字 (⌘B)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h6a3.5 3.5 0 010 7H7zM7 12h7a3.5 3.5 0 010 7H7z" /></svg>
+      </button>
+      <button type="button" class="nw-tool" data-nw-block="q" aria-label="引用" title="引用">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14M10 8h9M10 12h9M10 16h6" /></svg>
+      </button>
+      <button type="button" class="nw-tool" data-nw-block="ul" aria-label="箇条書き" title="箇条書き">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 7h10M10 12h10M10 17h10" /><circle cx="5" cy="7" r="1" /><circle cx="5" cy="12" r="1" /><circle cx="5" cy="17" r="1" /></svg>
+      </button>
+      <button type="button" class="nw-tool" data-nw-rule aria-label="区切り線" title="区切り線">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16" /></svg>
+      </button>
+      <button type="button" class="nw-tool" data-nw-link aria-label="リンク" title="リンク (アプリの中のページ)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1" /></svg>
+      </button>
+      <span class="nw-tools__sep" aria-hidden="true"></span>
+      <button type="button" class="nw-tool" data-nw-image aria-label="画像" title="画像を上げる">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="1" /><path d="M4 16l5-5 4 4 2-2 5 5" /><circle cx="15.5" cy="9.5" r="1.2" /></svg>
+      </button>
+      <button type="button" class="nw-tool" data-nw-insert aria-label="差し込む" title="曲・アイドル・ライブ・歌詞・ページを差し込む" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+      </button>
+      <input type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/heic" hidden data-nw-file />
+    </div>
+
+    <iframe class="nw-frame" title="本文" data-nw-frame></iframe>
+    <dialog class="nw-dialog" data-nw-dialog></dialog>
+    <p class="nw-toast" role="status" data-nw-toast hidden></p>
+
+    <script>
+      import { startNoteWriter } from "../../lib/note-write";
+      startNoteWriter();
+    </script>
+  </body>
+</html>
