@@ -1068,3 +1068,106 @@ body[data-page="notes"] .segmented a {
 body[data-page="notes"] .segmented a[aria-current="page"] {
   font-weight: 600;
 }
+
+/* ヘッダ・フッタ・タブバーもノートのページではおとなしく (fuga 2026-12-02)。
+   ヘッダは細い字で罫と曇りガラスを消す。フッタは墨の帯をやめて地と同じ色・小さな灰の字。
+   歌詞の許諾マーク (JASRAC / NexTone) は表示の義務があるので消さず、小さくするだけ。 */
+body[data-page="notes"] {
+  --footer-bg: var(--ds-bg);
+  --footer-ink: var(--ds-ink2);
+  --footer-ink2: var(--ds-ink3);
+  --footer-line: var(--ds-sep);
+  --footer-plate: #fff;
+}
+body[data-page="notes"] .site-nav {
+  border-bottom-color: transparent;
+  background: var(--ds-bg);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+body[data-page="notes"] .site-nav__brand {
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 1rem;
+  letter-spacing: 0.04em;
+}
+body[data-page="notes"] .site-nav__mark {
+  width: 22px;
+  height: 22px;
+}
+body[data-page="notes"] .site-nav__links a {
+  font-weight: 400;
+}
+body[data-page="notes"] .site-nav__links a[aria-current="page"] {
+  box-shadow: none;
+}
+body[data-page="notes"] .site-nav__search {
+  border-color: var(--ds-sep);
+  background: transparent;
+}
+body[data-page="notes"] .site-nav__search-glyph {
+  color: var(--ds-ink2);
+}
+body[data-page="notes"] .site-footer {
+  margin-block-start: var(--sp9, 48px);
+  padding-block: 40px var(--sp7);
+  border-top: 1px solid var(--ds-sep);
+}
+body[data-page="notes"] .site-footer__brand-name {
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: var(--fs-subhead);
+}
+body[data-page="notes"] .site-footer__brand-name img {
+  width: 20px;
+  height: 20px;
+}
+body[data-page="notes"] .site-footer h2 {
+  font-weight: 500;
+}
+body[data-page="notes"] .site-footer .btn {
+  background: transparent;
+  color: var(--ds-ink2);
+  box-shadow: inset 0 0 0 1px var(--ds-sep);
+  font-weight: 400;
+}
+body[data-page="notes"] .site-footer__license img {
+  inline-size: 40px;
+  block-size: 40px;
+  padding: 2px;
+}
+body[data-page="notes"] .tabbar {
+  background: var(--ds-bg);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-top-color: var(--ds-sep);
+}
+body[data-page="notes"] .tabbar__tab {
+  font-weight: 400;
+}
+/* フッタはサイトの索引の列を出さず、名前・注記・許諾表示だけの短い奥付に (移動はヘッダとタブバーで足りる)。 */
+body[data-page="notes"] .site-footer__cols {
+  display: none;
+}
+body[data-page="notes"] .site-footer__actions {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp4);
+}
+body[data-page="notes"] .site-footer__actions a,
+body[data-page="notes"] .site-footer .entry-link {
+  font-size: var(--fs-footnote);
+  font-weight: 400;
+  color: var(--ds-ink2);
+}
+body[data-page="notes"] .site-footer__license {
+  flex-direction: row;
+  align-items: center;
+  margin-top: var(--sp6);
+  gap: var(--sp5);
+}
+body[data-page="notes"] .site-footer__license-item {
+  flex-direction: row;
+  gap: var(--sp2);
+}
