@@ -150,6 +150,11 @@ pub struct SongGuessGame {
     pub answer_song_id: String,
     pub answer_title: String,
     pub answer_artwork_url: Option<String>,
+    /// 結果画面で曲名の下に添える「765AS · 如月千早 · 2005年」。
+    pub answer_detail: String,
+    /// 結果画面の試聴 (Apple Music の公式プレビュー)。
+    pub answer_preview_url: Option<String>,
+    pub answer_apple_music_id: Option<String>,
     /// 0 曲目 (正解ではない曲を 1 つ、最初から判定して見せる)。
     pub opening: SongGuessRow,
 }
@@ -418,6 +423,9 @@ pub fn start(snap: &Snapshot, brand_ids: &[String], rng: &mut SplitMix64) -> Opt
         answer_song_id: a.id.clone(),
         answer_title: a.title.clone(),
         answer_artwork_url: a.artwork_url.clone().filter(|u| !u.is_empty()),
+        answer_detail: answer_detail(snap, answer),
+        answer_preview_url: a.preview_url.clone().filter(|u| !u.is_empty()),
+        answer_apple_music_id: a.apple_music_id.clone().filter(|u| !u.is_empty()),
         opening: row(snap, opening, answer),
     })
 }
@@ -444,6 +452,16 @@ fn candidate(snap: &Snapshot, song: u32) -> SongGuessCandidate {
         title: s.title.clone(),
         detail: [brand, singer].into_iter().filter(|t| !t.is_empty()).collect::<Vec<_>>().join(" · "),
         artwork_url: s.artwork_url.clone().filter(|u| !u.is_empty()),
+    }
+}
+
+/// 結果画面の説明行 (候補と同じ「ブランド · 歌唱」に初出年を足す)。
+fn answer_detail(snap: &Snapshot, song: u32) -> String {
+    let base = candidate(snap, song).detail;
+    match song_facts(snap, song).year {
+        Some(y) if base.is_empty() => format!("{y}年"),
+        Some(y) => format!("{base} · {y}年"),
+        None => base,
     }
 }
 
@@ -586,6 +604,7 @@ mod tests {
         assert!(!game.opening.is_correct);
         assert_ne!(game.opening.song_id, game.answer_song_id);
         assert_eq!(game.opening.clues.len(), 5);
+        assert!(!game.answer_detail.is_empty());
         let hit = judge(snap, &game.answer_song_id, &game.answer_song_id).unwrap();
         assert!(hit.is_correct);
         // 自分自身との比較は、情報がある項目は全部一致。
