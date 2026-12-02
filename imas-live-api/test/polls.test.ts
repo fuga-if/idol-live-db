@@ -164,7 +164,7 @@ describe("GET /polls と GET /polls/:id", () => {
     expect(res.res.headers.get("Cache-Control")).toBeNull();
     expect(res.body.map((p: any) => p.id)).toEqual(["sooner", "later"]);
     expect(Object.keys(res.body[0]).sort()).toEqual(
-      [...POLL_KEYS, "my_vote_count", "top_entity_id", "top_vote_count"].sort()
+      [...POLL_KEYS, "my_vote_count", "reported_by_me", "top_entity_id", "top_vote_count"].sort()
     );
     expect(res.body[0]).toMatchObject({ total_votes: 3, entry_count: 2, my_vote_count: 2, top_entity_id: "s2", top_vote_count: 2 });
     expect(res.body[1]).toMatchObject({ total_votes: 0, entry_count: 0, my_vote_count: 0, top_entity_id: null, top_vote_count: null });
@@ -278,7 +278,7 @@ describe("GET /polls と GET /polls/:id", () => {
     const res = await callJson("GET", "/polls/m", { headers: await bearer(VOTER) });
     expect(res.status).toBe(200);
     expect(Object.keys(res.body).sort()).toEqual(["entries", "my_vote_count", "poll"]);
-    expect(Object.keys(res.body.poll).sort()).toEqual(POLL_KEYS);
+    expect(Object.keys(res.body.poll).sort()).toEqual([...POLL_KEYS, "reported_by_me"].sort());
     expect(res.body.poll).toMatchObject({ total_votes: 3, entry_count: 2, scope_entity_ids: ["s1", "s2", "s3"] });
     expect(res.body.entries).toEqual([
       { entity_id: "s2", vote_count: 2, has_user_voted: true },

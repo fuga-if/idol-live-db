@@ -334,6 +334,10 @@ export async function handlePolls(ctx: RouteContext): Promise<Response | null> {
         .first<any>();
 
       if (!poll) return error("Poll not found", 404);
+      // 通報で隠したお題は、立てた本人と運営にだけ見せる (ほかの人には無いのと同じ)。
+      if (poll.status === "hidden" && (uid === "" || (poll.created_by !== uid && !(await checkIsAdmin(env, uid))))) {
+        return error("Poll not found", 404);
+      }
 
       // kinds=v2 が無い (旧アプリ) には、新しい 4 種と開催中で伏せたお題は見せない。
       const votesHidden = poll.hide_interim === 1 && isOpen(poll.status, poll.ends_at);
@@ -371,10 +375,11 @@ export async function handlePolls(ctx: RouteContext): Promise<Response | null> {
       }
 
       const myVoteRow = await env.DB.prepare(
-        "SELECT COUNT(*) AS c FROM poll_votes WHERE poll_id = ? AND user_id = ?"
+        `SELECT (SELECT COUNT(*) FROM poll_votes WHERE poll_id = ?1 AND user_id = ?2) AS c,
+                EXISTS (SELECT 1 FROM poll_reports WHERE poll_id = ?1 AND reporter_id = ?2) AS reported`
       )
         .bind(pollId, uid)
-        .first<{ c: number }>();
+        .first<{ c: number; reported: number }>();
 
       // 順位を伏せたお題は、締切まで票数と順位を出さない (全部 0 票・entity_id の昇順)。
       if (votesHidden) {
@@ -396,6 +401,8 @@ export async function handlePolls(ctx: RouteContext): Promise<Response | null> {
           target_type: poll.target_type,
           created_by: poll.created_by,
           is_own_poll: uid !== "" && poll.created_by === uid,
+          // 自分が通報したお題か (通報の印を「通報済み」にする)。
+          reported_by_me: myVoteRow?.reported === 1,
           created_at: poll.created_at,
           ends_at: poll.ends_at,
           status: poll.status,
@@ -804,7 +811,7 @@ export async function handlePolls(ctx: RouteContext): Promise<Response | null> {
       )
         .bind(pollId)
         .first<{ status: string; ends_at: number }>();
-      if (!poll || poll.status === "removed") return error("Poll not found", 404);
+      if (!poll || poll.status === "removed" || poll.status === "hidden") return error("Poll not found", 404);
       if (isOpen(poll.status, poll.ends_at)) return error("Poll is still open", 409);
       // 締切後は動かないので 1 時間 Cache API に置く (キーは URL のクエリを含まない)。
       const key = new Request(`${url.origin}/__cache/polls-segments?poll=${encodeURIComponent(pollId)}`);
@@ -866,14 +873,24 @@ async function cachedShared(ctx: RouteContext, key: Request, fetcher: () => Prom
 async function personalizePollRows(db: D1Database, shared: any[], uid: string): Promise<any[]> {
   // 自分の票数: ページのお題だけを (poll_id, user_id) の索引で数える。未ログインは 0。
   const myVotes = new Map<string, number>();
+  const reported = new Set<string>();
   if (uid !== "" && shared.length > 0) {
     const ids = shared.map((r) => r.id);
+    // 番号つきで同じ値を 2 か所で使う (無番号の ? は続きの番号になる)。
+    const marks = ids.map((_, i) => `?${i + 2}`).join(",");
+    // 自分の票数と、自分が通報したお題 (アプリは一覧から外して出す。ページの数は変えない)。
     const { results: mine } = await db.prepare(
-      `SELECT poll_id, COUNT(*) AS c FROM poll_votes
-        WHERE user_id = ? AND poll_id IN (${ids.map(() => "?").join(",")})
-        GROUP BY poll_id`
+      `SELECT poll_id, COUNT(*) AS c, 0 AS reported FROM poll_votes
+        WHERE user_id = ?1 AND poll_id IN (${marks})
+        GROUP BY poll_id
+       UNION ALL
+       SELECT poll_id, 0 AS c, 1 AS reported FROM poll_reports
+        WHERE reporter_id = ?1 AND poll_id IN (${marks})`
     ).bind(uid, ...ids).all<any>();
-    for (const m of mine) myVotes.set(m.poll_id, m.c);
+    for (const m of mine) {
+      if (m.reported === 1) reported.add(m.poll_id);
+      else myVotes.set(m.poll_id, m.c);
+    }
   }
   // この応答は Cache-Control を付けない (エッジの共有キャッシュに載らない) ので、人ごとの値を入れてよい。
   return shared.map((r) => {
@@ -883,6 +900,7 @@ async function personalizePollRows(db: D1Database, shared: any[], uid: string): 
       // 呼び出した人のお題か (削除の導線を出す判定)。アプリはこれに移り、created_by は後で消す。
       is_own_poll: uid !== "" && r.created_by === uid,
       my_vote_count: myVotes.get(r.id) ?? 0,
+      reported_by_me: reported.has(r.id),
       // 開催中に順位を伏せるお題は 1 位も出さない。
       ...(hidden ? { top_entity_id: null, top_vote_count: null, entry_count: null } : {}),
     };

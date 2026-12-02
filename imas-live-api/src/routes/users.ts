@@ -7,6 +7,7 @@
 
 import { lyricLikesAccountDeletionStatements } from "./lyric_likes";
 import { pollCommentsAccountDeletionStatements } from "./poll_comments";
+import { pollReportsAccountDeletionStatements } from "./poll_reports";
 import { getAuthUser } from "../auth";
 import { fetchBadges } from "../badges";
 import { checkRateLimit } from "../rate_limit";
@@ -113,6 +114,8 @@ export async function handleUsers(ctx: RouteContext): Promise<Response | null> {
       ...lyricLikesAccountDeletionStatements(env.DB, uid),
       // お題のひとこと (本人が書いたもの・♥・通報)。
       ...pollCommentsAccountDeletionStatements(env.DB, uid),
+      // お題の通報。
+      ...pollReportsAccountDeletionStatements(env.DB, uid),
 
       // Good は本人が付けた分と、本人の編集が受け取った分の双方を削除する。
       // edit_batch を消す前に、それを参照する edit_good を先に消す (FK)。
