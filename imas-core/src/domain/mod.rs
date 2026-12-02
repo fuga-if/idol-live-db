@@ -93,6 +93,7 @@ pub mod prep_dj;
 pub mod poll_result_card;
 pub mod poll_category;
 pub mod poll_comments;
+pub mod poll_reports;
 pub mod poll_v2;
 pub mod prng;
 pub mod card_meetings;
