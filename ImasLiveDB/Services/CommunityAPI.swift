@@ -665,6 +665,20 @@ actor CommunityAPI {
             authorized: true
         )
     }
+
+    func reportPoll(id: String, reason: String) async throws {
+        try await APIClient.shared.requestVoid(
+            "POST", path: "/polls/\(id)/report", body: ["reason": reason],
+            authorized: true
+        )
+    }
+
+    func moderatePoll(id: String, status: String) async throws {
+        try await APIClient.shared.requestVoid(
+            "PUT", path: "/admin/polls/\(id)", body: ["status": status],
+            authorized: true
+        )
+    }
 }
 
 // MARK: - CommunityAPIError (typealiased to APIClientError for compatibility)

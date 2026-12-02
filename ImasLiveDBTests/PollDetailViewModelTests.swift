@@ -112,6 +112,19 @@ final class FakeCommunityVoting: CommunityVoting {
         if shouldThrow { throw FakeError.boom }
     }
 
+    private(set) var reportCalls: [(id: String, reason: String)] = []
+    private(set) var moderateCalls: [(id: String, status: String)] = []
+
+    func reportPoll(id: String, reason: String) async throws {
+        if shouldThrow { throw FakeError.boom }
+        reportCalls.append((id, reason))
+    }
+
+    func moderatePoll(id: String, status: String) async throws {
+        if shouldThrow { throw FakeError.boom }
+        moderateCalls.append((id, status))
+    }
+
     var subjectPolls: [Poll] = []
     private(set) var subjectCalls: [(keys: [String], includeEnded: Bool)] = []
 
@@ -162,6 +175,35 @@ final class PollDetailViewModelTests: XCTestCase {
         XCTAssertEqual(vm.remaining, 2)
         XCTAssertEqual(fake.voteCalls, ["s1"])
         XCTAssertNil(vm.errorMessage)
+    }
+
+    func testReportMarksPollReportedAndHidesReportButton() async {
+        let fake = FakeCommunityVoting()
+        fake.detailToReturn = PollDetail(poll: makePoll(), entries: [], myVoteCount: 0)
+        let vm = PollDetailViewModel(pollId: "p1", voting: fake)
+        await vm.load()
+        XCTAssertEqual(vm.moderation(isAdmin: false)?.canReport, true)
+
+        let ok = await vm.report(reason: "abuse")
+
+        XCTAssertTrue(ok)
+        XCTAssertEqual(fake.reportCalls.map(\.reason), ["abuse"])
+        XCTAssertEqual(vm.moderation(isAdmin: false)?.canReport, false)
+        XCTAssertEqual(vm.moderation(isAdmin: false)?.notice?.kind, .reported)
+    }
+
+    func testReportFailureKeepsButton() async {
+        let fake = FakeCommunityVoting()
+        fake.detailToReturn = PollDetail(poll: makePoll(), entries: [], myVoteCount: 0)
+        let vm = PollDetailViewModel(pollId: "p1", voting: fake)
+        await vm.load()
+        fake.shouldThrow = true
+
+        let ok = await vm.report(reason: "spam")
+
+        XCTAssertFalse(ok)
+        XCTAssertNotNil(vm.moderationErrorMessage)
+        XCTAssertEqual(vm.moderation(isAdmin: false)?.canReport, true)
     }
 
     func testVoteErrorSetsMessage() async {

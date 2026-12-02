@@ -56,6 +56,23 @@ struct PollPreviewHarness: View {
         }
     }
 
+    /// `POLL_REPORT_AUTO=sheet|sent|owner`: お題の通報シートを開く / 通報を送ったあと / 通報で隠れた自分のお題 (見た目の確認用)。
+    static var reportAuto: String? {
+        guard envMode != nil else { return nil }
+        return ProcessInfo.processInfo.environment["POLL_REPORT_AUTO"]
+    }
+
+    @MainActor
+    static func autoReport(_ vm: PollDetailViewModel, openSheet: () -> Void) async {
+        guard let auto = reportAuto else { return }
+        try? await Task.sleep(for: .seconds(1.5))
+        switch auto {
+        case "sheet": openSheet()
+        case "sent": await vm.report(reason: "abuse")
+        default: break
+        }
+    }
+
     let mode: Mode
     @State private var voting = SamplePollVoting()
 
@@ -155,6 +172,14 @@ final class SamplePollVoting: CommunityVoting {
     func poll(id: String) async throws -> PollDetail {
         guard let p = polls.first(where: { $0.id == id }) else { throw URLError(.badURL) }
         let e = entries(id)
+        if PollPreviewHarness.reportAuto == "owner" {
+            let hidden = Poll(id: p.id, title: p.title, description: p.description, targetType: p.targetType, createdBy: nil,
+                              createdAt: p.createdAt, endsAt: p.endsAt, status: "hidden", totalVotes: p.totalVotes,
+                              entryCount: p.entryCount, myVoteCount: p.myVoteCount, candidateScope: p.candidateScope,
+                              scopeBrandIds: nil, scopeEntityIds: p.scopeEntityIds, topEntityId: p.topEntityId, isOwnPoll: true,
+                              subjectType: p.subjectType, subjectId: p.subjectId, category: p.category)
+            return PollDetail(poll: hidden, entries: e, myVoteCount: e.filter(\.hasUserVoted).count)
+        }
         return PollDetail(poll: p, entries: e, myVoteCount: e.filter(\.hasUserVoted).count, votesHidden: id == "hidden" ? true : nil)
     }
     func pollAchievements(entityId: String) async throws -> [PollAchievement] { [] }
@@ -174,6 +199,8 @@ final class SamplePollVoting: CommunityVoting {
         PollVoteResult(entityId: entityId, voteCount: 0, myVoteCount: 0)
     }
     func deletePoll(id: String) async throws {}
+    func reportPoll(id: String, reason: String) async throws {}
+    func moderatePoll(id: String, status: String) async throws {}
     func pollsBySubjects(keys: [String], includeEnded: Bool) async throws -> [Poll] { [polls[0]] }
     func pollSegmentsJSON(id: String) async throws -> String {
         let k = { (song: String) in pollPerformanceKey(showId: Self.showId, songId: song) }
