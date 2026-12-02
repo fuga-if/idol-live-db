@@ -9,6 +9,7 @@ import { handleMinimumVersion } from "./routes/minimum_version";
 import { handleAuth } from "./routes/auth";
 import { handleUsers } from "./routes/users";
 import { handleHandles } from "./routes/handles";
+import { handleVoterAttributes } from "./routes/voter_attributes";
 import { handleEdits } from "./routes/edits";
 import { handleAdmin } from "./routes/admin";
 import { handleSetlistPredictions } from "./routes/setlist_predictions";
@@ -197,6 +198,8 @@ async function handleRoot(ctx: RouteContext): Promise<Response | null> {
       "GET /users/me/badges",
       "GET /users/:user_id/badges",
       "POST /users/me/credit",
+      "GET /users/me/voter-attributes",
+      "PUT /users/me/voter-attributes",
       "GET /me/feedback?since=",
       "POST /shows/views",
       "GET /shows/:id/credits",
@@ -320,6 +323,8 @@ const ROUTES: ReadonlyArray<(ctx: RouteContext) => Promise<Response | null>> = [
   handleContributionFeedback,
   // 書き手の @ID (/users/me/handle と /handles/:handle)。/users/me より前。
   handleHandles,
+  // 投票に添える属性 (/users/me/voter-attributes)。/users/me より前。
+  handleVoterAttributes,
   handleUsers,
   handleEdits,
   handleAdmin,

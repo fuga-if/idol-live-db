@@ -223,7 +223,8 @@ impl VoterGender {
     }
 }
 
-/// 端末に保存する属性。どれも None / false が「答えない」。
+/// 投票に添える属性。アカウント (サーバの users 行) に保存し、端末には写しを持つ。
+/// どれも None / false が「答えない」。
 #[derive(uniffi::Record, Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct VoterAttributes {
     #[serde(default)]
@@ -236,10 +237,7 @@ pub struct VoterAttributes {
     /// 担当ブランド (メイン) を添えるか。
     #[serde(default)]
     pub share_brands: bool,
-    /// 年代を最後に確かめた時刻 (epoch 秒)。
-    #[serde(default)]
-    pub age_confirmed_epoch: Option<i64>,
-    /// はじめての投票で 1 度だけ聞くシートを出したか。
+    /// はじめての投票で 1 度だけ聞くシートを出したか (出したら以後は聞かない)。
     #[serde(default)]
     pub prompted: bool,
 }
@@ -315,13 +313,48 @@ pub fn voter_attributes_answered(json: &str) -> bool {
     a.gender.is_some() || a.age.is_some() || a.career_start_year.is_some() || a.share_brands
 }
 
-const YEAR_SECONDS: i64 = 365 * 86_400;
+/// 聞くシートを閉じたあと・設定で動かしたあとに保存する値。どちらで閉じても聞いたことにする。
+/// `record` が false (「あとで」) なら入力は捨てて、保存済みの値のまま。
+pub fn voter_attributes_settled(saved: &VoterAttributes, draft: &VoterAttributes, record: bool) -> VoterAttributes {
+    let mut next = if record { draft.clone() } else { saved.clone() };
+    next.prompted = true;
+    next
+}
 
-/// 年代の見直しを聞く時期か (年代を答えていて、確かめてから 365 日)。
-pub fn voter_age_review_due(attrs: &VoterAttributes, now_epoch: i64) -> bool {
-    match (attrs.age, attrs.age_confirmed_epoch) {
-        (Some(_), Some(at)) => now_epoch - at >= YEAR_SECONDS,
-        _ => false,
+/// アカウントの保存先 (PUT /users/me/voter-attributes) に送る本文。
+pub fn voter_attributes_account_body(attrs: &VoterAttributes) -> String {
+    serde_json::json!({ "voter_attributes": attrs }).to_string()
+}
+
+/// アカウントの応答 (`{"voter_attributes": {...} | null}`) から属性を読む。まだ保存していなければ None。
+pub fn voter_attributes_from_account(body: &str) -> Option<VoterAttributes> {
+    let v: serde_json::Value = serde_json::from_str(body).ok()?;
+    let attrs = v.get("voter_attributes").filter(|a| a.is_object())?;
+    serde_json::from_value(attrs.clone()).ok()
+}
+
+/// アカウントから読んだあとの手順。
+#[derive(uniffi::Enum, Clone, Debug, PartialEq, Eq)]
+pub enum VoterAttributesAccountSync {
+    /// アカウントの値を使う (端末に古い値があっても捨てる)。
+    Adopt { attrs: VoterAttributes },
+    /// アカウントに無く、端末に前の版で保存した値がある → アカウントへ移す。
+    UploadLegacy { attrs: VoterAttributes },
+    /// どちらにも無い (はじめての投票で聞く)。
+    Empty,
+}
+
+/// アカウントの値 (`account`) と、前の版が端末に保存した値 (`legacy_json`) から手順を決める。
+/// 端末の値は、何か答えたか一度でも聞いたときだけ移す。
+pub fn voter_attributes_account_sync(account: Option<VoterAttributes>, legacy_json: &str) -> VoterAttributesAccountSync {
+    if let Some(attrs) = account {
+        return VoterAttributesAccountSync::Adopt { attrs };
+    }
+    let legacy = voter_attributes_from_json(legacy_json);
+    if legacy.prompted || voter_attributes_answered(legacy_json) {
+        VoterAttributesAccountSync::UploadLegacy { attrs: legacy }
+    } else {
+        VoterAttributesAccountSync::Empty
     }
 }
 
@@ -922,7 +955,6 @@ mod tests {
             age: Some(AgeBand::FiftiesPlus),
             career_start_year: Some(2005),
             share_brands: true,
-            age_confirmed_epoch: Some(100),
             prompted: true,
         };
         assert_eq!(voter_attributes_from_json(&voter_attributes_to_json(&attrs)), attrs);
@@ -931,12 +963,59 @@ mod tests {
     }
 
     #[test]
-    fn age_review_after_a_year() {
-        let mut a = VoterAttributes { age: Some(AgeBand::Teens), age_confirmed_epoch: Some(0), ..Default::default() };
-        assert!(!voter_age_review_due(&a, YEAR_SECONDS - 1));
-        assert!(voter_age_review_due(&a, YEAR_SECONDS));
-        a.age = None;
-        assert!(!voter_age_review_due(&a, YEAR_SECONDS * 2));
+    fn old_device_json_with_age_confirmed_still_reads() {
+        let a = voter_attributes_from_json(r#"{"age":"20s","age_confirmed_epoch":100,"prompted":true}"#);
+        assert_eq!(a.age, Some(AgeBand::Twenties));
+        assert!(a.prompted);
+    }
+
+    #[test]
+    fn settled_marks_prompted_and_later_drops_input() {
+        let none = VoterAttributes::default();
+        let draft = VoterAttributes { age: Some(AgeBand::Teens), ..Default::default() };
+        let later = voter_attributes_settled(&none, &draft, false);
+        assert!(later.prompted);
+        assert_eq!(later.age, None);
+        let recorded = voter_attributes_settled(&none, &draft, true);
+        assert!(recorded.prompted);
+        assert_eq!(recorded.age, Some(AgeBand::Teens));
+    }
+
+    #[test]
+    fn account_body_round_trip() {
+        let attrs = VoterAttributes {
+            gender: Some(VoterGender::Female),
+            career_start_year: Some(2018),
+            prompted: true,
+            ..Default::default()
+        };
+        let body = voter_attributes_account_body(&attrs);
+        let v: serde_json::Value = serde_json::from_str(&body).unwrap();
+        assert_eq!(v["voter_attributes"]["gender"], "female");
+        assert_eq!(v["voter_attributes"]["career_start_year"], 2018);
+        assert_eq!(voter_attributes_from_account(&body), Some(attrs));
+        assert_eq!(voter_attributes_from_account(r#"{"voter_attributes":null}"#), None);
+        assert_eq!(voter_attributes_from_account("garbage"), None);
+    }
+
+    #[test]
+    fn account_sync_prefers_account_then_moves_legacy() {
+        let saved = VoterAttributes { age: Some(AgeBand::Thirties), prompted: true, ..Default::default() };
+        let legacy = r#"{"gender":"male","prompted":true}"#;
+        assert_eq!(
+            voter_attributes_account_sync(Some(saved.clone()), legacy),
+            VoterAttributesAccountSync::Adopt { attrs: saved }
+        );
+        assert_eq!(
+            voter_attributes_account_sync(None, legacy),
+            VoterAttributesAccountSync::UploadLegacy { attrs: voter_attributes_from_json(legacy) }
+        );
+        // 「あとで」だけ押した端末も、聞いたことを移す。
+        assert!(matches!(
+            voter_attributes_account_sync(None, r#"{"prompted":true}"#),
+            VoterAttributesAccountSync::UploadLegacy { .. }
+        ));
+        assert_eq!(voter_attributes_account_sync(None, ""), VoterAttributesAccountSync::Empty);
     }
 
     #[test]

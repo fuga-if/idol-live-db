@@ -4,7 +4,7 @@ use crate::domain::poll_result_card::PollCardTarget;
 use crate::domain::poll_v2::{
     self, AgeBand, AgeBandOption, BrandShortName, CareerYearOption, PerformanceKeyParts, PollBrandEntryInput,
     PollBrandSection, PollDeadline, PollSegmentEntryInput, PollSegmentView, PollSubjectKind, PollTargetMeta, PollVoteTray,
-    UnitEmblemStyle, UnitGatherLayout, VoterAttributes, VoterGender, VoterGenderOption,
+    UnitEmblemStyle, UnitGatherLayout, VoterAttributes, VoterAttributesAccountSync, VoterGender, VoterGenderOption,
 };
 
 /// お題の種類の名前・助数詞・印字・API の値。
@@ -92,9 +92,28 @@ pub fn voter_attrs_payload(attrs: VoterAttributes, main_brand_ids: Vec<String>, 
     poll_v2::voter_attrs_payload(&attrs, &main_brand_ids, current_year)
 }
 
+/// 聞くシートを閉じたあと・設定で動かしたあとに保存する値 (どちらで閉じても聞いたことにする)。
 #[uniffi::export]
-pub fn voter_age_review_due(attrs: VoterAttributes, now_epoch: i64) -> bool {
-    poll_v2::voter_age_review_due(&attrs, now_epoch)
+pub fn voter_attributes_settled(saved: VoterAttributes, draft: VoterAttributes, record: bool) -> VoterAttributes {
+    poll_v2::voter_attributes_settled(&saved, &draft, record)
+}
+
+/// アカウントに保存する本文 (PUT /users/me/voter-attributes)。
+#[uniffi::export]
+pub fn voter_attributes_account_body(attrs: VoterAttributes) -> String {
+    poll_v2::voter_attributes_account_body(&attrs)
+}
+
+/// アカウントの応答から属性を読む。まだ保存していなければ None。
+#[uniffi::export]
+pub fn voter_attributes_from_account(body: String) -> Option<VoterAttributes> {
+    poll_v2::voter_attributes_from_account(&body)
+}
+
+/// アカウントの値と、前の版が端末に保存した値から、使う・移す・空のどれかを決める。
+#[uniffi::export]
+pub fn voter_attributes_account_sync(account: Option<VoterAttributes>, legacy_json: String) -> VoterAttributesAccountSync {
+    poll_v2::voter_attributes_account_sync(account, &legacy_json)
 }
 
 #[uniffi::export]
