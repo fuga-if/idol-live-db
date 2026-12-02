@@ -42,7 +42,8 @@ struct SongGuessView: View {
     private var nextValue: Int { Int(songGuessResult(solved: true, guessesUsed: UInt32(rows.count + 1)).points) }
 
     private var header: QuizStageHeader {
-        if result != nil { return .result(total: 1) }
+        // 結果は 1 問だけなので「全 N 問」の見出しは出さず、ゲーム名だけにする。
+        if result != nil { return .none }
         guard game != nil, !isLoading, let maxGuesses else { return .none }
         return .question(current: min(rows.count + 1, maxGuesses), total: maxGuesses, points: nextValue)
     }
@@ -100,7 +101,7 @@ struct SongGuessView: View {
         }
         SongGuessLegend().padding(.top, 4)
         ForEach(Array(rows.enumerated().reversed()), id: \.element.songId) { i, row in
-            SongGuessTicket(row: row, label: String(format: "#%02d", i + 1), isLatest: i == rows.count - 1)
+            SongGuessTicket(row: row, label: String(format: "#%02d", i + 1))
                 .transition(.move(edge: .top).combined(with: .opacity))
         }
         SongGuessTicket(row: game.opening, label: "0曲目 · はじめのヒント")

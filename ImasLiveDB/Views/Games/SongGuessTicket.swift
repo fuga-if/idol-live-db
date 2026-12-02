@@ -144,8 +144,6 @@ struct SongGuessTicket: View {
     let row: SongGuessRow
     /// 「#03」「0曲目」のような見出しの印字。
     let label: String
-    /// いちばん新しい回答か (少し強く見せる)。
-    var isLatest: Bool = false
 
     var body: some View {
         QuizTicket {
@@ -175,11 +173,6 @@ struct SongGuessTicket: View {
                 }
             }
             .padding(.horizontal, 16).padding(.bottom, 8)
-        }
-        .overlay {
-            if isLatest {
-                RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(QS.ink, lineWidth: 2)
-            }
         }
     }
 }
