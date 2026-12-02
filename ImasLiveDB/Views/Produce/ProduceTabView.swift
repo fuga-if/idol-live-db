@@ -553,6 +553,7 @@ struct ProduceTabView: View {
         case .songSingerQuiz: "ソロ曲クイズ"
         case .lyricsQuiz: "歌詞クイズ"
         case .setlistQuiz: "セトリ当て"
+        case .songGuess: "曲当て"
         case .introDon: "イントロドン"
         case .colorMatch: "メンバーカラー合わせ"
         }
