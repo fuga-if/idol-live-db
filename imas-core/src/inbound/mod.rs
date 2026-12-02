@@ -52,6 +52,7 @@ pub mod short_year_month;
 pub mod show_naming;
 pub mod snapshot_store;
 pub mod song_detail_queries;
+pub mod song_guess;
 pub mod song_list_filtering;
 pub mod song_list_queries;
 pub mod song_queries;
