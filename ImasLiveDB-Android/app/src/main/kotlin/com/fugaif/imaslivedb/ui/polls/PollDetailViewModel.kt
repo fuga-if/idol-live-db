@@ -17,6 +17,10 @@ import kotlinx.coroutines.launch
 import uniffi.imas_core.PollCardTarget
 import uniffi.imas_core.PollVoteTray
 import uniffi.imas_core.planVoteSelection
+import uniffi.imas_core.PollModerationInput
+import uniffi.imas_core.PollModerationView
+import uniffi.imas_core.pollModerationView
+import uniffi.imas_core.pollReportTexts
 import uniffi.imas_core.pollVoteTray
 
 data class PollDetailUiState(
@@ -36,8 +40,19 @@ data class PollDetailUiState(
     val votingEntityId: String? = null,
     /** 投票/取消に失敗したときの案内。次の操作で消す。 */
     val voteError: String? = null,
-    val deleteError: String? = null
+    val deleteError: String? = null,
+    /** 通報・運営の「戻す」の通信中 (連打防止)。 */
+    val isModerating: Boolean = false,
+    /** 通報シートを開いているか。 */
+    val showsReport: Boolean = false,
+    /** 通報・戻すの失敗。 */
+    val moderationError: String? = null
 ) {
+    /** 通報の印・隠したお題の帯・運営の「戻す」。出し分けはコア (iOS `PollDetailViewModel.moderation`)。 */
+    fun moderation(isAdmin: Boolean): PollModerationView? = detail?.let {
+        pollModerationView(PollModerationInput(status = it.status, isOwnPoll = it.isOwnPoll, isAdmin = isAdmin, reportedByMe = it.reportedByMe))
+    }
+
     /** 開催中に順位を伏せているか (サーバの `votes_hidden`)。 */
     val isVotesHidden: Boolean get() = detail?.votesHidden == true
 
@@ -180,6 +195,42 @@ class PollDetailViewModel internal constructor(
 
     fun clearDeleteError() {
         _uiState.value = _uiState.value.copy(deleteError = null)
+    }
+
+    fun setShowsReport(shows: Boolean) {
+        _uiState.value = _uiState.value.copy(showsReport = shows, moderationError = null)
+    }
+
+    /** お題を通報する。成功したら「通報済み」にしてシートを閉じる (一覧は次に読むときサーバの印で外れる)。 */
+    fun report(reason: String) {
+        val id = pollId ?: return
+        if (_uiState.value.isModerating) return
+        _uiState.value = _uiState.value.copy(isModerating = true, moderationError = null)
+        viewModelScope.launch {
+            val ok = runCatching { api.reportPoll(id, reason) }.getOrDefault(false)
+            val s = _uiState.value
+            _uiState.value = if (ok) {
+                s.copy(isModerating = false, showsReport = false, detail = s.detail?.copy(reportedByMe = true))
+            } else {
+                s.copy(isModerating = false, moderationError = pollReportTexts().reportFailed)
+            }
+        }
+    }
+
+    /** 運営が隠したお題を戻す。戻したら読み直す。 */
+    fun restore() {
+        val id = pollId ?: return
+        if (_uiState.value.isModerating) return
+        _uiState.value = _uiState.value.copy(isModerating = true, moderationError = null)
+        viewModelScope.launch {
+            val ok = runCatching { api.moderatePoll(id, "active") }.getOrDefault(false)
+            _uiState.value = _uiState.value.copy(isModerating = false, moderationError = if (ok) null else pollReportTexts().restoreFailed)
+            if (ok) reload()
+        }
+    }
+
+    fun clearModerationError() {
+        _uiState.value = _uiState.value.copy(moderationError = null)
     }
 
     /** 既存候補へワンタップ投票/取消のトグル。 */

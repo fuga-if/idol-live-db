@@ -59,6 +59,8 @@ class CommunityApi(private val http: WorkerHttpClient) : PollCommenting, Article
         val hideInterim: Boolean = false,
         /** カテゴリの値 (`looks` / `season` …)。古いサーバ・振り分け前のお題は null (未分類)。 */
         val category: String? = null,
+        /** 呼び出した人がこのお題を通報したか。一覧では外して出す (コアの `pollListShows`)。 */
+        val reportedByMe: Boolean = false,
     ) {
         /** iOS Poll.isActive の移植: サーバが active かつ締切前。 */
         val isActive: Boolean get() = status == "active" && endsAtMs > System.currentTimeMillis()
@@ -193,6 +195,8 @@ class CommunityApi(private val http: WorkerHttpClient) : PollCommenting, Article
         val votesHidden: Boolean = false,
         /** カテゴリの値。未分類は null。 */
         val category: String? = null,
+        /** 自分がこのお題を通報したか (サーバの `reported_by_me`)。 */
+        val reportedByMe: Boolean = false,
     ) {
         /** iOS Poll.isActive の移植: サーバが active かつ締切前。 */
         val isActive: Boolean get() = status == "active" && endsAtMs > System.currentTimeMillis()
@@ -978,6 +982,16 @@ class CommunityApi(private val http: WorkerHttpClient) : PollCommenting, Article
         send("DELETE", "/polls/${enc(id)}", null)
     }
 
+    /** POST /polls/{id}/report — お題を通報する (同じ人が重ねても 1 件)。本文はコア。 */
+    suspend fun reportPoll(id: String, reason: String): Boolean = withContext(Dispatchers.IO) {
+        send("POST", "/polls/${enc(id)}/report", JSONObject(uniffi.imas_core.pollReportBodyJson(reason)))
+    }
+
+    /** PUT /admin/polls/{id} — 運営がお題の状態を変える (戻す = "active")。 */
+    suspend fun moderatePoll(id: String, status: String): Boolean = withContext(Dispatchers.IO) {
+        send("PUT", "/admin/polls/${enc(id)}", JSONObject().put("status", status))
+    }
+
     /** GET /polls と POST /polls は同じ poll オブジェクトを返すので、パースを 1 か所に寄せる。 */
     private fun parsePollSummary(o: JSONObject): PollSummary? {
         val id = o.optString("id")
@@ -1000,6 +1014,7 @@ class CommunityApi(private val http: WorkerHttpClient) : PollCommenting, Article
             subjectId = o.strOrNull("subject_id"),
             hideInterim = o.optBoolean("hide_interim", false),
             category = o.strOrNull("category"),
+            reportedByMe = o.optBoolean("reported_by_me", false),
         )
     }
 
@@ -1031,6 +1046,7 @@ class CommunityApi(private val http: WorkerHttpClient) : PollCommenting, Article
             hideInterim = poll.optBoolean("hide_interim", false),
             votesHidden = json.optBoolean("votes_hidden", false),
             category = poll.strOrNull("category"),
+            reportedByMe = poll.optBoolean("reported_by_me", false),
         )
     }
 

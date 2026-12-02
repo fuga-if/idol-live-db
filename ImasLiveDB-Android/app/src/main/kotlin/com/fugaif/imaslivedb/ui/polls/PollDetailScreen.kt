@@ -110,6 +110,18 @@ import uniffi.imas_core.pollTargetMeta
 import uniffi.imas_core.sharePayloadPlainText
 import uniffi.imas_core.voteLimitPerTarget
 import uniffi.imas_core.votesRemaining
+import androidx.compose.material.icons.filled.Flag
+import androidx.compose.material.icons.outlined.Flag
+import androidx.compose.material.icons.automirrored.filled.Undo
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
+import com.fugaif.imaslivedb.ui.designsystem.ImasSheetToolbar
+import com.fugaif.imaslivedb.ui.designsystem.ImasSheetToolbarKind
+import com.fugaif.imaslivedb.ui.designsystem.ImasFormPage
+import com.fugaif.imaslivedb.ui.designsystem.ImasSelectableRow
+import uniffi.imas_core.PollModerationNoticeKind
+import uniffi.imas_core.pollReportReasons
+import uniffi.imas_core.pollReportTexts
 
 /** 切り口のタブ (iOS `PollDetailView.ResultTab`)。 */
 private sealed interface ResultTab {
@@ -188,6 +200,8 @@ fun PollDetailScreen(
     // 削除は作成者本人か管理者だけ (iOS PollDetailView.canDelete と同じ条件)。自分のお題かは
     // サーバ (is_own_poll) が決める。最終判定もサーバ (403) なので、ここは前さばき。
     val canDelete = authState.isAdmin || detail?.isOwnPoll == true
+    // 通報の印・隠したお題の帯・運営の「戻す」 (コアの pollModerationView)。
+    val moderation = state.moderation(authState.isAdmin)
 
     // 区分の結果 (締切後だけ) と、候補のブランド別。タブはこの 2 つから決まる。
     val segmentView = remember(state.segmentsJson, detail?.entries, state.brands) {
@@ -274,6 +288,19 @@ fun PollDetailScreen(
                             }
                         )
                     }
+                    // 旗の記号。まだなら押すと通報シート (未ログインはログイン)、通報したら塗った旗で押せない。
+                    if (moderation?.showsReport == true) {
+                        ImasIconButton(
+                            icon = if (moderation.canReport) Icons.Outlined.Flag else Icons.Filled.Flag,
+                            label = if (moderation.canReport) reportTexts.reportActionLabel else reportTexts.reportedActionLabel,
+                            style = ImasIconButtonStyle.PLAIN,
+                            enabled = moderation.canReport,
+                            onClick = {
+                                if (authState.isSignedIn) viewModel.setShowsReport(true)
+                                else scope.launch { authService.signInWithFeedback(context) }
+                            }
+                        )
+                    }
                     if (canDelete) {
                         ImasIconButton(
                             icon = Icons.Filled.Delete,
@@ -289,7 +316,7 @@ fun PollDetailScreen(
         // 開催中は投票券の帯を下に固定する (残りの票・「候補を足す」)。
         bottomBar = {
             val tray = state.tray
-            if (detail != null && detail.isActive && authState.isSignedIn && tray != null) {
+            if (detail != null && detail.isActive && authState.isSignedIn && moderation?.votingLocked != true && tray != null) {
                 ImasVoteTray(
                     total = tray.total.toInt(),
                     used = tray.used.toInt(),
@@ -314,6 +341,18 @@ fun PollDetailScreen(
             val canVote = authState.isSignedIn && detail.isActive
 
             ImasPage(modifier = Modifier.fillMaxSize().padding(padding)) {
+                // 隠したお題 (立てた本人・運営) と、通報したあとの帯。運営には「戻す」。
+                moderation?.notice?.let { notice ->
+                    ImasNotice(
+                        kind = if (notice.kind == PollModerationNoticeKind.HIDDEN) ImasNoticeKind.WARNING else ImasNoticeKind.INFO,
+                        title = notice.title,
+                        message = notice.message,
+                        icon = if (notice.kind == PollModerationNoticeKind.HIDDEN) Icons.Filled.VisibilityOff else Icons.Filled.Flag,
+                        actionTitle = if (state.isModerating) null else notice.actionTitle,
+                        actionIcon = Icons.AutoMirrored.Filled.Undo,
+                        onAction = notice.actionTitle?.let { { viewModel.restore() } }
+                    )
+                }
                 // お題の頭 (主役の名札・状態・候補の範囲・説明・票の合計)。
                 Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
                     state.subject?.let { subject ->
@@ -547,6 +586,17 @@ fun PollDetailScreen(
         actionTitle = "削除"
     )
 
+    if (state.showsReport) {
+        PollReportSheet(
+            isSending = state.isModerating,
+            errorMessage = state.moderationError,
+            onClearError = { viewModel.clearModerationError() },
+            onSend = { viewModel.report(it) },
+            onClose = { viewModel.setShowsReport(false) }
+        )
+    } else if (state.moderationError != null) {
+        ImasErrorAlert(message = state.moderationError, onDismiss = { viewModel.clearModerationError() }, title = "できませんでした")
+    }
     if (state.deleteError != null) {
         ImasErrorAlert(message = state.deleteError, onDismiss = { viewModel.clearDeleteError() }, title = "エラー")
     }
@@ -829,6 +879,48 @@ private fun ResultRows(rows: List<PollSegmentRow>, state: PollDetailUiState, onO
                 customLeading = if (candidate != null && song == null) ({ PollCandidateFace(candidate, size = DS.Size.Face.row) }) else null,
                 onClick = open
             )
+        }
+    }
+}
+
+private val reportTexts = pollReportTexts()
+
+/** お題の通報シート (iOS `PollReportSheet`)。理由を 1 つ選び、朱の「通報する」(コメントの通報シートと同じ形)。 */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun PollReportSheet(
+    isSending: Boolean,
+    errorMessage: String?,
+    onClearError: () -> Unit,
+    onSend: (String) -> Unit,
+    onClose: () -> Unit
+) {
+    val reasons = remember { pollReportReasons() }
+    var reason by remember { mutableStateOf(reasons.firstOrNull()?.wire ?: "other") }
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ModalBottomSheet(onDismissRequest = { if (!isSending) onClose() }, sheetState = sheetState) {
+        Column(Modifier.fillMaxWidth()) {
+            ImasSheetToolbar(kind = ImasSheetToolbarKind.Read(onClose = onClose), title = reportTexts.reportTitle)
+            ImasErrorAlert(message = errorMessage, onDismiss = onClearError, title = "通報できませんでした")
+            ImasFormPage(Modifier.weight(1f, fill = false)) {
+                ImasSectionHeader(title = reportTexts.reportLead, tight = true)
+                ImasCardList(items = reasons, key = { it.wire }) { item ->
+                    ImasSelectableRow(
+                        title = item.label,
+                        isSelected = reason == item.wire,
+                        isSingle = true,
+                        onClick = { reason = item.wire }
+                    )
+                }
+                ImasButton(
+                    title = reportTexts.reportButton,
+                    onClick = { onSend(reason) },
+                    role = ImasButtonRole.DESTRUCTIVE,
+                    size = ImasButtonSize.LARGE,
+                    isLoading = isSending
+                )
+                ImasNote(reportTexts.reportRule)
+            }
         }
     }
 }
