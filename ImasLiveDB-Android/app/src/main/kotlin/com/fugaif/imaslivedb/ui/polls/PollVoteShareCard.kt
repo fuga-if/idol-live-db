@@ -62,7 +62,7 @@ import uniffi.imas_core.pollVoteCard
 fun PollVoteShareSheet(
     detail: CommunityApi.PollDetail,
     candidates: Map<String, PollCandidate>,
-    /** 添える本文 (「お題「…」で「A」に投票しました！ #imas_みんなの投票 #アイドルライブDB」+ URL)。 */
+    /** 添える本文 (「お題「…」で「A」に投票しました！ (空行) #imas_みんなの投票 #アイドルライブDB」+ URL)。 */
     shareText: String,
     onDismiss: () -> Unit
 ) {
