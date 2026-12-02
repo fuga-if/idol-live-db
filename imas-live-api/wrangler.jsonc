@@ -20,6 +20,8 @@
   "r2_buckets": [{ "binding": "NOTE_IMAGES", "bucket_name": "imas-note-images" }],
   "vars": {
     "APPLE_BUNDLE_ID": "com.fugaif.ImasLiveDB",
+    // Web のノート (Sign in with Apple の Services ID)。Apple のログインはこの aud も受ける。
+    "APPLE_WEB_SERVICES_ID": "com.fugaif.ImasLiveDB.web",
     // これより古いアプリは開けなくなる (GET /minimum-version)。上げる前に docs/MINIMUM_VERSION.md を読む。
     // 必ずストアで公開済みの版にする。空にすると下限なし。
     "MINIMUM_VERSION_IOS": "2.11.0",

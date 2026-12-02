@@ -48,7 +48,7 @@
     // Google の Web クライアント ID (アプリの Android のログインと同じ。秘密ではない)。
     "GOOGLE_WEB_CLIENT_ID": "612236234738-q1ku8tnnf4ce9jm1q006jp45k6mmmluc.apps.googleusercontent.com",
     // Sign in with Apple の Services ID。Apple Developer で作ったら入れる (空なら Apple のボタンは出ない)。
-    "APPLE_WEB_SERVICES_ID": "",
+    "APPLE_WEB_SERVICES_ID": "com.fugaif.ImasLiveDB.web",
   },
   "observability": { "enabled": false }
 }
