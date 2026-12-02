@@ -24,7 +24,7 @@
 
 | 層 | 場所 |
 |---|---|
-| 表 | `imas-live-api/migrations/0059_poll_reports.sql` (`poll_reports`・`polls.report_count`・`polls.reviewed_at`) |
+| 表 | `imas-live-api/migrations/0060_poll_reports.sql` (`poll_reports`・`polls.report_count`・`polls.reviewed_at`) |
 | API | `imas-live-api/src/routes/poll_reports.ts`。隠したお題の見せ方は `routes/polls.ts` の `GET /polls/:id` |
 | 規則 | `imas-core/src/domain/poll_reports.rs` (`poll_moderation_view` が旗・帯・戻す・投票を止めるかを決める) |
 | iOS | `PollDetailView` のツールバーの旗と `PollReportSheet`、一覧は `pollCards` で外す |
