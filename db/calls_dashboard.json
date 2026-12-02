@@ -2,281 +2,977 @@
  "callTag": {
   "tagId": "tag_44Kz44O844Or5puy",
   "tagName": "コール曲",
-  "tagged": 294,
-  "withCalls": 19,
-  "withoutLyrics": 56
+  "tagged": 333,
+  "withCalls": 64,
+  "withoutLyrics": 222
  },
- "generatedAt": 1788664622,
+ "generatedAt": 1796180014,
  "recentEdits": [
   {
-   "at": 1788657327,
-   "by": "万丈",
-   "callCountAfter": 32,
-   "callCountBefore": 0,
-   "callLinesAfter": 19,
-   "callLinesBefore": 0,
-   "id": 24,
-   "songId": "sidem_愛笑華",
-   "summary": "calls 0->32, lines 0->19"
-  },
-  {
-   "at": 1788655382,
-   "by": "万丈",
-   "callCountAfter": 57,
-   "callCountBefore": 0,
-   "callLinesAfter": 49,
-   "callLinesBefore": 0,
-   "id": 23,
-   "songId": "sc_相合学舎",
-   "summary": "calls 0->57, lines 0->49"
-  },
-  {
-   "at": 1788611490,
-   "by": "万丈",
-   "callCountAfter": 6,
-   "callCountBefore": 0,
-   "callLinesAfter": 6,
-   "callLinesBefore": 0,
-   "id": 22,
-   "songId": "sidem_リトルマイシューズ",
-   "summary": "calls 0->6, lines 0->6"
-  },
-  {
-   "at": 1788611307,
-   "by": "万丈",
-   "callCountAfter": 8,
-   "callCountBefore": 0,
-   "callLinesAfter": 8,
-   "callLinesBefore": 0,
-   "id": 21,
-   "songId": "sidem_reversed_masquerade",
-   "summary": "calls 0->8, lines 0->8"
-  },
-  {
-   "at": 1788611167,
-   "by": "万丈",
-   "callCountAfter": 9,
-   "callCountBefore": 0,
-   "callLinesAfter": 9,
-   "callLinesBefore": 0,
-   "id": 20,
-   "songId": "sidem_リビングアイズヒーロー",
-   "summary": "calls 0->9, lines 0->9"
-  },
-  {
-   "at": 1788611053,
-   "by": "万丈",
-   "callCountAfter": 2,
-   "callCountBefore": 0,
-   "callLinesAfter": 2,
-   "callLinesBefore": 0,
-   "id": 19,
-   "songId": "sidem_流星parade",
-   "summary": "calls 0->2, lines 0->2"
-  },
-  {
-   "at": 1788611012,
-   "by": "万丈",
-   "callCountAfter": 2,
-   "callCountBefore": 0,
-   "callLinesAfter": 2,
-   "callLinesBefore": 0,
-   "id": 18,
-   "songId": "sidem_route77",
-   "summary": "calls 0->2, lines 0->2"
-  },
-  {
-   "at": 1788610941,
-   "by": "万丈",
-   "callCountAfter": 17,
-   "callCountBefore": 0,
-   "callLinesAfter": 15,
-   "callLinesBefore": 0,
-   "id": 17,
-   "songId": "sidem_ray_of_light",
-   "summary": "calls 0->17, lines 0->15"
-  },
-  {
-   "at": 1788609652,
-   "by": "万丈",
-   "callCountAfter": 22,
-   "callCountBefore": 0,
-   "callLinesAfter": 22,
-   "callLinesBefore": 0,
-   "id": 16,
-   "songId": "sidem_victory_believer",
-   "summary": "calls 0->22, lines 0->22"
-  },
-  {
-   "at": 1788609412,
-   "by": "万丈",
-   "callCountAfter": 14,
-   "callCountBefore": 0,
-   "callLinesAfter": 14,
-   "callLinesBefore": 0,
-   "id": 15,
-   "songId": "sidem_夢色voyager",
-   "summary": "calls 0->14, lines 0->14"
-  },
-  {
-   "at": 1788609207,
-   "by": "万丈",
-   "callCountAfter": 16,
-   "callCountBefore": 0,
-   "callLinesAfter": 18,
-   "callLinesBefore": 0,
-   "id": 14,
-   "songId": "sidem_reason",
-   "summary": "calls 0->16, lines 0->18"
-  },
-  {
-   "at": 1788608774,
-   "by": "万丈",
-   "callCountAfter": 14,
-   "callCountBefore": 0,
-   "callLinesAfter": 9,
-   "callLinesBefore": 0,
-   "id": 13,
-   "songId": "sidem_study_equal_magic",
-   "summary": "calls 0->14, lines 0->9"
-  },
-  {
-   "at": 1788608512,
-   "by": "万丈",
-   "callCountAfter": 20,
-   "callCountBefore": 0,
-   "callLinesAfter": 15,
-   "callLinesBefore": 0,
-   "id": 12,
-   "songId": "sidem_starlight_celebrate",
-   "summary": "calls 0->20, lines 0->15"
-  },
-  {
-   "at": 1788607921,
-   "by": "万丈",
-   "callCountAfter": 39,
-   "callCountBefore": 0,
-   "callLinesAfter": 34,
-   "callLinesBefore": 0,
-   "id": 11,
-   "songId": "sidem_moon_nightのせいにして",
-   "summary": "calls 0->39, lines 0->34"
-  },
-  {
-   "at": 1788607474,
-   "by": "万丈",
-   "callCountAfter": 21,
-   "callCountBefore": 0,
-   "callLinesAfter": 21,
-   "callLinesBefore": 0,
-   "id": 10,
-   "songId": "sidem_バーニンクールで輝いて",
-   "summary": "calls 0->21, lines 0->21"
-  },
-  {
-   "at": 1788606843,
-   "by": "万丈",
-   "callCountAfter": 39,
-   "callCountBefore": 0,
-   "callLinesAfter": 37,
-   "callLinesBefore": 0,
-   "id": 9,
-   "songId": "sidem_beyond_the_dream",
-   "summary": "calls 0->39, lines 0->37"
-  },
-  {
-   "at": 1788605817,
-   "by": "万丈",
-   "callCountAfter": 50,
-   "callCountBefore": 0,
-   "callLinesAfter": 50,
-   "callLinesBefore": 0,
-   "id": 8,
-   "songId": "ml_my_evolution",
-   "summary": "calls 0->50, lines 0->50"
-  },
-  {
-   "at": 1788604249,
-   "by": "万丈",
-   "callCountAfter": 42,
-   "callCountBefore": 0,
-   "callLinesAfter": 32,
-   "callLinesBefore": 0,
-   "id": 7,
-   "songId": "sidem_笑顔の祭りにゃ福来る",
-   "summary": "calls 0->42, lines 0->32"
-  },
-  {
-   "at": 1788593076,
-   "by": "万丈",
+   "at": 1794524735,
+   "by": "2***",
    "callCountAfter": 10,
    "callCountBefore": 0,
-   "callLinesAfter": 10,
+   "callLinesAfter": 7,
    "callLinesBefore": 0,
-   "id": 6,
-   "songId": "765as_i_want",
-   "summary": "calls 0->10, lines 0->10"
+   "id": 118,
+   "songId": "ml_if_i",
+   "summary": "calls 0->10, lines 0->7"
   },
   {
-   "at": 1788524852,
-   "by": "万丈",
+   "at": 1794508799,
+   "by": "なべP",
+   "callCountAfter": 5,
+   "callCountBefore": 5,
+   "callLinesAfter": 5,
+   "callLinesBefore": 5,
+   "id": 117,
+   "songId": "876_リローディング",
+   "summary": "calls 5->5, lines 5->5"
+  },
+  {
+   "at": 1794498850,
+   "by": "なべP",
+   "callCountAfter": 58,
+   "callCountBefore": 58,
+   "callLinesAfter": 58,
+   "callLinesBefore": 58,
+   "id": 116,
+   "songId": "876_ともすれば中略アイドル",
+   "summary": "calls 58->58, lines 58->58"
+  },
+  {
+   "at": 1794414074,
+   "by": "なべP",
+   "callCountAfter": 17,
+   "callCountBefore": 0,
+   "callLinesAfter": 17,
+   "callLinesBefore": 0,
+   "id": 115,
+   "songId": "876_field_on_me",
+   "summary": "calls 0->17, lines 0->17"
+  },
+  {
+   "at": 1794413077,
+   "by": "なべP",
+   "callCountAfter": 2,
+   "callCountBefore": 0,
+   "callLinesAfter": 2,
+   "callLinesBefore": 0,
+   "id": 114,
+   "songId": "876_cq",
+   "summary": "calls 0->2, lines 0->2"
+  },
+  {
+   "at": 1794412578,
+   "by": "なべP",
    "callCountAfter": 5,
    "callCountBefore": 0,
    "callLinesAfter": 5,
    "callLinesBefore": 0,
-   "id": 5,
-   "songId": "cg_イリュージョニスタ",
+   "id": 113,
+   "songId": "876_リローディング",
    "summary": "calls 0->5, lines 0->5"
   },
   {
-   "at": 1788521857,
-   "by": "万丈",
-   "callCountAfter": 36,
+   "at": 1794412162,
+   "by": "なべP",
+   "callCountAfter": 1,
    "callCountBefore": 0,
-   "callLinesAfter": 30,
+   "callLinesAfter": 1,
    "callLinesBefore": 0,
-   "id": 4,
-   "songId": "cg_yes_party_time",
-   "summary": "calls 0->36, lines 0->30"
+   "id": 112,
+   "songId": "876_クリスタライン",
+   "summary": "calls 0->1, lines 0->1"
   },
   {
-   "at": 1788520829,
-   "by": "万丈",
-   "callCountAfter": 16,
+   "at": 1793451260,
+   "by": "なべP",
+   "callCountAfter": 65,
    "callCountBefore": 0,
-   "callLinesAfter": 16,
+   "callLinesAfter": 50,
    "callLinesBefore": 0,
-   "id": 3,
-   "songId": "cg_unlock_starbeat",
-   "summary": "calls 0->16, lines 0->16"
+   "id": 111,
+   "songId": "876_ヴヴヴ",
+   "summary": "calls 0->65, lines 0->50"
   },
   {
-   "at": 1788520369,
+   "at": 1793418811,
+   "by": "なべP",
+   "callCountAfter": 1,
+   "callCountBefore": 0,
+   "callLinesAfter": 1,
+   "callLinesBefore": 0,
+   "id": 110,
+   "songId": "876_公転周期",
+   "summary": "calls 0->1, lines 0->1"
+  },
+  {
+   "at": 1793361128,
+   "by": "なべP",
+   "callCountAfter": 44,
+   "callCountBefore": 0,
+   "callLinesAfter": 44,
+   "callLinesBefore": 0,
+   "id": 109,
+   "songId": "gakuen_自己肯定感爆上げしゅきしゅきソング",
+   "summary": "calls 0->44, lines 0->44"
+  },
+  {
+   "at": 1793360367,
+   "by": "なべP",
+   "callCountAfter": 31,
+   "callCountBefore": 0,
+   "callLinesAfter": 25,
+   "callLinesBefore": 0,
+   "id": 108,
+   "songId": "876_はらぺこ泣き虫",
+   "summary": "calls 0->31, lines 0->25"
+  },
+  {
+   "at": 1793358281,
+   "by": "なべP",
+   "callCountAfter": 58,
+   "callCountBefore": 0,
+   "callLinesAfter": 58,
+   "callLinesBefore": 0,
+   "id": 107,
+   "songId": "876_ともすれば中略アイドル",
+   "summary": "calls 0->58, lines 0->58"
+  },
+  {
+   "at": 1793101278,
    "by": "万丈",
+   "callCountAfter": 56,
+   "callCountBefore": 0,
+   "callLinesAfter": 37,
+   "callLinesBefore": 0,
+   "id": 106,
+   "songId": "765as_the_idolmster",
+   "summary": "calls 0->56, lines 0->37"
+  },
+  {
+   "at": 1793077872,
+   "by": "岩崎 結愛",
+   "callCountAfter": 2,
+   "callCountBefore": 0,
+   "callLinesAfter": 2,
+   "callLinesBefore": 0,
+   "id": 105,
+   "songId": "sidem_awakened",
+   "summary": "calls 0->2, lines 0->2"
+  },
+  {
+   "at": 1792764526,
+   "by": "玉田 光太朗",
    "callCountAfter": 12,
    "callCountBefore": 0,
    "callLinesAfter": 12,
    "callLinesBefore": 0,
-   "id": 2,
-   "songId": "sidem_ultimate_flame",
+   "id": 104,
+   "songId": "765as_きゅんっヴァンパイアガール",
    "summary": "calls 0->12, lines 0->12"
   },
   {
-   "at": 1788520204,
-   "by": "万丈",
+   "at": 1792764015,
+   "by": "玉田 光太朗",
+   "callCountAfter": 7,
+   "callCountBefore": 0,
+   "callLinesAfter": 7,
+   "callLinesBefore": 0,
+   "id": 103,
+   "songId": "765as_おはよう朝ご飯",
+   "summary": "calls 0->7, lines 0->7"
+  },
+  {
+   "at": 1792592677,
+   "by": "玉田 光太朗",
+   "callCountAfter": 8,
+   "callCountBefore": 0,
+   "callLinesAfter": 8,
+   "callLinesBefore": 0,
+   "id": 102,
+   "songId": "961_realize",
+   "summary": "calls 0->8, lines 0->8"
+  },
+  {
+   "at": 1792588826,
+   "by": "玉田 光太朗",
+   "callCountAfter": 2,
+   "callCountBefore": 0,
+   "callLinesAfter": 2,
+   "callLinesBefore": 0,
+   "id": 100,
+   "songId": "765as_fate_of_the_world",
+   "summary": "calls 0->2, lines 0->2"
+  },
+  {
+   "at": 1792588728,
+   "by": "玉田 光太朗",
+   "callCountAfter": 7,
+   "callCountBefore": 7,
+   "callLinesAfter": 7,
+   "callLinesBefore": 7,
+   "id": 101,
+   "songId": "765as_halftone",
+   "summary": "calls 7->7, lines 7->7"
+  },
+  {
+   "at": 1792587724,
+   "by": "玉田 光太朗",
+   "callCountAfter": 4,
+   "callCountBefore": 0,
+   "callLinesAfter": 3,
+   "callLinesBefore": 0,
+   "id": 99,
+   "songId": "765as_僕たちのresistance",
+   "summary": "calls 0->4, lines 0->3"
+  },
+  {
+   "at": 1792587580,
+   "by": "玉田 光太朗",
+   "callCountAfter": 1,
+   "callCountBefore": 0,
+   "callLinesAfter": 1,
+   "callLinesBefore": 0,
+   "id": 98,
+   "songId": "961_flame",
+   "summary": "calls 0->1, lines 0->1"
+  },
+  {
+   "at": 1792468573,
+   "by": "玉田 光太朗",
+   "callCountAfter": 11,
+   "callCountBefore": 0,
+   "callLinesAfter": 11,
+   "callLinesBefore": 0,
+   "id": 97,
+   "songId": "765as_自転車",
+   "summary": "calls 0->11, lines 0->11"
+  },
+  {
+   "at": 1792468279,
+   "by": "玉田 光太朗",
+   "callCountAfter": 7,
+   "callCountBefore": 3,
+   "callLinesAfter": 7,
+   "callLinesBefore": 3,
+   "id": 96,
+   "songId": "765as_halftone",
+   "summary": "calls 3->7, lines 3->7"
+  },
+  {
+   "at": 1792419512,
+   "by": "玉田 光太朗",
+   "callCountAfter": 3,
+   "callCountBefore": 0,
+   "callLinesAfter": 3,
+   "callLinesBefore": 0,
+   "id": 95,
+   "songId": "765as_halftone",
+   "summary": "calls 0->3, lines 0->3"
+  },
+  {
+   "at": 1792417314,
+   "by": "玉田 光太朗",
    "callCountAfter": 26,
    "callCountBefore": 0,
    "callLinesAfter": 26,
    "callLinesBefore": 0,
-   "id": 1,
-   "songId": "765as_アマテラス",
+   "id": 94,
+   "songId": "765as_いっぱいいっぱい",
    "summary": "calls 0->26, lines 0->26"
+  },
+  {
+   "at": 1792278884,
+   "by": "よ〜だ",
+   "callCountAfter": 22,
+   "callCountBefore": 9,
+   "callLinesAfter": 17,
+   "callLinesBefore": 9,
+   "id": 93,
+   "songId": "cg_naked_romance",
+   "summary": "calls 9->22, lines 9->17"
+  },
+  {
+   "at": 1792068404,
+   "by": "まの",
+   "callCountAfter": 2,
+   "callCountBefore": 0,
+   "callLinesAfter": 1,
+   "callLinesBefore": 0,
+   "id": 92,
+   "songId": "ml_princess_be_ambitious",
+   "summary": "calls 0->2, lines 0->1"
+  },
+  {
+   "at": 1791292285,
+   "by": "万丈",
+   "callCountAfter": 13,
+   "callCountBefore": 0,
+   "callLinesAfter": 13,
+   "callLinesBefore": 0,
+   "id": 91,
+   "songId": "765as_brave_star",
+   "summary": "calls 0->13, lines 0->13"
+  },
+  {
+   "at": 1791291989,
+   "by": "万丈",
+   "callCountAfter": 44,
+   "callCountBefore": 0,
+   "callLinesAfter": 37,
+   "callLinesBefore": 0,
+   "id": 90,
+   "songId": "ml_born_on_dream_hanabinight",
+   "summary": "calls 0->44, lines 0->37"
+  },
+  {
+   "at": 1791250582,
+   "by": "万丈",
+   "callCountAfter": 27,
+   "callCountBefore": 0,
+   "callLinesAfter": 26,
+   "callLinesBefore": 0,
+   "id": 89,
+   "songId": "cg_wish_you_happiness",
+   "summary": "calls 0->27, lines 0->26"
   }
  ],
  "songsWithCalls": [
   {
+   "callCount": 29,
+   "callLines": 27,
+   "songId": "cg_unlock_starbeat",
+   "updatedAt": 1795759646,
+   "updatedBy": "匿名"
+  },
+  {
+   "callCount": 26,
+   "callLines": 23,
+   "songId": "cg_star",
+   "updatedAt": 1795759646,
+   "updatedBy": "匿名"
+  },
+  {
    "callCount": 32,
+   "callLines": 25,
+   "songId": "cg_無限lpだlove",
+   "updatedAt": 1795758687,
+   "updatedBy": "匿名"
+  },
+  {
+   "callCount": 38,
+   "callLines": 25,
+   "songId": "cg_スマイルファンタジー",
+   "updatedAt": 1795758686,
+   "updatedBy": "匿名"
+  },
+  {
+   "callCount": 50,
+   "callLines": 49,
+   "songId": "cg_情熱ファンファンファーレ",
+   "updatedAt": 1795758686,
+   "updatedBy": "匿名"
+  },
+  {
+   "callCount": 16,
+   "callLines": 13,
+   "songId": "cg_スターライトステージ",
+   "updatedAt": 1795758685,
+   "updatedBy": "匿名"
+  },
+  {
+   "callCount": 24,
+   "callLines": 14,
+   "songId": "cg_シンデレラno1",
+   "updatedAt": 1795758684,
+   "updatedBy": "匿名"
+  },
+  {
+   "callCount": 19,
+   "callLines": 12,
+   "songId": "cg_クロスオーバー",
+   "updatedAt": 1795758683,
+   "updatedBy": "匿名"
+  },
+  {
+   "callCount": 33,
+   "callLines": 26,
+   "songId": "cg_あの子が街に来なサンタ",
+   "updatedAt": 1795758682,
+   "updatedBy": "匿名"
+  },
+  {
+   "callCount": 67,
+   "callLines": 39,
+   "songId": "cg_yes_party_time",
+   "updatedAt": 1795758681,
+   "updatedBy": "匿名"
+  },
+  {
+   "callCount": 8,
+   "callLines": 8,
+   "songId": "cg_teeenagegroovin",
+   "updatedAt": 1795758679,
+   "updatedBy": "匿名"
+  },
+  {
+   "callCount": 8,
+   "callLines": 8,
+   "songId": "cg_twinくるっテール",
+   "updatedAt": 1795758679,
+   "updatedBy": "匿名"
+  },
+  {
+   "callCount": 35,
+   "callLines": 25,
+   "songId": "cg_takamariclimaxxx",
+   "updatedAt": 1795758678,
+   "updatedBy": "匿名"
+  },
+  {
+   "callCount": 15,
+   "callLines": 10,
+   "songId": "cg_rose_禁じられた愛",
+   "updatedAt": 1795758676,
+   "updatedBy": "匿名"
+  },
+  {
+   "callCount": 27,
+   "callLines": 12,
+   "songId": "cg_shine_in_the_sky",
+   "updatedAt": 1795758676,
+   "updatedBy": "匿名"
+  },
+  {
+   "callCount": 56,
+   "callLines": 33,
+   "songId": "cg_motto",
+   "updatedAt": 1795758675,
+   "updatedBy": "匿名"
+  },
+  {
+   "callCount": 33,
+   "callLines": 30,
+   "songId": "cg_brand_new",
+   "updatedAt": 1795758673,
+   "updatedBy": "匿名"
+  },
+  {
+   "callCount": 10,
+   "callLines": 7,
+   "songId": "ml_if_i",
+   "updatedAt": 1794524734,
+   "updatedBy": "2***"
+  },
+  {
+   "callCount": 5,
+   "callLines": 5,
+   "songId": "876_リローディング",
+   "updatedAt": 1794508799,
+   "updatedBy": "なべP"
+  },
+  {
+   "callCount": 58,
+   "callLines": 58,
+   "songId": "876_ともすれば中略アイドル",
+   "updatedAt": 1794498850,
+   "updatedBy": "なべP"
+  },
+  {
+   "callCount": 17,
+   "callLines": 17,
+   "songId": "876_field_on_me",
+   "updatedAt": 1794414074,
+   "updatedBy": "なべP"
+  },
+  {
+   "callCount": 2,
+   "callLines": 2,
+   "songId": "876_cq",
+   "updatedAt": 1794413077,
+   "updatedBy": "なべP"
+  },
+  {
+   "callCount": 1,
+   "callLines": 1,
+   "songId": "876_クリスタライン",
+   "updatedAt": 1794412162,
+   "updatedBy": "なべP"
+  },
+  {
+   "callCount": 65,
+   "callLines": 50,
+   "songId": "876_ヴヴヴ",
+   "updatedAt": 1793451260,
+   "updatedBy": "なべP"
+  },
+  {
+   "callCount": 1,
+   "callLines": 1,
+   "songId": "876_公転周期",
+   "updatedAt": 1793418811,
+   "updatedBy": "なべP"
+  },
+  {
+   "callCount": 44,
+   "callLines": 44,
+   "songId": "gakuen_自己肯定感爆上げしゅきしゅきソング",
+   "updatedAt": 1793361128,
+   "updatedBy": "なべP"
+  },
+  {
+   "callCount": 31,
+   "callLines": 25,
+   "songId": "876_はらぺこ泣き虫",
+   "updatedAt": 1793360367,
+   "updatedBy": "なべP"
+  },
+  {
+   "callCount": 56,
+   "callLines": 37,
+   "songId": "765as_the_idolmster",
+   "updatedAt": 1793101278,
+   "updatedBy": "万丈"
+  },
+  {
+   "callCount": 2,
+   "callLines": 2,
+   "songId": "sidem_awakened",
+   "updatedAt": 1793077872,
+   "updatedBy": "岩崎 結愛"
+  },
+  {
+   "callCount": 12,
+   "callLines": 12,
+   "songId": "765as_きゅんっヴァンパイアガール",
+   "updatedAt": 1792764526,
+   "updatedBy": "玉田 光太朗"
+  },
+  {
+   "callCount": 7,
+   "callLines": 7,
+   "songId": "765as_おはよう朝ご飯",
+   "updatedAt": 1792764015,
+   "updatedBy": "玉田 光太朗"
+  },
+  {
+   "callCount": 8,
+   "callLines": 8,
+   "songId": "961_realize",
+   "updatedAt": 1792592677,
+   "updatedBy": "玉田 光太朗"
+  },
+  {
+   "callCount": 2,
+   "callLines": 2,
+   "songId": "765as_fate_of_the_world",
+   "updatedAt": 1792588826,
+   "updatedBy": "玉田 光太朗"
+  },
+  {
+   "callCount": 7,
+   "callLines": 7,
+   "songId": "765as_halftone",
+   "updatedAt": 1792588728,
+   "updatedBy": "玉田 光太朗"
+  },
+  {
+   "callCount": 4,
+   "callLines": 3,
+   "songId": "765as_僕たちのresistance",
+   "updatedAt": 1792587723,
+   "updatedBy": "玉田 光太朗"
+  },
+  {
+   "callCount": 1,
+   "callLines": 1,
+   "songId": "961_flame",
+   "updatedAt": 1792587579,
+   "updatedBy": "玉田 光太朗"
+  },
+  {
+   "callCount": 11,
+   "callLines": 11,
+   "songId": "765as_自転車",
+   "updatedAt": 1792468573,
+   "updatedBy": "玉田 光太朗"
+  },
+  {
+   "callCount": 26,
+   "callLines": 26,
+   "songId": "765as_いっぱいいっぱい",
+   "updatedAt": 1792417314,
+   "updatedBy": "玉田 光太朗"
+  },
+  {
+   "callCount": 22,
+   "callLines": 17,
+   "songId": "cg_naked_romance",
+   "updatedAt": 1792278884,
+   "updatedBy": "よ〜だ"
+  },
+  {
+   "callCount": 2,
+   "callLines": 1,
+   "songId": "ml_princess_be_ambitious",
+   "updatedAt": 1792068404,
+   "updatedBy": "まの"
+  },
+  {
+   "callCount": 24,
+   "callLines": 18,
+   "songId": "sc_super_duper_dreamer",
+   "updatedAt": 1791743267,
+   "updatedBy": "匿名"
+  },
+  {
+   "callCount": 13,
+   "callLines": 13,
+   "songId": "765as_brave_star",
+   "updatedAt": 1791292285,
+   "updatedBy": "万丈"
+  },
+  {
+   "callCount": 27,
+   "callLines": 26,
+   "songId": "cg_wish_you_happiness",
+   "updatedAt": 1791250582,
+   "updatedBy": "万丈"
+  },
+  {
+   "callCount": 25,
+   "callLines": 25,
+   "songId": "cg_満願成就巫女の神頼み",
+   "updatedAt": 1791034852,
+   "updatedBy": "万丈"
+  },
+  {
+   "callCount": 28,
+   "callLines": 21,
+   "songId": "cg_orange_sapphire",
+   "updatedAt": 1791034341,
+   "updatedBy": "万丈"
+  },
+  {
+   "callCount": 26,
+   "callLines": 20,
+   "songId": "cg_beyond_the_starlight",
+   "updatedAt": 1791033341,
+   "updatedBy": "万丈"
+  },
+  {
+   "callCount": 8,
+   "callLines": 8,
+   "songId": "sc_prisism",
+   "updatedAt": 1791033025,
+   "updatedBy": "万丈"
+  },
+  {
+   "callCount": 21,
+   "callLines": 21,
+   "songId": "gakuen_supremacy",
+   "updatedAt": 1791032901,
+   "updatedBy": "万丈"
+  },
+  {
+   "callCount": 34,
+   "callLines": 17,
+   "songId": "765as_私はアイドル",
+   "updatedAt": 1791032443,
+   "updatedBy": "万丈"
+  },
+  {
+   "callCount": 26,
    "callLines": 19,
+   "songId": "sc_進路は超銀河",
+   "updatedAt": 1791032031,
+   "updatedBy": "万丈"
+  },
+  {
+   "callCount": 29,
+   "callLines": 29,
+   "songId": "sc_迅雷鉄火",
+   "updatedAt": 1790962199,
+   "updatedBy": "y***"
+  },
+  {
+   "callCount": 2,
+   "callLines": 2,
+   "songId": "sc_虹の行方",
+   "updatedAt": 1790961547,
+   "updatedBy": "y***"
+  },
+  {
+   "callCount": 4,
+   "callLines": 4,
+   "songId": "cg_home_sweet_home",
+   "updatedAt": 1790777731,
+   "updatedBy": "よ〜だ"
+  },
+  {
+   "callCount": 17,
+   "callLines": 14,
+   "songId": "sc_live_live_live",
+   "updatedAt": 1790342548,
+   "updatedBy": "万丈"
+  },
+  {
+   "callCount": 21,
+   "callLines": 19,
+   "songId": "sc_乱舞る",
+   "updatedAt": 1790342361,
+   "updatedBy": "万丈"
+  },
+  {
+   "callCount": 7,
+   "callLines": 7,
+   "songId": "ml_raise_the_flag",
+   "updatedAt": 1790342020,
+   "updatedBy": "万丈"
+  },
+  {
+   "callCount": 40,
+   "callLines": 30,
+   "songId": "sc_カウントダウンラブ",
+   "updatedAt": 1790007752,
+   "updatedBy": "ああ ああ"
+  },
+  {
+   "callCount": 2,
+   "callLines": 2,
+   "songId": "sc_koikyun",
+   "updatedAt": 1790007049,
+   "updatedBy": "ああ ああ"
+  },
+  {
+   "callCount": 1,
+   "callLines": 1,
+   "songId": "sc_fly_and_fly",
+   "updatedAt": 1790006921,
+   "updatedBy": "ああ ああ"
+  },
+  {
+   "callCount": 4,
+   "callLines": 4,
+   "songId": "sc_monochromatic",
+   "updatedAt": 1790006844,
+   "updatedBy": "ああ ああ"
+  },
+  {
+   "callCount": 5,
+   "callLines": 5,
+   "songId": "ml_素敵なキセキ",
+   "updatedAt": 1789942078,
+   "updatedBy": "まの"
+  },
+  {
+   "callCount": 32,
+   "callLines": 26,
+   "songId": "sc_cyber_parkour",
+   "updatedAt": 1789088549,
+   "updatedBy": "真瀬"
+  },
+  {
+   "callCount": 15,
+   "callLines": 15,
+   "songId": "cg_炎の華",
+   "updatedAt": 1788876171,
+   "updatedBy": "万丈"
+  },
+  {
+   "callCount": 4,
+   "callLines": 6,
+   "songId": "ml_星屑のシンフォニア",
+   "updatedAt": 1788875940,
+   "updatedBy": "万丈"
+  },
+  {
+   "callCount": 44,
+   "callLines": 37,
+   "songId": "cg_snowlove",
+   "updatedAt": 1788875599,
+   "updatedBy": "万丈"
+  },
+  {
+   "callCount": 5,
+   "callLines": 5,
+   "songId": "765as_top",
+   "updatedAt": 1788872237,
+   "updatedBy": "万丈"
+  },
+  {
+   "callCount": 10,
+   "callLines": 10,
+   "songId": "sidem_セブンデイズアルペジオ",
+   "updatedAt": 1788867889,
+   "updatedBy": "万丈"
+  },
+  {
+   "callCount": 3,
+   "callLines": 3,
+   "songId": "cg_2nd_side",
+   "updatedAt": 1788867769,
+   "updatedBy": "万丈"
+  },
+  {
+   "callCount": 2,
+   "callLines": 2,
+   "songId": "cg_生存本能ヴァルキュリア",
+   "updatedAt": 1788867722,
+   "updatedBy": "万丈"
+  },
+  {
+   "callCount": 3,
+   "callLines": 3,
+   "songId": "cg_星環世界",
+   "updatedAt": 1788867663,
+   "updatedBy": "万丈"
+  },
+  {
+   "callCount": 10,
+   "callLines": 10,
+   "songId": "cg_きみにいっぱい",
+   "updatedAt": 1788861827,
+   "updatedBy": "万丈"
+  },
+  {
+   "callCount": 22,
+   "callLines": 22,
+   "songId": "sc_queen_of_the_pirates",
+   "updatedAt": 1788853897,
+   "updatedBy": "真瀬"
+  },
+  {
+   "callCount": 27,
+   "callLines": 21,
+   "songId": "sidem_joyful_heart_maker",
+   "updatedAt": 1788853091,
+   "updatedBy": "真瀬"
+  },
+  {
+   "callCount": 31,
+   "callLines": 23,
+   "songId": "cg_パリラ",
+   "updatedAt": 1788835730,
+   "updatedBy": "万丈"
+  },
+  {
+   "callCount": 1,
+   "callLines": 1,
+   "songId": "sc_バベルシティグレイス",
+   "updatedAt": 1788834916,
+   "updatedBy": "万丈"
+  },
+  {
+   "callCount": 10,
+   "callLines": 10,
+   "songId": "sidem_baile_apasionado",
+   "updatedAt": 1788834877,
+   "updatedBy": "万丈"
+  },
+  {
+   "callCount": 37,
+   "callLines": 37,
+   "songId": "sidem_brand_new_field",
+   "updatedAt": 1788829101,
+   "updatedBy": "万丈"
+  },
+  {
+   "callCount": 14,
+   "callLines": 14,
+   "songId": "sidem_stay_tuned_orbit",
+   "updatedAt": 1788828423,
+   "updatedBy": "万丈"
+  },
+  {
+   "callCount": 16,
+   "callLines": 10,
+   "songId": "cg_evil_live",
+   "updatedAt": 1788788630,
+   "updatedBy": "万丈"
+  },
+  {
+   "callCount": 3,
+   "callLines": 2,
+   "songId": "sc_imitation_ghost",
+   "updatedAt": 1788788315,
+   "updatedBy": "万丈"
+  },
+  {
+   "callCount": 6,
+   "callLines": 6,
+   "songId": "765as_ダンスダンスダンス",
+   "updatedAt": 1788788154,
+   "updatedBy": "万丈"
+  },
+  {
+   "callCount": 18,
+   "callLines": 15,
+   "songId": "cg_go_just_go",
+   "updatedAt": 1788788010,
+   "updatedBy": "万丈"
+  },
+  {
+   "callCount": 8,
+   "callLines": 8,
+   "songId": "sidem_vsbelievers",
+   "updatedAt": 1788787344,
+   "updatedBy": "万丈"
+  },
+  {
+   "callCount": 3,
+   "callLines": 3,
+   "songId": "ml_marionetteは眠らない",
+   "updatedAt": 1788703570,
+   "updatedBy": "万丈"
+  },
+  {
+   "callCount": 11,
+   "callLines": 10,
+   "songId": "sidem_multiple_entertainment_show",
+   "updatedAt": 1788703501,
+   "updatedBy": "万丈"
+  },
+  {
+   "callCount": 44,
+   "callLines": 37,
+   "songId": "sidem_劇星戦隊ドラスターズ",
+   "updatedAt": 1788702365,
+   "updatedBy": "万丈"
+  },
+  {
+   "callCount": 11,
+   "callLines": 13,
+   "songId": "sidem_drive_a_live",
+   "updatedAt": 1788701634,
+   "updatedBy": "万丈"
+  },
+  {
+   "callCount": 8,
+   "callLines": 8,
+   "songId": "sc_timeless_shooting_star",
+   "updatedAt": 1788701347,
+   "updatedBy": "万丈"
+  },
+  {
+   "callCount": 27,
+   "callLines": 27,
+   "songId": "765as_idolheart",
+   "updatedAt": 1788687709,
+   "updatedBy": "万丈"
+  },
+  {
+   "callCount": 7,
+   "callLines": 7,
+   "songId": "765as_i_want",
+   "updatedAt": 1788674447,
+   "updatedBy": "万丈"
+  },
+  {
+   "callCount": 28,
+   "callLines": 18,
    "songId": "sidem_愛笑華",
    "updatedAt": 1788657327,
    "updatedBy": "万丈"
@@ -289,8 +985,8 @@
    "updatedBy": "万丈"
   },
   {
-   "callCount": 6,
-   "callLines": 6,
+   "callCount": 3,
+   "callLines": 3,
    "songId": "sidem_リトルマイシューズ",
    "updatedAt": 1788611490,
    "updatedBy": "万丈"
@@ -324,24 +1020,10 @@
    "updatedBy": "万丈"
   },
   {
-   "callCount": 17,
-   "callLines": 15,
-   "songId": "sidem_ray_of_light",
-   "updatedAt": 1788610941,
-   "updatedBy": "万丈"
-  },
-  {
    "callCount": 22,
    "callLines": 22,
    "songId": "sidem_victory_believer",
    "updatedAt": 1788609652,
-   "updatedBy": "万丈"
-  },
-  {
-   "callCount": 14,
-   "callLines": 14,
-   "songId": "sidem_夢色voyager",
-   "updatedAt": 1788609412,
    "updatedBy": "万丈"
   },
   {
@@ -352,13 +1034,6 @@
    "updatedBy": "万丈"
   },
   {
-   "callCount": 14,
-   "callLines": 9,
-   "songId": "sidem_study_equal_magic",
-   "updatedAt": 1788608774,
-   "updatedBy": "万丈"
-  },
-  {
    "callCount": 20,
    "callLines": 15,
    "songId": "sidem_starlight_celebrate",
@@ -366,8 +1041,8 @@
    "updatedBy": "万丈"
   },
   {
-   "callCount": 39,
-   "callLines": 34,
+   "callCount": 6,
+   "callLines": 6,
    "songId": "sidem_moon_nightのせいにして",
    "updatedAt": 1788607921,
    "updatedBy": "万丈"
@@ -380,52 +1055,17 @@
    "updatedBy": "万丈"
   },
   {
-   "callCount": 39,
-   "callLines": 37,
+   "callCount": 11,
+   "callLines": 13,
    "songId": "sidem_beyond_the_dream",
    "updatedAt": 1788606843,
    "updatedBy": "万丈"
   },
   {
-   "callCount": 50,
-   "callLines": 50,
-   "songId": "ml_my_evolution",
-   "updatedAt": 1788605817,
-   "updatedBy": "万丈"
-  },
-  {
-   "callCount": 42,
-   "callLines": 32,
-   "songId": "sidem_笑顔の祭りにゃ福来る",
-   "updatedAt": 1788604249,
-   "updatedBy": "万丈"
-  },
-  {
-   "callCount": 10,
-   "callLines": 10,
-   "songId": "765as_i_want",
-   "updatedAt": 1788593076,
-   "updatedBy": "万丈"
-  },
-  {
-   "callCount": 5,
-   "callLines": 5,
+   "callCount": 1,
+   "callLines": 1,
    "songId": "cg_イリュージョニスタ",
    "updatedAt": 1788524852,
-   "updatedBy": "万丈"
-  },
-  {
-   "callCount": 36,
-   "callLines": 30,
-   "songId": "cg_yes_party_time",
-   "updatedAt": 1788521856,
-   "updatedBy": "万丈"
-  },
-  {
-   "callCount": 16,
-   "callLines": 16,
-   "songId": "cg_unlock_starbeat",
-   "updatedAt": 1788520829,
    "updatedBy": "万丈"
   },
   {
@@ -436,18 +1076,11 @@
    "updatedBy": "万丈"
   },
   {
-   "callCount": 26,
-   "callLines": 26,
+   "callCount": 3,
+   "callLines": 3,
    "songId": "765as_アマテラス",
    "updatedAt": 1788520204,
    "updatedBy": "万丈"
-  },
-  {
-   "callCount": 62,
-   "callLines": 43,
-   "songId": "765as_the_idolmster",
-   "updatedAt": 1788505691,
-   "updatedBy": "匿名"
   },
   {
    "callCount": 1,
@@ -457,113 +1090,89 @@
    "updatedBy": "匿名"
   },
   {
-   "callCount": 5,
-   "callLines": 6,
+   "callCount": 1,
+   "callLines": 1,
    "songId": "cg_お願いシンデレラ",
    "updatedAt": 1788423020,
    "updatedBy": "匿名"
   }
  ],
  "taggedWithoutCalls": [
+  "gakuen_campus_mode",
+  "gakuen_yellow_big_bang",
+  "ml_my_evolution",
+  "gakuen_キミとセミブルー",
+  "gakuen_世界一可愛い私",
+  "cg_あんずのうた",
   "ml_born_on_dream_hanabinight",
-  "ml_チョー元気showアイドルchng",
-  "sc_太陽キッス",
-  "sc_進路は超銀河",
-  "765as_乙女よ大志を抱け",
-  "765as_紅白応援v_ビクトリー",
-  "961_realize",
-  "cg_wish_you_happiness",
-  "cg_絶対特権主張しますっ",
+  "cg_otahen_アンセム",
+  "cg_romantic_now",
+  "cg_アタシポンコツアンドロイド",
   "ml_brand_new_theater",
   "ml_flyers",
-  "ml_rat_a_tat",
-  "ml_sparkers",
-  "ml_thank_you",
-  "ml_ランニングハイッ",
-  "ml_推しってほんと",
   "ml_春風満帆スターティング",
-  "ml_紙心ペン心_-_shishinpenshin_-",
-  "sc_migratory_echoes",
-  "sc_prisism",
-  "sc_timeless_shooting_star",
-  "sc_とある英雄たちの物語",
   "sc_五ツ座流星群",
-  "sc_快盗vを見逃すな",
-  "sc_迅雷鉄火",
-  "sidem_drive_a_live",
-  "765as_change",
-  "765as_go_my_way",
-  "765as_ready",
-  "765as_top",
-  "765as_キラメキラリ",
-  "765as_夏のbang",
-  "765as_自分restrt",
-  "cg_beyond_the_starlight",
   "cg_goin",
-  "cg_great_journey",
-  "cg_orange_sapphire",
-  "cg_starry-go-round",
-  "cg_tokimekiエスカレート",
-  "cg_あんずのうた",
-  "cg_メルヘンデビュー",
-  "cg_凸凹スピードスター",
-  "cg_満願成就巫女の神頼み",
-  "cg_無重力シャトル",
+  "cg_lets_go_happy",
+  "cg_あんきら狂騒曲",
   "cg_純情midnight伝説",
-  "ml_7days_a_week",
-  "ml_bonnes_bonnes_vacances",
-  "ml_cheer_up_hearts_up",
+  "gakuen_fighting_my_way",
+  "gakuen_ふわふわ",
+  "gakuen_初",
   "ml_crossing",
-  "ml_eternal_harmony",
   "ml_union",
-  "ml_アフタースクールパーリータイム",
-  "ml_ジャングルパーティー",
-  "ml_ビッグバンズバリボー",
-  "ml_ピコピコiiko_インベーダー",
-  "ml_絶対的performer",
-  "ml_花ざかりweekend",
   "ml_頂上決戦ヴィクトリー",
-  "sc_another_rampage",
-  "sc_burn_burn",
-  "sc_cmon_join_us",
-  "sc_koikyun",
-  "sc_live_live_live",
-  "sc_snow_flakes_memories",
-  "sc_spread_the_wings_-19_colors-",
-  "sc_sweetstep",
-  "sc_ハナサカサイサイ",
-  "sc_ハナマルバッジ",
-  "sc_ビーチブレイバー",
-  "sc_乱舞る",
+  "sc_いつかのキミへ",
   "sc_拝啓タイムカプセル",
+  "sidem_crown_us_king",
   "sidem_dance_in_the_school",
-  "sidem_from_teacher_to_future",
   "sidem_jokerオールマイティ",
-  "sidem_joyful_heart_maker",
+  "sidem_ray_of_light",
+  "sidem_remain_viable",
+  "sidem_study_equal_magic",
   "sidem_supreme_stars_",
   "sidem_いとをかし一彩合彩",
-  "sidem_もふデビうぉんてっど",
   "sidem_スマイルエンゲージ",
-  "sidem_劇星戦隊ドラスターズ",
   "sidem_来来美食",
-  "sidem_縁会entertainments",
-  "765as_brave_star",
-  "765as_halftone",
-  "765as_idolheart",
   "765as_msterpiece",
-  "765as_readychange_special_edition",
   "765as_relations",
-  "765as_session",
-  "765as_yes",
-  "765as_アイ_need_youfor_wonderful_story",
   "765as_オーバーマスター",
-  "765as_ザライブ革命でshow",
-  "765as_ジェミー",
-  "765as_チェリー",
-  "765as_ラムネ色_青春",
-  "765as_待ち受けプリンス",
-  "765as_私はアイドル",
-  "765as_私はアイドル_2",
-  "765as_自転車"
+  "765as_マジで",
+  "876_no8",
+  "876_あっちこっちプリンセス",
+  "cg_dynamite_fever_megamix",
+  "cg_mgic",
+  "cg_nornotes_of_revolution革命についての覚書",
+  "cg_o-ku-ri-mo-no_sunday",
+  "cg_were_the_friends",
+  "cg_きゅんきゅんまっくす",
+  "cg_ステップ",
+  "cg_ニャンとスペクタクル",
+  "cg_メルヘンメタモルフォーゼ",
+  "gakuen_clumsy_trick",
+  "gakuen_endless_dance",
+  "gakuen_the_cute",
+  "ml_bestest",
+  "ml_hug_a_nice_day",
+  "ml_サンリズムオーケストラ",
+  "ml_咲くは浮世の君花火",
+  "sc_the_last_pride",
+  "sc_無自覚アプリオリ",
+  "sidem_fine_day_find_way",
+  "sidem_glorious_rod",
+  "sidem_growing_smiles",
+  "sidem_happyhappyミーティング",
+  "sidem_pride_star",
+  "sidem_sash_of_smile",
+  "sidem_take_a_stump",
+  "sidem_うぇるかむはぴきらパーク",
+  "sidem_もっふいんざぼっくす",
+  "sidem_オレたちの最強伝説一世一代破羅駄威棲",
+  "sidem_勇敢なるキミへ",
+  "sidem_和風堂々wanderful_nippon",
+  "sidem_喝彩花鳥風月",
+  "sidem_夏時間グラフィティ",
+  "sidem_夢色voyager",
+  "sidem_笑顔の祭りにゃ福来る"
  ]
 }
