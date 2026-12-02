@@ -167,6 +167,8 @@ async function shell(env: Env, page: Page, status: number, ogType: "article" | "
     .on('meta[name="twitter:title"]', set("content", head.title))
     .on('meta[name="twitter:description"]', set("content", head.description))
     .on("[data-note-root]", { element: (e) => void e.setInnerContent(page.main, { html: true }) });
+  // ノートのページだけは、サイトの紙とチケットの質感から離れた静かな地 (notes.css の body[data-page="notes"])。
+  rw = rw.on("body", set("data-page", "notes"));
   if (page.theme) rw = rw.on("body", set("data-theme", page.theme));
   if (head.jsonLd) {
     const json = JSON.stringify(head.jsonLd).replace(/</g, "\\u003c");

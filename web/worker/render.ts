@@ -192,15 +192,18 @@ function coverArt(n: NoteItem, size: "list" | "hero"): string {
   return `<span class="note-cover note-cover--${size}" data-count="${tiles.length}"${themeAttr(themeKey)} aria-hidden="true"><span class="note-cover__grid">${cells}</span>${band}</span>`;
 }
 
-/** 札のタグ (種類・ブランド・公演)。 */
-function tags(n: NoteItem, withShow: boolean): string {
-  const items = [
-    `<span class="badge badge--lead">${esc(KIND_LABEL[n.kind] ?? "ノート")}</span>`,
-    n.cover?.brand ? `<span class="badge badge--themed"${themeAttr(n.cover.themeKey)}>${esc(n.cover.brand)}</span>` : "",
-    withShow && n.show ? `<span class="badge">${esc(n.show.title)}</span>` : "",
-  ].filter(Boolean);
-  return `<span class="note-tags">${items.join("")}</span>`;
+/** 一覧の種類・ブランド。札にせず小さな文字で。 */
+function quietMeta(n: NoteItem): string {
+  const words = [KIND_LABEL[n.kind] ?? "ノート", n.cover?.brand].filter((w): w is string => Boolean(w));
+  return `<span class="note-item__meta">${words.map(esc).join(" · ")}</span>`;
 }
+
+/** 記事の終わりのタグ。札にせず、小さな文字の # の並び。 */
+function quietTags(n: NoteItem): string {
+  const words = [KIND_LABEL[n.kind] ?? "ノート", n.cover?.brand, n.show?.title].filter((w): w is string => Boolean(w));
+  return `<p class="note-hashtags">${words.map((w) => `<span>#${esc(w)}</span>`).join("")}</p>`;
+}
+
 
 /** 書いた人・いつ・いいね (一覧の下段)。 */
 function byline(n: NoteItem, now: Date): string {
@@ -211,10 +214,7 @@ function byline(n: NoteItem, now: Date): string {
 
 /** 一覧の 1 件。絵 → 題 → タグ → 書いた人 (Pokenote の一覧と同じ並び)。 */
 function listItem(n: NoteItem, now: Date): string {
-  return `<li><a class="note-item card" href="/notes/${esc(n.id)}/">${coverArt(n, "list")}<span class="note-item__body"><span class="note-item__title u-underline-hover">${esc(n.title)}</span>${tags(
-    n,
-    true
-  )}${byline(n, now)}</span></a></li>`;
+  return `<li><a class="note-item card" href="/notes/${esc(n.id)}/">${coverArt(n, "list")}<span class="note-item__body"><span class="note-item__title u-underline-hover">${esc(n.title)}</span>${quietMeta(n)}${byline(n, now)}</span></a></li>`;
 }
 
 function rows(notes: NoteItem[], now: Date): string {
@@ -304,18 +304,15 @@ export function notePage(r: RenderedNote, siteOrigin: string, now = new Date(), 
   )}</span><span class="note-byline__sub"><time datetime="${esc(isoDate(n.publishedAt))}">${esc(dateLabel(n.publishedAt, now))}</time> · ${readMinutes(n.charCount)}分で読めます</span></span>`;
   const by = wp ? `<a class="note-byline" href="${esc(wp)}">${author}</a>` : `<div class="note-byline">${author}</div>`;
 
-  // 公演の記録から書いたノートは、本文の前にその公演のチケット (押すと公演ページ)。半券に曲数。
+  // 公演の記録から書いたノートは、本文の前にその公演への静かな 1 枚 (押すと公演ページ)。
   const ticket =
     show && showHref
-      ? `<div class="ticket-wrap note-show"><a class="ticket${show.songCount ? "" : " ticket--plain"}"${themeAttr(show.themeKey)} href="${esc(
-          showHref
-        )}"><span class="ticket__main"><span class="ticket__label"><span class="penlight" aria-hidden="true"></span><span>この公演のレポ</span></span><span class="ticket__title">${esc(showName(show))}</span><span class="ticket__meta">${
-          sd ? `<span class="num">${esc(sd.short)} (${sd.bottom})</span>` : ""
-        }${sd && show.venue ? " · " : ""}${show.venue ? esc(show.venue) : ""}</span></span>${
-          show.songCount
-            ? `<span class="ticket__stub"><span class="ticket__unit">全</span><b class="num num--countdown">${show.songCount}</b><span class="ticket__unit">曲</span></span>`
-            : ""
-        }</a></div>`
+      ? `<a class="note-showref" href="${esc(showHref)}"><span class="note-showref__label">この公演のレポ</span><span class="note-showref__title">${esc(
+          showName(show)
+        )}</span><span class="note-showref__meta">${[sd ? `${sd.short} (${sd.bottom})` : "", show.venue ?? "", show.songCount ? `全${show.songCount}曲` : ""]
+          .filter(Boolean)
+          .map(esc)
+          .join(" · ")}</span></a>`
       : "";
 
   const { html, toc } = withToc(resolveRefs(r.html, links));
@@ -329,13 +326,7 @@ export function notePage(r: RenderedNote, siteOrigin: string, now = new Date(), 
       )}</span><span class="entry-card__preview">このプロデューサーのノートを読む</span></span><span class="chevron" aria-hidden="true">›</span></a>`
     : "";
 
-  const main = `<article class="note">${crumbs([{ name: "ホーム", path: "/" }, { name: "ノート", path: "/notes/" }, { name: KIND_LABEL[n.kind] ?? "ノート" }])}${coverArt(
-    n,
-    "hero"
-  )}<header class="note-head"><h1 class="note__title">${esc(n.title)}</h1>${likes(n.likeCount, "note-head__likes")}${tags(n, false)}${by}</header>${ticket}<div class="article-page__main${toc ? " article-page__main--toc" : ""}">${toc}<div class="note-body article-page__body">${html}</div></div>${tags(
-    n,
-    true
-  )}${bar}${writer}<a class="note-more" href="/notes/"><span class="u-underline-hover">ノートの一覧へ</span><span class="chevron" aria-hidden="true">›</span></a></article>`;
+  const main = `<article class="note">${crumbs([{ name: "ホーム", path: "/" }, { name: "ノート", path: "/notes/" }, { name: KIND_LABEL[n.kind] ?? "ノート" }])}<header class="note-head"><p class="note-head__kind">${esc(KIND_LABEL[n.kind] ?? "ノート")}</p><h1 class="note__title">${esc(n.title)}</h1>${by}</header>${ticket}<div class="article-page__main${toc ? " article-page__main--toc" : ""}">${toc}<div class="note-body article-page__body">${html}</div></div>${quietTags(n)}${bar}${writer}<a class="note-more" href="/notes/"><span class="u-underline-hover">ノートの一覧へ</span><span class="chevron" aria-hidden="true">›</span></a></article>`;
   const description = (n.preview ?? "").slice(0, 120) || `${n.author.name}さんのノート`;
   return {
     head: {
