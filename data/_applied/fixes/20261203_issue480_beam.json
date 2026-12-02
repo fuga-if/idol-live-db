@@ -1,0 +1,12 @@
+{
+ "title": "#480 BEAM の初出日",
+ "source": "iTunes lookup 6818007053 (releaseDate 2026-10-30)。これより早い初出 (ゲーム・ライブ) の出典は見つからなかった",
+ "fixes": [
+  {
+   "table": "songs",
+   "id": "sc_beam",
+   "fields": {"release_date": "2026-10-30"},
+   "note": "配信開始日と同日。先行披露の出典が見つからないため投稿どおり"
+  }
+ ]
+}
