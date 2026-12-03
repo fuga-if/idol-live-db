@@ -153,9 +153,11 @@ struct MyPageView: View {
 
     // 型チェック負荷分散: List + chrome を decoratedList に切り出し、alert/sheet 群は body 側に。
     private var decoratedList: some View {
+        // 区画ごとに型を消す。List の中身の型が深すぎると、実機 (スタックが小さい) で型を引くときに
+        // スタックが溢れて落ちる (2026-12-03、自分の画面を足して開いた瞬間に SIGSEGV)。
         List {
-            upperSections
-            lowerSections
+            AnyView(upperSections)
+            AnyView(lowerSections)
         }
         .listStyle(.insetGrouped)
         .imasForm()
@@ -338,8 +340,8 @@ struct MyPageView: View {
     @ViewBuilder
     private var accountSection: some View {
         if AuthService.shared.isSignedIn {
-            profileSection
-            oshiSection
+            AnyView(profileSection)
+            AnyView(oshiSection)
             ImasListSection("アカウント") {
                 writerHandleRow
                 if let email = AuthService.shared.userEmail {
