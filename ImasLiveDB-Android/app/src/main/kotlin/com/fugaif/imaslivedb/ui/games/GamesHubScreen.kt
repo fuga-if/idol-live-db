@@ -1,5 +1,6 @@
 package com.fugaif.imaslivedb.ui.games
 
+import com.fugaif.imaslivedb.ui.settings.BackOrMeButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -128,14 +129,7 @@ fun GamesHubScreen(
         topBar = {
             TopAppBar(
                 title = { Text("クイズ・ゲーム", fontWeight = FontWeight.Bold) },
-                navigationIcon = {
-                    // サイドバーの根として開いたときは戻る先が無いので出さない。
-                    onBack?.let { back ->
-                        IconButton(onClick = back) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "戻る")
-                        }
-                    }
-                }
+                navigationIcon = { BackOrMeButton(onBack) }
             )
         }
     ) { padding ->

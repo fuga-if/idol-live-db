@@ -36,6 +36,15 @@ import androidx.navigation.NavType
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import com.fugaif.imaslivedb.ui.designsystem.ImasSideMenu
+import com.fugaif.imaslivedb.ui.designsystem.ImasSideMenuEdgeStrip
+import com.fugaif.imaslivedb.ui.designsystem.ImasFullScreenDialog
+import com.fugaif.imaslivedb.ui.settings.HelpScreen
+import com.fugaif.imaslivedb.ui.settings.SettingsScope
+import com.fugaif.imaslivedb.ui.settings.SideMenuContent
+import com.fugaif.imaslivedb.ui.settings.SideMenuController
+import com.fugaif.imaslivedb.ui.settings.SideMenuDestination
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.fugaif.imaslivedb.ui.components.NowPlayingBar
@@ -283,6 +292,35 @@ fun AppNavigation() {
         }
     }
 
+    // 横メニューから開く画面。P名刺・名刺入れはプロデュースのタブに積む (チャットの「画面を開く」と同じ)。
+    // 自分・設定・使い方はタブの上に全画面で重ねる (iOS はシート)。
+    val menuDest = SideMenuController.destination
+    var menuOverlay by remember { mutableStateOf<SideMenuDestination?>(null) }
+    val openInProduce: (String) -> Unit = { route ->
+        current = AppDestination.PRODUCE
+        val nav = navControllers.getValue(AppDestination.PRODUCE)
+        nav.navigate(route) { launchSingleTop = true }
+    }
+    LaunchedEffect(menuDest) {
+        val dest = menuDest ?: return@LaunchedEffect
+        SideMenuController.destination = null
+        when (dest) {
+            SideMenuDestination.PRODUCER_CARD, SideMenuDestination.CARD_CASE -> {
+                current = AppDestination.PRODUCE
+                val nav = navControllers.getValue(AppDestination.PRODUCE)
+                nav.currentBackStackEntryFlow.first()
+                nav.navigate(if (dest == SideMenuDestination.PRODUCER_CARD) NavRoutes.ProducerCard.route else NavRoutes.CardCase.route) {
+                    launchSingleTop = true
+                }
+            }
+            else -> menuOverlay = dest
+        }
+    }
+    // タブのルートにいるときだけ、左端から右へ払って横メニューを開ける。
+    val currentEntry by navControllers.getValue(current).currentBackStackEntryAsState()
+    val atTabRoot = currentEntry != null && navControllers.getValue(current).previousBackStackEntry == null
+
+    Box(Modifier.fillMaxSize()) {
     Row {
         if (wide) {
             AppSidebar(
@@ -335,6 +373,27 @@ fun AppNavigation() {
                         modifier = Modifier.align(Alignment.BottomCenter)
                     )
                 }
+            }
+        }
+    }
+    if (atTabRoot && !BottomBarVisibility.isHidden) {
+        ImasSideMenuEdgeStrip(open = SideMenuController::open, modifier = Modifier.align(Alignment.CenterStart))
+    }
+    ImasSideMenu(isOpen = SideMenuController.isOpen, onClose = { SideMenuController.isOpen = false }) {
+        SideMenuContent()
+    }
+    }
+    menuOverlay?.let { dest ->
+        val close = { menuOverlay = null }
+        ImasFullScreenDialog(onDismissRequest = close) {
+            when (dest) {
+                SideMenuDestination.HELP -> HelpScreen(onBack = close)
+                else -> SettingsScreen(
+                    onBack = close,
+                    scope = if (dest == SideMenuDestination.SETTINGS) SettingsScope.SETTINGS else SettingsScope.ME,
+                    onOpenIdol = { close(); openInProduce(NavRoutes.IdolDetail.createRoute(it)) },
+                    onOpenProducerCard = { close(); openInProduce(NavRoutes.ProducerCard.route) }
+                )
             }
         }
     }

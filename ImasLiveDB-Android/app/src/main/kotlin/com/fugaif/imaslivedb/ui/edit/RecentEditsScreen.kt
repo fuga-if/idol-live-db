@@ -1,5 +1,6 @@
 package com.fugaif.imaslivedb.ui.edit
 
+import com.fugaif.imaslivedb.ui.settings.BackOrMeButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -140,12 +141,7 @@ fun RecentEditsScreen(onBack: (() -> Unit)?, viewModel: RecentEditsViewModel = v
             Column {
                 TopAppBar(
                     title = { Text(if (tab == 1) "自分の編集" else "最近の編集") },
-                    navigationIcon = {
-                        // サイドバーの根として開いたときは戻る先が無いので出さない。
-                        onBack?.let { back ->
-                            IconButton(onClick = back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "戻る") }
-                        }
-                    }
+                    navigationIcon = { BackOrMeButton(onBack) }
                 )
                 ImasSegmented(
                     labels = listOf("みんなの編集", "自分の編集"),

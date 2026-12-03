@@ -1,5 +1,6 @@
 package com.fugaif.imaslivedb.ui.polls
 
+import com.fugaif.imaslivedb.ui.settings.BackOrMeButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -96,12 +97,7 @@ fun PollsScreen(
         topBar = {
             TopAppBar(
                 title = { Text("投票・予想") },
-                navigationIcon = {
-                    // サイドバーの根として開いたときは戻る先が無いので出さない。
-                    onBack?.let { back ->
-                        IconButton(onClick = back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "戻る") }
-                    }
-                },
+                navigationIcon = { BackOrMeButton(onBack) },
                 actions = {
                     // 作成はログイン必須 (サーバが 401 を返す)。未ログインでは押せるボタンを出さない。
                     if (authState.isSignedIn) {

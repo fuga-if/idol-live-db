@@ -1,5 +1,6 @@
 package com.fugaif.imaslivedb.ui.songs
 
+import com.fugaif.imaslivedb.ui.settings.MeTopBarButton
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
 import androidx.compose.runtime.produceState
@@ -101,6 +102,7 @@ fun SongListScreen(
         topBar = {
             TopAppBar(
                 title = { Text("楽曲") },
+                navigationIcon = { MeTopBarButton() },
                 actions = {
                     // BAN 済みには導線自体を出さない。未ログインはゲートがログイン誘導へ回す。
                     if (canEditHere) {

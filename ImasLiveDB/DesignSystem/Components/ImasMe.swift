@@ -146,6 +146,7 @@ struct ImasSideMenu<Content: View>: View {
 
     @State private var drag: CGFloat = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         GeometryReader { geo in
@@ -153,7 +154,8 @@ struct ImasSideMenu<Content: View>: View {
             let shown = isOpen ? min(0, drag) : -width
             let progress = max(0, min(1, (width + shown) / width))
             ZStack(alignment: .leading) {
-                DS.board.opacity(0.45 * progress)
+                // 伏せの色は明暗どちらでも黒 (ダークの面の色で伏せると本体と見分けが付かない)。
+                Color.black.opacity((scheme == .dark ? 0.55 : 0.4) * progress)
                     .ignoresSafeArea()
                     .allowsHitTesting(isOpen)
                     .onTapGesture { close() }

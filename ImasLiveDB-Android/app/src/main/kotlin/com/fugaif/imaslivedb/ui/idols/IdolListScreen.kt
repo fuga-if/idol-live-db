@@ -1,5 +1,6 @@
 package com.fugaif.imaslivedb.ui.idols
 
+import com.fugaif.imaslivedb.ui.settings.MeTopBarButton
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.Role
@@ -157,6 +158,7 @@ fun IdolListScreen(
         topBar = {
             TopAppBar(
                 title = { Text(if (tab == 0) "アイドル" else "ユニット", fontWeight = FontWeight.Bold) },
+                navigationIcon = { MeTopBarButton() },
                 actions = {
                     IconButton(onClick = {
                         if (tab == 0) {

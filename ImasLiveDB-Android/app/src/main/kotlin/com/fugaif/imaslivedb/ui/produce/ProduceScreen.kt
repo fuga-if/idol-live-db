@@ -1,5 +1,6 @@
 package com.fugaif.imaslivedb.ui.produce
 
+import com.fugaif.imaslivedb.ui.settings.MeTopBarButton
 import com.fugaif.imaslivedb.ui.articles.LocalArticleNavigator
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.runtime.remember
@@ -145,12 +146,8 @@ fun ProduceScreen(
         topBar = {
             TopAppBar(
                 title = { Text("プロデュース", fontWeight = FontWeight.Bold) },
-                actions = {
-                    // 自分 (担当・P名刺・アカウント・設定)。写真か頭文字の判子、サインインしていなければ人の記号。
-                    IconButton(onClick = onNavigateToSettings) {
-                        ImasMeAvatar(monogram = authState.avatarMonogram, imageUrl = authState.avatarUrl, size = 30.dp)
-                    }
-                }
+                // 左上は自分のアイコン (押すと横メニュー。担当・P名刺・アカウント・設定はそこから)。
+                navigationIcon = { MeTopBarButton() }
             )
         }
     ) { padding ->

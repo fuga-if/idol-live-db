@@ -1,5 +1,6 @@
 package com.fugaif.imaslivedb.ui.stats
 
+import com.fugaif.imaslivedb.ui.settings.BackOrMeButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -92,12 +93,7 @@ fun StatsScreen(onBack: (() -> Unit)? = null, onOpenRanking: (() -> Unit)? = nul
         topBar = {
             TopAppBar(
                 title = { Text("回収ダッシュボード") },
-                navigationIcon = {
-                    // サイドバーの根として開いたときは戻る先が無いので出さない。
-                    onBack?.let { back ->
-                        IconButton(onClick = back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "戻る") }
-                    }
-                }
+                navigationIcon = { BackOrMeButton(onBack) }
             )
         }
     ) { padding ->

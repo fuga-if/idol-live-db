@@ -132,6 +132,8 @@ private const val GITHUB_ISSUE_URL = "https://github.com/fuga-if/imas-live-priva
 @Composable
 fun SettingsScreen(
     onBack: (() -> Unit)? = null,
+    /** どこまで出すか (横メニューの頭は「自分」、いちばん下は「設定」)。iOS `MyPageView.Scope`。 */
+    scope: SettingsScope = SettingsScope.ALL,
     /** 担当の入場証を押したとき (アイドル詳細へ)。 */
     onOpenIdol: ((String) -> Unit)? = null,
     /** P名刺へ。 */
@@ -148,7 +150,7 @@ fun SettingsScreen(
         topBar = {
             TopAppBar(
                 // 「自分」の画面 (iOS MyPageView)。プロデュースの右上の自分のアイコン・ほかのタブの歯車から開く。
-                title = { Text("自分") },
+                title = { Text(if (scope == SettingsScope.SETTINGS) "設定" else "自分") },
                 navigationIcon = {
                     // スケジュール・プロデュースから push して開くので、戻る先があれば矢印を出す。
                     // 無いとジェスチャーの「戻る」を知らない人は抜けられない。
@@ -169,13 +171,15 @@ fun SettingsScreen(
                 // アプリヘッダ (アイコン + バージョン)。最初に目に入る位置で「何のアプリの、
                 // どのビルドか」が分かるようにしておく (不具合報告のときに聞き返さずに済む)。
                 // 自分 (プロフィール画像・表示名・@ID) と担当・P名刺 (プロデュースタブから移した)。
-                if (authState.isSignedIn) item { ProfileSection(accountViewModel) }
-                item { OshiSection(state.pickIdols, onOpenIdol, onOpenProducerCard) }
+                if (scope != SettingsScope.SETTINGS) {
+                    if (authState.isSignedIn) item { ProfileSection(accountViewModel) }
+                    item { OshiSection(state.pickIdols, onOpenIdol, onOpenProducerCard) }
+                }
 
-                item { AppHeader() }
+                if (scope != SettingsScope.ME) item { AppHeader() }
 
                 // アカウント (投票に必要)
-                item {
+                if (scope != SettingsScope.SETTINGS) item {
                     ImasListSection("アカウント") {
                         AccountSection(
                             onOpenVoterAttributes = { infoScreen = SettingsInfoScreen.VOTER_ATTRIBUTES },
@@ -183,15 +187,38 @@ fun SettingsScreen(
                         )
                     }
                 }
+                if (scope != SettingsScope.ME) settingsItems(
+                    state = state,
+                    viewModel = viewModel,
+                    context = context,
+                    openInfo = { infoScreen = it }
+                )
+            }
+        }
+    }
+    SettingsInfoDialogs(infoScreen, onDismiss = { infoScreen = null }, context = context)
+}
+
+/** 「自分」と「設定」の出し分け。 */
+enum class SettingsScope { ALL, ME, SETTINGS }
+
+private fun androidx.compose.foundation.lazy.LazyListScope.settingsItems(
+    state: SettingsUiState,
+    viewModel: SettingsViewModel,
+    context: android.content.Context,
+    openInfo: (SettingsInfoScreen) -> Unit
+) {
+    run {
+        run {
 
                 // Apple Music (フル再生のサインイン。曲の行の再生ボタンは未サインインだと試聴に落ちるので入口をここにも置く)
                 item { ImasListSection("Apple Music") { AppleMusicSettingsRow() } }
 
                 // Spotify (自分の Spotify アプリの Client ID で連携する)
-                item { ImasListSection("Spotify") { SpotifySettingsRow { infoScreen = SettingsInfoScreen.SPOTIFY } } }
+                item { ImasListSection("Spotify") { SpotifySettingsRow { openInfo(SettingsInfoScreen.SPOTIFY) } } }
 
                 // ChatGPT (利用者の ChatGPT プランで「文で探す」を動かす)
-                item { ImasListSection("ChatGPT") { ChatGptSettingsRow { infoScreen = SettingsInfoScreen.CHATGPT } } }
+                item { ImasListSection("ChatGPT") { ChatGptSettingsRow { openInfo(SettingsInfoScreen.CHATGPT) } } }
 
                 // フィルタ設定
                 item {
@@ -200,7 +227,7 @@ fun SettingsScreen(
                             title = "担当ブランド",
                             icon = Icons.Filled.RadioButtonChecked,
                             showsChevron = false
-                        ) { infoScreen = SettingsInfoScreen.BRAND_ROLES }
+                        ) { openInfo(SettingsInfoScreen.BRAND_ROLES) }
                         DefaultBrandPicker(
                             brands = state.brands,
                             selectedBrandId = state.defaultBrandId,
@@ -308,12 +335,12 @@ fun SettingsScreen(
                 // アプリ情報
                 item {
                     ImasListSection("アプリ情報") {
-                        ImasNavRow(title = "使い方") { infoScreen = SettingsInfoScreen.HELP }
-                        ImasNavRow(title = "お知らせ") { infoScreen = SettingsInfoScreen.INBOX }
-                        ImasNavRow(title = "プライバシーポリシー") { infoScreen = SettingsInfoScreen.PRIVACY }
-                        ImasNavRow(title = "利用規約") { infoScreen = SettingsInfoScreen.TERMS }
-                        ImasNavRow(title = "サポート") { infoScreen = SettingsInfoScreen.SUPPORT }
-                        ImasNavRow(title = "オープンソースライセンス") { infoScreen = SettingsInfoScreen.LICENSES }
+                        ImasNavRow(title = "使い方") { openInfo(SettingsInfoScreen.HELP) }
+                        ImasNavRow(title = "お知らせ") { openInfo(SettingsInfoScreen.INBOX) }
+                        ImasNavRow(title = "プライバシーポリシー") { openInfo(SettingsInfoScreen.PRIVACY) }
+                        ImasNavRow(title = "利用規約") { openInfo(SettingsInfoScreen.TERMS) }
+                        ImasNavRow(title = "サポート") { openInfo(SettingsInfoScreen.SUPPORT) }
+                        ImasNavRow(title = "オープンソースライセンス") { openInfo(SettingsInfoScreen.LICENSES) }
                         ImasNavRow(title = "開発をサポートする") {
                             context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://ko-fi.com/fugaapp")))
                         }
@@ -341,32 +368,34 @@ fun SettingsScreen(
         }
     }
 
+@Composable
+private fun SettingsInfoDialogs(infoScreen: SettingsInfoScreen?, onDismiss: () -> Unit, context: Context) {
     when (infoScreen) {
-        SettingsInfoScreen.HELP -> ImasFullScreenDialog(onDismissRequest = { infoScreen = null }) { HelpScreen(onBack = { infoScreen = null }) }
+        SettingsInfoScreen.HELP -> ImasFullScreenDialog(onDismissRequest = { onDismiss() }) { HelpScreen(onBack = { onDismiss() }) }
 
-        SettingsInfoScreen.INBOX -> ImasFullScreenDialog(onDismissRequest = { infoScreen = null }) { InboxScreen(onBack = { infoScreen = null }) }
+        SettingsInfoScreen.INBOX -> ImasFullScreenDialog(onDismissRequest = { onDismiss() }) { InboxScreen(onBack = { onDismiss() }) }
 
-        SettingsInfoScreen.SPOTIFY -> ImasFullScreenDialog(onDismissRequest = { infoScreen = null }) { SpotifySettingsScreen(onBack = { infoScreen = null }) }
+        SettingsInfoScreen.SPOTIFY -> ImasFullScreenDialog(onDismissRequest = { onDismiss() }) { SpotifySettingsScreen(onBack = { onDismiss() }) }
 
-        SettingsInfoScreen.CHATGPT -> ImasFullScreenDialog(onDismissRequest = { infoScreen = null }) { ChatGptSettingsScreen(onBack = { infoScreen = null }) }
+        SettingsInfoScreen.CHATGPT -> ImasFullScreenDialog(onDismissRequest = { onDismiss() }) { ChatGptSettingsScreen(onBack = { onDismiss() }) }
 
-        SettingsInfoScreen.BRAND_ROLES -> ImasFullScreenDialog(onDismissRequest = { infoScreen = null }) { BrandRoleSettingsScreen(onBack = { infoScreen = null }) }
-        SettingsInfoScreen.VOTER_ATTRIBUTES -> ImasFullScreenDialog(onDismissRequest = { infoScreen = null }) { VoterAttributesSettingsScreen(onBack = { infoScreen = null }) }
+        SettingsInfoScreen.BRAND_ROLES -> ImasFullScreenDialog(onDismissRequest = { onDismiss() }) { BrandRoleSettingsScreen(onBack = { onDismiss() }) }
+        SettingsInfoScreen.VOTER_ATTRIBUTES -> ImasFullScreenDialog(onDismissRequest = { onDismiss() }) { VoterAttributesSettingsScreen(onBack = { onDismiss() }) }
 
-        SettingsInfoScreen.PRIVACY -> ImasFullScreenDialog(onDismissRequest = { infoScreen = null }) { PrivacyPolicyScreen(onBack = { infoScreen = null }) }
+        SettingsInfoScreen.PRIVACY -> ImasFullScreenDialog(onDismissRequest = { onDismiss() }) { PrivacyPolicyScreen(onBack = { onDismiss() }) }
 
-        SettingsInfoScreen.TERMS -> ImasFullScreenDialog(onDismissRequest = { infoScreen = null }) { TermsOfServiceScreen(onBack = { infoScreen = null }) }
+        SettingsInfoScreen.TERMS -> ImasFullScreenDialog(onDismissRequest = { onDismiss() }) { TermsOfServiceScreen(onBack = { onDismiss() }) }
 
-        SettingsInfoScreen.SUPPORT -> ImasFullScreenDialog(onDismissRequest = { infoScreen = null }) {
+        SettingsInfoScreen.SUPPORT -> ImasFullScreenDialog(onDismissRequest = { onDismiss() }) {
             SupportScreen(
-                onBack = { infoScreen = null },
+                onBack = { onDismiss() },
                 onOpenGithubIssue = {
                     context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(GITHUB_ISSUE_URL)))
                 }
             )
         }
 
-        SettingsInfoScreen.LICENSES -> ImasFullScreenDialog(onDismissRequest = { infoScreen = null }) { OssLicensesScreen(onBack = { infoScreen = null }) }
+        SettingsInfoScreen.LICENSES -> ImasFullScreenDialog(onDismissRequest = { onDismiss() }) { OssLicensesScreen(onBack = { onDismiss() }) }
 
         null -> {}
     }

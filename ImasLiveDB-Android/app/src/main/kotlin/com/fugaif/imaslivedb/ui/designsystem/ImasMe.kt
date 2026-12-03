@@ -2,6 +2,15 @@ package com.fugaif.imaslivedb.ui.designsystem
 
 import android.graphics.Bitmap
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.windowInsetsPadding
+import com.fugaif.imaslivedb.ui.theme.imasPress
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTransformGestures
@@ -56,6 +65,9 @@ import uniffi.imas_core.userAvatarCropRect
 //                   プロデュースの右上 (30) と「自分」の画面の頭 (60)。
 // ImasAvatarCropper プロフィール画像を丸に収めて切り抜く。指で動かし、2 本の指で大きさを変える。
 //                   動かせる範囲と切り抜く四角はコア (user_avatar.rs)。
+// ImasSideMenu      左から出る横メニュー (画面の 8 割・最大 360)。外は暗く伏せ、押すか左へ払うと閉じる。
+// imasSideMenuEdge  タブのルートの左端から右へ払って横メニューを開く口。
+// ImasSideMenuHeader 横メニューの頭 (自分のアイコン 56・表示名・@ID)。押すと「自分」。
 // =============================================================================
 
 /**
@@ -182,3 +194,88 @@ fun squareAvatarJpeg(bitmap: Bitmap, crop: UserAvatarCropRect): ByteArray? = run
         out.toByteArray()
     }
 }.getOrNull()
+
+// MARK: - 横メニュー
+
+/** 左から出る横メニュー (iOS `ImasSideMenu`)。アプリのルートで本体の上に重ねる。 */
+@Composable
+fun ImasSideMenu(isOpen: Boolean, onClose: () -> Unit, content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
+    val progress by androidx.compose.animation.core.animateFloatAsState(if (isOpen) 1f else 0f, label = "side_menu")
+    var drag by remember { mutableStateOf(0f) }
+    if (progress == 0f && !isOpen) return
+    androidx.activity.compose.BackHandler(enabled = isOpen, onBack = onClose)
+    val line = DS.line
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val density = LocalDensity.current
+        val width = minOf(maxWidth * 0.8f, 360.dp)
+        val widthPx = with(density) { width.toPx() }
+        val shownPx = -widthPx * (1f - progress) + minOf(0f, drag)
+        Box(
+            Modifier
+                .fillMaxSize()
+                // 伏せの色は明暗どちらでも黒 (ダークの面の色で伏せると本体と見分けが付かない)。
+                .background(androidx.compose.ui.graphics.Color.Black.copy(alpha = (if (androidx.compose.foundation.isSystemInDarkTheme()) 0.55f else 0.4f) * progress))
+                .pointerInput(Unit) { detectTapGestures { onClose() } }
+                .semantics { contentDescription = "メニューを閉じる" }
+        )
+        Column(
+            Modifier
+                .fillMaxHeight()
+                .width(width)
+                .graphicsLayer { translationX = shownPx }
+                .background(DS.bg)
+                .drawBehind {
+                    drawLine(line, Offset(size.width, 0f), Offset(size.width, size.height), strokeWidth = 1.dp.toPx())
+                }
+                .pointerInput(Unit) {
+                    detectHorizontalDragGestures(
+                        onDragEnd = {
+                            if (drag < -widthPx * 0.3f) onClose()
+                            drag = 0f
+                        },
+                        onDragCancel = { drag = 0f }
+                    ) { _, d: Float -> drag = minOf(0f, drag + d) }
+                }
+                .windowInsetsPadding(WindowInsets.systemBars),
+            content = content
+        )
+    }
+}
+
+/**
+ * タブのルートの左端から右へ払って横メニューを開く口 (iOS `ImasSideMenuEdge`)。
+ * 左端の細い帯だけが指を受ける (帯の外の横スクロールは邪魔しない)。本体の上の Box で左に寄せて置く。
+ */
+@Composable
+fun ImasSideMenuEdgeStrip(open: () -> Unit, modifier: Modifier = Modifier) {
+    var total by remember { mutableStateOf(0f) }
+    Box(
+        modifier
+            .fillMaxHeight()
+            .width(18.dp)
+            .pointerInput(Unit) {
+                detectHorizontalDragGestures(
+                    onDragStart = { total = 0f },
+                    onDragEnd = { if (total > 50.dp.toPx()) open() }
+                ) { _, d: Float -> total += d }
+            }
+    )
+}
+
+/** 横メニューの頭 (iOS `ImasSideMenuHeader`)。自分のアイコン 56・表示名・@ID。押すと「自分」。 */
+@Composable
+fun ImasSideMenuHeader(monogram: String?, title: String, subtitle: String?, imageUrl: String? = null, onOpen: () -> Unit) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .imasPress(onClick = onOpen)
+            .padding(horizontal = DS.Space.rowH, vertical = DS.Space.gapLoose),
+        verticalArrangement = Arrangement.spacedBy(DS.Space.gap)
+    ) {
+        ImasMeAvatar(monogram = monogram, imageUrl = imageUrl, size = 56.dp)
+        Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gapTight)) {
+            Text(title, style = ImasTextRole.CARD_TITLE.style, color = ImasTextRole.CARD_TITLE.color, maxLines = 2)
+            subtitle?.let { Text(it, style = ImasTextRole.ROW_SUBTITLE.style, color = ImasTextRole.ROW_SUBTITLE.color, maxLines = 1) }
+        }
+    }
+}
