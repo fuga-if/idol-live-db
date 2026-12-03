@@ -49,3 +49,9 @@ pub fn user_avatar_jpeg_quality() -> f64 {
 pub fn user_avatar_max_zoom() -> f64 {
     user_avatar::USER_AVATAR_MAX_ZOOM
 }
+
+/// 出してよいプロフィール画像の URL か (自前で上げたものだけ)。
+#[uniffi::export]
+pub fn user_avatar_accepts_url(url: String) -> bool {
+    user_avatar::user_avatar_accepts_url(&url)
+}

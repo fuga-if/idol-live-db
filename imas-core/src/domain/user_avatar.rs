@@ -9,6 +9,17 @@ use unicode_segmentation::UnicodeSegmentation;
 pub const USER_AVATAR_EDGE: u32 = 512;
 /// 縮めた JPEG の品質。
 pub const USER_AVATAR_JPEG_QUALITY: f64 = 0.85;
+/// 自前で上げた画像の URL の頭 (API の AVATAR_PREFIX と同じ)。
+pub const USER_AVATAR_URL_PREFIX: &str = "https://idollivedb.fugaapp.site/notes/avatars/";
+
+/// 出してよいプロフィール画像の URL か。自前で上げたものだけ (古い API が返す Google の写真などは出さない)。
+pub fn user_avatar_accepts_url(url: &str) -> bool {
+    url.strip_prefix(USER_AVATAR_URL_PREFIX).is_some_and(|f| {
+        let (name, ext) = f.split_once('.').unwrap_or(("", ""));
+        name.len() == 16 && name.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit()) && matches!(ext, "jpg" | "png" | "webp")
+    })
+}
+
 /// 切り抜きで拡大できる上限 (枠いっぱいに収めた大きさを 1 とする)。
 pub const USER_AVATAR_MAX_ZOOM: f64 = 4.0;
 
@@ -160,6 +171,14 @@ mod tests {
         // 2 倍: 一辺が半分になり、真ん中のまま。
         let z = user_avatar_crop_rect(2000.0, 1000.0, 300.0, UserAvatarPan { zoom: 2.0, offset_x: 0.0, offset_y: 0.0 });
         assert_eq!(z, UserAvatarCropRect { x: 750.0, y: 250.0, side: 500.0 });
+    }
+
+    #[test]
+    fn only_own_avatar_urls_are_shown() {
+        assert!(user_avatar_accepts_url("https://idollivedb.fugaapp.site/notes/avatars/abcdefgh23456789.jpg"));
+        assert!(!user_avatar_accepts_url("https://lh3.googleusercontent.com/a/xyz"));
+        assert!(!user_avatar_accepts_url("https://idollivedb.fugaapp.site/notes/avatars/../x.jpg"));
+        assert!(!user_avatar_accepts_url("https://idollivedb.fugaapp.site/notes/avatars/abcdefgh23456789.gif"));
     }
 
     #[test]
