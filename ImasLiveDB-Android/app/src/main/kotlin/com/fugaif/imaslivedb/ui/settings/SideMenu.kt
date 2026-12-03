@@ -41,7 +41,7 @@ import com.fugaif.imaslivedb.ui.theme.DS
 import kotlinx.coroutines.launch
 
 /** 横メニューから開く画面 (iOS `SideMenuDestination`)。 */
-enum class SideMenuDestination { ME, SETTINGS, PRODUCER_CARD, HELP, PLAY, RECORDS, RESEARCH, COMMUNITY }
+enum class SideMenuDestination { ME, SETTINGS, OSHI, PRODUCER_CARD, HELP, PLAY, RECORDS, RESEARCH, COMMUNITY }
 
 /** 横メニューの開閉と、開く行き先 (アプリのルートが見て出す)。iOS `SideMenuState`。 */
 object SideMenuController {
@@ -111,7 +111,7 @@ fun ColumnScope.SideMenuContent() {
         ImasNavRow(
             title = "担当アイドル", icon = Icons.Outlined.FavoriteBorder, showsChevron = false,
             value = records.pickedIdols.size.takeIf { it > 0 }?.toString()
-        ) { SideMenuController.go(SideMenuDestination.ME) }
+        ) { SideMenuController.go(SideMenuDestination.OSHI) }
         ImasNavRow(title = "P名刺", icon = Icons.Filled.Badge, showsChevron = false) { SideMenuController.go(SideMenuDestination.PRODUCER_CARD) }
         ImasRowDivider(inset = DS.Space.rowH)
         // 区分は 1 行ずつの入口。押すとその区分の一覧の画面 (タブとは別)。

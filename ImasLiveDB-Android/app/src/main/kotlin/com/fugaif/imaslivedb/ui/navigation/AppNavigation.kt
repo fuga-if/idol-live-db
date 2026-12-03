@@ -401,6 +401,11 @@ fun AppNavigation() {
         ImasFullScreenDialog(onDismissRequest = close) {
             when (dest) {
                 SideMenuDestination.HELP -> HelpScreen(onBack = close)
+                // 担当アイドル (iOS `MyOshiView`)。入場証を押すとプロデュースのタブでアイドル詳細。
+                SideMenuDestination.OSHI -> com.fugaif.imaslivedb.ui.settings.MyOshiScreen(
+                    onBack = close,
+                    onOpenIdol = { close(); openInProduce(NavRoutes.IdolDetail.createRoute(it)) }
+                )
                 else -> SettingsScreen(
                     onBack = close,
                     scope = if (dest == SideMenuDestination.SETTINGS) SettingsScope.SETTINGS else SettingsScope.ME,
