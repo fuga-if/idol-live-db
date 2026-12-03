@@ -136,6 +136,8 @@ function initial(name: string): string {
  */
 export function avatarPath(url: string | null | undefined): string | null {
   if (!url) return null;
+  // Google でログインした人の写真 (自分で上げていない人の初期表示)。そのホストの https だけ。
+  if (url && /^https:\/\/lh3\.googleusercontent\.com\/[A-Za-z0-9_\-\/=.]{1,500}$/.test(url)) return url;
   const m = url.match(/^(?:https:\/\/[a-z0-9.-]+)?(\/notes\/avatars\/[a-z0-9]{16}\.(?:jpg|png|webp))$/);
   return m ? m[1]! : null;
 }
@@ -144,7 +146,7 @@ export function avatarPath(url: string | null | undefined): string | null {
 function avatar(name: string, url: string | null | undefined, size = ""): string {
   const path = avatarPath(url);
   const cls = `note-avatar${size ? ` note-avatar--${size}` : ""}${path ? " note-avatar--photo" : ""}`;
-  return `<span class="${cls}" aria-hidden="true">${path ? `<img src="${path}" alt="" loading="lazy" decoding="async">` : initial(name)}</span>`;
+  return `<span class="${cls}" aria-hidden="true">${path ? `<img src="${esc(path)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : initial(name)}</span>`;
 }
 
 function showName(show: ShowSummary): string {

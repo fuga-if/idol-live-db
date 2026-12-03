@@ -25,7 +25,7 @@ const EDITOR_CSP =
 const IMAGE_HOSTS = ["https://pbs.twimg.com", "https://i.imgur.com", "https://imgur.com"];
 const PLAYER_HOST = "https://embed.music.apple.com";
 const FALLBACK_CSP =
-  "default-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; img-src 'self' https://*.mzstatic.com; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; font-src 'self'; manifest-src 'self'";
+  "default-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; img-src 'self' https://*.mzstatic.com https://lh3.googleusercontent.com; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; font-src 'self'; manifest-src 'self'";
 
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {

@@ -25,7 +25,8 @@ export function buildHeaders(meta) {
     "base-uri 'none'",
     "form-action 'self'",
     "frame-ancestors 'none'",
-    "img-src 'self' https://*.mzstatic.com",
+    // lh3.googleusercontent.com: Google でログインした人の写真 (自分で画像を上げていない人の丸の初期表示)。
+    "img-src 'self' https://*.mzstatic.com https://lh3.googleusercontent.com",
     "style-src 'self'",
     "script-src 'self' 'wasm-unsafe-eval'",
     `connect-src ${connectSrc}`,

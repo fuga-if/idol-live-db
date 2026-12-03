@@ -5,7 +5,7 @@
  *   目印が無ければ何もしない (ログインしていない人に通信を 1 本も足さない)。
  * - 名前と @ID は /notes/api/auth/me から。ページを移るたびに読まないよう、手元に 5 分だけ置く。
  *   置いてあるものは先に出す (ヘッダが後からガタッと出ない)。
- * - プロフィール画像があれば丸に画像を、無ければ名前の頭文字を出す (画像は自分のオリジンの /notes/avatars/)。
+ * - プロフィール画像があれば丸に画像を、無ければ名前の頭文字を出す (自分で上げた画像は自分のオリジンの /notes/avatars/、無ければ Google の写真)。
  * - 401 ならセッション切れ。目印も手元の名前も消して隠す。
  */
 
@@ -63,6 +63,7 @@ function show(root: HTMLDetailsElement, me: Me): void {
       img.src = me.avatar;
       img.alt = "";
       img.decoding = "async";
+      img.referrerPolicy = "no-referrer";
       // 読めなかったら (消された直後など) 頭文字に戻す。
       img.addEventListener("error", () => {
         el.classList.remove("site-me__avatar--photo");
@@ -105,6 +106,8 @@ function wire(root: HTMLDetailsElement): void {
 
 /** API は https://<サイト>/notes/avatars/<file> で返す。道だけを使う (どのドメインで開いても自分のオリジンから)。 */
 function avatarPath(url: string | null | undefined): string | null {
+  // Google でログインした人の写真 (自分で上げていない人の初期表示)。そのホストの https だけ。
+  if (url && /^https:\/\/lh3\.googleusercontent\.com\/[A-Za-z0-9_\-\/=.]{1,500}$/.test(url)) return url;
   const m = url?.match(/^(?:https:\/\/[a-z0-9.-]+)?(\/notes\/avatars\/[a-z0-9]{16}\.(?:jpg|png|webp))$/);
   return m ? m[1]! : null;
 }

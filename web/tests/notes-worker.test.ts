@@ -109,7 +109,7 @@ it("CSP は静的ページと同じものに、本文の外の画像だけを足
   expect(out).toBe(
     "default-src 'none'; img-src 'self' https://*.mzstatic.com https://pbs.twimg.com https://i.imgur.com https://imgur.com; style-src 'self'; frame-src https://embed.music.apple.com",
   );
-  expect(csp(null)).toContain("img-src 'self' https://*.mzstatic.com https://pbs.twimg.com");
+  expect(csp(null)).toContain("img-src 'self' https://*.mzstatic.com https://lh3.googleusercontent.com https://pbs.twimg.com");
 });
 
 it("小見出しが 2 つ以上なら目次を作り、見出しに飛び先を振る", () => {
@@ -200,7 +200,9 @@ describe("プロフィール画像", () => {
     expect(avatarFile("/notes/avatars/../x.jpg")).toBeNull();
     expect(avatarFile("/notes/avatars/abc.gif")).toBeNull();
     expect(avatarPath("https://idollivedb.fugaapp.site/notes/avatars/abcdefgh12345678.webp")).toBe("/notes/avatars/abcdefgh12345678.webp");
-    expect(avatarPath("https://lh3.googleusercontent.com/a/xyz")).toBeNull();
+    expect(avatarPath("https://lh3.googleusercontent.com/a/xyz=s96-c")).toBe("https://lh3.googleusercontent.com/a/xyz=s96-c");
+    expect(avatarPath("https://evil.example/a.jpg")).toBeNull();
+    expect(avatarPath("https://lh3.googleusercontent.com/a\"onerror=x")).toBeNull();
     expect(avatarPath(null)).toBeNull();
   });
 });
