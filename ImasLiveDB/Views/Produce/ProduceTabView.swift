@@ -2,16 +2,18 @@ import os
 import SwiftUI
 
 /// プロデュース (tab4・担当ダッシュボード)。
-/// 担当アイドル → 次のライブ → 投票受付中 → 入口 (あそぶ・みんな・しらべる) →
+/// 次のライブ → 投票受付中 → 入口 (あそぶ・みんな・しらべる) →
 /// あなたの記録 → 最近見た の縦 1 枚構成。予定と新しい機能の入口を上に置き、
 /// 記録 (タイル) から先は奥の画面で見る。同じ行き先の入口は 1 か所にする
 /// (マイ予想・投票一覧・参加ライブ一覧はタイル / お題見出しから行く)。
+/// 担当アイドル・P名刺・アカウントと設定は右上の自分のアイコン (「自分」の画面 = MyPageView) に置く。
+/// 記録はここに残す (毎日触る数の入口なので、シートの奥に入れずタブから 1 タップで行けるようにする)。
 struct ProduceTabView: View {
     @Environment(AppDatabase.self) private var database
     @Environment(CloudKitSyncEngine.self) private var syncEngine
     private var userMarks: UserMarkService { UserMarkService.shared }
 
-    // 担当アイドル (マイピック)。各カードが自色をまとうヒーロー。
+    // 担当アイドル (マイピック)。記録・入口の色と年表の初期ブランドに使う (一覧は「自分」の画面)。
     @State private var pickIdols: [Idol] = []
     /// brandId → Brand。ヒーローのブランド名・色フォールバックに使う。
     @State private var brandsById: [String: Brand] = [:]
@@ -32,7 +34,6 @@ struct ProduceTabView: View {
     @State private var collectedSongIds: [String] = []
     // ローカル履歴 (投稿・投票) は @Observable で参照するだけでカウントが見える。
     @State private var voteLog = LocalPollVoteLog.shared
-    @State private var imageService = CustomImageService.shared
     /// 自分の編集に付いた Good の新着と、自分が入れたセトリの先週の閲覧数。
     @State private var feedbackStore = ContributionFeedbackStore.shared
 
@@ -69,7 +70,6 @@ struct ProduceTabView: View {
     var body: some View {
         NavigationStack(path: $navPath) {
             ImasPage {
-                oshiSection
                 nextLiveSection
                 featuredPollSection
                 shortcutSection
@@ -78,9 +78,6 @@ struct ProduceTabView: View {
             }
             .navigationTitle("プロデュース")
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    SettingsToolbarButton()
-                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         AppAnalytics.tap("produce_tab.open_inbox")
@@ -90,6 +87,10 @@ struct ProduceTabView: View {
                             .symbolRenderingMode(inboxStore.unreadCount > 0 ? .multicolor : .monochrome)
                     }
                     .accessibilityLabel(inboxStore.unreadCount > 0 ? "お知らせ (未読\(inboxStore.unreadCount)件)" : "お知らせ")
+                }
+                // 自分 (担当・P名刺・アカウント・設定)。ほかのタブの歯車と同じシートを開く。
+                ToolbarItem(placement: .topBarTrailing) {
+                    MeToolbarButton()
                 }
             }
             .sheet(isPresented: $showInbox) {
@@ -138,8 +139,6 @@ struct ProduceTabView: View {
             .trackScreen("produce_tab")
         }
     }
-
-    // MARK: - 担当アイドル (ヒーロー横スクロール)
 
     // MARK: - 開催中のお題 (投票導線)
 
@@ -199,55 +198,6 @@ struct ProduceTabView: View {
         let hours = Int(secs / 3600)
         if hours >= 1 { return .init(prefix: "あと", value: "\(hours)", unit: "時間") }
         return .init(prefix: "まもなく終了", value: "")
-    }
-
-    private var oshiSection: some View {
-        VStack(alignment: .leading, spacing: DS.Space.gapLoose) {
-            oshiPasses
-            // 担当の入場証を 1 枚に広げた P名刺へ (会場での名刺交換)。
-            ImasTicketRow(systemImage: "person.text.rectangle", title: "P名刺",
-                          subtitle: "担当と参加の記録を 1 枚にして、会場で交換する") {
-                if NavThrottle.allow() { navPath.append(ActivityRoute.producerCard) }
-            }
-        }
-    }
-
-    @ViewBuilder
-    private var oshiPasses: some View {
-        if pickIdols.isEmpty {
-            ImasCard {
-                ImasEmptyState(
-                    systemImage: "heart",
-                    title: "担当アイドルがいません",
-                    message: "アイドル詳細の「担当」を付けると、ここに大きく出ます。"
-                )
-            }
-        } else {
-            ImasCarousel(data: pickIdols) { idol in
-                let brand = brandsById[idol.brandId]
-                ImasPass(
-                    leftImprint: "PRODUCER PASS",
-                    rightImprint: "担当",
-                    title: idol.name,
-                    subtitle: oshiMetaLine(idol, brand: brand),
-                    seed: idol.color,
-                    brand: brand?.color,
-                    onOpen: { if NavThrottle.allow() { navPath.append(idol) } }
-                ) {
-                    // アイコンは写真か判子で必ず出す (担当なので二重の輪)。
-                    ImasAvatar(label: idol.shortName, seed: idol.color, brand: brand?.color,
-                               size: 60, isPick: true, imageURL: imageService.imageURL(for: idol.id))
-                }
-            }
-        }
-    }
-
-    /// 担当カードの副題 (ブランド · CV)。
-    private func oshiMetaLine(_ idol: Idol, brand: Brand?) -> String {
-        var parts: [String] = []
-        if let name = brand?.shortName, !name.isEmpty { parts.append(name) }
-        if let cv = VoiceActorDirectory.shared.current(for: idol.id), !cv.isEmpty { parts.append("CV \(cv)") }
-        return parts.joined(separator: " · ")
     }
 
     // MARK: - あなたの活動 (StatTile グリッド)
@@ -338,7 +288,7 @@ struct ProduceTabView: View {
     enum ActivityRoute: Hashable {
         case attendedEvents, myPredictions, favorites, myVotes, myContributions, collectedSongs, mastery, ledger
         case playlists
-        case producerCard, cardCase
+        case cardCase
     }
 
     @ViewBuilder
@@ -353,7 +303,6 @@ struct ProduceTabView: View {
         case .mastery: MasteryView().environment(database)
         case .ledger: LedgerView().environment(database)
         case .playlists: PlaylistsView().environment(database)
-        case .producerCard: MyProducerCardView()
         case .cardCase: CardCaseView()
         }
     }

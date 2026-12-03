@@ -1,8 +1,11 @@
 import os
+import PhotosUI
 import SwiftUI
 import UniformTypeIdentifiers
 import UserNotifications
 
+/// 「自分」の画面。プロデュースの右上の自分のアイコン (ほかのタブでは歯車) から開くシート。
+/// 上から: 自分 (プロフィール画像・表示名・@ID・自分のノート) → 担当アイドルと P名刺 → アカウント → 設定類。
 struct MyPageView: View {
     @Environment(AppDatabase.self) private var database
     @Environment(CloudKitSyncEngine.self) private var syncEngine
@@ -99,6 +102,22 @@ struct MyPageView: View {
     /// 入力された userId でモデレーション画面を開く (sheet 駆動)。
     @State private var moderationTarget: String?
 
+    // MARK: - プロフィール画像
+    private static let avatarTexts = userAvatarTexts()
+    @State private var showAvatarPicker = false
+    @State private var avatarPickerItem: PhotosPickerItem?
+    /// 切り抜く画面に出している写真。
+    @State private var avatarCrop: AvatarCropTarget?
+    @State private var isSavingAvatar = false
+    @State private var avatarErrorMessage: String?
+    @State private var showRemoveAvatarConfirm = false
+
+    // MARK: - 担当・P名刺
+    @State private var imageService = CustomImageService.shared
+    @State private var openedIdol: Idol?
+    @State private var showProducerCard = false
+    @Environment(\.openURL) private var openURL
+
     private var isSyncing: Bool {
         if case .syncing = syncEngine.state { return true }
         return false
@@ -107,8 +126,8 @@ struct MyPageView: View {
     // 型チェック負荷を下げるため List の中身を上下2つに分割。
     @ViewBuilder
     private var upperSections: some View {
-        // この画面は「設定」。参加ライブ/貢献バッジ/編集履歴 等の個人アクティビティは
-        // プロデュースタブ「あなたの活動」と重複するため、ここには置かない。
+        // 参加ライブ/貢献バッジ/編集履歴 等の個人アクティビティ (あなたの記録) は
+        // プロデュースタブに置く (毎日触る入口なので、シートの奥に入れない)。
         accountSection
         if AuthService.shared.adminCapabilities.canModerateUsers {
             adminSection
@@ -140,7 +159,7 @@ struct MyPageView: View {
         }
         .listStyle(.insetGrouped)
         .imasForm()
-        .navigationTitle("設定")
+        .navigationTitle("自分")
         .imasSheetToolbar(.read(onClose: { dismiss() }))
         .task { await loadAll() }
         .onChange(of: syncEngine.state) {
@@ -273,6 +292,41 @@ struct MyPageView: View {
             } message: {
                 Text(importErrorMessage ?? importResultMessage ?? "")
             }
+            .navigationDestination(item: $openedIdol) { idol in
+                IdolDetailView(idol: idol)
+            }
+            .navigationDestination(isPresented: $showProducerCard) {
+                MyProducerCardView()
+            }
+            .photosPicker(isPresented: $showAvatarPicker, selection: $avatarPickerItem, matching: .images)
+            .onChange(of: avatarPickerItem) { _, item in
+                guard let item else { return }
+                avatarPickerItem = nil
+                Task { await openCropper(item) }
+            }
+            .sheet(item: $avatarCrop) { target in
+                NavigationStack {
+                    ImasAvatarCropper(
+                        image: target.image,
+                        hint: Self.avatarTexts.cropHint,
+                        guideline: Self.avatarTexts.guideline,
+                        isSubmitting: isSavingAvatar,
+                        onCancel: { avatarCrop = nil },
+                        onDone: { rect in Task { await saveAvatar(target.image, crop: rect) } }
+                    )
+                    .navigationTitle(Self.avatarTexts.cropTitle)
+                    .navigationBarTitleDisplayMode(.inline)
+                }
+                .interactiveDismissDisabled(isSavingAvatar)
+            }
+            .imasConfirmDestructive(
+                Self.avatarTexts.removeConfirm,
+                isPresented: $showRemoveAvatarConfirm,
+                actionTitle: Self.avatarTexts.remove
+            ) {
+                Task { await removeAvatar() }
+            }
+            .imasErrorAlert(Self.avatarTexts.failedTitle, message: $avatarErrorMessage)
             .imasSavingOverlay(importer.isImporting, label: importer.statusMessage, progress: importer.progress,
                                blocksInteraction: false)
         }
@@ -284,27 +338,9 @@ struct MyPageView: View {
     @ViewBuilder
     private var accountSection: some View {
         if AuthService.shared.isSignedIn {
+            profileSection
+            oshiSection
             ImasListSection("アカウント") {
-                ImasPass(
-                    leftImprint: "ACCOUNT",
-                    rightImprint: "ログイン中",
-                    title: AuthService.shared.userName ?? "ユーザー",
-                    subtitle: "コミュニティで表示される名前",
-                    onOpen: nil
-                ) {
-                    Button {
-                        AppAnalytics.tap("my_page.edit_name")
-                        editingName = AuthService.shared.userName ?? ""
-                        showEditName = true
-                    } label: {
-                        Image(systemName: "pencil.circle").font(.imasCallout)
-                    }
-                    .buttonStyle(.borderless)
-                    .accessibilityLabel("表示名を変更")
-                }
-                .listRowInsets(EdgeInsets())
-                .listRowBackground(Color.clear)
-
                 writerHandleRow
                 if let email = AuthService.shared.userEmail {
                     ImasValueRow(key: "メールアドレス", value: email)
@@ -342,6 +378,7 @@ struct MyPageView: View {
         } else {
             ImasListSection("アカウント") {
                 VStack(spacing: DS.Space.gap) {
+                    ImasMeAvatar(monogram: nil, size: 60)
                     Text("ログインするとライブ・セトリ・楽曲データの編集や Good ができます")
                         .imasText(.note)
                         .multilineTextAlignment(.center)
@@ -350,7 +387,185 @@ struct MyPageView: View {
                 .padding(.vertical, DS.Space.gap)
                 .frame(maxWidth: .infinity)
             }
+            oshiSection
         }
+    }
+
+    // MARK: - 自分 (プロフィール画像・表示名・@ID・ノート)
+
+    @ViewBuilder
+    private var profileSection: some View {
+        let auth = AuthService.shared
+        ImasListSection {
+            ImasPass(
+                leftImprint: "ACCOUNT",
+                rightImprint: "ログイン中",
+                title: auth.userName ?? "ユーザー",
+                subtitle: auth.writerHandle.map { "@\($0)" } ?? "コミュニティで表示される名前",
+                onOpen: nil
+            ) {
+                HStack(alignment: .bottom, spacing: DS.Space.gapLoose) {
+                    Button {
+                        AppAnalytics.tap("my_page.edit_name")
+                        editingName = auth.userName ?? ""
+                        showEditName = true
+                    } label: {
+                        Image(systemName: "pencil.circle").font(.imasCallout)
+                    }
+                    .buttonStyle(.borderless)
+                    .accessibilityLabel("表示名を変更")
+                    avatarMenu
+                }
+            }
+            .listRowInsets(EdgeInsets())
+            .listRowBackground(Color.clear)
+        }
+        ImasListSection {
+            NavigationLink {
+                NotesView(initialTab: 1)
+            } label: {
+                ImasNavRow(title: "自分のノート", subtitle: "下書きと公開したノート", systemImage: "pencil.line",
+                           showsChevron: false)
+            }
+            if let handle = auth.writerHandle, let url = URL(string: writerHandlePageUrl(handle: handle)) {
+                Button {
+                    AppAnalytics.tap("my_page.open_writer_page")
+                    openURL(url)
+                } label: {
+                    ImasNavRow(title: "書き手のページ", subtitle: "ほかの人から見えるノートの一覧",
+                               systemImage: "person.crop.square", value: "@\(handle)", subtitleLineLimit: 2)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+
+    /// プロフィール画像。押すと「画像を選ぶ」「画像を外す」。
+    private var avatarMenu: some View {
+        let auth = AuthService.shared
+        return Menu {
+            Button {
+                AppAnalytics.tap("my_page.avatar_choose")
+                showAvatarPicker = true
+            } label: {
+                Label(Self.avatarTexts.choose, systemImage: "photo")
+            }
+            if auth.avatarURL != nil {
+                Button(role: .destructive) {
+                    AppAnalytics.tap("my_page.avatar_remove")
+                    showRemoveAvatarConfirm = true
+                } label: {
+                    Label(Self.avatarTexts.remove, systemImage: "trash")
+                }
+            }
+        } label: {
+            ImasMeAvatar(monogram: auth.avatarMonogram, imageURL: auth.avatarURL, size: 60)
+                .overlay(alignment: .bottomTrailing) {
+                    ImasIconBadge(systemImage: "camera.fill").offset(x: 4, y: 4)
+                }
+                .overlay {
+                    if isSavingAvatar { ImasInlineSpinner() }
+                }
+        }
+        .disabled(isSavingAvatar)
+        .accessibilityLabel("プロフィール画像を変える")
+    }
+
+    private func openCropper(_ item: PhotosPickerItem) async {
+        guard let data = try? await item.loadTransferable(type: Data.self),
+              let image = await Task.detached(priority: .userInitiated, operation: {
+                  UserAvatarService.loadForCropping(data)
+              }).value
+        else {
+            avatarErrorMessage = userAvatarRejectionMessage(status: 400, responseJson: "")
+            return
+        }
+        avatarCrop = AvatarCropTarget(image: image)
+    }
+
+    private func saveAvatar(_ image: CGImage, crop: UserAvatarCropRect) async {
+        guard !isSavingAvatar else { return }
+        isSavingAvatar = true
+        defer { isSavingAvatar = false }
+        guard let jpeg = await Task.detached(priority: .userInitiated, operation: {
+            UserAvatarService.squareJPEG(image, crop: crop)
+        }).value else {
+            avatarErrorMessage = userAvatarRejectionMessage(status: 400, responseJson: "")
+            return
+        }
+        do {
+            try await UserAvatarService.upload(jpeg)
+            avatarCrop = nil
+        } catch {
+            avatarErrorMessage = error.localizedDescription
+        }
+    }
+
+    private func removeAvatar() async {
+        isSavingAvatar = true
+        defer { isSavingAvatar = false }
+        do {
+            try await UserAvatarService.remove()
+        } catch {
+            avatarErrorMessage = error.localizedDescription
+        }
+    }
+
+    // MARK: - 担当アイドル・P名刺 (プロデュースタブから移した)
+
+    @ViewBuilder
+    private var oshiSection: some View {
+        ImasListSection("担当") {
+            oshiPasses
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
+            // 担当の入場証を 1 枚に広げた P名刺へ (会場での名刺交換)。
+            ImasTicketRow(systemImage: "person.text.rectangle", title: "P名刺",
+                          subtitle: "担当と参加の記録を 1 枚にして、会場で交換する") {
+                if NavThrottle.allow() { showProducerCard = true }
+            }
+            .padding(.top, DS.Space.gap)
+            .listRowInsets(EdgeInsets())
+            .listRowBackground(Color.clear)
+        }
+    }
+
+    @ViewBuilder
+    private var oshiPasses: some View {
+        if vm.pickIdols.isEmpty {
+            ImasCard {
+                ImasEmptyState(
+                    systemImage: "heart",
+                    title: "担当アイドルがいません",
+                    message: "アイドル詳細の「担当」を付けると、ここに大きく出ます。"
+                )
+            }
+        } else {
+            ImasCarousel(data: vm.pickIdols) { idol in
+                let brand = vm.brands.first { $0.id == idol.brandId }
+                ImasPass(
+                    leftImprint: "PRODUCER PASS",
+                    rightImprint: "担当",
+                    title: idol.name,
+                    subtitle: oshiMetaLine(idol, brand: brand),
+                    seed: idol.color,
+                    brand: brand?.color,
+                    onOpen: { if NavThrottle.allow() { openedIdol = idol } }
+                ) {
+                    // アイコンは写真か判子で必ず出す (担当なので二重の輪)。
+                    ImasAvatar(label: idol.shortName, seed: idol.color, brand: brand?.color,
+                               size: 60, isPick: true, imageURL: imageService.imageURL(for: idol.id))
+                }
+            }
+        }
+    }
+
+    /// 担当カードの副題 (ブランド · CV)。
+    private func oshiMetaLine(_ idol: Idol, brand: Brand?) -> String {
+        var parts: [String] = []
+        if let name = brand?.shortName, !name.isEmpty { parts.append(name) }
+        if let cv = VoiceActorDirectory.shared.current(for: idol.id), !cv.isEmpty { parts.append("CV \(cv)") }
+        return parts.joined(separator: " · ")
     }
 
     /// 書き手の @ID。決めていれば「次に変えられる日」を添えて変える画面へ、まだなら決める画面へ。
@@ -1036,6 +1251,12 @@ struct MyPageView: View {
 private struct WriterHandleEditor: Identifiable {
     let id = UUID()
     let mode: WriterHandleSheet.Mode
+}
+
+/// 切り抜く画面に渡す写真 (`.sheet(item:)` 用)。
+private struct AvatarCropTarget: Identifiable {
+    let id = UUID()
+    let image: CGImage
 }
 
 private struct ModerationUserID: Identifiable {

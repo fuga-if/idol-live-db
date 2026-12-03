@@ -301,7 +301,24 @@ struct ContentView: View {
     }
 }
 
-/// 各タブ最上位の toolbar に置く「設定・マイページ」ボタン (全タブ共通)。
+/// プロデュースの右上に置く自分のアイコン。押すと「自分」の画面 (MyPageView) を開く (歯車と同じシート)。
+/// 写真があれば写真、無ければ頭文字の判子、サインインしていなければ人の記号。
+struct MeToolbarButton: View {
+    private var auth: AuthService { AuthService.shared }
+
+    var body: some View {
+        Button {
+            AppAnalytics.tap("produce_tab.open_me")
+            NotificationCenter.default.post(name: .openSettings, object: nil)
+        } label: {
+            ImasMeAvatar(monogram: auth.avatarMonogram, imageURL: auth.avatarURL, size: 30)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(auth.isSignedIn ? "自分 (\(auth.userName ?? "アカウント"))" : "自分 (サインインしていません)")
+    }
+}
+
+/// 各タブ最上位の toolbar に置く「設定・マイページ」ボタン (プロデュース以外のタブ)。
 /// ContentView の sheet を通知で開く。プロデュースタブ限定だった導線を全画面に広げる。
 struct SettingsToolbarButton: View {
     var body: some View {

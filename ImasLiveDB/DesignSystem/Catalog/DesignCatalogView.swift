@@ -102,6 +102,17 @@ struct DesignCatalogPageView: View {
 // MARK: - 見本の色
 
 private enum Sample {
+    /// 切り抜きの見本の絵 (縦長)。
+    static let cropperImage: CGImage? = {
+        let size = CGSize(width: 600, height: 800)
+        return UIGraphicsImageRenderer(size: size).image { ctx in
+            UIColor.systemTeal.setFill()
+            ctx.fill(CGRect(origin: .zero, size: size))
+            UIColor.systemPink.setFill()
+            ctx.cgContext.fillEllipse(in: CGRect(x: 150, y: 250, width: 300, height: 300))
+        }.cgImage
+    }()
+
     /// P名刺の見本の担当。
     static var cardOshi: [ImasProducerCard.Oshi] {
         [.init(id: "a", name: "花海咲季", shortName: "咲", seed: saki, subtitle: "学マス"),
@@ -258,6 +269,27 @@ private struct VenueRowsPage: View {
                     }
                     ImasPass(leftImprint: "ACCOUNT", rightImprint: "ログイン中", title: "fuga",
                              subtitle: "コミュニティで表示される名前", onOpen: {})
+                    ImasPass(leftImprint: "ACCOUNT", rightImprint: "ログイン中", title: "しおりP",
+                             subtitle: "@shiori_p", onOpen: nil) {
+                        ImasMeAvatar(monogram: "し", size: 60)
+                            .overlay(alignment: .bottomTrailing) {
+                                ImasIconBadge(systemImage: "camera.fill").offset(x: 4, y: 4)
+                            }
+                    }
+                }
+            }
+            ImasSection("自分のアイコン", style: .small, footer: "プロデュースの右上 (30) と「自分」の画面の頭 (60)。写真があれば写真、無ければ頭文字の判子 (色は実体色)、サインインしていなければ人の記号。押すと画像を選ぶ・外す。") {
+                HStack(spacing: DS.Space.section) {
+                    ImasMeAvatar(monogram: nil, size: 30)
+                    ImasMeAvatar(monogram: "し", size: 30)
+                    ImasMeAvatar(monogram: "F", size: 30)
+                    ImasMeAvatar(monogram: "し", size: 60)
+                }
+            }
+            ImasSection("画像の切り抜き", style: .small, footer: "ImasAvatarCropper。丸の外は伏せる。指で動かし、2 本の指で大きさを変える。動かせる範囲 (丸に空きを作らない) と切り抜く四角はコア。決めると 512px 四方の JPEG にして上げる。") {
+                if let sample = Sample.cropperImage {
+                    ImasAvatarCropper(image: sample, hint: "動かして丸の中に収めてください。", onCancel: {}, onDone: { _ in })
+                        .frame(height: 420)
                 }
             }
             ImasSection("P名刺", style: .small, footer: "名刺は 91:55 の横長の紙 1 枚 (紙に刷る画像と同じ組み)。表は名前・P歴・名刺の写真・担当 (写真か判子をブランドごとにまとめて 5 人まで、並べきれない担当は下に名前で。ブランドの略称は「刷る」を選んだ名刺だけ)・ハンドル 1 つ。押すと裏返って QR・参加公演数・回収曲数・日付。デザインは 8 つ (入場証・チケット・かしこまった名刺・縦書き・ポップ・墨一色・夜公演・担当を大きく) と自作の画像。刷る色は先頭の担当・載せた担当の誰か・墨から選ぶ。担当を大きく は左半分に担当の画像を大きく (無い担当は大きな判子)。紙はダークでも明るいチケットの紙。収まらない詳細 (ひとこと・担当・リンク・受け取った名刺の記録) は名刺の下に並べる。") {
