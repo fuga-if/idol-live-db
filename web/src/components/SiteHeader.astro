@@ -10,6 +10,9 @@ import type { Crumb } from "../lib/schema/Crumb";
  * 広い画面では ロゴ / 一覧 / 検索欄 の 1 段。狭い画面では ロゴと虫眼鏡だけにして、
  * 一覧は画面下のタブバー (SiteTabBar) に任せる。切り替えは base.css のメディアクエリだけ。
  * 検索は入力欄の形をしたリンク (/search/ で本物の入力欄が待つ)。
+ *
+ * ログイン中だけ、いちばん右に自分の丸 (名前の頭文字) が出る。押すと自分のページ・書く・ログアウト。
+ * 静的なページなので中身は JS (lib/site-me.ts) が埋める。ログインしていない人には何も出さず、通信もしない。
  */
 interface Props {
   crumbs: readonly Crumb[];
@@ -47,5 +50,41 @@ const isCurrent = (href: string) => here.has(href);
       <svg class="site-nav__search-glyph" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
       <span class="site-nav__search-text">曲・アイドル・ライブを検索</span>
     </a>
+    <details class="site-me" data-site-me hidden>
+      <summary class="site-me__button" aria-label="自分のアカウント">
+        <span class="site-me__avatar" data-site-me-initial aria-hidden="true">P</span>
+      </summary>
+      <div class="site-me__panel">
+        <a class="site-me__who" data-site-me-page href="/notes/">
+          <span class="site-me__avatar site-me__avatar--lg" data-site-me-initial aria-hidden="true">P</span>
+          <span class="site-me__names">
+            <span class="site-me__name" data-site-me-name></span>
+            <span class="site-me__handle" data-site-me-handle></span>
+          </span>
+          <span class="chevron" aria-hidden="true">›</span>
+        </a>
+        <ul class="site-me__menu">
+          <li>
+            <a href="/notes/write/">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"></path></svg>
+              ノートを書く
+            </a>
+          </li>
+          <li>
+            <form method="post" action="/notes/auth/logout" data-site-me-logout>
+              <button type="submit">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"></path></svg>
+                ログアウト
+              </button>
+            </form>
+          </li>
+        </ul>
+      </div>
+    </details>
   </div>
 </header>
+
+<script>
+  import { startSiteMe } from "../lib/site-me";
+  startSiteMe();
+</script>

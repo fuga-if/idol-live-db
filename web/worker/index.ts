@@ -7,7 +7,7 @@
 //   3. HTMLRewriter で <head> の値と main の中身を差し込む
 // 組んだ HTML はエッジに 60 秒置く (D1 を読むのは 1 URL につき 1 分に 1 回まで)。
 
-import { SESSION, handleAuth, readCookie, safeNext, type AuthEnv } from "./auth";
+import { SESSION, SIGNED_IN, handleAuth, readCookie, safeNext, signedInCookie, type AuthEnv } from "./auth";
 import { listPage, listQuery, loginPage, notePage, welcomePage, writerPage, type NoteList, type Page, type RenderedNote, type Writer } from "./render";
 
 type Env = { ASSETS: Fetcher; API: Fetcher } & AuthEnv;
@@ -31,6 +31,25 @@ export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
     if (!url.pathname.startsWith("/notes")) return env.ASSETS.fetch(request);
+    const res = await serve(request, url, env, ctx);
+    return withSignedInMark(request, res);
+  },
+};
+
+/**
+ * ログインの目印 (auth.ts の SIGNED_IN) を持たないままセッションだけある人 (目印を入れる前にログインした人) に、
+ * ノートのどこかを開いた時点で目印を付ける。これでほかのページのヘッダにも自分が出る。
+ */
+export function withSignedInMark(request: Request, res: Response): Response {
+  if (!readCookie(request, SESSION) || readCookie(request, SIGNED_IN) || res.headers.has("Set-Cookie")) return res;
+  if (res.status >= 300 && res.status < 400) return res;
+  const out = new Response(res.body, res);
+  out.headers.append("Set-Cookie", signedInCookie(365 * 24 * 3600));
+  return out;
+}
+
+async function serve(request: Request, url: URL, env: Env, ctx: ExecutionContext): Promise<Response> {
+  {
     const auth = await handleAuth(request, url, env);
     if (auth) return auth;
     if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method Not Allowed", { status: 405, headers: { Allow: "GET, HEAD" } });
@@ -62,8 +81,8 @@ export default {
     const res = await build(route, url, env);
     if (res.status === 200) ctx.waitUntil(cache.put(key, res.clone()));
     return res;
-  },
-};
+  }
+}
 
 /** ノートに貼った画像 (/notes/img/<id>.<ext>)。中身と見せる条件は API (routes/note_images.ts)。 */
 export function noteImage(path: string): string | null {

@@ -79,6 +79,8 @@ const FETCH_ALLOWED: Record<string, string> = {
   "src/lib/note-lyrics.ts": "(meta.lyricsSearchUrl の origin)/songs/:id/lyrics",
   // ノートを書く画面。同じオリジンの Worker の中継 (/notes/api/…) と検索索引 (/search/) だけ。
   "src/lib/note-write.ts": "/notes/api/… · /search/",
+  // ヘッダ右上の自分。ログインの目印があるときだけ、同じオリジンの Worker の中継 (/notes/api/auth/me) を読む。
+  "src/lib/site-me.ts": "/notes/api/auth/me",
 };
 
 describe("実行時の通信は同一オリジンだけ", () => {

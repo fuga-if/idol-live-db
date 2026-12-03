@@ -20,6 +20,12 @@ export type AuthEnv = {
 };
 
 export const SESSION = "__Host-s";
+/**
+ * 「ログインしている」の目印 (中身は 1 だけ。HttpOnly ではない)。静的ページのヘッダの JS がこれを見て、
+ * あるときだけ /notes/api/auth/me を読んで右上に自分を出す (ログインしていない人には通信を 1 本も足さない)。
+ * セッションそのものは __Host-s のまま JS からは読めない。目印は消えても困らない (次の中継で戻る)。
+ */
+export const SIGNED_IN = "__Host-in";
 const LOGIN = "__Host-nl";
 const SESSION_MAX_AGE = 365 * 24 * 3600;
 const API = "https://api.internal";
@@ -70,6 +76,11 @@ function cookie(name: string, value: string, maxAge: number, sameSite: "Lax" | "
   return `${name}=${value}; Path=/; Max-Age=${maxAge}; HttpOnly; Secure; SameSite=${sameSite}`;
 }
 
+/** ログインの目印 (JS から読める)。maxAge 0 で消す。 */
+export function signedInCookie(maxAge: number): string {
+  return `${SIGNED_IN}=${maxAge > 0 ? "1" : ""}; Path=/; Max-Age=${maxAge}; Secure; SameSite=Lax`;
+}
+
 function randomToken(): string {
   const b = crypto.getRandomValues(new Uint8Array(18));
   return btoa(String.fromCharCode(...b)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -102,10 +113,10 @@ export async function handleAuth(request: Request, url: URL, env: AuthEnv): Prom
 
   if (p === "/notes/auth/logout" && request.method === "POST") {
     if (!sameOrigin(request, url)) return new Response("Forbidden", { status: 403, headers: noStore });
-    return new Response(null, {
-      status: 303,
-      headers: { Location: `${url.origin}/notes/`, "Set-Cookie": cookie(SESSION, "", 0, "Lax"), ...noStore },
-    });
+    const headers = new Headers({ Location: `${url.origin}/notes/`, ...noStore });
+    headers.append("Set-Cookie", cookie(SESSION, "", 0, "Lax"));
+    headers.append("Set-Cookie", signedInCookie(0));
+    return new Response(null, { status: 303, headers });
   }
   if (p === "/notes/auth/handle" && request.method === "POST") return setHandle(request, url, env);
   if (p.startsWith("/notes/auth/")) return new Response("Not Found", { status: 404, headers: noStore });
@@ -160,6 +171,7 @@ async function finishLogin(provider: "apple" | "google", request: Request, url: 
   const next = safeNext(decodeURIComponent(nextRaw ?? ""));
   const headers = new Headers({ Location: `${url.origin}${body.handle ? next : `/notes/welcome/?next=${encodeURIComponent(next)}`}`, ...noStore });
   headers.append("Set-Cookie", cookie(SESSION, body.sessionToken, SESSION_MAX_AGE, "Lax"));
+  headers.append("Set-Cookie", signedInCookie(SESSION_MAX_AGE));
   headers.append("Set-Cookie", cookie(LOGIN, "", 0, "None"));
   return new Response(null, { status: 303, headers });
 }
@@ -197,7 +209,13 @@ async function proxy(request: Request, url: URL, env: AuthEnv): Promise<Response
     if (v) out.set(h, v);
   }
   // セッションが切れていたら Cookie も消す (次はログインから)。
-  if (res.status === 401) out.append("Set-Cookie", cookie(SESSION, "", 0, "Lax"));
+  if (res.status === 401) {
+    out.append("Set-Cookie", cookie(SESSION, "", 0, "Lax"));
+    out.append("Set-Cookie", signedInCookie(0));
+  } else if (!readCookie(request, SIGNED_IN)) {
+    // 目印より前にログインした人 (と、目印だけ消えた人) にも、使えたセッションなら付け直す。
+    out.append("Set-Cookie", signedInCookie(SESSION_MAX_AGE));
+  }
   return new Response(res.body, { status: res.status, headers: out });
 }
 

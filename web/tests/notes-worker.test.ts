@@ -178,3 +178,16 @@ describe("書く画面", () => {
     expect(match("/notes/write/x/")).toBeNull();
   });
 });
+
+describe("ログインの目印 (ヘッダの自分)", () => {
+  it("セッションがあって目印が無いときだけ、JS から読める目印を付ける", async () => {
+    const { withSignedInMark } = await import("../worker/index");
+    const req = (cookie: string) => new Request("https://site/notes/", { headers: { Cookie: cookie } });
+    const marked = withSignedInMark(req("__Host-s=abc"), new Response("ok"));
+    const set = marked.headers.get("Set-Cookie") ?? "";
+    expect(set).toContain("__Host-in=1");
+    expect(set).not.toContain("HttpOnly");
+    expect(withSignedInMark(req("__Host-s=abc; __Host-in=1"), new Response("ok")).headers.get("Set-Cookie")).toBeNull();
+    expect(withSignedInMark(req(""), new Response("ok")).headers.get("Set-Cookie")).toBeNull();
+  });
+});
