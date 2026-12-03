@@ -12,8 +12,10 @@ import androidx.compose.material.icons.automirrored.filled.Login
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.filled.Badge
-import androidx.compose.material.icons.filled.Inbox
-import androidx.compose.material.icons.outlined.AccountCircle
+import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.People
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Icon
@@ -39,7 +41,7 @@ import com.fugaif.imaslivedb.ui.theme.DS
 import kotlinx.coroutines.launch
 
 /** 横メニューから開く画面 (iOS `SideMenuDestination`)。 */
-enum class SideMenuDestination { ME, SETTINGS, PRODUCER_CARD, CARD_CASE, HELP }
+enum class SideMenuDestination { ME, SETTINGS, PRODUCER_CARD, HELP, PLAY, RECORDS, RESEARCH, COMMUNITY }
 
 /** 横メニューの開閉と、開く行き先 (アプリのルートが見て出す)。iOS `SideMenuState`。 */
 object SideMenuController {
@@ -102,11 +104,24 @@ fun ColumnScope.SideMenuContent() {
             scope.launch { authService.signInWithFeedback(context) }
         }
     }
+    // 右に薄く添える数 (担当の人数・参加ライブ数)。プロデュースと同じ集計。
+    val produce: com.fugaif.imaslivedb.ui.produce.ProduceViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
+    val records by produce.uiState.collectAsState()
     Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(vertical = DS.Space.gap)) {
-        ImasNavRow(title = "自分", icon = Icons.Outlined.AccountCircle, showsChevron = false) { SideMenuController.go(SideMenuDestination.ME) }
-        ImasNavRow(title = "担当アイドル", icon = Icons.Outlined.FavoriteBorder, showsChevron = false) { SideMenuController.go(SideMenuDestination.ME) }
+        ImasNavRow(
+            title = "担当アイドル", icon = Icons.Outlined.FavoriteBorder, showsChevron = false,
+            value = records.pickedIdols.size.takeIf { it > 0 }?.toString()
+        ) { SideMenuController.go(SideMenuDestination.ME) }
         ImasNavRow(title = "P名刺", icon = Icons.Filled.Badge, showsChevron = false) { SideMenuController.go(SideMenuDestination.PRODUCER_CARD) }
-        ImasNavRow(title = "名刺入れ", icon = Icons.Filled.Inbox, showsChevron = false) { SideMenuController.go(SideMenuDestination.CARD_CASE) }
+        ImasRowDivider(inset = DS.Space.rowH)
+        // 区分は 1 行ずつの入口。押すとその区分の一覧の画面 (タブとは別)。
+        ImasNavRow(title = "遊ぶ", icon = Icons.Filled.SportsEsports, showsChevron = false) { SideMenuController.go(SideMenuDestination.PLAY) }
+        ImasNavRow(
+            title = "記録", icon = Icons.Filled.BarChart, showsChevron = false,
+            value = records.attendedCount.takeIf { it > 0 }?.let { "参加 $it" }
+        ) { SideMenuController.go(SideMenuDestination.RECORDS) }
+        ImasNavRow(title = "しらべる", icon = Icons.Filled.Search, showsChevron = false) { SideMenuController.go(SideMenuDestination.RESEARCH) }
+        ImasNavRow(title = "みんな", icon = Icons.Filled.People, showsChevron = false) { SideMenuController.go(SideMenuDestination.COMMUNITY) }
     }
     ImasRowDivider()
     Column(Modifier.fillMaxWidth().padding(vertical = DS.Space.gap)) {

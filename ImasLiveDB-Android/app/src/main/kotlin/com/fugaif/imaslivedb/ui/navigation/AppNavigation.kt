@@ -41,6 +41,9 @@ import com.fugaif.imaslivedb.ui.designsystem.ImasSideMenu
 import com.fugaif.imaslivedb.ui.designsystem.ImasSideMenuEdgeStrip
 import com.fugaif.imaslivedb.ui.designsystem.ImasFullScreenDialog
 import com.fugaif.imaslivedb.ui.settings.HelpScreen
+import com.fugaif.imaslivedb.ui.produce.CommunityHubScreen
+import com.fugaif.imaslivedb.ui.produce.RecordsHubScreen
+import com.fugaif.imaslivedb.ui.produce.ResearchHubScreen
 import com.fugaif.imaslivedb.ui.settings.SettingsScope
 import com.fugaif.imaslivedb.ui.settings.SideMenuContent
 import com.fugaif.imaslivedb.ui.settings.SideMenuController
@@ -148,6 +151,10 @@ private const val ALL_BRANDS = "all"
 
 /** 年表をサイドバーから開くときの根。ブランド未指定 = 先頭ブランド (ルート引数の要らない入口)。 */
 private const val ROUTE_TIMELINE_ROOT = "brand_timeline_root"
+/** 横メニューの区分から開く一覧の画面 (プロデュースのグラフに積む)。 */
+private const val ROUTE_HUB_RECORDS = "hub_records"
+private const val ROUTE_HUB_RESEARCH = "hub_research"
+private const val ROUTE_HUB_COMMUNITY = "hub_community"
 
 /** 広い画面とみなす幅。iOS の regular size class (iPad 全幅・Mac) に当たる。 */
 private const val WIDE_SCREEN_MIN_DP = 600
@@ -305,13 +312,19 @@ fun AppNavigation() {
         val dest = menuDest ?: return@LaunchedEffect
         SideMenuController.destination = null
         when (dest) {
-            SideMenuDestination.PRODUCER_CARD, SideMenuDestination.CARD_CASE -> {
+            SideMenuDestination.PRODUCER_CARD, SideMenuDestination.PLAY, SideMenuDestination.RECORDS,
+            SideMenuDestination.RESEARCH, SideMenuDestination.COMMUNITY -> {
                 current = AppDestination.PRODUCE
                 val nav = navControllers.getValue(AppDestination.PRODUCE)
                 nav.currentBackStackEntryFlow.first()
-                nav.navigate(if (dest == SideMenuDestination.PRODUCER_CARD) NavRoutes.ProducerCard.route else NavRoutes.CardCase.route) {
-                    launchSingleTop = true
+                val route = when (dest) {
+                    SideMenuDestination.PRODUCER_CARD -> NavRoutes.ProducerCard.route
+                    SideMenuDestination.PLAY -> NavRoutes.GamesHub.route
+                    SideMenuDestination.RECORDS -> ROUTE_HUB_RECORDS
+                    SideMenuDestination.RESEARCH -> ROUTE_HUB_RESEARCH
+                    else -> ROUTE_HUB_COMMUNITY
                 }
+                nav.navigate(route) { launchSingleTop = true }
             }
             else -> menuOverlay = dest
         }
@@ -606,6 +619,36 @@ internal fun NavGraphBuilder.produceNavGraph(navController: NavHostController) {
             onResumeQuiz = { navController.navigate(NavRoutes.GamesResume.createRoute(it)) },
             onPredictSetlist = { navController.navigate(NavRoutes.Setlist.createRoute(it, predict = true)) },
             onNavigateToPlaylists = { navController.navigate(NavRoutes.Playlists.route) }
+        )
+    }
+    composable(ROUTE_HUB_RECORDS) {
+        RecordsHubScreen(
+            onBack = navController.backOrNull(),
+            onAttendedClick = { navController.navigate(NavRoutes.AttendedEvents.route) },
+            onFavoritesClick = { navController.navigate(NavRoutes.Favorites.route) },
+            onContributionsClick = { navController.navigate(NavRoutes.MyContributions.route) },
+            onVotesClick = { navController.navigate(NavRoutes.MyVotes.route) },
+            onCollectedClick = { navController.navigate(ROUTE_COLLECTED_SONGS) },
+            onMasteryClick = { navController.navigate(NavRoutes.Mastery.route) },
+            onLedgerClick = { navController.navigate(NavRoutes.Ledger.route) },
+            onCardCaseClick = { navController.navigate(NavRoutes.CardCase.route) },
+            onPlaylistsClick = { navController.navigate(NavRoutes.Playlists.route) }
+        )
+    }
+    composable(ROUTE_HUB_RESEARCH) {
+        ResearchHubScreen(
+            onBack = navController.backOrNull(),
+            onNavigateToStats = { navController.navigate(NavRoutes.Stats.route) },
+            onNavigateToTimeline = { navController.navigate(ROUTE_TIMELINE_ROOT) }
+        )
+    }
+    composable(ROUTE_HUB_COMMUNITY) {
+        CommunityHubScreen(
+            onBack = navController.backOrNull(),
+            onNavigateToPolls = { navController.navigate(NavRoutes.Polls.route) },
+            onNavigateToEditHistory = { navController.navigate(NavRoutes.EditHistory.route) },
+            onNavigateToTagActivity = { navController.navigate(NavRoutes.TagActivity.route) },
+            onNavigateToTagList = { navController.navigate(NavRoutes.TagList.route) }
         )
     }
     composable(NavRoutes.Playlists.route) {

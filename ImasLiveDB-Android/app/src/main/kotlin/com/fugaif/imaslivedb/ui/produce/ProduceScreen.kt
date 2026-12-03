@@ -204,6 +204,7 @@ fun ProduceScreen(
 
             ShortcutsSection(
                 pickSeed = state.pickSeed,
+                onNavigateToPolls = onNavigateToPolls,
                 resume = resume,
                 onResumeQuiz = onResumeQuiz,
                 onNavigateToIntroDon = onNavigateToIntroDon,
@@ -288,6 +289,7 @@ private fun NextLiveCard(next: NextLive, seed: String?, onPredict: () -> Unit) {
 @Composable
 private fun ShortcutsSection(
     pickSeed: String?,
+    onNavigateToPolls: () -> Unit,
     resume: QuizSuspended?,
     onResumeQuiz: (GameKind) -> Unit,
     onNavigateToIntroDon: () -> Unit,
@@ -334,28 +336,63 @@ private fun ShortcutsSection(
             ImasShortcutTile(Icons.Filled.FormatListNumbered, "セトリ当て", seed = pickSeed, onClick = onNavigateToSetlistQuizSetup)
             ImasShortcutTile(Icons.Filled.SportsEsports, "すべて", seed = pickSeed, onClick = onNavigateToGamesHub)
         }
-        ImasShortcutGroup("みんな") {
-            ImasShortcutTile(Icons.Filled.History, "動き", seed = pickSeed, onClick = onNavigateToEditHistory)
-            ImasShortcutTile(Icons.Filled.LocalFireDepartment, "タグ", seed = pickSeed, onClick = onNavigateToTagActivity)
-            // iOS のコールガイドの位置。Android には歌詞が無いので、ここからしか行けないタグ一覧を置く。
-            ImasShortcutTile(Icons.Filled.Sell, "タグ一覧", seed = pickSeed, onClick = onNavigateToTagList)
-            // 編集の協力者に Discord のロールを渡す入口。セッションで本人を確かめるので
-            // ログイン中だけ出す (未ログインで押しても 401 になるだけ)。
-            if (isSignedIn) {
-                ImasShortcutTile(
-                    Icons.Filled.WorkspacePremium, "Discord",
-                    seed = pickSeed, isLoading = isLinkingDiscord, onClick = onRequestDiscordLink
-                )
-            }
+        CommunityShortcutGroup(
+            pickSeed = pickSeed,
+            onNavigateToPolls = onNavigateToPolls,
+            onNavigateToEditHistory = onNavigateToEditHistory,
+            onNavigateToTagActivity = onNavigateToTagActivity,
+            onNavigateToTagList = onNavigateToTagList,
+            isSignedIn = isSignedIn,
+            isLinkingDiscord = isLinkingDiscord,
+            onRequestDiscordLink = onRequestDiscordLink
+        )
+        ResearchShortcutGroup(
+            pickSeed = pickSeed,
+            onNavigateToStats = onNavigateToStats,
+            onNavigateToTimeline = { onNavigateToTimeline(timelineBrandId) }
+        )
+    }
+}
+
+/** 入口の「みんな」(お題・タグ・動き・タグ一覧・Discord)。プロデュースと横メニューの「みんな」で同じもの (iOS `CommunityShortcutGroup`)。 */
+@Composable
+internal fun CommunityShortcutGroup(
+    pickSeed: String?,
+    onNavigateToPolls: () -> Unit,
+    onNavigateToEditHistory: () -> Unit,
+    onNavigateToTagActivity: () -> Unit,
+    onNavigateToTagList: () -> Unit,
+    isSignedIn: Boolean,
+    isLinkingDiscord: Boolean,
+    onRequestDiscordLink: () -> Unit
+) {
+    ImasShortcutGroup("みんな") {
+        ImasShortcutTile(Icons.Filled.HowToVote, "お題", seed = pickSeed, onClick = onNavigateToPolls)
+        ImasShortcutTile(Icons.Filled.LocalFireDepartment, "タグ", seed = pickSeed, onClick = onNavigateToTagActivity)
+        ImasShortcutTile(Icons.Filled.History, "動き", seed = pickSeed, onClick = onNavigateToEditHistory)
+        // iOS のノートの位置。Android にはノートが無いので、ここからしか行けないタグ一覧を置く。
+        ImasShortcutTile(Icons.Filled.Sell, "タグ一覧", seed = pickSeed, onClick = onNavigateToTagList)
+        // 編集の協力者に Discord のロールを渡す入口。セッションで本人を確かめるので
+        // ログイン中だけ出す (未ログインで押しても 401 になるだけ)。
+        if (isSignedIn) {
+            ImasShortcutTile(
+                Icons.Filled.WorkspacePremium, "Discord",
+                seed = pickSeed, isLoading = isLinkingDiscord, onClick = onRequestDiscordLink
+            )
         }
-        val articleNavigator = LocalArticleNavigator.current
-        ImasShortcutGroup("しらべる") {
-            if (articleNavigator != null) {
-                ImasShortcutTile(Icons.AutoMirrored.Outlined.MenuBook, "用語辞典", seed = pickSeed, onClick = { articleNavigator.openGlossary() })
-            }
-            ImasShortcutTile(Icons.Filled.BarChart, "統計", seed = pickSeed, onClick = onNavigateToStats)
-            // 年表は担当アイドルのブランドから開く (見たい歴史はたいてい担当の歴史)。
-            ImasShortcutTile(Icons.Filled.Timeline, "年表", seed = pickSeed, onClick = { onNavigateToTimeline(timelineBrandId) })
+    }
+}
+
+/** 入口の「しらべる」(統計・年表・用語辞典)。プロデュースと横メニューの「しらべる」で同じもの (iOS `ResearchShortcutGroup`)。 */
+@Composable
+internal fun ResearchShortcutGroup(pickSeed: String?, onNavigateToStats: () -> Unit, onNavigateToTimeline: () -> Unit) {
+    val articleNavigator = LocalArticleNavigator.current
+    ImasShortcutGroup("しらべる") {
+        ImasShortcutTile(Icons.Filled.BarChart, "統計", seed = pickSeed, onClick = onNavigateToStats)
+        // 年表は担当アイドルのブランドから開く (見たい歴史はたいてい担当の歴史)。
+        ImasShortcutTile(Icons.Filled.Timeline, "年表", seed = pickSeed, onClick = onNavigateToTimeline)
+        if (articleNavigator != null) {
+            ImasShortcutTile(Icons.AutoMirrored.Outlined.MenuBook, "用語辞典", seed = pickSeed, onClick = { articleNavigator.openGlossary() })
         }
     }
 }
@@ -368,7 +405,7 @@ private fun ShortcutsSection(
  * 「壊れている」と読まれるので、一覧が入るまで出さない。
  */
 @Composable
-private fun ActivitySection(
+internal fun ActivitySection(
     state: ProduceUiState,
     onAttendedClick: () -> Unit,
     onFavoritesClick: () -> Unit,
