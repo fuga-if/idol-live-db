@@ -75,9 +75,9 @@ export async function handleAuth(ctx: RouteContext): Promise<Response | null> {
     // 自前で表示名を復元できない。upsert 後の正準 display_name を返し、クライアントが
     // userName を即復元できるようにする (これが無いと再ログイン直後に表示名が空になる)。
     // admin の判定も、この行の is_admin と env の許可リストで済ませる (同じ行を読み直さない)。
-    const dbRow = await env.DB.prepare("SELECT display_name, is_admin, handle FROM users WHERE id = ?")
+    const dbRow = await env.DB.prepare("SELECT display_name, is_admin, handle, avatar_file FROM users WHERE id = ?")
       .bind(verified.uid)
-      .first<{ display_name: string; is_admin: number; handle: string | null }>();
+      .first<{ display_name: string; is_admin: number; handle: string | null; avatar_file: string | null }>();
     const isAdmin = isAllowlistedAdmin(env, verified.uid) || !!dbRow?.is_admin;
     return json({
       sessionToken,
@@ -87,6 +87,8 @@ export async function handleAuth(ctx: RouteContext): Promise<Response | null> {
       displayName: dbRow?.display_name ?? null,
       // 書き手の @ID。null ならアプリはログイン直後のチュートリアルで決めてもらう。
       handle: dbRow?.handle ?? null,
+      // 自分で上げたプロフィール画像 (無ければ null)。/auth/me と同じ形。
+      avatarUrl: avatarUrl(dbRow?.avatar_file),
       expiresIn: SESSION_JWT_TTL_SECONDS,
     });
   }

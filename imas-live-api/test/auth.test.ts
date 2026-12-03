@@ -78,9 +78,9 @@ describe("POST /auth/login", () => {
       body: { identity_token: await appleToken("apple-1"), display_name: "りん" },
     });
     expect(res.status).toBe(200);
-    expect(Object.keys(res.body).sort()).toEqual(["displayName", "email", "expiresIn", "handle", "isAdmin", "sessionToken", "uid"]);
+    expect(Object.keys(res.body).sort()).toEqual(["avatarUrl", "displayName", "email", "expiresIn", "handle", "isAdmin", "sessionToken", "uid"]);
     expect(res.body).toMatchObject({
-      uid: "apple-1", email: "apple-1@example.com", isAdmin: false, displayName: "りん", expiresIn: YEAR,
+      uid: "apple-1", email: "apple-1@example.com", isAdmin: false, displayName: "りん", expiresIn: YEAR, avatarUrl: null,
     });
     expect(decodePayload(res.body.sessionToken)).toMatchObject({ sub: "apple-1", iss: "imas-live-db" });
 
