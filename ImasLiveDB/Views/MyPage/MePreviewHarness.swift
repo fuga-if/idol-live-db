@@ -11,6 +11,8 @@ import UIKit
 enum MePreviewHarness {
     enum Mode: String {
         case signedIn, photo, crop
+        /// 「自分」の画面・プロフィールを編集 を直に開く (写真あり)。
+        case me, edit
     }
 
     static var envMode: Mode? {
@@ -27,7 +29,7 @@ enum MePreviewHarness {
         auth.isSignedIn = true
         auth.userName = "しおりP"
         auth.writerHandle = "shiori_p"
-        auth.avatarURL = mode == .photo ? sampleImageURL() : nil
+        auth.avatarURL = (mode == .photo || mode == .me || mode == .edit) ? sampleImageURL() : nil
     }
 
     /// 写真の代わりの絵 (ファイルに書いて URL で渡す。アイコンは URL から読む)。

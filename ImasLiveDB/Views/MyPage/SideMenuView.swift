@@ -25,7 +25,7 @@ final class SideMenuState {
 
 /// 横メニューから開く画面。
 enum SideMenuDestination: String, Identifiable {
-    case me, settings, notes, producerCard, help, login
+    case me, settings, oshi, notes, producerCard, help, login
     case play, records, research, community
     var id: String { rawValue }
 }
@@ -53,7 +53,7 @@ struct SideMenuView: View {
             }
             ScrollView {
                 VStack(spacing: 0) {
-                    item("担当アイドル", "heart", .me, count: records.pickCount)
+                    item("担当アイドル", "heart", .oshi, count: records.pickCount)
                     item("P名刺", "person.text.rectangle", .producerCard)
                     if auth.isSignedIn { item("自分のノート", "pencil.line", .notes) }
                     ImasRowDivider(inset: DS.Space.rowH)
@@ -117,6 +117,7 @@ struct SideMenuDestinationScreen: View {
         case .login: LoginToEditSheet()
         case .notes: wrapped { NotesView(initialTab: 1) }
         case .producerCard: wrapped { MyProducerCardView() }
+        case .oshi: MyOshiView()
         case .play: PlayHubView()
         case .records: RecordsHubView()
         case .research: ResearchHubView()

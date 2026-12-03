@@ -273,6 +273,12 @@ struct ImasLiveDBApp: App {
             .fullScreenCover(isPresented: .constant(MePreviewHarness.envMode == .crop)) {
                 MePreviewHarness.CropScreen()
             }
+            .sheet(isPresented: .constant(MePreviewHarness.envMode == .me)) {
+                MyPageView(scope: .me).environment(appDatabase).environment(syncEngine)
+            }
+            .sheet(isPresented: .constant(MePreviewHarness.envMode == .edit)) {
+                ProfileEditSheet()
+            }
             #endif
     }
 }
