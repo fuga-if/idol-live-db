@@ -48,8 +48,8 @@ import uniffi.imas_core.SongGuessRow
 import uniffi.imas_core.SongGuessVerdict
 
 // =============================================================================
-// 曲当ての回答チケット。iOS SongGuessTicket.swift の移植。
-// 1 回答 = 生成りのチケット 1 枚で、5 項目の判定を縦に並べる。
+// 曲当ての判定の印と、1 項目の内訳行。iOS SongGuessMarks.swift の移植。
+// 盤面 (SongGuessBoard) の行を開いたときに使う。
 // 判定は色だけに頼らず、印の形と柄でも分ける:
 //   一致 = 墨の塗りに ✓ / 一部一致 = 斜線の柄に △ / 外れ = 線だけに ✕ / 情報なし = 点線に −
 // =============================================================================
@@ -115,7 +115,7 @@ val SongGuessClueKind.label: String
         SongGuessClueKind.LYRICIST -> "作詞"
     }
 
-private val SongGuessVerdict.spokenLabel: String
+internal val SongGuessVerdict.spokenLabel: String
     get() = when (this) {
         SongGuessVerdict.MATCH -> "一致"
         SongGuessVerdict.PARTIAL -> "一部一致"
@@ -165,64 +165,5 @@ fun SongGuessClueRow(clue: SongGuessClue) {
                 }
             }
         }
-    }
-}
-
-/** 回答 1 回ぶんのチケット。[label] は「#03」「0曲目」のような見出しの印字。 */
-@Composable
-fun SongGuessTicket(row: SongGuessRow, label: String) {
-    run {
-        QuizTicket {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 10.dp)
-            ) {
-                ImasArtwork(title = row.title, size = 44.dp, imageUrl = row.artworkUrl)
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                    Text(label, style = QS.mono(11, tracking = 1.2f), color = QS.paperSub)
-                    Text(row.title, style = QS.text(18, FontWeight.Black), color = QS.paperInk, maxLines = 2)
-                }
-                if (row.isCorrect) {
-                    Text(
-                        "正解", style = QS.text(13, FontWeight.Black), color = QS.stamp,
-                        modifier = Modifier
-                            .rotate(-6f)
-                            .border(2.dp, QS.stamp, RoundedCornerShape(4.dp))
-                            .padding(horizontal = 8.dp, vertical = 3.dp)
-                    )
-                }
-            }
-            QuizTicketNotch()
-            Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp)) {
-                row.clues.forEachIndexed { i, clue ->
-                    if (i > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(QS.paperLine))
-                    SongGuessClueRow(clue)
-                }
-            }
-        }
-    }
-}
-
-/** 印の見方 (ゲーム画面の上に 1 行)。 */
-@Composable
-fun SongGuessLegend() {
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .clearAndSetSemantics { contentDescription = "印の見方: 塗りは一致、斜線は一部一致、線だけは不一致" }
-    ) {
-        listOf(SongGuessVerdict.MATCH to "一致", SongGuessVerdict.PARTIAL to "一部一致", SongGuessVerdict.MISS to "不一致")
-            .forEach { (verdict, text) ->
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Box(Modifier.clip(RoundedCornerShape(7.dp)).background(QS.paper).padding(3.dp)) {
-                        SongGuessMark(verdict, size = 20.dp)
-                    }
-                    Text(text, style = QS.text(12, FontWeight.Bold), color = QS.dim)
-                }
-            }
-        Spacer(Modifier.weight(1f))
     }
 }

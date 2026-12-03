@@ -1,7 +1,7 @@
 import SwiftUI
 
 // =============================================================================
-// 曲当ての回答チケット。1 回答 = 生成りのチケット 1 枚で、5 項目の判定を縦に並べる。
+// 曲当ての判定の印と、1 項目の内訳行。盤面 (SongGuessBoard) の行を開いたときに使う。
 //
 // 判定は色だけに頼らず、印の形と柄でも分ける (色覚に依らず読めるように):
 //   一致     … 墨で塗った四角に ✓
@@ -136,66 +136,5 @@ struct SongGuessClueRow: View {
         var text = "\(clue.kind.label) \(clue.verdict.spokenLabel) \(clue.tokens.map(\.label).joined(separator: "、"))"
         if let direction = clue.direction { text += direction == .later ? " 正解はもっと後" : " 正解はもっと前" }
         return text
-    }
-}
-
-/// 回答 1 回ぶんのチケット。
-struct SongGuessTicket: View {
-    let row: SongGuessRow
-    /// 「#03」「0曲目」のような見出しの印字。
-    let label: String
-
-    var body: some View {
-        QuizTicket {
-            HStack(spacing: 12) {
-                ImasArtwork(title: row.title, size: 44, imageURL: row.artworkUrl.flatMap { URL(string: $0) })
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(label).font(QS.mono(11)).tracking(1.2).foregroundStyle(QS.paperSub)
-                    Text(row.title).font(QS.text(18, weight: .black))
-                        .lineLimit(2).minimumScaleFactor(0.75)
-                }
-                Spacer(minLength: 0)
-                if row.isCorrect {
-                    Text("正解")
-                        .font(QS.text(13, weight: .black))
-                        .foregroundStyle(QS.stamp)
-                        .padding(.horizontal, 8).padding(.vertical, 3)
-                        .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(QS.stamp, lineWidth: 2))
-                        .rotationEffect(.degrees(-6))
-                }
-            }
-            .padding(.horizontal, 16).padding(.top, 14).padding(.bottom, 10)
-            QuizTicketNotch()
-            VStack(spacing: 0) {
-                ForEach(Array(row.clues.enumerated()), id: \.offset) { i, clue in
-                    if i > 0 { Rectangle().fill(QS.paperLine).frame(height: 1) }
-                    SongGuessClueRow(clue: clue)
-                }
-            }
-            .padding(.horizontal, 16).padding(.bottom, 8)
-        }
-    }
-}
-
-/// 印の見方 (ゲーム画面の上に 1 行)。
-struct SongGuessLegend: View {
-    var body: some View {
-        HStack(spacing: 14) {
-            item(.match, "一致")
-            item(.partial, "一部一致")
-            item(.miss, "不一致")
-            Spacer(minLength: 0)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("印の見方: 塗りは一致、斜線は一部一致、線だけは不一致")
-    }
-
-    private func item(_ verdict: SongGuessVerdict, _ text: String) -> some View {
-        HStack(spacing: 6) {
-            SongGuessMark(verdict: verdict, size: 20)
-                .padding(3)
-                .background(QS.paper, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
-            Text(text).font(QS.text(12, weight: .bold)).foregroundStyle(QS.dim)
-        }
     }
 }

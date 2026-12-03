@@ -18,8 +18,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -47,6 +45,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
@@ -90,9 +91,11 @@ import kotlinx.coroutines.launch
 import uniffi.imas_core.QuizSessionResult
 import uniffi.imas_core.SongGuessCandidate
 import uniffi.imas_core.SongGuessGame
+import uniffi.imas_core.SongGuessNote
 import uniffi.imas_core.SongGuessRow
 import uniffi.imas_core.songGuessIsOver
 import uniffi.imas_core.songGuessMaxGuesses
+import uniffi.imas_core.songGuessNotes
 import uniffi.imas_core.songGuessResult
 import uniffi.imas_core.songGuessShareText
 import uniffi.imas_core.songGuessTimeLimitSecs
@@ -114,6 +117,8 @@ data class SongGuessUiState(
     val rows: List<SongGuessRow> = emptyList(),
     val query: String = "",
     val candidates: List<SongGuessCandidate> = emptyList(),
+    /** 推理メモ (回答を足すたびにコアが作り直す)。 */
+    val notes: List<SongGuessNote> = emptyList(),
     val isJudging: Boolean = false,
     val secondsLeft: Int = 0,
     val result: QuizSessionResult? = null,
@@ -151,7 +156,10 @@ class SongGuessViewModel(
             val seed = Random.Default.nextLong().toULong()
             val brandIds = selectedBrandIds.toList()
             val game = runCatching { snapshots.query { it.songGuessStart(brandIds, seed) } }.getOrNull()
-            _uiState.value = SongGuessUiState(isLoading = false, game = game)
+            _uiState.value = SongGuessUiState(
+                isLoading = false, game = game,
+                notes = game?.let { songGuessNotes(listOf(it.opening)) }.orEmpty()
+            )
             restartTimer()
         }
     }
@@ -185,7 +193,10 @@ class SongGuessViewModel(
 
     private fun append(row: SongGuessRow) {
         val rows = _uiState.value.rows + row
-        _uiState.value = _uiState.value.copy(rows = rows, query = "", candidates = emptyList())
+        val opening = listOfNotNull(_uiState.value.game?.opening)
+        _uiState.value = _uiState.value.copy(
+            rows = rows, query = "", candidates = emptyList(), notes = songGuessNotes(opening + rows)
+        )
         if (songGuessIsOver(mode.core, row.isCorrect, rows.size.toUInt())) finish() else restartTimer()
     }
 
@@ -282,7 +293,8 @@ fun SongGuessScreen(
                     SocialShare.shareText(context, viewModel.shareText())
                 }
             }
-        }
+        },
+        bottomBar = { if (game != null && result == null && !state.isLoading) SongGuessInputDock(state, viewModel) }
     ) {
         when {
             state.isLoading -> ImasInlineLoading(tint = QS.ink)
@@ -302,8 +314,6 @@ fun SongGuessScreen(
 @Composable
 private fun SongGuessPlay(game: SongGuessGame, state: SongGuessUiState, viewModel: SongGuessViewModel) {
     val haptics = rememberImasHaptics()
-    var focused by remember { mutableStateOf(false) }
-    val focusManager = LocalFocusManager.current
     LaunchedEffect(state.rows.size) {
         if (state.rows.isNotEmpty()) {
             if (state.rows.last().isCorrect) haptics.impactMedium() else haptics.impactLight()
@@ -345,7 +355,50 @@ private fun SongGuessPlay(game: SongGuessGame, state: SongGuessUiState, viewMode
         }
     }
 
-    // 回答欄。
+    SongGuessNotesCard(state.notes)
+    SongGuessBoard(rows = state.rows, opening = game.opening)
+    GiveUpButton { viewModel.finish() }
+}
+
+/** 画面の下の入力欄 + 候補 (指の届く位置。候補は欄の上に出す)。 */
+@Composable
+private fun SongGuessInputDock(state: SongGuessUiState, viewModel: SongGuessViewModel) {
+    var focused by remember { mutableStateOf(false) }
+    val focusManager = LocalFocusManager.current
+    Column(
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(QS.bg)
+            .drawBehind { drawLine(QS.rowLine, Offset(0f, 0f), Offset(size.width, 0f), 1.dp.toPx()) }
+            .navigationBarsPadding()
+            .padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 8.dp)
+    ) {
+    AnimatedVisibility(visible = state.candidates.isNotEmpty() && focused, enter = fadeIn(), exit = fadeOut()) {
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(QS.panel)) {
+            state.candidates.take(5).forEachIndexed { i, c ->
+                if (i > 0) Box(Modifier.fillMaxWidth().padding(0.dp).background(QS.rowLine).heightIn(min = 1.dp, max = 1.dp))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 54.dp)
+                        .quizPress {
+                            focusManager.clearFocus()
+                            viewModel.pick(c.songId)
+                        }
+                        .padding(horizontal = 12.dp)
+                ) {
+                    ImasArtwork(title = c.title, size = 40.dp, imageUrl = c.artworkUrl)
+                    Column(Modifier.weight(1f)) {
+                        Text(c.title, style = QS.text(15, FontWeight.Bold), color = QS.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(c.detail, style = QS.text(11), color = QS.dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+            }
+        }
+    }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -387,38 +440,7 @@ private fun SongGuessPlay(game: SongGuessGame, state: SongGuessUiState, viewMode
         if (state.isJudging) CircularProgressIndicator(Modifier.size(18.dp), color = QS.dim, strokeWidth = 2.dp)
     }
 
-    AnimatedVisibility(visible = state.candidates.isNotEmpty() && focused, enter = fadeIn(), exit = fadeOut()) {
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(QS.panel)) {
-            state.candidates.take(8).forEachIndexed { i, c ->
-                if (i > 0) Box(Modifier.fillMaxWidth().padding(0.dp).background(QS.rowLine).heightIn(min = 1.dp, max = 1.dp))
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 54.dp)
-                        .quizPress {
-                            focusManager.clearFocus()
-                            viewModel.pick(c.songId)
-                        }
-                        .padding(horizontal = 12.dp)
-                ) {
-                    ImasArtwork(title = c.title, size = 40.dp, imageUrl = c.artworkUrl)
-                    Column(Modifier.weight(1f)) {
-                        Text(c.title, style = QS.text(15, FontWeight.Bold), color = QS.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(c.detail, style = QS.text(11), color = QS.dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-                }
-            }
-        }
     }
-
-    Box(Modifier.padding(top = 4.dp)) { SongGuessLegend() }
-    state.rows.withIndex().reversed().forEach { (i, row) ->
-        SongGuessTicket(row, label = "#%02d".format(i + 1))
-    }
-    Box(Modifier.alpha(0.9f)) { SongGuessTicket(game.opening, label = "0曲目 · はじめのヒント") }
-    GiveUpButton { viewModel.finish() }
 }
 
 /** 降参は押し間違えないよう長押しにする。 */
@@ -526,20 +548,9 @@ private fun SongGuessResult(
     }
 
     if (state.rows.isNotEmpty()) {
-        // 回答の振り返り。左右にスワイプして 1 枚ずつ見る。
-        val pager = rememberPagerState(initialPage = state.rows.lastIndex) { state.rows.size }
-        Row(Modifier.fillMaxWidth()) {
-            Text("回答を振り返る", style = QS.text(12, FontWeight.Bold), color = QS.dim, modifier = Modifier.weight(1f))
-            Text("${pager.currentPage + 1} / ${state.rows.size}", style = QS.mono(12), color = QS.dim)
-        }
-        HorizontalPager(state = pager, pageSpacing = 12.dp, verticalAlignment = Alignment.Top) { page ->
-            SongGuessTicket(state.rows[page], label = "#%02d".format(page + 1))
-        }
-        Text(
-            "左右にスワイプ", style = QS.text(11), color = QS.faint,
-            modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center
-        )
+        // 回答の振り返り (遊んでいたときと同じ盤面。行をタップすると内訳が開く)。
+        Text("回答の盤面", style = QS.text(12, FontWeight.Bold), color = QS.dim)
+        SongGuessBoard(rows = state.rows, opening = game.opening)
     }
 
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 4.dp)) {

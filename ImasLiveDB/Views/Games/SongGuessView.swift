@@ -27,7 +27,10 @@ struct SongGuessView: View {
     /// 結果画面の「曲の詳細を見る」で開く曲。
     @State private var answerSong: Song?
     @State private var detail: DetailDestination?
-    @State private var reviewIndex = 0
+    /// 盤面で内訳を開いている行。
+    @State private var openRowId: String?
+    /// 推理メモ (回答を足すたびにコアが作り直す)。
+    @State private var notes: [SongGuessNote] = []
     @State private var appeared = false
     @FocusState private var isFieldFocused: Bool
     @Environment(\.dismiss) private var dismiss
@@ -64,6 +67,10 @@ struct SongGuessView: View {
         }) {
             content
         }
+        // 入力欄は指の届く画面の下に置き、候補はその上に出す (キーボードと一緒に上がる)。
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if game != nil && result == nil && !isLoading { inputDock }
+        }
         .sheet(item: $detail) { dest in
             DetailSheetView(destination: dest).environment(database)
         }
@@ -95,18 +102,22 @@ struct SongGuessView: View {
     @ViewBuilder
     private func playView(_ game: SongGuessGame) -> some View {
         progress
-        answerField
-        if !candidates.isEmpty && isFieldFocused {
-            candidateList
+        SongGuessNotesCard(notes: notes)
+        SongGuessBoard(rows: rows, opening: game.opening, openId: $openRowId)
+        giveUpButton.padding(.top, 4)
+    }
+
+    /// 画面の下の入力欄 + 候補。
+    private var inputDock: some View {
+        VStack(spacing: 8) {
+            if !candidates.isEmpty && isFieldFocused {
+                candidateList
+            }
+            answerField
         }
-        SongGuessLegend().padding(.top, 4)
-        ForEach(Array(rows.enumerated().reversed()), id: \.element.songId) { i, row in
-            SongGuessTicket(row: row, label: String(format: "#%02d", i + 1))
-                .transition(.move(edge: .top).combined(with: .opacity))
-        }
-        SongGuessTicket(row: game.opening, label: "0曲目 · はじめのヒント")
-            .opacity(0.9)
-        giveUpButton.padding(.top, 8)
+        .padding(.horizontal, 16).padding(.top, 10).padding(.bottom, 8)
+        .background(QS.bg)
+        .overlay(alignment: .top) { Rectangle().fill(QS.rowLine).frame(height: 1) }
     }
 
     /// 残り回数 (ペンライト) と持ち時間。
@@ -179,7 +190,7 @@ struct SongGuessView: View {
 
     private var candidateList: some View {
         VStack(spacing: 0) {
-            ForEach(Array(candidates.prefix(8).enumerated()), id: \.element.songId) { i, c in
+            ForEach(Array(candidates.prefix(5).enumerated()), id: \.element.songId) { i, c in
                 Button { pick(c.songId) } label: {
                     HStack(spacing: 12) {
                         ImasArtwork(title: c.title, size: 40, imageURL: c.artworkUrl.flatMap { URL(string: $0) })
@@ -312,29 +323,11 @@ struct SongGuessView: View {
         }
     }
 
-    /// 回答の振り返り。左右にスワイプして 1 枚ずつ見る。
+    /// 回答の振り返り (遊んでいたときと同じ盤面。行をタップすると内訳が開く)。
     private var review: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Text("回答を振り返る")
-                Spacer()
-                Text("\(reviewIndex + 1) / \(rows.count)").font(QS.mono(12))
-            }
-            .font(QS.text(12, weight: .bold)).foregroundStyle(QS.dim)
-            TabView(selection: $reviewIndex) {
-                ForEach(Array(rows.enumerated()), id: \.element.songId) { i, row in
-                    ScrollView {
-                        SongGuessTicket(row: row, label: String(format: "#%02d", i + 1))
-                    }
-                    .scrollBounceBehavior(.basedOnSize)
-                    .padding(.horizontal, 2)
-                    .tag(i)
-                }
-            }
-            .tabViewStyle(.page(indexDisplayMode: .never))
-            .frame(height: 430)
-            Text("左右にスワイプ").font(QS.text(11)).foregroundStyle(QS.faint)
-                .frame(maxWidth: .infinity)
+            Text("回答の盤面").font(QS.text(12, weight: .bold)).foregroundStyle(QS.dim)
+            SongGuessBoard(rows: rows, opening: game?.opening, openId: $openRowId)
         }
     }
 
@@ -385,7 +378,10 @@ struct SongGuessView: View {
     private func append(_ row: SongGuessRow) {
         query = ""
         candidates = []
-        withAnimation(.spring(response: 0.4, dampingFraction: 0.82)) { rows.append(row) }
+        withAnimation(.spring(response: 0.4, dampingFraction: 0.82)) {
+            rows.append(row)
+            notes = songGuessNotes(rows: (game.map { [$0.opening] } ?? []) + rows)
+        }
         UINotificationFeedbackGenerator().notificationOccurred(row.isCorrect ? .success : .warning)
         if songGuessIsOver(mode: mode.core, solved: row.isCorrect, guessesUsed: UInt32(rows.count)) {
             finish()
@@ -404,7 +400,7 @@ struct SongGuessView: View {
         let update = GameProgressStore.shared.recordResult(
             .songGuess, score: Int(sessionResult.points), outOf: Int(sessionResult.outOf))
         isNewBest = update.isNewBest
-        reviewIndex = max(0, rows.count - 1)
+        openRowId = nil
         appeared = false
         withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) { result = sessionResult }
         withAnimation(.spring(response: 0.5, dampingFraction: 0.62).delay(0.15)) { appeared = true }
@@ -427,8 +423,9 @@ struct SongGuessView: View {
         isNewBest = false
         previousBest = nil
         answerSong = nil
-        reviewIndex = 0
+        openRowId = nil
         game = next
+        notes = next.map { songGuessNotes(rows: [$0.opening]) } ?? []
         isLoading = false
         restartTimer()
     }
