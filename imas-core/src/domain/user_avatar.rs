@@ -12,12 +12,30 @@ pub const USER_AVATAR_JPEG_QUALITY: f64 = 0.85;
 /// 自前で上げた画像の URL の頭 (API の AVATAR_PREFIX と同じ)。
 pub const USER_AVATAR_URL_PREFIX: &str = "https://idollivedb.fugaapp.site/notes/avatars/";
 
-/// 出してよいプロフィール画像の URL か。自前で上げたものだけ (古い API が返す Google の写真などは出さない)。
-pub fn user_avatar_accepts_url(url: &str) -> bool {
+/// Google ログインの写真の URL の頭 (API の GOOGLE_PHOTO_PREFIX と同じ)。
+pub const USER_AVATAR_GOOGLE_PREFIX: &str = "https://lh3.googleusercontent.com/";
+
+/// 自前で上げた画像の URL か。
+pub fn user_avatar_is_uploaded(url: &str) -> bool {
     url.strip_prefix(USER_AVATAR_URL_PREFIX).is_some_and(|f| {
         let (name, ext) = f.split_once('.').unwrap_or(("", ""));
         name.len() == 16 && name.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit()) && matches!(ext, "jpg" | "png" | "webp")
     })
+}
+
+/// 出してよいプロフィール画像の URL か。自前で上げたものと Google ログインの写真だけ (ほかの外部の URL は出さない)。
+pub fn user_avatar_accepts_url(url: &str) -> bool {
+    user_avatar_is_uploaded(url)
+        || (url.starts_with(USER_AVATAR_GOOGLE_PREFIX) && !url.chars().any(|c| c.is_whitespace() || matches!(c, '"' | '\'' | '<' | '>')))
+}
+
+/// 「画像を外す」の確かめの文。いま出ているものが上げた画像か Google の写真かで、外したあとが違う。
+pub fn user_avatar_remove_confirm(current_url: &str) -> String {
+    if user_avatar_is_uploaded(current_url) {
+        "上げた画像を外しますか？（Google でログインしている人は Google の写真に戻ります）".into()
+    } else {
+        "Google の写真を外して、頭文字の表示にしますか？".into()
+    }
 }
 
 /// 切り抜きで拡大できる上限 (枠いっぱいに収めた大きさを 1 とする)。
@@ -113,7 +131,7 @@ pub fn user_avatar_texts() -> UserAvatarTexts {
         crop_hint: "動かして丸の中に収めてください。2 本の指で大きさを変えられます。".into(),
         choose: "画像を選ぶ".into(),
         remove: "画像を外す".into(),
-        remove_confirm: "プロフィール画像を外して、頭文字の表示に戻しますか？".into(),
+        remove_confirm: "プロフィール画像を外しますか？".into(),
         uploading: "画像を上げています".into(),
         failed_title: "画像を変えられませんでした".into(),
         guideline: "ノートの書き手の欄などに、ほかの人にも見えます。権利者のガイドラインや利用規約に従った画像にしてください。".into(),
@@ -176,7 +194,10 @@ mod tests {
     #[test]
     fn only_own_avatar_urls_are_shown() {
         assert!(user_avatar_accepts_url("https://idollivedb.fugaapp.site/notes/avatars/abcdefgh23456789.jpg"));
-        assert!(!user_avatar_accepts_url("https://lh3.googleusercontent.com/a/xyz"));
+        assert!(user_avatar_accepts_url("https://lh3.googleusercontent.com/a/xyz=s96-c"));
+        assert!(!user_avatar_accepts_url("https://example.com/a.png"));
+        assert!(user_avatar_remove_confirm("https://lh3.googleusercontent.com/a/x").contains("頭文字"));
+        assert!(user_avatar_remove_confirm("https://idollivedb.fugaapp.site/notes/avatars/abcdefgh23456789.jpg").contains("Google の写真に戻"));
         assert!(!user_avatar_accepts_url("https://idollivedb.fugaapp.site/notes/avatars/../x.jpg"));
         assert!(!user_avatar_accepts_url("https://idollivedb.fugaapp.site/notes/avatars/abcdefgh23456789.gif"));
     }

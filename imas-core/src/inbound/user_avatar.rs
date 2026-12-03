@@ -50,8 +50,14 @@ pub fn user_avatar_max_zoom() -> f64 {
     user_avatar::USER_AVATAR_MAX_ZOOM
 }
 
-/// 出してよいプロフィール画像の URL か (自前で上げたものだけ)。
+/// 出してよいプロフィール画像の URL か (自前で上げたものと Google ログインの写真)。
 #[uniffi::export]
 pub fn user_avatar_accepts_url(url: String) -> bool {
     user_avatar::user_avatar_accepts_url(&url)
+}
+
+/// 「画像を外す」の確かめの文 (上げた画像か Google の写真かで外したあとが違う)。
+#[uniffi::export]
+pub fn user_avatar_remove_confirm(current_url: String) -> String {
+    user_avatar::user_avatar_remove_confirm(&current_url)
 }
