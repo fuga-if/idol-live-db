@@ -1,14 +1,16 @@
 // routes/avatars.ts — ユーザーごとのプロフィール画像。本人がアプリから上げ、R2 (NOTE_IMAGES) の avatars/ に置く。
 //
 //   PUT    /me/avatar                 上げる・差し替える (要ログイン)。本体は画像のバイト列そのもの。返すのは { avatarUrl }
-//   DELETE /me/avatar                 消す (頭文字の表示に戻る)
+//   DELETE /me/avatar                 外す。自前の画像があればそれを消す (Google の写真があればそれに戻る)。
+//                                     自前の画像が無いとき (Google の写真を出しているとき) は Google の写真を隠す (頭文字に戻る)
 //   DELETE /admin/users/:id/avatar    運営が消す (モデレーター)
 //   GET    /avatars/:file             中身。アプリはこの口を直接、Web は /notes/avatars/:file を Worker 経由 (WebReader) で読む
 //
 // 種類は中身の頭の数バイトで決める (jpg / png / webp。動く GIF は受けない)。付帯情報 (EXIF 等) は外して置く。
 // ファイル名は上げるたびに新しいランダムの名前 (= 版) なので、同じ名前の中身は変わらない。
 // 見せるのは users.avatar_file がその名前の行があるときだけ。差し替え・削除・退会で R2 からも消す。
-// 表示に出すのは自前の画像だけ。users.avatar_url (Google の picture) は使わない (migrations/0063)。
+// 出す順は 自前の画像 → Google ログインの写真 (users.avatar_url、lh3.googleusercontent.com だけ) → 頭文字 (null)。
+// Google の写真は avatar_google_hidden = 1 で隠す (migrations/0063)。
 
 import { getAuthUser } from "../auth";
 import { checkRateLimit } from "../rate_limit";
@@ -30,9 +32,20 @@ const FILE = /^[a-z0-9]{16}\.(jpg|png|webp)$/;
 
 const key = (file: string) => `avatars/${file}`;
 
-/** users.avatar_file から表示の URL。無い・形が違うなら null。 */
-export function avatarUrl(file: string | null | undefined): string | null {
-  return file && FILE.test(file) ? `${AVATAR_PREFIX}${file}` : null;
+/** Google ログインの写真として出してよい URL の頭。ほかの外部の URL は出さない。 */
+export const GOOGLE_PHOTO_PREFIX = "https://lh3.googleusercontent.com/";
+
+/** 表示に使う URL を決める列 (SELECT で `u.` を付けて並べる)。 */
+export const AVATAR_COLUMNS = "avatar_file, avatar_url, avatar_google_hidden";
+export type AvatarCols = { avatar_file: string | null; avatar_url: string | null; avatar_google_hidden: number | null };
+
+/** 表示の URL。自前の画像 → Google の写真 (隠していなければ) → null (頭文字)。 */
+export function avatarUrl(row: Partial<AvatarCols> | null | undefined): string | null {
+  if (!row) return null;
+  if (row.avatar_file && FILE.test(row.avatar_file)) return `${AVATAR_PREFIX}${row.avatar_file}`;
+  const g = row.avatar_url;
+  if (!row.avatar_google_hidden && g && g.startsWith(GOOGLE_PHOTO_PREFIX) && !/[\s"'<>]/.test(g)) return g;
+  return null;
 }
 
 function newFileName(ext: AvatarExt): string {
@@ -52,7 +65,7 @@ async function dropFile(ctx: Pick<RouteContext, "env" | "url" | "waitUntil">, fi
   }
 }
 
-/** 本人または運営が消す。消したら true。 */
+/** 自前の画像を消す。消したら true。 */
 async function clearAvatar(ctx: RouteContext, uid: string): Promise<boolean> {
   const row = await ctx.env.DB.prepare("SELECT avatar_file FROM users WHERE id = ?").bind(uid).first<{ avatar_file: string | null }>();
   if (!row?.avatar_file) return false;
@@ -93,14 +106,18 @@ export async function handleAvatars(ctx: RouteContext): Promise<Response | null>
     await env.NOTE_IMAGES.put(key(file), clean, { httpMetadata: { contentType: TYPES[sniffed] } });
     await env.DB.prepare("UPDATE users SET avatar_file = ?, updated_at = datetime('now') WHERE id = ?").bind(file, user.uid).run();
     await dropFile(ctx, old.avatar_file);
-    return json({ avatarUrl: avatarUrl(file) });
+    return json({ avatarUrl: avatarUrl({ avatar_file: file }) });
   }
 
   if (path === "/me/avatar" && method === "DELETE") {
     const user = await getAuthUser(request, env);
     if (!user) return error("Unauthorized", 401);
-    await clearAvatar(ctx, user.uid);
-    return json({ avatarUrl: null });
+    // 自前の画像があればそれを消す (Google の写真があればそれが出る)。無ければ Google の写真を隠す。
+    if (!(await clearAvatar(ctx, user.uid))) {
+      await env.DB.prepare("UPDATE users SET avatar_google_hidden = 1, updated_at = datetime('now') WHERE id = ?").bind(user.uid).run();
+    }
+    const row = await env.DB.prepare(`SELECT ${AVATAR_COLUMNS} FROM users WHERE id = ?`).bind(user.uid).first<AvatarCols>();
+    return json({ avatarUrl: avatarUrl(row) });
   }
 
   const admin = path.match(/^\/admin\/users\/([^/]+)\/avatar$/);
@@ -110,7 +127,12 @@ export async function handleAvatars(ctx: RouteContext): Promise<Response | null>
     if (!(await checkIsAdmin(env, user.uid))) return error("Forbidden", 403);
     const target = decodePathParam(ctx, admin[1], "user id");
     if (target instanceof Response) return target;
-    return json({ removed: await clearAvatar(ctx, target) });
+    // 運営が消すときは Google の写真も隠す (不適切な写真を出し続けないため)。
+    const removed = await clearAvatar(ctx, target);
+    const hid = await env.DB.prepare(
+      "UPDATE users SET avatar_google_hidden = 1, updated_at = datetime('now') WHERE id = ? AND avatar_url IS NOT NULL AND avatar_google_hidden = 0"
+    ).bind(target).run();
+    return json({ removed: removed || !!hid.meta.changes });
   }
 
   const file = path.match(/^\/avatars\/([a-z0-9]{16}\.(jpg|png|webp))$/);

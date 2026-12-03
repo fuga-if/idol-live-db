@@ -13,7 +13,7 @@ import {
 } from "../auth";
 import { checkRateLimit } from "../rate_limit";
 import { upsertUser, isAllowlistedAdmin } from "../users";
-import { avatarUrl } from "./avatars";
+import { AVATAR_COLUMNS, avatarUrl, type AvatarCols } from "./avatars";
 import type { RouteContext } from "./context";
 import { clientIp } from "./guards";
 
@@ -69,15 +69,15 @@ export async function handleAuth(ctx: RouteContext): Promise<Response | null> {
 
     // Google は検証済みトークンの name クレームを信頼できる表示名として使う
     // (Apple はクライアント供給の displayName に頼る既存挙動を維持)。
-    await upsertUser(env, verified.uid, verified.name ?? displayName);
+    await upsertUser(env, verified.uid, verified.name ?? displayName, verified.picture);
     const sessionToken = await signSessionToken(verified.uid, env.SESSION_JWT_SECRET);
     // 再ログイン時 Apple は fullName を初回認可時しか返さないため、クライアントは
     // 自前で表示名を復元できない。upsert 後の正準 display_name を返し、クライアントが
     // userName を即復元できるようにする (これが無いと再ログイン直後に表示名が空になる)。
     // admin の判定も、この行の is_admin と env の許可リストで済ませる (同じ行を読み直さない)。
-    const dbRow = await env.DB.prepare("SELECT display_name, is_admin, handle, avatar_file FROM users WHERE id = ?")
+    const dbRow = await env.DB.prepare(`SELECT display_name, is_admin, handle, ${AVATAR_COLUMNS} FROM users WHERE id = ?`)
       .bind(verified.uid)
-      .first<{ display_name: string; is_admin: number; handle: string | null; avatar_file: string | null }>();
+      .first<{ display_name: string; is_admin: number; handle: string | null } & AvatarCols>();
     const isAdmin = isAllowlistedAdmin(env, verified.uid) || !!dbRow?.is_admin;
     return json({
       sessionToken,
@@ -88,7 +88,7 @@ export async function handleAuth(ctx: RouteContext): Promise<Response | null> {
       // 書き手の @ID。null ならアプリはログイン直後のチュートリアルで決めてもらう。
       handle: dbRow?.handle ?? null,
       // 自分で上げたプロフィール画像 (無ければ null)。/auth/me と同じ形。
-      avatarUrl: avatarUrl(dbRow?.avatar_file),
+      avatarUrl: avatarUrl(dbRow),
       expiresIn: SESSION_JWT_TTL_SECONDS,
     });
   }
@@ -139,7 +139,7 @@ export async function handleAuth(ctx: RouteContext): Promise<Response | null> {
     //   editCount     = users.contribution_count (編集 batch 件数。finalize で +1)
     //   goodsReceived = 自分の編集が累計で受け取った Good 数 (edit_good を editor で都度 COUNT)
     const row = await env.DB.prepare(
-      `SELECT u.id, u.display_name, u.handle, u.avatar_file, u.is_admin, u.is_banned, u.contribution_count, u.created_at,
+      `SELECT u.id, u.display_name, u.handle, u.avatar_file, u.avatar_url, u.avatar_google_hidden, u.is_admin, u.is_banned, u.contribution_count, u.created_at,
               COALESCE(u.credit_opt_in, 0) AS credit_opt_in,
               COALESCE((SELECT COUNT(*) FROM edit_good g
                         JOIN edit_batch eb ON eb.id = g.batch_id
@@ -152,6 +152,8 @@ export async function handleAuth(ctx: RouteContext): Promise<Response | null> {
         display_name: string;
         handle: string | null;
         avatar_file: string | null;
+        avatar_url: string | null;
+        avatar_google_hidden: number | null;
         is_admin: number;
         is_banned: number;
         contribution_count: number;
@@ -171,7 +173,7 @@ export async function handleAuth(ctx: RouteContext): Promise<Response | null> {
       displayName: row?.display_name ?? null,
       handle: row?.handle ?? null,
       // 本人が上げたプロフィール画像の URL (無ければ null = 頭文字で出す)。routes/avatars.ts。
-      avatarUrl: avatarUrl(row?.avatar_file),
+      avatarUrl: avatarUrl(row),
       isAdmin,
       isBanned: !!row?.is_banned,
       editCount,

@@ -92,14 +92,14 @@ describe("POST /auth/login", () => {
     expect(await row("SELECT display_name FROM users WHERE id = 'apple-1'")).toEqual({ display_name: "りん" });
   });
 
-  it("Google: uid に google: を前置し、表示名はトークンのものを使う (写真の URL は持たない)", async () => {
+  it("Google: uid に google: を前置し、表示名と写真はトークンのものを使う", async () => {
     const res = await callJson("POST", "/auth/login", {
       body: { google_id_token: await googleToken("12345"), display_name: "無視される" },
     });
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({ uid: "google:12345", displayName: "Google Name", email: "g@example.com" });
     expect(await row("SELECT avatar_url, avatar_file FROM users WHERE id = 'google:12345'"))
-      .toEqual({ avatar_url: null, avatar_file: null });
+      .toEqual({ avatar_url: "https://example.com/p.png", avatar_file: null });
 
     const noClient = await callJson("POST", "/auth/login", {
       body: { googleIdToken: await googleToken("12345") },

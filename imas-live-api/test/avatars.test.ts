@@ -121,6 +121,28 @@ describe("消す", () => {
   });
 });
 
+describe("Google の写真", () => {
+  const G = "https://lh3.googleusercontent.com/a/photo=s96-c";
+
+  it("自前の画像が無ければ Google の写真を出し、外すと 自前 → Google → 頭文字 の順に戻る", async () => {
+    await exec("UPDATE users SET avatar_url = ? WHERE id = ?", G, A);
+    const me = async () => (await callJson("GET", "/auth/me", { headers: await bearer(A) })).body.avatarUrl;
+    expect(await me()).toBe(G);
+    const own = (await put(A, jpegWithExif())).body.avatarUrl;
+    expect(await me()).toBe(own);
+    expect((await callJson("DELETE", "/me/avatar", { headers: await bearer(A) })).body).toEqual({ avatarUrl: G });
+    expect((await callJson("DELETE", "/me/avatar", { headers: await bearer(A) })).body).toEqual({ avatarUrl: null });
+    expect(await me()).toBeNull();
+  });
+
+  it("運営が消すと Google の写真も隠れる", async () => {
+    await exec("UPDATE users SET avatar_url = ? WHERE id = ?", G, A);
+    const res = await callJson("DELETE", `/admin/users/${A}/avatar`, { headers: await bearer(ADMIN) });
+    expect(res.body).toEqual({ removed: true });
+    expect((await callJson("GET", "/auth/me", { headers: await bearer(A) })).body.avatarUrl).toBeNull();
+  });
+});
+
 describe("書き手の情報", () => {
   it("ノートの author と書き手のページに avatarUrl が載る (無ければ null)", async () => {
     const pub = await callJson("POST", "/notes", {
@@ -138,9 +160,14 @@ describe("書き手の情報", () => {
     expect(((await writer.json()) as any).writer.avatarUrl).toBe(url);
   });
 
-  it("形の違う値は URL にしない", () => {
+  it("出す順は 自前の画像 → Google の写真 (lh3 だけ、隠していなければ) → null", () => {
+    const g = "https://lh3.googleusercontent.com/a/xyz=s96-c";
     expect(avatarUrl(null)).toBeNull();
-    expect(avatarUrl("https://example.com/p.png")).toBeNull();
-    expect(avatarUrl("abcdefgh23456789.webp")).toBe("https://idollivedb.fugaapp.site/notes/avatars/abcdefgh23456789.webp");
+    expect(avatarUrl({ avatar_url: "https://example.com/p.png" })).toBeNull();
+    expect(avatarUrl({ avatar_url: g })).toBe(g);
+    expect(avatarUrl({ avatar_url: g, avatar_google_hidden: 1 })).toBeNull();
+    expect(avatarUrl({ avatar_file: "abcdefgh23456789.webp", avatar_url: g }))
+      .toBe("https://idollivedb.fugaapp.site/notes/avatars/abcdefgh23456789.webp");
   });
+
 });
