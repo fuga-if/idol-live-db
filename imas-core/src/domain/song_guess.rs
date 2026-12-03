@@ -504,10 +504,165 @@ pub fn timeout_pick(
     Some(snap.songs[pool[rng.next_below(pool.len() as u64) as usize] as usize].id.clone())
 }
 
+// ---------------------------------------------------------------------------
+// 推理メモ (これまでの回答から分かったこと)
+// ---------------------------------------------------------------------------
+
+/// 推理メモ 1 項目の分かり具合。
+#[derive(uniffi::Enum, Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum SongGuessNoteState {
+    /// まだ何も分からない。
+    Unknown,
+    /// 絞れている (含む名前がある / 違うものが分かった / 年の幅)。
+    Narrowed,
+    /// 確定 (その項目が一致した回答がある)。
+    Confirmed,
+}
+
+/// 推理メモの 1 行。
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
+pub struct SongGuessNote {
+    pub kind: SongGuessClueKind,
+    pub state: SongGuessNoteState,
+    /// 「ミリオン」「春日未来を含む」「2015〜2018年」「3人は違う」「？」。
+    pub value: String,
+}
+
+/// 名前を重ねずに足す。
+fn push_unique(list: &mut Vec<String>, label: &str) {
+    if !list.iter().any(|l| l == label) {
+        list.push(label.to_string());
+    }
+}
+
+fn set_note(kind: SongGuessClueKind, clues: &[&SongGuessClue]) -> SongGuessNote {
+    if let Some(hit) = clues.iter().find(|c| c.verdict == SongGuessVerdict::Match) {
+        let names: Vec<&str> = hit.tokens.iter().map(|t| t.label.as_str()).collect();
+        return SongGuessNote { kind, state: SongGuessNoteState::Confirmed, value: names.join("、") };
+    }
+    let mut includes = Vec::new();
+    let mut excludes = Vec::new();
+    for c in clues {
+        match c.verdict {
+            SongGuessVerdict::Partial => c.tokens.iter().for_each(|t| {
+                if t.is_shared { push_unique(&mut includes, &t.label) } else { push_unique(&mut excludes, &t.label) }
+            }),
+            SongGuessVerdict::Miss => c.tokens.iter().for_each(|t| push_unique(&mut excludes, &t.label)),
+            SongGuessVerdict::Match | SongGuessVerdict::Unknown => {}
+        }
+    }
+    let (state, value) = if !includes.is_empty() {
+        (SongGuessNoteState::Narrowed, format!("{}を含む", includes.join("、")))
+    } else if excludes.is_empty() {
+        (SongGuessNoteState::Unknown, "？".to_string())
+    } else if kind == SongGuessClueKind::Brand {
+        (SongGuessNoteState::Narrowed, format!("{}ではない", excludes.join("・")))
+    } else {
+        (SongGuessNoteState::Narrowed, format!("{}人は違う", excludes.len()))
+    };
+    SongGuessNote { kind, state, value }
+}
+
+fn year_note(clues: &[&SongGuessClue]) -> SongGuessNote {
+    let kind = SongGuessClueKind::Year;
+    let year_of = |c: &SongGuessClue| c.tokens.first().and_then(|t| t.label.trim_end_matches('年').parse::<u32>().ok());
+    if let Some(y) = clues.iter().find(|c| c.verdict == SongGuessVerdict::Match).and_then(|c| year_of(c)) {
+        return SongGuessNote { kind, state: SongGuessNoteState::Confirmed, value: format!("{y}年") };
+    }
+    let (mut lo, mut hi): (Option<u32>, Option<u32>) = (None, None);
+    for c in clues {
+        let Some(y) = year_of(c) else { continue };
+        match c.direction {
+            Some(SongGuessDirection::Later) => lo = Some(lo.map_or(y + 1, |l| l.max(y + 1))),
+            Some(SongGuessDirection::Earlier) => hi = Some(hi.map_or(y.saturating_sub(1), |h| h.min(y.saturating_sub(1)))),
+            None => {}
+        }
+    }
+    let value = match (lo, hi) {
+        (Some(l), Some(h)) if l == h => return SongGuessNote { kind, state: SongGuessNoteState::Confirmed, value: format!("{l}年") },
+        (Some(l), Some(h)) => format!("{l}〜{h}年"),
+        (Some(l), None) => format!("{l}年以降"),
+        (None, Some(h)) => format!("{h}年以前"),
+        (None, None) => return SongGuessNote { kind, state: SongGuessNoteState::Unknown, value: "？".to_string() },
+    };
+    SongGuessNote { kind, state: SongGuessNoteState::Narrowed, value }
+}
+
+/// これまでの回答 (0 曲目を含む) から、答えの曲について分かったことを項目ごとにまとめる。
+/// 並びは回答の項目と同じ。回答を見比べて自分で絞る手間を消すためのもの。
+pub fn song_guess_notes(rows: &[SongGuessRow]) -> Vec<SongGuessNote> {
+    let kinds = [
+        SongGuessClueKind::Brand,
+        SongGuessClueKind::Singers,
+        SongGuessClueKind::Year,
+        SongGuessClueKind::Composer,
+        SongGuessClueKind::Lyricist,
+    ];
+    kinds
+        .into_iter()
+        .map(|kind| {
+            let clues: Vec<&SongGuessClue> = rows.iter().flat_map(|r| r.clues.iter()).filter(|c| c.kind == kind).collect();
+            if kind == SongGuessClueKind::Year { year_note(&clues) } else { set_note(kind, &clues) }
+        })
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::test_support::bundle_snapshot;
+
+    fn tok(label: &str, shared: bool) -> SongGuessToken {
+        SongGuessToken { label: label.into(), is_shared: shared }
+    }
+
+    fn row_with(clues: Vec<SongGuessClue>) -> SongGuessRow {
+        SongGuessRow { song_id: "x".into(), title: "x".into(), artwork_url: None, is_correct: false, clues }
+    }
+
+    fn clue(kind: SongGuessClueKind, verdict: SongGuessVerdict, tokens: Vec<SongGuessToken>, direction: Option<SongGuessDirection>) -> SongGuessClue {
+        SongGuessClue { kind, verdict, tokens, direction }
+    }
+
+    #[test]
+    fn notes_gather_what_is_known() {
+        use SongGuessClueKind::*;
+        use SongGuessVerdict::*;
+        let rows = vec![
+            row_with(vec![
+                clue(Brand, Miss, vec![tok("765AS", false)], None),
+                clue(Singers, Partial, vec![tok("春日未来", true), tok("伊吹翼", false)], None),
+                clue(Year, Miss, vec![tok("2014年", false)], Some(SongGuessDirection::Later)),
+                clue(Composer, Miss, vec![tok("椎名豪", false), tok("佐藤貴文", false)], None),
+            ]),
+            row_with(vec![
+                clue(Brand, Match, vec![tok("ミリオン", true)], None),
+                clue(Year, Miss, vec![tok("2019年", false)], Some(SongGuessDirection::Earlier)),
+                clue(Composer, Unknown, vec![tok("情報なし", false)], None),
+            ]),
+        ];
+        let notes = song_guess_notes(&rows);
+        let v: Vec<(SongGuessNoteState, &str)> = notes.iter().map(|n| (n.state, n.value.as_str())).collect();
+        assert_eq!(v, vec![
+            (SongGuessNoteState::Confirmed, "ミリオン"),
+            (SongGuessNoteState::Narrowed, "春日未来を含む"),
+            (SongGuessNoteState::Narrowed, "2015〜2018年"),
+            (SongGuessNoteState::Narrowed, "2人は違う"),
+            (SongGuessNoteState::Unknown, "？"),
+        ]);
+    }
+
+    #[test]
+    fn notes_year_bounds_meet() {
+        let rows = vec![row_with(vec![
+            clue(SongGuessClueKind::Year, SongGuessVerdict::Miss, vec![tok("2016年", false)], Some(SongGuessDirection::Later)),
+            clue(SongGuessClueKind::Year, SongGuessVerdict::Miss, vec![tok("2018年", false)], Some(SongGuessDirection::Earlier)),
+        ])];
+        let year = &song_guess_notes(&rows)[2];
+        assert_eq!((year.state, year.value.as_str()), (SongGuessNoteState::Confirmed, "2017年"));
+        let brand = &song_guess_notes(&[row_with(vec![clue(SongGuessClueKind::Brand, SongGuessVerdict::Miss, vec![tok("765AS", false)], None)])])[0];
+        assert_eq!(brand.value, "765ASではない");
+    }
 
     fn keyed(items: &[&str]) -> Vec<Keyed> {
         items.iter().map(|s| Keyed::same(*s)).collect()

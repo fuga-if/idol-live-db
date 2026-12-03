@@ -82,6 +82,12 @@ pub fn song_guess_result(solved: bool, guesses_used: u32) -> QuizSessionResult {
     sg::song_guess_result(solved, guesses_used)
 }
 
+/// 推理メモ (これまでの回答から分かったこと)。回答を足すたびに呼ぶ。
+#[uniffi::export]
+pub fn song_guess_notes(rows: Vec<SongGuessRow>) -> Vec<sg::SongGuessNote> {
+    sg::song_guess_notes(&rows)
+}
+
 /// シェア文 (正解の曲名は入れない)。
 #[uniffi::export]
 pub fn song_guess_share_text(mode: SongGuessMode, rows: Vec<SongGuessRow>, solved: bool) -> String {

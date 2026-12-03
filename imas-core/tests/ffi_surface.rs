@@ -677,6 +677,7 @@ declare_and_call_checksums! {
     uniffi_imas_core_checksum_func_simple_lyrics_query,
     uniffi_imas_core_checksum_func_song_guess_is_over,
     uniffi_imas_core_checksum_func_song_guess_max_guesses,
+    uniffi_imas_core_checksum_func_song_guess_notes,
     uniffi_imas_core_checksum_func_song_guess_result,
     uniffi_imas_core_checksum_func_song_guess_share_text,
     uniffi_imas_core_checksum_func_song_guess_time_limit_secs,
