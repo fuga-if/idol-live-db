@@ -25,7 +25,8 @@ final class SideMenuState {
 
 /// 横メニューから開く画面。
 enum SideMenuDestination: String, Identifiable {
-    case me, settings, notes, producerCard, cardCase, help, login
+    case me, settings, notes, producerCard, help, login
+    case play, records, research, community
     var id: String { rawValue }
 }
 
@@ -33,6 +34,7 @@ enum SideMenuDestination: String, Identifiable {
 struct SideMenuView: View {
     @State private var state = SideMenuState.shared
     @State private var showLogoutConfirm = false
+    @State private var records = MyRecordsModel.shared
     private var auth: AuthService { AuthService.shared }
 
     var body: some View {
@@ -51,11 +53,15 @@ struct SideMenuView: View {
             }
             ScrollView {
                 VStack(spacing: 0) {
-                    item("自分", "person.crop.circle", .me)
-                    item("担当アイドル", "heart", .me)
+                    item("担当アイドル", "heart", .me, count: records.pickCount)
                     item("P名刺", "person.text.rectangle", .producerCard)
-                    item("名刺入れ", "tray.full", .cardCase)
                     if auth.isSignedIn { item("自分のノート", "pencil.line", .notes) }
+                    ImasRowDivider(inset: DS.Space.rowH)
+                    // 区分は 1 行ずつの入口。押すとその区分の一覧の画面 (タブとは別)。
+                    item("遊ぶ", "gamecontroller", .play)
+                    item("記録", "chart.bar.fill", .records, count: records.attendedCount, countLabel: "参加")
+                    item("しらべる", "magnifyingglass", .research)
+                    item("みんな", "person.2", .community)
                 }
                 .padding(.vertical, DS.Space.gap)
             }
@@ -76,18 +82,23 @@ struct SideMenuView: View {
             }
             .padding(.vertical, DS.Space.gap)
         }
+        .task(id: state.isOpen) { if state.isOpen { await records.loadLocal() } }
         .imasConfirmDestructive("ログアウトしますか？", isPresented: $showLogoutConfirm, actionTitle: "ログアウト") {
             AppAnalytics.tap("side_menu.logout")
             auth.signOut()
         }
     }
 
-    private func item(_ title: String, _ symbol: String, _ dest: SideMenuDestination) -> some View {
+    /// 行。右に数を薄く添える (0 なら出さない)。
+    private func item(_ title: String, _ symbol: String, _ dest: SideMenuDestination,
+                      count: Int = 0, countLabel: String? = nil) -> some View {
         Button {
             AppAnalytics.tap("side_menu.\(dest.rawValue)")
             state.go(dest)
         } label: {
-            ImasNavRow(title: title, systemImage: symbol, showsChevron: false)
+            ImasNavRow(title: title, systemImage: symbol,
+                       value: count > 0 ? [countLabel, "\(count)"].compactMap { $0 }.joined(separator: " ") : nil,
+                       showsChevron: false)
         }
         .buttonStyle(.imasRow)
     }
@@ -106,7 +117,10 @@ struct SideMenuDestinationScreen: View {
         case .login: LoginToEditSheet()
         case .notes: wrapped { NotesView(initialTab: 1) }
         case .producerCard: wrapped { MyProducerCardView() }
-        case .cardCase: wrapped { CardCaseView() }
+        case .play: PlayHubView()
+        case .records: RecordsHubView()
+        case .research: ResearchHubView()
+        case .community: CommunityHubView()
         }
     }
 

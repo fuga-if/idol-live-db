@@ -11,34 +11,12 @@ import SwiftUI
 struct ProduceTabView: View {
     @Environment(AppDatabase.self) private var database
     @Environment(CloudKitSyncEngine.self) private var syncEngine
-    private var userMarks: UserMarkService { UserMarkService.shared }
 
     // 担当アイドル (マイピック)。記録・入口の色と年表の初期ブランドに使う (一覧は「自分」の画面)。
     @State private var pickIdols: [Idol] = []
     /// brandId → Brand。ヒーローのブランド名・色フォールバックに使う。
     @State private var brandsById: [String: Brand] = [:]
 
-    // あなたの活動サマリ。
-    @State private var attendedCount: Int = 0
-    @State private var predictionCount: Int = 0
-    /// 自分の編集の件数 (サーバ `editCount`)。未ログインなら 0。
-    @State private var contributionCount: Int = 0
-    @State private var favoriteCount: Int = 0    // 曲+アイドル+ライブの合計
-    @State private var collectedCount: Int = 0
-    /// 習熟度を 1 段でも付けた曲数 (タイルの数字)。集計は core、ここは件数だけ。
-    private var masteryCount: Int { userMarks.masteryCounts().reduce(0, +) }
-    /// 収支の合計。タイルには金額を出す — 件数では「いくら使ったか」が読めない。
-    @State private var ledgerTotal: Int64 = 0
-    /// 名刺入れの枚数。
-    @State private var cardCaseCount: Int = 0
-    @State private var collectedSongIds: [String] = []
-    // ローカル履歴 (投稿・投票) は @Observable で参照するだけでカウントが見える。
-    @State private var voteLog = LocalPollVoteLog.shared
-    /// 自分の編集に付いた Good の新着と、自分が入れたセトリの先週の閲覧数。
-    @State private var feedbackStore = ContributionFeedbackStore.shared
-
-    // 参加したライブ (タイル「参加ライブ」の遷移先に渡す)。
-    @State private var attendedEvents: [EventWithDate] = []
     /// 参加予定 / お気に入りの直近の未来公演。無ければカードを出さない。
     @State private var nextLive: NextLive?
     @State private var resumeStore = QuizResumeStore.shared
@@ -53,8 +31,6 @@ struct ProduceTabView: View {
     @State private var pollPhase: FeaturedPollPhase = .loading
     @State private var showInbox = false
     @State private var inboxStore = AnnouncementStore.shared
-    /// Discord ロール受け取り: 認可 URL を発行してもらっている間 true (二度押し防止 + くるくる)。
-    @State private var isLinkingDiscord = false
     /// タブバーの並び (外した画面は「そのほか」に出す)。
     @AppStorage(TabBarSettings.storageKey) private var tabBarOrder: String = ""
     /// 「そのほか」から開いた画面。
@@ -64,8 +40,6 @@ struct ProduceTabView: View {
     private var otherItems: [NavItem] {
         TabBarSettings.sections(tabBarOrder).first { $0.title == "そのほか" }?.items ?? []
     }
-    @State private var discordErrorMessage: String?
-    @Environment(\.openURL) private var openURL
 
     var body: some View {
         NavigationStack(path: $navPath) {
@@ -93,15 +67,14 @@ struct ProduceTabView: View {
             .sheet(isPresented: $showInbox) {
                 InboxView()
             }
-            .imasErrorAlert("Discord と連携できませんでした", message: $discordErrorMessage)
             .navigationDestination(for: Idol.self) { idol in
                 IdolDetailView(idol: idol)
             }
             .navigationDestination(for: Event.self) { event in
                 EventDetailView(event: event)
             }
-            .navigationDestination(for: ActivityRoute.self) { route in
-                activityDestination(route)
+            .navigationDestination(for: MyRecordRoute.self) { route in
+                MyRecordDestination(route: route) { sheetDestination = $0 }
             }
             .navigationDestination(for: NextLiveRoute.self) { route in
                 switch route {
@@ -125,9 +98,6 @@ struct ProduceTabView: View {
                 await loadAll()
             }
             .task { await loadAll() }
-            .onReceive(NotificationCenter.default.publisher(for: .producerCardsChanged)) { _ in
-                Task { cardCaseCount = (try? await AppContainer.shared.producerCards.receivedCount()) ?? cardCaseCount }
-            }
             .onChange(of: syncEngine.state) {
                 if case .completed = syncEngine.state {
                     Task { await loadAll() }
@@ -197,133 +167,12 @@ struct ProduceTabView: View {
         return .init(prefix: "まもなく終了", value: "")
     }
 
-    // MARK: - あなたの活動 (StatTile グリッド)
+    // MARK: - あなたの記録 (横メニューの「記録」と同じもの)
 
     private var activitySection: some View {
         ImasSection("あなたの記録") {
-            // 数の格子・手応えのカード・プレイリストの行は、どれも角丸の面 1 枚ずつ。面どうしは同じ間隔で積む
-            // (ImasSection は中身を詰めて重ねるので、ここで間を取らないと面がくっついて見える)。
-            VStack(spacing: DS.Space.gap) {
-                // 9 枚は 3 列 × 3 段で割り切る (4 列だと最後の 1 枚が 3 段目に取り残される)。
-                // 3 列なら収支の金額も縮まずに収まる。
-                ImasStatGrid(columns: 3) {
-                    statTileLink(route: .attendedEvents) {
-                        ImasStatTile(systemImage: "music.mic", value: numberString(attendedCount), label: "参加ライブ", seed: pickBrandSeed, tappable: true)
-                    }
-                    statTileLink(route: .myPredictions) {
-                        ImasStatTile(systemImage: "sparkles", value: numberString(predictionCount), label: "予想", seed: pickBrandSeed, tappable: true)
-                    }
-                    statTileLink(route: .favorites) {
-                        ImasStatTile(systemImage: "star.fill", value: numberString(favoriteCount), label: "お気に入り", seed: pickBrandSeed, tappable: true)
-                    }
-                    statTileLink(route: .myContributions) {
-                        ImasStatTile(systemImage: "square.and.pencil", value: numberString(contributionCount), label: "投稿", seed: pickBrandSeed, tappable: true)
-                    }
-                    statTileLink(route: .myVotes) {
-                        ImasStatTile(systemImage: "chart.bar.doc.horizontal", value: numberString(voteLog.votedPollCount), label: "投票", seed: pickBrandSeed, tappable: true)
-                    }
-                    statTileLink(route: .collectedSongs) {
-                        ImasStatTile(systemImage: "music.note", value: numberString(collectedCount), label: "回収", seed: pickBrandSeed, tappable: true)
-                    }
-                    statTileLink(route: .mastery) {
-                        ImasStatTile(systemImage: "chart.bar.fill", value: numberString(masteryCount), label: "習熟度", seed: pickBrandSeed, tappable: true)
-                    }
-                    statTileLink(route: .ledger) {
-                        ImasStatTile(systemImage: "yensign.circle.fill", value: formatYen(amount: ledgerTotal), label: "収支", seed: pickBrandSeed, tappable: true)
-                    }
-                    statTileLink(route: .cardCase) {
-                        ImasStatTile(systemImage: "tray.full.fill", value: numberString(cardCaseCount), label: "名刺入れ", seed: pickBrandSeed, tappable: true)
-                    }
-                }
-                feedbackCards
-                // 行は面を持たないので、ほかの面と同じ角丸の面に入れる。
-                ImasCardList {
-                    Button {
-                        if NavThrottle.allow() { navPath.append(ActivityRoute.playlists) }
-                    } label: {
-                        ImasNavRow(title: "プレイリスト", subtitle: "曲を並べて Apple Music で続けて聴く",
-                                   systemImage: "music.note.list")
-                    }
-                    .buttonStyle(.imasRow)
-                }
-            }
+            MyRecordsSection(seed: pickBrandSeed) { navPath.append($0) }
         }
-    }
-
-    /// 自分の編集への手応え。Good の新着と、先週セトリが見られた数 (どちらも 0 なら出さない)。
-    /// 押すと「マイ投稿」へ (そこで新着を既読にする)。
-    @ViewBuilder
-    private var feedbackCards: some View {
-        if feedbackStore.newLyricsCount > 0 {
-            statTileLink(route: .myContributions) {
-                ImasEntryCard(systemImage: "text.quote",
-                              title: "あなたが投稿した歌詞が \(feedbackStore.newLyricsCount) 曲公開されました",
-                              preview: (feedbackStore.feedback?.lyrics?.likeTotal ?? 0) > 0
-                                  ? "ここ好き \(feedbackStore.feedback?.lyrics?.likeTotal ?? 0)" : nil,
-                              seed: pickBrandSeed)
-            }
-        }
-        if feedbackStore.newGoodTotal > 0 {
-            statTileLink(route: .myContributions) {
-                ImasEntryCard(systemImage: "hand.thumbsup.fill",
-                              title: "あなたの編集に Good が \(feedbackStore.newGoodTotal) 件届きました",
-                              preview: feedbackStore.feedback?.goods.first(where: { $0.newGoodCount > 0 })?.summary,
-                              seed: pickBrandSeed)
-            }
-        }
-        if let reach = feedbackStore.feedback?.setlistReach, reach.viewers > 0 {
-            statTileLink(route: .myContributions) {
-                ImasEntryCard(systemImage: "eye.fill",
-                              title: "先週、あなたが入れたセトリが のべ \(reach.viewers) 人に見られました",
-                              preview: "\(reach.shows) 公演のセトリ",
-                              seed: pickBrandSeed)
-            }
-        }
-    }
-
-    /// あなたの活動タイルの遷移先。値ベース push にして二重 push をスロットルで防ぐ。
-    enum ActivityRoute: Hashable {
-        case attendedEvents, myPredictions, favorites, myVotes, myContributions, collectedSongs, mastery, ledger
-        case playlists
-        case cardCase
-    }
-
-    @ViewBuilder
-    private func activityDestination(_ route: ActivityRoute) -> some View {
-        switch route {
-        case .attendedEvents: AttendedEventsListView(events: attendedEvents)
-        case .myPredictions: MyPredictionsView()
-        case .favorites: FavoritesListView().environment(database)
-        case .myVotes: MyVotesView().environment(database)
-        case .myContributions: MyContributionsView()
-        case .collectedSongs: songListDestination(ids: collectedSongIds, title: "回収した楽曲")
-        case .mastery: MasteryView().environment(database)
-        case .ledger: LedgerView().environment(database)
-        case .playlists: PlaylistsView().environment(database)
-        case .cardCase: CardCaseView()
-        }
-    }
-
-    /// StatTile を奥の画面へ push する共通ラッパ。直接 append は throttle binding を
-    /// 経由しないため、NavThrottle で明示的に二重タップをガードする。
-    private func statTileLink<Label: View>(
-        route: ActivityRoute,
-        @ViewBuilder label: () -> Label
-    ) -> some View {
-        Button {
-            if NavThrottle.allow() { navPath.append(route) }
-        } label: {
-            label()
-        }
-        .buttonStyle(.imasPress)
-    }
-
-    /// お気に入り / 記録曲タイルの遷移先。楽曲をタップすると詳細シートを開く。
-    private func songListDestination(ids: [String], title: String) -> some View {
-        FilteredSongsView(criterion: .songIds(ids, title: title)) { dest in
-            sheetDestination = dest
-        }
-        .environment(database)
     }
 
     // MARK: - 最近見た (RecentsService)
@@ -441,53 +290,9 @@ struct ProduceTabView: View {
                 }
             }
 
-            ImasShortcutGroup("みんな") {
-                NavigationLink { NotesView() } label: {
-                    ImasShortcutTile(systemImage: "pencil.line", label: "ノート", seed: pickBrandSeed)
-                }
-                NavigationLink { RecentEditsView() } label: {
-                    ImasShortcutTile(systemImage: "person.2", label: "編集の動き", seed: pickBrandSeed)
-                }
-                NavigationLink { TagActivityView() } label: {
-                    ImasShortcutTile(systemImage: "number", label: "タグ", seed: pickBrandSeed)
-                }
-                // 歌詞タブと同じ根拠 (JASRAC 許諾) で出し分ける。歌詞が出ないビルドでは
-                // コールガイドを書く場所そのものが無いので、入口も出さない。
-                if LyricsFeature.isAvailable {
-                    NavigationLink { CallGuideDashboardView() } label: {
-                        ImasShortcutTile(systemImage: "hands.clap", label: "コールガイド", seed: pickBrandSeed)
-                    }
-                }
-                if LyricsFeature.acceptsSubmissions {
-                    NavigationLink { LyricCoverageView() } label: {
-                        ImasShortcutTile(systemImage: "text.quote", label: "歌詞の投稿状況", seed: pickBrandSeed)
-                    }
-                }
-                // 編集の協力者に Discord のロールを渡す入口。セッションで本人を確かめるので
-                // ログイン中だけ出す (未ログインで押しても 401 になるだけ)。
-                if AuthService.shared.isSignedIn {
-                    Button {
-                        Task { await openDiscordLink() }
-                    } label: {
-                        ImasShortcutTile(systemImage: "rosette", label: "Discord のロールを受け取る",
-                                         seed: pickBrandSeed, isLoading: isLinkingDiscord)
-                    }
-                }
-            }
-
-            ImasShortcutGroup("しらべる") {
-                Button {
-                    AppAnalytics.tap("produce.glossary")
-                    sheetDestination = .glossaryIndex
-                } label: {
-                    ImasShortcutTile(systemImage: "text.book.closed", label: "用語辞典", seed: pickBrandSeed)
-                }
-                NavigationLink { StatsView() } label: {
-                    ImasShortcutTile(systemImage: "chart.bar.xaxis", label: "統計", seed: pickBrandSeed)
-                }
-                NavigationLink { BrandTimelineView(initialBrandId: pickIdols.first?.brandId) } label: {
-                    ImasShortcutTile(systemImage: "calendar.day.timeline.left", label: "年表", seed: pickBrandSeed)
-                }
+            CommunityShortcutGroup(seed: pickBrandSeed)
+            ResearchShortcutGroup(seed: pickBrandSeed, timelineBrandId: pickIdols.first?.brandId) {
+                sheetDestination = .glossaryIndex
             }
         }
     }
@@ -505,21 +310,6 @@ struct ProduceTabView: View {
         }
     }
 
-    /// Worker から 1 回限りの Discord 認可 URL をもらってブラウザで開く。
-    /// ロール付与の結果は Worker のページが出すので、ここは開くところまで。
-    private func openDiscordLink() async {
-        guard !isLinkingDiscord else { return }
-        AppAnalytics.tap("produce_tab.discord_link")
-        isLinkingDiscord = true
-        defer { isLinkingDiscord = false }
-        do {
-            let url = try await DiscordLinkService.authorizeURL()
-            openURL(url)
-        } catch {
-            discordErrorMessage = DiscordLinkService.errorMessage(for: error)
-        }
-    }
-
     // MARK: - Derived
 
     /// 担当アイドルの代表色 (記録・入口の記号と、次のライブにブランドの色が無いときのペンライト)。
@@ -527,16 +317,6 @@ struct ProduceTabView: View {
 
     // MARK: - Helpers
 
-    private func numberString(_ value: Int) -> String {
-        Self.decimal.string(from: NSNumber(value: value)) ?? "\(value)"
-    }
-
-    /// 書式は作るのが重いので 1 つを使い回す (描き直しのたびに作らない)。
-    private static let decimal: NumberFormatter = {
-        let f = NumberFormatter()
-        f.numberStyle = .decimal
-        return f
-    }()
 
     /// 最近見た項目を local カタログから解決して詳細シートを開く。見つからなければ何もしない。
     private func openRecent(_ item: RecentItem) async {
@@ -583,7 +363,7 @@ struct ProduceTabView: View {
         FeaturedPollCache.save(activePoll)
     }
 
-    /// ローカル DB から担当・活動・参加ライブを読む。
+    /// ローカル DB から担当を読む (記録の数は MyRecordsModel)。
     private func loadLocal() async {
         do {
             let brands = try await AppContainer.shared.brandReading.brands()
@@ -593,34 +373,6 @@ struct ProduceTabView: View {
             let pickIds = try await mark.markedEntityIds(entity: .idol, kind: .myPick)
             pickIdols = try await AppContainer.shared.idolReading.idols(ids: pickIds)
 
-            // イベント参加 ∪ 公演参加→所属イベント を重複なしで。カウントとリストを一致させる。
-            attendedEvents = try await AppContainer.shared.eventReading.attendedEventsWithDate()
-            attendedCount = attendedEvents.count
-
-            // 回収は原曲単位 (ver 違いは原曲にまとめる。回収ダッシュボードと同じ数)。
-            collectedSongIds = try await AppContainer.shared.statsReading.collectedOriginalSongIds(
-                collectedSongIds: try await mark.autoCollectedSongIds())
-            collectedCount = collectedSongIds.count
-
-            // お気に入りは曲・アイドル・ライブの全種別合算 (FavoritesListView 側で内訳タブ)。
-            let songFav = try await mark.markedEntityIds(entity: .song, kind: .favorite).count
-            let idolFav = try await mark.markedEntityIds(entity: .idol, kind: .favorite).count
-            let eventFav = try await mark.markedEntityIds(entity: .event, kind: .favorite).count
-            favoriteCount = songFav + idolFav + eventFav
-
-            // 合計はコアに出させる (画面で足し算しない)。
-            let expenses = try await AppContainer.shared.ledgerReading.expenses().map {
-                ExpenseEntry(id: $0.id, date: $0.date, category: $0.categoryValue,
-                             amount: $0.amount, showId: $0.showId, eventId: $0.eventId,
-                             showLabel: nil, note: $0.note)
-            }
-            cardCaseCount = try await AppContainer.shared.producerCards.receivedCount()
-
-            ledgerTotal = buildLedgerSummary(
-                entries: expenses,
-                period: .all,
-                filter: LedgerFilter(year: "", categories: [], linkage: .all, eventId: "")
-            ).total
         } catch {
             Logger.database.error("load_failed produce_local: \(error.localizedDescription)")
         }
@@ -661,20 +413,9 @@ struct ProduceTabView: View {
         }
     }
 
-    /// サーバー指標 (予想数・編集の件数)。未ログインなら 0。
+    /// 記録の数 (ローカルとサーバー)。
     private func loadServerActivity() async {
-        await feedbackStore.refresh()
-        guard AuthService.shared.isSignedIn else {
-            predictionCount = 0
-            contributionCount = 0
-            return
-        }
-        if let count = try? await PredictionService.shared.myPredictionCount() {
-            predictionCount = count
-        }
-        if let badges = await BadgeService.shared.currentUserBadges() {
-            contributionCount = badges.editCount
-        }
+        await MyRecordsModel.shared.load()
     }
 }
 
