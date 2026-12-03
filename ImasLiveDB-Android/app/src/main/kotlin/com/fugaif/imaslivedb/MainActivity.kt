@@ -90,6 +90,8 @@ class MainActivity : ComponentActivity() {
             com.fugaif.imaslivedb.ui.designsystem.ImasLayoutAudit.enabled = true
         }
         val module = AppModule.from(this)
+        // 右上の自分と「自分」の画面をサンプルのアカウントで撮る (デバッグ版だけ。`--es me_preview signedIn|photo`)。
+        if (BuildConfig.DEBUG) intent?.getStringExtra("me_preview")?.let { module.authService.debugPreview(this, it) }
         val boot = module.databaseBoot
         val sync = module.syncEngine
         val versionGate = module.minimumVersionGate

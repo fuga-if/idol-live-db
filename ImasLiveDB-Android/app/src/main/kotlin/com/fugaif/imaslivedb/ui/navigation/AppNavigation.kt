@@ -462,7 +462,14 @@ internal fun NavGraphBuilder.scheduleNavGraph(navController: NavHostController) 
             onNavigateToTicketBoard = { navController.navigate(NavRoutes.TicketBoard.route) }
         )
     }
-    composable(NavRoutes.Settings.route) { SettingsScreen(onBack = navController.backOrNull()) }
+    composable(NavRoutes.Settings.route) {
+        SettingsScreen(
+            onBack = navController.backOrNull(),
+            onOpenIdol = { navController.navigate(NavRoutes.IdolDetail.createRoute(it)) },
+            onOpenProducerCard = { navController.navigate(NavRoutes.ProducerCard.route) }
+        )
+    }
+    producerCardRoutes(navController)
     composable(NavRoutes.TicketBoard.route) {
         TicketBoardScreen(
             onBack = { navController.popBackStack() },
@@ -470,6 +477,43 @@ internal fun NavGraphBuilder.scheduleNavGraph(navController: NavHostController) 
         )
     }
     detailRoutes(navController)
+}
+
+/** 自分の P名刺・名刺の画像・名刺入れ・受け取った名刺。「自分」の画面 (設定) から開くので、設定のあるグラフに置く。 */
+private fun NavGraphBuilder.producerCardRoutes(navController: NavHostController) {
+    composable(NavRoutes.ProducerCard.route) {
+        MyProducerCardScreen(
+            onBack = { navController.popBackStack() },
+            onOpenCardCase = { navController.navigate(NavRoutes.CardCase.route) },
+            onOpenImage = { navController.navigate(NavRoutes.ProducerCardImage.route) }
+        )
+    }
+    composable(NavRoutes.ProducerCardImage.route) {
+        ProducerCardImageScreen(onBack = { navController.popBackStack() })
+    }
+    composable(NavRoutes.CardCase.route) {
+        CardCaseScreen(
+            onBack = { navController.popBackStack() },
+            onOpenCard = { navController.navigate(NavRoutes.ReceivedCard.createRoute(it)) },
+            // 自分の名刺の画面から来たならそこへ戻る (重ねない)。
+            onOpenMyCard = {
+                if (navController.previousBackStackEntry?.destination?.route == NavRoutes.ProducerCard.route) {
+                    navController.popBackStack()
+                } else {
+                    navController.navigate(NavRoutes.ProducerCard.route)
+                }
+            }
+        )
+    }
+    composable(NavRoutes.ReceivedCard.ROUTE) { backStackEntry ->
+        val cardId = backStackEntry.arguments?.getString("cardId") ?: return@composable
+        ReceivedCardDetailScreen(
+            cardId = cardId,
+            onBack = { navController.popBackStack() },
+            onOpenIdol = { navController.navigate(NavRoutes.IdolDetail.createRoute(it)) },
+            onOpenShow = { navController.navigate(NavRoutes.Setlist.createRoute(it)) }
+        )
+    }
 }
 
 internal fun NavGraphBuilder.produceNavGraph(navController: NavHostController) {
@@ -487,7 +531,6 @@ internal fun NavGraphBuilder.produceNavGraph(navController: NavHostController) {
             onNavigateToCollectedSongs = { navController.navigate(ROUTE_COLLECTED_SONGS) },
             onNavigateToMastery = { navController.navigate(NavRoutes.Mastery.route) },
             onNavigateToLedger = { navController.navigate(NavRoutes.Ledger.route) },
-            onNavigateToProducerCard = { navController.navigate(NavRoutes.ProducerCard.route) },
             onNavigateToCardCase = { navController.navigate(NavRoutes.CardCase.route) },
             // ブランド未指定は "all"。年表側が先頭ブランドを選ぶ (ルート引数は必須なので番人役の値)。
             onNavigateToTimeline = {
@@ -558,39 +601,7 @@ internal fun NavGraphBuilder.produceNavGraph(navController: NavHostController) {
         MasteryScreen(onOpenSong = { navController.navigate(NavRoutes.SongDetail.createRoute(it)) })
     }
     composable(NavRoutes.Ledger.route) { LedgerScreen() }
-    composable(NavRoutes.ProducerCard.route) {
-        MyProducerCardScreen(
-            onBack = { navController.popBackStack() },
-            onOpenCardCase = { navController.navigate(NavRoutes.CardCase.route) },
-            onOpenImage = { navController.navigate(NavRoutes.ProducerCardImage.route) }
-        )
-    }
-    composable(NavRoutes.ProducerCardImage.route) {
-        ProducerCardImageScreen(onBack = { navController.popBackStack() })
-    }
-    composable(NavRoutes.CardCase.route) {
-        CardCaseScreen(
-            onBack = { navController.popBackStack() },
-            onOpenCard = { navController.navigate(NavRoutes.ReceivedCard.createRoute(it)) },
-            // 自分の名刺の画面から来たならそこへ戻る (重ねない)。
-            onOpenMyCard = {
-                if (navController.previousBackStackEntry?.destination?.route == NavRoutes.ProducerCard.route) {
-                    navController.popBackStack()
-                } else {
-                    navController.navigate(NavRoutes.ProducerCard.route)
-                }
-            }
-        )
-    }
-    composable(NavRoutes.ReceivedCard.ROUTE) { backStackEntry ->
-        val cardId = backStackEntry.arguments?.getString("cardId") ?: return@composable
-        ReceivedCardDetailScreen(
-            cardId = cardId,
-            onBack = { navController.popBackStack() },
-            onOpenIdol = { navController.navigate(NavRoutes.IdolDetail.createRoute(it)) },
-            onOpenShow = { navController.navigate(NavRoutes.Setlist.createRoute(it)) }
-        )
-    }
+    producerCardRoutes(navController)
     composable(NavRoutes.Stats.route) {
         StatsScreen(
             onBack = navController.backOrNull(),
@@ -603,7 +614,13 @@ internal fun NavGraphBuilder.produceNavGraph(navController: NavHostController) {
             onSongClick = { navController.navigate(NavRoutes.SongDetail.createRoute(it)) }
         )
     }
-    composable(NavRoutes.Settings.route) { SettingsScreen(onBack = navController.backOrNull()) }
+    composable(NavRoutes.Settings.route) {
+        SettingsScreen(
+            onBack = navController.backOrNull(),
+            onOpenIdol = { navController.navigate(NavRoutes.IdolDetail.createRoute(it)) },
+            onOpenProducerCard = { navController.navigate(NavRoutes.ProducerCard.route) }
+        )
+    }
     composable(NavRoutes.Polls.route) {
         PollsScreen(
             onBack = navController.backOrNull(),

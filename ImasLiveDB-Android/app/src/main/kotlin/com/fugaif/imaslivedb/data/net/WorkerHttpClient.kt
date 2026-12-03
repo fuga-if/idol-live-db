@@ -12,7 +12,9 @@ data class WorkerRequest(
     val method: String,
     val url: String,
     val headers: Map<String, String>,
-    val body: String?
+    val body: String?,
+    /** 本文をバイト列のまま送るとき (プロフィール画像など)。あれば [body] より優先。 */
+    val bytes: ByteArray? = null
 )
 
 /** Worker の応答。本文は 2xx なら応答本文、それ以外ならエラー本文 (どちらも無ければ null)。 */
@@ -39,9 +41,9 @@ object UrlConnectionTransport : WorkerTransport {
             request.headers.forEach { (name, value) -> setRequestProperty(name, value) }
         }
         try {
-            request.body?.let { body ->
+            (request.bytes ?: request.body?.toByteArray(Charsets.UTF_8))?.let { bytes ->
                 conn.doOutput = true
-                conn.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
+                conn.outputStream.use { it.write(bytes) }
             }
             val code = conn.responseCode
             // Android の HttpURLConnection は 400 以上で inputStream が投げるので、エラー本文は errorStream から読む。
@@ -106,20 +108,39 @@ class WorkerHttpClient(
     }
 
     /**
+     * バイト列をそのまま送る (プロフィール画像など)。401 は [request] と同じく 1 回だけ再発行して送り直す。
+     */
+    @Throws(IOException::class)
+    fun upload(method: String, path: String, bytes: ByteArray, contentType: String): WorkerResponse {
+        val token = sessionToken()
+        val response = send(method, path, null, token, bytes, contentType)
+        if (response.code != 401 || token == null || renewer == null) return response
+        if (!renewer.renewAfterUnauthorized(token)) return response
+        return send(method, path, null, sessionToken(), bytes, contentType)
+    }
+
+    /**
      * いまのセッション (無ければ null)。利用者ごとの値を覚えておく側が「誰の値か」を
      * 見分けるのに使う (サインアウト・別アカウントへの切り替えで前の人の値を出さない)。
      */
     fun currentSession(): String? = sessionToken()
 
-    private fun send(method: String, path: String, body: JSONObject?, token: String?): WorkerResponse {
+    private fun send(
+        method: String,
+        path: String,
+        body: JSONObject?,
+        token: String?,
+        bytes: ByteArray? = null,
+        contentType: String = "application/json"
+    ): WorkerResponse {
         val headers = buildMap {
-            put("Content-Type", "application/json")
+            put("Content-Type", contentType)
             put("X-Device-Id", DeviceIdentity.get(appContext))
             // クライアントの種類を API に通知する。
             put("X-Client-Platform", "android")
             token?.let { put("Authorization", "Bearer $it") }
         }
-        return transport.execute(WorkerRequest(method, BASE_URL + path, headers, body?.toString()))
+        return transport.execute(WorkerRequest(method, BASE_URL + path, headers, body?.toString(), bytes))
     }
 
     companion object {

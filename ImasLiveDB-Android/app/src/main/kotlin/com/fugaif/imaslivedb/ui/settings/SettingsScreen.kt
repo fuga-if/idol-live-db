@@ -132,16 +132,23 @@ private const val GITHUB_ISSUE_URL = "https://github.com/fuga-if/imas-live-priva
 @Composable
 fun SettingsScreen(
     onBack: (() -> Unit)? = null,
-    viewModel: SettingsViewModel = viewModel()
+    /** 担当の入場証を押したとき (アイドル詳細へ)。 */
+    onOpenIdol: ((String) -> Unit)? = null,
+    /** P名刺へ。 */
+    onOpenProducerCard: (() -> Unit)? = null,
+    viewModel: SettingsViewModel = viewModel(),
+    accountViewModel: AccountViewModel = viewModel()
 ) {
     val state by viewModel.uiState.collectAsState()
     val context = LocalContext.current
+    val authState by accountViewModel.authState.collectAsState()
     var infoScreen by remember { mutableStateOf<SettingsInfoScreen?>(null) }
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("設定") },
+                // 「自分」の画面 (iOS MyPageView)。プロデュースの右上の自分のアイコン・ほかのタブの歯車から開く。
+                title = { Text("自分") },
                 navigationIcon = {
                     // スケジュール・プロデュースから push して開くので、戻る先があれば矢印を出す。
                     // 無いとジェスチャーの「戻る」を知らない人は抜けられない。
@@ -161,12 +168,19 @@ fun SettingsScreen(
             LazyColumn(modifier = Modifier.fillMaxSize()) {
                 // アプリヘッダ (アイコン + バージョン)。最初に目に入る位置で「何のアプリの、
                 // どのビルドか」が分かるようにしておく (不具合報告のときに聞き返さずに済む)。
+                // 自分 (プロフィール画像・表示名・@ID) と担当・P名刺 (プロデュースタブから移した)。
+                if (authState.isSignedIn) item { ProfileSection(accountViewModel) }
+                item { OshiSection(state.pickIdols, onOpenIdol, onOpenProducerCard) }
+
                 item { AppHeader() }
 
                 // アカウント (投票に必要)
                 item {
                     ImasListSection("アカウント") {
-                        AccountSection(onOpenVoterAttributes = { infoScreen = SettingsInfoScreen.VOTER_ATTRIBUTES })
+                        AccountSection(
+                            onOpenVoterAttributes = { infoScreen = SettingsInfoScreen.VOTER_ATTRIBUTES },
+                            viewModel = accountViewModel
+                        )
                     }
                 }
 
@@ -461,16 +475,7 @@ private fun AccountSection(onOpenVoterAttributes: () -> Unit, viewModel: Account
     var creditError by remember { mutableStateOf<String?>(null) }
 
     if (authState.isSignedIn) {
-        ImasRow(
-            title = authState.displayName?.takeIf { it.isNotBlank() } ?: "ログイン済み",
-            titleRole = ImasTextRole.ROW_LABEL,
-            titleLineLimit = Int.MAX_VALUE,
-            trailing = ImasRowTrailing.Custom {
-                androidx.compose.material3.IconButton(onClick = viewModel::startEditingName) {
-                    androidx.compose.material3.Icon(Icons.Filled.Edit, contentDescription = "表示名を変更")
-                }
-            }
-        )
+        // 表示名と変える鉛筆は画面の頭の入場証 (ProfileSection) に置く。
         WriterHandleRow(handle = authState.writerHandle)
         // 奥付の掲載。サーバが受け付けた値で表示を確定する (失敗したら元のまま)。
         ImasToggleRow(
@@ -513,6 +518,7 @@ private fun AccountSection(onOpenVoterAttributes: () -> Unit, viewModel: Account
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(DS.Space.gap)
         ) {
+            com.fugaif.imaslivedb.ui.designsystem.ImasMeAvatar(monogram = null, size = 60.dp)
             Text(
                 "投票 (お題) にはログインが必要です",
                 style = ImasTextRole.NOTE.style,

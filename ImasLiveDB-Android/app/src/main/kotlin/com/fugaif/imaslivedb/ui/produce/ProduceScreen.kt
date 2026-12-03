@@ -87,6 +87,7 @@ import com.fugaif.imaslivedb.ui.designsystem.ImasButtonSize
 import com.fugaif.imaslivedb.ui.designsystem.ImasNavRow
 import com.fugaif.imaslivedb.ui.designsystem.ImasPage
 import com.fugaif.imaslivedb.ui.theme.AppPreferences
+import com.fugaif.imaslivedb.ui.designsystem.ImasMeAvatar
 import com.fugaif.imaslivedb.ui.theme.DS
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -104,8 +105,6 @@ fun ProduceScreen(
     onNavigateToCollectedSongs: () -> Unit,
     onNavigateToMastery: () -> Unit,
     onNavigateToLedger: () -> Unit,
-    /** 自分の P名刺 (担当の入場証の下)。 */
-    onNavigateToProducerCard: () -> Unit,
     /** 名刺入れ (記録のタイル)。 */
     onNavigateToCardCase: () -> Unit,
     onNavigateToTimeline: (String?) -> Unit,
@@ -147,23 +146,15 @@ fun ProduceScreen(
             TopAppBar(
                 title = { Text("プロデュース", fontWeight = FontWeight.Bold) },
                 actions = {
-                    IconButton(onClick = onNavigateToSettings) { Icon(Icons.Filled.Settings, "設定・マイ") }
+                    // 自分 (担当・P名刺・アカウント・設定)。写真か頭文字の判子、サインインしていなければ人の記号。
+                    IconButton(onClick = onNavigateToSettings) {
+                        ImasMeAvatar(monogram = authState.avatarMonogram, imageUrl = authState.avatarUrl, size = 30.dp)
+                    }
                 }
             )
         }
     ) { padding ->
         ImasPage(modifier = Modifier.padding(padding)) {
-            Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gapLoose)) {
-                OshiSection(idols = state.pickedIdols, onClick = onNavigateToIdol)
-                // 担当の入場証を 1 枚に広げた P名刺へ (会場での名刺交換)。
-                ImasTicketRow(
-                    title = "P名刺",
-                    icon = Icons.Filled.Badge,
-                    subtitle = "担当と参加の記録を 1 枚にして、会場で交換する",
-                    onClick = onNavigateToProducerCard
-                )
-            }
-
             state.nextLive?.let { next ->
                 ImasSection("次のライブ", style = ImasSectionHeaderStyle.SMALL) {
                     NextLiveCard(next = next, seed = state.pickSeed, onPredict = { onPredictSetlist(next.show.id) })
@@ -264,49 +255,6 @@ fun ProduceScreen(
         onDismiss = viewModel::clearDiscordError,
         title = "エラー"
     )
-}
-
-/**
- * 担当アイドル (ヒーロー横スクロール。iOS `oshiSection`)。
- * 無ければ、ブランド/アイドルに紐づかない一般の空状態として [ImasCard] に包む (iOS と同じ)。
- */
-@Composable
-private fun OshiSection(idols: List<Idol>, onClick: (String) -> Unit) {
-    if (idols.isEmpty()) {
-        ImasCard {
-            ImasEmptyState(
-                icon = Icons.Filled.Favorite,
-                title = "担当アイドルがいません",
-                message = "アイドル詳細の「担当」マークを付けると、ここに並びます"
-            )
-        }
-        return
-    }
-    ImasSection("担当", style = ImasSectionHeaderStyle.SMALL) {
-        ImasCarousel(items = idols, key = { it.id }) { idol ->
-            ImasPass(
-                leftImprint = "PRODUCER PASS",
-                rightImprint = "担当",
-                title = idol.name,
-                // ブランド名はこの画面の状態にブランド辞書が無く組めない (CV だけ)。
-                subtitle = idol.currentVoiceActor?.let { "CV $it" },
-                seed = idol.color,
-                brand = idol.brandId,
-                onOpen = { onClick(idol.id) },
-                media = {
-                    // アイコンは写真か判子で必ず出す (担当なので二重の輪)。
-                    ImasAvatar(
-                        label = idol.shortName,
-                        seed = idol.color,
-                        brand = idol.brandId,
-                        size = 60.dp,
-                        isPick = true,
-                        entityId = idol.id
-                    )
-                }
-            )
-        }
-    }
 }
 
 /** 次のライブ。チケット + 「セトリを予想」(iOS の「コールを見る」は歌詞が無いので出さない)。 */
