@@ -320,7 +320,7 @@ struct MyPageView: View {
                 .interactiveDismissDisabled(isSavingAvatar)
             }
             .imasConfirmDestructive(
-                Self.avatarTexts.removeConfirm,
+                userAvatarRemoveConfirm(currentUrl: AuthService.shared.avatarURL?.absoluteString ?? ""),
                 isPresented: $showRemoveAvatarConfirm,
                 actionTitle: Self.avatarTexts.remove
             ) {

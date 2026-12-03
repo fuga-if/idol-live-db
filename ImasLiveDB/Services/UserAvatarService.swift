@@ -59,8 +59,9 @@ enum UserAvatarService {
         }
     }
 
-    /// 外す (頭文字の表示に戻る)。
+    /// 外す。上げた画像を外すと Google の写真 (あれば) に、Google の写真を外すと頭文字に戻る (サーバが決める)。
     static func remove() async throws {
+        struct R: Decodable { let avatarUrl: String? }
         #if DEBUG
         if MePreviewHarness.isActive {
             AuthService.shared.adoptAvatarURL(nil)
@@ -68,9 +69,9 @@ enum UserAvatarService {
         }
         #endif
         do {
-            _ = try await APIClient.shared.requestKeepingRejection(
+            let data = try await APIClient.shared.requestKeepingRejection(
                 "DELETE", path: "/me/avatar", queryItems: nil, jsonBody: nil, authorized: true)
-            AuthService.shared.adoptAvatarURL(nil)
+            AuthService.shared.adoptAvatarURL((try? JSONDecoder().decode(R.self, from: data))?.avatarUrl)
         } catch let r as APIRejection {
             throw Failure(message: userAvatarRejectionMessage(status: UInt16(clamping: r.status), responseJson: r.body))
         } catch APIClientError.notAuthorized {

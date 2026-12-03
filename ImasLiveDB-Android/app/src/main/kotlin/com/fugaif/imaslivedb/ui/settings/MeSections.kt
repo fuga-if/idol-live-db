@@ -194,7 +194,7 @@ internal fun ProfileSection(accountViewModel: AccountViewModel) {
     }
 
     ImasConfirmDestructive(
-        title = texts.removeConfirm,
+        title = uniffi.imas_core.userAvatarRemoveConfirm(authState.avatarUrl ?: ""),
         isPresented = confirmRemove,
         onDismiss = { confirmRemove = false },
         actionTitle = texts.remove,

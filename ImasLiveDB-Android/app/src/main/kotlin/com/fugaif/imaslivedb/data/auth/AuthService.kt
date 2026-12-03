@@ -48,8 +48,8 @@ data class AuthState(
     /** 書き手の @ID (ノートの書き手のページ `/notes/@ID/`)。まだ決めていなければ null。 */
     val writerHandle: String? = null,
     /**
-     * 自分で上げたプロフィール画像の URL。無ければ null (頭文字の判子で出す)。
-     * 出すのは自前の URL だけ (`userAvatarAcceptsUrl`。古い API が返す Google の写真は出さない)。
+     * プロフィール画像の URL (自分で上げた画像、無ければ Google ログインの写真)。無ければ null (頭文字の判子で出す)。
+     * 出すのは自前と Google の写真の URL だけ (`userAvatarAcceptsUrl`)。
      */
     val avatarUrl: String? = null
 ) {
@@ -178,7 +178,7 @@ class AuthService(
         }
     }
 
-    /** プロフィール画像を外す (`DELETE /me/avatar`)。頭文字の表示に戻る。 */
+    /** プロフィール画像を外す (`DELETE /me/avatar`)。上げた画像 → Google の写真 → 頭文字 の順に戻る (サーバが決める)。 */
     suspend fun removeAvatar(): Result<Unit> = withContext(Dispatchers.IO) {
         try {
             val response = http.request("DELETE", "/me/avatar")
@@ -187,7 +187,8 @@ class AuthService(
                     IllegalStateException(userAvatarRejectionMessage(response.code.toUShort(), response.body ?: ""))
                 )
             }
-            adoptAvatarUrl(null)
+            val json = JSONObject(response.body ?: "{}")
+            adoptAvatarUrl(if (json.isNull("avatarUrl")) null else json.optString("avatarUrl"))
             Result.success(Unit)
         } catch (e: Exception) {
             Result.failure(IllegalStateException(userAvatarRejectionMessage(0u, "")))
@@ -268,7 +269,7 @@ class AuthService(
                 if (json.isNull("displayName")) null else json.optString("displayName").ifEmpty { null }
             // 書き手の @ID (古いサーバは返さない → 手元の値を保つ)。
             val handle = if (json.isNull("handle")) null else json.optString("handle").ifEmpty { null }
-            // 自分で上げたプロフィール画像 (自前の URL だけ。無ければ null)。
+            // プロフィール画像 (自前の画像か Google の写真。無ければ null)。
             val avatarUrl = if (json.isNull("avatarUrl")) null else json.optString("avatarUrl").takeIf(::userAvatarAcceptsUrl)
             prefs?.edit()?.let { editor ->
                 editor.putBoolean(KEY_IS_ADMIN, isAdmin).putBoolean(KEY_IS_BANNED, isBanned)
@@ -472,7 +473,7 @@ class AuthService(
                 val isAdmin = json.optBoolean("isAdmin", false)
                 // 書き手の @ID。null ならまだ決めていない (古いサーバは返さない)。
                 val handle = if (json.isNull("handle")) null else json.optString("handle").ifEmpty { null }
-                // 自分で上げたプロフィール画像 (自前の URL だけ。古いサーバは返さない)。
+                // プロフィール画像 (自前の画像か Google の写真。古いサーバは返さない)。
                 val avatarUrl = if (json.isNull("avatarUrl")) null else json.optString("avatarUrl").takeIf(::userAvatarAcceptsUrl)
                 prefs.edit()
                     .putString(KEY_SESSION_TOKEN, sessionToken)

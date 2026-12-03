@@ -20,8 +20,8 @@ final class AuthService {
     /// 書き手の @ID (ノートの書き手のページ `/notes/@ID/`)。まだ決めていなければ nil。
     /// ログイン (`/auth/login`)・`/auth/me`・決めた/変えたときに更新する。
     var writerHandle: String?
-    /// 自分で上げたプロフィール画像。無ければ nil (頭文字の判子で出す)。`/auth/me`・上げた/外したときに更新する。
-    /// 出すのは自前の URL だけ (`userAvatarAcceptsUrl`。古い API が返す Google の写真は出さない)。
+    /// プロフィール画像 (自分で上げた画像、無ければ Google ログインの写真)。無ければ nil (頭文字の判子で出す)。
+    /// `/auth/me`・ログイン・上げた/外したときに更新する。出すのは自前と Google の写真の URL だけ (`userAvatarAcceptsUrl`)。
     var avatarURL: URL?
     /// 頭文字の判子に書く 1 字 (サインインしていなければ nil)。
     var avatarMonogram: String? {
@@ -201,7 +201,7 @@ final class AuthService {
         }
     }
 
-    /// プロフィール画像を上げた/外した/サーバから読んだときに写す。自前の URL でなければ無いものとする。
+    /// プロフィール画像を上げた/外した/サーバから読んだときに写す。出してよい URL でなければ無いものとする。
     func adoptAvatarURL(_ raw: String?) {
         avatarURL = raw.flatMap(Self.ownAvatarURL)
         if let avatarURL {
