@@ -344,6 +344,28 @@ hr {
   outline: 2px solid var(--ds-ink);
   outline-offset: 0;
 }
+.site-me__avatar--photo {
+  position: relative;
+  overflow: hidden;
+  background: var(--ds-fill);
+}
+.site-me__avatar--photo img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+/* 縁の墨の輪は画像の上に重ねる。開いたときは墨の輪を太くして「開いている」を見せる。 */
+.site-me__avatar--photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px var(--ds-ink);
+}
+.site-me[open] .site-me__button .site-me__avatar--photo::after {
+  box-shadow: inset 0 0 0 3px var(--ds-ink);
+}
 .site-me__avatar--lg {
   --size: 44px;
   font-size: var(--fs-title3);

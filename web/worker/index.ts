@@ -57,6 +57,8 @@ async function serve(request: Request, url: URL, env: Env, ctx: ExecutionContext
     if (url.pathname === "/notes/refs.json") return refsJson(url, env, ctx);
     const img = noteImage(url.pathname);
     if (img) return image(img, env);
+    const face = avatarFile(url.pathname);
+    if (face) return image(face, env, "avatars");
 
     const route = match(url.pathname);
     if (route === "slash") return Response.redirect(`${url.origin}${url.pathname}/${url.search}`, 308);
@@ -90,8 +92,14 @@ export function noteImage(path: string): string | null {
   return m ? m[1]! : null;
 }
 
-async function image(file: string, env: Env): Promise<Response> {
-  const res = await env.API.fetch(`${API}/note-images/${file}`);
+/** 書き手のプロフィール画像 (/notes/avatars/<file>)。見せる条件 (いま誰かが使っている画像だけ) は API。 */
+export function avatarFile(path: string): string | null {
+  const m = path.match(/^\/notes\/avatars\/([a-z0-9]{16}\.(?:jpg|png|webp))$/);
+  return m ? m[1]! : null;
+}
+
+async function image(file: string, env: Env, dir: "note-images" | "avatars" = "note-images"): Promise<Response> {
+  const res = await env.API.fetch(`${API}/${dir}/${file}`);
   if (!res.ok) return new Response("Not Found", { status: 404, headers: { "Cache-Control": "public, max-age=60" } });
   const headers = new Headers();
   for (const h of ["Content-Type", "Cache-Control", "X-Content-Type-Options", "Content-Security-Policy", "Cross-Origin-Resource-Policy"]) {

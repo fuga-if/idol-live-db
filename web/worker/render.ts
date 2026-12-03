@@ -31,7 +31,7 @@ export type NoteItem = {
   likeCount: number;
   publishedAt: string;
   updatedAt: string;
-  author: { name: string; publicId: string | null; handle?: string | null };
+  author: { name: string; publicId: string | null; handle?: string | null; avatarUrl?: string | null };
   show?: ShowSummary | null;
   cover?: Cover | null;
 };
@@ -41,7 +41,7 @@ export type Cover = { tiles: CoverTile[]; brand: string | null; themeKey: string
 
 export type NoteList = { notes: NoteItem[]; next: string | null };
 export type RenderedNote = { note: NoteItem; html: string };
-export type Writer = { writer: { publicId: string; handle?: string | null; name: string; followerCount: number; noteCount: number }; notes: NoteItem[] };
+export type Writer = { writer: { publicId: string; handle?: string | null; name: string; avatarUrl?: string | null; followerCount: number; noteCount: number }; notes: NoteItem[] };
 
 export type Head = {
   title: string;
@@ -130,6 +130,23 @@ function initial(name: string): string {
   return esc([...name.trim()][0] ?? "P");
 }
 
+/**
+ * 書き手のプロフィール画像の道。API は https://<サイト>/notes/avatars/<file> で返すので、道だけを使う
+ * (別のドメインで開いても自分のオリジンから読む。CSP の img-src は 'self')。形が違えば null (頭文字に倒す)。
+ */
+export function avatarPath(url: string | null | undefined): string | null {
+  if (!url) return null;
+  const m = url.match(/^(?:https:\/\/[a-z0-9.-]+)?(\/notes\/avatars\/[a-z0-9]{16}\.(?:jpg|png|webp))$/);
+  return m ? m[1]! : null;
+}
+
+/** 書き手の丸。画像があれば画像、無ければ名前の頭文字。 */
+function avatar(name: string, url: string | null | undefined, size = ""): string {
+  const path = avatarPath(url);
+  const cls = `note-avatar${size ? ` note-avatar--${size}` : ""}${path ? " note-avatar--photo" : ""}`;
+  return `<span class="${cls}" aria-hidden="true">${path ? `<img src="${path}" alt="" loading="lazy" decoding="async">` : initial(name)}</span>`;
+}
+
 function showName(show: ShowSummary): string {
   return [show.eventName, show.title].filter(Boolean).join(" ");
 }
@@ -207,7 +224,7 @@ function quietTags(n: NoteItem): string {
 
 /** 書いた人・いつ・いいね (一覧の下段)。 */
 function byline(n: NoteItem, now: Date): string {
-  return `<span class="note-item__by"><span class="note-avatar" aria-hidden="true">${initial(n.author.name)}</span><span class="note-item__author">${esc(n.author.name)}</span><span class="note-item__when">${esc(
+  return `<span class="note-item__by">${avatar(n.author.name, n.author.avatarUrl)}<span class="note-item__author">${esc(n.author.name)}</span><span class="note-item__when">${esc(
     relTime(n.publishedAt, now)
   )}</span>${likes(n.likeCount, "note-likes")}</span>`;
 }
@@ -299,7 +316,7 @@ export function notePage(r: RenderedNote, siteOrigin: string, now = new Date(), 
   const showHref = show ? safePath(show.path) : null;
   const wp = writerPath(n.author.publicId, n.author.handle);
 
-  const author = `<span class="note-avatar note-avatar--md" aria-hidden="true">${initial(n.author.name)}</span><span class="note-byline__text"><span class="note-byline__name">${esc(
+  const author = `${avatar(n.author.name, n.author.avatarUrl, "md")}<span class="note-byline__text"><span class="note-byline__name">${esc(
     n.author.name
   )}</span><span class="note-byline__sub"><time datetime="${esc(isoDate(n.publishedAt))}">${esc(dateLabel(n.publishedAt, now))}</time> · ${readMinutes(n.charCount)}分で読めます</span></span>`;
   const by = wp ? `<a class="note-byline" href="${esc(wp)}">${author}</a>` : `<div class="note-byline">${author}</div>`;
@@ -321,7 +338,7 @@ export function notePage(r: RenderedNote, siteOrigin: string, now = new Date(), 
   // 画面の下に浮かぶ いいね / 共有 (note の浮いた帯と同じ)。いいねはアプリから。
   const bar = `<div class="note-bar">${likes(n.likeCount, "note-bar__likes")}<span class="note-bar__hint">いいねはアプリから</span>${shareBtn}</div>`;
   const writer = wp
-    ? `<a class="entry-card note-writer" href="${esc(wp)}"><span class="note-avatar note-avatar--lg" aria-hidden="true">${initial(n.author.name)}</span><span class="entry-card__body"><span class="entry-card__title u-underline-hover">${esc(
+    ? `<a class="entry-card note-writer" href="${esc(wp)}">${avatar(n.author.name, n.author.avatarUrl, "lg")}<span class="entry-card__body"><span class="entry-card__title u-underline-hover">${esc(
         n.author.name
       )}</span><span class="entry-card__preview">このプロデューサーのノートを読む</span></span><span class="chevron" aria-hidden="true">›</span></a>`
     : "";
@@ -351,9 +368,7 @@ export function notePage(r: RenderedNote, siteOrigin: string, now = new Date(), 
 
 export function writerPage(w: Writer, now = new Date()): Page {
   const { writer } = w;
-  const main = `<div class="list-body"><div class="list-head">${crumbs([{ name: "ホーム", path: "/" }, { name: "ノート", path: "/notes/" }, { name: writer.name }])}<div class="note-writer-head"><span class="note-avatar note-avatar--xl" aria-hidden="true">${initial(
-    writer.name
-  )}</span><div class="list-head__title"><h1>${esc(writer.name)}</h1>${
+  const main = `<div class="list-body"><div class="list-head">${crumbs([{ name: "ホーム", path: "/" }, { name: "ノート", path: "/notes/" }, { name: writer.name }])}<div class="note-writer-head">${avatar(writer.name, writer.avatarUrl, "xl")}<div class="list-head__title"><h1>${esc(writer.name)}</h1>${
     writer.handle && /^[a-z0-9_]{3,20}$/.test(writer.handle) ? `<p class="note-writer-head__handle">@${writer.handle}</p>` : ""
   }</div><p class="note-writer-head__stats"><span><b class="num num--medium">${writer.noteCount}</b><span class="num__unit">ノート</span></span><span><b class="num num--medium">${
     writer.followerCount

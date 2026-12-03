@@ -5,6 +5,7 @@
  *   目印が無ければ何もしない (ログインしていない人に通信を 1 本も足さない)。
  * - 名前と @ID は /notes/api/auth/me から。ページを移るたびに読まないよう、手元に 5 分だけ置く。
  *   置いてあるものは先に出す (ヘッダが後からガタッと出ない)。
+ * - プロフィール画像があれば丸に画像を、無ければ名前の頭文字を出す (画像は自分のオリジンの /notes/avatars/)。
  * - 401 ならセッション切れ。目印も手元の名前も消して隠す。
  */
 
@@ -12,7 +13,7 @@ const MARK = "__Host-in";
 const STORE = "imas.me.v1";
 const FRESH_MS = 5 * 60 * 1000;
 
-type Me = { name: string; handle: string | null; at: number };
+type Me = { name: string; handle: string | null; avatar: string | null; at: number };
 
 export function startSiteMe(): void {
   const root = document.querySelector<HTMLDetailsElement>("[data-site-me]");
@@ -45,17 +46,31 @@ async function refresh(root: HTMLDetailsElement): Promise<void> {
     return;
   }
   if (!res.ok) return;
-  const body = (await res.json().catch(() => null)) as { displayName?: string | null; handle?: string | null } | null;
+  const body = (await res.json().catch(() => null)) as { displayName?: string | null; handle?: string | null; avatarUrl?: string | null } | null;
   if (!body) return;
   const handle = body.handle && /^[a-z0-9_]{3,20}$/.test(body.handle) ? body.handle : null;
-  const me: Me = { name: (body.displayName ?? "").trim() || (handle ? `@${handle}` : "プロデューサー"), handle, at: Date.now() };
+  const me: Me = { name: (body.displayName ?? "").trim() || (handle ? `@${handle}` : "プロデューサー"), handle, avatar: avatarPath(body.avatarUrl), at: Date.now() };
   save(me);
   show(root, me);
 }
 
 function show(root: HTMLDetailsElement, me: Me): void {
   const initial = [...me.name.replace(/^@/, "")][0] ?? "P";
-  root.querySelectorAll("[data-site-me-initial]").forEach((el) => (el.textContent = initial));
+  root.querySelectorAll<HTMLElement>("[data-site-me-initial]").forEach((el) => {
+    el.classList.toggle("site-me__avatar--photo", !!me.avatar);
+    if (me.avatar) {
+      const img = document.createElement("img");
+      img.src = me.avatar;
+      img.alt = "";
+      img.decoding = "async";
+      // 読めなかったら (消された直後など) 頭文字に戻す。
+      img.addEventListener("error", () => {
+        el.classList.remove("site-me__avatar--photo");
+        el.textContent = initial;
+      });
+      el.replaceChildren(img);
+    } else el.textContent = initial;
+  });
   root.querySelector("[data-site-me-name]")!.textContent = me.name;
   const handle = root.querySelector<HTMLElement>("[data-site-me-handle]")!;
   const page = root.querySelector<HTMLAnchorElement>("[data-site-me-page]")!;
@@ -88,12 +103,18 @@ function wire(root: HTMLDetailsElement): void {
   root.querySelector("[data-site-me-logout]")?.addEventListener("submit", () => forget());
 }
 
+/** API は https://<サイト>/notes/avatars/<file> で返す。道だけを使う (どのドメインで開いても自分のオリジンから)。 */
+function avatarPath(url: string | null | undefined): string | null {
+  const m = url?.match(/^(?:https:\/\/[a-z0-9.-]+)?(\/notes\/avatars\/[a-z0-9]{16}\.(?:jpg|png|webp))$/);
+  return m ? m[1]! : null;
+}
+
 function load(): Me | null {
   try {
     const raw = localStorage.getItem(STORE);
     if (!raw) return null;
     const v = JSON.parse(raw) as Partial<Me>;
-    return typeof v.name === "string" && typeof v.at === "number" ? { name: v.name, handle: v.handle ?? null, at: v.at } : null;
+    return typeof v.name === "string" && typeof v.at === "number" ? { name: v.name, handle: v.handle ?? null, avatar: avatarPath(v.avatar), at: v.at } : null;
   } catch {
     return null;
   }

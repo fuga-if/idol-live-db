@@ -1257,3 +1257,43 @@ body[data-page="notes"] .site-footer__license-item {
 }
 .note-write-link:hover { border-color: var(--ds-ink3); }
 .note-write-link svg { inline-size: 16px; block-size: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
+
+/* 書き手のプロフィール画像。丸の中いっぱいに置き、縁の墨の輪は上に重ねる (頭文字の判子と同じ縁)。 */
+.note-avatar--photo {
+  position: relative;
+  overflow: hidden;
+  background: var(--ds-fill);
+}
+.note-avatar--photo img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+.note-avatar--photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: inherit;
+}
+
+/* 書き手のプロフィール画像。丸の中いっぱいに置き、縁の墨の輪は上に重ねる (頭文字の判子と同じ縁)。 */
+.note-avatar--photo {
+  position: relative;
+  overflow: hidden;
+  background: var(--ds-fill);
+}
+.note-avatar--photo img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+.note-avatar--photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: inherit;
+}

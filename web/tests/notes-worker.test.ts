@@ -191,3 +191,16 @@ describe("ログインの目印 (ヘッダの自分)", () => {
     expect(withSignedInMark(req(""), new Response("ok")).headers.get("Set-Cookie")).toBeNull();
   });
 });
+
+describe("プロフィール画像", () => {
+  it("/notes/avatars/ の決めた形だけを API に回し、書き手の丸は自分のオリジンの道で出す", async () => {
+    const { avatarFile } = await import("../worker/index");
+    const { avatarPath } = await import("../worker/render");
+    expect(avatarFile("/notes/avatars/abcdefgh12345678.jpg")).toBe("abcdefgh12345678.jpg");
+    expect(avatarFile("/notes/avatars/../x.jpg")).toBeNull();
+    expect(avatarFile("/notes/avatars/abc.gif")).toBeNull();
+    expect(avatarPath("https://idollivedb.fugaapp.site/notes/avatars/abcdefgh12345678.webp")).toBe("/notes/avatars/abcdefgh12345678.webp");
+    expect(avatarPath("https://lh3.googleusercontent.com/a/xyz")).toBeNull();
+    expect(avatarPath(null)).toBeNull();
+  });
+});
