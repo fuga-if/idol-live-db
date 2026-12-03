@@ -100,6 +100,8 @@ struct MyPageView: View {
 
     @Environment(\.openURL) private var openURL
     @State private var showProfileEdit = false
+    @State private var showVoterAttributes = false
+    @State private var showPlayabilityCheck = false
 
     private var isSyncing: Bool {
         if case .syncing = syncEngine.state { return true }
@@ -138,12 +140,19 @@ struct MyPageView: View {
     private var decoratedList: some View {
         // 区画ごとに型を消す。List の中身の型が深すぎると、実機 (スタックが小さい) で型を引くときに
         // スタックが溢れて落ちる (2026-12-03、自分の画面を足して開いた瞬間に SIGSEGV)。
-        List {
-            if scope != .settings { AnyView(upperSections) }
-            if scope != .me { AnyView(lowerSections) }
+        Group {
+            if scope == .me {
+                // 「自分」はアプリのほかの画面 (プロデュース・アイドル詳細) と同じ紙面の部品で組む。
+                AnyView(mePage)
+            } else {
+                List {
+                    if scope != .settings { AnyView(upperSections) }
+                    if scope != .me { AnyView(lowerSections) }
+                }
+                .listStyle(.insetGrouped)
+                .imasForm()
+            }
         }
-        .listStyle(.insetGrouped)
-        .imasForm()
         .navigationTitle(scope == .settings ? "設定" : "自分")
         .imasSheetToolbar(.read(onClose: { dismiss() }))
         .task { await loadAll() }
@@ -375,6 +384,124 @@ struct MyPageView: View {
                 }
             }
         )
+    }
+
+    // MARK: - 自分 (紙面)
+
+    /// 「自分」の画面。頭は入場証 (画像・名前・@ID)、続いて 公開の設定・アカウント・管理者、いちばん下に小さく削除。
+    /// 担当・P名刺・ノートは横メニューにあるので置かない。
+    private var mePage: some View {
+        let auth = AuthService.shared
+        return ImasPage {
+            if auth.isSignedIn {
+                VStack(spacing: DS.Space.gap) {
+                    ImasPass(
+                        leftImprint: "PRODUCER",
+                        rightImprint: "ログイン中",
+                        // 表示名が空・メールの形なら @ID か「プロデューサー」(コア)。
+                        title: userDisplayNameShown(name: auth.userName, handle: auth.writerHandle),
+                        subtitle: auth.writerHandle.map { "@\($0)" },
+                        onOpen: nil
+                    ) {
+                        ProfileAvatarButton(size: 60)
+                    }
+                    ImasCardList {
+                        Button {
+                            AppAnalytics.tap("my_page.edit_profile")
+                            showProfileEdit = true
+                        } label: {
+                            ImasNavRow(title: "プロフィールを編集", subtitle: "画像・表示名・書き手の ID",
+                                       systemImage: "pencil")
+                        }
+                        .buttonStyle(.imasRow)
+                    }
+                }
+                ImasSection("公開の設定") {
+                    ImasCardList {
+                        ImasToggleRow(title: "公演ページに名前を載せる", subtitle: "セトリを入れた公演の末尾に出ます",
+                                      isOn: creditOptInBinding)
+                            .disabled(isSavingCredit)
+                            .imasErrorAlert("設定を変更できませんでした", message: $creditErrorMessage)
+                        Button {
+                            showVoterAttributes = true
+                        } label: {
+                            ImasNavRow(title: "投票に添える属性", subtitle: "答えた属性をすべての票に添えます")
+                        }
+                        .buttonStyle(.imasRow)
+                        if let handle = auth.writerHandle, let url = URL(string: writerHandlePageUrl(handle: handle)) {
+                            Button {
+                                AppAnalytics.tap("my_page.open_writer_page")
+                                openURL(url)
+                            } label: {
+                                ImasNavRow(title: "書き手のページを見る", subtitle: "ほかの人から見えるノートの一覧")
+                            }
+                            .buttonStyle(.imasRow)
+                        }
+                    }
+                }
+                ImasSection("アカウント") {
+                    ImasCardList {
+                        // ログイン方法は uid の頭で分かる (Google は API が "google:" を付ける)。
+                        ImasValueRow(key: "ログイン", value: (auth.userId ?? "").hasPrefix("google:") ? "Google" : "Apple")
+                        if let email = auth.userEmail {
+                            ImasValueRow(key: "メールアドレス", value: email)
+                        }
+                        Button {
+                            AppAnalytics.tap("my_page.logout")
+                            auth.signOut()
+                        } label: {
+                            // 区画の行は記号なしで頭を揃える (ログインの行と同じ)。
+                            ImasNavRow(title: "ログアウト", showsChevron: false)
+                        }
+                        .buttonStyle(.imasRow)
+                    }
+                }
+                if auth.adminCapabilities.canModerateUsers {
+                    ImasSection("管理者") {
+                        ImasCardList {
+                            Button {
+                                AppAnalytics.tap("my_page.admin_moderation")
+                                moderationUserIdInput = ""
+                                showModerationPrompt = true
+                            } label: {
+                                ImasNavRow(title: "ユーザーをモデレーション", systemImage: "person.badge.shield.checkmark")
+                            }
+                            .buttonStyle(.imasRow)
+                            Button {
+                                showPlayabilityCheck = true
+                            } label: {
+                                ImasNavRow(title: "再生可否チェック (Apple Music)", systemImage: "music.note.list")
+                            }
+                            .buttonStyle(.imasRow)
+                        }
+                    }
+                }
+                // 削除はいちばん下に離して小さく、墨の文字で (赤一色にしない)。
+                Button {
+                    AppAnalytics.tap("my_page.delete_account")
+                    showDeleteAccountConfirm = true
+                } label: {
+                    Text("アカウントを削除").imasText(.note).underline()
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, DS.Space.gapLoose)
+                }
+                .buttonStyle(.plain)
+                .disabled(isDeletingAccount)
+            } else {
+                ImasCard {
+                    VStack(spacing: DS.Space.gap) {
+                        ImasMeAvatar(monogram: nil, size: 60)
+                        Text("ログインするとライブ・セトリ・楽曲データの編集や Good ができます")
+                            .imasText(.note)
+                            .multilineTextAlignment(.center)
+                        AppleSignInButton()
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+            }
+        }
+        .navigationDestination(isPresented: $showVoterAttributes) { VoterAttributesSettingsView() }
+        .navigationDestination(isPresented: $showPlayabilityCheck) { PlayabilityCheckView() }
     }
 
     // MARK: - Admin Section (モデレーション)

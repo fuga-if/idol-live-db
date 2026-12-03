@@ -54,6 +54,26 @@ pub fn user_avatar_monogram(display_name: &str) -> String {
     "P".into()
 }
 
+/// 表示名がメールアドレスの形か (Apple の非公開リレーなど)。表示名としては出さない。
+pub fn user_display_name_is_email(name: &str) -> bool {
+    let n = name.trim();
+    match n.split_once('@') {
+        Some((local, domain)) => !local.is_empty() && domain.contains('.') && !domain.starts_with('.') && !n.contains(' '),
+        None => false,
+    }
+}
+
+/// 自分の頭に出す名前。表示名が空・メールの形なら「@ID」、ID も無ければ「プロデューサー」。
+pub fn user_display_name_shown(name: Option<&str>, handle: Option<&str>) -> String {
+    match name.map(str::trim) {
+        Some(n) if !n.is_empty() && !user_display_name_is_email(n) => n.to_string(),
+        _ => match handle.map(str::trim) {
+            Some(h) if !h.is_empty() => format!("@{h}"),
+            _ => "プロデューサー".into(),
+        },
+    }
+}
+
 /// 指で動かした状態 (枠に収めた拡大率と、真ん中からのずれ。ずれは枠の座標 = pt / dp)。
 #[derive(uniffi::Record, Clone, Copy, Debug, PartialEq)]
 pub struct UserAvatarPan {
@@ -200,6 +220,16 @@ mod tests {
         assert!(user_avatar_remove_confirm("https://idollivedb.fugaapp.site/notes/avatars/abcdefgh23456789.jpg").contains("Google の写真に戻"));
         assert!(!user_avatar_accepts_url("https://idollivedb.fugaapp.site/notes/avatars/../x.jpg"));
         assert!(!user_avatar_accepts_url("https://idollivedb.fugaapp.site/notes/avatars/abcdefgh23456789.gif"));
+    }
+
+    #[test]
+    fn email_shaped_names_are_not_shown() {
+        assert!(user_display_name_is_email("289kzpqhqc@privaterelay.appleid.com"));
+        assert!(!user_display_name_is_email("しおりP"));
+        assert!(!user_display_name_is_email("@fuga"));
+        assert_eq!(user_display_name_shown(Some("a@b.com"), Some("fuga")), "@fuga");
+        assert_eq!(user_display_name_shown(Some(" "), None), "プロデューサー");
+        assert_eq!(user_display_name_shown(Some("しおりP"), Some("x")), "しおりP");
     }
 
     #[test]

@@ -167,6 +167,15 @@ fun SettingsScreen(
             return@Scaffold
         }
 
+        // 「自分」はアプリのほかの画面 (プロデュース・アイドル詳細) と同じ紙面の部品で組む (iOS と同じ)。
+        if (scope == SettingsScope.ME) {
+            MePage(
+                modifier = Modifier.padding(innerPadding),
+                accountViewModel = accountViewModel,
+                onOpenVoterAttributes = { infoScreen = SettingsInfoScreen.VOTER_ATTRIBUTES }
+            )
+            return@Scaffold
+        }
         ImasFormBackdrop(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
             LazyColumn(modifier = Modifier.fillMaxSize()) {
                 // アプリヘッダ (アイコン + バージョン)。最初に目に入る位置で「何のアプリの、
@@ -493,6 +502,52 @@ internal fun WriterHandleRow(handle: String?) {
     }
 }
 
+/**
+ * 「自分」の画面 (iOS `MyPageView.mePage`)。頭は入場証 (画像・名前・@ID) と「プロフィールを編集」、
+ * 続いて 公開の設定・アカウント、いちばん下に小さく削除。担当・P名刺は横メニューにあるので置かない。
+ */
+@Composable
+private fun MePage(modifier: Modifier, accountViewModel: AccountViewModel, onOpenVoterAttributes: () -> Unit) {
+    val authState by accountViewModel.authState.collectAsState()
+    var editing by remember { mutableStateOf(false) }
+    com.fugaif.imaslivedb.ui.designsystem.ImasPage(modifier = modifier) {
+        if (authState.isSignedIn) {
+            Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
+                com.fugaif.imaslivedb.ui.designsystem.ImasPass(
+                    leftImprint = "PRODUCER",
+                    rightImprint = "ログイン中",
+                    // 表示名が空・メールの形なら @ID か「プロデューサー」(コア)。
+                    title = uniffi.imas_core.userDisplayNameShown(authState.displayName, authState.writerHandle),
+                    subtitle = authState.writerHandle?.let { "@$it" },
+                    trailing = { ProfileAvatarButton(size = 60.dp) }
+                )
+                com.fugaif.imaslivedb.ui.designsystem.ImasCardList {
+                    ImasNavRow(title = "プロフィールを編集", subtitle = "画像・表示名・書き手の ID", icon = Icons.Filled.Edit) {
+                        accountViewModel.startEditingName()
+                        editing = true
+                    }
+                }
+            }
+            com.fugaif.imaslivedb.ui.designsystem.ImasSection("公開の設定") {
+                com.fugaif.imaslivedb.ui.designsystem.ImasCardList {
+                    AccountSection(AccountPart.PUBLIC, onOpenVoterAttributes, accountViewModel)
+                }
+            }
+            com.fugaif.imaslivedb.ui.designsystem.ImasSection("アカウント") {
+                com.fugaif.imaslivedb.ui.designsystem.ImasCardList {
+                    AccountSection(AccountPart.ACCOUNT, onOpenVoterAttributes, accountViewModel)
+                }
+            }
+            AccountSection(AccountPart.DELETE, onOpenVoterAttributes, accountViewModel)
+        } else {
+            com.fugaif.imaslivedb.ui.designsystem.ImasCard {
+                AccountSection(AccountPart.ACCOUNT, onOpenVoterAttributes, accountViewModel)
+            }
+        }
+    }
+    if (editing) ProfileEditDialog(accountViewModel) { editing = false }
+}
+
 /** 「自分」の画面のどの区画か (iOS `MyPageView.accountSection` の 3 つの区画)。 */
 internal enum class AccountPart { PUBLIC, ACCOUNT, DELETE }
 
@@ -550,9 +605,13 @@ private fun AccountSection(part: AccountPart, onOpenVoterAttributes: () -> Unit,
             }
         }
         part == AccountPart.ACCOUNT && authState.isSignedIn -> {
-            // Android のログインは Google だけ。
+            // Android のログインは Google だけ。ログアウトは普通の行 (赤くしない)。
             ImasValueRow(key = "ログイン", value = "Google")
-            ImasActionRow(title = "ログアウト", kind = ImasActionRowKind.DESTRUCTIVE, onClick = viewModel::signOut)
+            ImasNavRow(
+                title = "ログアウト",
+                showsChevron = false,
+                onClick = viewModel::signOut
+            )
         }
         part == AccountPart.ACCOUNT -> {
             Column(
@@ -580,8 +639,8 @@ private fun AccountSection(part: AccountPart, onOpenVoterAttributes: () -> Unit,
             // いちばん下に離して小さく。
             Text(
                 if (state.isDeleting) "削除中..." else "アカウントを削除",
-                style = ImasTextRole.NOTE.style,
-                color = DS.danger,
+                style = ImasTextRole.NOTE.style.copy(textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline),
+                color = ImasTextRole.NOTE.color,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                 modifier = Modifier
                     .fillMaxWidth()

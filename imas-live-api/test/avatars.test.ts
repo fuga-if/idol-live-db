@@ -171,3 +171,18 @@ describe("書き手の情報", () => {
   });
 
 });
+
+describe("表示名にメールアドレスを使わない", () => {
+  it("POST /users/me はメールの形を断る", async () => {
+    const res = await callJson("POST", "/users/me", { headers: await bearer(A), body: { display_name: "x1@privaterelay.appleid.com" } });
+    expect(res.status).toBe(400);
+    expect((await callJson("POST", "/users/me", { headers: await bearer(A), body: { display_name: "しおりP" } })).status).toBe(200);
+  });
+
+  it("looksLikeEmail", async () => {
+    const { looksLikeEmail } = await import("../src/users");
+    expect(looksLikeEmail("289kzpqhqc@privaterelay.appleid.com")).toBe(true);
+    expect(looksLikeEmail("@fuga")).toBe(false);
+    expect(looksLikeEmail("しおりP")).toBe(false);
+  });
+});

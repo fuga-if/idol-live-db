@@ -9,6 +9,7 @@ import { lyricLikesAccountDeletionStatements } from "./lyric_likes";
 import { pollCommentsAccountDeletionStatements } from "./poll_comments";
 import { pollReportsAccountDeletionStatements } from "./poll_reports";
 import { deleteUserAvatar } from "./avatars";
+import { looksLikeEmail } from "../users";
 import { deleteUserImages } from "./note_images";
 import { getAuthUser } from "../auth";
 import { fetchBadges } from "../badges";
@@ -62,6 +63,8 @@ export async function handleUsers(ctx: RouteContext): Promise<Response | null> {
     // 長さは UTF-16 code unit ではなく Unicode code point で数える ([...name])。
     // 絵文字等を 2 文字とカウントして見た目40字未満を弾く誤判定を避ける。
     if ([...name].length > 40) return error("display_name too long (max 40)");
+    // メールアドレスを表示名にしない (公開の場に出るため)。
+    if (looksLikeEmail(name)) return error("display_name must not be an email address");
 
     const [inactive, rl] = await Promise.all([
       requireActiveUser(ctx, user),

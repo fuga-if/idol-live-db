@@ -623,6 +623,8 @@ declare_and_call_checksums! {
     uniffi_imas_core_checksum_func_user_avatar_max_zoom,
     uniffi_imas_core_checksum_func_user_avatar_accepts_url,
     uniffi_imas_core_checksum_func_user_avatar_remove_confirm,
+    uniffi_imas_core_checksum_func_user_display_name_is_email,
+    uniffi_imas_core_checksum_func_user_display_name_shown,
     uniffi_imas_core_checksum_func_poll_comment_default_entity,
     uniffi_imas_core_checksum_func_poll_comment_draft,
     uniffi_imas_core_checksum_func_poll_comment_like_from_json,

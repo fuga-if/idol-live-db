@@ -130,10 +130,14 @@ internal fun ProfileSection(accountViewModel: AccountViewModel) {
 
 /** 「プロフィールを編集」(iOS `ProfileEditSheet`)。画像・表示名・書き手の ID を 1 つの画面で変える。 */
 @Composable
-private fun ProfileEditDialog(viewModel: AccountViewModel, onClose: () -> Unit) {
+internal fun ProfileEditDialog(viewModel: AccountViewModel, onClose: () -> Unit) {
     val state by viewModel.uiState.collectAsState()
     val authState by viewModel.authState.collectAsState()
     val name = state.editingName ?: ""
+    // メールの形の表示名 (古いログインで入ったもの) は空にして、名前を決めてもらう。
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        if (uniffi.imas_core.userDisplayNameIsEmail(name)) viewModel.setEditingName("")
+    }
     var saving by remember { mutableStateOf(false) }
     // 保存が通ると editingName が null に戻る → 閉じる。
     androidx.compose.runtime.LaunchedEffect(state.editingName, state.isSavingName) {

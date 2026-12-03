@@ -3,7 +3,11 @@ import SwiftUI
 /// 「プロフィールを編集」。画像・表示名・書き手の @ID を 1 つの画面で変える。
 struct ProfileEditSheet: View {
     @Environment(\.dismiss) private var dismiss
-    @State private var name: String = AuthService.shared.userName ?? ""
+    /// メールの形の表示名 (古いログインで入ったもの) は空にして、名前を決めてもらう。
+    @State private var name: String = {
+        let n = AuthService.shared.userName ?? ""
+        return userDisplayNameIsEmail(name: n) ? "" : n
+    }()
     @State private var isSaving = false
     @State private var errorMessage: String?
     @State private var handleChangeableAt: String?

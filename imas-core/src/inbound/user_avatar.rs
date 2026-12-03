@@ -61,3 +61,15 @@ pub fn user_avatar_accepts_url(url: String) -> bool {
 pub fn user_avatar_remove_confirm(current_url: String) -> String {
     user_avatar::user_avatar_remove_confirm(&current_url)
 }
+
+/// 表示名がメールアドレスの形か (表示名としては出さない)。
+#[uniffi::export]
+pub fn user_display_name_is_email(name: String) -> bool {
+    user_avatar::user_display_name_is_email(&name)
+}
+
+/// 自分の頭に出す名前 (空・メールの形なら「@ID」か「プロデューサー」)。
+#[uniffi::export]
+pub fn user_display_name_shown(name: Option<String>, handle: Option<String>) -> String {
+    user_avatar::user_display_name_shown(name.as_deref(), handle.as_deref())
+}
