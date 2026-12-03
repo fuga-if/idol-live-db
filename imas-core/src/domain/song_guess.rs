@@ -132,6 +132,30 @@ pub struct SongGuessClue {
     pub tokens: Vec<SongGuessToken>,
     /// 初出年が外れたときだけ。
     pub direction: Option<SongGuessDirection>,
+    /// 盤面の 1 マスに収める短い値 (「春日未来 他2」「2017」「—」)。一部一致なら重なった名前を先に出す。
+    pub summary: String,
+}
+
+impl SongGuessClue {
+    fn new(kind: SongGuessClueKind, verdict: SongGuessVerdict, tokens: Vec<SongGuessToken>, direction: Option<SongGuessDirection>) -> Self {
+        let summary = clue_summary(kind, verdict, &tokens);
+        Self { kind, verdict, tokens, direction, summary }
+    }
+}
+
+/// 盤面の 1 マスの値。
+fn clue_summary(kind: SongGuessClueKind, verdict: SongGuessVerdict, tokens: &[SongGuessToken]) -> String {
+    if verdict == SongGuessVerdict::Unknown || tokens.is_empty() {
+        return "—".to_string();
+    }
+    if kind == SongGuessClueKind::Year {
+        return tokens[0].label.trim_end_matches('年').to_string();
+    }
+    let lead = tokens.iter().find(|t| t.is_shared).unwrap_or(&tokens[0]);
+    match tokens.len() {
+        1 => lead.label.clone(),
+        n => format!("{} 他{}", lead.label, n - 1),
+    }
 }
 
 /// 回答 1 回ぶん (0 曲目も同じ形)。
@@ -274,7 +298,7 @@ fn unknown_tokens() -> Vec<SongGuessToken> {
 /// 集合どうしを比べる (ブランド・歌唱・作曲・作詞)。
 pub(crate) fn compare_sets(kind: SongGuessClueKind, guess: &[Keyed], answer: &[Keyed]) -> SongGuessClue {
     if guess.is_empty() {
-        return SongGuessClue { kind, verdict: SongGuessVerdict::Unknown, tokens: unknown_tokens(), direction: None };
+        return SongGuessClue::new(kind, SongGuessVerdict::Unknown, unknown_tokens(), None);
     }
     let answer_keys: HashSet<&str> = answer.iter().map(|k| k.key.as_str()).collect();
     let guess_keys: HashSet<&str> = guess.iter().map(|k| k.key.as_str()).collect();
@@ -289,14 +313,14 @@ pub(crate) fn compare_sets(kind: SongGuessClueKind, guess: &[Keyed], answer: &[K
     } else {
         SongGuessVerdict::Miss
     };
-    SongGuessClue { kind, verdict, tokens, direction: None }
+    SongGuessClue::new(kind, verdict, tokens, None)
 }
 
 /// 初出年を比べる。
 pub(crate) fn compare_year(guess: Option<u32>, answer: Option<u32>) -> SongGuessClue {
     let kind = SongGuessClueKind::Year;
     let Some(g) = guess else {
-        return SongGuessClue { kind, verdict: SongGuessVerdict::Unknown, tokens: unknown_tokens(), direction: None };
+        return SongGuessClue::new(kind, SongGuessVerdict::Unknown, unknown_tokens(), None);
     };
     let (verdict, direction) = match answer {
         Some(a) if a == g => (SongGuessVerdict::Match, None),
@@ -304,12 +328,12 @@ pub(crate) fn compare_year(guess: Option<u32>, answer: Option<u32>) -> SongGuess
         Some(_) => (SongGuessVerdict::Miss, Some(SongGuessDirection::Earlier)),
         None => (SongGuessVerdict::Miss, None),
     };
-    SongGuessClue {
+    SongGuessClue::new(
         kind,
         verdict,
-        tokens: vec![SongGuessToken { label: format!("{g}年"), is_shared: verdict == SongGuessVerdict::Match }],
+        vec![SongGuessToken { label: format!("{g}年"), is_shared: verdict == SongGuessVerdict::Match }],
         direction,
-    }
+    )
 }
 
 /// 回答した曲の値を正解と比べる (項目の並びは表示順)。
@@ -621,7 +645,7 @@ mod tests {
     }
 
     fn clue(kind: SongGuessClueKind, verdict: SongGuessVerdict, tokens: Vec<SongGuessToken>, direction: Option<SongGuessDirection>) -> SongGuessClue {
-        SongGuessClue { kind, verdict, tokens, direction }
+        SongGuessClue::new(kind, verdict, tokens, direction)
     }
 
     #[test]
@@ -675,6 +699,9 @@ mod tests {
         let partial = compare_sets(SongGuessClueKind::Singers, &keyed(&["春日未来", "伊吹翼"]), &a);
         assert_eq!(partial.verdict, SongGuessVerdict::Partial);
         assert_eq!(partial.tokens.iter().map(|t| t.is_shared).collect::<Vec<_>>(), vec![true, false]);
+        assert_eq!(partial.summary, "春日未来 他1");
+        // 重なった名前を先に見せる。
+        assert_eq!(compare_sets(SongGuessClueKind::Singers, &keyed(&["伊吹翼", "最上静香"]), &a).summary, "最上静香 他1");
         // 正解の一部だけを答えても一致ではない。
         assert_eq!(compare_sets(SongGuessClueKind::Singers, &keyed(&["春日未来"]), &a).verdict, SongGuessVerdict::Partial);
         assert_eq!(compare_sets(SongGuessClueKind::Singers, &keyed(&["伊吹翼"]), &a).verdict, SongGuessVerdict::Miss);
@@ -694,6 +721,8 @@ mod tests {
         assert_eq!(compare_year(Some(2017), Some(2017)).verdict, SongGuessVerdict::Match);
         assert_eq!(compare_year(None, Some(2017)).verdict, SongGuessVerdict::Unknown);
         assert_eq!(compare_year(Some(2017), Some(2017)).tokens[0].label, "2017年");
+        assert_eq!(compare_year(Some(2017), Some(2017)).summary, "2017");
+        assert_eq!(compare_year(None, Some(2017)).summary, "—");
     }
 
     #[test]
@@ -723,7 +752,7 @@ mod tests {
 
     #[test]
     fn share_text_hides_the_title() {
-        let clue = |v| SongGuessClue { kind: SongGuessClueKind::Brand, verdict: v, tokens: vec![], direction: None };
+        let clue = |v| SongGuessClue::new(SongGuessClueKind::Brand, v, vec![], None);
         let r = SongGuessRow {
             song_id: "x".into(),
             title: "ひみつの曲".into(),
