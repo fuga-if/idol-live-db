@@ -8,6 +8,7 @@
 import { lyricLikesAccountDeletionStatements } from "./lyric_likes";
 import { pollCommentsAccountDeletionStatements } from "./poll_comments";
 import { pollReportsAccountDeletionStatements } from "./poll_reports";
+import { deleteUserAvatar } from "./avatars";
 import { deleteUserImages } from "./note_images";
 import { getAuthUser } from "../auth";
 import { fetchBadges } from "../badges";
@@ -103,6 +104,7 @@ export async function handleUsers(ctx: RouteContext): Promise<Response | null> {
 
     // ノートに上げた画像 (R2) は表の行と一緒に先に消す (batch の中では R2 を触れない)。
     await deleteUserImages(env.DB, env.NOTE_IMAGES, uid);
+    await deleteUserAvatar(ctx, uid);
     await env.DB.batch([
       // ノート: 本人のノートは取り下げ (本文は読めなくなる)、下書き・いいね・あとで読む・フォロー・通報は消す。
       env.DB.prepare("DELETE FROM page_refs WHERE from_kind = 'note' AND from_id IN (SELECT id FROM notes WHERE author_id = ?)").bind(uid),

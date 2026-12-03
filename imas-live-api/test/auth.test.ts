@@ -92,14 +92,14 @@ describe("POST /auth/login", () => {
     expect(await row("SELECT display_name FROM users WHERE id = 'apple-1'")).toEqual({ display_name: "りん" });
   });
 
-  it("Google: uid に google: を前置し、表示名とアバターはトークンのものを使う", async () => {
+  it("Google: uid に google: を前置し、表示名はトークンのものを使う (写真の URL は持たない)", async () => {
     const res = await callJson("POST", "/auth/login", {
       body: { google_id_token: await googleToken("12345"), display_name: "無視される" },
     });
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({ uid: "google:12345", displayName: "Google Name", email: "g@example.com" });
-    expect(await row("SELECT avatar_url FROM users WHERE id = 'google:12345'"))
-      .toEqual({ avatar_url: "https://example.com/p.png" });
+    expect(await row("SELECT avatar_url, avatar_file FROM users WHERE id = 'google:12345'"))
+      .toEqual({ avatar_url: null, avatar_file: null });
 
     const noClient = await callJson("POST", "/auth/login", {
       body: { googleIdToken: await googleToken("12345") },
@@ -195,7 +195,11 @@ describe("GET /auth/me とトークンの検証", () => {
 
   it("プロフィールと貢献の 2 指標を返す", async () => {
     await insertUser(UID, { displayName: "わたし" });
-    await exec("UPDATE users SET avatar_url = 'https://example.com/a.png', contribution_count = 2 WHERE id = ?", UID);
+    // 外部の URL (avatar_url) は出さず、自前で上げた画像 (avatar_file) だけを出す。
+    await exec(
+      "UPDATE users SET avatar_url = 'https://example.com/a.png', avatar_file = 'abcdefgh23456789.jpg', contribution_count = 2 WHERE id = ?",
+      UID
+    );
     await insertUser("001094.fan");
     await exec(
       `INSERT INTO edit_batch (id, editor_id, source, op, cloudkit_ok, created_at) VALUES
@@ -207,7 +211,7 @@ describe("GET /auth/me とトークンの検証", () => {
     const res = await callJson("GET", "/auth/me", { headers: await bearer(UID) });
     expect(res.status).toBe(200);
     expect(res.body).toEqual({
-      uid: UID, displayName: "わたし", avatarUrl: "https://example.com/a.png",
+      uid: UID, displayName: "わたし", avatarUrl: "https://idollivedb.fugaapp.site/notes/avatars/abcdefgh23456789.jpg",
       isAdmin: false, isBanned: false, editCount: 2, goodsReceived: 1, creditOptIn: false, handle: null,
     });
   });

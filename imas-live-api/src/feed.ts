@@ -12,6 +12,7 @@
 // summary は edit_batch.summary (サーバ機械生成) をそのまま使う。
 
 import { getAuthUser } from "./auth";
+import { avatarUrl } from "./routes/avatars";
 import type { RouteContext } from "./routes/context";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -72,7 +73,7 @@ function toFeedItem(r: FeedRow, viewerUid: string) {
   return {
     batchId: r.id,
     editorDisplayName: maskDisplayName(r.editor_name),
-    editorAvatarUrl: r.editor_avatar,
+    editorAvatarUrl: avatarUrl(r.editor_avatar),
     editorBanned: !!r.editor_banned,
     isOwnEdit: viewerUid !== "" && r.editor_id === viewerUid,
     op: r.op,
@@ -138,7 +139,7 @@ export async function handleGetFeed(ctx: RouteContext): Promise<Response> {
       eb.id, eb.editor_id, eb.op, eb.summary, eb.source,
       eb.reverts_batch_id, eb.created_at, eb.reverted_at,
       u.display_name AS editor_name,
-      u.avatar_url   AS editor_avatar,
+      u.avatar_file  AS editor_avatar,
       COALESCE(u.is_banned, 0) AS editor_banned,
       (SELECT h.record_type FROM edit_history h WHERE h.batch_id = eb.id ORDER BY h.id LIMIT 1) AS record_type,
       (SELECT h.record_name FROM edit_history h WHERE h.batch_id = eb.id ORDER BY h.id LIMIT 1) AS record_name,
@@ -185,7 +186,7 @@ export async function handleGetMyEdits(ctx: RouteContext): Promise<Response> {
       eb.id, eb.editor_id, eb.op, eb.summary, eb.source,
       eb.reverts_batch_id, eb.created_at, eb.reverted_at,
       u.display_name AS editor_name,
-      u.avatar_url   AS editor_avatar,
+      u.avatar_file  AS editor_avatar,
       COALESCE(u.is_banned, 0) AS editor_banned,
       (SELECT h.record_type FROM edit_history h WHERE h.batch_id = eb.id ORDER BY h.id LIMIT 1) AS record_type,
       (SELECT h.record_name FROM edit_history h WHERE h.batch_id = eb.id ORDER BY h.id LIMIT 1) AS record_name,

@@ -32,6 +32,7 @@ import { postChannelMessage } from "../discord";
 import { checkRateLimit, type RateLimitAction } from "../rate_limit";
 import { checkIsAdmin, upsertUser } from "../users";
 import { parsePositiveInt, validateOpaqueKey } from "../validation";
+import { avatarUrl } from "./avatars";
 import type { RouteContext } from "./context";
 import { HANDLE_COOLDOWN_DAYS } from "./handles";
 import { readJsonBody, requireActiveUser } from "./guards";
@@ -76,11 +77,13 @@ type NoteRow = {
   author_name: string | null;
   author_public_id: string | null;
   author_handle: string | null;
+  author_avatar: string | null;
 };
 type FullRow = NoteRow & { body_md: string; author_id: string };
 
 const LIST_COLUMNS = `n.id, n.kind, n.title, n.preview, n.char_count, n.show_id, n.status, n.like_count,
-  n.published_at, n.updated_at, u.display_name AS author_name, u.public_id AS author_public_id, u.handle AS author_handle`;
+  n.published_at, n.updated_at, u.display_name AS author_name, u.public_id AS author_public_id, u.handle AS author_handle,
+  u.avatar_file AS author_avatar`;
 const FROM = `FROM notes n LEFT JOIN users u ON u.id = n.author_id`;
 
 function presentListItem(r: NoteRow) {
@@ -94,7 +97,7 @@ function presentListItem(r: NoteRow) {
     likeCount: r.like_count,
     publishedAt: r.published_at,
     updatedAt: r.updated_at,
-    author: { name: r.author_name ?? "匿名", publicId: r.author_public_id, handle: r.author_handle },
+    author: { name: r.author_name ?? "匿名", publicId: r.author_public_id, handle: r.author_handle, avatarUrl: avatarUrl(r.author_avatar) },
   };
 }
 
@@ -568,9 +571,9 @@ async function withShows<T extends { notes: ReturnType<typeof presentListItem>[]
 
 async function handleWriter(ctx: RouteContext, publicId: string, follow: boolean): Promise<Response | null> {
   const { request, env, json, error } = ctx;
-  const target = await env.DB.prepare("SELECT id, display_name, handle FROM users WHERE public_id = ?")
+  const target = await env.DB.prepare("SELECT id, display_name, handle, avatar_file FROM users WHERE public_id = ?")
     .bind(publicId)
-    .first<{ id: string; display_name: string; handle: string | null }>();
+    .first<{ id: string; display_name: string; handle: string | null; avatar_file: string | null }>();
   if (!target) return error("Writer not found", 404);
   if (!follow && request.method === "GET") {
     const [notes, counts] = await Promise.all([
@@ -584,7 +587,7 @@ async function handleWriter(ctx: RouteContext, publicId: string, follow: boolean
     ]);
     return json(
       {
-        writer: { publicId, handle: target.handle, name: target.display_name, followerCount: counts?.followers ?? 0, noteCount: counts?.notes ?? 0 },
+        writer: { publicId, handle: target.handle, name: target.display_name, avatarUrl: avatarUrl(target.avatar_file), followerCount: counts?.followers ?? 0, noteCount: counts?.notes ?? 0 },
         ...(await withShows(ctx, { notes: (notes.results ?? []).map(presentListItem) })),
       },
       200,

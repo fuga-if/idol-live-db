@@ -21,6 +21,7 @@ import { handlePlays } from "./routes/plays";
 import { handleTags } from "./routes/tags";
 import { handleArticles } from "./routes/articles";
 import { handleNotes } from "./routes/notes";
+import { handleAvatars } from "./routes/avatars";
 import { handleNoteImages } from "./routes/note_images";
 import { handleLyrics } from "./routes/lyrics";
 import { handleLyricsCalls, handleCallsDashboard } from "./routes/calls";
@@ -344,6 +345,8 @@ const ROUTES: ReadonlyArray<(ctx: RouteContext) => Promise<Response | null>> = [
   handleArticles,
   // ノート (ユーザーのブログ)。読み取りは公開キャッシュ、書き込みは要ログイン (routes/notes.ts 冒頭)。
   handleNoteImages,
+  // プロフィール画像 (PUT/DELETE /me/avatar・GET /avatars/:file・運営の削除)。
+  handleAvatars,
   handleNotes,
   // 歌詞 (GET /songs/:id/lyrics・/lyrics/search・/admin/lyrics/*)。
   // ⚠️ ゲートの対象 (isCommunityRead) には足さないこと。歌詞は下の isLyricsRead で
@@ -504,11 +507,12 @@ const worker = {
 export default worker;
 
 /**
- * Web の Worker が読んでよいもの: ノートの一覧・記事 (札で埋めたもの)・ある曲やタグが出てくるノート・書き手、お題のひとことの一覧。GET だけ。
+ * Web の Worker が読んでよいもの: ノートの一覧・記事 (札で埋めたもの)・ある曲やタグが出てくるノート・書き手、お題のひとことの一覧、
+ * ノートの画像とプロフィール画像。GET だけ。
  * ひとことは公開の一覧だけ (本人向けの /comments/me は通さない)。
  */
 export const WEB_READABLE =
-  /^\/(notes|notes\/[a-z0-9]{1,20}\/rendered|notes\/refs\/[a-z_]{1,20}\/[^/]{1,200}|writers\/[a-z0-9]{1,20}|writers\/@[a-z0-9_]{3,20}|polls\/[A-Za-z0-9_-]{1,64}\/comments|note-images\/[a-z0-9]{8,32}\.(?:jpg|png|webp|gif))$/;
+  /^\/(notes|notes\/[a-z0-9]{1,20}\/rendered|notes\/refs\/[a-z_]{1,20}\/[^/]{1,200}|writers\/[a-z0-9]{1,20}|writers\/@[a-z0-9_]{3,20}|polls\/[A-Za-z0-9_-]{1,64}\/comments|note-images\/[a-z0-9]{8,32}\.(?:jpg|png|webp|gif)|avatars\/[a-z0-9]{16}\.(?:jpg|png|webp))$/;
 
 /** WebReader の中身 (クラスの外に出してあるのはテストから呼ぶため)。 */
 export async function webRead(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {

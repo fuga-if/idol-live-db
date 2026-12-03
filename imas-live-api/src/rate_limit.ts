@@ -78,6 +78,8 @@ const LIMITS = {
   note: 20,
   // note_image: ノートに貼る画像を上げる。1 本に数枚 × 1 日 5 本 + 上げ直し。
   note_image: 60,
+  // avatar: プロフィール画像の差し替え。選び直しを見ても 1 日 20 回あれば足りる。
+  avatar: 20,
   // note_draft: ノートの下書きの自動保存。
   note_draft: 2000,
   // note_action: いいね・あとで読む・フォローの付け外し。
