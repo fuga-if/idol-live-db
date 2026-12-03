@@ -1,0 +1,171 @@
+//! 自分のプロフィール画像 (`PUT /me/avatar`・`DELETE /me/avatar`、imas-live-api routes/avatars.ts)。
+//!
+//! 画像が無いときに出す頭文字・上げる前の切り抜きの計算・縮める大きさ・断られたときの言い方。
+//! アプリ (iOS / Android) は写真を選ぶ・指で動かす・通信するだけで、決まりはここ。
+
+use unicode_segmentation::UnicodeSegmentation;
+
+/// 上げる正方形の一辺 (px)。
+pub const USER_AVATAR_EDGE: u32 = 512;
+/// 縮めた JPEG の品質。
+pub const USER_AVATAR_JPEG_QUALITY: f64 = 0.85;
+/// 切り抜きで拡大できる上限 (枠いっぱいに収めた大きさを 1 とする)。
+pub const USER_AVATAR_MAX_ZOOM: f64 = 4.0;
+
+/// 画像が無いときの判子に書く 1 字。表示名の最初の 1 字 (絵文字の組み合わせも 1 字)。
+/// 空白と記号 (@ など) は飛ばし、英字は大文字にする。読めなければ「P」(プロデューサー)。
+pub fn user_avatar_monogram(display_name: &str) -> String {
+    for g in display_name.graphemes(true) {
+        let Some(c) = g.chars().next() else { continue };
+        if c.is_whitespace() || (c.is_ascii_punctuation()) || matches!(c, '・' | '　' | '＠' | '「' | '」' | '（' | '）') {
+            continue;
+        }
+        return if g.is_ascii() { g.to_ascii_uppercase() } else { g.to_string() };
+    }
+    "P".into()
+}
+
+/// 指で動かした状態 (枠に収めた拡大率と、真ん中からのずれ。ずれは枠の座標 = pt / dp)。
+#[derive(uniffi::Record, Clone, Copy, Debug, PartialEq)]
+pub struct UserAvatarPan {
+    pub zoom: f64,
+    pub offset_x: f64,
+    pub offset_y: f64,
+}
+
+/// 元の画像の中で切り抜く正方形 (px)。
+#[derive(uniffi::Record, Clone, Copy, Debug, PartialEq)]
+pub struct UserAvatarCropRect {
+    pub x: f64,
+    pub y: f64,
+    pub side: f64,
+}
+
+/// 枠いっぱいに覆う (短い辺を枠に合わせる) ときの、画像 1px あたりの枠の長さ。
+fn fill_scale(image_w: f64, image_h: f64, viewport: f64) -> f64 {
+    let short = image_w.min(image_h);
+    if short <= 0.0 || viewport <= 0.0 { 1.0 } else { viewport / short }
+}
+
+/// 拡大率を 1〜上限に、ずれを「画像が枠からはみ出さない」範囲に収める (枠に空きを作らない)。
+pub fn user_avatar_clamp_pan(image_w: f64, image_h: f64, viewport: f64, pan: UserAvatarPan) -> UserAvatarPan {
+    let zoom = if pan.zoom.is_finite() { pan.zoom.clamp(1.0, USER_AVATAR_MAX_ZOOM) } else { 1.0 };
+    let s = fill_scale(image_w, image_h, viewport) * zoom;
+    let max_x = ((image_w * s - viewport) / 2.0).max(0.0);
+    let max_y = ((image_h * s - viewport) / 2.0).max(0.0);
+    let fin = |v: f64| if v.is_finite() { v } else { 0.0 };
+    UserAvatarPan {
+        zoom,
+        offset_x: fin(pan.offset_x).clamp(-max_x, max_x),
+        offset_y: fin(pan.offset_y).clamp(-max_y, max_y),
+    }
+}
+
+/// 枠に見えている正方形を、元の画像の px に直す (ずれと拡大率は先に収める)。
+pub fn user_avatar_crop_rect(image_w: f64, image_h: f64, viewport: f64, pan: UserAvatarPan) -> UserAvatarCropRect {
+    let p = user_avatar_clamp_pan(image_w, image_h, viewport, pan);
+    let s = fill_scale(image_w, image_h, viewport) * p.zoom;
+    let side = (viewport / s).min(image_w.min(image_h));
+    let cx = image_w / 2.0 - p.offset_x / s;
+    let cy = image_h / 2.0 - p.offset_y / s;
+    UserAvatarCropRect {
+        x: (cx - side / 2.0).clamp(0.0, (image_w - side).max(0.0)),
+        y: (cy - side / 2.0).clamp(0.0, (image_h - side).max(0.0)),
+        side,
+    }
+}
+
+/// プロフィール画像の画面で使う決まった言葉。
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
+pub struct UserAvatarTexts {
+    /// 切り抜く画面の題。
+    pub crop_title: String,
+    /// 切り抜く画面の案内。
+    pub crop_hint: String,
+    /// 画像を選ぶ。
+    pub choose: String,
+    /// 画像を消す。
+    pub remove: String,
+    /// 消す前の確かめ。
+    pub remove_confirm: String,
+    /// 上げている間の一行。
+    pub uploading: String,
+    /// 失敗したときの見出し。
+    pub failed_title: String,
+    /// 上げる画像の決まり (画像の下に小さく)。
+    pub guideline: String,
+}
+
+pub fn user_avatar_texts() -> UserAvatarTexts {
+    UserAvatarTexts {
+        crop_title: "画像を切り抜く".into(),
+        crop_hint: "動かして丸の中に収めてください。2 本の指で大きさを変えられます。".into(),
+        choose: "画像を選ぶ".into(),
+        remove: "画像を外す".into(),
+        remove_confirm: "プロフィール画像を外して、頭文字の表示に戻しますか？".into(),
+        uploading: "画像を上げています".into(),
+        failed_title: "画像を変えられませんでした".into(),
+        guideline: "ノートの書き手の欄などに、ほかの人にも見えます。権利者のガイドラインや利用規約に従った画像にしてください。".into(),
+    }
+}
+
+/// プロフィール画像の変更・削除が断られたときの 1 行 (`status` 0 は届かなかった)。
+pub fn user_avatar_rejection_message(status: u16, _response_json: &str) -> String {
+    match status {
+        0 => "通信できませんでした。電波のよいところでもう一度試してください。".into(),
+        401 => "プロフィール画像を変えるにはサインインが要ります。".into(),
+        403 => "このアカウントではプロフィール画像を変えられません。".into(),
+        413 => "画像が大きすぎます（1 MB まで）。".into(),
+        415 => "使える画像は JPEG・PNG・WebP だけです。".into(),
+        429 => "今日はこれ以上プロフィール画像を変えられません。明日また試してください。".into(),
+        400 => "画像を読めませんでした。別の画像で試してください。".into(),
+        503 => "いまはプロフィール画像を変えられません。時間をおいて試してください。".into(),
+        _ => "プロフィール画像を変えられませんでした。もう一度試してください。".into(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn monogram_takes_the_first_readable_character() {
+        assert_eq!(user_avatar_monogram("しおりP"), "し");
+        assert_eq!(user_avatar_monogram("  @fuga"), "F");
+        assert_eq!(user_avatar_monogram("👨‍👩‍👧 家族"), "👨‍👩‍👧");
+        assert_eq!(user_avatar_monogram("・天海"), "天");
+        assert_eq!(user_avatar_monogram(""), "P");
+        assert_eq!(user_avatar_monogram("   "), "P");
+    }
+
+    #[test]
+    fn pan_is_clamped_so_the_frame_stays_covered() {
+        // 横長 2000×1000、枠 300 → 覆う倍率 0.3、表示 600×300。横は ±150 まで、縦は動かない。
+        let p = user_avatar_clamp_pan(2000.0, 1000.0, 300.0, UserAvatarPan { zoom: 1.0, offset_x: 999.0, offset_y: -50.0 });
+        assert_eq!(p, UserAvatarPan { zoom: 1.0, offset_x: 150.0, offset_y: 0.0 });
+        let z = user_avatar_clamp_pan(2000.0, 1000.0, 300.0, UserAvatarPan { zoom: 10.0, offset_x: 0.0, offset_y: f64::NAN });
+        assert_eq!(z.zoom, USER_AVATAR_MAX_ZOOM);
+        assert_eq!(z.offset_y, 0.0);
+        assert_eq!(user_avatar_clamp_pan(100.0, 100.0, 300.0, UserAvatarPan { zoom: 0.2, offset_x: 5.0, offset_y: 5.0 }).zoom, 1.0);
+    }
+
+    #[test]
+    fn crop_rect_maps_the_frame_back_to_image_pixels() {
+        // 真ん中・等倍: 短い辺いっぱいの正方形が真ん中。
+        let r = user_avatar_crop_rect(2000.0, 1000.0, 300.0, UserAvatarPan { zoom: 1.0, offset_x: 0.0, offset_y: 0.0 });
+        assert_eq!(r, UserAvatarCropRect { x: 500.0, y: 0.0, side: 1000.0 });
+        // 右いっぱいへ動かす (画像を右へずらす = 左端が見える)。
+        let left = user_avatar_crop_rect(2000.0, 1000.0, 300.0, UserAvatarPan { zoom: 1.0, offset_x: 150.0, offset_y: 0.0 });
+        assert_eq!(left, UserAvatarCropRect { x: 0.0, y: 0.0, side: 1000.0 });
+        // 2 倍: 一辺が半分になり、真ん中のまま。
+        let z = user_avatar_crop_rect(2000.0, 1000.0, 300.0, UserAvatarPan { zoom: 2.0, offset_x: 0.0, offset_y: 0.0 });
+        assert_eq!(z, UserAvatarCropRect { x: 750.0, y: 250.0, side: 500.0 });
+    }
+
+    #[test]
+    fn rejections() {
+        assert!(user_avatar_rejection_message(413, "").contains("1 MB"));
+        assert!(user_avatar_rejection_message(415, "").contains("JPEG"));
+        assert!(user_avatar_rejection_message(429, "").contains("明日"));
+    }
+}
