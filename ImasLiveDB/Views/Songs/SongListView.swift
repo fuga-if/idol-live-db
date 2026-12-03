@@ -227,6 +227,7 @@ struct SongListView: View {
                 // (.large だと大タイトル 52pt + バーの 2 行になり、畳んだ意味が無くなる)
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar { toolbarContent }
+                .imasSideMenuEdge { SideMenuState.shared.open() }
                 .sheet(isPresented: $showFilter) {
                     SongFilterView(
                         nameFilter: $searchText,

@@ -46,7 +46,8 @@ func standardListToolbar<SearchField: View>(
     menuActions: [ListToolbarAction],
     @ViewBuilder searchField: () -> SearchField
 ) -> some ToolbarContent {
-    ToolbarItem(placement: .topBarLeading) { SettingsToolbarButton() }
+    // 左上は自分のアイコン (押すと横メニュー)。左端から払う口は一覧の画面が `imasSideMenuEdge` で付ける。
+    ToolbarItem(placement: .topBarLeading) { MeToolbarButton() }
     ToolbarItem(placement: .principal) { searchField() }
     ToolbarItem(placement: .topBarTrailing) {
         FilterBarButton(activeCount: filterBadge, action: onFilter)

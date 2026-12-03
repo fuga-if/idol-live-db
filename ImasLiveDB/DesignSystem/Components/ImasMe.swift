@@ -4,9 +4,13 @@ import SwiftUI
 // 自分 (docs/DESIGN_SYSTEM.md §10.3)
 //
 // ImasMeAvatar      自分のアイコン。上げた写真があれば写真、無ければ頭文字の判子、サインインしていなければ人の記号。
-//                   プロデュースの右上 (28) と「自分」の画面の頭 (60)。
+//                   タブのルートの左上 (30、押すと横メニュー) と「自分」の画面の頭 (60)。
 // ImasAvatarCropper プロフィール画像を丸に収めて切り抜く。指で動かし、2 本の指で大きさを変える。
 //                   動かせる範囲と切り抜く四角はコア (user_avatar.rs)。
+// ImasSideMenu      左から出る横メニュー (画面の 8 割・最大 360)。残りは暗く伏せた本体。押すか左へ払うと閉じる。
+//                   紙の面に墨の文字。光・ぼかし・グラデーションは使わない。
+// ImasSideMenuEdge  タブのルート画面の左端から右へ払って横メニューを開く口 (押し込んだ画面には付けない)。
+// ImasSideMenuHeader 横メニューの頭 (自分のアイコン 56・表示名・@ID)。押すと「自分」の画面。
 // =============================================================================
 
 // MARK: - 自分のアイコン
@@ -129,5 +133,119 @@ struct ImasAvatarCropper: View {
 
     private func clamp(_ p: UserAvatarPan, side s: CGFloat) -> UserAvatarPan {
         userAvatarClampPan(imageW: w, imageH: h, viewport: Double(s), pan: p)
+    }
+}
+
+// MARK: - 横メニュー
+
+/// 左から出る横メニュー。本体の上に重ねて置く (アプリのルートに 1 つ)。
+/// 幅は画面の 8 割 (最大 360)。外側は暗く伏せ、押すか左へ払うと閉じる。指に付いて動く。
+struct ImasSideMenu<Content: View>: View {
+    @Binding var isOpen: Bool
+    @ViewBuilder var content: Content
+
+    @State private var drag: CGFloat = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        GeometryReader { geo in
+            let width = min(geo.size.width * 0.8, 360)
+            let shown = isOpen ? min(0, drag) : -width
+            let progress = max(0, min(1, (width + shown) / width))
+            ZStack(alignment: .leading) {
+                DS.board.opacity(0.45 * progress)
+                    .ignoresSafeArea()
+                    .allowsHitTesting(isOpen)
+                    .onTapGesture { close() }
+                    .accessibilityLabel("メニューを閉じる")
+                    .accessibilityAddTraits(.isButton)
+                    .accessibilityHidden(!isOpen)
+                VStack(alignment: .leading, spacing: 0) { content }
+                    .frame(width: width)
+                    .frame(maxHeight: .infinity, alignment: .top)
+                    .background(DS.bg.ignoresSafeArea())
+                    .overlay(alignment: .trailing) {
+                        DS.line.frame(width: 1).ignoresSafeArea()
+                    }
+                    .offset(x: shown)
+                    .accessibilityHidden(!isOpen)
+            }
+            .gesture(
+                DragGesture(minimumDistance: 12)
+                    .onChanged { v in if isOpen { drag = v.translation.width } }
+                    .onEnded { v in
+                        guard isOpen else { return }
+                        if v.translation.width < -width * 0.3 || v.predictedEndTranslation.width < -width * 0.5 {
+                            close()
+                        } else {
+                            withAnimation(.snappy) { drag = 0 }
+                        }
+                    },
+                including: isOpen ? .all : .subviews
+            )
+        }
+        .animation(reduceMotion ? nil : .snappy(duration: 0.28), value: isOpen)
+        .allowsHitTesting(isOpen)
+    }
+
+    private func close() {
+        isOpen = false
+        drag = 0
+    }
+}
+
+/// タブのルート画面の左端から右へ払って横メニューを開く口。左端の細い帯だけが指を受ける。
+struct ImasSideMenuEdge: ViewModifier {
+    let open: () -> Void
+
+    func body(content: Content) -> some View {
+        content.overlay(alignment: .leading) {
+            Color.clear
+                .frame(width: 18)
+                .frame(maxHeight: .infinity)
+                .contentShape(Rectangle())
+                .gesture(
+                    DragGesture(minimumDistance: 16)
+                        .onEnded { v in
+                            if v.translation.width > 50 && abs(v.translation.height) < v.translation.width { open() }
+                        }
+                )
+                .accessibilityHidden(true)
+        }
+    }
+}
+
+/// 横メニューの頭。自分のアイコン (56)・表示名・@ID。押すと「自分」の画面 (`onOpen`)。
+struct ImasSideMenuHeader: View {
+    let monogram: String?
+    var imageURL: URL? = nil
+    let title: String
+    var subtitle: String? = nil
+    let onOpen: () -> Void
+
+    var body: some View {
+        Button(action: onOpen) {
+            VStack(alignment: .leading, spacing: DS.Space.gap) {
+                ImasMeAvatar(monogram: monogram, imageURL: imageURL, size: 56)
+                VStack(alignment: .leading, spacing: DS.Space.gapTight) {
+                    Text(title).imasText(.cardTitle).lineLimit(2)
+                    if let subtitle { Text(subtitle).imasText(.rowSubtitle).lineLimit(1) }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, DS.Space.rowH)
+            .padding(.vertical, DS.Space.gapLoose)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.imasPress)
+        .accessibilityElement(children: .combine)
+        .accessibilityHint("自分の画面を開く")
+    }
+}
+
+extension View {
+    /// タブのルート画面の左端から右へ払って横メニューを開く。
+    func imasSideMenuEdge(open: @escaping () -> Void) -> some View {
+        modifier(ImasSideMenuEdge(open: open))
     }
 }

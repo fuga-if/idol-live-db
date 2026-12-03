@@ -7,6 +7,9 @@ import UserNotifications
 /// 「自分」の画面。プロデュースの右上の自分のアイコン (ほかのタブでは歯車) から開くシート。
 /// 上から: 自分 (プロフィール画像・表示名・@ID・自分のノート) → 担当アイドルと P名刺 → アカウント → 設定類。
 struct MyPageView: View {
+    /// どこまで出すか。横メニューの頭は「自分」、いちばん下は「設定」。
+    enum Scope { case all, me, settings }
+    var scope: Scope = .all
     @Environment(AppDatabase.self) private var database
     @Environment(CloudKitSyncEngine.self) private var syncEngine
     @Environment(\.dismiss) private var dismiss
@@ -156,12 +159,12 @@ struct MyPageView: View {
         // 区画ごとに型を消す。List の中身の型が深すぎると、実機 (スタックが小さい) で型を引くときに
         // スタックが溢れて落ちる (2026-12-03、自分の画面を足して開いた瞬間に SIGSEGV)。
         List {
-            AnyView(upperSections)
-            AnyView(lowerSections)
+            if scope != .settings { AnyView(upperSections) }
+            if scope != .me { AnyView(lowerSections) }
         }
         .listStyle(.insetGrouped)
         .imasForm()
-        .navigationTitle("自分")
+        .navigationTitle(scope == .settings ? "設定" : "自分")
         .imasSheetToolbar(.read(onClose: { dismiss() }))
         .task { await loadAll() }
         .onChange(of: syncEngine.state) {

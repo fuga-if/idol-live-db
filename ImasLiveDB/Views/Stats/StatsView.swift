@@ -2,6 +2,8 @@ import os
 import SwiftUI
 
 struct StatsView: View {
+    /// タブのルートとして出すとき (左上に自分のアイコン・左端から払うと横メニュー)。
+    var isTabRoot = false
     @Environment(AppDatabase.self) private var database
 
     @State private var brandCounts: [BrandSongCount] = []
@@ -61,6 +63,7 @@ struct StatsView: View {
                 castShowRankingSection
                 brandSongSection
             }
+            .sideMenuRoot(isTabRoot)
             .navigationTitle("回収ダッシュボード")
             .navigationDestination(item: $debugBrandList) { item in
                 UncollectedSongsView(scope: .brand(id: item.brandId, name: item.shortName, color: item.color))

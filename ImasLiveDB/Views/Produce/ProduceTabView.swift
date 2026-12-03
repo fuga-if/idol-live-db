@@ -6,7 +6,7 @@ import SwiftUI
 /// あなたの記録 → 最近見た の縦 1 枚構成。予定と新しい機能の入口を上に置き、
 /// 記録 (タイル) から先は奥の画面で見る。同じ行き先の入口は 1 か所にする
 /// (マイ予想・投票一覧・参加ライブ一覧はタイル / お題見出しから行く)。
-/// 担当アイドル・P名刺・アカウントと設定は右上の自分のアイコン (「自分」の画面 = MyPageView) に置く。
+/// 担当アイドル・P名刺・アカウントと設定は左上の自分のアイコンから出る横メニュー (SideMenuView) に置く。
 /// 記録はここに残す (毎日触る数の入口なので、シートの奥に入れずタブから 1 タップで行けるようにする)。
 struct ProduceTabView: View {
     @Environment(AppDatabase.self) private var database
@@ -76,6 +76,7 @@ struct ProduceTabView: View {
                 activitySection
                 recentsSection
             }
+            .sideMenuRoot()
             .navigationTitle("プロデュース")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -87,10 +88,6 @@ struct ProduceTabView: View {
                             .symbolRenderingMode(inboxStore.unreadCount > 0 ? .multicolor : .monochrome)
                     }
                     .accessibilityLabel(inboxStore.unreadCount > 0 ? "お知らせ (未読\(inboxStore.unreadCount)件)" : "お知らせ")
-                }
-                // 自分 (担当・P名刺・アカウント・設定)。ほかのタブの歯車と同じシートを開く。
-                ToolbarItem(placement: .topBarTrailing) {
-                    MeToolbarButton()
                 }
             }
             .sheet(isPresented: $showInbox) {

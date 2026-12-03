@@ -286,6 +286,18 @@ private struct VenueRowsPage: View {
                     ImasMeAvatar(monogram: "し", size: 60)
                 }
             }
+            ImasSection("横メニュー", style: .small, footer: "ImasSideMenu (左から出る・画面の 8 割・外は暗く伏せる・押すか左へ払うと閉じる)・ImasSideMenuEdge (タブのルートの左端から払う)・ImasSideMenuHeader。紙の面に墨、光やぼかしは無し。中の行は ImasNavRow。") {
+                VStack(alignment: .leading, spacing: 0) {
+                    ImasSideMenuHeader(monogram: "し", title: "しおりP", subtitle: "@shiori_p") {}
+                    ImasNavRow(title: "P名刺", systemImage: "person.text.rectangle", showsChevron: false)
+                    ImasNavRow(title: "名刺入れ", systemImage: "tray.full", showsChevron: false)
+                    ImasRowDivider()
+                    ImasNavRow(title: "設定", systemImage: "gearshape", showsChevron: false)
+                }
+                .frame(width: 300)
+                .background(DS.bg)
+                .overlay(alignment: .trailing) { DS.line.frame(width: 1) }
+            }
             ImasSection("画像の切り抜き", style: .small, footer: "ImasAvatarCropper。丸の外は伏せる。指で動かし、2 本の指で大きさを変える。動かせる範囲 (丸に空きを作らない) と切り抜く四角はコア。決めると 512px 四方の JPEG にして上げる。") {
                 if let sample = Sample.cropperImage {
                     ImasAvatarCropper(image: sample, hint: "動かして丸の中に収めてください。", onCancel: {}, onDone: { _ in })

@@ -84,9 +84,21 @@ struct ContentView: View {
         ImasChrome.apply()
     }
 
+    /// 左から出る横メニュー (自分・設定ほか)。
+    @State private var sideMenu = SideMenuState.shared
+
     var body: some View {
         rootTabs
             .background { destinationShortcuts }
+            // 横メニューはどのタブ・サイドバーの上にも出す (アプリのルートに 1 つ)。
+            .overlay {
+                ImasSideMenu(isOpen: $sideMenu.isOpen) { SideMenuView() }
+            }
+            .sheet(item: $sideMenu.destination) { dest in
+                SideMenuDestinationScreen(destination: dest)
+                    .environment(database)
+                    .environment(syncEngine)
+            }
         .tint(themeTint)
         // 再生中バーの引き直し。View ごとに持たせると 5 タブで 5 回引くので、
         // 状態が変わったとき 1 回だけここで回す。
@@ -301,36 +313,6 @@ struct ContentView: View {
     }
 }
 
-/// プロデュースの右上に置く自分のアイコン。押すと「自分」の画面 (MyPageView) を開く (歯車と同じシート)。
-/// 写真があれば写真、無ければ頭文字の判子、サインインしていなければ人の記号。
-struct MeToolbarButton: View {
-    private var auth: AuthService { AuthService.shared }
-
-    var body: some View {
-        Button {
-            AppAnalytics.tap("produce_tab.open_me")
-            NotificationCenter.default.post(name: .openSettings, object: nil)
-        } label: {
-            ImasMeAvatar(monogram: auth.avatarMonogram, imageURL: auth.avatarURL, size: 30)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(auth.isSignedIn ? "自分 (\(auth.userName ?? "アカウント"))" : "自分 (サインインしていません)")
-    }
-}
-
-/// 各タブ最上位の toolbar に置く「設定・マイページ」ボタン (プロデュース以外のタブ)。
-/// ContentView の sheet を通知で開く。プロデュースタブ限定だった導線を全画面に広げる。
-struct SettingsToolbarButton: View {
-    var body: some View {
-        Button {
-            NotificationCenter.default.post(name: .openSettings, object: nil)
-        } label: {
-            Image(systemName: "gearshape")
-        }
-        .accessibilityLabel("設定・マイ")
-    }
-}
-
 /// 行き先 1 つぶんの画面。タブバーでもサイドバーでも、プロデュースの「そのほか」でも同じものを出す。
 struct DestinationScreen: View {
     let destination: AppDestination
@@ -343,18 +325,20 @@ struct DestinationScreen: View {
         case .idols: IdolListView().bottomBarsInset()
         case .produce: ProduceTabView().bottomBarsInset()
         // StatsView は自前の NavigationStack を持つ (プロデュースから push しても同じ)。
-        case .stats: StatsView().bottomBarsInset()
-        case .timeline: NavigationStack { BrandTimelineView() }.bottomBarsInset()
+        case .stats: StatsView(isTabRoot: true).bottomBarsInset()
+        // タブのルートは左上に自分のアイコン・左端から払うと横メニュー (sideMenuRoot)。
+        case .timeline: NavigationStack { BrandTimelineView().sideMenuRoot() }.bottomBarsInset()
         case .polls:
             NavigationStack {
                 PollListView()
+                    .sideMenuRoot()
                     .navigationDestination(for: PollRoute.self) { PollRouteView(route: $0) }
             }
             .bottomBarsInset()
-        case .callGuide: NavigationStack { CallGuideDashboardView() }.bottomBarsInset()
-        case .communityActivity: NavigationStack { RecentEditsView() }.bottomBarsInset()
-        case .tagActivity: NavigationStack { TagActivityView() }.bottomBarsInset()
-        case .games: NavigationStack { GamesHubView() }.bottomBarsInset()
+        case .callGuide: NavigationStack { CallGuideDashboardView().sideMenuRoot() }.bottomBarsInset()
+        case .communityActivity: NavigationStack { RecentEditsView().sideMenuRoot() }.bottomBarsInset()
+        case .tagActivity: NavigationStack { TagActivityView().sideMenuRoot() }.bottomBarsInset()
+        case .games: NavigationStack { GamesHubView().sideMenuRoot() }.bottomBarsInset()
         case .chat: AssistantSheet(initialOrder: "", isTab: true).bottomBarsInset()
         }
     }
