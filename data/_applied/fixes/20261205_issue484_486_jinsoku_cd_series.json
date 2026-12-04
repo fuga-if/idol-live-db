@@ -1,0 +1,18 @@
+{
+ "title": "#484 #485 #486 神速一魂 2 曲の収録 CD を初出の CD に",
+ "source": "iTunes lookup 1740697367 (THE IDOLM@STER SideM CIRCLE OF DELIGHT 09 神速一魂 - EP: ヒカリ待つ明日へ 1740697368) / 1731761942 (THE IDOLM@STER SideM 5th ANNIVERSARY 02 - EP: オモイノウタ 1731761944)",
+ "fixes": [
+  {
+   "table": "songs",
+   "id": "sidem_ヒカリ待つ明日へ",
+   "fields": {"cd_series": "THE IDOLM@STER SideM CIRCLE OF DELIGHT 09 神速一魂 - EP"},
+   "note": "初出は CIRCLE OF DELIGHT 09 (2024-04-24)。10th ANNIVERSARY P@SSION 09 はベスト盤の再収録。同じ EP の sidem_godspeed_ignition と表記を揃えた"
+  },
+  {
+   "table": "songs",
+   "id": "sidem_オモイノウタ",
+   "fields": {"cd_series": "THE IDOLM@STER SideM 5th ANNIVERSARY 02 - EP"},
+   "note": "初出は 5th ANNIVERSARY 02 (2020-01-22)。同じ EP の sidem_asterisk 等と表記を揃えた (cd_title は他の行と同じく空のまま)"
+  }
+ ]
+}
