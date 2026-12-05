@@ -113,14 +113,16 @@ private fun SongGuessBoardTile(clue: SongGuessClue, delayMs: Int, modifier: Modi
             horizontalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterHorizontally),
             modifier = Modifier.padding(horizontal = 4.dp)
         ) {
-            Text(
+            // iOS の minimumScaleFactor と同じく、収まらない名前は縮めて出す (途中で切らない)。
+            QSFitText(
                 clue.summary,
                 style = QS.text(
                     12,
                     if (clue.verdict == SongGuessVerdict.MATCH || clue.verdict == SongGuessVerdict.PARTIAL) FontWeight.Black
                     else FontWeight.Bold
                 ),
-                color = textColor, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center
+                color = textColor, minScale = 0.55f, textAlign = TextAlign.Center,
+                modifier = Modifier.weight(1f, fill = false)
             )
             clue.direction?.let {
                 Icon(
