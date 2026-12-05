@@ -82,6 +82,7 @@ jobs:
         run: bash imas-core/build.sh --android-only
 
       - name: Build (debug)
+        if: ${{ !startsWith(github.head_ref, 'investigate/') }}
         working-directory: ImasLiveDB-Android
         run: ./gradlew --no-daemon assembleDebug
 
@@ -91,6 +92,31 @@ jobs:
         working-directory: ImasLiveDB-Android
         run: ./gradlew --no-daemon assembleRelease
 
+      # (調査用・このブランチだけ) 2.10.0 の release dex を書き出して、ゲーム一覧の行が参照するクラスを確かめる。
+      - name: Dump release dex (investigation)
+        if: startsWith(github.head_ref, 'investigate/android-gameshub-crash')
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          APK=$(ls ImasLiveDB-Android/app/build/outputs/apk/release/*.apk | head -1)
+          mkdir -p dexinv && cd dexinv
+          unzip -q -o "../$APK" 'classes*.dex'
+          ls -la
+          for d in classes*.dex; do "$BT/dexdump" -d "$d" > "$d.txt" || true; done
+          awk '/^Class #/{keep=0} /Class descriptor.*(GamesHubScreen|ImasRowTrailing|SortMakerSession|SortMakerStore)/{keep=1; print hdr} /^Class #/{hdr=$0} keep{print}' classes*.dex.txt > gameshub.dump.txt
+          grep -h "Class descriptor" classes*.dex.txt | sed "s/.*'\(.*\)'.*/\1/" | sort -u > defined.txt
+          wc -l defined.txt gameshub.dump.txt
+          cp ../ImasLiveDB-Android/app/build/outputs/mapping/release/mapping.txt . || true
+          python3 ../.github/inv/analyze.py gameshub.dump.txt defined.txt SortMakerRow | tee analysis.txt
+          python3 ../.github/inv/analyze.py gameshub.dump.txt defined.txt TierListRow | tee -a analysis.txt
+          python3 ../.github/inv/analyze.py gameshub.dump.txt defined.txt GameRow | tee -a analysis.txt
+          python3 ../.github/inv/analyze.py gameshub.dump.txt defined.txt SortMakerSection | tee -a analysis.txt
+          echo "----- all dex -----"
+          python3 ../.github/inv/analyze_all.py defined.txt classes*.dex.txt
+          echo "----- raw SortMakerRow -----"
+          awk "/name *: 'SortMakerRow/{p=1} p&&/^ *#[0-9]+ *: *\(in /{if(n++>0)p=0} p" gameshub.dump.txt | grep -E "new-instance|invoke-static|invoke-direct|positions|0x[0-9a-f]+ line" | head -200
+          grep -n "SortMakerRow\|ExternalSyntheticLambda" mapping.txt | grep -i "gameshub" | head -60 || true
+
       - name: Unit tests
+        if: ${{ !startsWith(github.head_ref, 'investigate/') }}
         working-directory: ImasLiveDB-Android
         run: ./gradlew --no-daemon test
