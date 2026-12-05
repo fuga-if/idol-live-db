@@ -16,6 +16,7 @@ import { syncDiscordInquiries } from "./discord_inquiries";
 import { postAppRelease, postDevWeekly } from "./discord_releases";
 import type { Env } from "./env";
 import { sweepUnusedImages } from "./routes/note_images";
+import { ingestDesk, sweepDesk } from "./p_desk";
 
 /**
  * 日次メンテナンス用の cron 式。wrangler.jsonc の crons と 1 文字でも
@@ -92,6 +93,11 @@ const EVERY_RUN: CronTask[] = [
     run: postAppRelease,
   },
   {
+    name: "p_desk_ingest",
+    // Pデスクの材料 (公式ニュースの見出し・CloudKit に新しく入った曲とセトリ)。30 分に 1 回だけ動く (p_desk.ts)。
+    run: (env) => ingestDesk(env),
+  },
+  {
     name: "discord_inquiries",
     // 窓口フォーラムの新しいスレッドを非公開リポジトリの issue に (discord_inquiries.ts)。D1 は位置 1 行だけ。
     run: syncDiscordInquiries,
@@ -108,6 +114,11 @@ const EVERY_RUN: CronTask[] = [
  * ここに入っているのはいずれも保持期間の掃除と集計で、5 分精度は要らない。
  */
 const DAILY: CronTask[] = [
+  {
+    name: "p_desk_sweep",
+    // Pデスクの古い材料 (ニュース 90 日・アプリの更新 60 日)。
+    run: (env) => sweepDesk(env),
+  },
   {
     name: "discord_live_threads",
     // 今日 (JST) の公演ごとに #ライブ実況・感想 にスレッドを立てる (discord_live_threads.ts)。

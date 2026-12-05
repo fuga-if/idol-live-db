@@ -27,7 +27,7 @@ fn parse_ymd(date: &str) -> Option<NaiveDate> {
     NaiveDate::parse_from_str(date, "%Y-%m-%d").ok()
 }
 
-fn weekday_of(date: NaiveDate) -> &'static str {
+pub(crate) fn weekday_of(date: NaiveDate) -> &'static str {
     WEEKDAYS_JA[date.weekday().num_days_from_monday() as usize]
 }
 

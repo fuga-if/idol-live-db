@@ -6,6 +6,7 @@ import { gateCommunityRead, handleAppAttest, internalReads } from "./routes/app_
 import { handleAppLinks } from "./routes/app_links";
 import { handleSyncManifest } from "./routes/sync_manifest";
 import { handleMinimumVersion } from "./routes/minimum_version";
+import { handleDesk } from "./routes/desk";
 import { handleAuth } from "./routes/auth";
 import { handleUsers } from "./routes/users";
 import { handleHandles } from "./routes/handles";
@@ -189,6 +190,7 @@ async function handleRoot(ctx: RouteContext): Promise<Response | null> {
       "GET /auth/me",
       "GET /sync/manifest",
       "GET /minimum-version",
+      "GET /desk?days=14",
       "POST /edits",
       "GET /edits?brand_id=&record_type=&editor_id=&page=1&limit=20",
       "GET /me/edits?page=1&limit=20",
@@ -319,6 +321,8 @@ const ROUTES: ReadonlyArray<(ctx: RouteContext) => Promise<Response | null>> = [
   handleSyncManifest,
   // 古いアプリを締め出す下限 (wrangler.jsonc の vars)。公開キャッシュ 5 分。
   handleMinimumVersion,
+  // Pデスクの材料 (公式ニュース・アプリの更新・開催中のお題)。公開キャッシュ 5 分。
+  handleDesk,
   handleAuth,
   // 手応え (Good の新着・セトリの閲覧数) と公演の奥付。/users/me/credit は handleUsers より前。
   handleContributionFeedback,

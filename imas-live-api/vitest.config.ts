@@ -54,7 +54,7 @@ export default defineWorkersConfig(async () => {
             // nodejs_compat は vitest-pool-workers の要件。本番 Worker には不要なので
             // wrangler.jsonc は触らず、テスト実行時だけ足す。
             compatibilityFlags: ["nodejs_compat"],
-            bindings: { TEST_MIGRATIONS: migrations },
+            bindings: { TEST_MIGRATIONS: migrations, P_DESK_INGEST: "off" },
           },
         },
       },

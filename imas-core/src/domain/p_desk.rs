@@ -1,0 +1,1126 @@
+//! Pデスク (アプリのプロデュースタブ)。いちばん上の「次のライブ」の札の下に、日ごとの見出しで
+//! 新しい順に並べるフィードの規則。
+//!
+//! 並べるもの:
+//! - 公式ニュース (imas-live-api `GET /desk` の `news`。題・ブランド・日時・URL だけ、押すと公式サイト)
+//! - 予定 (参加予定・お気に入りのライブの公演、締切の近いチケット、担当の誕生日。端末のマスタから)
+//! - ノート (フォロー中の書き手のノート。誰もフォローしていなければ人気のノートを少し)
+//! - アプリの更新 (`GET /desk` の `updates` = 新しく入った曲・公演のセトリ・歌詞の公開、開催中のお題、
+//!   自分の投稿の公開 / Good)
+//!
+//! 決めること: 何を出すか (窓の幅)・各行の言葉・自分に関係あるもの (参加した公演・担当) を日の中で
+//! 先に出す・日ごとの見出し (今日 / 昨日 / 日付)・種類の切り替え。両 OS はここが返した行を描くだけ。
+//!
+//! 時刻はすべて JST で日を切る ([`crate::domain::jst_day`])。これからの予定 (公演・締切) は
+//! 「今日」の見出しに入れ、近い順に並べる。
+
+use std::collections::HashSet;
+#[cfg(test)]
+use std::collections::HashMap;
+
+use chrono::{DateTime, Datelike, Duration, NaiveDate};
+
+use crate::domain::date_display::weekday_of;
+use crate::domain::jst_day::{jst, jst_today};
+use crate::domain::relative_time::relative_time;
+use crate::domain::ticket_sales::{TicketSaleDeadline, TicketSaleDeadlineKind};
+use crate::domain::user_avatar::user_avatar_monogram;
+
+/// 種類の切り替え。
+#[derive(uniffi::Enum, Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum PDeskFilter {
+    All,
+    News,
+    Schedule,
+    Notes,
+    App,
+}
+
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
+pub struct PDeskFilterOption {
+    pub filter: PDeskFilter,
+    pub label: String,
+}
+
+/// 行の種類 (読み上げ・計測の鍵に使う)。
+#[derive(uniffi::Enum, Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum PDeskKind {
+    News,
+    Live,
+    Ticket,
+    Birthday,
+    Note,
+    Setlist,
+    Songs,
+    Lyrics,
+    Poll,
+    MyLyrics,
+    MyGood,
+}
+
+impl PDeskKind {
+    fn filter(self) -> PDeskFilter {
+        match self {
+            PDeskKind::News => PDeskFilter::News,
+            PDeskKind::Live | PDeskKind::Ticket | PDeskKind::Birthday => PDeskFilter::Schedule,
+            PDeskKind::Note => PDeskFilter::Notes,
+            _ => PDeskFilter::App,
+        }
+    }
+}
+
+/// 記号 (各 OS が自分の記号に読み替える)。
+#[derive(uniffi::Enum, Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum PDeskSymbol {
+    Setlist,
+    Lyrics,
+    Ticket,
+    Poll,
+    Live,
+    Good,
+}
+
+/// 行の頭。
+#[derive(uniffi::Enum, Clone, Debug, PartialEq, Eq)]
+pub enum PDeskLeading {
+    /// 公式ニュースの札 (墨の四角に NEWS)。
+    News,
+    /// アイドル (写真か判子。各 OS の `ImasAvatar`)。
+    Idol { idol_id: String },
+    /// ジャケ (無ければブランドの色の面 + 曲名)。
+    Artwork { url: Option<String>, color: Option<String>, title: String },
+    /// 書き手 (画像、無ければ頭文字の判子)。
+    Person { avatar_url: Option<String>, monogram: String },
+    Symbol { symbol: PDeskSymbol },
+}
+
+/// 押したときの行き先。
+#[derive(uniffi::Enum, Clone, Debug, PartialEq, Eq)]
+pub enum PDeskLink {
+    Url { url: String },
+    Show { show_id: String },
+    Event { event_id: String },
+    Idol { idol_id: String },
+    Song { song_id: String },
+    Songs { song_ids: Vec<String>, title: String },
+    Note { note_id: String },
+    Poll { poll_id: String },
+    MyContributions,
+}
+
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
+pub struct PDeskItem {
+    /// 一覧の中で一意 (種類 + 元の id)。
+    pub id: String,
+    pub kind: PDeskKind,
+    pub leading: PDeskLeading,
+    /// 種類の行の頭の短い棒の色 (ブランド・実体の色)。無ければ墨。
+    pub accent_color: Option<String>,
+    /// 種類の行 (`公式ニュース · SideM · 2時間前`)。
+    pub kicker: String,
+    pub title: String,
+    pub detail: Option<String>,
+    pub link: PDeskLink,
+    /// 自分に関係あるもの (参加した公演・担当・自分の投稿)。日の中で先に出す。
+    pub is_mine: bool,
+}
+
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
+pub struct PDeskDay {
+    /// `今日` / `昨日` / `12月1日`。
+    pub title: String,
+    /// `12/3` (今日・昨日) / `(月)`。
+    pub sub: String,
+    pub items: Vec<PDeskItem>,
+}
+
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
+pub struct PDesk {
+    pub filters: Vec<PDeskFilterOption>,
+    pub days: Vec<PDeskDay>,
+    /// 何も無いときの 1 行 (`days` が空のときだけ)。
+    pub empty_message: Option<String>,
+    /// 「もっと前を見る」で読み直す日数。これ以上は無いとき `None`。
+    pub more_days: Option<u32>,
+}
+
+/// ノート 1 件 (アプリが `/me/following-notes` か `/notes?sort=popular` から読んだもの)。
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
+pub struct PDeskNoteInput {
+    pub id: String,
+    pub title: String,
+    pub author_name: String,
+    pub author_avatar_url: Option<String>,
+    pub like_count: u32,
+    /// API の `publishedAt` そのまま (`2026-12-05 03:00:00` = UTC、または RFC 3339)。
+    pub published_at: String,
+    /// フォロー中の書き手のノートか (違えば人気のノート)。
+    pub following: bool,
+}
+
+/// 人ごとの材料 (端末の印・手応え)。
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq, Default)]
+pub struct PDeskPersonal {
+    pub pick_idol_ids: Vec<String>,
+    /// 参加 (予定を含む) の印の付いた公演。
+    pub attended_show_ids: Vec<String>,
+    /// 参加 / お気に入りの印の付いたライブ (公演はぜんぶ予定に入れる)。
+    pub planned_event_ids: Vec<String>,
+    /// いちばん上の札に出している公演 (フィードには重ねない)。
+    pub pinned_show_id: Option<String>,
+    /// 投票したお題 (端末の記録)。
+    pub voted_poll_ids: Vec<String>,
+    /// 自分が投稿した歌詞の新しい公開の数 / 自分の編集への新しい Good の数 (手応え)。
+    pub new_my_lyrics: u32,
+    pub new_my_goods: u32,
+}
+
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
+pub struct PDeskRequest {
+    pub now_epoch_seconds: i64,
+    pub filter: PDeskFilter,
+    /// 何日ぶん読んだか (`GET /desk?days=`)。
+    pub days: u32,
+    /// `GET /desk` の応答 (読めなければ `None` — 端末のものだけで並べる)。
+    pub desk_json: Option<String>,
+    pub notes: Vec<PDeskNoteInput>,
+    pub personal: PDeskPersonal,
+}
+
+/// 最初に読む日数と、「もっと前を見る」の段。
+pub const P_DESK_FIRST_DAYS: u32 = 14;
+const MORE_DAYS: [u32; 2] = [30, 60];
+/// 締切を出す先 (今日を含めて 4 日)。
+const TICKET_WINDOW_DAYS: i64 = 3;
+/// 予定の公演を出す先 (7 日)。
+const LIVE_WINDOW_DAYS: i64 = 7;
+/// 誕生日を残す長さ (今日を含めて 7 日)。
+const BIRTHDAY_BACK_DAYS: i64 = 6;
+/// 詳細に並べる曲名の数。
+const TITLES_SHOWN: usize = 3;
+
+// ---------------------------------------------------------------------------
+// マスタを引く口 (本番は Snapshot、テストは手で組む)
+// ---------------------------------------------------------------------------
+
+pub struct DeskBrand {
+    pub short_name: String,
+    pub color: Option<String>,
+}
+
+pub struct DeskSong {
+    pub title: String,
+    pub brand_id: Option<String>,
+    pub artwork_url: Option<String>,
+}
+
+pub struct DeskShow {
+    pub id: String,
+    pub name: String,
+    pub date: String,
+    pub venue: Option<String>,
+    pub event_id: String,
+    pub event_name: String,
+    pub brand_id: Option<String>,
+}
+
+pub struct DeskIdol {
+    pub id: String,
+    pub name: String,
+    pub brand_id: Option<String>,
+    pub color: Option<String>,
+    /// `--MM-dd` / `yyyy-MM-dd`。
+    pub birthday: Option<String>,
+}
+
+pub trait DeskLookup {
+    fn brand(&self, id: &str) -> Option<DeskBrand>;
+    fn song(&self, id: &str) -> Option<DeskSong>;
+    fn show(&self, id: &str) -> Option<DeskShow>;
+    fn idol(&self, id: &str) -> Option<DeskIdol>;
+    /// そのライブの公演 (日付順)。
+    fn shows_of_event(&self, event_id: &str) -> Vec<DeskShow>;
+    /// 全ライブ横断の締切・当落 (近い順)。
+    fn ticket_deadlines(&self, now_epoch_seconds: i64) -> Vec<TicketSaleDeadline>;
+}
+
+// ---------------------------------------------------------------------------
+// GET /desk の応答
+// ---------------------------------------------------------------------------
+
+#[derive(serde::Deserialize, Default)]
+#[serde(default)]
+struct DeskResponse {
+    news: Vec<NewsJson>,
+    updates: Vec<UpdateJson>,
+    polls: Vec<PollJson>,
+}
+
+#[derive(serde::Deserialize, Default)]
+#[serde(default, rename_all = "camelCase")]
+struct NewsJson {
+    id: String,
+    title: String,
+    brands: Vec<String>,
+    url: String,
+    published_at: i64,
+}
+
+#[derive(serde::Deserialize, Default)]
+#[serde(default, rename_all = "camelCase")]
+struct UpdateJson {
+    kind: String,
+    subject_id: String,
+    ids: Vec<String>,
+    at: i64,
+}
+
+#[derive(serde::Deserialize, Default)]
+#[serde(default, rename_all = "camelCase")]
+struct PollJson {
+    id: String,
+    title: String,
+    created_at: i64,
+    ends_at: i64,
+}
+
+/// 公式ポータルのブランドの code → アプリの brand_id。`OTHER` と知らない code は `None`。
+pub fn official_news_brand_id(code: &str) -> Option<&'static str> {
+    match code.trim().to_ascii_uppercase().as_str() {
+        "IDOLMASTER" => Some("765as"),
+        "CINDERELLAGIRLS" => Some("cg"),
+        "MILLIONLIVE" => Some("ml"),
+        "SIDEM" => Some("sidem"),
+        "SHINYCOLORS" => Some("sc"),
+        "GAKUEN" => Some("gakuen"),
+        _ => None,
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 組み立て
+// ---------------------------------------------------------------------------
+
+struct Entry {
+    item: PDeskItem,
+    /// JST の日 (yyyy-MM-dd)。これからの予定は今日。
+    day: String,
+    /// 日の中の並び: 自分のもの → これからの予定 (近い順) → 新しい順。
+    upcoming_at: Option<i64>,
+    at_ms: i64,
+}
+
+fn day_of_ms(ms: i64) -> String {
+    DateTime::from_timestamp_millis(ms)
+        .map(|t| t.with_timezone(&jst()).format("%Y-%m-%d").to_string())
+        .unwrap_or_default()
+}
+
+/// D1 の `datetime('now')` (`yyyy-MM-dd HH:MM:SS`、UTC) か RFC 3339 → epoch ミリ秒。
+fn sql_time_ms(v: &str) -> Option<i64> {
+    let v = v.trim();
+    if let Ok(t) = DateTime::parse_from_rfc3339(v) {
+        return Some(t.timestamp_millis());
+    }
+    chrono::NaiveDateTime::parse_from_str(v, "%Y-%m-%d %H:%M:%S").ok().map(|t| t.and_utc().timestamp_millis())
+}
+
+fn parse_day(day: &str) -> Option<NaiveDate> {
+    NaiveDate::parse_from_str(day, "%Y-%m-%d").ok()
+}
+
+fn md(d: NaiveDate) -> String {
+    format!("{}/{}", d.month(), d.day())
+}
+
+fn md_ja(d: NaiveDate) -> String {
+    format!("{}月{}日", d.month(), d.day())
+}
+
+/// これからの日までの言い方 (`今日` / `明日` / `あと N 日`)。
+fn until_label(day: NaiveDate, today: NaiveDate) -> String {
+    match (day - today).num_days() {
+        d if d <= 0 => "今日".to_string(),
+        1 => "明日".to_string(),
+        d => format!("あと {d} 日"),
+    }
+}
+
+fn join_titles(titles: &[String]) -> String {
+    let shown = titles.iter().take(TITLES_SHOWN).cloned().collect::<Vec<_>>().join("、");
+    if titles.len() > TITLES_SHOWN { format!("{shown} ほか") } else { shown }
+}
+
+pub fn filter_options() -> Vec<PDeskFilterOption> {
+    [
+        (PDeskFilter::All, "すべて"),
+        (PDeskFilter::News, "ニュース"),
+        (PDeskFilter::Schedule, "予定"),
+        (PDeskFilter::Notes, "ノート"),
+        (PDeskFilter::App, "アプリ"),
+    ]
+    .into_iter()
+    .map(|(filter, label)| PDeskFilterOption { filter, label: label.to_string() })
+    .collect()
+}
+
+fn empty_message(filter: PDeskFilter) -> &'static str {
+    match filter {
+        PDeskFilter::All => "まだ何も届いていません",
+        PDeskFilter::News => "この期間の公式ニュースはありません",
+        PDeskFilter::Schedule => "近い予定はありません。ライブに参加の印やお気に入りを付けると、ここに出ます",
+        PDeskFilter::Notes => "ノートはまだありません",
+        PDeskFilter::App => "この期間のアプリの更新はありません",
+    }
+}
+
+pub fn build_p_desk(lookup: &dyn DeskLookup, req: &PDeskRequest) -> PDesk {
+    let now_ms = req.now_epoch_seconds * 1000;
+    let today_s = jst_today(req.now_epoch_seconds);
+    let today = parse_day(&today_s).unwrap_or_default();
+    let p = &req.personal;
+    let attended: HashSet<&str> = p.attended_show_ids.iter().map(String::as_str).collect();
+    let planned: HashSet<&str> = p.planned_event_ids.iter().map(String::as_str).collect();
+    let voted: HashSet<&str> = p.voted_poll_ids.iter().map(String::as_str).collect();
+    let picks: Vec<DeskIdol> = p.pick_idol_ids.iter().filter_map(|id| lookup.idol(id)).collect();
+    let pick_brands: HashSet<String> = picks.iter().filter_map(|i| i.brand_id.clone()).collect();
+    let brand_color = |id: Option<&str>| id.and_then(|b| lookup.brand(b)).and_then(|b| b.color);
+
+    let desk: DeskResponse = req
+        .desk_json
+        .as_deref()
+        .and_then(|j| serde_json::from_str(j).ok())
+        .unwrap_or_default();
+    let mut entries: Vec<Entry> = Vec::new();
+    let mut push = |item: PDeskItem, at_ms: i64, upcoming_day: Option<NaiveDate>| {
+        let (day, upcoming_at) = match upcoming_day {
+            Some(d) if d >= today => (today_s.clone(), Some(at_ms)),
+            _ => (day_of_ms(at_ms), None),
+        };
+        entries.push(Entry { item, day, upcoming_at, at_ms });
+    };
+
+    // ---- 公式ニュース ----
+    for n in &desk.news {
+        if n.id.is_empty() || n.title.is_empty() || !n.url.starts_with("https://") {
+            continue;
+        }
+        let brand_ids: Vec<&str> = n.brands.iter().filter_map(|c| official_news_brand_id(c)).collect();
+        let names: Vec<String> = brand_ids.iter().filter_map(|b| lookup.brand(b)).map(|b| b.short_name).collect();
+        let mut kicker = vec!["公式ニュース".to_string()];
+        if !names.is_empty() {
+            kicker.push(names.join("・"));
+        }
+        kicker.push(relative_time(n.published_at, now_ms));
+        push(
+            PDeskItem {
+                id: format!("news:{}", n.id),
+                kind: PDeskKind::News,
+                leading: PDeskLeading::News,
+                accent_color: brand_color(brand_ids.first().copied()),
+                kicker: kicker.join(" · "),
+                title: n.title.clone(),
+                detail: Some("公式サイトで開く".into()),
+                link: PDeskLink::Url { url: n.url.clone() },
+                is_mine: false,
+            },
+            n.published_at,
+            None,
+        );
+    }
+
+    // ---- アプリの更新 ----
+    for u in &desk.updates {
+        match u.kind.as_str() {
+            "setlist" => {
+                let Some(show) = lookup.show(&u.subject_id) else { continue };
+                if u.ids.is_empty() {
+                    continue;
+                }
+                let mine = attended.contains(show.id.as_str()) || planned.contains(show.event_id.as_str());
+                let place = if show.name.is_empty() || show.name == show.event_name {
+                    show.event_name.clone()
+                } else {
+                    format!("{} {}", show.event_name, show.name)
+                };
+                let mut detail = format!("{place} · {} 曲", u.ids.len());
+                if mine {
+                    detail.push_str("。あなたが参加した公演です");
+                }
+                push(
+                    PDeskItem {
+                        id: format!("setlist:{}:{}", show.id, day_of_ms(u.at)),
+                        kind: PDeskKind::Setlist,
+                        leading: PDeskLeading::Symbol { symbol: PDeskSymbol::Setlist },
+                        accent_color: brand_color(show.brand_id.as_deref()),
+                        kicker: "アプリの更新 · セトリ".into(),
+                        title: "セトリが入りました".into(),
+                        detail: Some(detail),
+                        link: PDeskLink::Show { show_id: show.id.clone() },
+                        is_mine: mine,
+                    },
+                    u.at,
+                    None,
+                );
+            }
+            "songs" | "lyrics" => {
+                let songs: Vec<(String, DeskSong)> =
+                    u.ids.iter().filter_map(|id| lookup.song(id).map(|s| (id.clone(), s))).collect();
+                let Some((first_id, first)) = songs.first() else { continue };
+                let titles: Vec<String> = songs.iter().map(|(_, s)| s.title.clone()).collect();
+                let ids: Vec<String> = songs.iter().map(|(id, _)| id.clone()).collect();
+                let is_songs = u.kind == "songs";
+                let mine = is_songs && songs.iter().any(|(_, s)| s.brand_id.as_ref().is_some_and(|b| pick_brands.contains(b)));
+                let link = if ids.len() == 1 {
+                    PDeskLink::Song { song_id: first_id.clone() }
+                } else {
+                    PDeskLink::Songs {
+                        song_ids: ids.clone(),
+                        title: if is_songs { "新しく入った曲".into() } else { "歌詞が公開された曲".into() },
+                    }
+                };
+                let color = brand_color(first.brand_id.as_deref());
+                push(
+                    PDeskItem {
+                        id: format!("{}:{}", u.kind, day_of_ms(u.at)),
+                        kind: if is_songs { PDeskKind::Songs } else { PDeskKind::Lyrics },
+                        leading: if is_songs {
+                            PDeskLeading::Artwork { url: first.artwork_url.clone(), color: color.clone(), title: first.title.clone() }
+                        } else {
+                            PDeskLeading::Symbol { symbol: PDeskSymbol::Lyrics }
+                        },
+                        accent_color: color,
+                        kicker: if is_songs { "アプリの更新 · 楽曲".into() } else { "アプリの更新 · 歌詞".into() },
+                        title: if is_songs {
+                            format!("新曲を {} 曲登録しました", ids.len())
+                        } else {
+                            format!("歌詞が {} 曲公開されました", ids.len())
+                        },
+                        detail: Some(join_titles(&titles)),
+                        link,
+                        is_mine: mine,
+                    },
+                    u.at,
+                    None,
+                );
+            }
+            _ => {}
+        }
+    }
+
+    // ---- 開催中のお題 ----
+    for poll in &desk.polls {
+        if poll.id.is_empty() || poll.ends_at <= now_ms {
+            continue;
+        }
+        let left = (poll.ends_at - now_ms) / 1000;
+        let remain = if left >= 86_400 {
+            format!("あと {} 日", left / 86_400)
+        } else if left >= 3_600 {
+            format!("あと {} 時間", left / 3_600)
+        } else {
+            "まもなく終了".into()
+        };
+        push(
+            PDeskItem {
+                id: format!("poll:{}", poll.id),
+                kind: PDeskKind::Poll,
+                leading: PDeskLeading::Symbol { symbol: PDeskSymbol::Poll },
+                accent_color: None,
+                kicker: format!("お題 · {remain}"),
+                title: poll.title.clone(),
+                detail: Some(if voted.contains(poll.id.as_str()) { "投票しました" } else { "まだ投票していません" }.into()),
+                link: PDeskLink::Poll { poll_id: poll.id.clone() },
+                is_mine: false,
+            },
+            poll.created_at,
+            None,
+        );
+    }
+
+    // ---- ノート ----
+    for note in &req.notes {
+        let mut detail = note.author_name.clone();
+        if note.like_count > 0 {
+            detail.push_str(&format!(" · いいね {}", note.like_count));
+        }
+        push(
+            PDeskItem {
+                id: format!("note:{}", note.id),
+                kind: PDeskKind::Note,
+                leading: PDeskLeading::Person {
+                    avatar_url: note.author_avatar_url.clone(),
+                    monogram: user_avatar_monogram(&note.author_name),
+                },
+                accent_color: None,
+                kicker: if note.following { "フォロー中のノート".into() } else { "人気のノート".into() },
+                title: note.title.clone(),
+                detail: Some(detail),
+                link: PDeskLink::Note { note_id: note.id.clone() },
+                is_mine: false,
+            },
+            sql_time_ms(&note.published_at).unwrap_or(0),
+            None,
+        );
+    }
+
+    // ---- 自分の投稿の手応え (今) ----
+    if p.new_my_lyrics > 0 {
+        push(
+            PDeskItem {
+                id: "my_lyrics".into(),
+                kind: PDeskKind::MyLyrics,
+                leading: PDeskLeading::Symbol { symbol: PDeskSymbol::Lyrics },
+                accent_color: None,
+                kicker: "あなたの投稿".into(),
+                title: format!("あなたが投稿した歌詞が {} 曲公開されました", p.new_my_lyrics),
+                detail: None,
+                link: PDeskLink::MyContributions,
+                is_mine: true,
+            },
+            now_ms,
+            None,
+        );
+    }
+    if p.new_my_goods > 0 {
+        push(
+            PDeskItem {
+                id: "my_goods".into(),
+                kind: PDeskKind::MyGood,
+                leading: PDeskLeading::Symbol { symbol: PDeskSymbol::Good },
+                accent_color: None,
+                kicker: "あなたの投稿".into(),
+                title: format!("あなたの編集に Good が {} 件届きました", p.new_my_goods),
+                detail: None,
+                link: PDeskLink::MyContributions,
+                is_mine: true,
+            },
+            now_ms,
+            None,
+        );
+    }
+
+    // ---- 予定の公演 (参加・お気に入り、7 日先まで。上の札の公演は除く) ----
+    let mut seen_shows: HashSet<String> = HashSet::new();
+    let mut shows: Vec<DeskShow> = Vec::new();
+    for ev in &p.planned_event_ids {
+        shows.extend(lookup.shows_of_event(ev));
+    }
+    shows.extend(p.attended_show_ids.iter().filter_map(|id| lookup.show(id)));
+    for show in shows {
+        if !seen_shows.insert(show.id.clone()) || p.pinned_show_id.as_deref() == Some(show.id.as_str()) {
+            continue;
+        }
+        let Some(d) = parse_day(&show.date) else { continue };
+        let ahead = (d - today).num_days();
+        if !(0..=LIVE_WINDOW_DAYS).contains(&ahead) {
+            continue;
+        }
+        let planned_here = attended.contains(show.id.as_str());
+        let mut detail = vec![format!("{}({})", md_ja(d), weekday_of(d))];
+        if !show.name.is_empty() && show.name != show.event_name {
+            detail.push(show.name.clone());
+        }
+        if let Some(v) = show.venue.as_ref().filter(|v| !v.is_empty()) {
+            detail.push(v.clone());
+        }
+        let label = if planned_here || planned.contains(show.event_id.as_str()) { "予定" } else { "お気に入り" };
+        push(
+            PDeskItem {
+                id: format!("live:{}", show.id),
+                kind: PDeskKind::Live,
+                leading: PDeskLeading::Symbol { symbol: PDeskSymbol::Live },
+                accent_color: brand_color(show.brand_id.as_deref()),
+                kicker: format!("{label} · {}", until_label(d, today)),
+                title: show.event_name.clone(),
+                detail: Some(detail.join(" · ")),
+                link: PDeskLink::Show { show_id: show.id.clone() },
+                is_mine: true,
+            },
+            // 同じ日の公演は日付の 0 時で揃える (近い順)。
+            d.and_hms_opt(0, 0, 0).map(|t| t.and_utc().timestamp_millis()).unwrap_or(now_ms),
+            Some(d),
+        );
+    }
+
+    // ---- 締切の近いチケット (参加・お気に入りのライブか、担当のブランドのライブ) ----
+    for t in lookup.ticket_deadlines(req.now_epoch_seconds) {
+        let Some(d) = parse_day(&t.deadline_day) else { continue };
+        let ahead = (d - today).num_days();
+        if !(0..=TICKET_WINDOW_DAYS).contains(&ahead) {
+            continue;
+        }
+        let event_brand_id = lookup.shows_of_event(&t.event_id).into_iter().next().and_then(|s| s.brand_id);
+        let relevant = planned.contains(t.event_id.as_str())
+            || event_brand_id.as_ref().is_some_and(|b| pick_brands.contains(b));
+        if !relevant {
+            continue;
+        }
+        let time = t.deadline_time.as_deref().map(|h| format!(" {h}")).unwrap_or_default();
+        let (title, kicker) = match t.kind {
+            TicketSaleDeadlineKind::Deadline => (
+                format!("{}の受付が {}{time} まで", t.sale_name, md(d)),
+                format!("チケット · {}", if ahead == 0 { "今日まで".to_string() } else if ahead == 1 { "明日まで".to_string() } else { format!("あと {ahead} 日") }),
+            ),
+            TicketSaleDeadlineKind::AwaitingResult => (
+                format!("{}の当落発表 {}{time}", t.sale_name, md(d)),
+                format!("チケット · {}", until_label(d, today)),
+            ),
+        };
+        push(
+            PDeskItem {
+                id: format!("ticket:{}", t.sale_id),
+                kind: PDeskKind::Ticket,
+                leading: PDeskLeading::Symbol { symbol: PDeskSymbol::Ticket },
+                accent_color: t.brand_color.clone(),
+                kicker,
+                title,
+                detail: Some(t.event_name.clone()),
+                link: PDeskLink::Event { event_id: t.event_id.clone() },
+                is_mine: true,
+            },
+            d.and_hms_opt(23, 59, 0).map(|x| x.and_utc().timestamp_millis()).unwrap_or(now_ms),
+            Some(d),
+        );
+    }
+
+    // ---- 担当の誕生日 (今日から 6 日前まで) ----
+    for idol in &picks {
+        let Some(bd) = idol.birthday.as_deref() else { continue };
+        let mmdd = bd.rsplit('-').take(2).collect::<Vec<_>>();
+        let (Some(dd), Some(mm)) = (mmdd.first().and_then(|s| s.parse::<u32>().ok()), mmdd.get(1).and_then(|s| s.parse::<u32>().ok())) else {
+            continue;
+        };
+        for back in 0..=BIRTHDAY_BACK_DAYS {
+            let d = today - Duration::days(back);
+            if d.month() != mm || d.day() != dd {
+                continue;
+            }
+            let title = if back == 0 {
+                format!("今日は{}の誕生日です", idol.name)
+            } else {
+                format!("{}は{}の誕生日でした", md_ja(d), idol.name)
+            };
+            let at = if back == 0 {
+                now_ms
+            } else {
+                d.and_hms_opt(0, 0, 0).map(|t| t.and_utc().timestamp_millis() - 9 * 3_600_000).unwrap_or(now_ms)
+            };
+            push(
+                PDeskItem {
+                    id: format!("birthday:{}:{}", idol.id, d),
+                    kind: PDeskKind::Birthday,
+                    leading: PDeskLeading::Idol { idol_id: idol.id.clone() },
+                    accent_color: idol.color.clone().or_else(|| brand_color(idol.brand_id.as_deref())),
+                    kicker: "担当の誕生日".into(),
+                    title,
+                    detail: None,
+                    link: PDeskLink::Idol { idol_id: idol.id.clone() },
+                    is_mine: true,
+                },
+                at,
+                None,
+            );
+        }
+    }
+
+    // ---- 絞って日ごとに束ねる ----
+    let mut entries: Vec<Entry> = entries
+        .into_iter()
+        .filter(|e| req.filter == PDeskFilter::All || e.item.kind.filter() == req.filter)
+        .filter(|e| e.day <= today_s)
+        .collect();
+    entries.sort_by(|a, b| {
+        b.day
+            .cmp(&a.day)
+            .then(b.item.is_mine.cmp(&a.item.is_mine))
+            .then(b.upcoming_at.is_some().cmp(&a.upcoming_at.is_some()))
+            .then(a.upcoming_at.cmp(&b.upcoming_at))
+            .then(b.at_ms.cmp(&a.at_ms))
+            .then(a.item.id.cmp(&b.item.id))
+    });
+    let yesterday = today - Duration::days(1);
+    let mut days: Vec<PDeskDay> = Vec::new();
+    let mut last_day: Option<String> = None;
+    let mut seen: HashSet<String> = HashSet::new();
+    for e in entries {
+        if !seen.insert(e.item.id.clone()) {
+            continue;
+        }
+        if last_day.as_deref() != Some(e.day.as_str()) {
+            let d = parse_day(&e.day).unwrap_or(today);
+            let title = if d == today {
+                "今日".to_string()
+            } else if d == yesterday {
+                "昨日".to_string()
+            } else {
+                md_ja(d)
+            };
+            let sub = if d == today || d == yesterday { md(d) } else { format!("({})", weekday_of(d)) };
+            days.push(PDeskDay { title, sub, items: vec![] });
+            last_day = Some(e.day.clone());
+        }
+        days.last_mut().expect("直前に足した").items.push(e.item);
+    }
+    let more_days = MORE_DAYS.iter().copied().find(|d| *d > req.days);
+    PDesk {
+        filters: filter_options(),
+        empty_message: days.is_empty().then(|| empty_message(req.filter).to_string()),
+        days,
+        more_days,
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Snapshot を引く口
+// ---------------------------------------------------------------------------
+
+impl DeskLookup for crate::domain::snapshot::Snapshot {
+    fn brand(&self, id: &str) -> Option<DeskBrand> {
+        crate::domain::snapshot::Snapshot::brand(self, id).map(|b| DeskBrand { short_name: b.short_name.clone(), color: b.color.clone() })
+    }
+
+    fn song(&self, id: &str) -> Option<DeskSong> {
+        crate::domain::snapshot::Snapshot::song(self, id).map(|s| DeskSong {
+            title: s.title.clone(),
+            brand_id: s.brand_id.clone(),
+            artwork_url: s.artwork_url.clone(),
+        })
+    }
+
+    fn show(&self, id: &str) -> Option<DeskShow> {
+        let show = crate::domain::snapshot::Snapshot::show(self, id)?;
+        let event = self.events.get(show.event as usize)?;
+        Some(DeskShow {
+            id: show.id.clone(),
+            name: show.name.clone(),
+            date: show.date.clone(),
+            venue: show.venue.clone(),
+            event_id: event.id.clone(),
+            event_name: event.name.clone(),
+            brand_id: event.brand_id.clone(),
+        })
+    }
+
+    fn idol(&self, id: &str) -> Option<DeskIdol> {
+        crate::domain::snapshot::Snapshot::idol(self, id).map(|i| DeskIdol {
+            id: i.id.clone(),
+            name: i.name.clone(),
+            brand_id: i.brand_id.clone(),
+            color: i.color.clone(),
+            birthday: i.birthday.clone(),
+        })
+    }
+
+    fn shows_of_event(&self, event_id: &str) -> Vec<DeskShow> {
+        let Some(ei) = self.events.iter().position(|e| e.id == event_id) else { return vec![] };
+        let mut shows: Vec<DeskShow> = self
+            .shows
+            .iter()
+            .filter(|s| s.event as usize == ei)
+            .filter_map(|s| DeskLookup::show(self, &s.id))
+            .collect();
+        shows.sort_by(|a, b| a.date.cmp(&b.date));
+        shows
+    }
+
+    fn ticket_deadlines(&self, now_epoch_seconds: i64) -> Vec<TicketSaleDeadline> {
+        crate::domain::ticket_sales::deadlines(self, now_epoch_seconds, 200)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// 2026-12-05 12:00 JST。
+    const NOW: i64 = 1_796_439_600;
+
+    #[derive(Default)]
+    struct Fake {
+        songs: HashMap<String, (String, Option<String>)>,
+        shows: Vec<(String, String, String, String, String, Option<String>)>,
+        idols: Vec<(String, String, Option<String>, Option<String>)>,
+        deadlines: Vec<TicketSaleDeadline>,
+    }
+
+    impl DeskLookup for Fake {
+        fn brand(&self, id: &str) -> Option<DeskBrand> {
+            let (name, color) = match id {
+                "sidem" => ("SideM", "#0fbe94"),
+                "sc" => ("シャニマス", "#8dbbff"),
+                "cg" => ("デレマス", "#2681c8"),
+                _ => return None,
+            };
+            Some(DeskBrand { short_name: name.into(), color: Some(color.into()) })
+        }
+        fn song(&self, id: &str) -> Option<DeskSong> {
+            self.songs.get(id).map(|(t, b)| DeskSong { title: t.clone(), brand_id: b.clone(), artwork_url: None })
+        }
+        fn show(&self, id: &str) -> Option<DeskShow> {
+            self.shows.iter().find(|s| s.0 == id).map(|s| DeskShow {
+                id: s.0.clone(),
+                name: s.1.clone(),
+                date: s.2.clone(),
+                venue: None,
+                event_id: s.3.clone(),
+                event_name: s.4.clone(),
+                brand_id: s.5.clone(),
+            })
+        }
+        fn idol(&self, id: &str) -> Option<DeskIdol> {
+            self.idols.iter().find(|i| i.0 == id).map(|i| DeskIdol {
+                id: i.0.clone(),
+                name: i.1.clone(),
+                brand_id: i.2.clone(),
+                color: None,
+                birthday: i.3.clone(),
+            })
+        }
+        fn shows_of_event(&self, event_id: &str) -> Vec<DeskShow> {
+            self.shows.iter().filter(|s| s.3 == event_id).filter_map(|s| self.show(&s.0)).collect()
+        }
+        fn ticket_deadlines(&self, _: i64) -> Vec<TicketSaleDeadline> {
+            self.deadlines.clone()
+        }
+    }
+
+    fn req(json: &str) -> PDeskRequest {
+        PDeskRequest {
+            now_epoch_seconds: NOW,
+            filter: PDeskFilter::All,
+            days: P_DESK_FIRST_DAYS,
+            desk_json: Some(json.into()),
+            notes: vec![],
+            personal: PDeskPersonal::default(),
+        }
+    }
+
+    const HOUR: i64 = 3_600_000;
+
+    #[test]
+    fn news_carries_brand_and_relative_time_and_opens_the_official_page() {
+        let json = format!(
+            r#"{{"news":[{{"id":"01_1","title":"グッズ","brands":["SIDEM","OTHER"],"url":"https://idolmaster-official.jp/news/01_1.html","publishedAt":{}}}]}}"#,
+            NOW * 1000 - 2 * HOUR
+        );
+        let desk = build_p_desk(&Fake::default(), &req(&json));
+        assert_eq!(desk.days.len(), 1);
+        assert_eq!(desk.days[0].title, "今日");
+        assert_eq!(desk.days[0].sub, "12/5");
+        let item = &desk.days[0].items[0];
+        assert_eq!(item.kicker, "公式ニュース · SideM · 2時間前");
+        assert_eq!(item.accent_color.as_deref(), Some("#0fbe94"));
+        assert_eq!(item.link, PDeskLink::Url { url: "https://idolmaster-official.jp/news/01_1.html".into() });
+    }
+
+    #[test]
+    fn news_with_a_non_https_url_is_dropped() {
+        let json = r#"{"news":[{"id":"01_1","title":"t","brands":[],"url":"javascript:alert(1)","publishedAt":1}]}"#;
+        assert!(build_p_desk(&Fake::default(), &req(json)).days.is_empty());
+    }
+
+    #[test]
+    fn official_brand_codes_map_to_app_brands() {
+        assert_eq!(official_news_brand_id("CINDERELLAGIRLS"), Some("cg"));
+        assert_eq!(official_news_brand_id("IDOLMASTER"), Some("765as"));
+        assert_eq!(official_news_brand_id("GAKUEN"), Some("gakuen"));
+        assert_eq!(official_news_brand_id("OTHER"), None);
+    }
+
+    #[test]
+    fn days_are_grouped_newest_first_with_today_yesterday_and_dates() {
+        let at = |h: i64| NOW * 1000 - h * HOUR;
+        let json = format!(
+            r#"{{"news":[
+              {{"id":"a","title":"a","url":"https://x/a","publishedAt":{}}},
+              {{"id":"b","title":"b","url":"https://x/b","publishedAt":{}}},
+              {{"id":"c","title":"c","url":"https://x/c","publishedAt":{}}}]}}"#,
+            at(1),
+            at(24),
+            at(72)
+        );
+        let desk = build_p_desk(&Fake::default(), &req(&json));
+        let heads: Vec<(String, String)> = desk.days.iter().map(|d| (d.title.clone(), d.sub.clone())).collect();
+        assert_eq!(
+            heads,
+            vec![("今日".into(), "12/5".into()), ("昨日".into(), "12/4".into()), ("12月2日".into(), "(水)".into())]
+        );
+    }
+
+    #[test]
+    fn setlist_for_an_attended_show_comes_first_and_says_so() {
+        let mut fake = Fake::default();
+        fake.shows.push(("sh1".into(), "DAY2".into(), "2026-11-30".into(), "ev1".into(), "SideM ライブ".into(), Some("sidem".into())));
+        let json = format!(
+            r#"{{"news":[{{"id":"n","title":"n","url":"https://x/n","publishedAt":{}}}],
+                "updates":[{{"kind":"setlist","subjectId":"sh1","ids":["i1","i2"],"at":{}}}]}}"#,
+            NOW * 1000 - HOUR,
+            NOW * 1000 - 3 * HOUR
+        );
+        let mut r = req(&json);
+        r.personal.attended_show_ids = vec!["sh1".into()];
+        let desk = build_p_desk(&fake, &r);
+        let first = &desk.days[0].items[0];
+        assert_eq!(first.kind, PDeskKind::Setlist);
+        assert!(first.is_mine);
+        assert_eq!(first.detail.as_deref(), Some("SideM ライブ DAY2 · 2 曲。あなたが参加した公演です"));
+        assert_eq!(first.link, PDeskLink::Show { show_id: "sh1".into() });
+    }
+
+    #[test]
+    fn new_songs_not_yet_synced_are_left_out_and_pick_brand_is_mine() {
+        let mut fake = Fake::default();
+        fake.songs.insert("s1".into(), ("曲A".into(), Some("sc".into())));
+        fake.songs.insert("s2".into(), ("曲B".into(), Some("sc".into())));
+        fake.idols.push(("i1".into(), "樋口円香".into(), Some("sc".into()), None));
+        let json = format!(r#"{{"updates":[{{"kind":"songs","ids":["s1","s2","unknown"],"at":{}}}]}}"#, NOW * 1000 - HOUR);
+        let mut r = req(&json);
+        r.personal.pick_idol_ids = vec!["i1".into()];
+        let item = &build_p_desk(&fake, &r).days[0].items[0];
+        assert_eq!(item.title, "新曲を 2 曲登録しました");
+        assert_eq!(item.detail.as_deref(), Some("曲A、曲B"));
+        assert!(item.is_mine);
+        assert!(matches!(item.link, PDeskLink::Songs { ref song_ids, .. } if song_ids == &["s1".to_string(), "s2".to_string()]));
+    }
+
+    #[test]
+    fn many_song_titles_are_cut_with_hoka() {
+        assert_eq!(join_titles(&["a".into(), "b".into(), "c".into(), "d".into()]), "a、b、c ほか");
+    }
+
+    #[test]
+    fn birthdays_of_picks_stay_for_a_week() {
+        let mut fake = Fake::default();
+        fake.idols.push(("i1".into(), "今日の子".into(), None, Some("--12-05".into())));
+        fake.idols.push(("i2".into(), "先週の子".into(), None, Some("--12-01".into())));
+        fake.idols.push(("i3".into(), "遠い子".into(), None, Some("--11-20".into())));
+        let mut r = req("{}");
+        r.personal.pick_idol_ids = vec!["i1".into(), "i2".into(), "i3".into()];
+        let desk = build_p_desk(&fake, &r);
+        let titles: Vec<&str> = desk.days.iter().flat_map(|d| d.items.iter().map(|i| i.title.as_str())).collect();
+        assert_eq!(titles, vec!["今日は今日の子の誕生日です", "12月1日は先週の子の誕生日でした"]);
+    }
+
+    #[test]
+    fn upcoming_lives_go_under_today_soonest_first_and_skip_the_pinned_one() {
+        let mut fake = Fake::default();
+        for (id, date) in [("pinned", "2026-12-06"), ("far", "2026-12-12"), ("near", "2026-12-07"), ("too_far", "2026-12-20")] {
+            fake.shows.push((id.into(), id.into(), date.into(), "ev".into(), "ライブ".into(), None));
+        }
+        let mut r = req("{}");
+        r.personal.planned_event_ids = vec!["ev".into()];
+        r.personal.pinned_show_id = Some("pinned".into());
+        let desk = build_p_desk(&fake, &r);
+        assert_eq!(desk.days.len(), 1);
+        let ids: Vec<&str> = desk.days[0].items.iter().map(|i| i.id.as_str()).collect();
+        assert_eq!(ids, vec!["live:near", "live:far"]);
+        assert_eq!(desk.days[0].items[0].kicker, "予定 · あと 2 日");
+    }
+
+    #[test]
+    fn ticket_deadlines_only_for_my_lives_or_pick_brands() {
+        let mut fake = Fake::default();
+        fake.shows.push(("s".into(), "".into(), "2026-12-20".into(), "ev_mine".into(), "マイライブ".into(), None));
+        fake.shows.push(("t".into(), "".into(), "2026-12-20".into(), "ev_other".into(), "よそ".into(), None));
+        let dl = |id: &str, ev: &str, day: &str| TicketSaleDeadline {
+            sale_id: id.into(),
+            sale_name: "一般販売".into(),
+            event_id: ev.into(),
+            event_name: "マイライブ".into(),
+            brand_color: None,
+            kind: TicketSaleDeadlineKind::Deadline,
+            kind_label: "申込締切".into(),
+            label: String::new(),
+            deadline_day: day.into(),
+            deadline_time: Some("23:59".into()),
+        };
+        fake.deadlines = vec![dl("a", "ev_mine", "2026-12-06"), dl("b", "ev_other", "2026-12-06"), dl("c", "ev_mine", "2026-12-30")];
+        let mut r = req("{}");
+        r.personal.planned_event_ids = vec!["ev_mine".into()];
+        r.filter = PDeskFilter::Schedule;
+        let items: Vec<PDeskItem> = build_p_desk(&fake, &r).days.into_iter().flat_map(|d| d.items).filter(|i| i.kind == PDeskKind::Ticket).collect();
+        assert_eq!(items.len(), 1);
+        assert_eq!(items[0].title, "一般販売の受付が 12/6 23:59 まで");
+        assert_eq!(items[0].kicker, "チケット · 明日まで");
+    }
+
+    #[test]
+    fn filter_keeps_one_kind_and_says_when_empty() {
+        let json = format!(r#"{{"news":[{{"id":"n","title":"n","url":"https://x/n","publishedAt":{}}}]}}"#, NOW * 1000);
+        let mut r = req(&json);
+        r.filter = PDeskFilter::Notes;
+        let desk = build_p_desk(&Fake::default(), &r);
+        assert!(desk.days.is_empty());
+        assert_eq!(desk.empty_message.as_deref(), Some("ノートはまだありません"));
+        assert_eq!(desk.filters.iter().map(|f| f.label.as_str()).collect::<Vec<_>>(), vec!["すべて", "ニュース", "予定", "ノート", "アプリ"]);
+    }
+
+    #[test]
+    fn polls_show_remaining_and_vote_state() {
+        let json = format!(
+            r#"{{"polls":[{{"id":"p1","title":"冬の曲","createdAt":{},"endsAt":{}}}]}}"#,
+            NOW * 1000 - HOUR,
+            NOW * 1000 + 10 * 24 * HOUR + HOUR
+        );
+        let mut r = req(&json);
+        r.personal.voted_poll_ids = vec!["p1".into()];
+        let item = &build_p_desk(&Fake::default(), &r).days[0].items[0];
+        assert_eq!(item.kicker, "お題 · あと 10 日");
+        assert_eq!(item.detail.as_deref(), Some("投票しました"));
+    }
+
+    #[test]
+    fn notes_say_following_or_popular() {
+        let mut r = req("{}");
+        r.notes = vec![PDeskNoteInput {
+            id: "n1".into(),
+            title: "感想".into(),
+            author_name: "しおりP".into(),
+            author_avatar_url: None,
+            like_count: 12,
+            // 2026-12-05 02:00 UTC = 11:00 JST (今日)。
+            published_at: "2026-12-05 02:00:00".into(),
+            following: false,
+        }];
+        let item = &build_p_desk(&Fake::default(), &r).days[0].items[0];
+        assert_eq!(item.kicker, "人気のノート");
+        assert_eq!(item.detail.as_deref(), Some("しおりP · いいね 12"));
+        assert_eq!(item.leading, PDeskLeading::Person { avatar_url: None, monogram: "し".into() });
+    }
+
+    #[test]
+    fn note_times_read_both_sql_and_iso() {
+        assert_eq!(sql_time_ms("2026-12-05 02:00:00"), Some(1_796_436_000_000));
+        assert_eq!(sql_time_ms("2026-12-05T02:00:00Z"), Some(1_796_436_000_000));
+        assert_eq!(sql_time_ms("きのう"), None);
+    }
+
+    #[test]
+    fn unreadable_desk_json_still_shows_local_things() {
+        let mut fake = Fake::default();
+        fake.idols.push(("i1".into(), "今日の子".into(), None, Some("2000-12-05".into())));
+        let mut r = req("not json");
+        r.personal.pick_idol_ids = vec!["i1".into()];
+        assert_eq!(build_p_desk(&fake, &r).days[0].items.len(), 1);
+    }
+
+    #[test]
+    fn more_days_steps_up_to_sixty() {
+        let mut r = req("{}");
+        assert_eq!(build_p_desk(&Fake::default(), &r).more_days, Some(30));
+        r.days = 30;
+        assert_eq!(build_p_desk(&Fake::default(), &r).more_days, Some(60));
+        r.days = 60;
+        assert_eq!(build_p_desk(&Fake::default(), &r).more_days, None);
+    }
+
+    /// API (imas-live-api routes/desk.ts) の鍵の綴り。変えたら両方を直す。
+    #[test]
+    fn api_response_keys() {
+        let api = include_str!("../../../imas-live-api/src/routes/desk.ts");
+        for key in ["publishedAt", "subjectId", "createdAt", "endsAt", "\"/desk\""] {
+            assert!(api.contains(key), "routes/desk.ts に {key} が無い");
+        }
+    }
+}

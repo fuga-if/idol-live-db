@@ -22,6 +22,8 @@ export interface Env {
   /** これより古い Android アプリは開けなくなる。同上。 */
   MINIMUM_VERSION_ANDROID?: string;
   CLOUDKIT_KEY_ID: string;
+  /** Pデスクの材料の取り込み ("on" のときだけ。p_desk.ts)。 */
+  P_DESK_INGEST?: string;
   CLOUDKIT_PRIVATE_KEY: string;
   ADMIN_USER_IDS?: string;
   ALLOWED_ORIGINS?: string;
