@@ -1,0 +1,18 @@
+{
+ "title": "I＝WE / アンバランス の初出日 (release_date) を配信日で埋める (#489 #490)",
+ "source": ["https://itunes.apple.com/lookup?id=6827446996,6833400794&country=jp"],
+ "fixes": [
+  {
+   "table": "songs",
+   "id": "sc_iwe",
+   "fields": {"release_date": "2026-11-27"},
+   "note": "#489。iTunes 6827446996 I=WE / イルミネーションスターズ (I=WE - Single, 2026-11-27 配信, isStreamable=true)。同じ Project“ReLight”AXE8 の BEAM も release_date=配信日 (2026-10-30) で揃える。ほかの項目は現行と同じ"
+  },
+  {
+   "table": "songs",
+   "id": "gakuen_アンバランス",
+   "fields": {"release_date": "2026-11-28"},
+   "note": "#490。iTunes 6833400794 アンバランス / 初星学園, 雨夜 燕 & 有村麻央 (アンバランス - Single, 2026-11-28 配信)。ライブ初披露 (2026-11-07 標ツアー FINAL DAY1) は画面側でセトリから出るので release_date は配信日。ほかの項目は現行と同じ"
+  }
+ ]
+}
