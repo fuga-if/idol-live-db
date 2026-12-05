@@ -106,6 +106,13 @@ jobs:
           wc -l defined.txt
           cp ../ImasLiveDB-Android/app/build/outputs/mapping/release/mapping.txt . || true
           ls -la
+          python3 ../.github/inv/analyze.py gameshub.dump.txt defined.txt SortMakerRow | tee analysis.txt
+          python3 ../.github/inv/analyze.py gameshub.dump.txt defined.txt TierListRow | tee -a analysis.txt
+          python3 ../.github/inv/analyze.py gameshub.dump.txt defined.txt GameRow | tee -a analysis.txt
+          grep -n "missing: \[" analysis.txt | sed 's/^/::notice::/' || true
+          echo "----- raw SortMakerRow -----"
+          awk "/name *: 'SortMakerRow/{p=1} p&&/^ *#[0-9]+ *: *\(in /{if(n++>0)p=0} p" gameshub.dump.txt | head -400
+          grep -n "SortMakerRow\|ExternalSyntheticLambda" mapping.txt | grep -i "gameshub" | head -60 || true
       - name: Upload release dex dump (investigation)
         if: github.head_ref == 'investigate/android-gameshub-crash'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
