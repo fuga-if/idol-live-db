@@ -37,7 +37,7 @@ use crate::domain::idol_facets::PREFECTURES;
 use crate::domain::jst_day::jst;
 use crate::domain::ledger::{expense_categories, format_yen, ExpenseCategory, ExpenseEntry};
 use crate::domain::share_text::{HASHTAG, WEB_ORIGIN};
-use crate::domain::show_naming::show_title;
+use crate::domain::show_naming::{show_title, shows_group_title};
 use crate::domain::snapshot::{idol_short_name, Snapshot};
 use crate::domain::song_family::SongFamilies;
 
@@ -362,16 +362,6 @@ fn short_title(title: &str) -> String {
         .to_string()
 }
 
-/// 公演名の「DAY1」「Day 2」を「DAY1」の形で取り出す。
-fn day_token(show_name: &str) -> Option<String> {
-    let upper = show_name.to_ascii_uppercase();
-    upper.match_indices("DAY").find_map(|(i, _)| {
-        let rest = upper[i + 3..].trim_start_matches(' ');
-        let digits: String = rest.chars().take_while(|c| c.is_ascii_digit()).collect();
-        (!digits.is_empty()).then(|| format!("DAY{digits}"))
-    })
-}
-
 /// 「4/25」「4/25–26」「4/30–5/1」(同じ年の 2 つの日付)。
 fn date_range_label(first: &str, last: &str) -> String {
     let (m1, d1) = parse_month_day(first).unwrap_or((1, 1));
@@ -409,21 +399,11 @@ fn show_rows(
             let e = &snap.events[event as usize];
             let first = &snap.shows[shows[0] as usize];
             let last = &snap.shows[shows[shows.len() - 1] as usize];
-            let title = if shows.len() == 1 {
-                show_title(snap, &first.id).unwrap_or_else(|| first.name.clone())
-            } else {
-                let days: Vec<String> = shows
-                    .iter()
-                    .filter_map(|&s| day_token(&snap.shows[s as usize].name))
-                    .collect();
-                let distinct: HashSet<&String> = days.iter().collect();
-                let label = if days.len() == shows.len() && distinct.len() == days.len() {
-                    days.join("・")
-                } else {
-                    format!("{} 公演", shows.len())
-                };
-                format!("{} {label}", e.name)
-            };
+            let named: Vec<(&str, &str)> = shows
+                .iter()
+                .map(|&s| (snap.shows[s as usize].name.as_str(), snap.shows[s as usize].date.as_str()))
+                .collect();
+            let title = shows_group_title(&e.name, &named);
             let local = shows.iter().filter(|&&s| is_local(s)).count();
             YearReportShowRow {
                 event_id: e.id.clone(),
@@ -1803,11 +1783,6 @@ mod tests {
         assert_eq!(date_range_label("2026-04-25", "2026-04-25"), "4/25");
         assert_eq!(date_range_label("2026-04-25", "2026-04-26"), "4/25–26");
         assert_eq!(date_range_label("2026-04-30", "2026-05-01"), "4/30–5/1");
-        assert_eq!(day_token("DAY1"), Some("DAY1".into()));
-        assert_eq!(day_token("Day 2 -テセウスの少年-"), Some("DAY2".into()));
-        assert_eq!(day_token("DAY3 昼公演"), Some("DAY3".into()));
-        assert_eq!(day_token("Lantis DAYZ"), None);
-        assert_eq!(day_token("昼公演"), None);
         assert_eq!(
             short_title("THE IDOLM@STER SHINY COLORS 8th LIVE"),
             "SHINY COLORS 8th LIVE"
@@ -1829,7 +1804,7 @@ mod tests {
                 shows.sort_by_key(|&s| snap.shows[s as usize].date.clone());
                 let names: Vec<Option<String>> = shows
                     .iter()
-                    .map(|&s| day_token(&snap.shows[s as usize].name))
+                    .map(|&s| crate::domain::show_naming::day_token(&snap.shows[s as usize].name))
                     .collect();
                 let ok = shows.len() == 2
                     && names == vec![Some("DAY1".to_string()), Some("DAY2".to_string())]

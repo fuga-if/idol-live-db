@@ -138,6 +138,24 @@ pub fn note_kinds_json() -> String {
     serde_json::Value::Array(out).to_string()
 }
 
+/// 選んだ公演 `[{id,eventId,eventName,showName,date}]` の呼び名と、付ける順の id。
+/// `{"label": "ライブ名 DAY1・DAY2", "showIds": [...]}`。読めなければ空。
+#[wasm_bindgen]
+pub fn note_shows_json(selected_json: &str) -> String {
+    let selected: Vec<notes::NoteShowCandidate> = serde_json::from_str(selected_json).unwrap_or_default();
+    serde_json::json!({
+        "label": notes::note_shows_label(&selected),
+        "showIds": notes::note_show_ids_ordered(&selected),
+    })
+    .to_string()
+}
+
+/// 1 本に付けられる公演の数。
+#[wasm_bindgen]
+pub fn note_max_shows() -> u32 {
+    notes::NOTE_MAX_SHOWS
+}
+
 /// 画像の差し込みの決まった言葉。
 #[wasm_bindgen]
 pub fn note_image_texts_json() -> String {
@@ -152,6 +170,13 @@ pub fn note_image_texts_json() -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn shows_label() {
+        let j = note_shows_json(r#"[{"id":"b2","eventId":"B","eventName":"LIVE","showName":"DAY2","date":"2026-05-03"},{"id":"b1","eventId":"B","eventName":"LIVE","showName":"DAY1","date":"2026-05-02"}]"#);
+        assert_eq!(j, r#"{"label":"LIVE DAY1・DAY2","showIds":["b1","b2"]}"#);
+        assert_eq!(note_shows_json("x"), r#"{"label":"","showIds":[]}"#);
+    }
 
     #[test]
     fn round_trip_and_select() {

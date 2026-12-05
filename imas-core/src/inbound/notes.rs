@@ -1,6 +1,6 @@
 //! ノートを書く側の FFI 面。規則は domain::notes (読み方は imas-article、通信の契約は routes/notes.ts)。
 
-use crate::domain::notes::{self, NoteEmbedName, NoteEmbedRef, NoteKindOption, NoteImageTexts, NoteLyricRange, NoteLyricSourceLine, NoteModerationTexts, NoteReportReason};
+use crate::domain::notes::{self, NoteEmbedName, NoteEmbedRef, NoteKindOption, NoteImageTexts, NoteLyricRange, NoteLyricSourceLine, NoteModerationTexts, NoteReportReason, NoteShowCandidate, NoteShowChoice};
 
 /// 書く種類 (選ぶ順)。
 #[uniffi::export]
@@ -79,6 +79,24 @@ pub fn note_rejection_message(status: u16, response_json: String) -> String {
 #[uniffi::export]
 pub fn note_web_url_for(id: String) -> String {
     notes::note_web_url_for(&id)
+}
+
+/// 参戦レポの公演を選ぶ一覧の行 (同じライブの公演は「DAY1・DAY2」の 1 行も足す)。
+#[uniffi::export]
+pub fn note_show_choices(candidates: Vec<NoteShowCandidate>, groups: bool) -> Vec<NoteShowChoice> {
+    notes::note_show_choices(&candidates, groups)
+}
+
+/// 選んだ公演の呼び名。
+#[uniffi::export]
+pub fn note_shows_label(selected: Vec<NoteShowCandidate>) -> String {
+    notes::note_shows_label(&selected)
+}
+
+/// 付ける公演の並び (古い順・重なりなし・上限まで)。
+#[uniffi::export]
+pub fn note_show_ids_ordered(selected: Vec<NoteShowCandidate>) -> Vec<String> {
+    notes::note_show_ids_ordered(&selected)
 }
 
 /// 題の文字数の上限。
