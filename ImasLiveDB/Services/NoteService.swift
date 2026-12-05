@@ -18,6 +18,7 @@ enum NoteService {
         let preview: String?
         let charCount: Int?
         let showId: String?
+        let showIds: [String]?
         let likeCount: Int?
         let publishedAt: String
         let updatedAt: String?
@@ -32,7 +33,11 @@ enum NoteService {
         let kind: String
         let title: String
         let showId: String?
+        let showIds: [String]?
         let markdown: String
+
+        /// 付けた公演 (古い順)。`showIds` を返さない頃の API なら `showId` の 1 つ。
+        var shows: [String] { NoteService.shows(showIds, showId) }
     }
 
     /// 下書きの一覧の 1 行。
@@ -43,6 +48,7 @@ enum NoteService {
         let title: String
         let head: String
         let showId: String?
+        let showIds: [String]?
         let updatedAt: String
     }
 
@@ -54,6 +60,14 @@ enum NoteService {
         let title: String
         let markdown: String
         let showId: String?
+        let showIds: [String]?
+
+        var shows: [String] { NoteService.shows(showIds, showId) }
+    }
+
+    /// 付けた公演。`showIds` が正、無ければ `showId` の 1 つ。
+    nonisolated static func shows(_ ids: [String]?, _ first: String?) -> [String] {
+        ids ?? first.map { [$0] } ?? []
     }
 
     /// 送る中身。
@@ -61,7 +75,8 @@ enum NoteService {
         var kind: String
         var title: String
         var markdown: String
-        var showId: String?
+        /// 参戦レポの公演 (古い順。同じライブの DAY1・DAY2 など)。
+        var showIds: [String] = []
         /// 書き直しの元のノート (新しく書くなら nil)。
         var noteId: String?
     }
@@ -121,8 +136,8 @@ enum NoteService {
         #endif
         struct R: Decodable { let draft: Ref?; let id: String? }
         struct Ref: Decodable { let id: String }
-        var body: [String: Any] = ["kind": p.kind, "title": p.title, "markdown": p.markdown]
-        if let s = p.showId { body["showId"] = s }
+        var body: [String: Any] = ["kind": p.kind, "title": p.title, "markdown": p.markdown, "showIds": p.showIds]
+        if let s = p.showIds.first { body["showId"] = s }
         if let n = p.noteId { body["noteId"] = n }
         let data = try await send(draftId == nil ? "POST" : "PUT",
                                   draftId.map { "/me/note-drafts/\($0)" } ?? "/me/note-drafts", json: body)
@@ -139,8 +154,8 @@ enum NoteService {
     /// 公開する (`noteId` があれば書き直し)。公開したノートの id を返す。
     static func publish(_ p: Payload, draftId: String?) async throws -> String {
         struct R: Decodable { let note: Full? }
-        var body: [String: Any] = ["kind": p.kind, "title": p.title, "markdown": p.markdown]
-        body["showId"] = p.showId ?? NSNull()
+        var body: [String: Any] = ["kind": p.kind, "title": p.title, "markdown": p.markdown, "showIds": p.showIds]
+        body["showId"] = p.showIds.first ?? NSNull()
         if let draftId { body["draftId"] = draftId }
         let data = try await send(p.noteId == nil ? "POST" : "PUT",
                                   p.noteId.map { "/notes/\($0)" } ?? "/notes", json: body)

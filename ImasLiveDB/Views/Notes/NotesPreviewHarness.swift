@@ -35,7 +35,7 @@ struct NotesPreviewHarness: View {
 
     static func item(_ id: String, _ kind: String, _ title: String, _ preview: String, _ name: String,
                      _ handle: String?, _ date: String) -> NoteService.Item {
-        NoteService.Item(id: id, kind: kind, title: title, preview: preview, charCount: 1200, showId: nil,
+        NoteService.Item(id: id, kind: kind, title: title, preview: preview, charCount: 1200, showId: nil, showIds: nil,
                          likeCount: 3, publishedAt: date, updatedAt: nil,
                          author: .init(name: name, handle: handle), status: "published")
     }
