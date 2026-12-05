@@ -163,6 +163,42 @@ describe("ノート", () => {
     expect((await callJson("GET", "/me/note-drafts", { headers: await bearer(A) })).body.drafts).toEqual([]);
   });
 
+  it("参戦レポは同じライブの複数公演を付けられ、どの公演からも逆引きできる", async () => {
+    const res = await publish(A, { ...REPORT, showId: undefined, showIds: ["show_ml_2026_d1", "show_ml_2026_d2", "show_ml_2026_d1"] });
+    expect(res.status).toBe(201);
+    const note = res.body.note;
+    // 重なりは落とし、古いアプリ向けの showId は先頭。
+    expect(note).toMatchObject({ showId: "show_ml_2026_d1", showIds: ["show_ml_2026_d1", "show_ml_2026_d2"] });
+    expect((await callJson("GET", fresh("/notes/refs/show/show_ml_2026_d1"))).body.notes).toHaveLength(1);
+    expect((await callJson("GET", fresh("/notes/refs/show/show_ml_2026_d2"))).body.notes).toHaveLength(1);
+
+    // 公演を 1 つしか知らない古いアプリが先頭の公演のまま書き直しても、残りは消えない。
+    const old = await callJson("PUT", `/notes/${note.id}`, { headers: await bearer(A), body: { ...REPORT, showId: "show_ml_2026_d1" } });
+    expect(old.body.note.showIds).toEqual(["show_ml_2026_d1", "show_ml_2026_d2"]);
+    // 古いアプリで別の公演に替えた・外したときはそのとおりに。
+    const moved = await callJson("PUT", `/notes/${note.id}`, { headers: await bearer(A), body: { ...REPORT, showId: "show_ml_2026_d2" } });
+    expect(moved.body.note.showIds).toEqual(["show_ml_2026_d2"]);
+    const cleared = await callJson("PUT", `/notes/${note.id}`, { headers: await bearer(A), body: { ...REPORT, kind: "free", showId: null } });
+    expect(cleared.body.note).toMatchObject({ showId: null, showIds: [] });
+    expect((await callJson("GET", fresh("/notes/refs/show/show_ml_2026_d1"))).body.notes).toHaveLength(0);
+
+    const tooMany = await publish(A, { ...REPORT, showIds: Array.from({ length: 9 }, (_, i) => `show_${i}`) });
+    expect(tooMany.status).toBe(400);
+    expect((await publish(A, { ...REPORT, showIds: "show_ml_2026_d1" })).status).toBe(400);
+  });
+
+  it("下書きにも複数公演が残る (古いアプリの 1 公演も読める)", async () => {
+    const created = await callJson("POST", "/me/note-drafts", {
+      headers: await bearer(A),
+      body: { kind: "report", title: "両日", markdown: "", showIds: ["show_ml_2026_d1", "show_ml_2026_d2"] },
+    });
+    const got = await callJson("GET", `/me/note-drafts/${created.body.id}`, { headers: await bearer(A) });
+    expect(got.body.draft).toMatchObject({ showId: "show_ml_2026_d1", showIds: ["show_ml_2026_d1", "show_ml_2026_d2"] });
+    const legacy = await callJson("POST", "/me/note-drafts", { headers: await bearer(A), body: { kind: "report", title: "1日", markdown: "", showId: "show_ml_2026_d2" } });
+    const list = await callJson("GET", "/me/note-drafts", { headers: await bearer(A) });
+    expect(list.body.drafts.find((d: { id: string }) => d.id === legacy.body.id).showIds).toEqual(["show_ml_2026_d2"]);
+  });
+
   it("注目は直近のものをいいねの多い順、種類で絞れる", async () => {
     const first = (await publish(A)).body.note.id;
     const second = (await publish(B, { kind: "free", title: "考察", markdown: "本文" })).body.note.id;
@@ -202,10 +238,12 @@ describe("ノート", () => {
     expect(html).toContain("<p>曲が特に。</p>");
     expect(html).toContain('<img src="https://pbs.twimg.com/media/x.jpg"');
     expect(res.body.note.show).toMatchObject({ title: "DAY2", date: "2026-11-29", songCount: 5 });
+    expect(res.body.note.shows).toEqual([expect.objectContaining({ id: "show_ml_2026_d2", title: "DAY2" })]);
     expect(res.body.note.markdown).toBeUndefined();
 
     const list = await callJson("GET", fresh("/notes?sort=latest&with=show"));
     expect(list.body.notes[0].show).toMatchObject({ eventName: "定期公演" });
+    expect(list.body.notes[0].shows).toHaveLength(1);
   });
 });
 
