@@ -1,0 +1,92 @@
+import SwiftUI
+
+// =============================================================================
+// Pデスク (プロデュースタブ) の部品
+//
+// 日ごとの見出し (`ImasDeskDayHeader`) の下に、面 1 枚 (`ImasCardList`) で行 (`ImasDeskRow`) を
+// 新しい順に並べる。行は 頭 (40) + 種類の行 (短い色の棒 + 11pt 灰) + 題 (15pt 太字) + 詳細 (13pt 灰)。
+// 色は種類の行の棒と頭の記号だけに出す (地は敷かない)。光・ぼかし・グラデーションは無し。
+// =============================================================================
+
+/// Pデスクの 1 行。押すと `action` (行き先は呼び手が決める)。
+struct ImasDeskRow<Leading: View>: View {
+    let kicker: String
+    /// 種類の行の棒の色 (ブランド・実体の色)。無ければ墨。
+    var accentHex: String?
+    let title: String
+    var detail: String?
+    /// 上に区切り線を引くか (面の中の 2 行目から)。
+    var showsDivider: Bool = false
+    let action: () -> Void
+    @ViewBuilder let leading: () -> Leading
+
+    static var leadingSize: CGFloat { 40 }
+
+    var body: some View {
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: 0) {
+                if showsDivider { ImasRowDivider(inset: DS.Space.rowH + Self.leadingSize + 12) }
+                HStack(alignment: .top, spacing: 12) {
+                    leading()
+                        .frame(width: Self.leadingSize, height: Self.leadingSize)
+                    VStack(alignment: .leading, spacing: 3) {
+                        HStack(spacing: 6) {
+                            Rectangle()
+                                .fill(accentHex.map { Color(hexString: $0, default: DS.ink) } ?? DS.ink)
+                                .frame(width: 3, height: 10)
+                                .accessibilityHidden(true)
+                            Text(kicker).imasText(.meta, color: DS.ink2).lineLimit(1)
+                        }
+                        Text(title)
+                            .font(.imasScaled(15, weight: .bold))
+                            .foregroundStyle(DS.ink)
+                            .lineLimit(3)
+                            .multilineTextAlignment(.leading)
+                        if let detail, !detail.isEmpty {
+                            Text(detail).imasText(.rowSubtitle).lineLimit(2).multilineTextAlignment(.leading)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .padding(.horizontal, DS.Space.rowH)
+                .padding(.vertical, 12)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.imasRow)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// 公式ニュースの札 (墨の四角に NEWS)。
+struct ImasNewsPlate: View {
+    var size: CGFloat = 40
+
+    var body: some View {
+        Text("NEWS")
+            .font(.imasScaled(10, weight: .bold))
+            .tracking(0.4)
+            .foregroundStyle(DS.bg)
+            .frame(width: size, height: size)
+            .background(DS.ink, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .accessibilityHidden(true)
+    }
+}
+
+/// 日ごとの見出し (`今日 12/3` / `12月1日 (月)`)。
+struct ImasDeskDayHeader: View {
+    let title: String
+    let sub: String
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text(title).font(.imasHeading(18, weight: .bold)).foregroundStyle(DS.ink)
+            Text(sub).imasText(.meta, color: DS.ink2)
+        }
+        .padding(.horizontal, 4)
+        .padding(.top, 6)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
+}

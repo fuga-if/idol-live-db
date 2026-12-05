@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// みんなの投票の push 遷移先。すべて値ベース push にして、親 (ProduceTabView) の
+/// みんなの投票の push 遷移先。すべて値ベース push にして、親 (PDeskView) の
 /// 単一 NavigationStack 上で「一覧→詳細」を一貫した順序で積む (destination クロージャ式と
 /// 混在させない。混在すると詳細の上に一覧が二重表示される)。
 enum PollRoute: Hashable {
@@ -35,7 +35,7 @@ struct PollListView: View {
     private var currentPolls: [Poll] { vm.polls(active: segmentIndex == 0) }
 
     var body: some View {
-        // 親 (ProduceTabView) の NavigationStack 内に push される前提。
+        // 親 (PDeskView) の NavigationStack 内に push される前提。
         // 自前 NavigationStack を持つとネストして、詳細 push 時に空画面がフラッシュするため持たない。
         VStack(spacing: 0) {
                 ImasTabs(labels: ["開催中", "終了"], selection: $segmentIndex)
@@ -80,7 +80,7 @@ struct PollListView: View {
                     }
                 }
             }
-            // PollRoute の遷移先は親 (ProduceTabView) の1スタックに登録済み。
+            // PollRoute の遷移先は親 (PDeskView) の1スタックに登録済み。
             // ここ (push される側) で navigationDestination を宣言すると親スタックに
             // 登録されず詳細へ飛べなくなるため宣言しない。
             .sheet(isPresented: $showCreateSheet) {

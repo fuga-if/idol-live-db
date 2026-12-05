@@ -323,7 +323,7 @@ struct DestinationScreen: View {
         case .events: EventListView().bottomBarsInset()
         case .songs: SongListView().bottomBarsInset()
         case .idols: IdolListView().bottomBarsInset()
-        case .produce: ProduceTabView().bottomBarsInset()
+        case .produce: PDeskView().bottomBarsInset()
         // StatsView は自前の NavigationStack を持つ (プロデュースから push しても同じ)。
         case .stats: StatsView(isTabRoot: true).bottomBarsInset()
         // タブのルートは左上に自分のアイコン・左端から払うと横メニュー (sideMenuRoot)。

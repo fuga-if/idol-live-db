@@ -302,6 +302,13 @@ ImasSection("ライブ歌唱曲", count: "42曲", action: .seeAll { ... }, foote
 
 ---
 
+### 5.16 `ImasDeskRow` / `ImasDeskDayHeader` / `ImasNewsPlate` Pデスク
+- **構成** 日ごとの見出し `ImasDeskDayHeader` (`今日 12/5` / `12月1日 (月)`) の下に、面 1 枚 (`ImasCardList`) で行を新しい順に並べる。
+  行は 頭 (40: `ImasNewsPlate`・`ImasAvatar`・`ImasArtwork`・`ImasMeAvatar`・`ImasIconTile`) + 種類の行 (幅 3・高さ 10 の色の棒 + 12pt 灰) + 題 (15pt 太字・3 行まで) + 詳細 (13pt 灰・2 行まで)。
+- **色** 種類の行の棒と頭の記号だけ (ブランド・実体の色、無ければ墨)。地は敷かない。光・ぼかし・グラデーションは無し。
+- **`ImasNewsPlate`** 公式ニュースの札。墨の角丸の四角に紙の色で `NEWS`。
+- **何をどの順に出すか** コア (`p_desk.rs`)。画面は返った行を描くだけ。
+
 ## 6. カード・格子・タイル
 
 ### 6.1 `ImasCard`

@@ -46,7 +46,7 @@ struct TabBarSettingsView: View {
     var body: some View {
         List {
             ImasListSection("タブバー", count: "\(tabs.count) / \(maxCount)",
-                            footer: "プロデュースは外せません (設定と、タブから外した画面の入口があるため)。外した画面はプロデュースの「そのほか」から開けます。") {
+                            footer: "Pデスクは外せません (タブから外した画面の入口があるため)。外した画面は Pデスクの「そのほか」から開けます。") {
                 ForEach(tabs, id: \.self) { key in
                     if let item = item(key) {
                         ImasRow(title: item.label,

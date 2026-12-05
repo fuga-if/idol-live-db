@@ -11,6 +11,8 @@ enum NoteService {
         struct Author: Decodable, Hashable, Sendable {
             let name: String
             let handle: String?
+            /// プロフィール画像 (無ければ頭文字の判子)。
+            let avatarUrl: String?
         }
         let id: String
         let kind: String
@@ -94,6 +96,22 @@ enum NoteService {
         #endif
         struct R: Decodable { let notes: [Item] }
         let r: R = try await decode(send("GET", "/notes", query: [URLQueryItem(name: "sort", value: "latest")], authorized: false))
+        return r.notes
+    }
+
+    /// フォロー中の書き手のノート (新しい順。Pデスク)。
+    static func following(limit: Int = 20) async throws -> [Item] {
+        struct R: Decodable { let notes: [Item] }
+        let r: R = try await decode(send("GET", "/me/following-notes", query: [URLQueryItem(name: "limit", value: String(limit))]))
+        return r.notes
+    }
+
+    /// 人気のノート (Pデスクで、誰もフォローしていないときに少し出す)。
+    static func popular(limit: Int = 5) async throws -> [Item] {
+        struct R: Decodable { let notes: [Item] }
+        let r: R = try await decode(send("GET", "/notes", query: [
+            URLQueryItem(name: "sort", value: "popular"), URLQueryItem(name: "limit", value: String(limit)),
+        ], authorized: false))
         return r.notes
     }
 
