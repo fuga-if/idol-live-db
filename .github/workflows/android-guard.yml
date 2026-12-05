@@ -93,7 +93,7 @@ jobs:
 
       # (調査用・このブランチだけ) release の dex を書き出して、ゲーム一覧の行が参照するクラスを確かめる。
       - name: Dump release dex (investigation)
-        if: github.event_name == 'workflow_dispatch'
+        if: github.head_ref == 'investigate/android-gameshub-crash'
         run: |
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           APK=$(ls ImasLiveDB-Android/app/build/outputs/apk/release/*.apk | head -1)
@@ -107,7 +107,7 @@ jobs:
           cp ../ImasLiveDB-Android/app/build/outputs/mapping/release/mapping.txt . || true
           ls -la
       - name: Upload release dex dump (investigation)
-        if: github.event_name == 'workflow_dispatch'
+        if: github.head_ref == 'investigate/android-gameshub-crash'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: release-dex
