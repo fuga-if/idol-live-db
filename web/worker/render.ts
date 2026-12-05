@@ -11,8 +11,11 @@
 //   - いいねと共有は画面の下に浮かせ、読みながら押せる
 
 export type ShowSummary = {
+  id?: string;
   title: string;
   eventName: string | null;
+  /** 公演名の「DAY1」(無ければ null。古い札には無い)。 */
+  day?: string | null;
   date: string | null;
   venue: string | null;
   color: string | null;
@@ -28,11 +31,15 @@ export type NoteItem = {
   preview: string | null;
   charCount: number;
   showId: string | null;
+  /** 付けた公演 (古い順)。同じライブの DAY1・DAY2 などを 1 本に書ける。 */
+  showIds?: string[];
   likeCount: number;
   publishedAt: string;
   updatedAt: string;
   author: { name: string; publicId: string | null; handle?: string | null; avatarUrl?: string | null };
   show?: ShowSummary | null;
+  /** 付けた公演の札 (古い順)。古い API は show だけ。 */
+  shows?: ShowSummary[] | null;
   cover?: Cover | null;
 };
 
@@ -153,6 +160,23 @@ function showName(show: ShowSummary): string {
   return [show.eventName, show.title].filter(Boolean).join(" ");
 }
 
+/** 付けた公演 (古い順)。 */
+function attached(n: NoteItem): ShowSummary[] {
+  return n.shows?.length ? n.shows : n.show ? [n.show] : [];
+}
+
+/**
+ * 付けた公演の 1 行の呼び名。1 公演ならその公演、同じライブの公演はライブ名 + 「DAY1・DAY2」
+ * (DAY が揃わなければ「2 公演」。アプリと年の振り返りと同じ言い方。規則の本体は imas-core の shows_group_title)。
+ */
+function showsName(shows: ShowSummary[]): string {
+  if (shows.length <= 1) return shows[0] ? showName(shows[0]) : "";
+  const event = shows[0]!.eventName;
+  if (!event || shows.some((s) => s.eventName !== event)) return shows.map(showName).join(" / ");
+  const days = shows.map((s) => s.day).filter((d): d is string => Boolean(d));
+  return `${event} ${days.length === shows.length && new Set(days).size === days.length ? days.join("・") : `${shows.length} 公演`}`;
+}
+
 /** 「3分前」「2日前」。1 週間を越えたら日付。 */
 export function relTime(at: string, now = new Date()): string {
   const t = Date.parse(`${at.replace(" ", "T")}Z`);
@@ -189,10 +213,12 @@ function safeImg(u: string | null): string | null {
 function coverArt(n: NoteItem, size: "list" | "hero"): string {
   const c = n.cover;
   const tiles = (c?.tiles ?? []).slice(0, 6);
-  const themeKey = n.show?.themeKey ?? c?.themeKey ?? null;
-  const sd = n.show ? stubDate(n.show.date) : null;
-  const band = n.show
-    ? `<span class="note-cover__band"><span class="penlight" aria-hidden="true"></span>${sd ? `<span class="num">${esc(sd.short)}</span><span class="note-cover__wd">${sd.bottom}</span>` : ""}<span class="note-cover__show">${esc(showName(n.show))}</span></span>`
+  const shows = attached(n);
+  const first = shows[0];
+  const themeKey = first?.themeKey ?? c?.themeKey ?? null;
+  const sd = first ? stubDate(first.date) : null;
+  const band = first
+    ? `<span class="note-cover__band"><span class="penlight" aria-hidden="true"></span>${sd ? `<span class="num">${esc(sd.short)}</span><span class="note-cover__wd">${sd.bottom}</span>` : ""}<span class="note-cover__show">${esc(showsName(shows))}</span></span>`
     : "";
   if (tiles.length === 0) {
     return `<span class="note-cover note-cover--${size} note-cover--type"${themeAttr(themeKey)} aria-hidden="true"><span class="note-cover__word">${esc(KIND_LABEL[n.kind] ?? "ノート")}</span>${band}</span>`;
@@ -219,7 +245,7 @@ function quietMeta(n: NoteItem): string {
 
 /** 記事の終わりのタグ。札にせず、小さな文字の # の並び。 */
 function quietTags(n: NoteItem): string {
-  const words = [KIND_LABEL[n.kind] ?? "ノート", n.cover?.brand, n.show?.title].filter((w): w is string => Boolean(w));
+  const words = [KIND_LABEL[n.kind] ?? "ノート", n.cover?.brand, ...attached(n).map((s) => s.title)].filter((w): w is string => Boolean(w));
   return `<p class="note-hashtags">${words.map((w) => `<span>#${esc(w)}</span>`).join("")}</p>`;
 }
 
@@ -313,9 +339,7 @@ export function resolveRefs(html: string, links: Record<string, string>): string
 
 export function notePage(r: RenderedNote, siteOrigin: string, now = new Date(), links: Record<string, string> = {}): Page {
   const n = r.note;
-  const show = n.show;
-  const sd = show ? stubDate(show.date) : null;
-  const showHref = show ? safePath(show.path) : null;
+  const shows = attached(n);
   const wp = writerPath(n.author.publicId, n.author.handle);
 
   const author = `${avatar(n.author.name, n.author.avatarUrl, "md")}<span class="note-byline__text"><span class="note-byline__name">${esc(
@@ -324,15 +348,24 @@ export function notePage(r: RenderedNote, siteOrigin: string, now = new Date(), 
   const by = wp ? `<a class="note-byline" href="${esc(wp)}">${author}</a>` : `<div class="note-byline">${author}</div>`;
 
   // 公演の記録から書いたノートは、本文の前にその公演への静かな 1 枚 (押すと公演ページ)。
-  const ticket =
-    show && showHref
-      ? `<a class="note-showref" href="${esc(showHref)}"><span class="note-showref__label">この公演のレポ</span><span class="note-showref__title">${esc(
-          showName(show)
-        )}</span><span class="note-showref__meta">${[sd ? `${sd.short} (${sd.bottom})` : "", show.venue ?? "", show.songCount ? `全${show.songCount}曲` : ""]
-          .filter(Boolean)
-          .map(esc)
-          .join(" · ")}</span></a>`
-      : "";
+  // 同じライブの DAY1・DAY2 をまとめたレポは公演ごとに 1 枚ずつ重ね、ラベルは最初の 1 枚にだけ。
+  const tickets = shows.flatMap((show, i) => {
+    const href = safePath(show.path);
+    if (!href) return [];
+    const sd = stubDate(show.date);
+    const label = i === 0 ? `<span class="note-showref__label">${shows.length > 1 ? `${shows.length} 公演のレポ` : "この公演のレポ"}</span>` : "";
+    return [
+      `<a class="note-showref" href="${esc(href)}">${label}<span class="note-showref__title">${esc(showName(show))}</span><span class="note-showref__meta">${[
+        sd ? `${sd.short} (${sd.bottom})` : "",
+        show.venue ?? "",
+        show.songCount ? `全${show.songCount}曲` : "",
+      ]
+        .filter(Boolean)
+        .map(esc)
+        .join(" · ")}</span></a>`,
+    ];
+  });
+  const ticket = tickets.length > 1 ? `<div class="note-showrefs">${tickets.join("")}</div>` : (tickets[0] ?? "");
 
   const { html, toc } = withToc(resolveRefs(r.html, links));
   const url = `${siteOrigin}/notes/${n.id}/`;
@@ -364,7 +397,7 @@ export function notePage(r: RenderedNote, siteOrigin: string, now = new Date(), 
       },
     },
     main,
-    theme: theme(show?.themeKey ?? n.cover?.themeKey),
+    theme: theme(shows[0]?.themeKey ?? n.cover?.themeKey),
   };
 }
 

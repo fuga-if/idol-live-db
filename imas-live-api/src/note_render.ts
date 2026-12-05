@@ -33,6 +33,8 @@ export type Card = {
   singer?: string | null;
   appleMusicId?: string | null;
   eventName?: string;
+  /** 公演の「DAY1」(無ければ null)。 */
+  day?: string | null;
   date?: string;
   venue?: string | null;
   setlist?: CardSetlistRow[];

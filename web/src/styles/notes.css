@@ -976,7 +976,11 @@ body[data-page="notes"] .note-song__play[aria-expanded="true"] {
   background: var(--ds-surface2);
 }
 
-/* 公演への 1 枚。 */
+/* 公演への 1 枚 (同じライブの複数公演のレポは重ねる)。 */
+.note-showrefs {
+  display: grid;
+  gap: var(--sp2);
+}
 .note-showref {
   display: grid;
   gap: 4px;

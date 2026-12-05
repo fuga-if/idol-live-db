@@ -125,6 +125,8 @@ pub fn card_documents(snap: &Snapshot) -> Vec<(String, Value)> {
                 "id": show.id,
                 "title": show.name,
                 "eventName": event.name,
+                // 「DAY1」(無ければ null)。同じライブの公演をまとめたノートの見出し (「ライブ名 DAY1・DAY2」) に使う。
+                "day": crate::domain::show_naming::day_token(&show.name),
                 "date": show.date,
                 "venue": show.venue,
                 "brand": brand_name,

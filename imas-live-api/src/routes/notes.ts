@@ -557,7 +557,7 @@ function showSummaries(showIds: string[], cards: Map<string, Card>) {
 /** 一覧の見出しに使う公演の札の要約 (セトリは含めない)。 */
 function showSummary(id: string, card: Card | undefined) {
   if (!card) return null;
-  return { id, title: card.title, eventName: card.eventName ?? null, date: card.date ?? null, venue: card.venue ?? null, color: card.color ?? null, themeKey: card.themeKey ?? null, path: card.path, songCount: card.setlist?.length ?? 0 };
+  return { id, title: card.title, eventName: card.eventName ?? null, day: card.day ?? null, date: card.date ?? null, venue: card.venue ?? null, color: card.color ?? null, themeKey: card.themeKey ?? null, path: card.path, songCount: card.setlist?.length ?? 0 };
 }
 
 export type CoverTile = { kind: "song" | "idol" | "unit"; title: string; artworkUrl: string | null; themeKey: string | null };
