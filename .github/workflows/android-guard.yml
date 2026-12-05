@@ -91,6 +91,32 @@ jobs:
         working-directory: ImasLiveDB-Android
         run: ./gradlew --no-daemon assembleRelease
 
+      # (調査用・このブランチだけ) release の dex を書き出して、ゲーム一覧の行が参照するクラスを確かめる。
+      - name: Dump release dex (investigation)
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          APK=$(ls ImasLiveDB-Android/app/build/outputs/apk/release/*.apk | head -1)
+          mkdir -p dexinv && cd dexinv
+          unzip -q -o "../$APK" 'classes*.dex'
+          for d in classes*.dex; do "$BT/dexdump" -d "$d" > "$d.txt" || true; done
+          awk '/^Class #/{keep=0} /Class descriptor.*(GamesHubScreen|ImasRowTrailing|SortMakerSession|SortMakerStore)/{keep=1; print hdr} /^Class #/{hdr=$0} keep{print}' classes*.dex.txt > gameshub.dump.txt
+          wc -l gameshub.dump.txt
+          grep -h "Class descriptor" classes*.dex.txt | sed "s/.*'\(.*\)'.*/\1/" | sort -u > defined.txt
+          wc -l defined.txt
+          cp ../ImasLiveDB-Android/app/build/outputs/mapping/release/mapping.txt . || true
+          ls -la
+      - name: Upload release dex dump (investigation)
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: release-dex
+          path: |
+            dexinv/gameshub.dump.txt
+            dexinv/defined.txt
+            dexinv/mapping.txt
+          retention-days: 3
+
       # Robolectric はテストの最中に android-all の jar を Maven Central から落とし、
       # ~/.m2/repository に置く。Gradle の依存ではないので setup-gradle の cache に
       # 入らず、取りに行くのに失敗するとテストが classMethod FAILED でまとめて落ちる
