@@ -309,7 +309,7 @@ enum class TopLevelTab(val route: String, val label: String) {
     Events("tab_events", "ライブ"),
     Songs("tab_songs", "楽曲"),
     Idols("tab_idols", "アイドル"),
-    Produce("tab_produce", "プロデュース");
+    Produce("tab_produce", "Pデスク");
 
     /** タブとしての行き先 (並びと文言はコアの `appNavigationSections` が持つ)。 */
     val destination: AppDestination

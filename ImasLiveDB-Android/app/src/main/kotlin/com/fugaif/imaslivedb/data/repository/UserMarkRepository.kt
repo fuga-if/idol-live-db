@@ -348,6 +348,9 @@ class UserMarkRepository(
     /** お気に入りのライブ (イベント)。P履歴書の「思い出の公演」の既定に使う。 */
     suspend fun favoriteEventIds(): Set<String> = dao.idsFor(UserMark.EVENT, UserMark.FAVORITE).toSet()
 
+    /** 参加 (予定を含む) の印を付けたライブ (公演ごとでなくライブ全体に付けたもの)。 */
+    suspend fun attendedEventIds(): Set<String> = dao.idsFor(UserMark.EVENT, UserMark.ATTENDED).toSet()
+
     suspend fun ownedSongIds(): Set<String> = dao.idsFor(UserMark.SONG, UserMark.OWNED).toSet()
 
     private suspend fun fetchIdols(ids: List<String>): List<Idol> {

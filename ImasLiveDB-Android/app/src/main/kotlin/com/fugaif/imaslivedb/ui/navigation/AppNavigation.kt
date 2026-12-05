@@ -110,7 +110,9 @@ import com.fugaif.imaslivedb.ui.playlists.PlaylistDetailScreen
 import com.fugaif.imaslivedb.ui.playlists.PlaylistsScreen
 import com.fugaif.imaslivedb.ui.mastery.MasteryScreen
 import com.fugaif.imaslivedb.ui.produce.CollectedSongsScreen
-import com.fugaif.imaslivedb.ui.produce.ProduceScreen
+import com.fugaif.imaslivedb.ui.produce.PDeskNavigation
+import com.fugaif.imaslivedb.ui.produce.PDeskScreen
+import com.fugaif.imaslivedb.ui.filtered.SongFilterKind
 import com.fugaif.imaslivedb.ui.produce.RecentsStore
 import com.fugaif.imaslivedb.ui.timeline.BrandTimelineScreen
 import com.fugaif.imaslivedb.ui.schedule.CalendarScreen
@@ -595,35 +597,19 @@ private fun NavGraphBuilder.producerCardRoutes(navController: NavHostController)
 
 internal fun NavGraphBuilder.produceNavGraph(navController: NavHostController) {
     composable(NavRoutes.Produce.route) {
-        ProduceScreen(
-            onNavigateToStats = { navController.navigate(NavRoutes.Stats.route) },
-            onNavigateToSettings = { navController.navigate(NavRoutes.Settings.route) },
-            onNavigateToPolls = { navController.navigate(NavRoutes.Polls.route) },
-            onNavigateToPollDetail = { navController.navigate(NavRoutes.PollDetail.createRoute(it)) },
-            onNavigateToIdol = { navController.navigate(NavRoutes.IdolDetail.createRoute(it)) },
-            onNavigateToSong = { navController.navigate(NavRoutes.SongDetail.createRoute(it)) },
-            onNavigateToEvent = { navController.navigate(NavRoutes.EventDetail.createRoute(it)) },
-            onNavigateToFavorites = { navController.navigate(NavRoutes.Favorites.route) },
-            onNavigateToAttendedEvents = { navController.navigate(NavRoutes.AttendedEvents.route) },
-            onNavigateToCollectedSongs = { navController.navigate(ROUTE_COLLECTED_SONGS) },
-            onNavigateToMastery = { navController.navigate(NavRoutes.Mastery.route) },
-            onNavigateToLedger = { navController.navigate(NavRoutes.Ledger.route) },
-            onNavigateToCardCase = { navController.navigate(NavRoutes.CardCase.route) },
-            // ブランド未指定は "all"。年表側が先頭ブランドを選ぶ (ルート引数は必須なので番人役の値)。
-            onNavigateToTimeline = {
-                navController.navigate(NavRoutes.BrandTimeline.createRoute(it ?: ALL_BRANDS))
-            },
-            onNavigateToMyContributions = { navController.navigate(NavRoutes.MyContributions.route) },
-            onNavigateToMyVotes = { navController.navigate(NavRoutes.MyVotes.route) },
-            onNavigateToEditHistory = { navController.navigate(NavRoutes.EditHistory.route) },
-            onNavigateToTagList = { navController.navigate(NavRoutes.TagList.route) },
-            onNavigateToTagActivity = { navController.navigate(NavRoutes.TagActivity.route) },
-            onNavigateToGamesHub = { navController.navigate(NavRoutes.GamesHub.route) },
-            onNavigateToIntroDon = { navController.navigate(NavRoutes.IntroDonHome.route) },
-            onNavigateToSetlistQuizSetup = { navController.navigate(NavRoutes.GamesSetlistQuizSetup.route) },
-            onResumeQuiz = { navController.navigate(NavRoutes.GamesResume.createRoute(it)) },
-            onPredictSetlist = { navController.navigate(NavRoutes.Setlist.createRoute(it, predict = true)) },
-            onNavigateToPlaylists = { navController.navigate(NavRoutes.Playlists.route) }
+        PDeskScreen(
+            nav = PDeskNavigation(
+                onShow = { navController.navigate(NavRoutes.Setlist.createRoute(it)) },
+                onEvent = { navController.navigate(NavRoutes.EventDetail.createRoute(it)) },
+                onIdol = { navController.navigate(NavRoutes.IdolDetail.createRoute(it)) },
+                onSong = { navController.navigate(NavRoutes.SongDetail.createRoute(it)) },
+                onSongs = { title, ids ->
+                    navController.navigate(NavRoutes.FilteredSongs.createRoute(SongFilterKind.IDS, "$title|${ids.joinToString(",")}"))
+                },
+                onPoll = { navController.navigate(NavRoutes.PollDetail.createRoute(it)) },
+                onMyContributions = { navController.navigate(NavRoutes.MyContributions.route) },
+                onPredictSetlist = { navController.navigate(NavRoutes.Setlist.createRoute(it, predict = true)) }
+            )
         )
     }
     composable(ROUTE_HUB_RECORDS) {
