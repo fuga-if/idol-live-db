@@ -23,8 +23,12 @@ struct PDeskView: View {
             ImasPage {
                 feedSection
             }
+            // 種類の切り替えとブランドの行は、流しても上に残す (紙の地に下端の細い罫線。ぼかしやガラスは敷かない)。
+            .safeAreaInset(edge: .top, spacing: 0) { pinnedHeader }
             .sideMenuRoot()
             .navigationTitle("Pデスク")
+            // 頭を固定したので大きい題は畳む (大きい題と固定の帯が並ぶと題が出なくなる)。
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     Button {
@@ -76,14 +80,25 @@ struct PDeskView: View {
         }
     }
 
-    // MARK: - フィード
+    // MARK: - 固定の頭 (種類の切り替え・ブランド)
 
-    private var feedSection: some View {
-        VStack(alignment: .leading, spacing: DS.Space.gap) {
+    private var pinnedHeader: some View {
+        VStack(alignment: .leading, spacing: DS.Space.gapTight) {
             ImasTabs(options: pDeskFilterOptions().map(\.filter), selection: $model.filter) { f in
                 pDeskFilterOptions().first { $0.filter == f }?.label ?? ""
             }
             brandMenu
+        }
+        .padding(.horizontal, DS.Space.screen)
+        .padding(.bottom, DS.Space.gapTight)
+        .background(DS.bg)
+        .overlay(alignment: .bottom) { ImasRowDivider() }
+    }
+
+    // MARK: - フィード
+
+    private var feedSection: some View {
+        VStack(alignment: .leading, spacing: DS.Space.gap) {
             if let desk = model.desk {
                 if desk.days.isEmpty {
                     ImasCard {

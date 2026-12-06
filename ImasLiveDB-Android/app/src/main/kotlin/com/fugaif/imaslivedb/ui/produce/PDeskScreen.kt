@@ -136,6 +136,7 @@ fun PDeskScreen(nav: PDeskNavigation, viewModel: PDeskViewModel = pDeskViewModel
 
     Scaffold(
         topBar = {
+            Column {
             TopAppBar(
                 title = { Text("Pデスク", fontWeight = FontWeight.Bold) },
                 // 左上は自分のアイコン (押すと横メニュー)。
@@ -155,17 +156,27 @@ fun PDeskScreen(nav: PDeskNavigation, viewModel: PDeskViewModel = pDeskViewModel
                     }
                 }
             )
+            // 種類の切り替えとブランドの行は、流しても上に残す (紙の地に下端の細い罫線。iOS と同じ)。
+            Column(Modifier.fillMaxWidth().background(DS.bg)) {
+                Column(
+                    Modifier.padding(horizontal = DS.Space.screen).padding(bottom = 4.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    ImasTabs(
+                        options = filters.map { it.filter },
+                        selection = state.filter,
+                        onSelect = viewModel::select,
+                        label = { f -> filters.firstOrNull { it.filter == f }?.label.orEmpty() }
+                    )
+                    BrandMenu(state = state, onToggle = viewModel::toggleBrand, onSet = viewModel::setBrands)
+                }
+                com.fugaif.imaslivedb.ui.designsystem.ImasRowDivider()
+            }
+            }
         }
     ) { padding ->
         ImasPage(modifier = Modifier.padding(padding)) {
             Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
-                ImasTabs(
-                    options = filters.map { it.filter },
-                    selection = state.filter,
-                    onSelect = viewModel::select,
-                    label = { f -> filters.firstOrNull { it.filter == f }?.label.orEmpty() }
-                )
-                BrandMenu(state = state, onToggle = viewModel::toggleBrand, onSet = viewModel::setBrands)
                 val desk = state.desk
                 if (desk == null) {
                     Box(Modifier.fillMaxWidth().padding(vertical = DS.Space.section), contentAlignment = Alignment.Center) {
