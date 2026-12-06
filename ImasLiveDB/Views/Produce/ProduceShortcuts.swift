@@ -10,9 +10,10 @@ struct CommunityShortcutGroup: View {
 
     var body: some View {
         ImasShortcutGroup("みんな") {
-            NavigationLink {
-                PollListView()
-            } label: {
+            // お題の一覧は値ベース (PollRoute.list) で積む。クロージャで PollListView() を積むと、
+            // 中の値ベースの NavigationLink(value: PollRoute.detail) と混ざって、詳細を開いた
+            // そばから一覧へ戻される。PollRoute の行き先は載せる側のスタックが登録する。
+            NavigationLink(value: PollRoute.list) {
                 ImasShortcutTile(systemImage: "chart.bar.doc.horizontal", label: "お題", seed: seed)
             }
             NavigationLink { NotesView() } label: {
