@@ -41,7 +41,6 @@ import com.fugaif.imaslivedb.ui.designsystem.ImasSideMenu
 import com.fugaif.imaslivedb.ui.designsystem.ImasSideMenuEdgeStrip
 import com.fugaif.imaslivedb.ui.designsystem.ImasFullScreenDialog
 import com.fugaif.imaslivedb.ui.settings.HelpScreen
-import com.fugaif.imaslivedb.ui.produce.CommunityHubScreen
 import com.fugaif.imaslivedb.ui.produce.RecordsHubScreen
 import com.fugaif.imaslivedb.ui.produce.ResearchHubScreen
 import com.fugaif.imaslivedb.ui.settings.SettingsScope
@@ -156,7 +155,6 @@ private const val ROUTE_TIMELINE_ROOT = "brand_timeline_root"
 /** 横メニューの区分から開く一覧の画面 (プロデュースのグラフに積む)。 */
 private const val ROUTE_HUB_RECORDS = "hub_records"
 private const val ROUTE_HUB_RESEARCH = "hub_research"
-private const val ROUTE_HUB_COMMUNITY = "hub_community"
 
 /** 広い画面とみなす幅。iOS の regular size class (iPad 全幅・Mac) に当たる。 */
 private const val WIDE_SCREEN_MIN_DP = 600
@@ -315,7 +313,7 @@ fun AppNavigation() {
         SideMenuController.destination = null
         when (dest) {
             SideMenuDestination.PRODUCER_CARD, SideMenuDestination.PLAY, SideMenuDestination.RECORDS,
-            SideMenuDestination.RESEARCH, SideMenuDestination.COMMUNITY -> {
+            SideMenuDestination.RESEARCH, SideMenuDestination.POLLS -> {
                 current = AppDestination.PRODUCE
                 val nav = navControllers.getValue(AppDestination.PRODUCE)
                 nav.currentBackStackEntryFlow.first()
@@ -324,7 +322,7 @@ fun AppNavigation() {
                     SideMenuDestination.PLAY -> NavRoutes.GamesHub.route
                     SideMenuDestination.RECORDS -> ROUTE_HUB_RECORDS
                     SideMenuDestination.RESEARCH -> ROUTE_HUB_RESEARCH
-                    else -> ROUTE_HUB_COMMUNITY
+                    else -> NavRoutes.Polls.route
                 }
                 nav.navigate(route) { launchSingleTop = true }
             }
@@ -638,15 +636,9 @@ internal fun NavGraphBuilder.produceNavGraph(navController: NavHostController) {
         ResearchHubScreen(
             onBack = navController.backOrNull(),
             onNavigateToStats = { navController.navigate(NavRoutes.Stats.route) },
-            onNavigateToTimeline = { navController.navigate(ROUTE_TIMELINE_ROOT) }
-        )
-    }
-    composable(ROUTE_HUB_COMMUNITY) {
-        CommunityHubScreen(
-            onBack = navController.backOrNull(),
-            onNavigateToPolls = { navController.navigate(NavRoutes.Polls.route) },
-            onNavigateToEditHistory = { navController.navigate(NavRoutes.EditHistory.route) },
+            onNavigateToTimeline = { navController.navigate(ROUTE_TIMELINE_ROOT) },
             onNavigateToTagActivity = { navController.navigate(NavRoutes.TagActivity.route) },
+            onNavigateToEditHistory = { navController.navigate(NavRoutes.EditHistory.route) },
             onNavigateToTagList = { navController.navigate(NavRoutes.TagList.route) }
         )
     }

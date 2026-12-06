@@ -91,38 +91,16 @@ import com.fugaif.imaslivedb.ui.theme.AppPreferences
 import com.fugaif.imaslivedb.ui.designsystem.ImasMeAvatar
 import com.fugaif.imaslivedb.ui.theme.DS
 
-/** 入口の「みんな」(お題・タグ・動き・タグ一覧・Discord)。プロデュースと横メニューの「みんな」で同じもの (iOS `CommunityShortcutGroup`)。 */
+/** 入口の「しらべる」(統計・年表・用語辞典・タグ・動き・タグ一覧)。横メニューの「しらべる」(iOS `ResearchShortcutGroup`)。 */
 @Composable
-internal fun CommunityShortcutGroup(
+internal fun ResearchShortcutGroup(
     pickSeed: String?,
-    onNavigateToPolls: () -> Unit,
-    onNavigateToEditHistory: () -> Unit,
+    onNavigateToStats: () -> Unit,
+    onNavigateToTimeline: () -> Unit,
     onNavigateToTagActivity: () -> Unit,
-    onNavigateToTagList: () -> Unit,
-    isSignedIn: Boolean,
-    isLinkingDiscord: Boolean,
-    onRequestDiscordLink: () -> Unit
+    onNavigateToEditHistory: () -> Unit,
+    onNavigateToTagList: () -> Unit
 ) {
-    ImasShortcutGroup("みんな") {
-        ImasShortcutTile(Icons.Filled.HowToVote, "お題", seed = pickSeed, onClick = onNavigateToPolls)
-        ImasShortcutTile(Icons.Filled.LocalFireDepartment, "タグ", seed = pickSeed, onClick = onNavigateToTagActivity)
-        ImasShortcutTile(Icons.Filled.History, "動き", seed = pickSeed, onClick = onNavigateToEditHistory)
-        // iOS のノートの位置。Android にはノートが無いので、ここからしか行けないタグ一覧を置く。
-        ImasShortcutTile(Icons.Filled.Sell, "タグ一覧", seed = pickSeed, onClick = onNavigateToTagList)
-        // 編集の協力者に Discord のロールを渡す入口。セッションで本人を確かめるので
-        // ログイン中だけ出す (未ログインで押しても 401 になるだけ)。
-        if (isSignedIn) {
-            ImasShortcutTile(
-                Icons.Filled.WorkspacePremium, "Discord",
-                seed = pickSeed, isLoading = isLinkingDiscord, onClick = onRequestDiscordLink
-            )
-        }
-    }
-}
-
-/** 入口の「しらべる」(統計・年表・用語辞典)。プロデュースと横メニューの「しらべる」で同じもの (iOS `ResearchShortcutGroup`)。 */
-@Composable
-internal fun ResearchShortcutGroup(pickSeed: String?, onNavigateToStats: () -> Unit, onNavigateToTimeline: () -> Unit) {
     val articleNavigator = LocalArticleNavigator.current
     ImasShortcutGroup("しらべる") {
         ImasShortcutTile(Icons.Filled.BarChart, "統計", seed = pickSeed, onClick = onNavigateToStats)
@@ -131,6 +109,10 @@ internal fun ResearchShortcutGroup(pickSeed: String?, onNavigateToStats: () -> U
         if (articleNavigator != null) {
             ImasShortcutTile(Icons.AutoMirrored.Outlined.MenuBook, "用語辞典", seed = pickSeed, onClick = { articleNavigator.openGlossary() })
         }
+        ImasShortcutTile(Icons.Filled.LocalFireDepartment, "タグ", seed = pickSeed, onClick = onNavigateToTagActivity)
+        ImasShortcutTile(Icons.Filled.History, "動き", seed = pickSeed, onClick = onNavigateToEditHistory)
+        // iOS のタグの行き先 (TagActivityView) から辿るタグ一覧。Android はここから開く。
+        ImasShortcutTile(Icons.Filled.Sell, "タグ一覧", seed = pickSeed, onClick = onNavigateToTagList)
     }
 }
 

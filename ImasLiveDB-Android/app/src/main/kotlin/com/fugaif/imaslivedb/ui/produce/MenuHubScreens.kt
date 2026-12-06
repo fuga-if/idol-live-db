@@ -20,7 +20,7 @@ import com.fugaif.imaslivedb.ui.designsystem.ImasPage
 import com.fugaif.imaslivedb.ui.settings.BackOrMeButton
 
 // 横メニューの区分から開く一覧の画面 (タブとは別。iOS MenuHubs.swift と対)。
-// 遊ぶ = ゲーム一覧 (GamesHub)、記録 = あなたの記録、しらべる・みんな = 入口の組。中身はプロデュースと同じ部品。
+// 遊ぶ = ゲーム一覧 (GamesHub)、記録 = あなたの記録、しらべる = 入口の組。お題は横メニューから一覧 (Polls) を直に開く。
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -64,41 +64,22 @@ fun RecordsHubScreen(
 }
 
 @Composable
-fun ResearchHubScreen(onBack: (() -> Unit)?, onNavigateToStats: () -> Unit, onNavigateToTimeline: () -> Unit) {
-    HubScaffold("しらべる", onBack) {
-        ResearchShortcutGroup(pickSeed = null, onNavigateToStats = onNavigateToStats, onNavigateToTimeline = onNavigateToTimeline)
-    }
-}
-
-@Composable
-fun CommunityHubScreen(
+fun ResearchHubScreen(
     onBack: (() -> Unit)?,
-    onNavigateToPolls: () -> Unit,
-    onNavigateToEditHistory: () -> Unit,
+    onNavigateToStats: () -> Unit,
+    onNavigateToTimeline: () -> Unit,
     onNavigateToTagActivity: () -> Unit,
-    onNavigateToTagList: () -> Unit,
-    viewModel: ProduceViewModel = viewModel()
+    onNavigateToEditHistory: () -> Unit,
+    onNavigateToTagList: () -> Unit
 ) {
-    val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val auth by AppModule.from(LocalContext.current).authService.state.collectAsState()
-    val uriHandler = LocalUriHandler.current
-    // 発行できた Discord 認可 URL はブラウザへ渡して消す (1 回限りなので開き直さない)。
-    LaunchedEffect(state.discordLinkUrl) {
-        val url = state.discordLinkUrl ?: return@LaunchedEffect
-        viewModel.consumeDiscordLinkUrl()
-        runCatching { uriHandler.openUri(url) }
-    }
-    HubScaffold("みんな", onBack) {
-        CommunityShortcutGroup(
+    HubScaffold("しらべる", onBack) {
+        ResearchShortcutGroup(
             pickSeed = null,
-            onNavigateToPolls = onNavigateToPolls,
-            onNavigateToEditHistory = onNavigateToEditHistory,
+            onNavigateToStats = onNavigateToStats,
+            onNavigateToTimeline = onNavigateToTimeline,
             onNavigateToTagActivity = onNavigateToTagActivity,
-            onNavigateToTagList = onNavigateToTagList,
-            isSignedIn = auth.isSignedIn,
-            isLinkingDiscord = state.isLinkingDiscord,
-            onRequestDiscordLink = viewModel::requestDiscordLink
+            onNavigateToEditHistory = onNavigateToEditHistory,
+            onNavigateToTagList = onNavigateToTagList
         )
     }
-    ImasErrorAlert(message = state.discordErrorMessage, onDismiss = viewModel::clearDiscordError, title = "エラー")
 }
