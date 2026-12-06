@@ -20,6 +20,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Event
+import androidx.compose.material.icons.filled.LiveTv
+import androidx.compose.material.icons.filled.Radio
+import androidx.compose.material.icons.filled.ShoppingBag
+import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.DropdownMenu
@@ -306,6 +311,11 @@ private fun Leading(item: PDeskItem, picks: List<Idol>) {
 }
 
 private fun symbolIcon(symbol: PDeskSymbol): ImageVector = when (symbol) {
+    PDeskSymbol.RADIO -> Icons.Filled.Radio
+    PDeskSymbol.STREAM -> Icons.Filled.LiveTv
+    PDeskSymbol.GAME -> Icons.Filled.SportsEsports
+    PDeskSymbol.GOODS -> Icons.Filled.ShoppingBag
+    PDeskSymbol.CALENDAR -> Icons.Filled.Event
     PDeskSymbol.SETLIST -> Icons.Filled.FormatListNumbered
     PDeskSymbol.LYRICS -> Icons.Filled.FormatQuote
     PDeskSymbol.TICKET -> Icons.Filled.ConfirmationNumber

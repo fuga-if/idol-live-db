@@ -3,6 +3,8 @@
 //   GET /desk?days=14 — {
 //     news:    [{ id, title, brands: ["SIDEM", ...], url, publishedAt }],   公式ニュース (新しい順)
 //     updates: [{ kind: "songs" | "setlist" | "lyrics", subjectId, ids: [...], at }],  アプリに入ったもの
+//     schedule:[{ id, title, kinds: ["RADIO", ...], brands: [...], url, startsAt, endsAt }],
+//              公式スケジュールのうち、昨日から明後日までに始まるもの (始まりの早い順)
 //     videos:  [{ id, title, channel, url, thumbnail, publishedAt }],          公式 YouTube の新着 (新しい順)
 //     polls:   [{ id, title, createdAt, endsAt, totalVotes, subjectType, subjectId, scopeBrandIds }],
 //              受付中のお題 (締切の近い順) を先に、続けてこの期間に締め切ったお題 (新しい順)。合わせて 80 件まで。
@@ -57,7 +59,7 @@ export async function handleDesk(ctx: RouteContext): Promise<Response | null> {
   const since = now - days * 86400_000;
   const sinceSql = new Date(since).toISOString().slice(0, 19).replace("T", " ");
 
-  const [news, updates, lyrics, polls, videos] = await env.DB.batch([
+  const [news, updates, lyrics, polls, videos, schedule] = await env.DB.batch([
     env.DB.prepare(
       `SELECT id, title, brands, url, published_at FROM official_news
         WHERE published_at >= ? AND published_at <= ? ORDER BY published_at DESC LIMIT ${NEWS_MAX}`
@@ -82,6 +84,10 @@ export async function handleDesk(ctx: RouteContext): Promise<Response | null> {
       `SELECT id, title, channel, url, thumbnail, published_at FROM desk_videos
         WHERE published_at >= ? AND published_at <= ? ORDER BY published_at DESC LIMIT 100`
     ).bind(since, now),
+    env.DB.prepare(
+      `SELECT id, title, kinds, brands, url, starts_at, ends_at FROM official_schedule
+        WHERE starts_at >= ? AND starts_at < ? ORDER BY starts_at ASC LIMIT 200`
+    ).bind(now - 1.5 * 86400_000, now + 2.5 * 86400_000),
   ]);
 
   // 歌詞の公開は JST の日ごとに 1 まとまり。
@@ -103,6 +109,15 @@ export async function handleDesk(ctx: RouteContext): Promise<Response | null> {
       brands: r.brands ? r.brands.split(",").filter(Boolean) : [],
       url: r.url,
       publishedAt: Number(r.published_at),
+    })),
+    schedule: ((schedule.results ?? []) as Array<{ id: string; title: string; kinds: string; brands: string; url: string; starts_at: number; ends_at: number }>).map((r) => ({
+      id: r.id,
+      title: r.title,
+      kinds: r.kinds ? r.kinds.split(",").filter(Boolean) : [],
+      brands: r.brands ? r.brands.split(",").filter(Boolean) : [],
+      url: r.url,
+      startsAt: Number(r.starts_at),
+      endsAt: Number(r.ends_at),
     })),
     videos: ((videos.results ?? []) as Array<{ id: string; title: string; channel: string; url: string; thumbnail: string | null; published_at: number }>).map((r) => ({
       id: r.id,

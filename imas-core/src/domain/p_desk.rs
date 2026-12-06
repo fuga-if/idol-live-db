@@ -31,6 +31,7 @@ use crate::domain::user_avatar::user_avatar_monogram;
 pub enum PDeskFilter {
     All,
     News,
+    Video,
     Schedule,
     Notes,
     App,
@@ -46,8 +47,10 @@ pub struct PDeskFilterOption {
 #[derive(uniffi::Enum, Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum PDeskKind {
     News,
-    /// 公式 YouTube の新着 (切り替えでは「ニュース」に入れる)。
+    /// 公式 YouTube の新着。
     Video,
+    /// 公式スケジュール (配信・ラジオ・ゲーム・グッズ・コラボ。今日と明日に始まるもの)。
+    Schedule,
     Live,
     Ticket,
     Birthday,
@@ -66,7 +69,9 @@ pub enum PDeskKind {
 impl PDeskKind {
     fn filter(self) -> PDeskFilter {
         match self {
-            PDeskKind::News | PDeskKind::Video => PDeskFilter::News,
+            PDeskKind::News => PDeskFilter::News,
+            PDeskKind::Video => PDeskFilter::Video,
+            PDeskKind::Schedule => PDeskFilter::Schedule,
             PDeskKind::Live | PDeskKind::Ticket | PDeskKind::Birthday => PDeskFilter::Schedule,
             PDeskKind::Note => PDeskFilter::Notes,
             _ => PDeskFilter::App,
@@ -77,6 +82,11 @@ impl PDeskKind {
 /// 記号 (各 OS が自分の記号に読み替える)。
 #[derive(uniffi::Enum, Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum PDeskSymbol {
+    Radio,
+    Stream,
+    Game,
+    Goods,
+    Calendar,
     Setlist,
     Lyrics,
     Ticket,
@@ -241,6 +251,14 @@ fn item_brands(lookup: &dyn DeskLookup, desk: &DeskResponse, item: &PDeskItem) -
                 .map(|n| n.brands.iter().filter_map(|c| official_news_brand_id(c)).map(String::from).collect())
                 .unwrap_or_default()
         }
+        (PDeskKind::Schedule, _) => {
+            let id = item.id.trim_start_matches("schedule:");
+            desk.schedule
+                .iter()
+                .find(|n| n.id == id)
+                .map(|n| n.brands.iter().filter_map(|c| official_news_brand_id(c)).map(String::from).collect())
+                .unwrap_or_default()
+        }
         (PDeskKind::Poll | PDeskKind::PollResult, PDeskLink::Poll { poll_id }) => {
             let Some(p) = desk.polls.iter().find(|p| &p.id == poll_id) else { return vec![] };
             let mut b = p.scope_brand_ids.clone();
@@ -350,6 +368,7 @@ pub trait DeskLookup {
 #[serde(default)]
 struct DeskResponse {
     news: Vec<NewsJson>,
+    schedule: Vec<ScheduleJson>,
     videos: Vec<VideoJson>,
     updates: Vec<UpdateJson>,
     polls: Vec<PollJson>,
@@ -363,6 +382,62 @@ struct NewsJson {
     brands: Vec<String>,
     url: String,
     published_at: i64,
+}
+
+#[derive(serde::Deserialize, Default)]
+#[serde(default, rename_all = "camelCase")]
+struct ScheduleJson {
+    id: String,
+    title: String,
+    kinds: Vec<String>,
+    brands: Vec<String>,
+    url: String,
+    starts_at: i64,
+    ends_at: i64,
+}
+
+/// 公式スケジュールの小分類の言葉と記号。ライブ・イベント (`EVENT`) はアプリのライブの情報と重なるので出さない (`None`)。
+fn schedule_kind(kinds: &[String]) -> Option<(Vec<&'static str>, PDeskSymbol)> {
+    if kinds.iter().any(|k| k == "EVENT" || k == "LIVE-EVENT") {
+        return None;
+    }
+    let mut labels = Vec::new();
+    let mut symbol = None;
+    for k in kinds {
+        let (label, sym) = match k.as_str() {
+            "RADIO" => ("ラジオ", PDeskSymbol::Radio),
+            "LIVESTREAM" => ("生配信", PDeskSymbol::Stream),
+            "GAME" => ("ゲーム", PDeskSymbol::Game),
+            "GOODS" => ("グッズ", PDeskSymbol::Goods),
+            "COLLABO-CAMP" => ("コラボ・キャンペーン", PDeskSymbol::Calendar),
+            "ANIME" => ("アニメ", PDeskSymbol::Stream),
+            "CD" => ("ミュージック", PDeskSymbol::Calendar),
+            _ => continue,
+        };
+        labels.push(label);
+        symbol.get_or_insert(sym);
+    }
+    Some((labels, symbol.unwrap_or(PDeskSymbol::Calendar)))
+}
+
+/// いつの言い方 (`今日 21:00〜` / `明日` / `12/8〜3/7`)。
+fn schedule_when(starts_at: i64, ends_at: i64, today: NaiveDate) -> String {
+    let at = |ms: i64| DateTime::from_timestamp_millis(ms).map(|t| t.with_timezone(&jst()).naive_local());
+    let (Some(s), Some(e)) = (at(starts_at), at(ends_at)) else { return String::new() };
+    let day = |d: NaiveDate| match (d - today).num_days() {
+        0 => "今日".to_string(),
+        1 => "明日".to_string(),
+        _ => md(d),
+    };
+    if e.date() > s.date() + Duration::days(1) {
+        return format!("{}〜{}", md(s.date()), md(e.date()));
+    }
+    let all_day = s.time() == chrono::NaiveTime::MIN && ends_at - starts_at >= 86_400_000 - 60_000;
+    if all_day {
+        day(s.date())
+    } else {
+        format!("{} {}〜", day(s.date()), s.format("%H:%M"))
+    }
 }
 
 #[derive(serde::Deserialize, Default)]
@@ -470,6 +545,7 @@ pub fn filter_options() -> Vec<PDeskFilterOption> {
     [
         (PDeskFilter::All, "すべて"),
         (PDeskFilter::News, "ニュース"),
+        (PDeskFilter::Video, "動画"),
         (PDeskFilter::Schedule, "予定"),
         (PDeskFilter::Notes, "ノート"),
         (PDeskFilter::App, "アプリ"),
@@ -483,6 +559,7 @@ fn empty_message(filter: PDeskFilter) -> &'static str {
     match filter {
         PDeskFilter::All => "まだ何も届いていません",
         PDeskFilter::News => "この期間の公式ニュースはありません",
+        PDeskFilter::Video => "この期間の公式動画はありません",
         PDeskFilter::Schedule => "近い予定はありません。ライブに参加の印やお気に入りを付けると、ここに出ます",
         PDeskFilter::Notes => "ノートはまだありません",
         PDeskFilter::App => "この期間のアプリの更新はありません",
@@ -544,6 +621,44 @@ pub fn build_p_desk(lookup: &dyn DeskLookup, req: &PDeskRequest) -> PDesk {
             },
             n.published_at,
             None,
+        );
+    }
+
+    // ---- 公式スケジュール (今日と明日に始まるもの。今日の見出しの下に、始まりの早い順) ----
+    for sc in &desk.schedule {
+        if sc.id.is_empty() || sc.title.is_empty() || !sc.url.starts_with("https://idolmaster-official.jp/") {
+            continue;
+        }
+        let Some(start_day) = parse_day(&day_of_ms(sc.starts_at)) else { continue };
+        if !(0..=1).contains(&(start_day - today).num_days()) {
+            continue;
+        }
+        let Some((labels, symbol)) = schedule_kind(&sc.kinds) else { continue };
+        let brand_ids: Vec<&str> = sc.brands.iter().filter_map(|c| official_news_brand_id(c)).collect();
+        let names: Vec<String> = brand_ids.iter().filter_map(|b| lookup.brand(b)).map(|b| b.short_name).collect();
+        let mut kicker = vec!["公式スケジュール".to_string()];
+        // 全ブランドに出るもの (IM@S RADIO など) は名前を並べない。
+        if !names.is_empty() && names.len() <= 2 {
+            kicker.push(names.join("・"));
+        }
+        kicker.push(schedule_when(sc.starts_at, sc.ends_at, today));
+        push(
+            PDeskItem {
+                id: format!("schedule:{}", sc.id),
+                kind: PDeskKind::Schedule,
+                leading: PDeskLeading::Symbol { symbol },
+                accent_color: if brand_ids.len() == 1 { brand_color(brand_ids.first().copied()) } else { None },
+                kicker: kicker.join(" · "),
+                title: sc.title.clone(),
+                detail: (!labels.is_empty()).then(|| labels.join("・")),
+                link: PDeskLink::Url { url: sc.url.clone() },
+                is_mine: brand_ids.iter().any(|b| pick_brands.contains(*b)) && brand_ids.len() <= 2,
+                is_unread: false,
+                marks_read_on_view: true,
+                marker_above: false,
+            },
+            sc.starts_at,
+            Some(start_day),
         );
     }
 
@@ -1189,7 +1304,7 @@ mod tests {
     }
 
     #[test]
-    fn official_videos_go_under_news_and_open_youtube() {
+    fn official_videos_have_their_own_filter_and_open_youtube() {
         let json = format!(
             r#"{{"videos":[{{"id":"v1","title":"MV","channel":"アイドルマスターチャンネル","url":"https://www.youtube.com/watch?v=v1","thumbnail":"https://i2.ytimg.com/vi/v1/hqdefault.jpg","publishedAt":{}}},
                           {{"id":"bad","title":"x","channel":"c","url":"https://evil.example/v","publishedAt":{}}}]}}"#,
@@ -1198,6 +1313,8 @@ mod tests {
         );
         let mut r = req(&json);
         r.filter = PDeskFilter::News;
+        assert!(build_p_desk(&Fake::default(), &r).days.is_empty(), "ニュースには混ぜない");
+        r.filter = PDeskFilter::Video;
         let desk = build_p_desk(&Fake::default(), &r);
         let items: Vec<&PDeskItem> = desk.days.iter().flat_map(|d| d.items.iter()).collect();
         assert_eq!(items.len(), 1);
@@ -1323,6 +1440,44 @@ mod tests {
     }
 
     #[test]
+    fn official_schedule_shows_today_and_tomorrow_under_today_and_skips_lives() {
+        // NOW = 2026-12-05 12:00 JST。今日 21:00 のラジオ、明日終日のゲーム、明後日の配信、今日のライブ。
+        let jst_ms = |d: u32, h: u32| chrono::NaiveDate::from_ymd_opt(2026, 12, d).unwrap().and_hms_opt(h, 0, 0).unwrap().and_utc().timestamp_millis() - 9 * HOUR;
+        let json = format!(
+            r#"{{"schedule":[
+              {{"id":"r@1","title":"デレラジ","kinds":["RADIO"],"brands":["CINDERELLAGIRLS"],"url":"https://idolmaster-official.jp/schedule/r.html","startsAt":{},"endsAt":{}}},
+              {{"id":"g@1","title":"1コマ更新","kinds":["GAME"],"brands":["SIDEM"],"url":"https://idolmaster-official.jp/schedule/g.html","startsAt":{},"endsAt":{}}},
+              {{"id":"far@1","title":"先","kinds":["LIVESTREAM"],"brands":[],"url":"https://idolmaster-official.jp/schedule/f.html","startsAt":{},"endsAt":{}}},
+              {{"id":"live@1","title":"ライブ","kinds":["EVENT"],"brands":[],"url":"https://idolmaster-official.jp/schedule/l.html","startsAt":{},"endsAt":{}}},
+              {{"id":"camp@1","title":"コラボ","kinds":["COLLABO-CAMP"],"brands":["SHINYCOLORS"],"url":"https://idolmaster-official.jp/schedule/c.html","startsAt":{},"endsAt":{}}}]}}"#,
+            jst_ms(5, 21), jst_ms(5, 23),
+            jst_ms(6, 0), jst_ms(7, 0) - 1000,
+            jst_ms(7, 19), jst_ms(7, 20),
+            jst_ms(5, 18), jst_ms(5, 21),
+            jst_ms(6, 0), jst_ms(31, 23)
+        );
+        let mut r = req(&json);
+        r.filter = PDeskFilter::Schedule;
+        let desk = build_p_desk(&Fake::default(), &r);
+        assert_eq!(desk.days.len(), 1);
+        assert_eq!(desk.days[0].title, "今日");
+        let rows: Vec<(String, String, Option<String>)> =
+            desk.days[0].items.iter().map(|i| (i.title.clone(), i.kicker.clone(), i.detail.clone())).collect();
+        assert_eq!(
+            rows,
+            vec![
+                ("デレラジ".into(), "公式スケジュール · デレマス · 今日 21:00〜".into(), Some("ラジオ".into())),
+                // 同じ時刻に始まるものは id の順 (並びが毎回変わらないように)。
+                ("コラボ".into(), "公式スケジュール · シャニマス · 12/6〜12/31".into(), Some("コラボ・キャンペーン".into())),
+                ("1コマ更新".into(), "公式スケジュール · SideM · 明日".into(), Some("ゲーム".into())),
+            ]
+        );
+        r.brand_ids = vec!["sidem".into()];
+        let ids: Vec<String> = build_p_desk(&Fake::default(), &r).days.iter().flat_map(|d| d.items.iter().map(|i| i.id.clone())).collect();
+        assert_eq!(ids, vec!["schedule:g@1"]);
+    }
+
+    #[test]
     fn many_song_titles_are_cut_with_hoka() {
         assert_eq!(join_titles(&["a".into(), "b".into(), "c".into(), "d".into()]), "a、b、c ほか");
     }
@@ -1391,7 +1546,7 @@ mod tests {
         let desk = build_p_desk(&Fake::default(), &r);
         assert!(desk.days.is_empty());
         assert_eq!(desk.empty_message.as_deref(), Some("ノートはまだありません"));
-        assert_eq!(desk.filters.iter().map(|f| f.label.as_str()).collect::<Vec<_>>(), vec!["すべて", "ニュース", "予定", "ノート", "アプリ"]);
+        assert_eq!(desk.filters.iter().map(|f| f.label.as_str()).collect::<Vec<_>>(), vec!["すべて", "ニュース", "動画", "予定", "ノート", "アプリ"]);
     }
 
     fn poll_json(id: &str, ends_in_h: i64, extra: &str) -> String {
@@ -1551,7 +1706,7 @@ mod tests {
     #[test]
     fn api_response_keys() {
         let api = include_str!("../../../imas-live-api/src/routes/desk.ts");
-        for key in ["publishedAt", "subjectId", "createdAt", "endsAt", "totalVotes", "scopeBrandIds", "thumbnail", "\"/desk\""] {
+        for key in ["publishedAt", "subjectId", "createdAt", "endsAt", "totalVotes", "scopeBrandIds", "thumbnail", "startsAt", "schedule:", "\"/desk\""] {
             assert!(api.contains(key), "routes/desk.ts に {key} が無い");
         }
     }

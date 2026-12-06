@@ -10,6 +10,7 @@ import {
   jstDay,
   newlyCreated,
   newsRowFromArticle,
+  scheduleRowFromArticle,
   videosFromFeed,
   sweepDesk,
 } from "../src/p_desk";
@@ -40,6 +41,7 @@ beforeEach(async () => {
     env.DB.prepare("DELETE FROM poll_entries"),
     env.DB.prepare("DELETE FROM desk_reads"),
     env.DB.prepare("DELETE FROM desk_videos"),
+    env.DB.prepare("DELETE FROM official_schedule"),
   ]);
 });
 
@@ -72,6 +74,12 @@ describe("公式ニュースの取り込み", () => {
   it("30 分経つまでは取り込み直さない", async () => {
     const now = 1_800_000_000_000;
     mockCms([article("01_1", "一つ目", 1796000000, [])]);
+    fetchMock.get(CMS)
+      .intercept({ path: (p: string) => p.startsWith("/sitern/api/cmsbase/Token/get") })
+      .reply(200, JSON.stringify({ data: { token: "tok" } }));
+    fetchMock.get(CMS)
+      .intercept({ path: (p: string) => p.includes("SCHEDULE") })
+      .reply(200, JSON.stringify({ data: { article_list: [] } }));
     fetchMock.get("https://www.youtube.com")
       .intercept({ path: (p: string) => p.startsWith("/feeds/videos.xml?channel_id=") })
       .reply(200, "<feed><title>ch</title></feed>");
@@ -79,6 +87,37 @@ describe("公式ニュースの取り込み", () => {
     // 2 回目は通信しない (fetchMock に何も積んでいないので、通信すれば失敗する)。
     await ingestDesk(env, now + DESK_INGEST_INTERVAL_MS - 1, true);
     expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM official_news").first<{ n: number }>())?.n).toBe(1);
+  });
+});
+
+describe("公式スケジュール", () => {
+  it("記事 1 件を行にする (回ごとに id を分ける・URL は path から)", () => {
+    const a = {
+      path: "01_20011", title: " デレラジ☆（スター） ", event_startdate: 1796569200, event_enddate: 1796655599,
+      brand: [{ code: "CINDERELLAGIRLS" }], categories: { subcategory: [{ code: "RADIO" }] },
+    };
+    expect(scheduleRowFromArticle(a)).toEqual({
+      id: "01_20011@1796569200",
+      title: "デレラジ☆（スター）",
+      kinds: "RADIO",
+      brands: "CINDERELLAGIRLS",
+      url: "https://idolmaster-official.jp/schedule/01_20011.html",
+      starts_at: 1796569200000,
+      ends_at: 1796655599000,
+    });
+    expect(scheduleRowFromArticle({ path: "x/../y", title: "t", event_startdate: 1 })).toBeNull();
+  });
+
+  it("GET /desk は昨日から明後日までに始まるものを返す", async () => {
+    const now = Date.now();
+    await env.DB.batch([
+      env.DB.prepare("INSERT INTO official_schedule (id, title, kinds, brands, url, starts_at, ends_at, fetched_at) VALUES ('a@1', 'ラジオ', 'RADIO', 'GAKUEN', 'https://idolmaster-official.jp/schedule/a.html', ?, ?, 0)").bind(now + 3600_000, now + 7200_000),
+      env.DB.prepare("INSERT INTO official_schedule (id, title, kinds, brands, url, starts_at, ends_at, fetched_at) VALUES ('b@1', '先の話', '', '', 'https://idolmaster-official.jp/schedule/b.html', ?, ?, 0)").bind(now + 5 * 86400_000, now + 5 * 86400_000),
+    ]);
+    const { body } = await callJson("GET", "/desk?days=8");
+    expect(body.schedule).toEqual([
+      { id: "a@1", title: "ラジオ", kinds: ["RADIO"], brands: ["GAKUEN"], url: "https://idolmaster-official.jp/schedule/a.html", startsAt: now + 3600_000, endsAt: now + 7200_000 },
+    ]);
   });
 });
 

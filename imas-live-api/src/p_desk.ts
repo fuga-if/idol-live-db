@@ -62,6 +62,11 @@ export async function ingestDesk(env: DeskEnv, now = Date.now(), force = false):
     errors.push(`news: ${e?.message ?? e}`);
   }
   try {
+    await ingestOfficialSchedule(env, now);
+  } catch (e: any) {
+    errors.push(`schedule: ${e?.message ?? e}`);
+  }
+  try {
     await ingestVideos(env, now);
   } catch (e: any) {
     errors.push(`videos: ${e?.message ?? e}`);
@@ -105,6 +110,13 @@ export function newsRowFromArticle(a: any): OfficialNewsRow | null {
   };
 }
 
+async function cmsToken(): Promise<string> {
+  const tokenBody = await fetchJson(`${CMS}/cmsbase/Token/get`);
+  const token = tokenBody?.data?.token;
+  if (typeof token !== "string" || !token) throw new Error("no token");
+  return token;
+}
+
 async function fetchJson(url: string): Promise<any> {
   const res = await fetch(url, { headers: { Accept: "application/json", "User-Agent": "imas-live-api" } });
   if (!res.ok) throw new Error(`HTTP ${res.status} ${url.split("?")[0]}`);
@@ -112,9 +124,7 @@ async function fetchJson(url: string): Promise<any> {
 }
 
 export async function ingestOfficialNews(env: DeskEnv, now = Date.now()): Promise<number> {
-  const tokenBody = await fetchJson(`${CMS}/cmsbase/Token/get`);
-  const token = tokenBody?.data?.token;
-  if (typeof token !== "string" || !token) throw new Error("no token");
+  const token = await cmsToken();
   const q = new URLSearchParams({
     site: "jp",
     ip: "idolmaster",
@@ -136,6 +146,78 @@ export async function ingestOfficialNews(env: DeskEnv, now = Date.now()): Promis
         OR official_news.published_at != excluded.published_at`
   );
   await env.DB.batch(rows.map((r) => stmt.bind(r.id, r.title, r.brands, r.url, r.published_at, now)));
+  return rows.length;
+}
+
+// ---------------------------------------------------------------------------
+// 公式スケジュール (公式ポータルの SCHEDULE。配信・ラジオ・ゲーム・グッズ・コラボ・イベント)
+// ---------------------------------------------------------------------------
+
+/** 取り込む範囲 (今から前後)。Pデスクは今日と明日のものを出す。 */
+const SCHEDULE_BACK_MS = 1 * 86400_000;
+const SCHEDULE_AHEAD_MS = 3 * 86400_000;
+export const SCHEDULE_KEEP_AFTER_END_DAYS = 7;
+
+export interface OfficialScheduleRow {
+  id: string;
+  title: string;
+  kinds: string;
+  brands: string;
+  url: string;
+  starts_at: number;
+  ends_at: number;
+}
+
+/** CMS API のスケジュール 1 件 → 行。読めないものは null。 */
+export function scheduleRowFromArticle(a: any): OfficialScheduleRow | null {
+  const path = typeof a?.path === "string" ? a.path.trim() : "";
+  const title = typeof a?.title === "string" ? a.title.trim() : "";
+  const start = Number(a?.event_startdate);
+  const end = Number(a?.event_enddate);
+  if (!/^[0-9A-Za-z_-]{1,40}$/.test(path) || !title || !Number.isFinite(start) || start <= 0) return null;
+  const codes = (list: unknown): string[] =>
+    Array.isArray(list)
+      ? [...new Set(list.map((b: any) => (typeof b?.code === "string" ? b.code.trim().toUpperCase() : "")).filter((c) => /^[A-Z0-9_-]{1,30}$/.test(c)))]
+      : [];
+  return {
+    id: `${path}@${start}`,
+    title: title.slice(0, 300),
+    kinds: codes(a?.categories?.subcategory).join(","),
+    brands: codes(a?.brand).join(","),
+    url: `https://idolmaster-official.jp/schedule/${path}.html`,
+    starts_at: start * 1000,
+    ends_at: (Number.isFinite(end) && end >= start ? end : start) * 1000,
+  };
+}
+
+export async function ingestOfficialSchedule(env: DeskEnv, now = Date.now()): Promise<number> {
+  const token = await cmsToken();
+  const q = new URLSearchParams({
+    site: "jp",
+    ip: "idolmaster",
+    token,
+    sort: "asc",
+    limit: "300",
+    data: JSON.stringify({
+      category: ["SCHEDULE"],
+      brand: [],
+      subcategory: [],
+      target_start_date: new Date(now - SCHEDULE_BACK_MS).toISOString(),
+      target_end_date: new Date(now + SCHEDULE_AHEAD_MS).toISOString(),
+    }),
+  });
+  const body = await fetchJson(`${CMS}/idolmaster/Article/list?${q}`);
+  const list = body?.data?.article_list;
+  if (!Array.isArray(list)) throw new Error("no article_list");
+  const rows = list.map(scheduleRowFromArticle).filter((r): r is OfficialScheduleRow => r != null);
+  if (rows.length === 0) return 0;
+  const stmt = env.DB.prepare(
+    `INSERT INTO official_schedule (id, title, kinds, brands, url, starts_at, ends_at, fetched_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT(id) DO UPDATE SET title = excluded.title, kinds = excluded.kinds, brands = excluded.brands, ends_at = excluded.ends_at
+     WHERE official_schedule.title != excluded.title OR official_schedule.kinds != excluded.kinds
+        OR official_schedule.brands != excluded.brands OR official_schedule.ends_at != excluded.ends_at`
+  );
+  await env.DB.batch(rows.map((r) => stmt.bind(r.id, r.title, r.kinds, r.brands, r.url, r.starts_at, r.ends_at, now)));
   return rows.length;
 }
 
@@ -299,4 +381,5 @@ export async function sweepDesk(env: DeskEnv, now = Date.now()): Promise<void> {
   await env.DB.prepare("DELETE FROM official_news WHERE published_at < ?").bind(now - NEWS_KEEP_DAYS * 86400_000).run();
   await env.DB.prepare("DELETE FROM desk_updates WHERE at < ?").bind(now - UPDATES_KEEP_DAYS * 86400_000).run();
   await env.DB.prepare("DELETE FROM desk_videos WHERE published_at < ?").bind(now - NEWS_KEEP_DAYS * 86400_000).run();
+  await env.DB.prepare("DELETE FROM official_schedule WHERE ends_at < ?").bind(now - SCHEDULE_KEEP_AFTER_END_DAYS * 86400_000).run();
 }

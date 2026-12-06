@@ -270,6 +270,11 @@ struct PDeskView: View {
 
     private static func systemImage(_ symbol: PDeskSymbol) -> String {
         switch symbol {
+        case .radio: "radio"
+        case .stream: "play.tv"
+        case .game: "gamecontroller"
+        case .goods: "bag"
+        case .calendar: "calendar"
         case .setlist: "list.number"
         case .lyrics: "text.quote"
         case .ticket: "ticket"
