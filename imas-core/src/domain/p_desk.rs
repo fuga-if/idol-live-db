@@ -4,7 +4,7 @@
 //! 並べるもの:
 //! - 公式ニュース (imas-live-api `GET /desk` の `news`。題・ブランド・日時・URL だけ、押すと公式サイト)
 //! - 予定 (参加予定・お気に入りのライブの公演、締切の近いチケット、担当の誕生日。端末のマスタから)
-//! - ブログ (フォロー中の書き手のブログ。誰もフォローしていなければ人気のブログを少し)
+//! (ブログは出さない。2026-12-06 オーナー判断: ブログはブログサイトの側で探す。`PDeskRequest::notes` は残してあるが、両 OS とも空で渡す。)
 //! - アプリの更新 (`GET /desk` の `updates` = 新しく入った曲・公演のセトリ・歌詞の公開、開催中のお題、
 //!   自分の投稿の公開 / Good)
 //!
@@ -547,7 +547,6 @@ pub fn filter_options() -> Vec<PDeskFilterOption> {
         (PDeskFilter::News, "ニュース"),
         (PDeskFilter::Video, "動画"),
         (PDeskFilter::Schedule, "予定"),
-        (PDeskFilter::Notes, "ブログ"),
         (PDeskFilter::App, "アプリ"),
     ]
     .into_iter()
@@ -1546,7 +1545,7 @@ mod tests {
         let desk = build_p_desk(&Fake::default(), &r);
         assert!(desk.days.is_empty());
         assert_eq!(desk.empty_message.as_deref(), Some("ブログはまだありません"));
-        assert_eq!(desk.filters.iter().map(|f| f.label.as_str()).collect::<Vec<_>>(), vec!["すべて", "ニュース", "動画", "予定", "ブログ", "アプリ"]);
+        assert_eq!(desk.filters.iter().map(|f| f.label.as_str()).collect::<Vec<_>>(), vec!["すべて", "ニュース", "動画", "予定", "アプリ"]);
     }
 
     fn poll_json(id: &str, ends_in_h: i64, extra: &str) -> String {

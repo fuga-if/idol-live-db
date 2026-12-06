@@ -66,7 +66,6 @@ final class PDeskModel {
             reads.save()
         }
         async let json = DeskService.desk(days: days)
-        async let noteInputs = Self.loadNotes()
         async let serverReads = DeskService.reads()
         await loadLocal()
         brandOptions = (try? await Self.brandOptions(snapshot: AppContainer.shared.coreSnapshot)) ?? brandOptions
@@ -77,7 +76,6 @@ final class PDeskModel {
         personal.newMyGoods = UInt32(max(0, feedback.newGoodTotal))
         personal.votedPollIds = LocalPollVoteLog.shared.pollIds
         if let fetched = await json { deskJSON = fetched }
-        notes = await noteInputs
         if let server = await serverReads { merge(server) }
         await rebuild()
     }
@@ -187,18 +185,6 @@ final class PDeskModel {
 
     private static func nowMs() -> Int64 { Int64(Date().timeIntervalSince1970 * 1000) }
 
-    /// フォロー中の書き手のノート。誰もフォローしていない (か未ログイン) なら人気のノートを少し。
-    private static func loadNotes() async -> [PDeskNoteInput] {
-        func input(_ n: NoteService.Item, following: Bool) -> PDeskNoteInput {
-            PDeskNoteInput(id: n.id, title: n.title, authorName: n.author.name, authorAvatarUrl: n.author.avatarUrl,
-                           likeCount: UInt32(max(0, n.likeCount ?? 0)), publishedAt: n.publishedAt, following: following)
-        }
-        if AuthService.shared.isSignedIn, let following = try? await NoteService.following(), !following.isEmpty {
-            return following.map { input($0, following: true) }
-        }
-        return ((try? await NoteService.popular()) ?? []).map { input($0, following: false) }
-    }
-
     /// 担当・ブランド。
     private func loadLocal() async {
         do {
@@ -245,7 +231,7 @@ final class PDeskModel {
             // 何日後かはコア (`attendanceStatus`)。お気に入りだけなら参加予定とは言わない。
             let status = attendanceStatus(attendedShowDates: [show.date], eventShowDates: [], eventMarked: false, today: today)
             nextLive = NextLive(show: show, event: event, isPlanned: planned, daysUntil: status.daysUntil)
-            personal.pinnedShowId = show.id
+            // いちばん上の札は出さない (2026-12-06 オーナー判断) ので、次のライブも予定の行として流す。
         } catch {
             Logger.database.error("load_failed p_desk_next_live: \(error.localizedDescription)")
         }

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Pデスク (tab4)。いちばん上に次のライブの札を固定し、その下に日ごとの見出しで新しい順のフィード
+/// Pデスク (tab4)。日ごとの見出しで新しい順のフィード (次のライブも予定の行として流す)
 /// (公式ニュース・動画・予定・ノート・アプリの更新・投票の依頼・担当の誕生日)。
 /// 中身と既読は `PDeskModel` (タブの未読の印と同じもの)。何をどの順に出すか・未読かはコア (`p_desk.rs`)。
 /// 担当・P名刺・記録・遊ぶ・しらべる・みんな は左上の自分のアイコンから出る横メニュー (SideMenuView)。
@@ -17,19 +17,10 @@ struct PDeskView: View {
     @State private var navPath = NavigationPath()
     @State private var showInbox = false
     @State private var inboxStore = AnnouncementStore.shared
-    /// タブバーの並び (外した画面は「そのほか」に出す)。
-    @AppStorage(TabBarSettings.storageKey) private var tabBarOrder: String = ""
-    @State private var otherDestination: AppDestination?
-
-    private var otherItems: [NavItem] {
-        TabBarSettings.sections(tabBarOrder).first { $0.title == "そのほか" }?.items ?? []
-    }
 
     var body: some View {
         NavigationStack(path: $navPath) {
             ImasPage {
-                nextLiveSection
-                othersSection
                 feedSection
             }
             .sideMenuRoot()
@@ -62,15 +53,8 @@ struct PDeskView: View {
             .navigationDestination(for: MyRecordRoute.self) { route in
                 MyRecordDestination(route: route) { sheetDestination = $0 }
             }
-            .navigationDestination(for: NextLiveRoute.self) { route in
-                switch route {
-                case .prediction(let show): SetlistView(show: show, opensPrediction: true)
-                case .callGuide: CallGuideDashboardView()
-                }
-            }
             // お題 (PollListView) は自前スタックを持たないので、ここ (親の 1 スタック) に行き先を登録する。
             .navigationDestination(for: PollRoute.self) { PollRouteView(route: $0) }
-            .sheet(item: $otherDestination) { dest in DestinationScreen(destination: dest) }
             .sheet(item: $sheetDestination) { dest in
                 DetailSheetView(destination: dest).environment(database)
             }
@@ -89,66 +73,6 @@ struct PDeskView: View {
                 if case .completed = syncEngine.state { Task { await model.load() } }
             }
             .trackScreen("p_desk")
-        }
-    }
-
-    // MARK: - 次のライブ (いちばん上に固定)
-
-    enum NextLiveRoute: Hashable {
-        case prediction(Show)
-        case callGuide
-    }
-
-    @ViewBuilder
-    private var nextLiveSection: some View {
-        if let next = model.nextLive {
-            VStack(alignment: .leading, spacing: DS.Space.gap) {
-                ImasTicket(
-                    label: next.isPlanned ? "参加予定" : "お気に入り",
-                    imprint: next.isPlanned ? "ADMIT ONE" : nil,
-                    title: eventDisplayName(next.event.name),
-                    metaImprint: dateLabel(date: next.show.date, today: JSTDay.today()),
-                    meta: (!next.show.name.isEmpty && next.show.name != next.event.name) ? next.show.name : nil,
-                    seed: next.event.brandId.flatMap { model.brandsById[$0]?.color } ?? pickBrandSeed,
-                    countdown: next.daysUntil.map {
-                        $0 == 0 ? .init(prefix: "", value: "今日", unit: "") : .init(value: "\($0)", unit: "DAYS")
-                    },
-                    onOpen: {
-                        if NavThrottle.allow() { navPath.append(NextLiveRoute.prediction(next.show)) }
-                    }
-                )
-                HStack(spacing: DS.Space.gap) {
-                    Button {
-                        AppAnalytics.tap("p_desk.next_live_predict")
-                        if NavThrottle.allow() { navPath.append(NextLiveRoute.prediction(next.show)) }
-                    } label: {
-                        Label("セトリを予想する", systemImage: "sparkles")
-                    }
-                    .buttonStyle(.imas(.primary, size: .medium))
-                    if LyricsFeature.isAvailable {
-                        Button {
-                            if NavThrottle.allow() { navPath.append(NextLiveRoute.callGuide) }
-                        } label: {
-                            Label("コールを見る", systemImage: "hands.clap")
-                        }
-                        .buttonStyle(.imas(.secondary, size: .medium))
-                    }
-                }
-            }
-        }
-    }
-
-    /// タブバーから外した画面の入口 (外していなければ出さない)。
-    @ViewBuilder
-    private var othersSection: some View {
-        if !otherItems.isEmpty {
-            ImasShortcutGroup("そのほか") {
-                ForEach(otherItems, id: \.analyticsKey) { item in
-                    Button { otherDestination = item.destination } label: {
-                        ImasShortcutTile(systemImage: item.destination.systemImage, label: item.label, seed: pickBrandSeed)
-                    }
-                }
-            }
         }
     }
 
@@ -321,9 +245,5 @@ struct PDeskView: View {
         case .song(let songId):
             Task { if let s = try? await c.songReading.song(id: songId) { sheetDestination = .song(s) } }
         }
-    }
-
-    private var pickBrandSeed: String? {
-        model.pickIdols.first?.color ?? model.brandsById[model.pickIdols.first?.brandId ?? ""]?.color
     }
 }

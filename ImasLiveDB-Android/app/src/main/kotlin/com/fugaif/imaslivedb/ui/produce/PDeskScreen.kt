@@ -117,7 +117,7 @@ data class PDeskNavigation(
 )
 
 /**
- * Pデスク (tab4。iOS `PDeskView`)。いちばん上に次のライブの札を固定し、その下に日ごとの見出しで
+ * Pデスク (tab4。iOS `PDeskView`)。日ごとの見出しで (次のライブも予定の行として流す)
  * 新しい順のフィード (公式ニュース・予定・ノート・アプリの更新・担当の誕生日)。
  * 何を出すか・言葉・並べ方はコア (`p_desk.rs`)。担当・P名刺・記録・遊ぶ・しらべる・みんな は横メニュー。
  */
@@ -158,10 +158,6 @@ fun PDeskScreen(nav: PDeskNavigation, viewModel: PDeskViewModel = pDeskViewModel
         }
     ) { padding ->
         ImasPage(modifier = Modifier.padding(padding)) {
-            state.nextLive?.let { next ->
-                NextLiveTicket(next = next, seed = state.pickSeed, onPredict = { nav.onPredictSetlist(next.show.id) })
-            }
-            OthersSection(pickSeed = state.pickSeed)
             Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
                 ImasTabs(
                     options = filters.map { it.filter },
@@ -338,50 +334,4 @@ private fun symbolIcon(symbol: PDeskSymbol): ImageVector = when (symbol) {
     PDeskSymbol.POLL -> Icons.Filled.HowToVote
     PDeskSymbol.LIVE -> Icons.Filled.Mic
     PDeskSymbol.GOOD -> Icons.Filled.ThumbUp
-}
-
-/** 次のライブ。チケット + 「セトリを予想」(iOS の「コールを見る」は歌詞が無いので出さない)。 */
-@Composable
-private fun NextLiveTicket(next: PDeskNextLive, seed: String?, onPredict: () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
-        ImasTicket(
-            label = if (next.isPlanned) "参加予定" else "お気に入り",
-            imprint = if (next.isPlanned) "ADMIT ONE" else null,
-            title = AppPreferences.eventDisplayName(next.event.name),
-            metaImprint = dateLabel(next.show.date, com.fugaif.imaslivedb.data.model.JstDay.today()),
-            meta = next.show.name.takeIf { it.isNotEmpty() && it != next.event.name },
-            seed = seed,
-            brand = next.event.brandId,
-            countdown = next.daysUntil?.let {
-                if (it == 0u) ImasTicketCountdown(value = "今日", prefix = "", unit = "") else ImasTicketCountdown(value = "$it")
-            },
-            onOpen = onPredict
-        )
-        ImasButton(
-            title = "セトリを予想する",
-            onClick = onPredict,
-            role = ImasButtonRole.PRIMARY,
-            size = ImasButtonSize.MEDIUM,
-            fillsWidth = true
-        )
-    }
-}
-
-/** タブバーから外した画面の入口 (外していなければ出さない)。並べ方はコア。 */
-@Composable
-private fun OthersSection(pickSeed: String?) {
-    val tabKeys = AppPreferences.tabBarKeys
-    val chatState by AppModule.from(LocalContext.current).chatGptPlanService.state.collectAsState()
-    val chatConnected = chatState.canUsePlan
-    val others = remember(tabKeys, chatConnected) {
-        appNavigationSectionsWithTabs(lyricsAvailable = false, chatConnected = chatConnected, tabKeys = tabKeys)
-            .firstOrNull { it.title == "そのほか" }?.items.orEmpty()
-    }
-    if (others.isEmpty()) return
-    val open = LocalOpenDestination.current
-    ImasShortcutGroup("そのほか") {
-        others.forEach { item ->
-            ImasShortcutTile(icon = item.destination.icon, label = item.label, seed = pickSeed, onClick = { open(item.destination) })
-        }
-    }
 }

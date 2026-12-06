@@ -191,7 +191,6 @@ class PDeskViewModel(app: Application) : AndroidViewModel(app) {
             val serverReads = async { if (module.authService.state.value.isSignedIn) module.deskApi.reads() else null }
             val options = runCatching { module.snapshotStoreProvider.query { it.pDeskBrandOptions() } }.getOrNull()
             if (options != null) _uiState.value = _uiState.value.copy(brandOptions = options)
-            val noteInputs = async { module.deskApi.notes(module.authService.state.value.isSignedIn) }
             val picks = marks.pickedIdols()
             val attendedShowIds = marks.attendedShowMarks().map { it.showId }.toSet()
             val attendedEventIds = marks.attendedEventIds()
@@ -203,7 +202,8 @@ class PDeskViewModel(app: Application) : AndroidViewModel(app) {
                 pickIdolIds = picks.map { it.id },
                 attendedShowIds = attendedShowIds.toList(),
                 plannedEventIds = plannedEventIds.toList(),
-                pinnedShowId = next?.show?.id,
+                // いちばん上の札は出さない (2026-12-06 オーナー判断) ので、次のライブも予定の行として流す。
+                pinnedShowId = null,
                 votedPollIds = module.localPollVoteLog.allEntries().keys.toList(),
                 newMyLyrics = (feedback?.lyrics?.newPublishedCount ?: 0).coerceAtLeast(0).toUInt(),
                 newMyGoods = (feedback?.newGoodTotal ?: 0).coerceAtLeast(0).toUInt(),
@@ -212,7 +212,6 @@ class PDeskViewModel(app: Application) : AndroidViewModel(app) {
             serverReads.await()?.let { merge(it) }
             // 読めなかったときは前の材料で並べ直す (ネットが切れても消さない)。
             json.await()?.let { deskJson = it }
-            notes = noteInputs.await()
             _uiState.value = _uiState.value.copy(nextLive = next, pickedIdols = picks)
             rebuild()
         }
