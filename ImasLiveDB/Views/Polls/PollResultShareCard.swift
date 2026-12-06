@@ -84,7 +84,8 @@ struct PollShareSheet: View {
             return
         }
         AppAnalytics.tap("poll_share.share")
-        let text = sharePayloadPlainText(payload: .pollInvite(poll: poll))
+        // 本文はお題名とタグだけ (URL は付けない。画像に結果が刷ってある)。
+        let text = sharePollResultText(title: poll.title)
         SystemShare.present(items: images.map { ShareCardImageSource($0) } + [text])
     }
 

@@ -108,6 +108,7 @@ import uniffi.imas_core.pollSegmentView
 import uniffi.imas_core.pollRowImprintWithCategory
 import uniffi.imas_core.pollTargetMeta
 import uniffi.imas_core.sharePayloadPlainText
+import uniffi.imas_core.sharePollResultText
 import uniffi.imas_core.voteLimitPerTarget
 import uniffi.imas_core.votesRemaining
 import androidx.compose.material.icons.filled.Flag
@@ -572,9 +573,8 @@ fun PollDetailScreen(
             detail = detail,
             candidates = state.candidates,
             brands = state.brands,
-            shareText = sharePayloadPlainText(
-                ShareMessage.pollInvitePayload(detail.id, detail.title, detail.endsAtMs, detail.isActive)
-            ),
+            // 本文はお題名とタグだけ (URL は付けない。画像に結果が刷ってある)。
+            shareText = sharePollResultText(detail.title),
             onDismiss = { showResultShare = false }
         )
     }
