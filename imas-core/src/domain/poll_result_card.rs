@@ -4,6 +4,8 @@
 //! 見出しの文言、締切前か後かの言い分け、順位の付け方 (同票は同順位)、
 //! 表彰台に上げる数と下に並べる数。iOS と Android で同じ画像になるように一本化する。
 
+use std::collections::{BTreeMap, HashMap};
+
 use chrono::{DateTime, Datelike, FixedOffset};
 
 /// 表彰台に上げる数 (1〜3 位の 3 つ)。
@@ -130,6 +132,133 @@ pub fn poll_result_card(input: &PollResultCardInput) -> PollResultCard {
         podium: podium.to_vec(),
         rest: rest.to_vec(),
     }
+}
+
+// ---------------------------------------------------------------------------
+// シェアの画像の組 (全体 + ブランド別)
+// ---------------------------------------------------------------------------
+
+/// X の 1 ポストに載る画像の数。
+pub const X_IMAGE_LIMIT: u32 = 4;
+
+/// 候補のブランド (結果の行と entity_id で突き合わせる)。分からなければ空。
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
+pub struct PollEntryBrand {
+    pub entity_id: String,
+    pub brand_id: String,
+}
+
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
+pub struct PollShareSetInput {
+    /// 全体の画像の中身 (entries は票の多い順の全件)。
+    pub card: PollResultCardInput,
+    pub entry_brands: Vec<PollEntryBrand>,
+    /// ブランドの並び (ブランド別タブと同じ)。ここに無いブランドは後ろ。
+    pub brand_order: Vec<String>,
+    pub brand_names: Vec<crate::domain::poll_v2::BrandShortName>,
+}
+
+/// シェアのシートに並べる画像 1 枚。
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
+pub struct PollShareImage {
+    /// 選んだ状態を覚える鍵 (全体は `all`、ブランドはその id)。
+    pub key: String,
+    /// 画像の下の札 (「全体」・ブランドの略称)。
+    pub label: String,
+    /// ブランドの画像ならそのブランド (差し色に使う)。全体は None。
+    pub brand_id: Option<String>,
+    pub card: PollResultCard,
+    /// 開いたときに ✓ を付けておくか。
+    pub selected_by_default: bool,
+}
+
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
+pub struct PollShareSet {
+    /// 全体が先頭、続けてブランドの並び順。票が無いときは空。
+    pub images: Vec<PollShareImage>,
+}
+
+/// 全体とブランド別の結果画像を一度に組む。ブランドが 1 つしか無いお題は全体と同じ絵になるので
+/// ブランド別を作らない。✓ は X の 1 ポストに載る数 (全体 + 票の多いブランド) だけ付けておく。
+pub fn poll_share_set(input: &PollShareSetInput) -> PollShareSet {
+    if input.card.entries.iter().all(|e| e.vote_count == 0) {
+        return PollShareSet { images: vec![] };
+    }
+    let brand_of: HashMap<&str, &str> =
+        input.entry_brands.iter().map(|b| (b.entity_id.as_str(), b.brand_id.as_str())).collect();
+    let order: HashMap<&str, usize> =
+        input.brand_order.iter().enumerate().map(|(i, b)| (b.as_str(), i)).collect();
+    let names: HashMap<&str, &str> =
+        input.brand_names.iter().map(|b| (b.brand_id.as_str(), b.short_name.as_str())).collect();
+
+    // 票の入った候補をブランドごとに (票の多い順は保ったまま)。
+    let mut groups: BTreeMap<(usize, String), Vec<PollCardEntryInput>> = BTreeMap::new();
+    for e in &input.card.entries {
+        let brand = brand_of.get(e.entity_id.as_str()).copied().unwrap_or("");
+        if e.vote_count == 0 || brand.is_empty() {
+            continue;
+        }
+        let pos = order.get(brand).copied().unwrap_or(usize::MAX);
+        groups.entry((pos, brand.to_string())).or_default().push(e.clone());
+    }
+
+    let mut images = vec![PollShareImage {
+        key: "all".to_string(),
+        label: "全体".to_string(),
+        brand_id: None,
+        card: poll_result_card(&input.card),
+        selected_by_default: true,
+    }];
+    if groups.len() < 2 {
+        return PollShareSet { images };
+    }
+
+    let mut brand_images: Vec<(u32, PollShareImage)> = groups
+        .into_iter()
+        .map(|((_, brand_id), entries)| {
+            let name = names.get(brand_id.as_str()).copied().unwrap_or(brand_id.as_str()).to_string();
+            let total: u32 = entries.iter().map(|e| e.vote_count).sum();
+            let mut card = poll_result_card(&PollResultCardInput {
+                total_votes: Some(total),
+                entries,
+                ..input.card.clone()
+            });
+            card.kicker = format!("みんなの投票 ・ {name}");
+            card.subtitle = format!("{name}の{}", card.subtitle);
+            let image = PollShareImage {
+                key: brand_id.clone(),
+                label: name,
+                brand_id: Some(brand_id),
+                card,
+                selected_by_default: false,
+            };
+            (total, image)
+        })
+        .collect();
+
+    // ✓ は票の多いブランドから (同票はブランドの並び順)。
+    let mut by_votes: Vec<usize> = (0..brand_images.len()).collect();
+    by_votes.sort_by(|a, b| brand_images[*b].0.cmp(&brand_images[*a].0));
+    for i in by_votes.into_iter().take(X_IMAGE_LIMIT as usize - 1) {
+        brand_images[i].1.selected_by_default = true;
+    }
+    images.extend(brand_images.into_iter().map(|(_, image)| image));
+    PollShareSet { images }
+}
+
+/// シェアのボタンの文言 (選んだ枚数で変わる)。
+pub fn poll_share_button_label(selected_count: u32) -> String {
+    if selected_count == 0 {
+        "本文だけシェア".to_string()
+    } else {
+        format!("{selected_count} 枚をシェア")
+    }
+}
+
+/// 選んだ枚数への添え書き。X の 1 ポストに載る数を超えたときだけ出す。
+pub fn poll_share_note(selected_count: u32) -> Option<String> {
+    (selected_count > X_IMAGE_LIMIT)
+        .then(|| format!("X に載るのは {X_IMAGE_LIMIT} 枚まで、写真への保存ならぜんぶ残せます"))
 }
 
 // ---------------------------------------------------------------------------
@@ -337,5 +466,64 @@ mod tests {
         let card = poll_result_card(&i);
         assert_eq!(card.imprint, "INTERIM RESULT");
         assert_eq!(card.subtitle, "3人に40票 ・ 2026.10.05 時点の途中経過");
+    }
+
+    fn share_input(entries: &[(&str, u32, &str)]) -> PollShareSetInput {
+        let mut card = input(&[], false);
+        card.entries = entries
+            .iter()
+            .map(|(id, v, _)| PollCardEntryInput { entity_id: id.to_string(), vote_count: *v })
+            .collect();
+        PollShareSetInput {
+            card,
+            entry_brands: entries
+                .iter()
+                .map(|(id, _, b)| PollEntryBrand { entity_id: id.to_string(), brand_id: b.to_string() })
+                .collect(),
+            brand_order: ["765as", "cg", "ml", "sidem", "sc"].iter().map(|s| s.to_string()).collect(),
+            brand_names: [("765as", "765AS"), ("cg", "シンデレラ"), ("ml", "ミリオン")]
+                .iter()
+                .map(|(id, n)| crate::domain::poll_v2::BrandShortName { brand_id: id.to_string(), short_name: n.to_string() })
+                .collect(),
+        }
+    }
+
+    #[test]
+    fn share_set_splits_by_brand_in_brand_order() {
+        let set = poll_share_set(&share_input(&[
+            ("a", 9, "ml"), ("b", 7, "cg"), ("c", 5, "ml"), ("d", 3, "765as"), ("e", 2, "sc"), ("f", 1, "sidem"), ("g", 0, "cg"),
+        ]));
+        let keys: Vec<&str> = set.images.iter().map(|i| i.key.as_str()).collect();
+        assert_eq!(keys, vec!["all", "765as", "cg", "ml", "sidem", "sc"]);
+        let ml = &set.images[3];
+        assert_eq!(ml.card.kicker, "みんなの投票 ・ ミリオン");
+        assert_eq!(ml.card.subtitle, "ミリオンの2曲に14票 ・ 2026.10.06 締切");
+        assert_eq!(ml.card.podium.iter().map(|r| (r.entity_id.as_str(), r.rank)).collect::<Vec<_>>(), vec![("a", 1), ("c", 2)]);
+        // 名前の分からないブランドは id のまま。
+        assert_eq!(set.images[5].label, "sc");
+        // ✓ は全体 + 票の多い 3 ブランド (ミリオン 14・シンデレラ 7・765AS 3)。
+        let picked: Vec<&str> = set.images.iter().filter(|i| i.selected_by_default).map(|i| i.key.as_str()).collect();
+        assert_eq!(picked, vec!["all", "765as", "cg", "ml"]);
+    }
+
+    #[test]
+    fn share_set_with_one_brand_is_overall_only() {
+        let set = poll_share_set(&share_input(&[("a", 3, "ml"), ("b", 1, "ml"), ("c", 1, "")]));
+        assert_eq!(set.images.len(), 1);
+        assert_eq!(set.images[0].label, "全体");
+    }
+
+    #[test]
+    fn share_set_without_votes_is_empty() {
+        assert!(poll_share_set(&share_input(&[("a", 0, "ml")])).images.is_empty());
+        assert!(poll_share_set(&share_input(&[])).images.is_empty());
+    }
+
+    #[test]
+    fn share_labels_follow_the_count() {
+        assert_eq!(poll_share_button_label(0), "本文だけシェア");
+        assert_eq!(poll_share_button_label(3), "3 枚をシェア");
+        assert!(poll_share_note(4).is_none());
+        assert!(poll_share_note(5).is_some());
     }
 }

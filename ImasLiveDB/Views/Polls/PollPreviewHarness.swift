@@ -6,10 +6,11 @@ import SwiftUI
 ///     SIMCTL_CHILD_SCREENSHOT_MODE=1 SIMCTL_CHILD_POLL_PREVIEW=active \
 ///     xcrun simctl launch <udid> com.fugaif.ImasLiveDB
 ///
-/// mode: list / active / ended / hidden / pair / live / create
+/// mode: list / active / ended / hidden / pair / live / brands / create
+/// `POLL_PREVIEW_AUTOSHARE=1`: 詳細を開いたらシェアのシートを開く (brands で全体 + ブランド別の画像)。
 struct PollPreviewHarness: View {
     enum Mode: String {
-        case list, active, ended, hidden, pair, live, create
+        case list, active, ended, hidden, pair, live, brands, create
     }
 
     static var envMode: Mode? {
@@ -28,6 +29,13 @@ struct PollPreviewHarness: View {
         try? await Task.sleep(for: .seconds(2))
         pick(id)
         close()
+    }
+
+    /// `POLL_PREVIEW_AUTOSHARE=1`: 候補が引けたあとにシェアのシートを開く。
+    static func autoShare(open: () -> Void) async {
+        guard envMode != nil, ProcessInfo.processInfo.environment["POLL_PREVIEW_AUTOSHARE"] == "1" else { return }
+        try? await Task.sleep(for: .seconds(2))
+        open()
     }
 
     /// `POLL_PREVIEW_AUTOLATER=<秒>`: 属性のシートの「あとで」を自動で押す。
@@ -87,6 +95,7 @@ struct PollPreviewHarness: View {
             case .hidden: PollDetailView(pollId: "hidden", voting: voting, commenting: SamplePollCommenting(hideEntity: true))
             case .pair: PollDetailView(pollId: "pair", voting: voting)
             case .live: PollDetailView(pollId: "live", voting: voting)
+            case .brands: PollDetailView(pollId: "brands", voting: voting)
             case .create:
                 PollCreateSheet(initialSubject: PollSubject(kind: .show, id: SamplePollVoting.showId),
                                 initialTarget: .performance) { _ in }
@@ -128,6 +137,8 @@ final class SamplePollVoting: CommunityVoting {
             poll("pair", "最高のペアは？", .pair, top: pollPairKey(a: "gakuen_花海咲季", b: "gakuen_月村手毬"), total: 64,
                  category: "relation"),
             poll("live", "今年いちばんのライブは？", .event, total: 31, category: "live"),
+            poll("brands", "ロングヘアが似合うアイドルといえば？", .idol, active: false, top: "765as_如月千早", total: 154,
+                 category: "looks"),
             poll("ended", "Kアリーナ DAY2 のベスト披露", .performance, active: false,
                  subject: PollSubject(kind: .show, id: Self.showId),
                  top: pollPerformanceKey(showId: Self.showId, songId: "gakuen_roar"), total: 212, scope: .manual,
@@ -150,6 +161,11 @@ final class SamplePollVoting: CommunityVoting {
         case "live":
             return [PollEntry(entityId: Self.eventId, voteCount: 20, hasUserVoted: false),
                     PollEntry(entityId: "ev_学園アイドルマスター_live_tour_-標-_岩手公演", voteCount: 11, hasUserVoted: true)]
+        case "brands":
+            return [("765as_如月千早", 31), ("cg_渋谷凛", 27), ("ml_最上静香", 22), ("sc_風野灯織", 18), ("sidem_桜庭薫", 14),
+                    ("gakuen_月村手毬", 12), ("765as_天海春香", 10), ("cg_島村卯月", 8), ("ml_春日未来", 6), ("sc_櫻木真乃", 4),
+                    ("sidem_天道輝", 2)]
+                .map { PollEntry(entityId: $0.0, voteCount: $0.1, hasUserVoted: false) }
         case "ended":
             return [("gakuen_roar", 61), ("gakuen_め", 48), ("gakuen_ハッピーミルフィーユ", 40),
                     ("gakuen_ミラクルナナウ", 33), ("gakuen_howling_over_the_world", 30)]

@@ -85,6 +85,7 @@ struct PollDetailView: View {
                                               target: vm.poll?.targetType)
             await PollPreviewHarness.autoComments(comments, openList: { showsAllComments = true })
             await PollPreviewHarness.autoReport(vm, openSheet: { showReport = true })
+            await PollPreviewHarness.autoShare(open: { showResultShare = true })
             #endif
         }
         .trackScreen("poll_detail")
@@ -94,7 +95,11 @@ struct PollDetailView: View {
         }
         .sheet(isPresented: $showResultShare) {
             if let detail = vm.detail {
-                PollResultShareSheet(poll: detail.poll, entries: detail.entries)
+                PollShareSheet(poll: detail.poll, entries: detail.entries,
+                               entryBrands: detail.entries.compactMap { e in
+                                   candidates[e.entityId]?.brandId.map { PollEntryBrand(entityId: e.entityId, brandId: $0) }
+                               },
+                               brands: brands)
             }
         }
         .sheet(isPresented: $showVoteShare) {
@@ -130,25 +135,22 @@ struct PollDetailView: View {
         .toolbar {
             if let poll {
                 ToolbarItem(placement: .topBarTrailing) {
-                    // 結果の画像 (票が入ってから) と、お題そのもののシェア (開催中は誘い、終了後は結果の知らせ。常に出す)。
-                    Menu {
-                        if vm.detail?.entries.isEmpty == false, !vm.isVotesHidden {
-                            Section {
-                                Button {
-                                    AppAnalytics.tap("poll_detail.share_result_image")
-                                    showResultShare = true
-                                } label: {
-                                    Label("結果を画像でシェア", systemImage: "photo")
-                                }
-                            }
+                    // シェアは 1 つの入口。票が見えるお題は画像 (全体 + ブランド別) を選ぶシート、
+                    // 票が無い・伏せているお題は本文だけを OS の共有シートへ。
+                    if vm.detail?.entries.isEmpty == false, !vm.isVotesHidden {
+                        Button {
+                            AppAnalytics.tap("poll_detail.share")
+                            showResultShare = true
+                        } label: {
+                            Image(systemName: "square.and.arrow.up")
                         }
-                        Section {
-                            SocialShareMenuItems(payload: .pollInvite(poll: poll), analyticsKey: "poll_detail.share_poll")
+                        .accessibilityLabel("シェア")
+                    } else {
+                        ShareLink(item: sharePayloadPlainText(payload: .pollInvite(poll: poll))) {
+                            Image(systemName: "square.and.arrow.up")
                         }
-                    } label: {
-                        Image(systemName: "square.and.arrow.up")
+                        .accessibilityLabel("シェア")
                     }
-                    .accessibilityLabel("シェア")
                 }
             }
             if let moderation, moderation.showsReport {

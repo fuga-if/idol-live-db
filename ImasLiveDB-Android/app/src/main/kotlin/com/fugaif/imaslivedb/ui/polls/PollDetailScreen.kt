@@ -90,7 +90,7 @@ import com.fugaif.imaslivedb.ui.polls.voter.VoterAttributesPromptSheet
 import com.fugaif.imaslivedb.ui.components.signInWithFeedback
 import com.fugaif.imaslivedb.ui.share.ShareMessage
 import com.fugaif.imaslivedb.ui.share.SocialShareChip
-import com.fugaif.imaslivedb.ui.share.SocialShareIconButton
+import com.fugaif.imaslivedb.ui.share.SocialShare
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.ImasNumeralSize
 import com.fugaif.imaslivedb.ui.theme.ImasTextRole
@@ -111,6 +111,7 @@ import uniffi.imas_core.sharePayloadPlainText
 import uniffi.imas_core.voteLimitPerTarget
 import uniffi.imas_core.votesRemaining
 import androidx.compose.material.icons.filled.Flag
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material3.ModalBottomSheet
@@ -269,20 +270,20 @@ fun PollDetailScreen(
                     IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "戻る") }
                 },
                 actions = {
-                    // 結果の画像 (票が入ってから。順位を伏せている間は出さない) と、お題そのもののシェア
-                    // (開催中は誘い、終了後は結果の知らせ。常に出す)。
+                    // シェアは 1 つの入口。票が見えるお題は画像 (全体 + ブランド別) を選ぶシート、
+                    // 票が無い・伏せているお題は本文だけを OS の共有シートへ。
                     if (detail != null) {
-                        SocialShareIconButton(
-                            payload = ShareMessage.pollInvitePayload(
-                                detail.id, detail.title, detail.endsAtMs, detail.isActive
-                            ),
-                            contentDescription = "シェア",
-                            leadingItems = { close ->
+                        ImasIconButton(
+                            icon = Icons.Filled.Share,
+                            label = "シェア",
+                            style = ImasIconButtonStyle.PLAIN,
+                            onClick = {
                                 if (detail.entries.isNotEmpty() && !state.isVotesHidden) {
-                                    DropdownMenuItem(
-                                        text = { Text("結果を画像でシェア") },
-                                        leadingIcon = { Icon(Icons.Filled.Image, contentDescription = null) },
-                                        onClick = { close(); showResultShare = true }
+                                    showResultShare = true
+                                } else {
+                                    SocialShare.shareSheet(
+                                        context,
+                                        ShareMessage.pollInvitePayload(detail.id, detail.title, detail.endsAtMs, detail.isActive)
                                     )
                                 }
                             }
@@ -567,9 +568,13 @@ fun PollDetailScreen(
     }
 
     if (showResultShare && detail != null) {
-        PollResultShareSheet(
+        PollShareSheet(
             detail = detail,
             candidates = state.candidates,
+            brands = state.brands,
+            shareText = sharePayloadPlainText(
+                ShareMessage.pollInvitePayload(detail.id, detail.title, detail.endsAtMs, detail.isActive)
+            ),
             onDismiss = { showResultShare = false }
         )
     }

@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 
 /// 自分の投票 (「私の投票」) をシェアするシート。画像の中身 (見出し・いまの順位・誘いの帯) はコアの `pollVoteCard`。
-/// 結果の画像 (`PollResultShareSheet`) と同じ骨格・同じ暗い紙面にそろえる。
+/// 結果の画像 (`PollShareSheet`) と同じ骨格・同じ暗い紙面にそろえる。
 struct PollVoteShareSheet: View {
     let poll: Poll
     let entries: [PollEntry]

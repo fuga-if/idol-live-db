@@ -16,30 +16,81 @@ struct PollResultShareItem {
     var stubDate: (month: String, day: String)? = nil
 }
 
-/// みんなの投票の結果をシェアするシート。画像の中身 (見出し・順位・載せる数) はコアの `pollResultCard`。
-struct PollResultShareSheet: View {
+/// お題のシェア。全体とブランド別の結果画像を並べ、✓ を付けた画像と本文をまとめて OS の共有シートに渡す。
+/// 並べる画像・✓ の初期・ボタンの文言はコアの `pollShareSet` / `pollShareButtonLabel` / `pollShareNote`。
+struct PollShareSheet: View {
     let poll: Poll
     let entries: [PollEntry]
+    /// 候補のブランド (結果画面で引いた候補から)。分からない候補は渡さない。
+    let entryBrands: [PollEntryBrand]
+    let brands: [Brand]
 
-    @State private var card: PollResultCard?
+    @State private var set: PollShareSet?
     @State private var items: [String: PollResultShareItem] = [:]
+    @State private var selected: Set<String> = []
+    @State private var showRenderError = false
+
+    private var cardSize: ShareCard.Size { ShareCard.portrait }
 
     var body: some View {
-        ShareCardSheet(title: "結果をシェア", screenName: "poll_result_share") {
-            ShareCardActionPane(card: { size in
-                if let card {
-                    PollResultShareCard(card: card, items: items, size: size)
+        ShareCardSheet(title: "シェア", screenName: "poll_share") {
+            VStack(alignment: .leading, spacing: DS.sp4) {
+                if let set {
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: DS.sp4), count: 2),
+                              spacing: DS.sp4) {
+                        ForEach(set.images, id: \.key) { image in
+                            PollShareTile(label: image.label, isSelected: selected.contains(image.key),
+                                          canvas: CGSize(width: cardSize.width, height: cardSize.height)) {
+                                toggle(image.key)
+                            } card: {
+                                PollResultShareCard(card: image.card, items: items, size: cardSize)
+                            }
+                        }
+                    }
+                    if let note = pollShareNote(selectedCount: UInt32(selected.count)) {
+                        Text(note)
+                            .font(.imasScaled(13))
+                            .foregroundStyle(DS.ink2)
+                    }
                 } else {
-                    ShareInk.nearBlack.frame(width: size.width, height: size.height)
+                    ProgressView().frame(maxWidth: .infinity, minHeight: 240)
                 }
-            }, isPreparingCard: card == nil, shareText: sharePollResultText(title: poll.title))
+                ImasButton(
+                    title: set == nil ? "画像を準備中…" : pollShareButtonLabel(selectedCount: UInt32(selected.count)),
+                    systemImage: set == nil ? nil : "square.and.arrow.up",
+                    role: .primary, size: .large
+                ) { share() }
+                .disabled(set == nil)
+            }
         }
         .task { await load() }
+        .alert("シェア画像の生成に失敗しました", isPresented: $showRenderError) {
+            Button("OK") {}
+        } message: {
+            Text("もう一度試すか、アプリを再起動してください。")
+        }
+    }
+
+    private func toggle(_ key: String) {
+        if selected.contains(key) { selected.remove(key) } else { selected.insert(key) }
+    }
+
+    private func share() {
+        guard let set else { return }
+        let picked = set.images.filter { selected.contains($0.key) }
+        let images = picked.compactMap { ShareCardRenderer.render(PollResultShareCard(card: $0.card, items: items, size: cardSize)) }
+        guard images.count == picked.count else {
+            showRenderError = true
+            return
+        }
+        AppAnalytics.tap("poll_share.share")
+        let text = sharePayloadPlainText(payload: .pollInvite(poll: poll))
+        SystemShare.present(items: images.map { ShareCardImageSource($0) } + [text])
     }
 
     private func load() async {
         let now = Date()
-        let input = PollResultCardInput(
+        let card = PollResultCardInput(
             title: poll.title,
             target: poll.targetType.cardTarget,
             isActive: poll.isActive,
@@ -50,13 +101,60 @@ struct PollResultShareSheet: View {
             totalVotes: poll.totalVotes.map { UInt32(clamping: $0) },
             entries: entries.map { PollCardEntryInput(entityId: $0.entityId, voteCount: UInt32(clamping: $0.voteCount)) }
         )
-        let built = pollResultCard(input: input)
-        items = await PollShareItems.resolve(
-            ids: (built.podium + built.rest).map(\.entityId),
-            imageIds: Set(built.podium.map(\.entityId)),
-            target: poll.targetType
-        )
-        card = built
+        let built = pollShareSet(input: PollShareSetInput(
+            card: card,
+            entryBrands: entryBrands,
+            brandOrder: brands.sorted { $0.sortOrder < $1.sortOrder }.map(\.id),
+            brandNames: brands.map { BrandShortName(brandId: $0.id, shortName: $0.shortName) }
+        ))
+        var ids: [String] = []
+        var imageIds: Set<String> = []
+        for image in built.images {
+            for row in image.card.podium + image.card.rest where !ids.contains(row.entityId) { ids.append(row.entityId) }
+            imageIds.formUnion(image.card.podium.map(\.entityId))
+        }
+        items = await PollShareItems.resolve(ids: ids, imageIds: imageIds, target: poll.targetType)
+        selected = Set(built.images.filter(\.selectedByDefault).map(\.key))
+        set = built
+    }
+}
+
+/// シェアのシートの画像 1 枚。押すと ✓ が付け外しされる。
+private struct PollShareTile<Card: View>: View {
+    let label: String
+    let isSelected: Bool
+    let canvas: CGSize
+    let onToggle: () -> Void
+    @ViewBuilder let card: () -> Card
+
+    var body: some View {
+        Button(action: onToggle) {
+            VStack(alignment: .leading, spacing: DS.sp2) {
+                GeometryReader { geo in
+                    card()
+                        .frame(width: canvas.width, height: canvas.height)
+                        .scaleEffect(geo.size.width / canvas.width, anchor: .topLeading)
+                }
+                .aspectRatio(canvas.width / canvas.height, contentMode: .fit)
+                .clipShape(RoundedRectangle(cornerRadius: DS.rSM, style: .continuous))
+                .overlay {
+                    RoundedRectangle(cornerRadius: DS.rSM, style: .continuous)
+                        .strokeBorder(isSelected ? DS.ink : DS.line, lineWidth: isSelected ? 2 : 1)
+                }
+                // ✓ は画像に重ねず (画像の刷りを隠さない)、下の札の頭に置く。
+                HStack(spacing: DS.sp2) {
+                    ImasSelectionMark(isSelected: isSelected, color: DS.ink, size: 20)
+                    Text(label)
+                        .font(.imasScaled(13, weight: .semibold))
+                        .foregroundStyle(isSelected ? DS.ink : DS.ink2)
+                        .lineLimit(1)
+                }
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(label) の画像")
+        .accessibilityValue(isSelected ? "選択中" : "未選択")
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 

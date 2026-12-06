@@ -1,6 +1,34 @@
 package com.fugaif.imaslivedb.ui.polls
 
 import android.content.Context
+import android.widget.Toast
+import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import com.fugaif.imaslivedb.data.model.Brand
+import com.fugaif.imaslivedb.ui.theme.DS
+import com.fugaif.imaslivedb.ui.designsystem.ImasButton
+import com.fugaif.imaslivedb.ui.designsystem.ImasButtonRole
+import com.fugaif.imaslivedb.ui.designsystem.ImasButtonSize
+import com.fugaif.imaslivedb.ui.designsystem.ImasSelectionMark
+import com.fugaif.imaslivedb.ui.share.ShareCardCanvas
+import com.fugaif.imaslivedb.ui.share.ShareCardCapture
+import com.fugaif.imaslivedb.ui.share.ShareCardFiles
+import com.fugaif.imaslivedb.ui.share.SocialShare
+import com.fugaif.imaslivedb.ui.share.rememberShareCardCapture
+import kotlinx.coroutines.launch
+import uniffi.imas_core.BrandShortName
+import uniffi.imas_core.PollEntryBrand
+import uniffi.imas_core.PollShareSet
+import uniffi.imas_core.PollShareSetInput
+import uniffi.imas_core.pollShareButtonLabel
+import uniffi.imas_core.pollShareNote
+import uniffi.imas_core.pollShareSet
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -45,7 +73,6 @@ import com.fugaif.imaslivedb.data.model.Song
 import com.fugaif.imaslivedb.data.producercard.ProducerCardFiles
 import com.fugaif.imaslivedb.di.AppModule
 import com.fugaif.imaslivedb.ui.share.PosterShareScaffold
-import com.fugaif.imaslivedb.ui.share.ShareCardActionPane
 import com.fugaif.imaslivedb.ui.share.ShareCardArtwork
 import com.fugaif.imaslivedb.ui.share.ShareCardRatio
 import com.fugaif.imaslivedb.ui.share.ShareCardSheet
@@ -61,8 +88,6 @@ import uniffi.imas_core.PollCardRow
 import uniffi.imas_core.PollCardTarget
 import uniffi.imas_core.PollResultCard
 import uniffi.imas_core.PollResultCardInput
-import uniffi.imas_core.pollResultCard
-import uniffi.imas_core.sharePollResultText
 
 // =============================================================================
 // みんなの投票の結果をシェアする画像。iOS PollResultShareCard.swift の移植。
@@ -81,54 +106,149 @@ data class PollResultShareItem(
     val stubDate: Pair<String, String>? = null
 )
 
+/**
+ * お題のシェア。全体とブランド別の結果画像を並べ、✓ を付けた画像と本文をまとめて OS の共有シートに渡す。
+ * 並べる画像・✓ の初期・ボタンの文言はコアの pollShareSet / pollShareButtonLabel / pollShareNote。
+ * iOS PollShareSheet の移植。
+ */
 @Composable
-fun PollResultShareSheet(
+fun PollShareSheet(
     detail: CommunityApi.PollDetail,
     candidates: Map<String, PollCandidate>,
+    brands: List<Brand>,
+    shareText: String,
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
-    var card by remember { mutableStateOf<PollResultCard?>(null) }
+    val scope = rememberCoroutineScope()
+    var set by remember { mutableStateOf<PollShareSet?>(null) }
     var items by remember { mutableStateOf<Map<String, PollResultShareItem>>(emptyMap()) }
+    var selected by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var isBusy by remember { mutableStateOf(false) }
+    // 全部を常に組んでおく (シートの外にはみ出した画像も撮れるように)。
+    val captures = remember { HashMap<String, ShareCardCapture>() }
 
     LaunchedEffect(detail) {
         val now = System.currentTimeMillis()
         val isActive = detail.isActive
         // 締切が未知の値 (Long.MAX_VALUE) は開催中扱いなので、刷るのは今日の日付。
-        val built = pollResultCard(
-            PollResultCardInput(
-                title = detail.title,
-                target = detail.target,
-                isActive = isActive,
-                endsAtEpochMs = detail.endsAtMs,
-                nowEpochMs = now,
-                tzOffsetSeconds = TimeZone.getDefault().getOffset(if (isActive) now else detail.endsAtMs) / 1000,
-                totalVotes = detail.totalVotes.coerceAtLeast(0).toUInt(),
-                entries = detail.entries.map { PollCardEntryInput(it.entityId, it.voteCount.coerceAtLeast(0).toUInt()) }
+        val card = PollResultCardInput(
+            title = detail.title,
+            target = detail.target,
+            isActive = isActive,
+            endsAtEpochMs = detail.endsAtMs,
+            nowEpochMs = now,
+            tzOffsetSeconds = TimeZone.getDefault().getOffset(if (isActive) now else detail.endsAtMs) / 1000,
+            totalVotes = detail.totalVotes.coerceAtLeast(0).toUInt(),
+            entries = detail.entries.map { PollCardEntryInput(it.entityId, it.voteCount.coerceAtLeast(0).toUInt()) }
+        )
+        val built = pollShareSet(
+            PollShareSetInput(
+                card = card,
+                entryBrands = detail.entries.mapNotNull { e ->
+                    candidates[e.entityId]?.brandId?.let { PollEntryBrand(e.entityId, it) }
+                },
+                brandOrder = brands.sortedBy { it.sortOrder }.map { it.id },
+                brandNames = brands.map { BrandShortName(it.id, it.shortName) }
             )
         )
+        val rows = built.images.flatMap { it.card.podium + it.card.rest }
         items = resolvePollShareItems(
             context = context,
-            ids = (built.podium + built.rest).map { it.entityId },
-            imageIds = built.podium.map { it.entityId }.toSet(),
+            ids = rows.map { it.entityId }.distinct(),
+            imageIds = built.images.flatMap { it.card.podium }.map { it.entityId }.toSet(),
             candidates = candidates
         )
-        card = built
+        selected = built.images.filter { it.selectedByDefault }.map { it.key }.toSet()
+        set = built
     }
 
-    ShareCardSheet(title = "結果をシェア", onDismiss = onDismiss) {
-        ShareCardActionPane(
-            ratios = listOf(ShareCardRatio.PORTRAIT),
-            isPreparingCard = card == null,
-            shareText = sharePollResultText(detail.title),
-            fileNamePrefix = "poll_result"
-        ) { size ->
-            val ready = card
-            if (ready != null) {
-                PollResultShareCard(card = ready, items = items, size = size)
-            } else {
-                Box(Modifier.size(size.widthUnits.dp, size.heightUnits.dp).background(ShareInk.nearBlack))
+    ShareCardSheet(title = "シェア", onDismiss = onDismiss) {
+        val ready = set
+        if (ready == null) {
+            Box(Modifier.fillMaxWidth().height(240.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+        } else {
+            ready.images.chunked(2).forEach { pair ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(DS.sp4)) {
+                    pair.forEach { image ->
+                        PollShareTile(
+                            label = image.label,
+                            isSelected = image.key in selected,
+                            onToggle = { selected = if (image.key in selected) selected - image.key else selected + image.key },
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            val capture = rememberShareCardCapture()
+                            SideEffect { captures[image.key] = capture }
+                            ShareCardCanvas(size = ShareCardRatio.PORTRAIT.size, capture = capture) {
+                                PollResultShareCard(card = image.card, items = items, size = ShareCardRatio.PORTRAIT.size)
+                            }
+                        }
+                    }
+                    if (pair.size == 1) Box(Modifier.weight(1f))
+                }
             }
+            pollShareNote(selected.size.toUInt())?.let { note ->
+                Text(note, fontSize = 13.sp, color = DS.ink2)
+            }
+        }
+        ImasButton(
+            title = if (ready == null) "画像を準備中…" else pollShareButtonLabel(selected.size.toUInt()),
+            onClick = {
+                val images = ready?.images?.filter { it.key in selected } ?: return@ImasButton
+                scope.launch {
+                    isBusy = true
+                    val bitmaps = images.mapNotNull { captures[it.key]?.toBitmap() }
+                    isBusy = false
+                    if (bitmaps.size != images.size) {
+                        Toast.makeText(context, "シェア画像の生成に失敗しました", Toast.LENGTH_SHORT).show()
+                        return@launch
+                    }
+                    when (bitmaps.size) {
+                        0 -> SocialShare.shareText(context, shareText)
+                        1 -> ShareCardFiles.share(context, bitmaps.first(), "poll_result", shareText)
+                        else -> ShareCardFiles.shareAll(context, bitmaps, "poll_result", shareText)
+                    }
+                }
+            },
+            icon = if (ready == null) null else Icons.Filled.Share,
+            role = ImasButtonRole.PRIMARY,
+            size = ImasButtonSize.LARGE,
+            enabled = ready != null && !isBusy,
+            isLoading = isBusy
+        )
+    }
+}
+
+/** シェアのシートの画像 1 枚。押すと ✓ が付け外しされる (✓ は画像に重ねず、下の札の頭に置く)。 */
+@Composable
+private fun PollShareTile(
+    label: String,
+    isSelected: Boolean,
+    onToggle: () -> Unit,
+    modifier: Modifier = Modifier,
+    card: @Composable () -> Unit
+) {
+    Column(
+        modifier
+            .clickable(onClickLabel = "$label の画像", onClick = onToggle)
+            .semantics { selected = isSelected },
+        verticalArrangement = Arrangement.spacedBy(DS.sp2)
+    ) {
+        val shape = RoundedCornerShape(DS.rSM)
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .clip(shape)
+                .border(if (isSelected) 2.dp else 1.dp, if (isSelected) DS.ink else DS.line, shape)
+        ) { card() }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DS.sp2)) {
+            ImasSelectionMark(isSelected = isSelected, color = DS.ink, size = 20.dp)
+            Text(
+                label,
+                fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+                color = if (isSelected) DS.ink else DS.ink2,
+                maxLines = 1, overflow = TextOverflow.Ellipsis
+            )
         }
     }
 }
