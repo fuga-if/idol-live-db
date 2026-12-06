@@ -47,3 +47,9 @@ pub fn p_desk_read_after_seconds() -> f64 {
 pub fn p_desk_merge_read_ids(read_ids: Vec<String>, add: Vec<String>) -> Vec<String> {
     p_desk::merge_read_ids(read_ids, &add)
 }
+
+/// 初めて開いたときの「すべて既読」の時刻 (今日 JST の 0 時、epoch ミリ秒)。今日の分だけを未読にする。
+#[uniffi::export]
+pub fn p_desk_first_read_before_ms(now_epoch_seconds: i64) -> i64 {
+    p_desk::first_read_before_ms(now_epoch_seconds)
+}

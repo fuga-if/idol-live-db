@@ -287,6 +287,11 @@ pub fn merge_read_ids(mut read_ids: Vec<String>, add: &[String]) -> Vec<String> 
     read_ids
 }
 
+/// 初めて開いたときの「すべて既読」の時刻: 今日 (JST) の 0 時。いきなり 2 週間ぶんを未読にしない。
+pub fn first_read_before_ms(now_epoch_seconds: i64) -> i64 {
+    crate::domain::jst_day::jst_midnight_epoch_seconds(&jst_today(now_epoch_seconds)).unwrap_or(now_epoch_seconds) * 1000
+}
+
 /// 一度に届ける投票の依頼の数。
 const POLL_REQUESTS_SHOWN: usize = 5;
 /// 詳細に並べる曲名の数。
@@ -1309,6 +1314,12 @@ mod tests {
         ];
         assert_eq!(default_brand_ids(r#"{"main":["sc"],"oshi":["ml"]}"#, &opts), vec!["sc".to_string(), "ml".to_string()]);
         assert!(default_brand_ids("", &opts).is_empty());
+    }
+
+    #[test]
+    fn first_visit_counts_only_today_as_unread() {
+        // 2026-12-05 12:00 JST → 2026-12-05 00:00 JST = 2026-12-04 15:00 UTC
+        assert_eq!(first_read_before_ms(NOW), 1_796_396_400_000);
     }
 
     #[test]

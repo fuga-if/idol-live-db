@@ -59,6 +59,12 @@ final class PDeskModel {
     // MARK: - 読み込み
 
     func load() async {
+        if reads.initialized != true {
+            // 初めて開いたときは今日の分だけを未読にする (いきなり 2 週間ぶんを未読にしない。時刻はコア)。
+            reads.readBefore = max(reads.readBefore, pDeskFirstReadBeforeMs(nowEpochSeconds: JSTDay.nowEpochSeconds()))
+            reads.initialized = true
+            reads.save()
+        }
         async let json = DeskService.desk(days: days)
         async let noteInputs = Self.loadNotes()
         async let serverReads = DeskService.reads()
@@ -251,6 +257,8 @@ final class PDeskModel {
         var ids: [String] = []
         var readBefore: Int64 = 0
         var lastSeen: Int64 = 0
+        /// 初めて開いたときの既定 (今日の分だけを未読にする) を入れたか。
+        var initialized: Bool? = nil
         var idSet: Set<String> { Set(ids) }
 
         /// API に送る分 (足すだけ)。

@@ -24,6 +24,7 @@ import uniffi.imas_core.PDeskBrandOption
 import uniffi.imas_core.PDeskItem
 import uniffi.imas_core.pDeskDefaultBrandIds
 import uniffi.imas_core.pDeskMergeReadIds
+import uniffi.imas_core.pDeskFirstReadBeforeMs
 import uniffi.imas_core.PDeskFilter
 import uniffi.imas_core.PDeskNoteInput
 import uniffi.imas_core.PDeskPersonal
@@ -92,6 +93,14 @@ class PDeskViewModel(app: Application) : AndroidViewModel(app) {
         prefs.getString(KEY_BRANDS, null)?.let { j -> JSONArray(j).let { a -> (0 until a.length()).map { a.getString(it) } } }
 
     init {
+        if (!reads.initialized) {
+            // 初めて開いたときは今日の分だけを未読にする (いきなり 2 週間ぶんを未読にしない。時刻はコア)。
+            reads = reads.copy(
+                readBefore = maxOf(reads.readBefore, pDeskFirstReadBeforeMs(System.currentTimeMillis() / 1000)),
+                initialized = true
+            )
+            reads.save(prefs)
+        }
         _uiState.value = _uiState.value.copy(readIds = reads.ids.toSet())
     }
 
@@ -154,7 +163,7 @@ class PDeskViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun merge(server: Reads) {
-        reads = Reads(
+        reads = reads.copy(
             ids = pDeskMergeReadIds(reads.ids, server.ids),
             readBefore = maxOf(reads.readBefore, server.readBefore),
             lastSeen = maxOf(reads.lastSeen, server.lastSeen)
@@ -242,17 +251,24 @@ class PDeskViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** 端末の既読 (ログイン中は API と足し合わせる)。足し方 (重複・上限) はコア。 */
-    data class Reads(val ids: List<String> = emptyList(), val readBefore: Long = 0L, val lastSeen: Long = 0L) {
+    data class Reads(
+        val ids: List<String> = emptyList(),
+        val readBefore: Long = 0L,
+        val lastSeen: Long = 0L,
+        /** 初めて開いたときの既定 (今日の分だけを未読にする) を入れたか。 */
+        val initialized: Boolean = false
+    ) {
         fun save(prefs: android.content.SharedPreferences) {
             prefs.edit().putString(KEY_READS, JSONObject()
-                .put("ids", JSONArray(ids)).put("readBefore", readBefore).put("lastSeen", lastSeen).toString()).apply()
+                .put("ids", JSONArray(ids)).put("readBefore", readBefore).put("lastSeen", lastSeen)
+                .put("initialized", initialized).toString()).apply()
         }
 
         companion object {
             fun load(prefs: android.content.SharedPreferences): Reads = runCatching {
                 val o = JSONObject(prefs.getString(KEY_READS, null) ?: return Reads())
                 val a = o.getJSONArray("ids")
-                Reads((0 until a.length()).map { a.getString(it) }, o.optLong("readBefore"), o.optLong("lastSeen"))
+                Reads((0 until a.length()).map { a.getString(it) }, o.optLong("readBefore"), o.optLong("lastSeen"), o.optBoolean("initialized"))
             }.getOrDefault(Reads())
         }
     }

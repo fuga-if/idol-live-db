@@ -630,6 +630,7 @@ declare_and_call_checksums! {
     uniffi_imas_core_checksum_func_p_desk_read_after_seconds,
     uniffi_imas_core_checksum_func_p_desk_merge_read_ids,
     uniffi_imas_core_checksum_func_p_desk_default_brand_ids,
+    uniffi_imas_core_checksum_func_p_desk_first_read_before_ms,
     uniffi_imas_core_checksum_func_user_avatar_remove_confirm,
     uniffi_imas_core_checksum_func_user_display_name_is_email,
     uniffi_imas_core_checksum_func_user_display_name_shown,
