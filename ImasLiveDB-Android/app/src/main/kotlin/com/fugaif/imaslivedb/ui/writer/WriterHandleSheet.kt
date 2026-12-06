@@ -59,7 +59,7 @@ import uniffi.imas_core.writerHandlePageUrl
 sealed interface WriterHandleMode {
     /** ログイン直後のチュートリアル。あとで、もできる。 */
     data object Welcome : WriterHandleMode
-    /** ノートを初めて公開するとき。決めないと公開しない。 */
+    /** ブログを初めて公開するとき。決めないと公開しない。 */
     data object BeforePublish : WriterHandleMode
     /** 設定から変える。[changeableAt] はサーバの次に変えられる日時 (null = 今変えられる)。 */
     data class Change(val changeableAt: String?) : WriterHandleMode
@@ -133,8 +133,8 @@ fun WriterHandleSheet(mode: WriterHandleMode, onFinish: (String?) -> Unit) {
         is WriterHandleMode.Change -> "書き手の ID を変える"
     }
     val message = when (mode) {
-        WriterHandleMode.Welcome -> "ノートを書くと、あなたのページができます。そのページの住所になる ID です。"
-        WriterHandleMode.BeforePublish -> "ノートを公開すると、あなたのページができます。そのページの住所になる ID を決めてください。"
+        WriterHandleMode.Welcome -> "ブログを書くと、あなたのページができます。そのページの住所になる ID です。"
+        WriterHandleMode.BeforePublish -> "ブログを公開すると、あなたのページができます。そのページの住所になる ID を決めてください。"
         is WriterHandleMode.Change -> changeNote?.text.orEmpty()
     }
     val points = buildList {
@@ -142,7 +142,7 @@ fun WriterHandleSheet(mode: WriterHandleMode, onFinish: (String?) -> Unit) {
         when (mode) {
             WriterHandleMode.Welcome -> {
                 add(ImasPoint(Icons.Filled.SyncAlt, "決めたあと 1 回はすぐに変えられます。そのあとは 30 日に 1 回です"))
-                add(ImasPoint(Icons.Filled.Schedule, "あとで決めてもかまいません。ノートを初めて公開するときに、もう一度聞きます"))
+                add(ImasPoint(Icons.Filled.Schedule, "あとで決めてもかまいません。ブログを初めて公開するときに、もう一度聞きます"))
             }
             WriterHandleMode.BeforePublish ->
                 add(ImasPoint(Icons.Filled.SyncAlt, "決めたあと 1 回はすぐに変えられます。そのあとは 30 日に 1 回です"))
@@ -174,7 +174,7 @@ fun WriterHandleSheet(mode: WriterHandleMode, onFinish: (String?) -> Unit) {
                     ImasSetupHeader(icon = Icons.Filled.AlternateEmail, title = title, message = message)
                     ImasPass(
                         leftImprint = "WRITER PASS",
-                        rightImprint = "ノート",
+                        rightImprint = "ブログ",
                         title = if (shown.isEmpty()) "@" else "@$shown",
                         subtitle = shown.takeIf { it.isNotEmpty() }?.let { writerHandlePageUrl(it).removePrefix("https://") },
                         modifier = Modifier.semantics {
@@ -221,7 +221,7 @@ fun WriterHandleSheet(mode: WriterHandleMode, onFinish: (String?) -> Unit) {
 
 /**
  * アプリのルートに 1 度だけ置く。ログイン直後の @ID 決め ([com.fugaif.imaslivedb.data.auth.AuthService.writerHandlePrompt]) と、
- * ノートを公開する前の @ID 決め ([WriterHandleService.publishGate]) を出す。
+ * ブログを公開する前の @ID 決め ([WriterHandleService.publishGate]) を出す。
  */
 @Composable
 fun WriterHandlePromptHost() {

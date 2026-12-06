@@ -154,7 +154,7 @@ pub fn user_avatar_texts() -> UserAvatarTexts {
         remove_confirm: "プロフィール画像を外しますか？".into(),
         uploading: "画像を上げています".into(),
         failed_title: "画像を変えられませんでした".into(),
-        guideline: "ノートの書き手の欄などに、ほかの人にも見えます。権利者のガイドラインや利用規約に従った画像にしてください。".into(),
+        guideline: "ブログの書き手の欄などに、ほかの人にも見えます。権利者のガイドラインや利用規約に従った画像にしてください。".into(),
     }
 }
 

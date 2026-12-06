@@ -43,7 +43,7 @@ const refKey = `song_tag:${Astro.params.tagId}`;
           ))}
         </ListContainer>
       </Section>
-      <NoteRefs refKey={refKey} title="このタグが出てくるノート" />
+      <NoteRefs refKey={refKey} title="このタグが出てくるブログ" />
       <NavLinkLine link={tag.allTagsLink} />
     </ArticleLayout>
   ) : (
@@ -70,7 +70,7 @@ const refKey = `song_tag:${Astro.params.tagId}`;
           </li>
         ))}
       </ListContainer>
-      <NoteRefs refKey={refKey} title="このタグが出てくるノート" />
+      <NoteRefs refKey={refKey} title="このタグが出てくるブログ" />
       <NavLinkLine link={tag.allTagsLink} />
     </ListLayout>
   )

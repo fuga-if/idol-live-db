@@ -1,4 +1,4 @@
-//! ノート (ユーザーのブログ) を書く側の規則。
+//! ブログ (ユーザーのブログ) を書く側の規則。
 //!
 //! 本文は imas-article の `Syntax::NOTE` の Markdown (読み方はあちらにだけある)。ここは
 //!
@@ -6,7 +6,7 @@
 //! - 見たまま編集 (WebView) と Markdown の行き来 ([`note_editor_json`] / [`note_markdown_from_editor_json`])。
 //!   用語辞典の編集 (`articles.rs`) に、太字・引用・区切り線・差し込みを足した形。
 //! - 公開の前の確かめと、サーバに断られたときの言い方。
-//! - 公開したノートの URL。
+//! - 公開したブログの URL。
 //!
 //! 通信の形 (パス・JSON) は `imas-live-api/src/routes/notes.ts` が契約。
 
@@ -574,7 +574,7 @@ pub fn note_rejection_message(status: u16, response_json: &str) -> String {
         0 => return "通信できませんでした。電波のよいところでもう一度試してください。".into(),
         401 => return "書くにはサインインが要ります。".into(),
         403 => return "このアカウントでは書けません。".into(),
-        404 => return "このノートは見つかりませんでした。".into(),
+        404 => return "このブログは見つかりませんでした。".into(),
         _ => {}
     }
     #[derive(Deserialize)]
@@ -603,7 +603,7 @@ pub fn note_rejection_message(status: u16, response_json: &str) -> String {
     with_line(error_ja(&reason), line)
 }
 
-/// 公開したノートの Web の URL。
+/// 公開したブログの Web の URL。
 pub fn note_web_url_for(id: &str) -> String {
     format!("{}/notes/{}/", crate::domain::share_text::WEB_ORIGIN, id)
 }
@@ -744,7 +744,7 @@ pub fn note_report_reasons() -> Vec<NoteReportReason> {
 /// 消す・通報するで画面に出す決まった言葉。iOS と Android で同じ言葉にするため 1 か所に置く。
 #[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
 pub struct NoteModerationTexts {
-    /// 自分のノートの行の「ノートを消す」。
+    /// 自分のブログの行の「ブログを消す」。
     pub delete_action: String,
     /// 消す前の確かめ。
     pub delete_confirm: String,
@@ -765,7 +765,7 @@ pub struct NoteModerationTexts {
     pub report_button: String,
     /// 通報シートの下の一行。
     pub report_rule: String,
-    /// 通報済みのノートを開いたとき。
+    /// 通報済みのブログを開いたとき。
     pub already_reported: String,
     /// 送れたとき。
     pub reported: String,
@@ -775,20 +775,20 @@ pub struct NoteModerationTexts {
 
 pub fn note_moderation_texts() -> NoteModerationTexts {
     NoteModerationTexts {
-        delete_action: "ノートを消す".into(),
-        delete_confirm: "このノートを消しますか。ページも見られなくなります。".into(),
+        delete_action: "ブログを消す".into(),
+        delete_confirm: "このブログを消しますか。ページも見られなくなります。".into(),
         delete_button: "消す".into(),
         delete_failed_title: "消せませんでした".into(),
         report_action: "通報する".into(),
-        report_title: "ノートを通報する".into(),
+        report_title: "ブログを通報する".into(),
         report_lead: "どこが問題か選んでください".into(),
         report_detail_label: "詳しく (任意)".into(),
         report_detail_placeholder: "どの部分か、なにが問題かなど".into(),
         report_button: "通報する".into(),
         report_rule: format!(
-            "{NOTE_AUTO_HIDE_REPORTS}人から通報されたノートは自動で伏せ、運営が確認します。通報した人の名前は、書いた人に伝わりません。"
+            "{NOTE_AUTO_HIDE_REPORTS}人から通報されたブログは自動で伏せ、運営が確認します。通報した人の名前は、書いた人に伝わりません。"
         ),
-        already_reported: "このノートはもう通報しています。".into(),
+        already_reported: "このブログはもう通報しています。".into(),
         reported: "通報しました".into(),
         report_failed_title: "通報できませんでした".into(),
     }
@@ -813,12 +813,12 @@ pub fn note_moderation_rejection_message(status: u16, response_json: &str) -> St
         0 => return "通信できませんでした。電波のよいところでもう一度試してください。".into(),
         401 => return "ログインが要ります。".into(),
         403 => return "このアカウントではできません。".into(),
-        404 => return "このノートは見つかりませんでした。もう消えているかもしれません。".into(),
+        404 => return "このブログは見つかりませんでした。もう消えているかもしれません。".into(),
         429 => return "少し時間をおいて、もう一度試してください。".into(),
         _ => {}
     }
     if response_json.contains("cannot report your own note") {
-        return "自分のノートは通報できません。".into();
+        return "自分のブログは通報できません。".into();
     }
     if response_json.contains("reason is invalid") {
         return "理由を選んでください。".into();
@@ -943,7 +943,7 @@ mod tests {
     fn moderation_rejection_reads_own_note() {
         assert_eq!(
             note_moderation_rejection_message(400, r#"{"error":"cannot report your own note"}"#),
-            "自分のノートは通報できません。"
+            "自分のブログは通報できません。"
         );
         assert!(note_moderation_rejection_message(0, "").starts_with("通信"));
     }

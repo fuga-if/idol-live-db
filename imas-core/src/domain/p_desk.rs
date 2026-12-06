@@ -4,7 +4,7 @@
 //! 並べるもの:
 //! - 公式ニュース (imas-live-api `GET /desk` の `news`。題・ブランド・日時・URL だけ、押すと公式サイト)
 //! - 予定 (参加予定・お気に入りのライブの公演、締切の近いチケット、担当の誕生日。端末のマスタから)
-//! - ノート (フォロー中の書き手のノート。誰もフォローしていなければ人気のノートを少し)
+//! - ブログ (フォロー中の書き手のブログ。誰もフォローしていなければ人気のブログを少し)
 //! - アプリの更新 (`GET /desk` の `updates` = 新しく入った曲・公演のセトリ・歌詞の公開、開催中のお題、
 //!   自分の投稿の公開 / Good)
 //!
@@ -167,7 +167,7 @@ pub struct PDesk {
     pub unread_count: u32,
 }
 
-/// ノート 1 件 (アプリが `/me/following-notes` か `/notes?sort=popular` から読んだもの)。
+/// ブログ 1 件 (アプリが `/me/following-notes` か `/notes?sort=popular` から読んだもの)。
 #[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
 pub struct PDeskNoteInput {
     pub id: String,
@@ -177,7 +177,7 @@ pub struct PDeskNoteInput {
     pub like_count: u32,
     /// API の `publishedAt` そのまま (`2026-12-05 03:00:00` = UTC、または RFC 3339)。
     pub published_at: String,
-    /// フォロー中の書き手のノートか (違えば人気のノート)。
+    /// フォロー中の書き手のブログか (違えば人気のブログ)。
     pub following: bool,
 }
 
@@ -214,7 +214,7 @@ pub struct PDeskRequest {
     pub desk_json: Option<String>,
     pub notes: Vec<PDeskNoteInput>,
     pub personal: PDeskPersonal,
-    /// 出すブランド (空 = すべて)。ブランドの分からない行 (ノート・動画・自分の投稿の手応え) は常に出す。
+    /// 出すブランド (空 = すべて)。ブランドの分からない行 (ブログ・動画・自分の投稿の手応え) は常に出す。
     pub brand_ids: Vec<String>,
 }
 
@@ -547,7 +547,7 @@ pub fn filter_options() -> Vec<PDeskFilterOption> {
         (PDeskFilter::News, "ニュース"),
         (PDeskFilter::Video, "動画"),
         (PDeskFilter::Schedule, "予定"),
-        (PDeskFilter::Notes, "ノート"),
+        (PDeskFilter::Notes, "ブログ"),
         (PDeskFilter::App, "アプリ"),
     ]
     .into_iter()
@@ -561,7 +561,7 @@ fn empty_message(filter: PDeskFilter) -> &'static str {
         PDeskFilter::News => "この期間の公式ニュースはありません",
         PDeskFilter::Video => "この期間の公式動画はありません",
         PDeskFilter::Schedule => "近い予定はありません。ライブに参加の印やお気に入りを付けると、ここに出ます",
-        PDeskFilter::Notes => "ノートはまだありません",
+        PDeskFilter::Notes => "ブログはまだありません",
         PDeskFilter::App => "この期間のアプリの更新はありません",
     }
 }
@@ -861,7 +861,7 @@ pub fn build_p_desk(lookup: &dyn DeskLookup, req: &PDeskRequest) -> PDesk {
         push(item, ends_at, Some(today));
     }
 
-    // ---- ノート ----
+    // ---- ブログ ----
     for note in &req.notes {
         let mut detail = note.author_name.clone();
         if note.like_count > 0 {
@@ -876,7 +876,7 @@ pub fn build_p_desk(lookup: &dyn DeskLookup, req: &PDeskRequest) -> PDesk {
                     monogram: user_avatar_monogram(&note.author_name),
                 },
                 accent_color: None,
-                kicker: if note.following { "フォロー中のノート".into() } else { "人気のノート".into() },
+                kicker: if note.following { "フォロー中のブログ".into() } else { "人気のブログ".into() },
                 title: note.title.clone(),
                 detail: Some(detail),
                 link: PDeskLink::Note { note_id: note.id.clone() },
@@ -1545,8 +1545,8 @@ mod tests {
         r.filter = PDeskFilter::Notes;
         let desk = build_p_desk(&Fake::default(), &r);
         assert!(desk.days.is_empty());
-        assert_eq!(desk.empty_message.as_deref(), Some("ノートはまだありません"));
-        assert_eq!(desk.filters.iter().map(|f| f.label.as_str()).collect::<Vec<_>>(), vec!["すべて", "ニュース", "動画", "予定", "ノート", "アプリ"]);
+        assert_eq!(desk.empty_message.as_deref(), Some("ブログはまだありません"));
+        assert_eq!(desk.filters.iter().map(|f| f.label.as_str()).collect::<Vec<_>>(), vec!["すべて", "ニュース", "動画", "予定", "ブログ", "アプリ"]);
     }
 
     fn poll_json(id: &str, ends_in_h: i64, extra: &str) -> String {
@@ -1671,7 +1671,7 @@ mod tests {
             following: false,
         }];
         let item = &build_p_desk(&Fake::default(), &r).days[0].items[0];
-        assert_eq!(item.kicker, "人気のノート");
+        assert_eq!(item.kicker, "人気のブログ");
         assert_eq!(item.detail.as_deref(), Some("しおりP · いいね 12"));
         assert_eq!(item.leading, PDeskLeading::Person { avatar_url: None, monogram: "し".into() });
     }

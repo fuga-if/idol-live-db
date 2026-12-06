@@ -1,6 +1,6 @@
-// routes/notes.ts — ノート (ユーザーのブログ)。
+// routes/notes.ts — ブログ (ユーザーのブログ)。
 //
-// 用語辞典 (articles.ts) と違い、ノートは書いた本人だけが直せる。公開はすぐ行い、通報が集まったら
+// 用語辞典 (articles.ts) と違い、ブログは書いた本人だけが直せる。公開はすぐ行い、通報が集まったら
 // 自動で伏せ、運営 (#運営 に知らせる) が確かめて戻すか消す。DM や個別の連絡の手段は作らない
 // (フォローは新着を並べるためだけ)。
 //
@@ -9,7 +9,7 @@
 // 書き手は uid を出さず、users.public_id (最初の公開で作る) で指す。
 //
 //   GET    /notes?sort=latest|popular&kind=&before=&limit=   一覧 (公開キャッシュ。&with=show で公演の札も)
-//   GET    /notes/refs/:kind/:id                             その曲・公演などが出てくるノート
+//   GET    /notes/refs/:kind/:id                             その曲・公演などが出てくるブログ
 //   GET    /notes/:id                                        1 本 (公開キャッシュ)
 //   GET    /notes/:id/rendered                               Web の記事ページ用の HTML (札で埋めたもの)
 //   GET    /notes/:id/me                                     自分のいいね・あとで読む・フォローの状態
@@ -19,7 +19,7 @@
 //   PUT|DELETE /notes/:id/like                               いいね
 //   PUT|DELETE /notes/:id/bookmark                           あとで読む
 //   POST   /notes/:id/report                                 通報
-//   GET    /writers/:publicId                                書き手と、その人のノート
+//   GET    /writers/:publicId                                書き手と、その人のブログ
 //   PUT|DELETE /writers/:publicId/follow                     フォロー
 //   GET    /me/notes | /me/note-bookmarks | /me/following-notes
 //   GET|POST /me/note-drafts, PUT|DELETE /me/note-drafts/:id  下書き (本人だけ)
@@ -58,7 +58,7 @@ const PRIVATE = { "Cache-Control": "private, no-store" };
 const chars = (s: string) => [...s].length;
 const isKind = (v: unknown): v is NoteKind => typeof v === "string" && (NOTE_KINDS as readonly string[]).includes(v);
 
-/** 推測しにくい短い id (ノート・下書き・書き手の公開 id)。 */
+/** 推測しにくい短い id (ブログ・下書き・書き手の公開 id)。 */
 export function newId(len = 12): string {
   const alphabet = "abcdefghijkmnpqrstuvwxyz23456789";
   const bytes = crypto.getRandomValues(new Uint8Array(len));
@@ -92,7 +92,7 @@ const LIST_COLUMNS = `n.id, n.kind, n.title, n.preview, n.char_count, n.show_id,
 const FROM = `FROM notes n LEFT JOIN users u ON u.id = n.author_id`;
 
 /**
- * 付けた公演 (古い順)。show_ids が無い行 (列を足す前のノート・1 公演だけ送る古いアプリ) は show_id の 1 つ。
+ * 付けた公演 (古い順)。show_ids が無い行 (列を足す前のブログ・1 公演だけ送る古いアプリ) は show_id の 1 つ。
  */
 export function readShowIds(json: string | null, first: string | null): string[] {
   if (json) {
@@ -428,7 +428,7 @@ export async function handleNotes(ctx: RouteContext): Promise<Response | null> {
         env.DB.prepare("UPDATE notes SET status = 'removed', updated_at = datetime('now') WHERE id = ?").bind(id),
         env.DB.prepare("DELETE FROM page_refs WHERE from_kind = 'note' AND from_id = ?").bind(id),
       ]);
-      // ほかのノートで使っていない画像は R2 からも消す。
+      // ほかのブログで使っていない画像は R2 からも消す。
       await purgeNoteImages(ctx, id);
       await deleteNoteImages(env.DB, env.NOTE_IMAGES, id);
       purge(ctx, id);
@@ -453,7 +453,7 @@ export async function handleNotes(ctx: RouteContext): Promise<Response | null> {
         `UPDATE notes SET kind = ?, title = ?, body_md = ?, preview = ?, char_count = ?, show_id = ?, show_ids = ?, updated_at = datetime('now')
           WHERE id = ?`
       ).bind(checked.kind, checked.title, checked.markdown, checked.preview, checked.charCount, ...showColumns(showIds), id),
-      // 伏せたノートは書き直しても伏せたまま (refs も戻さない)。
+      // 伏せたブログは書き直しても伏せたまま (refs も戻さない)。
       ...(row.status === "published" ? refStatements(env.DB, id, withShowRefs(checked.refs, showIds)) : []),
       ...imageUseStatements(env.DB, id, checked.images),
       ...(draftId ? [env.DB.prepare("DELETE FROM note_drafts WHERE id = ? AND author_id = ?").bind(draftId, uid)] : []),
@@ -541,7 +541,7 @@ export async function handleNotes(ctx: RouteContext): Promise<Response | null> {
     }
     await notifyMods(
       ctx,
-      `ノートの通報 (${reason}${hiddenNow ? "・自動で伏せました" : ""}) ${after?.report_count ?? 1} 件目: 「${note.title}」 id=${id}${detail ? `\n> ${detail}` : ""}`
+      `ブログの通報 (${reason}${hiddenNow ? "・自動で伏せました" : ""}) ${after?.report_count ?? 1} 件目: 「${note.title}」 id=${id}${detail ? `\n> ${detail}` : ""}`
     );
     return json({ reported: true });
   }
@@ -565,7 +565,7 @@ export type Cover = { tiles: CoverTile[]; brand: string | null; themeKey: string
 const COVER_TILES = 6;
 
 /**
- * ノートの絵 (サムネ)。差し込んだ曲のジャケ → アイドル・ユニットの判子 → 公演のセトリのジャケ の順に
+ * ブログの絵 (サムネ)。差し込んだ曲のジャケ → アイドル・ユニットの判子 → 公演のセトリのジャケ の順に
  * 最大 6 枚。書き手は画像を用意しなくてよい (Pokenote のパーティの絵と同じ考え方)。
  */
 export function buildCover(refs: { kind: string; id: string }[], showIds: string[], cards: Map<string, Card>): Cover {
@@ -603,7 +603,7 @@ export function buildCover(refs: { kind: string; id: string }[], showIds: string
   return { tiles, brand, themeKey };
 }
 
-/** 札をまとめて引けるだけ引いて、各ノートの絵を作る。 */
+/** 札をまとめて引けるだけ引いて、各ブログの絵を作る。 */
 async function covers(ctx: RouteContext, notes: { id: string; showIds: string[] }[]): Promise<{ covers: Map<string, Cover>; cards: Map<string, Card> }> {
   const refsBy = new Map<string, { kind: string; id: string }[]>();
   if (notes.length) {
@@ -621,7 +621,7 @@ async function covers(ctx: RouteContext, notes: { id: string; showIds: string[] 
   return { covers: new Map(notes.map((n) => [n.id, buildCover(refsBy.get(n.id) ?? [], n.showIds, cards)])), cards };
 }
 
-/** `?with=show` のとき、一覧の各ノートに公演の札の要約と絵を足す。 */
+/** `?with=show` のとき、一覧の各ブログに公演の札の要約と絵を足す。 */
 async function withShows<T extends { notes: ReturnType<typeof presentListItem>[] }>(ctx: RouteContext, body: T) {
   if (ctx.url.searchParams.get("with") !== "show") return body;
   const { covers: cv, cards } = await covers(ctx, body.notes);

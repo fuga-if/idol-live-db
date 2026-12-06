@@ -1,11 +1,11 @@
 import SwiftUI
 
-/// ノート (ブログ) の入口。プロデュース → みんな → ノート。
+/// ブログ (ブログ) の入口。プロデュース → みんな → ブログ。
 ///
-/// 上の切り替えで「みんな」(新しく公開されたノート) と「自分」(下書きと公開したもの)。右上の ✎ で書く。
-/// みんなのノートは Web のページで読む。自分のノートと下書きは押すと書く画面で開く。
-/// 見た目はノートの紙 (`NotePaper`) に揃え、アプリのほかの画面より静かにする。
-/// 公開したノートは横に払うか長押しで消せる。みんなのノートは長押しで通報できる (自分のものには出さない)。
+/// 上の切り替えで「みんな」(新しく公開されたブログ) と「自分」(下書きと公開したもの)。右上の ✎ で書く。
+/// みんなのブログは Web のページで読む。自分のブログと下書きは押すと書く画面で開く。
+/// 見た目はブログの紙 (`NotePaper`) に揃え、アプリのほかの画面より静かにする。
+/// 公開したブログは横に払うか長押しで消せる。みんなのブログは長押しで通報できる (自分のものには出さない)。
 struct NotesView: View {
     private static let moderation = noteModerationTexts()
 
@@ -19,7 +19,7 @@ struct NotesView: View {
     @State private var showsStart = false
     @State private var showLogin = false
     @State private var errorMessage: String?
-    /// 自分が公開したノートの id (みんなの一覧で通報を出さないため)。
+    /// 自分が公開したブログの id (みんなの一覧で通報を出さないため)。
     @State private var myNoteIds: Set<String> = []
     @State private var withdrawing: NoteService.Item?
     @State private var withdrawError: String?
@@ -43,7 +43,7 @@ struct NotesView: View {
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .background(NotePaper.bg)
-        .navigationTitle("ノート")
+        .navigationTitle("ブログ")
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(NotePaper.bg, for: .navigationBar)
         .toolbar {
@@ -102,7 +102,7 @@ struct NotesView: View {
         } else if let loadError, latest.isEmpty {
             quietLine(loadError)
         } else if latest.isEmpty {
-            quietLine("まだノートがありません。最初の 1 本を書いてみませんか。")
+            quietLine("まだブログがありません。最初の 1 本を書いてみませんか。")
         } else {
             ForEach(latest) { item in
                 Button {
@@ -125,7 +125,7 @@ struct NotesView: View {
         }
     }
 
-    /// 自分のノートか。公開したものの id で見る (書き手の @ID が同じでも見る)。
+    /// 自分のブログか。公開したものの id で見る (書き手の @ID が同じでも見る)。
     /// 読み込めていなければ通報シートが `GET /notes/:id/me` で確かめる。
     private func isMine(_ item: NoteService.Item) -> Bool {
         if myNoteIds.contains(item.id) { return true }
@@ -138,12 +138,12 @@ struct NotesView: View {
     @ViewBuilder
     private var own: some View {
         if !AuthService.shared.isSignedIn {
-            ImasSignInPrompt(message: "ノートを書くにはログインが必要です")
+            ImasSignInPrompt(message: "ブログを書くにはログインが必要です")
                 .noteRow()
         } else if isLoading && mine.isEmpty && drafts.isEmpty {
             quietLine("読み込んでいます")
         } else if mine.isEmpty && drafts.isEmpty {
-            quietLine(loadError ?? "書いたノートと下書きがここに並びます。右上から書きはじめられます。")
+            quietLine(loadError ?? "書いたブログと下書きがここに並びます。右上から書きはじめられます。")
         } else {
             if !drafts.isEmpty {
                 sectionLabel("下書き")
@@ -151,7 +151,7 @@ struct NotesView: View {
                     Button { Task { await open(draft: d) } } label: {
                         NoteRow(kind: d.kind, title: d.title.isEmpty ? "（題なし）" : d.title,
                                 preview: d.head.isEmpty ? nil : d.head,
-                                byline: d.noteId == nil ? nil : "公開中のノートの書き直し", date: d.updatedAt)
+                                byline: d.noteId == nil ? nil : "公開中のブログの書き直し", date: d.updatedAt)
                     }
                     .buttonStyle(.plain)
                     .noteRow()
@@ -166,7 +166,7 @@ struct NotesView: View {
                 }
             }
             if !mine.isEmpty {
-                sectionLabel("公開したノート")
+                sectionLabel("公開したブログ")
                 ForEach(mine) { item in
                     Button { Task { await open(note: item) } } label: {
                         NoteRow(kind: item.kind, title: item.title, preview: item.preview,
@@ -225,7 +225,7 @@ struct NotesView: View {
         do {
             if tab == 0 {
                 latest = try await NoteService.latest()
-                // 通報を自分のノートに出さないため。読めなくても一覧は出す (シートの側でも確かめる)。
+                // 通報を自分のブログに出さないため。読めなくても一覧は出す (シートの側でも確かめる)。
                 if AuthService.shared.isSignedIn, let m = try? await NoteService.mine() {
                     mine = m
                     myNoteIds = Set(m.map(\.id))
@@ -277,7 +277,7 @@ struct NotesView: View {
     }
 }
 
-/// ノートの通報シート。理由を 1 つ選び、詳しく書くのは任意 (お題の通報シートと同じ形)。
+/// ブログの通報シート。理由を 1 つ選び、詳しく書くのは任意 (お題の通報シートと同じ形)。
 struct NoteReportSheet: View {
     let noteId: String
     let onReported: () -> Void
@@ -350,7 +350,7 @@ struct NoteReportSheet: View {
     }
 }
 
-/// ノートの一覧の 1 行。罫も飾りも置かず、種類と日付・題・書き出しだけ。
+/// ブログの一覧の 1 行。罫も飾りも置かず、種類と日付・題・書き出しだけ。
 struct NoteRow: View {
     let kind: String
     let title: String

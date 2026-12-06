@@ -48,7 +48,7 @@ struct SideMenuView: View {
             } else {
                 ImasSideMenuHeader(
                     monogram: nil, title: "ログインしていません",
-                    subtitle: "ログインすると編集・投票・ノートができます"
+                    subtitle: "ログインすると編集・投票・ブログができます"
                 ) { state.go(.login) }
             }
             ScrollView {
@@ -56,9 +56,9 @@ struct SideMenuView: View {
                     item("担当アイドル", "heart", .oshi, count: records.pickCount)
                     item("P名刺", "person.text.rectangle", .producerCard)
                     ImasRowDivider(inset: DS.Space.rowH)
-                    // お題とノートは 1 行で直に開く。区分 (遊ぶ・記録・しらべる) は押すとその区分の一覧の画面 (タブとは別)。
+                    // お題とブログは 1 行で直に開く。区分 (遊ぶ・記録・しらべる) は押すとその区分の一覧の画面 (タブとは別)。
                     item("お題", "chart.bar.doc.horizontal", .polls)
-                    item("ノート", "pencil.line", .notes)
+                    item("ブログ", "pencil.line", .notes)
                     item("遊ぶ", "gamecontroller", .play)
                     item("記録", "chart.bar.fill", .records, count: records.attendedCount, countLabel: "参加")
                     item("しらべる", "magnifyingglass", .research)
@@ -115,7 +115,7 @@ struct SideMenuDestinationScreen: View {
         case .settings: MyPageView(scope: .settings)
         case .help: HelpView()
         case .login: LoginToEditSheet()
-        // ログイン中は自分のノートから、未ログインはみんなのノートから。
+        // ログイン中は自分のブログから、未ログインはみんなのブログから。
         case .notes: wrapped { NotesView(initialTab: AuthService.shared.isSignedIn ? 1 : 0) }
         case .producerCard: wrapped { MyProducerCardView() }
         case .oshi: MyOshiView()

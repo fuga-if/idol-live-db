@@ -1,5 +1,5 @@
 /**
- * ノートを書く画面 (/notes/write/) の動き。アプリの書く画面 (NoteWritingSheet.swift) を Web に移したもの。
+ * ブログを書く画面 (/notes/write/) の動き。アプリの書く画面 (NoteWritingSheet.swift) を Web に移したもの。
  *
  * - 本文の編集面はアプリと同じ note_editor.html を iframe で開く (同じ origin なので `editor.*` を直に呼び、
  *   向こうからは postMessage で {type:'change'|'title'|'state'|'link'|'meta'|'ready'} が来る)。
@@ -8,7 +8,7 @@
  * - 読み書きは Worker の中継 (/notes/api/…。Cookie のセッションを Bearer にして API へ) だけ。
  * - 書いている途中は 2 秒止まるたびに下書きに残す (アプリと同じ下書き。端末をまたいで続きから書ける)。
  *
- * 開き方: /notes/write/?draft=<下書き> | ?note=<書き直すノート> | ?kind=<種類>[&show=<公演>]
+ * 開き方: /notes/write/?draft=<下書き> | ?note=<書き直すブログ> | ?kind=<種類>[&show=<公演>]
  *
  * 参戦レポは同じライブの公演をいくつでも付けられる (DAY1・DAY2 をまとめて 1 本)。ライブを探して公演に印を付ける。
  */
@@ -117,7 +117,7 @@ class Writer {
         this.title = n.title;
         this.showIds = n.showIds ?? (n.showId ? [n.showId] : []);
         markdown = n.markdown;
-      } else toast("このノートは書き直せません。新しく書きます。", "error");
+      } else toast("このブログは書き直せません。新しく書きます。", "error");
     } else {
       const k = q.get("kind");
       if (k && kinds.some((x) => x.wire === k)) this.kind = k;
@@ -346,7 +346,7 @@ class Writer {
     const me = await api<{ handle: string | null }>("GET", "/auth/me");
     if (me.status === 401) return goLogin();
     if (me.ok && !me.body.handle) {
-      // @ID が無いと公開できない (ノートの URL と書き手のページに出る)。下書きに残して @ID を決めに行く。
+      // @ID が無いと公開できない (ブログの URL と書き手のページに出る)。下書きに残して @ID を決めに行く。
       await this.saveNow();
       const next = this.draftId ? `/notes/write/?draft=${this.draftId}` : "/notes/write/";
       location.href = `/notes/welcome/?next=${encodeURIComponent(next)}`;

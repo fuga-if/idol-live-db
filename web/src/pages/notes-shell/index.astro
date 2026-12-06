@@ -5,15 +5,15 @@ import "../../styles/notes.css";
 import { meta } from "../../lib/data";
 
 /**
- * ノートのページの枠 (直接は開かない)。
+ * ブログのページの枠 (直接は開かない)。
  *
- * ノート (`/notes/*`) は利用者がいつでも書き足すので、日次ビルドでは焼けない。
+ * ブログ (`/notes/*`) は利用者がいつでも書き足すので、日次ビルドでは焼けない。
  * web の Worker (`web/worker/`) がこの HTML を土台にし、<head> の値と `[data-note-root]` の中身を
  * その場で差し込む。ここの文言は差し込みに失敗したときにだけ見える仮のもの。
  * サイトマップからは外し (astro.config)、直接来ても検索に載らないよう noindex。
  */
 const seo: SeoBlock = {
-  title: "ノート | アイドルライブDB",
+  title: "ブログ | アイドルライブDB",
   description: "アイマスのプロデューサーが書いたライブの参戦レポ、推し語り、曲の話。",
   canonical: "/notes/",
   ogImage: "/og/default.png",
@@ -21,7 +21,7 @@ const seo: SeoBlock = {
   jsonLd: {},
   breadcrumbs: [
     { name: "ホーム", path: "/" },
-    { name: "ノート", path: "/notes/" },
+    { name: "ブログ", path: "/notes/" },
   ],
 };
 // 歌詞の引用が取りに行く API の origin (Rust が出した歌詞検索の URL から)。Web で歌詞を出さないなら空。
