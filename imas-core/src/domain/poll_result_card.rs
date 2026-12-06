@@ -169,9 +169,24 @@ pub struct PollShareImage {
     /// ブランドの画像ならそのブランド (差し色に使う)。全体は None。
     pub brand_id: Option<String>,
     pub card: PollResultCard,
+    /// ブランド別のまとめ (1 枚にブランドごとの上位を並べる) のときだけ。全体・各ブランドは None
+    /// (見出しは `card` の kicker / title / subtitle を使い、表彰台と行は空)。
+    pub digest: Option<Vec<PollDigestBrand>>,
     /// 開いたときに ✓ を付けておくか。
     pub selected_by_default: bool,
 }
+
+/// ブランド別のまとめの 1 ブランド分。
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
+pub struct PollDigestBrand {
+    pub brand_id: String,
+    pub label: String,
+    /// そのブランドの中の上位 (同票は同順位、3 件まで)。
+    pub rows: Vec<PollCardRow>,
+}
+
+/// まとめの 1 ブランドに載せる数。
+const DIGEST_ROWS: usize = 3;
 
 #[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
 pub struct PollShareSet {
@@ -180,7 +195,7 @@ pub struct PollShareSet {
 }
 
 /// 全体とブランド別の結果画像を一度に組む。ブランドが 1 つしか無いお題は全体と同じ絵になるので
-/// ブランド別を作らない。✓ は X に渡せる数 (全体 + 票の多いブランド) だけ付けておく。
+/// ブランド別を作らない。✓ は全体とブランド別のまとめの 2 枚に付けておく。
 pub fn poll_share_set(input: &PollShareSetInput) -> PollShareSet {
     if input.card.entries.iter().all(|e| e.vote_count == 0) {
         return PollShareSet { images: vec![] };
@@ -208,13 +223,14 @@ pub fn poll_share_set(input: &PollShareSetInput) -> PollShareSet {
         label: "全体".to_string(),
         brand_id: None,
         card: poll_result_card(&input.card),
+        digest: None,
         selected_by_default: true,
     }];
     if groups.len() < 2 {
         return PollShareSet { images };
     }
 
-    let mut brand_images: Vec<(u32, PollShareImage)> = groups
+    let brand_images: Vec<PollShareImage> = groups
         .into_iter()
         .map(|((_, brand_id), entries)| {
             let name = names.get(brand_id.as_str()).copied().unwrap_or(brand_id.as_str()).to_string();
@@ -226,24 +242,39 @@ pub fn poll_share_set(input: &PollShareSetInput) -> PollShareSet {
             });
             card.kicker = format!("みんなの投票 ・ {name}");
             card.subtitle = format!("{name}の{}", card.subtitle);
-            let image = PollShareImage {
+            PollShareImage {
                 key: brand_id.clone(),
                 label: name,
                 brand_id: Some(brand_id),
                 card,
+                digest: None,
                 selected_by_default: false,
-            };
-            (total, image)
+            }
         })
         .collect();
 
-    // ✓ は票の多いブランドから (同票はブランドの並び順)。
-    let mut by_votes: Vec<usize> = (0..brand_images.len()).collect();
-    by_votes.sort_by(|a, b| brand_images[*b].0.cmp(&brand_images[*a].0));
-    for i in by_votes.into_iter().take(X_IMAGE_LIMIT as usize - 1) {
-        brand_images[i].1.selected_by_default = true;
-    }
-    images.extend(brand_images.into_iter().map(|(_, image)| image));
+    // 2 枚目: ブランドごとの上位を 1 枚に詰めたまとめ。全体とこの 2 枚に ✓ を付けておく
+    // (ブランドごとの画像は X に渡せる 4 枚を超えやすいので、選びたい人だけ足す)。
+    let digest: Vec<PollDigestBrand> = brand_images
+        .iter()
+        .map(|image| PollDigestBrand {
+            brand_id: image.key.clone(),
+            label: image.label.clone(),
+            rows: image.card.podium.iter().chain(image.card.rest.iter()).take(DIGEST_ROWS).cloned().collect(),
+        })
+        .collect();
+    let mut digest_card = poll_result_card(&PollResultCardInput { entries: vec![], ..input.card.clone() });
+    digest_card.kicker = "みんなの投票 ・ ブランド別".to_string();
+    digest_card.subtitle = format!("{}ブランドの上位 ・ {}", digest.len(), digest_card.subtitle.split(" ・ ").last().unwrap_or(""));
+    images.push(PollShareImage {
+        key: "brands".to_string(),
+        label: "ブランド別まとめ".to_string(),
+        brand_id: None,
+        card: digest_card,
+        digest: Some(digest),
+        selected_by_default: true,
+    });
+    images.extend(brand_images);
     PollShareSet { images }
 }
 
@@ -495,16 +526,22 @@ mod tests {
             ("a", 9, "ml"), ("b", 7, "cg"), ("c", 5, "ml"), ("d", 3, "765as"), ("e", 2, "sc"), ("f", 1, "sidem"), ("g", 0, "cg"),
         ]));
         let keys: Vec<&str> = set.images.iter().map(|i| i.key.as_str()).collect();
-        assert_eq!(keys, vec!["all", "765as", "cg", "ml", "sidem", "sc"]);
-        let ml = &set.images[3];
+        assert_eq!(keys, vec!["all", "brands", "765as", "cg", "ml", "sidem", "sc"]);
+        let ml = &set.images[4];
         assert_eq!(ml.card.kicker, "みんなの投票 ・ ミリオン");
         assert_eq!(ml.card.subtitle, "ミリオンの2曲に14票 ・ 2026.10.06 締切");
         assert_eq!(ml.card.podium.iter().map(|r| (r.entity_id.as_str(), r.rank)).collect::<Vec<_>>(), vec![("a", 1), ("c", 2)]);
         // 名前の分からないブランドは id のまま。
-        assert_eq!(set.images[5].label, "sc");
-        // ✓ は全体 + 票の多い 3 ブランド (ミリオン 14・シンデレラ 7・765AS 3)。
+        assert_eq!(set.images[6].label, "sc");
+        // ✓ は全体とまとめの 2 枚。
         let picked: Vec<&str> = set.images.iter().filter(|i| i.selected_by_default).map(|i| i.key.as_str()).collect();
-        assert_eq!(picked, vec!["all", "765as", "cg", "ml"]);
+        assert_eq!(picked, vec!["all", "brands"]);
+        // まとめはブランドの並び順で、各ブランドの上位。
+        let digest = set.images[1].digest.as_ref().unwrap();
+        assert_eq!(digest.iter().map(|b| b.brand_id.as_str()).collect::<Vec<_>>(), vec!["765as", "cg", "ml", "sidem", "sc"]);
+        assert_eq!(digest[2].rows.iter().map(|r| (r.entity_id.as_str(), r.rank)).collect::<Vec<_>>(), vec![("a", 1), ("c", 2)]);
+        assert_eq!(set.images[1].card.subtitle, "5ブランドの上位 ・ 2026.10.06 締切");
+        assert!(set.images[1].card.podium.is_empty());
     }
 
     #[test]

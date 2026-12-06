@@ -25,6 +25,8 @@ import kotlinx.coroutines.launch
 import uniffi.imas_core.BrandShortName
 import uniffi.imas_core.PollEntryBrand
 import uniffi.imas_core.PollShareSet
+import uniffi.imas_core.PollShareImage
+import uniffi.imas_core.PollDigestBrand
 import uniffi.imas_core.PollShareSetInput
 import uniffi.imas_core.pollShareButtonLabel
 import uniffi.imas_core.pollShareNote
@@ -152,7 +154,7 @@ fun PollShareSheet(
                 brandNames = brands.map { BrandShortName(it.id, it.shortName) }
             )
         )
-        val rows = built.images.flatMap { it.card.podium + it.card.rest }
+        val rows = built.images.flatMap { it.card.podium + it.card.rest + it.digest.orEmpty().flatMap { b -> b.rows } }
         items = resolvePollShareItems(
             context = context,
             ids = rows.map { it.entityId }.distinct(),
@@ -180,7 +182,7 @@ fun PollShareSheet(
                             val capture = rememberShareCardCapture()
                             SideEffect { captures[image.key] = capture }
                             ShareCardCanvas(size = ShareCardRatio.PORTRAIT.size, capture = capture) {
-                                PollResultShareCard(card = image.card, items = items, size = ShareCardRatio.PORTRAIT.size)
+                                PollShareImageCard(image = image, items = items, size = ShareCardRatio.PORTRAIT.size)
                             }
                         }
                     }
@@ -306,6 +308,79 @@ private fun stubParts(ymd: String): Pair<String, String>? {
  * 画像: 投票結果のポスター。骨格は [PosterShareScaffold]、中身は 1〜3 位の表彰台 (2 位・1 位・3 位の順) と
  * 4 位以降の 2 列。票数は表彰台の名前の下と行末に刷る。焼き込む固定キャンバスなので色は固定色、文字は固定 sp。
  */
+/** シェアの画像 1 枚の絵。ブランド別のまとめはまとめの組み、ほかは表彰台のポスター。 */
+@Composable
+private fun PollShareImageCard(image: PollShareImage, items: Map<String, PollResultShareItem>, size: ShareCardSize) {
+    val digest = image.digest
+    if (digest != null) PollBrandDigestShareCard(image.card, digest, items, size)
+    else PollResultShareCard(image.card, items, size)
+}
+
+/** 画像: ブランド別のまとめ。ブランドごとに上位 3 つを 2 列に詰める (ブランドの印はブランド色の棒)。iOS と同じ組み。 */
+@Composable
+private fun PollBrandDigestShareCard(
+    card: PollResultCard,
+    brands: List<PollDigestBrand>,
+    items: Map<String, PollResultShareItem>,
+    size: ShareCardSize
+) {
+    // ブランドが 6 つまでなら 3 段に収まるので字を大きくする (7 つ以上は 4〜5 段に詰める)。
+    val roomy = brands.size <= 6
+    PosterShareScaffold(
+        palette = rememberShareCardPalette(seed = null),
+        width = size.widthUnits.dp,
+        height = size.heightUnits.dp,
+        kicker = card.kicker,
+        trailingKicker = card.imprint,
+        title = card.title,
+        titleSize = 38.sp,
+        subtitle = card.subtitle
+    ) {
+        Column(
+            Modifier.fillMaxWidth().padding(top = if (roomy) 26.dp else 18.dp),
+            verticalArrangement = Arrangement.spacedBy(if (roomy) 26.dp else 14.dp)
+        ) {
+            brands.chunked(2).forEach { pair ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(22.dp)) {
+                    pair.forEach { DigestBlock(it, items, roomy, Modifier.weight(1f)) }
+                    if (pair.size == 1) Box(Modifier.weight(1f))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DigestBlock(brand: PollDigestBrand, items: Map<String, PollResultShareItem>, roomy: Boolean, modifier: Modifier) {
+    val accent = rememberShareCardPalette(seed = BrandColors.hex(brand.brandId)).accent
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(if (roomy) 8.dp else 5.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+            Box(Modifier.width(4.dp).height(if (roomy) 17.dp else 13.dp).background(accent))
+            Text(brand.label, fontSize = if (roomy) 17.sp else 13.sp, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 1)
+        }
+        brand.rows.forEach { row ->
+            val first = row.rank == 1u
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                Text(
+                    "${row.rank}", fontSize = if (roomy) 20.sp else 15.sp, fontWeight = FontWeight.ExtraBold,
+                    color = if (first) Color.White else Color.White.copy(alpha = 0.5f), textAlign = TextAlign.End,
+                    modifier = Modifier.width(if (roomy) 18.dp else 14.dp)
+                )
+                Text(
+                    items[row.entityId]?.name.orEmpty(), fontSize = if (roomy) 15.sp else 12.sp,
+                    fontWeight = if (first) FontWeight.Bold else FontWeight.SemiBold,
+                    color = Color.White.copy(alpha = if (first) 1f else 0.85f),
+                    maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f)
+                )
+                Text(
+                    "${row.voteCount}", fontSize = if (roomy) 18.sp else 14.sp, fontWeight = FontWeight.ExtraBold,
+                    color = Color.White.copy(alpha = 0.7f)
+                )
+            }
+        }
+    }
+}
+
 @Composable
 private fun PollResultShareCard(card: PollResultCard, items: Map<String, PollResultShareItem>, size: ShareCardSize) {
     val palette = rememberShareCardPalette(seed = card.podium.firstOrNull()?.let { items[it.entityId]?.seed })

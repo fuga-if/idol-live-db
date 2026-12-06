@@ -43,7 +43,7 @@ struct PollShareSheet: View {
                                           canvas: CGSize(width: cardSize.width, height: cardSize.height)) {
                                 toggle(image.key)
                             } card: {
-                                PollResultShareCard(card: image.card, items: items, size: cardSize)
+                                PollShareImageCard(image: image, items: items, size: cardSize)
                             }
                         }
                     }
@@ -78,7 +78,7 @@ struct PollShareSheet: View {
     private func share() {
         guard let set else { return }
         let picked = set.images.filter { selected.contains($0.key) }
-        let images = picked.compactMap { ShareCardRenderer.render(PollResultShareCard(card: $0.card, items: items, size: cardSize)) }
+        let images = picked.compactMap { ShareCardRenderer.render(PollShareImageCard(image: $0, items: items, size: cardSize)) }
         guard images.count == picked.count else {
             showRenderError = true
             return
@@ -111,12 +111,87 @@ struct PollShareSheet: View {
         var ids: [String] = []
         var imageIds: Set<String> = []
         for image in built.images {
-            for row in image.card.podium + image.card.rest where !ids.contains(row.entityId) { ids.append(row.entityId) }
+            let rows = image.card.podium + image.card.rest + (image.digest ?? []).flatMap(\.rows)
+            for row in rows where !ids.contains(row.entityId) { ids.append(row.entityId) }
             imageIds.formUnion(image.card.podium.map(\.entityId))
         }
         items = await PollShareItems.resolve(ids: ids, imageIds: imageIds, target: poll.targetType)
         selected = Set(built.images.filter(\.selectedByDefault).map(\.key))
         set = built
+    }
+}
+
+/// シェアの画像 1 枚の絵。ブランド別のまとめはまとめの組み、ほかは表彰台のポスター。
+struct PollShareImageCard: View {
+    let image: PollShareImage
+    let items: [String: PollResultShareItem]
+    var size: ShareCard.Size = ShareCard.portrait
+
+    var body: some View {
+        if let digest = image.digest {
+            PollBrandDigestShareCard(card: image.card, brands: digest, items: items, size: size)
+        } else {
+            PollResultShareCard(card: image.card, items: items, size: size)
+        }
+    }
+}
+
+/// 画像: ブランド別のまとめ。ブランドごとに上位 3 つを 2 列に詰める (ブランドの印はブランド色の棒)。
+struct PollBrandDigestShareCard: View {
+    let card: PollResultCard
+    let brands: [PollDigestBrand]
+    let items: [String: PollResultShareItem]
+    var size: ShareCard.Size = ShareCard.portrait
+
+    /// ブランドが 6 つまでなら 3 段に収まるので字を大きくする (7 つ以上は 4〜5 段に詰める)。
+    private var roomy: Bool { brands.count <= 6 }
+
+    var body: some View {
+        PosterShareScaffold(
+            palette: ShareCardPalette(seed: nil),
+            width: size.width, height: size.height,
+            kicker: card.kicker,
+            trailingKicker: card.imprint,
+            title: card.title,
+            titleSize: 38,
+            subtitle: card.subtitle
+        ) {
+            let columns = Array(repeating: GridItem(.flexible(), spacing: 22, alignment: .top), count: 2)
+            LazyVGrid(columns: columns, alignment: .leading, spacing: roomy ? 26 : 14) {
+                ForEach(brands, id: \.brandId) { brand in block(brand) }
+            }
+            .padding(.top, roomy ? 26 : 18)
+        }
+    }
+
+    private func block(_ brand: PollDigestBrand) -> some View {
+        VStack(alignment: .leading, spacing: roomy ? 8 : 5) {
+            HStack(spacing: 7) {
+                Rectangle()
+                    .fill(ShareCardPalette(seed: BrandColors.hex(for: brand.brandId)).accent)
+                    .frame(width: 4, height: roomy ? 17 : 13)
+                Text(brand.label)
+                    .font(.system(size: roomy ? 17 : 13, weight: .heavy))
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+            }
+            ForEach(brand.rows, id: \.entityId) { row in
+                HStack(spacing: 7) {
+                    Text("\(row.rank)")
+                        .font(.system(size: roomy ? 20 : 15, weight: .heavy).width(.compressed).monospacedDigit())
+                        .foregroundStyle(row.rank == 1 ? .white : .white.opacity(0.5))
+                        .frame(width: roomy ? 18 : 14, alignment: .trailing)
+                    Text(items[row.entityId]?.name ?? "")
+                        .font(.system(size: roomy ? 15 : 12, weight: row.rank == 1 ? .bold : .semibold))
+                        .foregroundStyle(.white.opacity(row.rank == 1 ? 1 : 0.85))
+                        .lineLimit(1)
+                    Spacer(minLength: 4)
+                    Text("\(row.voteCount)")
+                        .font(.system(size: roomy ? 18 : 14, weight: .heavy).width(.compressed).monospacedDigit())
+                        .foregroundStyle(.white.opacity(0.7))
+                }
+            }
+        }
     }
 }
 
