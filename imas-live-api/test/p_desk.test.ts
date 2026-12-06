@@ -10,9 +10,12 @@ import {
   jstDay,
   newlyCreated,
   newsRowFromArticle,
+  scheduleRowFromArticle,
+  videosFromFeed,
   sweepDesk,
 } from "../src/p_desk";
-import { callJson } from "./support/worker";
+import { bearer, callJson } from "./support/worker";
+import { mergeDeskReads } from "../src/routes/desk";
 
 const CMS = "https://cmsapi-frontend.idolmaster-official.jp";
 
@@ -35,6 +38,10 @@ beforeEach(async () => {
     env.DB.prepare("DELETE FROM discord_digest_cursors"),
     env.DB.prepare("DELETE FROM song_lyrics"),
     env.DB.prepare("DELETE FROM polls"),
+    env.DB.prepare("DELETE FROM poll_entries"),
+    env.DB.prepare("DELETE FROM desk_reads"),
+    env.DB.prepare("DELETE FROM desk_videos"),
+    env.DB.prepare("DELETE FROM official_schedule"),
   ]);
 });
 
@@ -67,10 +74,69 @@ describe("公式ニュースの取り込み", () => {
   it("30 分経つまでは取り込み直さない", async () => {
     const now = 1_800_000_000_000;
     mockCms([article("01_1", "一つ目", 1796000000, [])]);
+    fetchMock.get(CMS)
+      .intercept({ path: (p: string) => p.startsWith("/sitern/api/cmsbase/Token/get") })
+      .reply(200, JSON.stringify({ data: { token: "tok" } }));
+    fetchMock.get(CMS)
+      .intercept({ path: (p: string) => p.includes("SCHEDULE") })
+      .reply(200, JSON.stringify({ data: { article_list: [] } }));
+    fetchMock.get("https://www.youtube.com")
+      .intercept({ path: (p: string) => p.startsWith("/feeds/videos.xml?channel_id=") })
+      .reply(200, "<feed><title>ch</title></feed>");
     await ingestDesk(env, now, true);
     // 2 回目は通信しない (fetchMock に何も積んでいないので、通信すれば失敗する)。
     await ingestDesk(env, now + DESK_INGEST_INTERVAL_MS - 1, true);
     expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM official_news").first<{ n: number }>())?.n).toBe(1);
+  });
+});
+
+describe("公式スケジュール", () => {
+  it("記事 1 件を行にする (回ごとに id を分ける・URL は path から)", () => {
+    const a = {
+      path: "01_20011", title: " デレラジ☆（スター） ", event_startdate: 1796569200, event_enddate: 1796655599,
+      brand: [{ code: "CINDERELLAGIRLS" }], categories: { subcategory: [{ code: "RADIO" }] },
+    };
+    expect(scheduleRowFromArticle(a)).toEqual({
+      id: "01_20011@1796569200",
+      title: "デレラジ☆（スター）",
+      kinds: "RADIO",
+      brands: "CINDERELLAGIRLS",
+      url: "https://idolmaster-official.jp/schedule/01_20011.html",
+      starts_at: 1796569200000,
+      ends_at: 1796655599000,
+    });
+    expect(scheduleRowFromArticle({ path: "x/../y", title: "t", event_startdate: 1 })).toBeNull();
+  });
+
+  it("GET /desk は昨日から明後日までに始まるものを返す", async () => {
+    const now = Date.now();
+    await env.DB.batch([
+      env.DB.prepare("INSERT INTO official_schedule (id, title, kinds, brands, url, starts_at, ends_at, fetched_at) VALUES ('a@1', 'ラジオ', 'RADIO', 'GAKUEN', 'https://idolmaster-official.jp/schedule/a.html', ?, ?, 0)").bind(now + 3600_000, now + 7200_000),
+      env.DB.prepare("INSERT INTO official_schedule (id, title, kinds, brands, url, starts_at, ends_at, fetched_at) VALUES ('b@1', '先の話', '', '', 'https://idolmaster-official.jp/schedule/b.html', ?, ?, 0)").bind(now + 5 * 86400_000, now + 5 * 86400_000),
+    ]);
+    const { body } = await callJson("GET", "/desk?days=8");
+    expect(body.schedule).toEqual([
+      { id: "a@1", title: "ラジオ", kinds: ["RADIO"], brands: ["GAKUEN"], url: "https://idolmaster-official.jp/schedule/a.html", startsAt: now + 3600_000, endsAt: now + 7200_000 },
+    ]);
+  });
+});
+
+describe("公式 YouTube の新着", () => {
+  it("チャンネルの RSS から動画 id・題・チャンネル名・サムネ・公開日時を読む", () => {
+    const xml = `<feed><title>アイドルマスターチャンネル</title>
+      <entry><yt:videoId>Y4-BNqGItSI</yt:videoId><title>【ミリシタ】MV &amp; ほか</title><published>2026-12-05T10:00:35+00:00</published>
+      <media:group><media:thumbnail url="https://i2.ytimg.com/vi/Y4-BNqGItSI/hqdefault.jpg" width="480"/></media:group></entry>
+      <entry><title>id の無い entry</title></entry></feed>`;
+    expect(videosFromFeed(xml)).toEqual([
+      {
+        id: "Y4-BNqGItSI",
+        title: "【ミリシタ】MV & ほか",
+        channel: "アイドルマスターチャンネル",
+        url: "https://www.youtube.com/watch?v=Y4-BNqGItSI",
+        thumbnail: "https://i2.ytimg.com/vi/Y4-BNqGItSI/hqdefault.jpg",
+        published_at: Date.parse("2026-12-05T10:00:35+00:00"),
+      },
+    ]);
   });
 });
 
@@ -129,23 +195,55 @@ describe("GET /desk", () => {
       env.DB.prepare("INSERT INTO desk_updates (kind, subject_id, day, record_ids, at) VALUES ('setlist', 'sh_a', '2026-12-05', '[\"i1\",\"i2\"]', ?)")
         .bind(now - 7200_000),
       env.DB.prepare("INSERT INTO song_lyrics (song_id, status, first_published_at) VALUES ('s1', 'published', datetime('now', '-1 hour'))"),
+      env.DB.prepare("INSERT INTO desk_videos (id, title, channel, url, thumbnail, published_at, fetched_at) VALUES ('vid_000001', '動画', 'ch', 'https://www.youtube.com/watch?v=vid_000001', NULL, ?, 0)").bind(now - 600_000),
       env.DB.prepare("INSERT INTO song_lyrics (song_id, status, first_published_at) VALUES ('s2', 'draft', datetime('now', '-1 hour'))"),
       env.DB.prepare("INSERT INTO polls (id, title, target_type, created_by, ends_at) VALUES ('p1', 'お題', 'song', 'u', datetime('now', '+2 days'))"),
       env.DB.prepare("INSERT INTO polls (id, title, target_type, created_by, ends_at) VALUES ('p2', '終わった', 'song', 'u', datetime('now', '-1 day'))"),
     ]);
     const { status, body, res } = await callJson("GET", "/desk?days=14");
     expect(status).toBe(200);
-    expect(res.headers.get("Cache-Control")).toBe("public, max-age=300");
+    expect(res.headers.get("Cache-Control")).toBe("public, max-age=120");
     expect(body.news).toEqual([
       { id: "01_new", title: "新しい", brands: ["SIDEM", "SHINYCOLORS"], url: "https://idolmaster-official.jp/news/01_new.html", publishedAt: now - 3600_000 },
+    ]);
+    expect(body.videos).toEqual([
+      { id: "vid_000001", title: "動画", channel: "ch", url: "https://www.youtube.com/watch?v=vid_000001", thumbnail: "https://i.ytimg.com/vi/vid_000001/mqdefault.jpg", publishedAt: now - 600_000 },
     ]);
     expect(body.updates.map((u: any) => [u.kind, u.subjectId, u.ids])).toEqual([
       ["lyrics", "", ["s1"]],
       ["setlist", "sh_a", ["i1", "i2"]],
     ]);
-    expect(body.polls.map((p: any) => p.id)).toEqual(["p1"]);
+    // 受付中を先に、締め切ったお題も期間内なら続けて返す (「結果が出ました」の材料)。
+    expect(body.polls.map((p: any) => p.id)).toEqual(["p1", "p2"]);
     expect(typeof body.polls[0].createdAt).toBe("number");
     expect(body.polls[0].endsAt).toBeGreaterThan(now);
+  });
+
+  it("お題に票数・主役・ブランドを添え、途中の票を伏せるお題は受付中は票数を出さない", async () => {
+    await env.DB.batch([
+      env.DB.prepare(
+        "INSERT INTO polls (id, title, target_type, created_by, ends_at, subject_type, subject_id, scope_brand_ids) VALUES ('q1', 'a', 'song', 'u', datetime('now', '+1 day'), 'idol', 'idol_x', '[\"sc\"]')"
+      ),
+      env.DB.prepare("INSERT INTO polls (id, title, target_type, created_by, ends_at, hide_interim) VALUES ('q2', 'b', 'song', 'u', datetime('now', '+2 day'), 1)"),
+      env.DB.prepare("INSERT INTO poll_entries (poll_id, entity_id, vote_count) VALUES ('q1', 's1', 3), ('q1', 's2', 4), ('q2', 's1', 9)"),
+    ]);
+    const { body } = await callJson("GET", "/desk?days=12");
+    expect(body.polls).toEqual([
+      expect.objectContaining({ id: "q1", totalVotes: 7, subjectType: "idol", subjectId: "idol_x", scopeBrandIds: ["sc"] }),
+      expect.objectContaining({ id: "q2", totalVotes: null, subjectType: null, scopeBrandIds: [] }),
+    ]);
+  });
+
+  it("締め切ったお題が多くても、受付中のお題は落ちない", async () => {
+    const stmts = Array.from({ length: 90 }, (_, i) =>
+      env.DB.prepare(`INSERT INTO polls (id, title, target_type, created_by, ends_at) VALUES (?, 't', 'song', 'u', datetime('now', '-${(i % 10) + 1} hours'))`).bind(`old${i}`)
+    );
+    stmts.push(env.DB.prepare("INSERT INTO polls (id, title, target_type, created_by, ends_at) VALUES ('open_far', 't', 'song', 'u', datetime('now', '+9 days'))"));
+    stmts.push(env.DB.prepare("INSERT INTO polls (id, title, target_type, created_by, ends_at) VALUES ('open_near', 't', 'song', 'u', datetime('now', '+1 days'))"));
+    await env.DB.batch(stmts);
+    const { body } = await callJson("GET", "/desk?days=10");
+    expect(body.polls.slice(0, 2).map((p: any) => p.id)).toEqual(["open_near", "open_far"]);
+    expect(body.polls).toHaveLength(80);
   });
 
   it("days は 1〜60 に収める", async () => {
@@ -169,5 +267,31 @@ describe("掃除", () => {
     await sweepDesk(env, now);
     expect((await env.DB.prepare("SELECT id FROM official_news").all()).results).toEqual([{ id: "new" }]);
     expect((await env.DB.prepare("SELECT day FROM desk_updates").all()).results).toEqual([{ day: "d2" }]);
+  });
+});
+
+describe("既読 (/me/desk-reads)", () => {
+  it("足すだけで合わせる (id は和・時刻は大きい方・上限 1000)", () => {
+    const prev = { readIds: ["a", "b"], readBefore: 10, lastSeen: 20 };
+    expect(mergeDeskReads(prev, { readIds: ["b", "c", "bad id with spaces"], readBefore: 5, lastSeen: 30 })).toEqual({
+      readIds: ["a", "b", "c"],
+      readBefore: 10,
+      lastSeen: 30,
+    });
+    const many = Array.from({ length: 1001 }, (_, i) => `news:${i}`);
+    const merged = mergeDeskReads({ readIds: [], readBefore: 0, lastSeen: 0 }, { readIds: many });
+    expect(merged.readIds).toHaveLength(1000);
+    expect(merged.readIds[0]).toBe("news:1");
+  });
+
+  it("ログインしていなければ 401、本人の分だけ読み書きする", async () => {
+    expect((await callJson("GET", "/me/desk-reads")).status).toBe(401);
+    const me = await bearer("u_reads");
+    const put = await callJson("PUT", "/me/desk-reads", { headers: me, body: { readIds: ["news:01_1", "setlist:sh|2026-12-05|3"], lastSeen: 100 } });
+    expect(put.status).toBe(200);
+    await callJson("PUT", "/me/desk-reads", { headers: me, body: { readIds: ["news:01_2"], readBefore: 50, lastSeen: 90 } });
+    const got = await callJson("GET", "/me/desk-reads", { headers: me });
+    expect(got.body).toEqual({ readIds: ["news:01_1", "setlist:sh|2026-12-05|3", "news:01_2"], readBefore: 50, lastSeen: 100 });
+    expect((await callJson("GET", "/me/desk-reads", { headers: await bearer("someone_else") })).body.readIds).toEqual([]);
   });
 });

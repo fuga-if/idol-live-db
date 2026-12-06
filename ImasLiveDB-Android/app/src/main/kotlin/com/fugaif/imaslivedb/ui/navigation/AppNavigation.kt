@@ -335,6 +335,11 @@ fun AppNavigation() {
     val currentEntry by navControllers.getValue(current).currentBackStackEntryAsState()
     val atTabRoot = currentEntry != null && navControllers.getValue(current).previousBackStackEntry == null
 
+    // Pデスクの未読の数をタブに出すため、開く前に 1 回読む (画面と同じ 1 つを見る)。
+    val pdesk = com.fugaif.imaslivedb.ui.produce.pDeskViewModel()
+    val pdeskState by pdesk.uiState.collectAsState()
+    LaunchedEffect(Unit) { pdesk.refresh() }
+
     Box(Modifier.fillMaxSize()) {
     Row {
         if (wide) {
@@ -353,7 +358,10 @@ fun AppNavigation() {
                 // ナビゲーションバー本体 (地は平らなまま)。再生中バーはここに相乗りせず、
                 // 中身の上に浮く枠として下で重ねる (ステージの間は出さない)。
                 if (!wide && !BottomBarVisibility.isHidden) {
-                    BottomNavBar(items = barItems, current = current, onSelect = selectDestination)
+                    BottomNavBar(
+                        items = barItems, current = current, onSelect = selectDestination,
+                        badges = mapOf(AppDestination.PRODUCE to pdeskState.unreadCount)
+                    )
                 }
             }
         ) { innerPadding ->

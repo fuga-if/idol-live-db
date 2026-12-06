@@ -108,6 +108,8 @@ struct ContentView: View {
             // 一覧やピッカーは Idol の配列しか持たないので、CV 名は辞書から引く。
             // 行ごとに DB を叩くと N+1 になる (300件程度なのでまとめて持つ)。
             await VoiceActorDirectory.shared.load()
+            // Pデスクの未読の数をタブに出すため、開く前に 1 回読む。
+            Task { await PDeskModel.shared.load() }
             ReviewPrompt.registerLaunch()
             // 聞くのは「参加ライブを登録した次に立ち上げたとき」になる。作業の途中や
             // 登録直後に被せず、落ち着いてタブ画面を見ている場面で1度だけ出す。
@@ -198,6 +200,7 @@ struct ContentView: View {
                 ForEach(primaryItems, id: \.destination) { item in
                     DestinationScreen(destination: item.destination)
                         .tabItem { Label(item.label, systemImage: item.destination.systemImage) }
+                        .badge(item.destination == .produce ? PDeskModel.shared.unreadCount : 0)
                         .tag(item.destination)
                 }
             }
@@ -387,5 +390,7 @@ private struct AdaptiveRootTabs: View {
         Tab(item.label, systemImage: item.destination.systemImage, value: item.destination) {
             DestinationScreen(destination: item.destination)
         }
+        // Pデスクの未読の数 (開く前から出す。ContentView が起動時に読む)。
+        .badge(item.destination == .produce ? PDeskModel.shared.unreadCount : 0)
     }
 }

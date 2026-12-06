@@ -75,14 +75,25 @@ val AppDestination.icon: ImageVector
 fun BottomNavBar(
     items: List<NavItem>,
     current: AppDestination,
-    onSelect: (AppDestination) -> Unit
+    onSelect: (AppDestination) -> Unit,
+    /** 行き先ごとの未読の数 (Pデスク)。0 は出さない。 */
+    badges: Map<AppDestination, Int> = emptyMap()
 ) {
     NavigationBar(containerColor = DS.surface) {
         items.forEach { item ->
             NavigationBarItem(
                 selected = current == item.destination,
                 onClick = { onSelect(item.destination) },
-                icon = { Icon(imageVector = item.destination.icon, contentDescription = item.label) },
+                icon = {
+                    val n = badges[item.destination] ?: 0
+                    if (n > 0) {
+                        androidx.compose.material3.BadgedBox(badge = {
+                            androidx.compose.material3.Badge(containerColor = DS.ink, contentColor = DS.bg) { Text(if (n > 99) "99+" else "$n") }
+                        }) { Icon(imageVector = item.destination.icon, contentDescription = "${item.label} (未読 $n 件)") }
+                    } else {
+                        Icon(imageVector = item.destination.icon, contentDescription = item.label)
+                    }
+                },
                 // 1 行に収める (「スケジュール」「プロデュース」が 2 行に割れないように)。
                 // 幅が足りない端末・大きい文字では縮めて収める。
                 label = {

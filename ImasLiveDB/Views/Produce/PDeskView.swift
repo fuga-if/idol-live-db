@@ -1,32 +1,17 @@
-import os
 import SwiftUI
 
 /// Pデスク (tab4)。いちばん上に次のライブの札を固定し、その下に日ごとの見出しで新しい順のフィード
-/// (公式ニュース・予定・フォロー中のノート・アプリの更新・担当の誕生日)。
-/// 何を出すか・言葉・並べ方 (自分に関係あるものを先に) はコア (`p_desk.rs`)、ここは材料を集めて描くだけ。
-/// 材料: `GET /desk` (ニュース・アプリの更新・お題)、ノート (フォロー中 / 人気)、手応え、端末の印。
+/// (公式ニュース・動画・予定・ノート・アプリの更新・投票の依頼・担当の誕生日)。
+/// 中身と既読は `PDeskModel` (タブの未読の印と同じもの)。何をどの順に出すか・未読かはコア (`p_desk.rs`)。
 /// 担当・P名刺・記録・遊ぶ・しらべる・みんな は左上の自分のアイコンから出る横メニュー (SideMenuView)。
 struct PDeskView: View {
     @Environment(AppDatabase.self) private var database
     @Environment(CloudKitSyncEngine.self) private var syncEngine
     @Environment(\.openURL) private var openURL
 
-    /// 担当アイドル。誕生日の行の頭 (写真か判子) と、次のライブにブランドの色が無いときの色。
-    @State private var pickIdols: [Idol] = []
-    @State private var brandsById: [String: Brand] = [:]
-    /// 参加予定 / お気に入りの直近の未来公演。無ければ札を出さない。
-    @State private var nextLive: NextLive?
-
-    @State private var filter: PDeskFilter = .all
-    @State private var days: UInt32 = pDeskFirstDays()
-    @State private var desk: PDesk?
-    /// コアに渡す材料 (切り替えのたびに読み直さない)。
-    @State private var deskJSON: String?
-    @State private var notes: [PDeskNoteInput] = []
-    @State private var personal = PDeskPersonal(
-        pickIdolIds: [], attendedShowIds: [], plannedEventIds: [], pinnedShowId: nil,
-        votedPollIds: [], newMyLyrics: 0, newMyGoods: 0)
-    @State private var isLoadingMore = false
+    @State private var model = PDeskModel.shared
+    /// いま画面に見えている行 (しばらく見えていたら既読にする)。
+    @State private var visibleIds: Set<String> = []
 
     @State private var sheetDestination: DetailDestination?
     @State private var navPath = NavigationPath()
@@ -50,7 +35,7 @@ struct PDeskView: View {
             .sideMenuRoot()
             .navigationTitle("Pデスク")
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItemGroup(placement: .topBarTrailing) {
                     Button {
                         AppAnalytics.tap("p_desk.open_inbox")
                         showInbox = true
@@ -59,6 +44,18 @@ struct PDeskView: View {
                             .symbolRenderingMode(inboxStore.unreadCount > 0 ? .multicolor : .monochrome)
                     }
                     .accessibilityLabel(inboxStore.unreadCount > 0 ? "お知らせ (未読\(inboxStore.unreadCount)件)" : "お知らせ")
+                    Menu {
+                        Button {
+                            AppAnalytics.tap("p_desk.read_all")
+                            Task { await model.markAllRead() }
+                        } label: {
+                            Label("すべて既読にする", systemImage: "checkmark.circle")
+                        }
+                        .disabled(model.unreadCount == 0)
+                    } label: {
+                        Image(systemName: "ellipsis")
+                    }
+                    .accessibilityLabel("Pデスクのメニュー")
                 }
             }
             .sheet(isPresented: $showInbox) { InboxView() }
@@ -79,13 +76,18 @@ struct PDeskView: View {
             }
             .refreshable {
                 await syncEngine.performIncrementalSync(database: database)
-                await loadAll()
+                await model.load()
             }
-            .task { await loadAll() }
+            .task { await model.load() }
+            .onAppear { model.beginVisit() }
+            // 設定の担当ブランドが変わったら、絞り込みの既定も変わる。
+            .onReceive(NotificationCenter.default.publisher(for: .brandRolesChanged)) { _ in
+                Task { await model.rebuild() }
+            }
+            .onDisappear { model.endVisit() }
             .onChange(of: syncEngine.state) {
-                if case .completed = syncEngine.state { Task { await loadAll() } }
+                if case .completed = syncEngine.state { Task { await model.load() } }
             }
-            .onChange(of: filter) { Task { await rebuild() } }
             .trackScreen("p_desk")
         }
     }
@@ -99,7 +101,7 @@ struct PDeskView: View {
 
     @ViewBuilder
     private var nextLiveSection: some View {
-        if let next = nextLive {
+        if let next = model.nextLive {
             VStack(alignment: .leading, spacing: DS.Space.gap) {
                 ImasTicket(
                     label: next.isPlanned ? "参加予定" : "お気に入り",
@@ -107,7 +109,7 @@ struct PDeskView: View {
                     title: eventDisplayName(next.event.name),
                     metaImprint: dateLabel(date: next.show.date, today: JSTDay.today()),
                     meta: (!next.show.name.isEmpty && next.show.name != next.event.name) ? next.show.name : nil,
-                    seed: next.event.brandId.flatMap { brandsById[$0]?.color } ?? pickBrandSeed,
+                    seed: next.event.brandId.flatMap { model.brandsById[$0]?.color } ?? pickBrandSeed,
                     countdown: next.daysUntil.map {
                         $0 == 0 ? .init(prefix: "", value: "今日", unit: "") : .init(value: "\($0)", unit: "DAYS")
                     },
@@ -154,10 +156,11 @@ struct PDeskView: View {
 
     private var feedSection: some View {
         VStack(alignment: .leading, spacing: DS.Space.gap) {
-            ImasTabs(options: pDeskFilterOptions().map(\.filter), selection: $filter) { f in
+            ImasTabs(options: pDeskFilterOptions().map(\.filter), selection: $model.filter) { f in
                 pDeskFilterOptions().first { $0.filter == f }?.label ?? ""
             }
-            if let desk {
+            brandMenu
+            if let desk = model.desk {
                 if desk.days.isEmpty {
                     ImasCard {
                         Text(desk.emptyMessage ?? "").imasText(.note).frame(maxWidth: .infinity, alignment: .leading)
@@ -167,29 +170,93 @@ struct PDeskView: View {
                     ImasDeskDayHeader(title: day.title, sub: day.sub)
                     ImasCardList {
                         ForEach(Array(day.items.enumerated()), id: \.element.id) { index, item in
-                            ImasDeskRow(
-                                kicker: item.kicker, accentHex: item.accentColor, title: item.title,
-                                detail: item.detail, showsDivider: index > 0,
-                                action: { open(item) }
-                            ) {
-                                leading(item)
+                            if item.markerAbove { ImasReadMarker() }
+                            Group {
+                                if item.kind == .video, case .artwork(let url, _, _) = item.leading {
+                                    ImasDeskVideoRow(
+                                        kicker: item.kicker, title: item.title,
+                                        thumbnailURL: url.flatMap(URL.init(string:)),
+                                        showsDivider: index > 0 && !item.markerAbove,
+                                        isUnread: model.isUnread(item),
+                                        action: { open(item) }
+                                    )
+                                } else {
+                                ImasDeskRow(
+                                    kicker: item.kicker, accentHex: item.accentColor, title: item.title,
+                                    detail: item.detail, showsDivider: index > 0 && !item.markerAbove,
+                                    isUnread: model.isUnread(item),
+                                    action: { open(item) }
+                                ) {
+                                    leading(item)
+                                }
+                                }
                             }
+                            .onAppear { sawRow(item) }
+                            .onDisappear { visibleIds.remove(item.id) }
                         }
                     }
                 }
                 if let more = desk.moreDays, !desk.days.isEmpty {
                     Button {
                         AppAnalytics.tap("p_desk.more")
-                        Task { await loadMore(days: more) }
+                        Task { await model.loadMore(days: more) }
                     } label: {
-                        Text(isLoadingMore ? "読み込んでいます" : "もっと前を見る").frame(maxWidth: .infinity)
+                        Text(model.isLoadingMore ? "読み込んでいます" : "もっと前を見る").frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.imas(.secondary, size: .medium))
-                    .disabled(isLoadingMore)
+                    .disabled(model.isLoadingMore)
                 }
             } else {
                 ProgressView().frame(maxWidth: .infinity).padding(.vertical, DS.Space.section)
             }
+        }
+    }
+
+    /// ブランドの絞り込み (選んでいるブランドの色の棒と短い名前。押すと選ぶメニュー)。
+    private var brandMenu: some View {
+        let chosen = model.brandOptions.filter { model.brandIds.contains($0.id) }
+        return Menu {
+            ForEach(model.brandOptions, id: \.id) { b in
+                Button {
+                    AppAnalytics.tap("p_desk.brand")
+                    model.toggleBrand(b.id)
+                } label: {
+                    if model.brandIds.contains(b.id) { Label(b.label, systemImage: "checkmark") } else { Text(b.label) }
+                }
+            }
+            Divider()
+            Button("すべてのブランド") { model.setBrands([]) }
+            Button("担当ブランドに合わせる") { model.setBrands(nil) }
+        } label: {
+            HStack(spacing: 10) {
+                Image(systemName: "line.3.horizontal.decrease").font(.imasScaled(13, weight: .semibold)).foregroundStyle(DS.ink2)
+                if chosen.isEmpty {
+                    Text("すべてのブランド").imasText(.meta, color: DS.ink2)
+                } else {
+                    ForEach(chosen, id: \.id) { b in
+                        HStack(spacing: 4) {
+                            Rectangle().fill(Color(hexString: b.color, default: DS.ink)).frame(width: 3, height: 11)
+                            Text(b.label).imasText(.meta, color: DS.ink)
+                        }
+                    }
+                }
+                Spacer(minLength: 0)
+            }
+            .lineLimit(1)
+            .padding(.horizontal, 4)
+            .contentShape(Rectangle())
+        }
+        .accessibilityLabel("ブランドを絞る")
+        .accessibilityValue(chosen.isEmpty ? "すべて" : chosen.map(\.label).joined(separator: "、"))
+    }
+
+    /// 行が見えた。しばらく見えたままなら既読 (流し読みで既読になり、素通りでは既読にならない)。
+    private func sawRow(_ item: PDeskItem) {
+        guard item.marksReadOnView, model.isUnread(item) else { return }
+        visibleIds.insert(item.id)
+        Task {
+            try? await Task.sleep(for: .seconds(pDeskReadAfterSeconds()))
+            if visibleIds.contains(item.id) { model.markRead(item) }
         }
     }
 
@@ -199,7 +266,7 @@ struct PDeskView: View {
         case .news:
             ImasNewsPlate()
         case .idol(let idolId):
-            if let idol = pickIdols.first(where: { $0.id == idolId }) {
+            if let idol = model.pickIdols.first(where: { $0.id == idolId }) {
                 IdolAvatarView(idol: idol, size: 36, reservesPickRing: false)
             } else {
                 ImasIconTile(systemImage: "birthday.cake", size: .s36, seed: item.accentColor)
@@ -215,6 +282,11 @@ struct PDeskView: View {
 
     private static func systemImage(_ symbol: PDeskSymbol) -> String {
         switch symbol {
+        case .radio: "radio"
+        case .stream: "play.tv"
+        case .game: "gamecontroller"
+        case .goods: "bag"
+        case .calendar: "calendar"
         case .setlist: "list.number"
         case .lyrics: "text.quote"
         case .ticket: "ticket"
@@ -227,6 +299,7 @@ struct PDeskView: View {
     private func open(_ item: PDeskItem) {
         guard NavThrottle.allow() else { return }
         AppAnalytics.tap("p_desk.open.\(String(describing: item.kind))")
+        model.markRead(item)
         let c = AppContainer.shared
         switch item.link {
         case .url(let url):
@@ -250,126 +323,7 @@ struct PDeskView: View {
         }
     }
 
-    // MARK: - Derived
-
-    private var pickBrandSeed: String? { pickIdols.first?.color ?? brandsById[pickIdols.first?.brandId ?? ""]?.color }
-
-    // MARK: - 読み込み
-
-    private func loadAll() async {
-        async let json = DeskService.desk(days: days)
-        async let noteInputs = loadNotes()
-        await loadLocal()
-        await loadNextLive()
-        await ContributionFeedbackStore.shared.refresh()
-        let feedback = ContributionFeedbackStore.shared
-        personal.newMyLyrics = UInt32(max(0, feedback.newLyricsCount))
-        personal.newMyGoods = UInt32(max(0, feedback.newGoodTotal))
-        personal.votedPollIds = LocalPollVoteLog.shared.pollIds
-        let fetched = await json
-        // 読めなかったときは前の材料で並べ直す (ネットが切れても消さない)。
-        if fetched != nil { deskJSON = fetched }
-        notes = await noteInputs
-        await rebuild()
+    private var pickBrandSeed: String? {
+        model.pickIdols.first?.color ?? model.brandsById[model.pickIdols.first?.brandId ?? ""]?.color
     }
-
-    private func loadMore(days next: UInt32) async {
-        isLoadingMore = true
-        defer { isLoadingMore = false }
-        guard let json = await DeskService.desk(days: next) else { return }
-        days = next
-        deskJSON = json
-        await rebuild()
-    }
-
-    /// フォロー中の書き手のノート。誰もフォローしていない (か未ログイン) なら人気のノートを少し。
-    private func loadNotes() async -> [PDeskNoteInput] {
-        func input(_ n: NoteService.Item, following: Bool) -> PDeskNoteInput {
-            PDeskNoteInput(id: n.id, title: n.title, authorName: n.author.name, authorAvatarUrl: n.author.avatarUrl,
-                           likeCount: UInt32(max(0, n.likeCount ?? 0)), publishedAt: n.publishedAt, following: following)
-        }
-        if AuthService.shared.isSignedIn, let following = try? await NoteService.following(), !following.isEmpty {
-            return following.map { input($0, following: true) }
-        }
-        return ((try? await NoteService.popular()) ?? []).map { input($0, following: false) }
-    }
-
-    private func rebuild() async {
-        let request = PDeskRequest(
-            nowEpochSeconds: JSTDay.nowEpochSeconds(), filter: filter, days: days,
-            deskJson: deskJSON, notes: notes, personal: personal)
-        do {
-            desk = try await Self.build(request, snapshot: AppContainer.shared.coreSnapshot)
-        } catch {
-            Logger.database.error("load_failed p_desk: \(error.localizedDescription)")
-        }
-    }
-
-    nonisolated private static func build(_ request: PDeskRequest, snapshot: CoreSnapshotManager) async throws -> PDesk {
-        try await snapshot.withStore { try $0.pDesk(request: request) }
-    }
-
-    /// 担当・ブランド。
-    private func loadLocal() async {
-        do {
-            let brands = try await AppContainer.shared.brandReading.brands()
-            brandsById = Dictionary(uniqueKeysWithValues: brands.map { ($0.id, $0) })
-            let pickIds = try await AppContainer.shared.markReading.markedEntityIds(entity: .idol, kind: .myPick)
-            pickIdols = try await AppContainer.shared.idolReading.idols(ids: pickIds)
-            personal.pickIdolIds = pickIds
-        } catch {
-            Logger.database.error("load_failed p_desk_local: \(error.localizedDescription)")
-        }
-    }
-
-    /// 参加予定 (公演 / イベントの参加マーク) かお気に入りのイベントのうち、今日以降でいちばん早い公演を 1 件。
-    /// 「今日以降でいちばん早い」はコア (`nextShowIndex`)。参加・お気に入りの印はフィードの予定にも渡す。
-    private func loadNextLive() async {
-        let c = AppContainer.shared
-        let today = JSTDay.today()
-        do {
-            let attendedShowIds = Set(try await c.markReading.markedEntityIds(entity: .show, kind: .attended))
-            let attendedEventIds = Set(try await c.markReading.markedEntityIds(entity: .event, kind: .attended))
-            let wholeEventIds = attendedEventIds.union(try await c.markReading.markedEntityIds(entity: .event, kind: .favorite))
-            personal.attendedShowIds = Array(attendedShowIds)
-            personal.plannedEventIds = Array(wholeEventIds)
-            let showEventIds = try await c.showReading.eventIds(forShows: Array(attendedShowIds))
-            // 過去のイベントの公演は読まない (参加済みが数百あっても未来のものだけ開く)。
-            let events = try await c.eventReading.eventsByIds(Array(wholeEventIds.union(showEventIds)))
-                .filter { nextShowIndex(dates: [$0.lastDate ?? $0.firstDate ?? ""], todayKey: today) != nil }
-            var candidates: [(show: Show, event: Event)] = []
-            for ew in events {
-                let whole = wholeEventIds.contains(ew.event.id)
-                for show in try await c.showReading.shows(eventId: ew.event.id)
-                where whole || attendedShowIds.contains(show.id) {
-                    candidates.append((show, ew.event))
-                }
-            }
-            guard let i = nextShowIndex(dates: candidates.map(\.show.date), todayKey: today) else {
-                nextLive = nil
-                personal.pinnedShowId = nil
-                return
-            }
-            let (show, event) = candidates[Int(i)]
-            let planned = attendedShowIds.contains(show.id) || attendedEventIds.contains(event.id)
-            // 何日後かはコア (`attendanceStatus`)。お気に入りだけなら参加予定とは言わない。
-            let status = attendanceStatus(attendedShowDates: [show.date], eventShowDates: [], eventMarked: false, today: today)
-            nextLive = NextLive(show: show, event: event, isPlanned: planned, daysUntil: status.daysUntil)
-            personal.pinnedShowId = show.id
-        } catch {
-            Logger.database.error("load_failed p_desk_next_live: \(error.localizedDescription)")
-        }
-    }
-}
-
-// MARK: - 次のライブ
-
-/// 「次のライブ」の札に出す 1 公演。
-struct NextLive: Equatable {
-    let show: Show
-    let event: Event
-    /// 参加予定 (公演 / イベントの参加マーク)。false ならお気に入りのライブ。
-    let isPlanned: Bool
-    /// 公演まで何日か (0 = 今日)。日付が年・月までしか無い公演では nil。
-    let daysUntil: UInt32?
 }

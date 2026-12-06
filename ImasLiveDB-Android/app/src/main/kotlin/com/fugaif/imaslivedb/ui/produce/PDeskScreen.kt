@@ -13,6 +13,36 @@ import androidx.compose.material.icons.filled.FormatQuote
 import androidx.compose.material.icons.filled.HowToVote
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.ThumbUp
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Event
+import androidx.compose.material.icons.filled.LiveTv
+import androidx.compose.material.icons.filled.Radio
+import androidx.compose.material.icons.filled.ShoppingBag
+import androidx.compose.material.icons.filled.SportsEsports
+import androidx.compose.material.icons.filled.FilterList
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.composed
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import com.fugaif.imaslivedb.ui.designsystem.ImasReadMarker
+import com.fugaif.imaslivedb.ui.theme.hexToColor
+import uniffi.imas_core.pDeskReadAfterSeconds
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
@@ -62,6 +92,8 @@ import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.ImasText
 import com.fugaif.imaslivedb.ui.theme.ImasTextRole
 import uniffi.imas_core.PDeskItem
+import uniffi.imas_core.PDeskKind
+import com.fugaif.imaslivedb.ui.designsystem.ImasDeskVideoRow
 import uniffi.imas_core.PDeskLeading
 import uniffi.imas_core.PDeskLink
 import uniffi.imas_core.PDeskSymbol
@@ -91,9 +123,14 @@ data class PDeskNavigation(
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PDeskScreen(nav: PDeskNavigation, viewModel: PDeskViewModel = viewModel()) {
+fun PDeskScreen(nav: PDeskNavigation, viewModel: PDeskViewModel = pDeskViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refresh() }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        viewModel.beginVisit()
+        viewModel.refresh()
+    }
+    LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { viewModel.endVisit() }
+    var menuOpen by remember { mutableStateOf(false) }
     val uriHandler = LocalUriHandler.current
     val filters = remember { pDeskFilterOptions() }
 
@@ -102,7 +139,21 @@ fun PDeskScreen(nav: PDeskNavigation, viewModel: PDeskViewModel = viewModel()) {
             TopAppBar(
                 title = { Text("Pデスク", fontWeight = FontWeight.Bold) },
                 // 左上は自分のアイコン (押すと横メニュー)。
-                navigationIcon = { MeTopBarButton() }
+                navigationIcon = { MeTopBarButton() },
+                actions = {
+                    Box {
+                        IconButton(onClick = { menuOpen = true }) {
+                            Icon(Icons.Filled.MoreVert, contentDescription = "Pデスクのメニュー")
+                        }
+                        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                            DropdownMenuItem(
+                                text = { Text("すべて既読にする") },
+                                enabled = state.unreadCount > 0,
+                                onClick = { menuOpen = false; viewModel.markAllRead() }
+                            )
+                        }
+                    }
+                }
             )
         }
     ) { padding ->
@@ -118,6 +169,7 @@ fun PDeskScreen(nav: PDeskNavigation, viewModel: PDeskViewModel = viewModel()) {
                     onSelect = viewModel::select,
                     label = { f -> filters.firstOrNull { it.filter == f }?.label.orEmpty() }
                 )
+                BrandMenu(state = state, onToggle = viewModel::toggleBrand, onSet = viewModel::setBrands)
                 val desk = state.desk
                 if (desk == null) {
                     Box(Modifier.fillMaxWidth().padding(vertical = DS.Space.section), contentAlignment = Alignment.Center) {
@@ -131,13 +183,9 @@ fun PDeskScreen(nav: PDeskNavigation, viewModel: PDeskViewModel = viewModel()) {
                         ImasDeskDayHeader(title = day.title, sub = day.sub)
                         ImasCardList {
                             day.items.forEachIndexed { index, item ->
-                                ImasDeskRow(
-                                    kicker = item.kicker,
-                                    title = item.title,
-                                    accentHex = item.accentColor,
-                                    detail = item.detail,
-                                    showsDivider = index > 0,
-                                    onClick = {
+                                if (item.markerAbove) ImasReadMarker()
+                                val onOpen: () -> Unit = {
+                                        viewModel.markRead(item)
                                         when (val link = item.link) {
                                             is PDeskLink.Url -> runCatching { uriHandler.openUri(link.url) }
                                             is PDeskLink.Note -> runCatching { uriHandler.openUri(noteWebUrlFor(link.noteId)) }
@@ -149,8 +197,30 @@ fun PDeskScreen(nav: PDeskNavigation, viewModel: PDeskViewModel = viewModel()) {
                                             is PDeskLink.Idol -> nav.onIdol(link.idolId)
                                             is PDeskLink.Song -> nav.onSong(link.songId)
                                         }
-                                    }
-                                ) { Leading(item, state.pickedIdols) }
+                                }
+                                val thumb = (item.leading as? PDeskLeading.Artwork)?.url
+                                if (item.kind == PDeskKind.VIDEO) {
+                                    ImasDeskVideoRow(
+                                        modifier = Modifier.markReadWhenSeen(item, state.isUnread(item)) { viewModel.markRead(item) },
+                                        kicker = item.kicker,
+                                        title = item.title,
+                                        thumbnailUrl = thumb,
+                                        showsDivider = index > 0 && !item.markerAbove,
+                                        isUnread = state.isUnread(item),
+                                        onClick = onOpen
+                                    )
+                                } else {
+                                    ImasDeskRow(
+                                        modifier = Modifier.markReadWhenSeen(item, state.isUnread(item)) { viewModel.markRead(item) },
+                                        isUnread = state.isUnread(item),
+                                        kicker = item.kicker,
+                                        title = item.title,
+                                        accentHex = item.accentColor,
+                                        detail = item.detail,
+                                        showsDivider = index > 0 && !item.markerAbove,
+                                        onClick = onOpen
+                                    ) { Leading(item, state.pickedIdols) }
+                                }
                             }
                         }
                     }
@@ -167,6 +237,72 @@ fun PDeskScreen(nav: PDeskNavigation, viewModel: PDeskViewModel = viewModel()) {
                     }
                 }
             }
+        }
+    }
+}
+
+/** 画面と同じ寿命の 1 つ (タブの未読の印と同じものを見る)。 */
+@Composable
+fun pDeskViewModel(): PDeskViewModel =
+    viewModel(viewModelStoreOwner = LocalContext.current as androidx.lifecycle.ViewModelStoreOwner)
+
+/**
+ * しばらく画面に見えていたら既読にする (流し読みで既読になり、素通りでは既読にならない)。
+ * 見えているかは行の半分以上が窓の中にあるか。待つ長さはコア (`pDeskReadAfterSeconds`)。
+ */
+private fun Modifier.markReadWhenSeen(item: PDeskItem, unread: Boolean, onRead: () -> Unit): Modifier = composed {
+    if (!unread || !item.marksReadOnView) return@composed this
+    var visible by remember(item.id) { mutableStateOf(false) }
+    val view = androidx.compose.ui.platform.LocalView.current
+    LaunchedEffect(item.id, visible) {
+        if (visible) {
+            kotlinx.coroutines.delay((pDeskReadAfterSeconds() * 1000).toLong())
+            onRead()
+        }
+    }
+    onGloballyPositioned { c ->
+        val b = c.boundsInWindow()
+        val h = c.size.height.coerceAtLeast(1)
+        val shown = (minOf(b.bottom, view.height.toFloat()) - maxOf(b.top, 0f)).coerceAtLeast(0f)
+        visible = shown / h >= 0.5f
+    }
+}
+
+/** ブランドの絞り込み (選んでいるブランドの色の棒と短い名前。押すと選ぶメニュー)。 */
+@Composable
+private fun BrandMenu(state: PDeskUiState, onToggle: (String) -> Unit, onSet: (List<String>?) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    val chosen = state.brandOptions.filter { it.id in state.brandIds }
+    Box {
+        Row(
+            Modifier.fillMaxWidth().clickable { open = true }.padding(horizontal = 4.dp, vertical = 2.dp)
+                .semantics { contentDescription = "ブランドを絞る: " + if (chosen.isEmpty()) "すべて" else chosen.joinToString("、") { it.label } },
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Icon(Icons.Filled.FilterList, contentDescription = null, tint = DS.ink2, modifier = Modifier.size(16.dp))
+            if (chosen.isEmpty()) {
+                ImasText("すべてのブランド", ImasTextRole.META, color = DS.ink2)
+            } else {
+                chosen.forEach { b ->
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Box(Modifier.width(3.dp).height(11.dp).background(b.color?.let { runCatching { hexToColor(it) }.getOrNull() } ?: DS.ink))
+                        ImasText(b.label, ImasTextRole.META, color = DS.ink, maxLines = 1)
+                    }
+                }
+            }
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            state.brandOptions.forEach { b ->
+                DropdownMenuItem(
+                    text = { Text(b.label) },
+                    leadingIcon = { if (b.id in state.brandIds) Icon(Icons.Filled.Check, contentDescription = "選択中") },
+                    onClick = { onToggle(b.id) }
+                )
+            }
+            HorizontalDivider()
+            DropdownMenuItem(text = { Text("すべてのブランド") }, onClick = { open = false; onSet(emptyList()) })
+            DropdownMenuItem(text = { Text("担当ブランドに合わせる") }, onClick = { open = false; onSet(null) })
         }
     }
 }
@@ -191,6 +327,11 @@ private fun Leading(item: PDeskItem, picks: List<Idol>) {
 }
 
 private fun symbolIcon(symbol: PDeskSymbol): ImageVector = when (symbol) {
+    PDeskSymbol.RADIO -> Icons.Filled.Radio
+    PDeskSymbol.STREAM -> Icons.Filled.LiveTv
+    PDeskSymbol.GAME -> Icons.Filled.SportsEsports
+    PDeskSymbol.GOODS -> Icons.Filled.ShoppingBag
+    PDeskSymbol.CALENDAR -> Icons.Filled.Event
     PDeskSymbol.SETLIST -> Icons.Filled.FormatListNumbered
     PDeskSymbol.LYRICS -> Icons.Filled.FormatQuote
     PDeskSymbol.TICKET -> Icons.Filled.ConfirmationNumber

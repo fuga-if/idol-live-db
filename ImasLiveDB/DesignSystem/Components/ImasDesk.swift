@@ -1,3 +1,4 @@
+import NukeUI
 import SwiftUI
 
 // =============================================================================
@@ -17,6 +18,8 @@ struct ImasDeskRow<Leading: View>: View {
     var detail: String?
     /// 上に区切り線を引くか (面の中の 2 行目から)。
     var showsDivider: Bool = false
+    /// 未読 (行頭に小さな墨の点)。既読の行は文字を少し薄くする。
+    var isUnread: Bool = false
     let action: () -> Void
     @ViewBuilder let leading: () -> Leading
 
@@ -47,13 +50,94 @@ struct ImasDeskRow<Leading: View>: View {
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .opacity(isUnread ? 1 : 0.72)
                 }
                 .padding(.horizontal, DS.Space.rowH)
+                .overlay(alignment: .topLeading) {
+                    if isUnread {
+                        Circle().fill(DS.ink).frame(width: 6, height: 6)
+                            .padding(.leading, 5).padding(.top, 28)
+                            .accessibilityHidden(true)
+                    }
+                }
                 .padding(.vertical, 12)
             }
             .contentShape(Rectangle())
         }
         .buttonStyle(.imasRow)
+        .accessibilityElement(children: .combine)
+        .accessibilityValue(isUnread ? "未読" : "")
+    }
+}
+
+/// Pデスクの動画の行。16:9 のサムネを左に大きめに、右に 種類の行 (チャンネル・何時間前)・題 (2 行まで)。
+/// 再生の記号や影は重ねない (押せば YouTube が開くのは行全体で分かる)。
+struct ImasDeskVideoRow: View {
+    let kicker: String
+    let title: String
+    let thumbnailURL: URL?
+    var showsDivider: Bool = false
+    var isUnread: Bool = false
+    let action: () -> Void
+
+    static var thumbWidth: CGFloat { 128 }
+
+    var body: some View {
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: 0) {
+                if showsDivider { ImasRowDivider(inset: DS.Space.rowH + Self.thumbWidth + 12) }
+                HStack(alignment: .top, spacing: 12) {
+                    LazyImage(url: thumbnailURL) { state in
+                        if let image = state.image {
+                            image.resizable().aspectRatio(contentMode: .fill)
+                        } else {
+                            Rectangle().fill(DS.surface2)
+                        }
+                    }
+                    .frame(width: Self.thumbWidth, height: Self.thumbWidth * 9 / 16)
+                    .clipShape(RoundedRectangle(cornerRadius: DS.rXS, style: .continuous))
+                    .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(kicker).imasText(.meta, color: DS.ink2).lineLimit(2)
+                        Text(title)
+                            .font(.imasScaled(15, weight: .bold))
+                            .foregroundStyle(DS.ink)
+                            .lineLimit(2)
+                            .multilineTextAlignment(.leading)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .opacity(isUnread ? 1 : 0.72)
+                }
+                .padding(.horizontal, DS.Space.rowH)
+                .overlay(alignment: .topLeading) {
+                    if isUnread {
+                        Circle().fill(DS.ink).frame(width: 6, height: 6)
+                            .padding(.leading, 5).padding(.top, 30)
+                            .accessibilityHidden(true)
+                    }
+                }
+                .padding(.vertical, 12)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.imasRow)
+        .accessibilityElement(children: .combine)
+        .accessibilityValue(isUnread ? "未読" : "")
+    }
+}
+
+/// 「ここまで読んだ」の線 (前に Pデスクを見たときより古い最初の行の上)。墨の細い線と小さな字だけ。
+struct ImasReadMarker: View {
+    @Environment(\.displayScale) private var displayScale
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Rectangle().fill(DS.ink3).frame(height: 1 / displayScale)
+            Text("ここまで読んだ").imasText(.meta, color: DS.ink3).fixedSize()
+            Rectangle().fill(DS.ink3).frame(height: 1 / displayScale)
+        }
+        .padding(.horizontal, DS.Space.rowH)
+        .padding(.vertical, 6)
         .accessibilityElement(children: .combine)
     }
 }
