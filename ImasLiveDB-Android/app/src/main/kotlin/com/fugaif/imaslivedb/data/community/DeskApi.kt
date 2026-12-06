@@ -32,6 +32,37 @@ class DeskApi(private val http: WorkerHttpClient) {
         list("/notes?sort=popular&limit=5", authorized = false, following = false)
     }
 
+    /** 端末をまたいで揃える既読 (ログイン中だけ)。 */
+    suspend fun reads(): com.fugaif.imaslivedb.ui.produce.PDeskViewModel.Reads? = withContext(Dispatchers.IO) {
+        try {
+            val r = http.request("GET", "/me/desk-reads", authorized = true)
+            if (r.isSuccess && !r.body.isNullOrEmpty()) parseReads(JSONObject(r.body)) else null
+        } catch (e: Exception) {
+            Log.w(TAG, "GET /me/desk-reads failed: ${e.message}"); null
+        }
+    }
+
+    /** 足すだけ (未読に戻す操作は無い)。合わせた結果が返る。 */
+    suspend fun putReads(ids: List<String>, readBefore: Long, lastSeen: Long): com.fugaif.imaslivedb.ui.produce.PDeskViewModel.Reads? =
+        withContext(Dispatchers.IO) {
+            try {
+                val body = JSONObject().put("readIds", org.json.JSONArray(ids)).put("readBefore", readBefore).put("lastSeen", lastSeen)
+                val r = http.request("PUT", "/me/desk-reads", body, authorized = true)
+                if (r.isSuccess && !r.body.isNullOrEmpty()) parseReads(JSONObject(r.body)) else null
+            } catch (e: Exception) {
+                Log.w(TAG, "PUT /me/desk-reads failed: ${e.message}"); null
+            }
+        }
+
+    private fun parseReads(o: JSONObject): com.fugaif.imaslivedb.ui.produce.PDeskViewModel.Reads {
+        val a = o.optJSONArray("readIds")
+        return com.fugaif.imaslivedb.ui.produce.PDeskViewModel.Reads(
+            ids = (0 until (a?.length() ?: 0)).map { a!!.getString(it) },
+            readBefore = o.optLong("readBefore"),
+            lastSeen = o.optLong("lastSeen")
+        )
+    }
+
     private fun list(path: String, authorized: Boolean, following: Boolean): List<PDeskNoteInput> = try {
         val r = http.request("GET", path, authorized = authorized)
         val arr = if (r.isSuccess && !r.body.isNullOrEmpty()) JSONObject(r.body).optJSONArray("notes") else null
