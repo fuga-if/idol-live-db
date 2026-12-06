@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -85,6 +86,51 @@ fun ImasDeskRow(
                     }
                 }
             }
+            }
+        }
+    }
+}
+
+/**
+ * Pデスクの動画の行 (iOS `ImasDeskVideoRow`)。16:9 のサムネを左に大きめに、右に 種類の行 (チャンネル・何時間前)・
+ * 題 (2 行まで)。再生の記号や影は重ねない。
+ */
+@Composable
+fun ImasDeskVideoRow(
+    kicker: String,
+    title: String,
+    thumbnailUrl: String?,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    showsDivider: Boolean = false,
+    isUnread: Boolean = false
+) {
+    val thumbW = 128.dp
+    ImasPressableRow(modifier = modifier.fillMaxWidth(), onClick = onClick) {
+        Column(Modifier.fillMaxWidth()) {
+            if (showsDivider) ImasRowDivider(inset = DS.Space.rowH + thumbW + 12.dp)
+            Box(Modifier.fillMaxWidth()) {
+                if (isUnread) {
+                    Box(Modifier.padding(start = 5.dp, top = 30.dp).size(6.dp).background(DS.ink, androidx.compose.foundation.shape.CircleShape))
+                }
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = DS.Space.rowH, vertical = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.Top
+                ) {
+                    coil3.compose.AsyncImage(
+                        model = thumbnailUrl,
+                        contentDescription = null,
+                        contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                        modifier = Modifier.width(thumbW).height(thumbW * 9 / 16)
+                            .background(DS.surface2, RoundedCornerShape(DS.rXS))
+                            .clip(RoundedCornerShape(DS.rXS))
+                    )
+                    Column(Modifier.weight(1f).alpha(if (isUnread) 1f else 0.72f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        ImasText(kicker, ImasTextRole.META, color = DS.ink2, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text(title, style = ImasType.text(15.sp, FontWeight.Bold), color = DS.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    }
+                }
             }
         }
     }

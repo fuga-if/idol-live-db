@@ -124,7 +124,8 @@ export async function handleDesk(ctx: RouteContext): Promise<Response | null> {
       title: r.title,
       channel: r.channel,
       url: r.url,
-      thumbnail: r.thumbnail,
+      // 一覧のサムネは 16:9 の mqdefault (RSS の hqdefault は 4:3 で上下に黒帯が入る)。
+      thumbnail: /^[A-Za-z0-9_-]{6,20}$/.test(r.id) ? `https://i.ytimg.com/vi/${r.id}/mqdefault.jpg` : r.thumbnail,
       publishedAt: Number(r.published_at),
     })),
     updates: [

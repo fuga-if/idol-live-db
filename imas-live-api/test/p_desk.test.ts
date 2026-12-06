@@ -195,7 +195,7 @@ describe("GET /desk", () => {
       env.DB.prepare("INSERT INTO desk_updates (kind, subject_id, day, record_ids, at) VALUES ('setlist', 'sh_a', '2026-12-05', '[\"i1\",\"i2\"]', ?)")
         .bind(now - 7200_000),
       env.DB.prepare("INSERT INTO song_lyrics (song_id, status, first_published_at) VALUES ('s1', 'published', datetime('now', '-1 hour'))"),
-      env.DB.prepare("INSERT INTO desk_videos (id, title, channel, url, thumbnail, published_at, fetched_at) VALUES ('v1', '動画', 'ch', 'https://www.youtube.com/watch?v=v1', NULL, ?, 0)").bind(now - 600_000),
+      env.DB.prepare("INSERT INTO desk_videos (id, title, channel, url, thumbnail, published_at, fetched_at) VALUES ('vid_000001', '動画', 'ch', 'https://www.youtube.com/watch?v=vid_000001', NULL, ?, 0)").bind(now - 600_000),
       env.DB.prepare("INSERT INTO song_lyrics (song_id, status, first_published_at) VALUES ('s2', 'draft', datetime('now', '-1 hour'))"),
       env.DB.prepare("INSERT INTO polls (id, title, target_type, created_by, ends_at) VALUES ('p1', 'お題', 'song', 'u', datetime('now', '+2 days'))"),
       env.DB.prepare("INSERT INTO polls (id, title, target_type, created_by, ends_at) VALUES ('p2', '終わった', 'song', 'u', datetime('now', '-1 day'))"),
@@ -207,7 +207,7 @@ describe("GET /desk", () => {
       { id: "01_new", title: "新しい", brands: ["SIDEM", "SHINYCOLORS"], url: "https://idolmaster-official.jp/news/01_new.html", publishedAt: now - 3600_000 },
     ]);
     expect(body.videos).toEqual([
-      { id: "v1", title: "動画", channel: "ch", url: "https://www.youtube.com/watch?v=v1", thumbnail: null, publishedAt: now - 600_000 },
+      { id: "vid_000001", title: "動画", channel: "ch", url: "https://www.youtube.com/watch?v=vid_000001", thumbnail: "https://i.ytimg.com/vi/vid_000001/mqdefault.jpg", publishedAt: now - 600_000 },
     ]);
     expect(body.updates.map((u: any) => [u.kind, u.subjectId, u.ids])).toEqual([
       ["lyrics", "", ["s1"]],

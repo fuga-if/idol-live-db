@@ -171,13 +171,25 @@ struct PDeskView: View {
                     ImasCardList {
                         ForEach(Array(day.items.enumerated()), id: \.element.id) { index, item in
                             if item.markerAbove { ImasReadMarker() }
-                            ImasDeskRow(
-                                kicker: item.kicker, accentHex: item.accentColor, title: item.title,
-                                detail: item.detail, showsDivider: index > 0 && !item.markerAbove,
-                                isUnread: model.isUnread(item),
-                                action: { open(item) }
-                            ) {
-                                leading(item)
+                            Group {
+                                if item.kind == .video, case .artwork(let url, _, _) = item.leading {
+                                    ImasDeskVideoRow(
+                                        kicker: item.kicker, title: item.title,
+                                        thumbnailURL: url.flatMap(URL.init(string:)),
+                                        showsDivider: index > 0 && !item.markerAbove,
+                                        isUnread: model.isUnread(item),
+                                        action: { open(item) }
+                                    )
+                                } else {
+                                ImasDeskRow(
+                                    kicker: item.kicker, accentHex: item.accentColor, title: item.title,
+                                    detail: item.detail, showsDivider: index > 0 && !item.markerAbove,
+                                    isUnread: model.isUnread(item),
+                                    action: { open(item) }
+                                ) {
+                                    leading(item)
+                                }
+                                }
                             }
                             .onAppear { sawRow(item) }
                             .onDisappear { visibleIds.remove(item.id) }

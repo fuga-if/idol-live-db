@@ -92,6 +92,8 @@ import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.ImasText
 import com.fugaif.imaslivedb.ui.theme.ImasTextRole
 import uniffi.imas_core.PDeskItem
+import uniffi.imas_core.PDeskKind
+import com.fugaif.imaslivedb.ui.designsystem.ImasDeskVideoRow
 import uniffi.imas_core.PDeskLeading
 import uniffi.imas_core.PDeskLink
 import uniffi.imas_core.PDeskSymbol
@@ -182,15 +184,7 @@ fun PDeskScreen(nav: PDeskNavigation, viewModel: PDeskViewModel = pDeskViewModel
                         ImasCardList {
                             day.items.forEachIndexed { index, item ->
                                 if (item.markerAbove) ImasReadMarker()
-                                ImasDeskRow(
-                                    modifier = Modifier.markReadWhenSeen(item, state.isUnread(item)) { viewModel.markRead(item) },
-                                    isUnread = state.isUnread(item),
-                                    kicker = item.kicker,
-                                    title = item.title,
-                                    accentHex = item.accentColor,
-                                    detail = item.detail,
-                                    showsDivider = index > 0 && !item.markerAbove,
-                                    onClick = {
+                                val onOpen: () -> Unit = {
                                         viewModel.markRead(item)
                                         when (val link = item.link) {
                                             is PDeskLink.Url -> runCatching { uriHandler.openUri(link.url) }
@@ -203,8 +197,30 @@ fun PDeskScreen(nav: PDeskNavigation, viewModel: PDeskViewModel = pDeskViewModel
                                             is PDeskLink.Idol -> nav.onIdol(link.idolId)
                                             is PDeskLink.Song -> nav.onSong(link.songId)
                                         }
-                                    }
-                                ) { Leading(item, state.pickedIdols) }
+                                }
+                                val thumb = (item.leading as? PDeskLeading.Artwork)?.url
+                                if (item.kind == PDeskKind.VIDEO) {
+                                    ImasDeskVideoRow(
+                                        modifier = Modifier.markReadWhenSeen(item, state.isUnread(item)) { viewModel.markRead(item) },
+                                        kicker = item.kicker,
+                                        title = item.title,
+                                        thumbnailUrl = thumb,
+                                        showsDivider = index > 0 && !item.markerAbove,
+                                        isUnread = state.isUnread(item),
+                                        onClick = onOpen
+                                    )
+                                } else {
+                                    ImasDeskRow(
+                                        modifier = Modifier.markReadWhenSeen(item, state.isUnread(item)) { viewModel.markRead(item) },
+                                        isUnread = state.isUnread(item),
+                                        kicker = item.kicker,
+                                        title = item.title,
+                                        accentHex = item.accentColor,
+                                        detail = item.detail,
+                                        showsDivider = index > 0 && !item.markerAbove,
+                                        onClick = onOpen
+                                    ) { Leading(item, state.pickedIdols) }
+                                }
                             }
                         }
                     }
