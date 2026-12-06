@@ -184,7 +184,8 @@ export function scheduleRowFromArticle(a: any): OfficialScheduleRow | null {
     title: title.slice(0, 300),
     kinds: codes(a?.categories?.subcategory).join(","),
     brands: codes(a?.brand).join(","),
-    url: `https://idolmaster-official.jp/schedule/${path}.html`,
+    // 公式のスケジュールの詳細はニュースと同じ /news/<path>.html にある (/schedule/<path>.html は 404。CMS の url 欄もそちらを指していて使えない)。
+    url: `https://idolmaster-official.jp/news/${path}.html`,
     starts_at: start * 1000,
     ends_at: (Number.isFinite(end) && end >= start ? end : start) * 1000,
   };
@@ -213,9 +214,10 @@ export async function ingestOfficialSchedule(env: DeskEnv, now = Date.now()): Pr
   if (rows.length === 0) return 0;
   const stmt = env.DB.prepare(
     `INSERT INTO official_schedule (id, title, kinds, brands, url, starts_at, ends_at, fetched_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-     ON CONFLICT(id) DO UPDATE SET title = excluded.title, kinds = excluded.kinds, brands = excluded.brands, ends_at = excluded.ends_at
+     ON CONFLICT(id) DO UPDATE SET title = excluded.title, kinds = excluded.kinds, brands = excluded.brands, ends_at = excluded.ends_at, url = excluded.url
      WHERE official_schedule.title != excluded.title OR official_schedule.kinds != excluded.kinds
-        OR official_schedule.brands != excluded.brands OR official_schedule.ends_at != excluded.ends_at`
+        OR official_schedule.brands != excluded.brands OR official_schedule.ends_at != excluded.ends_at
+        OR official_schedule.url != excluded.url`
   );
   await env.DB.batch(rows.map((r) => stmt.bind(r.id, r.title, r.kinds, r.brands, r.url, r.starts_at, r.ends_at, now)));
   return rows.length;

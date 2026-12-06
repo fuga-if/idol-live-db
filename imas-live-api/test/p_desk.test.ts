@@ -101,7 +101,7 @@ describe("公式スケジュール", () => {
       title: "デレラジ☆（スター）",
       kinds: "RADIO",
       brands: "CINDERELLAGIRLS",
-      url: "https://idolmaster-official.jp/schedule/01_20011.html",
+      url: "https://idolmaster-official.jp/news/01_20011.html",
       starts_at: 1796569200000,
       ends_at: 1796655599000,
     });
