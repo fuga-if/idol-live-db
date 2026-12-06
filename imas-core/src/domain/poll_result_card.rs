@@ -138,8 +138,8 @@ pub fn poll_result_card(input: &PollResultCardInput) -> PollResultCard {
 // シェアの画像の組 (全体 + ブランド別)
 // ---------------------------------------------------------------------------
 
-/// X の 1 ポストに載る画像の数。
-pub const X_IMAGE_LIMIT: u32 = 4;
+/// X の 1 ポストに載る画像の数 (2026-12 に 4 → 20 に増えた)。
+pub const X_IMAGE_LIMIT: u32 = 20;
 
 /// 候補のブランド (結果の行と entity_id で突き合わせる)。分からなければ空。
 #[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
@@ -179,7 +179,7 @@ pub struct PollShareSet {
 }
 
 /// 全体とブランド別の結果画像を一度に組む。ブランドが 1 つしか無いお題は全体と同じ絵になるので
-/// ブランド別を作らない。✓ は X の 1 ポストに載る数 (全体 + 票の多いブランド) だけ付けておく。
+/// ブランド別を作らない。✓ は X の 1 ポストに載る数まで全部に付けておく (超えたら票の多いブランドから)。
 pub fn poll_share_set(input: &PollShareSetInput) -> PollShareSet {
     if input.card.entries.iter().all(|e| e.vote_count == 0) {
         return PollShareSet { images: vec![] };
@@ -501,9 +501,8 @@ mod tests {
         assert_eq!(ml.card.podium.iter().map(|r| (r.entity_id.as_str(), r.rank)).collect::<Vec<_>>(), vec![("a", 1), ("c", 2)]);
         // 名前の分からないブランドは id のまま。
         assert_eq!(set.images[5].label, "sc");
-        // ✓ は全体 + 票の多い 3 ブランド (ミリオン 14・シンデレラ 7・765AS 3)。
-        let picked: Vec<&str> = set.images.iter().filter(|i| i.selected_by_default).map(|i| i.key.as_str()).collect();
-        assert_eq!(picked, vec!["all", "765as", "cg", "ml"]);
+        // X に載る数までなので全部に ✓。
+        assert!(set.images.iter().all(|i| i.selected_by_default));
     }
 
     #[test]
@@ -523,7 +522,7 @@ mod tests {
     fn share_labels_follow_the_count() {
         assert_eq!(poll_share_button_label(0), "本文だけシェア");
         assert_eq!(poll_share_button_label(3), "3 枚をシェア");
-        assert!(poll_share_note(4).is_none());
-        assert!(poll_share_note(5).is_some());
+        assert!(poll_share_note(20).is_none());
+        assert!(poll_share_note(21).is_some());
     }
 }
