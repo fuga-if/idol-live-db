@@ -46,6 +46,8 @@ pub struct PDeskFilterOption {
 #[derive(uniffi::Enum, Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum PDeskKind {
     News,
+    /// 公式 YouTube の新着 (切り替えでは「ニュース」に入れる)。
+    Video,
     Live,
     Ticket,
     Birthday,
@@ -53,7 +55,10 @@ pub enum PDeskKind {
     Setlist,
     Songs,
     Lyrics,
+    /// 投票の依頼 (受付中でまだ投票していないお題)。
     Poll,
+    /// 投票したお題の結果。
+    PollResult,
     MyLyrics,
     MyGood,
 }
@@ -61,7 +66,7 @@ pub enum PDeskKind {
 impl PDeskKind {
     fn filter(self) -> PDeskFilter {
         match self {
-            PDeskKind::News => PDeskFilter::News,
+            PDeskKind::News | PDeskKind::Video => PDeskFilter::News,
             PDeskKind::Live | PDeskKind::Ticket | PDeskKind::Birthday => PDeskFilter::Schedule,
             PDeskKind::Note => PDeskFilter::Notes,
             _ => PDeskFilter::App,
@@ -123,6 +128,12 @@ pub struct PDeskItem {
     pub link: PDeskLink,
     /// 自分に関係あるもの (参加した公演・担当・自分の投稿)。日の中で先に出す。
     pub is_mine: bool,
+    /// まだ読んでいない (未読の点を出す)。投票の依頼は投票するまで未読のまま。
+    pub is_unread: bool,
+    /// 画面にしばらく見えていたら既読にしてよいか (投票の依頼は false = 投票するまで既読にしない)。
+    pub marks_read_on_view: bool,
+    /// この行の上に「ここまで読んだ」の線を引く (前に Pデスクを見たときより古い最初の行)。
+    pub marker_above: bool,
 }
 
 #[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
@@ -142,6 +153,8 @@ pub struct PDesk {
     pub empty_message: Option<String>,
     /// 「もっと前を見る」で読み直す日数。これ以上は無いとき `None`。
     pub more_days: Option<u32>,
+    /// 未読の数 (切り替えに関係なく全部。タブの印)。
+    pub unread_count: u32,
 }
 
 /// ノート 1 件 (アプリが `/me/following-notes` か `/notes?sort=popular` から読んだもの)。
@@ -173,6 +186,12 @@ pub struct PDeskPersonal {
     /// 自分が投稿した歌詞の新しい公開の数 / 自分の編集への新しい Good の数 (手応え)。
     pub new_my_lyrics: u32,
     pub new_my_goods: u32,
+    /// 既読にした行の id ([`PDeskItem::id`])。
+    pub read_ids: Vec<String>,
+    /// 「すべて既読」を押した時刻 (epoch ミリ秒)。これより前に届いた行は既読。
+    pub read_before_ms: i64,
+    /// この画面を開く前に最後に見た時刻 (epoch ミリ秒)。「ここまで読んだ」の線の位置。
+    pub seen_before_ms: Option<i64>,
 }
 
 #[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
@@ -185,6 +204,60 @@ pub struct PDeskRequest {
     pub desk_json: Option<String>,
     pub notes: Vec<PDeskNoteInput>,
     pub personal: PDeskPersonal,
+    /// 出すブランド (空 = すべて)。ブランドの分からない行 (ノート・動画・自分の投稿の手応え) は常に出す。
+    pub brand_ids: Vec<String>,
+}
+
+/// ブランドの絞り込みの 1 つ (並べないブランドを除いた、ブランドの並び順)。
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
+pub struct PDeskBrandOption {
+    pub id: String,
+    /// 短い名前 (「シャニマス」)。
+    pub label: String,
+    pub color: Option<String>,
+}
+
+/// 絞り込みの既定: 設定の担当ブランド (担当・メイン)。決めていなければ空 (= すべて)。
+pub fn default_brand_ids(brand_roles_json: &str, options: &[PDeskBrandOption]) -> Vec<String> {
+    use crate::domain::brand_role::{brand_role_of, BrandRole};
+    options
+        .iter()
+        .filter(|b| matches!(brand_role_of(brand_roles_json, &b.id), Some(BrandRole::Oshi | BrandRole::Main)))
+        .map(|b| b.id.clone())
+        .collect()
+}
+
+/// 行のブランド (分からなければ空 = 絞り込みに関わらず出す)。
+fn item_brands(lookup: &dyn DeskLookup, desk: &DeskResponse, item: &PDeskItem) -> Vec<String> {
+    let song_brands = |ids: &[String]| -> Vec<String> {
+        ids.iter().filter_map(|id| lookup.song(id).and_then(|s| s.brand_id)).collect()
+    };
+    match (&item.kind, &item.link) {
+        (PDeskKind::News, _) => {
+            let id = item.id.trim_start_matches("news:");
+            desk.news
+                .iter()
+                .find(|n| n.id == id)
+                .map(|n| n.brands.iter().filter_map(|c| official_news_brand_id(c)).map(String::from).collect())
+                .unwrap_or_default()
+        }
+        (PDeskKind::Poll | PDeskKind::PollResult, PDeskLink::Poll { poll_id }) => {
+            let Some(p) = desk.polls.iter().find(|p| &p.id == poll_id) else { return vec![] };
+            let mut b = p.scope_brand_ids.clone();
+            if let (Some("idol"), Some(id)) = (p.subject_type.as_deref(), p.subject_id.as_deref()) {
+                b.extend(lookup.idol(id).and_then(|i| i.brand_id));
+            }
+            b
+        }
+        (_, PDeskLink::Show { show_id }) => lookup.show(show_id).and_then(|s| s.brand_id).into_iter().collect(),
+        (_, PDeskLink::Event { event_id }) => {
+            lookup.shows_of_event(event_id).into_iter().next().and_then(|s| s.brand_id).into_iter().collect()
+        }
+        (_, PDeskLink::Idol { idol_id }) => lookup.idol(idol_id).and_then(|i| i.brand_id).into_iter().collect(),
+        (_, PDeskLink::Song { song_id }) => song_brands(std::slice::from_ref(song_id)),
+        (_, PDeskLink::Songs { song_ids, .. }) => song_brands(song_ids),
+        _ => vec![],
+    }
 }
 
 /// 最初に読む日数と、「もっと前を見る」の段。
@@ -196,6 +269,26 @@ const TICKET_WINDOW_DAYS: i64 = 3;
 const LIVE_WINDOW_DAYS: i64 = 7;
 /// 誕生日を残す長さ (今日を含めて 7 日)。
 const BIRTHDAY_BACK_DAYS: i64 = 6;
+/// 画面にこれだけ見えていたら既読にする (秒)。流し読みで既読になり、素通りでは既読にならない長さ。
+pub const P_DESK_READ_AFTER_SECONDS: f64 = 1.5;
+/// 覚えておく既読の id の数 (API の routes/desk.ts と同じ)。
+pub const P_DESK_READ_IDS_MAX: usize = 1000;
+
+/// 既読の id に足す (順は古いものから、重複は足さない、上限を超えたら古いものから落とす)。
+pub fn merge_read_ids(mut read_ids: Vec<String>, add: &[String]) -> Vec<String> {
+    let mut seen: HashSet<String> = read_ids.iter().cloned().collect();
+    for id in add {
+        if seen.insert(id.clone()) {
+            read_ids.push(id.clone());
+        }
+    }
+    let over = read_ids.len().saturating_sub(P_DESK_READ_IDS_MAX);
+    read_ids.drain(..over);
+    read_ids
+}
+
+/// 一度に届ける投票の依頼の数。
+const POLL_REQUESTS_SHOWN: usize = 5;
 /// 詳細に並べる曲名の数。
 const TITLES_SHOWN: usize = 3;
 
@@ -252,6 +345,7 @@ pub trait DeskLookup {
 #[serde(default)]
 struct DeskResponse {
     news: Vec<NewsJson>,
+    videos: Vec<VideoJson>,
     updates: Vec<UpdateJson>,
     polls: Vec<PollJson>,
 }
@@ -263,6 +357,17 @@ struct NewsJson {
     title: String,
     brands: Vec<String>,
     url: String,
+    published_at: i64,
+}
+
+#[derive(serde::Deserialize, Default)]
+#[serde(default, rename_all = "camelCase")]
+struct VideoJson {
+    id: String,
+    title: String,
+    channel: String,
+    url: String,
+    thumbnail: Option<String>,
     published_at: i64,
 }
 
@@ -282,6 +387,11 @@ struct PollJson {
     title: String,
     created_at: i64,
     ends_at: i64,
+    /// 途中の票を伏せるお題の受付中は null。
+    total_votes: Option<i64>,
+    subject_type: Option<String>,
+    subject_id: Option<String>,
+    scope_brand_ids: Vec<String>,
 }
 
 /// 公式ポータルのブランドの code → アプリの brand_id。`OTHER` と知らない code は `None`。
@@ -423,8 +533,45 @@ pub fn build_p_desk(lookup: &dyn DeskLookup, req: &PDeskRequest) -> PDesk {
                 detail: Some("公式サイトで開く".into()),
                 link: PDeskLink::Url { url: n.url.clone() },
                 is_mine: false,
+                is_unread: false,
+                marks_read_on_view: true,
+                marker_above: false,
             },
             n.published_at,
+            None,
+        );
+    }
+
+    // ---- 公式 YouTube の新着 ----
+    for v in &desk.videos {
+        if v.id.is_empty() || v.title.is_empty() || !v.url.starts_with("https://www.youtube.com/") {
+            continue;
+        }
+        let mut kicker = vec!["公式動画".to_string()];
+        if !v.channel.is_empty() {
+            kicker.push(v.channel.clone());
+        }
+        kicker.push(relative_time(v.published_at, now_ms));
+        push(
+            PDeskItem {
+                id: format!("video:{}", v.id),
+                kind: PDeskKind::Video,
+                leading: PDeskLeading::Artwork {
+                    url: v.thumbnail.clone().filter(|u| u.starts_with("https://")),
+                    color: None,
+                    title: v.title.clone(),
+                },
+                accent_color: None,
+                kicker: kicker.join(" · "),
+                title: v.title.clone(),
+                detail: Some("YouTube で開く".into()),
+                link: PDeskLink::Url { url: v.url.clone() },
+                is_mine: false,
+                is_unread: false,
+                marks_read_on_view: true,
+                marker_above: false,
+            },
+            v.published_at,
             None,
         );
     }
@@ -449,7 +596,7 @@ pub fn build_p_desk(lookup: &dyn DeskLookup, req: &PDeskRequest) -> PDesk {
                 }
                 push(
                     PDeskItem {
-                        id: format!("setlist:{}:{}", show.id, day_of_ms(u.at)),
+                        id: format!("setlist:{}:{}:{}", show.id, day_of_ms(u.at), u.ids.len()),
                         kind: PDeskKind::Setlist,
                         leading: PDeskLeading::Symbol { symbol: PDeskSymbol::Setlist },
                         accent_color: brand_color(show.brand_id.as_deref()),
@@ -458,6 +605,9 @@ pub fn build_p_desk(lookup: &dyn DeskLookup, req: &PDeskRequest) -> PDesk {
                         detail: Some(detail),
                         link: PDeskLink::Show { show_id: show.id.clone() },
                         is_mine: mine,
+                        is_unread: false,
+                        marks_read_on_view: true,
+                        marker_above: false,
                     },
                     u.at,
                     None,
@@ -482,7 +632,7 @@ pub fn build_p_desk(lookup: &dyn DeskLookup, req: &PDeskRequest) -> PDesk {
                 let color = brand_color(first.brand_id.as_deref());
                 push(
                     PDeskItem {
-                        id: format!("{}:{}", u.kind, day_of_ms(u.at)),
+                        id: format!("{}:{}:{}", u.kind, day_of_ms(u.at), ids.len()),
                         kind: if is_songs { PDeskKind::Songs } else { PDeskKind::Lyrics },
                         leading: if is_songs {
                             PDeskLeading::Artwork { url: first.artwork_url.clone(), color: color.clone(), title: first.title.clone() }
@@ -499,6 +649,9 @@ pub fn build_p_desk(lookup: &dyn DeskLookup, req: &PDeskRequest) -> PDesk {
                         detail: Some(join_titles(&titles)),
                         link,
                         is_mine: mine,
+                        is_unread: false,
+                        marks_read_on_view: true,
+                        marker_above: false,
                     },
                     u.at,
                     None,
@@ -508,34 +661,84 @@ pub fn build_p_desk(lookup: &dyn DeskLookup, req: &PDeskRequest) -> PDesk {
         }
     }
 
-    // ---- 開催中のお題 ----
+    // ---- お題: 投票の依頼 (受付中でまだ投票していないもの) と、投票したお題の結果 ----
+    let mut requests: Vec<(bool, i64, PDeskItem)> = Vec::new();
     for poll in &desk.polls {
-        if poll.id.is_empty() || poll.ends_at <= now_ms {
+        if poll.id.is_empty() || poll.title.is_empty() {
             continue;
         }
+        let has_voted = voted.contains(poll.id.as_str());
+        let votes = poll.total_votes.filter(|n| *n > 0).map(|n| format!("{n} 票"));
+        if poll.ends_at <= now_ms {
+            // 締め切った: 投票したお題だけ、締切の日に「結果が出ました」。
+            if !has_voted {
+                continue;
+            }
+            push(
+                PDeskItem {
+                    id: format!("poll_result:{}", poll.id),
+                    kind: PDeskKind::PollResult,
+                    leading: PDeskLeading::Symbol { symbol: PDeskSymbol::Poll },
+                    accent_color: None,
+                    kicker: "お題の結果".into(),
+                    title: format!("「{}」の結果が出ました", poll.title),
+                    detail: votes,
+                    link: PDeskLink::Poll { poll_id: poll.id.clone() },
+                    is_mine: true,
+                    is_unread: false,
+                    marks_read_on_view: true,
+                    marker_above: false,
+                },
+                poll.ends_at,
+                None,
+            );
+            continue;
+        }
+        if has_voted {
+            continue;
+        }
+        let mine = match (poll.subject_type.as_deref(), poll.subject_id.as_deref()) {
+            (Some("idol"), Some(id)) => p.pick_idol_ids.iter().any(|x| x == id),
+            (Some("show"), Some(id)) => attended.contains(id),
+            (Some("event"), Some(id)) => planned.contains(id),
+            _ => false,
+        } || poll.scope_brand_ids.iter().any(|b| pick_brands.contains(b));
         let left = (poll.ends_at - now_ms) / 1000;
         let remain = if left >= 86_400 {
             format!("あと {} 日", left / 86_400)
         } else if left >= 3_600 {
             format!("あと {} 時間", left / 3_600)
         } else {
-            "まもなく終了".into()
+            "まもなく締切".into()
         };
-        push(
+        let detail = match votes {
+            Some(v) => format!("{v} · まだ投票していません"),
+            None => "まだ投票していません".into(),
+        };
+        requests.push((
+            mine,
+            poll.ends_at,
             PDeskItem {
                 id: format!("poll:{}", poll.id),
                 kind: PDeskKind::Poll,
                 leading: PDeskLeading::Symbol { symbol: PDeskSymbol::Poll },
                 accent_color: None,
-                kicker: format!("お題 · {remain}"),
+                kicker: format!("投票の依頼 · {remain}"),
                 title: poll.title.clone(),
-                detail: Some(if voted.contains(poll.id.as_str()) { "投票しました" } else { "まだ投票していません" }.into()),
+                detail: Some(detail),
                 link: PDeskLink::Poll { poll_id: poll.id.clone() },
-                is_mine: false,
+                is_mine: mine,
+                // 投票するまで未読のまま (見ただけでは既読にしない)。
+                is_unread: true,
+                marks_read_on_view: false,
+                marker_above: false,
             },
-            poll.created_at,
-            None,
-        );
+        ));
+    }
+    // 届く依頼は 担当・参加したものが先、あとは締切の近い順に、多すぎないところまで。
+    requests.sort_by(|a, b| b.0.cmp(&a.0).then(a.1.cmp(&b.1)));
+    for (_, ends_at, item) in requests.into_iter().take(POLL_REQUESTS_SHOWN) {
+        push(item, ends_at, Some(today));
     }
 
     // ---- ノート ----
@@ -558,6 +761,9 @@ pub fn build_p_desk(lookup: &dyn DeskLookup, req: &PDeskRequest) -> PDesk {
                 detail: Some(detail),
                 link: PDeskLink::Note { note_id: note.id.clone() },
                 is_mine: false,
+                is_unread: false,
+                marks_read_on_view: true,
+                marker_above: false,
             },
             sql_time_ms(&note.published_at).unwrap_or(0),
             None,
@@ -568,7 +774,7 @@ pub fn build_p_desk(lookup: &dyn DeskLookup, req: &PDeskRequest) -> PDesk {
     if p.new_my_lyrics > 0 {
         push(
             PDeskItem {
-                id: "my_lyrics".into(),
+                id: format!("my_lyrics:{}", p.new_my_lyrics),
                 kind: PDeskKind::MyLyrics,
                 leading: PDeskLeading::Symbol { symbol: PDeskSymbol::Lyrics },
                 accent_color: None,
@@ -577,6 +783,9 @@ pub fn build_p_desk(lookup: &dyn DeskLookup, req: &PDeskRequest) -> PDesk {
                 detail: None,
                 link: PDeskLink::MyContributions,
                 is_mine: true,
+                is_unread: false,
+                marks_read_on_view: true,
+                marker_above: false,
             },
             now_ms,
             None,
@@ -585,7 +794,7 @@ pub fn build_p_desk(lookup: &dyn DeskLookup, req: &PDeskRequest) -> PDesk {
     if p.new_my_goods > 0 {
         push(
             PDeskItem {
-                id: "my_goods".into(),
+                id: format!("my_goods:{}", p.new_my_goods),
                 kind: PDeskKind::MyGood,
                 leading: PDeskLeading::Symbol { symbol: PDeskSymbol::Good },
                 accent_color: None,
@@ -594,6 +803,9 @@ pub fn build_p_desk(lookup: &dyn DeskLookup, req: &PDeskRequest) -> PDesk {
                 detail: None,
                 link: PDeskLink::MyContributions,
                 is_mine: true,
+                is_unread: false,
+                marks_read_on_view: true,
+                marker_above: false,
             },
             now_ms,
             None,
@@ -636,6 +848,9 @@ pub fn build_p_desk(lookup: &dyn DeskLookup, req: &PDeskRequest) -> PDesk {
                 detail: Some(detail.join(" · ")),
                 link: PDeskLink::Show { show_id: show.id.clone() },
                 is_mine: true,
+                is_unread: false,
+                marks_read_on_view: true,
+                marker_above: false,
             },
             // 同じ日の公演は日付の 0 時で揃える (近い順)。
             d.and_hms_opt(0, 0, 0).map(|t| t.and_utc().timestamp_millis()).unwrap_or(now_ms),
@@ -678,6 +893,9 @@ pub fn build_p_desk(lookup: &dyn DeskLookup, req: &PDeskRequest) -> PDesk {
                 detail: Some(t.event_name.clone()),
                 link: PDeskLink::Event { event_id: t.event_id.clone() },
                 is_mine: true,
+                is_unread: false,
+                marks_read_on_view: true,
+                marker_above: false,
             },
             d.and_hms_opt(23, 59, 0).map(|x| x.and_utc().timestamp_millis()).unwrap_or(now_ms),
             Some(d),
@@ -717,12 +935,39 @@ pub fn build_p_desk(lookup: &dyn DeskLookup, req: &PDeskRequest) -> PDesk {
                     detail: None,
                     link: PDeskLink::Idol { idol_id: idol.id.clone() },
                     is_mine: true,
+                    is_unread: false,
+                    marks_read_on_view: true,
+                    marker_above: false,
                 },
                 at,
                 None,
             );
         }
     }
+
+    // ---- ブランドの絞り込み (分からない行は残す) ----
+    if !req.brand_ids.is_empty() {
+        let wanted: HashSet<&str> = req.brand_ids.iter().map(String::as_str).collect();
+        entries.retain(|e| {
+            let b = item_brands(lookup, &desk, &e.item);
+            b.is_empty() || b.iter().any(|x| wanted.contains(x.as_str()))
+        });
+    }
+
+    // ---- 既読 ----
+    let read: HashSet<&str> = p.read_ids.iter().map(String::as_str).collect();
+    for e in entries.iter_mut() {
+        if e.item.kind != PDeskKind::Poll {
+            e.item.is_unread = !read.contains(e.item.id.as_str()) && (e.upcoming_at.is_some() || e.at_ms > p.read_before_ms);
+        }
+    }
+    let unread_count = {
+        let mut ids: HashSet<&str> = HashSet::new();
+        for e in entries.iter().filter(|e| e.item.is_unread && e.day <= today_s) {
+            ids.insert(e.item.id.as_str());
+        }
+        ids.len() as u32
+    };
 
     // ---- 絞って日ごとに束ねる ----
     let mut entries: Vec<Entry> = entries
@@ -739,6 +984,14 @@ pub fn build_p_desk(lookup: &dyn DeskLookup, req: &PDeskRequest) -> PDesk {
             .then(b.at_ms.cmp(&a.at_ms))
             .then(a.item.id.cmp(&b.item.id))
     });
+    // 「ここまで読んだ」: 前に見たときより古い最初の行 (それより上に新しい行があるときだけ)。
+    if let Some(seen_at) = p.seen_before_ms {
+        if let Some(i) = entries.iter().position(|e| e.upcoming_at.is_none() && e.at_ms <= seen_at) {
+            if i > 0 {
+                entries[i].item.marker_above = true;
+            }
+        }
+    }
     let yesterday = today - Duration::days(1);
     let mut days: Vec<PDeskDay> = Vec::new();
     let mut last_day: Option<String> = None;
@@ -768,12 +1021,27 @@ pub fn build_p_desk(lookup: &dyn DeskLookup, req: &PDeskRequest) -> PDesk {
         empty_message: days.is_empty().then(|| empty_message(req.filter).to_string()),
         days,
         more_days,
+        unread_count,
     }
 }
 
 // ---------------------------------------------------------------------------
 // Snapshot を引く口
 // ---------------------------------------------------------------------------
+
+/// 絞り込みに並べるブランド (担当ブランドの設定と同じ並び・同じ除外)。
+pub fn brand_options(snap: &crate::domain::snapshot::Snapshot) -> Vec<PDeskBrandOption> {
+    use crate::domain::brand_role::{listed_brands, BrandRoleBrand};
+    let all: Vec<BrandRoleBrand> = snap
+        .brands
+        .iter()
+        .map(|b| BrandRoleBrand { id: b.id.clone(), label: b.short_name.clone(), color: b.color.clone(), sort_order: b.sort_order })
+        .collect();
+    listed_brands(&all)
+        .into_iter()
+        .map(|b| PDeskBrandOption { id: b.id.clone(), label: b.label.clone(), color: b.color.clone() })
+        .collect()
+}
 
 impl DeskLookup for crate::domain::snapshot::Snapshot {
     fn brand(&self, id: &str) -> Option<DeskBrand> {
@@ -893,6 +1161,7 @@ mod tests {
             desk_json: Some(json.into()),
             notes: vec![],
             personal: PDeskPersonal::default(),
+            brand_ids: vec![],
         }
     }
 
@@ -912,6 +1181,23 @@ mod tests {
         assert_eq!(item.kicker, "公式ニュース · SideM · 2時間前");
         assert_eq!(item.accent_color.as_deref(), Some("#0fbe94"));
         assert_eq!(item.link, PDeskLink::Url { url: "https://idolmaster-official.jp/news/01_1.html".into() });
+    }
+
+    #[test]
+    fn official_videos_go_under_news_and_open_youtube() {
+        let json = format!(
+            r#"{{"videos":[{{"id":"v1","title":"MV","channel":"アイドルマスターチャンネル","url":"https://www.youtube.com/watch?v=v1","thumbnail":"https://i2.ytimg.com/vi/v1/hqdefault.jpg","publishedAt":{}}},
+                          {{"id":"bad","title":"x","channel":"c","url":"https://evil.example/v","publishedAt":{}}}]}}"#,
+            NOW * 1000 - 3 * HOUR,
+            NOW * 1000
+        );
+        let mut r = req(&json);
+        r.filter = PDeskFilter::News;
+        let desk = build_p_desk(&Fake::default(), &r);
+        let items: Vec<&PDeskItem> = desk.days.iter().flat_map(|d| d.items.iter()).collect();
+        assert_eq!(items.len(), 1);
+        assert_eq!(items[0].kicker, "公式動画 · アイドルマスターチャンネル · 3時間前");
+        assert_eq!(items[0].link, PDeskLink::Url { url: "https://www.youtube.com/watch?v=v1".into() });
     }
 
     #[test]
@@ -982,6 +1268,47 @@ mod tests {
         assert_eq!(item.detail.as_deref(), Some("曲A、曲B"));
         assert!(item.is_mine);
         assert!(matches!(item.link, PDeskLink::Songs { ref song_ids, .. } if song_ids == &["s1".to_string(), "s2".to_string()]));
+    }
+
+    #[test]
+    fn merge_read_ids_keeps_order_skips_duplicates_and_caps() {
+        assert_eq!(merge_read_ids(vec!["a".into()], &["a".into(), "b".into()]), vec!["a".to_string(), "b".to_string()]);
+        let many: Vec<String> = (0..1001).map(|i| i.to_string()).collect();
+        let merged = merge_read_ids(vec![], &many);
+        assert_eq!(merged.len(), 1000);
+        assert_eq!(merged[0], "1");
+        let api = include_str!("../../../imas-live-api/src/routes/desk.ts");
+        assert!(api.contains("READ_IDS_MAX = 1000"), "上限を API と揃える");
+    }
+
+    #[test]
+    fn brand_filter_keeps_chosen_brands_and_rows_without_a_brand() {
+        let json = format!(
+            r#"{{"news":[
+              {{"id":"sm","title":"s","brands":["SIDEM"],"url":"https://x/s","publishedAt":{t}}},
+              {{"id":"cg","title":"c","brands":["CINDERELLAGIRLS"],"url":"https://x/c","publishedAt":{t}}},
+              {{"id":"none","title":"n","brands":["OTHER"],"url":"https://x/n","publishedAt":{t}}}],
+              "videos":[{{"id":"v","title":"v","channel":"c","url":"https://www.youtube.com/watch?v=v","publishedAt":{t}}}]}}"#,
+            t = NOW * 1000 - HOUR
+        );
+        let mut r = req(&json);
+        r.brand_ids = vec!["sidem".into()];
+        let desk = build_p_desk(&Fake::default(), &r);
+        let mut ids: Vec<String> = desk.days.iter().flat_map(|d| d.items.iter().map(|i| i.id.clone())).collect();
+        ids.sort();
+        assert_eq!(ids, vec!["news:none", "news:sm", "video:v"]);
+        assert_eq!(desk.unread_count, 3, "絞ったものだけを未読に数える");
+    }
+
+    #[test]
+    fn default_brands_follow_the_brand_role_setting() {
+        let opts = vec![
+            PDeskBrandOption { id: "sc".into(), label: "シャニマス".into(), color: None },
+            PDeskBrandOption { id: "ml".into(), label: "ミリオン".into(), color: None },
+            PDeskBrandOption { id: "cg".into(), label: "デレマス".into(), color: None },
+        ];
+        assert_eq!(default_brand_ids(r#"{"main":["sc"],"oshi":["ml"]}"#, &opts), vec!["sc".to_string(), "ml".to_string()]);
+        assert!(default_brand_ids("", &opts).is_empty());
     }
 
     #[test]
@@ -1056,18 +1383,112 @@ mod tests {
         assert_eq!(desk.filters.iter().map(|f| f.label.as_str()).collect::<Vec<_>>(), vec!["すべて", "ニュース", "予定", "ノート", "アプリ"]);
     }
 
+    fn poll_json(id: &str, ends_in_h: i64, extra: &str) -> String {
+        format!(
+            r#"{{"id":"{id}","title":"お題{id}","createdAt":{},"endsAt":{},"totalVotes":137{extra}}}"#,
+            NOW * 1000 - 48 * HOUR,
+            NOW * 1000 + ends_in_h * HOUR
+        )
+    }
+
     #[test]
-    fn polls_show_remaining_and_vote_state() {
+    fn unvoted_open_polls_arrive_as_requests_soonest_first_and_stay_unread() {
+        let json = format!(r#"{{"polls":[{},{},{}]}}"#, poll_json("far", 240, ""), poll_json("near", 30, ""), poll_json("voted", 10, ""));
+        let mut r = req(&json);
+        r.personal.voted_poll_ids = vec!["voted".into()];
+        r.personal.read_ids = vec!["poll:near".into()];
+        let items: Vec<PDeskItem> = build_p_desk(&Fake::default(), &r).days.into_iter().flat_map(|d| d.items).collect();
+        assert_eq!(items.iter().map(|i| i.id.as_str()).collect::<Vec<_>>(), vec!["poll:near", "poll:far"]);
+        assert_eq!(items[0].kicker, "投票の依頼 · あと 1 日");
+        assert_eq!(items[0].detail.as_deref(), Some("137 票 · まだ投票していません"));
+        // 既読の印があっても、投票するまで未読のまま・見ただけでは既読にしない。
+        assert!(items[0].is_unread && !items[0].marks_read_on_view);
+    }
+
+    #[test]
+    fn requests_about_my_picks_come_first() {
+        let mut fake = Fake::default();
+        fake.idols.push(("i1".into(), "担当".into(), Some("sc".into()), None));
         let json = format!(
-            r#"{{"polls":[{{"id":"p1","title":"冬の曲","createdAt":{},"endsAt":{}}}]}}"#,
-            NOW * 1000 - HOUR,
-            NOW * 1000 + 10 * 24 * HOUR + HOUR
+            r#"{{"polls":[{},{}]}}"#,
+            poll_json("other", 10, ""),
+            poll_json("mine", 200, r#","subjectType":"idol","subjectId":"i1""#)
         );
         let mut r = req(&json);
-        r.personal.voted_poll_ids = vec!["p1".into()];
-        let item = &build_p_desk(&Fake::default(), &r).days[0].items[0];
-        assert_eq!(item.kicker, "お題 · あと 10 日");
-        assert_eq!(item.detail.as_deref(), Some("投票しました"));
+        r.personal.pick_idol_ids = vec!["i1".into()];
+        let items: Vec<PDeskItem> = build_p_desk(&fake, &r).days.into_iter().flat_map(|d| d.items).filter(|i| i.kind == PDeskKind::Poll).collect();
+        assert_eq!(items[0].id, "poll:mine");
+        assert!(items[0].is_mine);
+    }
+
+    #[test]
+    fn only_voted_polls_report_results_on_their_end_day() {
+        let json = format!(r#"{{"polls":[{},{}]}}"#, poll_json("done", -26, ""), poll_json("skipped", -26, ""));
+        let mut r = req(&json);
+        r.personal.voted_poll_ids = vec!["done".into()];
+        let desk = build_p_desk(&Fake::default(), &r);
+        assert_eq!(desk.days.len(), 1);
+        assert_eq!(desk.days[0].title, "昨日");
+        assert_eq!(desk.days[0].items[0].title, "「お題done」の結果が出ました");
+        assert_eq!(desk.days[0].items[0].kind, PDeskKind::PollResult);
+    }
+
+    #[test]
+    fn read_ids_and_read_all_time_make_rows_read_and_count_the_rest() {
+        let at = |h: i64| NOW * 1000 - h * HOUR;
+        let json = format!(
+            r#"{{"news":[
+              {{"id":"a","title":"a","url":"https://x/a","publishedAt":{}}},
+              {{"id":"b","title":"b","url":"https://x/b","publishedAt":{}}},
+              {{"id":"c","title":"c","url":"https://x/c","publishedAt":{}}}]}}"#,
+            at(1),
+            at(2),
+            at(30)
+        );
+        let mut r = req(&json);
+        r.personal.read_ids = vec!["news:b".into()];
+        r.personal.read_before_ms = at(10);
+        let desk = build_p_desk(&Fake::default(), &r);
+        let unread: Vec<(String, bool)> = desk.days.iter().flat_map(|d| d.items.iter().map(|i| (i.id.clone(), i.is_unread))).collect();
+        assert_eq!(unread, vec![("news:a".into(), true), ("news:b".into(), false), ("news:c".into(), false)]);
+        assert_eq!(desk.unread_count, 1);
+        // 切り替えても未読の数は全部のもの。
+        r.filter = PDeskFilter::Notes;
+        assert_eq!(build_p_desk(&Fake::default(), &r).unread_count, 1);
+    }
+
+    #[test]
+    fn read_marker_sits_above_the_first_row_older_than_the_last_visit() {
+        let at = |h: i64| NOW * 1000 - h * HOUR;
+        let json = format!(
+            r#"{{"news":[
+              {{"id":"new","title":"n","url":"https://x/n","publishedAt":{}}},
+              {{"id":"old1","title":"o","url":"https://x/o","publishedAt":{}}},
+              {{"id":"old2","title":"o","url":"https://x/p","publishedAt":{}}}]}}"#,
+            at(1),
+            at(5),
+            at(6)
+        );
+        let mut r = req(&json);
+        r.personal.seen_before_ms = Some(at(3));
+        let marks: Vec<bool> = build_p_desk(&Fake::default(), &r).days.iter().flat_map(|d| d.items.iter().map(|i| i.marker_above)).collect();
+        assert_eq!(marks, vec![false, true, false]);
+        // 新しいものが無ければ線は引かない。
+        r.personal.seen_before_ms = Some(at(0));
+        let desk = build_p_desk(&Fake::default(), &r);
+        assert!(desk.days.iter().flat_map(|d| d.items.iter()).all(|i| !i.marker_above));
+    }
+
+    #[test]
+    fn updated_bundles_get_a_new_id_so_they_come_back_unread() {
+        let mut fake = Fake::default();
+        fake.songs.insert("s1".into(), ("曲A".into(), None));
+        fake.songs.insert("s2".into(), ("曲B".into(), None));
+        let one = format!(r#"{{"updates":[{{"kind":"songs","ids":["s1"],"at":{}}}]}}"#, NOW * 1000 - HOUR);
+        let two = format!(r#"{{"updates":[{{"kind":"songs","ids":["s1","s2"],"at":{}}}]}}"#, NOW * 1000 - HOUR);
+        let id1 = build_p_desk(&fake, &req(&one)).days[0].items[0].id.clone();
+        let id2 = build_p_desk(&fake, &req(&two)).days[0].items[0].id.clone();
+        assert_ne!(id1, id2);
     }
 
     #[test]
@@ -1119,7 +1540,7 @@ mod tests {
     #[test]
     fn api_response_keys() {
         let api = include_str!("../../../imas-live-api/src/routes/desk.ts");
-        for key in ["publishedAt", "subjectId", "createdAt", "endsAt", "\"/desk\""] {
+        for key in ["publishedAt", "subjectId", "createdAt", "endsAt", "totalVotes", "scopeBrandIds", "thumbnail", "\"/desk\""] {
             assert!(api.contains(key), "routes/desk.ts に {key} が無い");
         }
     }

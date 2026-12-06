@@ -62,6 +62,11 @@ export async function ingestDesk(env: DeskEnv, now = Date.now(), force = false):
     errors.push(`news: ${e?.message ?? e}`);
   }
   try {
+    await ingestVideos(env, now);
+  } catch (e: any) {
+    errors.push(`videos: ${e?.message ?? e}`);
+  }
+  try {
     await ingestAppUpdates(env, now);
   } catch (e: any) {
     errors.push(`updates: ${e?.message ?? e}`);
@@ -132,6 +137,74 @@ export async function ingestOfficialNews(env: DeskEnv, now = Date.now()): Promis
   );
   await env.DB.batch(rows.map((r) => stmt.bind(r.id, r.title, r.brands, r.url, r.published_at, now)));
   return rows.length;
+}
+
+// ---------------------------------------------------------------------------
+// 公式 YouTube チャンネルの新着動画 (チャンネルの RSS。API キーは要らない)
+// ---------------------------------------------------------------------------
+
+/** 読むチャンネル (公式ポータル idolmaster-official.jp から張られている「アイドルマスターチャンネル」)。 */
+export const DESK_YOUTUBE_CHANNELS = ["UCe3uJZIjfYwNNR0S6W3GvEA"];
+
+export interface DeskVideoRow {
+  id: string;
+  title: string;
+  channel: string;
+  url: string;
+  thumbnail: string | null;
+  published_at: number;
+}
+
+function unescapeXml(s: string): string {
+  return s
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/&amp;/g, "&");
+}
+
+/** チャンネルの RSS (Atom) → 行。読めない entry は捨てる。 */
+export function videosFromFeed(xml: string): DeskVideoRow[] {
+  const channel = unescapeXml((xml.split("<entry>")[0].match(/<title>([^<]*)<\/title>/)?.[1] ?? "").trim());
+  const out: DeskVideoRow[] = [];
+  for (const entry of xml.split("<entry>").slice(1)) {
+    const id = entry.match(/<yt:videoId>([A-Za-z0-9_-]{6,20})<\/yt:videoId>/)?.[1];
+    const title = unescapeXml((entry.match(/<title>([^<]*)<\/title>/)?.[1] ?? "").trim());
+    const published = Date.parse(entry.match(/<published>([^<]*)<\/published>/)?.[1] ?? "");
+    const thumb = entry.match(/<media:thumbnail url="(https:\/\/[^"]+)"/)?.[1] ?? null;
+    if (!id || !title || !Number.isFinite(published)) continue;
+    out.push({
+      id,
+      title: title.slice(0, 300),
+      channel: channel.slice(0, 100),
+      url: `https://www.youtube.com/watch?v=${id}`,
+      thumbnail: thumb,
+      published_at: published,
+    });
+  }
+  return out;
+}
+
+export async function ingestVideos(env: DeskEnv, now = Date.now()): Promise<number> {
+  let n = 0;
+  for (const channelId of DESK_YOUTUBE_CHANNELS) {
+    const res = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`, {
+      headers: { "User-Agent": "imas-live-api" },
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status} youtube ${channelId}`);
+    const rows = videosFromFeed(await res.text());
+    if (rows.length === 0) continue;
+    const stmt = env.DB.prepare(
+      `INSERT INTO desk_videos (id, title, channel, url, thumbnail, published_at, fetched_at) VALUES (?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(id) DO UPDATE SET title = excluded.title, thumbnail = excluded.thumbnail
+       WHERE desk_videos.title != excluded.title OR IFNULL(desk_videos.thumbnail, '') != IFNULL(excluded.thumbnail, '')`
+    );
+    await env.DB.batch(rows.map((r) => stmt.bind(r.id, r.title, r.channel, r.url, r.thumbnail, r.published_at, now)));
+    n += rows.length;
+  }
+  return n;
 }
 
 // ---------------------------------------------------------------------------
@@ -225,4 +298,5 @@ export async function ingestAppUpdates(env: DeskEnv, now = Date.now()): Promise<
 export async function sweepDesk(env: DeskEnv, now = Date.now()): Promise<void> {
   await env.DB.prepare("DELETE FROM official_news WHERE published_at < ?").bind(now - NEWS_KEEP_DAYS * 86400_000).run();
   await env.DB.prepare("DELETE FROM desk_updates WHERE at < ?").bind(now - UPDATES_KEEP_DAYS * 86400_000).run();
+  await env.DB.prepare("DELETE FROM desk_videos WHERE published_at < ?").bind(now - NEWS_KEEP_DAYS * 86400_000).run();
 }
