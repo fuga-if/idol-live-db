@@ -17,6 +17,8 @@ struct ImasDeskRow<Leading: View>: View {
     var detail: String?
     /// 上に区切り線を引くか (面の中の 2 行目から)。
     var showsDivider: Bool = false
+    /// 未読 (行頭に小さな墨の点)。既読の行は文字を少し薄くする。
+    var isUnread: Bool = false
     let action: () -> Void
     @ViewBuilder let leading: () -> Leading
 
@@ -47,13 +49,38 @@ struct ImasDeskRow<Leading: View>: View {
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .opacity(isUnread ? 1 : 0.72)
                 }
                 .padding(.horizontal, DS.Space.rowH)
+                .overlay(alignment: .topLeading) {
+                    if isUnread {
+                        Circle().fill(DS.ink).frame(width: 6, height: 6)
+                            .padding(.leading, 5).padding(.top, 28)
+                            .accessibilityHidden(true)
+                    }
+                }
                 .padding(.vertical, 12)
             }
             .contentShape(Rectangle())
         }
         .buttonStyle(.imasRow)
+        .accessibilityElement(children: .combine)
+        .accessibilityValue(isUnread ? "未読" : "")
+    }
+}
+
+/// 「ここまで読んだ」の線 (前に Pデスクを見たときより古い最初の行の上)。墨の細い線と小さな字だけ。
+struct ImasReadMarker: View {
+    @Environment(\.displayScale) private var displayScale
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Rectangle().fill(DS.ink3).frame(height: 1 / displayScale)
+            Text("ここまで読んだ").imasText(.meta, color: DS.ink3).fixedSize()
+            Rectangle().fill(DS.ink3).frame(height: 1 / displayScale)
+        }
+        .padding(.horizontal, DS.Space.rowH)
+        .padding(.vertical, 6)
         .accessibilityElement(children: .combine)
     }
 }
