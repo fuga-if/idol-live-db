@@ -446,6 +446,7 @@ struct MyPageView: View {
                         if let email = auth.userEmail {
                             ImasValueRow(key: "メールアドレス", value: email)
                         }
+                        DiscordRoleRow()
                         Button {
                             AppAnalytics.tap("my_page.logout")
                             auth.signOut()

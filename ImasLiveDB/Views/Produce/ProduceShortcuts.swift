@@ -1,60 +1,40 @@
 import SwiftUI
 
-/// 入口の「みんな」(お題・ノート・タグ・編集の動き・Discord のロール)。プロデュースと横メニューの「みんな」で同じもの。
-struct CommunityShortcutGroup: View {
-    var seed: String?
-
-    @State private var isLinkingDiscord = false
-    @State private var discordErrorMessage: String?
+/// 編集の協力者に Discord のロールを渡す行 (「自分」の画面のアカウント)。セッションで本人を確かめるので
+/// ログイン中だけ置く (未ログインで押しても 401 になるだけ)。
+struct DiscordRoleRow: View {
+    @State private var isLinking = false
+    @State private var errorMessage: String?
     @Environment(\.openURL) private var openURL
 
     var body: some View {
-        ImasShortcutGroup("みんな") {
-            // お題の一覧は値ベース (PollRoute.list) で積む。クロージャで PollListView() を積むと、
-            // 中の値ベースの NavigationLink(value: PollRoute.detail) と混ざって、詳細を開いた
-            // そばから一覧へ戻される。PollRoute の行き先は載せる側のスタックが登録する。
-            NavigationLink(value: PollRoute.list) {
-                ImasShortcutTile(systemImage: "chart.bar.doc.horizontal", label: "お題", seed: seed)
-            }
-            NavigationLink { NotesView() } label: {
-                ImasShortcutTile(systemImage: "pencil.line", label: "ノート", seed: seed)
-            }
-            NavigationLink { TagActivityView() } label: {
-                ImasShortcutTile(systemImage: "number", label: "タグ", seed: seed)
-            }
-            NavigationLink { RecentEditsView() } label: {
-                ImasShortcutTile(systemImage: "person.2", label: "編集の動き", seed: seed)
-            }
-            // 編集の協力者に Discord のロールを渡す入口。セッションで本人を確かめるので
-            // ログイン中だけ出す (未ログインで押しても 401 になるだけ)。
-            if AuthService.shared.isSignedIn {
-                Button {
-                    Task { await openDiscordLink() }
-                } label: {
-                    ImasShortcutTile(systemImage: "rosette", label: "Discord のロールを受け取る",
-                                     seed: seed, isLoading: isLinkingDiscord)
-                }
-            }
+        Button {
+            Task { await openDiscordLink() }
+        } label: {
+            ImasNavRow(title: isLinking ? "Discord を開いています" : "Discord のロールを受け取る",
+                       subtitle: "編集の協力者のロール", showsChevron: false)
         }
-        .imasErrorAlert("Discord と連携できませんでした", message: $discordErrorMessage)
+        .buttonStyle(.imasRow)
+        .disabled(isLinking)
+        .imasErrorAlert("Discord と連携できませんでした", message: $errorMessage)
     }
 
     /// Worker から 1 回限りの Discord 認可 URL をもらってブラウザで開く。
     /// ロール付与の結果は Worker のページが出すので、ここは開くところまで。
     private func openDiscordLink() async {
-        guard !isLinkingDiscord else { return }
-        AppAnalytics.tap("produce_tab.discord_link")
-        isLinkingDiscord = true
-        defer { isLinkingDiscord = false }
+        guard !isLinking else { return }
+        AppAnalytics.tap("my_page.discord_link")
+        isLinking = true
+        defer { isLinking = false }
         do {
             openURL(try await DiscordLinkService.authorizeURL())
         } catch {
-            discordErrorMessage = DiscordLinkService.errorMessage(for: error)
+            errorMessage = DiscordLinkService.errorMessage(for: error)
         }
     }
 }
 
-/// 入口の「しらべる」(統計・年表・用語辞典・コールガイド・歌詞の投稿状況)。プロデュースと横メニューの「しらべる」で同じもの。
+/// 入口の「しらべる」(統計・年表・用語辞典・コールガイド・歌詞の投稿状況・タグ・編集の動き)。横メニューの「しらべる」。
 struct ResearchShortcutGroup: View {
     var seed: String?
     /// 年表を開くブランド (担当のブランド)。
@@ -87,6 +67,12 @@ struct ResearchShortcutGroup: View {
                 NavigationLink { LyricCoverageView() } label: {
                     ImasShortcutTile(systemImage: "text.quote", label: "歌詞の投稿状況", seed: seed)
                 }
+            }
+            NavigationLink { TagActivityView() } label: {
+                ImasShortcutTile(systemImage: "number", label: "タグ", seed: seed)
+            }
+            NavigationLink { RecentEditsView() } label: {
+                ImasShortcutTile(systemImage: "person.2", label: "編集の動き", seed: seed)
             }
         }
     }

@@ -26,7 +26,7 @@ final class SideMenuState {
 /// 横メニューから開く画面。
 enum SideMenuDestination: String, Identifiable {
     case me, settings, oshi, notes, producerCard, help, login
-    case play, records, research, community
+    case polls, play, records, research
     var id: String { rawValue }
 }
 
@@ -55,13 +55,13 @@ struct SideMenuView: View {
                 VStack(spacing: 0) {
                     item("担当アイドル", "heart", .oshi, count: records.pickCount)
                     item("P名刺", "person.text.rectangle", .producerCard)
-                    if auth.isSignedIn { item("自分のノート", "pencil.line", .notes) }
                     ImasRowDivider(inset: DS.Space.rowH)
-                    // 区分は 1 行ずつの入口。押すとその区分の一覧の画面 (タブとは別)。
+                    // お題とノートは 1 行で直に開く。区分 (遊ぶ・記録・しらべる) は押すとその区分の一覧の画面 (タブとは別)。
+                    item("お題", "chart.bar.doc.horizontal", .polls)
+                    item("ノート", "pencil.line", .notes)
                     item("遊ぶ", "gamecontroller", .play)
                     item("記録", "chart.bar.fill", .records, count: records.attendedCount, countLabel: "参加")
                     item("しらべる", "magnifyingglass", .research)
-                    item("みんな", "person.2", .community)
                 }
                 .padding(.vertical, DS.Space.gap)
             }
@@ -115,13 +115,14 @@ struct SideMenuDestinationScreen: View {
         case .settings: MyPageView(scope: .settings)
         case .help: HelpView()
         case .login: LoginToEditSheet()
-        case .notes: wrapped { NotesView(initialTab: 1) }
+        // ログイン中は自分のノートから、未ログインはみんなのノートから。
+        case .notes: wrapped { NotesView(initialTab: AuthService.shared.isSignedIn ? 1 : 0) }
         case .producerCard: wrapped { MyProducerCardView() }
         case .oshi: MyOshiView()
+        case .polls: PollsHubView()
         case .play: PlayHubView()
         case .records: RecordsHubView()
         case .research: ResearchHubView()
-        case .community: CommunityHubView()
         }
     }
 
