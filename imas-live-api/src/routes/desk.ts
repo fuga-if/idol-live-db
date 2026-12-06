@@ -5,7 +5,8 @@
 //     updates: [{ kind: "songs" | "setlist" | "lyrics", subjectId, ids: [...], at }],  アプリに入ったもの
 //     videos:  [{ id, title, channel, url, thumbnail, publishedAt }],          公式 YouTube の新着 (新しい順)
 //     polls:   [{ id, title, createdAt, endsAt, totalVotes, subjectType, subjectId, scopeBrandIds }],
-//              受付中のお題と、この期間に締め切ったお題 (投票の依頼と「結果が出ました」。どちらを出すかはコア)。
+//              受付中のお題 (締切の近い順) を先に、続けてこの期間に締め切ったお題 (新しい順)。合わせて 80 件まで。
+//              投票の依頼と「結果が出ました」のどちらを出すかはコア。
 //              totalVotes は途中の票を伏せるお題 (hide_interim) の受付中は null。
 //   }
 //   時刻はどれも epoch ミリ秒。days は 1〜60 (既定 14)。
@@ -72,7 +73,10 @@ export async function handleDesk(ctx: RouteContext): Promise<Response | null> {
               (SELECT COALESCE(SUM(e.vote_count), 0) FROM poll_entries e WHERE e.poll_id = p.id) AS total_votes
          FROM polls p
         WHERE p.status = 'active' AND p.ends_at > ?
-        ORDER BY p.ends_at ASC LIMIT 60`
+        ORDER BY (p.ends_at > datetime('now')) DESC,
+                 CASE WHEN p.ends_at > datetime('now') THEN p.ends_at END ASC,
+                 p.ends_at DESC
+        LIMIT 80`
     ).bind(sinceSql),
     env.DB.prepare(
       `SELECT id, title, channel, url, thumbnail, published_at FROM desk_videos

@@ -174,10 +174,10 @@ describe("GET /desk", () => {
       ["lyrics", "", ["s1"]],
       ["setlist", "sh_a", ["i1", "i2"]],
     ]);
-    // 締め切ったお題も期間内なら返す (「結果が出ました」の材料)。締切の近い順。
-    expect(body.polls.map((p: any) => p.id)).toEqual(["p2", "p1"]);
-    expect(typeof body.polls[1].createdAt).toBe("number");
-    expect(body.polls[1].endsAt).toBeGreaterThan(now);
+    // 受付中を先に、締め切ったお題も期間内なら続けて返す (「結果が出ました」の材料)。
+    expect(body.polls.map((p: any) => p.id)).toEqual(["p1", "p2"]);
+    expect(typeof body.polls[0].createdAt).toBe("number");
+    expect(body.polls[0].endsAt).toBeGreaterThan(now);
   });
 
   it("お題に票数・主役・ブランドを添え、途中の票を伏せるお題は受付中は票数を出さない", async () => {
@@ -193,6 +193,18 @@ describe("GET /desk", () => {
       expect.objectContaining({ id: "q1", totalVotes: 7, subjectType: "idol", subjectId: "idol_x", scopeBrandIds: ["sc"] }),
       expect.objectContaining({ id: "q2", totalVotes: null, subjectType: null, scopeBrandIds: [] }),
     ]);
+  });
+
+  it("締め切ったお題が多くても、受付中のお題は落ちない", async () => {
+    const stmts = Array.from({ length: 90 }, (_, i) =>
+      env.DB.prepare(`INSERT INTO polls (id, title, target_type, created_by, ends_at) VALUES (?, 't', 'song', 'u', datetime('now', '-${(i % 10) + 1} hours'))`).bind(`old${i}`)
+    );
+    stmts.push(env.DB.prepare("INSERT INTO polls (id, title, target_type, created_by, ends_at) VALUES ('open_far', 't', 'song', 'u', datetime('now', '+9 days'))"));
+    stmts.push(env.DB.prepare("INSERT INTO polls (id, title, target_type, created_by, ends_at) VALUES ('open_near', 't', 'song', 'u', datetime('now', '+1 days'))"));
+    await env.DB.batch(stmts);
+    const { body } = await callJson("GET", "/desk?days=10");
+    expect(body.polls.slice(0, 2).map((p: any) => p.id)).toEqual(["open_near", "open_far"]);
+    expect(body.polls).toHaveLength(80);
   });
 
   it("days は 1〜60 に収める", async () => {
