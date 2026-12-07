@@ -338,6 +338,10 @@ export async function handlePolls(ctx: RouteContext): Promise<Response | null> {
       if (poll.status === "hidden" && (uid === "" || (poll.created_by !== uid && !(await checkIsAdmin(env, uid))))) {
         return error("Poll not found", 404);
       }
+      // 消したお題は運営にだけ見せる。共有リンク (X など) から開いても、ほかの人には無いのと同じ。
+      if (poll.status === "removed" && (uid === "" || !(await checkIsAdmin(env, uid)))) {
+        return error("Poll not found", 404);
+      }
 
       // kinds=v2 が無い (旧アプリ) には、新しい 4 種と開催中で伏せたお題は見せない。
       const votesHidden = poll.hide_interim === 1 && isOpen(poll.status, poll.ends_at);

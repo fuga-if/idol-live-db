@@ -388,6 +388,18 @@ describe("DELETE /polls/:id", () => {
     });
     expect(admin.body).toEqual({ id: "q", status: "removed" });
   });
+
+  it("消したお題の詳細は運営にだけ見え、未ログイン・ほかの人・立てた本人には 404", async () => {
+    await insertPoll("gone", { status: "removed" });
+    expect((await callJson("GET", "/polls/gone?kinds=v2")).status).toBe(404);
+    expect((await callJson("GET", "/polls/gone?kinds=v2", { headers: await bearer(VOTER) })).status).toBe(404);
+    expect((await callJson("GET", "/polls/gone?kinds=v2", { headers: await bearer(OWNER) })).status).toBe(404);
+    const admin = await callJson("GET", "/polls/gone?kinds=v2", {
+      headers: await bearer(ADMIN), env: makeEnv({ ADMIN_USER_IDS: ADMIN }),
+    });
+    expect(admin.status).toBe(200);
+    expect(admin.body.poll.status).toBe("removed");
+  });
 });
 
 describe("GET /polls/results と GET /polls/achievements/:entityId", () => {
