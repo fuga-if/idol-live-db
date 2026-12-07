@@ -219,6 +219,7 @@ pub fn song_page(ctx: &Ctx, song_id: &str) -> Option<SongPage> {
             duration_display.as_deref(),
         ),
         app: content::app_open_plain(),
+        article: super::glossary::web_article(ctx, "song", song_id),
         seo: ctx.seo(
             &record.title,
             &song_description(&record),

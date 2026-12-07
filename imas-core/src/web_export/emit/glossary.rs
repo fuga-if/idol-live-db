@@ -13,7 +13,7 @@ use crate::web_export::dto::*;
 use std::collections::HashMap;
 
 /// 記事 1 本を Web の形に。行き先のページが無いリンクは文字だけにする。記事が無ければ `None`。
-pub(crate) fn web_article(ctx: &Ctx, target_type: &str, target_id: &str) -> Option<WebArticle> {
+pub fn web_article(ctx: &Ctx, target_type: &str, target_id: &str) -> Option<WebArticle> {
     let row = ctx.community.article(target_type, target_id)?;
     let href = |kind: &str, id: &str| -> Option<String> {
         match kind {
@@ -65,6 +65,10 @@ pub(crate) fn web_article(ctx: &Ctx, target_type: &str, target_id: &str) -> Opti
         title: content::ARTICLE_SECTION_TITLE.to_string(),
         kind_label: match target_type {
             "term" => content::GLOSSARY_KIND_WORD,
+            "song" => "曲",
+            "idol" => "アイドル",
+            "unit" => "ユニット",
+            "event" => "ライブ",
             _ => content::GLOSSARY_KIND_SONG_TAG,
         }
         .to_string(),

@@ -2179,3 +2179,18 @@ a.chip--selected:hover {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+
+/* --- 詳細ページの「読みもの」 (ArticleBlock) — 記事のページと同じ組みを区画の中で。 */
+.article-block__notice {
+  margin: 0 0 1rem;
+  max-inline-size: 44rem;
+}
+.article-block__body {
+  margin-block-end: 0.75rem;
+}
+.article-block__h {
+  font-size: var(--fs-callout);
+}
+.article-block__index {
+  margin-inline-start: 0.75rem;
+}

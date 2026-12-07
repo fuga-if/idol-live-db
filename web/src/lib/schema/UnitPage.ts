@@ -5,6 +5,7 @@ import type { EmptyText } from "./EmptyText";
 import type { Ref } from "./Ref";
 import type { SeoBlock } from "./SeoBlock";
 import type { TagChipDto } from "./TagChipDto";
+import type { WebArticle } from "./WebArticle";
 
 /**
  * `/units/<id>/` の中身。
@@ -33,4 +34,8 @@ songsEmpty: EmptyText | null,
 /**
  * タブ (楽曲 / メンバー / コミュニティ)。`domain::detail_tabs::unit_detail_tabs`。
  */
-tabs: Array<DetailTab>, app: AppOpen, seo: SeoBlock, };
+tabs: Array<DetailTab>, app: AppOpen, 
+/**
+ * その対象の記事 (用語辞典)。まだ書かれていなければ `None`。
+ */
+article: WebArticle | null, seo: SeoBlock, };

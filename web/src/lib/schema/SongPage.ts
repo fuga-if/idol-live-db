@@ -13,6 +13,7 @@ import type { SeoBlock } from "./SeoBlock";
 import type { SingerRow } from "./SingerRow";
 import type { SongCommunity } from "./SongCommunity";
 import type { StatTile } from "./StatTile";
+import type { WebArticle } from "./WebArticle";
 
 /**
  * `/songs/<id>/` の中身。
@@ -95,4 +96,8 @@ factRows: Array<ProfileRow>,
 /**
  * タブ (情報・歌唱 / 歌詞 / 披露履歴 / コミュニティ)。`domain::detail_tabs::song_detail_tabs`。
  */
-tabs: Array<DetailTab>, app: AppOpen, seo: SeoBlock, };
+tabs: Array<DetailTab>, app: AppOpen, 
+/**
+ * その対象の記事 (用語辞典)。まだ書かれていなければ `None`。
+ */
+article: WebArticle | null, seo: SeoBlock, };

@@ -97,6 +97,7 @@ pub fn event_page(ctx: &Ctx, event_id: &str) -> Option<EventPage> {
         shows_empty: content::empty_text(shows.is_empty(), content::EMPTY_EVENT_SHOWS, None),
         shows,
         app: content::app_open_deeplink("event", &url_segment(&record.id)),
+        article: super::glossary::web_article(ctx, "event", &event.id),
         seo: ctx.seo(
             &name,
             &event_description(&name, first_date.as_deref(), last_date.as_deref()),

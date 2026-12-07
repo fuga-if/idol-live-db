@@ -28,6 +28,8 @@ web_dto! {
         /// タブ (楽曲 / メンバー / コミュニティ)。`domain::detail_tabs::unit_detail_tabs`。
         pub tabs: Vec<DetailTab>,
         pub app: AppOpen,
+        /// その対象の記事 (用語辞典)。まだ書かれていなければ `None`。
+        pub article: Option<super::index::WebArticle>,
         pub seo: SeoBlock,
     }
 }

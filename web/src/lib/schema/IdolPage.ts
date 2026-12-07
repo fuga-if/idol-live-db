@@ -11,6 +11,7 @@ import type { SeoBlock } from "./SeoBlock";
 import type { StatTile } from "./StatTile";
 import type { TagChipDto } from "./TagChipDto";
 import type { VoiceActorRow } from "./VoiceActorRow";
+import type { WebArticle } from "./WebArticle";
 
 /**
  * `/idols/<id>/` の中身。
@@ -60,4 +61,8 @@ tabs: Array<DetailTab>,
 /**
  * 「ライブ」のタブに載せるものが 1 つも無い (歌った曲も出演公演も無い) ときの案内。
  */
-liveEmpty: EmptyText | null, app: AppOpen, seo: SeoBlock, };
+liveEmpty: EmptyText | null, app: AppOpen, 
+/**
+ * その対象の記事 (用語辞典)。まだ書かれていなければ `None`。
+ */
+article: WebArticle | null, seo: SeoBlock, };

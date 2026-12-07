@@ -95,6 +95,19 @@ pub fn article_initial_ai_notice() -> String {
     "この記事は AI が書いた最初の版のままです。間違いや足りないところがあれば、編集して直してください。".into()
 }
 
+/// まだ記事が無いときの見出し (「この曲の記事はまだありません」)。対象の種類で呼び方を変える。
+pub fn article_empty_title(target_type: &str) -> String {
+    let what = match target_type {
+        "song" => "この曲",
+        "idol" => "このアイドル",
+        "unit" => "このユニット",
+        "event" => "このライブ",
+        "song_tag" | "idol_tag" | "unit_tag" => "このタグ",
+        _ => "この言葉",
+    };
+    format!("{what}の記事はまだありません")
+}
+
 /// 版の一覧に出す書き手の名前。
 pub fn article_editor_label(editor_name: Option<String>, is_ai: bool) -> String {
     if is_ai {
@@ -805,6 +818,18 @@ mod editor_tests {
                 (ArticleDiffKind::Removed, "二"),
             ]
         );
+    }
+}
+
+#[cfg(test)]
+mod empty_title_tests {
+    use super::*;
+
+    #[test]
+    fn names_the_kind() {
+        assert_eq!(article_empty_title("song"), "この曲の記事はまだありません");
+        assert_eq!(article_empty_title("event"), "このライブの記事はまだありません");
+        assert_eq!(article_empty_title("term"), "この言葉の記事はまだありません");
     }
 }
 

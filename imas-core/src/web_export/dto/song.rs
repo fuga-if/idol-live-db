@@ -66,6 +66,8 @@ web_dto! {
         /// タブ (情報・歌唱 / 歌詞 / 披露履歴 / コミュニティ)。`domain::detail_tabs::song_detail_tabs`。
         pub tabs: Vec<DetailTab>,
         pub app: AppOpen,
+        /// その対象の記事 (用語辞典)。まだ書かれていなければ `None`。
+        pub article: Option<super::index::WebArticle>,
         pub seo: SeoBlock,
     }
 }

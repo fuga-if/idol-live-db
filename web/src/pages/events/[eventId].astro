@@ -1,6 +1,7 @@
 ---
 import DetailLayout from "../../layouts/DetailLayout.astro";
 import Section from "../../components/Section.astro";
+import ArticleBlock from "../../components/ArticleBlock.astro";
 import StatStrip from "../../components/StatStrip.astro";
 import ShowRow from "../../components/ShowRow.astro";
 import ListContainer from "../../components/ListContainer.astro";
@@ -62,6 +63,11 @@ const ev = page<EventPage>(Astro.props.data);
     </DetailHead>
     <StatStrip items={ev.statTiles} label="このライブの数" />
   </Fragment>
+
+  {/* 読みもの (このライブの記事)。書かれていなければ出ない。 */}
+
+  {ev.article && <ArticleBlock article={ev.article} id="event-article" />}
+
 
   <DetailTabs tabs={ev.tabs} name="event-tab">
     <Fragment slot="shows">

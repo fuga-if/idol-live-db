@@ -123,6 +123,7 @@ pub fn idol_page(ctx: &Ctx, idol_id: &str) -> Option<IdolPage> {
         shows,
         description: record.description.clone(),
         app: content::app_open_plain(),
+        article: super::glossary::web_article(ctx, "idol", &idol.id),
         seo: ctx.seo(
             &record.name,
             &format!(
@@ -294,6 +295,7 @@ pub fn unit_page(ctx: &Ctx, unit_id: &str) -> Option<UnitPage> {
         songs_empty: content::empty_text(songs.is_empty(), content::EMPTY_UNIT_SONGS, None),
         songs,
         app: content::app_open_plain(),
+        article: super::glossary::web_article(ctx, "unit", unit_id),
         seo: ctx.seo(
             &record.name,
             &format!("{}のメンバーとユニット曲。", record.name),

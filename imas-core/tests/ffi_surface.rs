@@ -54,6 +54,7 @@ declare_and_call_checksums! {
     uniffi_imas_core_checksum_func_article_index,
     uniffi_imas_core_checksum_func_article_index_from_json,
     uniffi_imas_core_checksum_func_article_initial_ai_notice,
+    uniffi_imas_core_checksum_func_article_empty_title,
     uniffi_imas_core_checksum_func_article_links_from_json,
     uniffi_imas_core_checksum_func_article_request,
     uniffi_imas_core_checksum_func_article_revision_markdown_from_json,
