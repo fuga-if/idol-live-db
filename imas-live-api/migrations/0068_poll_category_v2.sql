@@ -1,6 +1,6 @@
 -- お題のカテゴリの作り直し (2026-12-07 fuga「カテゴリもっと納得感のあるくくりにしてくれ」)。正本は imas-core domain/poll_category.rs。
---   アイドル系: looks ビジュアル / character 内面 / talent 歌・特技 / oshi 思い出・きっかけ / wish 出てほしい (新) / neta 大喜利 / idol_other その他 (新)
---   曲系: favorite 名曲・思い出 / mood 聴きたい場面 / feel 雰囲気 / craft 曲のつくり / live ライブ / cover 歌ってほしい / song_other その他 (新)
+--   アイドル系: looks ビジュアル / character 内面 / talent パフォーマンス / oshi 思い出・きっかけ / wish 実装・出演 (新) / neta 大喜利 / idol_other その他 (新)
+--   曲系: favorite 名曲・思い出 / mood 聴きたい場面 / feel 雰囲気 / craft 曲のつくり / live ライブ / cover カバー・合同 / song_other その他 (新)
 --   やめた値: relation・together → character、season → mood (古いアプリが送る値は API が読み替えて保存する)。
 -- 本番の 552 件を題名から 1 件ずつ振り分け直した。1 文字だけのお題 (28 件、すべて削除済み) は NULL のまま。
 UPDATE polls SET category = 'looks' WHERE id = 'cc86ed9f-d51d-4dcd-a8c4-b42a1bdf3e9d'; -- 283プロのイケメンアイドル
@@ -120,7 +120,7 @@ UPDATE polls SET category = 'character' WHERE id = '583cbd1d-c136-424c-81d7-cf42
 UPDATE polls SET category = 'character' WHERE id = '8f8fb27a-c0f2-4195-82ef-68a5b61d753e'; -- 数年越しに会った友人に「変わったね」と言われそうなアイドル
 UPDATE polls SET category = 'talent' WHERE id = '84faa58b-292d-4f3c-9ffe-bfa18518e6ff'; -- 普段は可愛いに振ってるのにライブではカッコ良さで魅せてくれるアイドルは？
 UPDATE polls SET category = 'neta' WHERE id = '18898a2f-fb96-4f32-92c5-594dc0eaa248'; -- 罵倒して欲しいロリアイドルと言えば？
-UPDATE polls SET category = 'talent' WHERE id = '4abb61b3-f70f-407c-88fd-1d3c2c21d779'; -- 応援が得意なアイドルといえば？
+UPDATE polls SET category = 'character' WHERE id = '4abb61b3-f70f-407c-88fd-1d3c2c21d779'; -- 応援が得意なアイドルといえば？
 UPDATE polls SET category = 'neta' WHERE id = 'fba56357-3e18-4a9b-84cc-1a4f2ffbf411'; -- 斬撃飛ばせそうなアイドルは？
 UPDATE polls SET category = 'idol_other' WHERE id = '4059844c-3811-406c-8334-28d2732000e2'; -- 過激なPが多いイメージのアイドルといえば？
 UPDATE polls SET category = 'idol_other' WHERE id = 'c4e26711-c7aa-4eaf-a22b-f9b09f3f5901'; -- 書くの時間かかりそうなサインの人を教えてください
@@ -176,13 +176,15 @@ UPDATE polls SET category = 'character' WHERE id = 'e53f4106-6b9a-4aa0-9817-10e1
 UPDATE polls SET category = 'character' WHERE id = '305099ae-fa3c-4b08-bb2a-c824ef8c471b'; -- 事故で記憶喪失になったPのお見舞いに来て「あなたの恋人だよ」と名乗りそうなアイド
 UPDATE polls SET category = 'character' WHERE id = '52ce69bb-8f22-42a4-af31-4b3d7a0cb78b'; -- 「甘いものって……好き？」 言ってほしいSideMメンバー
 UPDATE polls SET category = 'character' WHERE id = 'd1713f1c-f3a9-48a2-a8a8-9df187252ad5'; -- 愛が重いアイドルといえば
-UPDATE polls SET category = 'talent' WHERE id = '13055882-8eab-4d32-a7a0-98475ed252a6'; -- プロデューサー業が向いてそうなアイドル
+UPDATE polls SET category = 'character' WHERE id = '13055882-8eab-4d32-a7a0-98475ed252a6'; -- プロデューサー業が向いてそうなアイドル
 UPDATE polls SET category = 'character' WHERE id = 'd4adb49f-84ac-4612-8bb2-99c57ea2e73a'; -- Pに彼氏/彼女がいることを知ってショックを受ける自分自身に動揺しそうなアイドル
 UPDATE polls SET category = 'character' WHERE id = '103c3176-363b-471f-8bf5-7a7c52827a44'; -- ドアを閉める音で返事をされた場合、即座にドアを開けて追いかけそうなアイドルは？
 UPDATE polls SET category = 'character' WHERE id = '295abd71-cfbd-4e0d-a74c-c6d25713fc02'; -- 「ふーん、プロデューサーはそういうのが好きなんだ」といいそうなアイドルは？
 UPDATE polls SET category = 'character' WHERE id = '34e8f843-cecd-4c7f-ad5d-b5423f60ddab'; -- 愛の告白をされた経験の多そうなアイドル
 UPDATE polls SET category = 'character' WHERE id = '5b1486fa-6600-471b-8a22-305e995f921f'; -- BSS/WSSが似合いそうなアイドル
 UPDATE polls SET category = 'wish' WHERE id = 'e1219179-107b-49c9-acb4-f4c204c1249a'; -- ASMRボイスを出して欲しいアイドルは？
+UPDATE polls SET category = 'character' WHERE id = '7ef9fbd8-dca1-4699-a406-a727ef6542aa'; -- ゲームが上手いアイドルは？
+UPDATE polls SET category = 'character' WHERE id = '9bf28ae4-6ef7-49b7-9ffb-9cba67cdb3c7'; -- 絵が上手い・得意なアイドル
 UPDATE polls SET category = 'neta' WHERE id = '55689ce6-00ce-4815-bbe3-e11b28873495'; -- 黒井社長が欲しがりそうなアイドル
 UPDATE polls SET category = 'character' WHERE id = '46987cdb-0bca-44f1-8423-740ebc54e227'; -- 一緒に辛いラーメン屋に行きたいアイドル
 UPDATE polls SET category = 'character' WHERE id = '27384517-a77f-4d30-b654-84d08b79e105'; -- ハロウィンの日、仮装して事務所に来そうなアイドルは？
