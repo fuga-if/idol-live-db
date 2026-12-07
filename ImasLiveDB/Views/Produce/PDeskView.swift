@@ -20,11 +20,16 @@ struct PDeskView: View {
 
     var body: some View {
         NavigationStack(path: $navPath) {
-            ImasPage {
-                feedSection
-            }
             // 種類の切り替えとブランドの行は、流しても上に残す (紙の地に下端の細い罫線。ぼかしやガラスは敷かない)。
-            .safeAreaInset(edge: .top, spacing: 0) { pinnedHeader }
+            // 一覧 (スクロール) の外に縦に積む。safeAreaInset に入れると、帯の中の横スクロール (切り替え) が
+            // 上の安全域の分だけ中身を下げてしまい、実機で切り替えが一覧の上に重なった (2026-12-07)。
+            VStack(spacing: 0) {
+                pinnedHeader
+                ImasPage {
+                    feedSection
+                }
+            }
+            .background(DS.bg.ignoresSafeArea())
             .sideMenuRoot()
             .navigationTitle("Pデスク")
             // 頭を固定したので大きい題は畳む (大きい題と固定の帯が並ぶと題が出なくなる)。
