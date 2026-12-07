@@ -5,6 +5,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Abc
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Newspaper
 import androidx.compose.material.icons.filled.AddAPhoto
 import androidx.compose.material.icons.filled.Apartment
 import androidx.compose.material.icons.filled.AutoAwesome
@@ -51,6 +52,25 @@ enum class AnnouncementLink { WIDGET_HOW_TO }
 object AnnouncementCatalog {
     /** 新しいものほど上 (表示順)。 */
     val all: List<Announcement> = listOf(
+        Announcement(
+            id = "v2.12.0_p_desk_polls",
+            date = "2026-12-07",
+            title = "Pデスク・新しいみんなの投票・曲当て",
+            summary = "プロデュースタブが Pデスク になり、公式のニュースや予定を読めるようにしました。みんなの投票に新しいお題の種類と通報を足しました。",
+            body = listOf(
+                "Pデスク: 下のタブ「プロデュース」が「Pデスク」になりました。公式のニュース・今日と明日の公式スケジュール・公式動画・投票のお願いを 1 か所で読めます。ブランドで絞れて、読んだところまで印が付きます。",
+                "みんなの投票: ペア・主役つき・ライブの披露で選ぶお題を作れます。カテゴリで絞り込み、残り日数・作成日・票数で並べ替えられます。お題にコメントを書けます。結果は全体とブランド別まとめの画像を選んで、まとめてシェアできます。",
+                "お題の通報: よくないお題は、詳細の旗のボタンから理由を選んで通報できます。何人かから通報されたお題は自動で隠れ、運営が確かめます。",
+                "用語辞典: タグや言葉ごとの解説記事を、みんなで書いて読めます。",
+                "曲当て: 曲名で答えると、合っている項目が光る推理ゲームです (クイズ・ゲーム から)。",
+                "今年の P 活動報告: 1 年の参加と回収をめくって振り返り、SNS に貼る画像にできます。",
+                "サイリウム: 参加した公演のセトリで、曲ごとに折ったサイリウムの本数を記録できます。",
+                "左上の自分のアイコンからメニューを開けます。プロフィール画像を設定できます。",
+                "DJ や BGM の音源再生 (歌唱なし) の曲は、披露の回数に数えないようにしました。ほか、細かな不具合を直しました。"
+            ),
+            icon = Icons.Filled.Newspaper,
+            tint = "#BF4D4D"
+        ),
         Announcement(
             id = "v2.11.0_lyric_share_collection",
             date = "2026-11-27",

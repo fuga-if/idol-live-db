@@ -1901,8 +1901,6 @@ private struct IdolProfilePartsPage: View {
     }
 }
 
-#endif
-
 /// 部品カタログの「コメントを書く欄」(断られた語に下線が引かれた状態)。
 private struct CatalogCommentField: View {
     @State private var text = "秋はこれ一択。ほかの曲はにわか向け"
@@ -1917,3 +1915,5 @@ private struct CatalogCommentField: View {
                          autofocus: false)
     }
 }
+
+#endif
