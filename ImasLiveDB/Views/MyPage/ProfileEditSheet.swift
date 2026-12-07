@@ -28,7 +28,7 @@ struct ProfileEditSheet: View {
                         .padding(.vertical, DS.Space.gapLoose)
                         .listRowBackground(Color.clear)
                 }
-                ImasListSection("表示名", footer: "ノート・お題・公演ページのクレジットに出る名前です (\(InputLimits.max(.displayName)) 文字まで)") {
+                ImasListSection("表示名", footer: "ブログ・お題・公演ページのクレジットに出る名前です (\(InputLimits.max(.displayName)) 文字まで)") {
                     TextField("表示名", text: $name)
                         .textInputAutocapitalization(.never)
                         .onChange(of: name) { _, new in
@@ -70,7 +70,7 @@ struct ProfileEditSheet: View {
         } label: {
             ImasNavRow(
                 title: handle.map { "@\($0)" } ?? "ID を決める",
-                subtitle: handle == nil ? "ノートの書き手のページの住所になります" : note.text,
+                subtitle: handle == nil ? "ブログの書き手のページの住所になります" : note.text,
                 systemImage: "at",
                 subtitleLineLimit: 2
             )

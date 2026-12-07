@@ -13,7 +13,7 @@ import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.filled.Badge
 import androidx.compose.material.icons.filled.BarChart
-import androidx.compose.material.icons.filled.People
+import androidx.compose.material.icons.filled.HowToVote
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.outlined.FavoriteBorder
@@ -41,7 +41,7 @@ import com.fugaif.imaslivedb.ui.theme.DS
 import kotlinx.coroutines.launch
 
 /** 横メニューから開く画面 (iOS `SideMenuDestination`)。 */
-enum class SideMenuDestination { ME, SETTINGS, OSHI, PRODUCER_CARD, HELP, PLAY, RECORDS, RESEARCH, COMMUNITY }
+enum class SideMenuDestination { ME, SETTINGS, OSHI, PRODUCER_CARD, HELP, POLLS, PLAY, RECORDS, RESEARCH }
 
 /** 横メニューの開閉と、開く行き先 (アプリのルートが見て出す)。iOS `SideMenuState`。 */
 object SideMenuController {
@@ -114,14 +114,14 @@ fun ColumnScope.SideMenuContent() {
         ) { SideMenuController.go(SideMenuDestination.OSHI) }
         ImasNavRow(title = "P名刺", icon = Icons.Filled.Badge, showsChevron = false) { SideMenuController.go(SideMenuDestination.PRODUCER_CARD) }
         ImasRowDivider(inset = DS.Space.rowH)
-        // 区分は 1 行ずつの入口。押すとその区分の一覧の画面 (タブとは別)。
+        // お題は 1 行で一覧を直に開く。区分 (遊ぶ・記録・しらべる) は押すとその区分の一覧の画面 (タブとは別)。
+        ImasNavRow(title = "お題", icon = Icons.Filled.HowToVote, showsChevron = false) { SideMenuController.go(SideMenuDestination.POLLS) }
         ImasNavRow(title = "遊ぶ", icon = Icons.Filled.SportsEsports, showsChevron = false) { SideMenuController.go(SideMenuDestination.PLAY) }
         ImasNavRow(
             title = "記録", icon = Icons.Filled.BarChart, showsChevron = false,
             value = records.attendedCount.takeIf { it > 0 }?.let { "参加 $it" }
         ) { SideMenuController.go(SideMenuDestination.RECORDS) }
         ImasNavRow(title = "しらべる", icon = Icons.Filled.Search, showsChevron = false) { SideMenuController.go(SideMenuDestination.RESEARCH) }
-        ImasNavRow(title = "みんな", icon = Icons.Filled.People, showsChevron = false) { SideMenuController.go(SideMenuDestination.COMMUNITY) }
     }
     ImasRowDivider()
     Column(Modifier.fillMaxWidth().padding(vertical = DS.Space.gap)) {

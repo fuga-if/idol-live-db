@@ -87,7 +87,7 @@ import uniffi.imas_core.writerHandlePageUrl
 // =============================================================================
 // 「自分」の画面の頭 (iOS MyPageView.profileSection / oshiSection と対)。
 // プロフィール画像・表示名・@ID・書き手のページ → 担当アイドルと P名刺。
-// (iOS の「自分のノート」は Android にノートが無いので出さない)
+// (iOS の「自分のブログ」は Android にブログが無いので出さない)
 // =============================================================================
 
 /**
@@ -162,7 +162,7 @@ internal fun ProfileEditDialog(viewModel: AccountViewModel, onClose: () -> Unit)
                     }
                     ImasListSection(
                         "表示名",
-                        footer = "ノート・お題・公演ページのクレジットに出る名前です (${inputLimitMax(InputField.DISPLAY_NAME)} 文字まで)"
+                        footer = "ブログ・お題・公演ページのクレジットに出る名前です (${inputLimitMax(InputField.DISPLAY_NAME)} 文字まで)"
                     ) {
                         ImasTextFieldRow(title = "表示名", text = name, onTextChange = viewModel::setEditingName)
                     }

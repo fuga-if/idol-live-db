@@ -5,7 +5,7 @@ import UIKit
 ///
 /// 出る場面は 3 つ (`Mode`):
 /// - ログイン直後のチュートリアル (`/auth/login` が @ID を返さなかったとき)。あとで、もできる。
-/// - ノートを初めて公開するとき (`WriterHandleService.ensureBeforePublish`)。決めないと公開しない。
+/// - ブログを初めて公開するとき (`WriterHandleService.ensureBeforePublish`)。決めないと公開しない。
 /// - 設定の「書き手の ID」から変える。決めたあと 1 回目はすぐ、以後 30 日に 1 回。
 ///
 /// 打っている @ID を入場証 (`ImasPass`) にそのまま刷って見せ、下の 1 行で使えるかを返す。
@@ -75,8 +75,8 @@ struct WriterHandleSheet: View {
 
     private var message: String {
         switch mode {
-        case .welcome: "ノートを書くと、あなたのページができます。そのページの住所になる ID です。"
-        case .beforePublish: "ノートを公開すると、あなたのページができます。そのページの住所になる ID を決めてください。"
+        case .welcome: "ブログを書くと、あなたのページができます。そのページの住所になる ID です。"
+        case .beforePublish: "ブログを公開すると、あなたのページができます。そのページの住所になる ID を決めてください。"
         case .change: changeNote?.text ?? ""
         }
     }
@@ -86,7 +86,7 @@ struct WriterHandleSheet: View {
         let shown = handle.isEmpty ? (current ?? "") : handle
         return ImasPass(
             leftImprint: "WRITER PASS",
-            rightImprint: "ノート",
+            rightImprint: "ブログ",
             title: shown.isEmpty ? "@" : "@\(shown)",
             subtitle: shown.isEmpty ? nil : writerHandlePageUrl(handle: shown).replacingOccurrences(of: "https://", with: "")
         )
@@ -131,7 +131,7 @@ struct WriterHandleSheet: View {
         switch mode {
         case .welcome:
             points.append(.init("arrow.triangle.2.circlepath", "決めたあと 1 回はすぐに変えられます。そのあとは 30 日に 1 回です"))
-            points.append(.init("clock", "あとで決めてもかまいません。ノートを初めて公開するときに、もう一度聞きます"))
+            points.append(.init("clock", "あとで決めてもかまいません。ブログを初めて公開するときに、もう一度聞きます"))
         case .beforePublish:
             points.append(.init("arrow.triangle.2.circlepath", "決めたあと 1 回はすぐに変えられます。そのあとは 30 日に 1 回です"))
         case .change:

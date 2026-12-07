@@ -54,8 +54,8 @@ protocol CommunityVoting: Sendable {
     func unvotePoll(pollId: String, entityId: String) async throws -> PollVoteResult
     /// お題を削除 (作成者/管理者)。
     func deletePoll(id: String) async throws
-    /// お題を通報する (`POST /polls/:id/report`)。同じ人が重ねても 1 件。
-    func reportPoll(id: String, reason: String) async throws
+    /// お題に Good / Bad を付ける・外す (`PUT /polls/:id/rating`)。Bad は通報と同じ (3 人で自動で隠す)。
+    func ratePoll(id: String, rating: PollRating?) async throws
     /// 運営がお題の状態を変える (`PUT /admin/polls/:id`。戻す = "active")。
     func moderatePoll(id: String, status: String) async throws
 }

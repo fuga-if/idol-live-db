@@ -755,6 +755,17 @@ private struct EntityRowsPage: View {
                         .environment(\.imasRowPosition, .following)
                 }
             }
+            ImasSection("Pデスク", style: .small, footer: "ImasDeskDayHeader (日ごとの見出し)・ImasDeskRow (頭 40・種類の行の短い棒に色・題・詳細)・ImasNewsPlate (公式ニュースの札)。色は棒と頭の記号だけ、地は敷かない。") {
+                ImasDeskDayHeader(title: "今日", sub: "12/5")
+                ImasCardList {
+                    ImasDeskRow(kicker: "公式ニュース · SideM · 2時間前", accentHex: Sample.kotoha, title: "ライブのグッズ情報を公開",
+                                detail: "公式サイトで開く", action: {}) { ImasNewsPlate() }
+                    ImasDeskRow(kicker: "アプリの更新 · セトリ", accentHex: Sample.kotoha, title: "セトリが入りました",
+                                detail: "SideM の公演 DAY2 · 24 曲", showsDivider: true, action: {}) {
+                        ImasIconTile(systemImage: "list.number", size: .s36, seed: Sample.kotoha)
+                    }
+                }
+            }
         }
     }
 }
@@ -1890,8 +1901,6 @@ private struct IdolProfilePartsPage: View {
     }
 }
 
-#endif
-
 /// 部品カタログの「コメントを書く欄」(断られた語に下線が引かれた状態)。
 private struct CatalogCommentField: View {
     @State private var text = "秋はこれ一択。ほかの曲はにわか向け"
@@ -1906,3 +1915,5 @@ private struct CatalogCommentField: View {
                          autofocus: false)
     }
 }
+
+#endif

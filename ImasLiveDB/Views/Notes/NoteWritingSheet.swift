@@ -6,7 +6,8 @@ struct NoteEditorRequest: Identifiable {
     var kind: String
     var title: String = ""
     var markdown: String = ""
-    var showId: String?
+    /// 参戦レポの公演 (古い順)。
+    var showIds: [String] = []
     /// 書き直す元のノート (新しく書くなら nil)。
     var noteId: String?
     /// 続きから書く下書き。
@@ -29,7 +30,7 @@ struct NoteWritingSheet: View {
     @Environment(\.openURL) private var openURL
     @State private var editor = NoteEditorBridge()
     @State private var kind = "free"
-    @State private var showId: String?
+    @State private var showIds: [String] = []
     @State private var showLabel: String?
     @State private var draftId: String?
     @State private var saveState: SaveState = .idle
@@ -259,11 +260,11 @@ struct NoteWritingSheet: View {
             .environment(AppDatabase.shared)
         case .setlist:
             NoteShowPicker(title: "セトリを差し込む") { option in
-                if let option { insert(kind: "setlist", id: option.id, name: option.label) }
+                if let option, let id = option.showIds.first { insert(kind: "setlist", id: id, name: option.label) }
             }
         case .show:
-            NoteShowPicker(title: "どの公演のレポ？", allowsNone: true) { option in
-                showId = option?.id
+            NoteShowPicker(title: "どの公演のレポ？", allowsNone: true, groups: true) { option in
+                showIds = option?.showIds ?? []
                 showLabel = option?.label
                 refreshMeta()
                 scheduleDraft()
@@ -311,9 +312,9 @@ struct NoteWritingSheet: View {
 
     private func prepare() async {
         kind = request.kind
-        showId = request.showId
+        showIds = request.showIds
         draftId = request.draftId
-        if let showId = request.showId { showLabel = await Self.showName(showId) }
+        if !request.showIds.isEmpty { showLabel = await Self.showsLabel(request.showIds) }
         let names = await Self.embedNames(request.markdown)
         editor.load(title: request.title, json: noteEditorJson(markdown: request.markdown, names: names))
         lastSaved = payload
@@ -343,6 +344,19 @@ struct NoteWritingSheet: View {
         return out
     }
 
+    /// 付けた公演の呼び名 (同じライブの公演は「ライブ名 DAY1・DAY2」の 1 つに。規則はコア)。
+    static func showsLabel(_ ids: [String]) async -> String? {
+        var candidates: [NoteShowCandidate] = []
+        for id in ids {
+            guard let show = try? await AppContainer.shared.showReading.show(id: id) else { continue }
+            let event = try? await AppContainer.shared.eventReading.event(id: show.eventId)
+            candidates.append(NoteShowCandidate(id: show.id, eventId: show.eventId, eventName: event?.name ?? "",
+                                                showName: show.name, date: show.date))
+        }
+        let label = noteShowsLabel(selected: candidates)
+        return label.isEmpty ? nil : label
+    }
+
     static func showName(_ id: String) async -> String? {
         guard let show = try? await AppContainer.shared.showReading.show(id: id) else { return nil }
         let event = try? await AppContainer.shared.eventReading.event(id: show.eventId)
@@ -353,7 +367,7 @@ struct NoteWritingSheet: View {
 
     private var payload: NoteService.Payload {
         NoteService.Payload(kind: kind, title: editor.title.trimmingCharacters(in: .whitespacesAndNewlines),
-                            markdown: editor.markdown, showId: kind == "report" ? showId : nil, noteId: request.noteId)
+                            markdown: editor.markdown, showIds: kind == "report" ? showIds : [], noteId: request.noteId)
     }
 
     /// 書いている途中は 2 秒止まったら下書きに残す (題か本文があるときだけ)。

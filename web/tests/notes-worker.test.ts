@@ -87,6 +87,22 @@ describe("記事", () => {
     expect(page.head.jsonLd).toMatchObject({ "@type": "BlogPosting", url: "https://site/notes/abc123/" });
   });
 
+  it("同じライブの複数公演のレポは公演ごとに 1 枚ずつ重ね、絵の帯は「ライブ名 DAY1・DAY2」", () => {
+    const d1 = { ...item().show!, title: "DAY1", day: "DAY1", date: "2026-11-28", path: "/shows/show_0/" };
+    const d2 = { ...item().show!, day: "DAY2" };
+    const page = notePage({ note: item({ show: d1, shows: [d1, d2] }), html: "" }, "https://site", NOW);
+    expect(page.main).toContain('<div class="note-showrefs">');
+    expect(page.main).toContain('href="/shows/show_0/"');
+    expect(page.main).toContain('href="/shows/show_1/"');
+    expect(page.main).toContain("2 公演のレポ");
+    expect(page.main.match(/note-showref__label/g)).toHaveLength(1);
+    const list = listPage({ notes: [item({ show: d1, shows: [d1, d2] })], next: null }, { sort: "latest", kind: null, before: null }).main;
+    expect(list).toContain('<span class="note-cover__show">定期公演 DAY1・DAY2</span>');
+    // DAY を持たない札 (古い札) は公演の数で。
+    const old = listPage({ notes: [item({ shows: [{ ...d1, day: undefined }, d2] })], next: null }, { sort: "latest", kind: null, before: null }).main;
+    expect(old).toContain('<span class="note-cover__show">定期公演 2 公演</span>');
+  });
+
   it("公演の無いノートは種類だけを出す。書き手の id が変なら札にしない", () => {
     const page = notePage({ note: item({ kind: "oshi", show: null, author: { name: "", publicId: "../x" } }), html: "" }, "https://site", NOW);
     expect(page.main).toContain('<p class="note-head__kind">推し語り</p>');

@@ -7,6 +7,7 @@ pub mod app_version_gate;
 pub mod articles;
 pub mod notes;
 pub mod user_avatar;
+pub mod p_desk;
 pub mod attendance;
 pub mod auth_rules;
 pub mod backup_import_summary;

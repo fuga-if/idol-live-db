@@ -4,7 +4,6 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.fugaif.imaslivedb.data.community.CommunityApi
-import com.fugaif.imaslivedb.data.community.DiscordLinkService
 import com.fugaif.imaslivedb.data.model.Event
 import com.fugaif.imaslivedb.data.model.EventWithDateRange
 import com.fugaif.imaslivedb.data.model.Idol
@@ -78,12 +77,7 @@ data class ProduceUiState(
     val ledgerTotalLabel: String = formatYen(0),
     /** 名刺入れの枚数。 */
     val cardCaseCount: Int = 0,
-    val isLoading: Boolean = true,
-    /** Discord ロール受け取り: 認可 URL を発行してもらっている間 true (二度押し防止 + くるくる)。 */
-    val isLinkingDiscord: Boolean = false,
-    /** 発行できた認可 URL。画面がブラウザで開いたら [ProduceViewModel.consumeDiscordLinkUrl] で消す。 */
-    val discordLinkUrl: String? = null,
-    val discordErrorMessage: String? = null
+    val isLoading: Boolean = true
 ) {
     val attendedCount: Int get() = attendedEvents.size
 
@@ -152,10 +146,6 @@ class ProduceViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /**
-     * Worker から 1 回限りの Discord 認可 URL をもらう。開くのは画面 (ブラウザへ渡す)。
-     * ロール付与の結果は Worker のページが出すので、ここは URL を渡すところまで。
-     */
     init {
         // 名刺入れが変わったら (受け取った・消した) 枚数だけ読み直す。
         viewModelScope.launch {
@@ -163,27 +153,6 @@ class ProduceViewModel(app: Application) : AndroidViewModel(app) {
                 _uiState.value = _uiState.value.copy(cardCaseCount = module.producerCardRepository.receivedCount())
             }
         }
-    }
-
-    fun requestDiscordLink() {
-        if (_uiState.value.isLinkingDiscord) return
-        _uiState.value = _uiState.value.copy(isLinkingDiscord = true, discordErrorMessage = null)
-        viewModelScope.launch {
-            _uiState.value = try {
-                val url = module.discordLinkService.authorizeUrl()
-                _uiState.value.copy(isLinkingDiscord = false, discordLinkUrl = url)
-            } catch (e: DiscordLinkService.LinkException) {
-                _uiState.value.copy(isLinkingDiscord = false, discordErrorMessage = e.message)
-            }
-        }
-    }
-
-    fun consumeDiscordLinkUrl() {
-        _uiState.value = _uiState.value.copy(discordLinkUrl = null)
-    }
-
-    fun clearDiscordError() {
-        _uiState.value = _uiState.value.copy(discordErrorMessage = null)
     }
 
     /**

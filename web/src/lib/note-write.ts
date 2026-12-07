@@ -1,5 +1,5 @@
 /**
- * ノートを書く画面 (/notes/write/) の動き。アプリの書く画面 (NoteWritingSheet.swift) を Web に移したもの。
+ * ブログを書く画面 (/notes/write/) の動き。アプリの書く画面 (NoteWritingSheet.swift) を Web に移したもの。
  *
  * - 本文の編集面はアプリと同じ note_editor.html を iframe で開く (同じ origin なので `editor.*` を直に呼び、
  *   向こうからは postMessage で {type:'change'|'title'|'state'|'link'|'meta'|'ready'} が来る)。
@@ -8,13 +8,17 @@
  * - 読み書きは Worker の中継 (/notes/api/…。Cookie のセッションを Bearer にして API へ) だけ。
  * - 書いている途中は 2 秒止まるたびに下書きに残す (アプリと同じ下書き。端末をまたいで続きから書ける)。
  *
- * 開き方: /notes/write/?draft=<下書き> | ?note=<書き直すノート> | ?kind=<種類>
+ * 開き方: /notes/write/?draft=<下書き> | ?note=<書き直すブログ> | ?kind=<種類>[&show=<公演>]
+ *
+ * 参戦レポは同じライブの公演をいくつでも付けられる (DAY1・DAY2 をまとめて 1 本)。ライブを探して公演に印を付ける。
  */
 import { loadFold, type Fold } from "./search/fold";
 
 type Wasm = typeof import("./query/imas_query_wasm");
 type Kind = { wire: string; label: string; hint: string };
-type Payload = { kind: string; title: string; markdown: string; showId: string | null; noteId: string | null };
+type Payload = { kind: string; title: string; markdown: string; showIds: string[]; noteId: string | null };
+/** `/notes-shows.json` (ライブの key → ライブと公演)。 */
+type EventShows = { id: string; name: string; shows: { id: string; name: string; short: string; date: string }[] };
 type Row = { n: string; s: string | null; k: string; f: string };
 type Shard = { kind: string; label: string; sep: string; rows: Row[] };
 type Pick = { kind: "song" | "idol" | "event"; id: string; name: string; sub: string | null };
@@ -42,7 +46,8 @@ class Writer {
   private kind = "free";
   private title = "";
   private json = '{"blocks":[]}';
-  private showId: string | null = null;
+  /** 参戦レポの公演 (古い順)。 */
+  private showIds: string[] = [];
   private noteId: string | null = null;
   private draftId: string | null = null;
   private lastSaved = "";
@@ -88,20 +93,20 @@ class Writer {
     const note = q.get("note");
     let markdown = "";
     if (draft && /^[a-z0-9]{1,20}$/.test(draft)) {
-      const r = await api<{ draft: { id: string; noteId: string | null; kind: string; title: string; markdown: string; showId: string | null } }>("GET", `/me/note-drafts/${draft}`);
+      const r = await api<{ draft: { id: string; noteId: string | null; kind: string; title: string; markdown: string; showId: string | null; showIds?: string[] } }>("GET", `/me/note-drafts/${draft}`);
       if (r.ok) {
         const d = r.body.draft;
         this.draftId = d.id;
         this.noteId = d.noteId;
         this.kind = d.kind;
         this.title = d.title;
-        this.showId = d.showId;
+        this.showIds = d.showIds ?? (d.showId ? [d.showId] : []);
         markdown = d.markdown;
       } else if (r.status === 401) return goLogin();
       else toast("下書きが見つかりませんでした。新しく書きます。", "error");
     } else if (note && /^[a-z0-9]{1,20}$/.test(note)) {
       const [r, mine] = await Promise.all([
-        api<{ note: { id: string; kind: string; title: string; markdown: string; show?: { id: string } | null; showId?: string | null } }>("GET", `/notes/${note}`),
+        api<{ note: { id: string; kind: string; title: string; markdown: string; showId?: string | null; showIds?: string[] } }>("GET", `/notes/${note}`),
         api<{ notes: { id: string }[] }>("GET", "/me/notes"),
       ]);
       if (r.status === 401 || mine.status === 401) return goLogin();
@@ -110,14 +115,14 @@ class Writer {
         this.noteId = n.id;
         this.kind = n.kind;
         this.title = n.title;
-        this.showId = n.showId ?? n.show?.id ?? null;
+        this.showIds = n.showIds ?? (n.showId ? [n.showId] : []);
         markdown = n.markdown;
-      } else toast("このノートは書き直せません。新しく書きます。", "error");
+      } else toast("このブログは書き直せません。新しく書きます。", "error");
     } else {
       const k = q.get("kind");
       if (k && kinds.some((x) => x.wire === k)) this.kind = k;
       const show = q.get("show");
-      if (show && /^[\w@.\-]{1,120}$/.test(show)) this.showId = show;
+      if (show && /^[\w@.\-]{1,120}$/.test(show)) this.showIds = [show];
     }
     if (!kinds.some((x) => x.wire === this.kind)) this.kind = "free";
     this.kindSelect.value = this.kind;
@@ -128,6 +133,7 @@ class Writer {
     ed.load(this.json);
     ed.setTitle(this.title);
     this.refreshMeta();
+    if (this.showIds.length) void this.loadShowLabel();
   }
 
   // ---------------------------------------------------------------- 編集面
@@ -159,8 +165,12 @@ class Writer {
         this.openSearch("link", String(msg.text ?? ""));
         break;
       case "meta":
-        this.kindSelect.focus();
-        this.kindSelect.showPicker?.();
+        // 参戦レポは公演を選ぶ (種類は上の帯で替えられる)。
+        if (this.kind === "report") void this.openShows();
+        else {
+          this.kindSelect.focus();
+          this.kindSelect.showPicker?.();
+        }
         break;
     }
   }
@@ -171,8 +181,39 @@ class Writer {
     this.editor()?.theme({ bg: v("--ds-bg"), ink: v("--ds-ink"), ink2: v("--ds-ink2"), ink3: v("--ds-ink3"), sep: v("--ds-sep") });
   }
 
+  /** 選んだ公演の呼び名 (同じライブは「ライブ名 DAY1・DAY2」の 1 つに。まとめ方は core)。 */
+  private showLabel = "";
+
   private refreshMeta(): void {
-    this.editor().setMeta(this.kindSelect.selectedOptions[0]?.text ?? "");
+    const parts = [this.kindSelect.selectedOptions[0]?.text ?? ""];
+    if (this.kind === "report") parts.push(this.showIds.length ? this.showLabel || `${this.showIds.length} 公演` : "公演を選ぶ");
+    this.editor().setMeta(parts.join("  ·  "));
+  }
+
+  private async loadShowLabel(): Promise<void> {
+    const all = await loadEventShows().catch(() => ({}) as Record<string, EventShows>);
+    this.setShows(this.showIds, all);
+  }
+
+  /** 公演を付ける。並び (古い順・重なりなし・上限) と呼び名は core に任せる。 */
+  private setShows(ids: string[], all: Record<string, EventShows>): void {
+    const candidates = ids.flatMap((id) => {
+      for (const ev of Object.values(all)) {
+        const s = ev.shows.find((x) => x.id === id);
+        if (s) return [{ id, eventId: ev.id, eventName: ev.name, showName: s.name, date: s.date }];
+      }
+      return [];
+    });
+    if (candidates.length === ids.length) {
+      const r = JSON.parse(this.wasm.note_shows_json(JSON.stringify(candidates))) as { label: string; showIds: string[] };
+      this.showIds = r.showIds;
+      this.showLabel = r.label;
+    } else {
+      // 表に無い公演 (ビルドより新しい公演) は、並びも名前もそのまま。
+      this.showIds = ids.slice(0, this.wasm.note_max_shows());
+      this.showLabel = "";
+    }
+    this.refreshMeta();
   }
 
   // ---------------------------------------------------------------- 上の帯
@@ -182,6 +223,7 @@ class Writer {
       this.kind = this.kindSelect.value;
       this.refreshMeta();
       this.changed();
+      if (this.kind === "report" && !this.showIds.length) void this.openShows();
     });
     $<HTMLButtonElement>("[data-nw-close]").addEventListener("click", () => void this.close());
     this.publishBtn.addEventListener("click", () => void this.publish());
@@ -209,7 +251,7 @@ class Writer {
       kind: this.kind,
       title: this.title.trim(),
       markdown: this.markdown(),
-      showId: this.kind === "report" ? this.showId : null,
+      showIds: this.kind === "report" ? this.showIds : [],
       noteId: this.noteId,
     };
   }
@@ -253,7 +295,7 @@ class Writer {
     this.saving = (async () => {
       this.saveState = "saving";
       this.refresh();
-      const body = { kind: p.kind, title: p.title, markdown: p.markdown, showId: p.showId ?? undefined, noteId: p.noteId ?? undefined };
+      const body = { kind: p.kind, title: p.title, markdown: p.markdown, showIds: p.showIds, showId: p.showIds[0], noteId: p.noteId ?? undefined };
       const r = await api<{ id: string }>(this.draftId ? "PUT" : "POST", this.draftId ? `/me/note-drafts/${this.draftId}` : "/me/note-drafts", body);
       if (r.ok) {
         this.lastSaved = key;
@@ -304,7 +346,7 @@ class Writer {
     const me = await api<{ handle: string | null }>("GET", "/auth/me");
     if (me.status === 401) return goLogin();
     if (me.ok && !me.body.handle) {
-      // @ID が無いと公開できない (ノートの URL と書き手のページに出る)。下書きに残して @ID を決めに行く。
+      // @ID が無いと公開できない (ブログの URL と書き手のページに出る)。下書きに残して @ID を決めに行く。
       await this.saveNow();
       const next = this.draftId ? `/notes/write/?draft=${this.draftId}` : "/notes/write/";
       location.href = `/notes/welcome/?next=${encodeURIComponent(next)}`;
@@ -316,7 +358,7 @@ class Writer {
     this.publishBtn.setAttribute("aria-busy", "true");
     this.refresh();
     if (this.saving) await this.saving;
-    const body: Record<string, unknown> = { kind: p.kind, title: p.title, markdown: p.markdown, showId: p.showId };
+    const body: Record<string, unknown> = { kind: p.kind, title: p.title, markdown: p.markdown, showIds: p.showIds, showId: p.showIds[0] ?? null };
     if (this.draftId) body.draftId = this.draftId;
     const r = await api<{ note: { id: string } | null }>(p.noteId ? "PUT" : "POST", p.noteId ? `/notes/${p.noteId}` : "/notes", body);
     if (r.ok && r.body.note) {
@@ -606,6 +648,147 @@ class Writer {
     });
   }
 
+  /**
+   * 参戦レポの公演を選ぶ。ライブを探し、そのライブの公演に印を付けて決める (DAY1・DAY2 をまとめて 1 本に)。
+   * 公演が 1 つだけのライブは押したらすぐ決まる。もう選んでいれば、そのライブの公演から始める。
+   */
+  private async openShows(): Promise<void> {
+    const all = await loadEventShows().catch(() => null);
+    if (!all) {
+      toast("公演の一覧を読み込めませんでした。もう一度試してください。", "error");
+      return;
+    }
+    const current = Object.values(all).find((ev) => ev.shows.some((s) => this.showIds.includes(s.id)));
+    if (current) this.openEventShows(current, all);
+    else this.openShowSearch(all);
+  }
+
+  private openShowSearch(all: Record<string, EventShows>): void {
+    const title = "どの公演のレポ？";
+    this.openDialog((d) => {
+      d.setAttribute("aria-label", title);
+      const field = el("label", "nw-dlg__field");
+      field.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>';
+      const input = el("input") as HTMLInputElement;
+      input.type = "search";
+      input.placeholder = "ライブの名前で探す";
+      input.setAttribute("aria-label", "ライブを探す");
+      field.append(input);
+      const list = el("ul", "nw-rows nw-dlg__body");
+      list.setAttribute("aria-live", "polite");
+      const foot = el("div", "nw-dlg__foot");
+      const none = el("button", "nw-btn") as HTMLButtonElement;
+      none.type = "button";
+      none.textContent = "公演を選ばずに書く";
+      none.addEventListener("click", () => this.pickShows([], all));
+      foot.append(none);
+      d.append(this.head(title), field, list, foot);
+      let seq = 0;
+      const run = async () => {
+        const mine = ++seq;
+        const hits = (await search(input.value, ["event"])).filter((h) => all[h.id]);
+        if (mine !== seq) return;
+        list.replaceChildren();
+        if (!input.value.trim()) return;
+        if (!hits.length) {
+          const p = el("p", "nw-empty");
+          p.textContent = "見つかりませんでした";
+          list.append(p);
+          return;
+        }
+        for (const h of hits) {
+          const ev = all[h.id]!;
+          const li = el("li");
+          const b = el("button", "nw-row") as HTMLButtonElement;
+          b.type = "button";
+          b.innerHTML = ICONS.event;
+          const t = el("span", "nw-row__text");
+          const n = el("span", "nw-row__name");
+          n.textContent = h.name;
+          const s = el("span", "nw-row__sub");
+          s.textContent = [h.sub, `${ev.shows.length} 公演`].filter(Boolean).join(" · ");
+          t.append(n, s);
+          b.append(t);
+          b.addEventListener("click", () => {
+            if (ev.shows.length === 1) this.pickShows([ev.shows[0]!.id], all);
+            else this.openEventShows(ev, all);
+          });
+          li.append(b);
+          list.append(li);
+        }
+      };
+      let timer: number | undefined;
+      input.addEventListener("input", () => {
+        clearTimeout(timer);
+        timer = window.setTimeout(() => void run(), 120);
+      });
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.isComposing) {
+          e.preventDefault();
+          list.querySelector<HTMLButtonElement>("button")?.click();
+        }
+      });
+      queueMicrotask(() => input.focus());
+    });
+  }
+
+  /** 1 つのライブの公演に印を付ける (はじめは今付けている公演に印)。 */
+  private openEventShows(ev: EventShows, all: Record<string, EventShows>): void {
+    const max = this.wasm.note_max_shows();
+    const picked = new Set(ev.shows.filter((s) => this.showIds.includes(s.id)).map((s) => s.id));
+    this.openDialog((d) => {
+      d.setAttribute("aria-label", "どの公演のレポ？");
+      const lead = el("p", "nw-dlg__lead");
+      lead.textContent = `${ev.name}。行った公演を選んでください (いくつでも)。`;
+      const list = el("ul", "nw-rows nw-dlg__body");
+      const foot = el("div", "nw-dlg__foot");
+      const other = el("button", "nw-btn") as HTMLButtonElement;
+      other.type = "button";
+      other.textContent = "ほかのライブ";
+      other.addEventListener("click", () => this.openShowSearch(all));
+      const note = el("span", "nw-dlg__note");
+      const ok = el("button", "nw-btn nw-btn--ink") as HTMLButtonElement;
+      ok.type = "button";
+      ok.textContent = "決める";
+      ok.addEventListener("click", () => this.pickShows(ev.shows.filter((s) => picked.has(s.id)).map((s) => s.id), all));
+      foot.append(other, note, ok);
+      const paint = () => {
+        for (const b of list.querySelectorAll<HTMLButtonElement>("[data-show]")) b.setAttribute("aria-pressed", String(picked.has(b.dataset.show!)));
+        ok.disabled = picked.size === 0;
+        note.textContent = picked.size ? `${picked.size} 公演` : "";
+      };
+      for (const s of ev.shows) {
+        const li = el("li");
+        const b = el("button", "nw-row nw-row--check") as HTMLButtonElement;
+        b.type = "button";
+        b.dataset.show = s.id;
+        const t = el("span", "nw-row__text");
+        const n = el("span", "nw-row__name");
+        n.textContent = s.short;
+        const sub = el("span", "nw-row__sub");
+        sub.textContent = s.date;
+        t.append(n, sub);
+        b.append(t);
+        b.insertAdjacentHTML("beforeend", ICONS.check.replace("<svg ", '<svg class="nw-row__check" '));
+        b.addEventListener("click", () => {
+          if (picked.has(s.id)) picked.delete(s.id);
+          else if (picked.size < max) picked.add(s.id);
+          paint();
+        });
+        li.append(b);
+        list.append(li);
+      }
+      d.append(this.head(ev.name), lead, list, foot);
+      paint();
+    });
+  }
+
+  private pickShows(ids: string[], all: Record<string, EventShows>): void {
+    this.closeDialog();
+    this.setShows(ids, all);
+    this.changed();
+  }
+
   private openUrl(): void {
     const texts = JSON.parse(this.wasm.note_image_texts_json()) as { webPromptHint: string };
     this.openDialog((d) => {
@@ -775,6 +958,19 @@ async function embedNames(refs: { kind: string; id: string }[]): Promise<{ kind:
   });
 }
 
+// ---------------------------------------------------------------- 公演の表
+
+let eventShows: Promise<Record<string, EventShows>> | null = null;
+
+function loadEventShows(): Promise<Record<string, EventShows>> {
+  eventShows ??= fetch("/notes-shows.json").then((r) => {
+    if (!r.ok) throw new Error(String(r.status));
+    return r.json() as Promise<Record<string, EventShows>>;
+  });
+  eventShows.catch(() => (eventShows = null));
+  return eventShows;
+}
+
 // ---------------------------------------------------------------- 小物
 
 let wasmMod: Promise<Wasm> | null = null;
@@ -811,5 +1007,6 @@ const ICONS = {
   event: svg('<path d="M4 8h16v10H4zM4 8l2-3h12l2 3M9 12h6"/>'),
   quote: svg('<path d="M5 5v14M10 8h9M10 12h9M10 16h6"/>'),
   image: svg('<rect x="4" y="5" width="16" height="14" rx="1"/><path d="M4 16l5-5 4 4 2-2 5 5"/>'),
+  check: svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
   link: svg('<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>'),
 } satisfies Record<string, string>;

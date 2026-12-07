@@ -223,6 +223,11 @@ body.nw {
 .nw-row__sub { font-size: 0.75rem; line-height: 1.5; color: var(--ds-ink3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nw-empty { margin: 16px 12px; font-size: 0.8125rem; color: var(--ds-ink3); }
 
+/* 参戦レポの公演を選ぶ (同じライブの公演はいくつでも。選んだ行は歌詞の行と同じ印) */
+.nw-row--check[aria-pressed="true"] { background: var(--ds-surface2); box-shadow: inset 2px 0 0 var(--ds-ink); border-radius: 0 8px 8px 0; }
+.nw-row--check .nw-row__check { margin-inline-start: auto; visibility: hidden; stroke: var(--ds-ink); }
+.nw-row--check[aria-pressed="true"] .nw-row__check { visibility: visible; }
+
 /* 歌詞の行を選ぶ */
 .nw-lyric {
   display: flex;

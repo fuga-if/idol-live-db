@@ -20,7 +20,10 @@ import uniffi.imas_core.planVoteSelection
 import uniffi.imas_core.PollModerationInput
 import uniffi.imas_core.PollModerationView
 import uniffi.imas_core.pollModerationView
-import uniffi.imas_core.pollReportTexts
+import uniffi.imas_core.PollRating
+import uniffi.imas_core.pollRatingAfterTap
+import uniffi.imas_core.pollRatingTexts
+import uniffi.imas_core.pollRatingWire
 import uniffi.imas_core.pollVoteTray
 
 data class PollDetailUiState(
@@ -41,16 +44,20 @@ data class PollDetailUiState(
     /** 投票/取消に失敗したときの案内。次の操作で消す。 */
     val voteError: String? = null,
     val deleteError: String? = null,
-    /** 通報・運営の「戻す」の通信中 (連打防止)。 */
+    /** Good / Bad・運営の「戻す」の通信中 (連打防止)。 */
     val isModerating: Boolean = false,
-    /** 通報シートを開いているか。 */
-    val showsReport: Boolean = false,
-    /** 通報・戻すの失敗。 */
+    /** Good / Bad・戻すの失敗。 */
     val moderationError: String? = null
 ) {
-    /** 通報の印・隠したお題の帯・運営の「戻す」。出し分けはコア (iOS `PollDetailViewModel.moderation`)。 */
+    /** Good / Bad・隠したお題の帯・運営の「戻す」と件数。出し分けはコア (iOS `PollDetailViewModel.moderation`)。 */
     fun moderation(isAdmin: Boolean): PollModerationView? = detail?.let {
-        pollModerationView(PollModerationInput(status = it.status, isOwnPoll = it.isOwnPoll, isAdmin = isAdmin, reportedByMe = it.reportedByMe))
+        pollModerationView(
+            PollModerationInput(
+                status = it.status, isOwnPoll = it.isOwnPoll, isAdmin = isAdmin,
+                myRating = it.myRating, reportedByMe = it.reportedByMe,
+                goodCount = it.goodCount?.coerceAtLeast(0)?.toUInt(), badCount = it.badCount?.coerceAtLeast(0)?.toUInt()
+            )
+        )
     }
 
     /** 開催中に順位を伏せているか (サーバの `votes_hidden`)。 */
@@ -197,22 +204,25 @@ class PollDetailViewModel internal constructor(
         _uiState.value = _uiState.value.copy(deleteError = null)
     }
 
-    fun setShowsReport(shows: Boolean) {
-        _uiState.value = _uiState.value.copy(showsReport = shows, moderationError = null)
-    }
-
-    /** お題を通報する。成功したら「通報済み」にしてシートを閉じる (一覧は次に読むときサーバの印で外れる)。 */
-    fun report(reason: String) {
+    /**
+     * Good / Bad を押す。同じほうで外し、違うほうで付け替える (どうなるかはコア)。
+     * Bad を付けたお題は一覧から外れる (次に読むときサーバの印で)。iOS `PollDetailViewModel.rate`。
+     */
+    fun rate(tapped: PollRating, isAdmin: Boolean) {
         val id = pollId ?: return
         if (_uiState.value.isModerating) return
+        val next = pollRatingAfterTap(_uiState.value.moderation(isAdmin)?.rating, tapped)
         _uiState.value = _uiState.value.copy(isModerating = true, moderationError = null)
         viewModelScope.launch {
-            val ok = runCatching { api.reportPoll(id, reason) }.getOrDefault(false)
+            val ok = runCatching { api.ratePoll(id, next) }.getOrDefault(false)
             val s = _uiState.value
             _uiState.value = if (ok) {
-                s.copy(isModerating = false, showsReport = false, detail = s.detail?.copy(reportedByMe = true))
+                s.copy(
+                    isModerating = false,
+                    detail = s.detail?.copy(myRating = next?.let { pollRatingWire(it) }, reportedByMe = next == PollRating.BAD)
+                )
             } else {
-                s.copy(isModerating = false, moderationError = pollReportTexts().reportFailed)
+                s.copy(isModerating = false, moderationError = pollRatingTexts().ratingFailed)
             }
         }
     }
@@ -224,7 +234,7 @@ class PollDetailViewModel internal constructor(
         _uiState.value = _uiState.value.copy(isModerating = true, moderationError = null)
         viewModelScope.launch {
             val ok = runCatching { api.moderatePoll(id, "active") }.getOrDefault(false)
-            _uiState.value = _uiState.value.copy(isModerating = false, moderationError = if (ok) null else pollReportTexts().restoreFailed)
+            _uiState.value = _uiState.value.copy(isModerating = false, moderationError = if (ok) null else pollRatingTexts().restoreFailed)
             if (ok) reload()
         }
     }

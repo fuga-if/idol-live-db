@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// 横メニューの区分から開く一覧の画面 (タブとは別の画面)。中身の入口はプロデュースと同じ部品。
-/// 遊ぶ = GamesHubView、記録 = RecordsHubView、しらべる = ResearchHubView、みんな = CommunityHubView。
+/// 遊ぶ = GamesHubView、記録 = RecordsHubView、しらべる = ResearchHubView、お題 = PollsHubView。
 struct RecordsHubView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(AppDatabase.self) private var database
@@ -43,19 +43,16 @@ struct ResearchHubView: View {
     }
 }
 
-struct CommunityHubView: View {
+/// 横メニューの「お題」。一覧から詳細へは値 (PollRoute) で積む (PollListView は自前のスタックを持たない)。
+struct PollsHubView: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         NavigationStack {
-            ImasPage {
-                CommunityShortcutGroup(seed: nil)
-            }
-            .navigationTitle("みんな")
-            // お題の一覧から詳細へ (プロデュースと同じく親の 1 スタックに積む)。
-            .navigationDestination(for: PollRoute.self) { PollRouteView(route: $0) }
-            .imasSheetToolbar(.read(onClose: { dismiss() }))
-            .trackScreen("menu_community")
+            PollListView()
+                .navigationDestination(for: PollRoute.self) { PollRouteView(route: $0) }
+                .imasSheetToolbar(.read(onClose: { dismiss() }))
+                .trackScreen("menu_polls")
         }
     }
 }

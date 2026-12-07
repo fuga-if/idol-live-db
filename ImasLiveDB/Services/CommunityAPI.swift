@@ -666,9 +666,9 @@ actor CommunityAPI {
         )
     }
 
-    func reportPoll(id: String, reason: String) async throws {
-        try await APIClient.shared.requestVoid(
-            "POST", path: "/polls/\(id)/report", body: ["reason": reason],
+    func ratePoll(id: String, rating: PollRating?) async throws {
+        try await APIClient.shared.requestRawJSON(
+            "PUT", path: "/polls/\(id)/rating", jsonBody: pollRatingBodyJson(rating: rating),
             authorized: true
         )
     }

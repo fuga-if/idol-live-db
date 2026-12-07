@@ -10,7 +10,7 @@ import "../../styles/notes.css";
 import "../../styles/note-write.css";
 
 /**
- * ノートを書く画面の枠 (直接は開かない。Worker が /notes/write/ で返す。ログインしていなければログインへ)。
+ * ブログを書く画面の枠 (直接は開かない。Worker が /notes/write/ で返す。ログインしていなければログインへ)。
  *
  * アプリの書く画面と同じく、静かな紙 1 枚に題と本文を書く。本文の編集面はアプリと同じ
  * note_editor.html を iframe で開き (/notes/write/editor/)、ここは上の帯 (閉じる・種類・保存の状態・公開) と
@@ -18,8 +18,8 @@ import "../../styles/note-write.css";
  * imas-core を wasm で呼ぶ (src/lib/note-write.ts)。サイトのヘッダとフッタは出さない (書くことに集中する)。
  */
 const seo: SeoBlock = {
-  title: "ノートを書く | アイドルライブDB",
-  description: "ノートを書く",
+  title: "ブログを書く | アイドルライブDB",
+  description: "ブログを書く",
   canonical: "/notes/write/",
   ogImage: "/og/default.png",
   robots: "noindex,follow",

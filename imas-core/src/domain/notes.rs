@@ -1,4 +1,4 @@
-//! ノート (ユーザーのブログ) を書く側の規則。
+//! ブログ (ユーザーのブログ) を書く側の規則。
 //!
 //! 本文は imas-article の `Syntax::NOTE` の Markdown (読み方はあちらにだけある)。ここは
 //!
@@ -6,7 +6,7 @@
 //! - 見たまま編集 (WebView) と Markdown の行き来 ([`note_editor_json`] / [`note_markdown_from_editor_json`])。
 //!   用語辞典の編集 (`articles.rs`) に、太字・引用・区切り線・差し込みを足した形。
 //! - 公開の前の確かめと、サーバに断られたときの言い方。
-//! - 公開したノートの URL。
+//! - 公開したブログの URL。
 //!
 //! 通信の形 (パス・JSON) は `imas-live-api/src/routes/notes.ts` が契約。
 
@@ -539,7 +539,8 @@ fn error_ja(reason: &str) -> &'static str {
         "link id is invalid" => "リンク先が読めないリンクがあります。",
         "unknown embed kind" | "embed is invalid" => "読めない差し込みがあります。",
         "kind is invalid" => "種類を選んでください。",
-        "showId is invalid" => "公演が読めません。選び直してください。",
+        "showId is invalid" | "showIds is invalid" => "公演が読めません。選び直してください。",
+        "too many shows" => "公演は 8 つまで選べます。",
         "you can keep 30 drafts" => "下書きは 30 本までです。使わない下書きを消してください。",
         _ => "公開できませんでした。もう一度試してください。",
     }
@@ -573,7 +574,7 @@ pub fn note_rejection_message(status: u16, response_json: &str) -> String {
         0 => return "通信できませんでした。電波のよいところでもう一度試してください。".into(),
         401 => return "書くにはサインインが要ります。".into(),
         403 => return "このアカウントでは書けません。".into(),
-        404 => return "このノートは見つかりませんでした。".into(),
+        404 => return "このブログは見つかりませんでした。".into(),
         _ => {}
     }
     #[derive(Deserialize)]
@@ -602,9 +603,112 @@ pub fn note_rejection_message(status: u16, response_json: &str) -> String {
     with_line(error_ja(&reason), line)
 }
 
-/// 公開したノートの Web の URL。
+/// 公開したブログの Web の URL。
 pub fn note_web_url_for(id: &str) -> String {
     format!("{}/notes/{}/", crate::domain::share_text::WEB_ORIGIN, id)
+}
+
+// ---------------------------------------------------------------------------
+// 参戦レポの公演 (同じライブの DAY1・DAY2 をまとめて 1 本に書ける)
+// ---------------------------------------------------------------------------
+
+/// 1 本の参戦レポに付けられる公演の数 (API の `MAX_NOTE_SHOWS` と同じ)。
+pub const NOTE_MAX_SHOWS: u32 = 8;
+
+/// 参戦レポの公演の候補 1 つ (参加を付けた公演など)。
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct NoteShowCandidate {
+    pub id: String,
+    pub event_id: String,
+    pub event_name: String,
+    pub show_name: String,
+    /// `yyyy-MM-dd`。
+    pub date: String,
+}
+
+/// 公演を選ぶ一覧の 1 行。押すとこの公演 (ぜんぶ) のレポになる。
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
+pub struct NoteShowChoice {
+    /// 付ける公演 (古い順)。
+    pub show_ids: Vec<String>,
+    /// 行の題 (「ライブ名 DAY1・DAY2」)。
+    pub label: String,
+    /// まとめた行に添える 1 行 (「2 公演をまとめて」)。1 公演の行は None。
+    pub hint: Option<String>,
+}
+
+/// 古い順 (日付が同じなら来た順のまま)。
+fn oldest_first(shows: &[&NoteShowCandidate]) -> Vec<NoteShowCandidate> {
+    let mut v: Vec<NoteShowCandidate> = shows.iter().map(|c| (*c).clone()).collect();
+    v.sort_by(|a, b| a.date.cmp(&b.date));
+    v
+}
+
+/// ライブごとに分ける (ライブは最初に出てきた順、中の公演は来た順)。
+fn by_event(candidates: &[NoteShowCandidate]) -> Vec<Vec<&NoteShowCandidate>> {
+    let mut groups: Vec<Vec<&NoteShowCandidate>> = Vec::new();
+    for c in candidates {
+        match groups.iter_mut().find(|g| g[0].event_id == c.event_id) {
+            Some(g) => g.push(c),
+            None => groups.push(vec![c]),
+        }
+    }
+    groups
+}
+
+fn group_label(shows: &[NoteShowCandidate]) -> String {
+    let named: Vec<(&str, &str)> = shows.iter().map(|c| (c.show_name.as_str(), c.date.as_str())).collect();
+    crate::domain::show_naming::shows_group_title(&shows[0].event_name, &named)
+}
+
+/// 公演を選ぶ一覧の行 (`candidates` は並べたい順。ふつうは新しい順)。
+///
+/// 同じライブの公演が 2 つ以上あれば (`groups` のとき)、そのライブの公演の前に
+/// 「ライブ名 DAY1・DAY2」の 1 行を置く。押せば 1 タップで全部の公演のレポになる
+/// (年の振り返りと同じく、同じライブの DAY1・DAY2 は 1 行にまとめる)。
+/// [`NOTE_MAX_SHOWS`] を超えるライブ (長いツアー) はまとめない。
+pub fn note_show_choices(candidates: &[NoteShowCandidate], groups: bool) -> Vec<NoteShowChoice> {
+    let mut out = Vec::new();
+    for g in by_event(candidates) {
+        if groups && g.len() >= 2 && g.len() <= NOTE_MAX_SHOWS as usize {
+            let shows = oldest_first(&g);
+            out.push(NoteShowChoice {
+                show_ids: shows.iter().map(|c| c.id.clone()).collect(),
+                label: group_label(&shows),
+                hint: Some(format!("{} 公演をまとめて", shows.len())),
+            });
+        }
+        for c in g {
+            out.push(NoteShowChoice {
+                show_ids: vec![c.id.clone()],
+                label: group_label(std::slice::from_ref(c)),
+                hint: None,
+            });
+        }
+    }
+    out
+}
+
+/// 選んだ公演の呼び名 (書く画面の上・下書き)。同じライブは 1 つにまとめ、ライブが違えば「 / 」で繋ぐ。
+pub fn note_shows_label(selected: &[NoteShowCandidate]) -> String {
+    by_event(selected)
+        .into_iter()
+        .map(|g| group_label(&oldest_first(&g)))
+        .collect::<Vec<_>>()
+        .join(" / ")
+}
+
+/// 付ける公演の並び (古い順・重なりなし・上限まで)。送る前と読み込んだときに通す。
+pub fn note_show_ids_ordered(selected: &[NoteShowCandidate]) -> Vec<String> {
+    let refs: Vec<&NoteShowCandidate> = selected.iter().collect();
+    let mut seen = std::collections::HashSet::new();
+    oldest_first(&refs)
+        .into_iter()
+        .filter(|c| seen.insert(c.id.clone()))
+        .take(NOTE_MAX_SHOWS as usize)
+        .map(|c| c.id)
+        .collect()
 }
 
 // ---------------------------------------------------------------------------
@@ -640,7 +744,7 @@ pub fn note_report_reasons() -> Vec<NoteReportReason> {
 /// 消す・通報するで画面に出す決まった言葉。iOS と Android で同じ言葉にするため 1 か所に置く。
 #[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
 pub struct NoteModerationTexts {
-    /// 自分のノートの行の「ノートを消す」。
+    /// 自分のブログの行の「ブログを消す」。
     pub delete_action: String,
     /// 消す前の確かめ。
     pub delete_confirm: String,
@@ -661,7 +765,7 @@ pub struct NoteModerationTexts {
     pub report_button: String,
     /// 通報シートの下の一行。
     pub report_rule: String,
-    /// 通報済みのノートを開いたとき。
+    /// 通報済みのブログを開いたとき。
     pub already_reported: String,
     /// 送れたとき。
     pub reported: String,
@@ -671,20 +775,20 @@ pub struct NoteModerationTexts {
 
 pub fn note_moderation_texts() -> NoteModerationTexts {
     NoteModerationTexts {
-        delete_action: "ノートを消す".into(),
-        delete_confirm: "このノートを消しますか。ページも見られなくなります。".into(),
+        delete_action: "ブログを消す".into(),
+        delete_confirm: "このブログを消しますか。ページも見られなくなります。".into(),
         delete_button: "消す".into(),
         delete_failed_title: "消せませんでした".into(),
         report_action: "通報する".into(),
-        report_title: "ノートを通報する".into(),
+        report_title: "ブログを通報する".into(),
         report_lead: "どこが問題か選んでください".into(),
         report_detail_label: "詳しく (任意)".into(),
         report_detail_placeholder: "どの部分か、なにが問題かなど".into(),
         report_button: "通報する".into(),
         report_rule: format!(
-            "{NOTE_AUTO_HIDE_REPORTS}人から通報されたノートは自動で伏せ、運営が確認します。通報した人の名前は、書いた人に伝わりません。"
+            "{NOTE_AUTO_HIDE_REPORTS}人から通報されたブログは自動で伏せ、運営が確認します。通報した人の名前は、書いた人に伝わりません。"
         ),
-        already_reported: "このノートはもう通報しています。".into(),
+        already_reported: "このブログはもう通報しています。".into(),
         reported: "通報しました".into(),
         report_failed_title: "通報できませんでした".into(),
     }
@@ -709,12 +813,12 @@ pub fn note_moderation_rejection_message(status: u16, response_json: &str) -> St
         0 => return "通信できませんでした。電波のよいところでもう一度試してください。".into(),
         401 => return "ログインが要ります。".into(),
         403 => return "このアカウントではできません。".into(),
-        404 => return "このノートは見つかりませんでした。もう消えているかもしれません。".into(),
+        404 => return "このブログは見つかりませんでした。もう消えているかもしれません。".into(),
         429 => return "少し時間をおいて、もう一度試してください。".into(),
         _ => {}
     }
     if response_json.contains("cannot report your own note") {
-        return "自分のノートは通報できません。".into();
+        return "自分のブログは通報できません。".into();
     }
     if response_json.contains("reason is invalid") {
         return "理由を選んでください。".into();
@@ -725,6 +829,48 @@ pub fn note_moderation_rejection_message(status: u16, response_json: &str) -> St
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn cand(id: &str, event: &str, show: &str, date: &str) -> NoteShowCandidate {
+        NoteShowCandidate { id: id.into(), event_id: event.into(), event_name: format!("LIVE {event}"), show_name: show.into(), date: date.into() }
+    }
+
+    #[test]
+    fn show_choices_group_same_event_days() {
+        // 新しい順 (参加を付けた公演の並び)。
+        let c = vec![
+            cand("b2", "B", "DAY2", "2026-05-03"),
+            cand("b1", "B", "DAY1", "2026-05-02"),
+            cand("a1", "A", "LIVE A", "2026-04-01"),
+        ];
+        let rows = note_show_choices(&c, true);
+        let ids: Vec<Vec<&str>> = rows.iter().map(|r| r.show_ids.iter().map(String::as_str).collect()).collect();
+        assert_eq!(ids, vec![vec!["b1", "b2"], vec!["b2"], vec!["b1"], vec!["a1"]]);
+        assert_eq!(rows[0].label, "LIVE B DAY1・DAY2");
+        assert_eq!(rows[0].hint.as_deref(), Some("2 公演をまとめて"));
+        assert_eq!(rows[1].label, "LIVE B DAY2");
+        assert_eq!(rows[1].hint, None);
+        assert_eq!(rows[3].label, "LIVE A");
+        // セトリの差し込みなど 1 公演だけ選ぶときはまとめない。
+        assert_eq!(note_show_choices(&c, false).len(), 3);
+    }
+
+    #[test]
+    fn show_choices_skip_long_tours() {
+        let c: Vec<_> = (1..=9).map(|i| cand(&format!("t{i}"), "T", &format!("DAY{i}"), &format!("2026-06-{i:02}"))).collect();
+        assert!(note_show_choices(&c, true).iter().all(|r| r.show_ids.len() == 1));
+    }
+
+    #[test]
+    fn shows_label_and_order() {
+        let sel = vec![cand("b2", "B", "DAY2", "2026-05-03"), cand("b1", "B", "DAY1", "2026-05-02")];
+        assert_eq!(note_shows_label(&sel), "LIVE B DAY1・DAY2");
+        assert_eq!(note_show_ids_ordered(&sel), vec!["b1", "b2"]);
+        let two_events = vec![cand("a1", "A", "LIVE A", "2026-04-01"), cand("b1", "B", "DAY1", "2026-05-02")];
+        assert_eq!(note_shows_label(&two_events), "LIVE A / LIVE B DAY1");
+        assert_eq!(note_shows_label(&[]), "");
+        let dup = vec![cand("b1", "B", "DAY1", "2026-05-02"), cand("b1", "B", "DAY1", "2026-05-02")];
+        assert_eq!(note_show_ids_ordered(&dup), vec!["b1"]);
+    }
 
     #[test]
     fn own_image_block_carries_the_guideline() {
@@ -797,7 +943,7 @@ mod tests {
     fn moderation_rejection_reads_own_note() {
         assert_eq!(
             note_moderation_rejection_message(400, r#"{"error":"cannot report your own note"}"#),
-            "自分のノートは通報できません。"
+            "自分のブログは通報できません。"
         );
         assert!(note_moderation_rejection_message(0, "").starts_with("通信"));
     }

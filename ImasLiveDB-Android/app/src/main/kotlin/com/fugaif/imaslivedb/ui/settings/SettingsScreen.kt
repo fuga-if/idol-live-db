@@ -482,7 +482,7 @@ internal fun WriterHandleRow(handle: String?) {
     val note = uniffi.imas_core.writerHandleChangeNote(changeableAt, System.currentTimeMillis() / 1000)
     ImasNavRow(
         title = if (handle == null) "書き手の ID を決める" else "書き手の ID を変える",
-        subtitle = if (handle == null) "ノートの書き手のページの住所になります" else note.text,
+        subtitle = if (handle == null) "ブログの書き手のページの住所になります" else note.text,
         icon = Icons.Filled.AlternateEmail,
         value = handle?.let { "@$it" },
         subtitleLineLimit = 2,
@@ -536,6 +536,7 @@ private fun MePage(modifier: Modifier, accountViewModel: AccountViewModel, onOpe
             com.fugaif.imaslivedb.ui.designsystem.ImasSection("アカウント") {
                 com.fugaif.imaslivedb.ui.designsystem.ImasCardList {
                     AccountSection(AccountPart.ACCOUNT, onOpenVoterAttributes, accountViewModel)
+                    DiscordRoleRow()
                 }
             }
             AccountSection(AccountPart.DELETE, onOpenVoterAttributes, accountViewModel)
@@ -599,7 +600,7 @@ private fun AccountSection(part: AccountPart, onOpenVoterAttributes: () -> Unit,
                 onClick = onOpenVoterAttributes
             )
             authState.writerHandle?.let { handle ->
-                ImasNavRow(title = "書き手のページを見る", subtitle = "ほかの人から見えるノートの一覧") {
+                ImasNavRow(title = "書き手のページを見る", subtitle = "ほかの人から見えるブログの一覧") {
                     runCatching { uriHandler.openUri(uniffi.imas_core.writerHandlePageUrl(handle)) }
                 }
             }

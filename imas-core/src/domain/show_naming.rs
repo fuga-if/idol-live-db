@@ -140,6 +140,40 @@ pub fn show_identity(event_name: &str, show_name: &str, date: &str) -> ShowIdent
     ShowIdentity { heading, label, short }
 }
 
+/// 公演名の「DAY1」「Day 2」を「DAY1」の形で取り出す。
+pub fn day_token(show_name: &str) -> Option<String> {
+    let upper = show_name.to_ascii_uppercase();
+    upper.match_indices("DAY").find_map(|(i, _)| {
+        let rest = upper[i + 3..].trim_start_matches(' ');
+        let digits: String = rest.chars().take_while(|c| c.is_ascii_digit()).collect();
+        (!digits.is_empty()).then(|| format!("DAY{digits}"))
+    })
+}
+
+/// 同じライブの公演をまとめた 1 行の呼び名。`shows` は (公演名, 日付) を古い順に。
+///
+/// - 1 公演: その公演の正式な呼び名 ([`ShowIdentity::title`])。
+/// - 2 公演以上: ライブ名 + 公演名の DAY を「・」で並べる (「DAY1・DAY2」)。
+///   DAY の無い公演や同じ DAY が重なる (昼・夜) なら公演の数 (「3 公演」)。
+///
+/// 年の振り返り (同じライブの DAY1・DAY2 を 1 行に) とノートの参戦レポ (複数公演) で同じ言い方にする。
+pub fn shows_group_title(event_name: &str, shows: &[(&str, &str)]) -> String {
+    match shows {
+        [] => event_name.to_string(),
+        [(name, date)] => show_identity(event_name, name, date).title(),
+        _ => {
+            let days: Vec<String> = shows.iter().filter_map(|(name, _)| day_token(name)).collect();
+            let distinct: std::collections::HashSet<&String> = days.iter().collect();
+            let label = if days.len() == shows.len() && distinct.len() == days.len() {
+                days.join("・")
+            } else {
+                format!("{} 公演", shows.len())
+            };
+            format!("{event_name} {label}")
+        }
+    }
+}
+
 /// 公演の正式な呼び名 (「ライブ名 見分け」。重ならない)。端末のカレンダーに足す予定の
 /// タイトルや編集履歴の行に出す (Q-08h)。未知の id は `None`。
 pub fn show_title(snap: &crate::domain::snapshot::Snapshot, show_id: &str) -> Option<String> {
@@ -209,6 +243,34 @@ pub fn edit_record_target(
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn day_tokens() {
+        assert_eq!(super::day_token("DAY1"), Some("DAY1".into()));
+        assert_eq!(super::day_token("Day 2 -テセウスの少年-"), Some("DAY2".into()));
+        assert_eq!(super::day_token("DAY3 昼公演"), Some("DAY3".into()));
+        assert_eq!(super::day_token("Lantis DAYZ"), None);
+        assert_eq!(super::day_token("昼公演"), None);
+    }
+
+    #[test]
+    fn group_titles() {
+        let ev = "THE IDOLM@STER MILLION LIVE! 12thLIVE";
+        assert_eq!(
+            super::shows_group_title(ev, &[(&format!("{ev} DAY1"), "2026-04-25")]),
+            format!("{ev} DAY1")
+        );
+        assert_eq!(
+            super::shows_group_title(ev, &[("DAY1", "2026-04-25"), ("DAY2", "2026-04-26")]),
+            format!("{ev} DAY1・DAY2")
+        );
+        // 昼・夜 (同じ DAY) や DAY の無い公演は数で。
+        assert_eq!(
+            super::shows_group_title(ev, &[("DAY1 昼公演", "2026-04-25"), ("DAY1 夜公演", "2026-04-25")]),
+            format!("{ev} 2 公演")
+        );
+        assert_eq!(super::shows_group_title(ev, &[("大阪", "2026-04-25"), ("東京", "2026-05-02")]), format!("{ev} 2 公演"));
+    }
+
     use super::*;
 
     #[test]

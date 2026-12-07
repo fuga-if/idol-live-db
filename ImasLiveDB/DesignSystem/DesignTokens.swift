@@ -19,6 +19,8 @@ enum DS {
     static let surface   = solid(light: 0xFFFDF8, dark: 0x1F1C28)
     /// 面の中にもう一段置く面。
     static let surface2  = solid(light: 0xF1EBDF, dark: 0x2A2633)
+    /// 面より一段沈めた地 (読み終えた行など、引っ込めて見せたいもの)。ライト・ダークとも面より暗い。
+    static let sunk      = solid(light: 0xF1EBDF, dark: 0x15131C)
     static let fill      = rgba(light: (27, 24, 34, 0.06), dark: (246, 241, 231, 0.10))
     static let sep       = solid(light: 0xE4DBCB, dark: 0x2F2A3A)
     static let ink       = solid(light: 0x1B1822, dark: 0xF6F1E7)

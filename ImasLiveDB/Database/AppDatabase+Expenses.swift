@@ -78,6 +78,8 @@ struct LedgerShowOption: Identifiable, Hashable {
     let eventId: String
     /// イベント名だけ (通販の明細から紐づけ先を推すのに使う)。
     let eventName: String
+    /// 公演名そのまま (ノートの参戦レポで同じライブの公演をまとめた呼び名を作るのに使う)。
+    let showName: String
     let label: String
     let date: String
 }
@@ -117,15 +119,24 @@ extension AppDatabase {
         return try Row.fetchAll(db, sql: sql).map { row in
             let date: String = row["date"] ?? ""
             let eventName: String = row["event_name"] ?? ""
+            let showName: String = row["show_name"] ?? ""
             return LedgerShowOption(
                 id: row["show_id"],
                 eventId: row["event_id"],
                 eventName: eventName,
+                showName: showName,
                 label: showDisplayTitle(eventName: eventName,
-                                        showName: row["show_name"] ?? "",
+                                        showName: showName,
                                         date: date),
                 date: date
             )
         }
+    }
+}
+
+extension LedgerShowOption {
+    /// ノートの参戦レポの公演の候補 (コアの `noteShowChoices` に渡す形)。
+    var noteShowCandidate: NoteShowCandidate {
+        NoteShowCandidate(id: id, eventId: eventId, eventName: eventName, showName: showName, date: date)
     }
 }

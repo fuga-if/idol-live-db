@@ -4,7 +4,7 @@ import UniformTypeIdentifiers
 import UserNotifications
 
 /// 「自分」の画面。プロデュースの右上の自分のアイコン (ほかのタブでは歯車) から開くシート。
-/// 上から: 自分 (プロフィール画像・表示名・@ID・自分のノート) → 担当アイドルと P名刺 → アカウント → 設定類。
+/// 上から: 自分 (プロフィール画像・表示名・@ID・自分のブログ) → 担当アイドルと P名刺 → アカウント → 設定類。
 struct MyPageView: View {
     /// どこまで出すか。横メニューの頭は「自分」、いちばん下は「設定」。
     enum Scope { case all, me, settings }
@@ -277,7 +277,7 @@ struct MyPageView: View {
         let auth = AuthService.shared
         if auth.isSignedIn {
             // 並び: 頭 (画像・名前・@ID・編集) → 公開の設定 (ほかの人にどう見えるか) → アカウント → 削除 (離して小さく)。
-            // 担当・P名刺・ノートは横メニューにあるので、ここには置かない。
+            // 担当・P名刺・ブログは横メニューにあるので、ここには置かない。
             ImasListSection {
                 VStack(spacing: DS.Space.gapLoose) {
                     ProfileAvatarButton(size: 88)
@@ -319,7 +319,7 @@ struct MyPageView: View {
                         AppAnalytics.tap("my_page.open_writer_page")
                         openURL(url)
                     } label: {
-                        ImasNavRow(title: "書き手のページを見る", subtitle: "ほかの人から見えるノートの一覧")
+                        ImasNavRow(title: "書き手のページを見る", subtitle: "ほかの人から見えるブログの一覧")
                     }
                     .buttonStyle(.plain)
                 }
@@ -389,7 +389,7 @@ struct MyPageView: View {
     // MARK: - 自分 (紙面)
 
     /// 「自分」の画面。頭は入場証 (画像・名前・@ID)、続いて 公開の設定・アカウント・管理者、いちばん下に小さく削除。
-    /// 担当・P名刺・ノートは横メニューにあるので置かない。
+    /// 担当・P名刺・ブログは横メニューにあるので置かない。
     private var mePage: some View {
         let auth = AuthService.shared
         return ImasPage {
@@ -433,7 +433,7 @@ struct MyPageView: View {
                                 AppAnalytics.tap("my_page.open_writer_page")
                                 openURL(url)
                             } label: {
-                                ImasNavRow(title: "書き手のページを見る", subtitle: "ほかの人から見えるノートの一覧")
+                                ImasNavRow(title: "書き手のページを見る", subtitle: "ほかの人から見えるブログの一覧")
                             }
                             .buttonStyle(.imasRow)
                         }
@@ -446,6 +446,7 @@ struct MyPageView: View {
                         if let email = auth.userEmail {
                             ImasValueRow(key: "メールアドレス", value: email)
                         }
+                        DiscordRoleRow()
                         Button {
                             AppAnalytics.tap("my_page.logout")
                             auth.signOut()

@@ -90,7 +90,7 @@ import com.fugaif.imaslivedb.ui.polls.voter.VoterAttributesPromptSheet
 import com.fugaif.imaslivedb.ui.components.signInWithFeedback
 import com.fugaif.imaslivedb.ui.share.ShareMessage
 import com.fugaif.imaslivedb.ui.share.SocialShareChip
-import com.fugaif.imaslivedb.ui.share.SocialShareIconButton
+import com.fugaif.imaslivedb.ui.share.SocialShare
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.ImasNumeralSize
 import com.fugaif.imaslivedb.ui.theme.ImasTextRole
@@ -108,20 +108,24 @@ import uniffi.imas_core.pollSegmentView
 import uniffi.imas_core.pollRowImprintWithCategory
 import uniffi.imas_core.pollTargetMeta
 import uniffi.imas_core.sharePayloadPlainText
+import uniffi.imas_core.sharePollResultText
 import uniffi.imas_core.voteLimitPerTarget
 import uniffi.imas_core.votesRemaining
-import androidx.compose.material.icons.filled.Flag
-import androidx.compose.material.icons.outlined.Flag
+import androidx.compose.material.icons.filled.ThumbDown
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.outlined.ThumbDown
+import androidx.compose.material.icons.outlined.ThumbUp
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import com.fugaif.imaslivedb.ui.theme.rememberImasHaptics
 import androidx.compose.material.icons.automirrored.filled.Undo
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.rememberModalBottomSheetState
-import com.fugaif.imaslivedb.ui.designsystem.ImasSheetToolbar
-import com.fugaif.imaslivedb.ui.designsystem.ImasSheetToolbarKind
-import com.fugaif.imaslivedb.ui.designsystem.ImasFormPage
-import com.fugaif.imaslivedb.ui.designsystem.ImasSelectableRow
 import uniffi.imas_core.PollModerationNoticeKind
-import uniffi.imas_core.pollReportReasons
-import uniffi.imas_core.pollReportTexts
+import uniffi.imas_core.PollModerationView
+import uniffi.imas_core.PollRating
+import uniffi.imas_core.pollRatingTexts
 
 /** 切り口のタブ (iOS `PollDetailView.ResultTab`)。 */
 private sealed interface ResultTab {
@@ -197,7 +201,7 @@ fun PollDetailScreen(
     // 削除は作成者本人か管理者だけ (iOS PollDetailView.canDelete と同じ条件)。自分のお題かは
     // サーバ (is_own_poll) が決める。最終判定もサーバ (403) なので、ここは前さばき。
     val canDelete = authState.isAdmin || detail?.isOwnPoll == true
-    // 通報の印・隠したお題の帯・運営の「戻す」 (コアの pollModerationView)。
+    // Good / Bad・隠したお題の帯・運営の「戻す」 (コアの pollModerationView)。
     val moderation = state.moderation(authState.isAdmin)
 
     // 区分の結果 (締切後だけ) と、候補のブランド別。タブはこの 2 つから決まる。
@@ -269,35 +273,22 @@ fun PollDetailScreen(
                     IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "戻る") }
                 },
                 actions = {
-                    // 結果の画像 (票が入ってから。順位を伏せている間は出さない) と、お題そのもののシェア
-                    // (開催中は誘い、終了後は結果の知らせ。常に出す)。
+                    // シェアは 1 つの入口。票が見えるお題は画像 (全体 + ブランド別) を選ぶシート、
+                    // 票が無い・伏せているお題は本文だけを OS の共有シートへ。
                     if (detail != null) {
-                        SocialShareIconButton(
-                            payload = ShareMessage.pollInvitePayload(
-                                detail.id, detail.title, detail.endsAtMs, detail.isActive
-                            ),
-                            contentDescription = "シェア",
-                            leadingItems = { close ->
+                        ImasIconButton(
+                            icon = Icons.Filled.Share,
+                            label = "シェア",
+                            style = ImasIconButtonStyle.PLAIN,
+                            onClick = {
                                 if (detail.entries.isNotEmpty() && !state.isVotesHidden) {
-                                    DropdownMenuItem(
-                                        text = { Text("結果を画像でシェア") },
-                                        leadingIcon = { Icon(Icons.Filled.Image, contentDescription = null) },
-                                        onClick = { close(); showResultShare = true }
+                                    showResultShare = true
+                                } else {
+                                    SocialShare.shareSheet(
+                                        context,
+                                        ShareMessage.pollInvitePayload(detail.id, detail.title, detail.endsAtMs, detail.isActive)
                                     )
                                 }
-                            }
-                        )
-                    }
-                    // 旗の記号。まだなら押すと通報シート (未ログインはログイン)、通報したら塗った旗で押せない。
-                    if (moderation?.showsReport == true) {
-                        ImasIconButton(
-                            icon = if (moderation.canReport) Icons.Outlined.Flag else Icons.Filled.Flag,
-                            label = if (moderation.canReport) reportTexts.reportActionLabel else reportTexts.reportedActionLabel,
-                            style = ImasIconButtonStyle.PLAIN,
-                            enabled = moderation.canReport,
-                            onClick = {
-                                if (authState.isSignedIn) viewModel.setShowsReport(true)
-                                else scope.launch { authService.signInWithFeedback(context) }
                             }
                         )
                     }
@@ -341,13 +332,13 @@ fun PollDetailScreen(
             val canVote = authState.isSignedIn && detail.isActive
 
             ImasPage(modifier = Modifier.fillMaxSize().padding(padding)) {
-                // 隠したお題 (立てた本人・運営) と、通報したあとの帯。運営には「戻す」。
+                // 隠したお題 (立てた本人・運営) と、Bad を付けたあとの帯。運営には「戻す」。
                 moderation?.notice?.let { notice ->
                     ImasNotice(
                         kind = if (notice.kind == PollModerationNoticeKind.HIDDEN) ImasNoticeKind.WARNING else ImasNoticeKind.INFO,
                         title = notice.title,
                         message = notice.message,
-                        icon = if (notice.kind == PollModerationNoticeKind.HIDDEN) Icons.Filled.VisibilityOff else Icons.Filled.Flag,
+                        icon = if (notice.kind == PollModerationNoticeKind.HIDDEN) Icons.Filled.VisibilityOff else Icons.Filled.ThumbDown,
                         actionTitle = if (state.isModerating) null else notice.actionTitle,
                         actionIcon = Icons.AutoMirrored.Filled.Undo,
                         onAction = notice.actionTitle?.let { { viewModel.restore() } }
@@ -395,6 +386,16 @@ fun PollDetailScreen(
                         Text(detail.description, style = ImasTextRole.BODY.style, color = DS.ink2)
                     }
                     Text("${detail.totalVotes}票 ・ ${detail.entries.size}件の候補", style = ImasTextRole.META.style, color = DS.ink3)
+                    if (moderation != null && (moderation.showsRating || moderation.adminTally != null)) {
+                        PollRatingRow(
+                            moderation = moderation,
+                            enabled = !state.isModerating,
+                            onTap = { rating ->
+                                if (authState.isSignedIn) viewModel.rate(rating, authState.isAdmin)
+                                else scope.launch { authService.signInWithFeedback(context) }
+                            }
+                        )
+                    }
                 }
 
                 // 締切後は掲示板と表彰台。
@@ -567,9 +568,12 @@ fun PollDetailScreen(
     }
 
     if (showResultShare && detail != null) {
-        PollResultShareSheet(
+        PollShareSheet(
             detail = detail,
             candidates = state.candidates,
+            brands = state.brands,
+            // 本文はお題名とタグだけ (URL は付けない。画像に結果が刷ってある)。
+            shareText = sharePollResultText(detail.title),
             onDismiss = { showResultShare = false }
         )
     }
@@ -586,15 +590,7 @@ fun PollDetailScreen(
         actionTitle = "削除"
     )
 
-    if (state.showsReport) {
-        PollReportSheet(
-            isSending = state.isModerating,
-            errorMessage = state.moderationError,
-            onClearError = { viewModel.clearModerationError() },
-            onSend = { viewModel.report(it) },
-            onClose = { viewModel.setShowsReport(false) }
-        )
-    } else if (state.moderationError != null) {
+    if (state.moderationError != null) {
         ImasErrorAlert(message = state.moderationError, onDismiss = { viewModel.clearModerationError() }, title = "できませんでした")
     }
     if (state.deleteError != null) {
@@ -883,44 +879,66 @@ private fun ResultRows(rows: List<PollSegmentRow>, state: PollDetailUiState, onO
     }
 }
 
-private val reportTexts = pollReportTexts()
+private val ratingTexts = pollRatingTexts()
 
-/** お題の通報シート (iOS `PollReportSheet`)。理由を 1 つ選び、朱の「通報する」(コメントの通報シートと同じ形)。 */
-@OptIn(ExperimentalMaterial3Api::class)
+/** 頭の下の Good / Bad (数は出さない)。運営にだけ件数の一行 (iOS `PollDetailView.ratingRow`)。 */
 @Composable
-private fun PollReportSheet(
-    isSending: Boolean,
-    errorMessage: String?,
-    onClearError: () -> Unit,
-    onSend: (String) -> Unit,
-    onClose: () -> Unit
-) {
-    val reasons = remember { pollReportReasons() }
-    var reason by remember { mutableStateOf(reasons.firstOrNull()?.wire ?: "other") }
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(onDismissRequest = { if (!isSending) onClose() }, sheetState = sheetState) {
-        Column(Modifier.fillMaxWidth()) {
-            ImasSheetToolbar(kind = ImasSheetToolbarKind.Read(onClose = onClose), title = reportTexts.reportTitle)
-            ImasErrorAlert(message = errorMessage, onDismiss = onClearError, title = "通報できませんでした")
-            ImasFormPage(Modifier.weight(1f, fill = false)) {
-                ImasSectionHeader(title = reportTexts.reportLead, tight = true)
-                ImasCardList(items = reasons, key = { it.wire }) { item ->
-                    ImasSelectableRow(
-                        title = item.label,
-                        isSelected = reason == item.wire,
-                        isSingle = true,
-                        onClick = { reason = item.wire }
-                    )
-                }
-                ImasButton(
-                    title = reportTexts.reportButton,
-                    onClick = { onSend(reason) },
-                    role = ImasButtonRole.DESTRUCTIVE,
-                    size = ImasButtonSize.LARGE,
-                    isLoading = isSending
-                )
-                ImasNote(reportTexts.reportRule)
-            }
+private fun PollRatingRow(moderation: PollModerationView, enabled: Boolean, onTap: (PollRating) -> Unit) {
+    Row(horizontalArrangement = Arrangement.spacedBy(DS.Space.gap), verticalAlignment = Alignment.CenterVertically) {
+        if (moderation.showsRating) {
+            val good = moderation.rating == PollRating.GOOD
+            val bad = moderation.rating == PollRating.BAD
+            PollRatingButton(
+                label = ratingTexts.goodLabel,
+                a11y = if (good) ratingTexts.goodSelectedLabel else ratingTexts.goodActionLabel,
+                icon = if (good) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp,
+                tint = if (good) DS.pick else DS.ink3,
+                isOn = good,
+                enabled = enabled,
+                onClick = { onTap(PollRating.GOOD) }
+            )
+            PollRatingButton(
+                label = ratingTexts.badLabel,
+                a11y = if (bad) ratingTexts.badSelectedLabel else ratingTexts.badActionLabel,
+                icon = if (bad) Icons.Filled.ThumbDown else Icons.Outlined.ThumbDown,
+                tint = if (bad) DS.ink else DS.ink3,
+                isOn = bad,
+                enabled = enabled,
+                onClick = { onTap(PollRating.BAD) }
+            )
         }
+        moderation.adminTally?.let { Text(it, style = ImasTextRole.IMPRINT.style, color = DS.ink3) }
+    }
+}
+
+/** 親指の記号と言葉。付けたら塗る (Good は担当色、Bad は墨)。 */
+@Composable
+private fun PollRatingButton(
+    label: String,
+    a11y: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    tint: androidx.compose.ui.graphics.Color,
+    isOn: Boolean,
+    enabled: Boolean,
+    onClick: () -> Unit
+) {
+    val haptics = rememberImasHaptics()
+    var last by remember { mutableStateOf(isOn) }
+    LaunchedEffect(isOn) {
+        if (isOn != last) {
+            last = isOn
+            haptics.impactLight()
+        }
+    }
+    Row(
+        Modifier
+            .sizeIn(minWidth = DS.Size.touch, minHeight = DS.Size.chip)
+            .clearAndSetSemantics { contentDescription = a11y }
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
+        Text(label, style = ImasTextRole.CHIP.style, color = tint)
     }
 }

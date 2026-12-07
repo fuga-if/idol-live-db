@@ -96,6 +96,8 @@ const LIMITS = {
   handle: 20,
   // poll_report: お題そのものの通報。
   poll_report: 20,
+  // poll_rating: お題の good / bad の付け外し (押し直しで取り消せるので通報より多め)。
+  poll_rating: 120,
 } as const satisfies Record<string, number>;
 
 /** 日次枠の種類。LIMITS に無い名前は型で弾く (知らない名前に黙って既定値を当てない)。 */

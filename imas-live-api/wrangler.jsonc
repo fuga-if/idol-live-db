@@ -26,6 +26,9 @@
     // 必ずストアで公開済みの版にする。空にすると下限なし。
     "MINIMUM_VERSION_IOS": "2.11.0",
     "MINIMUM_VERSION_ANDROID": "2.11.0",
+    // Pデスクの材料を取り込む (公式ニュース・CloudKit の新しい曲とセトリ。p_desk.ts)。"on" 以外は取り込まない
+    // (テストは vitest.config.ts で "off" にして外へ通信させない)。
+    "P_DESK_INGEST": "on",
     // ALLOWED_ORIGINS: Web フロントエンドの Origin をカンマ区切りで列挙。
     // iOS ネイティブは Origin ヘッダを送らないため、空文字列でも動作する。
     // 例: "https://yourapp.example.com,https://admin.example.com"

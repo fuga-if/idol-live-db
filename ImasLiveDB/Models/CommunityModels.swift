@@ -516,8 +516,13 @@ struct Poll: Codable, Identifiable, Hashable, Sendable {
     var hideInterim: Bool? = nil
     /// カテゴリの値 (`looks` / `season` …)。古いサーバ・振り分け前のお題は nil (未分類)。
     var category: String? = nil
-    /// 呼び出した人がこのお題を通報したか。一覧では外して出す (コアの `pollListShows`)。古いサーバ・未ログインは nil。
+    /// 呼び出した人がこのお題に Bad (通報) を付けたか。一覧では外して出す (コアの `pollListShows`)。古いサーバ・未ログインは nil。
     var reportedByMe: Bool? = nil
+    /// 呼び出した人の Good / Bad ("good" / "bad")。詳細だけ。付けていない・古いサーバは nil。
+    var myRating: String? = nil
+    /// 運営にだけ返る Good / Bad の件数 (詳細だけ)。
+    var goodCount: Int? = nil
+    var badCount: Int? = nil
 
     /// nil 時のフォールバックを内包したアクセサ。
     var scope: PollCandidateScope { candidateScope ?? .all }

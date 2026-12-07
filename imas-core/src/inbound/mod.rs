@@ -71,6 +71,7 @@ pub mod app_navigation;
 pub mod articles;
 pub mod notes;
 pub mod user_avatar;
+pub mod p_desk;
 pub mod auth_rules;
 pub mod brand_role;
 pub mod brand_theme;

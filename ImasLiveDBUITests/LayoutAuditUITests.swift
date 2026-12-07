@@ -18,7 +18,7 @@ final class LayoutAuditUITests: XCTestCase {
     private var app: XCUIApplication!
 
     /// タブの順。並べ替えた利用者でも、名前で押すので順は問わない。
-    private static let tabs = ["スケジュール", "ライブ", "楽曲", "アイドル", "プロデュース"]
+    private static let tabs = ["スケジュール", "ライブ", "楽曲", "アイドル", "Pデスク"]
 
     /// プロデュースの記録と入口から行ける画面。押しても外へ飛んだり何かを送ったりしないものだけ。
     private static let produceDestinations = [
@@ -66,7 +66,7 @@ final class LayoutAuditUITests: XCTestCase {
         var found: [String] = []
         for name in Self.produceDestinations {
             launch()
-            guard selectTab("プロデュース") else { continue }
+            guard selectTab("Pデスク") else { continue }
             // 数のタイルは「0、参加ライブ」のように数と名前を続けて読む。名前で終わるものだけを取る
             // (「投稿」で「歌詞の投稿状況」を押さないよう、含むでなく終わるで見る)。
             let target = app.buttons

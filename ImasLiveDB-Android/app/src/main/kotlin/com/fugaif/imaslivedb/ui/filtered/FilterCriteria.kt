@@ -10,6 +10,9 @@ package com.fugaif.imaslivedb.ui.filtered
  * 値そのものは iOS の `SongFilterCriterion` 等の case 名に対応する。
  */
 object SongFilterKind {
+    /** value = `題|id,id,...` (Pデスクの「新しく入った曲」「歌詞が公開された曲」。iOS `.songIds`)。 */
+    const val IDS = "ids"
+
     /** value = cd_series の完全一致文字列。 */
     const val CD_SERIES = "cd_series"
 
