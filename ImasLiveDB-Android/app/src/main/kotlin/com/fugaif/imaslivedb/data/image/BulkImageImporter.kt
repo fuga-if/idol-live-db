@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import uniffi.imas_core.ImageTemplatePair
+import uniffi.imas_core.brandNicknames
 import uniffi.imas_core.imageTemplateJson
 import java.net.HttpURLConnection
 import java.net.URL
@@ -80,13 +81,15 @@ class BulkImageImporter(
         }
     }
 
-    /** ブランド画像 JSON を取得。キーは ブランド名 / 略称 / brand_id。 */
+    /** ブランド画像 JSON を取得。キーは ブランド名 / 略称 / 通称 / brand_id。 */
     suspend fun importBrandImages(urlString: String) = runImport(urlString, "ブランド") {
         val nameToId = mutableMapOf<String, String>()
         statsRepository.fetchBrands().forEach { brand ->
             register(nameToId, brand.id, brand.id)
             register(nameToId, brand.name, brand.id)
             register(nameToId, brand.shortName, brand.id)
+            // 画面に出さない通称 (「デレマス」等) のキーも当てる。規則はコア。
+            brandNicknames(brand.id).forEach { register(nameToId, it, brand.id) }
         }
         Resolution(nameToId) { id, bytes ->
             val bitmap = store.decodeBitmap(bytes) ?: return@Resolution false

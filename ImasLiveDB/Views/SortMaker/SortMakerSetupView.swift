@@ -302,7 +302,7 @@ struct SortMakerSetupView: View {
         playing = session
     }
 
-    /// 結果と共有文に出す範囲の説明。「シャニマス・ソロ曲 28曲」
+    /// 結果と共有文に出す範囲の説明。「シャイニーカラーズ・ソロ曲 28曲」
     private var scopeLabel: String {
         var parts: [String] = []
         let names = brands.filter { scope.brandIds.contains($0.id) }.map(\.shortName)

@@ -552,6 +552,8 @@ declare_and_call_checksums! {
     uniffi_imas_core_checksum_func_share_poll_votes_payload,
     uniffi_imas_core_checksum_func_poll_competition_ranks,
     uniffi_imas_core_checksum_func_poll_result_card,
+    uniffi_imas_core_checksum_func_brand_stamp_text,
+    uniffi_imas_core_checksum_func_brand_nicknames,
     uniffi_imas_core_checksum_func_poll_rating_after_tap,
     uniffi_imas_core_checksum_func_poll_rating_body_json,
     uniffi_imas_core_checksum_func_poll_rating_texts,

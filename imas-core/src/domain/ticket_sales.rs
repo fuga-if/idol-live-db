@@ -1459,7 +1459,7 @@ mod tests {
             brands: vec![Brand {
                 id: "cg".into(),
                 name: "シンデレラガールズ".into(),
-                short_name: "デレマス".into(),
+                short_name: "シンデレラ".into(),
                 color: Some("#ff69b4".into()),
                 sort_order: 0,
                 icon_url: None,

@@ -109,10 +109,10 @@ INSERT INTO "anniversaries" VALUES('ann_765as_20120617_anime_episode','765as','�
 CREATE TABLE brands (id TEXT PRIMARY KEY NOT NULL, name TEXT NOT NULL, short_name TEXT NOT NULL, color TEXT, sort_order INTEGER NOT NULL);
 INSERT INTO "brands" VALUES('765as','THE IDOLM@STER','765AS','#f34f6d',1);
 INSERT INTO "brands" VALUES('876','THE IDOLM@STER Dearly Stars','876','#656a75',3);
-INSERT INTO "brands" VALUES('cg','THE IDOLM@STER CINDERELLA GIRLS','デレマス','#2681c8',4);
+INSERT INTO "brands" VALUES('cg','THE IDOLM@STER CINDERELLA GIRLS','シンデレラ','#2681c8',4);
 INSERT INTO "brands" VALUES('ml','THE IDOLM@STER MILLION LIVE!','ミリオン','#ffc30b',5);
 INSERT INTO "brands" VALUES('sidem','THE IDOLM@STER SideM','SideM','#0fbe94',6);
-INSERT INTO "brands" VALUES('sc','THE IDOLM@STER SHINY COLORS','シャニマス','#8dbbff',7);
+INSERT INTO "brands" VALUES('sc','THE IDOLM@STER SHINY COLORS','シャイニーカラーズ','#8dbbff',7);
 INSERT INTO "brands" VALUES('gakuen','学園アイドルマスター','学マス','#f39800',8);
 INSERT INTO "brands" VALUES('other','その他','Other','#8E8E93',99);
 INSERT INTO "brands" VALUES('961','961 Production','961','#520000',2);
@@ -3378,7 +3378,7 @@ INSERT INTO "idols" VALUES('gakuen_氷渡香名江','gakuen','氷渡香名江','
 INSERT INTO "idols" VALUES('765as_天海春香','765as','天海春香','あまみはるか','Haruka Amami','#E22B30',1001,'--04-03','O',158.0,46.0,'神奈川',17,83.0,56.0,82.0,'牡羊座','カラオケ、長電話','お菓子作り','がんばり屋で一生懸命な女の子。 ちょっぴりドジなお茶目さん！ CV: 中村繪里子。','female','right','天海','春香',NULL,'2005-07-26','princess',0,NULL,'pretty');
 CREATE TABLE meta (key TEXT PRIMARY KEY NOT NULL, value TEXT);
 INSERT INTO "meta" VALUES('schema_version','1');
-INSERT INTO "meta" VALUES('data_version','141');
+INSERT INTO "meta" VALUES('data_version','142');
 INSERT INTO "meta" VALUES('migration_v14_idol_is_external','applied');
 INSERT INTO "meta" VALUES('content_hash','2aa7a46f3715a4a1ef87214b4fffccbd4137a8edc8d49048d0e084df00c7a2ce');
 CREATE TABLE setlist_items (id TEXT PRIMARY KEY NOT NULL, show_id TEXT NOT NULL, song_id TEXT NOT NULL, position INTEGER NOT NULL, section TEXT, notes TEXT, unit_name TEXT, kind TEXT, UNIQUE(show_id, position));

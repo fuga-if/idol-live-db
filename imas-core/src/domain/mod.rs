@@ -12,6 +12,7 @@ pub mod attendance;
 pub mod auth_rules;
 pub mod backup_import_summary;
 pub mod backup_summary;
+pub mod brand_label;
 pub mod brand_role;
 pub mod brand_theme;
 pub mod calendar_queries;

@@ -229,7 +229,7 @@ private struct VenueRowsPage: View {
         .init(id: "cg", label: "シンデレラ", color: Sample.cg),
         .init(id: "ml", label: "ミリオン", color: Sample.ml),
         .init(id: "sidem", label: "SideM", color: "#0fbe94"),
-        .init(id: "sc", label: "シャニ", color: "#8dbbff"),
+        .init(id: "sc", label: "シャイニーカラーズ", color: "#8dbbff"),
         .init(id: "gakuen", label: "学マス", color: Sample.gakuen),
     ]
 
@@ -607,7 +607,7 @@ private struct ChipsPage: View {
                 ImasChipFlow {
                     ImasFilterChip(text: "すべて", isSelected: brand == "all") { brand = "all" }
                     ImasFilterChip(text: "765AS", isSelected: brand == "765as", brand: Sample.as765) { brand = "765as" }
-                    ImasFilterChip(text: "デレマス", isSelected: brand == "cg", brand: Sample.cg) { brand = "cg" }
+                    ImasFilterChip(text: "シンデレラ", isSelected: brand == "cg", brand: Sample.cg) { brand = "cg" }
                     ImasFilterChip(text: "ミリオン", isSelected: brand == "ml", brand: Sample.ml) { brand = "ml" }
                     ImasFilterChip(text: "学マス", isSelected: brand == "gakuen", brand: Sample.gakuen) { brand = "gakuen" }
                 }
@@ -669,7 +669,7 @@ private struct ChipsPage: View {
             }
             ImasSection("1 段で横スクロール (続きは端を透かす: fades)", style: .small) {
                 ImasChipRow(fades: true) {
-                    ForEach(["すべて", "765AS", "シンデレラ", "ミリオン", "SideM", "シャニ", "学マス", "ALSTREAM", "シャッフル"], id: \.self) { text in
+                    ForEach(["すべて", "765AS", "シンデレラ", "ミリオン", "SideM", "シャイニーカラーズ", "学マス", "ALSTREAM", "シャッフル"], id: \.self) { text in
                         ImasFilterChip(text: text, isSelected: text == "すべて") {}
                     }
                 }

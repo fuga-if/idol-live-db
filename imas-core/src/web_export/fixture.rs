@@ -1630,7 +1630,7 @@ fn venue_list_page(path: &str, title: &str, prefecture: Option<&str>) -> VenueLi
 
 fn brand_list_item(reference: &Ref) -> BrandListItem {
     BrandListItem {
-        glyph: super::emit::glyph::brand_glyph(reference.sub.as_deref().unwrap_or(&reference.name)),
+        glyph: super::emit::glyph::brand_glyph(&reference.id, reference.sub.as_deref().unwrap_or(&reference.name)),
         reference: reference.clone(),
         short_name: reference.sub.clone(),
         preview_display: "ライブ 210 ・ 楽曲 600 ・ アイドル 52 ・ ユニット 300".to_string(),

@@ -222,7 +222,7 @@ pub struct PDeskRequest {
 #[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
 pub struct PDeskBrandOption {
     pub id: String,
-    /// 短い名前 (「シャニマス」)。
+    /// 短い名前 (「シャイニーカラーズ」)。
     pub label: String,
     pub color: Option<String>,
 }
@@ -1235,8 +1235,8 @@ mod tests {
         fn brand(&self, id: &str) -> Option<DeskBrand> {
             let (name, color) = match id {
                 "sidem" => ("SideM", "#0fbe94"),
-                "sc" => ("シャニマス", "#8dbbff"),
-                "cg" => ("デレマス", "#2681c8"),
+                "sc" => ("シャイニーカラーズ", "#8dbbff"),
+                "cg" => ("シンデレラ", "#2681c8"),
                 _ => return None,
             };
             Some(DeskBrand { short_name: name.into(), color: Some(color.into()) })
@@ -1424,9 +1424,9 @@ mod tests {
     #[test]
     fn default_brands_follow_the_brand_role_setting() {
         let opts = vec![
-            PDeskBrandOption { id: "sc".into(), label: "シャニマス".into(), color: None },
+            PDeskBrandOption { id: "sc".into(), label: "シャイニーカラーズ".into(), color: None },
             PDeskBrandOption { id: "ml".into(), label: "ミリオン".into(), color: None },
-            PDeskBrandOption { id: "cg".into(), label: "デレマス".into(), color: None },
+            PDeskBrandOption { id: "cg".into(), label: "シンデレラ".into(), color: None },
         ];
         assert_eq!(default_brand_ids(r#"{"main":["sc"],"oshi":["ml"]}"#, &opts), vec!["sc".to_string(), "ml".to_string()]);
         assert!(default_brand_ids("", &opts).is_empty());
@@ -1465,9 +1465,9 @@ mod tests {
         assert_eq!(
             rows,
             vec![
-                ("デレラジ".into(), "公式スケジュール · デレマス · 今日 21:00〜".into(), Some("ラジオ".into())),
+                ("デレラジ".into(), "公式スケジュール · シンデレラ · 今日 21:00〜".into(), Some("ラジオ".into())),
                 // 同じ時刻に始まるものは id の順 (並びが毎回変わらないように)。
-                ("コラボ".into(), "公式スケジュール · シャニマス · 12/6〜12/31".into(), Some("コラボ・キャンペーン".into())),
+                ("コラボ".into(), "公式スケジュール · シャイニーカラーズ · 12/6〜12/31".into(), Some("コラボ・キャンペーン".into())),
                 ("1コマ更新".into(), "公式スケジュール · SideM · 明日".into(), Some("ゲーム".into())),
             ]
         );
