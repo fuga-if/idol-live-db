@@ -224,9 +224,9 @@ class PollsViewModelTest {
         val transport = FakeWorkerTransport { request ->
             when {
                 request.url.contains("/polls/counts") -> WorkerResponse(200, COUNTS)
-                request.url.contains("category=season") -> WorkerResponse(
+                request.url.contains("category=mood") -> WorkerResponse(
                     200,
-                    """[{"id":"s1","title":"夏","target_type":"song","status":"active","ends_at":$FAR,"category":"season"}]"""
+                    """[{"id":"s1","title":"夏","target_type":"song","status":"active","ends_at":$FAR,"category":"mood"}]"""
                 )
                 else -> WorkerResponse(200, POLLS)
             }
@@ -238,18 +238,18 @@ class PollsViewModelTest {
         assertEquals("すべて", viewModel.uiState.value.filterLabel)
         assertEquals(2, viewModel.uiState.value.categoryGroups.size)
 
-        viewModel.setCategoryFilter("season")
+        viewModel.setCategoryFilter("mood")
         idleUntil { viewModel.uiState.value.cards.map { it.poll.id } == listOf("s1") }
-        assertTrue(transport.listRequests().last().url.contains("category=season"))
-        assertEquals("season", viewModel.uiState.value.cards.single().poll.category)
-        assertEquals("季節・時間", viewModel.uiState.value.cards.single().poll.categoryOption?.label)
-        assertEquals("季節・時間", viewModel.uiState.value.filterLabel)
+        assertTrue(transport.listRequests().last().url.contains("category=mood"))
+        assertEquals("mood", viewModel.uiState.value.cards.single().poll.category)
+        assertEquals("聴きたい場面", viewModel.uiState.value.cards.single().poll.categoryOption?.label)
+        assertEquals("聴きたい場面", viewModel.uiState.value.filterLabel)
         // 絞っているときの件数は読んだ件数 (件数の口は絞りを知らない)。
         assertEquals(1, viewModel.uiState.value.totalCount)
 
         // 曲系どうし (曲→披露) なら選んだまま。
         viewModel.setKindFilter(uniffi.imas_core.PollCardTarget.PERFORMANCE)
-        assertEquals("season", viewModel.uiState.value.categoryFilter)
+        assertEquals("mood", viewModel.uiState.value.categoryFilter)
         assertEquals(1, viewModel.uiState.value.categoryGroups.size)
 
         // アイドル系に変えたら外して読み直す。
