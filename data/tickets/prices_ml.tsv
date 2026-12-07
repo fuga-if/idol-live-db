@@ -115,3 +115,11 @@ sh_L0705	stream	視聴チケット (アーカイブ付き)	2000	0	無料配信�
 sh_L0741	stream	視聴チケット (アーカイブ付き)	2000	0	無料配信パートに続く有料イベントパート(MIRAIKEN studioからの配信のみ、現地入場なし)	https://idolmaster-official.jp/news/01_3438.html
 sh_L0754	stream	視聴チケット (アーカイブ付き)	2000	0	無料配信パートに続く有料イベントパート(MIRAIKEN studioからの配信のみ、現地入場なし)	https://idolmaster-official.jp/news/01_4043.html
 sh_L0790B	stream	視聴チケット (アーカイブ付き)	2000	0	無料配信パートに続く有料イベントパート(MIRAIKEN studioからの配信のみ、現地入場なし)	https://idolmaster-official.jp/news/01_4754.html
+sh_アイドルマスター_ミリオンライブ_シアターデイズ_10周年記念ライブ_1	live	SPラウンジ席	70000	0	SPラウンジ専用来場者特典付き	https://idolmaster-official.jp/live_event/million_theater10th/ticket/
+sh_アイドルマスター_ミリオンライブ_シアターデイズ_10周年記念ライブ_1	live	バルコニー席	17000	0		https://idolmaster-official.jp/live_event/million_theater10th/ticket/
+sh_アイドルマスター_ミリオンライブ_シアターデイズ_10周年記念ライブ_1	live	全席指定席	14000	0		https://idolmaster-official.jp/live_event/million_theater10th/ticket/
+sh_アイドルマスター_ミリオンライブ_シアターデイズ_10周年記念ライブ_1	live	着席指定席	14000	0	スタンディング不可	https://idolmaster-official.jp/live_event/million_theater10th/ticket/
+sh_アイドルマスター_ミリオンライブ_シアターデイズ_10周年記念ライブ_2	live	SPラウンジ席	70000	0	SPラウンジ専用来場者特典付き	https://idolmaster-official.jp/live_event/million_theater10th/ticket/
+sh_アイドルマスター_ミリオンライブ_シアターデイズ_10周年記念ライブ_2	live	バルコニー席	17000	0		https://idolmaster-official.jp/live_event/million_theater10th/ticket/
+sh_アイドルマスター_ミリオンライブ_シアターデイズ_10周年記念ライブ_2	live	全席指定席	14000	0		https://idolmaster-official.jp/live_event/million_theater10th/ticket/
+sh_アイドルマスター_ミリオンライブ_シアターデイズ_10周年記念ライブ_2	live	着席指定席	14000	0	スタンディング不可	https://idolmaster-official.jp/live_event/million_theater10th/ticket/
