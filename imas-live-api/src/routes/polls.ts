@@ -8,7 +8,7 @@
 
 import { getAuthUser } from "../auth";
 import { checkRateLimit, peekRateLimit, VOTE_LIMIT } from "../rate_limit";
-import { upsertUser, checkIsAdmin } from "../users";
+import { upsertUser, checkIsAdmin, isAllowlistedAdmin } from "../users";
 import {
   parsePositiveInt, parseScopeIds, validateOpaqueKey, validateScopeIdsAgainstTable,
 } from "../validation";
@@ -385,12 +385,25 @@ export async function handlePolls(ctx: RouteContext): Promise<Response | null> {
         resultEntries = [...resultEntries, ...placeholders];
       }
 
+      // 自分の票数・bad (通報)・good。運営には good / bad の件数も (数は表に出さない。運営の確認用)。
       const myVoteRow = await env.DB.prepare(
         `SELECT (SELECT COUNT(*) FROM poll_votes WHERE poll_id = ?1 AND user_id = ?2) AS c,
-                EXISTS (SELECT 1 FROM poll_reports WHERE poll_id = ?1 AND reporter_id = ?2) AS reported`
+                EXISTS (SELECT 1 FROM poll_reports WHERE poll_id = ?1 AND reporter_id = ?2) AS reported,
+                EXISTS (SELECT 1 FROM poll_goods WHERE poll_id = ?1 AND user_id = ?2) AS good,
+                (SELECT is_admin FROM users WHERE id = ?2) AS is_admin`
       )
         .bind(pollId, uid)
-        .first<{ c: number; reported: number }>();
+        .first<{ c: number; reported: number; good: number; is_admin: number | null }>();
+      const myRating = myVoteRow?.reported === 1 ? "bad" : myVoteRow?.good === 1 ? "good" : null;
+      const tally =
+        uid !== "" && (isAllowlistedAdmin(env, uid) || myVoteRow?.is_admin === 1)
+          ? await env.DB.prepare(
+              `SELECT (SELECT COUNT(*) FROM poll_goods WHERE poll_id = ?1) AS good_count,
+                      (SELECT COUNT(*) FROM poll_reports WHERE poll_id = ?1) AS bad_count`
+            )
+              .bind(pollId)
+              .first<{ good_count: number; bad_count: number }>()
+          : null;
 
       // 順位を伏せたお題は、締切まで票数と順位を出さない (全部 0 票・entity_id の昇順)。
       if (votesHidden) {
@@ -414,6 +427,10 @@ export async function handlePolls(ctx: RouteContext): Promise<Response | null> {
           is_own_poll: uid !== "" && poll.created_by === uid,
           // 自分が通報したお題か (通報の印を「通報済み」にする)。
           reported_by_me: myVoteRow?.reported === 1,
+          // 自分の good / bad (bad は通報と同じ)。付けていなければ null。
+          my_rating: myRating,
+          // 運営にだけ。good と bad (通報) の件数。
+          ...(tally ? { good_count: tally.good_count, bad_count: tally.bad_count } : {}),
           created_at: poll.created_at,
           ends_at: poll.ends_at,
           status: poll.status,

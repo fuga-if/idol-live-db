@@ -91,4 +91,51 @@ describe("お題の通報", () => {
     expect(del.status).toBe(200);
     expect(await row("SELECT COUNT(*) AS n FROM poll_reports WHERE reporter_id = ?", A)).toEqual({ n: 0 });
   });
+
+  describe("good / bad", () => {
+    const rate = async (uid: string, rating: string | null) =>
+      callJson("PUT", `/polls/${P}/rating`, { headers: await bearer(uid), body: { rating } });
+    const mine = async (uid: string) => (await callJson("GET", `/polls/${P}?kinds=v2`, { headers: await bearer(uid) })).body.poll;
+
+    it("未ログイン・自分のお題・変な値は断る", async () => {
+      expect((await callJson("PUT", `/polls/${P}/rating`, { body: { rating: "good" } })).status).toBe(401);
+      expect((await rate(OWNER, "bad")).status).toBe(400);
+      expect((await rate(A, "meh")).status).toBe(400);
+    });
+
+    it("bad は通報と同じ数え方で 3 人で隠す。good は数に入らない", async () => {
+      await rate(D, "good");
+      expect((await rate(A, "bad")).body).toEqual({ rating: "bad", hidden: false });
+      await rate(A, "bad");
+      await rate(B, "bad");
+      expect(await row("SELECT status, report_count FROM polls WHERE id = ?", P)).toEqual({ status: "active", report_count: 2 });
+      expect((await rate(C, "bad")).body).toEqual({ rating: "bad", hidden: true });
+      expect(await row("SELECT reason FROM poll_reports WHERE reporter_id = ?", C)).toEqual({ reason: "bad" });
+      // 隠れたら付けられない
+      expect((await rate(D, "bad")).status).toBe(404);
+    });
+
+    it("自分の good / bad が詳細に出て、付け替え・外しができる。数は運営だけ", async () => {
+      expect((await mine(A)).my_rating).toBeNull();
+      await rate(A, "good");
+      expect(await mine(A)).toMatchObject({ my_rating: "good", reported_by_me: false });
+      expect((await mine(A)).good_count).toBeUndefined();
+      await rate(A, "bad");
+      expect(await mine(A)).toMatchObject({ my_rating: "bad", reported_by_me: true });
+      expect(await row("SELECT COUNT(*) AS n FROM poll_goods WHERE user_id = ?", A)).toEqual({ n: 0 });
+      await rate(B, "good");
+      expect(await mine(ADMIN)).toMatchObject({ good_count: 1, bad_count: 1 });
+      await rate(A, null);
+      expect((await mine(A)).my_rating).toBeNull();
+      expect(await row("SELECT report_count FROM polls WHERE id = ?", P)).toEqual({ report_count: 0 });
+      const list = await callJson("GET", fresh("/polls?status=active&kinds=v2"), { headers: await bearer(A) });
+      expect(list.body.find((p: any) => p.id === P)).toMatchObject({ reported_by_me: false });
+    });
+
+    it("退会すると good も消す", async () => {
+      await rate(A, "good");
+      expect((await callJson("DELETE", "/users/me", { headers: await bearer(A) })).status).toBe(200);
+      expect(await row("SELECT COUNT(*) AS n FROM poll_goods WHERE user_id = ?", A)).toEqual({ n: 0 });
+    });
+  });
 });
