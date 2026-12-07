@@ -56,15 +56,8 @@ struct SongGuessView: View {
     var body: some View {
         QuizStageScaffold(title: "曲当て", header: header, onClose: { dismiss() }, trailing: {
             if result != nil, let game {
-                ShareLink(item: songGuessShareText(mode: mode.core, rows: rows, solved: solved)) {
-                    Image(systemName: "square.and.arrow.up")
-                        .font(.system(size: 15, weight: .bold))
-                        .foregroundStyle(QS.ink)
-                        .frame(width: 40, height: 40)
-                        .background(QS.raised, in: Circle())
-                }
-                .accessibilityLabel("結果をシェア")
-                .id(game.answerSongId)
+                ImasStageShareButton(text: songGuessShareText(mode: mode.core, rows: rows, solved: solved))
+                    .id(game.answerSongId)
             }
         }) {
             content
@@ -105,152 +98,54 @@ struct SongGuessView: View {
 
     @ViewBuilder
     private func playView(_ game: SongGuessGame) -> some View {
-        progress
-        SongGuessNotesCard(notes: notes, remaining: remaining)
-        SongGuessBoard(rows: rows, opening: game.opening, openId: $openRowId)
-        giveUpButton.padding(.top, 4)
+        ImasStageTurnMeter(used: rows.count, total: maxGuesses,
+                           secondsLeft: timeLimit == nil ? nil : secondsLeft, timeLimit: timeLimit)
+        ImasStageGuessMemo(notes: notes, remaining: remaining)
+        ImasStageGuessBoard(rows: rows, opening: game.opening, openId: $openRowId)
+        // 降参は押し間違えないよう長押しにする。
+        ImasStageHoldButton(title: "長押しで降参", systemImage: "flag", accessibilityTitle: "降参する") {
+            AppAnalytics.tap("song_guess.give_up")
+            finish()
+        }
     }
 
     /// 画面の下の入力欄 + 候補。
     private var inputDock: some View {
-        VStack(spacing: 8) {
+        ImasStageDock {
             if !candidates.isEmpty && isFieldFocused {
-                candidateList
+                ImasStageCandidateList(items: candidates.map {
+                    ImasStageCandidate(id: $0.songId, title: $0.title, detail: $0.detail,
+                                       artworkURL: $0.artworkUrl.flatMap { URL(string: $0) })
+                }) { pick($0.id) }
             }
-            answerField
-        }
-        .padding(.horizontal, 16).padding(.top, 10).padding(.bottom, 8)
-        .background(QS.bg)
-        .overlay(alignment: .top) { Rectangle().fill(QS.rowLine).frame(height: 1) }
-    }
-
-    /// 残り回数 (ペンライト) と持ち時間。
-    @ViewBuilder
-    private var progress: some View {
-        VStack(spacing: 10) {
-            if let maxGuesses {
-                QuizPenlightRow(slots: (0..<maxGuesses).map { i -> QuizPenlight in
-                    if i < rows.count { return .miss }
-                    return i == rows.count ? .now : .next
-                })
-                HStack {
-                    Text("あと \(max(0, maxGuesses - rows.count)) 回")
-                    Spacer()
-                    if let timeLimit { timeText(timeLimit) }
-                }
-                .font(QS.text(12, weight: .bold)).foregroundStyle(QS.dim)
-            } else {
-                HStack {
-                    Text(rows.isEmpty ? "回数の上限はありません" : "\(rows.count) 曲答えました")
-                    Spacer()
-                }
-                .font(QS.text(12, weight: .bold)).foregroundStyle(QS.dim)
+            ImasStageSearchField(text: $query, prompt: "曲名を入力 (ひらがなでも)", isFocused: $isFieldFocused,
+                                 isBusy: isJudging) {
+                if let first = candidates.first { pick(first.songId) }
             }
-            if let timeLimit {
-                ImasStageProgressBar(fraction: Double(secondsLeft) / Double(timeLimit), isUrgent: secondsLeft <= 10)
-            }
+            .task(id: query) { await search() }
         }
-        .accessibilityElement(children: .combine)
-    }
-
-    private func timeText(_ limit: Int) -> some View {
-        HStack(spacing: 4) {
-            Image(systemName: "timer")
-            Text("\(secondsLeft)").font(QS.num(15)).contentTransition(.numericText())
-            Text("秒")
-        }
-        .foregroundStyle(secondsLeft <= 10 ? QS.stamp : QS.dim)
-    }
-
-    private var answerField: some View {
-        HStack(spacing: 10) {
-            Image(systemName: "magnifyingglass").font(.system(size: 16, weight: .bold)).foregroundStyle(QS.dim)
-            TextField("", text: $query, prompt: Text("曲名を入力 (ひらがなでも)").foregroundColor(QS.faint))
-                .font(QS.text(17, weight: .bold))
-                .foregroundStyle(QS.ink)
-                .focused($isFieldFocused)
-                .submitLabel(.done)
-                .autocorrectionDisabled()
-                .textInputAutocapitalization(.never)
-                .onSubmit { if let first = candidates.first { pick(first.songId) } }
-            if !query.isEmpty {
-                Button {
-                    query = ""
-                } label: {
-                    Image(systemName: "xmark.circle.fill").foregroundStyle(QS.faint)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("入力を消す")
-            }
-            if isJudging { ProgressView().tint(QS.dim) }
-        }
-        .padding(.horizontal, 14)
-        .frame(minHeight: 52)
-        .background(QS.raised, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
-            .strokeBorder(isFieldFocused ? QS.ink : QS.line, lineWidth: isFieldFocused ? 2 : 1))
-        .task(id: query) { await search() }
-    }
-
-    private var candidateList: some View {
-        VStack(spacing: 0) {
-            ForEach(Array(candidates.prefix(5).enumerated()), id: \.element.songId) { i, c in
-                Button { pick(c.songId) } label: {
-                    HStack(spacing: 12) {
-                        ImasArtwork(title: c.title, size: 40, imageURL: c.artworkUrl.flatMap { URL(string: $0) })
-                        VStack(alignment: .leading, spacing: 1) {
-                            Text(c.title).font(QS.text(15, weight: .bold)).foregroundStyle(QS.ink).lineLimit(1)
-                            Text(c.detail).font(QS.text(11)).foregroundStyle(QS.dim).lineLimit(1)
-                        }
-                        Spacer(minLength: 0)
-                    }
-                    .padding(.horizontal, 12)
-                    .frame(minHeight: 54)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.imasPress)
-                .overlay(alignment: .top) {
-                    if i > 0 { Rectangle().fill(QS.rowLine).frame(height: 1) }
-                }
-            }
-        }
-        .background(QS.panel, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .transition(.opacity)
-    }
-
-    /// 降参は押し間違えないよう長押しにする。
-    private var giveUpButton: some View {
-        HStack(spacing: 8) {
-            Image(systemName: "flag")
-            Text("長押しで降参")
-        }
-        .font(QS.text(14, weight: .bold))
-        .foregroundStyle(QS.dim)
-        .frame(maxWidth: .infinity, minHeight: 50)
-        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(QS.line, lineWidth: 1))
-        .contentShape(Rectangle())
-        .onLongPressGesture(minimumDuration: 0.7) {
-            AppAnalytics.tap("song_guess.give_up")
-            UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
-            finish()
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("降参する")
-        .accessibilityAddTraits(.isButton)
-        .accessibilityAction { finish() }
     }
 
     // MARK: - 結果
 
     @ViewBuilder
     private func resultView(_ game: SongGuessGame, _ result: QuizSessionResult) -> some View {
-        answerTicket(game)
-        HStack(spacing: 10) {
+        ImasStageRevealTicket(
+            caption: solved ? "\(rows.count) 曲目で正解" : "正解は…", captionHighlighted: solved,
+            title: game.answerTitle, detail: game.answerDetail,
+            artworkURL: game.answerArtworkUrl.flatMap { URL(string: $0) },
+            previewURL: answerPreviewURL, isPreviewing: isPreviewing,
+            onPreview: answerPreviewURL == nil ? nil : { togglePreview() },
+            appeared: appeared,
+            actionTitle: answerSong == nil ? nil : "曲の詳細を見る",
+            onAction: answerSong.map { song in {
+                AppAnalytics.tap("song_guess.answer_detail")
+                detail = .song(song)
+            } }
+        )
+        HStack(spacing: DS.sp3) {
             ImasStageStatTile(label: "獲得") {
-                HStack(alignment: .lastTextBaseline, spacing: 4) {
-                    Text("\(result.points)").font(QS.num(36))
-                    Text("/ \(result.maxPoints) pt").font(QS.text(12, weight: .bold)).foregroundStyle(QS.dim)
-                }
+                ImasStageStatValue(number: "\(result.points)", unit: "/ \(result.maxPoints) pt")
             } trailing: {
                 if isNewBest {
                     ImasStageBadgeStamp(title: "自己ベスト", detail: previousBest.map { "\($0) → \(result.points)" },
@@ -258,14 +153,15 @@ struct SongGuessView: View {
                 }
             }
             ImasStageStatTile(label: "回答") {
-                HStack(alignment: .lastTextBaseline, spacing: 4) {
-                    Text("\(rows.count)").font(QS.num(36))
-                    Text("曲").font(QS.text(12, weight: .bold)).foregroundStyle(QS.dim)
-                }
+                ImasStageStatValue(number: "\(rows.count)", unit: "曲")
             } trailing: { EmptyView() }
         }
-        if !rows.isEmpty { review }
-        HStack(spacing: 10) {
+        if !rows.isEmpty {
+            // 回答の振り返り (遊んでいたときと同じ盤面。行をタップすると内訳が開く)。
+            ImasStageCaption(text: "回答の盤面")
+            ImasStageGuessBoard(rows: rows, opening: game.opening, openId: $openRowId)
+        }
+        HStack(spacing: DS.sp3) {
             QuizStageSecondaryButton(title: "一覧へ") { dismiss() }
             QuizStagePrimaryButton(title: "新しい問題", systemImage: "arrow.counterclockwise") {
                 AppAnalytics.tap("song_guess.replay")
@@ -273,65 +169,10 @@ struct SongGuessView: View {
             }
             .layoutPriority(1)
         }
-        .padding(.top, 4)
         ImasStageInfoRow(systemImage: "safari", title: "着想元: \(SongGuessCredit.title)",
                          detail: "\(SongGuessCredit.author)のクイズを参考に作りました", showsChevron: true) {
             AppAnalytics.tap("song_guess.credit")
             openURL(SongGuessCredit.url)
-        }
-        .padding(.top, 4)
-    }
-
-    private func answerTicket(_ game: SongGuessGame) -> some View {
-        QuizTicket {
-            VStack(alignment: .leading, spacing: 12) {
-                Text(solved ? "\(rows.count) 曲目で正解" : "正解は…")
-                    .font(QS.mono(12)).tracking(1.2).foregroundStyle(solved ? QS.stamp : QS.paperSub)
-                HStack(spacing: 14) {
-                    ImasArtwork(title: game.answerTitle, size: 84,
-                                imageURL: game.answerArtworkUrl.flatMap { URL(string: $0) },
-                                previewURL: answerPreviewURL, isPreviewing: isPreviewing,
-                                onPreview: answerPreviewURL == nil ? nil : { togglePreview() })
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(game.answerTitle).font(QS.text(22, weight: .black))
-                            .lineLimit(3).minimumScaleFactor(0.7)
-                            .fixedSize(horizontal: false, vertical: true)
-                        if !game.answerDetail.isEmpty {
-                            Text(game.answerDetail).font(QS.text(12, weight: .bold)).foregroundStyle(QS.paperSub).lineLimit(2)
-                        }
-                    }
-                    Spacer(minLength: 0)
-                }
-                .scaleEffect(appeared ? 1 : 0.94)
-                .opacity(appeared ? 1 : 0)
-            }
-            .padding(.horizontal, 18).padding(.top, 16).padding(.bottom, 14)
-            if let answerSong {
-                QuizTicketNotch()
-                Button {
-                    AppAnalytics.tap("song_guess.answer_detail")
-                    detail = .song(answerSong)
-                } label: {
-                    HStack {
-                        Text("曲の詳細を見る").font(QS.text(15, weight: .bold))
-                        Spacer()
-                        Image(systemName: "chevron.right").font(.system(size: 13, weight: .bold))
-                    }
-                    .foregroundStyle(QS.paperInk)
-                    .padding(.horizontal, 18)
-                    .frame(minHeight: 48)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.imasPress)
-            }
-        }
-    }
-
-    /// 回答の振り返り (遊んでいたときと同じ盤面。行をタップすると内訳が開く)。
-    private var review: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("回答の盤面").font(QS.text(12, weight: .bold)).foregroundStyle(QS.dim)
-            SongGuessBoard(rows: rows, opening: game?.opening, openId: $openRowId)
         }
     }
 

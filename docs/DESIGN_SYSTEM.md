@@ -796,6 +796,12 @@ ImasSection("ライブ歌唱曲", count: "42曲", action: .seeAll { ... }, foote
 | `ImasStagePanel` | `QS.panel` の面に中身を乗せる汎用カード (音声判定の状態表示など) |
 | `ImasStageWordmark` | ink 塗りの角丸四角に文字 1〜2 字 (ハブの QUIZ STAGE チケットの「@」) |
 | `ImasStagePreviewCard` | `QS.bg` の色でカードの形に切り抜く。明るい一覧の中に埋め込むステージのプレビュー (ハブの QUIZ STAGE チケットの外枠)。これと `ImasStageWordmark` だけは地が紙面の中に置く前提 |
+| `ImasStageGuessBoard` / `ImasStageGuessMemo` / `ImasStageGuessMark` | 曲名で答える推理ゲーム (曲当て) の電光掲示板の盤面 (1 回答 = 1 行・5 マスがめくれて点く・タップで内訳) と推理メモの札 (分かったこと + 残りの候補数)。判定は形でも分ける (塗り / 斜線 / 暗い / 点線) |
+| `ImasStageTurnMeter` | 残り回数のペンライト + 「あと N 回」+ 持ち時間の線 (上限なしにも対応) |
+| `ImasStageSearchField` / `ImasStageCandidateList` / `ImasStageDock` | ステージの検索欄・その上に出す候補・画面の下に固定する器 (入力は指の届く下に置く) |
+| `ImasStageHoldButton` | 長押しで実行する枠だけのボタン (降参など押し間違えたくない操作) |
+| `ImasStageRevealTicket` | 答えを明かすチケット (ジャケ・題・補足・試聴・切り取り線の下の操作行) |
+| `ImasStageStatValue` / `ImasStageCaption` / `ImasStageShareButton` | `ImasStageStatTile` の「大きな数字 + 単位」・ステージの小見出し・文だけを共有する丸ボタン (iOS) |
 
 ### 12.2 表彰台・対戦の結果 (地は紙面のまま)
 ソートメーカー・ティアー表の「結果」画面は遊ぶ画面と違って暗いステージにしない (結果は記録として見返すもの)。

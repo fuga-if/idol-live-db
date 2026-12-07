@@ -73,6 +73,18 @@ import com.fugaif.imaslivedb.player.AudioPreviewManager
 import com.fugaif.imaslivedb.ui.components.ArtworkImage
 import com.fugaif.imaslivedb.ui.components.rememberSongRowPlay
 import com.fugaif.imaslivedb.ui.designsystem.ImasArtwork
+import com.fugaif.imaslivedb.ui.designsystem.ImasStageCandidate
+import com.fugaif.imaslivedb.ui.designsystem.ImasStageCandidateList
+import com.fugaif.imaslivedb.ui.designsystem.ImasStageCaption
+import com.fugaif.imaslivedb.ui.designsystem.ImasStageDock
+import com.fugaif.imaslivedb.ui.designsystem.ImasStageGuessBoard
+import com.fugaif.imaslivedb.ui.designsystem.ImasStageGuessMemo
+import com.fugaif.imaslivedb.ui.designsystem.ImasStageHoldButton
+import com.fugaif.imaslivedb.ui.designsystem.ImasStageRevealTicket
+import com.fugaif.imaslivedb.ui.designsystem.ImasStageSearchField
+import com.fugaif.imaslivedb.ui.designsystem.ImasStageStatValue
+import com.fugaif.imaslivedb.ui.designsystem.ImasStageTurnMeter
+import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.designsystem.ImasEmptyState
 import com.fugaif.imaslivedb.ui.designsystem.ImasInlineLoading
 import com.fugaif.imaslivedb.ui.designsystem.ImasStageBadgeStamp
@@ -341,44 +353,14 @@ private fun SongGuessPlay(game: SongGuessGame, state: SongGuessUiState, viewMode
         }
     }
 
-    // 残り回数 (ペンライト) と持ち時間。
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        val maxGuesses = viewModel.maxGuesses
-        if (maxGuesses != null) {
-            QuizPenlightRow(
-                slots = (0 until maxGuesses).map { i ->
-                    when {
-                        i < state.rows.size -> QuizPenlight.Miss
-                        i == state.rows.size -> QuizPenlight.Now
-                        else -> QuizPenlight.Next
-                    }
-                }
-            )
-        }
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-            Text(
-                when {
-                    maxGuesses != null -> "あと ${maxOf(0, maxGuesses - state.rows.size)} 回"
-                    state.rows.isEmpty() -> "回数の上限はありません"
-                    else -> "${state.rows.size} 曲答えました"
-                },
-                style = QS.text(12, FontWeight.Bold), color = QS.dim, modifier = Modifier.weight(1f)
-            )
-            if (viewModel.timeLimit != null) {
-                val urgent = state.secondsLeft <= 10
-                Icon(Icons.Filled.Timer, null, tint = if (urgent) QS.stamp else QS.dim, modifier = Modifier.size(14.dp))
-                Text(" ${state.secondsLeft}", style = QS.num(15), color = if (urgent) QS.stamp else QS.dim)
-                Text("秒", style = QS.text(12, FontWeight.Bold), color = if (urgent) QS.stamp else QS.dim)
-            }
-        }
-        viewModel.timeLimit?.let { limit ->
-            ImasStageProgressBar(fraction = state.secondsLeft.toDouble() / limit, isUrgent = state.secondsLeft <= 10)
-        }
-    }
-
-    SongGuessNotesCard(state.notes, state.remaining)
-    SongGuessBoard(rows = state.rows, opening = game.opening)
-    GiveUpButton { viewModel.finish() }
+    ImasStageTurnMeter(
+        used = state.rows.size, total = viewModel.maxGuesses,
+        secondsLeft = viewModel.timeLimit?.let { state.secondsLeft }, timeLimit = viewModel.timeLimit
+    )
+    ImasStageGuessMemo(state.notes, state.remaining)
+    ImasStageGuessBoard(rows = state.rows, opening = game.opening)
+    // 降参は押し間違えないよう長押しにする。
+    ImasStageHoldButton("長押しで降参", Icons.Filled.Flag, accessibilityTitle = "降参する") { viewModel.finish() }
 }
 
 /** 画面の下の入力欄 + 候補 (指の届く位置。候補は欄の上に出す)。 */
@@ -386,109 +368,24 @@ private fun SongGuessPlay(game: SongGuessGame, state: SongGuessUiState, viewMode
 private fun SongGuessInputDock(state: SongGuessUiState, viewModel: SongGuessViewModel) {
     var focused by remember { mutableStateOf(false) }
     val focusManager = LocalFocusManager.current
-    Column(
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(QS.bg)
-            .drawBehind { drawLine(QS.rowLine, Offset(0f, 0f), Offset(size.width, 0f), 1.dp.toPx()) }
-            .navigationBarsPadding()
-            .padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 8.dp)
-    ) {
-    AnimatedVisibility(visible = state.candidates.isNotEmpty() && focused, enter = fadeIn(), exit = fadeOut()) {
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(QS.panel)) {
-            state.candidates.take(5).forEachIndexed { i, c ->
-                if (i > 0) Box(Modifier.fillMaxWidth().padding(0.dp).background(QS.rowLine).heightIn(min = 1.dp, max = 1.dp))
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 54.dp)
-                        .quizPress {
-                            focusManager.clearFocus()
-                            viewModel.pick(c.songId)
-                        }
-                        .padding(horizontal = 12.dp)
-                ) {
-                    ImasArtwork(title = c.title, size = 40.dp, imageUrl = c.artworkUrl)
-                    Column(Modifier.weight(1f)) {
-                        Text(c.title, style = QS.text(15, FontWeight.Bold), color = QS.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(c.detail, style = QS.text(11), color = QS.dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-                }
+    ImasStageDock {
+        AnimatedVisibility(visible = state.candidates.isNotEmpty() && focused, enter = fadeIn(), exit = fadeOut()) {
+            ImasStageCandidateList(
+                items = state.candidates.map { ImasStageCandidate(it.songId, it.title, it.detail, it.artworkUrl) }
+            ) {
+                focusManager.clearFocus()
+                viewModel.pick(it.id)
             }
         }
-    }
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 52.dp)
-            .clip(RoundedCornerShape(14.dp))
-            .background(QS.raised)
-            .border(if (focused) 2.dp else 1.dp, if (focused) QS.ink else QS.line, RoundedCornerShape(14.dp))
-            .padding(horizontal = 14.dp)
-    ) {
-        Icon(Icons.Filled.Search, null, tint = QS.dim, modifier = Modifier.size(18.dp))
-        Box(Modifier.weight(1f)) {
-            if (state.query.isEmpty()) {
-                Text("曲名を入力 (ひらがなでも)", style = QS.text(17, FontWeight.Bold), color = QS.faint)
-            }
-            BasicTextField(
-                value = state.query,
-                onValueChange = { viewModel.setQuery(it) },
-                singleLine = true,
-                textStyle = QS.text(17, FontWeight.Bold).copy(color = QS.ink),
-                cursorBrush = SolidColor(QS.ink),
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(onDone = {
-                    state.candidates.firstOrNull()?.let { viewModel.pick(it.songId) }
-                }),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .onFocusChanged { focused = it.isFocused }
-                    .semantics { contentDescription = "曲名を入力" }
-            )
+        ImasStageSearchField(
+            text = state.query,
+            onTextChange = { viewModel.setQuery(it) },
+            prompt = "曲名を入力 (ひらがなでも)",
+            isBusy = state.isJudging,
+            onFocusChange = { focused = it }
+        ) {
+            state.candidates.firstOrNull()?.let { viewModel.pick(it.songId) }
         }
-        if (state.query.isNotEmpty()) {
-            Icon(
-                Icons.Filled.Cancel, "入力を消す", tint = QS.faint,
-                modifier = Modifier.size(20.dp).quizPress { viewModel.setQuery("") }
-            )
-        }
-        if (state.isJudging) CircularProgressIndicator(Modifier.size(18.dp), color = QS.dim, strokeWidth = 2.dp)
-    }
-
-    }
-}
-
-/** 降参は押し間違えないよう長押しにする。 */
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-private fun GiveUpButton(onGiveUp: () -> Unit) {
-    val haptics = rememberImasHaptics()
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = 8.dp)
-            .heightIn(min = 50.dp)
-            .border(1.dp, QS.line, RoundedCornerShape(16.dp))
-            .combinedClickable(
-                interactionSource = remember { MutableInteractionSource() }, indication = null,
-                onClick = {}, onLongClick = { haptics.impactHeavy(); onGiveUp() }
-            )
-            .clearAndSetSemantics {
-                contentDescription = "降参する"
-                role = Role.Button
-                onClick(label = null) { onGiveUp(); true }
-            }
-    ) {
-        Icon(Icons.Filled.Flag, null, tint = QS.dim, modifier = Modifier.size(18.dp))
-        Text("長押しで降参", style = QS.text(14, FontWeight.Bold), color = QS.dim)
     }
 }
 
@@ -508,43 +405,22 @@ private fun SongGuessResult(
     LaunchedEffect(game.answerSongId) { appeared = true }
     val play = rememberSongRowPlay(game.answerSongId, game.answerAppleMusicId, game.answerPreviewUrl)
 
-    QuizTicket {
-        Column(
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier.padding(start = 18.dp, end = 18.dp, top = 16.dp, bottom = 14.dp)
-        ) {
-            Text(
-                if (state.solved) "${state.rows.size} 曲目で正解" else "正解は…",
-                style = QS.mono(12, tracking = 1.2f), color = if (state.solved) QS.stamp else QS.paperSub
+    ImasStageRevealTicket(
+        caption = if (state.solved) "${state.rows.size} 曲目で正解" else "正解は…",
+        captionHighlighted = state.solved,
+        title = game.answerTitle,
+        detail = game.answerDetail,
+        artwork = {
+            ArtworkImage(
+                url = game.answerArtworkUrl, size = 84.dp, previewUrl = game.answerPreviewUrl,
+                songTitle = game.answerTitle, songId = game.answerSongId, play = play
             )
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                ArtworkImage(
-                    url = game.answerArtworkUrl, size = 84.dp, previewUrl = game.answerPreviewUrl,
-                    songTitle = game.answerTitle, songId = game.answerSongId, play = play
-                )
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(game.answerTitle, style = QS.text(22, FontWeight.Black), color = QS.paperInk, maxLines = 3)
-                    if (game.answerDetail.isNotEmpty()) {
-                        Text(game.answerDetail, style = QS.text(12, FontWeight.Bold), color = QS.paperSub, maxLines = 2)
-                    }
-                }
-            }
-        }
-        QuizTicketNotch()
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 48.dp)
-                .quizPress { onSongClick(game.answerSongId) }
-                .padding(horizontal = 18.dp)
-        ) {
-            Text("曲の詳細を見る", style = QS.text(15, FontWeight.Bold), color = QS.paperInk, modifier = Modifier.weight(1f))
-            Icon(Icons.Filled.ChevronRight, null, tint = QS.paperInk)
-        }
-    }
+        },
+        actionTitle = "曲の詳細を見る",
+        onAction = { onSongClick(game.answerSongId) }
+    )
 
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(DS.sp3)) {
         ImasStageStatTile(
             label = "獲得", modifier = Modifier.weight(1f),
             trailing = if (state.isNewBest) {
@@ -554,27 +430,19 @@ private fun SongGuessResult(
                     )
                 }
             } else null
-        ) {
-            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("${result.points}", style = QS.num(36), color = QS.ink)
-                Text("/ ${result.maxPoints} pt", style = QS.text(12, FontWeight.Bold), color = QS.dim)
-            }
-        }
+        ) { ImasStageStatValue("${result.points}", "/ ${result.maxPoints} pt") }
         ImasStageStatTile(label = "回答", modifier = Modifier.weight(1f)) {
-            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("${state.rows.size}", style = QS.num(36), color = QS.ink)
-                Text("曲", style = QS.text(12, FontWeight.Bold), color = QS.dim)
-            }
+            ImasStageStatValue("${state.rows.size}", "曲")
         }
     }
 
     if (state.rows.isNotEmpty()) {
         // 回答の振り返り (遊んでいたときと同じ盤面。行をタップすると内訳が開く)。
-        Text("回答の盤面", style = QS.text(12, FontWeight.Bold), color = QS.dim)
-        SongGuessBoard(rows = state.rows, opening = game.opening)
+        ImasStageCaption("回答の盤面")
+        ImasStageGuessBoard(rows = state.rows, opening = game.opening)
     }
 
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 4.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(DS.sp3)) {
         QuizStageSecondaryButton("一覧へ", modifier = Modifier.weight(1f), onClick = onClose)
         QuizStagePrimaryButton("新しい問題", modifier = Modifier.weight(1.4f), icon = Icons.Filled.Refresh, onClick = onReplay)
     }
@@ -583,8 +451,6 @@ private fun SongGuessResult(
         title = "着想元: ${SongGuessCredit.TITLE}",
         detail = "${SongGuessCredit.AUTHOR}のクイズを参考に作りました",
         showsChevron = true,
-        onClick = onCredit,
-        modifier = Modifier.padding(top = 4.dp)
+        onClick = onCredit
     )
-    Spacer(Modifier.size(0.dp))
 }
