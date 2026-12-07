@@ -23,7 +23,7 @@ pub struct PollCategoryOption {
 }
 
 const IDOL: [(&str, &str, &str, &str); 7] = [
-    ("looks", "ビジュアル", "VISUAL", "顔・髪型・服・似合う景色や季節"),
+    ("looks", "外見", "LOOKS", "顔・髪型・服・似合う景色や季節"),
     ("character", "内面", "INNER", "性格・〇〇っぽい・姉にしたい・一緒に行きたい"),
     ("talent", "パフォーマンス", "PERFORM", "歌ってほしい曲・歌声・ダンス・演技"),
     ("oshi", "思い出・きっかけ", "STORY", "はじめての担当・知ったきっかけ・衝撃を受けた"),
