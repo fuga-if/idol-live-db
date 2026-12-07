@@ -35,6 +35,8 @@ data class ImasColors(
     val surface: Color,
     /** 面の中にもう一段置く面。 */
     val surface2: Color,
+    /** 面より一段沈めた地 (読み終えた行など)。ライト・ダークとも面より暗い。 */
+    val sunk: Color,
     val fill: Color,
     val sep: Color,
     val ink: Color,
@@ -119,6 +121,7 @@ val ImasColorsDark = ImasColors(
     bg = Color(0xFF15131C),
     surface = Color(0xFF1F1C28),
     surface2 = Color(0xFF2A2633),
+    sunk = Color(0xFF15131C),
     fill = Color(0xFFF6F1E7).copy(alpha = 0.10f),   // rgba(246,241,231,0.10) = 生成りの 10%
     sep = Color(0xFF2F2A3A),
     ink = Color(0xFFF6F1E7),
@@ -157,6 +160,7 @@ val ImasColorsLight = ImasColors(
     bg = Color(0xFFF4F0E8),
     surface = Color(0xFFFFFDF8),
     surface2 = Color(0xFFF1EBDF),
+    sunk = Color(0xFFF1EBDF),
     fill = Color(0xFF1B1822).copy(alpha = 0.06f),   // rgba(27,24,34,0.06) = 墨の 6%
     sep = Color(0xFFE4DBCB),
     ink = Color(0xFF1B1822),
@@ -214,6 +218,7 @@ object DS {
     val bg: Color @Composable @ReadOnlyComposable get() = LocalImasColors.current.bg
     val surface: Color @Composable @ReadOnlyComposable get() = LocalImasColors.current.surface
     val surface2: Color @Composable @ReadOnlyComposable get() = LocalImasColors.current.surface2
+    val sunk: Color @Composable @ReadOnlyComposable get() = LocalImasColors.current.sunk
     val fill: Color @Composable @ReadOnlyComposable get() = LocalImasColors.current.fill
     val sep: Color @Composable @ReadOnlyComposable get() = LocalImasColors.current.sep
     val ink: Color @Composable @ReadOnlyComposable get() = LocalImasColors.current.ink

@@ -89,7 +89,7 @@ final class PDeskModel {
         await rebuild()
     }
 
-    /// 画面を開いた (「ここまで読んだ」の位置をこの時点の前回の時刻に決める)。
+    /// 画面を開いた (既読の区切りの位置をこの時点の前回の時刻に決める)。
     func beginVisit() {
         if seenBeforeThisVisit == nil { seenBeforeThisVisit = reads.lastSeen > 0 ? reads.lastSeen : nil }
     }

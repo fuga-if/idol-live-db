@@ -15,8 +15,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -49,12 +49,12 @@ fun ImasDeskRow(
     accentHex: String? = null,
     detail: String? = null,
     showsDivider: Boolean = false,
-    /** 未読 (行頭に小さな墨の点)。既読の行は文字を少し薄くする。 */
+    /** 未読 (行頭に小さな墨の点)。既読の行は地を一段沈め (`DS.sunk`)、文字も一段薄くする (墨→灰、灰→薄灰)。 */
     isUnread: Boolean = false,
     leading: @Composable () -> Unit
 ) {
     ImasPressableRow(modifier = modifier.fillMaxWidth(), onClick = onClick) {
-        Column(Modifier.fillMaxWidth()) {
+        Column(Modifier.fillMaxWidth().then(if (isUnread) Modifier else Modifier.background(DS.sunk))) {
             if (showsDivider) ImasRowDivider(inset = DS.Space.rowH + LEADING + 12.dp)
             Box(Modifier.fillMaxWidth()) {
             if (isUnread) {
@@ -66,23 +66,23 @@ fun ImasDeskRow(
                 verticalAlignment = Alignment.Top
             ) {
                 Box(Modifier.size(LEADING), contentAlignment = Alignment.Center) { leading() }
-                Column(Modifier.weight(1f).alpha(if (isUnread) 1f else 0.72f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         Box(
                             Modifier.width(3.dp).height(10.dp)
                                 .background(accentHex?.let { runCatching { hexToColor(it) }.getOrNull() } ?: DS.ink)
                         )
-                        ImasText(kicker, ImasTextRole.META, color = DS.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        ImasText(kicker, ImasTextRole.META, color = if (isUnread) DS.ink2 else DS.ink3, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     Text(
                         title,
                         style = ImasType.text(15.sp, FontWeight.Bold),
-                        color = DS.ink,
+                        color = if (isUnread) DS.ink else DS.ink2,
                         maxLines = 3,
                         overflow = TextOverflow.Ellipsis
                     )
                     if (!detail.isNullOrEmpty()) {
-                        ImasText(detail, ImasTextRole.ROW_SUBTITLE, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        ImasText(detail, ImasTextRole.ROW_SUBTITLE, color = if (isUnread) DS.ink2 else DS.ink3, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }
@@ -107,7 +107,7 @@ fun ImasDeskVideoRow(
 ) {
     val thumbW = 128.dp
     ImasPressableRow(modifier = modifier.fillMaxWidth(), onClick = onClick) {
-        Column(Modifier.fillMaxWidth()) {
+        Column(Modifier.fillMaxWidth().then(if (isUnread) Modifier else Modifier.background(DS.sunk))) {
             if (showsDivider) ImasRowDivider(inset = DS.Space.rowH + thumbW + 12.dp)
             Box(Modifier.fillMaxWidth()) {
                 if (isUnread) {
@@ -126,9 +126,9 @@ fun ImasDeskVideoRow(
                             .background(DS.surface2, RoundedCornerShape(DS.rXS))
                             .clip(RoundedCornerShape(DS.rXS))
                     )
-                    Column(Modifier.weight(1f).alpha(if (isUnread) 1f else 0.72f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        ImasText(kicker, ImasTextRole.META, color = DS.ink2, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                        Text(title, style = ImasType.text(15.sp, FontWeight.Bold), color = DS.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        ImasText(kicker, ImasTextRole.META, color = if (isUnread) DS.ink2 else DS.ink3, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text(title, style = ImasType.text(15.sp, FontWeight.Bold), color = if (isUnread) DS.ink else DS.ink2, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }
@@ -136,18 +136,13 @@ fun ImasDeskVideoRow(
     }
 }
 
-/** 「ここまで読んだ」の線 (前に Pデスクを見たときより古い最初の行の上)。墨の細い線と小さな字だけ。 */
+/** 既読の区切り (iOS `ImasReadMarker`)。文字は置かず、墨の細い線 1 本だけ。読み上げだけ「ここから既読」。 */
 @Composable
 fun ImasReadMarker(modifier: Modifier = Modifier) {
-    Row(
-        modifier.fillMaxWidth().padding(horizontal = DS.Space.rowH, vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        Box(Modifier.weight(1f).height(1.dp).background(DS.ink3))
-        ImasText("ここまで読んだ", ImasTextRole.META, color = DS.ink3)
-        Box(Modifier.weight(1f).height(1.dp).background(DS.ink3))
-    }
+    Box(
+        modifier.fillMaxWidth().padding(horizontal = DS.Space.rowH, vertical = 6.dp).height(1.dp).background(DS.ink3)
+            .semantics { contentDescription = "ここから既読" }
+    )
 }
 
 /** 公式ニュースの札 (墨の四角に NEWS)。 */

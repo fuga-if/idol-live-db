@@ -18,7 +18,7 @@ struct ImasDeskRow<Leading: View>: View {
     var detail: String?
     /// 上に区切り線を引くか (面の中の 2 行目から)。
     var showsDivider: Bool = false
-    /// 未読 (行頭に小さな墨の点)。既読の行は文字を少し薄くする。
+    /// 未読 (行頭に小さな墨の点)。既読の行は地を一段沈め (`DS.sunk`)、文字も一段薄くする (墨→灰、灰→薄灰)。
     var isUnread: Bool = false
     let action: () -> Void
     @ViewBuilder let leading: () -> Leading
@@ -38,19 +38,18 @@ struct ImasDeskRow<Leading: View>: View {
                                 .fill(accentHex.map { Color(hexString: $0, default: DS.ink) } ?? DS.ink)
                                 .frame(width: 3, height: 10)
                                 .accessibilityHidden(true)
-                            Text(kicker).imasText(.meta, color: DS.ink2).lineLimit(1)
+                            Text(kicker).imasText(.meta, color: isUnread ? DS.ink2 : DS.ink3).lineLimit(1)
                         }
                         Text(title)
                             .font(.imasScaled(15, weight: .bold))
-                            .foregroundStyle(DS.ink)
+                            .foregroundStyle(isUnread ? DS.ink : DS.ink2)
                             .lineLimit(3)
                             .multilineTextAlignment(.leading)
                         if let detail, !detail.isEmpty {
-                            Text(detail).imasText(.rowSubtitle).lineLimit(2).multilineTextAlignment(.leading)
+                            Text(detail).imasText(.rowSubtitle, color: isUnread ? DS.ink2 : DS.ink3).lineLimit(2).multilineTextAlignment(.leading)
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .opacity(isUnread ? 1 : 0.72)
                 }
                 .padding(.horizontal, DS.Space.rowH)
                 .overlay(alignment: .topLeading) {
@@ -62,6 +61,7 @@ struct ImasDeskRow<Leading: View>: View {
                 }
                 .padding(.vertical, 12)
             }
+            .background(isUnread ? Color.clear : DS.sunk)
             .contentShape(Rectangle())
         }
         .buttonStyle(.imasRow)
@@ -98,15 +98,14 @@ struct ImasDeskVideoRow: View {
                     .clipShape(RoundedRectangle(cornerRadius: DS.rXS, style: .continuous))
                     .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(kicker).imasText(.meta, color: DS.ink2).lineLimit(2)
+                        Text(kicker).imasText(.meta, color: isUnread ? DS.ink2 : DS.ink3).lineLimit(2)
                         Text(title)
                             .font(.imasScaled(15, weight: .bold))
-                            .foregroundStyle(DS.ink)
+                            .foregroundStyle(isUnread ? DS.ink : DS.ink2)
                             .lineLimit(2)
                             .multilineTextAlignment(.leading)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .opacity(isUnread ? 1 : 0.72)
                 }
                 .padding(.horizontal, DS.Space.rowH)
                 .overlay(alignment: .topLeading) {
@@ -118,6 +117,7 @@ struct ImasDeskVideoRow: View {
                 }
                 .padding(.vertical, 12)
             }
+            .background(isUnread ? Color.clear : DS.sunk)
             .contentShape(Rectangle())
         }
         .buttonStyle(.imasRow)
@@ -126,19 +126,17 @@ struct ImasDeskVideoRow: View {
     }
 }
 
-/// 「ここまで読んだ」の線 (前に Pデスクを見たときより古い最初の行の上)。墨の細い線と小さな字だけ。
+/// 既読の区切り (前に Pデスクを見たときより古い最初の行の上)。文字は置かず、墨の細い線 1 本だけ。
+/// 線より下が読んだもの、と行の沈んだ地と薄い文字で伝える。読み上げだけ「ここから既読」。
 struct ImasReadMarker: View {
     @Environment(\.displayScale) private var displayScale
 
     var body: some View {
-        HStack(spacing: 8) {
-            Rectangle().fill(DS.ink3).frame(height: 1 / displayScale)
-            Text("ここまで読んだ").imasText(.meta, color: DS.ink3).fixedSize()
-            Rectangle().fill(DS.ink3).frame(height: 1 / displayScale)
-        }
-        .padding(.horizontal, DS.Space.rowH)
-        .padding(.vertical, 6)
-        .accessibilityElement(children: .combine)
+        Rectangle().fill(DS.ink3).frame(height: 1 / displayScale)
+            .padding(.horizontal, DS.Space.rowH)
+            .padding(.vertical, 6)
+            .accessibilityElement()
+            .accessibilityLabel("ここから既読")
     }
 }
 
