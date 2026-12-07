@@ -454,6 +454,35 @@ pub fn start(snap: &Snapshot, brand_ids: &[String], rng: &mut SplitMix64) -> Opt
     })
 }
 
+/// 判定のうち、見比べに使う部分 (判定・方向・重なった名前)。表示用の値は比べない。
+fn clue_signature(clues: &[SongGuessClue]) -> Vec<(SongGuessVerdict, Option<SongGuessDirection>, Vec<bool>)> {
+    clues.iter().map(|c| (c.verdict, c.direction, c.tokens.iter().map(|t| t.is_shared).collect())).collect()
+}
+
+/// まだ答えの候補として残っている曲の数。
+///
+/// 出題ブランドの範囲で正解になりうる曲のうち、もし答えだったら**これまでの全回答
+/// (0 曲目を含む) がいま見えているのと同じ判定になる**曲を数える。もう答えた曲は外す
+/// (当たっていれば終わっているので)。正解の曲は必ず残るので、1 以上になる。
+pub fn remaining_count(snap: &Snapshot, brand_ids: &[String], answer_song_id: &str, guessed_song_ids: &[String]) -> u32 {
+    let Some(&answer) = snap.song_index_by_id.get(answer_song_id) else { return 0 };
+    let guessed: Vec<u32> = guessed_song_ids.iter().filter_map(|id| snap.song_index_by_id.get(id).copied()).collect();
+    let guessed_facts: Vec<SongFacts> = guessed.iter().map(|&g| song_facts(snap, g)).collect();
+    let answer_facts = song_facts(snap, answer);
+    let seen: Vec<_> = guessed_facts.iter().map(|g| clue_signature(&judge_facts(g, &answer_facts))).collect();
+    let mut count = 0;
+    for c in answer_pool(snap, brand_ids) {
+        if c != answer && guessed.contains(&c) {
+            continue;
+        }
+        let facts = song_facts(snap, c);
+        if guessed_facts.iter().zip(&seen).all(|(g, want)| clue_signature(&judge_facts(g, &facts)) == *want) {
+            count += 1;
+        }
+    }
+    count
+}
+
 /// 回答した曲を判定する。どちらかの id が知らない曲・遊べない曲なら `None`。
 pub fn judge(snap: &Snapshot, answer_song_id: &str, guess_song_id: &str) -> Option<SongGuessRow> {
     let answer = *snap.song_index_by_id.get(answer_song_id)?;
@@ -819,6 +848,21 @@ mod tests {
         assert!(again.iter().all(|c| c.song_id != first.song_id));
         assert!(candidates(snap, "  ", &[]).is_empty());
         assert!(hits.len() <= CANDIDATE_LIMIT);
+    }
+
+    #[test]
+    fn bundle_remaining_shrinks_and_keeps_the_answer() {
+        let snap = bundle_snapshot();
+        let game = start(snap, &[], &mut SplitMix64(11)).unwrap();
+        let all = pool_estimate(snap, &[]).song_count;
+        let after_opening = remaining_count(snap, &[], &game.answer_song_id, &[game.opening.song_id.clone()]);
+        assert!(after_opening >= 1 && after_opening < all, "{after_opening} / {all}");
+        let extra = timeout_pick(snap, &game.answer_song_id, &[game.opening.song_id.clone()], &mut SplitMix64(5)).unwrap();
+        let after_two = remaining_count(snap, &[], &game.answer_song_id, &[game.opening.song_id.clone(), extra]);
+        assert!(after_two >= 1 && after_two <= after_opening);
+        // 正解を答えたら、残りは正解の 1 曲だけ。
+        let solved = remaining_count(snap, &[], &game.answer_song_id, &[game.opening.song_id.clone(), game.answer_song_id.clone()]);
+        assert_eq!(solved, 1);
     }
 
     #[test]
