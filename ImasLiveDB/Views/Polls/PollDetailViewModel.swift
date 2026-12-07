@@ -141,33 +141,38 @@ final class PollDetailViewModel {
         }
     }
 
-    // MARK: - 通報・運営
+    // MARK: - Good / Bad・運営
 
-    /// 通報の印・隠したお題の帯・運営の「戻す」。出し分けはコア (`pollModerationView`)。
+    /// Good / Bad・隠したお題の帯・運営の「戻す」と件数。出し分けはコア (`pollModerationView`)。
     func moderation(isAdmin: Bool) -> PollModerationView? {
         poll.map {
             pollModerationView(input: PollModerationInput(
-                status: $0.status, isOwnPoll: $0.isOwnPoll == true, isAdmin: isAdmin, reportedByMe: $0.reportedByMe == true))
+                status: $0.status, isOwnPoll: $0.isOwnPoll == true, isAdmin: isAdmin,
+                myRating: $0.myRating, reportedByMe: $0.reportedByMe == true,
+                goodCount: $0.goodCount.map { UInt32(clamping: $0) }, badCount: $0.badCount.map { UInt32(clamping: $0) }))
         }
     }
 
-    /// お題を通報する。成功したら「通報済み」にする (一覧は次に読むときサーバの印で外れる)。
+    /// Good / Bad を押す。同じほうで外し、違うほうで付け替える (どうなるかはコア)。
+    /// Bad を付けたお題は一覧から外れる (次に読むときサーバの印で)。
     @discardableResult
-    func report(reason: String) async -> Bool {
+    func rate(_ tapped: PollRating, isAdmin: Bool) async -> Bool {
         guard !isModerating, let detail else { return false }
+        let next = pollRatingAfterTap(current: moderation(isAdmin: isAdmin)?.rating, tapped: tapped)
         isModerating = true
         defer { isModerating = false }
         moderationErrorMessage = nil
         do {
-            try await voting.reportPoll(id: pollId, reason: reason)
+            try await voting.ratePoll(id: pollId, rating: next)
             var poll = detail.poll
-            poll.reportedByMe = true
+            poll.myRating = next.map { pollRatingWire(rating: $0) }
+            poll.reportedByMe = next == .bad
             self.detail = PollDetail(poll: poll, entries: detail.entries, myVoteCount: detail.myVoteCount,
                                      votesHidden: detail.votesHidden)
-            AppAnalytics.event("poll_report")
+            AppAnalytics.event(next == nil ? "poll_rating_clear" : next == .good ? "poll_rating_good" : "poll_rating_bad")
             return true
         } catch {
-            moderationErrorMessage = pollReportTexts().reportFailed
+            moderationErrorMessage = pollRatingTexts().ratingFailed
             return false
         }
     }
@@ -183,7 +188,7 @@ final class PollDetailViewModel {
             await load()
         } catch {
             isModerating = false
-            moderationErrorMessage = pollReportTexts().restoreFailed
+            moderationErrorMessage = pollRatingTexts().restoreFailed
         }
     }
 

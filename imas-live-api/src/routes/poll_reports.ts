@@ -22,7 +22,7 @@ import { decodePathParam, readJsonBody, requireActiveUser } from "./guards";
 
 /** この人数の bad (通報) で自動で隠す (コメントと同じ)。 */
 export const POLL_AUTO_HIDE_REPORTS = 3;
-/** 理由の値。並びと出す言葉の正本は imas-core domain/poll_reports.rs。ここは値の検証だけ。 */
+/** 理由つきの通報の値 (開発版の旧画面)。アプリの Bad ボタンは POLL_BAD_REASON。 */
 export const POLL_REPORT_REASONS = ["rivalry", "abuse", "inappropriate", "spoiler", "spam", "other"] as const;
 /** bad ボタンの通報の理由 (理由は聞かない)。 */
 export const POLL_BAD_REASON = "bad";

@@ -64,19 +64,19 @@ struct PollPreviewHarness: View {
         }
     }
 
-    /// `POLL_REPORT_AUTO=sheet|sent|owner`: お題の通報シートを開く / 通報を送ったあと / 通報で隠れた自分のお題 (見た目の確認用)。
+    /// `POLL_REPORT_AUTO=good|bad|owner`: Good を付けたあと / Bad を付けたあと / Bad で隠れた自分のお題 (見た目の確認用)。
     static var reportAuto: String? {
         guard envMode != nil else { return nil }
         return ProcessInfo.processInfo.environment["POLL_REPORT_AUTO"]
     }
 
     @MainActor
-    static func autoReport(_ vm: PollDetailViewModel, openSheet: () -> Void) async {
+    static func autoRate(_ vm: PollDetailViewModel) async {
         guard let auto = reportAuto else { return }
         try? await Task.sleep(for: .seconds(1.5))
         switch auto {
-        case "sheet": openSheet()
-        case "sent": await vm.report(reason: "abuse")
+        case "good": await vm.rate(.good, isAdmin: false)
+        case "bad": await vm.rate(.bad, isAdmin: false)
         default: break
         }
     }
@@ -215,7 +215,7 @@ final class SamplePollVoting: CommunityVoting {
         PollVoteResult(entityId: entityId, voteCount: 0, myVoteCount: 0)
     }
     func deletePoll(id: String) async throws {}
-    func reportPoll(id: String, reason: String) async throws {}
+    func ratePoll(id: String, rating: PollRating?) async throws {}
     func moderatePoll(id: String, status: String) async throws {}
     func pollsBySubjects(keys: [String], includeEnded: Bool) async throws -> [Poll] { [polls[0]] }
     func pollSegmentsJSON(id: String) async throws -> String {

@@ -112,12 +112,12 @@ final class FakeCommunityVoting: CommunityVoting {
         if shouldThrow { throw FakeError.boom }
     }
 
-    private(set) var reportCalls: [(id: String, reason: String)] = []
+    private(set) var rateCalls: [PollRating?] = []
     private(set) var moderateCalls: [(id: String, status: String)] = []
 
-    func reportPoll(id: String, reason: String) async throws {
+    func ratePoll(id: String, rating: PollRating?) async throws {
         if shouldThrow { throw FakeError.boom }
-        reportCalls.append((id, reason))
+        rateCalls.append(rating)
     }
 
     func moderatePoll(id: String, status: String) async throws {
@@ -177,33 +177,38 @@ final class PollDetailViewModelTests: XCTestCase {
         XCTAssertNil(vm.errorMessage)
     }
 
-    func testReportMarksPollReportedAndHidesReportButton() async {
+    func testRatingTogglesAndBadMarksReported() async {
         let fake = FakeCommunityVoting()
         fake.detailToReturn = PollDetail(poll: makePoll(), entries: [], myVoteCount: 0)
         let vm = PollDetailViewModel(pollId: "p1", voting: fake)
         await vm.load()
-        XCTAssertEqual(vm.moderation(isAdmin: false)?.canReport, true)
+        XCTAssertEqual(vm.moderation(isAdmin: false)?.showsRating, true)
+        XCTAssertNil(vm.moderation(isAdmin: false)?.rating)
 
-        let ok = await vm.report(reason: "abuse")
-
-        XCTAssertTrue(ok)
-        XCTAssertEqual(fake.reportCalls.map(\.reason), ["abuse"])
-        XCTAssertEqual(vm.moderation(isAdmin: false)?.canReport, false)
-        XCTAssertEqual(vm.moderation(isAdmin: false)?.notice?.kind, .reported)
+        _ = await vm.rate(.good, isAdmin: false)
+        XCTAssertEqual(vm.moderation(isAdmin: false)?.rating, .good)
+        _ = await vm.rate(.bad, isAdmin: false)
+        XCTAssertEqual(vm.moderation(isAdmin: false)?.rating, .bad)
+        XCTAssertEqual(vm.detail?.poll.reportedByMe, true)
+        XCTAssertEqual(vm.moderation(isAdmin: false)?.notice?.kind, .bad)
+        _ = await vm.rate(.bad, isAdmin: false)
+        XCTAssertNil(vm.moderation(isAdmin: false)?.rating)
+        XCTAssertEqual(vm.detail?.poll.reportedByMe, false)
+        XCTAssertEqual(fake.rateCalls, [.good, .bad, nil])
     }
 
-    func testReportFailureKeepsButton() async {
+    func testRatingFailureKeepsState() async {
         let fake = FakeCommunityVoting()
         fake.detailToReturn = PollDetail(poll: makePoll(), entries: [], myVoteCount: 0)
         let vm = PollDetailViewModel(pollId: "p1", voting: fake)
         await vm.load()
         fake.shouldThrow = true
 
-        let ok = await vm.report(reason: "spam")
+        let ok = await vm.rate(.bad, isAdmin: false)
 
         XCTAssertFalse(ok)
         XCTAssertNotNil(vm.moderationErrorMessage)
-        XCTAssertEqual(vm.moderation(isAdmin: false)?.canReport, true)
+        XCTAssertNil(vm.moderation(isAdmin: false)?.rating)
     }
 
     func testVoteErrorSetsMessage() async {
