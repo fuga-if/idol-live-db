@@ -1,5 +1,5 @@
 -- お題のカテゴリの作り直し (2026-12-07 fuga「カテゴリもっと納得感のあるくくりにしてくれ」)。正本は imas-core domain/poll_category.rs。
---   アイドル系: looks 外見 / character 内面 / talent パフォーマンス / oshi 思い出・きっかけ / wish 実装・出演 (新) / neta 大喜利 / idol_other その他 (新)
+--   アイドル系: looks 外見 / character 内面 / talent パフォーマンス / oshi 思い出・きっかけ / wish 登場・出演 (新) / neta 大喜利 / idol_other その他 (新)
 --   曲系: favorite 名曲・思い出 / mood 聴きたい場面 / feel 雰囲気 / craft 曲のつくり / live ライブ / cover カバー・合同 / song_other その他 (新)
 --   やめた値: relation・together → character、season → mood (古いアプリが送る値は API が読み替えて保存する)。
 -- 本番の 552 件を題名から 1 件ずつ振り分け直した。1 文字だけのお題 (28 件、すべて削除済み) は NULL のまま。
