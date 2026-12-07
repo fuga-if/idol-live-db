@@ -172,3 +172,35 @@ struct ImasDeskDayHeader: View {
         .accessibilityAddTraits(.isHeader)
     }
 }
+
+/// Pデスクのブランドの絞り込みの見出し (絞りの記号・選んでいるブランドの色の棒と短い名前)。
+/// 押すと選ぶメニューは画面側 (`Menu` の label に置く)。何も選んでいなければ「すべてのブランド」。
+struct ImasDeskBrandFilterLabel: View {
+    struct Brand: Identifiable {
+        let id: String
+        let label: String
+        let hex: String?
+    }
+
+    let brands: [Brand]
+
+    var body: some View {
+        HStack(spacing: DS.sp4) {
+            Image(systemName: "line.3.horizontal.decrease").font(.imasScaled(13, weight: .semibold)).foregroundStyle(DS.ink2)
+            if brands.isEmpty {
+                Text("すべてのブランド").imasText(.meta, color: DS.ink2)
+            } else {
+                ForEach(brands) { b in
+                    HStack(spacing: DS.sp2) {
+                        Rectangle().fill(Color(hexString: b.hex, default: DS.ink)).frame(width: 3, height: 11)
+                        Text(b.label).imasText(.meta, color: DS.ink)
+                    }
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .lineLimit(1)
+        .padding(.horizontal, DS.sp2)
+        .contentShape(Rectangle())
+    }
+}

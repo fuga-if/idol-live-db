@@ -2,26 +2,6 @@ import SwiftUI
 import UIKit
 import WebKit
 
-/// ノートの紙の色。ノートの画面だけはアプリのほかの画面 (会場とチケット) と質感を分け、
-/// 静かな紙面にする (2026-12-02 ユーザー「ブログページだけは見た目の質感全然別でいい」)。
-/// 色はここ 1 か所に置き、画面には書かない。
-enum NotePaper {
-    static let bg = Color(uiColor: dynamic(light: 0xFBF9F4, dark: 0x1B1A1E))
-    static let ink = Color(uiColor: dynamic(light: 0x2A272E, dark: 0xE8E4DC))
-    static let ink2 = Color(uiColor: dynamic(light: 0x6A6470, dark: 0xB3ADA6))
-    static let ink3 = Color(uiColor: dynamic(light: 0xA8A29E, dark: 0x77727A))
-    static let sep = Color(uiColor: dynamic(light: 0xE8E2D6, dark: 0x34323A))
-
-    private static func dynamic(light: UInt32, dark: UInt32) -> UIColor {
-        UIColor { $0.userInterfaceStyle == .dark ? rgb(dark) : rgb(light) }
-    }
-
-    private static func rgb(_ v: UInt32) -> UIColor {
-        UIColor(red: CGFloat((v >> 16) & 0xFF) / 255, green: CGFloat((v >> 8) & 0xFF) / 255,
-                blue: CGFloat(v & 0xFF) / 255, alpha: 1)
-    }
-}
-
 /// ノートの見たまま編集 (`note_editor.html`) との行き来。JS への命令と、JS から届く状態を持つ。
 @MainActor
 @Observable

@@ -151,7 +151,7 @@ struct PDeskView: View {
                     .disabled(model.isLoadingMore)
                 }
             } else {
-                ProgressView().frame(maxWidth: .infinity).padding(.vertical, DS.Space.section)
+                ImasLoadingState().padding(.vertical, DS.Space.section)
             }
         }
     }
@@ -168,27 +168,12 @@ struct PDeskView: View {
                     if model.brandIds.contains(b.id) { Label(b.label, systemImage: "checkmark") } else { Text(b.label) }
                 }
             }
-            Divider()
-            Button("すべてのブランド") { model.setBrands([]) }
-            Button("担当ブランドに合わせる") { model.setBrands(nil) }
-        } label: {
-            HStack(spacing: 10) {
-                Image(systemName: "line.3.horizontal.decrease").font(.imasScaled(13, weight: .semibold)).foregroundStyle(DS.ink2)
-                if chosen.isEmpty {
-                    Text("すべてのブランド").imasText(.meta, color: DS.ink2)
-                } else {
-                    ForEach(chosen, id: \.id) { b in
-                        HStack(spacing: 4) {
-                            Rectangle().fill(Color(hexString: b.color, default: DS.ink)).frame(width: 3, height: 11)
-                            Text(b.label).imasText(.meta, color: DS.ink)
-                        }
-                    }
-                }
-                Spacer(minLength: 0)
+            Section {
+                Button("すべてのブランド") { model.setBrands([]) }
+                Button("担当ブランドに合わせる") { model.setBrands(nil) }
             }
-            .lineLimit(1)
-            .padding(.horizontal, 4)
-            .contentShape(Rectangle())
+        } label: {
+            ImasDeskBrandFilterLabel(brands: chosen.map { .init(id: $0.id, label: $0.label, hex: $0.color) })
         }
         .accessibilityLabel("ブランドを絞る")
         .accessibilityValue(chosen.isEmpty ? "すべて" : chosen.map(\.label).joined(separator: "、"))

@@ -1,6 +1,7 @@
 package com.fugaif.imaslivedb.ui.designsystem
 
 import androidx.compose.foundation.background
+import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -166,5 +167,35 @@ fun ImasDeskDayHeader(title: String, sub: String, modifier: Modifier = Modifier)
     ) {
         Text(title, style = ImasType.heading(18.sp, FontWeight.Bold), color = DS.ink)
         ImasText(sub, ImasTextRole.META, color = DS.ink2, modifier = Modifier.padding(bottom = 2.dp))
+    }
+}
+
+/** Pデスクのブランドの絞り込みの見出しの 1 件 (短い名前と色)。 */
+data class ImasDeskBrand(val id: String, val label: String, val hex: String?)
+
+/**
+ * Pデスクのブランドの絞り込みの見出し (絞りの記号・選んでいるブランドの色の棒と短い名前。iOS `ImasDeskBrandFilterLabel`)。
+ * 押すと開くメニューは画面側。何も選んでいなければ「すべてのブランド」。
+ */
+@Composable
+fun ImasDeskBrandFilterLabel(brands: List<ImasDeskBrand>, modifier: Modifier = Modifier) {
+    Row(
+        modifier.fillMaxWidth().padding(horizontal = DS.sp2, vertical = DS.sp1),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(DS.sp4)
+    ) {
+        androidx.compose.material3.Icon(
+            androidx.compose.material.icons.Icons.Filled.FilterList, contentDescription = null, tint = DS.ink2, modifier = Modifier.size(16.dp)
+        )
+        if (brands.isEmpty()) {
+            ImasText("すべてのブランド", ImasTextRole.META, color = DS.ink2)
+        } else {
+            brands.forEach { b ->
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DS.sp2)) {
+                    Box(Modifier.width(3.dp).height(11.dp).background(b.hex?.let { runCatching { hexToColor(it) }.getOrNull() } ?: DS.ink))
+                    ImasText(b.label, ImasTextRole.META, color = DS.ink, maxLines = 1)
+                }
+            }
+        }
     }
 }

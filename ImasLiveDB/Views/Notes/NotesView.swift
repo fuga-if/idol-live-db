@@ -196,19 +196,19 @@ struct NotesView: View {
 
     private func sectionLabel(_ text: String) -> some View {
         Text(text)
-            .font(.system(size: 12))
+            .font(NotePaper.Font.label)
             .tracking(1)
             .foregroundStyle(NotePaper.ink3)
-            .padding(.top, 18)
+            .padding(.top, NotePaper.Space.sectionTop)
             .noteRow()
     }
 
     private func quietLine(_ text: String) -> some View {
         Text(text)
-            .font(.system(size: 14))
+            .font(NotePaper.Font.body)
             .lineSpacing(6)
             .foregroundStyle(NotePaper.ink3)
-            .padding(.vertical, 40)
+            .padding(.vertical, NotePaper.Space.quiet)
             .noteRow()
     }
 
@@ -359,31 +359,31 @@ struct NoteRow: View {
     let date: String
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: NotePaper.Space.rowGap) {
             Text([noteKindLabel(wire: kind), Self.day(date)].filter { !$0.isEmpty }.joined(separator: "  ·  "))
-                .font(.system(size: 11))
+                .font(NotePaper.Font.eyebrow)
                 .tracking(0.8)
                 .foregroundStyle(NotePaper.ink3)
             Text(title)
-                .font(.system(size: 19, weight: .light))
+                .font(NotePaper.Font.title)
                 .tracking(0.4)
                 .foregroundStyle(NotePaper.ink)
                 .lineLimit(2)
                 .fixedSize(horizontal: false, vertical: true)
             if let preview, !preview.isEmpty {
                 Text(preview)
-                    .font(.system(size: 14))
+                    .font(NotePaper.Font.body)
                     .lineSpacing(5)
                     .foregroundStyle(NotePaper.ink2)
                     .lineLimit(2)
             }
             if let byline {
                 Text(byline)
-                    .font(.system(size: 12))
+                    .font(NotePaper.Font.label)
                     .foregroundStyle(NotePaper.ink3)
             }
         }
-        .padding(.vertical, 16)
+        .padding(.vertical, NotePaper.Space.row)
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
     }

@@ -936,7 +936,7 @@ private fun PollRatingButton(
             .clearAndSetSemantics { contentDescription = a11y }
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp)
+        horizontalArrangement = Arrangement.spacedBy(DS.sp2)
     ) {
         Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
         Text(label, style = ImasTextRole.CHIP.style, color = tint)

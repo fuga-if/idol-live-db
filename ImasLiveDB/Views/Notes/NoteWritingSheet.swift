@@ -128,7 +128,7 @@ struct NoteWritingSheet: View {
     @ToolbarContentBuilder
     private var header: some ToolbarContent {
         ToolbarItem(placement: .principal) {
-            VStack(spacing: 1) {
+            VStack(spacing: NotePaper.Space.stack) {
                 Menu {
                     Picker("種類", selection: $kind) {
                         ForEach(noteKinds(), id: \.wire) { option in
@@ -136,16 +136,16 @@ struct NoteWritingSheet: View {
                         }
                     }
                 } label: {
-                    HStack(spacing: 3) {
+                    HStack(spacing: NotePaper.Space.inline) {
                         Text(noteKindLabel(wire: kind))
-                        Image(systemName: "chevron.down").font(.system(size: 9, weight: .semibold))
+                        Image(systemName: "chevron.down").font(NotePaper.Font.chevron)
                     }
-                    .font(.system(size: 14, weight: .regular))
+                    .font(NotePaper.Font.body)
                     .foregroundStyle(NotePaper.ink2)
                 }
                 .accessibilityLabel("種類 \(noteKindLabel(wire: kind))")
                 Text(statusLine)
-                    .font(.system(size: 11))
+                    .font(NotePaper.Font.eyebrow)
                     .foregroundStyle(NotePaper.ink3)
                     .contentTransition(.opacity)
                     .animation(.easeOut(duration: 0.2), value: statusLine)
@@ -203,8 +203,8 @@ struct NoteWritingSheet: View {
             Spacer(minLength: 0)
             tool("keyboard.chevron.compact.down", "キーボードを閉じる", on: false) { editor.dismissKeyboard() }
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 4)
+        .padding(.horizontal, NotePaper.Space.toolsH)
+        .padding(.vertical, NotePaper.Space.toolsV)
         .background(NotePaper.bg)
         .transition(.opacity)
     }
@@ -218,7 +218,7 @@ struct NoteWritingSheet: View {
 
     private func toolLabel(_ symbol: String, on: Bool) -> some View {
         Image(systemName: symbol)
-            .font(.system(size: 16, weight: on ? .semibold : .regular))
+            .font(NotePaper.Font.tool(on: on))
             .foregroundStyle(on ? NotePaper.ink : NotePaper.ink3)
             .frame(width: 40, height: 40)
             .contentShape(Rectangle())
@@ -465,23 +465,23 @@ private struct NotePublishedView: View {
         let url = URL(string: noteWebUrlFor(id: noteId))
         VStack(alignment: .leading, spacing: 0) {
             Text("公開しました")
-                .font(.system(size: 13))
+                .font(NotePaper.Font.small)
                 .tracking(1)
                 .foregroundStyle(NotePaper.ink3)
-                .padding(.bottom, 18)
+                .padding(.bottom, NotePaper.Space.doneNote)
             Text(title)
-                .font(.system(size: 24, weight: .light))
+                .font(NotePaper.Font.display)
                 .tracking(0.6)
                 .foregroundStyle(NotePaper.ink)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.bottom, 10)
+                .padding(.bottom, NotePaper.Space.doneTitle)
             if let url {
                 Text(url.absoluteString)
-                    .font(.system(size: 13))
+                    .font(NotePaper.Font.small)
                     .foregroundStyle(NotePaper.ink2)
                     .textSelection(.enabled)
-                    .padding(.bottom, 36)
-                HStack(spacing: 28) {
+                    .padding(.bottom, NotePaper.Space.doneURL)
+                HStack(spacing: NotePaper.Space.doneActions) {
                     ShareLink(item: url, subject: Text(title), message: Text(title)) {
                         Text("共有する")
                     }
@@ -489,14 +489,14 @@ private struct NotePublishedView: View {
                     Spacer()
                     Button("閉じる", action: onClose)
                 }
-                .font(.system(size: 15))
+                .font(NotePaper.Font.action)
                 .foregroundStyle(NotePaper.ink)
                 .buttonStyle(.plain)
             }
             Spacer()
         }
-        .padding(.horizontal, 28)
-        .padding(.top, 48)
+        .padding(.horizontal, NotePaper.Space.doneSide)
+        .padding(.top, NotePaper.Space.doneTop)
         .frame(maxWidth: 640, maxHeight: .infinity, alignment: .topLeading)
     }
 }

@@ -72,7 +72,11 @@ import com.fugaif.imaslivedb.ui.designsystem.ImasButtonRole
 import com.fugaif.imaslivedb.ui.designsystem.ImasButtonSize
 import com.fugaif.imaslivedb.ui.designsystem.ImasCard
 import com.fugaif.imaslivedb.ui.designsystem.ImasCardList
+import com.fugaif.imaslivedb.ui.designsystem.ImasDeskBrand
+import com.fugaif.imaslivedb.ui.designsystem.ImasDeskBrandFilterLabel
 import com.fugaif.imaslivedb.ui.designsystem.ImasDeskDayHeader
+import com.fugaif.imaslivedb.ui.designsystem.ImasLoadingState
+import com.fugaif.imaslivedb.ui.designsystem.ImasRowDivider
 import com.fugaif.imaslivedb.ui.designsystem.ImasDeskRow
 import com.fugaif.imaslivedb.ui.designsystem.ImasIconTile
 import com.fugaif.imaslivedb.ui.designsystem.ImasIconTileSize
@@ -159,8 +163,8 @@ fun PDeskScreen(nav: PDeskNavigation, viewModel: PDeskViewModel = pDeskViewModel
             // 種類の切り替えとブランドの行は、流しても上に残す (紙の地に下端の細い罫線。iOS と同じ)。
             Column(Modifier.fillMaxWidth().background(DS.bg)) {
                 Column(
-                    Modifier.padding(horizontal = DS.Space.screen).padding(bottom = 4.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                    Modifier.padding(horizontal = DS.Space.screen).padding(bottom = DS.sp2),
+                    verticalArrangement = Arrangement.spacedBy(DS.sp2)
                 ) {
                     ImasTabs(
                         options = filters.map { it.filter },
@@ -179,9 +183,7 @@ fun PDeskScreen(nav: PDeskNavigation, viewModel: PDeskViewModel = pDeskViewModel
             Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
                 val desk = state.desk
                 if (desk == null) {
-                    Box(Modifier.fillMaxWidth().padding(vertical = DS.Space.section), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator()
-                    }
+                    ImasLoadingState(Modifier.padding(vertical = DS.Space.section))
                 } else {
                     if (desk.days.isEmpty()) {
                         ImasCard { ImasText(desk.emptyMessage.orEmpty(), ImasTextRole.NOTE) }
@@ -281,24 +283,11 @@ private fun BrandMenu(state: PDeskUiState, onToggle: (String) -> Unit, onSet: (L
     var open by remember { mutableStateOf(false) }
     val chosen = state.brandOptions.filter { it.id in state.brandIds }
     Box {
-        Row(
-            Modifier.fillMaxWidth().clickable { open = true }.padding(horizontal = 4.dp, vertical = 2.dp)
-                .semantics { contentDescription = "ブランドを絞る: " + if (chosen.isEmpty()) "すべて" else chosen.joinToString("、") { it.label } },
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            Icon(Icons.Filled.FilterList, contentDescription = null, tint = DS.ink2, modifier = Modifier.size(16.dp))
-            if (chosen.isEmpty()) {
-                ImasText("すべてのブランド", ImasTextRole.META, color = DS.ink2)
-            } else {
-                chosen.forEach { b ->
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Box(Modifier.width(3.dp).height(11.dp).background(b.color?.let { runCatching { hexToColor(it) }.getOrNull() } ?: DS.ink))
-                        ImasText(b.label, ImasTextRole.META, color = DS.ink, maxLines = 1)
-                    }
-                }
-            }
-        }
+        ImasDeskBrandFilterLabel(
+            brands = chosen.map { ImasDeskBrand(it.id, it.label, it.color) },
+            modifier = Modifier.clickable { open = true }
+                .semantics { contentDescription = "ブランドを絞る: " + if (chosen.isEmpty()) "すべて" else chosen.joinToString("、") { it.label } }
+        )
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             state.brandOptions.forEach { b ->
                 DropdownMenuItem(
@@ -307,7 +296,7 @@ private fun BrandMenu(state: PDeskUiState, onToggle: (String) -> Unit, onSet: (L
                     onClick = { onToggle(b.id) }
                 )
             }
-            HorizontalDivider()
+            ImasRowDivider()
             DropdownMenuItem(text = { Text("すべてのブランド") }, onClick = { open = false; onSet(emptyList()) })
             DropdownMenuItem(text = { Text("担当ブランドに合わせる") }, onClick = { open = false; onSet(null) })
         }
