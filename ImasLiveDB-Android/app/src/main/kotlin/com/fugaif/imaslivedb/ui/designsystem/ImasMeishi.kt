@@ -1,5 +1,7 @@
 package com.fugaif.imaslivedb.ui.designsystem
 
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.layout.SubcomposeLayout
 import android.graphics.Bitmap
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -821,20 +823,38 @@ private fun OshiBlock(m: MeishiFrontParts, stamp: Float, caption: TextStyle, lab
     if (m.oshiGroups.isEmpty()) return
     val p = m.p
     Column(modifier, verticalArrangement = Arrangement.spacedBy(p.dp(3f))) {
-        Row(horizontalArrangement = Arrangement.spacedBy(p.dp(7f)), verticalAlignment = Alignment.Top) {
-            m.oshiGroups.forEach { group ->
-                Column(verticalArrangement = Arrangement.spacedBy(p.dp(2f))) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(p.dp(3f))) {
-                        group.oshi.forEach { ImasMeishiStamp(it, p.dp(stamp), m.ink.paper) }
-                    }
-                    if (m.oshiCaption == null && group.label.isNotEmpty()) {
-                        Text(group.label, style = label, color = m.ink.sub, maxLines = 1, softWrap = false)
-                    }
-                }
-            }
+        // ブランド名は判子より横に長いことがある (「シャイニーカラーズ」)。狭い面 (トレカ等) で
+        // 5 ブランド並べて収まらないときは、名前を刷らずに判子だけにする (枠からはみ出させない。iOS の ViewThatFits)。
+        SubcomposeLayout { constraints ->
+            val loose = constraints.copy(minWidth = 0, maxWidth = Constraints.Infinity)
+            val labeled = subcompose("labeled") { StampRow(m, stamp, label, labels = true) }.map { it.measure(loose) }
+            val fits = (labeled.maxOfOrNull { it.width } ?: 0) <= constraints.maxWidth
+            val placeables = if (fits) labeled
+            else subcompose("bare") { StampRow(m, stamp, label, labels = false) }.map { it.measure(loose) }
+            val w = placeables.maxOfOrNull { it.width } ?: 0
+            val h = placeables.maxOfOrNull { it.height } ?: 0
+            layout(w.coerceAtMost(constraints.maxWidth), h) { placeables.forEach { it.placeRelative(0, 0) } }
         }
         m.oshiCaption?.let { ImasFitText(it, style = caption, color = m.ink.ink, maxLines = 1, minScale = 0.6f) }
         m.moreOshiLine?.let { ImasFitText(it, style = label, color = m.ink.sub, maxLines = 1, minScale = 0.6f) }
+    }
+}
+
+/** 判子をブランドごとにまとめた 1 行。[labels] のときだけ、まとまりの下にブランド名を刷る。 */
+@Composable
+private fun StampRow(m: MeishiFrontParts, stamp: Float, label: TextStyle, labels: Boolean) {
+    val p = m.p
+    Row(horizontalArrangement = Arrangement.spacedBy(p.dp(7f)), verticalAlignment = Alignment.Top) {
+        m.oshiGroups.forEach { group ->
+            Column(verticalArrangement = Arrangement.spacedBy(p.dp(2f))) {
+                Row(horizontalArrangement = Arrangement.spacedBy(p.dp(3f))) {
+                    group.oshi.forEach { ImasMeishiStamp(it, p.dp(stamp), m.ink.paper) }
+                }
+                if (labels && m.oshiCaption == null && group.label.isNotEmpty()) {
+                    Text(group.label, style = label, color = m.ink.sub, maxLines = 1, softWrap = false)
+                }
+            }
+        }
     }
 }
 
