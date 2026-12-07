@@ -14,7 +14,7 @@ const create = async (body: unknown) => {
 describe("POST /polls の category", () => {
   it("種類に合うカテゴリを受けて応答に載せる。アイドル系と曲系で組が違う", async () => {
     await insertUser(OWNER);
-    for (const [t, c] of [["idol", "looks"], ["unit", "neta"], ["pair", "relation"], ["song", "season"], ["performance", "live"], ["show", "favorite"]]) {
+    for (const [t, c] of [["idol", "looks"], ["unit", "neta"], ["pair", "relation"], ["song", "season"], ["performance", "live"], ["show", "favorite"], ["idol", "idol_other"], ["song", "song_other"]]) {
       const res = await create({ title: "t", target_type: t, category: c });
       expect(res.status, `${t}/${c}`).toBe(201);
       expect(res.body.category).toBe(c);
@@ -27,6 +27,8 @@ describe("POST /polls の category", () => {
       { title: "t", target_type: "idol", category: "season" },
       { title: "t", target_type: "song", category: "looks" },
       { title: "t", target_type: "song", category: "nope" },
+      { title: "t", target_type: "idol", category: "song_other" },
+      { title: "t", target_type: "song", category: "idol_other" },
       { title: "t", target_type: "song", category: 3 },
     ]) expect((await create(b)).status, JSON.stringify(b)).toBe(400);
   });
