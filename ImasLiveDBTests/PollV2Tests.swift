@@ -44,12 +44,12 @@ final class PollV2Tests: XCTestCase {
     // MARK: - カテゴリ
 
     func testCategoryDecodesAndIsReadByCore() throws {
-        let poll = try decoder().decode(Poll.self, from: Data(pollJSON(target: "song", extra: #","category":"season""#).utf8))
-        XCTAssertEqual(poll.category, "season")
-        XCTAssertEqual(poll.categoryOption?.label, "季節・時間")
+        let poll = try decoder().decode(Poll.self, from: Data(pollJSON(target: "song", extra: #","category":"mood""#).utf8))
+        XCTAssertEqual(poll.category, "mood")
+        XCTAssertEqual(poll.categoryOption?.label, "聴きたい場面")
         // 古いサーバ・未分類は nil。種類に合わない値も未分類として読む。
         XCTAssertNil(try decoder().decode(Poll.self, from: Data(pollJSON(target: "song").utf8)).category)
-        let mismatched = try decoder().decode(Poll.self, from: Data(pollJSON(target: "idol", extra: #","category":"season""#).utf8))
+        let mismatched = try decoder().decode(Poll.self, from: Data(pollJSON(target: "idol", extra: #","category":"mood""#).utf8))
         XCTAssertNil(mismatched.categoryOption)
     }
 
@@ -59,7 +59,7 @@ final class PollV2Tests: XCTestCase {
         XCTAssertEqual(Set(groups.flatMap(\.targets)), Set(PollTargetType.inCreateOrder))
         let idol = groups.first { $0.targets.contains(.idol) }
         XCTAssertEqual(Set(idol?.targets ?? []), [.idol, .unit, .pair])
-        XCTAssertEqual(idol?.options.count, 7)
+        XCTAssertEqual(idol?.options.count, 6)
         XCTAssertEqual(PollCategoryGroup.groups(for: [.unit]).first?.options.map(\.wire),
                        pollCategoryOptions(target: .idol).map(\.wire))
     }
