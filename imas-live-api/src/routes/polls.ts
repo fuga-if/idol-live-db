@@ -26,7 +26,7 @@ const SUBJECT_TYPES = ["idol", "unit", "song", "event", "show"];
  * お題のカテゴリ (migration 0058、2026-12-07 に作り直し = 0068)。アイドル系 (idol / unit / pair) と曲系 (それ以外) で別の組。
  * 並びと名前の正本は imas-core domain/poll_category.rs。ここは値の検証と、やめた値の読み替えだけ。
  */
-export const IDOL_POLL_CATEGORIES = ["looks", "character", "talent", "oshi", "wish", "neta", "idol_other"];
+export const IDOL_POLL_CATEGORIES = ["looks", "character", "talent", "oshi", "neta", "idol_other"];
 export const SONG_POLL_CATEGORIES = ["favorite", "mood", "feel", "craft", "live", "cover", "song_other"];
 /** やめた値 → いまの値 (コアの RETIRED と同じ表)。古いアプリはまだやめた値で作る・絞る。 */
 export const RETIRED_POLL_CATEGORIES: Record<string, string> = { relation: "character", together: "character", season: "mood" };

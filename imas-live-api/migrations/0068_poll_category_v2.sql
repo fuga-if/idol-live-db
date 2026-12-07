@@ -1,6 +1,7 @@
 -- お題のカテゴリの作り直し (2026-12-07 fuga「カテゴリもっと納得感のあるくくりにしてくれ」)。正本は imas-core domain/poll_category.rs。
---   アイドル系: looks 外見 / character 内面 / talent パフォーマンス / oshi 思い出・きっかけ / wish 登場・出演 (新) / neta 大喜利 / idol_other その他 (新)
+--   アイドル系: looks 外見 / character 内面 / talent パフォーマンス / oshi 思い出・きっかけ / neta 大喜利 / idol_other その他 (新)
 --   曲系: favorite 名曲・思い出 / mood 聴きたい場面 / feel 雰囲気 / craft 曲のつくり / live ライブ / cover カバー・合同 / song_other その他 (新)
+--   ゲームへの登場・出演を望むお題は idol_other (2026-12-07 fuga「その他でいいや」)。
 --   やめた値: relation・together → character、season → mood (古いアプリが送る値は API が読み替えて保存する)。
 -- 本番の 552 件を題名から 1 件ずつ振り分け直した。1 文字だけのお題 (28 件、すべて削除済み) は NULL のまま。
 UPDATE polls SET category = 'looks' WHERE id = 'cc86ed9f-d51d-4dcd-a8c4-b42a1bdf3e9d'; -- 283プロのイケメンアイドル
@@ -61,7 +62,7 @@ UPDATE polls SET category = 'neta' WHERE id = 'a84b104d-1cbb-4847-bbe0-3be69b681
 UPDATE polls SET category = 'character' WHERE id = 'da24ecb8-1aba-449f-90e8-396800bb0a39'; -- ファンの感想をエゴサしてそうなアイドルは？
 UPDATE polls SET category = 'neta' WHERE id = 'ccbcc973-5801-4c4a-a9af-7b34f48a63f5'; -- Pの好みに合わせてコスプレしてくれそうなアイドル
 UPDATE polls SET category = 'looks' WHERE id = '430e662d-8a6d-4c06-87f1-25c49a4271d9'; -- 地雷系・量産型が似合うor似合いそうなアイドルは？
-UPDATE polls SET category = 'wish' WHERE id = 'ebc99dd1-8669-497a-9f70-af5e2320b7aa'; -- 旅番組に出て欲しいアイドルは？
+UPDATE polls SET category = 'idol_other' WHERE id = 'ebc99dd1-8669-497a-9f70-af5e2320b7aa'; -- 旅番組に出て欲しいアイドルは？
 UPDATE polls SET category = 'talent' WHERE id = 'fc73c6b8-7d7c-4c56-92ca-ca18bfce1f98'; -- カウントダウンラブのにちかパートを歌ってほしいアイドルは？
 UPDATE polls SET category = 'character' WHERE id = '62191cc8-0d21-4432-856d-11e3a845905b'; -- 儚そうで儚くないと見せかけてやっぱり儚いアイドルは？
 UPDATE polls SET category = 'looks' WHERE id = 'c81837b2-4240-440f-a7bd-e0ba79e59a63'; -- 『花』といえば思い浮かぶアイドルは？
@@ -131,19 +132,19 @@ UPDATE polls SET category = 'idol_other' WHERE id = 'b359ede3-55ec-4e76-b8cd-21b
 UPDATE polls SET category = 'idol_other' WHERE id = '42a2b9e8-ecb9-403d-9b9d-837960f4a078'; -- サインがかわいいアイドル
 UPDATE polls SET category = 'talent' WHERE id = 'd70bff69-69fa-4d8b-b207-ee33f8c81ccb'; -- M!LKの好きすぎて滅！カバーしてほしいアイドル
 UPDATE polls SET category = 'talent' WHERE id = '51bc4cd9-486b-475b-8e83-fec6b9448e00'; -- Project LUMINOUSのようなユニットを全ブランドから選出するなら誰を
-UPDATE polls SET category = 'wish' WHERE id = '199396ae-0114-40f6-b125-c70b07e5c218'; -- アイドルグランプリへの実装が待ちきれないアイドルは？
-UPDATE polls SET category = 'wish' WHERE id = 'af23b669-3cd9-4f68-8e66-b0713e9e58d4'; -- ツアマスに実装して欲しいアイドルは？
-UPDATE polls SET category = 'wish' WHERE id = 'd7435199-9a86-41a9-a9d2-09812ba6f6f7'; -- ちびぐるみが出てほしいアイドルといえば？
+UPDATE polls SET category = 'idol_other' WHERE id = '199396ae-0114-40f6-b125-c70b07e5c218'; -- アイドルグランプリへの実装が待ちきれないアイドルは？
+UPDATE polls SET category = 'idol_other' WHERE id = 'af23b669-3cd9-4f68-8e66-b0713e9e58d4'; -- ツアマスに実装して欲しいアイドルは？
+UPDATE polls SET category = 'idol_other' WHERE id = 'd7435199-9a86-41a9-a9d2-09812ba6f6f7'; -- ちびぐるみが出てほしいアイドルといえば？
 UPDATE polls SET category = 'idol_other' WHERE id = '376de741-0a63-4c87-8a2d-ac39542c485f'; -- 自分と誕生日同じアイドル
 UPDATE polls SET category = 'idol_other' WHERE id = 'e74fa92c-2ad3-4fc2-ba58-50da742f0540'; -- 名前が好きなアイドル
 UPDATE polls SET category = 'neta' WHERE id = '8de0549a-057a-4a0d-9267-6ad0591faa74'; -- もし初星学園のような育成学校があったらそこに進学していただろうアイドル
-UPDATE polls SET category = 'wish' WHERE id = '4750899f-84bc-47b8-8297-3cb54d699664'; -- ボイス実装してほしいアイドル
-UPDATE polls SET category = 'wish' WHERE id = 'e7777799-e599-43b1-a03c-8cb239f1839e'; -- 全ブランド版生っすか!?サンデー出演してほしいアイドルは？
-UPDATE polls SET category = 'wish' WHERE id = '60c505b8-7bad-426b-b984-05310b55e7c5'; -- ツアマスに今実装してほしいと思ってるアイドルは？
-UPDATE polls SET category = 'wish' WHERE id = '967cb107-b480-4790-809a-69ea99c630fd'; -- 未来の姿が見たいSideMのアイドルは？
+UPDATE polls SET category = 'idol_other' WHERE id = '4750899f-84bc-47b8-8297-3cb54d699664'; -- ボイス実装してほしいアイドル
+UPDATE polls SET category = 'idol_other' WHERE id = 'e7777799-e599-43b1-a03c-8cb239f1839e'; -- 全ブランド版生っすか!?サンデー出演してほしいアイドルは？
+UPDATE polls SET category = 'idol_other' WHERE id = '60c505b8-7bad-426b-b984-05310b55e7c5'; -- ツアマスに今実装してほしいと思ってるアイドルは？
+UPDATE polls SET category = 'idol_other' WHERE id = '967cb107-b480-4790-809a-69ea99c630fd'; -- 未来の姿が見たいSideMのアイドルは？
 UPDATE polls SET category = 'neta' WHERE id = 'deae5601-53f9-4893-8dc9-6ce2ce18e1f8'; -- 運営に愛されているアイドルといえば？
-UPDATE polls SET category = 'wish' WHERE id = '1a576db0-123c-40ee-9aa0-e294cf0da5f1'; -- 個別モーションで動いているところが見たいMRライブ系未出演者は？
-UPDATE polls SET category = 'wish' WHERE id = 'fa5f4e46-1901-4321-9bcc-d2f3ea919090'; -- もしカワのとっきゅーのぞみコーナーに出てきてほしいアイドルは？
+UPDATE polls SET category = 'idol_other' WHERE id = '1a576db0-123c-40ee-9aa0-e294cf0da5f1'; -- 個別モーションで動いているところが見たいMRライブ系未出演者は？
+UPDATE polls SET category = 'idol_other' WHERE id = 'fa5f4e46-1901-4321-9bcc-d2f3ea919090'; -- もしカワのとっきゅーのぞみコーナーに出てきてほしいアイドルは？
 UPDATE polls SET category = 'character' WHERE id = '895e8924-2601-4250-8aec-135e3d5e7102'; -- 学校で前の席に座っていたら嬉しいアイドルは？
 UPDATE polls SET category = 'character' WHERE id = '0a799293-11ae-453b-a4b7-5c5a28774f67'; -- 一緒に登下校をしたかったアイドル
 UPDATE polls SET category = 'character' WHERE id = 'aada93e4-6040-4674-96ed-7a327ad5aec7'; -- お母さんになって欲しいアイドルは？
@@ -182,7 +183,7 @@ UPDATE polls SET category = 'character' WHERE id = '103c3176-363b-471f-8bf5-7a7c
 UPDATE polls SET category = 'character' WHERE id = '295abd71-cfbd-4e0d-a74c-c6d25713fc02'; -- 「ふーん、プロデューサーはそういうのが好きなんだ」といいそうなアイドルは？
 UPDATE polls SET category = 'character' WHERE id = '34e8f843-cecd-4c7f-ad5d-b5423f60ddab'; -- 愛の告白をされた経験の多そうなアイドル
 UPDATE polls SET category = 'character' WHERE id = '5b1486fa-6600-471b-8a22-305e995f921f'; -- BSS/WSSが似合いそうなアイドル
-UPDATE polls SET category = 'wish' WHERE id = 'e1219179-107b-49c9-acb4-f4c204c1249a'; -- ASMRボイスを出して欲しいアイドルは？
+UPDATE polls SET category = 'idol_other' WHERE id = 'e1219179-107b-49c9-acb4-f4c204c1249a'; -- ASMRボイスを出して欲しいアイドルは？
 UPDATE polls SET category = 'character' WHERE id = '7ef9fbd8-dca1-4699-a406-a727ef6542aa'; -- ゲームが上手いアイドルは？
 UPDATE polls SET category = 'character' WHERE id = '9bf28ae4-6ef7-49b7-9ffb-9cba67cdb3c7'; -- 絵が上手い・得意なアイドル
 UPDATE polls SET category = 'neta' WHERE id = '55689ce6-00ce-4815-bbe3-e11b28873495'; -- 黒井社長が欲しがりそうなアイドル
@@ -276,10 +277,10 @@ UPDATE polls SET category = 'neta' WHERE id = '58ea2187-a35e-437e-94b3-6a870f68d
 UPDATE polls SET category = 'neta' WHERE id = 'fd31450b-e1c8-4e2f-9151-37a741763766'; -- MOIW20XXでアンバランスに乱入しそうな2人ユニットといえば？
 UPDATE polls SET category = 'character' WHERE id = '4acf7c4b-705c-48b3-80c2-2934b9863d19'; -- ハロプロっぽい曲といえば？
 UPDATE polls SET category = 'talent' WHERE id = '640f3723-7372-43e8-8eef-9cd577d89a4d'; -- ROSE〜禁じられた恋〜をカバーしてほしいユニットは？
-UPDATE polls SET category = 'wish' WHERE id = '763d5932-59de-4fc9-b3e7-56bc07683e92'; -- 次のMOIWに出そうなユニットは？
+UPDATE polls SET category = 'idol_other' WHERE id = '763d5932-59de-4fc9-b3e7-56bc07683e92'; -- 次のMOIWに出そうなユニットは？
 UPDATE polls SET category = 'character' WHERE id = '63f2f87d-044c-46fb-8e50-abe0ed9b932c'; -- 1番団結力ありそうなユニット
 UPDATE polls SET category = 'character' WHERE id = 'eed26f6f-915c-46bd-a014-cfcdb3160615'; -- 家族系ユニットといえば ？
-UPDATE polls SET category = 'wish' WHERE id = 'a3c2315c-d159-474c-a1d3-28d4cd8ec593'; -- 学園祭にきてほしいユニットは？
+UPDATE polls SET category = 'idol_other' WHERE id = 'a3c2315c-d159-474c-a1d3-28d4cd8ec593'; -- 学園祭にきてほしいユニットは？
 
 -- 振り分けたあとに古いアプリで作られた分もやめた値を残さない。
 UPDATE polls SET category = 'character' WHERE category IN ('relation', 'together');

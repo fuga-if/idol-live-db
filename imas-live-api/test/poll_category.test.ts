@@ -14,7 +14,7 @@ const create = async (body: unknown) => {
 describe("POST /polls の category", () => {
   it("種類に合うカテゴリを受けて応答に載せる。アイドル系と曲系で組が違う", async () => {
     await insertUser(OWNER);
-    for (const [t, c] of [["idol", "looks"], ["unit", "neta"], ["pair", "character"], ["song", "mood"], ["performance", "live"], ["show", "favorite"], ["idol", "idol_other"], ["song", "song_other"], ["idol", "wish"]]) {
+    for (const [t, c] of [["idol", "looks"], ["unit", "neta"], ["pair", "character"], ["song", "mood"], ["performance", "live"], ["show", "favorite"], ["idol", "idol_other"], ["song", "song_other"]]) {
       const res = await create({ title: "t", target_type: t, category: c });
       expect(res.status, `${t}/${c}`).toBe(201);
       expect(res.body.category).toBe(c);

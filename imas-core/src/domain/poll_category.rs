@@ -1,8 +1,8 @@
 //! お題のカテゴリ (2026-12-02)。作るときに必ず 1 つ選び、一覧で絞る・結果を棚に分けるのに使う。
 //!
 //! アイドル系 (曲以外の人の種類: idol / unit / pair) と曲系 (song / performance / event / show) で別の組。
-//! 2026-12-07 に作り直した (fuga「納得感のあるくくりに」)。アイドルは 見た目・中身・できること・自分の体験・
-//! 公式へのお願い・ネタ、曲は 名曲・場面・雰囲気・つくり・ライブ・歌ってほしい で重ならないように分け、
+//! 2026-12-07 に作り直した (fuga「納得感のあるくくりに」)。アイドルは 外見・内面・パフォーマンス・自分の体験・
+//! ネタ、曲は 名曲・場面・雰囲気・つくり・ライブ・歌ってほしい で重ならないように分け、
 //! どちらもいちばん下に「その他」(値は組ごとに別: idol_other / song_other)。やめた値は [`RETIRED`] で読み替える。
 //! 値 (`wire`) は API の `polls.category` と同じ (imas-live-api migrations/0058_poll_category.sql)。
 //! ここが並びと名前の正本。サーバは値を確かめるだけ。
@@ -22,12 +22,11 @@ pub struct PollCategoryOption {
     pub hint: String,
 }
 
-const IDOL: [(&str, &str, &str, &str); 7] = [
+const IDOL: [(&str, &str, &str, &str); 6] = [
     ("looks", "外見", "LOOKS", "顔・髪型・服・似合う景色や季節"),
     ("character", "内面", "INNER", "性格・〇〇っぽい・姉にしたい・一緒に行きたい"),
     ("talent", "パフォーマンス", "PERFORM", "歌ってほしい曲・歌声・ダンス・演技"),
     ("oshi", "思い出・きっかけ", "STORY", "はじめての担当・知ったきっかけ・衝撃を受けた"),
-    ("wish", "登場・出演", "WISH", "ゲームへの登場・ボイスがつく・ライブや番組への出演"),
     ("neta", "大喜利", "NETA", "〇〇しそう・もしも〇〇なら"),
     ("idol_other", "その他", "OTHER", "どれにも当てはまらないお題"),
 ];
@@ -52,7 +51,7 @@ pub fn current_wire(wire: &str) -> &str {
     RETIRED.iter().find(|(old, _)| *old == wire).map(|(_, new)| *new).unwrap_or(wire)
 }
 
-fn table(target: PollCardTarget) -> &'static [(&'static str, &'static str, &'static str, &'static str); 7] {
+fn table(target: PollCardTarget) -> &'static [(&'static str, &'static str, &'static str, &'static str)] {
     match target {
         PollCardTarget::Idol | PollCardTarget::Unit | PollCardTarget::Pair => &IDOL,
         PollCardTarget::Song | PollCardTarget::Event | PollCardTarget::Show | PollCardTarget::Performance => &SONG,
@@ -88,14 +87,14 @@ mod tests {
     use crate::domain::poll_v2::POLL_TARGETS_IN_ORDER;
 
     #[test]
-    fn every_target_has_seven_unique_categories() {
+    fn every_target_has_unique_categories() {
         for t in POLL_TARGETS_IN_ORDER {
             let opts = poll_category_options(t);
-            assert_eq!(opts.len(), 7);
+            let n = opts.len();
             let mut wires: Vec<_> = opts.iter().map(|o| o.wire.clone()).collect();
             wires.sort();
             wires.dedup();
-            assert_eq!(wires.len(), 7);
+            assert_eq!(wires.len(), n);
         }
     }
 
