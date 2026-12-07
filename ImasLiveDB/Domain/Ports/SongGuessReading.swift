@@ -15,6 +15,8 @@ protocol SongGuessReading: Sendable {
     func candidates(query: String, excludeSongIds: [String]) async throws -> [SongGuessCandidate]
     /// 回答した曲の判定。
     func judge(answerSongId: String, guessSongId: String) async throws -> SongGuessRow?
+    /// まだ答えの候補として残っている曲の数。`guessedSongIds` は 0 曲目を含む全回答。
+    func remainingCount(brandIds: [String], answerSongId: String, guessedSongIds: [String]) async throws -> UInt32
     /// 真剣モードの時間切れで答えたことにする曲。
     func timeoutPick(answerSongId: String, excludeSongIds: [String], seed: UInt64) async throws -> String?
 }

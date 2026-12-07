@@ -119,6 +119,8 @@ data class SongGuessUiState(
     val candidates: List<SongGuessCandidate> = emptyList(),
     /** 推理メモ (回答を足すたびにコアが作り直す)。 */
     val notes: List<SongGuessNote> = emptyList(),
+    /** まだ答えの候補として残っている曲の数 (推理メモの「残り N 曲」)。数えている間は null。 */
+    val remaining: Int? = null,
     val isJudging: Boolean = false,
     val secondsLeft: Int = 0,
     val result: QuizSessionResult? = null,
@@ -161,6 +163,7 @@ class SongGuessViewModel(
                 notes = game?.let { songGuessNotes(listOf(it.opening)) }.orEmpty()
             )
             restartTimer()
+            countRemaining()
         }
     }
 
@@ -197,7 +200,25 @@ class SongGuessViewModel(
         _uiState.value = _uiState.value.copy(
             rows = rows, query = "", candidates = emptyList(), notes = songGuessNotes(opening + rows)
         )
+        countRemaining()
         if (songGuessIsOver(mode.core, row.isCorrect, rows.size.toUInt())) finish() else restartTimer()
+    }
+
+    private var remainingJob: Job? = null
+
+    /** 回答が増えるたびに、残りの候補を数え直す (判定はコア)。 */
+    private fun countRemaining() {
+        remainingJob?.cancel()
+        val s = _uiState.value
+        val game = s.game ?: return
+        val guessed = listOf(game.opening.songId) + s.rows.map { it.songId }
+        val brandIds = selectedBrandIds.toList()
+        remainingJob = viewModelScope.launch {
+            val n = runCatching {
+                snapshots.query { it.songGuessRemainingCount(brandIds, game.answerSongId, guessed) }
+            }.getOrNull()
+            _uiState.value = _uiState.value.copy(remaining = n?.toInt())
+        }
     }
 
     fun finish() {
@@ -355,7 +376,7 @@ private fun SongGuessPlay(game: SongGuessGame, state: SongGuessUiState, viewMode
         }
     }
 
-    SongGuessNotesCard(state.notes)
+    SongGuessNotesCard(state.notes, state.remaining)
     SongGuessBoard(rows = state.rows, opening = game.opening)
     GiveUpButton { viewModel.finish() }
 }

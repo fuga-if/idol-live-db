@@ -31,6 +31,8 @@ struct SongGuessView: View {
     @State private var openRowId: String?
     /// 推理メモ (回答を足すたびにコアが作り直す)。
     @State private var notes: [SongGuessNote] = []
+    /// まだ答えの候補として残っている曲の数 (推理メモの「残り N 曲」)。数えている間は nil。
+    @State private var remaining: Int?
     @State private var appeared = false
     @FocusState private var isFieldFocused: Bool
     @Environment(\.dismiss) private var dismiss
@@ -75,6 +77,8 @@ struct SongGuessView: View {
             DetailSheetView(destination: dest).environment(database)
         }
         .task { await startGame() }
+        // 回答が増えるたびに、残りの候補を数え直す (判定はコア)。
+        .task(id: "\(game?.answerSongId ?? "")#\(rows.count)") { await countRemaining() }
         .onDisappear {
             timer?.cancel()
             MusicKitService.shared.stop()
@@ -102,7 +106,7 @@ struct SongGuessView: View {
     @ViewBuilder
     private func playView(_ game: SongGuessGame) -> some View {
         progress
-        SongGuessNotesCard(notes: notes)
+        SongGuessNotesCard(notes: notes, remaining: remaining)
         SongGuessBoard(rows: rows, opening: game.opening, openId: $openRowId)
         giveUpButton.padding(.top, 4)
     }
@@ -361,6 +365,15 @@ struct SongGuessView: View {
         let hits = (try? await AppContainer.shared.songGuessReading.candidates(query: text, excludeSongIds: exclude)) ?? []
         guard text == query else { return }
         withAnimation(.easeOut(duration: 0.15)) { candidates = hits }
+    }
+
+    private func countRemaining() async {
+        guard let game else { remaining = nil; return }
+        let guessed = [game.opening.songId] + rows.map(\.songId)
+        let n = try? await AppContainer.shared.songGuessReading.remainingCount(
+            brandIds: Array(selectedBrandIds), answerSongId: game.answerSongId, guessedSongIds: guessed)
+        guard !Task.isCancelled else { return }
+        remaining = n.map(Int.init)
     }
 
     private func pick(_ songId: String) {

@@ -225,9 +225,26 @@ fun SongGuessBoard(rows: List<SongGuessRow>, opening: SongGuessRow?) {
 
 /** 推理メモ (答えの曲の札)。分かったことを項目ごとに 1 行で。 */
 @Composable
-fun SongGuessNotesCard(notes: List<SongGuessNote>) {
+fun SongGuessNotesCard(notes: List<SongGuessNote>, remaining: Int?) {
     QuizTicket {
-        QuizTicketHeading(label = "MEMO", question = "答えの曲は…")
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            Box(Modifier.weight(1f)) { QuizTicketHeading(label = "MEMO", question = "答えの曲は…") }
+            // まだ答えの候補として残っている曲の数 (数えている間は「—」)。
+            Column(
+                horizontalAlignment = Alignment.End,
+                modifier = Modifier
+                    .padding(end = 18.dp)
+                    .clearAndSetSemantics {
+                        contentDescription = remaining?.let { "候補は残り${it}曲" } ?: "候補を数えています"
+                    }
+            ) {
+                Text("残り", style = QS.mono(11, tracking = 1.2f), color = QS.paperSub)
+                Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text(remaining?.let { "%,d".format(it) } ?: "—", style = QS.num(30), color = QS.paperInk)
+                    Text("曲", style = QS.text(12, FontWeight.Bold), color = QS.paperSub, modifier = Modifier.padding(bottom = 4.dp))
+                }
+            }
+        }
         QuizTicketNotch()
         Column(Modifier.padding(start = 18.dp, end = 18.dp, bottom = 8.dp)) {
             notes.forEachIndexed { i, note ->

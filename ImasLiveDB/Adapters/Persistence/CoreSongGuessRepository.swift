@@ -20,6 +20,12 @@ struct CoreSongGuessRepository: SongGuessReading {
         try await snapshot.withStore { try $0.songGuessJudge(answerSongId: answerSongId, guessSongId: guessSongId) }
     }
 
+    func remainingCount(brandIds: [String], answerSongId: String, guessedSongIds: [String]) async throws -> UInt32 {
+        try await snapshot.withStore {
+            try $0.songGuessRemainingCount(brandIds: brandIds, answerSongId: answerSongId, guessedSongIds: guessedSongIds)
+        }
+    }
+
     func timeoutPick(answerSongId: String, excludeSongIds: [String], seed: UInt64) async throws -> String? {
         try await snapshot.withStore {
             try $0.songGuessTimeoutPick(answerSongId: answerSongId, excludeSongIds: excludeSongIds, seed: seed)

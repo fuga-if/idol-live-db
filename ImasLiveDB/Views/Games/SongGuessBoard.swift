@@ -185,10 +185,28 @@ struct SongGuessBoard: View {
 /// 推理メモ (答えの曲の札)。分かったことを項目ごとに 1 行で。
 struct SongGuessNotesCard: View {
     let notes: [SongGuessNote]
+    /// まだ答えの候補として残っている曲の数 (数えている間は nil)。
+    let remaining: Int?
 
     var body: some View {
         QuizTicket {
-            QuizTicketHeading(label: "MEMO", question: "答えの曲は…")
+            HStack(alignment: .center, spacing: 14) {
+                QuizTicketHeading(label: "MEMO", question: "答えの曲は…")
+                Spacer(minLength: 0)
+                VStack(alignment: .trailing, spacing: 0) {
+                    Text("残り").font(QS.mono(11)).tracking(1.2).foregroundStyle(QS.paperSub)
+                    HStack(alignment: .lastTextBaseline, spacing: 3) {
+                        Text(remaining.map { $0.formatted() } ?? "—")
+                            .font(QS.num(30)).foregroundStyle(QS.paperInk)
+                            .contentTransition(.numericText(countsDown: true))
+                        Text("曲").font(QS.text(12, weight: .bold)).foregroundStyle(QS.paperSub)
+                    }
+                }
+                .padding(.trailing, 18)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(remaining.map { "候補は残り\($0)曲" } ?? "候補を数えています")
+                .animation(.spring(response: 0.5, dampingFraction: 0.8), value: remaining)
+            }
             QuizTicketNotch()
             VStack(spacing: 0) {
                 ForEach(Array(notes.enumerated()), id: \.offset) { i, note in
