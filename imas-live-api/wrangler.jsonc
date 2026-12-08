@@ -25,7 +25,7 @@
     // これより古いアプリは開けなくなる (GET /minimum-version)。上げる前に docs/MINIMUM_VERSION.md を読む。
     // 必ずストアで公開済みの版にする。空にすると下限なし。
     "MINIMUM_VERSION_IOS": "2.11.0",
-    "MINIMUM_VERSION_ANDROID": "2.11.0",
+    "MINIMUM_VERSION_ANDROID": "2.10.0",
     // Pデスクの材料を取り込む (公式ニュース・CloudKit の新しい曲とセトリ。p_desk.ts)。"on" 以外は取り込まない
     // (テストは vitest.config.ts で "off" にして外へ通信させない)。
     "P_DESK_INGEST": "on",
