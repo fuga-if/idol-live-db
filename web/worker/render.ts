@@ -313,12 +313,15 @@ ${list.notes.length ? rows(list.notes, now) : EMPTY}${more}</div>`;
   };
 }
 
-/** 本文の小見出しに id を振り、目次を作る。2 つ未満なら目次は出さない。 */
+/**
+ * 本文の一番上の段の見出し (`<h2>`、ノートの大見出しは `<h2 class="h-large">`) に id を振り、目次を作る。
+ * 2 つ未満なら目次は出さない。大見出しのある本文の小見出し (`<h3>`) は目次に入れない。
+ */
 export function withToc(html: string): { html: string; toc: string } {
   const heads: string[] = [];
-  const out = html.replace(/<h2>([\s\S]*?)<\/h2>/g, (_, inner: string) => {
+  const out = html.replace(/<h2( class="h-large")?>([\s\S]*?)<\/h2>/g, (_, large: string | undefined, inner: string) => {
     heads.push(inner);
-    return `<h2 class="article-page__h" id="h${heads.length}">${inner}</h2>`;
+    return `<h2 class="article-page__h${large ? " h-large" : ""}" id="h${heads.length}">${inner}</h2>`;
   });
   if (heads.length < 2) return { html: out, toc: "" };
   const items = heads.map((h, i) => `<li><a href="#h${i + 1}">${h}</a></li>`).join("");

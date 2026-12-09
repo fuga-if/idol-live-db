@@ -14,7 +14,7 @@ use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
 
-use imas_article::{Block, Embed, Inline, Syntax};
+use imas_article::{Align, Block, Embed, Inline, Syntax};
 
 /// 題の文字数の上限 (サーバの `MAX_TITLE_CHARS` と同じ)。
 pub const NOTE_MAX_TITLE_CHARS: u32 = 80;
@@ -65,14 +65,15 @@ pub fn note_kind_label(wire: &str) -> String {
 // 見たまま編集とのやりとり
 // ---------------------------------------------------------------------------
 //
-//   {"blocks":[{"t":"h","text":"MC"},
+//   {"blocks":[{"t":"h","text":"MC"}, {"t":"h","text":"DAY1","big":true,"align":"center"},
 //              {"t":"p","runs":[{"text":"とても"},{"text":"よかった","b":true},{"text":"曲","kind":"song","id":"s1"}]},
 //              {"t":"ul","items":[[{"text":"項目"}]]},
 //              {"t":"q","runs":[{"text":"引用"}]},
 //              {"t":"hr"},
 //              {"t":"embed","kind":"setlist","id":"show_1","from":19,"to":21,"caption":"…","image":false}]}
 //
-// `caption` と `image` は見せるためだけのもので、Markdown に戻すときは読まない。
+// `caption` と `image` と `song` は見せるためだけのもので、Markdown に戻すときは読まない。
+// `big` は大見出し、`align` は見出しと段落の寄せ (`center` / `right`、左寄せは書かない)。
 
 #[derive(Serialize, Deserialize, Default)]
 struct Run {
@@ -89,9 +90,20 @@ struct Run {
 #[serde(tag = "t")]
 enum EditorBlock {
     #[serde(rename = "h")]
-    Heading { text: String },
+    Heading {
+        text: String,
+        /// 大見出し。
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        big: bool,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        align: Option<String>,
+    },
     #[serde(rename = "p")]
-    Paragraph { runs: Vec<Run> },
+    Paragraph {
+        runs: Vec<Run>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        align: Option<String>,
+    },
     #[serde(rename = "ul")]
     List { items: Vec<Vec<Run>> },
     #[serde(rename = "q")]
@@ -116,7 +128,20 @@ enum EditorBlock {
         /// 歌詞の差し込みを書く画面で見せる行 (アプリの中だけ。Markdown に戻すときは読まない)。
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         lines: Vec<String>,
+        /// セトリの 1 曲だけの差し込みを、曲のカードで見せる中身 (アプリの中だけ)。
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        song: Option<SongCard>,
     },
+}
+
+/// 1 曲のカードの中身。
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
+struct SongCard {
+    /// 曲順 (M12 の 12)。
+    no: u32,
+    title: String,
+    /// 歌った人・名義の 1 行。
+    sub: String,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -339,6 +364,7 @@ fn embed_block(e: &Embed, names: &HashMap<(String, String), String>) -> EditorBl
         image: e.is_web_image(),
         hint: if e.is_own_image() { NOTE_IMAGE_GUIDELINE.into() } else { String::new() },
         lines: Vec::new(),
+        song: None,
     }
 }
 
@@ -354,23 +380,67 @@ fn runs_of(inlines: &[Inline]) -> Vec<Run> {
 }
 
 /// 本文を編集画面に渡す JSON にする。`names` は [`note_embeds`] の名前を引いたもの。
-pub fn note_editor_json(markdown: &str, names: &[NoteEmbedName]) -> String {
+/// `songs` は本文に出てくる公演のセトリ (1 曲だけの差し込みを曲のカードで見せるため。無ければ札で見せる)。
+pub fn note_editor_json(markdown: &str, names: &[NoteEmbedName], songs: &[NoteSetlistSong]) -> String {
     let names: HashMap<(String, String), String> =
         names.iter().map(|n| ((n.kind.clone(), n.id.clone()), n.name.clone())).collect();
     let doc = imas_article::parse(markdown, Syntax::NOTE);
-    let blocks = doc
-        .blocks
-        .iter()
-        .map(|b| match b {
-            Block::Heading(t) => EditorBlock::Heading { text: t.clone() },
-            Block::Paragraph(i) => EditorBlock::Paragraph { runs: runs_of(i) },
-            Block::List(items) => EditorBlock::List { items: items.iter().map(|i| runs_of(i)).collect() },
-            Block::Quote(i) => EditorBlock::Quote { runs: runs_of(i) },
-            Block::Rule => EditorBlock::Rule,
-            Block::Embed(e) => embed_block(e, &names),
-        })
-        .collect();
+    let mut blocks = Vec::new();
+    for b in &doc.blocks {
+        match b {
+            Block::Aligned { align, blocks: inner } => {
+                blocks.extend(inner.iter().map(|b| editor_block(b, &names, songs, Some(align.word().to_string()))));
+            }
+            b => blocks.push(editor_block(b, &names, songs, None)),
+        }
+    }
     serde_json::to_string(&EditorDoc { blocks }).unwrap_or_else(|_| r#"{"blocks":[]}"#.into())
+}
+
+fn editor_block(
+    b: &Block,
+    names: &HashMap<(String, String), String>,
+    songs: &[NoteSetlistSong],
+    align: Option<String>,
+) -> EditorBlock {
+    match b {
+        Block::Heading(t) => EditorBlock::Heading { text: t.clone(), big: false, align },
+        Block::LargeHeading(t) => EditorBlock::Heading { text: t.clone(), big: true, align },
+        Block::Paragraph(i) => EditorBlock::Paragraph { runs: runs_of(i), align },
+        Block::List(items) => EditorBlock::List { items: items.iter().map(|i| runs_of(i)).collect() },
+        Block::Quote(i) => EditorBlock::Quote { runs: runs_of(i) },
+        Block::Rule => EditorBlock::Rule,
+        Block::Embed(e) => {
+            let mut block = embed_block(e, names);
+            if let (EditorBlock::Embed { song, .. }, Some((f, t))) = (&mut block, e.range) {
+                if e.kind == "setlist" && f == t {
+                    *song = songs.iter().find(|s| s.show_id == e.id && s.position == f).map(song_card);
+                }
+            }
+            block
+        }
+        // 寄せの中に寄せは無い (読み方が作らない)。
+        Block::Aligned { .. } => EditorBlock::Rule,
+    }
+}
+
+fn song_card(s: &NoteSetlistSong) -> SongCard {
+    SongCard { no: s.position, title: s.title.clone(), sub: s.sub.clone() }
+}
+
+fn align_of(word: Option<&str>) -> Option<Align> {
+    word.and_then(Align::from_word)
+}
+
+/// 見出し・段落を、寄せごとにまとめて置く (続いた同じ寄せは 1 つの囲みに)。
+fn push_aligned(blocks: &mut Vec<Block>, align: Option<Align>, block: Block) {
+    match align {
+        None => blocks.push(block),
+        Some(a) => match blocks.last_mut() {
+            Some(Block::Aligned { align: last, blocks: inner }) if *last == a => inner.push(block),
+            _ => blocks.push(Block::Aligned { align: a, blocks: vec![block] }),
+        },
+    }
 }
 
 /// 差し込みを 1 つ足すときに編集画面へ渡す JSON (ブロック 1 つ)。`name` は表示名 (web は URL のままでよい)。
@@ -437,16 +507,17 @@ pub fn note_markdown_from_editor_json(json: &str) -> String {
     let mut blocks: Vec<Block> = Vec::new();
     for b in doc.blocks {
         match b {
-            EditorBlock::Heading { text } => {
+            EditorBlock::Heading { text, big, align } => {
                 let t = text.split_whitespace().collect::<Vec<_>>().join(" ");
                 if !t.is_empty() {
-                    blocks.push(Block::Heading(t));
+                    let h = if big { Block::LargeHeading(t) } else { Block::Heading(t) };
+                    push_aligned(&mut blocks, align_of(align.as_deref()), h);
                 }
             }
-            EditorBlock::Paragraph { runs } => {
+            EditorBlock::Paragraph { runs, align } => {
                 let i = inlines_of(runs);
                 if has_text(&i) {
-                    blocks.push(Block::Paragraph(i));
+                    push_aligned(&mut blocks, align_of(align.as_deref()), Block::Paragraph(i));
                 }
             }
             EditorBlock::Quote { runs } => {
@@ -530,7 +601,8 @@ fn error_ja(reason: &str) -> &'static str {
         "markdown is required" | "body is empty" => "本文が空です。",
         "body is too long" => "本文が長すぎます（2 万字まで）。",
         "body has too many blocks" => "段落や見出しが多すぎます。",
-        "only ## headings are allowed" => "見出しは 1 段だけ使えます。",
+        "only ## headings are allowed" | "only # and ## headings are allowed" => "見出しは大見出しと小見出しの 2 段だけ使えます。",
+        "only headings and paragraphs can be aligned, in a closed ::: block" => "寄せられるのは見出しと段落だけです。",
         "heading is empty" => "空の見出しがあります。",
         "heading is too long" => "見出しが長すぎます（60 字まで）。",
         "images are not allowed" => "画像は差し込みの「画像」から上げてください。",
@@ -606,6 +678,121 @@ pub fn note_rejection_message(status: u16, response_json: &str) -> String {
 /// 公開したブログの Web の URL。
 pub fn note_web_url_for(id: &str) -> String {
     format!("{}/notes/{}/", crate::domain::share_text::WEB_ORIGIN, id)
+}
+
+// ---------------------------------------------------------------------------
+// セトリの曲を 1 曲ずつ差し込む (`::setlist[公演id]{from=n to=n}` を曲の数だけ)
+// ---------------------------------------------------------------------------
+//
+// 感想を曲の間に挟めるように、選んだ曲を 1 曲 1 つの差し込みにする。間に何も書かなければ
+// 読む側 (Web・書く画面) で続いた曲がつながった 1 つの表に見える。
+
+/// セトリの 1 行 (選ぶ画面と、書く画面の曲のカードに使う)。
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
+pub struct NoteSetlistSong {
+    pub show_id: String,
+    /// 曲順 (M12 の 12)。**歌った行だけを 1 から数えた番号** で、`::setlist{from to}` の範囲と、
+    /// 読む側 (API の `note_render.ts` が使う web_export の `card.setlist[].no`) と同じ数え方。
+    /// DB の `setlist_items.position` (DJ・音源の行も数え、1 から始まるとも限らない) ではない。
+    pub position: u32,
+    /// セクション (「LOVE-Party」など)。無ければ空。
+    pub section: String,
+    pub title: String,
+    /// 歌った人・名義の 1 行 ([`note_setlist_song_sub`] で作る)。
+    pub sub: String,
+}
+
+/// 選ぶ画面の 1 まとまり (セクションの見出し + 曲)。
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
+pub struct NoteSetlistPickSection {
+    /// セクションの名前。セクションの無い公演は空 (見出しを出さない)。
+    pub title: String,
+    pub songs: Vec<NoteSetlistSong>,
+}
+
+/// 名前を並べる上限 (超えたら「ほか N 人」)。
+const SONG_SUB_NAMES: usize = 3;
+
+/// 曲のカードの 2 行目。名義 (ユニット名) があればそれ、無ければ歌った人を 3 人まで並べ、
+/// 多ければ「A・B ほか N 人」。誰も分からなければ空。
+pub fn note_setlist_song_sub(unit_name: Option<&str>, performers: &[String]) -> String {
+    if let Some(u) = unit_name.map(str::trim).filter(|u| !u.is_empty()) {
+        return u.to_string();
+    }
+    if performers.len() <= SONG_SUB_NAMES {
+        return performers.join("・");
+    }
+    format!("{} ほか {} 人", performers[..2].join("・"), performers.len() - 2)
+}
+
+/// 公演のセトリを、選ぶ画面と曲のカードの形にする。歌った行だけを披露順に 1 から数える
+/// (DJ・音源再生の行は選べない・数えない。web_export の `cards.rs` と同じ数え方)。
+pub fn note_setlist_songs(snap: &crate::domain::snapshot::Snapshot, show_id: &str) -> Vec<NoteSetlistSong> {
+    let Some(&show) = snap.show_index_by_id.get(show_id) else { return Vec::new() };
+    snap.sung_items_by_show(show)
+        .enumerate()
+        .map(|(n, ii)| {
+            let item = &snap.setlist_items[ii as usize];
+            let names: Vec<String> =
+                snap.performers_by_item[ii as usize].iter().map(|&i| snap.idols[i as usize].name.clone()).collect();
+            NoteSetlistSong {
+                show_id: show_id.to_string(),
+                position: n as u32 + 1,
+                section: item.section.clone().unwrap_or_default(),
+                title: snap.songs[item.song as usize].title.clone(),
+                sub: note_setlist_song_sub(item.unit_name.as_deref(), &names),
+            }
+        })
+        .collect()
+}
+
+/// 選ぶ画面の並び。曲順に並べ、続いた同じセクションを 1 つのまとまりにする。
+pub fn note_setlist_pick_sections(songs: &[NoteSetlistSong]) -> Vec<NoteSetlistPickSection> {
+    let mut sorted = songs.to_vec();
+    sorted.sort_by_key(|s| s.position);
+    let mut out: Vec<NoteSetlistPickSection> = Vec::new();
+    for s in sorted {
+        match out.last_mut() {
+            Some(sec) if sec.title == s.section => sec.songs.push(s),
+            _ => out.push(NoteSetlistPickSection { title: s.section.clone(), songs: vec![s] }),
+        }
+    }
+    out
+}
+
+/// 選んだ曲を書く画面に入れる JSON (差し込みのブロックの配列。曲順に、1 曲 1 つ)。
+/// `show_name` は札の名前 (曲のカードで見せるので、ふつうは見えない)。
+pub fn note_setlist_song_blocks_json(songs: &[NoteSetlistSong], positions: &[u32], show_name: &str) -> String {
+    let mut picked: Vec<&NoteSetlistSong> = songs.iter().filter(|s| positions.contains(&s.position)).collect();
+    picked.sort_by_key(|s| s.position);
+    picked.dedup_by_key(|s| s.position);
+    let blocks: Vec<EditorBlock> = picked
+        .into_iter()
+        .map(|s| {
+            let e = Embed { kind: "setlist".into(), id: s.show_id.clone(), range: Some((s.position, s.position)) };
+            let names = HashMap::from([(("setlist".to_string(), s.show_id.clone()), show_name.to_string())]);
+            let mut block = embed_block(&e, &names);
+            if let EditorBlock::Embed { song, .. } = &mut block {
+                *song = Some(song_card(s));
+            }
+            block
+        })
+        .collect();
+    serde_json::to_string(&blocks).unwrap_or_else(|_| "[]".into())
+}
+
+/// 本文に出てくる、1 曲だけのセトリの差し込みの公演 (曲のカードを見せるためにセトリを読む公演)。
+pub fn note_setlist_song_shows(markdown: &str) -> Vec<String> {
+    let doc = imas_article::parse(markdown, Syntax::NOTE);
+    let mut out: Vec<String> = Vec::new();
+    for b in doc.flat_blocks() {
+        if let Block::Embed(e) = b {
+            if e.kind == "setlist" && matches!(e.range, Some((f, t)) if f == t) && !out.contains(&e.id) {
+                out.push(e.id.clone());
+            }
+        }
+    }
+    out
 }
 
 // ---------------------------------------------------------------------------
@@ -878,6 +1065,76 @@ mod tests {
         NoteShowCandidate { id: id.into(), event_id: event.into(), event_name: format!("LIVE {event}"), show_name: show.into(), date: date.into() }
     }
 
+    fn song(pos: u32, section: &str, title: &str) -> NoteSetlistSong {
+        NoteSetlistSong { show_id: "sh1".into(), position: pos, section: section.into(), title: title.into(), sub: format!("人{pos}") }
+    }
+
+    #[test]
+    fn large_headings_and_aligns_round_trip_through_the_editor() {
+        let md = "# LOVE-Party\n\n## MC\n\n::: center\n# 真ん中\n\n「ありがとう」\n:::\n\n::: right\n— 挨拶より\n:::\n";
+        let json = note_editor_json(md, &[], &[]);
+        assert!(json.contains(r#"{"t":"h","text":"LOVE-Party","big":true}"#), "{json}");
+        assert!(json.contains(r#"{"t":"h","text":"真ん中","big":true,"align":"center"}"#), "{json}");
+        assert!(json.contains(r#""align":"right""#), "{json}");
+        assert_eq!(note_markdown_from_editor_json(&json), md);
+        // 左寄せ・知らない寄せは囲まない。続いた同じ寄せは 1 つの囲みに。
+        let j = r#"{"blocks":[{"t":"p","runs":[{"text":"a"}],"align":"left"},{"t":"p","runs":[{"text":"b"}],"align":"center"},{"t":"h","text":"c","align":"center"},{"t":"p","runs":[{"text":"d"}],"align":"right"}]}"#;
+        assert_eq!(note_markdown_from_editor_json(j), "a\n\n::: center\nb\n\n## c\n:::\n\n::: right\nd\n:::\n");
+    }
+
+    #[test]
+    fn single_song_setlist_embeds_show_as_song_cards() {
+        let songs = vec![song(12, "LOVE-Party", "Palette"), song(14, "LOVE-Party", "もしも")];
+        let json = note_setlist_song_blocks_json(&songs, &[14, 12, 12, 99], "LIVE DAY1");
+        let blocks: Vec<serde_json::Value> = serde_json::from_str(&json).unwrap();
+        assert_eq!(blocks.len(), 2);
+        assert_eq!(blocks[0]["from"], 12);
+        assert_eq!(blocks[0]["to"], 12);
+        assert_eq!(blocks[0]["song"]["title"], "Palette");
+        assert_eq!(blocks[1]["song"]["no"], 14);
+        // 書く画面に入れて戻すと、1 曲ずつの差し込みになる (カードの中身は持たない)。
+        let doc = format!(r#"{{"blocks":[{},{{"t":"p","runs":[{{"text":"感想"}}]}},{}]}}"#, blocks[0], blocks[1]);
+        let md = note_markdown_from_editor_json(&doc);
+        assert_eq!(md, "::setlist[sh1]{from=12 to=12}\n\n感想\n\n::setlist[sh1]{from=14 to=14}\n");
+        assert_eq!(note_setlist_song_shows(&md), vec!["sh1"]);
+        // 読み込むと曲のカードに戻る。範囲のあるセトリは札のまま。
+        let back = note_editor_json(&(md + "\n::setlist[sh1]{from=1 to=3}\n"), &[], &songs);
+        assert!(back.contains(r#""song":{"no":12,"title":"Palette","sub":"人12"}"#), "{back}");
+        assert_eq!(back.matches(r#""song""#).count(), 2);
+    }
+
+    #[test]
+    fn setlist_songs_count_only_sung_rows_from_one() {
+        let snap = crate::test_support::bundle_snapshot();
+        // DJ・音源の行を含む公演 (DB の position と歌った曲の番号がずれる公演)。
+        let show = (0..snap.shows.len() as u32)
+            .find(|&s| {
+                let items = &snap.setlist_items_by_show[s as usize];
+                items.iter().any(|&i| !snap.setlist_items[i as usize].is_sung())
+                    && items.iter().filter(|&&i| snap.setlist_items[i as usize].is_sung()).count() >= 3
+            })
+            .expect("音源の行を含む公演がある");
+        let id = snap.shows[show as usize].id.clone();
+        let songs = note_setlist_songs(&snap, &id);
+        let sung: Vec<u32> = snap.sung_items_by_show(show).collect();
+        assert_eq!(songs.len(), sung.len());
+        assert_eq!(songs.iter().map(|s| s.position).collect::<Vec<_>>(), (1..=sung.len() as u32).collect::<Vec<_>>());
+        assert_eq!(songs[0].title, snap.songs[snap.setlist_items[sung[0] as usize].song as usize].title);
+        assert!(note_setlist_songs(&snap, "no-such-show").is_empty());
+    }
+
+    #[test]
+    fn setlist_pick_sections_and_song_sub() {
+        let songs = vec![song(3, "B", "c"), song(1, "A", "a"), song(2, "A", "b"), song(4, "", "d")];
+        let secs = note_setlist_pick_sections(&songs);
+        assert_eq!(secs.iter().map(|s| (s.title.as_str(), s.songs.len())).collect::<Vec<_>>(), vec![("A", 2), ("B", 1), ("", 1)]);
+        let names: Vec<String> = ["あ", "い", "う", "え"].iter().map(|s| s.to_string()).collect();
+        assert_eq!(note_setlist_song_sub(Some("ユニット"), &names), "ユニット");
+        assert_eq!(note_setlist_song_sub(Some(" "), &names[..3]), "あ・い・う");
+        assert_eq!(note_setlist_song_sub(None, &names), "あ・い ほか 2 人");
+        assert_eq!(note_setlist_song_sub(None, &[]), "");
+    }
+
     #[test]
     fn show_sections_one_heading_per_event_days_in_order() {
         // 新しい順 (参加を付けた公演の並び)。
@@ -1041,7 +1298,7 @@ mod tests {
     #[test]
     fn editor_round_trip_keeps_note_syntax() {
         let md = "## MC\n\nとても**よかった**し[自分REST@RT](song:s1)も\n2 行目\n\n- 項目\n\n> 引用の文\n> 続き\n\n---\n\n::setlist[show_1]{from=19 to=21}\n\n::web[https://i.imgur.com/a.png]\n";
-        let json = note_editor_json(md, &[name("setlist", "show_1", "〇〇 DAY1")]);
+        let json = note_editor_json(md, &[name("setlist", "show_1", "〇〇 DAY1")], &[]);
         assert!(json.contains(r#""caption":"セトリ · 〇〇 DAY1 · 19〜21 曲目""#), "{json}");
         assert!(json.contains(r#""image":true"#));
         assert_eq!(note_markdown_from_editor_json(&json), md);
@@ -1083,7 +1340,12 @@ mod tests {
     fn publish_problems() {
         assert_eq!(note_publish_problem(" ", "本文").as_deref(), Some("題を入れてください。"));
         assert_eq!(note_publish_problem("題", "").as_deref(), Some("本文が空です。"));
-        assert_eq!(note_publish_problem("題", "# 大見出し").as_deref(), Some("見出しは 1 段だけ使えます。（1 行目あたり）"));
+        assert_eq!(note_publish_problem("題", "# 大見出し"), None);
+        assert_eq!(
+            note_publish_problem("題", "### 小さすぎ").as_deref(),
+            Some("見出しは大見出しと小見出しの 2 段だけ使えます。（1 行目あたり）")
+        );
+        assert_eq!(note_publish_problem("題", "::: center\n- 項目\n:::").as_deref(), Some("寄せられるのは見出しと段落だけです。（1 行目あたり）"));
         assert_eq!(note_publish_problem("題", "本文"), None);
     }
 

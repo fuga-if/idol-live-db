@@ -136,6 +136,13 @@ it("小見出しが 2 つ以上なら目次を作り、見出しに飛び先を�
   expect(two.toc).toContain('<a href="#h2">B &amp; C</a>');
 });
 
+it("大見出しのある本文は大見出しだけで目次を作り、小見出し (h3) は入れない", () => {
+  const r = withToc('<h2 class="h-large">LOVE</h2><h3>MC</h3><p>x</p><h2 class="h-large">CHILL</h2>');
+  expect(r.html).toBe('<h2 class="article-page__h h-large" id="h1">LOVE</h2><h3>MC</h3><p>x</p><h2 class="article-page__h h-large" id="h2">CHILL</h2>');
+  expect(r.toc).toContain('<a href="#h2">CHILL</a>');
+  expect(r.toc).not.toContain("MC");
+});
+
 it("本文のタグ・言葉へのリンクは、ビルドの行き先表にあるものだけ道を付ける", async () => {
   const { resolveRefs } = await import("../worker/render");
   const html = '<p><a data-ref="song_tag:uo">UO</a>と<a data-ref="term:ペンラ芸">ペンラ芸</a>と<a data-ref="term:無い言葉">無い</a>と<a data-ref="song_tag:x">外</a></p>';

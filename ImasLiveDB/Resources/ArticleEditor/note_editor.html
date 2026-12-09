@@ -5,17 +5,22 @@
   見た目はアプリのほかの画面と分けて、静かな紙面にする (広い余白・細い題・ゆったりした本文・
   罫と飾りを減らす)。題と本文を 1 枚の紙に置き、スクロールも 1 つ。
 
-  ここは Markdown を知らない。見出し (h2)・段落 (p)・箇条書き (ul/li)・引用 (blockquote)・区切り線 (hr)・
+  ここは Markdown を知らない。大見出し (h2)・小見出し (h3)・段落 (p)・箇条書き (ul/li)・引用 (blockquote)・区切り線 (hr)・
   差し込み (div.embed)、文字の太字 (b) とリンク (a[data-kind][data-id]) だけを扱い、アプリとは JSON で
   やりとりする。Markdown との行き来と書き方の規則は imas-core (note_editor_json / note_markdown_from_editor_json)。
 
   アプリ → ここ:  editor.load(json) / editor.setTitle(text) / editor.setMeta(text)
-                  editor.setBlock('h'|'p'|'ul'|'q') / editor.toggleBold() / editor.insertRule()
-                  editor.insertEmbed(block) / editor.beginLink() / editor.insertLink(kind, id, text) / editor.removeLink()
+                  editor.setBlock('h1'|'h'|'p'|'ul'|'q') / editor.setAlign(''|'center'|'right')
+                  editor.toggleBold() / editor.insertRule()
+                  editor.insertEmbed(block) / editor.insertEmbeds([block…]) / editor.beginLink() / editor.insertLink(kind, id, text) / editor.removeLink()
                   editor.theme({...}) / editor.focusTitle() / editor.focusBody() / editor.blur()
                   editor.setReadOnly(bool)  (公開前のプレビュー: 書けなくして、外す・空の案内を隠す)
   ここ → アプリ:  {type:'ready'} / {type:'change', json} / {type:'title', text}
-                  {type:'state', block, inLink, bold, focused} / {type:'link', text} / {type:'meta'}
+                  {type:'state', block, align, inLink, bold, focused} / {type:'link', text} / {type:'meta'}
+
+  見出し・段落の寄せは data-align。セトリの 1 曲だけの差し込みは曲のカード (.embed.song) で見せ、
+  間に文字の無いカードどうしは 1 つの表のようにつなぐ (間の空の段落は畳み、カードを押すと開く)。
+  右クリック (パソコン) で書式のメニュー。アプリは OS の選択メニューから同じ命令を呼ぶ。
 -->
 <html lang="ja">
 <head>
@@ -49,8 +54,20 @@
 
   #doc { outline: none; min-height: 40vh; word-break: break-word; caret-color: var(--ink); }
   #doc p { margin: 0 0 1.3em; }
-  #doc h2 { font-size: 19px; font-weight: 600; line-height: 1.7; letter-spacing: 0.04em; margin: 2.2em 0 0.7em; }
-  #doc > h2:first-child { margin-top: 0.4em; }
+  #doc h2 { font-size: 23px; font-weight: 700; line-height: 1.55; letter-spacing: 0.03em; margin: 2.2em 0 0.7em; }
+  #doc h3 { font-size: 19px; font-weight: 600; line-height: 1.7; letter-spacing: 0.04em; margin: 2em 0 0.6em; }
+  #doc > h2:first-child, #doc > h3:first-child { margin-top: 0.4em; }
+  #doc [data-align=center] { text-align: center; }
+  #doc [data-align=right] { text-align: right; }
+  /* 書いている間だけ、見出しの左に「大」「小」の印。カーソルのある見出しは濃く。 */
+  body:not(.reading) #doc h2, body:not(.reading) #doc h3 { position: relative; }
+  body:not(.reading) #doc h2::before, body:not(.reading) #doc h3::before {
+    position: absolute; left: -24px; top: 0.6em; padding: 2px 3px; border-radius: 3px;
+    font-size: 10px; line-height: 1; font-weight: 600; letter-spacing: 0; color: var(--bg); background: var(--ink3);
+  }
+  body:not(.reading) #doc h2::before { content: "大"; }
+  body:not(.reading) #doc h3::before { content: "小"; }
+  body:not(.reading) #doc .here::before { background: var(--ink); }
   #doc ul { margin: 0 0 1.3em; padding-left: 1.2em; }
   #doc li { margin: 0.15em 0; }
   #doc li::marker { color: var(--ink3); }
@@ -74,12 +91,43 @@
     font-size: 12px; color: var(--ink3); letter-spacing: 0.06em; -webkit-tap-highlight-color: transparent;
   }
 
+  /* セトリの 1 曲のカード。続いたカードは角とすき間を消して 1 つの表に。 */
+  #doc .embed.song {
+    display: grid; grid-template-columns: 2.8em 1fr auto; align-items: center; column-gap: 8px;
+    padding: 10px 12px; border: 0; border-radius: 10px; background: var(--card, rgba(127,127,127,0.1));
+    color: var(--ink); line-height: 1.45;
+  }
+  #doc .embed.song .remove { float: none; order: 3; grid-column: 3; grid-row: 1; margin: 0; }
+  #doc .embed.song .no { font-size: 12px; color: var(--ink3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  #doc .embed.song .t { font-size: 15px; font-weight: 600; letter-spacing: 0.02em; }
+  #doc .embed.song .s { font-size: 12px; color: var(--ink2); }
+  #doc .embed.song.jt { margin-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
+  #doc .embed.song.jt::before { content: ""; position: absolute; left: 12px; right: 12px; top: 0; border-top: 1px solid var(--sep); }
+  #doc .embed.song.jb { margin-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+  #doc p.seam { height: 0; margin: 0; overflow: hidden; }
+
+  /* 右クリックの書式メニュー (パソコン) */
+  #ctx {
+    position: fixed; z-index: 10; display: none; min-width: 180px; padding: 6px 0; border-radius: 12px;
+    background: var(--bg); border: 1px solid var(--sep); box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    font-size: 14px; letter-spacing: 0.02em;
+  }
+  #ctx.open { display: block; }
+  #ctx button {
+    display: flex; justify-content: space-between; width: 100%; padding: 8px 16px; border: 0; background: none;
+    color: var(--ink); font: inherit; text-align: left; cursor: pointer;
+  }
+  #ctx button:hover { background: var(--sep); }
+  #ctx button[aria-checked=true]::after { content: "✓"; color: var(--ink2); }
+  #ctx hr { border: 0; border-top: 1px solid var(--sep); margin: 5px 0; }
+
   #doc.blank::before { content: attr(data-placeholder); color: var(--ink3); pointer-events: none; display: block; height: 0; }
 
   /* 公開前のプレビュー。書くための手がかり (外す・案内・公演を選ぶ) を消し、読む紙面にする。 */
   body.reading #meta { pointer-events: none; }
   body.reading #doc { min-height: 0; caret-color: transparent; }
   body.reading #doc .embed .remove, body.reading #doc .embed .hint, body.reading #doc.blank::before { display: none; }
+  body.reading #doc p.empty { display: none; }
   body.reading .page { padding-bottom: 96px; }
 </style>
 </head>
@@ -88,6 +136,16 @@
   <button id="meta" type="button"></button>
   <textarea id="title" rows="1" placeholder="題" maxlength="80" autocapitalize="off" spellcheck="false"></textarea>
   <div id="doc" contenteditable="true" spellcheck="false" autocapitalize="off" data-placeholder="ここから書きはじめる"></div>
+</div>
+<div id="ctx" role="menu">
+  <button type="button" role="menuitemcheckbox" data-f="bold">太字</button><hr>
+  <button type="button" role="menuitemradio" data-f="p">本文</button>
+  <button type="button" role="menuitemradio" data-f="h1">大見出し</button>
+  <button type="button" role="menuitemradio" data-f="h">小見出し</button>
+  <button type="button" role="menuitemradio" data-f="q">引用</button><hr>
+  <button type="button" role="menuitemradio" data-f="a:">左寄せ</button>
+  <button type="button" role="menuitemradio" data-f="a:center">中央寄せ</button>
+  <button type="button" role="menuitemradio" data-f="a:right">右寄せ</button>
 </div>
 <script>
 (function () {
@@ -166,12 +224,36 @@
     remove.addEventListener("click", (e) => {
       e.preventDefault();
       const next = div.nextElementSibling;
+      // 外すと前後に空の段落が 2 つ並ぶ (カードの間に置いた分) ので、1 つにまとめる。
+      const prev = div.previousElementSibling;
+      if (isEmptyPara(prev) && isEmptyPara(next)) next.remove();
       div.remove();
       if (!doc.firstChild) doc.appendChild(emptyParagraph());
-      if (next) placeCaretAtEnd(next);
+      if (next && next.isConnected) placeCaretAtEnd(next);
       changed();
     });
     div.appendChild(remove);
+    // セトリの 1 曲は曲のカード (曲順・曲名・歌った人)。
+    if (b.song) {
+      div.classList.add("song");
+      const no = document.createElement("span");
+      no.className = "no";
+      no.textContent = "M" + b.song.no;
+      const main = document.createElement("div");
+      const t = document.createElement("div");
+      t.className = "t";
+      t.textContent = b.song.title;
+      main.appendChild(t);
+      if (b.song.sub) {
+        const sub = document.createElement("div");
+        sub.className = "s";
+        sub.textContent = b.song.sub;
+        main.appendChild(sub);
+      }
+      div.prepend(no);
+      div.insertBefore(main, remove);
+      return div;
+    }
     if (b.image && b.kind === "web") {
       const img = document.createElement("img");
       img.src = b.id;
@@ -204,8 +286,9 @@
 
   function blockNode(b) {
     if (b.t === "h") {
-      const h = document.createElement("h2");
+      const h = document.createElement(b.big ? "h2" : "h3");
       h.textContent = b.text;
+      if (b.align) h.dataset.align = b.align;
       return h;
     }
     if (b.t === "ul") {
@@ -226,6 +309,8 @@
     if (b.t === "embed") return embedNode(b);
     const p = document.createElement("p");
     runsToNodes(p, b.runs);
+    if (b.align) p.dataset.align = b.align;
+    if (!p.firstChild) p.appendChild(document.createElement("br"));
     return p;
   }
 
@@ -233,12 +318,48 @@
     const data = typeof json === "string" ? JSON.parse(json) : json;
     doc.innerHTML = "";
     for (const b of data.blocks || []) doc.appendChild(blockNode(b));
+    // 続いたカードの間には書ける段落を置いておく (畳んで見せる)。
+    for (const c of Array.from(doc.children)) {
+      if (isCard(c) && isCard(c.nextElementSibling)) c.after(emptyParagraph());
+    }
     if (!doc.lastElementChild || !isTextBlock(doc.lastElementChild)) doc.appendChild(emptyParagraph());
     refreshBlank();
+    joinCards();
   }
 
   function isTextBlock(el) {
-    return ["P", "H2", "UL", "BLOCKQUOTE"].includes(el.nodeName);
+    return ["P", "H2", "H3", "UL", "BLOCKQUOTE"].includes(el.nodeName);
+  }
+  function isCard(el) {
+    return !!(el && el.classList && el.classList.contains("song"));
+  }
+  function isEmptyPara(el) {
+    return !!(el && el.nodeName === "P" && el.textContent.trim() === "" && !el.querySelector("img"));
+  }
+
+  /// 間に文字の無い曲のカードをつなぐ。カーソルのある空の段落だけは開いて書けるようにする。
+  function joinCards() {
+    const kids = Array.from(doc.children);
+    const cur = document.activeElement === doc && !reading ? currentBlock() : null;
+    for (const el of kids) el.classList.remove("jt", "jb", "seam", "here", "empty");
+    const open = (el) => isEmptyPara(el) && el !== cur;
+    const shown = kids.filter((el) => !open(el));
+    // 同じ公演のカードどうしだけつなぐ (公演が違えば別のセトリ)。
+    const sameShow = (a, b) => isCard(a) && isCard(b) && a.dataset.id === b.dataset.id;
+    shown.forEach((el, i) => {
+      if (!isCard(el)) return;
+      if (sameShow(shown[i - 1], el)) el.classList.add("jt");
+      if (sameShow(el, shown[i + 1])) el.classList.add("jb");
+    });
+    kids.forEach((el, i) => {
+      if (!open(el)) return;
+      el.classList.add("empty");
+      let a = i - 1, z = i + 1;
+      while (a >= 0 && open(kids[a])) a--;
+      while (z < kids.length && open(kids[z])) z++;
+      if (sameShow(kids[a], kids[z])) el.classList.add("seam");
+    });
+    if (cur && /^H[23]$/.test(cur.nodeName)) cur.classList.add("here");
   }
 
   function emptyParagraph() {
@@ -278,7 +399,10 @@
     const blocks = [];
     for (const el of doc.children) {
       const tag = el.nodeName;
-      if (/^H[1-6]$/.test(tag)) blocks.push({ t: "h", text: el.textContent.replace(/\s+/g, " ").trim() });
+      const align = el.dataset && el.dataset.align ? { align: el.dataset.align } : {};
+      if (/^H[1-6]$/.test(tag)) {
+        blocks.push({ t: "h", text: el.textContent.replace(/\s+/g, " ").trim(), ...(tag === "H2" ? { big: true } : {}), ...align });
+      }
       else if (tag === "UL" || tag === "OL") blocks.push({ t: "ul", items: Array.from(el.querySelectorAll("li")).map(nodeRuns) });
       else if (tag === "BLOCKQUOTE") blocks.push({ t: "q", runs: nodeRuns(el) });
       else if (tag === "HR") blocks.push({ t: "hr" });
@@ -287,7 +411,7 @@
         if (el.dataset.from) b.from = Number(el.dataset.from);
         if (el.dataset.to) b.to = Number(el.dataset.to);
         blocks.push(b);
-      } else blocks.push({ t: "p", runs: nodeRuns(el) });
+      } else blocks.push({ t: "p", runs: nodeRuns(el), ...align });
     }
     return JSON.stringify({ blocks });
   }
@@ -299,6 +423,7 @@
 
   function changed() {
     refreshBlank();
+    joinCards();
     clearTimeout(changeTimer);
     changeTimer = setTimeout(() => send({ type: "change", json: serialize() }), 300);
     reportState();
@@ -315,7 +440,11 @@
 
   function blockKind(b) {
     if (!b) return "p";
-    return { H2: "h", UL: "ul", BLOCKQUOTE: "q" }[b.nodeName] || "p";
+    return { H2: "h1", H3: "h", UL: "ul", BLOCKQUOTE: "q" }[b.nodeName] || "p";
+  }
+
+  function canAlign(b) {
+    return !!(b && ["P", "H2", "H3"].includes(b.nodeName));
   }
 
   function reportState() {
@@ -332,7 +461,8 @@
     }
     let bold = false;
     try { bold = focused === "body" && document.queryCommandState("bold"); } catch (_) {}
-    send({ type: "state", block: blockKind(b), inLink, bold, focused });
+    send({ type: "state", block: blockKind(b), align: (b && b.dataset && b.dataset.align) || "", inLink, bold, focused });
+    joinCards();
   }
 
   function placeCaretAtEnd(el) {
@@ -354,14 +484,15 @@
     const b = currentBlock();
     if (!b || !isTextBlock(b)) return;
     if (blockKind(b) === kind && kind !== "p") kind = "p"; // もう一度押したら本文に戻す
+    const heading = /^H[23]$/.test(b.nodeName);
     let next;
-    if (kind === "h") {
-      next = document.createElement("h2");
+    if (kind === "h" || kind === "h1") {
+      next = document.createElement(kind === "h1" ? "h2" : "h3");
       next.textContent = inlineText(b);
     } else if (kind === "ul") {
       next = document.createElement("ul");
       const li = document.createElement("li");
-      if (b.nodeName === "H2") li.textContent = b.textContent;
+      if (heading) li.textContent = b.textContent;
       else while (b.firstChild) li.appendChild(b.firstChild);
       next.appendChild(li);
     } else {
@@ -371,9 +502,11 @@
           if (i > 0) next.appendChild(document.createElement("br"));
           while (li.firstChild) next.appendChild(li.firstChild);
         });
-      } else if (b.nodeName === "H2") next.textContent = b.textContent;
+      } else if (heading) next.textContent = b.textContent;
       else while (b.firstChild) next.appendChild(b.firstChild);
     }
+    // 寄せは見出しと段落のあいだでは持ち越す。
+    if (canAlign(next) && b.dataset && b.dataset.align) next.dataset.align = b.dataset.align;
     const target = next.nodeName === "UL" ? next.lastChild : next;
     if (!target.firstChild) target.appendChild(document.createElement("br"));
     b.replaceWith(next);
@@ -381,12 +514,21 @@
     changed();
   }
 
-  /// 段落の頭で「## 」「- 」「> 」と打ったら、その場で見出し・箇条書き・引用にする。
+  /// 見出し・段落を中央・右に寄せる ('' で左寄せに戻す)。
+  function setAlign(align) {
+    const b = currentBlock();
+    if (!canAlign(b)) return;
+    if (align === "center" || align === "right") b.dataset.align = align;
+    else delete b.dataset.align;
+    changed();
+  }
+
+  /// 段落の頭で「# 」「## 」「- 」「> 」と打ったら、その場で見出し・箇条書き・引用にする。
   function applyShortcut() {
     const b = currentBlock();
     if (!b || b.nodeName !== "P") return;
     const t = b.textContent;
-    const rules = [[/^##[\s 　]/, "h"], [/^[-・][\s 　]/, "ul"], [/^[>＞][\s 　]/, "q"]];
+    const rules = [[/^##[\s 　]/, "h"], [/^#[\s 　]/, "h1"], [/^[-・][\s 　]/, "ul"], [/^[>＞][\s 　]/, "q"]];
     for (const [re, kind] of rules) {
       if (re.test(t)) {
         b.textContent = t.replace(re, "");
@@ -429,6 +571,39 @@
       savedRange = null;
     }
     insertAfterCurrent(embedNode(b));
+  }
+
+  /// 差し込みをまとめて入れる (セトリの曲を 1 曲ずつ)。間に空の段落を置き、最初の空の段落から書ける。
+  function insertEmbeds(list) {
+    const blocks = typeof list === "string" ? JSON.parse(list) : list;
+    if (!blocks || !blocks.length) return;
+    if (savedRange) {
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(savedRange);
+      savedRange = null;
+    }
+    let at = currentBlock();
+    if (at && isEmptyPara(at)) {
+      const prev = at.previousElementSibling;
+      at.remove();
+      at = prev;
+    }
+    let first = null;
+    let cur = at;
+    for (const b of blocks) {
+      const card = embedNode(b);
+      const gap = emptyParagraph();
+      // カーソルが本文に無ければ末尾に足す (insertAfterCurrent と同じ)。
+      if (cur) cur.after(card); else doc.appendChild(card);
+      card.after(gap);
+      first = first || gap;
+      cur = gap;
+    }
+    doc.focus();
+    placeCaretAtEnd(first);
+    changed();
+    first.previousElementSibling.scrollIntoView({ block: "center", behavior: "smooth" });
   }
 
   // ---------- リンク ----------
@@ -520,7 +695,7 @@
   doc.addEventListener("keydown", (e) => {
     if (e.key !== "Enter" || e.isComposing) return;
     const b = currentBlock();
-    if (b && (b.nodeName === "H2" || b.nodeName === "BLOCKQUOTE")) {
+    if (b && (b.nodeName === "H2" || b.nodeName === "H3" || b.nodeName === "BLOCKQUOTE")) {
       e.preventDefault();
       const p = emptyParagraph();
       b.after(p);
@@ -538,8 +713,60 @@
 
   doc.addEventListener("click", (e) => {
     if (e.target.closest && e.target.closest("a")) e.preventDefault();
+    // 曲のカードを押したら、その下の段落で書けるようにする (無ければ作る)。
+    const card = !reading && e.target.closest && e.target.closest(".embed.song");
+    if (card && !e.target.closest(".remove")) {
+      let next = card.nextElementSibling;
+      if (!isEmptyPara(next)) {
+        next = emptyParagraph();
+        card.after(next);
+      }
+      doc.focus();
+      placeCaretAtEnd(next);
+    }
     reportState();
   });
+
+  // ---------- 右クリックの書式メニュー (パソコン) ----------
+  const ctx = document.getElementById("ctx");
+  function applyFormat(f) {
+    if (f === "bold") toggleBold();
+    else if (f.startsWith("a:")) setAlign(f.slice(2));
+    else setBlock(f);
+  }
+  doc.addEventListener("contextmenu", (e) => {
+    if (reading || (e.target.closest && e.target.closest(".embed"))) return;
+    e.preventDefault();
+    const sel = window.getSelection();
+    if ((!sel.rangeCount || sel.isCollapsed) && document.caretRangeFromPoint) {
+      const r = document.caretRangeFromPoint(e.clientX, e.clientY);
+      if (r) { sel.removeAllRanges(); sel.addRange(r); }
+    }
+    const b = currentBlock();
+    const kind = blockKind(b), align = (b && b.dataset.align) || "";
+    let bold = false;
+    try { bold = document.queryCommandState("bold"); } catch (_) {}
+    for (const x of ctx.querySelectorAll("[data-f]")) {
+      const f = x.dataset.f;
+      const on = f === "bold" ? bold : f.startsWith("a:") ? f.slice(2) === align : f === kind;
+      x.setAttribute("aria-checked", String(on));
+      x.disabled = f.startsWith("a:") && !canAlign(b);
+    }
+    ctx.classList.add("open");
+    const w = ctx.offsetWidth, h = ctx.offsetHeight;
+    ctx.style.left = Math.max(8, Math.min(e.clientX, innerWidth - w - 8)) + "px";
+    ctx.style.top = Math.max(8, Math.min(e.clientY, innerHeight - h - 8)) + "px";
+  });
+  ctx.addEventListener("mousedown", (e) => e.preventDefault());
+  ctx.addEventListener("click", (e) => {
+    const x = e.target.closest("[data-f]");
+    if (!x || x.disabled) return;
+    applyFormat(x.dataset.f);
+    ctx.classList.remove("open");
+  });
+  document.addEventListener("mousedown", (e) => { if (!ctx.contains(e.target)) ctx.classList.remove("open"); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") ctx.classList.remove("open"); });
+  window.addEventListener("scroll", () => ctx.classList.remove("open"), { passive: true });
   doc.addEventListener("focus", reportState);
   doc.addEventListener("blur", () => setTimeout(reportState, 0));
   title.addEventListener("blur", () => setTimeout(reportState, 0));
@@ -549,7 +776,7 @@
     load,
     setTitle: (t) => { title.value = t || ""; growTitle(); },
     setMeta: (t) => { meta.textContent = t || ""; },
-    setBlock, toggleBold, insertRule, insertEmbed, beginLink, insertLink, removeLink, theme,
+    setBlock, setAlign, toggleBold, insertRule, insertEmbed, insertEmbeds, beginLink, insertLink, removeLink, theme,
     focusTitle: () => { title.focus(); title.setSelectionRange(title.value.length, title.value.length); },
     focusBody: () => focusBody(false),
     blur: () => { document.activeElement && document.activeElement.blur(); },
@@ -559,6 +786,7 @@
       document.body.classList.toggle("reading", reading);
       doc.contentEditable = reading ? "false" : "true";
       title.readOnly = reading;
+      joinCards();
       if (reading) window.scrollTo(0, 0);
     },
     serialize,

@@ -245,6 +245,34 @@ describe("ノート", () => {
     expect(list.body.notes[0].show).toMatchObject({ eventName: "定期公演" });
     expect(list.body.notes[0].shows).toHaveLength(1);
   });
+
+  it("1 曲ずつのセトリは帯の無い曲の行、大見出しと寄せも描く", async () => {
+    const master = env.MASTER_DB!;
+    await master.prepare("CREATE TABLE IF NOT EXISTS docs (kind TEXT NOT NULL, id TEXT NOT NULL, body TEXT NOT NULL, PRIMARY KEY (kind, id))").run();
+    const show = {
+      kind: "show", id: "show_ml_2026_d2", title: "DAY2", eventName: "定期公演", date: "2026-11-29", venue: "会場",
+      color: "#FFC30B", themeKey: "brand:ml", path: "/shows/show_ml_2026_d2/",
+      setlist: [12, 13].map((no) => ({ no, section: null, songId: `s${no}`, title: `曲${no}`, color: null, themeKey: "brand:ml", path: `/songs/s${no}/` })),
+    };
+    await master.prepare("INSERT OR REPLACE INTO docs (kind, id, body) VALUES ('card', ?, ?)").bind("show:show_ml_2026_d2", JSON.stringify(show)).run();
+    const markdown = "# LOVE\n\n::setlist[show_ml_2026_d2]{from=12 to=12}\n\n::setlist[show_ml_2026_d2]{from=13 to=13}\n\n## MC\n\n::: center\nありがとう\n:::";
+    const { body, status } = await publish(B, { kind: "free", title: "1 曲ずつ", markdown });
+    expect(status).toBe(201);
+    const html: string = (await callJson("GET", fresh(`/notes/${body.note.id}/rendered`))).body.html;
+    expect(html).toContain('<h2 class="h-large">LOVE</h2>');
+    expect(html).toContain("<h3>MC</h3>");
+    expect(html).toContain('<div class="align-center"><p>ありがとう</p></div>');
+    expect(html.match(/note-setlist--one/g)).toHaveLength(2);
+    // 2 つ目だけが前の行につながる。
+    expect(html.match(/note-setlist--joined/g)).toHaveLength(1);
+    expect(html).toContain('<ol class="setlist__rows" start="13">');
+    expect(html).not.toContain("note-setlist__head");
+    // セトリに無い番号の 1 曲は、黙って消さずに帯つきの札で出す。
+    const missing = await publish(B, { kind: "free", title: "番号ずれ", markdown: "::setlist[show_ml_2026_d2]{from=99 to=99}\n\n本文" });
+    const html2: string = (await callJson("GET", fresh(`/notes/${missing.body.note.id}/rendered`))).body.html;
+    expect(html2).toContain("note-setlist__head");
+    expect(html2).toContain("セトリ M99");
+  });
 });
 
 describe("Web の Worker からの読み取り (WebReader → webRead)", () => {

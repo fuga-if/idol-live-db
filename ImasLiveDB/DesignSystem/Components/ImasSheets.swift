@@ -41,6 +41,14 @@ extension View {
     func imasSheetToolbar(_ kind: ImasSheetToolbarKind) -> some View {
         toolbar { ImasSheetToolbarContent(kind: kind) }
     }
+
+    /// 状態で種類が替わる (または消える) シートのツールバー。`if` で `.imasSheetToolbar` を付け分けると
+    /// 中身のビューが作り直される (WebView なら読み込み直して書いたものが消える) ので、こちらを使う。
+    func imasSheetToolbar(_ kind: ImasSheetToolbarKind?) -> some View {
+        toolbar {
+            if let kind { ImasSheetToolbarContent(kind: kind) }
+        }
+    }
 }
 
 /// 種類から左右のボタンを決める。5 種類を 1 つの `toolbar { switch }` に書くと、古いコンパイラ

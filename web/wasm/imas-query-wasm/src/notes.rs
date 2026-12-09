@@ -23,7 +23,8 @@ pub fn note_editor_json(markdown: &str, names_json: &str) -> Result<String, JsVa
     let names: Vec<Name> = serde_json::from_str(names_json).map_err(err)?;
     let names: Vec<NoteEmbedName> =
         names.into_iter().map(|n| NoteEmbedName { kind: n.kind, id: n.id, name: n.name }).collect();
-    Ok(notes::note_editor_json(markdown, &names))
+    // 曲のカードはアプリの中だけ (Web の書く画面は 1 曲の差し込みも札で見せる)。
+    Ok(notes::note_editor_json(markdown, &names, &[]))
 }
 
 /// 書く画面の JSON → 保存する Markdown。

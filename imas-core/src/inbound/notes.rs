@@ -1,6 +1,7 @@
 //! ノートを書く側の FFI 面。規則は domain::notes (読み方は imas-article、通信の契約は routes/notes.ts)。
 
-use crate::domain::notes::{self, NoteEmbedName, NoteEmbedRef, NoteKindOption, NoteImageTexts, NoteLyricRange, NoteLyricSourceLine, NoteModerationTexts, NoteReportReason, NoteShowCandidate, NoteShowSection};
+use crate::domain::notes::{self, NoteEmbedName, NoteEmbedRef, NoteKindOption, NoteImageTexts, NoteLyricRange, NoteLyricSourceLine, NoteModerationTexts, NoteReportReason, NoteSetlistPickSection, NoteSetlistSong, NoteShowCandidate, NoteShowSection};
+use super::snapshot_store::{SnapshotError, SnapshotStore};
 
 /// 書く種類 (選ぶ順)。
 #[uniffi::export]
@@ -20,10 +21,37 @@ pub fn note_embeds(markdown: String) -> Vec<NoteEmbedRef> {
     notes::note_embeds(&markdown)
 }
 
-/// 本文を編集画面に渡す JSON。
+/// 本文を編集画面に渡す JSON。`songs` は 1 曲だけの差し込みを曲のカードで見せるためのセトリ。
 #[uniffi::export]
-pub fn note_editor_json(markdown: String, names: Vec<NoteEmbedName>) -> String {
-    notes::note_editor_json(&markdown, &names)
+pub fn note_editor_json(markdown: String, names: Vec<NoteEmbedName>, songs: Vec<NoteSetlistSong>) -> String {
+    notes::note_editor_json(&markdown, &names, &songs)
+}
+
+/// 本文の 1 曲だけのセトリの差し込みの公演 (セトリを読んで曲のカードにする)。
+#[uniffi::export]
+pub fn note_setlist_song_shows(markdown: String) -> Vec<String> {
+    notes::note_setlist_song_shows(&markdown)
+}
+
+/// 公演のセトリを、選ぶ画面と曲のカードの形で (歌った行だけを 1 から数える。読む側と同じ数え方)。
+#[uniffi::export]
+impl SnapshotStore {
+    pub fn note_setlist_songs(&self, show_id: String) -> Result<Vec<NoteSetlistSong>, SnapshotError> {
+        let snap = self.current()?;
+        Ok(notes::note_setlist_songs(&snap, &show_id))
+    }
+}
+
+/// 曲を選ぶ画面の並び (曲順・セクションごと)。
+#[uniffi::export]
+pub fn note_setlist_pick_sections(songs: Vec<NoteSetlistSong>) -> Vec<NoteSetlistPickSection> {
+    notes::note_setlist_pick_sections(&songs)
+}
+
+/// 選んだ曲を書く画面に入れる JSON (1 曲 1 つの差し込みの配列)。
+#[uniffi::export]
+pub fn note_setlist_song_blocks_json(songs: Vec<NoteSetlistSong>, positions: Vec<u32>, show_name: String) -> String {
+    notes::note_setlist_song_blocks_json(&songs, &positions, &show_name)
 }
 
 /// 差し込みを 1 つ足すときに編集画面へ渡す JSON (ブロック 1 つ)。

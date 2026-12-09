@@ -405,6 +405,68 @@ a.note-byline:hover .note-byline__name {
   white-space: nowrap;
   color: var(--ds-ink2);
 }
+/* セトリの 1 曲 (感想を挟みながら 1 曲ずつ並べる書き方)。間に何も無く続いた同じ公演の 1 曲どうしは
+   (API が後ろの方に --joined を付ける) 角とすき間を消し、細い罫で区切って 1 つのセトリに見せる。 */
+.note-body .note-setlist--one + .note-setlist--joined {
+  margin-block-start: 0;
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+  box-shadow: var(--ds-surface-edge), inset 0 1px 0 var(--ds-line);
+}
+.note-body .note-setlist--one:has(+ .note-setlist--joined) {
+  margin-block-end: 0;
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}
+
+/* 大見出し (h2.h-large) と、大見出しのある本文の小見出し (h3)。寄せ。
+   寄せは <div class="align-*"> で包むので、中の見出し・段落にも直下と同じ書式を当てる。 */
+.note-body > :is(.align-center, .align-right) > * + * {
+  margin-block-start: 2em;
+}
+.note-body > :is(.align-center, .align-right) > p {
+  margin: 0;
+}
+.note-body > :is(.align-center, .align-right) > p a {
+  color: inherit;
+  text-decoration: underline dotted var(--ds-ink3);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}
+.note-body > :is(.align-center, .align-right) > .article-page__h {
+  margin-block: 3.25rem 1.25rem;
+  padding-block-end: 0;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  border-block-end: 0;
+  color: var(--ds-ink);
+}
+.note-body > :is(.align-center, .align-right) > .article-page__h.h-large,
+.note-body > .article-page__h.h-large {
+  font-size: var(--fs-title2);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.note-body > h3,
+.note-body > :is(.align-center, .align-right) > h3 {
+  margin-block: 2.5rem 1rem;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--ds-ink);
+}
+.note-body > h3 + *,
+.note-body > :is(.align-center, .align-right) > :is(h3, .article-page__h) + * {
+  margin-block-start: 0;
+}
+.note-body .align-center {
+  text-align: center;
+}
+.note-body .align-right {
+  text-align: right;
+}
+
 .note-embed--image {
   margin-inline: 0;
 }

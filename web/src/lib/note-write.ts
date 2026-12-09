@@ -55,7 +55,7 @@ class Writer {
   private saving: Promise<void> | null = null;
   private saveState: "idle" | "saving" | "saved" | "failed" = "idle";
   private publishing = false;
-  private state = { block: "p", inLink: false, bold: false, focused: "" };
+  private state = { block: "p", align: "", inLink: false, bold: false, focused: "" };
 
   async start(): Promise<void> {
     const ready = new Promise<void>((resolve) => {
@@ -155,6 +155,7 @@ class Writer {
       case "state":
         this.state = {
           block: String(msg.block ?? "p"),
+          align: String(msg.align ?? ""),
           inLink: !!msg.inLink,
           bold: !!msg.bold,
           focused: String(msg.focused ?? ""),
@@ -386,6 +387,8 @@ class Writer {
       if (!b) return;
       const ed = this.editor();
       if (b.dataset.nwBlock) ed.setBlock(b.dataset.nwBlock);
+      // 寄せはもう一度押すと左寄せに戻す。
+      else if (b.dataset.nwAlign) ed.setAlign(this.state.align === b.dataset.nwAlign ? "" : b.dataset.nwAlign);
       else if ("nwBold" in b.dataset) ed.toggleBold();
       else if ("nwRule" in b.dataset) ed.insertRule();
       else if ("nwLink" in b.dataset) {
@@ -407,6 +410,10 @@ class Writer {
   private refreshTools(): void {
     for (const b of document.querySelectorAll<HTMLButtonElement>("[data-nw-block]")) {
       b.setAttribute("aria-pressed", String(this.state.focused === "body" && this.state.block === b.dataset.nwBlock));
+    }
+    for (const b of document.querySelectorAll<HTMLButtonElement>("[data-nw-align]")) {
+      b.setAttribute("aria-pressed", String(this.state.focused === "body" && this.state.align === b.dataset.nwAlign));
+      b.disabled = this.state.focused === "body" && !["p", "h1", "h"].includes(this.state.block);
     }
     $<HTMLButtonElement>("[data-nw-bold]").setAttribute("aria-pressed", String(this.state.bold));
     const link = $<HTMLButtonElement>("[data-nw-link]");
@@ -839,6 +846,7 @@ type EditorApi = {
   setTitle(t: string): void;
   setMeta(t: string): void;
   setBlock(kind: string): void;
+  setAlign(align: string): void;
   toggleBold(): void;
   insertRule(): void;
   insertEmbed(block: string): void;

@@ -10,6 +10,8 @@ enum NotePaper {
     static let ink2 = Color(uiColor: dynamic(light: 0x6A6470, dark: 0xB3ADA6))
     static let ink3 = Color(uiColor: dynamic(light: 0xA8A29E, dark: 0x77727A))
     static let sep = Color(uiColor: dynamic(light: 0xE8E2D6, dark: 0x34323A))
+    /// 紙の上に置く面 (セトリの曲のカード)。
+    static let card = Color(uiColor: dynamic(light: 0xF2EEE5, dark: 0x26252A))
 
     /// 文字。ノートの紙面は細め・小さめで静かに組む (アプリの `imasText` とは別の書体の段)。
     enum Font {

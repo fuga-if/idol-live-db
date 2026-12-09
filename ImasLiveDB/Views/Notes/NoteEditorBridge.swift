@@ -14,8 +14,12 @@ final class NoteEditorBridge {
     /// 今の本文 (編集画面の JSON)。
     var json = ""
     var title = ""
-    /// カーソルのある段落の種類 (h / p / ul / q)。
+    /// カーソルのある段落の種類 (h1 = 大見出し / h = 小見出し / p / ul / q)。
     var block = "p"
+    /// カーソルのある段落の寄せ ("" = 左 / center / right)。
+    var align = ""
+    /// 公開前のプレビュー中 (書けない)。選択メニューに書式を足さない。
+    var isReadOnly = false
     var inLink = false
     var bold = false
     /// 書いている所 ("body" / "title" / "")。道具は本文を書いているときだけ出す。
@@ -43,15 +47,21 @@ final class NoteEditorBridge {
 
     func setMeta(_ text: String) { run("editor.setMeta(\(Self.jsString(text)))") }
     func setBlock(_ kind: String) { run("editor.setBlock('\(kind)')") }
+    func setAlign(_ align: String) { run("editor.setAlign('\(align)')") }
     func toggleBold() { run("editor.toggleBold()") }
     func insertRule() { run("editor.insertRule()") }
     func insertEmbed(json: String) { run("editor.insertEmbed(\(json))") }
+    /// 差し込みをまとめて入れる (セトリの曲を 1 曲ずつ。JSON は配列)。
+    func insertEmbeds(json: String) { run("editor.insertEmbeds(\(json))") }
     func beginLink() { run("editor.beginLink()") }
     func removeLink() { run("editor.removeLink()") }
     func dismissKeyboard() { run("editor.blur()") }
     func focusTitle() { run("editor.focusTitle()") }
     /// 公開前のプレビュー (書けなくして、外す・案内を隠す)。
-    func setReadOnly(_ on: Bool) { run("editor.setReadOnly(\(on))") }
+    func setReadOnly(_ on: Bool) {
+        isReadOnly = on
+        run("editor.setReadOnly(\(on))")
+    }
 
     func insertLink(kind: String, id: String, text: String) {
         let args = [kind, id, text].map { Self.jsString($0) }.joined(separator: ",")
@@ -86,6 +96,7 @@ final class NoteEditorBridge {
             }
         case "state":
             block = body["block"] as? String ?? "p"
+            align = body["align"] as? String ?? ""
             inLink = body["inLink"] as? Bool ?? false
             bold = body["bold"] as? Bool ?? false
             focused = body["focused"] as? String ?? ""
@@ -102,7 +113,7 @@ final class NoteEditorBridge {
     /// 紙の色を渡す (ライト・ダークが替わったときも呼ぶ)。
     func applyTheme() {
         let pairs: [(String, Color)] = [("bg", NotePaper.bg), ("ink", NotePaper.ink), ("ink2", NotePaper.ink2),
-                                        ("ink3", NotePaper.ink3), ("sep", NotePaper.sep)]
+                                        ("ink3", NotePaper.ink3), ("sep", NotePaper.sep), ("card", NotePaper.card)]
         let traits = webView?.traitCollection ?? UITraitCollection.current
         let items = pairs.map { "\"\($0.0)\":\"\(Self.hex(UIColor($0.1).resolvedColor(with: traits)))\"" }
         guard ready, let webView else { return }
@@ -122,6 +133,39 @@ final class NoteEditorBridge {
     }
 }
 
+/// 文字を選んだときの OS のメニュー (コピー・ペーストの帯) に「書式」を足す WebView。
+/// パソコン (Web) の右クリックの書式メニューと同じ命令を呼ぶ。
+final class NoteEditorWKWebView: WKWebView {
+    weak var bridge: NoteEditorBridge?
+
+    override func buildMenu(with builder: any UIMenuBuilder) {
+        super.buildMenu(with: builder)
+        guard let bridge, !bridge.isReadOnly, bridge.focused == "body" else { return }
+        builder.insertSibling(Self.formatMenu(bridge), afterMenu: .standardEdit)
+    }
+
+    private static func formatMenu(_ bridge: NoteEditorBridge) -> UIMenu {
+        func item(_ title: String, _ symbol: String, on: Bool, _ run: @escaping @MainActor (NoteEditorBridge) -> Void) -> UIAction {
+            UIAction(title: title, image: UIImage(systemName: symbol), state: on ? .on : .off) { [weak bridge] _ in
+                MainActor.assumeIsolated { if let bridge { run(bridge) } }
+            }
+        }
+        let kinds = UIMenu(options: .displayInline, children: [
+            item("本文", "text.alignleft", on: bridge.block == "p") { $0.setBlock("p") },
+            item("大見出し", "textformat.size.larger", on: bridge.block == "h1") { $0.setBlock("h1") },
+            item("小見出し", "textformat.size.smaller", on: bridge.block == "h") { $0.setBlock("h") },
+        ])
+        let canAlign = ["p", "h1", "h"].contains(bridge.block)
+        let aligns = UIMenu(options: .displayInline, children: canAlign ? [
+            item("左寄せ", "text.alignleft", on: bridge.align.isEmpty) { $0.setAlign("") },
+            item("中央寄せ", "text.aligncenter", on: bridge.align == "center") { $0.setAlign("center") },
+            item("右寄せ", "text.alignright", on: bridge.align == "right") { $0.setAlign("right") },
+        ] : [])
+        let bold = item("太字", "bold", on: bridge.bold) { $0.toggleBold() }
+        return UIMenu(title: "書式", image: UIImage(systemName: "textformat"), children: [bold, kinds, aligns])
+    }
+}
+
 struct NoteEditorWebView: UIViewRepresentable {
     let bridge: NoteEditorBridge
     @Environment(\.colorScheme) private var scheme
@@ -131,7 +175,8 @@ struct NoteEditorWebView: UIViewRepresentable {
     func makeUIView(context: Context) -> WKWebView {
         let config = WKWebViewConfiguration()
         config.userContentController.add(context.coordinator, name: "editor")
-        let web = WKWebView(frame: .zero, configuration: config)
+        let web = NoteEditorWKWebView(frame: .zero, configuration: config)
+        web.bridge = bridge
         web.isOpaque = false
         web.backgroundColor = .clear
         web.scrollView.backgroundColor = .clear

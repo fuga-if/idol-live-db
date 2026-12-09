@@ -148,9 +148,19 @@ function songWidget(card: Card): string {
   }${card.singer ? `<span class="note-song__singer">${escapeHtml(card.singer)}</span>` : ""}${actions}</div></div>${am ? `<div class="note-song__player" data-am-player hidden></div>` : ""}</div>`;
 }
 
-/** セトリの抜き出し。Web の公演ページのセトリ (card setlist) と同じ形。 */
-function setlistCard(card: Card, from: number | null, to: number | null): string {
+/**
+ * セトリの抜き出し。Web の公演ページのセトリ (card setlist) と同じ形。
+ * 1 曲だけ (from == to) は頭の帯を付けない曲の行だけにする: 感想を挟みながら 1 曲ずつ並べる書き方で、
+ * 間に何も書かれていなければ続いた 1 曲の行どうしが CSS でつながって 1 つのセトリに見える。
+ */
+function setlistCard(card: Card, from: number | null, to: number | null, joinsPrevious = false): string {
   const rows = (card.setlist ?? []).filter((r) => (from === null || r.no >= from) && (to === null || r.no <= to));
+  // 曲が見つからない 1 曲 (セトリが直った等) は、黙って消さずに帯つきの札 (公演名と M 番号) で出す。
+  if (from !== null && from === to && rows.length) {
+    // 直前が同じ公演の 1 曲の行のときだけ、CSS でつなぐ印を付ける (公演が違えば別のセトリ)。
+    const joined = joinsPrevious ? " note-setlist--joined" : "";
+    return `<section class="note-embed note-setlist note-setlist--one${joined} card setlist"><ol class="setlist__rows" start="${from}">${setlistRows(rows)}</ol></section>`;
+  }
   const total = card.setlist?.length ?? 0;
   const range = from !== null && to !== null ? (from === to ? `M${from}` : `M${from} — M${to}`) : `全${total}曲`;
   const href = safeHref(card.path);
@@ -160,7 +170,11 @@ function setlistCard(card: Card, from: number | null, to: number | null): string
       ? `<a class="note-setlist__all u-underline-hover" href="${escapeHtml(href)}">${escapeHtml(name)}${total ? ` · 全${total}曲` : ""} ›</a>`
       : `<span class="note-setlist__all">${escapeHtml(name)}</span>`
   }</div>`;
-  const items = rows
+  return `<section class="note-embed note-setlist card setlist">${head}<ol class="setlist__rows" start="${rows[0]?.no ?? 1}">${setlistRows(rows)}</ol></section>`;
+}
+
+function setlistRows(rows: CardSetlistRow[]): string {
+  return rows
     .map((r) => {
       const songHref = safeHref(r.path);
       const title = songHref
@@ -169,7 +183,6 @@ function setlistCard(card: Card, from: number | null, to: number | null): string
       return `<li class="setlist__row"${themeAttr(r.themeKey)}><span class="setlist__no num num--small">${r.no}</span>${artwork(r.title, r.artworkUrl)}<div class="setlist__main"><p class="setlist__head">${title}</p></div></li>`;
     })
     .join("");
-  return `<section class="note-embed note-setlist card setlist">${head}<ol class="setlist__rows" start="${rows[0]?.no ?? 1}">${items}</ol></section>`;
 }
 
 /** 行き先を Web の Worker が決めるリンクの種類 (タグと言葉)。 */
@@ -214,12 +227,17 @@ export async function renderNote(db: D1Database | undefined, markdown: string, e
     })
     .replace(
       /<div data-note-embed="([a-z_]+)" data-id="([^"]*)" data-from="(\d*)" data-to="(\d*)"><\/div>/g,
-      (_, kind: string, rawId: string, from: string, to: string) => {
+      (match: string, kind: string, rawId: string, from: string, to: string, offset: number, whole: string) => {
         const id = unescapeHtml(rawId);
         const card = cards.get(`${embedCardKind(kind)}:${id}`);
         if (!card) return "";
         if (kind === "lyrics" && from && to) return lyricsWidget(id, card, Number(from), Number(to));
-        if (kind === "setlist") return setlistCard(card, from ? Number(from) : null, to ? Number(to) : null);
+        if (kind === "setlist") {
+          // すぐ前 (間に文字が無い) が同じ公演の 1 曲の差し込みか。
+          const prev = whole.slice(0, offset).match(/<div data-note-embed="setlist" data-id="([^"]*)" data-from="(\d+)" data-to="(\d+)"><\/div>$/);
+          const joinsPrevious = !!prev && prev[1] === rawId && prev[2] === prev[3] && from !== "" && from === to;
+          return setlistCard(card, from ? Number(from) : null, to ? Number(to) : null, joinsPrevious);
+        }
         return chipCard(card);
       }
     );

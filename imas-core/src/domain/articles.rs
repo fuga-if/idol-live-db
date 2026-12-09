@@ -63,7 +63,11 @@ pub fn article_blocks(markdown: &str) -> Vec<ArticleBlockView> {
             imas_article::Block::List(items) => {
                 Some(ArticleBlockView::Bullets { items: items.iter().map(|i| runs(i)).collect() })
             }
-            imas_article::Block::Rule | imas_article::Block::Embed(_) => None,
+            // 大見出し・寄せはノートだけ (用語辞典の読み方は作らない)。
+            imas_article::Block::Rule
+            | imas_article::Block::Embed(_)
+            | imas_article::Block::LargeHeading(_)
+            | imas_article::Block::Aligned { .. } => None,
         })
         .collect()
 }

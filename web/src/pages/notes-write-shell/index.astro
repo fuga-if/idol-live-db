@@ -54,8 +54,11 @@ const lyricsSearch = meta().lyricsSearchUrl;
     </header>
 
     <div class="nw-tools" role="toolbar" aria-label="書式と差し込み" data-nw-tools>
-      <button type="button" class="nw-tool" data-nw-block="h" aria-label="見出し" title="見出し">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M18 5v14M6 12h12" /></svg>
+      <button type="button" class="nw-tool" data-nw-block="h1" aria-label="大見出し" title="大見出し (# )">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v14M14 5v14M4 12h10M18 9l2-1.5V19" /></svg>
+      </button>
+      <button type="button" class="nw-tool" data-nw-block="h" aria-label="小見出し" title="小見出し (## )">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7v12M12 7v12M4 13h8M16 12a2 2 0 014 0c0 2-4 3.5-4 7h4" /></svg>
       </button>
       <button type="button" class="nw-tool" data-nw-bold aria-label="太字" title="太字 (⌘B)">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h6a3.5 3.5 0 010 7H7zM7 12h7a3.5 3.5 0 010 7H7z" /></svg>
@@ -65,6 +68,12 @@ const lyricsSearch = meta().lyricsSearchUrl;
       </button>
       <button type="button" class="nw-tool" data-nw-block="ul" aria-label="箇条書き" title="箇条書き">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 7h10M10 12h10M10 17h10" /><circle cx="5" cy="7" r="1" /><circle cx="5" cy="12" r="1" /><circle cx="5" cy="17" r="1" /></svg>
+      </button>
+      <button type="button" class="nw-tool" data-nw-align="center" aria-label="中央寄せ" title="中央寄せ (もう一度押すと左寄せ)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 10h10M4 14h16M7 18h10" /></svg>
+      </button>
+      <button type="button" class="nw-tool" data-nw-align="right" aria-label="右寄せ" title="右寄せ (もう一度押すと左寄せ)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M10 10h10M4 14h16M10 18h10" /></svg>
       </button>
       <button type="button" class="nw-tool" data-nw-rule aria-label="区切り線" title="区切り線">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16" /></svg>
