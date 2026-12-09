@@ -13,6 +13,7 @@
                   editor.setBlock('h'|'p'|'ul'|'q') / editor.toggleBold() / editor.insertRule()
                   editor.insertEmbed(block) / editor.beginLink() / editor.insertLink(kind, id, text) / editor.removeLink()
                   editor.theme({...}) / editor.focusTitle() / editor.focusBody() / editor.blur()
+                  editor.setReadOnly(bool)  (公開前のプレビュー: 書けなくして、外す・空の案内を隠す)
   ここ → アプリ:  {type:'ready'} / {type:'change', json} / {type:'title', text}
                   {type:'state', block, inLink, bold, focused} / {type:'link', text} / {type:'meta'}
 -->
@@ -74,6 +75,12 @@
   }
 
   #doc.blank::before { content: attr(data-placeholder); color: var(--ink3); pointer-events: none; display: block; height: 0; }
+
+  /* 公開前のプレビュー。書くための手がかり (外す・案内・公演を選ぶ) を消し、読む紙面にする。 */
+  body.reading #meta { pointer-events: none; }
+  body.reading #doc { min-height: 0; caret-color: transparent; }
+  body.reading #doc .embed .remove, body.reading #doc .embed .hint, body.reading #doc.blank::before { display: none; }
+  body.reading .page { padding-bottom: 96px; }
 </style>
 </head>
 <body>
@@ -90,6 +97,7 @@
   const meta = document.getElementById("meta");
   let savedRange = null;
   let changeTimer = null;
+  let reading = false;
 
   function send(msg) {
     if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.editor) {
@@ -120,7 +128,7 @@
     }
   });
   title.addEventListener("focus", reportState);
-  meta.addEventListener("click", () => send({ type: "meta" }));
+  meta.addEventListener("click", () => { if (!reading) send({ type: "meta" }); });
 
   // ---------- JSON → DOM ----------
   function runsToNodes(parent, runs) {
@@ -545,6 +553,14 @@
     focusTitle: () => { title.focus(); title.setSelectionRange(title.value.length, title.value.length); },
     focusBody: () => focusBody(false),
     blur: () => { document.activeElement && document.activeElement.blur(); },
+    setReadOnly: (on) => {
+      reading = !!on;
+      if (reading && document.activeElement) document.activeElement.blur();
+      document.body.classList.toggle("reading", reading);
+      doc.contentEditable = reading ? "false" : "true";
+      title.readOnly = reading;
+      if (reading) window.scrollTo(0, 0);
+    },
     serialize,
   };
   load({ blocks: [] });

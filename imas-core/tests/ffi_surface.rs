@@ -609,7 +609,7 @@ declare_and_call_checksums! {
     uniffi_imas_core_checksum_func_note_publish_problem,
     uniffi_imas_core_checksum_func_note_rejection_message,
     uniffi_imas_core_checksum_func_note_web_url_for,
-    uniffi_imas_core_checksum_func_note_show_choices,
+    uniffi_imas_core_checksum_func_note_show_sections,
     uniffi_imas_core_checksum_func_note_shows_label,
     uniffi_imas_core_checksum_func_note_show_ids_ordered,
     uniffi_imas_core_checksum_func_note_max_title_chars,

@@ -459,42 +459,47 @@ struct NoteShowPicker: View {
     }
 }
 
-/// 参加を付けた公演の一覧 (新しい順)。名前で絞れる。
-/// `groups` のときは、同じライブの公演の前に「ライブ名 DAY1・DAY2」の行を置き、1 タップで両日のレポにできる
-/// (行の作り方はコアの `noteShowChoices`)。
+/// 参加を付けた公演の一覧。ライブごとに見出しを立て、その下に公演を DAY1 → DAY2 の順に並べる
+/// (行にライブ名を繰り返さない)。`groups` のときは見出しの下の先頭に「参加した N 公演をまとめて」の行を置き、
+/// 1 タップで両日のレポにできる。並べ方・絞り込みはコアの `noteShowSections`。
 struct NoteShowList: View {
     var allowsNone = false
     var groups = false
     let onPick: (NoteShowChoice?) -> Void
 
-    @State private var options: [NoteShowChoice] = []
+    @State private var candidates: [NoteShowCandidate] = []
     @State private var query = ""
     @State private var loaded = false
 
     var body: some View {
         List {
             if allowsNone {
-                Button { onPick(nil) } label: {
-                    ImasRow(title: "公演を選ばずに書く", leading: .icon("pencil.line"))
+                Section {
+                    Button { onPick(nil) } label: {
+                        ImasRow(title: "公演を選ばずに書く", leading: .icon("pencil.line"))
+                    }
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
             }
-            let hits = query.isEmpty ? options : options.filter { $0.label.localizedStandardContains(query) }
-            if loaded && options.isEmpty {
+            if loaded && candidates.isEmpty {
                 ImasNote("参加を付けた公演がまだありません。ライブの公演で「参加」を付けると、ここから選べます。")
             }
-            ForEach(hits, id: \.showIds) { option in
-                Button { onPick(option) } label: {
-                    ImasRow(title: option.label, subtitle: option.hint, trailing: .chevron)
+            ForEach(noteShowSections(candidates: candidates, groups: groups, query: query), id: \.self) { section in
+                ImasListSection(section.title) {
+                    ForEach(section.rows, id: \.self) { row in
+                        Button { onPick(row.choice) } label: {
+                            ImasRow(title: row.title, subtitle: row.detail, trailing: .chevron)
+                        }
+                        .buttonStyle(.plain)
+                    }
                 }
-                .buttonStyle(.plain)
             }
         }
         .imasList()
         .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "公演を探す")
         .task {
             let attended = (try? await AppDatabase.shared.attendedShowOptionsAsync()) ?? []
-            options = noteShowChoices(candidates: attended.map(\.noteShowCandidate), groups: groups)
+            candidates = attended.map(\.noteShowCandidate)
             loaded = true
         }
     }

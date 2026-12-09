@@ -1,6 +1,6 @@
 //! ノートを書く側の FFI 面。規則は domain::notes (読み方は imas-article、通信の契約は routes/notes.ts)。
 
-use crate::domain::notes::{self, NoteEmbedName, NoteEmbedRef, NoteKindOption, NoteImageTexts, NoteLyricRange, NoteLyricSourceLine, NoteModerationTexts, NoteReportReason, NoteShowCandidate, NoteShowChoice};
+use crate::domain::notes::{self, NoteEmbedName, NoteEmbedRef, NoteKindOption, NoteImageTexts, NoteLyricRange, NoteLyricSourceLine, NoteModerationTexts, NoteReportReason, NoteShowCandidate, NoteShowSection};
 
 /// 書く種類 (選ぶ順)。
 #[uniffi::export]
@@ -81,10 +81,10 @@ pub fn note_web_url_for(id: String) -> String {
     notes::note_web_url_for(&id)
 }
 
-/// 参戦レポの公演を選ぶ一覧の行 (同じライブの公演は「DAY1・DAY2」の 1 行も足す)。
+/// 公演を選ぶ一覧 (ライブごとの見出し + 公演の行。`groups` で「まとめて」の行も。`query` で絞る)。
 #[uniffi::export]
-pub fn note_show_choices(candidates: Vec<NoteShowCandidate>, groups: bool) -> Vec<NoteShowChoice> {
-    notes::note_show_choices(&candidates, groups)
+pub fn note_show_sections(candidates: Vec<NoteShowCandidate>, groups: bool, query: String) -> Vec<NoteShowSection> {
+    notes::note_show_sections(&candidates, groups, &query)
 }
 
 /// 選んだ公演の呼び名。

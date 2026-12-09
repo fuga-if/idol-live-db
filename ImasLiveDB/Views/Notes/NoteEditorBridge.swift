@@ -50,6 +50,8 @@ final class NoteEditorBridge {
     func removeLink() { run("editor.removeLink()") }
     func dismissKeyboard() { run("editor.blur()") }
     func focusTitle() { run("editor.focusTitle()") }
+    /// 公開前のプレビュー (書けなくして、外す・案内を隠す)。
+    func setReadOnly(_ on: Bool) { run("editor.setReadOnly(\(on))") }
 
     func insertLink(kind: String, id: String, text: String) {
         let args = [kind, id, text].map { Self.jsString($0) }.joined(separator: ",")

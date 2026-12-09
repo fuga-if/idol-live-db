@@ -19,7 +19,8 @@ struct NoteEditorRequest: Identifiable {
 ///
 /// 静かな紙 1 枚に、題と本文を書く (`note_editor.html`)。広い余白・細い題・ゆったりした本文で、
 /// 道具は本文を書いているときだけキーボードの上に出す。保存の状態は上に小さく出すだけ。
-/// 書いている途中は 2 秒止まるたびに下書きに残す (本人だけ・端末をまたぐ)。✓ で公開する。
+/// 書いている途中は 2 秒止まるたびに下書きに残す (本人だけ・端末をまたぐ)。✓ で公開前のプレビューに
+/// 切り替え (同じ紙面を書けなくして見せる)、そこで ✓ を押して初めて公開する。< で書く画面に戻る。
 /// 公開の前に @ID を確かめ (`WriterHandleService.ensureBeforePublish`)、公開したら Web の URL を渡せる。
 struct NoteWritingSheet: View {
     let request: NoteEditorRequest
@@ -39,6 +40,8 @@ struct NoteWritingSheet: View {
     @State private var isPublishing = false
     @State private var errorMessage: String?
     @State private var publishedId: String?
+    /// 公開前のプレビュー中 (書けない紙面で見せている)。
+    @State private var isPreviewing = false
     @State private var linkText: String?
     @State private var picker: Chooser?
     @State private var showsWebPrompt = false
@@ -75,14 +78,15 @@ struct NoteWritingSheet: View {
                 }
             }
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                if publishedId == nil, editor.focused == "body" { tools }
+                if publishedId == nil, !isPreviewing, editor.focused == "body" { tools }
             }
             .toolbar { header }
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(NotePaper.bg, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
-            .modifier(SubmitToolbar(enabled: publishedId == nil, canSubmit: canPublish, isSubmitting: isPublishing,
-                                    onCancel: close, onSubmit: { Task { await publish() } }))
+            .modifier(SubmitToolbar(enabled: publishedId == nil, isPreviewing: isPreviewing, canPreview: canPublish,
+                                    isSubmitting: isPublishing, onCancel: close, onPreview: startPreview,
+                                    onBack: endPreview, onSubmit: { Task { await publish() } }))
             .imasSavingOverlay(isPublishing, label: "公開中")
             .imasSavingOverlay(uploadProgress != nil, label: Self.imageTexts.uploading, progress: uploadProgress)
             .imasErrorAlert(Self.imageTexts.failedTitle, message: $uploadError)
@@ -143,6 +147,7 @@ struct NoteWritingSheet: View {
                     .font(NotePaper.Font.body)
                     .foregroundStyle(NotePaper.ink2)
                 }
+                .disabled(isPreviewing)
                 .accessibilityLabel("種類 \(noteKindLabel(wire: kind))")
                 Text(statusLine)
                     .font(NotePaper.Font.eyebrow)
@@ -153,8 +158,9 @@ struct NoteWritingSheet: View {
         }
     }
 
-    /// 保存の状態と文字数。小さく静かに。
+    /// 保存の状態と文字数。小さく静かに。プレビュー中はまだ公開していないことを出す。
     private var statusLine: String {
+        if isPreviewing { return "プレビュー · まだ公開していません" }
         let count = noteCharCount(markdown: editor.markdown)
         let state: String = switch saveState {
         case .idle: draftId == nil ? "" : "下書き"
@@ -409,13 +415,31 @@ struct NoteWritingSheet: View {
         }
     }
 
-    // MARK: - 公開
+    // MARK: - プレビューと公開
+
+    /// 公開の前に、読む人に見える形で見せる。書けない問題があればここで止める (公開はまだしない)。
+    private func startPreview() {
+        let p = payload
+        if let problem = notePublishProblem(title: p.title, markdown: p.markdown) {
+            errorMessage = problem
+            return
+        }
+        AppAnalytics.tap("note_editor.preview")
+        editor.setReadOnly(true)
+        withAnimation(.easeOut(duration: 0.2)) { isPreviewing = true }
+    }
+
+    private func endPreview() {
+        editor.setReadOnly(false)
+        withAnimation(.easeOut(duration: 0.2)) { isPreviewing = false }
+    }
 
     private func publish() async {
         draftTask?.cancel()
         let p = payload
         if let problem = notePublishProblem(title: p.title, markdown: p.markdown) {
             errorMessage = problem
+            endPreview()
             return
         }
         guard await WriterHandleService.ensureBeforePublish() != nil else { return }
@@ -435,20 +459,25 @@ struct NoteWritingSheet: View {
     }
 }
 
-/// 書いている間は × と ✓ (みんなに見えるので送信の形)。公開したあとは出さない。
+/// 書いている間は × と ✓ (✓ はプレビューへ)。プレビュー中は < (書き直す) と ✓ (公開する)。
+/// 公開したあとは出さない。
 private struct SubmitToolbar: ViewModifier {
     let enabled: Bool
-    let canSubmit: Bool
+    let isPreviewing: Bool
+    let canPreview: Bool
     let isSubmitting: Bool
     let onCancel: () -> Void
+    let onPreview: () -> Void
+    let onBack: () -> Void
     let onSubmit: () -> Void
 
     func body(content: Content) -> some View {
-        if enabled {
-            content.imasSheetToolbar(.submit(canSubmit: canSubmit, isSubmitting: isSubmitting,
-                                             onCancel: onCancel, onSubmit: onSubmit))
-        } else {
+        if !enabled {
             content
+        } else if isPreviewing {
+            content.imasSheetToolbar(.review(isSubmitting: isSubmitting, onBack: onBack, onSubmit: onSubmit))
+        } else {
+            content.imasSheetToolbar(.preview(canPreview: canPreview, onCancel: onCancel, onPreview: onPreview))
         }
     }
 }

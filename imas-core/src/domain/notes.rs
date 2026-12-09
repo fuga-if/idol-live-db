@@ -662,29 +662,73 @@ fn group_label(shows: &[NoteShowCandidate]) -> String {
     crate::domain::show_naming::shows_group_title(&shows[0].event_name, &named)
 }
 
-/// 公演を選ぶ一覧の行 (`candidates` は並べたい順。ふつうは新しい順)。
+/// 公演を選ぶ一覧の 1 ライブ分 (見出し + 行)。
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
+pub struct NoteShowSection {
+    /// 見出し (ライブ名)。
+    pub title: String,
+    pub rows: Vec<NoteShowRow>,
+}
+
+/// 見出しの下の 1 行。押すと `choice` の公演 (ぜんぶ) を選んだことになる。
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
+pub struct NoteShowRow {
+    /// 行の題 (見出しのライブ名は繰り返さない。「DAY1」「参加した 2 公演をまとめて」)。
+    pub title: String,
+    /// 添える 1 行 (日付「11/22 (土)」、まとめた行は「DAY1・DAY2」)。
+    pub detail: Option<String>,
+    /// 選んだときに渡すもの (呼び名はライブ名入りの正式なもの)。
+    pub choice: NoteShowChoice,
+}
+
+/// 公演を選ぶ一覧 (`candidates` は並べたい順。ふつうは新しい順)。
 ///
-/// 同じライブの公演が 2 つ以上あれば (`groups` のとき)、そのライブの公演の前に
-/// 「ライブ名 DAY1・DAY2」の 1 行を置く。押せば 1 タップで全部の公演のレポになる
-/// (年の振り返りと同じく、同じライブの DAY1・DAY2 は 1 行にまとめる)。
-/// [`NOTE_MAX_SHOWS`] を超えるライブ (長いツアー) はまとめない。
-pub fn note_show_choices(candidates: &[NoteShowCandidate], groups: bool) -> Vec<NoteShowChoice> {
+/// ライブごとに見出しを 1 つ立て、その下に公演を**古い順** (DAY1 → DAY2) に並べる。
+/// 行にはライブ名を繰り返さず、見分け (DAY1 / 昼公演) と日付だけを出す — 長いライブ名が
+/// 行ごとに繰り返されて途中で切れ、どれが同じライブか読めなくなるのを避ける。
+/// `groups` で同じライブに 2 公演以上 ([`NOTE_MAX_SHOWS`] まで) 参加していれば、先頭に
+/// 「参加した N 公演をまとめて」の行を置く。
+/// `query` が空でなければ、ライブ名か行の題・日付に当たる行だけ残す (ライブ名に当たればそのライブは全部)。
+pub fn note_show_sections(candidates: &[NoteShowCandidate], groups: bool, query: &str) -> Vec<NoteShowSection> {
+    let needle = crate::domain::text_search_index::FoldedNeedle::new(query.trim());
     let mut out = Vec::new();
     for g in by_event(candidates) {
-        if groups && g.len() >= 2 && g.len() <= NOTE_MAX_SHOWS as usize {
-            let shows = oldest_first(&g);
-            out.push(NoteShowChoice {
-                show_ids: shows.iter().map(|c| c.id.clone()).collect(),
-                label: group_label(&shows),
-                hint: Some(format!("{} 公演をまとめて", shows.len())),
+        let shows = oldest_first(&g);
+        let title = shows[0].event_name.clone();
+        let mut rows = Vec::new();
+        if groups && shows.len() >= 2 && shows.len() <= NOTE_MAX_SHOWS as usize {
+            let full = group_label(&shows);
+            let days = full.strip_prefix(&title).map(str::trim).filter(|d| !d.is_empty()).map(str::to_string);
+            rows.push(NoteShowRow {
+                title: format!("参加した {} 公演をまとめて", shows.len()),
+                detail: days,
+                choice: NoteShowChoice {
+                    show_ids: shows.iter().map(|c| c.id.clone()).collect(),
+                    label: full,
+                    hint: Some(format!("{} 公演をまとめて", shows.len())),
+                },
             });
         }
-        for c in g {
-            out.push(NoteShowChoice {
-                show_ids: vec![c.id.clone()],
-                label: group_label(std::slice::from_ref(c)),
-                hint: None,
+        for c in &shows {
+            let identity = crate::domain::show_naming::show_identity(&c.event_name, &c.show_name, &c.date);
+            let label = identity.title();
+            let date = crate::domain::date_display::short_with_weekday(&c.date);
+            let (row_title, detail) = if identity.short.is_name() {
+                (identity.short.into_text(), Some(date).filter(|d| !d.is_empty()))
+            } else {
+                (identity.short.into_text(), None)
+            };
+            rows.push(NoteShowRow {
+                title: row_title,
+                detail,
+                choice: NoteShowChoice { show_ids: vec![c.id.clone()], label, hint: None },
             });
+        }
+        if !needle.is_empty() && !needle.matches(&title) {
+            rows.retain(|r| needle.matches(&r.title) || needle.matches_opt(r.detail.as_deref()) || needle.matches(&r.choice.label));
+        }
+        if !rows.is_empty() {
+            out.push(NoteShowSection { title, rows });
         }
     }
     out
@@ -835,29 +879,62 @@ mod tests {
     }
 
     #[test]
-    fn show_choices_group_same_event_days() {
+    fn show_sections_one_heading_per_event_days_in_order() {
         // 新しい順 (参加を付けた公演の並び)。
         let c = vec![
             cand("b2", "B", "DAY2", "2026-05-03"),
             cand("b1", "B", "DAY1", "2026-05-02"),
             cand("a1", "A", "LIVE A", "2026-04-01"),
         ];
-        let rows = note_show_choices(&c, true);
-        let ids: Vec<Vec<&str>> = rows.iter().map(|r| r.show_ids.iter().map(String::as_str).collect()).collect();
-        assert_eq!(ids, vec![vec!["b1", "b2"], vec!["b2"], vec!["b1"], vec!["a1"]]);
-        assert_eq!(rows[0].label, "LIVE B DAY1・DAY2");
-        assert_eq!(rows[0].hint.as_deref(), Some("2 公演をまとめて"));
-        assert_eq!(rows[1].label, "LIVE B DAY2");
-        assert_eq!(rows[1].hint, None);
-        assert_eq!(rows[3].label, "LIVE A");
-        // セトリの差し込みなど 1 公演だけ選ぶときはまとめない。
-        assert_eq!(note_show_choices(&c, false).len(), 3);
+        let s = note_show_sections(&c, true, "");
+        assert_eq!(s.iter().map(|x| x.title.as_str()).collect::<Vec<_>>(), vec!["LIVE B", "LIVE A"]);
+        let b: Vec<(&str, Option<&str>, Vec<&str>)> = s[0]
+            .rows
+            .iter()
+            .map(|r| (r.title.as_str(), r.detail.as_deref(), r.choice.show_ids.iter().map(String::as_str).collect()))
+            .collect();
+        assert_eq!(
+            b,
+            vec![
+                ("参加した 2 公演をまとめて", Some("DAY1・DAY2"), vec!["b1", "b2"]),
+                ("DAY1", Some("5/2 (土)"), vec!["b1"]),
+                ("DAY2", Some("5/3 (日)"), vec!["b2"]),
+            ]
+        );
+        // 選んだときの呼び名はライブ名入り。
+        assert_eq!(s[0].rows[0].choice.label, "LIVE B DAY1・DAY2");
+        assert_eq!(s[0].rows[2].choice.label, "LIVE B DAY2");
+        // 見分けの無い 1 公演のライブは日付が題 (同じ日付を 2 度出さない)。
+        assert_eq!(s[1].rows.len(), 1);
+        assert_eq!(s[1].rows[0].title, "4/1 (水)");
+        assert_eq!(s[1].rows[0].detail, None);
+        assert_eq!(s[1].rows[0].choice.label, "LIVE A");
+        // セトリの差し込み (1 公演だけ選ぶ) はまとめ行を置かない。
+        assert_eq!(note_show_sections(&c, false, "")[0].rows.len(), 2);
     }
 
     #[test]
-    fn show_choices_skip_long_tours() {
+    fn show_sections_filter_by_query() {
+        let c = vec![
+            cand("b2", "B", "DAY2", "2026-05-03"),
+            cand("b1", "B", "DAY1", "2026-05-02"),
+            cand("a1", "A", "LIVE A", "2026-04-01"),
+        ];
+        // ライブ名に当たればそのライブは全部。
+        let s = note_show_sections(&c, true, "live b");
+        assert_eq!(s.len(), 1);
+        assert_eq!(s[0].rows.len(), 3);
+        // 行の題に当たればその行だけ (まとめ行の DAY1・DAY2 も当たる)。
+        let s = note_show_sections(&c, true, "day2");
+        assert_eq!(s.len(), 1);
+        assert_eq!(s[0].rows.iter().map(|r| r.title.as_str()).collect::<Vec<_>>(), vec!["参加した 2 公演をまとめて", "DAY2"]);
+        assert!(note_show_sections(&c, true, "zzz").is_empty());
+    }
+
+    #[test]
+    fn show_sections_skip_grouping_long_tours() {
         let c: Vec<_> = (1..=9).map(|i| cand(&format!("t{i}"), "T", &format!("DAY{i}"), &format!("2026-06-{i:02}"))).collect();
-        assert!(note_show_choices(&c, true).iter().all(|r| r.show_ids.len() == 1));
+        assert!(note_show_sections(&c, true, "")[0].rows.iter().all(|r| r.choice.show_ids.len() == 1));
     }
 
     #[test]
