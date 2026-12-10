@@ -406,12 +406,13 @@ export async function handlePolls(ctx: RouteContext): Promise<Response | null> {
           : null;
 
       // 順位を伏せたお題は、締切まで票数と順位を出さない (全部 0 票・entity_id の昇順)。
+      // 候補 (票の入った候補) は出す。伏せるのは票数と順位だけで、候補まで消すと
+      // ほかの人の候補に入れられず「候補すら出ない」お題になる。manual は指定候補だけ。
       if (votesHidden) {
-        // manual は指定候補だけ、それ以外は自分が入れた候補だけ (他人の候補の有無も漏らさない)。
         const manual = (poll.candidate_scope ?? "all") === "manual" && scopeEntityIds && scopeEntityIds.length > 0;
         const allowed = manual ? new Set(scopeEntityIds) : null;
         resultEntries = resultEntries
-          .filter((e: any) => (allowed ? allowed.has(e.entity_id) : e.has_user_voted === 1))
+          .filter((e: any) => (allowed ? allowed.has(e.entity_id) : true))
           .map((e: any) => ({ ...e, vote_count: 0 }))
           .sort((x: any, y: any) => (x.entity_id < y.entity_id ? -1 : x.entity_id > y.entity_id ? 1 : 0));
       }
