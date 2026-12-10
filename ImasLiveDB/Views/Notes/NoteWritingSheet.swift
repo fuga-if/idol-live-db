@@ -222,30 +222,14 @@ struct NoteWritingSheet: View {
 
     /// いまの段落の種類と寄せ。見出しの中にいると濃く出す (押すと書式の帯を開く)。
     private var stylePill: some View {
-        let heading = editor.block == "h1" || editor.block == "h"
         let alignMark = switch editor.align {
         case "center": " · 中央"
         case "right": " · 右"
         default: ""
         }
-        return Button { showsStyleStrip.toggle() } label: {
-            HStack(spacing: NotePaper.Space.inline) {
-                Text(Self.blockName(editor.block) + alignMark)
-                    .lineLimit(1)
-                    .fixedSize()
-                Image(systemName: showsStyleStrip ? "chevron.up" : "chevron.down").font(NotePaper.Font.chevron)
-            }
-            .font(NotePaper.Font.tool(on: heading))
-            .foregroundStyle(heading ? NotePaper.ink : NotePaper.ink2)
-            .padding(.horizontal, 12)
-            .frame(height: 34)
-            .overlay(Capsule().stroke(heading ? NotePaper.ink : NotePaper.sep, lineWidth: 1))
-            .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-        .padding(.trailing, 4)
-        .accessibilityLabel("段落の種類 \(Self.blockName(editor.block))\(alignMark)")
-        .accessibilityHint("本文・大見出し・小見出しと寄せを切り替えます")
+        return NoteStylePill(title: Self.blockName(editor.block) + alignMark,
+                             isHeading: editor.block == "h1" || editor.block == "h",
+                             isOpen: showsStyleStrip) { showsStyleStrip.toggle() }
     }
 
     private static func blockName(_ block: String) -> String {
@@ -260,24 +244,10 @@ struct NoteWritingSheet: View {
 
     /// 本文 / 大見出し / 小見出し と 左 / 中 / 右。
     private var styleStrip: some View {
-        let canAlign = ["p", "h1", "h"].contains(editor.block)
-        return HStack(spacing: 8) {
-            Picker("段落の種類", selection: Binding(get: { ["p", "h1", "h"].contains(editor.block) ? editor.block : "" },
-                                               set: { editor.setBlock($0) })) {
-                Text("本文").tag("p")
-                Text("大見出し").tag("h1")
-                Text("小見出し").tag("h")
-            }
-            Picker("寄せ", selection: Binding(get: { editor.align }, set: { editor.setAlign($0) })) {
-                Image(systemName: "text.alignleft").accessibilityLabel("左寄せ").tag("")
-                Image(systemName: "text.aligncenter").accessibilityLabel("中央寄せ").tag("center")
-                Image(systemName: "text.alignright").accessibilityLabel("右寄せ").tag("right")
-            }
-            .frame(maxWidth: 140)
-            .disabled(!canAlign)
-        }
-        .pickerStyle(.segmented)
-        .padding(.bottom, 6)
+        NoteStyleStrip(block: Binding(get: { ["p", "h1", "h"].contains(editor.block) ? editor.block : "" },
+                                      set: { editor.setBlock($0) }),
+                       align: Binding(get: { editor.align }, set: { editor.setAlign($0) }),
+                       canAlign: ["p", "h1", "h"].contains(editor.block))
     }
 
     private var insertMenu: some View {

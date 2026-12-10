@@ -36,7 +36,7 @@ ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/schedule/DayDeta
 ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/schedule/MonthCalendar.kt	3
 ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/schedule/WeekTimeGrid.kt	24
 ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InboxScreen.kt	1
-ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/SettingsScreen.kt	26
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/SettingsScreen.kt	21
 ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/songs/SongDetailScreen.kt	5
 ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/sortmaker/TierListScreen.kt	3
 ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/stats/StatsScreen.kt	1

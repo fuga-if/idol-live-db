@@ -56,14 +56,8 @@ struct NoteSetlistSongPicker: View {
         let positions = section.songs.map(\.position)
         let all = positions.allSatisfy(picked.contains)
         if !section.title.isEmpty {
-            HStack {
-                ImasSectionHeader(title: section.title, tight: true)
-                Spacer()
-                Button(all ? "外す" : "まとめて選ぶ") {
-                    if all { picked.subtract(positions) } else { picked.formUnion(positions) }
-                }
-                .font(.imasScaled(13, weight: .semibold))
-                .foregroundStyle(DS.ink2)
+            ImasSectionHeader(section.title, style: .small, actionTitle: all ? "外す" : "まとめて選ぶ") {
+                if all { picked.subtract(positions) } else { picked.formUnion(positions) }
             }
         }
         ImasCardList {

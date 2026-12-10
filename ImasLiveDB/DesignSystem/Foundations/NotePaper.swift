@@ -52,6 +52,14 @@ enum NotePaper {
         /// 書く道具の帯の左右・上下。
         static let toolsH: CGFloat = 12
         static let toolsV: CGFloat = 4
+        /// 段落の種類の札 (NoteStylePill) の左右・高さ・右の空き。
+        static let pillH: CGFloat = 12
+        static let pillHeight: CGFloat = 34
+        static let pillTrailing: CGFloat = 4
+        /// 書式の帯 (NoteStyleStrip) の切り替えの間・下・寄せの幅。
+        static let stripGap: CGFloat = 8
+        static let stripBottom: CGFloat = 6
+        static let alignPickerMax: CGFloat = 140
         /// 公開した画面: 知らせの下・題の下・URL の下・ボタンの間・左右・上。
         static let doneNote: CGFloat = 18
         static let doneTitle: CGFloat = 10
