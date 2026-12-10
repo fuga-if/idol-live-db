@@ -99,6 +99,9 @@ pub fn card_documents(snap: &Snapshot) -> Vec<(String, Value)> {
         let event = &snap.events[show.event as usize];
         let (brand_name, brand_color) = brand(snap, event.brand_id.as_deref());
         // 曲順は歌った行だけで数える (DJ・BGM の行は飛ばす)。Web の公演ページと同じ数え方。
+        // `sub` はブログの曲のカードの 2 行目 (名義か歌った人。ノートの規則 note_setlist_songs と同じ行の順)。
+        let subs: Vec<String> =
+            crate::domain::notes::note_setlist_songs(snap, &show.id).into_iter().map(|s| s.sub).collect();
         let setlist: Vec<Value> = snap
             .sung_items_by_show(si as u32)
             .enumerate()
@@ -109,6 +112,7 @@ pub fn card_documents(snap: &Snapshot) -> Vec<(String, Value)> {
                 json!({
                     "no": n + 1,
                     "section": item.section,
+                    "sub": subs.get(n).cloned().unwrap_or_default(),
                     "songId": song.id,
                     "title": song.title,
                     "color": song_color,

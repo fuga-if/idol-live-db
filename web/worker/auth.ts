@@ -49,6 +49,7 @@ const API_ALLOWED: { method: RegExp; path: RegExp }[] = [
   { method: /^POST$/, path: /^\/notes\/[a-z0-9]{1,20}\/report$/ },
   { method: /^(PUT|DELETE)$/, path: /^\/writers\/[a-z0-9]{1,20}\/follow$/ },
   { method: /^GET$/, path: /^\/songs\/[^/]{1,200}\/lyrics$/ },
+  { method: /^GET$/, path: /^\/notes\/setlist-songs\/[^/]{1,200}$/ },
 ];
 /** 中継する本体の上限 (画像 5 MB + 余白)。 */
 const MAX_BODY = 6 * 1024 * 1024;

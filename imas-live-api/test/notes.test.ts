@@ -272,6 +272,12 @@ describe("ノート", () => {
     const html2: string = (await callJson("GET", fresh(`/notes/${missing.body.note.id}/rendered`))).body.html;
     expect(html2).toContain("note-setlist__head");
     expect(html2).toContain("セトリ M99");
+    // 書く画面の曲の一覧は公演の札から (曲順は札の番号)。
+    const songs = await callJson("GET", fresh("/notes/setlist-songs/show_ml_2026_d2"));
+    expect(songs.status).toBe(200);
+    expect(songs.body.name).toBe("定期公演 DAY2");
+    expect(songs.body.songs[0]).toEqual({ showId: "show_ml_2026_d2", position: 12, section: "", title: "曲12", sub: "" });
+    expect((await callJson("GET", fresh("/notes/setlist-songs/nope"))).status).toBe(404);
   });
 });
 

@@ -179,6 +179,8 @@ describe("Web のログイン", () => {
     expect(safeNext("/notes/auth/logout")).toBe("/notes/");
     expect(apiAllowed("POST", "/notes")).toBe(true);
     expect(apiAllowed("PUT", "/me/note-drafts/abc")).toBe(true);
+    expect(apiAllowed("GET", "/notes/setlist-songs/show_1")).toBe(true);
+    expect(apiAllowed("POST", "/notes/setlist-songs/show_1")).toBe(false);
     expect(apiAllowed("DELETE", "/users/me")).toBe(false);
     expect(apiAllowed("PUT", "/admin/notes/abc")).toBe(false);
     expect(apiAllowed("POST", "/notes/images")).toBe(true);

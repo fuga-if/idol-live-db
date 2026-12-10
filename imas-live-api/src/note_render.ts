@@ -19,6 +19,8 @@ export type CardSetlistRow = {
   themeKey?: string;
   artworkUrl?: string | null;
   path: string;
+  /** 名義か歌った人の 1 行 (ブログの曲のカードの 2 行目。古い札には無い)。 */
+  sub?: string;
 };
 export type Card = {
   kind: string;

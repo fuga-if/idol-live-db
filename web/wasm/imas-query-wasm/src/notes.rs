@@ -2,7 +2,7 @@
 //!
 //! 規則はアプリの書く画面と同じ `imas_core::domain::notes` にある。ここは JSON の出し入れだけ。
 
-use imas_core::domain::notes::{self, NoteEmbedName, NoteLyricRange, NoteLyricSourceLine};
+use imas_core::domain::notes::{self, NoteEmbedName, NoteLyricRange, NoteLyricSourceLine, NoteSetlistSong};
 use serde::{Deserialize, Serialize};
 use wasm_bindgen::prelude::*;
 
@@ -17,14 +17,35 @@ struct Name {
     name: String,
 }
 
-/// Markdown → 書く画面の JSON。`names_json` は `[{kind,id,name}]` (差し込みの表示名)。
+/// Markdown → 書く画面の JSON。`names_json` は `[{kind,id,name}]` (差し込みの表示名)、
+/// `songs_json` は本文の 1 曲の差し込みの公演のセトリ (`[{showId,position,section,title,sub}]`、曲のカードにする)。
 #[wasm_bindgen]
-pub fn note_editor_json(markdown: &str, names_json: &str) -> Result<String, JsValue> {
+pub fn note_editor_json(markdown: &str, names_json: &str, songs_json: &str) -> Result<String, JsValue> {
     let names: Vec<Name> = serde_json::from_str(names_json).map_err(err)?;
     let names: Vec<NoteEmbedName> =
         names.into_iter().map(|n| NoteEmbedName { kind: n.kind, id: n.id, name: n.name }).collect();
-    // 曲のカードはアプリの中だけ (Web の書く画面は 1 曲の差し込みも札で見せる)。
-    Ok(notes::note_editor_json(markdown, &names, &[]))
+    let songs: Vec<NoteSetlistSong> = serde_json::from_str(songs_json).unwrap_or_default();
+    Ok(notes::note_editor_json(markdown, &names, &songs))
+}
+
+/// 本文の 1 曲だけのセトリの差し込みの公演 id (`["show_1", …]`)。読み込む前にセトリを引く。
+#[wasm_bindgen]
+pub fn note_setlist_song_shows_json(markdown: &str) -> String {
+    serde_json::to_string(&notes::note_setlist_song_shows(markdown)).unwrap_or_else(|_| "[]".into())
+}
+
+/// 曲を選ぶ画面の並び (`[{title, songs:[…]}]`)。
+#[wasm_bindgen]
+pub fn note_setlist_pick_sections_json(songs_json: &str) -> String {
+    let songs: Vec<NoteSetlistSong> = serde_json::from_str(songs_json).unwrap_or_default();
+    serde_json::to_string(&notes::note_setlist_pick_sections(&songs)).unwrap_or_else(|_| "[]".into())
+}
+
+/// 選んだ曲を書く画面に入れる JSON (1 曲 1 つの差し込みの配列)。
+#[wasm_bindgen]
+pub fn note_setlist_song_blocks_json(songs_json: &str, positions: Vec<u32>, show_name: &str) -> String {
+    let songs: Vec<NoteSetlistSong> = serde_json::from_str(songs_json).unwrap_or_default();
+    notes::note_setlist_song_blocks_json(&songs, &positions, show_name)
 }
 
 /// 書く画面の JSON → 保存する Markdown。
@@ -181,11 +202,23 @@ mod tests {
 
     #[test]
     fn round_trip_and_select() {
-        let json = note_editor_json("本文\n\n::song[s1]", r#"[{"kind":"song","id":"s1","name":"曲名"}]"#).unwrap();
+        let json = note_editor_json("本文\n\n::song[s1]", r#"[{"kind":"song","id":"s1","name":"曲名"}]"#, "[]").unwrap();
         assert!(json.contains("曲名"));
         assert_eq!(note_markdown_from_editor_json(&json), "本文\n\n::song[s1]\n");
         assert_eq!(note_lyric_select(0, 0, 3), vec![3, 3]);
         assert_eq!(note_lyric_select(3, 3, 3), Vec::<u32>::new());
         assert!(note_web_url("ftp://x").contains("problem"));
+    }
+
+    #[test]
+    fn setlist_songs_round_trip_as_json() {
+        let songs = r#"[{"showId":"sh1","position":2,"section":"A","title":"曲","sub":"人"},{"showId":"sh1","position":1,"section":"A","title":"一","sub":""}]"#;
+        let secs = note_setlist_pick_sections_json(songs);
+        assert!(secs.starts_with(r#"[{"title":"A","songs":[{"showId":"sh1","position":1"#), "{secs}");
+        let blocks = note_setlist_song_blocks_json(songs, vec![2], "LIVE");
+        assert!(blocks.contains(r#""song":{"no":2,"title":"曲","sub":"人"}"#), "{blocks}");
+        let md = "::setlist[sh1]{from=2 to=2}";
+        assert_eq!(note_setlist_song_shows_json(md), r#"["sh1"]"#);
+        assert!(note_editor_json(md, "[]", songs).unwrap().contains(r#""song""#));
     }
 }

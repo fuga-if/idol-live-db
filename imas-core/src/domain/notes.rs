@@ -687,8 +687,9 @@ pub fn note_web_url_for(id: &str) -> String {
 // 感想を曲の間に挟めるように、選んだ曲を 1 曲 1 つの差し込みにする。間に何も書かなければ
 // 読む側 (Web・書く画面) で続いた曲がつながった 1 つの表に見える。
 
-/// セトリの 1 行 (選ぶ画面と、書く画面の曲のカードに使う)。
-#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
+/// セトリの 1 行 (選ぶ画面と、書く画面の曲のカードに使う)。Web の書く画面とは JSON (camelCase) でやりとりする。
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct NoteSetlistSong {
     pub show_id: String,
     /// 曲順 (M12 の 12)。**歌った行だけを 1 から数えた番号** で、`::setlist{from to}` の範囲と、
@@ -703,7 +704,7 @@ pub struct NoteSetlistSong {
 }
 
 /// 選ぶ画面の 1 まとまり (セクションの見出し + 曲)。
-#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct NoteSetlistPickSection {
     /// セクションの名前。セクションの無い公演は空 (見出しを出さない)。
     pub title: String,

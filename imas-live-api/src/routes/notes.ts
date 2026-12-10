@@ -10,6 +10,7 @@
 //
 //   GET    /notes?sort=latest|popular&kind=&before=&limit=   一覧 (公開キャッシュ。&with=show で公演の札も)
 //   GET    /notes/refs/:kind/:id                             その曲・公演などが出てくるブログ
+//   GET    /notes/setlist-songs/:showId                      書く画面でセトリの曲を選ぶための公演のセトリ (公開キャッシュ)
 //   GET    /notes/:id                                        1 本 (公開キャッシュ)
 //   GET    /notes/:id/rendered                               Web の記事ページ用の HTML (札で埋めたもの)
 //   GET    /notes/:id/me                                     自分のいいね・あとで読む・フォローの状態
@@ -355,6 +356,20 @@ export async function handleNotes(ctx: RouteContext): Promise<Response | null> {
   }
 
   if (path === "/me/note-drafts" || path.startsWith("/me/note-drafts/")) return handleDrafts(ctx);
+
+  // 書く画面 (Web) でセトリの曲を 1 曲ずつ差し込むための、公演のセトリ。公演の札 (docs の card) から返すので
+  // 曲順は読む側と同じ「歌った行だけを 1 から数えた番号」。形はコアの NoteSetlistSong (camelCase)。
+  const setlistSongs = path.match(/^\/notes\/setlist-songs\/([^/]+)$/);
+  if (setlistSongs && method === "GET") {
+    const showId = decodeURIComponent(setlistSongs[1]);
+    const invalid = validateOpaqueKey(showId, "showId");
+    if (invalid) return error(invalid);
+    const card = (await loadCards(env.MASTER_DB, [{ kind: "show", id: showId }])).get(`show:${showId}`);
+    if (!card) return error("Not found", 404);
+    const name = [card.eventName, card.title].filter(Boolean).join(" ");
+    const songs = (card.setlist ?? []).map((r) => ({ showId, position: r.no, section: r.section ?? "", title: r.title, sub: r.sub ?? "" }));
+    return json({ name, songs }, 200, PUBLIC_CACHE);
+  }
 
   const refs = path.match(/^\/notes\/refs\/([a-z_]+)\/([^/]+)$/);
   if (refs && method === "GET") {
