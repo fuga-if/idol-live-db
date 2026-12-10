@@ -1,0 +1,660 @@
+/**
+ * ブログの書く面 (ProseMirror)。iOS の WKWebView と Web の書く画面の iframe が同じものを読む。
+ *
+ * 呼び口 (window.editor) とメッセージは前の手書きの版と同じ形 (アプリ側は変えない):
+ *   アプリ → ここ:  load(json) / setTitle / setMeta / setBlock('h1'|'h'|'p'|'ul'|'q') / setAlign(''|'center'|'right')
+ *                   toggleBold / insertRule / insertEmbed(block) / insertEmbeds([block…]) / beginLink / insertLink / removeLink
+ *                   theme({...}) / focusTitle / focusBody / blur / setReadOnly(bool) / serialize()
+ *   ここ → アプリ:  {type:'ready'} / {type:'change', json} / {type:'title', text}
+ *                   {type:'state', block, align, inLink, bold, focused} / {type:'link', text} / {type:'meta'}
+ *
+ * 日本語の変換中の扱い・箇条書きの抜け方・取り消しは ProseMirror に任せる (手書きの contenteditable で
+ * 文字が二重になる不具合が出たため載せ替えた)。曲のカードのつながりは装飾 (Decoration) で付け、DOM に直に触らない。
+ */
+import { Fragment, Slice, type Node as PMNode, type ResolvedPos } from "prosemirror-model";
+import { EditorState, NodeSelection, Plugin, TextSelection, type Command, type Transaction } from "prosemirror-state";
+import { Decoration, DecorationSet, EditorView, type NodeView } from "prosemirror-view";
+import { baseKeymap, chainCommands, setBlockType, splitBlock, toggleMark } from "prosemirror-commands";
+import { keymap } from "prosemirror-keymap";
+import { history, redo, undo } from "prosemirror-history";
+import { InputRule, inputRules, textblockTypeInputRule, wrappingInputRule } from "prosemirror-inputrules";
+import { liftListItem, sinkListItem, splitListItem, wrapInList } from "prosemirror-schema-list";
+import { docFromJson, embedNode, isSongEmbed, jsonFromDoc, schema, type EmbedBlock } from "./schema";
+
+const { nodes, marks } = schema;
+
+const docEl = document.getElementById("doc") as HTMLElement;
+const title = document.getElementById("title") as HTMLTextAreaElement;
+const meta = document.getElementById("meta") as HTMLButtonElement;
+const ctx = document.getElementById("ctx") as HTMLElement;
+
+let reading = false;
+let changeTimer: number | undefined;
+/** 編集面 (下で作る。作る途中で装飾が呼ばれるので let)。 */
+let view!: EditorView;
+/** リンクを付ける範囲 (アプリでリンク先を選んでいる間、覚えておく)。 */
+let linkRange: { from: number; to: number } | null = null;
+
+function send(msg: Record<string, unknown>): void {
+  const w = window as unknown as {
+    webkit?: { messageHandlers?: { editor?: { postMessage(m: unknown): void } } };
+    AndroidEditor?: { postMessage(m: string): void };
+  };
+  if (w.webkit?.messageHandlers?.editor) w.webkit.messageHandlers.editor.postMessage(msg);
+  else if (w.AndroidEditor) w.AndroidEditor.postMessage(JSON.stringify(msg));
+  else if (window.parent !== window) window.parent.postMessage(msg, location.origin); // Web の書く画面の枠 (同じ origin)
+}
+
+// ---------------------------------------------------------------- 題
+
+function growTitle(): void {
+  title.style.height = "auto";
+  title.style.height = title.scrollHeight + "px";
+}
+title.addEventListener("input", () => {
+  // 題は 1 行 (改行は空白にする)。
+  if (/\n/.test(title.value)) title.value = title.value.replace(/\n+/g, " ");
+  growTitle();
+  send({ type: "title", text: title.value });
+});
+title.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.isComposing) {
+    e.preventDefault();
+    focusBody(true);
+  }
+});
+title.addEventListener("focus", () => reportState());
+title.addEventListener("blur", () => setTimeout(reportState, 0));
+meta.addEventListener("click", () => {
+  if (!reading) send({ type: "meta" });
+});
+
+// ---------------------------------------------------------------- 差し込みの見た目
+
+class EmbedView implements NodeView {
+  dom: HTMLElement;
+  constructor(node: PMNode, view: EditorView, getPos: () => number | undefined) {
+    const a = node.attrs as { kind: string; id: string; from: number | null; caption: string; image: boolean; hint: string; lines: string[] | null; song: { no: number; title: string; sub: string } | null };
+    const div = document.createElement("div");
+    div.className = "embed";
+    div.contentEditable = "false";
+    div.dataset.kind = a.kind;
+    div.dataset.id = a.id;
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "remove";
+    remove.textContent = "外す";
+    remove.addEventListener("mousedown", (e) => e.preventDefault());
+    remove.addEventListener("click", (e) => {
+      e.preventDefault();
+      const pos = getPos();
+      if (pos !== undefined) removeEmbed(view, pos);
+    });
+    div.appendChild(remove);
+    if (a.song) {
+      // セトリの 1 曲は曲のカード (曲順・曲名・歌った人)。
+      div.classList.add("song");
+      const no = document.createElement("span");
+      no.className = "no";
+      no.textContent = "M" + a.song.no;
+      const main = document.createElement("div");
+      const t = document.createElement("div");
+      t.className = "t";
+      t.textContent = a.song.title;
+      main.appendChild(t);
+      if (a.song.sub) {
+        const sub = document.createElement("div");
+        sub.className = "s";
+        sub.textContent = a.song.sub;
+        main.appendChild(sub);
+      }
+      div.prepend(no);
+      div.insertBefore(main, remove);
+    } else {
+      if (a.image && a.kind === "web") {
+        const img = document.createElement("img");
+        img.src = a.id;
+        img.alt = "";
+        img.loading = "lazy";
+        img.referrerPolicy = "no-referrer";
+        div.appendChild(img);
+      }
+      // 歌詞の引用は、差し込んだときだけ選んだ行を見せる (アプリの中だけ。本文には入らない)。
+      if (a.kind === "lyrics" && Array.isArray(a.lines)) {
+        for (const text of a.lines) {
+          const line = document.createElement("div");
+          line.className = "lyric";
+          line.textContent = text;
+          div.appendChild(line);
+        }
+      }
+      const cap = document.createElement("span");
+      cap.textContent = a.caption || a.id;
+      div.appendChild(cap);
+      if (a.hint) {
+        const hint = document.createElement("div");
+        hint.className = "hint";
+        hint.textContent = a.hint;
+        div.appendChild(hint);
+      }
+    }
+    this.dom = div;
+  }
+  stopEvent(e: Event): boolean {
+    return !!(e.target as HTMLElement).closest?.(".remove");
+  }
+  ignoreMutation(): boolean {
+    return true;
+  }
+}
+
+const isEmptyPara = (n: PMNode | null | undefined): boolean => !!n && n.type === nodes.paragraph && n.content.size === 0;
+
+/** 差し込みを外す。前後に空の段落が並ぶ (カードの間に置いた分) なら 1 つにまとめる。 */
+function removeEmbed(view: EditorView, pos: number): void {
+  const { doc } = view.state;
+  const $pos = doc.resolve(pos);
+  const index = $pos.index(0);
+  const prev = index > 0 ? doc.child(index - 1) : null;
+  const node = doc.child(index);
+  const next = index + 1 < doc.childCount ? doc.child(index + 1) : null;
+  let end = pos + node.nodeSize;
+  if (isEmptyPara(prev) && isEmptyPara(next)) end += next!.nodeSize;
+  let tr = view.state.tr.delete(pos, end);
+  if (tr.doc.childCount === 0 || !tr.doc.lastChild!.isTextblock) tr = tr.insert(tr.doc.content.size, nodes.paragraph.create());
+  view.dispatch(tr.scrollIntoView());
+}
+
+// ---------------------------------------------------------------- 曲のカードのつながり (装飾)
+
+/**
+ * 間に文字の無い同じ公演の曲のカードどうしをつなぐ (jt / jb)。カードの間の空の段落は畳む (seam)。
+ * カーソルのある空の段落だけは開いて書けるようにする。カーソルのある見出しに here (左の印を濃く)。
+ */
+function decorations(state: EditorState): DecorationSet {
+  const focused = !!view && view.hasFocus() && !reading;
+  const sel = state.selection;
+  const curIndex = focused ? sel.$from.index(0) : -1;
+  const kids: { node: PMNode; pos: number }[] = [];
+  state.doc.forEach((node, pos) => kids.push({ node, pos }));
+  const open = (i: number) => isEmptyPara(kids[i]?.node) && i !== curIndex;
+  const sameShow = (a?: PMNode, b?: PMNode) => isSongEmbed(a) && isSongEmbed(b) && a!.attrs.id === b!.attrs.id;
+  const shown = kids.map((k, i) => ({ ...k, i })).filter((k) => !open(k.i));
+  const classes = new Map<number, string[]>();
+  const add = (i: number, c: string) => classes.set(i, [...(classes.get(i) ?? []), c]);
+  shown.forEach((k, j) => {
+    if (!isSongEmbed(k.node)) return;
+    if (sameShow(shown[j - 1]?.node, k.node)) add(k.i, "jt");
+    if (sameShow(k.node, shown[j + 1]?.node)) add(k.i, "jb");
+  });
+  kids.forEach((_, i) => {
+    if (!open(i)) return;
+    add(i, "empty");
+    let a = i - 1;
+    let z = i + 1;
+    while (a >= 0 && open(a)) a--;
+    while (z < kids.length && open(z)) z++;
+    if (sameShow(kids[a]?.node, kids[z]?.node)) add(i, "seam");
+  });
+  if (curIndex >= 0 && kids[curIndex]?.node.type === nodes.heading) add(curIndex, "here");
+  const decos = [...classes].map(([i, cs]) => Decoration.node(kids[i]!.pos, kids[i]!.pos + kids[i]!.node.nodeSize, { class: cs.join(" ") }));
+  return DecorationSet.create(state.doc, decos);
+}
+
+// ---------------------------------------------------------------- 書式の命令
+
+/** カーソルのある一番上の段 (箇条書きなら箇条書き全体)。 */
+function topBlock(state: EditorState): { node: PMNode; pos: number } | null {
+  const $from = state.selection.$from;
+  if ($from.depth < 1) {
+    const n = state.selection instanceof NodeSelection ? state.selection.node : null;
+    return n ? { node: n, pos: state.selection.from } : null;
+  }
+  return { node: $from.node(1), pos: $from.before(1) };
+}
+
+function blockKind(state: EditorState): string {
+  const b = topBlock(state)?.node;
+  if (!b) return "p";
+  if (b.type === nodes.heading) return b.attrs.big ? "h1" : "h";
+  if (b.type === nodes.bullet_list) return "ul";
+  if (b.type === nodes.blockquote) return "q";
+  return "p";
+}
+
+const inList = (state: EditorState) => topBlock(state)?.node.type === nodes.bullet_list;
+
+function run(cmd: Command): boolean {
+  return cmd(view.state, view.dispatch, view);
+}
+
+/** 段の種類を替える (見出し・本文・箇条書き・引用)。同じ種類をもう一度選ぶと本文に戻す。寄せは見出しと段落の間で持ち越す。 */
+function setBlock(kind: string): void {
+  if (reading) return;
+  if (blockKind(view.state) === kind && kind !== "p") kind = "p";
+  if (inList(view.state)) {
+    if (kind === "ul") return;
+    // 箇条書きの項目を外に出してから替える。
+    while (inList(view.state) && run(liftListItem(nodes.list_item))) {
+      /* 入れ子をほどききるまで */
+    }
+  }
+  const align = topBlock(view.state)?.node.attrs.align ?? null;
+  if (kind === "h1" || kind === "h") run(setBlockType(nodes.heading, { big: kind === "h1", align }));
+  else if (kind === "q") run(setBlockType(nodes.blockquote));
+  else if (kind === "ul") {
+    run(setBlockType(nodes.paragraph));
+    run(wrapInList(nodes.bullet_list));
+  } else run(setBlockType(nodes.paragraph, { align }));
+  view.focus();
+}
+
+/** 見出し・段落を中央・右に寄せる ('' で左寄せに戻す)。 */
+function setAlign(align: string): void {
+  if (reading) return;
+  const b = topBlock(view.state);
+  if (!b || (b.node.type !== nodes.paragraph && b.node.type !== nodes.heading)) return;
+  const value = align === "center" || align === "right" ? align : null;
+  view.dispatch(view.state.tr.setNodeMarkup(b.pos, undefined, { ...b.node.attrs, align: value }));
+  view.focus();
+}
+
+function toggleBold(): void {
+  if (reading) return;
+  run(toggleMark(marks.bold));
+  view.focus();
+}
+
+/** 今の段の後ろに置き、その下の段落から書き続ける。空の段落にいればそこを置き換える。 */
+function insertBlocks(blocks: PMNode[], gaps: boolean): void {
+  if (reading || !blocks.length) return;
+  const state = view.state;
+  const b = topBlock(state);
+  let tr = state.tr;
+  let at: number;
+  if (b && isEmptyPara(b.node)) {
+    tr = tr.delete(b.pos, b.pos + b.node.nodeSize);
+    at = b.pos;
+  } else if (b) at = b.pos + b.node.nodeSize;
+  else at = state.doc.content.size; // カーソルが本文に無ければ末尾に足す
+  const content: PMNode[] = [];
+  for (const n of blocks) {
+    content.push(n);
+    if (gaps) content.push(nodes.paragraph.create());
+  }
+  tr = tr.insert(at, Fragment.from(content));
+  const end = at + content.reduce((s, n) => s + n.nodeSize, 0);
+  // 置いたものの下に書ける段落が無ければ足す (gaps なら最後に空の段落を置いてある)。
+  const after = tr.doc.resolve(end).nodeAfter;
+  if (!gaps && (!after || !after.isTextblock)) tr = tr.insert(end, nodes.paragraph.create());
+  // カーソルは、gaps なら 1 つ目のカードの下の段落、ほかは置いたものの下の段落の頭。
+  const caret = gaps ? at + blocks[0]!.nodeSize + 1 : end + 1;
+  tr = tr.setSelection(TextSelection.near(tr.doc.resolve(Math.min(caret, tr.doc.content.size))));
+  view.dispatch(tr.scrollIntoView());
+  view.focus();
+}
+
+function insertRule(): void {
+  insertBlocks([nodes.horizontal_rule.create()], false);
+}
+
+function insertEmbed(block: EmbedBlock | string): void {
+  const b = (typeof block === "string" ? JSON.parse(block) : block) as EmbedBlock;
+  restoreLinkRange();
+  insertBlocks([embedNode(b)], false);
+}
+
+/** 差し込みをまとめて入れる (セトリの曲を 1 曲ずつ)。間に空の段落を置き、1 つ目の下から書ける。 */
+function insertEmbeds(list: EmbedBlock[] | string): void {
+  const blocks = (typeof list === "string" ? JSON.parse(list) : list) as EmbedBlock[];
+  restoreLinkRange();
+  insertBlocks(blocks.map((b) => embedNode(b)), true);
+}
+
+// ---------------------------------------------------------------- リンク
+
+function restoreLinkRange(): void {
+  if (!linkRange) return;
+  const { from, to } = linkRange;
+  linkRange = null;
+  const size = view.state.doc.content.size;
+  if (to <= size) view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, from, to)));
+}
+
+function beginLink(): void {
+  const { from, to } = view.state.selection;
+  linkRange = { from, to };
+  send({ type: "link", text: view.state.doc.textBetween(from, to, " ").trim() });
+}
+
+function insertLink(kind: string, id: string, text: string): void {
+  restoreLinkRange();
+  const { from, to } = view.state.selection;
+  const label = text || view.state.doc.textBetween(from, to, " ") || id;
+  const mark = marks.link.create({ kind, id });
+  let tr = view.state.tr.replaceWith(from, to, schema.text(label, [mark]));
+  tr = tr.setSelection(TextSelection.create(tr.doc, from + label.length)).removeStoredMark(marks.link);
+  view.dispatch(tr);
+  view.focus();
+}
+
+/** カーソルのあるリンクの範囲。 */
+function linkAround($pos: ResolvedPos): { from: number; to: number } | null {
+  const parent = $pos.parent;
+  const index = $pos.index();
+  const at = parent.maybeChild(index) ?? parent.maybeChild(index - 1);
+  const link = at?.marks.find((m) => m.type === marks.link);
+  if (!link) return null;
+  let start = index;
+  let end = index;
+  while (start > 0 && link.isInSet(parent.child(start - 1).marks)) start--;
+  while (end < parent.childCount && link.isInSet(parent.child(end).marks)) end++;
+  let from = $pos.start();
+  for (let i = 0; i < start; i++) from += parent.child(i).nodeSize;
+  let to = from;
+  for (let i = start; i < end; i++) to += parent.child(i).nodeSize;
+  return { from, to };
+}
+
+function removeLink(): void {
+  const r = linkAround(view.state.selection.$from);
+  if (!r) return;
+  view.dispatch(view.state.tr.removeMark(r.from, r.to, marks.link));
+  view.focus();
+}
+
+function inLink(state: EditorState): boolean {
+  const $from = state.selection.$from;
+  return !!$from.marks().find((m) => m.type === marks.link) || !!$from.nodeAfter?.marks.find((m) => m.type === marks.link);
+}
+
+function boldActive(state: EditorState): boolean {
+  const { from, to, empty, $from } = state.selection;
+  if (empty) return !!marks.bold.isInSet(state.storedMarks ?? $from.marks());
+  return state.doc.rangeHasMark(from, to, marks.bold);
+}
+
+// ---------------------------------------------------------------- 状態をアプリへ
+
+function reportState(): void {
+  if (!view) return;
+  const focused = view.hasFocus() ? "body" : document.activeElement === title ? "title" : "";
+  const state = view.state;
+  const b = topBlock(state)?.node;
+  send({
+    type: "state",
+    block: focused === "body" ? blockKind(state) : "p",
+    align: focused === "body" ? (b?.attrs.align ?? "") || "" : "",
+    inLink: focused === "body" && inLink(state),
+    bold: focused === "body" && boldActive(state),
+    focused,
+  });
+}
+
+function changed(): void {
+  clearTimeout(changeTimer);
+  changeTimer = window.setTimeout(() => send({ type: "change", json: serialize() }), 300);
+}
+
+function serialize(): string {
+  return JSON.stringify(jsonFromDoc(view.state.doc));
+}
+
+// ---------------------------------------------------------------- キー・入力の決まり
+
+const ws = "[\\s\\u00a0\\u3000]";
+const rules = inputRules({
+  rules: [
+    // 段落の頭で「# 」「## 」「- 」「> 」と打ったら、その場で見出し・箇条書き・引用にする (全角の空白も)。
+    textblockTypeInputRule(new RegExp(`^##${ws}$`), nodes.heading, { big: false }),
+    textblockTypeInputRule(new RegExp(`^#${ws}$`), nodes.heading, { big: true }),
+    wrappingInputRule(new RegExp(`^[-・]${ws}$`), nodes.bullet_list),
+    textblockTypeInputRule(new RegExp(`^[>＞]${ws}$`), nodes.blockquote),
+  ] as InputRule[],
+});
+
+/** 箇条書きの中の Enter: 空の項目なら箇条書きを抜ける (後ろに項目があればそこで分ける)、ほかは項目を分ける。 */
+const listEnter: Command = (state, dispatch) => {
+  const $from = state.selection.$from;
+  if ($from.depth < 2 || $from.node(-1).type !== nodes.list_item) return false;
+  if ($from.parent.content.size === 0) return liftListItem(nodes.list_item)(state, dispatch);
+  return splitListItem(nodes.list_item)(state, dispatch);
+};
+
+/** 段落を分けたら、寄せを次の段落にも持ち越す。 */
+const splitKeepAlign: Command = (state, dispatch, v) => {
+  const align = state.selection.$from.parent.type === nodes.paragraph ? state.selection.$from.parent.attrs.align : null;
+  return splitBlock(state, dispatch && ((tr: Transaction) => {
+    if (align) {
+      const $pos = tr.selection.$from;
+      if ($pos.parent.type === nodes.paragraph && !$pos.parent.attrs.align) tr.setNodeMarkup($pos.before(), undefined, { align });
+    }
+    dispatch(tr);
+  }), v);
+};
+
+const hardBreak: Command = (state, dispatch) => {
+  const parent = state.selection.$from.parent.type;
+  if (parent !== nodes.paragraph && parent !== nodes.blockquote) return false;
+  dispatch?.(state.tr.replaceSelectionWith(nodes.hard_break.create()).scrollIntoView());
+  return true;
+};
+
+/** 箇条書きの項目の頭で Backspace: 箇条書きから出す。 */
+const listBackspace: Command = (state, dispatch) => {
+  const { $from, empty } = state.selection;
+  if (!empty || $from.parentOffset > 0 || $from.depth < 2 || $from.node(-1).type !== nodes.list_item) return false;
+  return liftListItem(nodes.list_item)(state, dispatch);
+};
+
+const keys = keymap({
+  Enter: chainCommands(listEnter, splitKeepAlign),
+  "Shift-Enter": hardBreak,
+  Backspace: listBackspace,
+  Tab: sinkListItem(nodes.list_item),
+  "Shift-Tab": liftListItem(nodes.list_item),
+  "Mod-b": toggleMark(marks.bold),
+  "Mod-z": undo,
+  "Shift-Mod-z": redo,
+  "Mod-y": redo,
+});
+
+// ---------------------------------------------------------------- 編集面
+
+function blankAttrs(state: EditorState): Record<string, string> {
+  const d = state.doc;
+  const blank = d.childCount === 1 && isEmptyPara(d.firstChild);
+  return { class: blank ? "blank" : "", "data-placeholder": "ここから書きはじめる", spellcheck: "false", autocapitalize: "off" };
+}
+
+const ui = new Plugin({
+  props: {
+    decorations: (state) => decorations(state),
+    attributes: (state) => blankAttrs(state),
+    nodeViews: {
+      embed: (node, v, getPos) => new EmbedView(node, v, getPos),
+    },
+    // 貼り付けは文字だけ (他のサイトの書式やリンクを持ち込まない)。空行で段落を分ける。
+    handlePaste(v, e) {
+      const text = e.clipboardData?.getData("text/plain");
+      if (text == null) return false;
+      e.preventDefault();
+      const paras = text.replace(/\r\n?/g, "\n").split(/\n{2,}/);
+      if (paras.length === 1) {
+        const lines = paras[0]!.split("\n");
+        const inl: PMNode[] = [];
+        lines.forEach((l, i) => {
+          if (i > 0) inl.push(nodes.hard_break.create());
+          if (l) inl.push(schema.text(l));
+        });
+        v.dispatch(v.state.tr.replaceSelection(new Slice(Fragment.from(inl), 0, 0)).scrollIntoView());
+        return true;
+      }
+      const blocks = paras.map((p) => {
+        const inl: PMNode[] = [];
+        p.split("\n").forEach((l, i) => {
+          if (i > 0) inl.push(nodes.hard_break.create());
+          if (l) inl.push(schema.text(l));
+        });
+        return nodes.paragraph.create(null, inl);
+      });
+      v.dispatch(v.state.tr.replaceSelection(new Slice(Fragment.from(blocks), 1, 1)).scrollIntoView());
+      return true;
+    },
+    // 外から落とし込まない (画像は差し込みの「画像」から)。
+    handleDrop: () => true,
+    // 曲のカードを押したら、その下の段落で書けるようにする (無ければ作る)。
+    handleClickOn(v, _pos, node, nodePos, e) {
+      if (reading || node.type !== nodes.embed) return false;
+      if ((e.target as HTMLElement).closest?.(".remove") || (e.target as HTMLElement).closest?.("a")) return false;
+      if (!isSongEmbed(node)) return false;
+      const after = nodePos + node.nodeSize;
+      const next = v.state.doc.resolve(after).nodeAfter;
+      let tr = v.state.tr;
+      if (!isEmptyPara(next)) tr = tr.insert(after, nodes.paragraph.create());
+      tr = tr.setSelection(TextSelection.create(tr.doc, after + 1));
+      v.dispatch(tr.scrollIntoView());
+      v.focus();
+      return true;
+    },
+    handleDOMEvents: {
+      focus: () => {
+        view.dispatch(view.state.tr.setMeta("focus", true));
+        return false;
+      },
+      blur: () => {
+        setTimeout(() => {
+          if (!view.isDestroyed) view.dispatch(view.state.tr.setMeta("focus", false));
+          reportState();
+        }, 0);
+        return false;
+      },
+    },
+  },
+});
+
+function makeState(doc: PMNode): EditorState {
+  return EditorState.create({ doc, plugins: [rules, keys, keymap(baseKeymap), history(), ui] });
+}
+
+view = new EditorView(
+  { mount: docEl },
+  {
+    state: makeState(docFromJson({ blocks: [] })),
+    editable: () => !reading,
+    dispatchTransaction(tr) {
+      const next = view.state.apply(tr);
+      view.updateState(next);
+      if (tr.docChanged) changed();
+      reportState();
+    },
+  }
+);
+
+function load(json: unknown): void {
+  view.updateState(makeState(docFromJson(json as string)));
+  reportState();
+}
+
+function focusBody(atStart: boolean): void {
+  view.focus();
+  const sel = atStart ? TextSelection.atStart(view.state.doc) : TextSelection.atEnd(view.state.doc);
+  view.dispatch(view.state.tr.setSelection(sel).scrollIntoView());
+}
+
+function theme(t: Record<string, string>): void {
+  const root = document.documentElement.style;
+  for (const [k, v] of Object.entries(t || {})) root.setProperty("--" + k, v);
+}
+
+// ---------------------------------------------------------------- 右クリックの書式メニュー (パソコン)
+
+function applyFormat(f: string): void {
+  if (f === "bold") toggleBold();
+  else if (f.startsWith("a:")) setAlign(f.slice(2));
+  else setBlock(f);
+}
+
+docEl.addEventListener("contextmenu", (e) => {
+  if (reading || (e.target as HTMLElement).closest?.(".embed")) return;
+  e.preventDefault();
+  if (view.state.selection.empty) {
+    const at = view.posAtCoords({ left: e.clientX, top: e.clientY });
+    if (at) view.dispatch(view.state.tr.setSelection(TextSelection.near(view.state.doc.resolve(at.pos))));
+  }
+  view.focus();
+  const state = view.state;
+  const kind = blockKind(state);
+  const b = topBlock(state)?.node;
+  const align = (b?.attrs.align as string | null) ?? "";
+  const canAlign = !!b && (b.type === nodes.paragraph || b.type === nodes.heading);
+  for (const x of Array.from(ctx.querySelectorAll<HTMLButtonElement>("[data-f]"))) {
+    const f = x.dataset.f!;
+    const on = f === "bold" ? boldActive(state) : f.startsWith("a:") ? f.slice(2) === align : f === kind;
+    x.setAttribute("aria-checked", String(on));
+    x.disabled = f.startsWith("a:") && !canAlign;
+  }
+  ctx.classList.add("open");
+  const w = ctx.offsetWidth;
+  const h = ctx.offsetHeight;
+  ctx.style.left = Math.max(8, Math.min(e.clientX, innerWidth - w - 8)) + "px";
+  ctx.style.top = Math.max(8, Math.min(e.clientY, innerHeight - h - 8)) + "px";
+});
+ctx.addEventListener("mousedown", (e) => e.preventDefault());
+ctx.addEventListener("click", (e) => {
+  const x = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-f]");
+  if (!x || x.disabled) return;
+  applyFormat(x.dataset.f!);
+  ctx.classList.remove("open");
+});
+document.addEventListener("mousedown", (e) => {
+  if (!ctx.contains(e.target as Node)) ctx.classList.remove("open");
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") ctx.classList.remove("open");
+});
+window.addEventListener("scroll", () => ctx.classList.remove("open"), { passive: true });
+
+// ---------------------------------------------------------------- 呼び口
+
+(window as unknown as { editor: unknown }).editor = {
+  load,
+  setTitle: (t: string) => {
+    title.value = t || "";
+    growTitle();
+  },
+  setMeta: (t: string) => {
+    meta.textContent = t || "";
+  },
+  setBlock,
+  setAlign,
+  toggleBold,
+  insertRule,
+  insertEmbed,
+  insertEmbeds,
+  beginLink,
+  insertLink,
+  removeLink,
+  theme,
+  focusTitle: () => {
+    title.focus();
+    title.setSelectionRange(title.value.length, title.value.length);
+  },
+  focusBody: () => focusBody(false),
+  blur: () => {
+    (document.activeElement as HTMLElement | null)?.blur();
+  },
+  setReadOnly: (on: boolean) => {
+    reading = !!on;
+    if (reading) (document.activeElement as HTMLElement | null)?.blur();
+    document.body.classList.toggle("reading", reading);
+    title.readOnly = reading;
+    view.setProps({ editable: () => !reading });
+    view.dispatch(view.state.tr.setMeta("reading", reading));
+    if (reading) window.scrollTo(0, 0);
+  },
+  serialize,
+};
+
+growTitle();
+send({ type: "ready" });
