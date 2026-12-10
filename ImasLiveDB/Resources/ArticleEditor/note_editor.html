@@ -338,28 +338,42 @@
   }
 
   /// 間に文字の無い曲のカードをつなぐ。カーソルのある空の段落だけは開いて書けるようにする。
+  /// 日本語の変換中は DOM に触らない (WebKit で変換中の段落の属性を書き換えると、確定した文字が二重になる)。
+  let composing = false;
+  doc.addEventListener("compositionstart", () => { composing = true; });
+  doc.addEventListener("compositionend", () => { composing = false; setTimeout(joinCards, 0); });
+
+  const MARKS = ["jt", "jb", "seam", "here", "empty"];
   function joinCards() {
+    if (composing) return;
     const kids = Array.from(doc.children);
     const cur = document.activeElement === doc && !reading ? currentBlock() : null;
-    for (const el of kids) el.classList.remove("jt", "jb", "seam", "here", "empty");
+    const want = new Map(kids.map((el) => [el, new Set()]));
     const open = (el) => isEmptyPara(el) && el !== cur;
     const shown = kids.filter((el) => !open(el));
     // 同じ公演のカードどうしだけつなぐ (公演が違えば別のセトリ)。
     const sameShow = (a, b) => isCard(a) && isCard(b) && a.dataset.id === b.dataset.id;
     shown.forEach((el, i) => {
       if (!isCard(el)) return;
-      if (sameShow(shown[i - 1], el)) el.classList.add("jt");
-      if (sameShow(el, shown[i + 1])) el.classList.add("jb");
+      if (sameShow(shown[i - 1], el)) want.get(el).add("jt");
+      if (sameShow(el, shown[i + 1])) want.get(el).add("jb");
     });
     kids.forEach((el, i) => {
       if (!open(el)) return;
-      el.classList.add("empty");
+      want.get(el).add("empty");
       let a = i - 1, z = i + 1;
       while (a >= 0 && open(kids[a])) a--;
       while (z < kids.length && open(kids[z])) z++;
-      if (sameShow(kids[a], kids[z])) el.classList.add("seam");
+      if (sameShow(kids[a], kids[z])) want.get(el).add("seam");
     });
-    if (cur && /^H[23]$/.test(cur.nodeName)) cur.classList.add("here");
+    if (cur && /^H[23]$/.test(cur.nodeName)) want.get(cur).add("here");
+    // 変わる所だけ書き換える (classList.remove は印が無くても属性を書き直し、入力中の段落を乱す)。
+    for (const el of kids) {
+      for (const m of MARKS) {
+        const on = want.get(el).has(m);
+        if (el.classList.contains(m) !== on) el.classList.toggle(m, on);
+      }
+    }
   }
 
   function emptyParagraph() {
@@ -418,7 +432,8 @@
 
   function refreshBlank() {
     const only = doc.children.length === 1 && doc.firstElementChild.nodeName === "P";
-    doc.classList.toggle("blank", only && doc.textContent.trim() === "");
+    const blank = only && doc.textContent.trim() === "";
+    if (doc.classList.contains("blank") !== blank) doc.classList.toggle("blank", blank);
   }
 
   function changed() {
@@ -673,28 +688,89 @@
   }
 
   // ---------- 入力 ----------
-  doc.addEventListener("input", () => {
+  // Enter で作る段落を div でなく p にする (作られた後で入れ替えると、日本語の変換中の文字が二重になる)。
+  try { document.execCommand("defaultParagraphSeparator", false, "p"); } catch (_) {}
+
+  /// 直下に置かれた文字・div を段落にそろえる (Enter で div が入る端末がある)。カーソルの場所は保つ。
+  function normalizeBlocks() {
     if (!doc.firstChild) doc.appendChild(emptyParagraph());
-    // 直下に置かれた文字・div は段落にそろえる (Enter で div が入る端末がある)。
+    const sel = window.getSelection();
+    const r = sel.rangeCount ? sel.getRangeAt(0) : null;
+    const keep = r ? [r.startContainer, r.startOffset, r.endContainer, r.endOffset] : null;
+    let moved = null;
     for (const c of Array.from(doc.childNodes)) {
       if (c.nodeType === Node.TEXT_NODE && c.nodeValue.trim()) {
         const p = document.createElement("p");
         c.replaceWith(p);
         p.appendChild(c);
+        moved = moved || new Map();
       } else if (c.nodeName === "DIV" && !(c.classList && c.classList.contains("embed"))) {
         const p = document.createElement("p");
         while (c.firstChild) p.appendChild(c.firstChild);
         c.replaceWith(p);
+        moved = moved || new Map();
+        moved.set(c, p);
       }
     }
+    if (moved && keep) {
+      const at = (n) => moved.get(n) || n;
+      const [sc, so, ec, eo] = keep;
+      if (at(sc).isConnected && at(ec).isConnected) {
+        try { sel.setBaseAndExtent(at(sc), so, at(ec), eo); } catch (_) {}
+      }
+    }
+  }
+
+  doc.addEventListener("input", (e) => {
+    // 変換中は DOM を組み替えない (確定したところで compositionend からそろえる)。
+    if (composing || e.isComposing) {
+      changed();
+      return;
+    }
+    normalizeBlocks();
     applyShortcut();
     changed();
   });
+  doc.addEventListener("compositionend", () => {
+    setTimeout(() => {
+      normalizeBlocks();
+      applyShortcut();
+      changed();
+    }, 0);
+  });
+
+  /// 箇条書きの空の項目で Enter を押したら、箇条書きを抜けて本文の段落にする (ブラウザ任せにしない。
+  /// 端末によって段落の作り方が違い、文字が二重になることがあった)。後ろに項目が残っていれば、そこで分ける。
+  function leaveList(ul, li) {
+    const after = [];
+    for (let n = li.nextElementSibling; n; n = n.nextElementSibling) after.push(n);
+    li.remove();
+    const p = emptyParagraph();
+    ul.after(p);
+    if (after.length) {
+      const rest = document.createElement("ul");
+      for (const n of after) rest.appendChild(n);
+      p.after(rest);
+    }
+    if (!ul.querySelector("li")) ul.remove();
+    placeCaretAtEnd(p);
+    changed();
+  }
 
   // 見出し・引用の中で Enter を押したら、次は本文の段落にする。
   doc.addEventListener("keydown", (e) => {
-    if (e.key !== "Enter" || e.isComposing) return;
+    if (e.key !== "Enter" || e.isComposing || e.keyCode === 229) return;
     const b = currentBlock();
+    if (b && b.nodeName === "UL" && !e.shiftKey) {
+      const sel = window.getSelection();
+      let li = sel.rangeCount ? sel.getRangeAt(0).startContainer : null;
+      while (li && li.nodeName !== "LI" && li !== b) li = li.parentNode;
+      if (li && li.nodeName === "LI" && li.textContent.replace(/\u200b/g, "").trim() === "") {
+        e.preventDefault();
+        leaveList(b, li);
+      }
+      return;
+    }
     if (b && (b.nodeName === "H2" || b.nodeName === "H3" || b.nodeName === "BLOCKQUOTE")) {
       e.preventDefault();
       const p = emptyParagraph();
