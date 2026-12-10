@@ -5,7 +5,7 @@ import XCTest
 ///
 /// アプリを `LAYOUT_AUDIT=1` で起動すると、`ImasPage` の画面は崩れ (面のくっつき・重なり・はみ出し・
 /// 数の格子の取り残しと段の背丈ずれ) を伏せた文字 `imas.layoutAudit` の値に並べる。ここでは
-/// タブ・一覧の先頭の行の詳細・プロデュースから行ける画面を開き、下まで送りながらその値を集める。
+/// タブ・一覧の先頭の行の詳細・横メニューの「記録」「しらべる」から行ける画面を開き、下まで送りながらその値を集める。
 /// 行き先ごとにアプリを起動し直す (前の画面の状態やシートの閉じ損ねを持ち越さない)。
 ///
 /// 落ちたら失敗文に「どの画面の・どの面が・どう崩れたか」が並ぶ。シミュレータで同じ環境変数を付けて
@@ -20,11 +20,12 @@ final class LayoutAuditUITests: XCTestCase {
     /// タブの順。並べ替えた利用者でも、名前で押すので順は問わない。
     private static let tabs = ["スケジュール", "ライブ", "楽曲", "アイドル", "Pデスク"]
 
-    /// プロデュースの記録と入口から行ける画面。押しても外へ飛んだり何かを送ったりしないものだけ。
-    private static let produceDestinations = [
-        "参加ライブ", "予想", "お気に入り", "投稿", "投票", "回収", "習熟度", "収支", "名刺入れ",
-        "プレイリスト", "用語辞典", "統計", "年表", "タグ", "コールガイド", "歌詞の投稿状況", "ほかのお題",
-    ]
+    /// 横メニューの区分 (左上の自分のアイコンから開く) と、そこから行ける画面。押しても外へ飛んだり
+    /// 何かを送ったりしないものだけ。P デスクのタブはお知らせの流れになり、記録・しらべるの入口は横メニューへ移った。
+    /// 1 つのテストは 10 分まで (行き先ごとに起動し直すので、区分ごとにテストを分ける)。
+    private static let recordsDestinations =
+        ["参加ライブ", "予想", "お気に入り", "投稿", "投票", "回収", "習熟度", "収支", "名刺入れ", "プレイリスト"]
+    private static let researchDestinations = ["用語辞典", "統計", "年表", "タグ", "コールガイド", "歌詞の投稿状況"]
 
     override func setUp() async throws {
         continueAfterFailure = true
@@ -62,27 +63,46 @@ final class LayoutAuditUITests: XCTestCase {
         XCTAssertTrue(found.isEmpty, "崩れが \(found.count) 件:\n\(found.joined(separator: "\n"))")
     }
 
-    func testProduceDestinations() {
+    func testRecordsDestinations() {
+        auditMenuDestinations(hub: "記録", names: Self.recordsDestinations)
+    }
+
+    func testResearchDestinations() {
+        auditMenuDestinations(hub: "しらべる", names: Self.researchDestinations)
+    }
+
+    private func auditMenuDestinations(hub: String, names: [String]) {
         var found: [String] = []
-        for name in Self.produceDestinations {
-            launch()
-            guard selectTab("Pデスク") else { continue }
-            // 数のタイルは「0、参加ライブ」のように数と名前を続けて読む。名前で終わるものだけを取る
-            // (「投稿」で「歌詞の投稿状況」を押さないよう、含むでなく終わるで見る)。
-            let target = app.buttons
-                .matching(NSPredicate(format: "label == %@ OR label ENDSWITH %@", name, "、\(name)")).firstMatch
-            var tries = 0
-            while !(target.exists && target.isHittable) && tries < 10 {
-                app.swipeUp(velocity: .fast)
-                tries += 1
+        var missing: [String] = []
+        do {
+            for name in names {
+                launch()
+                guard openMenuHub(hub) else {
+                    missing.append("\(hub)")
+                    continue
+                }
+                // 数のタイルは「0、参加ライブ」のように数と名前を続けて読み、行は「プレイリスト、説明」と
+                // 名前から読む。名前で区切られるものだけを取る
+                // (「投稿」で「歌詞の投稿状況」を押さないよう、含むでなく端で見る)。
+                let target = app.buttons
+                    .matching(NSPredicate(format: "label == %@ OR label ENDSWITH %@ OR label BEGINSWITH %@ OR label BEGINSWITH %@",
+                                          name, "、\(name)", "\(name),", "\(name)、")).firstMatch
+                var tries = 0
+                while !(target.exists && target.isHittable) && tries < 4 {
+                    app.swipeUp(velocity: .fast)
+                    tries += 1
+                }
+                guard target.exists, target.isHittable else {
+                    print("LAYOUT-AUDIT 見つからない行き先: \(hub) › \(name)")
+                    missing.append("\(hub) › \(name)")
+                    continue
+                }
+                target.tap()
+                found += sweep(screen: "\(hub) › \(name)", maxSwipes: 8)
             }
-            guard target.exists, target.isHittable else {
-                print("LAYOUT-AUDIT 見つからない行き先: \(name)")
-                continue
-            }
-            target.tap()
-            found += sweep(screen: "プロデュース › \(name)", maxSwipes: 8)
         }
+        // 行き先が見つからないのは、画面の作りが変わってこの巡回が古くなったしるし (黙って何も見ずに通さない)。
+        XCTAssertTrue(missing.isEmpty, "見つからない行き先が \(missing.count) 件 (巡回の行き先を直す):\n\(missing.joined(separator: "\n"))")
         XCTAssertTrue(found.isEmpty, "崩れが \(found.count) 件:\n\(found.joined(separator: "\n"))")
     }
 
@@ -120,6 +140,32 @@ final class LayoutAuditUITests: XCTestCase {
     }
 
     /// タブを開く。下へ送るとタブバーが畳まれて押せなくなる (iOS 26) ので、押せるまで上へ戻してから押す。
+    /// 左上の自分のアイコンから横メニューを開き、区分 (「記録」など) を押す。
+    private func openMenuHub(_ hub: String) -> Bool {
+        // 入口のアイコンはタブのルートの左上にある。P デスクのタブで開く。
+        guard selectTab("Pデスク") else { return false }
+        // 読み上げは「メニュー」(ログイン中は「メニュー (名前)」)。閉じた横メニューの「メニューを閉じる」は除く。
+        let menu = app.buttons
+            .matching(NSPredicate(format: "label == %@ OR label BEGINSWITH %@", "メニュー", "メニュー (")).firstMatch
+        guard menu.waitForExistence(timeout: 5), menu.isHittable else {
+            let labels = app.buttons.allElementsBoundByIndex.prefix(30).map(\.label)
+            print("LAYOUT-AUDIT 見えているボタン: \(labels)")
+            XCTFail("横メニューの入口 (左上の自分のアイコン) を押せない")
+            return false
+        }
+        menu.tap()
+        // 区分の行は「記録、参加 3」のように数を続けて読むことがある。
+        let item = app.buttons
+            .matching(NSPredicate(format: "label == %@ OR label BEGINSWITH %@ OR label BEGINSWITH %@", hub, "\(hub)、", "\(hub),"))
+            .firstMatch
+        guard item.waitForExistence(timeout: 5), item.isHittable else {
+            XCTFail("横メニューの「\(hub)」を押せない")
+            return false
+        }
+        item.tap()
+        return true
+    }
+
     private func selectTab(_ name: String) -> Bool {
         let tab = app.tabBars.firstMatch.buttons[name]
         for _ in 0..<5 where !(tab.exists && tab.isHittable) {
