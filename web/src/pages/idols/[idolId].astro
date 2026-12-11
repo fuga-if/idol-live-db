@@ -1,6 +1,7 @@
 ---
 import DetailLayout from "../../layouts/DetailLayout.astro";
 import Section from "../../components/Section.astro";
+import ArticleBlock from "../../components/ArticleBlock.astro";
 import DetailHead from "../../components/DetailHead.astro";
 import DetailRow from "../../components/DetailRow.astro";
 import StubRow from "../../components/StubRow.astro";
@@ -43,6 +44,11 @@ const songCount = idol.songSections.reduce((n, sec) => n + sec.songs.length, 0);
     </DetailHead>
     <StatStrip items={idol.statTiles} label="このアイドルの数" />
   </Fragment>
+
+  {/* 読みもの (このアイドルの記事)。書かれていなければ出ない。 */}
+
+  {idol.article && <ArticleBlock article={idol.article} id="idol-article" />}
+
 
   <DetailTabs tabs={idol.tabs} name="idol-tab">
     {/* ライブ: ライブで歌った曲・出演公演。どちらも無ければ案内 (Rust)。 */}
@@ -172,5 +178,5 @@ const songCount = idol.songSections.reduce((n, sec) => n + sec.songs.length, 0);
       }
     </Fragment>
   </DetailTabs>
-  {refId && <NoteRefs refKey={`idol:${refId}`} title="このアイドルが出てくるノート" />}
+  {refId && <NoteRefs refKey={`idol:${refId}`} title="このアイドルが出てくるブログ" />}
 </DetailLayout>

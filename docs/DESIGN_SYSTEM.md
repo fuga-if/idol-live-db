@@ -97,7 +97,7 @@
 - 申込書: `NavigationStack` + `ImasFormPage` に `ImasFormCard` (欄の間は切り取り線) と欄 (`ImasFormTextField`・`ImasFormTextArea`・`ImasFormLink`・`ImasFormToggle`・`ImasFormAmount`・自由な中身は `ImasFormField`)。大きな選択は `ImasChoiceCards`。
   入力の結果を見せる見本は `.imasPinnedPreview { … }` で画面の上に固定する (高さの決まった枠に縮めて収め、押すと原寸)。見本を欄と一緒にスクロールの中に置くと、入力のたびに見本の背が変わって欄がずれる。
   対象の公演はチケット (`ImasTicket`) で頭に置く。OS の `Form` + `.imasForm()` で組んでよいのは項目の多い設定寄りのシートだけ。タイトルは「〇〇を追加」「〇〇を編集」。
-- ツールバー `.imasSheetToolbar(.edit(onCancel:onSave:canSave:))`。左=×、右=✓ の記号だけ (文字のボタンを書かない。読み上げは「キャンセル」「保存」)。みんなに見えるものは `.submit`。複数を選ぶシートは `.select`、読むだけのシートは `.read`、後で答えてよい問いかけは `.prompt` (左=あとで、右=記録する。§16)、後回しにできる決めごと (書き手の ID) は `.decide` (左=あとで、右=決める)。iOS 26 は OS のガラスの丸 (確定は塗り)、iOS 17/18 は記号のボタン。
+- ツールバー `.imasSheetToolbar(.edit(onCancel:onSave:canSave:))`。左=×、右=✓ の記号だけ (文字のボタンを書かない。読み上げは「キャンセル」「保存」)。みんなに見えるものは `.submit`。複数を選ぶシートは `.select`、読むだけのシートは `.read`、後で答えてよい問いかけは `.prompt` (左=あとで、右=記録する。§16)、後回しにできる決めごと (書き手の ID) は `.decide` (左=あとで、右=決める)。公開の前に見せるもの (ブログ) は `.preview` (左=×、右=プレビュー) → `.review` (左=< 書き直す、右=公開する)。iOS 26 は OS のガラスの丸 (確定は塗り)、iOS 17/18 は記号のボタン。
 - 保存中は `.imasSavingOverlay(isSaving, label: "保存中")`、失敗は `.imasErrorAlert($error)`、書きかけを閉じるときは `.imasDiscardConfirmation(isDirty:)`。
 - 入力は §7 の入力行だけで組む。削除は最後の区画に `ImasActionRow(.destructive)` を 1 つ置き、確認を出す。
 
@@ -301,6 +301,13 @@ ImasSection("ライブ歌唱曲", count: "42曲", action: .seeAll { ... }, foote
 - **構成** 題 + 件数 (任意) + 開閉の chevron。押すたびに chevron が回転する。中身の表示・非表示は呼び出し側が `isExpanded` を見て出し分ける (この部品自体は中身を持たない)。
 
 ---
+
+### 5.16 `ImasDeskRow` / `ImasDeskDayHeader` / `ImasNewsPlate` Pデスク
+- **構成** 日ごとの見出し `ImasDeskDayHeader` (`今日 12/5` / `12月1日 (月)`) の下に、面 1 枚 (`ImasCardList`) で行を新しい順に並べる。
+  行は 頭 (40: `ImasNewsPlate`・`ImasAvatar`・`ImasArtwork`・`ImasMeAvatar`・`ImasIconTile`) + 種類の行 (幅 3・高さ 10 の色の棒 + 12pt 灰) + 題 (15pt 太字・3 行まで) + 詳細 (13pt 灰・2 行まで)。
+- **色** 種類の行の棒と頭の記号だけ (ブランド・実体の色、無ければ墨)。地は敷かない。光・ぼかし・グラデーションは無し。
+- **`ImasNewsPlate`** 公式ニュースの札。墨の角丸の四角に紙の色で `NEWS`。
+- **何をどの順に出すか** コア (`p_desk.rs`)。画面は返った行を描くだけ。
 
 ## 6. カード・格子・タイル
 
@@ -534,7 +541,7 @@ ImasSection("ライブ歌唱曲", count: "42曲", action: .seeAll { ... }, foote
 - **`ImasTabs`** 1 つの画面の中で表示を切り替える (詳細のタブ、今後/開催済み、アイドル/ユニット、セットリスト/予想)。
   文字 16pt 太字を左から並べ、選んだものは墨 + 下線 2pt (実体の色、無ければ墨)、ほかは薄灰。下に細い線。
 - **`ImasSegmented`** フォーム・設定の中で値を 1 つ選ぶ (期間、月/週、文字の大きさ)。OS の segmented control。
-- **決まり** 2〜5 個。1 つの文言は全角 6 文字まで。
+- **決まり** 2〜5 個。1 つの文言は全角 6 文字まで。例外: Pデスクの種類の切り替えは 6 個 (すべて・ニュース・動画・予定・ノート・アプリ。2026-12-06 オーナー判断)。入りきらない幅では横に流れる。
 - **使わない** 一覧を絞る → `ImasFilterChip` / 別の画面へ行く → `ImasNavRow`。
 
 ### 8.2 チップ
@@ -681,6 +688,9 @@ ImasSection("ライブ歌唱曲", count: "42曲", action: .seeAll { ... }, foote
 | `ImasLeadBar` | 幅 3 | ライブ・公演・アイドルの行頭の帯。合同は色を縦に分ける |
 | `ImasAvatar` | 22 / 26 / 40 / 52 / 60 / 72 | アイドルのアイコン。設定した写真があれば写真、無ければ**判子** (紙の白の丸 + 実体色の輪 + 実体色の略称)。担当は輪を二重にする。**アイドルを出す所ではいつも出す** (写真の有無で消さない。目印として読まれている) |
 | `ImasAvatarStack` | 22 / 26 | 歌唱者・出演者のアイコンを少し重ねて並べる。入り切らない人数は列の最後に「+N」の丸 (人ではないので重ねずに離す) |
+| `ImasMeAvatar` | 30 / 60 | 自分のアイコン。自分で上げた画像、無ければ Google ログインの写真、どちらも無ければ**頭文字の判子** (形は `ImasAvatar` の判子、色は実体色。1 字はコアの `userAvatarMonogram`)、サインインしていなければ人の記号。タブのルートの左上 (30、押すと横メニュー) と「自分」の画面の頭 (60、押すと画像を選ぶ・外す) |
+| `ImasSideMenu` | 画面の 8 割・最大 360 | 左から出る横メニュー (自分の入口・設定・使い方・ログイン/ログアウト)。アプリのルートに 1 つ。外側は `DS.board` で暗く伏せ、押すか左へ払うと閉じる。面は紙 (`DS.bg`) に墨、右端に `DS.line` の線 1 本。光・ぼかし・グラデーションは無し。タブのルートの左上の自分のアイコン (`ImasMeAvatar` 30) か、左端から右へ払う (`ImasSideMenuEdge`、押し込んだ画面には付けない) で開く。頭は `ImasSideMenuHeader` (アイコン 56・表示名・@ID、押すと「自分」) |
+| `ImasAvatarCropper` | 幅いっぱいの正方形 | プロフィール画像を丸に収めて切り抜く。丸の外は暗く伏せる (グラデーションにしない)。指で動かし、2 本の指で大きさを変える。動かせる範囲と切り抜く四角はコア (`user_avatar.rs`) |
 | `ImasIconBadge` | 26 | アイコンの角に重ねる小さな丸い口 (写真を選ぶカメラ)。実体の色で塗り、紙の色で縁取る |
 | `ImasMediaBadge` | — | 写真サムネイルの角に乗せる小さな印 (アイコン設定中・スライドショー対象外)。下の写真は何色か分からないので実体色でなく半透明の黒 + 白。`label` が無ければ記号だけの丸 |
 | `ImasArtwork` | 40 / 44 / 48 / 72 / 200 | ジャケ。角のある四角 (角丸は大きさの 8%、3〜10)。画像が無ければ**ブランド色の面 + 曲名** (どのブランドの曲かを色で読ませる)。色の手がかりが無いときだけ灰の面 + 記号。`previewURL` を渡すと再生 / 停止の記号が乗り、タップで試聴を切り替える (`isPreviewing` で再生中かを渡す) |
@@ -786,6 +796,12 @@ ImasSection("ライブ歌唱曲", count: "42曲", action: .seeAll { ... }, foote
 | `ImasStagePanel` | `QS.panel` の面に中身を乗せる汎用カード (音声判定の状態表示など) |
 | `ImasStageWordmark` | ink 塗りの角丸四角に文字 1〜2 字 (ハブの QUIZ STAGE チケットの「@」) |
 | `ImasStagePreviewCard` | `QS.bg` の色でカードの形に切り抜く。明るい一覧の中に埋め込むステージのプレビュー (ハブの QUIZ STAGE チケットの外枠)。これと `ImasStageWordmark` だけは地が紙面の中に置く前提 |
+| `ImasStageGuessBoard` / `ImasStageGuessMemo` / `ImasStageGuessMark` | 曲名で答える推理ゲーム (曲当て) の電光掲示板の盤面 (1 回答 = 1 行・5 マスがめくれて点く・タップで内訳) と推理メモの札 (分かったこと + 残りの候補数)。判定は形でも分ける (塗り / 斜線 / 暗い / 点線) |
+| `ImasStageTurnMeter` | 残り回数のペンライト + 「あと N 回」+ 持ち時間の線 (上限なしにも対応) |
+| `ImasStageSearchField` / `ImasStageCandidateList` / `ImasStageDock` | ステージの検索欄・その上に出す候補・画面の下に固定する器 (入力は指の届く下に置く) |
+| `ImasStageHoldButton` | 長押しで実行する枠だけのボタン (降参など押し間違えたくない操作) |
+| `ImasStageRevealTicket` | 答えを明かすチケット (ジャケ・題・補足・試聴・切り取り線の下の操作行) |
+| `ImasStageStatValue` / `ImasStageCaption` / `ImasStageShareButton` | `ImasStageStatTile` の「大きな数字 + 単位」・ステージの小見出し・文だけを共有する丸ボタン (iOS) |
 
 ### 12.2 表彰台・対戦の結果 (地は紙面のまま)
 ソートメーカー・ティアー表の「結果」画面は遊ぶ画面と違って暗いステージにしない (結果は記録として見返すもの)。

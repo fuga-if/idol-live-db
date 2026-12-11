@@ -1,0 +1,85 @@
+package com.fugaif.imaslivedb.ui.produce
+
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.ui.designsystem.ImasErrorAlert
+import com.fugaif.imaslivedb.ui.designsystem.ImasPage
+import com.fugaif.imaslivedb.ui.settings.BackOrMeButton
+
+// 横メニューの区分から開く一覧の画面 (タブとは別。iOS MenuHubs.swift と対)。
+// 遊ぶ = ゲーム一覧 (GamesHub)、記録 = あなたの記録、しらべる = 入口の組。お題は横メニューから一覧 (Polls) を直に開く。
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun HubScaffold(title: String, onBack: (() -> Unit)?, content: @Composable () -> Unit) {
+    Scaffold(topBar = { TopAppBar(title = { Text(title) }, navigationIcon = { BackOrMeButton(onBack) }) }) { padding ->
+        ImasPage(modifier = Modifier.padding(padding)) { content() }
+    }
+}
+
+@Composable
+fun RecordsHubScreen(
+    onBack: (() -> Unit)?,
+    onAttendedClick: () -> Unit,
+    onFavoritesClick: () -> Unit,
+    onContributionsClick: () -> Unit,
+    onVotesClick: () -> Unit,
+    onCollectedClick: () -> Unit,
+    onMasteryClick: () -> Unit,
+    onLedgerClick: () -> Unit,
+    onCardCaseClick: () -> Unit,
+    onPlaylistsClick: () -> Unit,
+    viewModel: ProduceViewModel = viewModel()
+) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val feedback by AppModule.from(LocalContext.current).contributionFeedbackService.feedback.collectAsState()
+    HubScaffold("記録", onBack) {
+        ActivitySection(
+            state = state,
+            onAttendedClick = onAttendedClick,
+            onFavoritesClick = onFavoritesClick,
+            onContributionsClick = onContributionsClick,
+            feedback = feedback,
+            onVotesClick = onVotesClick,
+            onCollectedClick = onCollectedClick,
+            onMasteryClick = onMasteryClick,
+            onLedgerClick = onLedgerClick,
+            onCardCaseClick = onCardCaseClick,
+            onPlaylistsClick = onPlaylistsClick
+        )
+    }
+}
+
+@Composable
+fun ResearchHubScreen(
+    onBack: (() -> Unit)?,
+    onNavigateToStats: () -> Unit,
+    onNavigateToTimeline: () -> Unit,
+    onNavigateToTagActivity: () -> Unit,
+    onNavigateToEditHistory: () -> Unit,
+    onNavigateToTagList: () -> Unit
+) {
+    HubScaffold("しらべる", onBack) {
+        ResearchShortcutGroup(
+            pickSeed = null,
+            onNavigateToStats = onNavigateToStats,
+            onNavigateToTimeline = onNavigateToTimeline,
+            onNavigateToTagActivity = onNavigateToTagActivity,
+            onNavigateToEditHistory = onNavigateToEditHistory,
+            onNavigateToTagList = onNavigateToTagList
+        )
+    }
+}

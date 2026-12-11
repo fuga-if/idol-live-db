@@ -684,21 +684,11 @@ struct ImasMeishiFront: View {
     private func oshiBlock(stamp: CGFloat, font: Font, labelFont: Font) -> some View {
         if !oshiGroups.isEmpty {
             VStack(alignment: .leading, spacing: p(3)) {
-                HStack(alignment: .top, spacing: p(7)) {
-                    ForEach(oshiGroups) { group in
-                        VStack(alignment: .leading, spacing: p(2)) {
-                            HStack(spacing: p(3)) {
-                                ForEach(group.oshi) { ImasMeishiStamp(oshi: $0, size: p(stamp), paper: ink.paper) }
-                            }
-                            if oshiCaption == nil, !group.label.isEmpty {
-                                Text(group.label)
-                                    .font(labelFont)
-                                    .foregroundStyle(ink.sub)
-                                    .lineLimit(1)
-                                    .fixedSize()
-                            }
-                        }
-                    }
+                // ブランド名は判子より横に長いことがある (「シャイニーカラーズ」)。狭い面 (トレカ等) で
+                // 5 ブランド並べて収まらないときは、名前を刷らずに判子だけにする (枠からはみ出させない)。
+                ViewThatFits(in: .horizontal) {
+                    stampRow(stamp: stamp, labelFont: labelFont, labels: true)
+                    stampRow(stamp: stamp, labelFont: labelFont, labels: false)
                 }
                 if let oshiCaption {
                     Text(oshiCaption)
@@ -713,6 +703,26 @@ struct ImasMeishiFront: View {
                         .foregroundStyle(ink.sub)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
+                }
+            }
+        }
+    }
+
+    /// 判子をブランドごとにまとめた 1 行。`labels` のときだけ、まとまりの下にブランド名を刷る。
+    private func stampRow(stamp: CGFloat, labelFont: Font, labels: Bool) -> some View {
+        HStack(alignment: .top, spacing: p(7)) {
+            ForEach(oshiGroups) { group in
+                VStack(alignment: .leading, spacing: p(2)) {
+                    HStack(spacing: p(3)) {
+                        ForEach(group.oshi) { ImasMeishiStamp(oshi: $0, size: p(stamp), paper: ink.paper) }
+                    }
+                    if labels, oshiCaption == nil, !group.label.isEmpty {
+                        Text(group.label)
+                            .font(labelFont)
+                            .foregroundStyle(ink.sub)
+                            .lineLimit(1)
+                            .fixedSize()
+                    }
                 }
             }
         }

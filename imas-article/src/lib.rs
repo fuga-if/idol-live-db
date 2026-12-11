@@ -19,9 +19,11 @@
 //! | `---` | 区切り線 |
 //! | `::song[id]` / `::setlist[公演id]{from=19 to=21}` | 差し込み (種類は [`EMBED_KINDS`]。中身は表示側が DB から描く) |
 //! | `::web[https://…]` | 外のページ。X・Imgur の画像は画像で、ほかはリンクの札で描く (画像はこちらに置かない) |
+//! | `# 大見出し` | 大見出し (`## ` は小見出しのまま) |
+//! | `::: center` 〜 `:::` / `::: right` 〜 `:::` | 囲んだ見出しと段落を中央寄せ・右寄せ (見出しと段落だけ。入れ子は無い) |
 //!
 //! HTML・画像・外のサイトへのリンク・表は**解釈しない**。書き込みの確かめ ([`parse_strict`]) は、
-//! 画像と、種類の分からないリンク (`https:` など) と、`#` / `###` の見出しを断る。表示の読み ([`parse`]) は
+//! 画像と、種類の分からないリンク (`https:` など) と、`#` (ノートは使える) / `###` の見出しを断る。表示の読み ([`parse`]) は
 //! 決して失敗せず、分からないものは文字のまま出す (紛れ込んでも文字として見えるだけで、何も動かない)。
 //!
 //! `\` の後ろの `\ [ ] ( ) # - !` は文字そのもの。[`Doc::to_markdown`] は読んだものを決まった形で
@@ -47,13 +49,19 @@ pub struct Syntax {
     /// 差し込み (`::種類[id]`、セトリは `::setlist[公演id]{from=19 to=21}`)。1 行に 1 つ。
     /// 本文は id だけを持ち、曲名などの中身は表示する側が DB から描く。種類は [`EMBED_KINDS`]。
     pub embeds: bool,
+    /// 大見出し (`# 大見出し`)。使えない組では `#` は断る (表示では文字のまま)。
+    pub large_headings: bool,
+    /// 寄せ (`::: center` / `::: right` 〜 `:::`)。囲めるのは見出しと段落だけ。
+    pub aligns: bool,
 }
 
 impl Syntax {
     /// 用語辞典の記事。
-    pub const GLOSSARY: Syntax = Syntax { lists: true, bold: false, quotes: false, rules: false, embeds: false };
+    pub const GLOSSARY: Syntax =
+        Syntax { lists: true, bold: false, quotes: false, rules: false, embeds: false, large_headings: false, aligns: false };
     /// ノート (ブログ)。
-    pub const NOTE: Syntax = Syntax { lists: true, bold: true, quotes: true, rules: true, embeds: true };
+    pub const NOTE: Syntax =
+        Syntax { lists: true, bold: true, quotes: true, rules: true, embeds: true, large_headings: true, aligns: true };
 }
 
 /// 差し込みの種類。`setlist` は公演の id を持ち、範囲 (曲順の何番から何番) を付けられる。
@@ -128,9 +136,39 @@ pub struct Embed {
     pub range: Option<(u32, u32)>,
 }
 
+/// 寄せ。左寄せ (ふつう) は囲まない。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Align {
+    Center,
+    Right,
+}
+
+impl Align {
+    /// `::: center` の `center`。
+    pub fn word(self) -> &'static str {
+        match self {
+            Align::Center => "center",
+            Align::Right => "right",
+        }
+    }
+
+    pub fn from_word(w: &str) -> Option<Align> {
+        match w {
+            "center" => Some(Align::Center),
+            "right" => Some(Align::Right),
+            _ => None,
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Block {
+    /// 小見出し (`## `)。
     Heading(String),
+    /// 大見出し (`# `、ノートだけ)。
+    LargeHeading(String),
+    /// 寄せた見出し・段落のまとまり (中は `Heading` / `LargeHeading` / `Paragraph` だけ)。
+    Aligned { align: Align, blocks: Vec<Block> },
     Paragraph(Vec<Inline>),
     List(Vec<Vec<Inline>>),
     /// 引用 (中の改行はそのまま改行)。
@@ -158,6 +196,8 @@ pub enum ErrorKind {
     TooLong,
     TooManyBlocks,
     HeadingLevel,
+    /// ノート (大見出しが使える組) の `###` 以下。
+    NoteHeadingLevel,
     HeadingEmpty,
     HeadingTooLong,
     Image,
@@ -167,6 +207,7 @@ pub enum ErrorKind {
     ControlCharacter,
     EmbedKind,
     EmbedInvalid,
+    AlignInvalid,
 }
 
 impl ErrorKind {
@@ -177,6 +218,7 @@ impl ErrorKind {
             ErrorKind::TooLong => "body is too long",
             ErrorKind::TooManyBlocks => "body has too many blocks",
             ErrorKind::HeadingLevel => "only ## headings are allowed",
+            ErrorKind::NoteHeadingLevel => "only # and ## headings are allowed",
             ErrorKind::HeadingEmpty => "heading is empty",
             ErrorKind::HeadingTooLong => "heading is too long",
             ErrorKind::Image => "images are not allowed",
@@ -186,6 +228,7 @@ impl ErrorKind {
             ErrorKind::ControlCharacter => "body has control characters",
             ErrorKind::EmbedKind => "unknown embed kind",
             ErrorKind::EmbedInvalid => "embed is invalid",
+            ErrorKind::AlignInvalid => "only headings and paragraphs can be aligned, in a closed ::: block",
         }
     }
 }
@@ -236,11 +279,37 @@ impl Parser {
         let mut para: Vec<(usize, &str)> = Vec::new();
         let mut list: Vec<Vec<Inline>> = Vec::new();
         let mut quote: Vec<(usize, &str)> = Vec::new();
+        // 開いている寄せ (寄せ, 中身の始まりの blocks の位置, 開いた行)。
+        let mut fence: Option<(Align, usize, usize)> = None;
 
         for (i, raw) in src.split('\n').enumerate() {
             let line_no = i + 1;
             let line = raw.trim_end();
             let trimmed = line.trim_start();
+            if let Some(word) = fence_line(trimmed).filter(|_| self.syntax.aligns) {
+                self.flush_para(&mut para, &mut blocks);
+                flush_list(&mut list, &mut blocks);
+                self.flush_quote(&mut quote, &mut blocks);
+                match (word, fence) {
+                    ("", Some((align, start, open_line))) => {
+                        self.close_fence(align, start, open_line, &mut blocks);
+                        fence = None;
+                    }
+                    ("", None) => self.fail(line_no, ErrorKind::AlignInvalid),
+                    (w, open) => match Align::from_word(w) {
+                        Some(align) => {
+                            // 入れ子は無い。閉じずに開いたら前のを閉じたことにする。
+                            if let Some((a, start, open_line)) = open {
+                                self.fail(line_no, ErrorKind::AlignInvalid);
+                                self.close_fence(a, start, open_line, &mut blocks);
+                            }
+                            fence = Some((align, blocks.len(), line_no));
+                        }
+                        None => self.fail(line_no, ErrorKind::AlignInvalid),
+                    },
+                }
+                continue;
+            }
             if trimmed.is_empty() {
                 self.flush_para(&mut para, &mut blocks);
                 flush_list(&mut list, &mut blocks);
@@ -274,8 +343,10 @@ impl Parser {
             if let Some(level) = heading_level(trimmed) {
                 self.flush_para(&mut para, &mut blocks);
                 flush_list(&mut list, &mut blocks);
-                if level != 2 {
-                    self.fail(line_no, ErrorKind::HeadingLevel);
+                let large = level == 1 && self.syntax.large_headings;
+                if level != 2 && !large {
+                    let kind = if self.syntax.large_headings { ErrorKind::NoteHeadingLevel } else { ErrorKind::HeadingLevel };
+                    self.fail(line_no, kind);
                     if !self.strict {
                         para.push((line_no, trimmed));
                     }
@@ -289,7 +360,7 @@ impl Parser {
                 if text.chars().count() > MAX_HEADING_CHARS {
                     self.fail(line_no, ErrorKind::HeadingTooLong);
                 }
-                blocks.push(Block::Heading(text));
+                blocks.push(if large { Block::LargeHeading(text) } else { Block::Heading(text) });
                 continue;
             }
             if let Some(item) = trimmed.strip_prefix("- ").filter(|_| self.syntax.lists) {
@@ -306,7 +377,33 @@ impl Parser {
         self.flush_para(&mut para, &mut blocks);
         flush_list(&mut list, &mut blocks);
         self.flush_quote(&mut quote, &mut blocks);
+        if let Some((align, start, open_line)) = fence {
+            // 閉じ忘れ。表示では最後まで寄せる。
+            self.fail(open_line, ErrorKind::AlignInvalid);
+            self.close_fence(align, start, open_line, &mut blocks);
+        }
         Doc { blocks }
+    }
+
+    /// `blocks[start..]` を寄せのまとまりにする。見出し・段落でないものは寄せずにそのまま置く
+    /// (書き込みでは断る)。中身が空なら何も足さない。
+    fn close_fence(&mut self, align: Align, start: usize, open_line: usize, blocks: &mut Vec<Block>) {
+        let inner: Vec<Block> = blocks.drain(start..).collect();
+        let mut run: Vec<Block> = Vec::new();
+        for b in inner {
+            if matches!(b, Block::Heading(_) | Block::LargeHeading(_) | Block::Paragraph(_)) {
+                run.push(b);
+            } else {
+                self.fail(open_line, ErrorKind::AlignInvalid);
+                if !run.is_empty() {
+                    blocks.push(Block::Aligned { align, blocks: std::mem::take(&mut run) });
+                }
+                blocks.push(b);
+            }
+        }
+        if !run.is_empty() {
+            blocks.push(Block::Aligned { align, blocks: run });
+        }
     }
 
     fn flush_quote(&mut self, quote: &mut Vec<(usize, &str)>, blocks: &mut Vec<Block>) {
@@ -561,6 +658,12 @@ fn is_escapable(c: char) -> bool {
     matches!(c, '\\' | '[' | ']' | '(' | ')' | '#' | '-' | '!' | '*' | '>' | ':')
 }
 
+/// 寄せの囲みの行なら、`:::` の後ろの言葉 (閉じる行は空)。
+fn fence_line(line: &str) -> Option<&str> {
+    let rest = line.strip_prefix(":::")?;
+    (rest.is_empty() || rest.starts_with(' ')).then(|| rest.trim())
+}
+
 /// 行頭の `#` の数 (後ろに空白か行末が続くときだけ。`#タグ` は見出しではない)。
 fn heading_level(line: &str) -> Option<usize> {
     let n = line.chars().take_while(|&c| c == '#').count();
@@ -767,54 +870,75 @@ fn inlines_plain(inlines: &[Inline]) -> String {
         .collect()
 }
 
+fn blocks_markdown(blocks: &[Block]) -> String {
+    blocks
+        .iter()
+        .map(|b| match b {
+            Block::Heading(t) => {
+                let mut s = String::from("## ");
+                escape_text(t, &mut s);
+                s
+            }
+            Block::LargeHeading(t) => {
+                let mut s = String::from("# ");
+                escape_text(t, &mut s);
+                s
+            }
+            Block::Aligned { align, blocks } => format!("::: {}\n{}\n:::", align.word(), blocks_markdown(blocks)),
+            Block::Paragraph(inlines) => inlines_to_markdown(inlines),
+            Block::List(items) => items
+                .iter()
+                .map(|it| format!("- {}", inlines_to_markdown(it).replace('\n', " ")))
+                .collect::<Vec<_>>()
+                .join("\n"),
+            Block::Quote(inlines) => inlines_to_markdown(inlines)
+                .split('\n')
+                .map(|l| if l.is_empty() { ">".to_string() } else { format!("> {l}") })
+                .collect::<Vec<_>>()
+                .join("\n"),
+            Block::Rule => "---".to_string(),
+            Block::Embed(e) => {
+                let mut s = format!("::{}[{}]", e.kind, percent_encode_id(&e.id));
+                if let Some((f, t)) = e.range {
+                    s.push_str(&format!("{{from={f} to={t}}}"));
+                }
+                s
+            }
+        })
+        .collect::<Vec<_>>()
+        .join("\n\n")
+}
+
 impl Doc {
     /// 決まった形の Markdown に書き戻す (保存する本文)。末尾は改行 1 つ。
     pub fn to_markdown(&self) -> String {
-        let parts: Vec<String> = self
-            .blocks
-            .iter()
-            .map(|b| match b {
-                Block::Heading(t) => {
-                    let mut s = String::from("## ");
-                    escape_text(t, &mut s);
-                    s
-                }
-                Block::Paragraph(inlines) => inlines_to_markdown(inlines),
-                Block::List(items) => items
-                    .iter()
-                    .map(|it| format!("- {}", inlines_to_markdown(it).replace('\n', " ")))
-                    .collect::<Vec<_>>()
-                    .join("\n"),
-                Block::Quote(inlines) => inlines_to_markdown(inlines)
-                    .split('\n')
-                    .map(|l| if l.is_empty() { ">".to_string() } else { format!("> {l}") })
-                    .collect::<Vec<_>>()
-                    .join("\n"),
-                Block::Rule => "---".to_string(),
-                Block::Embed(e) => {
-                    let mut s = format!("::{}[{}]", e.kind, percent_encode_id(&e.id));
-                    if let Some((f, t)) = e.range {
-                        s.push_str(&format!("{{from={f} to={t}}}"));
-                    }
-                    s
-                }
-            })
-            .collect();
-        let mut s = parts.join("\n\n");
+        let mut s = blocks_markdown(&self.blocks);
         s.push('\n');
         s
+    }
+
+    /// 寄せの中も含めて、上から順に並べた見出し・段落など (寄せのまとまりそのものは出さない)。
+    pub fn flat_blocks(&self) -> Vec<&Block> {
+        let mut out = Vec::new();
+        for b in &self.blocks {
+            match b {
+                Block::Aligned { blocks, .. } => out.extend(blocks.iter()),
+                b => out.push(b),
+            }
+        }
+        out
     }
 
     /// 書式を抜いた文字 (小見出し・段落・項目を改行でつなぐ)。
     pub fn plain_text(&self) -> String {
         let mut lines = Vec::new();
-        for b in &self.blocks {
+        for b in self.flat_blocks() {
             match b {
-                Block::Heading(t) => lines.push(t.clone()),
+                Block::Heading(t) | Block::LargeHeading(t) => lines.push(t.clone()),
                 Block::Paragraph(inlines) => lines.push(inlines_plain(inlines)),
                 Block::List(items) => lines.extend(items.iter().map(|it| inlines_plain(it))),
                 Block::Quote(inlines) => lines.push(inlines_plain(inlines)),
-                Block::Rule | Block::Embed(_) => {}
+                Block::Rule | Block::Embed(_) | Block::Aligned { .. } => {}
             }
         }
         lines.join("\n")
@@ -827,8 +951,8 @@ impl Doc {
 
     /// 小見出しと箇条書きの項目と段落を数えた数。
     pub fn block_count(&self) -> usize {
-        self.blocks
-            .iter()
+        self.flat_blocks()
+            .into_iter()
             .map(|b| match b {
                 Block::List(items) => items.len(),
                 _ => 1,
@@ -861,7 +985,7 @@ impl Doc {
             }
         }
         let mut out: Vec<(&str, &str)> = Vec::new();
-        for b in &self.blocks {
+        for b in self.flat_blocks() {
             match b {
                 Block::Paragraph(i) | Block::Quote(i) => push(i, &mut out),
                 Block::List(items) => items.iter().for_each(|i| push(i, &mut out)),
@@ -873,15 +997,15 @@ impl Doc {
 
     /// 一覧と記事の頭に出す文。最初の段落 (無ければ最初の項目) の頭 [`PREVIEW_CHARS`] 字。
     pub fn preview(&self) -> Option<String> {
-        let first = self
-            .blocks
+        let flat = self.flat_blocks();
+        let first = flat
             .iter()
             .find_map(|b| match b {
                 Block::Paragraph(i) => Some(inlines_plain(i)),
                 _ => None,
             })
             .or_else(|| {
-                self.blocks.iter().find_map(|b| match b {
+                flat.iter().find_map(|b| match b {
                     Block::List(items) => items.first().map(|i| inlines_plain(i)),
                     _ => None,
                 })
@@ -975,29 +1099,46 @@ fn inlines_html(inlines: &[Inline], r: &dyn HtmlRenderer, out: &mut String) {
 
 impl Doc {
     /// HTML に描く。文字はすべて置き換えるので、本文から HTML やスクリプトは入らない。
-    /// 小見出しは `<h2>` (記事の題が `<h1>`)。
+    /// 記事の題が `<h1>`。見出しの一番上の段が `<h2>` (Web の目次が拾う): 大見出しのある本文では
+    /// 大見出しが `<h2 class="h-large">`、小見出しが 1 段下の `<h3>`。大見出しが無ければ小見出しが `<h2>`。
+    /// 寄せは `<div class="align-center">` / `<div class="align-right">` で囲む (inline style は CSP で落ちる)。
     pub fn to_html(&self, r: &dyn HtmlRenderer) -> String {
+        let has_large = self.flat_blocks().iter().any(|b| matches!(b, Block::LargeHeading(_)));
         let mut out = String::new();
-        for b in &self.blocks {
+        blocks_html(&self.blocks, r, has_large, &mut out);
+        out
+    }
+}
+
+fn blocks_html(blocks: &[Block], r: &dyn HtmlRenderer, has_large: bool, out: &mut String) {
+    {
+        for b in blocks {
             match b {
+                Block::Heading(t) if has_large => out.push_str(&format!("<h3>{}</h3>", escape_html(t))),
                 Block::Heading(t) => out.push_str(&format!("<h2>{}</h2>", escape_html(t))),
+                Block::LargeHeading(t) => out.push_str(&format!("<h2 class=\"h-large\">{}</h2>", escape_html(t))),
+                Block::Aligned { align, blocks } => {
+                    out.push_str(&format!("<div class=\"align-{}\">", align.word()));
+                    blocks_html(blocks, r, has_large, out);
+                    out.push_str("</div>");
+                }
                 Block::Paragraph(inlines) => {
                     out.push_str("<p>");
-                    inlines_html(inlines, r, &mut out);
+                    inlines_html(inlines, r, out);
                     out.push_str("</p>");
                 }
                 Block::List(items) => {
                     out.push_str("<ul>");
                     for it in items {
                         out.push_str("<li>");
-                        inlines_html(it, r, &mut out);
+                        inlines_html(it, r, out);
                         out.push_str("</li>");
                     }
                     out.push_str("</ul>");
                 }
                 Block::Quote(inlines) => {
                     out.push_str("<blockquote><p>");
-                    inlines_html(inlines, r, &mut out);
+                    inlines_html(inlines, r, out);
                     out.push_str("</p></blockquote>");
                 }
                 Block::Rule => out.push_str("<hr>"),
@@ -1008,7 +1149,6 @@ impl Doc {
                 }
             }
         }
-        out
     }
 }
 
@@ -1153,6 +1293,68 @@ mod tests {
         assert_eq!(parse_strict_n(&doc.to_markdown()).unwrap(), doc);
         assert_eq!(doc.embeds().len(), 2);
         assert_eq!(doc.char_count(), "とてもよかった。".chars().count() + "引用の1行目曲の2行目".chars().count());
+    }
+
+    #[test]
+    fn note_large_headings_and_aligns_round_trip() {
+        let src = "# LOVE-Party\n\n## MC\n\n::: center\n# 真ん中\n\n「ありがとう」\n:::\n\n::: right\n— 締めの挨拶より\n:::\n";
+        let doc = parse_strict_n(src).unwrap();
+        assert_eq!(
+            doc.blocks,
+            vec![
+                Block::LargeHeading("LOVE-Party".into()),
+                Block::Heading("MC".into()),
+                Block::Aligned {
+                    align: Align::Center,
+                    blocks: vec![Block::LargeHeading("真ん中".into()), Block::Paragraph(vec![Inline::Text("「ありがとう」".into())])],
+                },
+                Block::Aligned { align: Align::Right, blocks: vec![Block::Paragraph(vec![Inline::Text("— 締めの挨拶より".into())])] },
+            ]
+        );
+        assert_eq!(doc.to_markdown(), src);
+        assert_eq!(doc.char_count(), "LOVE-PartyMC真ん中「ありがとう」— 締めの挨拶より".chars().count());
+        assert_eq!(doc.block_count(), 5);
+        assert_eq!(doc.preview().as_deref(), Some("「ありがとう」"));
+        // 用語辞典では大見出しも寄せも使えない。
+        assert_eq!(parse_strict_g("# 大").unwrap_err().kind, ErrorKind::HeadingLevel);
+        assert_eq!(parse("::: center\n文\n:::", Syntax::GLOSSARY).blocks.len(), 1);
+        // 段落の頭の `# ` `::: ` は書き戻しで守る。
+        let doc = Doc { blocks: vec![Block::Paragraph(vec![Inline::Text("# 文\n::: center".into())])] };
+        assert_eq!(parse_strict_n(&doc.to_markdown()).unwrap(), doc);
+    }
+
+    #[test]
+    fn note_align_rejects_bad_fences() {
+        assert_eq!(parse_strict_n("::: left\n文\n:::").unwrap_err().kind, ErrorKind::AlignInvalid);
+        assert_eq!(parse_strict_n("::: center\n文").unwrap_err().kind, ErrorKind::AlignInvalid);
+        assert_eq!(parse_strict_n("文\n\n:::").unwrap_err().kind, ErrorKind::AlignInvalid);
+        assert_eq!(parse_strict_n("::: center\n- 項目\n:::").unwrap_err().kind, ErrorKind::AlignInvalid);
+        // 表示の読みは失敗しない: 閉じ忘れは最後まで寄せ、寄せられないものは寄せずに置く。
+        let doc = parse("::: right\n文\n\n- 項目\n\n後", Syntax::NOTE);
+        assert_eq!(
+            doc.blocks,
+            vec![
+                Block::Aligned { align: Align::Right, blocks: vec![Block::Paragraph(vec![Inline::Text("文".into())])] },
+                Block::List(vec![vec![Inline::Text("項目".into())]]),
+                Block::Aligned { align: Align::Right, blocks: vec![Block::Paragraph(vec![Inline::Text("後".into())])] },
+            ]
+        );
+    }
+
+    #[test]
+    fn html_large_headings_shift_small_ones_and_aligns_use_classes() {
+        struct R;
+        impl HtmlRenderer for R {
+            fn link_href(&self, _: &str, _: &str) -> Option<String> {
+                None
+            }
+            fn embed_html(&self, _: &Embed) -> Option<String> {
+                None
+            }
+        }
+        let doc = parse("# 大\n\n## 小\n\n::: center\n真ん中\n:::", Syntax::NOTE);
+        assert_eq!(doc.to_html(&R), "<h2 class=\"h-large\">大</h2><h3>小</h3><div class=\"align-center\"><p>真ん中</p></div>");
+        assert_eq!(parse("## 小", Syntax::NOTE).to_html(&R), "<h2>小</h2>");
     }
 
     #[test]

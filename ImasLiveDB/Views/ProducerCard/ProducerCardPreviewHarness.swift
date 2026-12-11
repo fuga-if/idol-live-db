@@ -229,6 +229,8 @@ struct ProducerCardPreviewHarness: View {
             mine.links = [CardLink(kind: .x, value: "fuga_p"), CardLink(kind: .bluesky, value: "fuga.bsky.social")]
             mine.design = "formal"
             mine.qrUrl = "https://lit.link/fuga"
+            // 判子の下にブランド名を刷った面を撮る (`PRODUCER_CARD_BRAND_LABELS=1`。長いブランド名の収まりを見る)。
+            if ProcessInfo.processInfo.environment["PRODUCER_CARD_BRAND_LABELS"] == "1" { mine.hidden.remove(.brandLabels) }
             try? db.saveMyProducerCard(mine)
             // `PRODUCER_CARD_PHOTO=x` で X のアイコンとして置く (丸く出るかを見る)。
             let photoOrigin: CardPhotoSource = ProcessInfo.processInfo.environment["PRODUCER_CARD_PHOTO"] == "x"

@@ -10,6 +10,7 @@ import type { SeoBlock } from "./SeoBlock";
 import type { ShowSummary } from "./ShowSummary";
 import type { StatTile } from "./StatTile";
 import type { TicketInfo } from "./TicketInfo";
+import type { WebArticle } from "./WebArticle";
 
 /**
  * `/events/<id>/` の中身 (`events/<key>.json`)。
@@ -70,4 +71,8 @@ venues: Array<Ref>,
 /**
  * タブ (公演・セトリ / 出演 / 情報)。`domain::detail_tabs::event_detail_tabs`。
  */
-tabs: Array<DetailTab>, app: AppOpen, seo: SeoBlock, };
+tabs: Array<DetailTab>, app: AppOpen, 
+/**
+ * その対象の記事 (用語辞典)。まだ書かれていなければ `None`。
+ */
+article: WebArticle | null, seo: SeoBlock, };

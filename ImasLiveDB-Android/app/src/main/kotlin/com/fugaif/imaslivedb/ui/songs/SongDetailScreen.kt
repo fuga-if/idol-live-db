@@ -1184,6 +1184,8 @@ private fun CommunityTab(
                 subjects = listOf(com.fugaif.imaslivedb.data.community.CommunityApi.PollSubject(uniffi.imas_core.PollSubjectKind.SONG, song.id)),
                 onOpenPoll = onPollClick
             )
+            // 読みもの (この曲の記事)。外側の列が左右の余白を持っているので内側は 0。
+            com.fugaif.imaslivedb.ui.articles.ArticleReadingSection("song", song.id, song.title, inset = 0.dp)
         }
         // shouldPromptLogin は BAN 済みを「無反応」に倒す (iOS の .ignore と同じ)。
         // ImasSignInPrompt 自身の isSignedIn チェックはこのゲートの内側でだけ働く。

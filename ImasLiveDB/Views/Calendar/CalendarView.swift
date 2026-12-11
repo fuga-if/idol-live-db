@@ -128,12 +128,10 @@ struct CalendarView: View {
                 }
             }
             .background(DS.bg)
+            .sideMenuRoot()
             .navigationTitle("スケジュール")
             .navigationBarTitleDisplayMode(.large)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    SettingsToolbarButton()
-                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         AppAnalytics.tap("calendar.daily_pick")

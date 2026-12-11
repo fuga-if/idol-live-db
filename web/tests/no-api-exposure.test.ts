@@ -34,7 +34,6 @@ const ALLOWED_HOSTS = new Set([
   "music.apple.com", // Apple Music (曲ページの外部リンク)
   "github.com", // リポジトリ / 生成物のコメント (Aleph-Alpha/ts-rs)
   "fuga-if.github.io", // プライバシー・サポート・利用規約 (既存 GitHub Pages)
-  "polyformproject.org", // ライセンス
   "ogp.me", // OGP の名前空間
   "schema.org", // JSON-LD の @context
   "www.w3.org",
@@ -77,6 +76,10 @@ const FETCH_ALLOWED: Record<string, string> = {
   "src/lib/note-refs.ts": "/notes/refs.json",
   // ノートの歌詞の引用。曲ページの歌詞と同じ API (1 回 1 曲)。origin は Rust の meta.lyricsSearchUrl から。
   "src/lib/note-lyrics.ts": "(meta.lyricsSearchUrl の origin)/songs/:id/lyrics",
+  // ノートを書く画面。同じオリジンの Worker の中継 (/notes/api/…) と検索索引 (/search/) だけ。
+  "src/lib/note-write.ts": "/notes/api/… · /search/",
+  // ヘッダ右上の自分。ログインの目印があるときだけ、同じオリジンの Worker の中継 (/notes/api/auth/me) を読む。
+  "src/lib/site-me.ts": "/notes/api/auth/me",
 };
 
 describe("実行時の通信は同一オリジンだけ", () => {

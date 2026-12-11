@@ -1,5 +1,6 @@
 package com.fugaif.imaslivedb.ui.tags
 
+import com.fugaif.imaslivedb.ui.settings.BackOrMeButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -92,14 +93,7 @@ fun TagActivityScreen(
         topBar = {
             TopAppBar(
                 title = { Text("タグの動き") },
-                navigationIcon = {
-                    // サイドバーの根として開いたときは戻る先が無いので出さない。
-                    onBack?.let { back ->
-                        IconButton(onClick = back) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "戻る")
-                        }
-                    }
-                }
+                navigationIcon = { BackOrMeButton(onBack) }
             )
         }
     ) { padding ->

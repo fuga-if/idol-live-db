@@ -1,6 +1,6 @@
-// routes/notes.ts — ノート (ユーザーのブログ)。
+// routes/notes.ts — ブログ (ユーザーのブログ)。
 //
-// 用語辞典 (articles.ts) と違い、ノートは書いた本人だけが直せる。公開はすぐ行い、通報が集まったら
+// 用語辞典 (articles.ts) と違い、ブログは書いた本人だけが直せる。公開はすぐ行い、通報が集まったら
 // 自動で伏せ、運営 (#運営 に知らせる) が確かめて戻すか消す。DM や個別の連絡の手段は作らない
 // (フォローは新着を並べるためだけ)。
 //
@@ -9,7 +9,8 @@
 // 書き手は uid を出さず、users.public_id (最初の公開で作る) で指す。
 //
 //   GET    /notes?sort=latest|popular&kind=&before=&limit=   一覧 (公開キャッシュ。&with=show で公演の札も)
-//   GET    /notes/refs/:kind/:id                             その曲・公演などが出てくるノート
+//   GET    /notes/refs/:kind/:id                             その曲・公演などが出てくるブログ
+//   GET    /notes/setlist-songs/:showId                      書く画面でセトリの曲を選ぶための公演のセトリ (公開キャッシュ)
 //   GET    /notes/:id                                        1 本 (公開キャッシュ)
 //   GET    /notes/:id/rendered                               Web の記事ページ用の HTML (札で埋めたもの)
 //   GET    /notes/:id/me                                     自分のいいね・あとで読む・フォローの状態
@@ -19,7 +20,7 @@
 //   PUT|DELETE /notes/:id/like                               いいね
 //   PUT|DELETE /notes/:id/bookmark                           あとで読む
 //   POST   /notes/:id/report                                 通報
-//   GET    /writers/:publicId                                書き手と、その人のノート
+//   GET    /writers/:publicId                                書き手と、その人のブログ
 //   PUT|DELETE /writers/:publicId/follow                     フォロー
 //   GET    /me/notes | /me/note-bookmarks | /me/following-notes
 //   GET|POST /me/note-drafts, PUT|DELETE /me/note-drafts/:id  下書き (本人だけ)
@@ -32,6 +33,7 @@ import { postChannelMessage } from "../discord";
 import { checkRateLimit, type RateLimitAction } from "../rate_limit";
 import { checkIsAdmin, upsertUser } from "../users";
 import { parsePositiveInt, validateOpaqueKey } from "../validation";
+import { AVATAR_COLUMNS, avatarUrl, type AvatarCols } from "./avatars";
 import type { RouteContext } from "./context";
 import { HANDLE_COOLDOWN_DAYS } from "./handles";
 import { readJsonBody, requireActiveUser } from "./guards";
@@ -47,6 +49,8 @@ const MAX_BODY_BYTES = 200_000;
 /** 1 人が 1 日に新しく公開できる本数。 */
 export const MAX_PUBLISH_PER_DAY = 5;
 export const MAX_DRAFTS = 30;
+/** 1 本の参戦レポに付けられる公演の数 (同じライブの DAY1・DAY2 など。imas-core の NOTE_MAX_SHOWS と同じ)。 */
+export const MAX_NOTE_SHOWS = 8;
 /** この人数の通報で自動で伏せる。 */
 export const AUTO_HIDE_REPORTS = 3;
 const PUBLIC_CACHE = { "Cache-Control": "public, max-age=60" };
@@ -55,7 +59,7 @@ const PRIVATE = { "Cache-Control": "private, no-store" };
 const chars = (s: string) => [...s].length;
 const isKind = (v: unknown): v is NoteKind => typeof v === "string" && (NOTE_KINDS as readonly string[]).includes(v);
 
-/** 推測しにくい短い id (ノート・下書き・書き手の公開 id)。 */
+/** 推測しにくい短い id (ブログ・下書き・書き手の公開 id)。 */
 export function newId(len = 12): string {
   const alphabet = "abcdefghijkmnpqrstuvwxyz23456789";
   const bytes = crypto.getRandomValues(new Uint8Array(len));
@@ -69,6 +73,7 @@ type NoteRow = {
   preview: string | null;
   char_count: number;
   show_id: string | null;
+  show_ids: string | null;
   status: string;
   like_count: number;
   published_at: string;
@@ -76,12 +81,54 @@ type NoteRow = {
   author_name: string | null;
   author_public_id: string | null;
   author_handle: string | null;
+  author_avatar: string | null;
+  author_photo: string | null;
+  author_photo_hidden: number | null;
 };
 type FullRow = NoteRow & { body_md: string; author_id: string };
 
-const LIST_COLUMNS = `n.id, n.kind, n.title, n.preview, n.char_count, n.show_id, n.status, n.like_count,
-  n.published_at, n.updated_at, u.display_name AS author_name, u.public_id AS author_public_id, u.handle AS author_handle`;
+const LIST_COLUMNS = `n.id, n.kind, n.title, n.preview, n.char_count, n.show_id, n.show_ids, n.status, n.like_count,
+  n.published_at, n.updated_at, u.display_name AS author_name, u.public_id AS author_public_id, u.handle AS author_handle,
+  u.avatar_file AS author_avatar, u.avatar_url AS author_photo, u.avatar_google_hidden AS author_photo_hidden`;
 const FROM = `FROM notes n LEFT JOIN users u ON u.id = n.author_id`;
+
+/**
+ * 付けた公演 (古い順)。show_ids が無い行 (列を足す前のブログ・1 公演だけ送る古いアプリ) は show_id の 1 つ。
+ */
+export function readShowIds(json: string | null, first: string | null): string[] {
+  if (json) {
+    try {
+      const v = JSON.parse(json) as unknown;
+      if (Array.isArray(v) && v.every((x) => typeof x === "string")) return v as string[];
+    } catch {
+      /* 壊れた値は show_id に落とす */
+    }
+  }
+  return first ? [first] : [];
+}
+
+/** 送られてきた公演。`showIds` (配列) が正、無ければ古いアプリの `showId` 1 つ。`undefined` は送られていない。 */
+export function parseShowIds(input: Record<string, unknown>): string[] | undefined | string {
+  if (Array.isArray(input.showIds)) {
+    const out: string[] = [];
+    for (const v of input.showIds) {
+      if (validateOpaqueKey(v, "showIds")) return "showIds is invalid";
+      if (!out.includes(v as string)) out.push(v as string);
+    }
+    if (out.length > MAX_NOTE_SHOWS) return "too many shows";
+    return out;
+  }
+  if (input.showIds !== undefined && input.showIds !== null) return "showIds is invalid";
+  if (input.showId === undefined) return undefined;
+  if (input.showId === null) return [];
+  const invalid = validateOpaqueKey(input.showId, "showId");
+  return invalid ? "showId is invalid" : [input.showId as string];
+}
+
+/** 列に入れる形 (show_id は先頭、show_ids は配列の JSON。無ければどちらも NULL)。 */
+function showColumns(ids: string[]): [string | null, string | null] {
+  return ids.length ? [ids[0]!, JSON.stringify(ids)] : [null, null];
+}
 
 function presentListItem(r: NoteRow) {
   return {
@@ -91,10 +138,11 @@ function presentListItem(r: NoteRow) {
     preview: r.preview,
     charCount: r.char_count,
     showId: r.show_id,
+    showIds: readShowIds(r.show_ids, r.show_id),
     likeCount: r.like_count,
     publishedAt: r.published_at,
     updatedAt: r.updated_at,
-    author: { name: r.author_name ?? "匿名", publicId: r.author_public_id, handle: r.author_handle },
+    author: { name: r.author_name ?? "匿名", publicId: r.author_public_id, handle: r.author_handle, avatarUrl: avatarUrl({ avatar_file: r.author_avatar, avatar_url: r.author_photo, avatar_google_hidden: r.author_photo_hidden }) },
   };
 }
 
@@ -157,7 +205,8 @@ type CheckedNote = {
   markdown: string;
   preview: string | null;
   charCount: number;
-  showId: string | null;
+  /** 付けた公演 (古い順)。`undefined` は送られていない (古いアプリの書き直しで今の公演を残す)。 */
+  showIds: string[] | undefined;
   refs: { kind: string; id: string }[];
   /** 本文で使っている自前の画像 (note_images) の id。 */
   images: string[];
@@ -174,14 +223,9 @@ function checkInput(input: Record<string, unknown>): CheckedNote | string {
   if (new TextEncoder().encode(input.markdown).length > MAX_BODY_BYTES) return "body is too long";
   const checked = checkNoteMarkdown(input.markdown);
   if (!checked.ok) return checked.line > 0 ? `${checked.error} (line ${checked.line})` : checked.error;
-  let showId: string | null = null;
-  if (input.showId !== undefined && input.showId !== null) {
-    const invalid = validateOpaqueKey(input.showId, "showId");
-    if (invalid) return invalid;
-    showId = input.showId as string;
-  }
+  const showIds = parseShowIds(input);
+  if (typeof showIds === "string") return showIds;
   const refs = checked.embeds.filter((e) => e.kind !== "web").map((e) => ({ kind: embedCardKind(e.kind), id: e.id }));
-  if (showId && !refs.some((r) => r.kind === "show" && r.id === showId)) refs.push({ kind: "show", id: showId });
   const seen = new Set<string>();
   return {
     kind: input.kind,
@@ -189,10 +233,17 @@ function checkInput(input: Record<string, unknown>): CheckedNote | string {
     markdown: checked.markdown,
     preview: checked.preview,
     charCount: checked.charCount,
-    showId,
+    showIds,
     refs: refs.filter((r) => (seen.has(`${r.kind}:${r.id}`) ? false : (seen.add(`${r.kind}:${r.id}`), true))),
     images: ownImageIds(checked.embeds.filter((e) => e.kind === "web").map((e) => e.id)),
   };
+}
+
+/** 本文の差し込みと付けた公演 (重なりなし)。 */
+function withShowRefs(refs: CheckedNote["refs"], showIds: string[]): CheckedNote["refs"] {
+  const out = [...refs];
+  for (const id of showIds) if (!out.some((r) => r.kind === "show" && r.id === id)) out.push({ kind: "show", id });
+  return out;
 }
 
 function refStatements(db: D1Database, noteId: string, refs: CheckedNote["refs"]): D1PreparedStatement[] {
@@ -258,11 +309,12 @@ export async function handleNotes(ctx: RouteContext): Promise<Response | null> {
     await ensurePublicId(ctx, uid);
     const id = newId();
     const draftId = typeof input.draftId === "string" ? input.draftId : null;
+    const showIds = checked.showIds ?? [];
     await env.DB.batch([
       env.DB.prepare(
-        `INSERT INTO notes (id, author_id, kind, title, body_md, preview, char_count, show_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
-      ).bind(id, uid, checked.kind, checked.title, checked.markdown, checked.preview, checked.charCount, checked.showId),
-      ...refStatements(env.DB, id, checked.refs),
+        `INSERT INTO notes (id, author_id, kind, title, body_md, preview, char_count, show_id, show_ids) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      ).bind(id, uid, checked.kind, checked.title, checked.markdown, checked.preview, checked.charCount, ...showColumns(showIds)),
+      ...refStatements(env.DB, id, withShowRefs(checked.refs, showIds)),
       ...imageUseStatements(env.DB, id, checked.images),
       ...(draftId ? [env.DB.prepare("DELETE FROM note_drafts WHERE id = ? AND author_id = ?").bind(draftId, uid)] : []),
     ]);
@@ -304,6 +356,28 @@ export async function handleNotes(ctx: RouteContext): Promise<Response | null> {
   }
 
   if (path === "/me/note-drafts" || path.startsWith("/me/note-drafts/")) return handleDrafts(ctx);
+
+  // 書く画面 (Web) でセトリの曲を 1 曲ずつ差し込むための、公演のセトリ。公演の札 (docs の card) から返すので
+  // 曲順は読む側と同じ「歌った行だけを 1 から数えた番号」。形はコアの NoteSetlistSong (camelCase)。
+  const setlistSongs = path.match(/^\/notes\/setlist-songs\/([^/]+)$/);
+  if (setlistSongs && method === "GET") {
+    const showId = decodeURIComponent(setlistSongs[1]);
+    const invalid = validateOpaqueKey(showId, "showId");
+    if (invalid) return error(invalid);
+    const card = (await loadCards(env.MASTER_DB, [{ kind: "show", id: showId }])).get(`show:${showId}`);
+    if (!card) return error("Not found", 404);
+    const name = [card.eventName, card.title].filter(Boolean).join(" ");
+    const songs = (card.setlist ?? []).map((r) => ({
+      showId,
+      position: r.no,
+      section: r.section ?? "",
+      title: r.title,
+      sub: r.sub ?? "",
+      artworkUrl: r.artworkUrl ?? null,
+      appleMusicId: r.appleMusicId ?? null,
+    }));
+    return json({ name, songs }, 200, PUBLIC_CACHE);
+  }
 
   const refs = path.match(/^\/notes\/refs\/([a-z_]+)\/([^/]+)$/);
   if (refs && method === "GET") {
@@ -357,12 +431,13 @@ export async function handleNotes(ctx: RouteContext): Promise<Response | null> {
     const row = await readNote(ctx, id);
     if (!row || row.status === "removed") return error("Note not found", 404);
     if (row.status === "hidden") return error("Note has been hidden", 410);
-    const extra = row.show_id ? [{ kind: "show", id: row.show_id }] : [];
+    const showIds = readShowIds(row.show_ids, row.show_id);
+    const extra = showIds.map((id) => ({ kind: "show", id }));
     const { html, cards, refs: bodyRefs } = await renderNote(env.MASTER_DB, row.body_md, extra);
     const { markdown: _md, ...note } = presentNote(row);
-    const show = showSummary(row.show_id ? cards.get(`show:${row.show_id}`) : undefined);
+    const shows = showSummaries(showIds, cards);
     const embedRefs = bodyRefs.map((r) => ({ kind: embedCardKind(r.kind), id: r.id }));
-    return json({ note: { ...note, show, cover: buildCover(embedRefs, row.show_id, cards) }, html }, 200, PUBLIC_CACHE);
+    return json({ note: { ...note, show: shows[0] ?? null, shows, cover: buildCover(embedRefs, showIds, cards) }, html }, 200, PUBLIC_CACHE);
   }
 
   if (!sub && (method === "PUT" || method === "DELETE")) {
@@ -376,7 +451,7 @@ export async function handleNotes(ctx: RouteContext): Promise<Response | null> {
         env.DB.prepare("UPDATE notes SET status = 'removed', updated_at = datetime('now') WHERE id = ?").bind(id),
         env.DB.prepare("DELETE FROM page_refs WHERE from_kind = 'note' AND from_id = ?").bind(id),
       ]);
-      // ほかのノートで使っていない画像は R2 からも消す。
+      // ほかのブログで使っていない画像は R2 からも消す。
       await purgeNoteImages(ctx, id);
       await deleteNoteImages(env.DB, env.NOTE_IMAGES, id);
       purge(ctx, id);
@@ -388,13 +463,21 @@ export async function handleNotes(ctx: RouteContext): Promise<Response | null> {
     if (typeof checked === "string") return error(checked);
     if (await foreignImage(env.DB, uid, checked.images)) return error("image is not yours or was deleted");
     const draftId = typeof input.draftId === "string" ? input.draftId : null;
+    const before = readShowIds(row.show_ids, row.show_id);
+    // 公演を 1 つしか知らない古いアプリが、まとめた公演の先頭をそのまま送ってきたら残りを消さない。
+    const showIds =
+      checked.showIds === undefined
+        ? before
+        : Array.isArray(input.showIds) || checked.showIds[0] !== before[0] || checked.showIds.length !== 1
+          ? checked.showIds
+          : before;
     await env.DB.batch([
       env.DB.prepare(
-        `UPDATE notes SET kind = ?, title = ?, body_md = ?, preview = ?, char_count = ?, show_id = ?, updated_at = datetime('now')
+        `UPDATE notes SET kind = ?, title = ?, body_md = ?, preview = ?, char_count = ?, show_id = ?, show_ids = ?, updated_at = datetime('now')
           WHERE id = ?`
-      ).bind(checked.kind, checked.title, checked.markdown, checked.preview, checked.charCount, checked.showId, id),
-      // 伏せたノートは書き直しても伏せたまま (refs も戻さない)。
-      ...(row.status === "published" ? refStatements(env.DB, id, checked.refs) : []),
+      ).bind(checked.kind, checked.title, checked.markdown, checked.preview, checked.charCount, ...showColumns(showIds), id),
+      // 伏せたブログは書き直しても伏せたまま (refs も戻さない)。
+      ...(row.status === "published" ? refStatements(env.DB, id, withShowRefs(checked.refs, showIds)) : []),
       ...imageUseStatements(env.DB, id, checked.images),
       ...(draftId ? [env.DB.prepare("DELETE FROM note_drafts WHERE id = ? AND author_id = ?").bind(draftId, uid)] : []),
     ]);
@@ -481,7 +564,7 @@ export async function handleNotes(ctx: RouteContext): Promise<Response | null> {
     }
     await notifyMods(
       ctx,
-      `ノートの通報 (${reason}${hiddenNow ? "・自動で伏せました" : ""}) ${after?.report_count ?? 1} 件目: 「${note.title}」 id=${id}${detail ? `\n> ${detail}` : ""}`
+      `ブログの通報 (${reason}${hiddenNow ? "・自動で伏せました" : ""}) ${after?.report_count ?? 1} 件目: 「${note.title}」 id=${id}${detail ? `\n> ${detail}` : ""}`
     );
     return json({ reported: true });
   }
@@ -489,10 +572,15 @@ export async function handleNotes(ctx: RouteContext): Promise<Response | null> {
   return null;
 }
 
+/** 付けた公演の札の要約 (古い順。札の無い公演は落とす)。 */
+function showSummaries(showIds: string[], cards: Map<string, Card>) {
+  return showIds.map((id) => showSummary(id, cards.get(`show:${id}`))).filter((s): s is NonNullable<typeof s> => s !== null);
+}
+
 /** 一覧の見出しに使う公演の札の要約 (セトリは含めない)。 */
-function showSummary(card: Card | undefined) {
+function showSummary(id: string, card: Card | undefined) {
   if (!card) return null;
-  return { title: card.title, eventName: card.eventName ?? null, date: card.date ?? null, venue: card.venue ?? null, color: card.color ?? null, themeKey: card.themeKey ?? null, path: card.path, songCount: card.setlist?.length ?? 0 };
+  return { id, title: card.title, eventName: card.eventName ?? null, day: card.day ?? null, date: card.date ?? null, venue: card.venue ?? null, color: card.color ?? null, themeKey: card.themeKey ?? null, path: card.path, songCount: card.setlist?.length ?? 0 };
 }
 
 export type CoverTile = { kind: "song" | "idol" | "unit"; title: string; artworkUrl: string | null; themeKey: string | null };
@@ -500,10 +588,10 @@ export type Cover = { tiles: CoverTile[]; brand: string | null; themeKey: string
 const COVER_TILES = 6;
 
 /**
- * ノートの絵 (サムネ)。差し込んだ曲のジャケ → アイドル・ユニットの判子 → 公演のセトリのジャケ の順に
+ * ブログの絵 (サムネ)。差し込んだ曲のジャケ → アイドル・ユニットの判子 → 公演のセトリのジャケ の順に
  * 最大 6 枚。書き手は画像を用意しなくてよい (Pokenote のパーティの絵と同じ考え方)。
  */
-export function buildCover(refs: { kind: string; id: string }[], showId: string | null, cards: Map<string, Card>): Cover {
+export function buildCover(refs: { kind: string; id: string }[], showIds: string[], cards: Map<string, Card>): Cover {
   const tiles: CoverTile[] = [];
   const seen = new Set<string>();
   const push = (t: CoverTile, key: string) => {
@@ -517,8 +605,8 @@ export function buildCover(refs: { kind: string; id: string }[], showId: string 
     if (c && !brand && c.brand) brand = c.brand;
     if (c && !themeKey && c.themeKey && c.themeKey !== "neutral") themeKey = c.themeKey;
   };
-  const show = showId ? cards.get(`show:${showId}`) : undefined;
-  note(show);
+  const attached = showIds.map((id) => cards.get(`show:${id}`));
+  for (const c of attached) note(c);
   for (const r of refs) {
     const c = cards.get(`${r.kind}:${r.id}`);
     if (!c) continue;
@@ -529,7 +617,7 @@ export function buildCover(refs: { kind: string; id: string }[], showId: string 
     const c = cards.get(`${r.kind}:${r.id}`);
     if (c && (r.kind === "idol" || r.kind === "unit")) push({ kind: r.kind, title: c.title, artworkUrl: null, themeKey: c.themeKey ?? null }, `${r.kind}:${c.id}`);
   }
-  const shows = [show, ...refs.filter((r) => r.kind === "show" && r.id !== showId).map((r) => cards.get(`show:${r.id}`))];
+  const shows = [...attached, ...refs.filter((r) => r.kind === "show" && !showIds.includes(r.id)).map((r) => cards.get(`show:${r.id}`))];
   for (const sc of shows) {
     for (const row of sc?.setlist ?? []) {
       if (row.artworkUrl) push({ kind: "song", title: row.title, artworkUrl: row.artworkUrl, themeKey: row.themeKey ?? null }, `song:${row.songId}`);
@@ -538,8 +626,8 @@ export function buildCover(refs: { kind: string; id: string }[], showId: string 
   return { tiles, brand, themeKey };
 }
 
-/** 札をまとめて引けるだけ引いて、各ノートの絵を作る。 */
-async function covers(ctx: RouteContext, notes: { id: string; showId: string | null }[]): Promise<{ covers: Map<string, Cover>; cards: Map<string, Card> }> {
+/** 札をまとめて引けるだけ引いて、各ブログの絵を作る。 */
+async function covers(ctx: RouteContext, notes: { id: string; showIds: string[] }[]): Promise<{ covers: Map<string, Cover>; cards: Map<string, Card> }> {
   const refsBy = new Map<string, { kind: string; id: string }[]>();
   if (notes.length) {
     const { results } = await ctx.env.DB.prepare(
@@ -551,26 +639,29 @@ async function covers(ctx: RouteContext, notes: { id: string; showId: string | n
       refsBy.set(r.note_id, list);
     }
   }
-  const want = notes.flatMap((n) => [...(refsBy.get(n.id) ?? []), ...(n.showId ? [{ kind: "show", id: n.showId }] : [])]);
+  const want = notes.flatMap((n) => [...(refsBy.get(n.id) ?? []), ...n.showIds.map((id) => ({ kind: "show", id }))]);
   const cards = await loadCards(ctx.env.MASTER_DB, want);
-  return { covers: new Map(notes.map((n) => [n.id, buildCover(refsBy.get(n.id) ?? [], n.showId, cards)])), cards };
+  return { covers: new Map(notes.map((n) => [n.id, buildCover(refsBy.get(n.id) ?? [], n.showIds, cards)])), cards };
 }
 
-/** `?with=show` のとき、一覧の各ノートに公演の札の要約と絵を足す。 */
+/** `?with=show` のとき、一覧の各ブログに公演の札の要約と絵を足す。 */
 async function withShows<T extends { notes: ReturnType<typeof presentListItem>[] }>(ctx: RouteContext, body: T) {
   if (ctx.url.searchParams.get("with") !== "show") return body;
   const { covers: cv, cards } = await covers(ctx, body.notes);
   return {
     ...body,
-    notes: body.notes.map((n) => ({ ...n, show: n.showId ? showSummary(cards.get(`show:${n.showId}`)) : null, cover: cv.get(n.id) ?? null })),
+    notes: body.notes.map((n) => {
+      const shows = showSummaries(n.showIds, cards);
+      return { ...n, show: shows[0] ?? null, shows, cover: cv.get(n.id) ?? null };
+    }),
   };
 }
 
 async function handleWriter(ctx: RouteContext, publicId: string, follow: boolean): Promise<Response | null> {
   const { request, env, json, error } = ctx;
-  const target = await env.DB.prepare("SELECT id, display_name, handle FROM users WHERE public_id = ?")
+  const target = await env.DB.prepare(`SELECT id, display_name, handle, ${AVATAR_COLUMNS} FROM users WHERE public_id = ?`)
     .bind(publicId)
-    .first<{ id: string; display_name: string; handle: string | null }>();
+    .first<{ id: string; display_name: string; handle: string | null } & AvatarCols>();
   if (!target) return error("Writer not found", 404);
   if (!follow && request.method === "GET") {
     const [notes, counts] = await Promise.all([
@@ -584,7 +675,7 @@ async function handleWriter(ctx: RouteContext, publicId: string, follow: boolean
     ]);
     return json(
       {
-        writer: { publicId, handle: target.handle, name: target.display_name, followerCount: counts?.followers ?? 0, noteCount: counts?.notes ?? 0 },
+        writer: { publicId, handle: target.handle, name: target.display_name, avatarUrl: avatarUrl(target), followerCount: counts?.followers ?? 0, noteCount: counts?.notes ?? 0 },
         ...(await withShows(ctx, { notes: (notes.results ?? []).map(presentListItem) })),
       },
       200,
@@ -612,15 +703,16 @@ async function handleDrafts(ctx: RouteContext): Promise<Response | null> {
     const user = await getAuthUser(request, env);
     if (!user) return error("Unauthorized", 401);
     const { results } = await env.DB.prepare(
-      `SELECT id, note_id, kind, title, substr(body_md, 1, 200) AS head, show_id, updated_at
+      `SELECT id, note_id, kind, title, substr(body_md, 1, 200) AS head, show_id, show_ids, updated_at
          FROM note_drafts WHERE author_id = ? ORDER BY updated_at DESC LIMIT ?`
     ).bind(user.uid, MAX_DRAFTS).all<{
-      id: string; note_id: string | null; kind: string; title: string; head: string; show_id: string | null; updated_at: string;
+      id: string; note_id: string | null; kind: string; title: string; head: string; show_id: string | null; show_ids: string | null; updated_at: string;
     }>();
     return json(
       {
         drafts: (results ?? []).map((r) => ({
-          id: r.id, noteId: r.note_id, kind: r.kind, title: r.title, head: r.head, showId: r.show_id, updatedAt: r.updated_at,
+          id: r.id, noteId: r.note_id, kind: r.kind, title: r.title, head: r.head, showId: r.show_id,
+          showIds: readShowIds(r.show_ids, r.show_id), updatedAt: r.updated_at,
         })),
       },
       200,
@@ -634,11 +726,14 @@ async function handleDrafts(ctx: RouteContext): Promise<Response | null> {
     const user = await getAuthUser(request, env);
     if (!user) return error("Unauthorized", 401);
     const d = await env.DB.prepare(
-      "SELECT id, note_id, kind, title, body_md, show_id, updated_at FROM note_drafts WHERE id = ? AND author_id = ?"
-    ).bind(id, user.uid).first<{ id: string; note_id: string | null; kind: string; title: string; body_md: string; show_id: string | null; updated_at: string }>();
+      "SELECT id, note_id, kind, title, body_md, show_id, show_ids, updated_at FROM note_drafts WHERE id = ? AND author_id = ?"
+    ).bind(id, user.uid).first<{
+      id: string; note_id: string | null; kind: string; title: string; body_md: string; show_id: string | null; show_ids: string | null; updated_at: string;
+    }>();
     if (!d) return error("Draft not found", 404);
     return json(
-      { draft: { id: d.id, noteId: d.note_id, kind: d.kind, title: d.title, markdown: d.body_md, showId: d.show_id, updatedAt: d.updated_at } },
+      { draft: { id: d.id, noteId: d.note_id, kind: d.kind, title: d.title, markdown: d.body_md, showId: d.show_id,
+          showIds: readShowIds(d.show_ids, d.show_id), updatedAt: d.updated_at } },
       200,
       PRIVATE
     );
@@ -659,7 +754,9 @@ async function handleDrafts(ctx: RouteContext): Promise<Response | null> {
     const title = typeof input.title === "string" ? input.title.slice(0, 200) : "";
     const markdown = typeof input.markdown === "string" ? input.markdown : "";
     if (new TextEncoder().encode(markdown).length > MAX_BODY_BYTES) return error("body is too long");
-    const showId = typeof input.showId === "string" && !validateOpaqueKey(input.showId, "showId") ? input.showId : null;
+    // 下書きは書きかけなので、読めない公演は黙って落とす。
+    const parsed = parseShowIds(input);
+    const [showId, showIdsJson] = showColumns(Array.isArray(parsed) ? parsed : []);
     const noteId = typeof input.noteId === "string" && /^[a-z0-9]{1,20}$/.test(input.noteId) ? input.noteId : null;
     if (noteId) {
       const owns = await env.DB.prepare("SELECT 1 FROM notes WHERE id = ? AND author_id = ?").bind(noteId, uid).first();
@@ -667,9 +764,9 @@ async function handleDrafts(ctx: RouteContext): Promise<Response | null> {
     }
     if (id) {
       const res = await env.DB.prepare(
-        `UPDATE note_drafts SET kind = ?, title = ?, body_md = ?, show_id = ?, note_id = ?, updated_at = datetime('now')
+        `UPDATE note_drafts SET kind = ?, title = ?, body_md = ?, show_id = ?, show_ids = ?, note_id = ?, updated_at = datetime('now')
           WHERE id = ? AND author_id = ?`
-      ).bind(input.kind, title, markdown, showId, noteId, id, uid).run();
+      ).bind(input.kind, title, markdown, showId, showIdsJson, noteId, id, uid).run();
       if (!res.meta.changes) return error("Draft not found", 404);
       return json({ id });
     }
@@ -677,8 +774,8 @@ async function handleDrafts(ctx: RouteContext): Promise<Response | null> {
     if ((count?.n ?? 0) >= MAX_DRAFTS) return error(`you can keep ${MAX_DRAFTS} drafts`, 409);
     const newDraft = newId();
     await env.DB.prepare(
-      "INSERT INTO note_drafts (id, author_id, note_id, kind, title, body_md, show_id) VALUES (?, ?, ?, ?, ?, ?, ?)"
-    ).bind(newDraft, uid, noteId, input.kind, title, markdown, showId).run();
+      "INSERT INTO note_drafts (id, author_id, note_id, kind, title, body_md, show_id, show_ids) VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
+    ).bind(newDraft, uid, noteId, input.kind, title, markdown, showId, showIdsJson).run();
     return json({ id: newDraft }, 201);
   }
   return null;
@@ -700,8 +797,7 @@ async function moderate(ctx: RouteContext, id: string): Promise<Response> {
     const checked = checkNoteMarkdown(row.body_md);
     if (checked.ok) {
       const refs = checked.embeds.filter((e) => e.kind !== "web").map((e) => ({ kind: embedCardKind(e.kind), id: e.id }));
-      if (row.show_id) refs.push({ kind: "show", id: row.show_id });
-      stmts.push(...refStatements(ctx.env.DB, id, refs));
+      stmts.push(...refStatements(ctx.env.DB, id, withShowRefs(refs, readShowIds(row.show_ids, row.show_id))));
     }
   } else {
     stmts.push(ctx.env.DB.prepare("DELETE FROM page_refs WHERE from_kind = 'note' AND from_id = ?").bind(id));

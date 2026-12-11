@@ -11,5 +11,5 @@ const word = page<WordPage>(Astro.props.data);
 ---
 
 <ArticleLayout seo={word.seo} title={word.title} article={word.article}>
-  <NoteRefs refKey={`term:${word.title}`} title="この言葉が出てくるノート" />
+  <NoteRefs refKey={`term:${word.title}`} title="この言葉が出てくるブログ" />
 </ArticleLayout>

@@ -8,7 +8,7 @@
 
 import { getAuthUser } from "../auth";
 import { checkRateLimit, peekRateLimit, VOTE_LIMIT } from "../rate_limit";
-import { upsertUser, checkIsAdmin } from "../users";
+import { upsertUser, checkIsAdmin, isAllowlistedAdmin } from "../users";
 import {
   parsePositiveInt, parseScopeIds, validateOpaqueKey, validateScopeIdsAgainstTable,
 } from "../validation";
@@ -23,11 +23,17 @@ const TARGET_TYPES = ["song", "idol", "unit", "pair", "event", "show", "performa
 const SUBJECT_TYPES = ["idol", "unit", "song", "event", "show"];
 
 /**
- * お題のカテゴリ (migration 0058)。アイドル系 (idol / unit / pair) と曲系 (それ以外) で別の組。
- * 並びと名前の正本は imas-core domain/poll_category.rs。ここは値の検証だけ。
+ * お題のカテゴリ (migration 0058、2026-12-07 に作り直し = 0068)。アイドル系 (idol / unit / pair) と曲系 (それ以外) で別の組。
+ * 並びと名前の正本は imas-core domain/poll_category.rs。ここは値の検証と、やめた値の読み替えだけ。
  */
-export const IDOL_POLL_CATEGORIES = ["looks", "character", "relation", "together", "talent", "oshi", "neta"];
-export const SONG_POLL_CATEGORIES = ["season", "mood", "feel", "craft", "live", "cover", "favorite"];
+export const IDOL_POLL_CATEGORIES = ["looks", "character", "talent", "oshi", "neta", "idol_other"];
+export const SONG_POLL_CATEGORIES = ["favorite", "mood", "feel", "craft", "live", "cover", "song_other"];
+/** やめた値 → いまの値 (コアの RETIRED と同じ表)。古いアプリはまだやめた値で作る・絞る。 */
+export const RETIRED_POLL_CATEGORIES: Record<string, string> = { relation: "character", together: "character", season: "mood" };
+/** やめた値ならいまの値に。それ以外はそのまま。 */
+export function currentPollCategory(wire: string): string {
+  return RETIRED_POLL_CATEGORIES[wire] ?? wire;
+}
 export function pollCategoriesFor(targetType: string): string[] {
   return ["idol", "unit", "pair"].includes(targetType) ? IDOL_POLL_CATEGORIES : SONG_POLL_CATEGORIES;
 }
@@ -168,7 +174,8 @@ export async function handlePolls(ctx: RouteContext): Promise<Response | null> {
       const v2 = url.searchParams.get("kinds") === "v2";
       const sort = parsePollListSort(url.searchParams.get("sort"), url.searchParams.get("order"), isActive);
       // category = そのカテゴリのお題だけ。知らない値は 400 (SQL には決まった値だけを埋める)。
-      const categoryParam = url.searchParams.get("category");
+      const rawCategoryParam = url.searchParams.get("category");
+      const categoryParam = rawCategoryParam == null ? null : currentPollCategory(rawCategoryParam);
       if (categoryParam != null && !ALL_POLL_CATEGORIES.includes(categoryParam)) {
         return error("unknown category", 400);
       }
@@ -338,6 +345,10 @@ export async function handlePolls(ctx: RouteContext): Promise<Response | null> {
       if (poll.status === "hidden" && (uid === "" || (poll.created_by !== uid && !(await checkIsAdmin(env, uid))))) {
         return error("Poll not found", 404);
       }
+      // 消したお題は運営にだけ見せる。共有リンク (X など) から開いても、ほかの人には無いのと同じ。
+      if (poll.status === "removed" && (uid === "" || !(await checkIsAdmin(env, uid)))) {
+        return error("Poll not found", 404);
+      }
 
       // kinds=v2 が無い (旧アプリ) には、新しい 4 種と開催中で伏せたお題は見せない。
       const votesHidden = poll.hide_interim === 1 && isOpen(poll.status, poll.ends_at);
@@ -374,20 +385,34 @@ export async function handlePolls(ctx: RouteContext): Promise<Response | null> {
         resultEntries = [...resultEntries, ...placeholders];
       }
 
+      // 自分の票数・bad (通報)・good。運営には good の件数も (数は表に出さない。運営の確認用)。
+      // bad の件数は運営にも返さない (fuga「Bad数は見れない方がよさそう」2026-12-11)。件数は Discord の通知で分かる。
       const myVoteRow = await env.DB.prepare(
         `SELECT (SELECT COUNT(*) FROM poll_votes WHERE poll_id = ?1 AND user_id = ?2) AS c,
-                EXISTS (SELECT 1 FROM poll_reports WHERE poll_id = ?1 AND reporter_id = ?2) AS reported`
+                EXISTS (SELECT 1 FROM poll_reports WHERE poll_id = ?1 AND reporter_id = ?2) AS reported,
+                EXISTS (SELECT 1 FROM poll_goods WHERE poll_id = ?1 AND user_id = ?2) AS good,
+                (SELECT is_admin FROM users WHERE id = ?2) AS is_admin`
       )
         .bind(pollId, uid)
-        .first<{ c: number; reported: number }>();
+        .first<{ c: number; reported: number; good: number; is_admin: number | null }>();
+      const myRating = myVoteRow?.reported === 1 ? "bad" : myVoteRow?.good === 1 ? "good" : null;
+      const tally =
+        uid !== "" && (isAllowlistedAdmin(env, uid) || myVoteRow?.is_admin === 1)
+          ? await env.DB.prepare(
+              `SELECT (SELECT COUNT(*) FROM poll_goods WHERE poll_id = ?1) AS good_count`
+            )
+              .bind(pollId)
+              .first<{ good_count: number }>()
+          : null;
 
       // 順位を伏せたお題は、締切まで票数と順位を出さない (全部 0 票・entity_id の昇順)。
+      // 候補 (票の入った候補) は出す。伏せるのは票数と順位だけで、候補まで消すと
+      // ほかの人の候補に入れられず「候補すら出ない」お題になる。manual は指定候補だけ。
       if (votesHidden) {
-        // manual は指定候補だけ、それ以外は自分が入れた候補だけ (他人の候補の有無も漏らさない)。
         const manual = (poll.candidate_scope ?? "all") === "manual" && scopeEntityIds && scopeEntityIds.length > 0;
         const allowed = manual ? new Set(scopeEntityIds) : null;
         resultEntries = resultEntries
-          .filter((e: any) => (allowed ? allowed.has(e.entity_id) : e.has_user_voted === 1))
+          .filter((e: any) => (allowed ? allowed.has(e.entity_id) : true))
           .map((e: any) => ({ ...e, vote_count: 0 }))
           .sort((x: any, y: any) => (x.entity_id < y.entity_id ? -1 : x.entity_id > y.entity_id ? 1 : 0));
       }
@@ -403,6 +428,10 @@ export async function handlePolls(ctx: RouteContext): Promise<Response | null> {
           is_own_poll: uid !== "" && poll.created_by === uid,
           // 自分が通報したお題か (通報の印を「通報済み」にする)。
           reported_by_me: myVoteRow?.reported === 1,
+          // 自分の good / bad (bad は通報と同じ)。付けていなければ null。
+          my_rating: myRating,
+          // 運営にだけ。good の件数 (bad の件数は返さない)。
+          ...(tally ? { good_count: tally.good_count } : {}),
           created_at: poll.created_at,
           ends_at: poll.ends_at,
           status: poll.status,
@@ -481,7 +510,8 @@ export async function handlePolls(ctx: RouteContext): Promise<Response | null> {
         return error("hide_interim must be a boolean");
       }
       // カテゴリ。新しいアプリは必ず送る (作る画面で必須)。送らない旧アプリのお題は NULL (未分類) で受ける。
-      const { category } = body as { category?: unknown };
+      const { category: rawCategory } = body as { category?: unknown };
+      const category = typeof rawCategory === "string" ? currentPollCategory(rawCategory) : rawCategory;
       const hasCategory = category !== undefined && category !== null;
       if (hasCategory && (typeof category !== "string" || !pollCategoriesFor(target_type).includes(category))) {
         return error(`category must be one of: ${pollCategoriesFor(target_type).join(", ")}`);

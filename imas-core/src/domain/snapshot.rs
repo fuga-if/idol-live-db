@@ -165,7 +165,7 @@ impl Song {
     }
 
     /// そのブランドの曲一覧に出るか。**合同曲は参加ブランド全部に出る**
-    /// (VOY@GER は 765AS の一覧にもデレマスの一覧にも出る)。
+    /// (VOY@GER は 765AS の一覧にもシンデレラの一覧にも出る)。
     pub fn belongs_to_brand(&self, brand_id: &str) -> bool {
         self.brand_ids().any(|b| b == brand_id)
     }
@@ -706,9 +706,9 @@ pub struct Snapshot {
     /// 名前解決 (`domain::entity_resolution`) は 1 語につき 1,539 件を舐めるので、
     /// 他の一覧と同じ規約 (読み込み時に 1 回だけ畳む) に揃える。
     pub unit_search: Vec<TextSearchIndex>,
-    /// ブランド: id / name / short_name。
+    /// ブランド: id / name / short_name / 通称 (`brand_label::brand_nicknames`)。
     ///
-    /// **略称を入れるのが要点。**「ミリオン」「デレマス」は `short_name` にしか無く
+    /// **略称と通称を入れるのが要点。**「ミリオン」は `short_name`、「デレマス」は通称にしか無く
     /// (`name` は `THE IDOLM@STER MILLION LIVE!`)、正式名だけ見ていると
     /// 人が実際に使う呼び方で 1 件も当たらない。id ("ml") も綴りに入れて、
     /// LLM が語彙表から拾った id をそのまま投げても当たるようにする。

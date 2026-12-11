@@ -20,6 +20,13 @@ final class AuthService {
     /// 書き手の @ID (ノートの書き手のページ `/notes/@ID/`)。まだ決めていなければ nil。
     /// ログイン (`/auth/login`)・`/auth/me`・決めた/変えたときに更新する。
     var writerHandle: String?
+    /// プロフィール画像 (自分で上げた画像、無ければ Google ログインの写真)。無ければ nil (頭文字の判子で出す)。
+    /// `/auth/me`・ログイン・上げた/外したときに更新する。出すのは自前と Google の写真の URL だけ (`userAvatarAcceptsUrl`)。
+    var avatarURL: URL?
+    /// 頭文字の判子に書く 1 字 (サインインしていなければ nil)。
+    var avatarMonogram: String? {
+        isSignedIn ? userAvatarMonogram(displayName: userName ?? "") : nil
+    }
 
     // Keychain key (kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly + 非同期)
     // sessionToken / identityToken / userId / userName は機密扱いで Keychain に保管。
@@ -31,6 +38,7 @@ final class AuthService {
     private let isAdminKey = "imas_is_admin"
     private let isBannedKey = "imas_is_banned"
     private let writerHandleKey = "imas_writer_handle"
+    private let avatarURLKey = "imas_avatar_url"
 
     // トークンの判定 (claim の検証・期限・再発行の要否・応答の採否・リトライ) は
     // imas-core `domain/auth_rules.rs` が持つ。ここは Keychain と通信と状態の反映だけ。
@@ -66,6 +74,7 @@ final class AuthService {
         userId = savedId
         userName = KeychainStore.get(userNameKey)
         writerHandle = KeychainStore.get(writerHandleKey)
+        avatarURL = KeychainStore.get(avatarURLKey).flatMap(Self.ownAvatarURL)
         identityToken = restored.identityToken
         sessionToken = restored.sessionToken
         isAdmin = restored.isAdmin
@@ -144,8 +153,9 @@ final class AuthService {
         isAdmin = false
         isBanned = false
         writerHandle = nil
+        avatarURL = nil
         isSignedIn = false
-        for k in [userIdKey, userNameKey, identityTokenKey, sessionTokenKey, isAdminKey, isBannedKey, writerHandleKey] {
+        for k in [userIdKey, userNameKey, identityTokenKey, sessionTokenKey, isAdminKey, isBannedKey, writerHandleKey, avatarURLKey] {
             KeychainStore.delete(key: k)
         }
         // user 依存の集計キャッシュ (has_user_liked / has_user_voted) を破棄。
@@ -191,6 +201,20 @@ final class AuthService {
         }
     }
 
+    /// プロフィール画像を上げた/外した/サーバから読んだときに写す。出してよい URL でなければ無いものとする。
+    func adoptAvatarURL(_ raw: String?) {
+        avatarURL = raw.flatMap(Self.ownAvatarURL)
+        if let avatarURL {
+            KeychainStore.set(avatarURL.absoluteString, forKey: avatarURLKey)
+        } else {
+            KeychainStore.delete(key: avatarURLKey)
+        }
+    }
+
+    private static func ownAvatarURL(_ raw: String) -> URL? {
+        userAvatarAcceptsUrl(url: raw) ? URL(string: raw) : nil
+    }
+
     /// 401 で API 認証に使ったトークンが無効と判明した時に呼ぶ。
     /// sessionToken を優先的に捨て、フォールバックで使われていた identityToken も併せて破棄。
     /// userId は保持して、再ログインを促す UI を出せるようにしておく。
@@ -206,6 +230,10 @@ final class AuthService {
     /// ログイン導線を出せるようにする (再ログインで isSignedIn が false→true に切り替わり
     /// LoginToEditSheet が自動 dismiss、各画面の導線も復帰する)。userId は再ログイン用に保持。
     func handleSessionExpired() {
+        #if DEBUG
+        // 見た目確認のサンプルのアカウント (トークンが無いので 401 になる) を落とさない。
+        if MePreviewHarness.isActive { return }
+        #endif
         invalidateToken()
         isSignedIn = false
     }
@@ -232,6 +260,8 @@ final class AuthService {
             let displayName: String?
             /// 書き手の @ID。null ならまだ決めていない (古いサーバは返さない)。
             let handle: String?
+            /// 自分で上げたプロフィール画像 (古いサーバは返さない)。
+            let avatarUrl: String?
             let expiresIn: Int
         }
         var attempt: UInt32 = 0
@@ -253,6 +283,7 @@ final class AuthService {
                 }
                 Logger.auth.notice("session_token_issued isAdmin=\(resp.isAdmin, privacy: .public)")
                 adoptWriterHandle(resp.handle)
+                adoptAvatarURL(resp.avatarUrl)
                 // まだ @ID を決めていなければ、ログイン直後に決める画面を出す (あとで、もできる)。
                 if writerHandleNeedsSetup(handle: resp.handle) {
                     Task { _ = await WriterHandlePrompt.present(.welcome) }
@@ -361,6 +392,8 @@ final class AuthService {
             let goodsReceived: Int?
             /// 公演ページの奥付に表示名を載せるか (古いサーバは返さない)。
             let creditOptIn: Bool?
+            /// 自分で上げたプロフィール画像 (無ければ null)。
+            let avatarUrl: String?
         }
         do {
             let me: Me = try await APIClient.shared.request("GET", path: "/auth/me", authorized: true)
@@ -381,6 +414,7 @@ final class AuthService {
             if let creditOptIn = me.creditOptIn {
                 ContributionFeedbackStore.shared.adoptCreditOptIn(creditOptIn)
             }
+            adoptAvatarURL(me.avatarUrl)
         } catch APIClientError.notAuthorized {
             // sessionToken も identityToken も無効 → invalidateToken は APIClient 側で実行済み。
             Logger.auth.notice("refresh_me unauthorized — token cleared")

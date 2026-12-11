@@ -1,7 +1,22 @@
-# お題の通報
+# お題の Good / Bad (通報)
 
-みんなの投票のお題 (題・説明) そのものを、利用者が通報できる仕組み。2026-12-02 に入れた。
+みんなの投票のお題 (題・説明) そのものに、利用者が Good / Bad を付けられる仕組み。
+2026-12-02 に理由つきの通報として入れ、2026-12-07 に Good / Bad のボタンへ作り替えた
+(fuga「低評価と通報同じ」「3件低評価で見えなくするにしてね。good,badのボタンつけて」。運営の事前審査はせず、仕組みで自浄させる)。
+**Bad は通報と同じもの** で、`poll_reports` に `reason='bad'` で入り、同じ数え方で 3 人で隠れる。
 作りはお題のコメントの通報 (docs/POLL-COMMENTS.md) に揃えてある。
+
+## Good / Bad (2026-12-07)
+
+- **詳細の頭の下に Good / Bad の 2 つ。** 理由は聞かない。同じほうを押すと外れ、違うほうを押すと付け替わる (どちらか片方。規則はコア `poll_rating_after_tap`)。
+  `PUT /polls/:id/rating {"rating":"good"|"bad"|null}`。自分のお題・隠した・消したお題には出さない。
+- **数は出さない** (SNS っぽさを避ける)。押した人には押した状態だけ。運営にだけ詳細で `good_count` を返し、
+  アプリは「Good 4」の一行を出す (公式 X で紹介する前の確認にも使う)。
+- **Bad の件数は運営にも出さない** (2026-12-11、fuga「Bad数は見れない方がよさそう」)。API は `bad_count` を返さない。
+  件数は Discord の運営チャンネルへの知らせ (「N 件目」) で分かる。コアの `PollModerationInput.bad_count` は FFI の形を変えないために残し、使っていない。
+- **Good は `poll_goods` (migration 0069)。** 今は数を貯めるだけ (並びなどには使っていない)。退会で消す。
+- **Bad を外すと数え直す** (隠れる前なら)。隠れたあとは運営が戻すまで隠れたまま。
+- 旗の記号と理由のシートはやめた (`POST /polls/:id/report` は残してあり、数え方は Bad と同じ)。
 
 ## 決めたこと
 
@@ -24,10 +39,10 @@
 
 | 層 | 場所 |
 |---|---|
-| 表 | `imas-live-api/migrations/0060_poll_reports.sql` (`poll_reports`・`polls.report_count`・`polls.reviewed_at`) |
+| 表 | `imas-live-api/migrations/0060_poll_reports.sql` (`poll_reports`・`polls.report_count`・`polls.reviewed_at`)・`0069_poll_goods.sql` (`poll_goods`) |
 | API | `imas-live-api/src/routes/poll_reports.ts`。隠したお題の見せ方は `routes/polls.ts` の `GET /polls/:id` |
-| 規則 | `imas-core/src/domain/poll_reports.rs` (`poll_moderation_view` が旗・帯・戻す・投票を止めるかを決める) |
-| iOS | `PollDetailView` のツールバーの旗と `PollReportSheet`、一覧は `pollCards` で外す |
-| Android | `PollDetailScreen` の旗と `PollReportSheet`、一覧は `PollsUiState.filtered` で外す |
+| 規則 | `imas-core/src/domain/poll_reports.rs` (`poll_moderation_view` が Good / Bad・帯・戻す・運営の件数・投票を止めるかを決める) |
+| iOS | `PollDetailView` の頭の `ratingRow`、一覧は `pollCards` で外す |
+| Android | `PollDetailScreen` の頭の `PollRatingRow`、一覧は `PollsUiState.filtered` で外す |
 
 プライバシーポリシー・利用規約・アカウント削除の説明 (`fuga-if/imas-live-privacy`) にも同じ日に書き足した。

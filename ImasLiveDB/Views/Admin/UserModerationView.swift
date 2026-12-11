@@ -41,6 +41,7 @@ struct UserModerationView: View {
     // 単独 BAN
     @State private var isBanning = false
     @State private var didBan = false
+    @State private var isRemovingAvatar = false
 
     @State private var actionError: String?
 
@@ -140,6 +141,17 @@ struct UserModerationView: View {
                 Task { await banOnly() }
             }
             .disabled(isBanning || didBan)
+            .listRowInsets(EdgeInsets())
+            .padding(.horizontal, DS.Space.rowH)
+            .padding(.vertical, DS.Space.gapTight)
+
+            // 不適切なプロフィール画像を消す (本人には頭文字の表示に戻る)。
+            ImasButton(title: "プロフィール画像を消す", systemImage: "person.crop.circle.badge.xmark", role: .destructive,
+                      isLoading: isRemovingAvatar) {
+                AppAnalytics.tap("user_moderation.remove_avatar")
+                Task { await removeAvatar() }
+            }
+            .disabled(isRemovingAvatar)
             .listRowInsets(EdgeInsets())
             .padding(.horizontal, DS.Space.rowH)
             .padding(.vertical, DS.Space.gapTight)
@@ -313,6 +325,18 @@ struct UserModerationView: View {
             try await AdminModerationService.shared.ban(userId: userId)
             didBan = true
             resultMessage = "このユーザーを BAN しました (書き込み遮断)。編集の巻き戻しは別途実行できます。"
+        } catch {
+            actionError = friendlyError(error)
+        }
+    }
+
+    private func removeAvatar() async {
+        guard !isRemovingAvatar else { return }
+        isRemovingAvatar = true
+        defer { isRemovingAvatar = false }
+        do {
+            let removed = try await AdminModerationService.shared.removeAvatar(userId: userId)
+            resultMessage = removed ? "プロフィール画像を消しました。" : "このユーザーはプロフィール画像を設定していません。"
         } catch {
             actionError = friendlyError(error)
         }

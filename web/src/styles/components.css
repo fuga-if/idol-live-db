@@ -723,7 +723,7 @@ a.chip--selected:hover {
 .entry-card:hover {
   background: var(--ds-surface2);
 }
-/* 中身は短縮名 (`765AS` / `シャニマス`) で、最長 5 文字。
+/* 中身は判子の字 (`765` / `シャニ` / `SideM`。core の brand_stamp_text) で、最長 5 文字。
    **正方形に押し込めない。** 44px 角に入れていた頃は 7/9 が枠から溢れ、
    `シャニ / マス` のように折り返して読めなくなっていた。
    横に伸びる錠剤にして、1 行で必ず収める。 */
@@ -2178,4 +2178,19 @@ a.chip--selected:hover {
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+
+/* --- 詳細ページの「読みもの」 (ArticleBlock) — 記事のページと同じ組みを区画の中で。 */
+.article-block__notice {
+  margin: 0 0 1rem;
+  max-inline-size: 44rem;
+}
+.article-block__body {
+  margin-block-end: 0.75rem;
+}
+.article-block__h {
+  font-size: var(--fs-callout);
+}
+.article-block__index {
+  margin-inline-start: 0.75rem;
 }

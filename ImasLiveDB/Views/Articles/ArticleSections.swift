@@ -77,8 +77,8 @@ struct ArticleSections: View {
                 Section {
                     VStack(alignment: .leading, spacing: DS.Space.gap) {
                         ImasCard {
-                            ImasEmptyState(systemImage: "doc.text", title: "この言葉の記事はまだありません",
-                                           message: "どんな言葉なのか、最初の一文を書いてみませんか。",
+                            ImasEmptyState(systemImage: "doc.text", title: articleEmptyTitle(targetType: model.target.targetType),
+                                           message: "最初の一文を書いてみませんか。",
                                            actionTitle: "最初に書く") { startEditing() }
                         }
                         ImasNote("書くにはユーザー登録が要ります。")
@@ -229,5 +229,29 @@ extension View {
         listRowBackground(Color.clear)
             .listRowSeparator(.hidden)
             .listRowInsets(EdgeInsets(top: DS.Space.gap, leading: DS.Space.screen, bottom: DS.Space.gap, trailing: DS.Space.screen))
+    }
+}
+
+/// 曲・アイドル・ユニット・ライブの詳細に置く「読みもの」(その対象の記事)。
+///
+/// List の外 (詳細のタブの中の縦積み) に置く。中身はタグ詳細の記事タブと同じ `ArticleSections`。
+/// 記事はまだ空で始まる (AI の最初の版はタグだけ)。書くのはログインした人だけ。
+struct ArticleReadingSection: View {
+    let title: String
+    let navigate: (DetailDestination) -> Void
+    @State private var model: ArticleModel
+
+    init(targetType: String, targetId: String, title: String, navigate: @escaping (DetailDestination) -> Void) {
+        self.title = title
+        self.navigate = navigate
+        _model = State(initialValue: ArticleModel(target: ArticleTarget(targetType: targetType, targetId: targetId)))
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: DS.Space.gap) {
+            ImasSectionHeader("読みもの", style: .large)
+            ArticleSections(model: model, title: title, navigate: navigate)
+        }
+        .task { await model.load() }
     }
 }

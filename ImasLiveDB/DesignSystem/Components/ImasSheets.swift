@@ -30,12 +30,24 @@ enum ImasSheetToolbarKind {
     case prompt(canRecord: Bool = true, onLater: () -> Void, onRecord: () -> Void)
     /// 後回しにできる決めごと (書き手の ID など)。左 = あとで、右 = 決める (決めている間はくるくる)。
     case decide(canDecide: Bool = true, isDeciding: Bool = false, onLater: () -> Void, onDecide: () -> Void)
+    /// 公開する前に見せる (ブログ)。左 = キャンセル、右 = プレビュー。押しても公開はしない。
+    case preview(canPreview: Bool = true, onCancel: () -> Void, onPreview: () -> Void)
+    /// プレビューを見て公開する。左 = 書き直す (戻る)、右 = 公開する (公開している間はくるくる)。
+    case review(isSubmitting: Bool = false, onBack: () -> Void, onSubmit: () -> Void)
 }
 
 extension View {
     /// シートのツールバー。文言と置き場所は種類が決める。画面で「閉じる」「完了」を書かない。
     func imasSheetToolbar(_ kind: ImasSheetToolbarKind) -> some View {
         toolbar { ImasSheetToolbarContent(kind: kind) }
+    }
+
+    /// 状態で種類が替わる (または消える) シートのツールバー。`if` で `.imasSheetToolbar` を付け分けると
+    /// 中身のビューが作り直される (WebView なら読み込み直して書いたものが消える) ので、こちらを使う。
+    func imasSheetToolbar(_ kind: ImasSheetToolbarKind?) -> some View {
+        toolbar {
+            if let kind { ImasSheetToolbarContent(kind: kind) }
+        }
     }
 }
 
@@ -61,6 +73,8 @@ private struct ImasSheetToolbarContent: ToolbarContent {
         case .read: return nil
         case let .prompt(_, onLater, _): return Spec(title: "あとで", role: .cancel, action: onLater)
         case let .decide(_, _, onLater, _): return Spec(title: "あとで", role: .cancel, action: onLater)
+        case let .preview(_, onCancel, _): return Spec(title: "キャンセル", role: .cancel, action: onCancel)
+        case let .review(_, onBack, _): return Spec(title: "書き直す", role: .back, action: onBack)
         }
     }
 
@@ -81,6 +95,11 @@ private struct ImasSheetToolbarContent: ToolbarContent {
         case let .decide(canDecide, isDeciding, _, onDecide):
             return Spec(title: "決める", role: .confirm, isLoading: isDeciding,
                         isEnabled: canDecide && !isDeciding, action: onDecide)
+        case let .preview(canPreview, _, onPreview):
+            return Spec(title: "プレビュー", role: .confirm, isEnabled: canPreview, action: onPreview)
+        case let .review(isSubmitting, _, onSubmit):
+            return Spec(title: "公開する", role: .confirm, isLoading: isSubmitting,
+                        isEnabled: !isSubmitting, action: onSubmit)
         }
     }
 
@@ -100,7 +119,8 @@ private struct ImasSheetToolbarContent: ToolbarContent {
 /// シートのボタン 1 つ。文字は書かず記号 (× / ✓) だけ。`title` は読み上げに使う。
 /// iOS 26 はロールを付けた OS のガラスの丸 (確定は塗り)、17/18 は記号のボタン。
 private struct ImasSheetButton: View {
-    enum Role { case cancel, confirm, close }
+    /// back は前の段に戻る (プレビューから書く画面へ)。OS に戻るのロールが無いので、どの版も記号のボタン。
+    enum Role { case cancel, confirm, close, back }
     let title: String
     let role: Role
     /// 送信・保存の処理中。記号の代わりに砂時計がわりのくるくるを出す (17/18 のみ)。
@@ -111,7 +131,9 @@ private struct ImasSheetButton: View {
         // ButtonRole の .confirm / .close と label の無い Button(role:action:) は iOS 26 の SDK にしか無い。
         // CI (macos-15) の古い SDK でもビルドできるよう、コンパイラの版で分ける。
         #if compiler(>=6.2)
-        if #available(iOS 26, *) {
+        if role == .back {
+            symbolButton
+        } else if #available(iOS 26, *) {
             Button(role: buttonRole, action: action)
                 .accessibilityLabel(title)
         } else {
@@ -128,18 +150,26 @@ private struct ImasSheetButton: View {
             if isLoading {
                 ProgressView().controlSize(.small)
             } else {
-                Image(systemName: role == .confirm ? "checkmark" : "xmark")
+                Image(systemName: symbol)
                     .font(.imasScaled(17, weight: role == .confirm ? .bold : .semibold))
             }
         }
         .accessibilityLabel(title)
     }
 
+    private var symbol: String {
+        switch role {
+        case .confirm: return "checkmark"
+        case .back: return "chevron.backward"
+        case .cancel, .close: return "xmark"
+        }
+    }
+
     #if compiler(>=6.2)
     @available(iOS 26, *)
     private var buttonRole: ButtonRole {
         switch role {
-        case .cancel: return .cancel
+        case .cancel, .back: return .cancel
         case .confirm: return .confirm
         case .close: return .close
         }

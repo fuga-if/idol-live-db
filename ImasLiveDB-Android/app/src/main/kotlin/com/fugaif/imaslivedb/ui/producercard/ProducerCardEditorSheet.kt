@@ -228,7 +228,7 @@ fun ProducerCardEditorSheet(
     var songs by remember { mutableStateOf(card.profile.songs) }
     var favorites by remember { mutableStateOf<List<ProfileSongInput>>(emptyList()) }
     var showingSongPicker by remember { mutableStateOf(false) }
-    // 担当ブランドの設定の要約 (「メイン 765AS / 担当 シャニマス」)。
+    // 担当ブランドの設定の要約 (「メイン 765AS / 担当 シャイニーカラーズ」)。
     var brandRoleSummary by remember { mutableStateOf("") }
     var showingBrandSettings by remember { mutableStateOf(false) }
     var isSaving by remember { mutableStateOf(false) }

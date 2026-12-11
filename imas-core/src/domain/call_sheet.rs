@@ -50,7 +50,7 @@ pub struct IdolCallPair {
 /// 見出しでまとめた行。
 #[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
 pub struct IdolCallGroup {
-    /// 見出し (ユニット名・「ほかの シャニマス」・ブランドの略称)。
+    /// 見出し (ユニット名・「ほかの シャイニーカラーズ」・ブランドの略称)。
     pub title: String,
     pub pairs: Vec<IdolCallPair>,
 }
@@ -287,7 +287,7 @@ mod tests {
         assert_eq!(ids.len(), unique.len());
         assert!(!ids.iter().any(|id| *id == YUIKA));
         // 本人のブランドの残りは「ほかの」。
-        assert!(groups.iter().any(|g| g.title == "ほかの シャニマス"), "{:?}", groups.iter().map(|g| &g.title).collect::<Vec<_>>());
+        assert!(groups.iter().any(|g| g.title == "ほかの シャイニーカラーズ"), "{:?}", groups.iter().map(|g| &g.title).collect::<Vec<_>>());
     }
 
     #[test]

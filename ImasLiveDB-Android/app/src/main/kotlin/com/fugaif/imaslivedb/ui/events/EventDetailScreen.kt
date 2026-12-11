@@ -286,7 +286,16 @@ fun EventDetailScreen(
                             onAttendanceChange = { scope.launch { reloadAttendance() } }
                         )
                         1 -> castSection(uiState, seed, brand, onIdolClick)
-                        else -> infoSection(uiState, seed, brand, brandId, onFilteredEventsClick, onCostumeClick, eventId, onPollClick)
+                        else -> {
+                            // 読みもの (このライブの記事)。
+                            item(key = "article") {
+                                com.fugaif.imaslivedb.ui.articles.ArticleReadingSection(
+                                    "event", eventId, uiState.eventName,
+                                    modifier = Modifier.padding(top = DS.Space.gap, bottom = DS.Space.section)
+                                )
+                            }
+                            infoSection(uiState, seed, brand, brandId, onFilteredEventsClick, onCostumeClick, eventId, onPollClick)
+                        }
                     }
                 }
             }

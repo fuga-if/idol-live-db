@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -1138,6 +1139,8 @@ fun QuizStageScaffold(
     onClose: () -> Unit,
     scrollKey: Any? = null,
     trailing: @Composable RowScope.() -> Unit = {},
+    /** 画面の下に固定する欄 (曲当ての入力欄など)。キーボードと一緒に上がる。 */
+    bottomBar: @Composable () -> Unit = {},
     content: @Composable ColumnScope.() -> Unit
 ) {
     // iOS と同じく、ステージの間は下のタブバーを隠して会場を全画面で見せる。
@@ -1150,6 +1153,7 @@ fun QuizStageScaffold(
     ImasAlwaysDark {
         Scaffold(
             containerColor = QS.bg,
+            bottomBar = { Box(Modifier.imePadding()) { bottomBar() } },
             topBar = {
                 CenterAlignedTopAppBar(
                     colors = TopAppBarDefaults.centerAlignedTopAppBarColors(

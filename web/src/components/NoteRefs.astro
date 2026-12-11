@@ -1,6 +1,6 @@
 ---
 /**
- * 「このページが出てくるノート」。ノートは利用者がいつでも書くので焼かず、開いたときに
+ * 「このページが出てくるブログ」。ブログは利用者がいつでも書くので焼かず、開いたときに
  * `/notes/refs.json` (Web の Worker、60 秒キャッシュ) から読む。1 本も無ければ何も出さない。
  * 行は書き手の頭文字の判子 + 題 + 書いた人 (EntryCard と同じ形)。
  */
@@ -15,7 +15,7 @@ const { refKey, title } = Astro.props;
 <section class="section note-refs" data-note-refs={refKey} hidden>
   <h2 class="note-refs__title">{title}</h2>
   <div class="note-refs__list"></div>
-  <a class="note-refs__more" href="/notes/"><span class="u-underline-hover">ノートをもっと読む</span><span class="chevron" aria-hidden="true">›</span></a>
+  <a class="note-refs__more" href="/notes/"><span class="u-underline-hover">ブログをもっと読む</span><span class="chevron" aria-hidden="true">›</span></a>
 </section>
 
 <script>
@@ -24,7 +24,7 @@ const { refKey, title } = Astro.props;
 </script>
 
 <style is:global>
-/* 「このタグ (言葉) が出てくるノート」。行は JS が作るので global。
+/* 「このタグ (言葉) が出てくるブログ」。行は JS が作るので global。
    記事の小見出しと同じ墨の太い罫の見出し + 書き手の判子の入口の行。 */
 .note-refs {
   max-inline-size: 38em;

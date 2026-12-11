@@ -48,7 +48,7 @@ impl AppDestination {
             Self::Events => "ライブ",
             Self::Songs => "楽曲",
             Self::Idols => "アイドル",
-            Self::Produce => "プロデュース",
+            Self::Produce => "Pデスク",
             Self::Stats => "調べる",
             Self::Timeline => "年表",
             Self::Polls => "みんなの投票",

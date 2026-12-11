@@ -87,6 +87,22 @@ describe("記事", () => {
     expect(page.head.jsonLd).toMatchObject({ "@type": "BlogPosting", url: "https://site/notes/abc123/" });
   });
 
+  it("同じライブの複数公演のレポは公演ごとに 1 枚ずつ重ね、絵の帯は「ライブ名 DAY1・DAY2」", () => {
+    const d1 = { ...item().show!, title: "DAY1", day: "DAY1", date: "2026-11-28", path: "/shows/show_0/" };
+    const d2 = { ...item().show!, day: "DAY2" };
+    const page = notePage({ note: item({ show: d1, shows: [d1, d2] }), html: "" }, "https://site", NOW);
+    expect(page.main).toContain('<div class="note-showrefs">');
+    expect(page.main).toContain('href="/shows/show_0/"');
+    expect(page.main).toContain('href="/shows/show_1/"');
+    expect(page.main).toContain("2 公演のレポ");
+    expect(page.main.match(/note-showref__label/g)).toHaveLength(1);
+    const list = listPage({ notes: [item({ show: d1, shows: [d1, d2] })], next: null }, { sort: "latest", kind: null, before: null }).main;
+    expect(list).toContain('<span class="note-cover__show">定期公演 DAY1・DAY2</span>');
+    // DAY を持たない札 (古い札) は公演の数で。
+    const old = listPage({ notes: [item({ shows: [{ ...d1, day: undefined }, d2] })], next: null }, { sort: "latest", kind: null, before: null }).main;
+    expect(old).toContain('<span class="note-cover__show">定期公演 2 公演</span>');
+  });
+
   it("公演の無いノートは種類だけを出す。書き手の id が変なら札にしない", () => {
     const page = notePage({ note: item({ kind: "oshi", show: null, author: { name: "", publicId: "../x" } }), html: "" }, "https://site", NOW);
     expect(page.main).toContain('<p class="note-head__kind">推し語り</p>');
@@ -109,7 +125,7 @@ it("CSP は静的ページと同じものに、本文の外の画像だけを足
   expect(out).toBe(
     "default-src 'none'; img-src 'self' https://*.mzstatic.com https://pbs.twimg.com https://i.imgur.com https://imgur.com; style-src 'self'; frame-src https://embed.music.apple.com",
   );
-  expect(csp(null)).toContain("img-src 'self' https://*.mzstatic.com https://pbs.twimg.com");
+  expect(csp(null)).toContain("img-src 'self' https://*.mzstatic.com https://lh3.googleusercontent.com https://pbs.twimg.com");
 });
 
 it("小見出しが 2 つ以上なら目次を作り、見出しに飛び先を振る", () => {
@@ -118,6 +134,13 @@ it("小見出しが 2 つ以上なら目次を作り、見出しに飛び先を�
   const two = withToc("<h2>A</h2><p>x</p><h2>B &amp; C</h2>");
   expect(two.html).toBe('<h2 class="article-page__h" id="h1">A</h2><p>x</p><h2 class="article-page__h" id="h2">B &amp; C</h2>');
   expect(two.toc).toContain('<a href="#h2">B &amp; C</a>');
+});
+
+it("大見出しのある本文は大見出しだけで目次を作り、小見出し (h3) は入れない", () => {
+  const r = withToc('<h2 class="h-large">LOVE</h2><h3>MC</h3><p>x</p><h2 class="h-large">CHILL</h2>');
+  expect(r.html).toBe('<h2 class="article-page__h h-large" id="h1">LOVE</h2><h3>MC</h3><p>x</p><h2 class="article-page__h h-large" id="h2">CHILL</h2>');
+  expect(r.toc).toContain('<a href="#h2">CHILL</a>');
+  expect(r.toc).not.toContain("MC");
 });
 
 it("本文のタグ・言葉へのリンクは、ビルドの行き先表にあるものだけ道を付ける", async () => {
@@ -145,4 +168,66 @@ it("ノートの画像は /notes/img/<id>.<ext> だけを API に回す", async 
   expect(noteImage("/notes/img/abc123def456.svg")).toBeNull();
   expect(noteImage("/notes/img/../x.jpg")).toBeNull();
   expect(noteImage("/notes/img/ABC123def456.png")).toBeNull();
+});
+
+describe("Web のログイン", () => {
+  it("戻す先はノートの中だけ、中継する API の口は決めたものだけ", async () => {
+    const { safeNext, apiAllowed, jwtPayload } = await import("../worker/auth");
+    expect(safeNext("/notes/write/")).toBe("/notes/write/");
+    expect(safeNext("https://evil.example/")).toBe("/notes/");
+    expect(safeNext("//evil.example/")).toBe("/notes/");
+    expect(safeNext("/notes/auth/logout")).toBe("/notes/");
+    expect(apiAllowed("POST", "/notes")).toBe(true);
+    expect(apiAllowed("PUT", "/me/note-drafts/abc")).toBe(true);
+    expect(apiAllowed("GET", "/notes/setlist-songs/show_1")).toBe(true);
+    expect(apiAllowed("POST", "/notes/setlist-songs/show_1")).toBe(false);
+    expect(apiAllowed("DELETE", "/users/me")).toBe(false);
+    expect(apiAllowed("PUT", "/admin/notes/abc")).toBe(false);
+    expect(apiAllowed("POST", "/notes/images")).toBe(true);
+    const tok = `x.${btoa(JSON.stringify({ nonce: "n1" })).replace(/=+$/, "")}.y`;
+    expect(jwtPayload(tok)?.nonce).toBe("n1");
+  });
+
+  it("ログインと @ID の画面は道を持ち、ノートの id と取り違えない", () => {
+    expect(match("/notes/login/")).toEqual({ kind: "login" });
+    expect(match("/notes/welcome/")).toEqual({ kind: "welcome" });
+  });
+});
+
+describe("書く画面", () => {
+  it("道を見分け、ノートの id と取り違えない", async () => {
+    const { match } = await import("../worker/index");
+    expect(match("/notes/write/")).toEqual({ kind: "write" });
+    expect(match("/notes/write")).toBe("slash");
+    expect(match("/notes/write/editor/")).toEqual({ kind: "editor" });
+    expect(match("/notes/write/x/")).toBeNull();
+  });
+});
+
+describe("ログインの目印 (ヘッダの自分)", () => {
+  it("セッションがあって目印が無いときだけ、JS から読める目印を付ける", async () => {
+    const { withSignedInMark } = await import("../worker/index");
+    const req = (cookie: string) => new Request("https://site/notes/", { headers: { Cookie: cookie } });
+    const marked = withSignedInMark(req("__Host-s=abc"), new Response("ok"));
+    const set = marked.headers.get("Set-Cookie") ?? "";
+    expect(set).toContain("__Host-in=1");
+    expect(set).not.toContain("HttpOnly");
+    expect(withSignedInMark(req("__Host-s=abc; __Host-in=1"), new Response("ok")).headers.get("Set-Cookie")).toBeNull();
+    expect(withSignedInMark(req(""), new Response("ok")).headers.get("Set-Cookie")).toBeNull();
+  });
+});
+
+describe("プロフィール画像", () => {
+  it("/notes/avatars/ の決めた形だけを API に回し、書き手の丸は自分のオリジンの道で出す", async () => {
+    const { avatarFile } = await import("../worker/index");
+    const { avatarPath } = await import("../worker/render");
+    expect(avatarFile("/notes/avatars/abcdefgh12345678.jpg")).toBe("abcdefgh12345678.jpg");
+    expect(avatarFile("/notes/avatars/../x.jpg")).toBeNull();
+    expect(avatarFile("/notes/avatars/abc.gif")).toBeNull();
+    expect(avatarPath("https://idollivedb.fugaapp.site/notes/avatars/abcdefgh12345678.webp")).toBe("/notes/avatars/abcdefgh12345678.webp");
+    expect(avatarPath("https://lh3.googleusercontent.com/a/xyz=s96-c")).toBe("https://lh3.googleusercontent.com/a/xyz=s96-c");
+    expect(avatarPath("https://evil.example/a.jpg")).toBeNull();
+    expect(avatarPath("https://lh3.googleusercontent.com/a\"onerror=x")).toBeNull();
+    expect(avatarPath(null)).toBeNull();
+  });
 });

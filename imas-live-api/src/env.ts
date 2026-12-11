@@ -15,11 +15,15 @@ export interface Env {
   APPLE_MUSIC_KEY_ID?: string;
   APPLE_MUSIC_TEAM_ID?: string;
   APPLE_BUNDLE_ID: string;
+  /** Web の Sign in with Apple の Services ID (aud)。無ければ Web からの Apple ログインは通らない。 */
+  APPLE_WEB_SERVICES_ID?: string;
   /** これより古い iOS アプリは開けなくなる (routes/minimum_version.ts)。空・読めない値は下限なし。 */
   MINIMUM_VERSION_IOS?: string;
   /** これより古い Android アプリは開けなくなる。同上。 */
   MINIMUM_VERSION_ANDROID?: string;
   CLOUDKIT_KEY_ID: string;
+  /** Pデスクの材料の取り込み ("on" のときだけ。p_desk.ts)。 */
+  P_DESK_INGEST?: string;
   CLOUDKIT_PRIVATE_KEY: string;
   ADMIN_USER_IDS?: string;
   ALLOWED_ORIGINS?: string;

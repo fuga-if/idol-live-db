@@ -1,5 +1,6 @@
 package com.fugaif.imaslivedb.ui.schedule
 
+import com.fugaif.imaslivedb.ui.settings.MeTopBarButton
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.Box
@@ -113,6 +114,7 @@ fun CalendarScreen(
         topBar = {
             TopAppBar(
                 title = { Text("スケジュール", fontWeight = FontWeight.Bold) },
+                navigationIcon = { MeTopBarButton() },
                 actions = {
                     reportOfferYear?.let { year ->
                         IconButton(onClick = { showYearReport = true }) {
@@ -121,9 +123,6 @@ fun CalendarScreen(
                     }
                     IconButton(onClick = onNavigateToTicketBoard) {
                         Icon(Icons.Filled.ConfirmationNumber, contentDescription = "チケット")
-                    }
-                    IconButton(onClick = onNavigateToSettings) {
-                        Icon(Icons.Filled.Settings, contentDescription = "設定・マイ")
                     }
                 }
             )

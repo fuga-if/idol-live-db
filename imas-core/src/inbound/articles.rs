@@ -22,6 +22,12 @@ pub fn article_initial_ai_notice() -> String {
     articles::article_initial_ai_notice()
 }
 
+/// まだ記事が無いときの見出し。
+#[uniffi::export]
+pub fn article_empty_title(target_type: String) -> String {
+    articles::article_empty_title(&target_type)
+}
+
 /// API へ送る 1 回ぶん。
 #[uniffi::export]
 pub fn article_request(op: ArticleOp) -> ArticleRequest {

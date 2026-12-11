@@ -1,5 +1,6 @@
 package com.fugaif.imaslivedb.ui.events
 
+import com.fugaif.imaslivedb.ui.settings.MeTopBarButton
 import com.fugaif.imaslivedb.ui.designsystem.ReadableWidth
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -124,6 +125,8 @@ fun EventListScreen(
         topBar = {
             TopAppBar(
                 title = { Text("ライブ") },
+                // 左上は自分のアイコン (押すと横メニュー)。
+                navigationIcon = { MeTopBarButton() },
                 actions = {
                     BadgedBox(
                         badge = {

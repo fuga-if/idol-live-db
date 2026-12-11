@@ -37,6 +37,8 @@ final class BulkImageImporter {
                     register(brand.id, brand.id)
                     register(brand.name, brand.id)
                     register(brand.shortName, brand.id)
+                    // 画面に出さない通称 (「デレマス」等) のキーも当てる。規則はコア。
+                    for nickname in brandNicknames(brandId: brand.id) { register(nickname, brand.id) }
                 }
                 return (nameToId, { id, image in
                     try await self.imageService.saveBrandImage(image, for: id)

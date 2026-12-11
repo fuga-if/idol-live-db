@@ -366,6 +366,7 @@ struct EventListView: View {
             // 絞り込みフィールドはナビバーの中 (standardListToolbar の principal)。
             // 大タイトルを出すと 2 行になってしまうので inline 固定。
             .navigationBarTitleDisplayMode(.inline)
+            .imasSideMenuEdge { SideMenuState.shared.open() }
             .toolbar {
                 // 検索は一覧そのものを絞る (虫眼鏡のシートだと結果がそこで完結してしまい、
                 // ブランド絞り込みや期間フィルタと合わせられなかった)。

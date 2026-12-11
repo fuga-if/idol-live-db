@@ -273,6 +273,16 @@ actor AdminModerationService {
         )
     }
 
+    // MARK: - プロフィール画像
+
+    /// ユーザーのプロフィール画像を消す (`DELETE /admin/users/:id/avatar`)。消したら true、元から無ければ false。
+    func removeAvatar(userId: String) async throws -> Bool {
+        struct R: Decodable { let removed: Bool }
+        let encoded = userId.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? userId
+        let r: R = try await APIClient.shared.request("DELETE", path: "/admin/users/\(encoded)/avatar", authorized: true)
+        return r.removed
+    }
+
     // MARK: - 個別 batch revert (本人 or admin)
 
     /// 1 件の編集 batch を巻き戻す (`POST /edits/:batchId/revert`)。

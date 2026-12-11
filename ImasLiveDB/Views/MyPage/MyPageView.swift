@@ -3,7 +3,12 @@ import SwiftUI
 import UniformTypeIdentifiers
 import UserNotifications
 
+/// 「自分」の画面。プロデュースの右上の自分のアイコン (ほかのタブでは歯車) から開くシート。
+/// 上から: 自分 (プロフィール画像・表示名・@ID・自分のブログ) → 担当アイドルと P名刺 → アカウント → 設定類。
 struct MyPageView: View {
+    /// どこまで出すか。横メニューの頭は「自分」、いちばん下は「設定」。
+    enum Scope { case all, me, settings }
+    var scope: Scope = .all
     @Environment(AppDatabase.self) private var database
     @Environment(CloudKitSyncEngine.self) private var syncEngine
     @Environment(\.dismiss) private var dismiss
@@ -65,17 +70,11 @@ struct MyPageView: View {
     @State private var isDeletingAccount = false
     @State private var deleteAccountErrorMessage: String?
     @State private var showHelp = false
-    @State private var showEditName = false
-    @State private var editingName = ""
-    @State private var isSavingName = false
-    @State private var nameErrorMessage: String?
     /// 公演ページの奥付に表示名を載せるか (サーバの設定の写し)。
     @State private var feedbackStore = ContributionFeedbackStore.shared
     @State private var isSavingCredit = false
     @State private var creditErrorMessage: String?
     /// 書き手の @ID の次に変えられる日時 (サーバの ISO 8601。nil = 今変えられる / まだ読んでいない)。
-    @State private var handleChangeableAt: String?
-    @State private var writerHandleEditor: WriterHandleEditor?
 
     // MARK: - バックアップ/引き継ぎコード
     /// 復元時に端末IDも引き継ぐか (上級者向け・既定OFF)。同一端末からの復元でない限りOFFのままにすべき。
@@ -99,6 +98,11 @@ struct MyPageView: View {
     /// 入力された userId でモデレーション画面を開く (sheet 駆動)。
     @State private var moderationTarget: String?
 
+    @Environment(\.openURL) private var openURL
+    @State private var showProfileEdit = false
+    @State private var showVoterAttributes = false
+    @State private var showPlayabilityCheck = false
+
     private var isSyncing: Bool {
         if case .syncing = syncEngine.state { return true }
         return false
@@ -107,8 +111,8 @@ struct MyPageView: View {
     // 型チェック負荷を下げるため List の中身を上下2つに分割。
     @ViewBuilder
     private var upperSections: some View {
-        // この画面は「設定」。参加ライブ/貢献バッジ/編集履歴 等の個人アクティビティは
-        // プロデュースタブ「あなたの活動」と重複するため、ここには置かない。
+        // 参加ライブ/貢献バッジ/編集履歴 等の個人アクティビティ (あなたの記録) は
+        // プロデュースタブに置く (毎日触る入口なので、シートの奥に入れない)。
         accountSection
         if AuthService.shared.adminCapabilities.canModerateUsers {
             adminSection
@@ -134,13 +138,22 @@ struct MyPageView: View {
 
     // 型チェック負荷分散: List + chrome を decoratedList に切り出し、alert/sheet 群は body 側に。
     private var decoratedList: some View {
-        List {
-            upperSections
-            lowerSections
+        // 区画ごとに型を消す。List の中身の型が深すぎると、実機 (スタックが小さい) で型を引くときに
+        // スタックが溢れて落ちる (2026-12-03、自分の画面を足して開いた瞬間に SIGSEGV)。
+        Group {
+            if scope == .me {
+                // 「自分」はアプリのほかの画面 (プロデュース・アイドル詳細) と同じ紙面の部品で組む。
+                AnyView(mePage)
+            } else {
+                List {
+                    if scope != .settings { AnyView(upperSections) }
+                    if scope != .me { AnyView(lowerSections) }
+                }
+                .listStyle(.insetGrouped)
+                .imasForm()
+            }
         }
-        .listStyle(.insetGrouped)
-        .imasForm()
-        .navigationTitle("設定")
+        .navigationTitle(scope == .settings ? "設定" : "自分")
         .imasSheetToolbar(.read(onClose: { dismiss() }))
         .task { await loadAll() }
         .onChange(of: syncEngine.state) {
@@ -195,29 +208,6 @@ struct MyPageView: View {
             .sheet(isPresented: $showHelp) {
                 HelpView()
             }
-            .sheet(item: $writerHandleEditor) { editor in
-                WriterHandleSheet(mode: editor.mode) { _ in
-                    writerHandleEditor = nil
-                    Task { await loadWriterHandle() }
-                }
-            }
-            .alert("表示名を変更", isPresented: $showEditName) {
-                TextField("表示名", text: $editingName)
-                    .textInputAutocapitalization(.never)
-                    .onChange(of: editingName) { _, new in
-                        // 上限と数え方 (コードポイント) はコア。無制限に打てるとサーバ側で弾かれる。
-                        let clamped = InputLimits.clamp(.displayName, new)
-                        if clamped != new { editingName = clamped }
-                    }
-                Button("保存") {
-                    Task { await saveDisplayName() }
-                }
-                .disabled(!InputLimits.isAcceptable(.displayName, editingName) || isSavingName)
-                Button("キャンセル", role: .cancel) {}
-            } message: {
-                Text("コミュニティ投稿で表示される名前です (\(InputLimits.max(.displayName))文字以内)")
-            }
-            .imasErrorAlert("表示名の保存に失敗", message: $nameErrorMessage)
             .alert("ユーザーをモデレーション", isPresented: $showModerationPrompt) {
                 TextField("ユーザー ID", text: $moderationUserIdInput)
                     .textInputAutocapitalization(.never)
@@ -273,6 +263,7 @@ struct MyPageView: View {
             } message: {
                 Text(importErrorMessage ?? importResultMessage ?? "")
             }
+            .sheet(isPresented: $showProfileEdit) { ProfileEditSheet() }
             .imasSavingOverlay(importer.isImporting, label: importer.statusMessage, progress: importer.progress,
                                blocksInteraction: false)
         }
@@ -283,35 +274,36 @@ struct MyPageView: View {
 
     @ViewBuilder
     private var accountSection: some View {
-        if AuthService.shared.isSignedIn {
-            ImasListSection("アカウント") {
-                ImasPass(
-                    leftImprint: "ACCOUNT",
-                    rightImprint: "ログイン中",
-                    title: AuthService.shared.userName ?? "ユーザー",
-                    subtitle: "コミュニティで表示される名前",
-                    onOpen: nil
-                ) {
-                    Button {
-                        AppAnalytics.tap("my_page.edit_name")
-                        editingName = AuthService.shared.userName ?? ""
-                        showEditName = true
-                    } label: {
-                        Image(systemName: "pencil.circle").font(.imasCallout)
+        let auth = AuthService.shared
+        if auth.isSignedIn {
+            // 並び: 頭 (画像・名前・@ID・編集) → 公開の設定 (ほかの人にどう見えるか) → アカウント → 削除 (離して小さく)。
+            // 担当・P名刺・ブログは横メニューにあるので、ここには置かない。
+            ImasListSection {
+                VStack(spacing: DS.Space.gapLoose) {
+                    ProfileAvatarButton(size: 88)
+                    VStack(spacing: DS.Space.gapTight) {
+                        Text(auth.userName ?? "ユーザー").imasText(.cardTitle).lineLimit(2)
+                        if let handle = auth.writerHandle {
+                            Text("@\(handle)").imasText(.rowSubtitle)
+                        }
                     }
-                    .buttonStyle(.borderless)
-                    .accessibilityLabel("表示名を変更")
+                    .multilineTextAlignment(.center)
+                    Button {
+                        AppAnalytics.tap("my_page.edit_profile")
+                        showProfileEdit = true
+                    } label: {
+                        Label("プロフィールを編集", systemImage: "pencil")
+                    }
+                    .buttonStyle(.imas(.secondary, size: .small))
                 }
-                .listRowInsets(EdgeInsets())
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, DS.Space.gapLoose)
                 .listRowBackground(Color.clear)
-
-                writerHandleRow
-                if let email = AuthService.shared.userEmail {
-                    ImasValueRow(key: "メールアドレス", value: email)
-                }
+            }
+            ImasListSection("公開の設定") {
                 ImasToggleRow(
                     title: "公演ページに名前を載せる",
-                    subtitle: "セトリや歌唱者を入れた公演の末尾に、表示名がクレジットとして出ます",
+                    subtitle: "セトリを入れた公演の末尾に出ます",
                     isOn: creditOptInBinding
                 )
                 .disabled(isSavingCredit)
@@ -319,29 +311,51 @@ struct MyPageView: View {
                 NavigationLink {
                     VoterAttributesSettingsView()
                 } label: {
-                    ImasNavRow(title: "投票に添える属性", subtitle: "みんなの投票で、答えた属性をすべての票に添えます",
-                               systemImage: "person.text.rectangle", showsChevron: false, subtitleLineLimit: 2)
+                    // 区画の行は記号なしで頭を揃える (スイッチの行と同じ)。
+                    ImasNavRow(title: "投票に添える属性", subtitle: "答えた属性をすべての票に添えます", showsChevron: false)
+                }
+                if let handle = auth.writerHandle, let url = URL(string: writerHandlePageUrl(handle: handle)) {
+                    Button {
+                        AppAnalytics.tap("my_page.open_writer_page")
+                        openURL(url)
+                    } label: {
+                        ImasNavRow(title: "書き手のページを見る", subtitle: "ほかの人から見えるブログの一覧")
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            ImasListSection("アカウント") {
+                // ログイン方法は uid の頭で分かる (Google は API が "google:" を付ける)。
+                ImasValueRow(key: "ログイン", value: (auth.userId ?? "").hasPrefix("google:") ? "Google" : "Apple")
+                if let email = auth.userEmail {
+                    ImasValueRow(key: "メールアドレス", value: email)
                 }
                 #if DEBUG
-                if let uid = AuthService.shared.userId {
+                if let uid = auth.userId {
                     ImasValueRow(key: "ID", value: uid, monospaced: true)
                 }
                 #endif
-            }
-            ImasListSection {
                 ImasActionRow(title: "ログアウト", kind: .destructive) {
                     AppAnalytics.tap("my_page.logout")
-                    AuthService.shared.signOut()
+                    auth.signOut()
                 }
-                ImasActionRow(title: "アカウントを削除", kind: .destructive) {
+            }
+            ImasListSection {
+                Button {
                     AppAnalytics.tap("my_page.delete_account")
                     showDeleteAccountConfirm = true
+                } label: {
+                    Text("アカウントを削除").imasText(.note, color: DS.stamp)
+                        .frame(maxWidth: .infinity)
                 }
+                .buttonStyle(.plain)
                 .disabled(isDeletingAccount)
+                .listRowBackground(Color.clear)
             }
         } else {
             ImasListSection("アカウント") {
                 VStack(spacing: DS.Space.gap) {
+                    ImasMeAvatar(monogram: nil, size: 60)
                     Text("ログインするとライブ・セトリ・楽曲データの編集や Good ができます")
                         .imasText(.note)
                         .multilineTextAlignment(.center)
@@ -351,34 +365,6 @@ struct MyPageView: View {
                 .frame(maxWidth: .infinity)
             }
         }
-    }
-
-    /// 書き手の @ID。決めていれば「次に変えられる日」を添えて変える画面へ、まだなら決める画面へ。
-    private var writerHandleRow: some View {
-        let handle = AuthService.shared.writerHandle
-        let note = writerHandleChangeNote(
-            changeableAt: handleChangeableAt, nowEpochSeconds: Int64(Date().timeIntervalSince1970))
-        return Button {
-            AppAnalytics.tap("my_page.writer_handle")
-            writerHandleEditor = WriterHandleEditor(
-                mode: handle == nil ? .welcome : .change(changeableAt: handleChangeableAt))
-        } label: {
-            ImasNavRow(
-                title: handle == nil ? "書き手の ID を決める" : "書き手の ID を変える",
-                subtitle: handle == nil ? "ノートの書き手のページの住所になります" : note.text,
-                systemImage: "at",
-                value: handle.map { "@\($0)" },
-                subtitleLineLimit: 2
-            )
-        }
-        .buttonStyle(.plain)
-        .task { await loadWriterHandle() }
-    }
-
-    private func loadWriterHandle() async {
-        guard AuthService.shared.isSignedIn,
-              let mine = try? await WriterHandleService.loadMine() else { return }
-        handleChangeableAt = mine.changeableAt
     }
 
     /// 奥付の掲載の切り替え。サーバが受け付けた値で表示を確定する (失敗したら元のまま)。
@@ -398,6 +384,125 @@ struct MyPageView: View {
                 }
             }
         )
+    }
+
+    // MARK: - 自分 (紙面)
+
+    /// 「自分」の画面。頭は入場証 (画像・名前・@ID)、続いて 公開の設定・アカウント・管理者、いちばん下に小さく削除。
+    /// 担当・P名刺・ブログは横メニューにあるので置かない。
+    private var mePage: some View {
+        let auth = AuthService.shared
+        return ImasPage {
+            if auth.isSignedIn {
+                VStack(spacing: DS.Space.gap) {
+                    ImasPass(
+                        leftImprint: "PRODUCER",
+                        rightImprint: "ログイン中",
+                        // 表示名が空・メールの形なら @ID か「プロデューサー」(コア)。
+                        title: userDisplayNameShown(name: auth.userName, handle: auth.writerHandle),
+                        subtitle: auth.writerHandle.map { "@\($0)" },
+                        onOpen: nil
+                    ) {
+                        ProfileAvatarButton(size: 60)
+                    }
+                    ImasCardList {
+                        Button {
+                            AppAnalytics.tap("my_page.edit_profile")
+                            showProfileEdit = true
+                        } label: {
+                            ImasNavRow(title: "プロフィールを編集", subtitle: "画像・表示名・書き手の ID",
+                                       systemImage: "pencil")
+                        }
+                        .buttonStyle(.imasRow)
+                    }
+                }
+                ImasSection("公開の設定") {
+                    ImasCardList {
+                        ImasToggleRow(title: "公演ページに名前を載せる", subtitle: "セトリを入れた公演の末尾に出ます",
+                                      isOn: creditOptInBinding)
+                            .disabled(isSavingCredit)
+                            .imasErrorAlert("設定を変更できませんでした", message: $creditErrorMessage)
+                        Button {
+                            showVoterAttributes = true
+                        } label: {
+                            ImasNavRow(title: "投票に添える属性", subtitle: "答えた属性をすべての票に添えます")
+                        }
+                        .buttonStyle(.imasRow)
+                        if let handle = auth.writerHandle, let url = URL(string: writerHandlePageUrl(handle: handle)) {
+                            Button {
+                                AppAnalytics.tap("my_page.open_writer_page")
+                                openURL(url)
+                            } label: {
+                                ImasNavRow(title: "書き手のページを見る", subtitle: "ほかの人から見えるブログの一覧")
+                            }
+                            .buttonStyle(.imasRow)
+                        }
+                    }
+                }
+                ImasSection("アカウント") {
+                    ImasCardList {
+                        // ログイン方法は uid の頭で分かる (Google は API が "google:" を付ける)。
+                        ImasValueRow(key: "ログイン", value: (auth.userId ?? "").hasPrefix("google:") ? "Google" : "Apple")
+                        if let email = auth.userEmail {
+                            ImasValueRow(key: "メールアドレス", value: email)
+                        }
+                        DiscordRoleRow()
+                        Button {
+                            AppAnalytics.tap("my_page.logout")
+                            auth.signOut()
+                        } label: {
+                            // 区画の行は記号なしで頭を揃える (ログインの行と同じ)。
+                            ImasNavRow(title: "ログアウト", showsChevron: false)
+                        }
+                        .buttonStyle(.imasRow)
+                    }
+                }
+                if auth.adminCapabilities.canModerateUsers {
+                    ImasSection("管理者") {
+                        ImasCardList {
+                            Button {
+                                AppAnalytics.tap("my_page.admin_moderation")
+                                moderationUserIdInput = ""
+                                showModerationPrompt = true
+                            } label: {
+                                ImasNavRow(title: "ユーザーをモデレーション", systemImage: "person.badge.shield.checkmark")
+                            }
+                            .buttonStyle(.imasRow)
+                            Button {
+                                showPlayabilityCheck = true
+                            } label: {
+                                ImasNavRow(title: "再生可否チェック (Apple Music)", systemImage: "music.note.list")
+                            }
+                            .buttonStyle(.imasRow)
+                        }
+                    }
+                }
+                // 削除はいちばん下に離して小さく、墨の文字で (赤一色にしない)。
+                Button {
+                    AppAnalytics.tap("my_page.delete_account")
+                    showDeleteAccountConfirm = true
+                } label: {
+                    Text("アカウントを削除").imasText(.note).underline()
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, DS.Space.gapLoose)
+                }
+                .buttonStyle(.plain)
+                .disabled(isDeletingAccount)
+            } else {
+                ImasCard {
+                    VStack(spacing: DS.Space.gap) {
+                        ImasMeAvatar(monogram: nil, size: 60)
+                        Text("ログインするとライブ・セトリ・楽曲データの編集や Good ができます")
+                            .imasText(.note)
+                            .multilineTextAlignment(.center)
+                        AppleSignInButton()
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+            }
+        }
+        .navigationDestination(isPresented: $showVoterAttributes) { VoterAttributesSettingsView() }
+        .navigationDestination(isPresented: $showPlayabilityCheck) { PlayabilityCheckView() }
     }
 
     // MARK: - Admin Section (モデレーション)
@@ -908,28 +1013,6 @@ struct MyPageView: View {
     }
 
     @MainActor
-    private func saveDisplayName() async {
-        // サーバ側は JS String.trim() (改行や各種 Unicode 空白も除去) で正規化するため、
-        // クライアントも .whitespacesAndNewlines に揃える。.whitespaces だと末尾改行が残り、
-        // ローカルキャッシュ userName とサーバ保存値が乖離する。
-        let trimmed = editingName.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return }
-        isSavingName = true
-        defer { isSavingName = false }
-        do {
-            try await AuthService.shared.updateDisplayName(trimmed)
-        } catch {
-            // レート制限 (429) は「失敗」というより日次上限なので、表示名専用の文言に差し替える。
-            // グローバルな APIClientError.rateLimited 文言は他エンドポイントと共有なので触らない。
-            if case APIClientError.rateLimited = error {
-                nameErrorMessage = "今日はこれ以上、表示名を変更できません。明日また試してください"
-            } else {
-                nameErrorMessage = error.localizedDescription
-            }
-        }
-    }
-
-    @MainActor
     private func performAccountDeletion() async {
         isDeletingAccount = true
         defer { isDeletingAccount = false }
@@ -1031,12 +1114,6 @@ struct MyPageView: View {
 }
 
 // MARK: - ModerationUserID
-
-/// `.sheet(item:)` 駆動用の userId ラッパ (admin モデレーション画面を開く)。
-private struct WriterHandleEditor: Identifiable {
-    let id = UUID()
-    let mode: WriterHandleSheet.Mode
-}
 
 private struct ModerationUserID: Identifiable {
     let id: String

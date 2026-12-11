@@ -70,7 +70,7 @@ struct SortMakerSession: Codable, Identifiable, Hashable {
     let seed: UInt64
     /// 0 = 全順位。
     let topK: Int
-    /// 設定画面で絞った範囲の説明 (「シャニマス・ソロ曲」)。結果と共有文に出す。
+    /// 設定画面で絞った範囲の説明 (「シャイニーカラーズ・ソロ曲」)。結果と共有文に出す。
     let scopeLabel: String
     /// 答えの列。L / R / T の 1 文字ずつ。
     var answers: String

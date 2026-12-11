@@ -1,0 +1,12 @@
+{
+ "title": "#472 Stillness≒Movement の CD 発売日と尺",
+ "source": "https://joshinweb.jp/dp/4540774191079.html / iTunes lookup 1791032673 (trackTimeMillis 191307)",
+ "fixes": [
+  {
+   "table": "songs",
+   "id": "sidem_stillnessmovement",
+   "fields": {"cd_release_date": "2025-02-19", "duration_sec": 191},
+   "note": "投稿の cd_release_date 2025-02-05 は販売店の商品ページ (LACA-19107/8) の 2025-02-19 と食い違うため出典の値。尺は iTunes の 191.3 秒"
+  }
+ ]
+}

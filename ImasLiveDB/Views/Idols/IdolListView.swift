@@ -249,6 +249,7 @@ struct IdolListView: View {
         .onChange(of: crossTab.target, initial: true) { _, _ in
             if let handed = crossTab.take(for: .idols) { searchText = handed }
         }
+        .imasSideMenuEdge { SideMenuState.shared.open() }
         .toolbar {
             // 検索は一覧そのものを絞る。虫眼鏡のシートは結果がそこで完結してしまい、
             // ブランド絞り込みや並び順と合わせられなかった。

@@ -1,5 +1,8 @@
 package com.fugaif.imaslivedb.ui.articles
 
+import androidx.compose.ui.unit.Dp
+import uniffi.imas_core.articleEmptyTitle
+import com.fugaif.imaslivedb.ui.designsystem.ImasSectionHeader
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -75,7 +78,7 @@ fun rememberArticleModel(targetType: String, targetId: String): ArticleModel {
  * @param title 見出し語 (編集画面の題に出す)。
  */
 @Composable
-fun ArticleSections(model: ArticleModel, title: String) {
+fun ArticleSections(model: ArticleModel, title: String, inset: Dp = DS.Space.screen) {
     val context = LocalContext.current
     val module = remember(context) { AppModule.from(context) }
     val navigator = LocalArticleNavigator.current
@@ -114,15 +117,15 @@ fun ArticleSections(model: ArticleModel, title: String) {
                     // 本文より前に出さない小さな断り (枠の案内にすると本文より目立つ)。
                     ImasNote(
                         articleInitialAiNotice(),
-                        modifier = Modifier.padding(horizontal = DS.Space.screen),
+                        modifier = Modifier.padding(horizontal = inset),
                         icon = Icons.Outlined.Info
                     )
                 }
                 ImasArticleProse(
                     model.blocks,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = DS.Space.screen)
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = inset)
                 ) { kind, id, text -> navigator?.open(kind, id, text) }
-                Column(Modifier.padding(horizontal = DS.Space.screen), verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
+                Column(Modifier.padding(horizontal = inset), verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         ImasButton("記事を編集", onClick = { startEditing() }, role = ImasButtonRole.PLAIN, size = ImasButtonSize.SMALL)
                         ImasButton(
@@ -149,13 +152,13 @@ fun ArticleSections(model: ArticleModel, title: String) {
                 ImasListSection {
                     ImasEmptyState(
                         icon = Icons.AutoMirrored.Outlined.Article,
-                        title = "この言葉の記事はまだありません",
-                        message = "どんな言葉なのか、最初の一文を書いてみませんか。",
+                        title = articleEmptyTitle(model.target.targetType),
+                        message = "最初の一文を書いてみませんか。",
                         actionTitle = "最初に書く",
                         onAction = { startEditing() }
                     )
                 }
-                ImasNote("書くにはユーザー登録が要ります。", Modifier.padding(horizontal = DS.Space.screen))
+                ImasNote("書くにはユーザー登録が要ります。", Modifier.padding(horizontal = inset))
                 LinkSections(model, linkNames) { e, name -> navigator?.open(e.targetType, e.targetId, name) }
             }
         }
@@ -244,5 +247,26 @@ fun ArticleScreen(targetType: String, targetId: String, title: String, onBack: (
                 item { Box(Modifier.padding(bottom = DS.Space.section)) }
             }
         }
+    }
+}
+
+/**
+ * 曲・アイドル・ユニット・ライブの詳細に置く「読みもの」(その対象の記事)。iOS `ArticleReadingSection` の移植。
+ * 中身はタグ詳細の記事タブと同じ [ArticleSections]。記事は空で始まる (AI の最初の版はタグだけ)。
+ *
+ * @param inset 左右の余白。外側の列がもう余白を持っているときは 0。
+ */
+@Composable
+fun ArticleReadingSection(
+    targetType: String,
+    targetId: String,
+    title: String,
+    modifier: Modifier = Modifier,
+    inset: Dp = DS.Space.screen
+) {
+    val model = rememberArticleModel(targetType, targetId)
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
+        Box(Modifier.padding(horizontal = inset)) { ImasSectionHeader("読みもの") }
+        ArticleSections(model, title, inset)
     }
 }

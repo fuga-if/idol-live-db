@@ -191,6 +191,7 @@ export default defineConfig({
         !page.includes("/404") &&
         // ノートの枠 (web の Worker が中身を差し込む土台)。直接は開かない。
         !page.includes("/notes-shell/") &&
+        !page.includes("/notes-write-shell/") &&
         !routes().noindex.has(decodePath(new URL(page).pathname)),
       // `loc` を routes.json の綴りに揃える (Astro は `@` を生で出すため)。
       serialize: (item) => {

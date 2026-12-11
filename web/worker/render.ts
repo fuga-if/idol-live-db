@@ -11,8 +11,11 @@
 //   - いいねと共有は画面の下に浮かせ、読みながら押せる
 
 export type ShowSummary = {
+  id?: string;
   title: string;
   eventName: string | null;
+  /** 公演名の「DAY1」(無ければ null。古い札には無い)。 */
+  day?: string | null;
   date: string | null;
   venue: string | null;
   color: string | null;
@@ -28,11 +31,15 @@ export type NoteItem = {
   preview: string | null;
   charCount: number;
   showId: string | null;
+  /** 付けた公演 (古い順)。同じライブの DAY1・DAY2 などを 1 本に書ける。 */
+  showIds?: string[];
   likeCount: number;
   publishedAt: string;
   updatedAt: string;
-  author: { name: string; publicId: string | null; handle?: string | null };
+  author: { name: string; publicId: string | null; handle?: string | null; avatarUrl?: string | null };
   show?: ShowSummary | null;
+  /** 付けた公演の札 (古い順)。古い API は show だけ。 */
+  shows?: ShowSummary[] | null;
   cover?: Cover | null;
 };
 
@@ -41,7 +48,7 @@ export type Cover = { tiles: CoverTile[]; brand: string | null; themeKey: string
 
 export type NoteList = { notes: NoteItem[]; next: string | null };
 export type RenderedNote = { note: NoteItem; html: string };
-export type Writer = { writer: { publicId: string; handle?: string | null; name: string; followerCount: number; noteCount: number }; notes: NoteItem[] };
+export type Writer = { writer: { publicId: string; handle?: string | null; name: string; avatarUrl?: string | null; followerCount: number; noteCount: number }; notes: NoteItem[] };
 
 export type Head = {
   title: string;
@@ -130,8 +137,44 @@ function initial(name: string): string {
   return esc([...name.trim()][0] ?? "P");
 }
 
+/**
+ * 書き手のプロフィール画像の道。API は https://<サイト>/notes/avatars/<file> で返すので、道だけを使う
+ * (別のドメインで開いても自分のオリジンから読む。CSP の img-src は 'self')。形が違えば null (頭文字に倒す)。
+ */
+export function avatarPath(url: string | null | undefined): string | null {
+  if (!url) return null;
+  // Google でログインした人の写真 (自分で上げていない人の初期表示)。そのホストの https だけ。
+  if (url && /^https:\/\/lh3\.googleusercontent\.com\/[A-Za-z0-9_\-\/=.]{1,500}$/.test(url)) return url;
+  const m = url.match(/^(?:https:\/\/[a-z0-9.-]+)?(\/notes\/avatars\/[a-z0-9]{16}\.(?:jpg|png|webp))$/);
+  return m ? m[1]! : null;
+}
+
+/** 書き手の丸。画像があれば画像、無ければ名前の頭文字。 */
+function avatar(name: string, url: string | null | undefined, size = ""): string {
+  const path = avatarPath(url);
+  const cls = `note-avatar${size ? ` note-avatar--${size}` : ""}${path ? " note-avatar--photo" : ""}`;
+  return `<span class="${cls}" aria-hidden="true">${path ? `<img src="${esc(path)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : initial(name)}</span>`;
+}
+
 function showName(show: ShowSummary): string {
   return [show.eventName, show.title].filter(Boolean).join(" ");
+}
+
+/** 付けた公演 (古い順)。 */
+function attached(n: NoteItem): ShowSummary[] {
+  return n.shows?.length ? n.shows : n.show ? [n.show] : [];
+}
+
+/**
+ * 付けた公演の 1 行の呼び名。1 公演ならその公演、同じライブの公演はライブ名 + 「DAY1・DAY2」
+ * (DAY が揃わなければ「2 公演」。アプリと年の振り返りと同じ言い方。規則の本体は imas-core の shows_group_title)。
+ */
+function showsName(shows: ShowSummary[]): string {
+  if (shows.length <= 1) return shows[0] ? showName(shows[0]) : "";
+  const event = shows[0]!.eventName;
+  if (!event || shows.some((s) => s.eventName !== event)) return shows.map(showName).join(" / ");
+  const days = shows.map((s) => s.day).filter((d): d is string => Boolean(d));
+  return `${event} ${days.length === shows.length && new Set(days).size === days.length ? days.join("・") : `${shows.length} 公演`}`;
 }
 
 /** 「3分前」「2日前」。1 週間を越えたら日付。 */
@@ -170,10 +213,12 @@ function safeImg(u: string | null): string | null {
 function coverArt(n: NoteItem, size: "list" | "hero"): string {
   const c = n.cover;
   const tiles = (c?.tiles ?? []).slice(0, 6);
-  const themeKey = n.show?.themeKey ?? c?.themeKey ?? null;
-  const sd = n.show ? stubDate(n.show.date) : null;
-  const band = n.show
-    ? `<span class="note-cover__band"><span class="penlight" aria-hidden="true"></span>${sd ? `<span class="num">${esc(sd.short)}</span><span class="note-cover__wd">${sd.bottom}</span>` : ""}<span class="note-cover__show">${esc(showName(n.show))}</span></span>`
+  const shows = attached(n);
+  const first = shows[0];
+  const themeKey = first?.themeKey ?? c?.themeKey ?? null;
+  const sd = first ? stubDate(first.date) : null;
+  const band = first
+    ? `<span class="note-cover__band"><span class="penlight" aria-hidden="true"></span>${sd ? `<span class="num">${esc(sd.short)}</span><span class="note-cover__wd">${sd.bottom}</span>` : ""}<span class="note-cover__show">${esc(showsName(shows))}</span></span>`
     : "";
   if (tiles.length === 0) {
     return `<span class="note-cover note-cover--${size} note-cover--type"${themeAttr(themeKey)} aria-hidden="true"><span class="note-cover__word">${esc(KIND_LABEL[n.kind] ?? "ノート")}</span>${band}</span>`;
@@ -200,14 +245,14 @@ function quietMeta(n: NoteItem): string {
 
 /** 記事の終わりのタグ。札にせず、小さな文字の # の並び。 */
 function quietTags(n: NoteItem): string {
-  const words = [KIND_LABEL[n.kind] ?? "ノート", n.cover?.brand, n.show?.title].filter((w): w is string => Boolean(w));
+  const words = [KIND_LABEL[n.kind] ?? "ノート", n.cover?.brand, ...attached(n).map((s) => s.title)].filter((w): w is string => Boolean(w));
   return `<p class="note-hashtags">${words.map((w) => `<span>#${esc(w)}</span>`).join("")}</p>`;
 }
 
 
 /** 書いた人・いつ・いいね (一覧の下段)。 */
 function byline(n: NoteItem, now: Date): string {
-  return `<span class="note-item__by"><span class="note-avatar" aria-hidden="true">${initial(n.author.name)}</span><span class="note-item__author">${esc(n.author.name)}</span><span class="note-item__when">${esc(
+  return `<span class="note-item__by">${avatar(n.author.name, n.author.avatarUrl)}<span class="note-item__author">${esc(n.author.name)}</span><span class="note-item__when">${esc(
     relTime(n.publishedAt, now)
   )}</span>${likes(n.likeCount, "note-likes")}</span>`;
 }
@@ -254,7 +299,7 @@ export function listPage(list: NoteList, q: ListQuery, now = new Date()): Page {
   const more = list.next
     ? `<a class="note-more" href="${esc(listHref({ sort: q.sort, kind: q.kind, before: list.next }))}"><span class="u-underline-hover">もっと見る</span><span class="chevron" aria-hidden="true">›</span></a>`
     : "";
-  const main = `<div class="list-body"><div class="list-head">${crumbs([{ name: "ホーム", path: "/" }, { name: "ノート" }])}<div class="list-head__title"><h1>ノート</h1></div><div class="list-head__filters"><nav class="segmented" aria-label="種類">${kinds}</nav></div><p class="lede note-lede">プロデューサーが書いた参戦レポや推し語り。<span class="note-sorts" role="group" aria-label="並び">${sorts}</span></p></div>
+  const main = `<div class="list-body"><div class="list-head">${crumbs([{ name: "ホーム", path: "/" }, { name: "ノート" }])}<div class="list-head__title note-head"><h1>ノート</h1><a class="note-write-link" href="/notes/write/${q.kind ? `?kind=${esc(q.kind)}` : ""}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg>書く</a></div><div class="list-head__filters"><nav class="segmented" aria-label="種類">${kinds}</nav></div><p class="lede note-lede">プロデューサーが書いた参戦レポや推し語り。<span class="note-sorts" role="group" aria-label="並び">${sorts}</span></p></div>
 ${list.notes.length ? rows(list.notes, now) : EMPTY}${more}</div>`;
   const plain = !q.kind && q.sort === "latest" && !q.before;
   return {
@@ -268,12 +313,15 @@ ${list.notes.length ? rows(list.notes, now) : EMPTY}${more}</div>`;
   };
 }
 
-/** 本文の小見出しに id を振り、目次を作る。2 つ未満なら目次は出さない。 */
+/**
+ * 本文の一番上の段の見出し (`<h2>`、ノートの大見出しは `<h2 class="h-large">`) に id を振り、目次を作る。
+ * 2 つ未満なら目次は出さない。大見出しのある本文の小見出し (`<h3>`) は目次に入れない。
+ */
 export function withToc(html: string): { html: string; toc: string } {
   const heads: string[] = [];
-  const out = html.replace(/<h2>([\s\S]*?)<\/h2>/g, (_, inner: string) => {
+  const out = html.replace(/<h2( class="h-large")?>([\s\S]*?)<\/h2>/g, (_, large: string | undefined, inner: string) => {
     heads.push(inner);
-    return `<h2 class="article-page__h" id="h${heads.length}">${inner}</h2>`;
+    return `<h2 class="article-page__h${large ? " h-large" : ""}" id="h${heads.length}">${inner}</h2>`;
   });
   if (heads.length < 2) return { html: out, toc: "" };
   const items = heads.map((h, i) => `<li><a href="#h${i + 1}">${h}</a></li>`).join("");
@@ -294,26 +342,33 @@ export function resolveRefs(html: string, links: Record<string, string>): string
 
 export function notePage(r: RenderedNote, siteOrigin: string, now = new Date(), links: Record<string, string> = {}): Page {
   const n = r.note;
-  const show = n.show;
-  const sd = show ? stubDate(show.date) : null;
-  const showHref = show ? safePath(show.path) : null;
+  const shows = attached(n);
   const wp = writerPath(n.author.publicId, n.author.handle);
 
-  const author = `<span class="note-avatar note-avatar--md" aria-hidden="true">${initial(n.author.name)}</span><span class="note-byline__text"><span class="note-byline__name">${esc(
+  const author = `${avatar(n.author.name, n.author.avatarUrl, "md")}<span class="note-byline__text"><span class="note-byline__name">${esc(
     n.author.name
   )}</span><span class="note-byline__sub"><time datetime="${esc(isoDate(n.publishedAt))}">${esc(dateLabel(n.publishedAt, now))}</time> · ${readMinutes(n.charCount)}分で読めます</span></span>`;
   const by = wp ? `<a class="note-byline" href="${esc(wp)}">${author}</a>` : `<div class="note-byline">${author}</div>`;
 
   // 公演の記録から書いたノートは、本文の前にその公演への静かな 1 枚 (押すと公演ページ)。
-  const ticket =
-    show && showHref
-      ? `<a class="note-showref" href="${esc(showHref)}"><span class="note-showref__label">この公演のレポ</span><span class="note-showref__title">${esc(
-          showName(show)
-        )}</span><span class="note-showref__meta">${[sd ? `${sd.short} (${sd.bottom})` : "", show.venue ?? "", show.songCount ? `全${show.songCount}曲` : ""]
-          .filter(Boolean)
-          .map(esc)
-          .join(" · ")}</span></a>`
-      : "";
+  // 同じライブの DAY1・DAY2 をまとめたレポは公演ごとに 1 枚ずつ重ね、ラベルは最初の 1 枚にだけ。
+  const tickets = shows.flatMap((show, i) => {
+    const href = safePath(show.path);
+    if (!href) return [];
+    const sd = stubDate(show.date);
+    const label = i === 0 ? `<span class="note-showref__label">${shows.length > 1 ? `${shows.length} 公演のレポ` : "この公演のレポ"}</span>` : "";
+    return [
+      `<a class="note-showref" href="${esc(href)}">${label}<span class="note-showref__title">${esc(showName(show))}</span><span class="note-showref__meta">${[
+        sd ? `${sd.short} (${sd.bottom})` : "",
+        show.venue ?? "",
+        show.songCount ? `全${show.songCount}曲` : "",
+      ]
+        .filter(Boolean)
+        .map(esc)
+        .join(" · ")}</span></a>`,
+    ];
+  });
+  const ticket = tickets.length > 1 ? `<div class="note-showrefs">${tickets.join("")}</div>` : (tickets[0] ?? "");
 
   const { html, toc } = withToc(resolveRefs(r.html, links));
   const url = `${siteOrigin}/notes/${n.id}/`;
@@ -321,7 +376,7 @@ export function notePage(r: RenderedNote, siteOrigin: string, now = new Date(), 
   // 画面の下に浮かぶ いいね / 共有 (note の浮いた帯と同じ)。いいねはアプリから。
   const bar = `<div class="note-bar">${likes(n.likeCount, "note-bar__likes")}<span class="note-bar__hint">いいねはアプリから</span>${shareBtn}</div>`;
   const writer = wp
-    ? `<a class="entry-card note-writer" href="${esc(wp)}"><span class="note-avatar note-avatar--lg" aria-hidden="true">${initial(n.author.name)}</span><span class="entry-card__body"><span class="entry-card__title u-underline-hover">${esc(
+    ? `<a class="entry-card note-writer" href="${esc(wp)}">${avatar(n.author.name, n.author.avatarUrl, "lg")}<span class="entry-card__body"><span class="entry-card__title u-underline-hover">${esc(
         n.author.name
       )}</span><span class="entry-card__preview">このプロデューサーのノートを読む</span></span><span class="chevron" aria-hidden="true">›</span></a>`
     : "";
@@ -345,15 +400,13 @@ export function notePage(r: RenderedNote, siteOrigin: string, now = new Date(), 
       },
     },
     main,
-    theme: theme(show?.themeKey ?? n.cover?.themeKey),
+    theme: theme(shows[0]?.themeKey ?? n.cover?.themeKey),
   };
 }
 
 export function writerPage(w: Writer, now = new Date()): Page {
   const { writer } = w;
-  const main = `<div class="list-body"><div class="list-head">${crumbs([{ name: "ホーム", path: "/" }, { name: "ノート", path: "/notes/" }, { name: writer.name }])}<div class="note-writer-head"><span class="note-avatar note-avatar--xl" aria-hidden="true">${initial(
-    writer.name
-  )}</span><div class="list-head__title"><h1>${esc(writer.name)}</h1>${
+  const main = `<div class="list-body"><div class="list-head">${crumbs([{ name: "ホーム", path: "/" }, { name: "ノート", path: "/notes/" }, { name: writer.name }])}<div class="note-writer-head">${avatar(writer.name, writer.avatarUrl, "xl")}<div class="list-head__title"><h1>${esc(writer.name)}</h1>${
     writer.handle && /^[a-z0-9_]{3,20}$/.test(writer.handle) ? `<p class="note-writer-head__handle">@${writer.handle}</p>` : ""
   }</div><p class="note-writer-head__stats"><span><b class="num num--medium">${writer.noteCount}</b><span class="num__unit">ノート</span></span><span><b class="num num--medium">${
     writer.followerCount
@@ -368,4 +421,43 @@ ${w.notes.length ? rows(w.notes, now) : EMPTY}<a class="note-more" href="/notes/
     },
     main,
   };
+}
+
+const LOGIN_ERRORS: Record<string, string> = {
+  expired: "時間がたったので、もう一度お試しください。",
+  cancelled: "ログインを取りやめました。",
+  mismatch: "ログインを確かめられませんでした。もう一度お試しください。",
+  rejected: "ログインできませんでした。",
+  busy: "混みあっています。少し時間をおいてお試しください。",
+  unavailable: "いまはログインできません。",
+};
+
+/** ログイン。アプリと同じアカウントで入る (同じ @ID・同じノート)。 */
+export function loginPage(next: string, error: string | null, providers: { apple: boolean; google: boolean }): Page {
+  const q = `?next=${encodeURIComponent(next)}`;
+  const buttons = [
+    providers.apple ? `<a class="note-auth__btn" href="/notes/auth/apple/start${esc(q)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.2 1-4 2.5-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.5-1-2.5-4zM14 5.4c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.1-.6 2.8-1.4z"/></svg>Apple でログイン</a>` : "",
+    providers.google ? `<a class="note-auth__btn" href="/notes/auth/google/start${esc(q)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z"/><path d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z"/><path d="M6.4 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.4H3.1a10 10 0 0 0 0 9.2L6.4 14z"/><path d="M12 5.9c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.4L6.4 10c.8-2.3 3-4.1 5.6-4.1z"/></svg>Google でログイン</a>` : "",
+  ].join("");
+  const main = `<section class="note-auth"><h1 class="note-auth__title">ノートを書く</h1><p class="note-auth__lead">アプリと同じアカウントでログインすると、アプリで書いたノートや @ID がそのまま使えます。</p>${
+    error ? `<p class="note-auth__error" role="alert">${esc(LOGIN_ERRORS[error] ?? LOGIN_ERRORS.rejected!)}</p>` : ""
+  }<div class="note-auth__btns">${buttons || `<p class="note-auth__lead">いまは Web からログインできません。</p>`}</div><p class="note-auth__fine">ログインすると<a href="/about/">利用規約</a>に同意したものとみなします。ログインの情報はこのサイトの中だけで使います。</p></section>`;
+  return { head: { title: "ログイン | ノート | アイドルライブDB", description: "", canonical: "/notes/login/", robots: "noindex,follow" }, main };
+}
+
+const HANDLE_ERRORS: Record<string, string> = {
+  format: "英小文字・数字・_ で 3〜20 文字にしてください。",
+  reserved: "この @ID は使えません。",
+  taken: "この @ID はほかの人が使っています。",
+  busy: "少し時間をおいてお試しください。",
+  expired: "ログインし直してください。",
+  unavailable: "いまは決められません。",
+};
+
+/** はじめてのログインのあとに @ID を決める。 */
+export function welcomePage(next: string, error: string | null, handle: string): Page {
+  const main = `<section class="note-auth"><h1 class="note-auth__title">@ID を決める</h1><p class="note-auth__lead">ノートの書き手の名前の下に出る ID です。ページの道にもなります（/notes/@ID/）。あとから 1 回はすぐ変えられ、そのあとは 30 日に 1 回変えられます。</p>${
+    error ? `<p class="note-auth__error" role="alert">${esc(HANDLE_ERRORS[error] ?? HANDLE_ERRORS.unavailable!)}</p>` : ""
+  }<form class="note-auth__form" method="post" action="/notes/auth/handle"><label class="note-auth__field"><span aria-hidden="true">@</span><input name="handle" value="${esc(handle)}" required minlength="3" maxlength="20" pattern="[a-z0-9_]{3,20}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="shiori_p" aria-label="@ID"></label><input type="hidden" name="next" value="${esc(next)}"><button class="note-auth__btn note-auth__btn--ink" type="submit">決める</button></form></section>`;
+  return { head: { title: "@ID を決める | ノート | アイドルライブDB", description: "", canonical: "/notes/welcome/", robots: "noindex,follow" }, main };
 }

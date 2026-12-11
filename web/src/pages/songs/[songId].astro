@@ -1,6 +1,7 @@
 ---
 import DetailLayout from "../../layouts/DetailLayout.astro";
 import Section from "../../components/Section.astro";
+import ArticleBlock from "../../components/ArticleBlock.astro";
 import Artwork from "../../components/Artwork.astro";
 import DetailHead from "../../components/DetailHead.astro";
 import DetailRow from "../../components/DetailRow.astro";
@@ -84,6 +85,11 @@ const song = page<SongPage>(Astro.props.data);
     </DetailHead>
     <StatStrip items={song.statTiles} label="この曲の数" />
   </Fragment>
+
+  {/* 読みもの (この曲の記事)。書かれていなければ出ない。 */}
+
+  {song.article && <ArticleBlock article={song.article} id="song-article" />}
+
 
   <DetailTabs tabs={song.tabs} name="song-tab">
     {/* 情報・歌唱: 基本情報・クレジット・ほかに歌ったアイドル・派生曲・関連する曲。 */}
@@ -246,5 +252,5 @@ const song = page<SongPage>(Astro.props.data);
     </Fragment>
   </DetailTabs>
 
-  {refId && <NoteRefs refKey={`song:${refId}`} title="この曲が出てくるノート" />}
+  {refId && <NoteRefs refKey={`song:${refId}`} title="この曲が出てくるブログ" />}
 </DetailLayout>

@@ -8,6 +8,8 @@
 import { lyricLikesAccountDeletionStatements } from "./lyric_likes";
 import { pollCommentsAccountDeletionStatements } from "./poll_comments";
 import { pollReportsAccountDeletionStatements } from "./poll_reports";
+import { deleteUserAvatar } from "./avatars";
+import { looksLikeEmail } from "../users";
 import { deleteUserImages } from "./note_images";
 import { getAuthUser } from "../auth";
 import { fetchBadges } from "../badges";
@@ -61,6 +63,8 @@ export async function handleUsers(ctx: RouteContext): Promise<Response | null> {
     // 長さは UTF-16 code unit ではなく Unicode code point で数える ([...name])。
     // 絵文字等を 2 文字とカウントして見た目40字未満を弾く誤判定を避ける。
     if ([...name].length > 40) return error("display_name too long (max 40)");
+    // メールアドレスを表示名にしない (公開の場に出るため)。
+    if (looksLikeEmail(name)) return error("display_name must not be an email address");
 
     const [inactive, rl] = await Promise.all([
       requireActiveUser(ctx, user),
@@ -103,6 +107,7 @@ export async function handleUsers(ctx: RouteContext): Promise<Response | null> {
 
     // ノートに上げた画像 (R2) は表の行と一緒に先に消す (batch の中では R2 を触れない)。
     await deleteUserImages(env.DB, env.NOTE_IMAGES, uid);
+    await deleteUserAvatar(ctx, uid);
     await env.DB.batch([
       // ノート: 本人のノートは取り下げ (本文は読めなくなる)、下書き・いいね・あとで読む・フォロー・通報は消す。
       env.DB.prepare("DELETE FROM page_refs WHERE from_kind = 'note' AND from_id IN (SELECT id FROM notes WHERE author_id = ?)").bind(uid),
@@ -122,6 +127,8 @@ export async function handleUsers(ctx: RouteContext): Promise<Response | null> {
         .prepare("DELETE FROM setlist_performer_prediction_votes WHERE user_id = ?")
         .bind(uid),
       env.DB.prepare("DELETE FROM poll_votes WHERE user_id = ?").bind(uid),
+      // Pデスクの既読 (routes/desk.ts)。
+      env.DB.prepare("DELETE FROM desk_reads WHERE user_id = ?").bind(uid),
       env.DB.prepare("DELETE FROM community_playlists WHERE created_by = ?").bind(uid),
       env.DB.prepare("DELETE FROM setlist_song_likes WHERE user_id = ?").bind(uid),
       // 歌詞行の「ここ好き」。人数 (likes_json) を本人抜きで数え直してから消す。

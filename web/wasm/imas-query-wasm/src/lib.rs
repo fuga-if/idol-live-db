@@ -24,6 +24,8 @@ use imas_core::domain::lyric_display::{lyric_line_display, LyricDisplayCall};
 use imas_core::domain::lyric_sync::LyricPartBreak;
 use wasm_bindgen::prelude::*;
 
+pub mod notes;
+
 /// 組み立て済みの Snapshot を握るハンドル。
 ///
 /// 生テーブルの JSON は 10MB あり、パースと索引構築で数百 ms かかる。呼ぶたびに

@@ -17,8 +17,6 @@ struct PollDetailView: View {
     @State private var showLogin = false
     /// 削除ボタンタップ→即実行を防ぐ確認ダイアログの表示状態。
     @State private var showDeleteConfirm = false
-    /// お題の通報シート。
-    @State private var showReport = false
     /// 未ログイン時のログイン誘導シートを初回表示でのみ出すためのガード
     /// (pull-to-refresh のたびに再ポップしないように)。
     @State private var didPromptLogin = false
@@ -84,7 +82,8 @@ struct PollDetailView: View {
             await PollPreviewHarness.autoPick(open: { picker = $0 }, pick: { addCandidate($0) }, close: { picker = nil },
                                               target: vm.poll?.targetType)
             await PollPreviewHarness.autoComments(comments, openList: { showsAllComments = true })
-            await PollPreviewHarness.autoReport(vm, openSheet: { showReport = true })
+            await PollPreviewHarness.autoRate(vm)
+            await PollPreviewHarness.autoShare(open: { showResultShare = true })
             #endif
         }
         .trackScreen("poll_detail")
@@ -94,7 +93,11 @@ struct PollDetailView: View {
         }
         .sheet(isPresented: $showResultShare) {
             if let detail = vm.detail {
-                PollResultShareSheet(poll: detail.poll, entries: detail.entries)
+                PollShareSheet(poll: detail.poll, entries: detail.entries,
+                               entryBrands: detail.entries.compactMap { e in
+                                   candidates[e.entityId]?.brandId.map { PollEntryBrand(entityId: e.entityId, brandId: $0) }
+                               },
+                               brands: brands)
             }
         }
         .sheet(isPresented: $showVoteShare) {
@@ -130,30 +133,22 @@ struct PollDetailView: View {
         .toolbar {
             if let poll {
                 ToolbarItem(placement: .topBarTrailing) {
-                    // 結果の画像 (票が入ってから) と、お題そのもののシェア (開催中は誘い、終了後は結果の知らせ。常に出す)。
-                    Menu {
-                        if vm.detail?.entries.isEmpty == false, !vm.isVotesHidden {
-                            Section {
-                                Button {
-                                    AppAnalytics.tap("poll_detail.share_result_image")
-                                    showResultShare = true
-                                } label: {
-                                    Label("結果を画像でシェア", systemImage: "photo")
-                                }
-                            }
+                    // シェアは 1 つの入口。票が見えるお題は画像 (全体 + ブランド別) を選ぶシート、
+                    // 票が無い・伏せているお題は本文だけを OS の共有シートへ。
+                    if vm.detail?.entries.isEmpty == false, !vm.isVotesHidden {
+                        Button {
+                            AppAnalytics.tap("poll_detail.share")
+                            showResultShare = true
+                        } label: {
+                            Image(systemName: "square.and.arrow.up")
                         }
-                        Section {
-                            SocialShareMenuItems(payload: .pollInvite(poll: poll), analyticsKey: "poll_detail.share_poll")
+                        .accessibilityLabel("シェア")
+                    } else {
+                        ShareLink(item: sharePayloadPlainText(payload: .pollInvite(poll: poll))) {
+                            Image(systemName: "square.and.arrow.up")
                         }
-                    } label: {
-                        Image(systemName: "square.and.arrow.up")
+                        .accessibilityLabel("シェア")
                     }
-                    .accessibilityLabel("シェア")
-                }
-            }
-            if let moderation, moderation.showsReport {
-                ToolbarItem(placement: .topBarTrailing) {
-                    reportButton(moderation)
                 }
             }
             if let poll, canDelete(poll: poll) {
@@ -162,11 +157,8 @@ struct PollDetailView: View {
                 }
             }
         }
-        .sheet(isPresented: $showReport) {
-            PollReportSheet(vm: vm)
-        }
         .imasErrorAlert("できませんでした", message: Binding(
-            get: { showReport ? nil : vm.moderationErrorMessage },
+            get: { vm.moderationErrorMessage },
             set: { vm.moderationErrorMessage = $0 }
         ))
         .pollCommentActions(vm: comments, entity: commentEntity, signedIn: isSignedIn)
@@ -287,6 +279,10 @@ struct PollDetailView: View {
             }
 
             scopeChips(poll: poll)
+
+            if let moderation, moderation.showsRating || moderation.adminTally != nil {
+                ratingRow(moderation)
+            }
         }
     }
 
@@ -771,29 +767,56 @@ struct PollDetailView: View {
         }
     }
 
-    // MARK: - 通報
+    // MARK: - Good / Bad
 
     private var moderation: PollModerationView? { vm.moderation(isAdmin: AuthService.shared.isAdmin) }
 
-    /// 旗の記号。まだなら押すと通報シート (未ログインはログインへ)、通報したら塗った旗で押せない。
-    private func reportButton(_ moderation: PollModerationView) -> some View {
-        let texts = pollReportTexts()
-        return ImasIconButton(systemImage: moderation.canReport ? "flag" : "flag.fill",
-                              label: moderation.canReport ? texts.reportActionLabel : texts.reportedActionLabel,
-                              style: .plain) {
-            AppAnalytics.tap("poll_detail.report")
-            if isSignedIn { showReport = true } else { showLogin = true }
+    /// 見出しの下の Good / Bad (数は出さない)。運営にだけ件数の一行。
+    private func ratingRow(_ moderation: PollModerationView) -> some View {
+        let texts = pollRatingTexts()
+        return HStack(spacing: DS.sp4) {
+            if moderation.showsRating {
+                ratingButton(.good, isOn: moderation.rating == .good, label: texts.goodLabel,
+                             a11y: moderation.rating == .good ? texts.goodSelectedLabel : texts.goodActionLabel)
+                ratingButton(.bad, isOn: moderation.rating == .bad, label: texts.badLabel,
+                             a11y: moderation.rating == .bad ? texts.badSelectedLabel : texts.badActionLabel)
+            }
+            if let tally = moderation.adminTally {
+                Text(tally).imasText(.imprint, color: DS.ink3)
+            }
         }
-        .disabled(!moderation.canReport)
     }
 
-    /// 隠したお題 (立てた本人・運営) と、通報したあとの帯。運営には「戻す」。
+    /// 親指の記号と言葉。付けたら塗る (Good は担当色、Bad は墨)。未ログインはログインへ。
+    private func ratingButton(_ rating: PollRating, isOn: Bool, label: String, a11y: String) -> some View {
+        let symbol = rating == .good ? "hand.thumbsup" : "hand.thumbsdown"
+        return Button {
+            AppAnalytics.tap(rating == .good ? "poll_detail.good" : "poll_detail.bad")
+            guard isSignedIn else { showLogin = true; return }
+            Task { await vm.rate(rating, isAdmin: AuthService.shared.isAdmin) }
+        } label: {
+            // Label は List の中だと記号の列の幅を取って字と離れるので、HStack で組む。
+            HStack(spacing: DS.sp2) {
+                Image(systemName: isOn ? "\(symbol).fill" : symbol)
+                Text(label)
+            }
+            .imasText(.chip, color: isOn ? (rating == .good ? DS.pick : DS.ink) : DS.ink3)
+            .frame(minWidth: DS.Size.touch, minHeight: DS.Size.chip)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.borderless)
+        .disabled(vm.isModerating)
+        .sensoryFeedback(.impact(weight: .light), trigger: isOn)
+        .accessibilityLabel(a11y)
+    }
+
+    /// 隠したお題 (立てた本人・運営) と、Bad を付けたあとの帯。運営には「戻す」。
     private func moderationNotice(_ notice: PollModerationNotice) -> some View {
         ImasNotice(
             kind: notice.kind == .hidden ? .warning : .info,
             title: notice.title,
             message: notice.message,
-            systemImage: notice.kind == .hidden ? "eye.slash" : "flag.fill",
+            systemImage: notice.kind == .hidden ? "eye.slash" : "hand.thumbsdown.fill",
             actionTitle: vm.isModerating ? nil : notice.actionTitle,
             actionSystemImage: "arrow.uturn.backward",
             action: notice.actionTitle == nil ? nil : {
@@ -900,40 +923,4 @@ private extension View {
 
 private extension Array {
     subscript(safe index: Int) -> Element? { indices.contains(index) ? self[index] : nil }
-}
-
-/// お題の通報シート。理由を 1 つ選び、朱の「通報する」(コメントの通報シートと同じ形)。
-struct PollReportSheet: View {
-    let vm: PollDetailViewModel
-    @Environment(\.dismiss) private var dismiss
-    @State private var reason = Self.reasons.first?.wire ?? "other"
-
-    private static let reasons = pollReportReasons()
-    private static let texts = pollReportTexts()
-
-    var body: some View {
-        NavigationStack {
-            ImasFormPage {
-                ImasSectionHeader(title: Self.texts.reportLead, tight: true)
-                ImasCardList {
-                    ForEach(Self.reasons, id: \.wire) { item in
-                        ImasSelectableRow(title: item.label, isSelected: reason == item.wire, isSingle: true) {
-                            reason = item.wire
-                        }
-                    }
-                }
-                ImasButton(title: Self.texts.reportButton, role: .destructive, size: .large, isLoading: vm.isModerating) {
-                    AppAnalytics.tap("poll_report.send")
-                    Task { if await vm.report(reason: reason) { dismiss() } }
-                }
-                ImasNote(Self.texts.reportRule)
-            }
-            .navigationTitle(Self.texts.reportTitle)
-            .navigationBarTitleDisplayMode(.inline)
-            .imasSheetToolbar(.read(onClose: { dismiss() }))
-            .imasErrorAlert("通報できませんでした", message: Binding(get: { vm.moderationErrorMessage }, set: { vm.moderationErrorMessage = $0 }))
-        }
-        .presentationDetents([.medium, .large])
-        .interactiveDismissDisabled(vm.isModerating)
-    }
 }

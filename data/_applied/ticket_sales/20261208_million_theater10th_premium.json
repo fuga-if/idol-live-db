@@ -1,0 +1,11 @@
+{
+ "title": "ミリオン 10th ANNIVERSARY LIVE アソビストアプレミアム会員先行",
+ "author": "claude (daily-data-crawl 2026-12-08)",
+ "ticket_sales": [
+  {"event_id": "ev_アイドルマスター_ミリオンライブ_シアターデイズ_10周年記念ライブ", "kind": "lottery", "name": "アソビストアプレミアム会員先行",
+   "starts_at": "2026-12-07 21:00", "ends_at": "2027-01-04 23:59", "result_at": "2027-01-16 13:00",
+   "url": "https://asobiticket2.asobistore.jp/receptions/8eedb0e4-6dd8-4c12-b2a8-b5eb135aa1dc",
+   "note": "対象席種: SPラウンジ席/バルコニー席/全席指定席/着席指定席。プレミアム12か月会員のみ。1公演2枚まで(複数公演申込可)。入金期間1/16 13:00〜1/20 23:59。デジタルチケットのみ。",
+   "source_url": "https://idolmaster-official.jp/live_event/million_theater10th/ticket/", "sort_order": 1}
+ ]
+}

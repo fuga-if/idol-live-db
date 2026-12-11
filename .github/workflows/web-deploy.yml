@@ -22,6 +22,8 @@ on:
       - "imas-core/**"
       - "imas-text-fold/**"
       - "db/master.sql"
+      # Web の書く画面がアプリと同じ編集面を iframe で読む (web/src/pages/notes-editor.html.ts)。
+      - "ImasLiveDB/Resources/ArticleEditor/note_editor.html"
       - ".github/workflows/web-deploy.yml"
   pull_request:
     # push 側と揃える (Simplifier 指摘 Simpl C-14): db/master.sql だけを直す PR で
@@ -31,6 +33,8 @@ on:
       - "imas-core/**"
       - "imas-text-fold/**"
       - "db/master.sql"
+      # Web の書く画面がアプリと同じ編集面を iframe で読む (web/src/pages/notes-editor.html.ts)。
+      - "ImasLiveDB/Resources/ArticleEditor/note_editor.html"
       - ".github/workflows/web-deploy.yml"
   schedule:
     # 毎日 20:00 UTC = JST 05:00。データが動かない日でも「今日」(todayJst) を進め、
@@ -110,8 +114,6 @@ jobs:
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    env:
-      HAS_CF: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -250,16 +252,58 @@ jobs:
         working-directory: web
         run: npm test
 
+      # deploy ジョブへ渡す。PR では渡さない (deploy しない)。
+      - name: Hand the site to the deploy job
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: web-dist
+          path: web/dist
+          retention-days: 7
+
+  # Cloudflare の資格情報は environment "cloudflare" の secret だけに置く
+  # (リポジトリ直下の secret はブランチを push できる人なら誰でもワークフローから読めるため)。
+  # environment は main / develop に絞ってあるので、ここも PR では走らない。
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request' && needs.build.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: cloudflare
+    permissions:
+      contents: read
+    # Workers へ出す鍵は D1 を読む鍵 (CLOUDFLARE_API_TOKEN) と分けて CLOUDFLARE_DEPLOY_TOKEN に置く。
+    # D1 読み取りの鍵には Workers の編集権限が無く、2026-12-11 に deploy が No access で落ちた。
+    env:
+      HAS_CF: ${{ secrets.CLOUDFLARE_DEPLOY_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: npm ci
+        working-directory: web
+        run: npm ci
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: web-dist
+          path: web/dist
+
       - name: Deploy to Cloudflare
-        if: >-
-          github.event_name != 'pull_request' && env.HAS_CF == 'true'
+        if: env.HAS_CF == 'true'
         working-directory: web
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_DEPLOY_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx wrangler deploy
 
       - name: Skip notice
-        if: >-
-          github.event_name != 'pull_request' && env.HAS_CF != 'true'
-        run: echo "::notice::CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID 未登録のためデプロイをスキップしました (docs/ARCHITECTURE-web.md の secret 設定手順を参照)"
+        if: env.HAS_CF != 'true'
+        run: echo "::notice::environment cloudflare に CLOUDFLARE_DEPLOY_TOKEN / CLOUDFLARE_ACCOUNT_ID が無いのでデプロイをスキップしました (docs/ARCHITECTURE-web.md の secret 設定手順を参照)"

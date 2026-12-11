@@ -1,0 +1,37 @@
+---
+import Section from "./Section.astro";
+import type { WebArticle } from "../lib/schema/WebArticle";
+/** 詳細ページ (曲・アイドル・ユニット・ライブ) の「読みもの」。その対象の記事 (用語辞典) を、
+    記事のページ (ArticleLayout) と同じ組みで詳細のタブの上に置く。記事が無ければ Rust が None にする。
+    リンクは色を付けず墨の点線の下線。書くのはアプリで、Web は読むだけ。 */
+interface Props {
+  article: WebArticle;
+  id: string;
+}
+const { article, id } = Astro.props;
+---
+
+<Section title="読みもの" id={id}>
+  {article.notice && <p class="article-page__notice article-block__notice">{article.notice}</p>}
+  <div class="article-page__body article-block__body">
+    {
+      article.blocks.map((block) =>
+        block.kind === "heading" ? (
+          <h3 class="article-page__h article-block__h">{block.runs.map((r) => r.text).join("")}</h3>
+        ) : block.kind === "paragraph" ? (
+          <p>{block.runs.map((r) => (r.href ? <a class="article__link" href={r.href}>{r.text}</a> : r.text))}</p>
+        ) : (
+          <ul class="article__list">
+            {block.items.map((item) => (
+              <li>{item.map((r) => (r.href ? <a class="article__link" href={r.href}>{r.text}</a> : r.text))}</li>
+            ))}
+          </ul>
+        )
+      )
+    }
+  </div>
+  <p class="article-page__meta">
+    {article.footnote}
+    <a class="u-underline-hover article-block__index" href={article.glossaryLink.path}>{article.glossaryLink.label}</a>
+  </p>
+</Section>

@@ -299,7 +299,7 @@ pub mod json {
     /// ブランドの返し方。**この形が全ツール共通**。
     ///
     /// 以前は詳細系が入れ子 (`{"id","name","short_name"}`)、一覧系が平ら
-    /// (`"brand":"cg"` + `"brand_name":"デレマス"`) で、**同じ `brand` という鍵が
+    /// (`"brand":"cg"` + `"brand_name":"シンデレラ"`) で、**同じ `brand` という鍵が
     /// 片方では文字列・片方ではオブジェクト**だった。読む側が鍵ごとに型で分岐する。
     ///
     /// オブジェクトに寄せたのは、合同ライブの参加ブランド (`joint_brands`) が
@@ -716,7 +716,7 @@ mod tests {
         let snap = bundle_snapshot();
         let brand = json::brand_ref(snap, Some("cg")).expect("cg はある");
         assert_eq!(brand["id"], "cg");
-        assert_eq!(brand["short_name"], "デレマス");
+        assert_eq!(brand["short_name"], "シンデレラ");
         assert!(brand["name"].as_str().unwrap().contains("CINDERELLA"));
         assert!(json::brand_ref(snap, Some("無いブランド")).is_none());
         assert!(json::brand_ref(snap, None).is_none());

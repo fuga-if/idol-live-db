@@ -633,7 +633,7 @@ const SORT_MAKER_SHARE_LIMIT: usize = 10;
 
 /// ソートメーカー結果のシェア文。
 ///
-/// `title` は「好きな曲ソート」等、`scope_label` は対象の説明 (「シャニマス 128曲」)。
+/// `title` は「好きな曲ソート」等、`scope_label` は対象の説明 (「シャイニーカラーズ 128曲」)。
 /// `ranked` は (順位, 名前) を上位から。同順位はそのまま同じ数字で並べる。
 /// 11 位以降は載せない (SNS の文字数で末尾のハッシュタグが切られないように)。
 pub fn sort_maker_share_text(title: &str, scope_label: &str, ranked: &[(u32, String)]) -> String {
@@ -1362,8 +1362,8 @@ mod tests {
     fn sort_maker_share_text_lists_top_ten_with_ties() {
         let ranked: Vec<(u32, String)> =
             (1..=12).map(|i| (if i == 2 { 1 } else { i }, format!("曲{i}"))).collect();
-        let text = sort_maker_share_text("好きな曲ソート", "シャニマス 12曲", &ranked);
-        assert!(text.starts_with("好きな曲ソートの結果（シャニマス 12曲）\n1位 曲1\n1位 曲2\n3位 曲3\n"));
+        let text = sort_maker_share_text("好きな曲ソート", "シャイニーカラーズ 12曲", &ranked);
+        assert!(text.starts_with("好きな曲ソートの結果（シャイニーカラーズ 12曲）\n1位 曲1\n1位 曲2\n3位 曲3\n"));
         assert!(text.contains("10位 曲10\n"));
         assert!(!text.contains("曲11"));
         assert!(text.ends_with(HASHTAG));
@@ -1378,10 +1378,10 @@ mod tests {
             ("A".to_string(), vec![]),
             ("B".to_string(), many),
         ];
-        let text = tier_list_share_text("好きな曲ティアー表", "シャニマス", &tiers);
+        let text = tier_list_share_text("好きな曲ティアー表", "シャイニーカラーズ", &tiers);
         assert_eq!(
             text,
-            format!("好きな曲ティアー表（シャニマス）\nS: 曲A\nB: 曲1、曲2、曲3、曲4、曲5 ほか2件\n{HASHTAG}")
+            format!("好きな曲ティアー表（シャイニーカラーズ）\nS: 曲A\nB: 曲1、曲2、曲3、曲4、曲5 ほか2件\n{HASHTAG}")
         );
     }
 }

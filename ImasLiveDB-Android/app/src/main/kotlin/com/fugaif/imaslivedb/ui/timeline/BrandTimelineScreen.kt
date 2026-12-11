@@ -1,5 +1,6 @@
 package com.fugaif.imaslivedb.ui.timeline
 
+import com.fugaif.imaslivedb.ui.settings.BackOrMeButton
 import android.app.Application
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -180,14 +181,7 @@ fun BrandTimelineScreen(
         topBar = {
             TopAppBar(
                 title = { Text(state.selectedBrand?.let { "${it.shortName}の年表" } ?: "年表") },
-                navigationIcon = {
-                    // サイドバーの根として開いたときは戻る先が無いので出さない。
-                    onBack?.let { back ->
-                        IconButton(onClick = back) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "戻る")
-                        }
-                    }
-                },
+                navigationIcon = { BackOrMeButton(onBack) },
                 actions = {
                     IconButton(onClick = { zoomMenuOpen = true }) {
                         Icon(Icons.Filled.ZoomOutMap, contentDescription = "表示倍率")

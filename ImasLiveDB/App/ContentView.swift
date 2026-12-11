@@ -84,9 +84,21 @@ struct ContentView: View {
         ImasChrome.apply()
     }
 
+    /// 左から出る横メニュー (自分・設定ほか)。
+    @State private var sideMenu = SideMenuState.shared
+
     var body: some View {
         rootTabs
             .background { destinationShortcuts }
+            // 横メニューはどのタブ・サイドバーの上にも出す (アプリのルートに 1 つ)。
+            .overlay {
+                ImasSideMenu(isOpen: $sideMenu.isOpen) { SideMenuView() }
+            }
+            .sheet(item: $sideMenu.destination) { dest in
+                SideMenuDestinationScreen(destination: dest)
+                    .environment(database)
+                    .environment(syncEngine)
+            }
         .tint(themeTint)
         // 再生中バーの引き直し。View ごとに持たせると 5 タブで 5 回引くので、
         // 状態が変わったとき 1 回だけここで回す。
@@ -96,6 +108,8 @@ struct ContentView: View {
             // 一覧やピッカーは Idol の配列しか持たないので、CV 名は辞書から引く。
             // 行ごとに DB を叩くと N+1 になる (300件程度なのでまとめて持つ)。
             await VoiceActorDirectory.shared.load()
+            // Pデスクの未読の数をタブに出すため、開く前に 1 回読む。
+            Task { await PDeskModel.shared.load() }
             ReviewPrompt.registerLaunch()
             // 聞くのは「参加ライブを登録した次に立ち上げたとき」になる。作業の途中や
             // 登録直後に被せず、落ち着いてタブ画面を見ている場面で1度だけ出す。
@@ -186,6 +200,7 @@ struct ContentView: View {
                 ForEach(primaryItems, id: \.destination) { item in
                     DestinationScreen(destination: item.destination)
                         .tabItem { Label(item.label, systemImage: item.destination.systemImage) }
+                        .badge(item.destination == .produce ? PDeskModel.shared.unreadCount : 0)
                         .tag(item.destination)
                 }
             }
@@ -301,19 +316,6 @@ struct ContentView: View {
     }
 }
 
-/// 各タブ最上位の toolbar に置く「設定・マイページ」ボタン (全タブ共通)。
-/// ContentView の sheet を通知で開く。プロデュースタブ限定だった導線を全画面に広げる。
-struct SettingsToolbarButton: View {
-    var body: some View {
-        Button {
-            NotificationCenter.default.post(name: .openSettings, object: nil)
-        } label: {
-            Image(systemName: "gearshape")
-        }
-        .accessibilityLabel("設定・マイ")
-    }
-}
-
 /// 行き先 1 つぶんの画面。タブバーでもサイドバーでも、プロデュースの「そのほか」でも同じものを出す。
 struct DestinationScreen: View {
     let destination: AppDestination
@@ -324,20 +326,22 @@ struct DestinationScreen: View {
         case .events: EventListView().bottomBarsInset()
         case .songs: SongListView().bottomBarsInset()
         case .idols: IdolListView().bottomBarsInset()
-        case .produce: ProduceTabView().bottomBarsInset()
+        case .produce: PDeskView().bottomBarsInset()
         // StatsView は自前の NavigationStack を持つ (プロデュースから push しても同じ)。
-        case .stats: StatsView().bottomBarsInset()
-        case .timeline: NavigationStack { BrandTimelineView() }.bottomBarsInset()
+        case .stats: StatsView(isTabRoot: true).bottomBarsInset()
+        // タブのルートは左上に自分のアイコン・左端から払うと横メニュー (sideMenuRoot)。
+        case .timeline: NavigationStack { BrandTimelineView().sideMenuRoot() }.bottomBarsInset()
         case .polls:
             NavigationStack {
                 PollListView()
+                    .sideMenuRoot()
                     .navigationDestination(for: PollRoute.self) { PollRouteView(route: $0) }
             }
             .bottomBarsInset()
-        case .callGuide: NavigationStack { CallGuideDashboardView() }.bottomBarsInset()
-        case .communityActivity: NavigationStack { RecentEditsView() }.bottomBarsInset()
-        case .tagActivity: NavigationStack { TagActivityView() }.bottomBarsInset()
-        case .games: NavigationStack { GamesHubView() }.bottomBarsInset()
+        case .callGuide: NavigationStack { CallGuideDashboardView().sideMenuRoot() }.bottomBarsInset()
+        case .communityActivity: NavigationStack { RecentEditsView().sideMenuRoot() }.bottomBarsInset()
+        case .tagActivity: NavigationStack { TagActivityView().sideMenuRoot() }.bottomBarsInset()
+        case .games: NavigationStack { GamesHubView().sideMenuRoot() }.bottomBarsInset()
         case .chat: AssistantSheet(initialOrder: "", isTab: true).bottomBarsInset()
         }
     }
@@ -386,5 +390,7 @@ private struct AdaptiveRootTabs: View {
         Tab(item.label, systemImage: item.destination.systemImage, value: item.destination) {
             DestinationScreen(destination: item.destination)
         }
+        // Pデスクの未読の数 (開く前から出す。ContentView が起動時に読む)。
+        .badge(item.destination == .produce ? PDeskModel.shared.unreadCount : 0)
     }
 }

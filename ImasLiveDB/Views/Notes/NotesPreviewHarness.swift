@@ -6,10 +6,12 @@ import SwiftUI
 ///     SIMCTL_CHILD_SCREENSHOT_MODE=1 SIMCTL_CHILD_NOTES_PREVIEW=everyone \
 ///     xcrun simctl launch <udid> com.fugaif.ImasLiveDB
 ///
-/// mode: everyone (みんな・長押しで通報) / own (自分・払うと消す) / report (通報シート)
+/// mode: everyone (みんな・長押しで通報) / own (自分・払うと消す) / report (通報シート) /
+///       write (書く画面。下書きは送らない。歌詞の引用は本物の歌詞 API から読む) /
+///       writeSample (大見出し・寄せ・セトリの 1 曲のカードが入った書く画面)
 struct NotesPreviewHarness: View {
     enum Mode: String {
-        case everyone, own, report
+        case everyone, own, report, write, writeSample
     }
 
     static var envMode: Mode? {
@@ -24,6 +26,9 @@ struct NotesPreviewHarness: View {
             case .everyone: NotesView(initialTab: 0)
             case .own: NotesView(initialTab: 1)
             case .report: NoteReportSheet(noteId: "sample") {}
+            case .write: NoteWritingSheet(request: NoteEditorRequest(kind: "songs", title: "冬に聴きたい 5 曲"))
+            case .writeSample: NoteWritingSheet(request: NoteEditorRequest(kind: "report", title: "シンデレラ初現地レポ",
+                                                                         markdown: Self.sampleMarkdown))
             }
         }
         .onAppear { AuthService.shared.isSignedIn = true }
@@ -31,11 +36,35 @@ struct NotesPreviewHarness: View {
 
     // MARK: - サンプル (NoteService が DEBUG で差し替える)
 
+    static let sampleMarkdown = """
+    先日のシンデレラ15thに参加してきたので、振り返っていきます。
+
+    # LOVE-Party
+
+    ::setlist[sh_シンデレラガールズ_15周年_大型イベント_1]{from=2 to=2}
+
+    開幕直後のユニット曲でいきなり泣いた。
+
+    ::setlist[sh_シンデレラガールズ_15周年_大型イベント_1]{from=3 to=3}
+
+    ::setlist[sh_シンデレラガールズ_15周年_大型イベント_1]{from=4 to=4}
+
+    ## MC
+
+    ::: center
+    「15 年いっしょにいてくれてありがとう」
+    :::
+
+    ::: right
+    — DAY1 の締めの挨拶より
+    :::
+    """
+
     static func item(_ id: String, _ kind: String, _ title: String, _ preview: String, _ name: String,
                      _ handle: String?, _ date: String) -> NoteService.Item {
-        NoteService.Item(id: id, kind: kind, title: title, preview: preview, charCount: 1200, showId: nil,
+        NoteService.Item(id: id, kind: kind, title: title, preview: preview, charCount: 1200, showId: nil, showIds: nil,
                          likeCount: 3, publishedAt: date, updatedAt: nil,
-                         author: .init(name: name, handle: handle), status: "published")
+                         author: .init(name: name, handle: handle, avatarUrl: nil), status: "published")
     }
 
     static let mine: [NoteService.Item] = [

@@ -268,6 +268,17 @@ struct ImasLiveDBApp: App {
                 NotesPreviewHarness(mode: NotesPreviewHarness.envMode ?? .everyone)
                     .environment(appDatabase)
             }
+            // 右上の自分と「自分」の画面の見た目確認用 (DEBUG のみ。サンプルのアカウントで、本番 API に触らない)。
+            .task { MePreviewHarness.applyIfNeeded() }
+            .fullScreenCover(isPresented: .constant(MePreviewHarness.envMode == .crop)) {
+                MePreviewHarness.CropScreen()
+            }
+            .sheet(isPresented: .constant(MePreviewHarness.envMode == .me)) {
+                MyPageView(scope: .me).environment(appDatabase).environment(syncEngine)
+            }
+            .sheet(isPresented: .constant(MePreviewHarness.envMode == .edit)) {
+                ProfileEditSheet()
+            }
             #endif
     }
 }

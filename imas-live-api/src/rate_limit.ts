@@ -78,6 +78,8 @@ const LIMITS = {
   note: 20,
   // note_image: ノートに貼る画像を上げる。1 本に数枚 × 1 日 5 本 + 上げ直し。
   note_image: 60,
+  // avatar: プロフィール画像の差し替え。選び直しを見ても 1 日 20 回あれば足りる。
+  avatar: 20,
   // note_draft: ノートの下書きの自動保存。
   note_draft: 2000,
   // note_action: いいね・あとで読む・フォローの付け外し。
@@ -94,6 +96,8 @@ const LIMITS = {
   handle: 20,
   // poll_report: お題そのものの通報。
   poll_report: 20,
+  // poll_rating: お題の good / bad の付け外し (押し直しで取り消せるので通報より多め)。
+  poll_rating: 120,
 } as const satisfies Record<string, number>;
 
 /** 日次枠の種類。LIMITS に無い名前は型で弾く (知らない名前に黙って既定値を当てない)。 */

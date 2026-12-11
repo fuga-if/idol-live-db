@@ -112,6 +112,7 @@ import com.fugaif.imaslivedb.ui.polls.voter.VoterAttributesSettingsScreen
 import com.fugaif.imaslivedb.ui.theme.AppPreferences
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.ImasTextRole
+import com.fugaif.imaslivedb.ui.theme.imasPress
 import com.fugaif.imaslivedb.ui.theme.ImasType
 import com.fugaif.imaslivedb.ui.theme.MasteryPalette
 import com.fugaif.imaslivedb.ui.theme.MasteryScale
@@ -132,16 +133,25 @@ private const val GITHUB_ISSUE_URL = "https://github.com/fuga-if/imas-live-priva
 @Composable
 fun SettingsScreen(
     onBack: (() -> Unit)? = null,
-    viewModel: SettingsViewModel = viewModel()
+    /** どこまで出すか (横メニューの頭は「自分」、いちばん下は「設定」)。iOS `MyPageView.Scope`。 */
+    scope: SettingsScope = SettingsScope.ALL,
+    /** 担当の入場証を押したとき (アイドル詳細へ)。 */
+    onOpenIdol: ((String) -> Unit)? = null,
+    /** P名刺へ。 */
+    onOpenProducerCard: (() -> Unit)? = null,
+    viewModel: SettingsViewModel = viewModel(),
+    accountViewModel: AccountViewModel = viewModel()
 ) {
     val state by viewModel.uiState.collectAsState()
     val context = LocalContext.current
+    val authState by accountViewModel.authState.collectAsState()
     var infoScreen by remember { mutableStateOf<SettingsInfoScreen?>(null) }
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("設定") },
+                // 「自分」の画面 (iOS MyPageView)。プロデュースの右上の自分のアイコン・ほかのタブの歯車から開く。
+                title = { Text(if (scope == SettingsScope.SETTINGS) "設定" else "自分") },
                 navigationIcon = {
                     // スケジュール・プロデュースから push して開くので、戻る先があれば矢印を出す。
                     // 無いとジェスチャーの「戻る」を知らない人は抜けられない。
@@ -157,27 +167,75 @@ fun SettingsScreen(
             return@Scaffold
         }
 
+        // 「自分」はアプリのほかの画面 (プロデュース・アイドル詳細) と同じ紙面の部品で組む (iOS と同じ)。
+        if (scope == SettingsScope.ME) {
+            MePage(
+                modifier = Modifier.padding(innerPadding),
+                accountViewModel = accountViewModel,
+                onOpenVoterAttributes = { infoScreen = SettingsInfoScreen.VOTER_ATTRIBUTES }
+            )
+            return@Scaffold
+        }
         ImasFormBackdrop(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
             LazyColumn(modifier = Modifier.fillMaxSize()) {
                 // アプリヘッダ (アイコン + バージョン)。最初に目に入る位置で「何のアプリの、
                 // どのビルドか」が分かるようにしておく (不具合報告のときに聞き返さずに済む)。
-                item { AppHeader() }
-
-                // アカウント (投票に必要)
-                item {
-                    ImasListSection("アカウント") {
-                        AccountSection(onOpenVoterAttributes = { infoScreen = SettingsInfoScreen.VOTER_ATTRIBUTES })
+                // 自分 (プロフィール画像・表示名・@ID) と担当・P名刺 (プロデュースタブから移した)。
+                // 「自分」の並び (iOS と同じ): 頭 (画像・名前・@ID・編集) → 公開の設定 → アカウント → 削除 (離して小さく)。
+                // 担当・P名刺は横メニューにあるので、ここには置かない (ALL のときだけ従来どおり出す)。
+                if (scope != SettingsScope.SETTINGS) {
+                    if (authState.isSignedIn) {
+                        item { ProfileSection(accountViewModel) }
+                        item {
+                            ImasListSection("公開の設定") {
+                                AccountSection(AccountPart.PUBLIC, { infoScreen = SettingsInfoScreen.VOTER_ATTRIBUTES }, accountViewModel)
+                            }
+                        }
+                    }
+                    if (scope == SettingsScope.ALL) item { OshiSection(state.pickIdols, onOpenIdol, onOpenProducerCard) }
+                    item {
+                        ImasListSection("アカウント") {
+                            AccountSection(AccountPart.ACCOUNT, { infoScreen = SettingsInfoScreen.VOTER_ATTRIBUTES }, accountViewModel)
+                        }
+                    }
+                    if (authState.isSignedIn) item {
+                        AccountSection(AccountPart.DELETE, { infoScreen = SettingsInfoScreen.VOTER_ATTRIBUTES }, accountViewModel)
                     }
                 }
+
+                if (scope != SettingsScope.ME) item { AppHeader() }
+                if (scope != SettingsScope.ME) settingsItems(
+                    state = state,
+                    viewModel = viewModel,
+                    context = context,
+                    openInfo = { infoScreen = it }
+                )
+            }
+        }
+    }
+    SettingsInfoDialogs(infoScreen, onDismiss = { infoScreen = null }, context = context)
+}
+
+/** 「自分」と「設定」の出し分け。 */
+enum class SettingsScope { ALL, ME, SETTINGS }
+
+private fun androidx.compose.foundation.lazy.LazyListScope.settingsItems(
+    state: SettingsUiState,
+    viewModel: SettingsViewModel,
+    context: android.content.Context,
+    openInfo: (SettingsInfoScreen) -> Unit
+) {
+    run {
+        run {
 
                 // Apple Music (フル再生のサインイン。曲の行の再生ボタンは未サインインだと試聴に落ちるので入口をここにも置く)
                 item { ImasListSection("Apple Music") { AppleMusicSettingsRow() } }
 
                 // Spotify (自分の Spotify アプリの Client ID で連携する)
-                item { ImasListSection("Spotify") { SpotifySettingsRow { infoScreen = SettingsInfoScreen.SPOTIFY } } }
+                item { ImasListSection("Spotify") { SpotifySettingsRow { openInfo(SettingsInfoScreen.SPOTIFY) } } }
 
                 // ChatGPT (利用者の ChatGPT プランで「文で探す」を動かす)
-                item { ImasListSection("ChatGPT") { ChatGptSettingsRow { infoScreen = SettingsInfoScreen.CHATGPT } } }
+                item { ImasListSection("ChatGPT") { ChatGptSettingsRow { openInfo(SettingsInfoScreen.CHATGPT) } } }
 
                 // フィルタ設定
                 item {
@@ -186,7 +244,7 @@ fun SettingsScreen(
                             title = "担当ブランド",
                             icon = Icons.Filled.RadioButtonChecked,
                             showsChevron = false
-                        ) { infoScreen = SettingsInfoScreen.BRAND_ROLES }
+                        ) { openInfo(SettingsInfoScreen.BRAND_ROLES) }
                         DefaultBrandPicker(
                             brands = state.brands,
                             selectedBrandId = state.defaultBrandId,
@@ -294,12 +352,12 @@ fun SettingsScreen(
                 // アプリ情報
                 item {
                     ImasListSection("アプリ情報") {
-                        ImasNavRow(title = "使い方") { infoScreen = SettingsInfoScreen.HELP }
-                        ImasNavRow(title = "お知らせ") { infoScreen = SettingsInfoScreen.INBOX }
-                        ImasNavRow(title = "プライバシーポリシー") { infoScreen = SettingsInfoScreen.PRIVACY }
-                        ImasNavRow(title = "利用規約") { infoScreen = SettingsInfoScreen.TERMS }
-                        ImasNavRow(title = "サポート") { infoScreen = SettingsInfoScreen.SUPPORT }
-                        ImasNavRow(title = "オープンソースライセンス") { infoScreen = SettingsInfoScreen.LICENSES }
+                        ImasNavRow(title = "使い方") { openInfo(SettingsInfoScreen.HELP) }
+                        ImasNavRow(title = "お知らせ") { openInfo(SettingsInfoScreen.INBOX) }
+                        ImasNavRow(title = "プライバシーポリシー") { openInfo(SettingsInfoScreen.PRIVACY) }
+                        ImasNavRow(title = "利用規約") { openInfo(SettingsInfoScreen.TERMS) }
+                        ImasNavRow(title = "サポート") { openInfo(SettingsInfoScreen.SUPPORT) }
+                        ImasNavRow(title = "オープンソースライセンス") { openInfo(SettingsInfoScreen.LICENSES) }
                         ImasNavRow(title = "開発をサポートする") {
                             context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://ko-fi.com/fugaapp")))
                         }
@@ -327,32 +385,34 @@ fun SettingsScreen(
         }
     }
 
+@Composable
+private fun SettingsInfoDialogs(infoScreen: SettingsInfoScreen?, onDismiss: () -> Unit, context: Context) {
     when (infoScreen) {
-        SettingsInfoScreen.HELP -> ImasFullScreenDialog(onDismissRequest = { infoScreen = null }) { HelpScreen(onBack = { infoScreen = null }) }
+        SettingsInfoScreen.HELP -> ImasFullScreenDialog(onDismissRequest = { onDismiss() }) { HelpScreen(onBack = { onDismiss() }) }
 
-        SettingsInfoScreen.INBOX -> ImasFullScreenDialog(onDismissRequest = { infoScreen = null }) { InboxScreen(onBack = { infoScreen = null }) }
+        SettingsInfoScreen.INBOX -> ImasFullScreenDialog(onDismissRequest = { onDismiss() }) { InboxScreen(onBack = { onDismiss() }) }
 
-        SettingsInfoScreen.SPOTIFY -> ImasFullScreenDialog(onDismissRequest = { infoScreen = null }) { SpotifySettingsScreen(onBack = { infoScreen = null }) }
+        SettingsInfoScreen.SPOTIFY -> ImasFullScreenDialog(onDismissRequest = { onDismiss() }) { SpotifySettingsScreen(onBack = { onDismiss() }) }
 
-        SettingsInfoScreen.CHATGPT -> ImasFullScreenDialog(onDismissRequest = { infoScreen = null }) { ChatGptSettingsScreen(onBack = { infoScreen = null }) }
+        SettingsInfoScreen.CHATGPT -> ImasFullScreenDialog(onDismissRequest = { onDismiss() }) { ChatGptSettingsScreen(onBack = { onDismiss() }) }
 
-        SettingsInfoScreen.BRAND_ROLES -> ImasFullScreenDialog(onDismissRequest = { infoScreen = null }) { BrandRoleSettingsScreen(onBack = { infoScreen = null }) }
-        SettingsInfoScreen.VOTER_ATTRIBUTES -> ImasFullScreenDialog(onDismissRequest = { infoScreen = null }) { VoterAttributesSettingsScreen(onBack = { infoScreen = null }) }
+        SettingsInfoScreen.BRAND_ROLES -> ImasFullScreenDialog(onDismissRequest = { onDismiss() }) { BrandRoleSettingsScreen(onBack = { onDismiss() }) }
+        SettingsInfoScreen.VOTER_ATTRIBUTES -> ImasFullScreenDialog(onDismissRequest = { onDismiss() }) { VoterAttributesSettingsScreen(onBack = { onDismiss() }) }
 
-        SettingsInfoScreen.PRIVACY -> ImasFullScreenDialog(onDismissRequest = { infoScreen = null }) { PrivacyPolicyScreen(onBack = { infoScreen = null }) }
+        SettingsInfoScreen.PRIVACY -> ImasFullScreenDialog(onDismissRequest = { onDismiss() }) { PrivacyPolicyScreen(onBack = { onDismiss() }) }
 
-        SettingsInfoScreen.TERMS -> ImasFullScreenDialog(onDismissRequest = { infoScreen = null }) { TermsOfServiceScreen(onBack = { infoScreen = null }) }
+        SettingsInfoScreen.TERMS -> ImasFullScreenDialog(onDismissRequest = { onDismiss() }) { TermsOfServiceScreen(onBack = { onDismiss() }) }
 
-        SettingsInfoScreen.SUPPORT -> ImasFullScreenDialog(onDismissRequest = { infoScreen = null }) {
+        SettingsInfoScreen.SUPPORT -> ImasFullScreenDialog(onDismissRequest = { onDismiss() }) {
             SupportScreen(
-                onBack = { infoScreen = null },
+                onBack = { onDismiss() },
                 onOpenGithubIssue = {
                     context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(GITHUB_ISSUE_URL)))
                 }
             )
         }
 
-        SettingsInfoScreen.LICENSES -> ImasFullScreenDialog(onDismissRequest = { infoScreen = null }) { OssLicensesScreen(onBack = { infoScreen = null }) }
+        SettingsInfoScreen.LICENSES -> ImasFullScreenDialog(onDismissRequest = { onDismiss() }) { OssLicensesScreen(onBack = { onDismiss() }) }
 
         null -> {}
     }
@@ -412,7 +472,7 @@ private fun DataSyncSection() {
  * (iOS `MyPageView.writerHandleRow`)。
  */
 @Composable
-private fun WriterHandleRow(handle: String?) {
+internal fun WriterHandleRow(handle: String?) {
     val context = LocalContext.current
     val service = remember { AppModule.from(context).writerHandleService }
     var changeableAt by remember { mutableStateOf<String?>(null) }
@@ -422,7 +482,7 @@ private fun WriterHandleRow(handle: String?) {
     val note = uniffi.imas_core.writerHandleChangeNote(changeableAt, System.currentTimeMillis() / 1000)
     ImasNavRow(
         title = if (handle == null) "書き手の ID を決める" else "書き手の ID を変える",
-        subtitle = if (handle == null) "ノートの書き手のページの住所になります" else note.text,
+        subtitle = if (handle == null) "ブログの書き手のページの住所になります" else note.text,
         icon = Icons.Filled.AlternateEmail,
         value = handle?.let { "@$it" },
         subtitleLineLimit = 2,
@@ -443,154 +503,175 @@ private fun WriterHandleRow(handle: String?) {
 }
 
 /**
- * 投票 (お題) に必要なログイン状態の表示・切替 + 表示名変更・アカウント削除。
- * iOS `MyPageView.accountSection` (AuthService = Sign in with Apple) の Android 移植。
+ * 「自分」の画面 (iOS `MyPageView.mePage`)。頭は入場証 (画像・名前・@ID) と「プロフィールを編集」、
+ * 続いて 公開の設定・アカウント、いちばん下に小さく削除。担当・P名刺は横メニューにあるので置かない。
  */
 @Composable
-private fun AccountSection(onOpenVoterAttributes: () -> Unit, viewModel: AccountViewModel = viewModel()) {
+private fun MePage(modifier: Modifier, accountViewModel: AccountViewModel, onOpenVoterAttributes: () -> Unit) {
+    val authState by accountViewModel.authState.collectAsState()
+    var editing by remember { mutableStateOf(false) }
+    com.fugaif.imaslivedb.ui.designsystem.ImasPage(modifier = modifier) {
+        if (authState.isSignedIn) {
+            Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
+                com.fugaif.imaslivedb.ui.designsystem.ImasPass(
+                    leftImprint = "PRODUCER",
+                    rightImprint = "ログイン中",
+                    // 表示名が空・メールの形なら @ID か「プロデューサー」(コア)。
+                    title = uniffi.imas_core.userDisplayNameShown(authState.displayName, authState.writerHandle),
+                    subtitle = authState.writerHandle?.let { "@$it" },
+                    trailing = { ProfileAvatarButton(size = 60.dp) }
+                )
+                com.fugaif.imaslivedb.ui.designsystem.ImasCardList {
+                    ImasNavRow(title = "プロフィールを編集", subtitle = "画像・表示名・書き手の ID", icon = Icons.Filled.Edit) {
+                        accountViewModel.startEditingName()
+                        editing = true
+                    }
+                }
+            }
+            com.fugaif.imaslivedb.ui.designsystem.ImasSection("公開の設定") {
+                com.fugaif.imaslivedb.ui.designsystem.ImasCardList {
+                    AccountSection(AccountPart.PUBLIC, onOpenVoterAttributes, accountViewModel)
+                }
+            }
+            com.fugaif.imaslivedb.ui.designsystem.ImasSection("アカウント") {
+                com.fugaif.imaslivedb.ui.designsystem.ImasCardList {
+                    AccountSection(AccountPart.ACCOUNT, onOpenVoterAttributes, accountViewModel)
+                    DiscordRoleRow()
+                }
+            }
+            AccountSection(AccountPart.DELETE, onOpenVoterAttributes, accountViewModel)
+        } else {
+            com.fugaif.imaslivedb.ui.designsystem.ImasCard {
+                AccountSection(AccountPart.ACCOUNT, onOpenVoterAttributes, accountViewModel)
+            }
+        }
+    }
+    if (editing) ProfileEditDialog(accountViewModel) { editing = false }
+}
+
+/** 「自分」の画面のどの区画か (iOS `MyPageView.accountSection` の 3 つの区画)。 */
+internal enum class AccountPart { PUBLIC, ACCOUNT, DELETE }
+
+/**
+ * 「自分」の区画の中身。PUBLIC = 公開の設定 (奥付・投票の属性・書き手のページ)、
+ * ACCOUNT = ログイン方法・ログアウト (未ログインならログインの案内)、DELETE = いちばん下の小さな「アカウントを削除」。
+ */
+@Composable
+private fun AccountSection(part: AccountPart, onOpenVoterAttributes: () -> Unit, viewModel: AccountViewModel = viewModel()) {
     val context = LocalContext.current
     val authState by viewModel.authState.collectAsState()
     val state by viewModel.uiState.collectAsState()
     // サインインは Credential Manager がこの画面の上にアカウント選択を出すので、画面のスコープで行う。
     val scope = rememberCoroutineScope()
     val authService = remember { AppModule.from(context).authService }
+    val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
 
     var showDeleteConfirm by remember { mutableStateOf(false) }
     val feedbackService = remember { AppModule.from(context).contributionFeedbackService }
     var isSavingCredit by remember { mutableStateOf(false) }
     var creditError by remember { mutableStateOf<String?>(null) }
 
-    if (authState.isSignedIn) {
-        ImasRow(
-            title = authState.displayName?.takeIf { it.isNotBlank() } ?: "ログイン済み",
-            titleRole = ImasTextRole.ROW_LABEL,
-            titleLineLimit = Int.MAX_VALUE,
-            trailing = ImasRowTrailing.Custom {
-                androidx.compose.material3.IconButton(onClick = viewModel::startEditingName) {
-                    androidx.compose.material3.Icon(Icons.Filled.Edit, contentDescription = "表示名を変更")
-                }
-            }
-        )
-        WriterHandleRow(handle = authState.writerHandle)
-        // 奥付の掲載。サーバが受け付けた値で表示を確定する (失敗したら元のまま)。
-        ImasToggleRow(
-            title = "公演ページに名前を載せる",
-            subtitle = "セトリや歌唱者を入れた公演の末尾に、表示名がクレジットとして出ます",
-            isOn = authState.creditOptIn,
-            enabled = !isSavingCredit,
-            onCheckedChange = { isOn ->
-                isSavingCredit = true
-                scope.launch {
-                    try {
-                        feedbackService.setCreditOptIn(isOn)
-                    } catch (e: Exception) {
-                        creditError = e.message ?: "設定を変更できませんでした"
-                    } finally {
-                        isSavingCredit = false
+    when {
+        part == AccountPart.PUBLIC && authState.isSignedIn -> {
+            // 奥付の掲載。サーバが受け付けた値で表示を確定する (失敗したら元のまま)。
+            ImasToggleRow(
+                title = "公演ページに名前を載せる",
+                subtitle = "セトリを入れた公演の末尾に出ます",
+                isOn = authState.creditOptIn,
+                enabled = !isSavingCredit,
+                onCheckedChange = { isOn ->
+                    isSavingCredit = true
+                    scope.launch {
+                        try {
+                            feedbackService.setCreditOptIn(isOn)
+                        } catch (e: Exception) {
+                            creditError = e.message ?: "設定を変更できませんでした"
+                        } finally {
+                            isSavingCredit = false
+                        }
                     }
                 }
-            }
-        )
-        ImasErrorAlert(creditError, onDismiss = { creditError = null }, title = "設定を変更できませんでした")
-        ImasNavRow(
-            title = "投票に添える属性",
-            subtitle = "みんなの投票で、答えた属性をすべての票に添えます",
-            icon = Icons.Filled.Badge,
-            showsChevron = false,
-            subtitleLineLimit = 2,
-            onClick = onOpenVoterAttributes
-        )
-        ImasActionRow(title = "ログアウト", kind = ImasActionRowKind.DESTRUCTIVE, onClick = viewModel::signOut)
-        ImasActionRow(
-            title = if (state.isDeleting) "削除中..." else "アカウントを削除",
-            kind = ImasActionRowKind.DESTRUCTIVE,
-            isLoading = state.isDeleting,
-            onClick = { showDeleteConfirm = true }
-        )
-    } else {
-        Column(
-            Modifier.fillMaxWidth().padding(horizontal = DS.Space.rowH, vertical = DS.Space.gapLoose),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(DS.Space.gap)
-        ) {
-            Text(
-                "投票 (お題) にはログインが必要です",
-                style = ImasTextRole.NOTE.style,
-                color = ImasTextRole.NOTE.color,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center
             )
-            ImasButton(
-                title = "Googleでログイン",
-                onClick = { scope.launch { authService.signInWithFeedback(context) } },
-                role = ImasButtonRole.PRIMARY,
-                size = ImasButtonSize.LARGE,
-                fillsWidth = true
+            ImasErrorAlert(creditError, onDismiss = { creditError = null }, title = "設定を変更できませんでした")
+            ImasNavRow(
+                title = "投票に添える属性",
+                subtitle = "答えた属性をすべての票に添えます",
+                showsChevron = false,
+                onClick = onOpenVoterAttributes
+            )
+            authState.writerHandle?.let { handle ->
+                ImasNavRow(title = "書き手のページを見る", subtitle = "ほかの人から見えるブログの一覧") {
+                    runCatching { uriHandler.openUri(uniffi.imas_core.writerHandlePageUrl(handle)) }
+                }
+            }
+        }
+        part == AccountPart.ACCOUNT && authState.isSignedIn -> {
+            // Android のログインは Google だけ。ログアウトは普通の行 (赤くしない)。
+            ImasValueRow(key = "ログイン", value = "Google")
+            ImasNavRow(
+                title = "ログアウト",
+                showsChevron = false,
+                onClick = viewModel::signOut
             )
         }
-    }
-
-    state.editingName?.let { editingName ->
-        AlertDialog(
-            onDismissRequest = viewModel::cancelEditingName,
-            title = { Text("表示名を変更") },
-            text = {
-                Column {
-                    Text(
-                        "コミュニティ投稿で表示される名前です (${inputLimitMax(InputField.DISPLAY_NAME)}文字以内)",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    OutlinedTextField(
-                        value = editingName,
-                        onValueChange = viewModel::setEditingName,
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth().padding(top = DS.Space.gap)
-                    )
-                }
-            },
-            confirmButton = {
-                TextButton(
-                    enabled = inputIsAcceptable(InputField.DISPLAY_NAME, editingName) && !state.isSavingName,
-                    onClick = viewModel::saveName
-                ) { Text("保存") }
-            },
-            dismissButton = {
-                TextButton(onClick = viewModel::cancelEditingName, enabled = !state.isSavingName) { Text("キャンセル") }
+        part == AccountPart.ACCOUNT -> {
+            Column(
+                Modifier.fillMaxWidth().padding(horizontal = DS.Space.rowH, vertical = DS.Space.gapLoose),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(DS.Space.gap)
+            ) {
+                com.fugaif.imaslivedb.ui.designsystem.ImasMeAvatar(monogram = null, size = 60.dp)
+                Text(
+                    "投票 (お題) にはログインが必要です",
+                    style = ImasTextRole.NOTE.style,
+                    color = ImasTextRole.NOTE.color,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                )
+                ImasButton(
+                    title = "Googleでログイン",
+                    onClick = { scope.launch { authService.signInWithFeedback(context) } },
+                    role = ImasButtonRole.PRIMARY,
+                    size = ImasButtonSize.LARGE,
+                    fillsWidth = true
+                )
             }
-        )
-    }
-
-    state.nameError?.let { message ->
-        AlertDialog(
-            onDismissRequest = viewModel::dismissNameError,
-            title = { Text("表示名の保存に失敗") },
-            text = { Text(message) },
-            confirmButton = { TextButton(onClick = viewModel::dismissNameError) { Text("OK") } }
-        )
-    }
-
-    if (showDeleteConfirm) {
-        AlertDialog(
-            onDismissRequest = { showDeleteConfirm = false },
-            title = { Text("アカウントを削除しますか?") },
-            text = { Text("サーバー上のあなたの編集・Good・投票・ユーザー情報がすべて削除され、サインアウトされます。この操作は取り消せません。") },
-            confirmButton = {
-                TextButton(onClick = {
-                    showDeleteConfirm = false
-                    viewModel.deleteAccount()
-                }) { Text("削除する", color = DS.danger) }
-            },
-            dismissButton = { TextButton(onClick = { showDeleteConfirm = false }) { Text("キャンセル") } }
-        )
-    }
-
-    state.deleteError?.let { message ->
-        AlertDialog(
-            onDismissRequest = viewModel::dismissDeleteError,
-            title = { Text("削除に失敗しました") },
-            text = { Text(message) },
-            confirmButton = { TextButton(onClick = viewModel::dismissDeleteError) { Text("OK") } }
-        )
+        }
+        part == AccountPart.DELETE -> {
+            // いちばん下に離して小さく。
+            Text(
+                if (state.isDeleting) "削除中..." else "アカウントを削除",
+                style = ImasTextRole.NOTE.style.copy(textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline),
+                color = ImasTextRole.NOTE.color,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .imasPress(onClick = { if (!state.isDeleting) showDeleteConfirm = true })
+                    .padding(vertical = DS.Space.gapLoose)
+            )
+            if (showDeleteConfirm) {
+                AlertDialog(
+                    onDismissRequest = { showDeleteConfirm = false },
+                    title = { Text("アカウントを削除しますか?") },
+                    text = { Text("サーバー上のあなたの編集・Good・投票・ユーザー情報がすべて削除され、サインアウトされます。この操作は取り消せません。") },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            showDeleteConfirm = false
+                            viewModel.deleteAccount()
+                        }) { Text("削除する", color = DS.danger) }
+                    },
+                    dismissButton = { TextButton(onClick = { showDeleteConfirm = false }) { Text("キャンセル") } }
+                )
+            }
+            state.deleteError?.let { message ->
+                AlertDialog(
+                    onDismissRequest = viewModel::dismissDeleteError,
+                    title = { Text("削除に失敗しました") },
+                    text = { Text(message) },
+                    confirmButton = { TextButton(onClick = viewModel::dismissDeleteError) { Text("OK") } }
+                )
+            }
+        }
+        else -> Unit
     }
 }
 

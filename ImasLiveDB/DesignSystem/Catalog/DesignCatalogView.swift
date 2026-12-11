@@ -102,6 +102,17 @@ struct DesignCatalogPageView: View {
 // MARK: - 見本の色
 
 private enum Sample {
+    /// 切り抜きの見本の絵 (縦長)。
+    static let cropperImage: CGImage? = {
+        let size = CGSize(width: 600, height: 800)
+        return UIGraphicsImageRenderer(size: size).image { ctx in
+            UIColor.systemTeal.setFill()
+            ctx.fill(CGRect(origin: .zero, size: size))
+            UIColor.systemPink.setFill()
+            ctx.cgContext.fillEllipse(in: CGRect(x: 150, y: 250, width: 300, height: 300))
+        }.cgImage
+    }()
+
     /// P名刺の見本の担当。
     static var cardOshi: [ImasProducerCard.Oshi] {
         [.init(id: "a", name: "花海咲季", shortName: "咲", seed: saki, subtitle: "学マス"),
@@ -218,7 +229,7 @@ private struct VenueRowsPage: View {
         .init(id: "cg", label: "シンデレラ", color: Sample.cg),
         .init(id: "ml", label: "ミリオン", color: Sample.ml),
         .init(id: "sidem", label: "SideM", color: "#0fbe94"),
-        .init(id: "sc", label: "シャニ", color: "#8dbbff"),
+        .init(id: "sc", label: "シャイニーカラーズ", color: "#8dbbff"),
         .init(id: "gakuen", label: "学マス", color: Sample.gakuen),
     ]
 
@@ -258,6 +269,39 @@ private struct VenueRowsPage: View {
                     }
                     ImasPass(leftImprint: "ACCOUNT", rightImprint: "ログイン中", title: "fuga",
                              subtitle: "コミュニティで表示される名前", onOpen: {})
+                    ImasPass(leftImprint: "ACCOUNT", rightImprint: "ログイン中", title: "しおりP",
+                             subtitle: "@shiori_p", onOpen: nil) {
+                        ImasMeAvatar(monogram: "し", size: 60)
+                            .overlay(alignment: .bottomTrailing) {
+                                ImasIconBadge(systemImage: "camera.fill").offset(x: 4, y: 4)
+                            }
+                    }
+                }
+            }
+            ImasSection("自分のアイコン", style: .small, footer: "プロデュースの右上 (30) と「自分」の画面の頭 (60)。写真があれば写真、無ければ頭文字の判子 (色は実体色)、サインインしていなければ人の記号。押すと画像を選ぶ・外す。") {
+                HStack(spacing: DS.Space.section) {
+                    ImasMeAvatar(monogram: nil, size: 30)
+                    ImasMeAvatar(monogram: "し", size: 30)
+                    ImasMeAvatar(monogram: "F", size: 30)
+                    ImasMeAvatar(monogram: "し", size: 60)
+                }
+            }
+            ImasSection("横メニュー", style: .small, footer: "ImasSideMenu (左から出る・画面の 8 割・外は暗く伏せる・押すか左へ払うと閉じる)・ImasSideMenuEdge (タブのルートの左端から払う)・ImasSideMenuHeader。紙の面に墨、光やぼかしは無し。中の行は ImasNavRow。") {
+                VStack(alignment: .leading, spacing: 0) {
+                    ImasSideMenuHeader(monogram: "し", title: "しおりP", subtitle: "@shiori_p") {}
+                    ImasNavRow(title: "P名刺", systemImage: "person.text.rectangle", showsChevron: false)
+                    ImasNavRow(title: "名刺入れ", systemImage: "tray.full", showsChevron: false)
+                    ImasRowDivider()
+                    ImasNavRow(title: "設定", systemImage: "gearshape", showsChevron: false)
+                }
+                .frame(width: 300)
+                .background(DS.bg)
+                .overlay(alignment: .trailing) { DS.line.frame(width: 1) }
+            }
+            ImasSection("画像の切り抜き", style: .small, footer: "ImasAvatarCropper。丸の外は伏せる。指で動かし、2 本の指で大きさを変える。動かせる範囲 (丸に空きを作らない) と切り抜く四角はコア。決めると 512px 四方の JPEG にして上げる。") {
+                if let sample = Sample.cropperImage {
+                    ImasAvatarCropper(image: sample, hint: "動かして丸の中に収めてください。", onCancel: {}, onDone: { _ in })
+                        .frame(height: 420)
                 }
             }
             ImasSection("P名刺", style: .small, footer: "名刺は 91:55 の横長の紙 1 枚 (紙に刷る画像と同じ組み)。表は名前・P歴・名刺の写真・担当 (写真か判子をブランドごとにまとめて 5 人まで、並べきれない担当は下に名前で。ブランドの略称は「刷る」を選んだ名刺だけ)・ハンドル 1 つ。押すと裏返って QR・参加公演数・回収曲数・日付。デザインは 8 つ (入場証・チケット・かしこまった名刺・縦書き・ポップ・墨一色・夜公演・担当を大きく) と自作の画像。刷る色は先頭の担当・載せた担当の誰か・墨から選ぶ。担当を大きく は左半分に担当の画像を大きく (無い担当は大きな判子)。紙はダークでも明るいチケットの紙。収まらない詳細 (ひとこと・担当・リンク・受け取った名刺の記録) は名刺の下に並べる。") {
@@ -563,7 +607,7 @@ private struct ChipsPage: View {
                 ImasChipFlow {
                     ImasFilterChip(text: "すべて", isSelected: brand == "all") { brand = "all" }
                     ImasFilterChip(text: "765AS", isSelected: brand == "765as", brand: Sample.as765) { brand = "765as" }
-                    ImasFilterChip(text: "デレマス", isSelected: brand == "cg", brand: Sample.cg) { brand = "cg" }
+                    ImasFilterChip(text: "シンデレラ", isSelected: brand == "cg", brand: Sample.cg) { brand = "cg" }
                     ImasFilterChip(text: "ミリオン", isSelected: brand == "ml", brand: Sample.ml) { brand = "ml" }
                     ImasFilterChip(text: "学マス", isSelected: brand == "gakuen", brand: Sample.gakuen) { brand = "gakuen" }
                 }
@@ -625,7 +669,7 @@ private struct ChipsPage: View {
             }
             ImasSection("1 段で横スクロール (続きは端を透かす: fades)", style: .small) {
                 ImasChipRow(fades: true) {
-                    ForEach(["すべて", "765AS", "シンデレラ", "ミリオン", "SideM", "シャニ", "学マス", "ALSTREAM", "シャッフル"], id: \.self) { text in
+                    ForEach(["すべて", "765AS", "シンデレラ", "ミリオン", "SideM", "シャイニーカラーズ", "学マス", "ALSTREAM", "シャッフル"], id: \.self) { text in
                         ImasFilterChip(text: text, isSelected: text == "すべて") {}
                     }
                 }
@@ -709,6 +753,17 @@ private struct EntityRowsPage: View {
                                   title: "天海春香のプロフィールが直された", subtitle: "よ〜だ · 昨日",
                                   badges: [.init(text: "変更", kind: .neutral)])
                         .environment(\.imasRowPosition, .following)
+                }
+            }
+            ImasSection("Pデスク", style: .small, footer: "ImasDeskDayHeader (日ごとの見出し)・ImasDeskRow (頭 40・種類の行の短い棒に色・題・詳細)・ImasNewsPlate (公式ニュースの札)。色は棒と頭の記号だけ、地は敷かない。") {
+                ImasDeskDayHeader(title: "今日", sub: "12/5")
+                ImasCardList {
+                    ImasDeskRow(kicker: "公式ニュース · SideM · 2時間前", accentHex: Sample.kotoha, title: "ライブのグッズ情報を公開",
+                                detail: "公式サイトで開く", action: {}) { ImasNewsPlate() }
+                    ImasDeskRow(kicker: "アプリの更新 · セトリ", accentHex: Sample.kotoha, title: "セトリが入りました",
+                                detail: "SideM の公演 DAY2 · 24 曲", showsDivider: true, action: {}) {
+                        ImasIconTile(systemImage: "list.number", size: .s36, seed: Sample.kotoha)
+                    }
                 }
             }
         }
@@ -1846,8 +1901,6 @@ private struct IdolProfilePartsPage: View {
     }
 }
 
-#endif
-
 /// 部品カタログの「コメントを書く欄」(断られた語に下線が引かれた状態)。
 private struct CatalogCommentField: View {
     @State private var text = "秋はこれ一択。ほかの曲はにわか向け"
@@ -1862,3 +1915,5 @@ private struct CatalogCommentField: View {
                          autofocus: false)
     }
 }
+
+#endif

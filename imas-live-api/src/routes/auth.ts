@@ -13,6 +13,7 @@ import {
 } from "../auth";
 import { checkRateLimit } from "../rate_limit";
 import { upsertUser, isAllowlistedAdmin } from "../users";
+import { AVATAR_COLUMNS, avatarUrl, type AvatarCols } from "./avatars";
 import type { RouteContext } from "./context";
 import { clientIp } from "./guards";
 
@@ -57,7 +58,10 @@ export async function handleAuth(ctx: RouteContext): Promise<Response | null> {
       verified = await verifyGoogleToken(googleIdToken, env.GOOGLE_WEB_CLIENT_ID);
       if (!verified) return error("invalid googleIdToken", 401);
     } else if (identityToken) {
-      verified = await verifyAppleToken(identityToken, env.APPLE_BUNDLE_ID);
+      // Web のログイン (Sign in with Apple の Services ID) も同じ口。Apple の sub はチームで共通なので
+      // アプリと Web で同じ uid になる。
+      verified = (await verifyAppleToken(identityToken, env.APPLE_BUNDLE_ID))
+        ?? (env.APPLE_WEB_SERVICES_ID ? await verifyAppleToken(identityToken, env.APPLE_WEB_SERVICES_ID) : null);
       if (!verified) return error("invalid identityToken", 401);
     } else {
       return error("identityToken or googleIdToken required");
@@ -71,9 +75,9 @@ export async function handleAuth(ctx: RouteContext): Promise<Response | null> {
     // 自前で表示名を復元できない。upsert 後の正準 display_name を返し、クライアントが
     // userName を即復元できるようにする (これが無いと再ログイン直後に表示名が空になる)。
     // admin の判定も、この行の is_admin と env の許可リストで済ませる (同じ行を読み直さない)。
-    const dbRow = await env.DB.prepare("SELECT display_name, is_admin, handle FROM users WHERE id = ?")
+    const dbRow = await env.DB.prepare(`SELECT display_name, is_admin, handle, ${AVATAR_COLUMNS} FROM users WHERE id = ?`)
       .bind(verified.uid)
-      .first<{ display_name: string; is_admin: number; handle: string | null }>();
+      .first<{ display_name: string; is_admin: number; handle: string | null } & AvatarCols>();
     const isAdmin = isAllowlistedAdmin(env, verified.uid) || !!dbRow?.is_admin;
     return json({
       sessionToken,
@@ -83,6 +87,8 @@ export async function handleAuth(ctx: RouteContext): Promise<Response | null> {
       displayName: dbRow?.display_name ?? null,
       // 書き手の @ID。null ならアプリはログイン直後のチュートリアルで決めてもらう。
       handle: dbRow?.handle ?? null,
+      // 自分で上げたプロフィール画像 (無ければ null)。/auth/me と同じ形。
+      avatarUrl: avatarUrl(dbRow),
       expiresIn: SESSION_JWT_TTL_SECONDS,
     });
   }
@@ -133,7 +139,7 @@ export async function handleAuth(ctx: RouteContext): Promise<Response | null> {
     //   editCount     = users.contribution_count (編集 batch 件数。finalize で +1)
     //   goodsReceived = 自分の編集が累計で受け取った Good 数 (edit_good を editor で都度 COUNT)
     const row = await env.DB.prepare(
-      `SELECT u.id, u.display_name, u.handle, u.avatar_url, u.is_admin, u.is_banned, u.contribution_count, u.created_at,
+      `SELECT u.id, u.display_name, u.handle, u.avatar_file, u.avatar_url, u.avatar_google_hidden, u.is_admin, u.is_banned, u.contribution_count, u.created_at,
               COALESCE(u.credit_opt_in, 0) AS credit_opt_in,
               COALESCE((SELECT COUNT(*) FROM edit_good g
                         JOIN edit_batch eb ON eb.id = g.batch_id
@@ -145,7 +151,9 @@ export async function handleAuth(ctx: RouteContext): Promise<Response | null> {
         id: string;
         display_name: string;
         handle: string | null;
+        avatar_file: string | null;
         avatar_url: string | null;
+        avatar_google_hidden: number | null;
         is_admin: number;
         is_banned: number;
         contribution_count: number;
@@ -164,7 +172,8 @@ export async function handleAuth(ctx: RouteContext): Promise<Response | null> {
       uid: user.uid,
       displayName: row?.display_name ?? null,
       handle: row?.handle ?? null,
-      avatarUrl: row?.avatar_url ?? null,
+      // 本人が上げたプロフィール画像の URL (無ければ null = 頭文字で出す)。routes/avatars.ts。
+      avatarUrl: avatarUrl(row),
       isAdmin,
       isBanned: !!row?.is_banned,
       editCount,

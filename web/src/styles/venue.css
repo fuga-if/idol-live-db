@@ -480,7 +480,7 @@ a.board__cell:hover {
   white-space: nowrap;
   overflow: hidden;
 }
-/* 和文の略称 (デレマス・シャニマス) は細い書体に落ちないので字数で詰める。 */
+/* 和文の字 (学マス等) は細い書体に落ちないので字数で詰める。 */
 .stamp[data-len="4"] {
   font-size: 0.625rem;
   font-family: var(--font-body);

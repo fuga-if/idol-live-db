@@ -19,6 +19,10 @@ export type CardSetlistRow = {
   themeKey?: string;
   artworkUrl?: string | null;
   path: string;
+  /** 名義か歌った人の 1 行 (ブログの曲のカードの 2 行目。古い札には無い)。 */
+  sub?: string;
+  /** Apple Music の曲 id (ブログのセトリの 1 曲の試聴。古い札には無い)。 */
+  appleMusicId?: string | null;
 };
 export type Card = {
   kind: string;
@@ -33,6 +37,8 @@ export type Card = {
   singer?: string | null;
   appleMusicId?: string | null;
   eventName?: string;
+  /** 公演の「DAY1」(無ければ null)。 */
+  day?: string | null;
   date?: string;
   venue?: string | null;
   setlist?: CardSetlistRow[];
@@ -68,6 +74,18 @@ function artwork(title: string, url: string | null | undefined): string {
 }
 
 const CHEVRON = `<span class="chevron" aria-hidden="true">›</span>`;
+
+const PLAY_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>`;
+
+/** Apple Music の曲 id (数字だけ通す。埋め込みプレイヤーの URL に入る)。 */
+function amId(id: string | null | undefined): string | null {
+  return id && /^\d{1,20}$/.test(id) ? id : null;
+}
+
+/** 試聴のボタン (押すと Web の note-player.ts が同じ札の data-am-player に Apple Music の埋め込みを開く)。 */
+function playButton(am: string, extraClass = ""): string {
+  return `<button type="button" class="note-song__play${extraClass}" data-am-embed="https://embed.music.apple.com/jp/song/${am}" aria-expanded="false">${PLAY_ICON}<span>試聴</span></button>`;
+}
 
 const KIND_LABEL: Record<string, string> = { song: "曲", idol: "アイドル", unit: "ユニット", event: "ライブ", show: "公演" };
 
@@ -130,14 +148,14 @@ function chipCard(card: Card): string {
  */
 function songWidget(card: Card): string {
   const href = safeHref(card.path);
-  const am = card.appleMusicId && /^\d{1,20}$/.test(card.appleMusicId) ? card.appleMusicId : null;
+  const am = amId(card.appleMusicId);
   const sub = [KIND_LABEL.song, card.brand].filter(Boolean).map((s) => escapeHtml(s!)).join(" · ");
   const art = card.artworkUrl && safeHref(card.artworkUrl)?.startsWith("https://")
     ? `<img src="${escapeHtml(card.artworkUrl)}" alt="" width="96" height="96" loading="lazy" decoding="async">`
     : `<span class="artwork__fallback">${escapeHtml(card.title)}</span>`;
   const title = escapeHtml(card.title);
   const actions = am
-    ? `<div class="note-song__actions"><button type="button" class="note-song__play" data-am-embed="https://embed.music.apple.com/jp/song/${am}" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>試聴</span></button><a class="note-song__am" href="https://music.apple.com/jp/song/${am}" target="_blank" rel="noopener">Apple Music<span aria-hidden="true"> ↗</span></a></div>`
+    ? `<div class="note-song__actions">${playButton(am)}<a class="note-song__am" href="https://music.apple.com/jp/song/${am}" target="_blank" rel="noopener">Apple Music<span aria-hidden="true"> ↗</span></a></div>`
     : "";
   return `<div class="note-embed note-song card"${themeAttr(card.themeKey)}><div class="note-song__main">${
     href ? `<a class="note-song__art artwork" href="${escapeHtml(href)}" tabindex="-1" aria-hidden="true">${art}</a>` : `<span class="note-song__art artwork">${art}</span>`
@@ -146,9 +164,23 @@ function songWidget(card: Card): string {
   }${card.singer ? `<span class="note-song__singer">${escapeHtml(card.singer)}</span>` : ""}${actions}</div></div>${am ? `<div class="note-song__player" data-am-player hidden></div>` : ""}</div>`;
 }
 
-/** セトリの抜き出し。Web の公演ページのセトリ (card setlist) と同じ形。 */
-function setlistCard(card: Card, from: number | null, to: number | null): string {
+/**
+ * セトリの抜き出し。Web の公演ページのセトリ (card setlist) と同じ形。
+ * 1 曲だけ (from == to) は頭の帯を付けない曲の行だけにする: 感想を挟みながら 1 曲ずつ並べる書き方で、
+ * 間に何も書かれていなければ続いた 1 曲の行どうしが CSS でつながって 1 つのセトリに見える。
+ */
+function setlistCard(card: Card, from: number | null, to: number | null, joinsPrevious = false): string {
   const rows = (card.setlist ?? []).filter((r) => (from === null || r.no >= from) && (to === null || r.no <= to));
+  // 曲が見つからない 1 曲 (セトリが直った等) は、黙って消さずに帯つきの札 (公演名と M 番号) で出す。
+  if (from !== null && from === to && rows.length) {
+    // 直前が同じ公演の 1 曲の行のときだけ、CSS でつなぐ印を付ける (公演が違えば別のセトリ)。
+    // 1 曲の行は曲のカードと同じ中身 (ジャケ・曲名・歌った人・試聴)。試聴はこの札の下に開く。
+    const joined = joinsPrevious ? " note-setlist--joined" : "";
+    const am = amId(rows[0].appleMusicId);
+    return `<section class="note-embed note-setlist note-setlist--one${joined} card setlist"><ol class="setlist__rows" start="${from}">${setlistRows(rows, true)}</ol>${
+      am ? `<div class="note-song__player" data-am-player hidden></div>` : ""
+    }</section>`;
+  }
   const total = card.setlist?.length ?? 0;
   const range = from !== null && to !== null ? (from === to ? `M${from}` : `M${from} — M${to}`) : `全${total}曲`;
   const href = safeHref(card.path);
@@ -158,16 +190,24 @@ function setlistCard(card: Card, from: number | null, to: number | null): string
       ? `<a class="note-setlist__all u-underline-hover" href="${escapeHtml(href)}">${escapeHtml(name)}${total ? ` · 全${total}曲` : ""} ›</a>`
       : `<span class="note-setlist__all">${escapeHtml(name)}</span>`
   }</div>`;
-  const items = rows
+  return `<section class="note-embed note-setlist card setlist">${head}<ol class="setlist__rows" start="${rows[0]?.no ?? 1}">${setlistRows(rows)}</ol></section>`;
+}
+
+/** セトリの行。`single` (1 曲の差し込み) は歌った人の行と試聴のボタンも付ける。 */
+function setlistRows(rows: CardSetlistRow[], single = false): string {
+  return rows
     .map((r) => {
       const songHref = safeHref(r.path);
       const title = songHref
         ? `<a class="setlist__title u-underline-hover" href="${escapeHtml(songHref)}">${escapeHtml(r.title)}</a>`
         : `<span class="setlist__title">${escapeHtml(r.title)}</span>`;
-      return `<li class="setlist__row"${themeAttr(r.themeKey)}><span class="setlist__no num num--small">${r.no}</span>${artwork(r.title, r.artworkUrl)}<div class="setlist__main"><p class="setlist__head">${title}</p></div></li>`;
+      const sub = single && r.sub ? `<p class="note-setlist__sub">${escapeHtml(r.sub)}</p>` : "";
+      const am = single ? amId(r.appleMusicId) : null;
+      return `<li class="setlist__row"${themeAttr(r.themeKey)}><span class="setlist__no num num--small">${r.no}</span>${artwork(r.title, r.artworkUrl)}<div class="setlist__main"><p class="setlist__head">${title}</p>${sub}</div>${
+        am ? playButton(am, " note-song__play--row") : ""
+      }</li>`;
     })
     .join("");
-  return `<section class="note-embed note-setlist card setlist">${head}<ol class="setlist__rows" start="${rows[0]?.no ?? 1}">${items}</ol></section>`;
 }
 
 /** 行き先を Web の Worker が決めるリンクの種類 (タグと言葉)。 */
@@ -212,12 +252,17 @@ export async function renderNote(db: D1Database | undefined, markdown: string, e
     })
     .replace(
       /<div data-note-embed="([a-z_]+)" data-id="([^"]*)" data-from="(\d*)" data-to="(\d*)"><\/div>/g,
-      (_, kind: string, rawId: string, from: string, to: string) => {
+      (match: string, kind: string, rawId: string, from: string, to: string, offset: number, whole: string) => {
         const id = unescapeHtml(rawId);
         const card = cards.get(`${embedCardKind(kind)}:${id}`);
         if (!card) return "";
         if (kind === "lyrics" && from && to) return lyricsWidget(id, card, Number(from), Number(to));
-        if (kind === "setlist") return setlistCard(card, from ? Number(from) : null, to ? Number(to) : null);
+        if (kind === "setlist") {
+          // すぐ前 (間に文字が無い) が同じ公演の 1 曲の差し込みか。
+          const prev = whole.slice(0, offset).match(/<div data-note-embed="setlist" data-id="([^"]*)" data-from="(\d+)" data-to="(\d+)"><\/div>$/);
+          const joinsPrevious = !!prev && prev[1] === rawId && prev[2] === prev[3] && from !== "" && from === to;
+          return setlistCard(card, from ? Number(from) : null, to ? Number(to) : null, joinsPrevious);
+        }
         return chipCard(card);
       }
     );

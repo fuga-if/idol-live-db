@@ -7,32 +7,74 @@
 //   3. HTMLRewriter で <head> の値と main の中身を差し込む
 // 組んだ HTML はエッジに 60 秒置く (D1 を読むのは 1 URL につき 1 分に 1 回まで)。
 
-import { listPage, listQuery, notePage, writerPage, type NoteList, type Page, type RenderedNote, type Writer } from "./render";
+import { SESSION, SIGNED_IN, handleAuth, readCookie, safeNext, signedInCookie, type AuthEnv } from "./auth";
+import { listPage, listQuery, loginPage, notePage, welcomePage, writerPage, type NoteList, type Page, type RenderedNote, type Writer } from "./render";
 
-type Env = { ASSETS: Fetcher; API: Fetcher };
+type Env = { ASSETS: Fetcher; API: Fetcher } & AuthEnv;
 
 const SITE_ORIGIN = "https://idollivedb.fugaapp.site";
 const API = "https://api.internal";
 const SHELL = "/notes-shell/";
+/** 書く画面の枠 (Astro が焼く。サイトのヘッダ・フッタは無い) と、その中の編集面 (アプリと同じ 1 枚)。 */
+const WRITE_SHELL = "/notes-write-shell/";
+const EDITOR = "/notes-editor.html";
+/** 編集面だけの CSP (インラインの script/style を持つ。開けるのは書く画面の中だけ)。
+ *  セトリの 1 曲のカードの試聴は Apple Music 公式の埋め込みプレイヤー (押したときだけ開く iframe)。 */
+const EDITOR_CSP =
+  "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src https: 'self'; frame-src https://embed.music.apple.com; base-uri 'none'; form-action 'none'; frame-ancestors 'self'";
 /** 本文に貼れる外の画像 (imas-article の IMAGE_HOSTS と同じ)。CSP の img-src に足す。 */
 const IMAGE_HOSTS = ["https://pbs.twimg.com", "https://i.imgur.com", "https://imgur.com"];
 const PLAYER_HOST = "https://embed.music.apple.com";
 const FALLBACK_CSP =
-  "default-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; img-src 'self' https://*.mzstatic.com; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; font-src 'self'; manifest-src 'self'";
+  "default-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; img-src 'self' https://*.mzstatic.com https://lh3.googleusercontent.com; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; font-src 'self'; manifest-src 'self'";
 
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
     if (!url.pathname.startsWith("/notes")) return env.ASSETS.fetch(request);
+    const res = await serve(request, url, env, ctx);
+    return withSignedInMark(request, res);
+  },
+};
+
+/**
+ * ログインの目印 (auth.ts の SIGNED_IN) を持たないままセッションだけある人 (目印を入れる前にログインした人) に、
+ * ノートのどこかを開いた時点で目印を付ける。これでほかのページのヘッダにも自分が出る。
+ */
+export function withSignedInMark(request: Request, res: Response): Response {
+  if (!readCookie(request, SESSION) || readCookie(request, SIGNED_IN) || res.headers.has("Set-Cookie")) return res;
+  if (res.status >= 300 && res.status < 400) return res;
+  const out = new Response(res.body, res);
+  out.headers.append("Set-Cookie", signedInCookie(365 * 24 * 3600));
+  return out;
+}
+
+async function serve(request: Request, url: URL, env: Env, ctx: ExecutionContext): Promise<Response> {
+  {
+    const auth = await handleAuth(request, url, env);
+    if (auth) return auth;
     if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method Not Allowed", { status: 405, headers: { Allow: "GET, HEAD" } });
 
     if (url.pathname === "/notes/refs.json") return refsJson(url, env, ctx);
     const img = noteImage(url.pathname);
     if (img) return image(img, env);
+    const face = avatarFile(url.pathname);
+    if (face) return image(face, env, "avatars");
 
     const route = match(url.pathname);
     if (route === "slash") return Response.redirect(`${url.origin}${url.pathname}/${url.search}`, 308);
     if (!route) return notFound(env, 404);
+    if (route.kind === "write") return writePage(request, url, env);
+    if (route.kind === "editor") return editorPage(env);
+    if (route.kind === "login" || route.kind === "welcome") {
+      const next = safeNext(url.searchParams.get("next"));
+      const error = url.searchParams.get("error");
+      const page =
+        route.kind === "login"
+          ? loginPage(next, error, { apple: !!env.APPLE_WEB_SERVICES_ID, google: !!env.GOOGLE_WEB_CLIENT_ID })
+          : welcomePage(next, error, (url.searchParams.get("handle") ?? "").slice(0, 20));
+      return shell(env, page, 200, "website", false);
+    }
 
     const cache = (caches as unknown as CacheStorage).default;
     const key = new Request(url.toString(), { method: "GET" });
@@ -42,8 +84,8 @@ export default {
     const res = await build(route, url, env);
     if (res.status === 200) ctx.waitUntil(cache.put(key, res.clone()));
     return res;
-  },
-};
+  }
+}
 
 /** ノートに貼った画像 (/notes/img/<id>.<ext>)。中身と見せる条件は API (routes/note_images.ts)。 */
 export function noteImage(path: string): string | null {
@@ -51,8 +93,14 @@ export function noteImage(path: string): string | null {
   return m ? m[1]! : null;
 }
 
-async function image(file: string, env: Env): Promise<Response> {
-  const res = await env.API.fetch(`${API}/note-images/${file}`);
+/** 書き手のプロフィール画像 (/notes/avatars/<file>)。見せる条件 (いま誰かが使っている画像だけ) は API。 */
+export function avatarFile(path: string): string | null {
+  const m = path.match(/^\/notes\/avatars\/([a-z0-9]{16}\.(?:jpg|png|webp))$/);
+  return m ? m[1]! : null;
+}
+
+async function image(file: string, env: Env, dir: "note-images" | "avatars" = "note-images"): Promise<Response> {
+  const res = await env.API.fetch(`${API}/${dir}/${file}`);
   if (!res.ok) return new Response("Not Found", { status: 404, headers: { "Cache-Control": "public, max-age=60" } });
   const headers = new Headers();
   for (const h of ["Content-Type", "Cache-Control", "X-Content-Type-Options", "Content-Security-Policy", "Cross-Origin-Resource-Policy"]) {
@@ -62,21 +110,25 @@ async function image(file: string, env: Env): Promise<Response> {
   return new Response(res.body, { status: 200, headers });
 }
 
-type Route = { kind: "list" } | { kind: "note"; id: string } | { kind: "writer"; publicId: string } | { kind: "handle"; handle: string };
+type Route = { kind: "login" } | { kind: "welcome" } | { kind: "write" } | { kind: "editor" } | { kind: "list" } | { kind: "note"; id: string } | { kind: "writer"; publicId: string } | { kind: "handle"; handle: string };
 
 export function match(path: string): Route | "slash" | null {
   if (path === "/notes" ) return "slash";
   if (path === "/notes/") return { kind: "list" };
+  if (path === "/notes/login/" || path === "/notes/login") return path.endsWith("/") ? { kind: "login" } : "slash";
+  if (path === "/notes/welcome/" || path === "/notes/welcome") return path.endsWith("/") ? { kind: "welcome" } : "slash";
+  if (path === "/notes/write/" || path === "/notes/write") return path.endsWith("/") ? { kind: "write" } : "slash";
+  if (path === "/notes/write/editor/" || path === "/notes/write/editor") return path.endsWith("/") ? { kind: "editor" } : "slash";
   const h = path.match(/^\/notes\/@([a-z0-9_]{3,20})(\/?)$/);
   if (h) return h[2] ? { kind: "handle", handle: h[1]! } : "slash";
   const w = path.match(/^\/notes\/writers\/([a-z0-9]{1,20})(\/?)$/);
   if (w) return w[2] ? { kind: "writer", publicId: w[1]! } : "slash";
   const n = path.match(/^\/notes\/([a-z0-9]{1,20})(\/?)$/);
-  if (n && n[1] !== "writers") return n[2] ? { kind: "note", id: n[1]! } : "slash";
+  if (n && !["writers", "login", "welcome", "write", "img", "auth", "api"].includes(n[1]!)) return n[2] ? { kind: "note", id: n[1]! } : "slash";
   return null;
 }
 
-async function build(route: Route, url: URL, env: Env): Promise<Response> {
+async function build(route: Exclude<Route, { kind: "login" } | { kind: "welcome" } | { kind: "write" } | { kind: "editor" }>, url: URL, env: Env): Promise<Response> {
   let page: Page;
   try {
     if (route.kind === "list") {
@@ -169,7 +221,7 @@ async function api<T>(env: Env, path: string): Promise<T | number> {
 }
 
 /** 枠のページに head と main を差し込む。 */
-async function shell(env: Env, page: Page, status: number, ogType: "article" | "website"): Promise<Response> {
+async function shell(env: Env, page: Page, status: number, ogType: "article" | "website", cacheable = true): Promise<Response> {
   const base = await env.ASSETS.fetch(new Request(`${SITE_ORIGIN}${SHELL}`));
   const { head } = page;
   const canonical = `${SITE_ORIGIN}${head.canonical}`;
@@ -198,9 +250,42 @@ async function shell(env: Env, page: Page, status: number, ogType: "article" | "
     "Content-Security-Policy": csp(base.headers.get("Content-Security-Policy")),
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "strict-origin-when-cross-origin",
-    "Cache-Control": status === 200 ? "public, max-age=60" : "no-store",
+    "Cache-Control": status === 200 && cacheable ? "public, max-age=60" : "no-store",
   });
   return rw.transform(new Response(base.body, { status, headers }));
+}
+
+/**
+ * 書く画面 (/notes/write/?draft=… | ?note=… | ?kind=…)。ログインしていなければログインへ。
+ * 中身はページの JS が /notes/api/ から読む (本人だけのものなので置かない)。
+ */
+async function writePage(request: Request, url: URL, env: Env): Promise<Response> {
+  if (!readCookie(request, SESSION)) {
+    const next = safeNext(`${url.pathname}${url.search}`);
+    return new Response(null, { status: 302, headers: { Location: `/notes/login/?next=${encodeURIComponent(next)}`, "Cache-Control": "no-store" } });
+  }
+  const base = await env.ASSETS.fetch(new Request(`${SITE_ORIGIN}${WRITE_SHELL}`));
+  const headers = new Headers({
+    "Content-Type": "text/html; charset=utf-8",
+    "Content-Security-Policy": `${csp(base.headers.get("Content-Security-Policy"))} 'self'`,
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "same-origin",
+    "Cache-Control": "no-store",
+  });
+  return new Response(base.body, { status: base.ok ? 200 : 503, headers });
+}
+
+async function editorPage(env: Env): Promise<Response> {
+  const base = await env.ASSETS.fetch(new Request(`${SITE_ORIGIN}${EDITOR}`));
+  if (!base.ok) return new Response("Not Found", { status: 404 });
+  return new Response(base.body, {
+    headers: {
+      "Content-Type": "text/html; charset=utf-8",
+      "Content-Security-Policy": EDITOR_CSP,
+      "X-Content-Type-Options": "nosniff",
+      "Cache-Control": "public, max-age=300",
+    },
+  });
 }
 
 /** 静的ページと同じ CSP に、本文の外の画像と試聴のプレイヤーだけを足す。 */

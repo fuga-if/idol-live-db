@@ -537,6 +537,7 @@ struct IdolDetailView: View {
         VStack(spacing: DS.sp5) {
             PollAchievementBadges(entityId: idol.id)
             ImasSignInPrompt(message: "タグ付け・投票にはログインが必要です")
+            ArticleReadingSection(targetType: "idol", targetId: idol.id, title: idol.name, navigate: { go($0) })
             communityIdolTags
             personalIdolTags
             if !similarTagIdols.isEmpty { communitySimilarIdols }

@@ -1,11 +1,11 @@
 /* =============================================================================
- * ノート (/notes/*) — 一覧・記事・書き手
+ * ブログ (/notes/*) — 一覧・記事・書き手
  *
  * 中身は web の Worker がその場で差し込む (web/worker/render.ts と、API が札で埋めた本文)。
  * **形はサイトの部品をそのまま使う**: 紙のチケット (.ticket)・半券の行 (.stub)・一覧の行 (.list-row)・
  * セトリ (.setlist)・ジャケ (.artwork)・判子 (.stamp)・見出し (.dhead)・パンくず・切替の帯 (.segmented)。
  * 色は data-theme (公演・曲のブランド) で当て、style 属性は使わない (CSP)。
- * ここに書くのは、ノートにしか無い並べ方 (本文の組み・書いた人・いいね) だけ。
+ * ここに書くのは、ブログにしか無い並べ方 (本文の組み・書いた人・いいね) だけ。
  * ========================================================================== */
 
 .notes {
@@ -112,7 +112,7 @@
 
 /* --- 自動の絵 (サムネ) -------------------------------------------------------------
    暗い板の上に、差し込んだ曲のジャケ・アイドルの判子・セトリのジャケを 3 列で敷き詰める。
-   参戦レポは下に公演の帯 (ペンライトの色・日付・公演名)。何も無いノートは種類の文字を大きく。 */
+   参戦レポは下に公演の帯 (ペンライトの色・日付・公演名)。何も無いブログは種類の文字を大きく。 */
 .note-cover {
   position: relative;
   display: block;
@@ -405,6 +405,68 @@ a.note-byline:hover .note-byline__name {
   white-space: nowrap;
   color: var(--ds-ink2);
 }
+/* セトリの 1 曲 (感想を挟みながら 1 曲ずつ並べる書き方)。間に何も無く続いた同じ公演の 1 曲どうしは
+   (API が後ろの方に --joined を付ける) 角とすき間を消し、細い罫で区切って 1 つのセトリに見せる。 */
+.note-body .note-setlist--one + .note-setlist--joined {
+  margin-block-start: 0;
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+  box-shadow: var(--ds-surface-edge), inset 0 1px 0 var(--ds-line);
+}
+.note-body .note-setlist--one:has(+ .note-setlist--joined) {
+  margin-block-end: 0;
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}
+
+/* 大見出し (h2.h-large) と、大見出しのある本文の小見出し (h3)。寄せ。
+   寄せは <div class="align-*"> で包むので、中の見出し・段落にも直下と同じ書式を当てる。 */
+.note-body > :is(.align-center, .align-right) > * + * {
+  margin-block-start: 2em;
+}
+.note-body > :is(.align-center, .align-right) > p {
+  margin: 0;
+}
+.note-body > :is(.align-center, .align-right) > p a {
+  color: inherit;
+  text-decoration: underline dotted var(--ds-ink3);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}
+.note-body > :is(.align-center, .align-right) > .article-page__h {
+  margin-block: 3.25rem 1.25rem;
+  padding-block-end: 0;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  border-block-end: 0;
+  color: var(--ds-ink);
+}
+.note-body > :is(.align-center, .align-right) > .article-page__h.h-large,
+.note-body > .article-page__h.h-large {
+  font-size: var(--fs-title2);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.note-body > h3,
+.note-body > :is(.align-center, .align-right) > h3 {
+  margin-block: 2.5rem 1rem;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--ds-ink);
+}
+.note-body > h3 + *,
+.note-body > :is(.align-center, .align-right) > :is(h3, .article-page__h) + * {
+  margin-block-start: 0;
+}
+.note-body .align-center {
+  text-align: center;
+}
+.note-body .align-right {
+  text-align: right;
+}
+
 .note-embed--image {
   margin-inline: 0;
 }
@@ -445,7 +507,7 @@ a.note-byline:hover .note-byline__name {
   white-space: nowrap;
 }
 
-/* .card は子の間に罫を引くが、ノートの行と差し込みの札では引かない (区切りは部品が持つ)。 */
+/* .card は子の間に罫を引くが、ブログの行と差し込みの札では引かない (区切りは部品が持つ)。 */
 .note-list .note-item > * + *,
 .note-item__body > * + *,
 .note-body .note-song > * + *,
@@ -705,7 +767,7 @@ a.note-byline:hover .note-byline__name {
 /* --- 用語辞典の記事ページ (ArticleLayout) と同じ組み (2026-12-02) ------------------------
    題・小見出し・本文は本文の書体 (ヒラギノ / Noto) の太字。小見出しは墨の太い罫、目次は
    狭い画面で本文の前・広い画面で本文の右 (.article-page__main / __toc / __h / __body をそのまま使う)。
-   ノートに残すのは、題が文になる分の大きさと、差し込みの札の間隔だけ。 */
+   ブログに残すのは、題が文になる分の大きさと、差し込みの札の間隔だけ。 */
 .notes:has(> .note) {
   max-inline-size: 64rem;
 }
@@ -911,7 +973,7 @@ a.note-byline:hover .note-byline__name {
 }
 
 /* =============================================================================
- * ノートのページだけの地 (fuga 2026-12-02「ブログページだけは見た目の質感全然別でいい」)
+ * ブログのページだけの地 (fuga 2026-12-02「ブログページだけは見た目の質感全然別でいい」)
  * サイトの生成りの紙・チケット・ペンライトから離れ、白い静かな地に灰の墨。影・破線・太い罫を使わない。
  * 部品 (セトリ・曲・アイドル) は残し、面を細い罫の枠だけにする。アイドルの判子は消さない。
  * ========================================================================== */
@@ -976,7 +1038,11 @@ body[data-page="notes"] .note-song__play[aria-expanded="true"] {
   background: var(--ds-surface2);
 }
 
-/* 公演への 1 枚。 */
+/* 公演への 1 枚 (同じライブの複数公演のレポは重ねる)。 */
+.note-showrefs {
+  display: grid;
+  gap: var(--sp2);
+}
 .note-showref {
   display: grid;
   gap: 4px;
@@ -1069,7 +1135,7 @@ body[data-page="notes"] .segmented a[aria-current="page"] {
   font-weight: 600;
 }
 
-/* ヘッダ・フッタ・タブバーもノートのページではおとなしく (fuga 2026-12-02)。
+/* ヘッダ・フッタ・タブバーもブログのページではおとなしく (fuga 2026-12-02)。
    ヘッダは細い字で罫と曇りガラスを消す。フッタは墨の帯をやめて地と同じ色・小さな灰の字。
    歌詞の許諾マーク (JASRAC / NexTone) は表示の義務があるので消さず、小さくするだけ。 */
 body[data-page="notes"] {
@@ -1172,7 +1238,7 @@ body[data-page="notes"] .site-footer__license-item {
   gap: var(--sp2);
 }
 
-/* ノートの末尾の、問題の知らせ先。目立たせない。 */
+/* ブログの末尾の、問題の知らせ先。目立たせない。 */
 .note-report {
   margin: 32px 0 0;
   font-size: var(--ds-font-footnote, 0.8125rem);
@@ -1221,3 +1287,98 @@ body[data-page="notes"] .site-footer__license-item {
 .note-lyrics__cap .penlight { inline-size: 3px; block-size: 12px; }
 .note-lyrics__singer { color: var(--ds-ink3); }
 @media print { .note-lyrics__lines { visibility: hidden; } }
+
+/* ログイン・@ID を決める。紙 1 枚に、題と短い説明とボタンだけ。 */
+.note-auth { max-inline-size: 26rem; margin: 48px auto 72px; }
+.note-auth__title { margin: 0 0 16px; font-size: 1.5rem; font-weight: 400; letter-spacing: 0.03em; color: var(--ds-ink); }
+.note-auth__lead { margin: 0 0 28px; font-size: 0.9375rem; line-height: 1.9; color: var(--ds-ink2); }
+.note-auth__error { margin: 0 0 20px; font-size: 0.875rem; line-height: 1.8; color: var(--ds-danger, #c0392b); }
+.note-auth__btns { display: grid; gap: 12px; }
+.note-auth__btn {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  min-block-size: 48px; padding: 0 20px;
+  border: 1px solid var(--ds-line); border-radius: 6px; background: var(--ds-bg);
+  color: var(--ds-ink); font: inherit; font-size: 0.9375rem; text-decoration: none; cursor: pointer;
+}
+.note-auth__btn:hover { border-color: var(--ds-ink3); }
+.note-auth__btn svg { inline-size: 18px; block-size: 18px; fill: currentColor; }
+.note-auth__btn--ink { background: var(--ds-ink); border-color: var(--ds-ink); color: var(--ds-bg); }
+.note-auth__fine { margin: 28px 0 0; font-size: 0.75rem; line-height: 1.8; color: var(--ds-ink3); }
+.note-auth__fine a { color: inherit; }
+.note-auth__form { display: grid; gap: 16px; }
+.note-auth__field {
+  display: flex; align-items: center; gap: 4px; padding: 0 14px; min-block-size: 48px;
+  border: 1px solid var(--ds-line); border-radius: 6px; color: var(--ds-ink3); font-size: 1rem;
+}
+.note-auth__field:focus-within { border-color: var(--ds-ink2); }
+.note-auth__field input { flex: 1; min-inline-size: 0; border: 0; outline: none; background: transparent; color: var(--ds-ink); font: inherit; letter-spacing: 0.02em; }
+
+/* 一覧の「書く」(Web の書く画面へ。ログインしていなければログインから)。 */
+.note-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.note-write-link {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-block-size: 36px; padding: 0 14px;
+  border: 1px solid var(--ds-line); border-radius: 6px;
+  color: var(--ds-ink); font-size: 0.875rem; letter-spacing: 0.04em; text-decoration: none;
+}
+.note-write-link:hover { border-color: var(--ds-ink3); }
+.note-write-link svg { inline-size: 16px; block-size: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
+
+/* 書き手のプロフィール画像。丸の中いっぱいに置き、縁の墨の輪は上に重ねる (頭文字の判子と同じ縁)。 */
+.note-avatar--photo {
+  position: relative;
+  overflow: hidden;
+  background: var(--ds-fill);
+}
+.note-avatar--photo img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+.note-avatar--photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: inherit;
+}
+
+/* 書き手のプロフィール画像。丸の中いっぱいに置き、縁の墨の輪は上に重ねる (頭文字の判子と同じ縁)。 */
+.note-avatar--photo {
+  position: relative;
+  overflow: hidden;
+  background: var(--ds-fill);
+}
+.note-avatar--photo img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+.note-avatar--photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: inherit;
+}
+
+/* セトリの 1 曲: 曲順・ジャケ・曲名と歌った人・試聴。試聴は札の下に開く。 */
+.note-setlist--one .setlist__row:has(.note-song__play--row) {
+  grid-template-columns: 2rem var(--artwork-sm) minmax(0, 1fr) auto;
+  align-items: center;
+}
+.note-setlist__sub {
+  margin: 2px 0 0;
+  font-size: var(--fs-footnote);
+  color: var(--ds-ink2);
+}
+.note-song__play--row {
+  block-size: 32px;
+  padding-inline: 10px 12px;
+}
+.note-setlist--one .note-song__player {
+  padding: 0 var(--sp5) var(--sp4);
+  background: var(--ds-surface);
+}

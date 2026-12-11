@@ -95,3 +95,11 @@ Play への上げは `tools/play_release.py` (Android Publisher API v3) で行�
 
 - 11/27 に作った versionCode 24 の下書きを、その後 develop に入った変更 (投票候補・P名刺のユニット選択に曲の無いユニット、セトリの kind、利用規約) 込みで差し替えた。iOS は同じコミットの Build 76 を審査に提出。
 - 本番に下書きで置いた。公開はオーナーの go のあと `promote`。
+
+## 2026-12-11: 2.12.0 (versionCode 27)
+
+- 12/7 に versionCode 26 の下書きを Good/Bad 入りで作り直した 27 (2a06e37d、iOS の Build 78 提出 cb2e48c0 とは iOS の build 番号だけの差) を公開した。
+- 公開前に Play の generatedApks から universal APK を取り寄せて確かめた:
+  targetSdk 36・同梱 .so 14 個 (両 ABI) すべて ELF の LOAD p_align 16384・`zipalign -c -P 16` 合格 (16KB ページ要件)、
+  dex が呼ぶ uniffi 記号 1875 個が両 ABI の libimas_core.so に全部ある、Play 署名鍵で署名、`edits.validate` 合格。
+- `promote` で completed (全員向け)。2.11.0 (versionCode 25) は公開しないまま 2.12.0 に含めた。次の Android リリースは versionCode 28 以上。

@@ -278,7 +278,7 @@ describe("GET /polls と GET /polls/:id", () => {
     const res = await callJson("GET", "/polls/m", { headers: await bearer(VOTER) });
     expect(res.status).toBe(200);
     expect(Object.keys(res.body).sort()).toEqual(["entries", "my_vote_count", "poll"]);
-    expect(Object.keys(res.body.poll).sort()).toEqual([...POLL_KEYS, "reported_by_me"].sort());
+    expect(Object.keys(res.body.poll).sort()).toEqual([...POLL_KEYS, "reported_by_me", "my_rating"].sort());
     expect(res.body.poll).toMatchObject({ total_votes: 3, entry_count: 2, scope_entity_ids: ["s1", "s2", "s3"] });
     expect(res.body.entries).toEqual([
       { entity_id: "s2", vote_count: 2, has_user_voted: true },
@@ -387,6 +387,18 @@ describe("DELETE /polls/:id", () => {
       headers: await bearer(ADMIN), env: makeEnv({ ADMIN_USER_IDS: ADMIN }),
     });
     expect(admin.body).toEqual({ id: "q", status: "removed" });
+  });
+
+  it("消したお題の詳細は運営にだけ見え、未ログイン・ほかの人・立てた本人には 404", async () => {
+    await insertPoll("gone", { status: "removed" });
+    expect((await callJson("GET", "/polls/gone?kinds=v2")).status).toBe(404);
+    expect((await callJson("GET", "/polls/gone?kinds=v2", { headers: await bearer(VOTER) })).status).toBe(404);
+    expect((await callJson("GET", "/polls/gone?kinds=v2", { headers: await bearer(OWNER) })).status).toBe(404);
+    const admin = await callJson("GET", "/polls/gone?kinds=v2", {
+      headers: await bearer(ADMIN), env: makeEnv({ ADMIN_USER_IDS: ADMIN }),
+    });
+    expect(admin.status).toBe(200);
+    expect(admin.body.poll.status).toBe("removed");
   });
 });
 

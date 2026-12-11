@@ -415,6 +415,7 @@ fn event_page(reference: &Ref, empty: bool) -> EventPage {
         },
         venues: if empty { vec![] } else { vec![venue_sample()] },
         app: content::app_open_deeplink("event", &super::url::url_segment(&key)),
+        article: None,
         seo: seo(
             &reference.name,
             "ライブの公演・セットリスト・出演者。",
@@ -747,6 +748,30 @@ fn song_page(reference: &Ref, minimal: bool) -> SongPage {
             ]
         },
         app: content::app_open_plain(),
+        // 読みもの (曲の記事) の見本。最小の版は記事なし。
+        article: (!minimal).then(|| WebArticle {
+            title: content::ARTICLE_SECTION_TITLE.to_string(),
+            kind_label: "曲".to_string(),
+            notice: None,
+            blocks: vec![
+                WebArticleBlock {
+                    kind: WebArticleBlockKind::Heading,
+                    runs: vec![WebArticleRun { text: "ライブでの見どころ".to_string(), href: None }],
+                    items: vec![],
+                },
+                WebArticleBlock {
+                    kind: WebArticleBlockKind::Paragraph,
+                    runs: vec![
+                        WebArticleRun { text: "サビでは客席が".to_string(), href: None },
+                        WebArticleRun { text: "ペンラ芸".to_string(), href: Some(word_penlight_path()) },
+                        WebArticleRun { text: "でそろう。".to_string(), href: None },
+                    ],
+                    items: vec![],
+                },
+            ],
+            footnote: content::article_footnote(2, 2),
+            glossary_link: nav(content::GLOSSARY_LINK_LABEL, GLOSSARY_FIXTURE_PATH, false, None, None),
+        }),
         seo: seo(
             &reference.name,
             "クレジット・歌唱アイドル・披露履歴。",
@@ -842,6 +867,7 @@ fn idol_page(reference: &Ref) -> IdolPage {
         }],
         description: None,
         app: content::app_open_plain(),
+        article: None,
         seo: seo(
             &reference.name,
             "プロフィール・CV・所属ユニット・持ち曲・出演公演。",
@@ -870,6 +896,7 @@ fn unit_page(reference: &Ref, empty: bool) -> UnitPage {
         songs: if empty { vec![] } else { vec![song_sample()] },
         songs_empty: content::empty_text(empty, content::EMPTY_UNIT_SONGS, None),
         app: content::app_open_plain(),
+        article: None,
         seo: seo(
             &reference.name,
             "メンバーとユニット曲。",
@@ -1603,7 +1630,7 @@ fn venue_list_page(path: &str, title: &str, prefecture: Option<&str>) -> VenueLi
 
 fn brand_list_item(reference: &Ref) -> BrandListItem {
     BrandListItem {
-        glyph: super::emit::glyph::brand_glyph(reference.sub.as_deref().unwrap_or(&reference.name)),
+        glyph: super::emit::glyph::brand_glyph(&reference.id, reference.sub.as_deref().unwrap_or(&reference.name)),
         reference: reference.clone(),
         short_name: reference.sub.clone(),
         preview_display: "ライブ 210 ・ 楽曲 600 ・ アイドル 52 ・ ユニット 300".to_string(),

@@ -6,7 +6,8 @@
 export function wireNotePlayers(): void {
   for (const btn of document.querySelectorAll<HTMLButtonElement>("[data-am-embed]")) {
     btn.addEventListener("click", () => {
-      const card = btn.closest(".note-song");
+      // 曲の札 (.note-song) とセトリの 1 曲 (.note-setlist--one) は、札の中の data-am-player に開く。
+      const card = btn.closest(".note-song, .note-setlist--one");
       const slot = card?.querySelector<HTMLElement>("[data-am-player]");
       if (!slot) return;
       const open = btn.getAttribute("aria-expanded") === "true";

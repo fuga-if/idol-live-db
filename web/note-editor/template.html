@@ -1,0 +1,173 @@
+<!doctype html>
+<!--
+  ★ このファイルはビルドで作る。手で書き換えないこと。
+    型紙: web/note-editor/template.html / 中身: web/note-editor/src/*.ts (ProseMirror)
+    作り直し: cd web && npm run note-editor   (web のテストが、作り直した結果と同じかを確かめる)
+
+  ブログ (ブログ) の見たまま編集。iOS (WKWebView) と Web の書く画面 (/notes/write/ の iframe) が読む (Android も同じこのファイルを読む予定)。
+
+  見た目はアプリのほかの画面と分けて、静かな紙面にする (広い余白・細い題・ゆったりした本文・
+  罫と飾りを減らす)。題と本文を 1 枚の紙に置き、スクロールも 1 つ。
+
+  編集は ProseMirror (日本語の変換・箇条書きの抜け方・取り消しを任せる)。書ける形はスキーマで絞る。
+  ここは Markdown を知らない。大見出し (h2)・小見出し (h3)・段落 (p)・箇条書き (ul/li)・引用 (blockquote)・区切り線 (hr)・
+  差し込み (div.embed)、文字の太字 (b) とリンク (a[data-kind][data-id]) だけを扱い、アプリとは JSON で
+  やりとりする。Markdown との行き来と書き方の規則は imas-core (note_editor_json / note_markdown_from_editor_json)。
+
+  アプリ → ここ:  editor.load(json) / editor.setTitle(text) / editor.setMeta(text)
+                  editor.setBlock('h1'|'h'|'p'|'ul'|'q') / editor.setAlign(''|'center'|'right')
+                  editor.toggleBold() / editor.insertRule()
+                  editor.insertEmbed(block) / editor.insertEmbeds([block…]) / editor.beginLink() / editor.insertLink(kind, id, text) / editor.removeLink()
+                  editor.theme({...}) / editor.focusTitle() / editor.focusBody() / editor.blur()
+                  editor.setReadOnly(bool)  (公開前のプレビュー: 書けなくして、外す・空の案内を隠す)
+  ここ → アプリ:  {type:'ready'} / {type:'change', json} / {type:'title', text}
+                  {type:'state', block, align, inLink, bold, focused} / {type:'link', text} / {type:'meta'}
+
+  見出し・段落の寄せは data-align。セトリの 1 曲だけの差し込みは曲のカード (.embed.song) で見せ、
+  間に文字の無いカードどうしは 1 つの表のようにつなぐ (間の空の段落は畳み、カードを押すと開く)。
+  右クリック (パソコン) で書式のメニュー。アプリは OS の選択メニューから同じ命令を呼ぶ。
+-->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src https:">
+<style>
+  :root { --bg: #FBF9F4; --ink: #2A272E; --ink2: #6A6470; --ink3: #A8A29E; --sep: #E8E2D6; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); }
+  body {
+    font: 17px/2 -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
+    letter-spacing: 0.04em;
+    -webkit-text-size-adjust: 100%;
+    -webkit-font-smoothing: antialiased;
+  }
+  .page { max-width: 640px; margin: 0 auto; padding: 36px 28px 45vh; }
+
+  #meta {
+    display: inline-block; margin: 0 0 22px; padding: 0;
+    font-size: 12px; line-height: 1.6; letter-spacing: 0.08em; color: var(--ink3);
+    background: none; border: 0; text-align: left; -webkit-tap-highlight-color: transparent;
+  }
+  #meta:empty { display: none; }
+
+  #title {
+    display: block; width: 100%; box-sizing: border-box; margin: 0 0 30px; padding: 0;
+    border: 0; outline: none; resize: none; overflow: hidden; background: transparent; color: var(--ink);
+    font: 300 26px/1.55 -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; letter-spacing: 0.03em;
+  }
+  #title::placeholder { color: var(--ink3); }
+
+  #doc { outline: none; min-height: 40vh; word-break: break-word; caret-color: var(--ink); white-space: pre-wrap; word-wrap: break-word; font-variant-ligatures: none; }
+  #doc .ProseMirror-hideselection *::selection { background: transparent; }
+  #doc .ProseMirror-hideselection { caret-color: transparent; }
+  #doc .embed.ProseMirror-selectednode { outline: 2px solid var(--sep); outline-offset: 2px; }
+  #doc p { margin: 0 0 1.3em; }
+  #doc h2 { font-size: 23px; font-weight: 700; line-height: 1.55; letter-spacing: 0.03em; margin: 2.2em 0 0.7em; }
+  #doc h3 { font-size: 19px; font-weight: 600; line-height: 1.7; letter-spacing: 0.04em; margin: 2em 0 0.6em; }
+  #doc > h2:first-child, #doc > h3:first-child { margin-top: 0.4em; }
+  #doc [data-align=center] { text-align: center; }
+  #doc [data-align=right] { text-align: right; }
+  /* カーソルのある見出しだけ、左の余白に細い縦線 (見出しの中にいると分かる。大か小かは道具の帯の札で)。
+     文字の札は付けない。 */
+  body:not(.reading) #doc h2, body:not(.reading) #doc h3 { position: relative; }
+  body:not(.reading) #doc .here::before {
+    content: ""; position: absolute; left: -14px; top: 0.35em; bottom: 0.35em; width: 2px; border-radius: 1px; background: var(--ink);
+  }
+  #doc ul { margin: 0 0 1.3em; padding-left: 1.2em; }
+  #doc li { margin: 0.15em 0; }
+  #doc li > p { margin: 0; }
+  #doc li::marker { color: var(--ink3); }
+  #doc blockquote { margin: 0 0 1.3em; padding: 0 0 0 1em; color: var(--ink2); border-left: 2px solid var(--sep); }
+  #doc b, #doc strong { font-weight: 600; }
+  #doc a { color: inherit; text-decoration: underline; text-decoration-color: var(--ink3); text-decoration-thickness: 1px; text-underline-offset: 5px; }
+  #doc hr { border: 0; height: 2em; margin: 1.2em 0 1.6em; text-align: center; }
+  #doc hr::after { content: "·   ·   ·"; color: var(--ink3); letter-spacing: 0.2em; margin-right: -0.2em; white-space: pre; line-height: 2em; }
+
+  #doc .embed {
+    position: relative; margin: 0.4em 0 1.6em; padding: 2px 0 2px 1em;
+    font-size: 14px; line-height: 1.8; color: var(--ink2); letter-spacing: 0.03em;
+    border-left: 2px solid var(--ink3); user-select: none; -webkit-user-select: none;
+  }
+  #doc .embed img { display: block; max-width: 100%; max-height: 60vh; margin: 4px 0 6px; border-radius: 4px; }
+  #doc .embed .lyric { font-size: 16px; line-height: 1.9; color: var(--ink); letter-spacing: 0.04em; }
+  #doc .embed .lyric:last-of-type { margin-bottom: 4px; }
+  #doc .embed .hint { font-size: 11px; line-height: 1.6; color: var(--ink3); letter-spacing: 0.02em; }
+  #doc .embed .remove {
+    float: right; margin-left: 12px; padding: 0 2px; border: 0; background: none;
+    font-size: 12px; color: var(--ink3); letter-spacing: 0.06em; -webkit-tap-highlight-color: transparent;
+  }
+
+  /* セトリの 1 曲のカード。続いたカードは角とすき間を消して 1 つの表に。 */
+  #doc .embed.song {
+    display: grid; grid-template-columns: 2.8em 1fr auto; align-items: center; column-gap: 8px;
+    padding: 10px 12px; border: 0; border-radius: 10px; background: var(--card, rgba(127,127,127,0.1));
+    color: var(--ink); line-height: 1.45;
+  }
+  #doc .embed.song { grid-template-columns: 2.4em 44px minmax(0, 1fr) auto auto; }
+  #doc .embed.song .remove { float: none; grid-row: 1; grid-column: 5; margin: 0; }
+  #doc .embed.song .no { grid-row: 1; grid-column: 1; }
+  #doc .embed.song .art { grid-row: 1; grid-column: 2; }
+  #doc .embed.song .m { grid-row: 1; grid-column: 3; }
+  #doc .embed.song .play { grid-row: 1; grid-column: 4; }
+  #doc .embed.song .art { width: 44px; height: 44px; border-radius: 4px; overflow: hidden; background: var(--sep); }
+  #doc .embed.song .art img { display: block; width: 100%; height: 100%; max-height: none; margin: 0; border-radius: 0; object-fit: cover; }
+  #doc .embed.song .m { min-width: 0; }
+  #doc .embed.song .play {
+    padding: 5px 10px; border: 0; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--sep); background: none;
+    font: inherit; font-size: 12px; font-weight: 700; color: var(--ink); white-space: nowrap; -webkit-tap-highlight-color: transparent;
+  }
+  #doc .embed.song .player { grid-column: 1 / -1; width: 100%; height: 175px; margin-top: 8px; border: 0; border-radius: 8px; }
+  #doc .embed.song .no { font-size: 12px; color: var(--ink3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  #doc .embed.song .t { font-size: 15px; font-weight: 600; letter-spacing: 0.02em; }
+  #doc .embed.song .s { font-size: 12px; color: var(--ink2); }
+  #doc .embed.song.jt { margin-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
+  #doc .embed.song.jt::before { content: ""; position: absolute; left: 12px; right: 12px; top: 0; border-top: 1px solid var(--sep); }
+  #doc .embed.song.jb { margin-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+  #doc p.seam { height: 0; margin: 0; overflow: hidden; }
+
+  /* 右クリックの書式メニュー (パソコン) */
+  #ctx {
+    position: fixed; z-index: 10; display: none; min-width: 180px; padding: 6px 0; border-radius: 12px;
+    background: var(--bg); border: 1px solid var(--sep); box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    font-size: 14px; letter-spacing: 0.02em;
+  }
+  #ctx.open { display: block; }
+  #ctx button {
+    display: flex; justify-content: space-between; width: 100%; padding: 8px 16px; border: 0; background: none;
+    color: var(--ink); font: inherit; text-align: left; cursor: pointer;
+  }
+  #ctx button:hover { background: var(--sep); }
+  #ctx button[aria-checked=true]::after { content: "✓"; color: var(--ink2); }
+  #ctx hr { border: 0; border-top: 1px solid var(--sep); margin: 5px 0; }
+
+  #doc.blank::before { content: attr(data-placeholder); color: var(--ink3); pointer-events: none; display: block; height: 0; }
+
+  /* 公開前のプレビュー。書くための手がかり (外す・案内・公演を選ぶ) を消し、読む紙面にする。 */
+  body.reading #meta { pointer-events: none; }
+  body.reading #doc { min-height: 0; caret-color: transparent; }
+  body.reading #doc .embed .remove, body.reading #doc .embed .hint, body.reading #doc.blank::before { display: none; }
+  body.reading #doc p.empty { display: none; }
+  body.reading .page { padding-bottom: 96px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <button id="meta" type="button"></button>
+  <textarea id="title" rows="1" placeholder="題" maxlength="80" autocapitalize="off" spellcheck="false"></textarea>
+  <div id="doc" spellcheck="false" autocapitalize="off" data-placeholder="ここから書きはじめる"></div>
+</div>
+<div id="ctx" role="menu">
+  <button type="button" role="menuitemcheckbox" data-f="bold">太字</button><hr>
+  <button type="button" role="menuitemradio" data-f="p">本文</button>
+  <button type="button" role="menuitemradio" data-f="h1">大見出し</button>
+  <button type="button" role="menuitemradio" data-f="h">小見出し</button>
+  <button type="button" role="menuitemradio" data-f="q">引用</button><hr>
+  <button type="button" role="menuitemradio" data-f="a:">左寄せ</button>
+  <button type="button" role="menuitemradio" data-f="a:center">中央寄せ</button>
+  <button type="button" role="menuitemradio" data-f="a:right">右寄せ</button>
+</div>
+<script>
+/*BUNDLE*/
+</script>
+</body>
+</html>

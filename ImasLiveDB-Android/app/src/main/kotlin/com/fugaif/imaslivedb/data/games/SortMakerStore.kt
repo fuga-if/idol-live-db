@@ -100,7 +100,7 @@ data class SortMakerSession(
     val seed: ULong,
     /** 0 = 全順位。 */
     val topK: Int,
-    /** 設定画面で絞った範囲の説明 (「シャニマス・ソロ曲」)。結果と共有文に出す。 */
+    /** 設定画面で絞った範囲の説明 (「シャイニーカラーズ・ソロ曲」)。結果と共有文に出す。 */
     val scopeLabel: String,
     /** 答えの列。L / R / T の 1 文字ずつ。 */
     val answers: String,

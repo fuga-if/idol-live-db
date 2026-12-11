@@ -1,6 +1,7 @@
 ---
 import DetailLayout from "../../layouts/DetailLayout.astro";
 import Section from "../../components/Section.astro";
+import ArticleBlock from "../../components/ArticleBlock.astro";
 import DetailHead from "../../components/DetailHead.astro";
 import IdolTile from "../../components/IdolTile.astro";
 import RefList from "../../components/RefList.astro";
@@ -35,6 +36,11 @@ const unit = page<UnitPage>(Astro.props.data);
       }
     </Fragment>
   </DetailHead>
+
+  {/* 読みもの (このユニットの記事)。書かれていなければ出ない。 */}
+
+  {unit.article && <ArticleBlock article={unit.article} id="unit-article" />}
+
 
   <DetailTabs tabs={unit.tabs} name="unit-tab">
     <Fragment slot="songs">
@@ -77,5 +83,5 @@ const unit = page<UnitPage>(Astro.props.data);
       }
     </Fragment>
   </DetailTabs>
-  {refId && <NoteRefs refKey={`unit:${refId}`} title="このユニットが出てくるノート" />}
+  {refId && <NoteRefs refKey={`unit:${refId}`} title="このユニットが出てくるブログ" />}
 </DetailLayout>

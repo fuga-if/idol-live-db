@@ -47,6 +47,16 @@ impl SnapshotStore {
         Ok(sg::judge(&*self.current()?, &answer_song_id, &guess_song_id))
     }
 
+    /// まだ答えの候補として残っている曲の数 (推理メモの「残り N 曲」)。`guessed_song_ids` は 0 曲目を含む全回答。
+    pub fn song_guess_remaining_count(
+        &self,
+        brand_ids: Vec<String>,
+        answer_song_id: String,
+        guessed_song_ids: Vec<String>,
+    ) -> Result<u32, SnapshotError> {
+        Ok(sg::remaining_count(&*self.current()?, &brand_ids, &answer_song_id, &guessed_song_ids))
+    }
+
     /// 時間切れで答えたことにする曲。
     pub fn song_guess_timeout_pick(
         &self,
@@ -80,6 +90,12 @@ pub fn song_guess_is_over(mode: SongGuessMode, solved: bool, guesses_used: u32) 
 #[uniffi::export]
 pub fn song_guess_result(solved: bool, guesses_used: u32) -> QuizSessionResult {
     sg::song_guess_result(solved, guesses_used)
+}
+
+/// 推理メモ (これまでの回答から分かったこと)。回答を足すたびに呼ぶ。
+#[uniffi::export]
+pub fn song_guess_notes(rows: Vec<SongGuessRow>) -> Vec<sg::SongGuessNote> {
+    sg::song_guess_notes(&rows)
 }
 
 /// シェア文 (正解の曲名は入れない)。

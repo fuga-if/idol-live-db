@@ -607,11 +607,16 @@ pub fn build(raw: RawTables) -> Snapshot {
             )
         })
         .collect();
-    // 略称と id も綴りに入れる (「ミリオン」「ml」で当たる根拠。詳細は Snapshot の注記)。
+    // 略称・通称・id も綴りに入れる (「ミリオン」「デレマス」「ml」で当たる根拠。詳細は Snapshot の注記)。
     let brand_search = brands
         .iter()
         .map(|b| {
-            TextSearchIndex::new([b.id.as_str(), b.name.as_str(), b.short_name.as_str()])
+            let nicknames = crate::domain::brand_label::brand_nicknames(&b.id);
+            TextSearchIndex::new(
+                [b.id.as_str(), b.name.as_str(), b.short_name.as_str()]
+                    .into_iter()
+                    .chain(nicknames.iter().copied()),
+            )
         })
         .collect();
 

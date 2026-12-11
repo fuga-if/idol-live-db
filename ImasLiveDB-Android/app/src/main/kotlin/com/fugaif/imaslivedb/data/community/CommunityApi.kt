@@ -195,8 +195,13 @@ class CommunityApi(private val http: WorkerHttpClient) : PollCommenting, Article
         val votesHidden: Boolean = false,
         /** カテゴリの値。未分類は null。 */
         val category: String? = null,
-        /** 自分がこのお題を通報したか (サーバの `reported_by_me`)。 */
+        /** 自分がこのお題に Bad (通報) を付けたか (サーバの `reported_by_me`)。 */
         val reportedByMe: Boolean = false,
+        /** 自分の Good / Bad ("good" / "bad"、サーバの `my_rating`)。付けていなければ null。 */
+        val myRating: String? = null,
+        /** 運営にだけ返る Good / Bad の件数。 */
+        val goodCount: Int? = null,
+        val badCount: Int? = null,
     ) {
         /** iOS Poll.isActive の移植: サーバが active かつ締切前。 */
         val isActive: Boolean get() = status == "active" && endsAtMs > System.currentTimeMillis()
@@ -982,9 +987,9 @@ class CommunityApi(private val http: WorkerHttpClient) : PollCommenting, Article
         send("DELETE", "/polls/${enc(id)}", null)
     }
 
-    /** POST /polls/{id}/report — お題を通報する (同じ人が重ねても 1 件)。本文はコア。 */
-    suspend fun reportPoll(id: String, reason: String): Boolean = withContext(Dispatchers.IO) {
-        send("POST", "/polls/${enc(id)}/report", JSONObject(uniffi.imas_core.pollReportBodyJson(reason)))
+    /** PUT /polls/{id}/rating — お題に Good / Bad を付ける・外す (null)。Bad は通報と同じ。本文はコア。 */
+    suspend fun ratePoll(id: String, rating: uniffi.imas_core.PollRating?): Boolean = withContext(Dispatchers.IO) {
+        send("PUT", "/polls/${enc(id)}/rating", JSONObject(uniffi.imas_core.pollRatingBodyJson(rating)))
     }
 
     /** PUT /admin/polls/{id} — 運営がお題の状態を変える (戻す = "active")。 */
@@ -1047,6 +1052,9 @@ class CommunityApi(private val http: WorkerHttpClient) : PollCommenting, Article
             votesHidden = json.optBoolean("votes_hidden", false),
             category = poll.strOrNull("category"),
             reportedByMe = poll.optBoolean("reported_by_me", false),
+            myRating = poll.strOrNull("my_rating"),
+            goodCount = if (poll.has("good_count")) poll.optInt("good_count") else null,
+            badCount = if (poll.has("bad_count")) poll.optInt("bad_count") else null,
         )
     }
 

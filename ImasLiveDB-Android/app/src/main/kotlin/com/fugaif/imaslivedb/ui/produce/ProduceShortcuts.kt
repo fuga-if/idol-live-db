@@ -1,0 +1,217 @@
+package com.fugaif.imaslivedb.ui.produce
+
+import com.fugaif.imaslivedb.ui.settings.MeTopBarButton
+import com.fugaif.imaslivedb.ui.articles.LocalArticleNavigator
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
+import androidx.compose.runtime.remember
+import com.fugaif.imaslivedb.ui.navigation.icon
+import com.fugaif.imaslivedb.ui.navigation.LocalOpenDestination
+import uniffi.imas_core.appNavigationSectionsWithTabs
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ListAlt
+import androidx.compose.material.icons.automirrored.filled.QueueMusic
+import androidx.compose.material.icons.filled.AttachMoney
+import androidx.compose.material.icons.filled.Badge
+import androidx.compose.material.icons.filled.Inbox
+import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FormatListNumbered
+import androidx.compose.material.icons.filled.HowToVote
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.LocalFireDepartment
+import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Sell
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.SportsEsports
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.ThumbUp
+import androidx.compose.material.icons.filled.Timeline
+import androidx.compose.material.icons.filled.WorkspacePremium
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.fugaif.imaslivedb.data.games.GameKind
+import com.fugaif.imaslivedb.data.games.QuizSuspended
+import com.fugaif.imaslivedb.data.model.Idol
+import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.ui.designsystem.ImasAvatar
+import com.fugaif.imaslivedb.ui.designsystem.ImasCard
+import com.fugaif.imaslivedb.ui.designsystem.ImasCardList
+import com.fugaif.imaslivedb.ui.designsystem.ImasCarousel
+import com.fugaif.imaslivedb.ui.designsystem.ImasChip
+import com.fugaif.imaslivedb.ui.designsystem.ImasChipFlow
+import com.fugaif.imaslivedb.ui.designsystem.ImasChipStyle
+import com.fugaif.imaslivedb.ui.designsystem.ImasEmptyState
+import com.fugaif.imaslivedb.ui.designsystem.ImasErrorAlert
+import com.fugaif.imaslivedb.ui.designsystem.ImasFeatureAction
+import com.fugaif.imaslivedb.ui.designsystem.ImasFeatureCard
+import com.fugaif.imaslivedb.ui.designsystem.ImasPass
+import com.fugaif.imaslivedb.ui.designsystem.ImasSection
+import com.fugaif.imaslivedb.ui.designsystem.ImasSectionHeaderStyle
+import com.fugaif.imaslivedb.ui.designsystem.ImasShimmer
+import com.fugaif.imaslivedb.ui.designsystem.ImasShortcutGroup
+import com.fugaif.imaslivedb.ui.designsystem.ImasShortcutTile
+import com.fugaif.imaslivedb.ui.designsystem.ImasStatGrid
+import com.fugaif.imaslivedb.ui.designsystem.ImasStatTile
+import com.fugaif.imaslivedb.ui.designsystem.ImasEntryCard
+import com.fugaif.imaslivedb.data.community.ContributionFeedbackService
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.FormatQuote
+import com.fugaif.imaslivedb.ui.designsystem.ImasTicket
+import com.fugaif.imaslivedb.ui.designsystem.ImasTicketRow
+import com.fugaif.imaslivedb.ui.designsystem.ImasButton
+import com.fugaif.imaslivedb.ui.designsystem.ImasButtonRole
+import com.fugaif.imaslivedb.ui.designsystem.ImasButtonSize
+import com.fugaif.imaslivedb.ui.designsystem.ImasNavRow
+import com.fugaif.imaslivedb.ui.designsystem.ImasPage
+import com.fugaif.imaslivedb.ui.theme.AppPreferences
+import com.fugaif.imaslivedb.ui.designsystem.ImasMeAvatar
+import com.fugaif.imaslivedb.ui.theme.DS
+
+/** 入口の「しらべる」(統計・年表・用語辞典・タグ・動き・タグ一覧)。横メニューの「しらべる」(iOS `ResearchShortcutGroup`)。 */
+@Composable
+internal fun ResearchShortcutGroup(
+    pickSeed: String?,
+    onNavigateToStats: () -> Unit,
+    onNavigateToTimeline: () -> Unit,
+    onNavigateToTagActivity: () -> Unit,
+    onNavigateToEditHistory: () -> Unit,
+    onNavigateToTagList: () -> Unit
+) {
+    val articleNavigator = LocalArticleNavigator.current
+    ImasShortcutGroup("しらべる") {
+        ImasShortcutTile(Icons.Filled.BarChart, "統計", seed = pickSeed, onClick = onNavigateToStats)
+        // 年表は担当アイドルのブランドから開く (見たい歴史はたいてい担当の歴史)。
+        ImasShortcutTile(Icons.Filled.Timeline, "年表", seed = pickSeed, onClick = onNavigateToTimeline)
+        if (articleNavigator != null) {
+            ImasShortcutTile(Icons.AutoMirrored.Outlined.MenuBook, "用語辞典", seed = pickSeed, onClick = { articleNavigator.openGlossary() })
+        }
+        ImasShortcutTile(Icons.Filled.LocalFireDepartment, "タグ", seed = pickSeed, onClick = onNavigateToTagActivity)
+        ImasShortcutTile(Icons.Filled.History, "動き", seed = pickSeed, onClick = onNavigateToEditHistory)
+        // iOS のタグの行き先 (TagActivityView) から辿るタグ一覧。Android はここから開く。
+        ImasShortcutTile(Icons.Filled.Sell, "タグ一覧", seed = pickSeed, onClick = onNavigateToTagList)
+    }
+}
+
+/**
+ * 「あなたの記録」。件数タイルを格子で並べ、押すとそれぞれの一覧へ。
+ *
+ * iOS はここに「予想」タイルも置くが、Android にはまだ「マイ予想」の一覧 (/me/predictions) が無い
+ * (セトリ予想そのものは公演のセトリ画面にある)。常に 0 で行き先も無いタイルを出すと
+ * 「壊れている」と読まれるので、一覧が入るまで出さない。
+ */
+@Composable
+internal fun ActivitySection(
+    state: ProduceUiState,
+    onAttendedClick: () -> Unit,
+    onFavoritesClick: () -> Unit,
+    onContributionsClick: () -> Unit,
+    feedback: ContributionFeedbackService.Feedback?,
+    onVotesClick: () -> Unit,
+    onCollectedClick: () -> Unit,
+    onMasteryClick: () -> Unit,
+    onLedgerClick: () -> Unit,
+    onCardCaseClick: () -> Unit,
+    onPlaylistsClick: () -> Unit
+) {
+    val tiles = listOf(
+        ActivityTile(Icons.Filled.Mic, "${state.attendedCount}", "参加ライブ", onAttendedClick),
+        ActivityTile(Icons.Filled.Star, "${state.favoriteCount}", "お気に入り", onFavoritesClick),
+        ActivityTile(Icons.AutoMirrored.Filled.ListAlt, "${state.contributionCount}", "投稿", onContributionsClick),
+        ActivityTile(Icons.Filled.HowToVote, "${state.voteCount}", "投票", onVotesClick),
+        ActivityTile(Icons.Filled.MusicNote, "${state.collectedCount}", "回収", onCollectedClick),
+        ActivityTile(Icons.Filled.BarChart, "${state.masteryCount}", "習熟度", onMasteryClick),
+        // 件数ではなく金額を出す — 「いくら使ったか」は件数では読めない。
+        ActivityTile(Icons.Filled.AttachMoney, state.ledgerTotalLabel, "収支", onLedgerClick),
+        ActivityTile(Icons.Filled.Inbox, "${state.cardCaseCount}", "名刺入れ", onCardCaseClick)
+    )
+    ImasSection("あなたの記録", style = ImasSectionHeaderStyle.SMALL) {
+        // 数の格子・手応えのカード・プレイリストの行は、どれも角丸の面 1 枚ずつ。面どうしは同じ間隔で積む
+        // (ImasSection は中身を詰めて重ねるので、ここで間を取らないと面がくっついて見える)。
+        Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
+            ImasStatGrid(columns = 4) {
+                tiles.forEach { tile ->
+                    ImasStatTile(
+                        icon = tile.icon,
+                        value = tile.value,
+                        label = tile.label,
+                        seed = state.pickSeed,
+                        tappable = true,
+                        onClick = tile.onClick
+                    )
+                }
+            }
+            // 自分の編集への手応え。Good の新着と、先週セトリが見られた数 (どちらも 0 なら出さない)。
+            // 押すと「マイ投稿」へ (そこで新着を既読にする)。
+            val lyrics = feedback?.lyrics
+            if (lyrics != null && lyrics.newPublishedCount > 0) {
+                ImasEntryCard(
+                    icon = Icons.Filled.FormatQuote,
+                    title = "あなたが投稿した歌詞が ${lyrics.newPublishedCount} 曲公開されました",
+                    preview = if (lyrics.likeTotal > 0) "ここ好き ${lyrics.likeTotal}" else null,
+                    seed = state.pickSeed,
+                    onClick = onContributionsClick
+                )
+            }
+            if (feedback != null && feedback.newGoodTotal > 0) {
+                ImasEntryCard(
+                    icon = Icons.Filled.ThumbUp,
+                    title = "あなたの編集に Good が ${feedback.newGoodTotal} 件届きました",
+                    preview = feedback.goods.firstOrNull { it.newGoodCount > 0 }?.summary,
+                    seed = state.pickSeed,
+                    onClick = onContributionsClick
+                )
+            }
+            val reach = feedback?.setlistReach
+            if (reach != null && reach.viewers > 0) {
+                ImasEntryCard(
+                    icon = Icons.Filled.Visibility,
+                    title = "先週、あなたが入れたセトリが のべ ${reach.viewers} 人に見られました",
+                    preview = "${reach.shows} 公演のセトリ",
+                    seed = state.pickSeed,
+                    onClick = onContributionsClick
+                )
+            }
+            // 行は面を持たないので、ほかの面と同じ角丸の面に入れる。
+            ImasCardList {
+                ImasNavRow(
+                    title = "プレイリスト",
+                    subtitle = "曲を並べて Apple Music で続けて聴く",
+                    icon = Icons.Filled.MusicNote,
+                    seed = state.pickSeed,
+                    onClick = onPlaylistsClick
+                )
+            }
+        }
+    }
+}
+
+private data class ActivityTile(
+    val icon: ImageVector,
+    val value: String,
+    val label: String,
+    val onClick: () -> Unit
+)

@@ -1,0 +1,10 @@
+{
+ "title": "ミリオン 10th ANNIVERSARY LIVE の正式名・特設・開演時刻",
+ "author": "claude (daily-data-crawl 2026-12-08)",
+ "source": "https://idolmaster-official.jp/news/01_20194 / https://idolmaster-official.jp/live_event/million_theater10th/ticket/",
+ "fixes": [
+  {"table": "events", "id": "ev_アイドルマスター_ミリオンライブ_シアターデイズ_10周年記念ライブ", "fields": {"name": "THE IDOLM@STER MILLION LIVE! 10th ANNIVERSARY THANKS TO YOU THEATER DAYS", "ticket_url": "https://idolmaster-official.jp/live_event/million_theater10th/ticket/"}, "note": "2026-12-07 のミリシタ生配信でライブタイトル公開・特設オープン。id は据え置き（future_events.json からは項目を外す）"},
+  {"table": "shows", "id": "sh_アイドルマスター_ミリオンライブ_シアターデイズ_10周年記念ライブ_1", "fields": {"start_time": "17:00"}, "note": "DAY1 開場15:30 / 開演17:00"},
+  {"table": "shows", "id": "sh_アイドルマスター_ミリオンライブ_シアターデイズ_10周年記念ライブ_2", "fields": {"start_time": "17:00"}, "note": "DAY2 開場15:30 / 開演17:00"}
+ ]
+}

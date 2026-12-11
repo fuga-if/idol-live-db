@@ -356,6 +356,8 @@ struct EventDetailView: View {
     @ViewBuilder
     private var infoPanel: some View {
         VStack(alignment: .leading, spacing: DS.Space.screen) {
+            ArticleReadingSection(targetType: "event", targetId: event.id, title: event.name, navigate: { go($0) })
+                .padding(.horizontal, DS.Space.screen)
             if let stats = vm.stats {
                 ImasStatGrid(columns: 2) {
                     ImasStatTile(systemImage: "music.mic", value: "\(stats.showCount)", label: "公演", seed: seed, brand: brandSeed)

@@ -21,6 +21,7 @@
 //! ブランド・名義・開催日のように、**人がその 1 行だけ見て選べる情報**を入れる。
 //! 文言の組み立ては `display_join` / `performer_label` の既存規則に乗せる。
 
+use crate::domain::brand_label;
 use crate::domain::display_join::{join_parts, year_of};
 use crate::domain::event_detail_queries::search_shows_with_event_name;
 use crate::domain::performer_label::song_performer_label as credited_as;
@@ -389,7 +390,7 @@ fn collect_units(snap: &Snapshot, probe: &Probe) -> Vec<(MatchTier, EntityHit)> 
         .collect()
 }
 
-/// 略称 (「ミリオン」) と id ("ml") も `brand_search` の綴りに入っている。
+/// 略称 (「ミリオン」)・通称 (「デレマス」)・id ("ml") も `brand_search` の綴りに入っている。
 /// 人はブランドを正式名で呼ばないので、正式名だけ見ると 1 件も当たらない。
 fn collect_brands(snap: &Snapshot, probe: &Probe) -> Vec<(MatchTier, EntityHit)> {
     snap.brand_order
@@ -397,7 +398,10 @@ fn collect_brands(snap: &Snapshot, probe: &Probe) -> Vec<(MatchTier, EntityHit)>
         .map(|&b| (b as usize, &snap.brands[b as usize]))
         .filter(|(i, _)| probe.hits_index(&snap.brand_search[*i]))
         .map(|(i, brand)| {
-            let tier = probe.tier(&[Some(&brand.id), Some(&brand.name), Some(&brand.short_name)]);
+            // 通称 (「デレマス」) もブランドそのものの名前なので、完全一致を立ててよい。
+            let mut spellings = vec![Some(brand.id.as_str()), Some(brand.name.as_str()), Some(brand.short_name.as_str())];
+            spellings.extend(brand_label::brand_nicknames(&brand.id).iter().map(|n| Some(*n)));
+            let tier = probe.tier(&spellings);
             let members = snap.idols_by_brand[i].len();
             let hint = join_parts([Some(brand.short_name.clone()), Some(format!("{members} 人"))]);
             (tier, hit(EntityKind::Brand, &brand.id, &brand.name, hint, tier))
@@ -542,11 +546,20 @@ mod tests {
         assert!(first.hint.starts_with("20"), "hint={}", first.hint);
     }
 
-    /// 人はブランドを正式名で呼ばない。略称と id で当たらないと、LLM は
+    /// 人はブランドを正式名で呼ばない。略称・通称・id で当たらないと、LLM は
     /// 「ミリオンのライブ」のような普通の言い方で空振りしたことにすら気づけない。
+    /// 画面の名前 (「シンデレラ」) を変えても、古い呼び方 (「デレマス」) で当たり続けること。
     #[test]
-    fn ブランドは略称でも_id_でも引ける() {
-        for (word, id) in [("デレマス", "cg"), ("ミリオン", "ml"), ("シャニマス", "sc"), ("ml", "ml")] {
+    fn ブランドは略称でも通称でも_id_でも引ける() {
+        for (word, id) in [
+            ("シンデレラ", "cg"),
+            ("デレマス", "cg"),
+            ("ミリオン", "ml"),
+            ("ミリマス", "ml"),
+            ("シャイニーカラーズ", "sc"),
+            ("シャニマス", "sc"),
+            ("ml", "ml"),
+        ] {
             let hits = resolve(bundle_snapshot(), word, &[EntityKind::Brand], 5);
             assert_eq!(hits.first().map(|h| h.id.as_str()), Some(id), "{word} が引けない: {hits:?}");
         }

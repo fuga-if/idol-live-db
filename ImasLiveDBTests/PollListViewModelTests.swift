@@ -193,18 +193,18 @@ final class PollListViewModelTests: XCTestCase {
     func testCategoryFilterAsksServerAndReloadsFromTop() async {
         let fake = FakeCommunityVoting()
         fake.pollsByStatus["active"] = [
-            makePoll(id: "s1", target: .song, category: "season"),
-            makePoll(id: "s2", target: .song, category: "mood"),
+            makePoll(id: "s1", target: .song, category: "mood"),
+            makePoll(id: "s2", target: .song, category: "feel"),
             makePoll(id: "i1", target: .idol, category: "looks"),
         ]
         let vm = PollListViewModel(voting: fake)
         await vm.load(active: true)
         XCTAssertEqual(vm.filterLabel, "すべて")
 
-        await vm.changeCategoryFilter("season")
-        XCTAssertEqual(fake.categoryCalls.last, "season")
+        await vm.changeCategoryFilter("mood")
+        XCTAssertEqual(fake.categoryCalls.last, "mood")
         XCTAssertEqual(vm.polls(active: true).map(\.id), ["s1"])
-        XCTAssertEqual(vm.filterLabel, "季節・時間")
+        XCTAssertEqual(vm.filterLabel, "聴きたい場面")
         // 絞っているときの件数は読んだ件数 (件数の口は絞りを知らない)。
         XCTAssertEqual(vm.totalCount(active: true), 1)
 
@@ -221,7 +221,7 @@ final class PollListViewModelTests: XCTestCase {
         // アイドル系どうし (アイドル→ペア) なら選んだまま。
         await vm.changeKindFilter(.pair)
         XCTAssertEqual(vm.categoryFilter, "looks")
-        XCTAssertEqual(vm.filterLabel, "ペア · 見た目")
+        XCTAssertEqual(vm.filterLabel, "ペア · 外見")
         XCTAssertEqual(vm.categoryGroups.count, 1)
 
         // 曲系に変えたら外して読み直す。

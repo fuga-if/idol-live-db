@@ -44,6 +44,8 @@ web_dto! {
         /// タブ (公演・セトリ / 出演 / 情報)。`domain::detail_tabs::event_detail_tabs`。
         pub tabs: Vec<DetailTab>,
         pub app: AppOpen,
+        /// その対象の記事 (用語辞典)。まだ書かれていなければ `None`。
+        pub article: Option<super::index::WebArticle>,
         pub seo: SeoBlock,
     }
 }

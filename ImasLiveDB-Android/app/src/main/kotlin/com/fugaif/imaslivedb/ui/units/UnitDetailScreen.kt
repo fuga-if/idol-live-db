@@ -177,6 +177,8 @@ fun UnitDetailScreen(
                     UnitDetailTab.MEMBERS -> MembersBody(state, onNavigateToIdolDetail)
                     UnitDetailTab.CALLS -> CallsBody(state, callSelection) { callSelection = it }
                     UnitDetailTab.COMMUNITY -> Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                        // 読みもの (このユニットの記事)。
+                        com.fugaif.imaslivedb.ui.articles.ArticleReadingSection("unit", unit.id, unit.displayName)
                         CommunityBody(
                             unitId = unit.id,
                             tags = state.tags,

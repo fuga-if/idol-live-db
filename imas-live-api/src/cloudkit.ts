@@ -462,3 +462,96 @@ export function buildSoftDelete(recordType: string, recordName: string): CloudKi
     },
   };
 }
+
+// ---------------------------------------------------------------------------
+// CloudKit query — modifiedAt が since より後のレコードを古い順に (Pデスクの「アプリの更新」)
+// ---------------------------------------------------------------------------
+
+/** 差分で読んだ 1 件。created はレコードが作られた時刻 (epoch ミリ秒、CloudKit のシステム値)。 */
+export interface CloudKitChangedRecord {
+  recordName: string;
+  fields: Record<string, { value: unknown; type?: string }>;
+  created: number | null;
+  modifiedAt: number;
+  deleted: boolean;
+}
+
+export type CloudKitChangesResult =
+  | { ok: true; records: CloudKitChangedRecord[]; truncated: boolean }
+  | { ok: false; error: string };
+
+/**
+ * recordType のうち modifiedAt > sinceMs のものを modifiedAt の古い順に読む。
+ * maxPages (1 ページ 200 件) で打ち切ったときは truncated = true (続きは次の回に、
+ * 呼び手は最後の modifiedAt から読み直す)。論理削除 (deletedAt) も deleted = true で返す。
+ */
+export async function cloudKitChangesSince(
+  recordType: string,
+  sinceMs: number,
+  desiredKeys: string[],
+  keyId: string,
+  privKeyPem: string,
+  maxPages = 10
+): Promise<CloudKitChangesResult> {
+  const out: CloudKitChangedRecord[] = [];
+  let continuationMarker: string | undefined;
+  for (let page = 0; page < maxPages; page++) {
+    const payload: Record<string, unknown> = {
+      query: {
+        recordType,
+        filterBy: [
+          { fieldName: "modifiedAt", comparator: "GREATER_THAN", fieldValue: { value: sinceMs, type: "TIMESTAMP" } },
+        ],
+        sortBy: [{ fieldName: "modifiedAt", ascending: true }],
+      },
+      resultsLimit: 200,
+      desiredKeys: [...new Set([...desiredKeys, "modifiedAt", "deletedAt"])],
+    };
+    if (continuationMarker) payload.continuationMarker = continuationMarker;
+    const body = utf8(JSON.stringify(payload));
+    let headers: Record<string, string>;
+    try {
+      headers = await signRequest(body, QUERY_PATH, keyId, privKeyPem);
+    } catch (e: any) {
+      return { ok: false, error: `sign error: ${e.message}` };
+    }
+    let res: Response;
+    try {
+      res = await fetch(`${BASE_URL}${QUERY_PATH}`, { method: "POST", headers, body });
+    } catch (e: any) {
+      return { ok: false, error: `fetch error: ${e.message}` };
+    }
+    if (!res.ok) {
+      const text = await res.text().catch(() => "");
+      return { ok: false, error: `CloudKit HTTP ${res.status}: ${text.slice(0, 300)}` };
+    }
+    const data = (await res.json().catch(() => null)) as
+      | {
+          records?: Array<{
+            recordName?: string;
+            serverErrorCode?: string;
+            fields?: Record<string, { value: unknown; type?: string }>;
+            created?: { timestamp?: number };
+          }>;
+          continuationMarker?: string;
+        }
+      | null;
+    if (!data || !Array.isArray(data.records)) return { ok: false, error: "unreadable body" };
+    for (const rec of data.records) {
+      if (rec.serverErrorCode || !rec.recordName || !rec.fields) continue;
+      const modifiedAt = rec.fields.modifiedAt?.value;
+      if (typeof modifiedAt !== "number") continue;
+      const created = typeof rec.created?.timestamp === "number" ? rec.created.timestamp : null;
+      out.push({
+        recordName: rec.recordName,
+        fields: rec.fields,
+        created,
+        modifiedAt,
+        deleted: rec.fields.deletedAt?.value != null,
+      });
+    }
+    continuationMarker = data.continuationMarker;
+    if (!continuationMarker) return { ok: true, records: out, truncated: false };
+  }
+  return { ok: true, records: out, truncated: true };
+}

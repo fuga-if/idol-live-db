@@ -1,6 +1,8 @@
 //! みんなの投票の結果画像の FFI 面。ロジックは domain::poll_result_card。
 
-use crate::domain::poll_result_card::{self, PollResultCard, PollResultCardInput, PollVoteCard, PollVoteCardInput};
+use crate::domain::poll_result_card::{
+    self, PollResultCard, PollResultCardInput, PollShareSet, PollShareSetInput, PollVoteCard, PollVoteCardInput,
+};
 
 /// 結果画像に載せる中身 (見出し・順位・表彰台と下の行)。画像を作る時点で 1 回呼ぶ。
 #[uniffi::export]
@@ -18,4 +20,22 @@ pub fn poll_competition_ranks(votes: Vec<u32>) -> Vec<u32> {
 #[uniffi::export]
 pub fn poll_vote_card(input: PollVoteCardInput) -> PollVoteCard {
     poll_result_card::poll_vote_card(&input)
+}
+
+/// 結果のシェアに並べる画像の組 (全体 + ブランド別) と、開いたときの ✓。
+#[uniffi::export]
+pub fn poll_share_set(input: PollShareSetInput) -> PollShareSet {
+    poll_result_card::poll_share_set(&input)
+}
+
+/// シェアのボタンの文言 (選んだ枚数で変わる)。
+#[uniffi::export]
+pub fn poll_share_button_label(selected_count: u32) -> String {
+    poll_result_card::poll_share_button_label(selected_count)
+}
+
+/// 選んだ枚数への添え書き (X の 1 ポストに載る数を超えたときだけ)。
+#[uniffi::export]
+pub fn poll_share_note(selected_count: u32) -> Option<String> {
+    poll_result_card::poll_share_note(selected_count)
 }

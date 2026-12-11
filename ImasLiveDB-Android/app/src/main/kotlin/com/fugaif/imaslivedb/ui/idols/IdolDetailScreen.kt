@@ -263,6 +263,11 @@ fun IdolDetailScreen(
                         modifier = Modifier.padding(top = DS.Space.screen, start = DS.Space.screen, end = DS.Space.screen)
                     )
                     else -> Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                        // 読みもの (このアイドルの記事)。
+                        com.fugaif.imaslivedb.ui.articles.ArticleReadingSection(
+                            "idol", idol.id, idol.name,
+                            modifier = Modifier.padding(top = DS.Space.screen)
+                        )
                         CommunityBody(
                             idolId = idol.id,
                             seed = idol.color,

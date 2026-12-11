@@ -69,6 +69,12 @@ class FilteredSongsViewModel(
                     songs = songs.fetchSongs(SongSearchFilter(songType = value, excludeLiveOnly = false))
                 )
             }
+            SongFilterKind.IDS -> {
+                val title = value.substringBefore('|')
+                val ids = value.substringAfter('|', "").split(',').filter { it.isNotBlank() }
+                val byId = songs.fetchSongsByIds(ids).associateBy { it.id }
+                emit(title = title, songs = ids.mapNotNull { byId[it] }.map { SongWithArtists(it, it.singerLabel ?: "") })
+            }
             SongFilterKind.CD_SERIES -> emit(title = value, songs = songs.fetchSongsByCdSeries(value))
             SongFilterKind.SERIES_GROUP -> emit(title = value, songs = songs.fetchSongsBySeriesGroup(value))
             SongFilterKind.RELEASE_YEAR ->

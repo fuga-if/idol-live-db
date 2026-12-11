@@ -1,4 +1,6 @@
 import Foundation
+import ImageIO
+import UIKit
 
 /// ノート (ブログ) の読み書き (`imas-live-api/src/routes/notes.ts`)。
 /// 書き方の規則・断られたときの言い方はコア (`notes.rs`)。ここは通信だけ。
@@ -9,6 +11,8 @@ enum NoteService {
         struct Author: Decodable, Hashable, Sendable {
             let name: String
             let handle: String?
+            /// プロフィール画像 (無ければ頭文字の判子)。
+            let avatarUrl: String?
         }
         let id: String
         let kind: String
@@ -16,6 +20,7 @@ enum NoteService {
         let preview: String?
         let charCount: Int?
         let showId: String?
+        let showIds: [String]?
         let likeCount: Int?
         let publishedAt: String
         let updatedAt: String?
@@ -30,7 +35,11 @@ enum NoteService {
         let kind: String
         let title: String
         let showId: String?
+        let showIds: [String]?
         let markdown: String
+
+        /// 付けた公演 (古い順)。`showIds` を返さない頃の API なら `showId` の 1 つ。
+        var shows: [String] { NoteService.shows(showIds, showId) }
     }
 
     /// 下書きの一覧の 1 行。
@@ -41,6 +50,7 @@ enum NoteService {
         let title: String
         let head: String
         let showId: String?
+        let showIds: [String]?
         let updatedAt: String
     }
 
@@ -52,6 +62,14 @@ enum NoteService {
         let title: String
         let markdown: String
         let showId: String?
+        let showIds: [String]?
+
+        var shows: [String] { NoteService.shows(showIds, showId) }
+    }
+
+    /// 付けた公演。`showIds` が正、無ければ `showId` の 1 つ。
+    nonisolated static func shows(_ ids: [String]?, _ first: String?) -> [String] {
+        ids ?? first.map { [$0] } ?? []
     }
 
     /// 送る中身。
@@ -59,7 +77,8 @@ enum NoteService {
         var kind: String
         var title: String
         var markdown: String
-        var showId: String?
+        /// 参戦レポの公演 (古い順。同じライブの DAY1・DAY2 など)。
+        var showIds: [String] = []
         /// 書き直しの元のノート (新しく書くなら nil)。
         var noteId: String?
     }
@@ -77,6 +96,22 @@ enum NoteService {
         #endif
         struct R: Decodable { let notes: [Item] }
         let r: R = try await decode(send("GET", "/notes", query: [URLQueryItem(name: "sort", value: "latest")], authorized: false))
+        return r.notes
+    }
+
+    /// フォロー中の書き手のノート (新しい順。Pデスク)。
+    static func following(limit: Int = 20) async throws -> [Item] {
+        struct R: Decodable { let notes: [Item] }
+        let r: R = try await decode(send("GET", "/me/following-notes", query: [URLQueryItem(name: "limit", value: String(limit))]))
+        return r.notes
+    }
+
+    /// 人気のノート (Pデスクで、誰もフォローしていないときに少し出す)。
+    static func popular(limit: Int = 5) async throws -> [Item] {
+        struct R: Decodable { let notes: [Item] }
+        let r: R = try await decode(send("GET", "/notes", query: [
+            URLQueryItem(name: "sort", value: "popular"), URLQueryItem(name: "limit", value: String(limit)),
+        ], authorized: false))
         return r.notes
     }
 
@@ -114,10 +149,13 @@ enum NoteService {
 
     /// 下書きを残す。`draftId` が nil なら作り、作った id を返す。
     static func saveDraft(_ p: Payload, draftId: String?) async throws -> String {
+        #if DEBUG
+        if NotesPreviewHarness.envMode != nil { return draftId ?? "draft_preview" }
+        #endif
         struct R: Decodable { let draft: Ref?; let id: String? }
         struct Ref: Decodable { let id: String }
-        var body: [String: Any] = ["kind": p.kind, "title": p.title, "markdown": p.markdown]
-        if let s = p.showId { body["showId"] = s }
+        var body: [String: Any] = ["kind": p.kind, "title": p.title, "markdown": p.markdown, "showIds": p.showIds]
+        if let s = p.showIds.first { body["showId"] = s }
         if let n = p.noteId { body["noteId"] = n }
         let data = try await send(draftId == nil ? "POST" : "PUT",
                                   draftId.map { "/me/note-drafts/\($0)" } ?? "/me/note-drafts", json: body)
@@ -134,8 +172,8 @@ enum NoteService {
     /// 公開する (`noteId` があれば書き直し)。公開したノートの id を返す。
     static func publish(_ p: Payload, draftId: String?) async throws -> String {
         struct R: Decodable { let note: Full? }
-        var body: [String: Any] = ["kind": p.kind, "title": p.title, "markdown": p.markdown]
-        body["showId"] = p.showId ?? NSNull()
+        var body: [String: Any] = ["kind": p.kind, "title": p.title, "markdown": p.markdown, "showIds": p.showIds]
+        body["showId"] = p.showIds.first ?? NSNull()
         if let draftId { body["draftId"] = draftId }
         let data = try await send(p.noteId == nil ? "POST" : "PUT",
                                   p.noteId.map { "/notes/\($0)" } ?? "/notes", json: body)
@@ -147,6 +185,54 @@ enum NoteService {
     /// 取り下げる (本人)。ページも見られなくなる。
     static func withdraw(id: String) async throws {
         _ = try await send("DELETE", "/notes/\(id)", rejection: noteModerationRejectionMessage)
+    }
+
+    // MARK: - 画像
+
+    /// 写真を上げる。長辺と品質はコアの値に縮めた JPEG にしてから送る (位置情報などの付帯情報は付けない)。
+    /// 返すのは本文に差し込む URL。`progress` には送った割合 (0〜1)。
+    static func uploadImage(_ original: Data, progress: @escaping @Sendable (Double) -> Void) async throws -> String {
+        struct R: Decodable { let url: String }
+        #if DEBUG
+        // 見た目確認用: 縮めるところまでは本物、送るのは止めて進み具合だけ流す。
+        if NotesPreviewHarness.envMode != nil {
+            _ = jpegForUpload(original)
+            for step in 1...10 {
+                try? await Task.sleep(for: .milliseconds(120))
+                progress(Double(step) / 10)
+            }
+            return "https://idollivedb.fugaapp.site/notes/img/preview0001.jpg"
+        }
+        #endif
+        guard let jpeg = await Task.detached(priority: .userInitiated, operation: { jpegForUpload(original) }).value else {
+            throw Failure(message: noteImageRejectionMessage(status: 400, responseJson: ""))
+        }
+        do {
+            let data = try await APIClient.shared.uploadKeepingRejection(
+                "POST", path: "/notes/images", data: jpeg, contentType: "image/jpeg", progress: progress)
+            let r: R = try decode(data)
+            return r.url
+        } catch let r as APIRejection {
+            throw Failure(message: noteImageRejectionMessage(status: UInt16(clamping: r.status), responseJson: r.body))
+        } catch APIClientError.notAuthorized {
+            throw Failure(message: noteImageRejectionMessage(status: 401, responseJson: ""))
+        } catch let f as Failure {
+            throw f
+        } catch {
+            throw Failure(message: noteImageRejectionMessage(status: 0, responseJson: ""))
+        }
+    }
+
+    /// 長辺を縮めた JPEG。向きは焼き込み、元の付帯情報 (位置・機種など) は持ち越さない。
+    nonisolated static func jpegForUpload(_ data: Data) -> Data? {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: Int(noteImageMaxEdge()),
+        ]
+        guard let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { return nil }
+        return UIImage(cgImage: image).jpegData(compressionQuality: noteImageJpegQuality())
     }
 
     // MARK: - 通報

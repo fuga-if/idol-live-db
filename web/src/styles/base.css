@@ -294,6 +294,176 @@ hr {
   text-overflow: ellipsis;
 }
 
+/* --- 自分 (ログイン中だけ。いちばん右) ------------------------------------
+   丸はブログの書き手と同じ「頭文字の判子」。開いたら墨に反転して、どれが開いているかを見せる。
+   中身は紙の札 1 枚: 自分 (名前・@ID → 自分のページ) / 書く / ログアウト。 */
+.site-me {
+  position: relative;
+  flex: none;
+  margin-inline-start: -12px;
+}
+.site-me[hidden] {
+  display: none;
+}
+.site-me__button {
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  cursor: pointer;
+  list-style: none;
+  border-radius: 50%;
+}
+.site-me__button::-webkit-details-marker {
+  display: none;
+}
+.site-me__avatar {
+  --size: 34px;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--size);
+  block-size: var(--size);
+  border-radius: 50%;
+  background: var(--ds-ticket);
+  box-shadow: inset 0 0 0 2px var(--ds-ink);
+  color: var(--ds-ticket-ink);
+  font-size: var(--fs-subhead);
+  font-weight: 700;
+  line-height: 1;
+}
+.site-me__button:hover .site-me__avatar {
+  background: var(--ds-ticket-hover);
+}
+.site-me[open] .site-me__button .site-me__avatar {
+  background: var(--ds-sys);
+  color: var(--ds-on-sys);
+  box-shadow: none;
+}
+.site-me__button:focus-visible {
+  outline: 2px solid var(--ds-ink);
+  outline-offset: 0;
+}
+.site-me__avatar--photo {
+  position: relative;
+  overflow: hidden;
+  background: var(--ds-fill);
+}
+.site-me__avatar--photo img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+/* 縁の墨の輪は画像の上に重ねる。開いたときは墨の輪を太くして「開いている」を見せる。 */
+.site-me__avatar--photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px var(--ds-ink);
+}
+.site-me[open] .site-me__button .site-me__avatar--photo::after {
+  box-shadow: inset 0 0 0 3px var(--ds-ink);
+}
+.site-me__avatar--lg {
+  --size: 44px;
+  font-size: var(--fs-title3);
+}
+.site-me__panel {
+  position: absolute;
+  inset-block-start: calc(100% + var(--sp2));
+  inset-inline-end: 0;
+  z-index: 30;
+  inline-size: 17.5rem;
+  max-inline-size: calc(100vw - 2rem);
+  padding: var(--sp2);
+  border-radius: var(--r-md);
+  background: var(--ds-surface);
+  box-shadow: var(--ds-surface-edge), var(--ds-shadow2);
+}
+.site-me__who {
+  display: flex;
+  align-items: center;
+  gap: var(--sp4);
+  padding: var(--sp4);
+  border-radius: var(--r-ctl-md);
+  color: var(--ds-ink);
+}
+.site-me__who:hover {
+  background: var(--ds-fill);
+}
+.site-me__names {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+}
+.site-me__name {
+  font-size: var(--fs-callout);
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.site-me__handle {
+  font-size: var(--fs-footnote);
+  color: var(--ds-ink2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.site-me__who[data-unset] .site-me__handle {
+  color: var(--ds-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.site-me__who .chevron {
+  color: var(--ds-ink3);
+}
+.site-me__menu {
+  margin: var(--sp2) 0 0;
+  padding: var(--sp2) 0 0;
+  list-style: none;
+  border-top: 1px dashed var(--ds-ticket-dash);
+}
+.site-me__menu form {
+  margin: 0;
+}
+.site-me__menu a,
+.site-me__menu button {
+  display: flex;
+  align-items: center;
+  gap: var(--sp4);
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding: 0 var(--sp4);
+  border: 0;
+  border-radius: var(--r-ctl-sm);
+  background: none;
+  color: var(--ds-ink);
+  font: inherit;
+  font-size: var(--fs-subhead);
+  text-align: start;
+  cursor: pointer;
+}
+.site-me__menu a:hover,
+.site-me__menu button:hover {
+  background: var(--ds-fill);
+}
+.site-me__menu button {
+  color: var(--ds-ink2);
+}
+.site-me__menu svg {
+  inline-size: 20px;
+  block-size: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 /* 8 項目 + ロゴ + 検索欄が 1 段に入らない幅では、検索を虫眼鏡の丸に畳む。 */
 @media (max-width: 78rem) {
   .site-nav__search {

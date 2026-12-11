@@ -1,0 +1,166 @@
+import SwiftUI
+
+/// 横メニューの開閉と、メニューから開く行き先 (アプリのルートが見て出す)。
+@MainActor
+@Observable
+final class SideMenuState {
+    static let shared = SideMenuState()
+    var isOpen = false
+    var destination: SideMenuDestination?
+
+    func open() {
+        AppAnalytics.tap("side_menu.open")
+        isOpen = true
+    }
+
+    /// メニューを閉じてから行き先を出す (閉じる動きとシートが重ならないよう少し待つ)。
+    func go(_ dest: SideMenuDestination) {
+        isOpen = false
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(220))
+            destination = dest
+        }
+    }
+}
+
+/// 横メニューから開く画面。
+enum SideMenuDestination: String, Identifiable {
+    case me, settings, oshi, notes, producerCard, help, login
+    case polls, play, records, research
+    var id: String { rawValue }
+}
+
+/// 横メニューの中身。上に自分 (押すと「自分」の画面)、真ん中に自分の入口、いちばん下に設定・使い方・ログイン/ログアウト。
+struct SideMenuView: View {
+    @State private var state = SideMenuState.shared
+    @State private var showLogoutConfirm = false
+    @State private var records = MyRecordsModel.shared
+    private var auth: AuthService { AuthService.shared }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if auth.isSignedIn {
+                ImasSideMenuHeader(
+                    monogram: auth.avatarMonogram, imageURL: auth.avatarURL,
+                    title: auth.userName ?? "ユーザー",
+                    subtitle: auth.writerHandle.map { "@\($0)" }
+                ) { state.go(.me) }
+            } else {
+                ImasSideMenuHeader(
+                    monogram: nil, title: "ログインしていません",
+                    subtitle: "ログインすると編集・投票・ブログができます"
+                ) { state.go(.login) }
+            }
+            ScrollView {
+                VStack(spacing: 0) {
+                    item("担当アイドル", "heart", .oshi, count: records.pickCount)
+                    item("P名刺", "person.text.rectangle", .producerCard)
+                    ImasRowDivider(inset: DS.Space.rowH)
+                    // お題とブログは 1 行で直に開く。区分 (遊ぶ・記録・しらべる) は押すとその区分の一覧の画面 (タブとは別)。
+                    item("お題", "chart.bar.doc.horizontal", .polls)
+                    item("ブログ", "pencil.line", .notes)
+                    item("遊ぶ", "gamecontroller", .play)
+                    item("記録", "chart.bar.fill", .records, count: records.attendedCount, countLabel: "参加")
+                    item("しらべる", "magnifyingglass", .research)
+                }
+                .padding(.vertical, DS.Space.gap)
+            }
+            ImasRowDivider()
+            VStack(spacing: 0) {
+                item("設定", "gearshape", .settings)
+                item("使い方", "questionmark.circle", .help)
+                if auth.isSignedIn {
+                    Button {
+                        showLogoutConfirm = true
+                    } label: {
+                        ImasNavRow(title: "ログアウト", systemImage: "rectangle.portrait.and.arrow.right", showsChevron: false)
+                    }
+                    .buttonStyle(.imasRow)
+                } else {
+                    item("ログイン", "person.badge.key", .login)
+                }
+            }
+            .padding(.vertical, DS.Space.gap)
+        }
+        .task(id: state.isOpen) { if state.isOpen { await records.loadLocal() } }
+        .imasConfirmDestructive("ログアウトしますか？", isPresented: $showLogoutConfirm, actionTitle: "ログアウト") {
+            AppAnalytics.tap("side_menu.logout")
+            auth.signOut()
+        }
+    }
+
+    /// 行。右に数を薄く添える (0 なら出さない)。
+    private func item(_ title: String, _ symbol: String, _ dest: SideMenuDestination,
+                      count: Int = 0, countLabel: String? = nil) -> some View {
+        Button {
+            AppAnalytics.tap("side_menu.\(dest.rawValue)")
+            state.go(dest)
+        } label: {
+            ImasNavRow(title: title, systemImage: symbol,
+                       value: count > 0 ? [countLabel, "\(count)"].compactMap { $0 }.joined(separator: " ") : nil,
+                       showsChevron: false)
+        }
+        .buttonStyle(.imasRow)
+    }
+}
+
+/// 横メニューから開く画面 (シート)。自前のナビゲーションを持たない画面は包んで「閉じる」を付ける。
+struct SideMenuDestinationScreen: View {
+    let destination: SideMenuDestination
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        switch destination {
+        case .me: MyPageView(scope: .me)
+        case .settings: MyPageView(scope: .settings)
+        case .help: HelpView()
+        case .login: LoginToEditSheet()
+        // ログイン中は自分のブログから、未ログインはみんなのブログから。
+        case .notes: wrapped { NotesView(initialTab: AuthService.shared.isSignedIn ? 1 : 0) }
+        case .producerCard: wrapped { MyProducerCardView() }
+        case .oshi: MyOshiView()
+        case .polls: PollsHubView()
+        case .play: PlayHubView()
+        case .records: RecordsHubView()
+        case .research: ResearchHubView()
+        }
+    }
+
+    private func wrapped<V: View>(@ViewBuilder _ content: () -> V) -> some View {
+        NavigationStack {
+            content().imasSheetToolbar(.read(onClose: { dismiss() }))
+        }
+    }
+}
+
+/// タブのルート画面の左上に置く自分のアイコン。押すと横メニュー。
+struct MeToolbarButton: View {
+    private var auth: AuthService { AuthService.shared }
+
+    var body: some View {
+        Button {
+            SideMenuState.shared.open()
+        } label: {
+            ImasMeAvatar(monogram: auth.avatarMonogram, imageURL: auth.avatarURL, size: 30)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(auth.isSignedIn ? "メニュー (\(auth.userName ?? "アカウント"))" : "メニュー")
+    }
+}
+
+extension View {
+    /// タブのルート画面: 左上に自分のアイコン、左端から右へ払うと横メニュー。
+    func sideMenuRoot() -> some View {
+        self
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) { MeToolbarButton() }
+            }
+            .imasSideMenuEdge { SideMenuState.shared.open() }
+    }
+
+    /// タブのルートのときだけ `sideMenuRoot()` を付ける。
+    @ViewBuilder
+    func sideMenuRoot(_ enabled: Bool) -> some View {
+        if enabled { sideMenuRoot() } else { self }
+    }
+}

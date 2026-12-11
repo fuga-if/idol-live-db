@@ -1,0 +1,24 @@
+{
+ "title": "xR LIVE REVIVAL 現地チケット一般販売2次(先着)・当日券",
+ "author": "claude (daily-data-crawl 2026-12-08)",
+ "ticket_sales": [
+  {"event_id": "ev_xr_live_revival", "show_ids": ["sh_xr_live_revival_1","sh_xr_live_revival_2","sh_xr_live_revival_3"], "kind": "first_come", "name": "一般販売2次(先着)（12月12日 はんげつであえたら）",
+   "starts_at": "2026-12-08 18:00", "ends_at": "2026-12-11 23:00", "url": "https://asobiticket2.asobistore.jp/receptions/b7de77f6-2703-4b3f-9ec5-8f31ded34af9",
+   "note": "各公演前日23:00まで。1公演2枚まで(複数公演申込可)。3公演通し券・早期限定グッズ付きチケットの取り扱いなし。クレジットカードのみ。", "source_url": "https://idolmaster-official.jp/news/01_20526", "sort_order": 10},
+  {"event_id": "ev_xr_live_revival", "show_ids": ["sh_xr_live_revival_4"], "kind": "first_come", "name": "一般販売2次(先着)（12月13日 Pop’n ToyBox!! もういっかい！）",
+   "starts_at": "2026-12-08 18:00", "ends_at": "2026-12-12 23:00", "url": "https://asobiticket2.asobistore.jp/receptions/b7de77f6-2703-4b3f-9ec5-8f31ded34af9",
+   "note": "公演前日23:00まで。1公演2枚まで。早期限定グッズ付きチケットの取り扱いなし。クレジットカードのみ。", "source_url": "https://idolmaster-official.jp/news/01_20526", "sort_order": 11},
+  {"event_id": "ev_xr_live_revival", "show_ids": ["sh_xr_live_revival_1"], "kind": "same_day", "name": "当日券(先着)（第一公演 12月12日 友藍）",
+   "starts_at": "2026-12-12 00:00", "ends_at": "2026-12-12 13:00", "url": "https://asobiticket2.asobistore.jp/receptions/3215e897-7059-4fa6-b2fe-4a65adcf8131",
+   "note": "WEB販売のみ(会場販売なし)。10,300円。1公演1枚まで。一般販売2次で売り切れた場合は実施なし。", "source_url": "https://idolmaster-official.jp/news/01_20526", "sort_order": 20},
+  {"event_id": "ev_xr_live_revival", "show_ids": ["sh_xr_live_revival_2"], "kind": "same_day", "name": "当日券(先着)（第二公演 12月12日 悲藍）",
+   "starts_at": "2026-12-12 00:00", "ends_at": "2026-12-12 16:30", "url": "https://asobiticket2.asobistore.jp/receptions/3215e897-7059-4fa6-b2fe-4a65adcf8131",
+   "note": "WEB販売のみ(会場販売なし)。10,300円。1公演1枚まで。一般販売2次で売り切れた場合は実施なし。", "source_url": "https://idolmaster-official.jp/news/01_20526", "sort_order": 21},
+  {"event_id": "ev_xr_live_revival", "show_ids": ["sh_xr_live_revival_3"], "kind": "same_day", "name": "当日券(先着)（第三公演 12月12日 純藍）",
+   "starts_at": "2026-12-12 00:00", "ends_at": "2026-12-12 20:00", "url": "https://asobiticket2.asobistore.jp/receptions/3215e897-7059-4fa6-b2fe-4a65adcf8131",
+   "note": "WEB販売のみ(会場販売なし)。10,300円。1公演1枚まで。一般販売2次で売り切れた場合は実施なし。", "source_url": "https://idolmaster-official.jp/news/01_20526", "sort_order": 22},
+  {"event_id": "ev_xr_live_revival", "show_ids": ["sh_xr_live_revival_4"], "kind": "same_day", "name": "当日券(先着)（第四公演 12月13日 夕方公演）",
+   "starts_at": "2026-12-13 00:00", "ends_at": "2026-12-13 17:00", "url": "https://asobiticket2.asobistore.jp/receptions/3215e897-7059-4fa6-b2fe-4a65adcf8131",
+   "note": "WEB販売のみ(会場販売なし)。10,300円。1公演1枚まで。一般販売2次で売り切れた場合は実施なし。", "source_url": "https://idolmaster-official.jp/news/01_20526", "sort_order": 23}
+ ]
+}

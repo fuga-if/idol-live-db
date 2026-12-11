@@ -36,6 +36,17 @@ import androidx.navigation.NavType
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import com.fugaif.imaslivedb.ui.designsystem.ImasSideMenu
+import com.fugaif.imaslivedb.ui.designsystem.ImasSideMenuEdgeStrip
+import com.fugaif.imaslivedb.ui.designsystem.ImasFullScreenDialog
+import com.fugaif.imaslivedb.ui.settings.HelpScreen
+import com.fugaif.imaslivedb.ui.produce.RecordsHubScreen
+import com.fugaif.imaslivedb.ui.produce.ResearchHubScreen
+import com.fugaif.imaslivedb.ui.settings.SettingsScope
+import com.fugaif.imaslivedb.ui.settings.SideMenuContent
+import com.fugaif.imaslivedb.ui.settings.SideMenuController
+import com.fugaif.imaslivedb.ui.settings.SideMenuDestination
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.fugaif.imaslivedb.ui.components.NowPlayingBar
@@ -98,7 +109,9 @@ import com.fugaif.imaslivedb.ui.playlists.PlaylistDetailScreen
 import com.fugaif.imaslivedb.ui.playlists.PlaylistsScreen
 import com.fugaif.imaslivedb.ui.mastery.MasteryScreen
 import com.fugaif.imaslivedb.ui.produce.CollectedSongsScreen
-import com.fugaif.imaslivedb.ui.produce.ProduceScreen
+import com.fugaif.imaslivedb.ui.produce.PDeskNavigation
+import com.fugaif.imaslivedb.ui.produce.PDeskScreen
+import com.fugaif.imaslivedb.ui.filtered.SongFilterKind
 import com.fugaif.imaslivedb.ui.produce.RecentsStore
 import com.fugaif.imaslivedb.ui.timeline.BrandTimelineScreen
 import com.fugaif.imaslivedb.ui.schedule.CalendarScreen
@@ -139,6 +152,9 @@ private const val ALL_BRANDS = "all"
 
 /** 年表をサイドバーから開くときの根。ブランド未指定 = 先頭ブランド (ルート引数の要らない入口)。 */
 private const val ROUTE_TIMELINE_ROOT = "brand_timeline_root"
+/** 横メニューの区分から開く一覧の画面 (プロデュースのグラフに積む)。 */
+private const val ROUTE_HUB_RECORDS = "hub_records"
+private const val ROUTE_HUB_RESEARCH = "hub_research"
 
 /** 広い画面とみなす幅。iOS の regular size class (iPad 全幅・Mac) に当たる。 */
 private const val WIDE_SCREEN_MIN_DP = 600
@@ -283,6 +299,46 @@ fun AppNavigation() {
         }
     }
 
+    // 横メニューから開く画面。P名刺・名刺入れはプロデュースのタブに積む (チャットの「画面を開く」と同じ)。
+    // 自分・設定・使い方はタブの上に全画面で重ねる (iOS はシート)。
+    val menuDest = SideMenuController.destination
+    var menuOverlay by remember { mutableStateOf<SideMenuDestination?>(null) }
+    val openInProduce: (String) -> Unit = { route ->
+        current = AppDestination.PRODUCE
+        val nav = navControllers.getValue(AppDestination.PRODUCE)
+        nav.navigate(route) { launchSingleTop = true }
+    }
+    LaunchedEffect(menuDest) {
+        val dest = menuDest ?: return@LaunchedEffect
+        SideMenuController.destination = null
+        when (dest) {
+            SideMenuDestination.PRODUCER_CARD, SideMenuDestination.PLAY, SideMenuDestination.RECORDS,
+            SideMenuDestination.RESEARCH, SideMenuDestination.POLLS -> {
+                current = AppDestination.PRODUCE
+                val nav = navControllers.getValue(AppDestination.PRODUCE)
+                nav.currentBackStackEntryFlow.first()
+                val route = when (dest) {
+                    SideMenuDestination.PRODUCER_CARD -> NavRoutes.ProducerCard.route
+                    SideMenuDestination.PLAY -> NavRoutes.GamesHub.route
+                    SideMenuDestination.RECORDS -> ROUTE_HUB_RECORDS
+                    SideMenuDestination.RESEARCH -> ROUTE_HUB_RESEARCH
+                    else -> NavRoutes.Polls.route
+                }
+                nav.navigate(route) { launchSingleTop = true }
+            }
+            else -> menuOverlay = dest
+        }
+    }
+    // タブのルートにいるときだけ、左端から右へ払って横メニューを開ける。
+    val currentEntry by navControllers.getValue(current).currentBackStackEntryAsState()
+    val atTabRoot = currentEntry != null && navControllers.getValue(current).previousBackStackEntry == null
+
+    // Pデスクの未読の数をタブに出すため、開く前に 1 回読む (画面と同じ 1 つを見る)。
+    val pdesk = com.fugaif.imaslivedb.ui.produce.pDeskViewModel()
+    val pdeskState by pdesk.uiState.collectAsState()
+    LaunchedEffect(Unit) { pdesk.refresh() }
+
+    Box(Modifier.fillMaxSize()) {
     Row {
         if (wide) {
             AppSidebar(
@@ -300,7 +356,10 @@ fun AppNavigation() {
                 // ナビゲーションバー本体 (地は平らなまま)。再生中バーはここに相乗りせず、
                 // 中身の上に浮く枠として下で重ねる (ステージの間は出さない)。
                 if (!wide && !BottomBarVisibility.isHidden) {
-                    BottomNavBar(items = barItems, current = current, onSelect = selectDestination)
+                    BottomNavBar(
+                        items = barItems, current = current, onSelect = selectDestination,
+                        badges = mapOf(AppDestination.PRODUCE to pdeskState.unreadCount)
+                    )
                 }
             }
         ) { innerPadding ->
@@ -335,6 +394,32 @@ fun AppNavigation() {
                         modifier = Modifier.align(Alignment.BottomCenter)
                     )
                 }
+            }
+        }
+    }
+    if (atTabRoot && !BottomBarVisibility.isHidden) {
+        ImasSideMenuEdgeStrip(open = SideMenuController::open, modifier = Modifier.align(Alignment.CenterStart))
+    }
+    ImasSideMenu(isOpen = SideMenuController.isOpen, onClose = { SideMenuController.isOpen = false }) {
+        SideMenuContent()
+    }
+    }
+    menuOverlay?.let { dest ->
+        val close = { menuOverlay = null }
+        ImasFullScreenDialog(onDismissRequest = close) {
+            when (dest) {
+                SideMenuDestination.HELP -> HelpScreen(onBack = close)
+                // 担当アイドル (iOS `MyOshiView`)。入場証を押すとプロデュースのタブでアイドル詳細。
+                SideMenuDestination.OSHI -> com.fugaif.imaslivedb.ui.settings.MyOshiScreen(
+                    onBack = close,
+                    onOpenIdol = { close(); openInProduce(NavRoutes.IdolDetail.createRoute(it)) }
+                )
+                else -> SettingsScreen(
+                    onBack = close,
+                    scope = if (dest == SideMenuDestination.SETTINGS) SettingsScope.SETTINGS else SettingsScope.ME,
+                    onOpenIdol = { close(); openInProduce(NavRoutes.IdolDetail.createRoute(it)) },
+                    onOpenProducerCard = { close(); openInProduce(NavRoutes.ProducerCard.route) }
+                )
             }
         }
     }
@@ -462,7 +547,14 @@ internal fun NavGraphBuilder.scheduleNavGraph(navController: NavHostController) 
             onNavigateToTicketBoard = { navController.navigate(NavRoutes.TicketBoard.route) }
         )
     }
-    composable(NavRoutes.Settings.route) { SettingsScreen(onBack = navController.backOrNull()) }
+    composable(NavRoutes.Settings.route) {
+        SettingsScreen(
+            onBack = navController.backOrNull(),
+            onOpenIdol = { navController.navigate(NavRoutes.IdolDetail.createRoute(it)) },
+            onOpenProducerCard = { navController.navigate(NavRoutes.ProducerCard.route) }
+        )
+    }
+    producerCardRoutes(navController)
     composable(NavRoutes.TicketBoard.route) {
         TicketBoardScreen(
             onBack = { navController.popBackStack() },
@@ -472,38 +564,82 @@ internal fun NavGraphBuilder.scheduleNavGraph(navController: NavHostController) 
     detailRoutes(navController)
 }
 
+/** 自分の P名刺・名刺の画像・名刺入れ・受け取った名刺。「自分」の画面 (設定) から開くので、設定のあるグラフに置く。 */
+private fun NavGraphBuilder.producerCardRoutes(navController: NavHostController) {
+    composable(NavRoutes.ProducerCard.route) {
+        MyProducerCardScreen(
+            onBack = { navController.popBackStack() },
+            onOpenCardCase = { navController.navigate(NavRoutes.CardCase.route) },
+            onOpenImage = { navController.navigate(NavRoutes.ProducerCardImage.route) }
+        )
+    }
+    composable(NavRoutes.ProducerCardImage.route) {
+        ProducerCardImageScreen(onBack = { navController.popBackStack() })
+    }
+    composable(NavRoutes.CardCase.route) {
+        CardCaseScreen(
+            onBack = { navController.popBackStack() },
+            onOpenCard = { navController.navigate(NavRoutes.ReceivedCard.createRoute(it)) },
+            // 自分の名刺の画面から来たならそこへ戻る (重ねない)。
+            onOpenMyCard = {
+                if (navController.previousBackStackEntry?.destination?.route == NavRoutes.ProducerCard.route) {
+                    navController.popBackStack()
+                } else {
+                    navController.navigate(NavRoutes.ProducerCard.route)
+                }
+            }
+        )
+    }
+    composable(NavRoutes.ReceivedCard.ROUTE) { backStackEntry ->
+        val cardId = backStackEntry.arguments?.getString("cardId") ?: return@composable
+        ReceivedCardDetailScreen(
+            cardId = cardId,
+            onBack = { navController.popBackStack() },
+            onOpenIdol = { navController.navigate(NavRoutes.IdolDetail.createRoute(it)) },
+            onOpenShow = { navController.navigate(NavRoutes.Setlist.createRoute(it)) }
+        )
+    }
+}
+
 internal fun NavGraphBuilder.produceNavGraph(navController: NavHostController) {
     composable(NavRoutes.Produce.route) {
-        ProduceScreen(
+        PDeskScreen(
+            nav = PDeskNavigation(
+                onShow = { navController.navigate(NavRoutes.Setlist.createRoute(it)) },
+                onEvent = { navController.navigate(NavRoutes.EventDetail.createRoute(it)) },
+                onIdol = { navController.navigate(NavRoutes.IdolDetail.createRoute(it)) },
+                onSong = { navController.navigate(NavRoutes.SongDetail.createRoute(it)) },
+                onSongs = { title, ids ->
+                    navController.navigate(NavRoutes.FilteredSongs.createRoute(SongFilterKind.IDS, "$title|${ids.joinToString(",")}"))
+                },
+                onPoll = { navController.navigate(NavRoutes.PollDetail.createRoute(it)) },
+                onMyContributions = { navController.navigate(NavRoutes.MyContributions.route) },
+                onPredictSetlist = { navController.navigate(NavRoutes.Setlist.createRoute(it, predict = true)) }
+            )
+        )
+    }
+    composable(ROUTE_HUB_RECORDS) {
+        RecordsHubScreen(
+            onBack = navController.backOrNull(),
+            onAttendedClick = { navController.navigate(NavRoutes.AttendedEvents.route) },
+            onFavoritesClick = { navController.navigate(NavRoutes.Favorites.route) },
+            onContributionsClick = { navController.navigate(NavRoutes.MyContributions.route) },
+            onVotesClick = { navController.navigate(NavRoutes.MyVotes.route) },
+            onCollectedClick = { navController.navigate(ROUTE_COLLECTED_SONGS) },
+            onMasteryClick = { navController.navigate(NavRoutes.Mastery.route) },
+            onLedgerClick = { navController.navigate(NavRoutes.Ledger.route) },
+            onCardCaseClick = { navController.navigate(NavRoutes.CardCase.route) },
+            onPlaylistsClick = { navController.navigate(NavRoutes.Playlists.route) }
+        )
+    }
+    composable(ROUTE_HUB_RESEARCH) {
+        ResearchHubScreen(
+            onBack = navController.backOrNull(),
             onNavigateToStats = { navController.navigate(NavRoutes.Stats.route) },
-            onNavigateToSettings = { navController.navigate(NavRoutes.Settings.route) },
-            onNavigateToPolls = { navController.navigate(NavRoutes.Polls.route) },
-            onNavigateToPollDetail = { navController.navigate(NavRoutes.PollDetail.createRoute(it)) },
-            onNavigateToIdol = { navController.navigate(NavRoutes.IdolDetail.createRoute(it)) },
-            onNavigateToSong = { navController.navigate(NavRoutes.SongDetail.createRoute(it)) },
-            onNavigateToEvent = { navController.navigate(NavRoutes.EventDetail.createRoute(it)) },
-            onNavigateToFavorites = { navController.navigate(NavRoutes.Favorites.route) },
-            onNavigateToAttendedEvents = { navController.navigate(NavRoutes.AttendedEvents.route) },
-            onNavigateToCollectedSongs = { navController.navigate(ROUTE_COLLECTED_SONGS) },
-            onNavigateToMastery = { navController.navigate(NavRoutes.Mastery.route) },
-            onNavigateToLedger = { navController.navigate(NavRoutes.Ledger.route) },
-            onNavigateToProducerCard = { navController.navigate(NavRoutes.ProducerCard.route) },
-            onNavigateToCardCase = { navController.navigate(NavRoutes.CardCase.route) },
-            // ブランド未指定は "all"。年表側が先頭ブランドを選ぶ (ルート引数は必須なので番人役の値)。
-            onNavigateToTimeline = {
-                navController.navigate(NavRoutes.BrandTimeline.createRoute(it ?: ALL_BRANDS))
-            },
-            onNavigateToMyContributions = { navController.navigate(NavRoutes.MyContributions.route) },
-            onNavigateToMyVotes = { navController.navigate(NavRoutes.MyVotes.route) },
-            onNavigateToEditHistory = { navController.navigate(NavRoutes.EditHistory.route) },
-            onNavigateToTagList = { navController.navigate(NavRoutes.TagList.route) },
+            onNavigateToTimeline = { navController.navigate(ROUTE_TIMELINE_ROOT) },
             onNavigateToTagActivity = { navController.navigate(NavRoutes.TagActivity.route) },
-            onNavigateToGamesHub = { navController.navigate(NavRoutes.GamesHub.route) },
-            onNavigateToIntroDon = { navController.navigate(NavRoutes.IntroDonHome.route) },
-            onNavigateToSetlistQuizSetup = { navController.navigate(NavRoutes.GamesSetlistQuizSetup.route) },
-            onResumeQuiz = { navController.navigate(NavRoutes.GamesResume.createRoute(it)) },
-            onPredictSetlist = { navController.navigate(NavRoutes.Setlist.createRoute(it, predict = true)) },
-            onNavigateToPlaylists = { navController.navigate(NavRoutes.Playlists.route) }
+            onNavigateToEditHistory = { navController.navigate(NavRoutes.EditHistory.route) },
+            onNavigateToTagList = { navController.navigate(NavRoutes.TagList.route) }
         )
     }
     composable(NavRoutes.Playlists.route) {
@@ -558,39 +694,7 @@ internal fun NavGraphBuilder.produceNavGraph(navController: NavHostController) {
         MasteryScreen(onOpenSong = { navController.navigate(NavRoutes.SongDetail.createRoute(it)) })
     }
     composable(NavRoutes.Ledger.route) { LedgerScreen() }
-    composable(NavRoutes.ProducerCard.route) {
-        MyProducerCardScreen(
-            onBack = { navController.popBackStack() },
-            onOpenCardCase = { navController.navigate(NavRoutes.CardCase.route) },
-            onOpenImage = { navController.navigate(NavRoutes.ProducerCardImage.route) }
-        )
-    }
-    composable(NavRoutes.ProducerCardImage.route) {
-        ProducerCardImageScreen(onBack = { navController.popBackStack() })
-    }
-    composable(NavRoutes.CardCase.route) {
-        CardCaseScreen(
-            onBack = { navController.popBackStack() },
-            onOpenCard = { navController.navigate(NavRoutes.ReceivedCard.createRoute(it)) },
-            // 自分の名刺の画面から来たならそこへ戻る (重ねない)。
-            onOpenMyCard = {
-                if (navController.previousBackStackEntry?.destination?.route == NavRoutes.ProducerCard.route) {
-                    navController.popBackStack()
-                } else {
-                    navController.navigate(NavRoutes.ProducerCard.route)
-                }
-            }
-        )
-    }
-    composable(NavRoutes.ReceivedCard.ROUTE) { backStackEntry ->
-        val cardId = backStackEntry.arguments?.getString("cardId") ?: return@composable
-        ReceivedCardDetailScreen(
-            cardId = cardId,
-            onBack = { navController.popBackStack() },
-            onOpenIdol = { navController.navigate(NavRoutes.IdolDetail.createRoute(it)) },
-            onOpenShow = { navController.navigate(NavRoutes.Setlist.createRoute(it)) }
-        )
-    }
+    producerCardRoutes(navController)
     composable(NavRoutes.Stats.route) {
         StatsScreen(
             onBack = navController.backOrNull(),
@@ -603,7 +707,13 @@ internal fun NavGraphBuilder.produceNavGraph(navController: NavHostController) {
             onSongClick = { navController.navigate(NavRoutes.SongDetail.createRoute(it)) }
         )
     }
-    composable(NavRoutes.Settings.route) { SettingsScreen(onBack = navController.backOrNull()) }
+    composable(NavRoutes.Settings.route) {
+        SettingsScreen(
+            onBack = navController.backOrNull(),
+            onOpenIdol = { navController.navigate(NavRoutes.IdolDetail.createRoute(it)) },
+            onOpenProducerCard = { navController.navigate(NavRoutes.ProducerCard.route) }
+        )
+    }
     composable(NavRoutes.Polls.route) {
         PollsScreen(
             onBack = navController.backOrNull(),

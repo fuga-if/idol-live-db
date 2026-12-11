@@ -163,6 +163,42 @@ describe("ノート", () => {
     expect((await callJson("GET", "/me/note-drafts", { headers: await bearer(A) })).body.drafts).toEqual([]);
   });
 
+  it("参戦レポは同じライブの複数公演を付けられ、どの公演からも逆引きできる", async () => {
+    const res = await publish(A, { ...REPORT, showId: undefined, showIds: ["show_ml_2026_d1", "show_ml_2026_d2", "show_ml_2026_d1"] });
+    expect(res.status).toBe(201);
+    const note = res.body.note;
+    // 重なりは落とし、古いアプリ向けの showId は先頭。
+    expect(note).toMatchObject({ showId: "show_ml_2026_d1", showIds: ["show_ml_2026_d1", "show_ml_2026_d2"] });
+    expect((await callJson("GET", fresh("/notes/refs/show/show_ml_2026_d1"))).body.notes).toHaveLength(1);
+    expect((await callJson("GET", fresh("/notes/refs/show/show_ml_2026_d2"))).body.notes).toHaveLength(1);
+
+    // 公演を 1 つしか知らない古いアプリが先頭の公演のまま書き直しても、残りは消えない。
+    const old = await callJson("PUT", `/notes/${note.id}`, { headers: await bearer(A), body: { ...REPORT, showId: "show_ml_2026_d1" } });
+    expect(old.body.note.showIds).toEqual(["show_ml_2026_d1", "show_ml_2026_d2"]);
+    // 古いアプリで別の公演に替えた・外したときはそのとおりに。
+    const moved = await callJson("PUT", `/notes/${note.id}`, { headers: await bearer(A), body: { ...REPORT, showId: "show_ml_2026_d2" } });
+    expect(moved.body.note.showIds).toEqual(["show_ml_2026_d2"]);
+    const cleared = await callJson("PUT", `/notes/${note.id}`, { headers: await bearer(A), body: { ...REPORT, kind: "free", showId: null } });
+    expect(cleared.body.note).toMatchObject({ showId: null, showIds: [] });
+    expect((await callJson("GET", fresh("/notes/refs/show/show_ml_2026_d1"))).body.notes).toHaveLength(0);
+
+    const tooMany = await publish(A, { ...REPORT, showIds: Array.from({ length: 9 }, (_, i) => `show_${i}`) });
+    expect(tooMany.status).toBe(400);
+    expect((await publish(A, { ...REPORT, showIds: "show_ml_2026_d1" })).status).toBe(400);
+  });
+
+  it("下書きにも複数公演が残る (古いアプリの 1 公演も読める)", async () => {
+    const created = await callJson("POST", "/me/note-drafts", {
+      headers: await bearer(A),
+      body: { kind: "report", title: "両日", markdown: "", showIds: ["show_ml_2026_d1", "show_ml_2026_d2"] },
+    });
+    const got = await callJson("GET", `/me/note-drafts/${created.body.id}`, { headers: await bearer(A) });
+    expect(got.body.draft).toMatchObject({ showId: "show_ml_2026_d1", showIds: ["show_ml_2026_d1", "show_ml_2026_d2"] });
+    const legacy = await callJson("POST", "/me/note-drafts", { headers: await bearer(A), body: { kind: "report", title: "1日", markdown: "", showId: "show_ml_2026_d2" } });
+    const list = await callJson("GET", "/me/note-drafts", { headers: await bearer(A) });
+    expect(list.body.drafts.find((d: { id: string }) => d.id === legacy.body.id).showIds).toEqual(["show_ml_2026_d2"]);
+  });
+
   it("注目は直近のものをいいねの多い順、種類で絞れる", async () => {
     const first = (await publish(A)).body.note.id;
     const second = (await publish(B, { kind: "free", title: "考察", markdown: "本文" })).body.note.id;
@@ -202,10 +238,59 @@ describe("ノート", () => {
     expect(html).toContain("<p>曲が特に。</p>");
     expect(html).toContain('<img src="https://pbs.twimg.com/media/x.jpg"');
     expect(res.body.note.show).toMatchObject({ title: "DAY2", date: "2026-11-29", songCount: 5 });
+    expect(res.body.note.shows).toEqual([expect.objectContaining({ id: "show_ml_2026_d2", title: "DAY2" })]);
     expect(res.body.note.markdown).toBeUndefined();
 
     const list = await callJson("GET", fresh("/notes?sort=latest&with=show"));
     expect(list.body.notes[0].show).toMatchObject({ eventName: "定期公演" });
+    expect(list.body.notes[0].shows).toHaveLength(1);
+  });
+
+  it("1 曲ずつのセトリは帯の無い曲の行、大見出しと寄せも描く", async () => {
+    const master = env.MASTER_DB!;
+    await master.prepare("CREATE TABLE IF NOT EXISTS docs (kind TEXT NOT NULL, id TEXT NOT NULL, body TEXT NOT NULL, PRIMARY KEY (kind, id))").run();
+    const show = {
+      kind: "show", id: "show_ml_2026_d2", title: "DAY2", eventName: "定期公演", date: "2026-11-29", venue: "会場",
+      color: "#FFC30B", themeKey: "brand:ml", path: "/shows/show_ml_2026_d2/",
+      setlist: [12, 13].map((no) => ({
+        no, section: null, songId: `s${no}`, title: `曲${no}`, color: null, themeKey: "brand:ml", path: `/songs/s${no}/`,
+        sub: no === 12 ? "春日未来" : "", artworkUrl: no === 12 ? "https://is1.mzstatic.com/a.jpg" : null,
+        appleMusicId: no === 12 ? "1234567890" : "x1",
+      })),
+    };
+    await master.prepare("INSERT OR REPLACE INTO docs (kind, id, body) VALUES ('card', ?, ?)").bind("show:show_ml_2026_d2", JSON.stringify(show)).run();
+    const markdown = "# LOVE\n\n::setlist[show_ml_2026_d2]{from=12 to=12}\n\n::setlist[show_ml_2026_d2]{from=13 to=13}\n\n## MC\n\n::: center\nありがとう\n:::";
+    const { body, status } = await publish(B, { kind: "free", title: "1 曲ずつ", markdown });
+    expect(status).toBe(201);
+    const html: string = (await callJson("GET", fresh(`/notes/${body.note.id}/rendered`))).body.html;
+    expect(html).toContain('<h2 class="h-large">LOVE</h2>');
+    expect(html).toContain("<h3>MC</h3>");
+    expect(html).toContain('<div class="align-center"><p>ありがとう</p></div>');
+    expect(html.match(/note-setlist--one/g)).toHaveLength(2);
+    // 2 つ目だけが前の行につながる。
+    expect(html.match(/note-setlist--joined/g)).toHaveLength(1);
+    expect(html).toContain('<ol class="setlist__rows" start="13">');
+    expect(html).not.toContain("note-setlist__head");
+    // 1 曲の行はジャケ・歌った人・試聴 (id が数字の曲だけ)。試聴はその札の下に開く。
+    expect(html).toContain('src="https://is1.mzstatic.com/a.jpg"');
+    expect(html).toContain('<p class="note-setlist__sub">春日未来</p>');
+    expect(html.match(/data-am-embed="https:\/\/embed\.music\.apple\.com\/jp\/song\/1234567890"/g)).toHaveLength(1);
+    expect(html.match(/data-am-player/g)).toHaveLength(1);
+    expect(html).not.toContain("x1");
+    // セトリに無い番号の 1 曲は、黙って消さずに帯つきの札で出す。
+    const missing = await publish(B, { kind: "free", title: "番号ずれ", markdown: "::setlist[show_ml_2026_d2]{from=99 to=99}\n\n本文" });
+    const html2: string = (await callJson("GET", fresh(`/notes/${missing.body.note.id}/rendered`))).body.html;
+    expect(html2).toContain("note-setlist__head");
+    expect(html2).toContain("セトリ M99");
+    // 書く画面の曲の一覧は公演の札から (曲順は札の番号)。
+    const songs = await callJson("GET", fresh("/notes/setlist-songs/show_ml_2026_d2"));
+    expect(songs.status).toBe(200);
+    expect(songs.body.name).toBe("定期公演 DAY2");
+    expect(songs.body.songs[0]).toEqual({
+      showId: "show_ml_2026_d2", position: 12, section: "", title: "曲12", sub: "春日未来",
+      artworkUrl: "https://is1.mzstatic.com/a.jpg", appleMusicId: "1234567890",
+    });
+    expect((await callJson("GET", fresh("/notes/setlist-songs/nope"))).status).toBe(404);
   });
 });
 

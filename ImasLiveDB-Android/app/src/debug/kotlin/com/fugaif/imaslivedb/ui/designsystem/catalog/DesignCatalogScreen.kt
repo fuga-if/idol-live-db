@@ -628,7 +628,7 @@ private fun VenueRowsPage() {
             ImasBrandOption("cg", "シンデレラ", Sample.cg),
             ImasBrandOption("ml", "ミリオン", Sample.ml),
             ImasBrandOption("sidem", "SideM", "#0fbe94"),
-            ImasBrandOption("sc", "シャニ", "#8dbbff"),
+            ImasBrandOption("sc", "シャイニーカラーズ", "#8dbbff"),
             ImasBrandOption("gakuen", "学マス", Sample.gakuen)
         )
     }
@@ -983,7 +983,7 @@ private fun ChipsPage() {
             ImasChipFlow {
                 ImasFilterChip("すべて", brand == "all", { brand = "all" })
                 ImasFilterChip("765AS", brand == "765as", { brand = "765as" }, seed = Sample.as765)
-                ImasFilterChip("デレマス", brand == "cg", { brand = "cg" }, seed = Sample.cg)
+                ImasFilterChip("シンデレラ", brand == "cg", { brand = "cg" }, seed = Sample.cg)
                 ImasFilterChip("ミリオン", brand == "ml", { brand = "ml" }, seed = Sample.ml)
                 ImasFilterChip("学マス", brand == "gakuen", { brand = "gakuen" }, seed = Sample.gakuen)
             }
@@ -1064,7 +1064,7 @@ private fun ChipsPage() {
         }
         ImasSection("1 段で横スクロール (続きは端を透かす: fades)", style = Small) {
             ImasChipRow(fades = true) {
-                listOf("すべて", "765AS", "シンデレラ", "ミリオン", "SideM", "シャニ", "学マス", "ALSTREAM", "シャッフル").forEach { text ->
+                listOf("すべて", "765AS", "シンデレラ", "ミリオン", "SideM", "シャイニーカラーズ", "学マス", "ALSTREAM", "シャッフル").forEach { text ->
                     ImasFilterChip(text, text == "すべて", {})
                 }
             }

@@ -291,6 +291,7 @@ struct UnitDetailView: View {
             PollAchievementBadges(entityId: unit.id)
             ImasSignInPrompt(message: "タグ付け・投票にはログインが必要です")
             PollSubjectSection(subjects: [PollSubject(kind: .unit, id: unit.id)])
+            ArticleReadingSection(targetType: "unit", targetId: unit.id, title: unit.name, navigate: { go($0) })
             communityUnitTags
             personalUnitTags
             if !similarTagUnits.isEmpty { communitySimilarUnits }

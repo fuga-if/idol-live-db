@@ -90,7 +90,7 @@ struct ProducerCardEditorView: View {
     /// 好きな曲 (お気に入りから選んだ曲 id、載せる順。nil はまだ選んでいない)。
     @State private var songs: [String]?
     @State private var favorites: [ProfileSongInput] = []
-    /// 担当ブランドの設定の要約 (「メイン 765AS / 担当 シャニマス」)。
+    /// 担当ブランドの設定の要約 (「メイン 765AS / 担当 シャイニーカラーズ」)。
     @State private var brandRoleSummary = ""
 
     private let limits = producerCardLimits()

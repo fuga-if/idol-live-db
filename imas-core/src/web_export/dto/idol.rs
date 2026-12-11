@@ -43,6 +43,8 @@ web_dto! {
         /// 「ライブ」のタブに載せるものが 1 つも無い (歌った曲も出演公演も無い) ときの案内。
         pub live_empty: Option<EmptyText>,
         pub app: AppOpen,
+        /// その対象の記事 (用語辞典)。まだ書かれていなければ `None`。
+        pub article: Option<super::index::WebArticle>,
         pub seo: SeoBlock,
     }
 }

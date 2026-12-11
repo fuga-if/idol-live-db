@@ -26,6 +26,8 @@ import uniffi.imas_core.authAdoptSessionResponse
 import uniffi.imas_core.authRestoreStoredState
 import uniffi.imas_core.authSessionRefreshCandidate
 import uniffi.imas_core.authStoredFlagValue
+import uniffi.imas_core.userAvatarAcceptsUrl
+import uniffi.imas_core.userAvatarRejectionMessage
 import uniffi.imas_core.writerHandleNeedsSetup
 import java.security.KeyStore
 
@@ -44,8 +46,16 @@ data class AuthState(
     /** 公演ページの奥付に表示名を載せるか (`GET /auth/me` の creditOptIn。既定は載せない)。 */
     val creditOptIn: Boolean = false,
     /** 書き手の @ID (ノートの書き手のページ `/notes/@ID/`)。まだ決めていなければ null。 */
-    val writerHandle: String? = null
-)
+    val writerHandle: String? = null,
+    /**
+     * プロフィール画像の URL (自分で上げた画像、無ければ Google ログインの写真)。無ければ null (頭文字の判子で出す)。
+     * 出すのは自前と Google の写真の URL だけ (`userAvatarAcceptsUrl`)。
+     */
+    val avatarUrl: String? = null
+) {
+    /** 頭文字の判子に書く 1 字 (サインインしていなければ null)。 */
+    val avatarMonogram: String? get() = if (isSignedIn) uniffi.imas_core.userAvatarMonogram(displayName ?: "") else null
+}
 
 /**
  * Sign in with Google (Credential Manager) → サーバの /auth/login でセッションJWTに交換。
@@ -105,7 +115,8 @@ class AuthService(
                 isAdmin = it.getBoolean(KEY_IS_ADMIN, false),
                 // 起動直後 (refreshMe が返る前) にも編集導線を畳めるよう、前回判明した BAN を復元する。
                 isBanned = it.getBoolean(KEY_IS_BANNED, false),
-                writerHandle = it.getString(KEY_WRITER_HANDLE, null)
+                writerHandle = it.getString(KEY_WRITER_HANDLE, null),
+                avatarUrl = it.getString(KEY_AVATAR_URL, null)?.takeIf(::userAvatarAcceptsUrl)
             )
         } ?: AuthState()
     )
@@ -120,6 +131,68 @@ class AuthService(
 
     fun consumeWriterHandlePrompt() {
         _writerHandlePrompt.value = false
+    }
+
+    /**
+     * 見た目確認用 (デバッグ版だけ呼ぶ)。サンプルのアカウントで入っている状態にする (保存はしない)。
+     * mode = photo なら見本の絵をアイコンにする。
+     */
+    fun debugPreview(context: Context, mode: String) {
+        val photo = if (mode == "photo") {
+            val file = java.io.File(context.cacheDir, "me_preview_avatar.jpg")
+            val bmp = android.graphics.Bitmap.createBitmap(450, 600, android.graphics.Bitmap.Config.ARGB_8888)
+            val canvas = android.graphics.Canvas(bmp)
+            canvas.drawColor(android.graphics.Color.HSVToColor(floatArrayOf(40f, 0.2f, 0.93f)))
+            val paint = android.graphics.Paint().apply { color = android.graphics.Color.HSVToColor(floatArrayOf(350f, 0.7f, 0.85f)) }
+            canvas.drawCircle(225f, 280f, 115f, paint)
+            file.outputStream().use { bmp.compress(android.graphics.Bitmap.CompressFormat.JPEG, 90, it) }
+            file.toURI().toString()
+        } else null
+        _state.value = AuthState(isSignedIn = true, displayName = "しおりP", writerHandle = "shiori_p", avatarUrl = photo)
+    }
+
+    /** プロフィール画像を上げた/外した/サーバから読んだときに写す。自前の URL でなければ無いものとする。 */
+    fun adoptAvatarUrl(raw: String?) {
+        val url = raw?.takeIf(::userAvatarAcceptsUrl)
+        prefs?.edit()?.let { if (url != null) it.putString(KEY_AVATAR_URL, url) else it.remove(KEY_AVATAR_URL) }?.apply()
+        _state.value = _state.value.copy(avatarUrl = url)
+    }
+
+    /**
+     * プロフィール画像を上げる (`PUT /me/avatar`、本文は 512px 四方の JPEG)。
+     * 断られたら言い方 (コアの `userAvatarRejectionMessage`) を失敗に入れて返す。
+     */
+    suspend fun uploadAvatar(jpeg: ByteArray): Result<Unit> = withContext(Dispatchers.IO) {
+        try {
+            val response = http.upload("PUT", "/me/avatar", jpeg, "image/jpeg")
+            if (!response.isSuccess) {
+                return@withContext Result.failure(
+                    IllegalStateException(userAvatarRejectionMessage(response.code.toUShort(), response.body ?: ""))
+                )
+            }
+            val json = JSONObject(response.body ?: "{}")
+            adoptAvatarUrl(if (json.isNull("avatarUrl")) null else json.optString("avatarUrl"))
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Result.failure(IllegalStateException(userAvatarRejectionMessage(0u, "")))
+        }
+    }
+
+    /** プロフィール画像を外す (`DELETE /me/avatar`)。上げた画像 → Google の写真 → 頭文字 の順に戻る (サーバが決める)。 */
+    suspend fun removeAvatar(): Result<Unit> = withContext(Dispatchers.IO) {
+        try {
+            val response = http.request("DELETE", "/me/avatar")
+            if (!response.isSuccess) {
+                return@withContext Result.failure(
+                    IllegalStateException(userAvatarRejectionMessage(response.code.toUShort(), response.body ?: ""))
+                )
+            }
+            val json = JSONObject(response.body ?: "{}")
+            adoptAvatarUrl(if (json.isNull("avatarUrl")) null else json.optString("avatarUrl"))
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Result.failure(IllegalStateException(userAvatarRejectionMessage(0u, "")))
+        }
     }
 
     /** 書き手の @ID を決めた/変えた/サーバから読んだときに写す。 */
@@ -196,10 +269,13 @@ class AuthService(
                 if (json.isNull("displayName")) null else json.optString("displayName").ifEmpty { null }
             // 書き手の @ID (古いサーバは返さない → 手元の値を保つ)。
             val handle = if (json.isNull("handle")) null else json.optString("handle").ifEmpty { null }
+            // プロフィール画像 (自前の画像か Google の写真。無ければ null)。
+            val avatarUrl = if (json.isNull("avatarUrl")) null else json.optString("avatarUrl").takeIf(::userAvatarAcceptsUrl)
             prefs?.edit()?.let { editor ->
                 editor.putBoolean(KEY_IS_ADMIN, isAdmin).putBoolean(KEY_IS_BANNED, isBanned)
                 if (displayName != null) editor.putString(KEY_DISPLAY_NAME, displayName)
                 if (handle != null) editor.putString(KEY_WRITER_HANDLE, handle)
+                if (avatarUrl != null) editor.putString(KEY_AVATAR_URL, avatarUrl) else editor.remove(KEY_AVATAR_URL)
                 editor.apply()
             }
             _state.value = _state.value.copy(
@@ -207,7 +283,8 @@ class AuthService(
                 isBanned = isBanned,
                 displayName = displayName ?: _state.value.displayName,
                 writerHandle = handle ?: _state.value.writerHandle,
-                creditOptIn = json.optBoolean("creditOptIn", _state.value.creditOptIn)
+                creditOptIn = json.optBoolean("creditOptIn", _state.value.creditOptIn),
+                avatarUrl = avatarUrl
             )
         } catch (e: Exception) {
             Log.w(TAG, "refreshMe failed: ${e.message}")
@@ -396,11 +473,14 @@ class AuthService(
                 val isAdmin = json.optBoolean("isAdmin", false)
                 // 書き手の @ID。null ならまだ決めていない (古いサーバは返さない)。
                 val handle = if (json.isNull("handle")) null else json.optString("handle").ifEmpty { null }
+                // プロフィール画像 (自前の画像か Google の写真。古いサーバは返さない)。
+                val avatarUrl = if (json.isNull("avatarUrl")) null else json.optString("avatarUrl").takeIf(::userAvatarAcceptsUrl)
                 prefs.edit()
                     .putString(KEY_SESSION_TOKEN, sessionToken)
                     .putString(KEY_DISPLAY_NAME, displayName)
                     .putBoolean(KEY_IS_ADMIN, isAdmin)
                     .putString(KEY_WRITER_HANDLE, handle)
+                    .putString(KEY_AVATAR_URL, avatarUrl)
                     .apply()
                 _state.value = AuthState(
                     isSignedIn = true,
@@ -409,7 +489,8 @@ class AuthService(
                     // `/auth/login` は isBanned を返さない契約なので直近の判明値を引き継ぐ (iOS と同じ)。
                     // signOut で prefs ごと消えるため、別アカウントへ BAN が漏れることはない。
                     isBanned = prefs.getBoolean(KEY_IS_BANNED, false),
-                    writerHandle = handle
+                    writerHandle = handle,
+                    avatarUrl = avatarUrl
                 )
                 // まだ @ID を決めていなければ、ログイン直後に決める画面を出す (あとで、もできる)。
                 if (writerHandleNeedsSetup(handle)) _writerHandlePrompt.value = true
@@ -458,5 +539,6 @@ class AuthService(
         private const val KEY_IS_ADMIN = "is_admin"
         private const val KEY_IS_BANNED = "is_banned"
         private const val KEY_WRITER_HANDLE = "writer_handle"
+        private const val KEY_AVATAR_URL = "avatar_url"
     }
 }
