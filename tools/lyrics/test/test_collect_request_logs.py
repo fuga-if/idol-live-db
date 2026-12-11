@@ -34,6 +34,20 @@ def event(message, event_id=None):
 
 
 def lyrics_event(song_id, event_id=None):
+    """本番の形: JSON ログの項目が最上位に展開され、message は無い。"""
+    if event_id is None:
+        event_id = "auto%d" % next(_next_id)
+    return {
+        "event": "lyrics_read",
+        "song_id": song_id,
+        "$workers": {"scriptName": "imas-live-api"},
+        "$metadata": {"id": event_id, "service": "imas-live-api"},
+        "dataset": "cloudflare-workers",
+    }
+
+
+def lyrics_message_event(song_id, event_id=None):
+    """文字列のまま message に載る形 (旧想定)。こちらも数える。"""
     return event(json.dumps({"event": "lyrics_read", "song_id": song_id}), event_id)
 
 
@@ -64,6 +78,18 @@ class TestParseEvent(unittest.TestCase):
 
     def test_plain_string_log_is_ignored(self):
         self.assertIsNone(C.parse_event(event("lyrics_read っぽい素の文字列")))
+
+    def test_structured_event_is_counted(self):
+        self.assertEqual(C.parse_event(lyrics_event("gakuen_the_cute")), "gakuen_the_cute")
+
+    def test_message_json_event_is_counted(self):
+        self.assertEqual(C.parse_event(lyrics_message_event("x")), "x")
+
+    def test_query_filters_on_event_field(self):
+        body = C.build_query(0, 1)
+        keys = [(f["key"], f["operation"], f["value"]) for f in body["parameters"]["filters"]]
+        self.assertIn(("event", "eq", "lyrics_read"), keys)
+        self.assertNotIn("$metadata.message", [k for k, _, _ in keys])
 
     def test_broken_event_does_not_raise(self):
         self.assertIsNone(C.parse_event({}))

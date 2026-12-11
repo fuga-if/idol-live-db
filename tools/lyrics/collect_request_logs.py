@@ -90,11 +90,9 @@ def day_bounds_ms(day):
 def build_query(from_ms, to_ms, cursor=None):
     """Telemetry Query API のリクエストボディ。
 
-    view="events" で生ログを引き、song_id はこちら側で数える。サーバ側の
-    groupBy を使わないのは、`console.log(JSON.stringify(...))` の中身が
-    $metadata.message の**文字列**であって、song_id が独立した索引キーとして
-    存在する保証がないため。文字列を自分で JSON パースする方が、
-    ログの載り方 (構造化されるか否か) に依存しない。
+    view="events" で生ログを引き、song_id はこちら側で数える。
+    `console.log(JSON.stringify(...))` は Workers Logs が項目に分け、event と
+    song_id がイベントの最上位キーになる。絞り込みは event = lyrics_read で行う。
     """
     body = {
         # 保存クエリではなくその場のクエリ。API は queryId を必須で要求する。
@@ -109,10 +107,14 @@ def build_query(from_ms, to_ms, cursor=None):
                     "operation": "eq",
                     "value": SCRIPT_NAME,
                 },
+                # JSON の console.log は Workers Logs が項目に分けて索引する。
+                # "event" はイベントの最上位キーになり、$metadata.message は空になる
+                # (2026-12-11 にダッシュボードで確認)。以前は message を includes で
+                # 探していたため、毎日 0 件と誤集計していた。
                 {
-                    "key": "$metadata.message",
+                    "key": "event",
                     "type": "string",
-                    "operation": "includes",
+                    "operation": "eq",
                     "value": EVENT_NAME,
                 },
             ],
@@ -176,17 +178,23 @@ def parse_event(event):
 
     ⚠️ Worker 側 logLyricsRead の出力形式と 1:1。片方だけ変えると集計が 0 になる。
     """
-    meta = event.get("$metadata") or {}
-    message = meta.get("message")
-    if not isinstance(message, str):
-        return None
-    try:
-        payload = json.loads(message)
-    except (ValueError, TypeError):
-        # 他のログ (単なる文字列) が includes フィルタに引っかかることはある。数えない。
-        return None
-    if not isinstance(payload, dict) or payload.get("event") != EVENT_NAME:
-        return None
+    # 本番の形: JSON ログの項目がイベントの最上位に展開される
+    #   {"event": "lyrics_read", "song_id": "...", "$workers": {...}, "$metadata": {...}}
+    # 念のため、文字列のまま $metadata.message に載る形も読む。
+    if event.get("event") == EVENT_NAME:
+        payload = event
+    else:
+        meta = event.get("$metadata") or {}
+        message = meta.get("message")
+        if not isinstance(message, str):
+            return None
+        try:
+            payload = json.loads(message)
+        except (ValueError, TypeError):
+            # 他のログ (単なる文字列) が混ざることはある。数えない。
+            return None
+        if not isinstance(payload, dict) or payload.get("event") != EVENT_NAME:
+            return None
     song_id = payload.get("song_id")
     if not isinstance(song_id, str) or not song_id or any(c in song_id for c in "\t\r\n"):
         raise ApiError("lyrics_read の song_id が不正。欠測を 0 回にしない")
