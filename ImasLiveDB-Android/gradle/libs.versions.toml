@@ -1,16 +1,16 @@
 [versions]
-gson = "2.11.0"
+gson = "2.15.0"
 # Custom Tabs (Apple Music のサインイン)。1.9 以降は core/activity/stdlib を持ち上げるので 1.8.0。
 browser = "1.8.0"
 # MusicKit for Android の認証 AAR が AppCompat のテーマを参照する (使わない画面だが資源の解決に要る)。
-appcompat = "1.7.0"
+appcompat = "1.7.1"
 # SDK
 compileSdk = "36"
 minSdk = "26"
 targetSdk = "36"
 
 # Build tools
-agp = "8.9.1"
+agp = "8.9.3"
 kotlin = "2.1.0"
 ksp = "2.1.0-1.0.29"
 
@@ -40,10 +40,10 @@ googleid = "1.1.1"
 securityCrypto = "1.1.0-alpha06"
 
 # imas-core (Rust) の UniFFI バインディングが要求する JNA
-jna = "5.17.0"
+jna = "5.19.1"
 
 # Room DAO を JVM ユニットテストから叩くための Android フレームワークシム
-robolectric = "4.16"
+robolectric = "4.16.1"
 
 # 浮いている枠のガラス (ぼかし)。1.5.4 が compose-ui の下限を 1.7.3 に止める最後の版
 # (1.6.0 以降は 1.8.0 を要求し、この BOM の compose-ui より新しくなって版がずれる)。
@@ -58,14 +58,14 @@ playAppUpdate = "2.1.0"
 #    release の R8 が Missing class で止まる。素の review を Task のリスナーで呼ぶ。
 playReview = "2.0.2"
 # P名刺: QR を読むカメラ (CameraX) と、端末内で動く QR の読み取り (圏外でも動く bundled モデル)
-camerax = "1.4.1"
+camerax = "1.4.2"
 mlkitBarcode = "17.3.0"
 # P名刺: 紙の名刺を撮る (名刺の形に切り抜く。iOS の書類カメラの対)
-mlkitDocumentScanner = "16.0.0-beta1"
+mlkitDocumentScanner = "16.0.0"
 # P名刺: 素材の背景を切り抜く (被写体の切り出し。モデルは Play 開発者サービスが端末に取る。iOS の Vision の対)
 mlkitSubjectSegmentation = "16.0.0-beta1"
 # P名刺: QR を刷る (誤り訂正 L。iOS の CIQRCodeGenerator の対)
-zxing = "3.5.3"
+zxing = "3.5.4"
 # 歌詞カードの文字認識 (端末内の日本語モデル・bundled 版。iOS の Vision の対)
 mlkitTextRecognitionJapanese = "16.0.1"
 
@@ -142,8 +142,8 @@ mlkit-text-recognition-japanese = { group = "com.google.mlkit", name = "text-rec
 
 # Test
 junit = { group = "junit", name = "junit", version = "4.13.2" }
-androidx-junit = { group = "androidx.test.ext", name = "junit", version = "1.2.1" }
-androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version = "3.6.1" }
+androidx-junit = { group = "androidx.test.ext", name = "junit", version = "1.3.0" }
+androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version = "3.7.0" }
 robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
 
 [plugins]
