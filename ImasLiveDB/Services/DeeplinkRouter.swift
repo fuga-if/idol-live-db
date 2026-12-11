@@ -2,10 +2,13 @@ import Foundation
 
 /// アプリが受け取る deeplink の種別。
 /// - Universal Links: `https://imas-live-api.tokata3011.workers.dev/app/events/{id}` など
+/// - 公開サイトの詳細ページ: `https://idollivedb.fugaapp.site/events/{id}/` (`shows` / `songs` も)
 /// - Custom scheme:   `imaslivedb://events/{id}` など (開発・テストで確実に動く経路)
 enum Deeplink: Equatable {
     case event(id: String)
     case show(id: String)
+    /// 曲の詳細 (`imaslivedb://songs/{id}`)。いまはウィジェット「今日の1曲」から。
+    case song(id: String)
     /// みんなの投票のお題 (`https://idollivedb.fugaapp.site/polls/#poll-{id}`、旧 `/app/polls/{id}`)。
     /// 実体はサーバ側なので local DB 解決は不要。
     case poll(id: String)
@@ -34,6 +37,14 @@ enum DeeplinkRouter {
         if let id = sharePollIdFromUrl(url: url.absoluteString) {
             return .poll(id: id)
         }
+        // 公開サイトの詳細ページ (`/events/{id}/`・`/shows/{id}/`・`/songs/{id}/`)。どの形を読むかはコア一本。
+        if let detail = shareWebDetailFromUrl(url: url.absoluteString) {
+            switch detail {
+            case .event(let id): return .event(id: id)
+            case .show(let id): return .show(id: id)
+            case .song(let id): return .song(id: id)
+            }
+        }
         if url.scheme == DeeplinkBuilder.customScheme {
             // imaslivedb://events/{id} → host="events", pathComponents=["/", "{id}"]
             guard let host = url.host() else { return nil }
@@ -53,10 +64,19 @@ enum DeeplinkRouter {
         return deeplink(kind: components[1], id: id)
     }
 
+    /// 公開サイトのホスト。ここのページから開かれて手元に無いときは、アプリ内のブラウザでそのページを開く。
+    static let webHost = "idollivedb.fugaapp.site"
+
+    /// 公開サイトのページの URL か (手元で引けなかったときにページへ戻す先があるか)。
+    static func isWebPage(_ url: URL) -> Bool {
+        url.scheme == "https" && url.host()?.lowercased() == webHost
+    }
+
     private static func deeplink(kind: String, id: String) -> Deeplink? {
         switch kind {
         case "events": return .event(id: id)
         case "shows": return .show(id: id)
+        case "songs": return .song(id: id)
         case "polls": return .poll(id: id)
         default: return nil
         }
@@ -71,6 +91,8 @@ enum DeeplinkRouter {
             return try database.fetchEvent(id: id).map(DetailDestination.event)
         case .show(let id):
             return try database.fetchShow(id: id).map(DetailDestination.show)
+        case .song(let id):
+            return try database.fetchSongs(ids: [id]).first.map(DetailDestination.song)
         case .poll(let id):
             // お題は API 側にしか存在しないので local 解決はしない。存在しない ID は
             // PollDetailView 側が「読み込みに失敗しました」を出す。

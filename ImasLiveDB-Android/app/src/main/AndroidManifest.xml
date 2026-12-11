@@ -56,6 +56,10 @@
     <!-- Spotify で鳴らす先が無いとき、Spotify アプリを開く (開けば鳴らす先として見えるようになる)。 -->
     <queries>
         <package android:name="com.spotify.music" />
+        <!-- アプリで開けなかった公開サイトのページをブラウザに返すとき、Custom Tabs を持つブラウザを探す (WebPageFallback)。 -->
+        <intent>
+            <action android:name="android.support.customtabs.action.CustomTabsService" />
+        </intent>
     </queries>
 
     <application
@@ -111,6 +115,21 @@
                 <data android:host="idollivedb.fugaapp.site" />
                 <data android:path="/polls" />
                 <data android:path="/polls/" />
+            </intent-filter>
+            <!--
+              公開サイトの詳細ページ (https://idollivedb.fugaapp.site/{events,shows,songs}/{id}/)。
+              パスは前方一致でしか書けないので一覧なども届く。読めないものと手元に無いものはブラウザに返す
+              (DetailLinks.webPageToReturn / WebPageFallback)。どの形を詳細と読むかはコア (shareWebDetailFromUrl) 一本。
+            -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="idollivedb.fugaapp.site" />
+                <data android:pathPrefix="/events/" />
+                <data android:pathPrefix="/shows/" />
+                <data android:pathPrefix="/songs/" />
             </intent-filter>
             <!--
               API の着地ページのお題 (配布済みの旧い共有 URL)。
