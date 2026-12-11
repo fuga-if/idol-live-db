@@ -171,36 +171,25 @@ export async function handleSetlistPredictions(ctx: RouteContext): Promise<Respo
         return error("vote limit", 409);
       }
 
-      await env.DB.prepare(
+      // votes INSERT + 集計の原子 upsert を batch で実行 (出演者予想と同じ形)。
+      // 読んでから書く形だと、同時に入れた票が片方消える (同じ数を読んで同じ +1 を書く)。
+      // 最初の 2 票が同時に来ると両方が INSERT に回り、後の方が主キーで落ちて票だけ残る。
+      // batch は 1 トランザクションなので、票と集計は一緒に入るか一緒に入らないかのどちらか。
+      const insertVote = env.DB.prepare(
         `INSERT INTO setlist_prediction_votes (show_id, song_id, user_id, voted_at)
          VALUES (?, ?, ?, datetime('now'))`
-      )
-        .bind(showId, song_id, user.uid)
-        .run();
-
-      const existing = await env.DB.prepare(
-        "SELECT vote_count FROM setlist_predictions WHERE show_id = ? AND song_id = ?"
-      )
-        .bind(showId, song_id)
-        .first<{ vote_count: number }>();
-
-      let voteCount: number;
-      if (existing) {
-        voteCount = (existing.vote_count ?? 0) + 1;
-        await env.DB.prepare(
-          "UPDATE setlist_predictions SET vote_count = ? WHERE show_id = ? AND song_id = ?"
-        )
-          .bind(voteCount, showId, song_id)
-          .run();
-      } else {
-        voteCount = 1;
-        await env.DB.prepare(
-          `INSERT INTO setlist_predictions (show_id, song_id, vote_count, first_voted_by, first_voted_at)
-           VALUES (?, ?, 1, ?, datetime('now'))`
-        )
-          .bind(showId, song_id, user.uid)
-          .run();
-      }
+      ).bind(showId, song_id, user.uid);
+      const upsertCount = env.DB.prepare(
+        `INSERT INTO setlist_predictions (show_id, song_id, vote_count, first_voted_by, first_voted_at)
+         VALUES (?, ?, 1, ?, datetime('now'))
+         ON CONFLICT(show_id, song_id) DO UPDATE SET vote_count = vote_count + 1
+         RETURNING vote_count`
+      ).bind(showId, song_id, user.uid);
+      const [, countResult] = await env.DB.batch<{ vote_count: number }>([
+        insertVote,
+        upsertCount,
+      ]);
+      const voteCount = countResult.results[0]?.vote_count ?? 1;
 
       return json(
         { song_id, vote_count: voteCount, already_voted: false, my_vote_count: myVoteCount + 1 },
@@ -230,31 +219,27 @@ export async function handleSetlistPredictions(ctx: RouteContext): Promise<Respo
         return json({ song_id: songId, vote_count: 0, not_voted: true });
       }
 
-      await env.DB.prepare(
+      // votes DELETE + 集計の原子デクリメント (MAX で負値防止) を batch で実行 (出演者予想と同じ形)。
+      const deleteVote = env.DB.prepare(
         "DELETE FROM setlist_prediction_votes WHERE show_id = ? AND song_id = ? AND user_id = ?"
-      )
-        .bind(showId, songId, user.uid)
-        .run();
+      ).bind(showId, songId, user.uid);
+      const decrementCount = env.DB.prepare(
+        `UPDATE setlist_predictions SET vote_count = MAX(0, vote_count - 1)
+         WHERE show_id = ? AND song_id = ?
+         RETURNING vote_count`
+      ).bind(showId, songId);
+      const [, countResult] = await env.DB.batch<{ vote_count: number }>([
+        deleteVote,
+        decrementCount,
+      ]);
+      const newCount = countResult.results[0]?.vote_count ?? 0;
 
-      const current = await env.DB.prepare(
-        "SELECT vote_count FROM setlist_predictions WHERE show_id = ? AND song_id = ?"
-      )
-        .bind(showId, songId)
-        .first<{ vote_count: number }>();
-
-      const newCount = (current?.vote_count ?? 1) - 1;
-
+      // 0 になったら集計行を消す。間に別の人の票が入っていたら消さない (vote_count <= 0 で確かめ直す)。
       if (newCount <= 0) {
         await env.DB.prepare(
-          "DELETE FROM setlist_predictions WHERE show_id = ? AND song_id = ?"
+          "DELETE FROM setlist_predictions WHERE show_id = ? AND song_id = ? AND vote_count <= 0"
         )
           .bind(showId, songId)
-          .run();
-      } else {
-        await env.DB.prepare(
-          "UPDATE setlist_predictions SET vote_count = ? WHERE show_id = ? AND song_id = ?"
-        )
-          .bind(newCount, showId, songId)
           .run();
       }
 
@@ -427,7 +412,7 @@ export async function handleSetlistPredictions(ctx: RouteContext): Promise<Respo
       // 0 になったら集計行を削除 (既存挙動を維持)。
       if (newCount <= 0) {
         await env.DB.prepare(
-          "DELETE FROM setlist_performer_predictions WHERE show_id = ? AND song_id = ? AND idol_id = ?"
+          "DELETE FROM setlist_performer_predictions WHERE show_id = ? AND song_id = ? AND idol_id = ? AND vote_count <= 0"
         )
           .bind(showId, songId, idolId)
           .run();
