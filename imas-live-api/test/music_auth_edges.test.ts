@@ -15,7 +15,7 @@ async function seed(code: string, deviceId: string, token: string | null, create
 
 describe("サインインの面 (GET /music-auth)", () => {
   it("合言葉の形でなければ 400", async () => {
-    for (const q of ["", "?code=", "?code=abc", `?code=${CODE.toUpperCase()}`, `?code=${CODE}0`]) {
+    for (const q of ["", "?code=", "?code=abc", "?code=AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE", `?code=${CODE}0`]) {
       const res = await callJson("GET", `/music-auth${q}`);
       expect(res.status, q).toBe(400);
       expect(res.body).toEqual({ error: "code is required" });
