@@ -54,8 +54,10 @@
           craneLib = (inputs.crane.mkLib pkgs).overrideToolchain (_: rustToolchain);
 
           # imas-core はリポジトリ内の別ディレクトリも読むので、必要なものだけをソースに入れる:
-          #   imas-text-fold … path 依存
+          #   imas-text-fold / imas-article … path 依存
           #   data/personas  … src/domain/personas.rs の include_str!
+          #   imas-live-api・tools・imas-data-api の 1 ファイルずつ … テストの include_str!
+          #     (checks の clippy は --all-targets でテストもコンパイルするので要る)
           # ここに無いファイルを触っても imas-core は再ビルドされない。
           coreSrc = pkgs.lib.fileset.toSource {
             root = ./.;
@@ -68,7 +70,13 @@
               ./imas-core/examples
               ./imas-text-fold/Cargo.toml
               ./imas-text-fold/src
+              ./imas-article/Cargo.toml
+              ./imas-article/src
               ./data/personas
+              ./imas-live-api/src/routes/desk.ts
+              ./imas-live-api/src/routes/minimum_version.ts
+              ./tools/apply_data.py
+              ./imas-data-api/schema.sql
             ];
           };
 
