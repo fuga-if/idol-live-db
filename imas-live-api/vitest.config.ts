@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
 import { defineWorkersConfig, readD1Migrations } from "@cloudflare/vitest-pool-workers/config";
@@ -54,7 +55,13 @@ export default defineWorkersConfig(async () => {
             // nodejs_compat は vitest-pool-workers の要件。本番 Worker には不要なので
             // wrangler.jsonc は触らず、テスト実行時だけ足す。
             compatibilityFlags: ["nodejs_compat"],
-            bindings: { TEST_MIGRATIONS: migrations, P_DESK_INGEST: "off" },
+            // CKDB_SCHEMA: CloudKit スキーマの正本。ck_schema.ts の型表と食い違っていないかを
+            // test/ck_schema_sync.test.ts が突き合わせる (workerd からは fs が読めないのでここで渡す)。
+            bindings: {
+              TEST_MIGRATIONS: migrations,
+              P_DESK_INGEST: "off",
+              CKDB_SCHEMA: fs.readFileSync(path.join(__dirname, "../tools/cloudkit_schema.ckdb"), "utf8"),
+            },
           },
         },
       },
