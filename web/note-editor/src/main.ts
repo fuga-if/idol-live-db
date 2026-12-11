@@ -490,10 +490,29 @@ const listBackspace: Command = (state, dispatch) => {
   return liftListItem(nodes.list_item)(state, dispatch);
 };
 
+/**
+ * 箇条書きのすぐ後ろの空の段落で Backspace: 段落を消して、最後の項目の文末に戻る。
+ * 既定 (joinBackward) だと空の段落が最後の項目として箇条書きに戻され、点が消える (前の Backspace で
+ * 箇条書きから出した) → 点が増える、を繰り返していた。
+ */
+const emptyAfterListBackspace: Command = (state, dispatch) => {
+  const { $from, empty } = state.selection;
+  if (!empty || $from.depth !== 1 || $from.parent.type !== nodes.paragraph || $from.parent.content.size > 0) return false;
+  const index = $from.index(0);
+  const prev = index > 0 ? state.doc.child(index - 1) : null;
+  if (!prev || prev.type !== nodes.bullet_list) return false;
+  if (dispatch) {
+    const start = $from.before();
+    const tr = state.tr.delete(start, $from.after());
+    dispatch(tr.setSelection(TextSelection.near(tr.doc.resolve(start), -1)).scrollIntoView());
+  }
+  return true;
+};
+
 const keys = keymap({
   Enter: chainCommands(listEnter, splitKeepAlign),
   "Shift-Enter": hardBreak,
-  Backspace: listBackspace,
+  Backspace: chainCommands(listBackspace, emptyAfterListBackspace),
   Tab: sinkListItem(nodes.list_item),
   "Shift-Tab": liftListItem(nodes.list_item),
   "Mod-b": toggleMark(marks.bold),
