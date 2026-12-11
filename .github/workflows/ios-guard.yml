@@ -180,7 +180,7 @@ jobs:
             PROVISIONING_PROFILE_SPECIFIER="" \
             > layout-audit.log 2>&1 || {
               echo "::group::崩れ"
-              grep -nE "崩れが| — |error:" layout-audit.log | tail -80 || true
+              grep -nE "崩れが| — |error:|LAYOUT-AUDIT 見つからない" layout-audit.log | tail -80 || true
               echo "::endgroup::"
               tail -60 layout-audit.log
               exit 1

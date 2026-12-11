@@ -230,7 +230,7 @@ cd web && npm run preview
 4. `cargo run --release --locked --features web-export --bin web-export -- --sql ../db/master.sql --out ../web/data` (JSON 生成)
 5. `wasm-pack build` (`web/wasm/imas-fold-wasm/`)
 6. `npm ci` → `npm run check` (型検査) → `npm test` (fold パリティ・フィクスチャ型検査) → `npm run build` (astro build + `check-limits.mjs`)
-7. secrets (`CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID`) が両方登録されていれば `npx wrangler deploy`。無ければ `::notice::` を出してスキップする (PR では常にスキップ)。
+7. `deploy` ジョブ (environment `cloudflare`) が `web/dist` を受け取り、secrets (`CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID`) が両方あれば `npx wrangler deploy`。無ければ `::notice::` を出してスキップする (PR では deploy ジョブ自体が走らない)。
 
 `concurrency` で同一 ref の重複実行をキャンセルし、`timeout-minutes: 45` で長時間化を打ち切る。cargo キャッシュは `imas-core/target` と `web/wasm/imas-fold-wasm/target` の両方を対象にする。
 
@@ -241,7 +241,7 @@ cd web && npm run preview
 1. Cloudflare ダッシュボード → **My Profile → API Tokens → Create Token**。
    - テンプレート **"Edit Cloudflare Workers"** を使うか、最小権限で **Account → Workers Scripts: Edit** のみを付与したカスタムトークンを作る。
 2. 発行されたトークンをコピー。
-3. GitHub リポジトリ → **Settings → Secrets and variables → Actions** → New repository secret を 2 つ登録:
+3. GitHub リポジトリ → **Settings → Environments → `cloudflare`** に environment secret を 2 つ登録 (リポジトリ直下の secret には置かない。ブランチを push できる人なら誰でもワークフローから読めてしまうため):
    - `CLOUDFLARE_API_TOKEN` = 上記トークン
    - `CLOUDFLARE_ACCOUNT_ID` = `0baf14f22a0bffdbb33931ce7edebb20`
 4. 登録後の次回 `web-deploy.yml` 実行 (push / schedule / workflow_dispatch) から自動で deploy step が有効になる。未登録の間はビルド検証のみ行われ、サイトは公開されない。
