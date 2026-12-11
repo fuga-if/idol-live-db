@@ -119,7 +119,7 @@ fun PollCreateSheet(
     var category by remember { mutableStateOf<String?>(null) }
     var dayIndex by remember { mutableIntStateOf(1) }   // 既定は 14 日間 (iOS と同じ)
     var scopeIndex by remember { mutableIntStateOf(0) }
-    var hideInterim by remember { mutableStateOf(false) }
+    var hideInterim by remember { mutableStateOf(true) }
     var selectedBrandIds by remember { mutableStateOf(emptySet<String>()) }
     var showCandidatePicker by remember { mutableStateOf(false) }
     var showSubjectKinds by remember { mutableStateOf(false) }
