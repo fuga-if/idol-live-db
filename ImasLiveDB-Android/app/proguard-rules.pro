@@ -2,12 +2,28 @@
 # By default, the flags in this file are appended to flags specified
 # in /path/to/android-sdk/tools/proguard/proguard-android.txt
 
-# Keep Room entities
--keep class com.fugaif.imaslivedb.models.** { *; }
--keep class com.fugaif.imaslivedb.database.** { *; }
+# ---- アプリ本体 ------------------------------------------------------------
+#
+# **アプリのパッケージを丸ごと残さない。** 以前は `-keep class com.fugaif.imaslivedb.** { *; }`
+# でアプリの全コード (Kotlin 約 550 ファイル) を縮小・最適化・難読化から外していた。
+# Google Play の「DEX コード最適化」要件 (2027-02-15〜。DEX 10MB 超のアプリは難読化・最適化・
+# 縮小の各 25% 以上) で、パッケージ丸ごとの keep は名指しで「割合を下げる原因」とされている。
+# (`models` / `database` パッケージ向けの規則もあったが、どちらのパッケージも今は無い。)
+#
+# 名前で引かれていて R8 から見えないものだけを、ここで名指しする:
+#
+# - Room は自前の consumer 規則 (`*_Impl` の生成クラス) を持つので不要。
+# - Activity / Service / Receiver / ウィジェットの Receiver は Manifest から AAPT が規則を作る。
+# - Gson はアプリのコードでは使っていない (Spotify SDK の中だけ。下で SDK ごと残している)。
+# - kotlinx.serialization は使っていない。
 
-# Keep data classes used for Compose
--keep class com.fugaif.imaslivedb.** { *; }
+# SDK の有無で実装を差し替える口。`Class.forName` で引くので消させない
+# (`MusicKitBridge`)。消えると Apple Music の再生だけが静かに死ぬ。
+-keep class com.fugaif.imaslivedb.player.RealMusicKitBridge { *; }
+
+# Glance のボタンは `actionRunCallback<T>()` がクラス名を保存し、押されたときに名前から
+# 作り直す。名前が変わると押しても何も起きない (落ちない)。
+-keep class * implements androidx.glance.appwidget.action.ActionCallback { <init>(); }
 
 # Coil
 -dontwarn coil.**
