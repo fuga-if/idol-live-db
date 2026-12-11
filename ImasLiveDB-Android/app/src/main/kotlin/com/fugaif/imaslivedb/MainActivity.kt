@@ -64,6 +64,7 @@ import com.fugaif.imaslivedb.data.local.LocalWriteFailure
 import com.fugaif.imaslivedb.data.sync.LocalDataStartup
 import com.fugaif.imaslivedb.data.applink.PollLinkIncoming
 import com.fugaif.imaslivedb.data.applink.DetailLinkIncoming
+import com.fugaif.imaslivedb.data.applink.WebPageFallback
 import com.fugaif.imaslivedb.data.applink.DetailLinks
 import com.fugaif.imaslivedb.data.applink.PollLinks
 import com.fugaif.imaslivedb.data.producercard.IncomingProducerCard
@@ -99,7 +100,7 @@ class MainActivity : ComponentActivity() {
         // P名刺のリンク・名刺ファイルで開かれた (回転などで作り直したときは二度受け取らない)。
         if (savedInstanceState == null) {
             openedByLink = ProducerCardIntents.parse(intent) != null || PollLinks.parse(intent) != null ||
-                DetailLinks.parse(intent) != null
+                DetailLinks.parse(intent) != null || DetailLinks.webPageToReturn(intent) != null
             handleProducerCardIntent(intent)
             handlePollLinkIntent(intent)
             handleDetailLinkIntent(intent)
@@ -236,6 +237,8 @@ class MainActivity : ComponentActivity() {
     /** 公演・イベントのリンク (iOS `Deeplink.event` / `.show`)。開くのは AppNavigation。 */
     private fun handleDetailLinkIntent(intent: Intent?) {
         DetailLinks.parse(intent)?.let(DetailLinkIncoming::present)
+        // 公開サイトの一覧などアプリで開けないページは、届いたままブラウザに返す。
+        DetailLinks.webPageToReturn(intent)?.let { WebPageFallback.open(this, it) }
     }
 
     private fun handlePollLinkIntent(intent: Intent?) {

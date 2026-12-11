@@ -45,6 +45,8 @@ struct ContentView: View {
     @State private var showDeeplinkNotFound = false
     /// deeplink 解決中に DB エラーが起きた時のアラート (not found とは別事象)。
     @State private var showDeeplinkLoadFailed = false
+    /// 公開サイトのページから開かれたのに手元で引けなかった (未同期・書き出しの別名) ときに開くページ。
+    @State private var webFallback: WebFallbackPage?
     /// P名刺のリンク・名刺ファイルで開く受け取りの確認。
     @State private var incomingCard: IncomingProducerCard?
     /// 名刺ファイルを読めなかったとき。
@@ -162,6 +164,9 @@ struct ContentView: View {
         } message: {
             Text("P名刺のファイルではないか、壊れています。もう一度送ってもらってください。")
         }
+        .sheet(item: $webFallback) { page in
+            SafariSheet(url: page.url).ignoresSafeArea()
+        }
         .alert("リンク先が見つかりません", isPresented: $showDeeplinkNotFound) {
             Button("OK", role: .cancel) {}
         } message: {
@@ -253,7 +258,12 @@ struct ContentView: View {
             return
         }
         guard let destination else {
-            showDeeplinkNotFound = true
+            // 公開サイトのページから来たなら、そのページをそのまま見せる (アラートで行き止まりにしない)。
+            if DeeplinkRouter.isWebPage(url) {
+                presentWebFallback(url)
+            } else {
+                showDeeplinkNotFound = true
+            }
             return
         }
         pendingDeeplinkDestination = destination
@@ -267,6 +277,16 @@ struct ContentView: View {
         // 即時提示が無反応に終わった場合の保険。pending が未消化なら一度だけ再試行する。
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) {
             presentPendingDeeplink()
+        }
+    }
+
+    /// 手元で引けなかった公開サイトのページを、アプリ内のブラウザで開く。設定のシートが開いていれば閉じてから。
+    private func presentWebFallback(_ url: URL) {
+        if showSettings {
+            showSettings = false
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { webFallback = WebFallbackPage(url: url) }
+        } else {
+            webFallback = WebFallbackPage(url: url)
         }
     }
 

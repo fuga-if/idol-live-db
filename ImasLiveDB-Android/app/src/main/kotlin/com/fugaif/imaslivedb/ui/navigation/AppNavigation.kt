@@ -22,6 +22,7 @@ import androidx.compose.runtime.collectAsState
 import com.fugaif.imaslivedb.data.applink.PollLink
 import com.fugaif.imaslivedb.data.applink.DetailLink
 import com.fugaif.imaslivedb.data.applink.DetailLinkIncoming
+import com.fugaif.imaslivedb.data.applink.WebPageFallback
 import com.fugaif.imaslivedb.data.applink.PollLinkIncoming
 import kotlinx.coroutines.flow.first
 import androidx.compose.runtime.getValue
@@ -224,8 +225,17 @@ fun AppNavigation() {
     // 公演・イベント・曲のリンク (共有リンク・公開サイトの「アプリで開く」・ウィジェット) から開かれたら、
     // その詳細へ (iOS ContentView の `.event` / `.show` / `.song`)。そのタブがタブバーに無ければプロデュースに積む。
     val detailLink = DetailLinkIncoming.pending
+    val linkContext = LocalContext.current
     LaunchedEffect(detailLink) {
         val link = detailLink ?: return@LaunchedEffect
+        // 公開サイトのページから来て手元に無い (未同期・書き出しの別名) なら、そのページをブラウザで見せる
+        // (iOS ContentView の `SafariSheet`)。空の詳細画面で行き止まりにしない。
+        val webUrl = link.webUrl
+        if (webUrl != null && !detailLinkExists(linkContext, link)) {
+            DetailLinkIncoming.consume()
+            WebPageFallback.open(linkContext, webUrl)
+            return@LaunchedEffect
+        }
         val route = when (link) {
             is DetailLink.Event -> NavRoutes.EventDetail.createRoute(link.eventId)
             is DetailLink.Show -> NavRoutes.Setlist.createRoute(link.showId)
@@ -1219,4 +1229,16 @@ private fun NavGraphBuilder.detailRoutes(navController: NavHostController) {
     }
     idolsByBirthMonthRoute(navController)
     filteredListRoutes(navController)
+}
+
+/** リンク先が手元の DB にあるか (公開サイトのページから来たときだけ確かめる)。 */
+private suspend fun detailLinkExists(context: android.content.Context, link: DetailLink): Boolean {
+    val module = com.fugaif.imaslivedb.di.AppModule.from(context)
+    return runCatching {
+        when (link) {
+            is DetailLink.Event -> module.eventRepository.fetchEventInfo(link.eventId) != null
+            is DetailLink.Show -> module.eventRepository.fetchShowInfo(link.showId) != null
+            is DetailLink.Song -> module.songRepository.fetchSong(link.songId) != null
+        }
+    }.getOrDefault(true)
 }

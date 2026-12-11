@@ -58,4 +58,32 @@ class DetailLinksTest {
             assertEquals(link, DetailLinks.parse(intent))
         }
     }
+
+    @Test
+    fun 公開サイトの詳細ページはページの住所を持って受ける() {
+        val event = "https://idollivedb.fugaapp.site/events/ev_x/"
+        assertEquals(DetailLink.Event("ev_x", webUrl = event), DetailLinks.parse(view(event)))
+        val show = "https://idollivedb.fugaapp.site/shows/sh_%E3%81%82_01/"
+        assertEquals(DetailLink.Show("sh_あ_01", webUrl = show), DetailLinks.parse(view(show)))
+        val song = "https://idollivedb.fugaapp.site/songs/song_the_idolm%40ster/"
+        assertEquals(DetailLink.Song("song_the_idolm@ster", webUrl = song), DetailLinks.parse(view(song)))
+        assertNull(DetailLinks.webPageToReturn(view(event)))
+    }
+
+    @Test
+    fun 公開サイトの一覧や歌詞の範囲はブラウザに返す() {
+        for (url in listOf(
+            "https://idollivedb.fugaapp.site/events/upcoming/",
+            "https://idollivedb.fugaapp.site/events/past/2024/",
+            "https://idollivedb.fugaapp.site/songs/all/",
+            "https://idollivedb.fugaapp.site/songs/song_abc/#lyric-12.3-14.8",
+        )) {
+            assertNull(url, DetailLinks.parse(view(url)))
+            assertEquals(url, DetailLinks.webPageToReturn(view(url)))
+        }
+        // App Links で受けていないページ・別のホストは返さない (そもそも届かない)。
+        assertNull(DetailLinks.webPageToReturn(view("https://idollivedb.fugaapp.site/polls/#poll-p1")))
+        assertNull(DetailLinks.webPageToReturn(view("https://example.com/events/upcoming/")))
+        assertNull(DetailLinks.webPageToReturn(view("imaslivedb://events/ev_x")))
+    }
 }

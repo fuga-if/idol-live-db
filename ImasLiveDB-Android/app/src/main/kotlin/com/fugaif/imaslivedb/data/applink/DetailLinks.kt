@@ -6,13 +6,18 @@ import android.net.Uri
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import uniffi.imas_core.ShareWebDetail
+import uniffi.imas_core.shareWebDetailFromUrl
 
 /** アプリの外から開かれた公演・イベント・曲のリンク (iOS `Deeplink.event` / `.show` / `.song` と対)。 */
 sealed interface DetailLink {
-    data class Event(val eventId: String) : DetailLink
-    data class Show(val showId: String) : DetailLink
-    /** 曲の詳細。いまはウィジェット「今日の1曲」から (`imaslivedb://songs/{id}`)。 */
-    data class Song(val songId: String) : DetailLink
+    /** 公開サイトのページから開かれたときのそのページ。手元で引けなければブラウザでここを開く。 */
+    val webUrl: String?
+
+    data class Event(val eventId: String, override val webUrl: String? = null) : DetailLink
+    data class Show(val showId: String, override val webUrl: String? = null) : DetailLink
+    /** 曲の詳細。ウィジェット「今日の1曲」(`imaslivedb://songs/{id}`) と公開サイトの曲ページから。 */
+    data class Song(val songId: String, override val webUrl: String? = null) : DetailLink
 }
 
 /**
@@ -21,16 +26,44 @@ sealed interface DetailLink {
  * - `imaslivedb://events/{id}` / `imaslivedb://shows/{id}` (公開サイト・着地ページの「アプリで開く」)
  * - `imaslivedb://songs/{id}` (ウィジェット。MainActivity 宛ての明示 Intent なので intent-filter は要らない)
  * - `https://imas-live-api.tokata3011.workers.dev/app/{events,shows}/{id}` (アプリの共有リンク。App Links)
+ * - `https://idollivedb.fugaapp.site/{events,shows,songs}/{id}/` (公開サイトの詳細ページ。App Links)。
+ *   どの形を詳細と読むかはコア (`shareWebDetailFromUrl`) 一本。
  *
  * `Uri.pathSegments` は percent-decode 済みなので、`sh_…` などの TEXT の id がそのまま得られる。
  */
 object DetailLinks {
     private const val SCHEME = "imaslivedb"
     private const val API_HOST = "imas-live-api.tokata3011.workers.dev"
+    private const val WEB_HOST = "idollivedb.fugaapp.site"
+
+    /** App Links で受ける公開サイトのパス (AndroidManifest の intent-filter と対)。 */
+    private val WEB_PATH_PREFIXES = listOf("/events/", "/shows/", "/songs/")
+
+    /**
+     * App Links で受けたが詳細としては読めない公開サイトのページ (一覧・歌詞の範囲への共有リンクなど)。
+     * パスの前方一致でしか受けられないので届いてしまう。アプリでは開けないのでブラウザに返す。
+     */
+    fun webPageToReturn(intent: Intent?): String? {
+        if (intent?.action != Intent.ACTION_VIEW) return null
+        val data = intent.data ?: return null
+        if (data.scheme != "https" || data.host != WEB_HOST) return null
+        val path = data.path ?: return null
+        if (WEB_PATH_PREFIXES.none { path.startsWith(it) }) return null
+        return if (parse(intent) == null) data.toString() else null
+    }
 
     fun parse(intent: Intent?): DetailLink? {
         if (intent?.action != Intent.ACTION_VIEW) return null
         val data = intent.data ?: return null
+        if (data.scheme == "https" && data.host == WEB_HOST) {
+            val url = data.toString()
+            return when (val detail = shareWebDetailFromUrl(url)) {
+                is ShareWebDetail.Event -> DetailLink.Event(detail.id, webUrl = url)
+                is ShareWebDetail.Show -> DetailLink.Show(detail.id, webUrl = url)
+                is ShareWebDetail.Song -> DetailLink.Song(detail.id, webUrl = url)
+                null -> null
+            }
+        }
         val (kind, id) = when {
             data.scheme == SCHEME -> {
                 val segments = data.pathSegments
