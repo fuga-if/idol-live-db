@@ -6,6 +6,8 @@ import Foundation
 enum Deeplink: Equatable {
     case event(id: String)
     case show(id: String)
+    /// 曲の詳細 (`imaslivedb://songs/{id}`)。いまはウィジェット「今日の1曲」から。
+    case song(id: String)
     /// みんなの投票のお題 (`https://idollivedb.fugaapp.site/polls/#poll-{id}`、旧 `/app/polls/{id}`)。
     /// 実体はサーバ側なので local DB 解決は不要。
     case poll(id: String)
@@ -57,6 +59,7 @@ enum DeeplinkRouter {
         switch kind {
         case "events": return .event(id: id)
         case "shows": return .show(id: id)
+        case "songs": return .song(id: id)
         case "polls": return .poll(id: id)
         default: return nil
         }
@@ -71,6 +74,8 @@ enum DeeplinkRouter {
             return try database.fetchEvent(id: id).map(DetailDestination.event)
         case .show(let id):
             return try database.fetchShow(id: id).map(DetailDestination.show)
+        case .song(let id):
+            return try database.fetchSongs(ids: [id]).first.map(DetailDestination.song)
         case .poll(let id):
             // お題は API 側にしか存在しないので local 解決はしない。存在しない ID は
             // PollDetailView 側が「読み込みに失敗しました」を出す。

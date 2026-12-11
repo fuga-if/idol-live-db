@@ -3,6 +3,7 @@ package com.fugaif.imaslivedb.data.applink
 import android.content.Intent
 import android.net.Uri
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -37,8 +38,24 @@ class DetailLinksTest {
         assertNull(DetailLinks.parse(view("imaslivedb://shows/")))
         assertNull(DetailLinks.parse(view("imaslivedb://shows/a/b")))
         assertNull(DetailLinks.parse(view("https://imas-live-api.tokata3011.workers.dev/app/polls/p1")))
+        // 曲はアプリのスキームだけ。共有リンクの形では受けない。
+        assertNull(DetailLinks.parse(view("https://imas-live-api.tokata3011.workers.dev/app/songs/s1")))
         assertNull(DetailLinks.parse(view("https://example.com/app/shows/sh_x_01")))
         assertNull(DetailLinks.parse(Intent(Intent.ACTION_SEND)))
         assertNull(DetailLinks.parse(null))
+    }
+
+    @Test
+    fun ウィジェットのIntentはそのまま読める() {
+        val context = org.robolectric.RuntimeEnvironment.getApplication()
+        for (link in listOf(
+            DetailLink.Song("cg_お願い！シンデレラ"),
+            DetailLink.Event("ev_the_idolm@ster_×_ふたご"),
+            DetailLink.Show("sh_x_01"),
+        )) {
+            val intent = DetailLinks.widgetIntent(context, link)
+            assertNotNull(intent.component)
+            assertEquals(link, DetailLinks.parse(intent))
+        }
     }
 }

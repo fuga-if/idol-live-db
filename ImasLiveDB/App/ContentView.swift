@@ -237,10 +237,11 @@ struct ContentView: View {
         default:
             break
         }
-        // 着地タブは対象の住所に合わせる (イベント/公演=ライブ、お題=プロデュース)。
+        // 着地タブは対象の住所に合わせる (イベント/公演=ライブ、曲=楽曲、お題=プロデュース)。
         // シートを閉じた後に「元居た場所」として自然な一覧が残るようにする。
         let landing: AppDestination = switch link {
         case .poll: .produce
+        case .song: .songs
         default: .events
         }
         select(landing)
