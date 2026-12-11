@@ -61,9 +61,12 @@ final class CalendarImportService {
             // EKEventStore は非 Sendable なので、async 版をそのまま await すると
             // 隔離境界を越える形になり Swift 6 の厳格チェックで落ちる (CI の Xcode で顕在化)。
             // コールバック版を使い、Sendable な Bool だけを持ち帰る。
+            // 完了ハンドラは任意のキューで呼ばれるので @Sendable (非隔離) にする。このクラスは
+            // MainActor なので、付けないと呼び返された瞬間に実行者のチェックで SIGTRAP する
+            // (NotificationService と同じ理由)。
             let store = self.store
             return try await withCheckedThrowingContinuation { continuation in
-                store.requestFullAccessToEvents { granted, error in
+                store.requestFullAccessToEvents { @Sendable granted, error in
                     if let error { continuation.resume(throwing: error) }
                     else { continuation.resume(returning: granted) }
                 }
