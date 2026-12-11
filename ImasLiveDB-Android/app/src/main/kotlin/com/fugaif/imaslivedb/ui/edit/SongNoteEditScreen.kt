@@ -45,6 +45,8 @@ fun SongNoteEditScreen(
     val isUnchanged = trimmedNote == (song.note ?: "")
 
     fun submit() {
+        // 保存ボタンが無効に描き直される前の連打で 2 本目を送らない (追加だとサーバに 2 件できる)。
+        if (isSaving) return
         val newNote = trimmedNote.ifEmpty { null }
         val trimmedSource = source.trim()
         // 空にしたら null を送って消す (楽曲編集の putClearable と同じ意味)。

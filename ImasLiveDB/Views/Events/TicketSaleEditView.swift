@@ -197,6 +197,8 @@ struct TicketSaleEditView: View {
     }
 
     private func save() async {
+        // 保存ボタンが無効になる前の連打で 2 本目の保存が走らないように (create だとサーバに 2 件できる)。
+        guard !isSaving else { return }
         isSaving = true
         defer { isSaving = false }
 

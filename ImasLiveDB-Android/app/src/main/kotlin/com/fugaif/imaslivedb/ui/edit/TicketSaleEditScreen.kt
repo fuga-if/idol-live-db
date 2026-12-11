@@ -113,6 +113,8 @@ fun TicketSaleEditScreen(
     )
 
     fun save() {
+        // 保存ボタンが無効に描き直される前の連打で 2 本目を送らない (追加だとサーバに 2 件できる)。
+        if (isSaving) return
         val draft = buildDraft()
         val issues = validateTicketSaleDraft(draft, shows.map { it.id })
         if (issues.isNotEmpty()) {
