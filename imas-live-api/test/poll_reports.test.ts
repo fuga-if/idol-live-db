@@ -124,7 +124,8 @@ describe("お題の通報", () => {
       expect(await mine(A)).toMatchObject({ my_rating: "bad", reported_by_me: true });
       expect(await row("SELECT COUNT(*) AS n FROM poll_goods WHERE user_id = ?", A)).toEqual({ n: 0 });
       await rate(B, "good");
-      expect(await mine(ADMIN)).toMatchObject({ good_count: 1, bad_count: 1 });
+      expect(await mine(ADMIN)).toMatchObject({ good_count: 1 });
+      expect((await mine(ADMIN)).bad_count).toBeUndefined();
       await rate(A, null);
       expect((await mine(A)).my_rating).toBeNull();
       expect(await row("SELECT report_count FROM polls WHERE id = ?", P)).toEqual({ report_count: 0 });
