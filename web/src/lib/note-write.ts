@@ -1226,7 +1226,15 @@ function loadEventShows(): Promise<Record<string, EventShows>> {
 // ---------------------------------------------------------------- 公演のセトリ (曲を 1 曲ずつ差し込む)
 
 /** セトリの 1 行 (コアの NoteSetlistSong と同じ形。曲順は歌った行だけを 1 から数えた番号)。 */
-type SetlistSong = { showId: string; position: number; section: string; title: string; sub: string };
+type SetlistSong = {
+  showId: string;
+  position: number;
+  section: string;
+  title: string;
+  sub: string;
+  artworkUrl?: string | null;
+  appleMusicId?: string | null;
+};
 
 const setlistCache = new Map<string, Promise<{ name: string; songs: SetlistSong[] } | "login" | null>>();
 

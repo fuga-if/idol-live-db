@@ -18,9 +18,10 @@ const SHELL = "/notes-shell/";
 /** 書く画面の枠 (Astro が焼く。サイトのヘッダ・フッタは無い) と、その中の編集面 (アプリと同じ 1 枚)。 */
 const WRITE_SHELL = "/notes-write-shell/";
 const EDITOR = "/notes-editor.html";
-/** 編集面だけの CSP (インラインの script/style を持つ。開けるのは書く画面の中だけ)。 */
+/** 編集面だけの CSP (インラインの script/style を持つ。開けるのは書く画面の中だけ)。
+ *  セトリの 1 曲のカードの試聴は Apple Music 公式の埋め込みプレイヤー (押したときだけ開く iframe)。 */
 const EDITOR_CSP =
-  "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src https: 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'";
+  "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src https: 'self'; frame-src https://embed.music.apple.com; base-uri 'none'; form-action 'none'; frame-ancestors 'self'";
 /** 本文に貼れる外の画像 (imas-article の IMAGE_HOSTS と同じ)。CSP の img-src に足す。 */
 const IMAGE_HOSTS = ["https://pbs.twimg.com", "https://i.imgur.com", "https://imgur.com"];
 const PLAYER_HOST = "https://embed.music.apple.com";

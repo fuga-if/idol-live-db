@@ -142,6 +142,12 @@ struct SongCard {
     title: String,
     /// 歌った人・名義の 1 行。
     sub: String,
+    /// ジャケの画像 (https だけ)。無ければ色の面に曲名。
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    art: Option<String>,
+    /// Apple Music の曲 id (数字だけ)。あれば試聴できる。
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    am: Option<String>,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -425,7 +431,23 @@ fn editor_block(
 }
 
 fn song_card(s: &NoteSetlistSong) -> SongCard {
-    SongCard { no: s.position, title: s.title.clone(), sub: s.sub.clone() }
+    SongCard {
+        no: s.position,
+        title: s.title.clone(),
+        sub: s.sub.clone(),
+        art: note_artwork_url(s.artwork_url.as_deref()),
+        am: note_apple_music_id(s.apple_music_id.as_deref()),
+    }
+}
+
+/// 曲のカードに載せるジャケ。https の URL だけ通す (書く面の img に入る)。
+fn note_artwork_url(url: Option<&str>) -> Option<String> {
+    url.filter(|u| u.starts_with("https://") && u.len() <= 2048).map(str::to_string)
+}
+
+/// 試聴に使う Apple Music の曲 id。数字だけ通す (埋め込みプレイヤーの URL に入る)。
+fn note_apple_music_id(id: Option<&str>) -> Option<String> {
+    id.filter(|i| !i.is_empty() && i.len() <= 20 && i.bytes().all(|b| b.is_ascii_digit())).map(str::to_string)
 }
 
 fn align_of(word: Option<&str>) -> Option<Align> {
@@ -701,6 +723,12 @@ pub struct NoteSetlistSong {
     pub title: String,
     /// 歌った人・名義の 1 行 ([`note_setlist_song_sub`] で作る)。
     pub sub: String,
+    /// ジャケの画像。無ければ None。
+    #[serde(default)]
+    pub artwork_url: Option<String>,
+    /// Apple Music の曲 id (試聴に使う)。無ければ None。
+    #[serde(default)]
+    pub apple_music_id: Option<String>,
 }
 
 /// 選ぶ画面の 1 まとまり (セクションの見出し + 曲)。
@@ -736,12 +764,15 @@ pub fn note_setlist_songs(snap: &crate::domain::snapshot::Snapshot, show_id: &st
             let item = &snap.setlist_items[ii as usize];
             let names: Vec<String> =
                 snap.performers_by_item[ii as usize].iter().map(|&i| snap.idols[i as usize].name.clone()).collect();
+            let song = &snap.songs[item.song as usize];
             NoteSetlistSong {
                 show_id: show_id.to_string(),
                 position: n as u32 + 1,
                 section: item.section.clone().unwrap_or_default(),
-                title: snap.songs[item.song as usize].title.clone(),
+                title: song.title.clone(),
                 sub: note_setlist_song_sub(item.unit_name.as_deref(), &names),
+                artwork_url: song.artwork_url.clone(),
+                apple_music_id: song.apple_music_id.clone(),
             }
         })
         .collect()
@@ -1067,7 +1098,15 @@ mod tests {
     }
 
     fn song(pos: u32, section: &str, title: &str) -> NoteSetlistSong {
-        NoteSetlistSong { show_id: "sh1".into(), position: pos, section: section.into(), title: title.into(), sub: format!("人{pos}") }
+        NoteSetlistSong {
+            show_id: "sh1".into(),
+            position: pos,
+            section: section.into(),
+            title: title.into(),
+            sub: format!("人{pos}"),
+            artwork_url: None,
+            apple_music_id: None,
+        }
     }
 
     #[test]
@@ -1102,6 +1141,22 @@ mod tests {
         let back = note_editor_json(&(md + "\n::setlist[sh1]{from=1 to=3}\n"), &[], &songs);
         assert!(back.contains(r#""song":{"no":12,"title":"Palette","sub":"人12"}"#), "{back}");
         assert_eq!(back.matches(r#""song""#).count(), 2);
+    }
+
+    #[test]
+    fn song_card_carries_artwork_and_preview_id_only_when_safe() {
+        let mut ok = song(1, "", "Palette");
+        ok.artwork_url = Some("https://is1.mzstatic.com/a.jpg".into());
+        ok.apple_music_id = Some("1234567890".into());
+        let mut bad = song(2, "", "もしも");
+        bad.artwork_url = Some("javascript:alert(1)".into());
+        bad.apple_music_id = Some("12a".into());
+        let json = note_setlist_song_blocks_json(&[ok, bad], &[1, 2], "LIVE");
+        let blocks: Vec<serde_json::Value> = serde_json::from_str(&json).unwrap();
+        assert_eq!(blocks[0]["song"]["art"], "https://is1.mzstatic.com/a.jpg");
+        assert_eq!(blocks[0]["song"]["am"], "1234567890");
+        assert!(blocks[1]["song"].get("art").is_none());
+        assert!(blocks[1]["song"].get("am").is_none());
     }
 
     #[test]

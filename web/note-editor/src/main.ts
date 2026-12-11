@@ -74,7 +74,7 @@ meta.addEventListener("click", () => {
 class EmbedView implements NodeView {
   dom: HTMLElement;
   constructor(node: PMNode, view: EditorView, getPos: () => number | undefined) {
-    const a = node.attrs as { kind: string; id: string; from: number | null; caption: string; image: boolean; hint: string; lines: string[] | null; song: { no: number; title: string; sub: string } | null };
+    const a = node.attrs as { kind: string; id: string; from: number | null; caption: string; image: boolean; hint: string; lines: string[] | null; song: { no: number; title: string; sub: string; art?: string; am?: string } | null };
     const div = document.createElement("div");
     div.className = "embed";
     div.contentEditable = "false";
@@ -92,12 +92,23 @@ class EmbedView implements NodeView {
     });
     div.appendChild(remove);
     if (a.song) {
-      // セトリの 1 曲は曲のカード (曲順・曲名・歌った人)。
+      // セトリの 1 曲は曲のカード (曲順・ジャケ・曲名・歌った人・試聴)。読む側の 1 曲の行と同じ中身。
       div.classList.add("song");
       const no = document.createElement("span");
       no.className = "no";
       no.textContent = "M" + a.song.no;
+      const art = document.createElement("span");
+      art.className = "art";
+      if (a.song.art && a.song.art.startsWith("https://")) {
+        const img = document.createElement("img");
+        img.src = a.song.art;
+        img.alt = "";
+        img.loading = "lazy";
+        img.referrerPolicy = "no-referrer";
+        art.appendChild(img);
+      }
       const main = document.createElement("div");
+      main.className = "m";
       const t = document.createElement("div");
       t.className = "t";
       t.textContent = a.song.title;
@@ -108,8 +119,9 @@ class EmbedView implements NodeView {
         sub.textContent = a.song.sub;
         main.appendChild(sub);
       }
-      div.prepend(no);
+      div.prepend(no, art);
       div.insertBefore(main, remove);
+      if (a.song.am && /^\d{1,20}$/.test(a.song.am)) div.insertBefore(previewButton(div, a.song.am), remove);
     } else {
       if (a.image && a.kind === "web") {
         const img = document.createElement("img");
@@ -141,11 +153,39 @@ class EmbedView implements NodeView {
     this.dom = div;
   }
   stopEvent(e: Event): boolean {
-    return !!(e.target as HTMLElement).closest?.(".remove");
+    return !!(e.target as HTMLElement).closest?.(".remove, .play, .player");
   }
   ignoreMutation(): boolean {
     return true;
   }
+}
+
+/** 試聴のボタン。押すとカードの下に Apple Music 公式の埋め込みプレイヤーを開く (もう一度押すと閉じる)。 */
+function previewButton(card: HTMLElement, am: string): HTMLButtonElement {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "play";
+  btn.textContent = "▶ 試聴";
+  btn.setAttribute("aria-expanded", "false");
+  btn.addEventListener("mousedown", (e) => e.preventDefault());
+  btn.addEventListener("click", (e) => {
+    e.preventDefault();
+    const open = card.querySelector(".player");
+    if (open) {
+      open.remove();
+      btn.setAttribute("aria-expanded", "false");
+      return;
+    }
+    const frame = document.createElement("iframe");
+    frame.className = "player";
+    frame.src = `https://embed.music.apple.com/jp/song/${am}`;
+    frame.title = "Apple Music で試聴";
+    frame.allow = "autoplay *; encrypted-media *; clipboard-write";
+    frame.setAttribute("sandbox", "allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation");
+    card.appendChild(frame);
+    btn.setAttribute("aria-expanded", "true");
+  });
+  return btn;
 }
 
 const isEmptyPara = (n: PMNode | null | undefined): boolean => !!n && n.type === nodes.paragraph && n.content.size === 0;

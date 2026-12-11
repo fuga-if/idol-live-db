@@ -252,7 +252,11 @@ describe("ノート", () => {
     const show = {
       kind: "show", id: "show_ml_2026_d2", title: "DAY2", eventName: "定期公演", date: "2026-11-29", venue: "会場",
       color: "#FFC30B", themeKey: "brand:ml", path: "/shows/show_ml_2026_d2/",
-      setlist: [12, 13].map((no) => ({ no, section: null, songId: `s${no}`, title: `曲${no}`, color: null, themeKey: "brand:ml", path: `/songs/s${no}/` })),
+      setlist: [12, 13].map((no) => ({
+        no, section: null, songId: `s${no}`, title: `曲${no}`, color: null, themeKey: "brand:ml", path: `/songs/s${no}/`,
+        sub: no === 12 ? "春日未来" : "", artworkUrl: no === 12 ? "https://is1.mzstatic.com/a.jpg" : null,
+        appleMusicId: no === 12 ? "1234567890" : "x1",
+      })),
     };
     await master.prepare("INSERT OR REPLACE INTO docs (kind, id, body) VALUES ('card', ?, ?)").bind("show:show_ml_2026_d2", JSON.stringify(show)).run();
     const markdown = "# LOVE\n\n::setlist[show_ml_2026_d2]{from=12 to=12}\n\n::setlist[show_ml_2026_d2]{from=13 to=13}\n\n## MC\n\n::: center\nありがとう\n:::";
@@ -267,6 +271,12 @@ describe("ノート", () => {
     expect(html.match(/note-setlist--joined/g)).toHaveLength(1);
     expect(html).toContain('<ol class="setlist__rows" start="13">');
     expect(html).not.toContain("note-setlist__head");
+    // 1 曲の行はジャケ・歌った人・試聴 (id が数字の曲だけ)。試聴はその札の下に開く。
+    expect(html).toContain('src="https://is1.mzstatic.com/a.jpg"');
+    expect(html).toContain('<p class="note-setlist__sub">春日未来</p>');
+    expect(html.match(/data-am-embed="https:\/\/embed\.music\.apple\.com\/jp\/song\/1234567890"/g)).toHaveLength(1);
+    expect(html.match(/data-am-player/g)).toHaveLength(1);
+    expect(html).not.toContain("x1");
     // セトリに無い番号の 1 曲は、黙って消さずに帯つきの札で出す。
     const missing = await publish(B, { kind: "free", title: "番号ずれ", markdown: "::setlist[show_ml_2026_d2]{from=99 to=99}\n\n本文" });
     const html2: string = (await callJson("GET", fresh(`/notes/${missing.body.note.id}/rendered`))).body.html;
@@ -276,7 +286,10 @@ describe("ノート", () => {
     const songs = await callJson("GET", fresh("/notes/setlist-songs/show_ml_2026_d2"));
     expect(songs.status).toBe(200);
     expect(songs.body.name).toBe("定期公演 DAY2");
-    expect(songs.body.songs[0]).toEqual({ showId: "show_ml_2026_d2", position: 12, section: "", title: "曲12", sub: "" });
+    expect(songs.body.songs[0]).toEqual({
+      showId: "show_ml_2026_d2", position: 12, section: "", title: "曲12", sub: "春日未来",
+      artworkUrl: "https://is1.mzstatic.com/a.jpg", appleMusicId: "1234567890",
+    });
     expect((await callJson("GET", fresh("/notes/setlist-songs/nope"))).status).toBe(404);
   });
 });

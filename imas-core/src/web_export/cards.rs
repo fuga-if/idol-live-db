@@ -118,6 +118,8 @@ pub fn card_documents(snap: &Snapshot) -> Vec<(String, Value)> {
                     "color": song_color,
                     "themeKey": brand_theme(snap, song.brand_id.as_deref()),
                     "artworkUrl": song.artwork_url,
+                    // ブログのセトリの 1 曲の「試聴」に使う (数字だけ。曲の札と同じ)。
+                    "appleMusicId": song.apple_music_id.as_deref().filter(|id| id.chars().all(|c| c.is_ascii_digit())),
                     "path": path("songs", &song.id),
                 })
             })

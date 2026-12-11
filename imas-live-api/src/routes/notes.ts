@@ -367,7 +367,15 @@ export async function handleNotes(ctx: RouteContext): Promise<Response | null> {
     const card = (await loadCards(env.MASTER_DB, [{ kind: "show", id: showId }])).get(`show:${showId}`);
     if (!card) return error("Not found", 404);
     const name = [card.eventName, card.title].filter(Boolean).join(" ");
-    const songs = (card.setlist ?? []).map((r) => ({ showId, position: r.no, section: r.section ?? "", title: r.title, sub: r.sub ?? "" }));
+    const songs = (card.setlist ?? []).map((r) => ({
+      showId,
+      position: r.no,
+      section: r.section ?? "",
+      title: r.title,
+      sub: r.sub ?? "",
+      artworkUrl: r.artworkUrl ?? null,
+      appleMusicId: r.appleMusicId ?? null,
+    }));
     return json({ name, songs }, 200, PUBLIC_CACHE);
   }
 
