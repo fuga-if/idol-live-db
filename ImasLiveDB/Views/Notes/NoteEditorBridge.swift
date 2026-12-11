@@ -22,6 +22,9 @@ final class NoteEditorBridge {
     var isReadOnly = false
     var inLink = false
     var bold = false
+    /// 戻せる・やり直せる手があるか (書く面の履歴)。
+    var canUndo = false
+    var canRedo = false
     /// 書いている所 ("body" / "title" / "")。道具は本文を書いているときだけ出す。
     var focused = ""
     var linkRequest: LinkRequest?
@@ -49,6 +52,8 @@ final class NoteEditorBridge {
     func setBlock(_ kind: String) { run("editor.setBlock('\(kind)')") }
     func setAlign(_ align: String) { run("editor.setAlign('\(align)')") }
     func toggleBold() { run("editor.toggleBold()") }
+    func undo() { run("editor.undo()") }
+    func redo() { run("editor.redo()") }
     func insertRule() { run("editor.insertRule()") }
     func insertEmbed(json: String) { run("editor.insertEmbed(\(json))") }
     /// 差し込みをまとめて入れる (セトリの曲を 1 曲ずつ。JSON は配列)。
@@ -100,6 +105,8 @@ final class NoteEditorBridge {
             inLink = body["inLink"] as? Bool ?? false
             bold = body["bold"] as? Bool ?? false
             focused = body["focused"] as? String ?? ""
+            canUndo = body["canUndo"] as? Bool ?? false
+            canRedo = body["canRedo"] as? Bool ?? false
         case "link":
             serial += 1
             linkRequest = LinkRequest(text: body["text"] as? String ?? "", serial: serial)

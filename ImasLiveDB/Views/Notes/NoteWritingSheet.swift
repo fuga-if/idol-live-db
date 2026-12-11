@@ -169,6 +169,17 @@ struct NoteWritingSheet: View {
                     .animation(.easeOut(duration: 0.2), value: statusLine)
             }
         }
+        // 戻る・進む。キーボードを閉じていても押せるよう、道具の帯でなく頭に置く (プレビュー中は出さない)。
+        if publishedId == nil, !isPreviewing {
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                Button { editor.undo() } label: { Image(systemName: "arrow.uturn.backward") }
+                    .disabled(!editor.canUndo)
+                    .accessibilityLabel("戻る")
+                Button { editor.redo() } label: { Image(systemName: "arrow.uturn.forward") }
+                    .disabled(!editor.canRedo)
+                    .accessibilityLabel("進む")
+            }
+        }
     }
 
     /// 保存の状態と文字数。小さく静かに。プレビュー中はまだ公開していないことを出す。

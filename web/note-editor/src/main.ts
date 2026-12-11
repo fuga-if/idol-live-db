@@ -16,7 +16,7 @@ import { EditorState, NodeSelection, Plugin, TextSelection, type Command, type T
 import { Decoration, DecorationSet, EditorView, type NodeView } from "prosemirror-view";
 import { baseKeymap, chainCommands, setBlockType, splitBlock, toggleMark } from "prosemirror-commands";
 import { keymap } from "prosemirror-keymap";
-import { history, redo, undo } from "prosemirror-history";
+import { history, redo, redoDepth, undo, undoDepth } from "prosemirror-history";
 import { InputRule, inputRules, textblockTypeInputRule, wrappingInputRule } from "prosemirror-inputrules";
 import { liftListItem, sinkListItem, splitListItem, wrapInList } from "prosemirror-schema-list";
 import { docFromJson, embedNode, isSongEmbed, jsonFromDoc, schema, type EmbedBlock } from "./schema";
@@ -428,6 +428,9 @@ function reportState(): void {
     inLink: focused === "body" && inLink(state),
     bold: focused === "body" && boldActive(state),
     focused,
+    // 戻る・進むはキーボードを閉じていても押せる (差し込みを外した直後など)。
+    canUndo: !reading && undoDepth(state) > 0,
+    canRedo: !reading && redoDepth(state) > 0,
   });
 }
 
@@ -683,6 +686,13 @@ window.addEventListener("scroll", () => ctx.classList.remove("open"), { passive:
   focusBody: () => focusBody(false),
   blur: () => {
     (document.activeElement as HTMLElement | null)?.blur();
+  },
+  // 戻る・進む (アプリ・Web の書く画面のボタンから)。キーボードは出さない。
+  undo: () => {
+    if (!reading) undo(view.state, view.dispatch);
+  },
+  redo: () => {
+    if (!reading) redo(view.state, view.dispatch);
   },
   setReadOnly: (on: boolean) => {
     reading = !!on;

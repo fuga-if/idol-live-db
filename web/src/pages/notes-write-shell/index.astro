@@ -54,6 +54,13 @@ const lyricsSearch = meta().lyricsSearchUrl;
     </header>
 
     <div class="nw-tools" role="toolbar" aria-label="書式と差し込み" data-nw-tools>
+      <button type="button" class="nw-tool" data-nw-undo aria-label="戻る" title="戻る (⌘Z)" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3" /></svg>
+      </button>
+      <button type="button" class="nw-tool" data-nw-redo aria-label="進む" title="進む (⇧⌘Z)" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14l5-5-5-5M20 9H10a6 6 0 000 12h3" /></svg>
+      </button>
+      <span class="nw-tools__sep" aria-hidden="true"></span>
       <button type="button" class="nw-tool" data-nw-block="h1" aria-label="大見出し" title="大見出し (# )">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v14M14 5v14M4 12h10M18 9l2-1.5V19" /></svg>
       </button>

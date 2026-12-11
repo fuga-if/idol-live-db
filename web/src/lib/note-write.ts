@@ -57,7 +57,7 @@ class Writer {
   private publishing = false;
   /** 公開前のプレビュー中 (書く面を読むだけにして見せている)。✓ をもう一度押すと公開する。 */
   private previewing = false;
-  private state = { block: "p", align: "", inLink: false, bold: false, focused: "" };
+  private state = { block: "p", align: "", inLink: false, bold: false, focused: "", canUndo: false, canRedo: false };
 
   async start(): Promise<void> {
     const ready = new Promise<void>((resolve) => {
@@ -164,6 +164,8 @@ class Writer {
           inLink: !!msg.inLink,
           bold: !!msg.bold,
           focused: String(msg.focused ?? ""),
+          canUndo: !!msg.canUndo,
+          canRedo: !!msg.canRedo,
         };
         this.refreshTools();
         break;
@@ -437,7 +439,9 @@ class Writer {
       const b = (e.target as Element).closest<HTMLButtonElement>("button");
       if (!b) return;
       const ed = this.editor();
-      if (b.dataset.nwBlock) ed.setBlock(b.dataset.nwBlock);
+      if ("nwUndo" in b.dataset) ed.undo();
+      else if ("nwRedo" in b.dataset) ed.redo();
+      else if (b.dataset.nwBlock) ed.setBlock(b.dataset.nwBlock);
       // 寄せはもう一度押すと左寄せに戻す。
       else if (b.dataset.nwAlign) ed.setAlign(this.state.align === b.dataset.nwAlign ? "" : b.dataset.nwAlign);
       else if ("nwBold" in b.dataset) ed.toggleBold();
@@ -467,6 +471,8 @@ class Writer {
       b.disabled = this.state.focused === "body" && !["p", "h1", "h"].includes(this.state.block);
     }
     $<HTMLButtonElement>("[data-nw-bold]").setAttribute("aria-pressed", String(this.state.bold));
+    $<HTMLButtonElement>("[data-nw-undo]").disabled = !this.state.canUndo;
+    $<HTMLButtonElement>("[data-nw-redo]").disabled = !this.state.canRedo;
     const link = $<HTMLButtonElement>("[data-nw-link]");
     link.setAttribute("aria-pressed", String(this.state.inLink));
     link.setAttribute("aria-label", this.state.inLink ? "リンクを外す" : "リンク");
@@ -1092,6 +1098,8 @@ type EditorApi = {
   insertEmbeds(blocks: string): void;
   setReadOnly(on: boolean): void;
   toggleBold(): void;
+  undo(): void;
+  redo(): void;
   insertRule(): void;
   insertEmbed(block: string): void;
   beginLink(): void;
