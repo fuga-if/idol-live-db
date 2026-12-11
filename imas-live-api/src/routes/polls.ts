@@ -385,7 +385,8 @@ export async function handlePolls(ctx: RouteContext): Promise<Response | null> {
         resultEntries = [...resultEntries, ...placeholders];
       }
 
-      // 自分の票数・bad (通報)・good。運営には good / bad の件数も (数は表に出さない。運営の確認用)。
+      // 自分の票数・bad (通報)・good。運営には good の件数も (数は表に出さない。運営の確認用)。
+      // bad の件数は運営にも返さない (fuga「Bad数は見れない方がよさそう」2026-12-11)。件数は Discord の通知で分かる。
       const myVoteRow = await env.DB.prepare(
         `SELECT (SELECT COUNT(*) FROM poll_votes WHERE poll_id = ?1 AND user_id = ?2) AS c,
                 EXISTS (SELECT 1 FROM poll_reports WHERE poll_id = ?1 AND reporter_id = ?2) AS reported,
@@ -398,11 +399,10 @@ export async function handlePolls(ctx: RouteContext): Promise<Response | null> {
       const tally =
         uid !== "" && (isAllowlistedAdmin(env, uid) || myVoteRow?.is_admin === 1)
           ? await env.DB.prepare(
-              `SELECT (SELECT COUNT(*) FROM poll_goods WHERE poll_id = ?1) AS good_count,
-                      (SELECT COUNT(*) FROM poll_reports WHERE poll_id = ?1) AS bad_count`
+              `SELECT (SELECT COUNT(*) FROM poll_goods WHERE poll_id = ?1) AS good_count`
             )
               .bind(pollId)
-              .first<{ good_count: number; bad_count: number }>()
+              .first<{ good_count: number }>()
           : null;
 
       // 順位を伏せたお題は、締切まで票数と順位を出さない (全部 0 票・entity_id の昇順)。
@@ -430,8 +430,8 @@ export async function handlePolls(ctx: RouteContext): Promise<Response | null> {
           reported_by_me: myVoteRow?.reported === 1,
           // 自分の good / bad (bad は通報と同じ)。付けていなければ null。
           my_rating: myRating,
-          // 運営にだけ。good と bad (通報) の件数。
-          ...(tally ? { good_count: tally.good_count, bad_count: tally.bad_count } : {}),
+          // 運営にだけ。good の件数 (bad の件数は返さない)。
+          ...(tally ? { good_count: tally.good_count } : {}),
           created_at: poll.created_at,
           ends_at: poll.ends_at,
           status: poll.status,
