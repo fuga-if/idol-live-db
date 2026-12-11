@@ -178,10 +178,15 @@ def parse_event(event):
 
     ⚠️ Worker 側 logLyricsRead の出力形式と 1:1。片方だけ変えると集計が 0 になる。
     """
-    # 本番の形: JSON ログの項目がイベントの最上位に展開される
-    #   {"event": "lyrics_read", "song_id": "...", "$workers": {...}, "$metadata": {...}}
-    # 念のため、文字列のまま $metadata.message に載る形も読む。
-    if event.get("event") == EVENT_NAME:
+    # 本番の形 (Telemetry Query API の応答。2026-12-11 に実物で確認):
+    #   {"source": {"event": "lyrics_read", "song_id": "..."}, "$workers": {...}, "$metadata": {...}}
+    # JSON ログの項目は source の下に入る。ダッシュボードの表示では最上位に見えるが、
+    # API の応答では source の中。念のため最上位と、文字列のまま
+    # $metadata.message に載る形も読む。
+    source = event.get("source")
+    if isinstance(source, dict) and source.get("event") == EVENT_NAME:
+        payload = source
+    elif event.get("event") == EVENT_NAME:
         payload = event
     else:
         meta = event.get("$metadata") or {}
@@ -261,6 +266,10 @@ def collect_day(token, day, opener=None):
                        % (iso_day(day), MAX_PAGES_PER_DAY))
     if total < expected_total:
         raise ApiError("API の総件数に対し取得が不足 (%d/%s)" % (total, expected_total))
+    if total and not counts:
+        # 絞り込みで lyrics_read を引けたのに 1 件も読めない = 応答の形が想定と違う。
+        # 0 回として保存すると欠測が実測に化ける (11/27〜12/10 はこれで 0 回になっていた)。
+        raise ApiError("lyrics_read を %d 件引いたが song_id を読めない。応答の形を確認する" % total)
     return counts, total
 
 
@@ -336,7 +345,7 @@ def main(argv=None):
                   % (iso_day(day), len(counts), total, seen))
             continue
         write_tsv(path, counts)
-        print("%s: %d 曲 / %d 回 → %s" % (iso_day(day), len(counts), total, path))
+        print("%s: %d 曲 / %d 回 (ログ %d 件) → %s" % (iso_day(day), len(counts), total, seen, path))
 
     print("合計 %d 回" % grand)
     return 0

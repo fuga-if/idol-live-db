@@ -34,12 +34,11 @@ def event(message, event_id=None):
 
 
 def lyrics_event(song_id, event_id=None):
-    """本番の形: JSON ログの項目が最上位に展開され、message は無い。"""
+    """本番の形: JSON ログの項目は source の下に入り、message は無い。"""
     if event_id is None:
         event_id = "auto%d" % next(_next_id)
     return {
-        "event": "lyrics_read",
-        "song_id": song_id,
+        "source": {"event": "lyrics_read", "song_id": song_id},
         "$workers": {"scriptName": "imas-live-api"},
         "$metadata": {"id": event_id, "service": "imas-live-api"},
         "dataset": "cloudflare-workers",
@@ -82,6 +81,14 @@ class TestParseEvent(unittest.TestCase):
     def test_structured_event_is_counted(self):
         self.assertEqual(C.parse_event(lyrics_event("gakuen_the_cute")), "gakuen_the_cute")
 
+    def test_top_level_event_is_counted(self):
+        e = {"event": "lyrics_read", "song_id": "y", "$metadata": {"id": "t1"}}
+        self.assertEqual(C.parse_event(e), "y")
+
+    def test_other_source_event_is_ignored(self):
+        e = {"source": {"event": "song_detail_lyrics_rate_limited"}, "$metadata": {"id": "t2"}}
+        self.assertIsNone(C.parse_event(e))
+
     def test_message_json_event_is_counted(self):
         self.assertEqual(C.parse_event(lyrics_message_event("x")), "x")
 
@@ -105,6 +112,12 @@ class TestCollectDay(unittest.TestCase):
         counts, seen = C.collect_day("tok", DAY, opener=api)
         self.assertEqual(counts, {"a": 2, "b": 1})
         self.assertEqual(seen, 4)
+
+    def test_unreadable_events_are_not_zero(self):
+        # 引けたのに読めないなら 0 回ではなく失敗にする。
+        api = FakeApi([response([event("何か別のログ"), event("もう 1 件")])])
+        with self.assertRaises(C.ApiError):
+            C.collect_day("tok", DAY, opener=api)
 
     def test_stops_when_cursor_does_not_advance(self):
         # 同じページを返し続ける API でも無限ループせず、二重計上もしない。
