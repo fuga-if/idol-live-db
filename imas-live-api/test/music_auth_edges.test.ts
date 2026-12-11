@@ -36,7 +36,8 @@ describe("サインインの面 (GET /music-auth)", () => {
 
 describe("POST /music-auth/start", () => {
   it("X-Device-Id が無い・空・長すぎるときは 400", async () => {
-    for (const headers of [{}, { "X-Device-Id": "" }, { "X-Device-Id": "d".repeat(201) }]) {
+    const cases: Array<Record<string, string>> = [{}, { "X-Device-Id": "" }, { "X-Device-Id": "d".repeat(201) }];
+    for (const headers of cases) {
       const res = await callJson("POST", "/music-auth/start", { headers });
       expect(res.status).toBe(400);
       expect(res.body).toEqual({ error: "X-Device-Id header is required" });
