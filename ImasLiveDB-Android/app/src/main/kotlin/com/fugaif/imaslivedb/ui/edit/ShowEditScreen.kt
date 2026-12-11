@@ -67,6 +67,8 @@ fun ShowEditScreen(
     var requestSent by remember { mutableStateOf(false) }
 
     fun save() {
+        // 保存ボタンが無効に描き直される前の連打で 2 本目を送らない (追加だとサーバに 2 件できる)。
+        if (isSaving) return
         val trimmedName = name.trim()
         val trimmedDate = date.trim()
         // iOS ShowEditView.save() と同条件: 公演名と日付が必須、日付は YYYY-MM-DD。

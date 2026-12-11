@@ -107,6 +107,8 @@ fun SongEditScreen(
     val brandOptions = remember(brands) { listOf("" to "未指定") + brands.map { it.id to it.name } }
 
     fun save() {
+        // 保存ボタンが無効に描き直される前の連打で 2 本目を送らない (追加だとサーバに 2 件できる)。
+        if (isSaving) return
         val trimmedTitle = title.trim()
         val trimmedAmId = appleMusicId.trim()
         val trimmedReleaseDate = releaseDate.trim()
