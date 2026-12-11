@@ -67,15 +67,12 @@
   #doc > h2:first-child, #doc > h3:first-child { margin-top: 0.4em; }
   #doc [data-align=center] { text-align: center; }
   #doc [data-align=right] { text-align: right; }
-  /* 書いている間だけ、見出しの左に「大」「小」の印。カーソルのある見出しは濃く。 */
+  /* カーソルのある見出しだけ、左の余白に細い縦線 (見出しの中にいると分かる。大か小かは道具の帯の札で)。
+     文字の札は付けない。 */
   body:not(.reading) #doc h2, body:not(.reading) #doc h3 { position: relative; }
-  body:not(.reading) #doc h2::before, body:not(.reading) #doc h3::before {
-    position: absolute; left: -24px; top: 0.6em; padding: 2px 3px; border-radius: 3px;
-    font-size: 10px; line-height: 1; font-weight: 600; letter-spacing: 0; color: var(--bg); background: var(--ink3);
+  body:not(.reading) #doc .here::before {
+    content: ""; position: absolute; left: -14px; top: 0.35em; bottom: 0.35em; width: 2px; border-radius: 1px; background: var(--ink);
   }
-  body:not(.reading) #doc h2::before { content: "大"; }
-  body:not(.reading) #doc h3::before { content: "小"; }
-  body:not(.reading) #doc .here::before { background: var(--ink); }
   #doc ul { margin: 0 0 1.3em; padding-left: 1.2em; }
   #doc li { margin: 0.15em 0; }
   #doc li > p { margin: 0; }

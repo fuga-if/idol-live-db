@@ -209,7 +209,7 @@ function removeEmbed(view: EditorView, pos: number): void {
 
 /**
  * 間に文字の無い同じ公演の曲のカードどうしをつなぐ (jt / jb)。カードの間の空の段落は畳む (seam)。
- * カーソルのある空の段落だけは開いて書けるようにする。カーソルのある見出しに here (左の印を濃く)。
+ * カーソルのある空の段落だけは開いて書けるようにする。カーソルのある見出しに here (左の余白に細い縦線)。
  */
 function decorations(state: EditorState): DecorationSet {
   const focused = !!view && view.hasFocus() && !reading;
