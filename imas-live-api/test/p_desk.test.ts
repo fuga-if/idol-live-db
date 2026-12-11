@@ -284,6 +284,11 @@ describe("既読 (/me/desk-reads)", () => {
     expect(merged.readIds[0]).toBe("news:1");
   });
 
+  it("コアの行 id は記号を含んでも残す (スケジュールの @・公演 id の ~)", () => {
+    const ids = ["schedule:01_23456@1796396400", "live:sh_315_f@ntastic_~wanna_step_in~_1", "birthday:765as_三浦あずさ:2026-12-11"];
+    expect(mergeDeskReads({ readIds: [], readBefore: 0, lastSeen: 0 }, { readIds: [...ids, "a\nb"] }).readIds).toEqual(ids);
+  });
+
   it("ログインしていなければ 401、本人の分だけ読み書きする", async () => {
     expect((await callJson("GET", "/me/desk-reads")).status).toBe(401);
     const me = await bearer("u_reads");

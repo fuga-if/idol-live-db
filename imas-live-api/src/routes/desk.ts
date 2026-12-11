@@ -170,7 +170,10 @@ export async function handleDesk(ctx: RouteContext): Promise<Response | null> {
 // ---------------------------------------------------------------------------
 
 const READ_IDS_MAX = 1000;
-const READ_ID_RE = /^[\p{L}\p{N}_:.\-|]{1,200}$/u;
+// 行の id はコア (p_desk.rs) が実体の id から作るので、記号を絞らない (公式スケジュールの
+// `schedule:<path>@<開始>`、公演 id の `@` `~` を落として、別の端末で既読が揃わなかった)。
+// 制御文字と空白だけ弾く (保存は JSON 文字列)。
+const READ_ID_RE = /^[^\p{C}\s]{1,200}$/u;
 
 interface DeskReads {
   readIds: string[];
