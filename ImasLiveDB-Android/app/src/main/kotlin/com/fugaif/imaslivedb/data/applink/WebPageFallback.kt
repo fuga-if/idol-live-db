@@ -24,9 +24,9 @@ object WebPageFallback {
             runCatching { tab.launchUrl(context, uri) }.onSuccess { return }
         }
         // Custom Tabs を持つブラウザが無い端末は、既定のブラウザを選んで渡す。
-        val intent = Intent(Intent.ACTION_VIEW, uri)
-            .setSelector(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_BROWSER))
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val intent = Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        // setSelector は戻り値が無い (Unit) ので連ねずに置く。
+        intent.selector = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_BROWSER)
         try {
             context.startActivity(intent)
         } catch (_: ActivityNotFoundException) {
