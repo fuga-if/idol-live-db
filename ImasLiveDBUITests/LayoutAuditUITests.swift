@@ -87,6 +87,9 @@ final class LayoutAuditUITests: XCTestCase {
                 let target = app.buttons
                     .matching(NSPredicate(format: "label == %@ OR label ENDSWITH %@ OR label BEGINSWITH %@ OR label BEGINSWITH %@",
                                           name, "、\(name)", "\(name),", "\(name)、")).firstMatch
+                // 区分の画面はメニューが閉じてから少し遅れて出る。出る前に送ると、出た後の画面を
+                // 下まで送り切って上の段の行き先を押せなくなるので、行き先が出るまで待ってから送る。
+                _ = target.waitForExistence(timeout: 5)
                 var tries = 0
                 while !(target.exists && target.isHittable) && tries < 4 {
                     app.swipeUp(velocity: .fast)
@@ -163,6 +166,12 @@ final class LayoutAuditUITests: XCTestCase {
             return false
         }
         item.tap()
+        // 横メニューは閉じてから 0.2 秒ほど置いて区分の画面 (シート) を出す。画面の題が出るまで待つ。
+        guard app.navigationBars[hub].waitForExistence(timeout: 8)
+                || app.navigationBars.staticTexts[hub].waitForExistence(timeout: 2) else {
+            XCTFail("横メニューの「\(hub)」を押しても画面が出ない")
+            return false
+        }
         return true
     }
 
