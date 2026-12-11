@@ -34,7 +34,6 @@ const ALLOWED_HOSTS = new Set([
   "music.apple.com", // Apple Music (曲ページの外部リンク)
   "github.com", // リポジトリ / 生成物のコメント (Aleph-Alpha/ts-rs)
   "fuga-if.github.io", // プライバシー・サポート・利用規約 (既存 GitHub Pages)
-  "polyformproject.org", // ライセンス
   "ogp.me", // OGP の名前空間
   "schema.org", // JSON-LD の @context
   "www.w3.org",
