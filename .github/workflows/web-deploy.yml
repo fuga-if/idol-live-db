@@ -272,8 +272,10 @@ jobs:
     environment: cloudflare
     permissions:
       contents: read
+    # Workers へ出す鍵は D1 を読む鍵 (CLOUDFLARE_API_TOKEN) と分けて CLOUDFLARE_DEPLOY_TOKEN に置く。
+    # D1 読み取りの鍵には Workers の編集権限が無く、2026-12-11 に deploy が No access で落ちた。
     env:
-      HAS_CF: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+      HAS_CF: ${{ secrets.CLOUDFLARE_DEPLOY_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -298,10 +300,10 @@ jobs:
         if: env.HAS_CF == 'true'
         working-directory: web
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_DEPLOY_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx wrangler deploy
 
       - name: Skip notice
         if: env.HAS_CF != 'true'
-        run: echo "::notice::environment cloudflare に CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID が無いのでデプロイをスキップしました (docs/ARCHITECTURE-web.md の secret 設定手順を参照)"
+        run: echo "::notice::environment cloudflare に CLOUDFLARE_DEPLOY_TOKEN / CLOUDFLARE_ACCOUNT_ID が無いのでデプロイをスキップしました (docs/ARCHITECTURE-web.md の secret 設定手順を参照)"
