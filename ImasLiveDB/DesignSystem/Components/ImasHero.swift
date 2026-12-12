@@ -284,6 +284,7 @@ struct ImasTabs<Selection: Hashable>: View {
             }
         }
         .scrollClipDisabled()
+        .imasNoScrollEdgeEffect()
         .background(alignment: .bottom) {
             Rectangle().fill(DS.sep).frame(height: 1 / displayScale)
         }
