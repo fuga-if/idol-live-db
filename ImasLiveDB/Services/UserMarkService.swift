@@ -119,7 +119,11 @@ final class UserMarkService {
         guard let backed = UserMarkBackup.shared.loadBackup(), !backed.isEmpty else { return }
         do {
             let added = try db.restoreUserMarksIfAbsent(backed)
-            if added > 0 { logger.info("restored \(added) user marks from iCloud backup") }
+            if added > 0 {
+                logger.info("restored \(added) user marks from iCloud backup")
+                // 戻した行は時刻が古いので、アカウントへは全部を送り直す。
+                UserMarkSyncService.shared.resendAll()
+            }
         } catch {
             logger.error("restore from backup failed: \(error.localizedDescription)")
         }

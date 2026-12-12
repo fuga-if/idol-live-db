@@ -40,7 +40,12 @@ struct NoteWritingSheet: View {
     /// 別の端末と書き換えがぶつかり、新しい下書きに分けたときの知らせ。
     @State private var forkedNotice: String?
     @State private var saveState: SaveState = .idle
+    /// 書く手が止まるのを待つ間 (2 秒)。押し直すたびに取り消す。
     @State private var draftTask: Task<Void, Never>?
+    /// 送っている最中の保存。取り消さず、次の保存はこれが終わってから (同じ下書きを続けて送ったとき、
+    /// 前の保存の時刻を受け取る前に次を送ると、自分の保存とぶつかったと誤って下書きを分けてしまう)。
+    @State private var savingTask: Task<Void, Never>?
+    @State private var showsSaveFailed = false
     @State private var lastSaved: NoteService.Payload?
     @State private var isPublishing = false
     @State private var errorMessage: String?
@@ -112,6 +117,12 @@ struct NoteWritingSheet: View {
                 Task { await upload(item) }
             }
             .imasErrorAlert("公開できませんでした", message: $errorMessage)
+            .alert("下書きに保存できませんでした", isPresented: $showsSaveFailed) {
+                Button("閉じずに戻る", role: .cancel) {}
+                Button("保存せずに閉じる", role: .destructive) { dismiss() }
+            } message: {
+                Text("閉じると書いたものが消えます。電波のよいところで、もう一度閉じてください。")
+            }
             .alert("下書きを分けました", isPresented: Binding(get: { forkedNotice != nil }, set: { if !$0 { forkedNotice = nil } })) {
                 Button("OK", role: .cancel) {}
             } message: {
@@ -500,8 +511,20 @@ struct NoteWritingSheet: View {
         draftTask = Task {
             try? await Task.sleep(for: .seconds(2))
             guard !Task.isCancelled else { return }
+            await enqueueSave(p)
+        }
+    }
+
+    /// 保存を 1 本ずつ順に送る。
+    private func enqueueSave(_ p: NoteService.Payload) async {
+        let previous = savingTask
+        let task = Task {
+            await previous?.value
+            guard p != lastSaved else { return }
             await saveDraft(p)
         }
+        savingTask = task
+        await task.value
     }
 
     private func saveDraft(_ p: NoteService.Payload) async {
@@ -528,8 +551,9 @@ struct NoteWritingSheet: View {
             return
         }
         Task {
-            await saveDraft(p)
-            dismiss()
+            await enqueueSave(p)
+            // 残せなかったら閉じない (閉じると書いたものが消える)。
+            if saveState == .failed { showsSaveFailed = true } else { dismiss() }
         }
     }
 
@@ -555,6 +579,8 @@ struct NoteWritingSheet: View {
 
     private func publish() async {
         draftTask?.cancel()
+        // 送っている最中の下書きの保存を待つ (公開で消す下書きと行き違わないように)。
+        await savingTask?.value
         let p = payload
         if let problem = notePublishProblem(title: p.title, markdown: p.markdown) {
             errorMessage = problem

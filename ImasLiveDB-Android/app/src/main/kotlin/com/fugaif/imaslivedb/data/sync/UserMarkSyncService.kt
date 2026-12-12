@@ -15,6 +15,8 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.util.concurrent.atomic.AtomicBoolean
 import uniffi.imas_core.BackupUserMarkRecord
+import uniffi.imas_core.markSyncKindToAndroid
+import uniffi.imas_core.markSyncKindToCanonical
 import uniffi.imas_core.markSyncParseResponse
 import uniffi.imas_core.markSyncRequestJson
 import uniffi.imas_core.markSyncRowsToApply
@@ -165,21 +167,12 @@ class UserMarkSyncService(
 // MARK: - kind の方言変換
 //
 // Android の user_marks.kind は担当 = `pick`・メモ = `memo`。アカウントに載せる名前は canonical
-// (iOS 表記 `myPick` / `note`)。コアの `backup_kind_to_canonical` / `backup_kind_to_android` と同じ表だが、
-// この 2 つは FFI に出ていないため、ここに同じ内容を置いている (コアが出したらそちらに寄せる)。
-// 知らない kind は素通しする (次に書き戻すときそのまま戻る)。
+// (iOS 表記 `myPick` / `note`)。知らない kind は素通しする (次に書き戻すときそのまま戻る)。
 
-internal fun kindToCanonical(androidKind: String): String = when (androidKind) {
-    "pick" -> "myPick"
-    "memo" -> "note"
-    else -> androidKind
-}
+/** kind の方言の変換はコア (`markSyncKindTo*`。バックアップと同じ表)。 */
+internal fun kindToCanonical(androidKind: String): String = markSyncKindToCanonical(androidKind)
 
-internal fun kindToAndroid(canonicalKind: String): String = when (canonicalKind) {
-    "myPick" -> "pick"
-    "note" -> "memo"
-    else -> canonicalKind
-}
+internal fun kindToAndroid(canonicalKind: String): String = markSyncKindToAndroid(canonicalKind)
 
 private fun UserMark.toCanonicalRecord() =
     BackupUserMarkRecord(entityType, entityId, kindToCanonical(kind), boolValue, textValue, updatedAt)

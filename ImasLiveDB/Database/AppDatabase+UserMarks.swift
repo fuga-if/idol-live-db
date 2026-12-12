@@ -58,17 +58,20 @@ extension AppDatabase {
         makeNew: () -> UserMark
     ) throws {
         try dbQueue.write { db in
-            let now = ISO8601DateFormatter.shared.string(from: Date())
             if var existing = try UserMark.filter(
                 UserMark.Columns.entityType == entity.rawValue &&
                 UserMark.Columns.entityId == id &&
                 UserMark.Columns.kind == kind.rawValue
             ).fetchOne(db) {
                 update(&existing)
-                existing.updatedAt = now
+                // 今。ただし前の値より必ず後 (ミリ秒まで)。時計の遅れた端末で付け直しても、
+                // 前の記録より古い扱いになってアカウントの同期で捨てられないように (規則はコア)。
+                existing.updatedAt = markSyncStamp(previous: existing.updatedAt)
                 try existing.save(db)
             } else {
-                try makeNew().insert(db)
+                var row = makeNew()
+                row.updatedAt = markSyncStamp(previous: nil)
+                try row.insert(db)
             }
         }
     }

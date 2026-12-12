@@ -41,3 +41,15 @@ pub fn mark_sync_wire_time(updated_at: String) -> String {
 pub fn mark_sync_stamp(previous: Option<String>) -> String {
     domain::stamp(previous.as_deref(), chrono::Utc::now().timestamp_millis())
 }
+
+/// Android の user_marks.kind (`pick`・`memo`) → 送るときの kind (iOS 表記)。規則は backup_summary と同じ。
+#[uniffi::export]
+pub fn mark_sync_kind_to_canonical(android_kind: String) -> String {
+    crate::domain::backup_summary::backup_kind_to_canonical(&android_kind)
+}
+
+/// 受けた kind (iOS 表記) → Android の user_marks.kind。
+#[uniffi::export]
+pub fn mark_sync_kind_to_android(canonical_kind: String) -> String {
+    crate::domain::backup_summary::backup_kind_to_android(&canonical_kind)
+}

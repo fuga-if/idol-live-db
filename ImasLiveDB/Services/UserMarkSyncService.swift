@@ -6,9 +6,12 @@ import OSLog
 ///
 /// - 端末の DB (user_marks) が手元の正。ログインしていなければ何もしない (端末だけで動く)。
 /// - 何を送るか・受けた行を書くか・時刻の形・JSON はコア (`markSync*`)。ここは通信と保存だけ。
-/// - 呼ぶのは: 記録を付け外ししたあと (少し待ってまとめる)・アプリに戻ったとき・ログインしたとき。
+/// - 呼ぶのは: 記録を付け外ししたあと (少し待ってまとめる)・アプリに戻ったとき・ログインしたとき・
+///   バックアップから戻したとき (`resendAll`。戻した行は時刻が古く、印より前なので送られないため)。
 /// - 送った印 (watermark) と読んだ位置 (cursor) はアカウントごと。別のアカウントに入ったら最初から
 ///   (端末の記録をそのアカウントに足す。消しはしない)。
+/// - 同時には 1 本だけ走る。走っている間に頼まれたら、終わってからもう 1 周だけ回す。
+/// - DB の読み書きはメインスレッドの外で (記録の多い人の初回でも画面を止めない)。
 /// - 収支は端末だけに置く方針なので、user_marks 以外は送らない。
 @MainActor
 final class UserMarkSyncService {
@@ -20,7 +23,8 @@ final class UserMarkSyncService {
     private let cursorKey = "mark_sync.cursor"
     private let watermarkKey = "mark_sync.watermark"
     private var pending: Task<Void, Never>?
-    private var running: Task<Void, Never>?
+    private var loop: Task<Void, Never>?
+    private var again = false
 
     private init() {}
 
@@ -34,15 +38,28 @@ final class UserMarkSyncService {
         }
     }
 
-    /// すぐ同期する (アプリに戻ったとき・ログインしたとき)。走っている途中なら、それが終わってからもう 1 回。
+    /// 端末の行を全部送り直す (バックアップから戻したあと)。
+    func resendAll() {
+        defaults.removeObject(forKey: watermarkKey)
+        scheduleSync()
+    }
+
+    /// すぐ同期する (アプリに戻ったとき・ログインしたとき)。走っている途中なら、それが終わってからもう 1 周。
     func syncNow() async {
-        if let running {
-            await running.value
+        if let loop {
+            again = true
+            await loop.value
+            return
         }
-        let task = Task { await self.run() }
-        running = task
+        let task = Task {
+            repeat {
+                again = false
+                await run()
+            } while again
+        }
+        loop = task
         await task.value
-        running = nil
+        loop = nil
     }
 
     private func run() async {
@@ -56,14 +73,17 @@ final class UserMarkSyncService {
         let db = AppDatabase.shared
         var applied = 0
         do {
-            // 送る: 前回の印より後に書き換わった行 (多ければ 500 行ずつ)。受け取るのは応答と一緒に、
+            // 送る: 前回の印より後の行 (多ければ 500 行ずつ)。受け取るのは応答と一緒に、
             // 多ければ page で続きを読む。送り残しがあれば読み終えてからもう 1 周。
             var watermark = defaults.string(forKey: watermarkKey)
             var since = defaults.object(forKey: cursorKey) as? Int64
             var morePush = true
             outer: while morePush {
-                let rows = try db.allUserMarks().map(\.backupRecord)
-                let plan = markSyncRowsToPush(rows: rows, watermark: watermark)
+                let mark = watermark
+                let (rows, plan) = try await Task.detached {
+                    let rows = try db.allUserMarks().map(\.backupRecord)
+                    return (rows, markSyncRowsToPush(rows: rows, watermark: mark))
+                }.value
                 morePush = plan.more
                 var page: String?
                 var changes = plan.indices.map { rows[Int($0)] }
@@ -77,7 +97,8 @@ final class UserMarkSyncService {
                         defaults.set(watermark, forKey: watermarkKey)
                         changes = []
                     }
-                    applied += try db.applySyncedUserMarks(res.marks)
+                    let marks = res.marks
+                    applied += try await Task.detached { try db.applySyncedUserMarks(marks) }.value
                     page = res.next
                     if page == nil, let cursor = res.cursor {
                         since = cursor

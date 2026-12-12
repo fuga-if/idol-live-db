@@ -613,6 +613,8 @@ declare_and_call_checksums! {
     uniffi_imas_core_checksum_func_note_web_url_check,
     uniffi_imas_core_checksum_func_note_publish_problem,
     uniffi_imas_core_checksum_func_note_rejection_message,
+    uniffi_imas_core_checksum_func_mark_sync_kind_to_android,
+    uniffi_imas_core_checksum_func_mark_sync_kind_to_canonical,
     uniffi_imas_core_checksum_func_mark_sync_parse_response,
     uniffi_imas_core_checksum_func_mark_sync_request_json,
     uniffi_imas_core_checksum_func_mark_sync_rows_to_apply,
