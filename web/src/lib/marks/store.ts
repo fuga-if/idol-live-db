@@ -53,6 +53,11 @@ function save(s: Saved): void {
 let state: Saved | null = null;
 const current = () => (state ??= load());
 
+/** アカウントから 1 度でも読めたか (読めるまで帯を出さない。API が古い・落ちているときに押せる帯を見せない)。 */
+export function hasSynced(): boolean {
+  return current().at > 0;
+}
+
 export function forgetMarks(): void {
   state = { cursor: null, at: 0, rows: {} };
   try {

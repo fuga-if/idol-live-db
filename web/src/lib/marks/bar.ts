@@ -5,7 +5,7 @@
  * - 参加の形態 (現地・配信・LV) の選択肢と、付け外ししたあとの保存値はコア (wasm の mark_attendance_*)。
  * - メモと座席は <dialog> で書く。空にして保存すると外れる。座席は参加している公演だけ。
  */
-import { getMark, onMarksChange, putMark, signedIn, syncMarks, type Mark } from "./store";
+import { getMark, hasSynced, onMarksChange, putMark, signedIn, syncMarks, type Mark } from "./store";
 
 type Wasm = typeof import("../query/imas_query_wasm");
 let wasmP: Promise<Wasm> | null = null;
@@ -39,12 +39,15 @@ export function startMarkBars(): void {
   if (!bars.length || !signedIn()) return;
   const paint = () => bars.forEach(render);
   onMarksChange(paint);
-  paint();
-  void syncMarks();
+  if (hasSynced()) paint();
+  // 1 度も読めていなければ、読めてから出す (読めなければ出さない)。
+  void syncMarks().then((r) => {
+    if (r === "ok") paint();
+  });
 }
 
 function render(bar: HTMLElement): void {
-  if (!signedIn()) {
+  if (!signedIn() || !hasSynced()) {
     bar.hidden = true;
     return;
   }
