@@ -135,7 +135,7 @@ class EmbedView implements NodeView {
       if (numbered) div.prepend(no, art);
       else div.prepend(art);
       div.insertBefore(main, remove);
-      if (size !== "small" && a.song.am && /^\d{1,20}$/.test(a.song.am)) div.insertBefore(previewButton(div, a.song.am), remove);
+      if (size !== "small" && a.song.am && /^\d{1,20}$/.test(a.song.am)) playableArt(div, art, a.song.am, a.song.title);
     } else {
       if (a.image && a.kind === "web") {
         const img = document.createElement("img");
@@ -167,7 +167,7 @@ class EmbedView implements NodeView {
     this.dom = div;
   }
   stopEvent(e: Event): boolean {
-    return !!(e.target as HTMLElement).closest?.(".remove, .play, .player, .size");
+    return !!(e.target as HTMLElement).closest?.(".remove, .art.playable, .player, .size");
   }
   ignoreMutation(): boolean {
     return true;
@@ -205,20 +205,27 @@ function sizePicker(view: EditorView, getPos: () => number | undefined, current:
   return group;
 }
 
-/** 試聴のボタン。押すとカードの下に Apple Music 公式の埋め込みプレイヤーを開く (もう一度押すと閉じる)。 */
-function previewButton(card: HTMLElement, am: string): HTMLButtonElement {
-  const btn = document.createElement("button");
-  btn.type = "button";
-  btn.className = "play";
-  btn.textContent = "▶ 試聴";
-  btn.setAttribute("aria-expanded", "false");
-  btn.addEventListener("mousedown", (e) => e.preventDefault());
-  btn.addEventListener("click", (e) => {
+/**
+ * ジャケを押すと試聴する (試聴のボタンは置かない)。カードの下に Apple Music 公式の埋め込みプレイヤーを開き、
+ * もう一度押すと閉じる。右下の小さな ▶ が押せる印。
+ */
+function playableArt(card: HTMLElement, art: HTMLElement, am: string, title: string): void {
+  art.classList.add("playable");
+  art.setAttribute("role", "button");
+  art.setAttribute("aria-label", `${title} を試聴`);
+  art.setAttribute("aria-expanded", "false");
+  const mark = document.createElement("span");
+  mark.className = "mark";
+  mark.setAttribute("aria-hidden", "true");
+  mark.textContent = "▶";
+  art.appendChild(mark);
+  art.addEventListener("mousedown", (e) => e.preventDefault());
+  art.addEventListener("click", (e) => {
     e.preventDefault();
     const open = card.querySelector(".player");
     if (open) {
       open.remove();
-      btn.setAttribute("aria-expanded", "false");
+      art.setAttribute("aria-expanded", "false");
       return;
     }
     const frame = document.createElement("iframe");
@@ -228,9 +235,8 @@ function previewButton(card: HTMLElement, am: string): HTMLButtonElement {
     frame.allow = "autoplay *; encrypted-media *; clipboard-write";
     frame.setAttribute("sandbox", "allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation");
     card.appendChild(frame);
-    btn.setAttribute("aria-expanded", "true");
+    art.setAttribute("aria-expanded", "true");
   });
-  return btn;
 }
 
 const isEmptyPara = (n: PMNode | null | undefined): boolean => !!n && n.type === nodes.paragraph && n.content.size === 0;

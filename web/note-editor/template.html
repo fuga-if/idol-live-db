@@ -103,36 +103,36 @@
     padding: 10px 12px; border: 0; border-radius: 10px; background: var(--card, rgba(127,127,127,0.1));
     color: var(--ink); line-height: 1.45;
   }
-  #doc .embed.song { grid-template-columns: 2.4em 44px minmax(0, 1fr) auto auto; }
-  #doc .embed.song .remove { float: none; grid-row: 1; grid-column: 5; margin: 0; }
+  #doc .embed.song { grid-template-columns: 2.4em 44px minmax(0, 1fr) auto; }
+  #doc .embed.song .remove { float: none; grid-row: 1; grid-column: 4; margin: 0; }
   #doc .embed.song .no { grid-row: 1; grid-column: 1; }
   #doc .embed.song .art { grid-row: 1; grid-column: 2; }
   #doc .embed.song .m { grid-row: 1; grid-column: 3; }
-  #doc .embed.song .play { grid-row: 1; grid-column: 4; }
-  /* 曲の差し込み (曲順の列が無い) */
-  #doc .embed.song.solo { grid-template-columns: 44px minmax(0, 1fr) auto auto; }
-  #doc .embed.song.solo .art { grid-column: 1; }
-  #doc .embed.song.solo .m { grid-column: 2; }
-  #doc .embed.song.solo .play { grid-column: 3; }
-  #doc .embed.song.solo .remove { grid-column: 4; }
-  #doc .embed.song .art { width: 44px; height: 44px; border-radius: 4px; overflow: hidden; background: var(--sep); }
+  #doc .embed.song .art { position: relative; width: 44px; height: 44px; border-radius: 4px; overflow: hidden; background: var(--sep); }
   #doc .embed.song .art img { display: block; width: 100%; height: 100%; max-height: none; margin: 0; border-radius: 0; object-fit: cover; }
-  #doc .embed.song .m { min-width: 0; }
-  #doc .embed.song .play {
-    padding: 5px 10px; border: 0; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--sep); background: none;
-    font: inherit; font-size: 12px; font-weight: 700; color: var(--ink); white-space: nowrap; -webkit-tap-highlight-color: transparent;
+  /* 試聴はジャケを押す。右下の小さな ▶ が押せる印 (開いている間は濃く)。 */
+  #doc .embed.song .art.playable { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  #doc .embed.song .art .mark {
+    position: absolute; right: 2px; bottom: 2px; width: 16px; height: 16px; border-radius: 50%;
+    display: grid; place-items: center; font-size: 8px; line-height: 1; color: var(--bg, #fff); background: var(--ink);
   }
+  #doc .embed.song .art.playable[aria-expanded="true"] .mark { background: var(--ink2); }
+  #doc .embed.song .m { min-width: 0; }
   #doc .embed.song .player { grid-column: 1 / -1; width: 100%; height: 175px; margin-top: 8px; border: 0; border-radius: 8px; }
   #doc .embed.song .no { font-size: 12px; color: var(--ink3); font-variant-numeric: tabular-nums; white-space: nowrap; }
   #doc .embed.song .t { font-size: 15px; font-weight: 600; letter-spacing: 0.02em; }
   #doc .embed.song .s { font-size: 12px; color: var(--ink2); }
   /* 曲の差し込みの大きさ。小は曲名と歌った人だけ (ジャケ小さく・試聴なし)、大はジャケを大きく作詞・作曲まで。 */
+  /* 曲の差し込み (曲順の列が無い) */
+  #doc .embed.song.solo { grid-template-columns: 44px minmax(0, 1fr) auto; }
+  #doc .embed.song.solo .art { grid-column: 1; }
+  #doc .embed.song.solo .m { grid-column: 2; }
+  #doc .embed.song.solo .remove { grid-column: 3; }
   #doc .embed.song.solo.small { grid-template-columns: 32px minmax(0, 1fr) auto; padding: 8px 12px; }
   #doc .embed.song.solo.small .art { width: 32px; height: 32px; }
-  #doc .embed.song.solo.small .remove { grid-column: 3; }
-  #doc .embed.song.solo.large { grid-template-columns: 96px minmax(0, 1fr) auto auto; align-items: start; }
+  #doc .embed.song.solo.large { grid-template-columns: 96px minmax(0, 1fr) auto; align-items: start; }
   #doc .embed.song.solo.large .art { width: 96px; height: 96px; }
-  #doc .embed.song.solo.large .play { align-self: center; }
+  #doc .embed.song.solo.large .art .mark { right: 4px; bottom: 4px; width: 22px; height: 22px; font-size: 10px; }
   #doc .embed.song .d { font-size: 11px; color: var(--ink3); margin-top: 2px; }
   #doc .embed.song .size { display: flex; margin: 0 0 -6px -10px; }
   #doc .embed.song .size button {

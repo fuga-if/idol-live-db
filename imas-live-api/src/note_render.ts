@@ -67,12 +67,13 @@ function safeHref(p: string | null | undefined): string | null {
   return null;
 }
 
-/** ジャケ (Web の Artwork 部品と同じ形)。画像が無ければ色の面に曲名。 */
-function artwork(title: string, url: string | null | undefined): string {
+/** ジャケ (Web の Artwork 部品と同じ形)。画像が無ければ色の面に曲名。`am` があれば押すと試聴する。 */
+function artwork(title: string, url: string | null | undefined, am: string | null = null): string {
   const src = url && safeHref(url)?.startsWith("https://") ? url : null;
-  return src
-    ? `<span class="artwork artwork--sm"><img src="${escapeHtml(src)}" alt="" width="44" height="44" loading="lazy" decoding="async"></span>`
-    : `<span class="artwork artwork--sm"><span class="artwork__fallback">${escapeHtml(title)}</span></span>`;
+  const inner = src
+    ? `<img src="${escapeHtml(src)}" alt="" width="44" height="44" loading="lazy" decoding="async">`
+    : `<span class="artwork__fallback">${escapeHtml(title)}</span>`;
+  return am ? playableArt(am, inner, "artwork artwork--sm", title) : `<span class="artwork artwork--sm">${inner}</span>`;
 }
 
 const CHEVRON = `<span class="chevron" aria-hidden="true">›</span>`;
@@ -84,9 +85,12 @@ function amId(id: string | null | undefined): string | null {
   return id && /^\d{1,20}$/.test(id) ? id : null;
 }
 
-/** 試聴のボタン (押すと Web の note-player.ts が同じ札の data-am-player に Apple Music の埋め込みを開く)。 */
-function playButton(am: string, extraClass = ""): string {
-  return `<button type="button" class="note-song__play${extraClass}" data-am-embed="https://embed.music.apple.com/jp/song/${am}" aria-expanded="false">${PLAY_ICON}<span>試聴</span></button>`;
+/**
+ * 押すと試聴するジャケ (Web の note-player.ts が同じ札の data-am-player に Apple Music の埋め込みを開く)。
+ * 試聴のボタンは置かず、ジャケそのものを押す。右下の小さな ▶ が押せる印。
+ */
+function playableArt(am: string, inner: string, className: string, title: string): string {
+  return `<button type="button" class="${className} note-song__art-play" data-am-embed="https://embed.music.apple.com/jp/song/${am}" aria-expanded="false" aria-label="${escapeHtml(title)} を試聴">${inner}<span class="note-song__play-mark" aria-hidden="true">${PLAY_ICON}</span></button>`;
 }
 
 const KIND_LABEL: Record<string, string> = { song: "曲", idol: "アイドル", unit: "ユニット", event: "ライブ", show: "公演" };
@@ -165,11 +169,15 @@ function songWidget(card: Card, size: string): string {
     : `<span class="artwork__fallback">${escapeHtml(card.title)}</span>`;
   const title = escapeHtml(card.title);
   const actions = am
-    ? `<div class="note-song__actions">${playButton(am)}<a class="note-song__am" href="https://music.apple.com/jp/song/${am}" target="_blank" rel="noopener">Apple Music<span aria-hidden="true"> ↗</span></a></div>`
+    ? `<div class="note-song__actions"><a class="note-song__am" href="https://music.apple.com/jp/song/${am}" target="_blank" rel="noopener">Apple Music<span aria-hidden="true"> ↗</span></a></div>`
     : "";
   const detail = large && card.detail ? `<span class="note-song__detail">${escapeHtml(card.detail)}</span>` : "";
   return `<div class="note-embed note-song${large ? " note-song--large" : ""} card"${themeAttr(card.themeKey)}><div class="note-song__main">${
-    href ? `<a class="note-song__art artwork" href="${escapeHtml(href)}" tabindex="-1" aria-hidden="true">${art}</a>` : `<span class="note-song__art artwork">${art}</span>`
+    am
+      ? playableArt(am, art, "note-song__art artwork", card.title)
+      : href
+        ? `<a class="note-song__art artwork" href="${escapeHtml(href)}" tabindex="-1" aria-hidden="true">${art}</a>`
+        : `<span class="note-song__art artwork">${art}</span>`
   }<div class="note-song__body"><span class="note-song__sub"><span class="penlight" aria-hidden="true"></span>${sub}</span>${
     href ? `<a class="note-song__title u-underline-hover" href="${escapeHtml(href)}">${title}</a>` : `<span class="note-song__title">${title}</span>`
   }${card.singer ? `<span class="note-song__singer">${escapeHtml(card.singer)}</span>` : ""}${detail}${actions}</div></div>${am ? `<div class="note-song__player" data-am-player hidden></div>` : ""}</div>`;
@@ -204,7 +212,7 @@ function setlistCard(card: Card, from: number | null, to: number | null, joinsPr
   return `<section class="note-embed note-setlist card setlist">${head}<ol class="setlist__rows" start="${rows[0]?.no ?? 1}">${setlistRows(rows)}</ol></section>`;
 }
 
-/** セトリの行。`single` (1 曲の差し込み) は歌った人の行と試聴のボタンも付ける。 */
+/** セトリの行。`single` (1 曲の差し込み) は歌った人の行も付け、ジャケを押すと試聴できる。 */
 function setlistRows(rows: CardSetlistRow[], single = false): string {
   return rows
     .map((r) => {
@@ -214,9 +222,7 @@ function setlistRows(rows: CardSetlistRow[], single = false): string {
         : `<span class="setlist__title">${escapeHtml(r.title)}</span>`;
       const sub = single && r.sub ? `<p class="note-setlist__sub">${escapeHtml(r.sub)}</p>` : "";
       const am = single ? amId(r.appleMusicId) : null;
-      return `<li class="setlist__row"${themeAttr(r.themeKey)}><span class="setlist__no num num--small">${r.no}</span>${artwork(r.title, r.artworkUrl)}<div class="setlist__main"><p class="setlist__head">${title}</p>${sub}</div>${
-        am ? playButton(am, " note-song__play--row") : ""
-      }</li>`;
+      return `<li class="setlist__row"${themeAttr(r.themeKey)}><span class="setlist__no num num--small">${r.no}</span>${artwork(r.title, r.artworkUrl, am)}<div class="setlist__main"><p class="setlist__head">${title}</p>${sub}</div></li>`;
     })
     .join("");
 }
