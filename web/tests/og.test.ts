@@ -74,8 +74,8 @@ describe("ogSvg", () => {
 
 describe("記事の head", () => {
   it("共有画像は更新日時の版付きの道", () => {
-    expect(ogPath(note())).toBe("/notes/abc123/og.png?v=20261202030405");
+    expect(ogPath(note())).toBe("/notes/abc123/og.png?v=202612020304052");
     const page = notePage({ note: note(), html: "" }, "https://idollivedb.fugaapp.site");
-    expect(page.head.ogImage).toBe("/notes/abc123/og.png?v=20261202030405");
+    expect(page.head.ogImage).toBe("/notes/abc123/og.png?v=202612020304052");
   });
 });

@@ -74,8 +74,12 @@ export const KIND_LABEL: Record<string, string> = {
 const KINDS = Object.keys(KIND_LABEL);
 
 /** 共有画像の道 (worker/og.ts が組む)。版 (更新日時) を付けて、書き直したら X などが取り直すようにする。 */
+/** 共有画像の絵柄の版。worker/og.ts の見た目を変えたら 1 つ上げる (エッジと X の写しを取り直させる)。 */
+const OG_REV = "2";
+
 export function ogPath(n: Pick<NoteItem, "id" | "updatedAt">): string {
-  const v = n.updatedAt.replace(/\D/g, "");
+  const d = n.updatedAt.replace(/\D/g, "");
+  const v = d ? `${d}${OG_REV}` : "";
   return `/notes/${n.id}/og.png${v ? `?v=${v}` : ""}`;
 }
 

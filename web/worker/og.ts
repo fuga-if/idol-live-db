@@ -142,8 +142,8 @@ export function ogSvg(n: NoteItem, logo?: string): string {
 
   const kind = KIND_LABEL[n.kind] ?? "ノート";
   const t = titleLayout(n.title, bodyW);
-  const lineH = Math.round(t.size * 1.32);
-  const titleTop = ty + 150;
+  const lineH = Math.round(t.size * 1.25);
+  const titleTop = ty + 128;
   const titleText = t.lines
     .map((l, i) => `<text x="${bodyX}" y="${titleTop + i * lineH + t.size}" font-size="${t.size}" font-weight="900" fill="${C.ink}">${x(l)}</text>`)
     .join("");
