@@ -193,11 +193,12 @@ struct NoteWritingSheet: View {
         case .failed: "下書きに保存できませんでした"
         }
         let chars = count > 0 ? "\(count.formatted()) 字" : ""
-        return [state, chars].filter { !$0.isEmpty }.joined(separator: " · ")
+        let uploading = editor.pendingImages > 0 ? "\(Self.imageTexts.uploading)…" : ""
+        return [uploading.isEmpty ? state : uploading, chars].filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
     private var canPublish: Bool {
-        !isPublishing && !editor.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !editor.markdown.isEmpty
+        !isPublishing && editor.pendingImages == 0 && !editor.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !editor.markdown.isEmpty
     }
 
     // MARK: - 道具 (本文を書いているときだけ)
@@ -384,6 +385,22 @@ struct NoteWritingSheet: View {
         }
     }
 
+    /// 書く面に貼られた画像 (仮の枠 `id` が置いてある) を上げ、上がったら枠の所に差し込む。
+    /// 書き続けられるよう、上げている間も画面は塞がない (進み具合は枠と帯の一行で見せる)。
+    private func uploadPasted(id: String, data: Data) async {
+        AppAnalytics.tap("note_editor.image_paste")
+        do {
+            let url = try await NoteService.uploadImage(data) { _ in }
+            editor.fillImage(id: id, json: noteEmbedBlockJson(kind: "web", id: url, from: nil, to: nil, name: url))
+        } catch let f as NoteService.Failure {
+            editor.cancelImage(id: id)
+            uploadError = f.message
+        } catch {
+            editor.cancelImage(id: id)
+            uploadError = noteImageRejectionMessage(status: 400, responseJson: "")
+        }
+    }
+
     private func insertWeb() {
         let check = noteWebUrlCheck(input: webInput)
         guard let url = check.url else {
@@ -398,6 +415,7 @@ struct NoteWritingSheet: View {
     // MARK: - 読み込み
 
     private func prepare() async {
+        editor.onPasteImage = { id, data in Task { await uploadPasted(id: id, data: data) } }
         kind = request.kind
         showIds = request.showIds
         draftId = request.draftId
