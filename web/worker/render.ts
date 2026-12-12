@@ -56,6 +56,8 @@ export type Head = {
   /** サイト内の絶対パス。 */
   canonical: string;
   robots: "index,follow" | "noindex,follow";
+  /** 共有画像のサイト内の道 (無ければサイト共通の画像)。 */
+  ogImage?: string;
   jsonLd?: Record<string, unknown>;
 };
 
@@ -70,6 +72,12 @@ export const KIND_LABEL: Record<string, string> = {
   free: "自由に",
 };
 const KINDS = Object.keys(KIND_LABEL);
+
+/** 共有画像の道 (worker/og.ts が組む)。版 (更新日時) を付けて、書き直したら X などが取り直すようにする。 */
+export function ogPath(n: Pick<NoteItem, "id" | "updatedAt">): string {
+  const v = n.updatedAt.replace(/\D/g, "");
+  return `/notes/${n.id}/og.png${v ? `?v=${v}` : ""}`;
+}
 
 export function esc(s: string): string {
   return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -119,7 +127,7 @@ const MONTH = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "O
 const WEEKDAY = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
 
 /** 公演の日付 (YYYY-MM-DD) を半券の 3 段と読み上げにする。 */
-function stubDate(date: string | null): { top: string; big: string; bottom: string; spoken: string; short: string } | null {
+export function stubDate(date: string | null): { top: string; big: string; bottom: string; spoken: string; short: string } | null {
   const m = date?.match(/^(\d{4})-(\d{2})-(\d{2})$/);
   if (!m) return null;
   const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
@@ -169,7 +177,7 @@ function attached(n: NoteItem): ShowSummary[] {
  * 付けた公演の 1 行の呼び名。1 公演ならその公演、同じライブの公演はライブ名 + 「DAY1・DAY2」
  * (DAY が揃わなければ「2 公演」。アプリと年の振り返りと同じ言い方。規則の本体は imas-core の shows_group_title)。
  */
-function showsName(shows: ShowSummary[]): string {
+export function showsName(shows: ShowSummary[]): string {
   if (shows.length <= 1) return shows[0] ? showName(shows[0]) : "";
   const event = shows[0]!.eventName;
   if (!event || shows.some((s) => s.eventName !== event)) return shows.map(showName).join(" / ");
@@ -389,6 +397,7 @@ export function notePage(r: RenderedNote, siteOrigin: string, now = new Date(), 
       description,
       canonical: `/notes/${n.id}/`,
       robots: "index,follow",
+      ogImage: ogPath(n),
       jsonLd: {
         "@context": "https://schema.org",
         "@type": "BlogPosting",
@@ -397,6 +406,7 @@ export function notePage(r: RenderedNote, siteOrigin: string, now = new Date(), 
         dateModified: isoDate(n.updatedAt),
         author: { "@type": "Person", name: n.author.name, ...(wp ? { url: `${siteOrigin}${wp}` } : {}) },
         url,
+        image: `${siteOrigin}${ogPath(n)}`,
       },
     },
     main,

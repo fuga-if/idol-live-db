@@ -58,6 +58,8 @@ async function serve(request: Request, url: URL, env: Env, ctx: ExecutionContext
     if (url.pathname === "/notes/refs.json") return refsJson(url, env, ctx);
     const img = noteImage(url.pathname);
     if (img) return image(img, env);
+    const og = url.pathname.match(/^\/notes\/([a-z0-9]{1,20})\/og\.png$/);
+    if (og) return ogImage(og[1]!, url, env, ctx);
     const face = avatarFile(url.pathname);
     if (face) return image(face, env, "avatars");
 
@@ -162,6 +164,45 @@ async function build(route: Exclude<Route, { kind: "login" } | { kind: "welcome"
 }
 
 /**
+ * ノートの共有画像 (og.ts)。?v= (更新日時) 付きの道は中身が変わらないので 1 日エッジに置く。
+ * 組めなかったら (書体が読めない等) サイト共通の画像へ回す。
+ */
+async function ogImage(id: string, url: URL, env: Env, ctx: ExecutionContext): Promise<Response> {
+  const cache = (caches as unknown as CacheStorage).default;
+  const v = url.searchParams.get("v");
+  const key = new Request(`${url.origin}/notes/${id}/og.png${v && /^\d{1,20}$/.test(v) ? `?v=${v}` : ""}`, { method: "GET" });
+  const hit = await cache.match(key);
+  if (hit) return hit;
+  let r: RenderedNote | number;
+  try {
+    r = await api<RenderedNote>(env, `/notes/${id}/rendered`);
+  } catch {
+    r = 503;
+  }
+  if (typeof r === "number") {
+    if (r === 404 || r === 410) return new Response("Not Found", { status: 404, headers: { "Cache-Control": "public, max-age=60" } });
+    return Response.redirect(`${url.origin}/og/default.png`, 302);
+  }
+  let png: Uint8Array;
+  try {
+    // resvg の wasm は共有画像のときだけ読む (記事のページの起動を重くしない)。
+    const { renderOg } = await import("./og-render");
+    png = await renderOg(r.note, env.ASSETS, SITE_ORIGIN);
+  } catch {
+    return Response.redirect(`${url.origin}/og/default.png`, 302);
+  }
+  const res = new Response(png as Uint8Array<ArrayBuffer>, {
+    headers: {
+      "Content-Type": "image/png",
+      "X-Content-Type-Options": "nosniff",
+      "Cache-Control": v ? "public, max-age=86400" : "public, max-age=300",
+    },
+  });
+  ctx.waitUntil(cache.put(key, res.clone()));
+  return res;
+}
+
+/**
  * 「このタグ (曲・言葉…) が出てくるノート」。静的なページ (NoteRefs.astro) が開いたときに読む。
  * 題・道・書いた人・頭の一文だけを返す。60 秒エッジに置く。
  */
@@ -237,6 +278,8 @@ async function shell(env: Env, page: Page, status: number, ogType: "article" | "
     .on('meta[property="og:url"]', set("content", canonical))
     .on('meta[name="twitter:title"]', set("content", head.title))
     .on('meta[name="twitter:description"]', set("content", head.description))
+    .on('meta[property="og:image"]', set("content", `${SITE_ORIGIN}${head.ogImage ?? "/og/default.png"}`))
+    .on('meta[name="twitter:image"]', set("content", `${SITE_ORIGIN}${head.ogImage ?? "/og/default.png"}`))
     .on("[data-note-root]", { element: (e) => void e.setInnerContent(page.main, { html: true }) });
   // ノートのページだけは、サイトの紙とチケットの質感から離れた静かな地 (notes.css の body[data-page="notes"])。
   rw = rw.on("body", set("data-page", "notes"));
