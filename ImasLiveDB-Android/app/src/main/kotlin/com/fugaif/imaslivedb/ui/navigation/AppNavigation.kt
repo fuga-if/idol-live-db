@@ -221,16 +221,17 @@ fun AppNavigation() {
         }
         PollLinkIncoming.consume()
     }
-    // 公演・イベントのリンク (共有リンク・公開サイトの「アプリで開く」) から開かれたら、その詳細へ
-    // (iOS ContentView の `.event` / `.show`)。ライブのタブがタブバーに無ければプロデュースに積む。
+    // 公演・イベント・曲のリンク (共有リンク・公開サイトの「アプリで開く」・ウィジェット) から開かれたら、
+    // その詳細へ (iOS ContentView の `.event` / `.show` / `.song`)。そのタブがタブバーに無ければプロデュースに積む。
     val detailLink = DetailLinkIncoming.pending
     LaunchedEffect(detailLink) {
         val link = detailLink ?: return@LaunchedEffect
         val route = when (link) {
             is DetailLink.Event -> NavRoutes.EventDetail.createRoute(link.eventId)
             is DetailLink.Show -> NavRoutes.Setlist.createRoute(link.showId)
+            is DetailLink.Song -> NavRoutes.SongDetail.createRoute(link.songId)
         }
-        val tab = TopLevelTab.Events
+        val tab = if (link is DetailLink.Song) TopLevelTab.Songs else TopLevelTab.Events
         val target = if (wide || tabItems.any { it.destination == tab.destination }) tab.destination else AppDestination.PRODUCE
         current = target
         val nav = navControllers.getValue(target)
