@@ -69,6 +69,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -155,10 +157,15 @@ fun ImasFormPage(
     val keyboard = LocalSoftwareKeyboardController.current
     val focus = LocalFocusManager.current
     var viewportHeight by remember { mutableIntStateOf(0) }
+    // 指が画面に触れているか。欄にフォーカスしたときの「見える所まで送る」(bringIntoView) も
+    // NestedScrollSource.UserInput で流れてくるので、指で引いたときだけ閉じるにはこれで見分ける。
+    // 見分けないと、キーボードが上がって欄を送った瞬間にキーボードを閉じてしまい、下の方の欄に
+    // 打てなくなる (2.12.0 のお題の作成で、題の欄が見本と種類の下へ下がって起きた)。
+    val touching = remember { BooleanArray(1) }
     val dismissOnDrag = remember(keyboard, focus, dismissKeyboardOnScroll) {
         object : NestedScrollConnection {
             override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-                if (dismissKeyboardOnScroll && source == NestedScrollSource.UserInput && abs(available.y) > 0f) {
+                if (dismissKeyboardOnScroll && touching[0] && source == NestedScrollSource.UserInput && abs(available.y) > 0f) {
                     keyboard?.hide()
                     focus.clearFocus()
                 }
@@ -172,6 +179,15 @@ fun ImasFormPage(
                 Column(
                     Modifier
                         .fillMaxSize()
+                        .pointerInput(Unit) {
+                            // 消費はせず、押しているかだけを先に (Initial) 見る。
+                            awaitPointerEventScope {
+                                while (true) {
+                                    val event = awaitPointerEvent(PointerEventPass.Initial)
+                                    touching[0] = event.changes.any { it.pressed }
+                                }
+                            }
+                        }
                         .nestedScroll(dismissOnDrag)
                         .verticalScroll(scrollState)
                         .padding(readable)
