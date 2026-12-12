@@ -5,7 +5,7 @@
  * - 参加の形態 (現地・配信・LV) の選択肢と、付け外ししたあとの保存値はコア (wasm の mark_attendance_*)。
  * - メモと座席は <dialog> で書く。空にして保存すると外れる。座席は参加している公演だけ。
  */
-import { getMark, hasSynced, onMarksChange, putMark, signedIn, syncMarks, type Mark } from "./store";
+import { getMark, hasSynced, isMarkOn, onMarksChange, putMark, signedIn, syncMarks } from "./store";
 
 type Wasm = typeof import("../query/imas_query_wasm");
 let wasmP: Promise<Wasm> | null = null;
@@ -29,10 +29,7 @@ const ICON: Record<string, string> = {
 
 const TEXT_KINDS = new Set(["note", "seat"]);
 
-function isOn(m: Mark | undefined): boolean {
-  if (!m) return false;
-  return m.boolValue || !!(m.textValue ?? "").trim();
-}
+const isOn = isMarkOn;
 
 export function startMarkBars(): void {
   const bars = [...document.querySelectorAll<HTMLElement>("[data-mark-bar]")];

@@ -68,6 +68,14 @@ export function forgetMarks(): void {
   }
 }
 
+/**
+ * 付いているか (フラグが立っているか、空白以外の文字がある)。コアの `is_meaningful_mark` と同じ読み方で、
+ * 帯の点灯とレポの公演選びはこれ 1 つを使う。
+ */
+export function isMarkOn(m: Mark | undefined): boolean {
+  return !!m && (m.boolValue || !!(m.textValue ?? "").trim());
+}
+
 export function getMark(entityType: string, entityId: string, kind: string): Mark | undefined {
   return current().rows[keyOf(entityType, entityId, kind)];
 }

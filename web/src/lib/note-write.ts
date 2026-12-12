@@ -13,6 +13,7 @@
  * 参戦レポは同じライブの公演をいくつでも付けられる (DAY1・DAY2 をまとめて 1 本)。ライブを探して公演に印を付ける。
  */
 import { loadFold, type Fold } from "./search/fold";
+import { getMark, isMarkOn, syncMarks } from "./marks/store";
 
 type Wasm = typeof import("./query/imas_query_wasm");
 type Kind = { wire: string; label: string; hint: string };
@@ -768,7 +769,8 @@ class Writer {
    * 公演が 1 つだけのライブは押したらすぐ決まる。もう選んでいれば、そのライブの公演から始める。
    */
   private async openShows(): Promise<void> {
-    const all = await this.loadReportableShows();
+    // 参加した公演を先頭に出すため、アプリで付けた参加も読んでおく (新しければ通信しない)。
+    const [all] = await Promise.all([this.loadReportableShows(), syncMarks().catch(() => "failed")]);
     if (!all) {
       toast("公演の一覧を読み込めませんでした。もう一度試してください。", "error");
       return;
@@ -795,6 +797,21 @@ class Writer {
     return out;
   }
 
+  /**
+   * 参加を付けた公演のあるライブ (選べる公演があるものだけ、新しい順)。参加はアプリと同じ記録 (アカウントで同期)。
+   * 探す欄が空のときに先頭に並べ、押すとそのライブの参加した公演に印を付けた状態で開く。
+   */
+  private attendedEvents(all: Record<string, EventShows>): { ev: EventShows; attended: string[]; date: string }[] {
+    const on = (id: string) => isMarkOn(getMark("show", id, "attended"));
+    return Object.values(all)
+      .map((ev) => {
+        const attended = ev.shows.filter((s) => on(s.id));
+        return { ev, attended: attended.map((s) => s.id), date: attended.map((s) => s.date).sort().at(-1) ?? "" };
+      })
+      .filter((x) => x.attended.length > 0)
+      .sort((a, b) => b.date.localeCompare(a.date));
+  }
+
   private openShowSearch(all: Record<string, EventShows>): void {
     const title = "どの公演のレポ？";
     this.openDialog((d) => {
@@ -818,10 +835,13 @@ class Writer {
       let seq = 0;
       const run = async () => {
         const mine = ++seq;
-        const hits = (await search(input.value, ["event"])).filter((h) => all[h.id]);
+        const hits = input.value.trim() ? (await search(input.value, ["event"])).filter((h) => all[h.id]) : [];
         if (mine !== seq) return;
         list.replaceChildren();
-        if (!input.value.trim()) return;
+        if (!input.value.trim()) {
+          paintAttended();
+          return;
+        }
         if (!hits.length) {
           const p = el("p", "nw-empty");
           p.textContent = "見つかりませんでした";
@@ -849,6 +869,37 @@ class Writer {
           list.append(li);
         }
       };
+      // 探す欄が空のあいだは、参加した公演のあるライブを並べる (アプリの「参加した公演から選ぶ」と同じ入口)。
+      const paintAttended = () => {
+        const mine = this.attendedEvents(all);
+        if (!mine.length) return;
+        const head = el("p", "nw-dlg__lead");
+        head.textContent = "参加した公演";
+        list.append(head);
+        for (const { ev, attended } of mine) {
+          const li = el("li");
+          const b = el("button", "nw-row") as HTMLButtonElement;
+          b.type = "button";
+          b.innerHTML = ICONS.event;
+          const t = el("span", "nw-row__text");
+          const n = el("span", "nw-row__name");
+          n.textContent = ev.name;
+          const sub = el("span", "nw-row__sub");
+          sub.textContent = ev.shows
+            .filter((x) => attended.includes(x.id))
+            .map((x) => (ev.shows.length > 1 ? x.short : x.date))
+            .join("・");
+          t.append(n, sub);
+          b.append(t);
+          b.addEventListener("click", () => {
+            if (ev.shows.length === 1) this.pickShows([ev.shows[0]!.id], all);
+            else this.openEventShows(ev, all, attended);
+          });
+          li.append(b);
+          list.append(li);
+        }
+      };
+      paintAttended();
       let timer: number | undefined;
       input.addEventListener("input", () => {
         clearTimeout(timer);
@@ -865,9 +916,9 @@ class Writer {
   }
 
   /** 1 つのライブの公演に印を付ける (はじめは今付けている公演に印)。 */
-  private openEventShows(ev: EventShows, all: Record<string, EventShows>): void {
+  private openEventShows(ev: EventShows, all: Record<string, EventShows>, initial?: string[]): void {
     const max = this.wasm.note_max_shows();
-    const picked = new Set(ev.shows.filter((s) => this.showIds.includes(s.id)).map((s) => s.id));
+    const picked = new Set(ev.shows.filter((s) => (initial ?? this.showIds).includes(s.id)).map((s) => s.id));
     this.openDialog((d) => {
       d.setAttribute("aria-label", "どの公演のレポ？");
       const lead = el("p", "nw-dlg__lead");
