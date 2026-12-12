@@ -13,9 +13,6 @@ interface UserMarkDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(mark: UserMark)
 
-    @Query("DELETE FROM user_marks WHERE entity_type = :type AND entity_id = :id AND kind = :kind")
-    suspend fun delete(type: String, id: String, kind: String)
-
     @Query("SELECT COALESCE((SELECT bool_value FROM user_marks WHERE entity_type = :type AND entity_id = :id AND kind = :kind LIMIT 1), 0)")
     suspend fun isOn(type: String, id: String, kind: String): Boolean
 
@@ -69,6 +66,10 @@ interface UserMarkDao {
     /** バックアップ全件エクスポート用。 */
     @Query("SELECT * FROM user_marks")
     suspend fun getAll(): List<UserMark>
+
+    /** アカウントの同期で受けた行を書く (書くかどうかは呼び出し側がコアの規則で決める)。 */
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertAll(marks: List<UserMark>)
 
     /** バックアップ復元用。既存の (entity_type, entity_id, kind) は無視し、新規のみ追加する。 */
     @Insert(onConflict = OnConflictStrategy.IGNORE)

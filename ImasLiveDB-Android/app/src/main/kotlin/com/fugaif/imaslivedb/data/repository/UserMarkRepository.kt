@@ -10,8 +10,8 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import uniffi.imas_core.BackupUserMarkRecord
 import uniffi.imas_core.backupMeaningfulMarkIndices
+import uniffi.imas_core.markSyncStamp
 import uniffi.imas_core.remapMasteryLevel
-import java.time.Instant
 import uniffi.imas_core.ticketApplicationRaw
 import uniffi.imas_core.ticketApplicationFromRaw
 import uniffi.imas_core.TicketApplication
@@ -36,6 +36,10 @@ class UserMarkRepository(
     private val db: AppDatabase,
     // onSongFavoriteChanged を最後に置く (テストが末尾ラムダで渡している)。
     private val onAttendanceAdded: () -> Unit = {},
+    /** 記録を書き換えたあとに呼ぶ (アカウントの同期を少し待って送るため。iOS `scheduleBackup` の同期側と同じ位置)。 */
+    private val onMarksChanged: () -> Unit = {},
+    /** バックアップから行を戻したとき (戻した行は時刻が古いので、アカウントへは全部を送り直す)。 */
+    private val onMarksRestored: () -> Unit = {},
     private val onSongFavoriteChanged: (songId: String, value: Boolean) -> Unit = { _, _ -> },
 ) {
 
@@ -59,10 +63,11 @@ class UserMarkRepository(
     suspend fun toggle(type: String, id: String, kind: String): Boolean {
         val now = !dao.isOn(type, id, kind)
         if (now) {
-            dao.upsert(UserMark(type, id, kind, true, null, Instant.now().toString()))
+            dao.upsert(UserMark(type, id, kind, true, null, stamp(type, id, kind)))
         } else {
-            dao.delete(type, id, kind)
+            writeOff(type, id, kind)
         }
+        onMarksChanged()
         if (type == UserMark.SONG && kind == UserMark.FAVORITE) onSongFavoriteChanged(id, now)
         return now
     }
@@ -99,10 +104,11 @@ class UserMarkRepository(
 
     private suspend fun writeAttendance(type: String, id: String, text: String?, added: AttendanceType?) {
         if (text == null) {
-            dao.delete(type, id, UserMark.ATTENDED)
+            writeOff(type, id, UserMark.ATTENDED)
         } else {
-            dao.upsert(UserMark(type, id, UserMark.ATTENDED, true, text, Instant.now().toString()))
+            dao.upsert(UserMark(type, id, UserMark.ATTENDED, true, text, stamp(type, id, UserMark.ATTENDED)))
         }
+        onMarksChanged()
         // 参加ライブの登録は「一区切りついた瞬間」なのでレビュー依頼の好機に数える。
         // 取り消しは数えない (良い体験ではないので)。
         if (added != null) onAttendanceAdded()
@@ -121,7 +127,7 @@ class UserMarkRepository(
     suspend fun note(type: String, id: String): String? =
         dao.memo(type, id)?.takeIf { it.isNotBlank() }
 
-    /** メモを保存する。null / 空白のみ なら行ごと削除して「メモなし」に戻す。 */
+    /** メモを保存する。null / 空白のみ なら外した行にして「メモなし」に戻す。 */
     suspend fun setNote(type: String, id: String, text: String?) =
         setText(type, id, UserMark.MEMO, text)
 
@@ -129,7 +135,7 @@ class UserMarkRepository(
     suspend fun seat(type: String, id: String): String? =
         meaningful(listOfNotNull(dao.mark(type, id, SEAT))).firstOrNull()?.textValue?.takeIf { it.isNotBlank() }
 
-    /** 座席メモを保存する。null / 空白のみ なら行ごと削除。 */
+    /** 座席メモを保存する。null / 空白のみ なら外した行にする。 */
     suspend fun setSeat(type: String, id: String, text: String?) =
         setText(type, id, SEAT, text)
 
@@ -156,7 +162,7 @@ class UserMarkRepository(
      */
     @Volatile var masterySteps: UByte = UByte.MAX_VALUE
 
-    /** 1 曲の段階を決める。0 で未設定に戻す (行ごと消す)。 */
+    /** 1 曲の段階を決める。0 で未設定に戻す (外した行にする)。 */
     suspend fun setMastery(songId: String, level: UByte) {
         val clamped = minOf(level, masterySteps)
         setText(UserMark.SONG, songId, UserMark.MASTERY,
@@ -212,11 +218,29 @@ class UserMarkRepository(
     private suspend fun setText(type: String, id: String, kind: String, text: String?) {
         val trimmed = text?.trim()
         if (trimmed.isNullOrEmpty()) {
-            dao.delete(type, id, kind)
+            writeOff(type, id, kind)
         } else {
-            dao.upsert(UserMark(type, id, kind, true, trimmed, Instant.now().toString()))
+            dao.upsert(UserMark(type, id, kind, true, trimmed, stamp(type, id, kind)))
         }
+        onMarksChanged()
     }
+
+    /**
+     * 外す。行は消さず、bool false・文字なし・今の時刻の行にする (iOS と同じ)。
+     * この行が「外した」をほかの端末・Web に運ぶ (消すと、相手の側に付いたままの印が戻ってくる)。
+     * 読む側は bool と文字で見るので、この行は付いていない扱い。元から行が無ければ何も書かない。
+     */
+    private suspend fun writeOff(type: String, id: String, kind: String) {
+        if (dao.mark(type, id, kind) == null) return
+        dao.upsert(UserMark(type, id, kind, false, null, stamp(type, id, kind)))
+    }
+
+    /**
+     * 書き込みの updated_at。今 (ミリ秒 3 桁の UTC) だが、前の値より必ず後にする
+     * (時計の遅れた端末で付け直しても、アカウントの同期で古い扱いにならないように。規則はコア)。
+     */
+    private suspend fun stamp(type: String, id: String, kind: String): String =
+        markSyncStamp(dao.mark(type, id, kind)?.updatedAt)
 
     // ---- チケット受付への申込 ----
 
@@ -226,7 +250,7 @@ class UserMarkRepository(
             .mapNotNull { row -> ticketApplicationFromRaw(row.textValue)?.let { row.entityId to it } }
             .toMap()
 
-    /** 申込の記録を付ける。null で外す (行ごと消す)。 */
+    /** 申込の記録を付ける。null で外す (外した行にする)。 */
     suspend fun setTicketApplication(saleId: String, application: TicketApplication?) =
         setText(UserMark.TICKET_SALE, saleId, UserMark.APPLICATION, application?.let { ticketApplicationRaw(it) })
 
@@ -242,7 +266,7 @@ class UserMarkRepository(
             .toMap()
     }
 
-    /** 1 色を [delta] 本動かす (0 本より下にはしない・上限はコア)。最後の 1 本を引くと行ごと消す。 */
+    /** 1 色を [delta] 本動かす (0 本より下にはしない・上限はコア)。最後の 1 本を引くと外した行にする。 */
     suspend fun addGlowstick(setlistItemId: String, kind: String, delta: Int) {
         val current = dao.mark(UserMark.SETLIST_ITEM, setlistItemId, UserMark.GLOWSTICKS)?.textValue
         setText(UserMark.SETLIST_ITEM, setlistItemId, UserMark.GLOWSTICKS, glowstickAdd(current, kind, delta))
@@ -368,7 +392,10 @@ class UserMarkRepository(
     suspend fun restoreIfAbsent(marks: List<UserMark>): Int {
         val existingKeys = dao.getAll().map { Triple(it.entityType, it.entityId, it.kind) }.toSet()
         val toInsert = marks.filter { Triple(it.entityType, it.entityId, it.kind) !in existingKeys }
-        if (toInsert.isNotEmpty()) dao.insertAll(toInsert)
+        if (toInsert.isNotEmpty()) {
+            dao.insertAll(toInsert)
+            onMarksRestored()
+        }
         return toInsert.size
     }
 

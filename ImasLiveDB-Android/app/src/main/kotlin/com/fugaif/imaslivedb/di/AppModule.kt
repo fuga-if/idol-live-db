@@ -49,6 +49,7 @@ import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
@@ -118,6 +119,24 @@ class AppModule private constructor(context: Context) {
             database,
             onSongFavoriteChanged = favoriteAggregation::report,
             onAttendanceAdded = reviewPrompt::noteMilestone,
+            onMarksChanged = { userMarkSyncService.scheduleSync() },
+            onMarksRestored = { userMarkSyncService.resendAll() },
+        )
+    }
+    /** 自分の記録をアカウントで同期する (ログイン中だけ動く)。 */
+    val userMarkSyncService: com.fugaif.imaslivedb.data.sync.UserMarkSyncService by lazy {
+        com.fugaif.imaslivedb.data.sync.UserMarkSyncService(
+            db = database,
+            scope = appScope,
+            accountId = { authService.accountId },
+            post = { body ->
+                val response = workerHttpClient.request("POST", "/me/marks/sync", org.json.JSONObject(body))
+                if (!response.isSuccess) throw java.io.IOException("HTTP ${response.code}")
+                response.body ?: throw java.io.IOException("empty body")
+            },
+            prefs = appContext.getSharedPreferences(
+                com.fugaif.imaslivedb.data.sync.UserMarkSyncService.PREFS_NAME, Context.MODE_PRIVATE
+            ),
         )
     }
     /** アプリ内レビューを出す時機 (参加ライブの登録を数える)。 */
@@ -148,6 +167,8 @@ class AppModule private constructor(context: Context) {
         // 自分の投票履歴は端末ローカルでアカウントに紐づかないので、サインアウトで捨てる。
         // 投票に添える属性はアカウントの値。写しを捨てて、次のアカウントに前の人の属性を添えない。
         AuthService(appContext).also { auth ->
+            // ログインしたら、この端末の記録をアカウントに足し、ほかの端末・Web の記録を受け取る。
+            auth.addSignInListener { appScope.launch { userMarkSyncService.syncNow() } }
             auth.addSignOutListener {
                 localPollVoteLog.clear()
                 com.fugaif.imaslivedb.data.local.VoterAttributesStore.resetForSignOut(appContext)
