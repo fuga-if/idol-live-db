@@ -35,6 +35,8 @@ export type Card = {
   releaseDate?: string | null;
   artworkUrl?: string | null;
   singer?: string | null;
+  /** 大きい曲の差し込みの添え書き (作詞・作曲)。 */
+  detail?: string | null;
   appleMusicId?: string | null;
   eventName?: string;
   /** 公演の「DAY1」(無ければ null)。 */
@@ -111,10 +113,15 @@ export async function loadCards(db: D1Database | undefined, refs: { kind: string
 const MONTH = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
 const WEEK = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
 
-/** 曲・ユニット・アイドル・ライブ・公演の札。Web の一覧の行 (list-row / stub) と同じ形で、カードに入れる。 */
-function chipCard(card: Card): string {
+/**
+ * 曲・ユニット・アイドル・ライブ・公演の札。Web の一覧の行 (list-row / stub) と同じ形で、カードに入れる。
+ * 曲は楽曲ウィジェットにする。`compact` (小さい曲の差し込み) のときだけ一覧の行で、副題は歌った人。
+ */
+function chipCard(card: Card, compact = false): string {
   const href = safeHref(card.path);
-  const sub = [KIND_LABEL[card.kind], card.brand].filter(Boolean).map((s) => escapeHtml(s!)).join(" · ");
+  const sub = compact && card.singer
+    ? escapeHtml(card.singer)
+    : [KIND_LABEL[card.kind], card.brand].filter(Boolean).map((s) => escapeHtml(s!)).join(" · ");
   const theme = themeAttr(card.themeKey);
   const tag = href ? "a" : "div";
   const hrefAttr = href ? ` href="${escapeHtml(href)}"` : "";
@@ -131,7 +138,7 @@ function chipCard(card: Card): string {
       title || card.title
     )}</span>${meta.length ? `<span class="stub__sub">${meta.join(" · ")}</span>` : ""}</span><span class="stub__trailing">${CHEVRON}</span></${tag}></div>`;
   }
-  if (card.kind === "song") return songWidget(card);
+  if (card.kind === "song" && !compact) return songWidget(card, "");
   const lead =
     card.kind === "song"
       ? artwork(card.title, card.artworkUrl)
@@ -145,8 +152,11 @@ function chipCard(card: Card): string {
  * 曲の札 (楽曲ウィジェット)。ジャケを大きく、題・歌った人、試聴と Apple Music。
  * 試聴は Apple Music 公式の埋め込みプレイヤーを押したときだけ開く (音源の URL は配らない。
  * Web の note-player.ts が data-am-embed の URL で iframe を差し込む)。
+ * 大きさ (書き手が選ぶ情報量): small は曲の一覧の行、large はジャケをいっぱいに・作詞・作曲まで。
  */
-function songWidget(card: Card): string {
+function songWidget(card: Card, size: string): string {
+  if (size === "small") return chipCard(card, true);
+  const large = size === "large";
   const href = safeHref(card.path);
   const am = amId(card.appleMusicId);
   const sub = [KIND_LABEL.song, card.brand].filter(Boolean).map((s) => escapeHtml(s!)).join(" · ");
@@ -157,11 +167,12 @@ function songWidget(card: Card): string {
   const actions = am
     ? `<div class="note-song__actions">${playButton(am)}<a class="note-song__am" href="https://music.apple.com/jp/song/${am}" target="_blank" rel="noopener">Apple Music<span aria-hidden="true"> ↗</span></a></div>`
     : "";
-  return `<div class="note-embed note-song card"${themeAttr(card.themeKey)}><div class="note-song__main">${
+  const detail = large && card.detail ? `<span class="note-song__detail">${escapeHtml(card.detail)}</span>` : "";
+  return `<div class="note-embed note-song${large ? " note-song--large" : ""} card"${themeAttr(card.themeKey)}><div class="note-song__main">${
     href ? `<a class="note-song__art artwork" href="${escapeHtml(href)}" tabindex="-1" aria-hidden="true">${art}</a>` : `<span class="note-song__art artwork">${art}</span>`
   }<div class="note-song__body"><span class="note-song__sub"><span class="penlight" aria-hidden="true"></span>${sub}</span>${
     href ? `<a class="note-song__title u-underline-hover" href="${escapeHtml(href)}">${title}</a>` : `<span class="note-song__title">${title}</span>`
-  }${card.singer ? `<span class="note-song__singer">${escapeHtml(card.singer)}</span>` : ""}${actions}</div></div>${am ? `<div class="note-song__player" data-am-player hidden></div>` : ""}</div>`;
+  }${card.singer ? `<span class="note-song__singer">${escapeHtml(card.singer)}</span>` : ""}${detail}${actions}</div></div>${am ? `<div class="note-song__player" data-am-player hidden></div>` : ""}</div>`;
 }
 
 /**
@@ -251,18 +262,19 @@ export async function renderNote(db: D1Database | undefined, markdown: string, e
       return href ? `<a href="${escapeHtml(href)}">${text}</a>` : text;
     })
     .replace(
-      /<div data-note-embed="([a-z_]+)" data-id="([^"]*)" data-from="(\d*)" data-to="(\d*)"><\/div>/g,
-      (match: string, kind: string, rawId: string, from: string, to: string, offset: number, whole: string) => {
+      /<div data-note-embed="([a-z_]+)" data-id="([^"]*)" data-from="(\d*)" data-to="(\d*)" data-size="([a-z]*)"><\/div>/g,
+      (match: string, kind: string, rawId: string, from: string, to: string, size: string, offset: number, whole: string) => {
         const id = unescapeHtml(rawId);
         const card = cards.get(`${embedCardKind(kind)}:${id}`);
         if (!card) return "";
         if (kind === "lyrics" && from && to) return lyricsWidget(id, card, Number(from), Number(to));
         if (kind === "setlist") {
           // すぐ前 (間に文字が無い) が同じ公演の 1 曲の差し込みか。
-          const prev = whole.slice(0, offset).match(/<div data-note-embed="setlist" data-id="([^"]*)" data-from="(\d+)" data-to="(\d+)"><\/div>$/);
+          const prev = whole.slice(0, offset).match(/<div data-note-embed="setlist" data-id="([^"]*)" data-from="(\d+)" data-to="(\d+)" data-size=""><\/div>$/);
           const joinsPrevious = !!prev && prev[1] === rawId && prev[2] === prev[3] && from !== "" && from === to;
           return setlistCard(card, from ? Number(from) : null, to ? Number(to) : null, joinsPrevious);
         }
+        if (kind === "song") return songWidget(card, size);
         return chipCard(card);
       }
     );

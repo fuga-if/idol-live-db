@@ -618,6 +618,20 @@ a.note-byline:hover .note-byline__name {
   font-size: var(--fs-footnote);
   color: var(--ds-ink2);
 }
+.note-song__detail {
+  font-size: var(--fs-caption);
+  color: var(--ds-ink3);
+}
+/* 大きい曲の差し込み: ジャケを上にいっぱい (正方形、320px まで)、その下に題・歌った人・作詞作曲・試聴。 */
+.note-song--large .note-song__main {
+  flex-direction: column;
+  gap: var(--sp4);
+}
+.note-song--large .note-song__art {
+  inline-size: min(100%, 320px);
+  block-size: auto;
+  aspect-ratio: 1;
+}
 .note-song__actions {
   display: flex;
   flex-wrap: wrap;

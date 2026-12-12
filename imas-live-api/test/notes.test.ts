@@ -352,9 +352,31 @@ describe("ノートの絵と楽曲の札", () => {
     const res = await callJson("GET", fresh("/notes/song-cards?ids=s98,nope,s98"));
     expect(res.status).toBe(200);
     expect(res.body.songs).toEqual([
-      { songId: "s98", title: "THE IDOLM@STER", sub: "765PRO ALLSTARS", artworkUrl: "https://is1-ssl.mzstatic.com/b.jpg", appleMusicId: "1451234568" },
+      { songId: "s98", title: "THE IDOLM@STER", sub: "765PRO ALLSTARS", artworkUrl: "https://is1-ssl.mzstatic.com/b.jpg", appleMusicId: "1451234568", detail: "" },
     ]);
     expect((await callJson("GET", fresh("/notes/song-cards"))).body.songs).toEqual([]);
+  });
+
+  it("曲の差し込みは大きさで描き分ける (小は一覧の行・大は作詞作曲まで)", async () => {
+    const master = env.MASTER_DB!;
+    await master.prepare("CREATE TABLE IF NOT EXISTS docs (kind TEXT NOT NULL, id TEXT NOT NULL, body TEXT NOT NULL, PRIMARY KEY (kind, id))").run();
+    const song = { kind: "song", id: "s97", title: "自分REST@RT", brand: "765", themeKey: "brand:765", singer: "765PRO ALLSTARS", detail: "作詞 A ／ 作曲 B", appleMusicId: "1451234569", path: "/songs/s97/" };
+    await master.prepare("INSERT OR REPLACE INTO docs (kind, id, body) VALUES ('card', ?, ?)").bind("song:s97", JSON.stringify(song)).run();
+    const render = async (md: string) => {
+      const { body } = await publish(A, { kind: "songs", title: "大きさ", markdown: md });
+      return (await callJson("GET", fresh(`/notes/${body.note.id}/rendered`))).body.html as string;
+    };
+    const small = await render("小さく\n\n::song[s97]{size=small}");
+    expect(small).toContain("list-row--song");
+    expect(small).toContain("765PRO ALLSTARS");
+    expect(small).not.toContain("data-am-embed");
+    const normal = await render("ふつう\n\n::song[s97]");
+    expect(normal).toContain("note-song card");
+    expect(normal).not.toContain("作詞 A");
+    const large = await render("大きく\n\n::song[s97]{size=large}");
+    expect(large).toContain("note-song--large");
+    expect(large).toContain("作詞 A ／ 作曲 B");
+    expect(large).toContain("data-am-embed");
   });
 });
 

@@ -19,7 +19,7 @@ import { keymap } from "prosemirror-keymap";
 import { history, redo, redoDepth, undo, undoDepth } from "prosemirror-history";
 import { InputRule, inputRules, textblockTypeInputRule, wrappingInputRule } from "prosemirror-inputrules";
 import { liftListItem, sinkListItem, splitListItem, wrapInList } from "prosemirror-schema-list";
-import { docFromJson, embedNode, isSongEmbed, jsonFromDoc, schema, type EmbedBlock } from "./schema";
+import { docFromJson, embedNode, isSongEmbed, jsonFromDoc, schema, type EmbedBlock, type SongSize } from "./schema";
 
 const { nodes, marks } = schema;
 
@@ -74,7 +74,7 @@ meta.addEventListener("click", () => {
 class EmbedView implements NodeView {
   dom: HTMLElement;
   constructor(node: PMNode, view: EditorView, getPos: () => number | undefined) {
-    const a = node.attrs as { kind: string; id: string; from: number | null; caption: string; image: boolean; hint: string; lines: string[] | null; song: { no?: number; title: string; sub: string; art?: string; am?: string } | null };
+    const a = node.attrs as { kind: string; id: string; from: number | null; size: SongSize | null; caption: string; image: boolean; hint: string; lines: string[] | null; song: { no?: number; title: string; sub: string; art?: string; am?: string; detail?: string } | null };
     const div = document.createElement("div");
     div.className = "embed";
     div.contentEditable = "false";
@@ -97,6 +97,9 @@ class EmbedView implements NodeView {
       div.classList.add("song");
       const numbered = typeof a.song.no === "number";
       if (!numbered) div.classList.add("solo");
+      // 曲の差し込みは書き手が大きさ (情報量) を選ぶ。小は曲名と歌った人だけ、大はジャケを大きく作詞・作曲まで。
+      const size = a.kind === "song" ? a.size : null;
+      if (size) div.classList.add(size);
       const no = document.createElement("span");
       no.className = "no";
       if (numbered) no.textContent = "M" + a.song.no;
@@ -122,10 +125,17 @@ class EmbedView implements NodeView {
         sub.textContent = a.song.sub;
         main.appendChild(sub);
       }
+      if (size === "large" && a.song.detail) {
+        const detail = document.createElement("div");
+        detail.className = "d";
+        detail.textContent = a.song.detail;
+        main.appendChild(detail);
+      }
+      if (a.kind === "song") main.appendChild(sizePicker(view, getPos, size));
       if (numbered) div.prepend(no, art);
       else div.prepend(art);
       div.insertBefore(main, remove);
-      if (a.song.am && /^\d{1,20}$/.test(a.song.am)) div.insertBefore(previewButton(div, a.song.am), remove);
+      if (size !== "small" && a.song.am && /^\d{1,20}$/.test(a.song.am)) div.insertBefore(previewButton(div, a.song.am), remove);
     } else {
       if (a.image && a.kind === "web") {
         const img = document.createElement("img");
@@ -157,11 +167,42 @@ class EmbedView implements NodeView {
     this.dom = div;
   }
   stopEvent(e: Event): boolean {
-    return !!(e.target as HTMLElement).closest?.(".remove, .play, .player");
+    return !!(e.target as HTMLElement).closest?.(".remove, .play, .player, .size");
   }
   ignoreMutation(): boolean {
     return true;
   }
+}
+
+const SIZES: { value: SongSize | null; label: string }[] = [
+  { value: "small", label: "小" },
+  { value: null, label: "中" },
+  { value: "large", label: "大" },
+];
+
+/** 曲の差し込みの大きさを選ぶ 3 つの字 (小・中・大)。今の大きさだけ濃く。 */
+function sizePicker(view: EditorView, getPos: () => number | undefined, current: SongSize | null): HTMLElement {
+  const group = document.createElement("div");
+  group.className = "size";
+  group.setAttribute("role", "radiogroup");
+  group.setAttribute("aria-label", "大きさ");
+  for (const s of SIZES) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = s.label;
+    btn.setAttribute("role", "radio");
+    btn.setAttribute("aria-checked", String(s.value === current));
+    btn.addEventListener("mousedown", (e) => e.preventDefault());
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      const pos = getPos();
+      const node = pos === undefined ? null : view.state.doc.nodeAt(pos);
+      if (pos === undefined || !node || s.value === current) return;
+      view.dispatch(view.state.tr.setNodeMarkup(pos, undefined, { ...node.attrs, size: s.value }));
+    });
+    group.appendChild(btn);
+  }
+  return group;
 }
 
 /** 試聴のボタン。押すとカードの下に Apple Music 公式の埋め込みプレイヤーを開く (もう一度押すと閉じる)。 */

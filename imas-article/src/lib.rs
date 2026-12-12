@@ -18,6 +18,7 @@
 //! | `> 文` | 引用 (続く行は 1 つにまとまる) |
 //! | `---` | 区切り線 |
 //! | `::song[id]` / `::setlist[公演id]{from=19 to=21}` | 差し込み (種類は [`EMBED_KINDS`]。中身は表示側が DB から描く) |
+//! | `::song[id]{size=small}` / `{size=large}` | 曲の差し込みの大きさ (情報量)。書かなければふつう |
 //! | `::web[https://…]` | 外のページ。X・Imgur の画像は画像で、ほかはリンクの札で描く (画像はこちらに置かない) |
 //! | `# 大見出し` | 大見出し (`## ` は小見出しのまま) |
 //! | `::: center` 〜 `:::` / `::: right` 〜 `:::` | 囲んだ見出しと段落を中央寄せ・右寄せ (見出しと段落だけ。入れ子は無い) |
@@ -128,12 +129,40 @@ pub enum Inline {
     Strong(String),
 }
 
-/// 差し込み。`range` はセトリの曲順の範囲 (両端を含む)。
+/// 差し込み。`range` はセトリの曲順の範囲 (両端を含む)。`size` は曲の差し込みの大きさ (None はふつう)。
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Embed {
     pub kind: String,
     pub id: String,
     pub range: Option<(u32, u32)>,
+    pub size: Option<SongSize>,
+}
+
+/// 曲の差し込みの大きさ (見せる情報の量)。ふつう (曲名・歌った人・ジャケ・試聴) は書かない。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SongSize {
+    /// 曲名と歌った人の 1 行だけ。
+    Small,
+    /// 大きいジャケと、作詞・作曲などの添え書きまで。
+    Large,
+}
+
+impl SongSize {
+    pub fn word(self) -> &'static str {
+        match self {
+            SongSize::Small => "small",
+            SongSize::Large => "large",
+        }
+    }
+
+    /// `small` / `large` を読む (ほかの語は None。`normal` もふつうとして None)。
+    pub fn from_word(w: &str) -> Option<SongSize> {
+        match w {
+            "small" => Some(SongSize::Small),
+            "large" => Some(SongSize::Large),
+            _ => None,
+        }
+    }
 }
 
 /// 寄せ。左寄せ (ふつう) は囲まない。
@@ -589,6 +618,14 @@ fn parse_embed(line: &str) -> Result<Embed, ErrorKind> {
         return Err(ErrorKind::EmbedInvalid);
     }
     let tail = after[close + 1..].trim();
+    if kind == "song" && !tail.is_empty() {
+        let attrs = tail.strip_prefix('{').and_then(|t| t.strip_suffix('}')).ok_or(ErrorKind::EmbedInvalid)?;
+        let size = match attrs.trim().split_once('=') {
+            Some(("size", v)) => SongSize::from_word(v).ok_or(ErrorKind::EmbedInvalid)?,
+            _ => return Err(ErrorKind::EmbedInvalid),
+        };
+        return Ok(Embed { kind: kind.to_string(), id, range: None, size: Some(size) });
+    }
     let range = if tail.is_empty() {
         if kind == "lyrics" {
             return Err(ErrorKind::EmbedInvalid);
@@ -615,7 +652,7 @@ fn parse_embed(line: &str) -> Result<Embed, ErrorKind> {
             _ => return Err(ErrorKind::EmbedInvalid),
         }
     };
-    Ok(Embed { kind: kind.to_string(), id, range })
+    Ok(Embed { kind: kind.to_string(), id, range, size: None })
 }
 
 /// `https://` の URL の host (小文字)。https でない・host が無いなら None。
@@ -901,6 +938,9 @@ fn blocks_markdown(blocks: &[Block]) -> String {
                 let mut s = format!("::{}[{}]", e.kind, percent_encode_id(&e.id));
                 if let Some((f, t)) = e.range {
                     s.push_str(&format!("{{from={f} to={t}}}"));
+                }
+                if let Some(size) = e.size {
+                    s.push_str(&format!("{{size={}}}", size.word()));
                 }
                 s
             }
@@ -1285,8 +1325,8 @@ mod tests {
                 Block::Paragraph(vec![Inline::Text("とても".into()), Inline::Strong("よかった".into()), Inline::Text("。".into())]),
                 Block::Quote(vec![Inline::Text("引用の1行目\n".into()), link("曲", "song", "s1"), Inline::Text("の2行目".into())]),
                 Block::Rule,
-                Block::Embed(Embed { kind: "setlist".into(), id: "show 1".into(), range: Some((19, 21)) }),
-                Block::Embed(Embed { kind: "idol".into(), id: "i9".into(), range: None }),
+                Block::Embed(Embed { kind: "setlist".into(), id: "show 1".into(), range: Some((19, 21)), size: None }),
+                Block::Embed(Embed { kind: "idol".into(), id: "i9".into(), range: None, size: None }),
             ]
         );
         assert_eq!(doc.to_markdown(), src.replace("}\n::idol", "}\n\n::idol"));
@@ -1369,7 +1409,7 @@ mod tests {
 
     #[test]
     fn own_images_are_images_without_a_source_caption() {
-        let ok = Embed { kind: "web".into(), id: "https://idollivedb.fugaapp.site/notes/img/abc123def456.jpg".into(), range: None };
+        let ok = Embed { kind: "web".into(), id: "https://idollivedb.fugaapp.site/notes/img/abc123def456.jpg".into(), range: None, size: None };
         assert!(ok.is_own_image() && ok.is_web_image());
         assert_eq!(
             default_web_embed_html(&ok).unwrap(),
@@ -1382,9 +1422,21 @@ mod tests {
             "https://idollivedb.fugaapp.site/notes/img/abc123def456.jpg?x=1",
             "https://idollivedb.fugaapp.site/notes/abc123def456.jpg",
         ] {
-            let e = Embed { kind: "web".into(), id: bad.into(), range: None };
+            let e = Embed { kind: "web".into(), id: bad.into(), range: None, size: None };
             assert!(!e.is_own_image(), "{bad}");
             assert!(!e.is_web_image(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn song_embed_size_round_trips() {
+        let doc = parse("::song[s1]{size=small}\n\n::song[s2]{size=large}\n\n::song[s3]", Syntax::NOTE);
+        let sizes: Vec<_> = doc.embeds().iter().map(|e| e.size).collect();
+        assert_eq!(sizes, vec![Some(SongSize::Small), Some(SongSize::Large), None]);
+        assert_eq!(doc.to_markdown(), "::song[s1]{size=small}\n\n::song[s2]{size=large}\n\n::song[s3]\n");
+        // 曲のほか・知らない語・範囲との混ぜ書きは差し込みにしない。
+        for bad in ["::song[s1]{size=huge}", "::song[s1]{from=1 to=2}", "::idol[i1]{size=small}", "::setlist[sh]{size=small}"] {
+            assert!(parse(bad, Syntax::NOTE).embeds().is_empty(), "{bad}");
         }
     }
 

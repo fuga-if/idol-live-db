@@ -391,7 +391,7 @@ export async function handleNotes(ctx: RouteContext): Promise<Response | null> {
     const cards = await loadCards(env.MASTER_DB, ids.map((id) => ({ kind: "song", id })));
     const songs = ids.flatMap((id) => {
       const card = cards.get(`song:${id}`);
-      return card ? [{ songId: id, title: card.title, sub: card.singer ?? "", artworkUrl: card.artworkUrl ?? null, appleMusicId: card.appleMusicId ?? null }] : [];
+      return card ? [{ songId: id, title: card.title, sub: card.singer ?? "", artworkUrl: card.artworkUrl ?? null, appleMusicId: card.appleMusicId ?? null, detail: card.detail ?? "" }] : [];
     });
     return json({ songs }, 200, PUBLIC_CACHE);
   }

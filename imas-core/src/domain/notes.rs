@@ -14,7 +14,7 @@ use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
 
-use imas_article::{Align, Block, Embed, Inline, Syntax};
+use imas_article::{Align, Block, Embed, Inline, SongSize, Syntax};
 
 /// 題の文字数の上限 (サーバの `MAX_TITLE_CHARS` と同じ)。
 pub const NOTE_MAX_TITLE_CHARS: u32 = 80;
@@ -118,6 +118,9 @@ enum EditorBlock {
         from: Option<u32>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         to: Option<u32>,
+        /// 曲の差し込みの大きさ (`small` / `large`。無ければふつう)。本文に残る。
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        size: Option<String>,
         #[serde(default, skip_serializing_if = "String::is_empty")]
         caption: String,
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -146,6 +149,9 @@ struct SongCard {
     /// ジャケの画像 (https だけ)。無ければ色の面に曲名。
     #[serde(default, skip_serializing_if = "Option::is_none")]
     art: Option<String>,
+    /// 大きいカードの添え書き (作詞・作曲)。曲の差し込みだけ。
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    detail: String,
     /// Apple Music の曲 id (数字だけ)。あれば試聴できる。
     #[serde(default, skip_serializing_if = "Option::is_none")]
     am: Option<String>,
@@ -285,7 +291,7 @@ pub fn note_lyric_select(current: Option<NoteLyricRange>, tapped: u32) -> Option
 
 /// 歌詞の差し込みを書く画面に入れる JSON。`lines` は選んだ行 (書く画面で見せるだけ)。
 pub fn note_lyrics_block_json(song_id: &str, range: NoteLyricRange, song_title: &str, lines: &[String]) -> String {
-    let e = Embed { kind: "lyrics".into(), id: song_id.into(), range: Some((range.from, range.to)) };
+    let e = Embed { kind: "lyrics".into(), id: song_id.into(), range: Some((range.from, range.to)), size: None };
     let names = HashMap::from([(("lyrics".to_string(), song_id.to_string()), song_title.to_string())]);
     let mut block = embed_block(&e, &names);
     if let EditorBlock::Embed { lines: l, .. } = &mut block {
@@ -360,6 +366,7 @@ fn embed_block(e: &Embed, names: &HashMap<(String, String), String>) -> EditorBl
         id: e.id.clone(),
         from,
         to,
+        size: e.size.map(|s| s.word().to_string()),
         // 上げた画像は「画像」、X・Imgur の画像は「画像 · 置き場」、ほかの web は「リンク · ホスト」。
         caption: if e.is_own_image() {
             "画像".into()
@@ -443,6 +450,7 @@ fn song_card(s: &NoteSetlistSong) -> SongCard {
         title: s.title.clone(),
         sub: s.sub.clone(),
         art: note_artwork_url(s.artwork_url.as_deref()),
+        detail: String::new(),
         am: note_apple_music_id(s.apple_music_id.as_deref()),
     }
 }
@@ -453,13 +461,14 @@ fn single_song_card(s: &NoteSong) -> SongCard {
         title: s.title.clone(),
         sub: s.sub.clone(),
         art: note_artwork_url(s.artwork_url.as_deref()),
+        detail: s.detail.clone(),
         am: note_apple_music_id(s.apple_music_id.as_deref()),
     }
 }
 
 /// 曲を 1 つ差し込むときに編集画面へ渡す JSON (ブロック 1 つ)。セトリの 1 曲と同じ曲のカードで見せる (曲順は無し)。
 pub fn note_song_block_json(song: &NoteSong) -> String {
-    let e = Embed { kind: "song".into(), id: song.song_id.clone(), range: None };
+    let e = Embed { kind: "song".into(), id: song.song_id.clone(), range: None, size: None };
     let names = HashMap::from([(("song".to_string(), song.song_id.clone()), song.title.clone())]);
     let mut block = embed_block(&e, &names);
     if let EditorBlock::Embed { song: card, .. } = &mut block {
@@ -504,7 +513,7 @@ pub fn note_embed_block_json(kind: &str, id: &str, from: Option<u32>, to: Option
         (Some(f), Some(t)) if f >= 1 && f <= t => Some((f, t)),
         _ => None,
     };
-    let e = Embed { kind: kind.into(), id: id.into(), range };
+    let e = Embed { kind: kind.into(), id: id.into(), range, size: None };
     let names = HashMap::from([((kind.to_string(), id.to_string()), name.to_string())]);
     serde_json::to_string(&embed_block(&e, &names)).unwrap_or_default()
 }
@@ -593,13 +602,15 @@ pub fn note_markdown_from_editor_json(json: &str) -> String {
                     blocks.push(Block::Rule);
                 }
             }
-            EditorBlock::Embed { kind, id, from, to, .. } => {
+            EditorBlock::Embed { kind, id, from, to, size, .. } => {
                 let range = match (from, to) {
                     (Some(f), Some(t)) if f >= 1 && f <= t => Some((f, t)),
                     _ => None,
                 };
+                // 大きさは曲の差し込みだけ。知らない語はふつうに。
+                let size = if kind == "song" { size.as_deref().and_then(SongSize::from_word) } else { None };
                 if !id.is_empty() {
-                    blocks.push(Block::Embed(Embed { kind, id, range }));
+                    blocks.push(Block::Embed(Embed { kind, id, range, size }));
                 }
             }
         }
@@ -641,7 +652,7 @@ pub fn note_web_url(input: &str) -> Result<String, String> {
 
 /// 外のページの差し込みが画像として出るか (X・Imgur)。
 pub fn note_web_url_is_image(url: &str) -> bool {
-    Embed { kind: "web".into(), id: url.trim().into(), range: None }.is_web_image()
+    Embed { kind: "web".into(), id: url.trim().into(), range: None, size: None }.is_web_image()
 }
 
 // ---------------------------------------------------------------------------
@@ -777,6 +788,22 @@ pub struct NoteSong {
     pub artwork_url: Option<String>,
     #[serde(default)]
     pub apple_music_id: Option<String>,
+    /// 大きいカードの添え書き ([`note_song_detail`] で作る。読む側の曲の札の `detail` と同じ)。無ければ空。
+    #[serde(default)]
+    pub detail: String,
+}
+
+/// 大きい曲のカードの添え書き (「作詞 A ／ 作曲 B」。同じ人なら「作詞・作曲 A」)。どちらも無ければ空。
+/// 読む側の曲の札 (web_export の `cards.rs`) もこれで作る。
+pub fn note_song_detail(lyricist: Option<&str>, composer: Option<&str>) -> String {
+    let clean = |v: Option<&str>| v.map(str::trim).filter(|v| !v.is_empty()).map(str::to_string);
+    match (clean(lyricist), clean(composer)) {
+        (Some(l), Some(c)) if l == c => format!("作詞・作曲 {l}"),
+        (Some(l), Some(c)) => format!("作詞 {l} ／ 作曲 {c}"),
+        (Some(l), None) => format!("作詞 {l}"),
+        (None, Some(c)) => format!("作曲 {c}"),
+        (None, None) => String::new(),
+    }
 }
 
 /// 曲のカードの歌った人の 1 行。読む側の曲の札 (web_export の `cards.rs` の `singer`) と同じく、
@@ -802,6 +829,7 @@ pub fn note_songs(snap: &crate::domain::snapshot::Snapshot, song_ids: &[String])
             sub: note_song_sub(song.singer_label.as_deref(), song.unit_name.as_deref()),
             artwork_url: song.artwork_url.clone(),
             apple_music_id: song.apple_music_id.clone(),
+            detail: note_song_detail(song.lyricist.as_deref(), song.composer.as_deref()),
         })
         .collect()
 }
@@ -876,7 +904,7 @@ pub fn note_setlist_song_blocks_json(songs: &[NoteSetlistSong], positions: &[u32
     let blocks: Vec<EditorBlock> = picked
         .into_iter()
         .map(|s| {
-            let e = Embed { kind: "setlist".into(), id: s.show_id.clone(), range: Some((s.position, s.position)) };
+            let e = Embed { kind: "setlist".into(), id: s.show_id.clone(), range: Some((s.position, s.position)), size: None };
             let names = HashMap::from([(("setlist".to_string(), s.show_id.clone()), show_name.to_string())]);
             let mut block = embed_block(&e, &names);
             if let EditorBlock::Embed { song, .. } = &mut block {
@@ -1242,6 +1270,7 @@ mod tests {
             sub: "765PRO ALLSTARS".into(),
             artwork_url: Some("https://is1.mzstatic.com/a.jpg".into()),
             apple_music_id: Some("1234567890".into()),
+            detail: "作詞・作曲 中川浩二".into(),
         };
         let j = note_song_block_json(&card);
         let block: serde_json::Value = serde_json::from_str(&j).unwrap();
@@ -1260,6 +1289,22 @@ mod tests {
         assert!(back.contains(r#""song":{"title":"THE IDOLM@STER","sub":"765PRO ALLSTARS""#), "{back}");
         // 中身の引けない曲は札のまま。
         assert!(!note_editor_json(&md, &[], &[], &[]).contains(r#""song":{"#));
+    }
+
+    #[test]
+    fn song_size_round_trips_through_editor() {
+        let back = note_editor_json("::song[s1]{size=large}\n\n::song[s2]", &[], &[], &[]);
+        assert!(back.contains(r#""kind":"song","id":"s1","size":"large""#), "{back}");
+        let j = r#"{"blocks":[{"t":"embed","kind":"song","id":"s1","size":"small"},{"t":"embed","kind":"song","id":"s2","size":"huge"},{"t":"embed","kind":"idol","id":"i1","size":"small"}]}"#;
+        assert_eq!(note_markdown_from_editor_json(j), "::song[s1]{size=small}\n\n::song[s2]\n\n::idol[i1]\n");
+    }
+
+    #[test]
+    fn song_detail_names_lyricist_and_composer() {
+        assert_eq!(note_song_detail(Some("A"), Some("B")), "作詞 A ／ 作曲 B");
+        assert_eq!(note_song_detail(Some("A"), Some("A")), "作詞・作曲 A");
+        assert_eq!(note_song_detail(None, Some(" B ")), "作曲 B");
+        assert_eq!(note_song_detail(Some(""), None), "");
     }
 
     #[test]
