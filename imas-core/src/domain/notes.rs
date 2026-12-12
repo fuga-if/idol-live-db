@@ -128,7 +128,7 @@ enum EditorBlock {
         /// 歌詞の差し込みを書く画面で見せる行 (アプリの中だけ。Markdown に戻すときは読まない)。
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         lines: Vec<String>,
-        /// セトリの 1 曲だけの差し込みを、曲のカードで見せる中身 (アプリの中だけ)。
+        /// 曲の差し込みと、セトリの 1 曲だけの差し込みを、曲のカードで見せる中身 (アプリの中だけ)。
         #[serde(default, skip_serializing_if = "Option::is_none")]
         song: Option<SongCard>,
     },
@@ -137,8 +137,9 @@ enum EditorBlock {
 /// 1 曲のカードの中身。
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
 struct SongCard {
-    /// 曲順 (M12 の 12)。
-    no: u32,
+    /// 曲順 (M12 の 12)。セトリの 1 曲だけ。曲の差し込みには無い。
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    no: Option<u32>,
     title: String,
     /// 歌った人・名義の 1 行。
     sub: String,
@@ -387,7 +388,8 @@ fn runs_of(inlines: &[Inline]) -> Vec<Run> {
 
 /// 本文を編集画面に渡す JSON にする。`names` は [`note_embeds`] の名前を引いたもの。
 /// `songs` は本文に出てくる公演のセトリ (1 曲だけの差し込みを曲のカードで見せるため。無ければ札で見せる)。
-pub fn note_editor_json(markdown: &str, names: &[NoteEmbedName], songs: &[NoteSetlistSong]) -> String {
+/// `cards` は本文に出てくる曲の差し込みの中身 ([`note_embedded_song_ids`] の曲。無ければ札で見せる)。
+pub fn note_editor_json(markdown: &str, names: &[NoteEmbedName], songs: &[NoteSetlistSong], cards: &[NoteSong]) -> String {
     let names: HashMap<(String, String), String> =
         names.iter().map(|n| ((n.kind.clone(), n.id.clone()), n.name.clone())).collect();
     let doc = imas_article::parse(markdown, Syntax::NOTE);
@@ -395,9 +397,9 @@ pub fn note_editor_json(markdown: &str, names: &[NoteEmbedName], songs: &[NoteSe
     for b in &doc.blocks {
         match b {
             Block::Aligned { align, blocks: inner } => {
-                blocks.extend(inner.iter().map(|b| editor_block(b, &names, songs, Some(align.word().to_string()))));
+                blocks.extend(inner.iter().map(|b| editor_block(b, &names, songs, cards, Some(align.word().to_string()))));
             }
-            b => blocks.push(editor_block(b, &names, songs, None)),
+            b => blocks.push(editor_block(b, &names, songs, cards, None)),
         }
     }
     serde_json::to_string(&EditorDoc { blocks }).unwrap_or_else(|_| r#"{"blocks":[]}"#.into())
@@ -407,6 +409,7 @@ fn editor_block(
     b: &Block,
     names: &HashMap<(String, String), String>,
     songs: &[NoteSetlistSong],
+    cards: &[NoteSong],
     align: Option<String>,
 ) -> EditorBlock {
     match b {
@@ -418,9 +421,13 @@ fn editor_block(
         Block::Rule => EditorBlock::Rule,
         Block::Embed(e) => {
             let mut block = embed_block(e, names);
-            if let (EditorBlock::Embed { song, .. }, Some((f, t))) = (&mut block, e.range) {
-                if e.kind == "setlist" && f == t {
-                    *song = songs.iter().find(|s| s.show_id == e.id && s.position == f).map(song_card);
+            if let EditorBlock::Embed { song, .. } = &mut block {
+                match (e.kind.as_str(), e.range) {
+                    ("setlist", Some((f, t))) if f == t => {
+                        *song = songs.iter().find(|s| s.show_id == e.id && s.position == f).map(song_card);
+                    }
+                    ("song", _) => *song = cards.iter().find(|c| c.song_id == e.id).map(single_song_card),
+                    _ => {}
                 }
             }
             block
@@ -432,12 +439,38 @@ fn editor_block(
 
 fn song_card(s: &NoteSetlistSong) -> SongCard {
     SongCard {
-        no: s.position,
+        no: Some(s.position),
         title: s.title.clone(),
         sub: s.sub.clone(),
         art: note_artwork_url(s.artwork_url.as_deref()),
         am: note_apple_music_id(s.apple_music_id.as_deref()),
     }
+}
+
+fn single_song_card(s: &NoteSong) -> SongCard {
+    SongCard {
+        no: None,
+        title: s.title.clone(),
+        sub: s.sub.clone(),
+        art: note_artwork_url(s.artwork_url.as_deref()),
+        am: note_apple_music_id(s.apple_music_id.as_deref()),
+    }
+}
+
+/// 曲を 1 つ差し込むときに編集画面へ渡す JSON (ブロック 1 つ)。セトリの 1 曲と同じ曲のカードで見せる (曲順は無し)。
+pub fn note_song_block_json(song: &NoteSong) -> String {
+    let e = Embed { kind: "song".into(), id: song.song_id.clone(), range: None };
+    let names = HashMap::from([(("song".to_string(), song.song_id.clone()), song.title.clone())]);
+    let mut block = embed_block(&e, &names);
+    if let EditorBlock::Embed { song: card, .. } = &mut block {
+        *card = Some(single_song_card(song));
+    }
+    serde_json::to_string(&block).unwrap_or_default()
+}
+
+/// 本文に出てくる曲の差し込みの曲 id (重なりは 1 つに)。読み込む前に曲のカードの中身を引く。
+pub fn note_embedded_song_ids(markdown: &str) -> Vec<String> {
+    note_embeds(markdown).into_iter().filter(|e| e.kind == "song").map(|e| e.id).collect()
 }
 
 /// 曲のカードに載せるジャケ。https の URL だけ通す (書く面の img に入る)。
@@ -729,6 +762,48 @@ pub struct NoteSetlistSong {
     /// Apple Music の曲 id (試聴に使う)。無ければ None。
     #[serde(default)]
     pub apple_music_id: Option<String>,
+}
+
+/// 曲の差し込みを曲のカードで見せる中身。Web の書く画面とは JSON (camelCase) でやりとりする。
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct NoteSong {
+    pub song_id: String,
+    pub title: String,
+    /// 歌った人の 1 行 ([`note_song_sub`] で作る。読む側の曲の札の `singer` と同じ)。無ければ空。
+    #[serde(default)]
+    pub sub: String,
+    #[serde(default)]
+    pub artwork_url: Option<String>,
+    #[serde(default)]
+    pub apple_music_id: Option<String>,
+}
+
+/// 曲のカードの歌った人の 1 行。読む側の曲の札 (web_export の `cards.rs` の `singer`) と同じく、
+/// 表示用の名義 → ユニット名の順。どちらも無ければ空。
+pub fn note_song_sub(singer_label: Option<&str>, unit_name: Option<&str>) -> String {
+    [singer_label, unit_name]
+        .into_iter()
+        .flatten()
+        .map(str::trim)
+        .find(|s| !s.is_empty())
+        .unwrap_or_default()
+        .to_string()
+}
+
+/// 曲の差し込みを曲のカードの形にする (見つからない曲は飛ばす)。
+pub fn note_songs(snap: &crate::domain::snapshot::Snapshot, song_ids: &[String]) -> Vec<NoteSong> {
+    song_ids
+        .iter()
+        .filter_map(|id| snap.song(id))
+        .map(|song| NoteSong {
+            song_id: song.id.clone(),
+            title: song.title.clone(),
+            sub: note_song_sub(song.singer_label.as_deref(), song.unit_name.as_deref()),
+            artwork_url: song.artwork_url.clone(),
+            apple_music_id: song.apple_music_id.clone(),
+        })
+        .collect()
 }
 
 /// 選ぶ画面の 1 まとまり (セクションの見出し + 曲)。
@@ -1112,7 +1187,7 @@ mod tests {
     #[test]
     fn large_headings_and_aligns_round_trip_through_the_editor() {
         let md = "# LOVE-Party\n\n## MC\n\n::: center\n# 真ん中\n\n「ありがとう」\n:::\n\n::: right\n— 挨拶より\n:::\n";
-        let json = note_editor_json(md, &[], &[]);
+        let json = note_editor_json(md, &[], &[], &[]);
         assert!(json.contains(r#"{"t":"h","text":"LOVE-Party","big":true}"#), "{json}");
         assert!(json.contains(r#"{"t":"h","text":"真ん中","big":true,"align":"center"}"#), "{json}");
         assert!(json.contains(r#""align":"right""#), "{json}");
@@ -1138,7 +1213,7 @@ mod tests {
         assert_eq!(md, "::setlist[sh1]{from=12 to=12}\n\n感想\n\n::setlist[sh1]{from=14 to=14}\n");
         assert_eq!(note_setlist_song_shows(&md), vec!["sh1"]);
         // 読み込むと曲のカードに戻る。範囲のあるセトリは札のまま。
-        let back = note_editor_json(&(md + "\n::setlist[sh1]{from=1 to=3}\n"), &[], &songs);
+        let back = note_editor_json(&(md + "\n::setlist[sh1]{from=1 to=3}\n"), &[], &songs, &[]);
         assert!(back.contains(r#""song":{"no":12,"title":"Palette","sub":"人12"}"#), "{back}");
         assert_eq!(back.matches(r#""song""#).count(), 2);
     }
@@ -1157,6 +1232,46 @@ mod tests {
         assert_eq!(blocks[0]["song"]["am"], "1234567890");
         assert!(blocks[1]["song"].get("art").is_none());
         assert!(blocks[1]["song"].get("am").is_none());
+    }
+
+    #[test]
+    fn single_song_embed_shows_as_song_card_without_number() {
+        let card = NoteSong {
+            song_id: "s1".into(),
+            title: "THE IDOLM@STER".into(),
+            sub: "765PRO ALLSTARS".into(),
+            artwork_url: Some("https://is1.mzstatic.com/a.jpg".into()),
+            apple_music_id: Some("1234567890".into()),
+        };
+        let j = note_song_block_json(&card);
+        let block: serde_json::Value = serde_json::from_str(&j).unwrap();
+        assert_eq!(block["kind"], "song");
+        assert_eq!(block["id"], "s1");
+        assert!(block["song"].get("no").is_none(), "{j}");
+        assert_eq!(block["song"]["title"], "THE IDOLM@STER");
+        assert_eq!(block["song"]["sub"], "765PRO ALLSTARS");
+        assert_eq!(block["song"]["art"], "https://is1.mzstatic.com/a.jpg");
+        assert_eq!(block["song"]["am"], "1234567890");
+        // 書く画面に入れて戻すと曲の差し込みだけ (カードの中身は持たない)。読み込むと曲のカードに戻る。
+        let md = note_markdown_from_editor_json(&format!(r#"{{"blocks":[{j}]}}"#));
+        assert_eq!(md, "::song[s1]\n");
+        assert_eq!(note_embedded_song_ids(&(md.clone() + "\n::song[s1]\n\n::idol[i1]\n")), vec!["s1"]);
+        let back = note_editor_json(&md, &[], &[], &[card]);
+        assert!(back.contains(r#""song":{"title":"THE IDOLM@STER","sub":"765PRO ALLSTARS""#), "{back}");
+        // 中身の引けない曲は札のまま。
+        assert!(!note_editor_json(&md, &[], &[], &[]).contains(r#""song":{"#));
+    }
+
+    #[test]
+    fn song_sub_matches_reading_card_singer() {
+        assert_eq!(note_song_sub(Some("765PRO ALLSTARS"), Some("ユニット")), "765PRO ALLSTARS");
+        assert_eq!(note_song_sub(Some("  "), Some("ユニット")), "ユニット");
+        assert_eq!(note_song_sub(None, None), "");
+        let snap = crate::test_support::bundle_snapshot();
+        let id = snap.songs[0].id.clone();
+        let got = note_songs(&snap, &[id.clone(), "no_such_song".into()]);
+        assert_eq!(got.len(), 1);
+        assert_eq!(got[0].song_id, id);
     }
 
     #[test]
@@ -1354,7 +1469,7 @@ mod tests {
     #[test]
     fn editor_round_trip_keeps_note_syntax() {
         let md = "## MC\n\nとても**よかった**し[自分REST@RT](song:s1)も\n2 行目\n\n- 項目\n\n> 引用の文\n> 続き\n\n---\n\n::setlist[show_1]{from=19 to=21}\n\n::web[https://i.imgur.com/a.png]\n";
-        let json = note_editor_json(md, &[name("setlist", "show_1", "〇〇 DAY1")], &[]);
+        let json = note_editor_json(md, &[name("setlist", "show_1", "〇〇 DAY1")], &[], &[]);
         assert!(json.contains(r#""caption":"セトリ · 〇〇 DAY1 · 19〜21 曲目""#), "{json}");
         assert!(json.contains(r#""image":true"#));
         assert_eq!(note_markdown_from_editor_json(&json), md);

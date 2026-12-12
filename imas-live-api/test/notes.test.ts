@@ -343,6 +343,19 @@ describe("ノートの絵と楽曲の札", () => {
     const list = await callJson("GET", fresh("/notes?with=show"));
     expect(list.body.notes[0].cover.tiles).toHaveLength(2);
   });
+
+  it("書く画面の曲の差し込みは曲の札からカードの中身を返す (見つからない曲は飛ばす)", async () => {
+    const master = env.MASTER_DB!;
+    await master.prepare("CREATE TABLE IF NOT EXISTS docs (kind TEXT NOT NULL, id TEXT NOT NULL, body TEXT NOT NULL, PRIMARY KEY (kind, id))").run();
+    const song = { kind: "song", id: "s98", title: "THE IDOLM@STER", artworkUrl: "https://is1-ssl.mzstatic.com/b.jpg", singer: "765PRO ALLSTARS", appleMusicId: "1451234568", path: "/songs/s98/" };
+    await master.prepare("INSERT OR REPLACE INTO docs (kind, id, body) VALUES ('card', ?, ?)").bind("song:s98", JSON.stringify(song)).run();
+    const res = await callJson("GET", fresh("/notes/song-cards?ids=s98,nope,s98"));
+    expect(res.status).toBe(200);
+    expect(res.body.songs).toEqual([
+      { songId: "s98", title: "THE IDOLM@STER", sub: "765PRO ALLSTARS", artworkUrl: "https://is1-ssl.mzstatic.com/b.jpg", appleMusicId: "1451234568" },
+    ]);
+    expect((await callJson("GET", fresh("/notes/song-cards"))).body.songs).toEqual([]);
+  });
 });
 
 describe("歌詞の引用 (歌詞ウィジェット)", () => {

@@ -307,7 +307,7 @@ struct NoteWritingSheet: View {
         switch p {
         case .song:
             SongSearchPickerView(title: "曲を差し込む") { songs in
-                for s in songs { insert(kind: "song", id: s.id, name: s.title) }
+                Task { await insertSongs(songs.map(\.id)) }
             }
             .environment(AppDatabase.shared)
         case .idol:
@@ -346,6 +346,17 @@ struct NoteWritingSheet: View {
                 scheduleDraft()
             }
         }
+    }
+
+    /// 曲は曲のカード (ジャケ・歌った人・試聴) で差し込む。セトリの 1 曲と同じ見た目。
+    private func insertSongs(_ ids: [String]) async {
+        for card in await Self.songCards(ids) { editor.insertEmbed(json: noteSongBlockJson(song: card)) }
+    }
+
+    /// 曲のカードの中身 (選んだ順。見つからない曲は飛ばす)。
+    static func songCards(_ ids: [String]) async -> [NoteSong] {
+        guard !ids.isEmpty, let store = try? await AppContainer.shared.coreSnapshot.loadedStore() else { return [] }
+        return (try? store.noteSongs(songIds: ids)) ?? []
     }
 
     private func insert(kind: String, id: String, name: String) {
@@ -396,7 +407,8 @@ struct NoteWritingSheet: View {
         for showId in noteSetlistSongShows(markdown: request.markdown) {
             songs += await NoteSetlistSongPicker.songs(showId: showId)
         }
-        editor.load(title: request.title, json: noteEditorJson(markdown: request.markdown, names: names, songs: songs))
+        let cards = await Self.songCards(noteEmbeddedSongIds(markdown: request.markdown))
+        editor.load(title: request.title, json: noteEditorJson(markdown: request.markdown, names: names, songs: songs, cards: cards))
         lastSaved = payload
         refreshMeta()
         if request.title.isEmpty { editor.focusTitle() }

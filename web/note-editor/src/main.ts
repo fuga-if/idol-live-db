@@ -74,7 +74,7 @@ meta.addEventListener("click", () => {
 class EmbedView implements NodeView {
   dom: HTMLElement;
   constructor(node: PMNode, view: EditorView, getPos: () => number | undefined) {
-    const a = node.attrs as { kind: string; id: string; from: number | null; caption: string; image: boolean; hint: string; lines: string[] | null; song: { no: number; title: string; sub: string; art?: string; am?: string } | null };
+    const a = node.attrs as { kind: string; id: string; from: number | null; caption: string; image: boolean; hint: string; lines: string[] | null; song: { no?: number; title: string; sub: string; art?: string; am?: string } | null };
     const div = document.createElement("div");
     div.className = "embed";
     div.contentEditable = "false";
@@ -92,11 +92,14 @@ class EmbedView implements NodeView {
     });
     div.appendChild(remove);
     if (a.song) {
-      // セトリの 1 曲は曲のカード (曲順・ジャケ・曲名・歌った人・試聴)。読む側の 1 曲の行と同じ中身。
+      // 曲とセトリの 1 曲は曲のカード (曲順・ジャケ・曲名・歌った人・試聴)。読む側の 1 曲の行と同じ中身。
+      // 曲順はセトリの 1 曲だけ (曲の差し込みには無いので、その列を詰める)。
       div.classList.add("song");
+      const numbered = typeof a.song.no === "number";
+      if (!numbered) div.classList.add("solo");
       const no = document.createElement("span");
       no.className = "no";
-      no.textContent = "M" + a.song.no;
+      if (numbered) no.textContent = "M" + a.song.no;
       const art = document.createElement("span");
       art.className = "art";
       if (a.song.art && a.song.art.startsWith("https://")) {
@@ -119,7 +122,8 @@ class EmbedView implements NodeView {
         sub.textContent = a.song.sub;
         main.appendChild(sub);
       }
-      div.prepend(no, art);
+      if (numbered) div.prepend(no, art);
+      else div.prepend(art);
       div.insertBefore(main, remove);
       if (a.song.am && /^\d{1,20}$/.test(a.song.am)) div.insertBefore(previewButton(div, a.song.am), remove);
     } else {
@@ -218,7 +222,9 @@ function decorations(state: EditorState): DecorationSet {
   const kids: { node: PMNode; pos: number }[] = [];
   state.doc.forEach((node, pos) => kids.push({ node, pos }));
   const open = (i: number) => isEmptyPara(kids[i]?.node) && i !== curIndex;
-  const sameShow = (a?: PMNode, b?: PMNode) => isSongEmbed(a) && isSongEmbed(b) && a!.attrs.id === b!.attrs.id;
+  // つなぐのはセトリの曲どうしだけ (曲の差し込みは 1 枚ずつのカード)。
+  const sameShow = (a?: PMNode, b?: PMNode) =>
+    isSongEmbed(a) && isSongEmbed(b) && a!.attrs.kind === "setlist" && b!.attrs.kind === "setlist" && a!.attrs.id === b!.attrs.id;
   const shown = kids.map((k, i) => ({ ...k, i })).filter((k) => !open(k.i));
   const classes = new Map<number, string[]>();
   const add = (i: number, c: string) => classes.set(i, [...(classes.get(i) ?? []), c]);

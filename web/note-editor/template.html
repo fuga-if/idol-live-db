@@ -23,8 +23,8 @@
   ここ → アプリ:  {type:'ready'} / {type:'change', json} / {type:'title', text}
                   {type:'state', block, align, inLink, bold, focused} / {type:'link', text} / {type:'meta'}
 
-  見出し・段落の寄せは data-align。セトリの 1 曲だけの差し込みは曲のカード (.embed.song) で見せ、
-  間に文字の無いカードどうしは 1 つの表のようにつなぐ (間の空の段落は畳み、カードを押すと開く)。
+  見出し・段落の寄せは data-align。曲の差し込みとセトリの 1 曲だけの差し込みは曲のカード (.embed.song) で見せ、
+  間に文字の無い同じ公演のセトリのカードどうしは 1 つの表のようにつなぐ (間の空の段落は畳み、カードを押すと開く)。
   右クリック (パソコン) で書式のメニュー。アプリは OS の選択メニューから同じ命令を呼ぶ。
 -->
 <html lang="ja">
@@ -109,6 +109,12 @@
   #doc .embed.song .art { grid-row: 1; grid-column: 2; }
   #doc .embed.song .m { grid-row: 1; grid-column: 3; }
   #doc .embed.song .play { grid-row: 1; grid-column: 4; }
+  /* 曲の差し込み (曲順の列が無い) */
+  #doc .embed.song.solo { grid-template-columns: 44px minmax(0, 1fr) auto auto; }
+  #doc .embed.song.solo .art { grid-column: 1; }
+  #doc .embed.song.solo .m { grid-column: 2; }
+  #doc .embed.song.solo .play { grid-column: 3; }
+  #doc .embed.song.solo .remove { grid-column: 4; }
   #doc .embed.song .art { width: 44px; height: 44px; border-radius: 4px; overflow: hidden; background: var(--sep); }
   #doc .embed.song .art img { display: block; width: 100%; height: 100%; max-height: none; margin: 0; border-radius: 0; object-fit: cover; }
   #doc .embed.song .m { min-width: 0; }

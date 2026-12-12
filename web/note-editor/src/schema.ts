@@ -16,7 +16,7 @@
 import { Schema, type Node as PMNode, type Mark } from "prosemirror-model";
 
 export type Run = { text: string; b?: boolean; kind?: string; id?: string };
-export type SongCard = { no: number; title: string; sub: string; art?: string; am?: string };
+export type SongCard = { no?: number; title: string; sub: string; art?: string; am?: string };
 export type EmbedBlock = {
   t: "embed";
   kind: string;

@@ -11,6 +11,7 @@
 //   GET    /notes?sort=latest|popular&kind=&before=&limit=   一覧 (公開キャッシュ。&with=show で公演の札も)
 //   GET    /notes/refs/:kind/:id                             その曲・公演などが出てくるブログ
 //   GET    /notes/setlist-songs/:showId                      書く画面でセトリの曲を選ぶための公演のセトリ (公開キャッシュ)
+//   GET    /notes/song-cards?ids=a,b                         書く画面で曲の差し込みを曲のカードで見せる中身 (公開キャッシュ)
 //   GET    /notes/:id                                        1 本 (公開キャッシュ)
 //   GET    /notes/:id/rendered                               Web の記事ページ用の HTML (札で埋めたもの)
 //   GET    /notes/:id/me                                     自分のいいね・あとで読む・フォローの状態
@@ -377,6 +378,22 @@ export async function handleNotes(ctx: RouteContext): Promise<Response | null> {
       appleMusicId: r.appleMusicId ?? null,
     }));
     return json({ name, songs }, 200, PUBLIC_CACHE);
+  }
+
+  // 書く画面で曲の差し込みを曲のカード (ジャケ・歌った人・試聴) で見せる中身。曲の札 (docs の card) から返す。
+  // 形はコアの NoteSong (camelCase)。歌った人は読む側の曲の札と同じ singer。見つからない曲は飛ばす。
+  if (path === "/notes/song-cards" && method === "GET") {
+    const ids = [...new Set((url.searchParams.get("ids") ?? "").split(",").filter(Boolean))].slice(0, 50);
+    for (const id of ids) {
+      const invalid = validateOpaqueKey(id, "ids");
+      if (invalid) return error(invalid);
+    }
+    const cards = await loadCards(env.MASTER_DB, ids.map((id) => ({ kind: "song", id })));
+    const songs = ids.flatMap((id) => {
+      const card = cards.get(`song:${id}`);
+      return card ? [{ songId: id, title: card.title, sub: card.singer ?? "", artworkUrl: card.artworkUrl ?? null, appleMusicId: card.appleMusicId ?? null }] : [];
+    });
+    return json({ songs }, 200, PUBLIC_CACHE);
   }
 
   const refs = path.match(/^\/notes\/refs\/([a-z_]+)\/([^/]+)$/);

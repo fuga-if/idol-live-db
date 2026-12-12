@@ -133,7 +133,9 @@ class Writer {
     // 1 曲ずつのセトリの差し込みは曲のカードで見せる (その公演のセトリを引いておく)。
     const songShows = markdown ? (JSON.parse(this.wasm.note_setlist_song_shows_json(markdown)) as string[]) : [];
     const songs = (await Promise.all(songShows.map((id) => loadSetlistSongs(id)))).flatMap((r) => (r && r !== "login" ? r.songs : []));
-    this.json = this.wasm.note_editor_json(markdown, JSON.stringify(names), JSON.stringify(songs));
+    // 曲の差し込みも曲のカード (ジャケ・歌った人・試聴) で見せる。
+    const cards = markdown ? await loadSongCards(JSON.parse(this.wasm.note_embedded_song_ids_json(markdown)) as string[]) : [];
+    this.json = this.wasm.note_editor_json(markdown, JSON.stringify(names), JSON.stringify(songs), JSON.stringify(cards));
     const ed = this.editor();
     ed.load(this.json);
     ed.setTitle(this.title);
@@ -637,7 +639,14 @@ class Writer {
     if (purpose === "lyrics") return void this.openLyrics(h);
     this.closeDialog();
     if (purpose === "link") this.editor().insertLink(h.kind, h.id, text || h.name);
+    else if (h.kind === "song") void this.insertSong(h);
     else this.insertEmbed(this.wasm.note_embed_block_json(h.kind, h.id, h.name));
+  }
+
+  /** 曲を曲のカードで差し込む。中身が引けなければ札で。 */
+  private async insertSong(h: Pick): Promise<void> {
+    const card = (await loadSongCards([h.id]))[0];
+    this.insertEmbed(card ? this.wasm.note_song_block_json(JSON.stringify(card)) : this.wasm.note_embed_block_json(h.kind, h.id, h.name));
   }
 
   /** 歌詞の行を選ぶ (続いた行を 8 行まで)。本文には曲と行の番号だけが入る。 */
@@ -1243,6 +1252,21 @@ type SetlistSong = {
   artworkUrl?: string | null;
   appleMusicId?: string | null;
 };
+
+/** 曲の差し込みを曲のカードで見せる中身 (コアの NoteSong と同じ形)。 */
+type SongCard = { songId: string; title: string; sub: string; artworkUrl?: string | null; appleMusicId?: string | null };
+
+const songCardCache = new Map<string, SongCard>();
+
+/** 曲のカードの中身 (API の曲の札から)。引けない曲は飛ばす。 */
+async function loadSongCards(ids: string[]): Promise<SongCard[]> {
+  const missing = [...new Set(ids)].filter((id) => !songCardCache.has(id));
+  if (missing.length) {
+    const r = await api<{ songs: SongCard[] }>("GET", `/notes/song-cards?ids=${missing.map(encodeURIComponent).join(",")}`);
+    if (r.ok) for (const c of r.body.songs) songCardCache.set(c.songId, c);
+  }
+  return ids.flatMap((id) => songCardCache.get(id) ?? []);
+}
 
 const setlistCache = new Map<string, Promise<{ name: string; songs: SetlistSong[] } | "login" | null>>();
 

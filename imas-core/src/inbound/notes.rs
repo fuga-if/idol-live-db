@@ -1,6 +1,6 @@
 //! ノートを書く側の FFI 面。規則は domain::notes (読み方は imas-article、通信の契約は routes/notes.ts)。
 
-use crate::domain::notes::{self, NoteEmbedName, NoteEmbedRef, NoteKindOption, NoteImageTexts, NoteLyricRange, NoteLyricSourceLine, NoteModerationTexts, NoteReportReason, NoteSetlistPickSection, NoteSetlistSong, NoteShowCandidate, NoteShowSection};
+use crate::domain::notes::{self, NoteEmbedName, NoteEmbedRef, NoteKindOption, NoteImageTexts, NoteLyricRange, NoteLyricSourceLine, NoteModerationTexts, NoteReportReason, NoteSetlistPickSection, NoteSetlistSong, NoteShowCandidate, NoteSong, NoteShowSection};
 use super::snapshot_store::{SnapshotError, SnapshotStore};
 
 /// 書く種類 (選ぶ順)。
@@ -21,10 +21,23 @@ pub fn note_embeds(markdown: String) -> Vec<NoteEmbedRef> {
     notes::note_embeds(&markdown)
 }
 
-/// 本文を編集画面に渡す JSON。`songs` は 1 曲だけの差し込みを曲のカードで見せるためのセトリ。
+/// 本文を編集画面に渡す JSON。`songs` は 1 曲だけの差し込みを曲のカードで見せるためのセトリ、
+/// `cards` は曲の差し込みを曲のカードで見せる中身。
 #[uniffi::export]
-pub fn note_editor_json(markdown: String, names: Vec<NoteEmbedName>, songs: Vec<NoteSetlistSong>) -> String {
-    notes::note_editor_json(&markdown, &names, &songs)
+pub fn note_editor_json(markdown: String, names: Vec<NoteEmbedName>, songs: Vec<NoteSetlistSong>, cards: Vec<NoteSong>) -> String {
+    notes::note_editor_json(&markdown, &names, &songs, &cards)
+}
+
+/// 本文の曲の差し込みの曲 id (読み込む前に曲のカードの中身を引く)。
+#[uniffi::export]
+pub fn note_embedded_song_ids(markdown: String) -> Vec<String> {
+    notes::note_embedded_song_ids(&markdown)
+}
+
+/// 曲を 1 つ差し込むときに編集画面へ渡す JSON (曲のカード)。
+#[uniffi::export]
+pub fn note_song_block_json(song: NoteSong) -> String {
+    notes::note_song_block_json(&song)
 }
 
 /// 本文の 1 曲だけのセトリの差し込みの公演 (セトリを読んで曲のカードにする)。
@@ -39,6 +52,12 @@ impl SnapshotStore {
     pub fn note_setlist_songs(&self, show_id: String) -> Result<Vec<NoteSetlistSong>, SnapshotError> {
         let snap = self.current()?;
         Ok(notes::note_setlist_songs(&snap, &show_id))
+    }
+
+    /// 曲の差し込みを曲のカードの形で (見つからない曲は飛ばす)。
+    pub fn note_songs(&self, song_ids: Vec<String>) -> Result<Vec<NoteSong>, SnapshotError> {
+        let snap = self.current()?;
+        Ok(notes::note_songs(&snap, &song_ids))
     }
 }
 
