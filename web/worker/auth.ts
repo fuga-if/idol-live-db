@@ -50,6 +50,8 @@ const API_ALLOWED: { method: RegExp; path: RegExp }[] = [
   { method: /^(PUT|DELETE)$/, path: /^\/writers\/[a-z0-9]{1,20}\/follow$/ },
   { method: /^GET$/, path: /^\/songs\/[^/]{1,200}\/lyrics$/ },
   { method: /^GET$/, path: /^\/notes\/setlist-songs\/[^/]{1,200}$/ },
+  // 曲の差し込みのカード (ジャケ・歌った人・試聴)。ids は ?ids= で渡す。
+  { method: /^GET$/, path: /^\/notes\/song-cards$/ },
 ];
 /** 中継する本体の上限 (画像 5 MB + 余白)。 */
 const MAX_BODY = 6 * 1024 * 1024;
