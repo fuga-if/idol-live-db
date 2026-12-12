@@ -4,6 +4,7 @@ pub mod app_version_gate;
 pub mod attendance;
 pub mod backup_import_summary;
 pub mod backup_summary;
+pub mod mark_sync;
 pub mod brand_label;
 pub mod calendar_queries;
 pub mod ck_record_mapping;
