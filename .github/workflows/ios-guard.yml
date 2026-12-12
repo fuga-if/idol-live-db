@@ -50,7 +50,7 @@ jobs:
       # 「Target "ImasLiveDB" has a missing source directory」で落ちる。
       # --ios-only で Android 側 (NDK が要る) を飛ばす。
       - name: Install Rust iOS targets
-        run: rustup target add aarch64-apple-ios aarch64-apple-ios-sim x86_64-apple-ios
+        run: rustup target add aarch64-apple-ios aarch64-apple-ios-sim
 
       - name: Cache cargo
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
