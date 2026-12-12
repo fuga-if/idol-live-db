@@ -4,9 +4,11 @@
  * 呼び口 (window.editor) とメッセージは前の手書きの版と同じ形 (アプリ側は変えない):
  *   アプリ → ここ:  load(json) / setTitle / setMeta / setBlock('h1'|'h'|'p'|'ul'|'q') / setAlign(''|'center'|'right')
  *                   toggleBold / insertRule / insertEmbed(block) / insertEmbeds([block…]) / beginLink / insertLink / removeLink
+ *                   placeImage(file?) → id / fillImage(id, block) / cancelImage(id)  (画像を上げている間の仮の枠)
  *                   theme({...}) / focusTitle / focusBody / blur / setReadOnly(bool) / serialize()
  *   ここ → アプリ:  {type:'ready'} / {type:'change', json} / {type:'title', text}
  *                   {type:'state', block, align, inLink, bold, focused} / {type:'link', text} / {type:'meta'}
+ *                   {type:'image', id, file (Web) | data (アプリ。data URL)}  画像が貼られた・落とされた (枠は置いてある)
  *
  * 日本語の変換中の扱い・箇条書きの抜け方・取り消しは ProseMirror に任せる (手書きの contenteditable で
  * 文字が二重になる不具合が出たため載せ替えた)。曲のカードのつながりは装飾 (Decoration) で付け、DOM に直に触らない。
@@ -406,6 +408,163 @@ function insertEmbeds(list: EmbedBlock[] | string): void {
   insertBlocks(blocks.map((b) => embedNode(b)), true);
 }
 
+// ---------------------------------------------------------------- 画像を上げている間の仮置き
+//
+// 貼り付け・落とし込み・「画像」で選んだ写真は、上がるまでその場所に仮の枠 (装飾。本文には入らないので
+// 下書きにも残らない) を置き、書き続けられるようにする。上がったら枠の所に画像の差し込みを置く。
+// 貼り付けと落とし込みはここで枠を置いてから {type:'image', id, file | data} で上げるよう頼む
+// (Web の枠には File をそのまま、アプリには data URL で渡す)。上げるのはアプリ・Web の書く画面。
+
+type Pending = { id: string; preview: string | null };
+const pendingKey: Plugin<DecorationSet> = new Plugin<DecorationSet>({
+  state: {
+    init: () => DecorationSet.empty,
+    apply(tr, set) {
+      set = set.map(tr.mapping, tr.doc);
+      const a = tr.getMeta(pendingKey) as { add?: { pos: number } & Pending; remove?: string } | undefined;
+      if (a?.add) {
+        const { id, preview, pos } = a.add;
+        set = set.add(tr.doc, [Decoration.widget(pos, () => pendingDom(id, preview), { id, side: 0, ignoreSelection: true })]);
+      } else if (a?.remove) {
+        set = set.remove(set.find(undefined, undefined, (s) => s.id === a.remove));
+      }
+      return set;
+    },
+  },
+  props: {
+    decorations(state) {
+      return pendingKey.getState(state);
+    },
+  },
+});
+
+let pendingSerial = 0;
+const previews = new Map<string, string>();
+
+function pendingDom(id: string, preview: string | null): HTMLElement {
+  const box = document.createElement("div");
+  box.className = "embed pending";
+  box.contentEditable = "false";
+  box.setAttribute("role", "status");
+  const stop = document.createElement("button");
+  stop.type = "button";
+  stop.className = "remove";
+  stop.textContent = "やめる";
+  stop.addEventListener("mousedown", (e) => e.preventDefault());
+  stop.addEventListener("click", () => cancelImage(id));
+  box.appendChild(stop);
+  if (preview) {
+    const img = document.createElement("img");
+    img.src = preview;
+    img.alt = "";
+    box.appendChild(img);
+  }
+  const label = document.createElement("div");
+  label.className = "hint";
+  label.textContent = "画像を上げています…";
+  box.appendChild(label);
+  return box;
+}
+
+function findPending(id: string): number | null {
+  const found = pendingKey.getState(view.state)?.find(undefined, undefined, (s) => s.id === id) ?? [];
+  return found.length ? found[0]!.from : null;
+}
+
+/** 仮の枠を置く場所。カーソルが空の段落ならその前 (画像の下で書き続けられる)、ほかはその段の後ろ。 */
+function pendingPos(state: EditorState, near?: number): number {
+  if (near != null) {
+    const $p = state.doc.resolve(near);
+    if ($p.depth === 0) return near;
+    const n = $p.node(1);
+    return isEmptyPara(n) ? $p.before(1) : $p.after(1);
+  }
+  const b = topBlock(state);
+  if (!b) return state.doc.content.size;
+  return isEmptyPara(b.node) ? b.pos : b.pos + b.node.nodeSize;
+}
+
+/** 仮の枠を置いて、その印を返す (`file` を渡すと枠の中に薄く見せる)。読むだけのときは null。 */
+function placeImage(file?: Blob | null, near?: number): string | null {
+  if (reading) return null;
+  const id = `img${++pendingSerial}`;
+  let preview: string | null = null;
+  if (file) {
+    try {
+      preview = URL.createObjectURL(file);
+      previews.set(id, preview);
+    } catch {
+      preview = null;
+    }
+  }
+  const pos = pendingPos(view.state, near);
+  view.dispatch(view.state.tr.setMeta(pendingKey, { add: { id, preview, pos } }).setMeta("addToHistory", false));
+  return id;
+}
+
+function dropPending(id: string): void {
+  const url = previews.get(id);
+  if (url) URL.revokeObjectURL(url);
+  previews.delete(id);
+  view.dispatch(view.state.tr.setMeta(pendingKey, { remove: id }).setMeta("addToHistory", false));
+}
+
+/** 上がった画像を枠の所に置く。枠が無ければ (やめた・読み込み直した) 何もしない。 */
+function fillImage(id: string, block: EmbedBlock | string): boolean {
+  const pos = findPending(id);
+  if (pos == null) return false;
+  const b = (typeof block === "string" ? JSON.parse(block) : block) as EmbedBlock;
+  const url = previews.get(id);
+  if (url) URL.revokeObjectURL(url);
+  previews.delete(id);
+  let tr = view.state.tr.setMeta(pendingKey, { remove: id });
+  // 枠の前後の段がつながったなどで段の中に入っていたら、その段の後ろに置く。
+  const $p = tr.doc.resolve(pos);
+  const at = $p.depth === 0 ? pos : $p.after(1);
+  const node = embedNode(b);
+  tr = tr.insert(at, node);
+  const end = at + node.nodeSize;
+  const after = tr.doc.resolve(end).nodeAfter;
+  if (!after || !after.isTextblock) tr = tr.insert(end, nodes.paragraph.create());
+  view.dispatch(tr);
+  return true;
+}
+
+function cancelImage(id: string): void {
+  if (findPending(id) == null) return;
+  dropPending(id);
+}
+
+/** 貼り付け・落とし込みで来た画像のファイル。 */
+function imageFiles(data: DataTransfer | null): File[] {
+  if (!data) return [];
+  const out: File[] = [];
+  for (const f of Array.from(data.files ?? [])) if (f.type.startsWith("image/")) out.push(f);
+  if (!out.length) {
+    for (const it of Array.from(data.items ?? [])) {
+      if (it.kind !== "file" || !it.type.startsWith("image/")) continue;
+      const f = it.getAsFile();
+      if (f) out.push(f);
+    }
+  }
+  return out;
+}
+
+/** 枠を置いて、上げるよう頼む。 */
+function askUpload(files: File[], near?: number): void {
+  for (const file of files) {
+    const id = placeImage(file, near);
+    if (!id) return;
+    const w = window as unknown as { webkit?: { messageHandlers?: { editor?: unknown } }; AndroidEditor?: unknown };
+    if (w.webkit?.messageHandlers?.editor || w.AndroidEditor) {
+      const r = new FileReader();
+      r.onload = () => send({ type: "image", id, data: String(r.result ?? "") });
+      r.onerror = () => cancelImage(id);
+      r.readAsDataURL(file);
+    } else send({ type: "image", id, file });
+  }
+}
+
 // ---------------------------------------------------------------- リンク
 
 function restoreLinkRange(): void {
@@ -580,7 +739,8 @@ const keys = keymap({
 
 function blankAttrs(state: EditorState): Record<string, string> {
   const d = state.doc;
-  const blank = d.childCount === 1 && isEmptyPara(d.firstChild);
+  // 画像を上げている間の枠があれば、空の案内は出さない (枠と重なる)。
+  const blank = d.childCount === 1 && isEmptyPara(d.firstChild) && !pendingKey.getState(state)?.find().length;
   return { class: blank ? "blank" : "", "data-placeholder": "ここから書きはじめる", spellcheck: "false", autocapitalize: "off" };
 }
 
@@ -593,6 +753,13 @@ const ui = new Plugin({
     },
     // 貼り付けは文字だけ (他のサイトの書式やリンクを持ち込まない)。空行で段落を分ける。
     handlePaste(v, e) {
+      // 画像 (スクリーンショット・コピーした写真) は、その場に枠を置いて上げる。
+      const files = imageFiles(e.clipboardData);
+      if (files.length) {
+        e.preventDefault();
+        if (!reading) askUpload(files);
+        return true;
+      }
       const text = e.clipboardData?.getData("text/plain");
       if (text == null) return false;
       e.preventDefault();
@@ -618,8 +785,16 @@ const ui = new Plugin({
       v.dispatch(v.state.tr.replaceSelection(new Slice(Fragment.from(blocks), 1, 1)).scrollIntoView());
       return true;
     },
-    // 外から落とし込まない (画像は差し込みの「画像」から)。
-    handleDrop: () => true,
+    // 外から落とし込めるのは画像のファイルだけ (落とした所に枠を置いて上げる)。ほかは受けない。
+    handleDrop(v, e) {
+      const files = imageFiles(e.dataTransfer);
+      if (files.length && !reading) {
+        e.preventDefault();
+        const at = v.posAtCoords({ left: e.clientX, top: e.clientY });
+        askUpload(files, at?.pos);
+      }
+      return true;
+    },
     // 曲のカードを押したら、その下の段落で書けるようにする (無ければ作る)。
     handleClickOn(v, _pos, node, nodePos, e) {
       if (reading || node.type !== nodes.embed) return false;
@@ -651,7 +826,7 @@ const ui = new Plugin({
 });
 
 function makeState(doc: PMNode): EditorState {
-  return EditorState.create({ doc, plugins: [rules, keys, keymap(baseKeymap), history(), ui] });
+  return EditorState.create({ doc, plugins: [rules, keys, keymap(baseKeymap), history(), ui, pendingKey] });
 }
 
 view = new EditorView(
@@ -749,6 +924,10 @@ window.addEventListener("scroll", () => ctx.classList.remove("open"), { passive:
   insertRule,
   insertEmbed,
   insertEmbeds,
+  // 画像を上げている間の仮の枠 (「画像」で選んだ写真。貼り付け・落とし込みはここで置く)。
+  placeImage: (file?: Blob | null) => placeImage(file),
+  fillImage,
+  cancelImage,
   beginLink,
   insertLink,
   removeLink,

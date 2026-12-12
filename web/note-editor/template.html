@@ -20,8 +20,10 @@
                   editor.insertEmbed(block) / editor.insertEmbeds([block…]) / editor.beginLink() / editor.insertLink(kind, id, text) / editor.removeLink()
                   editor.theme({...}) / editor.focusTitle() / editor.focusBody() / editor.blur()
                   editor.setReadOnly(bool)  (公開前のプレビュー: 書けなくして、外す・空の案内を隠す)
+                  editor.placeImage(file?) → id / editor.fillImage(id, block) / editor.cancelImage(id)  (画像を上げている間の仮の枠)
   ここ → アプリ:  {type:'ready'} / {type:'change', json} / {type:'title', text}
                   {type:'state', block, align, inLink, bold, focused} / {type:'link', text} / {type:'meta'}
+                  {type:'image', id, file | data}  (画像が貼られた・落とされた。枠は置いてあるので上げて fillImage / cancelImage)
 
   見出し・段落の寄せは data-align。曲の差し込みとセトリの 1 曲だけの差し込みは曲のカード (.embed.song) で見せ、
   間に文字の無い同じ公演のセトリのカードどうしは 1 つの表のようにつなぐ (間の空の段落は畳み、カードを押すと開く)。
@@ -31,7 +33,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src https:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src https: blob:">
 <style>
   :root { --bg: #FBF9F4; --ink: #2A272E; --ink2: #6A6470; --ink3: #A8A29E; --sep: #E8E2D6; }
   html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); }
@@ -88,6 +90,10 @@
     font-size: 14px; line-height: 1.8; color: var(--ink2); letter-spacing: 0.03em;
     border-left: 2px solid var(--ink3); user-select: none; -webkit-user-select: none;
   }
+  /* 画像を上げている間の仮の枠 (上がると画像の差し込みに替わる)。見せる絵は手元の写真を薄く。 */
+  #doc .embed.pending img { opacity: 0.45; max-height: 30vh; }
+  #doc .embed.pending .hint { font-size: 12px; color: var(--ink2); }
+  body.reading #doc .embed.pending .remove { display: none; }
   #doc .embed img { display: block; max-width: 100%; max-height: 60vh; margin: 4px 0 6px; border-radius: 4px; }
   #doc .embed .lyric { font-size: 16px; line-height: 1.9; color: var(--ink); letter-spacing: 0.04em; }
   #doc .embed .lyric:last-of-type { margin-bottom: 4px; }

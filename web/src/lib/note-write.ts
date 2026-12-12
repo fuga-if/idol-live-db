@@ -57,6 +57,8 @@ class Writer {
   private publishing = false;
   /** 公開前のプレビュー中 (書く面を読むだけにして見せている)。✓ をもう一度押すと公開する。 */
   private previewing = false;
+  /** 上げている途中の画像の数 (書く面に仮の枠がある)。上がるまで公開させない。 */
+  private uploading = 0;
   private state = { block: "p", align: "", inLink: false, bold: false, focused: "", canUndo: false, canRedo: false };
 
   async start(): Promise<void> {
@@ -174,6 +176,10 @@ class Writer {
       case "link":
         this.openSearch("link", String(msg.text ?? ""));
         break;
+      case "image":
+        // 貼り付け・落とし込み (書く面が枠を置いてある)。
+        if (msg.file instanceof Blob) void this.uploadInto(String(msg.id), msg.file);
+        break;
       case "meta":
         // 参戦レポは公演を選ぶ (種類は上の帯で替えられる)。
         if (this.kind === "report") void this.openShows();
@@ -286,11 +292,12 @@ class Writer {
       : this.saveState === "saved" ? "下書きに保存しました"
       : this.saveState === "failed" ? "下書きに保存できませんでした"
       : this.draftId ? "下書き" : this.noteId ? "書き直し" : "";
+    const uploading = this.uploading > 0 ? `${this.imageTexts().uploading}…` : "";
     this.status.textContent = this.previewing
       ? "プレビュー · まだ公開していません"
-      : [state, count > 0 ? `${count.toLocaleString("ja-JP")} 字` : ""].filter(Boolean).join(" · ");
+      : [uploading || state, count > 0 ? `${count.toLocaleString("ja-JP")} 字` : ""].filter(Boolean).join(" · ");
     this.status.dataset.state = this.previewing ? "preview" : this.saveState;
-    this.publishBtn.disabled = this.publishing || !this.title.trim() || !this.markdown();
+    this.publishBtn.disabled = this.publishing || this.uploading > 0 || !this.title.trim() || !this.markdown();
   }
 
   // ---------------------------------------------------------------- 下書き
@@ -350,6 +357,7 @@ class Writer {
 
   /** ✓ (と ⌘Enter)。書いている間はプレビューへ、プレビュー中なら公開する。 */
   private next(): void {
+    if (this.uploading > 0) return; // 上がるまで待つ (帯に「画像を上げています」)
     if (this.previewing) void this.publish();
     else this.startPreview();
   }
@@ -456,9 +464,12 @@ class Writer {
     });
     $<HTMLInputElement>("[data-nw-file]").addEventListener("change", (e) => {
       const input = e.target as HTMLInputElement;
-      const file = input.files?.[0];
+      const files = Array.from(input.files ?? []);
       input.value = "";
-      if (file) void this.upload(file);
+      for (const file of files) {
+        const id = this.editor().placeImage(file);
+        if (id) void this.uploadInto(id, file);
+      }
     });
     // ⌘B は編集面の中で押されるので、ここでは何もしない (contenteditable の既定)。
     this.refreshTools();
@@ -487,25 +498,39 @@ class Writer {
 
   // ---------------------------------------------------------------- 画像
 
-  private async upload(file: File): Promise<void> {
-    const texts = JSON.parse(this.wasm.note_image_texts_json()) as { uploading: string; failedTitle: string };
-    let blob: Blob;
+  private imageTexts(): { uploading: string; failedTitle: string } {
+    return JSON.parse(this.wasm.note_image_texts_json()) as { uploading: string; failedTitle: string };
+  }
+
+  /**
+   * 書く面に置いた仮の枠 `id` の画像を縮めて上げ、上がったら枠の所に差し込む。
+   * 断られたら枠を外して理由を出す (ログインが切れていても書きかけを捨てないよう、ページは移らない)。
+   */
+  private async uploadInto(id: string, file: Blob): Promise<void> {
+    this.uploading++;
+    this.refresh();
     try {
-      blob = await shrink(file, this.wasm);
-    } catch {
-      toast(`${texts.failedTitle}。この画像は読めません。`, "error");
-      return;
+      const texts = this.imageTexts();
+      let blob: Blob;
+      try {
+        blob = await shrink(file, this.wasm);
+      } catch {
+        this.editor().cancelImage(id);
+        toast(`${texts.failedTitle}。この画像は読めません。`, "error");
+        return;
+      }
+      const r = await sendImage(blob);
+      if (r.status === 201 || r.status === 200) {
+        const url = (JSON.parse(r.text) as { url: string }).url;
+        this.editor().fillImage(id, this.wasm.note_embed_block_json("web", url, url));
+        return;
+      }
+      this.editor().cancelImage(id);
+      toast(this.wasm.note_image_rejection_message(r.status, r.text), "error");
+    } finally {
+      this.uploading--;
+      this.refresh();
     }
-    const t = toast(texts.uploading, "info", 0);
-    const r = await sendImage(blob);
-    t.hidden = true;
-    if (r.status === 201 || r.status === 200) {
-      const url = (JSON.parse(r.text) as { url: string }).url;
-      this.insertEmbed(this.wasm.note_embed_block_json("web", url, url));
-      return;
-    }
-    if (r.status === 401) return goLogin();
-    toast(this.wasm.note_image_rejection_message(r.status, r.text), "error");
   }
 
   // ---------------------------------------------------------------- 小窓
@@ -1111,6 +1136,10 @@ type EditorApi = {
   redo(): void;
   insertRule(): void;
   insertEmbed(block: string): void;
+  /** 画像を上げている間の仮の枠を置く (読むだけのときは null)。 */
+  placeImage(file?: Blob | null): string | null;
+  fillImage(id: string, block: string): boolean;
+  cancelImage(id: string): void;
   beginLink(): void;
   insertLink(kind: string, id: string, text: string): void;
   removeLink(): void;
@@ -1157,7 +1186,7 @@ function goLogin(): void {
 // ---------------------------------------------------------------- 画像を縮める
 
 /** 長辺を決まった大きさまで縮めて JPEG にする (写真の付帯情報もここで落ちる)。大きさと品質は core の値。 */
-async function shrink(file: File, wasm: Wasm): Promise<Blob> {
+async function shrink(file: Blob, wasm: Wasm): Promise<Blob> {
   const max = wasm.note_image_max_edge();
   const quality = wasm.note_image_jpeg_quality();
   const bitmap = await createImageBitmap(file);
