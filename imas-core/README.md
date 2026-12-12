@@ -17,7 +17,7 @@ ImasLiveDB の共有ドメインコア。iOS (Swift) / Android (Kotlin) から U
 ./imas-core/build.sh
 ```
 
-前提: rustup (`aarch64-apple-ios{,-sim}` `x86_64-apple-ios` `{aarch64,x86_64}-linux-android`), cargo-ndk, Android NDK, Xcode。
+前提: rustup (`aarch64-apple-ios{,-sim}` `{aarch64,x86_64}-linux-android`), cargo-ndk, Android NDK, Xcode。
 Rust だけ触るなら `cargo test` で完結する (クロスビルド不要)。
 
 ## テストの分担

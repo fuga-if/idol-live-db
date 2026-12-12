@@ -28,6 +28,10 @@ packages:
 # 「app extension の CFBundleVersion は本体と一致していること」で弾かれる)。
 settings:
   base:
+    # シミュレータは arm64 だけ。imas-core の xcframework に x86_64 シミュレータの
+    # スライスを作らないので (imas-core/build.sh)、Release をシミュレータで作るとき
+    # (ONLY_ACTIVE_ARCH=NO) に x86_64 を探してリンクで落ちないようにする。
+    EXCLUDED_ARCHS[sdk=iphonesimulator*]: x86_64
     MARKETING_VERSION: "2.12.0"
     CURRENT_PROJECT_VERSION: "78"
 
