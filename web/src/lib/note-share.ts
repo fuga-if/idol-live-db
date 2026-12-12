@@ -9,7 +9,8 @@ export function wireNoteShare(): void {
       const title = btn.dataset.title ?? document.title;
       if (navigator.share) {
         try {
-          await navigator.share({ title, url });
+          // title だけだと X などは URL しか入れない。text に題を入れて「題 URL」で出す。
+          await navigator.share({ title, text: title, url });
         } catch {
           // 閉じただけ。
         }

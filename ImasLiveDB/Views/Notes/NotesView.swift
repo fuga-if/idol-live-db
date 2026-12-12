@@ -188,7 +188,9 @@ struct NotesView: View {
                     .contextMenu {
                         if let url = URL(string: noteWebUrlFor(id: item.id)) {
                             Button { openURL(url) } label: { Label("ページを見る", systemImage: "safari") }
-                            ShareLink(item: url) { Label("共有する", systemImage: "square.and.arrow.up") }
+                            ShareLink(item: url, subject: Text(item.title), message: Text(item.title)) {
+                                Label("共有する", systemImage: "square.and.arrow.up")
+                            }
                         }
                         Button(role: .destructive) { withdrawing = item } label: {
                             Label(Self.moderation.deleteAction, systemImage: "trash")
