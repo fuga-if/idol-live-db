@@ -179,6 +179,9 @@ describe("Web のログイン", () => {
     expect(safeNext("/notes/auth/logout")).toBe("/notes/");
     expect(apiAllowed("POST", "/notes")).toBe(true);
     expect(apiAllowed("PUT", "/me/note-drafts/abc")).toBe(true);
+    // 自分の記録の同期 (アプリと同じ口)。読むのも POST 1 本。
+    expect(apiAllowed("POST", "/me/marks/sync")).toBe(true);
+    expect(apiAllowed("GET", "/me/marks/sync")).toBe(false);
     expect(apiAllowed("GET", "/notes/setlist-songs/show_1")).toBe(true);
     expect(apiAllowed("POST", "/notes/setlist-songs/show_1")).toBe(false);
     expect(apiAllowed("GET", "/notes/song-cards")).toBe(true);

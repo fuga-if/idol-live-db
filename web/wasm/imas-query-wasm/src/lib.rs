@@ -24,6 +24,7 @@ use imas_core::domain::lyric_display::{lyric_line_display, LyricDisplayCall};
 use imas_core::domain::lyric_sync::LyricPartBreak;
 use wasm_bindgen::prelude::*;
 
+pub mod marks;
 pub mod notes;
 
 /// 組み立て済みの Snapshot を握るハンドル。

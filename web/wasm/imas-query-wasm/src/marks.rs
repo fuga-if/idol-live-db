@@ -1,0 +1,38 @@
+//! 自分の記録 (参加・お気に入り・メモ・座席…) を Web で付け外しするための薄いラッパ。
+//!
+//! 規則はアプリと同じ `imas_core::domain::{attendance, vocabulary, mark_sync}`。ここは JSON の出し入れだけ。
+
+use imas_core::domain::{attendance, mark_sync, vocabulary};
+use serde::Serialize;
+use wasm_bindgen::prelude::*;
+
+#[derive(Serialize)]
+struct Option_ {
+    value: &'static str,
+    label: &'static str,
+}
+
+/// 参加の形態の選択肢 (`[{value,label}]`、語彙の順。アプリの「この公演への参加」と同じ 3 つ)。
+#[wasm_bindgen]
+pub fn mark_attendance_options_json() -> String {
+    let v: Vec<Option_> = vocabulary::ATTENDANCE_TYPES.iter().map(|t| Option_ { value: t.value, label: t.short_label }).collect();
+    serde_json::to_string(&v).unwrap_or_else(|_| "[]".into())
+}
+
+/// 参加の行の text_value → 付いている形態 (`["live", …]`)。NULL・空は現地。
+#[wasm_bindgen]
+pub fn mark_attendance_types_json(text_value: Option<String>) -> String {
+    serde_json::to_string(&attendance::attendance_types(text_value.as_deref())).unwrap_or_else(|_| "[]".into())
+}
+
+/// 1 つの形態を付ける / 外したあとの text_value。`undefined` なら参加ごと外す。
+#[wasm_bindgen]
+pub fn mark_attendance_set_type(current: Option<String>, attended: bool, attendance_type: &str, on: bool) -> Option<String> {
+    attendance::attendance_set_type(current.as_deref(), attended, attendance_type, on)
+}
+
+/// 送るときの時刻の形 (ミリ秒 3 桁の UTC)。
+#[wasm_bindgen]
+pub fn mark_sync_wire_time(updated_at: &str) -> String {
+    mark_sync::wire_time(updated_at)
+}
