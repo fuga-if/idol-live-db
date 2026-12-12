@@ -680,6 +680,8 @@ fn error_ja(reason: &str) -> &'static str {
         "showId is invalid" | "showIds is invalid" => "公演が読めません。選び直してください。",
         "too many shows" => "公演は 8 つまで選べます。",
         "you can keep 30 drafts" => "下書きは 30 本までです。使わない下書きを消してください。",
+        // 同じ下書きをアプリと Web で開いていて、もう一方が先に書き換えていた (書く画面は別の下書きに残してから出す)。
+        "draft was changed on another device" => "この下書きは別の端末で書き換えられていました。こちらで書いた分は新しい下書きに残しました。",
         _ => "公開できませんでした。もう一度試してください。",
     }
 }
@@ -1569,6 +1571,7 @@ mod tests {
     fn rejection_messages() {
         assert_eq!(note_rejection_message(400, r#"{"error":"heading is empty (line 3)"}"#), "空の見出しがあります。（3 行目あたり）");
         assert!(note_rejection_message(429, r#"{"error":"you can publish 5 notes a day"}"#).contains("1 日 5 本"));
+        assert!(note_rejection_message(409, r#"{"error":"draft was changed on another device","conflict":true}"#).contains("新しい下書きに残しました"));
         assert!(note_rejection_message(0, "").contains("通信"));
         assert_eq!(note_web_url_for("abc"), "https://idollivedb.fugaapp.site/notes/abc/");
     }

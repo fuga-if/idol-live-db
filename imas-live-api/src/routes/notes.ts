@@ -780,20 +780,28 @@ async function handleDrafts(ctx: RouteContext): Promise<Response | null> {
       if (!owns) return error("Forbidden", 403);
     }
     if (id) {
-      const res = await env.DB.prepare(
+      // baseUpdatedAt: 書く画面が開いた (最後に保存した) ときの updatedAt。アプリと Web で同じ下書きを開いていて、
+      // もう一方が先に書き換えていたら上書きせずに 409 (conflict) を返す。書く画面はそのとき別の下書きに残す。
+      // 送らない古いアプリはこれまでどおり上書きする。
+      const base = typeof input.baseUpdatedAt === "string" && input.baseUpdatedAt.length <= 32 ? input.baseUpdatedAt : null;
+      const row = await env.DB.prepare(
         `UPDATE note_drafts SET kind = ?, title = ?, body_md = ?, show_id = ?, show_ids = ?, note_id = ?, updated_at = datetime('now')
-          WHERE id = ? AND author_id = ?`
-      ).bind(input.kind, title, markdown, showId, showIdsJson, noteId, id, uid).run();
-      if (!res.meta.changes) return error("Draft not found", 404);
-      return json({ id });
+          WHERE id = ? AND author_id = ? ${base ? "AND updated_at = ?" : ""} RETURNING updated_at`
+      ).bind(input.kind, title, markdown, showId, showIdsJson, noteId, id, uid, ...(base ? [base] : [])).first<{ updated_at: string }>();
+      if (row) return json({ id, updatedAt: row.updated_at });
+      if (base) {
+        const exists = await env.DB.prepare("SELECT 1 FROM note_drafts WHERE id = ? AND author_id = ?").bind(id, uid).first();
+        if (exists) return json({ error: "draft was changed on another device", conflict: true }, 409);
+      }
+      return error("Draft not found", 404);
     }
     const count = await env.DB.prepare("SELECT COUNT(*) AS n FROM note_drafts WHERE author_id = ?").bind(uid).first<{ n: number }>();
     if ((count?.n ?? 0) >= MAX_DRAFTS) return error(`you can keep ${MAX_DRAFTS} drafts`, 409);
     const newDraft = newId();
-    await env.DB.prepare(
-      "INSERT INTO note_drafts (id, author_id, note_id, kind, title, body_md, show_id, show_ids) VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
-    ).bind(newDraft, uid, noteId, input.kind, title, markdown, showId, showIdsJson).run();
-    return json({ id: newDraft }, 201);
+    const created = await env.DB.prepare(
+      "INSERT INTO note_drafts (id, author_id, note_id, kind, title, body_md, show_id, show_ids) VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING updated_at"
+    ).bind(newDraft, uid, noteId, input.kind, title, markdown, showId, showIdsJson).first<{ updated_at: string }>();
+    return json({ id: newDraft, updatedAt: created?.updated_at ?? null }, 201);
   }
   return null;
 }

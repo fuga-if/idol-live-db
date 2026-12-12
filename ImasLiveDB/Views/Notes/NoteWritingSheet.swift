@@ -12,6 +12,8 @@ struct NoteEditorRequest: Identifiable {
     var noteId: String?
     /// 続きから書く下書き。
     var draftId: String?
+    /// その下書きを最後に保存した時刻 (Web など別の端末が先に書き換えていたら気づくため)。
+    var draftUpdatedAt: String?
     let id = UUID()
 }
 
@@ -34,6 +36,9 @@ struct NoteWritingSheet: View {
     @State private var showIds: [String] = []
     @State private var showLabel: String?
     @State private var draftId: String?
+    @State private var draftUpdatedAt: String?
+    /// 別の端末と書き換えがぶつかり、新しい下書きに分けたときの知らせ。
+    @State private var forkedNotice: String?
     @State private var saveState: SaveState = .idle
     @State private var draftTask: Task<Void, Never>?
     @State private var lastSaved: NoteService.Payload?
@@ -107,6 +112,11 @@ struct NoteWritingSheet: View {
                 Task { await upload(item) }
             }
             .imasErrorAlert("公開できませんでした", message: $errorMessage)
+            .alert("下書きを分けました", isPresented: Binding(get: { forkedNotice != nil }, set: { if !$0 { forkedNotice = nil } })) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(forkedNotice ?? "")
+            }
             .sheet(item: Binding(get: { linkText.map { LinkPick(text: $0) } }, set: { linkText = $0?.text })) { pick in
                 ArticleLinkPicker(text: pick.text) { kind, id, display in
                     editor.insertLink(kind: kind, id: id, text: display)
@@ -419,6 +429,7 @@ struct NoteWritingSheet: View {
         kind = request.kind
         showIds = request.showIds
         draftId = request.draftId
+        draftUpdatedAt = request.draftUpdatedAt
         if !request.showIds.isEmpty { showLabel = await Self.showsLabel(request.showIds) }
         let names = await Self.embedNames(request.markdown)
         var songs: [NoteSetlistSong] = []
@@ -496,7 +507,10 @@ struct NoteWritingSheet: View {
     private func saveDraft(_ p: NoteService.Payload) async {
         saveState = .saving
         do {
-            draftId = try await NoteService.saveDraft(p, draftId: draftId)
+            let saved = try await NoteService.saveDraft(p, draftId: draftId, baseUpdatedAt: draftUpdatedAt)
+            draftId = saved.id
+            draftUpdatedAt = saved.updatedAt
+            if let message = saved.forkedMessage { forkedNotice = message }
             lastSaved = p
             saveState = .saved
             onChange()

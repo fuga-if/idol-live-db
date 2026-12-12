@@ -163,6 +163,26 @@ describe("ノート", () => {
     expect((await callJson("GET", "/me/note-drafts", { headers: await bearer(A) })).body.drafts).toEqual([]);
   });
 
+  it("アプリと Web で同じ下書きを開いていたら、先に書き換えた方を上書きしない (409 conflict)", async () => {
+    const created = await callJson("POST", "/me/note-drafts", { headers: await bearer(A), body: { kind: "oshi", title: "推し", markdown: "1" } });
+    expect(created.body.updatedAt).toEqual(expect.any(String));
+    const id = created.body.id;
+    const base = created.body.updatedAt;
+    // もう一方の端末が先に保存した (updated_at を進める)。
+    await env.DB.prepare("UPDATE note_drafts SET body_md = '他の端末', updated_at = datetime('now', '+1 minute') WHERE id = ?").bind(id).run();
+    const stale = await callJson("PUT", `/me/note-drafts/${id}`, { headers: await bearer(A), body: { kind: "oshi", title: "推し", markdown: "古い画面", baseUpdatedAt: base } });
+    expect(stale.status).toBe(409);
+    expect(stale.body.conflict).toBe(true);
+    expect((await callJson("GET", `/me/note-drafts/${id}`, { headers: await bearer(A) })).body.draft.markdown).toBe("他の端末");
+    // 読み直した updatedAt なら通り、次の base が返る。
+    const now = (await callJson("GET", `/me/note-drafts/${id}`, { headers: await bearer(A) })).body.draft.updatedAt;
+    const ok = await callJson("PUT", `/me/note-drafts/${id}`, { headers: await bearer(A), body: { kind: "oshi", title: "推し", markdown: "新しい", baseUpdatedAt: now } });
+    expect(ok.status).toBe(200);
+    expect(ok.body.updatedAt).toEqual(expect.any(String));
+    // 他人の下書きは base があっても 404 (有るとは言わない)。
+    expect((await callJson("PUT", `/me/note-drafts/${id}`, { headers: await bearer(B), body: { kind: "oshi", markdown: "x", baseUpdatedAt: ok.body.updatedAt } })).status).toBe(404);
+  });
+
   it("参戦レポは同じライブの複数公演を付けられ、どの公演からも逆引きできる", async () => {
     const res = await publish(A, { ...REPORT, showId: undefined, showIds: ["show_ml_2026_d1", "show_ml_2026_d2", "show_ml_2026_d1"] });
     expect(res.status).toBe(201);

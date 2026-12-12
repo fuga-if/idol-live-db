@@ -26,6 +26,7 @@ struct NotesView: View {
     @State private var reporting: NoteService.Item?
     @State private var showsReported = false
     @Environment(\.openURL) private var openURL
+    @Environment(\.scenePhase) private var scenePhase
 
     /// `initialTab`: 0 = みんな、1 = 自分。
     init(initialTab: Int = 0) {
@@ -60,6 +61,10 @@ struct NotesView: View {
         .refreshable { await load() }
         .task { await load() }
         .onChange(of: tab) { _, _ in Task { await load() } }
+        // Web で書いた下書き・公開したブログを、アプリに戻ったときに拾う (書く画面を開いている間は読まない)。
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active, editing == nil { Task { await load() } }
+        }
         .sheet(isPresented: $showsStart) {
             NoteStartSheet { request in
                 showsStart = false
@@ -260,7 +265,8 @@ struct NotesView: View {
         do {
             let full = try await NoteService.draft(id: d.id)
             editing = NoteEditorRequest(kind: full.kind, title: full.title, markdown: full.markdown,
-                                        showIds: full.shows, noteId: full.noteId, draftId: full.id)
+                                        showIds: full.shows, noteId: full.noteId, draftId: full.id,
+                                        draftUpdatedAt: full.updatedAt)
         } catch let f as NoteService.Failure {
             errorMessage = f.message
         } catch {}

@@ -50,6 +50,8 @@ class Writer {
   private showIds: string[] = [];
   private noteId: string | null = null;
   private draftId: string | null = null;
+  /** この画面が最後に読んだ・保存した下書きの updatedAt。保存のときに送り、別の端末が先に書き換えていたら 409 で知る。 */
+  private draftUpdatedAt: string | null = null;
   private lastSaved = "";
   private saveTimer: number | undefined;
   private saving: Promise<void> | null = null;
@@ -97,10 +99,11 @@ class Writer {
     const note = q.get("note");
     let markdown = "";
     if (draft && /^[a-z0-9]{1,20}$/.test(draft)) {
-      const r = await api<{ draft: { id: string; noteId: string | null; kind: string; title: string; markdown: string; showId: string | null; showIds?: string[] } }>("GET", `/me/note-drafts/${draft}`);
+      const r = await api<{ draft: { id: string; noteId: string | null; kind: string; title: string; markdown: string; showId: string | null; showIds?: string[]; updatedAt?: string } }>("GET", `/me/note-drafts/${draft}`);
       if (r.ok) {
         const d = r.body.draft;
         this.draftId = d.id;
+        this.draftUpdatedAt = d.updatedAt ?? null;
         this.noteId = d.noteId;
         this.kind = d.kind;
         this.title = d.title;
@@ -319,10 +322,21 @@ class Writer {
       this.saveState = "saving";
       this.refresh();
       const body = { kind: p.kind, title: p.title, markdown: p.markdown, showIds: p.showIds, showId: p.showIds[0], noteId: p.noteId ?? undefined };
-      const r = await api<{ id: string }>(this.draftId ? "PUT" : "POST", this.draftId ? `/me/note-drafts/${this.draftId}` : "/me/note-drafts", body);
+      const put = (id: string) => api<{ id: string; updatedAt?: string }>("PUT", `/me/note-drafts/${id}`, { ...body, baseUpdatedAt: this.draftUpdatedAt ?? undefined });
+      const post = () => api<{ id: string; updatedAt?: string }>("POST", "/me/note-drafts", body);
+      let r = this.draftId ? await put(this.draftId) : await post();
+      // 同じ下書きを別の端末 (アプリ・別のタブ) が先に書き換えていた。向こうを消さないよう、こちらは新しい下書きに残す。
+      let forked: string | null = null;
+      if (r.status === 409 && /"conflict"\s*:\s*true/.test(r.text)) {
+        forked = r.text;
+        this.draftId = null;
+        r = await post();
+      }
       if (r.ok) {
         this.lastSaved = key;
         this.saveState = "saved";
+        this.draftUpdatedAt = r.body.updatedAt ?? null;
+        if (forked) toast(this.wasm.note_rejection_message(409, forked), "info", 8000);
         if (!this.draftId) {
           this.draftId = r.body.id;
           const u = new URL(location.href);
@@ -343,14 +357,15 @@ class Writer {
     }
   }
 
-  /** 閉じる。書きかけは下書きに残してから (捨てるかどうかは聞かない。下書きは一覧から消せる)。 */
+  /** 閉じる。書きかけは下書きに残してから (捨てるかどうかは聞かない。下書きは自分のブログ (/notes/me/) から消せる)。 */
   private async close(): Promise<void> {
     await this.saveNow();
     if (this.saveState === "failed" && !confirm("下書きに保存できませんでした。閉じると書いたものが消えます。閉じますか？")) return;
     this.lastSaved = this.key(this.payload());
     const back = document.referrer && new URL(document.referrer).origin === location.origin && !document.referrer.includes("/notes/write/");
     if (back && history.length > 1) history.back();
-    else location.href = this.noteId ? `/notes/${this.noteId}/` : "/notes/";
+    // 下書きに残ったら、続きを探す場所 (自分のブログ) へ。
+    else location.href = this.noteId ? `/notes/${this.noteId}/` : this.draftId ? "/notes/me/" : "/notes/";
   }
 
   // ---------------------------------------------------------------- プレビューと公開
