@@ -1391,3 +1391,33 @@ body[data-page="notes"] .site-footer__license-item {
   padding: 0 var(--sp5) var(--sp4);
   background: var(--ds-surface);
 }
+
+/* 自分のブログ (/notes/me/): 下書き → 公開したもの。カードにせず、細い線で区切った文字の行。 */
+.note-mine__section { margin-block-start: var(--sp6, 32px); }
+.note-mine__label {
+  display: flex; align-items: baseline; gap: 8px;
+  margin: 0 0 4px; font-family: var(--font-body); font-size: var(--fs-footnote); font-weight: 400;
+  letter-spacing: 0.12em; color: var(--ds-ink3);
+}
+.note-mine__list { list-style: none; margin: 0; padding: 0; border-block-start: 1px solid var(--ds-line); }
+.note-mine__row {
+  display: flex; align-items: center; gap: 12px;
+  border-block-end: 1px solid var(--ds-line);
+}
+.note-mine__main {
+  display: flex; flex-direction: column; gap: 4px; flex: 1; min-inline-size: 0;
+  padding-block: 14px; color: var(--ds-ink); text-decoration: none;
+}
+.note-mine__title { font-weight: 700; line-height: 1.5; overflow-wrap: anywhere; }
+.note-mine__preview {
+  font-size: var(--fs-footnote); color: var(--ds-ink2); line-height: 1.6;
+  overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+}
+.note-mine__action {
+  flex: none; min-block-size: 36px; padding: 0 12px;
+  display: inline-flex; align-items: center;
+  border: 1px solid var(--ds-line); border-radius: 6px; background: none;
+  color: var(--ds-ink2); font: inherit; font-size: 0.8125rem; letter-spacing: 0.04em; text-decoration: none; cursor: pointer;
+}
+.note-mine__action:hover { border-color: var(--ds-ink3); color: var(--ds-ink); }
+.note-mine__action:disabled { opacity: 0.5; cursor: default; }

@@ -8,7 +8,7 @@
 // 組んだ HTML はエッジに 60 秒置く (D1 を読むのは 1 URL につき 1 分に 1 回まで)。
 
 import { SESSION, SIGNED_IN, handleAuth, readCookie, safeNext, signedInCookie, type AuthEnv } from "./auth";
-import { listPage, listQuery, loginPage, notePage, welcomePage, writerPage, type NoteList, type Page, type RenderedNote, type Writer } from "./render";
+import { listPage, listQuery, loginPage, minePage, notePage, welcomePage, writerPage, type MyDraft, type MyNote, type NoteList, type Page, type RenderedNote, type Writer } from "./render";
 
 type Env = { ASSETS: Fetcher; API: Fetcher } & AuthEnv;
 
@@ -67,6 +67,7 @@ async function serve(request: Request, url: URL, env: Env, ctx: ExecutionContext
     if (route === "slash") return Response.redirect(`${url.origin}${url.pathname}/${url.search}`, 308);
     if (!route) return notFound(env, 404);
     if (route.kind === "write") return writePage(request, url, env);
+    if (route.kind === "me") return mePage(request, url, env);
     if (route.kind === "editor") return editorPage(env);
     if (route.kind === "login" || route.kind === "welcome") {
       const next = safeNext(url.searchParams.get("next"));
@@ -112,7 +113,7 @@ async function image(file: string, env: Env, dir: "note-images" | "avatars" = "n
   return new Response(res.body, { status: 200, headers });
 }
 
-type Route = { kind: "login" } | { kind: "welcome" } | { kind: "write" } | { kind: "editor" } | { kind: "list" } | { kind: "note"; id: string } | { kind: "writer"; publicId: string } | { kind: "handle"; handle: string };
+type Route = { kind: "login" } | { kind: "welcome" } | { kind: "write" } | { kind: "me" } | { kind: "editor" } | { kind: "list" } | { kind: "note"; id: string } | { kind: "writer"; publicId: string } | { kind: "handle"; handle: string };
 
 export function match(path: string): Route | "slash" | null {
   if (path === "/notes" ) return "slash";
@@ -120,17 +121,18 @@ export function match(path: string): Route | "slash" | null {
   if (path === "/notes/login/" || path === "/notes/login") return path.endsWith("/") ? { kind: "login" } : "slash";
   if (path === "/notes/welcome/" || path === "/notes/welcome") return path.endsWith("/") ? { kind: "welcome" } : "slash";
   if (path === "/notes/write/" || path === "/notes/write") return path.endsWith("/") ? { kind: "write" } : "slash";
+  if (path === "/notes/me/" || path === "/notes/me") return path.endsWith("/") ? { kind: "me" } : "slash";
   if (path === "/notes/write/editor/" || path === "/notes/write/editor") return path.endsWith("/") ? { kind: "editor" } : "slash";
   const h = path.match(/^\/notes\/@([a-z0-9_]{3,20})(\/?)$/);
   if (h) return h[2] ? { kind: "handle", handle: h[1]! } : "slash";
   const w = path.match(/^\/notes\/writers\/([a-z0-9]{1,20})(\/?)$/);
   if (w) return w[2] ? { kind: "writer", publicId: w[1]! } : "slash";
   const n = path.match(/^\/notes\/([a-z0-9]{1,20})(\/?)$/);
-  if (n && !["writers", "login", "welcome", "write", "img", "auth", "api"].includes(n[1]!)) return n[2] ? { kind: "note", id: n[1]! } : "slash";
+  if (n && !["writers", "login", "welcome", "write", "me", "img", "auth", "api"].includes(n[1]!)) return n[2] ? { kind: "note", id: n[1]! } : "slash";
   return null;
 }
 
-async function build(route: Exclude<Route, { kind: "login" } | { kind: "welcome" } | { kind: "write" } | { kind: "editor" }>, url: URL, env: Env): Promise<Response> {
+async function build(route: Exclude<Route, { kind: "login" } | { kind: "welcome" } | { kind: "write" } | { kind: "me" } | { kind: "editor" }>, url: URL, env: Env): Promise<Response> {
   let page: Page;
   try {
     if (route.kind === "list") {
@@ -316,6 +318,40 @@ async function writePage(request: Request, url: URL, env: Env): Promise<Response
     "Cache-Control": "no-store",
   });
   return new Response(base.body, { status: base.ok ? 200 : 503, headers });
+}
+
+/**
+ * 自分のノート (/notes/me/): 下書きと公開したもの。アプリで書いた下書きも同じアカウントならここに出る
+ * (下書きは API の note_drafts にあり、アプリと Web で同じ表を読む)。本人だけのものなのでエッジに置かない。
+ */
+async function mePage(request: Request, url: URL, env: Env): Promise<Response> {
+  const toLogin = (clear: boolean) => {
+    const headers = new Headers({ Location: `/notes/login/?next=${encodeURIComponent("/notes/me/")}`, "Cache-Control": "no-store" });
+    if (clear) {
+      headers.append("Set-Cookie", `${SESSION}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax`);
+      headers.append("Set-Cookie", signedInCookie(0));
+    }
+    return new Response(null, { status: 302, headers });
+  };
+  const token = readCookie(request, SESSION);
+  if (!token) return toLogin(false);
+  if (!env.API_RW) return unavailable(env);
+  const get = async <T>(path: string): Promise<T | number> => {
+    const res = await env.API_RW!.fetch(`${API}${path}`, {
+      headers: { Authorization: `Bearer ${token}`, "CF-Connecting-IP": request.headers.get("CF-Connecting-IP") ?? "" },
+    });
+    return res.ok ? ((await res.json()) as T) : res.status;
+  };
+  let drafts: { drafts: MyDraft[] } | number;
+  let notes: { notes: MyNote[] } | number;
+  try {
+    [drafts, notes] = await Promise.all([get<{ drafts: MyDraft[] }>("/me/note-drafts"), get<{ notes: MyNote[] }>("/me/notes")]);
+  } catch {
+    return unavailable(env);
+  }
+  if (drafts === 401 || notes === 401) return toLogin(true);
+  if (typeof drafts === "number" || typeof notes === "number") return unavailable(env);
+  return shell(env, minePage(drafts.drafts, notes.notes), 200, "website", false);
 }
 
 async function editorPage(env: Env): Promise<Response> {
