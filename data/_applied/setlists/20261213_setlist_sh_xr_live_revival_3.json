@@ -1,0 +1,97 @@
+{
+ "title": "xR LIVE REVIVAL はんげつであえたら 3公演目のセトリ",
+ "source": "https://idolmaster-official.jp/news/01_20597.html (公式セットリスト画像 第一〜第三公演)",
+ "show_id": "sh_xr_live_revival_3",
+ "all_performers": [
+  "765as_菊地真",
+  "765as_萩原雪歩"
+ ],
+ "songs": [
+  {
+   "position": 8993,
+   "song_id": "765as_first_stage",
+   "performers": "all"
+  },
+  {
+   "position": 8994,
+   "song_id": "765as_アマテラス",
+   "performers": "all"
+  },
+  {
+   "position": 8995,
+   "song_id": "765as_キミはメロディ",
+   "performers": "all"
+  },
+  {
+   "position": 8996,
+   "song_id": "765as_alright",
+   "performers": [
+    "765as_萩原雪歩"
+   ]
+  },
+  {
+   "position": 8997,
+   "song_id": "765as_待ち受けプリンス",
+   "performers": "all"
+  },
+  {
+   "position": 8998,
+   "song_id": "765as_キミチャンネル",
+   "performers": [
+    "765as_菊地真"
+   ]
+  },
+  {
+   "position": 8999,
+   "song_id": "765as_i",
+   "performers": "all"
+  },
+  {
+   "position": 9000,
+   "song_id": "765as_902pm",
+   "performers": "all"
+  },
+  {
+   "position": 9001,
+   "song_id": "765as_the_world_is_all_one_",
+   "performers": "all"
+  },
+  {
+   "position": 9002,
+   "song_id": "765as_おもいでのはじまり",
+   "performers": "all"
+  },
+  {
+   "position": 9003,
+   "song_id": "765as_チアリングレター",
+   "performers": [
+    "765as_菊地真"
+   ]
+  },
+  {
+   "position": 9004,
+   "song_id": "765as_eden",
+   "performers": "all"
+  },
+  {
+   "position": 9005,
+   "song_id": "765as_halftone",
+   "performers": "all"
+  },
+  {
+   "position": 9006,
+   "song_id": "765as_kosmos_cosmos",
+   "performers": "all"
+  },
+  {
+   "position": 9007,
+   "song_id": "765as_voyger",
+   "performers": "all"
+  },
+  {
+   "position": 9008,
+   "song_id": "765as_まっすぐ",
+   "performers": "all"
+  }
+ ]
+}
