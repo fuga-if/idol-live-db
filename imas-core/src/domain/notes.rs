@@ -962,6 +962,25 @@ pub struct NoteShowChoice {
     pub hint: Option<String>,
 }
 
+/// 参戦レポ・セトリの差し込みに選べる公演か。開催日を過ぎていて (`date <= today`、どちらも
+/// `yyyy-MM-dd`)、歌った行のあるセトリが入っている公演だけ。開催前やセトリ未登録の公演は
+/// レポに付けても読む側に何も出ないので、選ぶ一覧から外す。
+pub fn note_show_reportable(date: &str, today: &str, sung_count: u32) -> bool {
+    sung_count > 0 && !date.is_empty() && date <= today
+}
+
+/// `show_ids` のうち参戦レポに選べる公演だけ (来た順のまま)。日付と歌った行の数はスナップショットから引く。
+pub fn note_reportable_show_ids(snap: &crate::domain::snapshot::Snapshot, show_ids: &[String], today: &str) -> Vec<String> {
+    show_ids
+        .iter()
+        .filter(|id| {
+            let Some(&i) = snap.show_index_by_id.get(id.as_str()) else { return false };
+            note_show_reportable(&snap.shows[i as usize].date, today, snap.sung_items_by_show(i).count() as u32)
+        })
+        .cloned()
+        .collect()
+}
+
 /// 古い順 (日付が同じなら来た順のまま)。
 fn oldest_first(shows: &[&NoteShowCandidate]) -> Vec<NoteShowCandidate> {
     let mut v: Vec<NoteShowCandidate> = shows.iter().map(|c| (*c).clone()).collect();
@@ -1197,6 +1216,15 @@ pub fn note_moderation_rejection_message(status: u16, response_json: &str) -> St
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn reportable_needs_past_date_and_sung_setlist() {
+        assert!(note_show_reportable("2026-12-01", "2026-12-13", 20));
+        assert!(note_show_reportable("2026-12-13", "2026-12-13", 1));
+        assert!(!note_show_reportable("2026-12-14", "2026-12-13", 20), "開催前");
+        assert!(!note_show_reportable("2026-12-01", "2026-12-13", 0), "セトリ未登録");
+        assert!(!note_show_reportable("", "2026-12-13", 5), "日付なし");
+    }
 
     fn cand(id: &str, event: &str, show: &str, date: &str) -> NoteShowCandidate {
         NoteShowCandidate { id: id.into(), event_id: event.into(), event_name: format!("LIVE {event}"), show_name: show.into(), date: date.into() }

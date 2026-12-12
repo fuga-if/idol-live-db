@@ -465,7 +465,7 @@ struct NoteShowPicker: View {
     }
 }
 
-/// 参加を付けた公演の一覧。ライブごとに見出しを立て、その下に公演を DAY1 → DAY2 の順に並べる
+/// 参加を付けた公演の一覧 (開催済みでセトリが入っているものだけ)。ライブごとに見出しを立て、その下に公演を DAY1 → DAY2 の順に並べる
 /// (行にライブ名を繰り返さない)。`groups` のときは見出しの下の先頭に「参加した N 公演をまとめて」の行を置き、
 /// 1 タップで両日のレポにできる。並べ方・絞り込みはコアの `noteShowSections`。
 struct NoteShowList: View {
@@ -488,7 +488,7 @@ struct NoteShowList: View {
                 }
             }
             if loaded && candidates.isEmpty {
-                ImasNote("参加を付けた公演がまだありません。ライブの公演で「参加」を付けると、ここから選べます。")
+                ImasNote("参加を付けた公演で、セトリが入っているものがまだありません。ライブの公演で「参加」を付けると、セトリが入ったあとにここから選べます。")
             }
             ForEach(noteShowSections(candidates: candidates, groups: groups, query: query), id: \.self) { section in
                 ImasListSection(section.title) {
@@ -504,9 +504,20 @@ struct NoteShowList: View {
         .imasList()
         .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "公演を探す")
         .task {
-            let attended = (try? await AppDatabase.shared.attendedShowOptionsAsync()) ?? []
-            candidates = attended.map(\.noteShowCandidate)
+            candidates = await Self.reportableAttended()
             loaded = true
         }
+    }
+
+    /// 参加を付けた公演のうち、開催済みでセトリが入っているものだけ (規則はコアの `noteReportableShowIds`)。
+    /// 開催前やセトリ未登録の公演はレポに付けても読む側に何も出ない。
+    static func reportableAttended() async -> [NoteShowCandidate] {
+        let attended = (try? await AppDatabase.shared.attendedShowOptionsAsync()) ?? []
+        guard !attended.isEmpty,
+              let store = try? await AppContainer.shared.coreSnapshot.loadedStore(),
+              let ids = try? store.noteReportableShowIds(showIds: attended.map(\.id), today: JSTDay.today())
+        else { return [] }
+        let keep = Set(ids)
+        return attended.filter { keep.contains($0.id) }.map(\.noteShowCandidate)
     }
 }

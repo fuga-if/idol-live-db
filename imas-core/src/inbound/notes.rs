@@ -54,6 +54,12 @@ impl SnapshotStore {
         Ok(notes::note_setlist_songs(&snap, &show_id))
     }
 
+    /// `show_ids` のうち参戦レポ・セトリの差し込みに選べる公演だけ (開催済みで歌った行のあるセトリがある)。
+    pub fn note_reportable_show_ids(&self, show_ids: Vec<String>, today: String) -> Result<Vec<String>, SnapshotError> {
+        let snap = self.current()?;
+        Ok(notes::note_reportable_show_ids(&snap, &show_ids, &today))
+    }
+
     /// 曲の差し込みを曲のカードの形で (見つからない曲は飛ばす)。
     pub fn note_songs(&self, song_ids: Vec<String>) -> Result<Vec<NoteSong>, SnapshotError> {
         let snap = self.current()?;

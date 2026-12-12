@@ -18,7 +18,8 @@ type Wasm = typeof import("./query/imas_query_wasm");
 type Kind = { wire: string; label: string; hint: string };
 type Payload = { kind: string; title: string; markdown: string; showIds: string[]; noteId: string | null };
 /** `/notes-shows.json` (ライブの key → ライブと公演)。 */
-type EventShows = { id: string; name: string; shows: { id: string; name: string; short: string; date: string }[] };
+/** `sung` はその公演のセトリの歌った行の数 (選べるかの判定に使う)。 */
+type EventShows = { id: string; name: string; shows: { id: string; name: string; short: string; date: string; sung: number }[] };
 type Row = { n: string; s: string | null; k: string; f: string };
 type Shard = { kind: string; label: string; sep: string; rows: Row[] };
 type Pick = { kind: "song" | "idol" | "event"; id: string; name: string; sub: string | null };
@@ -767,7 +768,7 @@ class Writer {
    * 公演が 1 つだけのライブは押したらすぐ決まる。もう選んでいれば、そのライブの公演から始める。
    */
   private async openShows(): Promise<void> {
-    const all = await loadEventShows().catch(() => null);
+    const all = await this.loadReportableShows();
     if (!all) {
       toast("公演の一覧を読み込めませんでした。もう一度試してください。", "error");
       return;
@@ -775,6 +776,23 @@ class Writer {
     const current = Object.values(all).find((ev) => ev.shows.some((s) => this.showIds.includes(s.id)));
     if (current) this.openEventShows(current, all);
     else this.openShowSearch(all);
+  }
+
+  /**
+   * 選べる公演だけの表 (開催済みで、歌った行のあるセトリがある公演。規則は imas-core の
+   * `note_show_reportable`)。開催前やセトリ未登録の公演はレポに付けても読む側に何も出ない。
+   * 公演が 1 つも残らないライブは表から外す (検索にも出さない)。
+   */
+  private async loadReportableShows(): Promise<Record<string, EventShows> | null> {
+    const all = await loadEventShows().catch(() => null);
+    if (!all) return null;
+    const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Tokyo" });
+    const out: Record<string, EventShows> = {};
+    for (const [key, ev] of Object.entries(all)) {
+      const shows = ev.shows.filter((s) => this.wasm.note_show_reportable(s.date, today, s.sung ?? 0));
+      if (shows.length) out[key] = { ...ev, shows };
+    }
+    return out;
   }
 
   private openShowSearch(all: Record<string, EventShows>): void {
@@ -911,7 +929,7 @@ class Writer {
    * 参戦レポで公演を付けていれば、その公演から選ぶ。
    */
   private async openSetlistShows(): Promise<void> {
-    const all = await loadEventShows().catch(() => null);
+    const all = await this.loadReportableShows();
     if (!all) {
       toast("公演の一覧を読み込めませんでした。もう一度試してください。", "error");
       return;

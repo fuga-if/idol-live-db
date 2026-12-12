@@ -187,6 +187,12 @@ pub fn note_shows_json(selected_json: &str) -> String {
     .to_string()
 }
 
+/// 参戦レポ・セトリの差し込みに選べる公演か (開催済みで、歌った行のあるセトリがある)。
+#[wasm_bindgen]
+pub fn note_show_reportable(date: &str, today: &str, sung_count: u32) -> bool {
+    notes::note_show_reportable(date, today, sung_count)
+}
+
 /// 1 本に付けられる公演の数。
 #[wasm_bindgen]
 pub fn note_max_shows() -> u32 {
