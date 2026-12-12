@@ -54,6 +54,22 @@ describe("記録の同期", () => {
     expect(got[0].textValue).toBeUndefined();
   });
 
+  it("アカウントの方が新しくて入らなかった行は、今の行を返す (送った側の写しを直させる)", async () => {
+    const r = await sync(A, { changes: [mark({ updatedAt: "2026-12-01T05:00:00.000Z" })] });
+    // 巻き戻しの幅より前に書いた扱いにする (since 以降の読み出しには出てこない)。
+    await env.DB.prepare("UPDATE account_marks SET server_at = server_at - 600000").run();
+    const late = await sync(A, { since: r.body.cursor, changes: [mark({ boolValue: false, textValue: null, updatedAt: "2026-12-01T04:00:00.000Z" })] });
+    expect(late.body.marks).toEqual([expect.objectContaining({ boolValue: true, updatedAt: "2026-12-01T05:00:00.000Z" })]);
+  });
+
+  it("どのアカウントの記録かを短いハッシュで返す (uid は出さない)", async () => {
+    const a = (await sync(A, {})).body.account;
+    const b = (await sync(B, {})).body.account;
+    expect(a).toMatch(/^[0-9a-f]{16}$/);
+    expect(a).not.toBe(b);
+    expect(a).not.toContain("marks_a");
+  });
+
   it("since より後に書き換わったものだけを返す (少し巻き戻して読む)", async () => {
     const r = await sync(A, { changes: [mark()] });
     const cursor = r.body.cursor as number;

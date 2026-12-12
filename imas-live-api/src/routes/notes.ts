@@ -785,7 +785,8 @@ async function handleDrafts(ctx: RouteContext): Promise<Response | null> {
       // 送らない古いアプリはこれまでどおり上書きする。
       const base = typeof input.baseUpdatedAt === "string" && input.baseUpdatedAt.length <= 32 ? input.baseUpdatedAt : null;
       const row = await env.DB.prepare(
-        `UPDATE note_drafts SET kind = ?, title = ?, body_md = ?, show_id = ?, show_ids = ?, note_id = ?, updated_at = datetime('now')
+        // 時刻はミリ秒まで (同じ秒に 2 つの端末から続けて保存しても、base の突き合わせで見分けられるように)。
+        `UPDATE note_drafts SET kind = ?, title = ?, body_md = ?, show_id = ?, show_ids = ?, note_id = ?, updated_at = strftime('%Y-%m-%d %H:%M:%f', 'now')
           WHERE id = ? AND author_id = ? ${base ? "AND updated_at = ?" : ""} RETURNING updated_at`
       ).bind(input.kind, title, markdown, showId, showIdsJson, noteId, id, uid, ...(base ? [base] : [])).first<{ updated_at: string }>();
       if (row) return json({ id, updatedAt: row.updated_at });
@@ -799,7 +800,7 @@ async function handleDrafts(ctx: RouteContext): Promise<Response | null> {
     if ((count?.n ?? 0) >= MAX_DRAFTS) return error(`you can keep ${MAX_DRAFTS} drafts`, 409);
     const newDraft = newId();
     const created = await env.DB.prepare(
-      "INSERT INTO note_drafts (id, author_id, note_id, kind, title, body_md, show_id, show_ids) VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING updated_at"
+      "INSERT INTO note_drafts (id, author_id, note_id, kind, title, body_md, show_id, show_ids, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, strftime('%Y-%m-%d %H:%M:%f', 'now')) RETURNING updated_at"
     ).bind(newDraft, uid, noteId, input.kind, title, markdown, showId, showIdsJson).first<{ updated_at: string }>();
     return json({ id: newDraft, updatedAt: created?.updated_at ?? null }, 201);
   }

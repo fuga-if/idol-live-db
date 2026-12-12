@@ -617,6 +617,7 @@ declare_and_call_checksums! {
     uniffi_imas_core_checksum_func_mark_sync_request_json,
     uniffi_imas_core_checksum_func_mark_sync_rows_to_apply,
     uniffi_imas_core_checksum_func_mark_sync_rows_to_push,
+    uniffi_imas_core_checksum_func_mark_sync_stamp,
     uniffi_imas_core_checksum_func_mark_sync_wire_time,
     uniffi_imas_core_checksum_func_note_web_url_for,
     uniffi_imas_core_checksum_func_note_show_sections,

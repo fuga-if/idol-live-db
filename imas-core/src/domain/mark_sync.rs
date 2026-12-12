@@ -48,10 +48,6 @@ pub fn is_newer(a: &str, b: &str) -> bool {
     parse_time(a).unwrap_or(i64::MIN) > parse_time(b).unwrap_or(i64::MIN)
 }
 
-fn same_key(a: &BackupUserMarkRecord, b: &BackupUserMarkRecord) -> bool {
-    a.entity_type == b.entity_type && a.entity_id == b.entity_id && a.kind == b.kind
-}
-
 /// 送る行を選んだ結果。
 #[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
 pub struct MarkPushPlan {
@@ -63,54 +59,102 @@ pub struct MarkPushPlan {
     pub more: bool,
 }
 
-/// 端末の行のうち、前回送った印 (`watermark`) より後に書き換わった行を選ぶ。
-/// 印が無い (初めて・別のアカウントに入った) ときは、付いている行だけを全部送る
-/// (外した行は送っても相手に何も足さないので、初回は省く)。
+/// 送った所の印。時刻 (ミリ秒) と鍵の組で、時刻が同じ行が上限の切れ目をまたいでも取りこぼさない。
+/// 文字列にして端末に置く (`<時刻>\u{1f}<entity_type>\u{1f}<entity_id>\u{1f}<kind>`)。
+/// 時刻だけの古い印も読む (鍵は空 = その時刻のどの行よりも前)。
+type Cut = (i64, String, String, String);
+
+const SEP: char = '\u{1f}';
+
+fn read_cut(s: &str) -> Option<Cut> {
+    let mut parts = s.split(SEP);
+    let t = parse_time(parts.next()?)?;
+    let a = parts.next().unwrap_or("").to_string();
+    let b = parts.next().unwrap_or("").to_string();
+    let c = parts.next().unwrap_or("").to_string();
+    Some((t, a, b, c))
+}
+
+fn write_cut(c: &Cut) -> String {
+    let t = DateTime::<Utc>::from_timestamp_millis(c.0)
+        .map(|d| d.to_rfc3339_opts(SecondsFormat::Millis, true))
+        .unwrap_or_else(|| EPOCH_WIRE.to_string());
+    format!("{t}{SEP}{}{SEP}{}{SEP}{}", c.1, c.2, c.3)
+}
+
+fn cut_of(r: &BackupUserMarkRecord) -> Cut {
+    (parse_time(&r.updated_at).unwrap_or(0), r.entity_type.clone(), r.entity_id.clone(), r.kind.clone())
+}
+
+/// 端末の行のうち、前回送った印 (`watermark`) より後の行を選ぶ (時刻・鍵の順で、多くても上限まで)。
+/// 印が無い (初めて・別のアカウントに入った) ときは全部の行を送る。外した行も送る:
+/// この端末で後から外した記録が、アカウントに残る古い「付いている」行に負けないように。
 ///
-/// 印は `now_ms` (この端末の今) より先へは進めない。時計が進んだ別の端末の行を受けて
+/// 印は `now_ms` (この端末の今) より先の時刻へは進めない。時計が進んだ別の端末の行を受けて
 /// 書いたとき、その未来の時刻まで印が飛ぶと、この端末でその後に付けた記録が送られなくなる。
+/// 未来の時刻の行は今を過ぎるまで毎回送り直すが、`more` はそれだけで立てない (同じ行を繰り返し送らない)。
 pub fn rows_to_push(rows: &[BackupUserMarkRecord], watermark: Option<&str>, now_ms: i64) -> MarkPushPlan {
-    let mark = watermark.and_then(parse_time);
-    let mut picked: Vec<(i64, u32)> = rows
+    let mark = watermark.and_then(read_cut);
+    let mut picked: Vec<(Cut, u32)> = rows
         .iter()
         .enumerate()
-        .filter_map(|(i, r)| {
-            let t = parse_time(&r.updated_at).unwrap_or(0);
-            let take = match mark {
-                Some(m) => t > m,
-                None => is_meaningful_mark(r),
-            };
-            take.then_some((t, i as u32))
-        })
+        .map(|(i, r)| (cut_of(r), i as u32))
+        .filter(|(c, _)| mark.as_ref().is_none_or(|m| c > m))
         .collect();
-    // 古い順に送る (上限で切ったとき、印を「送り終えた所」まで進めるため)。
     picked.sort();
     let more = picked.len() > MARK_SYNC_MAX_CHANGES;
     picked.truncate(MARK_SYNC_MAX_CHANGES);
-    let next = picked
-        .last()
-        .map(|(t, _)| (*t).min(now_ms).max(mark.unwrap_or(i64::MIN)))
-        .and_then(DateTime::<Utc>::from_timestamp_millis)
-        .map(|d| d.to_rfc3339_opts(SecondsFormat::Millis, true));
+    let next = picked.last().map(|(c, _)| {
+        if c.0 > now_ms {
+            // 未来の行で止めず、今の時刻の頭に置く (今より後の行は次も選ばれる)。
+            (now_ms, String::new(), String::new(), String::new())
+        } else {
+            c.clone()
+        }
+    });
+    // 印が前へ進まないなら (未来の行だけが残っている)、続けて呼んでも同じ行しか出ない。
+    let advanced = match (&next, &mark) {
+        (Some(n), Some(m)) => n > m,
+        (Some(_), None) => true,
+        _ => false,
+    };
+    let next = match (next, mark) {
+        (Some(n), Some(m)) if n < m => Some(m),
+        (n, m) => n.or(m),
+    };
     MarkPushPlan {
         indices: picked.into_iter().map(|(_, i)| i).collect(),
-        watermark: next.or_else(|| watermark.map(str::to_string)),
-        more,
+        watermark: next.as_ref().map(write_cut),
+        more: more && advanced,
     }
 }
 
 /// 受け取った行のうち、端末に書くべき行の添字。端末に無い鍵は付いている行だけ、
 /// 有る鍵は受け取った方が新しいときだけ書く (同じ時刻なら端末のまま)。
 pub fn rows_to_apply(local: &[BackupUserMarkRecord], remote: &[BackupUserMarkRecord]) -> Vec<u32> {
+    let by_key: std::collections::HashMap<(&str, &str, &str), &str> = local
+        .iter()
+        .map(|l| ((l.entity_type.as_str(), l.entity_id.as_str(), l.kind.as_str()), l.updated_at.as_str()))
+        .collect();
     remote
         .iter()
         .enumerate()
-        .filter(|(_, r)| match local.iter().find(|l| same_key(l, r)) {
-            Some(l) => is_newer(&r.updated_at, &l.updated_at),
+        .filter(|(_, r)| match by_key.get(&(r.entity_type.as_str(), r.entity_id.as_str(), r.kind.as_str())) {
+            Some(at) => is_newer(&r.updated_at, at),
             None => is_meaningful_mark(r),
         })
         .map(|(i, _)| i as u32)
         .collect()
+}
+
+/// 画面で記録を付け外ししたときの updated_at。今の時刻だが、前の値より必ず後にする
+/// (時計が遅れた端末で付け直しても、前の記録より古い扱いになって捨てられないように)。
+/// ミリ秒 3 桁の UTC で返す (同じ秒に続けて押しても順が付く)。
+pub fn stamp(previous: Option<&str>, now_ms: i64) -> String {
+    let t = previous.and_then(parse_time).map_or(now_ms, |p| now_ms.max(p + 1));
+    DateTime::<Utc>::from_timestamp_millis(t)
+        .map(|d| d.to_rfc3339_opts(SecondsFormat::Millis, true))
+        .unwrap_or_else(|| EPOCH_WIRE.to_string())
 }
 
 // ---------------------------------------------------------------------------
@@ -228,15 +272,16 @@ mod tests {
     }
 
     #[test]
-    fn first_push_sends_only_set_marks() {
+    fn first_push_sends_every_row_including_unmarks() {
         let rows = vec![
             mark("attended", true, Some("live"), "2026-12-01T00:00:00Z"),
             mark("favorite", false, None, "2026-12-02T00:00:00Z"),
             mark("mastery", false, Some("3"), "2026-12-03T00:00:00Z"),
         ];
         let p = rows_to_push(&rows, None, NOW);
-        assert_eq!(p.indices, vec![0, 2]);
-        assert_eq!(p.watermark.as_deref(), Some("2026-12-03T00:00:00.000Z"));
+        // 外した行も送る (この端末で後から外したものが、アカウントの古い「付いている」に負けないように)。
+        assert_eq!(p.indices, vec![0, 1, 2]);
+        assert_eq!(p.watermark.as_deref(), Some("2026-12-03T00:00:00.000Z\u{1f}show\u{1f}s1\u{1f}mastery"));
         assert!(!p.more);
     }
 
@@ -250,7 +295,7 @@ mod tests {
         assert_eq!(p.indices, vec![1]);
         let none = rows_to_push(&rows, Some("2026-12-06T00:00:00.000Z"), NOW);
         assert!(none.indices.is_empty());
-        assert_eq!(none.watermark.as_deref(), Some("2026-12-06T00:00:00.000Z"));
+        assert!(none.watermark.unwrap().starts_with("2026-12-06T00:00:00.000Z"));
     }
 
     #[test]
@@ -281,9 +326,55 @@ mod tests {
         let now = parse_time("2026-12-13T00:00:00Z").unwrap();
         let rows = vec![mark("favorite", true, None, "2026-12-13T01:00:00Z")];
         let p = rows_to_push(&rows, Some("2026-12-12T00:00:00.000Z"), now);
-        assert_eq!(p.watermark.as_deref(), Some("2026-12-13T00:00:00.000Z"));
+        assert!(p.watermark.as_deref().unwrap().starts_with("2026-12-13T00:00:00.000Z"));
         let mine = vec![rows[0].clone(), mark("attended", true, None, "2026-12-13T00:10:00Z")];
         assert_eq!(rows_to_push(&mine, p.watermark.as_deref(), now + 600_001).indices.len(), 2);
+    }
+
+    #[test]
+    fn rows_sharing_a_second_are_not_lost_at_the_chunk_boundary() {
+        // 同じ秒に書いた行が上限の切れ目をまたぐ (iOS は秒までしか書かない・まとめて付けた)。
+        let n = MARK_SYNC_MAX_CHANGES + 7;
+        let rows: Vec<_> = (0..n)
+            .map(|i| {
+                let mut m = mark("collected", true, None, "2026-12-01T00:00:00Z");
+                m.entity_id = format!("s{i:04}");
+                m
+            })
+            .collect();
+        let p = rows_to_push(&rows, None, NOW);
+        assert!(p.more);
+        let rest = rows_to_push(&rows, p.watermark.as_deref(), NOW);
+        assert_eq!(rest.indices.len(), 7);
+        assert!(!rest.more);
+        let mut all: Vec<u32> = p.indices.iter().chain(rest.indices.iter()).copied().collect();
+        all.sort();
+        all.dedup();
+        assert_eq!(all.len(), n);
+    }
+
+    #[test]
+    fn future_rows_do_not_spin() {
+        // 時計の進んだ端末から来た 500 行超の未来の行: 送るのは毎回だが、続けて呼ばせはしない。
+        let now = parse_time("2026-12-13T00:00:00Z").unwrap();
+        let rows: Vec<_> = (0..(MARK_SYNC_MAX_CHANGES + 3))
+            .map(|i| {
+                let mut m = mark("favorite", true, None, "2026-12-13T00:03:00Z");
+                m.entity_id = format!("e{i:04}");
+                m
+            })
+            .collect();
+        let p = rows_to_push(&rows, Some("2026-12-13T00:00:00.000Z"), now);
+        assert!(!p.more);
+    }
+
+    #[test]
+    fn stamp_is_never_older_than_previous() {
+        let now = parse_time("2026-12-13T00:00:00Z").unwrap();
+        assert_eq!(stamp(None, now), "2026-12-13T00:00:00.000Z");
+        // 時計が遅れた端末で付け直しても、前の値より 1ms 後。
+        assert_eq!(stamp(Some("2026-12-13T00:05:00Z"), now), "2026-12-13T00:05:00.001Z");
+        assert_eq!(stamp(Some("2026-12-12T00:00:00Z"), now), "2026-12-13T00:00:00.000Z");
     }
 
     #[test]

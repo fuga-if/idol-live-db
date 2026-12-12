@@ -1,7 +1,7 @@
 // routes/marks.ts — 自分の記録 (参加・お気に入り・回収・所有・メモ・担当…) のアカウント同期。
 //
 //   POST /me/marks/sync { since?: number, page?: string, changes: Mark[] }
-//     → { marks: Mark[], next: string | null, cursor: number | null }
+//     → { account: string, marks: Mark[], next: string | null, cursor: number | null }
 //
 //   1. changes (端末で書き換えた行) を入れる。同じ鍵は updated_at の新しい方が勝つ。
 //   2. since (前回の cursor) より後に書き換わった行を返す。多ければ next を付けて分ける。
@@ -64,6 +64,12 @@ export function decodePage(s: string): PageKey | null {
   return null;
 }
 
+/** uid の SHA-256 の頭 16 桁 (写しの持ち主の見分けにだけ使う)。 */
+export async function accountKey(uid: string): Promise<string> {
+  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`marks:${uid}`));
+  return [...new Uint8Array(d)].slice(0, 8).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
 export async function handleMarks(ctx: RouteContext): Promise<Response | null> {
   const { request, env, path, json, error } = ctx;
   if (path !== "/me/marks/sync") return null;
@@ -96,8 +102,11 @@ export async function handleMarks(ctx: RouteContext): Promise<Response | null> {
     changes.push(m);
   }
 
+  // 新しい方だけ入れる。入らなかった行 (アカウントの方が新しい) は今の行を返し、送った側の写しを直させる
+  // (時計の遅れた端末で付け外しした等。何も返さないと、その端末は自分の値が通ったと思い込む)。
+  const kept: Row[] = [];
   if (changes.length) {
-    await env.DB.batch(
+    const written = await env.DB.batch<{ k: number }>(
       changes.map((m) =>
         env.DB.prepare(
           `INSERT INTO account_marks (uid, entity_type, entity_id, kind, bool_value, text_value, updated_at, server_at)
@@ -105,10 +114,23 @@ export async function handleMarks(ctx: RouteContext): Promise<Response | null> {
            ON CONFLICT (uid, entity_type, entity_id, kind) DO UPDATE SET
              bool_value = excluded.bool_value, text_value = excluded.text_value,
              updated_at = excluded.updated_at, server_at = excluded.server_at
-           WHERE excluded.updated_at > account_marks.updated_at`
+           WHERE excluded.updated_at > account_marks.updated_at
+           RETURNING 1 AS k`
         ).bind(user.uid, m.entityType, m.entityId, m.kind, m.boolValue ? 1 : 0, m.textValue, m.updatedAt, now)
       )
     );
+    const lost = changes.filter((_, i) => !(written[i]?.results?.length));
+    if (lost.length) {
+      const rows = await env.DB.batch<Row>(
+        lost.map((m) =>
+          env.DB.prepare(
+            `SELECT entity_type, entity_id, kind, bool_value, text_value, updated_at, server_at FROM account_marks
+              WHERE uid = ? AND entity_type = ? AND entity_id = ? AND kind = ?`
+          ).bind(user.uid, m.entityType, m.entityId, m.kind)
+        )
+      );
+      for (const r of rows) if (r.results?.[0]) kept.push(r.results[0]);
+    }
   }
 
   const { results } = await env.DB.prepare(
@@ -122,9 +144,13 @@ export async function handleMarks(ctx: RouteContext): Promise<Response | null> {
   const more = rows.length > PAGE_SIZE;
   const page = rows.slice(0, PAGE_SIZE);
   const last = page[page.length - 1];
+  const seen = new Set(page.map((r) => `${r.entity_type}\u001f${r.entity_id}\u001f${r.kind}`));
+  const extra = kept.filter((r) => !seen.has(`${r.entity_type}\u001f${r.entity_id}\u001f${r.kind}`));
   return json(
     {
-      marks: page.map((r) => ({
+      // どのアカウントの記録か (uid そのものは出さず、短いハッシュ)。Web の写しが別のアカウントのものなら捨てる。
+      account: await accountKey(user.uid),
+      marks: [...page, ...extra].map((r) => ({
         entityType: r.entity_type,
         entityId: r.entity_id,
         kind: r.kind,

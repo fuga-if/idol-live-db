@@ -35,3 +35,9 @@ pub fn mark_sync_parse_response(json: String) -> Option<domain::MarkSyncResponse
 pub fn mark_sync_wire_time(updated_at: String) -> String {
     domain::wire_time(&updated_at)
 }
+
+/// 画面で記録を付け外ししたときの updated_at (今。ただし前の値より必ず後、ミリ秒 3 桁の UTC)。
+#[uniffi::export]
+pub fn mark_sync_stamp(previous: Option<String>) -> String {
+    domain::stamp(previous.as_deref(), chrono::Utc::now().timestamp_millis())
+}
