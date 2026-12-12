@@ -447,6 +447,7 @@ declare_and_call_checksums! {
     uniffi_imas_core_checksum_method_snapshotstore_prep_dj_plan,
     uniffi_imas_core_checksum_method_snapshotstore_note_setlist_songs,
     uniffi_imas_core_checksum_method_snapshotstore_note_songs,
+    uniffi_imas_core_checksum_method_snapshotstore_note_reportable_show_ids,
     uniffi_imas_core_checksum_method_snapshotstore_prep_dj_request,
     uniffi_imas_core_checksum_method_snapshotstore_prep_dj_step,
     uniffi_imas_core_checksum_func_natural_search_examples,
