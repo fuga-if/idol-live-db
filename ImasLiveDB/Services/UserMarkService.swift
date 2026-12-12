@@ -132,6 +132,8 @@ final class UserMarkService {
             try? await Task.sleep(for: .seconds(1))
             guard !Task.isCancelled, let self else { return }
             self.backupMarks()
+            // ログイン中ならアカウントにも送る (Android・Web と同じ記録になる)。
+            UserMarkSyncService.shared.scheduleSync()
         }
     }
 
@@ -521,5 +523,7 @@ final class UserMarkService {
     /// アプリがフォアグラウンドに復帰したときに呼ぶ
     func handleAppActive() {
         PendingCommunityActions.shared.flushPendingFavorites()
+        // ほかの端末・Web で付けた記録を拾う。
+        Task { await UserMarkSyncService.shared.syncNow() }
     }
 }

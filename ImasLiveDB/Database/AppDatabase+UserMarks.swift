@@ -141,6 +141,24 @@ extension AppDatabase {
         }
     }
 
+    /// アカウントの同期で受け取った行を書く。書くかどうかは書き込みの中で今の行と比べて決める
+    /// (規則はコアの `markSyncRowsToApply`: 新しい方が勝つ)。同期の通信中に画面で付け外しした
+    /// 行を、通信の前に読んだ古い行と比べて上書きしないため。書いた行数を返す。
+    func applySyncedUserMarks(_ remote: [BackupUserMarkRecord]) throws -> Int {
+        guard !remote.isEmpty else { return 0 }
+        return try dbQueue.write { db in
+            let local = try UserMark.fetchAll(db).map(\.backupRecord)
+            var written = 0
+            for i in markSyncRowsToApply(local: local, remote: remote) {
+                let r = remote[Int(i)]
+                try UserMark(entityType: r.entityType, entityId: r.entityId, kind: r.kind,
+                             boolValue: r.boolValue, textValue: r.textValue, updatedAt: r.updatedAt).save(db)
+                written += 1
+            }
+            return written
+        }
+    }
+
     /// entity 横断で kind に一致する、付いているマーク (`UserMark.meaningful`)。
     func fetchAllUserMarks(kind: UserMarkKind) throws -> [UserMark] {
         let rows = try dbQueue.read { db in

@@ -284,6 +284,8 @@ final class AuthService {
                 Logger.auth.notice("session_token_issued isAdmin=\(resp.isAdmin, privacy: .public)")
                 adoptWriterHandle(resp.handle)
                 adoptAvatarURL(resp.avatarUrl)
+                // この端末の記録をアカウントに足し、ほかの端末・Web の記録を受け取る。
+                Task { await UserMarkSyncService.shared.syncNow() }
                 // まだ @ID を決めていなければ、ログイン直後に決める画面を出す (あとで、もできる)。
                 if writerHandleNeedsSetup(handle: resp.handle) {
                     Task { _ = await WriterHandlePrompt.present(.welcome) }
