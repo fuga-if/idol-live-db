@@ -24,6 +24,8 @@ export function wireNotePlayers(): void {
         return;
       }
       if (url.protocol !== "https:" || url.hostname !== "embed.music.apple.com") return;
+      // 端末がダークならプレイヤーもダークに (Apple のプレイヤーは既定で白)。
+      if (matchMedia("(prefers-color-scheme: dark)").matches) url.searchParams.set("theme", "dark");
       const frame = document.createElement("iframe");
       frame.src = url.href;
       frame.title = "Apple Music で試聴";

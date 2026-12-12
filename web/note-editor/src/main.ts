@@ -230,7 +230,9 @@ function playableArt(card: HTMLElement, art: HTMLElement, am: string, title: str
     }
     const frame = document.createElement("iframe");
     frame.className = "player";
-    frame.src = `https://embed.music.apple.com/jp/song/${am}`;
+    // 端末がダークならプレイヤーもダークに (Apple のプレイヤーは既定で白)。
+    const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+    frame.src = `https://embed.music.apple.com/jp/song/${am}${dark ? "?theme=dark" : ""}`;
     frame.title = "Apple Music で試聴";
     frame.allow = "autoplay *; encrypted-media *; clipboard-write";
     frame.setAttribute("sandbox", "allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation");
