@@ -24,7 +24,8 @@ export type Mark = {
   updatedAt: string;
 };
 
-type Saved = { cursor: number | null; at: number; rows: Record<string, Mark> };
+/** account: 写しの持ち主 (API が返す uid の短いハッシュ)。別のアカウントのものなら捨てて読み直す。 */
+type Saved = { account?: string; cursor: number | null; at: number; rows: Record<string, Mark> };
 
 export function signedIn(): boolean {
   return document.cookie.split(";").some((c) => c.trim().startsWith(`${MARK}=1`));
@@ -109,9 +110,20 @@ export function syncMarks(changes: Mark[] = [], force = false): Promise<SyncResu
         return "signed-out";
       }
       if (!res.ok) return "failed";
-      const body = (await res.json().catch(() => null)) as { marks?: Mark[]; next?: string | null; cursor?: number | null } | null;
+      const body = (await res.json().catch(() => null)) as { account?: string; marks?: Mark[]; next?: string | null; cursor?: number | null } | null;
       if (!body || !Array.isArray(body.marks)) return "failed";
       first = false;
+      if (body.account && s.account !== body.account) {
+        // 前のアカウントの写し (ログアウトせずに別のアカウントで入った)。捨てて最初から読む。
+        const fresh = s.account != null;
+        s.account = body.account;
+        s.rows = {};
+        s.cursor = null;
+        if (fresh) {
+          page = null;
+          continue;
+        }
+      }
       for (const m of body.marks) s.rows[keyOf(m.entityType, m.entityId, m.kind)] = m;
       page = body.next ?? null;
       if (!page) {
@@ -131,13 +143,15 @@ export function syncMarks(changes: Mark[] = [], force = false): Promise<SyncResu
 
 /**
  * 1 行を書く。先に手元を書き換えて帯をすぐ変え、送れなかったら元に戻す。
- * 時刻はこの端末の今 (ミリ秒 3 桁の UTC。API が受け取る形と同じ)。
+ * 時刻はミリ秒 3 桁の UTC (API が受け取る形と同じ)。
  */
 export async function putMark(m: Omit<Mark, "updatedAt">): Promise<SyncResult> {
   const s = current();
   const key = keyOf(m.entityType, m.entityId, m.kind);
   const before = s.rows[key];
-  const row: Mark = { ...m, textValue: m.textValue ?? null, updatedAt: new Date().toISOString() };
+  // 時刻は今。ただし前の値より必ず後 (時計の遅れた端末で付け直しても古い扱いにならない。規則はコア)。
+  const { mark_sync_stamp } = await import("../query/imas_query_wasm").then(async (w) => (await w.default(), w));
+  const row: Mark = { ...m, textValue: m.textValue ?? null, updatedAt: mark_sync_stamp(before?.updatedAt, Date.now()) };
   s.rows[key] = row;
   listeners.forEach((f) => f());
   const r = await syncMarks([row]);

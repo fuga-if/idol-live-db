@@ -36,3 +36,10 @@ pub fn mark_attendance_set_type(current: Option<String>, attended: bool, attenda
 pub fn mark_sync_wire_time(updated_at: &str) -> String {
     mark_sync::wire_time(updated_at)
 }
+
+/// 画面で付け外ししたときの updated_at (今。ただし前の値より必ず後)。`now_ms` は JS の Date.now()
+/// (wasm の中では時計を読まない)。
+#[wasm_bindgen]
+pub fn mark_sync_stamp(previous: Option<String>, now_ms: f64) -> String {
+    mark_sync::stamp(previous.as_deref(), now_ms as i64)
+}
