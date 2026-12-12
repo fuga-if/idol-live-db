@@ -121,6 +121,9 @@ enum EditorBlock {
         /// 曲の差し込みの大きさ (`small` / `large`。無ければふつう)。本文に残る。
         #[serde(default, skip_serializing_if = "Option::is_none")]
         size: Option<String>,
+        /// 書き手が伏せた (セトリだけ)。本文に残り、読む側には出さない。
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        hidden: bool,
         #[serde(default, skip_serializing_if = "String::is_empty")]
         caption: String,
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -291,7 +294,7 @@ pub fn note_lyric_select(current: Option<NoteLyricRange>, tapped: u32) -> Option
 
 /// 歌詞の差し込みを書く画面に入れる JSON。`lines` は選んだ行 (書く画面で見せるだけ)。
 pub fn note_lyrics_block_json(song_id: &str, range: NoteLyricRange, song_title: &str, lines: &[String]) -> String {
-    let e = Embed { kind: "lyrics".into(), id: song_id.into(), range: Some((range.from, range.to)), size: None };
+    let e = Embed { kind: "lyrics".into(), id: song_id.into(), range: Some((range.from, range.to)), size: None, hidden: false };
     let names = HashMap::from([(("lyrics".to_string(), song_id.to_string()), song_title.to_string())]);
     let mut block = embed_block(&e, &names);
     if let EditorBlock::Embed { lines: l, .. } = &mut block {
@@ -367,6 +370,7 @@ fn embed_block(e: &Embed, names: &HashMap<(String, String), String>) -> EditorBl
         from,
         to,
         size: e.size.map(|s| s.word().to_string()),
+        hidden: e.hidden,
         // 上げた画像は「画像」、X・Imgur の画像は「画像 · 置き場」、ほかの web は「リンク · ホスト」。
         caption: if e.is_own_image() {
             "画像".into()
@@ -468,7 +472,7 @@ fn single_song_card(s: &NoteSong) -> SongCard {
 
 /// 曲を 1 つ差し込むときに編集画面へ渡す JSON (ブロック 1 つ)。セトリの 1 曲と同じ曲のカードで見せる (曲順は無し)。
 pub fn note_song_block_json(song: &NoteSong) -> String {
-    let e = Embed { kind: "song".into(), id: song.song_id.clone(), range: None, size: None };
+    let e = Embed { kind: "song".into(), id: song.song_id.clone(), range: None, size: None, hidden: false };
     let names = HashMap::from([(("song".to_string(), song.song_id.clone()), song.title.clone())]);
     let mut block = embed_block(&e, &names);
     if let EditorBlock::Embed { song: card, .. } = &mut block {
@@ -513,7 +517,7 @@ pub fn note_embed_block_json(kind: &str, id: &str, from: Option<u32>, to: Option
         (Some(f), Some(t)) if f >= 1 && f <= t => Some((f, t)),
         _ => None,
     };
-    let e = Embed { kind: kind.into(), id: id.into(), range, size: None };
+    let e = Embed { kind: kind.into(), id: id.into(), range, size: None, hidden: false };
     let names = HashMap::from([((kind.to_string(), id.to_string()), name.to_string())]);
     serde_json::to_string(&embed_block(&e, &names)).unwrap_or_default()
 }
@@ -602,15 +606,17 @@ pub fn note_markdown_from_editor_json(json: &str) -> String {
                     blocks.push(Block::Rule);
                 }
             }
-            EditorBlock::Embed { kind, id, from, to, size, .. } => {
+            EditorBlock::Embed { kind, id, from, to, size, hidden, .. } => {
                 let range = match (from, to) {
                     (Some(f), Some(t)) if f >= 1 && f <= t => Some((f, t)),
                     _ => None,
                 };
                 // 大きさは曲の差し込みだけ。知らない語はふつうに。
                 let size = if kind == "song" { size.as_deref().and_then(SongSize::from_word) } else { None };
+                // 伏せられるのはセトリだけ。
+                let hidden = hidden && kind == "setlist";
                 if !id.is_empty() {
-                    blocks.push(Block::Embed(Embed { kind, id, range, size }));
+                    blocks.push(Block::Embed(Embed { kind, id, range, size, hidden }));
                 }
             }
         }
@@ -652,7 +658,7 @@ pub fn note_web_url(input: &str) -> Result<String, String> {
 
 /// 外のページの差し込みが画像として出るか (X・Imgur)。
 pub fn note_web_url_is_image(url: &str) -> bool {
-    Embed { kind: "web".into(), id: url.trim().into(), range: None, size: None }.is_web_image()
+    Embed { kind: "web".into(), id: url.trim().into(), range: None, size: None, hidden: false }.is_web_image()
 }
 
 // ---------------------------------------------------------------------------
@@ -906,7 +912,7 @@ pub fn note_setlist_song_blocks_json(songs: &[NoteSetlistSong], positions: &[u32
     let blocks: Vec<EditorBlock> = picked
         .into_iter()
         .map(|s| {
-            let e = Embed { kind: "setlist".into(), id: s.show_id.clone(), range: Some((s.position, s.position)), size: None };
+            let e = Embed { kind: "setlist".into(), id: s.show_id.clone(), range: Some((s.position, s.position)), size: None, hidden: false };
             let names = HashMap::from([(("setlist".to_string(), s.show_id.clone()), show_name.to_string())]);
             let mut block = embed_block(&e, &names);
             if let EditorBlock::Embed { song, .. } = &mut block {
@@ -1327,6 +1333,16 @@ mod tests {
         assert!(back.contains(r#""kind":"song","id":"s1","size":"large""#), "{back}");
         let j = r#"{"blocks":[{"t":"embed","kind":"song","id":"s1","size":"small"},{"t":"embed","kind":"song","id":"s2","size":"huge"},{"t":"embed","kind":"idol","id":"i1","size":"small"}]}"#;
         assert_eq!(note_markdown_from_editor_json(j), "::song[s1]{size=small}\n\n::song[s2]\n\n::idol[i1]\n");
+    }
+
+    #[test]
+    fn hidden_setlist_song_round_trips_through_editor() {
+        let back = note_editor_json("::setlist[sh]{from=2 to=2 hidden}\n\n::setlist[sh]{from=3 to=3}", &[], &[], &[]);
+        assert!(back.contains(r#""from":2,"to":2,"hidden":true"#), "{back}");
+        assert!(!back.contains(r#""from":3,"to":3,"hidden""#), "{back}");
+        // 伏せられるのはセトリだけ (ほかの差し込みの hidden は落とす)。
+        let j = r#"{"blocks":[{"t":"embed","kind":"setlist","id":"sh","from":2,"to":2,"hidden":true},{"t":"embed","kind":"song","id":"s1","hidden":true}]}"#;
+        assert_eq!(note_markdown_from_editor_json(j), "::setlist[sh]{from=2 to=2 hidden}\n\n::song[s1]\n");
     }
 
     #[test]

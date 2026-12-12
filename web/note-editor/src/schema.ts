@@ -26,6 +26,8 @@ export type EmbedBlock = {
   from?: number;
   to?: number;
   size?: SongSize;
+  /** 書き手が伏せたセトリ (本文に残り、読む側には出さない)。 */
+  hidden?: boolean;
   caption?: string;
   image?: boolean;
   hint?: string;
@@ -104,6 +106,7 @@ export const schema = new Schema({
         from: { default: null },
         to: { default: null },
         size: { default: null },
+        hidden: { default: false },
         caption: { default: "" },
         image: { default: false },
         hint: { default: "" },
@@ -163,6 +166,7 @@ export function embedNode(b: EmbedBlock): PMNode {
     from: b.from ?? null,
     to: b.to ?? null,
     size: b.size === "small" || b.size === "large" ? b.size : null,
+    hidden: b.kind === "setlist" && !!b.hidden,
     caption: b.caption ?? "",
     image: !!b.image,
     hint: b.hint ?? "",
@@ -260,6 +264,7 @@ export function jsonFromDoc(doc: PMNode): EditorDoc {
         if (n.attrs.from != null) b.from = Number(n.attrs.from);
         if (n.attrs.to != null) b.to = Number(n.attrs.to);
         if (n.attrs.size) b.size = n.attrs.size;
+        if (n.attrs.hidden) b.hidden = true;
         blocks.push(b);
         break;
       }

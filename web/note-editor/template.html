@@ -98,6 +98,16 @@
   #doc .embed .lyric { font-size: 16px; line-height: 1.9; color: var(--ink); letter-spacing: 0.04em; }
   #doc .embed .lyric:last-of-type { margin-bottom: 4px; }
   #doc .embed .hint { font-size: 11px; line-height: 1.6; color: var(--ink3); letter-spacing: 0.02em; }
+  /* セトリを伏せる目の記号。伏せたカードは薄く (読む側には出ない)。 */
+  #doc .embed .vis {
+    float: right; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px;
+    margin: -4px 0 -4px 4px; padding: 0; border: 0; background: none; color: var(--ink3); -webkit-tap-highlight-color: transparent;
+  }
+  #doc .embed .vis svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  #doc .embed .vis[aria-pressed="true"] { color: var(--ink); }
+  #doc .embed.hidden > :not(.vis):not(.remove) { opacity: 0.35; }
+  body.reading #doc .embed .vis { display: none; }
+  body.reading #doc .embed.hidden { display: none; }
   #doc .embed .remove {
     float: right; margin-left: 12px; padding: 0 2px; border: 0; background: none;
     font-size: 12px; color: var(--ink3); letter-spacing: 0.06em; -webkit-tap-highlight-color: transparent;
@@ -110,7 +120,9 @@
     color: var(--ink); line-height: 1.45;
   }
   #doc .embed.song { grid-template-columns: 2.4em 44px minmax(0, 1fr) auto; }
-  #doc .embed.song .remove { float: none; grid-row: 1; grid-column: 4; margin: 0; }
+  #doc .embed.song[data-kind="setlist"] { grid-template-columns: 2.4em 44px minmax(0, 1fr) auto auto; }
+  #doc .embed.song .vis { grid-row: 1; grid-column: 4; }
+  #doc .embed.song .remove { float: none; grid-row: 1; grid-column: 5; margin: 0; }
   #doc .embed.song .no { grid-row: 1; grid-column: 1; }
   #doc .embed.song .art { grid-row: 1; grid-column: 2; }
   #doc .embed.song .m { grid-row: 1; grid-column: 3; }

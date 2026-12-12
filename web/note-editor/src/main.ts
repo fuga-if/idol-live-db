@@ -76,7 +76,7 @@ meta.addEventListener("click", () => {
 class EmbedView implements NodeView {
   dom: HTMLElement;
   constructor(node: PMNode, view: EditorView, getPos: () => number | undefined) {
-    const a = node.attrs as { kind: string; id: string; from: number | null; size: SongSize | null; caption: string; image: boolean; hint: string; lines: string[] | null; song: { no?: number; title: string; sub: string; art?: string; am?: string; detail?: string } | null };
+    const a = node.attrs as { kind: string; id: string; from: number | null; size: SongSize | null; hidden: boolean; caption: string; image: boolean; hint: string; lines: string[] | null; song: { no?: number; title: string; sub: string; art?: string; am?: string; detail?: string } | null };
     const div = document.createElement("div");
     div.className = "embed";
     div.contentEditable = "false";
@@ -93,6 +93,11 @@ class EmbedView implements NodeView {
       if (pos !== undefined) removeEmbed(view, pos);
     });
     div.appendChild(remove);
+    // セトリは外さずに伏せられる (読む側には出ない)。外すと選び直しになるので、目の記号 1 つで行き来する。
+    if (a.kind === "setlist") {
+      if (a.hidden) div.classList.add("hidden");
+      div.insertBefore(visibilityToggle(view, getPos, a.hidden), remove);
+    }
     if (a.song) {
       // 曲とセトリの 1 曲は曲のカード (曲順・ジャケ・曲名・歌った人・試聴)。読む側の 1 曲の行と同じ中身。
       // 曲順はセトリの 1 曲だけ (曲の差し込みには無いので、その列を詰める)。
@@ -169,11 +174,35 @@ class EmbedView implements NodeView {
     this.dom = div;
   }
   stopEvent(e: Event): boolean {
-    return !!(e.target as HTMLElement).closest?.(".remove, .art.playable, .player, .size");
+    return !!(e.target as HTMLElement).closest?.(".remove, .vis, .art.playable, .player, .size");
   }
   ignoreMutation(): boolean {
     return true;
   }
+}
+
+const EYE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const EYE_OFF =
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.8 10.8 0 0112 5c6.4 0 10 7 10 7a17.6 17.6 0 01-3.2 4.1M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7a10.4 10.4 0 005.4-1.6"/><path d="M9.9 9.9a3 3 0 004.2 4.2"/></svg>';
+
+/** セトリを伏せる／戻す目の記号。伏せている間は閉じた目。 */
+function visibilityToggle(view: EditorView, getPos: () => number | undefined, hidden: boolean): HTMLElement {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "vis";
+  btn.innerHTML = hidden ? EYE_OFF : EYE;
+  btn.setAttribute("aria-pressed", String(hidden));
+  btn.setAttribute("aria-label", hidden ? "伏せています。押すと読む人に見せる" : "読む人に見せています。押すと伏せる");
+  btn.title = hidden ? "見せる" : "伏せる";
+  btn.addEventListener("mousedown", (e) => e.preventDefault());
+  btn.addEventListener("click", (e) => {
+    e.preventDefault();
+    const pos = getPos();
+    const node = pos === undefined ? null : view.state.doc.nodeAt(pos);
+    if (pos === undefined || !node) return;
+    view.dispatch(view.state.tr.setNodeMarkup(pos, undefined, { ...node.attrs, hidden: !node.attrs.hidden }));
+  });
+  return btn;
 }
 
 const SIZES: { value: SongSize | null; label: string }[] = [
@@ -272,7 +301,9 @@ function decorations(state: EditorState): DecorationSet {
   const curIndex = focused ? sel.$from.index(0) : -1;
   const kids: { node: PMNode; pos: number }[] = [];
   state.doc.forEach((node, pos) => kids.push({ node, pos }));
-  const open = (i: number) => isEmptyPara(kids[i]?.node) && i !== curIndex;
+  // 伏せたセトリは公開前のプレビューでは無いもの (読む側と同じく、前後のカードがそのままつながる)。
+  const gone = (i: number) => reading && kids[i]?.node.type === nodes.embed && !!kids[i]!.node.attrs.hidden;
+  const open = (i: number) => (isEmptyPara(kids[i]?.node) && i !== curIndex) || gone(i);
   // つなぐのはセトリの曲どうしだけ (曲の差し込みは 1 枚ずつのカード)。
   const sameShow = (a?: PMNode, b?: PMNode) =>
     isSongEmbed(a) && isSongEmbed(b) && a!.attrs.kind === "setlist" && b!.attrs.kind === "setlist" && a!.attrs.id === b!.attrs.id;
@@ -285,7 +316,7 @@ function decorations(state: EditorState): DecorationSet {
     if (sameShow(k.node, shown[j + 1]?.node)) add(k.i, "jb");
   });
   kids.forEach((_, i) => {
-    if (!open(i)) return;
+    if (!open(i) || gone(i)) return;
     add(i, "empty");
     let a = i - 1;
     let z = i + 1;
