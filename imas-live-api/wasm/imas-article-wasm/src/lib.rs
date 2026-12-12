@@ -210,7 +210,7 @@ mod tests {
     fn render_note_uses_placeholders() {
         assert_eq!(
             render_note_json("[曲](song:a b)\n\n::setlist[s1]{from=2 to=3}\n\n::web[https://example.com/]"),
-            "{\"html\":\"<p><a href=\\\"/__ref/song/a%20b\\\">曲</a></p><div data-note-embed=\\\"setlist\\\" data-id=\\\"s1\\\" data-from=\\\"2\\\" data-to=\\\"3\\\"></div><a class=\\\"note-embed note-embed--web\\\" href=\\\"https://example.com/\\\" rel=\\\"nofollow noopener noreferrer ugc\\\" target=\\\"_blank\\\"><span class=\\\"note-embed__host\\\">example.com</span><span class=\\\"note-embed__url\\\">https://example.com/</span></a>\",\"refs\":[{\"kind\":\"show\",\"id\":\"s1\"},{\"kind\":\"song\",\"id\":\"a b\"}]}"
+            "{\"html\":\"<p><a href=\\\"/__ref/song/a%20b\\\">曲</a></p><div data-note-embed=\\\"setlist\\\" data-id=\\\"s1\\\" data-from=\\\"2\\\" data-to=\\\"3\\\" data-size=\\\"\\\"></div><a class=\\\"note-embed note-embed--web\\\" href=\\\"https://example.com/\\\" rel=\\\"nofollow noopener noreferrer ugc\\\" target=\\\"_blank\\\"><span class=\\\"note-embed__host\\\">example.com</span><span class=\\\"note-embed__url\\\">https://example.com/</span></a>\",\"refs\":[{\"kind\":\"show\",\"id\":\"s1\"},{\"kind\":\"song\",\"id\":\"a b\"}]}"
         );
     }
 }
