@@ -15,4 +15,8 @@ playStoreUrl: string | null,
  * TS は「あればリンクを出す」だけを書けばよく、アカウントを畳んだり移したりしても
  * 出面のコードを触らずに済む (Google Play を `None` にしてあるのと同じ扱い)。
  */
-xUrl: string | null, privacyUrl: string, supportUrl: string, termsUrl: string, repositoryUrl: string, };
+xUrl: string | null, privacyUrl: string, supportUrl: string, termsUrl: string, repositoryUrl: string, 
+/**
+ * Safari のスマートバナー (`apple-itunes-app`) に渡す App Store のアプリ ID。
+ */
+appleAppId: string, };
