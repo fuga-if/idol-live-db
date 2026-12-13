@@ -298,6 +298,19 @@ class UserMarkRepository(
         return uniffi.imas_core.lyricLikesParse(next).contains(lineId)
     }
 
+    /** ON/OFF を指定して書く (既にその状態なら何もしない)。 */
+    suspend fun setOn(type: String, id: String, kind: String, on: Boolean) {
+        if (dao.isOn(type, id, kind) == on) return
+        if (on) dao.upsert(UserMark(type, id, kind, true, null, stamp(type, id, kind)))
+        else writeOff(type, id, kind)
+        onMarksChanged()
+    }
+
+    /** 与えた公演のうち視聴済みの印が付いているものの id (視聴は公演の印、参加とは別)。 */
+    suspend fun watchedShowIds(showIds: List<String>): Set<String> =
+        if (showIds.isEmpty()) emptySet()
+        else dao.onIdsIn(UserMark.SHOW, UserMark.WATCHED, showIds).toSet()
+
     /** 与えた公演のうち参加マークが付いているものの id。 */
     suspend fun attendedShowIds(showIds: List<String>): Set<String> =
         if (showIds.isEmpty()) emptySet()

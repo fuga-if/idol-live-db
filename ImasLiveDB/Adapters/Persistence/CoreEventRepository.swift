@@ -162,6 +162,22 @@ struct CoreEventRepository: EventReading {
         }
     }
 
+    func watchedEventsWithDate() async throws -> [EventWithDate] {
+        try await snapshot.withStore { store in
+            let showIds = try await database.fetchMarkedEntityIdsAsync(entity: .show, kind: .watched)
+            return try store.markedEventsWithDate(eventIds: [], showIds: showIds)
+                .map(CoreRecordMapping.eventWithDate(from:))
+        }
+    }
+
+    func discOwnedEventsWithDate() async throws -> [EventWithDate] {
+        try await snapshot.withStore { store in
+            let eventIds = try await database.fetchMarkedEntityIdsAsync(entity: .event, kind: .owned)
+            return try store.markedEventsWithDate(eventIds: eventIds, showIds: [])
+                .map(CoreRecordMapping.eventWithDate(from:))
+        }
+    }
+
     func attendedEventTypeSets() async throws -> (live: Set<String>, stream: Set<String>, liveViewing: Set<String>) {
         try await snapshot.withStore { store in
             // 種別 (text_value) つきで渡す必要があるので id だけの取得 API では足りない。

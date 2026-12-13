@@ -43,3 +43,11 @@ pub fn mark_sync_wire_time(updated_at: &str) -> String {
 pub fn mark_sync_stamp(previous: Option<String>, now_ms: f64) -> String {
     mark_sync::stamp(previous.as_deref(), now_ms as i64)
 }
+
+/// 視聴済み・円盤の印を出すか (`show_dates_json` は `["YYYY-MM-DD", …]`、`today` は JST の今日)。
+/// 始まっていないライブには出さない。規則はアプリと同じ `imas_core::domain::viewing_marks`。
+#[wasm_bindgen]
+pub fn mark_viewing_offered(show_dates_json: &str, today: &str) -> bool {
+    let dates: Vec<String> = serde_json::from_str(show_dates_json).unwrap_or_default();
+    imas_core::domain::viewing_marks::viewing_marks_offered(&dates, today)
+}

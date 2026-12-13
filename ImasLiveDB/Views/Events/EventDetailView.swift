@@ -14,6 +14,7 @@ struct EventDetailView: View {
     @State private var sheetDestination: DetailDestination?
     /// 公演単位の参加管理シート。
     @State private var showAttendanceSheet = false
+    @State private var showWatchedSheet = false
     @State private var editEvent: Event?
     @State private var editShow: Show?
     /// 新規公演追加 sheet の表示フラグ。
@@ -120,11 +121,16 @@ struct EventDetailView: View {
                 UserMarkBar(
                     entity: .event,
                     entityId: event.id,
-                    kinds: [.attended, .favorite, .note],
+                    // 視聴・円盤は始まったライブだけ (規則はコア)。参加とは別の印で回収には数えない。
+                    kinds: vm.offersViewingMarks
+                        ? [.attended, .watched, .owned, .favorite, .note]
+                        : [.attended, .favorite, .note],
                     seed: seed,
                     brand: brandSeed,
                     onAttendedTap: { showAttendanceSheet = true },
-                    attendedIsOn: !vm.attendedShowIds.isEmpty
+                    attendedIsOn: !vm.attendedShowIds.isEmpty,
+                    onWatchedTap: { watchedTapped() },
+                    watchedIsOn: !vm.watchedShowIds.isEmpty
                 )
                 .padding(.horizontal, DS.Space.screen)
 
@@ -236,6 +242,11 @@ struct EventDetailView: View {
         .sheet(isPresented: $showLoginPrompt) {
             LoginToEditSheet(onSignedIn: { resumePendingIntent() })
         }
+        .sheet(isPresented: $showWatchedSheet) {
+            EventWatchedSheet(shows: vm.shows, seed: seed, brand: brandSeed) {
+                vm.recomputeWatchedShows()
+            }
+        }
         .sheet(isPresented: $showAttendanceSheet) {
             EventAttendanceSheet(shows: vm.shows, event: event, seed: seed, brand: brandSeed) {
                 vm.recomputeAttendedShows()
@@ -245,6 +256,23 @@ struct EventDetailView: View {
         .imasLoadAfterTransition { await vm.loadData(event: event) }
         .onAppear { RecentsService.shared.record(kind: .event, id: event.id, name: event.name) }
         .trackScreen("event_detail")
+    }
+
+    /// 視聴の印: 公演が 1 つならその場で付け外し、複数なら公演を選ぶシート。
+    private func watchedTapped() {
+        let today = JSTDay.today()
+        let offered = vm.shows.filter { viewingMarksOffered(showDates: [$0.date], today: today) }
+        guard offered.count == 1, let show = offered.first else {
+            showWatchedSheet = true
+            return
+        }
+        AppAnalytics.tap("event_watched.toggle_single")
+        do {
+            try UserMarkService.shared.toggle(.watched, entity: .show, id: show.id)
+        } catch {
+            LocalWriteFailure.report(error, action: "視聴の記録")
+        }
+        vm.recomputeWatchedShows()
     }
 
     // MARK: - Panel 0: 公演・セトリ

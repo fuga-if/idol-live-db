@@ -42,6 +42,8 @@ fun RecordsHubScreen(
     onLedgerClick: () -> Unit,
     onCardCaseClick: () -> Unit,
     onPlaylistsClick: () -> Unit,
+    onWatchedClick: () -> Unit,
+    onDiscOwnedClick: () -> Unit,
     viewModel: ProduceViewModel = viewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -58,7 +60,9 @@ fun RecordsHubScreen(
             onMasteryClick = onMasteryClick,
             onLedgerClick = onLedgerClick,
             onCardCaseClick = onCardCaseClick,
-            onPlaylistsClick = onPlaylistsClick
+            onPlaylistsClick = onPlaylistsClick,
+            onWatchedClick = onWatchedClick,
+            onDiscOwnedClick = onDiscOwnedClick
         )
     }
 }

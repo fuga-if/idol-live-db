@@ -63,7 +63,7 @@ const ev = page<EventPage>(Astro.props.data);
       </Fragment>
     </DetailHead>
     {/* 自分の記録 (ログイン中だけ。アプリと同じ記録をアカウントで同期) */}
-    <MarkBar entity="event" id={ev.id} kinds={["favorite", "note"]} />
+    <MarkBar entity="event" id={ev.id} kinds={["owned", "favorite", "note"]} dates={ev.shows.map((s) => s.date)} />
     <StatStrip items={ev.statTiles} label="このライブの数" />
   </Fragment>
 

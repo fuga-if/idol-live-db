@@ -67,6 +67,7 @@ pub mod ticket_sales;
 pub mod timeline_layout;
 pub mod timeline_queries;
 pub mod unit_queries;
+pub mod viewing_marks;
 pub mod weighted_sampling;
 
 pub mod app_navigation;

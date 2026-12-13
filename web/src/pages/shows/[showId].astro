@@ -64,7 +64,7 @@ const next = siblings[position + 1] ?? null;
       </Fragment>
     </DetailHead>
     {/* 自分の記録 (ログイン中だけ。アプリと同じ記録をアカウントで同期) */}
-    <MarkBar entity="show" id={show.id} kinds={["attended", "favorite", "note", "seat"]} />
+    <MarkBar entity="show" id={show.id} kinds={["attended", "watched", "favorite", "note", "seat"]} dates={[show.dateBadge.iso]} />
     {
       siblingsAsPager && (
         <Pager label="このライブの公演" prev={prev?.path} next={next?.path} numeric>

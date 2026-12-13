@@ -26,6 +26,12 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ConfirmationNumber
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.HowToReg
+import androidx.compose.material.icons.filled.OndemandVideo
+import androidx.compose.material.icons.filled.Album
+import androidx.compose.material.icons.outlined.OndemandVideo
+import androidx.compose.material.icons.outlined.Album
+import com.fugaif.imaslivedb.data.model.JstDay
+import uniffi.imas_core.viewingMarksOffered
 import androidx.compose.material.icons.filled.LibraryMusic
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.MusicNote
@@ -195,16 +201,27 @@ fun EventDetailScreen(
     var legacyEventAttended by remember(eventId) { mutableStateOf(false) }
     var showAttendanceSheet by remember(eventId) { mutableStateOf(false) }
     val attendOn = attendedShowIds.isNotEmpty() || legacyEventAttended
+    // 視聴は公演の印 (参加とは別で回収に数えない)。円盤はライブの印。どちらも始まったライブだけ出す (規則はコア)。
+    var watchedShowIds by remember(eventId) { mutableStateOf<Set<String>>(emptySet()) }
+    var discOn by remember(eventId) { mutableStateOf(false) }
+    var showWatchedSheet by remember(eventId) { mutableStateOf(false) }
+    val viewingOffered = remember(uiState.shows) {
+        uiState.shows.isNotEmpty() && viewingMarksOffered(uiState.shows.map { it.date }, JstDay.today())
+    }
 
     suspend fun reloadAttendance() {
         attendedShowIds = marks.attendedShowIds(uiState.shows.map { it.id })
+    }
+    suspend fun reloadWatched() {
+        watchedShowIds = marks.watchedShowIds(uiState.shows.map { it.id })
     }
 
     LaunchedEffect(eventId) {
         favOn = marks.isOn(UserMark.EVENT, eventId, UserMark.FAVORITE)
         legacyEventAttended = marks.isOn(UserMark.EVENT, eventId, UserMark.ATTENDED)
+        discOn = marks.isOn(UserMark.EVENT, eventId, UserMark.OWNED)
     }
-    LaunchedEffect(uiState.shows) { reloadAttendance() }
+    LaunchedEffect(uiState.shows) { reloadAttendance(); reloadWatched() }
     // 参加の札・開催期間はマークに依るので、マークが変わるたびにコアへ問い直す。
     LaunchedEffect(eventId, attendedShowIds, legacyEventAttended, reloadToken) {
         viewModel.refreshHero(context, eventId, attendedShowIds, legacyEventAttended)
@@ -265,7 +282,31 @@ fun EventDetailScreen(
                                 ?.let { favOn = it }
                         }
                     },
-                    onAttendToggle = { showAttendanceSheet = true }
+                    onAttendToggle = { showAttendanceSheet = true },
+                    viewing = if (!viewingOffered) null else ViewingMarks(
+                        watchedOn = watchedShowIds.isNotEmpty(),
+                        onWatchedClick = {
+                            // 公演が 1 つならその場で付け外し、複数なら公演を選ぶシート。
+                            val today = JstDay.today()
+                            val offered = uiState.shows.filter { viewingMarksOffered(listOf(it.date), today) }
+                            val single = offered.singleOrNull()
+                            if (single == null) {
+                                showWatchedSheet = true
+                            } else {
+                                scope.launch {
+                                    localWrite("視聴の記録") { marks.toggle(UserMark.SHOW, single.id, UserMark.WATCHED) }
+                                    reloadWatched()
+                                }
+                            }
+                        },
+                        discOn = discOn,
+                        onDiscClick = {
+                            scope.launch {
+                                localWrite("円盤の記録") { marks.toggle(UserMark.EVENT, eventId, UserMark.OWNED) }
+                                    ?.let { discOn = it }
+                            }
+                        }
+                    )
                 )
                 ImasTabs(
                     labels = listOf("公演・セトリ", "出演", "情報"),
@@ -308,6 +349,16 @@ fun EventDetailScreen(
             onCreated = {},
             initialSubject = com.fugaif.imaslivedb.data.community.CommunityApi.PollSubject(uniffi.imas_core.PollSubjectKind.SHOW, show.id),
             initialTarget = uniffi.imas_core.PollCardTarget.PERFORMANCE
+        )
+    }
+
+    if (showWatchedSheet) {
+        EventWatchedSheet(
+            shows = uiState.shows,
+            seed = seed,
+            brand = brand,
+            onDismiss = { showWatchedSheet = false },
+            onChange = { scope.launch { reloadWatched() } }
         )
     }
 
@@ -384,6 +435,14 @@ fun EventDetailScreen(
 
 // MARK: - Hero
 
+/** 視聴・円盤の印 (始まったライブだけ。出さないときは null)。 */
+private class ViewingMarks(
+    val watchedOn: Boolean,
+    val onWatchedClick: () -> Unit,
+    val discOn: Boolean,
+    val onDiscClick: () -> Unit
+)
+
 @Composable
 private fun Hero(
     state: EventDetailUiState,
@@ -393,7 +452,8 @@ private fun Hero(
     seed: String?,
     brand: String?,
     onFavToggle: () -> Unit,
-    onAttendToggle: () -> Unit
+    onAttendToggle: () -> Unit,
+    viewing: ViewingMarks?
 ) {
     Column(modifier = Modifier.fillMaxWidth().padding(horizontal = DS.Space.screen, vertical = DS.Space.gap)) {
         // 色の点は何も伝えないので置かない (合同は下の行の「合同」で示す)。
@@ -418,6 +478,20 @@ private fun Hero(
                     isOn = attendOn,
                     onClick = onAttendToggle
                 )
+                if (viewing != null) {
+                    ImasMarkTile(
+                        icon = if (viewing.watchedOn) Icons.Filled.OndemandVideo else Icons.Outlined.OndemandVideo,
+                        label = "視聴",
+                        isOn = viewing.watchedOn,
+                        onClick = viewing.onWatchedClick
+                    )
+                    ImasMarkTile(
+                        icon = if (viewing.discOn) Icons.Filled.Album else Icons.Outlined.Album,
+                        label = "円盤",
+                        isOn = viewing.discOn,
+                        onClick = viewing.onDiscClick
+                    )
+                }
             }
         }
         // 参加の札 (参加予定・あと N 日 / 参加済み) の判定と文言はコア。

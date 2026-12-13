@@ -177,7 +177,7 @@ final class UserMarkService {
         rows = byKey
 
         let boolKinds: Set<String> = Set(
-            [UserMarkKind.collected, .favorite, .myPick, .attended, .owned].map(\.rawValue))
+            [UserMarkKind.collected, .favorite, .myPick, .attended, .owned, .watched].map(\.rawValue))
         var marks: Set<String> = []
         var mastery: [String: UInt8] = [:]
         // 付いているとみなす規則はコア (`UserMark.meaningful`)。
