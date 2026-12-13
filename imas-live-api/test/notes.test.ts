@@ -289,7 +289,7 @@ describe("ノート", () => {
     expect(html.match(/note-setlist--one/g)).toHaveLength(2);
     // 2 つ目だけが前の行につながる。
     expect(html.match(/note-setlist--joined/g)).toHaveLength(1);
-    expect(html).toContain('<ol class="setlist__rows" start="13">');
+    expect(html).toContain('<span class="setlist__no num num--small">13</span>');
     expect(html).not.toContain("note-setlist__head");
     // 1 曲の行はジャケ・歌った人・試聴 (id が数字の曲だけ)。試聴はその札の下に開く。
     expect(html).toContain('src="https://is1.mzstatic.com/a.jpg"');

@@ -29,7 +29,7 @@
 
 import { getAuthUser } from "../auth";
 import { checkNoteMarkdown } from "../article_markdown";
-import { embedCardKind, loadCards, renderNote, type Card } from "../note_render";
+import { embedCardKind, loadCards, renderNote, sungCount, type Card } from "../note_render";
 import { postChannelMessage } from "../discord";
 import { checkRateLimit, type RateLimitAction } from "../rate_limit";
 import { checkIsAdmin, upsertUser } from "../users";
@@ -368,7 +368,8 @@ export async function handleNotes(ctx: RouteContext): Promise<Response | null> {
     const card = (await loadCards(env.MASTER_DB, [{ kind: "show", id: showId }])).get(`show:${showId}`);
     if (!card) return error("Not found", 404);
     const name = [card.eventName, card.title].filter(Boolean).join(" ");
-    const songs = (card.setlist ?? []).map((r) => ({
+    // 選べるのは歌った行だけ (音源再生の行は番号が無く、1 曲ずつの差し込みでは前後の曲に付いて出る)。
+    const songs = (card.setlist ?? []).flatMap((r) => (r.no === null ? [] : [{
       showId,
       position: r.no,
       section: r.section ?? "",
@@ -376,7 +377,7 @@ export async function handleNotes(ctx: RouteContext): Promise<Response | null> {
       sub: r.sub ?? "",
       artworkUrl: r.artworkUrl ?? null,
       appleMusicId: r.appleMusicId ?? null,
-    }));
+    }]));
     return json({ name, songs }, 200, PUBLIC_CACHE);
   }
 
@@ -597,7 +598,7 @@ function showSummaries(showIds: string[], cards: Map<string, Card>) {
 /** 一覧の見出しに使う公演の札の要約 (セトリは含めない)。 */
 function showSummary(id: string, card: Card | undefined) {
   if (!card) return null;
-  return { id, title: card.title, eventName: card.eventName ?? null, day: card.day ?? null, date: card.date ?? null, venue: card.venue ?? null, color: card.color ?? null, themeKey: card.themeKey ?? null, path: card.path, songCount: card.setlist?.length ?? 0 };
+  return { id, title: card.title, eventName: card.eventName ?? null, day: card.day ?? null, date: card.date ?? null, venue: card.venue ?? null, color: card.color ?? null, themeKey: card.themeKey ?? null, path: card.path, songCount: sungCount(card) };
 }
 
 export type CoverTile = { kind: "song" | "idol" | "unit"; title: string; artworkUrl: string | null; themeKey: string | null };
@@ -637,7 +638,7 @@ export function buildCover(refs: { kind: string; id: string }[], showIds: string
   const shows = [...attached, ...refs.filter((r) => r.kind === "show" && !showIds.includes(r.id)).map((r) => cards.get(`show:${r.id}`))];
   for (const sc of shows) {
     for (const row of sc?.setlist ?? []) {
-      if (row.artworkUrl) push({ kind: "song", title: row.title, artworkUrl: row.artworkUrl, themeKey: row.themeKey ?? null }, `song:${row.songId}`);
+      if (row.no !== null && row.artworkUrl) push({ kind: "song", title: row.title, artworkUrl: row.artworkUrl, themeKey: row.themeKey ?? null }, `song:${row.songId}`);
     }
   }
   return { tiles, brand, themeKey };

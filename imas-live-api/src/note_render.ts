@@ -11,7 +11,8 @@
 import { renderNoteMarkdown } from "./article_markdown";
 
 export type CardSetlistRow = {
-  no: number;
+  /** 歌った行の曲順 (1 から)。DJ・BGM などの音源再生の行は null (番号を振らない。公演ページと同じ)。 */
+  no: number | null;
   section: string | null;
   songId: string;
   title: string;
@@ -137,7 +138,7 @@ function chipCard(card: Card, compact = false): string {
       ? `<span class="stub__top" aria-hidden="true">${MONTH[+m[2] - 1]}</span><span class="stub__big num num--date" aria-hidden="true">${m[3]}</span><span class="stub__bottom" data-weekday="${wd === "SAT" ? "saturday" : wd === "SUN" ? "sunday" : "weekday"}" aria-hidden="true">${wd}</span><span class="u-visually-hidden">${+m[1]}年${+m[2]}月${+m[3]}日</span>`
       : `<span class="stub__none">未定</span>`;
     const title = [card.eventName, card.kind === "show" ? card.title : null].filter(Boolean).join(" ");
-    const meta = [card.kind === "event" ? null : card.venue, card.setlist?.length ? `${card.setlist.length}曲` : null].filter(Boolean).map((s) => escapeHtml(s!));
+    const meta = [card.kind === "event" ? null : card.venue, sungCount(card) ? `${sungCount(card)}曲` : null].filter(Boolean).map((s) => escapeHtml(s!));
     return `<div class="note-embed note-embed--card"><${tag} class="stub"${theme}${hrefAttr}><span class="stub__date">${date}</span><span class="stub__perf" aria-hidden="true"></span><span class="stub__bar" aria-hidden="true"></span><span class="stub__body"><span class="stub__title u-underline-hover">${escapeHtml(
       title || card.title
     )}</span>${meta.length ? `<span class="stub__sub">${meta.join(" · ")}</span>` : ""}</span><span class="stub__trailing">${CHEVRON}</span></${tag}></div>`;
@@ -183,24 +184,49 @@ function songWidget(card: Card, size: string): string {
   }${card.singer ? `<span class="note-song__singer">${escapeHtml(card.singer)}</span>` : ""}${detail}${actions}</div></div>${am ? `<div class="note-song__player" data-am-player hidden></div>` : ""}</div>`;
 }
 
+/** 歌った行の曲数 (音源再生の行は数えない)。 */
+export function sungCount(card: Pick<Card, "setlist">): number {
+  return (card.setlist ?? []).filter((r) => r.no !== null).length;
+}
+
+/**
+ * 差し込みの範囲 (歌った曲の番号 from〜to) に入る行。DJ・BGM などの音源再生の行は番号を持たないので、
+ * 「すぐ後ろの歌った曲に付く」とみなす: from の手前の音源の行は from の側、最後の曲の後ろの音源の行は
+ * 最後の曲を含む範囲の側。1 曲だけ (from == to) の差し込みは、手前の曲の差し込みから続いているときだけ
+ * 手前の音源の行を付ける (1 曲ずつ並べたセトリで DJ パートが抜けないように)。
+ */
+export function setlistRange(rows: CardSetlistRow[], from: number | null, to: number | null, continues = false): CardSetlistRow[] {
+  if (from === null || to === null) return rows;
+  const at = (n: number) => rows.findIndex((r) => r.no === n);
+  const first = at(from);
+  const last = at(to);
+  if (first < 0 || last < 0) return rows.filter((r) => r.no !== null && r.no >= from && r.no <= to);
+  const lastSung = rows.reduce((m, r) => (r.no !== null && r.no > m ? r.no : m), 0);
+  const single = from === to;
+  const lo = single && !continues && from !== 1 ? first : from === 1 ? 0 : at(from - 1) + 1;
+  const hi = to === lastSung ? rows.length - 1 : last;
+  return rows.slice(lo, hi + 1);
+}
+
 /**
  * セトリの抜き出し。Web の公演ページのセトリ (card setlist) と同じ形。
  * 1 曲だけ (from == to) は頭の帯を付けない曲の行だけにする: 感想を挟みながら 1 曲ずつ並べる書き方で、
  * 間に何も書かれていなければ続いた 1 曲の行どうしが CSS でつながって 1 つのセトリに見える。
+ * `continues` は、すぐ前が同じ公演の 1 つ前の曲の 1 曲の差し込みのとき (間の音源の行をこちらに付ける)。
  */
-function setlistCard(card: Card, from: number | null, to: number | null, joinsPrevious = false): string {
-  const rows = (card.setlist ?? []).filter((r) => (from === null || r.no >= from) && (to === null || r.no <= to));
+function setlistCard(card: Card, from: number | null, to: number | null, joinsPrevious = false, continues = false): string {
+  const rows = setlistRange(card.setlist ?? [], from, to, continues);
   // 曲が見つからない 1 曲 (セトリが直った等) は、黙って消さずに帯つきの札 (公演名と M 番号) で出す。
-  if (from !== null && from === to && rows.length) {
+  if (from !== null && from === to && rows.some((r) => r.no === from)) {
     // 直前が同じ公演の 1 曲の行のときだけ、CSS でつなぐ印を付ける (公演が違えば別のセトリ)。
     // 1 曲の行は曲のカードと同じ中身 (ジャケ・曲名・歌った人・試聴)。試聴はこの札の下に開く。
     const joined = joinsPrevious ? " note-setlist--joined" : "";
-    const am = amId(rows[0].appleMusicId);
-    return `<section class="note-embed note-setlist note-setlist--one${joined} card setlist"><ol class="setlist__rows" start="${from}">${setlistRows(rows, true)}</ol>${
+    const am = amId(rows.find((r) => r.no === from)?.appleMusicId);
+    return `<section class="note-embed note-setlist note-setlist--one${joined} card setlist"><ol class="setlist__rows">${setlistRows(rows, true)}</ol>${
       am ? `<div class="note-song__player" data-am-player hidden></div>` : ""
     }</section>`;
   }
-  const total = card.setlist?.length ?? 0;
+  const total = sungCount(card);
   const range = from !== null && to !== null ? (from === to ? `M${from}` : `M${from} — M${to}`) : `全${total}曲`;
   const href = safeHref(card.path);
   const name = [card.eventName, card.title].filter(Boolean).join(" ");
@@ -209,7 +235,7 @@ function setlistCard(card: Card, from: number | null, to: number | null, joinsPr
       ? `<a class="note-setlist__all u-underline-hover" href="${escapeHtml(href)}">${escapeHtml(name)}${total ? ` · 全${total}曲` : ""} ›</a>`
       : `<span class="note-setlist__all">${escapeHtml(name)}</span>`
   }</div>`;
-  return `<section class="note-embed note-setlist card setlist">${head}<ol class="setlist__rows" start="${rows[0]?.no ?? 1}">${setlistRows(rows)}</ol></section>`;
+  return `<section class="note-embed note-setlist card setlist">${head}<ol class="setlist__rows">${setlistRows(rows)}</ol></section>`;
 }
 
 /** セトリの行。`single` (1 曲の差し込み) は歌った人の行も付け、ジャケを押すと試聴できる。 */
@@ -220,9 +246,11 @@ function setlistRows(rows: CardSetlistRow[], single = false): string {
       const title = songHref
         ? `<a class="setlist__title u-underline-hover" href="${escapeHtml(songHref)}">${escapeHtml(r.title)}</a>`
         : `<span class="setlist__title">${escapeHtml(r.title)}</span>`;
-      const sub = single && r.sub ? `<p class="note-setlist__sub">${escapeHtml(r.sub)}</p>` : "";
-      const am = single ? amId(r.appleMusicId) : null;
-      return `<li class="setlist__row"${themeAttr(r.themeKey)}><span class="setlist__no num num--small">${r.no}</span>${artwork(r.title, r.artworkUrl, am)}<div class="setlist__main"><p class="setlist__head">${title}</p>${sub}</div></li>`;
+      // 音源再生の行 (DJ・BGM) は番号を振らず、名義 (「DJ ○○」) を添える。試聴は付けない。
+      const playback = r.no === null;
+      const sub = (single || playback) && r.sub ? `<p class="note-setlist__sub">${escapeHtml(r.sub)}</p>` : "";
+      const am = single && !playback ? amId(r.appleMusicId) : null;
+      return `<li class="setlist__row"${themeAttr(r.themeKey)}><span class="setlist__no num num--small">${r.no ?? ""}</span>${artwork(r.title, r.artworkUrl, am)}<div class="setlist__main"><p class="setlist__head">${title}</p>${sub}</div></li>`;
     })
     .join("");
 }
@@ -278,7 +306,8 @@ export async function renderNote(db: D1Database | undefined, markdown: string, e
           // すぐ前 (間に文字が無い) が同じ公演の 1 曲の差し込みか。
           const prev = whole.slice(0, offset).match(/<div data-note-embed="setlist" data-id="([^"]*)" data-from="(\d+)" data-to="(\d+)" data-size=""><\/div>$/);
           const joinsPrevious = !!prev && prev[1] === rawId && prev[2] === prev[3] && from !== "" && from === to;
-          return setlistCard(card, from ? Number(from) : null, to ? Number(to) : null, joinsPrevious);
+          const continues = joinsPrevious && Number(prev![2]) === Number(from) - 1;
+          return setlistCard(card, from ? Number(from) : null, to ? Number(to) : null, joinsPrevious, continues);
         }
         if (kind === "song") return songWidget(card, size);
         return chipCard(card);
