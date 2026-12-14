@@ -35,11 +35,11 @@ import uniffi.imas_core.pollShareNote
 import uniffi.imas_core.pollShareSet
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -455,34 +455,45 @@ private fun PollResultShareCard(card: PollResultCard, items: Map<String, PollRes
             }
         }
         card.comment?.let { comment ->
-            CommentBlock(comment, items, Modifier.padding(top = if (card.rest.isEmpty()) 22.dp else 16.dp))
+            // コメントは表彰台と 4 位以降・足を置いた余りの高さに収める (長い題や行の多い結果でも足を押し出さない)。
+            // Column は重みの無い子を先に測るので、重みを付けて足より後に測らせる。足の上の Spacer (重み 1) に
+            // 余りを取られないよう重みを大きくし、足との間は下の余白で空ける。iOS の layoutPriority(-1) と同じ。
+            Box(Modifier.weight(1000f).padding(top = if (card.rest.isEmpty()) 22.dp else 16.dp, bottom = 22.dp)) {
+                CommentBlock(comment, items)
+            }
         }
     }
 }
 
-/** 下に刷るコメント。左に投票先の色の棒、本文、書いた人と投票先。iOS と同じ組み。 */
+/** 下に刷るコメント。左に投票先の色の棒、本文、書いた人と投票先。iOS と同じ組み。本文は与えられた高さで切る。 */
 @Composable
-private fun CommentBlock(comment: PollCardComment, items: Map<String, PollResultShareItem>, modifier: Modifier) {
+private fun CommentBlock(comment: PollCardComment, items: Map<String, PollResultShareItem>) {
     val voted = comment.entityId?.let { items[it] }
     val bar = if (voted != null) rememberShareCardPalette(seed = voted.seed).accent else Color.White.copy(alpha = 0.35f)
-    Row(modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Box(Modifier.width(4.dp).fillMaxHeight().background(bar))
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            // 棒は中身の高さに合わせる (fillMaxHeight の棒だと与えられた高さを全部取りに行く)。
+            .drawBehind { drawRect(bar, size = Size(4.dp.toPx(), size.height)) }
+            .padding(start = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        // 書いた人の行を先に測らせ、本文は残りの高さで省略する。
+        Text(
+            comment.body, fontSize = 16.sp, lineHeight = 22.sp, fontWeight = FontWeight.Bold,
+            color = Color.White, maxLines = 4, overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = false)
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
-                comment.body, fontSize = 16.sp, lineHeight = 22.sp, fontWeight = FontWeight.Bold,
-                color = Color.White, maxLines = 4, overflow = TextOverflow.Ellipsis
+                comment.authorName, fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
+                color = Color.White.copy(alpha = 0.7f), maxLines = 1, overflow = TextOverflow.Ellipsis
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (voted != null) {
                 Text(
-                    comment.authorName, fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
-                    color = Color.White.copy(alpha = 0.7f), maxLines = 1, overflow = TextOverflow.Ellipsis
+                    "・ ${voted.name}に投票", fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
+                    color = Color.White.copy(alpha = 0.5f), maxLines = 1, overflow = TextOverflow.Ellipsis
                 )
-                if (voted != null) {
-                    Text(
-                        "・ ${voted.name}に投票", fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
-                        color = Color.White.copy(alpha = 0.5f), maxLines = 1, overflow = TextOverflow.Ellipsis
-                    )
-                }
             }
         }
     }

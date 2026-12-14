@@ -145,6 +145,9 @@ struct PollShareSheet: View {
         input.comment = includesComment ? pick?.comment : nil
         cardInput = input
         set = includesComment ? pollShareSet(input: input) : built
+        #if DEBUG
+        if let set { PollPreviewHarness.dumpShareImages(set.images.map { PollShareImageCard(image: $0, items: items, size: cardSize) }) }
+        #endif
     }
 }
 
@@ -398,35 +401,40 @@ struct PollResultShareCard: View {
     // MARK: コメント
 
     /// 下に刷るコメント。左に投票先の色の棒、本文、書いた人と投票先。
+    /// 本文は残りの高さに収まるだけ刷る (長い題や行の多い結果でも、見出しと足を押し出さない)。
     private func commentBlock(_ comment: PollCardComment) -> some View {
         let voted = comment.entityId.flatMap { items[$0] }
-        return HStack(alignment: .top, spacing: 12) {
+        return VStack(alignment: .leading, spacing: 8) {
+            Text(comment.body)
+                .font(.system(size: 16, weight: .bold))
+                .foregroundStyle(.white)
+                .lineSpacing(3)
+                .lineLimit(4)
+                .truncationMode(.tail)
+            HStack(spacing: 6) {
+                Text(comment.authorName)
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(.white.opacity(0.7))
+                    .lineLimit(1)
+                if let voted {
+                    Text("・ \(voted.name)に投票")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(.white.opacity(0.5))
+                        .lineLimit(1)
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.leading, 16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        // 棒は本文の高さに合わせる (HStack に置くと棒が残りの高さを全部取りに行く)。
+        .background(alignment: .leading) {
             Rectangle()
                 .fill(voted.map { ShareCardPalette(seed: $0.seed).accent } ?? .white.opacity(0.35))
                 .frame(width: 4)
-            VStack(alignment: .leading, spacing: 8) {
-                Text(comment.body)
-                    .font(.system(size: 16, weight: .bold))
-                    .foregroundStyle(.white)
-                    .lineSpacing(3)
-                    .lineLimit(4)
-                    .fixedSize(horizontal: false, vertical: true)
-                HStack(spacing: 6) {
-                    Text(comment.authorName)
-                        .font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(.white.opacity(0.7))
-                        .lineLimit(1)
-                    if let voted {
-                        Text("・ \(voted.name)に投票")
-                            .font(.system(size: 11, weight: .semibold))
-                            .foregroundStyle(.white.opacity(0.5))
-                            .lineLimit(1)
-                    }
-                }
-            }
         }
-        .fixedSize(horizontal: false, vertical: true)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        // 表彰台と 4 位以降を先に置き、コメントは余りの高さで折る。
+        .layoutPriority(-1)
     }
 
     private func name(_ row: PollCardRow) -> String { items[row.entityId]?.name ?? "" }
