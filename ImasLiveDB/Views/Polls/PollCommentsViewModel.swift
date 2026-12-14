@@ -99,6 +99,13 @@ final class PollCommentsViewModel {
         await load(signedIn: signedIn)
     }
 
+    /// 結果のシェアで全体の画像に載せるコメント (♥ の多い上位 1 件)。いまの並びに関わらず人気順の先頭を読む。
+    func shareComment() async -> PollShareCommentPick? {
+        let request = pollCommentRequest(op: .list(pollId: pollId, sort: .popular, offset: 0, limit: Self.limits.pageSize))
+        guard let json = try? await api.send(request), let page = pollCommentPageFromJson(json: json) else { return nil }
+        return pollShareComment(input: PollShareCommentInput(comments: page.comments, hides: hideStore.load()))
+    }
+
     private func fetchPage(offset: UInt32, limit: UInt32) async -> PollCommentPage? {
         let request = pollCommentRequest(op: .list(pollId: pollId, sort: sort, offset: offset, limit: limit))
         guard let json = try? await api.send(request) else { return nil }

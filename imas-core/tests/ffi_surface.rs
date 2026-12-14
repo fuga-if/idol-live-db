@@ -565,6 +565,7 @@ declare_and_call_checksums! {
     uniffi_imas_core_checksum_func_poll_share_set,
     uniffi_imas_core_checksum_func_poll_share_button_label,
     uniffi_imas_core_checksum_func_poll_share_note,
+    uniffi_imas_core_checksum_func_poll_share_comment,
     uniffi_imas_core_checksum_func_poll_target_meta,
     uniffi_imas_core_checksum_func_poll_targets_in_order,
     uniffi_imas_core_checksum_func_poll_target_from_wire,

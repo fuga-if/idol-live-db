@@ -24,8 +24,13 @@ struct PollShareSheet: View {
     /// 候補のブランド (結果画面で引いた候補から)。分からない候補は渡さない。
     let entryBrands: [PollEntryBrand]
     let brands: [Brand]
+    /// 全体の画像に載せられるコメント (♥ の多い上位 1 件) を引く。nil ならコメントの行を出さない。
+    var loadComment: (() async -> PollShareCommentPick?)? = nil
 
     @State private var set: PollShareSet?
+    @State private var cardInput: PollShareSetInput?
+    @State private var commentPick: PollShareCommentPick?
+    @State private var includesComment = false
     @State private var items: [String: PollResultShareItem] = [:]
     @State private var selected: Set<String> = []
     @State private var showRenderError = false
@@ -45,6 +50,12 @@ struct PollShareSheet: View {
                             } card: {
                                 PollShareImageCard(image: image, items: items, size: cardSize)
                             }
+                        }
+                    }
+                    if let commentPick {
+                        PollShareCommentToggle(pick: commentPick, isOn: includesComment) {
+                            includesComment.toggle()
+                            rebuild()
                         }
                     }
                     if let note = pollShareNote(selectedCount: UInt32(selected.count)) {
@@ -89,6 +100,13 @@ struct PollShareSheet: View {
         SystemShare.present(items: images.map { ShareCardImageSource($0) } + [text])
     }
 
+    /// コメントの付け外しで全体の画像を組み直す (候補の名前・画像は読み直さない)。
+    private func rebuild() {
+        guard var input = cardInput else { return }
+        input.comment = includesComment ? commentPick?.comment : nil
+        set = pollShareSet(input: input)
+    }
+
     private func load() async {
         let now = Date()
         let card = PollResultCardInput(
@@ -102,12 +120,16 @@ struct PollShareSheet: View {
             totalVotes: poll.totalVotes.map { UInt32(clamping: $0) },
             entries: entries.map { PollCardEntryInput(entityId: $0.entityId, voteCount: UInt32(clamping: $0.voteCount)) }
         )
-        let built = pollShareSet(input: PollShareSetInput(
+        let pick = await loadComment?()
+        var input = PollShareSetInput(
             card: card,
             entryBrands: entryBrands,
             brandOrder: brands.sorted { $0.sortOrder < $1.sortOrder }.map(\.id),
-            brandNames: brands.map { BrandShortName(brandId: $0.id, shortName: $0.shortName) }
-        ))
+            brandNames: brands.map { BrandShortName(brandId: $0.id, shortName: $0.shortName) },
+            comment: nil
+        )
+        // 名前を引く候補は、コメントを載せないとき (行の多い方) で集める。
+        let built = pollShareSet(input: input)
         var ids: [String] = []
         var imageIds: Set<String> = []
         for image in built.images {
@@ -115,9 +137,52 @@ struct PollShareSheet: View {
             for row in rows where !ids.contains(row.entityId) { ids.append(row.entityId) }
             imageIds.formUnion(image.card.podium.map(\.entityId))
         }
+        if let id = pick?.comment.entityId, !ids.contains(id) { ids.append(id) }
         items = await PollShareItems.resolve(ids: ids, imageIds: imageIds, target: poll.targetType)
         selected = Set(built.images.filter(\.selectedByDefault).map(\.key))
-        set = built
+        commentPick = pick
+        includesComment = pick?.selectedByDefault ?? false
+        input.comment = includesComment ? pick?.comment : nil
+        cardInput = input
+        set = includesComment ? pollShareSet(input: input) : built
+    }
+}
+
+/// シェアのシートの「上位のコメントを載せる」。押すと全体の画像にコメントが付け外しされる。
+private struct PollShareCommentToggle: View {
+    let pick: PollShareCommentPick
+    let isOn: Bool
+    let onToggle: () -> Void
+
+    var body: some View {
+        Button(action: onToggle) {
+            HStack(alignment: .top, spacing: DS.sp2) {
+                ImasSelectionMark(isSelected: isOn, color: DS.ink, size: 20)
+                VStack(alignment: .leading, spacing: DS.sp1) {
+                    HStack(spacing: DS.sp2) {
+                        Text(pick.label)
+                            .font(.imasScaled(13, weight: .semibold))
+                            .foregroundStyle(isOn ? DS.ink : DS.ink2)
+                        if !pick.caption.isEmpty {
+                            Text(pick.caption)
+                                .font(.imasScaled(12))
+                                .foregroundStyle(DS.ink2)
+                        }
+                    }
+                    Text(pick.comment.body)
+                        .font(.imasScaled(13))
+                        .foregroundStyle(DS.ink2)
+                        .lineLimit(2)
+                        .multilineTextAlignment(.leading)
+                }
+                Spacer(minLength: 0)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(pick.label)
+        .accessibilityValue(isOn ? "選択中" : "未選択")
+        .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 }
 
@@ -323,8 +388,45 @@ struct PollResultShareCard: View {
                         .padding(.top, 16)
                     restGrid.padding(.top, 14)
                 }
+                if let comment = card.comment {
+                    commentBlock(comment).padding(.top, card.rest.isEmpty ? 22 : 16)
+                }
             }
         }
+    }
+
+    // MARK: コメント
+
+    /// 下に刷るコメント。左に投票先の色の棒、本文、書いた人と投票先。
+    private func commentBlock(_ comment: PollCardComment) -> some View {
+        let voted = comment.entityId.flatMap { items[$0] }
+        return HStack(alignment: .top, spacing: 12) {
+            Rectangle()
+                .fill(voted.map { ShareCardPalette(seed: $0.seed).accent } ?? .white.opacity(0.35))
+                .frame(width: 4)
+            VStack(alignment: .leading, spacing: 8) {
+                Text(comment.body)
+                    .font(.system(size: 16, weight: .bold))
+                    .foregroundStyle(.white)
+                    .lineSpacing(3)
+                    .lineLimit(4)
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: 6) {
+                    Text(comment.authorName)
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(.white.opacity(0.7))
+                        .lineLimit(1)
+                    if let voted {
+                        Text("・ \(voted.name)に投票")
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundStyle(.white.opacity(0.5))
+                            .lineLimit(1)
+                    }
+                }
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func name(_ row: PollCardRow) -> String { items[row.entityId]?.name ?? "" }
@@ -371,9 +473,10 @@ struct PollResultShareCard: View {
     // MARK: 4 位以降
 
     private var restGrid: some View {
-        // 縦に読めるよう左列に前半 4 件、右列に残り。
-        let left = Array(card.rest.prefix(4))
-        let right = Array(card.rest.dropFirst(4))
+        // 縦に読めるよう左列に前半 (7 件なら 4 件)、右列に残り。
+        let half = (card.rest.count + 1) / 2
+        let left = Array(card.rest.prefix(half))
+        let right = Array(card.rest.dropFirst(half))
         return HStack(alignment: .top, spacing: 20) {
             column(left)
             column(right)

@@ -574,6 +574,7 @@ fun PollDetailScreen(
             brands = state.brands,
             // 本文はお題名とタグだけ (URL は付けない。画像に結果が刷ってある)。
             shareText = sharePollResultText(detail.title),
+            loadComment = { comments.shareComment() },
             onDismiss = { showResultShare = false }
         )
     }

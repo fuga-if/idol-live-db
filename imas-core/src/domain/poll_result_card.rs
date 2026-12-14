@@ -12,6 +12,8 @@ use chrono::{DateTime, Datelike, FixedOffset};
 const PODIUM_COUNT: usize = 3;
 /// 画像に載せる上限 (表彰台 + 下の 2 列で 10)。
 const CARD_LIMIT: usize = 10;
+/// コメントを載せるときの上限。下の 2 列を 2 段 (4 件) に詰め、空いたところにコメントを置く。
+const CARD_LIMIT_WITH_COMMENT: usize = 7;
 
 /// お題の対象。助数詞 (曲 / 人 / 組 …) を決めるのに使う。名前・印字は poll_v2::poll_target_meta。
 #[derive(uniffi::Enum, Clone, Copy, Debug, PartialEq, Eq)]
@@ -80,8 +82,19 @@ pub struct PollResultCard {
     pub subtitle: String,
     /// 表彰台 (1〜3 位)。並べる順 (2 位・1 位・3 位) は描く側が決める。
     pub podium: Vec<PollCardRow>,
-    /// 表彰台の下に並べる行 (4 位以降、合わせて 10 件まで)。
+    /// 表彰台の下に並べる行 (4 位以降、合わせて 10 件まで。コメントを載せるときは 7 件まで)。
     pub rest: Vec<PollCardRow>,
+    /// 下に刷るコメント (お題に付いた公開コメント)。載せないときは None。
+    pub comment: Option<PollCardComment>,
+}
+
+/// 結果画像に刷るコメント 1 件。
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
+pub struct PollCardComment {
+    pub body: String,
+    pub author_name: String,
+    /// 書いた人の投票先 (札にする)。順位を伏せるお題の開催中は None (札を出さない)。
+    pub entity_id: Option<String>,
 }
 
 /// 票の多い順の票数から順位を付ける (同票は同順位、次は飛ぶ: 1, 2, 2, 4)。
@@ -105,13 +118,18 @@ fn dotted_date(epoch_ms: i64, tz_offset_seconds: i32) -> String {
 }
 
 pub fn poll_result_card(input: &PollResultCardInput) -> PollResultCard {
+    poll_result_card_with(input, None)
+}
+
+fn poll_result_card_with(input: &PollResultCardInput, comment: Option<PollCardComment>) -> PollResultCard {
+    let limit = if comment.is_some() { CARD_LIMIT_WITH_COMMENT } else { CARD_LIMIT };
     let votes: Vec<u32> = input.entries.iter().map(|e| e.vote_count).collect();
     let ranks = competition_ranks(&votes);
     let rows: Vec<PollCardRow> = input
         .entries
         .iter()
         .zip(ranks)
-        .take(CARD_LIMIT)
+        .take(limit)
         .map(|(e, rank)| PollCardRow { rank, entity_id: e.entity_id.clone(), vote_count: e.vote_count })
         .collect();
     let (podium, rest) = rows.split_at(rows.len().min(PODIUM_COUNT));
@@ -131,6 +149,7 @@ pub fn poll_result_card(input: &PollResultCardInput) -> PollResultCard {
         subtitle: format!("{counts} ・ {when}"),
         podium: podium.to_vec(),
         rest: rest.to_vec(),
+        comment,
     }
 }
 
@@ -157,6 +176,8 @@ pub struct PollShareSetInput {
     /// ブランドの並び (ブランド別タブと同じ)。ここに無いブランドは後ろ。
     pub brand_order: Vec<String>,
     pub brand_names: Vec<crate::domain::poll_v2::BrandShortName>,
+    /// 全体の画像に刷るコメント (シートで選んだもの)。載せないときは None。
+    pub comment: Option<PollCardComment>,
 }
 
 /// シェアのシートに並べる画像 1 枚。
@@ -222,7 +243,7 @@ pub fn poll_share_set(input: &PollShareSetInput) -> PollShareSet {
         key: "all".to_string(),
         label: "全体".to_string(),
         brand_id: None,
-        card: poll_result_card(&input.card),
+        card: poll_result_card_with(&input.card, input.comment.clone()),
         digest: None,
         selected_by_default: true,
     }];
@@ -291,6 +312,60 @@ pub fn poll_share_button_label(selected_count: u32) -> String {
 pub fn poll_share_note(selected_count: u32) -> Option<String> {
     (selected_count > X_IMAGE_LIMIT)
         .then(|| format!("X に渡せるのは {X_IMAGE_LIMIT} 枚まで、{} 枚以上だと共有先に X が出ないので保存向け", X_IMAGE_LIMIT + 1))
+}
+
+// ---------------------------------------------------------------------------
+// 結果画像に載せるコメント (♥ の多い上位 1 件)
+// ---------------------------------------------------------------------------
+
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
+pub struct PollShareCommentInput {
+    /// 読み込んだコメント (並びは問わない)。
+    pub comments: Vec<crate::domain::poll_comments::PollComment>,
+    /// 端末で隠したコメント・書き手 (画像にも載せない)。
+    pub hides: crate::domain::poll_comments::PollCommentLocalHides,
+}
+
+/// シェアのシートの「コメントを載せる」の 1 行。
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
+pub struct PollShareCommentPick {
+    /// 全体の画像に刷る中身。
+    pub comment: PollCardComment,
+    /// 行の言葉 (「上位のコメントを載せる」)。
+    pub label: String,
+    /// 行の添え (「♥ 12」)。♥ が無ければ空。
+    pub caption: String,
+    /// 開いたときに載せておくか。
+    pub selected_by_default: bool,
+}
+
+/// 結果のシェアで全体の画像に載せるコメント。公開中で ♥ の多いもの 1 件 (同じ数なら先に書かれた方)。
+/// 確認中・隠されたもの、端末で隠したもの・書き手は載せない。載せられるものが無ければ None。
+pub fn poll_share_comment(input: &PollShareCommentInput) -> Option<PollShareCommentPick> {
+    use crate::domain::poll_comments::PollCommentStatus;
+    let hidden_ids: std::collections::HashSet<&str> = input.hides.comment_ids.iter().map(String::as_str).collect();
+    let hidden_authors: std::collections::HashSet<&str> =
+        input.hides.author_public_ids.iter().map(String::as_str).collect();
+    let top = input
+        .comments
+        .iter()
+        .filter(|c| {
+            c.status == PollCommentStatus::Published
+                && !c.body.trim().is_empty()
+                && !hidden_ids.contains(c.id.as_str())
+                && !c.author_public_id.as_deref().is_some_and(|a| hidden_authors.contains(a))
+        })
+        .min_by(|a, b| b.like_count.cmp(&a.like_count).then(a.created_at.cmp(&b.created_at)))?;
+    Some(PollShareCommentPick {
+        comment: PollCardComment {
+            body: top.body.trim().to_string(),
+            author_name: top.author_name.clone(),
+            entity_id: top.entity_id.clone(),
+        },
+        label: "上位のコメントを載せる".to_string(),
+        caption: if top.like_count > 0 { format!("♥ {}", top.like_count) } else { String::new() },
+        selected_by_default: true,
+    })
 }
 
 // ---------------------------------------------------------------------------
@@ -517,6 +592,7 @@ mod tests {
                 .iter()
                 .map(|(id, n)| crate::domain::poll_v2::BrandShortName { brand_id: id.to_string(), short_name: n.to_string() })
                 .collect(),
+            comment: None,
         }
     }
 
@@ -563,5 +639,58 @@ mod tests {
         assert_eq!(poll_share_button_label(3), "3 枚をシェア");
         assert!(poll_share_note(4).is_none());
         assert!(poll_share_note(5).is_some());
+    }
+
+    fn comment(id: &str, likes: u32, at: i64, status: crate::domain::poll_comments::PollCommentStatus) -> crate::domain::poll_comments::PollComment {
+        crate::domain::poll_comments::PollComment {
+            id: id.into(),
+            body: format!(" {id} の本文 "),
+            entity_id: Some("s0".into()),
+            author_name: format!("{id}さん"),
+            author_public_id: Some(format!("u-{id}")),
+            like_count: likes,
+            status,
+            created_at: at,
+            edited: false,
+        }
+    }
+
+    #[test]
+    fn share_comment_picks_most_liked_published_one() {
+        use crate::domain::poll_comments::{PollCommentLocalHides, PollCommentStatus::*};
+        let comments = vec![
+            comment("a", 3, 10, Published),
+            comment("b", 9, 20, Pending),
+            comment("c", 5, 30, Published),
+            comment("d", 5, 5, Published),
+            comment("e", 99, 1, Hidden),
+        ];
+        let pick = poll_share_comment(&PollShareCommentInput { comments: comments.clone(), hides: PollCommentLocalHides::default() }).unwrap();
+        assert_eq!(pick.comment.body, "d の本文");
+        assert_eq!(pick.caption, "♥ 5");
+        assert!(pick.selected_by_default);
+
+        // 端末で隠した書き手は載せない。
+        let hides = PollCommentLocalHides { comment_ids: vec!["c".into()], author_public_ids: vec!["u-d".into()] };
+        let pick = poll_share_comment(&PollShareCommentInput { comments, hides }).unwrap();
+        assert_eq!(pick.comment.author_name, "aさん");
+
+        assert!(poll_share_comment(&PollShareCommentInput { comments: vec![], hides: PollCommentLocalHides::default() }).is_none());
+    }
+
+    #[test]
+    fn share_set_with_comment_trims_rest_on_overall_only() {
+        let entries: Vec<(String, u32, &str)> = (0..12).map(|i| (format!("s{i}"), 20 - i as u32, if i % 2 == 0 { "cg" } else { "ml" })).collect();
+        let refs: Vec<(&str, u32, &str)> = entries.iter().map(|(a, b, c)| (a.as_str(), *b, *c)).collect();
+        let mut input = share_input(&refs);
+        let without = poll_share_set(&input);
+        assert_eq!(without.images[0].card.rest.len(), 7);
+        assert!(without.images[0].card.comment.is_none());
+
+        input.comment = Some(PollCardComment { body: "よき".into(), author_name: "P".into(), entity_id: None });
+        let with = poll_share_set(&input);
+        assert_eq!(with.images[0].card.rest.len(), 4);
+        assert_eq!(with.images[0].card.comment.as_ref().unwrap().body, "よき");
+        assert!(with.images.iter().skip(1).all(|i| i.card.comment.is_none()));
     }
 }
