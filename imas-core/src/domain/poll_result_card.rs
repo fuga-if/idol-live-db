@@ -12,8 +12,9 @@ use chrono::{DateTime, Datelike, FixedOffset};
 const PODIUM_COUNT: usize = 3;
 /// 画像に載せる上限 (表彰台 + 下の 2 列で 10)。
 const CARD_LIMIT: usize = 10;
-/// コメントを載せるときの上限。下の 2 列を 2 段 (4 件) に詰め、空いたところにコメントを置く。
-const CARD_LIMIT_WITH_COMMENT: usize = 7;
+/// コメントを載せるときの上限。下の 2 列を 1 段 (2 件) に詰め、空いたところにコメントを置く
+/// (題が 2 行のお題でもコメントが 3 行ほど読めるように)。
+const CARD_LIMIT_WITH_COMMENT: usize = 5;
 
 /// お題の対象。助数詞 (曲 / 人 / 組 …) を決めるのに使う。名前・印字は poll_v2::poll_target_meta。
 #[derive(uniffi::Enum, Clone, Copy, Debug, PartialEq, Eq)]
@@ -82,7 +83,7 @@ pub struct PollResultCard {
     pub subtitle: String,
     /// 表彰台 (1〜3 位)。並べる順 (2 位・1 位・3 位) は描く側が決める。
     pub podium: Vec<PollCardRow>,
-    /// 表彰台の下に並べる行 (4 位以降、合わせて 10 件まで。コメントを載せるときは 7 件まで)。
+    /// 表彰台の下に並べる行 (4 位以降、合わせて 10 件まで。コメントを載せるときは 5 件まで)。
     pub rest: Vec<PollCardRow>,
     /// 下に刷るコメント (お題に付いた公開コメント)。載せないときは None。
     pub comment: Option<PollCardComment>,
@@ -689,7 +690,7 @@ mod tests {
 
         input.comment = Some(PollCardComment { body: "よき".into(), author_name: "P".into(), entity_id: None });
         let with = poll_share_set(&input);
-        assert_eq!(with.images[0].card.rest.len(), 4);
+        assert_eq!(with.images[0].card.rest.len(), 2);
         assert_eq!(with.images[0].card.comment.as_ref().unwrap().body, "よき");
         assert!(with.images.iter().skip(1).all(|i| i.card.comment.is_none()));
     }
