@@ -443,7 +443,7 @@ private fun PollResultShareCard(card: PollResultCard, items: Map<String, PollRes
             horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.Bottom
         ) {
-            order.forEach { i -> PodiumSlot(card.podium[i], items[card.podium[i].entityId], isFirst = i == 0, accent = palette.accent) }
+            order.forEach { i -> PodiumSlot(card.podium[i], items[card.podium[i].entityId], isFirst = i == 0, accent = palette.accent, compact = card.comment != null) }
         }
         if (card.rest.isNotEmpty()) {
             Box(Modifier.fillMaxWidth().padding(top = 16.dp).height(1.dp).background(Color.White.copy(alpha = 0.12f)))
@@ -500,8 +500,9 @@ private fun CommentBlock(comment: PollCardComment, items: Map<String, PollResult
 }
 
 @Composable
-private fun PodiumSlot(row: PollCardRow, item: PollResultShareItem?, isFirst: Boolean, accent: Color) {
-    val side = if (isFirst) 148.dp else 112.dp
+private fun PodiumSlot(row: PollCardRow, item: PollResultShareItem?, isFirst: Boolean, accent: Color, compact: Boolean = false) {
+    // コメントを載せるときは表彰台の画像を小さくして、コメントの行を空ける。iOS と同じ。
+    val side = if (isFirst) (if (compact) 120.dp else 148.dp) else (if (compact) 92.dp else 112.dp)
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             "${row.rank}", fontSize = if (isFirst) 44.sp else 32.sp, fontWeight = FontWeight.Black,

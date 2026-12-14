@@ -451,7 +451,9 @@ struct PollResultShareCard: View {
     }
 
     private func podiumSlot(_ row: PollCardRow, isFirst: Bool) -> some View {
-        let side: CGFloat = isFirst ? 148 : 112
+        // コメントを載せるときは表彰台の画像を小さくして、コメントの行を空ける。
+        let compact = card.comment != nil
+        let side: CGFloat = isFirst ? (compact ? 120 : 148) : (compact ? 92 : 112)
         return VStack(spacing: 8) {
             Text("\(row.rank)")
                 .font(.system(size: isFirst ? 44 : 32, weight: .black).width(.compressed).monospacedDigit())
