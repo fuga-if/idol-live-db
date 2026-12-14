@@ -8,7 +8,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -19,8 +18,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.sp
 import com.fugaif.imaslivedb.data.local.localWrite
 import com.fugaif.imaslivedb.data.model.JstDay
 import com.fugaif.imaslivedb.data.model.Show
@@ -30,8 +27,8 @@ import com.fugaif.imaslivedb.ui.designsystem.ImasFormBackdrop
 import com.fugaif.imaslivedb.ui.designsystem.ImasListSection
 import com.fugaif.imaslivedb.ui.designsystem.ImasRowTrailing
 import com.fugaif.imaslivedb.ui.designsystem.ImasSelectableRow
+import com.fugaif.imaslivedb.ui.designsystem.ImasSheetHeading
 import com.fugaif.imaslivedb.ui.theme.DS
-import com.fugaif.imaslivedb.ui.theme.ImasType
 import kotlinx.coroutines.launch
 import uniffi.imas_core.viewingMarksOffered
 
@@ -77,12 +74,7 @@ fun EventWatchedSheet(
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState, containerColor = DS.bg) {
         ImasFormBackdrop(Modifier.fillMaxWidth().fillMaxHeight(0.92f)) {
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
-                Text(
-                    "視聴した公演",
-                    style = ImasType.heading(17.sp, FontWeight.Bold),
-                    color = DS.ink,
-                    modifier = Modifier.padding(horizontal = DS.Space.rowH, vertical = DS.Space.gap)
-                )
+                ImasSheetHeading("視聴した公演")
                 if (offered.size > 1) {
                     ImasListSection(footer = WATCHED_FOOTER) {
                         ImasSelectableRow(

@@ -169,6 +169,22 @@ sealed interface ImasSheetToolbarKind {
 private enum class SheetButtonRole { CANCEL, CONFIRM, CLOSE }
 
 /**
+ * 帯を持たないシートの中で、一覧の上に置く題 (iOS のナビバーの題に当たる)。
+ * 題の文字・色・余白はここで決め、画面では書かない。
+ */
+@Composable
+fun ImasSheetHeading(title: String, modifier: Modifier = Modifier) {
+    Text(
+        title,
+        style = ImasType.heading(17.sp, FontWeight.Bold),
+        color = DS.ink,
+        modifier = modifier
+            .padding(horizontal = DS.Space.rowH, vertical = DS.Space.gap)
+            .semantics { heading() }
+    )
+}
+
+/**
  * シートの頭の帯 (iOS `.imasSheetToolbar(_:)`)。左右のボタンの文言と置き場所は種類が決める。
  * 画面で「閉じる」「完了」を書かない。ボタンは記号 (× / ✓) だけで、言葉は読み上げに使う。
  * iOS 26 のガラスの丸に合わせ、記号は丸の中に置く (確定は墨で塗る)。
