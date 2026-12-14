@@ -439,7 +439,7 @@ private fun PollResultShareCard(card: PollResultCard, items: Map<String, PollRes
     ) {
         val order = listOf(1, 0, 2).filter { it < card.podium.size }
         Row(
-            modifier = Modifier.fillMaxWidth().padding(top = 18.dp),
+            modifier = Modifier.fillMaxWidth().padding(top = if (card.comment == null) 18.dp else 12.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.Bottom
         ) {
@@ -502,17 +502,19 @@ private fun CommentBlock(comment: PollCardComment, items: Map<String, PollResult
 @Composable
 private fun PodiumSlot(row: PollCardRow, item: PollResultShareItem?, isFirst: Boolean, accent: Color, compact: Boolean = false) {
     // コメントを載せるときは表彰台の画像を小さくして、コメントの行を空ける。iOS と同じ。
-    val side = if (isFirst) (if (compact) 120.dp else 148.dp) else (if (compact) 92.dp else 112.dp)
+    val side = if (isFirst) (if (compact) 108.dp else 148.dp) else (if (compact) 84.dp else 112.dp)
+    // 名前の幅は小さくしない (縦に増えないし、曲名が余計に折れる)。
+    val nameWidth = (if (isFirst) 148.dp else 112.dp) + 12.dp
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
-            "${row.rank}", fontSize = if (isFirst) 44.sp else 32.sp, fontWeight = FontWeight.Black,
+            "${row.rank}", fontSize = if (isFirst) (if (compact) 36.sp else 44.sp) else (if (compact) 28.sp else 32.sp), fontWeight = FontWeight.Black,
             color = if (row.rank == 1u) accent else Color.White.copy(alpha = 0.75f)
         )
         PollShareVisual(item, side)
         Text(
             item?.name.orEmpty(), fontSize = if (isFirst) 15.sp else 12.sp, fontWeight = FontWeight.Bold, color = Color.White,
             textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.width(side + 12.dp).height(if (isFirst) 40.dp else 32.dp)
+            modifier = Modifier.width(nameWidth).height(if (isFirst) 40.dp else 32.dp)
         )
         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
             Text("${row.voteCount}", fontSize = if (isFirst) 26.sp else 20.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)

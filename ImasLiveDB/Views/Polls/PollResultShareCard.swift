@@ -385,7 +385,7 @@ struct PollResultShareCard: View {
             VStack(alignment: .leading, spacing: 0) {
                 podiumRow
                     .frame(maxWidth: .infinity)
-                    .padding(.top, 18)
+                    .padding(.top, card.comment == nil ? 18 : 12)
                 if !card.rest.isEmpty {
                     Rectangle().fill(.white.opacity(0.12)).frame(height: 1)
                         .padding(.top, 16)
@@ -453,10 +453,12 @@ struct PollResultShareCard: View {
     private func podiumSlot(_ row: PollCardRow, isFirst: Bool) -> some View {
         // コメントを載せるときは表彰台の画像を小さくして、コメントの行を空ける。
         let compact = card.comment != nil
-        let side: CGFloat = isFirst ? (compact ? 120 : 148) : (compact ? 92 : 112)
+        let side: CGFloat = isFirst ? (compact ? 108 : 148) : (compact ? 84 : 112)
+        // 名前の幅は小さくしない (縦に増えないし、曲名が余計に折れる)。
+        let nameWidth: CGFloat = (isFirst ? 148 : 112) + 12
         return VStack(spacing: 8) {
             Text("\(row.rank)")
-                .font(.system(size: isFirst ? 44 : 32, weight: .black).width(.compressed).monospacedDigit())
+                .font(.system(size: isFirst ? (compact ? 36 : 44) : (compact ? 28 : 32), weight: .black).width(.compressed).monospacedDigit())
                 .foregroundStyle(row.rank == 1 ? palette.accent : .white.opacity(0.75))
             PollShareVisual(item: items[row.entityId], side: side)
             Text(name(row))
@@ -464,7 +466,7 @@ struct PollResultShareCard: View {
                 .foregroundStyle(.white)
                 .multilineTextAlignment(.center)
                 .lineLimit(2)
-                .frame(width: side + 12, height: isFirst ? 40 : 32, alignment: .top)
+                .frame(width: nameWidth, height: isFirst ? 40 : 32, alignment: .top)
             votes(row.voteCount, size: isFirst ? 26 : 20)
         }
     }
