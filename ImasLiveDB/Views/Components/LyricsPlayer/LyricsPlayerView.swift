@@ -33,11 +33,8 @@ struct LyricsPlayerView: View {
     @State private var activeOverlayId: String?
     @State private var followPausedUntil: Date = .distantPast
     @State private var likeToken = 0
-    /// いま出しているコールの添字 (曲の順)。変わった瞬間に震わせる (コール練習)。
+    /// いま出しているコールの添字 (曲の順)。
     @State private var activeCallIndex: Int?
-    @State private var callPulse = 0
-    /// コールのタイミングで震わせるか (端末の設定。既定はオン)。
-    @AppStorage("lyrics.call_haptics") private var callHaptics = true
     @State private var startFailed = false
     @State private var showsAddToPlaylist = false
     @State private var showsQueue = false
@@ -88,7 +85,6 @@ struct LyricsPlayerView: View {
         .onDisappear { LyricsPictureInPicture.shared.setPlayerVisible(false) }
         .task(id: playback.isFullLoaded) { await poll() }
         .sensoryFeedback(.impact(weight: .light), trigger: likeToken)
-        .sensoryFeedback(.impact(weight: .heavy), trigger: callPulse)
         .imasTheme(seed: seed)
         .sheet(isPresented: $showsAddToPlaylist) { AddToPlaylistSheet(song: song) }
         .sheet(isPresented: $showsQueue) { PlayQueueSheet() }
@@ -124,14 +120,6 @@ struct LyricsPlayerView: View {
                               systemImage: pip.isActive ? "pip.exit" : "pip.enter")
                     }
                 }
-                if !allCalls.isEmpty {
-                    Toggle(isOn: Binding(get: { callHaptics }, set: { on in
-                        AppAnalytics.tap("lyrics_player.toggle_call_haptics")
-                        callHaptics = on
-                    })) {
-                        Label("コールで震わせる", systemImage: callHapticsSymbol)
-                    }
-                }
                 if hasTiming {
                     Button {
                         AppAnalytics.tap("karaoke.open_from_player")
@@ -154,13 +142,6 @@ struct LyricsPlayerView: View {
             }
             ImasIconButton(systemImage: "chevron.down", label: "閉じる", size: .small, style: .glass) { dismiss() }
         }
-    }
-
-    /// 「…」の「コールで震わせる」の記号 (入り切りはメニューのチェックで見せる)。
-    /// 端末の記号だと「通話」に読めるので、音楽に合わせて震える記号を使う (iOS 18 から)。
-    private var callHapticsSymbol: String {
-        if #available(iOS 18.0, *) { return "apple.haptics.and.music.note" }
-        return "iphone.radiowaves.left.and.right"
     }
 
     // MARK: - 歌詞
@@ -374,11 +355,9 @@ struct LyricsPlayerView: View {
                 let overlay = lyricActiveOverlay(starts: overlayStarts, positionMs: Int64(ms))
                     .map { lyrics.lines[Int($0)].id }
                 if overlay != activeOverlayId { activeOverlayId = overlay }
-                // コール練習: 次のコールに入った瞬間だけ震わせる (コールが切れたときは震わせない)。
                 let call = lyricActiveCall(starts: callStarts, positionMs: Int64(ms)).map(Int.init)
                 if call != activeCallIndex {
                     activeCallIndex = call
-                    if call != nil, callHaptics, playback.isPlaying { callPulse += 1 }
                 }
             }
             try? await Task.sleep(for: .milliseconds(150))

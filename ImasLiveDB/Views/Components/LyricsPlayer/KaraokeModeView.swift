@@ -44,13 +44,11 @@ struct KaraokeModeView: View {
     @State private var turn: KaraokeTurn?
     @State private var lane: [ImasKaraokeLane.Span] = []
     @State private var followPausedUntil: Date = .distantPast
-    @State private var callPulse = 0
     @State private var tickPulse = 0
     @State private var nudgePulse = 0
     @State private var syncPulse = 0
     /// 手で合わせた・ずらしたときに、下の状態の文を少しの間それに替える。
     @State private var flash: (text: String, until: Date)?
-    @AppStorage("lyrics.call_haptics") private var callHaptics = true
 
     private static let laneWindowMs: Int64 = 20_000
 
@@ -99,7 +97,6 @@ struct KaraokeModeView: View {
         }
         .task { await poll() }
         .onChange(of: mine) { _, ids in KaraokePartStore.save(ids, songId: song.id) }
-        .sensoryFeedback(.impact(weight: .heavy), trigger: callPulse)
         .sensoryFeedback(.impact(weight: .light), trigger: tickPulse)
         .sensoryFeedback(.selection, trigger: nudgePulse)
         .sensoryFeedback(.success, trigger: syncPulse)
@@ -334,13 +331,6 @@ struct KaraokeModeView: View {
                 ImasKaraokeStatus(systemImage: status.symbol, text: status.text)
             }
             Spacer(minLength: 0)
-            if !allCalls.isEmpty {
-                ImasIconButton(systemImage: callHapticsSymbol,
-                               label: callHaptics ? "コールで震わせる: オン" : "コールで震わせる: オフ",
-                               size: .small, style: .glass) {
-                    callHaptics.toggle()
-                }
-            }
             if clock.isSynced {
                 ImasIconButton(systemImage: "arrow.counterclockwise", label: "はじめから合わせ直す",
                                size: .small, style: .glass) {
@@ -353,13 +343,6 @@ struct KaraokeModeView: View {
                 }
             }
         }
-    }
-
-    private var callHapticsSymbol: String {
-        if #available(iOS 18.0, *) {
-            return callHaptics ? "apple.haptics.and.music.note" : "apple.haptics.and.music.note.slash"
-        }
-        return callHaptics ? "iphone.radiowaves.left.and.right" : "iphone.slash"
     }
 
     private struct Status {
@@ -412,7 +395,6 @@ struct KaraokeModeView: View {
         let call = lyricActiveCall(starts: callStarts, positionMs: position).map(Int.init)
         if call != activeCallIndex {
             activeCallIndex = call
-            if call != nil, callHaptics, !clock.isPaused { callPulse += 1 }
         }
         let singers = singersByLine
         let next = mine.isEmpty ? nil : karaokeNextTurn(starts: mainStarts, singers: singers, mine: mine, positionMs: position)
