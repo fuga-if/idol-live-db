@@ -8,6 +8,8 @@ import com.fugaif.imaslivedb.data.model.SongSearchFilter
 import com.fugaif.imaslivedb.data.model.SongWithArtists
 import com.fugaif.imaslivedb.data.repository.SongWithRoles
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.data.local.localWrite
+import com.fugaif.imaslivedb.ui.songs.SongRowMarks
 import com.fugaif.imaslivedb.ui.songs.songTypeLabel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -22,6 +24,8 @@ data class FilteredSongsUiState(
      * 曲そのものは [songs] に入っているので、行の描画は 1 系統で済む。
      */
     val rolesBySongId: Map<String, String> = emptyMap(),
+    /** 行の印。楽曲タブの一覧と同じものを出す (開いた場所で行の情報が減らないように)。 */
+    val marks: SongRowMarks = SongRowMarks(),
     val isLoading: Boolean = true
 )
 
@@ -38,8 +42,11 @@ class FilteredSongsViewModel(
     private val value: String
 ) : AndroidViewModel(app) {
 
+    private val module = AppModule.from(app)
     private val songs = AppModule.from(app).songRepository
     private val idols = AppModule.from(app).idolRepository
+
+    private var marks = SongRowMarks()
 
     private val _uiState = MutableStateFlow(FilteredSongsUiState(title = fallbackTitle()))
     val uiState: StateFlow<FilteredSongsUiState> = _uiState.asStateFlow()
@@ -48,7 +55,19 @@ class FilteredSongsViewModel(
         viewModelScope.launch { load() }
     }
 
+    /** 行を引いて付けた習熟度。書けたらその場で行の表示も変える (楽曲タブと同じ)。 */
+    fun setMastery(songId: String, level: UByte) {
+        viewModelScope.launch {
+            localWrite("習熟度の記録") { module.userMarkRepository.setMastery(songId, level) } ?: return@launch
+            val state = _uiState.value
+            _uiState.value = state.copy(
+                marks = state.marks.copy(masteryLevels = state.marks.masteryLevels + (songId to level))
+            )
+        }
+    }
+
     private suspend fun load() {
+        marks = SongRowMarks.load(module)
         when (kind) {
             SongFilterKind.CREATOR -> {
                 val withRoles = songs.fetchSongsByCreator(value)
@@ -94,7 +113,7 @@ class FilteredSongsViewModel(
 
     private fun emit(title: String, songs: List<SongWithArtists>, roles: Map<String, String> = emptyMap()) {
         _uiState.value = FilteredSongsUiState(
-            title = title, songs = songs, rolesBySongId = roles, isLoading = false
+            title = title, songs = songs, rolesBySongId = roles, marks = marks, isLoading = false
         )
     }
 

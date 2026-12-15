@@ -1,11 +1,8 @@
 package com.fugaif.imaslivedb.ui.filtered
 
 import android.app.Application
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -24,20 +21,23 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.fugaif.imaslivedb.ui.components.SongRow
+import com.fugaif.imaslivedb.data.model.Song
+import com.fugaif.imaslivedb.ui.designsystem.ReadableWidth
+import com.fugaif.imaslivedb.ui.playlists.AddToPlaylistSheet
+import com.fugaif.imaslivedb.ui.songs.SongListItem
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.window.Dialog
 import com.fugaif.imaslivedb.ui.designsystem.ImasListSummary
 import com.fugaif.imaslivedb.ui.designsystem.ImasLoadingState
-import com.fugaif.imaslivedb.ui.theme.DS
-import com.fugaif.imaslivedb.ui.theme.ImasText
-import com.fugaif.imaslivedb.ui.theme.ImasTextRole
 
 /**
  * 絞り込んだ楽曲一覧 (iOS `FilteredSongsView` の移植)。
  *
  * CDシリーズ / シリーズ / リリース年 / ブランド / 曲タイプ / クリエイターの 6 通りを 1 画面で扱う。
- * 行は曲一覧と同じ [SongRow] を使い回す — 「同じものは同じ見た目」でないと、絞り込んだ先が
+ * 行は曲一覧と同じ [SongListItem] を使い回す — 「同じものは同じ見た目」でないと、絞り込んだ先が
  * 別のリストに見えてしまう。クリエイター絞り込みのときだけ、行の下に役割 (作曲・編曲) を足す。
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -56,6 +56,7 @@ fun FilteredSongsScreen(
     )
 ) {
     val state by viewModel.uiState.collectAsState()
+    var playlistTarget by remember { mutableStateOf<Song?>(null) }
 
     Scaffold(
         topBar = {
@@ -73,37 +74,28 @@ fun FilteredSongsScreen(
             when {
                 state.isLoading -> ImasLoadingState()
                 state.songs.isEmpty() -> FilteredEmptyState(Icons.Filled.MusicNote, "楽曲が見つかりません")
-                else -> LazyColumn(Modifier.fillMaxSize()) {
-                    item(key = "count") { ImasListSummary<Nothing>(count = state.songs.size, unit = "曲") }
-                    items(state.songs, key = { it.song.id }) { item ->
-                        val song = item.song
-                        Column {
-                            SongRow(
-                                title = song.title, songId = song.id,
-                                artistNames = item.artistNames,
-                                unitName = song.unitName,
-                                artworkUrl = song.artworkUrl,
-                                previewUrl = song.previewUrl,
-                                appleMusicId = song.appleMusicId,
-                                brandId = song.brandId,
-                                releaseDate = song.releaseDate,
-                                modifier = Modifier.fillMaxWidth()
-                                    .clickable { onSongClick(song.id) }
-                                    .padding(horizontal = DS.Space.screen, vertical = DS.Space.gapTight)
+                // 楽曲タブの一覧と同じ組み方 (行・区切り線・印・引いて習熟度・広い画面の本文幅)。
+                else -> ReadableWidth { readable ->
+                    LazyColumn(Modifier.fillMaxSize(), contentPadding = readable) {
+                        item(key = "count") { ImasListSummary<Nothing>(count = state.songs.size, unit = "曲") }
+                        items(state.songs, key = { it.song.id }) { item ->
+                            SongListItem(
+                                item = item,
+                                marks = state.marks,
+                                onSongClick = onSongClick,
+                                onSetMastery = viewModel::setMastery,
+                                onAddToPlaylist = { playlistTarget = item.song },
+                                roles = state.rolesBySongId[item.song.id]
                             )
-                            // 役割はクリエイター絞り込みのときだけ付く。ジャケ写のぶん字下げして
-                            // 曲名の左端に揃える (iOS の padding(.leading, 62) と同じ狙い)。
-                            state.rolesBySongId[song.id]?.let { roles ->
-                                ImasText(
-                                    roles,
-                                    role = ImasTextRole.META,
-                                    modifier = Modifier.padding(start = 68.dp, bottom = DS.Space.gap)
-                                )
-                            }
                         }
                     }
                 }
             }
+        }
+    }
+    playlistTarget?.let { song ->
+        Dialog(onDismissRequest = { playlistTarget = null }) {
+            AddToPlaylistSheet(song = song, onDismiss = { playlistTarget = null })
         }
     }
 }

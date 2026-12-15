@@ -388,9 +388,10 @@ final class SongListViewModel {
     /// 一覧行アイコン用のマイマーク集合・回収数を bulk 取得する。
     /// 曲データ本体の再取得を伴わないので、タブ再表示時の軽量リフレッシュにも使う。
     func refreshMarkDisplays() async {
-        notedSongIds = Set(markService.allMarked(kind: .note, entity: .song))
-        myPickSongIds = await myPickSongIdSet()
-        collectedCounts = (try? await songReading.songCollectedCounts()) ?? [:]
+        let marks = await SongRowMarks.load(songReading: songReading, markService: markService)
+        notedSongIds = marks.notedSongIds
+        myPickSongIds = marks.myPickSongIds
+        collectedCounts = marks.collectedCounts
         await refreshKamisabiCompletion()
     }
 
@@ -408,9 +409,7 @@ final class SongListViewModel {
 
     /// 担当アイドルが原唱に絡む曲の song_id 集合。担当未設定なら空集合。
     private func myPickSongIdSet() async -> Set<String> {
-        let pickIdols = Set(markService.allMarked(kind: .myPick, entity: .idol))
-        guard !pickIdols.isEmpty else { return [] }
-        return (try? await songReading.songIdsWithAnyArtist(idolIds: pickIdols)) ?? []
+        await SongRowMarks.pickSongIds(songReading: songReading, markService: markService)
     }
 
     /// タグ絞り込みの song_id 集合を解決する。複数選択時は各タグの song_id 集合の **積集合** (AND)。

@@ -309,6 +309,7 @@ fun SongListScreen(
 /**
  * 一覧の 1 行。確実な一致とあいまい候補 (「もしかして」) で同じ見た目を使う。
  * 候補であることは行ではなく見出しで示すので、行の側は一切変えない。
+ * 行そのものは絞り込み一覧と共通の [SongListItem]。
  */
 @Composable
 private fun SongListRow(
@@ -319,53 +320,20 @@ private fun SongListRow(
     onSongClick: (String) -> Unit,
     onAddToPlaylist: () -> Unit
 ) {
-    // 行を引いて習熟度を付ける (iOS `MasterySwipeActions` と同じ)。左に引くと段が並び、最上段が
-    // 画面の端 (指の届く位置) に来る。右に引くと「未設定」に戻す。長押しのメニューは一覧に付けない
-    // (スクロールの途中の指を長押しと取り違え、一覧を流す邪魔になるため)。
-    val scale = uiState.masteryScale
-    val levels = remember(scale) { (1..scale.steps.toInt()).map { it.toUByte() } }
-    ImasSwipe(
-        leading = listOf(
-            ImasSwipeAction(kind = ImasSwipeKind.UNDO, title = "未設定") { viewModel.setMastery(item.song.id, 0u) },
-            ImasSwipeAction(kind = ImasSwipeKind.PLAYLIST, title = "プレイリスト") { onAddToPlaylist() }
-        ),
-        trailing = levels.map { level ->
-            ImasSwipeAction(
-                kind = ImasSwipeKind.MEMO,
-                title = scale.swipeLabel(level),
-                id = "mastery_$level",
-                showsIcon = false,
-                tint = MasteryPalette.fill(level, scale.steps)
-            ) { viewModel.setMastery(item.song.id, level) }
-        },
-        allowsFullSwipe = false
-    ) {
-    SongRow(
-        title = item.song.title, songId = item.song.id,
-        artistNames = item.artistNames,
-        singerLabel = item.song.singerLabel,
-        unitName = item.song.unitName,
-        artworkUrl = item.song.artworkUrl,
-        previewUrl = item.song.previewUrl,
-        appleMusicId = item.song.appleMusicId,
-        brandId = item.song.brandId,
-        releaseDate = item.song.releaseDate,
-        isMyPick = uiState.myPickSongIds.contains(item.song.id),
-        collectedCount = uiState.collectedCounts[item.song.id],
-        masteryLevel = uiState.masteryLevels[item.song.id] ?: 0u,
-        masteryScale = uiState.masteryScale,
+    val marks = remember(uiState.myPickSongIds, uiState.collectedCounts, uiState.masteryLevels, uiState.masteryScale) {
+        SongRowMarks(uiState.myPickSongIds, uiState.collectedCounts, uiState.masteryLevels, uiState.masteryScale)
+    }
+    SongListItem(
+        item = item,
+        marks = marks,
+        onSongClick = onSongClick,
+        onSetMastery = viewModel::setMastery,
+        onAddToPlaylist = onAddToPlaylist,
         tagVoteCount = if (uiState.selectedTags.size == 1) uiState.tagVoteCounts[item.song.id] else null,
         // 何で絞っているかを行に渡す。当たった箇所に色が敷かれ、スコープに応じた補足が出る。
         searchMatch = uiState.searchText.takeIf { it.isNotEmpty() }
-            ?.let { SongRowMatch(text = it, scope = uiState.searchMode, detail = matchDetail) },
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onSongClick(item.song.id) }
-            .padding(horizontal = DS.Space.screen, vertical = DS.Space.gapTight)
+            ?.let { SongRowMatch(text = it, scope = uiState.searchMode, detail = matchDetail) }
     )
-    }
-    // 68dp = 画面の余白 + 行頭のジャケ写の幅ぶん (SongRow 自身の余白と揃える)。
-    ImasRowDivider(inset = DS.sp5 + 52.dp)
 }
 
 /**

@@ -842,10 +842,7 @@ struct SongListView: View {
                 ForEach(fuzzy) { songRow($0) }
             }
         }
-        .listStyle(.plain)
-        .readableContentMargins()
-        .scrollContentBackground(.hidden)
-        .background(DS.bg)
+        .songListContainer()
     }
 
     private func songRow(_ item: SongWithArtists) -> some View {
@@ -871,9 +868,7 @@ struct SongListView: View {
             sheetDestination = .song(item.song)
         }
         .masterySwipe(songId: item.song.id) { playlistTarget = item.song }
-        .listRowInsets(EdgeInsets(top: 0, leading: DS.sp5, bottom: 0, trailing: DS.sp5))
-        .listRowBackground(DS.surface)
-        .listRowSeparatorTint(DS.sep)
+        .songListRow()
     }
 
     // MARK: - Data
