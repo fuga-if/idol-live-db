@@ -905,18 +905,18 @@ async function personalizePollRows(db: D1Database, shared: any[], uid: string): 
   const myVotes = new Map<string, number>();
   const reported = new Set<string>();
   if (uid !== "" && shared.length > 0) {
-    const ids = shared.map((r) => r.id);
-    // 番号つきで同じ値を 2 か所で使う (無番号の ? は続きの番号になる)。
-    const marks = ids.map((_, i) => `?${i + 2}`).join(",");
+    // お題の id は JSON の配列 1 つで渡す。D1 は 1 つの文に値を 100 個までしか結べず、
+    // 月の一覧 (最大 100 件) で id を 1 つずつ結ぶと自分の uid と合わせて 101 個になり 500 になる。
+    const ids = JSON.stringify(shared.map((r) => r.id));
     // 自分の票数と、自分が通報したお題 (アプリは一覧から外して出す。ページの数は変えない)。
     const { results: mine } = await db.prepare(
       `SELECT poll_id, COUNT(*) AS c, 0 AS reported FROM poll_votes
-        WHERE user_id = ?1 AND poll_id IN (${marks})
+        WHERE user_id = ?1 AND poll_id IN (SELECT value FROM json_each(?2))
         GROUP BY poll_id
        UNION ALL
        SELECT poll_id, 0 AS c, 1 AS reported FROM poll_reports
-        WHERE reporter_id = ?1 AND poll_id IN (${marks})`
-    ).bind(uid, ...ids).all<any>();
+        WHERE reporter_id = ?1 AND poll_id IN (SELECT value FROM json_each(?2))`
+    ).bind(uid, ids).all<any>();
     for (const m of mine) {
       if (m.reported === 1) reported.add(m.poll_id);
       else myVotes.set(m.poll_id, m.c);

@@ -318,6 +318,8 @@ class MainActivity : ComponentActivity() {
         // セッションの期限が近ければ先に再発行する (JWT は 1 年で切れる)。
         module.appScope.launch {
             module.authService.refreshSessionIfDue()
+            // ほかの端末・Web で付けた記録を拾う (ログイン中だけ)。再発行が済んでから。
+            launch { module.userMarkSyncService.syncNow() }
             module.authService.refreshMeIfDue()
         }
         // 送れなかったお気に入りの集計を送り直す。

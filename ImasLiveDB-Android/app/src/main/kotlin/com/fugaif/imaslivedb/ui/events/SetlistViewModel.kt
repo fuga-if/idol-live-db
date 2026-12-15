@@ -120,6 +120,8 @@ data class ShowMarks(
     /** 付いている参加形態 (複数可。空 = 不参加)。 */
     val attendance: List<AttendanceType> = emptyList(),
     val favoriteOn: Boolean = false,
+    /** 視聴済み (参加とは別の印で、回収に数えない)。 */
+    val watchedOn: Boolean = false,
     val note: String? = null,
     val seat: String? = null
 )
@@ -297,6 +299,7 @@ class SetlistViewModel(app: Application, private val showId: String) : AndroidVi
         _marks.value = ShowMarks(
             attendance = marks.attendedTypes(UserMark.SHOW, showId),
             favoriteOn = marks.isOn(UserMark.SHOW, showId, UserMark.FAVORITE),
+            watchedOn = marks.isOn(UserMark.SHOW, showId, UserMark.WATCHED),
             note = marks.note(UserMark.SHOW, showId),
             seat = marks.seat(UserMark.SHOW, showId)
         )
@@ -306,6 +309,12 @@ class SetlistViewModel(app: Application, private val showId: String) : AndroidVi
         val on = localWrite("お気に入りの切り替え") { marks.toggle(UserMark.SHOW, showId, UserMark.FAVORITE) }
             ?: return@write
         _marks.update { it.copy(favoriteOn = on) }
+    }
+
+    fun toggleWatched() = write {
+        val on = localWrite("視聴の記録") { marks.toggle(UserMark.SHOW, showId, UserMark.WATCHED) }
+            ?: return@write
+        _marks.update { it.copy(watchedOn = on) }
     }
 
     /** 保存できたときだけ [onSaved] (編集を閉じる)。書けなかったら入力を捨てない。 */

@@ -364,7 +364,10 @@ struct SetlistView: View {
                     UserMarkBar(
                         entity: .show,
                         entityId: show.id,
-                        kinds: [.attended, .favorite, .note, .seat],
+                        // 視聴済みは始まった公演だけ (規則はコア)。参加とは別の印で回収には数えない。
+                        kinds: viewingMarksOffered(showDates: [show.date], today: JSTDay.today())
+                            ? [.attended, .watched, .favorite, .note, .seat]
+                            : [.attended, .favorite, .note, .seat],
                         seed: showBrandHex,
                         onAttendedTap: { showAttendanceDialog = true },
                         attendedIsOn: !UserMarkService.shared.attendedTypes(entity: .show, id: show.id).isEmpty

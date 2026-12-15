@@ -32,6 +32,7 @@ import uniffi.imas_core.BackupPollVoteRecord
 import uniffi.imas_core.BackupProducerCardRecord
 import uniffi.imas_core.BackupTagKey
 import uniffi.imas_core.BackupUserMarkRecord
+import uniffi.imas_core.backupMeaningfulMarkIndices
 import uniffi.imas_core.backupCurrentSchemaVersion
 import uniffi.imas_core.buildBackupEnvelope
 import uniffi.imas_core.planBackupImport
@@ -88,9 +89,10 @@ object BackupExportImportService {
             appVersion = appVersion(context),
             deviceId = DeviceIdentity.get(context),
             // kind は DB 表記のまま渡す (canonical への読み替えはコアの仕事)。
+            // 載せるのは付いている行だけ (外した行は、復元しても何も変わらない。アカウントの同期だけが運ぶ)。
             userMarks = userMarkRepository.getAll().map {
                 BackupUserMarkRecord(it.entityType, it.entityId, it.kind, it.boolValue, it.textValue, it.updatedAt)
-            },
+            }.let { records -> backupMeaningfulMarkIndices(records).map { records[it.toInt()] } },
             pollVotes = pollVoteLog.allEntries().map { (pollId, entityIds) ->
                 BackupPollVoteRecord(pollId, entityIds.toList())
             },

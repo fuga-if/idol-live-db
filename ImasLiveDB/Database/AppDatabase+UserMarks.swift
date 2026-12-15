@@ -58,17 +58,20 @@ extension AppDatabase {
         makeNew: () -> UserMark
     ) throws {
         try dbQueue.write { db in
-            let now = ISO8601DateFormatter.shared.string(from: Date())
             if var existing = try UserMark.filter(
                 UserMark.Columns.entityType == entity.rawValue &&
                 UserMark.Columns.entityId == id &&
                 UserMark.Columns.kind == kind.rawValue
             ).fetchOne(db) {
                 update(&existing)
-                existing.updatedAt = now
+                // 今。ただし前の値より必ず後 (ミリ秒まで)。時計の遅れた端末で付け直しても、
+                // 前の記録より古い扱いになってアカウントの同期で捨てられないように (規則はコア)。
+                existing.updatedAt = markSyncStamp(previous: existing.updatedAt)
                 try existing.save(db)
             } else {
-                try makeNew().insert(db)
+                var row = makeNew()
+                row.updatedAt = markSyncStamp(previous: nil)
+                try row.insert(db)
             }
         }
     }
@@ -138,6 +141,24 @@ extension AppDatabase {
                 inserted += 1
             }
             return inserted
+        }
+    }
+
+    /// アカウントの同期で受け取った行を書く。書くかどうかは書き込みの中で今の行と比べて決める
+    /// (規則はコアの `markSyncRowsToApply`: 新しい方が勝つ)。同期の通信中に画面で付け外しした
+    /// 行を、通信の前に読んだ古い行と比べて上書きしないため。書いた行数を返す。
+    func applySyncedUserMarks(_ remote: [BackupUserMarkRecord]) throws -> Int {
+        guard !remote.isEmpty else { return 0 }
+        return try dbQueue.write { db in
+            let local = try UserMark.fetchAll(db).map(\.backupRecord)
+            var written = 0
+            for i in markSyncRowsToApply(local: local, remote: remote) {
+                let r = remote[Int(i)]
+                try UserMark(entityType: r.entityType, entityId: r.entityId, kind: r.kind,
+                             boolValue: r.boolValue, textValue: r.textValue, updatedAt: r.updatedAt).save(db)
+                written += 1
+            }
+            return written
         }
     }
 

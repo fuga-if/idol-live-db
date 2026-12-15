@@ -32,6 +32,10 @@ final class NoteEditorBridge {
     var metaTaps = 0
     /// 読み込んでから書き換えたか。
     var isDirty = false
+    /// 貼り付け・落とし込みで来て、上げている途中の画像の数 (書く面に仮の枠がある)。上がるまで公開させない。
+    var pendingImages = 0
+    /// 画像が貼られた (書く面が仮の枠 `id` を置いてある)。上げて `fillImage` か `cancelImage` を呼ぶ。
+    @ObservationIgnored var onPasteImage: ((_ id: String, _ data: Data) -> Void)?
 
     var markdown: String { noteMarkdownFromEditorJson(json: json) }
 
@@ -58,6 +62,16 @@ final class NoteEditorBridge {
     func insertEmbed(json: String) { run("editor.insertEmbed(\(json))") }
     /// 差し込みをまとめて入れる (セトリの曲を 1 曲ずつ。JSON は配列)。
     func insertEmbeds(json: String) { run("editor.insertEmbeds(\(json))") }
+    /// 上がった画像を仮の枠の所に置く (JSON は差し込み 1 つ)。
+    func fillImage(id: String, json: String) {
+        pendingImages = max(0, pendingImages - 1)
+        run("editor.fillImage(\(Self.jsString(id)), \(json))")
+    }
+    /// 上げられなかった画像の仮の枠を外す。
+    func cancelImage(id: String) {
+        pendingImages = max(0, pendingImages - 1)
+        run("editor.cancelImage(\(Self.jsString(id)))")
+    }
     func beginLink() { run("editor.beginLink()") }
     func removeLink() { run("editor.removeLink()") }
     func dismissKeyboard() { run("editor.blur()") }
@@ -112,6 +126,13 @@ final class NoteEditorBridge {
             linkRequest = LinkRequest(text: body["text"] as? String ?? "", serial: serial)
         case "meta":
             metaTaps += 1
+        case "image":
+            // data URL (data:image/png;base64,…) で来る。
+            guard let id = body["id"] as? String else { break }
+            let url = body["data"] as? String ?? ""
+            let data = url.firstIndex(of: ",").flatMap { Data(base64Encoded: String(url[url.index(after: $0)...])) }
+            pendingImages += 1
+            if let data, let onPasteImage { onPasteImage(id, data) } else { cancelImage(id: id) }
         default:
             break
         }

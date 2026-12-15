@@ -103,3 +103,11 @@ Play への上げは `tools/play_release.py` (Android Publisher API v3) で行�
   targetSdk 36・同梱 .so 14 個 (両 ABI) すべて ELF の LOAD p_align 16384・`zipalign -c -P 16` 合格 (16KB ページ要件)、
   dex が呼ぶ uniffi 記号 1875 個が両 ABI の libimas_core.so に全部ある、Play 署名鍵で署名、`edits.validate` 合格。
 - `promote` で completed (全員向け)。2.11.0 (versionCode 25) は公開しないまま 2.12.0 に含めた。次の Android リリースは versionCode 28 以上。
+
+## 2026-12-13: 2.12.1 (versionCode 28)
+
+- develop の 256549db からビルド。2.12.0 以降の Android の修正 (フォーム下の欄でキーボードが閉じる #525・Pデスクの未読・お題の伏せ既定ほか) と、読みもの・ブログのセトリ 1 曲のカード・曲当ての残り候補数・記録のアカウント同期を含む。
+- 記録の同期 (`POST /me/marks/sync`) は本番 API が未反映 (404) の状態で出した。失敗は握って端末の記録だけで動くので壊れない。API と D1 0070 を本番に当てれば、このビルドのまま同期が動き出す。リリースノートには同期を書いていない。
+- `checkCoreBindings` を通り、署名 (`jar verified`)・両 ABI の libimas_core.so とシンボル表の同梱を確かめた。
+- アップロードは既定の読み取りタイムアウト (60 秒) で落ちたので、`socket.setdefaulttimeout(900)` を付けて上げ直した。
+- オーナーの依頼 (審査に出して) で `promote` (completed)。次の Android リリースは versionCode 29 以上。

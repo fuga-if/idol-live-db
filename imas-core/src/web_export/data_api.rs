@@ -326,7 +326,11 @@ mod tests {
             .unwrap();
         let card: serde_json::Value = serde_json::from_str(&body).unwrap();
         assert_eq!(card["path"].as_str().unwrap(), super::super::url::detail_path("shows", &super::super::url::path_key(&show.id, super::super::url::reserved_for("shows"), "shows")));
-        assert_eq!(card["setlist"].as_array().unwrap().len(), snap.sung_items_by_show(0).count());
+        // セトリは音源再生の行も並びに残し (no は null)、歌った行だけに 1 から番号を振る。
+        let rows = card["setlist"].as_array().unwrap();
+        assert_eq!(rows.len(), snap.setlist_items_by_show[0].len());
+        let nos: Vec<u64> = rows.iter().filter_map(|r| r["no"].as_u64()).collect();
+        assert_eq!(nos, (1..=snap.sung_items_by_show(0).count() as u64).collect::<Vec<_>>());
         assert!(count("terms") > 0 && count("song_idols") > 0);
         let version: String =
             conn.query_row("SELECT value FROM meta WHERE key='version'", [], |r| r.get(0)).unwrap();

@@ -4,9 +4,11 @@
  * 呼び口 (window.editor) とメッセージは前の手書きの版と同じ形 (アプリ側は変えない):
  *   アプリ → ここ:  load(json) / setTitle / setMeta / setBlock('h1'|'h'|'p'|'ul'|'q') / setAlign(''|'center'|'right')
  *                   toggleBold / insertRule / insertEmbed(block) / insertEmbeds([block…]) / beginLink / insertLink / removeLink
+ *                   placeImage(file?) → id / fillImage(id, block) / cancelImage(id)  (画像を上げている間の仮の枠)
  *                   theme({...}) / focusTitle / focusBody / blur / setReadOnly(bool) / serialize()
  *   ここ → アプリ:  {type:'ready'} / {type:'change', json} / {type:'title', text}
  *                   {type:'state', block, align, inLink, bold, focused} / {type:'link', text} / {type:'meta'}
+ *                   {type:'image', id, file (Web) | data (アプリ。data URL)}  画像が貼られた・落とされた (枠は置いてある)
  *
  * 日本語の変換中の扱い・箇条書きの抜け方・取り消しは ProseMirror に任せる (手書きの contenteditable で
  * 文字が二重になる不具合が出たため載せ替えた)。曲のカードのつながりは装飾 (Decoration) で付け、DOM に直に触らない。
@@ -19,7 +21,7 @@ import { keymap } from "prosemirror-keymap";
 import { history, redo, redoDepth, undo, undoDepth } from "prosemirror-history";
 import { InputRule, inputRules, textblockTypeInputRule, wrappingInputRule } from "prosemirror-inputrules";
 import { liftListItem, sinkListItem, splitListItem, wrapInList } from "prosemirror-schema-list";
-import { docFromJson, embedNode, isSongEmbed, jsonFromDoc, schema, type EmbedBlock } from "./schema";
+import { docFromJson, embedNode, isSongEmbed, jsonFromDoc, schema, type EmbedBlock, type SongSize } from "./schema";
 
 const { nodes, marks } = schema;
 
@@ -74,7 +76,7 @@ meta.addEventListener("click", () => {
 class EmbedView implements NodeView {
   dom: HTMLElement;
   constructor(node: PMNode, view: EditorView, getPos: () => number | undefined) {
-    const a = node.attrs as { kind: string; id: string; from: number | null; caption: string; image: boolean; hint: string; lines: string[] | null; song: { no: number; title: string; sub: string; art?: string; am?: string } | null };
+    const a = node.attrs as { kind: string; id: string; from: number | null; size: SongSize | null; hidden: boolean; caption: string; image: boolean; hint: string; lines: string[] | null; song: { no?: number; title: string; sub: string; art?: string; am?: string; detail?: string } | null };
     const div = document.createElement("div");
     div.className = "embed";
     div.contentEditable = "false";
@@ -91,12 +93,23 @@ class EmbedView implements NodeView {
       if (pos !== undefined) removeEmbed(view, pos);
     });
     div.appendChild(remove);
+    // セトリは外さずに伏せられる (読む側には出ない)。外すと選び直しになるので、目の記号 1 つで行き来する。
+    if (a.kind === "setlist") {
+      if (a.hidden) div.classList.add("hidden");
+      div.insertBefore(visibilityToggle(view, getPos, a.hidden), remove);
+    }
     if (a.song) {
-      // セトリの 1 曲は曲のカード (曲順・ジャケ・曲名・歌った人・試聴)。読む側の 1 曲の行と同じ中身。
+      // 曲とセトリの 1 曲は曲のカード (曲順・ジャケ・曲名・歌った人・試聴)。読む側の 1 曲の行と同じ中身。
+      // 曲順はセトリの 1 曲だけ (曲の差し込みには無いので、その列を詰める)。
       div.classList.add("song");
+      const numbered = typeof a.song.no === "number";
+      if (!numbered) div.classList.add("solo");
+      // 曲の差し込みは書き手が大きさ (情報量) を選ぶ。小は曲名と歌った人だけ、大はジャケを大きく作詞・作曲まで。
+      const size = a.kind === "song" ? a.size : null;
+      if (size) div.classList.add(size);
       const no = document.createElement("span");
       no.className = "no";
-      no.textContent = "M" + a.song.no;
+      if (numbered) no.textContent = "M" + a.song.no;
       const art = document.createElement("span");
       art.className = "art";
       if (a.song.art && a.song.art.startsWith("https://")) {
@@ -119,9 +132,17 @@ class EmbedView implements NodeView {
         sub.textContent = a.song.sub;
         main.appendChild(sub);
       }
-      div.prepend(no, art);
+      if (size === "large" && a.song.detail) {
+        const detail = document.createElement("div");
+        detail.className = "d";
+        detail.textContent = a.song.detail;
+        main.appendChild(detail);
+      }
+      if (a.kind === "song") main.appendChild(sizePicker(view, getPos, size));
+      if (numbered) div.prepend(no, art);
+      else div.prepend(art);
       div.insertBefore(main, remove);
-      if (a.song.am && /^\d{1,20}$/.test(a.song.am)) div.insertBefore(previewButton(div, a.song.am), remove);
+      if (size !== "small" && a.song.am && /^\d{1,20}$/.test(a.song.am)) playableArt(div, art, a.song.am, a.song.title);
     } else {
       if (a.image && a.kind === "web") {
         const img = document.createElement("img");
@@ -153,39 +174,102 @@ class EmbedView implements NodeView {
     this.dom = div;
   }
   stopEvent(e: Event): boolean {
-    return !!(e.target as HTMLElement).closest?.(".remove, .play, .player");
+    return !!(e.target as HTMLElement).closest?.(".remove, .vis, .art.playable, .player, .size");
   }
   ignoreMutation(): boolean {
     return true;
   }
 }
 
-/** 試聴のボタン。押すとカードの下に Apple Music 公式の埋め込みプレイヤーを開く (もう一度押すと閉じる)。 */
-function previewButton(card: HTMLElement, am: string): HTMLButtonElement {
+const EYE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const EYE_OFF =
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.8 10.8 0 0112 5c6.4 0 10 7 10 7a17.6 17.6 0 01-3.2 4.1M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7a10.4 10.4 0 005.4-1.6"/><path d="M9.9 9.9a3 3 0 004.2 4.2"/></svg>';
+
+/** セトリを伏せる／戻す目の記号。伏せている間は閉じた目。 */
+function visibilityToggle(view: EditorView, getPos: () => number | undefined, hidden: boolean): HTMLElement {
   const btn = document.createElement("button");
   btn.type = "button";
-  btn.className = "play";
-  btn.textContent = "▶ 試聴";
-  btn.setAttribute("aria-expanded", "false");
+  btn.className = "vis";
+  btn.innerHTML = hidden ? EYE_OFF : EYE;
+  btn.setAttribute("aria-pressed", String(hidden));
+  btn.setAttribute("aria-label", hidden ? "伏せています。押すと読む人に見せる" : "読む人に見せています。押すと伏せる");
+  btn.title = hidden ? "見せる" : "伏せる";
   btn.addEventListener("mousedown", (e) => e.preventDefault());
   btn.addEventListener("click", (e) => {
+    e.preventDefault();
+    const pos = getPos();
+    const node = pos === undefined ? null : view.state.doc.nodeAt(pos);
+    if (pos === undefined || !node) return;
+    view.dispatch(view.state.tr.setNodeMarkup(pos, undefined, { ...node.attrs, hidden: !node.attrs.hidden }));
+  });
+  return btn;
+}
+
+const SIZES: { value: SongSize | null; label: string }[] = [
+  { value: "small", label: "小" },
+  { value: null, label: "中" },
+  { value: "large", label: "大" },
+];
+
+/** 曲の差し込みの大きさを選ぶ 3 つの字 (小・中・大)。今の大きさだけ濃く。 */
+function sizePicker(view: EditorView, getPos: () => number | undefined, current: SongSize | null): HTMLElement {
+  const group = document.createElement("div");
+  group.className = "size";
+  group.setAttribute("role", "radiogroup");
+  group.setAttribute("aria-label", "大きさ");
+  for (const s of SIZES) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = s.label;
+    btn.setAttribute("role", "radio");
+    btn.setAttribute("aria-checked", String(s.value === current));
+    btn.addEventListener("mousedown", (e) => e.preventDefault());
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      const pos = getPos();
+      const node = pos === undefined ? null : view.state.doc.nodeAt(pos);
+      if (pos === undefined || !node || s.value === current) return;
+      view.dispatch(view.state.tr.setNodeMarkup(pos, undefined, { ...node.attrs, size: s.value }));
+    });
+    group.appendChild(btn);
+  }
+  return group;
+}
+
+/**
+ * ジャケを押すと試聴する (試聴のボタンは置かない)。カードの下に Apple Music 公式の埋め込みプレイヤーを開き、
+ * もう一度押すと閉じる。右下の小さな ▶ が押せる印。
+ */
+function playableArt(card: HTMLElement, art: HTMLElement, am: string, title: string): void {
+  art.classList.add("playable");
+  art.setAttribute("role", "button");
+  art.setAttribute("aria-label", `${title} を試聴`);
+  art.setAttribute("aria-expanded", "false");
+  const mark = document.createElement("span");
+  mark.className = "mark";
+  mark.setAttribute("aria-hidden", "true");
+  mark.textContent = "▶";
+  art.appendChild(mark);
+  art.addEventListener("mousedown", (e) => e.preventDefault());
+  art.addEventListener("click", (e) => {
     e.preventDefault();
     const open = card.querySelector(".player");
     if (open) {
       open.remove();
-      btn.setAttribute("aria-expanded", "false");
+      art.setAttribute("aria-expanded", "false");
       return;
     }
     const frame = document.createElement("iframe");
     frame.className = "player";
-    frame.src = `https://embed.music.apple.com/jp/song/${am}`;
+    // 端末がダークならプレイヤーもダークに (Apple のプレイヤーは既定で白)。
+    const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+    frame.src = `https://embed.music.apple.com/jp/song/${am}${dark ? "?theme=dark" : ""}`;
     frame.title = "Apple Music で試聴";
     frame.allow = "autoplay *; encrypted-media *; clipboard-write";
     frame.setAttribute("sandbox", "allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation");
     card.appendChild(frame);
-    btn.setAttribute("aria-expanded", "true");
+    art.setAttribute("aria-expanded", "true");
   });
-  return btn;
 }
 
 const isEmptyPara = (n: PMNode | null | undefined): boolean => !!n && n.type === nodes.paragraph && n.content.size === 0;
@@ -217,8 +301,12 @@ function decorations(state: EditorState): DecorationSet {
   const curIndex = focused ? sel.$from.index(0) : -1;
   const kids: { node: PMNode; pos: number }[] = [];
   state.doc.forEach((node, pos) => kids.push({ node, pos }));
-  const open = (i: number) => isEmptyPara(kids[i]?.node) && i !== curIndex;
-  const sameShow = (a?: PMNode, b?: PMNode) => isSongEmbed(a) && isSongEmbed(b) && a!.attrs.id === b!.attrs.id;
+  // 伏せたセトリは公開前のプレビューでは無いもの (読む側と同じく、前後のカードがそのままつながる)。
+  const gone = (i: number) => reading && kids[i]?.node.type === nodes.embed && !!kids[i]!.node.attrs.hidden;
+  const open = (i: number) => (isEmptyPara(kids[i]?.node) && i !== curIndex) || gone(i);
+  // つなぐのはセトリの曲どうしだけ (曲の差し込みは 1 枚ずつのカード)。
+  const sameShow = (a?: PMNode, b?: PMNode) =>
+    isSongEmbed(a) && isSongEmbed(b) && a!.attrs.kind === "setlist" && b!.attrs.kind === "setlist" && a!.attrs.id === b!.attrs.id;
   const shown = kids.map((k, i) => ({ ...k, i })).filter((k) => !open(k.i));
   const classes = new Map<number, string[]>();
   const add = (i: number, c: string) => classes.set(i, [...(classes.get(i) ?? []), c]);
@@ -228,7 +316,7 @@ function decorations(state: EditorState): DecorationSet {
     if (sameShow(k.node, shown[j + 1]?.node)) add(k.i, "jb");
   });
   kids.forEach((_, i) => {
-    if (!open(i)) return;
+    if (!open(i) || gone(i)) return;
     add(i, "empty");
     let a = i - 1;
     let z = i + 1;
@@ -349,6 +437,163 @@ function insertEmbeds(list: EmbedBlock[] | string): void {
   const blocks = (typeof list === "string" ? JSON.parse(list) : list) as EmbedBlock[];
   restoreLinkRange();
   insertBlocks(blocks.map((b) => embedNode(b)), true);
+}
+
+// ---------------------------------------------------------------- 画像を上げている間の仮置き
+//
+// 貼り付け・落とし込み・「画像」で選んだ写真は、上がるまでその場所に仮の枠 (装飾。本文には入らないので
+// 下書きにも残らない) を置き、書き続けられるようにする。上がったら枠の所に画像の差し込みを置く。
+// 貼り付けと落とし込みはここで枠を置いてから {type:'image', id, file | data} で上げるよう頼む
+// (Web の枠には File をそのまま、アプリには data URL で渡す)。上げるのはアプリ・Web の書く画面。
+
+type Pending = { id: string; preview: string | null };
+const pendingKey: Plugin<DecorationSet> = new Plugin<DecorationSet>({
+  state: {
+    init: () => DecorationSet.empty,
+    apply(tr, set) {
+      set = set.map(tr.mapping, tr.doc);
+      const a = tr.getMeta(pendingKey) as { add?: { pos: number } & Pending; remove?: string } | undefined;
+      if (a?.add) {
+        const { id, preview, pos } = a.add;
+        set = set.add(tr.doc, [Decoration.widget(pos, () => pendingDom(id, preview), { id, side: 0, ignoreSelection: true })]);
+      } else if (a?.remove) {
+        set = set.remove(set.find(undefined, undefined, (s) => s.id === a.remove));
+      }
+      return set;
+    },
+  },
+  props: {
+    decorations(state) {
+      return pendingKey.getState(state);
+    },
+  },
+});
+
+let pendingSerial = 0;
+const previews = new Map<string, string>();
+
+function pendingDom(id: string, preview: string | null): HTMLElement {
+  const box = document.createElement("div");
+  box.className = "embed pending";
+  box.contentEditable = "false";
+  box.setAttribute("role", "status");
+  const stop = document.createElement("button");
+  stop.type = "button";
+  stop.className = "remove";
+  stop.textContent = "やめる";
+  stop.addEventListener("mousedown", (e) => e.preventDefault());
+  stop.addEventListener("click", () => cancelImage(id));
+  box.appendChild(stop);
+  if (preview) {
+    const img = document.createElement("img");
+    img.src = preview;
+    img.alt = "";
+    box.appendChild(img);
+  }
+  const label = document.createElement("div");
+  label.className = "hint";
+  label.textContent = "画像を上げています…";
+  box.appendChild(label);
+  return box;
+}
+
+function findPending(id: string): number | null {
+  const found = pendingKey.getState(view.state)?.find(undefined, undefined, (s) => s.id === id) ?? [];
+  return found.length ? found[0]!.from : null;
+}
+
+/** 仮の枠を置く場所。カーソルが空の段落ならその前 (画像の下で書き続けられる)、ほかはその段の後ろ。 */
+function pendingPos(state: EditorState, near?: number): number {
+  if (near != null) {
+    const $p = state.doc.resolve(near);
+    if ($p.depth === 0) return near;
+    const n = $p.node(1);
+    return isEmptyPara(n) ? $p.before(1) : $p.after(1);
+  }
+  const b = topBlock(state);
+  if (!b) return state.doc.content.size;
+  return isEmptyPara(b.node) ? b.pos : b.pos + b.node.nodeSize;
+}
+
+/** 仮の枠を置いて、その印を返す (`file` を渡すと枠の中に薄く見せる)。読むだけのときは null。 */
+function placeImage(file?: Blob | null, near?: number): string | null {
+  if (reading) return null;
+  const id = `img${++pendingSerial}`;
+  let preview: string | null = null;
+  if (file) {
+    try {
+      preview = URL.createObjectURL(file);
+      previews.set(id, preview);
+    } catch {
+      preview = null;
+    }
+  }
+  const pos = pendingPos(view.state, near);
+  view.dispatch(view.state.tr.setMeta(pendingKey, { add: { id, preview, pos } }).setMeta("addToHistory", false));
+  return id;
+}
+
+function dropPending(id: string): void {
+  const url = previews.get(id);
+  if (url) URL.revokeObjectURL(url);
+  previews.delete(id);
+  view.dispatch(view.state.tr.setMeta(pendingKey, { remove: id }).setMeta("addToHistory", false));
+}
+
+/** 上がった画像を枠の所に置く。枠が無ければ (やめた・読み込み直した) 何もしない。 */
+function fillImage(id: string, block: EmbedBlock | string): boolean {
+  const pos = findPending(id);
+  if (pos == null) return false;
+  const b = (typeof block === "string" ? JSON.parse(block) : block) as EmbedBlock;
+  const url = previews.get(id);
+  if (url) URL.revokeObjectURL(url);
+  previews.delete(id);
+  let tr = view.state.tr.setMeta(pendingKey, { remove: id });
+  // 枠の前後の段がつながったなどで段の中に入っていたら、その段の後ろに置く。
+  const $p = tr.doc.resolve(pos);
+  const at = $p.depth === 0 ? pos : $p.after(1);
+  const node = embedNode(b);
+  tr = tr.insert(at, node);
+  const end = at + node.nodeSize;
+  const after = tr.doc.resolve(end).nodeAfter;
+  if (!after || !after.isTextblock) tr = tr.insert(end, nodes.paragraph.create());
+  view.dispatch(tr);
+  return true;
+}
+
+function cancelImage(id: string): void {
+  if (findPending(id) == null) return;
+  dropPending(id);
+}
+
+/** 貼り付け・落とし込みで来た画像のファイル。 */
+function imageFiles(data: DataTransfer | null): File[] {
+  if (!data) return [];
+  const out: File[] = [];
+  for (const f of Array.from(data.files ?? [])) if (f.type.startsWith("image/")) out.push(f);
+  if (!out.length) {
+    for (const it of Array.from(data.items ?? [])) {
+      if (it.kind !== "file" || !it.type.startsWith("image/")) continue;
+      const f = it.getAsFile();
+      if (f) out.push(f);
+    }
+  }
+  return out;
+}
+
+/** 枠を置いて、上げるよう頼む。 */
+function askUpload(files: File[], near?: number): void {
+  for (const file of files) {
+    const id = placeImage(file, near);
+    if (!id) return;
+    const w = window as unknown as { webkit?: { messageHandlers?: { editor?: unknown } }; AndroidEditor?: unknown };
+    if (w.webkit?.messageHandlers?.editor || w.AndroidEditor) {
+      const r = new FileReader();
+      r.onload = () => send({ type: "image", id, data: String(r.result ?? "") });
+      r.onerror = () => cancelImage(id);
+      r.readAsDataURL(file);
+    } else send({ type: "image", id, file });
+  }
 }
 
 // ---------------------------------------------------------------- リンク
@@ -525,7 +770,8 @@ const keys = keymap({
 
 function blankAttrs(state: EditorState): Record<string, string> {
   const d = state.doc;
-  const blank = d.childCount === 1 && isEmptyPara(d.firstChild);
+  // 画像を上げている間の枠があれば、空の案内は出さない (枠と重なる)。
+  const blank = d.childCount === 1 && isEmptyPara(d.firstChild) && !pendingKey.getState(state)?.find().length;
   return { class: blank ? "blank" : "", "data-placeholder": "ここから書きはじめる", spellcheck: "false", autocapitalize: "off" };
 }
 
@@ -538,6 +784,13 @@ const ui = new Plugin({
     },
     // 貼り付けは文字だけ (他のサイトの書式やリンクを持ち込まない)。空行で段落を分ける。
     handlePaste(v, e) {
+      // 画像 (スクリーンショット・コピーした写真) は、その場に枠を置いて上げる。
+      const files = imageFiles(e.clipboardData);
+      if (files.length) {
+        e.preventDefault();
+        if (!reading) askUpload(files);
+        return true;
+      }
       const text = e.clipboardData?.getData("text/plain");
       if (text == null) return false;
       e.preventDefault();
@@ -563,8 +816,16 @@ const ui = new Plugin({
       v.dispatch(v.state.tr.replaceSelection(new Slice(Fragment.from(blocks), 1, 1)).scrollIntoView());
       return true;
     },
-    // 外から落とし込まない (画像は差し込みの「画像」から)。
-    handleDrop: () => true,
+    // 外から落とし込めるのは画像のファイルだけ (落とした所に枠を置いて上げる)。ほかは受けない。
+    handleDrop(v, e) {
+      const files = imageFiles(e.dataTransfer);
+      if (files.length && !reading) {
+        e.preventDefault();
+        const at = v.posAtCoords({ left: e.clientX, top: e.clientY });
+        askUpload(files, at?.pos);
+      }
+      return true;
+    },
     // 曲のカードを押したら、その下の段落で書けるようにする (無ければ作る)。
     handleClickOn(v, _pos, node, nodePos, e) {
       if (reading || node.type !== nodes.embed) return false;
@@ -596,7 +857,7 @@ const ui = new Plugin({
 });
 
 function makeState(doc: PMNode): EditorState {
-  return EditorState.create({ doc, plugins: [rules, keys, keymap(baseKeymap), history(), ui] });
+  return EditorState.create({ doc, plugins: [rules, keys, keymap(baseKeymap), history(), ui, pendingKey] });
 }
 
 view = new EditorView(
@@ -694,6 +955,10 @@ window.addEventListener("scroll", () => ctx.classList.remove("open"), { passive:
   insertRule,
   insertEmbed,
   insertEmbeds,
+  // 画像を上げている間の仮の枠 (「画像」で選んだ写真。貼り付け・落とし込みはここで置く)。
+  placeImage: (file?: Blob | null) => placeImage(file),
+  fillImage,
+  cancelImage,
   beginLink,
   insertLink,
   removeLink,

@@ -94,6 +94,8 @@ import com.fugaif.imaslivedb.ui.introdon.IntroDonSetupScreen
 import com.fugaif.imaslivedb.ui.introdon.decodeIntroDonBrandIds
 import com.fugaif.imaslivedb.ui.introdon.encodeIntroDonBrandIds
 import com.fugaif.imaslivedb.ui.mypage.AttendedEventsScreen
+import com.fugaif.imaslivedb.ui.mypage.MarkedEventsKind
+import com.fugaif.imaslivedb.ui.mypage.MarkedEventsScreen
 import com.fugaif.imaslivedb.ui.mypage.FavoritesScreen
 import com.fugaif.imaslivedb.ui.mypage.MyContributionsScreen
 import com.fugaif.imaslivedb.ui.polls.MyVotesScreen
@@ -629,7 +631,9 @@ internal fun NavGraphBuilder.produceNavGraph(navController: NavHostController) {
             onMasteryClick = { navController.navigate(NavRoutes.Mastery.route) },
             onLedgerClick = { navController.navigate(NavRoutes.Ledger.route) },
             onCardCaseClick = { navController.navigate(NavRoutes.CardCase.route) },
-            onPlaylistsClick = { navController.navigate(NavRoutes.Playlists.route) }
+            onPlaylistsClick = { navController.navigate(NavRoutes.Playlists.route) },
+            onWatchedClick = { navController.navigate(NavRoutes.WatchedEvents.route) },
+            onDiscOwnedClick = { navController.navigate(NavRoutes.DiscOwnedEvents.route) }
         )
     }
     composable(ROUTE_HUB_RESEARCH) {
@@ -730,6 +734,20 @@ internal fun NavGraphBuilder.produceNavGraph(navController: NavHostController) {
     }
     composable(NavRoutes.AttendedEvents.route) {
         AttendedEventsScreen(
+            onBack = { navController.popBackStack() },
+            onEventClick = { navController.navigate(NavRoutes.EventDetail.createRoute(it)) }
+        )
+    }
+    composable(NavRoutes.WatchedEvents.route) {
+        MarkedEventsScreen(
+            kind = MarkedEventsKind.WATCHED,
+            onBack = { navController.popBackStack() },
+            onEventClick = { navController.navigate(NavRoutes.EventDetail.createRoute(it)) }
+        )
+    }
+    composable(NavRoutes.DiscOwnedEvents.route) {
+        MarkedEventsScreen(
+            kind = MarkedEventsKind.DISC_OWNED,
             onBack = { navController.popBackStack() },
             onEventClick = { navController.navigate(NavRoutes.EventDetail.createRoute(it)) }
         )

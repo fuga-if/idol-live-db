@@ -31,6 +31,10 @@ protocol EventReading: Sendable {
     func eventNames() async throws -> [String]
     /// 参加マーク済みイベント (日付つき)。
     func attendedEventsWithDate() async throws -> [EventWithDate]
+    /// 視聴済みの公演があるイベント (日付つき)。参加とは別の記録。
+    func watchedEventsWithDate() async throws -> [EventWithDate]
+    /// 円盤を持っている印のイベント (日付つき)。
+    func discOwnedEventsWithDate() async throws -> [EventWithDate]
     /// 参加イベントを現地/配信/LVの3集合に分類 (混在は複数に含む)。
     func attendedEventTypeSets() async throws -> (live: Set<String>, stream: Set<String>, liveViewing: Set<String>)
     /// 指定 id 群のイベント (日付つき・お気に入り一覧用)。

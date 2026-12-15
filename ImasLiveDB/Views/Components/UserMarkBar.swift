@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 参加 / お気に入り / メモ / 座席 のマーキングバー。
+/// 参加 / 視聴 / 円盤 / お気に入り / メモ / 座席 のマーキングバー。
 /// 見た目は DesignSystem の `ImasMarkBar` (1 本の帯) + `ImasMarkTile` (ON は記号が実体の色で点く)。
 struct UserMarkBar: View {
     let entity: UserMarkEntity
@@ -13,6 +13,9 @@ struct UserMarkBar: View {
     /// 指定時は通常のトグルではなく onAttendedTap を呼び、ON 状態は attendedIsOn で決める。
     var onAttendedTap: (() -> Void)? = nil
     var attendedIsOn: Bool = false
+    /// `.watched` セルのタップを差し替える (ライブでは視聴した公演を選ぶシートを開く。視聴は公演の印)。
+    var onWatchedTap: (() -> Void)? = nil
+    var watchedIsOn: Bool = false
 
     @Environment(\.colorScheme) private var scheme
     @State private var showingNote = false
@@ -80,6 +83,28 @@ struct UserMarkBar: View {
                 a11y: attendedIsOn ? "参加した公演を編集" : "参加した公演を選ぶ"
             ) {
                 onAttendedTap?()
+            }
+        case .watched where onWatchedTap != nil:
+            markCell(
+                icon: watchedIsOn ? UserMarkKind.watched.activeIcon : UserMarkKind.watched.icon,
+                label: UserMarkKind.watched.label, isOn: watchedIsOn, theme: t,
+                a11y: watchedIsOn ? "視聴した公演を編集" : "視聴した公演を選ぶ"
+            ) {
+                onWatchedTap?()
+            }
+        case .owned where entity == .event:
+            // ライブの所有は「そのライブの円盤」。カード所持と同じ kind だが、ここでは円盤と言う。
+            let isOn = markService.bool(.owned, entity: entity, id: entityId)
+            markCell(
+                icon: isOn ? "opticaldisc.fill" : "opticaldisc",
+                label: "円盤", isOn: isOn, theme: t,
+                a11y: isOn ? "円盤を持っている。押すと外す" : "円盤を持っている印を付ける"
+            ) {
+                do {
+                    try markService.toggle(.owned, entity: entity, id: entityId)
+                } catch {
+                    LocalWriteFailure.report(error, action: "円盤の記録")
+                }
             }
         default:
             let isOn = markService.bool(kind, entity: entity, id: entityId)

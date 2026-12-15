@@ -1,0 +1,42 @@
+---
+/**
+ * 自分の記録の帯 (参加・視聴・円盤・お気に入り・メモ・座席…)。アプリの `UserMarkBar` と同じ項目を同じ記録で付け外しする
+ * (アカウントで同期。lib/marks/)。ログインしていない人には何も出さず、通信もしない。
+ * 中身 (ボタン) は JS が描く。静的なページなので、ここには置き場と書く窓だけ。
+ */
+interface Props {
+  /** user_marks の entity_type (show / song / idol / event)。 */
+  entity: "show" | "song" | "idol" | "event";
+  id: string;
+  /** 出す項目 (アプリと同じ並び)。 */
+  kinds: readonly ("attended" | "watched" | "favorite" | "note" | "seat" | "owned")[];
+  /** その公演 (ライブなら全公演) の日付。視聴・円盤は始まったライブだけに出す (判断はコア、wasm の mark_viewing_offered)。 */
+  dates?: readonly string[];
+}
+const { entity, id, kinds, dates = [] } = Astro.props;
+---
+
+<section class="mark-bar" data-mark-bar data-entity={entity} data-id={id} data-kinds={kinds.join(",")} data-dates={JSON.stringify(dates)} aria-label="自分の記録" hidden>
+  <div class="mark-bar__list" data-mark-list></div>
+  <p class="mark-bar__msg" data-mark-msg role="status" hidden></p>
+  <dialog class="mark-dialog" data-mark-attendance aria-label="この公演への参加">
+    <p class="mark-dialog__title">この公演への参加</p>
+    <div class="mark-dialog__options" data-mark-options></div>
+    <form method="dialog"><button class="mark-dialog__option mark-dialog__option--quiet" type="submit">キャンセル</button></form>
+  </dialog>
+  <dialog class="mark-dialog" data-mark-text>
+    <form class="mark-dialog__form">
+      <p class="mark-dialog__title" data-mark-text-title></p>
+      <textarea class="mark-dialog__field" maxlength="4000"></textarea>
+      <div class="mark-dialog__actions">
+        <button class="mark-dialog__option mark-dialog__option--quiet" type="button" data-mark-cancel>キャンセル</button>
+        <button class="btn" type="submit">保存</button>
+      </div>
+    </form>
+  </dialog>
+</section>
+
+<script>
+  import { startMarkBars } from "../lib/marks/bar";
+  startMarkBars();
+</script>

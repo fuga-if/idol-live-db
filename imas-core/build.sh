@@ -70,10 +70,20 @@ TARGET_DIR=$(cargo metadata --locked --format-version 1 --no-deps --manifest-pat
   sed -n 's/.*"target_directory":"\([^"]*\)".*/\1/p')
 [[ -n "$TARGET_DIR" ]] || { echo "cargo metadata から target_directory を読めない" >&2; exit 1; }
 
-echo "==> host ビルド (バインディング生成用 cdylib)"
+# host の cdylib はバインディングを読み出すためだけに使うので、iOS だけなら dev で作る
+# (release は codegen-units=1 で 1 回 50 秒前後かかる。dev は差分コンパイルが効いて数秒)。
+# Android を作るときは release のまま: JVM テストが target/release のホスト dylib を
+# jna.library.path で読む (app/build.gradle.kts) ので、そこを古いまま残さないため。
+if [[ $DO_ANDROID -eq 1 ]]; then
+  HOST_PROFILE=release; HOST_PROFILE_DIR=release
+else
+  HOST_PROFILE=dev; HOST_PROFILE_DIR=debug
+fi
+
+echo "==> host ビルド (バインディング生成用 cdylib, $HOST_PROFILE)"
 # 下の bindgen の bin と同じ feature で作る (feature が違うと cargo run がライブラリを作り直す)。
-cargo build --locked --manifest-path $CRATE/Cargo.toml --release --features bindgen
-HOST_DYLIB=$TARGET_DIR/release/libimas_core.$HOST_EXT
+cargo build --locked --manifest-path $CRATE/Cargo.toml --profile $HOST_PROFILE --features bindgen
+HOST_DYLIB=$TARGET_DIR/$HOST_PROFILE_DIR/libimas_core.$HOST_EXT
 
 echo "==> バインディング生成 (Swift + Kotlin)"
 # uniffi-bindgen は cwd の Cargo.toml から crate 情報を引くため crate 内から実行する
@@ -83,11 +93,11 @@ if [[ $DO_IOS -eq 1 ]]; then
   remove_dir $OUT/swift
   remove_dir $OUT/headers
   mkdir -p $OUT/swift $OUT/headers
-  (cd $CRATE && cargo run --locked --release --features bindgen --bin uniffi-bindgen -- \
+  (cd $CRATE && cargo run --locked --profile $HOST_PROFILE --features bindgen --bin uniffi-bindgen -- \
     generate --library "$HOST_DYLIB" --language swift --out-dir ../$OUT/swift)
 fi
 if [[ $DO_ANDROID -eq 1 ]]; then
-  (cd $CRATE && cargo run --locked --release --features bindgen --bin uniffi-bindgen -- \
+  (cd $CRATE && cargo run --locked --profile $HOST_PROFILE --features bindgen --bin uniffi-bindgen -- \
     generate --library "$HOST_DYLIB" --language kotlin --out-dir ../$ANDROID_APP/src/main/kotlin)
 fi
 if [[ $DO_IOS -eq 1 ]]; then
@@ -95,15 +105,13 @@ if [[ $DO_IOS -eq 1 ]]; then
 mv $OUT/swift/imas_coreFFI.h $OUT/headers/
 mv $OUT/swift/imas_coreFFI.modulemap $OUT/headers/module.modulemap
 
-echo "==> iOS ビルド (device + simulator universal)"
+echo "==> iOS ビルド (device + simulator)"
+# シミュレータは arm64 だけ。x86_64 (Intel Mac のシミュレータ) は手元も CI も使わないので
+# 作らない (1 ターゲット 50 秒〜2 分かかっていた)。アプリ側は project.yml の
+# EXCLUDED_ARCHS でシミュレータの x86_64 を外してあり、Release をシミュレータで作っても
+# x86_64 を探しに来ない。
 cargo build --locked --manifest-path $CRATE/Cargo.toml --release --target aarch64-apple-ios
 cargo build --locked --manifest-path $CRATE/Cargo.toml --release --target aarch64-apple-ios-sim
-cargo build --locked --manifest-path $CRATE/Cargo.toml --release --target x86_64-apple-ios
-mkdir -p $TARGET_DIR/ios-sim-universal
-lipo -create \
-  $TARGET_DIR/aarch64-apple-ios-sim/release/libimas_core.a \
-  $TARGET_DIR/x86_64-apple-ios/release/libimas_core.a \
-  -output $TARGET_DIR/ios-sim-universal/libimas_core.a
 
 echo "==> xcframework 作成"
 # 既存を消してから作る。`xcodebuild -create-xcframework` は上書きせず
@@ -113,11 +121,11 @@ echo "==> xcframework 作成"
 remove_dir $OUT/ImasCore.xcframework
 xcodebuild -create-xcframework \
   -library $TARGET_DIR/aarch64-apple-ios/release/libimas_core.a -headers $OUT/headers \
-  -library $TARGET_DIR/ios-sim-universal/libimas_core.a -headers $OUT/headers \
+  -library $TARGET_DIR/aarch64-apple-ios-sim/release/libimas_core.a -headers $OUT/headers \
   -output $OUT/ImasCore.xcframework
 
 # 終了コードが当てにならないので、出来上がりを自分で確かめる。
-for slice in ios-arm64 ios-arm64_x86_64-simulator; do
+for slice in ios-arm64 ios-arm64-simulator; do
   if [[ ! -f $OUT/ImasCore.xcframework/$slice/libimas_core.a ]]; then
     echo "xcframework の $slice が作られていない" >&2
     exit 1

@@ -32,12 +32,14 @@ const API = "https://api.internal";
 /** ログインの戻り先 (Apple・Google に登録した URL の origin)。ほかのドメインから来たらこちらへ寄せる。 */
 const SITE = "https://idollivedb.fugaapp.site";
 
-/** Web から中継してよい API の口 (ノートを書く・自分の @ID・自分の状態)。 */
+/** Web から中継してよい API の口 (ノートを書く・自分の @ID・自分の状態・自分の記録)。 */
 const API_ALLOWED: { method: RegExp; path: RegExp }[] = [
   { method: /^GET$/, path: /^\/auth\/me$/ },
   { method: /^(GET|PUT)$/, path: /^\/users\/me\/handle$/ },
   { method: /^GET$/, path: /^\/handles\/[a-z0-9_]{1,20}$/ },
   { method: /^GET$/, path: /^\/me\/(notes|note-bookmarks|following-notes)$/ },
+  // 自分の記録 (参加・お気に入り…) の同期。アプリと同じ口 (routes/marks.ts)。
+  { method: /^POST$/, path: /^\/me\/marks\/sync$/ },
   { method: /^(GET|POST)$/, path: /^\/me\/note-drafts$/ },
   { method: /^(GET|PUT|DELETE)$/, path: /^\/me\/note-drafts\/[a-z0-9]{1,20}$/ },
   { method: /^POST$/, path: /^\/notes$/ },
@@ -50,6 +52,8 @@ const API_ALLOWED: { method: RegExp; path: RegExp }[] = [
   { method: /^(PUT|DELETE)$/, path: /^\/writers\/[a-z0-9]{1,20}\/follow$/ },
   { method: /^GET$/, path: /^\/songs\/[^/]{1,200}\/lyrics$/ },
   { method: /^GET$/, path: /^\/notes\/setlist-songs\/[^/]{1,200}$/ },
+  // 曲の差し込みのカード (ジャケ・歌った人・試聴)。ids は ?ids= で渡す。
+  { method: /^GET$/, path: /^\/notes\/song-cards$/ },
 ];
 /** 中継する本体の上限 (画像 5 MB + 余白)。 */
 const MAX_BODY = 6 * 1024 * 1024;
