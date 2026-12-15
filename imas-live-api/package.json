@@ -22,5 +22,8 @@
     "typescript": "^5.5.2",
     "vitest": "~4.1.12",
     "wrangler": "^4.171.0"
+  },
+  "dependencies": {
+    "hono": "^4.13.27"
   }
 }
