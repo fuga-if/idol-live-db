@@ -11,6 +11,7 @@
 import { getAuthUser } from "../auth";
 import { checkRateLimit } from "../rate_limit";
 import { parseLines, parseLikeCounts, NO_STORE } from "./lyrics";
+import type { RawParams, Route } from "../routing";
 import type { RouteContext } from "./context";
 import { decodePathParam, requireActiveUser } from "./guards";
 
@@ -29,21 +30,22 @@ export function recountStatement(db: D1Database, songId: string, lineId: string)
     .bind(lineId, songId, lineId, songId);
 }
 
-export async function handleLyricLikes(ctx: RouteContext): Promise<Response | null> {
-  const { request, env, path, json, error, rateLimitResponse } = ctx;
+export const lyricLikesRoutes: readonly Route[] = [
+  { method: ["PUT", "DELETE"], path: "/songs/:songId/lyric-likes/:lineId", handler: (ctx, p) => handleLyricLikes(ctx, p) },
+];
 
-  const match = path.match(/^\/songs\/([^/]+)\/lyric-likes\/([^/]+)$/);
-  if (!match || (request.method !== "PUT" && request.method !== "DELETE")) return null;
+async function handleLyricLikes(ctx: RouteContext, p: RawParams): Promise<Response | null> {
+  const { request, env, json, error, rateLimitResponse } = ctx;
 
   const authUser = await getAuthUser(request, env);
   if (!authUser) return error("Unauthorized", 401);
   const inactive = await requireActiveUser(ctx, authUser);
   if (inactive) return inactive;
 
-  const songId = decodePathParam(ctx, match[1], "song_id");
+  const songId = decodePathParam(ctx, p.songId, "song_id");
   if (songId instanceof Response) return songId;
   if (!songId || songId.length > 200) return error("invalid song_id", 400);
-  const lineId = decodePathParam(ctx, match[2], "line_id");
+  const lineId = decodePathParam(ctx, p.lineId, "line_id");
   if (lineId instanceof Response) return lineId;
   if (!lineId || !LINE_ID.test(lineId)) return error("invalid line_id", 400);
 

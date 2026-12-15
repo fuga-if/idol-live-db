@@ -38,6 +38,7 @@ import {
   fetchSongTagList,
   SIMILAR_CACHE_HEADERS,
 } from "./tags";
+import type { RawParams, Route } from "../routing";
 import type { RouteContext } from "./context";
 import { clientIp, decodePathParam } from "./guards";
 
@@ -144,13 +145,14 @@ async function loadLyrics(
  * GET /songs/:song_id/detail — 曲詳細に必要な集計をまとめて返す。
  * 一致しなければ null を返し、呼び出し元の if チェーンへ処理を戻す。
  */
-export async function handleSongDetail(ctx: RouteContext): Promise<Response | null> {
-  const { request, env, url, path, json } = ctx;
+export const songDetailRoutes: readonly Route[] = [
+  { method: "GET", path: "/songs/:songId/detail", handler: (ctx, p) => handleSongDetail(ctx, p) },
+];
 
-  const match = path.match(/^\/songs\/([^/]+)\/detail$/);
-  if (!match || request.method !== "GET") return null;
+async function handleSongDetail(ctx: RouteContext, p: RawParams): Promise<Response | null> {
+  const { request, env, url, json } = ctx;
 
-  const songId = decodePathParam(ctx, match[1], "song_id");
+  const songId = decodePathParam(ctx, p.songId, "song_id");
   if (songId instanceof Response) return songId;
 
   const deviceId = request.headers.get("X-Device-Id");

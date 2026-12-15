@@ -1,8 +1,9 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { handleLyrics, LYRICS_IP_LIMITS } from "../src/routes/lyrics";
-import { handleSongDetail } from "../src/routes/song_detail";
+import { lyricsRoutes, LYRICS_IP_LIMITS } from "../src/routes/lyrics";
+import { songDetailRoutes } from "../src/routes/song_detail";
 import { signSessionToken } from "../src/auth";
 import type { RouteContext } from "../src/routes/context";
+import { routeWith } from "./support/routes";
 import { responders, stubD1, type Responder } from "./support/stub_d1";
 
 // JASRAC 年次利用曲目報告の 19 項目目「リクエスト回数」は、この 1 行のログだけを数える。
@@ -80,7 +81,7 @@ describe("GET /songs/:id/lyrics の利用ログ", () => {
   it("uid も IP も歌詞本文も載せない", async () => {
     const logs = spyLogs();
     const stub = stubD1(responder());
-    await handleLyrics(
+    await routeWith(lyricsRoutes, 
       ctxFor(lyricsPath, stub.db, { ...bearer(), "CF-Connecting-IP": "203.0.113.9" })
     );
     // ログのキーは 2 つだけ。増やすと閲覧履歴になる。
@@ -95,7 +96,7 @@ describe("GET /songs/:id/lyrics の利用ログ", () => {
   it("未認証でも公開済みは返り、回数はちゃんと数える", async () => {
     const logs = spyLogs();
     const stub = stubD1(responder());
-    const res = (await handleLyrics(ctxFor(lyricsPath, stub.db, { "CF-Connecting-IP": "203.0.113.9" })))!;
+    const res = (await routeWith(lyricsRoutes, ctxFor(lyricsPath, stub.db, { "CF-Connecting-IP": "203.0.113.9" })))!;
     expect(res.status).toBe(200);
     expect(logs.lines).toHaveLength(1);
     expect(JSON.parse(logs.lines[0])).toEqual({ event: "lyrics_read", song_id: SONG_ID });
@@ -108,7 +109,7 @@ describe("GET /songs/:id/lyrics の利用ログ", () => {
     const stub = stubD1(
       responder({ header: { source: null, updated_at: "2026-09-01 12:00:00", lines_json: LINES, status: "draft" } })
     );
-    const res = (await handleLyrics(ctxFor(lyricsPath, stub.db, { "CF-Connecting-IP": "203.0.113.9" })))!;
+    const res = (await routeWith(lyricsRoutes, ctxFor(lyricsPath, stub.db, { "CF-Connecting-IP": "203.0.113.9" })))!;
     expect(res.status).toBe(404);
     expect(logs.lines).toHaveLength(0);
   });
@@ -118,7 +119,7 @@ describe("GET /songs/:id/lyrics の利用ログ", () => {
     const stub = stubD1(
       responder({ header: { source: null, updated_at: "2026-09-01 12:00:00", lines_json: LINES, status: "draft" } })
     );
-    const res = (await handleLyrics(ctxFor(lyricsPath, stub.db, bearer())))!;
+    const res = (await routeWith(lyricsRoutes, ctxFor(lyricsPath, stub.db, bearer())))!;
     expect(res.status).toBe(404);
     expect(logs.lines).toHaveLength(0);
   });
@@ -126,7 +127,7 @@ describe("GET /songs/:id/lyrics の利用ログ", () => {
   it("IP バースト上限 (429) では出さない", async () => {
     const logs = spyLogs();
     const stub = stubD1(responder({ ipCount: LYRICS_IP_LIMITS.perMinute }));
-    const res = (await handleLyrics(ctxFor(lyricsPath, stub.db, bearer())))!;
+    const res = (await routeWith(lyricsRoutes, ctxFor(lyricsPath, stub.db, bearer())))!;
     expect(res.status).toBe(429);
     expect(logs.lines).toHaveLength(0);
   });
@@ -137,7 +138,7 @@ describe("GET /lyrics/search は未認証でも通る (Web の出面が使う)",
     const stub = stubD1(responder());
     const ctx = ctxFor("/lyrics/search", stub.db);
     ctx.url.searchParams.set("q", "   ");
-    const res = (await handleLyrics(ctx))!;
+    const res = (await routeWith(lyricsRoutes, ctx))!;
     expect(res.status).toBe(400);
   });
 });
@@ -146,7 +147,7 @@ describe("GET /songs/:id/detail の利用ログ", () => {
   it("Bearer 付きで歌詞を同梱したときは出す (経路で数え方を変えない)", async () => {
     const logs = spyLogs();
     const stub = stubD1(responder());
-    const res = (await handleSongDetail(ctxFor(detailPath, stub.db, bearer())))!;
+    const res = (await routeWith(songDetailRoutes, ctxFor(detailPath, stub.db, bearer())))!;
     expect(res.status).toBe(200);
     expect((await res.json() as any).lyrics).not.toBeNull();
     expect(logs.lines).toHaveLength(1);
@@ -156,7 +157,7 @@ describe("GET /songs/:id/detail の利用ログ", () => {
   it("未認証 (歌詞を同梱しない) では出さない", async () => {
     const logs = spyLogs();
     const stub = stubD1(responder());
-    const res = (await handleSongDetail(ctxFor(detailPath, stub.db)))!;
+    const res = (await routeWith(songDetailRoutes, ctxFor(detailPath, stub.db)))!;
     expect((await res.json() as any).lyrics).toBeNull();
     expect(logs.lines).toHaveLength(0);
   });

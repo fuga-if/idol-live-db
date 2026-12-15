@@ -14,21 +14,23 @@ import { checkRateLimit } from "../rate_limit";
 import { validateTimingsBody } from "../lyrics_timings";
 import { parseLines, NO_STORE } from "./lyrics";
 import type { LyricLineRow } from "./lyrics";
+import type { RawParams, Route } from "../routing";
 import type { RouteContext } from "./context";
 import { decodePathParam, requireActiveUser } from "./guards";
 
-export async function handleLyricsTimings(ctx: RouteContext): Promise<Response | null> {
-  const { request, env, path, json, error, rateLimitResponse } = ctx;
+export const lyricsTimingsRoutes: readonly Route[] = [
+  { method: "PUT", path: "/songs/:songId/timings", handler: (ctx, p) => handleLyricsTimings(ctx, p) },
+];
 
-  const match = path.match(/^\/songs\/([^/]+)\/timings$/);
-  if (!match || request.method !== "PUT") return null;
+async function handleLyricsTimings(ctx: RouteContext, p: RawParams): Promise<Response | null> {
+  const { request, env, json, error, rateLimitResponse } = ctx;
 
   const authUser = await getAuthUser(request, env);
   if (!authUser) return error("Unauthorized", 401);
   const inactive = await requireActiveUser(ctx, authUser);
   if (inactive) return inactive;
 
-  const songId = decodePathParam(ctx, match[1], "song_id");
+  const songId = decodePathParam(ctx, p.songId, "song_id");
   if (songId instanceof Response) return songId;
   if (!songId || songId.length > 200) return error("invalid song_id", 400);
 

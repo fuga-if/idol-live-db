@@ -36,6 +36,7 @@ import { updateGramIndex } from "../lyrics_index";
 import { timingSafeEqual, utf8 } from "../bytes";
 import { sqliteTimestampToEpochSeconds } from "../time";
 import type { ClapKind, LyricCall } from "../lyrics_calls";
+import type { RawParams, Route } from "../routing";
 import type { RouteContext } from "./context";
 import { decodePathParam, requireIpQuota } from "./guards";
 import type { Env } from "../env";
@@ -729,505 +730,520 @@ export async function authorizeLyricsWrite(request: Request, env: Env): Promise<
   return (await checkIsAdmin(env, user.uid)) ? user.uid : null;
 }
 
-export async function handleLyrics(ctx: RouteContext): Promise<Response | null> {
-  const { request, env, url, path, json, error, rateLimitResponse } = ctx;
+export const lyricsRoutes: readonly Route[] = [
+  { method: "GET", path: "/lyrics/search", handler: (ctx) => getLyricsSearch(ctx) },
+  { method: "GET", path: "/lyrics/published", handler: (ctx) => getLyricsPublished(ctx) },
+  { method: "GET", path: "/songs/:songId/lyrics", handler: (ctx, p) => getSongLyrics(ctx, p) },
+  { method: "POST", path: "/admin/lyrics/:songId/restore-annotations", handler: (ctx, p) => postRestoreAnnotations(ctx, p) },
+  { method: "POST", path: "/admin/lyrics/:songId/restore", handler: (ctx, p) => postRestoreLyrics(ctx, p) },
+  { method: "POST", path: "/admin/lyrics/status", handler: (ctx) => postLyricsStatus(ctx) },
+  { method: "POST", path: "/admin/lyrics/ruby-notation", handler: (ctx) => postRubyNotation(ctx) },
+  { method: "POST", path: "/admin/lyrics/ruby-list", handler: (ctx) => postRubyList(ctx) },
+  { method: "POST", path: "/admin/lyrics/ruby-revert", handler: (ctx) => postRubyRevert(ctx) },
+  { method: "GET", path: "/admin/lyrics/quota", handler: (ctx) => getLyricsQuota(ctx) },
+  { method: "PUT", path: "/admin/lyrics/:songId", handler: (ctx, p) => putLyrics(ctx, p) },
+];
 
-  // ----------------------------------------------------------------
-  // GET /lyrics/search?q=... — 歌詞本文の横断検索 (未認証でも可)
-  //   返すのは song_id と一致箇所まわりのスニペットだけ。曲名やアーティストは
-  //   返さない (端末が同梱 SQLite から引ける。サーバはマスタを持っていない)。
-  //   以前は認証必須だったが、それは「未認証を通すと edgeCacheEligible の対象になり
-  //   断片がエッジに載る」ことを避けるための手段だった。index.ts の isLyricsRead が
-  //   このパスを名指しでキャッシュから外しているので、認証は要らない
-  //   (GET /songs/:id/lyrics と同じ整理)。Web の出面 (ログインを持たない) が使う。
-  //   draft の扱いだけは認証に依る (admin にしか見せない)。
-  // ----------------------------------------------------------------
-  if (path === "/lyrics/search" && request.method === "GET") {
-    const user = await getAuthUser(request, env);
+// ----------------------------------------------------------------
+// GET /lyrics/search?q=... — 歌詞本文の横断検索 (未認証でも可)
+//   返すのは song_id と一致箇所まわりのスニペットだけ。曲名やアーティストは
+//   返さない (端末が同梱 SQLite から引ける。サーバはマスタを持っていない)。
+//   以前は認証必須だったが、それは「未認証を通すと edgeCacheEligible の対象になり
+//   断片がエッジに載る」ことを避けるための手段だった。index.ts の isLyricsRead が
+//   このパスを名指しでキャッシュから外しているので、認証は要らない
+//   (GET /songs/:id/lyrics と同じ整理)。Web の出面 (ログインを持たない) が使う。
+//   draft の扱いだけは認証に依る (admin にしか見せない)。
+// ----------------------------------------------------------------
+async function getLyricsSearch(ctx: RouteContext): Promise<Response | null> {
+  const { request, env, url, json, error } = ctx;
+  const user = await getAuthUser(request, env);
 
-    const query = (url.searchParams.get("q") ?? "").trim();
-    if (query.length < SEARCH_MIN_CHARS) {
-      return error(`q must be at least ${SEARCH_MIN_CHARS} characters`, 400);
-    }
-    if (query.length > SEARCH_MAX_CHARS) return error("q too long", 400);
+  const query = (url.searchParams.get("q") ?? "").trim();
+  if (query.length < SEARCH_MIN_CHARS) {
+    return error(`q must be at least ${SEARCH_MIN_CHARS} characters`, 400);
+  }
+  if (query.length > SEARCH_MAX_CHARS) return error("q too long", 400);
 
-    // 「夢 翼|つばさ」のような式を木に落とす。空白=AND / |=OR / ()=grouping。
-    const expr = parseQuery(query);
-    if (!expr) return error("q has no searchable term", 400);
-    // 位置は「その曲で実際に一致した語」で決める。OR だと曲ごとに違う語で当たる。
-    const terms = collectTerms(expr);
+  // 「夢 翼|つばさ」のような式を木に落とす。空白=AND / |=OR / ()=grouping。
+  const expr = parseQuery(query);
+  if (!expr) return error("q has no searchable term", 400);
+  // 位置は「その曲で実際に一致した語」で決める。OR だと曲ごとに違う語で当たる。
+  const terms = collectTerms(expr);
 
-    const ipRl = await requireIpQuota(ctx, "lyrics", LYRICS_IP_LIMITS);
-    if (ipRl instanceof Response) return ipRl;
+  const ipRl = await requireIpQuota(ctx, "lyrics", LYRICS_IP_LIMITS);
+  if (ipRl instanceof Response) return ipRl;
 
-    // draft は admin にしか見せない (GET /songs/:id/lyrics と同じ規則)。
-    // 検索だけ緩めると、本文は読めないのにスニペットからは読める状態になる。
-    const isAdmin = user ? await checkIsAdmin(env, user.uid) : false;
-    const statusClause = isAdmin ? "" : "AND status = 'published'";
+  // draft は admin にしか見せない (GET /songs/:id/lyrics と同じ規則)。
+  // 検索だけ緩めると、本文は読めないのにスニペットからは読める状態になる。
+  const isAdmin = user ? await checkIsAdmin(env, user.uid) : false;
+  const statusClause = isAdmin ? "" : "AND status = 'published'";
 
-    // まず索引で候補を絞る。絞れない (索引未構築 / 候補が多すぎる) 場合は null が返り、
-    // 従来どおり全走査する。候補が空配列なら「該当なし」が確定しているので走査すらしない。
-    const candidates = await candidatesForNode(env, expr);
-    if (candidates?.length === 0) {
-      await commitIpRateLimit(env.DB, ipRl);
-      return json({ query, hits: [] }, 200, NO_STORE);
-    }
-
-    // ⚠️ body そのものは返させない。窓 (SQL_WINDOW 文字) だけを切って受け取る。
-    //    全文を JS に渡すと 1 文字検索で全曲ヒットしたとき CPU 上限を超える。
-    //
-    // 一致位置は body_norm 上で求め、窓は **body** から切る。正規化は
-    // 1文字→1文字の変換だけなので位置がそのまま使える (normalizeForSearch 参照)。
-    //
-    // ⚠️ 番号なしの ? を混ぜないこと。SQLite の ? は「それまでの最大番号 + 1」を取るので、
-    //    番号付きと混ぜると黙って衝突する (前に候補経路だけ 0 件になる不具合を出した)。
-    const found: Record<string, unknown>[] = [];
-
-    // 1曲につき語ごとに1本ずつ窓を出す。AND だと全語が当たるので、なぜ引っかかったのかが
-    // 1本では分からない (「夢 翼」で夢の周辺しか見えない)。OR は曲ごとに1語しか
-    // 当たらないので自然に1本になる。
-    // 上限は打った語数で決まるが、多すぎても読めないので SNIPPET_TERMS 本で頭打ち。
-    const shown = terms.slice(0, SNIPPET_TERMS);
-
-    const exprParams: string[] = [];
-    const exprSql = nodeToSql(expr, exprParams);
-
-    const runQuery = async (extraWhere: string, extraParams: string[]) => {
-      // ?1=before ?2=window、?3 以降が語 (位置用) → 式の LIKE → 追加条件。
-      let n = 2;
-      const posParams = shown.map(() => `?${++n}`);
-      const cols = posParams.flatMap((p, i) => {
-        const at = `instr(body_norm, ${p})`;
-        return [
-          `${at} AS at${i}`,
-          `length(${p}) AS len${i}`,
-          `substr(body, max(1, ${at} - ?1), ?2) AS win${i}`,
-          `${at} - max(1, ${at} - ?1) AS off${i}`,
-          `max(1, ${at} - ?1) > 1 AS head${i}`,
-          `length(body) > max(1, ${at} - ?1) + ?2 - 1 AS tail${i}`,
-        ];
-      });
-
-      const numbered = exprSql.replace(/\?/g, () => `?${++n}`);
-      const where = extraWhere.replace(/\?/g, () => `?${++n}`);
-      const rows = await env.DB.prepare(
-        `SELECT song_id, ${cols.join(", ")}
-           FROM song_lyrics
-          WHERE ${numbered} ${statusClause} ${where}
-          ORDER BY song_id`
-      )
-        .bind(SQL_WINDOW_BEFORE, SQL_WINDOW, ...shown, ...exprParams, ...extraParams)
-        .all<Record<string, unknown>>();
-      found.push(...(rows.results ?? []));
-    };
-
-    if (candidates) {
-      // D1 のバインド変数上限があるので IN 句を分割して引く。式の LIKE は語の重複を除かず
-      // 出現ごとに 1 つ積むので、固定分は重複を除いた語数ではなく exprParams の実数で数える。
-      const fixed = 2 + shown.length + exprParams.length;
-      const perChunk = Math.max(10, MAX_BOUND_PARAMS - fixed);
-      for (let i = 0; i < candidates.length; i += perChunk) {
-        const chunk = candidates.slice(i, i + perChunk);
-        await runQuery(`AND song_id IN (${chunk.map(() => "?").join(",")})`, chunk);
-      }
-      found.sort((a, b) => {
-        const x = a.song_id as string, y = b.song_id as string;
-        return x < y ? -1 : x > y ? 1 : 0;
-      });
-    } else {
-      await runQuery("", []);
-    }
-
-    const hits = found.flatMap((row) => {
-      const snippets = shown.flatMap((_, i) => {
-        if ((row[`at${i}`] as number) <= 0) return [];   // この語は当たっていない
-        const snippet = buildSnippet(
-          (row[`win${i}`] as string) ?? "",
-          row[`off${i}`] as number,
-          row[`len${i}`] as number,
-          { head: row[`head${i}`] === 1, tail: row[`tail${i}`] === 1 }
-        );
-        return snippet ? [snippet] : [];
-      });
-      // 1本も窓が作れない曲は画面に出せるものが無いので落とす。
-      return snippets.length > 0 ? [{ songId: row.song_id as string, snippets }] : [];
-    });
-
+  // まず索引で候補を絞る。絞れない (索引未構築 / 候補が多すぎる) 場合は null が返り、
+  // 従来どおり全走査する。候補が空配列なら「該当なし」が確定しているので走査すらしない。
+  const candidates = await candidatesForNode(env, expr);
+  if (candidates?.length === 0) {
     await commitIpRateLimit(env.DB, ipRl);
-    return json({ query, hits }, 200, NO_STORE);
+    return json({ query, hits: [] }, 200, NO_STORE);
   }
 
-  // ----------------------------------------------------------------
-  // GET /lyrics/published — 歌詞を公開している曲の id 一覧 (未認証でも可)
-  //   歌詞クイズの出題母集団に使う。アプリは「どの曲に歌詞があるか」を持っていない
-  //   (本文をマスタに入れない方針なので、公開状態もマスタに無い)。
-  //   ⚠️ 返すのは song_id だけ。本文・行・スニペットを足さないこと。足した瞬間に
-  //      「1リクエストで多数の曲の本文が手に入る」まとめ取りの口になる。
-  //   本文を含まないのでエッジにキャッシュしてよい (公開状態の反映は max-age ぶん遅れる)。
-  // ----------------------------------------------------------------
-  if (path === "/lyrics/published" && request.method === "GET") {
+  // ⚠️ body そのものは返させない。窓 (SQL_WINDOW 文字) だけを切って受け取る。
+  //    全文を JS に渡すと 1 文字検索で全曲ヒットしたとき CPU 上限を超える。
+  //
+  // 一致位置は body_norm 上で求め、窓は **body** から切る。正規化は
+  // 1文字→1文字の変換だけなので位置がそのまま使える (normalizeForSearch 参照)。
+  //
+  // ⚠️ 番号なしの ? を混ぜないこと。SQLite の ? は「それまでの最大番号 + 1」を取るので、
+  //    番号付きと混ぜると黙って衝突する (前に候補経路だけ 0 件になる不具合を出した)。
+  const found: Record<string, unknown>[] = [];
+
+  // 1曲につき語ごとに1本ずつ窓を出す。AND だと全語が当たるので、なぜ引っかかったのかが
+  // 1本では分からない (「夢 翼」で夢の周辺しか見えない)。OR は曲ごとに1語しか
+  // 当たらないので自然に1本になる。
+  // 上限は打った語数で決まるが、多すぎても読めないので SNIPPET_TERMS 本で頭打ち。
+  const shown = terms.slice(0, SNIPPET_TERMS);
+
+  const exprParams: string[] = [];
+  const exprSql = nodeToSql(expr, exprParams);
+
+  const runQuery = async (extraWhere: string, extraParams: string[]) => {
+    // ?1=before ?2=window、?3 以降が語 (位置用) → 式の LIKE → 追加条件。
+    let n = 2;
+    const posParams = shown.map(() => `?${++n}`);
+    const cols = posParams.flatMap((p, i) => {
+      const at = `instr(body_norm, ${p})`;
+      return [
+        `${at} AS at${i}`,
+        `length(${p}) AS len${i}`,
+        `substr(body, max(1, ${at} - ?1), ?2) AS win${i}`,
+        `${at} - max(1, ${at} - ?1) AS off${i}`,
+        `max(1, ${at} - ?1) > 1 AS head${i}`,
+        `length(body) > max(1, ${at} - ?1) + ?2 - 1 AS tail${i}`,
+      ];
+    });
+
+    const numbered = exprSql.replace(/\?/g, () => `?${++n}`);
+    const where = extraWhere.replace(/\?/g, () => `?${++n}`);
     const rows = await env.DB.prepare(
-      `SELECT song_id FROM song_lyrics WHERE status = 'published' ORDER BY song_id`
-    ).all<{ song_id: string }>();
-    return json(
-      { songIds: (rows.results ?? []).map((r) => r.song_id) },
-      200,
-      PUBLISHED_IDS_CACHE
-    );
-  }
-
-  // ----------------------------------------------------------------
-  // GET /songs/:song_id/lyrics — 1曲ぶんの歌詞 (セッション JWT 必須)
-  //   song_id は percent-encoded ("765as_%E8%92%BC%E3%81%84%E9%B3%A5" 等)。
-  // ----------------------------------------------------------------
-  const getMatch = path.match(/^\/songs\/([^/]+)\/lyrics$/);
-  if (getMatch && request.method === "GET") {
-    // 未認証でも配る。要件は「まとめ取りできないこと (1 リクエスト 1 曲)」と
-    // 「リクエスト回数が数えられること (logLyricsRead)」で、どちらも認証とは独立。
-    // キャッシュ除外は index.ts の isLyricsRead が受け持つ。
-    // 未認証の取得は IP 単位のレート制限だけで守る。
-    const user = await getAuthUser(request, env);
-
-    const songId = decodePathParam(ctx, getMatch[1], "song_id");
-    if (songId instanceof Response) return songId;
-
-    // ⚠️ レート制限より先に 404 を返す。存在しない曲を叩かれても枠を減らさない
-    //    ためで、POST /users/me と同じ作法。
-    // 未公開 (draft) は admin にだけ返す。JASRAC の許諾が下りるまで一般ユーザーには
-    // 配信できないが、開発中のプレビューは必要なため。
-    // ⚠️ ビルド種別 (DEBUG) では判定しない。クライアントの自己申告は信用できず、
-    //    Release ビルドを改変されると防げないので、サーバ側の権限で切る。
-    const header = await env.DB.prepare(
-      `SELECT source, updated_at, lines_json, status, likes_json, rights_org FROM song_lyrics WHERE song_id = ?`
+      `SELECT song_id, ${cols.join(", ")}
+         FROM song_lyrics
+        WHERE ${numbered} ${statusClause} ${where}
+        ORDER BY song_id`
     )
-      .bind(songId)
-      .first<{ source: string | null; updated_at: string; lines_json: string | null;
-               status: string; likes_json: string | null; rights_org: string | null }>();
-    if (!header) return error("lyrics not found", 404);
-    // 未公開 (draft) は admin にだけ返す。未認証は当然 admin ではないので 404。
-    if (header.status !== "published" && !(user && (await checkIsAdmin(env, user.uid)))) {
-      // 存在自体を伏せる必要はないが、公開済みと同じ 404 に揃える。
-      return error("lyrics not found", 404);
+      .bind(SQL_WINDOW_BEFORE, SQL_WINDOW, ...shown, ...exprParams, ...extraParams)
+      .all<Record<string, unknown>>();
+    found.push(...(rows.results ?? []));
+  };
+
+  if (candidates) {
+    // D1 のバインド変数上限があるので IN 句を分割して引く。式の LIKE は語の重複を除かず
+    // 出現ごとに 1 つ積むので、固定分は重複を除いた語数ではなく exprParams の実数で数える。
+    const fixed = 2 + shown.length + exprParams.length;
+    const perChunk = Math.max(10, MAX_BOUND_PARAMS - fixed);
+    for (let i = 0; i < candidates.length; i += perChunk) {
+      const chunk = candidates.slice(i, i + perChunk);
+      await runQuery(`AND song_id IN (${chunk.map(() => "?").join(",")})`, chunk);
     }
-
-    // IP 単位の上限 (分と日、LYRICS_IP_LIMITS)。会場の NAT で同じ IP に大勢が乗っても
-    // 正常利用が 429 にならない値にし、まとめ取りは日の上限で押さえる。
-    // 成功が確定してから commit する (404 等で枠を消費させない)。
-    const ipRl = await requireIpQuota(ctx, "lyrics", LYRICS_IP_LIMITS);
-    if (ipRl instanceof Response) return ipRl;
-
-    const lines = parseLines(header.lines_json);
-    await commitIpRateLimit(env.DB, ipRl);
-    // ここまで来たら歌詞を返すことが確定している (401/404/429 では数えない)。
-    logLyricsRead(songId);
-    const submittedBy = await fetchLyricsCredit(env.DB, songId);
-    return json({ ...buildLyricsPayload(songId, header, lines), status: header.status, submittedBy },
-                200, NO_STORE);
-  }
-
-  // ----------------------------------------------------------------
-  // POST /admin/lyrics/status — 公開状態だけをまとめて切り替える (モデレーターのみ)
-  // ----------------------------------------------------------------
-  //
-  // 既に投入済みの歌詞を draft ⇄ published させるためだけの口。本文には触らない。
-  //
-  // ⚠️ このファイル冒頭の「1リクエスト = 高々1曲」は**読み取り**の規則で、
-  //    まとめ取りで歌詞を一括ダウンロードされないためのもの。ここは書き込みで、
-  //    応答に歌詞本文を一切含めない (返すのは件数だけ) ので趣旨には触れない。
-  //    ⚠️ 将来ここに本文や lines を返す実装を足さないこと。足した瞬間に
-  //       「まとめ取りできる口」になる。
-  //
-  // PUT を曲数ぶん叩くのに比べて、本文と転置インデックスを書き直さずに済む。
-  // ----------------------------------------------------------------
-  // POST /admin/lyrics/:song_id/restore — 投稿で上書きされる前の版に 1 つ戻す (モデレーターのみ)
-  // ----------------------------------------------------------------
-  //   song_lyrics_versions のいちばん新しい版を書き戻し、その版の行を消す (もう一度呼べば更に前へ)。
-  //   応答は件数だけで、本文は返さない (まとめ取りの口にしない)。
-  // ----------------------------------------------------------------
-  // POST /admin/lyrics/:song_id/restore-annotations — 退避した注釈を今の歌詞に付け直す (モデレーターのみ)
-  // ----------------------------------------------------------------
-  //   退避 (lyric_annotation_archive) より先に歌詞が入り直した曲のための口。今の本文のまま storeLyrics を
-  //   通し直すので、付け直しの規則は投稿時と同じ (lyrics_annotation_archive.ts)。応答は付けたかどうかだけ。
-  const annotationsMatch = path.match(/^\/admin\/lyrics\/([^/]+)\/restore-annotations$/);
-  if (annotationsMatch && request.method === "POST") {
-    const subject = await authorizeLyricsWrite(request, env);
-    if (!subject) return error("Unauthorized", 401);
-    const songId = decodePathParam(ctx, annotationsMatch[1], "song_id");
-    if (songId instanceof Response) return songId;
-    const header = await env.DB.prepare("SELECT source, status, lines_json FROM song_lyrics WHERE song_id = ?")
-      .bind(songId).first<{ source: string | null; status: string; lines_json: string | null }>();
-    const current = parseLines(header?.lines_json ?? null);
-    if (!header || !current.length) return error("lyrics not found", 404);
-    await storeLyrics(env, songId, {
-      source: header.source,
-      status: LYRIC_STATUSES.has(header.status) ? header.status : "draft",
-      lines: current.map((l) => ({ kind: l.kind, text: l.text, section: l.section ?? null })),
+    found.sort((a, b) => {
+      const x = a.song_id as string, y = b.song_id as string;
+      return x < y ? -1 : x > y ? 1 : 0;
     });
-    const after = await env.DB.prepare(
-      "SELECT restored_at FROM lyric_annotation_archive WHERE song_id = ?"
-    ).bind(songId).first<{ restored_at: string | null }>();
-    return json({ songId, restored: !!after?.restored_at }, 200, NO_STORE);
+  } else {
+    await runQuery("", []);
   }
 
-  const restoreMatch = path.match(/^\/admin\/lyrics\/([^/]+)\/restore$/);
-  if (restoreMatch && request.method === "POST") {
-    const subject = await authorizeLyricsWrite(request, env);
-    if (!subject) return error("Unauthorized", 401);
-    const songId = decodePathParam(ctx, restoreMatch[1], "song_id");
-    if (songId instanceof Response) return songId;
-    const version = await env.DB.prepare(
-      "SELECT id, source, status, lines_json FROM song_lyrics_versions WHERE song_id = ? ORDER BY id DESC LIMIT 1"
-    ).bind(songId).first<{ id: number; source: string | null; status: string; lines_json: string }>();
-    if (!version) return error("no previous version", 404);
-    const lines = parseLines(version.lines_json).map((l) => ({ kind: l.kind, text: l.text, section: l.section ?? null }));
-    await storeLyrics(env, songId, {
-      source: version.source,
-      status: LYRIC_STATUSES.has(version.status) ? version.status : "draft",
-      lines,
+  const hits = found.flatMap((row) => {
+    const snippets = shown.flatMap((_, i) => {
+      if ((row[`at${i}`] as number) <= 0) return [];   // この語は当たっていない
+      const snippet = buildSnippet(
+        (row[`win${i}`] as string) ?? "",
+        row[`off${i}`] as number,
+        row[`len${i}`] as number,
+        { head: row[`head${i}`] === 1, tail: row[`tail${i}`] === 1 }
+      );
+      return snippet ? [snippet] : [];
     });
-    await env.DB.prepare("DELETE FROM song_lyrics_versions WHERE id = ?").bind(version.id).run();
-    return json({ restored: songId }, 200, NO_STORE);
+    // 1本も窓が作れない曲は画面に出せるものが無いので落とす。
+    return snippets.length > 0 ? [{ songId: row.song_id as string, snippets }] : [];
+  });
+
+  await commitIpRateLimit(env.DB, ipRl);
+  return json({ query, hits }, 200, NO_STORE);
+}
+
+// ----------------------------------------------------------------
+// GET /lyrics/published — 歌詞を公開している曲の id 一覧 (未認証でも可)
+//   歌詞クイズの出題母集団に使う。アプリは「どの曲に歌詞があるか」を持っていない
+//   (本文をマスタに入れない方針なので、公開状態もマスタに無い)。
+//   ⚠️ 返すのは song_id だけ。本文・行・スニペットを足さないこと。足した瞬間に
+//      「1リクエストで多数の曲の本文が手に入る」まとめ取りの口になる。
+//   本文を含まないのでエッジにキャッシュしてよい (公開状態の反映は max-age ぶん遅れる)。
+// ----------------------------------------------------------------
+async function getLyricsPublished(ctx: RouteContext): Promise<Response | null> {
+  const { env, json } = ctx;
+  const rows = await env.DB.prepare(
+    `SELECT song_id FROM song_lyrics WHERE status = 'published' ORDER BY song_id`
+  ).all<{ song_id: string }>();
+  return json(
+    { songIds: (rows.results ?? []).map((r) => r.song_id) },
+    200,
+    PUBLISHED_IDS_CACHE
+  );
+}
+
+// ----------------------------------------------------------------
+// GET /songs/:song_id/lyrics — 1曲ぶんの歌詞 (セッション JWT 必須)
+//   song_id は percent-encoded ("765as_%E8%92%BC%E3%81%84%E9%B3%A5" 等)。
+// ----------------------------------------------------------------
+async function getSongLyrics(ctx: RouteContext, p: RawParams): Promise<Response | null> {
+  const { request, env, json, error } = ctx;
+  // 未認証でも配る。要件は「まとめ取りできないこと (1 リクエスト 1 曲)」と
+  // 「リクエスト回数が数えられること (logLyricsRead)」で、どちらも認証とは独立。
+  // キャッシュ除外は index.ts の isLyricsRead が受け持つ。
+  // 未認証の取得は IP 単位のレート制限だけで守る。
+  const user = await getAuthUser(request, env);
+
+  const songId = decodePathParam(ctx, p.songId, "song_id");
+  if (songId instanceof Response) return songId;
+
+  // ⚠️ レート制限より先に 404 を返す。存在しない曲を叩かれても枠を減らさない
+  //    ためで、POST /users/me と同じ作法。
+  // 未公開 (draft) は admin にだけ返す。JASRAC の許諾が下りるまで一般ユーザーには
+  // 配信できないが、開発中のプレビューは必要なため。
+  // ⚠️ ビルド種別 (DEBUG) では判定しない。クライアントの自己申告は信用できず、
+  //    Release ビルドを改変されると防げないので、サーバ側の権限で切る。
+  const header = await env.DB.prepare(
+    `SELECT source, updated_at, lines_json, status, likes_json, rights_org FROM song_lyrics WHERE song_id = ?`
+  )
+    .bind(songId)
+    .first<{ source: string | null; updated_at: string; lines_json: string | null;
+             status: string; likes_json: string | null; rights_org: string | null }>();
+  if (!header) return error("lyrics not found", 404);
+  // 未公開 (draft) は admin にだけ返す。未認証は当然 admin ではないので 404。
+  if (header.status !== "published" && !(user && (await checkIsAdmin(env, user.uid)))) {
+    // 存在自体を伏せる必要はないが、公開済みと同じ 404 に揃える。
+    return error("lyrics not found", 404);
   }
 
-  if (path === "/admin/lyrics/status" && request.method === "POST") {
-    const subject = await authorizeLyricsWrite(request, env);
-    if (!subject) return error("Unauthorized", 401);
+  // IP 単位の上限 (分と日、LYRICS_IP_LIMITS)。会場の NAT で同じ IP に大勢が乗っても
+  // 正常利用が 429 にならない値にし、まとめ取りは日の上限で押さえる。
+  // 成功が確定してから commit する (404 等で枠を消費させない)。
+  const ipRl = await requireIpQuota(ctx, "lyrics", LYRICS_IP_LIMITS);
+  if (ipRl instanceof Response) return ipRl;
 
-    const body = await request.json().catch(() => null) as
-      { song_ids?: unknown; status?: unknown } | null;
-    const status = body?.status;
-    if (typeof status !== "string" || !LYRIC_STATUSES.has(status)) {
-      return error("status must be 'draft' or 'published'", 400);
-    }
-    const ids = body?.song_ids;
-    if (!Array.isArray(ids) || ids.length === 0) return error("song_ids required", 400);
-    // 1 リクエストの上限。SQL のプレースホルダ数を現実的な範囲に留める。
-    if (ids.length > MAX_STATUS_IDS) {
-      return error(`song_ids must be at most ${MAX_STATUS_IDS}`, 400);
-    }
-    if (!ids.every((id) => typeof id === "string" && id.length > 0 && id.length <= 200)) {
-      return error("song_ids must be non-empty strings", 400);
-    }
+  const lines = parseLines(header.lines_json);
+  await commitIpRateLimit(env.DB, ipRl);
+  // ここまで来たら歌詞を返すことが確定している (401/404/429 では数えない)。
+  logLyricsRead(songId);
+  const submittedBy = await fetchLyricsCredit(env.DB, songId);
+  return json({ ...buildLyricsPayload(songId, header, lines), status: header.status, submittedBy },
+              200, NO_STORE);
+}
 
-    const rl = await checkRateLimit(env.DB, subject, "lyrics_admin");
-    if (!rl.allowed) return rateLimitResponse(rl.used, rl.limit, rl.reset_at);
+// ----------------------------------------------------------------
+// POST /admin/lyrics/status — 公開状態だけをまとめて切り替える (モデレーターのみ)
+// ----------------------------------------------------------------
+//
+// 既に投入済みの歌詞を draft ⇄ published させるためだけの口。本文には触らない。
+//
+// ⚠️ このファイル冒頭の「1リクエスト = 高々1曲」は**読み取り**の規則で、
+//    まとめ取りで歌詞を一括ダウンロードされないためのもの。ここは書き込みで、
+//    応答に歌詞本文を一切含めない (返すのは件数だけ) ので趣旨には触れない。
+//    ⚠️ 将来ここに本文や lines を返す実装を足さないこと。足した瞬間に
+//       「まとめ取りできる口」になる。
+//
+// PUT を曲数ぶん叩くのに比べて、本文と転置インデックスを書き直さずに済む。
+// ----------------------------------------------------------------
+// POST /admin/lyrics/:song_id/restore — 投稿で上書きされる前の版に 1 つ戻す (モデレーターのみ)
+// ----------------------------------------------------------------
+//   song_lyrics_versions のいちばん新しい版を書き戻し、その版の行を消す (もう一度呼べば更に前へ)。
+//   応答は件数だけで、本文は返さない (まとめ取りの口にしない)。
+// ----------------------------------------------------------------
+// POST /admin/lyrics/:song_id/restore-annotations — 退避した注釈を今の歌詞に付け直す (モデレーターのみ)
+// ----------------------------------------------------------------
+//   退避 (lyric_annotation_archive) より先に歌詞が入り直した曲のための口。今の本文のまま storeLyrics を
+//   通し直すので、付け直しの規則は投稿時と同じ (lyrics_annotation_archive.ts)。応答は付けたかどうかだけ。
+async function postRestoreAnnotations(ctx: RouteContext, p: RawParams): Promise<Response | null> {
+  const { request, env, json, error } = ctx;
+  const subject = await authorizeLyricsWrite(request, env);
+  if (!subject) return error("Unauthorized", 401);
+  const songId = decodePathParam(ctx, p.songId, "song_id");
+  if (songId instanceof Response) return songId;
+  const header = await env.DB.prepare("SELECT source, status, lines_json FROM song_lyrics WHERE song_id = ?")
+    .bind(songId).first<{ source: string | null; status: string; lines_json: string | null }>();
+  const current = parseLines(header?.lines_json ?? null);
+  if (!header || !current.length) return error("lyrics not found", 404);
+  await storeLyrics(env, songId, {
+    source: header.source,
+    status: LYRIC_STATUSES.has(header.status) ? header.status : "draft",
+    lines: current.map((l) => ({ kind: l.kind, text: l.text, section: l.section ?? null })),
+  });
+  const after = await env.DB.prepare(
+    "SELECT restored_at FROM lyric_annotation_archive WHERE song_id = ?"
+  ).bind(songId).first<{ restored_at: string | null }>();
+  return json({ songId, restored: !!after?.restored_at }, 200, NO_STORE);
+}
 
-    const holes = ids.map(() => "?").join(",");
-    // first_published_at は PUT と同じ規則で「初回 published の時刻だけ」を残す。
-    // 年次利用曲目報告の基準がここなので、published→draft→published で上書きしない。
-    const res = await env.DB.prepare(
-      `UPDATE song_lyrics
-          SET status = ?,
-              first_published_at = COALESCE(
-                first_published_at,
-                CASE WHEN ? = 'published' THEN datetime('now') END),
-              updated_at = datetime('now')
-        WHERE song_id IN (${holes}) AND status <> ?`
-    )
-      .bind(status, status, ...(ids as string[]), status)
-      .run();
+async function postRestoreLyrics(ctx: RouteContext, p: RawParams): Promise<Response | null> {
+  const { request, env, json, error } = ctx;
+  const subject = await authorizeLyricsWrite(request, env);
+  if (!subject) return error("Unauthorized", 401);
+  const songId = decodePathParam(ctx, p.songId, "song_id");
+  if (songId instanceof Response) return songId;
+  const version = await env.DB.prepare(
+    "SELECT id, source, status, lines_json FROM song_lyrics_versions WHERE song_id = ? ORDER BY id DESC LIMIT 1"
+  ).bind(songId).first<{ id: number; source: string | null; status: string; lines_json: string }>();
+  if (!version) return error("no previous version", 404);
+  const lines = parseLines(version.lines_json).map((l) => ({ kind: l.kind, text: l.text, section: l.section ?? null }));
+  await storeLyrics(env, songId, {
+    source: version.source,
+    status: LYRIC_STATUSES.has(version.status) ? version.status : "draft",
+    lines,
+  });
+  await env.DB.prepare("DELETE FROM song_lyrics_versions WHERE id = ?").bind(version.id).run();
+  return json({ restored: songId }, 200, NO_STORE);
+}
 
-    return json({ status, requested: ids.length, updated: res.meta?.changes ?? 0 },
-                200, NO_STORE);
+async function postLyricsStatus(ctx: RouteContext): Promise<Response | null> {
+  const { request, env, json, error, rateLimitResponse } = ctx;
+  const subject = await authorizeLyricsWrite(request, env);
+  if (!subject) return error("Unauthorized", 401);
+
+  const body = await request.json().catch(() => null) as
+    { song_ids?: unknown; status?: unknown } | null;
+  const status = body?.status;
+  if (typeof status !== "string" || !LYRIC_STATUSES.has(status)) {
+    return error("status must be 'draft' or 'published'", 400);
+  }
+  const ids = body?.song_ids;
+  if (!Array.isArray(ids) || ids.length === 0) return error("song_ids required", 400);
+  // 1 リクエストの上限。SQL のプレースホルダ数を現実的な範囲に留める。
+  if (ids.length > MAX_STATUS_IDS) {
+    return error(`song_ids must be at most ${MAX_STATUS_IDS}`, 400);
+  }
+  if (!ids.every((id) => typeof id === "string" && id.length > 0 && id.length <= 200)) {
+    return error("song_ids must be non-empty strings", 400);
   }
 
-  // ----------------------------------------------------------------
-  // POST /admin/lyrics/ruby-notation — 振り仮名の括弧を《》に直す (モデレーターのみ・一度きりの移行)
-  // ----------------------------------------------------------------
-  //
-  // 歌詞サイトの本文は振り仮名も括弧で書いてあり、被せの括弧と区別が付かない。取り込み (PUT) は
-  // 直してから保存するようにしたので、それより前に入った分をここでまとめて直す。
-  // song_id 順に `limit` 曲ずつ。`dryRun` なら数えるだけ。
-  // ⚠️ 応答は件数だけ。本文・行を返さないこと (まとめ取りの口になる)。
-  if (path === "/admin/lyrics/ruby-notation" && request.method === "POST") {
-    const subject = await authorizeLyricsWrite(request, env);
-    if (!subject) return error("Unauthorized", 401);
-    const body = (await request.json().catch(() => null)) as
-      { after?: unknown; limit?: unknown; dryRun?: unknown; dry_run?: unknown } | null;
-    const after = typeof body?.after === "string" ? body.after : "";
-    const limit = typeof body?.limit === "number" ? Math.min(Math.max(1, Math.floor(body.limit)), 200) : 100;
-    const dryRun = body?.dryRun === true || body?.dry_run === true;
-    const { results } = await env.DB.prepare(
-      "SELECT song_id, lines_json FROM song_lyrics WHERE song_id > ? ORDER BY song_id LIMIT ?"
-    ).bind(after, limit).all<{ song_id: string; lines_json: string | null }>();
-    const rows = results ?? [];
-    let changedSongs = 0;
-    let changedLines = 0;
-    for (const row of rows) {
-      const lines = parseLines(row.lines_json);
-      const converted = convertLinesToRubyNotation(lines);
-      if (converted.changed === 0) continue;
-      changedSongs += 1;
-      changedLines += converted.changed;
-      if (dryRun) continue;
-      const previousBodyNorm = normalizeForSearch(
-        lines.filter((l) => l.kind === "lyric").map((l) => stripRuby(l.text)).join("\n"));
-      const nextBody = converted.lines.filter((l) => l.kind === "lyric").map((l) => stripRuby(l.text)).join("\n");
-      const nextBodyNorm = normalizeForSearch(nextBody);
-      await env.DB.prepare(
-        "UPDATE song_lyrics SET lines_json = ?, body = ?, body_norm = ?, updated_at = datetime('now') WHERE song_id = ?"
-      ).bind(JSON.stringify(converted.lines), nextBody, nextBodyNorm, row.song_id).run();
-      try {
-        await updateGramIndex(env, row.song_id, previousBodyNorm, nextBodyNorm);
-      } catch (err) {
-        console.error("lyrics_gram_index_update_failed", row.song_id, err);
+  const rl = await checkRateLimit(env.DB, subject, "lyrics_admin");
+  if (!rl.allowed) return rateLimitResponse(rl.used, rl.limit, rl.reset_at);
+
+  const holes = ids.map(() => "?").join(",");
+  // first_published_at は PUT と同じ規則で「初回 published の時刻だけ」を残す。
+  // 年次利用曲目報告の基準がここなので、published→draft→published で上書きしない。
+  const res = await env.DB.prepare(
+    `UPDATE song_lyrics
+        SET status = ?,
+            first_published_at = COALESCE(
+              first_published_at,
+              CASE WHEN ? = 'published' THEN datetime('now') END),
+            updated_at = datetime('now')
+      WHERE song_id IN (${holes}) AND status <> ?`
+  )
+    .bind(status, status, ...(ids as string[]), status)
+    .run();
+
+  return json({ status, requested: ids.length, updated: res.meta?.changes ?? 0 },
+              200, NO_STORE);
+}
+
+// ----------------------------------------------------------------
+// POST /admin/lyrics/ruby-notation — 振り仮名の括弧を《》に直す (モデレーターのみ・一度きりの移行)
+// ----------------------------------------------------------------
+//
+// 歌詞サイトの本文は振り仮名も括弧で書いてあり、被せの括弧と区別が付かない。取り込み (PUT) は
+// 直してから保存するようにしたので、それより前に入った分をここでまとめて直す。
+// song_id 順に `limit` 曲ずつ。`dryRun` なら数えるだけ。
+// ⚠️ 応答は件数だけ。本文・行を返さないこと (まとめ取りの口になる)。
+async function postRubyNotation(ctx: RouteContext): Promise<Response | null> {
+  const { request, env, json, error } = ctx;
+  const subject = await authorizeLyricsWrite(request, env);
+  if (!subject) return error("Unauthorized", 401);
+  const body = (await request.json().catch(() => null)) as
+    { after?: unknown; limit?: unknown; dryRun?: unknown; dry_run?: unknown } | null;
+  const after = typeof body?.after === "string" ? body.after : "";
+  const limit = typeof body?.limit === "number" ? Math.min(Math.max(1, Math.floor(body.limit)), 200) : 100;
+  const dryRun = body?.dryRun === true || body?.dry_run === true;
+  const { results } = await env.DB.prepare(
+    "SELECT song_id, lines_json FROM song_lyrics WHERE song_id > ? ORDER BY song_id LIMIT ?"
+  ).bind(after, limit).all<{ song_id: string; lines_json: string | null }>();
+  const rows = results ?? [];
+  let changedSongs = 0;
+  let changedLines = 0;
+  for (const row of rows) {
+    const lines = parseLines(row.lines_json);
+    const converted = convertLinesToRubyNotation(lines);
+    if (converted.changed === 0) continue;
+    changedSongs += 1;
+    changedLines += converted.changed;
+    if (dryRun) continue;
+    const previousBodyNorm = normalizeForSearch(
+      lines.filter((l) => l.kind === "lyric").map((l) => stripRuby(l.text)).join("\n"));
+    const nextBody = converted.lines.filter((l) => l.kind === "lyric").map((l) => stripRuby(l.text)).join("\n");
+    const nextBodyNorm = normalizeForSearch(nextBody);
+    await env.DB.prepare(
+      "UPDATE song_lyrics SET lines_json = ?, body = ?, body_norm = ?, updated_at = datetime('now') WHERE song_id = ?"
+    ).bind(JSON.stringify(converted.lines), nextBody, nextBodyNorm, row.song_id).run();
+    try {
+      await updateGramIndex(env, row.song_id, previousBodyNorm, nextBodyNorm);
+    } catch (err) {
+      console.error("lyrics_gram_index_update_failed", row.song_id, err);
+    }
+  }
+  const last = rows[rows.length - 1];
+  return json({
+    dryRun, scanned: rows.length, changedSongs, changedLines,
+    next: rows.length === limit && last ? last.song_id : null,
+  }, 200, NO_STORE);
+}
+
+// ----------------------------------------------------------------
+// POST /admin/lyrics/ruby-list — 振り仮名 (《》) の一覧 (モデレーターのみ・見直し用)
+// ----------------------------------------------------------------
+// 返すのは曲 id・行の番号・親字と読みの小さな切れ端だけ (行の本文は返さない)。
+// 一括変換で振り仮名にした所が本当に振り仮名かを、運用者が見直すために使う。
+async function postRubyList(ctx: RouteContext): Promise<Response | null> {
+  const { request, env, json, error } = ctx;
+  const subject = await authorizeLyricsWrite(request, env);
+  if (!subject) return error("Unauthorized", 401);
+  const body = (await request.json().catch(() => null)) as { after?: unknown; limit?: unknown } | null;
+  const after = typeof body?.after === "string" ? body.after : "";
+  const limit = typeof body?.limit === "number" ? Math.min(Math.max(1, Math.floor(body.limit)), 200) : 100;
+  const { results } = await env.DB.prepare(
+    "SELECT song_id, lines_json FROM song_lyrics WHERE song_id > ? ORDER BY song_id LIMIT ?"
+  ).bind(after, limit).all<{ song_id: string; lines_json: string | null }>();
+  const rows = results ?? [];
+  const items: Array<{ songId: string; ord: number; at: number; base: string; ruby: string }> = [];
+  for (const row of rows) {
+    for (const line of parseLines(row.lines_json)) {
+      for (const r of listRuby(line.text)) {
+        items.push({ songId: row.song_id, ord: line.ord, at: r.at, base: r.base.slice(-12), ruby: r.ruby.slice(0, 20) });
       }
     }
-    const last = rows[rows.length - 1];
-    return json({
-      dryRun, scanned: rows.length, changedSongs, changedLines,
-      next: rows.length === limit && last ? last.song_id : null,
-    }, 200, NO_STORE);
   }
+  const last = rows[rows.length - 1];
+  return json({ items, next: rows.length === limit && last ? last.song_id : null }, 200, NO_STORE);
+}
 
-  // ----------------------------------------------------------------
-  // POST /admin/lyrics/ruby-list — 振り仮名 (《》) の一覧 (モデレーターのみ・見直し用)
-  // ----------------------------------------------------------------
-  // 返すのは曲 id・行の番号・親字と読みの小さな切れ端だけ (行の本文は返さない)。
-  // 一括変換で振り仮名にした所が本当に振り仮名かを、運用者が見直すために使う。
-  if (path === "/admin/lyrics/ruby-list" && request.method === "POST") {
-    const subject = await authorizeLyricsWrite(request, env);
-    if (!subject) return error("Unauthorized", 401);
-    const body = (await request.json().catch(() => null)) as { after?: unknown; limit?: unknown } | null;
-    const after = typeof body?.after === "string" ? body.after : "";
-    const limit = typeof body?.limit === "number" ? Math.min(Math.max(1, Math.floor(body.limit)), 200) : 100;
-    const { results } = await env.DB.prepare(
-      "SELECT song_id, lines_json FROM song_lyrics WHERE song_id > ? ORDER BY song_id LIMIT ?"
-    ).bind(after, limit).all<{ song_id: string; lines_json: string | null }>();
-    const rows = results ?? [];
-    const items: Array<{ songId: string; ord: number; at: number; base: string; ruby: string }> = [];
-    for (const row of rows) {
-      for (const line of parseLines(row.lines_json)) {
-        for (const r of listRuby(line.text)) {
-          items.push({ songId: row.song_id, ord: line.ord, at: r.at, base: r.base.slice(-12), ruby: r.ruby.slice(0, 20) });
-        }
+// ----------------------------------------------------------------
+// POST /admin/lyrics/ruby-revert — 振り仮名 (《》) を括弧 （） に戻す (モデレーターのみ)
+// ----------------------------------------------------------------
+// 本文: { items: [{ songId, ord, at, base? }] } (`at` は「《」のスカラー位置)。文字数は変わらない。
+// `base` があるときは括弧に戻さず、親字の頭をそこに決め直す (｜を置く)。
+// `toRuby: true` は逆向き: `at` の括弧 （） を振り仮名にする (`base` があれば親字の頭)。
+async function postRubyRevert(ctx: RouteContext): Promise<Response | null> {
+  const { request, env, json, error } = ctx;
+  const subject = await authorizeLyricsWrite(request, env);
+  if (!subject) return error("Unauthorized", 401);
+  const body = (await request.json().catch(() => null)) as { items?: unknown } | null;
+  const items = Array.isArray(body?.items) ? (body!.items as Array<{ songId?: unknown; ord?: unknown; at?: unknown; base?: unknown; toRuby?: unknown }>) : [];
+  if (items.length === 0 || items.length > 500) return error("items must be 1..500", 400);
+  const bySong = new Map<string, Array<{ ord: number; at: number; base?: number; toRuby: boolean }>>();
+  for (const it of items) {
+    if (typeof it.songId !== "string" || typeof it.ord !== "number" || typeof it.at !== "number") {
+      return error("each item needs songId, ord, at", 400);
+    }
+    const base = typeof it.base === "number" ? it.base : undefined;
+    bySong.set(it.songId, [...(bySong.get(it.songId) ?? []), { ord: it.ord, at: it.at, base, toRuby: it.toRuby === true }]);
+  }
+  let reverted = 0;
+  for (const [songId, targets] of bySong) {
+    const row = await env.DB.prepare("SELECT lines_json FROM song_lyrics WHERE song_id = ?")
+      .bind(songId).first<{ lines_json: string | null }>();
+    if (!row) continue;
+    const lines = parseLines(row.lines_json);
+    let changed = false;
+    const next = lines.map((line) => {
+      let current = line;
+      // 同じ行の中は後ろから当てる (｜を置くと後ろの位置がずれるので)。
+      for (const t of targets.filter((x) => x.ord === line.ord).sort((a, b) => b.at - a.at)) {
+        const op = t.toRuby
+          ? { op: "ruby" as const, lineId: current.id, at: t.at, base: t.base }
+          : t.base === undefined
+            ? { op: "unruby" as const, lineId: current.id, at: t.at }
+            : { op: "rubyBase" as const, lineId: current.id, at: t.at, base: t.base };
+        const r = applyStructureOp([current], op, () => "");
+        if (r.ok) { current = r.lines[0]; changed = true; reverted += 1; }
       }
-    }
-    const last = rows[rows.length - 1];
-    return json({ items, next: rows.length === limit && last ? last.song_id : null }, 200, NO_STORE);
+      return { ...current, ord: line.ord };
+    });
+    if (!changed) continue;
+    const previousBodyNorm = normalizeForSearch(
+      lines.filter((l) => l.kind === "lyric").map((l) => stripRuby(l.text)).join("\n"));
+    const nextBody = next.filter((l) => l.kind === "lyric").map((l) => stripRuby(l.text)).join("\n");
+    const nextBodyNorm = normalizeForSearch(nextBody);
+    await env.DB.prepare(
+      "UPDATE song_lyrics SET lines_json = ?, body = ?, body_norm = ?, updated_at = datetime('now') WHERE song_id = ?"
+    ).bind(JSON.stringify(next), nextBody, nextBodyNorm, songId).run();
+    try { await updateGramIndex(env, songId, previousBodyNorm, nextBodyNorm); }
+    catch (err) { console.error("lyrics_gram_index_update_failed", songId, err); }
   }
+  return json({ requested: items.length, reverted }, 200, NO_STORE);
+}
 
-  // ----------------------------------------------------------------
-  // POST /admin/lyrics/ruby-revert — 振り仮名 (《》) を括弧 （） に戻す (モデレーターのみ)
-  // ----------------------------------------------------------------
-  // 本文: { items: [{ songId, ord, at, base? }] } (`at` は「《」のスカラー位置)。文字数は変わらない。
-  // `base` があるときは括弧に戻さず、親字の頭をそこに決め直す (｜を置く)。
-  // `toRuby: true` は逆向き: `at` の括弧 （） を振り仮名にする (`base` があれば親字の頭)。
-  if (path === "/admin/lyrics/ruby-revert" && request.method === "POST") {
-    const subject = await authorizeLyricsWrite(request, env);
-    if (!subject) return error("Unauthorized", 401);
-    const body = (await request.json().catch(() => null)) as { items?: unknown } | null;
-    const items = Array.isArray(body?.items) ? (body!.items as Array<{ songId?: unknown; ord?: unknown; at?: unknown; base?: unknown; toRuby?: unknown }>) : [];
-    if (items.length === 0 || items.length > 500) return error("items must be 1..500", 400);
-    const bySong = new Map<string, Array<{ ord: number; at: number; base?: number; toRuby: boolean }>>();
-    for (const it of items) {
-      if (typeof it.songId !== "string" || typeof it.ord !== "number" || typeof it.at !== "number") {
-        return error("each item needs songId, ord, at", 400);
-      }
-      const base = typeof it.base === "number" ? it.base : undefined;
-      bySong.set(it.songId, [...(bySong.get(it.songId) ?? []), { ord: it.ord, at: it.at, base, toRuby: it.toRuby === true }]);
-    }
-    let reverted = 0;
-    for (const [songId, targets] of bySong) {
-      const row = await env.DB.prepare("SELECT lines_json FROM song_lyrics WHERE song_id = ?")
-        .bind(songId).first<{ lines_json: string | null }>();
-      if (!row) continue;
-      const lines = parseLines(row.lines_json);
-      let changed = false;
-      const next = lines.map((line) => {
-        let current = line;
-        // 同じ行の中は後ろから当てる (｜を置くと後ろの位置がずれるので)。
-        for (const t of targets.filter((x) => x.ord === line.ord).sort((a, b) => b.at - a.at)) {
-          const op = t.toRuby
-            ? { op: "ruby" as const, lineId: current.id, at: t.at, base: t.base }
-            : t.base === undefined
-              ? { op: "unruby" as const, lineId: current.id, at: t.at }
-              : { op: "rubyBase" as const, lineId: current.id, at: t.at, base: t.base };
-          const r = applyStructureOp([current], op, () => "");
-          if (r.ok) { current = r.lines[0]; changed = true; reverted += 1; }
-        }
-        return { ...current, ord: line.ord };
-      });
-      if (!changed) continue;
-      const previousBodyNorm = normalizeForSearch(
-        lines.filter((l) => l.kind === "lyric").map((l) => stripRuby(l.text)).join("\n"));
-      const nextBody = next.filter((l) => l.kind === "lyric").map((l) => stripRuby(l.text)).join("\n");
-      const nextBodyNorm = normalizeForSearch(nextBody);
-      await env.DB.prepare(
-        "UPDATE song_lyrics SET lines_json = ?, body = ?, body_norm = ?, updated_at = datetime('now') WHERE song_id = ?"
-      ).bind(JSON.stringify(next), nextBody, nextBodyNorm, songId).run();
-      try { await updateGramIndex(env, songId, previousBodyNorm, nextBodyNorm); }
-      catch (err) { console.error("lyrics_gram_index_update_failed", songId, err); }
-    }
-    return json({ requested: items.length, reverted }, 200, NO_STORE);
-  }
+// ----------------------------------------------------------------
+// GET /admin/lyrics/quota — 掲載曲数の集計 (モデレーターのみ)
+// ----------------------------------------------------------------
+//
+// 年次利用曲目報告の母集団は「実際に掲載した曲」なので、何曲公開しているかを
+// 数える手段が要る。上限ではなく実績の確認。
+//
+// これは song_lyrics の全件集計で、1 回で約 2,800 行読む。索引を張っても
+// 全行を数える以上は下がらないので、頻繁に叩かないことが唯一の対策。
+// 呼び出し側 (tools/lyrics/push_lyrics.py, set_status.py) は既定で呼ばず、
+// --show-quota を付けたときだけ叩くようにしてある。自動化から定期的に
+// 叩く用途を足すときは、ここをキャッシュするか集計値を持つこと。
+async function getLyricsQuota(ctx: RouteContext): Promise<Response | null> {
+  const { request, env, json, error } = ctx;
+  if (!(await authorizeLyricsWrite(request, env))) return error("Unauthorized", 401);
+  const row = await env.DB.prepare(
+    `SELECT
+       count(*) FILTER (WHERE status = 'published') AS published,
+       count(*) FILTER (WHERE status = 'draft')     AS draft
+     FROM song_lyrics`
+  ).first<{ published: number; draft: number }>();
+  return json(
+    { license: "J260943703", published: row?.published ?? 0, draft: row?.draft ?? 0 },
+    200,
+    NO_STORE
+  );
+}
 
-  // ----------------------------------------------------------------
-  // GET /admin/lyrics/quota — 掲載曲数の集計 (モデレーターのみ)
-  // ----------------------------------------------------------------
-  //
-  // 年次利用曲目報告の母集団は「実際に掲載した曲」なので、何曲公開しているかを
-  // 数える手段が要る。上限ではなく実績の確認。
-  //
-  // これは song_lyrics の全件集計で、1 回で約 2,800 行読む。索引を張っても
-  // 全行を数える以上は下がらないので、頻繁に叩かないことが唯一の対策。
-  // 呼び出し側 (tools/lyrics/push_lyrics.py, set_status.py) は既定で呼ばず、
-  // --show-quota を付けたときだけ叩くようにしてある。自動化から定期的に
-  // 叩く用途を足すときは、ここをキャッシュするか集計値を持つこと。
-  if (path === "/admin/lyrics/quota" && request.method === "GET") {
-    if (!(await authorizeLyricsWrite(request, env))) return error("Unauthorized", 401);
-    const row = await env.DB.prepare(
-      `SELECT
-         count(*) FILTER (WHERE status = 'published') AS published,
-         count(*) FILTER (WHERE status = 'draft')     AS draft
-       FROM song_lyrics`
-    ).first<{ published: number; draft: number }>();
-    return json(
-      { license: "J260943703", published: row?.published ?? 0, draft: row?.draft ?? 0 },
-      200,
-      NO_STORE
-    );
-  }
+// ----------------------------------------------------------------
+// PUT /admin/lyrics/:song_id — 歌詞の投入・差し替え (モデレーターのみ)
+// ----------------------------------------------------------------
+async function putLyrics(ctx: RouteContext, p: RawParams): Promise<Response | null> {
+  const { request, env, json, error, rateLimitResponse } = ctx;
+  // 認証は2経路。どちらかを満たせばよい。
+  //   1. 運用者トークン (X-Push-Token) — 歌詞投入 CLI 用。env.LYRICS_PUSH_TOKEN。
+  //   2. admin のセッション JWT — 将来アプリ側に投入 UI を作った場合用。
+  // 1 を用意しているのは、投入が運用者のコマンド操作であって、そのために
+  // ユーザーのセッション JWT を端末から持ち出すのが筋悪だから。
+  const subject = await authorizeLyricsWrite(request, env);
+  if (!subject) return error("Unauthorized", 401);
 
-  // ----------------------------------------------------------------
-  // PUT /admin/lyrics/:song_id — 歌詞の投入・差し替え (モデレーターのみ)
-  // ----------------------------------------------------------------
-  const putMatch = path.match(/^\/admin\/lyrics\/([^/]+)$/);
-  if (putMatch && request.method === "PUT") {
-    // 認証は2経路。どちらかを満たせばよい。
-    //   1. 運用者トークン (X-Push-Token) — 歌詞投入 CLI 用。env.LYRICS_PUSH_TOKEN。
-    //   2. admin のセッション JWT — 将来アプリ側に投入 UI を作った場合用。
-    // 1 を用意しているのは、投入が運用者のコマンド操作であって、そのために
-    // ユーザーのセッション JWT を端末から持ち出すのが筋悪だから。
-    const subject = await authorizeLyricsWrite(request, env);
-    if (!subject) return error("Unauthorized", 401);
+  const songId = decodePathParam(ctx, p.songId, "song_id");
+  if (songId instanceof Response) return songId;
+  if (!songId || songId.length > 200) return error("invalid song_id", 400);
 
-    const songId = decodePathParam(ctx, putMatch[1], "song_id");
-    if (songId instanceof Response) return songId;
-    if (!songId || songId.length > 200) return error("invalid song_id", 400);
+  const body = await request.json().catch(() => null);
+  // GET と同じ理由で検証を先に済ませてからレート枠を消費する。
+  const invalid = validateLyricsBody(body);
+  if (invalid) return error(invalid, 400);
 
-    const body = await request.json().catch(() => null);
-    // GET と同じ理由で検証を先に済ませてからレート枠を消費する。
-    const invalid = validateLyricsBody(body);
-    if (invalid) return error(invalid, 400);
+  const rl = await checkRateLimit(env.DB, subject, "lyrics_admin");
+  if (!rl.allowed) return rateLimitResponse(rl.used, rl.limit, rl.reset_at);
 
-    const rl = await checkRateLimit(env.DB, subject, "lyrics_admin");
-    if (!rl.allowed) return rateLimitResponse(rl.used, rl.limit, rl.reset_at);
+  const { source, status, lines } = body as LyricsBody;
+  await storeLyrics(env, songId, { source, status, lines });
 
-    const { source, status, lines } = body as LyricsBody;
-    await storeLyrics(env, songId, { source, status, lines });
-
-    const header = await env.DB.prepare(
-      "SELECT source, status, updated_at, lines_json FROM song_lyrics WHERE song_id = ?"
-    )
-      .bind(songId)
-      .first<{ source: string | null; status: string; updated_at: string;
-               lines_json: string | null }>();
-    const saved = parseLines(header?.lines_json ?? null);
-    // GET と同じ形 + status (投入ツールが公開状態を確認できるように)。
-    const payload = buildLyricsPayload(songId, header ?? { source: null, updated_at: null }, saved);
-    return json({ ...payload, status: header?.status ?? status }, 200, NO_STORE);
-  }
-
-  return null;
+  const header = await env.DB.prepare(
+    "SELECT source, status, updated_at, lines_json FROM song_lyrics WHERE song_id = ?"
+  )
+    .bind(songId)
+    .first<{ source: string | null; status: string; updated_at: string;
+             lines_json: string | null }>();
+  const saved = parseLines(header?.lines_json ?? null);
+  // GET と同じ形 + status (投入ツールが公開状態を確認できるように)。
+  const payload = buildLyricsPayload(songId, header ?? { source: null, updated_at: null }, saved);
+  return json({ ...payload, status: header?.status ?? status }, 200, NO_STORE);
 }

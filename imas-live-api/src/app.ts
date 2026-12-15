@@ -8,7 +8,7 @@ import { Hono } from "hono";
 import { toRouteContext, type AppEnv } from "./hono_context";
 import { addRequestId } from "./responders";
 import type { RouteContext } from "./routes/context";
-import { registerGate, registerLegacy, registerRoutes, type Gate, type LegacyRoute, type Route } from "./routing";
+import { HONO_OPTIONS, registerGate, registerLegacy, registerRoutes, type Gate, type LegacyRoute, type Route } from "./routing";
 import { gateCommunityRead, handleAppAttest } from "./routes/app_attest";
 import { appLinksRoutes } from "./routes/app_links";
 import { syncManifestRoutes } from "./routes/sync_manifest";
@@ -32,18 +32,18 @@ import { noteDraftsRoutes, notesRoutes } from "./routes/notes";
 import { marksRoutes } from "./routes/marks";
 import { avatarsRoutes } from "./routes/avatars";
 import { noteImagesRoutes } from "./routes/note_images";
-import { handleLyrics } from "./routes/lyrics";
-import { handleLyricsCalls, handleCallsDashboard } from "./routes/calls";
-import { handleLyricsTimings } from "./routes/timings";
-import { handleLyricLikes } from "./routes/lyric_likes";
-import { handleLyricStructure } from "./routes/lyric_structure";
+import { lyricsRoutes } from "./routes/lyrics";
+import { lyricsCallsRoutes, callsDashboardRoutes } from "./routes/calls";
+import { lyricsTimingsRoutes } from "./routes/timings";
+import { lyricLikesRoutes } from "./routes/lyric_likes";
+import { lyricStructureRoutes } from "./routes/lyric_structure";
 import { musicTokenRoutes } from "./routes/music_token";
 import { handleMusicAuth } from "./routes/music_auth";
-import { handleLyricAnnotations } from "./routes/lyric_annotations";
-import { handleLyricParts } from "./routes/parts";
-import { handleLyricSubmissions } from "./routes/lyric_submissions";
+import { lyricAnnotationsRoutes } from "./routes/lyric_annotations";
+import { lyricPartsRoutes } from "./routes/parts";
+import { lyricSubmissionsRoutes } from "./routes/lyric_submissions";
 import { communityPlaylistsRoutes } from "./routes/community_playlists";
-import { handleSongDetail } from "./routes/song_detail";
+import { songDetailRoutes } from "./routes/song_detail";
 import { transferRoutes } from "./routes/transfer";
 import { handleDiscord } from "./routes/discord";
 import { contributionFeedbackRoutes } from "./routes/contribution_feedback";
@@ -240,36 +240,36 @@ const ROUTES: readonly Entry[] = [
   // ⚠️ ゲートの対象 (isCommunityRead) には足さないこと。歌詞は下の isLyricsRead で
   //    edgeCacheEligible から明示的に外してあり、共有キャッシュに載らない。
   //    エッジで返すと Worker に届かず、リクエスト回数が数えられなくなる。
-  handleLyrics,
+  lyricsRoutes,
   // コールガイドの保存 (PUT /songs/:id/calls)。コール本文の読み出しは専用の口を作らず、
   // 歌詞の応答 (GET と /detail) に clap / calls を含める。waitUntil は保存後に
   // /calls/dashboard のエッジキャッシュを捨てるのに使う。
-  handleLyricsCalls,
+  lyricsCallsRoutes,
   // 歌詞行の再生位置の保存 (PUT /songs/:id/timings)。行 ID と startMs だけを受け、本文は返さない。
-  handleLyricsTimings,
+  lyricsTimingsRoutes,
   // 歌詞行のパート分け (誰が歌うか)。行 ID とアイドル id だけを受け、本文は返さない。
-  handleLyricParts,
+  lyricPartsRoutes,
   // 歌詞の投稿 (確認待ちで預かる。公開はモデレーターの確認後)。
-  handleLyricSubmissions,
+  lyricSubmissionsRoutes,
   // 歌詞行の「ここ好き」(PUT/DELETE /songs/:id/lyric-likes/:line_id)。人数は歌詞の応答の likeCount。
-  handleLyricLikes,
+  lyricLikesRoutes,
   // 歌詞の行のくっつけ / 切り離し (POST /songs/:id/lyric-structure)。文字は書き換えない。
-  handleLyricStructure,
+  lyricStructureRoutes,
   // Apple Music のデベロッパトークン (Android の MusicKit 再生用、GET /music-token)。
   musicTokenRoutes,
   // Android の Apple Music サインイン (ブラウザで取ったトークンの受け渡し)。
   handleMusicAuth,
   // コールガイド・タイミングがある曲の id を全件ページで (端末が印として覚える)。本文は含まない。
-  handleLyricAnnotations,
+  lyricAnnotationsRoutes,
   // GET /calls/dashboard — 整備状況 (件数・日時・表示名だけ)。
   // ⚠️ 歌詞本文もコール本文もアンカー文字列も含めない。含めた瞬間に、認証不要 =
   //    edgeCacheEligible の公開キャッシュに歌詞の断片が載る (routes/calls.ts 冒頭)。
-  handleCallsDashboard,
+  callsDashboardRoutes,
   // GET /songs/:song_id/detail — 曲詳細の集計の束ね (認証時は歌詞も同梱)。
   // ⚠️ 認証ありの応答は歌詞を含む。edgeCacheEligible が Authorization の有無で false に
   //    なることに依存して、歌詞がエッジキャッシュに載らないことを構造的に担保している
   //    (routes/song_detail.ts 冒頭のコメント参照)。
-  handleSongDetail,
+  songDetailRoutes,
   transferRoutes,
   // Discord のロール受け取り (/discord/link・/discord/callback・/discord/interactions・/github/callback)。
   handleDiscord,
@@ -291,15 +291,7 @@ function internalError(ctx: RouteContext, e: unknown): Response {
   return addRequestId(error(`Internal error (request id: ${requestId})`, 500), requestId);
 }
 
-// strict: 末尾のスラッシュを区別する (/polls/ は /polls と別のパスで 404)。既定に頼らず明示する。
-// getPath: ルーティングに使うパスは url.pathname をデコードせずに使う。Hono の既定は
-//   decodeURI したパスで照合するが、ルートの中では生のセグメントを decodePathParam で
-//   確かめている (壊れた符号化は 400、%2F を含む ID はそのまま引ける)。照合とルートの中で
-//   見ているパスを揃える。
-export const app = new Hono<AppEnv>({
-  strict: true,
-  getPath: (request) => new URL(request.url).pathname,
-});
+export const app = new Hono<AppEnv>(HONO_OPTIONS);
 
 app.use("*", async (c, next) => {
   c.set("route", toRouteContext(c));

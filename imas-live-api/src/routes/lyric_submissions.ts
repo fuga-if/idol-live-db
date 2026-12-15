@@ -19,6 +19,7 @@ import { getAuthUser } from "../auth";
 import { postChannelMessage } from "../discord";
 import { md } from "../discord_digest";
 import { checkRateLimit } from "../rate_limit";
+import type { Route } from "../routing";
 import type { RouteContext } from "./context";
 import { decodePathParam, readJsonBody, requireActiveUser } from "./guards";
 import { NO_STORE, parseLines, storeLyrics, validateLyricsBody, type LyricsBody } from "./lyrics";
@@ -175,21 +176,21 @@ async function notifyModerators(env: RouteContext["env"], songId: string, reason
   }
 }
 
-export async function handleLyricSubmissions(ctx: RouteContext): Promise<Response | null> {
-  const { request, env, path, json, error, rateLimitResponse } = ctx;
-  const report = path.match(/^\/songs\/([^/]+)\/lyrics-report$/);
-  if (report && request.method === "POST") return handleLyricsReport(ctx, report[1]);
-  const lineEdit = path.match(/^\/songs\/([^/]+)\/lyric-lines\/([^/]+)$/);
-  if (lineEdit && request.method === "PUT") return handleLineEdit(ctx, lineEdit[1], lineEdit[2]);
-  const match = path.match(/^\/songs\/([^/]+)\/lyric-submissions$/);
-  if (!match || request.method !== "POST") return null;
+export const lyricSubmissionsRoutes: readonly Route[] = [
+  { method: "POST", path: "/songs/:songId/lyrics-report", handler: (ctx, p) => handleLyricsReport(ctx, p.songId) },
+  { method: "PUT", path: "/songs/:songId/lyric-lines/:lineId", handler: (ctx, p) => handleLineEdit(ctx, p.songId, p.lineId) },
+  { method: "POST", path: "/songs/:songId/lyric-submissions", handler: (ctx, p) => handleLyricSubmission(ctx, p.songId) },
+];
+
+async function handleLyricSubmission(ctx: RouteContext, rawSongId: string): Promise<Response | null> {
+  const { request, env, json, error, rateLimitResponse } = ctx;
 
   const authUser = await getAuthUser(request, env);
   if (!authUser) return error("Unauthorized", 401);
   const inactive = await requireActiveUser(ctx, authUser);
   if (inactive) return inactive;
 
-  const songId = decodePathParam(ctx, match[1], "song_id");
+  const songId = decodePathParam(ctx, rawSongId, "song_id");
   if (songId instanceof Response) return songId;
   if (!songId || songId.length > 200) return error("invalid song_id", 400);
 

@@ -12,10 +12,23 @@
 //     GET のルートが HEAD に応答しなかった (404)。
 
 import type { Hono, MiddlewareHandler } from "hono";
+import type { HonoOptions } from "hono/hono-base";
 import type { AppEnv } from "./hono_context";
 import type { RouteContext } from "./routes/context";
 
 export type Method = "GET" | "POST" | "PUT" | "DELETE";
+
+/**
+ * Hono の app の設定。app.ts と、ルート表を直接試すテスト (test/support/routes.ts) で揃える。
+ * strict: 末尾のスラッシュを区別する (/polls/ は /polls と別のパスで 404)。既定に頼らず明示する。
+ * getPath: 照合に使うパスは url.pathname をデコードせずに使う。Hono の既定は decodeURI した
+ *   パスで照合するが、ルートの中では生のセグメントを decodePathParam で確かめている
+ *   (壊れた符号化は 400、%2F を含む ID はそのまま引ける)。照合とルートの中で見るパスを揃える。
+ */
+export const HONO_OPTIONS = {
+  strict: true,
+  getPath: (request: Request) => new URL(request.url).pathname,
+} satisfies HonoOptions<AppEnv>;
 
 /** 生のパスパラメータ (デコードしていない)。名前はパスの `:name` の部分。 */
 export type RawParams = Record<string, string>;

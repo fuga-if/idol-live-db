@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { handleLyrics } from "../src/routes/lyrics";
+import { lyricsRoutes } from "../src/routes/lyrics";
 import type { RouteContext } from "../src/routes/context";
+import { routeWith } from "./support/routes";
 import { responders, stubD1 } from "./support/stub_d1";
 
 // GET /lyrics/published は歌詞クイズの出題母集団。契約は 2 つ:
@@ -25,7 +26,7 @@ describe("GET /lyrics/published", () => {
     const stub = stubD1((sql) =>
       sql.includes("FROM song_lyrics") ? [{ song_id: "cg_a" }, { song_id: "ml_b" }] : undefined
     );
-    const res = await handleLyrics(ctxFor(stub.db));
+    const res = await routeWith(lyricsRoutes, ctxFor(stub.db));
     expect(res?.status).toBe(200);
     expect(await res!.json()).toEqual({ songIds: ["cg_a", "ml_b"] });
     const sql = stub.sql();

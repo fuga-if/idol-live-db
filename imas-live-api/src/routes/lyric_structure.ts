@@ -13,6 +13,7 @@ import { applyStructureOp, parseStructureOp } from "../lyrics_structure";
 import { stripRuby } from "../lyrics_ruby";
 import { normalizeForSearch, parseLines, NO_STORE } from "./lyrics";
 import type { LyricLineRow } from "./lyrics";
+import type { RawParams, Route } from "../routing";
 import type { RouteContext } from "./context";
 import { decodePathParam, requireActiveUser } from "./guards";
 
@@ -21,18 +22,19 @@ function searchBody(lines: LyricLineRow[]): string {
   return lines.filter((l) => l.kind === "lyric").map((l) => stripRuby(l.text)).join("\n");
 }
 
-export async function handleLyricStructure(ctx: RouteContext): Promise<Response | null> {
-  const { request, env, path, json, error, rateLimitResponse } = ctx;
+export const lyricStructureRoutes: readonly Route[] = [
+  { method: "POST", path: "/songs/:songId/lyric-structure", handler: (ctx, p) => handleLyricStructure(ctx, p) },
+];
 
-  const match = path.match(/^\/songs\/([^/]+)\/lyric-structure$/);
-  if (!match || request.method !== "POST") return null;
+async function handleLyricStructure(ctx: RouteContext, p: RawParams): Promise<Response | null> {
+  const { request, env, json, error, rateLimitResponse } = ctx;
 
   const authUser = await getAuthUser(request, env);
   if (!authUser) return error("Unauthorized", 401);
   const inactive = await requireActiveUser(ctx, authUser);
   if (inactive) return inactive;
 
-  const songId = decodePathParam(ctx, match[1], "song_id");
+  const songId = decodePathParam(ctx, p.songId, "song_id");
   if (songId instanceof Response) return songId;
   if (!songId || songId.length > 200) return error("invalid song_id", 400);
 
