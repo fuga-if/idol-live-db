@@ -74,8 +74,9 @@ struct LyricsPlayerView: View {
                     .padding(.horizontal, DS.sp4)
                     .padding(.vertical, DS.sp4)
                     .imasFloatingChrome()
-                    .padding(.horizontal, DS.sp3)
-                    .padding(.bottom, DS.sp2)
+                    // 枠は頭・歌詞と同じ 16 だけ画面の端から離す (8 では実機で端に貼り付いて見えた。2026-12-15)。
+                    .padding(.horizontal, DS.sp5)
+                    .padding(.bottom, DS.sp3)
                     .modifier(PullsDownToDismiss(offset: $pullOffset) { dismiss() })
             }
             .background(DS.bg)
@@ -111,24 +112,26 @@ struct LyricsPlayerView: View {
                 }
             }
             Spacer(minLength: 0)
-            if !allCalls.isEmpty {
-                ImasIconButton(systemImage: callHapticsSymbol,
-                               label: callHaptics ? "コールで震わせる: オン" : "コールで震わせる: オフ",
-                               size: .small, style: .glass) {
-                    AppAnalytics.tap("lyrics_player.toggle_call_haptics")
-                    callHaptics.toggle()
-                }
-            }
-            if LyricsPictureInPicture.isSupported, hasTiming, playback.isFullLoaded {
-                let pip = LyricsPictureInPicture.shared
-                ImasIconButton(systemImage: pip.isActive ? "pip.exit" : "pip.enter",
-                               label: pip.isActive ? "ピクチャ・イン・ピクチャを終える" : "ピクチャ・イン・ピクチャで歌詞を出す",
-                               size: .small, style: .glass) {
-                    pip.toggle()
-                }
-            }
-            // めったに使わない操作は「…」にまとめる (頭に記号が 6 つ並んでいた。2026-12-15 オーナー「ボタン多くね」)。
+            // 頭の操作は「…」に名前つきでまとめる。記号だけが 6 つ並んで、どれが何か分からなかった
+            // (2026-12-15 オーナー「ボタン多くね」「それぞれなんなのかわからん」)。頭に残すのは「…」と閉じるだけ。
             ImasIconMenu(systemImage: "ellipsis", label: "その他", size: .small, style: .glass) {
+                if LyricsPictureInPicture.isSupported, hasTiming, playback.isFullLoaded {
+                    let pip = LyricsPictureInPicture.shared
+                    Button {
+                        pip.toggle()
+                    } label: {
+                        Label(pip.isActive ? "小窓の歌詞を閉じる" : "歌詞を小窓で出す",
+                              systemImage: pip.isActive ? "pip.exit" : "pip.enter")
+                    }
+                }
+                if !allCalls.isEmpty {
+                    Toggle(isOn: Binding(get: { callHaptics }, set: { on in
+                        AppAnalytics.tap("lyrics_player.toggle_call_haptics")
+                        callHaptics = on
+                    })) {
+                        Label("コールで震わせる", systemImage: callHapticsSymbol)
+                    }
+                }
                 if hasTiming {
                     Button {
                         AppAnalytics.tap("karaoke.open_from_player")
@@ -153,13 +156,11 @@ struct LyricsPlayerView: View {
         }
     }
 
-    /// コールで震わせる切り替えの記号。端末の記号 (iphone / iphone.slash) だと「端末が無い・通話」に読めるので、
-    /// 音楽に合わせて震える記号を使う (iOS 18 から。17 は端末が震える記号で代える)。
+    /// 「…」の「コールで震わせる」の記号 (入り切りはメニューのチェックで見せる)。
+    /// 端末の記号だと「通話」に読めるので、音楽に合わせて震える記号を使う (iOS 18 から)。
     private var callHapticsSymbol: String {
-        if #available(iOS 18.0, *) {
-            return callHaptics ? "apple.haptics.and.music.note" : "apple.haptics.and.music.note.slash"
-        }
-        return callHaptics ? "iphone.radiowaves.left.and.right" : "iphone.slash"
+        if #available(iOS 18.0, *) { return "apple.haptics.and.music.note" }
+        return "iphone.radiowaves.left.and.right"
     }
 
     // MARK: - 歌詞
