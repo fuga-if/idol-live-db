@@ -71,8 +71,7 @@ export async function fetchPenlightVotes(
 }
 
 /**
- * /favorites/* と /penlight/* を処理する。
- * どのルートにも一致しなければ `null` を返し、呼び出し元の if チェーンへ処理を戻す。
+ * /favorites/* と /penlight/*。
  */
 export const deviceAggregatesRoutes: readonly Route[] = [
   { method: "POST", path: "/favorites/toggle", handler: (ctx) => postFavoriteToggle(ctx) },

@@ -18,7 +18,7 @@ import type { Route } from "../routing";
 import type { RouteContext } from "./context";
 import { clientIp } from "./guards";
 
-/** /auth/login・/auth/refresh・/auth/me。どれでもなければ null。 */
+/** /auth/login・/auth/refresh・/auth/me。 */
 export const authRoutes: readonly Route[] = [
   { method: "POST", path: "/auth/login", handler: (ctx) => postLogin(ctx) },
   { method: "POST", path: "/auth/refresh", handler: (ctx) => postRefresh(ctx) },

@@ -38,7 +38,7 @@ const USER_REFERENCE_COLUMNS: ReadonlyArray<readonly [string, string]> = [
   ["unit_tag_description_history", "edited_by"],
 ];
 
-/** /users/me (POST・DELETE)・/users/me/badges・/users/:user_id/badges。どれでもなければ null。 */
+/** /users/me (POST・DELETE)・/users/me/badges・/users/:user_id/badges。 */
 export const usersRoutes: readonly Route[] = [
   { method: "POST", path: "/users/me", handler: (ctx) => postMe(ctx) },
   { method: "DELETE", path: "/users/me", handler: (ctx) => deleteMe(ctx) },

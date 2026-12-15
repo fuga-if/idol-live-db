@@ -13,7 +13,7 @@ import type { RouteContext } from "./context";
 import { decodePathParam, readJsonBody } from "./guards";
 import { SUBMISSION_SOURCE } from "./lyric_submissions";
 
-/** /admin/ban・/admin/revert-user・/admin/users/:id/edits。どれでもなければ null。 */
+/** /admin/ban・/admin/revert-user・/admin/users/:id/edits。 */
 export const adminRoutes: readonly Route[] = [
   { method: "POST", path: "/admin/ban", handler: (ctx) => postBan(ctx) },
   { method: "POST", path: "/admin/revert-user", handler: (ctx) => postRevertUser(ctx) },

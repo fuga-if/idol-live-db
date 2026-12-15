@@ -66,7 +66,7 @@ function readStored(text: string | null | undefined): StoredVoterAttributes | nu
   }
 }
 
-/** /users/me/voter-attributes (GET・PUT)。どれでもなければ null。 */
+/** /users/me/voter-attributes (GET・PUT)。 */
 export const voterAttributesRoutes: readonly Route[] = [
   { method: ["GET", "PUT"], path: "/users/me/voter-attributes", handler: (ctx) => handleVoterAttributes(ctx) },
 ];

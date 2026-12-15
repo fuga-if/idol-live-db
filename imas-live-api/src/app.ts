@@ -8,8 +8,8 @@ import { Hono } from "hono";
 import { toRouteContext, type AppEnv } from "./hono_context";
 import { addRequestId } from "./responders";
 import type { RouteContext } from "./routes/context";
-import { HONO_OPTIONS, registerGate, registerLegacy, registerRoutes, type Gate, type LegacyRoute, type Route } from "./routing";
-import { gateCommunityRead, handleAppAttest } from "./routes/app_attest";
+import { HONO_OPTIONS, registerGate, registerRoutes, type Gate, type Route } from "./routing";
+import { gateCommunityRead, appAttestRoutes } from "./routes/app_attest";
 import { appLinksRoutes } from "./routes/app_links";
 import { syncManifestRoutes } from "./routes/sync_manifest";
 import { minimumVersionRoutes } from "./routes/minimum_version";
@@ -38,14 +38,14 @@ import { lyricsTimingsRoutes } from "./routes/timings";
 import { lyricLikesRoutes } from "./routes/lyric_likes";
 import { lyricStructureRoutes } from "./routes/lyric_structure";
 import { musicTokenRoutes } from "./routes/music_token";
-import { handleMusicAuth } from "./routes/music_auth";
+import { musicAuthRoutes } from "./routes/music_auth";
 import { lyricAnnotationsRoutes } from "./routes/lyric_annotations";
 import { lyricPartsRoutes } from "./routes/parts";
 import { lyricSubmissionsRoutes } from "./routes/lyric_submissions";
 import { communityPlaylistsRoutes } from "./routes/community_playlists";
 import { songDetailRoutes } from "./routes/song_detail";
 import { transferRoutes } from "./routes/transfer";
-import { handleDiscord } from "./routes/discord";
+import { discordRoutes } from "./routes/discord";
 import { contributionFeedbackRoutes } from "./routes/contribution_feedback";
 
 // ---------------------------------------------------------------------------
@@ -180,18 +180,18 @@ const rootRoutes: readonly Route[] = [{ method: "ALL", path: "/", handler: handl
 /**
  * ルートを上から順に試す。最初に応答を返したものがそのまま応答になり、どれも応答しなければ 404。
  * 並びは Hono への登録順になる (Hono は一致したハンドラを登録順に試す)。
- * 要素はルート表 (Route[])・関所 ({ gate })・まだルート表にしていない旧式のルート (関数) のどれか。
+ * 要素はルート表 (Route[]) か関所 ({ gate })。
  * 失敗は onError で request id 付きの 500 になる。
  *
  * マスタの読み取り API (旧 Web アプリ用の /brands /idols /songs /events /shows /units /search 等)
  * は持たない。アプリはマスタを CloudKit から直接同期し、D1 のマスタのミラーは撤去済み。
  */
-type Entry = readonly Route[] | LegacyRoute | { gate: Gate };
+type Entry = readonly Route[] | { gate: Gate };
 
 const ROUTES: readonly Entry[] = [
   // アプリ証明の口 (IP の日次上限つき) と、集計の読み取りのゲート。ゲートはルートではなく
   // 関所 (通すなら null) なので、集計の読み取りより前のここに置く。
-  handleAppAttest,
+  appAttestRoutes,
   { gate: gateCommunityRead },
   rootRoutes,
   appLinksRoutes,
@@ -258,7 +258,7 @@ const ROUTES: readonly Entry[] = [
   // Apple Music のデベロッパトークン (Android の MusicKit 再生用、GET /music-token)。
   musicTokenRoutes,
   // Android の Apple Music サインイン (ブラウザで取ったトークンの受け渡し)。
-  handleMusicAuth,
+  musicAuthRoutes,
   // コールガイド・タイミングがある曲の id を全件ページで (端末が印として覚える)。本文は含まない。
   lyricAnnotationsRoutes,
   // GET /calls/dashboard — 整備状況 (件数・日時・表示名だけ)。
@@ -272,7 +272,7 @@ const ROUTES: readonly Entry[] = [
   songDetailRoutes,
   transferRoutes,
   // Discord のロール受け取り (/discord/link・/discord/callback・/discord/interactions・/github/callback)。
-  handleDiscord,
+  discordRoutes,
 ];
 
 /** 失敗は request id 付きの 500 にする (エラー文は応答に出さない)。 */
@@ -299,8 +299,7 @@ app.use("*", async (c, next) => {
 });
 
 for (const entry of ROUTES) {
-  if (typeof entry === "function") registerLegacy(app, entry);
-  else if ("gate" in entry) registerGate(app, entry.gate);
+  if ("gate" in entry) registerGate(app, entry.gate);
   else registerRoutes(app, entry);
 }
 

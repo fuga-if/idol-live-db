@@ -19,7 +19,7 @@ import type { RawParams, Route } from "../routing";
 import type { RouteContext } from "./context";
 import { decodePathParam, requireIpQuota } from "./guards";
 
-/** 編集まわりのルート。どれでもなければ null。 */
+/** 編集まわりのルート。 */
 export const editsRoutes: readonly Route[] = [
   { method: "GET", path: "/edits", handler: (ctx) => getFeed(ctx) },
   { method: "GET", path: "/me/edits", handler: (ctx) => getMyEdits(ctx) },

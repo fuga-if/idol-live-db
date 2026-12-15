@@ -143,7 +143,6 @@ async function loadLyrics(
 
 /**
  * GET /songs/:song_id/detail — 曲詳細に必要な集計をまとめて返す。
- * 一致しなければ null を返し、呼び出し元の if チェーンへ処理を戻す。
  */
 export const songDetailRoutes: readonly Route[] = [
   { method: "GET", path: "/songs/:songId/detail", handler: (ctx, p) => handleSongDetail(ctx, p) },

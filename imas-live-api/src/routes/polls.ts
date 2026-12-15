@@ -87,8 +87,7 @@ function checkEntityShape(targetType: string, id: string): string | null {
 }
 
 /**
- * /polls/* を処理する。
- * どのルートにも一致しなければ `null` を返し、呼び出し元の if チェーンへ処理を戻す。
+ * /polls/*。
  */
 export const pollsRoutes: readonly Route[] = [
   { method: "GET", path: "/polls/months", handler: (ctx) => getPollMonths(ctx) },

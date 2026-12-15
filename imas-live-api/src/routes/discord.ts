@@ -31,6 +31,7 @@ import {
   verifyDiscordSignature,
 } from "../discord";
 import { checkRateLimit } from "../rate_limit";
+import type { Route } from "../routing";
 import type { RouteContext } from "./context";
 import { requireActiveUser } from "./guards";
 
@@ -52,14 +53,12 @@ async function countKeptEdits(db: D1Database, userId: string): Promise<number> {
   return Number(row?.cnt) || 0;
 }
 
-export async function handleDiscord(ctx: RouteContext): Promise<Response | null> {
-  const { request, path } = ctx;
-  if (path === "/discord/link" && request.method === "POST") return startDiscordLink(ctx);
-  if (path === "/discord/callback" && request.method === "GET") return discordCallback(ctx);
-  if (path === "/discord/interactions" && request.method === "POST") return discordInteractions(ctx);
-  if (path === "/github/callback" && request.method === "GET") return githubCallback(ctx);
-  return null;
-}
+export const discordRoutes: readonly Route[] = [
+  { method: "POST", path: "/discord/link", handler: (ctx) => startDiscordLink(ctx) },
+  { method: "GET", path: "/discord/callback", handler: (ctx) => discordCallback(ctx) },
+  { method: "POST", path: "/discord/interactions", handler: (ctx) => discordInteractions(ctx) },
+  { method: "GET", path: "/github/callback", handler: (ctx) => githubCallback(ctx) },
+];
 
 function guildUrl(ctx: RouteContext): string {
   return `https://discord.com/channels/${ctx.env.DISCORD_GUILD_ID}`;

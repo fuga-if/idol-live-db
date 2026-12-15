@@ -23,8 +23,7 @@ import { decodePathParam, readJsonBody, requireActiveUser, requireOpaqueKey } fr
 /**
  * /me/predictions, /shows/:showId/predictions,
  * /shows/:showId/songs/:songId/performers, /shows/:showId/likes,
- * /shows/:showId/songs/:songId/like を処理する。
- * どのルートにも一致しなければ `null` を返し、呼び出し元の if チェーンへ処理を戻す。
+ * /shows/:showId/songs/:songId/like。
  */
 export const setlistPredictionsRoutes: readonly Route[] = [
   { method: "GET", path: "/me/predictions", handler: (ctx) => getMyPredictions(ctx) },

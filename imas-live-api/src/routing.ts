@@ -101,14 +101,3 @@ export function registerGate(app: Hono<AppEnv>, gate: Gate): void {
     return next();
   });
 }
-
-/** まだルート表にしていない旧式のルート (自分でパスを見て、該当しなければ null)。移行の途中だけ使う。 */
-export type LegacyRoute = (ctx: RouteContext) => Promise<Response | null>;
-
-export function registerLegacy(app: Hono<AppEnv>, route: LegacyRoute): void {
-  app.all("*", async (c, next) => {
-    const res = await route(c.get("route"));
-    if (res) return res;
-    return next();
-  });
-}
