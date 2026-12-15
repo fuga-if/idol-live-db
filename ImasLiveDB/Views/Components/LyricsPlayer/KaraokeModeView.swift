@@ -6,8 +6,9 @@ import UIKit
 /// 合わせ方:
 /// - 耳 (本線): マイクで聞いて Shazam のカタログと照合し、曲の位置を拾う (`KaraokeListener`)。
 ///   合ってからも 30 秒おきに聞き直してずれを直す。
-/// - 手: 合わせる画面で行を選び、その行の歌い出しで大きな面をタップ。歌っている間は行をタップで
-///   「いまこの行」、左右スワイプで 0.1 秒ずつずらす。
+/// - 手: 行が始まった瞬間にその行をタップ (「いまこの行」)。左右スワイプで 0.1 秒ずつずらす。
+///   以前は合わせる専用の画面 (行を選んで大きな面をタップ) があったが、歌っている画面の行タップと
+///   同じことをしていたので 2026-12-15 に畳んだ (オーナー「この画面いる？被ってない？」)。
 ///
 /// 時計はコア (`karaoke*`) の計算を `KaraokeClockModel` が持つ。行の追従・コール・歌い分けの色は
 /// 歌詞プレイヤーと同じ部品・同じ判定 (`lyricActiveLine` など) を使う。
@@ -32,8 +33,6 @@ struct KaraokeModeView: View {
 
     @State private var clock = KaraokeClockModel()
     @State private var listener = KaraokeListener()
-    /// 合わせる画面で選んでいる行。
-    @State private var anchorLineId: String?
     /// 自分のパート (アイドルの id)。
     @State private var mine: [String] = []
     @State private var showsParts = false
@@ -68,12 +67,6 @@ struct KaraokeModeView: View {
         return lyrics.lines.map { line in line.isOverlay ? [] : line.allSingers.filter(known.contains) }
     }
     private var hasParts: Bool { cast.artists.count >= 2 }
-    /// 合わせられる行 (時刻のあるメインの行)。
-    private var firstAnchorId: String? {
-        lyrics.lines.first { $0.kind == .lyric && !$0.isOverlay && $0.startMs != nil }?.id
-            ?? lyrics.lines.first { !$0.isOverlay && $0.startMs != nil }?.id
-    }
-
     var body: some View {
         VStack(spacing: 0) {
             header
@@ -85,7 +78,7 @@ struct KaraokeModeView: View {
                     .padding(.horizontal, DS.sp5)
                     .padding(.bottom, DS.sp3)
             }
-            if clock.isSynced { singing } else { aligning }
+            singing
         }
         .background(DS.bg)
         .imasTheme(seed: seed)
@@ -93,7 +86,6 @@ struct KaraokeModeView: View {
         .preferredColorScheme(.dark)
         .onAppear {
             mine = KaraokePartStore.load(songId: song.id).filter { id in cast.artists.contains { $0.id == id } }
-            anchorLineId = anchorLineId ?? firstAnchorId
             UIApplication.shared.isIdleTimerDisabled = true
             #if DEBUG
             applyDebugState()
@@ -181,65 +173,6 @@ struct KaraokeModeView: View {
         return names.isEmpty ? artistLine : "あなた: " + names.joined(separator: "・")
     }
 
-    // MARK: - ① 合わせる
-
-    private var aligning: some View {
-        VStack(spacing: 0) {
-            ScrollViewReader { proxy in
-                ScrollView {
-                    VStack(alignment: .leading, spacing: DS.sp4) {
-                        ForEach(lyrics.lines) { line in
-                            if line.kind != .blank, !line.isOverlay {
-                                alignRow(line).id(line.id)
-                            }
-                        }
-                    }
-                    .padding(.horizontal, DS.sp5)
-                    .padding(.vertical, DS.sp5)
-                }
-                .onAppear {
-                    if let id = anchorLineId { proxy.scrollTo(id, anchor: UnitPoint(x: 0.5, y: 0.3)) }
-                }
-            }
-            VStack(spacing: DS.sp3) {
-                if let status = listenStatus {
-                    ImasKaraokeStatus(systemImage: status.symbol, text: status.text)
-                }
-                ImasKaraokeTapPad(title: "歌い出しでタップ", subtitle: "選んだ行が始まった瞬間に") {
-                    guard let line = lyrics.lines.first(where: { $0.id == anchorLineId }),
-                          let start = line.startMs else { return }
-                    AppAnalytics.tap("karaoke.tap_sync")
-                    clock.tap(lineStartMs: start)
-                    syncPulse += 1
-                }
-            }
-            .padding(.horizontal, DS.sp5)
-            .padding(.top, DS.sp3)
-            .padding(.bottom, DS.sp4)
-        }
-    }
-
-    private func alignRow(_ line: LyricLine) -> some View {
-        let isAnchor = line.id == anchorLineId
-        let ids = cast.ordered(line.allSingers)
-        return ImasKaraokeRow(colors: cast.colors(ids), isHighlighted: isAnchor) {
-            if isAnchor || !ids.isEmpty {
-                ImasKaraokeSingerLabel(names: cast.names(ids), colors: cast.colors(ids),
-                                       isMine: karaokeIsMine(singers: line.allSingers, mine: mine),
-                                       pin: isAnchor ? "この行で合わせる" : nil)
-            }
-            ImasPlayerLyricLine(text: lyricOverlaySplit(text: line.text).main.isEmpty ? line.text : lyricOverlaySplit(text: line.text).main,
-                                isCurrent: isAnchor, isMarker: line.kind == .marker, seed: seed)
-        }
-        .opacity(line.startMs == nil ? 0.4 : 1)
-        .onTapGesture {
-            guard line.startMs != nil else { return }
-            anchorLineId = line.id
-        }
-        .accessibilityAddTraits(isAnchor ? .isSelected : [])
-        .accessibilityHint(line.startMs == nil ? "" : "この行で合わせる")
-    }
-
     // MARK: - ② 歌っている
 
     private var singing: some View {
@@ -282,7 +215,8 @@ struct KaraokeModeView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             VStack(spacing: DS.sp2) {
                 footer
-                Text("行をタップ: いまこの行 ／ 左右スワイプ: 0.1秒ずらす")
+                Text(clock.isSynced ? "行をタップ: いまこの行 ／ 左右スワイプ: 0.1秒ずらす"
+                                    : "歌い出しでその行をタップすると合わせます")
                     .imasText(.micro, color: DS.ink3)
             }
             .padding(.horizontal, DS.sp4)
@@ -383,10 +317,13 @@ struct KaraokeModeView: View {
 
     private var footer: some View {
         HStack(spacing: DS.sp3) {
-            ImasIconButton(systemImage: clock.isPaused ? "play.fill" : "pause.fill",
-                           label: clock.isPaused ? "続ける" : "止める", size: .small, style: .glass) {
-                AppAnalytics.tap("karaoke.toggle_pause")
-                if clock.isPaused { clock.resume() } else { clock.pause() }
+            // 合わせる前は止める・合わせ直すの相手が無いので出さない。
+            if clock.isSynced {
+                ImasIconButton(systemImage: clock.isPaused ? "play.fill" : "pause.fill",
+                               label: clock.isPaused ? "続ける" : "止める", size: .small, style: .glass) {
+                    AppAnalytics.tap("karaoke.toggle_pause")
+                    if clock.isPaused { clock.resume() } else { clock.pause() }
+                }
             }
             if clock.nudgeMs != 0 {
                 ImasKaraokeOffsetBadge(ms: clock.nudgeMs)
@@ -402,14 +339,16 @@ struct KaraokeModeView: View {
                     callHaptics.toggle()
                 }
             }
-            ImasIconButton(systemImage: "arrow.counterclockwise", label: "はじめから合わせ直す",
-                           size: .small, style: .glass) {
-                AppAnalytics.tap("karaoke.reset")
-                clock.reset()
-                activeLineId = nil
-                turn = nil
-                // 合った後の聞き直しは 30 秒おきなので、張り直してすぐ聞く。
-                startListening()
+            if clock.isSynced {
+                ImasIconButton(systemImage: "arrow.counterclockwise", label: "はじめから合わせ直す",
+                               size: .small, style: .glass) {
+                    AppAnalytics.tap("karaoke.reset")
+                    clock.reset()
+                    activeLineId = nil
+                    turn = nil
+                    // 合った後の聞き直しは 30 秒おきなので、張り直してすぐ聞く。
+                    startListening()
+                }
             }
         }
     }
