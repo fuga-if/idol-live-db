@@ -173,6 +173,8 @@ web_dto! {
         pub support_url: String,
         pub terms_url: String,
         pub repository_url: String,
+        /// Safari のスマートバナー (`apple-itunes-app`) に渡す App Store のアプリ ID。
+        pub apple_app_id: String,
     }
 }
 
