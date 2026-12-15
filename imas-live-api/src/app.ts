@@ -8,8 +8,9 @@ import { Hono } from "hono";
 import { toRouteContext, type AppEnv } from "./hono_context";
 import { addRequestId } from "./responders";
 import type { RouteContext } from "./routes/context";
+import { registerGate, registerLegacy, registerRoutes, type Gate, type LegacyRoute, type Route } from "./routing";
 import { gateCommunityRead, handleAppAttest } from "./routes/app_attest";
-import { handleAppLinks } from "./routes/app_links";
+import { appLinksRoutes } from "./routes/app_links";
 import { handleSyncManifest } from "./routes/sync_manifest";
 import { handleMinimumVersion } from "./routes/minimum_version";
 import { handleDesk, handleDeskReads } from "./routes/desk";
@@ -36,14 +37,14 @@ import { handleLyricsCalls, handleCallsDashboard } from "./routes/calls";
 import { handleLyricsTimings } from "./routes/timings";
 import { handleLyricLikes } from "./routes/lyric_likes";
 import { handleLyricStructure } from "./routes/lyric_structure";
-import { handleMusicToken } from "./routes/music_token";
+import { musicTokenRoutes } from "./routes/music_token";
 import { handleMusicAuth } from "./routes/music_auth";
 import { handleLyricAnnotations } from "./routes/lyric_annotations";
 import { handleLyricParts } from "./routes/parts";
 import { handleLyricSubmissions } from "./routes/lyric_submissions";
 import { handleCommunityPlaylists } from "./routes/community_playlists";
 import { handleSongDetail } from "./routes/song_detail";
-import { handleTransfer } from "./routes/transfer";
+import { transferRoutes } from "./routes/transfer";
 import { handleDiscord } from "./routes/discord";
 import { handleContributionFeedback } from "./routes/contribution_feedback";
 
@@ -51,9 +52,8 @@ import { handleContributionFeedback } from "./routes/contribution_feedback";
 // ルート
 // ---------------------------------------------------------------------------
 
-/** GET / — 名前と主なエンドポイントの一覧 (ヘルスチェック)。 */
-async function handleRoot(ctx: RouteContext): Promise<Response | null> {
-  if (ctx.path !== "/" && ctx.path !== "") return null;
+/** / — 名前と主なエンドポイントの一覧 (ヘルスチェック)。method は見ない (どれでも 200)。 */
+function handleRoot(ctx: RouteContext): Response {
   return ctx.json({
     name: "imas-live-api",
     description: "THE IDOLM@STER Live Database API",
@@ -175,21 +175,26 @@ async function handleRoot(ctx: RouteContext): Promise<Response | null> {
   });
 }
 
+const rootRoutes: readonly Route[] = [{ method: "ALL", path: "/", handler: handleRoot }];
+
 /**
- * ルートを上から順に試す。最初に応答を返したものがそのまま応答になり、全部 null なら 404。
- * どのルートも RouteContext を 1 つ受け取り、ここで await される (失敗は下の catch で
- * request id 付きの 500 になる)。
+ * ルートを上から順に試す。最初に応答を返したものがそのまま応答になり、どれも応答しなければ 404。
+ * 並びは Hono への登録順になる (Hono は一致したハンドラを登録順に試す)。
+ * 要素はルート表 (Route[])・関所 ({ gate })・まだルート表にしていない旧式のルート (関数) のどれか。
+ * 失敗は onError で request id 付きの 500 になる。
  *
  * マスタの読み取り API (旧 Web アプリ用の /brands /idols /songs /events /shows /units /search 等)
  * は持たない。アプリはマスタを CloudKit から直接同期し、D1 のマスタのミラーは撤去済み。
  */
-const ROUTES: ReadonlyArray<(ctx: RouteContext) => Promise<Response | null>> = [
+type Entry = readonly Route[] | LegacyRoute | { gate: Gate };
+
+const ROUTES: readonly Entry[] = [
   // アプリ証明の口 (IP の日次上限つき) と、集計の読み取りのゲート。ゲートはルートではなく
   // 関所 (通すなら null) なので、集計の読み取りより前のここに置く。
   handleAppAttest,
-  gateCommunityRead,
-  handleRoot,
-  handleAppLinks,
+  { gate: gateCommunityRead },
+  rootRoutes,
+  appLinksRoutes,
   // 同期の目録 (型ごとの最新 modifiedAt)。公開キャッシュ 60 秒。
   handleSyncManifest,
   // 古いアプリを締め出す下限 (wrangler.jsonc の vars)。公開キャッシュ 5 分。
@@ -249,7 +254,7 @@ const ROUTES: ReadonlyArray<(ctx: RouteContext) => Promise<Response | null>> = [
   // 歌詞の行のくっつけ / 切り離し (POST /songs/:id/lyric-structure)。文字は書き換えない。
   handleLyricStructure,
   // Apple Music のデベロッパトークン (Android の MusicKit 再生用、GET /music-token)。
-  handleMusicToken,
+  musicTokenRoutes,
   // Android の Apple Music サインイン (ブラウザで取ったトークンの受け渡し)。
   handleMusicAuth,
   // コールガイド・タイミングがある曲の id を全件ページで (端末が印として覚える)。本文は含まない。
@@ -263,7 +268,7 @@ const ROUTES: ReadonlyArray<(ctx: RouteContext) => Promise<Response | null>> = [
   //    なることに依存して、歌詞がエッジキャッシュに載らないことを構造的に担保している
   //    (routes/song_detail.ts 冒頭のコメント参照)。
   handleSongDetail,
-  handleTransfer,
+  transferRoutes,
   // Discord のロール受け取り (/discord/link・/discord/callback・/discord/interactions・/github/callback)。
   handleDiscord,
 ];
@@ -299,13 +304,14 @@ app.use("*", async (c, next) => {
   await next();
 });
 
-/** ROUTES を順に試す。無ければ 404。 */
-app.all("*", async (c) => {
+for (const entry of ROUTES) {
+  if (typeof entry === "function") registerLegacy(app, entry);
+  else if ("gate" in entry) registerGate(app, entry.gate);
+  else registerRoutes(app, entry);
+}
+
+app.notFound((c) => {
   const ctx = c.get("route");
-  for (const route of ROUTES) {
-    const res = await route(ctx);
-    if (res) return res;
-  }
   return addRequestId(ctx.error("Not found", 404), ctx.requestId);
 });
 

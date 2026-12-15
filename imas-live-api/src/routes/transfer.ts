@@ -8,6 +8,7 @@
 
 import { getAuthUser } from "../auth";
 import { checkRateLimit } from "../rate_limit";
+import type { Route } from "../routing";
 import type { RouteContext } from "./context";
 import { decodePathParam, readJsonBody, requireActiveUser } from "./guards";
 
@@ -17,18 +18,17 @@ const MAX_PAYLOAD_BYTES = 200_000;
 const EXPIRES_IN_MS = 24 * 60 * 60 * 1000;
 const MAX_INSERT_RETRIES = 5;
 
-/** POST /transfer と GET /transfer/:code。どちらでもなければ null。 */
-export async function handleTransfer(ctx: RouteContext): Promise<Response | null> {
-  const { request, path } = ctx;
-  if (path === "/transfer" && request.method === "POST") return createTransfer(ctx);
-  const fetchMatch = path.match(/^\/transfer\/([^/]+)$/);
-  if (fetchMatch && request.method === "GET") {
-    const code = decodePathParam(ctx, fetchMatch[1], "code");
-    if (code instanceof Response) return code;
-    return fetchTransfer(ctx, code);
-  }
-  return null;
-}
+/** POST /transfer と GET /transfer/:code。 */
+export const transferRoutes: readonly Route[] = [
+  { method: "POST", path: "/transfer", handler: (ctx) => createTransfer(ctx) },
+  {
+    method: "GET", path: "/transfer/:code", handler: (ctx, p) => {
+      const code = decodePathParam(ctx, p.code, "code");
+      if (code instanceof Response) return code;
+      return fetchTransfer(ctx, code);
+    },
+  },
+];
 
 function generateCode(): string {
   const bytes = new Uint8Array(CODE_LENGTH);

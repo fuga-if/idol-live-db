@@ -97,6 +97,13 @@ describe("共通のヘッダと 404", () => {
     expect((await callJson("PUT", "/favorites/ranking")).status).toBe(404);
   });
 
+  // GET のルートは HEAD に応答しない (HEAD を GET として扱うのは / だけ)。
+  it.each(["/favorites/ranking", "/minimum-version", "/.well-known/apple-app-site-association"])(
+    "HEAD %s は 404", async (path) => {
+      expect((await call("HEAD", `${path}?t=${uniq()}`)).status).toBe(404);
+    }
+  );
+
   // ルーティングは末尾のスラッシュを区別する (付いたパスは別のパスとして 404)。
   it.each([
     "/favorites/ranking/",

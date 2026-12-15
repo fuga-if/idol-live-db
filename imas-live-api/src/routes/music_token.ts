@@ -6,14 +6,18 @@
 
 import { AppleMusicNotConfigured, signedAppleMusicToken } from "../apple_music_token";
 import { commitIpRateLimit } from "../rate_limit";
+import type { Route } from "../routing";
 import type { RouteContext } from "./context";
 import { requireIpQuota } from "./guards";
 
 export const MUSIC_TOKEN_IP_LIMITS = { perMinute: 20, perDay: 200 } as const;
 
-export async function handleMusicToken(ctx: RouteContext): Promise<Response | null> {
-  const { request, env, path, json, error } = ctx;
-  if (path !== "/music-token" || request.method !== "GET") return null;
+export const musicTokenRoutes: readonly Route[] = [
+  { method: "GET", path: "/music-token", handler: (ctx) => handleMusicToken(ctx) },
+];
+
+async function handleMusicToken(ctx: RouteContext): Promise<Response> {
+  const { env, json, error } = ctx;
 
   const quota = await requireIpQuota(ctx, "music_token", MUSIC_TOKEN_IP_LIMITS);
   if (quota instanceof Response) return quota;
