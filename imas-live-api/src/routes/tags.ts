@@ -19,6 +19,7 @@ import { maskUserRef } from "../masking";
 import { checkRateLimit, commitIpRateLimit } from "../rate_limit";
 import { checkIsAdmin } from "../users";
 import { parsePositiveInt, escapeLike } from "../validation";
+import type { Route } from "../routing";
 import type { RouteContext } from "./context";
 import {
   decodePathParam,
@@ -59,25 +60,6 @@ interface TagPool {
     maxLimit: number;
     rows: (db: D1Database, entityId: string, limit: number) => Promise<unknown[]>;
   };
-  routes: {
-    tag: RegExp;
-    history: RegExp;
-    report: RegExp;
-    entityTags: RegExp;
-    entityTag: RegExp;
-    similar: RegExp;
-  };
-}
-
-function poolRoutes(masterPath: string, entityPath: string): TagPool["routes"] {
-  return {
-    tag: new RegExp(`^${masterPath}/([^/]+)$`),
-    history: new RegExp(`^${masterPath}/([^/]+)/history$`),
-    report: new RegExp(`^${masterPath}/([^/]+)/report$`),
-    entityTags: new RegExp(`^${entityPath}/([^/]+)/tags$`),
-    entityTag: new RegExp(`^${entityPath}/([^/]+)/tags/([^/]+)$`),
-    similar: new RegExp(`^${entityPath}/([^/]+)/similar$`),
-  };
 }
 
 /**
@@ -113,7 +95,6 @@ const SONG_TAGS: TagPool = {
   listKey: "songs",
   recount: recountSongTags,
   similar: { maxLimit: 50, rows: (db, songId, limit) => similarSongRows(db, songId, limit) },
-  routes: poolRoutes("/tags", "/songs"),
 };
 
 // アイドル・ユニットのタグは曲タグとは別の語彙 (性格/属性 vs ムード/ジャンル) なので、
@@ -129,7 +110,6 @@ const IDOL_TAGS: TagPool = {
   deviceTable: "device_idol_tag",
   listKey: "idols",
   similar: { maxLimit: 30, rows: (db, idolId, limit) => sharedTagRows(db, IDOL_TAGS, idolId, limit) },
-  routes: poolRoutes("/idol-tags", "/idols"),
 };
 
 const UNIT_TAGS: TagPool = {
@@ -143,7 +123,6 @@ const UNIT_TAGS: TagPool = {
   deviceTable: "device_unit_tag",
   listKey: "units",
   similar: { maxLimit: 30, rows: (db, unitId, limit) => sharedTagRows(db, UNIT_TAGS, unitId, limit) },
-  routes: poolRoutes("/unit-tags", "/units"),
 };
 
 const TAG_POOLS: readonly TagPool[] = [SONG_TAGS, IDOL_TAGS, UNIT_TAGS];
@@ -417,51 +396,30 @@ export const SIMILAR_CACHE_HEADERS: Record<string, string> = {
 // ルーター
 // ---------------------------------------------------------------------------
 
-/**
- * /tags・/idol-tags・/unit-tags、/{songs,idols,units}/:id/tags・/similar と
- * /tags/activity を処理する。どれにも一致しなければ null を返し、呼び出し元の
- * if チェーンへ処理を戻す。
- */
-export async function handleTags(ctx: RouteContext): Promise<Response | null> {
-  // 汎用の GET /tags/:id より先に見る ("activity" がタグ id として食われないように)。
-  if (ctx.path === "/tags/activity" && ctx.request.method === "GET") return tagActivity(ctx);
-  for (const pool of TAG_POOLS) {
-    const res = await handleTagPool(ctx, pool);
-    if (res) return res;
-  }
-  return null;
+/** 1 つのプール (曲・アイドル・ユニット) のルート。語彙は masterPath、対象は entityPath の下。 */
+function poolRoutes(pool: TagPool): Route[] {
+  const { masterPath, entityPath } = pool;
+  return [
+    { method: "POST", path: masterPath, handler: (ctx) => createTag(ctx, pool) },
+    { method: "GET", path: masterPath, handler: (ctx) => listTags(ctx, pool) },
+    { method: "GET", path: `${masterPath}/:id`, handler: (ctx, p) => getTag(ctx, pool, p.id) },
+    { method: "PUT", path: `${masterPath}/:id`, handler: (ctx, p) => updateTag(ctx, pool, p.id) },
+    { method: "DELETE", path: `${masterPath}/:id`, handler: (ctx, p) => removeTag(ctx, pool, p.id) },
+    { method: "GET", path: `${masterPath}/:id/history`, handler: (ctx, p) => tagHistory(ctx, pool, p.id) },
+    { method: "POST", path: `${masterPath}/:id/report`, handler: (ctx, p) => reportTag(ctx, pool, p.id) },
+    { method: "POST", path: `${entityPath}/:id/tags`, handler: (ctx, p) => applyTags(ctx, pool, p.id) },
+    { method: "GET", path: `${entityPath}/:id/tags`, handler: (ctx, p) => listEntityTags(ctx, pool, p.id) },
+    { method: "DELETE", path: `${entityPath}/:id/tags/:tagId`, handler: (ctx, p) => detachTag(ctx, pool, p.id, p.tagId) },
+    { method: "GET", path: `${entityPath}/:id/similar`, handler: (ctx, p) => listSimilar(ctx, pool, p.id) },
+  ];
 }
 
-async function handleTagPool(ctx: RouteContext, pool: TagPool): Promise<Response | null> {
-  const { path } = ctx;
-  const method = ctx.request.method;
-  const { routes } = pool;
-  let m: RegExpMatchArray | null;
-
-  if (path === pool.masterPath) {
-    if (method === "POST") return createTag(ctx, pool);
-    if (method === "GET") return listTags(ctx, pool);
-    return null;
-  }
-  if ((m = path.match(routes.tag))) {
-    if (method === "GET") return getTag(ctx, pool, m[1]);
-    if (method === "PUT") return updateTag(ctx, pool, m[1]);
-    if (method === "DELETE") return removeTag(ctx, pool, m[1]);
-    return null;
-  }
-  if ((m = path.match(routes.history))) return method === "GET" ? tagHistory(ctx, pool, m[1]) : null;
-  if ((m = path.match(routes.report))) return method === "POST" ? reportTag(ctx, pool, m[1]) : null;
-  if ((m = path.match(routes.entityTags))) {
-    if (method === "POST") return applyTags(ctx, pool, m[1]);
-    if (method === "GET") return listEntityTags(ctx, pool, m[1]);
-    return null;
-  }
-  if ((m = path.match(routes.entityTag))) {
-    return method === "DELETE" ? detachTag(ctx, pool, m[1], m[2]) : null;
-  }
-  if ((m = path.match(routes.similar))) return method === "GET" ? listSimilar(ctx, pool, m[1]) : null;
-  return null;
-}
+/** /tags・/idol-tags・/unit-tags、/{songs,idols,units}/:id/tags・/similar と /tags/activity。 */
+export const tagsRoutes: readonly Route[] = [
+  // 汎用の GET /tags/:id より先に登録する ("activity" がタグ id として食われないように)。
+  { method: "GET", path: "/tags/activity", handler: (ctx) => tagActivity(ctx) },
+  ...TAG_POOLS.flatMap(poolRoutes),
+];
 
 // ---------------------------------------------------------------------------
 // 語彙 (マスタ)

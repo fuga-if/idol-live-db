@@ -26,7 +26,7 @@ import { handlePollComments } from "./routes/poll_comments";
 import { handlePollReports } from "./routes/poll_reports";
 import { deviceAggregatesRoutes } from "./routes/device_aggregates";
 import { playsRoutes } from "./routes/plays";
-import { handleTags } from "./routes/tags";
+import { tagsRoutes } from "./routes/tags";
 import { handleArticles } from "./routes/articles";
 import { handleNotes } from "./routes/notes";
 import { marksRoutes } from "./routes/marks";
@@ -224,7 +224,7 @@ const ROUTES: readonly Entry[] = [
   deviceAggregatesRoutes,
   // 再生回数 (POST /plays/batch) と全曲の数 (GET /community/song-stats。公開キャッシュ 30 分)。
   playsRoutes,
-  handleTags,
+  tagsRoutes,
   // 記事 (用語辞典)。読み取りは公開キャッシュ、書き込みは要ログイン (routes/articles.ts 冒頭)。
   handleArticles,
   // ノート (ユーザーのブログ)。読み取りは公開キャッシュ、書き込みは要ログイン (routes/notes.ts 冒頭)。
