@@ -24,14 +24,14 @@ import { handleSetlistPredictions } from "./routes/setlist_predictions";
 import { handlePolls } from "./routes/polls";
 import { handlePollComments } from "./routes/poll_comments";
 import { handlePollReports } from "./routes/poll_reports";
-import { handleDeviceAggregates } from "./routes/device_aggregates";
-import { handlePlays } from "./routes/plays";
+import { deviceAggregatesRoutes } from "./routes/device_aggregates";
+import { playsRoutes } from "./routes/plays";
 import { handleTags } from "./routes/tags";
 import { handleArticles } from "./routes/articles";
 import { handleNotes } from "./routes/notes";
-import { handleMarks } from "./routes/marks";
-import { handleAvatars } from "./routes/avatars";
-import { handleNoteImages } from "./routes/note_images";
+import { marksRoutes } from "./routes/marks";
+import { avatarsRoutes } from "./routes/avatars";
+import { noteImagesRoutes } from "./routes/note_images";
 import { handleLyrics } from "./routes/lyrics";
 import { handleLyricsCalls, handleCallsDashboard } from "./routes/calls";
 import { handleLyricsTimings } from "./routes/timings";
@@ -42,7 +42,7 @@ import { handleMusicAuth } from "./routes/music_auth";
 import { handleLyricAnnotations } from "./routes/lyric_annotations";
 import { handleLyricParts } from "./routes/parts";
 import { handleLyricSubmissions } from "./routes/lyric_submissions";
-import { handleCommunityPlaylists } from "./routes/community_playlists";
+import { communityPlaylistsRoutes } from "./routes/community_playlists";
 import { handleSongDetail } from "./routes/song_detail";
 import { transferRoutes } from "./routes/transfer";
 import { handleDiscord } from "./routes/discord";
@@ -220,20 +220,20 @@ const ROUTES: readonly Entry[] = [
   handlePollReports,
   handlePolls,
   // みんなのプレイリスト (曲 id の並び・タイトル・ひとこと)。一覧と 1 つ取りは公開キャッシュ。
-  handleCommunityPlaylists,
-  handleDeviceAggregates,
+  communityPlaylistsRoutes,
+  deviceAggregatesRoutes,
   // 再生回数 (POST /plays/batch) と全曲の数 (GET /community/song-stats。公開キャッシュ 30 分)。
-  handlePlays,
+  playsRoutes,
   handleTags,
   // 記事 (用語辞典)。読み取りは公開キャッシュ、書き込みは要ログイン (routes/articles.ts 冒頭)。
   handleArticles,
   // ノート (ユーザーのブログ)。読み取りは公開キャッシュ、書き込みは要ログイン (routes/notes.ts 冒頭)。
-  handleNoteImages,
+  noteImagesRoutes,
   // プロフィール画像 (PUT/DELETE /me/avatar・GET /avatars/:file・運営の削除)。
-  handleAvatars,
+  avatarsRoutes,
   handleNotes,
   // 自分の記録 (参加・お気に入り…) のアカウント同期 (POST /me/marks/sync)。本人だけ・キャッシュしない。
-  handleMarks,
+  marksRoutes,
   // 歌詞 (GET /songs/:id/lyrics・/lyrics/search・/admin/lyrics/*)。
   // ⚠️ ゲートの対象 (isCommunityRead) には足さないこと。歌詞は下の isLyricsRead で
   //    edgeCacheEligible から明示的に外してあり、共有キャッシュに載らない。

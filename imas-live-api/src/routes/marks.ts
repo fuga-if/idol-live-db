@@ -12,6 +12,7 @@
 
 import { getAuthUser } from "../auth";
 import { checkRateLimit } from "../rate_limit";
+import type { Route } from "../routing";
 import type { RouteContext } from "./context";
 import { readJsonBody, requireActiveUser } from "./guards";
 
@@ -70,9 +71,13 @@ export async function accountKey(uid: string): Promise<string> {
   return [...new Uint8Array(d)].slice(0, 8).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-export async function handleMarks(ctx: RouteContext): Promise<Response | null> {
-  const { request, env, path, json, error } = ctx;
-  if (path !== "/me/marks/sync") return null;
+// POST 以外は 405 (このパスだけ、method 違いを 404 ではなく 405 で返してきた)。
+export const marksRoutes: readonly Route[] = [
+  { method: "ALL", path: "/me/marks/sync", handler: (ctx) => handleMarks(ctx) },
+];
+
+async function handleMarks(ctx: RouteContext): Promise<Response> {
+  const { request, env, json, error } = ctx;
   if (request.method !== "POST") return error("Method not allowed", 405);
 
   const user = await getAuthUser(request, env);

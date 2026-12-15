@@ -11,6 +11,7 @@
 
 import { commitIpRateLimit } from "../rate_limit";
 import { parsePositiveInt } from "../validation";
+import type { RawParams, Route } from "../routing";
 import type { RouteContext } from "./context";
 import { decodePathParam, readJsonBody, requireDeviceWrite, requireOpaqueKey } from "./guards";
 
@@ -73,213 +74,221 @@ export async function fetchPenlightVotes(
  * /favorites/* と /penlight/* を処理する。
  * どのルートにも一致しなければ `null` を返し、呼び出し元の if チェーンへ処理を戻す。
  */
-export async function handleDeviceAggregates(ctx: RouteContext): Promise<Response | null> {
-  const { request, env, url, path, json, error } = ctx;
+export const deviceAggregatesRoutes: readonly Route[] = [
+  { method: "POST", path: "/favorites/toggle", handler: (ctx) => postFavoriteToggle(ctx) },
+  { method: "GET", path: "/favorites/ranking", handler: (ctx) => getFavoriteRanking(ctx) },
+  { method: "GET", path: "/penlight/palette", handler: (ctx) => getPenlightPalette(ctx) },
+  { method: "POST", path: "/penlight/vote", handler: (ctx) => postPenlightVote(ctx) },
+  { method: "DELETE", path: "/penlight/vote", handler: (ctx) => deletePenlightVote(ctx) },
+  { method: "GET", path: "/penlight/votes/:songId", handler: (ctx, p) => getPenlightVotes(ctx, p) },
+];
 
-    // ----------------------------------------------------------------
-    // POST /favorites/toggle — お気に入り登録/解除
-    // ----------------------------------------------------------------
-    if (path === "/favorites/toggle" && request.method === "POST") {
-      const guard = await requireDeviceWrite(ctx);
-      if (guard instanceof Response) return guard;
-      const { deviceId, ipQuota } = guard;
+// ----------------------------------------------------------------
+// POST /favorites/toggle — お気に入り登録/解除
+// ----------------------------------------------------------------
+async function postFavoriteToggle(ctx: RouteContext): Promise<Response | null> {
+  const { env, json, error } = ctx;
+  const guard = await requireDeviceWrite(ctx);
+  if (guard instanceof Response) return guard;
+  const { deviceId, ipQuota } = guard;
 
-      const body = await readJsonBody(ctx);
-      if (body instanceof Response) return body;
-      const song_id = requireOpaqueKey(ctx, body.song_id, "song_id");
-      if (song_id instanceof Response) return song_id;
-      const { value } = body;
-      if (typeof value !== "boolean") return error("value must be boolean");
+  const body = await readJsonBody(ctx);
+  if (body instanceof Response) return body;
+  const song_id = requireOpaqueKey(ctx, body.song_id, "song_id");
+  if (song_id instanceof Response) return song_id;
+  const { value } = body;
+  if (typeof value !== "boolean") return error("value must be boolean");
 
-      // 数は端末の行が実際に変わったとき (直前の文の changes() > 0) だけ動かす。
-      // 同じ端末の再送や、登録していない端末の解除では動かない。
-      if (value) {
-        // お気に入り追加: device upsert + count++ を batch
-        const insertDevice = env.DB.prepare(
-          `INSERT OR IGNORE INTO device_song_favorite (device_id, song_id, created_at) VALUES (?, ?, ?)`
-        ).bind(deviceId, song_id, Math.floor(Date.now() / 1000));
-        const upsertCount = env.DB.prepare(
-          `INSERT INTO song_favorites (song_id, count) SELECT ?, 1 WHERE changes() > 0
-           ON CONFLICT(song_id) DO UPDATE SET count = count + 1`
-        ).bind(song_id);
-        await env.DB.batch([insertDevice, upsertCount]);
-      } else {
-        // お気に入り解除: device delete + count-- を batch (count は MAX(0,...) で防御)
-        const deleteDevice = env.DB.prepare(
-          "DELETE FROM device_song_favorite WHERE device_id = ? AND song_id = ?"
-        ).bind(deviceId, song_id);
-        const decrementCount = env.DB.prepare(
-          `UPDATE song_favorites SET count = MAX(0, count - 1) WHERE song_id = ? AND changes() > 0`
-        ).bind(song_id);
-        await env.DB.batch([deleteDevice, decrementCount]);
-      }
+  // 数は端末の行が実際に変わったとき (直前の文の changes() > 0) だけ動かす。
+  // 同じ端末の再送や、登録していない端末の解除では動かない。
+  if (value) {
+    // お気に入り追加: device upsert + count++ を batch
+    const insertDevice = env.DB.prepare(
+      `INSERT OR IGNORE INTO device_song_favorite (device_id, song_id, created_at) VALUES (?, ?, ?)`
+    ).bind(deviceId, song_id, Math.floor(Date.now() / 1000));
+    const upsertCount = env.DB.prepare(
+      `INSERT INTO song_favorites (song_id, count) SELECT ?, 1 WHERE changes() > 0
+       ON CONFLICT(song_id) DO UPDATE SET count = count + 1`
+    ).bind(song_id);
+    await env.DB.batch([insertDevice, upsertCount]);
+  } else {
+    // お気に入り解除: device delete + count-- を batch (count は MAX(0,...) で防御)
+    const deleteDevice = env.DB.prepare(
+      "DELETE FROM device_song_favorite WHERE device_id = ? AND song_id = ?"
+    ).bind(deviceId, song_id);
+    const decrementCount = env.DB.prepare(
+      `UPDATE song_favorites SET count = MAX(0, count - 1) WHERE song_id = ? AND changes() > 0`
+    ).bind(song_id);
+    await env.DB.batch([deleteDevice, decrementCount]);
+  }
 
-      const row = await env.DB.prepare(
-        "SELECT count FROM song_favorites WHERE song_id = ?"
-      )
-        .bind(song_id)
-        .first<{ count: number }>();
+  const row = await env.DB.prepare(
+    "SELECT count FROM song_favorites WHERE song_id = ?"
+  )
+    .bind(song_id)
+    .first<{ count: number }>();
 
-      await commitIpRateLimit(env.DB, ipQuota);
-      return json({ song_id, count: row?.count ?? 0 });
-    }
+  await commitIpRateLimit(env.DB, ipQuota);
+  return json({ song_id, count: row?.count ?? 0 });
+}
 
-    // ----------------------------------------------------------------
-    // GET /favorites/ranking — お気に入りランキング
-    // ----------------------------------------------------------------
-    if (path === "/favorites/ranking" && request.method === "GET") {
-      // コミュニティ集計 (song_id, count) のみ返す。曲名・ブランド・ジャケ写は返さない。
-      // D1 の songs はコードから書かれない陳腐化ミラーで、新曲が JOIN で脱落する/
-      // s.artist カラムが存在せずクエリ自体が壊れるため、ミラー依存を撤去した。
-      // ブランド絞り込みと曲メタ解決は iOS local カタログ側で行う (予想機能と同方針)。
-      // offset で続きを読む (アプリはブランドで絞った件数がたまるまでページを進める)。
-      const limit = parsePositiveInt(url.searchParams.get("limit"), 200, 1000);
-      const offset = parsePositiveInt(url.searchParams.get("offset"), 0, 100000);
+// ----------------------------------------------------------------
+// GET /favorites/ranking — お気に入りランキング
+// ----------------------------------------------------------------
+async function getFavoriteRanking(ctx: RouteContext): Promise<Response | null> {
+  const { env, url, json } = ctx;
+  // コミュニティ集計 (song_id, count) のみ返す。曲名・ブランド・ジャケ写は返さない。
+  // D1 の songs はコードから書かれない陳腐化ミラーで、新曲が JOIN で脱落する/
+  // s.artist カラムが存在せずクエリ自体が壊れるため、ミラー依存を撤去した。
+  // ブランド絞り込みと曲メタ解決は iOS local カタログ側で行う (予想機能と同方針)。
+  // offset で続きを読む (アプリはブランドで絞った件数がたまるまでページを進める)。
+  const limit = parsePositiveInt(url.searchParams.get("limit"), 200, 1000);
+  const offset = parsePositiveInt(url.searchParams.get("offset"), 0, 100000);
 
-      const { results } = await env.DB.prepare(
-        `SELECT song_id, count FROM song_favorites
-         ORDER BY count DESC LIMIT ? OFFSET ?`
-      )
-        .bind(limit, offset)
-        .all();
-      // ランキングはコミュニティ集計 (song_id, count) のみでユーザー非依存。
-      // 画面を開くたびに叩かれるが順位変動は緩やかなので、エッジで全ユーザ共有
-      // キャッシュ (max-age 60s + SWR 300s)。集計なので多少の鮮度落ちは許容。
-      return json(results, 200, {
-        "Cache-Control": "public, max-age=60, stale-while-revalidate=300",
-      });
-    }
+  const { results } = await env.DB.prepare(
+    `SELECT song_id, count FROM song_favorites
+     ORDER BY count DESC LIMIT ? OFFSET ?`
+  )
+    .bind(limit, offset)
+    .all();
+  // ランキングはコミュニティ集計 (song_id, count) のみでユーザー非依存。
+  // 画面を開くたびに叩かれるが順位変動は緩やかなので、エッジで全ユーザ共有
+  // キャッシュ (max-age 60s + SWR 300s)。集計なので多少の鮮度落ちは許容。
+  return json(results, 200, {
+    "Cache-Control": "public, max-age=60, stale-while-revalidate=300",
+  });
+}
 
-    // ----------------------------------------------------------------
-    // GET /penlight/palette — パレット一覧
-    // ----------------------------------------------------------------
-    if (path === "/penlight/palette" && request.method === "GET") {
-      const { results } = await env.DB.prepare(
-        "SELECT * FROM penlight_palette ORDER BY sort_order"
-      ).all();
-      // 色の一覧はマスタで、利用者にも端末にも依らない。エッジで共有する。
-      return json(results, 200, {
-        "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400",
-      });
-    }
+// ----------------------------------------------------------------
+// GET /penlight/palette — パレット一覧
+// ----------------------------------------------------------------
+async function getPenlightPalette(ctx: RouteContext): Promise<Response | null> {
+  const { env, json } = ctx;
+  const { results } = await env.DB.prepare(
+    "SELECT * FROM penlight_palette ORDER BY sort_order"
+  ).all();
+  // 色の一覧はマスタで、利用者にも端末にも依らない。エッジで共有する。
+  return json(results, 200, {
+    "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400",
+  });
+}
 
-    // ----------------------------------------------------------------
-    // POST /penlight/vote — ペンライト色セット投票
-    // ----------------------------------------------------------------
-    if (path === "/penlight/vote" && request.method === "POST") {
-      const guard = await requireDeviceWrite(ctx);
-      if (guard instanceof Response) return guard;
-      const { deviceId, ipQuota } = guard;
+// ----------------------------------------------------------------
+// POST /penlight/vote — ペンライト色セット投票
+// ----------------------------------------------------------------
+async function postPenlightVote(ctx: RouteContext): Promise<Response | null> {
+  const { env, json, error } = ctx;
+  const guard = await requireDeviceWrite(ctx);
+  if (guard instanceof Response) return guard;
+  const { deviceId, ipQuota } = guard;
 
-      const body = await readJsonBody(ctx);
-      if (body instanceof Response) return body;
-      const song_id = requireOpaqueKey(ctx, body.song_id, "song_id");
-      if (song_id instanceof Response) return song_id;
-      const { colors } = body;
-      if (!Array.isArray(colors) || colors.length === 0) return error("colors must be a non-empty array");
+  const body = await readJsonBody(ctx);
+  if (body instanceof Response) return body;
+  const song_id = requireOpaqueKey(ctx, body.song_id, "song_id");
+  if (song_id instanceof Response) return song_id;
+  const { colors } = body;
+  if (!Array.isArray(colors) || colors.length === 0) return error("colors must be a non-empty array");
 
-      const colorSetKey = [...colors].sort().join("-");
+  const colorSetKey = [...colors].sort().join("-");
 
-      // 既存投票を確認して差し替え
-      const existing = await env.DB.prepare(
-        "SELECT color_set_key FROM device_song_penlight WHERE device_id = ? AND song_id = ?"
-      )
-        .bind(deviceId, song_id)
-        .first<{ color_set_key: string }>();
+  // 既存投票を確認して差し替え
+  const existing = await env.DB.prepare(
+    "SELECT color_set_key FROM device_song_penlight WHERE device_id = ? AND song_id = ?"
+  )
+    .bind(deviceId, song_id)
+    .first<{ color_set_key: string }>();
 
-      const stmts: D1PreparedStatement[] = [];
+  const stmts: D1PreparedStatement[] = [];
 
-      if (existing && existing.color_set_key !== colorSetKey) {
-        // 旧セットを -1 (MAX(0,...) で防御) + 0以下なら削除
-        stmts.push(
-          env.DB.prepare(
-            `UPDATE penlight_color_set_votes SET count = MAX(0, count - 1)
-             WHERE song_id = ? AND color_set_key = ?`
-          ).bind(song_id, existing.color_set_key),
-          env.DB.prepare(
-            `DELETE FROM penlight_color_set_votes WHERE song_id = ? AND color_set_key = ? AND count <= 0`
-          ).bind(song_id, existing.color_set_key)
-        );
-      }
+  if (existing && existing.color_set_key !== colorSetKey) {
+    // 旧セットを -1 (MAX(0,...) で防御) + 0以下なら削除
+    stmts.push(
+      env.DB.prepare(
+        `UPDATE penlight_color_set_votes SET count = MAX(0, count - 1)
+         WHERE song_id = ? AND color_set_key = ?`
+      ).bind(song_id, existing.color_set_key),
+      env.DB.prepare(
+        `DELETE FROM penlight_color_set_votes WHERE song_id = ? AND color_set_key = ? AND count <= 0`
+      ).bind(song_id, existing.color_set_key)
+    );
+  }
 
-      if (!existing || existing.color_set_key !== colorSetKey) {
-        // 新セットを +1
-        stmts.push(
-          env.DB.prepare(
-            `INSERT INTO penlight_color_set_votes (song_id, color_set_key, count) VALUES (?, ?, 1)
-             ON CONFLICT(song_id, color_set_key) DO UPDATE SET count = count + 1`
-          ).bind(song_id, colorSetKey)
-        );
-      }
+  if (!existing || existing.color_set_key !== colorSetKey) {
+    // 新セットを +1
+    stmts.push(
+      env.DB.prepare(
+        `INSERT INTO penlight_color_set_votes (song_id, color_set_key, count) VALUES (?, ?, 1)
+         ON CONFLICT(song_id, color_set_key) DO UPDATE SET count = count + 1`
+      ).bind(song_id, colorSetKey)
+    );
+  }
 
-      // 端末投票レコードをupsert
-      stmts.push(
-        env.DB.prepare(
-          `INSERT INTO device_song_penlight (device_id, song_id, color_set_key, created_at)
-           VALUES (?, ?, ?, ?)
-           ON CONFLICT(device_id, song_id) DO UPDATE SET color_set_key = excluded.color_set_key, created_at = excluded.created_at`
-        ).bind(deviceId, song_id, colorSetKey, Math.floor(Date.now() / 1000))
-      );
+  // 端末投票レコードをupsert
+  stmts.push(
+    env.DB.prepare(
+      `INSERT INTO device_song_penlight (device_id, song_id, color_set_key, created_at)
+       VALUES (?, ?, ?, ?)
+       ON CONFLICT(device_id, song_id) DO UPDATE SET color_set_key = excluded.color_set_key, created_at = excluded.created_at`
+    ).bind(deviceId, song_id, colorSetKey, Math.floor(Date.now() / 1000))
+  );
 
-      if (stmts.length > 0) await env.DB.batch(stmts);
+  if (stmts.length > 0) await env.DB.batch(stmts);
 
-      const row = await env.DB.prepare(
-        "SELECT count FROM penlight_color_set_votes WHERE song_id = ? AND color_set_key = ?"
-      )
-        .bind(song_id, colorSetKey)
-        .first<{ count: number }>();
+  const row = await env.DB.prepare(
+    "SELECT count FROM penlight_color_set_votes WHERE song_id = ? AND color_set_key = ?"
+  )
+    .bind(song_id, colorSetKey)
+    .first<{ count: number }>();
 
-      await commitIpRateLimit(env.DB, ipQuota);
-      return json({ song_id, color_set_key: colorSetKey, count: row?.count ?? 1 });
-    }
+  await commitIpRateLimit(env.DB, ipQuota);
+  return json({ song_id, color_set_key: colorSetKey, count: row?.count ?? 1 });
+}
 
-    // ----------------------------------------------------------------
-    // DELETE /penlight/vote — 投票取消
-    // ----------------------------------------------------------------
-    if (path === "/penlight/vote" && request.method === "DELETE") {
-      const guard = await requireDeviceWrite(ctx);
-      if (guard instanceof Response) return guard;
-      const { deviceId, ipQuota } = guard;
+// ----------------------------------------------------------------
+// DELETE /penlight/vote — 投票取消
+// ----------------------------------------------------------------
+async function deletePenlightVote(ctx: RouteContext): Promise<Response | null> {
+  const { env, url, json, error } = ctx;
+  const guard = await requireDeviceWrite(ctx);
+  if (guard instanceof Response) return guard;
+  const { deviceId, ipQuota } = guard;
 
-      const songId = url.searchParams.get("song_id");
-      if (!songId) return error("song_id is required");
+  const songId = url.searchParams.get("song_id");
+  if (!songId) return error("song_id is required");
 
-      const existing = await env.DB.prepare(
-        "SELECT color_set_key FROM device_song_penlight WHERE device_id = ? AND song_id = ?"
-      )
-        .bind(deviceId, songId)
-        .first<{ color_set_key: string }>();
+  const existing = await env.DB.prepare(
+    "SELECT color_set_key FROM device_song_penlight WHERE device_id = ? AND song_id = ?"
+  )
+    .bind(deviceId, songId)
+    .first<{ color_set_key: string }>();
 
-      if (!existing) return json({ song_id: songId, cancelled: false });
+  if (!existing) return json({ song_id: songId, cancelled: false });
 
-      // count-1 / 0以下で DELETE / device削除 を batch で原子化
-      await env.DB.batch([
-        env.DB.prepare(
-          `UPDATE penlight_color_set_votes SET count = MAX(0, count - 1)
-           WHERE song_id = ? AND color_set_key = ?`
-        ).bind(songId, existing.color_set_key),
-        env.DB.prepare(
-          `DELETE FROM penlight_color_set_votes WHERE song_id = ? AND color_set_key = ? AND count <= 0`
-        ).bind(songId, existing.color_set_key),
-        env.DB.prepare(
-          "DELETE FROM device_song_penlight WHERE device_id = ? AND song_id = ?"
-        ).bind(deviceId, songId),
-      ]);
+  // count-1 / 0以下で DELETE / device削除 を batch で原子化
+  await env.DB.batch([
+    env.DB.prepare(
+      `UPDATE penlight_color_set_votes SET count = MAX(0, count - 1)
+       WHERE song_id = ? AND color_set_key = ?`
+    ).bind(songId, existing.color_set_key),
+    env.DB.prepare(
+      `DELETE FROM penlight_color_set_votes WHERE song_id = ? AND color_set_key = ? AND count <= 0`
+    ).bind(songId, existing.color_set_key),
+    env.DB.prepare(
+      "DELETE FROM device_song_penlight WHERE device_id = ? AND song_id = ?"
+    ).bind(deviceId, songId),
+  ]);
 
-      await commitIpRateLimit(env.DB, ipQuota);
-      return json({ song_id: songId, cancelled: true });
-    }
+  await commitIpRateLimit(env.DB, ipQuota);
+  return json({ song_id: songId, cancelled: true });
+}
 
-    // ----------------------------------------------------------------
-    // GET /penlight/votes/:song_id — 投票結果
-    // ----------------------------------------------------------------
-    const penlightVotesMatch = path.match(/^\/penlight\/votes\/([^/]+)$/);
-    if (penlightVotesMatch && request.method === "GET") {
-      const songId = decodePathParam(ctx, penlightVotesMatch[1], "song_id");
-      if (songId instanceof Response) return songId;
-      const deviceId = request.headers.get("X-Device-Id");
-      return json(await fetchPenlightVotes(env.DB, songId, deviceId));
-    }
-
-  return null;
+// ----------------------------------------------------------------
+// GET /penlight/votes/:song_id — 投票結果
+// ----------------------------------------------------------------
+async function getPenlightVotes(ctx: RouteContext, p: RawParams): Promise<Response | null> {
+  const { request, env, json } = ctx;
+  const songId = decodePathParam(ctx, p.songId, "song_id");
+  if (songId instanceof Response) return songId;
+  const deviceId = request.headers.get("X-Device-Id");
+  return json(await fetchPenlightVotes(env.DB, songId, deviceId));
 }

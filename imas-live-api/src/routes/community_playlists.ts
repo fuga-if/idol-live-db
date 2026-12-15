@@ -15,6 +15,7 @@ import { getAuthUser } from "../auth";
 import { checkRateLimit } from "../rate_limit";
 import { checkIsAdmin, upsertUser } from "../users";
 import { parsePositiveInt } from "../validation";
+import type { RawParams, Route } from "../routing";
 import type { RouteContext } from "./context";
 import { decodePathParam, readJsonBody, requireActiveUser } from "./guards";
 
@@ -98,72 +99,80 @@ function purgeDetail(ctx: RouteContext, id: string) {
   ctx.waitUntil?.(caches.default.delete(new Request(url.toString(), { method: "GET" })));
 }
 
-export async function handleCommunityPlaylists(ctx: RouteContext): Promise<Response | null> {
-  const { request, env, path, url, json, error, rateLimitResponse } = ctx;
+export const communityPlaylistsRoutes: readonly Route[] = [
+  { method: "GET", path: "/playlists", handler: (ctx) => getPlaylists(ctx) },
+  { method: "GET", path: "/me/playlists", handler: (ctx) => getMyPlaylists(ctx) },
+  { method: "POST", path: "/playlists", handler: (ctx) => postPlaylist(ctx) },
+  { method: "ALL", path: "/playlists/:id", handler: (ctx, p) => playlist(ctx, p) },
+];
 
-  if (path === "/playlists" && request.method === "GET") {
-    const limit = parsePositiveInt(url.searchParams.get("limit"), 30, 50);
-    // 続きは「最後の行の updated_at と id」で指す (offset は後ろほど読みが増える)。
-    const before = url.searchParams.get("before");
-    const [beforeAt, beforeId] = before ? before.split("|") : [null, null];
-    const { results } = beforeAt && beforeId
-      ? await env.DB.prepare(
-          `SELECT ${COLUMNS} FROM community_playlists
-           WHERE status = 'active' AND (updated_at < ? OR (updated_at = ? AND id < ?))
-           ORDER BY updated_at DESC, id DESC LIMIT ?`
-        ).bind(beforeAt, beforeAt, beforeId, limit).all<Row>()
-      : await env.DB.prepare(
-          `SELECT ${COLUMNS} FROM community_playlists WHERE status = 'active'
-           ORDER BY updated_at DESC, id DESC LIMIT ?`
-        ).bind(limit).all<Row>();
-    const rows = results ?? [];
-    const last = rows[rows.length - 1];
-    return json(
-      {
-        playlists: rows.map((r) => present(r, { full: false })),
-        next: rows.length === limit && last ? `${last.updated_at}|${last.id}` : null,
-      },
-      200,
-      PUBLIC_CACHE
-    );
-  }
+async function getPlaylists(ctx: RouteContext): Promise<Response | null> {
+  const { env, url, json } = ctx;
+  const limit = parsePositiveInt(url.searchParams.get("limit"), 30, 50);
+  // 続きは「最後の行の updated_at と id」で指す (offset は後ろほど読みが増える)。
+  const before = url.searchParams.get("before");
+  const [beforeAt, beforeId] = before ? before.split("|") : [null, null];
+  const { results } = beforeAt && beforeId
+    ? await env.DB.prepare(
+        `SELECT ${COLUMNS} FROM community_playlists
+         WHERE status = 'active' AND (updated_at < ? OR (updated_at = ? AND id < ?))
+         ORDER BY updated_at DESC, id DESC LIMIT ?`
+      ).bind(beforeAt, beforeAt, beforeId, limit).all<Row>()
+    : await env.DB.prepare(
+        `SELECT ${COLUMNS} FROM community_playlists WHERE status = 'active'
+         ORDER BY updated_at DESC, id DESC LIMIT ?`
+      ).bind(limit).all<Row>();
+  const rows = results ?? [];
+  const last = rows[rows.length - 1];
+  return json(
+    {
+      playlists: rows.map((r) => present(r, { full: false })),
+      next: rows.length === limit && last ? `${last.updated_at}|${last.id}` : null,
+    },
+    200,
+    PUBLIC_CACHE
+  );
+}
 
-  if (path === "/me/playlists" && request.method === "GET") {
-    const user = await getAuthUser(request, env);
-    if (!user) return error("Unauthorized", 401);
-    const { results } = await env.DB.prepare(
-      `SELECT ${COLUMNS} FROM community_playlists WHERE created_by = ? AND status = 'active'
-       ORDER BY updated_at DESC LIMIT ?`
-    ).bind(user.uid, MAX_SONGS).all<Row>();
-    return json({ playlists: (results ?? []).map((r) => present(r, { full: true, viewer: user.uid })) });
-  }
+async function getMyPlaylists(ctx: RouteContext): Promise<Response | null> {
+  const { request, env, json, error } = ctx;
+  const user = await getAuthUser(request, env);
+  if (!user) return error("Unauthorized", 401);
+  const { results } = await env.DB.prepare(
+    `SELECT ${COLUMNS} FROM community_playlists WHERE created_by = ? AND status = 'active'
+     ORDER BY updated_at DESC LIMIT ?`
+  ).bind(user.uid, MAX_SONGS).all<Row>();
+  return json({ playlists: (results ?? []).map((r) => present(r, { full: true, viewer: user.uid })) });
+}
 
-  if (path === "/playlists" && request.method === "POST") {
-    const user = await getAuthUser(request, env);
-    if (!user) return error("Unauthorized", 401);
-    const [inactive, rl] = await Promise.all([
-      requireActiveUser(ctx, user),
-      checkRateLimit(env.DB, user.uid, "playlist"),
-    ]);
-    if (inactive) return inactive;
-    if (!rl.allowed) return rateLimitResponse(rl.used, rl.limit, rl.reset_at);
-    const body = await readJsonBody(ctx);
-    if (body instanceof Response) return body;
-    const checked = validatePlaylistBody(body);
-    if (!checked.ok) return error(checked.error);
-    await upsertUser(env, user.uid);
-    const id = crypto.randomUUID();
-    const { title, description, songIds } = checked.value;
-    const created = await env.DB.prepare(
-      `INSERT INTO community_playlists (id, created_by, title, description, song_ids_json, song_count)
-       VALUES (?, ?, ?, ?, ?, ?) RETURNING ${COLUMNS}`
-    ).bind(id, user.uid, title, description, JSON.stringify(songIds), songIds.length).first<Row>();
-    return json(present(created!, { full: true, viewer: user.uid }), 201);
-  }
+async function postPlaylist(ctx: RouteContext): Promise<Response | null> {
+  const { request, env, json, error, rateLimitResponse } = ctx;
+  const user = await getAuthUser(request, env);
+  if (!user) return error("Unauthorized", 401);
+  const [inactive, rl] = await Promise.all([
+    requireActiveUser(ctx, user),
+    checkRateLimit(env.DB, user.uid, "playlist"),
+  ]);
+  if (inactive) return inactive;
+  if (!rl.allowed) return rateLimitResponse(rl.used, rl.limit, rl.reset_at);
+  const body = await readJsonBody(ctx);
+  if (body instanceof Response) return body;
+  const checked = validatePlaylistBody(body);
+  if (!checked.ok) return error(checked.error);
+  await upsertUser(env, user.uid);
+  const id = crypto.randomUUID();
+  const { title, description, songIds } = checked.value;
+  const created = await env.DB.prepare(
+    `INSERT INTO community_playlists (id, created_by, title, description, song_ids_json, song_count)
+     VALUES (?, ?, ?, ?, ?, ?) RETURNING ${COLUMNS}`
+  ).bind(id, user.uid, title, description, JSON.stringify(songIds), songIds.length).first<Row>();
+  return json(present(created!, { full: true, viewer: user.uid }), 201);
+}
 
-  const match = path.match(/^\/playlists\/([^/]+)$/);
-  if (!match) return null;
-  const id = decodePathParam(ctx, match[1], "playlist_id");
+// method を見る前に id を確かめる (壊れた符号化はどの method でも 400)。GET / PUT / DELETE 以外は 404。
+async function playlist(ctx: RouteContext, p: RawParams): Promise<Response | null> {
+  const { request, env, json, error, rateLimitResponse } = ctx;
+  const id = decodePathParam(ctx, p.id, "playlist_id");
   if (id instanceof Response) return id;
 
   if (request.method === "GET") {
