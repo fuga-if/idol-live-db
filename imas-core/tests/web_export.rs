@@ -1498,12 +1498,13 @@ mod real {
     fn themes_css_covers_every_idol_brand_and_neutral() {
         let dir = exported();
         let css = std::fs::read_to_string(dir.path().join("themes.css")).unwrap();
-        // アイドル 394 + ブランド 9 + neutral = 404 テーマ × ライト/ダーク。
-        let expected = snap().idols.len() + snap().brands.len() + 1;
+        // アイドル + ブランド + neutral + ユニットでの色 (member:<unit>:<idol>) のテーマ × ライト/ダーク。
+        let unit_members: usize = snap().member_colors_by_unit.iter().map(Vec::len).sum();
+        let expected = snap().idols.len() + snap().brands.len() + 1 + unit_members;
         assert_eq!(
             css.matches("[data-theme=").count(),
             expected * 2,
-            "テーマ数がアイドル + ブランド + neutral と合わない"
+            "テーマ数がアイドル + ブランド + neutral + ユニットでの色と合わない"
         );
         assert!(css.contains("@media (prefers-color-scheme: dark)"));
         // 変数名は web 側の tokens.css と噛み合っている必要がある。
