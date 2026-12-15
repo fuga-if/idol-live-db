@@ -11,15 +11,15 @@ import type { RouteContext } from "./routes/context";
 import { registerGate, registerLegacy, registerRoutes, type Gate, type LegacyRoute, type Route } from "./routing";
 import { gateCommunityRead, handleAppAttest } from "./routes/app_attest";
 import { appLinksRoutes } from "./routes/app_links";
-import { handleSyncManifest } from "./routes/sync_manifest";
-import { handleMinimumVersion } from "./routes/minimum_version";
-import { handleDesk, handleDeskReads } from "./routes/desk";
-import { handleAuth } from "./routes/auth";
-import { handleUsers } from "./routes/users";
-import { handleHandles } from "./routes/handles";
-import { handleVoterAttributes } from "./routes/voter_attributes";
-import { handleEdits } from "./routes/edits";
-import { handleAdmin } from "./routes/admin";
+import { syncManifestRoutes } from "./routes/sync_manifest";
+import { minimumVersionRoutes } from "./routes/minimum_version";
+import { deskRoutes, deskReadsRoutes } from "./routes/desk";
+import { authRoutes } from "./routes/auth";
+import { usersRoutes } from "./routes/users";
+import { handlesRoutes } from "./routes/handles";
+import { voterAttributesRoutes } from "./routes/voter_attributes";
+import { editsRoutes } from "./routes/edits";
+import { adminRoutes } from "./routes/admin";
 import { handleSetlistPredictions } from "./routes/setlist_predictions";
 import { handlePolls } from "./routes/polls";
 import { handlePollComments } from "./routes/poll_comments";
@@ -46,7 +46,7 @@ import { handleCommunityPlaylists } from "./routes/community_playlists";
 import { handleSongDetail } from "./routes/song_detail";
 import { transferRoutes } from "./routes/transfer";
 import { handleDiscord } from "./routes/discord";
-import { handleContributionFeedback } from "./routes/contribution_feedback";
+import { contributionFeedbackRoutes } from "./routes/contribution_feedback";
 
 // ---------------------------------------------------------------------------
 // ルート
@@ -196,23 +196,23 @@ const ROUTES: readonly Entry[] = [
   rootRoutes,
   appLinksRoutes,
   // 同期の目録 (型ごとの最新 modifiedAt)。公開キャッシュ 60 秒。
-  handleSyncManifest,
+  syncManifestRoutes,
   // 古いアプリを締め出す下限 (wrangler.jsonc の vars)。公開キャッシュ 5 分。
-  handleMinimumVersion,
+  minimumVersionRoutes,
   // Pデスクの材料 (公式ニュース・アプリの更新・開催中のお題)。公開キャッシュ 5 分。
-  handleDesk,
+  deskRoutes,
   // Pデスクの既読 (ログイン中だけ端末をまたいで揃える)。
-  handleDeskReads,
-  handleAuth,
-  // 手応え (Good の新着・セトリの閲覧数) と公演の奥付。/users/me/credit は handleUsers より前。
-  handleContributionFeedback,
+  deskReadsRoutes,
+  authRoutes,
+  // 手応え (Good の新着・セトリの閲覧数) と公演の奥付。/users/me/credit は usersRoutes より前。
+  contributionFeedbackRoutes,
   // 書き手の @ID (/users/me/handle と /handles/:handle)。/users/me より前。
-  handleHandles,
+  handlesRoutes,
   // 投票に添える属性 (/users/me/voter-attributes)。/users/me より前。
-  handleVoterAttributes,
-  handleUsers,
-  handleEdits,
-  handleAdmin,
+  voterAttributesRoutes,
+  usersRoutes,
+  editsRoutes,
+  adminRoutes,
   handleSetlistPredictions,
   // お題のひとこと (公開コメント。返信・DM は無い)。一覧は公開キャッシュ。
   handlePollComments,

@@ -15,84 +15,88 @@ import { handlePostEditRequests } from "../edit_requests";
 import { handleGetFeed, handleGetMyEdits } from "../feed";
 import { commitIpRateLimit } from "../rate_limit";
 import { handlePostRevertBatch } from "../revert";
+import type { RawParams, Route } from "../routing";
 import type { RouteContext } from "./context";
 import { decodePathParam, requireIpQuota } from "./guards";
 
 /** 編集まわりのルート。どれでもなければ null。 */
-export async function handleEdits(ctx: RouteContext): Promise<Response | null> {
-  const { request, env, path } = ctx;
+export const editsRoutes: readonly Route[] = [
+  { method: "GET", path: "/edits", handler: (ctx) => getFeed(ctx) },
+  { method: "GET", path: "/me/edits", handler: (ctx) => getMyEdits(ctx) },
+  { method: "POST", path: "/edits/:batchId{[0-9]+}/good", handler: (ctx, p) => postGood(ctx, p) },
+  { method: "DELETE", path: "/edits/:batchId{[0-9]+}/good", handler: (ctx, p) => deleteGood(ctx, p) },
+  { method: "POST", path: "/edits/:batchId{[0-9]+}/revert", handler: (ctx, p) => postRevert(ctx, p) },
+  { method: "POST", path: "/edits", handler: (ctx) => postEdits(ctx) },
+  { method: "POST", path: "/edit-requests", handler: (ctx) => postEditRequests(ctx) },
+  { method: "GET", path: "/master/:recordType/:recordName/history", handler: (ctx, p) => getRecordHistory(ctx, p) },
+];
 
-  // ================================================================
-  // 編集フィード + Good API (即時オープン編集の貢献可視化)
-  //
-  // 旧 submission/votes (承認投票) システムは即時オープン編集 (POST /edits) への
-  // 移行と 0014 のテーブル DROP により完全撤去済み。Good は「承認」と切り離した
-  // 感謝/人気指標として編集 batch 単位に付ける。
-  // ================================================================
+// ================================================================
+// 編集フィード + Good API (即時オープン編集の貢献可視化)
+//
+// 旧 submission/votes (承認投票) システムは即時オープン編集 (POST /edits) への
+// 移行と 0014 のテーブル DROP により完全撤去済み。Good は「承認」と切り離した
+// 感謝/人気指標として編集 batch 単位に付ける。
+// ================================================================
+// ----------------------------------------------------------------
+// GET /edits — 最近の編集フィード (匿名可。auth あれば has_user_good 付与)
+// ----------------------------------------------------------------
+async function getFeed(ctx: RouteContext): Promise<Response | null> {
+  const { env } = ctx;
+  // 読み取りのみ。/search と同様 IP rate-limit (dryCheck → commit)。
+  const feedRl = await requireIpQuota(ctx, "feed");
+  if (feedRl instanceof Response) return feedRl;
+  const res = await handleGetFeed(ctx);
+  await commitIpRateLimit(env.DB, feedRl);
+  return res;
+}
 
-  // ----------------------------------------------------------------
-  // GET /edits — 最近の編集フィード (匿名可。auth あれば has_user_good 付与)
-  // ----------------------------------------------------------------
-  if (path === "/edits" && request.method === "GET") {
-    // 読み取りのみ。/search と同様 IP rate-limit (dryCheck → commit)。
-    const feedRl = await requireIpQuota(ctx, "feed");
-    if (feedRl instanceof Response) return feedRl;
-    const res = await handleGetFeed(ctx);
-    await commitIpRateLimit(env.DB, feedRl);
-    return res;
-  }
+// ----------------------------------------------------------------
+// GET /me/edits — 自分の編集 batch 一覧 (本人 revert 用, auth 必須)
+// ----------------------------------------------------------------
+async function getMyEdits(ctx: RouteContext): Promise<Response | null> {
+  return handleGetMyEdits(ctx);
+}
 
-  // ----------------------------------------------------------------
-  // GET /me/edits — 自分の編集 batch 一覧 (本人 revert 用, auth 必須)
-  // ----------------------------------------------------------------
-  if (path === "/me/edits" && request.method === "GET") {
-    return handleGetMyEdits(ctx);
-  }
+// ----------------------------------------------------------------
+// POST | DELETE /edits/:batchId/good — 編集への Good トグル (auth 必須)
+// ----------------------------------------------------------------
+async function postGood(ctx: RouteContext, p: RawParams): Promise<Response | null> {
+  return handlePostGood(ctx, p.batchId);
+}
 
-  // ----------------------------------------------------------------
-  // POST | DELETE /edits/:batchId/good — 編集への Good トグル (auth 必須)
-  // ----------------------------------------------------------------
-  const editGoodMatch = path.match(/^\/edits\/(\d+)\/good$/);
-  if (editGoodMatch && request.method === "POST") {
-    return handlePostGood(ctx, editGoodMatch[1]);
-  }
-  if (editGoodMatch && request.method === "DELETE") {
-    return handleDeleteGood(ctx, editGoodMatch[1]);
-  }
+async function deleteGood(ctx: RouteContext, p: RawParams): Promise<Response | null> {
+  return handleDeleteGood(ctx, p.batchId);
+}
 
-  // ----------------------------------------------------------------
-  // POST /edits/:batchId/revert — 本人 (自分の batch) または admin が 1 batch を revert
-  // ----------------------------------------------------------------
-  const editRevertMatch = path.match(/^\/edits\/(\d+)\/revert$/);
-  if (editRevertMatch && request.method === "POST") {
-    return handlePostRevertBatch(ctx, editRevertMatch[1]);
-  }
+// ----------------------------------------------------------------
+// POST /edits/:batchId/revert — 本人 (自分の batch) または admin が 1 batch を revert
+// ----------------------------------------------------------------
+async function postRevert(ctx: RouteContext, p: RawParams): Promise<Response | null> {
+  return handlePostRevertBatch(ctx, p.batchId);
+}
 
-  // ----------------------------------------------------------------
-  // POST /edits — マスタ create/update/delete (オープン編集, 1 リクエスト = 1 edit_batch)
-  // ----------------------------------------------------------------
-  if (path === "/edits" && request.method === "POST") {
-    return handlePostEdits(ctx);
-  }
+// ----------------------------------------------------------------
+// POST /edits — マスタ create/update/delete (オープン編集, 1 リクエスト = 1 edit_batch)
+// ----------------------------------------------------------------
+async function postEdits(ctx: RouteContext): Promise<Response | null> {
+  return handlePostEdits(ctx);
+}
 
-  // ----------------------------------------------------------------
-  // POST /edit-requests — マスタ修正リクエスト (GitHub issue 化, CloudKit に書かない)
-  // ----------------------------------------------------------------
-  if (path === "/edit-requests" && request.method === "POST") {
-    return handlePostEditRequests(ctx);
-  }
+// ----------------------------------------------------------------
+// POST /edit-requests — マスタ修正リクエスト (GitHub issue 化, CloudKit に書かない)
+// ----------------------------------------------------------------
+async function postEditRequests(ctx: RouteContext): Promise<Response | null> {
+  return handlePostEditRequests(ctx);
+}
 
-  // ----------------------------------------------------------------
-  // GET /master/:recordType/:recordName/history — レコードの編集履歴
-  // ----------------------------------------------------------------
-  const masterHistoryMatch = path.match(/^\/master\/([^/]+)\/([^/]+)\/history$/);
-  if (masterHistoryMatch && request.method === "GET") {
-    const recordType = decodePathParam(ctx, masterHistoryMatch[1], "record_type");
-    if (recordType instanceof Response) return recordType;
-    const recordName = decodePathParam(ctx, masterHistoryMatch[2], "record_name");
-    if (recordName instanceof Response) return recordName;
-    return handleGetRecordHistory(ctx, recordType, recordName);
-  }
-
-  return null;
+// ----------------------------------------------------------------
+// GET /master/:recordType/:recordName/history — レコードの編集履歴
+// ----------------------------------------------------------------
+async function getRecordHistory(ctx: RouteContext, p: RawParams): Promise<Response | null> {
+  const recordType = decodePathParam(ctx, p.recordType, "record_type");
+  if (recordType instanceof Response) return recordType;
+  const recordName = decodePathParam(ctx, p.recordName, "record_name");
+  if (recordName instanceof Response) return recordName;
+  return handleGetRecordHistory(ctx, recordType, recordName);
 }

@@ -25,7 +25,10 @@ export type RouteHandler = (ctx: RouteContext, params: RawParams) => Promise<Res
 export interface Route {
   /** "ALL" は method を見ない (GET / の一覧だけ)。 */
   method: Method | readonly Method[] | "ALL";
-  /** Hono のパス。パラメータは `:name` か `:name{正規表現}` (正規表現に / は入れない)。 */
+  /**
+   * Hono のパス。パラメータは `:name` か `:name{正規表現}`。正規表現は 1 セグメントに収める
+   * (`.` ではなく `[^/]` を使う。Hono の正規表現のパラメータは / にも一致させられるため)。
+   */
   path: string;
   handler: RouteHandler;
 }
@@ -33,19 +36,30 @@ export interface Route {
 /** 通すなら null、止めるなら応答を返す関所 (アプリ証明のゲート)。 */
 export type Gate = (ctx: RouteContext) => Promise<Response | null>;
 
+/** パターンから `{正規表現}` を取り除く (中の `[^/]` や `{1,40}` で区切りを誤らないように)。 */
+function stripParamRegex(pattern: string): string {
+  let out = "";
+  let depth = 0;
+  for (const ch of pattern) {
+    if (ch === "{") depth++;
+    else if (ch === "}") depth--;
+    else if (depth === 0) out += ch;
+  }
+  return out;
+}
+
 /**
  * パスのパターンと実際のパスをセグメントごとに突き合わせて、生のパラメータを取り出す。
- * パターンのパラメータは 1 セグメントに収まる (正規表現に / を入れない) ので、位置で対応する。
+ * パラメータは 1 セグメントに収まる (正規表現は / に一致させない) ので、位置で対応する。
  */
 export function rawParams(pattern: string, path: string): RawParams {
-  const names = pattern.split("/");
+  const names = stripParamRegex(pattern).split("/");
   const values = path.split("/");
   const params: RawParams = {};
   for (let i = 0; i < names.length; i++) {
     const seg = names[i];
     if (!seg.startsWith(":")) continue;
-    const brace = seg.indexOf("{");
-    params[brace === -1 ? seg.slice(1) : seg.slice(1, brace)] = values[i];
+    params[seg.slice(1)] = values[i];
   }
   return params;
 }

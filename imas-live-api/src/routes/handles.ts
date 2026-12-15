@@ -9,6 +9,7 @@
 import { getAuthUser } from "../auth";
 import { checkRateLimit } from "../rate_limit";
 import { upsertUser } from "../users";
+import type { Route } from "../routing";
 import type { RouteContext } from "./context";
 import { readJsonBody, requireActiveUser } from "./guards";
 
@@ -66,19 +67,23 @@ function changeableAt(changedAt: string | null): string | null {
   return t > Date.now() ? new Date(t).toISOString() : null;
 }
 
-/** /users/me/handle・/handles/:handle。どれでもなければ null。 */
-export async function handleHandles(ctx: RouteContext): Promise<Response | null> {
-  const { request, env, path, json, error } = ctx;
+/** /users/me/handle・/handles/:handle。 */
+export const handlesRoutes: readonly Route[] = [
+  { method: "GET", path: "/handles/:handle{[^/]{1,40}}", handler: (ctx, p) => checkHandle(ctx, p.handle) },
+  // method を見る前にログインを確かめる (どの method でも未ログインは 401)。GET / PUT 以外は 404。
+  { method: "ALL", path: "/users/me/handle", handler: (ctx) => myHandle(ctx) },
+];
 
-  const check = path.match(/^\/handles\/([^/]{1,40})$/);
-  if (check && request.method === "GET") {
-    const user = await getAuthUser(request, env);
-    const handle = normalizeHandle(decodeURIComponent(check[1]));
-    const problem = await availability(ctx, handle, user?.uid ?? null);
-    return json({ handle, available: problem === null, ...(problem ? { reason: problem } : {}) }, 200, { "Cache-Control": "no-store" });
-  }
+async function checkHandle(ctx: RouteContext, rawHandle: string): Promise<Response> {
+  const { request, env, json } = ctx;
+  const user = await getAuthUser(request, env);
+  const handle = normalizeHandle(decodeURIComponent(rawHandle));
+  const problem = await availability(ctx, handle, user?.uid ?? null);
+  return json({ handle, available: problem === null, ...(problem ? { reason: problem } : {}) }, 200, { "Cache-Control": "no-store" });
+}
 
-  if (path !== "/users/me/handle") return null;
+async function myHandle(ctx: RouteContext): Promise<Response | null> {
+  const { request, env, json, error } = ctx;
   const user = await getAuthUser(request, env);
   if (!user) return error("Unauthorized", 401);
 
