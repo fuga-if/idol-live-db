@@ -376,7 +376,7 @@ struct KaraokeModeView: View {
     private var turnColor: String? {
         guard let turn, Int(turn.index) < lyrics.lines.count else { return nil }
         let singers = lyrics.lines[Int(turn.index)].allSingers
-        return cast.artists.first { mine.contains($0.id) && singers.contains($0.id) }?.color
+        return cast.artists.first { mine.contains($0.id) && singers.contains($0.id) }.flatMap { cast.colors([$0.id]).first }
     }
 
     // MARK: - 下の操作

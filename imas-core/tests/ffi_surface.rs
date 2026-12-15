@@ -951,6 +951,7 @@ declare_and_call_checksums! {
     uniffi_imas_core_checksum_method_snapshotstore_song_performer_idol_ids_map,
     uniffi_imas_core_checksum_method_snapshotstore_song_play_count_ranking,
     uniffi_imas_core_checksum_method_snapshotstore_song_records_by_ids,
+    uniffi_imas_core_checksum_method_snapshotstore_song_singer_colors,
     uniffi_imas_core_checksum_method_snapshotstore_songs_by_cd_series,
     uniffi_imas_core_checksum_method_snapshotstore_songs_by_creator,
     uniffi_imas_core_checksum_method_snapshotstore_songs_by_ids_ordered,

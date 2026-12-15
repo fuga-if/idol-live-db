@@ -12,5 +12,9 @@ data class UnitMember(
     val unitId: String,
 
     @ColumnInfo(name = "idol_id")
-    val idolId: String
+    val idolId: String,
+
+    /** そのユニットで歌うときの色 (`#RRGGBB`)。null ならイメージカラー。iOS `UnitMember.color`。 */
+    @ColumnInfo(name = "color")
+    val color: String? = null
 )

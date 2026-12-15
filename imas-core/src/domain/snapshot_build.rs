@@ -72,6 +72,11 @@ pub struct RawTables {
     pub show_cast_performers: Vec<(String, String, String)>,
     /// (unit_id, idol_id)
     pub unit_members: Vec<(String, String)>,
+    /// (unit_id, idol_id, color)。そのユニットで歌うときだけのアイドルの色
+    /// (シャニマスの PJ: REFRAC7IONS のように、ユニットごとに色が変わる)。
+    /// `unit_members.color` の入った行だけ。後から足したので古い tables.json に無くても読める。
+    #[serde(default)]
+    pub unit_member_colors: Vec<(String, String, String)>,
     /// (idol_id, brand_id, is_primary)
     pub idol_brands: Vec<(String, String, Option<i64>)>,
 }
@@ -106,6 +111,7 @@ pub fn build(raw: RawTables) -> Snapshot {
         show_cast,
         show_cast_performers,
         unit_members,
+        unit_member_colors,
         idol_brands,
     } = raw;
 
@@ -326,6 +332,19 @@ pub fn build(raw: RawTables) -> Snapshot {
     }
     for list in &mut members_by_unit {
         list.sort_by_key(|&i| idol_sort_key(&idols, i));
+    }
+    // そのユニットでのアイドルの色。所属していない組の色は読まない (所属表が正)。
+    let mut member_colors_by_unit: Vec<Vec<(u32, String)>> = vec![Vec::new(); units.len()];
+    for (unit_id, idol_id, color) in unit_member_colors {
+        let (Some(&ui), Some(&ii)) = (unit_index_by_id.get(&unit_id), idol_index_by_id.get(&idol_id)) else {
+            continue;
+        };
+        if members_by_unit[ui as usize].contains(&ii) {
+            member_colors_by_unit[ui as usize].push((ii, color));
+        }
+    }
+    for list in &mut member_colors_by_unit {
+        list.sort();
     }
     for list in &mut units_by_idol {
         // unit.name 昇順 (バイト列比較 = SQLite BINARY 照合と同じ)。
@@ -679,6 +698,7 @@ pub fn build(raw: RawTables) -> Snapshot {
         cast_shows_by_idol,
         cast_performers_by_show,
         members_by_unit,
+        member_colors_by_unit,
         units_by_idol,
         songs_by_unit,
         variants_by_song,
@@ -735,7 +755,7 @@ mod playback_tests {
     use crate::domain::screen_composition::SetlistDisplayMode;
     use crate::domain::setlist_row_meta::setlist_row_meta;
     use crate::domain::setlist_sections::numbered_setlist;
-    use crate::domain::snapshot::{Event, SetlistItem, Show, Song, SETLIST_KIND_PLAYBACK};
+    use crate::domain::snapshot::{Event, Idol, SetlistItem, Show, Song, Unit, SETLIST_KIND_PLAYBACK};
 
     fn show(id: &str, date: &str) -> Show {
         Show {
@@ -772,7 +792,11 @@ mod playback_tests {
 
     /// 曲 Tulip (名義 LiPPS) を、1 公演目で歌い、2 公演目は DJ がかけたあとに歌った。
     fn snap() -> Snapshot {
-        build(RawTables {
+        build(snap_raw())
+    }
+
+    fn snap_raw() -> RawTables {
+        RawTables {
             songs: vec![Song {
                 id: "tulip".into(),
                 title: "Tulip".into(),
@@ -822,8 +846,9 @@ mod playback_tests {
             show_cast: vec![],
             show_cast_performers: vec![],
             unit_members: vec![],
+            unit_member_colors: vec![],
             idol_brands: vec![],
-        })
+        }
     }
 
     fn idx(s: &Snapshot, id: &str) -> u32 {
@@ -889,5 +914,47 @@ mod playback_tests {
         use crate::domain::snapshot::is_sung_kind;
         assert!(is_sung_kind(None) && is_sung_kind(Some("")) && is_sung_kind(Some("  ")));
         assert!(!is_sung_kind(Some(SETLIST_KIND_PLAYBACK)));
+    }
+
+    /// 冬優子はストレイライトでは緑、I'm a Cutie Finder では水色 (PJ: REFRAC7IONS)。
+    #[test]
+    fn ユニットでの色はそのユニットの曲だけに使う() {
+        let unit = |id: &str| Unit {
+            id: id.into(),
+            brand_id: "sc".into(),
+            name: id.into(),
+            is_permanent: true,
+            name_alt: None,
+            name_kana: None,
+        };
+        let song = |id: &str, unit: Option<&str>| Song { id: id.into(), title: id.into(), unit_id: unit.map(Into::into), ..Song::default() };
+        let idol = |id: &str, color: Option<&str>| Idol { id: id.into(), name: id.into(), color: color.map(Into::into), ..Idol::default() };
+        let raw = RawTables {
+            songs: vec![song("cutie", Some("cutie")), song("stray", Some("stray")), song("solo", None)],
+            idols: vec![idol("fuyuko", Some("#5AFF19")), idol("chiyoko", Some("#F93B90")), idol("nocolor", None)],
+            units: vec![unit("cutie"), unit("stray")],
+            unit_members: vec![
+                ("cutie".into(), "fuyuko".into()),
+                ("cutie".into(), "chiyoko".into()),
+                ("cutie".into(), "nocolor".into()),
+                ("stray".into(), "fuyuko".into()),
+            ],
+            unit_member_colors: vec![
+                ("cutie".into(), "fuyuko".into(), "#7DF9FF".into()),
+                ("cutie".into(), "nocolor".into(), "#CEC5F0".into()),
+                // 所属していない組の色は読まない。
+                ("stray".into(), "chiyoko".into(), "#000000".into()),
+            ],
+            ..snap_raw()
+        };
+        let s = build(raw);
+        let (si, ii) = (|id: &str| s.song_index_by_id[id], |id: &str| s.idol_index_by_id[id]);
+        assert_eq!(s.idol_color_in_song(si("cutie"), ii("fuyuko")), Some("#7DF9FF"));
+        assert_eq!(s.idol_color_in_song(si("stray"), ii("fuyuko")), Some("#5AFF19"), "別ユニットの曲に色が漏れている");
+        assert_eq!(s.idol_color_in_song(si("solo"), ii("fuyuko")), Some("#5AFF19"));
+        assert_eq!(s.idol_color_in_song(si("cutie"), ii("chiyoko")), Some("#F93B90"), "色の無いメンバーはイメージカラー");
+        assert_eq!(s.idol_color_in_song(si("stray"), ii("chiyoko")), Some("#F93B90"));
+        assert_eq!(s.idol_color_in_song(si("cutie"), ii("nocolor")), Some("#CEC5F0"));
+        assert_eq!(s.idol_color_in_song(si("solo"), ii("nocolor")), None);
     }
 }

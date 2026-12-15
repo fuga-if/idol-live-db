@@ -455,7 +455,7 @@ object SyncMappers {
         }
 
     fun unitMembers(rows: List<CkRow>): List<UnitMember> =
-        rows.filterIsInstance<CkRow.UnitMember>().map { (row) -> UnitMember(row.unitId, row.idolId) }
+        rows.filterIsInstance<CkRow.UnitMember>().map { (row) -> UnitMember(row.unitId, row.idolId, row.color) }
 
     fun songArtists(rows: List<CkRow>): List<SongArtist> =
         rows.filterIsInstance<CkRow.SongArtist>().map { (row) ->

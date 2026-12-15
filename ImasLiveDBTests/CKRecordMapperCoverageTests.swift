@@ -171,7 +171,7 @@ final class CKRecordMapperCoverageTests: XCTestCase {
                 nameAlt: v("nameAlt"), nameKana: v("nameKana"))),
             .idolBrand(row: CkIdolBrandRow(idolId: v("idolId"), brandId: v("brandId"), isPrimary: flag)),
             .songArtist(row: CkSongArtistRow(songId: v("songId"), idolId: v("idolId"), role: v("role"))),
-            .unitMember(row: CkUnitMemberRow(unitId: v("unitId"), idolId: v("idolId"))),
+            .unitMember(row: CkUnitMemberRow(unitId: v("unitId"), idolId: v("idolId"), color: v("color"))),
             // castRole はコアが member / lead / guest に正規化済みの値だけが来る。
             .showCast(row: CkShowCastRow(showId: v("showId"), idolId: v("idolId"), castRole: flag ? "lead" : "guest")),
             .setlistItem(row: CkSetlistItemRow(
