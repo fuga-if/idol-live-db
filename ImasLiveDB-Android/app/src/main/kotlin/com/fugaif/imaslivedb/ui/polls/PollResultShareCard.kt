@@ -28,11 +28,15 @@ import uniffi.imas_core.PollShareSet
 import uniffi.imas_core.PollShareImage
 import uniffi.imas_core.PollDigestBrand
 import uniffi.imas_core.PollShareSetInput
+import uniffi.imas_core.PollShareCommentPick
+import uniffi.imas_core.PollCardComment
 import uniffi.imas_core.pollShareButtonLabel
 import uniffi.imas_core.pollShareNote
 import uniffi.imas_core.pollShareSet
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -119,6 +123,8 @@ fun PollShareSheet(
     candidates: Map<String, PollCandidate>,
     brands: List<Brand>,
     shareText: String,
+    /** 全体の画像に載せられるコメント (♥ の多い上位 1 件) を引く。null ならコメントの行を出さない。 */
+    loadComment: (suspend () -> PollShareCommentPick?)? = null,
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
@@ -127,6 +133,9 @@ fun PollShareSheet(
     var items by remember { mutableStateOf<Map<String, PollResultShareItem>>(emptyMap()) }
     var selected by remember { mutableStateOf<Set<String>>(emptySet()) }
     var isBusy by remember { mutableStateOf(false) }
+    var cardInput by remember { mutableStateOf<PollShareSetInput?>(null) }
+    var commentPick by remember { mutableStateOf<PollShareCommentPick?>(null) }
+    var includesComment by remember { mutableStateOf(false) }
     // 全部を常に組んでおく (シートの外にはみ出した画像も撮れるように)。
     val captures = remember { HashMap<String, ShareCardCapture>() }
 
@@ -144,25 +153,30 @@ fun PollShareSheet(
             totalVotes = detail.totalVotes.coerceAtLeast(0).toUInt(),
             entries = detail.entries.map { PollCardEntryInput(it.entityId, it.voteCount.coerceAtLeast(0).toUInt()) }
         )
-        val built = pollShareSet(
-            PollShareSetInput(
-                card = card,
-                entryBrands = detail.entries.mapNotNull { e ->
-                    candidates[e.entityId]?.brandId?.let { PollEntryBrand(e.entityId, it) }
-                },
-                brandOrder = brands.sortedBy { it.sortOrder }.map { it.id },
-                brandNames = brands.map { BrandShortName(it.id, it.shortName) }
-            )
+        val pick = loadComment?.invoke()
+        val input = PollShareSetInput(
+            card = card,
+            entryBrands = detail.entries.mapNotNull { e ->
+                candidates[e.entityId]?.brandId?.let { PollEntryBrand(e.entityId, it) }
+            },
+            brandOrder = brands.sortedBy { it.sortOrder }.map { it.id },
+            brandNames = brands.map { BrandShortName(it.id, it.shortName) },
+            comment = null
         )
+        // 名前を引く候補は、コメントを載せないとき (行の多い方) で集める。
+        val built = pollShareSet(input)
         val rows = built.images.flatMap { it.card.podium + it.card.rest + it.digest.orEmpty().flatMap { b -> b.rows } }
         items = resolvePollShareItems(
             context = context,
-            ids = rows.map { it.entityId }.distinct(),
+            ids = (rows.map { it.entityId } + listOfNotNull(pick?.comment?.entityId)).distinct(),
             imageIds = built.images.flatMap { it.card.podium }.map { it.entityId }.toSet(),
             candidates = candidates
         )
         selected = built.images.filter { it.selectedByDefault }.map { it.key }.toSet()
-        set = built
+        commentPick = pick
+        includesComment = pick?.selectedByDefault ?: false
+        cardInput = input
+        set = if (includesComment) pollShareSet(input.copy(comment = pick?.comment)) else built
     }
 
     ShareCardSheet(title = "シェア", onDismiss = onDismiss) {
@@ -187,6 +201,13 @@ fun PollShareSheet(
                         }
                     }
                     if (pair.size == 1) Box(Modifier.weight(1f))
+                }
+            }
+            commentPick?.let { pick ->
+                PollShareCommentToggle(pick = pick, isOn = includesComment) {
+                    includesComment = !includesComment
+                    // コメントの付け外しで全体の画像を組み直す (候補の名前・画像は読み直さない)。
+                    cardInput?.let { set = pollShareSet(it.copy(comment = if (includesComment) pick.comment else null)) }
                 }
             }
             pollShareNote(selected.size.toUInt())?.let { note ->
@@ -218,6 +239,27 @@ fun PollShareSheet(
             enabled = ready != null && !isBusy,
             isLoading = isBusy
         )
+    }
+}
+
+/** シェアのシートの「上位のコメントを載せる」。押すと全体の画像にコメントが付け外しされる。iOS と同じ。 */
+@Composable
+private fun PollShareCommentToggle(pick: PollShareCommentPick, isOn: Boolean, onToggle: () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clickable(onClickLabel = pick.label, onClick = onToggle)
+            .semantics { selected = isOn },
+        horizontalArrangement = Arrangement.spacedBy(DS.sp2)
+    ) {
+        ImasSelectionMark(isSelected = isOn, color = DS.ink, size = 20.dp)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(DS.sp1)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DS.sp2)) {
+                Text(pick.label, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = if (isOn) DS.ink else DS.ink2)
+                if (pick.caption.isNotEmpty()) Text(pick.caption, fontSize = 12.sp, color = DS.ink2)
+            }
+            Text(pick.comment.body, fontSize = 13.sp, color = DS.ink2, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        }
     }
 }
 
@@ -397,36 +439,82 @@ private fun PollResultShareCard(card: PollResultCard, items: Map<String, PollRes
     ) {
         val order = listOf(1, 0, 2).filter { it < card.podium.size }
         Row(
-            modifier = Modifier.fillMaxWidth().padding(top = 18.dp),
+            modifier = Modifier.fillMaxWidth().padding(top = if (card.comment == null) 18.dp else 12.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.Bottom
         ) {
-            order.forEach { i -> PodiumSlot(card.podium[i], items[card.podium[i].entityId], isFirst = i == 0, accent = palette.accent) }
+            order.forEach { i -> PodiumSlot(card.podium[i], items[card.podium[i].entityId], isFirst = i == 0, accent = palette.accent, compact = card.comment != null) }
         }
         if (card.rest.isNotEmpty()) {
             Box(Modifier.fillMaxWidth().padding(top = 16.dp).height(1.dp).background(Color.White.copy(alpha = 0.12f)))
-            // 縦に読めるよう左列に前半 4 件、右列に残り。
+            // 縦に読めるよう左列に前半 (7 件なら 4 件)、右列に残り。
+            val half = (card.rest.size + 1) / 2
             Row(modifier = Modifier.padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                RestColumn(card.rest.take(4), items, Modifier.weight(1f))
-                RestColumn(card.rest.drop(4), items, Modifier.weight(1f))
+                RestColumn(card.rest.take(half), items, Modifier.weight(1f))
+                RestColumn(card.rest.drop(half), items, Modifier.weight(1f))
+            }
+        }
+        card.comment?.let { comment ->
+            // コメントは表彰台と 4 位以降・足を置いた余りの高さに収める (長い題や行の多い結果でも足を押し出さない)。
+            // Column は重みの無い子を先に測るので、重みを付けて足より後に測らせる。足の上の Spacer (重み 1) に
+            // 余りを取られないよう重みを大きくし、足との間は下の余白で空ける。iOS の layoutPriority(-1) と同じ。
+            Box(Modifier.weight(1000f).padding(top = if (card.rest.isEmpty()) 22.dp else 16.dp, bottom = 22.dp)) {
+                CommentBlock(comment, items)
+            }
+        }
+    }
+}
+
+/** 下に刷るコメント。左に投票先の色の棒、本文、書いた人と投票先。iOS と同じ組み。本文は与えられた高さで切る。 */
+@Composable
+private fun CommentBlock(comment: PollCardComment, items: Map<String, PollResultShareItem>) {
+    val voted = comment.entityId?.let { items[it] }
+    val bar = if (voted != null) rememberShareCardPalette(seed = voted.seed).accent else Color.White.copy(alpha = 0.35f)
+    Column(
+        Modifier
+            .fillMaxWidth()
+            // 棒は中身の高さに合わせる (fillMaxHeight の棒だと与えられた高さを全部取りに行く)。
+            .drawBehind { drawRect(bar, size = Size(4.dp.toPx(), size.height)) }
+            .padding(start = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        // 書いた人の行を先に測らせ、本文は残りの高さで省略する。
+        Text(
+            comment.body, fontSize = 16.sp, lineHeight = 22.sp, fontWeight = FontWeight.Bold,
+            color = Color.White, maxLines = 4, overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = false)
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(
+                comment.authorName, fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
+                color = Color.White.copy(alpha = 0.7f), maxLines = 1, overflow = TextOverflow.Ellipsis
+            )
+            if (voted != null) {
+                Text(
+                    "・ ${voted.name}に投票", fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
+                    color = Color.White.copy(alpha = 0.5f), maxLines = 1, overflow = TextOverflow.Ellipsis
+                )
             }
         }
     }
 }
 
 @Composable
-private fun PodiumSlot(row: PollCardRow, item: PollResultShareItem?, isFirst: Boolean, accent: Color) {
-    val side = if (isFirst) 148.dp else 112.dp
+private fun PodiumSlot(row: PollCardRow, item: PollResultShareItem?, isFirst: Boolean, accent: Color, compact: Boolean = false) {
+    // コメントを載せるときは表彰台の画像を小さくして、コメントの行を空ける。iOS と同じ。
+    val side = if (isFirst) (if (compact) 108.dp else 148.dp) else (if (compact) 84.dp else 112.dp)
+    // 名前の幅は小さくしない (縦に増えないし、曲名が余計に折れる)。
+    val nameWidth = (if (isFirst) 148.dp else 112.dp) + 12.dp
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
-            "${row.rank}", fontSize = if (isFirst) 44.sp else 32.sp, fontWeight = FontWeight.Black,
+            "${row.rank}", fontSize = if (isFirst) (if (compact) 36.sp else 44.sp) else (if (compact) 28.sp else 32.sp), fontWeight = FontWeight.Black,
             color = if (row.rank == 1u) accent else Color.White.copy(alpha = 0.75f)
         )
         PollShareVisual(item, side)
         Text(
             item?.name.orEmpty(), fontSize = if (isFirst) 15.sp else 12.sp, fontWeight = FontWeight.Bold, color = Color.White,
             textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.width(side + 12.dp).height(if (isFirst) 40.dp else 32.dp)
+            modifier = Modifier.width(nameWidth).height(if (isFirst) 40.dp else 32.dp)
         )
         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
             Text("${row.voteCount}", fontSize = if (isFirst) 26.sp else 20.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
