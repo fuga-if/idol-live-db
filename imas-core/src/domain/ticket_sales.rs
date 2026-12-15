@@ -1486,6 +1486,7 @@ mod tests {
             show_cast: vec![],
             show_cast_performers: vec![],
             unit_members: vec![],
+            unit_member_colors: vec![],
             idol_brands: vec![],
         })
     }

@@ -60,6 +60,7 @@ final class LyricsSession {
               let lyrics = try? await LyricsAPI.shared.lyrics(songId: songId)
         else { return }
         let artists = (try? await container.songReading.songArtists(songId: songId, role: "original")) ?? []
+        let singerColors = (try? await container.songReading.songSingerColors(songId: songId)) ?? [:]
         // 曲詳細と同じ差し色: 原唱者が 1 人ならその人の色、他はブランドの色。
         let seed = artists.count == 1 ? artists.first?.color : BrandColors.hex(for: song.brandId)
         // 曲詳細と同じ歌唱者行 (全体曲は名義に畳む)。
@@ -68,7 +69,7 @@ final class LyricsSession {
         let artwork = await MusicKitService.shared.fetchSongInfo(appleMusicId: song.appleMusicId)?.artworkURL
             ?? song.artworkUrl.flatMap(URL.init(string:))
         register(.init(song: song, seed: seed, artistLine: artistLine, artworkURL: artwork,
-                       lyrics: lyrics, cast: lyricPartsApplicable(originalArtistCount: UInt32(artists.count)) ? LyricPartCast(artists: artists) : .empty))
+                       lyrics: lyrics, cast: lyricPartsApplicable(originalArtistCount: UInt32(artists.count)) ? LyricPartCast(artists: artists, colors: singerColors) : .empty))
     }
 
     @ObservationIgnored private var loadingSongId: String?
