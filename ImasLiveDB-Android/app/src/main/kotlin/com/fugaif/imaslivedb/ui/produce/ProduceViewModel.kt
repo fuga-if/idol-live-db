@@ -107,6 +107,14 @@ class ProduceViewModel(app: Application) : AndroidViewModel(app) {
     fun refresh() {
         // お題は通信の待ちが長いので、ローカルの読み込みより先に走らせる (待たせない)。
         viewModelScope.launch { loadFeaturedPoll() }
+        refreshRecords()
+    }
+
+    /**
+     * 記録の数 (参加ライブ・お気に入り・収支…) だけ読み直す。お題は読まない。
+     * 「記録」の画面と横メニューが、出るたびに呼ぶ (呼ばないと初期値の 0 のまま)。
+     */
+    fun refreshRecords() {
         viewModelScope.launch {
             // ローカル (Room / SharedPreferences) 由来はまとめて 1 回で反映する。
             // 「参加ライブ」はイベント参加 ∪ 公演参加→所属イベント を重複なしで取った一覧で、
