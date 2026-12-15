@@ -127,18 +127,27 @@ struct LyricsPlayerView: View {
                     pip.toggle()
                 }
             }
-            if hasTiming {
-                ImasIconButton(systemImage: "music.mic", label: "カラオケモード", size: .small, style: .glass) {
-                    AppAnalytics.tap("karaoke.open_from_player")
-                    showsKaraoke = true
+            // めったに使わない操作は「…」にまとめる (頭に記号が 6 つ並んでいた。2026-12-15 オーナー「ボタン多くね」)。
+            ImasIconMenu(systemImage: "ellipsis", label: "その他", size: .small, style: .glass) {
+                if hasTiming {
+                    Button {
+                        AppAnalytics.tap("karaoke.open_from_player")
+                        showsKaraoke = true
+                    } label: {
+                        Label("カラオケモード", systemImage: "music.mic")
+                    }
                 }
-            }
-            ImasIconButton(systemImage: "text.badge.plus", label: "プレイリストに追加", size: .small, style: .glass) {
-                AppAnalytics.tap("lyrics_player.add_to_playlist")
-                showsAddToPlaylist = true
-            }
-            ImasIconButton(systemImage: "metronome", label: "タイミング・パートを編集", size: .small, style: .glass) {
-                onEditTimings()
+                Button {
+                    AppAnalytics.tap("lyrics_player.add_to_playlist")
+                    showsAddToPlaylist = true
+                } label: {
+                    Label("プレイリストに追加", systemImage: "text.badge.plus")
+                }
+                Button {
+                    onEditTimings()
+                } label: {
+                    Label("タイミング・パートを編集", systemImage: "metronome")
+                }
             }
             ImasIconButton(systemImage: "chevron.down", label: "閉じる", size: .small, style: .glass) { dismiss() }
         }

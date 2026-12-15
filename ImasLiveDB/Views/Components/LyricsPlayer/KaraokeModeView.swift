@@ -149,6 +149,8 @@ struct KaraokeModeView: View {
         HStack(spacing: DS.sp3) {
             ImasArtwork(title: song.title, seed: seed, size: 44, imageURL: artworkURL)
             VStack(alignment: .leading, spacing: DS.sp1) {
+                // 開いただけでは歌詞プレイヤーと見分けが付かない (2026-12-15 オーナー「カラオケのやつだって気づかない」)。
+                Label("カラオケ", systemImage: "music.mic").imasText(.eyebrow, color: DS.ink2)
                 Text(song.title).imasText(.rowTitle).lineLimit(1)
                 if let subtitle = headerSubtitle {
                     Text(subtitle).imasText(.rowSubtitle).lineLimit(1)

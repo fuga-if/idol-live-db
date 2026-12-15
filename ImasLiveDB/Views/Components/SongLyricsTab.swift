@@ -72,7 +72,6 @@ struct SongLyricsTab: View {
     /// 歌詞プレイヤーを開いている。
     @State private var showsPlayer = false
     /// カラオケモードを開いている。
-    @State private var showsKaraoke = false
     /// 開いたプレイヤーが、いま鳴っている曲に付いていく方か (プレイリストの途中で開いたとき)。
     @State private var playerFollowsQueue = false
     /// 行の区切りを編集している (くっつける / 切り離す)。
@@ -186,13 +185,6 @@ struct SongLyricsTab: View {
                                      Task { await beginRecording(lyrics) }
                                  },
                                  cast: partCast)
-            }
-        }
-        .fullScreenCover(isPresented: $showsKaraoke) {
-            if let lyrics = vm.lyrics {
-                KaraokeModeView(song: song, seed: seed, artistLine: vm.artistLine(for: song),
-                                artworkURL: vm.artworkInfo?.artworkURL ?? song.artworkUrl.flatMap(URL.init(string:)),
-                                lyrics: lyrics, cast: partCast)
             }
         }
         .sensoryFeedback(.impact(weight: .light), trigger: likeToken)
@@ -491,7 +483,7 @@ struct SongLyricsTab: View {
                     }
                     saveButton(editor)
                 } else {
-                    // 見る・聴く (プレイヤー・カラオケ) は記号のまま並べ、直す系は鉛筆 1 つのメニューにまとめる。
+                    // 聴く (プレイヤー) は記号のまま置き、直す系は鉛筆 1 つのメニューにまとめる。
                     // 直す系が 3 つ横に並ぶと「どれで歌詞を直すのか」が分からない (2026-12-15 オーナー指摘)。
                     ImasIconButton(systemImage: "music.note.list", label: "歌詞プレイヤー",
                                    size: .small) {
@@ -500,13 +492,7 @@ struct SongLyricsTab: View {
                             && MusicKitService.shared.nowPlayingSongId == song.id
                         showsPlayer = true
                     }
-                    // カラオケモードは行の時刻がある曲だけ (時刻が無いと合わせる先が無い)。
-                    if lyricHasTiming(starts: lyrics.lines.map { $0.startMs.map(Int64.init) }) {
-                        ImasIconButton(systemImage: "music.mic", label: "カラオケモード", size: .small) {
-                            AppAnalytics.tap("karaoke.open_from_tab")
-                            showsKaraoke = true
-                        }
-                    }
+                    // カラオケモードは歌詞プレイヤーの「…」から (使う人が限られるので歌詞タブには並べない)。
                     editMenu(lyrics)
                 }
             }

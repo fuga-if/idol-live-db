@@ -293,9 +293,36 @@ struct ImasIconMenu<Items: View>: View {
     let systemImage: String
     let label: String
     var size: ImasIconButton.Size = .regular
+    /// `.tinted` (既定・紙面の中) か `.glass` (歌詞プレイヤーなど浮いている枠の上)。ほかは `.tinted` と同じ。
+    var style: ImasIconButton.Style = .tinted
     @ViewBuilder let items: () -> Items
 
     var body: some View {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *), style == .glass {
+            Menu {
+                items()
+            } label: {
+                Image(systemName: systemImage)
+                    .font(size.iconFont)
+                    .frame(width: size.diameter - 12, height: size.diameter - 12)
+            }
+            .menuStyle(.button)
+            .buttonStyle(.glass)
+            .buttonBorderShape(.circle)
+            .tint(DS.ink)
+            .menuOrder(.fixed)
+            .frame(minWidth: DS.Size.touch, minHeight: DS.Size.touch)
+            .accessibilityLabel(label)
+        } else {
+            flatMenu
+        }
+        #else
+        flatMenu
+        #endif
+    }
+
+    private var flatMenu: some View {
         Menu {
             items()
         } label: {
