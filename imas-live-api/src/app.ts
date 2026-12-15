@@ -27,8 +27,8 @@ import { pollReportsRoutes } from "./routes/poll_reports";
 import { deviceAggregatesRoutes } from "./routes/device_aggregates";
 import { playsRoutes } from "./routes/plays";
 import { tagsRoutes } from "./routes/tags";
-import { handleArticles } from "./routes/articles";
-import { handleNotes } from "./routes/notes";
+import { articlesRoutes } from "./routes/articles";
+import { noteDraftsRoutes, notesRoutes } from "./routes/notes";
 import { marksRoutes } from "./routes/marks";
 import { avatarsRoutes } from "./routes/avatars";
 import { noteImagesRoutes } from "./routes/note_images";
@@ -226,12 +226,14 @@ const ROUTES: readonly Entry[] = [
   playsRoutes,
   tagsRoutes,
   // 記事 (用語辞典)。読み取りは公開キャッシュ、書き込みは要ログイン (routes/articles.ts 冒頭)。
-  handleArticles,
+  articlesRoutes,
   // ノート (ユーザーのブログ)。読み取りは公開キャッシュ、書き込みは要ログイン (routes/notes.ts 冒頭)。
   noteImagesRoutes,
   // プロフィール画像 (PUT/DELETE /me/avatar・GET /avatars/:file・運営の削除)。
   avatarsRoutes,
-  handleNotes,
+  notesRoutes,
+  // ノートの下書き (/me/note-drafts・/me/note-drafts/:id)。
+  noteDraftsRoutes,
   // 自分の記録 (参加・お気に入り…) のアカウント同期 (POST /me/marks/sync)。本人だけ・キャッシュしない。
   marksRoutes,
   // 歌詞 (GET /songs/:id/lyrics・/lyrics/search・/admin/lyrics/*)。

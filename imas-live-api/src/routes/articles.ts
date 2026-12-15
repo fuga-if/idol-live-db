@@ -29,6 +29,7 @@ import { checkRateLimit } from "../rate_limit";
 import { checkIsAdmin, upsertUser } from "../users";
 import { checkArticleMarkdown } from "../article_markdown";
 import { parsePositiveInt, validateOpaqueKey } from "../validation";
+import type { RawParams, Route } from "../routing";
 import type { RouteContext } from "./context";
 import { decodePathParam, readJsonBody, requireActiveUser, type JsonFields } from "./guards";
 
@@ -267,85 +268,104 @@ async function saved(ctx: RouteContext, type: string, id: string, status: number
   return ctx.json({ article: current ? presentArticle(current) : null }, status);
 }
 
-export async function handleArticles(ctx: RouteContext): Promise<Response | null> {
-  const { request, env, path, url, json, error } = ctx;
+export const articlesRoutes: readonly Route[] = [
+  { method: "GET", path: "/articles", handler: (ctx) => getArticles(ctx) },
+  { method: "GET", path: "/articles/wanted", handler: (ctx) => getWantedArticles(ctx) },
+  { method: "PUT", path: "/admin/article-revisions/:rev{[0-9]+}", handler: (ctx, p) => putRevisionHidden(ctx, p) },
+  { method: "POST", path: "/admin/articles/seed", handler: (ctx) => postSeed(ctx) },
+  { method: "GET", path: "/me/article-drafts", handler: (ctx) => getMyArticleDrafts(ctx) },
+  { method: "ALL", path: "/articles/:type/:id", handler: (ctx, p) => articleTarget(ctx, p) },
+  { method: "ALL", path: "/articles/:type/:id/history", handler: (ctx, p) => articleTarget(ctx, { ...p, sub: "history" }) },
+  { method: "ALL", path: "/articles/:type/:id/revert", handler: (ctx, p) => articleTarget(ctx, { ...p, sub: "revert" }) },
+  { method: "ALL", path: "/articles/:type/:id/draft", handler: (ctx, p) => articleTarget(ctx, { ...p, sub: "draft" }) },
+  { method: "ALL", path: "/articles/:type/:id/links", handler: (ctx, p) => articleTarget(ctx, { ...p, sub: "links" }) },
+  { method: "ALL", path: "/articles/:type/:id/revisions/:rev{[0-9]+}", handler: (ctx, p) => articleTarget(ctx, { ...p, sub: `revisions/${p.rev}` }) },
+];
 
-  if (path === "/articles" && request.method === "GET") {
-    const type = url.searchParams.get("type") ?? "";
-    if (!isTargetType(type)) return error("type is invalid");
-    const limit = parsePositiveInt(url.searchParams.get("limit"), 500, 1000);
-    const after = url.searchParams.get("after");
-    const { results } = await env.DB.prepare(
-      `SELECT target_id, preview, is_initial_ai, revision_count, updated_at FROM articles
-        WHERE target_type = ? AND current_revision_id IS NOT NULL ${after ? "AND target_id > ?" : ""}
-        ORDER BY target_id LIMIT ?`
-    ).bind(type, ...(after ? [after] : []), limit).all<ArticleRow>();
-    const rows = results ?? [];
-    return json(
-      {
-        articles: rows.map((r) => ({
-          targetId: r.target_id,
-          preview: r.preview,
-          isInitialAi: r.is_initial_ai === 1,
-          revisionCount: r.revision_count,
-          updatedAt: r.updated_at,
-        })),
-        next: rows.length === limit ? rows[rows.length - 1].target_id : null,
-      },
-      200,
-      PUBLIC_CACHE
-    );
-  }
-
-  if (path === "/articles/wanted" && request.method === "GET") {
-    const type = url.searchParams.get("type") ?? "term";
-    if (!isTargetType(type)) return error("type is invalid");
-    const limit = parsePositiveInt(url.searchParams.get("limit"), 50, 200);
-    const { results } = await env.DB.prepare(
-      `SELECT r.ref_id, COUNT(*) AS refs FROM page_refs r
-        WHERE r.ref_kind = ?
-          AND NOT EXISTS (SELECT 1 FROM articles a
-                           WHERE a.target_type = r.ref_kind AND a.target_id = r.ref_id AND a.current_revision_id IS NOT NULL)
-        GROUP BY r.ref_id ORDER BY refs DESC, r.ref_id LIMIT ?`
-    ).bind(type, limit).all<{ ref_id: string; refs: number }>();
-    return json({ wanted: (results ?? []).map((r) => ({ targetId: r.ref_id, refs: r.refs })) }, 200, PUBLIC_CACHE);
-  }
-
-  const hide = path.match(/^\/admin\/article-revisions\/(\d+)$/);
-  if (hide && request.method === "PUT") return hideRevision(ctx, Number(hide[1]));
-  if (path === "/admin/articles/seed" && request.method === "POST") return seed(ctx);
-
-  if (path === "/me/article-drafts" && request.method === "GET") {
-    const user = await getAuthUser(request, env);
-    if (!user) return error("Unauthorized", 401);
-    const { results } = await env.DB.prepare(
-      `SELECT target_type, target_id, substr(markdown, 1, 200) AS head, base_revision_id, updated_at
-         FROM article_drafts WHERE user_id = ? ORDER BY updated_at DESC LIMIT ?`
-    ).bind(user.uid, MAX_DRAFTS).all<{
-      target_type: string; target_id: string; head: string; base_revision_id: number | null; updated_at: string;
-    }>();
-    return json(
-      {
-        drafts: (results ?? []).map((r) => ({
-          targetType: r.target_type,
-          targetId: r.target_id,
-          head: r.head,
-          baseRevisionId: r.base_revision_id,
-          updatedAt: r.updated_at,
-        })),
-      },
-      200,
-      PRIVATE
-    );
-  }
-
-  const m = path.match(/^\/articles\/([^/]+)\/([^/]+)(?:\/(history|revert|draft|links|revisions\/(\d+)))?$/);
-  if (!m) return null;
-  const type = m[1];
+async function getArticles(ctx: RouteContext): Promise<Response | null> {
+  const { env, url, json, error } = ctx;
+  const type = url.searchParams.get("type") ?? "";
   if (!isTargetType(type)) return error("type is invalid");
-  const id = decodePathParam(ctx, m[2], "target_id");
+  const limit = parsePositiveInt(url.searchParams.get("limit"), 500, 1000);
+  const after = url.searchParams.get("after");
+  const { results } = await env.DB.prepare(
+    `SELECT target_id, preview, is_initial_ai, revision_count, updated_at FROM articles
+      WHERE target_type = ? AND current_revision_id IS NOT NULL ${after ? "AND target_id > ?" : ""}
+      ORDER BY target_id LIMIT ?`
+  ).bind(type, ...(after ? [after] : []), limit).all<ArticleRow>();
+  const rows = results ?? [];
+  return json(
+    {
+      articles: rows.map((r) => ({
+        targetId: r.target_id,
+        preview: r.preview,
+        isInitialAi: r.is_initial_ai === 1,
+        revisionCount: r.revision_count,
+        updatedAt: r.updated_at,
+      })),
+      next: rows.length === limit ? rows[rows.length - 1].target_id : null,
+    },
+    200,
+    PUBLIC_CACHE
+  );
+}
+
+async function getWantedArticles(ctx: RouteContext): Promise<Response | null> {
+  const { env, url, json, error } = ctx;
+  const type = url.searchParams.get("type") ?? "term";
+  if (!isTargetType(type)) return error("type is invalid");
+  const limit = parsePositiveInt(url.searchParams.get("limit"), 50, 200);
+  const { results } = await env.DB.prepare(
+    `SELECT r.ref_id, COUNT(*) AS refs FROM page_refs r
+      WHERE r.ref_kind = ?
+        AND NOT EXISTS (SELECT 1 FROM articles a
+                         WHERE a.target_type = r.ref_kind AND a.target_id = r.ref_id AND a.current_revision_id IS NOT NULL)
+      GROUP BY r.ref_id ORDER BY refs DESC, r.ref_id LIMIT ?`
+  ).bind(type, limit).all<{ ref_id: string; refs: number }>();
+  return json({ wanted: (results ?? []).map((r) => ({ targetId: r.ref_id, refs: r.refs })) }, 200, PUBLIC_CACHE);
+}
+
+async function putRevisionHidden(ctx: RouteContext, p: RawParams): Promise<Response | null> {
+  return hideRevision(ctx, Number(p.rev));
+}
+
+async function postSeed(ctx: RouteContext): Promise<Response | null> {
+  return seed(ctx);
+}
+
+async function getMyArticleDrafts(ctx: RouteContext): Promise<Response | null> {
+  const { request, env, json, error } = ctx;
+  const user = await getAuthUser(request, env);
+  if (!user) return error("Unauthorized", 401);
+  const { results } = await env.DB.prepare(
+    `SELECT target_type, target_id, substr(markdown, 1, 200) AS head, base_revision_id, updated_at
+       FROM article_drafts WHERE user_id = ? ORDER BY updated_at DESC LIMIT ?`
+  ).bind(user.uid, MAX_DRAFTS).all<{
+    target_type: string; target_id: string; head: string; base_revision_id: number | null; updated_at: string;
+  }>();
+  return json(
+    {
+      drafts: (results ?? []).map((r) => ({
+        targetType: r.target_type,
+        targetId: r.target_id,
+        head: r.head,
+        baseRevisionId: r.base_revision_id,
+        updatedAt: r.updated_at,
+      })),
+    },
+    200,
+    PRIVATE
+  );
+}
+
+// 記事 1 つとその下。method を見る前に type と id を確かめる (どの method でも 400)。
+async function articleTarget(ctx: RouteContext, p: RawParams): Promise<Response | null> {
+  const { request, env, url, json, error } = ctx;
+  const type = p.type;
+  if (!isTargetType(type)) return error("type is invalid");
+  const id = decodePathParam(ctx, p.id, "target_id");
   if (id instanceof Response) return id;
-  const sub = m[3];
+  const sub = p.sub;
 
   if (!sub && request.method === "GET") {
     const current = await readCurrent(ctx, type, id);
@@ -391,7 +411,7 @@ export async function handleArticles(ctx: RouteContext): Promise<Response | null
   if (sub?.startsWith("revisions/") && request.method === "GET") {
     const rev = await env.DB.prepare(
       `SELECT id, body_md, hidden, created_at FROM article_revisions WHERE id = ? AND target_type = ? AND target_id = ?`
-    ).bind(Number(m[4]), type, id).first<{ id: number; body_md: string; hidden: number; created_at: string }>();
+    ).bind(Number(p.rev), type, id).first<{ id: number; body_md: string; hidden: number; created_at: string }>();
     if (!rev) return error("Revision not found", 404);
     if (rev.hidden) return error("Revision has been hidden", 410);
     return json({ id: rev.id, markdown: rev.body_md, createdAt: rev.created_at }, 200, PUBLIC_CACHE);
