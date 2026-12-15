@@ -284,3 +284,30 @@ struct ImasIconButton: View {
         }
     }
 }
+
+/// 記号だけのボタンで、押すとその場に選択肢のメニューが出る (`Menu`)。見た目は `ImasIconButton` の灰の地と同じ。
+///
+/// 同じ種類の操作が 3 つ以上並ぶとき (歌詞の「直す」系など) に 1 つの記号へまとめるためのもの。
+/// 選択肢は記号つきの `Button` (`Label`) で並べる。
+struct ImasIconMenu<Items: View>: View {
+    let systemImage: String
+    let label: String
+    var size: ImasIconButton.Size = .regular
+    @ViewBuilder let items: () -> Items
+
+    var body: some View {
+        Menu {
+            items()
+        } label: {
+            Image(systemName: systemImage)
+                .font(size.iconFont)
+                .foregroundStyle(DS.ink)
+                .frame(width: size.diameter, height: size.diameter)
+                .background(DS.fill, in: Circle())
+                .contentShape(Circle())
+        }
+        .menuOrder(.fixed)
+        .frame(minWidth: DS.Size.touch, minHeight: DS.Size.touch)
+        .accessibilityLabel(label)
+    }
+}

@@ -589,6 +589,10 @@ private struct ButtonsPage: View {
                         .imasTheme(seed: Sample.haruka)
                     ImasIconButton(systemImage: "ellipsis", label: "その他", style: .plain) {}
                     ImasIconButton(systemImage: "trash", label: "削除中", style: .filled, isLoading: true) {}
+                    ImasIconMenu(systemImage: "pencil", label: "直す", size: .small) {
+                        Button {} label: { Label("歌詞の文字・行", systemImage: "text.cursor") }
+                        Button {} label: { Label("コール", systemImage: "megaphone") }
+                    }
                 }
             }
         }

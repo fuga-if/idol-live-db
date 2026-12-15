@@ -255,8 +255,8 @@ struct SongLyricsTab: View {
                 }
                 editBar(lyrics)
                 if isEditingStructure {
-                    ImasNote("語をタップすると、その語の前で行を切り離します。行の右下の鎖のボタンで次の行とくっつけます。歌詞の文字は変わりません。",
-                             systemImage: "scissors")
+                    ImasNote("行の右下の鉛筆でその行の文字を直します。語をタップするとその語の前で行を切り離し、鎖のボタンで次の行とくっつけます。",
+                             systemImage: "text.cursor")
                         .padding(.horizontal, DS.sp1)
                     card { structureBody(lyrics) }
                 } else if let editor {
@@ -491,10 +491,8 @@ struct SongLyricsTab: View {
                     }
                     saveButton(editor)
                 } else {
-                    ImasIconButton(systemImage: "pencil.and.scissors", label: "歌詞の行を直す・区切る", size: .small) {
-                        AppAnalytics.tap("lyric_structure.begin_edit")
-                        isEditingStructure = true
-                    }
+                    // 見る・聴く (プレイヤー・カラオケ) は記号のまま並べ、直す系は鉛筆 1 つのメニューにまとめる。
+                    // 直す系が 3 つ横に並ぶと「どれで歌詞を直すのか」が分からない (2026-12-15 オーナー指摘)。
                     ImasIconButton(systemImage: "music.note.list", label: "歌詞プレイヤー",
                                    size: .small) {
                         AppAnalytics.tap("lyrics_player.open")
@@ -509,20 +507,35 @@ struct SongLyricsTab: View {
                             showsKaraoke = true
                         }
                     }
-                    // 歌詞の時刻・コールの時刻・パート分けは、どれもこの 1 つの入口から (段を切り替える)。
-                    ImasIconButton(systemImage: "metronome", label: "タイミング・パートを編集",
-                                   size: .small) {
-                        AppAnalytics.tap("lyric_timing.begin_record")
-                        Task { await beginRecording(lyrics) }
-                    }
-                    ImasButton(title: lyrics.hasCalls ? "コールを編集" : "コールを付ける",
-                              systemImage: "square.and.pencil", role: .secondary, size: .small) {
-                        AppAnalytics.tap("call_guide.begin_edit")
-                        editor = CallGuideEditorModel(lyrics: lyrics, songId: song.id)
-                    }
+                    editMenu(lyrics)
                 }
             }
             .padding(.horizontal, DS.sp1)
+        }
+    }
+
+    /// 歌詞を直す入口 (文字・行の区切り / コール / タイミング・パート) を 1 つにまとめたメニュー。
+    private func editMenu(_ lyrics: Lyrics) -> some View {
+        ImasIconMenu(systemImage: "pencil", label: "歌詞を直す", size: .small) {
+            Button {
+                AppAnalytics.tap("lyric_structure.begin_edit")
+                isEditingStructure = true
+            } label: {
+                Label("歌詞の文字・行の区切り", systemImage: "text.cursor")
+            }
+            Button {
+                AppAnalytics.tap("call_guide.begin_edit")
+                editor = CallGuideEditorModel(lyrics: lyrics, songId: song.id)
+            } label: {
+                Label(lyrics.hasCalls ? "コールを編集" : "コールを付ける", systemImage: "megaphone")
+            }
+            // 歌詞の時刻・コールの時刻・パート分けは、どれもこの 1 つの入口から (段を切り替える)。
+            Button {
+                AppAnalytics.tap("lyric_timing.begin_record")
+                Task { await beginRecording(lyrics) }
+            } label: {
+                Label("タイミング・パート", systemImage: "metronome")
+            }
         }
     }
 
