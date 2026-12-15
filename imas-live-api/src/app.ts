@@ -20,10 +20,10 @@ import { handlesRoutes } from "./routes/handles";
 import { voterAttributesRoutes } from "./routes/voter_attributes";
 import { editsRoutes } from "./routes/edits";
 import { adminRoutes } from "./routes/admin";
-import { handleSetlistPredictions } from "./routes/setlist_predictions";
-import { handlePolls } from "./routes/polls";
-import { handlePollComments } from "./routes/poll_comments";
-import { handlePollReports } from "./routes/poll_reports";
+import { setlistPredictionsRoutes } from "./routes/setlist_predictions";
+import { pollsRoutes } from "./routes/polls";
+import { pollCommentsRoutes } from "./routes/poll_comments";
+import { pollReportsRoutes } from "./routes/poll_reports";
 import { deviceAggregatesRoutes } from "./routes/device_aggregates";
 import { playsRoutes } from "./routes/plays";
 import { tagsRoutes } from "./routes/tags";
@@ -213,12 +213,12 @@ const ROUTES: readonly Entry[] = [
   usersRoutes,
   editsRoutes,
   adminRoutes,
-  handleSetlistPredictions,
+  setlistPredictionsRoutes,
   // お題のひとこと (公開コメント。返信・DM は無い)。一覧は公開キャッシュ。
-  handlePollComments,
+  pollCommentsRoutes,
   // お題そのものの通報と、運営が隠す・戻す口 (/polls/:id/report・/admin/polls/:id)。
-  handlePollReports,
-  handlePolls,
+  pollReportsRoutes,
+  pollsRoutes,
   // みんなのプレイリスト (曲 id の並び・タイトル・ひとこと)。一覧と 1 つ取りは公開キャッシュ。
   communityPlaylistsRoutes,
   deviceAggregatesRoutes,
