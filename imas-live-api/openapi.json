@@ -1,0 +1,1260 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "imas-live-api",
+    "description": "ImasLiveDB のコミュニティ API。test/openapi.test.ts がルート表の説明から作る (手で書き換えない)。",
+    "version": "1"
+  },
+  "servers": [
+    {
+      "url": "https://imas-live-api.tokata3011.workers.dev"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "session": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "自前のセッション JWT (POST /auth/login で得る)"
+      }
+    }
+  },
+  "paths": {
+    "/me/predictions": {
+      "get": {
+        "operationId": "getMePredictions",
+        "summary": "自分が投票した予想の一覧",
+        "description": "新しい順。limit を付けるとページ単位 (上限 100)。付けなければ新しい 200 件。",
+        "tags": [
+          "予想セトリ"
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "1 ページの件数 (1〜100)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "required": false,
+            "description": "続きの位置。直前のページ末尾の voted_at|show_id|song_id",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "予想の一覧",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "show_id": {
+                        "type": "string"
+                      },
+                      "song_id": {
+                        "type": "string"
+                      },
+                      "vote_count": {
+                        "type": "number"
+                      },
+                      "voted_at": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "show_id",
+                      "song_id",
+                      "vote_count",
+                      "voted_at"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "ログインしていない、または無効になったセッション",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/predictions/count": {
+      "get": {
+        "operationId": "getMePredictionsCount",
+        "summary": "自分の予想の票数",
+        "tags": [
+          "予想セトリ"
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "票数",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "count": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "count"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "ログインしていない、または無効になったセッション",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/shows/{showId}/predictions": {
+      "get": {
+        "operationId": "getShowsByShowIdPredictions",
+        "summary": "公演の予想の一覧",
+        "description": "票の多い順。曲名・ジャケットは返さない (song_id から端末のカタログで引く)。",
+        "tags": [
+          "予想セトリ"
+        ],
+        "parameters": [
+          {
+            "name": "showId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {},
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "予想の一覧",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "show_id": {
+                        "type": "string"
+                      },
+                      "song_id": {
+                        "type": "string"
+                      },
+                      "vote_count": {
+                        "type": "number"
+                      },
+                      "first_voted_by": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "first_voted_at": {
+                        "type": "string"
+                      },
+                      "has_user_voted": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "show_id",
+                      "song_id",
+                      "vote_count",
+                      "first_voted_by",
+                      "first_voted_at",
+                      "has_user_voted"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "パスの値・本文が不正",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "postShowsByShowIdPredictions",
+        "summary": "公演の予想に投票する",
+        "description": "投票済みの曲なら票を増やさず 200 (already_voted: true)。",
+        "tags": [
+          "予想セトリ"
+        ],
+        "parameters": [
+          {
+            "name": "showId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "song_id": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "song_id"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "投票済みだった",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "song_id": {
+                      "type": "string"
+                    },
+                    "vote_count": {
+                      "type": "number"
+                    },
+                    "already_voted": {
+                      "type": "boolean"
+                    },
+                    "my_vote_count": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "song_id",
+                    "vote_count",
+                    "already_voted",
+                    "my_vote_count"
+                  ]
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "投票した",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "song_id": {
+                      "type": "string"
+                    },
+                    "vote_count": {
+                      "type": "number"
+                    },
+                    "already_voted": {
+                      "type": "boolean"
+                    },
+                    "my_vote_count": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "song_id",
+                    "vote_count",
+                    "already_voted",
+                    "my_vote_count"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "パスの値・本文が不正",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "ログインしていない、または無効になったセッション",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "BAN されたアカウント",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "この公演の票を使い切った (1 公演 3 票)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "日次の枠が尽きた",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "const": "rate_limit_exceeded"
+                    },
+                    "limit": {
+                      "type": "number"
+                    },
+                    "used": {
+                      "type": "number"
+                    },
+                    "reset_at": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "limit",
+                    "used",
+                    "reset_at"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/shows/{showId}/predictions/{songId}": {
+      "delete": {
+        "operationId": "deleteShowsByShowIdPredictionsBySongId",
+        "summary": "公演の予想の投票を取り消す",
+        "tags": [
+          "予想セトリ"
+        ],
+        "parameters": [
+          {
+            "name": "showId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "songId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "取り消した (投票していなければ not_voted: true)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "song_id": {
+                      "type": "string"
+                    },
+                    "vote_count": {
+                      "type": "number"
+                    },
+                    "not_voted": {
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "song_id",
+                    "vote_count"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "パスの値・本文が不正",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "ログインしていない、または無効になったセッション",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/shows/{showId}/songs/{songId}/performers": {
+      "get": {
+        "operationId": "getShowsByShowIdSongsBySongIdPerformers",
+        "summary": "曲の出演者予想の一覧",
+        "tags": [
+          "予想セトリ"
+        ],
+        "parameters": [
+          {
+            "name": "showId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "songId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {},
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "出演者予想の一覧 (票の多い順)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "show_id": {
+                        "type": "string"
+                      },
+                      "song_id": {
+                        "type": "string"
+                      },
+                      "idol_id": {
+                        "type": "string"
+                      },
+                      "vote_count": {
+                        "type": "number"
+                      },
+                      "first_voted_by": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "first_voted_at": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "has_user_voted": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "show_id",
+                      "song_id",
+                      "idol_id",
+                      "vote_count",
+                      "first_voted_by",
+                      "first_voted_at",
+                      "has_user_voted"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "パスの値・本文が不正",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "postShowsByShowIdSongsBySongIdPerformers",
+        "summary": "曲の出演者予想に投票する",
+        "description": "1 曲に 8 人まで。投票済みなら票を増やさず 200 (already_voted: true)。",
+        "tags": [
+          "予想セトリ"
+        ],
+        "parameters": [
+          {
+            "name": "showId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "songId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "idol_id": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "idol_id"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "投票済みだった",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "idol_id": {
+                      "type": "string"
+                    },
+                    "vote_count": {
+                      "type": "number"
+                    },
+                    "already_voted": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "idol_id",
+                    "vote_count",
+                    "already_voted"
+                  ]
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "投票した",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "idol_id": {
+                      "type": "string"
+                    },
+                    "vote_count": {
+                      "type": "number"
+                    },
+                    "already_voted": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "idol_id",
+                    "vote_count",
+                    "already_voted"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "パスの値・本文が不正",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "ログインしていない、または無効になったセッション",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "BAN されたアカウント",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "この曲に 8 人入れた",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "日次の枠が尽きた",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "const": "rate_limit_exceeded"
+                    },
+                    "limit": {
+                      "type": "number"
+                    },
+                    "used": {
+                      "type": "number"
+                    },
+                    "reset_at": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "limit",
+                    "used",
+                    "reset_at"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/shows/{showId}/songs/{songId}/performers/{idolId}": {
+      "delete": {
+        "operationId": "deleteShowsByShowIdSongsBySongIdPerformersByIdolId",
+        "summary": "曲の出演者予想の投票を取り消す",
+        "tags": [
+          "予想セトリ"
+        ],
+        "parameters": [
+          {
+            "name": "showId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "songId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "idolId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "取り消した (投票していなければ not_voted: true)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "idol_id": {
+                      "type": "string"
+                    },
+                    "vote_count": {
+                      "type": "number"
+                    },
+                    "not_voted": {
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "idol_id",
+                    "vote_count"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "パスの値・本文が不正",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "ログインしていない、または無効になったセッション",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/shows/{showId}/likes": {
+      "get": {
+        "operationId": "getShowsByShowIdLikes",
+        "summary": "公演の曲の「良かった」の数と自分の状態",
+        "tags": [
+          "予想セトリ"
+        ],
+        "parameters": [
+          {
+            "name": "showId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {},
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "曲ごとの数",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "song_id": {
+                        "type": "string"
+                      },
+                      "like_count": {
+                        "type": "number"
+                      },
+                      "has_user_liked": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "song_id",
+                      "like_count",
+                      "has_user_liked"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "パスの値・本文が不正",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/shows/{showId}/songs/{songId}/like": {
+      "post": {
+        "operationId": "postShowsByShowIdSongsBySongIdLike",
+        "summary": "曲に「良かった」を付ける (何度呼んでも 1 つ)",
+        "tags": [
+          "予想セトリ"
+        ],
+        "parameters": [
+          {
+            "name": "showId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "songId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "付けた",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "song_id": {
+                      "type": "string"
+                    },
+                    "like_count": {
+                      "type": "number"
+                    },
+                    "liked": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "song_id",
+                    "like_count",
+                    "liked"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "パスの値・本文が不正",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "ログインしていない、または無効になったセッション",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "BAN されたアカウント",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteShowsByShowIdSongsBySongIdLike",
+        "summary": "曲の「良かった」を外す",
+        "tags": [
+          "予想セトリ"
+        ],
+        "parameters": [
+          {
+            "name": "showId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "songId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "外した",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "song_id": {
+                      "type": "string"
+                    },
+                    "like_count": {
+                      "type": "number"
+                    },
+                    "liked": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "song_id",
+                    "like_count",
+                    "liked"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "パスの値・本文が不正",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "ログインしていない、または無効になったセッション",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

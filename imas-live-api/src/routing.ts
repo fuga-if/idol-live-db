@@ -14,6 +14,7 @@
 import type { Hono, MiddlewareHandler } from "hono";
 import type { HonoOptions } from "hono/hono-base";
 import type { AppEnv } from "./hono_context";
+import type { RouteDoc } from "./route_doc";
 import type { RouteContext } from "./routes/context";
 
 export type Method = "GET" | "POST" | "PUT" | "DELETE";
@@ -44,13 +45,23 @@ export interface Route {
    */
   path: string;
   handler: RouteHandler;
+  /** API の説明 (OpenAPI の spec の元)。無いルートは spec に出ないだけで、動きは変わらない。 */
+  doc?: RouteDoc;
 }
 
 /**
  * ハンドラの前段の確認 (認証・パスの値のデコード・端末と IP の枠)。通すならハンドラに渡す値、
  * 止めるならそのまま返す応答。どれも routes/steps.ts にある。
  */
-export type Step<T extends object> = (ctx: RouteContext, params: RawParams) => Promise<T | Response> | T | Response;
+export type Step<T extends object> = ((ctx: RouteContext, params: RawParams) => Promise<T | Response> | T | Response) & {
+  /** spec に書くこと (要ログイン・パスの値・ヘッダ)。test/support/openapi.ts が読む。 */
+  doc?: StepDoc;
+};
+
+export type StepDoc =
+  | { auth: "required" | "optional" }
+  | { pathParam: string }
+  | { header: string; description: string };
 
 /** 前段の列が渡す値をまとめた型 (前から順に足す)。 */
 export type StepVars<S extends readonly unknown[]> = S extends readonly [infer F, ...infer R]
@@ -71,17 +82,23 @@ type StepOut<F> = F extends (...args: never[]) => infer R ? Exclude<Awaited<R>, 
 export function guarded<const S extends readonly Step<object>[]>(...steps: S) {
   return (
     handler: (ctx: RouteContext, vars: StepVars<S>, params: RawParams) => Promise<Response | null> | Response | null
-  ): RouteHandler =>
-    async (ctx, params) => {
-      const vars: Record<string, unknown> = {};
-      for (const step of steps) {
-        const out = await step(ctx, params);
-        if (out instanceof Response) return out;
-        Object.assign(vars, out);
-      }
-      return handler(ctx, vars as StepVars<S>, params);
-    };
+  ): GuardedHandler =>
+    Object.assign(
+      async (ctx: RouteContext, params: RawParams) => {
+        const vars: Record<string, unknown> = {};
+        for (const step of steps) {
+          const out = await step(ctx, params);
+          if (out instanceof Response) return out;
+          Object.assign(vars, out);
+        }
+        return handler(ctx, vars as StepVars<S>, params);
+      },
+      { steps }
+    );
 }
+
+/** guarded が返すハンドラ。前段の列を spec のために持っている。 */
+export type GuardedHandler = RouteHandler & { steps: readonly Step<object>[] };
 
 /** 通すなら null、止めるなら応答を返す関所 (アプリ証明のゲート)。 */
 export type Gate = (ctx: RouteContext) => Promise<Response | null>;

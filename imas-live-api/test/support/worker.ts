@@ -9,6 +9,7 @@ import { createExecutionContext, env, waitOnExecutionContext } from "cloudflare:
 import worker from "../../src/index";
 import { signSessionToken } from "../../src/auth";
 import type { Env } from "../../src/env";
+import { checkResponse } from "./openapi";
 
 export const TEST_SECRET = "test-session-secret-that-is-long-enough";
 export const TEST_IP = "203.0.113.10";
@@ -60,7 +61,10 @@ export async function callJson<T = any>(
 ): Promise<{ status: number; body: T; res: Response }> {
   const res = await call(method, path, opts);
   const text = await res.text();
-  return { status: res.status, body: text ? (JSON.parse(text) as T) : (null as T), res };
+  const body = text ? (JSON.parse(text) as T) : (null as T);
+  // 説明 (Route.doc) のあるルートは、応答を説明のスキーマに照らす。
+  await checkResponse(method, path, res.status, body);
+  return { status: res.status, body, res };
 }
 
 /** scheduled ハンドラを cron 式つきで呼ぶ。 */

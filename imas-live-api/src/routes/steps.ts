@@ -9,33 +9,44 @@
 
 import { getAuthUser, type AuthUser } from "../auth";
 import type { IpRateCheck, IpRateLimits, IpRateScope } from "../rate_limit";
-import type { Step } from "../routing";
+import type { RawParams, Step } from "../routing";
+import type { RouteContext } from "./context";
 import { decodePathParam, requireDeviceWrite, requireIpQuota } from "./guards";
 
 /** ログイン必須。無ければ 401 `Unauthorized`。 */
-export const authUser: Step<{ user: AuthUser }> = async (ctx) => {
-  const user = await getAuthUser(ctx.request, ctx.env);
-  return user ? { user } : ctx.error("Unauthorized", 401);
-};
+export const authUser: Step<{ user: AuthUser }> = Object.assign(
+  async (ctx: RouteContext) => {
+    const user = await getAuthUser(ctx.request, ctx.env);
+    return user ? { user } : ctx.error("Unauthorized", 401);
+  },
+  { doc: { auth: "required" } as const }
+);
 
 /** ログインしていれば利用者、していなければ null (止めない)。 */
-export const optionalUser: Step<{ user: AuthUser | null }> = async (ctx) => ({
-  user: await getAuthUser(ctx.request, ctx.env),
-});
+export const optionalUser: Step<{ user: AuthUser | null }> = Object.assign(
+  async (ctx: RouteContext) => ({ user: await getAuthUser(ctx.request, ctx.env) }),
+  { doc: { auth: "optional" } as const }
+);
 
 /**
  * パスの値 `:name` を percent-decode して、同じ名前で渡す。壊れた符号化は 400 `invalid <label>`。
  * label は応答の文言に出る名前 (song_id 等)。
  */
 export function pathParam<const K extends string>(name: K, label: string): Step<Record<K, string>> {
-  return (ctx, params) => {
-    const value = decodePathParam(ctx, params[name], label);
-    return value instanceof Response ? value : ({ [name]: value } as Record<K, string>);
-  };
+  return Object.assign(
+    (ctx: RouteContext, params: RawParams) => {
+      const value = decodePathParam(ctx, params[name], label);
+      return value instanceof Response ? value : ({ [name]: value } as Record<K, string>);
+    },
+    { doc: { pathParam: name } }
+  );
 }
 
 /** 端末集計の書き込み: X-Device-Id 必須 → IP の枠 (数えない)。 */
-export const deviceWrite: Step<{ deviceId: string; ipQuota: IpRateCheck }> = (ctx) => requireDeviceWrite(ctx);
+export const deviceWrite: Step<{ deviceId: string; ipQuota: IpRateCheck }> = Object.assign(
+  (ctx: RouteContext) => requireDeviceWrite(ctx),
+  { doc: { header: "X-Device-Id", description: "端末 ID (端末ごとの集計の主体)" } }
+);
 
 /** IP の枠が残っているか (数えない)。尽きていれば 429。 */
 export function ipQuota(scope: IpRateScope, limits?: IpRateLimits): Step<{ ipQuota: IpRateCheck }> {

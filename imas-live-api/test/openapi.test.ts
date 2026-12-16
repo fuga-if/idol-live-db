@@ -1,0 +1,58 @@
+// ルート表の説明 (Route.doc) から作る OpenAPI の spec。openapi.json と食い違えば落ちる。
+// ルートの説明を変えたら `npx vitest run test/openapi.test.ts -u` で openapi.json を書き直す。
+
+import { describe, expect, it } from "vitest";
+import type { Route } from "../src/routing";
+import { buildSpec, checkResponse } from "./support/openapi";
+
+describe("OpenAPI の spec", () => {
+  it("ルート表の説明から作った spec が openapi.json と同じ", async () => {
+    const spec = await buildSpec();
+    await expect(JSON.stringify(spec, null, 2) + "\n").toMatchFileSnapshot("../openapi.json");
+  });
+
+  it("パスの値・要ログイン・本文・応答の形が出る", async () => {
+    const spec = await buildSpec();
+    const op = (spec.paths["/shows/{showId}/predictions"] as Record<string, any>).post;
+    expect(op.parameters).toEqual([{ name: "showId", in: "path", required: true, schema: { type: "string" } }]);
+    expect(op.security).toEqual([{ session: [] }]);
+    expect(op.requestBody.content["application/json"].schema).toMatchObject({
+      type: "object",
+      properties: { song_id: { type: "string" } },
+      required: ["song_id"],
+    });
+    expect(Object.keys(op.responses)).toEqual(["200", "201", "400", "401", "403", "409", "429"]);
+    // ログインは任意のルート
+    const list = (spec.paths["/shows/{showId}/predictions"] as Record<string, any>).get;
+    expect(list.security).toEqual([{}, { session: [] }]);
+  });
+
+  it("説明の無いルートは spec に出ない", async () => {
+    const routes: Route[] = [
+      { method: "GET", path: "/a", handler: () => null, doc: { summary: "a", tags: [], responses: { 200: { description: "ok" } } } },
+      { method: "GET", path: "/b", handler: () => null },
+    ];
+    expect(Object.keys((await buildSpec(routes)).paths)).toEqual(["/a"]);
+  });
+});
+
+describe("応答と説明の突き合わせ (callJson が毎回呼ぶ)", () => {
+  it("形が違えば落ちる", async () => {
+    await expect(checkResponse("GET", "/me/predictions/count", 200, { count: "1" })).rejects.toThrow(/count/);
+  });
+
+  it("説明に無いキーがあれば落ちる", async () => {
+    await expect(checkResponse("GET", "/me/predictions/count", 200, { count: 1, extra: true })).rejects.toThrow(
+      /説明 \(Route.doc\) に無いキー/
+    );
+  });
+
+  it("説明の無いルートと、書いていないステータスは見ない", async () => {
+    await expect(checkResponse("GET", "/minimum-version", 200, { anything: 1 })).resolves.toBeUndefined();
+    await expect(checkResponse("GET", "/me/predictions/count", 500, { anything: 1 })).resolves.toBeUndefined();
+  });
+
+  it("照合は本番と同じ (パスの値の入ったパスも当たる)", async () => {
+    await expect(checkResponse("GET", "/shows/s%2F1/likes", 200, [{ song_id: 1 }])).rejects.toThrow(/song_id/);
+  });
+});

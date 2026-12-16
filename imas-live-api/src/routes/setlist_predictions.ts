@@ -15,11 +15,177 @@ import type { AuthUser } from "../auth";
 import { maskUserRef } from "../masking";
 import { checkRateLimit, VOTE_LIMIT } from "../rate_limit";
 import { upsertUser } from "../users";
+import * as v from "valibot";
+import { errors, type RouteDoc } from "../route_doc";
 import { validateOpaqueKey } from "../validation";
 import { guarded, type Route } from "../routing";
 import type { RouteContext } from "./context";
 import { authUser, optionalUser, pathParam } from "./steps";
 import { readJsonBody, requireActiveUser, requireOpaqueKey } from "./guards";
+
+// ---- 応答の形 (OpenAPI)。iOS: Models/SetlistPrediction.swift・PerformerPrediction.swift ----
+
+const TAGS = ["予想セトリ"];
+/** 予想した人 (uid) の先頭 8 文字。古い行は null。 */
+const MaskedUser = v.nullable(v.string());
+const SongVote = v.object({
+  song_id: v.string(),
+  vote_count: v.number(),
+  already_voted: v.boolean(),
+  /** この公演で自分が入れた票の数 (上限 VOTE_LIMIT)。 */
+  my_vote_count: v.number(),
+});
+const PerformerVote = v.object({ idol_id: v.string(), vote_count: v.number(), already_voted: v.boolean() });
+const LikeState = v.object({ song_id: v.string(), like_count: v.number(), liked: v.boolean() });
+const voteLimit = { description: "この公演の票を使い切った (1 公演 3 票)", schema: errors.badRequest.schema };
+
+const docs = {
+  myPredictions: {
+    summary: "自分が投票した予想の一覧",
+    description: "新しい順。limit を付けるとページ単位 (上限 100)。付けなければ新しい 200 件。",
+    tags: TAGS,
+    query: {
+      limit: { description: "1 ページの件数 (1〜100)", schema: v.string() },
+      before: { description: "続きの位置。直前のページ末尾の voted_at|show_id|song_id", schema: v.string() },
+    },
+    responses: {
+      200: {
+        description: "予想の一覧",
+        schema: v.array(
+          v.object({ show_id: v.string(), song_id: v.string(), vote_count: v.number(), voted_at: v.string() })
+        ),
+      },
+      401: errors.unauthorized,
+    },
+  },
+  myPredictionsCount: {
+    summary: "自分の予想の票数",
+    tags: TAGS,
+    responses: { 200: { description: "票数", schema: v.object({ count: v.number() }) }, 401: errors.unauthorized },
+  },
+  predictions: {
+    summary: "公演の予想の一覧",
+    description: "票の多い順。曲名・ジャケットは返さない (song_id から端末のカタログで引く)。",
+    tags: TAGS,
+    responses: {
+      200: {
+        description: "予想の一覧",
+        schema: v.array(
+          v.object({
+            show_id: v.string(),
+            song_id: v.string(),
+            vote_count: v.number(),
+            first_voted_by: MaskedUser,
+            first_voted_at: v.string(),
+            has_user_voted: v.boolean(),
+          })
+        ),
+      },
+      400: errors.badRequest,
+    },
+  },
+  postPrediction: {
+    summary: "公演の予想に投票する",
+    description: "投票済みの曲なら票を増やさず 200 (already_voted: true)。",
+    tags: TAGS,
+    body: v.object({ song_id: v.string() }),
+    responses: {
+      200: { description: "投票済みだった", schema: SongVote },
+      201: { description: "投票した", schema: SongVote },
+      400: errors.badRequest,
+      401: errors.unauthorized,
+      403: errors.banned,
+      409: voteLimit,
+      429: errors.rateLimited,
+    },
+  },
+  deletePrediction: {
+    summary: "公演の予想の投票を取り消す",
+    tags: TAGS,
+    responses: {
+      200: {
+        description: "取り消した (投票していなければ not_voted: true)",
+        schema: v.object({ song_id: v.string(), vote_count: v.number(), not_voted: v.optional(v.literal(true)) }),
+      },
+      400: errors.badRequest,
+      401: errors.unauthorized,
+    },
+  },
+  performers: {
+    summary: "曲の出演者予想の一覧",
+    tags: TAGS,
+    responses: {
+      200: {
+        description: "出演者予想の一覧 (票の多い順)",
+        schema: v.array(
+          v.object({
+            show_id: v.string(),
+            song_id: v.string(),
+            idol_id: v.string(),
+            vote_count: v.number(),
+            first_voted_by: MaskedUser,
+            first_voted_at: v.nullable(v.string()),
+            has_user_voted: v.boolean(),
+          })
+        ),
+      },
+      400: errors.badRequest,
+    },
+  },
+  postPerformer: {
+    summary: "曲の出演者予想に投票する",
+    description: "1 曲に 8 人まで。投票済みなら票を増やさず 200 (already_voted: true)。",
+    tags: TAGS,
+    body: v.object({ idol_id: v.string() }),
+    responses: {
+      200: { description: "投票済みだった", schema: PerformerVote },
+      201: { description: "投票した", schema: PerformerVote },
+      400: errors.badRequest,
+      401: errors.unauthorized,
+      403: errors.banned,
+      422: { description: "この曲に 8 人入れた", schema: errors.badRequest.schema },
+      429: errors.rateLimited,
+    },
+  },
+  deletePerformer: {
+    summary: "曲の出演者予想の投票を取り消す",
+    tags: TAGS,
+    responses: {
+      200: {
+        description: "取り消した (投票していなければ not_voted: true)",
+        schema: v.object({ idol_id: v.string(), vote_count: v.number(), not_voted: v.optional(v.literal(true)) }),
+      },
+      400: errors.badRequest,
+      401: errors.unauthorized,
+    },
+  },
+  likes: {
+    summary: "公演の曲の「良かった」の数と自分の状態",
+    tags: TAGS,
+    responses: {
+      200: {
+        description: "曲ごとの数",
+        schema: v.array(v.object({ song_id: v.string(), like_count: v.number(), has_user_liked: v.boolean() })),
+      },
+      400: errors.badRequest,
+    },
+  },
+  postLike: {
+    summary: "曲に「良かった」を付ける (何度呼んでも 1 つ)",
+    tags: TAGS,
+    responses: {
+      200: { description: "付けた", schema: LikeState },
+      400: errors.badRequest,
+      401: errors.unauthorized,
+      403: errors.banned,
+    },
+  },
+  deleteLike: {
+    summary: "曲の「良かった」を外す",
+    tags: TAGS,
+    responses: { 200: { description: "外した", schema: LikeState }, 400: errors.badRequest, 401: errors.unauthorized },
+  },
+} satisfies Record<string, RouteDoc>;
 
 /**
  * /me/predictions, /shows/:showId/predictions,
@@ -27,17 +193,17 @@ import { readJsonBody, requireActiveUser, requireOpaqueKey } from "./guards";
  * /shows/:showId/songs/:songId/like。
  */
 export const setlistPredictionsRoutes: readonly Route[] = [
-  { method: "GET", path: "/me/predictions", handler: guarded(authUser)(getMyPredictions) },
-  { method: "GET", path: "/me/predictions/count", handler: guarded(authUser)(getMyPredictionsCount) },
-  { method: "GET", path: "/shows/:showId/predictions", handler: guarded(pathParam("showId", "show_id"), optionalUser)(getPredictions) },
-  { method: "POST", path: "/shows/:showId/predictions", handler: guarded(pathParam("showId", "show_id"), authUser)(postPrediction) },
-  { method: "DELETE", path: "/shows/:showId/predictions/:songId", handler: guarded(pathParam("showId", "show_id"), pathParam("songId", "song_id"), authUser)(deletePrediction) },
-  { method: "GET", path: "/shows/:showId/songs/:songId/performers", handler: guarded(pathParam("showId", "show_id"), pathParam("songId", "song_id"), optionalUser)(getPerformers) },
-  { method: "POST", path: "/shows/:showId/songs/:songId/performers", handler: guarded(pathParam("showId", "show_id"), pathParam("songId", "song_id"), authUser)(postPerformer) },
-  { method: "DELETE", path: "/shows/:showId/songs/:songId/performers/:idolId", handler: guarded(pathParam("showId", "show_id"), pathParam("songId", "song_id"), pathParam("idolId", "idol_id"), authUser)(deletePerformer) },
-  { method: "GET", path: "/shows/:showId/likes", handler: guarded(pathParam("showId", "show_id"), optionalUser)(getLikes) },
-  { method: "POST", path: "/shows/:showId/songs/:songId/like", handler: guarded(pathParam("showId", "show_id"), pathParam("songId", "song_id"), authUser)(postLike) },
-  { method: "DELETE", path: "/shows/:showId/songs/:songId/like", handler: guarded(pathParam("showId", "show_id"), pathParam("songId", "song_id"), authUser)(deleteLike) },
+  { method: "GET", path: "/me/predictions", handler: guarded(authUser)(getMyPredictions), doc: docs.myPredictions },
+  { method: "GET", path: "/me/predictions/count", handler: guarded(authUser)(getMyPredictionsCount), doc: docs.myPredictionsCount },
+  { method: "GET", path: "/shows/:showId/predictions", handler: guarded(pathParam("showId", "show_id"), optionalUser)(getPredictions), doc: docs.predictions },
+  { method: "POST", path: "/shows/:showId/predictions", handler: guarded(pathParam("showId", "show_id"), authUser)(postPrediction), doc: docs.postPrediction },
+  { method: "DELETE", path: "/shows/:showId/predictions/:songId", handler: guarded(pathParam("showId", "show_id"), pathParam("songId", "song_id"), authUser)(deletePrediction), doc: docs.deletePrediction },
+  { method: "GET", path: "/shows/:showId/songs/:songId/performers", handler: guarded(pathParam("showId", "show_id"), pathParam("songId", "song_id"), optionalUser)(getPerformers), doc: docs.performers },
+  { method: "POST", path: "/shows/:showId/songs/:songId/performers", handler: guarded(pathParam("showId", "show_id"), pathParam("songId", "song_id"), authUser)(postPerformer), doc: docs.postPerformer },
+  { method: "DELETE", path: "/shows/:showId/songs/:songId/performers/:idolId", handler: guarded(pathParam("showId", "show_id"), pathParam("songId", "song_id"), pathParam("idolId", "idol_id"), authUser)(deletePerformer), doc: docs.deletePerformer },
+  { method: "GET", path: "/shows/:showId/likes", handler: guarded(pathParam("showId", "show_id"), optionalUser)(getLikes), doc: docs.likes },
+  { method: "POST", path: "/shows/:showId/songs/:songId/like", handler: guarded(pathParam("showId", "show_id"), pathParam("songId", "song_id"), authUser)(postLike), doc: docs.postLike },
+  { method: "DELETE", path: "/shows/:showId/songs/:songId/like", handler: guarded(pathParam("showId", "show_id"), pathParam("songId", "song_id"), authUser)(deleteLike), doc: docs.deleteLike },
 ];
 
 // ================================================================
