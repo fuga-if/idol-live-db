@@ -6,10 +6,11 @@
 //
 // payload の中身 (JSON 妥当性含む) はクライアント側の責務。Worker はただの文字列ストレージ。
 
-import { getAuthUser } from "../auth";
+import { getAuthUser, type AuthUser } from "../auth";
 import { checkRateLimit } from "../rate_limit";
-import type { Route } from "../routing";
+import { guarded, type Route } from "../routing";
 import type { RouteContext } from "./context";
+import { authUser } from "./steps";
 import { decodePathParam, readJsonBody, requireActiveUser } from "./guards";
 
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // 紛らわしい 0/O/1/I/L を除いた32文字
@@ -20,7 +21,7 @@ const MAX_INSERT_RETRIES = 5;
 
 /** POST /transfer と GET /transfer/:code。 */
 export const transferRoutes: readonly Route[] = [
-  { method: "POST", path: "/transfer", handler: (ctx) => createTransfer(ctx) },
+  { method: "POST", path: "/transfer", handler: guarded(authUser)(createTransfer) },
   {
     method: "GET", path: "/transfer/:code", handler: (ctx, p) => {
       const code = decodePathParam(ctx, p.code, "code");
@@ -44,12 +45,8 @@ function generateCode(): string {
 // POST /transfer
 // ---------------------------------------------------------------------------
 
-async function createTransfer(ctx: RouteContext): Promise<Response> {
-  const { request, env, json, error, rateLimitResponse } = ctx;
-
-  const user = await getAuthUser(request, env);
-  if (!user) return error("Unauthorized", 401);
-
+async function createTransfer(ctx: RouteContext, { user }: { user: AuthUser }): Promise<Response> {
+  const { env, json, error, rateLimitResponse } = ctx;
   const [inactive, rl] = await Promise.all([
     requireActiveUser(ctx, user),
     checkRateLimit(env.DB, user.uid, "transfer_create"),

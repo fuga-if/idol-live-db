@@ -6,11 +6,12 @@
 //
 // 書き手のページの解決 (@ID → 書き手、手放した @ID → 今の @ID) は routes/notes.ts の handleWriter。
 
-import { getAuthUser } from "../auth";
+import { getAuthUser, type AuthUser } from "../auth";
 import { checkRateLimit } from "../rate_limit";
 import { upsertUser } from "../users";
-import type { Route } from "../routing";
+import { guarded, type Route } from "../routing";
 import type { RouteContext } from "./context";
+import { authUser } from "./steps";
 import { readJsonBody, requireActiveUser } from "./guards";
 
 /** 変えてから次に変えられるまでの日数。手放した @ID を伏せておく日数も同じ。 */
@@ -71,7 +72,7 @@ function changeableAt(changedAt: string | null): string | null {
 export const handlesRoutes: readonly Route[] = [
   { method: "GET", path: "/handles/:handle{[^/]{1,40}}", handler: (ctx, p) => checkHandle(ctx, p.handle) },
   // method を見る前にログインを確かめる (どの method でも未ログインは 401)。GET / PUT 以外は 404。
-  { method: "ALL", path: "/users/me/handle", handler: (ctx) => myHandle(ctx) },
+  { method: "ALL", path: "/users/me/handle", handler: guarded(authUser)(myHandle) },
 ];
 
 async function checkHandle(ctx: RouteContext, rawHandle: string): Promise<Response> {
@@ -82,11 +83,8 @@ async function checkHandle(ctx: RouteContext, rawHandle: string): Promise<Respon
   return json({ handle, available: problem === null, ...(problem ? { reason: problem } : {}) }, 200, { "Cache-Control": "no-store" });
 }
 
-async function myHandle(ctx: RouteContext): Promise<Response | null> {
-  const { request, env, json, error } = ctx;
-  const user = await getAuthUser(request, env);
-  if (!user) return error("Unauthorized", 401);
-
+async function myHandle(ctx: RouteContext, { user }: { user: AuthUser }): Promise<Response | null> {
+  const { request, env, json } = ctx;
   if (request.method === "GET") {
     const row = await env.DB.prepare("SELECT handle, handle_changed_at FROM users WHERE id = ?")
       .bind(user.uid)

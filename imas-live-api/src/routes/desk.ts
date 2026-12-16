@@ -22,9 +22,10 @@
 
 import { jstDay } from "../p_desk";
 import { parseScopeIds } from "../validation";
-import { getAuthUser } from "../auth";
-import type { Route } from "../routing";
+import type { AuthUser } from "../auth";
+import { guarded, type Route } from "../routing";
 import type { RouteContext } from "./context";
+import { authUser } from "./steps";
 
 // 取り込み (30 分ごと) の直後に古い空の応答が長く残らないよう、短めに持つ。
 const DESK_MAX_AGE_SECONDS = 120;
@@ -225,13 +226,11 @@ async function loadReads(ctx: RouteContext, uid: string): Promise<DeskReads> {
 }
 
 export const deskReadsRoutes: readonly Route[] = [
-  { method: ["GET", "PUT"], path: "/me/desk-reads", handler: (ctx) => handleDeskReads(ctx) },
+  { method: ["GET", "PUT"], path: "/me/desk-reads", handler: guarded(authUser)(handleDeskReads) },
 ];
 
-async function handleDeskReads(ctx: RouteContext): Promise<Response> {
+async function handleDeskReads(ctx: RouteContext, { user }: { user: AuthUser }): Promise<Response> {
   const { request, env, json, error } = ctx;
-  const user = await getAuthUser(request, env);
-  if (!user) return error("Unauthorized", 401);
   const PRIVATE = { "Cache-Control": "private, no-store" };
   if (request.method === "GET") return json(await loadReads(ctx, user.uid), 200, PRIVATE);
 

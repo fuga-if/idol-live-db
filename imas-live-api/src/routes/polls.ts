@@ -6,16 +6,17 @@
 // ⚠️ 本文は index.ts から移動しただけで、SQL もレスポンス JSON のキーも
 //    ステータスコードも Cache-Control も変えていない。
 
-import { getAuthUser } from "../auth";
+import type { AuthUser } from "../auth";
 import { checkRateLimit, peekRateLimit, VOTE_LIMIT } from "../rate_limit";
 import { upsertUser, checkIsAdmin, isAllowlistedAdmin } from "../users";
 import {
   parsePositiveInt, parseScopeIds, validateOpaqueKey, validateScopeIdsAgainstTable,
 } from "../validation";
 import { AGES, CAREERS, GENDERS, readPollSegments } from "../poll_segments";
-import type { RawParams, Route } from "../routing";
+import { guarded, type RawParams, type Route } from "../routing";
 import type { RouteContext } from "./context";
-import { decodePathParam, readJsonBody, requireActiveUser, requireOpaqueKey } from "./guards";
+import { authUser, optionalUser, pathParam } from "./steps";
+import { readJsonBody, requireActiveUser, requireOpaqueKey } from "./guards";
 
 /** 古いアプリが読める種類。kinds=v2 が無い呼び出しにはこれだけ返す (docs/POLLS-V2.md §3.2)。 */
 const LEGACY_KINDS_SQL = "p.target_type IN ('song','idol','unit') AND p.hide_interim = 0";
@@ -92,17 +93,17 @@ function checkEntityShape(targetType: string, id: string): string | null {
 export const pollsRoutes: readonly Route[] = [
   { method: "GET", path: "/polls/months", handler: (ctx) => getPollMonths(ctx) },
   { method: "GET", path: "/polls/counts", handler: (ctx) => getPollCounts(ctx) },
-  { method: "GET", path: "/polls/quota", handler: (ctx) => getPollQuota(ctx) },
-  { method: "GET", path: "/polls", handler: (ctx) => getPolls(ctx) },
-  { method: "GET", path: "/polls/subjects", handler: (ctx) => getPollSubjects(ctx) },
+  { method: "GET", path: "/polls/quota", handler: guarded(authUser)(getPollQuota) },
+  { method: "GET", path: "/polls", handler: guarded(optionalUser)(getPolls) },
+  { method: "GET", path: "/polls/subjects", handler: guarded(optionalUser)(getPollSubjects) },
   { method: "GET", path: "/polls/results", handler: (ctx, p) => getPollResults(ctx, p) },
-  { method: "GET", path: "/polls/achievements/:id", handler: (ctx, p) => getPollAchievements(ctx, p) },
-  { method: "GET", path: "/polls/:id", handler: (ctx, p) => getPoll(ctx, p) },
-  { method: "POST", path: "/polls", handler: (ctx) => postPoll(ctx) },
-  { method: "POST", path: "/polls/:id/votes", handler: (ctx, p) => postPollVote(ctx, p) },
-  { method: "DELETE", path: "/polls/:id/votes/:entityId", handler: (ctx, p) => deletePollVote(ctx, p) },
-  { method: "GET", path: "/polls/:id/segments", handler: (ctx, p) => getPollSegments(ctx, p) },
-  { method: "DELETE", path: "/polls/:id", handler: (ctx, p) => deletePoll(ctx, p) },
+  { method: "GET", path: "/polls/achievements/:id", handler: guarded(pathParam("id", "entity_id"))(getPollAchievements) },
+  { method: "GET", path: "/polls/:id", handler: guarded(pathParam("id", "poll_id"), optionalUser)(getPoll) },
+  { method: "POST", path: "/polls", handler: guarded(authUser)(postPoll) },
+  { method: "POST", path: "/polls/:id/votes", handler: guarded(pathParam("id", "poll_id"), authUser)(postPollVote) },
+  { method: "DELETE", path: "/polls/:id/votes/:entityId", handler: guarded(pathParam("id", "poll_id"), pathParam("entityId", "entity_id"), authUser)(deletePollVote) },
+  { method: "GET", path: "/polls/:id/segments", handler: guarded(pathParam("id", "poll_id"))(getPollSegments) },
+  { method: "DELETE", path: "/polls/:id", handler: guarded(pathParam("id", "poll_id"), authUser)(deletePoll) },
 ];
 
 // ----------------------------------------------------------------
@@ -158,10 +159,8 @@ async function getPollCounts(ctx: RouteContext): Promise<Response | null> {
 // GET /polls/quota — 今日あと何件お題を作れるか (auth必須)。作成画面の頭に出す
 //   ※ /polls/:id より前に置く。数えるだけで枠は使わない。人ごとの値なので no-store
 // ----------------------------------------------------------------
-async function getPollQuota(ctx: RouteContext): Promise<Response | null> {
-  const { request, env, json, error } = ctx;
-  const user = await getAuthUser(request, env);
-  if (!user) return error("Unauthorized", 401);
+async function getPollQuota(ctx: RouteContext, { user }: { user: AuthUser }): Promise<Response | null> {
+  const { env, json } = ctx;
   const quota = await peekRateLimit(env.DB, user.uid, "poll");
   return json(quota, 200, { "Cache-Control": "private, no-store" });
 }
@@ -176,9 +175,8 @@ async function getPollQuota(ctx: RouteContext): Promise<Response | null> {
 // sort   = 並びの軸。ends=締切 (既定) / created=作った日時 / votes=票の合計。知らない値は ends
 // order  = asc / desc。省略時は今までと同じ (active は締切の近い順 = asc、past は新しい順 = desc)。
 //          軸を指定して order を省くと、その軸の既定 (created / votes は desc = 新しい順・多い順)
-async function getPolls(ctx: RouteContext): Promise<Response | null> {
-  const { request, env, url, json, error } = ctx;
-  const authUser = await getAuthUser(request, env);
+async function getPolls(ctx: RouteContext, { user: authUser }: { user: AuthUser | null }): Promise<Response | null> {
+  const { env, url, json, error } = ctx;
   const uid = authUser?.uid ?? "";
   const statusParam = url.searchParams.get("status") ?? "active";
   const monthParam = url.searchParams.get("month");
@@ -216,9 +214,8 @@ async function getPolls(ctx: RouteContext): Promise<Response | null> {
 // GET /polls/subjects?keys=idol:ID,unit:ID&status=active|all&kinds=v2 — 主役で引く (auth任意)
 //   ※ /polls/:id より前に置く。形は一覧の行と同じ (自分の票数入り)
 // ----------------------------------------------------------------
-async function getPollSubjects(ctx: RouteContext): Promise<Response | null> {
-  const { request, env, url, json, error } = ctx;
-  const authUser = await getAuthUser(request, env);
+async function getPollSubjects(ctx: RouteContext, { user: authUser }: { user: AuthUser | null }): Promise<Response | null> {
+  const { env, url, json, error } = ctx;
   const uid = authUser?.uid ?? "";
   const statusParam = url.searchParams.get("status") ?? "active";
   if (statusParam !== "active" && statusParam !== "all") return error("status must be 'active' or 'all'", 400);
@@ -287,10 +284,8 @@ async function getPollResults(ctx: RouteContext, p: RawParams): Promise<Response
 // ----------------------------------------------------------------
 // GET /polls/achievements/:entityId — その曲/アイドルが終了お題で取った順位 (上位3位まで)
 // ----------------------------------------------------------------
-async function getPollAchievements(ctx: RouteContext, p: RawParams): Promise<Response | null> {
+async function getPollAchievements(ctx: RouteContext, { id: entityId }: { id: string }, p: RawParams): Promise<Response | null> {
   const { env, url, json } = ctx;
-  const entityId = decodePathParam(ctx, p.id, "entity_id");
-  if (entityId instanceof Response) return entityId;
   // 先に entity_id でエントリを絞り、その曲/アイドルが出たお題の中だけで順位を出す。
   // 旧実装は「終了お題の全エントリを RANK してから entity_id で絞る」形で、
   // 1 回あたり 3,954 行 (poll_entries ほぼ全件) を読んでいた。
@@ -325,11 +320,8 @@ async function getPollAchievements(ctx: RouteContext, p: RawParams): Promise<Res
 // ----------------------------------------------------------------
 // GET /polls/:id — 投票詳細 (auth任意)
 // ----------------------------------------------------------------
-async function getPoll(ctx: RouteContext, p: RawParams): Promise<Response | null> {
-  const { request, env, url, json, error } = ctx;
-  const pollId = decodePathParam(ctx, p.id, "poll_id");
-  if (pollId instanceof Response) return pollId;
-  const authUser = await getAuthUser(request, env);
+async function getPoll(ctx: RouteContext, { id: pollId, user: authUser }: { id: string; user: AuthUser | null }, p: RawParams): Promise<Response | null> {
+  const { env, url, json, error } = ctx;
   const uid = authUser?.uid ?? "";
 
   const poll = await env.DB.prepare(`
@@ -476,11 +468,8 @@ async function getPoll(ctx: RouteContext, p: RawParams): Promise<Response | null
 // ----------------------------------------------------------------
 // POST /polls — お題作成 (auth必須・rate limit "poll")
 // ----------------------------------------------------------------
-async function postPoll(ctx: RouteContext): Promise<Response | null> {
-  const { request, env, json, error, rateLimitResponse } = ctx;
-  const user = await getAuthUser(request, env);
-  if (!user) return error("Unauthorized", 401);
-
+async function postPoll(ctx: RouteContext, { user }: { user: AuthUser }): Promise<Response | null> {
+  const { env, json, error, rateLimitResponse } = ctx;
   const [inactive, rl] = await Promise.all([
     requireActiveUser(ctx, user),
     checkRateLimit(env.DB, user.uid, "poll"),
@@ -635,13 +624,8 @@ async function postPoll(ctx: RouteContext): Promise<Response | null> {
 // ----------------------------------------------------------------
 // POST /polls/:id/votes — 投票 (auth必須。1 お題 3 票の上限だけで、1 日の枠は持たない)
 // ----------------------------------------------------------------
-async function postPollVote(ctx: RouteContext, p: RawParams): Promise<Response | null> {
-  const { request, env, json, error } = ctx;
-  const pollId = decodePathParam(ctx, p.id, "poll_id");
-  if (pollId instanceof Response) return pollId;
-  const user = await getAuthUser(request, env);
-  if (!user) return error("Unauthorized", 401);
-
+async function postPollVote(ctx: RouteContext, { id: pollId, user }: { id: string; user: AuthUser }): Promise<Response | null> {
+  const { env, json, error } = ctx;
   // 1 日の枠 (旧 poll_vote、60 票) は 2026-11-25 に外した。開催中のお題が 79 件に増え、
   // 全部に入れたい人が枠切れで投票できなくなっていた。1 お題 3 票の上限 (VOTE_LIMIT) が
   // 1 人が動かせる票数をお題ごとに抑えているので、日次の枠は要らない。
@@ -778,15 +762,8 @@ async function postPollVote(ctx: RouteContext, p: RawParams): Promise<Response |
 // ----------------------------------------------------------------
 // DELETE /polls/:id/votes/:entityId — 投票取消 (auth必須)
 // ----------------------------------------------------------------
-async function deletePollVote(ctx: RouteContext, p: RawParams): Promise<Response | null> {
-  const { request, env, json, error } = ctx;
-  const pollId = decodePathParam(ctx, p.id, "poll_id");
-  if (pollId instanceof Response) return pollId;
-  const entityId = decodePathParam(ctx, p.entityId, "entity_id");
-  if (entityId instanceof Response) return entityId;
-  const user = await getAuthUser(request, env);
-  if (!user) return error("Unauthorized", 401);
-
+async function deletePollVote(ctx: RouteContext, { id: pollId, entityId, user }: { id: string; entityId: string; user: AuthUser }, p: RawParams): Promise<Response | null> {
+  const { env, json, error } = ctx;
   // 締切後は取り消せない (結果と区分の集計が動かないように)。お題の締切と自分の票を 1 文で読む。
   const vote = await env.DB.prepare(
     `SELECT CAST(strftime('%s', p.ends_at) AS INTEGER) AS ends_at, p.hide_interim,
@@ -852,10 +829,8 @@ async function deletePollVote(ctx: RouteContext, p: RawParams): Promise<Response
 // ----------------------------------------------------------------
 // GET /polls/:id/segments — 投票者の属性ごとの結果 (締切後だけ。docs/POLLS-V2.md §3.4)
 // ----------------------------------------------------------------
-async function getPollSegments(ctx: RouteContext, p: RawParams): Promise<Response | null> {
+async function getPollSegments(ctx: RouteContext, { id: pollId }: { id: string }): Promise<Response | null> {
   const { env, url, json, error } = ctx;
-  const pollId = decodePathParam(ctx, p.id, "poll_id");
-  if (pollId instanceof Response) return pollId;
   const poll = await env.DB.prepare(
     "SELECT status, CAST(strftime('%s', ends_at) AS INTEGER) AS ends_at FROM polls WHERE id = ?"
   )
@@ -878,13 +853,8 @@ async function getPollSegments(ctx: RouteContext, p: RawParams): Promise<Respons
 // ----------------------------------------------------------------
 // DELETE /polls/:id — お題削除（作成者本人 or admin → status='removed'）
 // ----------------------------------------------------------------
-async function deletePoll(ctx: RouteContext, p: RawParams): Promise<Response | null> {
-  const { request, env, json, error } = ctx;
-  const pollId = decodePathParam(ctx, p.id, "poll_id");
-  if (pollId instanceof Response) return pollId;
-  const user = await getAuthUser(request, env);
-  if (!user) return error("Unauthorized", 401);
-
+async function deletePoll(ctx: RouteContext, { id: pollId, user }: { id: string; user: AuthUser }): Promise<Response | null> {
+  const { env, json, error } = ctx;
   const poll = await env.DB.prepare(
     "SELECT id, created_by, status FROM polls WHERE id = ?"
   )

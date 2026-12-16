@@ -11,14 +11,15 @@
 //    ステータスコードも Cache-Control も変えていない
 //    (そのあと Q-10 で、一覧の first_voted_by の値を先頭 8 文字にした。キーは残す)。
 
-import { getAuthUser } from "../auth";
+import type { AuthUser } from "../auth";
 import { maskUserRef } from "../masking";
 import { checkRateLimit, VOTE_LIMIT } from "../rate_limit";
 import { upsertUser } from "../users";
 import { validateOpaqueKey } from "../validation";
-import type { RawParams, Route } from "../routing";
+import { guarded, type Route } from "../routing";
 import type { RouteContext } from "./context";
-import { decodePathParam, readJsonBody, requireActiveUser, requireOpaqueKey } from "./guards";
+import { authUser, optionalUser, pathParam } from "./steps";
+import { readJsonBody, requireActiveUser, requireOpaqueKey } from "./guards";
 
 /**
  * /me/predictions, /shows/:showId/predictions,
@@ -26,17 +27,17 @@ import { decodePathParam, readJsonBody, requireActiveUser, requireOpaqueKey } fr
  * /shows/:showId/songs/:songId/like。
  */
 export const setlistPredictionsRoutes: readonly Route[] = [
-  { method: "GET", path: "/me/predictions", handler: (ctx) => getMyPredictions(ctx) },
-  { method: "GET", path: "/me/predictions/count", handler: (ctx) => getMyPredictionsCount(ctx) },
-  { method: "GET", path: "/shows/:showId/predictions", handler: (ctx, p) => getPredictions(ctx, p) },
-  { method: "POST", path: "/shows/:showId/predictions", handler: (ctx, p) => postPrediction(ctx, p) },
-  { method: "DELETE", path: "/shows/:showId/predictions/:songId", handler: (ctx, p) => deletePrediction(ctx, p) },
-  { method: "GET", path: "/shows/:showId/songs/:songId/performers", handler: (ctx, p) => getPerformers(ctx, p) },
-  { method: "POST", path: "/shows/:showId/songs/:songId/performers", handler: (ctx, p) => postPerformer(ctx, p) },
-  { method: "DELETE", path: "/shows/:showId/songs/:songId/performers/:idolId", handler: (ctx, p) => deletePerformer(ctx, p) },
-  { method: "GET", path: "/shows/:showId/likes", handler: (ctx, p) => getLikes(ctx, p) },
-  { method: "POST", path: "/shows/:showId/songs/:songId/like", handler: (ctx, p) => postLike(ctx, p) },
-  { method: "DELETE", path: "/shows/:showId/songs/:songId/like", handler: (ctx, p) => deleteLike(ctx, p) },
+  { method: "GET", path: "/me/predictions", handler: guarded(authUser)(getMyPredictions) },
+  { method: "GET", path: "/me/predictions/count", handler: guarded(authUser)(getMyPredictionsCount) },
+  { method: "GET", path: "/shows/:showId/predictions", handler: guarded(pathParam("showId", "show_id"), optionalUser)(getPredictions) },
+  { method: "POST", path: "/shows/:showId/predictions", handler: guarded(pathParam("showId", "show_id"), authUser)(postPrediction) },
+  { method: "DELETE", path: "/shows/:showId/predictions/:songId", handler: guarded(pathParam("showId", "show_id"), pathParam("songId", "song_id"), authUser)(deletePrediction) },
+  { method: "GET", path: "/shows/:showId/songs/:songId/performers", handler: guarded(pathParam("showId", "show_id"), pathParam("songId", "song_id"), optionalUser)(getPerformers) },
+  { method: "POST", path: "/shows/:showId/songs/:songId/performers", handler: guarded(pathParam("showId", "show_id"), pathParam("songId", "song_id"), authUser)(postPerformer) },
+  { method: "DELETE", path: "/shows/:showId/songs/:songId/performers/:idolId", handler: guarded(pathParam("showId", "show_id"), pathParam("songId", "song_id"), pathParam("idolId", "idol_id"), authUser)(deletePerformer) },
+  { method: "GET", path: "/shows/:showId/likes", handler: guarded(pathParam("showId", "show_id"), optionalUser)(getLikes) },
+  { method: "POST", path: "/shows/:showId/songs/:songId/like", handler: guarded(pathParam("showId", "show_id"), pathParam("songId", "song_id"), authUser)(postLike) },
+  { method: "DELETE", path: "/shows/:showId/songs/:songId/like", handler: guarded(pathParam("showId", "show_id"), pathParam("songId", "song_id"), authUser)(deleteLike) },
 ];
 
 // ================================================================
@@ -47,10 +48,8 @@ export const setlistPredictionsRoutes: readonly Route[] = [
 // ----------------------------------------------------------------
 // 曲メタ・公演メタは返さず show_id/song_id のみ。iOS が local カタログで解決する
 // (D1 songs ミラー非依存)。
-async function getMyPredictions(ctx: RouteContext): Promise<Response | null> {
-  const { request, env, url, json, error } = ctx;
-  const user = await getAuthUser(request, env);
-  if (!user) return error("Unauthorized", 401);
+async function getMyPredictions(ctx: RouteContext, { user }: { user: AuthUser }): Promise<Response | null> {
+  const { env, url, json } = ctx;
   // limit を付けた呼び出しはページ単位 (上限 100)。続きは before=<voted_at>|<show_id>|<song_id>
   // (直前ページ末尾の行の値)。limit なしの旧アプリは今までどおり新しい 200 件。応答は配列のまま。
   const limitParam = url.searchParams.get("limit");
@@ -73,10 +72,8 @@ async function getMyPredictions(ctx: RouteContext): Promise<Response | null> {
 // ----------------------------------------------------------------
 // GET /me/predictions/count — 自分の予想の票数 (プロデュース画面の数字用。一覧は読まない)
 // ----------------------------------------------------------------
-async function getMyPredictionsCount(ctx: RouteContext): Promise<Response | null> {
-  const { request, env, json, error } = ctx;
-  const user = await getAuthUser(request, env);
-  if (!user) return error("Unauthorized", 401);
+async function getMyPredictionsCount(ctx: RouteContext, { user }: { user: AuthUser }): Promise<Response | null> {
+  const { env, json } = ctx;
   const r = await env.DB.prepare(
     "SELECT COUNT(*) AS count FROM setlist_prediction_votes WHERE user_id = ?"
   ).bind(user.uid).first<{ count: number }>();
@@ -87,11 +84,8 @@ async function getMyPredictionsCount(ctx: RouteContext): Promise<Response | null
 // GET /shows/:showId/predictions — 予想一覧 (auth optional)
 // ----------------------------------------------------------------
 // 公演単位の予想に統一 (旧 event-level 予想は 2026-05-28 クリーンスタートで全削除)
-async function getPredictions(ctx: RouteContext, p: RawParams): Promise<Response | null> {
-  const { request, env, json } = ctx;
-  const showId = decodePathParam(ctx, p.showId, "show_id");
-  if (showId instanceof Response) return showId;
-  const authUser = await getAuthUser(request, env);
+async function getPredictions(ctx: RouteContext, { showId, user: authUser }: { showId: string; user: AuthUser | null }): Promise<Response | null> {
+  const { env, json } = ctx;
   const uid = authUser?.uid ?? "";
 
   // 曲メタデータ (title/artwork 等) は返さない。song_id はカタログ非依存の不透明キーとして扱い、
@@ -129,13 +123,8 @@ async function getPredictions(ctx: RouteContext, p: RawParams): Promise<Response
 // ----------------------------------------------------------------
 // POST /shows/:showId/predictions — 投票 (auth必須)
 // ----------------------------------------------------------------
-async function postPrediction(ctx: RouteContext, p: RawParams): Promise<Response | null> {
-  const { request, env, json, error, rateLimitResponse } = ctx;
-  const showId = decodePathParam(ctx, p.showId, "show_id");
-  if (showId instanceof Response) return showId;
-  const user = await getAuthUser(request, env);
-  if (!user) return error("Unauthorized", 401);
-
+async function postPrediction(ctx: RouteContext, { showId, user }: { showId: string; user: AuthUser }): Promise<Response | null> {
+  const { env, json, error, rateLimitResponse } = ctx;
   const [inactive, rl] = await Promise.all([
     requireActiveUser(ctx, user),
     checkRateLimit(env.DB, user.uid, "prediction"),
@@ -212,15 +201,8 @@ async function postPrediction(ctx: RouteContext, p: RawParams): Promise<Response
 // ----------------------------------------------------------------
 // DELETE /shows/:showId/predictions/:songId — 投票取消 (auth必須)
 // ----------------------------------------------------------------
-async function deletePrediction(ctx: RouteContext, p: RawParams): Promise<Response | null> {
-  const { request, env, json, error } = ctx;
-  const showId = decodePathParam(ctx, p.showId, "show_id");
-  if (showId instanceof Response) return showId;
-  const songId = decodePathParam(ctx, p.songId, "song_id");
-  if (songId instanceof Response) return songId;
-  const user = await getAuthUser(request, env);
-  if (!user) return error("Unauthorized", 401);
-
+async function deletePrediction(ctx: RouteContext, { showId, songId, user }: { showId: string; songId: string; user: AuthUser }): Promise<Response | null> {
+  const { env, json } = ctx;
   const vote = await env.DB.prepare(
     "SELECT 1 FROM setlist_prediction_votes WHERE show_id = ? AND song_id = ? AND user_id = ?"
   )
@@ -263,13 +245,8 @@ async function deletePrediction(ctx: RouteContext, p: RawParams): Promise<Respon
 // ----------------------------------------------------------------
 // idol_id は不透明キー。名前/色の解決は iOS ローカル DB が担う (D1 join なし)。
 // has_user_voted を含む user 固有データなので Cache-Control は付けない。
-async function getPerformers(ctx: RouteContext, p: RawParams): Promise<Response | null> {
-  const { request, env, json } = ctx;
-  const showId = decodePathParam(ctx, p.showId, "show_id");
-  if (showId instanceof Response) return showId;
-  const songId = decodePathParam(ctx, p.songId, "song_id");
-  if (songId instanceof Response) return songId;
-  const authUser = await getAuthUser(request, env);
+async function getPerformers(ctx: RouteContext, { showId, songId, user: authUser }: { showId: string; songId: string; user: AuthUser | null }): Promise<Response | null> {
+  const { env, json } = ctx;
   const uid = authUser?.uid ?? "";
 
   const { results } = await env.DB.prepare(`
@@ -307,15 +284,8 @@ async function getPerformers(ctx: RouteContext, p: RawParams): Promise<Response 
 // POST /shows/:showId/songs/:songId/performers — 出演者予想投票 (auth必須)
 // ----------------------------------------------------------------
 // 1曲あたり同一 user の投票上限は 8 人 (ユニット曲・全体曲対応のため複数選択許可)。
-async function postPerformer(ctx: RouteContext, p: RawParams): Promise<Response | null> {
-  const { request, env, json, error, rateLimitResponse } = ctx;
-  const showId = decodePathParam(ctx, p.showId, "show_id");
-  if (showId instanceof Response) return showId;
-  const songId = decodePathParam(ctx, p.songId, "song_id");
-  if (songId instanceof Response) return songId;
-  const user = await getAuthUser(request, env);
-  if (!user) return error("Unauthorized", 401);
-
+async function postPerformer(ctx: RouteContext, { showId, songId, user }: { showId: string; songId: string; user: AuthUser }): Promise<Response | null> {
+  const { env, json, error, rateLimitResponse } = ctx;
   const inactive = await requireActiveUser(ctx, user);
   if (inactive) return inactive;
 
@@ -383,17 +353,8 @@ async function postPerformer(ctx: RouteContext, p: RawParams): Promise<Response 
 // ----------------------------------------------------------------
 // DELETE /shows/:showId/songs/:songId/performers/:idolId — 出演者予想取消 (auth必須)
 // ----------------------------------------------------------------
-async function deletePerformer(ctx: RouteContext, p: RawParams): Promise<Response | null> {
-  const { request, env, json, error } = ctx;
-  const showId = decodePathParam(ctx, p.showId, "show_id");
-  if (showId instanceof Response) return showId;
-  const songId = decodePathParam(ctx, p.songId, "song_id");
-  if (songId instanceof Response) return songId;
-  const idolId = decodePathParam(ctx, p.idolId, "idol_id");
-  if (idolId instanceof Response) return idolId;
-  const user = await getAuthUser(request, env);
-  if (!user) return error("Unauthorized", 401);
-
+async function deletePerformer(ctx: RouteContext, { showId, songId, idolId, user }: { showId: string; songId: string; idolId: string; user: AuthUser }): Promise<Response | null> {
+  const { env, json } = ctx;
   const vote = await env.DB.prepare(
     "SELECT 1 FROM setlist_performer_prediction_votes WHERE show_id = ? AND song_id = ? AND idol_id = ? AND user_id = ?"
   )
@@ -436,11 +397,8 @@ async function deletePerformer(ctx: RouteContext, p: RawParams): Promise<Respons
 // ----------------------------------------------------------------
 // ライブ後にユーザが「この曲良かった」と複数選択する star toggle 用。
 // 集計は count(*) で都度算出 (低トラフィック前提)。
-async function getLikes(ctx: RouteContext, p: RawParams): Promise<Response | null> {
-  const { request, env, json } = ctx;
-  const showId = decodePathParam(ctx, p.showId, "show_id");
-  if (showId instanceof Response) return showId;
-  const authUser = await getAuthUser(request, env);
+async function getLikes(ctx: RouteContext, { showId, user: authUser }: { showId: string; user: AuthUser | null }): Promise<Response | null> {
+  const { env, json } = ctx;
   const uid = authUser?.uid ?? "";
 
   const { results } = await env.DB.prepare(`
@@ -467,15 +425,8 @@ async function getLikes(ctx: RouteContext, p: RawParams): Promise<Response | nul
 // ----------------------------------------------------------------
 // POST /shows/:showId/songs/:songId/like — like 登録 (auth必須、 idempotent)
 // ----------------------------------------------------------------
-async function postLike(ctx: RouteContext, p: RawParams): Promise<Response | null> {
-  const { request, env, json, error } = ctx;
-  const showId = decodePathParam(ctx, p.showId, "show_id");
-  if (showId instanceof Response) return showId;
-  const songId = decodePathParam(ctx, p.songId, "song_id");
-  if (songId instanceof Response) return songId;
-  const user = await getAuthUser(request, env);
-  if (!user) return error("Unauthorized", 401);
-
+async function postLike(ctx: RouteContext, { showId, songId, user }: { showId: string; songId: string; user: AuthUser }): Promise<Response | null> {
+  const { env, json, error } = ctx;
   const likeSongIdErr = validateOpaqueKey(songId, "song_id");
   if (likeSongIdErr) return error(likeSongIdErr);
 
@@ -503,15 +454,8 @@ async function postLike(ctx: RouteContext, p: RawParams): Promise<Response | nul
 // ----------------------------------------------------------------
 // DELETE /shows/:showId/songs/:songId/like — like 解除
 // ----------------------------------------------------------------
-async function deleteLike(ctx: RouteContext, p: RawParams): Promise<Response | null> {
-  const { request, env, json, error } = ctx;
-  const showId = decodePathParam(ctx, p.showId, "show_id");
-  if (showId instanceof Response) return showId;
-  const songId = decodePathParam(ctx, p.songId, "song_id");
-  if (songId instanceof Response) return songId;
-  const user = await getAuthUser(request, env);
-  if (!user) return error("Unauthorized", 401);
-
+async function deleteLike(ctx: RouteContext, { showId, songId, user }: { showId: string; songId: string; user: AuthUser }): Promise<Response | null> {
+  const { env, json } = ctx;
   await env.DB.prepare(
     "DELETE FROM setlist_song_likes WHERE show_id = ? AND song_id = ? AND user_id = ?"
   )

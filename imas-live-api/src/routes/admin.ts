@@ -5,19 +5,20 @@
 //   GET  /admin/users/:id/edits — 対象ユーザーの編集の一覧 (revert.ts)
 // 歌詞の投入 (/admin/lyrics/*) は routes/lyrics.ts。
 
-import { getAuthUser } from "../auth";
+import type { AuthUser } from "../auth";
 import { handleGetAdminUserEdits, handlePostAdminRevertUser } from "../revert";
 import { checkIsAdmin } from "../users";
-import type { RawParams, Route } from "../routing";
+import { guarded, type Route } from "../routing";
 import type { RouteContext } from "./context";
-import { decodePathParam, readJsonBody } from "./guards";
+import { authUser, pathParam } from "./steps";
+import { readJsonBody } from "./guards";
 import { SUBMISSION_SOURCE } from "./lyric_submissions";
 
 /** /admin/ban・/admin/revert-user・/admin/users/:id/edits。 */
 export const adminRoutes: readonly Route[] = [
-  { method: "POST", path: "/admin/ban", handler: (ctx) => postBan(ctx) },
+  { method: "POST", path: "/admin/ban", handler: guarded(authUser)(postBan) },
   { method: "POST", path: "/admin/revert-user", handler: (ctx) => postRevertUser(ctx) },
-  { method: "GET", path: "/admin/users/:userId/edits", handler: (ctx, p) => getUserEdits(ctx, p) },
+  { method: "GET", path: "/admin/users/:userId/edits", handler: guarded(pathParam("userId", "user_id"))(getUserEdits) },
 ];
 
 // ----------------------------------------------------------------
@@ -28,10 +29,8 @@ export const adminRoutes: readonly Route[] = [
 // ここでは is_banned=1 に加え、BAN 対象が「他人の編集に付けた Good」を撤去する
 // (荒らしアカウントによる Good 水増しを巻き戻す。RedTeam edge_case)。
 // contribution_count は編集件数 (受け取った Good ではない) なので Good 撤去では変えない。
-async function postBan(ctx: RouteContext): Promise<Response | null> {
-  const { request, env, json, error } = ctx;
-  const user = await getAuthUser(request, env);
-  if (!user) return error("Unauthorized", 401);
+async function postBan(ctx: RouteContext, { user }: { user: AuthUser }): Promise<Response | null> {
+  const { env, json, error } = ctx;
   if (!(await checkIsAdmin(env, user.uid)))
     return error("Forbidden", 403);
 
@@ -71,8 +70,6 @@ async function postRevertUser(ctx: RouteContext): Promise<Response | null> {
 // ----------------------------------------------------------------
 // GET /admin/users/:id/edits — admin が対象ユーザーの編集 batch 一覧を閲覧
 // ----------------------------------------------------------------
-async function getUserEdits(ctx: RouteContext, p: RawParams): Promise<Response | null> {
-  const targetUserId = decodePathParam(ctx, p.userId, "user_id");
-  if (targetUserId instanceof Response) return targetUserId;
+async function getUserEdits(ctx: RouteContext, { userId: targetUserId }: { userId: string }): Promise<Response | null> {
   return handleGetAdminUserEdits(ctx, targetUserId);
 }

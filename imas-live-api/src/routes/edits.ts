@@ -15,9 +15,10 @@ import { handlePostEditRequests } from "../edit_requests";
 import { handleGetFeed, handleGetMyEdits } from "../feed";
 import { commitIpRateLimit } from "../rate_limit";
 import { handlePostRevertBatch } from "../revert";
-import type { RawParams, Route } from "../routing";
+import { guarded, type RawParams, type Route } from "../routing";
 import type { RouteContext } from "./context";
-import { decodePathParam, requireIpQuota } from "./guards";
+import { pathParam } from "./steps";
+import { requireIpQuota } from "./guards";
 
 /** 編集まわりのルート。 */
 export const editsRoutes: readonly Route[] = [
@@ -28,7 +29,7 @@ export const editsRoutes: readonly Route[] = [
   { method: "POST", path: "/edits/:batchId{[0-9]+}/revert", handler: (ctx, p) => postRevert(ctx, p) },
   { method: "POST", path: "/edits", handler: (ctx) => postEdits(ctx) },
   { method: "POST", path: "/edit-requests", handler: (ctx) => postEditRequests(ctx) },
-  { method: "GET", path: "/master/:recordType/:recordName/history", handler: (ctx, p) => getRecordHistory(ctx, p) },
+  { method: "GET", path: "/master/:recordType/:recordName/history", handler: guarded(pathParam("recordType", "record_type"), pathParam("recordName", "record_name"))(getRecordHistory) },
 ];
 
 // ================================================================
@@ -93,10 +94,6 @@ async function postEditRequests(ctx: RouteContext): Promise<Response | null> {
 // ----------------------------------------------------------------
 // GET /master/:recordType/:recordName/history — レコードの編集履歴
 // ----------------------------------------------------------------
-async function getRecordHistory(ctx: RouteContext, p: RawParams): Promise<Response | null> {
-  const recordType = decodePathParam(ctx, p.recordType, "record_type");
-  if (recordType instanceof Response) return recordType;
-  const recordName = decodePathParam(ctx, p.recordName, "record_name");
-  if (recordName instanceof Response) return recordName;
+async function getRecordHistory(ctx: RouteContext, { recordType, recordName }: { recordType: string; recordName: string }): Promise<Response | null> {
   return handleGetRecordHistory(ctx, recordType, recordName);
 }

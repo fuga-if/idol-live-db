@@ -9,11 +9,12 @@
 // ⚠️ ルート本文は index.ts から移動しただけで、SQL もレスポンス JSON のキーも
 //    ステータスコードも変えていない。審査済みリリース版が本番のこの API を叩いている。
 
-import { commitIpRateLimit } from "../rate_limit";
+import { commitIpRateLimit, type IpRateCheck } from "../rate_limit";
 import { parsePositiveInt } from "../validation";
-import type { RawParams, Route } from "../routing";
+import { guarded, type Route } from "../routing";
 import type { RouteContext } from "./context";
-import { decodePathParam, readJsonBody, requireDeviceWrite, requireOpaqueKey } from "./guards";
+import { deviceWrite, pathParam } from "./steps";
+import { readJsonBody, requireOpaqueKey } from "./guards";
 
 
 /**
@@ -74,23 +75,19 @@ export async function fetchPenlightVotes(
  * /favorites/* と /penlight/*。
  */
 export const deviceAggregatesRoutes: readonly Route[] = [
-  { method: "POST", path: "/favorites/toggle", handler: (ctx) => postFavoriteToggle(ctx) },
+  { method: "POST", path: "/favorites/toggle", handler: guarded(deviceWrite)(postFavoriteToggle) },
   { method: "GET", path: "/favorites/ranking", handler: (ctx) => getFavoriteRanking(ctx) },
   { method: "GET", path: "/penlight/palette", handler: (ctx) => getPenlightPalette(ctx) },
-  { method: "POST", path: "/penlight/vote", handler: (ctx) => postPenlightVote(ctx) },
-  { method: "DELETE", path: "/penlight/vote", handler: (ctx) => deletePenlightVote(ctx) },
-  { method: "GET", path: "/penlight/votes/:songId", handler: (ctx, p) => getPenlightVotes(ctx, p) },
+  { method: "POST", path: "/penlight/vote", handler: guarded(deviceWrite)(postPenlightVote) },
+  { method: "DELETE", path: "/penlight/vote", handler: guarded(deviceWrite)(deletePenlightVote) },
+  { method: "GET", path: "/penlight/votes/:songId", handler: guarded(pathParam("songId", "song_id"))(getPenlightVotes) },
 ];
 
 // ----------------------------------------------------------------
 // POST /favorites/toggle — お気に入り登録/解除
 // ----------------------------------------------------------------
-async function postFavoriteToggle(ctx: RouteContext): Promise<Response | null> {
+async function postFavoriteToggle(ctx: RouteContext, { deviceId, ipQuota }: { deviceId: string; ipQuota: IpRateCheck }): Promise<Response | null> {
   const { env, json, error } = ctx;
-  const guard = await requireDeviceWrite(ctx);
-  if (guard instanceof Response) return guard;
-  const { deviceId, ipQuota } = guard;
-
   const body = await readJsonBody(ctx);
   if (body instanceof Response) return body;
   const song_id = requireOpaqueKey(ctx, body.song_id, "song_id");
@@ -175,12 +172,8 @@ async function getPenlightPalette(ctx: RouteContext): Promise<Response | null> {
 // ----------------------------------------------------------------
 // POST /penlight/vote — ペンライト色セット投票
 // ----------------------------------------------------------------
-async function postPenlightVote(ctx: RouteContext): Promise<Response | null> {
+async function postPenlightVote(ctx: RouteContext, { deviceId, ipQuota }: { deviceId: string; ipQuota: IpRateCheck }): Promise<Response | null> {
   const { env, json, error } = ctx;
-  const guard = await requireDeviceWrite(ctx);
-  if (guard instanceof Response) return guard;
-  const { deviceId, ipQuota } = guard;
-
   const body = await readJsonBody(ctx);
   if (body instanceof Response) return body;
   const song_id = requireOpaqueKey(ctx, body.song_id, "song_id");
@@ -246,12 +239,8 @@ async function postPenlightVote(ctx: RouteContext): Promise<Response | null> {
 // ----------------------------------------------------------------
 // DELETE /penlight/vote — 投票取消
 // ----------------------------------------------------------------
-async function deletePenlightVote(ctx: RouteContext): Promise<Response | null> {
+async function deletePenlightVote(ctx: RouteContext, { deviceId, ipQuota }: { deviceId: string; ipQuota: IpRateCheck }): Promise<Response | null> {
   const { env, url, json, error } = ctx;
-  const guard = await requireDeviceWrite(ctx);
-  if (guard instanceof Response) return guard;
-  const { deviceId, ipQuota } = guard;
-
   const songId = url.searchParams.get("song_id");
   if (!songId) return error("song_id is required");
 
@@ -284,10 +273,8 @@ async function deletePenlightVote(ctx: RouteContext): Promise<Response | null> {
 // ----------------------------------------------------------------
 // GET /penlight/votes/:song_id — 投票結果
 // ----------------------------------------------------------------
-async function getPenlightVotes(ctx: RouteContext, p: RawParams): Promise<Response | null> {
+async function getPenlightVotes(ctx: RouteContext, { songId }: { songId: string }): Promise<Response | null> {
   const { request, env, json } = ctx;
-  const songId = decodePathParam(ctx, p.songId, "song_id");
-  if (songId instanceof Response) return songId;
   const deviceId = request.headers.get("X-Device-Id");
   return json(await fetchPenlightVotes(env.DB, songId, deviceId));
 }

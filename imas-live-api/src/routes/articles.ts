@@ -24,13 +24,14 @@
 // 荒らしと転載の入口になるため)。読み方は Rust の imas-article が唯一の実体で、ここは wasm で
 // 確かめて決まった形にそろえるだけ (article_markdown.ts)。表示はアプリ (imas-core) と Web が同じ crate で読む。
 
-import { getAuthUser } from "../auth";
+import { getAuthUser, type AuthUser } from "../auth";
 import { checkRateLimit } from "../rate_limit";
 import { checkIsAdmin, upsertUser } from "../users";
 import { checkArticleMarkdown } from "../article_markdown";
 import { parsePositiveInt, validateOpaqueKey } from "../validation";
-import type { RawParams, Route } from "../routing";
+import { guarded, type RawParams, type Route } from "../routing";
 import type { RouteContext } from "./context";
+import { authUser } from "./steps";
 import { decodePathParam, readJsonBody, requireActiveUser, type JsonFields } from "./guards";
 
 /** 記事を持てる対象の種類。曲・アイドル・ユニットのタグは語彙の表が別なので種類も分ける。 */
@@ -273,7 +274,7 @@ export const articlesRoutes: readonly Route[] = [
   { method: "GET", path: "/articles/wanted", handler: (ctx) => getWantedArticles(ctx) },
   { method: "PUT", path: "/admin/article-revisions/:rev{[0-9]+}", handler: (ctx, p) => putRevisionHidden(ctx, p) },
   { method: "POST", path: "/admin/articles/seed", handler: (ctx) => postSeed(ctx) },
-  { method: "GET", path: "/me/article-drafts", handler: (ctx) => getMyArticleDrafts(ctx) },
+  { method: "GET", path: "/me/article-drafts", handler: guarded(authUser)(getMyArticleDrafts) },
   { method: "ALL", path: "/articles/:type/:id", handler: (ctx, p) => articleTarget(ctx, p) },
   { method: "ALL", path: "/articles/:type/:id/history", handler: (ctx, p) => articleTarget(ctx, { ...p, sub: "history" }) },
   { method: "ALL", path: "/articles/:type/:id/revert", handler: (ctx, p) => articleTarget(ctx, { ...p, sub: "revert" }) },
@@ -333,10 +334,8 @@ async function postSeed(ctx: RouteContext): Promise<Response | null> {
   return seed(ctx);
 }
 
-async function getMyArticleDrafts(ctx: RouteContext): Promise<Response | null> {
-  const { request, env, json, error } = ctx;
-  const user = await getAuthUser(request, env);
-  if (!user) return error("Unauthorized", 401);
+async function getMyArticleDrafts(ctx: RouteContext, { user }: { user: AuthUser }): Promise<Response | null> {
+  const { env, json } = ctx;
   const { results } = await env.DB.prepare(
     `SELECT target_type, target_id, substr(markdown, 1, 200) AS head, base_revision_id, updated_at
        FROM article_drafts WHERE user_id = ? ORDER BY updated_at DESC LIMIT ?`

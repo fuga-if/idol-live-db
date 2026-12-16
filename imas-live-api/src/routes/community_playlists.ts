@@ -11,13 +11,14 @@
 //   PUT    /playlists/:id        中身を差し替える (作者だけ・playlist 枠)
 //   DELETE /playlists/:id        取り下げる (作者かモデレーター)
 
-import { getAuthUser } from "../auth";
+import { getAuthUser, type AuthUser } from "../auth";
 import { checkRateLimit } from "../rate_limit";
 import { checkIsAdmin, upsertUser } from "../users";
 import { parsePositiveInt } from "../validation";
-import type { RawParams, Route } from "../routing";
+import { guarded, type Route } from "../routing";
 import type { RouteContext } from "./context";
-import { decodePathParam, readJsonBody, requireActiveUser } from "./guards";
+import { authUser, pathParam } from "./steps";
+import { readJsonBody, requireActiveUser } from "./guards";
 
 export const MAX_TITLE_LEN = 40;
 export const MAX_DESCRIPTION_LEN = 200;
@@ -101,9 +102,9 @@ function purgeDetail(ctx: RouteContext, id: string) {
 
 export const communityPlaylistsRoutes: readonly Route[] = [
   { method: "GET", path: "/playlists", handler: (ctx) => getPlaylists(ctx) },
-  { method: "GET", path: "/me/playlists", handler: (ctx) => getMyPlaylists(ctx) },
-  { method: "POST", path: "/playlists", handler: (ctx) => postPlaylist(ctx) },
-  { method: "ALL", path: "/playlists/:id", handler: (ctx, p) => playlist(ctx, p) },
+  { method: "GET", path: "/me/playlists", handler: guarded(authUser)(getMyPlaylists) },
+  { method: "POST", path: "/playlists", handler: guarded(authUser)(postPlaylist) },
+  { method: "ALL", path: "/playlists/:id", handler: guarded(pathParam("id", "playlist_id"))(playlist) },
 ];
 
 async function getPlaylists(ctx: RouteContext): Promise<Response | null> {
@@ -134,10 +135,8 @@ async function getPlaylists(ctx: RouteContext): Promise<Response | null> {
   );
 }
 
-async function getMyPlaylists(ctx: RouteContext): Promise<Response | null> {
-  const { request, env, json, error } = ctx;
-  const user = await getAuthUser(request, env);
-  if (!user) return error("Unauthorized", 401);
+async function getMyPlaylists(ctx: RouteContext, { user }: { user: AuthUser }): Promise<Response | null> {
+  const { env, json } = ctx;
   const { results } = await env.DB.prepare(
     `SELECT ${COLUMNS} FROM community_playlists WHERE created_by = ? AND status = 'active'
      ORDER BY updated_at DESC LIMIT ?`
@@ -145,10 +144,8 @@ async function getMyPlaylists(ctx: RouteContext): Promise<Response | null> {
   return json({ playlists: (results ?? []).map((r) => present(r, { full: true, viewer: user.uid })) });
 }
 
-async function postPlaylist(ctx: RouteContext): Promise<Response | null> {
-  const { request, env, json, error, rateLimitResponse } = ctx;
-  const user = await getAuthUser(request, env);
-  if (!user) return error("Unauthorized", 401);
+async function postPlaylist(ctx: RouteContext, { user }: { user: AuthUser }): Promise<Response | null> {
+  const { env, json, error, rateLimitResponse } = ctx;
   const [inactive, rl] = await Promise.all([
     requireActiveUser(ctx, user),
     checkRateLimit(env.DB, user.uid, "playlist"),
@@ -170,11 +167,8 @@ async function postPlaylist(ctx: RouteContext): Promise<Response | null> {
 }
 
 // method を見る前に id を確かめる (壊れた符号化はどの method でも 400)。GET / PUT / DELETE 以外は 404。
-async function playlist(ctx: RouteContext, p: RawParams): Promise<Response | null> {
+async function playlist(ctx: RouteContext, { id }: { id: string }): Promise<Response | null> {
   const { request, env, json, error, rateLimitResponse } = ctx;
-  const id = decodePathParam(ctx, p.id, "playlist_id");
-  if (id instanceof Response) return id;
-
   if (request.method === "GET") {
     const row = await env.DB.prepare(
       `SELECT ${COLUMNS} FROM community_playlists WHERE id = ? AND status = 'active'`

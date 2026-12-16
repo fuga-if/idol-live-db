@@ -12,11 +12,12 @@
 // 出す順は 自前の画像 → Google ログインの写真 (users.avatar_url、lh3.googleusercontent.com だけ) → 頭文字 (null)。
 // Google の写真は avatar_google_hidden = 1 で隠す (migrations/0063)。
 
-import { getAuthUser } from "../auth";
+import type { AuthUser } from "../auth";
 import { checkRateLimit } from "../rate_limit";
 import { checkIsAdmin } from "../users";
-import type { RawParams, Route } from "../routing";
+import { guarded, type RawParams, type Route } from "../routing";
 import type { RouteContext } from "./context";
+import { authUser } from "./steps";
 import { decodePathParam, requireActiveUser } from "./guards";
 import { sniffImage, stripMetadata } from "./note_images";
 
@@ -82,16 +83,14 @@ export async function deleteUserAvatar(ctx: Pick<RouteContext, "env" | "url" | "
 }
 
 export const avatarsRoutes: readonly Route[] = [
-  { method: "PUT", path: "/me/avatar", handler: (ctx) => putMyAvatar(ctx) },
-  { method: "DELETE", path: "/me/avatar", handler: (ctx) => deleteMyAvatar(ctx) },
-  { method: "DELETE", path: "/admin/users/:userId/avatar", handler: (ctx, p) => deleteUserAvatarByAdmin(ctx, p) },
+  { method: "PUT", path: "/me/avatar", handler: guarded(authUser)(putMyAvatar) },
+  { method: "DELETE", path: "/me/avatar", handler: guarded(authUser)(deleteMyAvatar) },
+  { method: "DELETE", path: "/admin/users/:userId/avatar", handler: guarded(authUser)(deleteUserAvatarByAdmin) },
   { method: "GET", path: "/avatars/:file{[a-z0-9]{16}\\.(?:jpg|png|webp)}", handler: (ctx, p) => getAvatarFile(ctx, p) },
 ];
 
-async function putMyAvatar(ctx: RouteContext): Promise<Response | null> {
+async function putMyAvatar(ctx: RouteContext, { user }: { user: AuthUser }): Promise<Response | null> {
   const { request, env, json, error } = ctx;
-  const user = await getAuthUser(request, env);
-  if (!user) return error("Unauthorized", 401);
   if (!env.NOTE_IMAGES) return error("image upload is not available", 503);
   const declared = Number(request.headers.get("Content-Length") ?? "0");
   if (declared > MAX_AVATAR_BYTES) return error("image is too large", 413);
@@ -114,10 +113,8 @@ async function putMyAvatar(ctx: RouteContext): Promise<Response | null> {
   return json({ avatarUrl: avatarUrl({ avatar_file: file }) });
 }
 
-async function deleteMyAvatar(ctx: RouteContext): Promise<Response | null> {
-  const { request, env, json, error } = ctx;
-  const user = await getAuthUser(request, env);
-  if (!user) return error("Unauthorized", 401);
+async function deleteMyAvatar(ctx: RouteContext, { user }: { user: AuthUser }): Promise<Response | null> {
+  const { env, json } = ctx;
   // 自前の画像があればそれを消す (Google の写真があればそれが出る)。無ければ Google の写真を隠す。
   if (!(await clearAvatar(ctx, user.uid))) {
     await env.DB.prepare("UPDATE users SET avatar_google_hidden = 1, updated_at = datetime('now') WHERE id = ?").bind(user.uid).run();
@@ -126,10 +123,8 @@ async function deleteMyAvatar(ctx: RouteContext): Promise<Response | null> {
   return json({ avatarUrl: avatarUrl(row) });
 }
 
-async function deleteUserAvatarByAdmin(ctx: RouteContext, p: RawParams): Promise<Response | null> {
-  const { request, env, json, error } = ctx;
-  const user = await getAuthUser(request, env);
-  if (!user) return error("Unauthorized", 401);
+async function deleteUserAvatarByAdmin(ctx: RouteContext, { user }: { user: AuthUser }, p: RawParams): Promise<Response | null> {
+  const { env, json, error } = ctx;
   if (!(await checkIsAdmin(env, user.uid))) return error("Forbidden", 403);
   const target = decodePathParam(ctx, p.userId, "user id");
   if (target instanceof Response) return target;

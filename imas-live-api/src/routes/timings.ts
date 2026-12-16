@@ -9,24 +9,22 @@
 // ⚠️ 応答に歌詞本文を返さない (行 ID と startMs だけ)。本文を返すと歌詞の読み取りとして
 //    数える必要が出るうえ、クライアントは手元に本文を持っているので要らない。
 
-import { getAuthUser } from "../auth";
+import type { AuthUser } from "../auth";
 import { checkRateLimit } from "../rate_limit";
 import { validateTimingsBody } from "../lyrics_timings";
 import { parseLines, NO_STORE } from "./lyrics";
 import type { LyricLineRow } from "./lyrics";
-import type { RawParams, Route } from "../routing";
+import { guarded, type RawParams, type Route } from "../routing";
 import type { RouteContext } from "./context";
+import { authUser } from "./steps";
 import { decodePathParam, requireActiveUser } from "./guards";
 
 export const lyricsTimingsRoutes: readonly Route[] = [
-  { method: "PUT", path: "/songs/:songId/timings", handler: (ctx, p) => handleLyricsTimings(ctx, p) },
+  { method: "PUT", path: "/songs/:songId/timings", handler: guarded(authUser)(handleLyricsTimings) },
 ];
 
-async function handleLyricsTimings(ctx: RouteContext, p: RawParams): Promise<Response | null> {
+async function handleLyricsTimings(ctx: RouteContext, { user: authUser }: { user: AuthUser }, p: RawParams): Promise<Response | null> {
   const { request, env, json, error, rateLimitResponse } = ctx;
-
-  const authUser = await getAuthUser(request, env);
-  if (!authUser) return error("Unauthorized", 401);
   const inactive = await requireActiveUser(ctx, authUser);
   if (inactive) return inactive;
 

@@ -8,21 +8,23 @@
 
 import {
   verifyAppleToken, verifyGoogleToken, signSessionToken,
-  verifySessionTokenForRefresh, getAuthUser, peekJwtIssuer, isRevokedSession,
+  verifySessionTokenForRefresh, peekJwtIssuer, isRevokedSession,
   SESSION_JWT_ISSUER, SESSION_JWT_TTL_SECONDS,
 } from "../auth";
 import { checkRateLimit } from "../rate_limit";
 import { upsertUser, isAllowlistedAdmin } from "../users";
 import { AVATAR_COLUMNS, avatarUrl, type AvatarCols } from "./avatars";
-import type { Route } from "../routing";
+import { guarded, type Route } from "../routing";
+import type { AuthUser } from "../auth";
 import type { RouteContext } from "./context";
+import { authUser } from "./steps";
 import { clientIp } from "./guards";
 
 /** /auth/login・/auth/refresh・/auth/me。 */
 export const authRoutes: readonly Route[] = [
   { method: "POST", path: "/auth/login", handler: (ctx) => postLogin(ctx) },
   { method: "POST", path: "/auth/refresh", handler: (ctx) => postRefresh(ctx) },
-  { method: "GET", path: "/auth/me", handler: (ctx) => getMe(ctx) },
+  { method: "GET", path: "/auth/me", handler: guarded(authUser)(getMe) },
 ];
 
 // ----------------------------------------------------------------
@@ -138,10 +140,8 @@ async function postRefresh(ctx: RouteContext): Promise<Response | null> {
 // ----------------------------------------------------------------
 // GET /auth/me
 // ----------------------------------------------------------------
-async function getMe(ctx: RouteContext): Promise<Response | null> {
-  const { request, env, json, error } = ctx;
-  const user = await getAuthUser(request, env);
-  if (!user) return error("Unauthorized", 401);
+async function getMe(ctx: RouteContext, { user }: { user: AuthUser }): Promise<Response | null> {
+  const { env, json, error } = ctx;
   // 貢献度 2 指標 (確定契約。合成しない):
   //   editCount     = users.contribution_count (編集 batch 件数。finalize で +1)
   //   goodsReceived = 自分の編集が累計で受け取った Good 数 (edit_good を editor で都度 COUNT)

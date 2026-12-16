@@ -38,9 +38,10 @@ import {
   fetchSongTagList,
   SIMILAR_CACHE_HEADERS,
 } from "./tags";
-import type { RawParams, Route } from "../routing";
+import { guarded, type Route } from "../routing";
 import type { RouteContext } from "./context";
-import { clientIp, decodePathParam } from "./guards";
+import { pathParam } from "./steps";
+import { clientIp } from "./guards";
 
 /** iOS の CommunityAPI.similarSongsByTags と同じ既定値 (候補を多めに取って端末側で抽選する)。 */
 const DEFAULT_SIMILAR_LIMIT = 50;
@@ -145,15 +146,11 @@ async function loadLyrics(
  * GET /songs/:song_id/detail — 曲詳細に必要な集計をまとめて返す。
  */
 export const songDetailRoutes: readonly Route[] = [
-  { method: "GET", path: "/songs/:songId/detail", handler: (ctx, p) => handleSongDetail(ctx, p) },
+  { method: "GET", path: "/songs/:songId/detail", handler: guarded(pathParam("songId", "song_id"))(handleSongDetail) },
 ];
 
-async function handleSongDetail(ctx: RouteContext, p: RawParams): Promise<Response | null> {
+async function handleSongDetail(ctx: RouteContext, { songId }: { songId: string }): Promise<Response | null> {
   const { request, env, url, json } = ctx;
-
-  const songId = decodePathParam(ctx, p.songId, "song_id");
-  if (songId instanceof Response) return songId;
-
   const deviceId = request.headers.get("X-Device-Id");
   const similarLimit = clampSimilarLimit(
     url.searchParams.get("similar_limit"),

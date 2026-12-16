@@ -27,7 +27,7 @@
 //   GET|POST /me/note-drafts, PUT|DELETE /me/note-drafts/:id  下書き (本人だけ)
 //   PUT    /admin/notes/:id { status }                       伏せる・戻す (モデレーター)
 
-import { getAuthUser } from "../auth";
+import { getAuthUser, type AuthUser } from "../auth";
 import { checkNoteMarkdown } from "../article_markdown";
 import { embedCardKind, loadCards, renderNote, sungCount, type Card } from "../note_render";
 import { postChannelMessage } from "../discord";
@@ -35,8 +35,9 @@ import { checkRateLimit, type RateLimitAction } from "../rate_limit";
 import { checkIsAdmin, upsertUser } from "../users";
 import { parsePositiveInt, validateOpaqueKey } from "../validation";
 import { AVATAR_COLUMNS, avatarUrl, type AvatarCols } from "./avatars";
-import type { RawParams, Route } from "../routing";
+import { guarded, type RawParams, type Route } from "../routing";
 import type { RouteContext } from "./context";
+import { authUser } from "./steps";
 import { HANDLE_COOLDOWN_DAYS } from "./handles";
 import { readJsonBody, requireActiveUser } from "./guards";
 import { deleteNoteImages, foreignImage, imageUseStatements, ownImageIds, purgeNoteImages } from "./note_images";
@@ -271,9 +272,9 @@ async function notifyMods(ctx: RouteContext, text: string) {
 export const notesRoutes: readonly Route[] = [
   { method: "GET", path: "/notes", handler: (ctx) => getNotes(ctx) },
   { method: "POST", path: "/notes", handler: (ctx) => postNote(ctx) },
-  { method: "GET", path: "/me/notes", handler: (ctx) => getMyNotes(ctx) },
-  { method: "GET", path: "/me/note-bookmarks", handler: (ctx) => getMyNoteBookmarks(ctx) },
-  { method: "GET", path: "/me/following-notes", handler: (ctx) => getMyFollowingNotes(ctx) },
+  { method: "GET", path: "/me/notes", handler: guarded(authUser)(getMyNotes) },
+  { method: "GET", path: "/me/note-bookmarks", handler: guarded(authUser)(getMyNoteBookmarks) },
+  { method: "GET", path: "/me/following-notes", handler: guarded(authUser)(getMyFollowingNotes) },
   { method: "GET", path: "/notes/setlist-songs/:showId", handler: (ctx, p) => getSetlistSongs(ctx, p) },
   { method: "GET", path: "/notes/song-cards", handler: (ctx) => getSongCards(ctx) },
   { method: "GET", path: "/notes/refs/:kind{[a-z_]+}/:id", handler: (ctx, p) => getNotesByRef(ctx, p) },
@@ -345,20 +346,16 @@ async function postNote(ctx: RouteContext): Promise<Response | null> {
   return json({ note: row ? presentNote(row) : null }, 201);
 }
 
-async function getMyNotes(ctx: RouteContext): Promise<Response | null> {
-  const { request, env, json, error } = ctx;
-  const user = await getAuthUser(request, env);
-  if (!user) return error("Unauthorized", 401);
+async function getMyNotes(ctx: RouteContext, { user }: { user: AuthUser }): Promise<Response | null> {
+  const { env, json } = ctx;
   const { results } = await env.DB.prepare(
     `SELECT ${LIST_COLUMNS} ${FROM} WHERE n.author_id = ? AND n.status != 'removed' ORDER BY n.published_at DESC LIMIT 200`
   ).bind(user.uid).all<NoteRow>();
   return json({ notes: (results ?? []).map((r) => ({ ...presentListItem(r), status: r.status })) }, 200, PRIVATE);
 }
 
-async function getMyNoteBookmarks(ctx: RouteContext): Promise<Response | null> {
-  const { request, env, json, error } = ctx;
-  const user = await getAuthUser(request, env);
-  if (!user) return error("Unauthorized", 401);
+async function getMyNoteBookmarks(ctx: RouteContext, { user }: { user: AuthUser }): Promise<Response | null> {
+  const { env, json } = ctx;
   const { results } = await env.DB.prepare(
     `SELECT ${LIST_COLUMNS} FROM note_bookmarks b JOIN notes n ON n.id = b.note_id LEFT JOIN users u ON u.id = n.author_id
       WHERE b.user_id = ? AND n.status = 'published' ORDER BY b.created_at DESC LIMIT 200`
@@ -366,10 +363,8 @@ async function getMyNoteBookmarks(ctx: RouteContext): Promise<Response | null> {
   return json({ notes: (results ?? []).map(presentListItem) }, 200, PRIVATE);
 }
 
-async function getMyFollowingNotes(ctx: RouteContext): Promise<Response | null> {
-  const { request, env, url, json, error } = ctx;
-  const user = await getAuthUser(request, env);
-  if (!user) return error("Unauthorized", 401);
+async function getMyFollowingNotes(ctx: RouteContext, { user }: { user: AuthUser }): Promise<Response | null> {
+  const { env, url, json } = ctx;
   const limit = parsePositiveInt(url.searchParams.get("limit"), 20, 50);
   const before = beforeClause(url.searchParams.get("before"));
   const { results } = await env.DB.prepare(
@@ -742,15 +737,13 @@ async function handleWriter(ctx: RouteContext, publicId: string, follow: boolean
 }
 
 export const noteDraftsRoutes: readonly Route[] = [
-  { method: "GET", path: "/me/note-drafts", handler: (ctx) => getMyNoteDrafts(ctx) },
+  { method: "GET", path: "/me/note-drafts", handler: guarded(authUser)(getMyNoteDrafts) },
   { method: "ALL", path: "/me/note-drafts", handler: (ctx, p) => noteDraft(ctx, p) },
   { method: "ALL", path: "/me/note-drafts/:id{[a-z0-9]{1,20}}", handler: (ctx, p) => noteDraft(ctx, p) },
 ];
 
-async function getMyNoteDrafts(ctx: RouteContext): Promise<Response | null> {
-  const { request, env, json, error } = ctx;
-  const user = await getAuthUser(request, env);
-  if (!user) return error("Unauthorized", 401);
+async function getMyNoteDrafts(ctx: RouteContext, { user }: { user: AuthUser }): Promise<Response | null> {
+  const { env, json } = ctx;
   const { results } = await env.DB.prepare(
     `SELECT id, note_id, kind, title, substr(body_md, 1, 200) AS head, show_id, show_ids, updated_at
        FROM note_drafts WHERE author_id = ? ORDER BY updated_at DESC LIMIT ?`

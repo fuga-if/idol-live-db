@@ -46,6 +46,43 @@ export interface Route {
   handler: RouteHandler;
 }
 
+/**
+ * ハンドラの前段の確認 (認証・パスの値のデコード・端末と IP の枠)。通すならハンドラに渡す値、
+ * 止めるならそのまま返す応答。どれも routes/steps.ts にある。
+ */
+export type Step<T extends object> = (ctx: RouteContext, params: RawParams) => Promise<T | Response> | T | Response;
+
+/** 前段の列が渡す値をまとめた型 (前から順に足す)。 */
+export type StepVars<S extends readonly unknown[]> = S extends readonly [infer F, ...infer R]
+  ? StepOut<F> & StepVars<R>
+  : unknown;
+type StepOut<F> = F extends (...args: never[]) => infer R ? Exclude<Awaited<R>, Response> : never;
+
+/**
+ * 前段の確認を、書いた順に走らせてからハンドラを呼ぶ。どれかが応答を返したらそこで止める。
+ * 401 と 400 のどちらを先に返すかはルートごとに違う (パスの値を先に確かめるルートと、
+ * 認証を先にするルートがある) ので、順は全ルートで揃えず、ルートごとに書く。
+ *
+ *   handler: guarded(pathParam("id", "poll_id"), authUser)(deletePoll)
+ *
+ * 2 段に分けてあるのは、前段の列とハンドラを 1 回の呼び出しで渡すと、TypeScript が
+ * pathParam("id", ...) の名前を "id" と推論できず、ハンドラに渡す値の型が崩れるため。
+ */
+export function guarded<const S extends readonly Step<object>[]>(...steps: S) {
+  return (
+    handler: (ctx: RouteContext, vars: StepVars<S>, params: RawParams) => Promise<Response | null> | Response | null
+  ): RouteHandler =>
+    async (ctx, params) => {
+      const vars: Record<string, unknown> = {};
+      for (const step of steps) {
+        const out = await step(ctx, params);
+        if (out instanceof Response) return out;
+        Object.assign(vars, out);
+      }
+      return handler(ctx, vars as StepVars<S>, params);
+    };
+}
+
 /** 通すなら null、止めるなら応答を返す関所 (アプリ証明のゲート)。 */
 export type Gate = (ctx: RouteContext) => Promise<Response | null>;
 

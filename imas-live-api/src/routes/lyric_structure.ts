@@ -6,15 +6,16 @@
 // 検索用の body / body_norm と gram 索引は本文の改行・空白が変わるので一緒に直す
 // (PUT /admin/lyrics と同じ作法)。
 
-import { getAuthUser } from "../auth";
+import type { AuthUser } from "../auth";
 import { checkRateLimit } from "../rate_limit";
 import { updateGramIndex } from "../lyrics_index";
 import { applyStructureOp, parseStructureOp } from "../lyrics_structure";
 import { stripRuby } from "../lyrics_ruby";
 import { normalizeForSearch, parseLines, NO_STORE } from "./lyrics";
 import type { LyricLineRow } from "./lyrics";
-import type { RawParams, Route } from "../routing";
+import { guarded, type RawParams, type Route } from "../routing";
 import type { RouteContext } from "./context";
+import { authUser } from "./steps";
 import { decodePathParam, requireActiveUser } from "./guards";
 
 /** 検索用の平文 (歌詞行だけを改行で繋ぐ。routes/lyrics.ts の PUT と同じ形)。 */
@@ -23,14 +24,11 @@ function searchBody(lines: LyricLineRow[]): string {
 }
 
 export const lyricStructureRoutes: readonly Route[] = [
-  { method: "POST", path: "/songs/:songId/lyric-structure", handler: (ctx, p) => handleLyricStructure(ctx, p) },
+  { method: "POST", path: "/songs/:songId/lyric-structure", handler: guarded(authUser)(handleLyricStructure) },
 ];
 
-async function handleLyricStructure(ctx: RouteContext, p: RawParams): Promise<Response | null> {
+async function handleLyricStructure(ctx: RouteContext, { user: authUser }: { user: AuthUser }, p: RawParams): Promise<Response | null> {
   const { request, env, json, error, rateLimitResponse } = ctx;
-
-  const authUser = await getAuthUser(request, env);
-  if (!authUser) return error("Unauthorized", 401);
   const inactive = await requireActiveUser(ctx, authUser);
   if (inactive) return inactive;
 

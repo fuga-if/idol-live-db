@@ -5,23 +5,19 @@
 // 濫用は IP 単位の枠で抑える。全員に同じトークンを返すので、エッジに短く載せる。
 
 import { AppleMusicNotConfigured, signedAppleMusicToken } from "../apple_music_token";
-import { commitIpRateLimit } from "../rate_limit";
-import type { Route } from "../routing";
+import { commitIpRateLimit, type IpRateCheck } from "../rate_limit";
+import { guarded, type Route } from "../routing";
 import type { RouteContext } from "./context";
-import { requireIpQuota } from "./guards";
+import { ipQuota } from "./steps";
 
 export const MUSIC_TOKEN_IP_LIMITS = { perMinute: 20, perDay: 200 } as const;
 
 export const musicTokenRoutes: readonly Route[] = [
-  { method: "GET", path: "/music-token", handler: (ctx) => handleMusicToken(ctx) },
+  { method: "GET", path: "/music-token", handler: guarded(ipQuota("music_token", MUSIC_TOKEN_IP_LIMITS))(handleMusicToken) },
 ];
 
-async function handleMusicToken(ctx: RouteContext): Promise<Response> {
+async function handleMusicToken(ctx: RouteContext, { ipQuota: quota }: { ipQuota: IpRateCheck }): Promise<Response> {
   const { env, json, error } = ctx;
-
-  const quota = await requireIpQuota(ctx, "music_token", MUSIC_TOKEN_IP_LIMITS);
-  if (quota instanceof Response) return quota;
-
   let signed: { token: string; expiresAt: number };
   try {
     signed = await signedAppleMusicToken(env);

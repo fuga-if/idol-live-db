@@ -22,7 +22,7 @@
 import { fetchLyricsCredit, type CreditRole } from "../contribution_feedback";
 import { convertLinesToRubyNotation, listRuby, stripRuby, toRubyNotation } from "../lyrics_ruby";
 import { applyStructureOp } from "../lyrics_structure";
-import { getAuthUser } from "../auth";
+import { getAuthUser, type AuthUser } from "../auth";
 import { checkRateLimit, commitIpRateLimit } from "../rate_limit";
 import { checkIsAdmin } from "../users";
 import { carryOverAnnotation } from "../lyrics_calls";
@@ -36,8 +36,9 @@ import { updateGramIndex } from "../lyrics_index";
 import { timingSafeEqual, utf8 } from "../bytes";
 import { sqliteTimestampToEpochSeconds } from "../time";
 import type { ClapKind, LyricCall } from "../lyrics_calls";
-import type { RawParams, Route } from "../routing";
+import { guarded, type RawParams, type Route } from "../routing";
 import type { RouteContext } from "./context";
+import { optionalUser } from "./steps";
 import { decodePathParam, requireIpQuota } from "./guards";
 import type { Env } from "../env";
 
@@ -731,7 +732,7 @@ export async function authorizeLyricsWrite(request: Request, env: Env): Promise<
 }
 
 export const lyricsRoutes: readonly Route[] = [
-  { method: "GET", path: "/lyrics/search", handler: (ctx) => getLyricsSearch(ctx) },
+  { method: "GET", path: "/lyrics/search", handler: guarded(optionalUser)(getLyricsSearch) },
   { method: "GET", path: "/lyrics/published", handler: (ctx) => getLyricsPublished(ctx) },
   { method: "GET", path: "/songs/:songId/lyrics", handler: (ctx, p) => getSongLyrics(ctx, p) },
   { method: "POST", path: "/admin/lyrics/:songId/restore-annotations", handler: (ctx, p) => postRestoreAnnotations(ctx, p) },
@@ -754,10 +755,8 @@ export const lyricsRoutes: readonly Route[] = [
 //   (GET /songs/:id/lyrics と同じ整理)。Web の出面 (ログインを持たない) が使う。
 //   draft の扱いだけは認証に依る (admin にしか見せない)。
 // ----------------------------------------------------------------
-async function getLyricsSearch(ctx: RouteContext): Promise<Response | null> {
-  const { request, env, url, json, error } = ctx;
-  const user = await getAuthUser(request, env);
-
+async function getLyricsSearch(ctx: RouteContext, { user }: { user: AuthUser | null }): Promise<Response | null> {
+  const { env, url, json, error } = ctx;
   const query = (url.searchParams.get("q") ?? "").trim();
   if (query.length < SEARCH_MIN_CHARS) {
     return error(`q must be at least ${SEARCH_MIN_CHARS} characters`, 400);

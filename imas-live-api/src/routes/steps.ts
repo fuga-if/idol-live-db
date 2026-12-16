@@ -1,0 +1,46 @@
+// routes/steps.ts — ルート表で guarded() に渡す前段の確認。
+//
+// 移す前は各ハンドラの先頭に `const user = await getAuthUser(...); if (!user) return ...` や
+// `const id = decodePathParam(...); if (id instanceof Response) return id;` が並んでいた。
+// その先頭の数行を、ここの確認の列としてルート表に書く。文言・ステータス・順は移す前と同じ。
+//
+// IP の枠 (ipQuota) は確かめるだけで数えない。数えるのは各ルートの成功の地点
+// (commitIpRateLimit)。guards.ts の requireIpQuota のコメントを参照。
+
+import { getAuthUser, type AuthUser } from "../auth";
+import type { IpRateCheck, IpRateLimits, IpRateScope } from "../rate_limit";
+import type { Step } from "../routing";
+import { decodePathParam, requireDeviceWrite, requireIpQuota } from "./guards";
+
+/** ログイン必須。無ければ 401 `Unauthorized`。 */
+export const authUser: Step<{ user: AuthUser }> = async (ctx) => {
+  const user = await getAuthUser(ctx.request, ctx.env);
+  return user ? { user } : ctx.error("Unauthorized", 401);
+};
+
+/** ログインしていれば利用者、していなければ null (止めない)。 */
+export const optionalUser: Step<{ user: AuthUser | null }> = async (ctx) => ({
+  user: await getAuthUser(ctx.request, ctx.env),
+});
+
+/**
+ * パスの値 `:name` を percent-decode して、同じ名前で渡す。壊れた符号化は 400 `invalid <label>`。
+ * label は応答の文言に出る名前 (song_id 等)。
+ */
+export function pathParam<const K extends string>(name: K, label: string): Step<Record<K, string>> {
+  return (ctx, params) => {
+    const value = decodePathParam(ctx, params[name], label);
+    return value instanceof Response ? value : ({ [name]: value } as Record<K, string>);
+  };
+}
+
+/** 端末集計の書き込み: X-Device-Id 必須 → IP の枠 (数えない)。 */
+export const deviceWrite: Step<{ deviceId: string; ipQuota: IpRateCheck }> = (ctx) => requireDeviceWrite(ctx);
+
+/** IP の枠が残っているか (数えない)。尽きていれば 429。 */
+export function ipQuota(scope: IpRateScope, limits?: IpRateLimits): Step<{ ipQuota: IpRateCheck }> {
+  return async (ctx) => {
+    const check = await requireIpQuota(ctx, scope, limits);
+    return check instanceof Response ? check : { ipQuota: check };
+  };
+}

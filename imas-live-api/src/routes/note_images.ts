@@ -9,11 +9,12 @@
 // 見せる条件と消すときの決まりは migrations/0061_note_images.sql。
 // 他人の著作物の無断転載は規約で禁止し、通報 (権利侵害) が集まったノートは伏せる = 画像も出なくなる。
 
-import { getAuthUser } from "../auth";
+import type { AuthUser } from "../auth";
 import { checkRateLimit } from "../rate_limit";
 import { upsertUser } from "../users";
-import type { RawParams, Route } from "../routing";
+import { guarded, type RawParams, type Route } from "../routing";
 import type { RouteContext } from "./context";
+import { authUser } from "./steps";
 import { requireActiveUser } from "./guards";
 
 /** Web に出すときの URL の頭。imas-article の OWN_IMAGE_PREFIX と同じにする。 */
@@ -222,15 +223,13 @@ export async function sweepUnusedImages(db: D1Database, bucket: R2Bucket | undef
 }
 
 export const noteImagesRoutes: readonly Route[] = [
-  { method: "POST", path: "/notes/images", handler: (ctx) => postNoteImage(ctx) },
-  { method: "DELETE", path: "/me/note-images/:id{[a-z0-9]{8,32}}", handler: (ctx, p) => deleteNoteImage(ctx, p) },
+  { method: "POST", path: "/notes/images", handler: guarded(authUser)(postNoteImage) },
+  { method: "DELETE", path: "/me/note-images/:id{[a-z0-9]{8,32}}", handler: guarded(authUser)(deleteNoteImage) },
   { method: "GET", path: "/note-images/:file{[a-z0-9]{8,32}\\.(?:jpg|png|webp|gif)}", handler: (ctx, p) => getNoteImageFile(ctx, p) },
 ];
 
-async function postNoteImage(ctx: RouteContext): Promise<Response | null> {
+async function postNoteImage(ctx: RouteContext, { user }: { user: AuthUser }): Promise<Response | null> {
   const { request, env, json, error } = ctx;
-  const user = await getAuthUser(request, env);
-  if (!user) return error("Unauthorized", 401);
   if (!env.NOTE_IMAGES) return error("image upload is not available", 503);
   const declared = Number(request.headers.get("Content-Length") ?? "0");
   if (declared > MAX_IMAGE_BYTES) return error("image is too large", 413);
@@ -252,10 +251,8 @@ async function postNoteImage(ctx: RouteContext): Promise<Response | null> {
   return json({ id, url: `${NOTE_IMAGE_PREFIX}${id}.${ext}` }, 201);
 }
 
-async function deleteNoteImage(ctx: RouteContext, p: RawParams): Promise<Response | null> {
-  const { request, env, json, error } = ctx;
-  const user = await getAuthUser(request, env);
-  if (!user) return error("Unauthorized", 401);
+async function deleteNoteImage(ctx: RouteContext, { user }: { user: AuthUser }, p: RawParams): Promise<Response | null> {
+  const { env, json, error } = ctx;
   const row = await env.DB.prepare("SELECT id, ext FROM note_images WHERE id = ? AND author_id = ?").bind(p.id, user.uid).first<{ id: string; ext: string }>();
   if (!row) return error("Image not found", 404);
   await deleteImages(env.DB, env.NOTE_IMAGES, [row]);

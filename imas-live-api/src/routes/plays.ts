@@ -7,11 +7,12 @@
 // 数の規則 (何秒で 1 回か・送る間隔・順位の出し方) は imas-core の play_counts.rs /
 // community_ranking.rs が正。ここは足すのと、素の数を返すだけ。
 
-import { checkRateLimit, commitIpRateLimit } from "../rate_limit";
+import { checkRateLimit, commitIpRateLimit, type IpRateCheck } from "../rate_limit";
 import { validateOpaqueKey } from "../validation";
-import type { RawParams, Route } from "../routing";
+import { guarded, type RawParams, type Route } from "../routing";
 import type { RouteContext } from "./context";
-import { readJsonBody, requireDeviceWrite } from "./guards";
+import { deviceWrite } from "./steps";
+import { readJsonBody } from "./guards";
 
 /** 再生回数を数え始めた日 (画面の「○月○日から集計」)。 */
 export const PLAYS_SINCE = "2026-10-20";
@@ -94,16 +95,12 @@ export async function fetchSongCounts(
 }
 
 export const playsRoutes: readonly Route[] = [
-  { method: "POST", path: "/plays/batch", handler: (ctx) => postPlaysBatch(ctx) },
+  { method: "POST", path: "/plays/batch", handler: guarded(deviceWrite)(postPlaysBatch) },
   { method: "GET", path: "/community/song-stats", handler: (ctx, p) => getSongStats(ctx, p) },
 ];
 
-async function postPlaysBatch(ctx: RouteContext): Promise<Response | null> {
+async function postPlaysBatch(ctx: RouteContext, { deviceId, ipQuota }: { deviceId: string; ipQuota: IpRateCheck }): Promise<Response | null> {
   const { env, json, error } = ctx;
-  const guard = await requireDeviceWrite(ctx);
-  if (guard instanceof Response) return guard;
-  const { deviceId, ipQuota } = guard;
-
   const body = await readJsonBody(ctx);
   if (body instanceof Response) return body;
   const { plays } = body;

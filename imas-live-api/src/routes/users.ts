@@ -11,12 +11,13 @@ import { pollReportsAccountDeletionStatements } from "./poll_reports";
 import { deleteUserAvatar } from "./avatars";
 import { looksLikeEmail } from "../users";
 import { deleteUserImages } from "./note_images";
-import { getAuthUser } from "../auth";
+import type { AuthUser } from "../auth";
 import { fetchBadges } from "../badges";
 import { checkRateLimit } from "../rate_limit";
-import type { RawParams, Route } from "../routing";
+import { guarded, type Route } from "../routing";
 import type { RouteContext } from "./context";
-import { decodePathParam, readJsonBody, requireActiveUser } from "./guards";
+import { authUser, pathParam } from "./steps";
+import { readJsonBody, requireActiveUser } from "./guards";
 
 /** 退会した人の uid の代わりに入れる値。 */
 const DELETED_USER = "deleted";
@@ -40,10 +41,10 @@ const USER_REFERENCE_COLUMNS: ReadonlyArray<readonly [string, string]> = [
 
 /** /users/me (POST・DELETE)・/users/me/badges・/users/:user_id/badges。 */
 export const usersRoutes: readonly Route[] = [
-  { method: "POST", path: "/users/me", handler: (ctx) => postMe(ctx) },
-  { method: "DELETE", path: "/users/me", handler: (ctx) => deleteMe(ctx) },
-  { method: "GET", path: "/users/me/badges", handler: (ctx) => getMyBadges(ctx) },
-  { method: "GET", path: "/users/:userId/badges", handler: (ctx, p) => getUserBadges(ctx, p) },
+  { method: "POST", path: "/users/me", handler: guarded(authUser)(postMe) },
+  { method: "DELETE", path: "/users/me", handler: guarded(authUser)(deleteMe) },
+  { method: "GET", path: "/users/me/badges", handler: guarded(authUser)(getMyBadges) },
+  { method: "GET", path: "/users/:userId/badges", handler: guarded(pathParam("userId", "user_id"))(getUserBadges) },
 ];
 
 // ----------------------------------------------------------------
@@ -52,11 +53,8 @@ export const usersRoutes: readonly Route[] = [
 //   PATCH は isWriteMethod にも CORS Allow-Methods にも無い (= 未サポート)。
 //   既存の書き込み規約に合わせる。
 // ----------------------------------------------------------------
-async function postMe(ctx: RouteContext): Promise<Response | null> {
-  const { request, env, json, error, rateLimitResponse } = ctx;
-  const user = await getAuthUser(request, env);
-  if (!user) return error("Unauthorized", 401);
-
+async function postMe(ctx: RouteContext, { user }: { user: AuthUser }): Promise<Response | null> {
+  const { env, json, error, rateLimitResponse } = ctx;
   // 先にボディを検証する。checkRateLimit は原子的にカウンタを +1 するので、
   // 検証より前に走らせると空文字・型不正など 400 になるリクエストでも 1日3枠を
   // 消費し、ユーザーが表示名を変更できなくなる (自爆ロックアウト)。検証後に課金する。
@@ -106,10 +104,8 @@ async function postMe(ctx: RouteContext): Promise<Response | null> {
 //   手元に残ったセッション JWT は、users の行が無いので書き込みの経路・/auth/me・
 //   /auth/refresh で 401 になる (isRevokedSession。読み取りだけの GET は期限まで通る)。
 // ----------------------------------------------------------------
-async function deleteMe(ctx: RouteContext): Promise<Response | null> {
-  const { request, env, json, error } = ctx;
-  const user = await getAuthUser(request, env);
-  if (!user) return error("Unauthorized", 401);
+async function deleteMe(ctx: RouteContext, { user }: { user: AuthUser }): Promise<Response | null> {
+  const { env, json } = ctx;
   const uid = user.uid;
 
   // ノートに上げた画像 (R2) は表の行と一緒に先に消す (batch の中では R2 を触れない)。
@@ -206,20 +202,16 @@ async function deleteMe(ctx: RouteContext): Promise<Response | null> {
 // ----------------------------------------------------------------
 // GET /users/me/badges — 自分の貢献バッジ (要ログイン)。:user_id より前に見る
 // ----------------------------------------------------------------
-async function getMyBadges(ctx: RouteContext): Promise<Response | null> {
-  const { request, env, json, error } = ctx;
-  const user = await getAuthUser(request, env);
-  if (!user) return error("Unauthorized", 401);
+async function getMyBadges(ctx: RouteContext, { user }: { user: AuthUser }): Promise<Response | null> {
+  const { env, json } = ctx;
   return json(await fetchBadges(env.DB, user.uid));
 }
 
 // ----------------------------------------------------------------
 // GET /users/:user_id/badges
 // ----------------------------------------------------------------
-async function getUserBadges(ctx: RouteContext, p: RawParams): Promise<Response | null> {
+async function getUserBadges(ctx: RouteContext, { userId }: { userId: string }): Promise<Response | null> {
   const { env, json } = ctx;
-  const userId = decodePathParam(ctx, p.userId, "user_id");
-  if (userId instanceof Response) return userId;
   const badges = await fetchBadges(env.DB, userId);
   return json(badges);
 }
