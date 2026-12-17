@@ -1,0 +1,18 @@
+name: project/ios-build
+executor:
+  type: command
+  command: ./.takt/scripts/ios-build.sh
+  cwd: .
+  timeout_ms: 1800000
+applicability:
+  changed_files:
+    any:
+      - 'ImasLiveDB/**'
+      - 'ImasLiveDBWidget/**'
+      - 'imas-core/**'
+      - 'project.yml'
+defaults:
+  scope: task_diff
+  enforcement: required
+  max_attempts: 3
+  on_exhausted: abort

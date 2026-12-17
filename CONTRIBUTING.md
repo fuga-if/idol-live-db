@@ -41,6 +41,9 @@ ImasLiveDB は**非公式ファンメイドの非商用プロジェクト**で�
 - **作業ブランチは `feature/<topic>` で切る**（`develop` 起点。修正は `fix/<topic>`、雑務は `chore/<topic>` でも可）。`main`/`develop` で直接作業しない。完了したら `develop` への PR。
 - **iOS と Android はできるだけ 1:1 で揃える** (Claude Code を使うなら `/sync-ios-to-android` で iOS の差分を Android へ移せます)。
   片方しか触れない・ビルドできない場合は、**PR にその旨を書いてもらえればオーナー側で横展開します**。片方だけの PR でも歓迎です。
+- [takt](https://github.com/nrslib/takt) を使うなら、手順を固定した workflow が `.takt/workflows/` にあります (Claude Code で実行する前提)。
+  両 OS の機能実装は `takt -w imas-dual`、不具合修正は `takt -w imas-bugfix`、マスタデータの追加・修正は `takt -w imas-data`。
+  変更したファイルに応じて CI と同じ検査 (`.takt/checks/project/`) が走ります。iOS のビルドは macOS のときだけ実行し、それ以外では PR の CI に任せます。
 - 大きめの実装後はビルド → 動作確認 → 修正のループを全パスするまで回す。UI を変えたら PR にスクリーンショットを貼ってもらえると、レビューがとても速くなります。
 - コミットは 1 機能 / 1 論理的変更単位。差し戻し (`git revert`) しやすい粒度を保つ。
 - コミット時は `git add <file>...` で個別指定する (`git add -A` / `git add .` は使わない)。

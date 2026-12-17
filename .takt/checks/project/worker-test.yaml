@@ -1,0 +1,15 @@
+name: project/worker-test
+executor:
+  type: command
+  command: ./.takt/scripts/worker-test.sh
+  cwd: .
+  timeout_ms: 900000
+applicability:
+  changed_files:
+    any:
+      - 'imas-live-api/**'
+defaults:
+  scope: task_diff
+  enforcement: required
+  max_attempts: 3
+  on_exhausted: abort

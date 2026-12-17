@@ -1,0 +1,24 @@
+# ImasLiveDB の takt プロジェクト設定。
+# この workflow 群は Claude Code (Agent SDK) で実行する前提で書いている。
+# 各自の ~/.takt/config.yaml で別の provider に振り分けていても、ここで上書きする。
+
+provider: claude-sdk
+model: sonnet
+
+# workflow で使う persona をすべて Claude に固定する。
+# 実装は sonnet、計画・レビュー・判定は opus。
+provider_routing:
+  personas:
+    coder: { provider: claude-sdk, model: sonnet }
+    planner: { provider: claude-sdk, model: opus }
+    supervisor: { provider: claude-sdk, model: opus }
+    ai-antipattern-reviewer: { provider: claude-sdk, model: opus }
+    parity-reviewer: { provider: claude-sdk, model: opus }
+    data-reviewer: { provider: claude-sdk, model: opus }
+
+# .takt/checks/project/ の検査スクリプト (.takt/scripts/) を実行するために必要
+workflow_machine_checks:
+  custom_scripts: true
+
+# 必ず develop から切る (CONTRIBUTING.md「3. 開発フロー」)
+base_branch: develop

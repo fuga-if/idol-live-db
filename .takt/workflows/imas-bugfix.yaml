@@ -1,0 +1,147 @@
+name: imas-bugfix
+description: 不具合の修正。原因調査 (もう片方の OS も確認) → 修正と回帰テスト → 対応・AI・要件の並列レビュー → 修正。
+max_steps: 24
+initial_step: investigate
+
+all_steps:
+  rules:
+    - ref: findings-handling
+      position: before_instruction
+
+loop_monitors:
+  - cycle:
+      - reviewers
+      - fix-findings
+    threshold: 3
+    judge:
+      persona: supervisor
+      instruction: loop-monitor-reviewers-fix
+      rules:
+        - condition: 修正が進んでおり、指摘も減っている
+          next: reviewers
+        - condition: 同じ指摘が繰り返され、このループでは収束しない
+          next: ABORT
+
+steps:
+  - name: investigate
+    description: 原因を特定し、もう片方の OS に同じ不具合が無いか確かめる
+    persona: planner
+    capabilities: readonly
+    edit: false
+    policy: [imas-project, imas-parity]
+    knowledge: [imas-architecture]
+    instruction: imas-investigate-bug
+    output_contracts:
+      report:
+        - name: bug-investigation.md
+          format: bug-investigation
+    rules:
+      - condition: 原因と修正方針が決まった
+        next: fix-bug
+      - condition: ユーザーが質問をしている（修正タスクではない）
+        next: COMPLETE
+      - condition: 再現条件が足りず、原因を特定できない
+        next: ABORT
+
+  - name: fix-bug
+    description: 原因を直し、回帰テストを足す
+    persona: coder
+    capabilities: edit
+    edit: true
+    required_permission_mode: edit
+    policy: [coding, testing, imas-project, imas-parity]
+    knowledge: [imas-architecture]
+    instruction: imas-fix-bug
+    machine_checks: &all-checks
+      - uses: project/ios-build
+      - uses: project/android-build
+      - uses: project/android-static
+      - uses: project/core-test
+      - uses: project/worker-test
+      - uses: project/schema-check
+      - uses: project/ui-static
+    output_contracts:
+      report:
+        - name: fix-bug.md
+          format: implementation-report
+    rules:
+      - condition: 修正が完了した
+        next: reviewers
+      - condition: 修正を進行できない
+        next: ABORT
+
+  - name: reviewers
+    description: iOS / Android の対応、AI 特有の問題、不具合が直ったかを並列に確かめる
+    parallel:
+      - name: parity-review
+        persona: parity-reviewer
+        capabilities: readonly
+        edit: false
+        policy: [review, imas-parity]
+        knowledge: [imas-architecture]
+        instruction: imas-review-parity
+        output_contracts:
+          report:
+            - name: parity-review.md
+              format: parity-review
+        rules:
+          - condition: 対応ずれなし
+          - condition: 対応ずれあり
+      - name: ai-antipattern-review
+        persona: ai-antipattern-reviewer
+        capabilities: readonly
+        edit: false
+        policy: [contract-change, ai-antipattern, review, imas-project]
+        instruction: ai-antipattern-review
+        output_contracts:
+          report:
+            - name: ai-antipattern-review.md
+              format: ai-antipattern-review
+        rules:
+          - condition: AI特有の問題なし
+          - condition: AI特有の問題あり
+      - name: supervise
+        persona: supervisor
+        capabilities: readonly
+        edit: false
+        policy: [process-deviation, contract-change, imas-project]
+        knowledge: [imas-architecture]
+        instruction: supervise
+        output_contracts:
+          report:
+            - name: supervisor-validation.md
+              format: supervisor-validation
+            - name: summary.md
+              format: supervisor-summary
+        rules:
+          - condition: BLOCKED
+          - condition: APPROVE
+          - condition: REJECT
+    rules:
+      - condition: any("BLOCKED")
+        next: ABORT
+      - condition: all("対応ずれなし", "AI特有の問題なし", "APPROVE")
+        next: COMPLETE
+      - condition: any("対応ずれあり", "AI特有の問題あり", "REJECT")
+        next: fix-findings
+
+  - name: fix-findings
+    description: レビューの指摘を確かめて直す
+    persona: coder
+    capabilities: edit
+    edit: true
+    required_permission_mode: edit
+    pass_previous_response: false
+    policy: [coding, testing, imas-project, imas-parity]
+    knowledge: [imas-architecture]
+    instruction: imas-fix-dual
+    machine_checks: *all-checks
+    output_contracts:
+      report:
+        - name: fix-report.md
+          format: fix-report
+    rules:
+      - condition: 指摘への修正が完了した
+        next: reviewers
+      - condition: 修正を進行できない
+        next: ABORT
