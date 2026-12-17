@@ -2,6 +2,10 @@
   "name": "imas-live-api",
   "main": "src/index.ts",
   "compatibility_date": "2025-01-01",
+  // バンドルを minify して上げる (gzip で約 217 → 165 KiB)。スタックトレースが読めるように
+  // ソースマップも一緒に上げる (Cloudflare 側で元のファイルと行に戻して表示される)。
+  "minify": true,
+  "upload_source_maps": true,
   "d1_databases": [
     {
       "binding": "DB",
