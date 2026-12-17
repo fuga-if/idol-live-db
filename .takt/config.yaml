@@ -24,3 +24,9 @@ workflow_machine_checks:
 
 # 必ず develop から切る (CONTRIBUTING.md「3. 開発フロー」)
 base_branch: develop
+
+# 対話モードで要件を Quint / Alloy でも書かせる (質問せず常に有効)。
+# 検証は対話中に /verify を打ったときに走る。
+assistant:
+  formal_spec:
+    mode: true
