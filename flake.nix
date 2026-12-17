@@ -45,6 +45,7 @@
             sqlite
             nixd
             typescript-language-server
+            wrangler        # Cloudflare Workers / D1 (imas-live-api, imas-data-api, web)。プロジェクト内では npx wrangler で package.json の版を使う
           ];
         in
         {
@@ -61,6 +62,7 @@
               echo "   Python   : $(python3 --version 2>/dev/null || echo 'N/A')"
               echo "   uv       : $(uv --version 2>/dev/null || echo 'N/A')"
               echo "   SQLite   : $(sqlite3 --version 2>/dev/null || echo 'N/A')"
+              echo "   Wrangler : $(wrangler --version 2>/dev/null | tail -1 || echo 'N/A')"
               echo "   Swift    : $(swift --version 2>/dev/null | head -1 || echo 'N/A')"
               ${pkgs.lib.optionalString pkgs.stdenv.isDarwin ''
                 echo "   XcodeGen : $(xcodegen --version 2>/dev/null || echo 'N/A')"
