@@ -74,7 +74,7 @@ struct NextLiveWidgetView: View {
                     }
                 }
             }
-            .widgetURL(URL(string: "imaslivedb://events/\(info.eventId)"))
+            .widgetURL(widgetDeeplink("events", info.eventId))
         } else {
             ImasWidgetScaffold(alignment: .center) {
                 ImasWidgetPlaceholder(systemImage: "music.mic", text: "次のライブ情報なし")
@@ -168,7 +168,7 @@ struct TodaySongWidgetView: View {
                     }
                 }
             }
-            .widgetURL(URL(string: "imaslivedb://open"))
+            .widgetURL(widgetDeeplink("songs", info.songId))
         } else {
             ImasWidgetScaffold(alignment: .center) {
                 ImasWidgetPlaceholder(systemImage: "music.quarternote.3", text: "今日の1曲を準備中")
@@ -237,6 +237,8 @@ struct TicketDeadlineProvider: TimelineProvider {
 struct TicketDeadlineWidgetView: View {
     var entry: TicketDeadlineEntry
 
+    private static let appURL = URL(string: "imaslivedb://open")!
+
     var body: some View {
         if entry.deadlines.isEmpty {
             ImasWidgetScaffold(alignment: .center) {
@@ -247,20 +249,23 @@ struct TicketDeadlineWidgetView: View {
                 VStack(alignment: .leading, spacing: ImasWidgetSpace.gap) {
                     ImasWidgetEyebrow(systemImage: "ticket", text: "チケット締切")
                     ForEach(entry.deadlines.prefix(3), id: \.id) { item in
-                        ImasWidgetRow(
-                            date: shortDate(item.deadline),
-                            // M3: label はコアが組んだ "{event_name} ({sale_name})"。1 件のライブに
-                            // 受付が複数あっても行が区別でき、見出しでライブ名も分かる。
-                            title: item.displayLabel,
-                            // M3: 見出し「チケット締切」の下に当落発表の行が締切と見分けられずに
-                            // 混ざらないよう、当落発表の行だけ種別の語を添える。
-                            tag: item.isAwaitingResult ? item.resolvedKindLabel : nil,
-                            isEmphasized: !item.isAwaitingResult
-                        )
+                        // 行ごとにそのライブの詳細へ。行の外 (見出し) はアプリを開くだけ。
+                        Link(destination: widgetDeeplink("events", item.eventId) ?? Self.appURL) {
+                            ImasWidgetRow(
+                                date: shortDate(item.deadline),
+                                // M3: label はコアが組んだ "{event_name} ({sale_name})"。1 件のライブに
+                                // 受付が複数あっても行が区別でき、見出しでライブ名も分かる。
+                                title: item.displayLabel,
+                                // M3: 見出し「チケット締切」の下に当落発表の行が締切と見分けられずに
+                                // 混ざらないよう、当落発表の行だけ種別の語を添える。
+                                tag: item.isAwaitingResult ? item.resolvedKindLabel : nil,
+                                isEmphasized: !item.isAwaitingResult
+                            )
+                        }
                     }
                 }
             }
-            .widgetURL(URL(string: "imaslivedb://open"))
+            .widgetURL(Self.appURL)
         }
     }
 }
@@ -277,3 +282,4 @@ struct TicketDeadlineWidget: Widget {
         .supportedFamilies([.systemMedium])
     }
 }
+

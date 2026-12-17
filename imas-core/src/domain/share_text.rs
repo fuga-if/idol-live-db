@@ -211,6 +211,51 @@ pub fn poll_id_from_url(url: &str) -> Option<String> {
     (!decoded.is_empty() && !decoded.contains('/')).then_some(decoded)
 }
 
+/// 公開サイトの詳細ページのうち、アプリで開けるもの。
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum WebDetail {
+    Event(String),
+    Show(String),
+    Song(String),
+}
+
+/// 公開サイトの詳細ページの URL (`{WEB_ORIGIN}/{events,shows,songs}/{key}/`) から、
+/// アプリで開く先を取り出す。対象外 (一覧・予約語・歌詞の範囲への共有リンク・別ホスト) は `None`。
+///
+/// key は出面の書き出し ([`crate::domain::web_path::path_key`]) と同じで、安全な id なら
+/// id そのもの。フォールバック名 (危険な id のハッシュ) は戻せないので key をそのまま返し、
+/// アプリ側で「手元に無い」→ ブラウザで開く、に落とす。
+///
+/// 歌詞の範囲 (`#lyric-…`) はページ上で範囲を光らせるための断片で、アプリの曲詳細では
+/// 再現できないので対象外にする (iOS の apple-app-site-association も同じ形を外している)。
+pub fn web_detail_from_url(url: &str) -> Option<WebDetail> {
+    let rest = url.strip_prefix(WEB_ORIGIN)?;
+    let (rest, fragment) = match rest.split_once('#') {
+        Some((path, fragment)) => (path, Some(fragment)),
+        None => (rest, None),
+    };
+    if fragment.is_some_and(|f| f.starts_with(LYRIC_FRAGMENT_PREFIX)) {
+        return None;
+    }
+    let path = rest.split('?').next().unwrap_or(rest);
+    let path = path.strip_prefix('/')?;
+    let path = path.strip_suffix('/').unwrap_or(path);
+    let (collection, key) = path.split_once('/')?;
+    if key.is_empty() || key.contains('/') {
+        return None;
+    }
+    let id = percent_decode(key)?;
+    if !crate::domain::web_path::is_safe_segment(&id, crate::domain::web_path::reserved_for(collection)) {
+        return None;
+    }
+    match collection {
+        "events" => Some(WebDetail::Event(id)),
+        "shows" => Some(WebDetail::Show(id)),
+        "songs" => Some(WebDetail::Song(id)),
+        _ => None,
+    }
+}
+
 // ---------------------------------------------------------------------------
 // 歌詞の一部への共有リンク (公開サイトの曲ページ)
 // ---------------------------------------------------------------------------
@@ -1067,6 +1112,44 @@ mod tests {
             Some("p1")
         );
         assert_eq!(poll_id_from_url("https://idollivedb.fugaapp.site/pollsx/#poll-p1"), None);
+    }
+
+    #[test]
+    fn web_detail_from_url_reads_detail_pages() {
+        let ev = "ev_the_idolm@ster_×_ふたご";
+        let url = format!("{WEB_ORIGIN}{}", crate::domain::web_path::detail_path("events", ev));
+        assert_eq!(web_detail_from_url(&url), Some(WebDetail::Event(ev.to_string())));
+        assert_eq!(
+            web_detail_from_url("https://idollivedb.fugaapp.site/shows/sh_1/"),
+            Some(WebDetail::Show("sh_1".to_string()))
+        );
+        // 末尾のスラッシュ無し・クエリ・ページ内の断片は読み飛ばす。
+        assert_eq!(
+            web_detail_from_url("https://idollivedb.fugaapp.site/songs/song_abc?utm=x#credits"),
+            Some(WebDetail::Song("song_abc".to_string()))
+        );
+        // 曲ページの共有 URL と往復する。
+        assert_eq!(web_detail_from_url(&song_page_url("曲")), Some(WebDetail::Song("曲".to_string())));
+    }
+
+    #[test]
+    fn web_detail_from_url_skips_everything_else() {
+        for url in [
+            "https://idollivedb.fugaapp.site/",
+            "https://idollivedb.fugaapp.site/events/",
+            "https://idollivedb.fugaapp.site/events/upcoming/",
+            "https://idollivedb.fugaapp.site/events/past/2024/",
+            "https://idollivedb.fugaapp.site/events/brand/ml/",
+            "https://idollivedb.fugaapp.site/songs/all/",
+            "https://idollivedb.fugaapp.site/songs/brand/cg/",
+            "https://idollivedb.fugaapp.site/idols/ml_kasuga_mirai/",
+            "https://idollivedb.fugaapp.site/songs/song_abc/#lyric-12.3-14.8",
+            "https://idollivedb.fugaapp.site/polls/#poll-p1",
+            "https://example.com/events/ev_1/",
+            "https://imas-live-api.tokata3011.workers.dev/app/events/ev_1",
+        ] {
+            assert_eq!(web_detail_from_url(url), None, "{url}");
+        }
     }
 
     /// 日付は端末 TZ で解決する。同じ瞬間でも JST では 1/1、UTC では 12/31。

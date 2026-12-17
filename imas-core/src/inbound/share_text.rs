@@ -37,6 +37,25 @@ pub fn share_poll_id_from_url(url: String) -> Option<String> {
     share_text::poll_id_from_url(&url)
 }
 
+/// 公開サイトの詳細ページのうち、アプリで開く先 (Universal Links / App Links)。
+#[derive(uniffi::Enum, Clone, Debug, PartialEq, Eq)]
+pub enum ShareWebDetail {
+    Event { id: String },
+    Show { id: String },
+    Song { id: String },
+}
+
+/// 公開サイトの詳細ページの URL (`/events/{id}/`・`/shows/{id}/`・`/songs/{id}/`) から開く先を取り出す。
+/// 一覧・予約語・歌詞の範囲への共有リンク・別ホストは `None`。
+#[uniffi::export]
+pub fn share_web_detail_from_url(url: String) -> Option<ShareWebDetail> {
+    share_text::web_detail_from_url(&url).map(|d| match d {
+        share_text::WebDetail::Event(id) => ShareWebDetail::Event { id },
+        share_text::WebDetail::Show(id) => ShareWebDetail::Show { id },
+        share_text::WebDetail::Song(id) => ShareWebDetail::Song { id },
+    })
+}
+
 /// 歌詞の一部への共有リンク (公開サイトの曲ページ + `#lyric-…`)。端は `lines` の 0 始まりの添字。
 #[uniffi::export]
 pub fn share_lyric_url(song_id: String, from: LyricShareEnd, to: LyricShareEnd) -> String {
