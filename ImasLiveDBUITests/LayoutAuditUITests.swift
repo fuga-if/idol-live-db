@@ -22,10 +22,18 @@ final class LayoutAuditUITests: XCTestCase {
 
     /// 横メニューの区分 (左上の自分のアイコンから開く) と、そこから行ける画面。押しても外へ飛んだり
     /// 何かを送ったりしないものだけ。P デスクのタブはお知らせの流れになり、記録・しらべるの入口は横メニューへ移った。
-    /// 1 つのテストは 10 分まで (行き先ごとに起動し直すので、区分ごとにテストを分ける)。
-    private static let recordsDestinations =
-        ["参加ライブ", "予想", "お気に入り", "投稿", "投票", "回収", "習熟度", "収支", "名刺入れ", "プレイリスト"]
-    private static let researchDestinations = ["用語辞典", "統計", "年表", "タグ", "コールガイド", "歌詞の投稿状況"]
+    /// 1 つのテストは 10 分まで。行き先ごとに起動し直すので 1 か所に手元で約 30 秒、CI の遅い回は
+    /// 2 分かかる (2026-12-15、記録の 10 か所を 1 テストで回して 6 か所目で 10 分を超えた)。
+    /// 1 テスト 3〜4 か所に分ける。行き先を足すときも 4 か所を超えたら組を増やす。
+    private static let recordsDestinations = [
+        ["参加ライブ", "予想", "お気に入り", "投稿"],
+        ["投票", "回収", "習熟度"],
+        ["収支", "名刺入れ", "プレイリスト"],
+    ]
+    private static let researchDestinations = [
+        ["用語辞典", "統計", "年表"],
+        ["タグ", "コールガイド", "歌詞の投稿状況"],
+    ]
 
     override func setUp() async throws {
         continueAfterFailure = true
@@ -63,12 +71,24 @@ final class LayoutAuditUITests: XCTestCase {
         XCTAssertTrue(found.isEmpty, "崩れが \(found.count) 件:\n\(found.joined(separator: "\n"))")
     }
 
-    func testRecordsDestinations() {
-        auditMenuDestinations(hub: "記録", names: Self.recordsDestinations)
+    func testRecordsDestinations1() {
+        auditMenuDestinations(hub: "記録", names: Self.recordsDestinations[0])
     }
 
-    func testResearchDestinations() {
-        auditMenuDestinations(hub: "しらべる", names: Self.researchDestinations)
+    func testRecordsDestinations2() {
+        auditMenuDestinations(hub: "記録", names: Self.recordsDestinations[1])
+    }
+
+    func testRecordsDestinations3() {
+        auditMenuDestinations(hub: "記録", names: Self.recordsDestinations[2])
+    }
+
+    func testResearchDestinations1() {
+        auditMenuDestinations(hub: "しらべる", names: Self.researchDestinations[0])
+    }
+
+    func testResearchDestinations2() {
+        auditMenuDestinations(hub: "しらべる", names: Self.researchDestinations[1])
     }
 
     private func auditMenuDestinations(hub: String, names: [String]) {
