@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { csp, match } from "../worker/index";
-import { listPage, listQuery, notePage, withToc, writerPage, type NoteItem } from "../worker/render";
+import { draftPreview, listPage, listQuery, minePage, notePage, withToc, writerPage, type NoteItem } from "../worker/render";
 
 const NOW = new Date("2026-12-01T12:00:00Z");
 const item = (over: Partial<NoteItem> = {}): NoteItem => ({
@@ -179,8 +179,13 @@ describe("Web のログイン", () => {
     expect(safeNext("/notes/auth/logout")).toBe("/notes/");
     expect(apiAllowed("POST", "/notes")).toBe(true);
     expect(apiAllowed("PUT", "/me/note-drafts/abc")).toBe(true);
+    // 自分の記録の同期 (アプリと同じ口)。読むのも POST 1 本。
+    expect(apiAllowed("POST", "/me/marks/sync")).toBe(true);
+    expect(apiAllowed("GET", "/me/marks/sync")).toBe(false);
     expect(apiAllowed("GET", "/notes/setlist-songs/show_1")).toBe(true);
     expect(apiAllowed("POST", "/notes/setlist-songs/show_1")).toBe(false);
+    expect(apiAllowed("GET", "/notes/song-cards")).toBe(true);
+    expect(apiAllowed("POST", "/notes/song-cards")).toBe(false);
     expect(apiAllowed("DELETE", "/users/me")).toBe(false);
     expect(apiAllowed("PUT", "/admin/notes/abc")).toBe(false);
     expect(apiAllowed("POST", "/notes/images")).toBe(true);
@@ -229,5 +234,43 @@ describe("プロフィール画像", () => {
     expect(avatarPath("https://evil.example/a.jpg")).toBeNull();
     expect(avatarPath("https://lh3.googleusercontent.com/a\"onerror=x")).toBeNull();
     expect(avatarPath(null)).toBeNull();
+  });
+});
+
+describe("自分のブログ (下書きと公開したもの)", () => {
+  it("道は /notes/me/ (ブログの id とは取り違えない)", () => {
+    expect(match("/notes/me/")).toEqual({ kind: "me" });
+    expect(match("/notes/me")).toBe("slash");
+  });
+
+  it("下書きは書く画面で開き、消すボタンを持つ。公開したものはページと書き直し", () => {
+    const now = new Date("2026-12-13T00:00:00Z");
+    const page = minePage(
+      [{ id: "d1", noteId: null, kind: "oshi", title: "", head: "## 見出し\n**太字**と::song[s1]の話", updatedAt: "2026-12-12 23:50:00" }],
+      [
+        { ...item({ id: "n1" }), status: "published" },
+        { ...item({ id: "n2", title: "伏せ" }), status: "hidden" },
+      ],
+      now
+    );
+    expect(page.head.robots).toBe("noindex,follow");
+    expect(page.main).toContain('href="/notes/write/?draft=d1"');
+    expect(page.main).toContain("（題なし）");
+    expect(page.main).toContain('data-draft-delete="d1"');
+    expect(page.main).toContain("10分前に保存");
+    expect(page.main).toContain('href="/notes/n1/"');
+    expect(page.main).toContain('href="/notes/write/?note=n1"');
+    // 伏せられたものはページが無いので書き直しへ。
+    expect(page.main).toContain('href="/notes/write/?note=n2"');
+    expect(page.main).not.toContain('href="/notes/n2/"');
+    expect(page.main).toContain("通報が集まったため伏せられています");
+  });
+
+  it("どちらも無ければ空の案内", () => {
+    expect(minePage([], []).main).toContain("まだブログも下書きもありません");
+  });
+
+  it("下書きの頭の Markdown を読める 1 行に", () => {
+    expect(draftPreview("## 見出し\n**太字**と::song[s1]{from=1}の[リンク](/x/)")).toBe("見出し 太字と のリンク");
   });
 });

@@ -86,7 +86,8 @@ rusqlite = { version = "0.40.2" }
 [target.'cfg(all(not(target_vendor = "apple"), not(target_family = "wasm")))'.dependencies]
 rusqlite = { version = "0.40.2", features = ["bundled"] }
 
-[profile.release]
-# FFI 境界を跨ぐ薄い層なので LTO でバイナリを絞る
-lto = true
-codegen-units = 1
+# [profile.release] は既定のまま (lto も codegen-units も付けない)。
+# 以前は lto = true / codegen-units = 1 を付けていたが、
+# - lto は効いていなかった: crate-type に lib (rlib) があると cargo は -C lto を渡さない。
+# - codegen-units = 1 は 1 ターゲット 115 秒 → 既定 (16) で 49 秒。build.sh は
+#   コアを 2〜3 回作るので、ここが iOS ビルドの待ち時間のほとんどだった (2026-12-12 実測)。

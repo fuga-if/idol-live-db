@@ -1130,7 +1130,14 @@ pub fn build_p_desk(lookup: &dyn DeskLookup, req: &PDeskRequest) -> PDesk {
             days.push(PDeskDay { title, sub, items: vec![] });
             last_day = Some(e.day.clone());
         }
-        days.last_mut().expect("直前に足した").items.push(e.item);
+        let day = days.last_mut().expect("直前に足した");
+        let mut item = e.item;
+        // 日の先頭の行には線を引かない。日の見出しが既に区切りになっていて、面の上端に線だけが
+        // 浮いて見えた (2026-12-13)。既読は行の沈んだ地と薄い文字で伝わる。
+        if day.items.is_empty() {
+            item.marker_above = false;
+        }
+        day.items.push(item);
     }
     let more_days = MORE_DAYS.iter().copied().find(|d| *d > req.days);
     PDesk {
@@ -1659,6 +1666,23 @@ mod tests {
         // 新しいものが無ければ線は引かない。
         r.personal.seen_before_ms = Some(at(0));
         let desk = build_p_desk(&Fake::default(), &r);
+        assert!(desk.days.iter().flat_map(|d| d.items.iter()).all(|i| !i.marker_above));
+    }
+
+    #[test]
+    fn read_marker_is_not_drawn_on_the_first_row_of_a_day() {
+        let at = |h: i64| NOW * 1000 - h * HOUR;
+        let json = format!(
+            r#"{{"news":[
+              {{"id":"today","title":"n","url":"https://x/n","publishedAt":{}}},
+              {{"id":"older","title":"o","url":"https://x/o","publishedAt":{}}}]}}"#,
+            at(1),
+            at(48)
+        );
+        let mut r = req(&json);
+        r.personal.seen_before_ms = Some(at(3));
+        let desk = build_p_desk(&Fake::default(), &r);
+        assert_eq!(desk.days.len(), 2);
         assert!(desk.days.iter().flat_map(|d| d.items.iter()).all(|i| !i.marker_above));
     }
 

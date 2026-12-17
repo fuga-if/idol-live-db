@@ -40,6 +40,9 @@ protocol SongReading: Sendable {
     func songDateRows(songId: String) async throws -> [SongDateRow]
     /// 歌唱アーティスト (role 指定: "original" / "performer" 等)。
     func songArtists(songId: String, role: String?) async throws -> [Idol]
+    /// 原唱者がその曲を歌うときの色 (idol id → `#RRGGBB`)。ユニットごとに色が変わる曲
+    /// (PJ: REFRAC7IONS) はそのユニットでの色、他はイメージカラー。決め方はコア。
+    func songSingerColors(songId: String) async throws -> [String: String]
     /// 関連曲 (同シリーズ/同ユニット等)。
     func relatedSongs(to song: Song, limit: Int) async throws -> [Song]
     /// 一覧に出す資格のある曲だけを id で引く (派生曲・その他ブランドを落とす)。

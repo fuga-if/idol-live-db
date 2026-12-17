@@ -98,6 +98,9 @@ sealed class NavRoutes(val route: String) {
 
     data object Favorites : NavRoutes("favorites")
     data object AttendedEvents : NavRoutes("attended_events")
+    /** 視聴したライブ / 円盤を持っているライブ ([MarkedEventsKind])。 */
+    data object WatchedEvents : NavRoutes("watched_events")
+    data object DiscOwnedEvents : NavRoutes("disc_owned_events")
     data object MyContributions : NavRoutes("my_contributions")
     data object MyVotes : NavRoutes("my_votes")
     data object EditHistory : NavRoutes("edit_history")

@@ -1,0 +1,240 @@
+{
+ "title": "xR LIVE REVIVAL Pop’n ToyBox!! もういっかい！ 夕方公演のセトリ",
+ "source": "https://x.com/imas_CGofficial/status/2132045364458881219 (公式セットリスト画像)",
+ "show_id": "sh_xr_live_revival_4",
+ "all_performers": [
+  "cg_三船美優",
+  "cg_佐城雪美",
+  "cg_佐藤心",
+  "cg_大和亜季",
+  "cg_川島瑞樹",
+  "cg_市原仁奈",
+  "cg_東郷あい",
+  "cg_柊志乃",
+  "cg_椎名法子",
+  "cg_池袋晶葉",
+  "cg_浅利七海",
+  "cg_篠原礼",
+  "cg_財前時子",
+  "cg_赤城みりあ",
+  "cg_高垣楓",
+  "cg_高橋礼子",
+  "cg_鷹富士茄子",
+  "cg_黒川千秋",
+  "cg_龍崎薫"
+ ],
+ "songs": [
+  {
+   "position": 1,
+   "song_id": "cg_poppinparapong",
+   "performers": [
+    "cg_市原仁奈",
+    "cg_椎名法子",
+    "cg_赤城みりあ"
+   ]
+  },
+  {
+   "position": 2,
+   "song_id": "cg_romantic_now",
+   "performers": [
+    "cg_赤城みりあ"
+   ]
+  },
+  {
+   "position": 3,
+   "song_id": "cg_ギョーてんしーわーるど",
+   "performers": [
+    "cg_市原仁奈",
+    "cg_池袋晶葉",
+    "cg_浅利七海",
+    "cg_龍崎薫"
+   ],
+   "notes": "フロント：浅利七海・市原仁奈・龍崎薫 / サポート：池袋晶葉"
+  },
+  {
+   "position": 4,
+   "song_id": "cg_にんぎょひめ練習中",
+   "performers": [
+    "cg_浅利七海"
+   ]
+  },
+  {
+   "position": 5,
+   "song_id": "cg_みんなのきもち",
+   "performers": [
+    "cg_市原仁奈"
+   ],
+   "notes": "フロント：市原仁奈 / サポート：ぬいぐるみたち"
+  },
+  {
+   "position": 6,
+   "song_id": "cg_nocturne",
+   "performers": [
+    "cg_川島瑞樹",
+    "cg_高垣楓"
+   ]
+  },
+  {
+   "position": 7,
+   "song_id": "cg_弾丸サバイバー",
+   "performers": [
+    "cg_大和亜季"
+   ]
+  },
+  {
+   "position": 8,
+   "song_id": "cg_max_beat",
+   "performers": [
+    "cg_大和亜季",
+    "cg_財前時子",
+    "cg_高垣楓",
+    "cg_高橋礼子",
+    "cg_鷹富士茄子"
+   ],
+   "notes": "フロント：高垣楓・鷹富士茄子・大和亜季 / サポート：財前時子・高橋礼子"
+  },
+  {
+   "position": 9,
+   "song_id": "cg_熱情エナモラル",
+   "performers": [
+    "cg_佐藤心",
+    "cg_大和亜季",
+    "cg_東郷あい",
+    "cg_篠原礼",
+    "cg_黒川千秋"
+   ],
+   "notes": "フロント：佐藤心・大和亜季 / サポート：黒川千秋・篠原礼・東郷あい"
+  },
+  {
+   "position": 10,
+   "song_id": "cg_レッドソール",
+   "performers": [
+    "cg_三船美優",
+    "cg_柊志乃",
+    "cg_篠原礼",
+    "cg_鷹富士茄子"
+   ],
+   "notes": "フロント：鷹富士茄子・三船美優 / サポート：篠原礼・柊志乃"
+  },
+  {
+   "position": 11,
+   "song_id": "cg_lovedestiny",
+   "performers": [
+    "cg_佐城雪美",
+    "cg_黒川千秋"
+   ],
+   "notes": "フロント：佐城雪美 / サポート：黒川千秋"
+  },
+  {
+   "position": 12,
+   "song_id": "cg_とくとく_とく",
+   "performers": [
+    "cg_佐城雪美"
+   ]
+  },
+  {
+   "position": 13,
+   "song_id": "cg_morgana",
+   "performers": [
+    "cg_柊志乃",
+    "cg_浅利七海"
+   ],
+   "notes": "フロント：浅利七海 / サポート：柊志乃"
+  },
+  {
+   "position": 14,
+   "song_id": "cg_プライスレス_ドーナッcyu",
+   "performers": [
+    "cg_椎名法子",
+    "cg_財前時子"
+   ],
+   "notes": "フロント：椎名法子 / サポート：財前時子"
+  },
+  {
+   "position": 15,
+   "song_id": "cg_恋のhamburg",
+   "performers": [
+    "cg_東郷あい",
+    "cg_龍崎薫"
+   ],
+   "notes": "フロント：龍崎薫 / サポート：東郷あい"
+  },
+  {
+   "position": 16,
+   "song_id": "cg_ひまわりマークをさがせ",
+   "performers": [
+    "cg_龍崎薫"
+   ]
+  },
+  {
+   "position": 17,
+   "song_id": "cg_悠久星涼",
+   "performers": [
+    "cg_佐城雪美",
+    "cg_椎名法子",
+    "cg_龍崎薫"
+   ]
+  },
+  {
+   "position": 18,
+   "song_id": "cg_クレイジークレイジー",
+   "performers": [
+    "cg_佐藤心",
+    "cg_鷹富士茄子"
+   ]
+  },
+  {
+   "position": 19,
+   "song_id": "cg_初夢をあなたと",
+   "performers": [
+    "cg_鷹富士茄子"
+   ]
+  },
+  {
+   "position": 20,
+   "song_id": "cg_私色ギフト",
+   "performers": [
+    "cg_佐藤心",
+    "cg_東郷あい",
+    "cg_赤城みりあ",
+    "cg_高橋礼子"
+   ],
+   "notes": "フロント：赤城みりあ / サポート：佐藤心・高橋礼子・東郷あい"
+  },
+  {
+   "position": 21,
+   "song_id": "cg_dreaming_of_you",
+   "performers": [
+    "cg_川島瑞樹"
+   ]
+  },
+  {
+   "position": 22,
+   "song_id": "cg_がおちゅーさふぁりぱーく",
+   "performers": [
+    "cg_三船美優",
+    "cg_市原仁奈",
+    "cg_赤城みりあ",
+    "cg_高橋礼子"
+   ],
+   "notes": "フロント：市原仁奈・三船美優 / サポート：赤城みりあ・高橋礼子"
+  },
+  {
+   "position": 23,
+   "song_id": "cg_もしもカワイイが世界からなくなっても",
+   "performers": [
+    "cg_佐藤心"
+   ],
+   "notes": "フロント：佐藤心 / サポート：18人のスウィーティー☆たち"
+  },
+  {
+   "position": 24,
+   "song_id": "cg_cookiedough",
+   "performers": [
+    "cg_三船美優",
+    "cg_大和亜季",
+    "cg_高垣楓"
+   ]
+  }
+ ]
+}

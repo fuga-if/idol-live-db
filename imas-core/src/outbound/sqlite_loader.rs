@@ -106,6 +106,7 @@ pub fn load_raw_tables(db_path: &str) -> Result<RawTables, String> {
     let show_cast = load_show_cast(&conn)?;
     let show_cast_performers = load_show_cast_performers(&conn)?;
     let unit_members = load_unit_members(&conn)?;
+    let unit_member_colors = load_unit_member_colors(&conn)?;
     let idol_brands = load_idol_brands(&conn)?;
 
     // 以降 (索引構築) は SQLite に依存しないので domain 側に置いてある。
@@ -137,6 +138,7 @@ pub fn load_raw_tables(db_path: &str) -> Result<RawTables, String> {
         show_cast,
         show_cast_performers,
         unit_members,
+        unit_member_colors,
         idol_brands,
     })
 }
@@ -1044,6 +1046,24 @@ fn load_unit_members(conn: &Connection) -> Result<Vec<(String, String)>, String>
         .map_err(|e| e.to_string())?;
     let rows = stmt
         .query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)))
+        .map_err(|e| e.to_string())?;
+    rows.collect::<Result<_, _>>().map_err(|e| e.to_string())
+}
+
+/// unit_members.color の入った行 (unit_id, idol_id, color)。
+/// 列は後から足したので、列の無い古い DB では空。
+fn load_unit_member_colors(conn: &Connection) -> Result<Vec<(String, String, String)>, String> {
+    if !table_columns(conn, "unit_members")?.contains("color") {
+        return Ok(Vec::new());
+    }
+    let mut stmt = conn
+        .prepare(
+            "SELECT unit_id, idol_id, color FROM unit_members \
+             WHERE color IS NOT NULL AND color <> '' ORDER BY unit_id, idol_id",
+        )
+        .map_err(|e| e.to_string())?;
+    let rows = stmt
+        .query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?, r.get::<_, String>(2)?)))
         .map_err(|e| e.to_string())?;
     rows.collect::<Result<_, _>>().map_err(|e| e.to_string())
 }

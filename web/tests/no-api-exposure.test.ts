@@ -80,6 +80,10 @@ const FETCH_ALLOWED: Record<string, string> = {
   "src/lib/note-write.ts": "/notes/api/… · /search/",
   // ヘッダ右上の自分。ログインの目印があるときだけ、同じオリジンの Worker の中継 (/notes/api/auth/me) を読む。
   "src/lib/site-me.ts": "/notes/api/auth/me",
+  // 自分のブログと下書き (/notes/me/)。下書きを消すときだけ、同じオリジンの Worker の中継 (/notes/api/me/note-drafts/:id)。
+  "src/lib/note-mine.ts": "/notes/api/me/note-drafts/:id",
+  // 記録 (回収・参加) のアカウントへの写し。同じオリジンの Worker の中継 (/notes/api/me/marks/sync) だけ。
+  "src/lib/marks/store.ts": "/notes/api/me/marks/sync",
 };
 
 describe("実行時の通信は同一オリジンだけ", () => {

@@ -616,6 +616,8 @@ pub struct CkSongArtistRow {
 pub struct CkUnitMemberRow {
     pub unit_id: String,
     pub idol_id: String,
+    /// そのユニットで歌うときの色 (`#RRGGBB`)。決まっていなければ None (イメージカラーを使う)。
+    pub color: Option<String>,
 }
 
 /// show_cast
@@ -1033,7 +1035,7 @@ pub fn unit_member(record: &CkRecordInput) -> Option<CkUnitMemberRow> {
     let f = Fields::new(record);
     let unit_id = f.required("unitId")?;
     let idol_id = f.required("idolId")?;
-    Some(CkUnitMemberRow { unit_id, idol_id })
+    Some(CkUnitMemberRow { unit_id, idol_id, color: f.str("color") })
 }
 
 pub fn show_cast(record: &CkRecordInput) -> Option<CkShowCastRow> {
@@ -2095,6 +2097,15 @@ mod tests {
         assert!(map_record("Whatever", &r, 0).is_none());
         assert!(!is_ingested_record_type("CastMember"));
         assert!(!is_ingested_record_type("IdolCast"));
+    }
+
+    #[test]
+    fn unit_member_reads_color() {
+        let with = unit_member(&rec("um", &[("unitId", text("u")), ("idolId", text("i")), ("color", text("#7DF9FF"))]))
+            .unwrap();
+        assert_eq!(with.color.as_deref(), Some("#7DF9FF"));
+        let without = unit_member(&rec("um", &[("unitId", text("u")), ("idolId", text("i"))])).unwrap();
+        assert_eq!(without.color, None);
     }
 
     #[test]

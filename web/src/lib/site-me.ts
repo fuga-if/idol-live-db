@@ -9,6 +9,8 @@
  * - 401 ならセッション切れ。目印も手元の名前も消して隠す。
  */
 
+import { forgetMarks } from "./marks/store";
+
 const MARK = "__Host-in";
 const STORE = "imas.me.v1";
 const FRESH_MS = 5 * 60 * 1000;
@@ -132,6 +134,8 @@ function save(me: Me): void {
 }
 
 function forget(): void {
+  // 自分の記録の写しも消す (ログアウトしたあと・別のアカウントで入ったときに前の記録を見せない)。
+  forgetMarks();
   try {
     localStorage.removeItem(STORE);
   } catch {

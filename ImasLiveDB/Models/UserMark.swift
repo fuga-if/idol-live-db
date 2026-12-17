@@ -50,6 +50,9 @@ enum UserMarkKind: String, Codable, CaseIterable, Sendable {
     case note
     case seat
     case owned
+    /// 視聴済み。公演 (show) に付ける。アーカイブ・円盤・レンタル…手段を問わず「あとから見た」の印。
+    /// 参加 (`.attended`) とは別で、回収・参加ライブの数には数えない。規則はコア (`viewingMarksOffered` ほか)。
+    case watched
     /// 楽曲の習熟度 (段階)。`text_value` に序数 "0".."8" を入れる。
     /// bool 系マークと違って**順序がある**ので、ラベルはユーザー設定から引く。
     case mastery
@@ -72,6 +75,7 @@ enum UserMarkKind: String, Codable, CaseIterable, Sendable {
         case .note:      return "メモ"
         case .seat:      return "座席"
         case .owned:     return "所有"
+        case .watched:   return "視聴"
         case .mastery:   return "習熟度"
         case .lyricLikes: return "ここ好き"
         case .application: return "申込"
@@ -90,6 +94,7 @@ enum UserMarkKind: String, Codable, CaseIterable, Sendable {
         // 円盤 (release) だけでなくカード (song) にも付くようになったため、
         // 円盤専用の見た目 (opticaldisc) から「所有物」を表す中立なアイコンに変更。
         case .owned:     return "shippingbox"
+        case .watched:   return "play.rectangle"
         case .mastery:   return "chart.bar"
         case .lyricLikes: return "heart"
         case .application: return "ticket"
@@ -106,6 +111,7 @@ enum UserMarkKind: String, Codable, CaseIterable, Sendable {
         case .note:      return "note.text.badge.plus"
         case .seat:      return "chair.fill"
         case .owned:     return "shippingbox.fill"
+        case .watched:   return "play.rectangle.fill"
         case .mastery:   return "chart.bar.fill"
         case .lyricLikes: return "heart.fill"
         case .application: return "ticket.fill"
@@ -122,6 +128,7 @@ enum UserMarkKind: String, Codable, CaseIterable, Sendable {
         case .note:      return .orange
         case .seat:      return .teal
         case .owned:     return .purple
+        case .watched:   return .blue
         case .mastery:   return .indigo
         case .lyricLikes: return .pink
         case .application: return .primary
@@ -140,7 +147,9 @@ enum UserMarkKind: String, Codable, CaseIterable, Sendable {
         // 円盤所有と同じ器を KAMISABI カード所持にも使う。`user_marks` は CloudKit には
         // 乗らない (端末ローカル唯一データ) が、`UserMarkBackup` 経由の iCloud KVS
         // バックアップ (機種変・再インストール復元用) はそのまま効く。
-        case .owned:     return [.release, .song]
+        // ライブ (event) には「そのライブの円盤を持っている」の印 (円盤 1 タイトルの表が空でも付けられる)。
+        case .owned:     return [.release, .song, .event]
+        case .watched:   return [.show]
         case .mastery:   return [.song]
         case .lyricLikes: return [.song]
         case .application: return [.ticketSale]

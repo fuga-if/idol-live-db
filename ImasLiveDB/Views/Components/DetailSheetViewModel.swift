@@ -20,6 +20,8 @@ final class DetailSheetViewModel {
     /// 日付の行 (初出・CD 発売日・配信開始日)。読むまでは nil で、その間は初出 (release_date) だけ出す。
     private(set) var dateRows: [SongDateRow]?
     private(set) var originalArtists: [Idol] = []
+    /// 原唱者がこの曲を歌うときの色 (idol id → `#RRGGBB`)。パート分けとペンライトの「アイドルの色」に使う。
+    private(set) var singerColors: [String: String] = [:]
     private(set) var performerArtists: [Idol] = []
     private(set) var artworkInfo: MusicKitSongInfo?
     private(set) var brand: Brand?
@@ -105,6 +107,7 @@ final class DetailSheetViewModel {
             let history = try await songReading.songPerformanceHistory(songId: song.id)
             let dateRows = try await songReading.songDateRows(songId: song.id)
             let originalArtists = try await songReading.songArtists(songId: song.id, role: "original")
+            let singerColors = try await songReading.songSingerColors(songId: song.id)
             let performerArtists = try await songReading.songArtists(songId: song.id, role: "performer")
             var brand: Brand?
             if let brandId = song.brandId {
@@ -117,6 +120,7 @@ final class DetailSheetViewModel {
             self.history = history
             self.dateRows = dateRows
             self.originalArtists = originalArtists
+            self.singerColors = singerColors
             self.performerArtists = performerArtists
             if brand != nil { self.brand = brand }
             self.songVideos = songVideos

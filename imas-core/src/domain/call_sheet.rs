@@ -277,8 +277,10 @@ mod tests {
     fn ユニットの仲間が先頭に来て見出しはユニット名() {
         let snap = bundle_snapshot();
         let groups = grouped_pairs(snap, YUIKA);
-        assert_eq!(groups[0].title, "アンティーカ", "{:?}", groups.iter().map(|g| &g.title).collect::<Vec<_>>());
-        let mamimi = groups[0].pairs.iter().find(|p| p.other_id == "sc_田中摩美々").expect("摩美々がいる");
+        // 少人数のユニットが先 (No 1 feel alone 4 人 → アンティーカ 5 人 → Team.Luna)。
+        let titles: Vec<&String> = groups.iter().map(|g| &g.title).collect();
+        assert_eq!(titles[..2], ["No 1 feel alone", "アンティーカ"], "{titles:?}");
+        let mamimi = groups[1].pairs.iter().find(|p| p.other_id == "sc_田中摩美々").expect("摩美々がいる");
         assert_eq!(mamimi.outgoing.as_deref(), Some("まみみん"));
         assert!(mamimi.copy_text.starts_with("三峰結華→田中摩美々「まみみん」"), "{}", mamimi.copy_text);
         // 同じ相手は 1 度だけ、本人は出ない。

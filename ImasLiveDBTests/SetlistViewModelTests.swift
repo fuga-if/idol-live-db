@@ -98,6 +98,8 @@ final class SetlistViewModelTests: XCTestCase {
         func eventsWithDate(criterion: EventFilterCriterion, includeEmpty: Bool) async throws -> [EventWithDate] { [] }
         func eventNames() async throws -> [String] { [] }
         func attendedEventsWithDate() async throws -> [EventWithDate] { [] }
+        func watchedEventsWithDate() async throws -> [EventWithDate] { [] }
+        func discOwnedEventsWithDate() async throws -> [EventWithDate] { [] }
         func attendedEventTypeSets() async throws -> (live: Set<String>, stream: Set<String>, liveViewing: Set<String>) {
             ([], [], [])
         }

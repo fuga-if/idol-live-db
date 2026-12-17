@@ -44,6 +44,8 @@ pub fn card_documents(snap: &Snapshot) -> Vec<(String, Value)> {
                 "themeKey": brand_theme(snap, song.brand_id.as_deref()),
                 // 歌った人 (表示用のラベル。無ければユニット名)。
                 "singer": song.singer_label.clone().or_else(|| song.unit_name.clone()),
+                // 大きい曲の差し込みの添え書き (作詞・作曲)。書く画面のカードと同じ規則。
+                "detail": crate::domain::notes::note_song_detail(song.lyricist.as_deref(), song.composer.as_deref()),
                 // 試聴は Apple Music 公式の埋め込みプレイヤーに任せる (音源の URL は配らない)。
                 "appleMusicId": song.apple_music_id.as_deref().filter(|id| id.chars().all(|c| c.is_ascii_digit())),
                 "path": path("songs", &song.id),
@@ -98,21 +100,26 @@ pub fn card_documents(snap: &Snapshot) -> Vec<(String, Value)> {
     for (si, show) in snap.shows.iter().enumerate() {
         let event = &snap.events[show.event as usize];
         let (brand_name, brand_color) = brand(snap, event.brand_id.as_deref());
-        // 曲順は歌った行だけで数える (DJ・BGM の行は飛ばす)。Web の公演ページと同じ数え方。
-        // `sub` はブログの曲のカードの 2 行目 (名義か歌った人。ノートの規則 note_setlist_songs と同じ行の順)。
-        let subs: Vec<String> =
-            crate::domain::notes::note_setlist_songs(snap, &show.id).into_iter().map(|s| s.sub).collect();
-        let setlist: Vec<Value> = snap
-            .sung_items_by_show(si as u32)
-            .enumerate()
-            .map(|(n, ii)| {
+        // 曲順は歌った行だけで数える (DJ・BGM などの音源再生の行は no を null にして番号を振らない)。
+        // Web の公演ページと同じ数え方。音源の行もセトリの並びに残す (ブログのセトリで DJ パートが抜けないように)。
+        // `sub` はブログの曲のカードの 2 行目 (名義か歌った人。規則は note_setlist_song_sub)。
+        let mut sung_no = 0u32;
+        let setlist: Vec<Value> = snap.setlist_items_by_show[si]
+            .iter()
+            .map(|&ii| {
                 let item = &snap.setlist_items[ii as usize];
                 let song = &snap.songs[item.song as usize];
                 let (_, song_color) = brand(snap, song.brand_id.as_deref());
+                let no = item.is_sung().then(|| {
+                    sung_no += 1;
+                    sung_no
+                });
+                let names: Vec<String> =
+                    snap.performers_by_item[ii as usize].iter().map(|&i| snap.idols[i as usize].name.clone()).collect();
                 json!({
-                    "no": n + 1,
+                    "no": no,
                     "section": item.section,
-                    "sub": subs.get(n).cloned().unwrap_or_default(),
+                    "sub": crate::domain::notes::note_setlist_song_sub(item.unit_name.as_deref(), &names),
                     "songId": song.id,
                     "title": song.title,
                     "color": song_color,
@@ -144,4 +151,25 @@ pub fn card_documents(snap: &Snapshot) -> Vec<(String, Value)> {
         ));
     }
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::card_documents;
+
+    /// DJ・BGM の行 (音源再生) は番号なしでセトリの並びに残る。歌った行の番号は抜けずに 1 から続く。
+    #[test]
+    fn show_card_keeps_playback_rows_without_number() {
+        let snap = crate::test_support::bundle_snapshot();
+        let show = (0..snap.shows.len())
+            .find(|&s| snap.setlist_items_by_show[s].iter().any(|&i| !snap.setlist_items[i as usize].is_sung()))
+            .expect("音源の行を含む公演がある");
+        let key = format!("show:{}", snap.shows[show].id);
+        let (_, card) = card_documents(&snap).into_iter().find(|(k, _)| *k == key).unwrap();
+        let rows = card["setlist"].as_array().unwrap();
+        assert_eq!(rows.len(), snap.setlist_items_by_show[show].len());
+        assert!(rows.iter().any(|r| r["no"].is_null()));
+        let nos: Vec<u64> = rows.iter().filter_map(|r| r["no"].as_u64()).collect();
+        assert_eq!(nos, (1..=snap.sung_items_by_show(show as u32).count() as u64).collect::<Vec<_>>());
+    }
 }

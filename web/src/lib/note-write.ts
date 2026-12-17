@@ -13,12 +13,14 @@
  * 参戦レポは同じライブの公演をいくつでも付けられる (DAY1・DAY2 をまとめて 1 本)。ライブを探して公演に印を付ける。
  */
 import { loadFold, type Fold } from "./search/fold";
+import { getMark, isMarkOn, syncMarks } from "./marks/store";
 
 type Wasm = typeof import("./query/imas_query_wasm");
 type Kind = { wire: string; label: string; hint: string };
 type Payload = { kind: string; title: string; markdown: string; showIds: string[]; noteId: string | null };
 /** `/notes-shows.json` (ライブの key → ライブと公演)。 */
-type EventShows = { id: string; name: string; shows: { id: string; name: string; short: string; date: string }[] };
+/** `sung` はその公演のセトリの歌った行の数 (選べるかの判定に使う)。 */
+type EventShows = { id: string; name: string; shows: { id: string; name: string; short: string; date: string; sung: number }[] };
 type Row = { n: string; s: string | null; k: string; f: string };
 type Shard = { kind: string; label: string; sep: string; rows: Row[] };
 type Pick = { kind: "song" | "idol" | "event"; id: string; name: string; sub: string | null };
@@ -50,6 +52,8 @@ class Writer {
   private showIds: string[] = [];
   private noteId: string | null = null;
   private draftId: string | null = null;
+  /** この画面が最後に読んだ・保存した下書きの updatedAt。保存のときに送り、別の端末が先に書き換えていたら 409 で知る。 */
+  private draftUpdatedAt: string | null = null;
   private lastSaved = "";
   private saveTimer: number | undefined;
   private saving: Promise<void> | null = null;
@@ -57,6 +61,8 @@ class Writer {
   private publishing = false;
   /** 公開前のプレビュー中 (書く面を読むだけにして見せている)。✓ をもう一度押すと公開する。 */
   private previewing = false;
+  /** 上げている途中の画像の数 (書く面に仮の枠がある)。上がるまで公開させない。 */
+  private uploading = 0;
   private state = { block: "p", align: "", inLink: false, bold: false, focused: "", canUndo: false, canRedo: false };
 
   async start(): Promise<void> {
@@ -95,10 +101,11 @@ class Writer {
     const note = q.get("note");
     let markdown = "";
     if (draft && /^[a-z0-9]{1,20}$/.test(draft)) {
-      const r = await api<{ draft: { id: string; noteId: string | null; kind: string; title: string; markdown: string; showId: string | null; showIds?: string[] } }>("GET", `/me/note-drafts/${draft}`);
+      const r = await api<{ draft: { id: string; noteId: string | null; kind: string; title: string; markdown: string; showId: string | null; showIds?: string[]; updatedAt?: string } }>("GET", `/me/note-drafts/${draft}`);
       if (r.ok) {
         const d = r.body.draft;
         this.draftId = d.id;
+        this.draftUpdatedAt = d.updatedAt ?? null;
         this.noteId = d.noteId;
         this.kind = d.kind;
         this.title = d.title;
@@ -133,7 +140,9 @@ class Writer {
     // 1 曲ずつのセトリの差し込みは曲のカードで見せる (その公演のセトリを引いておく)。
     const songShows = markdown ? (JSON.parse(this.wasm.note_setlist_song_shows_json(markdown)) as string[]) : [];
     const songs = (await Promise.all(songShows.map((id) => loadSetlistSongs(id)))).flatMap((r) => (r && r !== "login" ? r.songs : []));
-    this.json = this.wasm.note_editor_json(markdown, JSON.stringify(names), JSON.stringify(songs));
+    // 曲の差し込みも曲のカード (ジャケ・歌った人・試聴) で見せる。
+    const cards = markdown ? await loadSongCards(JSON.parse(this.wasm.note_embedded_song_ids_json(markdown)) as string[]) : [];
+    this.json = this.wasm.note_editor_json(markdown, JSON.stringify(names), JSON.stringify(songs), JSON.stringify(cards));
     const ed = this.editor();
     ed.load(this.json);
     ed.setTitle(this.title);
@@ -171,6 +180,10 @@ class Writer {
         break;
       case "link":
         this.openSearch("link", String(msg.text ?? ""));
+        break;
+      case "image":
+        // 貼り付け・落とし込み (書く面が枠を置いてある)。
+        if (msg.file instanceof Blob) void this.uploadInto(String(msg.id), msg.file);
         break;
       case "meta":
         // 参戦レポは公演を選ぶ (種類は上の帯で替えられる)。
@@ -284,11 +297,12 @@ class Writer {
       : this.saveState === "saved" ? "下書きに保存しました"
       : this.saveState === "failed" ? "下書きに保存できませんでした"
       : this.draftId ? "下書き" : this.noteId ? "書き直し" : "";
+    const uploading = this.uploading > 0 ? `${this.imageTexts().uploading}…` : "";
     this.status.textContent = this.previewing
       ? "プレビュー · まだ公開していません"
-      : [state, count > 0 ? `${count.toLocaleString("ja-JP")} 字` : ""].filter(Boolean).join(" · ");
+      : [uploading || state, count > 0 ? `${count.toLocaleString("ja-JP")} 字` : ""].filter(Boolean).join(" · ");
     this.status.dataset.state = this.previewing ? "preview" : this.saveState;
-    this.publishBtn.disabled = this.publishing || !this.title.trim() || !this.markdown();
+    this.publishBtn.disabled = this.publishing || this.uploading > 0 || !this.title.trim() || !this.markdown();
   }
 
   // ---------------------------------------------------------------- 下書き
@@ -310,10 +324,21 @@ class Writer {
       this.saveState = "saving";
       this.refresh();
       const body = { kind: p.kind, title: p.title, markdown: p.markdown, showIds: p.showIds, showId: p.showIds[0], noteId: p.noteId ?? undefined };
-      const r = await api<{ id: string }>(this.draftId ? "PUT" : "POST", this.draftId ? `/me/note-drafts/${this.draftId}` : "/me/note-drafts", body);
+      const put = (id: string) => api<{ id: string; updatedAt?: string }>("PUT", `/me/note-drafts/${id}`, { ...body, baseUpdatedAt: this.draftUpdatedAt ?? undefined });
+      const post = () => api<{ id: string; updatedAt?: string }>("POST", "/me/note-drafts", body);
+      let r = this.draftId ? await put(this.draftId) : await post();
+      // 同じ下書きを別の端末 (アプリ・別のタブ) が先に書き換えていた。向こうを消さないよう、こちらは新しい下書きに残す。
+      let forked: string | null = null;
+      if (r.status === 409 && /"conflict"\s*:\s*true/.test(r.text)) {
+        forked = r.text;
+        this.draftId = null;
+        r = await post();
+      }
       if (r.ok) {
         this.lastSaved = key;
         this.saveState = "saved";
+        this.draftUpdatedAt = r.body.updatedAt ?? null;
+        if (forked) toast(this.wasm.note_rejection_message(409, forked), "info", 8000);
         if (!this.draftId) {
           this.draftId = r.body.id;
           const u = new URL(location.href);
@@ -334,20 +359,22 @@ class Writer {
     }
   }
 
-  /** 閉じる。書きかけは下書きに残してから (捨てるかどうかは聞かない。下書きは一覧から消せる)。 */
+  /** 閉じる。書きかけは下書きに残してから (捨てるかどうかは聞かない。下書きは自分のブログ (/notes/me/) から消せる)。 */
   private async close(): Promise<void> {
     await this.saveNow();
     if (this.saveState === "failed" && !confirm("下書きに保存できませんでした。閉じると書いたものが消えます。閉じますか？")) return;
     this.lastSaved = this.key(this.payload());
     const back = document.referrer && new URL(document.referrer).origin === location.origin && !document.referrer.includes("/notes/write/");
     if (back && history.length > 1) history.back();
-    else location.href = this.noteId ? `/notes/${this.noteId}/` : "/notes/";
+    // 下書きに残ったら、続きを探す場所 (自分のブログ) へ。
+    else location.href = this.noteId ? `/notes/${this.noteId}/` : this.draftId ? "/notes/me/" : "/notes/";
   }
 
   // ---------------------------------------------------------------- プレビューと公開
 
   /** ✓ (と ⌘Enter)。書いている間はプレビューへ、プレビュー中なら公開する。 */
   private next(): void {
+    if (this.uploading > 0) return; // 上がるまで待つ (帯に「画像を上げています」)
     if (this.previewing) void this.publish();
     else this.startPreview();
   }
@@ -454,9 +481,12 @@ class Writer {
     });
     $<HTMLInputElement>("[data-nw-file]").addEventListener("change", (e) => {
       const input = e.target as HTMLInputElement;
-      const file = input.files?.[0];
+      const files = Array.from(input.files ?? []);
       input.value = "";
-      if (file) void this.upload(file);
+      for (const file of files) {
+        const id = this.editor().placeImage(file);
+        if (id) void this.uploadInto(id, file);
+      }
     });
     // ⌘B は編集面の中で押されるので、ここでは何もしない (contenteditable の既定)。
     this.refreshTools();
@@ -485,25 +515,39 @@ class Writer {
 
   // ---------------------------------------------------------------- 画像
 
-  private async upload(file: File): Promise<void> {
-    const texts = JSON.parse(this.wasm.note_image_texts_json()) as { uploading: string; failedTitle: string };
-    let blob: Blob;
+  private imageTexts(): { uploading: string; failedTitle: string } {
+    return JSON.parse(this.wasm.note_image_texts_json()) as { uploading: string; failedTitle: string };
+  }
+
+  /**
+   * 書く面に置いた仮の枠 `id` の画像を縮めて上げ、上がったら枠の所に差し込む。
+   * 断られたら枠を外して理由を出す (ログインが切れていても書きかけを捨てないよう、ページは移らない)。
+   */
+  private async uploadInto(id: string, file: Blob): Promise<void> {
+    this.uploading++;
+    this.refresh();
     try {
-      blob = await shrink(file, this.wasm);
-    } catch {
-      toast(`${texts.failedTitle}。この画像は読めません。`, "error");
-      return;
+      const texts = this.imageTexts();
+      let blob: Blob;
+      try {
+        blob = await shrink(file, this.wasm);
+      } catch {
+        this.editor().cancelImage(id);
+        toast(`${texts.failedTitle}。この画像は読めません。`, "error");
+        return;
+      }
+      const r = await sendImage(blob);
+      if (r.status === 201 || r.status === 200) {
+        const url = (JSON.parse(r.text) as { url: string }).url;
+        this.editor().fillImage(id, this.wasm.note_embed_block_json("web", url, url));
+        return;
+      }
+      this.editor().cancelImage(id);
+      toast(this.wasm.note_image_rejection_message(r.status, r.text), "error");
+    } finally {
+      this.uploading--;
+      this.refresh();
     }
-    const t = toast(texts.uploading, "info", 0);
-    const r = await sendImage(blob);
-    t.hidden = true;
-    if (r.status === 201 || r.status === 200) {
-      const url = (JSON.parse(r.text) as { url: string }).url;
-      this.insertEmbed(this.wasm.note_embed_block_json("web", url, url));
-      return;
-    }
-    if (r.status === 401) return goLogin();
-    toast(this.wasm.note_image_rejection_message(r.status, r.text), "error");
   }
 
   // ---------------------------------------------------------------- 小窓
@@ -637,7 +681,14 @@ class Writer {
     if (purpose === "lyrics") return void this.openLyrics(h);
     this.closeDialog();
     if (purpose === "link") this.editor().insertLink(h.kind, h.id, text || h.name);
+    else if (h.kind === "song") void this.insertSong(h);
     else this.insertEmbed(this.wasm.note_embed_block_json(h.kind, h.id, h.name));
+  }
+
+  /** 曲を曲のカードで差し込む。中身が引けなければ札で。 */
+  private async insertSong(h: Pick): Promise<void> {
+    const card = (await loadSongCards([h.id]))[0];
+    this.insertEmbed(card ? this.wasm.note_song_block_json(JSON.stringify(card)) : this.wasm.note_embed_block_json(h.kind, h.id, h.name));
   }
 
   /** 歌詞の行を選ぶ (続いた行を 8 行まで)。本文には曲と行の番号だけが入る。 */
@@ -718,7 +769,8 @@ class Writer {
    * 公演が 1 つだけのライブは押したらすぐ決まる。もう選んでいれば、そのライブの公演から始める。
    */
   private async openShows(): Promise<void> {
-    const all = await loadEventShows().catch(() => null);
+    // 参加した公演を先頭に出すため、アプリで付けた参加も読んでおく (新しければ通信しない)。
+    const [all] = await Promise.all([this.loadReportableShows(), syncMarks().catch(() => "failed")]);
     if (!all) {
       toast("公演の一覧を読み込めませんでした。もう一度試してください。", "error");
       return;
@@ -726,6 +778,38 @@ class Writer {
     const current = Object.values(all).find((ev) => ev.shows.some((s) => this.showIds.includes(s.id)));
     if (current) this.openEventShows(current, all);
     else this.openShowSearch(all);
+  }
+
+  /**
+   * 選べる公演だけの表 (開催済みで、歌った行のあるセトリがある公演。規則は imas-core の
+   * `note_show_reportable`)。開催前やセトリ未登録の公演はレポに付けても読む側に何も出ない。
+   * 公演が 1 つも残らないライブは表から外す (検索にも出さない)。
+   */
+  private async loadReportableShows(): Promise<Record<string, EventShows> | null> {
+    const all = await loadEventShows().catch(() => null);
+    if (!all) return null;
+    const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Tokyo" });
+    const out: Record<string, EventShows> = {};
+    for (const [key, ev] of Object.entries(all)) {
+      const shows = ev.shows.filter((s) => this.wasm.note_show_reportable(s.date, today, s.sung ?? 0));
+      if (shows.length) out[key] = { ...ev, shows };
+    }
+    return out;
+  }
+
+  /**
+   * 参加を付けた公演のあるライブ (選べる公演があるものだけ、新しい順)。参加はアプリと同じ記録 (アカウントで同期)。
+   * 探す欄が空のときに先頭に並べ、押すとそのライブの参加した公演に印を付けた状態で開く。
+   */
+  private attendedEvents(all: Record<string, EventShows>): { ev: EventShows; attended: string[]; date: string }[] {
+    const on = (id: string) => isMarkOn(getMark("show", id, "attended"));
+    return Object.values(all)
+      .map((ev) => {
+        const attended = ev.shows.filter((s) => on(s.id));
+        return { ev, attended: attended.map((s) => s.id), date: attended.map((s) => s.date).sort().at(-1) ?? "" };
+      })
+      .filter((x) => x.attended.length > 0)
+      .sort((a, b) => b.date.localeCompare(a.date));
   }
 
   private openShowSearch(all: Record<string, EventShows>): void {
@@ -751,10 +835,13 @@ class Writer {
       let seq = 0;
       const run = async () => {
         const mine = ++seq;
-        const hits = (await search(input.value, ["event"])).filter((h) => all[h.id]);
+        const hits = input.value.trim() ? (await search(input.value, ["event"])).filter((h) => all[h.id]) : [];
         if (mine !== seq) return;
         list.replaceChildren();
-        if (!input.value.trim()) return;
+        if (!input.value.trim()) {
+          paintAttended();
+          return;
+        }
         if (!hits.length) {
           const p = el("p", "nw-empty");
           p.textContent = "見つかりませんでした";
@@ -782,6 +869,37 @@ class Writer {
           list.append(li);
         }
       };
+      // 探す欄が空のあいだは、参加した公演のあるライブを並べる (アプリの「参加した公演から選ぶ」と同じ入口)。
+      const paintAttended = () => {
+        const mine = this.attendedEvents(all);
+        if (!mine.length) return;
+        const head = el("p", "nw-dlg__lead");
+        head.textContent = "参加した公演";
+        list.append(head);
+        for (const { ev, attended } of mine) {
+          const li = el("li");
+          const b = el("button", "nw-row") as HTMLButtonElement;
+          b.type = "button";
+          b.innerHTML = ICONS.event;
+          const t = el("span", "nw-row__text");
+          const n = el("span", "nw-row__name");
+          n.textContent = ev.name;
+          const sub = el("span", "nw-row__sub");
+          sub.textContent = ev.shows
+            .filter((x) => attended.includes(x.id))
+            .map((x) => (ev.shows.length > 1 ? x.short : x.date))
+            .join("・");
+          t.append(n, sub);
+          b.append(t);
+          b.addEventListener("click", () => {
+            if (ev.shows.length === 1) this.pickShows([ev.shows[0]!.id], all);
+            else this.openEventShows(ev, all, attended);
+          });
+          li.append(b);
+          list.append(li);
+        }
+      };
+      paintAttended();
       let timer: number | undefined;
       input.addEventListener("input", () => {
         clearTimeout(timer);
@@ -798,9 +916,9 @@ class Writer {
   }
 
   /** 1 つのライブの公演に印を付ける (はじめは今付けている公演に印)。 */
-  private openEventShows(ev: EventShows, all: Record<string, EventShows>): void {
+  private openEventShows(ev: EventShows, all: Record<string, EventShows>, initial?: string[]): void {
     const max = this.wasm.note_max_shows();
-    const picked = new Set(ev.shows.filter((s) => this.showIds.includes(s.id)).map((s) => s.id));
+    const picked = new Set(ev.shows.filter((s) => (initial ?? this.showIds).includes(s.id)).map((s) => s.id));
     this.openDialog((d) => {
       d.setAttribute("aria-label", "どの公演のレポ？");
       const lead = el("p", "nw-dlg__lead");
@@ -862,7 +980,7 @@ class Writer {
    * 参戦レポで公演を付けていれば、その公演から選ぶ。
    */
   private async openSetlistShows(): Promise<void> {
-    const all = await loadEventShows().catch(() => null);
+    const all = await this.loadReportableShows();
     if (!all) {
       toast("公演の一覧を読み込めませんでした。もう一度試してください。", "error");
       return;
@@ -1102,6 +1220,10 @@ type EditorApi = {
   redo(): void;
   insertRule(): void;
   insertEmbed(block: string): void;
+  /** 画像を上げている間の仮の枠を置く (読むだけのときは null)。 */
+  placeImage(file?: Blob | null): string | null;
+  fillImage(id: string, block: string): boolean;
+  cancelImage(id: string): void;
   beginLink(): void;
   insertLink(kind: string, id: string, text: string): void;
   removeLink(): void;
@@ -1148,7 +1270,7 @@ function goLogin(): void {
 // ---------------------------------------------------------------- 画像を縮める
 
 /** 長辺を決まった大きさまで縮めて JPEG にする (写真の付帯情報もここで落ちる)。大きさと品質は core の値。 */
-async function shrink(file: File, wasm: Wasm): Promise<Blob> {
+async function shrink(file: Blob, wasm: Wasm): Promise<Blob> {
   const max = wasm.note_image_max_edge();
   const quality = wasm.note_image_jpeg_quality();
   const bitmap = await createImageBitmap(file);
@@ -1243,6 +1365,21 @@ type SetlistSong = {
   artworkUrl?: string | null;
   appleMusicId?: string | null;
 };
+
+/** 曲の差し込みを曲のカードで見せる中身 (コアの NoteSong と同じ形)。 */
+type SongCard = { songId: string; title: string; sub: string; artworkUrl?: string | null; appleMusicId?: string | null };
+
+const songCardCache = new Map<string, SongCard>();
+
+/** 曲のカードの中身 (API の曲の札から)。引けない曲は飛ばす。 */
+async function loadSongCards(ids: string[]): Promise<SongCard[]> {
+  const missing = [...new Set(ids)].filter((id) => !songCardCache.has(id));
+  if (missing.length) {
+    const r = await api<{ songs: SongCard[] }>("GET", `/notes/song-cards?ids=${missing.map(encodeURIComponent).join(",")}`);
+    if (r.ok) for (const c of r.body.songs) songCardCache.set(c.songId, c);
+  }
+  return ids.flatMap((id) => songCardCache.get(id) ?? []);
+}
 
 const setlistCache = new Map<string, Promise<{ name: string; songs: SetlistSong[] } | "login" | null>>();
 

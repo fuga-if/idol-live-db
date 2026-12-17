@@ -12,6 +12,8 @@ struct NoteEditorRequest: Identifiable {
     var noteId: String?
     /// 続きから書く下書き。
     var draftId: String?
+    /// その下書きを最後に保存した時刻 (Web など別の端末が先に書き換えていたら気づくため)。
+    var draftUpdatedAt: String?
     let id = UUID()
 }
 
@@ -34,8 +36,16 @@ struct NoteWritingSheet: View {
     @State private var showIds: [String] = []
     @State private var showLabel: String?
     @State private var draftId: String?
+    @State private var draftUpdatedAt: String?
+    /// 別の端末と書き換えがぶつかり、新しい下書きに分けたときの知らせ。
+    @State private var forkedNotice: String?
     @State private var saveState: SaveState = .idle
+    /// 書く手が止まるのを待つ間 (2 秒)。押し直すたびに取り消す。
     @State private var draftTask: Task<Void, Never>?
+    /// 送っている最中の保存。取り消さず、次の保存はこれが終わってから (同じ下書きを続けて送ったとき、
+    /// 前の保存の時刻を受け取る前に次を送ると、自分の保存とぶつかったと誤って下書きを分けてしまう)。
+    @State private var savingTask: Task<Void, Never>?
+    @State private var showsSaveFailed = false
     @State private var lastSaved: NoteService.Payload?
     @State private var isPublishing = false
     @State private var errorMessage: String?
@@ -107,6 +117,17 @@ struct NoteWritingSheet: View {
                 Task { await upload(item) }
             }
             .imasErrorAlert("公開できませんでした", message: $errorMessage)
+            .alert("下書きに保存できませんでした", isPresented: $showsSaveFailed) {
+                Button("閉じずに戻る", role: .cancel) {}
+                Button("保存せずに閉じる", role: .destructive) { dismiss() }
+            } message: {
+                Text("閉じると書いたものが消えます。電波のよいところで、もう一度閉じてください。")
+            }
+            .alert("下書きを分けました", isPresented: Binding(get: { forkedNotice != nil }, set: { if !$0 { forkedNotice = nil } })) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(forkedNotice ?? "")
+            }
             .sheet(item: Binding(get: { linkText.map { LinkPick(text: $0) } }, set: { linkText = $0?.text })) { pick in
                 ArticleLinkPicker(text: pick.text) { kind, id, display in
                     editor.insertLink(kind: kind, id: id, text: display)
@@ -193,11 +214,12 @@ struct NoteWritingSheet: View {
         case .failed: "下書きに保存できませんでした"
         }
         let chars = count > 0 ? "\(count.formatted()) 字" : ""
-        return [state, chars].filter { !$0.isEmpty }.joined(separator: " · ")
+        let uploading = editor.pendingImages > 0 ? "\(Self.imageTexts.uploading)…" : ""
+        return [uploading.isEmpty ? state : uploading, chars].filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
     private var canPublish: Bool {
-        !isPublishing && !editor.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !editor.markdown.isEmpty
+        !isPublishing && editor.pendingImages == 0 && !editor.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !editor.markdown.isEmpty
     }
 
     // MARK: - 道具 (本文を書いているときだけ)
@@ -307,7 +329,7 @@ struct NoteWritingSheet: View {
         switch p {
         case .song:
             SongSearchPickerView(title: "曲を差し込む") { songs in
-                for s in songs { insert(kind: "song", id: s.id, name: s.title) }
+                Task { await insertSongs(songs.map(\.id)) }
             }
             .environment(AppDatabase.shared)
         case .idol:
@@ -348,6 +370,17 @@ struct NoteWritingSheet: View {
         }
     }
 
+    /// 曲は曲のカード (ジャケ・歌った人・試聴) で差し込む。セトリの 1 曲と同じ見た目。
+    private func insertSongs(_ ids: [String]) async {
+        for card in await Self.songCards(ids) { editor.insertEmbed(json: noteSongBlockJson(song: card)) }
+    }
+
+    /// 曲のカードの中身 (選んだ順。見つからない曲は飛ばす)。
+    static func songCards(_ ids: [String]) async -> [NoteSong] {
+        guard !ids.isEmpty, let store = try? await AppContainer.shared.coreSnapshot.loadedStore() else { return [] }
+        return (try? store.noteSongs(songIds: ids)) ?? []
+    }
+
     private func insert(kind: String, id: String, name: String) {
         editor.insertEmbed(json: noteEmbedBlockJson(kind: kind, id: id, from: nil, to: nil, name: name))
     }
@@ -373,6 +406,22 @@ struct NoteWritingSheet: View {
         }
     }
 
+    /// 書く面に貼られた画像 (仮の枠 `id` が置いてある) を上げ、上がったら枠の所に差し込む。
+    /// 書き続けられるよう、上げている間も画面は塞がない (進み具合は枠と帯の一行で見せる)。
+    private func uploadPasted(id: String, data: Data) async {
+        AppAnalytics.tap("note_editor.image_paste")
+        do {
+            let url = try await NoteService.uploadImage(data) { _ in }
+            editor.fillImage(id: id, json: noteEmbedBlockJson(kind: "web", id: url, from: nil, to: nil, name: url))
+        } catch let f as NoteService.Failure {
+            editor.cancelImage(id: id)
+            uploadError = f.message
+        } catch {
+            editor.cancelImage(id: id)
+            uploadError = noteImageRejectionMessage(status: 400, responseJson: "")
+        }
+    }
+
     private func insertWeb() {
         let check = noteWebUrlCheck(input: webInput)
         guard let url = check.url else {
@@ -387,16 +436,19 @@ struct NoteWritingSheet: View {
     // MARK: - 読み込み
 
     private func prepare() async {
+        editor.onPasteImage = { id, data in Task { await uploadPasted(id: id, data: data) } }
         kind = request.kind
         showIds = request.showIds
         draftId = request.draftId
+        draftUpdatedAt = request.draftUpdatedAt
         if !request.showIds.isEmpty { showLabel = await Self.showsLabel(request.showIds) }
         let names = await Self.embedNames(request.markdown)
         var songs: [NoteSetlistSong] = []
         for showId in noteSetlistSongShows(markdown: request.markdown) {
             songs += await NoteSetlistSongPicker.songs(showId: showId)
         }
-        editor.load(title: request.title, json: noteEditorJson(markdown: request.markdown, names: names, songs: songs))
+        let cards = await Self.songCards(noteEmbeddedSongIds(markdown: request.markdown))
+        editor.load(title: request.title, json: noteEditorJson(markdown: request.markdown, names: names, songs: songs, cards: cards))
         lastSaved = payload
         refreshMeta()
         if request.title.isEmpty { editor.focusTitle() }
@@ -459,14 +511,29 @@ struct NoteWritingSheet: View {
         draftTask = Task {
             try? await Task.sleep(for: .seconds(2))
             guard !Task.isCancelled else { return }
+            await enqueueSave(p)
+        }
+    }
+
+    /// 保存を 1 本ずつ順に送る。
+    private func enqueueSave(_ p: NoteService.Payload) async {
+        let previous = savingTask
+        let task = Task {
+            await previous?.value
+            guard p != lastSaved else { return }
             await saveDraft(p)
         }
+        savingTask = task
+        await task.value
     }
 
     private func saveDraft(_ p: NoteService.Payload) async {
         saveState = .saving
         do {
-            draftId = try await NoteService.saveDraft(p, draftId: draftId)
+            let saved = try await NoteService.saveDraft(p, draftId: draftId, baseUpdatedAt: draftUpdatedAt)
+            draftId = saved.id
+            draftUpdatedAt = saved.updatedAt
+            if let message = saved.forkedMessage { forkedNotice = message }
             lastSaved = p
             saveState = .saved
             onChange()
@@ -484,8 +551,9 @@ struct NoteWritingSheet: View {
             return
         }
         Task {
-            await saveDraft(p)
-            dismiss()
+            await enqueueSave(p)
+            // 残せなかったら閉じない (閉じると書いたものが消える)。
+            if saveState == .failed { showsSaveFailed = true } else { dismiss() }
         }
     }
 
@@ -511,6 +579,8 @@ struct NoteWritingSheet: View {
 
     private func publish() async {
         draftTask?.cancel()
+        // 送っている最中の下書きの保存を待つ (公開で消す下書きと行き違わないように)。
+        await savingTask?.value
         let p = payload
         if let problem = notePublishProblem(title: p.title, markdown: p.markdown) {
             errorMessage = problem

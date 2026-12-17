@@ -113,6 +113,7 @@ export async function handleUsers(ctx: RouteContext): Promise<Response | null> {
       env.DB.prepare("DELETE FROM page_refs WHERE from_kind = 'note' AND from_id IN (SELECT id FROM notes WHERE author_id = ?)").bind(uid),
       env.DB.prepare("UPDATE notes SET status = 'removed', updated_at = datetime('now') WHERE author_id = ?").bind(uid),
       env.DB.prepare("DELETE FROM note_drafts WHERE author_id = ?").bind(uid),
+      env.DB.prepare("DELETE FROM account_marks WHERE uid = ?").bind(uid),
       env.DB.prepare(
         "UPDATE notes SET like_count = like_count - 1 WHERE id IN (SELECT note_id FROM note_likes WHERE user_id = ?) AND like_count > 0"
       ).bind(uid),

@@ -12,6 +12,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fugaif.imaslivedb.di.AppModule
@@ -42,9 +44,13 @@ fun RecordsHubScreen(
     onLedgerClick: () -> Unit,
     onCardCaseClick: () -> Unit,
     onPlaylistsClick: () -> Unit,
+    onWatchedClick: () -> Unit,
+    onDiscOwnedClick: () -> Unit,
     viewModel: ProduceViewModel = viewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    // 前面に来るたびに数え直す (一覧から戻ったとき、付け外しした分も写す)。
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refreshRecords() }
     val feedback by AppModule.from(LocalContext.current).contributionFeedbackService.feedback.collectAsState()
     HubScaffold("記録", onBack) {
         ActivitySection(
@@ -58,7 +64,9 @@ fun RecordsHubScreen(
             onMasteryClick = onMasteryClick,
             onLedgerClick = onLedgerClick,
             onCardCaseClick = onCardCaseClick,
-            onPlaylistsClick = onPlaylistsClick
+            onPlaylistsClick = onPlaylistsClick,
+            onWatchedClick = onWatchedClick,
+            onDiscOwnedClick = onDiscOwnedClick
         )
     }
 }
