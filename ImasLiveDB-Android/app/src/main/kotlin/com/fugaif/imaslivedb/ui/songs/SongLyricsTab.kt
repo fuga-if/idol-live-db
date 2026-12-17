@@ -142,6 +142,7 @@ fun SongLyricsTab(
     isLyricsLoading: Boolean,
     onReload: () -> Unit,
     originalArtists: List<Idol> = emptyList(),
+    singerColors: Map<String, String> = emptyMap(),
     /** 歌詞が無い曲で「歌詞を投稿」を出すときの開き方。null なら出さない (投稿の対象外・受付停止)。 */
     onSubmitLyrics: (() -> Unit)? = null,
     /** 共有のために選んだ行 (長押しで始める)。帯は親 (`SongSheetContent`) が画面の下に出す。 */
@@ -176,8 +177,8 @@ fun SongLyricsTab(
     val playback = module.lyricsPlayback
     // パート分けは原唱者が 2 人以上の曲だけ (ソロ曲では帯も名前も出さない。imas-core `lyricPartsApplicable`)。
     val partsApplicable = remember(originalArtists) { lyricPartsApplicable(originalArtists.size.toUInt()) }
-    val partCast = remember(originalArtists, partsApplicable) {
-        if (partsApplicable) LyricPartCast(originalArtists) else LyricPartCast.EMPTY
+    val partCast = remember(originalArtists, singerColors, partsApplicable) {
+        if (partsApplicable) LyricPartCast(originalArtists, singerColors) else LyricPartCast.EMPTY
     }
 
     LaunchedEffect(song.id) { likes = module.userMarkRepository.lyricLikes(song.id) }

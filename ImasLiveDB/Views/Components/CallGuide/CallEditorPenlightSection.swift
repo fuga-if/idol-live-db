@@ -25,7 +25,7 @@ struct CallEditorPenlightSection: View {
         ]
         for idol in cast.artists {
             out.append(Swatch(id: "idol:\(idol.id)", value: "idol:\(idol.id)", name: idol.shortName,
-                              fill: idol.color.map { .hex($0) } ?? .none))
+                              fill: cast.colors([idol.id]).first.map { .hex($0) } ?? .none))
         }
         for preset in lyricPenlightPresets() {
             out.append(Swatch(id: preset.value, value: preset.value, name: preset.name,
