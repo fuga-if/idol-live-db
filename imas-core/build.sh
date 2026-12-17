@@ -110,8 +110,11 @@ echo "==> iOS ビルド (device + simulator)"
 # 作らない (1 ターゲット 50 秒〜2 分かかっていた)。アプリ側は project.yml の
 # EXCLUDED_ARCHS でシミュレータの x86_64 を外してあり、Release をシミュレータで作っても
 # x86_64 を探しに来ない。
-cargo build --locked --manifest-path $CRATE/Cargo.toml --release --target aarch64-apple-ios
-cargo build --locked --manifest-path $CRATE/Cargo.toml --release --target aarch64-apple-ios-sim
+# iOS 向けは apple/Cargo.toml で作る (rusqlite を iOS 17 の system SQLite に合わせて
+# 古い版に留めるため。理由は apple/Cargo.toml の頭)。ソースは同じ src/。
+# 置き場は親と同じ target にする (ビルド出力を 1 か所に保つ。iOS のトリプルは親では作らない)。
+cargo build --locked --manifest-path $CRATE/apple/Cargo.toml --target-dir "$TARGET_DIR" --release --target aarch64-apple-ios
+cargo build --locked --manifest-path $CRATE/apple/Cargo.toml --target-dir "$TARGET_DIR" --release --target aarch64-apple-ios-sim
 
 echo "==> xcframework 作成"
 # 既存を消してから作る。`xcodebuild -create-xcframework` は上書きせず

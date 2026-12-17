@@ -111,6 +111,8 @@ tools/lyrics/out/
 # 共有 target へのシンボリックリンクにしていることがあるので、末尾スラッシュを付けない
 # (付けるとディレクトリにしか一致せず、リンクが ?? で出る)
 imas-core/target
+# iOS 向けビルド (imas-core/apple) を build.sh 以外から作ったときの置き場
+imas-core/apple/target
 # Android のビルド出力も共有置き場へのリンクにする (tools/link_shared_build_dirs.sh)。
 # build/ は末尾スラッシュでリンクに一致しないので、名指しで無視する
 ImasLiveDB-Android/build

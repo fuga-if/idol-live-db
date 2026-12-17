@@ -412,7 +412,7 @@ mod tests {
     /// 表を丸ごと読んで、列名 → 値のオブジェクトの列にする (D1 の `SELECT *` と同じ形)。
     fn dump(conn: &Connection, table: &str) -> Vec<Value> {
         let mut stmt = conn.prepare(&format!("SELECT * FROM \"{table}\"")).unwrap();
-        let names: Vec<String> = stmt.column_names().iter().map(|s| s.to_string()).collect();
+        let names: Vec<String> = stmt.column_names().map(str::to_string).collect();
         stmt.query_map([], |r| {
             let mut o = serde_json::Map::new();
             for (i, n) in names.iter().enumerate() {
