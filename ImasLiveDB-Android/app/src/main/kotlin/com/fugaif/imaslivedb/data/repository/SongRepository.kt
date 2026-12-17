@@ -234,6 +234,13 @@ class SongRepository(
         return fetchIdolsPreservingOrder(snapshots.query { it.songArtistIds(songId, role) })
     }
 
+    /**
+     * 原唱者がその曲を歌うときの色 (idol id → `#RRGGBB`)。ユニットごとに色が変わる曲
+     * (PJ: REFRAC7IONS) はそのユニットでの色、他はイメージカラー。決め方はコア。iOS `songSingerColors`。
+     */
+    suspend fun fetchSongSingerColors(songId: String): Map<String, String> =
+        snapshots.query { store -> store.songSingerColors(songId).associate { it.idolId to it.color } }
+
     suspend fun fetchSongPerformanceHistory(songId: String): List<PerformanceHistoryRow> =
         snapshots.query { store -> store.songPerformanceHistory(songId).map { it.toRow() } }
 

@@ -147,3 +147,4 @@ facts.free();
 - 写すレコードタイプは imas-core の `mirror_steps`。**声優の履歴 (`IdolVoiceActor`)・スタッフ・記念日・曲の対応 (`song_units`) は CloudKit に型が無い**ので写せない。
 - Snapshot の構築 (約 120 ms / 12 万行) と項目の束は、行を全部渡してからでないと組めない。差分で変わったアイドルだけ組み直す API は無い (全員で約 0.5 秒なので、変わったときに全員を組み直す)。
 - `mirror_load` が受ける表は `LOADABLE_TABLES` (項目の束と一覧・検索が読む分)。会場・衣装・チケットなどを Snapshot にしたいなら足す (`outbound::sqlite_loader` と同じ並び・孤児の扱いで、同じ DB から両方で組んだものが一致するテストを足す)。
+- 表は `mirror_ddl` で作るときだけ作られ、後から足した列は既存の表に入らない。`unit_members.color` (2026-12-15、ユニットごとの色) より前に作った写しは、先に `ALTER TABLE unit_members ADD COLUMN color TEXT` を流さないと UnitMember の段が落ちる。

@@ -569,6 +569,7 @@ private fun SongSheetContent(
                         song = song, seed = seed, artistLine = artistLine,
                         lyricsResult = state.lyrics, isLyricsLoading = state.isLyricsLoading,
                         onReload = onLoadLyrics, originalArtists = state.originalArtists,
+                        singerColors = state.singerColors,
                         onSubmitLyrics = if (canSubmitLyrics) onSubmitLyrics else null,
                         shareSelection = lyricShare,
                         onShareSelectionChange = { lyricShare = it },

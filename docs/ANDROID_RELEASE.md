@@ -111,3 +111,10 @@ Play への上げは `tools/play_release.py` (Android Publisher API v3) で行�
 - `checkCoreBindings` を通り、署名 (`jar verified`)・両 ABI の libimas_core.so とシンボル表の同梱を確かめた。
 - アップロードは既定の読み取りタイムアウト (60 秒) で落ちたので、`socket.setdefaulttimeout(900)` を付けて上げ直した。
 - オーナーの依頼 (審査に出して) で `promote` (completed)。次の Android リリースは versionCode 29 以上。
+
+## 2026-12-16: 2.13.0 (versionCode 30) 内部テスト
+
+- develop の a4632f0c (PR #532 のユニットごとのメンバーカラー込み) からビルド。iOS は同じコミットの Build 79 を TestFlight 内部配信。
+- versionCode 29 は別の worktree で作った 2.12.2 (色が入る前・未提出) が使っているので飛ばした。
+- `checkCoreBindings` を通り、`testDebugUnitTest` 268 件緑、署名 (`jar verified`)・両 ABI の libimas_core.so とシンボル表、同梱 seed に unit_members.color 28 行 (data_version 146) を確かめた。
+- `--track internal --status completed` で内部テストに置いた。本番は 2.12.1 (28) のまま。次の Android リリースは versionCode 31 以上。

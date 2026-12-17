@@ -792,6 +792,9 @@ pub struct Snapshot {
 
     /// units と同じ添字。メンバー idol 添字を sort_order 順で格納。
     pub members_by_unit: Vec<Vec<u32>>,
+    /// units と同じ添字。そのユニットで歌うときのアイドルの色 (idol 添字, `#RRGGBB`)。
+    /// 色の決まっているメンバーだけ。idol 添字の昇順。
+    pub member_colors_by_unit: Vec<Vec<(u32, String)>>,
     /// idols と同じ添字。所属ユニット添字を unit.name 昇順で格納
     /// (iOS fetchIdolUnits の `ORDER BY u.name`。BINARY 照合 = バイト列比較で一致)。
     pub units_by_idol: Vec<Vec<u32>>,
@@ -959,6 +962,25 @@ impl Snapshot {
             .filter(|l| role.is_none_or(|r| l.role == r))
             .map(|l| &self.idols[l.idol as usize])
             .collect()
+    }
+
+    /// その曲を歌うときのアイドルの色。曲がユニットの持ち歌で、そのユニットでの色
+    /// (`unit_members.color`) が決まっていればそれ、無ければアイドルのイメージカラー。
+    /// どちらも無ければ `None`。
+    pub fn idol_color_in_song(&self, song: u32, idol: u32) -> Option<&str> {
+        let unit_color = self.songs[song as usize]
+            .unit_id
+            .as_ref()
+            .and_then(|id| self.unit_index_by_id.get(id))
+            .and_then(|&ui| {
+                self.member_colors_by_unit[ui as usize]
+                    .iter()
+                    .find(|(i, _)| *i == idol)
+                    .map(|(_, c)| c.as_str())
+            });
+        unit_color
+            .or(self.idols[idol as usize].color.as_deref())
+            .filter(|c| !c.is_empty())
     }
 
     /// 派生曲一族の根 (parent_song_id を 1 段遡る)。自分が根ならそのまま。

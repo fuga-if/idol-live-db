@@ -27,12 +27,16 @@ pub type IdolThemeInput = (String, Option<String>, Option<String>);
 pub type BrandThemeInput = (String, Option<String>);
 /// タグ id → タグ自身の色 (hex)。色を持つタグだけ。
 pub type TagThemeInput = (String, String);
+/// テーマ表を作る材料: (ユニット id, アイドル id, そのユニットでの色, 主ブランドの色)。
+/// ユニットごとに色が変わるメンバー (PJ: REFRAC7IONS) だけ。
+pub type UnitMemberThemeInput = (String, String, String, Option<String>);
 
 /// `themes.css` / `themes.json` に載せるテーマ表の材料。
 pub struct ThemeInputs {
     pub idols: Vec<IdolThemeInput>,
     pub brands: Vec<BrandThemeInput>,
     pub tags: Vec<TagThemeInput>,
+    pub unit_members: Vec<UnitMemberThemeInput>,
 }
 
 /// 出力全体で共有する読み取り専用の文脈。
@@ -244,6 +248,20 @@ impl<'a> Ctx<'a> {
         theme::idol_key(idol_id)
     }
 
+    /// その曲を歌うときのアイドルのテーマキー。曲のユニットでの色が決まっていれば
+    /// そのテーマ (`member:<unit>:<idol>`)、無ければアイドルのテーマ。決め方は
+    /// `Snapshot::idol_color_in_song` と同じ (アプリの `song_singer_colors`)。
+    pub fn singer_theme(&self, unit_id: Option<&str>, idol_id: &str) -> String {
+        let has_unit_color = unit_id
+            .and_then(|u| self.snap.unit_index_by_id.get(u))
+            .zip(self.snap.idol_index_by_id.get(idol_id))
+            .is_some_and(|(&ui, &ii)| self.snap.member_colors_by_unit[ui as usize].iter().any(|(i, _)| *i == ii));
+        match unit_id {
+            Some(unit) if has_unit_color => theme::unit_member_key(unit, idol_id),
+            _ => self.idol_theme(idol_id),
+        }
+    }
+
     /// ブランド由来のテーマキー。ブランドが決まらないものはニュートラル。
     ///
     /// 曲・ライブ・公演・ユニット・会場はすべてこれ。アイドル色を持たないものに
@@ -280,7 +298,24 @@ impl<'a> Ctx<'a> {
         .flat_map(|vocab| vocab.values())
         .filter_map(|tag| Some((tag.id.clone(), tag.color.clone()?)))
         .collect();
-        ThemeInputs { idols, brands, tags: tags.into_iter().collect() }
+        let unit_members = self
+            .snap
+            .member_colors_by_unit
+            .iter()
+            .enumerate()
+            .flat_map(|(ui, members)| {
+                members.iter().map(move |(ii, color)| {
+                    let idol_id = &self.snap.idols[*ii as usize].id;
+                    (
+                        self.snap.units[ui].id.clone(),
+                        idol_id.clone(),
+                        color.clone(),
+                        self.idol_brand_color.get(idol_id).cloned().flatten(),
+                    )
+                })
+            })
+            .collect();
+        ThemeInputs { idols, brands, tags: tags.into_iter().collect(), unit_members }
     }
 
     // -----------------------------------------------------------------------
@@ -627,4 +662,27 @@ pub fn page_title(title: &str) -> String {
 /// 秒 → `"4:32"`。
 pub fn duration_display(sec: i64) -> String {
     format!("{}:{:02}", sec / 60, sec % 60)
+}
+
+#[cfg(test)]
+mod singer_theme_tests {
+    use super::*;
+    use crate::web_export::theme;
+
+    /// ユニットごとに色が変わる曲 (PJ: REFRAC7IONS) は `member:` のテーマ、他はアイドルのテーマ。
+    /// 出したキーは必ずテーマ表にある (無いキーを出すと字もペンライトも塗られない)。
+    #[test]
+    fn singer_theme_uses_the_unit_color_only_in_that_units_songs() {
+        let snap = crate::test_support::bundle_snapshot();
+        let community = CommunitySnapshot::default();
+        let ctx = Ctx::new(snap, &community, "2026-12-15".into(), "t".into(), None);
+        let table = theme::build_table(&ctx.theme_inputs());
+        let cutie = ctx.singer_theme(Some("unit_im_a_cutie_finder"), "sc_黛冬優子");
+        assert_eq!(cutie, "member:unit_im_a_cutie_finder:sc_黛冬優子");
+        assert!(table.themes.contains_key(&cutie), "{cutie} がテーマ表に無い");
+        assert_eq!(ctx.singer_theme(Some("unit_ストレイライト"), "sc_黛冬優子"), "idol:sc_黛冬優子");
+        assert_eq!(ctx.singer_theme(None, "sc_黛冬優子"), "idol:sc_黛冬優子");
+        let members = ctx.theme_inputs().unit_members.len();
+        assert_eq!(members, 28, "PJ: REFRAC7IONS の 28 人分のテーマ");
+    }
 }

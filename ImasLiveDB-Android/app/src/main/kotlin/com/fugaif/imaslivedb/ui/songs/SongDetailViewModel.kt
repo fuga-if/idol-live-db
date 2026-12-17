@@ -31,6 +31,8 @@ data class SongDetailUiState(
     val isLoading: Boolean = true,
     val song: Song? = null,
     val originalArtists: List<Idol> = emptyList(),
+    /** 原唱者がこの曲を歌うときの色 (idol id → `#RRGGBB`)。パート分けとペンライトの「アイドルの色」に使う。 */
+    val singerColors: Map<String, String> = emptyMap(),
     val performerArtists: List<Idol> = emptyList(),
     val performanceHistory: List<PerformanceHistoryRow> = emptyList(),
     /** 日付の行 (初出・CD 発売日・配信開始日)。並びと出す条件はコアが決める。 */
@@ -106,6 +108,7 @@ class SongDetailViewModel : ViewModel() {
             val song = songs.fetchSong(songId)
             // 互いに独立な読みは並べる。直列に待つと、その本数ぶん中身が出るのが遅れる。
             val originalArtistsJob = async { songs.fetchSongArtists(songId, "original") }
+            val singerColorsJob = async { songs.fetchSongSingerColors(songId) }
             val performerArtistsJob = async { songs.fetchSongArtists(songId, "performer") }
             val historyJob = async { songs.fetchSongPerformanceHistory(songId) }
             val dateRowsJob = async { songs.fetchSongDateRows(songId) }
@@ -134,6 +137,7 @@ class SongDetailViewModel : ViewModel() {
                 isLoading = false,
                 song = song,
                 originalArtists = originalArtistsJob.await(),
+                singerColors = singerColorsJob.await(),
                 performerArtists = performerArtistsJob.await(),
                 performanceHistory = historyJob.await(),
                 dateRows = dateRowsJob.await(),

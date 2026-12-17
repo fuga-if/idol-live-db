@@ -1316,6 +1316,14 @@ enum DatabaseMigrations {
             }
         }
 
+        // v54: unit_members.color (そのユニットで歌うときの色。PJ: REFRAC7IONS。規則はコアの idol_color_in_song)。
+        migrator.registerMigration("v54_unit_members_color") { db in
+            let cols = try Row.fetchAll(db, sql: "PRAGMA table_info(unit_members)").map { $0["name"] as String? }
+            if !cols.contains("color") {
+                try db.execute(sql: "ALTER TABLE unit_members ADD COLUMN color TEXT")
+            }
+        }
+
         return migrator
     }
 }

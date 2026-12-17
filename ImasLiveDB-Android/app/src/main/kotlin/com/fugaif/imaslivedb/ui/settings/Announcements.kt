@@ -6,6 +6,7 @@ import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Abc
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Newspaper
+import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.AddAPhoto
 import androidx.compose.material.icons.filled.Apartment
 import androidx.compose.material.icons.filled.AutoAwesome
@@ -52,6 +53,23 @@ enum class AnnouncementLink { WIDGET_HOW_TO }
 object AnnouncementCatalog {
     /** 新しいものほど上 (表示順)。 */
     val all: List<Announcement> = listOf(
+        Announcement(
+            id = "v2.13.0_unit_colors_viewing",
+            date = "2026-12-16",
+            title = "ユニットごとの色・視聴と円盤の記録・読みもの",
+            summary = "ユニットで色が変わる曲は、歌詞とペンライトをその曲の色で出します。ライブを「視聴した」「円盤を持っている」で記録できます。",
+            body = listOf(
+                "ユニットごとの色: シャニマスの PJ: REFRAC7IONS のように、同じアイドルでもユニットで色が変わる曲は、歌詞のパート色・ペンライト・歌詞の小窓をその曲の色で出します。",
+                "視聴と円盤: 公演に「視聴」、ライブに「視聴」「円盤」の印を付けられます。配信・アーカイブ・円盤など、見た手段は問いません。参加とは別の記録で、回収や参加ライブの数には数えません。記録の画面に「視聴したライブ」「円盤を持っているライブ」の一覧を足しました。",
+                "読みもの: 曲・アイドル・ユニット・ライブの詳細から、その対象の記事を読めます。まだ無ければ最初の 1 本を書けます。",
+                "記録の同期: ログイン中は、参加・お気に入りなどの自分の記録をアカウントで同期します。機種変更や公開サイトでも同じ記録を使えます。",
+                "みんなの投票: 結果のシェアで、全体の画像に ♥ の多いコメントを載せられます。お題を作るとき「締切まで順位を伏せる」を最初から入れておきます。",
+                "曲当て: 推理メモに、これまでの答えと矛盾しない曲の残り数を出します。",
+                "横のメニューから押したログインが途中で止まる・「記録」の数が 0 のままになるのを直しました。ほか、細かな不具合を直しました。"
+            ),
+            icon = Icons.Filled.Palette,
+            tint = "#338C8C"
+        ),
         Announcement(
             id = "v2.12.0_p_desk_polls",
             date = "2026-12-07",
