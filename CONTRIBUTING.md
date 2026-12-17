@@ -44,6 +44,11 @@ ImasLiveDB は**非公式ファンメイドの非商用プロジェクト**で�
 - [takt](https://github.com/nrslib/takt) を使うなら、手順を固定した workflow が `.takt/workflows/` にあります (Claude Code で実行する前提)。
   両 OS の機能実装は `takt -w imas-dual`、不具合修正は `takt -w imas-bugfix`、マスタデータの追加・修正は `takt -w imas-data`。
   変更したファイルに応じて CI と同じ検査 (`.takt/checks/project/`) が走ります。iOS のビルドは macOS のときだけ実行し、それ以外では PR の CI に任せます。
+- **PR を出す前に `takt -w imas-review` でセルフレビューしてください** (takt を使っている場合)。
+  レビューしたいブランチをチェックアウトした状態で回すと、CI と同じ機械検査 (テスト・ビルド・静的検査) と、
+  セキュリティ・テスト・iOS / Android の対応・AI 特有の問題・データの出典のレビューをまとめて行い、総合判定 (APPROVE / REJECT) を出します。
+  コードは変えません。結果は `.takt/runs/<run>/reports/review-summary.md` に出るので、判定と「確かめていないこと」を PR に貼ってください。
+  REJECT の指摘は、`imas-dual` などで直してから回し直します。手元で回らなかった検査 (SKIP) は PR の CI で確かめます。
 - 大きめの実装後はビルド → 動作確認 → 修正のループを全パスするまで回す。UI を変えたら PR にスクリーンショットを貼ってもらえると、レビューがとても速くなります。
 - コミットは 1 機能 / 1 論理的変更単位。差し戻し (`git revert`) しやすい粒度を保つ。
 - コミット時は `git add <file>...` で個別指定する (`git add -A` / `git add .` は使わない)。
