@@ -17,6 +17,8 @@ import { guarded, type RawParams, type Route } from "../routing";
 import type { RouteContext } from "./context";
 import { authUser, optionalUser, pathParam } from "./steps";
 import { readJsonBody, requireActiveUser, requireOpaqueKey } from "./guards";
+import * as v from "valibot";
+import { errors, type RouteDoc } from "../route_doc";
 
 /** 古いアプリが読める種類。kinds=v2 が無い呼び出しにはこれだけ返す (docs/POLLS-V2.md §3.2)。 */
 const LEGACY_KINDS_SQL = "p.target_type IN ('song','idol','unit') AND p.hide_interim = 0";
@@ -87,23 +89,296 @@ function checkEntityShape(targetType: string, id: string): string | null {
   return null;
 }
 
+// ---- 応答の形 (OpenAPI)。iOS: Models/CommunityModels.swift の Poll・PollDetail など ----
+
+const TAGS = ["お題"];
+const TargetType = v.picklist(TARGET_TYPES);
+const kindsQuery = {
+  kinds: { description: "v2 なら新しい種類 (pair など) と順位を伏せたお題も返す。無ければ song・idol・unit だけ", schema: v.literal("v2") },
+};
+/** お題の項目のうち、一覧・詳細・作成で共通のもの。日時は epoch 秒。 */
+const pollFields = {
+  id: v.string(),
+  title: v.string(),
+  description: v.nullable(v.string()),
+  target_type: TargetType,
+  created_by: v.string(),
+  is_own_poll: v.boolean(),
+  created_at: v.number(),
+  ends_at: v.number(),
+  status: v.string(),
+  candidate_scope: v.picklist(["all", "brand", "manual"]),
+  scope_brand_ids: v.nullable(v.array(v.string())),
+  scope_entity_ids: v.nullable(v.array(v.string())),
+  subject_type: v.nullable(v.string()),
+  subject_id: v.nullable(v.string()),
+  hide_interim: v.boolean(),
+  category: v.nullable(v.string()),
+  total_votes: v.number(),
+};
+/** 一覧の行 (GET /polls と /polls/subjects)。順位を伏せた開催中のお題は 1 位と候補数が null。 */
+const PollRow = v.object({
+  ...pollFields,
+  entry_count: v.nullable(v.number()),
+  my_vote_count: v.number(),
+  reported_by_me: v.boolean(),
+  top_entity_id: v.nullable(v.string()),
+  top_vote_count: v.nullable(v.number()),
+});
+const VoteResult = v.object({ entity_id: v.string(), vote_count: v.number(), my_vote_count: v.number() });
+const notFound = { description: "お題が無い (隠した・消したお題も、見せない人には無いのと同じ)", schema: errors.badRequest.schema };
+
+const docs = {
+  months: {
+    summary: "終了したお題がある月と件数",
+    description: "月は日本時間。新しい月から。",
+    tags: TAGS,
+    responses: {
+      200: {
+        description: "月ごとの件数",
+        schema: v.array(v.object({ month: v.string(), label: v.string(), count: v.number() })),
+      },
+    },
+  },
+  counts: {
+    summary: "開催中と終了のお題の件数",
+    description: "Cache API に 30 秒置くので、最大 30 秒遅れる。",
+    tags: TAGS,
+    query: kindsQuery,
+    responses: { 200: { description: "件数", schema: v.object({ active: v.number(), past: v.number() }) } },
+  },
+  quota: {
+    summary: "今日あと何件お題を作れるか",
+    description: "数えるだけで枠は使わない。",
+    tags: TAGS,
+    responses: {
+      200: {
+        description: "今日の枠",
+        schema: v.object({ used: v.number(), limit: v.number(), remaining: v.number(), reset_at: v.string() }),
+      },
+      401: errors.unauthorized,
+    },
+  },
+  list: {
+    summary: "お題の一覧",
+    description: "誰が見ても同じ部分は 30 秒キャッシュする (票数は最大 30 秒遅れる)。",
+    tags: TAGS,
+    query: {
+      status: { description: "active (開催中、既定) か past (終了)", schema: v.string() },
+      month: { description: "締切が日本時間でその月のものだけ (YYYY-MM)。付けると limit の既定は 100", schema: v.string() },
+      sort: { description: "ends (締切、既定)・created (作った日時)・votes (票の合計)", schema: v.string() },
+      order: { description: "asc か desc。省くと軸ごとの既定", schema: v.string() },
+      category: { description: "そのカテゴリのお題だけ", schema: v.string() },
+      limit: { description: "件数 (既定 20、上限 100)", schema: v.string() },
+      offset: { description: "読み飛ばす件数", schema: v.string() },
+      ...kindsQuery,
+    },
+    responses: { 200: { description: "お題の一覧", schema: v.array(PollRow) }, 400: errors.badRequest },
+  },
+  subjects: {
+    summary: "主役 (アイドル・曲など) でお題を引く",
+    description: "active は開催中を締切の近い順、all は開催中のあとに終了 (締切の新しい順)。30 件まで。",
+    tags: TAGS,
+    query: {
+      keys: { description: "type:id のカンマ区切り (20 個まで)。type は idol・unit・song・event・show", schema: v.string(), required: true },
+      status: { description: "active (既定) か all", schema: v.string() },
+      ...kindsQuery,
+    },
+    responses: { 200: { description: "お題の一覧 (一覧の行と同じ形)", schema: v.array(PollRow) }, 400: errors.badRequest },
+  },
+  results: {
+    summary: "終了したお題の 1 位の一覧",
+    description: "締切の新しい順に 50 件。同点の 1 位は 1 つだけ返す。",
+    tags: TAGS,
+    query: kindsQuery,
+    responses: {
+      200: {
+        description: "お題ごとの 1 位",
+        schema: v.array(
+          v.object({
+            poll_id: v.string(),
+            title: v.string(),
+            target_type: TargetType,
+            ends_at: v.number(),
+            entity_id: v.string(),
+            vote_count: v.number(),
+          })
+        ),
+      },
+    },
+  },
+  achievements: {
+    summary: "曲・アイドルなどが終了したお題で取った順位 (3 位まで)",
+    tags: TAGS,
+    query: kindsQuery,
+    responses: {
+      200: {
+        description: "順位の一覧 (順位の高い順、20 件まで)",
+        schema: v.array(
+          v.object({
+            poll_id: v.string(),
+            title: v.string(),
+            target_type: TargetType,
+            ends_at: v.number(),
+            vote_count: v.number(),
+            rnk: v.number(),
+          })
+        ),
+      },
+      400: errors.badRequest,
+    },
+  },
+  detail: {
+    summary: "お題の詳細と候補",
+    description: "順位を伏せた開催中のお題は、票数を 0 にして候補を entity_id の順に返す (votes_hidden: true)。",
+    tags: TAGS,
+    query: kindsQuery,
+    responses: {
+      200: {
+        description: "お題の詳細",
+        schema: v.object({
+          votes_hidden: v.optional(v.literal(true)),
+          poll: v.object({
+            ...pollFields,
+            entry_count: v.nullable(v.number()),
+            reported_by_me: v.boolean(),
+            my_rating: v.nullable(v.picklist(["good", "bad"])),
+            /** 運営にだけ返す。 */
+            good_count: v.optional(v.number()),
+          }),
+          entries: v.array(v.object({ entity_id: v.string(), vote_count: v.number(), has_user_voted: v.boolean() })),
+          my_vote_count: v.number(),
+        }),
+      },
+      400: errors.badRequest,
+      404: notFound,
+    },
+  },
+  create: {
+    summary: "お題を作る",
+    description: "1 日の枠 (poll) を使う。締切は days 日後 (1〜30、既定 14)。",
+    tags: TAGS,
+    body: v.object({
+      title: v.pipe(v.string(), v.maxLength(80)),
+      description: v.optional(v.nullable(v.pipe(v.string(), v.maxLength(280)))),
+      target_type: TargetType,
+      days: v.optional(v.number()),
+      candidate_scope: v.optional(v.picklist(["all", "brand", "manual"])),
+      scope_brand_ids: v.optional(v.array(v.string())),
+      scope_entity_ids: v.optional(v.array(v.string())),
+      subject_type: v.optional(v.nullable(v.picklist(SUBJECT_TYPES))),
+      subject_id: v.optional(v.nullable(v.string())),
+      hide_interim: v.optional(v.nullable(v.boolean())),
+      category: v.optional(v.nullable(v.string())),
+    }),
+    responses: {
+      201: { description: "作った", schema: v.object({ ...pollFields, entry_count: v.number() }) },
+      400: errors.badRequest,
+      401: errors.unauthorized,
+      403: errors.banned,
+      429: errors.rateLimited,
+    },
+  },
+  vote: {
+    summary: "お題に投票する",
+    description: "1 お題 3 票まで。投票済みの候補なら票を増やさず 200。順位を伏せたお題は vote_count が 0。",
+    tags: TAGS,
+    body: v.object({
+      entity_id: v.string(),
+      attrs: v.optional(
+        v.nullable(
+          v.object({
+            gender: v.optional(v.nullable(v.string())),
+            age: v.optional(v.nullable(v.string())),
+            career: v.optional(v.nullable(v.string())),
+            brands: v.optional(v.nullable(v.array(v.string()))),
+          })
+        )
+      ),
+    }),
+    responses: {
+      200: { description: "投票済みだった", schema: VoteResult },
+      201: { description: "投票した", schema: VoteResult },
+      400: errors.badRequest,
+      401: errors.unauthorized,
+      403: errors.banned,
+      404: notFound,
+      409: { description: "締切後・開催していない・3 票を使い切った", schema: errors.badRequest.schema },
+      422: { description: "候補を指定したお題で、候補に無い", schema: errors.badRequest.schema },
+    },
+  },
+  unvote: {
+    summary: "お題の投票を取り消す",
+    description: "締切後は取り消せない。投票していなければ何もせず 200。",
+    tags: TAGS,
+    responses: {
+      200: { description: "取り消した", schema: VoteResult },
+      400: errors.badRequest,
+      401: errors.unauthorized,
+      404: notFound,
+      409: { description: "締切後", schema: errors.badRequest.schema },
+    },
+  },
+  segments: {
+    summary: "投票した人の属性ごとの結果 (締切後だけ)",
+    description: "10 人に満たない区分は人数と候補を伏せる (hidden: true)。",
+    tags: TAGS,
+    responses: {
+      200: {
+        description: "属性ごとの結果",
+        schema: v.object({
+          total_voters: v.number(),
+          answered_voters: v.number(),
+          axes: v.array(
+            v.object({
+              axis: v.string(),
+              segments: v.array(
+                v.object({
+                  segment: v.string(),
+                  voters: v.nullable(v.number()),
+                  hidden: v.boolean(),
+                  entries: v.array(v.object({ entity_id: v.string(), vote_count: v.number() })),
+                })
+              ),
+            })
+          ),
+        }),
+      },
+      400: errors.badRequest,
+      404: notFound,
+      409: { description: "まだ開催中", schema: errors.badRequest.schema },
+    },
+  },
+  remove: {
+    summary: "お題を消す (立てた本人か運営)",
+    tags: TAGS,
+    responses: {
+      200: { description: "消した", schema: v.object({ id: v.string(), status: v.literal("removed") }) },
+      400: errors.badRequest,
+      401: errors.unauthorized,
+      403: { description: "立てた本人でも運営でもない", schema: errors.badRequest.schema },
+      404: notFound,
+    },
+  },
+} satisfies Record<string, RouteDoc>;
+
 /**
  * /polls/*。
  */
 export const pollsRoutes: readonly Route[] = [
-  { method: "GET", path: "/polls/months", handler: (ctx) => getPollMonths(ctx) },
-  { method: "GET", path: "/polls/counts", handler: (ctx) => getPollCounts(ctx) },
-  { method: "GET", path: "/polls/quota", handler: guarded(authUser)(getPollQuota) },
-  { method: "GET", path: "/polls", handler: guarded(optionalUser)(getPolls) },
-  { method: "GET", path: "/polls/subjects", handler: guarded(optionalUser)(getPollSubjects) },
-  { method: "GET", path: "/polls/results", handler: (ctx, p) => getPollResults(ctx, p) },
-  { method: "GET", path: "/polls/achievements/:id", handler: guarded(pathParam("id", "entity_id"))(getPollAchievements) },
-  { method: "GET", path: "/polls/:id", handler: guarded(pathParam("id", "poll_id"), optionalUser)(getPoll) },
-  { method: "POST", path: "/polls", handler: guarded(authUser)(postPoll) },
-  { method: "POST", path: "/polls/:id/votes", handler: guarded(pathParam("id", "poll_id"), authUser)(postPollVote) },
-  { method: "DELETE", path: "/polls/:id/votes/:entityId", handler: guarded(pathParam("id", "poll_id"), pathParam("entityId", "entity_id"), authUser)(deletePollVote) },
-  { method: "GET", path: "/polls/:id/segments", handler: guarded(pathParam("id", "poll_id"))(getPollSegments) },
-  { method: "DELETE", path: "/polls/:id", handler: guarded(pathParam("id", "poll_id"), authUser)(deletePoll) },
+  { method: "GET", path: "/polls/months", handler: (ctx) => getPollMonths(ctx), doc: docs.months },
+  { method: "GET", path: "/polls/counts", handler: (ctx) => getPollCounts(ctx), doc: docs.counts },
+  { method: "GET", path: "/polls/quota", handler: guarded(authUser)(getPollQuota), doc: docs.quota },
+  { method: "GET", path: "/polls", handler: guarded(optionalUser)(getPolls), doc: docs.list },
+  { method: "GET", path: "/polls/subjects", handler: guarded(optionalUser)(getPollSubjects), doc: docs.subjects },
+  { method: "GET", path: "/polls/results", handler: (ctx, p) => getPollResults(ctx, p), doc: docs.results },
+  { method: "GET", path: "/polls/achievements/:id", handler: guarded(pathParam("id", "entity_id"))(getPollAchievements), doc: docs.achievements },
+  { method: "GET", path: "/polls/:id", handler: guarded(pathParam("id", "poll_id"), optionalUser)(getPoll), doc: docs.detail },
+  { method: "POST", path: "/polls", handler: guarded(authUser)(postPoll), doc: docs.create },
+  { method: "POST", path: "/polls/:id/votes", handler: guarded(pathParam("id", "poll_id"), authUser)(postPollVote), doc: docs.vote },
+  { method: "DELETE", path: "/polls/:id/votes/:entityId", handler: guarded(pathParam("id", "poll_id"), pathParam("entityId", "entity_id"), authUser)(deletePollVote), doc: docs.unvote },
+  { method: "GET", path: "/polls/:id/segments", handler: guarded(pathParam("id", "poll_id"))(getPollSegments), doc: docs.segments },
+  { method: "DELETE", path: "/polls/:id", handler: guarded(pathParam("id", "poll_id"), authUser)(deletePoll), doc: docs.remove },
 ];
 
 // ----------------------------------------------------------------
