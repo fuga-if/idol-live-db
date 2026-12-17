@@ -139,9 +139,27 @@ export async function checkResponse(method: string, path: string, status: number
     const issues = result.issues.map((i) => `${v.getDotPath(i) ?? "(root)"}: ${i.message}`).join("\n  ");
     throw new Error(`応答が説明 (Route.doc) と合わない: ${where}\n  ${issues}\n本文: ${JSON.stringify(body)}`);
   }
-  if (JSON.stringify(result.output) !== JSON.stringify(body)) {
+  const extra = extraKeys(body, result.output);
+  if (extra.length > 0) {
     throw new Error(
-      `応答に説明 (Route.doc) に無いキーがある: ${where}\n本文: ${JSON.stringify(body)}\n説明の形: ${JSON.stringify(result.output)}`
+      `応答に説明 (Route.doc) に無いキーがある: ${where}\n  ${extra.join("\n  ")}\n本文: ${JSON.stringify(body)}`
     );
   }
+}
+
+/**
+ * 本文にあって、スキーマを通した後 (知らないキーを捨てた後) に無いキーの位置。
+ * キーの並びは比べない (応答とスキーマで並びが違っても同じ形)。
+ */
+function extraKeys(body: unknown, output: unknown, at = ""): string[] {
+  if (Array.isArray(body) && Array.isArray(output)) {
+    return body.flatMap((item, i) => extraKeys(item, output[i], `${at}[${i}]`));
+  }
+  if (body && output && typeof body === "object" && typeof output === "object") {
+    const out = output as Record<string, unknown>;
+    return Object.entries(body as Record<string, unknown>).flatMap(([key, value]) =>
+      key in out ? extraKeys(value, out[key], at ? `${at}.${key}` : key) : [at ? `${at}.${key}` : key]
+    );
+  }
+  return [];
 }
