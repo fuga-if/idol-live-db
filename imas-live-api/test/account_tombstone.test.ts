@@ -5,7 +5,7 @@
 //   - お題・予想・タグの語彙と履歴に残った uid は "deleted" に置き換わる
 //   - Apple の ID トークンをそのまま使う互換の経路は対象外 (行が無ければ今までどおり作る)
 
-import { fetchMock } from "cloudflare:test";
+import { fetchMock } from "./support/fetch_mock";
 import { beforeAll, describe, expect, it } from "vitest";
 import { bearer, callJson, makeEnv } from "./support/worker";
 import { exec, insertUser, meterD1, row, rows } from "./support/d1";

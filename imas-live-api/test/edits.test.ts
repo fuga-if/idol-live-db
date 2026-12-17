@@ -1,6 +1,7 @@
 // POST /edits (オープン編集) の特性テストと、失敗時の応答。CloudKit は fetchMock で返す。
 
-import { env, fetchMock } from "cloudflare:test";
+import { env } from "cloudflare:test";
+import { fetchMock } from "./support/fetch_mock";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { bearer, callJson, makeEnv } from "./support/worker";
 import { insertUser, row, rows } from "./support/d1";
