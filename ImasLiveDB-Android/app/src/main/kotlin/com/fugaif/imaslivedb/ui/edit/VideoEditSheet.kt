@@ -73,6 +73,8 @@ fun VideoEditSheet(
     val isValid = urlOk && trimmedTitle.length <= MAX_VIDEO_TITLE && trimmedNote.length <= MAX_VIDEO_NOTE
 
     fun save() {
+        // 保存ボタンが無効に描き直される前の連打で 2 本目を送らない (追加だとサーバに 2 件できる)。
+        if (isSaving) return
         errorMessage = null
         isSaving = true
         scope.launch {

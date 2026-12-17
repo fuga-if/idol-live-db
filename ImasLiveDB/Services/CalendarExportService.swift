@@ -53,9 +53,12 @@ final class CalendarExportService: Sendable {
             return true
         case .notDetermined:
             // 同上。非 Sendable な EKEventStore を await 越しに持ち回らない。
+            // 完了ハンドラは任意のキューで呼ばれるので @Sendable (非隔離) にする。このクラスは
+            // MainActor なので、付けないと呼び返された瞬間に実行者のチェックで SIGTRAP する
+            // (NotificationService と同じ理由)。
             let store = self.store
             return try await withCheckedThrowingContinuation { continuation in
-                store.requestWriteOnlyAccessToEvents { granted, error in
+                store.requestWriteOnlyAccessToEvents { @Sendable granted, error in
                     if let error { continuation.resume(throwing: error) }
                     else { continuation.resume(returning: granted) }
                 }
