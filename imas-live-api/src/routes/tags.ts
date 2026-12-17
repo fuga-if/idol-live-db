@@ -14,27 +14,23 @@
 //    (そのあと Q-10 で、応答から作成者・編集者の ID を外し、履歴の編集者を先頭 8 文字にした)。
 //    表の名前は TagPool の定数だけを埋め込む (ユーザーの入力は常にバインドする)。
 
-import { getAuthUser } from "../auth";
+import type { AuthUser } from "../auth";
 import { maskUserRef } from "../masking";
 import { checkRateLimit, commitIpRateLimit } from "../rate_limit";
 import { checkIsAdmin } from "../users";
 import { parsePositiveInt, escapeLike } from "../validation";
-import type { Route } from "../routing";
+import { guarded, type Route } from "../routing";
+import type { IpRateCheck } from "../rate_limit";
 import type { RouteContext } from "./context";
-import {
-  decodePathParam,
-  readJsonBody,
-  requireActiveUser,
-  requireDeviceWrite,
-  OFFICIAL_DEVICE_PREFIX,
-  type JsonFields,
-} from "./guards";
+import { readJsonBody, requireActiveUser, OFFICIAL_DEVICE_PREFIX, type JsonFields } from "./guards";
+import { authUser, deviceWrite, pathParam } from "./steps";
+import { tagDocs, tagActivityDoc } from "./tags_doc";
 
 // ---------------------------------------------------------------------------
 // プールの定義
 // ---------------------------------------------------------------------------
 
-interface TagPool {
+export interface TagPool {
   /** 語彙 (マスタ) の API の接頭辞。 */
   masterPath: string;
   /** 語彙の表。 */
@@ -398,26 +394,34 @@ export const SIMILAR_CACHE_HEADERS: Record<string, string> = {
 
 /** 1 つのプール (曲・アイドル・ユニット) のルート。語彙は masterPath、対象は entityPath の下。 */
 function poolRoutes(pool: TagPool): Route[] {
-  const { masterPath, entityPath } = pool;
+  const { masterPath, entityPath, entityKey } = pool;
+  const docs = tagDocs(pool);
+  const tagId = pathParam("id", "tag_id");
+  const entityId = pathParam("id", entityKey);
   return [
-    { method: "POST", path: masterPath, handler: (ctx) => createTag(ctx, pool) },
-    { method: "GET", path: masterPath, handler: (ctx) => listTags(ctx, pool) },
-    { method: "GET", path: `${masterPath}/:id`, handler: (ctx, p) => getTag(ctx, pool, p.id) },
-    { method: "PUT", path: `${masterPath}/:id`, handler: (ctx, p) => updateTag(ctx, pool, p.id) },
-    { method: "DELETE", path: `${masterPath}/:id`, handler: (ctx, p) => removeTag(ctx, pool, p.id) },
-    { method: "GET", path: `${masterPath}/:id/history`, handler: (ctx, p) => tagHistory(ctx, pool, p.id) },
-    { method: "POST", path: `${masterPath}/:id/report`, handler: (ctx, p) => reportTag(ctx, pool, p.id) },
-    { method: "POST", path: `${entityPath}/:id/tags`, handler: (ctx, p) => applyTags(ctx, pool, p.id) },
-    { method: "GET", path: `${entityPath}/:id/tags`, handler: (ctx, p) => listEntityTags(ctx, pool, p.id) },
-    { method: "DELETE", path: `${entityPath}/:id/tags/:tagId`, handler: (ctx, p) => detachTag(ctx, pool, p.id, p.tagId) },
-    { method: "GET", path: `${entityPath}/:id/similar`, handler: (ctx, p) => listSimilar(ctx, pool, p.id) },
+    { method: "POST", path: masterPath, handler: guarded(deviceWrite)((ctx, d) => createTag(ctx, pool, d)), doc: docs.create },
+    { method: "GET", path: masterPath, handler: (ctx) => listTags(ctx, pool), doc: docs.list },
+    { method: "GET", path: `${masterPath}/:id`, handler: guarded(tagId)((ctx, { id }) => getTag(ctx, pool, id)), doc: docs.detail },
+    { method: "PUT", path: `${masterPath}/:id`, handler: guarded(tagId, authUser)((ctx, v) => updateTag(ctx, pool, v)), doc: docs.update },
+    { method: "DELETE", path: `${masterPath}/:id`, handler: guarded(tagId, authUser)((ctx, v) => removeTag(ctx, pool, v)), doc: docs.remove },
+    { method: "GET", path: `${masterPath}/:id/history`, handler: guarded(tagId)((ctx, { id }) => tagHistory(ctx, pool, id)), doc: docs.history },
+    { method: "POST", path: `${masterPath}/:id/report`, handler: guarded(tagId, deviceWrite)((ctx, v) => reportTag(ctx, pool, v)), doc: docs.report },
+    { method: "POST", path: `${entityPath}/:id/tags`, handler: guarded(entityId, deviceWrite)((ctx, v) => applyTags(ctx, pool, v)), doc: docs.apply },
+    { method: "GET", path: `${entityPath}/:id/tags`, handler: guarded(entityId)((ctx, { id }) => listEntityTags(ctx, pool, id)), doc: docs.entityTags },
+    {
+      method: "DELETE",
+      path: `${entityPath}/:id/tags/:tagId`,
+      handler: guarded(entityId, pathParam("tagId", "tag_id"), deviceWrite)((ctx, v) => detachTag(ctx, pool, v)),
+      doc: docs.detach,
+    },
+    { method: "GET", path: `${entityPath}/:id/similar`, handler: guarded(entityId)((ctx, { id }) => listSimilar(ctx, pool, id)), doc: docs.similar },
   ];
 }
 
 /** /tags・/idol-tags・/unit-tags、/{songs,idols,units}/:id/tags・/similar と /tags/activity。 */
 export const tagsRoutes: readonly Route[] = [
   // 汎用の GET /tags/:id より先に登録する ("activity" がタグ id として食われないように)。
-  { method: "GET", path: "/tags/activity", handler: (ctx) => tagActivity(ctx) },
+  { method: "GET", path: "/tags/activity", handler: (ctx) => tagActivity(ctx), doc: tagActivityDoc },
   ...TAG_POOLS.flatMap(poolRoutes),
 ];
 
@@ -425,12 +429,12 @@ export const tagsRoutes: readonly Route[] = [
 // 語彙 (マスタ)
 // ---------------------------------------------------------------------------
 
+/** 前段の deviceWrite が渡す値。 */
+type DeviceWrite = { deviceId: string; ipQuota: IpRateCheck };
+
 /** POST <master> — タグの新規作成。1 端末 1 日 DAILY_TAG_CREATE_LIMIT 件まで (3 プール共有)。 */
-async function createTag(ctx: RouteContext, pool: TagPool): Promise<Response> {
+async function createTag(ctx: RouteContext, pool: TagPool, { deviceId, ipQuota }: DeviceWrite): Promise<Response> {
   const { env, json, error } = ctx;
-  const guard = await requireDeviceWrite(ctx);
-  if (guard instanceof Response) return guard;
-  const { deviceId, ipQuota } = guard;
 
   const body = await readJsonBody(ctx);
   if (body instanceof Response) return body;
@@ -533,10 +537,8 @@ async function listTags(ctx: RouteContext, pool: TagPool): Promise<Response> {
 }
 
 /** GET <master>/:id — タグ詳細と、付いている対象の全件 (票数の降順)。 */
-async function getTag(ctx: RouteContext, pool: TagPool, rawId: string): Promise<Response> {
+async function getTag(ctx: RouteContext, pool: TagPool, tagId: string): Promise<Response> {
   const { env, json, error } = ctx;
-  const tagId = decodePathParam(ctx, rawId, "tag_id");
-  if (tagId instanceof Response) return tagId;
   // 削除済み (status='removed') は詳細でも返さない。一覧・付与・対象別・類似は全て
   // status != 'removed' で除外しているので、安定 URL から読めてしまわないようにそろえる。
   const tag = await env.DB.prepare(
@@ -558,13 +560,13 @@ async function getTag(ctx: RouteContext, pool: TagPool, rawId: string): Promise<
 }
 
 /** PUT <master>/:id — 説明・分類・色の更新 (ログイン必須)。説明が変われば前後を履歴に積む。 */
-async function updateTag(ctx: RouteContext, pool: TagPool, rawId: string): Promise<Response> {
+async function updateTag(
+  ctx: RouteContext,
+  pool: TagPool,
+  { id: tagId, user: authUser }: { id: string; user: AuthUser }
+): Promise<Response> {
   const { request, env, json, error, rateLimitResponse } = ctx;
-  const tagId = decodePathParam(ctx, rawId, "tag_id");
-  if (tagId instanceof Response) return tagId;
-  // 端末 ID だけでは誰でも他人のタグを書き換えられたので、ログイン必須にしてある。
-  const authUser = await getAuthUser(request, env);
-  if (!authUser) return error("Unauthorized", 401);
+  // 端末 ID だけでは誰でも他人のタグを書き換えられたので、ログイン必須にしてある (前段の authUser)。
   const editor = request.headers.get("X-Device-Id") || authUser.uid;
 
   // BAN の確認 + マスタ編集 (/edits) と共有の "edit" 枠 (大量改竄の速度を抑える一次防御)。
@@ -617,9 +619,7 @@ async function updateTag(ctx: RouteContext, pool: TagPool, rawId: string): Promi
  * 応答は配列のまま (旧アプリ互換)。
  * 編集者 (端末 ID か uid) は先頭 8 文字だけ返す (maskUserRef。予想の first_voted_by と同じ)。
  */
-async function tagHistory(ctx: RouteContext, pool: TagPool, rawId: string): Promise<Response> {
-  const tagId = decodePathParam(ctx, rawId, "tag_id");
-  if (tagId instanceof Response) return tagId;
+async function tagHistory(ctx: RouteContext, pool: TagPool, tagId: string): Promise<Response> {
   const limit = Math.min(Math.max(Number(ctx.url.searchParams.get("limit")) || 30, 1), 100);
   const beforeId = Number(ctx.url.searchParams.get("before"));
   const before = Number.isInteger(beforeId) && beforeId > 0 ? beforeId : null;
@@ -644,12 +644,12 @@ async function tagHistory(ctx: RouteContext, pool: TagPool, rawId: string): Prom
  * status != 'removed' しか見ない。実際に消せるのはこの status='removed' だけ。
  * 物理削除ではなく soft delete にして付与の実績は残す (誤操作なら status を戻せば直る)。
  */
-async function removeTag(ctx: RouteContext, pool: TagPool, rawId: string): Promise<Response> {
-  const { request, env, json, error } = ctx;
-  const tagId = decodePathParam(ctx, rawId, "tag_id");
-  if (tagId instanceof Response) return tagId;
-  const user = await getAuthUser(request, env);
-  if (!user) return error("Unauthorized", 401);
+async function removeTag(
+  ctx: RouteContext,
+  pool: TagPool,
+  { id: tagId, user }: { id: string; user: AuthUser }
+): Promise<Response> {
+  const { env, json, error } = ctx;
   if (!(await checkIsAdmin(env, user.uid))) return error("Forbidden", 403);
 
   const tag = await env.DB.prepare(`SELECT id, status FROM ${pool.masterTable} WHERE id = ?`)
@@ -667,13 +667,12 @@ async function removeTag(ctx: RouteContext, pool: TagPool, rawId: string): Promi
  * POST <master>/:id/report — 通報。同じ端末は 1 日 1 回、REPORT_THRESHOLD 件で under_review。
  * IP の枠は複数端末を回した連続通報を抑える (端末ごとの 1 日 1 回と二重の防御)。
  */
-async function reportTag(ctx: RouteContext, pool: TagPool, rawId: string): Promise<Response> {
+async function reportTag(
+  ctx: RouteContext,
+  pool: TagPool,
+  { id: tagId, deviceId, ipQuota }: { id: string } & DeviceWrite
+): Promise<Response> {
   const { env, json, error } = ctx;
-  const tagId = decodePathParam(ctx, rawId, "tag_id");
-  if (tagId instanceof Response) return tagId;
-  const guard = await requireDeviceWrite(ctx);
-  if (guard instanceof Response) return guard;
-  const { deviceId, ipQuota } = guard;
 
   const tag = await env.DB.prepare(`SELECT id FROM ${pool.masterTable} WHERE id = ?`).bind(tagId).first();
   if (!tag) return error("Tag not found", 404);
@@ -711,13 +710,12 @@ async function reportTag(ctx: RouteContext, pool: TagPool, rawId: string): Promi
 // ---------------------------------------------------------------------------
 
 /** POST <entity>/:id/tags — タグを付ける。付けた (端末の行が増えた) id だけを返す。 */
-async function applyTags(ctx: RouteContext, pool: TagPool, rawId: string): Promise<Response> {
+async function applyTags(
+  ctx: RouteContext,
+  pool: TagPool,
+  { id: entityId, deviceId, ipQuota }: { id: string } & DeviceWrite
+): Promise<Response> {
   const { env, json, error } = ctx;
-  const entityId = decodePathParam(ctx, rawId, pool.entityKey);
-  if (entityId instanceof Response) return entityId;
-  const guard = await requireDeviceWrite(ctx);
-  if (guard instanceof Response) return guard;
-  const { deviceId, ipQuota } = guard;
 
   const body = await readJsonBody(ctx);
   if (body instanceof Response) return body;
@@ -760,17 +758,9 @@ async function applyTags(ctx: RouteContext, pool: TagPool, rawId: string): Promi
 async function detachTag(
   ctx: RouteContext,
   pool: TagPool,
-  rawEntityId: string,
-  rawTagId: string
+  { id: entityId, tagId, deviceId, ipQuota }: { id: string; tagId: string } & DeviceWrite
 ): Promise<Response> {
   const { env, json } = ctx;
-  const entityId = decodePathParam(ctx, rawEntityId, pool.entityKey);
-  if (entityId instanceof Response) return entityId;
-  const tagId = decodePathParam(ctx, rawTagId, "tag_id");
-  if (tagId instanceof Response) return tagId;
-  const guard = await requireDeviceWrite(ctx);
-  if (guard instanceof Response) return guard;
-  const { deviceId, ipQuota } = guard;
 
   // 端末の行の削除 + 票 -1 (MAX(0,...)) + 0 以下になった行の削除を batch で原子化
   const [deleted] = await env.DB.batch([
@@ -795,9 +785,7 @@ async function detachTag(
 }
 
 /** GET <entity>/:id/tags — 対象のタグ一覧 (票数の降順) と、この端末が付けたタグ。 */
-async function listEntityTags(ctx: RouteContext, pool: TagPool, rawId: string): Promise<Response> {
-  const entityId = decodePathParam(ctx, rawId, pool.entityKey);
-  if (entityId instanceof Response) return entityId;
+async function listEntityTags(ctx: RouteContext, pool: TagPool, entityId: string): Promise<Response> {
   const deviceId = ctx.request.headers.get("X-Device-Id");
   return ctx.json(await fetchEntityTagList(ctx.env.DB, pool, entityId, deviceId));
 }
@@ -823,9 +811,7 @@ async function listEntityTags(ctx: RouteContext, pool: TagPool, rawId: string): 
  * ならないよう重み付き抽選する)。応答は決定的なのでエッジキャッシュがそのまま効く。
  * 完全にユーザー非依存 (my_* を含まない) で変化も緩やかなので、全ユーザ共有でキャッシュする。
  */
-async function listSimilar(ctx: RouteContext, pool: TagPool, rawId: string): Promise<Response> {
-  const entityId = decodePathParam(ctx, rawId, pool.entityKey);
-  if (entityId instanceof Response) return entityId;
+async function listSimilar(ctx: RouteContext, pool: TagPool, entityId: string): Promise<Response> {
   const limit = clampSimilarLimit(ctx.url.searchParams.get("limit"), 10, pool.similar.maxLimit);
   const rows = await pool.similar.rows(ctx.env.DB, entityId, limit);
   return ctx.json({ [pool.entityKey]: entityId, [pool.listKey]: rows }, 200, SIMILAR_CACHE_HEADERS);
