@@ -43,6 +43,7 @@
             python3
             uv              # tools/ の Python 依存 (pyproject.toml / uv.lock) を管理。`uv run python ...` で実行
             sqlite
+            jdk21           # takt の /verify (quint verify・Alloy) 用。Android の Gradle daemon・CI (temurin 21) と揃える
             nixd
             typescript-language-server
           ];
@@ -61,6 +62,7 @@
               echo "   Python   : $(python3 --version 2>/dev/null || echo 'N/A')"
               echo "   uv       : $(uv --version 2>/dev/null || echo 'N/A')"
               echo "   SQLite   : $(sqlite3 --version 2>/dev/null || echo 'N/A')"
+              echo "   Java     : $(java -version 2>&1 | head -1 || echo 'N/A')"
               echo "   Swift    : $(swift --version 2>/dev/null | head -1 || echo 'N/A')"
               ${pkgs.lib.optionalString pkgs.stdenv.isDarwin ''
                 echo "   XcodeGen : $(xcodegen --version 2>/dev/null || echo 'N/A')"
