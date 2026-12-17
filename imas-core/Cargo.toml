@@ -77,6 +77,13 @@ ts-rs = { version = "12", optional = true }
 #   sqlite3_* シンボルが system より先に解決され、GRDB の呼び出しまで同梱 3.51 に
 #   乗っ取られる (実測: FK pragma の挙動差で MasterReseedTests が落ちた)。
 # - それ以外 (Android): NDK は libsqlite3 を公開しないので bundled が正。
+#
+# iOS アプリに入れる静的ライブラリは、このマニフェストでなく apple/Cargo.toml で作る
+# (rusqlite 0.40 に留める)。rusqlite 0.41 以降は接続を開くたびに sqlite3_set_clientdata
+# (SQLite 3.44〜) を呼ぶが、iOS 17 の system SQLite は 3.43 で、その関数が無い。
+# Cargo は links = "sqlite3" を 1 つのロックファイルに 1 つしか持てないので、ターゲット別に
+# 版を分けることはできず、ロックファイルごと分けてある。ここの Apple 向け (macOS の
+# ホストビルド・テスト・バインディング生成) は 0.44 のまま。
 [target.'cfg(target_vendor = "apple")'.dependencies]
 rusqlite = { version = "0.44" }
 

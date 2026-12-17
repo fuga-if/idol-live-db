@@ -59,7 +59,7 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             imas-core/target
-          key: ${{ runner.os }}-imas-core-${{ hashFiles('imas-core/Cargo.lock') }}
+          key: ${{ runner.os }}-imas-core-${{ hashFiles('imas-core/Cargo.lock', 'imas-core/apple/Cargo.lock') }}
           restore-keys: ${{ runner.os }}-imas-core-
 
       - name: Build imas-core (iOS only)
