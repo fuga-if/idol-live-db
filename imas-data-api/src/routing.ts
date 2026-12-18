@@ -14,6 +14,7 @@
 import type { Hono } from "hono";
 import type { HonoOptions } from "hono/hono-base";
 import type { Deps, Env } from "./env";
+import type { RouteDoc } from "./route_doc";
 
 export type AppEnv = { Bindings: Env; Variables: { route: RouteContext } };
 
@@ -52,6 +53,8 @@ export interface Route {
   /** Hono のパス。パラメータは `:name` (1 セグメント)。 */
   path: string;
   handler: RouteHandler;
+  /** API の説明 (OpenAPI の spec の元)。無いルートは spec に出ないだけで、動きは変わらない。 */
+  doc?: RouteDoc;
 }
 
 /**

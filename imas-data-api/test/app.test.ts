@@ -2,6 +2,12 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { handle, resetMemo, type Deps, type Env } from "../src/app";
 type J = any;
 import { ctx, d1, emptyDb, memoryCache, realFold } from "./helpers";
+import { checked } from "./support/openapi";
+
+/** handle を呼び、GET の JSON の応答をルートの説明 (Route.doc) に照らす。 */
+async function call(request: Request, env: Env, c: ExecutionContext, deps: Deps): Promise<Response> {
+  return checked(request, await handle(request.clone(), env, c, deps));
+}
 
 const fold = (await realFold()) ?? ((s: string) => s.toLowerCase());
 const hasRealFold = (await realFold()) !== null;
@@ -14,7 +20,7 @@ function setup() {
     INSERT INTO songs VALUES (1,'s1','ml','Thank You!','Thank You!','2020-01-01'),(2,'s2','cg','ありがとう','ありがとう','2019-01-01');
     INSERT INTO song_idols VALUES ('ml_a',1);
     INSERT INTO units VALUES (1,'u1','ml','LiLiLiLi','りりりり',1);
-    INSERT INTO docs VALUES ('idol','ml_a','{"id":"ml_a","name":"春日未来"}'),('facts','ml_a','{"schema_version":1,"id":"ml_a","categories":{}}'),('brands','all','{"brands":[]}');
+    INSERT INTO docs VALUES ('idol','ml_a','{"schema_version":1,"id":"ml_a","name":"春日未来"}'),('facts','ml_a','{"schema_version":1,"id":"ml_a","name":"春日未来","categories":{}}'),('brands','all','{"schema_version":1,"brands":[]}');
   `);
   const t = (kind: string, s: string, ord: number) =>
     db.prepare("INSERT INTO terms VALUES (?,?,?)").run(kind, fold(s), ord);
@@ -28,7 +34,7 @@ function setup() {
   };
   const deps: Deps = { fold, cache: memoryCache() };
   const get = (path: string, init?: RequestInit) =>
-    handle(new Request(`https://x.test${path}`, init), e, ctx, deps);
+    call(new Request(`https://x.test${path}`, init), e, ctx, deps);
   return { get, stats, limit: () => (limited = true), deps };
 }
 
@@ -48,7 +54,7 @@ describe("同期のダイジェスト", () => {
       ('sync_digest:Song','2-aaaa'),('sync_digest:Show','1-bbbb'),('song_count','2');`);
     const e: Env = { DB: d1(db).db, RATE_LIMITER: { limit: async () => ({ success: true }) } };
     const deps: Deps = { fold, cache: memoryCache() };
-    const get = (path: string) => handle(new Request(`https://x.test${path}`), e, ctx, deps);
+    const get = (path: string) => call(new Request(`https://x.test${path}`), e, ctx, deps);
 
     const r = await get("/v1/sync-digest");
     expect(r.headers.get("Cache-Control")).toBe("public, max-age=3600");
@@ -66,7 +72,7 @@ describe("ルーティング", () => {
     const { get } = setup();
     const r = await get("/v1/idols/ml_a");
     expect(r.status).toBe(200);
-    expect(await r.text()).toBe('{"id":"ml_a","name":"春日未来"}');
+    expect(await r.text()).toBe('{"schema_version":1,"id":"ml_a","name":"春日未来"}');
     expect(r.headers.get("Access-Control-Allow-Origin")).toBe("*");
     expect(r.headers.get("Cache-Control")).toBe("public, max-age=3600");
   });
@@ -75,7 +81,7 @@ describe("ルーティング", () => {
     const { get, stats } = setup();
     const r = await get("/v1/idols/ml_a/facts");
     expect(r.status).toBe(200);
-    expect(await r.text()).toBe('{"schema_version":1,"id":"ml_a","categories":{}}');
+    expect(await r.text()).toBe('{"schema_version":1,"id":"ml_a","name":"春日未来","categories":{}}');
     expect(r.headers.get("Cache-Control")).toBe("public, max-age=3600");
     expect(r.headers.get("Access-Control-Allow-Origin")).toBe("*");
     expect(stats.statements).toBe(2); // 版の確認 + 主キー 1 行
@@ -170,12 +176,12 @@ describe("費用の守り", () => {
     resetMemo();
     // 版を差し替える
     const db = emptyDb();
-    db.exec(`INSERT INTO meta VALUES ('version','v2'); INSERT INTO docs VALUES ('idol','ml_a','{"id":"new"}');`);
+    db.exec(`INSERT INTO meta VALUES ('version','v2'); INSERT INTO docs VALUES ('idol','ml_a','{"schema_version":1,"id":"new","name":"x"}');`);
     const { db: d } = d1(db);
-    const r = await handle(new Request("https://x.test/v1/idols/ml_a"), {
+    const r = await call(new Request("https://x.test/v1/idols/ml_a"), {
       DB: d, RATE_LIMITER: { limit: async () => ({ success: true }) },
     }, ctx, s.deps);
-    expect(await r.text()).toBe('{"id":"new"}');
+    expect(((await r.json()) as J).id).toBe("new");
   });
 });
 
@@ -237,19 +243,19 @@ describe("入口の挙動 (Hono 移行の前に固定)", () => {
     expect(r.headers.get("Content-Type")).toBe("application/json; charset=utf-8");
     expect(await r.text()).toBe("");
     // HEAD で載せたキャッシュを GET が読んでも本文がある
-    expect(await (await get("/v1/idols/ml_a")).text()).toBe('{"id":"ml_a","name":"春日未来"}');
+    expect(await (await get("/v1/idols/ml_a")).text()).toBe('{"schema_version":1,"id":"ml_a","name":"春日未来"}');
     expect((await get("/v1/idols/none", { method: "HEAD" })).status).toBe(404);
     expect((await get("/v1/idols?limit=0", { method: "HEAD" })).status).toBe(400);
   });
 
   it("%2F を含む id はデコードして 1 つの id として引く", async () => {
     const db = emptyDb();
-    db.exec(`INSERT INTO meta VALUES ('version','v'); INSERT INTO docs VALUES ('idol','a/b','{"id":"a/b"}'),('facts','a/b','{"f":1}');`);
+    db.exec(`INSERT INTO meta VALUES ('version','v'); INSERT INTO docs VALUES ('idol','a/b','{"schema_version":1,"id":"a/b","name":"x"}'),('facts','a/b','{"schema_version":1,"id":"a/b","name":"x","categories":{}}');`);
     const e: Env = { DB: d1(db).db, RATE_LIMITER: { limit: async () => ({ success: true }) } };
     const deps: Deps = { fold, cache: memoryCache() };
-    const get = (path: string) => handle(new Request(`https://x.test${path}`), e, ctx, deps);
-    expect(await (await get("/v1/idols/a%2Fb")).text()).toBe('{"id":"a/b"}');
-    expect(await (await get("/v1/idols/a%2Fb/facts")).text()).toBe('{"f":1}');
+    const get = (path: string) => call(new Request(`https://x.test${path}`), e, ctx, deps);
+    expect(((await (await get("/v1/idols/a%2Fb")).json()) as J).id).toBe("a/b");
+    expect(((await (await get("/v1/idols/a%2Fb/facts")).json()) as J).categories).toEqual({});
   });
 
   it("壊れた id と長すぎる id は 400 で、DB に行かない", async () => {
@@ -292,7 +298,7 @@ describe("入口の挙動 (Hono 移行の前に固定)", () => {
 
   it("同期されていない (meta.version が無い) と 503", async () => {
     const e: Env = { DB: d1(emptyDb()).db, RATE_LIMITER: { limit: async () => ({ success: true }) } };
-    const r = await handle(new Request("https://x.test/v1/meta"), e, ctx, { fold, cache: memoryCache() });
+    const r = await call(new Request("https://x.test/v1/meta"), e, ctx, { fold, cache: memoryCache() });
     expect(r.status).toBe(503);
     expect(r.headers.get("Cache-Control")).toBe("no-store");
     expect(((await r.json()) as J).error.code).toBe("unavailable");
@@ -319,7 +325,7 @@ describe("ハンドラの外の失敗", () => {
     const orig = console.error;
     console.error = (...a: unknown[]) => void errors.push(a);
     try {
-      const r = await handle(new Request("https://x.test/v1/meta"), e, ctx, { fold, cache });
+      const r = await call(new Request("https://x.test/v1/meta"), e, ctx, { fold, cache });
       expect(r.status).toBe(500);
       expect(r.headers.get("Cache-Control")).toBe("no-store");
       const text = await r.text();

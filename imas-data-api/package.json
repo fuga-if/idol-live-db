@@ -18,11 +18,17 @@
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20260831.1",
     "@types/node": "^24.19.2",
+    "@valibot/to-json-schema": "^1.8.0",
+    "hono-openapi": "^1.6.0",
     "typescript": "~5.9.3",
     "vitest": "^5.0.0",
     "wrangler": "4.128.0"
   },
   "dependencies": {
-    "hono": "^4.13.23"
+    "hono": "^4.13.23",
+    "valibot": "^1.5.0"
+  },
+  "overrides": {
+    "@hono/standard-validator": "0.4.1"
   }
 }
