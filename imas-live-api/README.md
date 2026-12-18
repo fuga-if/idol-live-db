@@ -73,6 +73,7 @@ npx wrangler dev
 ```bash
 npm run test:quick # 普段の確認 (カバレッジなし)
 npm test           # カバレッジ付き (CI と同じ)
+npm run test:parity # 旧の実装 (Hono 移行前) と応答・D1・R2・外への要求・ログを比べる (test/parity/)
 npm run test:watch
 npm run typecheck # src と test の両方
 ```

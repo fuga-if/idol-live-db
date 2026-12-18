@@ -85,6 +85,39 @@ function teeD1(a: D1Database, b: D1Database): TeeDb {
   return tee;
 }
 
+// ---- R2 の tee ----
+
+/** 新 (a) と旧 (b) の R2 を 1 つに見せる (D1 の tee と同じ。テストが src の関数を直接呼ぶ掃除などのため)。 */
+function teeR2(a: R2Bucket, b: R2Bucket): R2Bucket {
+  const side = () => (g.__paritySide === "old" ? b : g.__paritySide === "new" ? a : null);
+  const read = <K extends "get" | "head" | "list">(k: K) =>
+    ((...args: unknown[]) => ((side() ?? a)[k] as (...x: unknown[]) => unknown)(...args)) as R2Bucket[K];
+  const tee = {
+    get: read("get"),
+    head: read("head"),
+    list: read("list"),
+    put: async (key: string, value: unknown, opts?: R2PutOptions) => {
+      const one = side();
+      if (one) return one.put(key, value as never, opts);
+      // 本文は 1 回しか読めない形 (stream・Blob) があるので、先にバイト列にしてから両方に置く。
+      const bytes =
+        value instanceof ReadableStream ? await new Response(value).arrayBuffer()
+        : value instanceof Blob ? await value.arrayBuffer()
+        : value;
+      const r = await a.put(key, bytes as never, opts);
+      await b.put(key, bytes as never, opts);
+      return r;
+    },
+    delete: async (keys: string | string[]) => {
+      const one = side();
+      if (one) return one.delete(keys);
+      await Promise.all([a.delete(keys), b.delete(keys)]);
+    },
+  } as unknown as R2Bucket;
+  tees.add(tee);
+  return tee;
+}
+
 // ---- 1 本ずつ流す ----
 
 let chain: Promise<unknown> = Promise.resolve();
@@ -313,7 +346,8 @@ let calls = 0;
 function sideEnv(e: Env, side: Side): Env {
   const out = { ...e };
   if (realOf(e.DB) === realOf(bindings.DB)) out.DB = bindings.DB; // tee (呼んでいる側だけに通る)
-  if (side === "old" && e.NOTE_IMAGES === bindings.NOTE_IMAGES) out.NOTE_IMAGES = bindings.NOTE_IMAGES_LEGACY;
+  // R2 は tee (呼んでいる側だけに通る)。tee 前の本物を渡された時も、旧の側は旧の R2 にする。
+  if (side === "old" && e.NOTE_IMAGES && e.NOTE_IMAGES === realR2) out.NOTE_IMAGES = bindings.NOTE_IMAGES_LEGACY;
   return out;
 }
 
@@ -414,6 +448,9 @@ workerHooks.scheduled = async (cron: string, e: Env) => {
 
 // ---- テストごとの準備と比べ ----
 
+/** tee する前の本物の R2 (前のファイルの tee が残っていても本物を取る)。 */
+const realR2: R2Bucket | undefined = bindings.NOTE_IMAGES && tees.has(bindings.NOTE_IMAGES) ? undefined : bindings.NOTE_IMAGES;
+
 beforeEach(async () => {
   issues = [];
   // モジュールの変数に持つキャッシュのうち、テストが各テストの前に消すもの (apple_music_token の
@@ -423,14 +460,16 @@ beforeEach(async () => {
   const realDB = realOf(bindings.DB);
   await bindings.DB_LEGACY.batch(bindings.TEST_D1_SNAPSHOT.map((sql) => bindings.DB_LEGACY.prepare(sql)));
   bindings.DB = teeD1(realDB, bindings.DB_LEGACY);
+  if (realR2) bindings.NOTE_IMAGES = teeR2(realR2, bindings.NOTE_IMAGES_LEGACY);
   await mirrorTestCacheWrites();
 });
 
 afterEach(async () => {
   bindings.DB = realOf(bindings.DB);
+  if (realR2) bindings.NOTE_IMAGES = realR2;
   if (calls > 0) {
     issues.push(...(await diffD1(bindings.DB, bindings.DB_LEGACY)));
-    if (bindings.NOTE_IMAGES) issues.push(...(await diffR2(bindings.NOTE_IMAGES, bindings.NOTE_IMAGES_LEGACY)));
+    if (realR2) issues.push(...(await diffR2(realR2, bindings.NOTE_IMAGES_LEGACY)));
   }
   if (issues.length) {
     const list = issues.slice(0, 40).join("\n  ");

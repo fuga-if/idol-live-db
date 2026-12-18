@@ -37,7 +37,8 @@ export default defineConfig(async () => {
       }),
     ],
     test: {
-      include: ["test/**/*.test.ts"],
+      // parity では、全ルートに正常でない要求を送るテスト (test/parity/*.parity.ts) も足す。
+      include: parity ? ["test/**/*.test.ts", "test/parity/**/*.parity.ts"] : ["test/**/*.test.ts"],
       // IP の分の枠を数えるテストは 1 件で 120 回以上呼ぶので、1 本で走らせても 3〜7 秒かかり、
       // 全体を並べて走らせるとさらに延びる。旧 @cloudflare/vitest-pool-workers は既定の 5 秒で
       // 止めていなかったが、@cloudflare/vitest-plugin (vitest 4) は止めるので、余裕を持たせる。
