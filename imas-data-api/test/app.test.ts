@@ -178,3 +178,133 @@ describe("費用の守り", () => {
     expect(await r.text()).toBe('{"id":"new"}');
   });
 });
+
+// Hono への置き換えで既定の挙動が変わりやすい点を先に書き留める。
+describe("入口の挙動 (Hono 移行の前に固定)", () => {
+  it("末尾のスラッシュと空のセグメントは無視して同じルートに当たる", async () => {
+    const { get } = setup();
+    for (const path of ["/v1/meta/", "/v1//meta", "//v1/meta", "/v1/idols/ml_a/", "/v1//idols//ml_a", "/v1/idols/ml_a/facts/"]) {
+      expect((await get(path)).status, path).toBe(200);
+    }
+    const list = await get("/v1/idols/?limit=1");
+    expect(list.status).toBe(200);
+    expect(((await list.json()) as J).items).toHaveLength(1);
+  });
+
+  it("v1 の外・大文字・深すぎるパスは 404 で、DB に行かない", async () => {
+    const { get, stats } = setup();
+    for (const path of ["/", "/v1", "/v2/meta", "/V1/meta", "/v1/META", "/v1/idols/a/b/c", "/v1/units/u1/facts", "/v1/meta/x"]) {
+      const r = await get(path);
+      expect(r.status, path).toBe(404);
+      expect(r.headers.get("Cache-Control"), path).toBe("public, max-age=60");
+      expect(r.headers.get("Access-Control-Allow-Origin"), path).toBe("*");
+      expect(((await r.json()) as J).error.code, path).toBe("not_found");
+    }
+    expect(stats.statements).toBe(0);
+  });
+
+  it("GET と HEAD と OPTIONS 以外は、知らないパスでも 405", async () => {
+    const { get, stats } = setup();
+    for (const method of ["POST", "PUT", "DELETE", "PATCH"]) {
+      for (const path of ["/v1/meta", "/nope"]) {
+        const r = await get(path, { method });
+        expect(r.status, `${method} ${path}`).toBe(405);
+        expect(r.headers.get("Cache-Control")).toBe("no-store");
+        expect(((await r.json()) as J).error.code).toBe("method_not_allowed");
+      }
+    }
+    expect(stats.statements).toBe(0);
+  });
+
+  it("OPTIONS はどのパスでも 204 と CORS だけ", async () => {
+    const { get, stats } = setup();
+    for (const path of ["/v1/meta", "/nope"]) {
+      const r = await get(path, { method: "OPTIONS" });
+      expect(r.status).toBe(204);
+      expect(r.headers.get("Access-Control-Allow-Origin")).toBe("*");
+      expect(r.headers.get("Access-Control-Max-Age")).toBe("86400");
+      expect(r.headers.get("Cache-Control")).toBeNull();
+      expect(await r.text()).toBe("");
+    }
+    expect(stats.statements).toBe(0);
+  });
+
+  it("HEAD は GET と同じステータスとヘッダで、本文が無い", async () => {
+    const { get } = setup();
+    const r = await get("/v1/idols/ml_a", { method: "HEAD" });
+    expect(r.status).toBe(200);
+    expect(r.headers.get("Cache-Control")).toBe("public, max-age=3600");
+    expect(r.headers.get("Content-Type")).toBe("application/json; charset=utf-8");
+    expect(await r.text()).toBe("");
+    // HEAD で載せたキャッシュを GET が読んでも本文がある
+    expect(await (await get("/v1/idols/ml_a")).text()).toBe('{"id":"ml_a","name":"春日未来"}');
+    expect((await get("/v1/idols/none", { method: "HEAD" })).status).toBe(404);
+    expect((await get("/v1/idols?limit=0", { method: "HEAD" })).status).toBe(400);
+  });
+
+  it("%2F を含む id はデコードして 1 つの id として引く", async () => {
+    const db = emptyDb();
+    db.exec(`INSERT INTO meta VALUES ('version','v'); INSERT INTO docs VALUES ('idol','a/b','{"id":"a/b"}'),('facts','a/b','{"f":1}');`);
+    const e: Env = { DB: d1(db).db, RATE_LIMITER: { limit: async () => ({ success: true }) } };
+    const deps: Deps = { fold, cache: memoryCache() };
+    const get = (path: string) => handle(new Request(`https://x.test${path}`), e, ctx, deps);
+    expect(await (await get("/v1/idols/a%2Fb")).text()).toBe('{"id":"a/b"}');
+    expect(await (await get("/v1/idols/a%2Fb/facts")).text()).toBe('{"f":1}');
+  });
+
+  it("壊れた id と長すぎる id は 400 で、DB に行かない", async () => {
+    const { get, stats } = setup();
+    for (const path of ["/v1/idols/%E0%A4%A", "/v1/songs/%", "/v1/units/" + "a".repeat(201), "/v1/idols/%E0%A4%A/facts"]) {
+      const r = await get(path);
+      expect(r.status, path).toBe(400);
+      expect(r.headers.get("Cache-Control")).toBe("no-store");
+      expect(((await r.json()) as J).error.code).toBe("bad_request");
+    }
+    expect((await get("/v1/units/" + "a".repeat(200))).status).toBe(404);
+    expect(stats.statements).toBe(2); // 200 文字の 404 のときの版の確認と主キー 1 行だけ
+  });
+
+  it("空の引数は無いものとして扱い、キャッシュの鍵も同じ", async () => {
+    const { get, stats } = setup();
+    const a = await (await get("/v1/idols?q=&brand=&limit=&cursor=")).json();
+    const before = stats.statements;
+    const b = await (await get("/v1/idols")).json();
+    expect(b).toEqual(a);
+    expect(stats.statements).toBe(before);
+  });
+
+  it("引数の 400 は文言まで固定する", async () => {
+    const { get } = setup();
+    const msg = async (path: string) => ((await (await get(path)).json()) as J).error.message;
+    expect(await msg("/v1/idols?foo=1")).toBe("知らない引数: foo (使えるのは q / brand / limit / cursor)");
+    expect(await msg("/v1/songs?foo=1")).toBe("知らない引数: foo (使えるのは q / brand / limit / cursor / idol)");
+    expect(await msg("/v1/idols?idol=x")).toBe("知らない引数: idol (使えるのは q / brand / limit / cursor)");
+    expect(await msg("/v1/idols?limit=x")).toBe("limit は整数です");
+    expect(await msg("/v1/idols?limit=101")).toBe("limit は 1〜100 です");
+    expect(await msg("/v1/idols?cursor=-1")).toBe("cursor は整数です");
+    expect(await msg("/v1/idols?brand=A")).toBe("brand が不正です");
+    expect(await msg("/v1/idols?q=" + "a".repeat(65))).toBe("q は 64 文字までです");
+    expect(await msg("/v1/songs?idol=" + "a".repeat(201))).toBe("idol が不正です");
+    expect(await msg("/v1/songs?q=a&idol=b")).toBe("q と idol は同時に使えません");
+    expect(await msg("/v1/idols/%E0%A4%A")).toBe("id の percent-encoding が壊れています");
+    expect(await msg("/v1/idols/" + "a".repeat(201))).toBe("id が不正です");
+  });
+
+  it("同期されていない (meta.version が無い) と 503", async () => {
+    const e: Env = { DB: d1(emptyDb()).db, RATE_LIMITER: { limit: async () => ({ success: true }) } };
+    const r = await handle(new Request("https://x.test/v1/meta"), e, ctx, { fold, cache: memoryCache() });
+    expect(r.status).toBe(503);
+    expect(r.headers.get("Cache-Control")).toBe("no-store");
+    expect(((await r.json()) as J).error.code).toBe("unavailable");
+  });
+
+  it("429 は no-store で、本文に code が入る", async () => {
+    const { get, limit } = setup();
+    limit();
+    const r = await get("/v1/meta");
+    expect(r.status).toBe(429);
+    expect(r.headers.get("Cache-Control")).toBe("no-store");
+    expect(r.headers.get("Access-Control-Allow-Origin")).toBe("*");
+    expect(((await r.json()) as J).error.code).toBe("rate_limited");
+  });
+});
