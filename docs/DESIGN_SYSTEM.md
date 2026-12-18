@@ -141,7 +141,19 @@
 
 **セットリスト** は読むだけ。行は `ImasQuietSongRow` (曲順・ジャケット 48・曲名・歌唱者・Good の数)。記録のボタン・印・入力は置かず、記録の前後で見た目を変えない。
 歌唱者の 1 行 (`ゆめぱしー（倉本千奈・篠澤広）` / `全員（13人）`) はコア (`showPagePerformerLine`)。担当が歌う行は曲順だけ差し色。
-表示の切り替え (シンプル / 普通 / 詳細) は残す: 普通がこの行、シンプルは `SetlistSimpleRowView`、詳細は札と履歴のついた `ImasSetlistRow` (§5.6)。
+表示の切り替え (シンプル / 普通 / 詳細) は残す: 普通がこの行、シンプルは `SetlistSimpleRowView`。
+詳細も同じ `ImasQuietSongRow` (`isDetailed`) で、足すのは 3 つだけ: 曲名の右の添え書き (`Piano ver.`)・歌唱者の後ろのオリメンの札・3 行目の印
+(`初披露` `初回収` は差し色の太字、`7か月ぶり` `未回収` は薄く。何を言うかはコア `SetlistRowMetaRecord.rowMarks`。間隔は半年以上空いたときだけ)。
+担当が歌う行は左の端に細い帯 (普通の行は曲順の差し色)。回数などの細かい情報は行に書かない。
+
+**1 曲ずつ振り返る画面** (`ShowPageSongPager`。部品は `ImasQuietSong.swift`)。最初の見出しの右の「1曲ずつ見る ›」(`ImasQuietSectionHeader` の `actionTitle`) か
+曲の行を押すと、その曲が全画面に広がる (iOS 18 からは行から広がり、閉じるといま見ている曲の行へ縮む: `imasZoomSource` / `imasZoomTransition`)。
+上は `ImasQuietSongBar` (「‹ セトリ」と「1曲目 / 12曲」)、中身は横にめくる `ImasQuietSongPage`: ジャケット 300 → 区切りの名前 → 曲名と添え書き →
+担当が歌った曲の 1 行 → ユニット名とオリメンの札 → 歌った人 (名前の前に `ImasAvatar` 20。全員で歌う行は `全員（13人）` の 1 行) →
+「披露」「回収」の段 (コア `recap`。初披露・初回収は差し色) → 試聴・Good・折った本数 → 「この曲のページへ ›」→ いちばん下に前の曲・次の曲 (曲名つき)。
+操作は枠も塗りも置かず記号と文字だけ。折った本数は `ImasPenlightIcon` (色を付けない線画。折っていれば灯りを塗る) で、押すと 1 本足し、
+減らす・0 本に戻す・色ごとに直すは長押しのメニュー。見た記録のある始まった公演でだけ出す (参加レポの「折ったサイリウム」と同じ条件)。
+言葉はコア (`songPagerTexts` / `songPagerCounter` / `songUnitLine`)。
 
 **参加レポ** に自分の記録をまとめる。記録する前は `ImasQuietAsk` (「このライブを見ましたか？」と 2 つの答え)、「会場で見た」は座席を聞く `ImasQuietSeatSheet`。
 記録したあとは `ImasQuietRecordCell` (済みの印・記録・座席・「変更」) と回収の 1 行 → 自分の参戦レポ (`ImasQuietNavCell` か `ImasQuietNoteCard` + `ImasQuietMoreCell`)

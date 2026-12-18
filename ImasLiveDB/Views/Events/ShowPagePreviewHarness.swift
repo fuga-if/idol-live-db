@@ -13,6 +13,12 @@ struct ShowPagePreviewHarness: View {
         ProcessInfo.processInfo.environment["SHOW_PAGE_PREVIEW"].flatMap { $0.isEmpty ? nil : $0 }
     }
 
+    /// セトリの表示 (`SHOW_PAGE_DISPLAY=simple|normal|detailed`)。保存してある設定は書き換えない。
+    static var displayOverride: String? {
+        guard envTarget != nil else { return nil }
+        return ProcessInfo.processInfo.environment["SHOW_PAGE_DISPLAY"].flatMap { $0.isEmpty ? nil : $0 }
+    }
+
     /// 参戦レポの見本 (`SHOW_PAGE_FAKE_NOTES=others` でみんなの分だけ、`mine` で自分の分も)。
     /// 指定が無ければ nil (本物の API を読む)。
     static var sampleNotes: (mine: NoteService.Item?, others: [NoteService.Item])? {

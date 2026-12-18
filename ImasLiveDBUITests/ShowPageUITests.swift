@@ -16,8 +16,10 @@ final class ShowPageUITests: XCTestCase {
         continueAfterFailure = true
     }
 
-    private func launch(target: String) -> XCUIApplication {
+    private func launch(target: String, display: String? = nil) -> XCUIApplication {
         let app = XCUIApplication()
+        // 表示の切り替えは起動のときだけ指定する (保存してある設定は書き換えない)。
+        if let display { app.launchEnvironment["SHOW_PAGE_DISPLAY"] = display }
         // SCREENSHOT_MODE は付けない (アイドル一覧の表示の設定を書き換えるので、実機の自分の設定が変わる)。
         // 起動時のシートは SHOW_PAGE_PREVIEW が止める。
         app.launchEnvironment["FAKE_FEEDBACK"] = "1"
@@ -91,5 +93,41 @@ final class ShowPageUITests: XCTestCase {
         app.swipeUp()
         settle()
         snap("9 参加レポ (記録したあと・続き)")
+    }
+
+    /// 詳細表示の行と、1 曲ずつ振り返る画面 (開く・次の曲へ・戻る)。Good も折った本数も押さない (記録を書かない)。
+    func testDetailRowsAndSongPager() {
+        let target = ProcessInfo.processInfo.environment["SHOW_PAGE_TARGET"] ?? Self.defaultTarget
+        let app = launch(target: target, display: "detailed")
+
+        let enter = app.buttons["1曲ずつ見る"]
+        XCTAssertTrue(enter.waitForExistence(timeout: 30), "「1曲ずつ見る」が出ない")
+        settle(3)
+        snap("10 詳細表示の行")
+
+        enter.tap()
+        let first = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "1曲目 / ")).firstMatch
+        XCTAssertTrue(first.waitForExistence(timeout: 5), "1 曲目から開かない")
+        settle(2)
+        snap("11 1曲ずつ (1曲目)")
+
+        let next = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "次の曲")).firstMatch
+        XCTAssertTrue(next.exists, "次の曲が出ない")
+        next.tap()
+        let second = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "2曲目 / ")).firstMatch
+        XCTAssertTrue(second.waitForExistence(timeout: 5), "次の曲へ進まない")
+        settle(2)
+        snap("12 1曲ずつ (2曲目)")
+
+        app.swipeLeft()
+        let third = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "3曲目 / ")).firstMatch
+        XCTAssertTrue(third.waitForExistence(timeout: 5), "横にめくれない")
+        settle(2)
+        snap("13 1曲ずつ (3曲目)")
+
+        app.buttons["セトリ"].tap()
+        XCTAssertTrue(enter.waitForExistence(timeout: 5), "セトリに戻らない")
+        settle(2)
+        snap("14 セトリに戻ったところ")
     }
 }
