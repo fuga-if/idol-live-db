@@ -51,6 +51,15 @@ final class ShowReportController {
             reportable = false
             loadedShowId = showId
         }
+        #if DEBUG
+        if let sample = ShowPagePreviewHarness.sampleNotes {
+            // 見本の参戦レポで見た目を確かめる (本番 API に触らない)。
+            reportable = true
+            mine = sample.mine
+            others = sample.others
+            return
+        }
+        #endif
         if let store = try? await AppContainer.shared.coreSnapshot.loadedStore(),
            let ids = try? store.noteReportableShowIds(showIds: [showId], today: JSTDay.today()) {
             reportable = ids.contains(showId)

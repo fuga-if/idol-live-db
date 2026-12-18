@@ -13,6 +13,27 @@ struct ShowPagePreviewHarness: View {
         ProcessInfo.processInfo.environment["SHOW_PAGE_PREVIEW"].flatMap { $0.isEmpty ? nil : $0 }
     }
 
+    /// 参戦レポの見本 (`SHOW_PAGE_FAKE_NOTES=others` でみんなの分だけ、`mine` で自分の分も)。
+    /// 指定が無ければ nil (本物の API を読む)。
+    static var sampleNotes: (mine: NoteService.Item?, others: [NoteService.Item])? {
+        guard let mode = ProcessInfo.processInfo.environment["SHOW_PAGE_FAKE_NOTES"], !mode.isEmpty else { return nil }
+        func note(_ id: String, _ title: String, _ preview: String, _ name: String, _ date: String, _ likes: Int) -> NoteService.Item {
+            NoteService.Item(
+                id: id, kind: ShowReportController.reportKind, title: title, preview: preview, charCount: nil,
+                showId: nil, showIds: nil, likeCount: likes, publishedAt: date, updatedAt: nil,
+                author: .init(name: name, handle: nil, avatarUrl: nil), status: "published")
+        }
+        let others = [
+            note("s1", "標がピアノから始まった夜", "1曲目の標がピアノから始まって、イントロの時点でもう泣いてた。13人そろって歌うと音が厚い。", "あお", "2026-11-08 22:10:00", 24),
+            note("s2", "luna say maybe の照明の話", "照明が青一色になって、会場の空気が一気に変わった。", "みつ", "2026-11-09 09:30:00", 9),
+            note("s3", "FINAL を見届けた", "ツアーの最後を見届けられてよかった。", "ゆう", "2026-11-10 20:00:00", 3),
+        ]
+        let mine = mode == "mine"
+            ? note("s0", "標から始まった Kアリーナの夜", "開演前の影ナレからもう駄目だった。1曲目のイントロで、ピアノの音が会場に広がって…", "ふが", "2026-11-08 23:00:00", 12)
+            : nil
+        return (mine, others)
+    }
+
     let target: String
     @State private var event: Event?
     @State private var show: Show?
