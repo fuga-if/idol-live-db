@@ -5,6 +5,10 @@
   "name": "imas-data-api",
   "main": "src/index.ts",
   "compatibility_date": "2026-09-01",
+  // バンドルを minify して上げる。スタックトレースが読めるようにソースマップも一緒に上げる
+  // (Cloudflare 側で元のファイルと行に戻して表示される)。imas-live-api と同じ。
+  "minify": true,
+  "upload_source_maps": true,
   "workers_dev": false,
   // 既存の idollivedb.fugaapp.site に合わせる。2 段サブドメイン (api.idollivedb.…) は
   // Cloudflare の無料の証明書 (*.fugaapp.site) の対象外なので 1 段にしてある。
