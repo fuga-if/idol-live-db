@@ -40,6 +40,17 @@ jobs:
         run: rustup toolchain install stable --profile minimal
       - name: Add wasm target
         run: rustup target add wasm32-unknown-unknown
+      # 依存の crate のビルド成果物と cargo の registry をキャッシュする。toolchain を入れた後に置く
+      # (rustc の版を鍵に入れるので、stable が上がった日は自動で作り直す)。他の guard の
+      # actions/cache と違い、Cargo.lock・Cargo.toml・CARGO*/RUST* の環境変数も鍵に入り、
+      # 保存の前に workspace の crate (imas-core 自身) と古い成果物を消すので、キャッシュが太らない。
+      # 縮むのは依存のコンパイルだけで、imas-core 自身のコンパイルとテストの実行時間は変わらない。
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: |
+            imas-core -> target
+            web/wasm/imas-fold-wasm -> target
       - name: Rust tests (文書・SQL)
         working-directory: imas-core
         run: |
