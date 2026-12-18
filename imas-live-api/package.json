@@ -26,7 +26,7 @@
     "wrangler": "^4.171.0"
   },
   "dependencies": {
-    "hono": "^4.13.27",
+    "hono": "^4.13.23",
     "valibot": "^1.5.0"
   },
   "overrides": {
