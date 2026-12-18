@@ -39,9 +39,28 @@ Worker にも入れて、索引側 (同期時に Rust が畳む) と検索語側
  db/master.sql ─▶ imas-core web-export --api-sql ─▶ imas-data-api/.build/master-d1.sql
    (CloudKit の日次の書き出し)   (agent::tools::publish が文書を組む)      │  tools/sync_master_d1.py
                                                                       ▼  wrangler d1 execute (全置き換え)
- クライアント ─▶ Cloudflare エッジ ─▶ Worker (src/app.ts) ─▶ D1 imas-master-db
+ クライアント ─▶ Cloudflare エッジ ─▶ Worker (Hono, src/app.ts) ─▶ D1 imas-master-db
                   Cache API (版つきの鍵)   Rate Limiting (キャッシュ外のみ)
 ```
+
+Worker の中 (Hono 4。imas-live-api と同じ作り):
+
+| ファイル | 役目 |
+|---|---|
+| `src/app.ts` | Hono の app。OPTIONS (204) と GET・HEAD 以外 (405) はルートを照らす前に返す。知らないパスは 404、ハンドラの外の例外は 500 |
+| `src/routing.ts` | ルート表 (パス + ハンドラ + 説明) を `app.get` で登録する。`guarded(...steps)(handler)` で前段の確認を書く |
+| `src/routes/*.ts` | ルート表 (`meta.ts` / `docs.ts` / `lists.ts`) と前段の確認 (`steps.ts`: id のデコード・一覧の引数) |
+| `src/served.ts` | 費用の守り (§5): 版の読み出し → エッジのキャッシュ → レート制限 → D1 → 503 |
+| `src/route_doc.ts` | API の説明の型 (valibot)。OpenAPI の spec の元 |
+
+- 照合のパスは**空のセグメントを捨てた生の pathname** (`/v1/meta/` も `/v1//meta` も `/v1/meta` に当たる)。
+  percent-encoding はデコードせずに照合し、id は前段 (`pathId`) でデコードする
+  (壊れた符号化は 400、`%2F` を含む id は 1 つの id)。
+- HEAD は Hono が GET のルートに回して本文を落とす。
+- OpenAPI の spec は `imas-data-api/openapi.json`。`test/openapi.test.ts` がルート表の説明から作り、
+  食い違えばテストが落ちる (説明を変えたら `npx vitest run test/openapi.test.ts -u`)。
+  hono-openapi は devDependencies で、本番では応答も要求も検証しない。文書 (idol・song・facts) の
+  キーの正は imas-core なので、spec は主なキーだけを書く (知らないキーは通す)。
 
 D1 の表 (`imas-data-api/schema.sql` が唯一の定義):
 
@@ -182,7 +201,7 @@ PR で入るまで古いので入力にしない。API の利用者は、この�
 |---|---|
 | `imas-core` `agent::tools::publish` | 文書がツール面 (`get_idol` / `idol_songs`) と同じ答え、全アイドル・曲・ユニットで文書が組める、持ち歌が大きさで切れない、禁止値・タグが出ない |
 | `imas-core` `web_export::data_api` | SQL がそのまま流せる、件数が台帳と一致、同じ入力でバイト一致、**列名・SQL 全文に歌詞/試聴が無い** (T12 相当)、1 文 90KB 以下 |
-| `imas-data-api/test` | 全クエリの実行計画にフルスキャンが無い、列に歌詞/試聴が無い、ルーティング・400・404・405・CORS・キーセット・キャッシュ当たり時に D1 を読まない・429・版でキャッシュ鍵が変わる |
+| `imas-data-api/test` | 全クエリの実行計画にフルスキャンが無い、列に歌詞/試聴が無い、ルーティング (末尾スラッシュ・空のセグメント・HEAD)・400 の文言・404・405・CORS・キーセット・キャッシュ当たり時に D1 を読まない・429・503・版でキャッシュ鍵が変わる、応答がルートの説明 (OpenAPI) と合う、`openapi.json` がルート表と同じ |
 
 ```bash
 cd imas-core && cargo test --locked --lib --features web-export data_api && cargo test --locked --lib publish
