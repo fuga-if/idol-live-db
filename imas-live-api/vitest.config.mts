@@ -10,6 +10,11 @@ import { d1Snapshot } from "./test/support/d1_snapshot.mts";
 // test/support/apply_migrations.ts が中身を消し、migrations を当てた直後の状態に作り直す
 // (vitest-plugin はテスト内の書き込みを巻き戻さないので、テストごとに空から始める)。
 // 作り直す文の列は、ここで 1 回だけ Node の SQLite に migrations を当てて作る (d1_snapshot.mts)。
+// PARITY=1 (npm run test:parity) のときは、同じテストを旧の実装 (Hono 移行前の src の写し、
+// .parity-legacy/) にも流して、応答・D1・外への要求を比べる (test/parity/setup.ts)。
+// 旧の側には別の D1 と R2 を持たせ、カバレッジは旧の写しで取る (旧の分岐のうち、比べていない所が分かる)。
+const parity = process.env.PARITY === "1";
+
 export default defineConfig(async () => {
   const migrations = (await readD1Migrations(path.join(import.meta.dirname, "migrations"))).map((m) => ({
     ...m,
@@ -27,6 +32,7 @@ export default defineConfig(async () => {
           // wrangler.jsonc は触らず、テスト実行時だけ足す。
           compatibilityFlags: ["nodejs_compat"],
           bindings: { TEST_MIGRATIONS: migrations, TEST_D1_SNAPSHOT: d1Snapshot(migrations), P_DESK_INGEST: "off" },
+          ...(parity ? { d1Databases: ["DB_LEGACY"], r2Buckets: ["NOTE_IMAGES_LEGACY"] } : {}),
         },
       }),
     ],
@@ -35,7 +41,8 @@ export default defineConfig(async () => {
       // IP の分の枠を数えるテストは 1 件で 120 回以上呼ぶので、1 本で走らせても 3〜7 秒かかり、
       // 全体を並べて走らせるとさらに延びる。旧 @cloudflare/vitest-pool-workers は既定の 5 秒で
       // 止めていなかったが、@cloudflare/vitest-plugin (vitest 4) は止めるので、余裕を持たせる。
-      testTimeout: 20_000,
+      // parity では 1 回の呼び出しを新と旧の 2 回流すので、さらに延ばす。
+      testTimeout: parity ? 60_000 : 20_000,
       // vitest-plugin は既定でテストファイルごとに workerd のランタイムを起こし直し、1 ファイル 3 秒前後かかる
       // (80 ファイルで全体の半分以上)。ランタイムを同じ worker の次のファイルに使い回す。
       // ストレージは worker (ランタイム) ごとに別なので、並べて走るファイルどうしは混ざらない。
@@ -47,16 +54,21 @@ export default defineConfig(async () => {
       coverage: {
         enabled: true,
         provider: "istanbul",
-        include: ["src/**/*.ts"],
+        include: parity ? [".parity-legacy/src/**/*.ts"] : ["src/**/*.ts"],
         // json-summary: 全体の数値 / json: ファイル単位の内訳。どちらも
         // vitest-coverage-report-action が読む (前者は必須、後者が無いとファイル別が出ない)。
         reporter: ["text", "html", "json-summary", "json"],
-        reportsDirectory: "./coverage",
+        reportsDirectory: parity ? "./coverage-parity" : "./coverage",
         // 既定 (false) だとテストが 1 件でも落ちた回はレポートを書かない。CI は落ちた回こそ
         // 数値を見たいので、worker-guard.yml の if: always() と対にして常に書かせる。
         reportOnFailure: true,
       },
-      setupFiles: ["./test/support/fresh_modules.ts", "./test/support/apply_migrations.ts", "./test/support/no_network.ts"],
+      setupFiles: [
+        "./test/support/fresh_modules.ts",
+        "./test/support/apply_migrations.ts",
+        "./test/support/no_network.ts",
+        ...(parity ? ["./test/parity/setup.ts"] : []),
+      ],
     },
   };
 });

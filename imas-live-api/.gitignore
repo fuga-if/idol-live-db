@@ -1,1 +1,3 @@
 src/generated/
+.parity-legacy/
+coverage-parity/

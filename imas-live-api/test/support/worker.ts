@@ -38,12 +38,38 @@ export function request(method: string, path: string, opts: RequestOptions = {})
   return new Request(`${BASE}${path}`, { method, headers, body });
 }
 
-/** Worker の fetch を呼び、waitUntil に積まれた副作用 (キャッシュ書き込み等) まで待つ。 */
-export async function fetchWorker(req: Request, e: Env = makeEnv()): Promise<Response> {
+/** Worker の入口 (fetch と scheduled)。parity では旧の実装の入口も同じ形で渡す。 */
+export interface WorkerEntry {
+  fetch(req: Request, env: Env, ctx: ExecutionContext): Promise<Response>;
+  scheduled(event: ScheduledEvent, env: Env, ctx: ExecutionContext): Promise<void>;
+}
+
+/** 入口を呼び、waitUntil に積まれた副作用 (キャッシュ書き込み等) まで待つ。 */
+export async function runFetch(entry: WorkerEntry, req: Request, e: Env): Promise<Response> {
   const ctx = createExecutionContext();
-  const res = await worker.fetch(req, e, ctx);
+  const res = await entry.fetch(req, e, ctx);
   await waitOnExecutionContext(ctx);
   return res;
+}
+
+export async function runScheduledOn(entry: WorkerEntry, cron: string, e: Env, scheduledTime: number): Promise<void> {
+  const ctx = createExecutionContext();
+  await entry.scheduled({ cron, scheduledTime, noRetry() {} } as ScheduledEvent, e, ctx);
+  await waitOnExecutionContext(ctx);
+}
+
+/**
+ * Worker の呼び出しを横取りする口 (test/parity/setup.ts が、旧の実装にも同じ要求を流すのに使う)。
+ * 普段は空。
+ */
+export const workerHooks: {
+  fetch?: (req: Request, e: Env) => Promise<Response>;
+  scheduled?: (cron: string, e: Env) => Promise<void>;
+} = {};
+
+/** Worker の fetch を呼び、waitUntil に積まれた副作用 (キャッシュ書き込み等) まで待つ。 */
+export async function fetchWorker(req: Request, e: Env = makeEnv()): Promise<Response> {
+  return workerHooks.fetch ? workerHooks.fetch(req, e) : runFetch(worker as WorkerEntry, req, e);
 }
 
 export async function call(
@@ -69,9 +95,8 @@ export async function callJson<T = any>(
 
 /** scheduled ハンドラを cron 式つきで呼ぶ。 */
 export async function runScheduled(cron: string, e: Env = makeEnv()): Promise<void> {
-  const ctx = createExecutionContext();
-  await worker.scheduled({ cron, scheduledTime: Date.now(), noRetry() {} } as ScheduledEvent, e, ctx);
-  await waitOnExecutionContext(ctx);
+  if (workerHooks.scheduled) return workerHooks.scheduled(cron, e);
+  await runScheduledOn(worker as WorkerEntry, cron, e, Date.now());
 }
 
 /** 自前セッション JWT の Authorization ヘッダ。 */
