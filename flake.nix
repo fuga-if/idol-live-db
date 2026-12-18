@@ -21,6 +21,12 @@
       perSystem =
         { pkgs, system, ... }:
         let
+          # Terraform は BSL ライセンスで nixpkgs では unfree 扱い。terraform だけを許可する。
+          tfPkgs = import inputs.nixpkgs {
+            inherit system;
+            config.allowUnfreePredicate = pkg: builtins.elem (inputs.nixpkgs.lib.getName pkg) [ "terraform" ];
+          };
+
           # Cross-platform Swift ツール (Linux / macOS 両方で使える)
           # swift.bin.latest は swift-overlay が提供 (Swift 6.3.3)
           # swiftpm / sourcekit-lsp / swift-format は Swift 6.3.3 配布物に同梱されているため、
@@ -45,6 +51,8 @@
             sqlite
             nixd
             typescript-language-server
+          ] ++ [
+            tfPkgs.terraform  # infra/ (Cloudflare・GitHub の IaC)
           ];
         in
         {
