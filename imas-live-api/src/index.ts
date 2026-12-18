@@ -11,14 +11,16 @@ import { applySecurityHeaders, checkOrigin, CORS_BASE_HEADERS, makeResponders } 
 
 const worker = {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
-    const requestId = crypto.randomUUID();
+    // request id は、ここで返す応答 (OPTIONS と Origin の 403) の分だけここで作る。ルートに進む要求は
+    // toRouteContext (hono_context.ts) が作る (1 要求に 1 つ。移行前と同じ回数)。
     const { cors } = makeResponders(request, env);
 
     if (request.method === "OPTIONS") {
-      return new Response(null, { headers: { ...CORS_BASE_HEADERS, ...cors, "X-Request-Id": requestId } });
+      return new Response(null, { headers: { ...CORS_BASE_HEADERS, ...cors, "X-Request-Id": crypto.randomUUID() } });
     }
 
     if (!checkOrigin(request, env)) {
+      const requestId = crypto.randomUUID();
       return new Response(JSON.stringify({ error: "Forbidden: origin not allowed" }), {
         status: 403,
         headers: {
