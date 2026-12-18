@@ -7,6 +7,7 @@ import XCTest
 ///
 ///     xcodebuild test -scheme ImasLiveDB -only-testing:ImasLiveDBUITests/ShowPageUITests \
 ///       -destination 'id=<端末>' TEST_RUNNER_SHOW_PAGE_TARGET=event:<ライブ id>
+@MainActor
 final class ShowPageUITests: XCTestCase {
     /// 既定で開くライブ (2 日ある・セトリが入っている・ツアーの 1 公演)。
     private static let defaultTarget = "event:ev_学園アイドルマスター_live_tour_-標-_kアリーナ横浜公演_final"
