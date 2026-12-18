@@ -380,12 +380,16 @@ async function deletePrediction(ctx: RouteContext, { showId, songId, user }: { s
   }
 
   // votes DELETE + 集計の原子デクリメント (MAX で負値防止) を batch で実行 (出演者予想と同じ形)。
+  // 集計は票が実際に消えたとき (直前の DELETE の changes() > 0) だけ減らす。同じ票の取り消しが
+  // 同時に 2 回来ると、どちらも上の SELECT で票を見つけてここへ来るが、票を消せるのは片方だけ。
+  // 条件が無いと両方が減らし、ほかの人の票が数から消える (quint/setlist_predictions.qnt の反例)。
+  // 減らさなかった側は RETURNING が空なので 0 を返す (下の掃除は vote_count <= 0 で確かめ直すので消さない)。
   const deleteVote = env.DB.prepare(
     "DELETE FROM setlist_prediction_votes WHERE show_id = ? AND song_id = ? AND user_id = ?"
   ).bind(showId, songId, user.uid);
   const decrementCount = env.DB.prepare(
     `UPDATE setlist_predictions SET vote_count = MAX(0, vote_count - 1)
-     WHERE show_id = ? AND song_id = ?
+     WHERE show_id = ? AND song_id = ? AND changes() > 0
      RETURNING vote_count`
   ).bind(showId, songId);
   const [, countResult] = await env.DB.batch<{ vote_count: number }>([
@@ -532,12 +536,13 @@ async function deletePerformer(ctx: RouteContext, { showId, songId, idolId, user
   }
 
   // votes DELETE + 集計の原子デクリメント (MAX で負値防止) を batch で実行。
+  // 予想セトリと同じく、票が実際に消えたとき (changes() > 0) だけ減らす (同じ票の同時の取り消しで二重に減らさない)。
   const deleteVote = env.DB.prepare(
     "DELETE FROM setlist_performer_prediction_votes WHERE show_id = ? AND song_id = ? AND idol_id = ? AND user_id = ?"
   ).bind(showId, songId, idolId, user.uid);
   const decrementCount = env.DB.prepare(
     `UPDATE setlist_performer_predictions SET vote_count = MAX(0, vote_count - 1)
-     WHERE show_id = ? AND song_id = ? AND idol_id = ?
+     WHERE show_id = ? AND song_id = ? AND idol_id = ? AND changes() > 0
      RETURNING vote_count`
   ).bind(showId, songId, idolId);
   const [, countResult] = await env.DB.batch<{ vote_count: number }>([

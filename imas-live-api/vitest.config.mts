@@ -1,6 +1,6 @@
 import path from "node:path";
 import { cloudflareTest, readD1Migrations } from "@cloudflare/vitest-plugin";
-import { defineConfig } from "vitest/config";
+import { configDefaults, defineConfig } from "vitest/config";
 import { d1Snapshot } from "./test/support/d1_snapshot.mts";
 
 // テストは Workers ランタイム上で走らせる。Request/Response/crypto 等が本番と同じ実装に
@@ -39,6 +39,8 @@ export default defineConfig(async () => {
     test: {
       // parity では、全ルートに正常でない要求を送るテスト (test/parity/*.parity.ts) も足す。
       include: parity ? ["test/**/*.test.ts", "test/parity/**/*.parity.ts"] : ["test/**/*.test.ts"],
+      // parity は呼び出しを 1 本ずつ流すので、2 本の要求をそろえて待つ反例のテストは流せない。
+      exclude: [...configDefaults.exclude, ...(parity ? ["test/quint_counterexamples.test.ts"] : [])],
       // IP の分の枠を数えるテストは 1 件で 120 回以上呼ぶので、1 本で走らせても 3〜7 秒かかり、
       // 全体を並べて走らせるとさらに延びる。旧 @cloudflare/vitest-pool-workers は既定の 5 秒で
       // 止めていなかったが、@cloudflare/vitest-plugin (vitest 4) は止めるので、余裕を持たせる。
