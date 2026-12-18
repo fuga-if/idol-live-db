@@ -1,6 +1,6 @@
 // ブログの公開を #ブログ に流す (discord_digest.ts の postNoteDigest)。Discord への通信は fetchMock で返す。
 
-import { fetchMock } from "cloudflare:test";
+import { fetchMock } from "./support/fetch_mock";
 import { afterEach, describe, expect, it } from "vitest";
 import { makeEnv } from "./support/worker";
 import { exec, insertUser, row } from "./support/d1";

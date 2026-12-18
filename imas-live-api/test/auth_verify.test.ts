@@ -1,7 +1,7 @@
 // auth.ts の検証関数を直接呼ぶ拒否の分岐。HTTP の経路は test/auth.test.ts にある。
 // ここは 1 条件ずつ崩したトークンを作り、どれも null になることを表で確かめる。
 
-import { fetchMock } from "cloudflare:test";
+import { fetchMock } from "./support/fetch_mock";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   isRevokedSession,
