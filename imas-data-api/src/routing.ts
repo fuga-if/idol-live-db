@@ -54,6 +54,53 @@ export interface Route {
   handler: RouteHandler;
 }
 
+/**
+ * ハンドラの前段の確認 (パスの値のデコード・クエリの確かめ)。通すならハンドラに渡す値、
+ * 止めるならそのまま返す応答 (400)。どれも routes/steps.ts にある。
+ */
+export type Step<T extends object> = ((ctx: RouteContext, params: RawParams) => Promise<T | Response> | T | Response) & {
+  /** spec に書くこと (パスの値)。test/support/openapi.ts が読む。 */
+  doc?: StepDoc;
+};
+
+export type StepDoc = { pathParam: string };
+
+/** 前段の列が渡す値をまとめた型 (前から順に足す)。 */
+export type StepVars<S extends readonly unknown[]> = S extends readonly [infer F, ...infer R]
+  ? StepOut<F> & StepVars<R>
+  : unknown;
+type StepOut<F> = F extends (...args: never[]) => infer R ? Exclude<Awaited<R>, Response> : never;
+
+/**
+ * 前段の確認を、書いた順に走らせてからハンドラを呼ぶ。どれかが応答を返したらそこで止める。
+ * 前段は D1 を読まない (400 はキャッシュと D1 より前に返す)。
+ *
+ *   handler: guarded(pathId("id"))((ctx, { id }) => ...)
+ *
+ * 2 段に分けてあるのは、前段の列とハンドラを 1 回の呼び出しで渡すと、TypeScript が
+ * ハンドラに渡す値の型を推論できないため (imas-live-api と同じ)。
+ */
+export function guarded<const S extends readonly Step<object>[]>(...steps: S) {
+  return (
+    handler: (ctx: RouteContext, vars: StepVars<S>, params: RawParams) => Promise<Response> | Response
+  ): GuardedHandler =>
+    Object.assign(
+      async (ctx: RouteContext, params: RawParams) => {
+        const vars: Record<string, unknown> = {};
+        for (const step of steps) {
+          const out = await step(ctx, params);
+          if (out instanceof Response) return out;
+          Object.assign(vars, out);
+        }
+        return handler(ctx, vars as StepVars<S>, params);
+      },
+      { steps }
+    );
+}
+
+/** guarded が返すハンドラ。前段の列を spec のために持っている。 */
+export type GuardedHandler = RouteHandler & { steps: readonly Step<object>[] };
+
 /** パスのパターンと実際のパスをセグメントごとに突き合わせて、生のパラメータを取り出す。 */
 export function rawParams(pattern: string, path: string): RawParams {
   const names = pattern.split("/");
