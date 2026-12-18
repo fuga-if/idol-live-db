@@ -2977,6 +2977,7 @@ INSERT INTO "idol_voice_actors" VALUES('gakuen_藍井撫子__若井友希','gaku
 INSERT INTO "idol_voice_actors" VALUES('gakuen_白草四音__田中美海','gakuen_白草四音','田中美海','2024-12-12',NULL);
 INSERT INTO "idol_voice_actors" VALUES('gakuen_白草月花__芹澤優','gakuen_白草月花','芹澤優','2024-12-12',NULL);
 INSERT INTO "idol_voice_actors" VALUES('sidem_姫野かのん__伊能幸輝','sidem_姫野かのん','伊能幸輝','2026-08-28',NULL);
+INSERT INTO "idol_voice_actors" VALUES('gakuen_氷渡香名江__安倍彩野夏','gakuen_氷渡香名江','安倍彩野夏','2026-11-16',NULL);
 CREATE TABLE idols (id TEXT PRIMARY KEY NOT NULL, brand_id TEXT NOT NULL, name TEXT NOT NULL, name_kana TEXT, name_romaji TEXT, color TEXT, sort_order INTEGER NOT NULL, birthday TEXT, blood_type TEXT, height REAL, weight REAL, birth_place TEXT, age INTEGER, bust REAL, waist REAL, hip REAL, constellation TEXT, hobbies TEXT, talents TEXT, description TEXT, gender TEXT, handedness TEXT, family_name TEXT, given_name TEXT, nickname TEXT, debut_date TEXT, attribute TEXT, is_external INTEGER NOT NULL DEFAULT 0, aliases TEXT, sub_attribute TEXT);
 INSERT INTO "idols" VALUES('sidem_華村翔真','sidem','華村翔真','はなむらしょうま',NULL,'#7664A0',6037,'--08-24','AB',174.0,55.0,'新潟',27,NULL,NULL,NULL,'乙女座','メイド喫茶巡り','和太鼓演奏','元歌舞伎の女形で女性のような口調で話す27歳の男性アイドル。彩メンバー。CV: バレッタ裕。','male','left','華村','翔真',NULL,'2014-07-17','mental',0,NULL,NULL);
 INSERT INTO "idols" VALUES('sidem_冬美旬','sidem','冬美旬','ふゆみじゅん',NULL,'#1845B9',6040,'--01-02','B',158.0,49.0,'山梨',16,NULL,NULL,NULL,'山羊座','読書','ピアノ','ピアノの才能を認められたが左手を負傷した男性アイドル。本気になれずにいる、High×Jokerメンバー。CV: 永塚拓馬。','male','right','冬美','旬',NULL,'2014-07-17','intelli',0,NULL,NULL);
