@@ -399,6 +399,7 @@ ImasSection("ライブ歌唱曲", count: "42曲", action: .seeAll { ... }, foote
 - **構成** 中身はコアの `articleBlocks` (imas-article の読み方) をそのまま描く。小見出しは `.cardTitle`、本文は `.body`。
 - **リンク** 色を付けず、墨の文字に薄墨の点線の下線 (色はペンライトの用途に取っておく)。押すと `onLink(種類, id, 文字)` で呼び出し側に返す (行き先の解決は画面側の `ArticleLinkRouting`)。
 - **書く画面** 見たまま編集は WebView (`Resources/ArticleEditor/article_editor.html`。iOS と Android で同じ 1 ファイル) で、段落の種類とリンクはシートの下の道具 (`.imas(.plain/.primary, size: .small)`) で替える。
+- **ブログの書く画面** 紙面は `NotePaper`、道具は `ImasNoteTools.swift`。キーボードの上の帯は記号のボタン (`NoteToolButton`) と「Aa」(`NoteFormatToggle`)。「Aa」でキーボードを下げ、同じ高さの書式のパネル (`NoteFormatPanel`) を出す (段落の種類・太字・寄せ・区切り線・上へ/下へ)。いま使っている書式のキーは**墨の地に紙の字**で、淡い色の地にしない。差し込みを押して選んでいる間は、帯が差し込みの道具 (上へ・下へ・下に書く) に替わり、セトリなら頭に「M3 〜 M5」のメニュー (`NoteSetlistRangeBar`) が出る。
 
 ### 6.13 `ImasProducerCard` P名刺 / `ImasMeishiFront` / `ImasMeishiBack` / `ImasProducerCardDetails` / `ImasCardFace` / `ImasQRCode` / `ImasCameraFrame` / `ImasCardPortrait` / `ImasCardDesignPicker`
 - **用途** P名刺 (会場での名刺交換)。自分の名刺・受け取った名刺・受け取りの確認で同じ部品と同じ組み (名刺 → 名刺の下の詳細)。
