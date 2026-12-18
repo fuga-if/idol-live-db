@@ -295,13 +295,27 @@ mod tests {
     use super::*;
     use crate::test_support::bundle_snapshot;
     use rusqlite::Connection;
+    use std::sync::{Mutex, MutexGuard, OnceLock};
 
-    fn load() -> (Connection, String) {
-        let snap = bundle_snapshot();
-        let sql = render_sql(snap, "2026-10-01", Some("testhash")).unwrap();
-        let conn = Connection::open_in_memory().unwrap();
-        conn.execute_batch(&sql).expect("出力した SQL がそのまま流せる");
-        (conn, sql)
+    /// 実データから作った SQL。全文書を組むので debug ビルドでは数十秒かかる。
+    /// テストごとに作り直さず、1 回作ったものを共有する。
+    fn rendered() -> &'static str {
+        static SQL: OnceLock<String> = OnceLock::new();
+        SQL.get_or_init(|| render_sql(bundle_snapshot(), "2026-10-01", Some("testhash")).unwrap())
+    }
+
+    /// [`rendered`] を流した DB。流すのにも十数秒かかるので、これも 1 つを共有する
+    /// (テストは読むだけ。`Connection` は `Sync` でないので `Mutex` に入れる)。
+    fn load() -> (MutexGuard<'static, Connection>, &'static str) {
+        static DB: OnceLock<Mutex<Connection>> = OnceLock::new();
+        let sql = rendered();
+        let db = DB.get_or_init(|| {
+            let conn = Connection::open_in_memory().unwrap();
+            conn.execute_batch(sql).expect("出力した SQL がそのまま流せる");
+            Mutex::new(conn)
+        });
+        // 他のテストが握ったまま落ちても、DB は読むだけなので中身は壊れていない。
+        (db.lock().unwrap_or_else(|e| e.into_inner()), sql)
     }
 
     #[test]
@@ -371,10 +385,9 @@ mod tests {
 
     #[test]
     fn 出力が同じ入力で毎回同じ() {
-        let snap = bundle_snapshot();
-        let a = render_sql(snap, "2026-10-01", None).unwrap();
-        let b = render_sql(snap, "2026-10-01", None).unwrap();
-        assert!(a == b, "同期の SQL が再現しない");
+        // 1 回目は共有の出力 (他のテストと同じ入力) を使い、もう 1 回だけ作って比べる。
+        let again = render_sql(bundle_snapshot(), "2026-10-01", Some("testhash")).unwrap();
+        assert!(rendered() == again, "同期の SQL が再現しない");
     }
 
     /// T12 相当: D1 に置く列にも文書にも、歌詞と試聴の在り処が無い。
@@ -404,14 +417,15 @@ mod tests {
                 assert!(!c.contains("lyric") && !c.contains("preview"), "{t}.{c}");
             }
         }
-        for v in snap
-            .songs
-            .iter()
-            .flat_map(|s| [s.lyrics_url.as_deref(), s.preview_url.as_deref()])
-            .flatten()
-            .filter(|v| !v.is_empty())
-        {
-            assert!(!sql.contains(v), "歌詞/試聴の URL が SQL に出ている: {v}");
+        let banned = crate::test_support::Needles::new(
+            snap.songs
+                .iter()
+                .flat_map(|s| [s.lyrics_url.as_deref(), s.preview_url.as_deref()])
+                .flatten()
+                .filter(|v| !v.is_empty()),
+        );
+        if let Some(v) = banned.find_in(sql) {
+            panic!("歌詞/試聴の URL が SQL に出ている: {v}");
         }
     }
 
