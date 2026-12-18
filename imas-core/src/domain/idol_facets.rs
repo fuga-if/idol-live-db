@@ -1481,15 +1481,14 @@ mod tests {
             .flatten()
             .filter(|v| !v.is_empty())
             .collect();
+        let banned = crate::test_support::Needles::new(banned);
         for idol in &snap.idols {
             let doc = facts(snap, &idol.id, &[]);
             let text = doc.to_string();
             for key in ["lyrics_url", "preview_url", "weight", "three_size", "bust", "waist"] {
                 assert!(!text.contains(&format!("\"{key}\"")), "{key}");
             }
-            for v in &banned {
-                assert!(!text.contains(v));
-            }
+            assert_eq!(banned.find_in(&text), None);
             assert!(text.len() < 80_000, "{} の束が大きすぎる: {}", idol.id, text.len());
             for (ckey, cat) in doc["categories"].as_object().unwrap() {
                 for (fkey, e) in cat.as_object().unwrap() {

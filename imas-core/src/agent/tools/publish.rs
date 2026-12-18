@@ -250,13 +250,14 @@ mod tests {
             all.push(unit_document(snap, &u.id).unwrap());
         }
         all.push(brands_document(snap));
+        let 禁止値 = crate::test_support::Needles::new(禁止値);
         for doc in all {
             let text = doc.to_string();
             for key in ["lyrics_url", "preview_url", "\"tags\""] {
                 assert!(!text.contains(key), "{key} が文書に出ている");
             }
-            for v in &禁止値 {
-                assert!(!text.contains(v), "歌詞/試聴の URL が文書に出ている");
+            if let Some(v) = 禁止値.find_in(&text) {
+                panic!("歌詞/試聴の URL が文書に出ている: {v}");
             }
         }
     }
