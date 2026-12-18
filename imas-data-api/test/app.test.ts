@@ -308,3 +308,26 @@ describe("入口の挙動 (Hono 移行の前に固定)", () => {
     expect(((await r.json()) as J).error.code).toBe("rate_limited");
   });
 });
+
+describe("ハンドラの外の失敗", () => {
+  it("キャッシュが例外を投げたら 500 で、エラー文を応答に出さない", async () => {
+    const db = emptyDb();
+    db.exec(`INSERT INTO meta VALUES ('version','v');`);
+    const e: Env = { DB: d1(db).db, RATE_LIMITER: { limit: async () => ({ success: true }) } };
+    const cache = { match: async () => { throw new Error("secret detail"); } } as unknown as Cache;
+    const errors: unknown[] = [];
+    const orig = console.error;
+    console.error = (...a: unknown[]) => void errors.push(a);
+    try {
+      const r = await handle(new Request("https://x.test/v1/meta"), e, ctx, { fold, cache });
+      expect(r.status).toBe(500);
+      expect(r.headers.get("Cache-Control")).toBe("no-store");
+      const text = await r.text();
+      expect(JSON.parse(text).error.code).toBe("internal_error");
+      expect(text).not.toContain("secret");
+    } finally {
+      console.error = orig;
+    }
+    expect(errors).toHaveLength(1);
+  });
+});

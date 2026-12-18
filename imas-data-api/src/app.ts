@@ -1,6 +1,8 @@
 // 公開データ API のルーティングと応答。判断 (何を返すか) は持たない:
 // 詳細は imas-core が組んだ文書 (D1 の docs.body) をそのまま返し、
 // 一覧は索引行を名前と鍵だけの形にして返す。
+import { Hono } from "hono";
+import type { HonoOptions } from "hono/hono-base";
 import {
   DEFAULT_LIMIT,
   MAX_LIMIT,
@@ -10,6 +12,7 @@ import {
   buildList,
   type ListKind,
 } from "./queries";
+import { CORS, MISS_CACHE, OK_CACHE, fail, json } from "./responders";
 
 export interface Env {
   DB: D1Database;
@@ -24,15 +27,6 @@ export interface Deps {
   now?: () => number;
 }
 
-const CORS: Record<string, string> = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, HEAD, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type",
-  "Access-Control-Max-Age": "86400",
-  "X-Content-Type-Options": "nosniff",
-};
-const OK_CACHE = "public, max-age=3600";
-const MISS_CACHE = "public, max-age=60";
 const VERSION_TTL_MS = 60_000;
 
 /** meta のキーの接頭辞。正は imas-core `sync_planning::SYNC_DIGEST_META_PREFIX`。 */
@@ -46,20 +40,42 @@ export function resetMemo(): void {
   versionMemo = undefined;
 }
 
-function json(status: number, body: unknown, cacheControl?: string): Response {
-  const headers: Record<string, string> = {
-    ...CORS,
-    "Content-Type": "application/json; charset=utf-8",
-  };
-  if (cacheControl) headers["Cache-Control"] = cacheControl;
-  return new Response(typeof body === "string" ? body : JSON.stringify(body), { status, headers });
+export type AppEnv = { Bindings: Env };
+
+/**
+ * Hono の app の設定。
+ * strict: 末尾のスラッシュを区別する。既定に頼らず明示する (末尾のスラッシュは getPath で落とす)。
+ * getPath: 照合に使うパス。空のセグメントを捨て (`/v1//meta/` → `/v1/meta`。移行前の
+ *   parseRoute と同じ)、percent-encoding はデコードせずに残す。Hono の既定は decodeURI した
+ *   パスで照合するが、id の壊れた符号化は 400 にし、%2F を含む id は 1 つの id として引く。
+ */
+export const HONO_OPTIONS = {
+  strict: true,
+  getPath: (request: Request) => normalizePath(new URL(request.url).pathname),
+} satisfies HonoOptions<AppEnv>;
+
+export function normalizePath(pathname: string): string {
+  return "/" + pathname.split("/").filter((p) => p !== "").join("/");
 }
 
-function fail(status: number, code: string, message: string, cacheControl?: string): Response {
-  return json(status, { error: { code, message } }, cacheControl ?? "no-store");
+/** 本番は index.ts が 1 回だけ作る。テストは Deps を差し替えて作る。 */
+export function createApp(deps: Deps): Hono<AppEnv> {
+  const app = new Hono<AppEnv>(HONO_OPTIONS);
+  app.all("*", (c) => dispatch(c.req.raw, c.env, c.executionCtx, deps));
+  // ハンドラの外で落ちたもの (キャッシュの読み書きなど)。エラー文は応答に出さない。
+  app.onError((e) => {
+    console.error("route_failed", e instanceof Error ? { message: e.message, stack: e.stack } : String(e));
+    return fail(500, "internal_error", "内部のエラーです");
+  });
+  return app;
 }
 
-export async function handle(request: Request, env: Env, ctx: ExecutionContext, deps: Deps): Promise<Response> {
+/** テスト用の入口。本番は index.ts の app.fetch。 */
+export function handle(request: Request, env: Env, ctx: ExecutionContext, deps: Deps): Promise<Response> {
+  return Promise.resolve(createApp(deps).fetch(request, env, ctx));
+}
+
+async function dispatch(request: Request, env: Env, ctx: Pick<ExecutionContext, "waitUntil">, deps: Deps): Promise<Response> {
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
   if (request.method !== "GET" && request.method !== "HEAD") {
     return fail(405, "method_not_allowed", "GET のみ受け付けます");
