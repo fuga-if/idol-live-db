@@ -1943,6 +1943,7 @@ INSERT INTO "events" VALUES('ev_the_idolm@ster_cinderella_girls_next_live_osaka'
 INSERT INTO "events" VALUES('ev_the_idolm@ster_cinderella_girls_next_live_tokyo','cg','THE IDOLM@STER CINDERELLA GIRLS NEXT LIVE TOKYO','',0,0,'live',NULL,NULL,NULL,NULL,NULL,NULL);
 INSERT INTO "events" VALUES('ev_jupiter_×_trigger_f@ntastic_visiblive_fes_jubilant','sidem','Jupiter × TRIGGER F@NTASTIC VISIBLIVE FES "JubilanT"','live',0,0,'live',NULL,NULL,'https://sidem-idolish7-fvfes-jt.bn-ent.net/',NULL,NULL,NULL);
 INSERT INTO "events" VALUES('ev_アイドルマスター_ミリオンライブ_シアターデイズ_10周年記念ライブ','ml','THE IDOLM@STER MILLION LIVE! 10th ANNIVERSARY THANKS TO YOU THEATER DAYS','anniversary',0,0,'live',NULL,NULL,'https://idolmaster-official.jp/live_event/million_theater10th/ticket/',NULL,NULL,NULL);
+INSERT INTO "events" VALUES('ev_anisama_fukuoka_2027','sc','ANISAMA FUKUOKA 2027','live',0,0,'live',NULL,NULL,NULL,NULL,NULL,NULL);
 CREATE TABLE idol_brands (idol_id TEXT NOT NULL, brand_id TEXT NOT NULL, is_primary INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (idol_id, brand_id));
 INSERT INTO "idol_brands" VALUES('cg_大石泉','cg',1);
 INSERT INTO "idol_brands" VALUES('cg_双葉杏','cg',1);
@@ -3378,7 +3379,7 @@ INSERT INTO "idols" VALUES('gakuen_氷渡香名江','gakuen','氷渡香名江','
 INSERT INTO "idols" VALUES('765as_天海春香','765as','天海春香','あまみはるか','Haruka Amami','#E22B30',1001,'--04-03','O',158.0,46.0,'神奈川',17,83.0,56.0,82.0,'牡羊座','カラオケ、長電話','お菓子作り','がんばり屋で一生懸命な女の子。 ちょっぴりドジなお茶目さん！ CV: 中村繪里子。','female','right','天海','春香',NULL,'2005-07-26','princess',0,NULL,'pretty');
 CREATE TABLE meta (key TEXT PRIMARY KEY NOT NULL, value TEXT);
 INSERT INTO "meta" VALUES('schema_version','1');
-INSERT INTO "meta" VALUES('data_version','148');
+INSERT INTO "meta" VALUES('data_version','149');
 INSERT INTO "meta" VALUES('migration_v14_idol_is_external','applied');
 INSERT INTO "meta" VALUES('content_hash','2aa7a46f3715a4a1ef87214b4fffccbd4137a8edc8d49048d0e084df00c7a2ce');
 CREATE TABLE setlist_items (id TEXT PRIMARY KEY NOT NULL, show_id TEXT NOT NULL, song_id TEXT NOT NULL, position INTEGER NOT NULL, section TEXT, notes TEXT, unit_name TEXT, kind TEXT, UNIQUE(show_id, position));
@@ -87398,6 +87399,9 @@ INSERT INTO "show_cast" VALUES('sh_jupiter_×_trigger_f@ntastic_visiblive_fes_ju
 INSERT INTO "show_cast" VALUES('sh_jupiter_×_trigger_f@ntastic_visiblive_fes_jubilant_4','sidem_伊集院北斗','member');
 INSERT INTO "show_cast" VALUES('sh_jupiter_×_trigger_f@ntastic_visiblive_fes_jubilant_4','sidem_天ヶ瀬冬馬','member');
 INSERT INTO "show_cast" VALUES('sh_jupiter_×_trigger_f@ntastic_visiblive_fes_jubilant_4','sidem_御手洗翔太','member');
+INSERT INTO "show_cast" VALUES('sh_anisama_fukuoka_2027_1','sc_和泉愛依','member');
+INSERT INTO "show_cast" VALUES('sh_anisama_fukuoka_2027_1','sc_芹沢あさひ','member');
+INSERT INTO "show_cast" VALUES('sh_anisama_fukuoka_2027_1','sc_黛冬優子','member');
 CREATE TABLE show_cast_performers (
             show_id TEXT NOT NULL,
             idol_id TEXT NOT NULL,
@@ -90204,6 +90208,7 @@ INSERT INTO "shows" VALUES('sh_jupiter_×_trigger_f@ntastic_visiblive_fes_jubila
 INSERT INTO "shows" VALUES('sh_jupiter_×_trigger_f@ntastic_visiblive_fes_jubilant_4','ev_jupiter_×_trigger_f@ntastic_visiblive_fes_jubilant','DAY2 夜公演','2027-05-09','ぴあアリーナMM','神奈川','18:00',4,'cast','venue_ぴあアリーナmm',NULL,NULL,NULL);
 INSERT INTO "shows" VALUES('sh_アイドルマスター_ミリオンライブ_シアターデイズ_10周年記念ライブ_1','ev_アイドルマスター_ミリオンライブ_シアターデイズ_10周年記念ライブ','DAY1','2027-06-26','Kアリーナ横浜',NULL,'17:00',0,'cast','venue_kアリーナ横浜',NULL,NULL,NULL);
 INSERT INTO "shows" VALUES('sh_アイドルマスター_ミリオンライブ_シアターデイズ_10周年記念ライブ_2','ev_アイドルマスター_ミリオンライブ_シアターデイズ_10周年記念ライブ','DAY2','2027-06-27','Kアリーナ横浜',NULL,'17:00',1,'cast','venue_kアリーナ横浜',NULL,NULL,NULL);
+INSERT INTO "shows" VALUES('sh_anisama_fukuoka_2027_1','ev_anisama_fukuoka_2027','DAY2','2027-03-14','みずほPayPayドーム福岡','福岡県福岡市','15:00',1,'cast','venue_みずほpaypayドーム福岡',NULL,NULL,NULL);
 CREATE TABLE song_artists (song_id TEXT NOT NULL, idol_id TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'original', PRIMARY KEY (song_id, idol_id, role));
 INSERT INTO "song_artists" VALUES('765as_shining_star彡','765as_天海春香','original');
 INSERT INTO "song_artists" VALUES('765as_shining_star彡','765as_如月千早','original');
@@ -122390,10 +122395,6 @@ INSERT INTO "ticket_sales" VALUES('ts_921e99edb9ae','ev_283_production_live_perf
 INSERT INTO "ticket_sales" VALUES('ts_fc1ad43b56ab','ev_283_production_live_performance_noctchill',NULL,'lottery','アソビストア一般会員先行【ティーン割】','2026-11-07 12:00','2026-12-01 23:59','2026-12-12 13:00','https://asobiticket2.asobistore.jp/receptions/5aaf52eb-ffd7-490d-b3d5-fd403d3028d8','ティーン割チケット(小学生〜20歳未満)の受付。入金期間 2026年12月12日13:00〜12月16日23:59。お一人様1公演につき2枚まで(複数公演申込可)','https://idolmaster-official.jp/news/01_20299',3);
 INSERT INTO "ticket_sales" VALUES('ts_7cd2867b9dae','ev_the_idolm@ster_shiny_colors_orchestra_concert_-radiant_chord-',NULL,'lottery','アソビストアプレミアム会員先行','2026-09-26 20:00','2026-10-18 23:59','2026-10-31 13:00','https://asobiticket2.asobistore.jp/receptions/8abc291c-dae2-4684-99e2-de68149135de','「アソビストアプレミアム12か月会員」限定。お一人様1公演につき2枚まで(複数公演申込可)。入金期間は2026年10月31日13:00〜11月4日23:59。','https://idolmaster-official.jp/live_event/shinycolors_orchestra_RC/',0);
 INSERT INTO "ticket_sales" VALUES('ts_f9df25894a05','ev_the_idolm@ster_shiny_colors_orchestra_concert_-radiant_chord-',NULL,'lottery','ゲーム先行','2026-11-10 15:00','2026-12-01 23:59','2026-12-12 13:00',NULL,'enza版「シャイニーカラーズ」または「Song for Prism」のゲーム内「お知らせ」から申込(どちらか1回のみ)。お一人様1公演につき2枚まで(複数公演申込可)。入金期間は2026年12月12日13:00〜12月16日23:59。','https://idolmaster-official.jp/live_event/shinycolors_orchestra_RC/',1);
-INSERT INTO "ticket_sales" VALUES('ts_700693b26bf0','ev_the_idolm@ster_sidem_×_shiny_colors_sparkle_showdown',NULL,'lottery','アソビストアプレミアム会員先行(SPプロデューサーシート)','2026-09-12 21:00','2026-10-12 23:59','2026-10-24 13:00','https://asobiticket2.asobistore.jp/receptions/8da7197d-17b3-41e7-9ecc-409a23aa7881','「アソビストアプレミアム12か月会員」限定。申込時同行者登録あり。お一人様1公演につき2枚まで（複数公演申込可）。入金期間は2026年10月24日13:00〜10月28日23:59。','https://idolmaster-official.jp/live_event/sidem_shinycolors_ss/ticket/',0);
-INSERT INTO "ticket_sales" VALUES('ts_f02da421d6a8','ev_the_idolm@ster_sidem_×_shiny_colors_sparkle_showdown',NULL,'lottery','アソビストアプレミアム会員先行(プロデューサーシート・全席指定)','2026-09-12 21:00','2026-10-12 23:59','2026-10-24 13:00','https://asobiticket2.asobistore.jp/receptions/fb895834-4d04-46e2-9bae-322c3e4281c8','「アソビストアプレミアム12か月会員」限定。お一人様1公演につき4枚まで（複数公演申込可）。入金期間は2026年10月24日13:00〜10月28日23:59。','https://idolmaster-official.jp/live_event/sidem_shinycolors_ss/ticket/',1);
-INSERT INTO "ticket_sales" VALUES('ts_c0dc3d40962a','ev_the_idolm@ster_sidem_×_shiny_colors_sparkle_showdown',NULL,'lottery','アソビストアプレミアム会員2次先行(SPプロデューサーシート)','2026-11-12 12:00','2026-11-29 23:59','2026-12-12 13:00','https://asobiticket2.asobistore.jp/receptions/26d37697-fe13-4442-a773-9d326b96444b','「アソビストアプレミアム12か月会員」限定。お一人様1公演につき2枚まで（複数公演申込可）。入金期間は2026年12月12日13:00〜12月16日23:59。','https://idolmaster-official.jp/news/01_20255',2);
-INSERT INTO "ticket_sales" VALUES('ts_aa0fe73e853c','ev_the_idolm@ster_sidem_×_shiny_colors_sparkle_showdown',NULL,'lottery','アソビストアプレミアム会員2次先行(プロデューサーシート・全席指定)','2026-11-12 12:00','2026-11-29 23:59','2026-12-12 13:00','https://asobiticket2.asobistore.jp/receptions/d305ea86-1bd7-4e9f-9576-834333a108fd','「アソビストアプレミアム12か月会員」限定。お一人様1公演につき4枚まで（複数公演申込可）。入金期間は2026年12月12日13:00〜12月16日23:59。','https://idolmaster-official.jp/news/01_20255',3);
 INSERT INTO "ticket_sales" VALUES('ts_f9a6e4f5cfac','ev_shiny_the_first_refrac7ions_still_blue',NULL,'lottery','アソビストア一般会員先行','2026-08-27 12:00','2026-09-23 23:59','2026-10-08 13:00','https://asobiticket2.asobistore.jp/receptions/e50a8381-d718-4ecc-a9fa-0a9db0804812','入金期間2026年10月8日13:00〜10月12日23:59。お一人様1公演につき2枚まで(複数公演申込可)。','https://idolmaster-official.jp/live_event/REFRAC7IONS_Still_blue/ticket/',0);
 INSERT INTO "ticket_sales" VALUES('ts_9509f95ed8a6','ev_shiny_the_first_refrac7ions_still_blue',NULL,'lottery','ゲーム先行','2026-07-17 15:00','2026-08-04 23:59','2026-08-21 13:00',NULL,'入金期間2026年8月21日13:00〜8月25日23:59。enza対応ゲーム「アイドルマスター シャイニーカラーズ」または「Song for Prism」内の「お知らせ」から申込(バンダイナムコID登録要)。','https://idolmaster-official.jp/live_event/REFRAC7IONS_Still_blue/ticket/',1);
 INSERT INTO "ticket_sales" VALUES('ts_8aa92d01e9ae','ev_shiny_the_first_refrac7ions_still_blue',NULL,'lottery','7th LIVE TOUR Blu-ray「早期予約者限定」先行','2026-04-26 20:00','2026-06-17 09:59','2026-06-27 13:00','https://asobiticket2.asobistore.jp/receptions/db36f66f-142c-45ef-9c17-45d56b56d931','「THE IDOLM@STER SHINY COLORS 7th LIVE TOUR 螺旋 -Halo around-」Blu-ray【初回生産限定版】アソビストア特装版購入者限定。入金期間6/27 13:00〜7/1 23:59、1公演1枚まで(複数公演申込可)。2026年6月17日時点でプレミアム12ヶ月会員の当選者は前方優先。','https://idolmaster-official.jp/live_event/REFRAC7IONS_Still_blue/ticket/',2);
@@ -122458,6 +122459,11 @@ INSERT INTO "ticket_sales" VALUES('ts_06cfd19c5d26','ev_the_idolm@ster_cinderell
 INSERT INTO "ticket_sales" VALUES('ts_6979d5461c29','ev_the_idolm@ster_sidem_producer_meeting_~ajewelholic_~',NULL,'lottery','アソビストアプレミアム会員先行','2026-09-12 21:00','2026-10-04 23:59','2026-10-17 13:00','https://asobiticket2.asobistore.jp/receptions/24aba7f8-77de-43d3-8af4-2f2fdf5d082a','「アソビストアプレミアム12か月会員」限定。お一人様1公演につき4枚まで（複数公演申込可）。入金期間は2026年10月17日13:00〜10月21日23:59。','https://idolmaster-official.jp/live_event/sidem_pm2027/ticket/',0);
 INSERT INTO "ticket_sales" VALUES('ts_f01bf147e864','ev_the_idolm@ster_sidem_producer_meeting_~ajewelholic_~',NULL,'lottery','アソビストアプレミアム会員2次先行','2026-11-05 12:00','2026-11-26 23:59','2026-12-10 13:00','https://asobiticket2.asobistore.jp/receptions/80a8a372-e672-4f71-87c1-c80e48135632','「アソビストアプレミアム12か月会員」限定。お一人様1公演につき4枚まで（複数公演申込可）。入金期間は2026年12月10日13:00〜12月14日23:59。','https://idolmaster-official.jp/live_event/sidem_pm2027/ticket/',2);
 INSERT INTO "ticket_sales" VALUES('ts_7b62099d6ebb','ev_the_idolm@ster_sidem_producer_meeting_~ajewelholic_~',NULL,'lottery','アソビストア一般会員先行','2026-12-17 12:00','2027-01-24 23:59',NULL,'https://asobiticket2.asobistore.jp/receptions/05f8d90d-c3d8-482b-8b65-bda5df81bb18','1公演4枚まで(複数公演申込可)。','https://idolmaster-official.jp/news/01_20624',3);
+INSERT INTO "ticket_sales" VALUES('ts_700693b26bf0','ev_the_idolm@ster_sidem_×_shiny_colors_sparkle_showdown',NULL,'lottery','アソビストアプレミアム会員先行(SPプロデューサーシート)','2026-09-12 21:00','2026-10-12 23:59','2026-10-24 13:00','https://asobiticket2.asobistore.jp/receptions/8da7197d-17b3-41e7-9ecc-409a23aa7881','「アソビストアプレミアム12か月会員」限定。申込時同行者登録あり。お一人様1公演につき2枚まで（複数公演申込可）。入金期間は2026年10月24日13:00〜10月28日23:59。','https://idolmaster-official.jp/live_event/sidem_shinycolors_ss/ticket/',0);
+INSERT INTO "ticket_sales" VALUES('ts_f02da421d6a8','ev_the_idolm@ster_sidem_×_shiny_colors_sparkle_showdown',NULL,'lottery','アソビストアプレミアム会員先行(プロデューサーシート・全席指定)','2026-09-12 21:00','2026-10-12 23:59','2026-10-24 13:00','https://asobiticket2.asobistore.jp/receptions/fb895834-4d04-46e2-9bae-322c3e4281c8','「アソビストアプレミアム12か月会員」限定。お一人様1公演につき4枚まで（複数公演申込可）。入金期間は2026年10月24日13:00〜10月28日23:59。','https://idolmaster-official.jp/live_event/sidem_shinycolors_ss/ticket/',1);
+INSERT INTO "ticket_sales" VALUES('ts_c0dc3d40962a','ev_the_idolm@ster_sidem_×_shiny_colors_sparkle_showdown',NULL,'lottery','アソビストアプレミアム会員2次先行(SPプロデューサーシート)','2026-11-12 12:00','2026-11-29 23:59','2026-12-12 13:00','https://asobiticket2.asobistore.jp/receptions/26d37697-fe13-4442-a773-9d326b96444b','「アソビストアプレミアム12か月会員」限定。お一人様1公演につき2枚まで（複数公演申込可）。入金期間は2026年12月12日13:00〜12月16日23:59。','https://idolmaster-official.jp/news/01_20255',2);
+INSERT INTO "ticket_sales" VALUES('ts_aa0fe73e853c','ev_the_idolm@ster_sidem_×_shiny_colors_sparkle_showdown',NULL,'lottery','アソビストアプレミアム会員2次先行(プロデューサーシート・全席指定)','2026-11-12 12:00','2026-11-29 23:59','2026-12-12 13:00','https://asobiticket2.asobistore.jp/receptions/d305ea86-1bd7-4e9f-9576-834333a108fd','「アソビストアプレミアム12か月会員」限定。お一人様1公演につき4枚まで（複数公演申込可）。入金期間は2026年12月12日13:00〜12月16日23:59。','https://idolmaster-official.jp/news/01_20255',3);
+INSERT INTO "ticket_sales" VALUES('ts_be80aa00868b','ev_the_idolm@ster_sidem_×_shiny_colors_sparkle_showdown',NULL,'lottery','アソビストア一般会員先行(全席指定)','2026-12-18 12:00','2027-01-24 23:59','2027-02-06 13:00','https://asobiticket2.asobistore.jp/receptions/cf809c65-fea7-404f-a9c6-d7fad2bc9f66','お一人様1公演につき4枚まで（複数公演申込可）。SPプロデューサーシート・プロデューサーシートの受付はなし。入金期間は2027年2月6日13:00〜2月10日23:59。','https://idolmaster-official.jp/news/01_20582',4);
 CREATE TABLE unit_members (unit_id TEXT NOT NULL, idol_id TEXT NOT NULL, color TEXT, PRIMARY KEY (unit_id, idol_id));
 INSERT INTO "unit_members" VALUES('オリジナル_カラーズ_feat_和','cg_成宮由愛',NULL);
 INSERT INTO "unit_members" VALUES('オリジナル_カラーズ_feat_和','cg_的場梨沙',NULL);
@@ -129738,6 +129744,7 @@ INSERT INTO "venue_names" VALUES('venue_edmontonconventioncentre__Edmonton Conve
 INSERT INTO "venue_names" VALUES('venue_gabinarthall__Gabin Art Hall','venue_gabinarthall','Gabin Art Hall',NULL,NULL);
 INSERT INTO "venue_names" VALUES('venue_iceindonesiaconventionexhibitionbsd__ICE (Indonesia Convention Exhibition) BSD','venue_iceindonesiaconventionexhibitionbsd','ICE (Indonesia Convention Exhibition) BSD',NULL,NULL);
 INSERT INTO "venue_names" VALUES('venue_愛知県芸術劇場__愛知県芸術劇場','venue_愛知県芸術劇場','愛知県芸術劇場',NULL,NULL);
+INSERT INTO "venue_names" VALUES('venue_みずほpaypayドーム福岡__みずほPayPayドーム福岡','venue_みずほpaypayドーム福岡','みずほPayPayドーム福岡',NULL,NULL);
 CREATE TABLE venues (
             id TEXT PRIMARY KEY NOT NULL, name TEXT NOT NULL, name_kana TEXT,
             prefecture TEXT, city TEXT, aliases TEXT, capacity INTEGER,
@@ -129982,6 +129989,7 @@ INSERT INTO "venues" VALUES('venue_edmontonconventioncentre','Edmonton Conventio
 INSERT INTO "venues" VALUES('venue_gabinarthall','Gabin Art Hall','がびんあーとほーる',NULL,NULL,NULL,NULL,237);
 INSERT INTO "venues" VALUES('venue_iceindonesiaconventionexhibitionbsd','ICE (Indonesia Convention Exhibition) BSD','あいすいんどねしあこんべんしょんえきしびしょんびーえすでぃー',NULL,NULL,'ICE BSD',NULL,236);
 INSERT INTO "venues" VALUES('venue_愛知県芸術劇場','愛知県芸術劇場','あいちけんげいじゅつげきじょう','愛知',NULL,'愛知芸術劇場',NULL,235);
+INSERT INTO "venues" VALUES('venue_みずほpaypayドーム福岡','みずほPayPayドーム福岡','みずほぺいぺいどーむふくおか','福岡',NULL,'福岡PayPayドーム,PayPayドーム,福岡ヤフオク!ドーム,福岡ドーム',NULL,239);
 CREATE INDEX idx_show_tickets_show ON show_tickets(show_id);
 CREATE INDEX idx_songs_brand ON songs(brand_id);
 CREATE INDEX idx_shows_event ON shows(event_id);
