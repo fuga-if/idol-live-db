@@ -10,7 +10,14 @@ const DATETIME = /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}
 const TIME_KEY = /(_at|At|_time|Time|_ts|epoch|expires|exp|iat|nbf|timestamp)$/;
 const JWT = /^(Bearer )?(ey[\w-]+\.ey[\w-]+)\.[\w-]+$/;
 
+/** HTTP の日時 (Date ヘッダなど。例: "Fri, 18 Dec 2026 23:53:48 GMT")。 */
+const HTTP_DATE = /^[A-Z][a-z]{2}, \d{2} [A-Z][a-z]{2} \d{4} \d{2}:\d{2}:\d{2} GMT$/;
+
 function parseDatetime(s: string): number | null {
+  if (HTTP_DATE.test(s)) {
+    const t = Date.parse(s);
+    return Number.isNaN(t) ? null : t;
+  }
   if (!DATETIME.test(s)) return null;
   const iso = s.replace(" ", "T");
   const t = Date.parse(/Z|[+-]\d{2}:?\d{2}$/.test(iso) ? iso : `${iso}Z`);
