@@ -1,13 +1,15 @@
 import path from "node:path";
 import { cloudflareTest, readD1Migrations } from "@cloudflare/vitest-plugin";
 import { defineConfig } from "vitest/config";
+import { d1Snapshot } from "./test/support/d1_snapshot.mts";
 
 // テストは Workers ランタイム上で走らせる。Request/Response/crypto 等が本番と同じ実装に
 // なるので、Node の polyfill と本番で挙動が割れる事故 (署名検証・ヘッダ大小文字等) を防げる。
 //
 // D1 は miniflare のローカル DB (本番には触らない)。各テストの前に
-// test/support/apply_migrations.ts が中身を消して migrations/ を番号順に当てる
+// test/support/apply_migrations.ts が中身を消し、migrations を当てた直後の状態に作り直す
 // (vitest-plugin はテスト内の書き込みを巻き戻さないので、テストごとに空から始める)。
+// 作り直す文の列は、ここで 1 回だけ Node の SQLite に migrations を当てて作る (d1_snapshot.mts)。
 export default defineConfig(async () => {
   const migrations = (await readD1Migrations(path.join(import.meta.dirname, "migrations"))).map((m) => ({
     ...m,
@@ -24,7 +26,7 @@ export default defineConfig(async () => {
           // nodejs_compat は vitest-plugin の要件。本番 Worker には不要なので
           // wrangler.jsonc は触らず、テスト実行時だけ足す。
           compatibilityFlags: ["nodejs_compat"],
-          bindings: { TEST_MIGRATIONS: migrations, P_DESK_INGEST: "off" },
+          bindings: { TEST_MIGRATIONS: migrations, TEST_D1_SNAPSHOT: d1Snapshot(migrations), P_DESK_INGEST: "off" },
         },
       }),
     ],
@@ -34,6 +36,11 @@ export default defineConfig(async () => {
       // 全体を並べて走らせるとさらに延びる。旧 @cloudflare/vitest-pool-workers は既定の 5 秒で
       // 止めていなかったが、@cloudflare/vitest-plugin (vitest 4) は止めるので、余裕を持たせる。
       testTimeout: 20_000,
+      // vitest-plugin は既定でテストファイルごとに workerd のランタイムを起こし直し、1 ファイル 3 秒前後かかる
+      // (80 ファイルで全体の半分以上)。ランタイムを同じ worker の次のファイルに使い回す。
+      // ストレージは worker (ランタイム) ごとに別なので、並べて走るファイルどうしは混ざらない。
+      // 同じ worker で前に走ったファイルの D1 は、各テストの前に作り直すので残らない (apply_migrations.ts)。
+      isolate: false,
       // workerd 上では V8 のカバレッジ API が使えないので istanbul (ソース計装) 一択。
       // enabled: true にして `npm test` が常にレポートを吐くようにしてある。別スクリプトに
       // 分けると CI でも手元でも「測り忘れた回」ができて、数値が飛び飛びになる。
@@ -49,7 +56,7 @@ export default defineConfig(async () => {
         // 数値を見たいので、worker-guard.yml の if: always() と対にして常に書かせる。
         reportOnFailure: true,
       },
-      setupFiles: ["./test/support/apply_migrations.ts", "./test/support/no_network.ts"],
+      setupFiles: ["./test/support/fresh_modules.ts", "./test/support/apply_migrations.ts", "./test/support/no_network.ts"],
     },
   };
 });
