@@ -21,11 +21,13 @@
                   editor.theme({...}) / editor.focusTitle() / editor.focusBody() / editor.blur()
                   editor.setReadOnly(bool)  (公開前のプレビュー: 書けなくして、外す・空の案内を隠す)
                   editor.placeImage(file?) → id / editor.fillImage(id, block) / editor.cancelImage(id)  (画像を上げている間の仮の枠)
+                  editor.setPanel(bool)  (書式のパネル: キーボードを下げ、カーソルの場所を薄く見せたまま書式を替える)
+                  editor.moveBlock(-1|1) / editor.writeBelow() / editor.replaceEmbed(block)  (段・差し込みを上下に・選んだ差し込み)
   ここ → アプリ:  {type:'ready'} / {type:'change', json} / {type:'title', text}
-                  {type:'state', block, align, inLink, bold, focused} / {type:'link', text} / {type:'meta'}
+                  {type:'state', block, align, inLink, bold, focused, panel, embed, canMoveUp, canMoveDown} / {type:'link', text} / {type:'meta'}
                   {type:'image', id, file | data}  (画像が貼られた・落とされた。枠は置いてあるので上げて fillImage / cancelImage)
 
-  見出し・段落の寄せは data-align。曲の差し込みとセトリの 1 曲だけの差し込みは曲のカード (.embed.song) で見せ、
+  見出し・段落の寄せは data-align。曲の差し込みとセトリの 1 曲だけの差し込みは曲のカード (.embed.song)、何曲かのセトリは曲の行を並べたカード (.embed.song.range) で見せ、
   間に文字の無い同じ公演のセトリのカードどうしは 1 つの表のようにつなぐ (間の空の段落は畳み、カードを押すと開く)。
   右クリック (パソコン) で書式のメニュー。アプリは OS の選択メニューから同じ命令を呼ぶ。
 -->
@@ -62,7 +64,14 @@
   #doc { outline: none; min-height: 40vh; word-break: break-word; caret-color: var(--ink); white-space: pre-wrap; word-wrap: break-word; font-variant-ligatures: none; }
   #doc .ProseMirror-hideselection *::selection { background: transparent; }
   #doc .ProseMirror-hideselection { caret-color: transparent; }
-  #doc .embed.ProseMirror-selectednode { outline: 2px solid var(--sep); outline-offset: 2px; }
+  /* 選んだ差し込み (アプリの道具の帯が、動かす・範囲を替えるに替わる)。墨の細い枠で、選んでいると分かるように。 */
+  #doc .embed.ProseMirror-selectednode { box-shadow: inset 0 0 0 2px var(--ink2); }
+  #doc .embed.ProseMirror-selectednode:not(.song) { box-shadow: none; outline: 2px solid var(--ink2); outline-offset: 3px; }
+  body.reading #doc .embed.ProseMirror-selectednode { outline: none; box-shadow: none; }
+  /* 書式のパネルを開いている間のカーソルと選んだ文字 (キーボードを下げると本物が消えるため)。 */
+  #doc .fcaret { display: inline-block; width: 0; height: 1.2em; margin: 0 -1px; vertical-align: -0.2em; border-left: 2px solid var(--ink); animation: fblink 1.1s steps(1) infinite; }
+  #doc .fsel { background: var(--sep); }
+  @keyframes fblink { 50% { opacity: 0; } }
   #doc p { margin: 0 0 1.3em; }
   #doc h2 { font-size: 23px; font-weight: 700; line-height: 1.55; letter-spacing: 0.03em; margin: 2.2em 0 0.7em; }
   #doc h3 { font-size: 19px; font-weight: 600; line-height: 1.7; letter-spacing: 0.04em; margin: 2em 0 0.6em; }
@@ -159,6 +168,11 @@
   }
   #doc .embed.song .size button[aria-checked="true"] { color: var(--ink); font-weight: 700; }
   body.reading #doc .embed .size { display: none; }
+  /* 何曲目から何曲目までのセトリ。曲の行を並べた 1 枚のカード。 */
+  #doc .embed.song.range { display: block; padding: 0 12px; }
+  #doc .embed.song.range .row { display: grid; grid-template-columns: 2.4em 44px minmax(0, 1fr); align-items: center; column-gap: 8px; padding: 10px 0; }
+  #doc .embed.song.range .row:first-child { grid-template-columns: 2.4em 44px minmax(0, 1fr) auto auto; }
+  #doc .embed.song.range .row + .row { border-top: 1px solid var(--sep); }
   #doc .embed.song.jt { margin-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
   #doc .embed.song.jt::before { content: ""; position: absolute; left: 12px; right: 12px; top: 0; border-top: 1px solid var(--sep); }
   #doc .embed.song.jb { margin-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }

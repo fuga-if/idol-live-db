@@ -137,6 +137,9 @@ enum EditorBlock {
         /// 曲の差し込みと、セトリの 1 曲だけの差し込みを、曲のカードで見せる中身 (アプリの中だけ)。
         #[serde(default, skip_serializing_if = "Option::is_none")]
         song: Option<SongCard>,
+        /// 何曲目から何曲目までのセトリを、曲の行を並べて見せる中身 (アプリの中だけ。1 曲だけなら `song`)。
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        songs: Vec<SongCard>,
     },
 }
 
@@ -383,6 +386,7 @@ fn embed_block(e: &Embed, names: &HashMap<(String, String), String>) -> EditorBl
         hint: if e.is_own_image() { NOTE_IMAGE_GUIDELINE.into() } else { String::new() },
         lines: Vec::new(),
         song: None,
+        songs: Vec::new(),
     }
 }
 
@@ -432,11 +436,9 @@ fn editor_block(
         Block::Rule => EditorBlock::Rule,
         Block::Embed(e) => {
             let mut block = embed_block(e, names);
-            if let EditorBlock::Embed { song, .. } = &mut block {
+            if let EditorBlock::Embed { song, songs: rows, .. } = &mut block {
                 match (e.kind.as_str(), e.range) {
-                    ("setlist", Some((f, t))) if f == t => {
-                        *song = songs.iter().find(|s| s.show_id == e.id && s.position == f).map(song_card);
-                    }
+                    ("setlist", Some((f, t))) => fill_setlist_cards(song, rows, songs, &e.id, f, t),
                     ("song", _) => *song = cards.iter().find(|c| c.song_id == e.id).map(single_song_card),
                     _ => {}
                 }
@@ -445,6 +447,20 @@ fn editor_block(
         }
         // 寄せの中に寄せは無い (読み方が作らない)。
         Block::Aligned { .. } => EditorBlock::Rule,
+    }
+}
+
+/// セトリの差し込みの見せる中身。1 曲だけなら曲のカード、何曲かなら曲の行を並べる。
+/// セトリが読めなかった (`songs` に無い) ときは札のまま。
+fn fill_setlist_cards(song: &mut Option<SongCard>, rows: &mut Vec<SongCard>, songs: &[NoteSetlistSong], show_id: &str, from: u32, to: u32) {
+    let mut found: Vec<&NoteSetlistSong> =
+        songs.iter().filter(|s| s.show_id == show_id && (from..=to).contains(&s.position)).collect();
+    found.sort_by_key(|s| s.position);
+    found.dedup_by_key(|s| s.position);
+    if from == to {
+        *song = found.first().map(|s| song_card(s));
+    } else {
+        *rows = found.into_iter().map(song_card).collect();
     }
 }
 
@@ -924,13 +940,48 @@ pub fn note_setlist_song_blocks_json(songs: &[NoteSetlistSong], positions: &[u32
     serde_json::to_string(&blocks).unwrap_or_else(|_| "[]".into())
 }
 
-/// 本文に出てくる、1 曲だけのセトリの差し込みの公演 (曲のカードを見せるためにセトリを読む公演)。
+/// セトリの差し込みの範囲 (何曲目から何曲目。両端を含む)。
+#[derive(uniffi::Record, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct NoteSetlistRange {
+    pub from: u32,
+    pub to: u32,
+}
+
+/// 書く画面で、セトリの差し込みの始め (`end` が false) か終わり (true) を `value` 曲目に替える。
+/// 範囲は 1〜`count` 曲目に収め、始めが終わりを越えたら、もう一方の端も同じ曲に寄せる
+/// (3〜5 曲目の始めを 7 曲目にすると 7〜7 曲目)。
+pub fn note_setlist_range_pick(current: NoteSetlistRange, end: bool, value: u32, count: u32) -> NoteSetlistRange {
+    let count = count.max(1);
+    let v = value.clamp(1, count);
+    let (from, to) = (current.from.clamp(1, count), current.to.clamp(1, count));
+    if end {
+        NoteSetlistRange { from: from.min(v), to: v }
+    } else {
+        NoteSetlistRange { from: v, to: to.max(v) }
+    }
+}
+
+/// 範囲を替えたセトリの差し込みを書く画面に戻す JSON (ブロック 1 つ)。伏せた印は持ち越す。
+/// 1 曲だけなら曲のカード、何曲かなら曲の行を並べて見せる。
+pub fn note_setlist_range_block_json(songs: &[NoteSetlistSong], show_id: &str, range: NoteSetlistRange, hidden: bool, show_name: &str) -> String {
+    let from = range.from.max(1);
+    let to = range.to.max(from);
+    let e = Embed { kind: "setlist".into(), id: show_id.into(), range: Some((from, to)), size: None, hidden };
+    let names = HashMap::from([(("setlist".to_string(), show_id.to_string()), show_name.to_string())]);
+    let mut block = embed_block(&e, &names);
+    if let EditorBlock::Embed { song, songs: rows, .. } = &mut block {
+        fill_setlist_cards(song, rows, songs, show_id, from, to);
+    }
+    serde_json::to_string(&block).unwrap_or_default()
+}
+
+/// 本文に出てくる、セトリの差し込みの公演 (曲のカード・曲の行を見せるためにセトリを読む公演)。
 pub fn note_setlist_song_shows(markdown: &str) -> Vec<String> {
     let doc = imas_article::parse(markdown, Syntax::NOTE);
     let mut out: Vec<String> = Vec::new();
     for b in doc.flat_blocks() {
         if let Block::Embed(e) = b {
-            if e.kind == "setlist" && matches!(e.range, Some((f, t)) if f == t) && !out.contains(&e.id) {
+            if e.kind == "setlist" && e.range.is_some() && !out.contains(&e.id) {
                 out.push(e.id.clone());
             }
         }
@@ -1276,10 +1327,12 @@ mod tests {
         let md = note_markdown_from_editor_json(&doc);
         assert_eq!(md, "::setlist[sh1]{from=12 to=12}\n\n感想\n\n::setlist[sh1]{from=14 to=14}\n");
         assert_eq!(note_setlist_song_shows(&md), vec!["sh1"]);
-        // 読み込むと曲のカードに戻る。範囲のあるセトリは札のまま。
-        let back = note_editor_json(&(md + "\n::setlist[sh1]{from=1 to=3}\n"), &[], &songs, &[]);
+        // 読み込むと曲のカードに戻る。何曲かのセトリは曲の行を並べる (セトリに無い曲順は飛ばす)。
+        let back = note_editor_json(&(md + "\n::setlist[sh1]{from=11 to=14}\n"), &[], &songs, &[]);
         assert!(back.contains(r#""song":{"no":12,"title":"Palette","sub":"人12"}"#), "{back}");
         assert_eq!(back.matches(r#""song""#).count(), 2);
+        assert!(back.contains(r#""songs":[{"no":12,"#), "{back}");
+        assert_eq!(note_setlist_song_shows("::setlist[a]{from=1 to=3}\n\n::setlist[b]\n"), vec!["a"]);
     }
 
     #[test]
@@ -1618,5 +1671,33 @@ mod tests {
         assert!(note_rejection_message(409, r#"{"error":"draft was changed on another device","conflict":true}"#).contains("新しい下書きに残しました"));
         assert!(note_rejection_message(0, "").contains("通信"));
         assert_eq!(note_web_url_for("abc"), "https://idollivedb.fugaapp.site/notes/abc/");
+    }
+
+    #[test]
+    fn setlist_range_pick_keeps_order_and_bounds() {
+        let r = |from, to| NoteSetlistRange { from, to };
+        assert_eq!(note_setlist_range_pick(r(3, 5), false, 4, 20), r(4, 5));
+        assert_eq!(note_setlist_range_pick(r(3, 5), false, 7, 20), r(7, 7));
+        assert_eq!(note_setlist_range_pick(r(3, 5), true, 9, 20), r(3, 9));
+        assert_eq!(note_setlist_range_pick(r(3, 5), true, 2, 20), r(2, 2));
+        assert_eq!(note_setlist_range_pick(r(3, 5), true, 99, 20), r(3, 20));
+        assert_eq!(note_setlist_range_pick(r(3, 5), false, 0, 20), r(1, 5));
+    }
+
+    #[test]
+    fn setlist_range_block_switches_between_card_and_rows() {
+        let songs = vec![song(1, "", "A"), song(2, "", "B"), song(3, "", "C")];
+        let one: serde_json::Value =
+            serde_json::from_str(&note_setlist_range_block_json(&songs, "sh1", NoteSetlistRange { from: 2, to: 2 }, true, "DAY1")).unwrap();
+        assert_eq!(one["song"]["title"], "B");
+        assert_eq!(one["hidden"], true);
+        assert!(one.get("songs").is_none());
+        let many: serde_json::Value =
+            serde_json::from_str(&note_setlist_range_block_json(&songs, "sh1", NoteSetlistRange { from: 1, to: 3 }, false, "DAY1")).unwrap();
+        assert!(many.get("song").is_none());
+        assert_eq!(many["songs"].as_array().unwrap().len(), 3);
+        assert_eq!(many["caption"], "セトリ · DAY1 · 1〜3 曲目");
+        let doc = format!(r#"{{"blocks":[{many}]}}"#);
+        assert_eq!(note_markdown_from_editor_json(&doc), "::setlist[sh1]{from=1 to=3}\n");
     }
 }

@@ -38,4 +38,17 @@ describe("ブログの書く面 (note-editor)", () => {
     expect(jsonFromDoc(docFromJson({ blocks: [{ t: "p", runs: [{ text: "x" }], align: "left" }] })).blocks).toEqual([{ t: "p", runs: [{ text: "x" }] }]);
     expect(jsonFromDoc(docFromJson({ blocks: [] })).blocks).toEqual([{ t: "p", runs: [] }]);
   });
+
+  it("何曲目から何曲目までのセトリは曲の行を持って見せ、書き出しは範囲だけ", () => {
+    const rows = [3, 4, 5].map((n) => ({ no: n, title: `曲${n}`, sub: "人" }));
+    const doc = docFromJson({ blocks: [{ t: "embed", kind: "setlist", id: "sh1", from: 3, to: 5, caption: "セトリ", songs: rows }, { t: "embed", kind: "setlist", id: "sh1", from: 6, to: 6, song: { no: 6, title: "曲6", sub: "" } }] });
+    expect(doc.child(0).attrs.songs).toEqual(rows);
+    // 曲の行のカードも曲のカードと同じく、続けば間に書ける空の段落が入る。
+    expect(jsonFromDoc(doc).blocks).toEqual([
+      { t: "embed", kind: "setlist", id: "sh1", from: 3, to: 5 },
+      { t: "p", runs: [] },
+      { t: "embed", kind: "setlist", id: "sh1", from: 6, to: 6 },
+      { t: "p", runs: [] },
+    ]);
+  });
 });

@@ -627,6 +627,8 @@ declare_and_call_checksums! {
     uniffi_imas_core_checksum_func_note_setlist_song_shows,
     uniffi_imas_core_checksum_func_note_setlist_pick_sections,
     uniffi_imas_core_checksum_func_note_setlist_song_blocks_json,
+    uniffi_imas_core_checksum_func_note_setlist_range_pick,
+    uniffi_imas_core_checksum_func_note_setlist_range_block_json,
     uniffi_imas_core_checksum_func_note_shows_label,
     uniffi_imas_core_checksum_func_note_show_ids_ordered,
     uniffi_imas_core_checksum_func_note_max_title_chars,

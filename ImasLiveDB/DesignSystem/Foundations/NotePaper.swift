@@ -33,6 +33,10 @@ enum NotePaper {
         static let chevron = SwiftUI.Font.system(size: 9, weight: .semibold)
         /// 書く道具の記号 (16pt、選んでいる間は太く)。
         static func tool(on: Bool) -> SwiftUI.Font { .system(size: 16, weight: on ? .semibold : .regular) }
+        /// 書式のパネルのキー (15pt、いま使っている書式は太く)。
+        static func key(on: Bool) -> SwiftUI.Font { .system(size: 15, weight: on ? .semibold : .regular) }
+        /// 帯の「Aa」(17pt)。
+        static let formatToggle = SwiftUI.Font.system(size: 17, weight: .medium)
     }
 
     /// 余白。ノートの紙面の間合い。
@@ -52,14 +56,21 @@ enum NotePaper {
         /// 書く道具の帯の左右・上下。
         static let toolsH: CGFloat = 12
         static let toolsV: CGFloat = 4
-        /// 段落の種類の札 (NoteStylePill) の左右・高さ・右の空き。
-        static let pillH: CGFloat = 12
-        static let pillHeight: CGFloat = 34
-        static let pillTrailing: CGFloat = 4
-        /// 書式の帯 (NoteStyleStrip) の切り替えの間・下・寄せの幅。
-        static let stripGap: CGFloat = 8
-        static let stripBottom: CGFloat = 6
-        static let alignPickerMax: CGFloat = 140
+        /// 帯の記号のボタンの幅・高さ。
+        static let toolWidth: CGFloat = 40
+        static let toolHeight: CGFloat = 40
+        /// 書式のパネル (NoteFormatPanel): 上下・まとまりの間・キーの間の筋・角・記号と字の間。
+        static let panelV: CGFloat = 10
+        static let keyGap: CGFloat = 8
+        static let keySeam: CGFloat = 1
+        static let keyRadius: CGFloat = 8
+        static let keyInline: CGFloat = 6
+        /// キーの高さ (パネルの高さに合わせて伸びる幅)・太字だけのまとまりの幅。
+        static let keyMin: CGFloat = 32
+        static let keyMax: CGFloat = 64
+        static let keyNarrow: CGFloat = 88
+        /// キーボードの高さがまだ分からないときのパネルの高さ。
+        static let panelFallback: CGFloat = 260
         /// 公開した画面: 知らせの下・題の下・URL の下・ボタンの間・左右・上。
         static let doneNote: CGFloat = 18
         static let doneTitle: CGFloat = 10
