@@ -43,7 +43,11 @@ function responder(sc: Scenario = {}): Responder {
         ? sc.header
         : { source: null, updated_at: "2026-09-01 12:00:00", lines_json: LINES, status: "published" };
     }
-    if (sql.includes("FROM api_rate_limits")) return { count: sc.ipCount ?? 0 };
+    // IP の枠を取る文 (rate_limit.ts の reserveIpRateLimit)。分・日とも ipCount のときに取れるか。
+    if (sql.includes("INSERT INTO api_rate_limits")) {
+      const taken = (sc.ipCount ?? 0) < LYRICS_IP_LIMITS.perMinute;
+      return { success: true, meta: { changes: taken ? 1 : 0 }, results: [] };
+    }
     if (sql.includes("FROM users")) return { is_admin: 0 };
     return undefined;
   };

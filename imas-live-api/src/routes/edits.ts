@@ -44,7 +44,7 @@ export const editsRoutes: readonly Route[] = [
 // ----------------------------------------------------------------
 async function getFeed(ctx: RouteContext): Promise<Response | null> {
   const { env } = ctx;
-  // 読み取りのみ。/search と同様 IP rate-limit (dryCheck → commit)。
+  // 読み取りのみ。/search と同様 IP rate-limit (枠を取る → 成功で commit)。
   const feedRl = await requireIpQuota(ctx, "feed");
   if (feedRl instanceof Response) return feedRl;
   const res = await handleGetFeed(ctx);

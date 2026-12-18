@@ -5,8 +5,8 @@
 #   ./quint/check.sh verify   Apalache で、決めた手数までのすべての順を調べる (quint verify)。数十分。
 #                             JDK が要る (無ければ nixpkgs の jdk21_headless を使う)。
 #
-# 期待は ok (破れない) か violation (反例がある)。*Legacy は移行前の実装、*New は今の実装、
-# *Fixed は残りの制約も直した案。New の violation は既知の制約で、直したら ok に書き換える。
+# 期待は ok (破れない) か violation (反例がある)。*Legacy は移行前の実装、*New は今の実装。
+# Legacy の violation は、今の実装で直した破れ。
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -22,29 +22,26 @@ quint_cmd() {
 
 # ファイル  モジュール  不変条件  期待  verify の手数
 checks=(
-  "setlist_predictions.qnt predictionsLegacy      countMatchesVotes violation -"
-  "setlist_predictions.qnt predictionsLegacy      voteLimit         violation -"
-  "setlist_predictions.qnt predictionsLegacy      noZeroRowAtRest   ok        -"
-  "setlist_predictions.qnt predictionsNew         countMatchesVotes ok        -"
-  "setlist_predictions.qnt predictionsNew         voteLimit         violation -"
-  "setlist_predictions.qnt predictionsNew         noZeroRowAtRest   ok        -"
-  "setlist_predictions.qnt predictionsFixed       inv               ok        -"
-  "setlist_predictions.qnt performersLegacy       countMatchesVotes violation -"
-  "setlist_predictions.qnt performersLegacy       voteLimit         violation -"
-  "setlist_predictions.qnt performersLegacy       noZeroRowAtRest   ok        -"
-  "setlist_predictions.qnt performersNew          countMatchesVotes ok        -"
-  "setlist_predictions.qnt performersNew          voteLimit         violation -"
-  "setlist_predictions.qnt performersNew          noZeroRowAtRest   ok        -"
-  "setlist_predictions.qnt performersFixed        inv               ok        -"
-  "setlist_predictions.qnt predictionsSmallLegacy voteLimit         violation 8"
-  "setlist_predictions.qnt predictionsSmallLegacy countMatchesVotes violation 12"
-  "setlist_predictions.qnt predictionsSmallNew    countMatchesVotes ok        12"
-  "setlist_predictions.qnt predictionsSmallNew    noZeroRowAtRest   ok        12"
-  "rate_limit.qnt          rateLimitLegacy        userLimitHolds    ok        10"
-  "rate_limit.qnt          rateLimitLegacy        ipCountAtRest     ok        10"
-  "rate_limit.qnt          rateLimitLegacy        ipLimitHolds      violation 10"
-  "transfer.qnt            transferLegacy         inv               ok        10"
-  "transfer.qnt            transferSelectThenDelete inv             violation 8"
+  "setlist_predictions.qnt predictionsLegacy      countMatchesVotes  violation -"
+  "setlist_predictions.qnt predictionsLegacy      voteLimit          violation -"
+  "setlist_predictions.qnt predictionsLegacy      noZeroRowAtRest    ok        -"
+  "setlist_predictions.qnt predictionsNew         inv                ok        -"
+  "setlist_predictions.qnt performersLegacy       countMatchesVotes  violation -"
+  "setlist_predictions.qnt performersLegacy       voteLimit          violation -"
+  "setlist_predictions.qnt performersLegacy       noZeroRowAtRest    ok        -"
+  "setlist_predictions.qnt performersNew          inv                ok        -"
+  "setlist_predictions.qnt predictionsSmallLegacy voteLimit          violation 8"
+  "setlist_predictions.qnt predictionsSmallLegacy countMatchesVotes  violation 12"
+  "setlist_predictions.qnt predictionsSmallNew    inv                ok        12"
+  "rate_limit.qnt          rateLimitLegacy        userLimitHolds     ok        10"
+  "rate_limit.qnt          rateLimitLegacy        ipCountAtRest      ok        10"
+  "rate_limit.qnt          rateLimitLegacy        ipLimitHolds       violation 10"
+  "rate_limit.qnt          rateLimitLegacy        ipCountWithinLimit violation 10"
+  "rate_limit.qnt          rateLimitNew           ipLimitHolds       ok        10"
+  "rate_limit.qnt          rateLimitNew           ipCountWithinLimit ok        10"
+  "rate_limit.qnt          rateLimitNew           ipCountAtRest      ok        10"
+  "transfer.qnt            transferLegacy         inv                ok        10"
+  "transfer.qnt            transferSelectThenDelete inv              violation 8"
 )
 
 fail=0
@@ -61,7 +58,7 @@ for c in "${checks[@]}"; do
     if grep -qE "\[violation\]|counterexample" <<<"$out"; then got=violation; else got=error; fi
   fi
   mark="ok"; [ "$got" = "$expect" ] || { mark="NG"; fail=1; }
-  printf '%-3s %-24s %-24s %-18s 期待 %-9s 結果 %s\n' "$mark" "$file" "$main" "$inv" "$expect" "$got"
+  printf '%-3s %-24s %-24s %-19s 期待 %-9s 結果 %s\n' "$mark" "$file" "$main" "$inv" "$expect" "$got"
   [ "$got" = error ] && echo "$out" | tail -n 20
 done
 exit $fail

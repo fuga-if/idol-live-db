@@ -28,7 +28,7 @@
 
 import { getAuthUser } from "../auth";
 import { checkIsAdmin } from "../users";
-import { dryCheckIpRateLimit, commitIpRateLimit } from "../rate_limit";
+import { commitIpRateLimit, holdIpRateLimit, reserveIpRateLimit } from "../rate_limit";
 import { fetchPenlightVotes } from "./device_aggregates";
 import { fetchSongCounts } from "./plays";
 import { fetchPublishedLyrics, logLyricsRead, LYRICS_IP_LIMITS, NO_STORE } from "./lyrics";
@@ -120,11 +120,13 @@ async function loadLyrics(
   uid: string
 ): Promise<Awaited<ReturnType<typeof fetchPublishedLyrics>>> {
   const { request, env } = ctx;
-  const ipRl = await dryCheckIpRateLimit(env.DB, "lyrics", clientIp(request), LYRICS_IP_LIMITS);
+  const ipRl = await reserveIpRateLimit(env.DB, "lyrics", clientIp(request), LYRICS_IP_LIMITS);
   if (!ipRl.allowed) {
     console.log("song_detail_lyrics_rate_limited", { songId });
     return null;
   }
+  // 歌詞を返さなかったら、要求の終わりに routing.ts が枠を返す。
+  holdIpRateLimit(request, ipRl);
   // 未公開 (draft) は admin にだけ返す。許諾が下りるまでの開発プレビュー用。
   // ビルド種別では判定しない (クライアントの自己申告は信用できない)。
   // admin の判定 (users の読み取り) は行が draft のときだけにする。公開済みの曲では要らない。

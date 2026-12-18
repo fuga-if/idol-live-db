@@ -14,6 +14,7 @@
 import type { Hono, MiddlewareHandler } from "hono";
 import type { HonoOptions } from "hono/hono-base";
 import type { AppEnv } from "./hono_context";
+import { releaseHeldIpRateLimits } from "./rate_limit";
 import type { RouteDoc } from "./route_doc";
 import type { RouteContext } from "./routes/context";
 
@@ -138,7 +139,13 @@ export function registerRoutes(app: Hono<AppEnv>, routes: readonly Route[]): voi
     const handler: MiddlewareHandler<AppEnv> = async (c, next) => {
       const ctx = c.get("route");
       if (methods && !(methods as readonly string[]).includes(ctx.request.method)) return next();
-      const res = await route.handler(ctx, rawParams(route.path, ctx.path));
+      let res: Response | null;
+      try {
+        res = await route.handler(ctx, rawParams(route.path, ctx.path));
+      } finally {
+        // IP の枠を取ったまま成功にしなかった分 (断った・何もしなかった・例外) を返す (rate_limit.ts)。
+        await releaseHeldIpRateLimits(ctx.env.DB, ctx.request);
+      }
       if (res) return res;
       return next();
     };

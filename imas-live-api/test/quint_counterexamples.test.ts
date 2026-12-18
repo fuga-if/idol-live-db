@@ -1,7 +1,6 @@
 // quint/*.qnt のモデルが見つけた反例を、実装 (index.ts の入口) で同じ順に流して確かめる。
 //
-// 直した反例は、直したあとの正しい結果を期待する。直していない反例 (既知の制約) は、
-// 今の結果を期待にして残す (直したら落ちるので、そのとき期待を書き換える)。
+// どれも直したので、直したあとの正しい結果を期待する。
 //
 // parity (npm run test:parity) では呼び出しを 1 本ずつ流すため、batch で 2 本をそろえて待つ
 // ここのテストは流さない (vitest.config.mts の exclude)。
@@ -84,38 +83,64 @@ describe("setlist_predictions.qnt の反例", () => {
     expect(await row("SELECT vote_count FROM setlist_performer_predictions")).toEqual({ vote_count: 1 });
   });
 
-  // 既知の制約: 上限は書き込み前の SELECT で数えるので、同じ人の同時の投票はすり抜ける
-  // (お題の投票と同じ。D1 の読み取りを増やさずには防げない。test/poll_votes_atomic.test.ts)。
-  it("voteLimit (既知の制約): 2 票入れた人が別の曲へ同時に 2 票送ると、4 票入る (上限は 3)", async () => {
+  it("voteLimit: 2 票入れた人が別の曲へ同時に 2 票送っても、3 票目までしか入らない", async () => {
     await insertUser(A);
     const auth = await bearer(A);
     for (const s of ["s1", "s2"]) {
       expect((await callJson("POST", "/shows/sh1/predictions", { headers: auth, body: { song_id: s } })).status).toBe(201);
     }
+    // 両方とも上限の判定 (2 票 < 3) を通ってから batch に進む順にする。
     const e = makeEnv({ DB: gateBatches(2) });
     const res = await Promise.all(
       ["s3", "s4"].map((s) => callJson("POST", "/shows/sh1/predictions", { headers: auth, body: { song_id: s }, env: e }))
     );
-    expect(res.map((r) => r.status)).toEqual([201, 201]);
-    expect(await rows("SELECT song_id FROM setlist_prediction_votes WHERE user_id = ? ORDER BY song_id", A)).toHaveLength(4);
+    expect(res.map((r) => r.status).sort()).toEqual([201, 409]);
+    expect(res.find((r) => r.status === 409)?.body).toEqual({ error: "vote limit" });
+    expect(await rows("SELECT song_id FROM setlist_prediction_votes WHERE user_id = ?", A)).toHaveLength(3);
+    // 入らなかった曲の集計の行もできない。
+    expect(await rows("SELECT song_id, vote_count FROM setlist_predictions ORDER BY song_id")).toHaveLength(3);
+  });
+
+  it("voteLimit: 出演者予想も、同時の投票で 1 曲の上限 (8 人) を超えない", async () => {
+    await insertUser(A);
+    const auth = await bearer(A);
+    for (let i = 1; i <= 7; i++) {
+      expect((await callJson("POST", "/shows/sh1/songs/s1/performers", { headers: auth, body: { idol_id: `i${i}` } })).status).toBe(201);
+    }
+    const e = makeEnv({ DB: gateBatches(2) });
+    const res = await Promise.all(
+      ["i8", "i9"].map((i) => callJson("POST", "/shows/sh1/songs/s1/performers", { headers: auth, body: { idol_id: i }, env: e }))
+    );
+    expect(res.map((r) => r.status).sort()).toEqual([201, 422]);
+    expect(await rows("SELECT idol_id FROM setlist_performer_prediction_votes WHERE user_id = ?", A)).toHaveLength(8);
+    expect(await rows("SELECT idol_id FROM setlist_performer_predictions")).toHaveLength(8);
   });
 });
 
 describe("rate_limit.qnt の反例", () => {
-  // 既知の制約: 枠は処理の前に読み、処理が成功してから +1 する (失敗した要求を数えないため)。
-  // そのあいだに来た要求は同じ数を読むので、1 分の上限は「上限 + 同時に来た数 - 1」まで伸びうる。
-  it("ipLimitHolds (既知の制約): 分の枠の残りが 1 回のとき、同時に来た 2 つの要求が両方とも通る", async () => {
-    // 端末集計 (お気に入り) は community の枠 (1 分 30 回) を dry で見てから処理し、最後に +1 する。
-    const ip = "198.51.100.7";
-    const bucket = Math.floor(Date.now() / 1000 / 60);
-    await exec("INSERT INTO api_rate_limits (ip, minute_bucket, count) VALUES (?, ?, 29)", `community:${ip}`, bucket);
-    const e = makeEnv({ DB: gateBatches(2) });
-    const res = await Promise.all(
-      ["d1", "d2"].map((d) =>
-        callJson("POST", "/favorites/toggle", { headers: { "CF-Connecting-IP": ip, "X-Device-Id": `dev-${d}` }, body: { song_id: "s1", value: true }, env: e })
-      )
-    );
-    expect(res.map((r) => r.status)).toEqual([200, 200]);
-    expect(await row("SELECT count FROM api_rate_limits WHERE ip = ? AND minute_bucket = ?", `community:${ip}`, bucket)).toEqual({ count: 31 });
+  const ip = "198.51.100.7";
+  const key = `community:${ip}`;
+  const bucket = () => Math.floor(Date.now() / 1000 / 60);
+  const favorite = (d: string, body: unknown = { song_id: "s1", value: true }) =>
+    callJson("POST", "/favorites/toggle", { headers: { "CF-Connecting-IP": ip, "X-Device-Id": `dev-${d}` }, body });
+
+  // 枠は 1 文で数えて判定するので、同時に来た要求が同じ残りを読んで両方とも通る順はもう無い。
+  it("ipLimitHolds: 分の枠の残りが 1 回のとき、同時に来た 2 つの要求は片方だけ通る", async () => {
+    const b = bucket();
+    await exec("INSERT INTO api_rate_limits (ip, minute_bucket, count) VALUES (?, ?, 29)", key, b);
+    const res = await Promise.all(["d1", "d2"].map((d) => favorite(d)));
+    expect(res.map((r) => r.status).sort()).toEqual([200, 429]);
+    expect(await row("SELECT count FROM api_rate_limits WHERE ip = ? AND minute_bucket = ?", key, b)).toEqual({ count: 30 });
+  });
+
+  it("ipCountAtRest: 処理が失敗した要求は、取った枠を返す (行が無ければ行も残さない)", async () => {
+    expect((await favorite("d1", { song_id: "s1" })).status).toBe(400);
+    expect(await rows("SELECT * FROM api_rate_limits WHERE ip = ?", key)).toEqual([]);
+    const b = bucket();
+    await exec("INSERT INTO api_rate_limits (ip, minute_bucket, count) VALUES (?, ?, 5)", key, b);
+    expect((await favorite("d1", { song_id: "s1" })).status).toBe(400);
+    expect(await row("SELECT count FROM api_rate_limits WHERE ip = ? AND minute_bucket = ?", key, b)).toEqual({ count: 5 });
+    expect((await favorite("d1")).status).toBe(200);
+    expect(await row("SELECT count FROM api_rate_limits WHERE ip = ? AND minute_bucket = ?", key, b)).toEqual({ count: 6 });
   });
 });

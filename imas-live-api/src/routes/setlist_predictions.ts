@@ -23,6 +23,9 @@ import type { RouteContext } from "./context";
 import { authUser, optionalUser, pathParam } from "./steps";
 import { readJsonBody, requireActiveUser, requireOpaqueKey } from "./guards";
 
+/** 出演者予想の 1 曲あたりの上限 (1 人が選べるアイドルの数)。 */
+const PERFORMER_VOTE_LIMIT = 8;
+
 // ---- 応答の形 (OpenAPI)。iOS: Models/SetlistPrediction.swift・PerformerPrediction.swift ----
 
 const TAGS = ["予想セトリ"];
@@ -342,13 +345,18 @@ async function postPrediction(ctx: RouteContext, { showId, user }: { showId: str
   // 読んでから書く形だと、同時に入れた票が片方消える (同じ数を読んで同じ +1 を書く)。
   // 最初の 2 票が同時に来ると両方が INSERT に回り、後の方が主キーで落ちて票だけ残る。
   // batch は 1 トランザクションなので、票と集計は一緒に入るか一緒に入らないかのどちらか。
+  // 上の上限の判定は読んだ時点の数なので、同じ人の別の曲への票が同時に来ると両方とも通る。
+  // そこで INSERT の中でも数え直し、上限に達していれば票を入れない。集計は票が入ったとき
+  // (changes() > 0) だけ動かすので、そのときは RETURNING が空になり 409 を返す
+  // (quint/setlist_predictions.qnt の voteLimit)。
   const insertVote = env.DB.prepare(
     `INSERT INTO setlist_prediction_votes (show_id, song_id, user_id, voted_at)
-     VALUES (?, ?, ?, datetime('now'))`
-  ).bind(showId, song_id, user.uid);
+     SELECT ?, ?, ?, datetime('now')
+     WHERE (SELECT COUNT(*) FROM setlist_prediction_votes WHERE show_id = ? AND user_id = ?) < ?`
+  ).bind(showId, song_id, user.uid, showId, user.uid, VOTE_LIMIT);
   const upsertCount = env.DB.prepare(
     `INSERT INTO setlist_predictions (show_id, song_id, vote_count, first_voted_by, first_voted_at)
-     VALUES (?, ?, 1, ?, datetime('now'))
+     SELECT ?, ?, 1, ?, datetime('now') WHERE changes() > 0
      ON CONFLICT(show_id, song_id) DO UPDATE SET vote_count = vote_count + 1
      RETURNING vote_count`
   ).bind(showId, song_id, user.uid);
@@ -356,7 +364,8 @@ async function postPrediction(ctx: RouteContext, { showId, user }: { showId: str
     insertVote,
     upsertCount,
   ]);
-  const voteCount = countResult.results[0]?.vote_count ?? 1;
+  if (countResult.results.length === 0) return error("vote limit", 409);
+  const voteCount = countResult.results[0].vote_count;
 
   return json(
     { song_id, vote_count: voteCount, already_voted: false, my_vote_count: myVoteCount + 1 },
@@ -495,19 +504,22 @@ async function postPerformer(ctx: RouteContext, { showId, songId, user }: { show
     .bind(showId, songId, user.uid)
     .first<{ cnt: number }>();
 
-  if ((userVoteCount?.cnt ?? 0) >= 8) {
+  if ((userVoteCount?.cnt ?? 0) >= PERFORMER_VOTE_LIMIT) {
     return error("Too many votes: max 8 performers per song", 422);
   }
 
   // votes INSERT + 集計の原子 upsert を batch で実行。
   // first_voted_by/at は INSERT 時のみ入り、ON CONFLICT 側では触らない (最初の投票者を保持)。
+  // 予想セトリと同じく、INSERT の中でも 8 人の上限を数え直す (同じ人の同時の投票ですり抜けない)。
+  // 票が入らなければ集計も動かず (changes() > 0)、RETURNING が空なので 422 を返す。
   const insertVote = env.DB.prepare(
     `INSERT INTO setlist_performer_prediction_votes (show_id, song_id, idol_id, user_id, voted_at)
-     VALUES (?, ?, ?, ?, datetime('now'))`
-  ).bind(showId, songId, idol_id, user.uid);
+     SELECT ?, ?, ?, ?, datetime('now')
+     WHERE (SELECT COUNT(*) FROM setlist_performer_prediction_votes WHERE show_id = ? AND song_id = ? AND user_id = ?) < ?`
+  ).bind(showId, songId, idol_id, user.uid, showId, songId, user.uid, PERFORMER_VOTE_LIMIT);
   const upsertCount = env.DB.prepare(
     `INSERT INTO setlist_performer_predictions (show_id, song_id, idol_id, vote_count, first_voted_by, first_voted_at)
-     VALUES (?, ?, ?, 1, ?, datetime('now'))
+     SELECT ?, ?, ?, 1, ?, datetime('now') WHERE changes() > 0
      ON CONFLICT(show_id, song_id, idol_id) DO UPDATE SET vote_count = vote_count + 1
      RETURNING vote_count`
   ).bind(showId, songId, idol_id, user.uid);
@@ -515,7 +527,8 @@ async function postPerformer(ctx: RouteContext, { showId, songId, user }: { show
     insertVote,
     upsertCount,
   ]);
-  const voteCount = countResult.results[0]?.vote_count ?? 1;
+  if (countResult.results.length === 0) return error("Too many votes: max 8 performers per song", 422);
+  const voteCount = countResult.results[0].vote_count;
 
   return json({ idol_id, vote_count: voteCount, already_voted: false }, 201);
 }

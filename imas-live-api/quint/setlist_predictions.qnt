@@ -28,9 +28,10 @@
 //
 // 直し方は 2 つの定数で切り替える (どちらも false が旧の実装)。
 //   FIX_DECREMENT … 取り消しの batch の UPDATE に AND changes() > 0 を足し、票が実際に消えたときだけ
-//                   減らす (お題の投票の取り消し routes/polls.ts と同じ形)。新しい実装はこれを入れた。
+//                   減らす (お題の投票の取り消し routes/polls.ts と同じ形)。
 //   FIX_LIMIT     … 票の INSERT を INSERT ... SELECT ... WHERE (SELECT COUNT(*) ...) < VOTE_LIMIT にして、
-//                   数えるのと入れるのを 1 文にする。D1 の読み取りが増えるので入れていない (比べるための案)。
+//                   数えるのと入れるのを 1 文にする。集計の upsert も WHERE changes() > 0 で票が入ったときだけ動かす。
+// 新しい実装 (今の src) は両方を入れている。
 module setlist_predictions {
   const USERS: Set[str]
   const SONGS: Set[str]
@@ -217,16 +218,12 @@ module setlist_predictions {
 
 // ---- 調べる組み合わせ ----
 
-/** 予想セトリ (1 公演 3 票)。旧・新・両方直した案。 */
+/** 予想セトリ (1 公演 3 票)。移行前と今の実装。 */
 module predictionsLegacy {
   import setlist_predictions(USERS = Set("u1", "u2"), SONGS = Set("s1", "s2", "s3", "s4"), REQS = Set("r1", "r2"),
     VOTE_LIMIT = 3, SPLIT_READ = false, FIX_DECREMENT = false, FIX_LIMIT = false).*
 }
 module predictionsNew {
-  import setlist_predictions(USERS = Set("u1", "u2"), SONGS = Set("s1", "s2", "s3", "s4"), REQS = Set("r1", "r2"),
-    VOTE_LIMIT = 3, SPLIT_READ = false, FIX_DECREMENT = true, FIX_LIMIT = false).*
-}
-module predictionsFixed {
   import setlist_predictions(USERS = Set("u1", "u2"), SONGS = Set("s1", "s2", "s3", "s4"), REQS = Set("r1", "r2"),
     VOTE_LIMIT = 3, SPLIT_READ = false, FIX_DECREMENT = true, FIX_LIMIT = true).*
 }
@@ -237,10 +234,6 @@ module performersLegacy {
     VOTE_LIMIT = 2, SPLIT_READ = true, FIX_DECREMENT = false, FIX_LIMIT = false).*
 }
 module performersNew {
-  import setlist_predictions(USERS = Set("u1", "u2"), SONGS = Set("i1", "i2", "i3"), REQS = Set("r1", "r2"),
-    VOTE_LIMIT = 2, SPLIT_READ = true, FIX_DECREMENT = true, FIX_LIMIT = false).*
-}
-module performersFixed {
   import setlist_predictions(USERS = Set("u1", "u2"), SONGS = Set("i1", "i2", "i3"), REQS = Set("r1", "r2"),
     VOTE_LIMIT = 2, SPLIT_READ = true, FIX_DECREMENT = true, FIX_LIMIT = true).*
 }
@@ -254,5 +247,5 @@ module predictionsSmallLegacy {
 }
 module predictionsSmallNew {
   import setlist_predictions(USERS = Set("u1", "u2"), SONGS = Set("s1", "s2"), REQS = Set("r1", "r2"),
-    VOTE_LIMIT = 1, SPLIT_READ = false, FIX_DECREMENT = true, FIX_LIMIT = false).*
+    VOTE_LIMIT = 1, SPLIT_READ = false, FIX_DECREMENT = true, FIX_LIMIT = true).*
 }

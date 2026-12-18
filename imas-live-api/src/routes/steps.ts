@@ -4,8 +4,8 @@
 // `const id = decodePathParam(...); if (id instanceof Response) return id;` が並んでいた。
 // その先頭の数行を、ここの確認の列としてルート表に書く。文言・ステータス・順は移す前と同じ。
 //
-// IP の枠 (ipQuota) は確かめるだけで数えない。数えるのは各ルートの成功の地点
-// (commitIpRateLimit)。guards.ts の requireIpQuota のコメントを参照。
+// IP の枠 (ipQuota) はここで 1 つ取り、各ルートの成功の地点 (commitIpRateLimit) で使ったことにする。
+// 使わずに終わった枠は routing.ts が返す。guards.ts の requireIpQuota のコメントを参照。
 
 import { getAuthUser, type AuthUser } from "../auth";
 import type { IpRateCheck, IpRateLimits, IpRateScope } from "../rate_limit";
@@ -42,13 +42,13 @@ export function pathParam<const K extends string>(name: K, label: string): Step<
   );
 }
 
-/** 端末集計の書き込み: X-Device-Id 必須 → IP の枠 (数えない)。 */
+/** 端末集計の書き込み: X-Device-Id 必須 → IP の枠 (成功しなければ返す)。 */
 export const deviceWrite: Step<{ deviceId: string; ipQuota: IpRateCheck }> = Object.assign(
   (ctx: RouteContext) => requireDeviceWrite(ctx),
   { doc: { header: "X-Device-Id", description: "端末 ID (端末ごとの集計の主体)" } }
 );
 
-/** IP の枠が残っているか (数えない)。尽きていれば 429。 */
+/** IP の枠を 1 つ取る (成功しなければ返す)。尽きていれば 429。 */
 export function ipQuota(scope: IpRateScope, limits?: IpRateLimits): Step<{ ipQuota: IpRateCheck }> {
   return async (ctx) => {
     const check = await requireIpQuota(ctx, scope, limits);
