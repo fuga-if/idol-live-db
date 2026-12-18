@@ -25,20 +25,18 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.fugaif.imaslivedb.di.AppModule
-import com.fugaif.imaslivedb.ui.components.signInWithFeedback
+import com.fugaif.imaslivedb.ui.components.launchSignIn
 import com.fugaif.imaslivedb.ui.designsystem.ImasConfirmDestructive
 import com.fugaif.imaslivedb.ui.designsystem.ImasMeAvatar
 import com.fugaif.imaslivedb.ui.designsystem.ImasNavRow
 import com.fugaif.imaslivedb.ui.designsystem.ImasSideMenuHeader
 import com.fugaif.imaslivedb.ui.designsystem.ImasRowDivider
 import com.fugaif.imaslivedb.ui.theme.DS
-import kotlinx.coroutines.launch
 
 /** 横メニューから開く画面 (iOS `SideMenuDestination`)。 */
 enum class SideMenuDestination { ME, SETTINGS, OSHI, PRODUCER_CARD, HELP, POLLS, PLAY, RECORDS, RESEARCH }
@@ -84,7 +82,6 @@ fun ColumnScope.SideMenuContent() {
     val context = LocalContext.current
     val authService = remember { AppModule.from(context).authService }
     val auth by authService.state.collectAsState()
-    val scope = rememberCoroutineScope()
     var confirmLogout by remember { mutableStateOf(false) }
 
     if (auth.isSignedIn) {
@@ -101,12 +98,14 @@ fun ColumnScope.SideMenuContent() {
             subtitle = "ログインすると編集・投票ができます"
         ) {
             SideMenuController.isOpen = false
-            scope.launch { authService.signInWithFeedback(context) }
+            authService.launchSignIn(context)
         }
     }
     // 右に薄く添える数 (担当の人数・参加ライブ数)。プロデュースと同じ集計。
     val produce: com.fugaif.imaslivedb.ui.produce.ProduceViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
     val records by produce.uiState.collectAsState()
+    // 開くたびに数え直す (メニューを開いている間だけここが画面にある)。
+    androidx.compose.runtime.LaunchedEffect(Unit) { produce.refreshRecords() }
     Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(vertical = DS.Space.gap)) {
         ImasNavRow(
             title = "担当アイドル", icon = Icons.Outlined.FavoriteBorder, showsChevron = false,
@@ -132,7 +131,7 @@ fun ColumnScope.SideMenuContent() {
         } else {
             ImasNavRow(title = "ログイン", icon = Icons.AutoMirrored.Filled.Login, showsChevron = false) {
                 SideMenuController.isOpen = false
-                scope.launch { authService.signInWithFeedback(context) }
+                authService.launchSignIn(context)
             }
         }
     }

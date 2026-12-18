@@ -10,6 +10,8 @@
 //
 //   GET    /notes?sort=latest|popular&kind=&before=&limit=   一覧 (公開キャッシュ。&with=show で公演の札も)
 //   GET    /notes/refs/:kind/:id                             その曲・公演などが出てくるブログ
+//   GET    /notes/setlist-songs/:showId                      書く画面でセトリの曲を選ぶための公演のセトリ (公開キャッシュ)
+//   GET    /notes/song-cards?ids=a,b                         書く画面で曲の差し込みを曲のカードで見せる中身 (公開キャッシュ)
 //   GET    /notes/:id                                        1 本 (公開キャッシュ)
 //   GET    /notes/:id/rendered                               Web の記事ページ用の HTML (札で埋めたもの)
 //   GET    /notes/:id/me                                     自分のいいね・あとで読む・フォローの状態
@@ -27,7 +29,7 @@
 
 import { getAuthUser } from "../auth";
 import { checkNoteMarkdown } from "../article_markdown";
-import { embedCardKind, loadCards, renderNote, type Card } from "../note_render";
+import { embedCardKind, loadCards, renderNote, sungCount, type Card } from "../note_render";
 import { postChannelMessage } from "../discord";
 import { checkRateLimit, type RateLimitAction } from "../rate_limit";
 import { checkIsAdmin, upsertUser } from "../users";
@@ -356,6 +358,45 @@ export async function handleNotes(ctx: RouteContext): Promise<Response | null> {
 
   if (path === "/me/note-drafts" || path.startsWith("/me/note-drafts/")) return handleDrafts(ctx);
 
+  // 書く画面 (Web) でセトリの曲を 1 曲ずつ差し込むための、公演のセトリ。公演の札 (docs の card) から返すので
+  // 曲順は読む側と同じ「歌った行だけを 1 から数えた番号」。形はコアの NoteSetlistSong (camelCase)。
+  const setlistSongs = path.match(/^\/notes\/setlist-songs\/([^/]+)$/);
+  if (setlistSongs && method === "GET") {
+    const showId = decodeURIComponent(setlistSongs[1]);
+    const invalid = validateOpaqueKey(showId, "showId");
+    if (invalid) return error(invalid);
+    const card = (await loadCards(env.MASTER_DB, [{ kind: "show", id: showId }])).get(`show:${showId}`);
+    if (!card) return error("Not found", 404);
+    const name = [card.eventName, card.title].filter(Boolean).join(" ");
+    // 選べるのは歌った行だけ (音源再生の行は番号が無く、1 曲ずつの差し込みでは前後の曲に付いて出る)。
+    const songs = (card.setlist ?? []).flatMap((r) => (r.no === null ? [] : [{
+      showId,
+      position: r.no,
+      section: r.section ?? "",
+      title: r.title,
+      sub: r.sub ?? "",
+      artworkUrl: r.artworkUrl ?? null,
+      appleMusicId: r.appleMusicId ?? null,
+    }]));
+    return json({ name, songs }, 200, PUBLIC_CACHE);
+  }
+
+  // 書く画面で曲の差し込みを曲のカード (ジャケ・歌った人・試聴) で見せる中身。曲の札 (docs の card) から返す。
+  // 形はコアの NoteSong (camelCase)。歌った人は読む側の曲の札と同じ singer。見つからない曲は飛ばす。
+  if (path === "/notes/song-cards" && method === "GET") {
+    const ids = [...new Set((url.searchParams.get("ids") ?? "").split(",").filter(Boolean))].slice(0, 50);
+    for (const id of ids) {
+      const invalid = validateOpaqueKey(id, "ids");
+      if (invalid) return error(invalid);
+    }
+    const cards = await loadCards(env.MASTER_DB, ids.map((id) => ({ kind: "song", id })));
+    const songs = ids.flatMap((id) => {
+      const card = cards.get(`song:${id}`);
+      return card ? [{ songId: id, title: card.title, sub: card.singer ?? "", artworkUrl: card.artworkUrl ?? null, appleMusicId: card.appleMusicId ?? null, detail: card.detail ?? "" }] : [];
+    });
+    return json({ songs }, 200, PUBLIC_CACHE);
+  }
+
   const refs = path.match(/^\/notes\/refs\/([a-z_]+)\/([^/]+)$/);
   if (refs && method === "GET") {
     const refId = decodeURIComponent(refs[2]);
@@ -557,7 +598,7 @@ function showSummaries(showIds: string[], cards: Map<string, Card>) {
 /** 一覧の見出しに使う公演の札の要約 (セトリは含めない)。 */
 function showSummary(id: string, card: Card | undefined) {
   if (!card) return null;
-  return { id, title: card.title, eventName: card.eventName ?? null, day: card.day ?? null, date: card.date ?? null, venue: card.venue ?? null, color: card.color ?? null, themeKey: card.themeKey ?? null, path: card.path, songCount: card.setlist?.length ?? 0 };
+  return { id, title: card.title, eventName: card.eventName ?? null, day: card.day ?? null, date: card.date ?? null, venue: card.venue ?? null, color: card.color ?? null, themeKey: card.themeKey ?? null, path: card.path, songCount: sungCount(card) };
 }
 
 export type CoverTile = { kind: "song" | "idol" | "unit"; title: string; artworkUrl: string | null; themeKey: string | null };
@@ -597,7 +638,7 @@ export function buildCover(refs: { kind: string; id: string }[], showIds: string
   const shows = [...attached, ...refs.filter((r) => r.kind === "show" && !showIds.includes(r.id)).map((r) => cards.get(`show:${r.id}`))];
   for (const sc of shows) {
     for (const row of sc?.setlist ?? []) {
-      if (row.artworkUrl) push({ kind: "song", title: row.title, artworkUrl: row.artworkUrl, themeKey: row.themeKey ?? null }, `song:${row.songId}`);
+      if (row.no !== null && row.artworkUrl) push({ kind: "song", title: row.title, artworkUrl: row.artworkUrl, themeKey: row.themeKey ?? null }, `song:${row.songId}`);
     }
   }
   return { tiles, brand, themeKey };
@@ -740,20 +781,29 @@ async function handleDrafts(ctx: RouteContext): Promise<Response | null> {
       if (!owns) return error("Forbidden", 403);
     }
     if (id) {
-      const res = await env.DB.prepare(
-        `UPDATE note_drafts SET kind = ?, title = ?, body_md = ?, show_id = ?, show_ids = ?, note_id = ?, updated_at = datetime('now')
-          WHERE id = ? AND author_id = ?`
-      ).bind(input.kind, title, markdown, showId, showIdsJson, noteId, id, uid).run();
-      if (!res.meta.changes) return error("Draft not found", 404);
-      return json({ id });
+      // baseUpdatedAt: 書く画面が開いた (最後に保存した) ときの updatedAt。アプリと Web で同じ下書きを開いていて、
+      // もう一方が先に書き換えていたら上書きせずに 409 (conflict) を返す。書く画面はそのとき別の下書きに残す。
+      // 送らない古いアプリはこれまでどおり上書きする。
+      const base = typeof input.baseUpdatedAt === "string" && input.baseUpdatedAt.length <= 32 ? input.baseUpdatedAt : null;
+      const row = await env.DB.prepare(
+        // 時刻はミリ秒まで (同じ秒に 2 つの端末から続けて保存しても、base の突き合わせで見分けられるように)。
+        `UPDATE note_drafts SET kind = ?, title = ?, body_md = ?, show_id = ?, show_ids = ?, note_id = ?, updated_at = strftime('%Y-%m-%d %H:%M:%f', 'now')
+          WHERE id = ? AND author_id = ? ${base ? "AND updated_at = ?" : ""} RETURNING updated_at`
+      ).bind(input.kind, title, markdown, showId, showIdsJson, noteId, id, uid, ...(base ? [base] : [])).first<{ updated_at: string }>();
+      if (row) return json({ id, updatedAt: row.updated_at });
+      if (base) {
+        const exists = await env.DB.prepare("SELECT 1 FROM note_drafts WHERE id = ? AND author_id = ?").bind(id, uid).first();
+        if (exists) return json({ error: "draft was changed on another device", conflict: true }, 409);
+      }
+      return error("Draft not found", 404);
     }
     const count = await env.DB.prepare("SELECT COUNT(*) AS n FROM note_drafts WHERE author_id = ?").bind(uid).first<{ n: number }>();
     if ((count?.n ?? 0) >= MAX_DRAFTS) return error(`you can keep ${MAX_DRAFTS} drafts`, 409);
     const newDraft = newId();
-    await env.DB.prepare(
-      "INSERT INTO note_drafts (id, author_id, note_id, kind, title, body_md, show_id, show_ids) VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
-    ).bind(newDraft, uid, noteId, input.kind, title, markdown, showId, showIdsJson).run();
-    return json({ id: newDraft }, 201);
+    const created = await env.DB.prepare(
+      "INSERT INTO note_drafts (id, author_id, note_id, kind, title, body_md, show_id, show_ids, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, strftime('%Y-%m-%d %H:%M:%f', 'now')) RETURNING updated_at"
+    ).bind(newDraft, uid, noteId, input.kind, title, markdown, showId, showIdsJson).first<{ updated_at: string }>();
+    return json({ id: newDraft, updatedAt: created?.updated_at ?? null }, 201);
   }
   return null;
 }

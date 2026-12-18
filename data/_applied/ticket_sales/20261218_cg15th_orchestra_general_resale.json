@@ -1,0 +1,15 @@
+{
+ "title": "シンデレラの演奏会 現地チケット一般販売(先着)・公式リセール",
+ "author": "claude (daily-data-crawl 2026-12-18)",
+ "ticket_sales": [
+  {"event_id": "ev_the_idolm@ster_cinderella_girls_15th_anniversary_orchestra_concert_~_シンデレラの演奏会_~", "kind": "first_come", "name": "一般販売(先着)",
+   "starts_at": "2026-12-19 12:00", "ends_at": "2027-01-03 23:59", "url": "https://asobiticket2.asobistore.jp/receptions/df033b97-7a2c-4da3-a586-32ef2ac73469",
+   "note": "S席スペシャルシート / A席全席指定。1公演2枚まで(複数公演申込可)。予定枚数に達し次第終了。12月31日00:00以降の支払いはクレジットカードのみ。", "source_url": "https://idolmaster-official.jp/news/01_20397", "sort_order": 10},
+  {"event_id": "ev_the_idolm@ster_cinderella_girls_15th_anniversary_orchestra_concert_~_シンデレラの演奏会_~", "show_ids": ["sh_the_idolm@ster_cinderella_girls_15th_anniversary_orchestra_concert_~_シンデレラの演奏会_~_1"], "kind": "resale", "name": "公式リセール(1月11日(月・祝)公演)",
+   "starts_at": "2026-12-19 15:00", "ends_at": "2027-01-04 09:59", "url": "https://asobiticket2.asobistore.jp/receptions/5d5e9387-d1f9-4276-88fc-65cffc036dba",
+   "note": "S席スペシャルシート / A席全席指定。1公演2枚まで。12月30日00:00以降の支払いはクレジットカードのみ。", "source_url": "https://idolmaster-official.jp/news/01_20397", "sort_order": 20},
+  {"event_id": "ev_the_idolm@ster_cinderella_girls_15th_anniversary_orchestra_concert_~_シンデレラの演奏会_~", "show_ids": ["sh_the_idolm@ster_cinderella_girls_15th_anniversary_orchestra_concert_~_シンデレラの演奏会_~_2"], "kind": "resale", "name": "公式リセール(1月12日(火)公演)",
+   "starts_at": "2026-12-19 15:00", "ends_at": "2027-01-04 09:59", "url": "https://asobiticket2.asobistore.jp/receptions/006e719b-e3ee-4fd6-9b4f-bb3a554334de",
+   "note": "S席スペシャルシート / A席全席指定。1公演2枚まで。12月30日00:00以降の支払いはクレジットカードのみ。", "source_url": "https://idolmaster-official.jp/news/01_20397", "sort_order": 21}
+ ]
+}

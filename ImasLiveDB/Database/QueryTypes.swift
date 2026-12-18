@@ -431,11 +431,14 @@ enum IdolFilterCriterion: Hashable, Sendable {
 enum EventFilterCriterion: Hashable, Sendable {
     case brand(id: String, label: String)
     case year(Int)
+    /// 同じツアーの公演 (ツアー名はコアの `showPageTitle` が分けたもの)。
+    case tour(name: String, brandId: String?)
 
     var navigationTitle: String {
         switch self {
         case .brand(_, let label): return "\(label)のライブ"
         case .year(let y): return "\(y)年のライブ"
+        case .tour(let name, _): return name
         }
     }
 }

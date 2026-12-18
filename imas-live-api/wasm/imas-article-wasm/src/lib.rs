@@ -12,7 +12,8 @@
 //! - `render_note(ptr, len) -> u64`: 保存済みのノートの本文を HTML にする (表示の読みなので失敗しない)。
 //!   `{"html":"…","refs":[{"kind":"…","id":"…"}]}`。曲名や URL は Worker が札 (docs の card) から埋める:
 //!   アプリ内リンクは `href="/__ref/<種類>/<%エンコードした id>"`、差し込みは
-//!   `<div data-note-embed="<種類>" data-id="…" data-from="…" data-to="…"></div>` で出す。
+//!   `<div data-note-embed="<種類>" data-id="…" data-from="…" data-to="…" data-size="…"></div>` で出す
+//!   (data-size は曲の差し込みの大きさ。small / large、ふつうは空)。
 
 use imas_article::{default_web_embed_html, escape_html, parse, parse_strict, Doc, Embed, HtmlRenderer, Syntax};
 
@@ -87,8 +88,9 @@ impl HtmlRenderer for PlaceholderRenderer {
             return default_web_embed_html(e);
         }
         let (from, to) = e.range.map_or((String::new(), String::new()), |(f, t)| (f.to_string(), t.to_string()));
+        let size = e.size.map_or("", |s| s.word());
         Some(format!(
-            "<div data-note-embed=\"{}\" data-id=\"{}\" data-from=\"{from}\" data-to=\"{to}\"></div>",
+            "<div data-note-embed=\"{}\" data-id=\"{}\" data-from=\"{from}\" data-to=\"{to}\" data-size=\"{size}\"></div>",
             e.kind,
             escape_html(&e.id)
         ))
@@ -208,7 +210,7 @@ mod tests {
     fn render_note_uses_placeholders() {
         assert_eq!(
             render_note_json("[曲](song:a b)\n\n::setlist[s1]{from=2 to=3}\n\n::web[https://example.com/]"),
-            "{\"html\":\"<p><a href=\\\"/__ref/song/a%20b\\\">曲</a></p><div data-note-embed=\\\"setlist\\\" data-id=\\\"s1\\\" data-from=\\\"2\\\" data-to=\\\"3\\\"></div><a class=\\\"note-embed note-embed--web\\\" href=\\\"https://example.com/\\\" rel=\\\"nofollow noopener noreferrer ugc\\\" target=\\\"_blank\\\"><span class=\\\"note-embed__host\\\">example.com</span><span class=\\\"note-embed__url\\\">https://example.com/</span></a>\",\"refs\":[{\"kind\":\"show\",\"id\":\"s1\"},{\"kind\":\"song\",\"id\":\"a b\"}]}"
+            "{\"html\":\"<p><a href=\\\"/__ref/song/a%20b\\\">曲</a></p><div data-note-embed=\\\"setlist\\\" data-id=\\\"s1\\\" data-from=\\\"2\\\" data-to=\\\"3\\\" data-size=\\\"\\\"></div><a class=\\\"note-embed note-embed--web\\\" href=\\\"https://example.com/\\\" rel=\\\"nofollow noopener noreferrer ugc\\\" target=\\\"_blank\\\"><span class=\\\"note-embed__host\\\">example.com</span><span class=\\\"note-embed__url\\\">https://example.com/</span></a>\",\"refs\":[{\"kind\":\"show\",\"id\":\"s1\"},{\"kind\":\"song\",\"id\":\"a b\"}]}"
         );
     }
 }

@@ -76,18 +76,19 @@ npm run test:watch
 npm run typecheck # src と test の両方
 ```
 
-[@cloudflare/vitest-pool-workers](https://github.com/cloudflare/workers-sdk/tree/main/packages/vitest-pool-workers)
+[@cloudflare/vitest-plugin](https://github.com/cloudflare/workers-sdk/tree/main/packages/vitest-plugin)
 で **Workers ランタイム上**で実行する。`Request` / `Response` / `crypto` が本番と同じ実装になるので、
 Node の polyfill と挙動が割れる事故 (署名検証・ヘッダの大小文字・`Response.json` 等) を踏まない。
 
-`vitest.config.ts` は `wrangler.jsonc` をそのまま読む。`nodejs_compat` は pool の要件なので
+`vitest.config.mts` は `wrangler.jsonc` をそのまま読む。`nodejs_compat` は vitest-plugin の要件なので
 テスト実行時だけ `miniflare.compatibilityFlags` で足しており、本番 Worker のフラグは変えていない。
 
-D1 は miniflare のローカル DB で、各テストファイルの前に `migrations/` を番号順に当てる
-(`test/support/apply_migrations.ts`)。本番の D1 には触らない。テスト内の書き込みはテストの終わりに
-巻き戻る (isolatedStorage)。ルートは `test/support/worker.ts` の `call` / `callJson` で `index.ts` の
+D1 は miniflare のローカル DB で、各テストの前に `reset()` で中身を消してから `migrations/` を
+番号順に当てる (`test/support/apply_migrations.ts`)。本番の D1 には触らない。テストはどれも空の DB から
+始まる (vitest-plugin はテスト内の書き込みを巻き戻さないので、前のテストの行は残らないようにしてある)。ルートは `test/support/worker.ts` の `call` / `callJson` で `index.ts` の
 入口から通すので、ルーティング・App Attest のゲート・エッジキャッシュも本番と同じ経路を通る。
-外部への通信は `test/support/no_network.ts` が止めている (Apple / Google の JWKS 等は `fetchMock` で返す)。
+外部への通信は `test/support/no_network.ts` が止めている (Apple / Google の JWKS 等は
+`test/support/fetch_mock.ts` の `fetchMock` で返す。旧 `cloudflare:test` の `fetchMock` と同じ呼び方)。
 1 リクエストあたりの D1 の読み書き行数は `test/support/d1.ts` の `meterD1` で数えられる。
 
 発行する SQL そのものを検査したいテスト (歌詞本文の列を読まない等) は、今までどおりスタブの D1

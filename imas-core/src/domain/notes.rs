@@ -14,7 +14,7 @@ use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
 
-use imas_article::{Block, Embed, Inline, Syntax};
+use imas_article::{Align, Block, Embed, Inline, SongSize, Syntax};
 
 /// 題の文字数の上限 (サーバの `MAX_TITLE_CHARS` と同じ)。
 pub const NOTE_MAX_TITLE_CHARS: u32 = 80;
@@ -65,14 +65,15 @@ pub fn note_kind_label(wire: &str) -> String {
 // 見たまま編集とのやりとり
 // ---------------------------------------------------------------------------
 //
-//   {"blocks":[{"t":"h","text":"MC"},
+//   {"blocks":[{"t":"h","text":"MC"}, {"t":"h","text":"DAY1","big":true,"align":"center"},
 //              {"t":"p","runs":[{"text":"とても"},{"text":"よかった","b":true},{"text":"曲","kind":"song","id":"s1"}]},
 //              {"t":"ul","items":[[{"text":"項目"}]]},
 //              {"t":"q","runs":[{"text":"引用"}]},
 //              {"t":"hr"},
 //              {"t":"embed","kind":"setlist","id":"show_1","from":19,"to":21,"caption":"…","image":false}]}
 //
-// `caption` と `image` は見せるためだけのもので、Markdown に戻すときは読まない。
+// `caption` と `image` と `song` は見せるためだけのもので、Markdown に戻すときは読まない。
+// `big` は大見出し、`align` は見出しと段落の寄せ (`center` / `right`、左寄せは書かない)。
 
 #[derive(Serialize, Deserialize, Default)]
 struct Run {
@@ -89,9 +90,20 @@ struct Run {
 #[serde(tag = "t")]
 enum EditorBlock {
     #[serde(rename = "h")]
-    Heading { text: String },
+    Heading {
+        text: String,
+        /// 大見出し。
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        big: bool,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        align: Option<String>,
+    },
     #[serde(rename = "p")]
-    Paragraph { runs: Vec<Run> },
+    Paragraph {
+        runs: Vec<Run>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        align: Option<String>,
+    },
     #[serde(rename = "ul")]
     List { items: Vec<Vec<Run>> },
     #[serde(rename = "q")]
@@ -106,6 +118,12 @@ enum EditorBlock {
         from: Option<u32>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         to: Option<u32>,
+        /// 曲の差し込みの大きさ (`small` / `large`。無ければふつう)。本文に残る。
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        size: Option<String>,
+        /// 書き手が伏せた (セトリだけ)。本文に残り、読む側には出さない。
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        hidden: bool,
         #[serde(default, skip_serializing_if = "String::is_empty")]
         caption: String,
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -116,7 +134,33 @@ enum EditorBlock {
         /// 歌詞の差し込みを書く画面で見せる行 (アプリの中だけ。Markdown に戻すときは読まない)。
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         lines: Vec<String>,
+        /// 曲の差し込みと、セトリの 1 曲だけの差し込みを、曲のカードで見せる中身 (アプリの中だけ)。
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        song: Option<SongCard>,
+        /// 何曲目から何曲目までのセトリを、曲の行を並べて見せる中身 (アプリの中だけ。1 曲だけなら `song`)。
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        songs: Vec<SongCard>,
     },
+}
+
+/// 1 曲のカードの中身。
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
+struct SongCard {
+    /// 曲順 (M12 の 12)。セトリの 1 曲だけ。曲の差し込みには無い。
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    no: Option<u32>,
+    title: String,
+    /// 歌った人・名義の 1 行。
+    sub: String,
+    /// ジャケの画像 (https だけ)。無ければ色の面に曲名。
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    art: Option<String>,
+    /// 大きいカードの添え書き (作詞・作曲)。曲の差し込みだけ。
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    detail: String,
+    /// Apple Music の曲 id (数字だけ)。あれば試聴できる。
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    am: Option<String>,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -253,7 +297,7 @@ pub fn note_lyric_select(current: Option<NoteLyricRange>, tapped: u32) -> Option
 
 /// 歌詞の差し込みを書く画面に入れる JSON。`lines` は選んだ行 (書く画面で見せるだけ)。
 pub fn note_lyrics_block_json(song_id: &str, range: NoteLyricRange, song_title: &str, lines: &[String]) -> String {
-    let e = Embed { kind: "lyrics".into(), id: song_id.into(), range: Some((range.from, range.to)) };
+    let e = Embed { kind: "lyrics".into(), id: song_id.into(), range: Some((range.from, range.to)), size: None, hidden: false };
     let names = HashMap::from([(("lyrics".to_string(), song_id.to_string()), song_title.to_string())]);
     let mut block = embed_block(&e, &names);
     if let EditorBlock::Embed { lines: l, .. } = &mut block {
@@ -328,6 +372,8 @@ fn embed_block(e: &Embed, names: &HashMap<(String, String), String>) -> EditorBl
         id: e.id.clone(),
         from,
         to,
+        size: e.size.map(|s| s.word().to_string()),
+        hidden: e.hidden,
         // 上げた画像は「画像」、X・Imgur の画像は「画像 · 置き場」、ほかの web は「リンク · ホスト」。
         caption: if e.is_own_image() {
             "画像".into()
@@ -339,6 +385,8 @@ fn embed_block(e: &Embed, names: &HashMap<(String, String), String>) -> EditorBl
         image: e.is_web_image(),
         hint: if e.is_own_image() { NOTE_IMAGE_GUIDELINE.into() } else { String::new() },
         lines: Vec::new(),
+        song: None,
+        songs: Vec::new(),
     }
 }
 
@@ -354,23 +402,129 @@ fn runs_of(inlines: &[Inline]) -> Vec<Run> {
 }
 
 /// 本文を編集画面に渡す JSON にする。`names` は [`note_embeds`] の名前を引いたもの。
-pub fn note_editor_json(markdown: &str, names: &[NoteEmbedName]) -> String {
+/// `songs` は本文に出てくる公演のセトリ (1 曲だけの差し込みを曲のカードで見せるため。無ければ札で見せる)。
+/// `cards` は本文に出てくる曲の差し込みの中身 ([`note_embedded_song_ids`] の曲。無ければ札で見せる)。
+pub fn note_editor_json(markdown: &str, names: &[NoteEmbedName], songs: &[NoteSetlistSong], cards: &[NoteSong]) -> String {
     let names: HashMap<(String, String), String> =
         names.iter().map(|n| ((n.kind.clone(), n.id.clone()), n.name.clone())).collect();
     let doc = imas_article::parse(markdown, Syntax::NOTE);
-    let blocks = doc
-        .blocks
-        .iter()
-        .map(|b| match b {
-            Block::Heading(t) => EditorBlock::Heading { text: t.clone() },
-            Block::Paragraph(i) => EditorBlock::Paragraph { runs: runs_of(i) },
-            Block::List(items) => EditorBlock::List { items: items.iter().map(|i| runs_of(i)).collect() },
-            Block::Quote(i) => EditorBlock::Quote { runs: runs_of(i) },
-            Block::Rule => EditorBlock::Rule,
-            Block::Embed(e) => embed_block(e, &names),
-        })
-        .collect();
+    let mut blocks = Vec::new();
+    for b in &doc.blocks {
+        match b {
+            Block::Aligned { align, blocks: inner } => {
+                blocks.extend(inner.iter().map(|b| editor_block(b, &names, songs, cards, Some(align.word().to_string()))));
+            }
+            b => blocks.push(editor_block(b, &names, songs, cards, None)),
+        }
+    }
     serde_json::to_string(&EditorDoc { blocks }).unwrap_or_else(|_| r#"{"blocks":[]}"#.into())
+}
+
+fn editor_block(
+    b: &Block,
+    names: &HashMap<(String, String), String>,
+    songs: &[NoteSetlistSong],
+    cards: &[NoteSong],
+    align: Option<String>,
+) -> EditorBlock {
+    match b {
+        Block::Heading(t) => EditorBlock::Heading { text: t.clone(), big: false, align },
+        Block::LargeHeading(t) => EditorBlock::Heading { text: t.clone(), big: true, align },
+        Block::Paragraph(i) => EditorBlock::Paragraph { runs: runs_of(i), align },
+        Block::List(items) => EditorBlock::List { items: items.iter().map(|i| runs_of(i)).collect() },
+        Block::Quote(i) => EditorBlock::Quote { runs: runs_of(i) },
+        Block::Rule => EditorBlock::Rule,
+        Block::Embed(e) => {
+            let mut block = embed_block(e, names);
+            if let EditorBlock::Embed { song, songs: rows, .. } = &mut block {
+                match (e.kind.as_str(), e.range) {
+                    ("setlist", Some((f, t))) => fill_setlist_cards(song, rows, songs, &e.id, f, t),
+                    ("song", _) => *song = cards.iter().find(|c| c.song_id == e.id).map(single_song_card),
+                    _ => {}
+                }
+            }
+            block
+        }
+        // 寄せの中に寄せは無い (読み方が作らない)。
+        Block::Aligned { .. } => EditorBlock::Rule,
+    }
+}
+
+/// セトリの差し込みの見せる中身。1 曲だけなら曲のカード、何曲かなら曲の行を並べる。
+/// セトリが読めなかった (`songs` に無い) ときは札のまま。
+fn fill_setlist_cards(song: &mut Option<SongCard>, rows: &mut Vec<SongCard>, songs: &[NoteSetlistSong], show_id: &str, from: u32, to: u32) {
+    let mut found: Vec<&NoteSetlistSong> =
+        songs.iter().filter(|s| s.show_id == show_id && (from..=to).contains(&s.position)).collect();
+    found.sort_by_key(|s| s.position);
+    found.dedup_by_key(|s| s.position);
+    if from == to {
+        *song = found.first().map(|s| song_card(s));
+    } else {
+        *rows = found.into_iter().map(song_card).collect();
+    }
+}
+
+fn song_card(s: &NoteSetlistSong) -> SongCard {
+    SongCard {
+        no: Some(s.position),
+        title: s.title.clone(),
+        sub: s.sub.clone(),
+        art: note_artwork_url(s.artwork_url.as_deref()),
+        detail: String::new(),
+        am: note_apple_music_id(s.apple_music_id.as_deref()),
+    }
+}
+
+fn single_song_card(s: &NoteSong) -> SongCard {
+    SongCard {
+        no: None,
+        title: s.title.clone(),
+        sub: s.sub.clone(),
+        art: note_artwork_url(s.artwork_url.as_deref()),
+        detail: s.detail.clone(),
+        am: note_apple_music_id(s.apple_music_id.as_deref()),
+    }
+}
+
+/// 曲を 1 つ差し込むときに編集画面へ渡す JSON (ブロック 1 つ)。セトリの 1 曲と同じ曲のカードで見せる (曲順は無し)。
+pub fn note_song_block_json(song: &NoteSong) -> String {
+    let e = Embed { kind: "song".into(), id: song.song_id.clone(), range: None, size: None, hidden: false };
+    let names = HashMap::from([(("song".to_string(), song.song_id.clone()), song.title.clone())]);
+    let mut block = embed_block(&e, &names);
+    if let EditorBlock::Embed { song: card, .. } = &mut block {
+        *card = Some(single_song_card(song));
+    }
+    serde_json::to_string(&block).unwrap_or_default()
+}
+
+/// 本文に出てくる曲の差し込みの曲 id (重なりは 1 つに)。読み込む前に曲のカードの中身を引く。
+pub fn note_embedded_song_ids(markdown: &str) -> Vec<String> {
+    note_embeds(markdown).into_iter().filter(|e| e.kind == "song").map(|e| e.id).collect()
+}
+
+/// 曲のカードに載せるジャケ。https の URL だけ通す (書く面の img に入る)。
+fn note_artwork_url(url: Option<&str>) -> Option<String> {
+    url.filter(|u| u.starts_with("https://") && u.len() <= 2048).map(str::to_string)
+}
+
+/// 試聴に使う Apple Music の曲 id。数字だけ通す (埋め込みプレイヤーの URL に入る)。
+fn note_apple_music_id(id: Option<&str>) -> Option<String> {
+    id.filter(|i| !i.is_empty() && i.len() <= 20 && i.bytes().all(|b| b.is_ascii_digit())).map(str::to_string)
+}
+
+fn align_of(word: Option<&str>) -> Option<Align> {
+    word.and_then(Align::from_word)
+}
+
+/// 見出し・段落を、寄せごとにまとめて置く (続いた同じ寄せは 1 つの囲みに)。
+fn push_aligned(blocks: &mut Vec<Block>, align: Option<Align>, block: Block) {
+    match align {
+        None => blocks.push(block),
+        Some(a) => match blocks.last_mut() {
+            Some(Block::Aligned { align: last, blocks: inner }) if *last == a => inner.push(block),
+            _ => blocks.push(Block::Aligned { align: a, blocks: vec![block] }),
+        },
+    }
 }
 
 /// 差し込みを 1 つ足すときに編集画面へ渡す JSON (ブロック 1 つ)。`name` は表示名 (web は URL のままでよい)。
@@ -379,7 +533,7 @@ pub fn note_embed_block_json(kind: &str, id: &str, from: Option<u32>, to: Option
         (Some(f), Some(t)) if f >= 1 && f <= t => Some((f, t)),
         _ => None,
     };
-    let e = Embed { kind: kind.into(), id: id.into(), range };
+    let e = Embed { kind: kind.into(), id: id.into(), range, size: None, hidden: false };
     let names = HashMap::from([((kind.to_string(), id.to_string()), name.to_string())]);
     serde_json::to_string(&embed_block(&e, &names)).unwrap_or_default()
 }
@@ -437,16 +591,17 @@ pub fn note_markdown_from_editor_json(json: &str) -> String {
     let mut blocks: Vec<Block> = Vec::new();
     for b in doc.blocks {
         match b {
-            EditorBlock::Heading { text } => {
+            EditorBlock::Heading { text, big, align } => {
                 let t = text.split_whitespace().collect::<Vec<_>>().join(" ");
                 if !t.is_empty() {
-                    blocks.push(Block::Heading(t));
+                    let h = if big { Block::LargeHeading(t) } else { Block::Heading(t) };
+                    push_aligned(&mut blocks, align_of(align.as_deref()), h);
                 }
             }
-            EditorBlock::Paragraph { runs } => {
+            EditorBlock::Paragraph { runs, align } => {
                 let i = inlines_of(runs);
                 if has_text(&i) {
-                    blocks.push(Block::Paragraph(i));
+                    push_aligned(&mut blocks, align_of(align.as_deref()), Block::Paragraph(i));
                 }
             }
             EditorBlock::Quote { runs } => {
@@ -467,13 +622,17 @@ pub fn note_markdown_from_editor_json(json: &str) -> String {
                     blocks.push(Block::Rule);
                 }
             }
-            EditorBlock::Embed { kind, id, from, to, .. } => {
+            EditorBlock::Embed { kind, id, from, to, size, hidden, .. } => {
                 let range = match (from, to) {
                     (Some(f), Some(t)) if f >= 1 && f <= t => Some((f, t)),
                     _ => None,
                 };
+                // 大きさは曲の差し込みだけ。知らない語はふつうに。
+                let size = if kind == "song" { size.as_deref().and_then(SongSize::from_word) } else { None };
+                // 伏せられるのはセトリだけ。
+                let hidden = hidden && kind == "setlist";
                 if !id.is_empty() {
-                    blocks.push(Block::Embed(Embed { kind, id, range }));
+                    blocks.push(Block::Embed(Embed { kind, id, range, size, hidden }));
                 }
             }
         }
@@ -515,7 +674,7 @@ pub fn note_web_url(input: &str) -> Result<String, String> {
 
 /// 外のページの差し込みが画像として出るか (X・Imgur)。
 pub fn note_web_url_is_image(url: &str) -> bool {
-    Embed { kind: "web".into(), id: url.trim().into(), range: None }.is_web_image()
+    Embed { kind: "web".into(), id: url.trim().into(), range: None, size: None, hidden: false }.is_web_image()
 }
 
 // ---------------------------------------------------------------------------
@@ -530,7 +689,8 @@ fn error_ja(reason: &str) -> &'static str {
         "markdown is required" | "body is empty" => "本文が空です。",
         "body is too long" => "本文が長すぎます（2 万字まで）。",
         "body has too many blocks" => "段落や見出しが多すぎます。",
-        "only ## headings are allowed" => "見出しは 1 段だけ使えます。",
+        "only ## headings are allowed" | "only # and ## headings are allowed" => "見出しは大見出しと小見出しの 2 段だけ使えます。",
+        "only headings and paragraphs can be aligned, in a closed ::: block" => "寄せられるのは見出しと段落だけです。",
         "heading is empty" => "空の見出しがあります。",
         "heading is too long" => "見出しが長すぎます（60 字まで）。",
         "images are not allowed" => "画像は差し込みの「画像」から上げてください。",
@@ -542,6 +702,8 @@ fn error_ja(reason: &str) -> &'static str {
         "showId is invalid" | "showIds is invalid" => "公演が読めません。選び直してください。",
         "too many shows" => "公演は 8 つまで選べます。",
         "you can keep 30 drafts" => "下書きは 30 本までです。使わない下書きを消してください。",
+        // 同じ下書きをアプリと Web で開いていて、もう一方が先に書き換えていた (書く画面は別の下書きに残してから出す)。
+        "draft was changed on another device" => "この下書きは別の端末で書き換えられていました。こちらで書いた分は新しい下書きに残しました。",
         _ => "公開できませんでした。もう一度試してください。",
     }
 }
@@ -609,6 +771,225 @@ pub fn note_web_url_for(id: &str) -> String {
 }
 
 // ---------------------------------------------------------------------------
+// セトリの曲を 1 曲ずつ差し込む (`::setlist[公演id]{from=n to=n}` を曲の数だけ)
+// ---------------------------------------------------------------------------
+//
+// 感想を曲の間に挟めるように、選んだ曲を 1 曲 1 つの差し込みにする。間に何も書かなければ
+// 読む側 (Web・書く画面) で続いた曲がつながった 1 つの表に見える。
+
+/// セトリの 1 行 (選ぶ画面と、書く画面の曲のカードに使う)。Web の書く画面とは JSON (camelCase) でやりとりする。
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct NoteSetlistSong {
+    pub show_id: String,
+    /// 曲順 (M12 の 12)。**歌った行だけを 1 から数えた番号** で、`::setlist{from to}` の範囲と、
+    /// 読む側 (API の `note_render.ts` が使う web_export の `card.setlist[].no`) と同じ数え方。
+    /// DB の `setlist_items.position` (DJ・音源の行も数え、1 から始まるとも限らない) ではない。
+    pub position: u32,
+    /// セクション (「LOVE-Party」など)。無ければ空。
+    pub section: String,
+    pub title: String,
+    /// 歌った人・名義の 1 行 ([`note_setlist_song_sub`] で作る)。
+    pub sub: String,
+    /// ジャケの画像。無ければ None。
+    #[serde(default)]
+    pub artwork_url: Option<String>,
+    /// Apple Music の曲 id (試聴に使う)。無ければ None。
+    #[serde(default)]
+    pub apple_music_id: Option<String>,
+}
+
+/// 曲の差し込みを曲のカードで見せる中身。Web の書く画面とは JSON (camelCase) でやりとりする。
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct NoteSong {
+    pub song_id: String,
+    pub title: String,
+    /// 歌った人の 1 行 ([`note_song_sub`] で作る。読む側の曲の札の `singer` と同じ)。無ければ空。
+    #[serde(default)]
+    pub sub: String,
+    #[serde(default)]
+    pub artwork_url: Option<String>,
+    #[serde(default)]
+    pub apple_music_id: Option<String>,
+    /// 大きいカードの添え書き ([`note_song_detail`] で作る。読む側の曲の札の `detail` と同じ)。無ければ空。
+    #[serde(default)]
+    pub detail: String,
+}
+
+/// 大きい曲のカードの添え書き (「作詞 A ／ 作曲 B」。同じ人なら「作詞・作曲 A」)。どちらも無ければ空。
+/// 読む側の曲の札 (web_export の `cards.rs`) もこれで作る。
+pub fn note_song_detail(lyricist: Option<&str>, composer: Option<&str>) -> String {
+    let clean = |v: Option<&str>| v.map(str::trim).filter(|v| !v.is_empty()).map(str::to_string);
+    match (clean(lyricist), clean(composer)) {
+        (Some(l), Some(c)) if l == c => format!("作詞・作曲 {l}"),
+        (Some(l), Some(c)) => format!("作詞 {l} ／ 作曲 {c}"),
+        (Some(l), None) => format!("作詞 {l}"),
+        (None, Some(c)) => format!("作曲 {c}"),
+        (None, None) => String::new(),
+    }
+}
+
+/// 曲のカードの歌った人の 1 行。読む側の曲の札 (web_export の `cards.rs` の `singer`) と同じく、
+/// 表示用の名義 → ユニット名の順。どちらも無ければ空。
+pub fn note_song_sub(singer_label: Option<&str>, unit_name: Option<&str>) -> String {
+    [singer_label, unit_name]
+        .into_iter()
+        .flatten()
+        .map(str::trim)
+        .find(|s| !s.is_empty())
+        .unwrap_or_default()
+        .to_string()
+}
+
+/// 曲の差し込みを曲のカードの形にする (見つからない曲は飛ばす)。
+pub fn note_songs(snap: &crate::domain::snapshot::Snapshot, song_ids: &[String]) -> Vec<NoteSong> {
+    song_ids
+        .iter()
+        .filter_map(|id| snap.song(id))
+        .map(|song| NoteSong {
+            song_id: song.id.clone(),
+            title: song.title.clone(),
+            sub: note_song_sub(song.singer_label.as_deref(), song.unit_name.as_deref()),
+            artwork_url: song.artwork_url.clone(),
+            apple_music_id: song.apple_music_id.clone(),
+            detail: note_song_detail(song.lyricist.as_deref(), song.composer.as_deref()),
+        })
+        .collect()
+}
+
+/// 選ぶ画面の 1 まとまり (セクションの見出し + 曲)。
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct NoteSetlistPickSection {
+    /// セクションの名前。セクションの無い公演は空 (見出しを出さない)。
+    pub title: String,
+    pub songs: Vec<NoteSetlistSong>,
+}
+
+/// 名前を並べる上限 (超えたら「ほか N 人」)。
+const SONG_SUB_NAMES: usize = 3;
+
+/// 曲のカードの 2 行目。名義 (ユニット名) があればそれ、無ければ歌った人を 3 人まで並べ、
+/// 多ければ「A・B ほか N 人」。誰も分からなければ空。
+pub fn note_setlist_song_sub(unit_name: Option<&str>, performers: &[String]) -> String {
+    if let Some(u) = unit_name.map(str::trim).filter(|u| !u.is_empty()) {
+        return u.to_string();
+    }
+    if performers.len() <= SONG_SUB_NAMES {
+        return performers.join("・");
+    }
+    format!("{} ほか {} 人", performers[..2].join("・"), performers.len() - 2)
+}
+
+/// 公演のセトリを、選ぶ画面と曲のカードの形にする。歌った行だけを披露順に 1 から数える
+/// (DJ・音源再生の行は選べない・数えない。web_export の `cards.rs` と同じ数え方)。
+pub fn note_setlist_songs(snap: &crate::domain::snapshot::Snapshot, show_id: &str) -> Vec<NoteSetlistSong> {
+    let Some(&show) = snap.show_index_by_id.get(show_id) else { return Vec::new() };
+    snap.sung_items_by_show(show)
+        .enumerate()
+        .map(|(n, ii)| {
+            let item = &snap.setlist_items[ii as usize];
+            let names: Vec<String> =
+                snap.performers_by_item[ii as usize].iter().map(|&i| snap.idols[i as usize].name.clone()).collect();
+            let song = &snap.songs[item.song as usize];
+            NoteSetlistSong {
+                show_id: show_id.to_string(),
+                position: n as u32 + 1,
+                section: item.section.clone().unwrap_or_default(),
+                title: song.title.clone(),
+                sub: note_setlist_song_sub(item.unit_name.as_deref(), &names),
+                artwork_url: song.artwork_url.clone(),
+                apple_music_id: song.apple_music_id.clone(),
+            }
+        })
+        .collect()
+}
+
+/// 選ぶ画面の並び。曲順に並べ、続いた同じセクションを 1 つのまとまりにする。
+pub fn note_setlist_pick_sections(songs: &[NoteSetlistSong]) -> Vec<NoteSetlistPickSection> {
+    let mut sorted = songs.to_vec();
+    sorted.sort_by_key(|s| s.position);
+    let mut out: Vec<NoteSetlistPickSection> = Vec::new();
+    for s in sorted {
+        match out.last_mut() {
+            Some(sec) if sec.title == s.section => sec.songs.push(s),
+            _ => out.push(NoteSetlistPickSection { title: s.section.clone(), songs: vec![s] }),
+        }
+    }
+    out
+}
+
+/// 選んだ曲を書く画面に入れる JSON (差し込みのブロックの配列。曲順に、1 曲 1 つ)。
+/// `show_name` は札の名前 (曲のカードで見せるので、ふつうは見えない)。
+pub fn note_setlist_song_blocks_json(songs: &[NoteSetlistSong], positions: &[u32], show_name: &str) -> String {
+    let mut picked: Vec<&NoteSetlistSong> = songs.iter().filter(|s| positions.contains(&s.position)).collect();
+    picked.sort_by_key(|s| s.position);
+    picked.dedup_by_key(|s| s.position);
+    let blocks: Vec<EditorBlock> = picked
+        .into_iter()
+        .map(|s| {
+            let e = Embed { kind: "setlist".into(), id: s.show_id.clone(), range: Some((s.position, s.position)), size: None, hidden: false };
+            let names = HashMap::from([(("setlist".to_string(), s.show_id.clone()), show_name.to_string())]);
+            let mut block = embed_block(&e, &names);
+            if let EditorBlock::Embed { song, .. } = &mut block {
+                *song = Some(song_card(s));
+            }
+            block
+        })
+        .collect();
+    serde_json::to_string(&blocks).unwrap_or_else(|_| "[]".into())
+}
+
+/// セトリの差し込みの範囲 (何曲目から何曲目。両端を含む)。
+#[derive(uniffi::Record, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct NoteSetlistRange {
+    pub from: u32,
+    pub to: u32,
+}
+
+/// 書く画面で、セトリの差し込みの始め (`end` が false) か終わり (true) を `value` 曲目に替える。
+/// 範囲は 1〜`count` 曲目に収め、始めが終わりを越えたら、もう一方の端も同じ曲に寄せる
+/// (3〜5 曲目の始めを 7 曲目にすると 7〜7 曲目)。
+pub fn note_setlist_range_pick(current: NoteSetlistRange, end: bool, value: u32, count: u32) -> NoteSetlistRange {
+    let count = count.max(1);
+    let v = value.clamp(1, count);
+    let (from, to) = (current.from.clamp(1, count), current.to.clamp(1, count));
+    if end {
+        NoteSetlistRange { from: from.min(v), to: v }
+    } else {
+        NoteSetlistRange { from: v, to: to.max(v) }
+    }
+}
+
+/// 範囲を替えたセトリの差し込みを書く画面に戻す JSON (ブロック 1 つ)。伏せた印は持ち越す。
+/// 1 曲だけなら曲のカード、何曲かなら曲の行を並べて見せる。
+pub fn note_setlist_range_block_json(songs: &[NoteSetlistSong], show_id: &str, range: NoteSetlistRange, hidden: bool, show_name: &str) -> String {
+    let from = range.from.max(1);
+    let to = range.to.max(from);
+    let e = Embed { kind: "setlist".into(), id: show_id.into(), range: Some((from, to)), size: None, hidden };
+    let names = HashMap::from([(("setlist".to_string(), show_id.to_string()), show_name.to_string())]);
+    let mut block = embed_block(&e, &names);
+    if let EditorBlock::Embed { song, songs: rows, .. } = &mut block {
+        fill_setlist_cards(song, rows, songs, show_id, from, to);
+    }
+    serde_json::to_string(&block).unwrap_or_default()
+}
+
+/// 本文に出てくる、セトリの差し込みの公演 (曲のカード・曲の行を見せるためにセトリを読む公演)。
+pub fn note_setlist_song_shows(markdown: &str) -> Vec<String> {
+    let doc = imas_article::parse(markdown, Syntax::NOTE);
+    let mut out: Vec<String> = Vec::new();
+    for b in doc.flat_blocks() {
+        if let Block::Embed(e) = b {
+            if e.kind == "setlist" && e.range.is_some() && !out.contains(&e.id) {
+                out.push(e.id.clone());
+            }
+        }
+    }
+    out
+}
+
+// ---------------------------------------------------------------------------
 // 参戦レポの公演 (同じライブの DAY1・DAY2 をまとめて 1 本に書ける)
 // ---------------------------------------------------------------------------
 
@@ -638,6 +1019,25 @@ pub struct NoteShowChoice {
     pub hint: Option<String>,
 }
 
+/// 参戦レポ・セトリの差し込みに選べる公演か。開催日を過ぎていて (`date <= today`、どちらも
+/// `yyyy-MM-dd`)、歌った行のあるセトリが入っている公演だけ。開催前やセトリ未登録の公演は
+/// レポに付けても読む側に何も出ないので、選ぶ一覧から外す。
+pub fn note_show_reportable(date: &str, today: &str, sung_count: u32) -> bool {
+    sung_count > 0 && !date.is_empty() && date <= today
+}
+
+/// `show_ids` のうち参戦レポに選べる公演だけ (来た順のまま)。日付と歌った行の数はスナップショットから引く。
+pub fn note_reportable_show_ids(snap: &crate::domain::snapshot::Snapshot, show_ids: &[String], today: &str) -> Vec<String> {
+    show_ids
+        .iter()
+        .filter(|id| {
+            let Some(&i) = snap.show_index_by_id.get(id.as_str()) else { return false };
+            note_show_reportable(&snap.shows[i as usize].date, today, snap.sung_items_by_show(i).count() as u32)
+        })
+        .cloned()
+        .collect()
+}
+
 /// 古い順 (日付が同じなら来た順のまま)。
 fn oldest_first(shows: &[&NoteShowCandidate]) -> Vec<NoteShowCandidate> {
     let mut v: Vec<NoteShowCandidate> = shows.iter().map(|c| (*c).clone()).collect();
@@ -662,29 +1062,73 @@ fn group_label(shows: &[NoteShowCandidate]) -> String {
     crate::domain::show_naming::shows_group_title(&shows[0].event_name, &named)
 }
 
-/// 公演を選ぶ一覧の行 (`candidates` は並べたい順。ふつうは新しい順)。
+/// 公演を選ぶ一覧の 1 ライブ分 (見出し + 行)。
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
+pub struct NoteShowSection {
+    /// 見出し (ライブ名)。
+    pub title: String,
+    pub rows: Vec<NoteShowRow>,
+}
+
+/// 見出しの下の 1 行。押すと `choice` の公演 (ぜんぶ) を選んだことになる。
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
+pub struct NoteShowRow {
+    /// 行の題 (見出しのライブ名は繰り返さない。「DAY1」「参加した 2 公演をまとめて」)。
+    pub title: String,
+    /// 添える 1 行 (日付「11/22 (土)」、まとめた行は「DAY1・DAY2」)。
+    pub detail: Option<String>,
+    /// 選んだときに渡すもの (呼び名はライブ名入りの正式なもの)。
+    pub choice: NoteShowChoice,
+}
+
+/// 公演を選ぶ一覧 (`candidates` は並べたい順。ふつうは新しい順)。
 ///
-/// 同じライブの公演が 2 つ以上あれば (`groups` のとき)、そのライブの公演の前に
-/// 「ライブ名 DAY1・DAY2」の 1 行を置く。押せば 1 タップで全部の公演のレポになる
-/// (年の振り返りと同じく、同じライブの DAY1・DAY2 は 1 行にまとめる)。
-/// [`NOTE_MAX_SHOWS`] を超えるライブ (長いツアー) はまとめない。
-pub fn note_show_choices(candidates: &[NoteShowCandidate], groups: bool) -> Vec<NoteShowChoice> {
+/// ライブごとに見出しを 1 つ立て、その下に公演を**古い順** (DAY1 → DAY2) に並べる。
+/// 行にはライブ名を繰り返さず、見分け (DAY1 / 昼公演) と日付だけを出す — 長いライブ名が
+/// 行ごとに繰り返されて途中で切れ、どれが同じライブか読めなくなるのを避ける。
+/// `groups` で同じライブに 2 公演以上 ([`NOTE_MAX_SHOWS`] まで) 参加していれば、先頭に
+/// 「参加した N 公演をまとめて」の行を置く。
+/// `query` が空でなければ、ライブ名か行の題・日付に当たる行だけ残す (ライブ名に当たればそのライブは全部)。
+pub fn note_show_sections(candidates: &[NoteShowCandidate], groups: bool, query: &str) -> Vec<NoteShowSection> {
+    let needle = crate::domain::text_search_index::FoldedNeedle::new(query.trim());
     let mut out = Vec::new();
     for g in by_event(candidates) {
-        if groups && g.len() >= 2 && g.len() <= NOTE_MAX_SHOWS as usize {
-            let shows = oldest_first(&g);
-            out.push(NoteShowChoice {
-                show_ids: shows.iter().map(|c| c.id.clone()).collect(),
-                label: group_label(&shows),
-                hint: Some(format!("{} 公演をまとめて", shows.len())),
+        let shows = oldest_first(&g);
+        let title = shows[0].event_name.clone();
+        let mut rows = Vec::new();
+        if groups && shows.len() >= 2 && shows.len() <= NOTE_MAX_SHOWS as usize {
+            let full = group_label(&shows);
+            let days = full.strip_prefix(&title).map(str::trim).filter(|d| !d.is_empty()).map(str::to_string);
+            rows.push(NoteShowRow {
+                title: format!("参加した {} 公演をまとめて", shows.len()),
+                detail: days,
+                choice: NoteShowChoice {
+                    show_ids: shows.iter().map(|c| c.id.clone()).collect(),
+                    label: full,
+                    hint: Some(format!("{} 公演をまとめて", shows.len())),
+                },
             });
         }
-        for c in g {
-            out.push(NoteShowChoice {
-                show_ids: vec![c.id.clone()],
-                label: group_label(std::slice::from_ref(c)),
-                hint: None,
+        for c in &shows {
+            let identity = crate::domain::show_naming::show_identity(&c.event_name, &c.show_name, &c.date);
+            let label = identity.title();
+            let date = crate::domain::date_display::short_with_weekday(&c.date);
+            let (row_title, detail) = if identity.short.is_name() {
+                (identity.short.into_text(), Some(date).filter(|d| !d.is_empty()))
+            } else {
+                (identity.short.into_text(), None)
+            };
+            rows.push(NoteShowRow {
+                title: row_title,
+                detail,
+                choice: NoteShowChoice { show_ids: vec![c.id.clone()], label, hint: None },
             });
+        }
+        if !needle.is_empty() && !needle.matches(&title) {
+            rows.retain(|r| needle.matches(&r.title) || needle.matches_opt(r.detail.as_deref()) || needle.matches(&r.choice.label));
+        }
+        if !rows.is_empty() {
+            out.push(NoteShowSection { title, rows });
         }
     }
     out
@@ -830,34 +1274,239 @@ pub fn note_moderation_rejection_message(status: u16, response_json: &str) -> St
 mod tests {
     use super::*;
 
+    #[test]
+    fn reportable_needs_past_date_and_sung_setlist() {
+        assert!(note_show_reportable("2026-12-01", "2026-12-13", 20));
+        assert!(note_show_reportable("2026-12-13", "2026-12-13", 1));
+        assert!(!note_show_reportable("2026-12-14", "2026-12-13", 20), "開催前");
+        assert!(!note_show_reportable("2026-12-01", "2026-12-13", 0), "セトリ未登録");
+        assert!(!note_show_reportable("", "2026-12-13", 5), "日付なし");
+    }
+
     fn cand(id: &str, event: &str, show: &str, date: &str) -> NoteShowCandidate {
         NoteShowCandidate { id: id.into(), event_id: event.into(), event_name: format!("LIVE {event}"), show_name: show.into(), date: date.into() }
     }
 
+    fn song(pos: u32, section: &str, title: &str) -> NoteSetlistSong {
+        NoteSetlistSong {
+            show_id: "sh1".into(),
+            position: pos,
+            section: section.into(),
+            title: title.into(),
+            sub: format!("人{pos}"),
+            artwork_url: None,
+            apple_music_id: None,
+        }
+    }
+
     #[test]
-    fn show_choices_group_same_event_days() {
+    fn large_headings_and_aligns_round_trip_through_the_editor() {
+        let md = "# LOVE-Party\n\n## MC\n\n::: center\n# 真ん中\n\n「ありがとう」\n:::\n\n::: right\n— 挨拶より\n:::\n";
+        let json = note_editor_json(md, &[], &[], &[]);
+        assert!(json.contains(r#"{"t":"h","text":"LOVE-Party","big":true}"#), "{json}");
+        assert!(json.contains(r#"{"t":"h","text":"真ん中","big":true,"align":"center"}"#), "{json}");
+        assert!(json.contains(r#""align":"right""#), "{json}");
+        assert_eq!(note_markdown_from_editor_json(&json), md);
+        // 左寄せ・知らない寄せは囲まない。続いた同じ寄せは 1 つの囲みに。
+        let j = r#"{"blocks":[{"t":"p","runs":[{"text":"a"}],"align":"left"},{"t":"p","runs":[{"text":"b"}],"align":"center"},{"t":"h","text":"c","align":"center"},{"t":"p","runs":[{"text":"d"}],"align":"right"}]}"#;
+        assert_eq!(note_markdown_from_editor_json(j), "a\n\n::: center\nb\n\n## c\n:::\n\n::: right\nd\n:::\n");
+    }
+
+    #[test]
+    fn single_song_setlist_embeds_show_as_song_cards() {
+        let songs = vec![song(12, "LOVE-Party", "Palette"), song(14, "LOVE-Party", "もしも")];
+        let json = note_setlist_song_blocks_json(&songs, &[14, 12, 12, 99], "LIVE DAY1");
+        let blocks: Vec<serde_json::Value> = serde_json::from_str(&json).unwrap();
+        assert_eq!(blocks.len(), 2);
+        assert_eq!(blocks[0]["from"], 12);
+        assert_eq!(blocks[0]["to"], 12);
+        assert_eq!(blocks[0]["song"]["title"], "Palette");
+        assert_eq!(blocks[1]["song"]["no"], 14);
+        // 書く画面に入れて戻すと、1 曲ずつの差し込みになる (カードの中身は持たない)。
+        let doc = format!(r#"{{"blocks":[{},{{"t":"p","runs":[{{"text":"感想"}}]}},{}]}}"#, blocks[0], blocks[1]);
+        let md = note_markdown_from_editor_json(&doc);
+        assert_eq!(md, "::setlist[sh1]{from=12 to=12}\n\n感想\n\n::setlist[sh1]{from=14 to=14}\n");
+        assert_eq!(note_setlist_song_shows(&md), vec!["sh1"]);
+        // 読み込むと曲のカードに戻る。何曲かのセトリは曲の行を並べる (セトリに無い曲順は飛ばす)。
+        let back = note_editor_json(&(md + "\n::setlist[sh1]{from=11 to=14}\n"), &[], &songs, &[]);
+        assert!(back.contains(r#""song":{"no":12,"title":"Palette","sub":"人12"}"#), "{back}");
+        assert_eq!(back.matches(r#""song""#).count(), 2);
+        assert!(back.contains(r#""songs":[{"no":12,"#), "{back}");
+        assert_eq!(note_setlist_song_shows("::setlist[a]{from=1 to=3}\n\n::setlist[b]\n"), vec!["a"]);
+    }
+
+    #[test]
+    fn song_card_carries_artwork_and_preview_id_only_when_safe() {
+        let mut ok = song(1, "", "Palette");
+        ok.artwork_url = Some("https://is1.mzstatic.com/a.jpg".into());
+        ok.apple_music_id = Some("1234567890".into());
+        let mut bad = song(2, "", "もしも");
+        bad.artwork_url = Some("javascript:alert(1)".into());
+        bad.apple_music_id = Some("12a".into());
+        let json = note_setlist_song_blocks_json(&[ok, bad], &[1, 2], "LIVE");
+        let blocks: Vec<serde_json::Value> = serde_json::from_str(&json).unwrap();
+        assert_eq!(blocks[0]["song"]["art"], "https://is1.mzstatic.com/a.jpg");
+        assert_eq!(blocks[0]["song"]["am"], "1234567890");
+        assert!(blocks[1]["song"].get("art").is_none());
+        assert!(blocks[1]["song"].get("am").is_none());
+    }
+
+    #[test]
+    fn single_song_embed_shows_as_song_card_without_number() {
+        let card = NoteSong {
+            song_id: "s1".into(),
+            title: "THE IDOLM@STER".into(),
+            sub: "765PRO ALLSTARS".into(),
+            artwork_url: Some("https://is1.mzstatic.com/a.jpg".into()),
+            apple_music_id: Some("1234567890".into()),
+            detail: "作詞・作曲 中川浩二".into(),
+        };
+        let j = note_song_block_json(&card);
+        let block: serde_json::Value = serde_json::from_str(&j).unwrap();
+        assert_eq!(block["kind"], "song");
+        assert_eq!(block["id"], "s1");
+        assert!(block["song"].get("no").is_none(), "{j}");
+        assert_eq!(block["song"]["title"], "THE IDOLM@STER");
+        assert_eq!(block["song"]["sub"], "765PRO ALLSTARS");
+        assert_eq!(block["song"]["art"], "https://is1.mzstatic.com/a.jpg");
+        assert_eq!(block["song"]["am"], "1234567890");
+        // 書く画面に入れて戻すと曲の差し込みだけ (カードの中身は持たない)。読み込むと曲のカードに戻る。
+        let md = note_markdown_from_editor_json(&format!(r#"{{"blocks":[{j}]}}"#));
+        assert_eq!(md, "::song[s1]\n");
+        assert_eq!(note_embedded_song_ids(&(md.clone() + "\n::song[s1]\n\n::idol[i1]\n")), vec!["s1"]);
+        let back = note_editor_json(&md, &[], &[], &[card]);
+        assert!(back.contains(r#""song":{"title":"THE IDOLM@STER","sub":"765PRO ALLSTARS""#), "{back}");
+        // 中身の引けない曲は札のまま。
+        assert!(!note_editor_json(&md, &[], &[], &[]).contains(r#""song":{"#));
+    }
+
+    #[test]
+    fn song_size_round_trips_through_editor() {
+        let back = note_editor_json("::song[s1]{size=large}\n\n::song[s2]", &[], &[], &[]);
+        assert!(back.contains(r#""kind":"song","id":"s1","size":"large""#), "{back}");
+        let j = r#"{"blocks":[{"t":"embed","kind":"song","id":"s1","size":"small"},{"t":"embed","kind":"song","id":"s2","size":"huge"},{"t":"embed","kind":"idol","id":"i1","size":"small"}]}"#;
+        assert_eq!(note_markdown_from_editor_json(j), "::song[s1]{size=small}\n\n::song[s2]\n\n::idol[i1]\n");
+    }
+
+    #[test]
+    fn hidden_setlist_song_round_trips_through_editor() {
+        let back = note_editor_json("::setlist[sh]{from=2 to=2 hidden}\n\n::setlist[sh]{from=3 to=3}", &[], &[], &[]);
+        assert!(back.contains(r#""from":2,"to":2,"hidden":true"#), "{back}");
+        assert!(!back.contains(r#""from":3,"to":3,"hidden""#), "{back}");
+        // 伏せられるのはセトリだけ (ほかの差し込みの hidden は落とす)。
+        let j = r#"{"blocks":[{"t":"embed","kind":"setlist","id":"sh","from":2,"to":2,"hidden":true},{"t":"embed","kind":"song","id":"s1","hidden":true}]}"#;
+        assert_eq!(note_markdown_from_editor_json(j), "::setlist[sh]{from=2 to=2 hidden}\n\n::song[s1]\n");
+    }
+
+    #[test]
+    fn song_detail_names_lyricist_and_composer() {
+        assert_eq!(note_song_detail(Some("A"), Some("B")), "作詞 A ／ 作曲 B");
+        assert_eq!(note_song_detail(Some("A"), Some("A")), "作詞・作曲 A");
+        assert_eq!(note_song_detail(None, Some(" B ")), "作曲 B");
+        assert_eq!(note_song_detail(Some(""), None), "");
+    }
+
+    #[test]
+    fn song_sub_matches_reading_card_singer() {
+        assert_eq!(note_song_sub(Some("765PRO ALLSTARS"), Some("ユニット")), "765PRO ALLSTARS");
+        assert_eq!(note_song_sub(Some("  "), Some("ユニット")), "ユニット");
+        assert_eq!(note_song_sub(None, None), "");
+        let snap = crate::test_support::bundle_snapshot();
+        let id = snap.songs[0].id.clone();
+        let got = note_songs(&snap, &[id.clone(), "no_such_song".into()]);
+        assert_eq!(got.len(), 1);
+        assert_eq!(got[0].song_id, id);
+    }
+
+    #[test]
+    fn setlist_songs_count_only_sung_rows_from_one() {
+        let snap = crate::test_support::bundle_snapshot();
+        // DJ・音源の行を含む公演 (DB の position と歌った曲の番号がずれる公演)。
+        let show = (0..snap.shows.len() as u32)
+            .find(|&s| {
+                let items = &snap.setlist_items_by_show[s as usize];
+                items.iter().any(|&i| !snap.setlist_items[i as usize].is_sung())
+                    && items.iter().filter(|&&i| snap.setlist_items[i as usize].is_sung()).count() >= 3
+            })
+            .expect("音源の行を含む公演がある");
+        let id = snap.shows[show as usize].id.clone();
+        let songs = note_setlist_songs(&snap, &id);
+        let sung: Vec<u32> = snap.sung_items_by_show(show).collect();
+        assert_eq!(songs.len(), sung.len());
+        assert_eq!(songs.iter().map(|s| s.position).collect::<Vec<_>>(), (1..=sung.len() as u32).collect::<Vec<_>>());
+        assert_eq!(songs[0].title, snap.songs[snap.setlist_items[sung[0] as usize].song as usize].title);
+        assert!(note_setlist_songs(&snap, "no-such-show").is_empty());
+    }
+
+    #[test]
+    fn setlist_pick_sections_and_song_sub() {
+        let songs = vec![song(3, "B", "c"), song(1, "A", "a"), song(2, "A", "b"), song(4, "", "d")];
+        let secs = note_setlist_pick_sections(&songs);
+        assert_eq!(secs.iter().map(|s| (s.title.as_str(), s.songs.len())).collect::<Vec<_>>(), vec![("A", 2), ("B", 1), ("", 1)]);
+        let names: Vec<String> = ["あ", "い", "う", "え"].iter().map(|s| s.to_string()).collect();
+        assert_eq!(note_setlist_song_sub(Some("ユニット"), &names), "ユニット");
+        assert_eq!(note_setlist_song_sub(Some(" "), &names[..3]), "あ・い・う");
+        assert_eq!(note_setlist_song_sub(None, &names), "あ・い ほか 2 人");
+        assert_eq!(note_setlist_song_sub(None, &[]), "");
+    }
+
+    #[test]
+    fn show_sections_one_heading_per_event_days_in_order() {
         // 新しい順 (参加を付けた公演の並び)。
         let c = vec![
             cand("b2", "B", "DAY2", "2026-05-03"),
             cand("b1", "B", "DAY1", "2026-05-02"),
             cand("a1", "A", "LIVE A", "2026-04-01"),
         ];
-        let rows = note_show_choices(&c, true);
-        let ids: Vec<Vec<&str>> = rows.iter().map(|r| r.show_ids.iter().map(String::as_str).collect()).collect();
-        assert_eq!(ids, vec![vec!["b1", "b2"], vec!["b2"], vec!["b1"], vec!["a1"]]);
-        assert_eq!(rows[0].label, "LIVE B DAY1・DAY2");
-        assert_eq!(rows[0].hint.as_deref(), Some("2 公演をまとめて"));
-        assert_eq!(rows[1].label, "LIVE B DAY2");
-        assert_eq!(rows[1].hint, None);
-        assert_eq!(rows[3].label, "LIVE A");
-        // セトリの差し込みなど 1 公演だけ選ぶときはまとめない。
-        assert_eq!(note_show_choices(&c, false).len(), 3);
+        let s = note_show_sections(&c, true, "");
+        assert_eq!(s.iter().map(|x| x.title.as_str()).collect::<Vec<_>>(), vec!["LIVE B", "LIVE A"]);
+        let b: Vec<(&str, Option<&str>, Vec<&str>)> = s[0]
+            .rows
+            .iter()
+            .map(|r| (r.title.as_str(), r.detail.as_deref(), r.choice.show_ids.iter().map(String::as_str).collect()))
+            .collect();
+        assert_eq!(
+            b,
+            vec![
+                ("参加した 2 公演をまとめて", Some("DAY1・DAY2"), vec!["b1", "b2"]),
+                ("DAY1", Some("5/2 (土)"), vec!["b1"]),
+                ("DAY2", Some("5/3 (日)"), vec!["b2"]),
+            ]
+        );
+        // 選んだときの呼び名はライブ名入り。
+        assert_eq!(s[0].rows[0].choice.label, "LIVE B DAY1・DAY2");
+        assert_eq!(s[0].rows[2].choice.label, "LIVE B DAY2");
+        // 見分けの無い 1 公演のライブは日付が題 (同じ日付を 2 度出さない)。
+        assert_eq!(s[1].rows.len(), 1);
+        assert_eq!(s[1].rows[0].title, "4/1 (水)");
+        assert_eq!(s[1].rows[0].detail, None);
+        assert_eq!(s[1].rows[0].choice.label, "LIVE A");
+        // セトリの差し込み (1 公演だけ選ぶ) はまとめ行を置かない。
+        assert_eq!(note_show_sections(&c, false, "")[0].rows.len(), 2);
     }
 
     #[test]
-    fn show_choices_skip_long_tours() {
+    fn show_sections_filter_by_query() {
+        let c = vec![
+            cand("b2", "B", "DAY2", "2026-05-03"),
+            cand("b1", "B", "DAY1", "2026-05-02"),
+            cand("a1", "A", "LIVE A", "2026-04-01"),
+        ];
+        // ライブ名に当たればそのライブは全部。
+        let s = note_show_sections(&c, true, "live b");
+        assert_eq!(s.len(), 1);
+        assert_eq!(s[0].rows.len(), 3);
+        // 行の題に当たればその行だけ (まとめ行の DAY1・DAY2 も当たる)。
+        let s = note_show_sections(&c, true, "day2");
+        assert_eq!(s.len(), 1);
+        assert_eq!(s[0].rows.iter().map(|r| r.title.as_str()).collect::<Vec<_>>(), vec!["参加した 2 公演をまとめて", "DAY2"]);
+        assert!(note_show_sections(&c, true, "zzz").is_empty());
+    }
+
+    #[test]
+    fn show_sections_skip_grouping_long_tours() {
         let c: Vec<_> = (1..=9).map(|i| cand(&format!("t{i}"), "T", &format!("DAY{i}"), &format!("2026-06-{i:02}"))).collect();
-        assert!(note_show_choices(&c, true).iter().all(|r| r.show_ids.len() == 1));
+        assert!(note_show_sections(&c, true, "")[0].rows.iter().all(|r| r.choice.show_ids.len() == 1));
     }
 
     #[test]
@@ -964,7 +1613,7 @@ mod tests {
     #[test]
     fn editor_round_trip_keeps_note_syntax() {
         let md = "## MC\n\nとても**よかった**し[自分REST@RT](song:s1)も\n2 行目\n\n- 項目\n\n> 引用の文\n> 続き\n\n---\n\n::setlist[show_1]{from=19 to=21}\n\n::web[https://i.imgur.com/a.png]\n";
-        let json = note_editor_json(md, &[name("setlist", "show_1", "〇〇 DAY1")]);
+        let json = note_editor_json(md, &[name("setlist", "show_1", "〇〇 DAY1")], &[], &[]);
         assert!(json.contains(r#""caption":"セトリ · 〇〇 DAY1 · 19〜21 曲目""#), "{json}");
         assert!(json.contains(r#""image":true"#));
         assert_eq!(note_markdown_from_editor_json(&json), md);
@@ -1006,7 +1655,12 @@ mod tests {
     fn publish_problems() {
         assert_eq!(note_publish_problem(" ", "本文").as_deref(), Some("題を入れてください。"));
         assert_eq!(note_publish_problem("題", "").as_deref(), Some("本文が空です。"));
-        assert_eq!(note_publish_problem("題", "# 大見出し").as_deref(), Some("見出しは 1 段だけ使えます。（1 行目あたり）"));
+        assert_eq!(note_publish_problem("題", "# 大見出し"), None);
+        assert_eq!(
+            note_publish_problem("題", "### 小さすぎ").as_deref(),
+            Some("見出しは大見出しと小見出しの 2 段だけ使えます。（1 行目あたり）")
+        );
+        assert_eq!(note_publish_problem("題", "::: center\n- 項目\n:::").as_deref(), Some("寄せられるのは見出しと段落だけです。（1 行目あたり）"));
         assert_eq!(note_publish_problem("題", "本文"), None);
     }
 
@@ -1014,7 +1668,36 @@ mod tests {
     fn rejection_messages() {
         assert_eq!(note_rejection_message(400, r#"{"error":"heading is empty (line 3)"}"#), "空の見出しがあります。（3 行目あたり）");
         assert!(note_rejection_message(429, r#"{"error":"you can publish 5 notes a day"}"#).contains("1 日 5 本"));
+        assert!(note_rejection_message(409, r#"{"error":"draft was changed on another device","conflict":true}"#).contains("新しい下書きに残しました"));
         assert!(note_rejection_message(0, "").contains("通信"));
         assert_eq!(note_web_url_for("abc"), "https://idollivedb.fugaapp.site/notes/abc/");
+    }
+
+    #[test]
+    fn setlist_range_pick_keeps_order_and_bounds() {
+        let r = |from, to| NoteSetlistRange { from, to };
+        assert_eq!(note_setlist_range_pick(r(3, 5), false, 4, 20), r(4, 5));
+        assert_eq!(note_setlist_range_pick(r(3, 5), false, 7, 20), r(7, 7));
+        assert_eq!(note_setlist_range_pick(r(3, 5), true, 9, 20), r(3, 9));
+        assert_eq!(note_setlist_range_pick(r(3, 5), true, 2, 20), r(2, 2));
+        assert_eq!(note_setlist_range_pick(r(3, 5), true, 99, 20), r(3, 20));
+        assert_eq!(note_setlist_range_pick(r(3, 5), false, 0, 20), r(1, 5));
+    }
+
+    #[test]
+    fn setlist_range_block_switches_between_card_and_rows() {
+        let songs = vec![song(1, "", "A"), song(2, "", "B"), song(3, "", "C")];
+        let one: serde_json::Value =
+            serde_json::from_str(&note_setlist_range_block_json(&songs, "sh1", NoteSetlistRange { from: 2, to: 2 }, true, "DAY1")).unwrap();
+        assert_eq!(one["song"]["title"], "B");
+        assert_eq!(one["hidden"], true);
+        assert!(one.get("songs").is_none());
+        let many: serde_json::Value =
+            serde_json::from_str(&note_setlist_range_block_json(&songs, "sh1", NoteSetlistRange { from: 1, to: 3 }, false, "DAY1")).unwrap();
+        assert!(many.get("song").is_none());
+        assert_eq!(many["songs"].as_array().unwrap().len(), 3);
+        assert_eq!(many["caption"], "セトリ · DAY1 · 1〜3 曲目");
+        let doc = format!(r#"{{"blocks":[{many}]}}"#);
+        assert_eq!(note_markdown_from_editor_json(&doc), "::setlist[sh1]{from=1 to=3}\n");
     }
 }

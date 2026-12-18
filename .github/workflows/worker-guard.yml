@@ -37,7 +37,7 @@ jobs:
 
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
-          node-version: '20'
+          node-version: 24
           cache: npm
           cache-dependency-path: imas-live-api/package-lock.json
 
@@ -59,7 +59,7 @@ jobs:
       # vitest (Workers ランタイム上)。型が通っても契約は壊れうる —
       # 特に GET /calls/dashboard は「応答にも発行 SQL にも歌詞の断片を出さない」ことを
       # テストでしか担保できない (test/calls_dashboard.test.ts)。
-      # coverage は vitest.config.ts で常時 on。レポートは coverage/ に出る。
+      # coverage は vitest.config.mts で常時 on。レポートは coverage/ に出る。
       - name: Test
         run: npm test
 

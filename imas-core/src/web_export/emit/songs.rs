@@ -142,7 +142,7 @@ pub fn song_page(ctx: &Ctx, song_id: &str) -> Option<SongPage> {
                     .map(|i| LyricPartCastMember {
                         id: i.id.clone(),
                         name: idol_short_name(&i.name, i.given_name.as_deref(), i.nickname.as_deref()).to_string(),
-                        theme_key: ctx.idol_theme(&i.id),
+                        theme_key: ctx.singer_theme(record.unit_id.as_deref(), &i.id),
                     })
                     .collect()
             } else {

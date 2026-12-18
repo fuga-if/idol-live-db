@@ -1,6 +1,6 @@
 // Discord の窓口フォーラム → 非公開リポジトリの issue (discord_inquiries.ts)。
 // Discord / GitHub への通信は fetchMock で返す。
-import { fetchMock } from "cloudflare:test";
+import { fetchMock } from "./support/fetch_mock";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { makeEnv } from "./support/worker";
 import { exec, row } from "./support/d1";

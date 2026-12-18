@@ -20,6 +20,9 @@ jobs:
   collect:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # CLOUDFLARE_OBSERVABILITY_TOKEN は environment "cloudflare" の secret に置く
+    # (main / develop だけが読める。このジョブは develop で走る)。
+    environment: cloudflare
     permissions:
       contents: write
     steps:

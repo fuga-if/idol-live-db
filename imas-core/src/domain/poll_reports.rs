@@ -73,8 +73,10 @@ pub struct PollModerationInput {
     pub my_rating: Option<String>,
     /// 見ている人が bad (通報) したか (サーバーの reported_by_me)。
     pub reported_by_me: bool,
-    /// 運営にだけ返る件数。
+    /// 運営にだけ返る Good の件数。
     pub good_count: Option<u32>,
+    /// 使わない (Bad の件数は運営にも出さない。fuga「Bad数は見れない方がよさそう」2026-12-11)。
+    /// FFI の形を変えないために残してある。古いサーバーが返しても画面には出さない。
     pub bad_count: Option<u32>,
 }
 
@@ -102,7 +104,7 @@ pub struct PollModerationView {
     pub shows_rating: bool,
     /// 今の自分の good / bad。
     pub rating: Option<PollRating>,
-    /// 運営にだけ出す件数の一行 (「Good 4・Bad 1」)。数は表に出さない。
+    /// 運営にだけ出す件数の一行 (「Good 4」)。数は表に出さない。Bad の件数は運営にも出さない (Discord の通知で分かる)。
     pub admin_tally: Option<String>,
     /// 詳細の頭に出す帯。
     pub notice: Option<PollModerationNotice>,
@@ -142,8 +144,8 @@ pub fn poll_moderation_view(input: &PollModerationInput) -> PollModerationView {
     } else {
         None
     };
-    let admin_tally = match (input.is_admin, input.good_count, input.bad_count) {
-        (true, Some(g), Some(b)) => Some(format!("Good {g}・Bad {b}")),
+    let admin_tally = match (input.is_admin, input.good_count) {
+        (true, Some(g)) => Some(format!("Good {g}")),
         _ => None,
     };
     PollModerationView {
@@ -229,7 +231,7 @@ mod tests {
         let mut i = input("active", false, true, None);
         i.good_count = Some(4);
         i.bad_count = Some(1);
-        assert_eq!(poll_moderation_view(&i).admin_tally.as_deref(), Some("Good 4・Bad 1"));
+        assert_eq!(poll_moderation_view(&i).admin_tally.as_deref(), Some("Good 4"));
         i.is_admin = false;
         assert!(poll_moderation_view(&i).admin_tally.is_none());
     }

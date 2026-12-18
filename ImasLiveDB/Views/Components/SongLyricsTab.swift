@@ -846,7 +846,7 @@ struct SongLyricsTab: View {
     /// ソロ曲 (原唱者 1 人) では空にして、帯も名前も出さない。
     private var partCast: LyricPartCast {
         lyricPartsApplicable(originalArtistCount: UInt32(vm.originalArtists.count))
-            ? LyricPartCast(artists: vm.originalArtists) : .empty
+            ? LyricPartCast(artists: vm.originalArtists, colors: vm.singerColors) : .empty
     }
 
     // MARK: - 行の区切り (くっつける / 切り離す)

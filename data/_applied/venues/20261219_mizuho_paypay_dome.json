@@ -1,0 +1,14 @@
+{
+ "title": "みずほPayPayドーム福岡を追加",
+ "author": "claude (daily-data-crawl 2026-12-19)",
+ "source": "https://www.softbankhawks.co.jp/stadium/ / https://anisama.tv/2027/fukuoka/",
+ "venues": [
+  {
+   "id": "venue_みずほpaypayドーム福岡",
+   "name": "みずほPayPayドーム福岡",
+   "name_kana": "みずほぺいぺいどーむふくおか",
+   "prefecture": "福岡",
+   "aliases": "福岡PayPayドーム,PayPayドーム,福岡ヤフオク!ドーム,福岡ドーム"
+  }
+ ]
+}

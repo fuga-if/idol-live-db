@@ -1,5 +1,6 @@
 ---
 import DetailLayout from "../../layouts/DetailLayout.astro";
+import MarkBar from "../../components/MarkBar.astro";
 import Section from "../../components/Section.astro";
 import ArticleBlock from "../../components/ArticleBlock.astro";
 import Artwork from "../../components/Artwork.astro";
@@ -83,6 +84,8 @@ const song = page<SongPage>(Astro.props.data);
       </Fragment>
       {song.appleMusicUrl && <a class="btn btn--ghost dhead__action" href={song.appleMusicUrl}>Apple Music</a>}
     </DetailHead>
+    {/* 自分の記録 (ログイン中だけ。アプリと同じ記録をアカウントで同期) */}
+    <MarkBar entity="song" id={song.id} kinds={["favorite", "owned", "note"]} />
     <StatStrip items={song.statTiles} label="この曲の数" />
   </Fragment>
 

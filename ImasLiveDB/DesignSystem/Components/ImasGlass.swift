@@ -31,3 +31,22 @@ extension View {
         background(DS.surface.opacity(0.82), in: Capsule())
     }
 }
+
+extension View {
+    /// このスクロールに OS の「端の効果」(iOS 26 のナビバー裏のぼかし・帯) を描かせない。
+    /// 横に流す切り替え (`ImasTabs`) のように、ナビバーのすぐ下に置く小さなスクロールに付ける。
+    /// 付けないと、ナビバーがこのスクロールを画面の本体と取り違え、バーの裏にこの幅だけの箱と
+    /// 下端の線が出た (Pデスク、2026-12-13)。iOS 17〜25 と古い SDK では何もしない。
+    @ViewBuilder
+    func imasNoScrollEdgeEffect() -> some View {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *) {
+            scrollEdgeEffectHidden(true, for: .all)
+        } else {
+            self
+        }
+        #else
+        self
+        #endif
+    }
+}

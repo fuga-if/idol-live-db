@@ -38,7 +38,10 @@ data class UserMark(
         const val FAVORITE = "favorite"   // お気に入り
         const val ATTENDED = "attended"   // 参加
         const val MEMO = "memo"
-        const val OWNED = "owned"         // 所持 (KAMISABI カード等の収集物)
+        const val OWNED = "owned"         // 所持 (KAMISABI カード等の収集物)。ライブ (event) に付けると「円盤を持っている」
+        /** 視聴済み。公演 (show) に付ける。アーカイブ・円盤・レンタル…手段を問わず「あとから見た」の印。
+         *  参加 ([ATTENDED]) とは別で、回収・参加ライブの数には数えない。iOS・コア (watchedMarkKind) と同じ名前。 */
+        const val WATCHED = "watched"
         /** 楽曲の習熟度。text_value に序数 "1".."8" を入れる (ラベルは設定側)。 */
         const val MASTERY = "mastery"
         /** 歌詞の「ここ好き」。曲 1 行の text_value に行 ID の並び (並べ方はコアの lyricLikesToggle)。

@@ -26,6 +26,7 @@ struct NotesView: View {
     @State private var reporting: NoteService.Item?
     @State private var showsReported = false
     @Environment(\.openURL) private var openURL
+    @Environment(\.scenePhase) private var scenePhase
 
     /// `initialTab`: 0 = みんな、1 = 自分。
     init(initialTab: Int = 0) {
@@ -60,6 +61,10 @@ struct NotesView: View {
         .refreshable { await load() }
         .task { await load() }
         .onChange(of: tab) { _, _ in Task { await load() } }
+        // Web で書いた下書き・公開したブログを、アプリに戻ったときに拾う (書く画面を開いている間は読まない)。
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active, editing == nil { Task { await load() } }
+        }
         .sheet(isPresented: $showsStart) {
             NoteStartSheet { request in
                 showsStart = false
@@ -183,7 +188,9 @@ struct NotesView: View {
                     .contextMenu {
                         if let url = URL(string: noteWebUrlFor(id: item.id)) {
                             Button { openURL(url) } label: { Label("ページを見る", systemImage: "safari") }
-                            ShareLink(item: url) { Label("共有する", systemImage: "square.and.arrow.up") }
+                            ShareLink(item: url, subject: Text(item.title), message: Text(item.title)) {
+                                Label("共有する", systemImage: "square.and.arrow.up")
+                            }
                         }
                         Button(role: .destructive) { withdrawing = item } label: {
                             Label(Self.moderation.deleteAction, systemImage: "trash")
@@ -260,7 +267,8 @@ struct NotesView: View {
         do {
             let full = try await NoteService.draft(id: d.id)
             editing = NoteEditorRequest(kind: full.kind, title: full.title, markdown: full.markdown,
-                                        showIds: full.shows, noteId: full.noteId, draftId: full.id)
+                                        showIds: full.shows, noteId: full.noteId, draftId: full.id,
+                                        draftUpdatedAt: full.updatedAt)
         } catch let f as NoteService.Failure {
             errorMessage = f.message
         } catch {}
@@ -459,43 +467,59 @@ struct NoteShowPicker: View {
     }
 }
 
-/// 参加を付けた公演の一覧 (新しい順)。名前で絞れる。
-/// `groups` のときは、同じライブの公演の前に「ライブ名 DAY1・DAY2」の行を置き、1 タップで両日のレポにできる
-/// (行の作り方はコアの `noteShowChoices`)。
+/// 参加を付けた公演の一覧 (開催済みでセトリが入っているものだけ)。ライブごとに見出しを立て、その下に公演を DAY1 → DAY2 の順に並べる
+/// (行にライブ名を繰り返さない)。`groups` のときは見出しの下の先頭に「参加した N 公演をまとめて」の行を置き、
+/// 1 タップで両日のレポにできる。並べ方・絞り込みはコアの `noteShowSections`。
 struct NoteShowList: View {
     var allowsNone = false
     var groups = false
     let onPick: (NoteShowChoice?) -> Void
 
-    @State private var options: [NoteShowChoice] = []
+    @State private var candidates: [NoteShowCandidate] = []
     @State private var query = ""
     @State private var loaded = false
 
     var body: some View {
         List {
             if allowsNone {
-                Button { onPick(nil) } label: {
-                    ImasRow(title: "公演を選ばずに書く", leading: .icon("pencil.line"))
+                Section {
+                    Button { onPick(nil) } label: {
+                        ImasRow(title: "公演を選ばずに書く", leading: .icon("pencil.line"))
+                    }
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
             }
-            let hits = query.isEmpty ? options : options.filter { $0.label.localizedStandardContains(query) }
-            if loaded && options.isEmpty {
-                ImasNote("参加を付けた公演がまだありません。ライブの公演で「参加」を付けると、ここから選べます。")
+            if loaded && candidates.isEmpty {
+                ImasNote("参加を付けた公演で、セトリが入っているものがまだありません。ライブの公演で「参加」を付けると、セトリが入ったあとにここから選べます。")
             }
-            ForEach(hits, id: \.showIds) { option in
-                Button { onPick(option) } label: {
-                    ImasRow(title: option.label, subtitle: option.hint, trailing: .chevron)
+            ForEach(noteShowSections(candidates: candidates, groups: groups, query: query), id: \.self) { section in
+                ImasListSection(section.title) {
+                    ForEach(section.rows, id: \.self) { row in
+                        Button { onPick(row.choice) } label: {
+                            ImasRow(title: row.title, subtitle: row.detail, trailing: .chevron)
+                        }
+                        .buttonStyle(.plain)
+                    }
                 }
-                .buttonStyle(.plain)
             }
         }
         .imasList()
         .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "公演を探す")
         .task {
-            let attended = (try? await AppDatabase.shared.attendedShowOptionsAsync()) ?? []
-            options = noteShowChoices(candidates: attended.map(\.noteShowCandidate), groups: groups)
+            candidates = await Self.reportableAttended()
             loaded = true
         }
+    }
+
+    /// 参加を付けた公演のうち、開催済みでセトリが入っているものだけ (規則はコアの `noteReportableShowIds`)。
+    /// 開催前やセトリ未登録の公演はレポに付けても読む側に何も出ない。
+    static func reportableAttended() async -> [NoteShowCandidate] {
+        let attended = (try? await AppDatabase.shared.attendedShowOptionsAsync()) ?? []
+        guard !attended.isEmpty,
+              let store = try? await AppContainer.shared.coreSnapshot.loadedStore(),
+              let ids = try? store.noteReportableShowIds(showIds: attended.map(\.id), today: JSTDay.today())
+        else { return [] }
+        let keep = Set(ids)
+        return attended.filter { keep.contains($0.id) }.map(\.noteShowCandidate)
     }
 }

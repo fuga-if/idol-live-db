@@ -5,7 +5,6 @@ ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/components/NowPl
 ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/components/PersonalTagsSection.kt	1
 ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/components/SongRow.kt	1
 ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/edit/MasterEditForm.kt	3
-ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/events/EventAttendanceSheet.kt	1
 ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/events/SetlistEditHistorySheet.kt	1
 ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/events/SetlistPredictionSection.kt	58
 ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/events/SetlistScreen.kt	37
@@ -36,7 +35,7 @@ ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/schedule/DayDeta
 ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/schedule/MonthCalendar.kt	3
 ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/schedule/WeekTimeGrid.kt	24
 ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/InboxScreen.kt	1
-ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/SettingsScreen.kt	26
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/settings/SettingsScreen.kt	21
 ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/songs/SongDetailScreen.kt	5
 ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/sortmaker/TierListScreen.kt	3
 ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/stats/StatsScreen.kt	1
@@ -59,7 +58,7 @@ ImasLiveDB/Views/Components/GallerySectionView.swift	1
 ImasLiveDB/Views/Components/MasterySwipe.swift	2
 ImasLiveDB/Views/Components/SongLyricsTab.swift	6
 ImasLiveDB/Views/Components/SyncStatusBar.swift	2
-ImasLiveDB/Views/Events/EventDetailView.swift	1
+ImasLiveDB/Views/Events/EventCastPanel.swift	1
 ImasLiveDB/Views/Events/SetlistSimpleRowView.swift	1
 ImasLiveDB/Views/Filtered/FilteredSongsView.swift	1
 ImasLiveDB/Views/Games/ColorMatchGameView.swift	19

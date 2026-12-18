@@ -13,7 +13,7 @@ async function exec(sql: string, ...binds: unknown[]) {
 }
 
 async function runMigration() {
-  // vitest.config.ts が migrations/ を読んで TEST_MIGRATIONS に入れている (文に分割済み)。
+  // vitest.config.mts が migrations/ を読んで TEST_MIGRATIONS に入れている (文に分割済み)。
   const m = env.TEST_MIGRATIONS.find((x) => x.name.startsWith("0050_retire_hair_idol_tags"));
   expect(m, "migration が見つからない").toBeDefined();
   await env.DB.batch(m!.queries.map((q) => env.DB.prepare(q)));

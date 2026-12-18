@@ -1,0 +1,99 @@
+{
+ "title": "xR LIVE REVIVAL はんげつであえたら 2公演目のセトリ",
+ "source": "https://idolmaster-official.jp/news/01_20597.html (公式セットリスト画像 第一〜第三公演)",
+ "show_id": "sh_xr_live_revival_2",
+ "all_performers": [
+  "765as_菊地真",
+  "765as_萩原雪歩"
+ ],
+ "songs": [
+  {
+   "position": 8977,
+   "song_id": "765as_relations",
+   "performers": "all"
+  },
+  {
+   "position": 8978,
+   "song_id": "765as_inferno",
+   "performers": "all"
+  },
+  {
+   "position": 8979,
+   "song_id": "765as_迷走mind",
+   "performers": [
+    "765as_菊地真"
+   ]
+  },
+  {
+   "position": 8980,
+   "song_id": "765as_halftone",
+   "performers": "all"
+  },
+  {
+   "position": 8981,
+   "song_id": "765as_待ち受けプリンス",
+   "performers": "all"
+  },
+  {
+   "position": 8982,
+   "song_id": "765as_アマテラス",
+   "performers": "all"
+  },
+  {
+   "position": 8983,
+   "song_id": "765as_the_world_is_all_one_",
+   "performers": "all"
+  },
+  {
+   "position": 8984,
+   "song_id": "765as_first_stage",
+   "performers": "all"
+  },
+  {
+   "position": 8985,
+   "song_id": "765as_おもいでのはじまり",
+   "performers": "all"
+  },
+  {
+   "position": 8986,
+   "song_id": "765as_902pm",
+   "performers": "all"
+  },
+  {
+   "position": 8987,
+   "song_id": "765as_静かな夜に願いを",
+   "performers": [
+    "765as_萩原雪歩"
+   ]
+  },
+  {
+   "position": 8988,
+   "song_id": "765as_eden",
+   "performers": "all"
+  },
+  {
+   "position": 8989,
+   "song_id": "765as_lost",
+   "performers": [
+    "765as_萩原雪歩"
+   ]
+  },
+  {
+   "position": 8990,
+   "song_id": "765as_tear",
+   "performers": [
+    "765as_菊地真"
+   ]
+  },
+  {
+   "position": 8991,
+   "song_id": "765as_little_match_girl",
+   "performers": "all"
+  },
+  {
+   "position": 8992,
+   "song_id": "765as_キミはメロディ",
+   "performers": "all"
+  }
+ ]
+}

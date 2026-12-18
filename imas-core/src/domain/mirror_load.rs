@@ -56,6 +56,7 @@ pub struct MirrorLoader {
     legacy_voice_actors: Vec<(String, String)>,
     units: Vec<Unit>,
     unit_members: Vec<(String, String)>,
+    unit_member_colors: Vec<(String, String, String)>,
     songs: Vec<Song>,
     song_artists: Vec<(String, String, Option<String>)>,
     events: Vec<Event>,
@@ -214,7 +215,11 @@ impl MirrorLoader {
             }
             "unit_members" => {
                 for (i, r) in rows.iter().enumerate() {
-                    self.unit_members.push((text(r, "unit_id", table, i)?, text(r, "idol_id", table, i)?));
+                    let (unit_id, idol_id) = (text(r, "unit_id", table, i)?, text(r, "idol_id", table, i)?);
+                    if let Some(color) = opt_text(r, "color").filter(|c| !c.is_empty()) {
+                        self.unit_member_colors.push((unit_id.clone(), idol_id.clone(), color));
+                    }
+                    self.unit_members.push((unit_id, idol_id));
                 }
             }
             "idol_brands" => {
@@ -245,6 +250,7 @@ impl MirrorLoader {
         self.setlist_performers.sort();
         self.show_cast.sort_by(|a, b| (&a.0, &a.1).cmp(&(&b.0, &b.1)));
         self.unit_members.sort();
+        self.unit_member_colors.sort();
         self.idol_brands.sort_by(|a, b| (&a.0, &a.1).cmp(&(&b.0, &b.1)));
         self.idol_facets.sort_by(|a, b| {
             (&a.idol_id, &a.facet, a.sort_order, &a.id).cmp(&(&b.idol_id, &b.facet, b.sort_order, &b.id))
@@ -353,6 +359,7 @@ impl MirrorLoader {
             setlist_performers: self.setlist_performers,
             show_cast: self.show_cast,
             unit_members: self.unit_members,
+            unit_member_colors: self.unit_member_colors,
             idol_brands: self.idol_brands,
         })
     }
@@ -405,7 +412,7 @@ mod tests {
     /// 表を丸ごと読んで、列名 → 値のオブジェクトの列にする (D1 の `SELECT *` と同じ形)。
     fn dump(conn: &Connection, table: &str) -> Vec<Value> {
         let mut stmt = conn.prepare(&format!("SELECT * FROM \"{table}\"")).unwrap();
-        let names: Vec<String> = stmt.column_names().iter().map(|s| s.to_string()).collect();
+        let names: Vec<String> = stmt.column_names().map(str::to_string).collect();
         stmt.query_map([], |r| {
             let mut o = serde_json::Map::new();
             for (i, n) in names.iter().enumerate() {

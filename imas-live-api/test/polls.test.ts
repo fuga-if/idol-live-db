@@ -209,6 +209,26 @@ describe("GET /polls と GET /polls/:id", () => {
     expect((await callJson("GET", "/polls?status=past&month=2026-9")).status).toBe(400);
   });
 
+  it("ログイン中でも 100 件ある月を読める (D1 の値の数の上限 100 を超えない)", async () => {
+    await insertUser(VOTER);
+    for (let i = 0; i < 100; i++) {
+      await exec(
+        `INSERT INTO polls (id, title, description, target_type, created_by, ends_at, status, candidate_scope)
+         VALUES (?, ?, NULL, 'song', ?, ?, 'active', 'all')`,
+        `p${String(i).padStart(3, "0")}`,
+        `t${i}`,
+        OWNER,
+        `2026-09-10 0${i % 10}:${String(i % 60).padStart(2, "0")}:00`
+      );
+    }
+    await exec(`INSERT INTO poll_votes (poll_id, user_id, entity_id) VALUES ('p042', ?, 's1')`, VOTER);
+    const res = await callJson("GET", "/polls?status=past&month=2026-09&kinds=v2", { headers: await bearer(VOTER) });
+    expect(res.status).toBe(200);
+    expect(res.body).toHaveLength(100);
+    expect(res.body.find((p: any) => p.id === "p042").my_vote_count).toBe(1);
+    expect(res.body.find((p: any) => p.id === "p041").my_vote_count).toBe(0);
+  });
+
   it("sort と order: 締切・作った日時・票数で並べ、向きを変えられる。省略時は今までと同じ", async () => {
     const at = (id: string, createdAgo: string, endsIn: string) =>
       exec(

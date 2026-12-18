@@ -119,7 +119,11 @@ final class UserMarkService {
         guard let backed = UserMarkBackup.shared.loadBackup(), !backed.isEmpty else { return }
         do {
             let added = try db.restoreUserMarksIfAbsent(backed)
-            if added > 0 { logger.info("restored \(added) user marks from iCloud backup") }
+            if added > 0 {
+                logger.info("restored \(added) user marks from iCloud backup")
+                // 戻した行は時刻が古いので、アカウントへは全部を送り直す。
+                UserMarkSyncService.shared.resendAll()
+            }
         } catch {
             logger.error("restore from backup failed: \(error.localizedDescription)")
         }
@@ -132,6 +136,8 @@ final class UserMarkService {
             try? await Task.sleep(for: .seconds(1))
             guard !Task.isCancelled, let self else { return }
             self.backupMarks()
+            // ログイン中ならアカウントにも送る (Android・Web と同じ記録になる)。
+            UserMarkSyncService.shared.scheduleSync()
         }
     }
 
@@ -171,7 +177,7 @@ final class UserMarkService {
         rows = byKey
 
         let boolKinds: Set<String> = Set(
-            [UserMarkKind.collected, .favorite, .myPick, .attended, .owned].map(\.rawValue))
+            [UserMarkKind.collected, .favorite, .myPick, .attended, .owned, .watched].map(\.rawValue))
         var marks: Set<String> = []
         var mastery: [String: UInt8] = [:]
         // 付いているとみなす規則はコア (`UserMark.meaningful`)。
@@ -521,5 +527,7 @@ final class UserMarkService {
     /// アプリがフォアグラウンドに復帰したときに呼ぶ
     func handleAppActive() {
         PendingCommunityActions.shared.flushPendingFavorites()
+        // ほかの端末・Web で付けた記録を拾う。
+        Task { await UserMarkSyncService.shared.syncNow() }
     }
 }

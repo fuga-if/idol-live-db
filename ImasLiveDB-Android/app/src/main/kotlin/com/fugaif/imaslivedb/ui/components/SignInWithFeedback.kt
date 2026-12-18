@@ -1,9 +1,15 @@
 package com.fugaif.imaslivedb.ui.components
 
 import android.content.Context
+import android.content.ContextWrapper
 import android.widget.Toast
+import androidx.activity.ComponentActivity
 import androidx.credentials.exceptions.GetCredentialCancellationException
+import androidx.lifecycle.lifecycleScope
 import com.fugaif.imaslivedb.data.auth.AuthService
+import com.fugaif.imaslivedb.di.AppModule
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 /**
  * ログインして、失敗したら一言出す。ボタンから呼ぶ口はこれだけにする。
@@ -17,4 +23,24 @@ suspend fun AuthService.signInWithFeedback(activityContext: Context) {
         if (e is GetCredentialCancellationException) return@onFailure
         Toast.makeText(activityContext, "ログインできませんでした。時間をおいてもう一度お試しください", Toast.LENGTH_LONG).show()
     }
+}
+
+/**
+ * 押したらすぐ閉じる場所 (横メニュー・ダイアログ) からログインを始める口。
+ *
+ * その場所の `rememberCoroutineScope()` で始めると、閉じて画面から外れた時点でログインが
+ * 取り消され、アカウント選択のシートが出る前に止まる (押しても何も起きない)。
+ * Activity が生きている間は続くスコープで走らせる。
+ */
+fun AuthService.launchSignIn(activityContext: Context) {
+    val scope = activityContext.findComponentActivity()?.lifecycleScope
+        ?: AppModule.from(activityContext).appScope
+    // 失敗の一言 (Toast) はメインスレッドで出す。
+    scope.launch(Dispatchers.Main) { signInWithFeedback(activityContext) }
+}
+
+private tailrec fun Context.findComponentActivity(): ComponentActivity? = when (this) {
+    is ComponentActivity -> this
+    is ContextWrapper -> baseContext.findComponentActivity()
+    else -> null
 }

@@ -22,3 +22,8 @@ declare class HTMLRewriter {
 interface CacheStorage {
   readonly default: Cache;
 }
+
+declare module "*.wasm" {
+  const module: WebAssembly.Module;
+  export default module;
+}

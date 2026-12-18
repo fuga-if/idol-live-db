@@ -79,6 +79,8 @@ import com.fugaif.imaslivedb.ui.designsystem.ImasStatTile
 import com.fugaif.imaslivedb.ui.designsystem.ImasEntryCard
 import com.fugaif.imaslivedb.data.community.ContributionFeedbackService
 import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.OndemandVideo
+import androidx.compose.material.icons.filled.Album
 import androidx.compose.material.icons.filled.FormatQuote
 import com.fugaif.imaslivedb.ui.designsystem.ImasTicket
 import com.fugaif.imaslivedb.ui.designsystem.ImasTicketRow
@@ -135,7 +137,9 @@ internal fun ActivitySection(
     onMasteryClick: () -> Unit,
     onLedgerClick: () -> Unit,
     onCardCaseClick: () -> Unit,
-    onPlaylistsClick: () -> Unit
+    onPlaylistsClick: () -> Unit,
+    onWatchedClick: () -> Unit,
+    onDiscOwnedClick: () -> Unit
 ) {
     val tiles = listOf(
         ActivityTile(Icons.Filled.Mic, "${state.attendedCount}", "参加ライブ", onAttendedClick),
@@ -197,6 +201,23 @@ internal fun ActivitySection(
             }
             // 行は面を持たないので、ほかの面と同じ角丸の面に入れる。
             ImasCardList {
+                // 視聴・円盤は参加 (回収) と別の記録なので、数の格子には混ぜず行で並べる (iOS と同じ)。
+                ImasNavRow(
+                    title = "視聴したライブ",
+                    subtitle = "アーカイブ・円盤・レンタルで見たライブ",
+                    icon = Icons.Filled.OndemandVideo,
+                    seed = state.pickSeed,
+                    value = "${state.watchedCount}",
+                    onClick = onWatchedClick
+                )
+                ImasNavRow(
+                    title = "円盤を持っているライブ",
+                    subtitle = "Blu-ray・DVD を持っているライブ",
+                    icon = Icons.Filled.Album,
+                    seed = state.pickSeed,
+                    value = "${state.discOwnedCount}",
+                    onClick = onDiscOwnedClick
+                )
                 ImasNavRow(
                     title = "プレイリスト",
                     subtitle = "曲を並べて Apple Music で続けて聴く",

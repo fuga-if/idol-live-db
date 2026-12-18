@@ -2194,3 +2194,46 @@ a.chip--selected:hover {
 .article-block__index {
   margin-inline-start: 0.75rem;
 }
+
+/* 自分の記録の帯 (MarkBar.astro)。アプリの ImasMarkBar と同じく 1 本の帯に記号と言葉を並べ、
+   付いているものは記号が実体の色 (data-theme の --accent) で点く。地の色のカードにはしない。 */
+.mark-bar { margin-block: var(--sp4) 0; }
+.mark-bar__list {
+  display: flex; flex-wrap: wrap;
+  border-block: 1px solid var(--ds-line);
+}
+.mark-bar__btn {
+  flex: 1 1 0; min-inline-size: 5.5rem; min-block-size: 56px;
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  padding: 8px 4px; border: 0; background: none; cursor: pointer;
+  color: var(--ds-ink2); font: inherit; font-size: var(--fs-caption, 0.75rem); letter-spacing: 0.04em;
+}
+.mark-bar__btn + .mark-bar__btn { border-inline-start: 1px solid var(--ds-line); }
+.mark-bar__btn svg { inline-size: 22px; block-size: 22px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.mark-bar__btn:hover { color: var(--ds-ink); }
+.mark-bar__btn[data-on="true"] { color: var(--ds-ink); }
+.mark-bar__btn[data-on="true"] svg { stroke: var(--accent, var(--ds-ink)); stroke-width: 2; }
+.mark-bar__btn[data-on="true"]:is([data-kind="favorite"], [data-kind="myPick"]) svg { fill: var(--accent, var(--ds-ink)); }
+.mark-bar__btn:focus-visible { outline: 2px solid var(--ds-ink); outline-offset: -2px; }
+.mark-bar__msg { margin: var(--sp2) 0 0; font-size: var(--fs-footnote); color: var(--ds-danger); }
+
+.mark-dialog {
+  inline-size: min(28rem, calc(100vw - 32px)); padding: var(--sp5);
+  border: 1px solid var(--ds-line); border-radius: 12px; background: var(--ds-surface); color: var(--ds-ink);
+}
+.mark-dialog::backdrop { background: rgb(0 0 0 / 0.35); }
+.mark-dialog__title { margin: 0 0 var(--sp3); font-weight: 700; }
+.mark-dialog__options, .mark-dialog__form { display: grid; gap: var(--sp2); }
+.mark-dialog__option {
+  min-block-size: 44px; padding: 0 14px; border: 1px solid var(--ds-line); border-radius: 8px;
+  background: none; color: var(--ds-ink); font: inherit; text-align: start; cursor: pointer;
+}
+.mark-dialog__option:hover { border-color: var(--ds-ink3); }
+.mark-dialog__option--danger { color: var(--ds-danger); }
+.mark-dialog__option--quiet { border-color: transparent; color: var(--ds-ink2); text-align: center; }
+.mark-dialog form[method="dialog"] { margin-block-start: var(--sp2); display: grid; }
+.mark-dialog__field {
+  inline-size: 100%; padding: 10px 12px; border: 1px solid var(--ds-line); border-radius: 8px;
+  background: var(--ds-bg); color: var(--ds-ink); font: inherit; line-height: 1.6; resize: vertical;
+}
+.mark-dialog__actions { display: flex; justify-content: flex-end; gap: var(--sp2); }

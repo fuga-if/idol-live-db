@@ -1,6 +1,6 @@
 // GET /sync/manifest — 同期の目録 (型ごとの最新 modifiedAt)。CloudKit は fetchMock で返す。
 
-import { fetchMock } from "cloudflare:test";
+import { fetchMock } from "./support/fetch_mock";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { callJson, makeEnv } from "./support/worker";
 import { SYNC_RECORD_TYPES } from "../src/routes/sync_manifest";

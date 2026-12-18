@@ -213,7 +213,9 @@ export async function verifyAttestation(
   attestationB64: string,
   allowDev = false
 ): Promise<AttestResult> {
-  return verifyAttestationWithRoot(challenge, keyId, attestationB64, allowDev, await appleRootSpki());
+  // return await: 中で最初の確認 (fmt) は await の前に投げるので、そのまま返すと拒否された Promise が
+  // 呼び出し側の await より先にできて、workerd が「処理されていない拒否」として報告する。
+  return await verifyAttestationWithRoot(challenge, keyId, attestationB64, allowDev, await appleRootSpki());
 }
 
 /**

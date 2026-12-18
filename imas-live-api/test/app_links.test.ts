@@ -2,7 +2,7 @@
 //   - アプリ証明の IP 上限 (1 日 50 回) はアプリ証明の口だけに掛ける。共有リンクの着地ページの
 //     閲覧 (OGP のクローラー等) で、同じ IP の端末のアプリ証明を 429 にしない。
 
-import { fetchMock } from "cloudflare:test";
+import { fetchMock } from "./support/fetch_mock";
 import { describe, expect, it } from "vitest";
 import { call, callJson, makeEnv, TEST_IP } from "./support/worker";
 import { exec, rows } from "./support/d1";
