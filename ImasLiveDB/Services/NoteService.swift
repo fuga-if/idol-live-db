@@ -117,6 +117,18 @@ enum NoteService {
         return r.notes
     }
 
+    /// その公演・曲などが出てくるブログ (新しい順。`GET /notes/refs/:kind/:id`)。
+    static func refs(kind: String, id: String, limit: Int = 50) async throws -> [Item] {
+        #if DEBUG
+        if NotesPreviewHarness.envMode != nil { return NotesPreviewHarness.latest }
+        #endif
+        struct R: Decodable { let notes: [Item] }
+        let escaped = id.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? id
+        let r: R = try await decode(send("GET", "/notes/refs/\(kind)/\(escaped)",
+                                         query: [URLQueryItem(name: "limit", value: String(limit))], authorized: false))
+        return r.notes
+    }
+
     static func mine() async throws -> [Item] {
         #if DEBUG
         if NotesPreviewHarness.envMode != nil { return NotesPreviewHarness.mine }

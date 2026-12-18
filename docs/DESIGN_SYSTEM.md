@@ -127,6 +127,29 @@
 ### 2.10 共有画像 `ShareSheet`
 シートにプレビューと共有ボタン (`ImasShareActions`) を置く。画像そのものは §13。
 
+### 2.11 公演の画面 `ShowPage` (静かな一覧)
+ライブ (公演) とセトリを 1 つにまとめた画面 (`ShowPageView`。2026-12-18 に確定した見本どおり)。読む時間が長い画面なので、
+飾りを置かず文字の大きさ・太さ・行間・余白だけで組む。**この画面だけ**部品は `ImasQuiet*`
+(`DesignSystem/Components/Events/ImasQuietShow.swift`) を使い、寸法は見本の値をそのまま持つ。色はアプリの配色 (`DS.*` とテーマの差し色)。
+
+**組み方** (上から。全部 `List` の行で、行ごとに `quietRow` で OS の余白と線を消す)
+1. 頭: パンくず `ImasQuietBreadcrumb` (ブランド › ツアー。押すと上の階層へ) → 公演名とお気に入りの星 `ImasQuietTitle` → 会場の行 `ImasQuietMeta`。
+   ライブ名を「ツアー名・公演名・添え書き」に分けるのはコア (`showPageTitle`)。分けられないライブは名前の全体が公演名。
+2. 日の切り替え `ImasQuietDays` (DAY1 11/7（土）｜DAY2 …)。公演が 1 つなら出さず、日付は会場の行に添える。日を替えてもタブと送った位置を保つ。
+3. タブ `ImasQuietTabs`: セットリスト / 出演 / 公演情報 / 参加レポ (これからの公演だけ「予想」が加わる。並びと言葉はコア `showPageTabs`)。
+4. 中身。面は `ImasQuietGroup` か、行を分ける `imasQuietSegment` (長い囲みは行ごとに List の行にする。§4 の紙と同じ理由)。見出しは `ImasQuietSectionHeader`、補足は `ImasQuietFootnote`。
+
+**セットリスト** は読むだけ。行は `ImasQuietSongRow` (曲順・ジャケット 48・曲名・歌唱者・Good の数)。記録のボタン・印・入力は置かず、記録の前後で見た目を変えない。
+歌唱者の 1 行 (`ゆめぱしー（倉本千奈・篠澤広）` / `全員（13人）`) はコア (`showPagePerformerLine`)。担当が歌う行は曲順だけ差し色。
+表示の切り替え (シンプル / 普通 / 詳細) は残す: 普通がこの行、シンプルは `SetlistSimpleRowView`、詳細は札と履歴のついた `ImasSetlistRow` (§5.6)。
+
+**参加レポ** に自分の記録をまとめる。記録する前は `ImasQuietAsk` (「このライブを見ましたか？」と 2 つの答え)、「会場で見た」は座席を聞く `ImasQuietSeatSheet`。
+記録したあとは `ImasQuietRecordCell` (済みの印・記録・座席・「変更」) と回収の 1 行 → 自分の参戦レポ (`ImasQuietNavCell` か `ImasQuietNoteCard` + `ImasQuietMoreCell`)
+→ 折ったサイリウム (曲ごとの `ImasQuietStepperRow`、見出しの右に合計) → みんなの参戦レポ (`ImasQuietNoteCard` を数件 + 「すべて見る」)。
+参加と視聴済みを 1 つの見た記録として読む規則・言葉はコア (`seenKind` / `seenTexts`)。
+
+**出演・公演情報** は今までの部品 (`EventCastPanel`・`ImasCardList`・`ImasStatGrid` ほか) をそのまま 1 行に置く。
+
 ---
 
 ## 3. 区画

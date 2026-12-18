@@ -66,7 +66,7 @@ struct ImasLiveDBApp: App {
         // App init 時の 1 回だけ初期値を確定させる。
         let screenshot = ProcessInfo.processInfo.environment["SCREENSHOT_MODE"] == "1"
         let seen = UserDefaults.standard.bool(forKey: Self.onboardingStorageKey)
-        if screenshot {
+        if screenshot || Self.opensPreviewDirectly {
             _launchSheet = State(initialValue: nil)
         } else if !seen {
             _launchSheet = State(initialValue: .onboarding)
@@ -95,6 +95,16 @@ struct ImasLiveDBApp: App {
         // 初インストール (lastSeen == nil) はオンボーディングに任せ、お知らせは自動表示しない。
         guard lastSeen != nil else { return false }
         return AnnouncementDefaults.hasUnread()
+    }
+
+    /// 画面を直接開いて撮る起動か (DEBUG のハーネス)。起動時のシートを重ねない。
+    /// `SCREENSHOT_MODE` と違って設定は書き換えないので、実機の自分のデータのままでも使える。
+    private static var opensPreviewDirectly: Bool {
+        #if DEBUG
+        ShowPagePreviewHarness.envTarget != nil
+        #else
+        false
+        #endif
     }
 
     var body: some Scene {
@@ -261,6 +271,11 @@ struct ImasLiveDBApp: App {
             // みんなの投票 v2 の見た目確認用 (DEBUG のみ。サンプルのお題で、本番 API に触らない)。
             .fullScreenCover(isPresented: .constant(PollPreviewHarness.envMode != nil)) {
                 PollPreviewHarness(mode: PollPreviewHarness.envMode ?? .active)
+                    .environment(appDatabase)
+            }
+            // 公演の画面 (公演とセトリを 1 つにまとめた画面) を直接開く (DEBUG のみ。SHOW_PAGE_PREVIEW 未指定なら何も出ない)。
+            .fullScreenCover(isPresented: .constant(ShowPagePreviewHarness.envTarget != nil)) {
+                ShowPagePreviewHarness(target: ShowPagePreviewHarness.envTarget ?? "")
                     .environment(appDatabase)
             }
             // ノートの一覧 (消す・通報する) の見た目確認用 (DEBUG のみ。サンプルで、本番 API に触らない)。

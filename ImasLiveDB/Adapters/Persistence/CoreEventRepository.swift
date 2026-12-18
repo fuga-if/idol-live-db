@@ -47,6 +47,10 @@ struct CoreEventRepository: EventReading {
                 try store.eventsWithDateByYear(year: Int32(year), includeEmpty: includeEmpty)
                     .map(CoreRecordMapping.eventWithDate(from:))
             }
+        case .tour(let name, let brandId):
+            // ツアーのまとまりは表に無いので、同じブランドのライブを名前で束ねる (分け方はコア)。
+            return try await eventsWithFirstDate(brandId: brandId, includeEmpty: includeEmpty, liveOnly: false, kinds: nil)
+                .filter { showPageTitle(eventName: $0.event.name).tour == name }
         }
     }
 
