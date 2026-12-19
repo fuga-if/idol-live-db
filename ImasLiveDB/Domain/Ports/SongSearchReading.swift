@@ -7,6 +7,12 @@ import Foundation
 protocol SongSearchReading: Sendable {
     /// 検索欄の文・外した札・絞り込みシートの条件・端末の AI の答えから、一覧を引く条件と札を組む。
     func view(text: String, dismissed: [String], sheet: SongSearchQuery, ai: SongSearchAiShape?) async throws -> SongSearchView
+    /// 打っている途中の語の候補。
+    func suggest(text: String) async throws -> [SongSearchSuggestion]
+    /// 端末の AI に渡す文 (拾えなかった語ごとに名前の候補を添える)。
+    func aiPrompt(text: String, dismissed: [String]) async throws -> String
+    /// 検索欄の文だけで何曲当たるか (絞り込みのせいで 0 曲になったときに「外すと N 曲」と出す)。
+    func countTextOnly(text: String, dismissed: [String], context: SongSearchContext) async throws -> Int
     /// 条件 1 つから一覧を引く (並びもコア)。
     func search(query: SongSearchQuery, context: SongSearchContext) async throws -> SongSearchListing
     /// 「CDシリーズで絞る」の一覧。
@@ -26,6 +32,8 @@ struct SongSearchListing: Sendable {
     var notes: [String: String]
     /// song_id → 行の末尾に出す回数 (一言が回数のとき)。
     var counts: [String: Int]
+    /// 最初の「近い曲」(語の一部だけが当たった曲) の song_id。この行の手前に見出しを出す。
+    var firstNearId: String? = nil
     /// 実際に使った並び (おまかせのときは条件から決めたもの)。
     var sortKey: String
     var sortLabel: String

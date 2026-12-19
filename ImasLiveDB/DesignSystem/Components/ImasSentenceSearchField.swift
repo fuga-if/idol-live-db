@@ -17,6 +17,8 @@ struct ImasSentenceSearchField: View {
     var highlights: [TextSpan]
     var highlightsText: String
     var onSubmit: () -> Void = {}
+    /// 押して打ち始めたとき (楽曲一覧はここで検索モードに切り替える)。
+    var onBeginEditing: (() -> Void)? = nil
 
     @Environment(\.colorScheme) private var scheme
 
@@ -31,7 +33,8 @@ struct ImasSentenceSearchField: View {
                 highlights: highlightsText == text ? highlights : [],
                 highlightColor: UIColor(ImasTheme.derive(seed: nil, scheme: scheme).accent.opacity(0.42)),
                 textColor: UIColor(DS.ink),
-                onSubmit: onSubmit)
+                onSubmit: onSubmit,
+                onBeginEditing: onBeginEditing)
             // 出し入れすると IME の未確定文字が確定されるので、常に置いて見た目だけ消す
             // (`ImasSearchField` と同じ理由)。
             Button { text = "" } label: {
@@ -61,6 +64,7 @@ private struct HighlightingTextField: UIViewRepresentable {
     var highlightColor: UIColor
     var textColor: UIColor
     var onSubmit: () -> Void
+    var onBeginEditing: (() -> Void)?
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
@@ -84,6 +88,11 @@ private struct HighlightingTextField: UIViewRepresentable {
 
     func updateUIView(_ field: UITextField, context: Context) {
         context.coordinator.parent = self
+        // プレースホルダは入れ替わる (例の文)。
+        if field.placeholder != prompt {
+            field.placeholder = prompt
+            field.accessibilityLabel = prompt
+        }
         // 変換中は触らない (未確定の文字が確定されてしまう)。
         guard field.markedTextRange == nil else { return }
         if field.text != text {
@@ -129,6 +138,13 @@ private struct HighlightingTextField: UIViewRepresentable {
             parent.onSubmit()
             field.resignFirstResponder()
             return true
+        }
+
+        func textFieldShouldBeginEditing(_ field: UITextField) -> Bool {
+            // 検索モードに切り替える画面では、この欄では打たせない (大きな欄に移る)。
+            guard let begin = parent.onBeginEditing else { return true }
+            begin()
+            return false
         }
     }
 }
@@ -228,5 +244,246 @@ struct ImasDatedPickerRow: View {
                 Image(systemName: "checkmark").foregroundStyle(.tint)
             }
         }
+    }
+}
+
+
+// =============================================================================
+// 検索モード (楽曲一覧の検索欄を押したあと)
+//
+// 構成  上に「キャンセル」、大きな欄 (太い枠と影・文字 19pt・2 行まで折り返す・拾った語に色)、
+//       欄が空なら「最近」と「こんな探し方も」の行、打ち始めたら候補の行。
+// =============================================================================
+
+/// 検索モードの大きな欄。文字が大きく、2 行まで折り返す。拾った語に色を敷く (範囲はコア)。
+/// 改行は打てず、Return で確定する。
+struct ImasLargeSentenceField: View {
+    let prompt: String
+    @Binding var text: String
+    var highlights: [TextSpan]
+    var highlightsText: String
+    var onSubmit: () -> Void
+
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        HStack(alignment: .top, spacing: DS.Space.gap) {
+            Image(systemName: "magnifyingglass")
+                .font(.imasScaled(17, weight: .semibold))
+                .foregroundStyle(DS.ink3)
+                .padding(.top, 4)
+            HighlightingTextView(
+                prompt: prompt,
+                text: $text,
+                highlights: highlightsText == text ? highlights : [],
+                highlightColor: UIColor(ImasTheme.derive(seed: nil, scheme: scheme).accent.opacity(0.42)),
+                textColor: UIColor(DS.ink),
+                placeholderColor: UIColor(DS.ink3),
+                onSubmit: onSubmit)
+            Button { text = "" } label: {
+                Image(systemName: "xmark.circle.fill")
+                    .font(.imasScaled(18))
+                    .foregroundStyle(DS.ink3)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("入力を消す")
+            .opacity(text.isEmpty ? 0 : 1)
+            .disabled(text.isEmpty)
+            .accessibilityHidden(text.isEmpty)
+        }
+        .padding(.leading, DS.Space.card)
+        .padding(.trailing, DS.Space.gapLoose)
+        .padding(.vertical, DS.Space.card)
+        .frame(minHeight: 92, alignment: .top)
+        .background(DS.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(DS.ink, lineWidth: 2))
+        .shadow(color: DS.ink.opacity(0.10), radius: 7, y: 4)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+    }
+}
+
+/// 部分的に背景色を敷ける、折り返す入力欄 (2 行まで見せ、それ以上は中で送る)。
+private struct HighlightingTextView: UIViewRepresentable {
+    let prompt: String
+    @Binding var text: String
+    var highlights: [TextSpan]
+    var highlightColor: UIColor
+    var textColor: UIColor
+    var placeholderColor: UIColor
+    var onSubmit: () -> Void
+
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
+
+    func makeUIView(context: Context) -> UITextView {
+        let view = UITextView()
+        view.font = Self.font
+        view.adjustsFontForContentSizeCategory = true
+        view.textColor = textColor
+        view.backgroundColor = .clear
+        view.returnKeyType = .search
+        view.autocorrectionType = .no
+        view.spellCheckingType = .no
+        view.textContainerInset = .zero
+        view.textContainer.lineFragmentPadding = 0
+        view.isScrollEnabled = true
+        view.delegate = context.coordinator
+        view.accessibilityLabel = prompt
+        let placeholder = UILabel()
+        placeholder.font = Self.font
+        placeholder.adjustsFontForContentSizeCategory = true
+        placeholder.textColor = placeholderColor
+        placeholder.numberOfLines = 2
+        placeholder.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(placeholder)
+        NSLayoutConstraint.activate([
+            placeholder.topAnchor.constraint(equalTo: view.topAnchor),
+            placeholder.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            placeholder.widthAnchor.constraint(equalTo: view.widthAnchor),
+        ])
+        context.coordinator.placeholder = placeholder
+        // 出たらすぐ打てるように。
+        DispatchQueue.main.async { view.becomeFirstResponder() }
+        return view
+    }
+
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView: UITextView, context: Context) -> CGSize? {
+        // 2 行ぶんの高さ。それより長い文は中で送る。
+        let width = proposal.width ?? 300
+        let lines = min(2, max(1, Int(ceil(uiView.sizeThatFits(CGSize(width: width, height: .infinity)).height / Self.font.lineHeight))))
+        return CGSize(width: width, height: CGFloat(max(lines, 2)) * Self.font.lineHeight)
+    }
+
+    func updateUIView(_ view: UITextView, context: Context) {
+        context.coordinator.parent = self
+        context.coordinator.placeholder?.text = prompt
+        context.coordinator.placeholder?.isHidden = !text.isEmpty
+        guard view.markedTextRange == nil else { return }
+        if view.text != text { view.text = text }
+        paint(view)
+    }
+
+    func paint(_ view: UITextView) {
+        let current = view.text ?? ""
+        let base: [NSAttributedString.Key: Any] = [.font: Self.font, .foregroundColor: textColor]
+        let painted = NSMutableAttributedString(string: current, attributes: base)
+        let length = (current as NSString).length
+        for span in highlights {
+            let range = NSRange(location: Int(span.start), length: Int(span.end) - Int(span.start))
+            guard range.length > 0, range.location + range.length <= length else { continue }
+            painted.addAttribute(.backgroundColor, value: highlightColor, range: range)
+        }
+        if view.attributedText.isEqual(to: painted) { return }
+        let selection = view.selectedRange
+        view.attributedText = painted
+        view.selectedRange = selection
+        view.typingAttributes = base
+    }
+
+    private static var font: UIFont {
+        UIFontMetrics(forTextStyle: .title3).scaledFont(for: .systemFont(ofSize: 19))
+    }
+
+    final class Coordinator: NSObject, UITextViewDelegate {
+        var parent: HighlightingTextView
+        weak var placeholder: UILabel?
+
+        init(_ parent: HighlightingTextView) { self.parent = parent }
+
+        func textViewDidChange(_ view: UITextView) {
+            let value = view.text ?? ""
+            placeholder?.isHidden = !value.isEmpty
+            if parent.text != value { parent.text = value }
+        }
+
+        func textView(_ view: UITextView, shouldChangeTextIn range: NSRange, replacementText text: String) -> Bool {
+            // Return は改行ではなく確定。貼り付けた改行は空白にする。
+            if text == "\n" {
+                parent.onSubmit()
+                return false
+            }
+            if text.contains("\n") {
+                let flat = text.replacingOccurrences(of: "\n", with: " ")
+                if let r = Range(range, in: view.text ?? "") {
+                    view.text = (view.text ?? "").replacingCharacters(in: r, with: flat)
+                    textViewDidChange(view)
+                }
+                return false
+            }
+            return true
+        }
+    }
+}
+
+/// 打っている途中の候補の行 (左に種類の小さな枠、名前 (打った語に当たった所に色)、下に小さな字)。
+struct ImasSuggestionRow: View {
+    let kind: String
+    let name: String
+    /// `name` の中の当たった所 (UTF-16)。
+    var highlight: TextSpan?
+    var detail: String = ""
+
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        HStack(spacing: DS.Space.gapLoose) {
+            Text(kind)
+                .imasText(.badge, color: DS.ink2)
+                .padding(.horizontal, 6)
+                .frame(minHeight: 20)
+                .overlay(RoundedRectangle(cornerRadius: 4, style: .continuous).strokeBorder(DS.line))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(highlighted).imasText(.rowTitle).lineLimit(1)
+                if !detail.isEmpty { Text(detail).imasText(.meta, color: DS.ink2) }
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.vertical, DS.Space.rowVCompact)
+        .frame(minHeight: 56)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+
+    private var highlighted: AttributedString {
+        var out = AttributedString(name)
+        guard let h = highlight else { return out }
+        let utf16 = Array(name.utf16)
+        guard Int(h.end) <= utf16.count, h.start < h.end else { return out }
+        let a = String(decoding: utf16[..<Int(h.start)], as: UTF16.self)
+        let b = String(decoding: utf16[..<Int(h.end)], as: UTF16.self)
+        let lower = out.index(out.startIndex, offsetByCharacters: a.count)
+        let upper = out.index(out.startIndex, offsetByCharacters: b.count)
+        out[lower..<upper].backgroundColor = ImasTheme.derive(seed: nil, scheme: scheme).accent.opacity(0.42)
+        return out
+    }
+}
+
+/// 1 行の押せる行 (検索の履歴・例の文)。
+struct ImasPlainTextRow: View {
+    let text: String
+
+    var body: some View {
+        HStack {
+            Text(text).imasText(.rowLabel).lineLimit(1)
+            Spacer(minLength: 0)
+        }
+        .frame(minHeight: 48)
+        .contentShape(Rectangle())
+    }
+}
+
+/// 入れ替わる例のうち、いまどれかを示す小さな点。
+struct ImasPageDots: View {
+    let count: Int
+    let index: Int
+
+    var body: some View {
+        HStack(spacing: 6) {
+            ForEach(0..<count, id: \.self) { i in
+                Circle()
+                    .fill(i == index ? DS.ink : DS.line)
+                    .frame(width: 5, height: 5)
+            }
+        }
+        .accessibilityHidden(true)
     }
 }

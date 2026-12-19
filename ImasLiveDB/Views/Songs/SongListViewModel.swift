@@ -25,6 +25,10 @@ final class SongListViewModel {
     private(set) var notes: [String: String] = [:]
     /// song_id → 行の末尾に出す回数 (条件に合った披露の回数。披露回数順のとき)。
     private(set) var counts: [String: Int] = [:]
+    /// 最初の「近い曲」の song_id (この行の手前に見出し「近い曲」を出す)。
+    private(set) var firstNearId: String?
+    /// 0 曲のとき、検索欄の文だけ (絞り込みを外す) なら何曲か。0 曲でなければ nil。
+    private(set) var textOnlyCount: Int?
     /// 実際に使った並び (おまかせのときはコアが条件から決めたもの)。
     private(set) var sortKey: String = ""
     private(set) var sortLabel: String = ""
@@ -150,7 +154,14 @@ final class SongListViewModel {
                 results[i].performerIdols = performerMap[results[i].song.id] ?? []
             }
             // 世代ガード: await の間により新しい load が始まっていたら、この結果は stale なので捨てる。
+            // 絞り込みのせいで 0 曲なら、文だけなら何曲かも数える (「外すと N 曲」)。
+            var textOnly: Int?
+            if results.isEmpty, !request.text.trimmingCharacters(in: .whitespaces).isEmpty {
+                textOnly = try? await search.countTextOnly(text: request.text, dismissed: request.dismissed, context: context)
+            }
             guard currentTaskId == taskId else { return }
+            firstNearId = listing.firstNearId
+            textOnlyCount = textOnly
             performanceCounts = totals
             notes = listing.notes
             counts = listing.counts
@@ -237,11 +248,23 @@ final class SongListViewModel {
         aiTask = Task { [weak self] in
             try? await Task.sleep(for: .milliseconds(800))
             guard !Task.isCancelled else { return }
-            guard let shape = await SongSearchOnDeviceAI.read(text) else { return }
+            // 拾えなかった語ごとに名前の候補を添えた文を渡す (文の組み立てはコア)。
+            let prompt = (try? await self?.search.aiPrompt(text: text, dismissed: dismissed)) ?? text
+            guard !Task.isCancelled, let shape = await SongSearchOnDeviceAI.read(prompt) else { return }
             guard !Task.isCancelled, let self, self.searchViewText == text else { return }
             self.aiShape = shape
             self.updateSearchView(text: text, dismissed: dismissed, sheet: sheet, onReady: onReady)
         }
+    }
+
+    /// 打っている途中の語の候補 (検索モードの欄の下に出す)。
+    func suggestions(for text: String) async -> [SongSearchSuggestion] {
+        (try? await search.suggest(text: text)) ?? []
+    }
+
+    /// 検索モードの大きな欄に色を敷く範囲 (一覧の条件は組み直さない)。
+    func highlights(for text: String, dismissed: [String], sheet: SongSearchQuery) async -> [TextSpan] {
+        (try? await search.view(text: text, dismissed: dismissed, sheet: sheet, ai: nil))?.highlights ?? []
     }
 
     /// 歌詞検索の結果 (song_id → 一致箇所)。非 nil の間は条件の `lyrics` にこれで当てる。
@@ -408,6 +431,9 @@ struct SongListRequest: Equatable {
     /// 一覧を引く条件。絞り込みシート・検索欄の文・端末 AI の答え・画面の軸 (ブランド・マイマーク・
     /// タグ・コール等・KAMISABI・並び) を合わせたもの。端末の集合の解決は VM が持つ。
     var query: SongSearchQuery
+    /// 検索欄の文と外した札 (0 曲のとき、文だけなら何曲かを数えるため)。
+    var text: String = ""
+    var dismissed: [String] = []
 }
 
 extension SongSortOrder {

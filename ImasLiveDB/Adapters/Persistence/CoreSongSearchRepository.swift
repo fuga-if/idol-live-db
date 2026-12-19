@@ -12,6 +12,20 @@ struct CoreSongSearchRepository: SongSearchReading {
         }
     }
 
+    func suggest(text: String) async throws -> [SongSearchSuggestion] {
+        try await snapshot.withStore { try $0.songSearchSuggest(text: text, today: JSTDay.today()) }
+    }
+
+    func aiPrompt(text: String, dismissed: [String]) async throws -> String {
+        try await snapshot.withStore { try $0.songSearchAiPrompt(text: text, dismissed: dismissed, today: JSTDay.today()) }
+    }
+
+    func countTextOnly(text: String, dismissed: [String], context: SongSearchContext) async throws -> Int {
+        try await snapshot.withStore {
+            Int(try $0.songSearchCountTextOnly(text: text, dismissed: dismissed, context: context, today: JSTDay.today()))
+        }
+    }
+
     func search(query: SongSearchQuery, context: SongSearchContext) async throws -> SongSearchListing {
         var context = context
         // 回収系の並びだけ参加マークが要る (user_marks はスナップショットに無い)。
@@ -38,6 +52,7 @@ struct CoreSongSearchRepository: SongSearchReading {
                 songs: ids.compactMap { byId[$0] },
                 notes: notes,
                 counts: counts,
+                firstNearId: result.rows.first(where: \.near)?.songId,
                 sortKey: result.sortKey,
                 sortLabel: result.sortLabel,
                 ascending: result.ascending)
