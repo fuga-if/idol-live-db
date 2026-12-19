@@ -1,6 +1,31 @@
 package com.fugaif.imaslivedb.ui.events
 
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
+import com.fugaif.imaslivedb.data.community.NoteApi
+import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.ui.components.CommunityLoginPromptDialog
+import com.fugaif.imaslivedb.ui.designsystem.ImasCompletionAlert
+import com.fugaif.imaslivedb.ui.designsystem.ImasQuietMoreCell
+import com.fugaif.imaslivedb.ui.designsystem.ImasQuietNoteCard
+import com.fugaif.imaslivedb.ui.designsystem.ImasSheetToolbar
+import com.fugaif.imaslivedb.ui.designsystem.ImasSheetToolbarKind
+import com.fugaif.imaslivedb.ui.designsystem.imasQuietDivider
+import com.fugaif.imaslivedb.ui.notes.NoteReportSheet
+import com.fugaif.imaslivedb.ui.theme.DS
+import uniffi.imas_core.noteModerationTexts
+import uniffi.imas_core.noteWebUrlFor
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
@@ -52,6 +77,15 @@ class ShowReportState {
     var seatDraft by mutableStateOf("")
     /** 色ごとに本数を直す行 (null = 出していない)。 */
     var glowstickEdit by mutableStateOf<SetlistRow?>(null)
+
+    // 参戦レポ (ブログ)。
+    /** この公演の参戦レポ (新しい順)。 */
+    var others by mutableStateOf<List<NoteApi.Item>>(emptyList())
+    /** 通報するレポ (null = 出していない)。 */
+    var reporting by mutableStateOf<NoteApi.Item?>(null)
+    var showsReported by mutableStateOf(false)
+    var showsAll by mutableStateOf(false)
+    var showLogin by mutableStateOf(false)
 
     fun openSeatSheet(current: String?) {
         seatDraft = current.orEmpty()
@@ -159,7 +193,74 @@ internal fun LazyListScope.showReportTab(
         }
     }
 
+    if (report.others.isNotEmpty()) {
+        item(key = "report_others") {
+            Column {
+                ImasQuietSectionHeader(
+                    "みんなの参戦レポ",
+                    Modifier.padding(top = ImasQuiet.sectionTop, bottom = ImasQuiet.groupTop),
+                    trailing = "${report.others.size}件"
+                )
+                ImasQuietGroup {
+                    report.others.take(REPORT_PREVIEW_COUNT).forEachIndexed { index, note ->
+                        ShowReportNoteCard(note, report, Modifier.imasQuietDivider(if (index > 0) ImasQuiet.noInset else null))
+                    }
+                    ImasQuietMoreCell("すべて見る", onClick = { report.showsAll = true }, modifier = Modifier.imasQuietDivider())
+                }
+            }
+        }
+    }
+
     item(key = "report_tail") { Spacer(Modifier.height(ImasQuiet.tail)) }
+}
+
+/** 「みんなの参戦レポ」にそのまま並べる数 (残りは「すべて見る」)。 */
+private const val REPORT_PREVIEW_COUNT = 3
+
+/** 参戦レポの種類 (ブログの種類の保存値)。 */
+internal const val NOTE_KIND_REPORT = "report"
+
+/** 参戦レポ 1 件。押すとブログを読む (今のブログと同じく Web のページ)。長押しで通報。 */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun ShowReportNoteCard(note: NoteApi.Item, report: ShowReportState, modifier: Modifier = Modifier) {
+    val uriHandler = LocalUriHandler.current
+    val context = LocalContext.current
+    val texts = remember { noteModerationTexts() }
+    ImasQuietNoteCard(
+        title = note.title,
+        preview = note.preview,
+        meta = noteMeta(note),
+        modifier = modifier.combinedClickable(
+            onClickLabel = "ブログを読む",
+            onLongClickLabel = texts.reportAction,
+            onClick = { runCatching { uriHandler.openUri(noteWebUrlFor(note.id)) } },
+            onLongClick = {
+                if (AppModule.from(context).authService.state.value.isSignedIn) report.reporting = note else report.showLogin = true
+            }
+        )
+    )
+}
+
+/** ♥ を絵文字 (赤いハート) でなく文字として出す (字形の指定を添える)。 */
+private const val HEART = "\u2665\uFE0E"
+
+/** 「あお・11/8・♥ 24」。 */
+private fun noteMeta(note: NoteApi.Item): String {
+    val day = note.publishedAt.take(10).split("-")
+    val date = if (day.size == 3) "${day[1].toIntOrNull() ?: 0}/${day[2].toIntOrNull() ?: 0}" else ""
+    return listOf(note.author.name, date, "$HEART ${note.likeCount}").filter { it.isNotEmpty() }.joinToString("・")
+}
+
+/** この公演の参戦レポを読む (`/notes/refs/show/:id` を種類 report に絞る)。 */
+@Composable
+internal fun ShowReportNotesLoader(showId: String, report: ShowReportState) {
+    val context = LocalContext.current
+    LaunchedEffect(showId) {
+        report.others = emptyList()
+        val refs = runCatching { AppModule.from(context).noteApi.refs("show", showId) }.getOrDefault(emptyList())
+        report.others = refs.filter { it.kind == NOTE_KIND_REPORT }
+    }
 }
 
 /** 「参加レポ」タブが出すシート (画面に 1 回だけ置く)。iOS `ShowReportPresentations` と対。 */
@@ -188,6 +289,19 @@ internal fun ShowReportPresentations(
             }
         )
     }
+    val texts = remember { noteModerationTexts() }
+    report.reporting?.let { note ->
+        NoteReportSheet(noteId = note.id, onDismiss = { report.reporting = null }, onReported = { report.showsReported = true })
+    }
+    ImasCompletionAlert(
+        title = texts.reportTitle,
+        message = texts.reported.takeIf { report.showsReported },
+        onDismiss = { report.showsReported = false }
+    )
+    if (report.showLogin) {
+        CommunityLoginPromptDialog(message = "ブログの通報にはログインが必要です。", onDismiss = { report.showLogin = false })
+    }
+    if (report.showsAll) ShowReportListSheet(report)
     report.glowstickEdit?.let { item ->
         GlowstickEditSheet(
             songTitle = item.songTitle,
@@ -195,5 +309,28 @@ internal fun ShowReportPresentations(
             onSave = { counts -> viewModel.setGlowsticks(item.id, counts) { report.glowstickEdit = null } },
             onDismiss = { report.glowstickEdit = null }
         )
+    }
+}
+
+/** この公演の参戦レポの全部 (「すべて見る」)。 */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ShowReportListSheet(report: ShowReportState) {
+    val close = { report.showsAll = false }
+    ModalBottomSheet(
+        onDismissRequest = close,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = DS.bg
+    ) {
+        Column(Modifier.fillMaxWidth()) {
+            ImasSheetToolbar(kind = ImasSheetToolbarKind.Read(onClose = close), title = "みんなの参戦レポ")
+            Column(Modifier.verticalScroll(rememberScrollState()).padding(vertical = DS.Space.screen)) {
+                ImasQuietGroup {
+                    report.others.forEachIndexed { index, note ->
+                        ShowReportNoteCard(note, report, Modifier.imasQuietDivider(if (index > 0) ImasQuiet.noInset else null))
+                    }
+                }
+            }
+        }
     }
 }

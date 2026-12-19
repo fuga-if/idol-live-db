@@ -225,6 +225,8 @@ class AppModule private constructor(context: Context) {
     val workerHttpClient: WorkerHttpClient by lazy { WorkerHttpClient(appContext, { authService.sessionToken }, renewer = authService) }
     val communityApi: CommunityApi by lazy { CommunityApi(workerHttpClient) }
     val deskApi: com.fugaif.imaslivedb.data.community.DeskApi by lazy { com.fugaif.imaslivedb.data.community.DeskApi(workerHttpClient) }
+    /** ノート (ブログ) の読み書き。 */
+    val noteApi: com.fugaif.imaslivedb.data.community.NoteApi by lazy { com.fugaif.imaslivedb.data.community.NoteApi(workerHttpClient) }
     /** 記事 (用語辞典) の口。実体は [communityApi]。 */
     val articleSending: com.fugaif.imaslivedb.data.community.ArticleSending get() = communityApi
     /** お題のひとこと (公開コメント) の口と、非表示を覚える端末の置き場。 */

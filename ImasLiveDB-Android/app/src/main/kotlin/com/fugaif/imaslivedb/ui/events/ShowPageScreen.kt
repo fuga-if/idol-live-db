@@ -304,6 +304,7 @@ fun ShowPageScreen(
         songPagerOpen = true
     }
     val report = rememberShowReportState()
+    show?.let { ShowReportNotesLoader(it.id, report) }
 
     /** 編集導線の共通ゲート。未ログインならログイン誘導、BAN は無反応 (導線自体を隠している)。 */
     fun startEdit(present: () -> Unit) =
