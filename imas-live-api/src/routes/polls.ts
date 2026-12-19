@@ -691,7 +691,8 @@ export async function handlePolls(ctx: RouteContext): Promise<Response | null> {
       // 順位を伏せたお題 (ここまで来れば開催中) は、応答の票数も 0 にする。
       const shown = (n: number) => (poll.hide_interim === 1 ? 0 : n);
 
-      // 3票上限チェック
+      // 3 票上限チェック (早道)。ここで断れば書かずに済む。同じ人の同時の投票はここをすり抜けるので、
+      // 下の batch の INSERT でもう一度数える (docs: specs/quint/poll_votes.qnt)。
       const myVoteRow = await env.DB.prepare(
         "SELECT COUNT(*) AS c FROM poll_votes WHERE poll_id = ? AND user_id = ?"
       )
@@ -719,39 +720,42 @@ export async function handlePolls(ctx: RouteContext): Promise<Response | null> {
 
       await upsertUser(env, user.uid);
 
-      // 応答の票数は、書く前に読んだ値 + 1 (従来どおり)。
-      const entry = await env.DB.prepare(
-        "SELECT vote_count FROM poll_entries WHERE poll_id = ? AND entity_id = ?"
-      )
-        .bind(pollId, entity_id)
-        .first<{ vote_count: number }>();
-
-      // 票の INSERT と集計の +1 を 1 つの batch (= 1 トランザクション) で書く。集計は読んだ値を
-      // 書き戻さず相対で +1 し、票が実際に入ったとき (changes() > 0) だけ動かす。
-      // 同時の投票で票を取りこぼさず、同じ候補への同時の再送で二重に数えない。
-      const [inserted] = await env.DB.batch([
+      // 票の INSERT と集計の +1 を 1 つの batch (= 1 トランザクション) で書く。
+      // - 上限: INSERT は「いまの自分の票が VOTE_LIMIT 未満」のときだけ入る。上の早道の COUNT と
+      //   ここまでのあいだに同じ人の別の投票が入っても、3 票を超えない。
+      // - 集計: 読んだ値を書き戻さず相対で +1 し、票が実際に入ったとき (changes() > 0) だけ動かす。
+      //   同時の投票で票を取りこぼさず、同じ候補への同時の再送で二重に数えない。
+      // - 応答の票数・自分の票数・入っているかは、書いたあとの値を同じ batch で読む。
+      const [inserted, , after] = await env.DB.batch<{ c: number; voted: number; vote_count: number | null }>([
         env.DB.prepare(
           `INSERT OR IGNORE INTO poll_votes (poll_id, entity_id, user_id, voted_at,
                                              voter_gender, voter_age, voter_career, voter_brands)
-           VALUES (?, ?, ?, datetime('now'), ?, ?, ?, ?)`
-        ).bind(pollId, entity_id, user.uid, attrs.gender, attrs.age, attrs.career, attrs.brands),
+           SELECT ?1, ?2, ?3, datetime('now'), ?4, ?5, ?6, ?7
+            WHERE (SELECT COUNT(*) FROM poll_votes WHERE poll_id = ?1 AND user_id = ?3) < ?8`
+        ).bind(pollId, entity_id, user.uid, attrs.gender, attrs.age, attrs.career, attrs.brands, VOTE_LIMIT),
         env.DB.prepare(
           `INSERT INTO poll_entries (poll_id, entity_id, vote_count, first_voted_by, first_voted_at)
            SELECT ?, ?, 1, ?, datetime('now') WHERE changes() > 0
            ON CONFLICT(poll_id, entity_id) DO UPDATE SET vote_count = vote_count + 1`
         ).bind(pollId, entity_id, user.uid),
+        env.DB.prepare(
+          `SELECT (SELECT COUNT(*) FROM poll_votes WHERE poll_id = ?1 AND user_id = ?3) AS c,
+                  EXISTS (SELECT 1 FROM poll_votes WHERE poll_id = ?1 AND entity_id = ?2 AND user_id = ?3) AS voted,
+                  (SELECT vote_count FROM poll_entries WHERE poll_id = ?1 AND entity_id = ?2) AS vote_count`
+        ).bind(pollId, entity_id, user.uid),
       ]);
-      if (!inserted.meta.changes) {
-        // 同じ候補への同時の投票が先に入った。再投票と同じ 200 を返す。
-        const current = await env.DB.prepare(
-          "SELECT vote_count FROM poll_entries WHERE poll_id = ? AND entity_id = ?"
-        )
-          .bind(pollId, entity_id)
-          .first<{ vote_count: number }>();
-        return json({ entity_id, vote_count: shown(current?.vote_count ?? 0), my_vote_count: myVoteCount + 1 }, 200);
+      const now = after.results[0];
+      const myNow = now?.c ?? myVoteCount;
+      const countNow = shown(now?.vote_count ?? 0);
+      if (inserted.meta.changes) {
+        return json({ entity_id, vote_count: countNow, my_vote_count: myNow }, 201);
       }
-
-      return json({ entity_id, vote_count: shown((entry?.vote_count ?? 0) + 1), my_vote_count: myVoteCount + 1 }, 201);
+      // 入らなかった: 同じ候補への同時の投票が先に入った (再投票と同じ 200) か、同じ人の別の投票が
+      // 先に入って上限に達した (早道と同じ 409)。
+      if (now?.voted) {
+        return json({ entity_id, vote_count: countNow, my_vote_count: myNow }, 200);
+      }
+      return error("vote limit", 409);
     }
 
     // ----------------------------------------------------------------
@@ -793,39 +797,33 @@ export async function handlePolls(ctx: RouteContext): Promise<Response | null> {
         return json({ entity_id: entityId, vote_count: entry?.vote_count ?? 0, my_vote_count: myVoteRow?.c ?? 0 });
       }
 
-      const currentEntry = await env.DB.prepare(
-        "SELECT vote_count FROM poll_entries WHERE poll_id = ? AND entity_id = ?"
-      )
-        .bind(pollId, entityId)
-        .first<{ vote_count: number }>();
-
-      const newCount = (currentEntry?.vote_count ?? 1) - 1;
-
-      // 票の DELETE と集計の変更を 1 つの batch で書く。集計は票が実際に消えたとき
-      // (changes() > 0) だけ動かすので、同じ票の同時の取り消しで二重に減らない。
-      // 最後の 1 票なら候補の行ごと消し、そうでなければ相対で -1 する (読んだ値を書き戻さない)。
-      // 行を消すかは読んだ票数で決める (読み直すと D1 の読み取り行数が増えるため)。
-      const updateEntry =
-        newCount <= 0
-          ? env.DB.prepare(
-              `DELETE FROM poll_entries
-                WHERE poll_id = ? AND entity_id = ? AND vote_count <= 1 AND changes() > 0`
-            )
-          : env.DB.prepare(
-              `UPDATE poll_entries SET vote_count = MAX(0, vote_count - 1)
-                WHERE poll_id = ? AND entity_id = ? AND changes() > 0`
-            );
-      const [, , mine] = await env.DB.batch<{ c: number }>([
+      // 票の DELETE と集計の変更を 1 つの batch で書く。
+      // - 集計は票が実際に消えたとき (changes() > 0) だけ相対で -1 する (同じ票の同時の取り消しで二重に減らない)。
+      //   1 票の行は減らさず、次の文で行ごと消す (最後の票で同じ行に 2 回書かない)。
+      // - その候補の票がもう無ければ、集計の行を同じ batch で消す。事前に読んだ票数で「消すか減らすか」を
+      //   決めると、読んでから書くまでに別の人の票が入ったとき、集計が実際より多いまま残ったり 0 票の行が
+      //   残ったりした (specs/quint/poll_votes.qnt の tallyDriftsTest・emptyRowRemainsTest)。
+      // - 応答の票数と自分の票数は、書いたあとの値を同じ batch で読む。
+      const [, , , after] = await env.DB.batch<{ c: number; vote_count: number | null }>([
         env.DB.prepare(
           "DELETE FROM poll_votes WHERE poll_id = ? AND entity_id = ? AND user_id = ?"
         ).bind(pollId, entityId, user.uid),
-        updateEntry.bind(pollId, entityId),
         env.DB.prepare(
-          "SELECT COUNT(*) AS c FROM poll_votes WHERE poll_id = ? AND user_id = ?"
-        ).bind(pollId, user.uid),
+          `UPDATE poll_entries SET vote_count = vote_count - 1
+            WHERE poll_id = ? AND entity_id = ? AND vote_count > 1 AND changes() > 0`
+        ).bind(pollId, entityId),
+        env.DB.prepare(
+          `DELETE FROM poll_entries WHERE poll_id = ?1 AND entity_id = ?2
+             AND NOT EXISTS (SELECT 1 FROM poll_votes WHERE poll_id = ?1 AND entity_id = ?2)`
+        ).bind(pollId, entityId),
+        env.DB.prepare(
+          `SELECT (SELECT COUNT(*) FROM poll_votes WHERE poll_id = ?1 AND user_id = ?3) AS c,
+                  (SELECT vote_count FROM poll_entries WHERE poll_id = ?1 AND entity_id = ?2) AS vote_count`
+        ).bind(pollId, entityId, user.uid),
       ]);
+      const now = after.results[0];
 
-      return json({ entity_id: entityId, vote_count: hiddenVotes ? 0 : Math.max(0, newCount), my_vote_count: mine.results[0]?.c ?? 0 });
+      return json({ entity_id: entityId, vote_count: hiddenVotes ? 0 : (now?.vote_count ?? 0), my_vote_count: now?.c ?? 0 });
     }
 
     // ----------------------------------------------------------------
