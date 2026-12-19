@@ -1,0 +1,165 @@
+// test/support/openapi.ts — ルート表の説明 (Route.doc) から OpenAPI の spec を作り、
+// テストの応答を説明のスキーマに照らす。
+//
+// spec はテストの中だけで作る (本番の Worker に hono-openapi を載せないため)。
+// 説明のあるルートだけを、何もしないハンドラで別の Hono に登録し、hono-openapi の
+// generateSpecs に渡す。要ログイン・パスの値・ヘッダは guarded の前段の列から読む。
+
+import { toJsonSchema } from "@valibot/to-json-schema";
+import { Hono } from "hono";
+import { describeRoute, generateSpecs, resolver } from "hono-openapi";
+import * as v from "valibot";
+import { routeTable } from "../../src/app";
+import type { RouteDoc } from "../../src/route_doc";
+import { HONO_OPTIONS, type GuardedHandler, type Method, type Route, type StepDoc } from "../../src/routing";
+
+type Documented = Route & { doc: RouteDoc; method: Method | readonly Method[] };
+
+function documented(routes: readonly Route[]): Documented[] {
+  return routes.filter((r): r is Documented => r.doc !== undefined && r.method !== "ALL");
+}
+
+function methodsOf(route: Documented): Method[] {
+  const m: Method | readonly Method[] = route.method;
+  return typeof m === "string" ? [m] : [...m];
+}
+
+function stepDocs(route: Route): StepDoc[] {
+  const steps = (route.handler as Partial<GuardedHandler>).steps ?? [];
+  return steps.flatMap((s) => (s.doc ? [s.doc] : []));
+}
+
+/** パスの `:name` (正規表現の部分を除く)。 */
+function pathParamNames(path: string): string[] {
+  return [...path.replace(/\{[^}]*\}/g, "").matchAll(/:(\w+)/g)].map((m) => m[1]);
+}
+
+/** toJsonSchema の `$schema` (draft-07 の宣言) は、OpenAPI の parameter の中では要らない。 */
+function withoutDialect(schema: object): object {
+  const { $schema: _, ...rest } = schema as { $schema?: string };
+  return rest;
+}
+
+const json = (schema: v.GenericSchema) => ({ "application/json": { schema: resolver(schema) } });
+
+function describe(route: Documented): Parameters<typeof describeRoute>[0] {
+  const { doc } = route;
+  const steps = stepDocs(route);
+  const auth = steps.find((s): s is { auth: "required" | "optional" } => "auth" in s)?.auth;
+  const parameters = [
+    ...pathParamNames(route.path).map((name) => ({
+      name,
+      in: "path" as const,
+      required: true,
+      schema: { type: "string" as const },
+    })),
+    ...Object.entries(doc.query ?? {}).map(([name, q]) => ({
+      name,
+      in: "query" as const,
+      required: q.required ?? false,
+      description: q.description,
+      schema: withoutDialect(toJsonSchema(q.schema)),
+    })),
+    ...steps.flatMap((s) =>
+      "header" in s
+        ? [{ name: s.header, in: "header" as const, required: true, description: s.description, schema: { type: "string" as const } }]
+        : []
+    ),
+  ];
+  return {
+    summary: doc.summary,
+    ...(doc.description ? { description: doc.description } : {}),
+    tags: [...doc.tags],
+    ...(parameters.length ? { parameters } : {}),
+    ...(auth === "required" ? { security: [{ session: [] }] } : auth === "optional" ? { security: [{}, { session: [] }] } : {}),
+    ...(doc.body ? { requestBody: { required: true, content: json(doc.body) } } : {}),
+    responses: Object.fromEntries(
+      Object.entries(doc.responses).map(([status, r]) => [
+        status,
+        { description: r.description, ...(r.schema ? { content: json(r.schema) } : {}) },
+      ])
+    ),
+  };
+}
+
+/** 説明のあるルートから OpenAPI 3.1 の spec を作る。 */
+export async function buildSpec(routes: readonly Route[] = routeTable) {
+  const app = new Hono();
+  for (const route of documented(routes)) {
+    app.on(methodsOf(route), route.path, describeRoute(describe(route)), (c) => c.body(null));
+  }
+  return generateSpecs(app, {
+    documentation: {
+      info: {
+        title: "imas-live-api",
+        version: "1",
+        description: "ImasLiveDB のコミュニティ API。test/openapi.node.test.ts がルート表の説明から作る (手で書き換えない)。",
+      },
+      servers: [{ url: "https://imas-live-api.tokata3011.workers.dev" }],
+      components: {
+        securitySchemes: {
+          session: { type: "http", scheme: "bearer", description: "自前のセッション JWT (POST /auth/login で得る)" },
+        },
+      },
+    },
+  });
+}
+
+// ---- 応答をスキーマに照らす ----
+
+let matcher: Hono | null = null;
+const found = new Map<number, Documented>();
+
+/** method と path に当たる、説明のあるルート (本番と同じ照合)。無ければ null。 */
+export async function findDoc(method: string, path: string): Promise<Documented | null> {
+  if (!matcher) {
+    matcher = new Hono(HONO_OPTIONS);
+    documented(routeTable).forEach((route, i) => {
+      found.set(i, route);
+      matcher!.on(methodsOf(route), route.path, (c) => c.text(String(i)));
+    });
+  }
+  if (method === "HEAD") return null;
+  const res = await matcher.request(new URL(path, "https://x").pathname, { method });
+  return res.status === 200 ? found.get(Number(await res.text())) ?? null : null;
+}
+
+/**
+ * 応答の本文が、説明のスキーマに合うかを確かめる。合わなければ例外。
+ * 説明に無いキーも落とす (valibot の object は知らないキーを捨てるので、捨てる前と後を比べる)。
+ * 説明の無いルート・書いていないステータス・本文の形を書いていない応答は見ない。
+ */
+export async function checkResponse(method: string, path: string, status: number, body: unknown): Promise<void> {
+  const route = await findDoc(method, path);
+  const schema = route?.doc.responses[status]?.schema;
+  if (!route || !schema) return;
+  const where = `${method} ${route.path} → ${status}`;
+  const result = v.safeParse(schema, body);
+  if (!result.success) {
+    const issues = result.issues.map((i) => `${v.getDotPath(i) ?? "(root)"}: ${i.message}`).join("\n  ");
+    throw new Error(`応答が説明 (Route.doc) と合わない: ${where}\n  ${issues}\n本文: ${JSON.stringify(body)}`);
+  }
+  const extra = extraKeys(body, result.output);
+  if (extra.length > 0) {
+    throw new Error(
+      `応答に説明 (Route.doc) に無いキーがある: ${where}\n  ${extra.join("\n  ")}\n本文: ${JSON.stringify(body)}`
+    );
+  }
+}
+
+/**
+ * 本文にあって、スキーマを通した後 (知らないキーを捨てた後) に無いキーの位置。
+ * キーの並びは比べない (応答とスキーマで並びが違っても同じ形)。
+ */
+function extraKeys(body: unknown, output: unknown, at = ""): string[] {
+  if (Array.isArray(body) && Array.isArray(output)) {
+    return body.flatMap((item, i) => extraKeys(item, output[i], `${at}[${i}]`));
+  }
+  if (body && output && typeof body === "object" && typeof output === "object") {
+    const out = output as Record<string, unknown>;
+    return Object.entries(body as Record<string, unknown>).flatMap(([key, value]) =>
+      key in out ? extraKeys(value, out[key], at ? `${at}.${key}` : key) : [at ? `${at}.${key}` : key]
+    );
+  }
+  return [];
+}

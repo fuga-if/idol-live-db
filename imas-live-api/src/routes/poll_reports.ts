@@ -19,6 +19,7 @@ import { getAuthUser } from "../auth";
 import { postChannelMessage } from "../discord";
 import { checkRateLimit } from "../rate_limit";
 import { checkIsAdmin, upsertUser } from "../users";
+import type { Route } from "../routing";
 import type { RouteContext } from "./context";
 import { decodePathParam, readJsonBody, requireActiveUser } from "./guards";
 
@@ -71,16 +72,11 @@ function notifyMods(ctx: RouteContext, text: string) {
 
 const quote = (s: string) => `> ${s.replace(/\n/g, "\n> ")}`;
 
-export async function handlePollReports(ctx: RouteContext): Promise<Response | null> {
-  const { path, request } = ctx;
-  const report = path.match(/^\/polls\/([^/]+)\/report$/);
-  if (report && request.method === "POST") return reportPoll(ctx, report[1]);
-  const rating = path.match(/^\/polls\/([^/]+)\/rating$/);
-  if (rating && request.method === "PUT") return ratePoll(ctx, rating[1]);
-  const admin = path.match(/^\/admin\/polls\/([^/]+)$/);
-  if (admin && request.method === "PUT") return moderate(ctx, admin[1]);
-  return null;
-}
+export const pollReportsRoutes: readonly Route[] = [
+  { method: "POST", path: "/polls/:id/report", handler: (ctx, p) => reportPoll(ctx, p.id) },
+  { method: "PUT", path: "/polls/:id/rating", handler: (ctx, p) => ratePoll(ctx, p.id) },
+  { method: "PUT", path: "/admin/polls/:id", handler: (ctx, p) => moderate(ctx, p.id) },
+];
 
 /** POST /polls/:id/report { reason, detail? } */
 async function reportPoll(ctx: RouteContext, rawId: string): Promise<Response> {

@@ -12,10 +12,12 @@
 // 出す順は 自前の画像 → Google ログインの写真 (users.avatar_url、lh3.googleusercontent.com だけ) → 頭文字 (null)。
 // Google の写真は avatar_google_hidden = 1 で隠す (migrations/0063)。
 
-import { getAuthUser } from "../auth";
+import type { AuthUser } from "../auth";
 import { checkRateLimit } from "../rate_limit";
 import { checkIsAdmin } from "../users";
+import { guarded, type RawParams, type Route } from "../routing";
 import type { RouteContext } from "./context";
+import { authUser } from "./steps";
 import { decodePathParam, requireActiveUser } from "./guards";
 import { sniffImage, stripMetadata } from "./note_images";
 
@@ -80,78 +82,75 @@ export async function deleteUserAvatar(ctx: Pick<RouteContext, "env" | "url" | "
   await dropFile(ctx, row?.avatar_file);
 }
 
-export async function handleAvatars(ctx: RouteContext): Promise<Response | null> {
-  const { request, env, path, json, error } = ctx;
-  const method = request.method;
+export const avatarsRoutes: readonly Route[] = [
+  { method: "PUT", path: "/me/avatar", handler: guarded(authUser)(putMyAvatar) },
+  { method: "DELETE", path: "/me/avatar", handler: guarded(authUser)(deleteMyAvatar) },
+  { method: "DELETE", path: "/admin/users/:userId/avatar", handler: guarded(authUser)(deleteUserAvatarByAdmin) },
+  { method: "GET", path: "/avatars/:file{[a-z0-9]{16}\\.(?:jpg|png|webp)}", handler: (ctx, p) => getAvatarFile(ctx, p) },
+];
 
-  if (path === "/me/avatar" && method === "PUT") {
-    const user = await getAuthUser(request, env);
-    if (!user) return error("Unauthorized", 401);
-    if (!env.NOTE_IMAGES) return error("image upload is not available", 503);
-    const declared = Number(request.headers.get("Content-Length") ?? "0");
-    if (declared > MAX_AVATAR_BYTES) return error("image is too large", 413);
-    const [inactive, rl] = await Promise.all([requireActiveUser(ctx, user), checkRateLimit(env.DB, user.uid, "avatar")]);
-    if (inactive) return inactive;
-    if (!rl.allowed) return ctx.rateLimitResponse(rl.used, rl.limit, rl.reset_at);
-    const raw = new Uint8Array(await request.arrayBuffer());
-    if (raw.length > MAX_AVATAR_BYTES) return error("image is too large", 413);
-    const sniffed = sniffImage(raw);
-    if (!sniffed || sniffed === "gif") return error("only JPEG, PNG and WebP images can be uploaded", 415);
-    const clean = stripMetadata(raw, sniffed);
-    if (!clean) return error("image is broken", 400);
-    const old = await env.DB.prepare("SELECT avatar_file FROM users WHERE id = ?").bind(user.uid).first<{ avatar_file: string | null }>();
-    // 行はログインで作られている。無い (退会済みのトークン) なら作り直さない。
-    if (!old) return error("user not found", 404);
-    const file = newFileName(sniffed);
-    await env.NOTE_IMAGES.put(key(file), clean, { httpMetadata: { contentType: TYPES[sniffed] } });
-    await env.DB.prepare("UPDATE users SET avatar_file = ?, updated_at = datetime('now') WHERE id = ?").bind(file, user.uid).run();
-    await dropFile(ctx, old.avatar_file);
-    return json({ avatarUrl: avatarUrl({ avatar_file: file }) });
+async function putMyAvatar(ctx: RouteContext, { user }: { user: AuthUser }): Promise<Response | null> {
+  const { request, env, json, error } = ctx;
+  if (!env.NOTE_IMAGES) return error("image upload is not available", 503);
+  const declared = Number(request.headers.get("Content-Length") ?? "0");
+  if (declared > MAX_AVATAR_BYTES) return error("image is too large", 413);
+  const [inactive, rl] = await Promise.all([requireActiveUser(ctx, user), checkRateLimit(env.DB, user.uid, "avatar")]);
+  if (inactive) return inactive;
+  if (!rl.allowed) return ctx.rateLimitResponse(rl.used, rl.limit, rl.reset_at);
+  const raw = new Uint8Array(await request.arrayBuffer());
+  if (raw.length > MAX_AVATAR_BYTES) return error("image is too large", 413);
+  const sniffed = sniffImage(raw);
+  if (!sniffed || sniffed === "gif") return error("only JPEG, PNG and WebP images can be uploaded", 415);
+  const clean = stripMetadata(raw, sniffed);
+  if (!clean) return error("image is broken", 400);
+  const old = await env.DB.prepare("SELECT avatar_file FROM users WHERE id = ?").bind(user.uid).first<{ avatar_file: string | null }>();
+  // 行はログインで作られている。無い (退会済みのトークン) なら作り直さない。
+  if (!old) return error("user not found", 404);
+  const file = newFileName(sniffed);
+  await env.NOTE_IMAGES.put(key(file), clean, { httpMetadata: { contentType: TYPES[sniffed] } });
+  await env.DB.prepare("UPDATE users SET avatar_file = ?, updated_at = datetime('now') WHERE id = ?").bind(file, user.uid).run();
+  await dropFile(ctx, old.avatar_file);
+  return json({ avatarUrl: avatarUrl({ avatar_file: file }) });
+}
+
+async function deleteMyAvatar(ctx: RouteContext, { user }: { user: AuthUser }): Promise<Response | null> {
+  const { env, json } = ctx;
+  // 自前の画像があればそれを消す (Google の写真があればそれが出る)。無ければ Google の写真を隠す。
+  if (!(await clearAvatar(ctx, user.uid))) {
+    await env.DB.prepare("UPDATE users SET avatar_google_hidden = 1, updated_at = datetime('now') WHERE id = ?").bind(user.uid).run();
   }
+  const row = await env.DB.prepare(`SELECT ${AVATAR_COLUMNS} FROM users WHERE id = ?`).bind(user.uid).first<AvatarCols>();
+  return json({ avatarUrl: avatarUrl(row) });
+}
 
-  if (path === "/me/avatar" && method === "DELETE") {
-    const user = await getAuthUser(request, env);
-    if (!user) return error("Unauthorized", 401);
-    // 自前の画像があればそれを消す (Google の写真があればそれが出る)。無ければ Google の写真を隠す。
-    if (!(await clearAvatar(ctx, user.uid))) {
-      await env.DB.prepare("UPDATE users SET avatar_google_hidden = 1, updated_at = datetime('now') WHERE id = ?").bind(user.uid).run();
-    }
-    const row = await env.DB.prepare(`SELECT ${AVATAR_COLUMNS} FROM users WHERE id = ?`).bind(user.uid).first<AvatarCols>();
-    return json({ avatarUrl: avatarUrl(row) });
-  }
+async function deleteUserAvatarByAdmin(ctx: RouteContext, { user }: { user: AuthUser }, p: RawParams): Promise<Response | null> {
+  const { env, json, error } = ctx;
+  if (!(await checkIsAdmin(env, user.uid))) return error("Forbidden", 403);
+  const target = decodePathParam(ctx, p.userId, "user id");
+  if (target instanceof Response) return target;
+  // 運営が消すときは Google の写真も隠す (不適切な写真を出し続けないため)。
+  const removed = await clearAvatar(ctx, target);
+  const hid = await env.DB.prepare(
+    "UPDATE users SET avatar_google_hidden = 1, updated_at = datetime('now') WHERE id = ? AND avatar_url IS NOT NULL AND avatar_google_hidden = 0"
+  ).bind(target).run();
+  return json({ removed: removed || !!hid.meta.changes });
+}
 
-  const admin = path.match(/^\/admin\/users\/([^/]+)\/avatar$/);
-  if (admin && method === "DELETE") {
-    const user = await getAuthUser(request, env);
-    if (!user) return error("Unauthorized", 401);
-    if (!(await checkIsAdmin(env, user.uid))) return error("Forbidden", 403);
-    const target = decodePathParam(ctx, admin[1], "user id");
-    if (target instanceof Response) return target;
-    // 運営が消すときは Google の写真も隠す (不適切な写真を出し続けないため)。
-    const removed = await clearAvatar(ctx, target);
-    const hid = await env.DB.prepare(
-      "UPDATE users SET avatar_google_hidden = 1, updated_at = datetime('now') WHERE id = ? AND avatar_url IS NOT NULL AND avatar_google_hidden = 0"
-    ).bind(target).run();
-    return json({ removed: removed || !!hid.meta.changes });
-  }
-
-  const file = path.match(/^\/avatars\/([a-z0-9]{16}\.(jpg|png|webp))$/);
-  if (file && method === "GET") {
-    const [, name, ext] = file;
-    const owner = await env.DB.prepare("SELECT 1 AS ok FROM users WHERE avatar_file = ?").bind(name).first<{ ok: number }>();
-    const obj = owner && env.NOTE_IMAGES ? await env.NOTE_IMAGES.get(key(name)) : null;
-    if (!obj) return error("Image not found", 404);
-    return new Response(obj.body, {
-      headers: {
-        "Content-Type": TYPES[ext as AvatarExt],
-        "Cache-Control": `public, max-age=${AVATAR_MAX_AGE}`,
-        "X-Content-Type-Options": "nosniff",
-        "Content-Security-Policy": "default-src 'none'; sandbox",
-        // アプリ (別オリジン扱いの画像読み込み) と Web の Worker 経由の両方から読む。
-        "Cross-Origin-Resource-Policy": "cross-origin",
-      },
-    });
-  }
-
-  return null;
+async function getAvatarFile(ctx: RouteContext, p: RawParams): Promise<Response | null> {
+  const { env, error } = ctx;
+  const name = p.file;
+  const ext = p.file.slice(p.file.indexOf(".") + 1);
+  const owner = await env.DB.prepare("SELECT 1 AS ok FROM users WHERE avatar_file = ?").bind(name).first<{ ok: number }>();
+  const obj = owner && env.NOTE_IMAGES ? await env.NOTE_IMAGES.get(key(name)) : null;
+  if (!obj) return error("Image not found", 404);
+  return new Response(obj.body, {
+    headers: {
+      "Content-Type": TYPES[ext as AvatarExt],
+      "Cache-Control": `public, max-age=${AVATAR_MAX_AGE}`,
+      "X-Content-Type-Options": "nosniff",
+      "Content-Security-Policy": "default-src 'none'; sandbox",
+      // アプリ (別オリジン扱いの画像読み込み) と Web の Worker 経由の両方から読む。
+      "Cross-Origin-Resource-Policy": "cross-origin",
+    },
+  });
 }

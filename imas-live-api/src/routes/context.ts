@@ -1,4 +1,4 @@
-// routes/context.ts — ルートハンドラが index.ts から受け取るもの。
+// routes/context.ts — ルートハンドラが受け取るもの (hono_context.ts が Hono の Context から作る)。
 //
 // json / error / rateLimitResponse / rateLimitSimple はリクエストごとに作られる
 // クロージャ (CORS ヘッダを閉じ込んでいる) なので、import ではなく引数で渡す。

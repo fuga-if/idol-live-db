@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { handleCallsDashboard } from "../src/routes/calls";
+import { callsDashboardRoutes } from "../src/routes/calls";
 import type { RouteContext } from "../src/routes/context";
+import { routeWith } from "./support/routes";
 import { responders, stubD1, type Responder } from "./support/stub_d1";
 
 // GET /calls/dashboard は認証不要 = エッジキャッシュ (public, max-age) に載る。
@@ -74,15 +75,15 @@ function makeCtx(db: D1Database, path = "/calls/dashboard"): RouteContext {
 
 async function get(responder: Responder = defaultResponder()) {
   const stub = stubD1(responder);
-  const res = await handleCallsDashboard(makeCtx(stub.db));
+  const res = await routeWith(callsDashboardRoutes, makeCtx(stub.db));
   return { stub, res: res!, body: res ? ((await res.json()) as any) : null };
 }
 
 describe("GET /calls/dashboard — ルーティング", () => {
   it("別のパスでは null を返してルータの if チェーンに戻す", async () => {
     const stub = stubD1(defaultResponder());
-    expect(await handleCallsDashboard(makeCtx(stub.db, "/calls"))).toBeNull();
-    expect(await handleCallsDashboard(makeCtx(stub.db, "/songs/x/calls"))).toBeNull();
+    expect(await routeWith(callsDashboardRoutes, makeCtx(stub.db, "/calls"))).toBeNull();
+    expect(await routeWith(callsDashboardRoutes, makeCtx(stub.db, "/songs/x/calls"))).toBeNull();
     // 1 文も D1 を叩いていない (マッチ判定より先に SQL を投げていない)。
     expect(stub.calls).toHaveLength(0);
   });
@@ -243,7 +244,7 @@ describe("GET /calls/dashboard — 上限", () => {
   it("クエリパラメータでは上限を動かせない (キャッシュキーを 1 つに保つ)", async () => {
     const stub = stubD1(defaultResponder());
     const url = new URL("https://api.example.com/calls/dashboard?limit=9999");
-    const res = await handleCallsDashboard({
+    const res = await routeWith(callsDashboardRoutes, {
       request: new Request(url.toString()),
       env: { DB: stub.db } as unknown as RouteContext["env"],
       url,

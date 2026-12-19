@@ -15,7 +15,7 @@
 // 戻り先 (redirect_uri) はこの Worker 自身のオリジンから組むので、Discord / GitHub の
 // 管理画面には https://<この Worker>/discord/callback と /github/callback を登録しておく。
 
-import { getAuthUser } from "../auth";
+import type { AuthUser } from "../auth";
 import {
   addGuildMember,
   addGuildMemberRole,
@@ -31,7 +31,9 @@ import {
   verifyDiscordSignature,
 } from "../discord";
 import { checkRateLimit } from "../rate_limit";
+import { guarded, type Route } from "../routing";
 import type { RouteContext } from "./context";
+import { authUser } from "./steps";
 import { requireActiveUser } from "./guards";
 
 /** 「データ協力」の条件 (編集件数)。badges.ts の bronze と揃える。 */
@@ -52,14 +54,12 @@ async function countKeptEdits(db: D1Database, userId: string): Promise<number> {
   return Number(row?.cnt) || 0;
 }
 
-export async function handleDiscord(ctx: RouteContext): Promise<Response | null> {
-  const { request, path } = ctx;
-  if (path === "/discord/link" && request.method === "POST") return startDiscordLink(ctx);
-  if (path === "/discord/callback" && request.method === "GET") return discordCallback(ctx);
-  if (path === "/discord/interactions" && request.method === "POST") return discordInteractions(ctx);
-  if (path === "/github/callback" && request.method === "GET") return githubCallback(ctx);
-  return null;
-}
+export const discordRoutes: readonly Route[] = [
+  { method: "POST", path: "/discord/link", handler: guarded(authUser)(startDiscordLink) },
+  { method: "GET", path: "/discord/callback", handler: (ctx) => discordCallback(ctx) },
+  { method: "POST", path: "/discord/interactions", handler: (ctx) => discordInteractions(ctx) },
+  { method: "GET", path: "/github/callback", handler: (ctx) => githubCallback(ctx) },
+];
 
 function guildUrl(ctx: RouteContext): string {
   return `https://discord.com/channels/${ctx.env.DISCORD_GUILD_ID}`;
@@ -114,11 +114,8 @@ const EXPIRED_PAGE = {
 // POST /discord/link
 // ---------------------------------------------------------------------------
 
-async function startDiscordLink(ctx: RouteContext): Promise<Response> {
-  const { request, env, json, error, rateLimitResponse, url } = ctx;
-
-  const user = await getAuthUser(request, env);
-  if (!user) return error("Unauthorized", 401);
+async function startDiscordLink(ctx: RouteContext, { user }: { user: AuthUser }): Promise<Response> {
+  const { env, json, error, rateLimitResponse, url } = ctx;
   if (!isDiscordLinkConfigured(env)) return error("discord_not_configured", 503);
 
   const [inactive, rl] = await Promise.all([

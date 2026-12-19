@@ -9,26 +9,26 @@
 // ⚠️ 応答に歌詞本文を返さない (行 ID と startMs だけ)。本文を返すと歌詞の読み取りとして
 //    数える必要が出るうえ、クライアントは手元に本文を持っているので要らない。
 
-import { getAuthUser } from "../auth";
+import type { AuthUser } from "../auth";
 import { checkRateLimit } from "../rate_limit";
 import { validateTimingsBody } from "../lyrics_timings";
 import { parseLines, NO_STORE } from "./lyrics";
 import type { LyricLineRow } from "./lyrics";
+import { guarded, type RawParams, type Route } from "../routing";
 import type { RouteContext } from "./context";
+import { authUser } from "./steps";
 import { decodePathParam, requireActiveUser } from "./guards";
 
-export async function handleLyricsTimings(ctx: RouteContext): Promise<Response | null> {
-  const { request, env, path, json, error, rateLimitResponse } = ctx;
+export const lyricsTimingsRoutes: readonly Route[] = [
+  { method: "PUT", path: "/songs/:songId/timings", handler: guarded(authUser)(handleLyricsTimings) },
+];
 
-  const match = path.match(/^\/songs\/([^/]+)\/timings$/);
-  if (!match || request.method !== "PUT") return null;
-
-  const authUser = await getAuthUser(request, env);
-  if (!authUser) return error("Unauthorized", 401);
+async function handleLyricsTimings(ctx: RouteContext, { user: authUser }: { user: AuthUser }, p: RawParams): Promise<Response | null> {
+  const { request, env, json, error, rateLimitResponse } = ctx;
   const inactive = await requireActiveUser(ctx, authUser);
   if (inactive) return inactive;
 
-  const songId = decodePathParam(ctx, match[1], "song_id");
+  const songId = decodePathParam(ctx, p.songId, "song_id");
   if (songId instanceof Response) return songId;
   if (!songId || songId.length > 200) return error("invalid song_id", 400);
 

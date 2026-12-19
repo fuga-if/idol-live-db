@@ -96,6 +96,41 @@ describe("共通のヘッダと 404", () => {
   it("知っているパスでも method が違えば 404", async () => {
     expect((await callJson("PUT", "/favorites/ranking")).status).toBe(404);
   });
+
+  // GET のルートは HEAD に応答しない (HEAD を GET として扱うのは / だけ)。
+  it.each(["/favorites/ranking", "/minimum-version", "/.well-known/apple-app-site-association"])(
+    "HEAD %s は 404", async (path) => {
+      expect((await call("HEAD", `${path}?t=${uniq()}`)).status).toBe(404);
+    }
+  );
+
+  // ルーティングは末尾のスラッシュを区別する (付いたパスは別のパスとして 404)。
+  it.each([
+    "/favorites/ranking/",
+    "/polls/",
+    "/penlight/palette/",
+    "/lyrics/search/",
+    "/.well-known/apple-app-site-association/",
+  ])("末尾にスラッシュが付いた %s は 404", async (path) => {
+    const res = await callJson("GET", path);
+    expect(res.status).toBe(404);
+    expect(res.body).toEqual({ error: "Not found" });
+  });
+});
+
+describe("ルート (/)", () => {
+  // handleRoot は method を見ない。ヘルスチェックとしてどの method でも 200 を返す。
+  it.each(["GET", "POST", "PUT", "DELETE"])("%s / は名前とエンドポイントの一覧を返す", async (method) => {
+    const res = await callJson(method, "/");
+    expect(res.status).toBe(200);
+    expect(res.body.name).toBe("imas-live-api");
+    expect(Array.isArray(res.body.endpoints)).toBe(true);
+  });
+
+  it("HEAD / も 200", async () => {
+    const res = await call("HEAD", "/");
+    expect(res.status).toBe(200);
+  });
 });
 
 describe("エッジキャッシュ", () => {

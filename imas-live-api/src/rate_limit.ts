@@ -194,19 +194,52 @@ export type IpRateScope = "lyrics" | "feed" | "community" | "music_token" | "mus
 
 export interface IpRateCheck {
   allowed: boolean;
-  /** 今の分の回数。 */
-  count: number;
   /** api_rate_limits の鍵 (`用途:IP`)。 */
   key: string;
   bucket: number;
-  /** 日の上限を見たときだけ入る (commit で一緒に +1 する)。 */
+  /** 日の上限を見たときだけ入る (分と一緒に枠を取る)。 */
   dayBucket: number | null;
+  /** 枠を取ったまま、まだ成功として確かめていない (要求の終わりまでに確かめなければ返す)。 */
+  held: boolean;
 }
 
-const RATE_ROW_SQL = "SELECT count FROM api_rate_limits WHERE ip = ? AND minute_bucket = ?";
+/** 分の枠を取る: 上限未満なら 1 足す。上限に達していれば何も書かない (meta.changes が 0)。 */
+const RESERVE_MINUTE_SQL = `INSERT INTO api_rate_limits (ip, minute_bucket, count)
+  VALUES (?, ?, 1)
+  ON CONFLICT(ip, minute_bucket) DO UPDATE SET count = count + 1 WHERE count < ?`;
 
-/** チェックのみ（+1 しない）。成功時のみ commitIpRateLimit を呼ぶ。 */
-export async function dryCheckIpRateLimit(
+/**
+ * 日の上限もある枠を取る (2 文の batch。1 トランザクション)。
+ *   1. 日の行が上限未満なら、分の行を上限未満のときだけ 1 足す
+ *   2. 1 が書いたとき (changes() > 0) だけ、日の行に 1 足す
+ * どちらかの上限に達していれば何も書かない。
+ */
+const RESERVE_MINUTE_IF_DAY_SQL = `INSERT INTO api_rate_limits (ip, minute_bucket, count)
+  SELECT ?, ?, 1
+  WHERE COALESCE((SELECT count FROM api_rate_limits WHERE ip = ? AND minute_bucket = ?), 0) < ?
+  ON CONFLICT(ip, minute_bucket) DO UPDATE SET count = count + 1 WHERE count < ?`;
+const RESERVE_DAY_SQL = `INSERT INTO api_rate_limits (ip, minute_bucket, count)
+  SELECT ?, ?, 1 WHERE changes() > 0
+  ON CONFLICT(ip, minute_bucket) DO UPDATE SET count = count + 1`;
+
+/** 取った枠を 1 つ返す。0 になった行は消す (枠を取る前に行が無かったときと同じ状態に戻す)。 */
+async function giveBack(db: D1Database, key: string, bucket: number): Promise<void> {
+  await db.batch([
+    db.prepare("UPDATE api_rate_limits SET count = count - 1 WHERE ip = ? AND minute_bucket = ? AND count > 0").bind(key, bucket),
+    db.prepare("DELETE FROM api_rate_limits WHERE ip = ? AND minute_bucket = ? AND count <= 0").bind(key, bucket),
+  ]);
+}
+
+/**
+ * 枠が残っていれば 1 つ取る。数えるのと上限の判定を 1 文 (日の上限もあれば 1 つの batch) で行うので、
+ * 同時に来た要求が同じ数を読んで両方とも通ることはない (quint/rate_limit.qnt の ipLimitHolds)。
+ *
+ * 取った枠は、成功の地点で commitIpRateLimit を呼んで確かめる。確かめずに要求が終わったら
+ * (断った・何もしなかった・例外) releaseIpRateLimit で返すので、数えるのは今までどおり
+ * 成功した要求だけになる。ルート表を通る要求は routing.ts が要求の終わりに返す
+ * (holdIpRateLimit で要求に結び付けたもの)。
+ */
+export async function reserveIpRateLimit(
   db: D1Database,
   scope: IpRateScope,
   ip: string,
@@ -216,32 +249,48 @@ export async function dryCheckIpRateLimit(
   const nowSec = Math.floor(Date.now() / 1000);
   const bucket = Math.floor(nowSec / 60);
   const dayBucket = limits.perDay === undefined ? null : -Math.floor(nowSec / 86400);
-  const minute = await db.prepare(RATE_ROW_SQL).bind(key, bucket).first<{ count: number }>();
-  const count = minute?.count ?? 0;
-  if (count >= limits.perMinute) return { allowed: false, count, key, bucket, dayBucket };
-  if (dayBucket !== null) {
-    const day = await db.prepare(RATE_ROW_SQL).bind(key, dayBucket).first<{ count: number }>();
-    if ((day?.count ?? 0) >= limits.perDay!) return { allowed: false, count, key, bucket, dayBucket };
+  let taken: boolean;
+  if (dayBucket === null) {
+    const r = await db.prepare(RESERVE_MINUTE_SQL).bind(key, bucket, limits.perMinute).run();
+    taken = r.meta.changes > 0;
+  } else {
+    const [r] = await db.batch([
+      db.prepare(RESERVE_MINUTE_IF_DAY_SQL).bind(key, bucket, key, dayBucket, limits.perDay!, limits.perMinute),
+      db.prepare(RESERVE_DAY_SQL).bind(key, dayBucket),
+    ]);
+    taken = r.meta.changes > 0;
   }
-  return { allowed: true, count, key, bucket, dayBucket };
+  return { allowed: taken, key, bucket, dayBucket, held: taken };
 }
 
-/** handler 成功直前にのみ呼ぶ（+1 コミット）。日のバケットを見た呼び出しはそちらも +1。 */
-export async function commitIpRateLimit(
-  db: D1Database,
-  check: Pick<IpRateCheck, "key" | "bucket" | "dayBucket">
-): Promise<void> {
-  const upsert = (b: number) =>
-    db
-      .prepare(
-        `INSERT INTO api_rate_limits (ip, minute_bucket, count)
-         VALUES (?, ?, 1)
-         ON CONFLICT(ip, minute_bucket) DO UPDATE SET count = count + 1`
-      )
-      .bind(check.key, b)
-      .run();
-  await upsert(check.bucket);
-  if (check.dayBucket !== null) await upsert(check.dayBucket);
+/** 成功の地点で呼ぶ。取った枠をそのまま使ったことにする (もう返さない)。 */
+export async function commitIpRateLimit(_db: D1Database, check: IpRateCheck): Promise<void> {
+  check.held = false;
+}
+
+/** 確かめていない枠を返す。確かめた枠や、取れなかった枠では何もしない。 */
+export async function releaseIpRateLimit(db: D1Database, check: IpRateCheck): Promise<void> {
+  if (!check.held) return;
+  check.held = false;
+  await giveBack(db, check.key, check.bucket);
+  if (check.dayBucket !== null) await giveBack(db, check.key, check.dayBucket);
+}
+
+const heldByRequest = new WeakMap<Request, IpRateCheck[]>();
+
+/** 取った枠を要求に結び付ける。要求の終わりに releaseHeldIpRateLimits で、確かめていなければ返す。 */
+export function holdIpRateLimit(request: Request, check: IpRateCheck): void {
+  if (!check.held) return;
+  const list = heldByRequest.get(request);
+  if (list) list.push(check);
+  else heldByRequest.set(request, [check]);
+}
+
+export async function releaseHeldIpRateLimits(db: D1Database, request: Request): Promise<void> {
+  const list = heldByRequest.get(request);
+  if (!list) return;
+  heldByRequest.delete(request);
+  for (const check of list) await releaseIpRateLimit(db, check);
 }
 
 /**
