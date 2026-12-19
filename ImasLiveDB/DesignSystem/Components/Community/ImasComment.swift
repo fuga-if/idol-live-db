@@ -298,7 +298,7 @@ extension View {
 
 /// ランキングの行の真下に置くコメントの位置。行の顔の列 (順位の右) に揃える。
 enum ImasInlineComment {
-    static let leading: CGFloat = DS.Space.rowH + ImasRankNumber.width + DS.Space.rowGap
+    @MainActor static var leading: CGFloat { DS.Space.rowH + ImasRankNumber.width + DS.Space.rowGap }
 }
 
 extension View {
