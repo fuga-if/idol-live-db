@@ -20,18 +20,22 @@
                   editor.insertEmbed(block) / editor.insertEmbeds([block…]) / editor.beginLink() / editor.insertLink(kind, id, text) / editor.removeLink()
                   editor.theme({...}) / editor.focusTitle() / editor.focusBody() / editor.blur()
                   editor.setReadOnly(bool)  (公開前のプレビュー: 書けなくして、外す・空の案内を隠す)
+                  editor.placeImage(file?) → id / editor.fillImage(id, block) / editor.cancelImage(id)  (画像を上げている間の仮の枠)
+                  editor.setPanel(bool)  (書式のパネル: キーボードを下げ、カーソルの場所を薄く見せたまま書式を替える)
+                  editor.moveBlock(-1|1) / editor.writeBelow() / editor.replaceEmbed(block)  (段・差し込みを上下に・選んだ差し込み)
   ここ → アプリ:  {type:'ready'} / {type:'change', json} / {type:'title', text}
-                  {type:'state', block, align, inLink, bold, focused} / {type:'link', text} / {type:'meta'}
+                  {type:'state', block, align, inLink, bold, focused, panel, embed, canMoveUp, canMoveDown} / {type:'link', text} / {type:'meta'}
+                  {type:'image', id, file | data}  (画像が貼られた・落とされた。枠は置いてあるので上げて fillImage / cancelImage)
 
-  見出し・段落の寄せは data-align。セトリの 1 曲だけの差し込みは曲のカード (.embed.song) で見せ、
-  間に文字の無いカードどうしは 1 つの表のようにつなぐ (間の空の段落は畳み、カードを押すと開く)。
+  見出し・段落の寄せは data-align。曲の差し込みとセトリの 1 曲だけの差し込みは曲のカード (.embed.song)、何曲かのセトリは曲の行を並べたカード (.embed.song.range) で見せ、
+  間に文字の無い同じ公演のセトリのカードどうしは 1 つの表のようにつなぐ (間の空の段落は畳み、カードを押すと開く)。
   右クリック (パソコン) で書式のメニュー。アプリは OS の選択メニューから同じ命令を呼ぶ。
 -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src https:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src https: blob:">
 <style>
   :root { --bg: #FBF9F4; --ink: #2A272E; --ink2: #6A6470; --ink3: #A8A29E; --sep: #E8E2D6; }
   html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); }
@@ -60,7 +64,14 @@
   #doc { outline: none; min-height: 40vh; word-break: break-word; caret-color: var(--ink); white-space: pre-wrap; word-wrap: break-word; font-variant-ligatures: none; }
   #doc .ProseMirror-hideselection *::selection { background: transparent; }
   #doc .ProseMirror-hideselection { caret-color: transparent; }
-  #doc .embed.ProseMirror-selectednode { outline: 2px solid var(--sep); outline-offset: 2px; }
+  /* 選んだ差し込み (アプリの道具の帯が、動かす・範囲を替えるに替わる)。墨の細い枠で、選んでいると分かるように。 */
+  #doc .embed.ProseMirror-selectednode { box-shadow: inset 0 0 0 2px var(--ink2); }
+  #doc .embed.ProseMirror-selectednode:not(.song) { box-shadow: none; outline: 2px solid var(--ink2); outline-offset: 3px; }
+  body.reading #doc .embed.ProseMirror-selectednode { outline: none; box-shadow: none; }
+  /* 書式のパネルを開いている間のカーソルと選んだ文字 (キーボードを下げると本物が消えるため)。 */
+  #doc .fcaret { display: inline-block; width: 0; height: 1.2em; margin: 0 -1px; vertical-align: -0.2em; border-left: 2px solid var(--ink); animation: fblink 1.1s steps(1) infinite; }
+  #doc .fsel { background: var(--sep); }
+  @keyframes fblink { 50% { opacity: 0; } }
   #doc p { margin: 0 0 1.3em; }
   #doc h2 { font-size: 23px; font-weight: 700; line-height: 1.55; letter-spacing: 0.03em; margin: 2.2em 0 0.7em; }
   #doc h3 { font-size: 19px; font-weight: 600; line-height: 1.7; letter-spacing: 0.04em; margin: 2em 0 0.6em; }
@@ -88,10 +99,24 @@
     font-size: 14px; line-height: 1.8; color: var(--ink2); letter-spacing: 0.03em;
     border-left: 2px solid var(--ink3); user-select: none; -webkit-user-select: none;
   }
+  /* 画像を上げている間の仮の枠 (上がると画像の差し込みに替わる)。見せる絵は手元の写真を薄く。 */
+  #doc .embed.pending img { opacity: 0.45; max-height: 30vh; }
+  #doc .embed.pending .hint { font-size: 12px; color: var(--ink2); }
+  body.reading #doc .embed.pending .remove { display: none; }
   #doc .embed img { display: block; max-width: 100%; max-height: 60vh; margin: 4px 0 6px; border-radius: 4px; }
   #doc .embed .lyric { font-size: 16px; line-height: 1.9; color: var(--ink); letter-spacing: 0.04em; }
   #doc .embed .lyric:last-of-type { margin-bottom: 4px; }
   #doc .embed .hint { font-size: 11px; line-height: 1.6; color: var(--ink3); letter-spacing: 0.02em; }
+  /* セトリを伏せる目の記号。伏せたカードは薄く (読む側には出ない)。 */
+  #doc .embed .vis {
+    float: right; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px;
+    margin: -4px 0 -4px 4px; padding: 0; border: 0; background: none; color: var(--ink3); -webkit-tap-highlight-color: transparent;
+  }
+  #doc .embed .vis svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  #doc .embed .vis[aria-pressed="true"] { color: var(--ink); }
+  #doc .embed.hidden > :not(.vis):not(.remove) { opacity: 0.35; }
+  body.reading #doc .embed .vis { display: none; }
+  body.reading #doc .embed.hidden { display: none; }
   #doc .embed .remove {
     float: right; margin-left: 12px; padding: 0 2px; border: 0; background: none;
     font-size: 12px; color: var(--ink3); letter-spacing: 0.06em; -webkit-tap-highlight-color: transparent;
@@ -103,23 +128,51 @@
     padding: 10px 12px; border: 0; border-radius: 10px; background: var(--card, rgba(127,127,127,0.1));
     color: var(--ink); line-height: 1.45;
   }
-  #doc .embed.song { grid-template-columns: 2.4em 44px minmax(0, 1fr) auto auto; }
+  #doc .embed.song { grid-template-columns: 2.4em 44px minmax(0, 1fr) auto; }
+  #doc .embed.song[data-kind="setlist"] { grid-template-columns: 2.4em 44px minmax(0, 1fr) auto auto; }
+  #doc .embed.song .vis { grid-row: 1; grid-column: 4; }
   #doc .embed.song .remove { float: none; grid-row: 1; grid-column: 5; margin: 0; }
   #doc .embed.song .no { grid-row: 1; grid-column: 1; }
   #doc .embed.song .art { grid-row: 1; grid-column: 2; }
   #doc .embed.song .m { grid-row: 1; grid-column: 3; }
-  #doc .embed.song .play { grid-row: 1; grid-column: 4; }
-  #doc .embed.song .art { width: 44px; height: 44px; border-radius: 4px; overflow: hidden; background: var(--sep); }
+  #doc .embed.song .art { position: relative; width: 44px; height: 44px; border-radius: 4px; overflow: hidden; background: var(--sep); }
   #doc .embed.song .art img { display: block; width: 100%; height: 100%; max-height: none; margin: 0; border-radius: 0; object-fit: cover; }
-  #doc .embed.song .m { min-width: 0; }
-  #doc .embed.song .play {
-    padding: 5px 10px; border: 0; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--sep); background: none;
-    font: inherit; font-size: 12px; font-weight: 700; color: var(--ink); white-space: nowrap; -webkit-tap-highlight-color: transparent;
+  /* 試聴はジャケを押す。右下の小さな ▶ が押せる印 (開いている間は濃く)。 */
+  #doc .embed.song .art.playable { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  #doc .embed.song .art .mark {
+    position: absolute; right: 2px; bottom: 2px; width: 16px; height: 16px; border-radius: 50%;
+    display: grid; place-items: center; font-size: 8px; line-height: 1; color: var(--bg, #fff); background: var(--ink);
   }
+  #doc .embed.song .art.playable[aria-expanded="true"] .mark { background: var(--ink2); }
+  #doc .embed.song .m { min-width: 0; }
   #doc .embed.song .player { grid-column: 1 / -1; width: 100%; height: 175px; margin-top: 8px; border: 0; border-radius: 8px; }
   #doc .embed.song .no { font-size: 12px; color: var(--ink3); font-variant-numeric: tabular-nums; white-space: nowrap; }
   #doc .embed.song .t { font-size: 15px; font-weight: 600; letter-spacing: 0.02em; }
   #doc .embed.song .s { font-size: 12px; color: var(--ink2); }
+  /* 曲の差し込みの大きさ。小は曲名と歌った人だけ (ジャケ小さく・試聴なし)、大はジャケを大きく作詞・作曲まで。 */
+  /* 曲の差し込み (曲順の列が無い) */
+  #doc .embed.song.solo { grid-template-columns: 44px minmax(0, 1fr) auto; }
+  #doc .embed.song.solo .art { grid-column: 1; }
+  #doc .embed.song.solo .m { grid-column: 2; }
+  #doc .embed.song.solo .remove { grid-column: 3; }
+  #doc .embed.song.solo.small { grid-template-columns: 32px minmax(0, 1fr) auto; padding: 8px 12px; }
+  #doc .embed.song.solo.small .art { width: 32px; height: 32px; }
+  #doc .embed.song.solo.large { grid-template-columns: 96px minmax(0, 1fr) auto; align-items: start; }
+  #doc .embed.song.solo.large .art { width: 96px; height: 96px; }
+  #doc .embed.song.solo.large .art .mark { right: 4px; bottom: 4px; width: 22px; height: 22px; font-size: 10px; }
+  #doc .embed.song .d { font-size: 11px; color: var(--ink3); margin-top: 2px; }
+  #doc .embed.song .size { display: flex; margin: 0 0 -6px -10px; }
+  #doc .embed.song .size button {
+    min-width: 32px; padding: 6px 10px; border: 0; background: none; font: inherit; font-size: 12px; color: var(--ink3);
+    letter-spacing: 0.06em; -webkit-tap-highlight-color: transparent;
+  }
+  #doc .embed.song .size button[aria-checked="true"] { color: var(--ink); font-weight: 700; }
+  body.reading #doc .embed .size { display: none; }
+  /* 何曲目から何曲目までのセトリ。曲の行を並べた 1 枚のカード。 */
+  #doc .embed.song.range { display: block; padding: 0 12px; }
+  #doc .embed.song.range .row { display: grid; grid-template-columns: 2.4em 44px minmax(0, 1fr); align-items: center; column-gap: 8px; padding: 10px 0; }
+  #doc .embed.song.range .row:first-child { grid-template-columns: 2.4em 44px minmax(0, 1fr) auto auto; }
+  #doc .embed.song.range .row + .row { border-top: 1px solid var(--sep); }
   #doc .embed.song.jt { margin-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
   #doc .embed.song.jt::before { content: ""; position: absolute; left: 12px; right: 12px; top: 0; border-top: 1px solid var(--sep); }
   #doc .embed.song.jb { margin-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }

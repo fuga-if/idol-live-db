@@ -133,7 +133,7 @@ private fun PipLines(entry: LyricsSession.Entry, positionMs: Int) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DS.sp2)) {
                 shown.forEach { idol ->
                     ImasAvatar(
-                        label = idol.shortName, seed = idol.color, size = 30.dp,
+                        label = idol.shortName, seed = entry.cast.colors(listOf(idol.id)).firstOrNull() ?: idol.color, size = 30.dp,
                         entityId = idol.id, reservesPickRing = false
                     )
                 }

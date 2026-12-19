@@ -63,6 +63,8 @@ enum NoteService {
         let markdown: String
         let showId: String?
         let showIds: [String]?
+        /// 最後に保存した時刻 (保存のときに送り、別の端末が先に書き換えていたら気づくため)。
+        let updatedAt: String?
 
         var shows: [String] { NoteService.shows(showIds, showId) }
     }
@@ -115,6 +117,18 @@ enum NoteService {
         return r.notes
     }
 
+    /// その公演・曲などが出てくるブログ (新しい順。`GET /notes/refs/:kind/:id`)。
+    static func refs(kind: String, id: String, limit: Int = 50) async throws -> [Item] {
+        #if DEBUG
+        if NotesPreviewHarness.envMode != nil { return NotesPreviewHarness.latest }
+        #endif
+        struct R: Decodable { let notes: [Item] }
+        let escaped = id.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? id
+        let r: R = try await decode(send("GET", "/notes/refs/\(kind)/\(escaped)",
+                                         query: [URLQueryItem(name: "limit", value: String(limit))], authorized: false))
+        return r.notes
+    }
+
     static func mine() async throws -> [Item] {
         #if DEBUG
         if NotesPreviewHarness.envMode != nil { return NotesPreviewHarness.mine }
@@ -147,22 +161,40 @@ enum NoteService {
 
     // MARK: - 書く
 
-    /// 下書きを残す。`draftId` が nil なら作り、作った id を返す。
-    static func saveDraft(_ p: Payload, draftId: String?) async throws -> String {
+    /// 下書きを残した結果。
+    struct SavedDraft: Sendable {
+        let id: String
+        /// 次の保存で送る時刻 (古い API は返さない)。
+        let updatedAt: String?
+        /// 別の端末が先に同じ下書きを書き換えていたので、新しい下書きに分けて残した (そのときに出す 1 行)。
+        let forkedMessage: String?
+    }
+
+    /// 下書きを残す。`draftId` が nil なら作る。
+    /// `baseUpdatedAt` は書く画面が最後に読んだ・保存した時刻。アプリと Web で同じ下書きを開いていて
+    /// 向こうが先に書き換えていたら、API は上書きせず 409 (conflict) を返すので、こちらは新しい下書きに残す。
+    static func saveDraft(_ p: Payload, draftId: String?, baseUpdatedAt: String?) async throws -> SavedDraft {
         #if DEBUG
-        if NotesPreviewHarness.envMode != nil { return draftId ?? "draft_preview" }
+        if NotesPreviewHarness.envMode != nil { return SavedDraft(id: draftId ?? "draft_preview", updatedAt: nil, forkedMessage: nil) }
         #endif
-        struct R: Decodable { let draft: Ref?; let id: String? }
-        struct Ref: Decodable { let id: String }
+        struct R: Decodable { let id: String; let updatedAt: String? }
         var body: [String: Any] = ["kind": p.kind, "title": p.title, "markdown": p.markdown, "showIds": p.showIds]
         if let s = p.showIds.first { body["showId"] = s }
         if let n = p.noteId { body["noteId"] = n }
-        let data = try await send(draftId == nil ? "POST" : "PUT",
-                                  draftId.map { "/me/note-drafts/\($0)" } ?? "/me/note-drafts", json: body)
-        if let draftId { return draftId }
-        let r: R = try decode(data)
-        guard let id = r.draft?.id ?? r.id else { throw Failure(message: noteRejectionMessage(status: 500, responseJson: "")) }
-        return id
+        if let draftId {
+            var put = body
+            if let baseUpdatedAt { put["baseUpdatedAt"] = baseUpdatedAt }
+            do {
+                let r: R = try decode(try await sendKeepingRejection("PUT", "/me/note-drafts/\(draftId)", json: put))
+                return SavedDraft(id: draftId, updatedAt: r.updatedAt, forkedMessage: nil)
+            } catch let rejection as APIRejection where rejection.status == 409 && rejection.body.contains("\"conflict\":true") {
+                let r: R = try decode(try await send("POST", "/me/note-drafts", json: body))
+                return SavedDraft(id: r.id, updatedAt: r.updatedAt,
+                                  forkedMessage: noteRejectionMessage(status: 409, responseJson: rejection.body))
+            }
+        }
+        let r: R = try decode(try await send("POST", "/me/note-drafts", json: body))
+        return SavedDraft(id: r.id, updatedAt: r.updatedAt, forkedMessage: nil)
     }
 
     static func deleteDraft(id: String) async {
@@ -275,6 +307,24 @@ enum NoteService {
             throw f
         } catch {
             throw Failure(message: rejection(0, ""))
+        }
+    }
+
+    /// `send` と同じだが、断られたら `APIRejection` のまま投げる (下書きの 409 を見分けるため)。
+    /// それ以外の失敗は `send` と同じく `Failure` にする。
+    private static func sendKeepingRejection(_ method: String, _ path: String, json: [String: Any]) async throws -> Data {
+        let body = String(decoding: try JSONSerialization.data(withJSONObject: json), as: UTF8.self)
+        do {
+            return try await APIClient.shared.requestKeepingRejection(
+                method, path: path, queryItems: nil, jsonBody: body, authorized: true)
+        } catch let r as APIRejection where r.status == 409 {
+            throw r
+        } catch let r as APIRejection {
+            throw Failure(message: noteRejectionMessage(status: UInt16(clamping: r.status), responseJson: r.body))
+        } catch APIClientError.notAuthorized {
+            throw Failure(message: noteRejectionMessage(status: 401, responseJson: ""))
+        } catch {
+            throw Failure(message: noteRejectionMessage(status: 0, responseJson: ""))
         }
     }
 

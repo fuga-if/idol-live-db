@@ -517,6 +517,7 @@ DEFINE SCHEMA
         "___modTime"    TIMESTAMP,
         "___modifiedBy" REFERENCE,
         "___recordID"   REFERENCE,
+        color           STRING,
         deletedAt       TIMESTAMP QUERYABLE SORTABLE,
         idolId          STRING QUERYABLE SEARCHABLE SORTABLE,
         modifiedAt      TIMESTAMP QUERYABLE SORTABLE,

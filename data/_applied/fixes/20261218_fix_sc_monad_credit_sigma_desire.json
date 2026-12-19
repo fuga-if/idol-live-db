@@ -1,0 +1,37 @@
+{
+ "title": "Monad のクレジットと PJ: REFRAC7IONS の付け足し、∑ Desire → Σ Desire の表記ゆれ直し",
+ "author": "claude",
+ "source": [
+  "Lantis の PJ: REFRAC7IONS 新曲発表 (Monad: 作詞 Risa Horie、作曲・編曲 浅井俊樹(SUPA LOVE)。fuga がメインチャットに貼った画像の読み取り、2026-12-18)",
+  "https://x.com/asai_toshiki/status/2113628794892546440 (浅井俊樹さん本人: Fumage「Monad」作編曲、作詞 Risa Horie)",
+  "derived:ユニット名は units の 'Σ Desire' (U+03A3) と Apple Music のアーティスト名に合わせる。曲側の '∑' (U+2211) は表記ゆれ"
+ ],
+ "fixes": [
+  {
+   "table": "songs",
+   "id": "sc_monad",
+   "fields": {
+    "lyricist": "Risa Horie",
+    "composer": "浅井俊樹(SUPA LOVE)",
+    "arranger": "浅井俊樹(SUPA LOVE)",
+    "series_group": "PJ: REFRAC7IONS"
+   }
+  },
+  {
+   "table": "songs",
+   "id": "sc_beast_mode",
+   "fields": {
+    "unit_name": "Σ Desire",
+    "singer_label": "Σ Desire（芹沢あさひ、樋口円香、緋田美琴、斑鳩ルカ、西城樹里、田中摩美々）"
+   }
+  },
+  {
+   "table": "songs",
+   "id": "sc_super_duper_dreamer",
+   "fields": {
+    "unit_name": "Σ Desire",
+    "singer_label": "Σ Desire（芹沢あさひ、樋口円香、緋田美琴、斑鳩ルカ、西城樹里、田中摩美々）"
+   }
+  }
+ ]
+}

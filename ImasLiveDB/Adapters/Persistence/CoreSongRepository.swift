@@ -147,6 +147,13 @@ struct CoreSongRepository: SongReading {
         }
     }
 
+    func songSingerColors(songId: String) async throws -> [String: String] {
+        try await snapshot.withStore { store in
+            Dictionary(try store.songSingerColors(songId: songId).map { ($0.idolId, $0.color) },
+                       uniquingKeysWith: { first, _ in first })
+        }
+    }
+
     /// 関連楽曲 (同シリーズ 3 点 + 同ユニット 2 点 + 原唱者共有 1 点の加算順)。
     ///
     /// コアは曲 id だけを受け、シリーズもユニットもスナップショットの行から読む。

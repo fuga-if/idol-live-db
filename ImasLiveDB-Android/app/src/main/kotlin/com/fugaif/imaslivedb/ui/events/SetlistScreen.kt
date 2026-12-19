@@ -49,6 +49,7 @@ import uniffi.imas_core.glowstickAccessibilityLabel
 import uniffi.imas_core.glowstickHeading
 import uniffi.imas_core.glowstickKinds
 import uniffi.imas_core.glowstickQuickKind
+import uniffi.imas_core.viewingMarksOffered
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Check
@@ -431,6 +432,11 @@ fun SetlistScreen(
                             onAttendedClick = { showAttendanceDialog = true },
                             favoriteOn = marks.favoriteOn,
                             onFavoriteClick = viewModel::toggleFavorite,
+                            // 視聴は始まった公演だけ (規則はコア)。参加とは別の印で回収には数えない。
+                            watchedOn = marks.watchedOn.takeIf {
+                                uiState.show?.date?.let { d -> viewingMarksOffered(listOf(d), JstDay.today()) } == true
+                            },
+                            onWatchedClick = viewModel::toggleWatched,
                             note = marks.note,
                             onNoteChange = viewModel::setNote,
                             seat = marks.seat,

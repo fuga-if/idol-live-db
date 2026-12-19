@@ -38,6 +38,19 @@ struct PollPreviewHarness: View {
         open()
     }
 
+    /// `POLL_SHARE_DUMP=1`: シェアのシートが組んだ画像を tmp/poll_share_<n>.png に書き出す (版下の単体確認用)。
+    /// `POLL_PREVIEW_LONG_COMMENT=1`: サンプルの上位コメントを長文にする (コメントが画像からはみ出さないかの確認用)。
+    @MainActor
+    static func dumpShareImages(_ cards: [some View]) {
+        guard envMode != nil, ProcessInfo.processInfo.environment["POLL_SHARE_DUMP"] == "1" else { return }
+        for (i, card) in cards.enumerated() {
+            guard let data = ShareCardRenderer.render(card)?.pngData() else { continue }
+            let url = FileManager.default.temporaryDirectory.appendingPathComponent("poll_share_\(i).png")
+            try? data.write(to: url)
+            NSLog("POLL_SHARE_DUMP %@", url.path)
+        }
+    }
+
     /// `POLL_PREVIEW_AUTOLATER=<秒>`: 属性のシートの「あとで」を自動で押す。
     static var autoLaterDelay: Double? {
         guard envMode != nil else { return nil }
@@ -95,7 +108,7 @@ struct PollPreviewHarness: View {
             case .hidden: PollDetailView(pollId: "hidden", voting: voting, commenting: SamplePollCommenting(hideEntity: true))
             case .pair: PollDetailView(pollId: "pair", voting: voting)
             case .live: PollDetailView(pollId: "live", voting: voting)
-            case .brands: PollDetailView(pollId: "brands", voting: voting)
+            case .brands: PollDetailView(pollId: "brands", voting: voting, commenting: SamplePollCommenting(hideEntity: false))
             case .create:
                 PollCreateSheet(initialSubject: PollSubject(kind: .show, id: SamplePollVoting.showId),
                                 initialTarget: .performance) { _ in }
@@ -251,8 +264,11 @@ final class SamplePollCommenting: PollCommenting, @unchecked Sendable {
     func send(_ request: PollCommentRequest) async throws -> String {
         switch (request.method, request.path) {
         case ("GET", let p) where p.hasSuffix("/comments"):
+            let topBody = ProcessInfo.processInfo.environment["POLL_PREVIEW_LONG_COMMENT"] == "1"
+                ? "咲季の真っすぐな声にいちばん合う。サビで一気に景色が開けるところが本当に好きで、ライブで聴いたときは泣いてしまった。落ちサビの息づかいも含めて全部が咲季のための曲だと思う。次のツアーでも絶対に歌ってほしい"
+                : "咲季の真っすぐな声にいちばん合う。サビで一気に景色が開ける"
             let list = [
-                comment("c1", "はるかP", "gakuen_ハッピーミルフィーユ", "咲季の真っすぐな声にいちばん合う。サビで一気に景色が開ける", likes: 31, minutes: 120, author: "u1"),
+                comment("c1", "はるかP", "gakuen_ハッピーミルフィーユ", topBody, likes: 31, minutes: 120, author: "u1"),
                 comment("c2", "しまむー推し", "gakuen_roar", "イントロだけで泣ける。ライブで聴いてほしい", likes: 18, minutes: 300, author: "u2"),
                 comment("c3", "ななし", "gakuen_め", "（通報で隠れた）", likes: 0, status: "hidden", minutes: 400, author: "u3"),
                 comment("c4", "みらい", "gakuen_め", "落ちサビの息づかいが好き", likes: 9, minutes: 1500, author: "u4"),

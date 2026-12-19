@@ -8,8 +8,14 @@ import type { SeoBlock } from "../lib/schema/SeoBlock";
 interface Props {
   seo: SeoBlock;
   siteName: string;
+  /**
+   * iOS Safari のスマートバナー (Apple 標準のアプリの帯) に出す App Store のアプリ ID。
+   * 渡したページだけに出す (書きかけの画面などには出さない)。「開く」で今のページの URL を
+   * アプリに渡すので、アプリ側が読めるページ (ライブ・公演・曲) はその詳細が開く。
+   */
+  appleAppId?: string;
 }
-const { seo, siteName } = Astro.props;
+const { seo, siteName, appleAppId } = Astro.props;
 const canonical = new URL(seo.canonical, Astro.site).href;
 const ogImage = new URL(seo.ogImage, Astro.site).href;
 ---
@@ -20,6 +26,7 @@ const ogImage = new URL(seo.ogImage, Astro.site).href;
 <meta name="description" content={seo.description} />
 <link rel="canonical" href={canonical} />
 {seo.robots && <meta name="robots" content={seo.robots} />}
+{appleAppId && <meta name="apple-itunes-app" content={`app-id=${appleAppId}, app-argument=${canonical}`} />}
 
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content={siteName} />

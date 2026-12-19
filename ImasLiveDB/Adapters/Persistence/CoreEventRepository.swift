@@ -47,6 +47,10 @@ struct CoreEventRepository: EventReading {
                 try store.eventsWithDateByYear(year: Int32(year), includeEmpty: includeEmpty)
                     .map(CoreRecordMapping.eventWithDate(from:))
             }
+        case .tour(let name, let brandId):
+            // ツアーのまとまりは表に無いので、同じブランドのライブを名前で束ねる (分け方はコア)。
+            return try await eventsWithFirstDate(brandId: brandId, includeEmpty: includeEmpty, liveOnly: false, kinds: nil)
+                .filter { showPageTitle(eventName: $0.event.name).tour == name }
         }
     }
 
@@ -158,6 +162,22 @@ struct CoreEventRepository: EventReading {
             let eventIds = try await database.fetchMarkedEntityIdsAsync(entity: .event, kind: .attended)
             let showIds = try await database.fetchMarkedEntityIdsAsync(entity: .show, kind: .attended)
             return try store.attendedEventsWithDate(attendedEventIds: eventIds, attendedShowIds: showIds)
+                .map(CoreRecordMapping.eventWithDate(from:))
+        }
+    }
+
+    func watchedEventsWithDate() async throws -> [EventWithDate] {
+        try await snapshot.withStore { store in
+            let showIds = try await database.fetchMarkedEntityIdsAsync(entity: .show, kind: .watched)
+            return try store.markedEventsWithDate(eventIds: [], showIds: showIds)
+                .map(CoreRecordMapping.eventWithDate(from:))
+        }
+    }
+
+    func discOwnedEventsWithDate() async throws -> [EventWithDate] {
+        try await snapshot.withStore { store in
+            let eventIds = try await database.fetchMarkedEntityIdsAsync(entity: .event, kind: .owned)
+            return try store.markedEventsWithDate(eventIds: eventIds, showIds: [])
                 .map(CoreRecordMapping.eventWithDate(from:))
         }
     }

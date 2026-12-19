@@ -65,6 +65,7 @@ object LyricsSession {
             val lyricsResult = lyricsApi.lyrics(songId)
             val lyrics = (lyricsResult as? LyricsResult.Loaded)?.lyrics ?: return
             val artists = songRepository.fetchSongArtists(songId, "original")
+            val singerColors = songRepository.fetchSongSingerColors(songId)
             // 曲詳細と同じ差し色: 原唱者が 1 人ならその人の色、他はブランドの色。
             val seed = if (artists.size == 1) artists.first().color else BrandColors.hex(song.brandId)
             // 曲詳細と同じ歌唱者行 (全体曲は名義に畳む。規則はコア)。
@@ -72,7 +73,7 @@ object LyricsSession {
                 song.unitName, song.singerLabel, artists.map { it.name }
             )?.text
             // パート分けはソロ曲 (原唱者 1 人) には出さない (imas-core `lyricPartsApplicable`)。
-            val cast = if (lyricPartsApplicable(artists.size.toUInt())) LyricPartCast(artists) else LyricPartCast.EMPTY
+            val cast = if (lyricPartsApplicable(artists.size.toUInt())) LyricPartCast(artists, singerColors) else LyricPartCast.EMPTY
             register(
                 Entry(
                     song = song, seed = seed, artistLine = artistLine, artworkUrl = song.artworkUrl,

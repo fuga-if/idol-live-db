@@ -61,7 +61,9 @@ struct ImasDeskRow<Leading: View>: View {
                 }
                 .padding(.vertical, 12)
             }
-            .background(isUnread ? Color.clear : DS.sunk)
+            // 地は角の無い四角で敷く。`.background(色)` だけだと iOS 26 は入れ物 (面) の角丸の形で塗り、
+            // 既読の行が 1 行ずつ角丸の札に見えた (2026-12-13)。
+            .background { Rectangle().fill(isUnread ? Color.clear : DS.sunk) }
             .contentShape(Rectangle())
         }
         .buttonStyle(.imasRow)
@@ -117,7 +119,9 @@ struct ImasDeskVideoRow: View {
                 }
                 .padding(.vertical, 12)
             }
-            .background(isUnread ? Color.clear : DS.sunk)
+            // 地は角の無い四角で敷く。`.background(色)` だけだと iOS 26 は入れ物 (面) の角丸の形で塗り、
+            // 既読の行が 1 行ずつ角丸の札に見えた (2026-12-13)。
+            .background { Rectangle().fill(isUnread ? Color.clear : DS.sunk) }
             .contentShape(Rectangle())
         }
         .buttonStyle(.imasRow)

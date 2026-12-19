@@ -31,6 +31,11 @@ pub fn idol_key(idol_id: &str) -> String {
     format!("idol:{idol_id}")
 }
 
+/// ユニットごとに色が変わるメンバーの、そのユニットでのテーマキー (PJ: REFRAC7IONS)。
+pub fn unit_member_key(unit_id: &str, idol_id: &str) -> String {
+    format!("member:{unit_id}:{idol_id}")
+}
+
 /// ブランドのテーマキー。
 pub fn brand_key(brand_id: &str) -> String {
     format!("brand:{brand_id}")
@@ -100,6 +105,9 @@ pub fn build_table(inputs: &ThemeInputs) -> ThemeTable {
     }
     for (id, color, brand_color) in &inputs.idols {
         themes.insert(idol_key(id), pair(color.as_deref(), brand_color.as_deref()));
+    }
+    for (unit_id, idol_id, color, brand_color) in &inputs.unit_members {
+        themes.insert(unit_member_key(unit_id, idol_id), pair(Some(color), brand_color.as_deref()));
     }
     // タグは自分の色だけで決まる (ブランドに属さない)。
     for (id, color) in &inputs.tags {
@@ -192,6 +200,12 @@ mod tests {
             idols: vec![("ml_x".to_string(), Some("#f39800".to_string()), Some("#ffc30b".to_string()))],
             brands: vec![("ml".to_string(), Some("#ffc30b".to_string()))],
             tags: vec![("tag_kawaii".to_string(), "#e900e2".to_string())],
+            unit_members: vec![(
+                "unit_x".to_string(),
+                "ml_x".to_string(),
+                "#7df9ff".to_string(),
+                Some("#ffc30b".to_string()),
+            )],
         }
     }
 
@@ -199,7 +213,7 @@ mod tests {
     fn css_defines_every_token_for_both_schemes() {
         let table = build_table(&sample_inputs());
         let css = build_css(&table);
-        for key in ["neutral", "brand:ml", "idol:ml_x", "tag:tag_kawaii"] {
+        for key in ["neutral", "brand:ml", "idol:ml_x", "tag:tag_kawaii", "member:unit_x:ml_x"] {
             let selector = format!("[data-theme=\"{key}\"]{{");
             assert_eq!(css.matches(&selector).count(), 2, "{key} がライト/ダークで 2 回出ていない");
         }
@@ -219,6 +233,7 @@ mod tests {
             idols: vec![],
             brands: vec![("876".to_string(), color.map(str::to_string))],
             tags: vec![],
+            unit_members: vec![],
         };
         let with_id_as_color = build_table(&brands_only(Some("#656a75")));
         let neutral_only = build_table(&brands_only(None));

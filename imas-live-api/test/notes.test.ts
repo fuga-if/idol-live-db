@@ -163,6 +163,26 @@ describe("ノート", () => {
     expect((await callJson("GET", "/me/note-drafts", { headers: await bearer(A) })).body.drafts).toEqual([]);
   });
 
+  it("アプリと Web で同じ下書きを開いていたら、先に書き換えた方を上書きしない (409 conflict)", async () => {
+    const created = await callJson("POST", "/me/note-drafts", { headers: await bearer(A), body: { kind: "oshi", title: "推し", markdown: "1" } });
+    expect(created.body.updatedAt).toEqual(expect.any(String));
+    const id = created.body.id;
+    const base = created.body.updatedAt;
+    // もう一方の端末が先に保存した (updated_at を進める)。
+    await env.DB.prepare("UPDATE note_drafts SET body_md = '他の端末', updated_at = datetime('now', '+1 minute') WHERE id = ?").bind(id).run();
+    const stale = await callJson("PUT", `/me/note-drafts/${id}`, { headers: await bearer(A), body: { kind: "oshi", title: "推し", markdown: "古い画面", baseUpdatedAt: base } });
+    expect(stale.status).toBe(409);
+    expect(stale.body.conflict).toBe(true);
+    expect((await callJson("GET", `/me/note-drafts/${id}`, { headers: await bearer(A) })).body.draft.markdown).toBe("他の端末");
+    // 読み直した updatedAt なら通り、次の base が返る。
+    const now = (await callJson("GET", `/me/note-drafts/${id}`, { headers: await bearer(A) })).body.draft.updatedAt;
+    const ok = await callJson("PUT", `/me/note-drafts/${id}`, { headers: await bearer(A), body: { kind: "oshi", title: "推し", markdown: "新しい", baseUpdatedAt: now } });
+    expect(ok.status).toBe(200);
+    expect(ok.body.updatedAt).toEqual(expect.any(String));
+    // 他人の下書きは base があっても 404 (有るとは言わない)。
+    expect((await callJson("PUT", `/me/note-drafts/${id}`, { headers: await bearer(B), body: { kind: "oshi", markdown: "x", baseUpdatedAt: ok.body.updatedAt } })).status).toBe(404);
+  });
+
   it("参戦レポは同じライブの複数公演を付けられ、どの公演からも逆引きできる", async () => {
     const res = await publish(A, { ...REPORT, showId: undefined, showIds: ["show_ml_2026_d1", "show_ml_2026_d2", "show_ml_2026_d1"] });
     expect(res.status).toBe(201);
@@ -269,7 +289,7 @@ describe("ノート", () => {
     expect(html.match(/note-setlist--one/g)).toHaveLength(2);
     // 2 つ目だけが前の行につながる。
     expect(html.match(/note-setlist--joined/g)).toHaveLength(1);
-    expect(html).toContain('<ol class="setlist__rows" start="13">');
+    expect(html).toContain('<span class="setlist__no num num--small">13</span>');
     expect(html).not.toContain("note-setlist__head");
     // 1 曲の行はジャケ・歌った人・試聴 (id が数字の曲だけ)。試聴はその札の下に開く。
     expect(html).toContain('src="https://is1.mzstatic.com/a.jpg"');
@@ -342,6 +362,41 @@ describe("ノートの絵と楽曲の札", () => {
     });
     const list = await callJson("GET", fresh("/notes?with=show"));
     expect(list.body.notes[0].cover.tiles).toHaveLength(2);
+  });
+
+  it("書く画面の曲の差し込みは曲の札からカードの中身を返す (見つからない曲は飛ばす)", async () => {
+    const master = env.MASTER_DB!;
+    await master.prepare("CREATE TABLE IF NOT EXISTS docs (kind TEXT NOT NULL, id TEXT NOT NULL, body TEXT NOT NULL, PRIMARY KEY (kind, id))").run();
+    const song = { kind: "song", id: "s98", title: "THE IDOLM@STER", artworkUrl: "https://is1-ssl.mzstatic.com/b.jpg", singer: "765PRO ALLSTARS", appleMusicId: "1451234568", path: "/songs/s98/" };
+    await master.prepare("INSERT OR REPLACE INTO docs (kind, id, body) VALUES ('card', ?, ?)").bind("song:s98", JSON.stringify(song)).run();
+    const res = await callJson("GET", fresh("/notes/song-cards?ids=s98,nope,s98"));
+    expect(res.status).toBe(200);
+    expect(res.body.songs).toEqual([
+      { songId: "s98", title: "THE IDOLM@STER", sub: "765PRO ALLSTARS", artworkUrl: "https://is1-ssl.mzstatic.com/b.jpg", appleMusicId: "1451234568", detail: "" },
+    ]);
+    expect((await callJson("GET", fresh("/notes/song-cards"))).body.songs).toEqual([]);
+  });
+
+  it("曲の差し込みは大きさで描き分ける (小は一覧の行・大は作詞作曲まで)", async () => {
+    const master = env.MASTER_DB!;
+    await master.prepare("CREATE TABLE IF NOT EXISTS docs (kind TEXT NOT NULL, id TEXT NOT NULL, body TEXT NOT NULL, PRIMARY KEY (kind, id))").run();
+    const song = { kind: "song", id: "s97", title: "自分REST@RT", brand: "765", themeKey: "brand:765", singer: "765PRO ALLSTARS", detail: "作詞 A ／ 作曲 B", appleMusicId: "1451234569", path: "/songs/s97/" };
+    await master.prepare("INSERT OR REPLACE INTO docs (kind, id, body) VALUES ('card', ?, ?)").bind("song:s97", JSON.stringify(song)).run();
+    const render = async (md: string) => {
+      const { body } = await publish(A, { kind: "songs", title: "大きさ", markdown: md });
+      return (await callJson("GET", fresh(`/notes/${body.note.id}/rendered`))).body.html as string;
+    };
+    const small = await render("小さく\n\n::song[s97]{size=small}");
+    expect(small).toContain("list-row--song");
+    expect(small).toContain("765PRO ALLSTARS");
+    expect(small).not.toContain("data-am-embed");
+    const normal = await render("ふつう\n\n::song[s97]");
+    expect(normal).toContain("note-song card");
+    expect(normal).not.toContain("作詞 A");
+    const large = await render("大きく\n\n::song[s97]{size=large}");
+    expect(large).toContain("note-song--large");
+    expect(large).toContain("作詞 A ／ 作曲 B");
+    expect(large).toContain("data-am-embed");
   });
 });
 

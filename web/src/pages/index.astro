@@ -108,6 +108,14 @@ const [featured, ...restUpcoming] = home.upcoming;
           <span class="chevron" aria-hidden="true">›</span>
         </a>
       </li>
+      {home.app.playStoreUrl && (
+        <li>
+          <a class="cta__link" href={home.app.playStoreUrl}>
+            <span class="u-underline-hover">Google Play で見る</span>
+            <span class="chevron" aria-hidden="true">›</span>
+          </a>
+        </li>
+      )}
       <li>
         <a class="cta__link" href={home.app.repositoryUrl}>
           <span class="u-underline-hover">GitHub でデータに協力する</span>

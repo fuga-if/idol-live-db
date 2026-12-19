@@ -42,7 +42,12 @@ struct NoteSetlistSongPicker: View {
                            message: "この公演はセトリが登録されていないので、曲を差し込めません。")
         case .ready:
             ImasFormPage {
-                ImasSectionHeader(title: picked.isEmpty ? showName : "\(picked.count) 曲を選んでいます", tight: true)
+                let allPicked = picked.count == songs.count
+                ImasSectionHeader(picked.isEmpty ? showName : "\(picked.count) 曲を選んでいます", style: .small,
+                                  actionTitle: allPicked ? "全部外す" : "全部選ぶ",
+                                  actionSystemImage: allPicked ? "circle" : "checkmark.circle") {
+                    picked = allPicked ? [] : Set(songs.map(\.position))
+                }
                 ForEach(sections, id: \.self) { section in
                     sectionView(section)
                 }

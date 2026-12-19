@@ -9,25 +9,33 @@
  *              {"t":"ul","items":[[{"text":"項目"}]]},
  *              {"t":"q","runs":[{"text":"引用"}]},
  *              {"t":"hr"},
- *              {"t":"embed","kind":"setlist","id":"show_1","from":2,"to":2,"caption":"…","song":{"no":2,"title":"…","sub":"…"}}]}
+ *              {"t":"embed","kind":"setlist","id":"show_1","from":2,"to":2,"caption":"…","song":{"no":2,"title":"…","sub":"…"}},
+ *              {"t":"embed","kind":"setlist","id":"show_1","from":3,"to":5,"caption":"…","songs":[{"no":3,…},…]}]}
  *
- * 差し込みの caption / image / hint / lines / song は見せるためだけのもの。書き出す JSON には入れない。
+ * 差し込みの caption / image / hint / lines / song / songs は見せるためだけのもの。書き出す JSON には入れない。
  */
 import { Schema, type Node as PMNode, type Mark } from "prosemirror-model";
 
 export type Run = { text: string; b?: boolean; kind?: string; id?: string };
-export type SongCard = { no: number; title: string; sub: string; art?: string; am?: string };
+export type SongCard = { no?: number; title: string; sub: string; art?: string; am?: string; detail?: string };
+/** 曲の差し込みの大きさ (見せる情報の量)。無ければふつう。 */
+export type SongSize = "small" | "large";
 export type EmbedBlock = {
   t: "embed";
   kind: string;
   id: string;
   from?: number;
   to?: number;
+  size?: SongSize;
+  /** 書き手が伏せたセトリ (本文に残り、読む側には出さない)。 */
+  hidden?: boolean;
   caption?: string;
   image?: boolean;
   hint?: string;
   lines?: string[];
   song?: SongCard;
+  /** 何曲目から何曲目までのセトリの曲の行 (見せるためだけ。1 曲だけなら song)。 */
+  songs?: SongCard[];
 };
 export type Block =
   | { t: "h"; text: string; big?: boolean; align?: string }
@@ -100,11 +108,14 @@ export const schema = new Schema({
         id: {},
         from: { default: null },
         to: { default: null },
+        size: { default: null },
+        hidden: { default: false },
         caption: { default: "" },
         image: { default: false },
         hint: { default: "" },
         lines: { default: null },
         song: { default: null },
+        songs: { default: null },
       },
       toDOM: (n) => ["div", { class: "embed", "data-kind": n.attrs.kind, "data-id": n.attrs.id }],
     },
@@ -158,15 +169,20 @@ export function embedNode(b: EmbedBlock): PMNode {
     id: b.id,
     from: b.from ?? null,
     to: b.to ?? null,
+    size: b.size === "small" || b.size === "large" ? b.size : null,
+    hidden: b.kind === "setlist" && !!b.hidden,
     caption: b.caption ?? "",
     image: !!b.image,
     hint: b.hint ?? "",
     lines: Array.isArray(b.lines) ? b.lines : null,
     song: b.song ?? null,
+    songs: Array.isArray(b.songs) && b.songs.length ? b.songs : null,
   });
 }
 
-export const isSongEmbed = (n: PMNode | null | undefined): boolean => !!n && n.type === nodes.embed && !!n.attrs.song;
+/** 曲のカードで見せる差し込み (曲・セトリの 1 曲・何曲かのセトリの曲の行)。 */
+export const isSongEmbed = (n: PMNode | null | undefined): boolean =>
+  !!n && n.type === nodes.embed && (!!n.attrs.song || (Array.isArray(n.attrs.songs) && n.attrs.songs.length > 0));
 
 function blockNode(b: Block): PMNode | null {
   switch (b.t) {
@@ -254,6 +270,8 @@ export function jsonFromDoc(doc: PMNode): EditorDoc {
         const b: EmbedBlock = { t: "embed", kind: n.attrs.kind, id: n.attrs.id };
         if (n.attrs.from != null) b.from = Number(n.attrs.from);
         if (n.attrs.to != null) b.to = Number(n.attrs.to);
+        if (n.attrs.size) b.size = n.attrs.size;
+        if (n.attrs.hidden) b.hidden = true;
         blocks.push(b);
         break;
       }

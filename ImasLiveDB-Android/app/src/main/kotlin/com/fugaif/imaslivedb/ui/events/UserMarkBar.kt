@@ -5,6 +5,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Chair
 import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.HowToReg
+import androidx.compose.material.icons.filled.OndemandVideo
+import androidx.compose.material.icons.outlined.OndemandVideo
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material3.AlertDialog
@@ -23,7 +25,7 @@ import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.ImasThemeProvider
 
 /**
- * 参加 / お気に入り / メモ / 座席 のマーキングバー。iOS `UserMarkBar` の移植。
+ * 参加 / 視聴 / お気に入り / メモ / 座席 のマーキングバー。iOS `UserMarkBar` の移植。
  * 見た目は DesignSystem の `ImasMarkBar` (1 本の帯) + `ImasMarkTile` (ON は実体の色で点く丸いパンチ)。
  *
  * ON/OFF の実体は呼び出し側が持つ — この部品は DB を知らない。公演とイベントで参加マークの
@@ -39,6 +41,9 @@ fun UserMarkBar(
     onAttendedClick: () -> Unit,
     favoriteOn: Boolean,
     onFavoriteClick: () -> Unit,
+    /** 視聴済み。null なら出さない (始まっていない公演)。 */
+    watchedOn: Boolean? = null,
+    onWatchedClick: () -> Unit = {},
     note: String?,
     /** (新しい値, 保存できたときに呼ぶ)。書けなかったときは編集を閉じない。 */
     onNoteChange: (String?, () -> Unit) -> Unit,
@@ -61,6 +66,15 @@ fun UserMarkBar(
                 onClick = onAttendedClick,
                 modifier = Modifier.weight(1f)
             )
+            if (watchedOn != null) {
+                ImasMarkTile(
+                    icon = if (watchedOn) Icons.Filled.OndemandVideo else Icons.Outlined.OndemandVideo,
+                    label = "視聴",
+                    isOn = watchedOn,
+                    onClick = onWatchedClick,
+                    modifier = Modifier.weight(1f)
+                )
+            }
             ImasMarkTile(
                 icon = if (favoriteOn) Icons.Filled.Star else Icons.Filled.StarBorder,
                 label = "お気に入り",

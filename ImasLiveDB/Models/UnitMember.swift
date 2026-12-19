@@ -6,10 +6,13 @@ struct UnitMember: Codable, FetchableRecord, PersistableRecord, Sendable {
 
     var unitId: String
     var idolId: String
+    /// そのユニットで歌うときの色 (`#RRGGBB`)。nil ならイメージカラー。
+    var color: String?
 
     enum CodingKeys: String, CodingKey {
         case unitId = "unit_id"
         case idolId = "idol_id"
+        case color
     }
 
     // MARK: - Associations

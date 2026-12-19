@@ -1,5 +1,5 @@
 /**
- * ノートの楽曲の札の「試聴」。押したときだけ Apple Music 公式の埋め込みプレイヤーを開く
+ * ノートの楽曲の札とセトリの 1 曲の試聴 (ジャケを押す)。押したときだけ Apple Music 公式の埋め込みプレイヤーを開く
  * (試聴の音源の URL はこのサイトでは配らない。再生は Apple のプレイヤーに任せる)。
  * 開く先は API が組んだ `data-am-embed` で、Apple Music の埋め込みのホストだけを通す。
  */
@@ -24,6 +24,8 @@ export function wireNotePlayers(): void {
         return;
       }
       if (url.protocol !== "https:" || url.hostname !== "embed.music.apple.com") return;
+      // 端末がダークならプレイヤーもダークに (Apple のプレイヤーは既定で白)。
+      if (matchMedia("(prefers-color-scheme: dark)").matches) url.searchParams.set("theme", "dark");
       const frame = document.createElement("iframe");
       frame.src = url.href;
       frame.title = "Apple Music で試聴";

@@ -21,6 +21,8 @@ pub const SITE_TAGLINE: &str = "アイマスのライブ・公演・セットリ
 pub const SITE_DISCLAIMER: &str =
     "非公式のファンメイドサイトです。株式会社バンダイナムコエンターテインメントおよび関連権利者とは一切関係ありません。";
 
+/// App Store のアプリ ID。Safari のスマートバナー (`apple-itunes-app`) と [`APP_STORE_URL`] が使う。
+pub const APPLE_APP_ID: &str = "6763342297";
 pub const APP_STORE_URL: &str = "https://apps.apple.com/jp/app/id6763342297";
 /// Google Play (site.fugaapp.imaslivedb)。2026-11-04 に公開を確認。
 pub const PLAY_STORE_URL: &str = "https://play.google.com/store/apps/details?id=site.fugaapp.imaslivedb";
@@ -388,6 +390,7 @@ pub fn app_links() -> AppLinks {
         support_url: SUPPORT_URL.to_string(),
         terms_url: TERMS_URL.to_string(),
         repository_url: REPOSITORY_URL.to_string(),
+        apple_app_id: APPLE_APP_ID.to_string(),
     }
 }
 
@@ -685,6 +688,11 @@ pub const NOT_FOUND_PREVIEW_IDOLS: &str = "プロフィール・持ち曲・出�
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn app_store_url_points_at_the_banner_app_id() {
+        assert!(APP_STORE_URL.ends_with(&format!("/id{APPLE_APP_ID}")), "{APP_STORE_URL}");
+    }
 
     #[test]
     fn lyrics_share_color_follows_who_sings() {

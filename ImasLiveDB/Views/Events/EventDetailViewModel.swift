@@ -19,6 +19,8 @@ final class EventDetailViewModel {
     private(set) var unitIndex: UnitIndex?
     /// 参加済みの公演 ID (UserMarkBar の参加 ON 判定・シート反映後の再計算用)。
     private(set) var attendedShowIds: Set<String> = []
+    /// 視聴済みの公演 (視聴は公演の印。ライブの帯はどれか 1 つで点く)。
+    private(set) var watchedShowIds: Set<String> = []
     /// ヒーロー (開催期間・会場・今後か・参加の札)。コアが組む。参加を付け替えたら組み直す。
     private(set) var hero: EventHeroRecord?
     /// チケット受付一覧 (段階・並び・表示文字列は共有コアが決め切って返す)。
@@ -47,6 +49,7 @@ final class EventDetailViewModel {
         do {
             shows = try await showReading.shows(eventId: event.id)
             recomputeAttendedShows()
+            recomputeWatchedShows()
             stats = try await eventReading.eventStats(eventId: event.id)
             if let brandId = event.brandId {
                 let brands = try await brandReading.brands()
@@ -73,6 +76,17 @@ final class EventDetailViewModel {
         } catch {
             Logger.database.error("load_failed ticket_sales: \(error.localizedDescription)")
         }
+    }
+
+    /// 視聴・円盤の印を出すか (どれか 1 公演でも始まっていれば。規則はコア)。
+    var offersViewingMarks: Bool {
+        viewingMarksOffered(showDates: shows.map(\.date), today: JSTDay.today())
+    }
+
+    func recomputeWatchedShows() {
+        watchedShowIds = Set(shows.map(\.id).filter {
+            UserMarkService.shared.bool(.watched, entity: .show, id: $0)
+        })
     }
 
     func recomputeAttendedShows() {
