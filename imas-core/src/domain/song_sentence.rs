@@ -1,0 +1,1220 @@
+//! 楽曲の検索欄に打った文 → 楽曲の検索クエリ (`SongSearchQuery`)。
+//!
+//! 「千早が武道館で歌った曲」「去年の合同ライブで初披露された曲」のような文から、
+//! **名前** (アイドル・ユニット・会場・ライブ・作家・CD・シリーズ・ブランド) と
+//! **決まった言葉** (年・合同・初披露・ソロ・配信中・回収した・多い順…) を拾って条件にし、
+//! 残った語は曲名で探す。端末の中だけで、打つたびに動く。
+//!
+//! ## 照合の規則はここに書かない
+//!
+//! 名前に当たるかは `text_search_index` (畳み込み・索引) と `entity_resolution`
+//! (当たり方の強さ) が決める。ここが決めるのは「文のどこを名前として切り出すか」だけ。
+//! 規則を書き足すと、画面の検索と当たる語が食い違う。
+//!
+//! ## 切り出し方
+//!
+//! 1. 文全体が曲名の一部なら、文のまま曲名で探す (`GO MY WAY！！`)
+//! 2. 決まった言葉を畳んだ文の上で探して切り出す (`去年` `合同ライブ` `初披露` `歌った`)
+//! 3. 残った切れ端ごとに: 切れ端そのものが名前ならそれ。曲名の一部ならそのまま曲名で探す。
+//!    どちらでもなければ、左から「名前に当たる最も長い切れ」を取っていく
+//! 4. 名前にも決まった言葉にもならなかった所は、端の助詞を落として曲名の語にする
+//!
+//! 名前の切れは、どれか 1 種類の中で**完全一致**するか、**1 件だけに当たる** (2 文字以上) ときに取る。
+//! 「千早」は 如月千早 1 人にしか当たらないので取り、「10th」はライブが多すぎるので取らない。
+
+use crate::domain::cd_series_picker::{cd_display_name, SERIES_ALIASES};
+use crate::domain::event_naming::event_short_name;
+use crate::domain::snapshot::Snapshot;
+use crate::domain::song_search::{
+    CreatorCondition, CreatorRole, DateRange, PerformedCondition, SearchChip, SingerCondition, SingerRole,
+    SongSearchQuery, SongTypeFilter, SortCondition, StreamingService, StreamingState,
+};
+use crate::domain::text_search_index::{FoldedNeedle, MatchTier, TextSearchIndex};
+use std::collections::HashSet;
+
+/// 文の中の範囲 (UTF-16 の位置。Swift の `NSRange`・Kotlin・JS の文字位置にそのまま使える)。
+#[derive(uniffi::Record, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct TextSpan {
+    pub start: u32,
+    pub end: u32,
+}
+
+/// 文を読んだ結果。
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Default)]
+pub struct SongSentence {
+    /// 文から組んだ条件 (絞り込みシートの条件とは別。合わせるのは `SongSearchQuery::merged`)。
+    pub query: SongSearchQuery,
+    /// 拾ったものの札。`from_text` が真。
+    pub chips: Vec<SearchChip>,
+    /// 検索欄の中で色を付ける範囲。
+    pub highlights: Vec<TextSpan>,
+    /// 曲名の語のうち、どの曲名にも当たらないもの (拾い残し)。
+    /// 空でなければ、端末の AI や ChatGPT に回す手がかりになる。
+    pub unmatched_words: Vec<String>,
+}
+
+// ---------------------------------------------------------------------------
+// 決まった言葉
+// ---------------------------------------------------------------------------
+
+#[derive(Clone, Debug, PartialEq)]
+enum Fixed {
+    /// 歌った・披露など (札にしない。披露の条件にする合図)。
+    Sung,
+    /// 曲・ライブ・された など (札にしない。語として残さない)。
+    Filler,
+    Year(i32),
+    Joint,
+    FirstTime,
+    Type(SongTypeFilter),
+    Streaming(StreamingState),
+    Service(StreamingService),
+    Collected(bool),
+    Favorite,
+    Note,
+    MyPick,
+    Sort(&'static str, bool, &'static str),
+}
+
+/// 決まった言葉の表。畳んだ文の上で探すので、全角・カタカナ・空白の揺れは気にしなくてよい。
+/// 長いものを先に当てる (`まだ回収してない` を `回収` より先に)。
+fn fixed_phrases(year: i32) -> Vec<(&'static str, Fixed)> {
+    use Fixed::*;
+    let mut v: Vec<(&'static str, Fixed)> = vec![
+        ("去年", Year(year - 1)),
+        ("昨年", Year(year - 1)),
+        ("今年", Year(year)),
+        ("一昨年", Year(year - 2)),
+        ("おととし", Year(year - 2)),
+        ("合同ライブ", Joint),
+        ("合同", Joint),
+        ("初披露", FirstTime),
+        ("ソロ曲", Type(SongTypeFilter::Solo)),
+        ("ソロ", Type(SongTypeFilter::Solo)),
+        ("ユニット曲", Type(SongTypeFilter::Unit)),
+        ("全体曲", Type(SongTypeFilter::All)),
+        ("カバー曲", Type(SongTypeFilter::Cover)),
+        ("カバー", Type(SongTypeFilter::Cover)),
+        ("タイアップ", Type(SongTypeFilter::TieIn)),
+        ("配信中", Streaming(StreamingState::Available)),
+        ("配信されている", Streaming(StreamingState::Available)),
+        ("サブスク解禁", Streaming(StreamingState::Available)),
+        ("解禁済み", Streaming(StreamingState::Available)),
+        ("未解禁", Streaming(StreamingState::Unreleased)),
+        ("配信されていない", Streaming(StreamingState::Unreleased)),
+        ("Apple Music", Service(StreamingService::AppleMusic)),
+        ("アップルミュージック", Service(StreamingService::AppleMusic)),
+        ("Spotify", Service(StreamingService::Spotify)),
+        ("スポティファイ", Service(StreamingService::Spotify)),
+        ("YouTube Music", Service(StreamingService::YoutubeMusic)),
+        ("ユーチューブミュージック", Service(StreamingService::YoutubeMusic)),
+        ("Amazon Music", Service(StreamingService::AmazonMusic)),
+        ("アマゾンミュージック", Service(StreamingService::AmazonMusic)),
+        ("LINE MUSIC", Service(StreamingService::LineMusic)),
+        ("ラインミュージック", Service(StreamingService::LineMusic)),
+        ("まだ回収してない", Collected(false)),
+        ("まだ回収していない", Collected(false)),
+        ("回収してない", Collected(false)),
+        ("回収していない", Collected(false)),
+        ("未回収", Collected(false)),
+        ("回収した", Collected(true)),
+        ("回収済み", Collected(true)),
+        ("お気に入り", Favorite),
+        ("メモした", Note),
+        ("メモあり", Note),
+        ("担当の", MyPick),
+        ("多い順", Sort("performance", false, "多い順")),
+        ("よく歌われる", Sort("performance", false, "よく歌われる順")),
+        ("よく歌われてる", Sort("performance", false, "よく歌われる順")),
+        ("披露回数順", Sort("performance", false, "披露回数順")),
+        ("少ない順", Sort("performance", true, "少ない順")),
+        ("新しい順", Sort("release", false, "新しい順")),
+        ("古い順", Sort("release", true, "古い順")),
+        ("五十音順", Sort("kana", true, "五十音順")),
+        ("歌われた", Sung),
+        ("歌った", Sung),
+        ("歌ってる", Sung),
+        ("歌っている", Sung),
+        ("歌って", Sung),
+        ("披露された", Sung),
+        ("披露した", Sung),
+        ("披露", Sung),
+        ("セトリ", Sung),
+        ("された", Filler),
+        ("されてる", Filler),
+        ("ライブ", Filler),
+        ("公演", Filler),
+        ("楽曲", Filler),
+        ("曲", Filler),
+    ];
+    // 長いもの (畳んだ長さ) から当てる。
+    v.sort_by_key(|(p, _)| std::cmp::Reverse(imas_text_fold::fold(p).len()));
+    v
+}
+
+/// 切れ端の端から落とす助詞。
+const PARTICLES: [&str; 17] =
+    ["から", "まで", "より", "って", "という", "が", "の", "で", "を", "に", "と", "は", "も", "へ", "や", "ね", "な"];
+
+// ---------------------------------------------------------------------------
+// 名前
+// ---------------------------------------------------------------------------
+
+#[derive(Clone, Debug, PartialEq)]
+enum Name {
+    Idol(u32),
+    Unit(u32),
+    Venue(u32),
+    Event(u32),
+    Creator(u32),
+    Brand(u32),
+    Cd(String),
+    Series(String),
+}
+
+impl Name {
+    /// 同じ強さで迷ったときの優先 (よく訊かれる順)。
+    fn rank(&self) -> u8 {
+        match self {
+            Name::Idol(_) => 0,
+            Name::Unit(_) => 1,
+            Name::Venue(_) => 2,
+            Name::Brand(_) => 3,
+            Name::Series(_) => 4,
+            Name::Creator(_) => 5,
+            Name::Event(_) => 6,
+            Name::Cd(_) => 7,
+        }
+    }
+}
+
+/// CD とシリーズの綴り (読み込み時に組む索引が無いので、文を読むたびに 1 回だけ組む)。
+struct CdCatalog {
+    cds: Vec<String>,
+    cd_search: Vec<TextSearchIndex>,
+    series: Vec<String>,
+    series_search: Vec<TextSearchIndex>,
+}
+
+impl CdCatalog {
+    fn new(snap: &Snapshot) -> Self {
+        let mut seen_cd = HashSet::new();
+        let mut seen_series = HashSet::new();
+        let mut cds = Vec::new();
+        let mut series = Vec::new();
+        for s in &snap.songs {
+            if let Some(c) = s.cd_series.as_deref().filter(|c| !c.trim().is_empty()) {
+                if seen_cd.insert(c) {
+                    cds.push(c.to_string());
+                }
+            }
+            if let Some(g) = s.series_group.as_deref().filter(|g| !g.trim().is_empty()) {
+                if seen_series.insert(g) {
+                    series.push(g.to_string());
+                }
+            }
+        }
+        let cd_search = cds.iter().map(|c| TextSearchIndex::new([c.as_str(), &cd_display_name(c)])).collect();
+        let series_search = series
+            .iter()
+            .map(|g| {
+                let mut spellings = vec![g.clone()];
+                spellings.extend(SERIES_ALIASES.iter().filter(|(_, full)| full == g).map(|(a, _)| a.to_string()));
+                TextSearchIndex::new(spellings)
+            })
+            .collect();
+        Self { cds, cd_search, series, series_search }
+    }
+}
+
+/// 切れ (span) が名前に当たるか。当たる候補の数で、取るかどうかを決める。
+struct Lookup<'a> {
+    snap: &'a Snapshot,
+    cds: CdCatalog,
+}
+
+/// 1 種類ぶんの当たり (件数が多すぎれば打ち切る)。
+struct KindHits {
+    names: Vec<Name>,
+    exact: Vec<Name>,
+}
+
+const HIT_CAP: usize = 8;
+
+impl<'a> Lookup<'a> {
+    fn new(snap: &'a Snapshot) -> Self {
+        Self { snap, cds: CdCatalog::new(snap) }
+    }
+
+    /// 切れに当たる名前があるか (伸ばしていくときの打ち切り判定。何も当たらなければ、
+    /// それより長い切れも当たらない)。
+    fn any(&self, needle: &FoldedNeedle) -> bool {
+        let b = needle.as_bytes();
+        let s = self.snap;
+        s.idol_picker_search.iter().any(|i| i.matches(b))
+            || s.unit_search.iter().any(|i| i.matches(b))
+            || s.venue_search.iter().any(|i| i.matches(b))
+            || s.show_venue_search.iter().any(|i| i.matches(b))
+            || s.event_search.iter().any(|i| i.matches(b))
+            || s.brand_search.iter().any(|i| i.matches(b))
+            || s.creator_spellings.iter().any(|sp| sp.iter().any(|x| needle.matches(x)))
+            || self.cds.cd_search.iter().any(|i| i.matches(b))
+            || self.cds.series_search.iter().any(|i| i.matches(b))
+    }
+
+    /// 種類ごとの当たり。
+    fn kinds(&self, needle: &FoldedNeedle) -> Vec<KindHits> {
+        let s = self.snap;
+        let b = needle.as_bytes();
+        let collect = |n: usize, hit: &dyn Fn(usize) -> bool, exact: &dyn Fn(usize) -> bool, make: &dyn Fn(usize) -> Name| {
+            let mut out = KindHits { names: Vec::new(), exact: Vec::new() };
+            for i in (0..n).filter(|&i| hit(i)) {
+                if exact(i) {
+                    out.exact.push(make(i));
+                }
+                if out.names.len() <= HIT_CAP {
+                    out.names.push(make(i));
+                }
+            }
+            out
+        };
+        let tier = |sp: &[Option<&str>]| needle.tier(sp) == MatchTier::Exact;
+        vec![
+            collect(
+                s.idols.len(),
+                &|i| s.idol_picker_search[i].matches(b),
+                &|i| {
+                    let d = &s.idols[i];
+                    tier(&[Some(&d.name), d.name_kana.as_deref(), d.given_name.as_deref(), d.nickname.as_deref()])
+                },
+                &|i| Name::Idol(i as u32),
+            ),
+            collect(
+                s.units.len(),
+                &|i| s.unit_search[i].matches(b),
+                &|i| {
+                    let u = &s.units[i];
+                    tier(&[Some(&u.name), u.name_kana.as_deref(), u.name_alt.as_deref()])
+                },
+                &|i| Name::Unit(i as u32),
+            ),
+            collect(
+                s.venues.len(),
+                &|i| s.venue_search[i].matches(b),
+                &|i| {
+                    let v = &s.venues[i];
+                    let aliases: Vec<Option<&str>> = v.aliases.as_deref().map(|a| a.lines().map(Some).collect()).unwrap_or_default();
+                    tier(&[Some(&v.name), v.name_kana.as_deref()]) || tier(&aliases)
+                },
+                &|i| Name::Venue(i as u32),
+            ),
+            collect(
+                s.brands.len(),
+                &|i| s.brand_search[i].matches(b),
+                &|i| {
+                    let br = &s.brands[i];
+                    let mut sp = vec![Some(br.id.as_str()), Some(br.name.as_str()), Some(br.short_name.as_str())];
+                    sp.extend(crate::domain::brand_label::brand_nicknames(&br.id).iter().map(|n| Some(*n)));
+                    tier(&sp)
+                },
+                &|i| Name::Brand(i as u32),
+            ),
+            collect(
+                self.cds.series.len(),
+                &|i| self.cds.series_search[i].matches(b),
+                &|i| {
+                    let g = &self.cds.series[i];
+                    let mut sp = vec![Some(g.as_str())];
+                    sp.extend(SERIES_ALIASES.iter().filter(|(_, f)| f == g).map(|(a, _)| Some(*a)));
+                    tier(&sp)
+                },
+                &|i| Name::Series(self.cds.series[i].clone()),
+            ),
+            collect(
+                s.creators.len(),
+                &|i| s.creator_spellings[i].iter().any(|x| needle.matches(x)),
+                &|i| tier(&[Some(&s.creators[i].name), Some(&s.creators[i].name_kana)]),
+                &|i| Name::Creator(i as u32),
+            ),
+            collect(
+                s.events.len(),
+                &|i| s.event_search[i].matches(b),
+                &|i| {
+                    let e = &s.events[i];
+                    tier(&[Some(&e.name), e.name_kana.as_deref(), Some(event_short_name(&e.name))])
+                },
+                &|i| Name::Event(i as u32),
+            ),
+            collect(
+                self.cds.cds.len(),
+                &|i| self.cds.cd_search[i].matches(b),
+                &|i| {
+                    let c = &self.cds.cds[i];
+                    tier(&[Some(c.as_str()), Some(&cd_display_name(c))])
+                },
+                &|i| Name::Cd(self.cds.cds[i].clone()),
+            ),
+        ]
+    }
+
+    /// その名前と言える綴り (当たり方の強さを見るため)。
+    fn spellings(&self, n: &Name) -> Vec<String> {
+        let s = self.snap;
+        match n {
+            Name::Event(e) => {
+                let e = &s.events[*e as usize];
+                [Some(e.name.clone()), e.name_kana.clone(), Some(event_short_name(&e.name).to_string())]
+                    .into_iter()
+                    .flatten()
+                    .collect()
+            }
+            Name::Cd(c) => vec![c.clone(), cd_display_name(c)],
+            Name::Series(g) => {
+                let mut v = vec![g.clone()];
+                v.extend(SERIES_ALIASES.iter().filter(|(_, f)| f == g).map(|(a, _)| a.to_string()));
+                v
+            }
+            _ => Vec::new(),
+        }
+    }
+
+    /// 切れがちょうど名前 (完全一致) なら、その名前。
+    fn exact(&self, span: &str) -> Option<Name> {
+        let needle = FoldedNeedle::new(span);
+        if needle.is_empty() || !self.any(&needle) {
+            return None;
+        }
+        let kinds = self.kinds(&needle);
+        let mut exact: Vec<&Name> = kinds.iter().filter_map(|k| k.exact.first()).collect();
+        exact.sort_by_key(|n| n.rank());
+        exact.first().map(|n| (*n).clone())
+    }
+
+    /// 切れを名前として取るか。取るなら名前 (複数は同じ強さで同じ種類のもの)。
+    ///
+    /// - どれか 1 種類で完全一致 → それ (種類は優先順)
+    /// - 1 件だけに当たる (2 文字以上。ライブ・CD は 4 文字以上) → それ
+    fn accept(&self, span: &str) -> Option<Name> {
+        let needle = FoldedNeedle::new(span);
+        let folded_chars = imas_text_fold::fold(span).chars().count();
+        if folded_chars == 0 || !self.any(&needle) {
+            return None;
+        }
+        let kinds = self.kinds(&needle);
+        let mut exact: Vec<&Name> = kinds.iter().filter_map(|k| k.exact.first()).collect();
+        exact.sort_by_key(|n| n.rank());
+        if let Some(n) = exact.first() {
+            return Some((*n).clone());
+        }
+        // ひらがなだけの切れは完全一致のときだけ (「やつ」が作家の読みの一部に当たる、のような
+        // 偶然の一致を取らない)。
+        let folded = imas_text_fold::fold(span);
+        if folded.chars().all(|c| ('\u{3041}'..='\u{309F}').contains(&c)) {
+            return None;
+        }
+        // 英数字だけの短い切れも同じ (「WAY」がローマ字の kuwayama に当たる)。
+        if folded.is_ascii() && folded_chars < 5 {
+            return None;
+        }
+        // 優先順に見て、最初に当たった種類で 1 件だけならそれ。2 件以上なら決めない
+        // (「武道館」は会場 1 件。ライブ名の「…武道館単独公演」にも当たるが、会場が先)。
+        let mut ordered: Vec<&KindHits> = kinds.iter().filter(|k| !k.names.is_empty()).collect();
+        ordered.sort_by_key(|k| k.names[0].rank());
+        let first = ordered.first()?;
+        if first.names.len() != 1 {
+            return None;
+        }
+        let only = first.names[0].clone();
+        match &only {
+            // ライブ・CD・シリーズの名前は長く、途中の語 (「春香とやよい」) に偶然当たりやすい。
+            // 名前の頭から打ったときだけ取る。
+            Name::Event(_) | Name::Cd(_) | Name::Series(_) => {
+                (folded_chars >= 4 && needle.tier(&self.spellings(&only).iter().map(|s| Some(s.as_str())).collect::<Vec<_>>()) != MatchTier::Substring)
+                    .then_some(only)
+            }
+            _ => (folded_chars >= 2).then_some(only),
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 文を読む
+// ---------------------------------------------------------------------------
+
+/// 切り出した 1 つ。
+#[derive(Clone, Debug)]
+enum Piece {
+    Fixed(Fixed),
+    Name(Name),
+}
+
+#[derive(Clone, Debug)]
+struct Found {
+    /// 元の文のバイト位置。
+    start: usize,
+    end: usize,
+    piece: Piece,
+}
+
+/// 文を読む。`dismissed` は札を外した鍵 (その語は拾わない)。`today` は `YYYY-MM-DD`。
+pub fn parse_song_sentence(snap: &Snapshot, text: &str, dismissed: &[String], today: &str) -> SongSentence {
+    if imas_text_fold::fold(text).is_empty() {
+        return SongSentence::default();
+    }
+    let lookup = Lookup::new(snap);
+    // 1. 文全体が曲名の一部なら、そのまま曲名で探す。ただし文全体がちょうど名前
+    //    (「如月千早」) なら名前を取る (その名前の入った曲名より、その人の曲を探している)。
+    //    曲名そのもの (「蒼い鳥」) と同じなら曲名。
+    let whole_name = lookup.exact(text.trim()).filter(|_| !is_exact_title(snap, text));
+    if whole_name.is_none() && is_title_fragment(snap, text) {
+        return SongSentence {
+            query: SongSearchQuery { words: vec![text.trim().to_string()], ..SongSearchQuery::default() },
+            ..SongSentence::default()
+        };
+    }
+    let year: i32 = today.get(..4).and_then(|y| y.parse().ok()).unwrap_or(2026);
+    let mut found = find_fixed(text, year);
+    let mut words: Vec<String> = Vec::new();
+    for (start, end) in uncovered_runs(text, &found) {
+        read_run(snap, &lookup, text, start, end, &mut found, &mut words);
+    }
+    found.sort_by_key(|f| f.start);
+    build(snap, text, &found, words, dismissed)
+}
+
+/// 曲名・読みそのものか (畳んだうえで)。
+fn is_exact_title(snap: &Snapshot, text: &str) -> bool {
+    let needle = FoldedNeedle::new(text);
+    snap.songs.iter().any(|s| needle.tier(&[Some(&s.title), s.title_kana.as_deref()]) == MatchTier::Exact)
+}
+
+/// 曲名・読みの一部か (畳んだうえで)。
+fn is_title_fragment(snap: &Snapshot, text: &str) -> bool {
+    let needle = FoldedNeedle::new(text);
+    if needle.is_empty() {
+        return false;
+    }
+    snap.song_search.iter().any(|i| i.matches(needle.as_bytes()))
+}
+
+/// 決まった言葉を探す (畳んだ文の上で。年の数字もここで拾う)。
+fn find_fixed(text: &str, year: i32) -> Vec<Found> {
+    let (folded, starts, ends) = imas_text_fold::fold_with_offsets(text);
+    let mut taken = vec![false; folded.len()];
+    let mut out = Vec::new();
+    let take = |a: usize, b: usize, piece: Piece, taken: &mut Vec<bool>, out: &mut Vec<Found>| {
+        if taken[a..b].iter().any(|t| *t) {
+            return;
+        }
+        taken[a..b].iter_mut().for_each(|t| *t = true);
+        out.push(Found { start: starts[a], end: ends[b - 1], piece });
+    };
+    // 年の数字 (19xx / 20xx。後ろの「年」も含める)。
+    let mut i = 0;
+    while i + 4 <= folded.len() {
+        let w = &folded[i..i + 4];
+        let digits = w.iter().all(u8::is_ascii_digit);
+        let before = i > 0 && folded[i - 1].is_ascii_digit();
+        let after = folded.get(i + 4).is_some_and(u8::is_ascii_digit);
+        if digits && !before && !after && (w.starts_with(b"19") || w.starts_with(b"20")) {
+            let n: i32 = std::str::from_utf8(w).unwrap_or("0").parse().unwrap_or(0);
+            let tail = "年".as_bytes();
+            let end = if folded[i + 4..].starts_with(tail) { i + 4 + tail.len() } else { i + 4 };
+            take(i, end, Piece::Fixed(Fixed::Year(n)), &mut taken, &mut out);
+            i = end;
+        } else {
+            i += 1;
+        }
+    }
+    // 左から、その位置で当たる最も長い言葉を取る (「初披露された」は「初披露」+「された」。
+    // 長い順に全体から当てると「披露された」が先に取られて「初」が残る)。
+    let phrases: Vec<(String, Fixed)> =
+        fixed_phrases(year).into_iter().map(|(p, f)| (imas_text_fold::fold(p), f)).collect();
+    let mut at = 0;
+    while at < folded.len() {
+        let hit = phrases.iter().find(|(p, _)| !p.is_empty() && folded[at..].starts_with(p.as_bytes()));
+        match hit {
+            Some((p, fixed)) if !taken[at..at + p.len()].iter().any(|t| *t) => {
+                let end = at + p.len();
+                take(at, end, Piece::Fixed(fixed.clone()), &mut taken, &mut out);
+                at = end;
+            }
+            _ => at += 1,
+        }
+    }
+    out
+}
+
+/// まだ何も切り出していない所 (空白でも区切る)。元の文のバイト位置。
+fn uncovered_runs(text: &str, found: &[Found]) -> Vec<(usize, usize)> {
+    let covered = |b: usize| found.iter().any(|f| f.start <= b && b < f.end);
+    let mut runs = Vec::new();
+    let mut start: Option<usize> = None;
+    for (b, ch) in text.char_indices() {
+        // 空白では割らない (「765PRO ALLSTARS」は 1 つの名前)。語に分けるのは残りを曲名の語にするとき。
+        let _ = ch;
+        let free = !covered(b);
+        match (free, start) {
+            (true, None) => start = Some(b),
+            (false, Some(s)) => {
+                runs.push((s, b));
+                start = None;
+            }
+            _ => {}
+        }
+    }
+    if let Some(s) = start {
+        runs.push((s, text.len()));
+    }
+    runs
+}
+
+/// 端の助詞を落とした範囲。
+fn trim_particles(text: &str, mut start: usize, mut end: usize) -> (usize, usize) {
+    loop {
+        let s = &text[start..end];
+        let t = s.trim_start();
+        if t.len() != s.len() {
+            start += s.len() - t.len();
+            continue;
+        }
+        let t = s.trim_end();
+        if t.len() != s.len() {
+            end -= s.len() - t.len();
+            continue;
+        }
+        if let Some(p) = PARTICLES.iter().find(|p| s.starts_with(*p) && s.len() > p.len()) {
+            start += p.len();
+            continue;
+        }
+        if let Some(p) = PARTICLES.iter().find(|p| s.ends_with(*p) && s.len() > p.len()) {
+            end -= p.len();
+            continue;
+        }
+        return (start, end);
+    }
+}
+
+fn is_only_particles(s: &str) -> bool {
+    let mut rest = s;
+    while !rest.is_empty() {
+        match PARTICLES.iter().find(|p| rest.starts_with(*p)) {
+            Some(p) => rest = &rest[p.len()..],
+            None => return imas_text_fold::fold(rest).is_empty(),
+        }
+    }
+    true
+}
+
+/// 切れ端 1 つを読む (名前か、曲名の語か、左から名前を取っていくか)。
+fn read_run(
+    snap: &Snapshot,
+    lookup: &Lookup,
+    text: &str,
+    start: usize,
+    end: usize,
+    found: &mut Vec<Found>,
+    words: &mut Vec<String>,
+) {
+    let (s, e) = trim_particles(text, start, end);
+    let run = &text[s..e];
+    if run.is_empty() || is_only_particles(run) {
+        return;
+    }
+    // 切れ端そのものが名前。
+    if let Some(name) = lookup.accept(run) {
+        found.push(Found { start: s, end: e, piece: Piece::Name(name) });
+        return;
+    }
+    // 曲名の一部。
+    if is_title_fragment(snap, run) {
+        push_words(snap, text, s, e, words);
+        return;
+    }
+    // 左から、名前に当たる最も長い切れを取っていく。
+    let chars: Vec<(usize, char)> = text[s..e].char_indices().map(|(b, c)| (b + s, c)).collect();
+    let mut i = 0;
+    let mut rest_start: Option<usize> = None;
+    let flush = |rest_start: &mut Option<usize>, upto: usize, words: &mut Vec<String>| {
+        if let Some(rs) = rest_start.take() {
+            push_words(snap, text, rs, upto, words);
+        }
+    };
+    while i < chars.len() {
+        let from = chars[i].0;
+        let mut best: Option<(usize, Name)> = None;
+        for j in i + 1..=chars.len() {
+            let to = if j == chars.len() { e } else { chars[j].0 };
+            if inside_ascii_word(text, from) {
+                break;
+            }
+            if inside_ascii_word(text, to) {
+                continue;
+            }
+            let span = &text[from..to];
+            let needle = FoldedNeedle::new(span);
+            if needle.is_empty() {
+                continue;
+            }
+            if !lookup.any(&needle) {
+                break;
+            }
+            if let Some(name) = lookup.accept(span) {
+                best = Some((j, name));
+            }
+        }
+        match best {
+            Some((j, name)) => {
+                flush(&mut rest_start, from, words);
+                let to = if j == chars.len() { e } else { chars[j].0 };
+                found.push(Found { start: from, end: to, piece: Piece::Name(name) });
+                i = j;
+            }
+            None => {
+                rest_start.get_or_insert(from);
+                i += 1;
+            }
+        }
+    }
+    flush(&mut rest_start, e, words);
+}
+
+/// 名前にならなかった所を曲名の語にする。まとめて曲名の一部ならまとめて 1 語、
+/// そうでなければ空白で分けた語 (全部当たる曲)。
+fn push_words(snap: &Snapshot, text: &str, start: usize, end: usize, words: &mut Vec<String>) {
+    let (a, b) = trim_particles(text, start, end);
+    let w = &text[a..b];
+    if w.is_empty() || is_only_particles(w) {
+        return;
+    }
+    if is_title_fragment(snap, w) || !w.contains(char::is_whitespace) {
+        words.push(w.to_string());
+        return;
+    }
+    for part in w.split_whitespace() {
+        let len = part.len();
+        let at = part.as_ptr() as usize - text.as_ptr() as usize;
+        let (a, b) = trim_particles(text, at, at + len);
+        if a < b && !is_only_particles(&text[a..b]) {
+            words.push(text[a..b].to_string());
+        }
+    }
+}
+
+/// 英数字の語の途中か (`MOIW` を `MOI` + `W` に割らない)。
+fn inside_ascii_word(text: &str, at: usize) -> bool {
+    let before = text[..at].chars().next_back();
+    let after = text[at..].chars().next();
+    matches!((before, after), (Some(a), Some(b)) if a.is_ascii_alphanumeric() && b.is_ascii_alphanumeric())
+}
+
+/// 元の文のバイト位置 → UTF-16 の位置。
+fn utf16_at(text: &str, byte: usize) -> u32 {
+    text[..byte].encode_utf16().count() as u32
+}
+
+/// 切り出したものから条件・札・色の範囲を組む。
+fn build(snap: &Snapshot, text: &str, found: &[Found], words: Vec<String>, dismissed: &[String]) -> SongSentence {
+    let dismissed: HashSet<&str> = dismissed.iter().map(String::as_str).collect();
+    let mut out = SongSentence::default();
+    let sung = found.iter().any(|f| matches!(f.piece, Piece::Fixed(Fixed::Sung)));
+    let mut idols: Vec<(String, String)> = Vec::new();
+    let mut perf = PerformedCondition::default();
+    let mut years: Vec<i32> = Vec::new();
+    // 札は文の順に並べる。
+    for f in found {
+        let span = TextSpan { start: utf16_at(text, f.start), end: utf16_at(text, f.end) };
+        let (key, kind, name): (String, &str, String) = match &f.piece {
+            Piece::Fixed(Fixed::Sung | Fixed::Filler) => continue,
+            Piece::Fixed(Fixed::Year(y)) => (format!("text:year:{y}"), "年", y.to_string()),
+            Piece::Fixed(Fixed::Joint) => ("text:joint".into(), "ライブ", "合同".into()),
+            Piece::Fixed(Fixed::FirstTime) => ("text:first_time".into(), "", "初披露".into()),
+            Piece::Fixed(Fixed::Type(t)) => (format!("text:type:{}", t.key()), "曲タイプ", t.label().into()),
+            Piece::Fixed(Fixed::Streaming(st)) => ("text:streaming".into(), "サブスク", st.label().into()),
+            Piece::Fixed(Fixed::Service(sv)) => (format!("text:service:{}", sv.key()), "サービス", sv.label().into()),
+            Piece::Fixed(Fixed::Collected(c)) => {
+                ("text:collected".into(), "マイマーク", if *c { "回収済み" } else { "未回収" }.into())
+            }
+            Piece::Fixed(Fixed::Favorite) => ("text:favorite".into(), "マイマーク", "お気に入り".into()),
+            Piece::Fixed(Fixed::Note) => ("text:note".into(), "マイマーク", "メモあり".into()),
+            Piece::Fixed(Fixed::MyPick) => ("text:my_pick".into(), "マイマーク", "担当".into()),
+            Piece::Fixed(Fixed::Sort(_, _, label)) => ("text:sort".into(), "並び順", (*label).into()),
+            Piece::Name(n) => name_chip(snap, n),
+        };
+        if dismissed.contains(key.as_str()) || out.chips.iter().any(|c| c.key == key) {
+            continue;
+        }
+        let q = &mut out.query;
+        match &f.piece {
+            Piece::Fixed(Fixed::Year(y)) => years.push(*y),
+            Piece::Fixed(Fixed::Joint) => perf.joint = true,
+            Piece::Fixed(Fixed::FirstTime) => perf.first_time = true,
+            Piece::Fixed(Fixed::Type(t)) => q.song_types.push(*t),
+            Piece::Fixed(Fixed::Streaming(st)) => q.streaming.state = *st,
+            Piece::Fixed(Fixed::Service(sv)) => q.streaming.services.push(*sv),
+            Piece::Fixed(Fixed::Collected(c)) => q.mine.collected = Some(*c),
+            Piece::Fixed(Fixed::Favorite) => q.mine.favorite = true,
+            Piece::Fixed(Fixed::Note) => q.mine.note = true,
+            Piece::Fixed(Fixed::MyPick) => q.mine.my_pick = true,
+            Piece::Fixed(Fixed::Sort(k, asc, _)) => q.sort = SortCondition { key: (*k).into(), ascending: Some(*asc) },
+            Piece::Name(Name::Idol(i)) => idols.push((snap.idols[*i as usize].id.clone(), key.clone())),
+            Piece::Name(Name::Unit(u)) => q.singers.push(SingerCondition { id: snap.units[*u as usize].id.clone(), role: SingerRole::Original }),
+            Piece::Name(Name::Venue(v)) => perf.venues.push(snap.venues[*v as usize].name.clone()),
+            Piece::Name(Name::Event(e)) => perf.lives.push(snap.events[*e as usize].id.clone()),
+            Piece::Name(Name::Creator(c)) => {
+                q.creators.push(CreatorCondition { name: snap.creators[*c as usize].name.clone(), role: CreatorRole::Any })
+            }
+            Piece::Name(Name::Brand(b)) => q.brands.push(snap.brands[*b as usize].id.clone()),
+            Piece::Name(Name::Cd(c)) => q.cd_series.push(c.clone()),
+            Piece::Name(Name::Series(g)) => q.series_groups.push(g.clone()),
+            Piece::Fixed(Fixed::Sung | Fixed::Filler) => {}
+        }
+        out.highlights.push(span);
+        let mut chip = SearchChip::new(key, kind, name);
+        chip.from_text = true;
+        out.chips.push(chip);
+    }
+    // 年は、披露を訊いている文ならいつ歌ったか、そうでなければいつ出たか。
+    let about_performance = sung || perf.joint || perf.first_time || !perf.venues.is_empty() || !perf.lives.is_empty();
+    if let (Some(&lo), Some(&hi)) = (years.iter().min(), years.iter().max()) {
+        let range = DateRange { from: Some(lo.to_string()), to: Some(hi.to_string()) };
+        if about_performance {
+            perf.when = Some(range);
+        } else {
+            out.query.released = Some(range);
+            for c in out.chips.iter_mut().filter(|c| c.key.starts_with("text:year:")) {
+                c.kind = "リリース".into();
+            }
+        }
+    }
+    // アイドルは、披露の条件と一緒に「歌った」なら披露した人、「歌った」だけなら歌ったことのある曲、
+    // どちらでもなければ持ち歌。
+    let has_perf_detail = !perf.is_empty();
+    for (id, _) in idols {
+        if sung && has_perf_detail {
+            perf.by.push(id);
+        } else {
+            let role = if sung { SingerRole::Any } else { SingerRole::Original };
+            out.query.singers.push(SingerCondition { id, role });
+        }
+    }
+    if !perf.is_empty() {
+        out.query.performed.push(perf);
+    }
+    out.unmatched_words =
+        words.iter().filter(|w| !is_title_fragment(snap, w)).cloned().collect();
+    out.query.words = words;
+    out
+}
+
+fn name_chip(snap: &Snapshot, n: &Name) -> (String, &'static str, String) {
+    match n {
+        Name::Idol(i) => {
+            let d = &snap.idols[*i as usize];
+            (format!("text:idol:{}", d.id), "歌唱", d.name.clone())
+        }
+        Name::Unit(u) => {
+            let d = &snap.units[*u as usize];
+            (format!("text:unit:{}", d.id), "歌唱", d.name.clone())
+        }
+        Name::Venue(v) => {
+            let d = &snap.venues[*v as usize];
+            (format!("text:venue:{}", d.id), "会場", d.name.clone())
+        }
+        Name::Event(e) => {
+            let d = &snap.events[*e as usize];
+            (format!("text:live:{}", d.id), "ライブ", event_short_name(&d.name).to_string())
+        }
+        Name::Creator(c) => {
+            let d = &snap.creators[*c as usize];
+            (format!("text:creator:{}", d.id), "作家", d.name.clone())
+        }
+        Name::Brand(b) => {
+            let d = &snap.brands[*b as usize];
+            (format!("text:brand:{}", d.id), "ブランド", d.short_name.clone())
+        }
+        Name::Cd(c) => (format!("text:cd:{c}"), "CD", cd_display_name(c)),
+        Name::Series(g) => (format!("text:series:{g}"), "シリーズ", g.clone()),
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 端末の AI の答え → クエリ
+// ---------------------------------------------------------------------------
+
+/// 端末の AI (iOS の Foundation Models / Android の Gemini Nano) に答えさせる**形**。
+///
+/// AI にはデータを渡さない。名前は文字のまま答えさせ、ここで [`Lookup`] (文を読むときと
+/// 同じ名前の引き当て) に通す。引けなかった名前は札に「見つからない」で残す
+/// (黙って捨てると、AI が拾ったのに条件が消えたことに気付けない)。
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Default)]
+pub struct SongSearchAiShape {
+    /// 持ち歌の歌い手 (アイドル・ユニット)。
+    pub singers: Vec<String>,
+    /// その披露で歌った人。
+    pub performers: Vec<String>,
+    pub venues: Vec<String>,
+    pub lives: Vec<String>,
+    pub lyricists: Vec<String>,
+    pub composers: Vec<String>,
+    pub arrangers: Vec<String>,
+    pub cd_names: Vec<String>,
+    pub year_from: Option<i32>,
+    pub year_to: Option<i32>,
+    /// 年が披露の年か (偽ならリリースの年)。
+    pub year_is_performance: bool,
+    pub joint: bool,
+    pub first_time: bool,
+    /// `solo` `unit` `all` `cover` `tie_in`。
+    pub song_types: Vec<String>,
+    /// `available` / `unreleased`。
+    pub streaming: Option<String>,
+    /// `apple_music` など。
+    pub services: Vec<String>,
+    pub collected: Option<bool>,
+    pub favorite: bool,
+    /// `performance` / `release` / `kana` / `first_performance`。
+    pub sort: Option<String>,
+    pub sort_ascending: Option<bool>,
+    pub title_words: Vec<String>,
+}
+
+/// 札を 1 枚積む (積めたら真。外した札・同じ札は積まない)。
+type ChipPush<'a> = dyn FnMut(&mut SongSentence, String, &str, String, Option<&str>) -> bool + 'a;
+
+/// AI の答えを条件と札にする。`dismissed` は札を外した鍵。
+pub fn song_sentence_from_ai(snap: &Snapshot, ai: &SongSearchAiShape, dismissed: &[String]) -> SongSentence {
+    let dismissed: HashSet<&str> = dismissed.iter().map(String::as_str).collect();
+    let lookup = Lookup::new(snap);
+    let mut out = SongSentence::default();
+    let mut perf = PerformedCondition::default();
+    let mut push = |out: &mut SongSentence, key: String, kind: &str, name: String, detail: Option<&str>| -> bool {
+        if dismissed.contains(key.as_str()) || out.chips.iter().any(|c| c.key == key) {
+            return false;
+        }
+        let mut chip = SearchChip::new(key, kind, name);
+        chip.from_text = true;
+        chip.detail = detail.map(str::to_string);
+        out.chips.push(chip);
+        true
+    };
+    let missing = |out: &mut SongSentence, kind: &str, raw: &str, push: &mut ChipPush| {
+        push(out, format!("ai:missing:{kind}:{raw}"), kind, raw.to_string(), Some("見つからない"));
+    };
+
+    for (raw, performer) in ai.singers.iter().map(|s| (s, false)).chain(ai.performers.iter().map(|s| (s, true))) {
+        match lookup.accept(raw) {
+            Some(Name::Idol(i)) => {
+                let (key, kind, name) = name_chip(snap, &Name::Idol(i));
+                if push(&mut out, key.replacen("text:", "ai:", 1), kind, name, None) {
+                    let id = snap.idols[i as usize].id.clone();
+                    if performer {
+                        perf.by.push(id);
+                    } else {
+                        out.query.singers.push(SingerCondition { id, role: SingerRole::Original });
+                    }
+                }
+            }
+            Some(Name::Unit(u)) => {
+                let (key, kind, name) = name_chip(snap, &Name::Unit(u));
+                if push(&mut out, key.replacen("text:", "ai:", 1), kind, name, None) {
+                    out.query.singers.push(SingerCondition { id: snap.units[u as usize].id.clone(), role: SingerRole::Original });
+                }
+            }
+            _ => missing(&mut out, "歌唱", raw, &mut push),
+        }
+    }
+    for raw in &ai.venues {
+        match lookup.accept(raw) {
+            Some(Name::Venue(v)) => {
+                let (key, kind, name) = name_chip(snap, &Name::Venue(v));
+                if push(&mut out, key.replacen("text:", "ai:", 1), kind, name, None) {
+                    perf.venues.push(snap.venues[v as usize].name.clone());
+                }
+            }
+            _ => missing(&mut out, "会場", raw, &mut push),
+        }
+    }
+    for raw in &ai.lives {
+        match lookup.accept(raw) {
+            Some(Name::Event(e)) => {
+                let (key, kind, name) = name_chip(snap, &Name::Event(e));
+                if push(&mut out, key.replacen("text:", "ai:", 1), kind, name, None) {
+                    perf.lives.push(snap.events[e as usize].id.clone());
+                }
+            }
+            _ => missing(&mut out, "ライブ", raw, &mut push),
+        }
+    }
+    for (list, role) in [(&ai.lyricists, CreatorRole::Lyricist), (&ai.composers, CreatorRole::Composer), (&ai.arrangers, CreatorRole::Arranger)] {
+        for raw in list {
+            match lookup.accept(raw) {
+                Some(Name::Creator(c)) => {
+                    let name = snap.creators[c as usize].name.clone();
+                    if push(&mut out, format!("ai:creator:{}:{name}", role.label()), role.label(), name.clone(), None) {
+                        out.query.creators.push(CreatorCondition { name, role });
+                    }
+                }
+                _ => missing(&mut out, role.label(), raw, &mut push),
+            }
+        }
+    }
+    for raw in &ai.cd_names {
+        match lookup.accept(raw) {
+            Some(n @ (Name::Cd(_) | Name::Series(_))) => {
+                let (key, kind, name) = name_chip(snap, &n);
+                if push(&mut out, key.replacen("text:", "ai:", 1), kind, name, None) {
+                    match n {
+                        Name::Cd(c) => out.query.cd_series.push(c),
+                        Name::Series(g) => out.query.series_groups.push(g),
+                        _ => {}
+                    }
+                }
+            }
+            _ => missing(&mut out, "CD", raw, &mut push),
+        }
+    }
+    if ai.year_from.is_some() || ai.year_to.is_some() {
+        let range = DateRange { from: ai.year_from.map(|y| y.to_string()), to: ai.year_to.map(|y| y.to_string()) };
+        let kind = if ai.year_is_performance { "年" } else { "リリース" };
+        if push(&mut out, "ai:year".into(), kind, range.label(), None) {
+            if ai.year_is_performance {
+                perf.when = Some(range);
+            } else {
+                out.query.released = Some(range);
+            }
+        }
+    }
+    if ai.joint && push(&mut out, "ai:joint".into(), "ライブ", "合同".into(), None) {
+        perf.joint = true;
+    }
+    if ai.first_time && push(&mut out, "ai:first_time".into(), "", "初披露".into(), None) {
+        perf.first_time = true;
+    }
+    for t in ai.song_types.iter().filter_map(|t| SongTypeFilter::from_key(t)) {
+        if push(&mut out, format!("ai:type:{}", t.key()), "曲タイプ", t.label().into(), None) {
+            out.query.song_types.push(t);
+        }
+    }
+    let state = match ai.streaming.as_deref() {
+        Some("available") => Some(StreamingState::Available),
+        Some("unreleased") => Some(StreamingState::Unreleased),
+        _ => None,
+    };
+    if let Some(st) = state {
+        if push(&mut out, "ai:streaming".into(), "サブスク", st.label().into(), None) {
+            out.query.streaming.state = st;
+        }
+    }
+    for sv in ai.services.iter().filter_map(|k| StreamingService::ALL.into_iter().find(|s| s.key() == k)) {
+        if push(&mut out, format!("ai:service:{}", sv.key()), "サービス", sv.label().into(), None) {
+            out.query.streaming.services.push(sv);
+        }
+    }
+    if let Some(c) = ai.collected {
+        if push(&mut out, "ai:collected".into(), "マイマーク", if c { "回収済み" } else { "未回収" }.into(), None) {
+            out.query.mine.collected = Some(c);
+        }
+    }
+    if ai.favorite && push(&mut out, "ai:favorite".into(), "マイマーク", "お気に入り".into(), None) {
+        out.query.mine.favorite = true;
+    }
+    if let Some(sort) = ai.sort.as_deref().and_then(crate::domain::song_search::SongSearchSort::from_key) {
+        if push(&mut out, "ai:sort".into(), "並び順", sort.label().into(), None) {
+            out.query.sort = SortCondition { key: sort.key().into(), ascending: ai.sort_ascending };
+        }
+    }
+    if !perf.is_empty() {
+        out.query.performed.push(perf);
+    }
+    out.query.words = ai.title_words.iter().filter(|w| !imas_text_fold::fold(w).is_empty()).cloned().collect();
+    out.unmatched_words = out.query.words.iter().filter(|w| !is_title_fragment(snap, w)).cloned().collect();
+    out
+}
+
+// ---------------------------------------------------------------------------
+// 画面に渡す 1 つ
+// ---------------------------------------------------------------------------
+
+/// 検索欄の下に出すもの一式。
+#[derive(uniffi::Record, Clone, Debug, PartialEq)]
+pub struct SongSearchView {
+    /// 一覧を引くクエリ (絞り込みシート + 検索欄の文 + AI の答え)。
+    pub query: SongSearchQuery,
+    /// 札 (文から拾ったもの → AI が拾ったもの → 絞り込みシートのもの)。
+    pub chips: Vec<SearchChip>,
+    pub highlights: Vec<TextSpan>,
+    /// 曲名の語のうち、どの曲名にも当たらないもの。
+    pub unmatched_words: Vec<String>,
+    /// 規則で拾い残しがあり、まだ AI に訊いていない (打つ手が止まったら訊く)。
+    pub needs_ai: bool,
+}
+
+/// 検索欄の文・外した札・絞り込みシートの条件・AI の答えから、一覧を引くクエリと札を組む。
+pub fn song_search_view(
+    snap: &Snapshot,
+    text: &str,
+    dismissed: &[String],
+    sheet: &SongSearchQuery,
+    ai: Option<&SongSearchAiShape>,
+    today: &str,
+) -> SongSearchView {
+    let sentence = parse_song_sentence(snap, text, dismissed, today);
+    let mut query = sheet.merged(&sentence.query);
+    let mut chips = sentence.chips;
+    let mut unmatched = sentence.unmatched_words;
+    if let Some(ai) = ai {
+        let from_ai = song_sentence_from_ai(snap, ai, dismissed);
+        // AI が答えたなら、規則が曲名の語にした拾い残しは AI の答え (曲名の語を含む) に置き換える。
+        query.words.retain(|w| !unmatched.contains(w));
+        query = query.merged(&SongSearchQuery { words: Vec::new(), ..from_ai.query.clone() });
+        query.words.extend(from_ai.query.words.iter().filter(|w| !query.words.contains(w)).cloned().collect::<Vec<_>>());
+        chips.extend(from_ai.chips);
+        unmatched = from_ai.unmatched_words;
+    }
+    chips.extend(crate::domain::song_search::query_chips(snap, sheet));
+    SongSearchView {
+        needs_ai: ai.is_none() && !unmatched.is_empty(),
+        query,
+        chips,
+        highlights: sentence.highlights,
+        unmatched_words: unmatched,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::domain::song_search::{song_search, SongSearchContext};
+    use crate::test_support::bundle_snapshot;
+
+    const TODAY: &str = "2026-12-20";
+
+    fn read(text: &str) -> SongSentence {
+        parse_song_sentence(bundle_snapshot(), text, &[], TODAY)
+    }
+
+    fn count(q: &SongSearchQuery) -> usize {
+        song_search(bundle_snapshot(), q, &SongSearchContext::default()).len()
+    }
+
+    fn chips(s: &SongSentence) -> Vec<String> {
+        s.chips.iter().map(|c| format!("{} {}", c.kind, c.name).trim().to_string()).collect()
+    }
+
+    fn marked(text: &str, s: &SongSentence) -> Vec<String> {
+        let u: Vec<u16> = text.encode_utf16().collect();
+        s.highlights.iter().map(|h| String::from_utf16(&u[h.start as usize..h.end as usize]).unwrap()).collect()
+    }
+
+    #[test]
+    fn chihaya_sang_at_budokan() {
+        let text = "千早が武道館で歌った曲";
+        let s = read(text);
+        assert_eq!(chips(&s), ["歌唱 如月千早", "会場 日本武道館"]);
+        assert_eq!(marked(text, &s), ["千早", "武道館"]);
+        assert!(s.query.words.is_empty(), "{:?}", s.query.words);
+        assert_eq!(s.query.performed.len(), 1);
+        assert_eq!(s.query.performed[0].by, ["765as_如月千早"]);
+        assert_eq!(count(&s.query), 40);
+    }
+
+    #[test]
+    fn first_time_at_joint_live_last_year() {
+        let text = "去年の合同ライブで初披露された曲";
+        let s = read(text);
+        assert_eq!(chips(&s), ["年 2025", "ライブ 合同", "初披露"]);
+        assert_eq!(marked(text, &s), ["去年", "合同ライブ", "初披露"]);
+        assert!(s.query.words.is_empty(), "{:?}", s.query.words);
+        let hits = song_search(bundle_snapshot(), &s.query, &SongSearchContext::default());
+        let notes: Vec<_> = hits.iter().map(|h| h.note.clone().unwrap_or_default()).collect();
+        assert_eq!(hits.len(), 7, "{notes:?}");
+        assert!(notes.iter().all(|n| n.starts_with("初披露 2025.")), "{notes:?}");
+    }
+
+    #[test]
+    fn title_fragments_stay_titles() {
+        for text in ["GO MY WAY！！", "お願い!シンデレラ", "idolm@ster"] {
+            let s = read(text);
+            assert!(s.chips.is_empty(), "{text}: {:?}", chips(&s));
+            assert_eq!(s.query.words, [text.to_string()]);
+            assert!(s.unmatched_words.is_empty());
+        }
+    }
+
+    #[test]
+    fn fixed_words() {
+        let s = read("配信中のソロ曲 新しい順");
+        assert_eq!(chips(&s), ["サブスク 配信中", "曲タイプ ソロ", "並び順 新しい順"]);
+        let s = read("Spotify でまだ回収してない曲");
+        assert_eq!(chips(&s), ["サービス Spotify", "マイマーク 未回収"]);
+        assert_eq!(s.query.mine.collected, Some(false));
+        let s = read("2025年の曲");
+        assert_eq!(chips(&s), ["リリース 2025"]);
+        assert!(s.query.released.is_some() && s.query.performed.is_empty());
+        let s = read("2025年に歌った曲");
+        assert!(s.query.released.is_none());
+        assert_eq!(s.query.performed[0].when, Some(DateRange::year(2025)));
+    }
+
+    #[test]
+    fn idol_without_verb_is_her_own_songs() {
+        let s = read("千早の曲");
+        assert_eq!(s.query.singers, [SingerCondition { id: "765as_如月千早".into(), role: SingerRole::Original }]);
+        let s = read("千早が歌った曲");
+        assert_eq!(s.query.singers[0].role, SingerRole::Any);
+    }
+
+    #[test]
+    fn dismissed_chip_is_not_picked_again() {
+        let s = parse_song_sentence(bundle_snapshot(), "千早が武道館で歌った曲", &["text:venue:venue_日本武道館".into()], TODAY);
+        assert_eq!(chips(&s), ["歌唱 如月千早"]);
+        assert!(s.query.performed.is_empty());
+        assert_eq!(s.query.singers[0].role, SingerRole::Any);
+    }
+
+    #[test]
+    fn leftover_words_are_reported() {
+        let s = read("千早のふわふわしたやつ");
+        assert_eq!(chips(&s), ["歌唱 如月千早"]);
+        assert_eq!(s.unmatched_words, ["ふわふわしたやつ"]);
+    }
+
+    #[test]
+    fn ai_shape_resolves_names_and_keeps_missing_ones() {
+        let ai = SongSearchAiShape {
+            performers: vec!["如月千早".into(), "存在しない人".into()],
+            venues: vec!["武道館".into()],
+            ..SongSearchAiShape::default()
+        };
+        let s = song_sentence_from_ai(bundle_snapshot(), &ai, &[]);
+        let got: Vec<String> = s.chips.iter().map(|c| format!("{} {} {:?}", c.kind, c.name, c.detail)).collect();
+        assert_eq!(got, ["歌唱 如月千早 None", "歌唱 存在しない人 Some(\"見つからない\")", "会場 日本武道館 None"]);
+        assert_eq!(count(&s.query), 40);
+    }
+
+    #[test]
+    fn view_merges_sheet_and_text() {
+        let sheet = SongSearchQuery { song_types: vec![SongTypeFilter::Solo], ..SongSearchQuery::default() };
+        let v = song_search_view(bundle_snapshot(), "千早の曲", &[], &sheet, None, TODAY);
+        let labels: Vec<String> = v.chips.iter().map(|c| format!("{} {} {}", c.kind, c.name, c.from_text)).collect();
+        assert_eq!(labels, ["歌唱 如月千早 true", "曲タイプ ソロ false"]);
+        assert!(!v.needs_ai);
+        assert_eq!(v.query.song_types, [SongTypeFilter::Solo]);
+        let v = song_search_view(bundle_snapshot(), "千早のふわふわしたやつ", &[], &sheet, None, TODAY);
+        assert!(v.needs_ai);
+    }
+
+    #[test]
+    fn reading_a_sentence_is_fast_enough() {
+        let snap = bundle_snapshot();
+        let _ = parse_song_sentence(snap, "千早", &[], TODAY);
+        let started = std::time::Instant::now();
+        for text in ["千早が武道館で歌った曲", "去年の合同ライブで初披露された曲", "春香とやよいがドームで歌った全体曲"] {
+            let _ = parse_song_sentence(snap, text, &[], TODAY);
+        }
+        let ms = started.elapsed().as_millis();
+        // デバッグビルドでの目安。リリースビルドはこの 10 分の 1 程度。
+        assert!(ms < 3000, "{ms}ms");
+    }
+}

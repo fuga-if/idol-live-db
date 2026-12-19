@@ -652,7 +652,7 @@ pub fn songs_by_ids_ordered(snap: &Snapshot, ids: &[String]) -> Vec<u32> {
 
 /// 曲一覧の披露回数 (songs と同じ添字)。原曲の行は一族 (ver 違い) の披露を足す。ver 違いの行は
 /// その曲だけ。一覧は ver 違いを隠して原曲が一族を代表するので、回収数 (一族) と揃えるため。
-fn family_performance_counts(snap: &Snapshot) -> Vec<u32> {
+pub(crate) fn family_performance_counts(snap: &Snapshot) -> Vec<u32> {
     let families = SongFamilies::new(snap);
     (0..snap.songs.len() as u32)
         .map(|song| {
