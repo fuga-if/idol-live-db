@@ -151,10 +151,19 @@ fn newest_first(cds: &mut [&Cd]) {
 }
 
 fn cd_row_in_group(cd: &Cd) -> CdPickerRow {
+    // シリーズの中では、どの CD にも付くシリーズ名も省く (「SPECIAL SOLO RECORDS 秋月律子」→「秋月律子」)。
+    let display = cd_display_name(cd.name);
+    let title = cd
+        .group
+        .and_then(|g| display.strip_prefix(g))
+        .map(|rest| rest.trim_start_matches([' ', '　', '#', '-']).trim())
+        .filter(|rest| rest.chars().count() >= 2)
+        .map(str::to_string)
+        .unwrap_or(display);
     CdPickerRow {
         kind: CdPickerRowKind::Cd,
         value: cd.name.to_string(),
-        title: cd_display_name(cd.name),
+        title,
         subtitle: format!("{}　{}曲", dotted(cd.latest), cd.songs.len()),
     }
 }
@@ -438,6 +447,7 @@ mod tests {
         assert_eq!(g.order_label, "新しい順");
         assert_eq!(g.rows.len(), 52);
         assert!(!g.rows[0].title.starts_with("THE IDOLM@STER"), "作品名を落とす: {}", g.rows[0].title);
+        assert!(!g.rows[0].title.starts_with("SPECIAL SOLO RECORDS"), "シリーズ名も落とす: {}", g.rows[0].title);
         assert!(g.rows[0].subtitle.ends_with("曲"));
     }
 

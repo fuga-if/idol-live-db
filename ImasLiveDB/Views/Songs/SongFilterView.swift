@@ -177,9 +177,7 @@ struct SongFilterView: View {
                     }
                 }
             }
-            .imasFilterSheetChrome()
-            .navigationTitle("絞り込み")
-            .navigationBarTitleDisplayMode(.inline)
+            .imasFilterSheetChrome(title: "絞り込み")
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button {
@@ -444,9 +442,7 @@ private struct SongCreatorFilterPage: View {
                 .padding(.vertical, DS.Space.gap)
             }
         }
-        .imasFilterSheetChrome()
-        .navigationTitle("作詞・作曲・編曲")
-        .navigationBarTitleDisplayMode(.inline)
+        .imasFilterSheetChrome(title: "作詞・作曲・編曲")
         .onAppear {
             name = creators.first?.name ?? ""
             role = creators.first?.role ?? .any

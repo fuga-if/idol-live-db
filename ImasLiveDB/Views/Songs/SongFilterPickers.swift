@@ -41,7 +41,7 @@ private struct PickerRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).imasText(.rowTitle).lineLimit(2)
                 if !subtitle.isEmpty {
-                    Text(subtitle).imasText(.meta)
+                    Text(subtitle).imasText(.meta, color: DS.ink2)
                 }
             }
             Spacer(minLength: DS.Space.gap)
@@ -244,7 +244,7 @@ struct LivePickerView: View {
                                 Text(row.date)
                                     .font(.imasScaled(13, weight: .semibold))
                                     .monospacedDigit()
-                                    .foregroundStyle(DS.ink2)
+                                    .foregroundStyle(DS.ink)
                                     .frame(width: 44, alignment: .leading)
                                     .padding(.top, 2)
                                 PickerRow(title: row.name, subtitle: row.venue)
