@@ -15,6 +15,7 @@
 use crate::domain::display_join::non_empty;
 use crate::domain::entity_resolution::{resolve_with_total, EntityKind};
 use crate::domain::event_naming::event_short_name;
+use crate::domain::name_spellings;
 use crate::domain::snapshot::Snapshot;
 use crate::domain::text_search_index::FoldedNeedle;
 use std::collections::{BTreeMap, HashMap, HashSet};
@@ -284,13 +285,15 @@ fn search_sections(snap: &Snapshot, cds: &[Cd], query: &str) -> Vec<CdPickerSect
     let needles: Vec<FoldedNeedle> = terms.iter().map(|t| FoldedNeedle::new(t)).collect();
     let numbers: Vec<String> = terms.iter().filter(|t| is_number(t)).map(|t| imas_text_fold::fold(t)).collect();
 
-    // CD: 名前・シリーズ名・収録曲の曲名に、語が全部当たる。
+    // CD: 名前 (読み・文字に戻した綴りも)・シリーズ名・収録曲の曲名に、語が全部当たる。
     let mut hits: Vec<(&Cd, usize)> = cds
         .iter()
         .filter(|cd| {
+            let names = name_spellings::cd_spellings(cd.name, cd.group);
+            let groups = cd.group.map(name_spellings::series_spellings).unwrap_or_default();
             needles.iter().all(|n| {
-                n.matches(cd.name)
-                    || cd.group.is_some_and(|g| n.matches(g))
+                names.iter().any(|x| n.matches(x))
+                    || groups.iter().any(|x| n.matches(x))
                     || cd.songs.iter().any(|&s| snap.song_search[s as usize].matches(n.as_bytes()))
             })
         })
@@ -318,7 +321,10 @@ fn search_sections(snap: &Snapshot, cds: &[Cd], query: &str) -> Vec<CdPickerSect
     } else {
         series
             .iter()
-            .filter(|(g, _)| series_terms.iter().all(|n| n.matches(g)))
+            .filter(|(g, _)| {
+                let spellings = name_spellings::series_spellings(g);
+                series_terms.iter().all(|n| spellings.iter().any(|x| n.matches(x)))
+            })
             .map(|(g, (n, cd))| CdPickerRow {
                 kind: CdPickerRowKind::Series,
                 value: g.to_string(),
@@ -462,6 +468,17 @@ mod tests {
         assert_eq!(format!("{}枚", g.rows.len()), sung.subtitle);
         let direct = cd_picker(bundle_snapshot(), &[], "律子が歌っているCD");
         assert_eq!(direct[0].rows.len(), g.rows.len());
+    }
+
+    #[test]
+    fn readings_find_the_series_and_cds() {
+        let s = cd_picker(bundle_snapshot(), &[], "リフラクションズ");
+        assert!(s.iter().any(|sec| sec.title == "シリーズ" && sec.rows.iter().any(|r| r.title == "PJ: REFRAC7IONS")), "{s:?}");
+        assert!(!s[0].rows.is_empty());
+        let s = cd_picker(bundle_snapshot(), &[], "スターライトマスター 30");
+        assert!(s[0].rows[0].title.starts_with("STARLIGHT MASTER 30"), "{:?}", s[0].rows);
+        let s = cd_picker(bundle_snapshot(), &[], "refractions");
+        assert!(!s[0].rows.is_empty());
     }
 
     #[test]

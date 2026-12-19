@@ -24,6 +24,7 @@
 
 use crate::domain::cd_series_picker::{cd_display_name, SERIES_ALIASES};
 use crate::domain::event_naming::event_short_name;
+use crate::domain::name_spellings;
 use crate::domain::snapshot::Snapshot;
 use crate::domain::song_search::{
     CreatorCondition, CreatorRole, DateRange, PerformedCondition, SearchChip, SingerCondition, SingerRole,
@@ -195,6 +196,10 @@ impl Name {
 /// CD とシリーズの綴り (読み込み時に組む索引が無いので、文を読むたびに 1 回だけ組む)。
 struct CdCatalog {
     cds: Vec<String>,
+    /// CD の名前として当てる綴り (名前・文字に戻した綴り・シリーズの読み + 残り)。
+    cd_spellings: Vec<Vec<String>>,
+    /// シリーズの名前として当てる綴り (名前・文字に戻した綴り・読み・略称)。
+    series_spellings: Vec<Vec<String>>,
     cd_search: Vec<TextSearchIndex>,
     series: Vec<String>,
     series_search: Vec<TextSearchIndex>,
@@ -205,11 +210,13 @@ impl CdCatalog {
         let mut seen_cd = HashSet::new();
         let mut seen_series = HashSet::new();
         let mut cds = Vec::new();
+        let mut cd_groups: Vec<Option<String>> = Vec::new();
         let mut series = Vec::new();
         for s in &snap.songs {
             if let Some(c) = s.cd_series.as_deref().filter(|c| !c.trim().is_empty()) {
                 if seen_cd.insert(c) {
                     cds.push(c.to_string());
+                    cd_groups.push(s.series_group.clone().filter(|g| !g.trim().is_empty()));
                 }
             }
             if let Some(g) = s.series_group.as_deref().filter(|g| !g.trim().is_empty()) {
@@ -218,16 +225,26 @@ impl CdCatalog {
                 }
             }
         }
-        let cd_search = cds.iter().map(|c| TextSearchIndex::new([c.as_str(), &cd_display_name(c)])).collect();
-        let series_search = series
+        let cd_spellings: Vec<Vec<String>> = cds
             .iter()
-            .map(|g| {
-                let mut spellings = vec![g.clone()];
-                spellings.extend(SERIES_ALIASES.iter().filter(|(_, full)| full == g).map(|(a, _)| a.to_string()));
-                TextSearchIndex::new(spellings)
+            .zip(&cd_groups)
+            .map(|(c, g)| {
+                let mut v = name_spellings::cd_spellings(c, g.as_deref());
+                v.push(cd_display_name(c));
+                v
             })
             .collect();
-        Self { cds, cd_search, series, series_search }
+        let series_spellings: Vec<Vec<String>> = series
+            .iter()
+            .map(|g| {
+                let mut v = name_spellings::series_spellings(g);
+                v.extend(SERIES_ALIASES.iter().filter(|(_, full)| full == g).map(|(a, _)| a.to_string()));
+                v
+            })
+            .collect();
+        let cd_search = cd_spellings.iter().map(TextSearchIndex::new).collect();
+        let series_search = series_spellings.iter().map(TextSearchIndex::new).collect();
+        Self { cds, cd_spellings, cd_search, series, series_spellings, series_search }
     }
 }
 
@@ -298,7 +315,8 @@ impl<'a> Lookup<'a> {
                 &|i| s.unit_search[i].matches(b),
                 &|i| {
                     let u = &s.units[i];
-                    tier(&[Some(&u.name), u.name_kana.as_deref(), u.name_alt.as_deref()])
+                    let letters = name_spellings::letter_spelling(&u.name);
+                    tier(&[Some(&u.name), u.name_kana.as_deref(), u.name_alt.as_deref(), letters.as_deref()])
                 },
                 &|i| Name::Unit(i as u32),
             ),
@@ -326,12 +344,7 @@ impl<'a> Lookup<'a> {
             collect(
                 self.cds.series.len(),
                 &|i| self.cds.series_search[i].matches(b),
-                &|i| {
-                    let g = &self.cds.series[i];
-                    let mut sp = vec![Some(g.as_str())];
-                    sp.extend(SERIES_ALIASES.iter().filter(|(_, f)| f == g).map(|(a, _)| Some(*a)));
-                    tier(&sp)
-                },
+                &|i| tier(&self.cds.series_spellings[i].iter().map(|s| Some(s.as_str())).collect::<Vec<_>>()),
                 &|i| Name::Series(self.cds.series[i].clone()),
             ),
             collect(
@@ -352,10 +365,7 @@ impl<'a> Lookup<'a> {
             collect(
                 self.cds.cds.len(),
                 &|i| self.cds.cd_search[i].matches(b),
-                &|i| {
-                    let c = &self.cds.cds[i];
-                    tier(&[Some(c.as_str()), Some(&cd_display_name(c))])
-                },
+                &|i| tier(&self.cds.cd_spellings[i].iter().map(|s| Some(s.as_str())).collect::<Vec<_>>()),
                 &|i| Name::Cd(self.cds.cds[i].clone()),
             ),
         ]
@@ -372,12 +382,8 @@ impl<'a> Lookup<'a> {
                     .flatten()
                     .collect()
             }
-            Name::Cd(c) => vec![c.clone(), cd_display_name(c)],
-            Name::Series(g) => {
-                let mut v = vec![g.clone()];
-                v.extend(SERIES_ALIASES.iter().filter(|(_, f)| f == g).map(|(a, _)| a.to_string()));
-                v
-            }
+            Name::Cd(c) => self.cds.cds.iter().position(|x| x == c).map(|i| self.cds.cd_spellings[i].clone()).unwrap_or_default(),
+            Name::Series(g) => self.cds.series.iter().position(|x| x == g).map(|i| self.cds.series_spellings[i].clone()).unwrap_or_default(),
             _ => Vec::new(),
         }
     }
@@ -557,6 +563,15 @@ fn find_fixed(text: &str, year: i32) -> Vec<Found> {
     while at < folded.len() {
         let hit = phrases.iter().find(|(p, _)| !p.is_empty() && folded[at..].starts_with(p.as_bytes()));
         match hit {
+            // カタカナ・英字の語の一部になっている「ライブ」「セトリ」は取らない
+            // (「ライブシアターハーモニー」「ミリオンライブ」は名前の一部)。
+            Some((p, fixed))
+                if matches!(fixed, Fixed::Filler | Fixed::Sung)
+                    && p.chars().all(|c| ('\u{3041}'..='\u{309F}').contains(&c) || c == 'ー')
+                    && inside_katakana_word(text, starts[at], ends[at + p.len() - 1]) =>
+            {
+                at += 1;
+            }
             Some((p, fixed)) if !taken[at..at + p.len()].iter().any(|t| *t) => {
                 let end = at + p.len();
                 take(at, end, Piece::Fixed(fixed.clone()), &mut taken, &mut out);
@@ -571,6 +586,17 @@ fn find_fixed(text: &str, year: i32) -> Vec<Found> {
 /// 元の文のバイト位置から、畳んだ文のその位置 (最初のバイト)。
 fn folded_index_of(starts: &[usize], original: usize) -> usize {
     starts.iter().position(|&s| s >= original).unwrap_or(starts.len())
+}
+
+/// 元の文の [start, end) の前後が、カタカナ (長音を含む) か英数字に続いているか。
+fn inside_katakana_word(text: &str, start: usize, end: usize) -> bool {
+    let word = |c: char| ('\u{30A1}'..='\u{30FC}').contains(&c) || c.is_ascii_alphanumeric();
+    let original = &text[start..end];
+    // 元がひらがなで書かれていれば (「らいぶ」)、語の一部とは見ない。
+    if !original.chars().any(|c| ('\u{30A1}'..='\u{30FC}').contains(&c)) {
+        return false;
+    }
+    text[..start].chars().next_back().is_some_and(word) || text[end..].chars().next().is_some_and(word)
 }
 
 /// まだ何も切り出していない所 (空白でも区切る)。元の文のバイト位置。
@@ -1195,6 +1221,21 @@ mod tests {
         let s = read("2025年に歌った曲");
         assert!(s.query.released.is_none());
         assert_eq!(s.query.performed[0].when, Some(DateRange::year(2025)));
+    }
+
+    #[test]
+    fn readings_and_letters_written_as_digits_find_the_series() {
+        for text in ["リフラクションズの曲", "りふらくしょんずの曲", "refractionsの曲", "REFRAC7IONSの曲"] {
+            let s = read(text);
+            assert_eq!(chips(&s), ["シリーズ PJ: REFRAC7IONS"], "{text}");
+            assert!(count(&s.query) > 0, "{text}");
+        }
+        let s = read("スターライトマスターの曲");
+        assert_eq!(chips(&s), ["シリーズ STARLIGHT MASTER"]);
+        let s = read("ライブシアターハーモニーの曲");
+        assert_eq!(chips(&s), ["シリーズ LIVE THE@TER HARMONY"]);
+        let s = read("ミリオンライブのソロ曲");
+        assert_eq!(chips(&s), ["ブランド ミリオン", "曲タイプ ソロ"]);
     }
 
     #[test]
