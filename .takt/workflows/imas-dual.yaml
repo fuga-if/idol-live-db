@@ -1,0 +1,178 @@
+name: imas-dual
+description: iOS と Android の機能実装。計画 → iOS と共有部分の実装 → Android への 1:1 移植 → 対応・AI・要件の並列レビュー → 修正。
+max_steps: 30
+initial_step: plan
+
+all_steps:
+  rules:
+    - ref: findings-handling
+      position: before_instruction
+
+loop_monitors:
+  - cycle:
+      - reviewers
+      - fix
+    threshold: 3
+    judge:
+      persona: supervisor
+      instruction: loop-monitor-reviewers-fix
+      rules:
+        - condition: 修正が進んでおり、指摘も減っている
+          next: reviewers
+        - condition: 同じ指摘が繰り返され、このループでは収束しない
+          next: ABORT
+
+steps:
+  - name: plan
+    description: 要件と触る層を整理し、iOS ↔ Android の対応表を含む計画を作る
+    persona: planner
+    capabilities: readonly
+    edit: false
+    policy: [design-planning, imas-project, imas-parity]
+    knowledge: [imas-architecture, architecture]
+    instruction: [plan, imas-plan-dual]
+    output_contracts:
+      report:
+        - name: plan.md
+          format: plan
+    rules:
+      - condition: 要件が明確で実装可能
+        next: implement-ios
+      - condition: ユーザーが質問をしている（実装タスクではない）
+        next: COMPLETE
+      - condition: 要件が不明確、情報不足
+        next: ABORT
+
+  - name: implement-ios
+    description: iOS と、両 OS が使う共有部分 (共有コア・Worker・スキーマ) を実装する
+    persona: coder
+    session_key: coder-ios
+    capabilities: edit
+    edit: true
+    required_permission_mode: edit
+    policy: [coding, testing, imas-project, imas-parity]
+    knowledge: [imas-architecture, architecture]
+    instruction: imas-implement-ios
+    machine_checks:
+      - uses: project/ios-build
+      - uses: project/core-test
+      - uses: project/worker-test
+      - uses: project/schema-check
+      - uses: project/ui-static
+    output_contracts:
+      report:
+        - name: implement-ios.md
+          format: implementation-report
+    rules:
+      - condition: 実装が完了した
+        next: port-android
+      - condition: 実装を進行できない
+        next: ABORT
+
+  - name: port-android
+    description: iOS 側の変更を Android に 1:1 で移植する
+    persona: coder
+    session_key: coder-android
+    capabilities: edit
+    edit: true
+    required_permission_mode: edit
+    policy: [coding, testing, imas-project, imas-parity]
+    knowledge: [imas-architecture]
+    instruction: imas-port-android
+    machine_checks:
+      - uses: project/android-build
+      - uses: project/android-static
+      - uses: project/ui-static
+    output_contracts:
+      report:
+        - name: port-android.md
+          format: implementation-report
+    rules:
+      - condition: 移植が完了した
+        next: reviewers
+      - condition: 移植を進行できない
+        next: ABORT
+
+  - name: reviewers
+    description: iOS / Android の対応、AI 特有の問題、要件の充足を並列に確かめる
+    parallel:
+      - name: parity-review
+        persona: parity-reviewer
+        capabilities: readonly
+        edit: false
+        policy: [review, imas-parity]
+        knowledge: [imas-architecture]
+        instruction: imas-review-parity
+        output_contracts:
+          report:
+            - name: parity-review.md
+              format: parity-review
+        rules:
+          - condition: 対応ずれなし
+          - condition: 対応ずれあり
+      - name: ai-antipattern-review
+        persona: ai-antipattern-reviewer
+        capabilities: readonly
+        edit: false
+        policy: [contract-change, ai-antipattern, review, imas-project]
+        instruction: ai-antipattern-review
+        output_contracts:
+          report:
+            - name: ai-antipattern-review.md
+              format: ai-antipattern-review
+        rules:
+          - condition: AI特有の問題なし
+          - condition: AI特有の問題あり
+      - name: supervise
+        persona: supervisor
+        capabilities: readonly
+        edit: false
+        policy: [process-deviation, contract-change, imas-project]
+        knowledge: [imas-architecture]
+        instruction: supervise
+        output_contracts:
+          report:
+            - name: supervisor-validation.md
+              format: supervisor-validation
+            - name: summary.md
+              format: supervisor-summary
+        rules:
+          - condition: BLOCKED
+          - condition: APPROVE
+          - condition: REJECT
+    rules:
+      - condition: any("BLOCKED")
+        next: ABORT
+      - condition: all("対応ずれなし", "AI特有の問題なし", "APPROVE")
+        next: COMPLETE
+      - condition: any("対応ずれあり", "AI特有の問題あり", "REJECT")
+        next: fix
+
+  - name: fix
+    description: レビューの指摘を確かめ、両 OS の対応箇所とあわせて直す
+    persona: coder
+    session_key: coder-fix
+    capabilities: edit
+    edit: true
+    required_permission_mode: edit
+    pass_previous_response: false
+    policy: [coding, testing, imas-project, imas-parity]
+    knowledge: [imas-architecture]
+    instruction: imas-fix-dual
+    machine_checks:
+      - uses: project/ios-build
+      - uses: project/android-build
+      - uses: project/android-static
+      - uses: project/core-test
+      - uses: project/worker-test
+      - uses: project/schema-check
+      - uses: project/ui-static
+    output_contracts:
+      report:
+        - name: fix-report.md
+          format: fix-report
+    rules:
+      - condition: 指摘への修正が完了した
+        next: reviewers
+      - condition: 修正を進行できない
+        next: ABORT

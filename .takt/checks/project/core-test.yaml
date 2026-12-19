@@ -1,0 +1,16 @@
+name: project/core-test
+executor:
+  type: command
+  command: ./.takt/scripts/core-test.sh
+  cwd: .
+  timeout_ms: 1200000
+applicability:
+  changed_files:
+    any:
+      - 'imas-core/**'
+      - 'db/master.sql'
+defaults:
+  scope: task_diff
+  enforcement: required
+  max_attempts: 3
+  on_exhausted: abort
