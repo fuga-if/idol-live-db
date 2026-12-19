@@ -65,7 +65,7 @@ import com.fugaif.imaslivedb.ui.designsystem.ImasTicket
 import com.fugaif.imaslivedb.ui.designsystem.ImasTicketCountdown
 import com.fugaif.imaslivedb.ui.theme.AppPreferences
 import com.fugaif.imaslivedb.ui.theme.DS
-import com.fugaif.imaslivedb.ui.events.SetlistScreen
+import com.fugaif.imaslivedb.ui.events.ShowPageScreen
 import com.fugaif.imaslivedb.ui.share.CollectionShareSheet
 import com.fugaif.imaslivedb.ui.songs.SongDetailScreen
 import com.fugaif.imaslivedb.ui.theme.imasRowPress
@@ -78,7 +78,7 @@ import uniffi.imas_core.UncollectedSongRecord
  * → 最新の動き → コミュニティの熱量(お気に入りランキング) → データ規模(Android 独自) → 活動量/マスタ規模。
  *
  * 曲/公演タップは NavRoutes/AppNavigation を変更せず、画面内 Dialog で SongDetailScreen /
- * SetlistScreen をそのまま埋め込んで完結させる (iOS の .sheet(item:) と同等の挙動)。
+ * ShowPageScreen をそのまま埋め込んで完結させる (iOS の .sheet(item:) と同等の挙動)。
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -305,7 +305,7 @@ fun StatsScreen(onBack: (() -> Unit)? = null, onOpenRanking: (() -> Unit)? = nul
     }
     selectedShowId?.let { id ->
         ImasFullScreenDialog(onDismissRequest = { selectedShowId = null }) {
-            SetlistScreen(
+            ShowPageScreen(
                 showId = id,
                 onBack = { selectedShowId = null },
                 onSongClick = { songId -> selectedShowId = null; selectedSongId = songId },

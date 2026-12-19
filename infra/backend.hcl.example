@@ -1,0 +1,5 @@
+# cp backend.hcl.example backend.hcl して <ACCOUNT_ID> を埋める。
+# backend.hcl は .gitignore 済み (アカウント ID は秘密ではないが、環境ごとの値なので置かない)。
+endpoints = {
+  s3 = "https://<ACCOUNT_ID>.r2.cloudflarestorage.com"
+}

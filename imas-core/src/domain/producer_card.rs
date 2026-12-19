@@ -54,7 +54,7 @@ fn epoch() -> NaiveDate {
 /// 読める版が行き渡ってから `true` にする (名刺 id の `PRODUCER_CARD_EMBEDS_CARD_ID` と同じ段取り)。
 /// - `false`: 載せられるのは `LEGACY_MAX_OSHI` 人まで (今までどおり)。
 /// - `true`: `MAX_OSHI_READ` 人まで。実際には QR に収まる長さが上限 (`ProducerCardInputError::TooLong`)。
-pub const PRODUCER_CARD_MANY_OSHI: bool = false;
+pub const PRODUCER_CARD_MANY_OSHI: bool = true;
 
 /// 名刺に載せられる担当の数 ([`PRODUCER_CARD_MANY_OSHI`])。
 const fn max_oshi() -> u32 {

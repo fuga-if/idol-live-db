@@ -48,7 +48,7 @@ import com.fugaif.imaslivedb.ui.designsystem.ImasSection
 import com.fugaif.imaslivedb.ui.designsystem.ImasSectionHeaderStyle
 import com.fugaif.imaslivedb.ui.designsystem.ImasSongRow
 import com.fugaif.imaslivedb.ui.designsystem.LocalImasRowPosition
-import com.fugaif.imaslivedb.ui.events.SetlistScreen
+import com.fugaif.imaslivedb.ui.events.ShowPageScreen
 import com.fugaif.imaslivedb.ui.songs.SongDetailScreen
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.ImasNumeralSize
@@ -177,7 +177,7 @@ fun UncollectedSongsScreen(scope: UncollectedListScope, onBack: () -> Unit) {
     }
     selectedShowId?.let { id ->
         ImasFullScreenDialog(onDismissRequest = { selectedShowId = null }) {
-            SetlistScreen(
+            ShowPageScreen(
                 showId = id,
                 onBack = { selectedShowId = null },
                 onSongClick = { songId -> selectedShowId = null; selectedSongId = songId },

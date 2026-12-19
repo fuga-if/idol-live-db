@@ -18,6 +18,7 @@
 // 端末にも人にも依らない値なので、エッジで全端末に共有する (index.ts の Cache API)。
 
 import { cloudKitLatestModifiedAt } from "../cloudkit";
+import type { Route } from "../routing";
 import type { RouteContext } from "./context";
 
 /**
@@ -35,9 +36,12 @@ export const SYNC_RECORD_TYPES = [
 /** エッジで共有する秒数。変更が端末に見え始めるまでの遅れの上限になる。 */
 const MANIFEST_MAX_AGE_SECONDS = 60;
 
-export async function handleSyncManifest(ctx: RouteContext): Promise<Response | null> {
-  const { request, env, path, json, error } = ctx;
-  if (path !== "/sync/manifest" || request.method !== "GET") return null;
+export const syncManifestRoutes: readonly Route[] = [
+  { method: "GET", path: "/sync/manifest", handler: (ctx) => handleSyncManifest(ctx) },
+];
+
+async function handleSyncManifest(ctx: RouteContext): Promise<Response> {
+  const { env, json, error } = ctx;
 
   // 問い合わせる前の時刻を「この目録が確かに見ている時点」とする (後の時刻にすると、
   // 問い合わせの最中に書かれたレコードを見ていないのに見たことになる)。

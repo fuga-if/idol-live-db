@@ -1,7 +1,8 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { handleLyricsCalls } from "../src/routes/calls";
+import { lyricsCallsRoutes } from "../src/routes/calls";
 import { signSessionToken } from "../src/auth";
 import type { RouteContext } from "../src/routes/context";
+import { routeWith } from "./support/routes";
 import { responders, stubD1, type Responder, type StubD1 } from "./support/stub_d1";
 
 // PUT /songs/:song_id/calls の回帰網。
@@ -118,7 +119,7 @@ function put(
 
 /** ハンドラを呼び、waitUntil ぶんを待ってから応答を返す。 */
 async function save(ctx: RouteContext): Promise<Response | null> {
-  const res = await handleLyricsCalls(ctx);
+  const res = await routeWith(lyricsCallsRoutes, ctx);
   await Promise.all(pending.splice(0));
   return res;
 }
@@ -166,7 +167,11 @@ describe("PUT /songs/:id/calls — 既存クライアント契約 (変えては�
   it("PUT 以外・別パスでは null を返す", async () => {
     const stub = stubD1(responder());
     const ctx = put(stub);
-    expect(await save({ ...ctx, path: "/songs/x/lyrics" })).toBeNull();
+    // 照合は request の URL で行うので、パスを変えるときは request も揃える。
+    const other = new URL("/songs/x/lyrics", ctx.url);
+    expect(
+      await save({ ...ctx, url: other, path: other.pathname, request: new Request(other.toString(), { method: "PUT" }) })
+    ).toBeNull();
     expect(
       await save({
         ...ctx,

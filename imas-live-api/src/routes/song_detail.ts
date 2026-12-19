@@ -28,7 +28,7 @@
 
 import { getAuthUser } from "../auth";
 import { checkIsAdmin } from "../users";
-import { dryCheckIpRateLimit, commitIpRateLimit } from "../rate_limit";
+import { commitIpRateLimit, holdIpRateLimit, reserveIpRateLimit } from "../rate_limit";
 import { fetchPenlightVotes } from "./device_aggregates";
 import { fetchSongCounts } from "./plays";
 import { fetchPublishedLyrics, logLyricsRead, LYRICS_IP_LIMITS, NO_STORE } from "./lyrics";
@@ -38,8 +38,10 @@ import {
   fetchSongTagList,
   SIMILAR_CACHE_HEADERS,
 } from "./tags";
+import { guarded, type Route } from "../routing";
 import type { RouteContext } from "./context";
-import { clientIp, decodePathParam } from "./guards";
+import { pathParam } from "./steps";
+import { clientIp } from "./guards";
 
 /** iOS の CommunityAPI.similarSongsByTags と同じ既定値 (候補を多めに取って端末側で抽選する)。 */
 const DEFAULT_SIMILAR_LIMIT = 50;
@@ -118,11 +120,13 @@ async function loadLyrics(
   uid: string
 ): Promise<Awaited<ReturnType<typeof fetchPublishedLyrics>>> {
   const { request, env } = ctx;
-  const ipRl = await dryCheckIpRateLimit(env.DB, "lyrics", clientIp(request), LYRICS_IP_LIMITS);
+  const ipRl = await reserveIpRateLimit(env.DB, "lyrics", clientIp(request), LYRICS_IP_LIMITS);
   if (!ipRl.allowed) {
     console.log("song_detail_lyrics_rate_limited", { songId });
     return null;
   }
+  // 歌詞を返さなかったら、要求の終わりに routing.ts が枠を返す。
+  holdIpRateLimit(request, ipRl);
   // 未公開 (draft) は admin にだけ返す。許諾が下りるまでの開発プレビュー用。
   // ビルド種別では判定しない (クライアントの自己申告は信用できない)。
   // admin の判定 (users の読み取り) は行が draft のときだけにする。公開済みの曲では要らない。
@@ -142,17 +146,13 @@ async function loadLyrics(
 
 /**
  * GET /songs/:song_id/detail — 曲詳細に必要な集計をまとめて返す。
- * 一致しなければ null を返し、呼び出し元の if チェーンへ処理を戻す。
  */
-export async function handleSongDetail(ctx: RouteContext): Promise<Response | null> {
-  const { request, env, url, path, json } = ctx;
+export const songDetailRoutes: readonly Route[] = [
+  { method: "GET", path: "/songs/:songId/detail", handler: guarded(pathParam("songId", "song_id"))(handleSongDetail) },
+];
 
-  const match = path.match(/^\/songs\/([^/]+)\/detail$/);
-  if (!match || request.method !== "GET") return null;
-
-  const songId = decodePathParam(ctx, match[1], "song_id");
-  if (songId instanceof Response) return songId;
-
+async function handleSongDetail(ctx: RouteContext, { songId }: { songId: string }): Promise<Response | null> {
+  const { request, env, url, json } = ctx;
   const deviceId = request.headers.get("X-Device-Id");
   const similarLimit = clampSimilarLimit(
     url.searchParams.get("similar_limit"),

@@ -1,8 +1,9 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { handleLyricsTimings } from "../src/routes/timings";
+import { lyricsTimingsRoutes } from "../src/routes/timings";
 import { validateTimingsBody, MAX_START_MS } from "../src/lyrics_timings";
 import { signSessionToken } from "../src/auth";
 import type { RouteContext } from "../src/routes/context";
+import { routeWith } from "./support/routes";
 import { responders, stubD1, type Responder, type StubD1 } from "./support/stub_d1";
 
 // PUT /songs/:song_id/timings — 歌詞行の再生位置の保存。
@@ -73,19 +74,19 @@ describe("validateTimingsBody", () => {
 describe("PUT /songs/:id/timings", () => {
   it("未ログインは 401", async () => {
     const { r } = responder();
-    const res = await handleLyricsTimings(put(stubD1(r), { lines: [] }, false));
+    const res = await routeWith(lyricsTimingsRoutes, put(stubD1(r), { lines: [] }, false));
     expect(res?.status).toBe(401);
   });
 
   it("下書きは 404", async () => {
     const { r } = responder("draft");
-    const res = await handleLyricsTimings(put(stubD1(r), { lines: [] }));
+    const res = await routeWith(lyricsTimingsRoutes, put(stubD1(r), { lines: [] }));
     expect(res?.status).toBe(404);
   });
 
   it("start_ms を書き、本文とコールはそのまま、応答に本文を含めない", async () => {
     const { r, written } = responder();
-    const res = await handleLyricsTimings(put(stubD1(r), { lines: [{ id: "ll_1", startMs: 4321 }] }));
+    const res = await routeWith(lyricsTimingsRoutes, put(stubD1(r), { lines: [{ id: "ll_1", startMs: 4321 }] }));
     expect(res?.status).toBe(200);
     expect(res?.headers.get("Cache-Control")).toBe("no-store");
     const body = await res!.text();
@@ -104,33 +105,33 @@ describe("PUT /songs/:id/timings", () => {
 
   it("知らない行 id は 400", async () => {
     const { r } = responder();
-    const res = await handleLyricsTimings(put(stubD1(r), { lines: [{ id: "ll_x", startMs: 1 }] }));
+    const res = await routeWith(lyricsTimingsRoutes, put(stubD1(r), { lines: [{ id: "ll_x", startMs: 1 }] }));
     expect(res?.status).toBe(400);
   });
 
   it("calls を送るとコールの時刻も書き、省略すればコールには触れない", async () => {
     const { r, written } = responder();
-    let res = await handleLyricsTimings(put(stubD1(r), {
+    let res = await routeWith(lyricsTimingsRoutes, put(stubD1(r), {
       lines: [{ id: "ll_1", startMs: 1000 }],
       calls: [{ id: "cl_1", start_ms: 2500 }],
     }));
     expect(res?.status).toBe(200);
     expect(JSON.parse(written()!)[0].calls[0]).toMatchObject({ id: "cl_1", text: "ハイ！", startMs: 2500 });
 
-    res = await handleLyricsTimings(put(stubD1(r), { lines: [], calls: [{ id: "cl_x", startMs: 1 }] }));
+    res = await routeWith(lyricsTimingsRoutes, put(stubD1(r), { lines: [], calls: [{ id: "cl_x", startMs: 1 }] }));
     expect(res?.status).toBe(400);
   });
 
   it("行の被せ指定 (layer) を書き、送らなかった行の指定は残す", async () => {
     const { r, written } = responder();
-    const res = await handleLyricsTimings(put(stubD1(r), {
+    const res = await routeWith(lyricsTimingsRoutes, put(stubD1(r), {
       lines: [{ id: "ll_1", startMs: 1000, layer: "overlay" }, { id: "ll_2", startMs: 2000 }],
     }));
     expect(res?.status).toBe(200);
     const saved = JSON.parse(written()!);
     expect(saved[0].layer).toBe("overlay");
     expect(saved[1]).not.toHaveProperty("layer");
-    const bad = await handleLyricsTimings(put(stubD1(r), { lines: [{ id: "ll_1", startMs: 1, layer: "x" }] }));
+    const bad = await routeWith(lyricsTimingsRoutes, put(stubD1(r), { lines: [{ id: "ll_1", startMs: 1, layer: "x" }] }));
     expect(bad?.status).toBe(400);
   });
 });

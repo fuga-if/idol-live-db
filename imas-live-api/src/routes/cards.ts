@@ -7,6 +7,7 @@
 // 引くのに使う。誰が読んでも同じなので公開キャッシュに置く。公演の札のセトリは重いので落とす。
 
 import { loadCards } from "../note_render";
+import type { Route } from "../routing";
 import type { RouteContext } from "./context";
 
 export const CARD_KINDS = ["song", "idol", "unit", "event", "show"] as const;
@@ -30,9 +31,10 @@ export function parseCardKeys(raw: string | null): { kind: string; id: string }[
   return out;
 }
 
-export async function handleCards(ctx: RouteContext): Promise<Response | null> {
-  const { request, env, url, path, json, error } = ctx;
-  if (path !== "/cards" || request.method !== "GET") return null;
+export const cardsRoutes: readonly Route[] = [{ method: "GET", path: "/cards", handler: (ctx) => getCards(ctx) }];
+
+async function getCards(ctx: RouteContext): Promise<Response | null> {
+  const { env, url, json, error } = ctx;
   const refs = parseCardKeys(url.searchParams.get("keys"));
   if (typeof refs === "string") return error(refs, 400);
   const found = await loadCards(env.MASTER_DB, refs);

@@ -99,10 +99,11 @@ final class ProducerCardStoreTests: XCTestCase {
         let encoded = try XCTUnwrap(ProducerCardAssembler.encode(card: loaded, record: record))
         XCTAssertEqual(try XCTUnwrap(decodeProducerCard(text: encoded.url)).oshiIdolIds, ["miki"], "1 人だけ選べば 1 人")
 
-        // 上限で切る。担当から外した人は抜ける。
+        // 上限 (コアの producerCardLimits) で切る。担当から外した人は抜ける。
         card.cardOshiChoice = ["misuzu", "gone", "momoko", "temari", "sora", "chihaya", "haruka"]
+        let kept = ["misuzu", "momoko", "temari", "sora", "chihaya", "haruka"]
         XCTAssertEqual(ProducerCardAssembler.input(card: card, record: record).oshiIdolIds,
-                       ["misuzu", "momoko", "temari", "sora", "chihaya"])
+                       Array(kept.prefix(Int(producerCardLimits().maxOshi))))
         card.cardOshiChoice = ["gone"]
         XCTAssertEqual(ProducerCardAssembler.input(card: card, record: record).oshiIdolIds,
                        ["haruka", "chihaya", "sora", "temari", "momoko"], "全員外れたら自動の選び方")

@@ -7,12 +7,14 @@
 //    コール・タイミングと同じく、ログインしていれば誰でも書ける (edit 枠)。
 // ⚠️ PUT は曲全体の全置換。ボディに無い行のパートは消える。
 
-import { getAuthUser } from "../auth";
+import type { AuthUser } from "../auth";
 import { checkRateLimit } from "../rate_limit";
 import { parseLines, NO_STORE } from "./lyrics";
 import type { LyricLineRow, LyricPartBreak } from "./lyrics";
 import { scalarLength } from "../lyrics_calls";
+import { guarded, type RawParams, type Route } from "../routing";
 import type { RouteContext } from "./context";
+import { authUser } from "./steps";
 import { decodePathParam, requireActiveUser } from "./guards";
 
 /** 1 行に付けられる歌唱者の上限 (全体曲でも 1 行に 52 人は来ない)。 */
@@ -79,17 +81,16 @@ export function validatePartsBody(body: unknown, lengths: ReadonlyMap<string, nu
   return { ok: true, parts };
 }
 
-export async function handleLyricParts(ctx: RouteContext): Promise<Response | null> {
-  const { request, env, path, json, error, rateLimitResponse } = ctx;
-  const match = path.match(/^\/songs\/([^/]+)\/parts$/);
-  if (!match || request.method !== "PUT") return null;
+export const lyricPartsRoutes: readonly Route[] = [
+  { method: "PUT", path: "/songs/:songId/parts", handler: guarded(authUser)(handleLyricParts) },
+];
 
-  const authUser = await getAuthUser(request, env);
-  if (!authUser) return error("Unauthorized", 401);
+async function handleLyricParts(ctx: RouteContext, { user: authUser }: { user: AuthUser }, p: RawParams): Promise<Response | null> {
+  const { request, env, json, error, rateLimitResponse } = ctx;
   const inactive = await requireActiveUser(ctx, authUser);
   if (inactive) return inactive;
 
-  const songId = decodePathParam(ctx, match[1], "song_id");
+  const songId = decodePathParam(ctx, p.songId, "song_id");
   if (songId instanceof Response) return songId;
   if (!songId || songId.length > 200) return error("invalid song_id", 400);
 

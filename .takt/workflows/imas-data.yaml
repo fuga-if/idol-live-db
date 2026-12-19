@@ -1,0 +1,92 @@
+name: imas-data
+description: マスタデータの追加・修正。出典を確かめて data/ に JSON を書く → apply_data.py --check → 出典との突き合わせレビュー → 人による確認 → 修正。
+# 人による確認 (human-check) は入力を待つので、対話的な実行 (takt -w imas-data) が必要。
+# takt run やパイプラインでは human-check の手前で中断する (人の承認なしに COMPLETE にしないため)。
+max_steps: 20
+initial_step: edit
+
+steps:
+  - name: edit
+    description: 一次ソースを確かめ、data/ に追加・修正の JSON を書く
+    persona: coder
+    capabilities: edit
+    edit: true
+    required_permission_mode: edit
+    policy: [imas-data, imas-project]
+    knowledge: [imas-data]
+    instruction: imas-data-edit
+    machine_checks: &data-checks
+      - uses: project/data-check
+    output_contracts:
+      report:
+        - name: data-edit.md
+          format: implementation-report
+    rules:
+      - condition: データを書き終えた
+        next: review
+      - condition: 出典が見つからず、書けるデータが無い
+        next: ABORT
+
+  - name: review
+    description: 各エントリを出典・参照先と突き合わせる
+    persona: data-reviewer
+    capabilities: readonly
+    edit: false
+    policy: [imas-data]
+    knowledge: [imas-data]
+    instruction: imas-data-review
+    output_contracts:
+      report:
+        - name: data-review.md
+          format: data-review
+    rules:
+      - condition: すべて出典と一致する
+        next: human-check
+      - condition: 出典と一致しないエントリがある
+        next: fix
+
+  - name: human-check
+    description: 登録する値と出典 URL を人に見せ、承認か差し戻しを受け取る
+    persona: data-reviewer
+    session_key: human-check
+    requires_user_input: true
+    capabilities: readonly
+    edit: false
+    pass_previous_response: false
+    policy: [imas-data]
+    knowledge: [imas-data]
+    instruction: imas-data-human-check
+    output_contracts:
+      report:
+        - name: human-check.md
+          format: data-human-check
+    rules:
+      - condition: 表を出した後に、人が OK と返答した
+        next: COMPLETE
+      - condition: 表を出した後に、人が NG と返答して差し戻した
+        next: fix
+      - condition: 人の返答をまだ受け取っていない、または返答が OK とも NG とも読めない
+        next: human-check
+        requires_user_input: true
+        interactive_only: true
+
+  - name: fix
+    description: レビューの指摘を出典で確かめ直して直す
+    persona: coder
+    capabilities: edit
+    edit: true
+    required_permission_mode: edit
+    pass_previous_response: false
+    policy: [imas-data, imas-project]
+    knowledge: [imas-data]
+    instruction: imas-data-fix
+    machine_checks: *data-checks
+    output_contracts:
+      report:
+        - name: data-fix.md
+          format: fix-report
+    rules:
+      - condition: 指摘への修正が完了した
+        next: review
+      - condition: 修正を進行できない
+        next: ABORT
