@@ -58,6 +58,8 @@ data class SetlistUiState(
     val isCharacterLive: Boolean = false,
     val brandId: String? = null,
     val setlist: List<SetlistRow> = emptyList(),
+    /** 出演者が歌った行の id (音源再生の行は入らない。規則はコア)。 */
+    val sungItemIds: Set<String> = emptySet(),
     val performersByItemId: Map<String, List<PerformerRow>> = emptyMap(),
     /**
      * 歌唱者のアイドル実体 (id → Idol)。セトリの行がアイコンの束 (写真か判子) を出すための
@@ -222,6 +224,7 @@ class SetlistViewModel(app: Application, private val showId: String) : AndroidVi
         // どちらの経路がいつ更新されるかがリポジトリの外に散り、片方だけ古い値を
         // 表示する事故に戻る。
         val setlist = events.fetchSetlist(showId)
+        val sungItemIds = events.fetchSungItemIds(showId)
         // 曲ごとのグループ化と並びは共有コア (showSetlistPerformers) が持つ。
         val performersByItemId = events.fetchPerformersByItem(showId)
         // 歌唱者のアイコン (写真か判子) に要る略称 (Idol.shortName)。判断はしない単なる hydration。
@@ -255,6 +258,7 @@ class SetlistViewModel(app: Application, private val showId: String) : AndroidVi
             isCharacterLive = showInfo?.isCharacterLive == true,
             brandId = brandId,
             setlist = setlist,
+            sungItemIds = sungItemIds,
             performersByItemId = performersByItemId,
             idolsById = idolsById,
             tickets = tickets,

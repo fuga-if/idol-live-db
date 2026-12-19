@@ -127,6 +127,8 @@ import uniffi.imas_core.showPagePerformerLine
 import uniffi.imas_core.showPageTabs
 import uniffi.imas_core.showPageTitle
 import uniffi.imas_core.showPageVenueLine
+import uniffi.imas_core.songPagerStartIndex
+import uniffi.imas_core.songPagerTexts
 import uniffi.imas_core.viewingMarksOffered
 
 /**
@@ -291,6 +293,16 @@ fun ShowPageScreen(
     var showPollCreate by remember { mutableStateOf(false) }
     var showEditLogin by remember { mutableStateOf(false) }
     var commentShareItem by remember { mutableStateOf<SetlistRow?>(null) }
+    // 1 曲ずつ振り返る画面 (開いているかと、いま見ている曲の添字)。曲の詳細へ進んで戻ったとき、同じ曲で開き直す。
+    var songPagerOpen by rememberSaveable(entryKey) { mutableStateOf(false) }
+    var songPagerIndex by rememberSaveable(entryKey) { mutableIntStateOf(0) }
+    val pagerTexts = remember { songPagerTexts() }
+    /** 1 曲ずつ振り返る画面を開く。押した行があればその曲から、無ければ 1 曲目から (位置を決めるのはコア)。 */
+    fun openSongPager(item: SetlistRow?) {
+        if (setlist.isEmpty()) return
+        songPagerIndex = songPagerStartIndex(setlist.map { it.id }, item?.id).toInt()
+        songPagerOpen = true
+    }
     val report = rememberShowReportState()
 
     /** 編集導線の共通ゲート。未ログインならログイン誘導、BAN は無反応 (導線自体を隠している)。 */
@@ -418,6 +430,22 @@ fun ShowPageScreen(
                         (idx == listState.firstVisibleItemIndex && listState.firstVisibleItemScrollOffset > 0))
                 ) listState.scrollToItem(idx)
             }
+            // 1 曲ずつ振り返る画面でめくったら、下の一覧もその曲の行へ送っておく (閉じたとき同じ曲に戻る)。
+            LaunchedEffect(songPagerOpen, songPagerIndex) {
+                if (!songPagerOpen || currentTab != ShowPageTab.SETLIST) return@LaunchedEffect
+                val target = setlist.getOrNull(songPagerIndex) ?: return@LaunchedEffect
+                // 頭・日の切り替え・タブのあとに、区切りごとの見出しと曲の行が並ぶ。
+                var position = 1 + (if (shows.size > 1) 1 else 0) + (if (simpleMode) 0 else 1)
+                for (section in uiState.sections) {
+                    position += 1
+                    val at = section.items.indexOfFirst { it.id == target.id }
+                    if (at >= 0) {
+                        listState.scrollToItem(position + at, -listState.layoutInfo.viewportSize.height / 3)
+                        break
+                    }
+                    position += section.items.size
+                }
+            }
             LazyColumn(state = listState, modifier = Modifier.fillMaxSize().padding(innerPadding)) {
                 item(key = "head") {
                     Column(Modifier.fillMaxWidth().padding(start = ImasQuiet.headInset, end = ImasQuiet.headInset, top = ImasQuiet.headTop)) {
@@ -501,6 +529,8 @@ fun ShowPageScreen(
                         likes = likes,
                         onToggleLike = { setlistVM.toggleLike(it) },
                         onSongClick = onSongClick,
+                        pagerEntryTitle = pagerTexts.enter,
+                        onOpenPager = { openSongPager(it) },
                         onLongPress = { commentShareItem = it },
                         creditLines = creditLines
                     )
@@ -561,6 +591,17 @@ fun ShowPageScreen(
         }
     }
 
+    if (songPagerOpen && setlistVM != null) {
+        ImasThemeProvider(seed = seed, brand = brand) {
+            ShowPageSongPager(
+                uiState = uiState, likes = likes, glowsticks = glowsticks, viewModel = setlistVM,
+                index = songPagerIndex, onIndexChange = { songPagerIndex = it },
+                performerName = performerName, myPickIdolIds = myPickIdolIds, seedHex = seedHex,
+                onOpenSong = onSongClick,
+                onDismiss = { songPagerOpen = false }
+            )
+        }
+    }
     commentShareItem?.let { item ->
         SetlistCommentComposeSheet(
             songTitle = item.songTitle,
@@ -664,6 +705,10 @@ private fun LazyListScope.setlistTab(
     likes: Map<String, SetlistLikeService.LikeEntry>,
     onToggleLike: (String) -> Unit,
     onSongClick: (String) -> Unit,
+    /** 最初の見出しの右の入口の言葉 (`1曲ずつ見る`)。 */
+    pagerEntryTitle: String,
+    /** 1 曲ずつ振り返る画面を開く (行を押したらその曲から、見出しの入口は null = 1 曲目から)。 */
+    onOpenPager: (SetlistRow?) -> Unit,
     onLongPress: (SetlistRow) -> Unit,
     creditLines: List<ShowCreditLine>
 ) {
@@ -684,7 +729,13 @@ private fun LazyListScope.setlistTab(
     uiState.sections.forEachIndexed { sectionIndex, section ->
         // 同じ見出しが 2 度来ても鍵がぶつからないよう、塊の順番を鍵にする。
         item(key = "section_$sectionIndex") {
-            ImasQuietSectionHeader(section.sectionName, Modifier.padding(top = ImasQuiet.sectionTop, bottom = ImasQuiet.captionGap))
+            // 最初の見出しの右に「1曲ずつ見る」(1 曲目から開く)。シンプル表示は撮るための形なので置かない。
+            ImasQuietSectionHeader(
+                section.sectionName,
+                Modifier.padding(top = ImasQuiet.sectionTop, bottom = ImasQuiet.captionGap),
+                actionTitle = pagerEntryTitle.takeIf { sectionIndex == 0 && !simpleMode },
+                onAction = { onOpenPager(null) }
+            )
         }
         itemsIndexed(section.items, key = { _, item -> "row_${item.id}" }) { index, item ->
             val meta = uiState.rowMetaByItemId[item.id]
@@ -728,7 +779,8 @@ private fun LazyListScope.setlistTab(
                         isPick = performers.any { it.idolId != null && it.idolId in myPickIdolIds },
                         likeCount = like?.likeCount ?: 0,
                         isLiked = like?.hasUserLiked == true,
-                        onSelect = { onSongClick(item.songId) },
+                        // 行を押すと、1 曲ずつ振り返る画面をこの曲から開く (曲の詳細へはその画面から)。
+                        onSelect = { onOpenPager(item) },
                         onLike = { onToggleLike(item.songId) },
                         // 長押し → 感想カード (曲名 + コメントのシェア画像)。
                         onLongPress = { onLongPress(item) }
