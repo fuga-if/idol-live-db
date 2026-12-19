@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// 楽曲一覧の検索欄。文のまま打て、拾った語 (名前・決まった言葉) に欄の中で色を敷く。
+/// 文のまま打てる検索欄 (楽曲一覧)。文のまま打て、拾った語 (名前・決まった言葉) に欄の中で色を敷く。
 ///
 /// 見た目は `ImasSearchField` (ナビバーに入れるカプセル) と同じ。中身だけ UIKit の
 /// `UITextField` にしているのは、SwiftUI の `TextField` が入力中の文字に部分的な背景色を
@@ -10,7 +10,7 @@ import UIKit
 /// 色の範囲はコアの `songSearchView` が返す (`highlights`。UTF-16 の位置)。
 /// **日本語の変換中 (未確定の文字がある間) は色を塗り直さない** — `attributedText` を
 /// 差し替えると未確定の文字が確定されてしまう。確定してから塗る。
-struct SongSentenceSearchField: View {
+struct ImasSentenceSearchField: View {
     let prompt: String
     @Binding var text: String
     /// 色を敷く範囲と、それを計算した時点の文字列 (打ち進めて文字列が変わっていたら敷かない)。
@@ -134,7 +134,7 @@ private struct HighlightingTextField: UIViewRepresentable {
 }
 
 /// 検索欄の下に 1 段で並べる札 (種類の小さな字 + 名前 + ×)。横に流す。
-struct SongSearchChipBar: View {
+struct ImasSearchChipBar: View {
     struct Item: Identifiable {
         let id: String
         let kind: String
@@ -181,6 +181,52 @@ struct SongSearchChipBar: View {
                 .padding(.horizontal, DS.Space.screen)
             }
             .padding(.vertical, DS.Space.gapTight)
+        }
+    }
+}
+
+
+/// ピッカーの行 (名前と、その下に小さな字。押すと進む行は › 付き)。CD・ライブの選び方で使う。
+struct ImasPickerRow: View {
+    let title: String
+    let subtitle: String
+    var showsChevron = false
+
+    var body: some View {
+        HStack(spacing: DS.Space.rowGap) {
+            VStack(alignment: .leading, spacing: DS.Space.gapTight) {
+                Text(title).imasText(.rowTitle).lineLimit(2)
+                if !subtitle.isEmpty {
+                    Text(subtitle).imasText(.meta, color: DS.ink2)
+                }
+            }
+            Spacer(minLength: DS.Space.gap)
+            if showsChevron { ImasRowChevron() }
+        }
+        .padding(.vertical, DS.Space.rowVCompact)
+        .frame(minHeight: DS.Size.touch)
+        .contentShape(Rectangle())
+    }
+}
+
+/// 日付 (`12.19`) を頭に置いたピッカーの行。選ばれていれば ✓。
+struct ImasDatedPickerRow: View {
+    let date: String
+    let title: String
+    let subtitle: String
+    var isSelected = false
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: DS.Space.rowGap) {
+            Text(date)
+                .font(.imasScaled(13, weight: .semibold))
+                .monospacedDigit()
+                .foregroundStyle(DS.ink)
+                .frame(width: 44, alignment: .leading)
+            ImasPickerRow(title: title, subtitle: subtitle)
+            if isSelected {
+                Image(systemName: "checkmark").foregroundStyle(.tint)
+            }
         }
     }
 }

@@ -30,29 +30,6 @@ private struct PickerBrandChips: View {
     }
 }
 
-/// 一覧の行 (名前と、その下に小さな字)。
-private struct PickerRow: View {
-    let title: String
-    let subtitle: String
-    var showsChevron = false
-
-    var body: some View {
-        HStack(spacing: DS.Space.rowGap) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).imasText(.rowTitle).lineLimit(2)
-                if !subtitle.isEmpty {
-                    Text(subtitle).imasText(.meta, color: DS.ink2)
-                }
-            }
-            Spacer(minLength: DS.Space.gap)
-            if showsChevron { ImasRowChevron() }
-        }
-        .padding(.vertical, DS.Space.rowVCompact)
-        .frame(minHeight: DS.Size.touch)
-        .contentShape(Rectangle())
-    }
-}
-
 /// 「CDシリーズで絞る」。シリーズでまとめて新しい順、配信のシングルは最後。
 /// 検索欄は略称 (スタマス・MA4・LTP)・番号・アイドル名・曲名でも当たる。中身はコア (`cdPicker`)。
 struct CdSeriesPickerView: View {
@@ -133,12 +110,12 @@ struct CdSeriesPickerView: View {
         switch row.kind {
         case .cd:
             Button { onPick(.cd(value: row.value, title: row.title)) } label: {
-                PickerRow(title: row.title, subtitle: row.subtitle)
+                ImasPickerRow(title: row.title, subtitle: row.subtitle)
             }
             .buttonStyle(.plain)
         case .series, .singles, .sungBy:
             Button { onOpen(row.kind, row.value, row.title) } label: {
-                PickerRow(title: row.title, subtitle: row.subtitle, showsChevron: true)
+                ImasPickerRow(title: row.title, subtitle: row.subtitle, showsChevron: true)
             }
             .buttonStyle(.plain)
         }
@@ -178,14 +155,14 @@ struct CdSeriesGroupView: View {
                             onPick(.cds(values: group.allCdSeries, title: group.title))
                         }
                     } label: {
-                        PickerRow(title: group.allLabel, subtitle: "")
+                        ImasPickerRow(title: group.allLabel, subtitle: "")
                     }
                     .buttonStyle(.plain)
                 }
                 Section(group.orderLabel) {
                     ForEach(group.rows, id: \.value) { row in
                         Button { onPick(.cd(value: row.value, title: row.title)) } label: {
-                            PickerRow(title: row.title, subtitle: row.subtitle)
+                            ImasPickerRow(title: row.title, subtitle: row.subtitle)
                         }
                         .buttonStyle(.plain)
                     }
@@ -230,7 +207,7 @@ struct LivePickerView: View {
             Section {
                 Button { onPick(nil) } label: {
                     HStack {
-                        PickerRow(title: "すべてのライブ", subtitle: "")
+                        ImasPickerRow(title: "すべてのライブ", subtitle: "")
                         if selected == nil { Image(systemName: "checkmark").foregroundStyle(.tint) }
                     }
                 }
@@ -240,18 +217,8 @@ struct LivePickerView: View {
                 Section {
                     ForEach(section.rows, id: \.eventId) { row in
                         Button { onPick(row) } label: {
-                            HStack(alignment: .top, spacing: DS.Space.rowGap) {
-                                Text(row.date)
-                                    .font(.imasScaled(13, weight: .semibold))
-                                    .monospacedDigit()
-                                    .foregroundStyle(DS.ink)
-                                    .frame(width: 44, alignment: .leading)
-                                    .padding(.top, 2)
-                                PickerRow(title: row.name, subtitle: row.venue)
-                                if selected == row.eventId {
-                                    Image(systemName: "checkmark").foregroundStyle(.tint).padding(.top, 2)
-                                }
-                            }
+                            ImasDatedPickerRow(date: row.date, title: row.name, subtitle: row.venue,
+                                               isSelected: selected == row.eventId)
                         }
                         .buttonStyle(.plain)
                     }

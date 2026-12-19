@@ -61,6 +61,7 @@ import com.fugaif.imaslivedb.ui.components.SongRow
 import com.fugaif.imaslivedb.ui.components.SongRowMatch
 import com.fugaif.imaslivedb.ui.designsystem.ImasActionRow
 import com.fugaif.imaslivedb.ui.designsystem.ImasChipRow
+import com.fugaif.imaslivedb.ui.designsystem.ImasConditionChip
 import com.fugaif.imaslivedb.ui.designsystem.ImasEmptyState
 import com.fugaif.imaslivedb.ui.designsystem.ImasFullScreenDialog
 import com.fugaif.imaslivedb.ui.designsystem.ImasListSkeleton
@@ -351,38 +352,8 @@ private fun SearchChipRow(uiState: SongListUiState, onRemove: (SearchChip) -> Un
     ImasChipRow(modifier = Modifier.padding(vertical = DS.Space.gapTight)) {
         chips.forEach { chip ->
             val name = if (chip.key.startsWith("tag:")) tagNames[chip.name] ?: chip.name else chip.name
-            SearchConditionChip(kind = chip.kind, name = name, detail = chip.detail, onRemove = { onRemove(chip) })
+            ImasConditionChip(kind = chip.kind, name = name, detail = chip.detail, onRemove = { onRemove(chip) })
         }
-    }
-}
-
-@Composable
-private fun SearchConditionChip(kind: String, name: String, detail: String?, onRemove: () -> Unit) {
-    val shape = RoundedCornerShape(DS.rControl(DS.Size.chip))
-    val spoken = listOf(kind, name, detail.orEmpty()).filter { it.isNotEmpty() }.joinToString(" ") + "を外す"
-    Row(
-        modifier = Modifier
-            .clearAndSetSemantics {
-                contentDescription = spoken
-                role = Role.Button
-                onClick { onRemove(); true }
-            }
-            .imasPress(onClick = onRemove)
-            .heightIn(min = DS.Size.chip)
-            .background(DS.fill, shape)
-            .padding(horizontal = 10.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        if (kind.isNotEmpty()) ImasText(kind, ImasTextRole.EYEBROW, color = DS.ink3)
-        ImasText(name, ImasTextRole.ROW_LABEL, maxLines = 1)
-        if (!detail.isNullOrEmpty()) ImasText(detail, ImasTextRole.META, color = DS.ink3)
-        Icon(
-            Icons.Filled.Close,
-            contentDescription = null,
-            tint = DS.ink2,
-            modifier = Modifier.size(with(LocalDensity.current) { 11.sp.toDp() })
-        )
     }
 }
 

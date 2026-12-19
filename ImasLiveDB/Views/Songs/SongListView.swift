@@ -470,8 +470,8 @@ struct SongListView: View {
     /// 検索欄の下の札 1 段: 文から拾ったもの・絞り込みシートのもの (コアの札) → 画面の軸のもの。
     @ViewBuilder
     private var searchChipBar: some View {
-        let core: [SongSearchChipBar.Item] = (vm.searchView?.chips ?? []).map { chip in
-            SongSearchChipBar.Item(id: chip.key, kind: chip.kind, name: chip.name, detail: chip.detail) {
+        let core: [ImasSearchChipBar.Item] = (vm.searchView?.chips ?? []).map { chip in
+            ImasSearchChipBar.Item(id: chip.key, kind: chip.kind, name: chip.name, detail: chip.detail) {
                 AppAnalytics.tap("song_list.chip_remove")
                 if chip.fromText {
                     dismissedChips.append(chip.key)
@@ -481,9 +481,9 @@ struct SongListView: View {
             }
         }
         let screen = activeFilterChips.map {
-            SongSearchChipBar.Item(id: $0.id, kind: $0.kind, name: $0.label, remove: $0.remove)
+            ImasSearchChipBar.Item(id: $0.id, kind: $0.kind, name: $0.label, remove: $0.remove)
         }
-        SongSearchChipBar(items: core + screen)
+        ImasSearchChipBar(items: core + screen)
     }
 
     /// 行頭に並ぶ removable フィルタチップの定義。
@@ -588,7 +588,7 @@ struct SongListView: View {
             menuActions: songMenuActions
         ) {
             // 文のまま打てる。拾った語には欄の中で色を敷く (範囲はコア)。
-            SongSentenceSearchField(
+            ImasSentenceSearchField(
                 prompt: "曲名・歌った人・会場など",
                 text: $searchText,
                 highlights: listMode == .songs ? (vm.searchView?.highlights ?? []) : [],

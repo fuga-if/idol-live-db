@@ -38,6 +38,8 @@ import com.fugaif.imaslivedb.data.model.Brand
 import com.fugaif.imaslivedb.data.model.Idol
 import com.fugaif.imaslivedb.di.AppModule
 import com.fugaif.imaslivedb.ui.components.ImasBrandPicker
+import com.fugaif.imaslivedb.ui.designsystem.ImasSheetToolbar
+import com.fugaif.imaslivedb.ui.designsystem.ImasSheetToolbarKind
 import com.fugaif.imaslivedb.ui.designsystem.ImasActionRow
 import com.fugaif.imaslivedb.ui.designsystem.ImasCardList
 import com.fugaif.imaslivedb.ui.designsystem.ImasChipFlow
@@ -246,34 +248,7 @@ fun SongFilterSheet(
 /** 上の帯: 左に ×、真ん中に「絞り込み」、右に ✓。 */
 @Composable
 private fun SheetToolbar(onClose: () -> Unit, onApply: () -> Unit) {
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .heightIn(min = 56.dp)
-            .padding(horizontal = DS.Space.gap)
-    ) {
-        ImasToolbarButton(
-            icon = Icons.Filled.Close,
-            label = "閉じる",
-            onClick = onClose,
-            modifier = Modifier.align(Alignment.CenterStart)
-        )
-        Text(
-            "絞り込み",
-            style = ImasType.heading(17.sp, FontWeight.Bold),
-            color = DS.ink,
-            maxLines = 1,
-            modifier = Modifier
-                .align(Alignment.Center)
-                .semantics { heading() }
-        )
-        ImasToolbarButton(
-            icon = Icons.Filled.Check,
-            label = "この条件で絞る",
-            onClick = onApply,
-            modifier = Modifier.align(Alignment.CenterEnd)
-        )
-    }
+    ImasSheetToolbar(ImasSheetToolbarKind.Filter(onClose = onClose, onApply = onApply), title = "絞り込み")
 }
 
 @Composable
