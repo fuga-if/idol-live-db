@@ -24,6 +24,16 @@ struct ShowPagePreviewHarness: View {
         envTarget != nil && ProcessInfo.processInfo.environment["SHOW_PAGE_SHARE_IMAGE"] == "1"
     }
 
+    /// ライブ中のメモを運営でなくても出す (`SHOW_PAGE_LIVE_MEMO=1` で入口、`=open` でメモを開いた状態)。
+    /// このときは確認の「まとめて反映する」を押しても本番に送らない (`LiveMemoReviewView.submit`)。
+    static var forcesLiveMemo: Bool {
+        envTarget != nil && ["1", "open"].contains(ProcessInfo.processInfo.environment["SHOW_PAGE_LIVE_MEMO"] ?? "")
+    }
+
+    static var opensLiveMemo: Bool {
+        envTarget != nil && ProcessInfo.processInfo.environment["SHOW_PAGE_LIVE_MEMO"] == "open"
+    }
+
     /// セトリタブの見せ方 (`SHOW_PAGE_SETLIST_VIEW=matrix` で歌唱表)。
     static var setlistViewOverride: ShowPageSetlistView? {
         guard envTarget != nil else { return nil }

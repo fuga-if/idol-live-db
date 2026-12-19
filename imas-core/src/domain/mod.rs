@@ -126,6 +126,7 @@ pub mod setlist_lineup;
 pub mod setlist_notes;
 pub mod setlist_quiz;
 pub mod setlist_row_meta;
+pub mod setlist_live_memo;
 pub mod setlist_sections;
 pub mod setlist_share_image;
 pub mod setlist_shape;

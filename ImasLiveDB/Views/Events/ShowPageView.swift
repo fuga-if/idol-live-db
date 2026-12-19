@@ -84,6 +84,8 @@ struct ShowPageView: View {
     @State private var setlistView: ShowPageSetlistView = .list
     /// 歌唱表の中身 (画像と同じコアの答え)。歌唱表を開いたときに読む。
     @State private var singingMatrix: SetlistShareImageRecord?
+    /// ライブ中のセトリのメモ (運営だけ)。
+    @State private var showLiveMemo = false
     /// セトリ画像 (X 共有) のシート。
     @State private var showSetlistImage = false
     @State private var showPlaylistAlert = false
@@ -163,9 +165,19 @@ struct ShowPageView: View {
     /// 公演が未来か (今日も含む)。「今日」は JST 固定 (`JSTDay`)。
     private var isFutureShow: Bool { show.map { JSTDay.isTodayOrLater($0.date) } ?? false }
 
+    /// ライブ中のセトリのメモを書けるか (運営・セトリ無し・公演の日を迎えた。決めるのはコア)。
+    private var canLiveMemo: Bool {
+        guard let show else { return false }
+        var isAdmin = AuthService.shared.isAdmin
+        #if DEBUG
+        if ShowPagePreviewHarness.forcesLiveMemo { isAdmin = true }
+        #endif
+        return liveMemoAvailable(showDate: show.date, today: JSTDay.today(), hasSetlist: !setlist.isEmpty, isAdmin: isAdmin)
+    }
+
     /// 出すタブ (並びと言葉はコア)。
     private var tabs: [ShowPageTabItem] {
-        showPageTabs(isUpcoming: isFutureShow, hasSetlist: !setlist.isEmpty)
+        liveMemoShowTabs(isUpcoming: isFutureShow, hasSetlist: !setlist.isEmpty, memoAvailable: canLiveMemo)
     }
 
     /// いま中身を出すタブ。選んでいたタブが出せないとき (日を替えたら予想が無い等) は先頭。
@@ -294,6 +306,19 @@ struct ShowPageView: View {
         .background(DS.bg)
         .modifier(ShowReportPresentations(report: report, show: show))
         .fullScreenCover(item: $songPager) { _ in songPagerCover }
+        .fullScreenCover(isPresented: $showLiveMemo) {
+            if let show {
+                LiveMemoView(
+                    show: show,
+                    subtitle: [show.name, model.venueDirectory.displayName(for: show) ?? show.venue]
+                        .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: "・")
+                ) {
+                    Task { await reloadSetlist() }
+                }
+                .environment(database)
+                .imasTheme(seed: seed, brand: brandSeed)
+            }
+        }
         .sheet(isPresented: $showSetlistImage) {
             if let show {
                 SetlistShareImageSheet(
@@ -319,6 +344,7 @@ struct ShowPageView: View {
             #if DEBUG
             if let view = ShowPagePreviewHarness.setlistViewOverride { setlistView = view }
             if ShowPagePreviewHarness.opensShareImage, !setlist.isEmpty { showSetlistImage = true }
+            if ShowPagePreviewHarness.opensLiveMemo, canLiveMemo { showLiveMemo = true }
             if ShowPagePreviewHarness.envTarget != nil {
                 await ShowPagePreviewHarness.dumpWindow(
                     name: ShowPagePreviewHarness.opensShareImage ? "screen_sheet" : "screen_\(setlistView.rawValue)",
@@ -469,7 +495,18 @@ struct ShowPageView: View {
 
     @ViewBuilder
     private var setlistRows: some View {
-        if setlist.isEmpty {
+        if setlist.isEmpty, canLiveMemo {
+            let texts = LiveMemoModel.texts
+            ImasLiveMemoEntry(
+                title: texts.entryTitle,
+                message: texts.entryMessage,
+                buttonTitle: show.map { LiveMemoStore.exists(showId: $0.id) } == true ? texts.entryResumeButton : texts.entryButton
+            ) {
+                AppAnalytics.tap("show_page.live_memo.open")
+                showLiveMemo = true
+            }
+            .quietRow(top: ImasQuiet.groupTop)
+        } else if setlist.isEmpty {
             ImasEmptyState(
                 systemImage: "music.note.list",
                 title: "セトリ未登録",

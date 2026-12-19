@@ -163,6 +163,11 @@
 減らす・0 本に戻す・色ごとに直すは長押しのメニュー。見た記録のある始まった公演でだけ出す (参加レポの「折ったサイリウム」と同じ条件)。
 言葉はコア (`songPagerTexts` / `songPagerCounter` / `songUnitLine`)。
 
+**ライブ中のセトリのメモ** (運営だけ。`LiveMemoView`、部品は `ImasLiveMemo.swift`)。セトリの無い公演 (公演の日を迎えたもの。当日はセットリストのタブを足す。決めるのはコア `liveMemoAvailable` / `liveMemoShowTabs`) の
+セットリストのタブに入口 `ImasLiveMemoEntry`。メモは `ImasLiveMemoRow` の並び (掴んで並べ替え。削除の丸は出さず「1つ戻す」だけ) と、下の面 `ImasLiveMemoPanel`:
+`ImasLiveMemoChip` (MC・アンコール・告知・衣装替え・1つ戻す)、候補 `ImasLiveMemoCandidateRow` (前の公演で同じころに歌った曲)、探す欄 `ImasLiveMemoSearchField`。
+曲の行を押すと補足と歌った人 (ユニットで選ぶ・ひとりずつ選ぶ) を直すシート。終演後の確認は `ImasLiveMemoReviewRow` (歌った人が空なら差し色で「歌った人を選ぶ」) と「まとめて反映する」。
+
 **参加レポ** に自分の記録をまとめる。記録する前は `ImasQuietAsk` (「このライブを見ましたか？」と 2 つの答え)、「会場で見た」は座席を聞く `ImasQuietSeatSheet`。
 記録したあとは `ImasQuietRecordCell` (済みの印・記録・座席・「変更」) と回収の 1 行 → 自分の参戦レポ (`ImasQuietNavCell` か `ImasQuietNoteCard` + `ImasQuietMoreCell`)
 → 折ったサイリウム (曲ごとの `ImasQuietStepperRow`、見出しの右に合計) → みんなの参戦レポ (`ImasQuietNoteCard` を数件 + 「すべて見る」)。
