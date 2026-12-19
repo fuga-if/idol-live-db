@@ -11,7 +11,8 @@
 //! 下ごしらえ (小文字化 + バイト列化) は読み込み時の 1 回だけ。読み込みは元々
 //! DB クエリと出演者マップの解決で数十 ms 掛かっているので誤差に収まる。
 //!
-//! 畳むのは**大文字小文字**と**ひらがな↔カタカナ**の 2 つだけ。濁点と全角半角は畳まない。
+//! 畳み方は `imas-text-fold` が唯一の実体 (大文字小文字・ひらがな↔カタカナ・全角半角・
+//! 空白と記号の無視)。濁点の有無と長音は区別する。
 //!
 //! かなを畳むのは、日本語の入力では表記の種類まで合わせて打たないから
 //! (「おね」と打った人は「オネガイ」も探している)。畳まなかった頃は、読み仮名
@@ -102,8 +103,18 @@ pub fn prepare_needle(text: &str) -> Vec<u8> {
 /// `String.prototype.normalize("NFC")` を通してから fold に渡す。
 fn fold_needle(text: &str) -> String {
     use unicode_normalization::UnicodeNormalization;
-    fold_lowercase(&text.nfc().collect::<String>())
+    let folded = fold_lowercase(&text.nfc().collect::<String>());
+    if folded.is_empty() && !text.trim().is_empty() {
+        // 記号だけの語 (`!!` `＠`)。畳み込みは空白と記号を落とすので、そのままだと空の検索語
+        // (= 絞り込まない) になり、`%` を打つと全件が出る。何にも当たらない語にする。
+        // 空白は畳み込みが必ず落とすので、畳んだ索引の側には決して現れない。
+        return NO_MATCH.to_string();
+    }
+    folded
 }
+
+/// 記号だけの検索語の代わりに使う、何にも当たらない検索語 ([`fold_needle`])。
+const NO_MATCH: &str = " ";
 
 /// 一覧クエリ側 (索引を組まずに 1 行ずつ判定する経路) 用の、畳み済み検索語。
 ///
@@ -347,16 +358,51 @@ mod tests {
             "夢", "ready", "READY", "crossing", "@", "✨", "ｱｲ", "いう", "3", "z", "ハーモニ",
             "M@S",
         ];
+        // 畳み込みが空白と記号を落とすようになってからは「同じ答え」ではなく
+        // **旧実装が当てたものは全部当てる** (上位集合) を確かめる。
+        // 例外は記号だけの語 (`@` `✨`): 何にも当たらない (全件を出さないため)。
         for haystack in haystacks {
             for needle in needles {
-                let expected = haystack.to_lowercase().contains(&needle.to_lowercase());
-                assert_eq!(
-                    hit(&index(&[haystack]), needle),
-                    expected,
-                    "haystack={haystack} needle={needle}"
-                );
+                let old = haystack.to_lowercase().contains(&needle.to_lowercase());
+                let symbols_only = imas_text_fold::fold(needle).is_empty();
+                let got = hit(&index(&[haystack]), needle);
+                if symbols_only {
+                    assert!(!got, "記号だけの語は当たらない: haystack={haystack} needle={needle}");
+                } else if old {
+                    assert!(got, "旧実装が当てたものは当てる: haystack={haystack} needle={needle}");
+                }
             }
         }
+        // 新しく当たるようになったもの (記号・全角半角の揺れ)。
+        assert!(hit(&index(&["M@STERPIECE"]), "mster"));
+        assert!(hit(&index(&["ｱｲﾄﾞﾙ"]), "アイドル"));
+        assert!(hit(&index(&["1,2,3"]), "123"));
+    }
+
+    #[test]
+    fn symbol_only_needles_match_nothing() {
+        for q in ["@", "！！", "☆", "%"] {
+            assert!(!hit(&index(&["M@STER ☆ 100%"]), q), "{q}");
+            assert!(!FoldedNeedle::new(q).is_empty(), "{q}");
+            assert!(!FoldedNeedle::new(q).matches("M@STER ☆ 100%"), "{q}");
+            assert_eq!(matching_indices(&catalog(), q), Vec::<u32>::new(), "{q}");
+            assert_eq!(match_range("M@STER", q), None, "{q}");
+        }
+        // 空白だけはこれまでどおり「絞り込まない」。
+        assert!(FoldedNeedle::new("  ").is_empty());
+    }
+
+    #[test]
+    fn match_range_skips_ignored_characters_inside_the_hit() {
+        let title = "GO MY WAY！！";
+        let (start, end) = match_range(title, "GO MY WAY!!").expect("当たるはず");
+        assert_eq!(&title[start as usize..end as usize], "GO MY WAY");
+        let live = "THE IDOLM＠STER 765PRO ALLSTARS LIVE";
+        let (start, end) = match_range(live, "idolm@ster").expect("当たるはず");
+        assert_eq!(&live[start as usize..end as usize], "IDOLM＠STER");
+        let name = "如月千早・菊地 真";
+        let (start, end) = match_range(name, "菊地真").expect("当たるはず");
+        assert_eq!(&name[start as usize..end as usize], "菊地 真");
     }
 
     // --- Final_Sigma (原本 Swift との対称性) ---

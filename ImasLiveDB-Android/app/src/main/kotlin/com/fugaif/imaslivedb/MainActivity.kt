@@ -92,6 +92,19 @@ class MainActivity : ComponentActivity() {
         val module = AppModule.from(this)
         // 右上の自分と「自分」の画面をサンプルのアカウントで撮る (デバッグ版だけ。`--es me_preview signedIn|photo`)。
         if (BuildConfig.DEBUG) intent?.getStringExtra("me_preview")?.let { module.authService.debugPreview(this, it) }
+        // 検索欄に語を入れた状態で撮る (デバッグ版だけ。`--es initial_search 千早が… --es initial_tab songs|events`)。
+        // adb では日本語を打てないので、タブ間の受け渡し (`CrossTabSearch`) に乗せて入れる。
+        if (BuildConfig.DEBUG) {
+            intent?.getStringExtra("initial_search")?.let { q ->
+                val tab = if (intent?.getStringExtra("initial_tab") == "events") {
+                    com.fugaif.imaslivedb.ui.navigation.TopLevelTab.Events
+                } else {
+                    com.fugaif.imaslivedb.ui.navigation.TopLevelTab.Songs
+                }
+                com.fugaif.imaslivedb.ui.search.CrossTabSearch.hand(q, tab)
+            }
+            intent?.getStringExtra("initial_cd_query")?.let { com.fugaif.imaslivedb.ui.songs.DebugLaunch.cdQuery = it }
+        }
         val boot = module.databaseBoot
         val sync = module.syncEngine
         val versionGate = module.minimumVersionGate

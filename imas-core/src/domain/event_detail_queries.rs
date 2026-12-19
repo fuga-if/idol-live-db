@@ -1715,13 +1715,13 @@ mod tests {
     #[test]
     fn search_shows_with_event_name_matches_sql() {
         let db = bundle_conn();
-        // 大小混在 (LIKE の ASCII 大小無視)・日本語・likeEscaped が効く '%' 入り・ゼロ件。
+        // 大小混在 (LIKE の ASCII 大小無視)・日本語・ゼロ件。
+        // '%' 入りの語は畳み込みが記号を落とすので LIKE より広く当たる (`100%` は `100` と同じ)。
         let queries = [
             "DAY",
             "day",
             "ミリオン",
             "10th",
-            "100%",
             "存在しないクエリzz",
         ];
         for query in queries {

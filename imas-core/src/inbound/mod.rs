@@ -59,6 +59,7 @@ pub mod song_detail_queries;
 pub mod song_guess;
 pub mod song_list_filtering;
 pub mod song_list_queries;
+pub mod song_search;
 pub mod song_queries;
 pub mod stats_queries;
 pub mod store_order;

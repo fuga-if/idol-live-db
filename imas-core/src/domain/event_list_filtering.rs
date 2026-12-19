@@ -66,6 +66,11 @@ pub struct EventFilterCriteria {
     /// 「配信のみのイベントを隠す」= 公演として開かれていないものを落とす。
     /// 判定は [`is_broadcast_only`] (= `event_type == "broadcast"`)。
     pub exclude_broadcast: bool,
+    /// 検索欄の語に当たったイベント id (`event_list_queries::event_ids_matching_search`)。
+    /// `Some` なら `search_text` での名前照合の代わりにこれを使う (読み・会場・ブランドの
+    /// 略称でも当たる)。スナップショットを持たない呼び手は `None` のままでよい。
+    #[uniffi(default = None)]
+    pub search_event_ids: Option<Vec<String>>,
 }
 
 /// 「配信のみ」= 公演として開かれていないイベントか。
@@ -94,6 +99,8 @@ pub fn filter_event_indices(items: &[EventFilterItem], c: &EventFilterCriteria) 
     let notes: HashSet<&str> = c.note_ids.iter().map(String::as_str).collect();
     let venue_ids: HashSet<&str> = c.venue_event_ids.iter().map(String::as_str).collect();
     let search_needle = FoldedNeedle::new(&c.search_text);
+    let search_ids: Option<HashSet<&str>> =
+        c.search_event_ids.as_ref().map(|ids| ids.iter().map(String::as_str).collect());
 
     items
         .iter()
@@ -106,8 +113,14 @@ pub fn filter_event_indices(items: &[EventFilterItem], c: &EventFilterCriteria) 
             if !excluded.is_empty() && excluded.contains(normalize_kind(&item.kind)) {
                 return false;
             }
-            if !search_needle.is_empty() && !search_needle.matches(&item.name) {
-                return false;
+            if !search_needle.is_empty() {
+                let hit = match &search_ids {
+                    Some(ids) => ids.contains(id),
+                    None => search_needle.matches(&item.name),
+                };
+                if !hit {
+                    return false;
+                }
             }
             match c.attendance_filter.as_str() {
                 "attended" if !attended.contains(id) => return false,
@@ -198,6 +211,7 @@ mod tests {
             venue: String::new(),
             venue_event_ids: vec![],
             exclude_broadcast: false,
+            search_event_ids: None,
         }
     }
 

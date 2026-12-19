@@ -1,30 +1,51 @@
 package com.fugaif.imaslivedb.ui.songs
 
-import com.fugaif.imaslivedb.ui.settings.MeTopBarButton
-import kotlinx.coroutines.withContext
-import kotlinx.coroutines.Dispatchers
-import androidx.compose.runtime.produceState
-import com.fugaif.imaslivedb.ui.theme.MasteryPalette
-import com.fugaif.imaslivedb.ui.designsystem.ImasFullScreenDialog
-import com.fugaif.imaslivedb.ui.designsystem.ImasSwipeKind
-import com.fugaif.imaslivedb.ui.designsystem.ImasSwipeAction
-import com.fugaif.imaslivedb.ui.designsystem.ImasSwipe
-import com.fugaif.imaslivedb.ui.designsystem.ReadableWidth
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import com.fugaif.imaslivedb.ui.chatgpt.NaturalSearchListContext
+import com.fugaif.imaslivedb.ui.chatgpt.NaturalSearchPicked
+import com.fugaif.imaslivedb.ui.designsystem.ImasButton
+import com.fugaif.imaslivedb.ui.designsystem.ImasButtonRole
+import com.fugaif.imaslivedb.ui.designsystem.ImasButtonSize
+import com.fugaif.imaslivedb.ui.designsystem.ImasChip
+import com.fugaif.imaslivedb.ui.designsystem.ImasChipStyle
+import com.fugaif.imaslivedb.ui.designsystem.ImasHighlightTransformation
+import com.fugaif.imaslivedb.ui.designsystem.ImasPageDots
+import com.fugaif.imaslivedb.ui.designsystem.ImasSearchComposeField
+import com.fugaif.imaslivedb.ui.designsystem.ImasSearchSuggestionRow
+import com.fugaif.imaslivedb.ui.designsystem.ImasSearchTextRow
+import com.fugaif.imaslivedb.ui.designsystem.ImasSectionHeader
+import com.fugaif.imaslivedb.ui.designsystem.ImasSectionHeaderStyle
+import kotlinx.coroutines.delay
+import uniffi.imas_core.songSearchExamples
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Sell
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -35,47 +56,59 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fugaif.imaslivedb.data.auth.showEditAffordance
 import com.fugaif.imaslivedb.data.auth.startCommunityEdit
-import com.fugaif.imaslivedb.data.model.SongCollectFilter
-import com.fugaif.imaslivedb.data.model.SongSortOrder
 import com.fugaif.imaslivedb.data.model.SongWithArtists
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.ui.chatgpt.NaturalSearchSheet
 import com.fugaif.imaslivedb.ui.components.CommunityLoginPromptDialog
+import com.fugaif.imaslivedb.ui.components.SongRow
+import com.fugaif.imaslivedb.ui.components.SongRowMatch
+import com.fugaif.imaslivedb.ui.designsystem.ImasActionRow
 import com.fugaif.imaslivedb.ui.designsystem.ImasChipRow
+import com.fugaif.imaslivedb.ui.designsystem.ImasConditionChip
 import com.fugaif.imaslivedb.ui.designsystem.ImasEmptyState
-import com.fugaif.imaslivedb.ui.designsystem.ImasFilterBar
-import com.fugaif.imaslivedb.ui.designsystem.ImasFilterBarItem
-import com.fugaif.imaslivedb.ui.designsystem.ImasFilterChip
+import com.fugaif.imaslivedb.ui.designsystem.ImasFullScreenDialog
 import com.fugaif.imaslivedb.ui.designsystem.ImasListSkeleton
 import com.fugaif.imaslivedb.ui.designsystem.ImasListSummary
 import com.fugaif.imaslivedb.ui.designsystem.ImasNotice
 import com.fugaif.imaslivedb.ui.designsystem.ImasNoticeKind
 import com.fugaif.imaslivedb.ui.designsystem.ImasRowDivider
-import com.fugaif.imaslivedb.ui.designsystem.ImasScopeChip
 import com.fugaif.imaslivedb.ui.designsystem.ImasSearchField
-import com.fugaif.imaslivedb.ui.designsystem.ImasSectionHeader
+import com.fugaif.imaslivedb.ui.designsystem.ImasSwipe
+import com.fugaif.imaslivedb.ui.designsystem.ImasSwipeAction
+import com.fugaif.imaslivedb.ui.designsystem.ImasSwipeKind
 import com.fugaif.imaslivedb.ui.designsystem.ImasToolbarButton
+import com.fugaif.imaslivedb.ui.designsystem.ReadableWidth
 import com.fugaif.imaslivedb.ui.designsystem.SkeletonThumb
-import com.fugaif.imaslivedb.ui.components.SongRow
-import com.fugaif.imaslivedb.ui.components.SongRowMatch
 import com.fugaif.imaslivedb.ui.edit.SongEditScreen
+import com.fugaif.imaslivedb.ui.navigation.TopLevelTab
+import com.fugaif.imaslivedb.ui.search.CrossTabCountChips
+import com.fugaif.imaslivedb.ui.search.CrossTabSearch
+import com.fugaif.imaslivedb.ui.settings.MeTopBarButton
 import com.fugaif.imaslivedb.ui.tags.TagFilterSheet
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.ImasText
 import com.fugaif.imaslivedb.ui.theme.ImasTextRole
-import com.fugaif.imaslivedb.ui.navigation.TopLevelTab
-import com.fugaif.imaslivedb.ui.search.CrossTabCountChips
-import com.fugaif.imaslivedb.ui.search.CrossTabSearch
+import com.fugaif.imaslivedb.ui.theme.MasteryPalette
+import com.fugaif.imaslivedb.ui.theme.imasPress
+import com.fugaif.imaslivedb.ui.theme.imasTheme
+import uniffi.imas_core.SearchChip
 import uniffi.imas_core.kamisabiCompletionLabel
-import uniffi.imas_core.SearchMatchRowInput
-import uniffi.imas_core.SearchMatchScope
-import uniffi.imas_core.searchMatchTexts
+import uniffi.imas_core.songSearchSortOptions
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -91,16 +124,62 @@ fun SongListScreen(
     var showLoginPrompt by remember { mutableStateOf(false) }
     // 行の左スワイプ「プレイリスト」で足す曲 (null = シートを出さない)。
     var playlistTarget by remember { mutableStateOf<com.fugaif.imaslivedb.data.model.Song?>(null) }
-    // 長押しで習熟度を付け替える対象の曲 (null = ピッカーを出さない)。
-    val authState by AppModule.from(context).authService.state.collectAsState()
+    // 「ChatGPTに聞く」で開く文 (null = 開かない)。
+    var naturalSearch by remember { mutableStateOf<String?>(null) }
+    val module = AppModule.from(context)
+    val authState by module.authService.state.collectAsState()
+    val chatGpt by module.chatGptPlanService.state.collectAsState()
     // 権限フラグは認証状態が変わった時だけコアへ問い合わせる (詳細は data/auth/EditPermission.kt)。
     val canEditHere = remember(authState) { authState.showEditAffordance }
 
     LaunchedEffect(Unit) { viewModel.init(context) }
+    // 「ChatGPTに聞く」(楽曲一覧の外) の「一覧で見る」から来たら、答えの曲を札にする。
+    LaunchedEffect(NaturalSearchPicked.pending) {
+        NaturalSearchPicked.consume()?.let { viewModel.showPicked(it) }
+    }
+
+    // 検索欄の例の文。押す前はプレースホルダを数秒ごとに入れ替える。
+    val examples = remember { songSearchExamples() }
+    var exampleIndex by remember { mutableIntStateOf(0) }
+    LaunchedEffect(examples.size) {
+        while (examples.size > 1) {
+            delay(EXAMPLE_INTERVAL_MS)
+            exampleIndex = (exampleIndex + 1) % examples.size
+        }
+    }
+    val examplePrompt = examples.getOrNull(exampleIndex) ?: "曲名・アイドル・会場・年"
+
+    // 検索モード (欄を押したら入る)。キャンセルで入る前の文に戻す。
+    var searchMode by remember { mutableStateOf(false) }
+    var textBeforeSearch by remember { mutableStateOf("") }
+    val focusManager = LocalFocusManager.current
+    val keyboard = LocalSoftwareKeyboardController.current
+    fun leaveSearch() {
+        searchMode = false
+        focusManager.clearFocus()
+        keyboard?.hide()
+    }
+    fun commitSearch(text: String) {
+        viewModel.submitSearch(text)
+        leaveSearch()
+    }
+    fun cancelSearch() {
+        viewModel.setSearchText(textBeforeSearch)
+        leaveSearch()
+    }
+    BackHandler(enabled = searchMode) { cancelSearch() }
+
+    // 文のまま打てる。拾った語 (コアが返す範囲) に欄の中で色を敷く。
+    // 範囲は組んだときの文に対する UTF-16 の位置なので、欄の文と同じときだけ敷く。
+    val accent = imasTheme(seed = null).accent
+    val spans = if (uiState.viewText == uiState.searchText) uiState.view?.highlights.orEmpty() else emptyList()
+    val transformation = remember(spans, accent) {
+        ImasHighlightTransformation(spans.map { it.start.toInt() until it.end.toInt() }, accent.copy(alpha = 0.28f))
+    }
 
     Scaffold(
         topBar = {
-            TopAppBar(
+            if (!searchMode) TopAppBar(
                 title = { Text("楽曲") },
                 navigationIcon = { MeTopBarButton() },
                 actions = {
@@ -125,7 +204,7 @@ fun SongListScreen(
                     )
                     ImasToolbarButton(
                         icon = Icons.Filled.FilterList,
-                        label = "フィルター",
+                        label = "絞り込み",
                         badge = uiState.filterBadgeCount,
                         onClick = { showFilter = true }
                     )
@@ -133,64 +212,121 @@ fun SongListScreen(
             )
         }
     ) { innerPadding ->
+        if (searchMode) {
+            SongSearchMode(
+                uiState = uiState,
+                examples = examples,
+                prompt = examplePrompt,
+                transformation = transformation,
+                onTextChange = viewModel::setSearchText,
+                onCommit = { commitSearch(it) },
+                onCancel = { cancelSearch() },
+                modifier = Modifier.padding(innerPadding)
+            )
+            return@Scaffold
+        }
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
+            // 押すと検索モードに入る (欄にフォーカスが来たら)。
             ImasSearchField(
-                // 何を絞るかは頭の札が示すので、プレースホルダは動詞だけでいい。
-                // 「曲名 曲名で検索」と二重に書くと狭い欄が余計に読みにくくなる。
-                prompt = "絞り込み",
+                prompt = examplePrompt,
                 text = uiState.searchText,
                 onTextChange = { viewModel.setSearchText(it) },
-                leading = { SearchModeChip(uiState = uiState, viewModel = viewModel) },
-                modifier = Modifier.padding(horizontal = DS.Space.screen, vertical = DS.Space.gapTight)
+                visualTransformation = transformation,
+                modifier = Modifier
+                    .padding(horizontal = DS.Space.screen, vertical = DS.Space.gapTight)
+                    .onFocusChanged { focus ->
+                        if (focus.hasFocus && !searchMode) {
+                            textBeforeSearch = uiState.searchText
+                            searchMode = true
+                        }
+                    }
             )
+            // 欄が空のあいだは、いまどの例かの点と、押せばその文で探す例のチップ。
+            if (uiState.searchText.isEmpty()) {
+                ImasPageDots(
+                    count = examples.size,
+                    index = exampleIndex,
+                    modifier = Modifier.align(Alignment.CenterHorizontally).padding(vertical = DS.Space.gapTight)
+                )
+                ImasChipRow(modifier = Modifier.padding(vertical = DS.Space.gapTight)) {
+                    examples.forEach { example ->
+                        ImasChip(
+                            text = example,
+                            style = ImasChipStyle.OUTLINED,
+                            icon = Icons.Filled.Search,
+                            onClick = { viewModel.submitSearch(example) }
+                        )
+                    }
+                }
+            }
 
-            ScopeSuggestionBar(uiState = uiState, viewModel = viewModel)
+            // 拾った語と絞り込みシートの条件の札 (1 段・横に流す)。× で外す。
+            SearchChipRow(uiState = uiState, onRemove = viewModel::removeChip)
+
             // 同じ語がアイドル・ライブに何件あるか (虫眼鏡を畳んだ代わりの導線)。
-            CrossTabCountChips(query = uiState.searchText, from = TopLevelTab.Songs)
+            // 「文で探す」は一覧の最後の「ChatGPTに聞く」に寄せる。
+            CrossTabCountChips(query = uiState.searchText, from = TopLevelTab.Songs, offersNaturalSearch = false)
             // 「他のタブに N 件」から飛んで来たら、その語で絞り込む。
             LaunchedEffect(CrossTabSearch.generation) {
                 CrossTabSearch.take(TopLevelTab.Songs)?.let { viewModel.setSearchText(it) }
             }
 
-            ImasFilterBar(items = filterBarItems(uiState, viewModel))
-
             TagFilterErrorBanner(visible = uiState.tagFilterError)
             LyricsFilterErrorBanner(visible = uiState.lyricsFilterError)
             KamisabiCompletionBanner(uiState = uiState)
 
-            // 件数 / 並び替え。並び替えはその場のメニューで切り替える。
-            // フィルタシートを開かせると、並びだけ変えたい時に絞り込み全体を掻き分けることになる。
+            // 件数 / 並び。並びはその場のメニューで切り替える (選択肢・名前はコア)。
+            val sortOptions = remember { songSearchSortOptions(true) }
+            val selectedSort = sortOptions.firstOrNull { it.key == uiState.sortKey }
             ImasListSummary(
                 count = when (uiState.listMode) {
-                    SongListMode.SONGS -> uiState.songs.size + uiState.fuzzySongs.size
+                    SongListMode.SONGS -> uiState.rows.size
                     SongListMode.ALBUMS -> uiState.albums.size
                     SongListMode.SERIES -> uiState.series.size
                 },
                 unit = when (uiState.listMode) {
-                    SongListMode.SONGS -> "件"
+                    SongListMode.SONGS -> "曲"
                     SongListMode.ALBUMS -> "枚"
                     SongListMode.SERIES -> "シリーズ"
                 },
-                sortOptions = SongSortOrder.entries,
-                sortSelection = uiState.sortOrder,
-                onSortChange = viewModel::setSortOrder,
-                sortLabel = { it.label },
-                sortAscending = uiState.sortAscending ?: uiState.sortOrder.defaultAscending,
+                sortOptions = if (uiState.listMode == SongListMode.SONGS) sortOptions else emptyList(),
+                sortSelection = selectedSort,
+                onSortChange = { viewModel.setSortKey(it.key) },
+                sortLabel = { if (it.key == uiState.sortKey) uiState.sortLabel else it.label },
+                sortAscending = uiState.ascending,
                 onSortAscendingChange = viewModel::setSortAscending
             )
             ImasRowDivider()
 
+            val offersChatGpt = chatGpt.canUsePlan && uiState.needsAi
             if (uiState.isLoading) {
                 ImasListSkeleton(rows = 12, thumb = SkeletonThumb.Square)
             } else if (uiState.listMode == SongListMode.ALBUMS) {
                 AlbumGrid(albums = uiState.albums, onSelect = viewModel::drillIntoAlbum)
             } else if (uiState.listMode == SongListMode.SERIES) {
                 SeriesGrid(series = uiState.series, onSelect = viewModel::drillIntoSeries)
-            } else if (uiState.songs.isEmpty() && uiState.fuzzySongs.isEmpty()) {
+            } else if (uiState.rows.isEmpty() && !offersChatGpt && uiState.searchText.isNotEmpty() &&
+                uiState.filterNames.isNotEmpty()
+            ) {
+                // 検索欄の文はあるが、ほかの絞り込みのせいで 0 曲。何で絞っているかと、外すと何曲かを出す。
+                val count = uiState.textOnlyCount
+                val after = when {
+                    count == null -> ""
+                    count == 0 -> "（外しても 0 曲）"
+                    else -> "（外すと $count 曲）"
+                }
+                ImasEmptyState(
+                    icon = Icons.Filled.FilterList,
+                    title = "絞り込み結果がありません",
+                    message = "${uiState.filterNames.joinToString("・")} で絞っているため 0 曲です$after",
+                    actionTitle = "絞り込みを外す",
+                    onAction = viewModel::clearFilters
+                )
+            } else if (uiState.rows.isEmpty() && !offersChatGpt) {
                 ImasEmptyState(
                     icon = Icons.Filled.FilterList,
                     title = if (uiState.searchText.isEmpty()) {
@@ -199,45 +335,41 @@ fun SongListScreen(
                         "絞り込み結果がありません"
                     },
                     message = if (uiState.searchText.isEmpty()) {
-                        "フィルタ条件を変更するか、フィルタを解除してください。"
+                        "絞り込みの条件を変えるか、札を外してください。"
                     } else {
                         "「${uiState.searchText}」に一致する楽曲がありません"
                     }
                 )
             } else {
-                // 歌唱・作詞作曲で絞っているときの「なぜ出ているか」の説明は、画面の行ぶんを
-                // コアで 1 回に作る (行ごとに呼ばない)。
-                // 全行の射影とコアの呼び出しなので、コンポジション (メインスレッド) では回さない。
-                // 組み直している間は前の説明を出したままにする。
-                val matchDetails by produceState(
-                    emptyMap<String, String>(),
-                    uiState.songs, uiState.fuzzySongs, uiState.searchText, uiState.searchMode
-                ) {
-                    val rows = uiState.songs + uiState.fuzzySongs
-                    val text = uiState.searchText
-                    val mode = uiState.searchMode
-                    value = withContext(Dispatchers.Default) { searchMatchDetails(rows, text, mode) }
-                }
+                // 行の曲名に色を敷くのは、曲名の語が 1 つのときだけ (複数の語は 1 か所に並ばない)。
+                val titleWord = uiState.query.words.singleOrNull()
                 // 広い画面では本文幅を抑える (iOS の readableContentMargins と対)。
                 ReadableWidth { readable ->
                     LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = readable) {
-                        items(uiState.songs, key = { it.song.id }) { item ->
-                            SongListRow(item, uiState, matchDetails[item.song.id], viewModel, onSongClick) {
-                                playlistTarget = item.song
+                        // 「近い曲」(語の一部だけが当たった曲) は、最初の 1 曲の手前に見出しを 1 回出す。
+                        val firstNear = uiState.rows.indexOfFirst { it.near }
+                        val exact = if (firstNear < 0) uiState.rows else uiState.rows.subList(0, firstNear)
+                        val near = if (firstNear < 0) emptyList() else uiState.rows.subList(firstNear, uiState.rows.size)
+                        items(exact, key = { it.song.song.id }) { row ->
+                            SongListRow(row.song, row.note, titleWord, uiState, viewModel, onSongClick) {
+                                playlistTarget = row.song.song
                             }
                         }
-                        if (uiState.fuzzySongs.isNotEmpty()) {
-                            item {
-                                // 打った通りではない候補なので、区切って理由を書く。黙って下に足すと
-                                // 「なぜこの曲が出ているのか」が読めず、一致の精度を疑わせる。
-                                ImasSectionHeader(title = "もしかして", tight = true)
-                            }
-                            // key を分けるのは、同じ曲が両方に出た時に LazyColumn が落ちないため
-                            // (VM 側で重複は除いているが、key の衝突は例外になるので保険をかける)。
-                            items(uiState.fuzzySongs, key = { "fuzzy_${it.song.id}" }) { item ->
-                                SongListRow(item, uiState, matchDetails[item.song.id], viewModel, onSongClick) {
-                                    playlistTarget = item.song
+                        if (near.isNotEmpty()) {
+                            item(key = "__near__") { ImasSectionHeader(title = "近い曲", style = ImasSectionHeaderStyle.SMALL) }
+                            items(near, key = { it.song.song.id }) { row ->
+                                SongListRow(row.song, row.note, titleWord, uiState, viewModel, onSongClick) {
+                                    playlistTarget = row.song.song
                                 }
+                            }
+                        }
+                        if (offersChatGpt) {
+                            item(key = "__chatgpt__") {
+                                ImasActionRow(
+                                    title = "ChatGPTに聞く",
+                                    icon = Icons.Outlined.ChatBubbleOutline,
+                                    onClick = { naturalSearch = uiState.searchText }
+                                )
                             }
                         }
                     }
@@ -246,18 +378,25 @@ fun SongListScreen(
         }
     }
 
+    naturalSearch?.let {
+        NaturalSearchSheet(
+            initialQuery = it,
+            onDismiss = { naturalSearch = null },
+            // 一覧の札と、札にできなかった語を最初の発言の下に見せる。
+            listContext = uiState.view?.let { view -> NaturalSearchListContext(view.chips, view.unmatchedWords) },
+            onShowInList = { picked -> viewModel.showPicked(picked) }
+        )
+    }
+
     if (showFilter) {
         SongFilterSheet(
-            currentFilter = uiState.filter,
-            currentSortOrder = uiState.sortOrder,
-            currentSortAscending = uiState.sortAscending,
-            currentShowOtherBrand = uiState.showOtherBrand,
-            currentCollectFilter = uiState.collectFilter,
-            currentMyMarkFilter = uiState.myMarkFilter,
+            current = uiState.sheet,
             currentListMode = uiState.listMode,
+            brandIdsForPickers = uiState.query.brands,
+            chipsFor = viewModel::chipsFor,
             onDismiss = { showFilter = false },
-            onApply = { filter, sort, ascending, showOtherBrand, collectFilter, myMarkFilter, listMode ->
-                viewModel.applyFilter(filter, sort, ascending, showOtherBrand, collectFilter, myMarkFilter, listMode)
+            onApply = { sheet, listMode ->
+                viewModel.applySheet(sheet, listMode)
                 showFilter = false
             }
         )
@@ -276,13 +415,11 @@ fun SongListScreen(
         ImasFullScreenDialog(onDismissRequest = { showSongCreate = false }) {
             SongEditScreen(
                 // 1 ブランドに絞り込んでいる時だけ初期値にする (その文脈で追加するのが普通なので)。
-                // 複数ブランドを選んでいる時は決め打てないので未指定のまま出す。
-                initialBrandId = uiState.filter.brandIds.singleOrNull(),
+                initialBrandId = uiState.query.brands.singleOrNull(),
                 onDismiss = { showSongCreate = false },
                 onSaved = {
                     showSongCreate = false
-                    // admin が即時反映した時に一覧へ載るよう引き直す。修正リクエスト
-                    // (一般ユーザー) では DB が変わらないので、結果は同じ一覧になる。
+                    // admin が即時反映した時に一覧へ載るよう引き直す。
                     viewModel.init(context)
                 }
             )
@@ -306,6 +443,88 @@ fun SongListScreen(
     }
 }
 
+/** 押す前のプレースホルダを入れ替える間隔。 */
+private const val EXAMPLE_INTERVAL_MS = 4_000L
+
+/**
+ * 検索モード (欄を押したら一覧の代わりに出す)。上に「キャンセル」、大きな入力欄、その下に
+ * 欄が空なら「最近」と「こんな探し方も」、打ち始めたら語の候補 (コア)。
+ * 候補を押すと文を置き換える (確定はしない)。履歴・例を押すか検索キーで確定する。
+ */
+@Composable
+private fun SongSearchMode(
+    uiState: SongListUiState,
+    examples: List<String>,
+    prompt: String,
+    transformation: ImasHighlightTransformation,
+    onTextChange: (String) -> Unit,
+    onCommit: (String) -> Unit,
+    onCancel: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focus.requestFocus() }
+    Column(modifier.fillMaxSize().imePadding()) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = DS.Space.screen, vertical = DS.Space.gapTight),
+            horizontalArrangement = Arrangement.End
+        ) {
+            ImasButton(title = "キャンセル", onClick = onCancel, role = ImasButtonRole.PLAIN, size = ImasButtonSize.SMALL)
+        }
+        ImasSearchComposeField(
+            text = uiState.searchText,
+            onTextChange = onTextChange,
+            prompt = prompt,
+            onSubmit = { onCommit(uiState.searchText) },
+            focusRequester = focus,
+            visualTransformation = transformation,
+            modifier = Modifier.padding(horizontal = DS.Space.screen, vertical = DS.Space.gap)
+        )
+        LazyColumn(Modifier.fillMaxWidth().weight(1f)) {
+            if (uiState.searchText.isEmpty()) {
+                if (uiState.history.isNotEmpty()) {
+                    item(key = "__recent__") { ImasSectionHeader(title = "最近", style = ImasSectionHeaderStyle.SMALL) }
+                    items(uiState.history, key = { "h:$it" }) { text ->
+                        ImasSearchTextRow(text = text, icon = Icons.Filled.History, onClick = { onCommit(text) })
+                    }
+                }
+                item(key = "__examples__") { ImasSectionHeader(title = "こんな探し方も", style = ImasSectionHeaderStyle.SMALL) }
+                items(examples, key = { "e:$it" }) { text ->
+                    ImasSearchTextRow(text = text, icon = Icons.Filled.Search, onClick = { onCommit(text) })
+                }
+            } else if (uiState.suggestionsText == uiState.searchText) {
+                items(uiState.suggestions, key = { "s:${it.kind}:${it.name}:${it.text}" }) { s ->
+                    ImasSearchSuggestionRow(
+                        kind = s.kind,
+                        name = s.name,
+                        detail = s.detail,
+                        highlight = s.highlight?.let { it.start.toInt() until it.end.toInt() },
+                        onClick = { onTextChange(s.text) }
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * 検索欄の下の札 (1 段・横に流す)。種類の小さな字 + 名前 (+ 小さな添え字) + ×。
+ * 札の中身 (種類・名前・添え字) はコアが組む。タグの札だけは名前をこちらの選択から引く
+ * (コアはタグの id しか知らない)。
+ */
+@Composable
+private fun SearchChipRow(uiState: SongListUiState, onRemove: (SearchChip) -> Unit) {
+    val chips = uiState.chips
+    if (chips.isEmpty()) return
+    val tagNames = remember(uiState.selectedTags) { uiState.selectedTags.associate { it.id to it.name } }
+    ImasChipRow(modifier = Modifier.padding(vertical = DS.Space.gapTight)) {
+        chips.forEach { chip ->
+            val name = if (chip.key.startsWith("tag:")) tagNames[chip.name] ?: chip.name else chip.name
+            ImasConditionChip(kind = chip.kind, name = name, detail = chip.detail, onRemove = { onRemove(chip) })
+        }
+    }
+}
+
 /**
  * 一覧の 1 行。確実な一致とあいまい候補 (「もしかして」) で同じ見た目を使う。
  * 候補であることは行ではなく見出しで示すので、行の側は一切変えない。
@@ -313,8 +532,9 @@ fun SongListScreen(
 @Composable
 private fun SongListRow(
     item: SongWithArtists,
+    note: String?,
+    titleWord: String?,
     uiState: SongListUiState,
-    matchDetail: String?,
     viewModel: SongListViewModel,
     onSongClick: (String) -> Unit,
     onAddToPlaylist: () -> Unit
@@ -354,10 +574,10 @@ private fun SongListRow(
         collectedCount = uiState.collectedCounts[item.song.id],
         masteryLevel = uiState.masteryLevels[item.song.id] ?: 0u,
         masteryScale = uiState.masteryScale,
-        tagVoteCount = if (uiState.selectedTags.size == 1) uiState.tagVoteCounts[item.song.id] else null,
-        // 何で絞っているかを行に渡す。当たった箇所に色が敷かれ、スコープに応じた補足が出る。
-        searchMatch = uiState.searchText.takeIf { it.isNotEmpty() }
-            ?.let { SongRowMatch(text = it, scope = uiState.searchMode, detail = matchDetail) },
+        tagVoteCount = if (uiState.query.mine.tags.size == 1) uiState.tagVoteCounts[item.song.id] else null,
+        // 曲名の語に当たった箇所に色を敷く。
+        searchMatch = titleWord?.let { SongRowMatch(text = it, scope = SongSearchMode.TITLE) },
+        note = note,
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onSongClick(item.song.id) }
@@ -366,65 +586,6 @@ private fun SongListRow(
     }
     // 68dp = 画面の余白 + 行頭のジャケ写の幅ぶん (SongRow 自身の余白と揃える)。
     ImasRowDivider(inset = DS.sp5 + 52.dp)
-}
-
-/**
- * 検索欄の頭に差す 曲名 / アイドル / 作詞作曲 の切り替えの札 (iOS `searchModeChip` 相当)。
- *
- * 全幅のセグメントにすると行を 1 本余分に食う。入力欄の中の札なら、
- * いま何を探しているかを見せたまま 1 行に収まる。
- *
- * アルバム/シリーズ表示では絞る対象が集計名で固定なので、押せない札として出す
- * (「アイドル」を選べてしまうと、選んでもアルバム名しか絞られず嘘になる)。
- */
-@Composable
-private fun SearchModeChip(uiState: SongListUiState, viewModel: SongListViewModel) {
-    val switchable = uiState.listMode == SongListMode.SONGS
-    var expanded by remember { mutableStateOf(false) }
-
-    Box {
-        ImasScopeChip(
-            label = uiState.searchMode.label(uiState.listMode),
-            enabled = switchable,
-            onClickLabel = "検索対象を切り替え",
-            onClick = { expanded = true }
-        )
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            SongSearchMode.entries.forEach { mode ->
-                DropdownMenuItem(
-                    text = { Text(mode.label(uiState.listMode)) },
-                    onClick = {
-                        viewModel.setSearchMode(mode)
-                        expanded = false
-                    }
-                )
-            }
-        }
-    }
-}
-
-/**
- * 「ほかのスコープにも当たりがある」ことを知らせる札の列 (iOS `scopeSuggestionBar` 相当)。
- *
- * スコープを混ぜないので結果は常に 1 種類ぶんで、「曲名だけで絞りたかったのに」も
- * 「どれで引っかかったか分からない」も起きない。代わりに見落とす恐れがあるので、
- * 件数だけ出して 1 タップで移れるようにする。
- */
-@Composable
-private fun ScopeSuggestionBar(uiState: SongListUiState, viewModel: SongListViewModel) {
-    if (uiState.otherScopeCounts.isEmpty()) return
-    ImasChipRow(modifier = Modifier.padding(vertical = DS.Space.gapTight)) {
-        ImasText("ほかに", ImasTextRole.META, color = DS.ink3)
-        // 並びは enum の宣言順で固定する。件数順にすると打鍵のたびに札が入れ替わって押し損ねる。
-        SongSearchMode.entries.forEach { mode ->
-            val count = uiState.otherScopeCounts[mode] ?: return@forEach
-            ImasFilterChip(
-                label = "${mode.label(uiState.listMode)} ${count}件",
-                selected = false,
-                onClick = { viewModel.setSearchMode(mode) }
-            )
-        }
-    }
 }
 
 /**
@@ -465,7 +626,7 @@ private fun LyricsFilterErrorBanner(visible: Boolean) {
 @Composable
 private fun KamisabiCompletionBanner(uiState: SongListUiState) {
     val completion = uiState.kamisabiCompletion
-    if (!uiState.filter.kamisabiOnly || uiState.listMode != SongListMode.SONGS ||
+    if (!uiState.query.hidden.kamisabiOnly || uiState.listMode != SongListMode.SONGS ||
         uiState.isLoading || completion == null
     ) {
         return
@@ -475,128 +636,4 @@ private fun KamisabiCompletionBanner(uiState: SongListUiState) {
         ImasTextRole.SECTION_LABEL,
         modifier = Modifier.padding(horizontal = DS.Space.screen, vertical = DS.Space.gapTight)
     )
-}
-
-/**
- * 適用中フィルタの removable な札の並び (iOS SongListView.removableFilterBar 相当)。
- * マイマーク / 回収 / シートで選んだ絞り込み / 選択中タグ を [ImasFilterBar] で横に並べ、× で個別解除する。
- * 何も効いていなければ空のリストを返し、[ImasFilterBar] 自身が何も出さない。
- */
-private fun filterBarItems(uiState: SongListUiState, viewModel: SongListViewModel): List<ImasFilterBarItem> {
-    val filter = uiState.filter
-    // 検索語と同じ軸の条件は、打った語に上書きされている間だけ出さない
-    // (VM の withSearch を参照。入力欄と札に違う値が並ぶのを避ける)。
-    // 歌唱の語はシートのアイドル選びと掛け合わせる (上書きしない) ので、アイドルの札は出したまま。
-    val searching = uiState.searchText.isNotEmpty()
-    val songwriterOverridden = searching && uiState.searchMode == SongSearchMode.CREATOR
-
-    return buildList {
-        if (uiState.myMarkFilter.requireMyPick) {
-            add(ImasFilterBarItem(id = "myPick", title = "担当", onRemove = viewModel::clearMyPickFilter))
-        }
-        if (uiState.myMarkFilter.requireFavorite) {
-            add(ImasFilterBarItem(id = "favorite", title = "お気に入り", onRemove = viewModel::clearFavoriteFilter))
-        }
-        if (uiState.myMarkFilter.requireNote) {
-            add(ImasFilterBarItem(id = "note", title = "メモあり", onRemove = viewModel::clearNoteFilter))
-        }
-        if (uiState.myMarkFilter.requireLyrics) {
-            add(ImasFilterBarItem(id = "lyrics", title = "歌詞あり", onRemove = viewModel::clearLyricsFilter))
-        }
-        when (uiState.collectFilter) {
-            SongCollectFilter.COLLECTED ->
-                add(ImasFilterBarItem(id = "collect", title = "現地回収済", onRemove = viewModel::clearCollectFilter))
-            SongCollectFilter.UNCOLLECTED ->
-                add(ImasFilterBarItem(id = "collect", title = "未回収", onRemove = viewModel::clearCollectFilter))
-            SongCollectFilter.ALL -> {}
-        }
-        filter.idolIds?.takeIf { it.isNotEmpty() }?.let { ids ->
-            // 名前の引き当てはフィルタシート側にしか無いので、札は人数で出す。
-            add(
-                ImasFilterBarItem(
-                    id = "idols",
-                    title = "アイドル ${ids.size}人",
-                    onRemove = { viewModel.clearFilterField { f -> f.copy(idolIds = null) } }
-                )
-            )
-        }
-        filter.songType?.let { type ->
-            add(
-                ImasFilterBarItem(
-                    id = "songType",
-                    title = songTypeLabel(type),
-                    onRemove = { viewModel.clearFilterField { f -> f.copy(songType = null) } }
-                )
-            )
-        }
-        if (filter.kamisabiOnly) {
-            add(
-                ImasFilterBarItem(
-                    id = "kamisabi",
-                    title = "KAMISABI収録",
-                    onRemove = { viewModel.clearFilterField { f -> f.copy(kamisabiOnly = false) } }
-                )
-            )
-        }
-        filter.seriesGroup?.takeIf { it.isNotEmpty() }?.let { value ->
-            add(ImasFilterBarItem(id = "series", title = value, onRemove = { viewModel.clearFilterField { f -> f.copy(seriesGroup = null) } }))
-        }
-        filter.cdSeries?.takeIf { it.isNotEmpty() }?.let { value ->
-            add(ImasFilterBarItem(id = "cdSeries", title = value, onRemove = { viewModel.clearFilterField { f -> f.copy(cdSeries = null) } }))
-        }
-        filter.liveName?.takeIf { it.isNotEmpty() }?.let { value ->
-            add(ImasFilterBarItem(id = "live", title = value, onRemove = { viewModel.clearFilterField { f -> f.copy(liveName = null) } }))
-        }
-        filter.songwriter?.takeIf { it.isNotEmpty() && !songwriterOverridden }?.let { value ->
-            add(ImasFilterBarItem(id = "songwriter", title = value, onRemove = { viewModel.clearFilterField { f -> f.copy(songwriter = null) } }))
-        }
-        uiState.selectedTags.forEach { tag ->
-            val label = if (uiState.selectedTags.size == 1) {
-                val count = uiState.tagVoteCounts.keys.size
-                if (count > 0) "${tag.name} ${count}曲" else tag.name
-            } else {
-                tag.name
-            }
-            add(ImasFilterBarItem(id = "tag_${tag.name}", title = label, onRemove = { viewModel.removeTag(tag) }))
-        }
-    }
-}
-
-private val SongSortOrder.label: String
-    get() = when (this) {
-        SongSortOrder.TITLE_KANA -> "五十音順"
-        SongSortOrder.RELEASE_DATE -> "リリース日順"
-        SongSortOrder.PERFORMANCE_COUNT -> "披露回数順"
-        SongSortOrder.COLLECTED_COUNT -> "現地回収回数順"
-        SongSortOrder.COLLECTED_RATE -> "回収率順"
-    }
-
-/**
- * 歌唱・作詞作曲で絞っているときの行の説明 (当たった 1 人を先頭に「ほか N 人」/
- * 当たった役割と名前)。組み立ても照合もコア (searchMatchTexts)。曲名で絞っているときは空。
- */
-private fun searchMatchDetails(
-    songs: List<SongWithArtists>,
-    searchText: String,
-    mode: SongSearchMode
-): Map<String, String> {
-    val needle = searchText.trim()
-    val scope = when (mode) {
-        SongSearchMode.PERFORMER -> SearchMatchScope.PERFORMER
-        SongSearchMode.CREATOR -> SearchMatchScope.CREATOR
-        SongSearchMode.TITLE -> return emptyMap()
-    }
-    if (needle.isEmpty() || songs.isEmpty()) return emptyMap()
-    val rows = songs.map { item ->
-        SearchMatchRowInput(
-            // 優先順: ユニット名 → 歌唱者表記。
-            performerLabels = listOfNotNull(item.song.unitName, item.artistNames).filter { it.isNotBlank() },
-            lyricist = item.song.lyricist,
-            composer = item.song.composer,
-            arranger = item.song.arranger
-        )
-    }
-    return searchMatchTexts(rows, scope, needle)
-        .mapIndexedNotNull { index, text -> text?.let { songs[index].song.id to it } }
-        .toMap()
 }

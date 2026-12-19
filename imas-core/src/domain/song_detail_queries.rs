@@ -1519,8 +1519,9 @@ mod tests {
     #[test]
     fn search_songs_escapes_wildcards() {
         let snap = bundle_snapshot();
+        // 記号だけの語は何にも当たらない (畳み込みが記号を落とすので、素通しなら全件になる)。
         for q in ["%", "_", "\\"] {
-            assert_eq!(search_songs(snap, q, 200), run_original_search_sql(q, 200), "query={q:?}");
+            assert!(search_songs(snap, q, 200).is_empty(), "query={q:?}");
         }
         // 素通しなら "%" は全曲 200 件になる。実データにリテラル % の題が無いので空。
         assert!(search_songs(snap, "%", 200).is_empty());

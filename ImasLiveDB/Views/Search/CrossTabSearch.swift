@@ -68,6 +68,9 @@ struct CrossTabCountChips: View {
     let query: String
     /// いま見ているタブ (自分自身は出さない)。
     let from: RootTab
+    /// 「文で探す」をここに出すか。楽曲の一覧は文を自分で読み、拾えないときだけ
+    /// 一覧の最後に「ChatGPTに聞く」を出すので、ここには出さない。
+    var showsNaturalSearch = true
 
     @State private var counts = CrossTabSearchCounts()
     @State private var naturalSearch: NaturalSearchQuery?
@@ -123,7 +126,7 @@ struct CrossTabCountChips: View {
 
     /// 「文で探す」を出すか。受ける長さかどうかはコアが決める。
     private var offersNaturalSearch: Bool {
-        ChatGPTPlanSession.shared.canUsePlan && naturalSearchAccepts(query: query)
+        showsNaturalSearch && ChatGPTPlanSession.shared.canUsePlan && naturalSearchAccepts(query: query)
     }
 
     private var suggestions: [(tab: RootTab, count: Int)] {

@@ -1,53 +1,12 @@
 import os
 import SwiftUI
 
-/// 一覧の検索対象。歌詞以外はすべて手元 (`TextSearchCatalog`) で判定する。
+/// 行の中で、当たった語に色を敷く欄。
 ///
-/// スコープを混ぜて「すべて」で探す案は捨てた。短い語ほど壊れるからで、
-/// 「愛」で曲名を探したいのにアイドル名にも作曲者名にも「愛」は入っている。
-/// 結果は常に 1 スコープぶんにして、**他のスコープに何件あるかだけ知らせる**
-/// (`SongListView.scopeSuggestionBar`)。混ざらないので「どれで引っかかったか」も
-/// 起きず、見落としもしない。
-enum SongSearchMode: String, CaseIterable, Hashable {
-    case title, performer, creator, lyrics
-
-    /// 画面に出してよい検索対象。
-    ///
-    /// 歌詞は JASRAC の許諾 (`LyricsFeature`) に従う。サーバ側も未公開の曲は
-    /// `status=draft` で一般ユーザーに返さないが、それは「配信されない」保証であって
-    /// 「アプリに導線が無い」保証ではない。`SongDetailTab.available` /
-    /// `UnifiedSearchScope.available` と同じ流儀で、ここでも導線ごと消す。
-    static var available: [SongSearchMode] {
-        allCases.filter { $0 != .lyrics || LyricsFeature.isAvailable }
-    }
-
-    /// 手元のデータだけで判定できるか。
-    ///
-    /// 歌詞だけが D1 への問い合わせなので、打鍵ごとに動かせず件数も出せない
-    /// (数えるだけでクエリを 1 本消費する)。それ以外は既に読み込み済みの
-    /// `songs` から作った索引を舐めるだけで、2,000 曲でも 1 打鍵 0.1ms で終わる。
-    var isLocal: Bool { self != .lyrics }
-
-    /// 手元で判定できる対象。件数を出せるのはこれだけ。
-    static let localScopes: [SongSearchMode] = allCases.filter(\.isLocal)
-
-    /// 切り替えチップとメニューに出す文言。
-    ///
-    /// `.title` は表示形式で実際に絞る対象が変わる (曲 / アルバム / シリーズ) ので、
-    /// 固定で「曲名」とは書けない。アルバム表示なのにチップが「曲名」だと、
-    /// 何を打てばいいのか分からなくなる。
-    func label(in listMode: SongListMode) -> String {
-        switch self {
-        case .title:     listMode.nameFilterLabel
-        // 「アイドル」ではなく「歌唱」。ほかの 3 つ (曲名 / 作詞作曲 / 歌詞) が
-        // **何と照合するか**を指すのに、ここだけ実体の名前だった。
-        // タブ移動のチップ (`CrossTabCountChips`) も「アイドルに N」を出すので、
-        // 同じ列に「アイドル」が 2 つ並んで、別の動作が同じ語に見えていた。
-        case .performer: "歌唱"
-        case .creator:   "作詞作曲"
-        case .lyrics:    "歌詞"
-        }
-    }
+/// 以前は検索欄の頭に「曲名⌄」の切り替え (曲名 / 歌唱 / 作詞作曲 / 歌詞) があり、その選択でもあった。
+/// 今は検索欄に文のまま打ち、何で探すかはコア (`song_sentence`) が文から決める。
+enum SongSearchMode: String, Hashable {
+    case title, performer, creator
 }
 
 enum SongListMode: String, CaseIterable {
@@ -69,17 +28,30 @@ struct SongListView: View {
     @Environment(AppDatabase.self) private var database
     @Environment(CloudKitSyncEngine.self) private var syncEngine
     @State private var vm = SongListViewModel()
+    /// ブランドの選択 (ブランドだけを使う。ほかの条件は `sheetQuery`)。
     @State private var filter = SongSearchFilter()
-    @State private var sortOrder: SongSortOrder = .listDefault
-    /// nil = sortOrder のデフォルト方向、 true=昇順、 false=降順
+    /// 絞り込みシートで選んだ条件 (曲タイプ・サブスク・サービス・歌唱・作家・CD・ライブ・会場)。
+    @State private var sheetQuery = songSearchDefaultQuery()
+    /// 検索欄の文から拾った札のうち、外したもの (その語は拾わない)。
+    @State private var dismissedChips: [String] = []
+    /// 並び (`SongSearchSort` の鍵)。空 = おまかせ (条件に合わせてコアが決める)。
+    @State private var sortKey: String = ""
+    /// nil = その並びのデフォルト方向、 true=昇順、 false=降順
     @State private var sortAscending: Bool? = nil
+    /// 「ChatGPTに聞く」で開く文。
+    @State private var naturalSearch: NaturalSearchQuery?
+    /// 歌詞の検索語を引いた文 (同じ語で何度も引かない)。
+    @State private var lyricsQueried: String?
     @State private var showFilter = false
     @State private var sheetDestination: DetailDestination?
     /// 行の左スワイプ「プレイリスト」で足す曲。
     @State private var playlistTarget: Song?
     @State private var searchText = SongListView.initialSearchText()
-    /// 曲名で絞るか、歌詞で絞るか。歌詞はサーバに問い合わせる。
-    @State private var searchMode: SongSearchMode = .title
+    /// 検索欄を押したあとの画面 (大きな欄・最近・例・候補) を出しているか。
+    @State private var searchMode = false
+    /// 検索欄のプレースホルダに出している例の文 (数秒ごとに入れ替える)。
+    @State private var exampleIndex = 0
+    private static let examples = songSearchExamples()
     @State private var lyricsSearching = false
     /// 新規曲作成 sheet。
     @State private var showSongCreate = false
@@ -119,28 +91,48 @@ struct SongListView: View {
     var onSelectPool: (([Song], String) -> Void)? = nil
     @Environment(\.dismiss) private var dismissSelf
 
-    private var activeFilterCount: Int { filter.activeFilterCount }
+    /// 絞り込みシート・検索欄の文 (コアが組んだ条件)・画面の軸を合わせた、一覧を引く条件。
+    ///
+    /// 検索欄の文から組んだ条件 (`vm.searchView`) は絞り込みシートの条件を含んでいる
+    /// (`songSearchView` がシートの条件と合わせて返す)。まだ組めていなければシートの条件だけ。
+    /// 画面の軸 (ブランド・マイマーク・タグ・コール等・KAMISABI・並び) はここで重ねる。
+    private var composedQuery: SongSearchQuery {
+        var q = (vm.searchViewText == searchText ? vm.searchView?.query : nil) ?? sheetQuery
+        if searchText.isEmpty { q = sheetQuery }
+        for brand in filter.brandIds.sorted() where !q.brands.contains(brand) { q.brands.append(brand) }
+        q.hidden = HiddenCondition(includeRemixes: false, includeOtherBrand: showOtherBrand,
+                                   excludeLiveOnly: excludeLiveOnly, kamisabiOnly: kamisabiOnly)
+        switch collectFilter {
+        case .all: break
+        case .collected: q.mine.collected = true
+        case .uncollected: q.mine.collected = false
+        }
+        q.mine.favorite = q.mine.favorite || myMarkFilter.requireFavorite
+        q.mine.note = q.mine.note || myMarkFilter.requireNote
+        q.mine.myPick = q.mine.myPick || myMarkFilter.requireMyPick
+        q.mine.tags = selectedTags.map(\.id)
+        q.has.callGuide = q.has.callGuide || callGuideOnly
+        q.has.lyricTiming = q.has.lyricTiming || lyricTimingOnly
+        q.has.parts = q.has.parts || partsOnly
+        q.has.lyrics = q.has.lyrics || lyricsOnly
+        // 文が並びを言っていれば (「多い順」) それ、無ければ画面の並び。
+        if q.sort.key.isEmpty {
+            q.sort = SortCondition(key: sortKey, ascending: sortAscending)
+        }
+        return q
+    }
 
     /// 現在の UI 状態をデータ取得用リクエストへまとめる。
     private var loadRequest: SongListRequest {
-        SongListRequest(
-            filter: filter,
-            sortOrder: sortOrder,
-            sortAscending: sortAscending,
-            showOtherBrand: showOtherBrand,
-            excludeLiveOnly: excludeLiveOnly,
-            collectFilter: collectFilter,
-            myMarkFilter: myMarkFilter,
-            selectedTagCount: selectedTags.count,
-            callGuideOnly: callGuideOnly,
-            lyricTimingOnly: lyricTimingOnly,
-            partsOnly: partsOnly,
-            lyricsOnly: lyricsOnly,
-            kamisabiOnly: kamisabiOnly,
-            // 歌詞モードの入力は手元で絞れる語ではない。そのまま渡すと再ロードのたびに
-            // 曲名で絞り直され、歌詞で当たった曲まで落ちる。
-            searchText: searchMode.isLocal ? searchText : "",
-            searchScope: searchMode)
+        SongListRequest(query: composedQuery, text: listMode == .songs ? searchText : "", dismissed: dismissedChips)
+    }
+
+    /// 検索欄の文・外した札・シートの条件が変わったら、コアに条件と札を組み直させて一覧を引く。
+    private func searchInputChanged() {
+        vm.updateSearchView(text: searchText, dismissed: dismissedChips, sheet: sheetQuery) {
+            vm.scheduleLoad(loadRequest, debounce: true)
+            scheduleLyricsSearchIfNeeded()
+        }
     }
 
     /// 現在の UI 状態で曲リストを即時再ロードする（チップ解除などフィルタ変更の共通導線）。
@@ -162,45 +154,59 @@ struct SongListView: View {
         }
     }
 
-    /// 歌詞検索を投げて、結果で一覧を絞る。一致箇所のスニペットは行に出すため保持する。
+    /// 文の中の歌詞の検索語 (「歌詞 〇〇」)。サーバに問い合わせて、当たった曲で一覧を絞る。
+    ///
+    /// 打鍵ごとには投げない (D1 の読み取りを打鍵数で消費しないため)。確定 (検索キー) か、
+    /// 打つ手が止まってから投げる。同じ語は 2 度引かない。
     private func runLyricsSearchIfNeeded() {
-        guard searchMode == .lyrics else { return }
-        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !query.isEmpty else { return }
+        let query = vm.searchView?.query.lyrics?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        guard !query.isEmpty else {
+            if lyricsQueried != nil {
+                lyricsQueried = nil
+                vm.setLyricsHits(nil)
+                reload()
+            }
+            return
+        }
+        guard LyricsFeature.isAvailable, query != lyricsQueried else { return }
+        lyricsQueried = query
         lyricsSearching = true
         Task {
             defer { lyricsSearching = false }
             do {
                 let hits = try await AppContainer.shared.lyricsSearchReading
                     .searchLyrics(query: simpleLyricsQuery(raw: query))
-                vm.applyFilter(searchText: "", scope: .lyrics,
-                               lyricsHits: Dictionary(hits.map { ($0.songId, $0.snippets) },
-                                                      uniquingKeysWith: { a, _ in a }))
+                vm.setLyricsHits(Dictionary(hits.map { ($0.songId, $0.snippets) },
+                                            uniquingKeysWith: { a, _ in a }))
             } catch {
                 Logger.database.error("lyrics_list_search_failed: \(error.localizedDescription)")
-                vm.applyFilter(searchText: "", scope: .lyrics, lyricsHits: [:])
+                vm.setLyricsHits([:])
             }
+            reload()
         }
     }
 
-    /// 入力か対象が変わったときの絞り込み直し。
-    ///
-    /// 歌詞は打鍵ごとに投げない (D1 の読み取りを打鍵数で消費しないため)。確定するまでは
-    /// 前回の結果を捨てて、古い結果が残らないようにする。
-    private func searchInputChanged() {
-        vm.applyFilter(searchText: searchMode.isLocal ? searchText : "",
-                       scope: searchMode,
-                       lyricsHits: .some(nil))
+    @State private var lyricsDebounce: Task<Void, Never>?
+
+    /// 歌詞の検索語があるときだけ、打つ手が止まってから引く。
+    private func scheduleLyricsSearchIfNeeded() {
+        lyricsDebounce?.cancel()
+        lyricsDebounce = Task {
+            try? await Task.sleep(for: .milliseconds(1200))
+            guard !Task.isCancelled else { return }
+            runLyricsSearchIfNeeded()
+        }
     }
 
     @ViewBuilder
     private var content: some View {
             VStack(spacing: 0) {
-                scopeSuggestionBar
-                // 同じ語がアイドル・ライブに何件あるか。スコープ切替の直下に置くのは、
-                // 「打った語の行き先」という点で利用者にとって同じ判断だから。
-                CrossTabCountChips(query: searchText, from: .songs)
-                removableFilterBar
+                // 何も打っていない間は、文で打てると分かるように例の文を札で並べる (押すとその文で探す)。
+                if listMode == .songs, searchText.isEmpty, !selectionMode { exampleChips }
+                // 拾った語 (名前・決まった言葉) と絞り込みの札。外すと条件から消える。
+                if listMode == .songs { searchChipBar } else { removableFilterBar }
+                // 同じ語がアイドル・ライブに何件あるか。
+                CrossTabCountChips(query: searchText, from: .songs, showsNaturalSearch: false)
                 tagFilterErrorBanner
                 callGuideFilterErrorBanner
                 kamisabiCompletionBanner
@@ -212,16 +218,42 @@ struct SongListView: View {
                     }
             }
             .background(DS.bg)
+            // 検索欄を押したら、一覧の上に検索モードを重ねる (ナビバー・タブバーは隠す)。
+            .overlay {
+                if searchMode {
+                    SongSearchModeView(
+                        initialText: searchText,
+                        vm: vm,
+                        dismissed: dismissedChips,
+                        sheet: sheetQuery,
+                        onSubmit: { text in
+                            searchMode = false
+                            if text != searchText { dismissedChips = [] }
+                            searchText = text
+                            runLyricsSearchIfNeeded()
+                        },
+                        onCancel: { searchMode = false })
+                    .transition(.opacity)
+                }
+            }
+            .toolbar(searchMode ? .hidden : .automatic, for: .navigationBar)
+            .toolbar(searchMode ? .hidden : .automatic, for: .tabBar)
+            .animation(.easeOut(duration: 0.15), value: searchMode)
+            .task(id: searchText.isEmpty && !searchMode) {
+                // 例の文をプレースホルダで入れ替える (何も打っていない間だけ)。
+                guard searchText.isEmpty, !searchMode, Self.examples.count > 1 else { return }
+                while !Task.isCancelled {
+                    try? await Task.sleep(for: .seconds(4))
+                    guard !Task.isCancelled else { return }
+                    withAnimation { exampleIndex = (exampleIndex + 1) % Self.examples.count }
+                }
+            }
             // 絞り込み欄がナビバーの中にあるので `.searchable` のキャンセルボタンが無い。
             // スクロールでキーボードを閉じられないと、打った後に一覧が半分隠れたままになる。
             .scrollDismissesKeyboard(.immediately)
             .onChange(of: searchText) { _, _ in searchInputChanged() }
-                .onChange(of: searchMode) { _, _ in
-                    searchInputChanged()
-                    // 対象を切り替えたのは明示的な操作なので、入力が残っているならその場で引き直す。
-                    // 打鍵のたびに投げるわけではないので D1 の読み取りは無駄にならない。
-                    runLyricsSearchIfNeeded()
-                }
+                .onChange(of: dismissedChips) { _, _ in searchInputChanged() }
+                .onChange(of: sheetQuery) { _, _ in searchInputChanged() }
                 .navigationTitle("楽曲")
                 // 絞り込みフィールドをナビバー内に置くので、タイトルは常に inline。
                 // (.large だと大タイトル 52pt + バーの 2 行になり、畳んだ意味が無くなる)
@@ -232,7 +264,8 @@ struct SongListView: View {
                     SongFilterView(
                         nameFilter: $searchText,
                         filter: $filter,
-                        sortOrder: $sortOrder,
+                        sheetQuery: $sheetQuery,
+                        sortKey: $sortKey,
                         sortAscending: $sortAscending,
                         listMode: $listMode,
                         collectFilter: $collectFilter,
@@ -251,6 +284,14 @@ struct SongListView: View {
                     .onDisappear { if vm.lastLoadedRequest != loadRequest { reload() } }
                 }
                 .sheet(item: $playlistTarget) { AddToPlaylistSheet(song: $0) }
+                .sheet(item: $naturalSearch) { q in
+                    NaturalSearchSheet(initialQuery: q.text, contextChips: q.chips, unmatchedWords: q.unmatchedWords) { picked in
+                        // 「一覧で見る」: ChatGPT の答えを札にして一覧に戻す。
+                        searchText = ""
+                        dismissedChips = []
+                        sheetQuery.picked = picked
+                    }
+                }
                 .sheet(item: $sheetDestination) { dest in
                     DetailSheetView(destination: dest)
                         .environment(database)
@@ -277,6 +318,13 @@ struct SongListView: View {
                 // 重い fetchSongs+出演者マップを走らせてスピナーを出さないよう、既にロード済みなら
                 // 行アイコン用のマーク集合だけ軽く更新する (他タブでのお気に入り変更を反映)。
                 .task {
+                    #if DEBUG
+                    // 撮影用: 絞り込みシート (と、その中の画面) を開いた状態で起動する。
+                    if ProcessInfo.processInfo.environment["INITIAL_SONG_FILTER"] != nil { showFilter = true }
+                    // 撮影用: 検索モード (大きな欄・最近・例・候補) を開いた状態で起動する。
+                    if ProcessInfo.processInfo.environment["INITIAL_SEARCH_MODE"] != nil { searchMode = true }
+                    #endif
+                    if vm.searchView == nil { searchInputChanged() }
                     if vm.songs.isEmpty || isMarkDependentFilterActive {
                         await vm.scheduleLoad(loadRequest, debounce: false).value
                     } else {
@@ -324,14 +372,6 @@ struct SongListView: View {
         }
     }
 
-    /// 「ほかのスコープにも当たりがある」ことを知らせる行。
-    ///
-    /// スコープを混ぜないので結果は常に 1 種類ぶんで、「曲名だけで絞りたかったのに」も
-    /// 「どれで引っかかったか分からない」も起きない。代わりに見落とす恐れがあるので、
-    /// 件数だけ出して 1 タップで移れるようにする。
-    ///
-    /// 歌詞に件数が付かないのは、数えるだけで D1 のクエリを 1 本消費するから。
-    /// 誘い文句だけ置いて、押したときに初めて投げる。
     /// 起動時に入れておく検索語。通常は空。
     ///
     /// DEBUG では `INITIAL_SEARCH` で埋められる。検索欄に文字が入っている状態
@@ -346,59 +386,13 @@ struct SongListView: View {
         #endif
     }
 
-    @ViewBuilder
-    private var scopeSuggestionBar: some View {
-        let suggestions = scopeSuggestions
-        if !suggestions.isEmpty || showsLyricsSuggestion {
-            ImasChipRow {
-                Text("ほかに").imasText(.meta)
-                ForEach(suggestions, id: \.scope) { item in
-                    scopeChip(label: "\(item.scope.label(in: listMode)) \(item.count)件",
-                              scope: item.scope)
-                }
-                if showsLyricsSuggestion {
-                    scopeChip(label: "歌詞で探す", scope: .lyrics)
-                }
-            }
-            .padding(.vertical, DS.Space.gapTight)
-        }
-    }
-
-    /// 表示中でないスコープのうち、1 件以上当たるもの。
-    ///
-    /// 件数は VM が絞り込みと同じ走査で出したものを読むだけ。ここで数えると
-    /// `body` 評価のたびに 2,000 曲を走査することになる。
-    private var scopeSuggestions: [(scope: SongSearchMode, count: Int)] {
-        SongSearchMode.localScopes.compactMap { scope in
-            guard let count = vm.otherScopeCounts[scope], count > 0 else { return nil }
-            return (scope, count)
-        }
-    }
-
-    /// 歌詞の誘いは、入力があって歌詞を見ていないときだけ。件数は出さない。
-    private var showsLyricsSuggestion: Bool {
-        LyricsFeature.isAvailable && searchMode != .lyrics && !searchText.isEmpty
-    }
-
-    private func scopeChip(label: String, scope: SongSearchMode) -> some View {
-        // 見た目は下のフィルタチップ列 (`removableFilterBar`) と揃える。
-        // 自前で組むと同じ VStack に並ぶチップだけ字送りと余白がずれる。
-        ImasFilterChip(text: label, isSelected: false) {
-            AppAnalytics.tap("song_list.scope_suggestion")
-            searchMode = scope
-        }
-    }
-
     /// 適用中フィルタの removable チップ列 (デザインの filters セクション)。
     /// マイマーク / 回収 / 表示形式 / タグ を横スクロールで一覧し、各チップ右の × で個別解除。
     /// いま表示中の曲でイントロドンを始める導線 (絞り込みバーの直下)。
     /// 絞り込み/検索している時のみ・4曲以上・非表示でないとき表示。
     @ViewBuilder
     private var introDonLaunchBar: some View {
-        // 出題範囲はあいまい候補 (`vm.fuzzySongs`) を含めない。「もしかして」は
-        // 目で見て選んでもらうための提案なので、黙って出題母集団に混ぜると
-        // 打った覚えのない曲が出る。範囲は打った通りに当たった曲だけ。
-        // (そのため選択モードでは一覧側にも候補を出さない → `songsListContent`)
+        // 出題範囲は一覧に出ている曲 (`vm.displayedSongs`) そのもの。
         let playable = IntroGameSession.playable(vm.displayedSongs.map(\.song)).count
         if selectionMode {
             // イントロドン設定から「絞り込んで出題」で来た選択モード。
@@ -519,9 +513,51 @@ struct SongListView: View {
         ImasFilterBar(items: activeFilterChips.map { .init(id: $0.id, title: $0.label, onRemove: $0.remove) })
     }
 
+    /// 何も打っていない間に出す、例の文の札 (押すとその文で探す) と、プレースホルダの例の位置の点。
+    @ViewBuilder
+    private var exampleChips: some View {
+        VStack(spacing: DS.Space.gapTight) {
+            ImasPageDots(count: Self.examples.count, index: exampleIndex % max(Self.examples.count, 1))
+            ImasChipRow(fades: true) {
+                ForEach(Self.examples, id: \.self) { example in
+                    Button {
+                        AppAnalytics.tap("song_list.search_example")
+                        SongSearchHistory.add(example)
+                        searchText = example
+                    } label: {
+                        ImasChip(text: example, style: .outlined)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+        .padding(.vertical, DS.Space.gapTight)
+    }
+
+    /// 検索欄の下の札 1 段: 文から拾ったもの・絞り込みシートのもの (コアの札) → 画面の軸のもの。
+    @ViewBuilder
+    private var searchChipBar: some View {
+        let core: [ImasSearchChipBar.Item] = (vm.searchView?.chips ?? []).map { chip in
+            ImasSearchChipBar.Item(id: chip.key, kind: chip.kind, name: chip.name, detail: chip.detail) {
+                AppAnalytics.tap("song_list.chip_remove")
+                if chip.fromText {
+                    dismissedChips.append(chip.key)
+                } else {
+                    sheetQuery = songSearchRemoveChip(query: sheetQuery, key: chip.key)
+                }
+            }
+        }
+        let screen = activeFilterChips.map {
+            ImasSearchChipBar.Item(id: $0.id, kind: $0.kind, name: $0.label, remove: $0.remove)
+        }
+        ImasSearchChipBar(items: core + screen)
+    }
+
     /// 行頭に並ぶ removable フィルタチップの定義。
     private struct ActiveFilterChip: Identifiable {
         let id: String
+        /// 札の種類の小さな字。
+        var kind: String = ""
         let label: String
         let remove: () -> Void
     }
@@ -529,44 +565,41 @@ struct SongListView: View {
     private var activeFilterChips: [ActiveFilterChip] {
         var chips: [ActiveFilterChip] = []
         if myMarkFilter.requireMyPick {
-            chips.append(.init(id: "pick", label: "担当") { myMarkFilter.requireMyPick = false; reload() })
+            chips.append(.init(id: "pick", kind: "マイマーク", label: "担当") { myMarkFilter.requireMyPick = false; reload() })
         }
         if myMarkFilter.requireFavorite {
-            chips.append(.init(id: "fav", label: "お気に入り") { myMarkFilter.requireFavorite = false; reload() })
+            chips.append(.init(id: "fav", kind: "マイマーク", label: "お気に入り") { myMarkFilter.requireFavorite = false; reload() })
         }
         if myMarkFilter.requireNote {
-            chips.append(.init(id: "note", label: "メモあり") { myMarkFilter.requireNote = false; reload() })
+            chips.append(.init(id: "note", kind: "マイマーク", label: "メモあり") { myMarkFilter.requireNote = false; reload() })
         }
         switch collectFilter {
         case .all: break
         case .collected:
-            chips.append(.init(id: "collected", label: "現地回収済") { collectFilter = .all; reload() })
+            chips.append(.init(id: "collected", kind: "マイマーク", label: "現地回収済") { collectFilter = .all; reload() })
         case .uncollected:
-            chips.append(.init(id: "uncollected", label: "未回収") { collectFilter = .all; reload() })
+            chips.append(.init(id: "uncollected", kind: "マイマーク", label: "未回収") { collectFilter = .all; reload() })
         }
         // アルバム/シリーズ表示ではこの絞り込みは効かない (曲行を絞る条件なので)。
         // 効いていない条件をチップに出すと、外しても件数が変わらず理由が分からなくなる。
         if lyricsOnly, listMode == .songs {
             // 解除の後始末は `onChange(of: lyricsOnly)` が担う。
-            chips.append(.init(id: "lyrics", label: "歌詞あり") { lyricsOnly = false })
+            chips.append(.init(id: "lyrics", kind: "あり", label: "歌詞") { lyricsOnly = false })
         }
         if callGuideOnly, listMode == .songs {
             // 解除の後始末 (集合を捨てて引き直す) は `onChange(of: callGuideOnly)` が担う。
-            chips.append(.init(id: "call_guide", label: "コールガイドあり") { callGuideOnly = false })
+            chips.append(.init(id: "call_guide", kind: "あり", label: "コールガイド") { callGuideOnly = false })
         }
         if lyricTimingOnly, listMode == .songs {
             // 解除の後始末は `onChange(of: lyricTimingOnly)` が担う。
-            chips.append(.init(id: "lyric_timing", label: "タイミングあり") { lyricTimingOnly = false })
+            chips.append(.init(id: "lyric_timing", kind: "あり", label: "歌詞タイミング") { lyricTimingOnly = false })
         }
         if partsOnly, listMode == .songs {
-            chips.append(.init(id: "lyric_parts", label: "パート分けあり") { partsOnly = false })
+            chips.append(.init(id: "lyric_parts", kind: "あり", label: "パート分け") { partsOnly = false })
         }
         if kamisabiOnly, listMode == .songs {
             // 解除の後始末 (再読み込み) は `onChange(of: kamisabiOnly)` が担う。
             chips.append(.init(id: "kamisabi", label: "KAMISABI収録") { kamisabiOnly = false })
-        }
-        if let series = filter.seriesGroup, !series.isEmpty {
-            chips.append(.init(id: "series", label: series) { filter.seriesGroup = nil; reload() })
         }
         for tag in selectedTags {
             // 重複なしの曲数を表示 (totalUses は票数合計=同曲への複数票を含み実曲数とズレるため使わない)。
@@ -577,7 +610,7 @@ struct SongListView: View {
             } else {
                 label = tag.name
             }
-            chips.append(.init(id: "tag_\(tag.id)", label: label) { removeTag(tag) })
+            chips.append(.init(id: "tag_\(tag.id)", kind: "タグ", label: label) { removeTag(tag) })
         }
         return chips
     }
@@ -621,34 +654,21 @@ struct SongListView: View {
             },
             menuActions: songMenuActions
         ) {
-            // 何を絞るかはチップが示すので、プレースホルダは動詞だけでいい。
-            // 「曲名⌄ 曲名で絞り込み」と二重に書くと、狭い欄が更に読みにくくなる。
-            ImasSearchField(
-                prompt: searchMode == .lyrics ? "一節を入力" : "絞り込み",
+            // 文のまま打てる。拾った語には欄の中で色を敷く (範囲はコア)。
+            ImasSentenceSearchField(
+                prompt: listMode == .songs && !selectionMode
+                    ? (Self.examples.isEmpty ? "曲名・歌った人・会場など" : Self.examples[exampleIndex % Self.examples.count])
+                    : "曲名・歌った人・会場など",
                 text: $searchText,
-                onSubmit: runLyricsSearchIfNeeded
-            ) {
-                searchModeChip
-            }
+                highlights: listMode == .songs ? (vm.searchView?.highlights ?? []) : [],
+                highlightsText: vm.searchViewText,
+                onSubmit: runLyricsSearchIfNeeded,
+                // 楽曲の一覧では、押したら検索モード (大きな欄・最近・例・候補) に移る。
+                onBeginEditing: listMode == .songs && !selectionMode ? {
+                    AppAnalytics.tap("song_list.search_open")
+                    searchMode = true
+                } : nil)
         }
-    }
-
-    /// 入力欄の頭に差す 曲名 / 歌詞 の切り替え。
-    ///
-    /// `.searchScopes` の全幅セグメントだと行を 1 本余分に食い、畳んだヘッダーが元に戻る。
-    /// 入力欄の中のチップなら、何を探しているかを見せたまま 1 行に収まる。
-    ///
-    private var searchModeChip: some View {
-        Menu {
-            Picker("検索対象", selection: $searchMode) {
-                ForEach(SongSearchMode.available, id: \.self) {
-                    Text($0.label(in: listMode)).tag($0)
-                }
-            }
-        } label: {
-            ImasChip(text: searchMode.label(in: listMode), systemImage: "chevron.down", style: .neutral)
-        }
-        .accessibilityLabel("検索対象: \(searchMode.label(in: listMode))")
     }
 
     private var songMenuActions: [ListToolbarAction] {
@@ -677,9 +697,32 @@ struct SongListView: View {
         return actions
     }
 
+    /// 検索欄の文以外の絞り込みの名前 (絞り込みシートの札・画面の軸の札)。0 曲の理由に出す。
+    private var narrowingLabels: [String] {
+        let sheet = (vm.searchView?.chips ?? []).filter { !$0.fromText }.map { "\($0.kind) \($0.name)".trimmingCharacters(in: .whitespaces) }
+        let screen = activeFilterChips.map { "\($0.kind) \($0.label)".trimmingCharacters(in: .whitespaces) }
+        let brands = filter.brandIds.isEmpty ? [] : ["ブランド"]
+        return sheet + screen + brands
+    }
+
+    /// 検索欄の文 (と文から拾った札) は残して、ほかの絞り込みを外す。
+    private func clearNarrowingKeepingText() {
+        let text = searchText
+        let dismissed = dismissedChips
+        let mode = listMode
+        let sort = (sortKey, sortAscending)
+        resetAllFilters()
+        searchText = text
+        dismissedChips = dismissed
+        listMode = mode
+        (sortKey, sortAscending) = sort
+    }
+
     private func resetAllFilters() {
         filter = SongSearchFilter()
-        sortOrder = .listDefault
+        sheetQuery = songSearchDefaultQuery()
+        dismissedChips = []
+        sortKey = ""
         sortAscending = nil
         listMode = .songs
         collectFilter = .all
@@ -712,7 +755,8 @@ struct SongListView: View {
 
     /// 絞り込みバッジには表示形式・回収フィルタ状態 + マイマーク絞り込みも含める
     private var filterBadgeCount: Int {
-        var count = activeFilterCount
+        var count = filter.brandIds.isEmpty ? 0 : 1
+        count += vm.searchView?.chips.filter { !$0.fromText }.count ?? 0
         if listMode != .songs { count += 1 }
         if collectFilter != .all { count += 1 }
         if !selectedTags.isEmpty { count += 1 }
@@ -741,7 +785,7 @@ struct SongListView: View {
                 }
                 .scrollDisabled(true)
                 .background(DS.bg)
-            } else if vm.songs.isEmpty && filter.activeFilterCount > 0 {
+            } else if vm.songs.isEmpty && filterBadgeCount > 0 && searchText.isEmpty {
                 ImasEmptyState(
                     systemImage: "line.3.horizontal.decrease",
                     title: "条件に一致する楽曲がありません",
@@ -749,25 +793,34 @@ struct SongListView: View {
                 )
             } else {
                 let display = vm.displayedSongs
-                // あいまい候補しか無い状態 (打ち間違い・かな入力) を「0 件」と言わない。
-                // それを拾うためのあいまい検索なので、空状態はどちらも空のときだけ。
-                //
-                // ただし選択モードでは候補を出さない。確定ボタンが呼び元へ渡す母集団は
-                // `vm.displayedSongs` (= 打った通りに当たった曲) だけなので、候補を並べると
-                // 見えている行と件数が出題範囲と食い違い、押した瞬間に黙って除外される。
-                let fuzzy: [SongWithArtists] = selectionMode ? [] : vm.fuzzySongs
-                if !searchText.isEmpty && display.isEmpty && fuzzy.isEmpty {
-                    ImasEmptyState(
-                        systemImage: "line.3.horizontal.decrease",
-                        title: "絞り込み結果がありません",
-                        message: "「\(searchText)」に一致する楽曲がありません"
-                    )
+                if !searchText.isEmpty && display.isEmpty && !showsAskChatGPT {
+                    let filters = narrowingLabels
+                    if filters.isEmpty {
+                        ImasEmptyState(
+                            systemImage: "line.3.horizontal.decrease",
+                            title: "絞り込み結果がありません",
+                            message: "「\(searchText)」に一致する楽曲がありません"
+                        )
+                    } else {
+                        // 検索欄の文ではなく、ほかの絞り込みのせいで 0 曲。外せば何曲かも出す。
+                        let rest = vm.textOnlyCount.map { $0 > 0 ? "（外すと \($0) 曲）" : "（外しても 0 曲）" } ?? ""
+                        ImasEmptyState(
+                            systemImage: "line.3.horizontal.decrease",
+                            title: "絞り込み結果がありません",
+                            message: "\(filters.joined(separator: "・")) で絞っているため 0 曲です\(rest)",
+                            actionTitle: "絞り込みを外す",
+                            action: {
+                                AppAnalytics.tap("song_list.clear_narrowing")
+                                clearNarrowingKeepingText()
+                            }
+                        )
+                    }
                 } else {
                     VStack(spacing: 0) {
-                        countSortBar(count: display.count + fuzzy.count)
+                        countSortBar(count: display.count)
                             .frame(maxWidth: DS.readableContentWidth)
                             .frame(maxWidth: .infinity)
-                        songsList(display, fuzzy: fuzzy)
+                        songsList(display)
                     }
                 }
             }
@@ -779,67 +832,87 @@ struct SongListView: View {
 
     /// 件数 + ソートコントロール (デザインの csort 行)。
     ///
-    /// 並び替えはその場のメニューで切り替える。フィルタシートを開かせると、並びだけ
-    /// 変えたい時に絞り込み全体を掻き分けることになる (シート側にも同じ項目は残す)。
+    /// 並び替えはその場のメニューで切り替える。並びの名前はコアが返す (おまかせのときは
+    /// 条件から決めた並び。披露を訊けば「披露回数順」、初披露なら「初披露の新しい順」)。
     private func countSortBar(count: Int) -> some View {
         ImasListSummary(
             count: count,
-            sortOptions: SongSortOrder.allCases,
-            sortSelection: Binding(get: { sortOrder }, set: { changeSortOrder($0) }),
-            sortLabel: { $0.rawValue },
-            sortAscending: Binding(get: { effectiveSortAscending }, set: { changeSortAscending($0) })
+            unit: "曲",
+            sortOptions: Self.sortOptions.map(\.key),
+            sortSelection: Binding(get: { vm.sortKey }, set: { changeSortKey($0) }),
+            sortLabel: { key in Self.sortOptions.first { $0.key == key }?.label ?? vm.sortLabel },
+            sortAscending: Binding(get: { vm.sortAscending }, set: { changeSortAscending($0) })
         )
     }
 
-    private var effectiveSortAscending: Bool { sortAscending ?? sortOrder.defaultAscending }
+    private static let sortOptions = songSearchSortOptions(withUserMarks: true)
 
     /// 軸を変えたら方向はその軸の既定に戻す。前の軸で選んだ向きを持ち越すと、
     /// 「披露回数順」が少ない順から始まるような、選んだ直後に意図と逆の並びになる。
-    private func changeSortOrder(_ order: SongSortOrder) {
-        guard order != sortOrder else { return }
+    private func changeSortKey(_ key: String) {
+        guard key != vm.sortKey else { return }
         AppAnalytics.tap("song_list.quick_sort")
-        sortOrder = order
+        sortKey = key
         sortAscending = nil
         reload()
     }
 
     private func changeSortAscending(_ ascending: Bool) {
-        guard ascending != effectiveSortAscending else { return }
+        guard ascending != vm.sortAscending else { return }
         AppAnalytics.tap("song_list.quick_sort_direction")
+        if sortKey.isEmpty { sortKey = vm.sortKey }
         sortAscending = ascending
         reload()
     }
 
     /// 並び順の根拠として行に出す指標。その順で並べていない時は出さない。
-    ///
-    /// 出しっぱなしにすると、どの並びでも同じ情報が載って「今は何で並んでいるか」の
-    /// 手掛かりにならない。並びを変えた時だけ増える方が、変えた結果として読める。
     private func rowMetric(for songId: String) -> SongRowMetric? {
-        let total = vm.performanceCounts[songId] ?? 0
-        switch sortOrder {
-        case .performanceCount:
-            return .performances(total)
-        case .collectedRate:
-            return .collectRate(collected: vm.collectedCounts[songId] ?? 0, total: total)
-        case .titleKana, .releaseDate, .collectedCount:
-            // 現地回収回数順は行の ✓N バッジが既に根拠になっている。
-            return nil
+        if let count = vm.counts[songId] { return .performances(count) }
+        if vm.sortKey == "collected_rate" {
+            return .collectRate(collected: vm.collectedCounts[songId] ?? 0, total: vm.performanceCounts[songId] ?? 0)
         }
+        return nil
     }
 
-    private func songsList(_ display: [SongWithArtists], fuzzy: [SongWithArtists]) -> some View {
+    /// 規則で拾い残しがあり、ChatGPT とつないでいる人にだけ「ChatGPTに聞く」を出す。
+    private var showsAskChatGPT: Bool {
+        guard listMode == .songs, !selectionMode, vm.searchViewText == searchText,
+              let view = vm.searchView, !view.unmatchedWords.isEmpty else { return false }
+        return ChatGPTPlanSession.shared.canUsePlan && naturalSearchAccepts(query: searchText)
+    }
+
+    private func songsList(_ display: [SongWithArtists]) -> some View {
         List {
-            ForEach(display) { songRow($0) }
-            if !fuzzy.isEmpty {
-                // 打った通りではない候補なので、区切って理由を書く。黙って下に足すと
-                // 「なぜこの曲が出ているのか」が読めず、一致の精度を疑わせる。
-                ImasSectionHeader(title: "もしかして", tight: true)
-                    .padding(.top, DS.sp4)
-                    .padding(.bottom, DS.sp2)
-                    .listRowInsets(EdgeInsets(top: 0, leading: DS.sp5, bottom: 0, trailing: DS.sp5))
-                    .listRowBackground(DS.bg)
-                    .listRowSeparator(.hidden)
-                ForEach(fuzzy) { songRow($0) }
+            ForEach(display) { item in
+                // 語の一部だけが当たった曲 (全部当たる曲が無いとき) の手前に見出しを 1 回。
+                if item.song.id == vm.firstNearId {
+                    ImasSectionHeader("近い曲", style: .small)
+                        .listRowInsets(EdgeInsets(top: DS.Space.gapLoose, leading: DS.sp5, bottom: DS.Space.gapTight, trailing: DS.sp5))
+                        .listRowBackground(DS.bg)
+                        .listRowSeparator(.hidden)
+                }
+                songRow(item)
+            }
+            if showsAskChatGPT {
+                Button {
+                    AppAnalytics.tap("song_list.ask_chatgpt")
+                    let chips = (vm.searchView?.chips ?? []).filter(\.fromText).map { "\($0.kind) \($0.name)".trimmingCharacters(in: .whitespaces) }
+                    naturalSearch = NaturalSearchQuery(text: searchText, chips: chips,
+                                                       unmatchedWords: vm.searchView?.unmatchedWords ?? [])
+                } label: {
+                    HStack(spacing: DS.Space.rowGap) {
+                        Image(systemName: "text.magnifyingglass")
+                            .foregroundStyle(.tint)
+                        Text("ChatGPTに聞く").imasText(.rowTitle)
+                        Spacer(minLength: DS.Space.gap)
+                        ImasRowChevron()
+                    }
+                    .frame(minHeight: DS.Size.touch)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .listRowInsets(EdgeInsets(top: 0, leading: DS.sp5, bottom: 0, trailing: DS.sp5))
+                .listRowBackground(DS.surface)
             }
         }
         .listStyle(.plain)
@@ -861,10 +934,9 @@ struct SongListView: View {
             onCollectedTap: { sheetDestination = .songHistory(item.song) },
             tagVoteCount: selectedTags.count == 1 ? vm.tagVoteCounts[item.song.id] : nil,
             lyricsSnippets: vm.lyricsHits?[item.song.id] ?? [],
-            searchMatch: searchText.isEmpty
-                ? nil : SongRowMatch(text: searchText, scope: searchMode,
-                                           described: vm.matchDescriptions[item.song.id]),
-            metric: rowMetric(for: item.song.id)
+            searchMatch: titleWord.map { SongRowMatch(text: $0, scope: .title) },
+            metric: rowMetric(for: item.song.id),
+            note: vm.notes[item.song.id]
         )
         .contentShape(Rectangle())
         .onTapGesture {
@@ -881,7 +953,11 @@ struct SongListView: View {
     /// マーク集合に依存する絞り込みが効いているか (結果セット自体がマークで変わる)。
     /// これが効いている時はタブ再表示でも全件再取得して整合させる。
     private var isMarkDependentFilterActive: Bool {
-        myMarkFilter.requireFavorite || myMarkFilter.requireNote || myMarkFilter.requireMyPick
-            || collectFilter != .all
+        songSearchUsesUserMarks(query: composedQuery)
+    }
+
+    /// 行の曲名に色を敷く語 (条件の曲名の語の先頭)。
+    private var titleWord: String? {
+        composedQuery.words.first
     }
 }

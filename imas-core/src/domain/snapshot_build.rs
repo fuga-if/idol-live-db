@@ -631,11 +631,14 @@ pub fn build(raw: RawTables) -> Snapshot {
 
     // ユニットとブランドは名前・読み・別表記だけ (メンバー名は混ぜない —
     // 混ぜるとメンバー 1 人の名前でユニットが並び、当たり方が別の意味になる)。
+    // 文字の代わりに記号・数字を書いた名前 (`M@STER` `REFRAC7IONS`) は、文字に戻した綴りも入れる
+    // (`master` `refractions` と打っても当たるように。`name_spellings`)。
     let unit_search = units
         .iter()
         .map(|u| {
+            let letters = crate::domain::name_spellings::letter_spelling(&u.name);
             TextSearchIndex::new(
-                [Some(u.name.as_str()), u.name_kana.as_deref(), u.name_alt.as_deref()]
+                [Some(u.name.as_str()), u.name_kana.as_deref(), u.name_alt.as_deref(), letters.as_deref()]
                     .into_iter()
                     .flatten(),
             )
@@ -661,6 +664,7 @@ pub fn build(raw: RawTables) -> Snapshot {
         event_search,
         show_venue_search,
         venue_search,
+        song_profile_search: std::sync::OnceLock::new(),
         unit_search,
         brand_search,
         songs,
