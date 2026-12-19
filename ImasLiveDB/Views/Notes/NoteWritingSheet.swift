@@ -20,7 +20,8 @@ struct NoteEditorRequest: Identifiable {
 /// ノートを書く画面。
 ///
 /// 静かな紙 1 枚に、題と本文を書く (`note_editor.html`)。広い余白・細い題・ゆったりした本文で、
-/// 道具は本文を書いているときだけキーボードの上に出す。保存の状態は上に小さく出すだけ。
+/// 道具は本文を書いているときだけキーボードの上に出す (「Aa」でキーボードの代わりに書式のパネル、
+/// 差し込みを押すと差し込みの道具)。保存の状態は上に小さく出すだけ。
 /// 書いている途中は 2 秒止まるたびに下書きに残す (本人だけ・端末をまたぐ)。✓ で公開前のプレビューに
 /// 切り替え (同じ紙面を書けなくして見せる)、そこで ✓ を押して初めて公開する。< で書く画面に戻る。
 /// 公開の前に @ID を確かめ (`WriterHandleService.ensureBeforePublish`)、公開したら Web の URL を渡せる。
@@ -58,8 +59,10 @@ struct NoteWritingSheet: View {
     @State private var webInput = ""
     @State private var webProblem: String?
     @State private var units: [Unit] = []
-    /// 書式の帯 (本文 / 大見出し / 小見出し と 左 / 中 / 右) を開いているか。
-    @State private var showsStyleStrip = false
+    /// 最後に見えたキーボードの高さ (書式のパネルを同じ高さで出す)。
+    @State private var keyboardHeight: CGFloat = 0
+    /// 選んでいるセトリの差し込みの公演のセトリ (範囲のメニューに並べる)。
+    @State private var rangeSongs: [String: [NoteSetlistSong]] = [:]
     /// セトリの曲を選ぶ公演 (公演を選ぶシートが閉じてから曲を選ぶシートを開く)。
     @State private var setlistShow: SetlistShowPick?
     /// 歌詞の引用で選んだ曲 (曲を選ぶシートが閉じてから行を選ぶシートを開く)。
@@ -100,6 +103,7 @@ struct NoteWritingSheet: View {
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 if publishedId == nil, !isPreviewing, editor.focused == "body" { tools }
             }
+            .animation(.easeOut(duration: 0.2), value: editor.panel)
             .toolbar { header }
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(NotePaper.bg, for: .navigationBar)
@@ -152,6 +156,7 @@ struct NoteWritingSheet: View {
             .interactiveDismissDisabled(editor.isDirty && publishedId == nil)
         }
         .tint(NotePaper.ink)
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification), perform: noteKeyboard)
         .task { await prepare() }
         .onChange(of: editor.json) { _, _ in scheduleDraft() }
         .onChange(of: editor.title) { _, _ in scheduleDraft() }
@@ -224,63 +229,99 @@ struct NoteWritingSheet: View {
 
     // MARK: - 道具 (本文を書いているときだけ)
 
+    /// キーボードの上の帯。差し込みを選んでいる間は差し込みの道具 (セトリなら何曲目から何曲目か・上下・下に書く)、
+    /// ほかは書く道具。「Aa」でキーボードの代わりに書式のパネル (キーボードと同じ高さ) を出す。
     private var tools: some View {
         VStack(spacing: 0) {
-            if showsStyleStrip { styleStrip }
             HStack(spacing: 0) {
-                stylePill
-                tool("bold", "太字", on: editor.bold) { editor.toggleBold() }
-                tool("text.quote", "引用", on: editor.block == "q") { editor.setBlock("q") }
-                tool("list.bullet", "箇条書き", on: editor.block == "ul") { editor.setBlock("ul") }
-                tool("minus", "区切り線", on: false) { editor.insertRule() }
-                if editor.inLink {
-                    tool("link.badge.plus", "リンクを外す", on: true) { editor.removeLink() }
-                } else {
-                    tool("link", "リンク", on: false) { editor.beginLink() }
-                }
-                insertMenu
-                Spacer(minLength: 0)
-                tool("keyboard.chevron.compact.down", "キーボードを閉じる", on: false) {
-                    showsStyleStrip = false
-                    editor.dismissKeyboard()
-                }
+                if let embed = editor.embed { embedTools(embed) } else { writeTools }
+            }
+            .padding(.horizontal, NotePaper.Space.toolsH)
+            .padding(.vertical, NotePaper.Space.toolsV)
+            if editor.panel, editor.embed == nil {
+                NoteFormatPanel(block: editor.block, align: editor.align, bold: editor.bold,
+                                canMoveUp: editor.canMoveUp, canMoveDown: editor.canMoveDown,
+                                onBlock: { editor.setBlock($0) }, onAlign: { editor.setAlign($0) },
+                                onBold: { editor.toggleBold() }, onRule: { editor.insertRule() },
+                                onMove: { editor.moveBlock($0) })
+                    .frame(height: panelHeight)
+                    .transition(.move(edge: .bottom))
             }
         }
-        .padding(.horizontal, NotePaper.Space.toolsH)
-        .padding(.vertical, NotePaper.Space.toolsV)
-        .background(NotePaper.bg)
+        .background(NotePaper.bg.ignoresSafeArea(edges: .bottom))
         .transition(.opacity)
-        .animation(.easeOut(duration: 0.15), value: showsStyleStrip)
     }
 
-    /// いまの段落の種類と寄せ。見出しの中にいると濃く出す (押すと書式の帯を開く)。
-    private var stylePill: some View {
-        let alignMark = switch editor.align {
-        case "center": " · 中央"
-        case "right": " · 右"
-        default: ""
+    /// キーボードの高さを覚える (下がるときと、外付けのキーボードで帯だけのときは覚え直さない)。
+    private func noteKeyboard(_ note: Notification) {
+        guard let frame = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect,
+              let screen = Self.keyWindow?.screen else { return }
+        let visible = screen.bounds.maxY - frame.minY
+        if visible > NotePaper.Space.keyMax { keyboardHeight = visible }
+    }
+
+    private var writeTools: some View {
+        Group {
+            NoteFormatToggle(isOpen: editor.panel) { editor.setPanel(!editor.panel) }
+            NoteToolButton(symbol: "bold", label: "太字", on: editor.bold) { editor.toggleBold() }
+            if editor.inLink {
+                NoteToolButton(symbol: "link.badge.plus", label: "リンクを外す", on: true) { editor.removeLink() }
+            } else {
+                NoteToolButton(symbol: "link", label: "リンク") { editor.beginLink() }
+            }
+            insertMenu
+            Spacer(minLength: 0)
+            NoteToolButton(symbol: "keyboard.chevron.compact.down", label: "キーボードを閉じる") { closeTools() }
         }
-        return NoteStylePill(title: Self.blockName(editor.block) + alignMark,
-                             isHeading: editor.block == "h1" || editor.block == "h",
-                             isOpen: showsStyleStrip) { showsStyleStrip.toggle() }
     }
 
-    private static func blockName(_ block: String) -> String {
-        switch block {
-        case "h1": "大見出し"
-        case "h": "小見出し"
-        case "q": "引用"
-        case "ul": "箇条書き"
-        default: "本文"
+    private func embedTools(_ embed: NoteEditorBridge.SelectedEmbed) -> some View {
+        Group {
+            if embed.kind == "setlist", let from = embed.from, let to = embed.to {
+                NoteSetlistRangeBar(from: from, to: to,
+                                    songs: (rangeSongs[embed.id] ?? []).map { .init(no: Int($0.position), title: $0.title) }) { end, no in
+                    Task { await pickRange(embed, end: end, no: no) }
+                }
+                .task(id: embed.id) { await loadRangeSongs(embed.id) }
+            }
+            Spacer(minLength: 0)
+            NoteToolButton(symbol: "arrow.up", label: "上へ", enabled: editor.canMoveUp) { editor.moveBlock(-1) }
+            NoteToolButton(symbol: "arrow.down", label: "下へ", enabled: editor.canMoveDown) { editor.moveBlock(1) }
+            NoteToolButton(symbol: "arrow.turn.down.left", label: "下に書く") { editor.writeBelow() }
+            NoteToolButton(symbol: "keyboard.chevron.compact.down", label: "キーボードを閉じる") { closeTools() }
         }
     }
 
-    /// 本文 / 大見出し / 小見出し と 左 / 中 / 右。
-    private var styleStrip: some View {
-        NoteStyleStrip(block: Binding(get: { ["p", "h1", "h"].contains(editor.block) ? editor.block : "" },
-                                      set: { editor.setBlock($0) }),
-                       align: Binding(get: { editor.align }, set: { editor.setAlign($0) }),
-                       canAlign: ["p", "h1", "h"].contains(editor.block))
+    /// 書式のパネルの高さ。キーボードと同じ (ホームの印の所はパネルの外の紙が埋める)。
+    private var panelHeight: CGFloat {
+        guard keyboardHeight > 0 else { return NotePaper.Space.panelFallback }
+        return keyboardHeight - (Self.keyWindow?.safeAreaInsets.bottom ?? 0)
+    }
+
+    private static var keyWindow: UIWindow? {
+        UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+            .flatMap(\.windows).first(where: \.isKeyWindow)
+    }
+
+    private func closeTools() {
+        editor.dismissKeyboard()
+    }
+
+    private func loadRangeSongs(_ showId: String) async {
+        guard rangeSongs[showId] == nil else { return }
+        rangeSongs[showId] = await NoteSetlistSongPicker.songs(showId: showId)
+    }
+
+    /// セトリの差し込みの始めか終わりを替える (範囲の決まりと差し込みの中身はコア)。
+    private func pickRange(_ embed: NoteEditorBridge.SelectedEmbed, end: Bool, no: Int) async {
+        guard let from = embed.from, let to = embed.to, let songs = rangeSongs[embed.id], !songs.isEmpty else { return }
+        let range = noteSetlistRangePick(current: NoteSetlistRange(from: UInt32(from), to: UInt32(to)), end: end,
+                                         value: UInt32(max(no, 1)), count: UInt32(songs.count))
+        guard Int(range.from) != from || Int(range.to) != to else { return }
+        let name = await Self.showName(embed.id) ?? ""
+        AppAnalytics.tap("note_editor.setlist_range")
+        editor.replaceEmbed(json: noteSetlistRangeBlockJson(songs: songs, showId: embed.id, range: range,
+                                                            hidden: embed.hidden, showName: name))
     }
 
     private var insertMenu: some View {
@@ -297,24 +338,13 @@ struct NoteWritingSheet: View {
                 showsWebPrompt = true
             } label: { Label("ページ・画像の URL", systemImage: "link") }
         } label: {
-            toolLabel("plus", on: false)
+            Image(systemName: "plus")
+                .font(NotePaper.Font.tool(on: false))
+                .foregroundStyle(NotePaper.ink3)
+                .frame(width: NotePaper.Space.toolWidth, height: NotePaper.Space.toolHeight)
+                .contentShape(Rectangle())
         }
         .accessibilityLabel("差し込む")
-    }
-
-    private func tool(_ symbol: String, _ label: String, on: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) { toolLabel(symbol, on: on) }
-            .buttonStyle(.plain)
-            .accessibilityLabel(label)
-            .accessibilityAddTraits(on ? .isSelected : [])
-    }
-
-    private func toolLabel(_ symbol: String, on: Bool) -> some View {
-        Image(systemName: symbol)
-            .font(NotePaper.Font.tool(on: on))
-            .foregroundStyle(on ? NotePaper.ink : NotePaper.ink3)
-            .frame(width: 36, height: 40)
-            .contentShape(Rectangle())
     }
 
     private struct LinkPick: Identifiable {
@@ -567,7 +597,6 @@ struct NoteWritingSheet: View {
             return
         }
         AppAnalytics.tap("note_editor.preview")
-        showsStyleStrip = false
         editor.setReadOnly(true)
         withAnimation(.easeOut(duration: 0.2)) { isPreviewing = true }
     }

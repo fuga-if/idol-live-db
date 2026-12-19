@@ -127,6 +127,41 @@
 ### 2.10 共有画像 `ShareSheet`
 シートにプレビューと共有ボタン (`ImasShareActions`) を置く。画像そのものは §13。
 
+### 2.11 公演の画面 `ShowPage` (静かな一覧)
+ライブ (公演) とセトリを 1 つにまとめた画面 (`ShowPageView`。2026-12-18 に確定した見本どおり)。読む時間が長い画面なので、
+飾りを置かず文字の大きさ・太さ・行間・余白だけで組む。**この画面だけ**部品は `ImasQuiet*`
+(`DesignSystem/Components/Events/ImasQuietShow.swift`) を使い、寸法は見本の値をそのまま持つ。色はアプリの配色 (`DS.*` とテーマの差し色)。
+
+**組み方** (上から。全部 `List` の行で、行ごとに `quietRow` で OS の余白と線を消す)
+1. 頭: パンくず `ImasQuietBreadcrumb` (ブランド › ツアー。押すと上の階層へ) → 公演名とお気に入りの星 `ImasQuietTitle` → 会場の行 `ImasQuietMeta`。
+   ライブ名を「ツアー名・公演名・添え書き」に分けるのはコア (`showPageTitle`)。分けられないライブは名前の全体が公演名。
+2. 日の切り替え `ImasQuietDays` (DAY1 11/7（土）｜DAY2 …)。公演が 1 つなら出さず、日付は会場の行に添える。日を替えてもタブと送った位置を保つ。
+3. タブ `ImasQuietTabs`: セットリスト / 出演 / 公演情報 / 参加レポ (これからの公演だけ「予想」が加わる。並びと言葉はコア `showPageTabs`)。
+4. 中身。面は `ImasQuietGroup` か、行を分ける `imasQuietSegment` (長い囲みは行ごとに List の行にする。§4 の紙と同じ理由)。見出しは `ImasQuietSectionHeader`、補足は `ImasQuietFootnote`。
+
+**セットリスト** は読むだけ。行は `ImasQuietSongRow` (曲順・ジャケット 48・曲名・歌唱者・Good の数)。記録のボタン・印・入力は置かず、記録の前後で見た目を変えない。
+歌唱者の 1 行 (`ゆめぱしー（倉本千奈・篠澤広）` / `全員（13人）`) はコア (`showPagePerformerLine`)。担当が歌う行は曲順だけ差し色。
+表示の切り替え (シンプル / 普通 / 詳細) は残す: 普通がこの行、シンプルは `SetlistSimpleRowView`。
+詳細も同じ `ImasQuietSongRow` (`isDetailed`) で、足すのは 3 つだけ: 曲名の右の添え書き (`Piano ver.`)・歌唱者の後ろのオリメンの札・3 行目の印
+(`初披露` `初回収` は差し色の太字、`7か月ぶり` `未回収` は薄く。何を言うかはコア `SetlistRowMetaRecord.rowMarks`。間隔は半年以上空いたときだけ)。
+担当が歌う行は左の端に細い帯 (普通の行は曲順の差し色)。回数などの細かい情報は行に書かない。
+
+**1 曲ずつ振り返る画面** (`ShowPageSongPager`。部品は `ImasQuietSong.swift`)。最初の見出しの右の「1曲ずつ見る ›」(`ImasQuietSectionHeader` の `actionTitle`) か
+曲の行を押すと、その曲が全画面に広がる (iOS 18 からは行から広がり、閉じるといま見ている曲の行へ縮む: `imasZoomSource` / `imasZoomTransition`)。
+上は `ImasQuietSongBar` (「‹ セトリ」と「1曲目 / 12曲」)、中身は横にめくる `ImasQuietSongPage`: ジャケット 300 → 区切りの名前 → 曲名と添え書き →
+担当が歌った曲の 1 行 → ユニット名とオリメンの札 → 歌った人 (名前の前に `ImasAvatar` 20。全員で歌う行は `全員（13人）` の 1 行) →
+「披露」「回収」の段 (コア `recap`。初披露・初回収は差し色) → 試聴・Good・折った本数 → 「この曲のページへ ›」→ いちばん下に前の曲・次の曲 (曲名つき)。
+操作は枠も塗りも置かず記号と文字だけ。折った本数は `ImasPenlightIcon` (色を付けない線画。折っていれば灯りを塗る) で、押すと 1 本足し、
+減らす・0 本に戻す・色ごとに直すは長押しのメニュー。見た記録のある始まった公演でだけ出す (参加レポの「折ったサイリウム」と同じ条件)。
+言葉はコア (`songPagerTexts` / `songPagerCounter` / `songUnitLine`)。
+
+**参加レポ** に自分の記録をまとめる。記録する前は `ImasQuietAsk` (「このライブを見ましたか？」と 2 つの答え)、「会場で見た」は座席を聞く `ImasQuietSeatSheet`。
+記録したあとは `ImasQuietRecordCell` (済みの印・記録・座席・「変更」) と回収の 1 行 → 自分の参戦レポ (`ImasQuietNavCell` か `ImasQuietNoteCard` + `ImasQuietMoreCell`)
+→ 折ったサイリウム (曲ごとの `ImasQuietStepperRow`、見出しの右に合計) → みんなの参戦レポ (`ImasQuietNoteCard` を数件 + 「すべて見る」)。
+参加と視聴済みを 1 つの見た記録として読む規則・言葉はコア (`seenKind` / `seenTexts`)。
+
+**出演・公演情報** は今までの部品 (`EventCastPanel`・`ImasCardList`・`ImasStatGrid` ほか) をそのまま 1 行に置く。
+
 ---
 
 ## 3. 区画
@@ -399,6 +434,7 @@ ImasSection("ライブ歌唱曲", count: "42曲", action: .seeAll { ... }, foote
 - **構成** 中身はコアの `articleBlocks` (imas-article の読み方) をそのまま描く。小見出しは `.cardTitle`、本文は `.body`。
 - **リンク** 色を付けず、墨の文字に薄墨の点線の下線 (色はペンライトの用途に取っておく)。押すと `onLink(種類, id, 文字)` で呼び出し側に返す (行き先の解決は画面側の `ArticleLinkRouting`)。
 - **書く画面** 見たまま編集は WebView (`Resources/ArticleEditor/article_editor.html`。iOS と Android で同じ 1 ファイル) で、段落の種類とリンクはシートの下の道具 (`.imas(.plain/.primary, size: .small)`) で替える。
+- **ブログの書く画面** 紙面は `NotePaper`、道具は `ImasNoteTools.swift`。キーボードの上の帯は記号のボタン (`NoteToolButton`) と「Aa」(`NoteFormatToggle`)。「Aa」でキーボードを下げ、同じ高さの書式のパネル (`NoteFormatPanel`) を出す (段落の種類・太字・寄せ・区切り線・上へ/下へ)。いま使っている書式のキーは**墨の地に紙の字**で、淡い色の地にしない。差し込みを押して選んでいる間は、帯が差し込みの道具 (上へ・下へ・下に書く) に替わり、セトリなら頭に「M3 〜 M5」のメニュー (`NoteSetlistRangeBar`) が出る。
 
 ### 6.13 `ImasProducerCard` P名刺 / `ImasMeishiFront` / `ImasMeishiBack` / `ImasProducerCardDetails` / `ImasCardFace` / `ImasQRCode` / `ImasCameraFrame` / `ImasCardPortrait` / `ImasCardDesignPicker`
 - **用途** P名刺 (会場での名刺交換)。自分の名刺・受け取った名刺・受け取りの確認で同じ部品と同じ組み (名刺 → 名刺の下の詳細)。

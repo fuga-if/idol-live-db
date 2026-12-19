@@ -1,7 +1,7 @@
 // Discord のロール受け取り (routes/discord.ts) と、#更新通知 のまとめ投稿 (discord_digest.ts)。
 // Discord / GitHub への通信は fetchMock で返す。
 
-import { fetchMock } from "cloudflare:test";
+import { fetchMock } from "./support/fetch_mock";
 import { afterEach, describe, expect, it } from "vitest";
 import { bearer, BASE, call, callJson, fetchWorker, makeEnv, runScheduled } from "./support/worker";
 import { exec, insertUser, row, rows } from "./support/d1";

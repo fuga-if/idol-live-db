@@ -1,6 +1,6 @@
 //! ノートを書く側の FFI 面。規則は domain::notes (読み方は imas-article、通信の契約は routes/notes.ts)。
 
-use crate::domain::notes::{self, NoteEmbedName, NoteEmbedRef, NoteKindOption, NoteImageTexts, NoteLyricRange, NoteLyricSourceLine, NoteModerationTexts, NoteReportReason, NoteSetlistPickSection, NoteSetlistSong, NoteShowCandidate, NoteSong, NoteShowSection};
+use crate::domain::notes::{self, NoteEmbedName, NoteEmbedRef, NoteKindOption, NoteImageTexts, NoteLyricRange, NoteLyricSourceLine, NoteModerationTexts, NoteReportReason, NoteSetlistPickSection, NoteSetlistRange, NoteSetlistSong, NoteShowCandidate, NoteSong, NoteShowSection};
 use super::snapshot_store::{SnapshotError, SnapshotStore};
 
 /// 書く種類 (選ぶ順)。
@@ -40,7 +40,7 @@ pub fn note_song_block_json(song: NoteSong) -> String {
     notes::note_song_block_json(&song)
 }
 
-/// 本文の 1 曲だけのセトリの差し込みの公演 (セトリを読んで曲のカードにする)。
+/// 本文のセトリの差し込みの公演 (セトリを読んで曲のカード・曲の行にする)。
 #[uniffi::export]
 pub fn note_setlist_song_shows(markdown: String) -> Vec<String> {
     notes::note_setlist_song_shows(&markdown)
@@ -234,4 +234,16 @@ pub fn note_image_max_edge() -> u32 {
 #[uniffi::export]
 pub fn note_image_jpeg_quality() -> f64 {
     notes::NOTE_IMAGE_JPEG_QUALITY
+}
+
+/// セトリの差し込みの始め (`end` が false) か終わり (true) を `value` 曲目に替えた範囲 (1〜`count` に収める)。
+#[uniffi::export]
+pub fn note_setlist_range_pick(current: NoteSetlistRange, end: bool, value: u32, count: u32) -> NoteSetlistRange {
+    notes::note_setlist_range_pick(current, end, value, count)
+}
+
+/// 範囲を替えたセトリの差し込みを書く画面に戻す JSON (伏せた印は持ち越す)。
+#[uniffi::export]
+pub fn note_setlist_range_block_json(songs: Vec<NoteSetlistSong>, show_id: String, range: NoteSetlistRange, hidden: bool, show_name: String) -> String {
+    notes::note_setlist_range_block_json(&songs, &show_id, range, hidden, &show_name)
 }

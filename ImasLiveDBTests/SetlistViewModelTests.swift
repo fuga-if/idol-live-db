@@ -224,7 +224,7 @@ final class SetlistViewModelTests: XCTestCase {
             ordinalLabel: "", isFirstPerformance: false, previousDate: nil, sinceLabel: nil,
             noteGroups: [], sectionHeading: heading, startsSection: true, lineup: nil,
             performerNotes: [], absentOriginals: [], absentOriginalsHeading: "",
-            newPerformerDebuts: [])
+            newPerformerDebuts: [], rowMarks: [], recap: [])
     }
 }
 

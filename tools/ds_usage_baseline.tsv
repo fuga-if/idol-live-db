@@ -58,7 +58,7 @@ ImasLiveDB/Views/Components/GallerySectionView.swift	1
 ImasLiveDB/Views/Components/MasterySwipe.swift	2
 ImasLiveDB/Views/Components/SongLyricsTab.swift	6
 ImasLiveDB/Views/Components/SyncStatusBar.swift	2
-ImasLiveDB/Views/Events/EventDetailView.swift	1
+ImasLiveDB/Views/Events/EventCastPanel.swift	1
 ImasLiveDB/Views/Events/SetlistSimpleRowView.swift	1
 ImasLiveDB/Views/Filtered/FilteredSongsView.swift	1
 ImasLiveDB/Views/Games/ColorMatchGameView.swift	19

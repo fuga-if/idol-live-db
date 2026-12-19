@@ -1,6 +1,7 @@
 // Pデスクの材料 (p_desk.ts の取り込みと routes/desk.ts の GET /desk)。
 
-import { env, fetchMock } from "cloudflare:test";
+import { env } from "cloudflare:test";
+import { fetchMock } from "./support/fetch_mock";
 import { beforeEach, describe, expect, it } from "vitest";
 import {
   addDeskUpdates,

@@ -1,7 +1,7 @@
 // CloudKit の records/modify: HTTP 2xx でもレコード単位で失敗しうる (serverErrorCode)。
 // 挙動 (ok: true を返す) は変えず、失敗したレコードを構造化してログに残す。
 
-import { fetchMock } from "cloudflare:test";
+import { fetchMock } from "./support/fetch_mock";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { buildForceUpdate, cloudKitModify } from "../src/cloudkit";
 

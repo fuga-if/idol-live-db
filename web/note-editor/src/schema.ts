@@ -9,9 +9,10 @@
  *              {"t":"ul","items":[[{"text":"項目"}]]},
  *              {"t":"q","runs":[{"text":"引用"}]},
  *              {"t":"hr"},
- *              {"t":"embed","kind":"setlist","id":"show_1","from":2,"to":2,"caption":"…","song":{"no":2,"title":"…","sub":"…"}}]}
+ *              {"t":"embed","kind":"setlist","id":"show_1","from":2,"to":2,"caption":"…","song":{"no":2,"title":"…","sub":"…"}},
+ *              {"t":"embed","kind":"setlist","id":"show_1","from":3,"to":5,"caption":"…","songs":[{"no":3,…},…]}]}
  *
- * 差し込みの caption / image / hint / lines / song は見せるためだけのもの。書き出す JSON には入れない。
+ * 差し込みの caption / image / hint / lines / song / songs は見せるためだけのもの。書き出す JSON には入れない。
  */
 import { Schema, type Node as PMNode, type Mark } from "prosemirror-model";
 
@@ -33,6 +34,8 @@ export type EmbedBlock = {
   hint?: string;
   lines?: string[];
   song?: SongCard;
+  /** 何曲目から何曲目までのセトリの曲の行 (見せるためだけ。1 曲だけなら song)。 */
+  songs?: SongCard[];
 };
 export type Block =
   | { t: "h"; text: string; big?: boolean; align?: string }
@@ -112,6 +115,7 @@ export const schema = new Schema({
         hint: { default: "" },
         lines: { default: null },
         song: { default: null },
+        songs: { default: null },
       },
       toDOM: (n) => ["div", { class: "embed", "data-kind": n.attrs.kind, "data-id": n.attrs.id }],
     },
@@ -172,10 +176,13 @@ export function embedNode(b: EmbedBlock): PMNode {
     hint: b.hint ?? "",
     lines: Array.isArray(b.lines) ? b.lines : null,
     song: b.song ?? null,
+    songs: Array.isArray(b.songs) && b.songs.length ? b.songs : null,
   });
 }
 
-export const isSongEmbed = (n: PMNode | null | undefined): boolean => !!n && n.type === nodes.embed && !!n.attrs.song;
+/** 曲のカードで見せる差し込み (曲・セトリの 1 曲・何曲かのセトリの曲の行)。 */
+export const isSongEmbed = (n: PMNode | null | undefined): boolean =>
+  !!n && n.type === nodes.embed && (!!n.attrs.song || (Array.isArray(n.attrs.songs) && n.attrs.songs.length > 0));
 
 function blockNode(b: Block): PMNode | null {
   switch (b.t) {

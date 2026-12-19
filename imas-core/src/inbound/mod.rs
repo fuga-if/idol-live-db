@@ -87,6 +87,7 @@ pub mod writer_handle;
 pub mod community_ranking;
 pub mod event_hero;
 pub mod event_naming;
+pub mod show_page;
 pub mod fuzzy_search;
 pub mod gallery_manifest;
 pub mod idol_appearance;
