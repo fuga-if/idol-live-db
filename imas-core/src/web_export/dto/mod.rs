@@ -46,6 +46,7 @@ pub mod common;
 pub mod event;
 pub mod idol;
 pub mod index;
+pub mod poll_pick;
 pub mod producer_card;
 pub mod search;
 pub mod show;
@@ -78,12 +79,13 @@ pub use idol::{
 pub use index::{
     AboutLink, AboutPage, AboutSection, BrandListItem, BrandListPage, Countdown, EventListItem,
     EventListKind, EventListPage, GlossaryItem, GlossaryPage, GlossarySection, HomePage, IdolColumn, IdolListItem, IdolListKind, IdolListPage,
-    KanaSection, MonthSpan, NotFoundPage, PollEntryDto, PollListPage, PollSummaryDto, RankRow,
+    KanaSection, MonthSpan, NotFoundPage, RankRow,
     RankingPage, RouteEntry, RouteKind, RoutesFile, SiteEntry, SongListItem, SongListKind,
     SongListPage, TagListItem, TagListPage, TagPage, TagSongRow, UnitListItem, UnitListPage,
     VenueListItem, VenueListPage, WebArticle, WebArticleBlock, WebArticleBlockKind, WebArticleRun, WordPage, YearBar,
     YearGroup,
 };
+pub use poll_pick::{PollCreateBrand, PollCreateCategory, PollCreateForm, PollCreateTarget, PollPickBrand, PollPickBrands, PollPickIndex, PollPickPerformances, PollPickRow, PollWebTexts};
 pub use producer_card::CardCatalog;
 pub use search::{
     FoldCase, FoldParity, SearchManifest, SearchPage, SearchRow, SearchShard, SearchShardMeta,

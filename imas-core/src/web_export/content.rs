@@ -605,25 +605,6 @@ pub const RANKING_LEDE: &str = "記録されたセットリストと出演者か
 pub fn ranking_years_note(year: &str) -> String {
     format!("{year}年以降は発表済みの予定を含みます。")
 }
-pub const POLL_LIST_LEDE: &str = "アプリの利用者が出し合ったお題と、記録した時点の得票です。投票はアプリから。";
-/// お題の締切の日付に添える語。締切前か過ぎたかで言い分ける。
-pub fn poll_ends_label(is_open: bool) -> &'static str {
-    if is_open { "締切" } else { "終了" }
-}
-
-/// お題の節に置く「アプリで開く」の語。締切前は投票へ、過ぎたら結果へ誘う。
-pub fn poll_app_label(is_open: bool) -> &'static str {
-    if is_open { "アプリから投票する" } else { "アプリから見る" }
-}
-
-/// お題の一覧の「アプリで開く」の説明。投票はアプリでしかできない。
-pub const POLL_APP_OPEN_NOTE: &str = "お題への投票と、お題を立てるのはアプリからです。";
-
-/// 共有 URL で開いたお題がまだ一覧に無いときの知らせ。お題はいつでも立つが、
-/// この一覧は日に 1 度しか作り直さない。
-pub const POLL_MISSING_NOTE: &str =
-    "このお題は立ったばかりで、まだこのページに載っていません (ページは毎日更新)。アプリならすぐに投票できます。";
-
 /// CV の履歴の行の見出し。
 pub fn voice_actor_label(is_current: bool) -> &'static str {
     if is_current { "現任" } else { "歴代" }
@@ -695,9 +676,7 @@ mod tests {
     }
 
     #[test]
-    fn poll_end_and_voice_actor_rows_are_worded_by_state() {
-        assert_eq!(poll_ends_label(true), "締切");
-        assert_eq!(poll_ends_label(false), "終了");
+    fn voice_actor_rows_are_worded_by_state() {
         assert_eq!(voice_actor_label(true), "現任");
         assert_eq!(voice_actor_label(false), "歴代");
     }

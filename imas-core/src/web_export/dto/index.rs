@@ -4,7 +4,7 @@
 //! 出す。クライアント状態を持たせないというユーザー指示の直接の帰結で、切替 UI は
 //! [`super::common::NavLink`] のリンク集になる。
 
-use super::common::{AppLinks, AppOpen, DateBadge, EmptyText, FilterAxis, NavLink, Ref, SeoBlock, StatTile, TagBadge};
+use super::common::{AppLinks, DateBadge, EmptyText, FilterAxis, NavLink, Ref, SeoBlock, StatTile, TagBadge};
 use super::event::ShowSummary;
 use crate::domain::idol_list_filtering::IdolQuery;
 use crate::domain::list_facets::SortOption;
@@ -330,68 +330,6 @@ web_dto! {
         /// 1 人も居ないときの案内。
         pub empty: Option<EmptyText>,
         pub seo: SeoBlock,
-    }
-}
-
-web_dto! {
-    /// お題の一覧 (`/polls/`)。
-    ///
-    /// **読むだけ。** 投票はログインが要るのでアプリへ誘導する。
-    /// 中身は D1 の集計を焼き込んだもので、閲覧時に D1 は読まない。
-    pub struct PollListPage {
-        pub schema_version: u32,
-        pub path: String,
-        pub title: String,
-        /// 見出しの下の説明。
-        pub lede: String,
-        pub polls: Vec<PollSummaryDto>,
-        pub total: u32,
-        /// 「アプリで開く」導線 (投票はアプリでしかできない)。
-        pub app: AppOpen,
-        /// 共有 URL で開いたお題がこのページにまだ無い (立てた直後で、出面の作り直し前) ときの知らせ。
-        pub missing_poll_note: String,
-        /// その知らせに置く、アプリでお題を開く行き先の頭 (`imaslivedb://polls/`)。id は画面が足す。
-        pub missing_poll_app_url_prefix: String,
-        /// その行き先の語。
-        pub missing_poll_app_label: String,
-        pub seo: SeoBlock,
-    }
-}
-
-web_dto! {
-    /// お題 1 件と、その時点の得票。
-    pub struct PollSummaryDto {
-        pub id: String,
-        pub title: String,
-        pub description: Option<String>,
-        /// 何を選ぶお題か (「曲」「アイドル」)。語は Rust が決める。
-        pub target_label: String,
-        /// 締切 (`YYYY-MM-DD`)。無期限なら None。
-        pub ends_on: Option<String>,
-        /// 締切の日付に添える語 (締切前は「締切」、過ぎたら「終了」)。無期限なら `None`。
-        pub ends_label: Option<String>,
-        /// 画面に置く締切 (`10月6日(火)`、今年でなければ年付き)。ISO は `ends_on` (`<time>` 用) に残す。
-        pub ends_display: Option<String>,
-        /// 締切前 (無期限のお題も開いたまま)。
-        pub is_open: bool,
-        pub total_votes: u32,
-        /// 上位の得票。同数は entity id 順で安定させる。
-        pub entries: Vec<PollEntryDto>,
-        /// アプリでこのお題を開く URL (`imaslivedb://polls/{id}`)。
-        pub app_url: String,
-        /// その導線の語 (締切前は「アプリから投票する」、過ぎたら「アプリから見る」)。
-        pub app_label: String,
-    }
-}
-
-web_dto! {
-    /// お題の得票 1 行。
-    pub struct PollEntryDto {
-        #[serde(rename = "ref")]
-        pub reference: Ref,
-        pub votes: u32,
-        /// 1 始まりの順位 (同数でも別の順位を振る = 表示の通し番号)。
-        pub rank: u32,
     }
 }
 
@@ -830,8 +768,6 @@ web_dto! {
 
         /// `/brands/`
         BrandList,
-        /// `/polls/`
-        PollList,
         /// `/ranking/`
         Ranking,
         /// `/ranking/brand/[brandId]/` — `key` = ブランド id

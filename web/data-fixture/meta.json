@@ -134,6 +134,13 @@
       "count": null
     },
     {
+      "label": "お題",
+      "path": "/polls/",
+      "current": false,
+      "themeKey": null,
+      "count": null
+    },
+    {
       "label": "このサイトについて",
       "path": "/about/",
       "current": false,

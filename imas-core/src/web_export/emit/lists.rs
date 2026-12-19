@@ -4,7 +4,6 @@
 //! クライアント状態を持たないというユーザー指示の直接の帰結で、切替 UI は
 //! [`NavLink`] のリンク集になる。
 
-use crate::domain::poll_result_card::PollCardTarget;
 use super::context::{join_parts, page_title, simple_json_ld, tag_badge, Ctx, PARTS_SEPARATOR, TAGS_PATH};
 use crate::domain::date_display::until_display;
 use crate::domain::display_join::join_capped;
@@ -1241,99 +1240,6 @@ pub fn brand_list(ctx: &Ctx) -> BrandListPage {
     }
 }
 
-/// お題の一覧。**焼き込んだ集計をそのまま並べる**だけで、投票は受け付けない。
-///
-/// 出すのは `status = 'active'` のものだけ (取り下げられたお題は出さない)。
-/// 締切前かどうかも、`ends_at` と出面の「今日」から Rust が決める。
-pub fn poll_list(ctx: &Ctx) -> PollListPage {
-    let path = "/polls/";
-    // 何件まで見せるか。全部出すと 1 ページが得票の羅列になるので上位だけ。
-    const TOP_N: usize = 10;
-
-    let polls: Vec<PollSummaryDto> = ctx
-        .community
-        .polls
-        .iter()
-        .filter(|p| p.status == "active")
-        // ペア・披露は 1 つの候補が 2 つの実体を指し、出面の参照 (Ref) 1 つで表せないので出さない。
-        .filter(|p| {
-            !matches!(
-                crate::domain::poll_v2::poll_target_from_wire(&p.target_type),
-                Some(PollCardTarget::Pair | PollCardTarget::Performance)
-            )
-        })
-        .map(|poll| {
-            let target = crate::domain::poll_v2::poll_target_from_wire(&poll.target_type).unwrap_or(PollCardTarget::Song);
-            let all = ctx.community.poll_entries(&poll.id);
-            let entries: Vec<PollEntryDto> = all
-                .iter()
-                .filter_map(|e| {
-                    // 消えた実体を指す得票は落とす (id は D1 側の値)。
-                    let reference = match target {
-                        PollCardTarget::Idol => ctx.idol_ref(&e.entity_id),
-                        PollCardTarget::Unit => ctx.unit_ref(&e.entity_id),
-                        PollCardTarget::Event => ctx.event_ref(&e.entity_id),
-                        PollCardTarget::Show => ctx.show_ref(&e.entity_id),
-                        _ => ctx.song_ref(&e.entity_id),
-                    }?;
-                    Some((reference, e.vote_count))
-                })
-                .take(TOP_N)
-                .enumerate()
-                .map(|(i, (reference, votes))| PollEntryDto {
-                    reference,
-                    votes: votes.max(0) as u32,
-                    rank: i as u32 + 1,
-                })
-                .collect();
-            let is_open = poll
-                .ends_at
-                .as_deref()
-                .is_none_or(|e| &e[..10.min(e.len())] >= ctx.today.as_str());
-            PollSummaryDto {
-                id: poll.id.clone(),
-                title: poll.title.clone(),
-                description: poll.description.clone(),
-                target_label: crate::domain::poll_v2::poll_target_meta(target).label,
-                // 時刻は落として日付だけ見せる (分単位の締切に意味は無い)。
-                ends_on: poll.ends_at.as_ref().map(|e| e[..10.min(e.len())].to_string()),
-                // 締切前か。`ends_at` が無いお題は開いたまま。
-                ends_label: poll.ends_at.as_ref().map(|_| content::poll_ends_label(is_open).to_string()),
-                ends_display: poll
-                    .ends_at
-                    .as_ref()
-                    .map(|e| crate::domain::date_display::label_ja(&e[..10.min(e.len())], &ctx.today)),
-                is_open,
-                total_votes: all.iter().map(|e| e.vote_count.max(0) as u32).sum(),
-                entries,
-                app_url: crate::domain::share_text::poll_app_url(&poll.id),
-                app_label: content::poll_app_label(is_open).to_string(),
-            }
-        })
-        .collect();
-
-    PollListPage {
-        schema_version: SCHEMA_VERSION,
-        path: path.to_string(),
-        title: "みんなのお題".to_string(),
-        lede: content::POLL_LIST_LEDE.to_string(),
-        total: polls.len() as u32,
-        polls,
-        app: AppOpen { note: content::POLL_APP_OPEN_NOTE.to_string(), ..content::app_open_plain() },
-        missing_poll_note: content::POLL_MISSING_NOTE.to_string(),
-        missing_poll_app_url_prefix: crate::domain::share_text::poll_app_url(""),
-        missing_poll_app_label: content::poll_app_label(true).to_string(),
-        seo: ctx.seo(
-            "みんなのお題",
-            "アプリの利用者が出し合ったお題と、その時点の得票。投票はアプリから。",
-            path,
-            None,
-            collection_json_ld("みんなのお題", path),
-            vec![Ctx::crumb("ホーム", "/"), Ctx::crumb("みんなのお題", path)],
-        ),
-    }
-}
-
 pub fn counts(ctx: &Ctx) -> Counts {
     Counts {
         events: ctx.snap.events.len() as u32,
@@ -1458,17 +1364,15 @@ fn site_stat_tiles(counts: Counts, with_links: bool, with_setlist_items: bool) -
 ///
 /// お題はヘッダの 1 段に入れない (項目が 9 つになると 1440px でも詰まる)。
 /// 焼き込んだ集計が無ければページごと出ないので、リンクの有無もここで決める。
-pub fn utility_nav(with_polls: bool) -> Vec<NavLink> {
-    let mut nav = vec![
+/// お題 (`/polls/`) は Worker がその場で組むので、出面のデータに関わらず常に置く。
+pub fn utility_nav() -> Vec<NavLink> {
+    vec![
         NavLink::new("検索", "/search/"),
         NavLink::new("ランキング", super::ranking::PATH),
         NavLink::new("年表", super::timeline::PATH),
-    ];
-    if with_polls {
-        nav.push(NavLink::new("お題", "/polls/"));
-    }
-    nav.push(NavLink::new("このサイトについて", "/about/"));
-    nav
+        NavLink::new("お題", "/polls/"),
+        NavLink::new("このサイトについて", "/about/"),
+    ]
 }
 
 /// トップページ。

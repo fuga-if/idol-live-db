@@ -7,7 +7,23 @@
 //   3. HTMLRewriter で <head> の値と main の中身を差し込む
 // 組んだ HTML はエッジに 60 秒置く (D1 を読むのは 1 URL につき 1 分に 1 回まで)。
 
-import { SESSION, SIGNED_IN, handleAuth, readCookie, safeNext, signedInCookie, type AuthEnv } from "./auth";
+import { SESSION, SIGNED_IN, handleApi, handleAuth, readCookie, safeNext, signedInCookie, type AuthEnv } from "./auth";
+import {
+  MAX_COMMENTS,
+  MAX_ENTRIES,
+  cardKeys,
+  createPage,
+  fetchCards,
+  listPage as pollListPage,
+  matchPoll,
+  matchSegments,
+  pollPage,
+  type PollComments,
+  type PollDetail,
+  type PollRoute,
+  type PollRow,
+  type PollTexts,
+} from "./polls";
 import { listPage, listQuery, loginPage, notePage, welcomePage, writerPage, type NoteList, type Page, type RenderedNote, type Writer } from "./render";
 
 type Env = { ASSETS: Fetcher; API: Fetcher } & AuthEnv;
@@ -15,6 +31,10 @@ type Env = { ASSETS: Fetcher; API: Fetcher } & AuthEnv;
 const SITE_ORIGIN = "https://idollivedb.fugaapp.site";
 const API = "https://api.internal";
 const SHELL = "/notes-shell/";
+/** 枠のページと、中身を差し込む場所。ノートは静かな地 (body[data-page="notes"]) にする。 */
+type Frame = { path: string; root: string; page?: string };
+const NOTES_FRAME: Frame = { path: SHELL, root: "[data-note-root]", page: "notes" };
+const POLLS_FRAME: Frame = { path: "/polls-shell/", root: "[data-poll-root]" };
 /** 書く画面の枠 (Astro が焼く。サイトのヘッダ・フッタは無い) と、その中の編集面 (アプリと同じ 1 枚)。 */
 const WRITE_SHELL = "/notes-write-shell/";
 const EDITOR = "/notes-editor.html";
@@ -30,6 +50,9 @@ const FALLBACK_CSP =
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
+    const api = handleApi(request, url, env);
+    if (api) return api;
+    if (url.pathname === "/polls" || url.pathname.startsWith("/polls/")) return withSignedInMark(request, await servePolls(request, url, env, ctx));
     if (!url.pathname.startsWith("/notes")) return env.ASSETS.fetch(request);
     const res = await serve(request, url, env, ctx);
     return withSignedInMark(request, res);
@@ -220,8 +243,8 @@ async function api<T>(env: Env, path: string): Promise<T | number> {
 }
 
 /** 枠のページに head と main を差し込む。 */
-async function shell(env: Env, page: Page, status: number, ogType: "article" | "website", cacheable = true): Promise<Response> {
-  const base = await env.ASSETS.fetch(new Request(`${SITE_ORIGIN}${SHELL}`));
+async function shell(env: Env, page: Page, status: number, ogType: "article" | "website", cacheable = true, frame: Frame = NOTES_FRAME): Promise<Response> {
+  const base = await env.ASSETS.fetch(new Request(`${SITE_ORIGIN}${frame.path}`));
   const { head } = page;
   const canonical = `${SITE_ORIGIN}${head.canonical}`;
   const set = (attr: string, value: string) => ({ element: (e: HTMLRewriterElement) => void e.setAttribute(attr, value) });
@@ -236,9 +259,9 @@ async function shell(env: Env, page: Page, status: number, ogType: "article" | "
     .on('meta[property="og:url"]', set("content", canonical))
     .on('meta[name="twitter:title"]', set("content", head.title))
     .on('meta[name="twitter:description"]', set("content", head.description))
-    .on("[data-note-root]", { element: (e) => void e.setInnerContent(page.main, { html: true }) });
+    .on(frame.root, { element: (e) => void e.setInnerContent(page.main, { html: true }) });
   // ノートのページだけは、サイトの紙とチケットの質感から離れた静かな地 (notes.css の body[data-page="notes"])。
-  rw = rw.on("body", set("data-page", "notes"));
+  if (frame.page) rw = rw.on("body", set("data-page", frame.page));
   if (page.theme) rw = rw.on("body", set("data-theme", page.theme));
   if (head.jsonLd) {
     const json = JSON.stringify(head.jsonLd).replace(/</g, "\\u003c");
@@ -308,5 +331,133 @@ function unavailable(env: Env): Promise<Response> {
     },
     503,
     "website"
+  );
+}
+
+// ---------------------------------------------------------------------------
+// お題 (/polls/*)。組み方は polls.ts の頭 (docs/WEB-POLLS.md)。
+// ---------------------------------------------------------------------------
+
+async function servePolls(request: Request, url: URL, env: Env, ctx: ExecutionContext): Promise<Response> {
+  if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method Not Allowed", { status: 405, headers: { Allow: "GET, HEAD" } });
+  if (url.pathname === "/polls/cards.json") return pollCardsJson(url, env);
+  const seg = matchSegments(url.pathname);
+  if (seg) return pollSegmentsJson(seg, url, env, ctx);
+  const route = matchPoll(url.pathname, url.searchParams);
+  if (route === "slash") return Response.redirect(`${url.origin}${url.pathname}/${url.search}`, 308);
+  if (!route) return notFound(env, 404);
+  const cache = (caches as unknown as CacheStorage).default;
+  // 一覧は ?status=past だけを鍵に入れる (ほかのクエリで鍵を増やさない)。
+  const keyUrl = route.kind === "list" ? `${url.origin}/polls/${route.past ? "?status=past" : ""}` : `${url.origin}${url.pathname}`;
+  const key = new Request(keyUrl, { method: "GET" });
+  const hit = await cache.match(key);
+  if (hit) return hit;
+  const res = await buildPoll(route, env);
+  if (res.status === 200) ctx.waitUntil(cache.put(key, res.clone()));
+  return res;
+}
+
+async function buildPoll(route: PollRoute, env: Env): Promise<Response> {
+  const read = (path: string) => env.API.fetch(`${API}${path}`);
+  try {
+    if (route.kind === "create") return shell(env, createPage(), 200, "website", true, POLLS_FRAME);
+    if (route.kind === "list") {
+      const r = await api<PollRow[]>(env, `/polls?kinds=v2&limit=100${route.past ? "&status=past" : ""}`);
+      if (typeof r === "number") return pollsUnavailable(env);
+      const keys = r.flatMap((p) => (p.top_entity_id ? cardKeys(p.target_type, p.top_entity_id) : []));
+      const cards = await fetchCards(read, keys);
+      return shell(env, pollListPage(r, cards, route.past, Date.now()), 200, "website", true, POLLS_FRAME);
+    }
+    const id = encodeURIComponent(route.id);
+    const [r, comments, texts] = await Promise.all([
+      api<PollDetail>(env, `/polls/${id}?kinds=v2`),
+      // コメントと言葉は読めなくてもページは出す (節ごと省く)。
+      api<PollComments>(env, `/polls/${id}/comments?sort=popular&limit=${MAX_COMMENTS}`).catch(() => 0),
+      pollTexts(env),
+    ]);
+    if (typeof r === "number") return r === 404 ? notFound(env, 404) : pollsUnavailable(env);
+    const c = typeof comments === "number" ? null : comments;
+    const keys = [...r.entries.slice(0, MAX_ENTRIES).map((e) => e.entity_id), ...(c?.comments ?? []).flatMap((m) => (m.entityId ? [m.entityId] : []))];
+    const cards = await fetchCards(read, keys.flatMap((e) => cardKeys(r.poll.target_type, e)));
+    return shell(env, pollPage(r, cards, Date.now(), c, texts), 200, "website", true, POLLS_FRAME);
+  } catch {
+    return pollsUnavailable(env);
+  }
+}
+
+/** お題のページの決まった言葉 (imas-core が出す静的アセット)。読めなければ null (コメントの節を省く)。 */
+async function pollTexts(env: Env): Promise<PollTexts | null> {
+  try {
+    const res = await env.ASSETS.fetch(new Request(`${SITE_ORIGIN}/poll-pick/texts.json`));
+    return res.ok ? ((await res.json()) as PollTexts) : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * 締切後の属性別の集計 (/polls/<id>/segments.json)。API の /polls/<id>/segments をそのまま回し、
+ * 1 時間エッジに置く (締切後は動かない)。締切前 (409)・無い (404) はそのまま返す。
+ */
+async function pollSegmentsJson(id: string, url: URL, env: Env, ctx: ExecutionContext): Promise<Response> {
+  const cache = (caches as unknown as CacheStorage).default;
+  const key = new Request(`${url.origin}${url.pathname}`, { method: "GET" });
+  const hit = await cache.match(key);
+  if (hit) return hit;
+  let upstream: Response;
+  try {
+    upstream = await env.API.fetch(`${API}/polls/${encodeURIComponent(id)}/segments`);
+  } catch {
+    return new Response('{"error":"unavailable"}', { status: 503, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
+  }
+  const ok = upstream.status === 200;
+  const res = new Response(upstream.body, {
+    status: upstream.status,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "X-Content-Type-Options": "nosniff",
+      "Cache-Control": ok ? "public, max-age=3600" : "no-store",
+    },
+  });
+  if (ok) ctx.waitUntil(cache.put(key, res.clone()));
+  return res;
+}
+
+/**
+ * 島が後から足す候補 (伏せたお題で自分が入れた候補・ピッカーで選んだ候補) の名前。
+ * /polls/cards.json?keys=song:<id>,… を API の /cards へ回し、5 分エッジに置く。
+ */
+async function pollCardsJson(url: URL, env: Env): Promise<Response> {
+  const headers = { "Content-Type": "application/json; charset=utf-8", "X-Content-Type-Options": "nosniff" };
+  const keys = (url.searchParams.get("keys") ?? "").split(",").filter(Boolean);
+  if (keys.length === 0 || keys.length > 100 || keys.some((k) => !/^(song|idol|unit|event|show):[^/]{1,200}$/.test(k))) {
+    return new Response('{"cards":{}}', { status: 400, headers: { ...headers, "Cache-Control": "no-store" } });
+  }
+  const cache = (caches as unknown as CacheStorage).default;
+  const key = new Request(`${url.origin}/polls/cards.json?${new URLSearchParams({ keys: [...keys].sort().join(",") })}`, { method: "GET" });
+  const hit = await cache.match(key);
+  if (hit) return hit;
+  let cards: Record<string, unknown>;
+  try {
+    cards = await fetchCards((path) => env.API.fetch(`${API}${path}`), keys);
+  } catch {
+    return new Response('{"cards":{}}', { status: 503, headers: { ...headers, "Cache-Control": "no-store" } });
+  }
+  const res = new Response(JSON.stringify({ cards }), { status: 200, headers: { ...headers, "Cache-Control": "public, max-age=300" } });
+  await cache.put(key, res.clone());
+  return res;
+}
+
+function pollsUnavailable(env: Env): Promise<Response> {
+  return shell(
+    env,
+    {
+      head: { title: "みんなのお題 | アイドルライブDB", description: "", canonical: "/polls/", robots: "noindex,follow" },
+      main: `<div class="list-body"><p>お題を読み込めませんでした。</p><p class="u-muted">少し時間をおいて開き直してください。</p></div>`,
+    },
+    503,
+    "website",
+    false,
+    POLLS_FRAME
   );
 }

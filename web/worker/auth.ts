@@ -4,7 +4,8 @@
 //   GET  /notes/auth/{apple|google}/start?next=   それぞれのログイン画面へ (state と nonce を短い Cookie に置く)
 //   POST /notes/auth/{apple|google}               ログイン画面からの戻り (response_mode=form_post の id_token)
 //   POST /notes/auth/logout                       ログアウト
-//   *    /notes/api/<API の道>                     決めた口だけ、Cookie のセッションを Bearer にして API へ中継
+//   *    /api/<API の道>                           決めた口だけ、Cookie のセッションを Bearer にして API へ中継
+//   *    /notes/api/<API の道>                     同じ中継の古い入口 (ノートの画面が使う。/api と同じ口)
 //
 // 外の SDK (script) は読み込まない。どちらも OAuth のリダイレクトと form_post だけで、CSP はそのまま。
 // セッションの JWT は HttpOnly の Cookie (__Host-s) にだけ置き、ページの JS からは読めない。
@@ -49,6 +50,13 @@ const API_ALLOWED: { method: RegExp; path: RegExp }[] = [
   { method: /^POST$/, path: /^\/notes\/[a-z0-9]{1,20}\/report$/ },
   { method: /^(PUT|DELETE)$/, path: /^\/writers\/[a-z0-9]{1,20}\/follow$/ },
   { method: /^GET$/, path: /^\/songs\/[^/]{1,200}\/lyrics$/ },
+  // お題 (docs/WEB-POLLS.md)。作る、自分の票を重ねる 1 件読み、投票と取り消し、投票に添える属性。
+  // お題を作る (POST /polls) と、今日あと何件作れるか (GET /polls/quota は上の 1 件読みの形で通る)。
+  { method: /^POST$/, path: /^\/polls$/ },
+  { method: /^GET$/, path: /^\/polls\/[A-Za-z0-9_-]{1,64}$/ },
+  { method: /^POST$/, path: /^\/polls\/[A-Za-z0-9_-]{1,64}\/votes$/ },
+  { method: /^DELETE$/, path: /^\/polls\/[A-Za-z0-9_-]{1,64}\/votes\/[^/]{1,300}$/ },
+  { method: /^(GET|PUT)$/, path: /^\/users\/me\/voter-attributes$/ },
 ];
 /** 中継する本体の上限 (画像 5 MB + 余白)。 */
 const MAX_BODY = 6 * 1024 * 1024;
@@ -57,9 +65,9 @@ export function apiAllowed(method: string, path: string): boolean {
   return API_ALLOWED.some((a) => a.method.test(method) && a.path.test(path));
 }
 
-/** ログインのあとに戻す先。ノートの中の道だけ (外へは飛ばさない)。 */
+/** ログインのあとに戻す先。ノートとお題の中の道だけ (外へは飛ばさない)。 */
 export function safeNext(raw: string | null | undefined): string {
-  if (!raw || !raw.startsWith("/notes/") || raw.startsWith("//") || /[\\\s]/.test(raw) || raw.startsWith("/notes/auth/")) return "/notes/";
+  if (!raw || !(raw.startsWith("/notes/") || raw.startsWith("/polls/")) || raw.startsWith("//") || /[\\\s]/.test(raw) || raw.startsWith("/notes/auth/")) return "/notes/";
   return raw;
 }
 
@@ -103,7 +111,7 @@ const noStore = { "Cache-Control": "no-store" };
 /** /notes/auth/* と /notes/api/* を受け持つ。ほかの道なら null。 */
 export async function handleAuth(request: Request, url: URL, env: AuthEnv): Promise<Response | null> {
   const p = url.pathname;
-  if (p.startsWith("/notes/api/")) return proxy(request, url, env);
+  if (p.startsWith("/notes/api/")) return proxy(request, url, env, "/notes/api");
 
   const start = p.match(/^\/notes\/auth\/(apple|google)\/start$/);
   if (start && request.method === "GET") return startLogin(start[1] as "apple" | "google", url, env);
@@ -182,10 +190,15 @@ function sameOrigin(request: Request, url: URL): boolean {
   return request.headers.get("Sec-Fetch-Site") === "same-origin";
 }
 
-async function proxy(request: Request, url: URL, env: AuthEnv): Promise<Response> {
+/** /api/* (書き込みの中継の入口)。ほかの道なら null。 */
+export function handleApi(request: Request, url: URL, env: AuthEnv): Promise<Response> | null {
+  return url.pathname.startsWith("/api/") ? proxy(request, url, env, "/api") : null;
+}
+
+async function proxy(request: Request, url: URL, env: AuthEnv, prefix: "/api" | "/notes/api"): Promise<Response> {
   const json = (status: number, error: string) =>
     new Response(JSON.stringify({ error }), { status, headers: { "Content-Type": "application/json; charset=utf-8", ...noStore } });
-  const path = url.pathname.slice("/notes/api".length);
+  const path = url.pathname.slice(prefix.length);
   const method = request.method;
   if (!apiAllowed(method, path)) return json(404, "Not found");
   // 書き込みも読み取りも、自分のページの JS からだけ (ほかのサイトに Cookie を使わせない)。

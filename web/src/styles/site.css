@@ -578,68 +578,298 @@ a.tl-list__row::before {
 .poll__entries > li + li {
   border-block-start: 1px solid var(--ds-sep);
 }
-/* 節の下の「アプリから投票する」。行の続きとして区切り線の下に置く。 */
+/* 節の下の「投票する」「結果を見る」(そのお題のページへ)。行の続きとして区切り線の下に置く。 */
 .poll__app {
   justify-content: flex-start;
   padding: var(--sp3) var(--sp5);
   border-block-start: 1px solid var(--ds-sep);
 }
-/* 共有 URL で開いた人向けの、画面の下に留まる「アプリから投票する」(poll-missing.ts が出し入れする)。
-   タブバー (狭い画面) の上に浮かべる。平らな面と線だけ (光らせない)。 */
-.poll-jump {
-  position: fixed;
-  z-index: 25;
-  inset-inline: var(--sp4);
-  inset-block-end: calc(var(--sp4) + env(safe-area-inset-bottom));
-  max-inline-size: 36rem;
-  margin-inline: auto;
-  display: flex;
-  align-items: center;
-  gap: var(--sp4);
-  padding: var(--sp3) var(--sp4);
-  border: 1px solid var(--ds-line);
-  border-radius: var(--r-card);
-  background: var(--ds-surface);
-}
-@media (max-width: 62rem) {
-  .poll-jump {
-    inset-block-end: calc(64px + var(--sp3) + env(safe-area-inset-bottom));
-  }
-}
-.poll-jump[hidden] {
-  display: none;
-}
-/* 浮かべた帯の下に一覧の末尾 (アプリで開く) が隠れないように。 */
-.has-poll-jump .open-in-app {
-  margin-block-end: 88px;
-}
-.poll-jump__open {
-  flex: 1;
-  min-block-size: 44px;
-  background: var(--ds-pick);
-  color: #fff;
-  font-weight: 700;
-}
-.poll-jump__store {
-  font-size: var(--fs-caption);
-  font-weight: 700;
-  color: var(--ds-ink2);
-  white-space: nowrap;
-}
-/* 共有 URL で開いたお題がまだ載っていないときの知らせ (poll-missing.ts が出し入れする)。 */
-.poll-missing {
+.poll-list {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: var(--sp2);
-  padding: var(--sp4) var(--sp5);
-  border-radius: var(--r-card);
+  gap: var(--sp4);
+}
+/* 開催中 / 終了 の切り替え (リンク 2 本。今いる方は文字だけ)。 */
+.poll-tabs {
+  display: flex;
+  gap: var(--sp4);
+  font-size: var(--fs-subhead);
+  font-weight: 700;
+}
+.poll-tabs a {
+  color: var(--ds-ink2);
+}
+.poll-tabs [aria-current] {
+  color: var(--ds-ink);
+  border-block-end: 2px solid var(--ds-pick);
+}
+/* 伏せている・まだ票が無い・失敗の知らせ。行と同じ左右の余白で区切り線の下に。 */
+.poll__note,
+.poll__error {
+  margin: 0;
+  padding: var(--sp3) var(--sp5);
+  border-block-start: 1px solid var(--ds-sep);
+  font-size: var(--fs-footnote);
+  color: var(--ds-ink2);
+}
+.poll__error {
+  color: var(--ds-pick);
+  font-weight: 700;
+}
+.poll__me {
+  font-size: var(--fs-footnote);
+  font-weight: 700;
+}
+.poll__login {
+  align-self: flex-start;
+}
+/* 1 件のページの候補の行: 行そのもの (リンク) と、右端の投票の押し手。 */
+.poll-entry {
+  display: flex;
+  align-items: center;
+}
+.poll-entry > .ranking-row {
+  flex: 1;
+  min-inline-size: 0;
+}
+.poll-entry__vote {
+  flex: none;
+  min-block-size: 36px;
+  margin-inline-end: var(--sp4);
+  padding: 0 var(--sp4);
+  border: 1px solid var(--ds-pick);
+  border-radius: 999px;
   background: var(--ds-surface);
-  box-shadow: var(--ds-surface-edge);
+  color: var(--ds-pick);
+  font: inherit;
+  font-size: var(--fs-footnote);
+  font-weight: 700;
+  cursor: pointer;
+}
+.poll-entry__vote[aria-pressed="true"] {
+  background: var(--ds-pick);
+  color: var(--on-accent);
+}
+.poll-entry__vote:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.poll-entry__vote[hidden] {
+  display: none;
+}
+.poll-entry--mine .ranking-row__title {
+  font-weight: 700;
+}
+/* 候補ピッカー (まだ票の無い候補を探して投票する)。候補の行の下、区切り線の下に置く。 */
+.poll__pick {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp3);
+  padding: var(--sp4) var(--sp5);
+  border-block-start: 1px solid var(--ds-sep);
+}
+.poll__pick[hidden],
+.poll-pick__body[hidden],
+.poll-pick__step[hidden] {
+  display: none;
+}
+.poll-pick__open {
+  align-self: flex-start;
+}
+.poll-pick__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp3);
+}
+.poll-pick__label {
+  font-size: var(--fs-footnote);
+  font-weight: 700;
+  color: var(--ds-ink2);
+}
+.poll-pick__input {
+  inline-size: 100%;
+  max-inline-size: 40rem;
+  min-block-size: 44px;
+  padding: 0 var(--sp5);
+  border: 1px solid var(--ds-line);
+  border-radius: var(--r-pill);
+  background: var(--ds-surface);
+  color: var(--ds-ink);
+  font: inherit;
+  font-size: var(--fs-callout);
+}
+.poll-pick__step {
+  margin: 0;
+  font-size: var(--fs-footnote);
+}
+.poll-pick__reset {
+  margin-inline-start: var(--sp3);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ds-pick);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.poll-pick__results {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.poll-pick__row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp3);
+  padding-block: var(--sp3);
+  border-block-end: 1px solid var(--ds-sep);
+}
+.poll-pick__text {
+  flex: 1;
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+}
+.poll-pick__name {
+  overflow-wrap: anywhere;
+}
+.poll-pick__sub,
+.poll-pick__status {
+  font-size: var(--fs-footnote);
+  color: var(--ds-ink2);
+}
+.poll-pick__status {
+  margin: 0;
+}
+.poll-pick__status:empty {
+  display: none;
+}
+.poll-pick__row .poll-entry__vote {
+  margin-inline-end: 0;
+}
+/* 締切後の属性別の結果。押すと開く。 */
+.poll__segments {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp3);
+  padding: var(--sp4) var(--sp5);
+  border-block-start: 1px solid var(--ds-sep);
+}
+.poll-seg__open {
+  align-self: flex-start;
+}
+.poll-seg__body[hidden] {
+  display: none;
+}
+.poll-seg__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp3);
+}
+.poll-seg__tab {
+  min-block-size: 36px;
+  padding: 0 var(--sp4);
+  border: 1px solid var(--ds-line);
+  border-radius: var(--r-pill);
+  background: var(--ds-surface);
+  color: var(--ds-ink);
+  font: inherit;
+  font-size: var(--fs-footnote);
+  font-weight: 700;
+  cursor: pointer;
+}
+.poll-seg__tab[aria-pressed="true"] {
+  border-color: var(--ds-pick);
+  background: var(--ds-pick);
+  color: var(--on-accent);
+}
+.poll-seg__section {
+  margin-block-start: var(--sp4);
+}
+.poll-seg__title {
+  margin: 0 0 var(--sp2);
   font-size: var(--fs-subhead);
 }
-.poll-missing[hidden] {
-  display: none;
+.poll-seg__voters,
+.poll-seg__note,
+.poll-seg__overall {
+  font-size: var(--fs-footnote);
+  font-weight: 400;
+  color: var(--ds-ink2);
+}
+.poll-seg__note {
+  margin: 0;
+}
+.poll-seg__rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.poll-seg__row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp3);
+  padding-block: var(--sp2);
+  border-block-end: 1px solid var(--ds-sep);
+}
+.poll-seg__rank {
+  flex: none;
+  min-inline-size: 2ch;
+  font-weight: 700;
+}
+.poll-seg__name {
+  flex: 1;
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-wrap: anywhere;
+}
+.poll-seg__votes {
+  flex: none;
+}
+/* コメント (読むだけ)。 */
+.poll-comments {
+  margin-block-start: var(--sp6);
+}
+.poll-comments__title {
+  margin: 0 0 var(--sp3);
+  padding-inline: var(--sp5);
+  font-size: var(--fs-title3);
+}
+.poll-comments__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.poll-comment {
+  padding: var(--sp4) var(--sp5);
+  border-block-start: 1px solid var(--ds-sep);
+}
+.poll-comment__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp3);
+  margin: 0;
+  font-size: var(--fs-footnote);
+  color: var(--ds-ink2);
+}
+.poll-comment__meta b {
+  color: var(--ds-ink);
+}
+.poll-comment__body {
+  margin: var(--sp2) 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.poll-comment__body--hidden {
+  color: var(--ds-ink2);
+  font-size: var(--fs-footnote);
+}
+.poll-comment__likes {
+  margin: var(--sp2) 0 0;
+  font-size: var(--fs-footnote);
+  color: var(--ds-ink2);
 }
 
 /* --- P名刺 (/p/) の名刺の外 -----------------------------------------------------
@@ -695,4 +925,137 @@ a.tl-list__row::before {
 .meishi-details__digit-label,
 .meishi-details__next .meishi-card__next-label {
   color: var(--ds-board-dim);
+}
+/* お題を作るページ (/polls/new/)。欄は縦に並べ、選択肢は折り返す札。 */
+.poll-list__create {
+  align-self: flex-start;
+}
+.poll-create {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp5);
+}
+.poll-create [hidden] {
+  display: none;
+}
+.poll-create__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp6);
+  max-inline-size: 48rem;
+}
+.poll-create__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp3);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+.poll-create__field > legend,
+.poll-create__field > label {
+  padding: 0;
+  margin-block-end: var(--sp2);
+  font-size: var(--fs-footnote);
+  font-weight: 700;
+  color: var(--ds-ink2);
+}
+.poll-create__choices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp2);
+}
+.poll-create__choices--grid {
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+.poll-create__choice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp3);
+  padding: var(--sp3) var(--sp4);
+  border: 1px solid var(--ds-line);
+  border-radius: var(--r-pill);
+  background: var(--ds-surface);
+  cursor: pointer;
+}
+.poll-create__choices:not(.poll-create__choices--grid) > .poll-create__choice {
+  border-radius: var(--r-ctl-md);
+}
+.poll-create__choice:has(input:checked) {
+  border-color: var(--ds-pick);
+  background: var(--ds-fill);
+}
+.poll-create__choice input {
+  margin: 0;
+  margin-block-start: 0.2em;
+  accent-color: var(--ds-pick);
+}
+.poll-create__choice-text {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+.poll-create__hint,
+.poll-create__count,
+.poll-create__note {
+  margin: 0;
+  font-size: var(--fs-footnote);
+  color: var(--ds-ink2);
+}
+.poll-create__count {
+  align-self: flex-end;
+  font-variant-numeric: tabular-nums;
+}
+.poll-create__note--warn {
+  color: var(--ds-warning);
+  font-weight: 700;
+}
+.poll-create__input {
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding: var(--sp3) var(--sp4);
+  border: 1px solid var(--ds-line);
+  border-radius: var(--r-ctl-md);
+  background: var(--ds-surface);
+  color: var(--ds-ink);
+  font: inherit;
+  font-size: var(--fs-callout);
+}
+.poll-create__textarea {
+  resize: vertical;
+}
+.poll-create__manual {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.poll-create__manual-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp3);
+  padding-block: var(--sp3);
+  border-block-end: 1px solid var(--ds-sep);
+  overflow-wrap: anywhere;
+}
+.poll-create__subject-now {
+  margin: 0;
+}
+.poll-create__picker > .poll__pick,
+.poll-create__picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp3);
+}
+.poll-create__submit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp4);
+}
+.poll-create__submit .btn:disabled {
+  opacity: 0.4;
+  cursor: default;
 }

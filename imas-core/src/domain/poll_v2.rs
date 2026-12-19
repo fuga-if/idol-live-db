@@ -41,6 +41,12 @@ pub const POLL_TARGETS_IN_ORDER: [PollCardTarget; 7] = [
     PollCardTarget::Performance,
 ];
 
+/// 作る画面の募集期間の選択肢 (日) と既定。サーバは 1〜30 日に丸め、送らなければ 14 日。
+pub const POLL_DAY_OPTIONS: [u32; 3] = [7, 14, 30];
+pub const POLL_DEFAULT_DAYS: u32 = 14;
+/// 指定候補の上限 (サーバの scope_entity_ids の maxLen)。
+pub const POLL_MANUAL_MAX: u32 = 500;
+
 pub fn poll_target_meta(target: PollCardTarget) -> PollTargetMeta {
     let (label, count_unit, imprint, wire) = match target {
         PollCardTarget::Song => ("曲", "曲", "SONG", "song"),

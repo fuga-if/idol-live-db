@@ -65,11 +65,22 @@
     },
     {
       "id": "PAGE-004",
-      "title": "投票結果ページ (/polls/…) が開ける",
+      "title": "お題のページ (/polls/・/polls/<id>/・/polls/new/) が開け、ログインすると投票でき、お題を作れる",
       "status": "pending",
-      "pendingReason": "フィクスチャ (web-export --emit-fixture) に投票結果のページが無い。代表値を足したら implemented にする",
+      "pendingReason": "お題は Worker (web/worker/polls.ts) が API の WebReader から組むので、静的ビルドの E2E では開けない。wrangler dev + API の手元 D1 で通す形を決めたら implemented にする (docs/WEB-POLLS.md)",
       "covers": [
-        "route:/polls/[...slug]/"
+        "route:/polls-shell/",
+        "island:src/pages/polls-shell/index.astro",
+        "op:src/lib/poll-vote.ts#wire/this.root:click",
+        "op:src/lib/poll-pick.ts#wire/open:click",
+        "op:src/lib/poll-pick.ts#wire/this.el:click",
+        "op:src/lib/poll-pick.ts#wire/this.q:input",
+        "op:src/lib/poll-segments.ts#startSegments/open:click",
+        "op:src/lib/poll-segments.ts#render/body:click",
+        "op:src/lib/poll-create.ts#wire/el:input",
+        "op:src/lib/poll-create.ts#wire/form:change",
+        "op:src/lib/poll-create.ts#wire/form:submit",
+        "op:src/lib/poll-create.ts#wire/this.body:click"
       ]
     }
   ]

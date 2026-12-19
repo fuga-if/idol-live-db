@@ -81,6 +81,14 @@ const FETCH_ALLOWED: Record<string, string> = {
   "src/lib/note-write.ts": "/notes/api/… · /search/",
   // ヘッダ右上の自分。ログインの目印があるときだけ、同じオリジンの Worker の中継 (/notes/api/auth/me) を読む。
   "src/lib/site-me.ts": "/notes/api/auth/me",
+  // お題のページ。ログインの目印があるときだけ、同じオリジンの Worker の中継 (/api/polls/…) と札 (/polls/cards.json)。
+  "src/lib/poll-vote.ts": "/api/polls/… · /api/users/me/voter-attributes · /polls/cards.json",
+  // お題の候補ピッカー。開いたときだけ、同じサイトの静的ファイル (/poll-pick/*.json) を読む。
+  "src/lib/poll-pick.ts": "/poll-pick/*.json",
+  // 締切後の属性別の結果。押したときだけ、Worker の中継 (/polls/<id>/segments.json) と静的ファイル。
+  "src/lib/poll-segments.ts": "/polls/<id>/segments.json · /poll-pick/brands.json · /polls/cards.json",
+  // お題を作るページ。ログインしている人だけ、選択肢 (静的) と今日の作成枠を読み、作ったお題を送る (Worker の中継)。
+  "src/lib/poll-create.ts": "/poll-pick/create.json · /api/polls/quota · /api/polls",
 };
 
 describe("実行時の通信は同一オリジンだけ", () => {

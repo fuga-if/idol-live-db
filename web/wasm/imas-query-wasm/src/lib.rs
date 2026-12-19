@@ -22,6 +22,7 @@ use imas_core::domain::producer_card::{
 use imas_core::domain::{idol_queries, list_facets};
 use imas_core::domain::lyric_display::{lyric_line_display, LyricDisplayCall};
 use imas_core::domain::lyric_sync::LyricPartBreak;
+use imas_core::domain::poll_v2::{voter_attributes_from_account, voter_attrs_payload};
 use wasm_bindgen::prelude::*;
 
 pub mod notes;
@@ -223,6 +224,143 @@ pub fn lyric_lines_display_json(lines_json: &str, cast_json: &str) -> Result<Str
     to_json(&out)
 }
 
+/// 投票の本文に添える投票者の属性 (`attrs`) の JSON。アプリと同じくコアの `voter_attrs_payload` が決める。
+/// `account_body` は `GET /users/me/voter-attributes` の応答本文、`current_year` は P 歴の区分を数える年。
+/// Web からは担当 (端末にだけある) が見えないので、担当ブランドは添えない (docs/WEB-POLLS.md)。
+/// 保存していない・何も答えていないなら `None` (= 添えない)。
+#[wasm_bindgen]
+pub fn voter_attrs_payload_json(account_body: &str, current_year: u32) -> Option<String> {
+    let attrs = voter_attributes_from_account(account_body)?;
+    voter_attrs_payload(&attrs, &[], current_year)
+}
+
+/// ペアのお題の候補 id (2 人の id を小さい順に `|` でつなぐ)。同じ人や形の悪い id は `None`。
+/// Web の候補ピッカーが 2 人を選んだときに使う (アプリの `pollPairKey` と同じ関数)。
+#[wasm_bindgen]
+pub fn poll_pair_key(a: &str, b: &str) -> Option<String> {
+    imas_core::domain::poll_v2::poll_pair_key(a, b)
+}
+
+/// 締切後の属性別の結果 (男女・年代・P歴・担当のタブ)。アプリと同じくコアの `poll_segment_view` が組む。
+///
+/// - `segments_json`: API の `GET /polls/:id/segments` の応答本文。
+/// - `overall_json`: 全体のランキング `[{"entityId","voteCount"}]` (票の多い順)。「全体では N 位」に使う。
+/// - `brands_json`: `poll-pick/brands.json` の本文 (担当の区分の名前に使う)。
+///
+/// 返すのは画面がそのまま描ける JSON。読めなければ `None`。
+#[wasm_bindgen]
+pub fn poll_segment_view_json(segments_json: &str, overall_json: &str, brands_json: &str) -> Option<String> {
+    use imas_core::domain::poll_v2::{poll_segment_view, BrandShortName, PollSegmentAxis, PollSegmentEntryInput};
+    #[derive(serde::Deserialize)]
+    #[serde(rename_all = "camelCase")]
+    struct Overall {
+        entity_id: String,
+        vote_count: u32,
+    }
+    #[derive(serde::Deserialize)]
+    #[serde(rename_all = "camelCase")]
+    struct Brand {
+        brand_id: String,
+        short_name: String,
+    }
+    #[derive(serde::Deserialize)]
+    struct Brands {
+        brands: Vec<Brand>,
+    }
+    let overall: Vec<Overall> = serde_json::from_str(overall_json).ok()?;
+    let overall: Vec<PollSegmentEntryInput> =
+        overall.into_iter().map(|o| PollSegmentEntryInput { entity_id: o.entity_id, vote_count: o.vote_count }).collect();
+    let brands: Vec<BrandShortName> = serde_json::from_str::<Brands>(brands_json)
+        .map(|b| b.brands.into_iter().map(|b| BrandShortName { brand_id: b.brand_id, short_name: b.short_name }).collect())
+        .unwrap_or_default();
+    let view = poll_segment_view(segments_json, &overall, &brands)?;
+    let axis = |a: PollSegmentAxis| match a {
+        PollSegmentAxis::Gender => "gender",
+        PollSegmentAxis::Age => "age",
+        PollSegmentAxis::Career => "career",
+        PollSegmentAxis::Brand => "brand",
+    };
+    let tabs: Vec<serde_json::Value> = view
+        .tabs
+        .iter()
+        .map(|t| {
+            serde_json::json!({
+                "axis": axis(t.axis),
+                "label": t.label,
+                "winnersOnly": t.winners_only,
+                "sections": t.sections.iter().map(|s| serde_json::json!({
+                    "key": s.key,
+                    "title": s.title,
+                    "votersLabel": s.voters_label,
+                    "hiddenNote": s.hidden_note,
+                    "rows": s.rows.iter().map(|r| serde_json::json!({
+                        "rank": r.rank,
+                        "entityId": r.entity_id,
+                        "voteCount": r.vote_count,
+                        "overallNote": r.overall_note,
+                    })).collect::<Vec<_>>(),
+                })).collect::<Vec<_>>(),
+            })
+        })
+        .collect();
+    Some(
+        serde_json::json!({
+            "totalVoters": view.total_voters,
+            "answeredVoters": view.answered_voters,
+            "unansweredNote": view.unanswered_note,
+            "tabs": tabs,
+        })
+        .to_string(),
+    )
+}
+
+/// 披露のお題の候補 id (`show_id|song_id`)。Web の候補ピッカーが曲と公演を選んだときに使う。
+#[wasm_bindgen]
+pub fn poll_performance_key(show_id: &str, song_id: &str) -> String {
+    imas_core::domain::poll_v2::poll_performance_key(show_id, song_id)
+}
+
+/// お題を作るページの題・説明の欄 (`field` = `"title"` / `"description"`)。アプリと同じくコアの
+/// `community_limits` が数える (サーバの `.length` と同じ UTF-16 の単位・前後の空白の扱い)。
+/// 返すのは `{"length","max","clamped","acceptable"}`。知らない欄は `None`。
+#[wasm_bindgen]
+pub fn poll_input_json(field: &str, text: &str) -> Option<String> {
+    use imas_core::domain::community_limits::{clamp_input, input_is_acceptable, input_length, input_max, InputField};
+    let f = match field {
+        "title" => InputField::PollTitle,
+        "description" => InputField::PollDescription,
+        _ => return None,
+    };
+    let clamped = clamp_input(f, text);
+    serde_json::to_string(&serde_json::json!({
+        "length": input_length(f, &clamped),
+        "max": input_max(f),
+        "clamped": clamped,
+        "acceptable": input_is_acceptable(f, text),
+    }))
+    .ok()
+}
+
+/// お題の 1 日の作成枠 (`GET /polls/quota` の応答本文) から作る画面の 1 文。アプリと同じくコアの
+/// `poll_create_quota_note`。戻る時刻は `reset_at` (UTC) を日本時間に直したもの (サイトは日本時間で出す)。
+/// 返すのは `{"text","isExhausted"}`。読めなければ `None` (出さない・送信も止めない)。
+#[wasm_bindgen]
+pub fn poll_create_quota_note_json(quota_body: &str) -> Option<String> {
+    #[derive(serde::Deserialize)]
+    struct Quota {
+        limit: u32,
+        remaining: u32,
+        reset_at: String,
+    }
+    let q: Quota = serde_json::from_str(quota_body).ok()?;
+    // "2026-12-20T00:00:00.000Z" の時と分。
+    let time = q.reset_at.get(11..16)?;
+    let hour: u32 = time.get(0..2)?.parse().ok()?;
+    let minute: u32 = time.get(3..5)?.parse().ok()?;
+    let note = imas_core::domain::community_limits::poll_create_quota_note(q.remaining, q.limit, (hour + 9) % 24, minute);
+    serde_json::to_string(&serde_json::json!({ "text": note.text, "isExhausted": note.is_exhausted })).ok()
+}
+
 /// `"2026-10-06"` → `"2026.10.06 時点"`。既に `YYYY-MM-DD` である前提
 /// (`producer_card::encode_producer_card` が保証する) で、壊れていれば原文を出す。
 fn issued_on_display(issued_on: &str) -> String {
@@ -236,6 +374,42 @@ fn issued_on_display(issued_on: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// 投票に添える属性: アカウントの値から性別・年代・P 歴の区分だけを出し、担当ブランドは出さない。
+    #[test]
+    fn segment_view_is_built_by_the_core() {
+        let segments = r#"{"total_voters":12,"answered_voters":10,"axes":[{"axis":"gender","segments":[{"segment":"female","voters":10,"entries":[{"entity_id":"b","vote_count":6},{"entity_id":"a","vote_count":4}]},{"segment":"male","voters":2,"hidden":true,"entries":[]}]}]}"#;
+        let overall = r#"[{"entityId":"a","voteCount":9},{"entityId":"b","voteCount":7}]"#;
+        let json = poll_segment_view_json(segments, overall, r#"{"brands":[]}"#).expect("組める");
+        let v: serde_json::Value = serde_json::from_str(&json).unwrap();
+        assert_eq!(v["tabs"][0]["axis"], "gender");
+        let sections = v["tabs"][0]["sections"].as_array().unwrap();
+        let female = sections.iter().find(|s| s["key"] == "female").unwrap();
+        assert_eq!(female["rows"][0]["entityId"], "b");
+        assert_eq!(female["rows"][0]["overallNote"], "全体では 2 位");
+        let male = sections.iter().find(|s| s["key"] == "male").unwrap();
+        assert!(male["hiddenNote"].is_string(), "10 人に満たない区分は伏せる");
+        assert!(v["unansweredNote"].as_str().unwrap().contains("2 人"));
+        assert_eq!(poll_segment_view_json("broken", overall, "{}"), None);
+    }
+
+    #[test]
+    fn poll_candidate_keys_match_the_core() {
+        assert_eq!(poll_pair_key("b", "a").as_deref(), Some("a|b"));
+        assert_eq!(poll_pair_key("a", "a"), None);
+        assert_eq!(poll_performance_key("sh", "s1"), "sh|s1");
+    }
+
+    #[test]
+    fn voter_attrs_payload_from_account_body() {
+        let body = r#"{"voter_attributes":{"gender":"female","age":"20s","career_start_year":2020,"share_brands":true,"prompted":true}}"#;
+        let json = voter_attrs_payload_json(body, 2026).expect("答えた属性がある");
+        let v: serde_json::Value = serde_json::from_str(&json).unwrap();
+        assert_eq!(v, serde_json::json!({ "gender": "female", "age": "20s", "career": "5-10" }));
+        assert_eq!(voter_attrs_payload_json(r#"{"voter_attributes":null}"#, 2026), None);
+        assert_eq!(voter_attrs_payload_json(r#"{"voter_attributes":{"prompted":true}}"#, 2026), None);
+        assert_eq!(voter_attrs_payload_json("broken", 2026), None);
+    }
 
     /// ブラウザで組んだ Snapshot が、DB から組んだものと同じ絞り込み結果を返すこと。
     ///
@@ -303,5 +477,32 @@ mod tests {
             assert_eq!(got, want, "アイドルの条件 {q} で結果が違う");
             assert!(!want.is_empty(), "条件 {q} が 0 件では確かめたことにならない");
         }
+    }
+
+    #[test]
+    fn poll_create_inputs_are_counted_by_the_core() {
+        let v: serde_json::Value = serde_json::from_str(&poll_input_json("title", &"あ".repeat(90)).unwrap()).unwrap();
+        assert_eq!(v["max"], 80);
+        assert_eq!(v["length"], 80);
+        assert_eq!(v["acceptable"], false);
+        assert_eq!(v["clamped"].as_str().unwrap().chars().count(), 80);
+        let blank: serde_json::Value = serde_json::from_str(&poll_input_json("title", "\u{3000}").unwrap()).unwrap();
+        assert_eq!(blank["acceptable"], false, "全角空白だけは空");
+        let desc: serde_json::Value = serde_json::from_str(&poll_input_json("description", "").unwrap()).unwrap();
+        assert_eq!(desc["acceptable"], true, "説明は任意");
+        assert!(poll_input_json("other", "x").is_none());
+    }
+
+    #[test]
+    fn poll_create_quota_note_is_worded_by_the_core() {
+        let left: serde_json::Value =
+            serde_json::from_str(&poll_create_quota_note_json(r#"{"used":2,"limit":5,"remaining":3,"reset_at":"2026-12-20T00:00:00.000Z"}"#).unwrap()).unwrap();
+        assert_eq!(left["isExhausted"], false);
+        assert!(left["text"].as_str().unwrap().contains("あと3件"));
+        let none: serde_json::Value =
+            serde_json::from_str(&poll_create_quota_note_json(r#"{"used":5,"limit":5,"remaining":0,"reset_at":"2026-12-20T00:00:00.000Z"}"#).unwrap()).unwrap();
+        assert_eq!(none["isExhausted"], true);
+        assert!(none["text"].as_str().unwrap().contains("9:00"), "UTC の 0 時は日本時間の 9 時");
+        assert!(poll_create_quota_note_json("{}").is_none());
     }
 }

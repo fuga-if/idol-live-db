@@ -1,0 +1,280 @@
+// polls.ts — お題の一覧 (/polls/) と 1 件 (/polls/<id>/) をその場で組む (docs/WEB-POLLS.md)。
+//
+// ノートと同じ組み方: 枠は Astro が焼いた /polls-shell/、中身は API の WebReader から読み、
+// index.ts の shell() が HTMLRewriter で差し込んでエッジに 60 秒置く。
+//   - お題と票数: GET /polls?kinds=v2 (一覧)、GET /polls/<id>?kinds=v2 (1 件)
+//   - 候補の名前・色・URL: GET /cards?keys=… (公開データ API の札。ノートの差し込みと同じもの)
+// WebReader にはログインを持ち込めないので、ここで組むものは誰が見ても同じ。自分の票・残り票数・
+// 投票の押し手はページの島 (src/lib/poll-vote.ts) が /api/polls/<id> を読んで重ねる。
+//
+// 文字はすべて esc を通す。style 属性は書かない (CSP の style-src 'self' で捨てられる)。
+
+import type { Page } from "./render";
+import { TARGET_LABEL, VOTE_LIMIT, cardKeys, entryView, esc, num, rowHtml, type Card, type EntryView } from "../src/lib/poll-view";
+
+export { VOTE_LIMIT, cardKeys, entryView, rowHtml, type Card };
+
+/** 札を 1 度に引ける数 (imas-live-api の MAX_CARD_KEYS と同じ)。 */
+const CARD_CHUNK = 100;
+/** 1 件のページに並べる候補の上限 (札を引く回数を抑える)。 */
+export const MAX_ENTRIES = 300;
+
+export type PollRow = {
+  id: string;
+  title: string;
+  description: string | null;
+  target_type: string;
+  ends_at: number;
+  status: string;
+  candidate_scope: string | null;
+  hide_interim: boolean | number;
+  total_votes: number;
+  entry_count: number | null;
+  top_entity_id: string | null;
+  top_vote_count: number | null;
+};
+
+export type PollDetail = {
+  votes_hidden?: boolean;
+  poll: {
+    id: string;
+    title: string;
+    description: string | null;
+    target_type: string;
+    ends_at: number;
+    status: string;
+    candidate_scope: string;
+    scope_brand_ids: string[] | null;
+    hide_interim: boolean;
+    total_votes: number;
+  };
+  entries: { entity_id: string; vote_count: number }[];
+};
+
+export type PollRoute = { kind: "list"; past: boolean } | { kind: "poll"; id: string } | { kind: "create" };
+
+/** コメント 1 件 (API の GET /polls/:id/comments。WebReader には隠した本文が空で届く)。 */
+export type PollComment = {
+  id: string;
+  body: string;
+  entityId: string | null;
+  author: { name: string; publicId: string | null };
+  likeCount: number;
+  status: string;
+  createdAt: number;
+};
+export type PollComments = { comments: PollComment[]; total: number };
+
+/** お題のページの決まった言葉 (imas-core が出す /poll-pick/texts.json。アプリと同じ言葉)。 */
+export type PollTexts = { commentsTitle: string; commentReported: string; commentsEmpty: string; commentsInApp: string };
+
+/** 1 件のページに並べるコメントの数 (いいねの多い順)。 */
+export const MAX_COMMENTS = 20;
+
+/** `/polls/<id>/segments.json` (締切後の属性別の集計。島が読む)。 */
+export function matchSegments(path: string): string | null {
+  const m = path.match(/^\/polls\/([A-Za-z0-9_-]{1,64})\/segments\.json$/);
+  return m ? m[1]! : null;
+}
+
+export function matchPoll(path: string, search: URLSearchParams): PollRoute | "slash" | null {
+  if (path === "/polls") return "slash";
+  if (path === "/polls/") return { kind: "list", past: search.get("status") === "past" };
+  // お題を作るページ。お題の id は UUID なので "new" とは重ならない。
+  if (path === "/polls/new/") return { kind: "create" };
+  const m = path.match(/^\/polls\/([A-Za-z0-9_-]{1,64})(\/?)$/);
+  if (m) return m[2] ? { kind: "poll", id: m[1]! } : "slash";
+  return null;
+}
+
+export function endsDisplay(epoch: number): string {
+  const d = new Date((epoch + 9 * 3600) * 1000);
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${d.getUTCFullYear()}.${p(d.getUTCMonth() + 1)}.${p(d.getUTCDate())} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}`;
+}
+
+export function isOpen(status: string, endsAt: number, nowMs: number): boolean {
+  return status === "active" && endsAt * 1000 > nowMs;
+}
+
+function crumbs(items: { name: string; path?: string }[]): string {
+  const li = items
+    .map((c, i) => (i === items.length - 1 || !c.path ? `<li><span aria-current="page">${esc(c.name)}</span></li>` : `<li><a href="${esc(c.path)}">${esc(c.name)}</a></li>`))
+    .join("");
+  return `<nav class="crumbs" aria-label="パンくず"><ol>${li}</ol></nav>`;
+}
+
+function endsLine(open: boolean, endsAt: number): string {
+  return `<p class="poll__sub">${open ? "締切" : "終了"} <time datetime="${new Date(endsAt * 1000).toISOString()}">${endsDisplay(endsAt)}</time></p>`;
+}
+
+/** 一覧 (/polls/ と /polls/?status=past)。題・票数・1 位だけを出し、詳しくは 1 件のページへ。 */
+export function listPage(rows: PollRow[], cards: Record<string, Card>, past: boolean, nowMs: number): Page {
+  const sections = rows
+    .map((p) => {
+      const open = isOpen(p.status, p.ends_at, nowMs);
+      const hidden = !!p.hide_interim && open;
+      const top = !hidden && p.top_entity_id ? entryView(p.target_type, p.top_entity_id, cards) : null;
+      return (
+        `<section class="poll" id="poll-${esc(p.id)}" aria-labelledby="poll-${esc(p.id)}-title">` +
+        `<div class="poll__head"><div class="poll__top"><span class="poll__mark">${esc(TARGET_LABEL[p.target_type] ?? "")}</span>` +
+        `<span class="poll__votes"><b class="num num--large">${num(p.total_votes)}</b><span class="num__unit">票</span></span></div>` +
+        `<h2 class="poll__title" id="poll-${esc(p.id)}-title"><a class="u-underline-hover" href="/polls/${esc(p.id)}/">${esc(p.title)}</a></h2>` +
+        endsLine(open, p.ends_at) +
+        (p.description ? `<p class="lede lede--small">${esc(p.description)}</p>` : "") +
+        `</div>` +
+        (top ? `<ol class="poll__entries"><li>${rowHtml(top, 1, p.top_vote_count ?? 0)}</li></ol>` : "") +
+        (hidden ? `<p class="poll__note">締切まで順位と票数は伏せています。</p>` : "") +
+        `<a class="entry-link poll__app" href="/polls/${esc(p.id)}/"><span class="u-underline-hover">${open ? "投票する" : "結果を見る"}</span><span class="chevron" aria-hidden="true">›</span></a>` +
+        `</section>`
+      );
+    })
+    .join("");
+  const tabs =
+    `<nav class="poll-tabs" aria-label="お題の絞り込み">` +
+    (past ? `<a href="/polls/">開催中</a><span aria-current="page">終了</span>` : `<span aria-current="page">開催中</span><a href="/polls/?status=past">終了</a>`) +
+    `</nav>`;
+  const main =
+    `<div class="list-body"><div class="list-head">${crumbs([{ name: "ホーム", path: "/" }, { name: "みんなのお題" }])}` +
+    `<div class="list-head__title"><h1>みんなのお題</h1><span class="list-head__count"><span class="num num--medium">${num(rows.length)}</span><span class="num__unit">件</span></span></div>` +
+    tabs +
+    `<p class="u-muted">アプリと Web の利用者が出し合ったお題です。ログインすると 1 お題に ${VOTE_LIMIT} 票まで入れられます。</p>` +
+    `<a class="btn poll-list__create" href="/polls/new/">お題を作る</a></div>` +
+    (rows.length ? `<div class="poll-list" data-poll-list>${sections}</div>` : `<p class="u-muted">${past ? "終了したお題はまだありません。" : "開催中のお題はありません。"}</p>`) +
+    `</div>`;
+  return {
+    head: {
+      title: `みんなのお題${past ? " (終了)" : ""} | アイドルライブDB`,
+      description: "アイマスのプロデューサーが出し合ったお題と、いまの得票。",
+      canonical: past ? "/polls/?status=past" : "/polls/",
+      robots: "index,follow",
+    },
+    main,
+  };
+}
+
+/**
+ * お題を作るページ (/polls/new/)。中身は誰が見ても同じ枠だけで、フォームは島 (src/lib/poll-create.ts) が
+ * `poll-pick/create.json` (コアが出す選択肢と上限) から組む。ログインしていなければログインへの入口だけが見える。
+ */
+export function createPage(): Page {
+  const main =
+    `<div class="list-body"><div class="list-head">${crumbs([{ name: "ホーム", path: "/" }, { name: "みんなのお題", path: "/polls/" }, { name: "お題を作る" }])}` +
+    `<div class="list-head__title"><h1>お題を作る</h1></div>` +
+    `<p class="u-muted">お題を作って、みんなに推しを投票してもらおう。期間中は誰でも ${VOTE_LIMIT} 票まで投票できます。</p></div>` +
+    `<section class="poll-create" data-poll-create>` +
+    `<a class="btn poll__login" data-create-login href="/notes/login/?next=${encodeURIComponent("/polls/new/")}">ログインしてお題を作る</a>` +
+    `<div data-create-body hidden></div>` +
+    `</section></div>`;
+  return {
+    head: {
+      title: "お題を作る | みんなのお題 | アイドルライブDB",
+      description: "アイマスのお題を作って、みんなに投票してもらう。",
+      canonical: "/polls/new/",
+      robots: "noindex,follow",
+    },
+    main,
+  };
+}
+
+/** 1 件 (/polls/<id>/)。候補をすべて並べ、島が投票の押し手を重ねるための印を置く。 */
+export function pollPage(d: PollDetail, cards: Record<string, Card>, nowMs: number, comments: PollComments | null = null, texts: PollTexts | null = null): Page {
+  const p = d.poll;
+  const open = isOpen(p.status, p.ends_at, nowMs);
+  const hidden = !!d.votes_hidden;
+  const rows = d.entries
+    .slice(0, MAX_ENTRIES)
+    .map((e) => ({ e, v: entryView(p.target_type, e.entity_id, cards) }))
+    .filter((x): x is { e: { entity_id: string; vote_count: number }; v: EntryView } => x.v !== null);
+  const items = rows
+    .map(
+      ({ e, v }, i) =>
+        `<li class="poll-entry" data-entity="${esc(e.entity_id)}"${hidden ? "" : ` data-votes="${e.vote_count}"`}>${rowHtml(v, hidden ? null : i + 1, hidden ? null : e.vote_count)}` +
+        `<button type="button" class="poll-entry__vote" data-poll-vote hidden>投票</button></li>`
+    )
+    .join("");
+  const canPick = open && (p.candidate_scope === "all" || p.candidate_scope === "brand");
+  // 締切後で票があれば、属性別の結果 (男女・年代・P歴・担当) を島が開く。
+  const canSegment = !open && p.status === "active" && p.total_votes > 0;
+  const main =
+    `<div class="list-body"><div class="list-head">${crumbs([{ name: "ホーム", path: "/" }, { name: "みんなのお題", path: "/polls/" }, { name: p.title }])}</div>` +
+    `<section class="poll poll--detail" data-poll="${esc(p.id)}" data-poll-target="${esc(p.target_type)}" data-poll-scope="${esc(p.candidate_scope)}"` +
+    ` data-poll-open="${open ? "1" : "0"}" data-poll-hidden="${hidden ? "1" : "0"}" data-poll-limit="${VOTE_LIMIT}"` +
+    (p.candidate_scope === "brand" ? ` data-poll-brands="${esc((p.scope_brand_ids ?? []).join(","))}"` : "") +
+    `>` +
+    `<div class="poll__head"><div class="poll__top"><span class="poll__mark">${esc(TARGET_LABEL[p.target_type] ?? "")}</span>` +
+    `<span class="poll__votes"><b class="num num--large">${num(p.total_votes)}</b><span class="num__unit">票</span></span></div>` +
+    `<h1 class="poll__title">${esc(p.title)}</h1>` +
+    endsLine(open, p.ends_at) +
+    (p.description ? `<p class="lede lede--small">${esc(p.description)}</p>` : "") +
+    `<p class="poll__me" data-poll-me hidden></p>` +
+    (open ? `<a class="btn poll__login" data-poll-login href="/notes/login/?next=${encodeURIComponent(`/polls/${p.id}/`)}">ログインして投票する</a>` : "") +
+    `</div>` +
+    (hidden ? `<p class="poll__note">締切まで順位と票数は伏せています。</p>` : "") +
+    (items ? `<ol class="poll__entries" data-poll-entries>${items}</ol>` : `<ol class="poll__entries" data-poll-entries></ol><p class="poll__note" data-poll-empty>まだ票がありません。</p>`) +
+    (canPick ? `<div class="poll__pick" data-poll-pick hidden></div>` : "") +
+    `<p class="poll__error" data-poll-error role="status" hidden></p>` +
+    (canSegment
+      ? `<div class="poll__segments" data-poll-segments><button type="button" class="btn poll-seg__open" data-seg-open aria-expanded="false">属性別の結果を見る</button>` +
+        `<div class="poll-seg__body" data-seg-body hidden></div></div>`
+      : "") +
+    `</section>` +
+    (comments && texts ? commentsHtml(comments, texts, p.target_type, cards) : "") +
+    `</div>`;
+  return {
+    head: {
+      title: `${p.title} | みんなのお題 | アイドルライブDB`,
+      description: (p.description ?? `${TARGET_LABEL[p.target_type] ?? ""}のお題。いまの得票と、ログインして投票。`).slice(0, 120),
+      canonical: `/polls/${p.id}/`,
+      robots: p.status === "active" ? "index,follow" : "noindex,follow",
+    },
+    main,
+  };
+}
+
+/** 札をまとめて引く (100 件ずつ)。読めなかった分は無いものとして扱う。 */
+export async function fetchCards(read: (path: string) => Promise<Response>, keys: string[]): Promise<Record<string, Card>> {
+  const uniq = [...new Set(keys)];
+  const chunks: string[][] = [];
+  for (let i = 0; i < uniq.length; i += CARD_CHUNK) chunks.push(uniq.slice(i, i + CARD_CHUNK));
+  const out: Record<string, Card> = {};
+  await Promise.all(
+    chunks.map(async (c) => {
+      const res = await read(`/cards?keys=${c.map(encodeURIComponent).join(",")}`);
+      if (!res.ok) return;
+      const body = (await res.json()) as { cards?: Record<string, Card> };
+      Object.assign(out, body.cards ?? {});
+    })
+  );
+  return out;
+}
+
+function dateDisplay(epoch: number): string {
+  return endsDisplay(epoch).slice(0, 10);
+}
+
+/** コメントの節。読むだけ (書く・いいね・通報はアプリから)。 */
+export function commentsHtml(c: PollComments, t: PollTexts, target: string, cards: Record<string, Card>): string {
+  const items = c.comments
+    .slice(0, MAX_COMMENTS)
+    .map((m) => {
+      const about = m.entityId ? entryView(target, m.entityId, cards)?.title : null;
+      const body = m.status === "hidden" || !m.body ? `<p class="poll-comment__body poll-comment__body--hidden">${esc(t.commentReported)}</p>` : `<p class="poll-comment__body">${esc(m.body)}</p>`;
+      return (
+        `<li class="poll-comment"><p class="poll-comment__meta"><b>${esc(m.author.name)}</b>` +
+        (about ? `<span class="poll-comment__about">${esc(about)}</span>` : "") +
+        `<time datetime="${new Date(m.createdAt * 1000).toISOString()}">${dateDisplay(m.createdAt)}</time></p>` +
+        body +
+        (m.likeCount > 0 ? `<p class="poll-comment__likes"><span aria-hidden="true">♥</span> ${num(m.likeCount)}</p>` : "") +
+        `</li>`
+      );
+    })
+    .join("");
+  return (
+    `<section class="poll-comments" aria-labelledby="poll-comments-title">` +
+    `<h2 class="poll-comments__title" id="poll-comments-title">${esc(t.commentsTitle)} <span class="num__unit">${num(c.total)}</span></h2>` +
+    (items ? `<ol class="poll-comments__list">${items}</ol>` : `<p class="poll__note">${esc(t.commentsEmpty)}</p>`) +
+    `<p class="poll__note">${esc(t.commentsInApp)}</p>` +
+    `</section>`
+  );
+}
