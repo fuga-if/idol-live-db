@@ -30,6 +30,15 @@ import uniffi.imas_core.SongListSort
 import uniffi.imas_core.introQuizPlayableIndices
 import uniffi.imas_core.masterySongFilter
 import uniffi.imas_core.ShowWithEventNameRecord
+import uniffi.imas_core.CdPickerGroup
+import uniffi.imas_core.CdPickerRowKind
+import uniffi.imas_core.CdPickerSection
+import uniffi.imas_core.LivePickerSection
+import uniffi.imas_core.SongSearchAiShape
+import uniffi.imas_core.SongSearchContext
+import uniffi.imas_core.SongSearchQuery
+import uniffi.imas_core.SongSearchView
+import uniffi.imas_core.songSearchUsesUserMarks
 
 /**
  * クリエイター絞り込みの 1 行 (曲 + その曲でその人が担った役割)。
@@ -44,6 +53,17 @@ data class SongWithRoles(
 ) {
     val rolesLabel: String get() = roles.joinToString("・")
 }
+
+/** 楽曲の検索の 1 行 (曲 + コアが添える一言「3 回」「初披露 …」)。 */
+data class SongSearchItem(val song: SongWithArtists, val note: String?)
+
+/** 楽曲の検索の答え (行は表示順。並びはコアが実際に使ったもの)。 */
+data class SongSearchPage(
+    val rows: List<SongSearchItem>,
+    val sortKey: String,
+    val sortLabel: String,
+    val ascending: Boolean
+)
 
 /**
  * 「次はこれ」の 1 件 (曲 + 画面に添える理由)。iOS `NextSongCandidate` の移植。
@@ -117,6 +137,55 @@ class SongRepository(
         val visibleIds = if (tagFilterSongIds != null) ids.filter { it in tagFilterSongIds } else ids
         return fetchSongsPreservingOrder(visibleIds).withArtists()
     }
+
+    /**
+     * 楽曲の検索 (クエリ 1 つ)。絞り込み・並び・行の一言はコア (`songSearch`) が全部決め、
+     * ここは返った song_id 列を表示順のまま実体に引き直すだけ。
+     *
+     * 回収数・回収率の並びに要る参加マークは、ほかの入力と同じく呼び出し側の
+     * [SongSearchContext] に入れて渡す (ここで足すのは並びに要るときだけの参加マーク)。
+     */
+    suspend fun searchSongs(query: SongSearchQuery, context: SongSearchContext): SongSearchPage {
+        val needsAttended = songSearchUsesUserMarks(query)
+        val ctx = if (needsAttended && context.attendedShowIds.isEmpty() && context.attendedEventIds.isEmpty()) {
+            context.copy(
+                attendedShowIds = db.userMarkDao().idsFor("show", "attended"),
+                attendedEventIds = db.userMarkDao().idsFor("event", "attended")
+            )
+        } else {
+            context
+        }
+        val result = snapshots.query { store -> store.songSearch(query, ctx) }
+        val songs = fetchSongsPreservingOrder(result.rows.map { it.songId }).withArtists()
+        val notes = result.rows.associate { it.songId to it.note }
+        return SongSearchPage(
+            rows = songs.map { SongSearchItem(it, notes[it.song.id]) },
+            sortKey = result.sortKey,
+            sortLabel = result.sortLabel,
+            ascending = result.ascending
+        )
+    }
+
+    /** 検索欄の文 + 外した札 + 絞り込みシートの条件 (+ 端末の AI の答え) から、クエリと札を組む (コア)。 */
+    suspend fun songSearchView(
+        text: String,
+        dismissed: List<String>,
+        sheet: SongSearchQuery,
+        ai: SongSearchAiShape?,
+        today: String
+    ): SongSearchView = snapshots.query { store -> store.songSearchView(text, dismissed, sheet, ai, today) }
+
+    /** 「CDシリーズで絞る」の一覧 (見出し・行・文言はコア)。 */
+    suspend fun cdPicker(brandIds: List<String>, query: String): List<CdPickerSection> =
+        snapshots.query { store -> store.cdPicker(brandIds, query) }
+
+    /** 「CDシリーズで絞る」のシリーズの中 (配信のシングル・あるアイドルの CD も)。 */
+    suspend fun cdPickerGroup(brandIds: List<String>, kind: CdPickerRowKind, value: String): CdPickerGroup =
+        snapshots.query { store -> store.cdPickerGroup(brandIds, kind, value) }
+
+    /** 「ライブで絞る」の一覧 (年ごと・新しい順。見出しの文言もコア)。 */
+    suspend fun livePicker(brandIds: List<String>, query: String): List<LivePickerSection> =
+        snapshots.query { store -> store.livePicker(brandIds, query) }
 
     /**
      * 習熟度の分母になる曲 (50 音順)。どの曲を数えるか (リミックス・別版・other ブランド・

@@ -85,6 +85,8 @@ fun SongRow(
     masteryScale: MasteryScale = MasteryScale.standard,
     tagVoteCount: Int? = null,
     searchMatch: SongRowMatch? = null,
+    /** 検索が行に添える一言 (「3 回」「初披露 2025.03.30 …」)。文言はコア (`songSearch`)。 */
+    note: String? = null,
     modifier: Modifier = Modifier
 ) {
     val play = rememberSongRowPlay(songId, appleMusicId, previewUrl)
@@ -116,6 +118,15 @@ fun SongRow(
         modifier = modifier,
         detail = {
             CreatorLine(needle = creatorNeedle, text = searchMatch?.detail)
+            if (!note.isNullOrEmpty()) {
+                Text(
+                    text = note,
+                    style = ImasTextRole.META.style,
+                    color = DS.ink3,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
             if (releaseDate != null || isMyPick || (collectedCount ?: 0) > 0 || masteryLevel > 0u) {
                 MarkRow(
                     releaseDate = releaseDate, isMyPick = isMyPick, collectedCount = collectedCount,
