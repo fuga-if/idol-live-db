@@ -22,6 +22,7 @@ import { editsRoutes } from "./routes/edits";
 import { adminRoutes } from "./routes/admin";
 import { setlistPredictionsRoutes } from "./routes/setlist_predictions";
 import { pollsRoutes } from "./routes/polls";
+import { cardsRoutes } from "./routes/cards";
 import { pollCommentsRoutes } from "./routes/poll_comments";
 import { pollReportsRoutes } from "./routes/poll_reports";
 import { deviceAggregatesRoutes } from "./routes/device_aggregates";
@@ -98,6 +99,7 @@ function handleRoot(ctx: RouteContext): Response {
       "POST /polls/:id/votes",
       "DELETE /polls/:id/votes/:entityId",
       "DELETE /polls/:id",
+      "GET /cards?keys=",
       "GET /polls/:id/comments",
       "GET /polls/:id/comments/me",
       "PUT /polls/:id/comment",
@@ -219,6 +221,8 @@ const ROUTES: readonly Entry[] = [
   // お題そのものの通報と、運営が隠す・戻す口 (/polls/:id/report・/admin/polls/:id)。
   pollReportsRoutes,
   pollsRoutes,
+  // 札 (曲・アイドルなどの名前・色・Web の URL) をまとめて引く (GET /cards?keys=)。公開キャッシュ 5 分。
+  cardsRoutes,
   // みんなのプレイリスト (曲 id の並び・タイトル・ひとこと)。一覧と 1 つ取りは公開キャッシュ。
   communityPlaylistsRoutes,
   deviceAggregatesRoutes,

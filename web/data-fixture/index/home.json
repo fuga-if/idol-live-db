@@ -133,7 +133,7 @@
         "artworkUrl": null
       },
       "shortName": "ML",
-      "glyph": "ML",
+      "glyph": "ミリ",
       "previewDisplay": "ライブ 210 ・ 楽曲 600 ・ アイドル 52 ・ ユニット 300"
     },
     {
@@ -147,7 +147,7 @@
         "artworkUrl": null
       },
       "shortName": "CG",
-      "glyph": "CG",
+      "glyph": "デレ",
       "previewDisplay": "ライブ 210 ・ 楽曲 600 ・ アイドル 52 ・ ユニット 300"
     }
   ],
@@ -168,6 +168,26 @@
     "current": false,
     "themeKey": null,
     "count": null
+  },
+  "polls": {
+    "title": "みんなのお題",
+    "lede": "アプリと Web の利用者が出し合ったお題です。ログインすると 1 お題に 3 票まで入れられ、自分でお題も作れます。",
+    "links": [
+      {
+        "label": "開催中のお題を見る",
+        "path": "/polls/",
+        "current": false,
+        "themeKey": null,
+        "count": null
+      },
+      {
+        "label": "お題を作る",
+        "path": "/polls/new/",
+        "current": false,
+        "themeKey": null,
+        "count": null
+      }
+    ]
   },
   "seo": {
     "title": "アイドルライブDB — アイマス ライブ・セトリ データベース",

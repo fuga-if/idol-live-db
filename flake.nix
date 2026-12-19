@@ -118,7 +118,11 @@
             rustToolchain
           ] ++ (with pkgs; [
             cargo-ndk       # build.sh の Android ビルド
-            wasm-pack       # imas-data-api の `npm run wasm`
+            wasm-pack       # imas-data-api・web の `npm run wasm`
+            # wasm-pack が呼ぶ道具。無ければ wasm-pack が版の合うものをダウンロードするが、
+            # 手元で直接呼ぶとき (wasm-bindgen の生成物を確かめる・wasm-opt で縮める) のために入れておく。
+            wasm-bindgen-cli
+            binaryen        # wasm-opt
           ]);
 
           # Cross-platform Swift ツール (Linux / macOS 両方で使える)

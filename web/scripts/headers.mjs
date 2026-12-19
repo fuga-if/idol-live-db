@@ -48,6 +48,10 @@ export function buildHeaders(meta) {
   X-Robots-Tag: noindex
   Cache-Control: public, max-age=2592000
 
+# お題の候補ピッカーの索引 (docs/WEB-POLLS.md) も記事ではない。
+/poll-pick/*
+  X-Robots-Tag: noindex
+
 # P名刺 (/p/) の台帳も記事ではない (id → 名前・色・URL の突き合わせ用)。
 /p/catalog.json
   X-Robots-Tag: noindex

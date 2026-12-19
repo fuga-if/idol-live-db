@@ -148,6 +148,8 @@ function isCommunityRead(path: string, method: string): boolean {
   // ノート (ユーザーのブログ) と書き手。Web の記事ページは service binding の口 (WebReader) から
   // 読み、そちらは internalReads で関所を通す。
   if (/^\/(notes|writers)(\/|$)/.test(path)) return true;
+  // 札 (名前・色・Web の URL)。Web のお題のページが候補の名前を引く (WebReader は関所を通る)。
+  if (path === "/cards") return true;
   return false;
 }
 

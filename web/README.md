@@ -3,9 +3,13 @@
 アイマスのライブ・公演・セットリスト・楽曲・アイドルを **誰でもブラウザで閲覧・共有できる**
 静的サイト。Astro でビルドし、Cloudflare Workers Static Assets (assets-only) に置く。
 
-**このサイトは表示専用。** 担当・お気に入り・参加記録・投票・タグ・ペンライト・
-編集・ログインといった「状態を持つ機能」は作らない。それらはすべて iOS/Android アプリ側にあり、
+**このサイトは原則として表示専用。** 担当・お気に入り・参加記録・タグ・ペンライト・
+編集といった「状態を持つ機能」は作らない。それらはすべて iOS/Android アプリ側にあり、
 各詳細ページの「アプリで開く」導線から誘導する。
+
+例外はログインして使う **ノート (`/notes/*`)** と **お題の投票 (`/polls/`)** だけ。
+どちらもアプリと同じアカウントで入り、書き込みは `web/worker/` の中継を通す
+(ブラウザから `imas-live-api` を直接叩かない)。
 
 ブラウザで動く JS は**探す/絞るための島だけ**: `/search/` の横断検索と、
 一覧の絞り込み・並べ替え (`src/lib/songfilter/`)。どちらも自分のオリジンに置いた
@@ -24,8 +28,9 @@
 3. **インライン `<style>` / `style=` 属性を書かない。** 配信時の CSP が `style-src 'self'`
    (unsafe-inline 無し) なので、書いた瞬間に見た目が死ぬ。同じ理由で `astro.config.mjs` の
    `build.inlineStylesheets` は `"never"` 固定。
-4. **`src/pages/**` に `<script>` を置いてよいのは `search.astro` だけ。** JSON-LD は
-   `components/JsonLd.astro` に閉じ込める。
+4. **`src/pages/**` の `<script>` は、`src/lib/**` の島を import して起動するだけにする。**
+   処理そのもの (DOM の組み立て・通信・判定) はページに書かず `src/lib/**` に置く。
+   JSON-LD は `components/JsonLd.astro` に閉じ込める。
 5. **版権物ゼロ。** キャラクター画像・公式ロゴ・歌詞は載せない。アイドルはモノグラム表示、
    ジャケットは `songs.artwork_url` (Apple Music CDN) の直参照のみ。
 

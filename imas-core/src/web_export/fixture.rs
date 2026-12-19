@@ -285,7 +285,7 @@ fn site_meta() -> SiteMeta {
         setlist_display_options: super::emit::setlist_display_options(),
         // 代表値にはお題が無いので、ナビにも出ない (本番と同じ判断を通す)。
         primary_nav: super::emit::lists::primary_nav(true),
-        utility_nav: super::emit::lists::utility_nav(false),
+        utility_nav: super::emit::lists::utility_nav(),
         footer_notes: content::footer_notes(),
         lyrics_license_notice: content::lyrics_license_notice(),
         lyrics_search_url: content::lyrics_search_url(),
@@ -1781,6 +1781,7 @@ fn home_page() -> HomePage {
         recent_shows: vec![show_summary(ShowContext::Home)],
         recent_shows_empty: None,
         recent_shows_more: nav("開催済みのライブへ", "/events/past/", false, None, None),
+        polls: super::emit::lists::home_polls(),
         app_note: content::app_note(),
         stat_tiles: site_tiles(true, false),
         brands: vec![brand_list_item(&brand_ml()), brand_list_item(&brand_cg())],

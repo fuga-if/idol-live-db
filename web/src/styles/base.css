@@ -464,7 +464,7 @@ hr {
   stroke-linejoin: round;
 }
 
-/* 8 項目 + ロゴ + 検索欄が 1 段に入らない幅では、検索を虫眼鏡の丸に畳む。 */
+/* 一覧 + ロゴ + 検索欄が 1 段に入らない幅では、検索を虫眼鏡の丸に畳む。 */
 @media (max-width: 78rem) {
   .site-nav__search {
     flex: none;
@@ -479,6 +479,12 @@ hr {
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+}
+/* 9 項目 (コールガイド・みんなのお題を含む) がタブバーに移る手前の幅でも 1 段に入るよう、項目の左右を詰める。 */
+@media (max-width: 66rem) {
+  .site-nav__links a {
+    padding-inline: 6px;
   }
 }
 /* さらに狭いと一覧は下のタブバーへ。上はロゴと虫眼鏡だけ。 */

@@ -222,7 +222,7 @@ pub struct PollCommentTexts {
     pub delete_confirm_message: String,
     pub empty_title: String,
     pub empty_message: String,
-    /// Web の誘い。
+    /// Web でログインしていない人への誘い (書く・♥・通報はログインしてから)。
     pub web_open_in_app: String,
 }
 
@@ -255,7 +255,7 @@ pub fn poll_comment_texts() -> PollCommentTexts {
         delete_confirm_message: "消したあとも、また書けます。".into(),
         empty_title: "まだコメントがありません".into(),
         empty_message: "投票した人が、投票先のいいところを書けます。".into(),
-        web_open_in_app: "コメントを書く・通報するのはアプリから".into(),
+        web_open_in_app: "ログインすると、投票したお題にコメントを書けます".into(),
     }
 }
 
