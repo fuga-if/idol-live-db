@@ -37,6 +37,7 @@ import uniffi.imas_core.LivePickerSection
 import uniffi.imas_core.SongSearchAiShape
 import uniffi.imas_core.SongSearchContext
 import uniffi.imas_core.SongSearchQuery
+import uniffi.imas_core.SongSearchSuggestion
 import uniffi.imas_core.SongSearchView
 import uniffi.imas_core.songSearchUsesUserMarks
 
@@ -54,8 +55,11 @@ data class SongWithRoles(
     val rolesLabel: String get() = roles.joinToString("・")
 }
 
-/** 楽曲の検索の 1 行 (曲 + コアが添える一言「3 回」「初披露 …」)。 */
-data class SongSearchItem(val song: SongWithArtists, val note: String?)
+/**
+ * 楽曲の検索の 1 行 (曲 + コアが添える一言「3 回」「初披露 …」)。
+ * [near] = 語の一部だけが当たった「近い曲」(最初の near 行の手前に見出しを出す)。
+ */
+data class SongSearchItem(val song: SongWithArtists, val note: String?, val near: Boolean = false)
 
 /** 楽曲の検索の答え (行は表示順。並びはコアが実際に使ったもの)。 */
 data class SongSearchPage(
@@ -158,8 +162,9 @@ class SongRepository(
         val result = snapshots.query { store -> store.songSearch(query, ctx) }
         val songs = fetchSongsPreservingOrder(result.rows.map { it.songId }).withArtists()
         val notes = result.rows.associate { it.songId to it.note }
+        val near = result.rows.filter { it.near }.mapTo(mutableSetOf()) { it.songId }
         return SongSearchPage(
-            rows = songs.map { SongSearchItem(it, notes[it.song.id]) },
+            rows = songs.map { SongSearchItem(it, notes[it.song.id], it.song.id in near) },
             sortKey = result.sortKey,
             sortLabel = result.sortLabel,
             ascending = result.ascending
@@ -174,6 +179,26 @@ class SongRepository(
         ai: SongSearchAiShape?,
         today: String
     ): SongSearchView = snapshots.query { store -> store.songSearchView(text, dismissed, sheet, ai, today) }
+
+    /** 打っている途中の語の候補 (検索モードの行。並び・文言はコア)。 */
+    suspend fun songSearchSuggest(text: String, today: String): List<SongSearchSuggestion> =
+        snapshots.query { store -> store.songSearchSuggest(text, today) }
+
+    /** 端末の AI に渡す文 (拾えなかった語ごとに名前の候補を添えたもの。コアが組む)。 */
+    suspend fun songSearchAiPrompt(text: String, dismissed: List<String>, today: String): String =
+        snapshots.query { store -> store.songSearchAiPrompt(text, dismissed, today) }
+
+    /** 検索欄の文だけ (絞り込みを外した) で何曲当たるか。「外すと N 曲」に使う。 */
+    suspend fun songSearchCountTextOnly(
+        text: String,
+        dismissed: List<String>,
+        context: SongSearchContext,
+        today: String
+    ): Int = snapshots.query { store -> store.songSearchCountTextOnly(text, dismissed, context, today) }.toInt()
+
+    /** 「ChatGPTに聞く」の答えの下の入力欄に添える、続けて聞く例 (無ければ null)。 */
+    suspend fun naturalSearchFollowUpHint(songIds: List<String>): String? =
+        snapshots.query { store -> store.naturalSearchFollowUpHint(songIds) }
 
     /** 「CDシリーズで絞る」の一覧 (見出し・行・文言はコア)。 */
     suspend fun cdPicker(brandIds: List<String>, query: String): List<CdPickerSection> =

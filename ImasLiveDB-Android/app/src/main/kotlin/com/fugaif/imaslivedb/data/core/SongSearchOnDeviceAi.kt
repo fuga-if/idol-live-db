@@ -32,7 +32,11 @@ object SongSearchOnDeviceAi {
     /** 使えないと分かった端末では、打つたびに問い合わせない。 */
     private var unavailable = false
 
-    /** 文を条件の形にする。使えない端末・失敗・読めない答えは null。 */
+    /**
+     * 文を条件の形にする。使えない端末・失敗・読めない答えは null。
+     *
+     * @param text コアの `songSearchAiPrompt` が組んだ文 (検索欄の文に、拾えなかった語の名前の候補を添えたもの)。
+     */
     suspend fun shape(text: String): SongSearchAiShape? {
         if (unavailable || text.isBlank()) return null
         val client = lock.withLock { readyClient() } ?: return null
@@ -78,6 +82,7 @@ object SongSearchOnDeviceAi {
     /**
      * AI への頼み方。答えの形は [SongSearchAiShape] (コアの定義) の鍵そのもの。
      * 値の語彙 (solo / available / performance …) もコアが受ける語に合わせる。
+     * 「文:」の後ろはコアが組んだ文 (名前の候補が添えてあれば、その名前のまま答えさせる)。
      */
     private fun prompt(text: String): String = """
         あなたはアイドルの楽曲を探す検索欄の文を、条件の JSON に直す係です。
@@ -103,8 +108,7 @@ object SongSearchOnDeviceAi {
           "sortAscending": 昇順なら true,
           "titleWords": [曲名に含まれる語]
         }
-        文: $text
-    """.trimIndent()
+    """.trimIndent() + "\n文: " + text
 
     /** 答えの JSON (前後に地の文や ``` が付いていてもよい) を形に読む。読めなければ null。 */
     internal fun parse(answer: String): SongSearchAiShape? {

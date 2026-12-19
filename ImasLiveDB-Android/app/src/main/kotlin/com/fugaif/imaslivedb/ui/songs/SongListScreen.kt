@@ -1,5 +1,30 @@
 package com.fugaif.imaslivedb.ui.songs
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import com.fugaif.imaslivedb.ui.chatgpt.NaturalSearchListContext
+import com.fugaif.imaslivedb.ui.chatgpt.NaturalSearchPicked
+import com.fugaif.imaslivedb.ui.designsystem.ImasButton
+import com.fugaif.imaslivedb.ui.designsystem.ImasButtonRole
+import com.fugaif.imaslivedb.ui.designsystem.ImasButtonSize
+import com.fugaif.imaslivedb.ui.designsystem.ImasChip
+import com.fugaif.imaslivedb.ui.designsystem.ImasChipStyle
+import com.fugaif.imaslivedb.ui.designsystem.ImasHighlightTransformation
+import com.fugaif.imaslivedb.ui.designsystem.ImasPageDots
+import com.fugaif.imaslivedb.ui.designsystem.ImasSearchComposeField
+import com.fugaif.imaslivedb.ui.designsystem.ImasSearchSuggestionRow
+import com.fugaif.imaslivedb.ui.designsystem.ImasSearchTextRow
+import com.fugaif.imaslivedb.ui.designsystem.ImasSectionHeader
+import com.fugaif.imaslivedb.ui.designsystem.ImasSectionHeaderStyle
+import kotlinx.coroutines.delay
+import uniffi.imas_core.songSearchExamples
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -33,7 +58,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
@@ -41,12 +65,6 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.input.OffsetMapping
-import androidx.compose.ui.text.input.TransformedText
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -89,7 +107,6 @@ import com.fugaif.imaslivedb.ui.theme.MasteryPalette
 import com.fugaif.imaslivedb.ui.theme.imasPress
 import com.fugaif.imaslivedb.ui.theme.imasTheme
 import uniffi.imas_core.SearchChip
-import uniffi.imas_core.TextSpan
 import uniffi.imas_core.kamisabiCompletionLabel
 import uniffi.imas_core.songSearchSortOptions
 
@@ -116,10 +133,53 @@ fun SongListScreen(
     val canEditHere = remember(authState) { authState.showEditAffordance }
 
     LaunchedEffect(Unit) { viewModel.init(context) }
+    // 「ChatGPTに聞く」(楽曲一覧の外) の「一覧で見る」から来たら、答えの曲を札にする。
+    LaunchedEffect(NaturalSearchPicked.pending) {
+        NaturalSearchPicked.consume()?.let { viewModel.showPicked(it) }
+    }
+
+    // 検索欄の例の文。押す前はプレースホルダを数秒ごとに入れ替える。
+    val examples = remember { songSearchExamples() }
+    var exampleIndex by remember { mutableIntStateOf(0) }
+    LaunchedEffect(examples.size) {
+        while (examples.size > 1) {
+            delay(EXAMPLE_INTERVAL_MS)
+            exampleIndex = (exampleIndex + 1) % examples.size
+        }
+    }
+    val examplePrompt = examples.getOrNull(exampleIndex) ?: "曲名・アイドル・会場・年"
+
+    // 検索モード (欄を押したら入る)。キャンセルで入る前の文に戻す。
+    var searchMode by remember { mutableStateOf(false) }
+    var textBeforeSearch by remember { mutableStateOf("") }
+    val focusManager = LocalFocusManager.current
+    val keyboard = LocalSoftwareKeyboardController.current
+    fun leaveSearch() {
+        searchMode = false
+        focusManager.clearFocus()
+        keyboard?.hide()
+    }
+    fun commitSearch(text: String) {
+        viewModel.submitSearch(text)
+        leaveSearch()
+    }
+    fun cancelSearch() {
+        viewModel.setSearchText(textBeforeSearch)
+        leaveSearch()
+    }
+    BackHandler(enabled = searchMode) { cancelSearch() }
+
+    // 文のまま打てる。拾った語 (コアが返す範囲) に欄の中で色を敷く。
+    // 範囲は組んだときの文に対する UTF-16 の位置なので、欄の文と同じときだけ敷く。
+    val accent = imasTheme(seed = null).accent
+    val spans = if (uiState.viewText == uiState.searchText) uiState.view?.highlights.orEmpty() else emptyList()
+    val transformation = remember(spans, accent) {
+        ImasHighlightTransformation(spans.map { it.start.toInt() until it.end.toInt() }, accent.copy(alpha = 0.28f))
+    }
 
     Scaffold(
         topBar = {
-            TopAppBar(
+            if (!searchMode) TopAppBar(
                 title = { Text("楽曲") },
                 navigationIcon = { MeTopBarButton() },
                 actions = {
@@ -152,23 +212,57 @@ fun SongListScreen(
             )
         }
     ) { innerPadding ->
+        if (searchMode) {
+            SongSearchMode(
+                uiState = uiState,
+                examples = examples,
+                prompt = examplePrompt,
+                transformation = transformation,
+                onTextChange = viewModel::setSearchText,
+                onCommit = { commitSearch(it) },
+                onCancel = { cancelSearch() },
+                modifier = Modifier.padding(innerPadding)
+            )
+            return@Scaffold
+        }
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            // 文のまま打てる。拾った語 (コアが返す範囲) に欄の中で色を敷く。
-            // 範囲は組んだときの文に対する UTF-16 の位置なので、欄の文と同じときだけ敷く。
-            val accent = imasTheme(seed = null).accent
-            val spans = if (uiState.viewText == uiState.searchText) uiState.view?.highlights.orEmpty() else emptyList()
-            val transformation = remember(spans, accent) { HighlightTransformation(spans, accent.copy(alpha = 0.28f)) }
+            // 押すと検索モードに入る (欄にフォーカスが来たら)。
             ImasSearchField(
-                prompt = "曲名・アイドル・会場・年",
+                prompt = examplePrompt,
                 text = uiState.searchText,
                 onTextChange = { viewModel.setSearchText(it) },
                 visualTransformation = transformation,
-                modifier = Modifier.padding(horizontal = DS.Space.screen, vertical = DS.Space.gapTight)
+                modifier = Modifier
+                    .padding(horizontal = DS.Space.screen, vertical = DS.Space.gapTight)
+                    .onFocusChanged { focus ->
+                        if (focus.hasFocus && !searchMode) {
+                            textBeforeSearch = uiState.searchText
+                            searchMode = true
+                        }
+                    }
             )
+            // 欄が空のあいだは、いまどの例かの点と、押せばその文で探す例のチップ。
+            if (uiState.searchText.isEmpty()) {
+                ImasPageDots(
+                    count = examples.size,
+                    index = exampleIndex,
+                    modifier = Modifier.align(Alignment.CenterHorizontally).padding(vertical = DS.Space.gapTight)
+                )
+                ImasChipRow(modifier = Modifier.padding(vertical = DS.Space.gapTight)) {
+                    examples.forEach { example ->
+                        ImasChip(
+                            text = example,
+                            style = ImasChipStyle.OUTLINED,
+                            icon = Icons.Filled.Search,
+                            onClick = { viewModel.submitSearch(example) }
+                        )
+                    }
+                }
+            }
 
             // 拾った語と絞り込みシートの条件の札 (1 段・横に流す)。× で外す。
             SearchChipRow(uiState = uiState, onRemove = viewModel::removeChip)
@@ -215,6 +309,23 @@ fun SongListScreen(
                 AlbumGrid(albums = uiState.albums, onSelect = viewModel::drillIntoAlbum)
             } else if (uiState.listMode == SongListMode.SERIES) {
                 SeriesGrid(series = uiState.series, onSelect = viewModel::drillIntoSeries)
+            } else if (uiState.rows.isEmpty() && !offersChatGpt && uiState.searchText.isNotEmpty() &&
+                uiState.filterNames.isNotEmpty()
+            ) {
+                // 検索欄の文はあるが、ほかの絞り込みのせいで 0 曲。何で絞っているかと、外すと何曲かを出す。
+                val count = uiState.textOnlyCount
+                val after = when {
+                    count == null -> ""
+                    count == 0 -> "（外しても 0 曲）"
+                    else -> "（外すと $count 曲）"
+                }
+                ImasEmptyState(
+                    icon = Icons.Filled.FilterList,
+                    title = "絞り込み結果がありません",
+                    message = "${uiState.filterNames.joinToString("・")} で絞っているため 0 曲です$after",
+                    actionTitle = "絞り込みを外す",
+                    onAction = viewModel::clearFilters
+                )
             } else if (uiState.rows.isEmpty() && !offersChatGpt) {
                 ImasEmptyState(
                     icon = Icons.Filled.FilterList,
@@ -235,9 +346,21 @@ fun SongListScreen(
                 // 広い画面では本文幅を抑える (iOS の readableContentMargins と対)。
                 ReadableWidth { readable ->
                     LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = readable) {
-                        items(uiState.rows, key = { it.song.song.id }) { row ->
+                        // 「近い曲」(語の一部だけが当たった曲) は、最初の 1 曲の手前に見出しを 1 回出す。
+                        val firstNear = uiState.rows.indexOfFirst { it.near }
+                        val exact = if (firstNear < 0) uiState.rows else uiState.rows.subList(0, firstNear)
+                        val near = if (firstNear < 0) emptyList() else uiState.rows.subList(firstNear, uiState.rows.size)
+                        items(exact, key = { it.song.song.id }) { row ->
                             SongListRow(row.song, row.note, titleWord, uiState, viewModel, onSongClick) {
                                 playlistTarget = row.song.song
+                            }
+                        }
+                        if (near.isNotEmpty()) {
+                            item(key = "__near__") { ImasSectionHeader(title = "近い曲", style = ImasSectionHeaderStyle.SMALL) }
+                            items(near, key = { it.song.song.id }) { row ->
+                                SongListRow(row.song, row.note, titleWord, uiState, viewModel, onSongClick) {
+                                    playlistTarget = row.song.song
+                                }
                             }
                         }
                         if (offersChatGpt) {
@@ -255,7 +378,15 @@ fun SongListScreen(
         }
     }
 
-    naturalSearch?.let { NaturalSearchSheet(initialQuery = it, onDismiss = { naturalSearch = null }) }
+    naturalSearch?.let {
+        NaturalSearchSheet(
+            initialQuery = it,
+            onDismiss = { naturalSearch = null },
+            // 一覧の札と、札にできなかった語を最初の発言の下に見せる。
+            listContext = uiState.view?.let { view -> NaturalSearchListContext(view.chips, view.unmatchedWords) },
+            onShowInList = { picked -> viewModel.showPicked(picked) }
+        )
+    }
 
     if (showFilter) {
         SongFilterSheet(
@@ -312,31 +443,68 @@ fun SongListScreen(
     }
 }
 
+/** 押す前のプレースホルダを入れ替える間隔。 */
+private const val EXAMPLE_INTERVAL_MS = 4_000L
+
 /**
- * 欄の中の拾った語に色を敷く。文字は変えないので位置の対応はそのまま。
- * 範囲が欄の文より長いとき (組み直しが追いついていない) は切り詰める。
+ * 検索モード (欄を押したら一覧の代わりに出す)。上に「キャンセル」、大きな入力欄、その下に
+ * 欄が空なら「最近」と「こんな探し方も」、打ち始めたら語の候補 (コア)。
+ * 候補を押すと文を置き換える (確定はしない)。履歴・例を押すか検索キーで確定する。
  */
-private class HighlightTransformation(
-    private val spans: List<TextSpan>,
-    private val color: Color
-) : VisualTransformation {
-    override fun filter(text: AnnotatedString): TransformedText {
-        if (spans.isEmpty()) return TransformedText(text, OffsetMapping.Identity)
-        val styled = buildAnnotatedString {
-            append(text)
-            spans.forEach { span ->
-                val start = span.start.toInt().coerceIn(0, text.length)
-                val end = span.end.toInt().coerceIn(start, text.length)
-                if (end > start) addStyle(SpanStyle(background = color), start, end)
+@Composable
+private fun SongSearchMode(
+    uiState: SongListUiState,
+    examples: List<String>,
+    prompt: String,
+    transformation: ImasHighlightTransformation,
+    onTextChange: (String) -> Unit,
+    onCommit: (String) -> Unit,
+    onCancel: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focus.requestFocus() }
+    Column(modifier.fillMaxSize().imePadding()) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = DS.Space.screen, vertical = DS.Space.gapTight),
+            horizontalArrangement = Arrangement.End
+        ) {
+            ImasButton(title = "キャンセル", onClick = onCancel, role = ImasButtonRole.PLAIN, size = ImasButtonSize.SMALL)
+        }
+        ImasSearchComposeField(
+            text = uiState.searchText,
+            onTextChange = onTextChange,
+            prompt = prompt,
+            onSubmit = { onCommit(uiState.searchText) },
+            focusRequester = focus,
+            visualTransformation = transformation,
+            modifier = Modifier.padding(horizontal = DS.Space.screen, vertical = DS.Space.gap)
+        )
+        LazyColumn(Modifier.fillMaxWidth().weight(1f)) {
+            if (uiState.searchText.isEmpty()) {
+                if (uiState.history.isNotEmpty()) {
+                    item(key = "__recent__") { ImasSectionHeader(title = "最近", style = ImasSectionHeaderStyle.SMALL) }
+                    items(uiState.history, key = { "h:$it" }) { text ->
+                        ImasSearchTextRow(text = text, icon = Icons.Filled.History, onClick = { onCommit(text) })
+                    }
+                }
+                item(key = "__examples__") { ImasSectionHeader(title = "こんな探し方も", style = ImasSectionHeaderStyle.SMALL) }
+                items(examples, key = { "e:$it" }) { text ->
+                    ImasSearchTextRow(text = text, icon = Icons.Filled.Search, onClick = { onCommit(text) })
+                }
+            } else if (uiState.suggestionsText == uiState.searchText) {
+                items(uiState.suggestions, key = { "s:${it.kind}:${it.name}:${it.text}" }) { s ->
+                    ImasSearchSuggestionRow(
+                        kind = s.kind,
+                        name = s.name,
+                        detail = s.detail,
+                        highlight = s.highlight?.let { it.start.toInt() until it.end.toInt() },
+                        onClick = { onTextChange(s.text) }
+                    )
+                }
             }
         }
-        return TransformedText(styled, OffsetMapping.Identity)
     }
-
-    override fun equals(other: Any?): Boolean =
-        other is HighlightTransformation && other.spans == spans && other.color == color
-
-    override fun hashCode(): Int = spans.hashCode() * 31 + color.hashCode()
 }
 
 /**

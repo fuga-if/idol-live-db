@@ -26,6 +26,8 @@ import uniffi.imas_core.SearchChip
 import uniffi.imas_core.SongSearchAiShape
 import uniffi.imas_core.SongSearchContext
 import uniffi.imas_core.SongSearchQuery
+import uniffi.imas_core.SongSearchSuggestion
+import uniffi.imas_core.PickedSongs
 import uniffi.imas_core.SongSearchView
 import uniffi.imas_core.SortCondition
 import uniffi.imas_core.songSearchDefaultQuery
@@ -84,7 +86,17 @@ data class SongListUiState(
     val lyricsFilterError: Boolean = false,
     /** 表示形式 = アルバム / シリーズ のときのカード。 */
     val albums: List<AlbumSummary> = emptyList(),
-    val series: List<SeriesSummary> = emptyList()
+    val series: List<SeriesSummary> = emptyList(),
+    /**
+     * 0 曲で、検索欄以外の絞り込みが付いているとき、検索欄の文だけなら何曲当たるか
+     * (「外すと N 曲」)。それ以外は null。
+     */
+    val textOnlyCount: Int? = null,
+    /** 打っている途中の語の候補 (検索モードで出す)。[suggestionsText] の文に対するもの。 */
+    val suggestions: List<SongSearchSuggestion> = emptyList(),
+    val suggestionsText: String = "",
+    /** 検索の履歴 (確定した文。新しい順、最大 5 件)。 */
+    val history: List<String> = emptyList()
 ) {
     /** 一覧を引くクエリ (文 + シート)。まだ組めていなければシートのまま。 */
     val query: SongSearchQuery get() = view?.query ?: sheet
@@ -96,6 +108,17 @@ data class SongListUiState(
     val filterBadgeCount: Int
         get() = chips.count { !it.fromText && !it.key.startsWith("tag:") } +
             (if (listMode != SongListMode.SONGS) 1 else 0)
+
+    /** 検索欄以外の絞り込みの名前 (札のうち文から拾っていないもの。「種類 名前」)。 */
+    val filterNames: List<String>
+        get() = chips.filter { !it.fromText }.map { chip ->
+            val name = if (chip.key.startsWith("tag:")) {
+                selectedTags.firstOrNull { it.id == chip.name }?.name ?: chip.name
+            } else {
+                chip.name
+            }
+            listOf(chip.kind, name).filter { it.isNotEmpty() }.joinToString(" ")
+        }
 
     /** 規則で拾い残しがあるか (「ChatGPTに聞く」の候補。つないでいるかは画面が見る)。 */
     val needsAi: Boolean get() = searchText.isNotBlank() && view?.needsAi == true
@@ -125,6 +148,42 @@ class SongListViewModel : ViewModel() {
 
     fun init(context: Context) {
         appContext = context.applicationContext
+        _uiState.value = _uiState.value.copy(history = SongSearchHistory.load(context))
+        load()
+    }
+
+    /**
+     * 文で確定する (検索モードの検索キー・履歴・例)。その文で探し、履歴に足す。
+     */
+    fun submitSearch(text: String) {
+        setSearchText(text)
+        val ctx = appContext ?: return
+        _uiState.value = _uiState.value.copy(history = SongSearchHistory.add(ctx, text))
+    }
+
+    /** 「ChatGPTに聞く」の「一覧で見る」。答えの曲を札 (ChatGPT) にし、検索欄の文は空にする。 */
+    fun showPicked(picked: PickedSongs) {
+        val state = _uiState.value
+        _uiState.value = state.copy(
+            searchText = "",
+            dismissed = emptyList(),
+            aiShape = null,
+            listMode = SongListMode.SONGS,
+            sheet = state.sheet.copy(picked = picked)
+        )
+        load()
+    }
+
+    /**
+     * 0 曲のときの「絞り込みを外す」。絞り込みシートの条件・ブランド・タグ・ChatGPT の札を既定に戻す
+     * (検索欄の文と、文から拾った札は残す。並びはそのまま)。
+     */
+    fun clearFilters() {
+        val state = _uiState.value
+        _uiState.value = state.copy(
+            sheet = songSearchDefaultQuery().copy(sort = state.sheet.sort),
+            selectedTags = emptyList()
+        )
         load()
     }
 
@@ -270,10 +329,21 @@ class SongListViewModel : ViewModel() {
             val module = AppModule.from(ctx)
             // 札と欄の中の色は打つたびにすぐ出す (文を読むのは軽い)。
             val before = _uiState.value
+            val today = JstDay.today()
             val view = module.songRepository.songSearchView(
-                before.searchText, before.dismissed, before.sheet, before.aiShape, JstDay.today()
+                before.searchText, before.dismissed, before.sheet, before.aiShape, today
             )
-            _uiState.value = _uiState.value.copy(view = view, viewText = before.searchText)
+            val suggestions = if (before.searchText.isBlank()) {
+                emptyList()
+            } else {
+                runCatching { module.songRepository.songSearchSuggest(before.searchText, today) }.getOrDefault(emptyList())
+            }
+            _uiState.value = _uiState.value.copy(
+                view = view,
+                viewText = before.searchText,
+                suggestions = suggestions,
+                suggestionsText = before.searchText
+            )
 
             if (debounceMs > 0) delay(debounceMs)
             val state = _uiState.value
@@ -287,12 +357,12 @@ class SongListViewModel : ViewModel() {
                 loadCollections(module, state)
                 return@launch
             }
-            loadSongs(module, view)
+            loadSongs(module, view, state)
             scheduleAi(state, view)
         }
     }
 
-    private suspend fun loadSongs(module: AppModule, view: SongSearchView) {
+    private suspend fun loadSongs(module: AppModule, view: SongSearchView, state: SongListUiState) {
         val query = view.query
         // タグ: Worker D1 (端末外) のタグ詳細を引いて積を取る。1 つでも取れなければ絞らない (null)。
         // 空集合で絞ると「オフラインで引けなかった」が「該当 0 件」と区別が付かない。
@@ -349,9 +419,19 @@ class SongListViewModel : ViewModel() {
             null
         }
 
+        // 0 曲で、検索欄以外の絞り込みが付いているときだけ「文だけなら何曲」を数える (コア)。
+        val textOnlyCount = if (page.rows.isEmpty() && state.searchText.isNotBlank() && view.chips.any { !it.fromText }) {
+            runCatching {
+                module.songRepository.songSearchCountTextOnly(state.searchText, state.dismissed, context, JstDay.today())
+            }.getOrNull()
+        } else {
+            null
+        }
+
         _uiState.value = _uiState.value.copy(
             isLoading = false,
             rows = page.rows,
+            textOnlyCount = textOnlyCount,
             sortKey = page.sortKey,
             sortLabel = page.sortLabel,
             ascending = page.ascending,
@@ -375,7 +455,10 @@ class SongListViewModel : ViewModel() {
         val text = state.searchText
         aiJob = viewModelScope.launch {
             delay(AI_IDLE_MS)
-            val shape = SongSearchOnDeviceAi.shape(text) ?: return@launch
+            val ctx = appContext ?: return@launch
+            // AI には、拾えなかった語の名前の候補を添えた文 (コアが組む) を渡す。
+            val prompt = AppModule.from(ctx).songRepository.songSearchAiPrompt(text, state.dismissed, JstDay.today())
+            val shape = SongSearchOnDeviceAi.shape(prompt) ?: return@launch
             val now = _uiState.value
             if (now.searchText != text || now.aiShape != null) return@launch
             _uiState.value = now.copy(aiShape = shape)
