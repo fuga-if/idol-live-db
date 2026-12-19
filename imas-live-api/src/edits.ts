@@ -534,7 +534,7 @@ export async function handlePostEdits(ctx: RouteContext): Promise<Response> {
   }
 
   // (10)
-  await queuePoints(ctx, user.uid, "edit", batchId);
+  await queuePoints(ctx, user.uid, "edit", String(batchId));
   return json({ ok: true, batchId, results });
 }
 
