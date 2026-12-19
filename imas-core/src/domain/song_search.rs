@@ -365,6 +365,20 @@ pub struct SongSearchQuery {
     pub has: HasCondition,
     pub hidden: HiddenCondition,
     pub sort: SortCondition,
+    /// ほかで選ばれた曲 (「ChatGPTに聞く」の答えを楽曲一覧に戻すとき)。無ければ絞らない。
+    #[uniffi(default = None)]
+    pub picked: Option<PickedSongs>,
+}
+
+/// ほかで選ばれた曲の集まり。札には `label` を出す。
+#[derive(uniffi::Record, serde::Serialize, serde::Deserialize, Clone, Debug, PartialEq, Eq, Default)]
+#[serde(rename_all = "camelCase", default)]
+#[cfg_attr(feature = "web-export", derive(ts_rs::TS), ts(export, export_to = "../../web/src/lib/schema/"))]
+pub struct PickedSongs {
+    /// 札に出す名前 (ChatGPT がどう読み取ったかの 1 行)。
+    pub label: String,
+    /// 曲 id。並びは選んだ側の順 (並びをおまかせにしているときはこの順で出す)。
+    pub song_ids: Vec<String>,
 }
 
 impl SongSearchQuery {
@@ -495,6 +509,7 @@ impl SongSearchQuery {
             },
             hidden: self.hidden.clone(),
             sort: if add.sort.key.is_empty() { self.sort.clone() } else { add.sort.clone() },
+            picked: add.picked.clone().or_else(|| self.picked.clone()),
         }
     }
 
@@ -781,10 +796,16 @@ pub fn song_search(snap: &Snapshot, q: &SongSearchQuery, ctx: &SongSearchContext
     let profile = if words.is_empty() { &[][..] } else { song_profile::profile_search(snap) };
     let mut word_hits: HashMap<u32, (bool, usize)> = HashMap::new();
 
+    let picked: Option<HashMap<&str, usize>> =
+        q.picked.as_ref().map(|p| p.song_ids.iter().enumerate().map(|(n, id)| (id.as_str(), n)).collect());
+
     let mut hits: Vec<u32> = Vec::new();
     for (i, s) in snap.songs.iter().enumerate() {
         let id = s.id.as_str();
         if q.hidden.kamisabi_only && !s.has_kamisabi_card {
+            continue;
+        }
+        if picked.as_ref().is_some_and(|p| !p.contains_key(s.id.as_str())) {
             continue;
         }
         // 曲名で探しているときは別バージョンも出す。名前で探した人は
@@ -987,6 +1008,10 @@ pub fn song_search(snap: &Snapshot, q: &SongSearchQuery, ctx: &SongSearchContext
         }
     }
 
+    if let Some(p) = picked.as_ref().filter(|_| q.sort.key.is_empty()) {
+        // 選んだ側の順のまま (ChatGPT が「当てはまりの強い順」に並べている)。
+        hits.sort_by_key(|&i| p[snap.songs[i as usize].id.as_str()]);
+    }
     if near {
         // 並びは保ったまま、当たった語の多い順に (安定な並べ替え)。
         hits.sort_by_key(|i| std::cmp::Reverse(word_hits[i].1));
@@ -1072,6 +1097,9 @@ fn event_name(snap: &Snapshot, id: &str) -> String {
 /// ブランド・並び・隠すものの扱いは札にしない (それぞれ専用の操作が画面にある)。
 pub fn query_chips(snap: &Snapshot, q: &SongSearchQuery) -> Vec<SearchChip> {
     let mut out = Vec::new();
+    if let Some(p) = &q.picked {
+        out.push(SearchChip::new("picked", "ChatGPT", p.label.clone()));
+    }
     for s in &q.singers {
         out.push(SearchChip::new(format!("singer:{}", s.id), "歌唱", singer_name(snap, &s.id)));
     }
@@ -1177,7 +1205,9 @@ fn creator_role_key(role: CreatorRole) -> &'static str {
 pub fn remove_chip(q: &SongSearchQuery, key: &str) -> SongSearchQuery {
     let mut q = q.clone();
     let rest = |p: &str| key.strip_prefix(p).map(str::to_string);
-    if let Some(id) = rest("singer:") {
+    if key == "picked" {
+        q.picked = None;
+    } else if let Some(id) = rest("singer:") {
         q.singers.retain(|s| s.id != id);
     } else if let Some(tail) = rest("performed:") {
         let mut parts = tail.splitn(3, ':');
@@ -1264,6 +1294,23 @@ mod tests {
             .into_iter()
             .map(|h| bundle_snapshot().songs[h.song as usize].title.clone())
             .collect()
+    }
+
+    #[test]
+    fn picked_songs_keep_their_order_and_become_a_chip() {
+        let snap = bundle_snapshot();
+        let mut ids: Vec<String> = snap.songs.iter().filter(|s| s.title.contains("GO MY WAY")).take(3).map(|s| s.id.clone()).collect();
+        ids.reverse();
+        let q = SongSearchQuery {
+            picked: Some(PickedSongs { label: "爽やかな曲".into(), song_ids: ids.clone() }),
+            hidden: HiddenCondition { include_remixes: true, exclude_live_only: false, ..HiddenCondition::default() },
+            ..SongSearchQuery::default()
+        };
+        let got: Vec<String> = song_search(snap, &q, &SongSearchContext::default()).iter().map(|h| snap.songs[h.song as usize].id.clone()).collect();
+        assert_eq!(got, ids);
+        let chips = query_chips(snap, &q);
+        assert_eq!((chips[0].kind.as_str(), chips[0].name.as_str()), ("ChatGPT", "爽やかな曲"));
+        assert!(remove_chip(&q, &chips[0].key).picked.is_none());
     }
 
     #[test]

@@ -6,6 +6,7 @@ import type { HasCondition } from "./HasCondition";
 import type { HiddenCondition } from "./HiddenCondition";
 import type { MineCondition } from "./MineCondition";
 import type { PerformedCondition } from "./PerformedCondition";
+import type { PickedSongs } from "./PickedSongs";
 import type { SingerCondition } from "./SingerCondition";
 import type { SongTypeFilter } from "./SongTypeFilter";
 import type { SortCondition } from "./SortCondition";
@@ -34,4 +35,8 @@ seriesGroups: Array<string>, released: DateRange | null, streaming: StreamingCon
 /**
  * 歌詞の検索語。当たりはサーバが返す ([`SongSearchContext::lyrics_hit_ids`])。
  */
-lyrics: string | null, mine: MineCondition, has: HasCondition, hidden: HiddenCondition, sort: SortCondition, };
+lyrics: string | null, mine: MineCondition, has: HasCondition, hidden: HiddenCondition, sort: SortCondition, 
+/**
+ * ほかで選ばれた曲 (「ChatGPTに聞く」の答えを楽曲一覧に戻すとき)。無ければ絞らない。
+ */
+picked: PickedSongs | null, };

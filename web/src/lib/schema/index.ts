@@ -90,6 +90,7 @@ export type { PerformanceRow } from "./PerformanceRow";
 export type { PerformedCondition } from "./PerformedCondition";
 export type { PerformerNameOptionDto } from "./PerformerNameOptionDto";
 export type { PerformerRef } from "./PerformerRef";
+export type { PickedSongs } from "./PickedSongs";
 export type { PollCreateBrand } from "./PollCreateBrand";
 export type { PollCreateCategory } from "./PollCreateCategory";
 export type { PollCreateForm } from "./PollCreateForm";
