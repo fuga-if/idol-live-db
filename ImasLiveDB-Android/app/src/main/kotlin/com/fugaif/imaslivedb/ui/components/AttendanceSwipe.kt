@@ -114,7 +114,7 @@ fun AttendanceSwipeRow(
  * イベントは公演 (show) を複数束ねることがあり、参加は show 単位でしか保存できない。
  * 「1 公演だけなら直接登録」のような出し分けをここで新設すると、[EventAttendanceSheet] が
  * 既に持つ「公演ごとに選ぶ / 全公演に現地参加」の規則と二重管理になる。そのため公演数に
- * よらず、常に同じ [EventAttendanceSheet] (EventDetailScreen と共有) を開く。
+ * よらず、常に同じ [EventAttendanceSheet] (ライブ単位の参加の付け外し) を開く。
  */
 @Composable
 fun EventAttendanceSwipeRow(

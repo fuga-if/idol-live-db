@@ -1,5 +1,6 @@
 package com.fugaif.imaslivedb.ui.filtered
 
+import uniffi.imas_core.showPageTitle
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -49,6 +50,10 @@ class FilteredEventsViewModel(
                 val year = value.toIntOrNull()
                 if (year == null) emit(value, emptyList())
                 else emit("${year}年のライブ", events.fetchEventsWithDateByYear(year))
+            }
+            EventFilterKind.TOUR -> {
+                // ツアーのまとまりは表に無いので、ライブを名前で束ねる (分け方はコアの showPageTitle)。
+                emit(value, events.fetchEventsWithFirstDate().filter { showPageTitle(it.event.name).tour == value })
             }
             else -> emit(value, emptyList())
         }
