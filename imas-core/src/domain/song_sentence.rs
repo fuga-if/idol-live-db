@@ -385,6 +385,15 @@ impl<'a> Lookup<'a> {
             out
         };
         let tier = |sp: &[Option<&str>]| needle.tier(sp);
+        // シリーズ・CD・ライブの名前は、中の語の頭から当たっても頭から当たったと見る
+        // (「REF」→ `PJ: REFRAC7IONS`)。完全一致にはしない。
+        let words_tier = |name: &str, t: MatchTier| {
+            if t != MatchTier::Substring {
+                return t;
+            }
+            let starts = name_spellings::word_starts(name);
+            needle.tier(&starts.iter().map(|x| Some(x.as_str())).collect::<Vec<_>>()).max(MatchTier::Prefix)
+        };
         vec![
             collect(
                 s.idols.len(),
@@ -429,7 +438,10 @@ impl<'a> Lookup<'a> {
             collect(
                 self.cds.series.len(),
                 &|i| self.cds.series_search[i].matches(b) || n.sounds_like(&self.cds.series_sounds[i]),
-                &|i| sound(&self.cds.series_sounds[i], tier(&self.cds.series_spellings[i].iter().map(|s| Some(s.as_str())).collect::<Vec<_>>())),
+                &|i| {
+                    let t = tier(&self.cds.series_spellings[i].iter().map(|s| Some(s.as_str())).collect::<Vec<_>>());
+                    sound(&self.cds.series_sounds[i], words_tier(&self.cds.series[i], t))
+                },
                 &|i| Name::Series(self.cds.series[i].clone()),
             ),
             collect(
@@ -443,14 +455,18 @@ impl<'a> Lookup<'a> {
                 &|i| s.event_search[i].matches(b) || n.sounds_like(&self.event_sounds[i]),
                 &|i| {
                     let e = &s.events[i];
-                    sound(&self.event_sounds[i], tier(&[Some(&e.name), e.name_kana.as_deref(), Some(event_short_name(&e.name))]))
+                    let t = tier(&[Some(&e.name), e.name_kana.as_deref(), Some(event_short_name(&e.name))]);
+                    sound(&self.event_sounds[i], words_tier(event_short_name(&e.name), t))
                 },
                 &|i| Name::Event(i as u32),
             ),
             collect(
                 self.cds.cds.len(),
                 &|i| self.cds.cd_search[i].matches(b) || n.sounds_like(&self.cds.cd_sounds[i]),
-                &|i| sound(&self.cds.cd_sounds[i], tier(&self.cds.cd_spellings[i].iter().map(|s| Some(s.as_str())).collect::<Vec<_>>())),
+                &|i| {
+                    let t = tier(&self.cds.cd_spellings[i].iter().map(|s| Some(s.as_str())).collect::<Vec<_>>());
+                    sound(&self.cds.cd_sounds[i], words_tier(&cd_display_name(&self.cds.cds[i]), t))
+                },
                 &|i| Name::Cd(self.cds.cds[i].clone()),
             ),
         ]
@@ -1295,6 +1311,8 @@ pub struct SongSearchSuggestion {
 
 /// 何件まで候補を出すか。
 const SUGGEST_LIMIT: usize = 8;
+/// 頭から当たる候補があるときに、名前の途中で当たっただけの候補を何件まで添えるか。
+const SUGGEST_MIDDLE_LIMIT: usize = 2;
 
 /// 打っている途中の語の候補。打っている語は、文の最後の名前 (札) が文末まで続いていれば
 /// それ、そうでなければ最後の名前より後ろ (助詞を落とす)。
@@ -1321,6 +1339,15 @@ pub fn song_search_suggest(snap: &Snapshot, text: &str, today: &str) -> Vec<Song
         }
     }
     found.sort_by_key(|(t, r, _)| (*t, *r));
+    // 頭から当たる候補があれば、名前の途中で当たっただけの候補 (「REF」→ 所属の
+    // 「Arte Refact」で当たる作家) は 2 件まで。
+    if found.iter().any(|(t, _, _)| *t < 2) {
+        let mut middle = 0;
+        found.retain(|(t, _, _)| *t < 2 || {
+            middle += 1;
+            middle <= SUGGEST_MIDDLE_LIMIT
+        });
+    }
     let replace = TextSpan { start: utf16_at(text, start), end: utf16_at(text, end) };
     found
         .into_iter()
@@ -1562,6 +1589,9 @@ mod tests {
         assert_eq!(first.highlight, Some(TextSpan { start: 4, end: 10 }));
         assert_eq!(first.text, "PJ: REFRAC7IONS");
         assert!(got.iter().any(|g| g.kind == "ライブ" && g.name.contains("REFRAC7IONS")), "{got:?}");
+        let got = song_search_suggest(bundle_snapshot(), "REF", TODAY);
+        assert_eq!(got[0].name, "PJ: REFRAC7IONS", "{got:?}");
+        assert!(got.iter().filter(|g| g.kind == "作家").count() <= SUGGEST_MIDDLE_LIMIT, "{got:?}");
         // 読みで打っても、前の札はそのまま後ろの語だけ置き換える。
         let got = song_search_suggest(bundle_snapshot(), "千早のりふら", TODAY);
         assert!(got.iter().any(|g| g.name == "PJ: REFRAC7IONS" && g.text == "千早のPJ: REFRAC7IONS"), "{got:?}");
