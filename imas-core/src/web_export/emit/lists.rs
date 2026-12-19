@@ -1370,9 +1370,17 @@ pub fn utility_nav() -> Vec<NavLink> {
         NavLink::new("検索", "/search/"),
         NavLink::new("ランキング", super::ranking::PATH),
         NavLink::new("年表", super::timeline::PATH),
-        NavLink::new("お題", "/polls/"),
         NavLink::new("このサイトについて", "/about/"),
     ]
+}
+
+/// トップの「みんなのお題」の案内。
+pub fn home_polls() -> HomePolls {
+    HomePolls {
+        title: content::POLLS_TITLE.to_string(),
+        lede: content::home_polls_lede(),
+        links: vec![NavLink::new("開催中のお題を見る", content::POLLS_PATH), NavLink::new("お題を作る", content::POLLS_NEW_PATH)],
+    }
 }
 
 /// トップページ。
@@ -1399,6 +1407,7 @@ pub fn home(ctx: &Ctx, upcoming: &[EventListItem], counts: Counts) -> HomePage {
         recent_shows_empty: content::empty_text(recent_shows.is_empty(), content::EMPTY_SHOW_RECORDS, None),
         recent_shows,
         recent_shows_more: NavLink::new("開催済みのライブへ", "/events/past/"),
+        polls: home_polls(),
         app_note: content::app_note(),
         stat_tiles: site_stat_tiles(counts, true, false),
         brands: ctx
@@ -1460,6 +1469,8 @@ pub fn primary_nav(with_calls: bool) -> Vec<NavLink> {
         // 「コール」だけではアプリの外で意味が取れない (コーレス? 電話?)。
         nav.push(NavLink::new("コールガイド", super::calls::PATH));
     }
+    // 投票できるお題 (Worker が組むページ)。「お題」だけでは何の一覧か伝わらないので、ページの題と同じ名前。
+    nav.push(NavLink::new(content::POLLS_TITLE, content::POLLS_PATH));
     nav
 }
 

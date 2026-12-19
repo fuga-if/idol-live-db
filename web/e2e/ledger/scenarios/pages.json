@@ -65,7 +65,7 @@
     },
     {
       "id": "PAGE-004",
-      "title": "お題のページ (/polls/・/polls/<id>/・/polls/new/) が開け、ログインすると投票でき、お題を作れる",
+      "title": "お題のページ (/polls/・/polls/<id>/・/polls/new/) が開け、ログインすると投票・コメント・お題を作れる",
       "status": "pending",
       "pendingReason": "お題は Worker (web/worker/polls.ts) が API の WebReader から組むので、静的ビルドの E2E では開けない。wrangler dev + API の手元 D1 で通す形を決めたら implemented にする (docs/WEB-POLLS.md)",
       "covers": [
@@ -80,7 +80,17 @@
         "op:src/lib/poll-create.ts#wire/el:input",
         "op:src/lib/poll-create.ts#wire/form:change",
         "op:src/lib/poll-create.ts#wire/form:submit",
-        "op:src/lib/poll-create.ts#wire/this.body:click"
+        "op:src/lib/poll-create.ts#wire/this.body:click",
+        "op:src/lib/poll-attrs.ts#ask/dlg:click",
+        "op:src/lib/poll-attrs.ts#ask/dlg:close",
+        "op:src/lib/poll-comments.ts#choose/dlg:close",
+        "op:src/lib/poll-comments.ts#compose/body:input",
+        "op:src/lib/poll-comments.ts#compose/send:click",
+        "op:src/lib/poll-comments.ts#confirm/dlg:close",
+        "op:src/lib/poll-comments.ts#dialog/dlg:close",
+        "op:src/lib/poll-comments.ts#report/send:click",
+        "op:src/lib/poll-comments.ts#start/document:poll:voted",
+        "op:src/lib/poll-comments.ts#start/this.island:click"
       ]
     }
   ]

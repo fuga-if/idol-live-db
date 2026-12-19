@@ -557,7 +557,20 @@ web_dto! {
         pub app_note: String,
         /// 「最近の公演」の続き先。公演だけの一覧は無いので、開催済みのライブへ送る。
         pub recent_shows_more: NavLink,
+        /// 「みんなのお題」の案内。中身 (お題と票数) は Worker が組むページにしか無いので、入口だけ。
+        pub polls: HomePolls,
         pub seo: SeoBlock,
+    }
+}
+
+web_dto! {
+    /// トップの「みんなのお題」の案内 (見出し・説明・入口)。
+    #[derive(Eq)]
+    pub struct HomePolls {
+        pub title: String,
+        pub lede: String,
+        /// 一覧 (開催中) と、お題を作るページ。
+        pub links: Vec<NavLink>,
     }
 }
 

@@ -6,7 +6,9 @@ import { apiAllowed, safeNext } from "../worker/auth";
 import { buttonState, failureMessage, meLine, shareTarget } from "../src/lib/poll-vote";
 import { filterRows, performancesOf, pickFiles, type PickRow } from "../src/lib/poll-pick";
 import type { Card } from "../src/lib/poll-view";
-import { blocker, createFailure, requestBody, switchTarget, type Draft } from "../src/lib/poll-create";
+import { blocker, createFailure, requestBody, setlistCandidates, switchTarget, type Draft } from "../src/lib/poll-create";
+import { rowHtml as commentRowHtml, toggleHide } from "../src/lib/poll-comments";
+import { pollCardHtml } from "../src/lib/poll-view";
 
 const NOW = Date.UTC(2026, 11, 16, 3, 0, 0);
 const LATER = Math.floor(NOW / 1000) + 86400;
@@ -71,7 +73,7 @@ describe("お題を作る", () => {
   };
 
   it("ページはログインへの入口と島の枠だけで、検索には載せない", () => {
-    const p = createPage();
+    const p = createPage(NOW);
     expect(p.main).toContain("data-poll-create");
     expect(p.main).toContain(`href="/notes/login/?next=${encodeURIComponent("/polls/new/")}"`);
     expect(p.head.robots).toBe("noindex,follow");
@@ -323,12 +325,15 @@ describe("締切後の属性別とコメント", () => {
   });
 
   it("コメントは escape し、隠したものは本文の代わりに決まった一行。投票先の名前を添える", () => {
-    const html = commentsHtml(comments, texts, "song", cards);
+    const html = commentsHtml(comments, texts, "song", cards, "p1");
     expect(html).toContain("&lt;好き&gt;");
     expect(html).toContain("P&lt;1&gt;");
     expect(html).toContain("通報が多いため隠しています");
     expect(html).toContain("曲&lt;1&gt;");
-    expect(html).toContain("コメントを書く・通報するのはアプリから");
+    // ログインしていない人にはログインへの入口 (ログインしている人には島が組み直す)。
+    expect(html).toContain(`href="/notes/login/?next=${encodeURIComponent("/polls/p1/")}"`);
+    expect(html).toContain("data-poll-comments");
+    expect(html).toContain("data-comments-island");
     expect(pollPage(detail(), cards, NOW, comments, texts).main).toContain("poll-comments");
     expect(pollPage(detail(), cards, NOW).main).not.toContain("poll-comments");
   });
@@ -350,5 +355,124 @@ describe("締切後の属性別とコメント", () => {
     expect(html).toContain("&lt;曲&gt;");
     expect(html).toContain("全体では 2 位");
     expect(html).toContain("人数が少ないため伏せています");
+  });
+});
+
+describe("コメントを書く・♥・通報 (島)", () => {
+  const row = {
+    id: "c1",
+    body: "<好き>",
+    entityId: "s1",
+    authorName: "P<1>",
+    authorPublicId: "pub1",
+    likeCount: 2,
+    status: "published",
+    kind: "comment" as const,
+    isMine: false,
+    liked: true,
+    canLike: true,
+    timeLabel: "2時間前",
+    badge: null,
+    collapsedText: null,
+    collapsedAction: null,
+    hiddenByAuthor: false,
+    canHide: true,
+    canReport: true,
+    canEdit: false,
+  };
+  const t = { swipeEdit: "直す", swipeDelete: "消す", swipeHide: "非表示", swipeReport: "通報" };
+
+  it("中継はコメントの口を通す (運営の口は通さない)", () => {
+    expect(apiAllowed("GET", "/polls/p1/comments")).toBe(true);
+    expect(apiAllowed("GET", "/polls/p1/comments/me")).toBe(true);
+    expect(apiAllowed("PUT", "/polls/p1/comment")).toBe(true);
+    expect(apiAllowed("DELETE", "/polls/p1/comment")).toBe(true);
+    expect(apiAllowed("PUT", "/poll-comments/abc123/like")).toBe(true);
+    expect(apiAllowed("DELETE", "/poll-comments/abc123/like")).toBe(true);
+    expect(apiAllowed("POST", "/poll-comments/abc123/report")).toBe(true);
+    expect(apiAllowed("PUT", "/admin/poll-comments/abc123")).toBe(false);
+    expect(apiAllowed("POST", "/polls/p1/comment")).toBe(false);
+  });
+
+  it("行は escape し、コアが決めた操作だけを置く", () => {
+    const html = commentRowHtml(row, new Map([["s1", "曲<1>"]]), t);
+    expect(html).toContain("&lt;好き&gt;");
+    expect(html).toContain("P&lt;1&gt;");
+    expect(html).toContain("曲&lt;1&gt;");
+    expect(html).toContain('data-comment-like aria-pressed="true"');
+    expect(html).toContain("data-comment-report");
+    expect(html).toContain("data-comment-hide");
+    expect(html).not.toContain("data-comment-edit");
+    const mine = commentRowHtml({ ...row, isMine: true, canLike: false, canHide: false, canReport: false, canEdit: true }, new Map(), t);
+    expect(mine).toContain("data-comment-edit");
+    expect(mine).toContain("data-comment-delete");
+    expect(mine).not.toContain("data-comment-like");
+  });
+
+  it("畳んだ行は言葉と開く・戻すだけ", () => {
+    const reported = commentRowHtml({ ...row, kind: "reported", collapsedText: "通報が多いため隠しています", collapsedAction: "表示" }, new Map(), t);
+    expect(reported).toContain("data-comment-reveal");
+    expect(reported).not.toContain("&lt;好き&gt;");
+    const byAuthor = commentRowHtml({ ...row, kind: "hiddenByMe", collapsedText: "非表示にしたコメント", collapsedAction: "戻す", hiddenByAuthor: true }, new Map(), t);
+    expect(byAuthor).toContain('data-comment-restore data-author="pub1"');
+  });
+
+  it("非表示は同じ id を 1 つだけ持ち、外せる", () => {
+    let h = { commentIds: [], authorPublicIds: [] } as { commentIds: string[]; authorPublicIds: string[] };
+    h = toggleHide(h, "comment", "c1", true);
+    h = toggleHide(h, "comment", "c1", true);
+    h = toggleHide(h, "author", "pub1", true);
+    expect(h).toEqual({ commentIds: ["c1"], authorPublicIds: ["pub1"] });
+    expect(toggleHide(h, "comment", "c1", false).commentIds).toEqual([]);
+  });
+});
+
+describe("作るページの見本とセトリ", () => {
+  it("見本は一覧と同じ 1 枚で、押せない", () => {
+    const html = pollCardHtml({
+      id: "preview",
+      title: "<夏>",
+      target: "pair",
+      description: null,
+      totalVotes: 0,
+      open: true,
+      endsHtml: '<p class="poll__sub">締切 2026.12.26 10:00</p>',
+      topHtml: null,
+      hidden: true,
+      link: false,
+    });
+    expect(html).toContain("&lt;夏&gt;");
+    expect(html).toContain("ペア");
+    expect(html).toContain("締切 2026.12.26 10:00");
+    expect(html).toContain("締切まで順位と票数は伏せています。");
+    expect(html).not.toContain("<a ");
+  });
+
+  it("作るページに期間ごとの締切の行を置く", () => {
+    const main = createPage(NOW, [7, 14]).main;
+    expect(main).toContain("data-create-ends=");
+    expect(main).toContain("&quot;7&quot;");
+    expect(main).toContain("&quot;14&quot;");
+    expect(main).not.toContain("&quot;30&quot;");
+  });
+
+  it("公演で歌った曲を、曲順で披露の候補にする", () => {
+    const shows = [
+      { i: "sh2", n: "DAY2", f: "" },
+      { i: "sh1", n: "DAY1", f: "" },
+    ];
+    const songs = [
+      { i: "s0", n: "曲A", f: "" },
+      { i: "s1", n: "曲B", f: "" },
+      { i: "s2", n: "曲C", f: "" },
+    ];
+    const setlists = { byShow: [[2, 0], [1]] };
+    const key = (show: string, song: string) => `${show}|${song}`;
+    expect(setlistCandidates("sh2", setlists, shows, songs, key)).toEqual([
+      { id: "sh2|s2", label: "曲C (DAY2)" },
+      { id: "sh2|s0", label: "曲A (DAY2)" },
+    ]);
+    expect(setlistCandidates("sh1", setlists, shows, songs, key)).toEqual([{ id: "sh1|s1", label: "曲B (DAY1)" }]);
+    expect(setlistCandidates("nope", setlists, shows, songs, key)).toEqual([]);
   });
 });

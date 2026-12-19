@@ -411,6 +411,43 @@ pub fn career_year_options(current_year: u32) -> Vec<CareerYearOption> {
         .collect()
 }
 
+/// はじめての投票で 1 度だけ聞くシートの言葉 (アプリの VoterAttributesPromptSheet / VoterAttributesFields と同じ)。
+/// Web からは担当が見えないので、Web のシートは「担当ブランドを添える」を出さない (`footer` もそれに触れない)。
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct VoterAttributesPromptTexts {
+    pub title: String,
+    pub section: String,
+    pub footer: String,
+    pub gender: String,
+    pub age: String,
+    pub career: String,
+    /// 入力を捨てて投票を続ける (聞いたことにする)。
+    pub later: String,
+    /// 入力を保存して投票を続ける。
+    pub record: String,
+}
+
+pub fn voter_attributes_prompt_texts() -> VoterAttributesPromptTexts {
+    VoterAttributesPromptTexts {
+        title: "投票に添える属性".into(),
+        section: "あなたについて".into(),
+        footer: "アカウントに保存して、これからの投票すべてに添えます。アプリの設定のアカウントからいつでも変えられます。\
+                 どれも答えなくても投票できます。締切のあとに「女性P の 1 位」「P歴 10 年以上の 1 位」のように分けた結果が出ます。\
+                 10 人に満たない区分は出しません。"
+            .into(),
+        gender: "性別".into(),
+        age: "年代".into(),
+        career: "Pになった年".into(),
+        later: "あとで".into(),
+        record: "記録する".into(),
+    }
+}
+
+/// はじめての投票で聞くシートを出すか。アカウントにまだ保存が無い (`None`) か、保存はあるが聞いていない。
+pub fn voter_attributes_needs_prompt(account: Option<&VoterAttributes>) -> bool {
+    account.is_none_or(|a| !a.prompted)
+}
+
 /// 設定の行の値の文言 (「女性」「20代」「2018年」「答えない」)。
 pub fn voter_gender_label(g: Option<VoterGender>) -> String {
     match g {
@@ -973,6 +1010,16 @@ mod tests {
         let a = voter_attributes_from_json(r#"{"age":"20s","age_confirmed_epoch":100,"prompted":true}"#);
         assert_eq!(a.age, Some(AgeBand::Twenties));
         assert!(a.prompted);
+    }
+
+    #[test]
+    fn needs_prompt_until_asked_once() {
+        assert!(voter_attributes_needs_prompt(None), "アカウントにまだ無い");
+        assert!(voter_attributes_needs_prompt(Some(&VoterAttributes::default())), "保存はあるが聞いていない");
+        let asked = VoterAttributes { prompted: true, ..Default::default() };
+        assert!(!voter_attributes_needs_prompt(Some(&asked)), "一度聞いたら (あとでも) 聞かない");
+        let t = voter_attributes_prompt_texts();
+        assert!(!t.footer.contains("担当"), "Web のシートは担当に触れない");
     }
 
     #[test]

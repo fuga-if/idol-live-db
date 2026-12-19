@@ -169,6 +169,22 @@ pub fn performances(ctx: &Ctx, order: &[usize]) -> PollPickPerformances {
     PollPickPerformances { schema_version: SCHEMA_VERSION, by_song }
 }
 
+/// 公演ごとの歌った曲 (show.json の行の並び)。曲順で、同じ曲は 1 つ。
+pub fn setlists(ctx: &Ctx, order: &[usize]) -> PollPickSetlists {
+    let by_show = order
+        .iter()
+        .map(|&show| {
+            let mut seen = std::collections::HashSet::new();
+            ctx.snap
+                .sung_items_by_show(show as u32)
+                .map(|ii| ctx.snap.setlist_items[ii as usize].song)
+                .filter(|song| seen.insert(*song))
+                .collect()
+        })
+        .collect();
+    PollPickSetlists { schema_version: SCHEMA_VERSION, by_show }
+}
+
 /// 書き出す全部。1 回のシリアライズで本文を作る。
 pub fn files(ctx: &Ctx) -> Vec<PickFile> {
     let order = show_order(ctx);
@@ -179,6 +195,10 @@ pub fn files(ctx: &Ctx) -> Vec<PickFile> {
     out.push(PickFile {
         file: "performances.json".to_string(),
         json: serde_json::to_string(&performances(ctx, &order)).unwrap_or_default(),
+    });
+    out.push(PickFile {
+        file: "setlists.json".to_string(),
+        json: serde_json::to_string(&setlists(ctx, &order)).unwrap_or_default(),
     });
     out.push(PickFile { file: "brands.json".to_string(), json: serde_json::to_string(&brands(ctx)).unwrap_or_default() });
     out.push(PickFile { file: "texts.json".to_string(), json: serde_json::to_string(&texts()).unwrap_or_default() });
@@ -266,6 +286,36 @@ mod tests {
     fn hits(idx: &PollPickIndex, query: &str) -> Vec<String> {
         let needle = String::from_utf8(prepare_needle(query)).unwrap();
         idx.rows.iter().filter(|r| r.f.contains(&needle)).map(|r| r.i.clone()).collect()
+    }
+
+    #[test]
+    fn 公演ごとの歌った曲は曲順で音源再生の行を含まない() {
+        with_ctx(|ctx| {
+            let order = show_order(ctx);
+            let sl = setlists(ctx, &order);
+            assert_eq!(sl.by_show.len(), order.len());
+            let mut checked = 0;
+            for (row, &show) in order.iter().enumerate() {
+                let sung: Vec<u32> = ctx.snap.sung_items_by_show(show as u32).map(|ii| ctx.snap.setlist_items[ii as usize].song).collect();
+                let mut uniq = Vec::new();
+                for s in sung {
+                    if !uniq.contains(&s) {
+                        uniq.push(s);
+                    }
+                }
+                assert_eq!(sl.by_show[row], uniq);
+                if !uniq.is_empty() {
+                    checked += 1;
+                }
+            }
+            assert!(checked > 0, "セトリのある公演がある");
+            // 音源再生の行は入らない。
+            for item in ctx.snap.setlist_items.iter().filter(|i| !i.is_sung()) {
+                let row = order.iter().position(|&s| s as u32 == item.show).unwrap();
+                let sung_same = ctx.snap.sung_items_by_show(item.show).any(|ii| ctx.snap.setlist_items[ii as usize].song == item.song);
+                assert_eq!(sl.by_show[row].contains(&item.song), sung_same);
+            }
+        });
     }
 
     #[test]

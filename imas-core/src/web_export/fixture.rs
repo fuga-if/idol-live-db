@@ -1778,6 +1778,7 @@ fn home_page() -> HomePage {
         recent_shows: vec![show_summary(ShowContext::Home)],
         recent_shows_empty: None,
         recent_shows_more: nav("開催済みのライブへ", "/events/past/", false, None, None),
+        polls: super::emit::lists::home_polls(),
         app_note: content::app_note(),
         stat_tiles: site_tiles(true, false),
         brands: vec![brand_list_item(&brand_ml()), brand_list_item(&brand_cg())],

@@ -288,6 +288,20 @@ pub const FILTER_AXIS_BIRTH_MONTH: &str = "誕生月";
 pub const FILTER_AXIS_PREFECTURE: &str = "都道府県";
 pub const FILTER_AXIS_MONTH: &str = "月";
 
+// ---- みんなのお題 (/polls/) -----------------------------------------------------
+/// お題のページの名前。ヘッダの一覧・トップの案内・Worker が組むページの題で同じ語を使う。
+pub const POLLS_TITLE: &str = "みんなのお題";
+pub const POLLS_PATH: &str = "/polls/";
+pub const POLLS_NEW_PATH: &str = "/polls/new/";
+
+/// トップの「みんなのお題」の案内の文。票の上限はコアの `VOTE_LIMIT_PER_TARGET`。
+pub fn home_polls_lede() -> String {
+    format!(
+        "アプリと Web の利用者が出し合ったお題です。ログインすると 1 お題に {} 票まで入れられ、自分でお題も作れます。",
+        crate::domain::community_limits::VOTE_LIMIT_PER_TARGET
+    )
+}
+
 // ---- カレンダー -----------------------------------------------------------------
 pub const CALENDAR_TITLE: &str = "カレンダー";
 pub const CALENDAR_DESCRIPTION: &str = "アイドルマスターのライブ公演・楽曲リリース・誕生日・記念日のカレンダー。";

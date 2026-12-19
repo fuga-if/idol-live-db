@@ -109,6 +109,13 @@
       "current": false,
       "themeKey": null,
       "count": null
+    },
+    {
+      "label": "みんなのお題",
+      "path": "/polls/",
+      "current": false,
+      "themeKey": null,
+      "count": null
     }
   ],
   "utilityNav": [
@@ -129,13 +136,6 @@
     {
       "label": "年表",
       "path": "/timeline/",
-      "current": false,
-      "themeKey": null,
-      "count": null
-    },
-    {
-      "label": "お題",
-      "path": "/polls/",
       "current": false,
       "themeKey": null,
       "count": null

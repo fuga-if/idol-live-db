@@ -871,6 +871,170 @@ a.tl-list__row::before {
   font-size: var(--fs-footnote);
   color: var(--ds-ink2);
 }
+/* コメントの島 (ログインしている人)。書く入口と並べ替え、行の操作。 */
+.poll-comments__island[hidden],
+[data-comments-static][hidden] {
+  display: none;
+}
+.poll-comments__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp3);
+  padding: 0 var(--sp5) var(--sp3);
+}
+.poll-comments__more {
+  margin: var(--sp4) var(--sp5) 0;
+}
+.poll-comment--mine {
+  background: var(--ds-fill);
+}
+.poll-comment__time,
+.poll-comment__badge {
+  color: var(--ds-ink3);
+}
+.poll-comment__badge {
+  font-weight: 700;
+}
+.poll-comment__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp4);
+  margin-block-start: var(--sp2);
+  font-size: var(--fs-footnote);
+}
+.poll-comment__actions:empty {
+  display: none;
+}
+.poll-comment__actions .poll-comment__likes {
+  margin: 0;
+}
+.poll-comment__like {
+  padding: 0 var(--sp3);
+  min-block-size: 32px;
+  border: 1px solid var(--ds-line);
+  border-radius: 999px;
+  background: var(--ds-surface);
+  color: var(--ds-ink2);
+  font: inherit;
+  cursor: pointer;
+}
+.poll-comment__like[aria-pressed="true"] {
+  border-color: var(--ds-pick);
+  color: var(--ds-pick);
+  font-weight: 700;
+}
+.poll-comment__like:disabled {
+  opacity: 0.4;
+}
+/* 小窓 (コメントを書く・通報・非表示の選び方・属性を聞く)。 */
+.poll-dialog {
+  inline-size: min(34rem, calc(100vw - 32px));
+  max-block-size: calc(100dvh - 48px);
+  padding: 0;
+  border: 1px solid var(--ds-line);
+  border-radius: var(--r-ctl-md);
+  background: var(--ds-bg);
+  color: var(--ds-ink);
+}
+.poll-dialog::backdrop {
+  background: rgb(0 0 0 / 0.32);
+}
+.poll-dialog__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp4);
+  margin: 0;
+  padding: var(--sp5);
+}
+.poll-dialog__title {
+  margin: 0;
+  font-size: var(--fs-title3);
+}
+.poll-dialog__note {
+  margin: 0;
+  font-size: var(--fs-footnote);
+  color: var(--ds-ink2);
+}
+.poll-dialog__label {
+  font-size: var(--fs-footnote);
+  font-weight: 700;
+  color: var(--ds-ink2);
+}
+.poll-dialog__choices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.poll-dialog__choices > legend {
+  padding: 0;
+  margin-block-end: var(--sp2);
+  font-size: var(--fs-footnote);
+  font-weight: 700;
+  color: var(--ds-ink2);
+}
+.poll-dialog__choice {
+  justify-content: flex-start;
+}
+.poll-dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--sp3);
+}
+.poll-dialog__form .poll__error {
+  padding: 0;
+  border: 0;
+}
+.poll-dialog__form [hidden] {
+  display: none;
+}
+.poll-dialog .btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.poll-attrs__fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp3);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.poll-attrs__fields > legend {
+  padding: 0;
+  margin-block-end: var(--sp2);
+  font-weight: 700;
+}
+.poll-attrs__field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp4);
+}
+.poll-attrs__select {
+  min-block-size: 40px;
+  padding: 0 var(--sp3);
+  border: 1px solid var(--ds-line);
+  border-radius: var(--r-ctl-md);
+  background: var(--ds-surface);
+  color: var(--ds-ink);
+  font: inherit;
+}
+.poll-create__count--over {
+  color: var(--ds-danger);
+  font-weight: 700;
+}
+.poll-create__preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp2);
+}
 
 /* --- P名刺 (/p/) の名刺の外 -----------------------------------------------------
    名刺そのものは 91:55 の紙 (--ds-ticket。ダークでも明るいので、紙の上の墨・灰は
@@ -1058,4 +1222,14 @@ a.tl-list__row::before {
 .poll-create__submit .btn:disabled {
   opacity: 0.4;
   cursor: default;
+}
+
+/* トップの「みんなのお題」の入口 (中身は Worker が組むページにだけある)。 */
+.home-polls__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp2) var(--sp6);
+  margin: var(--sp3) 0 0;
+  padding: 0;
+  list-style: none;
 }

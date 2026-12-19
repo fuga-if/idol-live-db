@@ -360,7 +360,7 @@ async function servePolls(request: Request, url: URL, env: Env, ctx: ExecutionCo
 async function buildPoll(route: PollRoute, env: Env): Promise<Response> {
   const read = (path: string) => env.API.fetch(`${API}${path}`);
   try {
-    if (route.kind === "create") return shell(env, createPage(), 200, "website", true, POLLS_FRAME);
+    if (route.kind === "create") return shell(env, createPage(Date.now(), await createDays(env)), 200, "website", true, POLLS_FRAME);
     if (route.kind === "list") {
       const r = await api<PollRow[]>(env, `/polls?kinds=v2&limit=100${route.past ? "&status=past" : ""}`);
       if (typeof r === "number") return pollsUnavailable(env);
@@ -382,6 +382,18 @@ async function buildPoll(route: PollRoute, env: Env): Promise<Response> {
     return shell(env, pollPage(r, cards, Date.now(), c, texts), 200, "website", true, POLLS_FRAME);
   } catch {
     return pollsUnavailable(env);
+  }
+}
+
+/** お題を作るページの募集期間の選択肢 (imas-core が出す /poll-pick/create.json)。読めなければ既定。 */
+async function createDays(env: Env): Promise<number[] | undefined> {
+  try {
+    const res = await env.ASSETS.fetch(new Request(`${SITE_ORIGIN}/poll-pick/create.json`));
+    if (!res.ok) return undefined;
+    const days = ((await res.json()) as { days?: unknown }).days;
+    return Array.isArray(days) && days.every((d) => Number.isInteger(d)) ? (days as number[]) : undefined;
+  } catch {
+    return undefined;
   }
 }
 

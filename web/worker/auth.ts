@@ -50,13 +50,18 @@ const API_ALLOWED: { method: RegExp; path: RegExp }[] = [
   { method: /^POST$/, path: /^\/notes\/[a-z0-9]{1,20}\/report$/ },
   { method: /^(PUT|DELETE)$/, path: /^\/writers\/[a-z0-9]{1,20}\/follow$/ },
   { method: /^GET$/, path: /^\/songs\/[^/]{1,200}\/lyrics$/ },
-  // お題 (docs/WEB-POLLS.md)。作る、自分の票を重ねる 1 件読み、投票と取り消し、投票に添える属性。
+  // お題 (docs/WEB-POLLS.md)。作る、自分の票を重ねる 1 件読み、投票と取り消し、投票に添える属性 (読む・保存する)。
   // お題を作る (POST /polls) と、今日あと何件作れるか (GET /polls/quota は上の 1 件読みの形で通る)。
   { method: /^POST$/, path: /^\/polls$/ },
   { method: /^GET$/, path: /^\/polls\/[A-Za-z0-9_-]{1,64}$/ },
   { method: /^POST$/, path: /^\/polls\/[A-Za-z0-9_-]{1,64}\/votes$/ },
   { method: /^DELETE$/, path: /^\/polls\/[A-Za-z0-9_-]{1,64}\/votes\/[^/]{1,300}$/ },
   { method: /^(GET|PUT)$/, path: /^\/users\/me\/voter-attributes$/ },
+  // お題のコメント (docs/WEB-POLLS.md)。一覧 (自分が見られる中身)・自分の分、書く・取り下げる、♥、通報。
+  { method: /^GET$/, path: /^\/polls\/[A-Za-z0-9_-]{1,64}\/comments(\/me)?$/ },
+  { method: /^(PUT|DELETE)$/, path: /^\/polls\/[A-Za-z0-9_-]{1,64}\/comment$/ },
+  { method: /^(PUT|DELETE)$/, path: /^\/poll-comments\/[a-z0-9]{1,20}\/like$/ },
+  { method: /^POST$/, path: /^\/poll-comments\/[a-z0-9]{1,20}\/report$/ },
 ];
 /** 中継する本体の上限 (画像 5 MB + 余白)。 */
 const MAX_BODY = 6 * 1024 * 1024;

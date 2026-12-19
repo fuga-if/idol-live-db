@@ -104,3 +104,41 @@ export function rowHtml(v: EntryView, rank: number | null, votes: number | null)
   return href ? `<a class="${cls}"${themeAttr} href="${esc(href)}">${inner}</a>` : `<span class="${cls}"${themeAttr}>${inner}</span>`;
 }
 
+
+/** 一覧の 1 枚 (/polls/ の行と、お題を作るページの見本で同じものを使う)。 */
+export type PollCard = {
+  id: string;
+  title: string;
+  target: string;
+  description: string | null;
+  totalVotes: number;
+  open: boolean;
+  /** 「締切 2026.12.26 10:00」の行 (時刻の組み立ては呼ぶ側。src/ に new Date を書かないため)。 */
+  endsHtml: string;
+  /** 1 位の行 (伏せていない・票があるときだけ)。 */
+  topHtml: string | null;
+  /** 締切まで順位を伏せているか。 */
+  hidden: boolean;
+  /** 見本では行を押せないようにする。 */
+  link: boolean;
+};
+
+export function pollCardHtml(c: PollCard): string {
+  const title = c.link ? `<a class="u-underline-hover" href="/polls/${esc(c.id)}/">${esc(c.title)}</a>` : esc(c.title);
+  const go = c.open ? "投票する" : "結果を見る";
+  return (
+    `<section class="poll" id="poll-${esc(c.id)}" aria-labelledby="poll-${esc(c.id)}-title">` +
+    `<div class="poll__head"><div class="poll__top"><span class="poll__mark">${esc(TARGET_LABEL[c.target] ?? "")}</span>` +
+    `<span class="poll__votes"><b class="num num--large">${num(c.totalVotes)}</b><span class="num__unit">票</span></span></div>` +
+    `<h2 class="poll__title" id="poll-${esc(c.id)}-title">${title}</h2>` +
+    c.endsHtml +
+    (c.description ? `<p class="lede lede--small">${esc(c.description)}</p>` : "") +
+    `</div>` +
+    (c.topHtml ? `<ol class="poll__entries"><li>${c.topHtml}</li></ol>` : "") +
+    (c.hidden ? `<p class="poll__note">締切まで順位と票数は伏せています。</p>` : "") +
+    (c.link
+      ? `<a class="entry-link poll__app" href="/polls/${esc(c.id)}/"><span class="u-underline-hover">${go}</span><span class="chevron" aria-hidden="true">›</span></a>`
+      : `<p class="entry-link poll__app"><span>${go}</span><span class="chevron" aria-hidden="true">›</span></p>`) +
+    `</section>`
+  );
+}

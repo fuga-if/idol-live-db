@@ -134,3 +134,16 @@ web_dto! {
         pub name: String,
     }
 }
+
+web_dto! {
+    /// 公演ごとの歌った曲 (`poll-pick/setlists.json`)。お題を作るページで、主役が公演・種類が披露のときに
+    /// そのセトリ全曲を指定候補に入れる (アプリの作る画面と同じ)。
+    ///
+    /// `by_show[i]` は `show.json` の `rows[i]` で歌った曲の `song.json` の行の添字。曲順で、同じ曲は 1 つ
+    /// (コアの `Snapshot::sung_items_by_show`。音源再生の行は入らない)。
+    #[derive(Eq)]
+    pub struct PollPickSetlists {
+        pub schema_version: u32,
+        pub by_show: Vec<Vec<u32>>,
+    }
+}

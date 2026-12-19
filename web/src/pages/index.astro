@@ -13,7 +13,7 @@ import type { HomePage } from "../lib/schema/HomePage";
 /**
  * トップ = ハブの型 (DESIGN_SYSTEM §2.3)。
  * 主役 (次のライブの紙のチケット) → 記録の数 (電光掲示板) →
- * 一覧 (半券の行) → ブランドの判子の格子 → アプリの案内。
+ * 一覧 (半券の行) → みんなのお題の入口 → ブランドの判子の格子 → アプリの案内。
  * 何を何件出すか・並びは Rust の `HomePage` のまま。先頭 1 件をチケットにするのは見せ方の判断。
  */
 const home = page<HomePage>(routeData("home", "/"));
@@ -67,6 +67,22 @@ const [featured, ...restUpcoming] = home.upcoming;
         </ul>
       )
     }
+  </Section>
+
+  <Section id="home-polls" title={home.polls.title}>
+    <p class="lede lede--small">{home.polls.lede}</p>
+    <ul class="home-polls__links">
+      {
+        home.polls.links.map((l) => (
+          <li>
+            <a class="entry-link" href={l.path}>
+              <span class="u-underline-hover">{l.label}</span>
+              <span class="chevron" aria-hidden="true">›</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
   </Section>
 
   <Section id="home-brands" title="ブランドから探す" moreHref="/brands/">

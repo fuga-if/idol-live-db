@@ -88,7 +88,11 @@ const FETCH_ALLOWED: Record<string, string> = {
   // 締切後の属性別の結果。押したときだけ、Worker の中継 (/polls/<id>/segments.json) と静的ファイル。
   "src/lib/poll-segments.ts": "/polls/<id>/segments.json · /poll-pick/brands.json · /polls/cards.json",
   // お題を作るページ。ログインしている人だけ、選択肢 (静的) と今日の作成枠を読み、作ったお題を送る (Worker の中継)。
-  "src/lib/poll-create.ts": "/poll-pick/create.json · /api/polls/quota · /api/polls",
+  "src/lib/poll-create.ts": "/poll-pick/create.json · /poll-pick/{setlists,show,song}.json · /api/polls/quota · /api/polls",
+  // お題のコメント。ログインしている人だけ、Worker の中継 (/api/polls/<id>/comments…・/api/poll-comments/…) と札。
+  "src/lib/poll-comments.ts": "/api/polls/<id>/comments · /api/polls/<id>/comment · /api/poll-comments/<id>/{like,report} · /polls/cards.json",
+  // はじめての投票で聞く属性のシート。Worker の中継 (/api/users/me/voter-attributes) を読んで保存する。
+  "src/lib/poll-attrs.ts": "/api/users/me/voter-attributes",
 };
 
 describe("実行時の通信は同一オリジンだけ", () => {

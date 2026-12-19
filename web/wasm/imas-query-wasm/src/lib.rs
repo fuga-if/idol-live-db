@@ -361,6 +361,235 @@ pub fn poll_create_quota_note_json(quota_body: &str) -> Option<String> {
     serde_json::to_string(&serde_json::json!({ "text": note.text, "isExhausted": note.is_exhausted })).ok()
 }
 
+// ---------------------------------------------------------------------------
+// お題のコメント (Web の島。アプリと同じくコアの domain::poll_comments が決める)
+// ---------------------------------------------------------------------------
+
+/// コメントの決まった言葉・通報の理由・並べ替え・字数の上限。
+#[wasm_bindgen]
+pub fn poll_comment_texts_json() -> String {
+    use imas_core::domain::poll_comments::{
+        poll_comment_limits, poll_comment_report_reasons, poll_comment_sort_options, poll_comment_texts, PollCommentSort,
+    };
+    let t = poll_comment_texts();
+    let l = poll_comment_limits();
+    serde_json::json!({
+        "texts": {
+            "sectionTitle": t.section_title,
+            "composeTitle": t.compose_title,
+            "composeAsVoter": t.compose_as_voter,
+            "composeChooseEntity": t.compose_choose_entity,
+            "composePlaceholder": t.compose_placeholder,
+            "composeRule": t.compose_rule,
+            "reportTitle": t.report_title,
+            "reportButton": t.report_button,
+            "reportRule": t.report_rule,
+            "swipeHide": t.swipe_hide,
+            "swipeReport": t.swipe_report,
+            "swipeEdit": t.swipe_edit,
+            "swipeDelete": t.swipe_delete,
+            "hideThis": t.hide_this,
+            "hideAuthor": t.hide_author,
+            "deleteConfirmTitle": t.delete_confirm_title,
+            "deleteConfirmMessage": t.delete_confirm_message,
+            "emptyTitle": t.empty_title,
+            "emptyMessage": t.empty_message,
+        },
+        "reasons": poll_comment_report_reasons().into_iter().map(|r| serde_json::json!({ "wire": r.wire, "label": r.label })).collect::<Vec<_>>(),
+        "sorts": poll_comment_sort_options().into_iter().map(|o| serde_json::json!({
+            "sort": match o.sort { PollCommentSort::Popular => "popular", PollCommentSort::Latest => "latest" },
+            "label": o.label,
+        })).collect::<Vec<_>>(),
+        "limits": { "maxChars": l.max_chars, "maxLines": l.max_lines, "pageSize": l.page_size },
+    })
+    .to_string()
+}
+
+/// コメントの区画 (行ごとの ♥・通報・直す・非表示の可否、書く入口の言葉)。アプリと同じく `poll_comment_section`。
+///
+/// - `page_json`: `GET /polls/:id/comments` の応答本文 (読み込んだ分をまとめたもの)。
+/// - `mine_json`: `GET /polls/:id/comments/me` の応答本文。読めなかったら空文字。
+/// - `hides_json`: 端末に覚えた非表示 `{"commentIds":[],"authorPublicIds":[]}`。
+/// - `revealed_json`: 押して開いた畳みの id の配列。
+/// - `voted_names_json`: 自分の投票先の名前 `[{"entityId","name"}]`。
+#[wasm_bindgen]
+pub fn poll_comment_section_json(
+    page_json: &str,
+    mine_json: &str,
+    hides_json: &str,
+    revealed_json: &str,
+    signed_in: bool,
+    now_ms: f64,
+    voted_names_json: &str,
+) -> Option<String> {
+    use imas_core::domain::poll_comments::{
+        poll_comment_mine_from_json, poll_comment_page_from_json, poll_comment_section, PollCommentEntityName,
+        PollCommentEntryKind, PollCommentLocalHides, PollCommentRowKind, PollCommentSectionInput, PollCommentStatus,
+    };
+    #[derive(serde::Deserialize, Default)]
+    #[serde(rename_all = "camelCase", default)]
+    struct Hides {
+        comment_ids: Vec<String>,
+        author_public_ids: Vec<String>,
+    }
+    #[derive(serde::Deserialize)]
+    #[serde(rename_all = "camelCase")]
+    struct Name {
+        entity_id: String,
+        name: String,
+    }
+    let page = poll_comment_page_from_json(page_json)?;
+    let mine = if mine_json.is_empty() { None } else { poll_comment_mine_from_json(mine_json) };
+    let hides: Hides = serde_json::from_str(hides_json).unwrap_or_default();
+    let revealed: Vec<String> = serde_json::from_str(revealed_json).unwrap_or_default();
+    let names: Vec<Name> = serde_json::from_str(voted_names_json).unwrap_or_default();
+    let view = poll_comment_section(&PollCommentSectionInput {
+        has_more: page.next_offset.is_some(),
+        comments: page.comments,
+        total: page.total,
+        mine,
+        hides: PollCommentLocalHides { comment_ids: hides.comment_ids, author_public_ids: hides.author_public_ids },
+        revealed_ids: revealed,
+        signed_in,
+        now_ms: now_ms as i64,
+        voted_names: names.into_iter().map(|n| PollCommentEntityName { entity_id: n.entity_id, name: n.name }).collect(),
+        limit: None,
+    });
+    let rows: Vec<serde_json::Value> = view
+        .rows
+        .into_iter()
+        .map(|r| {
+            serde_json::json!({
+                "id": r.comment.id,
+                "body": r.comment.body,
+                "entityId": r.comment.entity_id,
+                "authorName": r.comment.author_name,
+                "authorPublicId": r.comment.author_public_id,
+                "likeCount": r.comment.like_count,
+                "status": match r.comment.status {
+                    PollCommentStatus::Published => "published",
+                    PollCommentStatus::Pending => "pending",
+                    PollCommentStatus::Hidden => "hidden",
+                },
+                "kind": match r.kind {
+                    PollCommentRowKind::Comment => "comment",
+                    PollCommentRowKind::Reported => "reported",
+                    PollCommentRowKind::HiddenByMe => "hiddenByMe",
+                },
+                "isMine": r.is_mine,
+                "liked": r.liked,
+                "canLike": r.can_like,
+                "timeLabel": r.time_label,
+                "badge": r.badge,
+                "collapsedText": r.collapsed_text,
+                "collapsedAction": r.collapsed_action,
+                "hiddenByAuthor": r.hidden_by_author,
+                "canHide": r.can_hide,
+                "canReport": r.can_report,
+                "canEdit": r.can_edit,
+            })
+        })
+        .collect();
+    serde_json::to_string(&serde_json::json!({
+        "rows": rows,
+        "countLabel": view.count_label,
+        "entry": {
+            "kind": match view.entry.kind {
+                PollCommentEntryKind::Write => "write",
+                PollCommentEntryKind::Edit => "edit",
+                PollCommentEntryKind::SignIn => "signIn",
+                PollCommentEntryKind::Disabled => "disabled",
+            },
+            "text": view.entry.text,
+        },
+        "isEmpty": view.is_empty,
+    }))
+    .ok()
+}
+
+/// 書くシートの字数・送れるか・欄の下の言葉。`status` が 0 なら断られていない。
+/// 断られたあとは、そのときの応答 (`status` と本文) と送った本文を渡す (コアの `poll_comment_draft`)。
+#[wasm_bindgen]
+pub fn poll_comment_draft_json(body: &str, status: u16, response_json: &str, sent_body: &str) -> String {
+    use imas_core::domain::poll_comments::{poll_comment_draft, poll_comment_rejection};
+    let rejection = (status != 0).then(|| poll_comment_rejection(status, response_json, sent_body));
+    let v = poll_comment_draft(body, rejection.as_ref());
+    serde_json::json!({
+        "counterLabel": v.counter_label,
+        "overLimit": v.over_limit,
+        "tooManyLines": v.too_many_lines,
+        "canSend": v.can_send,
+        "message": v.message,
+    })
+    .to_string()
+}
+
+/// 断られた応答の言葉 (♥・通報・取り下げの失敗にも使う)。
+#[wasm_bindgen]
+pub fn poll_comment_rejection_message(status: u16, response_json: &str, sent_body: &str) -> String {
+    imas_core::domain::poll_comments::poll_comment_rejection(status, response_json, sent_body).message
+}
+
+/// 書くシートで、どの投票先について書くかの初期値 (`GET /polls/:id/comments/me` の本文から)。
+#[wasm_bindgen]
+pub fn poll_comment_default_entity(mine_json: &str) -> Option<String> {
+    use imas_core::domain::poll_comments::{poll_comment_default_entity, poll_comment_mine_from_json};
+    poll_comment_default_entity(&poll_comment_mine_from_json(mine_json)?)
+}
+
+// ---------------------------------------------------------------------------
+// はじめての投票で聞く属性のシート
+// ---------------------------------------------------------------------------
+
+/// シートを出すか・言葉・選択肢・いまの値。`account_body` は `GET /users/me/voter-attributes` の本文。
+#[wasm_bindgen]
+pub fn voter_attrs_prompt_json(account_body: &str, current_year: u32) -> String {
+    use imas_core::domain::poll_v2::{
+        age_band_options, career_year_options, voter_attributes_needs_prompt, voter_attributes_prompt_texts,
+        voter_gender_options,
+    };
+    let account = voter_attributes_from_account(account_body);
+    let t = voter_attributes_prompt_texts();
+    let draft = account.clone().unwrap_or_default();
+    serde_json::json!({
+        "needsPrompt": voter_attributes_needs_prompt(account.as_ref()),
+        "texts": {
+            "title": t.title, "section": t.section, "footer": t.footer,
+            "gender": t.gender, "age": t.age, "career": t.career,
+            "later": t.later, "record": t.record,
+        },
+        "genders": voter_gender_options().into_iter().map(|o| serde_json::json!({ "label": o.label, "value": serde_json::to_value(o.value).unwrap_or_default() })).collect::<Vec<_>>(),
+        "ages": age_band_options().into_iter().map(|o| serde_json::json!({ "label": o.label, "value": serde_json::to_value(o.value).unwrap_or_default() })).collect::<Vec<_>>(),
+        "careers": career_year_options(current_year).into_iter().map(|o| serde_json::json!({ "label": o.label, "value": o.value })).collect::<Vec<_>>(),
+        "draft": {
+            "gender": serde_json::to_value(draft.gender).unwrap_or_default(),
+            "age": serde_json::to_value(draft.age).unwrap_or_default(),
+            "careerStartYear": draft.career_start_year,
+        },
+    })
+    .to_string()
+}
+
+/// シートを閉じたときに `PUT /users/me/voter-attributes` へ送る本文 (コアの `voter_attributes_settled`)。
+/// `record` が false (「あとで」) なら入力を捨てる。どちらでも聞いたことにする。
+/// 担当ブランドを添えるか (`share_brands`) は Web から変えないので、保存済みの値のまま。
+/// `draft_json` は `{"gender": "male"|null, "age": "20s"|null, "careerStartYear": 2018|null}`。
+#[wasm_bindgen]
+pub fn voter_attrs_settled_body(account_body: &str, draft_json: &str, record: bool) -> Option<String> {
+    use imas_core::domain::poll_v2::{voter_attributes_account_body, voter_attributes_settled, VoterAttributes};
+    #[derive(serde::Deserialize)]
+    #[serde(rename_all = "camelCase")]
+    struct Draft {
+        gender: Option<imas_core::domain::poll_v2::VoterGender>,
+        age: Option<imas_core::domain::poll_v2::AgeBand>,
+        career_start_year: Option<u32>,
+    }
+    let saved = voter_attributes_from_account(account_body).unwrap_or_default();
+    let d: Draft = serde_json::from_str(draft_json).ok()?;
+    let draft = VoterAttributes { gender: d.gender, age: d.age, career_start_year: d.career_start_year, ..saved.clone() };
+    Some(voter_attributes_account_body(&voter_attributes_settled(&saved, &draft, record)))
+}
+
 /// `"2026-10-06"` → `"2026.10.06 時点"`。既に `YYYY-MM-DD` である前提
 /// (`producer_card::encode_producer_card` が保証する) で、壊れていれば原文を出す。
 fn issued_on_display(issued_on: &str) -> String {
@@ -504,5 +733,68 @@ mod tests {
         assert_eq!(none["isExhausted"], true);
         assert!(none["text"].as_str().unwrap().contains("9:00"), "UTC の 0 時は日本時間の 9 時");
         assert!(poll_create_quota_note_json("{}").is_none());
+    }
+
+    #[test]
+    fn comment_section_is_built_by_the_core() {
+        let page = r#"{"comments":[{"id":"c1","body":"いい曲","entityId":"s1","author":{"name":"P","publicId":"p1"},"likeCount":2,"status":"published","createdAt":1790000000,"edited":false},
+                                    {"id":"c2","body":"","entityId":"s2","author":{"name":"Q","publicId":"p2"},"likeCount":0,"status":"hidden","createdAt":1790000000,"edited":true}],"total":1,"nextOffset":null}"#;
+        let mine = r#"{"comment":null,"likedIds":["c1"],"reportedIds":[],"votedEntityIds":["s1"],"canWrite":"ok"}"#;
+        let names = r#"[{"entityId":"s1","name":"曲A"}]"#;
+        let v: serde_json::Value = serde_json::from_str(
+            &poll_comment_section_json(page, mine, "{}", "[]", true, 1_790_003_600_000.0, names).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(v["entry"]["kind"], "write");
+        assert_eq!(v["entry"]["text"], "曲A に入れた理由をコメント");
+        assert_eq!(v["rows"][0]["liked"], true);
+        assert_eq!(v["rows"][0]["canLike"], true);
+        assert_eq!(v["rows"][1]["kind"], "reported", "通報で隠したものは畳む");
+        let out: serde_json::Value =
+            serde_json::from_str(&poll_comment_section_json(page, "", "{}", "[]", false, 0.0, "[]").unwrap()).unwrap();
+        assert_eq!(out["entry"]["kind"], "signIn");
+        assert_eq!(out["rows"][0]["canLike"], false);
+        assert!(poll_comment_section_json("{", "", "{}", "[]", false, 0.0, "[]").is_none());
+    }
+
+    #[test]
+    fn comment_draft_and_rejection_follow_the_core() {
+        let ok: serde_json::Value = serde_json::from_str(&poll_comment_draft_json("いい曲", 0, "", "")).unwrap();
+        assert_eq!(ok["canSend"], true);
+        assert_eq!(ok["counterLabel"], "3/140");
+        let ng = r#"{"error":"this word can't be posted","code":"ng_word","word":"下げ"}"#;
+        let blocked: serde_json::Value = serde_json::from_str(&poll_comment_draft_json("下げる", 422, ng, "下げる")).unwrap();
+        assert_eq!(blocked["canSend"], false, "禁止語を消すまで送れない");
+        assert!(poll_comment_rejection_message(429, r#"{"code":"cooldown"}"#, "x").contains("少し待って"));
+        assert_eq!(
+            poll_comment_default_entity(r#"{"comment":null,"likedIds":[],"reportedIds":[],"votedEntityIds":["a","b"],"canWrite":"ok"}"#),
+            Some("a".to_string())
+        );
+    }
+
+    #[test]
+    fn voter_prompt_asks_once_and_keeps_share_brands() {
+        let none: serde_json::Value = serde_json::from_str(&voter_attrs_prompt_json(r#"{"voter_attributes":null}"#, 2026)).unwrap();
+        assert_eq!(none["needsPrompt"], true);
+        assert_eq!(none["careers"][0]["value"], 2026);
+        assert_eq!(none["genders"][2]["value"], serde_json::Value::Null, "答えない");
+        let account = r#"{"voter_attributes":{"gender":"female","share_brands":true,"prompted":true}}"#;
+        let asked: serde_json::Value = serde_json::from_str(&voter_attrs_prompt_json(account, 2026)).unwrap();
+        assert_eq!(asked["needsPrompt"], false);
+        assert_eq!(asked["draft"]["gender"], "female");
+
+        let later: serde_json::Value = serde_json::from_str(
+            &voter_attrs_settled_body(r#"{"voter_attributes":null}"#, r#"{"gender":"male","age":null,"careerStartYear":null}"#, false).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(later["voter_attributes"]["prompted"], true);
+        assert_eq!(later["voter_attributes"]["gender"], serde_json::Value::Null, "あとでは入力を捨てる");
+        let rec: serde_json::Value = serde_json::from_str(
+            &voter_attrs_settled_body(account, r#"{"gender":"male","age":"20s","careerStartYear":2019}"#, true).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(rec["voter_attributes"]["gender"], "male");
+        assert_eq!(rec["voter_attributes"]["career_start_year"], 2019);
+        assert_eq!(rec["voter_attributes"]["share_brands"], true, "担当を添えるかは保存済みのまま");
     }
 }

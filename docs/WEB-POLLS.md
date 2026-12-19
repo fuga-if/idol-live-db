@@ -8,7 +8,7 @@ Web でもアプリと同じようにお題を見て投票できるようにす�
 | 項目 | 決定 |
 |---|---|
 | 位置づけ | 「Web は表示専用」の例外。ノート (`/notes/*`) と同じ扱い |
-| 機能の範囲 | アプリと同等 (お題を作る・投票・取り消し・まだ票の無い候補を選ぶピッカー・投票者属性・締切後の属性別結果・コメント)。コメントは今は読むだけ |
+| 機能の範囲 | アプリと同等 (お題を作る・投票・取り消し・まだ票の無い候補を選ぶピッカー・投票者属性とはじめての投票で聞くシート・締切後の属性別結果・コメントを読む・書く・♥・通報・非表示) |
 | ページ | 一覧 `/polls/`、お題ごとの `/polls/<id>/`、作る `/polls/new/` |
 | 組み方 | 静的に焼かず、`web/worker/` がノートと同じ方法で組む (下記) |
 | 票数の新しさ | 誰が見ても最大約 60 秒遅れ (エッジに置く HTML の寿命) |
@@ -32,7 +32,7 @@ Web でもアプリと同じようにお題を見て投票できるようにす�
    - 候補の名前・色・Web の URL は `GET /cards?keys=song:<id>,idol:<id>,…` で引く。中身は公開データ API の D1 の札 (`docs` 表、kind = `card`。ノートの差し込みと同じもの)。ペアは `idol:a` と `idol:b`、披露は `show:<show_id>` と `song:<song_id>` の 2 枚を引く。
 3. `HTMLRewriter` で `<head>` と main の中身を差し込み、組んだ HTML をエッジに 60 秒置く。
 4. ログインしている人 (目印 `__Host-in` がある人) だけ、ページの島が `/api/polls/<id>?kinds=v2` を読んで自分の票を重ねる。
-5. コメントはいいねの多い順に 20 件まで、Worker が読むだけの節として組む。決まった言葉 (見出し・隠したときの一行・「アプリから」) はコアの `poll_comment_texts` の写し (`/poll-pick/texts.json`) を Worker が静的アセットから読む。書く・いいね・通報はアプリから。
+5. コメントはいいねの多い順に 20 件まで、Worker が誰が見ても同じ節として組む (下の「コメント」)。決まった言葉 (見出し・隠したときの一行・ログインへの誘い) はコアの `poll_comment_texts` の写し (`/poll-pick/texts.json`) を Worker が静的アセットから読む。
 6. 締切後の属性別の結果は「属性別の結果を見る」を押したときに島が組む。集計は `/polls/<id>/segments.json` (Worker が API の `/polls/<id>/segments` を中継し 1 時間置く)、見せ方はコアの `poll_segment_view` (wasm の `poll_segment_view_json`)、担当の区分の名前は `/poll-pick/brands.json`。
 
 ## 候補ピッカー
@@ -60,10 +60,29 @@ Web でもアプリと同じようにお題を見て投票できるようにす�
 - 字数はコアの `community_limits` (サーバと同じ UTF-16・前後の空白) を wasm の `poll_input_json` で数え、上限で切る。「今日あと何件作れるか」は `GET /api/polls/quota` をコアの `poll_create_quota_note` (wasm の `poll_create_quota_note_json`) で文にする。戻る時刻は日本時間。
 - 指定候補と主役は候補ピッカーで選ぶ (押し手の言葉だけ「追加」「主役にする」に替える)。ペア・披露の候補 id もピッカーがコアで組む。
 - 送り先は `POST /api/polls` (中継の許可リストに足した)。できたらそのお題のページへ移る。一覧はエッジに 60 秒置くので、新しいお題が一覧に出るまで最大 60 秒かかる。
-- アプリにあって Web に無いもの: 一覧での見え方の見本、主役が公演で種類が披露のときにセトリ全曲を指定候補に入れる動き。
+- 上に一覧での見え方の見本を出す。一覧の行と同じ `pollCardHtml` (`src/lib/poll-view.ts`) で組み、締切の行は Worker がいまの時刻から募集期間ごとに組んでページに置く (`data-create-ends`。src/ に `new Date` を書かないため)。
+- 主役が公演で種類が披露なら、その公演で歌った曲を全部指定候補にして「候補指定」にする (アプリの `fillSetlistIfNeeded` と同じ)。歌った曲と曲順はコアの `Snapshot::sung_items_by_show` を web-export が `/poll-pick/setlists.json` に写したもの (音源再生の行は入らない)。
+
+## コメント
+
+Worker が組んだ節は誰が見ても同じ (いいね順に 20 件、隠したものは本文を出さない)。ログインしている人には、島 (`src/lib/poll-comments.ts`) が組み直す。
+
+- どの行に何を出すか (♥・通報・直す・消す・非表示・畳み)、書く入口の言葉、時刻の言い方 (「2時間前」) は、アプリと同じくコアの `poll_comment_section` (wasm の `poll_comment_section_json`)。
+- 書くシートの字数・送れるか・断られたときの言葉はコアの `poll_comment_draft` / `poll_comment_rejection`。どの投票先について書くかの初期値は `poll_comment_default_entity`。
+- 通報の理由と決まった言葉はコアの `poll_comment_report_reasons` / `poll_comment_texts`。
+- 自分で非表示にしたコメントと書き手は、アプリと同じく端末にだけ覚える (ブラウザの localStorage。読めなければそのページの間だけ)。
+- 並べ替え (♥の多い順・新しい順) と「もっと見る」(20 件ずつ)。
+- 中継の許可リストに足した口: `GET /polls/<id>/comments`・`GET /polls/<id>/comments/me`・`PUT|DELETE /polls/<id>/comment`・`PUT|DELETE /poll-comments/<id>/like`・`POST /poll-comments/<id>/report`。運営の口 (`/admin/poll-comments/*`) は通さない。
+- 投票・取り消しのあとは「書けるか」を読み直す (投票の島が `poll:voted` を投げる)。
+
+## はじめての投票で聞く属性
+
+アカウントの属性をまだ聞いていない人 (保存が無い・`prompted` が偽) には、はじめての投票の前に 1 度だけ小窓で聞く (`src/lib/poll-attrs.ts`。アプリの `VoterAttributesPromptSheet` と同じ)。
+
+- 出すかはコアの `voter_attributes_needs_prompt`、言葉と選択肢 (性別・年代・Pになった年) はコアの `voter_attributes_prompt_texts` と各 `*_options`。
+- 「あとで」でも「記録する」でも聞いたことにして投票を続ける。保存する値はコアの `voter_attributes_settled` (wasm の `voter_attrs_settled_body`) で決め、`PUT /api/users/me/voter-attributes` に送る。送れなくても投票は続ける。
+- Web からは担当が見えないので「担当ブランドを添える」は出さず、保存済みの値のまま残す。
 
 ## 未決
 
-- ひとことを書く・いいね・通報を Web に入れるか (入れるなら `/api/*` の許可リストに足す)。
-- 作る画面に、一覧での見え方の見本と、主役の公演のセトリから披露の候補を埋める動きを入れるか。
-- 属性をまだ保存していない人に、アプリのように初回の投票で聞くシートを Web でも出すか (今は聞かず、保存してある値だけを添える)。
+- お題のページの e2e (Worker が API から組むので、静的ビルドの e2e では開けない)。

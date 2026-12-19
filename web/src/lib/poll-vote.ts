@@ -11,7 +11,11 @@
  * - まだ票の無い候補は、候補ピッカー (poll-pick.ts) で選んで投票する。選んだ候補は一覧の末尾に足す。
  * - 票には投票者の属性 (attrs) を添える。中身はアプリと同じくコアの voter_attrs_payload (wasm) が
  *   アカウントの値 (/api/users/me/voter-attributes) から決める。担当は Web から見えないのでブランドは添えない。
+ * - まだ属性を聞いていない人には、はじめての投票の前に 1 度だけ聞く (poll-attrs.ts)。
+ * - 票が入ったら・取り消したら `poll:voted` を投げる (コメントの島が「書けるか」を読み直す)。
  */
+import { ensureVoterPrompt } from "./poll-attrs";
+import { startComments } from "./poll-comments";
 import { mountPicker } from "./poll-pick";
 import { startSegments } from "./poll-segments";
 import { cardKeys, entryView, num, rowHtml, type Card } from "./poll-view";
@@ -34,6 +38,7 @@ export function startPolls(): void {
   // 締切後の属性別の結果は、ログインしていなくても見られる。
   startSegments(root);
   void startPoll(root);
+  startComments(root);
 }
 
 /** `/polls/#poll-<id>` → `/polls/<id>/`。アプリが入っていればその前にアプリが開く (Universal Links)。 */
@@ -59,10 +64,14 @@ function signedIn(): boolean {
 
 /** 投票者の属性を、はじめて投票するときに 1 度だけ組む。読めなければ添えない (票は入れる)。 */
 let attrsCache: Promise<Record<string, unknown> | null> | null = null;
+/** P 歴の区分を数える年 (ビルドが決めた meta.todayJst の年)。 */
+function currentYear(): number {
+  return Number(document.querySelector<HTMLElement>("[data-current-year]")?.dataset.currentYear ?? "");
+}
 function voteAttrs(): Promise<Record<string, unknown> | null> {
   attrsCache ??= (async () => {
     try {
-      const year = Number(document.querySelector<HTMLElement>("[data-current-year]")?.dataset.currentYear ?? "");
+      const year = currentYear();
       if (!Number.isInteger(year) || year < 2000) return null;
       const res = await fetch("/api/users/me/voter-attributes", { credentials: "same-origin", headers: { Accept: "application/json" } });
       if (!res.ok) return null;
@@ -239,6 +248,8 @@ class PollState {
     const base = `/api/polls/${encodeURIComponent(this.id)}/votes`;
     let res: Response;
     try {
+      // はじめての投票なら、属性を聞いてから (保存したら添える中身を読み直す)。
+      if (!voted && (await ensureVoterPrompt(currentYear()))) attrsCache = null;
       const attrs = voted ? null : await voteAttrs();
       res = voted
         ? await fetch(`${base}/${encodeURIComponent(entityId)}`, { method: "DELETE", credentials: "same-origin" })
@@ -272,6 +283,7 @@ class PollState {
     }
     this.root.querySelector<HTMLElement>("[data-poll-error]")?.setAttribute("hidden", "");
     this.render();
+    document.dispatchEvent(new CustomEvent("poll:voted"));
     return true;
   }
 }

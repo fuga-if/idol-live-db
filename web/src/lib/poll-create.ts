@@ -8,9 +8,13 @@
  * - 指定候補と主役は候補ピッカー (poll-pick.ts) で選ぶ。ペア・披露の id もピッカーがコアで組む。
  * - 送り先は /api/polls (Worker の中継)。できたらそのお題のページへ移る。
  * - ログインの目印 (__Host-in) が無ければ何も読まない。Worker が置いた「ログインしてお題を作る」が見える。
+ * - 上に一覧での見え方の見本を出す (一覧と同じ pollCardHtml。締切の行は Worker がいまの時刻から組んで置く)。
+ * - 主役が公演で種類が披露なら、その公演で歌った曲 (コアの `/poll-pick/setlists.json`) を全部指定候補にする
+ *   (アプリの作る画面の fillSetlistIfNeeded と同じ)。
  */
 import { mountPicker, type PickWords } from "./poll-pick";
-import { esc } from "./poll-view";
+import { esc, pollCardHtml } from "./poll-view";
+import type { PickRow } from "./poll-pick";
 import type { PollCreateForm } from "./schema/PollCreateForm";
 import type { PollCreateTarget } from "./schema/PollCreateTarget";
 
@@ -18,7 +22,11 @@ import type { PollCreateTarget } from "./schema/PollCreateTarget";
 type CreateForm = PollCreateForm;
 type Target = PollCreateTarget;
 type Input = { length: number; max: number; clamped: string; acceptable: boolean };
-type Wasm = { input(field: "title" | "description", text: string): Input | null; quota(body: string): { text: string; isExhausted: boolean } | null };
+type Wasm = {
+  input(field: "title" | "description", text: string): Input | null;
+  quota(body: string): { text: string; isExhausted: boolean } | null;
+  performance(showId: string, songId: string): string;
+};
 
 export type Scope = "all" | "brand" | "manual";
 export type Draft = {
@@ -82,6 +90,33 @@ export function createFailure(status: number, error: string | undefined): string
   return "作成に失敗しました。時間をおいて再試行してください。";
 }
 
+/**
+ * 公演で歌った曲を、披露の指定候補 (`show_id|song_id`) にする。並びと歌ったかはコアの setlists.json のまま。
+ * `key` はコアの poll_performance_key。公演が索引に無ければ空。
+ */
+export function setlistCandidates(
+  showId: string,
+  setlists: { byShow: number[][] },
+  shows: PickRow[],
+  songs: PickRow[],
+  key: (show: string, song: string) => string
+): { id: string; label: string }[] {
+  const row = shows.findIndex((r) => r.i === showId);
+  if (row < 0) return [];
+  const show = shows[row]!;
+  const seen = new Set<string>();
+  const out: { id: string; label: string }[] = [];
+  for (const si of setlists.byShow[row] ?? []) {
+    const song = songs[si];
+    if (!song) continue;
+    const id = key(show.i, song.i);
+    if (seen.has(id)) continue;
+    seen.add(id);
+    out.push({ id, label: `${song.n} (${show.n})` });
+  }
+  return out;
+}
+
 /** 種類を替えたとき: 指定候補は捨て (種類が混ざらないように)、カテゴリは新しい組に無ければ外す。 */
 export function switchTarget(d: Draft, next: Target): Draft {
   const keep = d.category && next.categories.some((c) => c.wire === d.category) ? d.category : null;
@@ -100,6 +135,7 @@ async function loadWasm(): Promise<Wasm> {
       const j = mod.poll_create_quota_note_json(body);
       return j ? (JSON.parse(j) as { text: string; isExhausted: boolean }) : null;
     },
+    performance: (show, song) => mod.poll_performance_key(show, song),
   };
 }
 
@@ -126,6 +162,9 @@ class Creator {
   private d: Draft;
   private exhausted = false;
   private busy = false;
+  /** 見本の締切の行 (募集期間の日数 → HTML)。 */
+  private ends: Record<string, string> = {};
+  private setlistData: Promise<{ setlists: { byShow: number[][] }; shows: PickRow[]; songs: PickRow[] } | null> | null = null;
 
   constructor(
     private root: HTMLElement,
@@ -153,11 +192,17 @@ class Creator {
 
   start(): void {
     const f = this.form;
+    try {
+      this.ends = JSON.parse(this.root.dataset.createEnds ?? "{}") as Record<string, string>;
+    } catch {
+      this.ends = {};
+    }
     const radio = (name: string, value: string, label: string, checked: boolean, hint = "") =>
       `<label class="poll-create__choice"><input type="radio" name="${name}" value="${esc(value)}"${checked ? " checked" : ""}>` +
       `<span class="poll-create__choice-text"><span>${esc(label)}</span>${hint ? `<span class="poll-create__hint">${esc(hint)}</span>` : ""}</span></label>`;
     this.body.innerHTML =
       `<p class="poll-create__note" data-create-quota hidden></p>` +
+      `<div class="poll-create__preview"><p class="poll-create__hint">一覧での見え方</p><div class="poll-list" data-create-preview></div></div>` +
       `<form class="poll-create__form" data-create-form novalidate>` +
       `<fieldset class="poll-create__field"><legend>投票対象</legend><div class="poll-create__choices poll-create__choices--grid">` +
       f.targets.map((t) => radio("target", t.wire, t.label, t.wire === this.d.target)).join("") +
@@ -211,6 +256,7 @@ class Creator {
         if (next) this.d = switchTarget(this.d, next);
         this.renderCategories();
         this.renderScope();
+        void this.fillSetlistIfNeeded();
       } else if (t.name === "category") {
         this.d.category = t.value;
       } else if (t.name === "scope") {
@@ -250,6 +296,7 @@ class Creator {
       if (t?.closest("[data-create-subject-clear]")) {
         this.d.subject = null;
         this.renderSubject();
+        this.refresh();
       }
     });
     form.addEventListener("submit", (ev) => {
@@ -344,6 +391,8 @@ class Creator {
       vote: async (e, name) => {
         this.d.subject = { kind, id: e, label: name || e };
         this.renderSubject();
+        this.refresh();
+        void this.fillSetlistIfNeeded();
         return true;
       },
       words: SUBJECT_WORDS,
@@ -352,11 +401,60 @@ class Creator {
     el.querySelector<HTMLButtonElement>("[data-pick-open]")?.click();
   }
 
+  /** 主役が公演で種類が披露なら、その公演で歌った曲を全部指定候補にして「候補指定」にする。 */
+  private async fillSetlistIfNeeded(): Promise<void> {
+    const s = this.d.subject;
+    if (this.d.target !== "performance" || s?.kind !== "show") return;
+    this.setlistData ??= (async () => {
+      try {
+        const get = async (f: string) => {
+          const res = await fetch(`/poll-pick/${f}.json`, { headers: { Accept: "application/json" } });
+          if (!res.ok) throw new Error(String(res.status));
+          return res.json();
+        };
+        const [setlists, shows, songs] = await Promise.all([get("setlists"), get("show"), get("song")]);
+        return { setlists, shows: shows.rows, songs: songs.rows };
+      } catch {
+        this.setlistData = null;
+        return null;
+      }
+    })();
+    const data = await this.setlistData;
+    // 読み込むあいだに主役や種類が替わっていたらやめる。
+    if (!data || this.d.target !== "performance" || this.d.subject?.id !== s.id) return;
+    this.d.manual = setlistCandidates(s.id, data.setlists, data.shows, data.songs, this.wasm.performance).slice(0, this.form.manualMax);
+    this.d.scope = "manual";
+    const radio = this.body.querySelector<HTMLInputElement>('input[name="scope"][value="manual"]');
+    if (radio) radio.checked = true;
+    this.renderScope();
+    this.refresh();
+  }
+
+  private renderPreview(): void {
+    const box = this.body.querySelector<HTMLElement>("[data-create-preview]");
+    if (!box) return;
+    const title = this.d.title.trim();
+    const description = this.d.description.trim();
+    box.innerHTML = pollCardHtml({
+      id: "preview",
+      title: title || "お題のタイトル",
+      target: this.d.target,
+      description: description || null,
+      totalVotes: 0,
+      open: true,
+      endsHtml: this.ends[String(this.d.days)] ?? "",
+      topHtml: null,
+      hidden: this.d.hideInterim,
+      link: false,
+    });
+  }
+
   private titleOk(): boolean {
     return this.wasm.input("title", this.d.title)?.acceptable ?? false;
   }
 
   private refresh(): void {
+    this.renderPreview();
     for (const [field, sel] of [
       ["title", "[data-create-title-count]"],
       ["description", "[data-create-desc-count]"],

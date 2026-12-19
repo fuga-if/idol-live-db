@@ -10,7 +10,7 @@
 // 文字はすべて esc を通す。style 属性は書かない (CSP の style-src 'self' で捨てられる)。
 
 import type { Page } from "./render";
-import { TARGET_LABEL, VOTE_LIMIT, cardKeys, entryView, esc, num, rowHtml, type Card, type EntryView } from "../src/lib/poll-view";
+import { TARGET_LABEL, VOTE_LIMIT, cardKeys, entryView, esc, num, pollCardHtml, rowHtml, type Card, type EntryView } from "../src/lib/poll-view";
 
 export { VOTE_LIMIT, cardKeys, entryView, rowHtml, type Card };
 
@@ -67,6 +67,8 @@ export type PollComments = { comments: PollComment[]; total: number };
 
 /** お題のページの決まった言葉 (imas-core が出す /poll-pick/texts.json。アプリと同じ言葉)。 */
 export type PollTexts = { commentsTitle: string; commentReported: string; commentsEmpty: string; commentsInApp: string };
+/** お題を作るページの見本に出す締切 (募集期間の日数 → 「締切 …」の行)。 */
+export const CREATE_DAYS_FALLBACK = [7, 14, 30];
 
 /** 1 件のページに並べるコメントの数 (いいねの多い順)。 */
 export const MAX_COMMENTS = 20;
@@ -104,7 +106,7 @@ function crumbs(items: { name: string; path?: string }[]): string {
   return `<nav class="crumbs" aria-label="パンくず"><ol>${li}</ol></nav>`;
 }
 
-function endsLine(open: boolean, endsAt: number): string {
+export function endsLine(open: boolean, endsAt: number): string {
   return `<p class="poll__sub">${open ? "締切" : "終了"} <time datetime="${new Date(endsAt * 1000).toISOString()}">${endsDisplay(endsAt)}</time></p>`;
 }
 
@@ -115,19 +117,18 @@ export function listPage(rows: PollRow[], cards: Record<string, Card>, past: boo
       const open = isOpen(p.status, p.ends_at, nowMs);
       const hidden = !!p.hide_interim && open;
       const top = !hidden && p.top_entity_id ? entryView(p.target_type, p.top_entity_id, cards) : null;
-      return (
-        `<section class="poll" id="poll-${esc(p.id)}" aria-labelledby="poll-${esc(p.id)}-title">` +
-        `<div class="poll__head"><div class="poll__top"><span class="poll__mark">${esc(TARGET_LABEL[p.target_type] ?? "")}</span>` +
-        `<span class="poll__votes"><b class="num num--large">${num(p.total_votes)}</b><span class="num__unit">票</span></span></div>` +
-        `<h2 class="poll__title" id="poll-${esc(p.id)}-title"><a class="u-underline-hover" href="/polls/${esc(p.id)}/">${esc(p.title)}</a></h2>` +
-        endsLine(open, p.ends_at) +
-        (p.description ? `<p class="lede lede--small">${esc(p.description)}</p>` : "") +
-        `</div>` +
-        (top ? `<ol class="poll__entries"><li>${rowHtml(top, 1, p.top_vote_count ?? 0)}</li></ol>` : "") +
-        (hidden ? `<p class="poll__note">締切まで順位と票数は伏せています。</p>` : "") +
-        `<a class="entry-link poll__app" href="/polls/${esc(p.id)}/"><span class="u-underline-hover">${open ? "投票する" : "結果を見る"}</span><span class="chevron" aria-hidden="true">›</span></a>` +
-        `</section>`
-      );
+      return pollCardHtml({
+        id: p.id,
+        title: p.title,
+        target: p.target_type,
+        description: p.description,
+        totalVotes: p.total_votes,
+        open,
+        endsHtml: endsLine(open, p.ends_at),
+        topHtml: top ? rowHtml(top, 1, p.top_vote_count ?? 0) : null,
+        hidden,
+        link: true,
+      });
     })
     .join("");
   const tabs =
@@ -157,12 +158,14 @@ export function listPage(rows: PollRow[], cards: Record<string, Card>, past: boo
  * お題を作るページ (/polls/new/)。中身は誰が見ても同じ枠だけで、フォームは島 (src/lib/poll-create.ts) が
  * `poll-pick/create.json` (コアが出す選択肢と上限) から組む。ログインしていなければログインへの入口だけが見える。
  */
-export function createPage(): Page {
+export function createPage(nowMs: number, days: number[] = CREATE_DAYS_FALLBACK): Page {
+  // 見本の締切の行は、いまの時刻から Worker が組んで置く (島は src/ に new Date を書かない)。
+  const ends = Object.fromEntries(days.map((d) => [String(d), endsLine(true, Math.floor(nowMs / 1000) + d * 86400)]));
   const main =
     `<div class="list-body"><div class="list-head">${crumbs([{ name: "ホーム", path: "/" }, { name: "みんなのお題", path: "/polls/" }, { name: "お題を作る" }])}` +
     `<div class="list-head__title"><h1>お題を作る</h1></div>` +
     `<p class="u-muted">お題を作って、みんなに推しを投票してもらおう。期間中は誰でも ${VOTE_LIMIT} 票まで投票できます。</p></div>` +
-    `<section class="poll-create" data-poll-create>` +
+    `<section class="poll-create" data-poll-create data-create-ends="${esc(JSON.stringify(ends))}">` +
     `<a class="btn poll__login" data-create-login href="/notes/login/?next=${encodeURIComponent("/polls/new/")}">ログインしてお題を作る</a>` +
     `<div data-create-body hidden></div>` +
     `</section></div>`;
@@ -219,7 +222,7 @@ export function pollPage(d: PollDetail, cards: Record<string, Card>, nowMs: numb
         `<div class="poll-seg__body" data-seg-body hidden></div></div>`
       : "") +
     `</section>` +
-    (comments && texts ? commentsHtml(comments, texts, p.target_type, cards) : "") +
+    (comments && texts ? commentsHtml(comments, texts, p.target_type, cards, p.id) : "") +
     `</div>`;
   return {
     head: {
@@ -253,8 +256,11 @@ function dateDisplay(epoch: number): string {
   return endsDisplay(epoch).slice(0, 10);
 }
 
-/** コメントの節。読むだけ (書く・いいね・通報はアプリから)。 */
-export function commentsHtml(c: PollComments, t: PollTexts, target: string, cards: Record<string, Card>): string {
+/**
+ * コメントの節。ここでは誰が見ても同じ一覧だけを組む。ログインしている人には島 (src/lib/poll-comments.ts) が
+ * 自分の ♥・通報・書く入口を重ねて組み直す。ログインしていなければログインへの入口だけが見える。
+ */
+export function commentsHtml(c: PollComments, t: PollTexts, target: string, cards: Record<string, Card>, pollId = ""): string {
   const items = c.comments
     .slice(0, MAX_COMMENTS)
     .map((m) => {
@@ -271,10 +277,13 @@ export function commentsHtml(c: PollComments, t: PollTexts, target: string, card
     })
     .join("");
   return (
-    `<section class="poll-comments" aria-labelledby="poll-comments-title">` +
-    `<h2 class="poll-comments__title" id="poll-comments-title">${esc(t.commentsTitle)} <span class="num__unit">${num(c.total)}</span></h2>` +
+    `<section class="poll-comments" aria-labelledby="poll-comments-title" data-poll-comments>` +
+    `<h2 class="poll-comments__title" id="poll-comments-title">${esc(t.commentsTitle)} <span class="num__unit" data-comments-count>${num(c.total)}</span></h2>` +
+    `<div data-comments-static>` +
     (items ? `<ol class="poll-comments__list">${items}</ol>` : `<p class="poll__note">${esc(t.commentsEmpty)}</p>`) +
-    `<p class="poll__note">${esc(t.commentsInApp)}</p>` +
+    `<p class="poll__note"><a class="u-underline-hover" href="/notes/login/?next=${encodeURIComponent(`/polls/${pollId}/`)}">${esc(t.commentsInApp)}</a></p>` +
+    `</div>` +
+    `<div class="poll-comments__island" data-comments-island hidden></div>` +
     `</section>`
   );
 }
