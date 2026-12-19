@@ -16,7 +16,7 @@ use super::context::{page_title, Ctx};
 use crate::domain::display_join::year_of;
 use crate::domain::search_limits::{WEB_LYRICS_SEARCH_MIN_CHARS, WEB_SEARCH_LIMIT_PER_KIND};
 use crate::web_export::content::{self, absolute};
-use crate::domain::text_search_index::{prepare_needle, TextSearchIndex};
+use crate::domain::text_search_index::TextSearchIndex;
 use crate::web_export::dto::*;
 
 /// フィールドの区切り。**JSON に明示して配る** (JS 側に定数をハードコードさせない)。
@@ -222,8 +222,10 @@ pub fn fold_parity(ctx: &Ctx) -> FoldParity {
         cases: inputs
             .into_iter()
             .map(|input| {
-                // 期待値はコアの畳み込みそのもの。ここで別の式を書かない。
-                let output = String::from_utf8(prepare_needle(&input)).unwrap_or_default();
+                // 期待値はコアの畳み込みそのもの (`imas_text_fold::fold`)。ここで別の式を書かない。
+                // `prepare_needle` ではない: あちらは検索語としての扱い (NFC・記号だけの語を
+                // 「何にも当たらない語」にする) を足していて、畳み込みの比較には混ぜない。
+                let output = imas_text_fold::fold(&input);
                 FoldCase { input, output }
             })
             .collect(),

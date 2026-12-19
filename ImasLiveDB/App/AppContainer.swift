@@ -63,6 +63,9 @@ final class AppContainer: Sendable {
     /// 曲当ての判定・候補の実装。
     let songGuessReading: any SongGuessReading
 
+    /// 楽曲の検索 (検索欄の文・一覧・CD とライブの選び方) の実装。
+    let songSearchReading: any SongSearchReading
+
     private init() {
         let snapshot = CoreSnapshotManager()
         coreSnapshot = snapshot
@@ -82,6 +85,7 @@ final class AppContainer: Sendable {
         setlistForecastReading = CoreSetlistForecastRepository(snapshot: snapshot)
         setlistQuizReading = CoreSetlistQuizRepository(snapshot: snapshot)
         songGuessReading = CoreSongGuessRepository(snapshot: snapshot)
+        songSearchReading = CoreSongSearchRepository(snapshot: snapshot, database: .shared)
         editFeedReading = GRDBEditFeedRepository(database: .shared, snapshot: snapshot)
 
         // ローカル編集 (モデレーターの .applied 経路やセトリ取込) は CloudKit sync を通らず

@@ -23,7 +23,7 @@ struct EventListView: View {
     @State private var vm = EventListViewModel()
     @State private var selectedBrandIds: Set<String> = []
     @State private var showFilterSheet = false
-    @State private var searchText = ""
+    @State private var searchText = EventListView.initialSearchText()
     /// タブを跨いだ検索の引き継ぎ (「他のタブに N 件」の受け側)。
     @State private var crossTab = CrossTabSearch.shared
     /// 絞り込みに実際に使う検索語 (searchText を落ち着いてから反映する)。
@@ -117,6 +117,15 @@ struct EventListView: View {
         var name: [String: String] = [:]
     }
     @State private var brandLookup = BrandLookup()
+
+    /// 起動時に入れておく検索語 (撮影用。DEBUG の `INITIAL_EVENT_SEARCH`)。通常は空。
+    static func initialSearchText() -> String {
+        #if DEBUG
+        return ProcessInfo.processInfo.environment["INITIAL_EVENT_SEARCH"] ?? ""
+        #else
+        return ""
+        #endif
+    }
 
     private var brandColorMap: [String: String] { brandLookup.color }
     private var brandNameMap: [String: String] { brandLookup.name }
