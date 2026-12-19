@@ -56,6 +56,33 @@ final class PollCommentsViewModelTests: XCTestCase {
         XCTAssertNil(view.seeAll)
     }
 
+    func testInlinePutsTopCommentUnderItsEntity() async {
+        let (vm, api, _) = makeVM()
+        api.responses["GET /polls/p1/comments/top"] = .success("""
+        {"hidden":false,"groups":[
+          {"entityId":"s1","total":2,"comments":[
+            {"id":"c1","body":"いい曲","entityId":"s1","author":{"name":"はるかP","publicId":"u1"},"likeCount":5,"status":"published","createdAt":1790000000,"edited":false}]}
+        ]}
+        """)
+        XCTAssertNil(vm.inline(signedIn: true), "読む前は行の下に置かない")
+        await vm.load(signedIn: true)
+        await vm.loadTop()
+        let view = vm.inline(signedIn: true)
+        XCTAssertEqual(view?.items.first?.row?.comment.id, "c1")
+        XCTAssertEqual(view?.items.first?.more, "ほか1件")
+        // ♥ は行の下の分にも効く
+        api.responses["PUT /poll-comments/c1/like"] = .success(#"{"liked":true,"likeCount":6}"#)
+        await vm.toggleLike("c1")
+        XCTAssertEqual(vm.inline(signedIn: true)?.items.first?.row?.comment.likeCount, 6)
+    }
+
+    func testInlineIsOffWhileEntitiesAreHidden() async {
+        let (vm, api, _) = makeVM()
+        api.responses["GET /polls/p1/comments/top"] = .success(#"{"hidden":true,"groups":[]}"#)
+        await vm.loadTop()
+        XCTAssertNil(vm.inline(signedIn: true))
+    }
+
     func testSignedOutDoesNotAskForMine() async {
         let (vm, api, _) = makeVM()
         await vm.load(signedIn: false)

@@ -293,3 +293,46 @@ extension View {
         .listRowSeparator(.hidden)
     }
 }
+
+// MARK: - ランキングの行の真下
+
+/// ランキングの行の真下に置くコメントの位置。行の顔の列 (順位の右) に揃える。
+enum ImasInlineComment {
+    static let leading: CGFloat = DS.Space.rowH + ImasRankNumber.width + DS.Space.rowGap
+}
+
+extension View {
+    /// ランキングの行の真下に置くコメント 1 件 (List の 1 行)。顔の列に揃え、一段沈めた地に置く。
+    /// 上の行と 1 つに見えるよう上の区切り線は引かない。`isLast` でなければ下の区切り線も引かない。
+    func imasInlineCommentRow(isLast: Bool) -> some View {
+        self
+            .background(DS.sunk, in: RoundedRectangle(cornerRadius: DS.rInner, style: .continuous))
+            .listRowInsets(EdgeInsets(top: 0, leading: ImasInlineComment.leading,
+                                      bottom: isLast ? DS.Space.rowVCompact : DS.Space.gapTight, trailing: DS.Space.rowH))
+            .listRowSeparator(.hidden, edges: .top)
+            .listRowSeparator(isLast ? .automatic : .hidden, edges: .bottom)
+            .listRowBackground(DS.paper)
+    }
+}
+
+/// ランキングの行の真下の「ほか2件 ›」。押すとその投票先だけの一覧を開く。
+struct ImasInlineCommentMore: View {
+    let title: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: DS.Space.gapTight) {
+                Text(title).imasText(.rowSubtitle, color: DS.ink)
+                ImasRowChevron()
+                Spacer(minLength: 0)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .listRowInsets(EdgeInsets(top: 0, leading: ImasInlineComment.leading + DS.Space.rowH,
+                                  bottom: DS.Space.rowVCompact, trailing: DS.Space.rowH))
+        .listRowSeparator(.hidden, edges: .top)
+        .listRowBackground(DS.paper)
+    }
+}

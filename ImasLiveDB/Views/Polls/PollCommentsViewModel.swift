@@ -12,12 +12,16 @@ final class PollCommentsViewModel {
     let pollId: String
     /// 一覧の画面も同じ口で読む。
     let api: any PollCommenting
+    /// 絞る投票先 (ランキングの行の下の「ほか2件」から開いた一覧)。nil なら全部。
+    let entityId: String?
     private let hideStore: any PollCommentHideStoring
 
     private(set) var sort: PollCommentSort = .popular
     private(set) var comments: [PollComment] = []
     private(set) var total: UInt32 = 0
     private(set) var nextOffset: UInt32?
+    /// 投票先ごとの数件 (ランキングの行の下に置く分)。お題の詳細だけが `loadTop()` で読む。
+    private(set) var top: PollCommentTop?
     /// 自分の分 (サインインしていなければ nil)。
     private(set) var mine: PollCommentMine?
     /// 端末に覚えた非表示 (読むたびに取り直す。一覧で隠したものを詳細にも効かせるため)。
@@ -46,10 +50,11 @@ final class PollCommentsViewModel {
 
     nonisolated static let limits = pollCommentLimits()
 
-    nonisolated init(pollId: String, api: any PollCommenting,
+    nonisolated init(pollId: String, api: any PollCommenting, entityId: String? = nil,
                      hideStore: any PollCommentHideStoring = PollCommentHideStore.shared) {
         self.pollId = pollId
         self.api = api
+        self.entityId = entityId
         self.hideStore = hideStore
     }
 
@@ -101,15 +106,24 @@ final class PollCommentsViewModel {
 
     /// 結果のシェアで全体の画像に載せるコメント (♥ の多い上位 1 件)。いまの並びに関わらず人気順の先頭を読む。
     func shareComment() async -> PollShareCommentPick? {
-        let request = pollCommentRequest(op: .list(pollId: pollId, sort: .popular, offset: 0, limit: Self.limits.pageSize))
+        let request = pollCommentRequest(op: .list(pollId: pollId, sort: .popular, offset: 0, limit: Self.limits.pageSize,
+                                                   entityId: nil))
         guard let json = try? await api.send(request), let page = pollCommentPageFromJson(json: json) else { return nil }
         return pollShareComment(input: PollShareCommentInput(comments: page.comments, hides: hideStore.load()))
     }
 
     private func fetchPage(offset: UInt32, limit: UInt32) async -> PollCommentPage? {
-        let request = pollCommentRequest(op: .list(pollId: pollId, sort: sort, offset: offset, limit: limit))
+        let request = pollCommentRequest(op: .list(pollId: pollId, sort: sort, offset: offset, limit: limit, entityId: entityId))
         guard let json = try? await api.send(request) else { return nil }
         return pollCommentPageFromJson(json: json)
+    }
+
+    /// 投票先ごとの数件を読む (ランキングの行の下に置く分)。読めなければ前のまま。
+    func loadTop() async {
+        hides = hideStore.load()
+        guard let json = try? await api.send(pollCommentRequest(op: .top(pollId: pollId))),
+              let top = pollCommentTopFromJson(json: json) else { return }
+        self.top = top
     }
 
     private func fetchMine() async -> PollCommentMine? {
@@ -120,35 +134,67 @@ final class PollCommentsViewModel {
     // MARK: - 見せ方 (コア)
 
     func section(limit: UInt32?, signedIn: Bool, votedNames: [PollCommentEntityName], now: Date = .now) -> PollCommentSectionView {
-        pollCommentSection(input: PollCommentSectionInput(
-            comments: comments, total: total, hasMore: nextOffset != nil, mine: mine, hides: hides,
+        // 投票先で絞った一覧には、ほかの投票先に書いた自分のコメントを出さない。
+        var sectionMine = mine
+        if let entityId, sectionMine?.comment?.entityId != entityId { sectionMine?.comment = nil }
+        return pollCommentSection(input: PollCommentSectionInput(
+            comments: comments, total: total, hasMore: nextOffset != nil, mine: sectionMine, hides: hides,
             revealedIds: Array(revealedIds), signedIn: signedIn,
             nowMs: Int64(now.timeIntervalSince1970 * 1000), votedNames: votedNames, limit: limit
         ))
     }
 
+    /// ランキングの行の下に置くもの。行の下に置かないとき (読めていない・順位を伏せるお題の開催中) は nil。
+    func inline(signedIn: Bool, now: Date = .now) -> PollCommentInlineView? {
+        guard let top else { return nil }
+        let view = pollCommentInline(input: PollCommentInlineInput(
+            top: top, mine: mine, hides: hides, signedIn: signedIn, nowMs: Int64(now.timeIntervalSince1970 * 1000)
+        ))
+        return view.enabled ? view : nil
+    }
+
     // MARK: - ♥
 
     func toggleLike(_ id: String) async {
-        guard var me = mine, !likeBusyIds.contains(id), let index = comments.firstIndex(where: { $0.id == id }) else { return }
+        guard var me = mine, !likeBusyIds.contains(id), let beforeCount = likeCount(of: id) else { return }
         let on = !me.likedIds.contains(id)
-        let before = (me, comments[index].likeCount)
+        let beforeMine = me
         // 先に見た目を変える (押した手応えをすぐ返す)。
         me.likedIds = on ? me.likedIds + [id] : me.likedIds.filter { $0 != id }
         mine = me
-        comments[index].likeCount = on ? before.1 + 1 : max(before.1, 1) - 1
+        setLikeCount(id, on ? beforeCount + 1 : max(beforeCount, 1) - 1)
         likeBusyIds.insert(id)
         defer { likeBusyIds.remove(id) }
         do {
             let json = try await api.send(pollCommentRequest(op: .like(commentId: id, on: on)))
-            if let result = pollCommentLikeFromJson(json: json), let i = comments.firstIndex(where: { $0.id == id }) {
-                comments[i].likeCount = result.likeCount
+            if let result = pollCommentLikeFromJson(json: json) {
+                setLikeCount(id, result.likeCount)
             }
         } catch {
-            mine = before.0
-            if let i = comments.firstIndex(where: { $0.id == id }) { comments[i].likeCount = before.1 }
+            mine = beforeMine
+            setLikeCount(id, beforeCount)
             errorMessage = "♥ を付けられませんでした。時間をおいてもう一度試してください"
         }
+    }
+
+    /// ♥ の数。一覧と行の下の両方を見る (行の下の分は一覧に無いことがある)。
+    private func likeCount(of id: String) -> UInt32? {
+        if let c = comments.first(where: { $0.id == id }) { return c.likeCount }
+        for group in top?.groups ?? [] {
+            if let c = group.comments.first(where: { $0.id == id }) { return c.likeCount }
+        }
+        return nil
+    }
+
+    private func setLikeCount(_ id: String, _ count: UInt32) {
+        if let i = comments.firstIndex(where: { $0.id == id }) { comments[i].likeCount = count }
+        guard var t = top else { return }
+        for g in t.groups.indices {
+            for c in t.groups[g].comments.indices where t.groups[g].comments[c].id == id {
+                t.groups[g].comments[c].likeCount = count
+            }
+        }
+        top = t
     }
 
     // MARK: - 非表示 (端末だけ)
@@ -230,6 +276,7 @@ final class PollCommentsViewModel {
                     total += 1
                 }
             }
+            if top != nil { await loadTop() }
             return true
         } catch let failure as PollCommentFailure {
             rejection = failure.status == 0
@@ -256,6 +303,7 @@ final class PollCommentsViewModel {
                 comments.removeAll { $0.id == mineComment.id }
                 if mineComment.status == .published, total > 0 { total -= 1 }
             }
+            if top != nil { await loadTop() }
         } catch {
             errorMessage = "消せませんでした。時間をおいてもう一度試してください"
         }

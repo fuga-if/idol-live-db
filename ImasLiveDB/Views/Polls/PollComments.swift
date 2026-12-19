@@ -4,7 +4,8 @@ import SwiftUI
 // お題のひとこと (docs/POLL-COMMENTS.md)
 //
 // PollCommentsSection   お題の詳細の List に差し込む区画 (書く入口・♥ の多い順に 3 件・すべて見る)。
-// PollCommentsListView  「すべて見る」の一覧 (♥ の多い順 / 新しい順)。
+// PollInlineComment     ランキングの行の真下に置く 1 件と「ほか2件」(投票先ごと)。
+// PollCommentsListView  「すべて見る」の一覧 (♥ の多い順 / 新しい順)。投票先で絞った一覧にもなる。
 // .pollCommentActions   書く・通報・非表示・消すのシート (区画と一覧で共通)。
 //
 // 行の並び・畳み方・言葉はコア (`pollCommentSection`)。ここは部品に流し込むだけ。
@@ -26,6 +27,8 @@ private struct PollCommentRowCell: View {
     let row: PollCommentRow
     let vm: PollCommentsViewModel
     let entity: (String) -> PollCommentEntityInfo?
+    /// 投票先の札を出すか。ランキングの行の真下では名前のくり返しになるので出さない (帯の色は残す)。
+    var showsEntity = true
 
     var body: some View {
         switch row.kind {
@@ -33,7 +36,7 @@ private struct PollCommentRowCell: View {
             let info = row.comment.entityId.flatMap(entity)
             ImasCommentRow(
                 author: row.comment.authorName,
-                entityName: row.comment.entityId == nil ? nil : (info?.name ?? "投票先"),
+                entityName: row.comment.entityId == nil || !showsEntity ? nil : (info?.name ?? "投票先"),
                 seed: info?.seed, brand: info?.brand,
                 time: row.timeLabel, text: row.comment.body, badge: row.badge,
                 likeCount: Int(row.comment.likeCount), liked: row.liked, canLike: row.canLike,
@@ -84,6 +87,27 @@ private struct PollCommentRows: View {
     }
 }
 
+// MARK: - ランキングの行の下
+
+/// 投票先の行の真下に置く 1 件と「ほか2件」。List の行として、投票先の行のすぐ後ろに並べる。
+struct PollInlineComment: View {
+    let item: PollCommentInline
+    let vm: PollCommentsViewModel
+    let entity: (String) -> PollCommentEntityInfo?
+    /// 「ほか2件」。その投票先だけの一覧を開く。
+    let onMore: () -> Void
+
+    var body: some View {
+        if let row = item.row {
+            PollCommentRowCell(row: row, vm: vm, entity: entity, showsEntity: false)
+                .imasInlineCommentRow(isLast: item.more == nil)
+        }
+        if let more = item.more {
+            ImasInlineCommentMore(title: more, action: onMore)
+        }
+    }
+}
+
 // MARK: - 詳細の区画
 
 /// お題の詳細の List に入れる区画。
@@ -92,11 +116,14 @@ struct PollCommentsSection: View {
     let signedIn: Bool
     let votedNames: [PollCommentEntityName]
     let entity: (String) -> PollCommentEntityInfo?
+    /// コメントをランキングの行の下に置いているか。置いているときは、ここには書く入口と「すべて見る」だけを出す。
+    var isInline = false
     let onSignIn: () -> Void
     let onSeeAll: () -> Void
 
     var body: some View {
-        let view = vm.section(limit: PollCommentsViewModel.limits.previewCount, signedIn: signedIn, votedNames: votedNames)
+        let view = vm.section(limit: isInline ? 0 : PollCommentsViewModel.limits.previewCount, signedIn: signedIn,
+                              votedNames: votedNames)
         Section {
             if vm.didLoad {
                 ImasCommentEntry(text: view.entry.text, isEnabled: view.entry.kind != .disabled,
@@ -112,7 +139,9 @@ struct PollCommentsSection: View {
             if view.isEmpty, vm.didLoad {
                 ImasNote(commentTexts.emptyMessage).pollCommentNoteRow()
             }
-            PollCommentRows(rows: view.rows, vm: vm, entity: entity)
+            if !isInline {
+                PollCommentRows(rows: view.rows, vm: vm, entity: entity)
+            }
             if let seeAll = view.seeAll {
                 ImasActionRow(title: seeAll, systemImage: "text.bubble", action: onSeeAll)
                     .imasCommentSegment(isFirst: true, isLast: true)
@@ -132,12 +161,16 @@ struct PollCommentsListView: View {
     let signedIn: Bool
     let votedNames: [PollCommentEntityName]
     let entity: (String) -> PollCommentEntityInfo?
+    /// 投票先で絞った一覧なら、その名前 (題に出す)。
+    let entityName: String?
     let onSignIn: () -> Void
 
     init(pollId: String, signedIn: Bool, votedNames: [PollCommentEntityName],
-         entity: @escaping (String) -> PollCommentEntityInfo?, onSignIn: @escaping () -> Void,
+         entity: @escaping (String) -> PollCommentEntityInfo?, entityId: String? = nil, entityName: String? = nil,
+         onSignIn: @escaping () -> Void,
          api: any PollCommenting = AppContainer.shared.pollCommenting) {
-        _vm = State(initialValue: PollCommentsViewModel(pollId: pollId, api: api))
+        _vm = State(initialValue: PollCommentsViewModel(pollId: pollId, api: api, entityId: entityId))
+        self.entityName = entityName
         self.signedIn = signedIn
         self.votedNames = votedNames
         self.entity = entity
@@ -168,7 +201,8 @@ struct PollCommentsListView: View {
             }
         }
         .imasList()
-        .navigationTitle("\(commentTexts.sectionTitle) \(view.countLabel)")
+        .navigationTitle(entityName.map { pollCommentEntityListTitle(name: $0, total: vm.total) }
+            ?? "\(commentTexts.sectionTitle) \(view.countLabel)")
         .navigationBarTitleDisplayMode(.inline)
         .refreshable { await vm.load(signedIn: signedIn) }
         .pollCommentActions(vm: vm, entity: entity, signedIn: signedIn)
