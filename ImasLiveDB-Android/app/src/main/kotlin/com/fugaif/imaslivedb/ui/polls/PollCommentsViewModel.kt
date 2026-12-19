@@ -14,6 +14,8 @@ import kotlinx.coroutines.flow.update
 import uniffi.imas_core.PollComment
 import uniffi.imas_core.PollCommentDraftView
 import uniffi.imas_core.PollCommentEntityName
+import uniffi.imas_core.PollCommentInlineInput
+import uniffi.imas_core.PollCommentInlineView
 import uniffi.imas_core.PollCommentLocalHides
 import uniffi.imas_core.PollCommentMine
 import uniffi.imas_core.PollCommentOp
@@ -24,8 +26,10 @@ import uniffi.imas_core.PollCommentSectionInput
 import uniffi.imas_core.PollCommentSectionView
 import uniffi.imas_core.PollCommentSort
 import uniffi.imas_core.PollCommentStatus
+import uniffi.imas_core.PollCommentTop
 import uniffi.imas_core.pollCommentDefaultEntity
 import uniffi.imas_core.pollCommentDraft
+import uniffi.imas_core.pollCommentInline
 import uniffi.imas_core.pollCommentLikeFromJson
 import uniffi.imas_core.pollCommentLimits
 import uniffi.imas_core.pollCommentMineFromJson
@@ -33,6 +37,7 @@ import uniffi.imas_core.pollCommentPageFromJson
 import uniffi.imas_core.pollCommentRejection
 import uniffi.imas_core.pollCommentRequest
 import uniffi.imas_core.pollCommentSection
+import uniffi.imas_core.pollCommentTopFromJson
 import uniffi.imas_core.pollCommentWrittenFromJson
 
 /** お題のひとことの状態。画面はこれを集めて描き、見せ方 ([pollCommentsSection]・[draftView]) はこの値から算出する。 */
@@ -41,6 +46,8 @@ data class PollCommentsUiState(
     val comments: List<PollComment> = emptyList(),
     val total: UInt = 0u,
     val nextOffset: UInt? = null,
+    /** 投票先ごとの数件 (ランキングの行の下に置く分)。お題の詳細だけが `loadTop()` で読む。 */
+    val top: PollCommentTop? = null,
     /** 自分の分 (サインインしていなければ null)。 */
     val mine: PollCommentMine? = null,
     /** 端末に覚えた非表示 (読むたびに取り直す。一覧で隠したものを詳細にも効かせるため)。 */
@@ -82,7 +89,9 @@ class PollCommentsViewModel(
     val pollId: String,
     /** 一覧の画面も同じ口で読む。 */
     val api: PollCommenting,
-    private val hideStore: PollCommentHideStoring
+    private val hideStore: PollCommentHideStoring,
+    /** 絞る投票先 (ランキングの行の下の「ほか2件」から開いた一覧)。null なら全部。 */
+    val entityId: String? = null
 ) : ViewModel() {
     private val _state = MutableStateFlow(PollCommentsUiState())
     val state: StateFlow<PollCommentsUiState> = _state.asStateFlow()
@@ -144,15 +153,22 @@ class PollCommentsViewModel(
 
     /** 結果のシェアで全体の画像に載せるコメント (♥ の多い上位 1 件)。いまの並びに関わらず人気順の先頭を読む。 */
     suspend fun shareComment(): uniffi.imas_core.PollShareCommentPick? {
-        val request = pollCommentRequest(PollCommentOp.List(pollId, PollCommentSort.POPULAR, 0u, limits.pageSize))
+        val request = pollCommentRequest(PollCommentOp.List(pollId, PollCommentSort.POPULAR, 0u, limits.pageSize, null))
         val page = sendOrNull(request)?.let { pollCommentPageFromJson(it) } ?: return null
         return uniffi.imas_core.pollShareComment(uniffi.imas_core.PollShareCommentInput(page.comments, hideStore.load()))
     }
 
     private suspend fun fetchPage(offset: UInt, limit: UInt): PollCommentPage? {
-        val request = pollCommentRequest(PollCommentOp.List(pollId, current.sort, offset, limit))
+        val request = pollCommentRequest(PollCommentOp.List(pollId, current.sort, offset, limit, entityId))
         val json = sendOrNull(request) ?: return null
         return pollCommentPageFromJson(json)
+    }
+
+    /** 投票先ごとの数件を読む (ランキングの行の下に置く分)。読めなければ前のまま。 */
+    suspend fun loadTop() {
+        _state.update { it.copy(hides = hideStore.load()) }
+        val top = sendOrNull(pollCommentRequest(PollCommentOp.Top(pollId)))?.let { pollCommentTopFromJson(it) } ?: return
+        _state.update { it.copy(top = top) }
     }
 
     private suspend fun fetchMine(): PollCommentMine? {
@@ -174,28 +190,29 @@ class PollCommentsViewModel(
     suspend fun toggleLike(id: String) {
         val me = current.mine ?: return
         if (id in current.likeBusyIds) return
-        val before = current.comments.firstOrNull { it.id == id } ?: return
+        // 一覧と行の下の両方を見る (行の下の分は一覧に無いことがある)。
+        val before = current.comments.firstOrNull { it.id == id }
+            ?: current.top?.groups?.firstNotNullOfOrNull { g -> g.comments.firstOrNull { it.id == id } }
+            ?: return
         val on = id !in me.likedIds
         // 先に見た目を変える (押した手応えをすぐ返す)。
         _state.update {
-            it.copy(
+            it.withLikeCount(id, if (on) before.likeCount + 1u else maxOf(before.likeCount, 1u) - 1u).copy(
                 mine = me.copy(likedIds = if (on) me.likedIds + id else me.likedIds.filter { x -> x != id }),
-                comments = it.comments.withLikeCount(id, if (on) before.likeCount + 1u else maxOf(before.likeCount, 1u) - 1u),
                 likeBusyIds = it.likeBusyIds + id
             )
         }
         try {
             val json = api.send(pollCommentRequest(PollCommentOp.Like(id, on)))
             pollCommentLikeFromJson(json)?.let { result ->
-                _state.update { it.copy(comments = it.comments.withLikeCount(id, result.likeCount)) }
+                _state.update { it.withLikeCount(id, result.likeCount) }
             }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             _state.update {
-                it.copy(
+                it.withLikeCount(id, before.likeCount).copy(
                     mine = me,
-                    comments = it.comments.withLikeCount(id, before.likeCount),
                     errorMessage = "♥ を付けられませんでした。時間をおいてもう一度試してください"
                 )
             }
@@ -297,6 +314,7 @@ class PollCommentsViewModel(
                     }
                 }
             }
+            if (current.top != null) loadTop()
             return true
         } catch (e: CancellationException) {
             throw e
@@ -329,6 +347,7 @@ class PollCommentsViewModel(
                     total = if (removed && mineComment.status == PollCommentStatus.PUBLISHED && s.total > 0u) s.total - 1u else s.total
                 )
             }
+            if (current.top != null) loadTop()
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -344,6 +363,26 @@ class PollCommentsViewModel(
 private fun List<PollComment>.withLikeCount(id: String, count: UInt): List<PollComment> =
     map { if (it.id == id) it.copy(likeCount = count) else it }
 
+/** 一覧と行の下の分の両方で、♥ の数を置き換える。 */
+private fun PollCommentsUiState.withLikeCount(id: String, count: UInt): PollCommentsUiState = copy(
+    comments = comments.withLikeCount(id, count),
+    top = top?.let { t -> t.copy(groups = t.groups.map { g -> g.copy(comments = g.comments.withLikeCount(id, count)) }) }
+)
+
+/**
+ * ランキングの行の下に置くもの (コア `pollCommentInline`)。行の下に置かないとき
+ * (読めていない・順位を伏せるお題の開催中) は null。
+ */
+fun pollCommentsInline(
+    state: PollCommentsUiState,
+    signedIn: Boolean,
+    nowMs: Long = System.currentTimeMillis()
+): PollCommentInlineView? {
+    val top = state.top ?: return null
+    val view = pollCommentInline(PollCommentInlineInput(top, state.mine, state.hides, signedIn, nowMs))
+    return view.takeIf { it.enabled }
+}
+
 /**
  * 区画・一覧の行と書く入口 (コア `pollCommentSection`)。収集した [state] から純粋に算出する
  * (1 回の描画で 1 回呼ぶ)。
@@ -355,13 +394,15 @@ fun pollCommentsSection(
     limit: UInt?,
     signedIn: Boolean,
     votedNames: List<PollCommentEntityName>,
-    nowMs: Long = System.currentTimeMillis()
+    nowMs: Long = System.currentTimeMillis(),
+    entityId: String? = null
 ): PollCommentSectionView = pollCommentSection(
     PollCommentSectionInput(
         comments = state.comments,
         total = state.total,
         hasMore = state.nextOffset != null,
-        mine = state.mine,
+        // 投票先で絞った一覧には、ほかの投票先に書いた自分のコメントを出さない。
+        mine = state.mine?.let { m -> if (entityId != null && m.comment?.entityId != entityId) m.copy(comment = null) else m },
         hides = state.hides,
         revealedIds = state.revealedIds.toList(),
         signedIn = signedIn,

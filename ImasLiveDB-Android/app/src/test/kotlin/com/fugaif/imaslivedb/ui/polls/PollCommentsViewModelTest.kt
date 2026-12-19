@@ -78,6 +78,35 @@ class PollCommentsViewModelTest {
     }
 
     @Test
+    fun inlinePutsTopCommentUnderItsEntity() = runBlocking {
+        val r = makeVM()
+        r.api.responses["GET /polls/p1/comments/top"] = """
+        {"hidden":false,"groups":[
+          {"entityId":"s1","total":2,"comments":[
+            {"id":"c1","body":"いい曲","entityId":"s1","author":{"name":"はるかP","publicId":"u1"},"likeCount":5,"status":"published","createdAt":1790000000,"edited":false}]}
+        ]}
+        """.trimIndent()
+        assertNull("読む前は行の下に置かない", pollCommentsInline(r.vm.state.value, signedIn = true))
+        r.vm.load(signedIn = true)
+        r.vm.loadTop()
+        val item = pollCommentsInline(r.vm.state.value, signedIn = true)!!.items.first()
+        assertEquals("c1", item.row?.comment?.id)
+        assertEquals("ほか1件", item.more)
+        // ♥ は行の下の分にも効く
+        r.api.responses["PUT /poll-comments/c1/like"] = """{"liked":true,"likeCount":6}"""
+        r.vm.toggleLike("c1")
+        assertEquals(6u, pollCommentsInline(r.vm.state.value, signedIn = true)!!.items.first().row?.comment?.likeCount)
+    }
+
+    @Test
+    fun inlineIsOffWhileEntitiesAreHidden() = runBlocking {
+        val r = makeVM()
+        r.api.responses["GET /polls/p1/comments/top"] = """{"hidden":true,"groups":[]}"""
+        r.vm.loadTop()
+        assertNull(pollCommentsInline(r.vm.state.value, signedIn = true))
+    }
+
+    @Test
     fun signedOutDoesNotAskForMine() = runBlocking {
         val r = makeVM()
         r.vm.load(signedIn = false)
