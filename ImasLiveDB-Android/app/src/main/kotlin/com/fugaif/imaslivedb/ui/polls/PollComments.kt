@@ -54,6 +54,8 @@ import com.fugaif.imaslivedb.ui.designsystem.ImasEmptyStateKind
 import com.fugaif.imaslivedb.ui.designsystem.ImasErrorAlert
 import com.fugaif.imaslivedb.ui.designsystem.ImasFilterChip
 import com.fugaif.imaslivedb.ui.designsystem.ImasFormPage
+import com.fugaif.imaslivedb.ui.designsystem.ImasInlineComment
+import com.fugaif.imaslivedb.ui.designsystem.ImasInlineCommentMore
 import com.fugaif.imaslivedb.ui.designsystem.ImasLazyPage
 import com.fugaif.imaslivedb.ui.designsystem.ImasListSummary
 import com.fugaif.imaslivedb.ui.designsystem.ImasLoadingState
@@ -71,9 +73,11 @@ import kotlinx.coroutines.launch
 import uniffi.imas_core.PollComment
 import uniffi.imas_core.PollCommentEntityName
 import uniffi.imas_core.PollCommentEntryKind
+import uniffi.imas_core.PollCommentInline
 import uniffi.imas_core.PollCommentRow
 import uniffi.imas_core.PollCommentRowKind
 import uniffi.imas_core.PollCommentSectionView
+import uniffi.imas_core.pollCommentEntityListTitle
 import uniffi.imas_core.pollCommentReportReasons
 import uniffi.imas_core.pollCommentSortOptions
 import uniffi.imas_core.pollCommentTexts
@@ -82,7 +86,8 @@ import uniffi.imas_core.pollCommentTexts
 // お題のひとこと (docs/POLL-COMMENTS.md)。iOS `Views/Polls/PollComments.swift` の移植。
 //
 // PollCommentsSection   お題の詳細に差し込む区画 (書く入口・♥ の多い順に 3 件・すべて見る)。
-// PollCommentsListScreen 「すべて見る」の一覧 (♥ の多い順 / 新しい順)。
+// PollInlineComment     ランキングの行の真下に置く 1 件と「ほか2件」(投票先ごと)。
+// PollCommentsListScreen 「すべて見る」の一覧 (♥ の多い順 / 新しい順)。投票先で絞った一覧にもなる。
 // PollCommentActions    書く・通報・非表示・消すのシートと確認 (区画と一覧で共通)。
 //
 // 行の並び・畳み方・言葉はコア (`pollCommentSection` と `pollCommentTexts`)。ここは部品に流し込むだけ。
@@ -100,7 +105,10 @@ private val commentTexts by lazy { pollCommentTexts() }
 private fun PollCommentRowCell(
     row: PollCommentRow,
     vm: PollCommentsViewModel,
-    entity: (String) -> PollCommentEntityInfo?
+    entity: (String) -> PollCommentEntityInfo?,
+    // 投票先の札を出すか。ランキングの行の真下では名前のくり返しになるので出さない (帯の色は残す)。
+    showsEntity: Boolean = true,
+    background: androidx.compose.ui.graphics.Color = DS.surface
 ) {
     val scope = rememberCoroutineScope()
     val reportAction = ImasSwipeAction(ImasSwipeKind.REPORT, commentTexts.swipeReport) { vm.setReportTarget(row.comment) }
@@ -123,13 +131,13 @@ private fun PollCommentRowCell(
                     if (row.canReport) add(reportAction)
                 }
             }
-            ImasSwipe(trailing = swipes, allowsFullSwipe = false, background = DS.surface) {
+            ImasSwipe(trailing = swipes, allowsFullSwipe = false, background = background) {
                 ImasCommentRow(
                     author = row.comment.authorName,
                     time = row.timeLabel,
                     text = row.comment.body,
                     likeCount = row.comment.likeCount.toInt(),
-                    entityName = if (row.comment.entityId == null) null else (info?.name ?: "投票先"),
+                    entityName = if (row.comment.entityId == null || !showsEntity) null else (info?.name ?: "投票先"),
                     seed = info?.seed,
                     brand = info?.brand,
                     badge = row.badge,
@@ -140,7 +148,7 @@ private fun PollCommentRowCell(
             }
         }
         PollCommentRowKind.REPORTED, PollCommentRowKind.HIDDEN_BY_ME ->
-            ImasSwipe(trailing = if (row.canReport) listOf(reportAction) else emptyList(), allowsFullSwipe = false, background = DS.surface) {
+            ImasSwipe(trailing = if (row.canReport) listOf(reportAction) else emptyList(), allowsFullSwipe = false, background = background) {
                 ImasCommentCollapsedRow(text = row.collapsedText.orEmpty(), actionTitle = row.collapsedAction.orEmpty()) {
                     if (row.kind == PollCommentRowKind.REPORTED) vm.reveal(row.comment.id) else vm.restore(row)
                 }
@@ -161,6 +169,27 @@ private fun PollCommentRows(rows: List<PollCommentRow>, vm: PollCommentsViewMode
     }
 }
 
+// MARK: - ランキングの行の下
+
+/** 投票先の行の真下に置く 1 件と「ほか2件」(iOS `PollInlineComment`)。 */
+@Composable
+fun PollInlineComment(
+    item: PollCommentInline,
+    vm: PollCommentsViewModel,
+    entity: (String) -> PollCommentEntityInfo?,
+    onMore: () -> Unit
+) {
+    item.row?.let { row ->
+        ImasInlineComment(isLast = item.more == null) {
+            PollCommentRowCell(row, vm, entity, showsEntity = false, background = DS.sunk)
+        }
+    }
+    item.more?.let { more -> ImasInlineCommentMore(title = more, onClick = onMore) }
+}
+
+/** 投票先で絞った一覧の題 (「天海春香 · コメント 3」)。 */
+fun pollCommentEntityTitle(name: String, total: UInt): String = pollCommentEntityListTitle(name, total)
+
 // MARK: - 詳細の区画
 
 /**
@@ -176,11 +205,13 @@ fun PollCommentsSection(
     entity: (String) -> PollCommentEntityInfo?,
     onSignIn: () -> Unit,
     onSeeAll: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    // コメントをランキングの行の下に置いているか。置いているときは、ここには書く入口と「すべて見る」だけを出す。
+    isInline: Boolean = false
 ) {
     val state by vm.state.collectAsState()
-    val view: PollCommentSectionView = remember(state, signedIn, votedNames) {
-        pollCommentsSection(state, PollCommentsViewModel.limits.previewCount, signedIn, votedNames)
+    val view: PollCommentSectionView = remember(state, signedIn, votedNames, isInline) {
+        pollCommentsSection(state, if (isInline) 0u else PollCommentsViewModel.limits.previewCount, signedIn, votedNames)
     }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
         ImasSectionHeader(
@@ -205,7 +236,7 @@ fun PollCommentsSection(
             }
         }
         if (view.isEmpty && state.didLoad) ImasNote(commentTexts.emptyMessage)
-        PollCommentRows(view.rows, vm, entity)
+        if (!isInline) PollCommentRows(view.rows, vm, entity)
         view.seeAll?.let { seeAll ->
             ImasCardList(style = ImasCardListStyle.SHEET) {
                 ImasActionRow(title = seeAll, icon = Icons.Filled.ChatBubbleOutline, onClick = onSeeAll)
@@ -227,10 +258,14 @@ fun PollCommentsListScreen(
     signedIn: Boolean,
     votedNames: List<PollCommentEntityName>,
     entity: (String) -> PollCommentEntityInfo?,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    // 投票先で絞った一覧なら、その名前 (題に出す)。
+    entityName: String? = null
 ) {
     val state by vm.state.collectAsState()
-    val view = remember(state, signedIn, votedNames) { pollCommentsSection(state, null, signedIn, votedNames) }
+    val view = remember(state, signedIn, votedNames) {
+        pollCommentsSection(state, null, signedIn, votedNames, entityId = vm.entityId)
+    }
     val options = remember { pollCommentSortOptions() }
     val scope = rememberCoroutineScope()
     LaunchedEffect(signedIn) { vm.load(signedIn) }
@@ -239,7 +274,7 @@ fun PollCommentsListScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("${commentTexts.sectionTitle} ${view.countLabel}") },
+                title = { Text(entityName?.let { pollCommentEntityTitle(it, state.total) } ?: "${commentTexts.sectionTitle} ${view.countLabel}") },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "戻る") } }
             )
         }
@@ -416,8 +451,9 @@ fun rememberPollCommentsViewModel(
     pollId: String,
     api: PollCommenting,
     hideStore: PollCommentHideStoring,
-    scopeKey: String = "section"
+    scopeKey: String = "section",
+    entityId: String? = null
 ): PollCommentsViewModel = viewModel(
-    key = "poll_comments_${scopeKey}_$pollId",
-    factory = viewModelFactory { initializer { PollCommentsViewModel(pollId, api, hideStore) } }
+    key = "poll_comments_${scopeKey}_${pollId}_${entityId.orEmpty()}",
+    factory = viewModelFactory { initializer { PollCommentsViewModel(pollId, api, hideStore, entityId) } }
 )

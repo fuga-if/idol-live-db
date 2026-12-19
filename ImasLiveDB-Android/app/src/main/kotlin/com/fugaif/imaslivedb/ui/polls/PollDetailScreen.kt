@@ -1,5 +1,7 @@
 package com.fugaif.imaslivedb.ui.polls
 
+import com.fugaif.imaslivedb.ui.designsystem.ImasRankNumber
+import uniffi.imas_core.PollCommentInline
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -183,11 +185,28 @@ fun PollDetailScreen(
         { id -> state.candidates[id]?.let { PollCommentEntityInfo(it.title, seed = (it.face as? PollFace.IdolFace)?.idol?.color, brand = it.brandId) } }
     }
     var showsAllComments by remember { mutableStateOf(false) }
-    // 一覧で書いた・消した・隠したものを、詳細の区画にも出す (一覧は別に読んでいる)。
+    // 「ほか2件」で開く、投票先で絞った一覧 (投票先の id と名前)。
+    var commentFilter by remember { mutableStateOf<Pair<String, String>?>(null) }
+    val commentsListOpen = showsAllComments || commentFilter != null
+    // 一覧で書いた・消した・隠したものを、詳細の区画と行の下にも出す (一覧は別に読んでいる)。
     var wasShowingAllComments by remember { mutableStateOf(false) }
-    LaunchedEffect(showsAllComments) {
-        if (wasShowingAllComments && !showsAllComments) comments.load(authService.state.value.isSignedIn)
-        wasShowingAllComments = showsAllComments
+    LaunchedEffect(commentsListOpen) {
+        if (wasShowingAllComments && !commentsListOpen) {
+            comments.load(authService.state.value.isSignedIn)
+            comments.loadTop()
+        }
+        wasShowingAllComments = commentsListOpen
+    }
+    // 投票先ごとの数件 (ランキングの行の下に置く分)。置かないとき (順位を伏せるお題の開催中など) は null。
+    LaunchedEffect(pollId) { comments.loadTop() }
+    val commentsState by comments.state.collectAsState()
+    val inlineComments = remember(commentsState, authState.isSignedIn) {
+        pollCommentsInline(commentsState, authState.isSignedIn)?.items?.associateBy { it.entityId }
+    }
+    val inlineComment: @Composable (PollCommentInline) -> Unit = { item ->
+        PollInlineComment(item, comments, commentEntity) {
+            commentFilter = item.entityId to (state.candidates[item.entityId]?.title ?: "投票先")
+        }
     }
 
     LaunchedEffect(pollId) { viewModel.load(pollId) }
@@ -401,6 +420,8 @@ fun PollDetailScreen(
                 // 締切後は掲示板と表彰台。
                 if (!detail.isActive && detail.entries.isNotEmpty()) {
                     ResultBoard(detail, state, segmentView?.totalVoters, onOpen)
+                    // 表彰台は横並びで行の下に置けないので、すぐ下に 1〜3 位のコメントを順に並べる。
+                    inlineComments?.let { inline -> PodiumComments(detail, state, inline, inlineComment, onOpen) }
                 }
 
                 if (resultTabs.size > 1) {
@@ -423,7 +444,9 @@ fun PollDetailScreen(
                             else if (entry.mine) viewModel.unvote(entry.entityId)
                             else guarded { viewModel.vote(entry.entityId) }
                         },
-                        onOpen = onOpen
+                        onOpen = onOpen,
+                        inline = inlineComments,
+                        inlineComment = inlineComment
                     )
                     is ResultTab.Segment -> SegmentSections(activeTab.tab, state, onOpen)
                     ResultTab.Brand -> BrandSections(brandSections, state, onOpen)
@@ -463,7 +486,8 @@ fun PollDetailScreen(
                     votedNames = commentVotedNames,
                     entity = commentEntity,
                     onSignIn = { scope.launch { authService.signInWithFeedback(context) } },
-                    onSeeAll = { showsAllComments = true }
+                    onSeeAll = { showsAllComments = true },
+                    isInline = inlineComments != null
                 )
             }
         }
@@ -478,6 +502,21 @@ fun PollDetailScreen(
                 votedNames = commentVotedNames,
                 entity = commentEntity,
                 onBack = { showsAllComments = false }
+            )
+        }
+    }
+    commentFilter?.let { (entityId, name) ->
+        ImasFullScreenDialog(onDismissRequest = { commentFilter = null }) {
+            val listVm = rememberPollCommentsViewModel(
+                pollId, commentModule.pollCommenting, commentModule.pollCommentHideStore, scopeKey = "list", entityId = entityId
+            )
+            PollCommentsListScreen(
+                vm = listVm,
+                signedIn = authState.isSignedIn,
+                votedNames = commentVotedNames,
+                entity = commentEntity,
+                onBack = { commentFilter = null },
+                entityName = name
             )
         }
     }
@@ -634,6 +673,39 @@ private fun ResultBoard(
     }
 }
 
+/** 締切後の表彰台 (1〜3 位) のコメント。順位と名前の行を立て、その下に置く (iOS `podiumComments`)。 */
+@Composable
+private fun PodiumComments(
+    detail: CommunityApi.PollDetail,
+    state: PollDetailUiState,
+    inline: Map<String, PollCommentInline>,
+    inlineComment: @Composable (PollCommentInline) -> Unit,
+    onOpen: (PollDestination) -> Unit
+) {
+    val ranks = pollCompetitionRanks(detail.entries.map { it.voteCount.coerceAtLeast(0).toUInt() })
+    val top = detail.entries.take(3).mapIndexedNotNull { index, entry -> inline[entry.entityId]?.let { Triple(index, entry, it) } }
+    if (top.isEmpty()) return
+    ImasCardList(style = ImasCardListStyle.PANEL) {
+        top.forEachIndexed { i, (index, entry, item) ->
+            if (i > 0) ImasRowDivider(inset = DS.Space.rowH)
+            val c = state.candidates[entry.entityId]
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .then(if (c?.destination != null) Modifier.clickable { c?.destination?.let(onOpen) } else Modifier)
+                    .padding(horizontal = DS.Space.rowH, vertical = DS.Space.rowVCompact),
+                horizontalArrangement = Arrangement.spacedBy(DS.Space.rowGap),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                ImasRankNumber(ranks[index].toInt())
+                if (c != null) PollCandidateFace(c, size = DS.Size.Face.row)
+                Text(c?.title ?: "(削除済み)", style = ImasTextRole.ROW_TITLE.style, color = ImasTextRole.ROW_TITLE.color, maxLines = 1)
+            }
+            inlineComment(item)
+        }
+    }
+}
+
 // MARK: - ランキング
 
 @Composable
@@ -643,7 +715,9 @@ private fun RankingSection(
     canVote: Boolean,
     remaining: Int,
     onToggle: (CommunityApi.PollEntry) -> Unit,
-    onOpen: (PollDestination) -> Unit
+    onOpen: (PollDestination) -> Unit,
+    inline: Map<String, PollCommentInline>? = null,
+    inlineComment: @Composable (PollCommentInline) -> Unit = {}
 ) {
     val hidden = state.isVotesHidden
     val active = detail.isActive
@@ -676,6 +750,7 @@ private fun RankingSection(
                         onToggle = { onToggle(entry) },
                         onOpen = onOpen
                     )
+                    inline?.get(entry.entityId)?.let { item -> inlineComment(item) }
                 }
             }
         }

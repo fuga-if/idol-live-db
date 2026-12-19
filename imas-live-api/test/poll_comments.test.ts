@@ -190,6 +190,39 @@ describe("お題のひとこと", () => {
     expect(me.body.comment.entityId).toBe("s_master");
   });
 
+  it("投票先ごとに ♥ の多い数件と件数を返し、一覧も投票先で絞れる", async () => {
+    const a = (await write(A, "エンドロール")).body.comment.id;
+    const b = (await write(B, "イントロのピアノ", "s_shine")).body.comment.id;
+    const c = (await write(C, "全員で歌うサビ")).body.comment.id;
+    const d = (await write(D, "秋の終わりに合う")).body.comment.id;
+    await callJson("PUT", `/poll-comments/${d}/like`, { headers: await bearer(A) });
+    // 通報で隠したものは行の下に出さず、件数にも入れない
+    await exec("UPDATE poll_comments SET status = 'hidden' WHERE id = ?", c);
+
+    const top = await callJson("GET", fresh(`/polls/${P}/comments/top`));
+    expect(top.body.hidden).toBe(false);
+    const byEntity = Object.fromEntries(
+      top.body.groups.map((g: { entityId: string; total: number; comments: { id: string }[] }) => [g.entityId, g])
+    );
+    expect(byEntity.s_master).toMatchObject({ total: 1, comments: [{ id: a, entityId: "s_master" }] });
+    expect(byEntity.s_shine.comments.map((x: { id: string }) => x.id)).toEqual([b]);
+    expect(byEntity.s_thank).toMatchObject({ total: 1, comments: [{ id: d }] });
+    expect(JSON.stringify(top.body)).not.toContain(A);
+
+    const only = await callJson("GET", fresh(`/polls/${P}/comments?entityId=s_thank`));
+    expect(only.body.total).toBe(1);
+    expect(only.body.comments.map((x: { id: string }) => x.id)).toEqual([d, c]);
+  });
+
+  it("投票先ごとの分は、順位を伏せるお題の開催中は返さない", async () => {
+    await exec("UPDATE polls SET hide_interim = 1 WHERE id = ?", P);
+    await write(A, "エンドロール");
+    const top = await callJson("GET", fresh(`/polls/${P}/comments/top`));
+    expect(top.body).toEqual({ hidden: true, groups: [] });
+    const only = await callJson("GET", fresh(`/polls/${P}/comments?entityId=s_master`));
+    expect(only.body).toEqual({ comments: [], total: 0, nextOffset: null });
+  });
+
   it("締切から 30 日過ぎると書けない", async () => {
     await exec("UPDATE polls SET ends_at = datetime('now', '-31 days') WHERE id = ?", P);
     expect((await write(A, "いい曲")).body.code).toBe("closed");

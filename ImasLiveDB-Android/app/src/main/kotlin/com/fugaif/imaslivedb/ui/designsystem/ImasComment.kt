@@ -41,6 +41,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -426,5 +428,41 @@ fun ImasCommentSegment(isFirst: Boolean, content: @Composable () -> Unit) {
     Column(Modifier.fillMaxWidth()) {
         if (!isFirst) ImasRowDivider(inset = DS.Space.rowH)
         content()
+    }
+}
+
+// MARK: - ランキングの行の真下
+
+/** ランキングの行の真下に置くコメントの位置。行の顔の列 (順位の右) に揃える (iOS `ImasInlineComment.leading`)。 */
+val ImasInlineCommentLeading: Dp = DS.Space.rowH + ImasRankNumberWidth + DS.Space.rowGap
+
+/**
+ * ランキングの行の真下に置くコメント 1 件 (iOS `.imasInlineCommentRow`)。顔の列に揃え、一段沈めた地に置く。
+ * 上の行と 1 つに見えるよう区切り線は引かない。
+ */
+@Composable
+fun ImasInlineComment(isLast: Boolean, content: @Composable () -> Unit) {
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .padding(start = ImasInlineCommentLeading, end = DS.Space.rowH, bottom = if (isLast) DS.Space.rowVCompact else DS.Space.gapTight)
+            .clip(RoundedCornerShape(DS.rInner))
+            .background(DS.sunk)
+    ) { content() }
+}
+
+/** ランキングの行の真下の「ほか2件 ›」(iOS `ImasInlineCommentMore`)。押すとその投票先だけの一覧を開く。 */
+@Composable
+fun ImasInlineCommentMore(title: String, onClick: () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(start = ImasInlineCommentLeading + DS.Space.rowH, end = DS.Space.rowH, bottom = DS.Space.rowVCompact),
+        horizontalArrangement = Arrangement.spacedBy(DS.Space.gapTight),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(title, style = ImasTextRole.ROW_SUBTITLE.style, color = DS.ink)
+        ImasRowChevron()
     }
 }

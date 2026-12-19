@@ -229,6 +229,7 @@ async function handleRoot(ctx: RouteContext): Promise<Response | null> {
       "DELETE /polls/:id",
       "GET /polls/:id/comments",
       "GET /polls/:id/comments/me",
+      "GET /polls/:id/comments/top",
       "PUT /polls/:id/comment",
       "DELETE /polls/:id/comment",
       "PUT /poll-comments/:id/like",

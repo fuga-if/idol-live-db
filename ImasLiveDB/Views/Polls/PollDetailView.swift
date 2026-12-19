@@ -14,6 +14,8 @@ struct PollDetailView: View {
     @State private var comments: PollCommentsViewModel
     /// 「すべて見る」の一覧へ。
     @State private var showsAllComments = false
+    /// 「ほか2件」で開く、投票先で絞ったコメントの一覧。
+    @State private var commentFilter: PollCommentFilter?
     @State private var showLogin = false
     /// 削除ボタンタップ→即実行を防ぐ確認ダイアログの表示状態。
     @State private var showDeleteConfirm = false
@@ -165,12 +167,21 @@ struct PollDetailView: View {
         .pollCommentActions(vm: comments, entity: commentEntity, signedIn: isSignedIn)
         // 一覧で書いた・消した・隠したものを、詳細の区画にも出す (一覧は別に読んでいる)。
         .onChange(of: showsAllComments) { _, showing in
-            if !showing { Task { await comments.load(signedIn: isSignedIn) } }
+            if !showing { Task { await reloadComments() } }
+        }
+        .onChange(of: commentFilter) { _, filter in
+            if filter == nil { Task { await reloadComments() } }
         }
         .navigationDestination(isPresented: $showsAllComments) {
             PollCommentsListView(pollId: vm.pollId, signedIn: isSignedIn, votedNames: commentVotedNames,
                                  entity: commentEntity, onSignIn: { showLogin = true }, api: comments.api)
         }
+        .navigationDestination(item: $commentFilter) { filter in
+            PollCommentsListView(pollId: vm.pollId, signedIn: isSignedIn, votedNames: commentVotedNames,
+                                 entity: commentEntity, entityId: filter.entityId, entityName: filter.name,
+                                 onSignIn: { showLogin = true }, api: comments.api)
+        }
+        .task { await comments.loadTop() }
         // 投票・取消で書けるか (投票先) が変わるので、自分の分を読み直す。
         .onChange(of: vm.detail?.myVoteCount) { _, _ in
             Task { await comments.load(signedIn: isSignedIn) }
@@ -207,6 +218,8 @@ struct PollDetailView: View {
             if !detail.poll.isActive, !detail.entries.isEmpty {
                 resultBoard(detail: detail)
                     .pollBlockRow()
+                // 表彰台は横並びで行の下に置けないので、すぐ下に 1〜3 位のコメントを順に並べる。
+                podiumComments(detail: detail)
             }
             if resultTabs.count > 1 {
                 VStack(alignment: .leading, spacing: DS.Space.gap) {
@@ -234,12 +247,13 @@ struct PollDetailView: View {
                 .pollBlockRow()
             PollCommentsSection(vm: comments, signedIn: isSignedIn,
                                 votedNames: commentVotedNames, entity: commentEntity,
+                                isInline: inlineComments != nil,
                                 onSignIn: { showLogin = true }, onSeeAll: { showsAllComments = true })
         }
         .imasList()
         .refreshable {
             async let detail: Void = loadDetail()
-            async let comment: Void = comments.load(signedIn: isSignedIn)
+            async let comment: Void = reloadComments()
             _ = await (detail, comment)
         }
     }
@@ -429,8 +443,14 @@ struct PollDetailView: View {
                 ImasEmptyState(systemImage: "chart.bar", title: "まだ票がありません", message: "最初の一票を入れましょう！")
                     .pollBlockRow()
             }
+            let inline = inlineComments
             ForEach(Array(entries.enumerated()), id: \.element.id) { index, entry in
+                let item = inline?[entry.entityId]
                 candidateRow(entry: entry, rank: Int(ranks[index + offset]), detail: detail)
+                    .listRowSeparator(item == nil ? .automatic : .hidden, edges: .bottom)
+                if let item {
+                    inlineComment(item)
+                }
             }
             if hidden {
                 ImasNote("締切まで票数と順位は伏せてあります。").pollBlockRow()
@@ -857,6 +877,54 @@ struct PollDetailView: View {
     /// 候補の id の並び (名前を引き直すきっかけ)。
     // MARK: - ひとこと
 
+    /// 投票先ごとの、ランキングの行の下に置くコメント。置かないとき (順位を伏せるお題の開催中など) は nil。
+    private var inlineComments: [String: PollCommentInline]? {
+        guard let view = comments.inline(signedIn: isSignedIn) else { return nil }
+        return Dictionary(view.items.map { ($0.entityId, $0) }, uniquingKeysWith: { a, _ in a })
+    }
+
+    private func inlineComment(_ item: PollCommentInline) -> some View {
+        PollInlineComment(item: item, vm: comments, entity: commentEntity) {
+            AppAnalytics.tap("poll_detail.open_entity_comments")
+            commentFilter = PollCommentFilter(entityId: item.entityId,
+                                              name: candidates[item.entityId]?.title ?? "投票先")
+        }
+    }
+
+    /// 締切後の表彰台 (1〜3 位) のコメント。順位と名前の行を立て、その下に置く。
+    @ViewBuilder
+    private func podiumComments(detail: PollDetail) -> some View {
+        if let inline = inlineComments {
+            let ranks = pollCompetitionRanks(votes: detail.entries.map { UInt32(clamping: $0.voteCount) })
+            ForEach(Array(detail.entries.prefix(3).enumerated()), id: \.element.id) { index, entry in
+                if let item = inline[entry.entityId] {
+                    let candidate = candidates[entry.entityId]
+                    HStack(spacing: DS.Space.rowGap) {
+                        ImasRankNumber(rank: Int(ranks[index]))
+                        if let candidate { PollCandidateFace(candidate: candidate, size: DS.Size.Face.row) }
+                        Text(candidate?.title ?? "(削除済み)").imasText(.rowTitle).lineLimit(1)
+                        Spacer(minLength: 0)
+                    }
+                    .padding(.horizontal, DS.Space.rowH)
+                    .padding(.vertical, DS.Space.rowVCompact)
+                    .contentShape(Rectangle())
+                    .onTapGesture { openCandidate(candidate) }
+                    .listRowInsets(EdgeInsets())
+                    .listRowSeparator(.hidden, edges: .bottom)
+                    .listRowBackground(DS.paper)
+                    inlineComment(item)
+                }
+            }
+        }
+    }
+
+    /// コメントの区画と、行の下に置く分を読み直す。
+    private func reloadComments() async {
+        async let section: Void = comments.load(signedIn: isSignedIn)
+        async let top: Void = comments.loadTop()
+        _ = await (section, top)
+    }
+
     /// ひとことの札と帯に使う投票先 (候補の名前とブランド色)。
     private func commentEntity(_ entityId: String) -> PollCommentEntityInfo? {
         candidates[entityId].map { PollCommentEntityInfo(name: $0.title, seed: $0.seed) }
@@ -924,4 +992,11 @@ private extension View {
 
 private extension Array {
     subscript(safe index: Int) -> Element? { indices.contains(index) ? self[index] : nil }
+}
+
+/// 「ほか2件」で開く、投票先で絞ったコメントの一覧 (navigationDestination(item:) 用)。
+struct PollCommentFilter: Identifiable, Hashable {
+    let entityId: String
+    let name: String
+    var id: String { entityId }
 }

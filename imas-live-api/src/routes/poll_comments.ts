@@ -9,7 +9,8 @@
 //   - 作ったばかりのアカウント (24 時間) は書けない。30 秒に 1 回・1 日 20 回まで。締切から 30 日で書けなくなる。
 //   - 順位を伏せるお題は、締切まで他の人のコメントの投票先を出さない。
 //
-//   GET    /polls/:id/comments?sort=popular|latest&before=&limit=  一覧 (公開キャッシュ 60 秒)
+//   GET    /polls/:id/comments?sort=popular|latest&offset=&limit=&entityId=  一覧 (公開キャッシュ 60 秒)。entityId で投票先を絞る
+//   GET    /polls/:id/comments/top                               投票先ごとの ♥ の多い数件と件数 (ランキングの行の下に置く)
 //   GET    /polls/:id/comments/me                                自分のコメント (確認中も) と ♥・通報した id
 //   PUT    /polls/:id/comment { entityId, body }                 書く・書き直す
 //   DELETE /polls/:id/comment                                    取り下げる
@@ -45,6 +46,11 @@ const PUBLIC_CACHE = { "Cache-Control": "public, max-age=60" };
 const PRIVATE = { "Cache-Control": "private, no-store" };
 const DEFAULT_LIMIT = 20;
 const MAX_LIMIT = 50;
+/**
+ * 投票先ごとに返す件数。アプリが出すのは 1 件だが、上の 1 件を自分の画面で非表示にしている・
+ * 通報したときに次の 1 件を出せるよう、少し多めに返す。
+ */
+export const TOP_PER_ENTITY = 3;
 
 /**
  * 字数は書記素 (見た目の 1 文字) で数える。アプリ (imas-core の poll_comment_draft) と同じ数え方。
@@ -131,7 +137,7 @@ function notifyMods(ctx: RouteContext, text: string) {
 /** 一覧のエッジキャッシュを捨てる (この PoP の分だけ。他は max-age で切れる)。 */
 function purge(ctx: RouteContext, pollId: string) {
   const base = `/polls/${encodeURIComponent(pollId)}/comments`;
-  for (const p of [base, `${base}?sort=popular`, `${base}?sort=latest`]) {
+  for (const p of [base, `${base}?sort=popular`, `${base}?sort=latest`, `${base}/top`]) {
     ctx.waitUntil?.(caches.default.delete(new Request(new URL(p, ctx.url).toString(), { method: "GET" })));
   }
 }
@@ -165,7 +171,7 @@ export async function handlePollComments(ctx: RouteContext): Promise<Response | 
   const one = path.match(/^\/poll-comments\/([a-z0-9]{1,20})\/(like|report)$/);
   if (one) return handleOne(ctx, one[1], one[2] as "like" | "report");
 
-  const m = path.match(/^\/polls\/([^/]+)\/(comments|comments\/me|comment)$/);
+  const m = path.match(/^\/polls\/([^/]+)\/(comments|comments\/me|comments\/top|comment)$/);
   if (!m) return null;
   const pollId = decodePathParam(ctx, m[1], "poll_id");
   if (pollId instanceof Response) return pollId;
@@ -179,17 +185,24 @@ export async function handlePollComments(ctx: RouteContext): Promise<Response | 
     const limit = parsePositiveInt(ctx.url.searchParams.get("limit"), DEFAULT_LIMIT, MAX_LIMIT);
     const offset = parsePositiveInt(ctx.url.searchParams.get("offset"), 0, 10_000);
     const order = sort === "latest" ? "c.created_at DESC, c.id DESC" : "c.like_count DESC, c.created_at DESC, c.id DESC";
+    const hideEntity = poll.hide_interim === 1 && isOpen(poll);
+    const entityId = ctx.url.searchParams.get("entityId") || null;
+    if (entityId !== null && (entityId.length > 128 || hideEntity)) {
+      // 投票先を伏せている間に投票先で絞ると、件数から途中の傾向が漏れる。
+      return json({ comments: [], total: 0, nextOffset: null }, 200, PUBLIC_CACHE);
+    }
+    const byEntity = entityId === null ? "" : " AND c.entity_id = ?";
+    const keys = entityId === null ? [pollId] : [pollId, entityId];
     const [{ results }, counts] = await Promise.all([
       env.DB.prepare(
-        `SELECT ${COLUMNS} ${FROM} WHERE c.poll_id = ? AND c.status IN ('published', 'hidden') ORDER BY ${order} LIMIT ? OFFSET ?`
+        `SELECT ${COLUMNS} ${FROM} WHERE c.poll_id = ?${byEntity} AND c.status IN ('published', 'hidden') ORDER BY ${order} LIMIT ? OFFSET ?`
       )
-        .bind(pollId, limit + 1, offset)
+        .bind(...keys, limit + 1, offset)
         .all<CommentRow>(),
-      env.DB.prepare(`SELECT COUNT(*) AS n FROM poll_comments WHERE poll_id = ? AND status = 'published'`)
-        .bind(pollId)
+      env.DB.prepare(`SELECT COUNT(*) AS n FROM poll_comments c WHERE c.poll_id = ?${byEntity} AND c.status = 'published'`)
+        .bind(...keys)
         .first<{ n: number }>(),
     ]);
-    const hideEntity = poll.hide_interim === 1 && isOpen(poll);
     const rows = results.slice(0, limit);
     return json(
       {
@@ -200,6 +213,38 @@ export async function handlePollComments(ctx: RouteContext): Promise<Response | 
       200,
       PUBLIC_CACHE
     );
+  }
+
+  // ---------------------------------------------------------------- 投票先ごと
+  // ランキングの各行の下に置く分。公開中だけを返す (通報で隠したものは行の下に出さない)。
+  if (sub === "comments/top" && method === "GET") {
+    const poll = await readPoll(ctx, pollId);
+    if (!poll || poll.status !== "active") return error("Poll not found", 404);
+    if (poll.hide_interim === 1 && isOpen(poll)) {
+      // 順位を伏せるお題の開催中は投票先を出さない。アプリは今までどおり下にまとめる。
+      return json({ hidden: true, groups: [] }, 200, PUBLIC_CACHE);
+    }
+    const [{ results }, { results: counts }] = await Promise.all([
+      env.DB.prepare(
+        `SELECT ${COLUMNS}
+           FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY entity_id ORDER BY like_count DESC, created_at DESC, id DESC) AS rn
+                   FROM poll_comments WHERE poll_id = ? AND status = 'published') c
+           LEFT JOIN users u ON u.id = c.author_id
+          WHERE c.rn <= ?
+          ORDER BY c.entity_id, c.rn`
+      )
+        .bind(pollId, TOP_PER_ENTITY)
+        .all<CommentRow>(),
+      env.DB.prepare(`SELECT entity_id, COUNT(*) AS n FROM poll_comments WHERE poll_id = ? AND status = 'published' GROUP BY entity_id`)
+        .bind(pollId)
+        .all<{ entity_id: string; n: number }>(),
+    ]);
+    const groups = counts.map((c) => ({
+      entityId: c.entity_id,
+      total: c.n,
+      comments: results.filter((r) => r.entity_id === c.entity_id).map((r) => present(r, false)),
+    }));
+    return json({ hidden: false, groups }, 200, PUBLIC_CACHE);
   }
 
   // ---------------------------------------------------------------- 自分の分
