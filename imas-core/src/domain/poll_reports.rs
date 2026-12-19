@@ -1,10 +1,8 @@
-//! お題 (みんなの投票) の Good / Bad (docs/POLL-REPORTS.md)。Bad は通報と同じもの (3 人で自動で隠す)。
+//! お題 (みんなの投票) の Good / Bad (docs/POLL-REPORTS.md)。Bad は通報と同じもの。
+//! 自動で隠す判定 (Bad − Good ≥ 3 ＋ ⌊投票した人数 ÷ 20⌋) は API 側 (imas-live-api routes/poll_reports.ts) が持つ。
 //!
 //! 言葉・詳細の画面で何を出すか (Good / Bad のボタン・隠したお題の帯・運営の「戻す」・運営の件数) を 1 か所で決める。
 //! サーバー (imas-live-api routes/poll_reports.ts) は値の検証と数え上げ、OS はここで決めたものを部品に流すだけ。
-
-/// この人数の bad (通報) で自動で隠す (API の POLL_AUTO_HIDE_REPORTS と同じ)。
-pub const POLL_AUTO_HIDE_REPORTS: u32 = 3;
 
 /// 画面に出す決まった言葉。iOS と Android で同じ言葉にするため 1 か所に置く。
 #[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
@@ -136,9 +134,8 @@ pub fn poll_moderation_view(input: &PollModerationInput) -> PollModerationView {
         Some(PollModerationNotice {
             kind: PollModerationNoticeKind::Bad,
             title: "Bad を付けました".into(),
-            message: format!(
-                "このお題はあなたの一覧に出なくなります。{POLL_AUTO_HIDE_REPORTS}人から Bad が付くと自動で隠し、運営が確認します。もう一度押すと取り消せます。"
-            ),
+            message: "このお題はあなたの一覧に出なくなります。Bad が多く集まると自動で隠し、運営が確認します。もう一度押すと取り消せます。"
+                .into(),
             action_title: None,
         })
     } else {
