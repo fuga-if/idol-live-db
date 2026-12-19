@@ -258,6 +258,8 @@ struct Lookup<'a> {
 struct KindHits {
     names: Vec<Name>,
     exact: Vec<Name>,
+    /// 名前の頭から当たったもの (完全一致を含む)。打ちかけの読み (「りふら」) を取るときに使う。
+    prefix: Vec<Name>,
 }
 
 const HIT_CAP: usize = 8;
@@ -287,11 +289,15 @@ impl<'a> Lookup<'a> {
     fn kinds(&self, needle: &FoldedNeedle) -> Vec<KindHits> {
         let s = self.snap;
         let b = needle.as_bytes();
-        let collect = |n: usize, hit: &dyn Fn(usize) -> bool, exact: &dyn Fn(usize) -> bool, make: &dyn Fn(usize) -> Name| {
-            let mut out = KindHits { names: Vec::new(), exact: Vec::new() };
+        let collect = |n: usize, hit: &dyn Fn(usize) -> bool, tier_of: &dyn Fn(usize) -> MatchTier, make: &dyn Fn(usize) -> Name| {
+            let mut out = KindHits { names: Vec::new(), exact: Vec::new(), prefix: Vec::new() };
             for i in (0..n).filter(|&i| hit(i)) {
-                if exact(i) {
+                let t = tier_of(i);
+                if t == MatchTier::Exact {
                     out.exact.push(make(i));
+                }
+                if t != MatchTier::Substring && out.prefix.len() <= HIT_CAP {
+                    out.prefix.push(make(i));
                 }
                 if out.names.len() <= HIT_CAP {
                     out.names.push(make(i));
@@ -299,7 +305,7 @@ impl<'a> Lookup<'a> {
             }
             out
         };
-        let tier = |sp: &[Option<&str>]| needle.tier(sp) == MatchTier::Exact;
+        let tier = |sp: &[Option<&str>]| needle.tier(sp);
         vec![
             collect(
                 s.idols.len(),
@@ -326,7 +332,7 @@ impl<'a> Lookup<'a> {
                 &|i| {
                     let v = &s.venues[i];
                     let aliases: Vec<Option<&str>> = v.aliases.as_deref().map(|a| a.lines().map(Some).collect()).unwrap_or_default();
-                    tier(&[Some(&v.name), v.name_kana.as_deref()]) || tier(&aliases)
+                    tier(&[Some(&v.name), v.name_kana.as_deref()]).min(tier(&aliases))
                 },
                 &|i| Name::Venue(i as u32),
             ),
@@ -419,8 +425,19 @@ impl<'a> Lookup<'a> {
         // ひらがなだけの切れは完全一致のときだけ (「やつ」が作家の読みの一部に当たる、のような
         // 偶然の一致を取らない)。
         let folded = imas_text_fold::fold(span);
-        if folded.chars().all(|c| ('\u{3041}'..='\u{309F}').contains(&c)) {
-            return None;
+        // ただし名前 (読み) の頭から 3 文字以上打っていて、優先順で最初に当たった種類で 1 件に
+        // 決まるなら取る (打ちかけの「りふら」「リフラクション」→ PJ: REFRAC7IONS)。
+        if folded.chars().all(|c| ('\u{3041}'..='\u{30FC}').contains(&c)) {
+            // 曲名の一部でもあるなら曲名で探す (「ふわふわ」は曲。同じ名前のシングルの CD に取らない)。
+            if folded_chars < 3 || is_title_fragment(self.snap, span) {
+                return None;
+            }
+            let mut ordered: Vec<&KindHits> = kinds.iter().filter(|k| !k.prefix.is_empty()).collect();
+            ordered.sort_by_key(|k| k.prefix[0].rank());
+            return match ordered.first() {
+                Some(k) if k.prefix.len() == 1 => Some(k.prefix[0].clone()),
+                _ => None,
+            };
         }
         // 英数字だけの短い切れも同じ (「WAY」がローマ字の kuwayama に当たる)。
         if folded.is_ascii() && folded_chars < 5 {
@@ -1230,6 +1247,14 @@ mod tests {
             assert_eq!(chips(&s), ["シリーズ PJ: REFRAC7IONS"], "{text}");
             assert!(count(&s.query) > 0, "{text}");
         }
+        // 打ちかけの読み (名前の頭から)。
+        for text in ["リフラクション", "りふら", "リフラクションの曲"] {
+            let s = read(text);
+            assert_eq!(chips(&s), ["シリーズ PJ: REFRAC7IONS"], "{text}");
+            assert!(count(&s.query) > 0, "{text}");
+        }
+        let s = read("きさらぎち");
+        assert_eq!(chips(&s), ["歌唱 如月千早"]);
         let s = read("スターライトマスターの曲");
         assert_eq!(chips(&s), ["シリーズ STARLIGHT MASTER"]);
         let s = read("ライブシアターハーモニーの曲");
