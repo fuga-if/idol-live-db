@@ -17,6 +17,7 @@ import { guarded, type RawParams, type Route } from "../routing";
 import type { RouteContext } from "./context";
 import { authUser, optionalUser, pathParam } from "./steps";
 import { readJsonBody, requireActiveUser, requireOpaqueKey } from "./guards";
+import { queuePoints } from "../points";
 import * as v from "valibot";
 import { errors, type RouteDoc } from "../route_doc";
 
@@ -859,6 +860,7 @@ async function postPoll(ctx: RouteContext, { user }: { user: AuthUser }): Promis
       hasCategory ? category : null
     )
     .run();
+  await queuePoints(ctx, user.uid, "poll_create", pollId);
 
   const created = await env.DB.prepare(
     `SELECT id, title, description, target_type, created_by,
@@ -1028,6 +1030,7 @@ async function postPollVote(ctx: RouteContext, { id: pollId, user }: { id: strin
   const myNow = now?.c ?? myVoteCount;
   const countNow = shown(now?.vote_count ?? 0);
   if (inserted.meta.changes) {
+    await queuePoints(ctx, user.uid, "vote", pollId);
     return json({ entity_id, vote_count: countNow, my_vote_count: myNow }, 201);
   }
   // 入らなかった: 同じ候補への同時の投票が先に入った (再投票と同じ 200) か、同じ人の別の投票が
