@@ -347,7 +347,7 @@ struct ImasQuietSongRow: View {
     var titleNote: String? = nil
     /// 歌唱者 (`ゆめぱしー（倉本千奈・篠澤広）` / `全員（13人）`)。
     let performers: String
-    /// 備考 (`Piano ver.`)。歌唱者の後ろに薄く続ける (詳しい行ではオリメンの札)。
+    /// 備考 (`Piano ver.`)。歌唱者の後ろに薄く続ける (詳しい行では `・オリメン`)。
     var note: String? = nil
     /// 3 行目の印。空なら 2 行のまま。
     var marks: [Mark] = []

@@ -142,8 +142,8 @@
 **セットリスト** は読むだけ。行は `ImasQuietSongRow` (曲順・ジャケット 48・曲名・歌唱者・Good の数)。記録のボタン・印・入力は置かず、記録の前後で見た目を変えない。
 歌唱者の 1 行 (`ゆめぱしー（倉本千奈・篠澤広）` / `全員（13人）`) はコア (`showPagePerformerLine`)。担当が歌う行は曲順だけ差し色。
 表示の切り替え (シンプル / 普通 / 詳細) は残す: 普通がこの行、シンプルは `SetlistSimpleRowView`。
-詳細も同じ `ImasQuietSongRow` (`isDetailed`) で、足すのは 3 つだけ: 曲名の右の添え書き (`Piano ver.`)・歌唱者の後ろのオリメンの札・3 行目の印
-(`初披露` `初回収` は差し色の太字、`7か月ぶり` `未回収` は薄く。何を言うかはコア `SetlistRowMetaRecord.rowMarks`。間隔は半年以上空いたときだけ)。
+詳細も同じ `ImasQuietSongRow` (`isDetailed`) で、足すのは 3 つだけ: 曲名の右の添え書き (`Piano ver.`)・歌唱者の末尾に薄く続ける `・オリメン` (札にしない。歌唱者ごと 1 行で省略)・3 行目の印
+(`初披露` `初回収` は差し色の太字、`7か月ぶり` は薄く。何を言うかはコア `SetlistRowMetaRecord.rowMarks`。間隔は半年以上空いたときだけ。回数・未回収は行に出さない)。
 担当が歌う行は左の端に細い帯 (普通の行は曲順の差し色)。回数などの細かい情報は行に書かない。
 
 **1 曲ずつ振り返る画面** (`ShowPageSongPager`。部品は `ImasQuietSong.swift`)。最初の見出しの右の「1曲ずつ見る ›」(`ImasQuietSectionHeader` の `actionTitle`) か

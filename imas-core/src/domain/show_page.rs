@@ -335,10 +335,10 @@ fn tight(label: &str) -> String {
 ///
 /// - `初披露` と新しい演者での初披露 (`debut_labels`) … いちばん珍しいので強く出す
 /// - `初回収` … 見た記録のある公演で初めて聞いた曲。強く出す
-/// - `未回収` … 見た記録の無い公演で、まだ一度も聞いていない曲
 /// - `7か月ぶり` … 前の披露から [`ROW_LONG_GAP_MONTHS`] か月以上空いたときだけ
 ///
-/// 回数 (`19回目`) は行に書かない — 1 曲ずつ振り返る画面 ([`song_recap`]) にある。
+/// 回数 (`19回目`)・半年未満の間隔・`未回収` は行に書かない — 1 曲ずつ振り返る画面
+/// ([`song_recap`]) にある。
 /// `is_performance` は披露の行か (上映会・音源再生は偽)、`counts_collection` は自分の回収を
 /// 言う行か (回収の対象の催しで、参加記録を 1 件でも付けている)。
 pub fn song_row_marks(
@@ -357,13 +357,9 @@ pub fn song_row_marks(
         marks.push(note(&tight(&performance.ordinal_label), RowNoteTone::Debut));
     }
     marks.extend(debut_labels.iter().map(|label| note(label, RowNoteTone::Debut)));
-    if counts_collection {
-        if mine.attended && mine.is_first {
-            if let Some(label) = &mine.ordinal_label {
-                marks.push(note(&tight(label), RowNoteTone::Mine));
-            }
-        } else if !mine.attended && mine.collected_count == 0 {
-            marks.push(note(UNCOLLECTED_NOTE, RowNoteTone::Missing));
+    if counts_collection && mine.attended && mine.is_first {
+        if let Some(label) = &mine.ordinal_label {
+            marks.push(note(&tight(label), RowNoteTone::Mine));
         }
     }
     if !performance.is_first && performance.months_since.unwrap_or(0) >= ROW_LONG_GAP_MONTHS {
@@ -398,7 +394,7 @@ fn since_from_previous(since_label: Option<&str>) -> Option<String> {
 /// 回収   2回目   前回から5か月ぶり
 /// ```
 ///
-/// 回収の段は [`song_row_marks`] と同じ決まり: 見た記録のある公演では何回目か、
+/// 回収の段: 見た記録のある公演では何回目か、
 /// 無い公演ではまだ一度も聞いていない曲だけ `未回収` (「回収済み」とは言わない)。
 pub fn song_recap(
     is_performance: bool,
@@ -685,8 +681,9 @@ mod tests {
     }
 
     #[test]
-    fn 詳細の行の印は見ていない公演では未回収だけを言う() {
-        assert_eq!(texts(&song_row_marks(true, true, &perf(4, Some(1)), &mine(false, 0, 0, None), &[])), ["未回収"]);
+    fn 詳細の行の印は見ていない公演の回収を言わない() {
+        // 未回収は行に出さない (1 曲ずつ振り返る画面の回収の段にある)。
+        assert!(song_row_marks(true, true, &perf(4, Some(1)), &mine(false, 0, 0, None), &[]).is_empty());
         assert!(song_row_marks(true, true, &perf(4, Some(1)), &mine(false, 0, 2, None), &[]).is_empty());
         // 参加記録を付けていない人・回収の対象でない催しでは自分の事実を言わない。
         assert!(song_row_marks(true, false, &perf(4, Some(1)), &mine(false, 0, 0, None), &[]).is_empty());
