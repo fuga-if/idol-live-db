@@ -1,6 +1,7 @@
 package com.fugaif.imaslivedb.ui.events
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -22,7 +23,14 @@ import com.fugaif.imaslivedb.ui.designsystem.ImasQuietNoteCard
 import com.fugaif.imaslivedb.ui.designsystem.ImasSheetToolbar
 import com.fugaif.imaslivedb.ui.designsystem.ImasSheetToolbarKind
 import com.fugaif.imaslivedb.ui.designsystem.imasQuietDivider
+import com.fugaif.imaslivedb.ui.designsystem.ImasErrorAlert
+import com.fugaif.imaslivedb.ui.designsystem.ImasFullScreenDialog
+import com.fugaif.imaslivedb.ui.designsystem.ImasQuietNavCell
+import com.fugaif.imaslivedb.ui.notes.NOTE_KIND_REPORT
+import com.fugaif.imaslivedb.ui.notes.NoteData
+import com.fugaif.imaslivedb.ui.notes.NoteEditorRequest
 import com.fugaif.imaslivedb.ui.notes.NoteReportSheet
+import com.fugaif.imaslivedb.ui.notes.NoteWritingScreen
 import com.fugaif.imaslivedb.ui.theme.DS
 import uniffi.imas_core.noteModerationTexts
 import uniffi.imas_core.noteWebUrlFor
@@ -31,13 +39,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Notes
 import androidx.compose.material.icons.filled.Chair
 import androidx.compose.material.icons.filled.HighlightOff
 import androidx.compose.material.icons.filled.LiveTv
 import androidx.compose.material.icons.filled.Stadium
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -79,8 +90,21 @@ class ShowReportState {
     var glowstickEdit by mutableStateOf<SetlistRow?>(null)
 
     // 参戦レポ (ブログ)。
-    /** この公演の参戦レポ (新しい順)。 */
+    /** ほかの人の、この公演の参戦レポ (新しい順)。 */
     var others by mutableStateOf<List<NoteApi.Item>>(emptyList())
+    /** 自分が公開した、この公演の参戦レポ。 */
+    var mine by mutableStateOf<NoteApi.Item?>(null)
+    /** 自分の、この公演の参戦レポの下書き (公開したものの書き直しも含む)。 */
+    var draft by mutableStateOf<NoteApi.DraftItem?>(null)
+    /** この公演に参戦レポを書けるか (開催済みでセトリがある。規則はコアの `noteReportableShowIds`)。 */
+    var reportable by mutableStateOf(false)
+    /** 書く画面 (null = 出していない)。 */
+    var editing by mutableStateOf<NoteEditorRequest?>(null)
+    var errorMessage by mutableStateOf<String?>(null)
+    /** 読み直しの鍵 (公開した・下書きを残した・ログインした)。 */
+    var reloadToken by mutableIntStateOf(0)
+    /** ログインしたら続けて書く画面を開く。 */
+    var writesAfterLogin by mutableStateOf(false)
     /** 通報するレポ (null = 出していない)。 */
     var reporting by mutableStateOf<NoteApi.Item?>(null)
     var showsReported by mutableStateOf(false)
@@ -112,7 +136,9 @@ internal fun LazyListScope.showReportTab(
     collection: ShowCollectionRecord?,
     glowsticks: GlowstickState,
     viewModel: SetlistViewModel,
-    report: ShowReportState
+    report: ShowReportState,
+    /** 参戦レポを書く・直す。 */
+    onWrite: () -> Unit
 ) {
     val texts = seenTexts(show.isUpcomingForReport())
     val seen = marks.seen
@@ -193,6 +219,30 @@ internal fun LazyListScope.showReportTab(
         }
     }
 
+    // 自分の参戦レポ。今のブログの書く画面を、種類「参戦レポ」とこの公演を選んだ状態で開く。
+    if (seen != null && report.reportable) {
+        item(key = "report_mine") {
+            Column {
+                ImasQuietSectionHeader("自分の参戦レポ", Modifier.padding(top = ImasQuiet.sectionTop, bottom = ImasQuiet.groupTop))
+                ImasQuietGroup {
+                    val mine = report.mine
+                    if (mine != null) {
+                        val uriHandler = LocalUriHandler.current
+                        ImasQuietNoteCard(
+                            title = mine.title, preview = mine.preview, meta = noteMeta(mine),
+                            modifier = Modifier.clickable(onClickLabel = "ブログを読む") {
+                                runCatching { uriHandler.openUri(noteWebUrlFor(mine.id)) }
+                            }
+                        )
+                        ImasQuietMoreCell("直す", onClick = onWrite, modifier = Modifier.imasQuietDivider())
+                    } else {
+                        ImasQuietNavCell("参戦レポを書く", onClick = onWrite, icon = Icons.AutoMirrored.Filled.Notes)
+                    }
+                }
+            }
+        }
+    }
+
     if (report.others.isNotEmpty()) {
         item(key = "report_others") {
             Column {
@@ -216,9 +266,6 @@ internal fun LazyListScope.showReportTab(
 
 /** 「みんなの参戦レポ」にそのまま並べる数 (残りは「すべて見る」)。 */
 private const val REPORT_PREVIEW_COUNT = 3
-
-/** 参戦レポの種類 (ブログの種類の保存値)。 */
-internal const val NOTE_KIND_REPORT = "report"
 
 /** 参戦レポ 1 件。押すとブログを読む (今のブログと同じく Web のページ)。長押しで通報。 */
 @OptIn(ExperimentalFoundationApi::class)
@@ -256,10 +303,62 @@ private fun noteMeta(note: NoteApi.Item): String {
 @Composable
 internal fun ShowReportNotesLoader(showId: String, report: ShowReportState) {
     val context = LocalContext.current
+    val module = remember { AppModule.from(context) }
+    val auth by module.authService.state.collectAsState()
     LaunchedEffect(showId) {
         report.others = emptyList()
-        val refs = runCatching { AppModule.from(context).noteApi.refs("show", showId) }.getOrDefault(emptyList())
-        report.others = refs.filter { it.kind == NOTE_KIND_REPORT }
+        report.mine = null
+        report.draft = null
+        report.reportable = false
+    }
+    LaunchedEffect(showId, auth.isSignedIn, report.reloadToken) {
+        val api = module.noteApi
+        report.reportable = showId in NoteData.reportable(module, listOf(showId))
+        var myNotes = emptyList<NoteApi.Item>()
+        if (auth.isSignedIn) {
+            myNotes = runCatching { api.mine() }.getOrDefault(emptyList())
+            val drafts = runCatching { api.drafts() }.getOrDefault(emptyList())
+            val mineHere = myNotes.firstOrNull { it.kind == NOTE_KIND_REPORT && showId in it.showIds }
+            report.mine = mineHere
+            report.draft = drafts.firstOrNull {
+                it.kind == NOTE_KIND_REPORT && showId in it.showIds && (it.noteId == null || it.noteId == mineHere?.id)
+            }
+        } else {
+            report.mine = null
+            report.draft = null
+        }
+        val refs = runCatching { api.refs("show", showId) }.getOrDefault(emptyList())
+        val myIds = myNotes.map { it.id }.toSet()
+        report.others = refs.filter { it.kind == NOTE_KIND_REPORT && it.id !in myIds }
+        // ログインして初めて自分の下書き・公開済みが分かるので、読んでから書く画面を開く。
+        if (report.writesAfterLogin && auth.isSignedIn) {
+            report.writesAfterLogin = false
+            report.startWriting(module, showId)
+        }
+    }
+}
+
+/**
+ * 今のブログの書く画面を、種類「参戦レポ」とこの公演を選んだ状態で開く。
+ * 下書きがあれば下書きから、公開済みなら書き直しで開く。未ログインならログインの案内。
+ */
+internal suspend fun ShowReportState.startWriting(module: AppModule, showId: String) {
+    if (!module.authService.state.value.isSignedIn) {
+        writesAfterLogin = true
+        showLogin = true
+        return
+    }
+    val api = module.noteApi
+    try {
+        val d = draft
+        val m = mine
+        editing = when {
+            d != null -> api.draft(d.id).let { NoteEditorRequest(it.kind, it.title, it.markdown, it.showIds, it.noteId, it.id, it.updatedAt) }
+            m != null -> api.note(m.id).let { NoteEditorRequest(it.kind, it.title, it.markdown, it.showIds, noteId = it.id) }
+            else -> NoteEditorRequest(kind = NOTE_KIND_REPORT, showIds = listOf(showId))
+        }
+    } catch (e: NoteApi.Failure) {
+        errorMessage = e.message
     }
 }
 
@@ -299,8 +398,18 @@ internal fun ShowReportPresentations(
         onDismiss = { report.showsReported = false }
     )
     if (report.showLogin) {
-        CommunityLoginPromptDialog(message = "ブログの通報にはログインが必要です。", onDismiss = { report.showLogin = false })
+        CommunityLoginPromptDialog(message = "ブログを書く・通報するにはログインが必要です。", onDismiss = { report.showLogin = false })
     }
+    report.editing?.let { request ->
+        ImasFullScreenDialog(onDismissRequest = { }) {
+            NoteWritingScreen(
+                request,
+                onDismiss = { report.editing = null; report.reloadToken++ },
+                onChange = { report.reloadToken++ }
+            )
+        }
+    }
+    ImasErrorAlert(message = report.errorMessage, onDismiss = { report.errorMessage = null }, title = "開けませんでした")
     if (report.showsAll) ShowReportListSheet(report)
     report.glowstickEdit?.let { item ->
         GlowstickEditSheet(

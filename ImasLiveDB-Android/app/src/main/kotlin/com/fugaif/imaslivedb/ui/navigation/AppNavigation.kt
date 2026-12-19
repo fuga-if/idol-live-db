@@ -304,6 +304,7 @@ fun AppNavigation() {
     // 自分・設定・使い方はタブの上に全画面で重ねる (iOS はシート)。
     val menuDest = SideMenuController.destination
     var menuOverlay by remember { mutableStateOf<SideMenuDestination?>(null) }
+    val menuAuth = AppModule.from(LocalContext.current).authService
     val openInProduce: (String) -> Unit = { route ->
         current = AppDestination.PRODUCE
         val nav = navControllers.getValue(AppDestination.PRODUCE)
@@ -314,7 +315,7 @@ fun AppNavigation() {
         SideMenuController.destination = null
         when (dest) {
             SideMenuDestination.PRODUCER_CARD, SideMenuDestination.PLAY, SideMenuDestination.RECORDS,
-            SideMenuDestination.RESEARCH, SideMenuDestination.POLLS -> {
+            SideMenuDestination.RESEARCH, SideMenuDestination.POLLS, SideMenuDestination.NOTES -> {
                 current = AppDestination.PRODUCE
                 val nav = navControllers.getValue(AppDestination.PRODUCE)
                 nav.currentBackStackEntryFlow.first()
@@ -323,6 +324,8 @@ fun AppNavigation() {
                     SideMenuDestination.PLAY -> NavRoutes.GamesHub.route
                     SideMenuDestination.RECORDS -> ROUTE_HUB_RECORDS
                     SideMenuDestination.RESEARCH -> ROUTE_HUB_RESEARCH
+                    // ログイン中は自分のブログから、未ログインはみんなのブログから。
+                    SideMenuDestination.NOTES -> NavRoutes.Notes.createRoute(menuAuth.state.value.isSignedIn)
                     else -> NavRoutes.Polls.route
                 }
                 nav.navigate(route) { launchSingleTop = true }
@@ -715,6 +718,15 @@ internal fun NavGraphBuilder.produceNavGraph(navController: NavHostController) {
             onBack = navController.backOrNull(),
             onOpenIdol = { navController.navigate(NavRoutes.IdolDetail.createRoute(it)) },
             onOpenProducerCard = { navController.navigate(NavRoutes.ProducerCard.route) }
+        )
+    }
+    composable(
+        NavRoutes.Notes.route,
+        arguments = listOf(navArgument("mine") { type = NavType.BoolType; defaultValue = false })
+    ) { backStackEntry ->
+        com.fugaif.imaslivedb.ui.notes.NotesScreen(
+            onBack = { navController.popBackStack() },
+            initialTab = if (backStackEntry.arguments?.getBoolean("mine") == true) 1 else 0
         )
     }
     composable(NavRoutes.Polls.route) {

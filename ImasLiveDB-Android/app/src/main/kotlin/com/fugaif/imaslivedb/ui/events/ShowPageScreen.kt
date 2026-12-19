@@ -581,7 +581,8 @@ fun ShowPageScreen(
                     ShowPageTab.REPORT -> showReportTab(
                         show = show, setlist = setlist, marks = marks,
                         collection = uiState.collectionSummary, glowsticks = glowsticks,
-                        viewModel = setlistVM, report = report
+                        viewModel = setlistVM, report = report,
+                        onWrite = { scope.launch { report.startWriting(module, show.id) } }
                     )
                 }
             }

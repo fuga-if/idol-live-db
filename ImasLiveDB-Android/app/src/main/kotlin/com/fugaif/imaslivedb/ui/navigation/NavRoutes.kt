@@ -34,6 +34,11 @@ sealed class NavRoutes(val route: String) {
     data object Schedule : NavRoutes("schedule")
     data object Produce : NavRoutes("produce")
     data object Polls : NavRoutes("polls")
+
+    /** ブログ (みんな / 自分)。`mine` が true なら自分のブログから開く。 */
+    data object Notes : NavRoutes("notes?mine={mine}") {
+        fun createRoute(mine: Boolean) = "notes?mine=$mine"
+    }
     data class PollDetail(val pollId: String) : NavRoutes("poll_detail/{pollId}") {
         companion object {
             const val ROUTE = "poll_detail/{pollId}"

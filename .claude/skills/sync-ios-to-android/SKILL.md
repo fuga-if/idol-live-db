@@ -37,6 +37,9 @@ git show --stat HEAD             # 変更ファイル
 | `Views/Events/EventListView.swift` | `ui/events/EventListScreen.kt` |
 | `Views/Events/ShowPageView.swift` (公演の画面) / `ShowPageReport.swift` / `ShowPageInfoPanel.swift`・`EventCastPanel.swift` | `ui/events/ShowPageScreen.kt` / `ShowPageReport.kt` / `ShowPageEventPanels.kt` (1 日ぶんの読み込みは `SetlistViewModel.kt`) |
 | `Views/Events/ShowPageSongPager.swift` (1 曲ずつ振り返る画面) | `ui/events/ShowPageSongPager.kt` |
+| `Views/Notes/NotesView.swift` / `NoteWritingSheet.swift` / `NoteEditorBridge.swift` / `NoteSetlistSongPicker.swift` (ブログ) | `ui/notes/NotesScreen.kt` / `NoteWritingScreen.kt` / `NoteEditorBridge.kt` / `NotePickers.kt` (引くものは `NoteData.kt`) |
+| `Services/NoteService.swift` | `data/community/NoteApi.kt` |
+| `DesignSystem/Foundations/NotePaper.swift` / `Components/ImasNoteTools.swift` | `ui/designsystem/ImasNoteTools.kt` |
 | `DesignSystem/Components/Events/ImasQuietShow.swift` / `ImasQuietSong.swift` | `ui/designsystem/ImasQuietShow.kt` / `ImasQuietSong.kt` |
 | `Views/Units/UnitDetailView.swift` | `ui/units/UnitDetailScreen.kt` |
 | 統計 | `ui/stats/StatsScreen.kt` (ImasStatBar/ImasRankingRow) |
