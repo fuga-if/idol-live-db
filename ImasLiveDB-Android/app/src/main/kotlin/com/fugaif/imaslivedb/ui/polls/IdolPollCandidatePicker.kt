@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items as lazyColumnItems
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -23,6 +25,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,6 +33,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -139,6 +143,15 @@ fun IdolPollCandidatePicker(
             if (list.isEmpty()) null else brand to list
         }
     }
+    // 絞り込み (ブランド・語) を変えたら一覧の先頭へ戻す (iOS IdolPickerView と同じ)。
+    // 下の方までスクロールしてから 1 ブランドに絞ると、残った位置から中身の端だけが見える。
+    val gridState = rememberLazyGridState()
+    val listState = rememberLazyListState()
+    LaunchedEffect(selectedBrandId, query.trim()) {
+        if (displayMode == PickerDisplayMode.GRID) gridState.scrollToItem(0) else listState.scrollToItem(0)
+    }
+    // 決まった人数を選び切ったら、残りは押しても入らないので薄くする (iOS IdolPickerView と同じ)。
+    val isFull = exactCount != null && selection.size >= exactCount
     val newlyAddedCount = (selection - alreadySelected).size
     val overRemaining = newlyAddedCount > remaining
 
@@ -209,6 +222,7 @@ fun IdolPollCandidatePicker(
             } else if (displayMode == PickerDisplayMode.GRID) {
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(4),
+                    state = gridState,
                     modifier = Modifier.fillMaxWidth().weight(1f).padding(horizontal = DS.Space.gap),
                     contentPadding = PaddingValues(vertical = DS.Space.gap)
                 ) {
@@ -221,13 +235,15 @@ fun IdolPollCandidatePicker(
                                 idol = idol,
                                 isPick = false,
                                 isSelected = selection.contains(idol.id),
-                                modifier = Modifier.padding(DS.Space.gapTight).imasPress { toggle(idol) }
+                                modifier = Modifier
+                                    .alpha(if (isFull && !selection.contains(idol.id)) 0.4f else 1f)
+                                    .padding(DS.Space.gapTight).imasPress { toggle(idol) }
                             )
                         }
                     }
                 }
             } else {
-                LazyColumn(modifier = Modifier.fillMaxWidth().weight(1f)) {
+                LazyColumn(modifier = Modifier.fillMaxWidth().weight(1f), state = listState) {
                     grouped.forEach { (brand, idols) ->
                         item(key = "h_${brand.id}") {
                             ImasSectionHeader(
@@ -241,6 +257,7 @@ fun IdolPollCandidatePicker(
                                 title = idol.name,
                                 isSelected = selection.contains(idol.id),
                                 onClick = { toggle(idol) },
+                                modifier = Modifier.alpha(if (isFull && !selection.contains(idol.id)) 0.4f else 1f),
                                 leading = ImasRowLeading.Avatar(label = idol.shortName, seed = idol.color, brand = idol.brandId, entityId = idol.id),
                                 seed = idol.color
                             )
