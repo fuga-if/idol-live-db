@@ -649,6 +649,8 @@ pub struct SongSearchHit {
     pub song: u32,
     /// 行に添える一言 (`3 回` / `初披露 2025.03.30 HOTCHPOTCH FESTIV@L!! 2`)。
     pub note: Option<String>,
+    /// 一言が回数のときの回数 (行の末尾に数字で出す画面のため)。
+    pub count: Option<u32>,
 }
 
 /// 披露の条件を、スナップショットの添字に引き直したもの。
@@ -960,14 +962,15 @@ pub fn song_search(snap: &Snapshot, q: &SongSearchQuery, ctx: &SongSearchContext
     let first_time_asked = q.performed.iter().any(|p| p.first_time);
     hits.into_iter()
         .map(|song| {
-            let note = if first_time_asked {
-                matched.get(&song).and_then(|m| first_time_note(snap, m))
+            let (note, count) = if first_time_asked {
+                (matched.get(&song).and_then(|m| first_time_note(snap, m)), None)
             } else if matched.contains_key(&song) || sort == SongSearchSort::PerformanceCount {
-                Some(format!("{} 回", count_of(song)))
+                let n = count_of(song);
+                (Some(format!("{n} 回")), Some(n))
             } else {
-                None
+                (None, None)
             };
-            SongSearchHit { song, note }
+            SongSearchHit { song, note, count }
         })
         .collect()
 }

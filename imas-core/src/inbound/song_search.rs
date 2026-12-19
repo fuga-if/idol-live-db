@@ -16,6 +16,8 @@ pub struct SongSearchRow {
     pub song_id: String,
     /// 行に添える一言 (`3 回` / `初披露 2025.03.30 …`)。
     pub note: Option<String>,
+    /// 一言が回数のときの回数 (行の末尾に数字で出すとき)。
+    pub count: Option<u32>,
 }
 
 /// 一覧を引いた答え。
@@ -40,7 +42,7 @@ impl SnapshotStore {
         let (sort, ascending) = effective_sort(&query);
         let rows = song_search::song_search(&snap, &query, &context)
             .into_iter()
-            .map(|h| SongSearchRow { song_id: snap.songs[h.song as usize].id.clone(), note: h.note })
+            .map(|h| SongSearchRow { song_id: snap.songs[h.song as usize].id.clone(), note: h.note, count: h.count })
             .collect();
         Ok(SongSearchResult {
             rows,
