@@ -7,11 +7,11 @@ private let logger = Logger(subsystem: "com.fugaif.ImasLiveDB", category: "setli
 
 /// 公演画面の共有ボタンから開く「セトリ画像」のシート。
 ///
-/// セトリ (横長 2 段組) と歌唱メンバー表の 2 枚から選び、X にポスト / 写真に保存 / その他でシェア。
+/// セトリ (横長 2 段組) と歌唱メンバー表の 2 枚から選び、シェア / 写真に保存。
 /// 名前の出し方 (アイドル名・CV 名) と地の色 (白・黒) を選べる。
 ///
-/// X の投稿画面には画像を直接渡せない (投稿の URL は本文しか運べない) ので、「X にポスト」は
-/// 画像を写真に保存してから、本文入りの投稿画面を開く (投稿画面の写真の列から付けられる)。
+/// シェアはお題の結果のシェア (`PollShareSheet`) と同じく、選んだ画像と本文を OS のシェアシートに渡す
+/// (X を選べば画像が付いた投稿画面になる)。
 struct SetlistShareImageSheet: View {
     let showId: String
     /// 画面が解決した会場名 (当時名)。
@@ -29,8 +29,6 @@ struct SetlistShareImageSheet: View {
     @State private var includesWide = true
     @State private var includesMatrix = true
     @State private var message: String?
-    /// 写真に保存したあと X を開く前の案内。
-    @State private var showXGuide = false
     @State private var isSaving = false
 
     init(showId: String, venue: String?) {
@@ -79,15 +77,6 @@ struct SetlistShareImageSheet: View {
             .imasSheetToolbar(.read(onClose: { dismiss() }))
             .alert(message ?? "", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
                 Button("OK") {}
-            }
-            .alert("写真に保存しました", isPresented: $showXGuide) {
-                Button("X を開く") {
-                    AppAnalytics.tap("setlist_share_image.x.open")
-                    if let record { XPost.open(record.share) }
-                }
-                Button("閉じる", role: .cancel) {}
-            } message: {
-                Text("X の投稿画面で、写真から \(selectedImages.count) 枚を選んで付けてください。")
             }
             .task(id: nameMode) { await loadAndRender() }
             .onChange(of: themeRaw) { _, _ in render() }
@@ -189,23 +178,15 @@ struct SetlistShareImageSheet: View {
 
     private var actions: some View {
         VStack(spacing: DS.sp3) {
-            ImasButton(title: "X にポスト", role: .primary, size: .large) {
-                AppAnalytics.tap("setlist_share_image.x")
-                Task {
-                    if await saveSelected(announce: false) { showXGuide = true }
-                }
+            ImasButton(title: "シェアする", systemImage: "square.and.arrow.up", role: .primary, size: .large) {
+                AppAnalytics.tap("setlist_share_image.share")
+                var items: [Any] = selectedImages.map { ShareCardImageSource($0) }
+                if let record { items.append(sharePayloadPlainText(payload: record.share)) }
+                SystemShare.present(items: items)
             }
-            HStack(spacing: DS.sp3) {
-                ImasButton(title: "画像を保存", systemImage: "square.and.arrow.down", role: .secondary, size: .large) {
-                    AppAnalytics.tap("setlist_share_image.save")
-                    Task { await saveSelected(announce: true) }
-                }
-                ImasButton(title: "その他でシェア", systemImage: "square.and.arrow.up", role: .secondary, size: .large) {
-                    AppAnalytics.tap("setlist_share_image.share")
-                    var items: [Any] = selectedImages.map { ShareCardImageSource($0) }
-                    if let record { items.append(sharePayloadPlainText(payload: record.share)) }
-                    SystemShare.present(items: items)
-                }
+            ImasButton(title: "画像を保存", systemImage: "square.and.arrow.down", role: .secondary, size: .large) {
+                AppAnalytics.tap("setlist_share_image.save")
+                Task { await saveSelected() }
             }
         }
         .disabled(!isReady || selectedImages.isEmpty || isSaving)
@@ -251,29 +232,26 @@ struct SetlistShareImageSheet: View {
         }
     }
 
-    /// 選んだ画像を写真に保存する。成功したら true。
-    @discardableResult
-    private func saveSelected(announce: Bool) async -> Bool {
+    /// 選んだ画像を写真に保存する。
+    private func saveSelected() async {
         let images = selectedImages
-        guard !images.isEmpty else { return false }
+        guard !images.isEmpty else { return }
         isSaving = true
         defer { isSaving = false }
         let status = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
         guard status == .authorized || status == .limited else {
             message = "写真への保存が許可されていません。設定アプリの「写真」から許可してください。"
-            return false
+            return
         }
         do {
             // performChanges はクロージャを別キューで走らせる。MainActor を継がせないよう @Sendable にする。
             try await PHPhotoLibrary.shared().performChanges { @Sendable in
                 for image in images { PHAssetChangeRequest.creationRequestForAsset(from: image) }
             }
-            if announce { message = "写真に保存しました" }
-            return true
+            message = "写真に保存しました"
         } catch {
             logger.error("setlist_share_image_save_failed: \(error.localizedDescription)")
             message = "保存できませんでした。もう一度試してください。"
-            return false
         }
     }
 }
