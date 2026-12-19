@@ -1030,7 +1030,8 @@ async function postPollVote(ctx: RouteContext, { id: pollId, user }: { id: strin
   const myNow = now?.c ?? myVoteCount;
   const countNow = shown(now?.vote_count ?? 0);
   if (inserted.meta.changes) {
-    await queuePoints(ctx, user.uid, "vote", pollId);
+    // ポイントはお題に 1 回だけなので、2 票目からは台帳を読まない。
+    if (myVoteCount === 0) await queuePoints(ctx, user.uid, "vote", pollId);
     return json({ entity_id, vote_count: countNow, my_vote_count: myNow }, 201);
   }
   // 入らなかった: 同じ候補への同時の投票が先に入った (再投票と同じ 200) か、同じ人の別の投票が
