@@ -23,7 +23,8 @@ use crate::domain::color_engine::{contrast, hex_string, hex_to_rgb, hsl_to_rgb, 
 use crate::domain::color_match::Rgb;
 use crate::domain::date_display::date_parts;
 use crate::domain::event_detail_queries::{self as detail, PerformerNameMode};
-use crate::domain::performance_gap::months_between;
+use crate::domain::performance_gap::{months_between, OUTSIDE_RELEASE_EVENTS_NOTE};
+use crate::domain::song_detail_queries::FIRST_PERFORMANCE_LABEL;
 use crate::domain::screen_composition::SetlistDisplayMode;
 use crate::domain::setlist_lineup::Lineup;
 use crate::domain::setlist_notes::display_notes;
@@ -31,7 +32,7 @@ use crate::domain::setlist_row_meta::setlist_row_meta;
 use crate::domain::share_text::{SharePayload, HASHTAG, WEB_ORIGIN};
 use crate::domain::web_path::{detail_path, path_key, reserved_for};
 use crate::domain::snapshot::Snapshot;
-use crate::domain::unit_queries::exact_matching_units;
+use crate::domain::unit_queries::{exact_matching_units, song_unit_sung_by_members};
 use std::collections::{HashMap, HashSet};
 
 /// 前回からこれだけ空いた曲は強く見せる (太字)。
@@ -100,7 +101,11 @@ pub struct SetlistShareRow {
     pub lineup_mark: Option<String>,
     /// 右端の上の段 (`初披露` / `2 か月ぶり` / `1 日ぶり`)。出すものが無ければ `None`。
     pub history_label: Option<String>,
+    /// 上の段の横に小さく灰色で添える言葉。リリイベでしか歌っていなかった曲を
+    /// リリイベ以外で初めて歌った行だけ `（リリイベ以外）`。
+    pub history_note: Option<String>,
     /// 右端の下の段 (`15 回目`)。初披露と披露でない行は `None`。
+    /// `（リリイベ以外）` の行は間隔と回数を並べる (`5 か月ぶり・3 回目`)。
     pub ordinal_label: Option<String>,
     pub is_first_performance: bool,
     /// 前回から [`LONG_GAP_MONTHS`] か月以上空いた (`history_label` を太字にする)。
@@ -275,6 +280,10 @@ pub fn matching_unit(snap: &Snapshot, song: u32, singers: &HashSet<u32>) -> Opti
     if let Some(ui) = own.filter(|&ui| exact(ui)) {
         return Some(ui);
     }
+    // 名義ユニットのメンバーだけで歌った (欠けた人がいる) 行もユニット歌唱。
+    if let Some(ui) = song_unit_sung_by_members(snap, song, singers) {
+        return Some(ui);
+    }
     match exact_matching_units(snap, singers, &HashSet::new()).as_slice() {
         [ui] if exact(*ui) => Some(*ui),
         _ => None,
@@ -384,15 +393,29 @@ pub fn setlist_share_image(
             });
 
             let performance = sung && m.is_some_and(|m| m.ordinal > 0);
-            let is_first = performance && m.is_some_and(|m| m.is_first_performance);
+            let outside_release = performance && m.is_some_and(|m| m.is_first_outside_release_events);
+            let is_first = performance && (outside_release || m.is_some_and(|m| m.is_first_performance));
             let history_label = if !performance {
                 None
+            } else if outside_release {
+                Some(FIRST_PERFORMANCE_LABEL.to_string())
             } else if is_first {
                 m.map(|m| m.ordinal_label.clone())
             } else {
                 m.and_then(|m| m.since_label.clone())
             };
-            let ordinal_label = (performance && !is_first).then(|| m.map(|m| m.ordinal_label.clone())).flatten();
+            let history_note = outside_release.then(|| OUTSIDE_RELEASE_EVENTS_NOTE.to_string());
+            let ordinal_label = if outside_release {
+                m.map(|m| {
+                    [m.since_label.clone(), Some(m.ordinal_label.clone())]
+                        .into_iter()
+                        .flatten()
+                        .collect::<Vec<_>>()
+                        .join("・")
+                })
+            } else {
+                (performance && !is_first).then(|| m.map(|m| m.ordinal_label.clone())).flatten()
+            };
             let is_long_gap = performance
                 && !is_first
                 && m.and_then(|m| m.previous_date.as_deref())
@@ -428,6 +451,7 @@ pub fn setlist_share_image(
                 unit_color: None,
                 lineup_mark,
                 history_label,
+                history_note,
                 ordinal_label,
                 is_first_performance: is_first,
                 is_long_gap,
@@ -512,6 +536,33 @@ mod tests {
         assert_eq!(row.member_marks[col].as_deref(), Some("#719bad"));
         // 列の見出しも、この公演でユニットとして歌ったときの色 (本人の #50D0D0 ではない)。
         assert_eq!(img.members[col].color.as_ref().unwrap().base, "#719bad");
+    }
+
+    /// リリイベ (2024-01-21) でしか歌っていなかった Imitation Ghost を 2024-03-03 のライブで歌った。
+    /// 上の段は `初披露` + 小さく `（リリイベ以外）`、下の段に間隔と回数を残す。
+    #[test]
+    fn リリイベ以外の初披露は印に添えて間隔と回数を残す() {
+        let img = image("sh_L0887");
+        let row = img.rows.iter().find(|r| r.song_id == "sc_imitation_ghost").expect("歌っている");
+        assert!(row.is_first_performance);
+        assert_eq!(row.history_label.as_deref(), Some("初披露"));
+        assert_eq!(row.history_note.as_deref(), Some("（リリイベ以外）"));
+        assert_eq!(row.ordinal_label.as_deref(), Some("1 か月ぶり・3 回目"));
+        // リリイベの公演そのものでは今までどおり。
+        let release = image("sh_L0872");
+        let r = release.rows.iter().find(|r| r.song_id == "sc_imitation_ghost").expect("歌っている");
+        assert_eq!((r.history_label.as_deref(), r.history_note.as_deref()), (Some("初披露"), None));
+    }
+
+    /// 名義ユニットのメンバーだけで歌えば、欠けた人がいてもユニット名で書く
+    /// (2025-12-28 の公演でアンティーカ 5 人のうち 3 人が歌った『橙より未来』)。
+    #[test]
+    fn メンバーが欠けてもユニットのメンバーだけならユニット名() {
+        let img = image("sh_L1220");
+        let row = img.rows.iter().find(|r| r.song_id == "sc_橙より未来").expect("歌っている");
+        assert_eq!(row.unit_name.as_deref(), Some("アンティーカ"));
+        assert_eq!(row.singer_text.as_deref(), Some("アンティーカ"));
+        assert!(row.singers.is_empty());
     }
 
     #[test]

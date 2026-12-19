@@ -14,7 +14,8 @@
 use crate::domain::attendance::{attendance_types, LOCAL_ATTENDANCE};
 use crate::domain::date_display::date_parts;
 use crate::domain::collection_gap::CollectionGap;
-use crate::domain::performance_gap::PerformanceGap;
+use crate::domain::performance_gap::{PerformanceGap, OUTSIDE_RELEASE_EVENTS_NOTE};
+use crate::domain::song_detail_queries::FIRST_PERFORMANCE_LABEL;
 use crate::domain::screen_composition::{
     RowNoteTone, SetlistRowNoteRecord, COLLECTION_AXIS, PERFORMANCE_AXIS, UNCOLLECTED_NOTE,
 };
@@ -355,6 +356,10 @@ pub fn song_row_marks(
     let mut marks = Vec::new();
     if performance.is_first {
         marks.push(note(&tight(&performance.ordinal_label), RowNoteTone::Debut));
+    } else if performance.is_first_outside_release_events {
+        // リリイベでしか歌っていなかった曲。`初披露` の印のまま、小さく `（リリイベ以外）` を添える。
+        marks.push(note(FIRST_PERFORMANCE_LABEL, RowNoteTone::Debut));
+        marks.push(note(OUTSIDE_RELEASE_EVENTS_NOTE, RowNoteTone::Detail));
     }
     marks.extend(debut_labels.iter().map(|label| note(label, RowNoteTone::Debut)));
     if counts_collection && mine.attended && mine.is_first {
@@ -405,11 +410,26 @@ pub fn song_recap(
     if !is_performance {
         return Vec::new();
     }
-    let mut lines = vec![SongRecapLine {
-        label: PERFORMANCE_AXIS.to_string(),
-        value: tight(&performance.ordinal_label),
-        tone: if performance.is_first { RowNoteTone::Debut } else { RowNoteTone::Value },
-        since: if performance.is_first { None } else { since_from_previous(performance.since_label.as_deref()) },
+    let mut lines = vec![if performance.is_first_outside_release_events {
+        // `初披露` を強く出し、回数と間隔は補足に回す (`（リリイベ以外）3回目・前回から5か月ぶり`)。
+        let rest = [Some(tight(&performance.ordinal_label)), since_from_previous(performance.since_label.as_deref())]
+            .into_iter()
+            .flatten()
+            .collect::<Vec<_>>()
+            .join("・");
+        SongRecapLine {
+            label: PERFORMANCE_AXIS.to_string(),
+            value: FIRST_PERFORMANCE_LABEL.to_string(),
+            tone: RowNoteTone::Debut,
+            since: Some(format!("{OUTSIDE_RELEASE_EVENTS_NOTE}{rest}")),
+        }
+    } else {
+        SongRecapLine {
+            label: PERFORMANCE_AXIS.to_string(),
+            value: tight(&performance.ordinal_label),
+            tone: if performance.is_first { RowNoteTone::Debut } else { RowNoteTone::Value },
+            since: if performance.is_first { None } else { since_from_previous(performance.since_label.as_deref()) },
+        }
     }];
     if counts_collection {
         if let (true, Some(label)) = (mine.attended, &mine.ordinal_label) {
@@ -645,6 +665,7 @@ mod tests {
             previous_date: None,
             months_since: months,
             since_label: months.and_then(crate::domain::performance_gap::interval_label),
+            is_first_outside_release_events: false,
         }
     }
 
@@ -712,6 +733,20 @@ mod tests {
         assert_eq!(song_recap(true, true, &perf(4, Some(2)), &mine(false, 0, 3, None)).len(), 1);
         assert_eq!(song_recap(true, false, &perf(4, Some(2)), &mine(false, 0, 0, None)).len(), 1);
         assert!(song_recap(false, true, &perf(1, None), &mine(true, 1, 1, None)).is_empty());
+    }
+
+    #[test]
+    fn リリイベ以外の初披露は初披露の印に添える() {
+        let mut p = perf(3, Some(5));
+        p.is_first_outside_release_events = true;
+        let marks = song_row_marks(true, false, &p, &mine(false, 0, 0, None), &[]);
+        assert_eq!(texts(&marks), ["初披露", "（リリイベ以外）"]);
+        assert_eq!(marks.iter().map(|m| m.tone).collect::<Vec<_>>(), [RowNoteTone::Debut, RowNoteTone::Detail]);
+        let recap = song_recap(true, false, &p, &mine(false, 0, 0, None));
+        assert_eq!(
+            (recap[0].value.as_str(), recap[0].tone, recap[0].since.as_deref()),
+            ("初披露", RowNoteTone::Debut, Some("（リリイベ以外）3回目・前回から5か月ぶり"))
+        );
     }
 
     #[test]

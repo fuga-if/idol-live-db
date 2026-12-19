@@ -38,6 +38,19 @@ pub struct PerformanceGap {
     /// 行に出す札 (`3 年 10 か月ぶり` / `1 日ぶり`)。**間隔が短くても出す** (直近の披露も
     /// 知りたい)。同日 (昼夜公演) と初披露では `None` (初披露は `ordinal_label` が言う)。
     pub since_label: Option<String>,
+    /// 前の披露が**リリイベ (ミニライブ) だけ**で、この披露がリリイベ以外の公演での初めての披露。
+    /// 通算は 2 回目以降なので `is_first` は偽のまま。画面は `初披露` の印に
+    /// [`OUTSIDE_RELEASE_EVENTS_NOTE`] を小さく添え、回数と間隔はそのまま出す。
+    /// この披露自体がリリイベの公演なら常に偽 (リリイベの公演では今までどおり)。
+    pub is_first_outside_release_events: bool,
+}
+
+/// リリイベでしか歌っていなかった曲を、リリイベ以外で初めて歌った行の `初披露` に添える言葉。
+pub const OUTSIDE_RELEASE_EVENTS_NOTE: &str = "（リリイベ以外）";
+
+/// 親イベントの区分がリリイベ (`events.kind = 'release_event'`) の公演か。
+pub fn is_release_event_show(snap: &Snapshot, show: u32) -> bool {
+    snap.events[snap.shows[show as usize].event as usize].kind == "release_event"
 }
 
 /// `YYYY-MM-DD` 2 つの間の満か月。日付として読めない入力は `None`。
@@ -139,6 +152,10 @@ pub fn performance_gap_filtered(
         previous_date.as_deref().map(|prev| months_between(prev, date).unwrap_or(0));
     let label = previous_date.as_deref().and_then(|prev| since_label(prev, date));
     let ordinal = position as u32 + 1;
+    let show_of = |i: u32| snap.setlist_items[i as usize].show;
+    let is_first_outside_release_events = ordinal > 1
+        && !is_release_event_show(snap, show_of(item))
+        && history[..position].iter().all(|&i| is_release_event_show(snap, show_of(i)));
     PerformanceGap {
         ordinal,
         ordinal_label: performance_ordinal_label(ordinal),
@@ -146,6 +163,7 @@ pub fn performance_gap_filtered(
         previous_date,
         months_since,
         since_label: label,
+        is_first_outside_release_events,
     }
 }
 
@@ -384,6 +402,39 @@ mod tests {
             .copied()
             .find(|&i| snap.shows[snap.setlist_items[i as usize].show as usize].date == date)
             .unwrap_or_else(|| panic!("{song_id} の {date} の披露"))
+    }
+
+    /// リリイベ (CANVAS 05〜08 発売記念、2024-01-21 の 2 回) でしか歌っていなかった曲を、
+    /// 2024-03-03 のライブで初めて歌った。通算は 3 回目のまま、「リリイベ以外の初披露」が立つ。
+    #[test]
+    fn first_outside_release_events_after_mini_lives_only() {
+        let snap = bundle_snapshot();
+        let song = "sc_imitation_ghost";
+        let at_live = performance_gap(snap, item_of(snap, song, "2024-03-03"));
+        assert_eq!(at_live.ordinal, 3);
+        assert!(!at_live.is_first);
+        assert!(at_live.is_first_outside_release_events);
+        // リリイベの公演そのものでは今までどおり (1 回目は初披露、2 回目は何も立たない)。
+        let at_release = performance_gap(snap, item_of(snap, song, "2024-01-21"));
+        assert!(at_release.is_first && !at_release.is_first_outside_release_events);
+        // その次のライブは、もうリリイベ以外で歌ったことがあるので立たない。
+        let next = performance_gap(snap, item_of(snap, song, "2024-04-20"));
+        assert!(!next.is_first_outside_release_events);
+    }
+
+    /// 最初の披露がリリイベ以外なら、後でリリイベを挟んでも立たない。
+    #[test]
+    fn plain_debut_never_marks_outside_release_events() {
+        let snap = bundle_snapshot();
+        let n = (0..snap.setlist_items.len() as u32)
+            .filter(|&i| is_performance(snap, i))
+            .filter(|&i| performance_gap(snap, i).is_first_outside_release_events)
+            .inspect(|&i| {
+                assert!(!is_release_event_show(snap, snap.setlist_items[i as usize].show));
+            })
+            .count();
+        eprintln!("リリイベ以外の初披露: {n} 行");
+        assert!(n > 0);
     }
 
     /// **過去のセトリを開いても、その時点から数える。** これが崩れると

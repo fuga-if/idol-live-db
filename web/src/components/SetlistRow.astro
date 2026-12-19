@@ -70,7 +70,13 @@ const hasBadges = !!(row.unitLabel || row.isCover || row.lineup || firsts.length
           {row.isCover && <span class="badge">カバー</span>}
           {row.lineup && <span class="badge">{row.lineup.label}</span>}
           {/* 新しい演者での初披露 (「希水しおで初披露」)。初披露と同じ強さで、人数ぶん並ぶ。 */}
-          {firsts.map((label) => <span class="setlist__first">{label}</span>)}
+          {firsts.map((label, i) => (
+            <>
+              <span class="setlist__first">{label}</span>
+              {/* リリイベでしか歌っていなかった曲の「初披露」に小さく添える (文言は Rust)。 */}
+              {i === 0 && row.firstPerformanceNote && <span class="setlist__first-note">{row.firstPerformanceNote}</span>}
+            </>
+          ))}
         </p>
       )
     }

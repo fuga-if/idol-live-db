@@ -23,8 +23,9 @@
 use crate::domain::collection_gap::{collection_interval_label, CollectionGap};
 use crate::domain::performance_gap::{
     new_performer_debut_label, NewPerformerDebut, OriginalSingerOrdinal, OriginalSingers,
-    PerformanceGap,
+    PerformanceGap, OUTSIDE_RELEASE_EVENTS_NOTE,
 };
+use crate::domain::song_detail_queries::FIRST_PERFORMANCE_LABEL;
 
 // =============================================================================
 // セトリをどれだけ詳しく出すか
@@ -442,7 +443,13 @@ fn performance_notes(performance: &PerformanceGap) -> Vec<SetlistRowNoteRecord> 
     if performance.is_first {
         return vec![SetlistRowNoteRecord::new(&performance.ordinal_label, RowNoteTone::Debut)];
     }
-    let mut notes = vec![SetlistRowNoteRecord::new(&performance.ordinal_label, RowNoteTone::Value)];
+    let mut notes = Vec::new();
+    // リリイベでしか歌っていなかった曲: `初披露` の印に `（リリイベ以外）` を小さく添え、回数と間隔は残す。
+    if performance.is_first_outside_release_events {
+        notes.push(SetlistRowNoteRecord::new(FIRST_PERFORMANCE_LABEL, RowNoteTone::Debut));
+        notes.push(SetlistRowNoteRecord::new(OUTSIDE_RELEASE_EVENTS_NOTE, RowNoteTone::Detail));
+    }
+    notes.push(SetlistRowNoteRecord::new(&performance.ordinal_label, RowNoteTone::Value));
     // 間隔は回数の補足。1 年に満たなければ言わない。
     if let Some(since) = &performance.since_label {
         notes.push(SetlistRowNoteRecord::new(since, RowNoteTone::Detail));
@@ -551,6 +558,7 @@ mod setlist_row_note_tests {
             previous_date: None,
             months_since: None,
             since_label: since.map(str::to_string),
+            is_first_outside_release_events: false,
         }
     }
 
@@ -625,6 +633,23 @@ mod setlist_row_note_tests {
             axes(&g),
             vec![("披露", vec!["初披露"], vec![RowNoteTone::Debut])],
             "回収済みの曲には回収の軸を出さない"
+        );
+    }
+
+    /// リリイベでしか歌っていなかった曲をリリイベ以外で初めて歌った行。`初披露` を強く出し、
+    /// `（リリイベ以外）` を小さく添え、回数と間隔はそのまま残す。
+    #[test]
+    fn リリイベ以外の初披露は印に添えて回数も残す() {
+        let mut p = gap(false, "3 回目", Some("5 か月ぶり"));
+        p.is_first_outside_release_events = true;
+        let g = groups(true, &p, &mine(false, 0, 2, None));
+        assert_eq!(
+            axes(&g),
+            vec![(
+                "披露",
+                vec!["初披露", "（リリイベ以外）", "3 回目", "5 か月ぶり"],
+                vec![RowNoteTone::Debut, RowNoteTone::Detail, RowNoteTone::Value, RowNoteTone::Detail]
+            )]
         );
     }
 

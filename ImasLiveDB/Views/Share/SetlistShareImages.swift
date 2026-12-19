@@ -214,9 +214,13 @@ private struct SetlistWideRow: View {
     private var history: some View {
         VStack(alignment: .trailing, spacing: 0) {
             if let label = row.historyLabel {
-                Text(label)
+                // リリイベでしか歌っていなかった曲は「初披露」の横に小さく灰色で添える (文言はコア)。
+                (Text(label)
                     .font(shareFont(11.5, weight: row.isFirstPerformance || row.isLongGap ? .bold : .regular).monospacedDigit())
                     .foregroundStyle(row.isFirstPerformance ? theme.accent : (row.isLongGap ? theme.ink : theme.ink2))
+                    + Text(row.historyNote ?? "")
+                    .font(shareFont(9.5))
+                    .foregroundStyle(theme.ink3))
                     .lineLimit(1)
                     .frame(height: 20)
             }

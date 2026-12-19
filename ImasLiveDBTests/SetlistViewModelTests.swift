@@ -224,7 +224,8 @@ final class SetlistViewModelTests: XCTestCase {
     private func meta(_ itemId: String, heading: String) -> SetlistRowMetaRecord {
         SetlistRowMetaRecord(
             itemId: itemId, performerLabel: nil, unitNames: [], isFullCast: false, ordinal: 1,
-            ordinalLabel: "", isFirstPerformance: false, previousDate: nil, sinceLabel: nil,
+            ordinalLabel: "", isFirstPerformance: false, isFirstOutsideReleaseEvents: false,
+            previousDate: nil, sinceLabel: nil,
             noteGroups: [], sectionHeading: heading, startsSection: true, lineup: nil,
             performerNotes: [], absentOriginals: [], absentOriginalsHeading: "",
             newPerformerDebuts: [], rowMarks: [], recap: [])
