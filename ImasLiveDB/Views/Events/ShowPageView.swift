@@ -510,7 +510,7 @@ struct ShowPageView: View {
     private var singingMatrixRows: some View {
         Group {
             if let singingMatrix {
-                ShowPageSingingMatrix(record: singingMatrix) { itemId in
+                ImasQuietSingingMatrix(record: singingMatrix) { itemId in
                     openSongPager(at: setlist.first { $0.id == itemId })
                 }
             } else {

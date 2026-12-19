@@ -943,6 +943,7 @@ declare_and_call_checksums! {
     uniffi_imas_core_checksum_method_snapshotstore_show_setlist,
     uniffi_imas_core_checksum_method_snapshotstore_show_setlist_performers,
     uniffi_imas_core_checksum_method_snapshotstore_show_setlist_row_meta,
+    uniffi_imas_core_checksum_method_snapshotstore_show_setlist_share_image,
     uniffi_imas_core_checksum_method_snapshotstore_show_title,
     uniffi_imas_core_checksum_method_snapshotstore_shows_at_venue,
     uniffi_imas_core_checksum_method_snapshotstore_shows_by_event,

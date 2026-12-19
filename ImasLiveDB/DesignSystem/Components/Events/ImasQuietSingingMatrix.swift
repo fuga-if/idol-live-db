@@ -1,24 +1,11 @@
 import SwiftUI
 
-/// セトリタブの「一覧／歌唱表」の切り替え。
-enum ShowPageSetlistView: String, CaseIterable, Hashable {
-    case list
-    case matrix
-
-    var label: String {
-        switch self {
-        case .list: "一覧"
-        case .matrix: "歌唱表"
-        }
-    }
-}
-
-/// セトリタブの歌唱表。行 = 曲、列 = 出演者、歌った所にその曲での色 (ユニット曲はユニットでの色) の丸。
+/// セトリタブの歌唱表 (公演の画面の部品)。行 = 曲、列 = 出演者、歌った所にその曲での色 (ユニット曲はユニットでの色) の丸。
 ///
 /// 名前を押すとその人の列を残して他を薄くし、歌った曲の行だけを濃く見せる (もう一度押すと戻る)。
 /// 曲の列は左に貼り付けたまま、出演者の列だけ横に流れる。
 /// 中身 (列の並び・丸の色・曲数) は画像と同じく imas-core (`setlist_share_image.rs`) の答え。
-struct ShowPageSingingMatrix: View {
+struct ImasQuietSingingMatrix: View {
     let record: SetlistShareImageRecord
     /// 曲の行を押したとき (1 曲ずつ振り返る画面を開く)。
     var onOpenRow: (String) -> Void
