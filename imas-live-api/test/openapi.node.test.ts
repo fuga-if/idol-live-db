@@ -1,5 +1,5 @@
 // ルート表の説明 (Route.doc) から作る OpenAPI の spec。openapi.json と食い違えば落ちる。
-// ルートの説明を変えたら `npx vitest run test/openapi.test.ts -u` で openapi.json を書き直す。
+// ルートの説明を変えたら `npx vitest run test/openapi.node.test.ts -u` で openapi.json を書き直す。
 
 import { describe, expect, it } from "vitest";
 import type { Route } from "../src/routing";

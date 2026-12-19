@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "imas-live-api",
-    "description": "ImasLiveDB のコミュニティ API。test/openapi.test.ts がルート表の説明から作る (手で書き換えない)。",
+    "description": "ImasLiveDB のコミュニティ API。test/openapi.node.test.ts がルート表の説明から作る (手で書き換えない)。",
     "version": "1"
   },
   "servers": [

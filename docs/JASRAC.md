@@ -160,7 +160,7 @@ build_reports.py annual --requests-dir data/lyrics_requests --period YYYYMM-YYYY
 
 **数える対象**: `GET /songs/:id/lyrics` と、Bearer 付きで歌詞を同梱した
 `GET /songs/:id/detail`。読者にとってはどちらも「歌詞を読んだ」なので経路で数え方を変えない。
-401 / 404 / 429 や歌詞未投入では数えない (`imas-live-api/test/lyrics_read_log.test.ts` で固定)。
+401 / 404 / 429 や歌詞未投入では数えない (`imas-live-api/test/lyrics_read_log.node.test.ts` で固定)。
 
 **ログに出すのは event 名と song_id だけ**。uid・IP・端末 ID・歌詞本文は出さない
 (出した瞬間に Workers Logs が「誰が何を読んだか」の閲覧履歴になる)。

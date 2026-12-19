@@ -93,7 +93,7 @@ export async function buildSpec(routes: readonly Route[] = routeTable) {
       info: {
         title: "imas-live-api",
         version: "1",
-        description: "ImasLiveDB のコミュニティ API。test/openapi.test.ts がルート表の説明から作る (手で書き換えない)。",
+        description: "ImasLiveDB のコミュニティ API。test/openapi.node.test.ts がルート表の説明から作る (手で書き換えない)。",
       },
       servers: [{ url: "https://imas-live-api.tokata3011.workers.dev" }],
       components: {

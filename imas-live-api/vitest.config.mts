@@ -3,8 +3,9 @@ import { cloudflareTest, readD1Migrations } from "@cloudflare/vitest-plugin";
 import { configDefaults, defineConfig } from "vitest/config";
 import { d1Snapshot } from "./test/support/d1_snapshot.mts";
 
-// テストは Workers ランタイム上で走らせる。Request/Response/crypto 等が本番と同じ実装に
+// テストは原則 Workers ランタイム上で走らせる。Request/Response/crypto 等が本番と同じ実装に
 // なるので、Node の polyfill と本番で挙動が割れる事故 (署名検証・ヘッダ大小文字等) を防げる。
+// D1 などのバインディングを使わないテスト (`*.node.test.ts`) だけは Node で走らせる (下の projects)。
 //
 // D1 は miniflare のローカル DB (本番には触らない)。各テストの前に
 // test/support/apply_migrations.ts が中身を消し、migrations を当てた直後の状態に作り直す
@@ -23,35 +24,20 @@ export default defineConfig(async () => {
     // (適用済みの migration は書き換えられない)。
     queries: m.queries.filter((q) => q.replace(/--[^\n]*/g, "").trim() !== ""),
   }));
+  // workerd で走らせる project と、Node で走らせる project の 2 つに分ける。
+  //   workers … D1・R2・Cache API を使うテスト (index.ts の入口から通すものなど)。本番と同じランタイムで試す
+  //   node    … D1 などのバインディングを使わないテスト (`*.node.test.ts`。関数を直接呼ぶものと、
+  //             Hono のインスタンスに偽の D1 (support/stub_d1.ts) を渡すもの)。workerd を起こさず、
+  //             各テストの前の D1 の作り直し (apply_migrations.ts) も払わない
+  // バインディングを使うテストを `*.node.test.ts` にすると、env が無くて落ちる。
   return {
-    plugins: [
-      cloudflareTest({
-        wrangler: { configPath: "./wrangler.jsonc" },
-        miniflare: {
-          // nodejs_compat は vitest-plugin の要件。本番 Worker には不要なので
-          // wrangler.jsonc は触らず、テスト実行時だけ足す。
-          compatibilityFlags: ["nodejs_compat"],
-          bindings: { TEST_MIGRATIONS: migrations, TEST_D1_SNAPSHOT: d1Snapshot(migrations), P_DESK_INGEST: "off" },
-          ...(parity ? { d1Databases: ["DB_LEGACY"], r2Buckets: ["NOTE_IMAGES_LEGACY"] } : {}),
-        },
-      }),
-    ],
     test: {
-      // parity では、全ルートに正常でない要求を送るテスト (test/parity/*.parity.ts) も足す。
-      include: parity ? ["test/**/*.test.ts", "test/parity/**/*.parity.ts"] : ["test/**/*.test.ts"],
-      // parity は呼び出しを 1 本ずつ流すので、2 本の要求をそろえて待つ反例のテストは流せない。
-      exclude: [...configDefaults.exclude, ...(parity ? ["test/quint_counterexamples.test.ts"] : [])],
       // IP の分の枠を数えるテストは 1 件で 120 回以上呼ぶので、1 本で走らせても 3〜7 秒かかり、
       // 全体を並べて走らせるとさらに延びる。旧 @cloudflare/vitest-pool-workers は既定の 5 秒で
       // 止めていなかったが、@cloudflare/vitest-plugin (vitest 4) は止めるので、余裕を持たせる。
       // parity では 1 回の呼び出しを新と旧の 2 回流すので、さらに延ばす。
       testTimeout: parity ? 60_000 : 20_000,
-      // vitest-plugin は既定でテストファイルごとに workerd のランタイムを起こし直し、1 ファイル 3 秒前後かかる
-      // (80 ファイルで全体の半分以上)。ランタイムを同じ worker の次のファイルに使い回す。
-      // ストレージは worker (ランタイム) ごとに別なので、並べて走るファイルどうしは混ざらない。
-      // 同じ worker で前に走ったファイルの D1 は、各テストの前に作り直すので残らない (apply_migrations.ts)。
-      isolate: false,
-      // workerd 上では V8 のカバレッジ API が使えないので istanbul (ソース計装) 一択。
+      // workerd 上では V8 のカバレッジ API が使えないので istanbul (ソース計装) 一択 (Node の project も同じにそろえる)。
       // enabled: true にして `npm test` が常にレポートを吐くようにしてある。別スクリプトに
       // 分けると CI でも手元でも「測り忘れた回」ができて、数値が飛び飛びになる。
       coverage: {
@@ -66,11 +52,53 @@ export default defineConfig(async () => {
         // 数値を見たいので、worker-guard.yml の if: always() と対にして常に書かせる。
         reportOnFailure: true,
       },
-      setupFiles: [
-        "./test/support/fresh_modules.ts",
-        "./test/support/apply_migrations.ts",
-        "./test/support/no_network.ts",
-        ...(parity ? ["./test/parity/setup.ts"] : []),
+      projects: [
+        {
+          extends: true,
+          plugins: [
+            cloudflareTest({
+              wrangler: { configPath: "./wrangler.jsonc" },
+              miniflare: {
+                // nodejs_compat は vitest-plugin の要件。本番 Worker には不要なので
+                // wrangler.jsonc は触らず、テスト実行時だけ足す。
+                compatibilityFlags: ["nodejs_compat"],
+                bindings: { TEST_MIGRATIONS: migrations, TEST_D1_SNAPSHOT: d1Snapshot(migrations), P_DESK_INGEST: "off" },
+                ...(parity ? { d1Databases: ["DB_LEGACY"], r2Buckets: ["NOTE_IMAGES_LEGACY"] } : {}),
+              },
+            }),
+          ],
+          test: {
+            name: "workers",
+            // parity では、全ルートに正常でない要求を送るテスト (test/parity/*.parity.ts) も足す。
+            include: parity ? ["test/**/*.test.ts", "test/parity/**/*.parity.ts"] : ["test/**/*.test.ts"],
+            exclude: [
+              ...configDefaults.exclude,
+              "test/**/*.node.test.ts",
+              // parity は呼び出しを 1 本ずつ流すので、2 本の要求をそろえて待つ反例のテストは流せない。
+              ...(parity ? ["test/quint_counterexamples.test.ts"] : []),
+            ],
+            // vitest-plugin は既定でテストファイルごとに workerd のランタイムを起こし直し、1 ファイル 3 秒前後かかる
+            // (80 ファイルで全体の半分以上)。ランタイムを同じ worker の次のファイルに使い回す。
+            // ストレージは worker (ランタイム) ごとに別なので、並べて走るファイルどうしは混ざらない。
+            // 同じ worker で前に走ったファイルの D1 は、各テストの前に作り直すので残らない (apply_migrations.ts)。
+            isolate: false,
+            setupFiles: [
+              "./test/support/fresh_modules.ts",
+              "./test/support/apply_migrations.ts",
+              "./test/support/no_network.ts",
+              ...(parity ? ["./test/parity/setup.ts"] : []),
+            ],
+          },
+        },
+        {
+          extends: true,
+          test: {
+            name: "node",
+            environment: "node",
+            include: ["test/**/*.node.test.ts"],
+            setupFiles: ["./test/support/no_network.ts"],
+          },
+        },
       ],
     },
   };
