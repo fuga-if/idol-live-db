@@ -1,0 +1,36 @@
+import SwiftUI
+
+/// 「視聴したライブ」「円盤を持っているライブ」の一覧 (公演日の新しい順)。
+/// 参加したライブ (`AttendedEventsListView`) とは別の記録で、回収には数えない。
+struct MarkedEventsListView: View {
+    let title: String
+    let events: [EventWithDate]
+    let emptyIcon: String
+    let emptyTitle: String
+    let emptyMessage: String
+    let screenName: String
+
+    var body: some View {
+        List {
+            ImasListSection("\(events.count)件") {
+                ForEach(events) { ew in
+                    NavigationLink(value: ew.event) {
+                        ImasEventRow(event: ew.event, date: ew.firstDate, subtitle: ew.dateRange)
+                    }
+                }
+            }
+        }
+        .listStyle(.plain)
+        .imasForm()
+        .overlay {
+            if events.isEmpty {
+                ImasEmptyState(systemImage: emptyIcon, title: emptyTitle, message: emptyMessage)
+            }
+        }
+        .background(DS.bg)
+        .navigationTitle(title)
+        .navigationBarTitleDisplayMode(.inline)
+        .trackScreen(screenName)
+        // navigationDestination(for: Event.self) は親に登録済み (AttendedEventsListView と同じ理由で置かない)。
+    }
+}

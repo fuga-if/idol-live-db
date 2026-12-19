@@ -97,7 +97,8 @@ struct PollDetailView: View {
                                entryBrands: detail.entries.compactMap { e in
                                    candidates[e.entityId]?.brandId.map { PollEntryBrand(entityId: e.entityId, brandId: $0) }
                                },
-                               brands: brands)
+                               brands: brands,
+                               loadComment: { [comments] in await comments.shareComment() })
             }
         }
         .sheet(isPresented: $showVoteShare) {

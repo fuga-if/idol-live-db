@@ -1,6 +1,7 @@
 // Pデスクの材料 (p_desk.ts の取り込みと routes/desk.ts の GET /desk)。
 
-import { env, fetchMock } from "cloudflare:test";
+import { env } from "cloudflare:test";
+import { fetchMock } from "./support/fetch_mock";
 import { beforeEach, describe, expect, it } from "vitest";
 import {
   addDeskUpdates,
@@ -282,6 +283,11 @@ describe("既読 (/me/desk-reads)", () => {
     const merged = mergeDeskReads({ readIds: [], readBefore: 0, lastSeen: 0 }, { readIds: many });
     expect(merged.readIds).toHaveLength(1000);
     expect(merged.readIds[0]).toBe("news:1");
+  });
+
+  it("コアの行 id は記号を含んでも残す (スケジュールの @・公演 id の ~)", () => {
+    const ids = ["schedule:01_23456@1796396400", "live:sh_315_f@ntastic_~wanna_step_in~_1", "birthday:765as_三浦あずさ:2026-12-11"];
+    expect(mergeDeskReads({ readIds: [], readBefore: 0, lastSeen: 0 }, { readIds: [...ids, "a\nb"] }).readIds).toEqual(ids);
   });
 
   it("ログインしていなければ 401、本人の分だけ読み書きする", async () => {

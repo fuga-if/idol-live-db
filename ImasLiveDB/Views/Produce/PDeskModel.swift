@@ -110,7 +110,7 @@ final class PDeskModel {
         item.isUnread && !(item.marksReadOnView && reads.idSet.contains(item.id))
     }
 
-    /// 行を読んだ (押した・しばらく見えていた)。投票の依頼は既読にしない (投票するまで未読)。
+    /// 行を読んだ (押した・しばらく見えていた)。投票の依頼も見たら既読 (見たら印が必ず 0 まで減る)。
     func markRead(_ item: PDeskItem) {
         guard item.marksReadOnView, !reads.idSet.contains(item.id) else { return }
         let wasUnread = isUnread(item)
@@ -121,7 +121,7 @@ final class PDeskModel {
         schedulePush()
     }
 
-    /// すべて既読 (投票の依頼は残る)。
+    /// すべて既読。
     func markAllRead() async {
         let all = (try? await Self.build(request(filter: .all), snapshot: AppContainer.shared.coreSnapshot))
         let ids = all?.days.flatMap(\.items).filter(\.marksReadOnView).map(\.id) ?? []

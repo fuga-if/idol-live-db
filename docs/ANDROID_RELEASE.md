@@ -95,3 +95,26 @@ Play への上げは `tools/play_release.py` (Android Publisher API v3) で行�
 
 - 11/27 に作った versionCode 24 の下書きを、その後 develop に入った変更 (投票候補・P名刺のユニット選択に曲の無いユニット、セトリの kind、利用規約) 込みで差し替えた。iOS は同じコミットの Build 76 を審査に提出。
 - 本番に下書きで置いた。公開はオーナーの go のあと `promote`。
+
+## 2026-12-11: 2.12.0 (versionCode 27)
+
+- 12/7 に versionCode 26 の下書きを Good/Bad 入りで作り直した 27 (2a06e37d、iOS の Build 78 提出 cb2e48c0 とは iOS の build 番号だけの差) を公開した。
+- 公開前に Play の generatedApks から universal APK を取り寄せて確かめた:
+  targetSdk 36・同梱 .so 14 個 (両 ABI) すべて ELF の LOAD p_align 16384・`zipalign -c -P 16` 合格 (16KB ページ要件)、
+  dex が呼ぶ uniffi 記号 1875 個が両 ABI の libimas_core.so に全部ある、Play 署名鍵で署名、`edits.validate` 合格。
+- `promote` で completed (全員向け)。2.11.0 (versionCode 25) は公開しないまま 2.12.0 に含めた。次の Android リリースは versionCode 28 以上。
+
+## 2026-12-13: 2.12.1 (versionCode 28)
+
+- develop の 256549db からビルド。2.12.0 以降の Android の修正 (フォーム下の欄でキーボードが閉じる #525・Pデスクの未読・お題の伏せ既定ほか) と、読みもの・ブログのセトリ 1 曲のカード・曲当ての残り候補数・記録のアカウント同期を含む。
+- 記録の同期 (`POST /me/marks/sync`) は本番 API が未反映 (404) の状態で出した。失敗は握って端末の記録だけで動くので壊れない。API と D1 0070 を本番に当てれば、このビルドのまま同期が動き出す。リリースノートには同期を書いていない。
+- `checkCoreBindings` を通り、署名 (`jar verified`)・両 ABI の libimas_core.so とシンボル表の同梱を確かめた。
+- アップロードは既定の読み取りタイムアウト (60 秒) で落ちたので、`socket.setdefaulttimeout(900)` を付けて上げ直した。
+- オーナーの依頼 (審査に出して) で `promote` (completed)。次の Android リリースは versionCode 29 以上。
+
+## 2026-12-16: 2.13.0 (versionCode 30) 内部テスト
+
+- develop の a4632f0c (PR #532 のユニットごとのメンバーカラー込み) からビルド。iOS は同じコミットの Build 79 を TestFlight 内部配信。
+- versionCode 29 は別の worktree で作った 2.12.2 (色が入る前・未提出) が使っているので飛ばした。
+- `checkCoreBindings` を通り、`testDebugUnitTest` 268 件緑、署名 (`jar verified`)・両 ABI の libimas_core.so とシンボル表、同梱 seed に unit_members.color 28 行 (data_version 146) を確かめた。
+- `--track internal --status completed` で内部テストに置いた。本番は 2.12.1 (28) のまま。次の Android リリースは versionCode 31 以上。

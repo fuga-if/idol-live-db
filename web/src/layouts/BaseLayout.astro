@@ -37,7 +37,7 @@ const THEMES_URL = versionedUrl("/themes.css", "themes.css");
 
 <html lang="ja" prefix="og: https://ogp.me/ns#">
   <head>
-    <Head seo={seo} siteName={meta().siteName} />
+    <Head seo={seo} siteName={meta().siteName} appleAppId={meta().app.appleAppId} />
     <link rel="stylesheet" href={THEMES_URL} />
     <JsonLd data={seo.jsonLd} />
   </head>

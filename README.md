@@ -10,8 +10,8 @@ iOS / Android ネイティブアプリと、それを支える Cloudflare Worker
 
 ## ライセンス / 利用条件
 
-- **非商用ライセンス（[PolyForm Noncommercial 1.0.0](LICENSE.md)）** — 個人利用・改変・再配布は自由ですが、**商用利用は許可しません**（非公式ファンプロジェクトのため）。
-- ソースは公開（source-available）ですが OSI 準拠の OSS ではありません。
+- **コードは [MIT](LICENSE)、データは [CC BY 4.0](LICENSE-DATA.md)**。利用・改変・再配布は、商用も含めて自由です。データを使うときは出典を書いてください。
+- JASRAC・NexTone の許諾マーク、アプリのアイコン・ロゴ、利用者の投稿はライセンスの対象外です。内訳は [NOTICE.md](NOTICE.md) にまとめています。
 - コントリビューション方法は [CONTRIBUTING.md](CONTRIBUTING.md) を参照してください。
 
 ---
@@ -168,4 +168,4 @@ npm run preview     # wrangler dev (Cloudflare Workers Static Assets と同じ�
 
 ## ライセンス / 権利
 
-**[PolyForm Noncommercial 1.0.0](LICENSE.md)**。非公式ファンプロジェクトのため**商用利用は不可**。非商用（個人利用・改変・再配布）は可。版権物（キャラ画像・歌詞・公式ロゴ）は含みません。
+コードは [MIT](LICENSE)、データ (`db/master.sql`・`data/` など) は [CC BY 4.0](LICENSE-DATA.md)。フォントなど別のライセンスのものと、対象外のもの (許諾マーク・アイコン・ロゴ・利用者の投稿) は [NOTICE.md](NOTICE.md) に書いています。版権物 (キャラ画像・歌詞・公式ロゴ) は含みません。

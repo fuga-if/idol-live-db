@@ -140,7 +140,7 @@ CREATE TABLE staff (
     birthday TEXT,
     sort_order INTEGER NOT NULL DEFAULT 0
 );
-CREATE TABLE unit_members (unit_id TEXT NOT NULL, idol_id TEXT NOT NULL, PRIMARY KEY (unit_id, idol_id));
+CREATE TABLE unit_members (unit_id TEXT NOT NULL, idol_id TEXT NOT NULL, color TEXT, PRIMARY KEY (unit_id, idol_id));
 CREATE TABLE unit_versions (
             id TEXT PRIMARY KEY NOT NULL, unit_id TEXT NOT NULL, code TEXT,
             name TEXT NOT NULL, catchphrase TEXT, logo_url TEXT,

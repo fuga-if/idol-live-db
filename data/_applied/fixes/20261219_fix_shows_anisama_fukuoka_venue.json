@@ -1,0 +1,8 @@
+{
+ "title": "ANISAMA FUKUOKA 2027 の公演に会場を付ける",
+ "author": "claude (daily-data-crawl 2026-12-19)",
+ "source": "https://anisama.tv/2027/fukuoka/",
+ "fixes": [
+  {"table": "shows", "id": "sh_anisama_fukuoka_2027_1", "fields": {"venue_id": "venue_みずほpaypayドーム福岡"}, "source": "https://anisama.tv/2027/fukuoka/", "note": "公式ページの会場"}
+ ]
+}

@@ -45,7 +45,7 @@ id に `|` を含む実体は無い (2026-12-01 実測)。作り方と読み方�
 
 ### 3.3 応答に足すキー (一覧の行・詳細の poll・作成の応答)
 `subject_type` (string|null)、`subject_id` (string|null)、`hide_interim` (bool)。
-開催中で `hide_interim` のお題は: 一覧の `top_entity_id` / `top_vote_count` を null、詳細の entries は **全部 `vote_count: 0`・entity_id の昇順**、`votes_hidden: true` を足す (自分の票の `has_user_voted` は今どおり)。`total_votes` は出す。
+開催中で `hide_interim` のお題は: 一覧の `top_entity_id` / `top_vote_count` を null、詳細の entries は票の入った候補を **全部 `vote_count: 0`・entity_id の昇順** で (manual は指定候補だけ。候補は伏せない)、`votes_hidden: true` を足す (自分の票の `has_user_voted` は今どおり)。`total_votes` は出す。
 
 ### 3.4 エンドポイント
 - `GET /polls?status&month&limit&offset&kinds=v2` — 上の通り。

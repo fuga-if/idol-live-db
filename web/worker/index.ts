@@ -24,7 +24,7 @@ import {
   type PollRow,
   type PollTexts,
 } from "./polls";
-import { listPage, listQuery, loginPage, notePage, welcomePage, writerPage, type NoteList, type Page, type RenderedNote, type Writer } from "./render";
+import { listPage, listQuery, loginPage, minePage, notePage, welcomePage, writerPage, type MyDraft, type MyNote, type NoteList, type Page, type RenderedNote, type Writer } from "./render";
 
 type Env = { ASSETS: Fetcher; API: Fetcher } & AuthEnv;
 
@@ -38,9 +38,10 @@ const POLLS_FRAME: Frame = { path: "/polls-shell/", root: "[data-poll-root]" };
 /** 書く画面の枠 (Astro が焼く。サイトのヘッダ・フッタは無い) と、その中の編集面 (アプリと同じ 1 枚)。 */
 const WRITE_SHELL = "/notes-write-shell/";
 const EDITOR = "/notes-editor.html";
-/** 編集面だけの CSP (インラインの script/style を持つ。開けるのは書く画面の中だけ)。 */
+/** 編集面だけの CSP (インラインの script/style を持つ。開けるのは書く画面の中だけ)。
+ *  セトリの 1 曲のカードの試聴は Apple Music 公式の埋め込みプレイヤー (押したときだけ開く iframe)。 */
 const EDITOR_CSP =
-  "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src https: 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'";
+  "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src https: 'self' blob:; frame-src https://embed.music.apple.com; base-uri 'none'; form-action 'none'; frame-ancestors 'self'";
 /** 本文に貼れる外の画像 (imas-article の IMAGE_HOSTS と同じ)。CSP の img-src に足す。 */
 const IMAGE_HOSTS = ["https://pbs.twimg.com", "https://i.imgur.com", "https://imgur.com"];
 const PLAYER_HOST = "https://embed.music.apple.com";
@@ -80,6 +81,8 @@ async function serve(request: Request, url: URL, env: Env, ctx: ExecutionContext
     if (url.pathname === "/notes/refs.json") return refsJson(url, env, ctx);
     const img = noteImage(url.pathname);
     if (img) return image(img, env);
+    const og = url.pathname.match(/^\/notes\/([a-z0-9]{1,20})\/og\.png$/);
+    if (og) return ogImage(og[1]!, url, env, ctx);
     const face = avatarFile(url.pathname);
     if (face) return image(face, env, "avatars");
 
@@ -87,6 +90,7 @@ async function serve(request: Request, url: URL, env: Env, ctx: ExecutionContext
     if (route === "slash") return Response.redirect(`${url.origin}${url.pathname}/${url.search}`, 308);
     if (!route) return notFound(env, 404);
     if (route.kind === "write") return writePage(request, url, env);
+    if (route.kind === "me") return mePage(request, url, env);
     if (route.kind === "editor") return editorPage(env);
     if (route.kind === "login" || route.kind === "welcome") {
       const next = safeNext(url.searchParams.get("next"));
@@ -132,7 +136,7 @@ async function image(file: string, env: Env, dir: "note-images" | "avatars" = "n
   return new Response(res.body, { status: 200, headers });
 }
 
-type Route = { kind: "login" } | { kind: "welcome" } | { kind: "write" } | { kind: "editor" } | { kind: "list" } | { kind: "note"; id: string } | { kind: "writer"; publicId: string } | { kind: "handle"; handle: string };
+type Route = { kind: "login" } | { kind: "welcome" } | { kind: "write" } | { kind: "me" } | { kind: "editor" } | { kind: "list" } | { kind: "note"; id: string } | { kind: "writer"; publicId: string } | { kind: "handle"; handle: string };
 
 export function match(path: string): Route | "slash" | null {
   if (path === "/notes" ) return "slash";
@@ -140,17 +144,18 @@ export function match(path: string): Route | "slash" | null {
   if (path === "/notes/login/" || path === "/notes/login") return path.endsWith("/") ? { kind: "login" } : "slash";
   if (path === "/notes/welcome/" || path === "/notes/welcome") return path.endsWith("/") ? { kind: "welcome" } : "slash";
   if (path === "/notes/write/" || path === "/notes/write") return path.endsWith("/") ? { kind: "write" } : "slash";
+  if (path === "/notes/me/" || path === "/notes/me") return path.endsWith("/") ? { kind: "me" } : "slash";
   if (path === "/notes/write/editor/" || path === "/notes/write/editor") return path.endsWith("/") ? { kind: "editor" } : "slash";
   const h = path.match(/^\/notes\/@([a-z0-9_]{3,20})(\/?)$/);
   if (h) return h[2] ? { kind: "handle", handle: h[1]! } : "slash";
   const w = path.match(/^\/notes\/writers\/([a-z0-9]{1,20})(\/?)$/);
   if (w) return w[2] ? { kind: "writer", publicId: w[1]! } : "slash";
   const n = path.match(/^\/notes\/([a-z0-9]{1,20})(\/?)$/);
-  if (n && !["writers", "login", "welcome", "write", "img", "auth", "api"].includes(n[1]!)) return n[2] ? { kind: "note", id: n[1]! } : "slash";
+  if (n && !["writers", "login", "welcome", "write", "me", "img", "auth", "api"].includes(n[1]!)) return n[2] ? { kind: "note", id: n[1]! } : "slash";
   return null;
 }
 
-async function build(route: Exclude<Route, { kind: "login" } | { kind: "welcome" } | { kind: "write" } | { kind: "editor" }>, url: URL, env: Env): Promise<Response> {
+async function build(route: Exclude<Route, { kind: "login" } | { kind: "welcome" } | { kind: "write" } | { kind: "me" } | { kind: "editor" }>, url: URL, env: Env): Promise<Response> {
   let page: Page;
   try {
     if (route.kind === "list") {
@@ -181,6 +186,45 @@ async function build(route: Exclude<Route, { kind: "login" } | { kind: "welcome"
     return unavailable(env);
   }
   return shell(env, page, 200, route.kind === "note" ? "article" : "website");
+}
+
+/**
+ * ノートの共有画像 (og.ts)。?v= (更新日時) 付きの道は中身が変わらないので 1 日エッジに置く。
+ * 組めなかったら (書体が読めない等) サイト共通の画像へ回す。
+ */
+async function ogImage(id: string, url: URL, env: Env, ctx: ExecutionContext): Promise<Response> {
+  const cache = (caches as unknown as CacheStorage).default;
+  const v = url.searchParams.get("v");
+  const key = new Request(`${url.origin}/notes/${id}/og.png${v && /^\d{1,20}$/.test(v) ? `?v=${v}` : ""}`, { method: "GET" });
+  const hit = await cache.match(key);
+  if (hit) return hit;
+  let r: RenderedNote | number;
+  try {
+    r = await api<RenderedNote>(env, `/notes/${id}/rendered`);
+  } catch {
+    r = 503;
+  }
+  if (typeof r === "number") {
+    if (r === 404 || r === 410) return new Response("Not Found", { status: 404, headers: { "Cache-Control": "public, max-age=60" } });
+    return Response.redirect(`${url.origin}/og/default.png`, 302);
+  }
+  let png: Uint8Array;
+  try {
+    // resvg の wasm は共有画像のときだけ読む (記事のページの起動を重くしない)。
+    const { renderOg } = await import("./og-render");
+    png = await renderOg(r.note, env.ASSETS, SITE_ORIGIN);
+  } catch {
+    return Response.redirect(`${url.origin}/og/default.png`, 302);
+  }
+  const res = new Response(png as Uint8Array<ArrayBuffer>, {
+    headers: {
+      "Content-Type": "image/png",
+      "X-Content-Type-Options": "nosniff",
+      "Cache-Control": v ? "public, max-age=86400" : "public, max-age=300",
+    },
+  });
+  ctx.waitUntil(cache.put(key, res.clone()));
+  return res;
 }
 
 /**
@@ -259,6 +303,8 @@ async function shell(env: Env, page: Page, status: number, ogType: "article" | "
     .on('meta[property="og:url"]', set("content", canonical))
     .on('meta[name="twitter:title"]', set("content", head.title))
     .on('meta[name="twitter:description"]', set("content", head.description))
+    .on('meta[property="og:image"]', set("content", `${SITE_ORIGIN}${head.ogImage ?? "/og/default.png"}`))
+    .on('meta[name="twitter:image"]', set("content", `${SITE_ORIGIN}${head.ogImage ?? "/og/default.png"}`))
     .on(frame.root, { element: (e) => void e.setInnerContent(page.main, { html: true }) });
   // ノートのページだけは、サイトの紙とチケットの質感から離れた静かな地 (notes.css の body[data-page="notes"])。
   if (frame.page) rw = rw.on("body", set("data-page", frame.page));
@@ -295,6 +341,40 @@ async function writePage(request: Request, url: URL, env: Env): Promise<Response
     "Cache-Control": "no-store",
   });
   return new Response(base.body, { status: base.ok ? 200 : 503, headers });
+}
+
+/**
+ * 自分のノート (/notes/me/): 下書きと公開したもの。アプリで書いた下書きも同じアカウントならここに出る
+ * (下書きは API の note_drafts にあり、アプリと Web で同じ表を読む)。本人だけのものなのでエッジに置かない。
+ */
+async function mePage(request: Request, url: URL, env: Env): Promise<Response> {
+  const toLogin = (clear: boolean) => {
+    const headers = new Headers({ Location: `/notes/login/?next=${encodeURIComponent("/notes/me/")}`, "Cache-Control": "no-store" });
+    if (clear) {
+      headers.append("Set-Cookie", `${SESSION}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax`);
+      headers.append("Set-Cookie", signedInCookie(0));
+    }
+    return new Response(null, { status: 302, headers });
+  };
+  const token = readCookie(request, SESSION);
+  if (!token) return toLogin(false);
+  if (!env.API_RW) return unavailable(env);
+  const get = async <T>(path: string): Promise<T | number> => {
+    const res = await env.API_RW!.fetch(`${API}${path}`, {
+      headers: { Authorization: `Bearer ${token}`, "CF-Connecting-IP": request.headers.get("CF-Connecting-IP") ?? "" },
+    });
+    return res.ok ? ((await res.json()) as T) : res.status;
+  };
+  let drafts: { drafts: MyDraft[] } | number;
+  let notes: { notes: MyNote[] } | number;
+  try {
+    [drafts, notes] = await Promise.all([get<{ drafts: MyDraft[] }>("/me/note-drafts"), get<{ notes: MyNote[] }>("/me/notes")]);
+  } catch {
+    return unavailable(env);
+  }
+  if (drafts === 401 || notes === 401) return toLogin(true);
+  if (typeof drafts === "number" || typeof notes === "number") return unavailable(env);
+  return shell(env, minePage(drafts.drafts, notes.notes), 200, "website", false);
 }
 
 async function editorPage(env: Env): Promise<Response> {

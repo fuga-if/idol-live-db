@@ -70,7 +70,7 @@ pub fn month_runs(dates: &[Option<&str>]) -> Vec<(Option<u32>, u32)> {
 }
 
 /// 先頭 `n` 文字 (バイトでなく文字数)。Swift `String.prefix` と同じ挙動。
-fn char_prefix(s: &str, n: usize) -> &str {
+pub(crate) fn char_prefix(s: &str, n: usize) -> &str {
     match s.char_indices().nth(n) {
         Some((byte_idx, _)) => &s[..byte_idx],
         None => s,

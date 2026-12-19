@@ -6,6 +6,7 @@
     flake-parts.url = "github:hercules-ci/flake-parts";
     systems.url = "github:nix-systems/default";
     swift-overlay.url = "github:Comamoca/swift-overlay";
+    crane.url = "github:ipetkov/crane";
     rust-overlay = {
       url = "github:oxalica/rust-overlay";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -30,18 +31,96 @@
             overlays = [ inputs.rust-overlay.overlays.default ];
           };
 
-          # Rust (imas-core と、web/・imas-live-api/ の wasm)。CI と同じく最新の stable に揃える。
-          # wasm32-unknown-unknown は web の imas-*-wasm と imas-live-api の imas-article-wasm が使う。
+          # imas-core / imas-text-fold / web/wasm/* 用の Rust。CI (core-guard / android-guard /
+          # web-deploy) は rustup の stable を使うので、ここも stable に揃える。
+          # targets は CI が `rustup target add` しているものと同じ:
+          #   wasm32 … web/wasm/*、Android … build.sh --android-only (cargo-ndk)、iOS … build.sh (macOS のみ)
           rustToolchain = pkgs.rust-bin.stable.latest.default.override {
             extensions = [ "rust-src" "rust-analyzer" "clippy" "rustfmt" ];
-            targets = [ "wasm32-unknown-unknown" ];
+            targets = [
+              "wasm32-unknown-unknown"
+              "aarch64-linux-android"
+              "x86_64-linux-android"
+            ] ++ pkgs.lib.optionals pkgs.stdenv.isDarwin [
+              "aarch64-apple-ios"
+              "aarch64-apple-ios-sim"
+            ];
           };
+
+          # ---- crane: imas-core の Nix ビルド ----
+          # 依存クレートだけを先に buildDepsOnly で 1 つの derivation にしておき (cargoArtifacts)、
+          # imas-core 本体のビルドはそれを再利用する。Cargo.lock が変わらない限り依存は再ビルドされない。
+          craneLib = (inputs.crane.mkLib pkgs).overrideToolchain (_: rustToolchain);
+
+          # imas-core はリポジトリ内の別ディレクトリも読むので、必要なものだけをソースに入れる:
+          #   imas-text-fold / imas-article … path 依存
+          #   data/personas  … src/domain/personas.rs の include_str!
+          #   imas-live-api・tools・imas-data-api の 1 ファイルずつ … テストの include_str!
+          #     (checks の clippy は --all-targets でテストもコンパイルするので要る)
+          # ここに無いファイルを触っても imas-core は再ビルドされない。
+          coreSrc = pkgs.lib.fileset.toSource {
+            root = ./.;
+            fileset = pkgs.lib.fileset.unions [
+              ./imas-core/Cargo.toml
+              ./imas-core/Cargo.lock
+              ./imas-core/facets.json
+              ./imas-core/src
+              ./imas-core/tests
+              ./imas-core/examples
+              ./imas-text-fold/Cargo.toml
+              ./imas-text-fold/src
+              ./imas-article/Cargo.toml
+              ./imas-article/src
+              ./data/personas
+              ./imas-live-api/src/routes/desk.ts
+              ./imas-live-api/src/routes/minimum_version.ts
+              ./tools/apply_data.py
+              ./imas-data-api/schema.sql
+            ];
+          };
+
+          coreCommonArgs = {
+            pname = "imas-core";
+            version = "0.1.0";
+            src = coreSrc;
+            # Cargo.toml はルートではなく imas-core/ にある
+            cargoToml = ./imas-core/Cargo.toml;
+            cargoLock = ./imas-core/Cargo.lock;
+            postUnpack = ''
+              cd $sourceRoot/imas-core
+              sourceRoot=.
+            '';
+            strictDeps = true;
+            # テストは db/master.sql や Android/iOS 側のファイルを読むので Nix の sandbox では回さない
+            # (devShell で `cargo test` する)。
+            doCheck = false;
+          };
+
+          # 依存クレートのビルド結果 (キャッシュ本体)。feature `agent` は依存を増やさないので共有できる。
+          coreDeps = craneLib.buildDepsOnly coreCommonArgs;
+
+          # ライブラリ本体 (lib/libimas_core.so と .a)。bin は required-features で外れるので --lib だけ。
+          imas-core = craneLib.buildPackage (coreCommonArgs // {
+            cargoArtifacts = coreDeps;
+            cargoExtraArgs = "--locked --lib";
+          });
+
+          imas-mcp = craneLib.buildPackage (coreCommonArgs // {
+            pname = "imas-mcp";
+            cargoArtifacts = coreDeps;
+            cargoExtraArgs = "--locked --features agent --bin imas-mcp";
+            meta.mainProgram = "imas-mcp";
+          });
+
           rustPkgs = [
             rustToolchain
           ] ++ (with pkgs; [
-            wasm-pack       # web の `npm run wasm` (imas-fold-wasm / imas-query-wasm / imas-sync-wasm)
+            cargo-ndk       # build.sh の Android ビルド
+            wasm-pack       # imas-data-api・web の `npm run wasm`
+            # wasm-pack が呼ぶ道具。無ければ wasm-pack が版の合うものをダウンロードするが、
+            # 手元で直接呼ぶとき (wasm-bindgen の生成物を確かめる・wasm-opt で縮める) のために入れておく。
             wasm-bindgen-cli
-            binaryen        # wasm-opt (wasm-pack の --release が使う)
+            binaryen        # wasm-opt
           ]);
 
           # Cross-platform Swift ツール (Linux / macOS 両方で使える)
@@ -68,9 +147,24 @@
             sqlite
             nixd
             typescript-language-server
+            wrangler        # Cloudflare Workers / D1 (imas-live-api, imas-data-api, web)。プロジェクト内では npx wrangler で package.json の版を使う
           ];
         in
         {
+          packages = {
+            inherit imas-core imas-mcp;
+            imas-core-deps = coreDeps;
+            default = imas-mcp;
+          };
+
+          checks = {
+            inherit imas-mcp;
+            imas-core-clippy = craneLib.cargoClippy (coreCommonArgs // {
+              cargoArtifacts = coreDeps;
+              cargoClippyExtraArgs = "--features agent --all-targets";
+            });
+          };
+
           devShells.default = pkgs.mkShell {
             packages = commonPkgs
               ++ rustPkgs
@@ -86,6 +180,7 @@
               echo "   uv       : $(uv --version 2>/dev/null || echo 'N/A')"
               echo "   SQLite   : $(sqlite3 --version 2>/dev/null || echo 'N/A')"
               echo "   Rust     : $(rustc --version 2>/dev/null || echo 'N/A')"
+              echo "   Wrangler : $(wrangler --version 2>/dev/null | tail -1 || echo 'N/A')"
               echo "   Swift    : $(swift --version 2>/dev/null | head -1 || echo 'N/A')"
               ${pkgs.lib.optionalString pkgs.stdenv.isDarwin ''
                 echo "   XcodeGen : $(xcodegen --version 2>/dev/null || echo 'N/A')"

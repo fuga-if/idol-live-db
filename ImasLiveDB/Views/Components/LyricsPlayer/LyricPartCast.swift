@@ -5,19 +5,25 @@ import UIKit
 ///
 /// 行が持つのはアイドルの id だけ (`LyricLine.singers`)。色と名前はここで原唱者から引く。
 /// 原唱者にいない id は出さない (曲の編成に無い人の帯を作らない)。
+/// 色はその曲を歌うときの色 (`songSingerColors`。ユニットごとに色が変わる曲はそのユニットでの色)。
 struct LyricPartCast {
     /// 原唱者 (並びが帯の縞の順)。
     let artists: [Idol]
     private let byId: [String: Idol]
+    private let colorById: [String: String]
 
-    init(artists: [Idol]) {
+    /// `colors` はその曲での色 (idol id → `#RRGGBB`)。無い人はイメージカラー。
+    init(artists: [Idol], colors: [String: String] = [:]) {
         self.artists = artists
         self.byId = Dictionary(artists.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        self.colorById = colors
     }
 
     static let empty = LyricPartCast(artists: [])
 
-    func colors(_ ids: [String]) -> [String] { ids.compactMap { byId[$0]?.color } }
+    func colors(_ ids: [String]) -> [String] {
+        ids.compactMap { id in byId[id].flatMap { colorById[id] ?? $0.color } }
+    }
     func names(_ ids: [String]) -> [String] { ids.compactMap { byId[$0]?.shortName } }
     /// 行の字を塗る、歌う人の色 (ひと続きごと。空白は塗らない)。`mapRange` で表示する本文の中の位置に置き直す
     /// (歌詞プレイヤーは被せの括弧を外した本文を出すので)。

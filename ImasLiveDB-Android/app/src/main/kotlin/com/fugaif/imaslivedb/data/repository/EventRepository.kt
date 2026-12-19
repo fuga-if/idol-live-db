@@ -143,6 +143,20 @@ class EventRepository(
         }
     }
 
+    /** 視聴したライブ (視聴済みの公演のイベント)。参加とは別の記録で、回収には数えない。並べ方はコア。 */
+    suspend fun fetchWatchedEvents(): List<EventWithDateRange> {
+        val showIds = db.userMarkDao().idsFor(UserMark.SHOW, UserMark.WATCHED)
+        if (showIds.isEmpty()) return emptyList()
+        return snapshots.query { store -> store.markedEventsWithDate(emptyList(), showIds).map { it.toEventWithDateRange() } }
+    }
+
+    /** 円盤を持っているライブ (event に付けた owned)。並べ方はコア。 */
+    suspend fun fetchDiscOwnedEvents(): List<EventWithDateRange> {
+        val eventIds = db.userMarkDao().idsFor(UserMark.EVENT, UserMark.OWNED)
+        if (eventIds.isEmpty()) return emptyList()
+        return snapshots.query { store -> store.markedEventsWithDate(eventIds, emptyList()).map { it.toEventWithDateRange() } }
+    }
+
     /**
      * 参加したイベントを「現地参加を含む」「配信参加を含む」「LV 参加を含む」に分ける。
      * 1 イベント内で現地と配信が混在すれば両方に入る。種別なし (旧データ) は現地扱い (規則はコア)。

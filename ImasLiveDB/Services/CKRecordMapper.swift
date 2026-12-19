@@ -421,7 +421,8 @@ enum CKRecordMapper {
     static func unitMember(_ row: CkUnitMemberRow) -> UnitMember {
         return UnitMember(
             unitId: row.unitId,
-            idolId: row.idolId
+            idolId: row.idolId,
+            color: row.color
         )
     }
 

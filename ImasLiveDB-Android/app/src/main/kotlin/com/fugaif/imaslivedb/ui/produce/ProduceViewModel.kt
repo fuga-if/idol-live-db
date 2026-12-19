@@ -61,6 +61,9 @@ data class ProduceUiState(
     val pickedIdols: List<Idol> = emptyList(),
     /** 参加したライブ (開催日降順)。件数をタイル「参加ライブ」に出す。 */
     val attendedEvents: List<EventWithDateRange> = emptyList(),
+    /** 視聴したライブ・円盤を持っているライブの件数 (参加とは別の記録。行に添える)。 */
+    val watchedCount: Int = 0,
+    val discOwnedCount: Int = 0,
     /** 参加予定 / お気に入りの直近の未来公演。無ければカードを出さない。 */
     val nextLive: NextLive? = null,
     /** お気に入りの合計 (曲 + アイドル + ライブ)。内訳はお気に入り一覧側のタブ。 */
@@ -104,6 +107,14 @@ class ProduceViewModel(app: Application) : AndroidViewModel(app) {
     fun refresh() {
         // お題は通信の待ちが長いので、ローカルの読み込みより先に走らせる (待たせない)。
         viewModelScope.launch { loadFeaturedPoll() }
+        refreshRecords()
+    }
+
+    /**
+     * 記録の数 (参加ライブ・お気に入り・収支…) だけ読み直す。お題は読まない。
+     * 「記録」の画面と横メニューが、出るたびに呼ぶ (呼ばないと初期値の 0 のまま)。
+     */
+    fun refreshRecords() {
         viewModelScope.launch {
             // ローカル (Room / SharedPreferences) 由来はまとめて 1 回で反映する。
             // 「参加ライブ」はイベント参加 ∪ 公演参加→所属イベント を重複なしで取った一覧で、
@@ -127,6 +138,8 @@ class ProduceViewModel(app: Application) : AndroidViewModel(app) {
             _uiState.value = _uiState.value.copy(
                 pickedIdols = marks.pickedIdols(),
                 attendedEvents = attended,
+                watchedCount = module.eventRepository.fetchWatchedEvents().size,
+                discOwnedCount = module.eventRepository.fetchDiscOwnedEvents().size,
                 nextLive = resolveNextLive(attended, favoriteEvents),
                 favoriteCount = favoriteCount,
                 // 回収は原曲単位 (ver 違いは原曲にまとめる。回収ダッシュボードと同じ数)。

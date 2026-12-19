@@ -25,6 +25,7 @@ use imas_core::domain::lyric_sync::LyricPartBreak;
 use imas_core::domain::poll_v2::{voter_attributes_from_account, voter_attrs_payload};
 use wasm_bindgen::prelude::*;
 
+pub mod marks;
 pub mod notes;
 
 /// 組み立て済みの Snapshot を握るハンドル。

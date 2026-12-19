@@ -34,7 +34,6 @@ const ALLOWED_HOSTS = new Set([
   "music.apple.com", // Apple Music (曲ページの外部リンク)
   "github.com", // リポジトリ / 生成物のコメント (Aleph-Alpha/ts-rs)
   "fuga-if.github.io", // プライバシー・サポート・利用規約 (既存 GitHub Pages)
-  "polyformproject.org", // ライセンス
   "ogp.me", // OGP の名前空間
   "schema.org", // JSON-LD の @context
   "www.w3.org",
@@ -81,6 +80,10 @@ const FETCH_ALLOWED: Record<string, string> = {
   "src/lib/note-write.ts": "/notes/api/… · /search/",
   // ヘッダ右上の自分。ログインの目印があるときだけ、同じオリジンの Worker の中継 (/notes/api/auth/me) を読む。
   "src/lib/site-me.ts": "/notes/api/auth/me",
+  // 自分のブログと下書き (/notes/me/)。下書きを消すときだけ、同じオリジンの Worker の中継 (/notes/api/me/note-drafts/:id)。
+  "src/lib/note-mine.ts": "/notes/api/me/note-drafts/:id",
+  // 記録 (回収・参加) のアカウントへの写し。同じオリジンの Worker の中継 (/notes/api/me/marks/sync) だけ。
+  "src/lib/marks/store.ts": "/notes/api/me/marks/sync",
   // お題のページ。ログインの目印があるときだけ、同じオリジンの Worker の中継 (/api/polls/…) と札 (/polls/cards.json)。
   "src/lib/poll-vote.ts": "/api/polls/… · /api/users/me/voter-attributes · /polls/cards.json",
   // お題の候補ピッカー。開いたときだけ、同じサイトの静的ファイル (/poll-pick/*.json) を読む。

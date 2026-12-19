@@ -133,7 +133,15 @@ final class CloudKitSyncEngine: @unchecked Sendable {
     }
 
     /// 差分Sync — 前回同期以降の変更のみ
+    ///
+    /// 引っ張って更新 (`.refreshable`) から呼ばれる。SwiftUI は引っ張りの task を画面の作り直しなどで
+    /// 取り消すことがあり、そのまま CloudKit の問い合わせに取り消しが伝わると、最初の型 (ブランド) で
+    /// 「ブランドの同期に失敗」と出ていた (2026-12-11、Pデスク)。同期は呼び手の取り消しと切り離して最後まで走らせる。
     func performIncrementalSync(database: AppDatabase) async {
+        await Task { await self.runIncrementalSync(database: database) }.value
+    }
+
+    private func runIncrementalSync(database: AppDatabase) async {
         let bgTask = await UIApplication.shared.beginBackgroundTask(withName: "cloudkit_incremental_sync")
         defer {
             Task { @MainActor in
@@ -462,6 +470,11 @@ final class CloudKitSyncEngine: @unchecked Sendable {
                     doneSteps.insert(step.recordType)
                     ud.set(Array(doneSteps), forKey: pendingFullDoneKey)
                 }
+            } catch where Self.isCancellation(error) {
+                // 取り消し (アプリが裏に回った等) は失敗ではない。続き位置は保存済みなので次の同期で続きから。
+                logger.info("[Sync] cancelled at \(step.recordType)")
+                await MainActor.run { state = .idle }
+                return
             } catch let ckError as CKError {
                 switch ckError.code {
                 case .unknownItem:
@@ -568,6 +581,14 @@ final class CloudKitSyncEngine: @unchecked Sendable {
     /// リトライ付きチャンク fetch (modifiedAt > after を最大数ページ分)。途中再開ループで使う。
     /// `continuing` に前回 cursor を渡すと同じクエリの続きを取得する (単一 modifiedAt がチャンク超でも
     /// 取りこぼさない)。戻り cursor が非 nil ならまだ続きがある。
+    /// 取り消されただけか (Swift の取り消し・CloudKit の取り消し・URL の取り消し)。
+    static func isCancellation(_ error: Error) -> Bool {
+        if error is CancellationError { return true }
+        if let ck = error as? CKError, ck.code == .operationCancelled { return true }
+        if let url = error as? URLError, url.code == .cancelled { return true }
+        return false
+    }
+
     private func fetchChunkWithRetry(
         type: String,
         after startDate: Date,

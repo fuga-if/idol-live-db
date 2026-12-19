@@ -57,7 +57,7 @@ data class PDeskUiState(
     /** いま絞っているブランド (空 = すべて)。 */
     val brandIds: List<String> = emptyList()
 ) {
-    /** 未読か (投票の依頼は投票するまで未読)。 */
+    /** 未読か (どの行も見たら既読。投票の依頼も)。 */
     fun isUnread(item: PDeskItem): Boolean = item.isUnread && !(item.marksReadOnView && item.id in readIds)
 
     val pickSeed: String? get() = pickedIdols.firstOrNull()?.color
@@ -134,7 +134,7 @@ class PDeskViewModel(app: Application) : AndroidViewModel(app) {
         schedulePush()
     }
 
-    /** 行を読んだ (押した・しばらく見えていた)。投票の依頼は既読にしない。 */
+    /** 行を読んだ (押した・しばらく見えていた)。 */
     fun markRead(item: PDeskItem) {
         if (!item.marksReadOnView || item.id in reads.ids) return
         val wasUnread = _uiState.value.isUnread(item)
@@ -148,7 +148,7 @@ class PDeskViewModel(app: Application) : AndroidViewModel(app) {
         schedulePush()
     }
 
-    /** すべて既読 (投票の依頼は残る)。 */
+    /** すべて既読。 */
     fun markAllRead() {
         viewModelScope.launch {
             val all = runCatching { module.snapshotStoreProvider.query { it.pDesk(request(PDeskFilter.ALL)) } }.getOrNull()

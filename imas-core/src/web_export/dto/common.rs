@@ -173,6 +173,8 @@ web_dto! {
         pub support_url: String,
         pub terms_url: String,
         pub repository_url: String,
+        /// Safari のスマートバナー (`apple-itunes-app`) に渡す App Store のアプリ ID。
+        pub apple_app_id: String,
     }
 }
 
@@ -651,7 +653,8 @@ web_dto! {
 }
 
 web_dto! {
-    /// パート分けを描く原唱者 1 人。字の色は `theme_key` (`themes.css` の `idol:<id>`) の `--accent`、
+    /// パート分けを描く原唱者 1 人。字の色は `theme_key` (`themes.css` の `idol:<id>`、ユニットごとに
+    /// 色が変わる曲ではそのユニットでの `member:<unit>:<idol>`) の `--accent`、
     /// 行の下に添える名前は `name` (短縮名。アプリの `shortName` と同じ規則)。
     #[derive(Eq)]
     pub struct LyricPartCastMember {

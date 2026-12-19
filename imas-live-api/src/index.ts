@@ -23,6 +23,7 @@ import { handlePlays } from "./routes/plays";
 import { handleTags } from "./routes/tags";
 import { handleArticles } from "./routes/articles";
 import { handleNotes } from "./routes/notes";
+import { handleMarks } from "./routes/marks";
 import { handleAvatars } from "./routes/avatars";
 import { handleNoteImages } from "./routes/note_images";
 import { handleLyrics } from "./routes/lyrics";
@@ -359,6 +360,8 @@ const ROUTES: ReadonlyArray<(ctx: RouteContext) => Promise<Response | null>> = [
   // プロフィール画像 (PUT/DELETE /me/avatar・GET /avatars/:file・運営の削除)。
   handleAvatars,
   handleNotes,
+  // 自分の記録 (参加・お気に入り…) のアカウント同期 (POST /me/marks/sync)。本人だけ・キャッシュしない。
+  handleMarks,
   // 歌詞 (GET /songs/:id/lyrics・/lyrics/search・/admin/lyrics/*)。
   // ⚠️ ゲートの対象 (isCommunityRead) には足さないこと。歌詞は下の isLyricsRead で
   //    edgeCacheEligible から明示的に外してあり、共有キャッシュに載らない。

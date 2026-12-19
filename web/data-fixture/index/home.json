@@ -158,7 +158,8 @@
     "privacyUrl": "https://fuga-if.github.io/imas-live-privacy/privacy.html",
     "supportUrl": "https://fuga-if.github.io/imas-live-privacy/support.html",
     "termsUrl": "https://fuga-if.github.io/imas-live-privacy/terms.html",
-    "repositoryUrl": "https://github.com/fuga-if/idol-live-db"
+    "repositoryUrl": "https://github.com/fuga-if/idol-live-db",
+    "appleAppId": "6763342297"
   },
   "appNote": "参加記録・投票・コールの編集・タグ付けはアプリでご利用いただけます。このサイトは閲覧と共有に専念しています。",
   "recentShowsMore": {

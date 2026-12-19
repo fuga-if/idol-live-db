@@ -9,7 +9,7 @@
 // cron の実行としても失敗が記録される。
 
 import { jstWeekStart, SHOW_VIEW_WEEKS_KEPT } from "./contribution_feedback";
-import { postDiscordDigest, postPlaylistDigest } from "./discord_digest";
+import { postDiscordDigest, postNoteDigest, postPlaylistDigest } from "./discord_digest";
 import { postPollResults } from "./discord_poll_results";
 import { createLiveThreads } from "./discord_live_threads";
 import { syncDiscordInquiries } from "./discord_inquiries";
@@ -81,6 +81,11 @@ const EVERY_RUN: CronTask[] = [
     name: "discord_playlist_digest",
     // みんなのプレイリストの公開を専用の部屋へ (DISCORD_PLAYLISTS_CHANNEL_ID が無い間は溜めておく)。
     run: postPlaylistDigest,
+  },
+  {
+    name: "discord_note_digest",
+    // ブログの公開を #ブログ へ (公開から 10 分待つ。DISCORD_NOTES_CHANNEL_ID が無い間は溜めておく)。
+    run: postNoteDigest,
   },
   {
     name: "discord_poll_results",

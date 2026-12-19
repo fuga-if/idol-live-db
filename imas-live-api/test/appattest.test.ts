@@ -25,7 +25,8 @@ afterEach(() => vi.restoreAllMocks());
 
 async function attest(overrides: Partial<AttestationOptions> = {}, allowDev = false) {
   const att = await buildAttestation(keys, { challenge, keyId, ...overrides });
-  return verifyAttestationWithRoot(challenge, keyId, att, allowDev, keys.rootSpki);
+  // return await: src/appattest.ts の verifyAttestation と同じ (拒否をその場で受ける)。
+  return await verifyAttestationWithRoot(challenge, keyId, att, allowDev, keys.rootSpki);
 }
 
 describe("verifyAttestationWithRoot", () => {

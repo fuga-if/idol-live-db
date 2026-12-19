@@ -50,7 +50,7 @@ jobs:
       # 「Target "ImasLiveDB" has a missing source directory」で落ちる。
       # --ios-only で Android 側 (NDK が要る) を飛ばす。
       - name: Install Rust iOS targets
-        run: rustup target add aarch64-apple-ios aarch64-apple-ios-sim x86_64-apple-ios
+        run: rustup target add aarch64-apple-ios aarch64-apple-ios-sim
 
       - name: Cache cargo
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
@@ -59,7 +59,7 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             imas-core/target
-          key: ${{ runner.os }}-imas-core-${{ hashFiles('imas-core/Cargo.lock') }}
+          key: ${{ runner.os }}-imas-core-${{ hashFiles('imas-core/Cargo.lock', 'imas-core/apple/Cargo.lock') }}
           restore-keys: ${{ runner.os }}-imas-core-
 
       - name: Build imas-core (iOS only)
@@ -180,7 +180,7 @@ jobs:
             PROVISIONING_PROFILE_SPECIFIER="" \
             > layout-audit.log 2>&1 || {
               echo "::group::崩れ"
-              grep -nE "崩れが| — |error:" layout-audit.log | tail -80 || true
+              grep -nE "崩れが| — |error:|LAYOUT-AUDIT 見つからない" layout-audit.log | tail -80 || true
               echo "::endgroup::"
               tail -60 layout-audit.log
               exit 1

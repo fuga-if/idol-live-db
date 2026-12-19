@@ -314,7 +314,11 @@ enum BackupExportImportService {
 
         // DB を直接更新したので、UserMarkService のメモリ集合を実体へ合わせ直す。
         // これを忘れると担当/お気に入り/参加が画面に出ず「復元できていない」ように見える。
-        Task { @MainActor in UserMarkService.shared.reloadAfterExternalWrite() }
+        Task { @MainActor in
+            UserMarkService.shared.reloadAfterExternalWrite()
+            // 取り込んだ行は時刻が古いので、アカウントへは全部を送り直す。
+            UserMarkSyncService.shared.resendAll()
+        }
 
         return BackupImportResult(
             addedMarks: addedMarks,

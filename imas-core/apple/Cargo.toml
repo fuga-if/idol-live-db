@@ -1,0 +1,43 @@
+# iOS アプリに入れる imas-core の静的ライブラリ (build.sh が aarch64-apple-ios{,-sim} で作る)。
+#
+# ソースは親 (../src) と同じ。違うのは rusqlite の版だけ:
+# - rusqlite 0.41 以降は接続を開くたびに sqlite3_set_clientdata / sqlite3_get_clientdata
+#   (SQLite 3.44〜) を呼ぶ。iOS は system libsqlite3 とリンクする (bundled にすると GRDB の
+#   呼び出しまで同梱版に乗っ取られる。../Cargo.toml の説明を参照) が、最低対応の iOS 17 の
+#   system SQLite は 3.43 で、その関数が無い (Xcode 16 の SDK ではリンクも通らない)。
+# - 親は Android/ホスト向けに 0.44 (同梱 SQLite の脆弱性修正) を使う。Cargo は
+#   links = "sqlite3" を 1 つのロックファイルに 1 つしか持てず、ターゲット別に版を
+#   分けられないので、マニフェストとロックファイルごと分けてある。
+# - iOS 側の SQLite は OS のものなので、rusqlite の版を上げても同梱 SQLite の修正は
+#   iOS には効かない。0.40 に留めても脆弱性の面での差は無い。
+#
+# 依存を親に足したり版を上げたりしたら、ここも揃える (iOS Guard のビルドで食い違いが分かる)。
+
+[package]
+name = "imas-core-apple"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "imas-core の iOS 向けビルド (rusqlite を iOS 17 の system SQLite に合わせる)"
+
+[lib]
+name = "imas_core"
+path = "../src/lib.rs"
+crate-type = ["staticlib"]
+
+# 親の feature (web-export / agent / bindgen) は iOS では使わないので持たない。
+# ソースにある cfg(feature = ...) を「未知の値」と警告させないよう、名前だけ知らせる。
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(feature, values("web-export", "agent", "bindgen"))'] }
+
+[dependencies]
+uniffi = { version = "0.32.0" }
+chrono = { version = "0.4.45", default-features = false, features = ["std", "clock"] }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.151"
+unicode-normalization = "0.1.25"
+thiserror = "2.0.20"
+unicode-segmentation = "1.13.3"
+imas-text-fold = { path = "../../imas-text-fold" }
+imas-article = { path = "../../imas-article" }
+rusqlite = { version = "0.40.2" }

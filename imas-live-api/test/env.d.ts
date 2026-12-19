@@ -1,9 +1,12 @@
-// cloudflare:test の env の型。wrangler.jsonc のバインディング (Env) に、
-// vitest.config.ts がテスト用に足すバインディングを加えたもの。
-import type { Env } from "../src/env";
+// cloudflare:test の env の型 (Cloudflare.Env)。wrangler.jsonc のバインディング (Env) に、
+// vitest.config.mts がテスト用に足すバインディングを加えたもの。
+import type { D1Migration } from "cloudflare:test";
+import type { Env as WorkerEnv } from "../src/env";
 
-declare module "cloudflare:test" {
-  interface ProvidedEnv extends Env {
-    TEST_MIGRATIONS: D1Migration[];
+declare global {
+  namespace Cloudflare {
+    interface Env extends WorkerEnv {
+      TEST_MIGRATIONS: D1Migration[];
+    }
   }
 }

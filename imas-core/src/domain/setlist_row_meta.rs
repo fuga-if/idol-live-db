@@ -30,9 +30,10 @@ use crate::domain::performance_gap::{
 use crate::domain::performer_label::{setlist_performer_label, SetlistNaming};
 use crate::domain::screen_composition::{
     setlist_original_note_group, setlist_performer_notes, ABSENT_ORIGINALS_HEADING, ORIGINAL_AXIS, setlist_public_note_groups, setlist_row_note_groups,
-    SetlistDisplayMode, SetlistPerformerNoteRecord, SetlistRowNoteGroupRecord,
+    SetlistDisplayMode, SetlistPerformerNoteRecord, SetlistRowNoteGroupRecord, SetlistRowNoteRecord,
 };
 use crate::domain::setlist_lineup::{row_lineup, RowLineup, SetlistLineupNote};
+use crate::domain::show_page::{song_recap, song_row_marks, SongRecapLine};
 use crate::domain::setlist_sections::row_sections;
 use crate::domain::snapshot::Snapshot;
 use crate::domain::unit_queries::exact_matching_unit_names;
@@ -95,6 +96,12 @@ pub struct SetlistRowMetaRecord {
     /// 札 (`希水しおで初披露`) は `note_groups` の「披露」の段に入っている。上映会の行は空。
     /// 規則は [`crate::domain::performance_gap::new_performer_debuts`]。
     pub new_performer_debuts: Vec<SetlistNewPerformerDebutRecord>,
+    /// 詳細表示の行 (案A) の 3 行目に並べる印 (`初披露` `初回収` `7か月ぶり`)。詳細表示のときだけ入る。
+    /// 何を言うかは [`crate::domain::show_page::song_row_marks`]。
+    pub row_marks: Vec<SetlistRowNoteRecord>,
+    /// 1 曲ずつ振り返る画面の「披露」「回収」の段。表示モードに関係なく入る
+    /// ([`crate::domain::show_page::song_recap`])。
+    pub recap: Vec<SongRecapLine>,
 }
 
 /// 新しい演者での初披露 1 人ぶん。
@@ -300,6 +307,15 @@ pub fn setlist_row_meta(
                 public,
                 &mine,
             );
+            let counts_collection = real_live && has_marks;
+            let debut_labels: Vec<String> =
+                debuts.iter().map(|d| new_performer_debut_label(&d.performer.name)).collect();
+            let row_marks = if display_mode.shows_performance_history() {
+                song_row_marks(performance, counts_collection, &gap, &mine, &debut_labels)
+            } else {
+                Vec::new()
+            };
+            let recap = song_recap(performance, counts_collection, &gap, &mine);
             if performance {
                 collection_rows.push((song.id.clone(), mine));
             }
@@ -330,6 +346,8 @@ pub fn setlist_row_meta(
                         performer_kind: d.performer.kind,
                     })
                     .collect(),
+                row_marks,
+                recap,
             }
         })
         .collect();
