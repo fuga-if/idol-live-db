@@ -343,7 +343,7 @@ describe("POST /polls の manual 候補 / 詳細の伏せ方 (v2)", () => {
     expect((await create({ title: "t", target_type: "performance", candidate_scope: "manual", scope_entity_ids: ["s|x", "bad"] })).status).toBe(400);
   });
 
-  it("旧アプリ (kinds 無し) は新しい種類の詳細が 404。伏せた詳細は manual なら指定候補だけ、それ以外は自分の候補だけ", async () => {
+  it("旧アプリ (kinds 無し) は新しい種類の詳細が 404。伏せた詳細は manual なら指定候補だけ、それ以外は票の入った候補 (票数 0・id 順)", async () => {
     await insertUser(VOTER);
     await insertPoll("pairpoll", { type: "pair" });
     expect((await callJson("GET", "/polls/pairpoll")).status).toBe(404);
@@ -354,7 +354,10 @@ describe("POST /polls の manual 候補 / 詳細の伏せ方 (v2)", () => {
     await vote("h", "x", "001094.v2-other");
     await vote("h", "y");
     const mine = await callJson("GET", "/polls/h?kinds=v2", { headers: await bearer(VOTER) });
-    expect(mine.body.entries).toEqual([{ entity_id: "y", vote_count: 0, has_user_voted: true }]);
+    expect(mine.body.entries).toEqual([
+      { entity_id: "x", vote_count: 0, has_user_voted: false },
+      { entity_id: "y", vote_count: 0, has_user_voted: true },
+    ]);
 
     await exec("UPDATE polls SET candidate_scope = 'manual', scope_entity_ids = '[\"z\",\"y\"]' WHERE id = 'h'");
     const manual = await callJson("GET", "/polls/h?kinds=v2", { headers: await bearer(VOTER) });

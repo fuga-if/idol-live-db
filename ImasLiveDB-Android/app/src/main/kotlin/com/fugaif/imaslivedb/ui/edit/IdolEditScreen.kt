@@ -98,6 +98,8 @@ fun IdolEditScreen(
     )
 
     fun save() {
+        // 保存ボタンが無効に描き直される前の連打で 2 本目を送らない (追加だとサーバに 2 件できる)。
+        if (isSaving) return
         val canonical = canonicalColor()
         val fields = mutableMapOf<String, Any?>(
             "name" to name.trim(),

@@ -90,11 +90,9 @@ def day_bounds_ms(day):
 def build_query(from_ms, to_ms, cursor=None):
     """Telemetry Query API のリクエストボディ。
 
-    view="events" で生ログを引き、song_id はこちら側で数える。サーバ側の
-    groupBy を使わないのは、`console.log(JSON.stringify(...))` の中身が
-    $metadata.message の**文字列**であって、song_id が独立した索引キーとして
-    存在する保証がないため。文字列を自分で JSON パースする方が、
-    ログの載り方 (構造化されるか否か) に依存しない。
+    view="events" で生ログを引き、song_id はこちら側で数える。
+    `console.log(JSON.stringify(...))` は Workers Logs が項目に分け、event と
+    song_id がイベントの最上位キーになる。絞り込みは event = lyrics_read で行う。
     """
     body = {
         # 保存クエリではなくその場のクエリ。API は queryId を必須で要求する。
@@ -109,10 +107,14 @@ def build_query(from_ms, to_ms, cursor=None):
                     "operation": "eq",
                     "value": SCRIPT_NAME,
                 },
+                # JSON の console.log は Workers Logs が項目に分けて索引する。
+                # "event" はイベントの最上位キーになり、$metadata.message は空になる
+                # (2026-12-11 にダッシュボードで確認)。以前は message を includes で
+                # 探していたため、毎日 0 件と誤集計していた。
                 {
-                    "key": "$metadata.message",
+                    "key": "event",
                     "type": "string",
-                    "operation": "includes",
+                    "operation": "eq",
                     "value": EVENT_NAME,
                 },
             ],
@@ -176,17 +178,28 @@ def parse_event(event):
 
     ⚠️ Worker 側 logLyricsRead の出力形式と 1:1。片方だけ変えると集計が 0 になる。
     """
-    meta = event.get("$metadata") or {}
-    message = meta.get("message")
-    if not isinstance(message, str):
-        return None
-    try:
-        payload = json.loads(message)
-    except (ValueError, TypeError):
-        # 他のログ (単なる文字列) が includes フィルタに引っかかることはある。数えない。
-        return None
-    if not isinstance(payload, dict) or payload.get("event") != EVENT_NAME:
-        return None
+    # 本番の形 (Telemetry Query API の応答。2026-12-11 に実物で確認):
+    #   {"source": {"event": "lyrics_read", "song_id": "..."}, "$workers": {...}, "$metadata": {...}}
+    # JSON ログの項目は source の下に入る。ダッシュボードの表示では最上位に見えるが、
+    # API の応答では source の中。念のため最上位と、文字列のまま
+    # $metadata.message に載る形も読む。
+    source = event.get("source")
+    if isinstance(source, dict) and source.get("event") == EVENT_NAME:
+        payload = source
+    elif event.get("event") == EVENT_NAME:
+        payload = event
+    else:
+        meta = event.get("$metadata") or {}
+        message = meta.get("message")
+        if not isinstance(message, str):
+            return None
+        try:
+            payload = json.loads(message)
+        except (ValueError, TypeError):
+            # 他のログ (単なる文字列) が混ざることはある。数えない。
+            return None
+        if not isinstance(payload, dict) or payload.get("event") != EVENT_NAME:
+            return None
     song_id = payload.get("song_id")
     if not isinstance(song_id, str) or not song_id or any(c in song_id for c in "\t\r\n"):
         raise ApiError("lyrics_read の song_id が不正。欠測を 0 回にしない")
@@ -253,6 +266,10 @@ def collect_day(token, day, opener=None):
                        % (iso_day(day), MAX_PAGES_PER_DAY))
     if total < expected_total:
         raise ApiError("API の総件数に対し取得が不足 (%d/%s)" % (total, expected_total))
+    if total and not counts:
+        # 絞り込みで lyrics_read を引けたのに 1 件も読めない = 応答の形が想定と違う。
+        # 0 回として保存すると欠測が実測に化ける (11/27〜12/10 はこれで 0 回になっていた)。
+        raise ApiError("lyrics_read を %d 件引いたが song_id を読めない。応答の形を確認する" % total)
     return counts, total
 
 
@@ -328,7 +345,7 @@ def main(argv=None):
                   % (iso_day(day), len(counts), total, seen))
             continue
         write_tsv(path, counts)
-        print("%s: %d 曲 / %d 回 → %s" % (iso_day(day), len(counts), total, path))
+        print("%s: %d 曲 / %d 回 (ログ %d 件) → %s" % (iso_day(day), len(counts), total, seen, path))
 
     print("合計 %d 回" % grand)
     return 0

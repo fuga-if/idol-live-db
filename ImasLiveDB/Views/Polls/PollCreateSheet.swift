@@ -20,7 +20,7 @@ struct PollCreateSheet: View {
     @State private var category: String?
     @State private var dayIndex = 1   // 0:7 / 1:14 / 2:30
     @State private var scopeIndex = 0 // 0:all 1:brand 2:manual
-    @State private var hideInterim = false
+    @State private var hideInterim = true
     @State private var selectedBrandIds: Set<String> = []
     /// 指定候補 (選んだ順)。id は種類ごとの候補の id (ペア・披露はコアの形)。
     @State private var manualIds: [String] = []

@@ -385,7 +385,8 @@ export async function handlePolls(ctx: RouteContext): Promise<Response | null> {
         resultEntries = [...resultEntries, ...placeholders];
       }
 
-      // 自分の票数・bad (通報)・good。運営には good / bad の件数も (数は表に出さない。運営の確認用)。
+      // 自分の票数・bad (通報)・good。運営には good の件数も (数は表に出さない。運営の確認用)。
+      // bad の件数は運営にも返さない (fuga「Bad数は見れない方がよさそう」2026-12-11)。件数は Discord の通知で分かる。
       const myVoteRow = await env.DB.prepare(
         `SELECT (SELECT COUNT(*) FROM poll_votes WHERE poll_id = ?1 AND user_id = ?2) AS c,
                 EXISTS (SELECT 1 FROM poll_reports WHERE poll_id = ?1 AND reporter_id = ?2) AS reported,
@@ -398,20 +399,20 @@ export async function handlePolls(ctx: RouteContext): Promise<Response | null> {
       const tally =
         uid !== "" && (isAllowlistedAdmin(env, uid) || myVoteRow?.is_admin === 1)
           ? await env.DB.prepare(
-              `SELECT (SELECT COUNT(*) FROM poll_goods WHERE poll_id = ?1) AS good_count,
-                      (SELECT COUNT(*) FROM poll_reports WHERE poll_id = ?1) AS bad_count`
+              `SELECT (SELECT COUNT(*) FROM poll_goods WHERE poll_id = ?1) AS good_count`
             )
               .bind(pollId)
-              .first<{ good_count: number; bad_count: number }>()
+              .first<{ good_count: number }>()
           : null;
 
       // 順位を伏せたお題は、締切まで票数と順位を出さない (全部 0 票・entity_id の昇順)。
+      // 候補 (票の入った候補) は出す。伏せるのは票数と順位だけで、候補まで消すと
+      // ほかの人の候補に入れられず「候補すら出ない」お題になる。manual は指定候補だけ。
       if (votesHidden) {
-        // manual は指定候補だけ、それ以外は自分が入れた候補だけ (他人の候補の有無も漏らさない)。
         const manual = (poll.candidate_scope ?? "all") === "manual" && scopeEntityIds && scopeEntityIds.length > 0;
         const allowed = manual ? new Set(scopeEntityIds) : null;
         resultEntries = resultEntries
-          .filter((e: any) => (allowed ? allowed.has(e.entity_id) : e.has_user_voted === 1))
+          .filter((e: any) => (allowed ? allowed.has(e.entity_id) : true))
           .map((e: any) => ({ ...e, vote_count: 0 }))
           .sort((x: any, y: any) => (x.entity_id < y.entity_id ? -1 : x.entity_id > y.entity_id ? 1 : 0));
       }
@@ -429,8 +430,8 @@ export async function handlePolls(ctx: RouteContext): Promise<Response | null> {
           reported_by_me: myVoteRow?.reported === 1,
           // 自分の good / bad (bad は通報と同じ)。付けていなければ null。
           my_rating: myRating,
-          // 運営にだけ。good と bad (通報) の件数。
-          ...(tally ? { good_count: tally.good_count, bad_count: tally.bad_count } : {}),
+          // 運営にだけ。good の件数 (bad の件数は返さない)。
+          ...(tally ? { good_count: tally.good_count } : {}),
           created_at: poll.created_at,
           ends_at: poll.ends_at,
           status: poll.status,
@@ -904,18 +905,18 @@ async function personalizePollRows(db: D1Database, shared: any[], uid: string): 
   const myVotes = new Map<string, number>();
   const reported = new Set<string>();
   if (uid !== "" && shared.length > 0) {
-    const ids = shared.map((r) => r.id);
-    // 番号つきで同じ値を 2 か所で使う (無番号の ? は続きの番号になる)。
-    const marks = ids.map((_, i) => `?${i + 2}`).join(",");
+    // お題の id は JSON の配列 1 つで渡す。D1 は 1 つの文に値を 100 個までしか結べず、
+    // 月の一覧 (最大 100 件) で id を 1 つずつ結ぶと自分の uid と合わせて 101 個になり 500 になる。
+    const ids = JSON.stringify(shared.map((r) => r.id));
     // 自分の票数と、自分が通報したお題 (アプリは一覧から外して出す。ページの数は変えない)。
     const { results: mine } = await db.prepare(
       `SELECT poll_id, COUNT(*) AS c, 0 AS reported FROM poll_votes
-        WHERE user_id = ?1 AND poll_id IN (${marks})
+        WHERE user_id = ?1 AND poll_id IN (SELECT value FROM json_each(?2))
         GROUP BY poll_id
        UNION ALL
        SELECT poll_id, 0 AS c, 1 AS reported FROM poll_reports
-        WHERE reporter_id = ?1 AND poll_id IN (${marks})`
-    ).bind(uid, ...ids).all<any>();
+        WHERE reporter_id = ?1 AND poll_id IN (SELECT value FROM json_each(?2))`
+    ).bind(uid, ids).all<any>();
     for (const m of mine) {
       if (m.reported === 1) reported.add(m.poll_id);
       else myVotes.set(m.poll_id, m.c);

@@ -1,10 +1,8 @@
-//! お題 (みんなの投票) の Good / Bad (docs/POLL-REPORTS.md)。Bad は通報と同じもの (3 人で自動で隠す)。
+//! お題 (みんなの投票) の Good / Bad (docs/POLL-REPORTS.md)。Bad は通報と同じもの。
+//! 自動で隠す判定 (Bad − Good ≥ 3 ＋ ⌊投票した人数 ÷ 20⌋) は API 側 (imas-live-api routes/poll_reports.ts) が持つ。
 //!
 //! 言葉・詳細の画面で何を出すか (Good / Bad のボタン・隠したお題の帯・運営の「戻す」・運営の件数) を 1 か所で決める。
 //! サーバー (imas-live-api routes/poll_reports.ts) は値の検証と数え上げ、OS はここで決めたものを部品に流すだけ。
-
-/// この人数の bad (通報) で自動で隠す (API の POLL_AUTO_HIDE_REPORTS と同じ)。
-pub const POLL_AUTO_HIDE_REPORTS: u32 = 3;
 
 /// 画面に出す決まった言葉。iOS と Android で同じ言葉にするため 1 か所に置く。
 #[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
@@ -73,8 +71,10 @@ pub struct PollModerationInput {
     pub my_rating: Option<String>,
     /// 見ている人が bad (通報) したか (サーバーの reported_by_me)。
     pub reported_by_me: bool,
-    /// 運営にだけ返る件数。
+    /// 運営にだけ返る Good の件数。
     pub good_count: Option<u32>,
+    /// 使わない (Bad の件数は運営にも出さない。fuga「Bad数は見れない方がよさそう」2026-12-11)。
+    /// FFI の形を変えないために残してある。古いサーバーが返しても画面には出さない。
     pub bad_count: Option<u32>,
 }
 
@@ -102,7 +102,7 @@ pub struct PollModerationView {
     pub shows_rating: bool,
     /// 今の自分の good / bad。
     pub rating: Option<PollRating>,
-    /// 運営にだけ出す件数の一行 (「Good 4・Bad 1」)。数は表に出さない。
+    /// 運営にだけ出す件数の一行 (「Good 4」)。数は表に出さない。Bad の件数は運営にも出さない (Discord の通知で分かる)。
     pub admin_tally: Option<String>,
     /// 詳細の頭に出す帯。
     pub notice: Option<PollModerationNotice>,
@@ -134,16 +134,15 @@ pub fn poll_moderation_view(input: &PollModerationInput) -> PollModerationView {
         Some(PollModerationNotice {
             kind: PollModerationNoticeKind::Bad,
             title: "Bad を付けました".into(),
-            message: format!(
-                "このお題はあなたの一覧に出なくなります。{POLL_AUTO_HIDE_REPORTS}人から Bad が付くと自動で隠し、運営が確認します。もう一度押すと取り消せます。"
-            ),
+            message: "このお題はあなたの一覧に出なくなります。Bad が多く集まると自動で隠し、運営が確認します。もう一度押すと取り消せます。"
+                .into(),
             action_title: None,
         })
     } else {
         None
     };
-    let admin_tally = match (input.is_admin, input.good_count, input.bad_count) {
-        (true, Some(g), Some(b)) => Some(format!("Good {g}・Bad {b}")),
+    let admin_tally = match (input.is_admin, input.good_count) {
+        (true, Some(g)) => Some(format!("Good {g}")),
         _ => None,
     };
     PollModerationView {
@@ -229,7 +228,7 @@ mod tests {
         let mut i = input("active", false, true, None);
         i.good_count = Some(4);
         i.bad_count = Some(1);
-        assert_eq!(poll_moderation_view(&i).admin_tally.as_deref(), Some("Good 4・Bad 1"));
+        assert_eq!(poll_moderation_view(&i).admin_tally.as_deref(), Some("Good 4"));
         i.is_admin = false;
         assert!(poll_moderation_view(&i).admin_tally.is_none());
     }

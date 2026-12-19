@@ -458,3 +458,86 @@ export async function postPlaylistDigest(env: DigestEnv): Promise<void> {
     .bind(rows[rows.length - 1].rid, name)
     .run();
 }
+
+const NOTE_EMBED_COLOR = 0xf08a24;
+/** 公開してからこの分だけ待ってから知らせる (すぐ消した・誤字に気づいて直した、を拾わないため)。 */
+const NOTE_SETTLE_MINUTES = 10;
+const NOTE_KIND_LABEL: Record<string, string> = {
+  report: "参戦レポ",
+  oshi: "推し語り",
+  songs: "曲の話",
+  ranking: "ランキング",
+  free: "自由に",
+};
+
+/**
+ * ブログ (notes) の公開を、専用の部屋 (DISCORD_NOTES_CHANNEL_ID) に 1 本ずつ埋め込みで出す。
+ *
+ * - 公開は INSERT (新しい rowid)、書き直しは同じ行の UPDATE なので、rowid の位置で読めば
+ *   書き直しでもう一度流れることはない。
+ * - 公開から NOTE_SETTLE_MINUTES たったもので、その時点で published のものだけ。待つ間に本人が消した
+ *   (removed)・通報で伏せた (hidden)・書き手が BAN されたものは出さない。
+ * - 共有画像 (/notes/<id>/og.png) を大きな画像で付ける。?v= は Web と同じく更新日時。
+ * - 部屋がまだ無い (未設定) 間は読み進めない (設定したときに、それまでの公開分が 10 本ずつ出る)。
+ * タイトル・書き出し・書き手の名前は利用者が書いた文字列なので md() で記号を無効にし、メンションは止める。
+ */
+export async function postNoteDigest(env: DigestEnv): Promise<void> {
+  if (!env.DISCORD_BOT_TOKEN) return;
+  const name = "notes";
+  const cursor = await env.DB.prepare("SELECT last_rowid FROM discord_digest_cursors WHERE source = ?")
+    .bind(name)
+    .first<{ last_rowid: number }>();
+  if (!cursor) {
+    // 初回は今の末尾から (過去の全件を流さない)。
+    await env.DB.prepare(
+      `INSERT OR IGNORE INTO discord_digest_cursors (source, last_rowid)
+       SELECT ?, COALESCE(MAX(rowid), 0) FROM notes`
+    ).bind(name).run();
+    return;
+  }
+  if (!env.DISCORD_NOTES_CHANNEL_ID) return;
+  // 公開は rowid の順に起きるので、待ち時間の条件で切れた行より後ろも全部まだ若い (飛ばして位置を進めることはない)。
+  const { results } = await env.DB.prepare(
+    `SELECT n.rowid AS rid, n.id, n.kind, n.title, n.preview, n.updated_at, u.display_name AS author_name, u.handle AS author_handle
+       FROM notes n LEFT JOIN users u ON u.id = n.author_id
+      WHERE n.rowid > ? AND n.status = 'published' AND COALESCE(u.is_banned, 0) = 0
+        AND n.published_at <= datetime('now', '-${NOTE_SETTLE_MINUTES} minutes')
+      ORDER BY n.rowid LIMIT ${EMBED_LIMIT}`
+  ).bind(Number(cursor.last_rowid)).all<{
+    rid: number;
+    id: string;
+    kind: string;
+    title: string;
+    preview: string | null;
+    updated_at: string;
+    author_name: string | null;
+    author_handle: string | null;
+  }>();
+  const rows = results ?? [];
+  if (rows.length === 0) return;
+  const ok = await postChannelMessage(env as Env, env.DISCORD_NOTES_CHANNEL_ID, {
+    content: `✍️ **新しいブログ** ${rows.length} 本`,
+    allowed_mentions: { parse: [] },
+    embeds: rows.map((r) => {
+      const page = `${WEB_BASE}/notes/${encodeURIComponent(r.id)}/`;
+      const v = r.updated_at.replace(/\D/g, "");
+      const author = [r.author_name ?? "匿名", r.author_handle ? `@${r.author_handle}` : null].filter(Boolean).join(" ");
+      return {
+        title: r.title.slice(0, 256),
+        url: page,
+        ...(r.preview ? { description: md(short(r.preview, 200)) } : {}),
+        author: {
+          name: author.slice(0, 256),
+          ...(r.author_handle ? { url: `${WEB_BASE}/notes/@${encodeURIComponent(r.author_handle)}/` } : {}),
+        },
+        image: { url: `${WEB_BASE}/notes/${encodeURIComponent(r.id)}/og.png${v ? `?v=${v}` : ""}` },
+        footer: { text: NOTE_KIND_LABEL[r.kind] ?? "ブログ" },
+        color: NOTE_EMBED_COLOR,
+      };
+    }),
+  });
+  if (!ok) throw new Error("discord note digest post failed");
+  await env.DB.prepare("UPDATE discord_digest_cursors SET last_rowid = ? WHERE source = ?")
+    .bind(rows[rows.length - 1].rid, name)
+    .run();
+}

@@ -9,6 +9,10 @@ final class MyRecordsModel {
 
     /// 参加したライブ (イベント参加 ∪ 公演参加→所属イベント、重複なし)。
     private(set) var attendedEvents: [EventWithDate] = []
+    /// 視聴したライブ (視聴済みの公演→所属イベント)。参加とは別で回収には数えない。
+    private(set) var watchedEvents: [EventWithDate] = []
+    /// 円盤を持っているライブ。
+    private(set) var discOwnedEvents: [EventWithDate] = []
     private(set) var predictionCount = 0
     /// 自分の編集の件数 (サーバ `editCount`)。未ログインなら 0。
     private(set) var contributionCount = 0
@@ -44,6 +48,8 @@ final class MyRecordsModel {
             let mark = AppContainer.shared.markReading
             pickCount = try await mark.markedEntityIds(entity: .idol, kind: .myPick).count
             attendedEvents = try await AppContainer.shared.eventReading.attendedEventsWithDate()
+            watchedEvents = try await AppContainer.shared.eventReading.watchedEventsWithDate()
+            discOwnedEvents = try await AppContainer.shared.eventReading.discOwnedEventsWithDate()
             collectedSongIds = try await AppContainer.shared.statsReading.collectedOriginalSongIds(
                 collectedSongIds: try await mark.autoCollectedSongIds())
             let songFav = try await mark.markedEntityIds(entity: .song, kind: .favorite).count
@@ -81,7 +87,7 @@ final class MyRecordsModel {
 
 /// 「あなたの記録」の行き先。
 enum MyRecordRoute: Hashable {
-    case attendedEvents, myPredictions, favorites, myVotes, myContributions, collectedSongs, mastery, ledger
+    case attendedEvents, watchedEvents, discOwnedEvents, myPredictions, favorites, myVotes, myContributions, collectedSongs, mastery, ledger
     case playlists, cardCase
 }
 
@@ -112,6 +118,23 @@ struct MyRecordsSection: View {
             feedbackCards
             // 行は面を持たないので、ほかの面と同じ角丸の面に入れる。
             ImasCardList {
+                // 視聴・円盤は参加 (回収) と別の記録なので、数の格子には混ぜず行で並べる。
+                Button {
+                    if NavThrottle.allow() { onOpen(.watchedEvents) }
+                } label: {
+                    ImasNavRow(title: "視聴したライブ", subtitle: "アーカイブ・円盤・レンタルで見たライブ",
+                               systemImage: UserMarkKind.watched.activeIcon, value: number(model.watchedEvents.count))
+                }
+                .buttonStyle(.imasRow)
+                ImasRowDivider()
+                Button {
+                    if NavThrottle.allow() { onOpen(.discOwnedEvents) }
+                } label: {
+                    ImasNavRow(title: "円盤を持っているライブ", subtitle: "Blu-ray・DVD を持っているライブ",
+                               systemImage: "opticaldisc.fill", value: number(model.discOwnedEvents.count))
+                }
+                .buttonStyle(.imasRow)
+                ImasRowDivider()
                 Button {
                     if NavThrottle.allow() { onOpen(.playlists) }
                 } label: {
@@ -195,6 +218,16 @@ struct MyRecordDestination: View {
     var body: some View {
         switch route {
         case .attendedEvents: AttendedEventsListView(events: model.attendedEvents)
+        case .watchedEvents:
+            MarkedEventsListView(title: "視聴したライブ", events: model.watchedEvents,
+                                 emptyIcon: UserMarkKind.watched.icon, emptyTitle: "視聴したライブはまだありません",
+                                 emptyMessage: "公演の画面の「視聴」で記録できます。アーカイブ・円盤・レンタル、見た手段は問いません。",
+                                 screenName: "watched_events")
+        case .discOwnedEvents:
+            MarkedEventsListView(title: "円盤を持っているライブ", events: model.discOwnedEvents,
+                                 emptyIcon: "opticaldisc", emptyTitle: "円盤の記録はまだありません",
+                                 emptyMessage: "ライブの画面の「円盤」で記録できます。",
+                                 screenName: "disc_owned_events")
         case .myPredictions: MyPredictionsView()
         case .favorites: FavoritesListView().environment(database)
         case .myVotes: MyVotesView().environment(database)

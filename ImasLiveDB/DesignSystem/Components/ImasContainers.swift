@@ -174,7 +174,10 @@ struct ImasPage<Content: View>: View {
 
     var body: some View {
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: DS.Space.section) {
+            // 遅延しない VStack。中身は区画が十数枚で、LazyVStack にすると高さの見積りと実測が
+            // 噛み合わず、狭い画面 (iPhone SE のマイ投稿) で下まで送ると並べ直しが止まらず固まった。
+            // 長い一覧は区画の中で組むので、ここを遅延させても得は無い。
+            VStack(alignment: .leading, spacing: DS.Space.section) {
                 content
             }
             .imasLayoutAuditRoot()

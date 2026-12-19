@@ -54,7 +54,7 @@ iOS / Android ネイティブアプリ + Cloudflare Worker バックエンドの
 | データ整備 | `tools/` | Python / Bash (git 追跡 19 ファイル) | — |
 | 貢献データ | `data/` | 出典付き JSON (`events` / `fixes` / `idols` / `setlists` / `songs` / `units` / `venues`) | — |
 
-ライセンスは **PolyForm Noncommercial 1.0.0** (商用不可・source-available)。
+ライセンスはコードが **MIT**、データが **CC BY 4.0** (内訳と対象外のものは `NOTICE.md`)。
 非公式ゆえの絶対制約が `CONTRIBUTING.md` §2 にある (キャラ画像・歌詞・公式ロゴを一切持たない)。
 
 ### 主要なユーザー体験

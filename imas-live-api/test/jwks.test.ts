@@ -2,7 +2,7 @@
 //   - 正常な応答だけをキャッシュし、失敗した取得は手元の前の鍵のまま少し待って取り直す。
 //   - 知らない kid なら 1 回だけ取り直す。その取り直しは retryMs に 1 回まで。
 
-import { fetchMock } from "cloudflare:test";
+import { fetchMock } from "./support/fetch_mock";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { JwksCache } from "../src/jwt";
 

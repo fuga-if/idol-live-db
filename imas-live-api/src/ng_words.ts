@@ -41,11 +41,41 @@ const BLOCK_WORDS: readonly string[] = [
  */
 const REVIEW_WORDS: readonly string[] = [
   "よりうえ", "より上", "よりした", "より下", "よりまし", "格下", "下位互換", "上位互換",
-  "おわこん", "終わってる", "おわってる",
+  "おわこん",
+  // 「終わってる」だけだと「公演は終わってるのに」に当たるので、言い切る形に絞る (2026-12-11)。
+  "終わってるわ", "おわってるわ", "終わってるじゃん", "おわってるじゃん", "終わってるだろ", "おわってるだろ",
+  "終わってんな", "おわってんな", "完全に終わってる", "かんぜんにおわってる",
   "組織票", "そしきひょう", "不正", "工作", "複垢", "ふくあか", "自演", "票操作",
   "あんち", "害悪", "荒らし", "炎上", "信者", "おまえら", "お前ら",
   "ほかのぶらんど", "他ぶらんど", "他p", "よそのp", "ほかのp",
-  "ださい", "だっさ", "つまらない", "つまらん", "論外", "くそきょく", "糞曲", "いらないきょく", "いらない曲",
+  // 「ださい」は「ください」に当たるので入れない (fuga「ださいを注意語にしないでほしい」2026-12-11)。「だっさ」は残す。
+  "だっさ", "つまらない", "つまらん", "論外", "くそきょく", "糞曲", "いらないきょく", "いらない曲",
+];
+
+/**
+ * 語を含むが悪口ではない言い方。照合の前に文から抜く (揃えたあとの形で書く)。
+ * 語を消すと悪口の形まで通るので、ふつうの言葉のほうをここに足す (fuga「絞る」でOK 2026-12-11)。
+ * 悪口の形が抜けないよう、語のあとに続く字まで含めて書く (「がいじら」だと「ガイジら」が通る)。
+ */
+const SAFE_PHRASES: readonly string[] = [
+  // がいじ
+  "がいじらし", "がいじり", "がいじる", "がいじわる", "がいじくる", "がいじめ", "いがいじ", "がいじゃ",
+  // にわか
+  "にわか雨", "にわかあめ", "にわかに信", "にわかにしん", "にわかには信", "にわかにはしん",
+  // めくら
+  "めくらな", "めくらず", "めくられ", "めくらせ", "めくらい",
+  // 終わってる
+  "終わってるわけ", "おわってるわけ",
+  // ほかのP・よそのP (Pさん同士のふつうの話)
+  "ほかのpさん", "よそのpさん", "他pさん",
+  // 不正
+  "不正解", "不正確",
+  // 工作
+  "図画工作", "ずがこうさく", "夏休みの工作", "工作きっと",
+  // あんち
+  "あんちょ", "あんちえいじ", "あんちゃん",
+  // よりした
+  "よりしたい", "よりしたく", "よりしたし", "よりしたが",
 ];
 
 /** 伏せ字に使われる文字 (揃えたあとの形)。 */
@@ -80,6 +110,16 @@ function compile(words: readonly string[]): { word: string; re: RegExp }[] {
 
 const BLOCK = compile(BLOCK_WORDS);
 const REVIEW = compile(REVIEW_WORDS);
+const SAFE = [...new Set(SAFE_PHRASES.map((w) => normalizeForMatch(w)).filter((w) => w.length > 0))].sort(
+  (a, b) => b.length - a.length
+);
+
+/** ふつうの言い方を抜く。抜いた所は語にならない字 (「_」) にして、前後がつながって語にならないようにする。 */
+function stripSafe(s: string): string {
+  let out = s;
+  for (const w of SAFE) out = out.split(w).join("_");
+  return out;
+}
 
 /** 一致した部分が伏せ字だけでないか (「〇〇」だけで語に当てない)。 */
 function firstRealMatch(rules: { word: string; re: RegExp }[], s: string): string | null {
@@ -102,7 +142,7 @@ export function checkWords(text: string): WordVerdict {
   if (MAIL_RE.test(wide)) return { level: "block", word: "メールアドレス", kind: "contact" };
   if (URL_RE.test(wide)) return { level: "block", word: "URL", kind: "link" };
   if (PHONE_RE.test(wide)) return { level: "block", word: "電話番号", kind: "contact" };
-  const s = normalizeForMatch(text);
+  const s = stripSafe(normalizeForMatch(text));
   const blocked = firstRealMatch(BLOCK, s);
   if (blocked) return { level: "block", word: displayWord(text, blocked), kind: "word" };
   const review = firstRealMatch(REVIEW, s);

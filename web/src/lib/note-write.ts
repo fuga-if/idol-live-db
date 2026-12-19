@@ -13,12 +13,14 @@
  * 参戦レポは同じライブの公演をいくつでも付けられる (DAY1・DAY2 をまとめて 1 本)。ライブを探して公演に印を付ける。
  */
 import { loadFold, type Fold } from "./search/fold";
+import { getMark, isMarkOn, syncMarks } from "./marks/store";
 
 type Wasm = typeof import("./query/imas_query_wasm");
 type Kind = { wire: string; label: string; hint: string };
 type Payload = { kind: string; title: string; markdown: string; showIds: string[]; noteId: string | null };
 /** `/notes-shows.json` (ライブの key → ライブと公演)。 */
-type EventShows = { id: string; name: string; shows: { id: string; name: string; short: string; date: string }[] };
+/** `sung` はその公演のセトリの歌った行の数 (選べるかの判定に使う)。 */
+type EventShows = { id: string; name: string; shows: { id: string; name: string; short: string; date: string; sung: number }[] };
 type Row = { n: string; s: string | null; k: string; f: string };
 type Shard = { kind: string; label: string; sep: string; rows: Row[] };
 type Pick = { kind: "song" | "idol" | "event"; id: string; name: string; sub: string | null };
@@ -50,12 +52,18 @@ class Writer {
   private showIds: string[] = [];
   private noteId: string | null = null;
   private draftId: string | null = null;
+  /** この画面が最後に読んだ・保存した下書きの updatedAt。保存のときに送り、別の端末が先に書き換えていたら 409 で知る。 */
+  private draftUpdatedAt: string | null = null;
   private lastSaved = "";
   private saveTimer: number | undefined;
   private saving: Promise<void> | null = null;
   private saveState: "idle" | "saving" | "saved" | "failed" = "idle";
   private publishing = false;
-  private state = { block: "p", inLink: false, bold: false, focused: "" };
+  /** 公開前のプレビュー中 (書く面を読むだけにして見せている)。✓ をもう一度押すと公開する。 */
+  private previewing = false;
+  /** 上げている途中の画像の数 (書く面に仮の枠がある)。上がるまで公開させない。 */
+  private uploading = 0;
+  private state = { block: "p", align: "", inLink: false, bold: false, focused: "", canUndo: false, canRedo: false };
 
   async start(): Promise<void> {
     const ready = new Promise<void>((resolve) => {
@@ -93,10 +101,11 @@ class Writer {
     const note = q.get("note");
     let markdown = "";
     if (draft && /^[a-z0-9]{1,20}$/.test(draft)) {
-      const r = await api<{ draft: { id: string; noteId: string | null; kind: string; title: string; markdown: string; showId: string | null; showIds?: string[] } }>("GET", `/me/note-drafts/${draft}`);
+      const r = await api<{ draft: { id: string; noteId: string | null; kind: string; title: string; markdown: string; showId: string | null; showIds?: string[]; updatedAt?: string } }>("GET", `/me/note-drafts/${draft}`);
       if (r.ok) {
         const d = r.body.draft;
         this.draftId = d.id;
+        this.draftUpdatedAt = d.updatedAt ?? null;
         this.noteId = d.noteId;
         this.kind = d.kind;
         this.title = d.title;
@@ -128,7 +137,12 @@ class Writer {
     this.kindSelect.value = this.kind;
 
     const names = markdown ? await embedNames(JSON.parse(this.wasm.note_embeds_json(markdown)) as { kind: string; id: string }[]) : [];
-    this.json = this.wasm.note_editor_json(markdown, JSON.stringify(names));
+    // 1 曲ずつのセトリの差し込みは曲のカードで見せる (その公演のセトリを引いておく)。
+    const songShows = markdown ? (JSON.parse(this.wasm.note_setlist_song_shows_json(markdown)) as string[]) : [];
+    const songs = (await Promise.all(songShows.map((id) => loadSetlistSongs(id)))).flatMap((r) => (r && r !== "login" ? r.songs : []));
+    // 曲の差し込みも曲のカード (ジャケ・歌った人・試聴) で見せる。
+    const cards = markdown ? await loadSongCards(JSON.parse(this.wasm.note_embedded_song_ids_json(markdown)) as string[]) : [];
+    this.json = this.wasm.note_editor_json(markdown, JSON.stringify(names), JSON.stringify(songs), JSON.stringify(cards));
     const ed = this.editor();
     ed.load(this.json);
     ed.setTitle(this.title);
@@ -155,14 +169,21 @@ class Writer {
       case "state":
         this.state = {
           block: String(msg.block ?? "p"),
+          align: String(msg.align ?? ""),
           inLink: !!msg.inLink,
           bold: !!msg.bold,
           focused: String(msg.focused ?? ""),
+          canUndo: !!msg.canUndo,
+          canRedo: !!msg.canRedo,
         };
         this.refreshTools();
         break;
       case "link":
         this.openSearch("link", String(msg.text ?? ""));
+        break;
+      case "image":
+        // 貼り付け・落とし込み (書く面が枠を置いてある)。
+        if (msg.file instanceof Blob) void this.uploadInto(String(msg.id), msg.file);
         break;
       case "meta":
         // 参戦レポは公演を選ぶ (種類は上の帯で替えられる)。
@@ -225,8 +246,11 @@ class Writer {
       this.changed();
       if (this.kind === "report" && !this.showIds.length) void this.openShows();
     });
-    $<HTMLButtonElement>("[data-nw-close]").addEventListener("click", () => void this.close());
-    this.publishBtn.addEventListener("click", () => void this.publish());
+    $<HTMLButtonElement>("[data-nw-close]").addEventListener("click", () => {
+      if (this.previewing) this.endPreview();
+      else void this.close();
+    });
+    this.publishBtn.addEventListener("click", () => this.next());
     window.addEventListener("beforeunload", (e) => {
       if (this.publishing) return;
       if (this.key(this.payload()) !== this.lastSaved && !this.isEmpty()) {
@@ -237,8 +261,9 @@ class Writer {
     document.addEventListener("keydown", (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
         e.preventDefault();
-        void this.publish();
+        this.next();
       }
+      if (e.key === "Escape" && this.previewing && !this.dialog.open) this.endPreview();
     });
   }
 
@@ -272,9 +297,12 @@ class Writer {
       : this.saveState === "saved" ? "下書きに保存しました"
       : this.saveState === "failed" ? "下書きに保存できませんでした"
       : this.draftId ? "下書き" : this.noteId ? "書き直し" : "";
-    this.status.textContent = [state, count > 0 ? `${count.toLocaleString("ja-JP")} 字` : ""].filter(Boolean).join(" · ");
-    this.status.dataset.state = this.saveState;
-    this.publishBtn.disabled = this.publishing || !this.title.trim() || !this.markdown();
+    const uploading = this.uploading > 0 ? `${this.imageTexts().uploading}…` : "";
+    this.status.textContent = this.previewing
+      ? "プレビュー · まだ公開していません"
+      : [uploading || state, count > 0 ? `${count.toLocaleString("ja-JP")} 字` : ""].filter(Boolean).join(" · ");
+    this.status.dataset.state = this.previewing ? "preview" : this.saveState;
+    this.publishBtn.disabled = this.publishing || this.uploading > 0 || !this.title.trim() || !this.markdown();
   }
 
   // ---------------------------------------------------------------- 下書き
@@ -296,10 +324,21 @@ class Writer {
       this.saveState = "saving";
       this.refresh();
       const body = { kind: p.kind, title: p.title, markdown: p.markdown, showIds: p.showIds, showId: p.showIds[0], noteId: p.noteId ?? undefined };
-      const r = await api<{ id: string }>(this.draftId ? "PUT" : "POST", this.draftId ? `/me/note-drafts/${this.draftId}` : "/me/note-drafts", body);
+      const put = (id: string) => api<{ id: string; updatedAt?: string }>("PUT", `/me/note-drafts/${id}`, { ...body, baseUpdatedAt: this.draftUpdatedAt ?? undefined });
+      const post = () => api<{ id: string; updatedAt?: string }>("POST", "/me/note-drafts", body);
+      let r = this.draftId ? await put(this.draftId) : await post();
+      // 同じ下書きを別の端末 (アプリ・別のタブ) が先に書き換えていた。向こうを消さないよう、こちらは新しい下書きに残す。
+      let forked: string | null = null;
+      if (r.status === 409 && /"conflict"\s*:\s*true/.test(r.text)) {
+        forked = r.text;
+        this.draftId = null;
+        r = await post();
+      }
       if (r.ok) {
         this.lastSaved = key;
         this.saveState = "saved";
+        this.draftUpdatedAt = r.body.updatedAt ?? null;
+        if (forked) toast(this.wasm.note_rejection_message(409, forked), "info", 8000);
         if (!this.draftId) {
           this.draftId = r.body.id;
           const u = new URL(location.href);
@@ -320,17 +359,59 @@ class Writer {
     }
   }
 
-  /** 閉じる。書きかけは下書きに残してから (捨てるかどうかは聞かない。下書きは一覧から消せる)。 */
+  /** 閉じる。書きかけは下書きに残してから (捨てるかどうかは聞かない。下書きは自分のブログ (/notes/me/) から消せる)。 */
   private async close(): Promise<void> {
     await this.saveNow();
     if (this.saveState === "failed" && !confirm("下書きに保存できませんでした。閉じると書いたものが消えます。閉じますか？")) return;
     this.lastSaved = this.key(this.payload());
     const back = document.referrer && new URL(document.referrer).origin === location.origin && !document.referrer.includes("/notes/write/");
     if (back && history.length > 1) history.back();
-    else location.href = this.noteId ? `/notes/${this.noteId}/` : "/notes/";
+    // 下書きに残ったら、続きを探す場所 (自分のブログ) へ。
+    else location.href = this.noteId ? `/notes/${this.noteId}/` : this.draftId ? "/notes/me/" : "/notes/";
   }
 
-  // ---------------------------------------------------------------- 公開
+  // ---------------------------------------------------------------- プレビューと公開
+
+  /** ✓ (と ⌘Enter)。書いている間はプレビューへ、プレビュー中なら公開する。 */
+  private next(): void {
+    if (this.uploading > 0) return; // 上がるまで待つ (帯に「画像を上げています」)
+    if (this.previewing) void this.publish();
+    else this.startPreview();
+  }
+
+  /** 公開の前に、読む人に見える形で見せる (書く面を読むだけにする)。書けない問題があればここで止める。 */
+  private startPreview(): void {
+    this.json = this.editor().serialize();
+    const p = this.payload();
+    const problem = this.wasm.note_publish_problem(p.title, p.markdown);
+    if (problem) {
+      toast(problem, "error");
+      return;
+    }
+    this.previewing = true;
+    this.editor().setReadOnly(true);
+    this.paintPreview();
+  }
+
+  private endPreview(): void {
+    this.previewing = false;
+    this.editor().setReadOnly(false);
+    this.paintPreview();
+  }
+
+  /** 頭のボタンの読み上げと見た目 (× ↔ ‹、✓ の意味)、道具の列を隠す。 */
+  private paintPreview(): void {
+    document.body.toggleAttribute("data-nw-preview", this.previewing);
+    const close = $<HTMLButtonElement>("[data-nw-close]");
+    close.setAttribute("aria-label", this.previewing ? "書き直す" : "閉じる");
+    close.title = this.previewing ? "書き直す" : "閉じる";
+    close.innerHTML = this.previewing
+      ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>'
+      : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>';
+    this.publishBtn.setAttribute("aria-label", this.previewing ? "公開する" : "プレビュー");
+    this.publishBtn.title = this.previewing ? "公開する (⌘Enter)" : "プレビュー (⌘Enter)";
+    this.refresh();
+  }
 
   private async publish(): Promise<void> {
     if (this.publishing) return;
@@ -385,7 +466,11 @@ class Writer {
       const b = (e.target as Element).closest<HTMLButtonElement>("button");
       if (!b) return;
       const ed = this.editor();
-      if (b.dataset.nwBlock) ed.setBlock(b.dataset.nwBlock);
+      if ("nwUndo" in b.dataset) ed.undo();
+      else if ("nwRedo" in b.dataset) ed.redo();
+      else if (b.dataset.nwBlock) ed.setBlock(b.dataset.nwBlock);
+      // 寄せはもう一度押すと左寄せに戻す。
+      else if (b.dataset.nwAlign) ed.setAlign(this.state.align === b.dataset.nwAlign ? "" : b.dataset.nwAlign);
       else if ("nwBold" in b.dataset) ed.toggleBold();
       else if ("nwRule" in b.dataset) ed.insertRule();
       else if ("nwLink" in b.dataset) {
@@ -396,9 +481,12 @@ class Writer {
     });
     $<HTMLInputElement>("[data-nw-file]").addEventListener("change", (e) => {
       const input = e.target as HTMLInputElement;
-      const file = input.files?.[0];
+      const files = Array.from(input.files ?? []);
       input.value = "";
-      if (file) void this.upload(file);
+      for (const file of files) {
+        const id = this.editor().placeImage(file);
+        if (id) void this.uploadInto(id, file);
+      }
     });
     // ⌘B は編集面の中で押されるので、ここでは何もしない (contenteditable の既定)。
     this.refreshTools();
@@ -408,7 +496,13 @@ class Writer {
     for (const b of document.querySelectorAll<HTMLButtonElement>("[data-nw-block]")) {
       b.setAttribute("aria-pressed", String(this.state.focused === "body" && this.state.block === b.dataset.nwBlock));
     }
+    for (const b of document.querySelectorAll<HTMLButtonElement>("[data-nw-align]")) {
+      b.setAttribute("aria-pressed", String(this.state.focused === "body" && this.state.align === b.dataset.nwAlign));
+      b.disabled = this.state.focused === "body" && !["p", "h1", "h"].includes(this.state.block);
+    }
     $<HTMLButtonElement>("[data-nw-bold]").setAttribute("aria-pressed", String(this.state.bold));
+    $<HTMLButtonElement>("[data-nw-undo]").disabled = !this.state.canUndo;
+    $<HTMLButtonElement>("[data-nw-redo]").disabled = !this.state.canRedo;
     const link = $<HTMLButtonElement>("[data-nw-link]");
     link.setAttribute("aria-pressed", String(this.state.inLink));
     link.setAttribute("aria-label", this.state.inLink ? "リンクを外す" : "リンク");
@@ -421,25 +515,39 @@ class Writer {
 
   // ---------------------------------------------------------------- 画像
 
-  private async upload(file: File): Promise<void> {
-    const texts = JSON.parse(this.wasm.note_image_texts_json()) as { uploading: string; failedTitle: string };
-    let blob: Blob;
+  private imageTexts(): { uploading: string; failedTitle: string } {
+    return JSON.parse(this.wasm.note_image_texts_json()) as { uploading: string; failedTitle: string };
+  }
+
+  /**
+   * 書く面に置いた仮の枠 `id` の画像を縮めて上げ、上がったら枠の所に差し込む。
+   * 断られたら枠を外して理由を出す (ログインが切れていても書きかけを捨てないよう、ページは移らない)。
+   */
+  private async uploadInto(id: string, file: Blob): Promise<void> {
+    this.uploading++;
+    this.refresh();
     try {
-      blob = await shrink(file, this.wasm);
-    } catch {
-      toast(`${texts.failedTitle}。この画像は読めません。`, "error");
-      return;
+      const texts = this.imageTexts();
+      let blob: Blob;
+      try {
+        blob = await shrink(file, this.wasm);
+      } catch {
+        this.editor().cancelImage(id);
+        toast(`${texts.failedTitle}。この画像は読めません。`, "error");
+        return;
+      }
+      const r = await sendImage(blob);
+      if (r.status === 201 || r.status === 200) {
+        const url = (JSON.parse(r.text) as { url: string }).url;
+        this.editor().fillImage(id, this.wasm.note_embed_block_json("web", url, url));
+        return;
+      }
+      this.editor().cancelImage(id);
+      toast(this.wasm.note_image_rejection_message(r.status, r.text), "error");
+    } finally {
+      this.uploading--;
+      this.refresh();
     }
-    const t = toast(texts.uploading, "info", 0);
-    const r = await sendImage(blob);
-    t.hidden = true;
-    if (r.status === 201 || r.status === 200) {
-      const url = (JSON.parse(r.text) as { url: string }).url;
-      this.insertEmbed(this.wasm.note_embed_block_json("web", url, url));
-      return;
-    }
-    if (r.status === 401) return goLogin();
-    toast(this.wasm.note_image_rejection_message(r.status, r.text), "error");
   }
 
   // ---------------------------------------------------------------- 小窓
@@ -473,6 +581,7 @@ class Writer {
       ["曲", ICONS.song, () => this.openSearch("song")],
       ["アイドル", ICONS.idol, () => this.openSearch("idol")],
       ["ライブ", ICONS.event, () => this.openSearch("event")],
+      ["セトリの曲", ICONS.setlist, () => void this.openSetlistShows()],
       ...(document.body.dataset.lyrics === "on" ? [["歌詞の引用", ICONS.quote, () => this.openSearch("lyrics")] as [string, string, () => void]] : []),
       ["画像", ICONS.image, () => { this.closeDialog(); $<HTMLInputElement>("[data-nw-file]").click(); }],
       ["ページ・画像の URL", ICONS.link, () => this.openUrl()],
@@ -572,7 +681,14 @@ class Writer {
     if (purpose === "lyrics") return void this.openLyrics(h);
     this.closeDialog();
     if (purpose === "link") this.editor().insertLink(h.kind, h.id, text || h.name);
+    else if (h.kind === "song") void this.insertSong(h);
     else this.insertEmbed(this.wasm.note_embed_block_json(h.kind, h.id, h.name));
+  }
+
+  /** 曲を曲のカードで差し込む。中身が引けなければ札で。 */
+  private async insertSong(h: Pick): Promise<void> {
+    const card = (await loadSongCards([h.id]))[0];
+    this.insertEmbed(card ? this.wasm.note_song_block_json(JSON.stringify(card)) : this.wasm.note_embed_block_json(h.kind, h.id, h.name));
   }
 
   /** 歌詞の行を選ぶ (続いた行を 8 行まで)。本文には曲と行の番号だけが入る。 */
@@ -653,7 +769,8 @@ class Writer {
    * 公演が 1 つだけのライブは押したらすぐ決まる。もう選んでいれば、そのライブの公演から始める。
    */
   private async openShows(): Promise<void> {
-    const all = await loadEventShows().catch(() => null);
+    // 参加した公演を先頭に出すため、アプリで付けた参加も読んでおく (新しければ通信しない)。
+    const [all] = await Promise.all([this.loadReportableShows(), syncMarks().catch(() => "failed")]);
     if (!all) {
       toast("公演の一覧を読み込めませんでした。もう一度試してください。", "error");
       return;
@@ -661,6 +778,38 @@ class Writer {
     const current = Object.values(all).find((ev) => ev.shows.some((s) => this.showIds.includes(s.id)));
     if (current) this.openEventShows(current, all);
     else this.openShowSearch(all);
+  }
+
+  /**
+   * 選べる公演だけの表 (開催済みで、歌った行のあるセトリがある公演。規則は imas-core の
+   * `note_show_reportable`)。開催前やセトリ未登録の公演はレポに付けても読む側に何も出ない。
+   * 公演が 1 つも残らないライブは表から外す (検索にも出さない)。
+   */
+  private async loadReportableShows(): Promise<Record<string, EventShows> | null> {
+    const all = await loadEventShows().catch(() => null);
+    if (!all) return null;
+    const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Tokyo" });
+    const out: Record<string, EventShows> = {};
+    for (const [key, ev] of Object.entries(all)) {
+      const shows = ev.shows.filter((s) => this.wasm.note_show_reportable(s.date, today, s.sung ?? 0));
+      if (shows.length) out[key] = { ...ev, shows };
+    }
+    return out;
+  }
+
+  /**
+   * 参加を付けた公演のあるライブ (選べる公演があるものだけ、新しい順)。参加はアプリと同じ記録 (アカウントで同期)。
+   * 探す欄が空のときに先頭に並べ、押すとそのライブの参加した公演に印を付けた状態で開く。
+   */
+  private attendedEvents(all: Record<string, EventShows>): { ev: EventShows; attended: string[]; date: string }[] {
+    const on = (id: string) => isMarkOn(getMark("show", id, "attended"));
+    return Object.values(all)
+      .map((ev) => {
+        const attended = ev.shows.filter((s) => on(s.id));
+        return { ev, attended: attended.map((s) => s.id), date: attended.map((s) => s.date).sort().at(-1) ?? "" };
+      })
+      .filter((x) => x.attended.length > 0)
+      .sort((a, b) => b.date.localeCompare(a.date));
   }
 
   private openShowSearch(all: Record<string, EventShows>): void {
@@ -686,10 +835,13 @@ class Writer {
       let seq = 0;
       const run = async () => {
         const mine = ++seq;
-        const hits = (await search(input.value, ["event"])).filter((h) => all[h.id]);
+        const hits = input.value.trim() ? (await search(input.value, ["event"])).filter((h) => all[h.id]) : [];
         if (mine !== seq) return;
         list.replaceChildren();
-        if (!input.value.trim()) return;
+        if (!input.value.trim()) {
+          paintAttended();
+          return;
+        }
         if (!hits.length) {
           const p = el("p", "nw-empty");
           p.textContent = "見つかりませんでした";
@@ -717,6 +869,37 @@ class Writer {
           list.append(li);
         }
       };
+      // 探す欄が空のあいだは、参加した公演のあるライブを並べる (アプリの「参加した公演から選ぶ」と同じ入口)。
+      const paintAttended = () => {
+        const mine = this.attendedEvents(all);
+        if (!mine.length) return;
+        const head = el("p", "nw-dlg__lead");
+        head.textContent = "参加した公演";
+        list.append(head);
+        for (const { ev, attended } of mine) {
+          const li = el("li");
+          const b = el("button", "nw-row") as HTMLButtonElement;
+          b.type = "button";
+          b.innerHTML = ICONS.event;
+          const t = el("span", "nw-row__text");
+          const n = el("span", "nw-row__name");
+          n.textContent = ev.name;
+          const sub = el("span", "nw-row__sub");
+          sub.textContent = ev.shows
+            .filter((x) => attended.includes(x.id))
+            .map((x) => (ev.shows.length > 1 ? x.short : x.date))
+            .join("・");
+          t.append(n, sub);
+          b.append(t);
+          b.addEventListener("click", () => {
+            if (ev.shows.length === 1) this.pickShows([ev.shows[0]!.id], all);
+            else this.openEventShows(ev, all, attended);
+          });
+          li.append(b);
+          list.append(li);
+        }
+      };
+      paintAttended();
       let timer: number | undefined;
       input.addEventListener("input", () => {
         clearTimeout(timer);
@@ -733,9 +916,9 @@ class Writer {
   }
 
   /** 1 つのライブの公演に印を付ける (はじめは今付けている公演に印)。 */
-  private openEventShows(ev: EventShows, all: Record<string, EventShows>): void {
+  private openEventShows(ev: EventShows, all: Record<string, EventShows>, initial?: string[]): void {
     const max = this.wasm.note_max_shows();
-    const picked = new Set(ev.shows.filter((s) => this.showIds.includes(s.id)).map((s) => s.id));
+    const picked = new Set(ev.shows.filter((s) => (initial ?? this.showIds).includes(s.id)).map((s) => s.id));
     this.openDialog((d) => {
       d.setAttribute("aria-label", "どの公演のレポ？");
       const lead = el("p", "nw-dlg__lead");
@@ -789,6 +972,196 @@ class Writer {
     this.changed();
   }
 
+  // ---------------------------------------------------------------- セトリの曲を 1 曲ずつ
+
+  /**
+   * セトリの曲を差し込む: 公演を 1 つ選び、曲に印を付けて 1 曲 1 つの差し込みにする
+   * (間に感想を挟める。何も書かなければ読む側でつながった 1 つのセトリに見える)。
+   * 参戦レポで公演を付けていれば、その公演から選ぶ。
+   */
+  private async openSetlistShows(): Promise<void> {
+    const all = await this.loadReportableShows();
+    if (!all) {
+      toast("公演の一覧を読み込めませんでした。もう一度試してください。", "error");
+      return;
+    }
+    const current = Object.values(all).find((ev) => ev.shows.some((s) => this.showIds.includes(s.id)));
+    if (current) this.openSetlistEvent(current, all);
+    else this.openSetlistSearch(all);
+  }
+
+  private openSetlistSearch(all: Record<string, EventShows>): void {
+    const title = "どの公演の曲？";
+    this.openDialog((d) => {
+      d.setAttribute("aria-label", title);
+      const field = el("label", "nw-dlg__field");
+      field.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>';
+      const input = el("input") as HTMLInputElement;
+      input.type = "search";
+      input.placeholder = "ライブの名前で探す";
+      input.setAttribute("aria-label", "ライブを探す");
+      field.append(input);
+      const list = el("ul", "nw-rows nw-dlg__body");
+      list.setAttribute("aria-live", "polite");
+      d.append(this.head(title), field, list);
+      let seq = 0;
+      const run = async () => {
+        const mine = ++seq;
+        const hits = (await search(input.value, ["event"])).filter((h) => all[h.id]);
+        if (mine !== seq) return;
+        list.replaceChildren();
+        if (!input.value.trim()) return;
+        if (!hits.length) {
+          const p = el("p", "nw-empty");
+          p.textContent = "見つかりませんでした";
+          list.append(p);
+          return;
+        }
+        for (const h of hits) {
+          const ev = all[h.id]!;
+          list.append(this.row(ICONS.event, h.name, [h.sub, `${ev.shows.length} 公演`].filter(Boolean).join(" · "), () => {
+            if (ev.shows.length === 1) void this.openSetlistSongs(ev.shows[0]!.id);
+            else this.openSetlistEvent(ev, all);
+          }));
+        }
+      };
+      let timer: number | undefined;
+      input.addEventListener("input", () => {
+        clearTimeout(timer);
+        timer = window.setTimeout(() => void run(), 120);
+      });
+      queueMicrotask(() => input.focus());
+    });
+  }
+
+  /** ライブの公演から 1 つ選ぶ。 */
+  private openSetlistEvent(ev: EventShows, all: Record<string, EventShows>): void {
+    this.openDialog((d) => {
+      d.setAttribute("aria-label", "どの公演の曲？");
+      const list = el("ul", "nw-rows nw-dlg__body");
+      for (const s of ev.shows) list.append(this.row(ICONS.event, s.short, s.date, () => void this.openSetlistSongs(s.id)));
+      const foot = el("div", "nw-dlg__foot");
+      const other = el("button", "nw-btn") as HTMLButtonElement;
+      other.type = "button";
+      other.textContent = "ほかのライブ";
+      other.addEventListener("click", () => this.openSetlistSearch(all));
+      foot.append(other);
+      d.append(this.head(ev.name), list, foot);
+    });
+  }
+
+  /** 公演のセトリから曲に印を付けて入れる。並べ方・入れる JSON はコア (wasm)。 */
+  private async openSetlistSongs(showId: string): Promise<void> {
+    const r = await loadSetlistSongs(showId);
+    if (r === "login") return goLogin();
+    if (!r) {
+      toast("セトリを読み込めませんでした。もう一度試してください。", "error");
+      return;
+    }
+    if (!r.songs.length) {
+      toast("この公演はセトリがまだありません。", "error");
+      return;
+    }
+    const songsJson = JSON.stringify(r.songs);
+    const sections = JSON.parse(this.wasm.note_setlist_pick_sections_json(songsJson)) as { title: string; songs: SetlistSong[] }[];
+    const picked = new Set<number>();
+    this.openDialog((d) => {
+      d.setAttribute("aria-label", "差し込む曲");
+      const lead = el("p", "nw-dlg__lead");
+      lead.textContent = `${r.name}。選んだ曲は 1 曲ずつのカードで入り、間に感想を書けます。`;
+      const body = el("div", "nw-dlg__body");
+      const foot = el("div", "nw-dlg__foot");
+      const back = el("button", "nw-btn") as HTMLButtonElement;
+      back.type = "button";
+      back.textContent = "ほかの公演";
+      back.addEventListener("click", () => void this.openSetlistShows());
+      const note = el("span", "nw-dlg__note");
+      const ok = el("button", "nw-btn nw-btn--ink") as HTMLButtonElement;
+      ok.type = "button";
+      ok.textContent = "入れる";
+      ok.addEventListener("click", () => {
+        const json = this.wasm.note_setlist_song_blocks_json(songsJson, Uint32Array.from(picked), r.name);
+        this.closeDialog();
+        this.editor().insertEmbeds(json);
+      });
+      foot.append(back, note, ok);
+      const paint = () => {
+        for (const b of body.querySelectorAll<HTMLButtonElement>("[data-pos]")) b.setAttribute("aria-pressed", String(picked.has(Number(b.dataset.pos))));
+        for (const b of body.querySelectorAll<HTMLButtonElement>("[data-sec]")) {
+          const sec = sections[Number(b.dataset.sec)]!;
+          b.textContent = sec.songs.every((s) => picked.has(s.position)) ? "外す" : "まとめて選ぶ";
+        }
+        ok.disabled = picked.size === 0;
+        note.textContent = picked.size ? `${picked.size} 曲` : "";
+      };
+      sections.forEach((sec, i) => {
+        if (sec.title) {
+          const head = el("div", "nw-sec");
+          const t = el("span", "nw-sec__title");
+          t.textContent = sec.title;
+          const all = el("button", "nw-sec__all") as HTMLButtonElement;
+          all.type = "button";
+          all.dataset.sec = String(i);
+          all.addEventListener("click", () => {
+            const every = sec.songs.every((s) => picked.has(s.position));
+            for (const s of sec.songs) every ? picked.delete(s.position) : picked.add(s.position);
+            paint();
+          });
+          head.append(t, all);
+          body.append(head);
+        }
+        const list = el("ul", "nw-rows");
+        for (const s of sec.songs) {
+          const li = el("li");
+          const b = el("button", "nw-row nw-row--check") as HTMLButtonElement;
+          b.type = "button";
+          b.dataset.pos = String(s.position);
+          const no = el("span", "nw-row__no");
+          no.textContent = `M${s.position}`;
+          const t = el("span", "nw-row__text");
+          const n = el("span", "nw-row__name");
+          n.textContent = s.title;
+          t.append(n);
+          if (s.sub) {
+            const sub = el("span", "nw-row__sub");
+            sub.textContent = s.sub;
+            t.append(sub);
+          }
+          b.append(no, t);
+          b.insertAdjacentHTML("beforeend", ICONS.check.replace("<svg ", '<svg class="nw-row__check" '));
+          b.addEventListener("click", () => {
+            if (picked.has(s.position)) picked.delete(s.position);
+            else picked.add(s.position);
+            paint();
+          });
+          li.append(b);
+          list.append(li);
+        }
+        body.append(list);
+      });
+      d.append(this.head("差し込む曲"), lead, body, foot);
+      paint();
+    });
+  }
+
+  /** 記号・題・添え書きの 1 行 (押すと選ぶ)。 */
+  private row(icon: string, name: string, sub: string, onClick: () => void): HTMLLIElement {
+    const li = el("li") as HTMLLIElement;
+    const b = el("button", "nw-row") as HTMLButtonElement;
+    b.type = "button";
+    b.innerHTML = icon;
+    const t = el("span", "nw-row__text");
+    const n = el("span", "nw-row__name");
+    n.textContent = name;
+    const s = el("span", "nw-row__sub");
+    s.textContent = sub;
+    t.append(n, s);
+    b.append(t);
+    b.addEventListener("click", onClick);
+    li.append(b);
+    return li;
+  }
+
   private openUrl(): void {
     const texts = JSON.parse(this.wasm.note_image_texts_json()) as { webPromptHint: string };
     this.openDialog((d) => {
@@ -839,9 +1212,18 @@ type EditorApi = {
   setTitle(t: string): void;
   setMeta(t: string): void;
   setBlock(kind: string): void;
+  setAlign(align: string): void;
+  insertEmbeds(blocks: string): void;
+  setReadOnly(on: boolean): void;
   toggleBold(): void;
+  undo(): void;
+  redo(): void;
   insertRule(): void;
   insertEmbed(block: string): void;
+  /** 画像を上げている間の仮の枠を置く (読むだけのときは null)。 */
+  placeImage(file?: Blob | null): string | null;
+  fillImage(id: string, block: string): boolean;
+  cancelImage(id: string): void;
   beginLink(): void;
   insertLink(kind: string, id: string, text: string): void;
   removeLink(): void;
@@ -888,7 +1270,7 @@ function goLogin(): void {
 // ---------------------------------------------------------------- 画像を縮める
 
 /** 長辺を決まった大きさまで縮めて JPEG にする (写真の付帯情報もここで落ちる)。大きさと品質は core の値。 */
-async function shrink(file: File, wasm: Wasm): Promise<Blob> {
+async function shrink(file: Blob, wasm: Wasm): Promise<Blob> {
   const max = wasm.note_image_max_edge();
   const quality = wasm.note_image_jpeg_quality();
   const bitmap = await createImageBitmap(file);
@@ -971,6 +1353,51 @@ function loadEventShows(): Promise<Record<string, EventShows>> {
   return eventShows;
 }
 
+// ---------------------------------------------------------------- 公演のセトリ (曲を 1 曲ずつ差し込む)
+
+/** セトリの 1 行 (コアの NoteSetlistSong と同じ形。曲順は歌った行だけを 1 から数えた番号)。 */
+type SetlistSong = {
+  showId: string;
+  position: number;
+  section: string;
+  title: string;
+  sub: string;
+  artworkUrl?: string | null;
+  appleMusicId?: string | null;
+};
+
+/** 曲の差し込みを曲のカードで見せる中身 (コアの NoteSong と同じ形)。 */
+type SongCard = { songId: string; title: string; sub: string; artworkUrl?: string | null; appleMusicId?: string | null };
+
+const songCardCache = new Map<string, SongCard>();
+
+/** 曲のカードの中身 (API の曲の札から)。引けない曲は飛ばす。 */
+async function loadSongCards(ids: string[]): Promise<SongCard[]> {
+  const missing = [...new Set(ids)].filter((id) => !songCardCache.has(id));
+  if (missing.length) {
+    const r = await api<{ songs: SongCard[] }>("GET", `/notes/song-cards?ids=${missing.map(encodeURIComponent).join(",")}`);
+    if (r.ok) for (const c of r.body.songs) songCardCache.set(c.songId, c);
+  }
+  return ids.flatMap((id) => songCardCache.get(id) ?? []);
+}
+
+const setlistCache = new Map<string, Promise<{ name: string; songs: SetlistSong[] } | "login" | null>>();
+
+/** 公演のセトリ (API の公演の札から)。ログインが切れていれば "login"、読めなければ null。 */
+function loadSetlistSongs(showId: string): Promise<{ name: string; songs: SetlistSong[] } | "login" | null> {
+  let p = setlistCache.get(showId);
+  if (!p) {
+    p = api<{ name: string; songs: SetlistSong[] }>("GET", `/notes/setlist-songs/${encodeURIComponent(showId)}`).then((r) =>
+      r.ok ? r.body : r.status === 401 ? "login" : null
+    );
+    setlistCache.set(showId, p);
+    p.then((v) => {
+      if (v === null || v === "login") setlistCache.delete(showId);
+    });
+  }
+  return p;
+}
+
 // ---------------------------------------------------------------- 小物
 
 let wasmMod: Promise<Wasm> | null = null;
@@ -1008,5 +1435,6 @@ const ICONS = {
   quote: svg('<path d="M5 5v14M10 8h9M10 12h9M10 16h6"/>'),
   image: svg('<rect x="4" y="5" width="16" height="14" rx="1"/><path d="M4 16l5-5 4 4 2-2 5 5"/>'),
   check: svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
+  setlist: svg('<path d="M9 7h11M9 12h11M9 17h11"/><path d="M4 6l1-1v4M4 14.5a1 1 0 012 0c0 1-2 1.5-2 3h2"/>'),
   link: svg('<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>'),
 } satisfies Record<string, string>;

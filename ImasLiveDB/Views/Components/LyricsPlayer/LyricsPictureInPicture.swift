@@ -576,7 +576,7 @@ final class LyricsPictureInPicture: NSObject {
                 var x = margin
                 let shown = photos.prefix(photos.count > avatarMax ? avatarMax - 1 : avatarMax)
                 for (idol, photo) in shown {
-                    drawAvatar(idol, photo: photo, at: CGPoint(x: x, y: y), size: iconSize, scheme: scheme,
+                    drawAvatar(idol, color: entry.cast.colors([idol.id]).first, photo: photo, at: CGPoint(x: x, y: y), size: iconSize, scheme: scheme,
                                traits: traits, in: context)
                     x += iconSize + 8
                 }
@@ -623,9 +623,9 @@ final class LyricsPictureInPicture: NSObject {
     private static let avatarMax = 6
 
     /// 設定した写真のアイコン (丸に切り抜き、担当色の輪)。写真の無い人は描かない (名前の文字だけにする)。
-    private static func drawAvatar(_ idol: Idol, photo: UIImage, at point: CGPoint, size: CGFloat,
+    private static func drawAvatar(_ idol: Idol, color: String?, photo: UIImage, at point: CGPoint, size: CGFloat,
                                    scheme: ColorScheme, traits: UITraitCollection, in context: CGContext) {
-        let accent = UIColor(ImasTheme.derive(seed: idol.color, scheme: scheme).accent).resolvedColor(with: traits)
+        let accent = UIColor(ImasTheme.derive(seed: color ?? idol.color, scheme: scheme).accent).resolvedColor(with: traits)
         let rect = CGRect(origin: point, size: CGSize(width: size, height: size))
         context.saveGState()
         context.addEllipse(in: rect)

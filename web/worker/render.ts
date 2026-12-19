@@ -56,6 +56,8 @@ export type Head = {
   /** サイト内の絶対パス。 */
   canonical: string;
   robots: "index,follow" | "noindex,follow";
+  /** 共有画像のサイト内の道 (無ければサイト共通の画像)。 */
+  ogImage?: string;
   jsonLd?: Record<string, unknown>;
 };
 
@@ -70,6 +72,16 @@ export const KIND_LABEL: Record<string, string> = {
   free: "自由に",
 };
 const KINDS = Object.keys(KIND_LABEL);
+
+/** 共有画像の道 (worker/og.ts が組む)。版 (更新日時) を付けて、書き直したら X などが取り直すようにする。 */
+/** 共有画像の絵柄の版。worker/og.ts の見た目を変えたら 1 つ上げる (エッジと X の写しを取り直させる)。 */
+const OG_REV = "2";
+
+export function ogPath(n: Pick<NoteItem, "id" | "updatedAt">): string {
+  const d = n.updatedAt.replace(/\D/g, "");
+  const v = d ? `${d}${OG_REV}` : "";
+  return `/notes/${n.id}/og.png${v ? `?v=${v}` : ""}`;
+}
 
 export function esc(s: string): string {
   return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -119,7 +131,7 @@ const MONTH = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "O
 const WEEKDAY = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
 
 /** 公演の日付 (YYYY-MM-DD) を半券の 3 段と読み上げにする。 */
-function stubDate(date: string | null): { top: string; big: string; bottom: string; spoken: string; short: string } | null {
+export function stubDate(date: string | null): { top: string; big: string; bottom: string; spoken: string; short: string } | null {
   const m = date?.match(/^(\d{4})-(\d{2})-(\d{2})$/);
   if (!m) return null;
   const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
@@ -169,7 +181,7 @@ function attached(n: NoteItem): ShowSummary[] {
  * 付けた公演の 1 行の呼び名。1 公演ならその公演、同じライブの公演はライブ名 + 「DAY1・DAY2」
  * (DAY が揃わなければ「2 公演」。アプリと年の振り返りと同じ言い方。規則の本体は imas-core の shows_group_title)。
  */
-function showsName(shows: ShowSummary[]): string {
+export function showsName(shows: ShowSummary[]): string {
   if (shows.length <= 1) return shows[0] ? showName(shows[0]) : "";
   const event = shows[0]!.eventName;
   if (!event || shows.some((s) => s.eventName !== event)) return shows.map(showName).join(" / ");
@@ -313,12 +325,15 @@ ${list.notes.length ? rows(list.notes, now) : EMPTY}${more}</div>`;
   };
 }
 
-/** 本文の小見出しに id を振り、目次を作る。2 つ未満なら目次は出さない。 */
+/**
+ * 本文の一番上の段の見出し (`<h2>`、ノートの大見出しは `<h2 class="h-large">`) に id を振り、目次を作る。
+ * 2 つ未満なら目次は出さない。大見出しのある本文の小見出し (`<h3>`) は目次に入れない。
+ */
 export function withToc(html: string): { html: string; toc: string } {
   const heads: string[] = [];
-  const out = html.replace(/<h2>([\s\S]*?)<\/h2>/g, (_, inner: string) => {
+  const out = html.replace(/<h2( class="h-large")?>([\s\S]*?)<\/h2>/g, (_, large: string | undefined, inner: string) => {
     heads.push(inner);
-    return `<h2 class="article-page__h" id="h${heads.length}">${inner}</h2>`;
+    return `<h2 class="article-page__h${large ? " h-large" : ""}" id="h${heads.length}">${inner}</h2>`;
   });
   if (heads.length < 2) return { html: out, toc: "" };
   const items = heads.map((h, i) => `<li><a href="#h${i + 1}">${h}</a></li>`).join("");
@@ -386,6 +401,7 @@ export function notePage(r: RenderedNote, siteOrigin: string, now = new Date(), 
       description,
       canonical: `/notes/${n.id}/`,
       robots: "index,follow",
+      ogImage: ogPath(n),
       jsonLd: {
         "@context": "https://schema.org",
         "@type": "BlogPosting",
@@ -394,6 +410,7 @@ export function notePage(r: RenderedNote, siteOrigin: string, now = new Date(), 
         dateModified: isoDate(n.updatedAt),
         author: { "@type": "Person", name: n.author.name, ...(wp ? { url: `${siteOrigin}${wp}` } : {}) },
         url,
+        image: `${siteOrigin}${ogPath(n)}`,
       },
     },
     main,
@@ -457,4 +474,70 @@ export function welcomePage(next: string, error: string | null, handle: string):
     error ? `<p class="note-auth__error" role="alert">${esc(HANDLE_ERRORS[error] ?? HANDLE_ERRORS.unavailable!)}</p>` : ""
   }<form class="note-auth__form" method="post" action="/notes/auth/handle"><label class="note-auth__field"><span aria-hidden="true">@</span><input name="handle" value="${esc(handle)}" required minlength="3" maxlength="20" pattern="[a-z0-9_]{3,20}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="shiori_p" aria-label="@ID"></label><input type="hidden" name="next" value="${esc(next)}"><button class="note-auth__btn note-auth__btn--ink" type="submit">決める</button></form></section>`;
   return { head: { title: "@ID を決める | ノート | アイドルライブDB", description: "", canonical: "/notes/welcome/", robots: "noindex,follow" }, main };
+}
+
+/** 自分の下書き (GET /me/note-drafts の 1 件)。head は本文の頭 (Markdown のまま 200 字)。 */
+export type MyDraft = { id: string; noteId: string | null; kind: string; title: string; head: string; updatedAt: string };
+/** 自分が公開したブログ (GET /me/notes の 1 件)。伏せられたもの (hidden) も入る。 */
+export type MyNote = NoteItem & { status: string };
+
+/** 下書きの頭の Markdown を、一覧の 1 行に読める文にする (差し込み・記号を落とす)。 */
+export function draftPreview(md: string): string {
+  return md
+    .replace(/^:::.*$/gm, " ")
+    .replace(/::[a-z_]+\[[^\]]*\](\{[^}]*\})?/g, " ")
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/^\s{0,3}(#{1,6}|>|[-*+]|\d+\.)\s+/gm, "")
+    .replace(/[*_~`]+/g, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 90);
+}
+
+const PEN = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg>`;
+
+function mineRow(href: string, title: string, meta: string[], preview: string, actions: string): string {
+  return `<li class="note-mine__row"><a class="note-mine__main" href="${esc(href)}"><span class="note-mine__title u-underline-hover">${esc(title)}</span><span class="note-item__meta">${meta
+    .filter(Boolean)
+    .map(esc)
+    .join(" · ")}</span>${preview ? `<span class="note-mine__preview">${esc(preview)}</span>` : ""}</a>${actions}</li>`;
+}
+
+/**
+ * 自分のブログ: 下書き → 公開したもの (アプリの「自分」と同じ並び)。
+ * 下書きは押すと書く画面で開き、消すは確かめてから (notes-shell の JS が API に投げる)。
+ * 公開したものは押すとページ、「書き直す」で書く画面。伏せられたものはページが無いので書き直すだけ。
+ */
+export function minePage(drafts: MyDraft[], notes: MyNote[], now = new Date()): Page {
+  const draftRows = drafts
+    .map((d) =>
+      mineRow(
+        `/notes/write/?draft=${d.id}`,
+        d.title.trim() || "（題なし）",
+        [KIND_LABEL[d.kind] ?? "ブログ", d.noteId ? "公開中のブログの書き直し" : "", `${relTime(d.updatedAt, now)}に保存`],
+        draftPreview(d.head),
+        `<button type="button" class="note-mine__action" data-draft-delete="${esc(d.id)}" data-title="${esc(d.title.trim() || "（題なし）")}">消す</button>`
+      )
+    )
+    .join("");
+  const noteRows = notes
+    .map((n) => {
+      const hidden = n.status === "hidden";
+      return mineRow(
+        hidden ? `/notes/write/?note=${n.id}` : `/notes/${n.id}/`,
+        n.title,
+        [KIND_LABEL[n.kind] ?? "ブログ", hidden ? "通報が集まったため伏せられています" : dateLabel(n.publishedAt, now), hidden ? "" : `いいね ${n.likeCount.toLocaleString("ja-JP")}`],
+        n.preview ?? "",
+        hidden ? "" : `<a class="note-mine__action" href="/notes/write/?note=${esc(n.id)}">書き直す</a>`
+      );
+    })
+    .join("");
+  const section = (title: string, count: number, body: string) =>
+    `<section class="note-mine__section"><h2 class="note-mine__label">${esc(title)}<span class="num">${count}</span></h2><ul class="note-mine__list">${body}</ul></section>`;
+  const body =
+    drafts.length || notes.length
+      ? `${drafts.length ? section("下書き", drafts.length, draftRows) : ""}${notes.length ? section("公開したブログ", notes.length, noteRows) : ""}`
+      : `<div class="empty"><p class="empty__title">まだブログも下書きもありません</p><p class="empty__body u-muted">書きはじめると、ここに下書きが残ります。</p></div>`;
+  const main = `<div class="list-body note-mine"><div class="list-head">${crumbs([{ name: "ホーム", path: "/" }, { name: "ブログ", path: "/notes/" }, { name: "自分のブログ" }])}<div class="list-head__title note-head"><h1>自分のブログ</h1><a class="note-write-link" href="/notes/write/">${PEN}書く</a></div><p class="lede note-lede">アプリで書いた下書きも、同じアカウントならここに並びます。続きはどちらで書いても同じ下書きに残ります。</p></div>${body}</div>`;
+  return { head: { title: "自分のブログ | アイドルライブDB", description: "", canonical: "/notes/me/", robots: "noindex,follow" }, main };
 }

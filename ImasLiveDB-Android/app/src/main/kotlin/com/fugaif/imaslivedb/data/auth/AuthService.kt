@@ -107,6 +107,12 @@ class AuthService(
 
     val sessionToken: String? get() = prefs?.getString(KEY_SESSION_TOKEN, null)
 
+    /**
+     * いまサインインしているアカウントの ID (セッション JWT の sub)。サインインしていなければ null。
+     * アカウントごとに覚える値 (自分の記録の同期位置) が、別のアカウントに入ったと気づくために使う。
+     */
+    val accountId: String? get() = sessionToken?.let(::jwtSubject)
+
     private val _state = MutableStateFlow(
         prefs?.let {
             AuthState(
@@ -239,6 +245,13 @@ class AuthService(
 
     fun addSignOutListener(listener: () -> Unit) {
         signOutListeners += listener
+    }
+
+    /** サインインできた直後に呼ぶ側 (自分の記録の同期など) が登録する。 */
+    private val signInListeners = java.util.concurrent.CopyOnWriteArrayList<() -> Unit>()
+
+    fun addSignInListener(listener: () -> Unit) {
+        signInListeners += listener
     }
 
     /**
@@ -494,6 +507,7 @@ class AuthService(
                 )
                 // まだ @ID を決めていなければ、ログイン直後に決める画面を出す (あとで、もできる)。
                 if (writerHandleNeedsSetup(handle)) _writerHandlePrompt.value = true
+                signInListeners.forEach { it() }
                 Result.success(Unit)
             } catch (e: Exception) {
                 Log.w(TAG, "exchangeForSession failed: ${e.message}")
@@ -509,6 +523,13 @@ class AuthService(
         private const val SIGNED_IN_MARKER = "android-session"
 
         private fun nowEpochSeconds(): Long = System.currentTimeMillis() / 1000
+
+        /** セッション JWT の sub (署名の検証はサーバの仕事。ここは読むだけ)。読めなければ null。 */
+        internal fun jwtSubject(token: String): String? = runCatching {
+            val payload = token.split('.')[1]
+            val json = String(java.util.Base64.getUrlDecoder().decode(payload), Charsets.UTF_8)
+            JSONObject(json).optString("sub").ifEmpty { null }
+        }.getOrNull()
 
         private fun openEncryptedPrefs(context: Context): SharedPreferences =
             EncryptedSharedPreferences.create(

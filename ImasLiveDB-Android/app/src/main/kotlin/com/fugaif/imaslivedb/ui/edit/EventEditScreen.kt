@@ -80,6 +80,8 @@ fun EventEditScreen(
     val brandOptions = remember(brands) { listOf("" to "未指定") + brands.map { it.id to it.name } }
 
     fun save() {
+        // 保存ボタンが無効に描き直される前の連打で 2 本目を送らない (追加だとサーバに 2 件できる)。
+        if (isSaving) return
         val trimmedName = name.trim()
         // iOS EventEditView.save() と同条件: イベント名だけが必須。
         if (trimmedName.isEmpty()) {

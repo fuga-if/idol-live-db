@@ -138,9 +138,10 @@ pub struct PDeskItem {
     pub link: PDeskLink,
     /// 自分に関係あるもの (参加した公演・担当・自分の投稿)。日の中で先に出す。
     pub is_mine: bool,
-    /// まだ読んでいない (未読の点を出す)。投票の依頼は投票するまで未読のまま。
+    /// まだ読んでいない (未読の点を出す)。投票の依頼も、見たら既読 (投票を促すのは「まだ投票していません」の文で、未読の数では縛らない)。
     pub is_unread: bool,
-    /// 画面にしばらく見えていたら既読にしてよいか (投票の依頼は false = 投票するまで既読にしない)。
+    /// 画面にしばらく見えていたら既読にしてよいか。今はすべての行が true (見たら未読の数が必ず 0 まで減る)。
+    /// 2026-12-11 まで投票の依頼だけ false で、投票しない依頼がタブの印に残り続けた。
     pub marks_read_on_view: bool,
     /// この行の上に「ここまで読んだ」の線を引く (前に Pデスクを見たときより古い最初の行)。
     pub marker_above: bool,
@@ -847,9 +848,8 @@ pub fn build_p_desk(lookup: &dyn DeskLookup, req: &PDeskRequest) -> PDesk {
                 detail: Some(detail),
                 link: PDeskLink::Poll { poll_id: poll.id.clone() },
                 is_mine: mine,
-                // 投票するまで未読のまま (見ただけでは既読にしない)。
-                is_unread: true,
-                marks_read_on_view: false,
+                is_unread: false,
+                marks_read_on_view: true,
                 marker_above: false,
             },
         ));
@@ -1076,9 +1076,7 @@ pub fn build_p_desk(lookup: &dyn DeskLookup, req: &PDeskRequest) -> PDesk {
     // ---- 既読 ----
     let read: HashSet<&str> = p.read_ids.iter().map(String::as_str).collect();
     for e in entries.iter_mut() {
-        if e.item.kind != PDeskKind::Poll {
-            e.item.is_unread = !read.contains(e.item.id.as_str()) && (e.upcoming_at.is_some() || e.at_ms > p.read_before_ms);
-        }
+        e.item.is_unread = !read.contains(e.item.id.as_str()) && (e.upcoming_at.is_some() || e.at_ms > p.read_before_ms);
     }
     let unread_count = {
         let mut ids: HashSet<&str> = HashSet::new();
@@ -1132,7 +1130,14 @@ pub fn build_p_desk(lookup: &dyn DeskLookup, req: &PDeskRequest) -> PDesk {
             days.push(PDeskDay { title, sub, items: vec![] });
             last_day = Some(e.day.clone());
         }
-        days.last_mut().expect("直前に足した").items.push(e.item);
+        let day = days.last_mut().expect("直前に足した");
+        let mut item = e.item;
+        // 日の先頭の行には線を引かない。日の見出しが既に区切りになっていて、面の上端に線だけが
+        // 浮いて見えた (2026-12-13)。既読は行の沈んだ地と薄い文字で伝わる。
+        if day.items.is_empty() {
+            item.marker_above = false;
+        }
+        day.items.push(item);
     }
     let more_days = MORE_DAYS.iter().copied().find(|d| *d > req.days);
     PDesk {
@@ -1557,7 +1562,7 @@ mod tests {
     }
 
     #[test]
-    fn unvoted_open_polls_arrive_as_requests_soonest_first_and_stay_unread() {
+    fn unvoted_open_polls_arrive_as_requests_soonest_first_and_read_once_seen() {
         let json = format!(r#"{{"polls":[{},{},{}]}}"#, poll_json("far", 240, ""), poll_json("near", 30, ""), poll_json("voted", 10, ""));
         let mut r = req(&json);
         r.personal.voted_poll_ids = vec!["voted".into()];
@@ -1566,8 +1571,28 @@ mod tests {
         assert_eq!(items.iter().map(|i| i.id.as_str()).collect::<Vec<_>>(), vec!["poll:near", "poll:far"]);
         assert_eq!(items[0].kicker, "投票の依頼 · あと 1 日");
         assert_eq!(items[0].detail.as_deref(), Some("137 票 · まだ投票していません"));
-        // 既読の印があっても、投票するまで未読のまま・見ただけでは既読にしない。
-        assert!(items[0].is_unread && !items[0].marks_read_on_view);
+        // 見たら既読 (投票しない依頼がタブの印に残り続けない)。見ていない依頼は未読。
+        assert!(!items[0].is_unread && items[0].marks_read_on_view);
+        assert!(items[1].is_unread && items[1].marks_read_on_view);
+        assert_eq!(build_p_desk(&Fake::default(), &r).unread_count, 1);
+    }
+
+    #[test]
+    fn every_row_can_be_read_so_seeing_all_brings_the_count_to_zero() {
+        let json = format!(
+            r#"{{"polls":[{},{}],"news":[{{"id":"n1","title":"お知らせ","brands":[],"url":"https://example.com/n1","publishedAt":{}}}]}}"#,
+            poll_json("a", 30, ""),
+            poll_json("b", 240, ""),
+            NOW * 1000 - HOUR
+        );
+        let mut r = req(&json);
+        let desk = build_p_desk(&Fake::default(), &r);
+        assert!(desk.unread_count > 0);
+        let items: Vec<PDeskItem> = desk.days.into_iter().flat_map(|d| d.items).collect();
+        assert!(items.iter().all(|i| i.marks_read_on_view), "既読にできない行があると印が 0 にならない");
+        // 見えた行を全部既読にしたら 0。
+        r.personal.read_ids = items.iter().map(|i| i.id.clone()).collect();
+        assert_eq!(build_p_desk(&Fake::default(), &r).unread_count, 0);
     }
 
     #[test]
@@ -1641,6 +1666,23 @@ mod tests {
         // 新しいものが無ければ線は引かない。
         r.personal.seen_before_ms = Some(at(0));
         let desk = build_p_desk(&Fake::default(), &r);
+        assert!(desk.days.iter().flat_map(|d| d.items.iter()).all(|i| !i.marker_above));
+    }
+
+    #[test]
+    fn read_marker_is_not_drawn_on_the_first_row_of_a_day() {
+        let at = |h: i64| NOW * 1000 - h * HOUR;
+        let json = format!(
+            r#"{{"news":[
+              {{"id":"today","title":"n","url":"https://x/n","publishedAt":{}}},
+              {{"id":"older","title":"o","url":"https://x/o","publishedAt":{}}}]}}"#,
+            at(1),
+            at(48)
+        );
+        let mut r = req(&json);
+        r.personal.seen_before_ms = Some(at(3));
+        let desk = build_p_desk(&Fake::default(), &r);
+        assert_eq!(desk.days.len(), 2);
         assert!(desk.days.iter().flat_map(|d| d.items.iter()).all(|i| !i.marker_above));
     }
 

@@ -51,7 +51,7 @@ struct CardOshiPickerView: View {
     private func list(_ picks: CardOshiPicks) -> some View {
         let pickedIds = Set(picks.picked.map(\.idolId))
         return List {
-            ImasListSection("名刺に載せる担当", count: "\(picks.picked.count) / \(picks.max)",
+            ImasListSection("名刺に載せる担当", count: "\(picks.picked.count)人",
                             footer: picks.chosenByHand
                                 ? "載せる順に並びます。引いて並べ替え、左に引くと外します (1 人は残します)。"
                                 : "まだ選んでいないので、ブランドごとに 1 人ずつ載せています。選ぶとその人だけ・その順になります。") {

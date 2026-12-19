@@ -1,7 +1,7 @@
 // 書き込みの経路で users の行を作るとき、メールアドレスを表示名として保存しない。
 // メールが Bearer に載るのは Apple の ID トークンをそのまま使う互換の経路だけなので、それで試す。
 
-import { fetchMock } from "cloudflare:test";
+import { fetchMock } from "./support/fetch_mock";
 import { beforeAll, describe, expect, it } from "vitest";
 import { callJson } from "./support/worker";
 import { exec, insertUser, row } from "./support/d1";

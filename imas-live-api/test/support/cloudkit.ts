@@ -9,7 +9,7 @@
 // (cloudKitQuery が送るのはそれだけ)。deletedAt の付いたレコードの除外は cloudKitQuery 側の仕事なので、
 // ここでは除外せずに返す。
 
-import { fetchMock } from "cloudflare:test";
+import { fetchMock } from "./fetch_mock";
 
 export const CK_ORIGIN = "https://api.apple-cloudkit.com";
 const PREFIX = "/database/1/iCloud.com.fugaif.ImasLiveDB/production/public/records";

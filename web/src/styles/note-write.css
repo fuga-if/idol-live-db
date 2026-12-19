@@ -265,3 +265,14 @@ body.nw {
   line-height: 1.6;
 }
 .nw-toast[data-tone="error"] { background: var(--ds-danger); color: #fff; }
+
+/* セトリの曲を選ぶ: セクションの見出しと「まとめて選ぶ」、曲順 */
+.nw-sec { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 14px 20px 4px; }
+.nw-sec__title { font-size: 0.75rem; letter-spacing: 0.04em; color: var(--ds-ink3); }
+.nw-sec__all { padding: 4px 0; border: 0; background: none; font: inherit; font-size: 0.75rem; font-weight: 600; color: var(--ds-ink2); cursor: pointer; }
+.nw-sec__all:hover { color: var(--ds-ink); }
+.nw-row__no { flex: none; inline-size: 2.8em; font-size: 0.75rem; color: var(--ds-ink3); font-variant-numeric: tabular-nums; }
+
+/* 公開前のプレビュー: 道具の列を隠し、状態の一行を目立たせる */
+body[data-nw-preview] .nw-tools { display: none; }
+.nw-status[data-state="preview"] { color: var(--ds-ink); font-weight: 600; }

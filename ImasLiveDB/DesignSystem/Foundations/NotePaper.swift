@@ -10,6 +10,8 @@ enum NotePaper {
     static let ink2 = Color(uiColor: dynamic(light: 0x6A6470, dark: 0xB3ADA6))
     static let ink3 = Color(uiColor: dynamic(light: 0xA8A29E, dark: 0x77727A))
     static let sep = Color(uiColor: dynamic(light: 0xE8E2D6, dark: 0x34323A))
+    /// 紙の上に置く面 (セトリの曲のカード)。
+    static let card = Color(uiColor: dynamic(light: 0xF2EEE5, dark: 0x26252A))
 
     /// 文字。ノートの紙面は細め・小さめで静かに組む (アプリの `imasText` とは別の書体の段)。
     enum Font {
@@ -31,6 +33,10 @@ enum NotePaper {
         static let chevron = SwiftUI.Font.system(size: 9, weight: .semibold)
         /// 書く道具の記号 (16pt、選んでいる間は太く)。
         static func tool(on: Bool) -> SwiftUI.Font { .system(size: 16, weight: on ? .semibold : .regular) }
+        /// 書式のパネルのキー (15pt、いま使っている書式は太く)。
+        static func key(on: Bool) -> SwiftUI.Font { .system(size: 15, weight: on ? .semibold : .regular) }
+        /// 帯の「Aa」(17pt)。
+        static let formatToggle = SwiftUI.Font.system(size: 17, weight: .medium)
     }
 
     /// 余白。ノートの紙面の間合い。
@@ -50,6 +56,21 @@ enum NotePaper {
         /// 書く道具の帯の左右・上下。
         static let toolsH: CGFloat = 12
         static let toolsV: CGFloat = 4
+        /// 帯の記号のボタンの幅・高さ。
+        static let toolWidth: CGFloat = 40
+        static let toolHeight: CGFloat = 40
+        /// 書式のパネル (NoteFormatPanel): 上下・まとまりの間・キーの間の筋・角・記号と字の間。
+        static let panelV: CGFloat = 10
+        static let keyGap: CGFloat = 8
+        static let keySeam: CGFloat = 1
+        static let keyRadius: CGFloat = 8
+        static let keyInline: CGFloat = 6
+        /// キーの高さ (パネルの高さに合わせて伸びる幅)・太字だけのまとまりの幅。
+        static let keyMin: CGFloat = 32
+        static let keyMax: CGFloat = 64
+        static let keyNarrow: CGFloat = 88
+        /// キーボードの高さがまだ分からないときのパネルの高さ。
+        static let panelFallback: CGFloat = 260
         /// 公開した画面: 知らせの下・題の下・URL の下・ボタンの間・左右・上。
         static let doneNote: CGFloat = 18
         static let doneTitle: CGFloat = 10

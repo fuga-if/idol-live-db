@@ -8,11 +8,12 @@ import com.fugaif.imaslivedb.data.model.Idol
  *
  * 行が持つのはアイドルの id だけ ([LyricLine.singers] / [LyricLine.partBreaks])。色と名前はここで原唱者から引く。
  * 原唱者にいない id は出さない (曲の編成に無い人の帯を作らない)。
+ * 色はその曲を歌うときの色 ([colorById]。ユニットごとに色が変わる曲はそのユニットでの色、無い人はイメージカラー)。
  */
-class LyricPartCast(val artists: List<Idol>) {
+class LyricPartCast(val artists: List<Idol>, private val colorById: Map<String, String> = emptyMap()) {
     private val byId: Map<String, Idol> = artists.associateBy { it.id }
 
-    fun colors(ids: List<String>): List<String> = ids.mapNotNull { byId[it]?.color }
+    fun colors(ids: List<String>): List<String> = ids.mapNotNull { id -> byId[id]?.let { colorById[id] ?: it.color } }
     fun names(ids: List<String>): List<String> = ids.mapNotNull { byId[it]?.shortName }
 
     /**

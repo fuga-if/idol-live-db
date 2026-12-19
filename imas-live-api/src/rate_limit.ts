@@ -82,6 +82,9 @@ const LIMITS = {
   avatar: 20,
   // note_draft: ノートの下書きの自動保存。
   note_draft: 2000,
+  // mark_sync: 自分の記録の同期 (POST /me/marks/sync)。アプリを開くたび・付けるたびに送り、
+  // 多い人は 500 行ずつ分けて送るので広く取る。
+  mark_sync: 2000,
   // note_action: いいね・あとで読む・フォローの付け外し。
   note_action: 500,
   // note_report: ノートの通報。

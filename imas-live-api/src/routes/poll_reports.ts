@@ -3,7 +3,9 @@
 // bad は通報と同じもの (2026-12-07 fuga「低評価と通報同じ」)。poll_reports に reason='bad' で入る。
 // コメントの通報 (poll_comments.ts) と同じ作り (docs/POLL-REPORTS.md)。
 //   - サインインした人だけ。1 アカウント 1 お題 1 件 (重ねて押しても数えない)。自分のお題には付けられない。
-//   - bad (通報) 3 人で自動で hidden にする。一覧・Web・結果の知らせから消え、投票もできなくなる。
+//   - bad (通報) − good が 3 ＋ ⌊投票した人数 ÷ 20⌋ 以上で自動で hidden にする (2026-12-17 fuga「差と人数の両方で」)。
+//     少人数の荒らしで人気のお題が消えないように、投票が多いお題ほど猶予を増やし、good が付いた分も差し引く。
+//     一覧・Web・結果の知らせから消え、投票もできなくなる。
 //     詳細は立てた本人と運営にだけ見える (アプリは「隠しています」の帯を出す)。
 //   - good は数を表に出さない。運営にだけ詳細で件数を返す。good と bad はどちらか片方。
 //   - bad のたびに Discord の運営チャンネルへ知らせる。戻す・消すのは PUT /admin/polls/:id。
@@ -20,8 +22,20 @@ import { checkIsAdmin, upsertUser } from "../users";
 import type { RouteContext } from "./context";
 import { decodePathParam, readJsonBody, requireActiveUser } from "./guards";
 
-/** この人数の bad (通報) で自動で隠す (コメントと同じ)。 */
+/** 自動で隠すのに要る「bad − good」の最低の差。投票した人数に応じてここから増える。 */
 export const POLL_AUTO_HIDE_REPORTS = 3;
+/** 投票した人数がこの数増えるごとに、隠すのに要る差を 1 増やす。 */
+export const POLL_AUTO_HIDE_VOTERS_PER_STEP = 20;
+
+/** 隠すのに要る「bad − good」の差 (3 ＋ ⌊投票した人数 ÷ 20⌋)。 */
+export function pollAutoHideMargin(voters: number): number {
+  return POLL_AUTO_HIDE_REPORTS + Math.floor(Math.max(0, voters) / POLL_AUTO_HIDE_VOTERS_PER_STEP);
+}
+
+/** bad (運営が最後に見たあとの分)・good・投票した人数から、自動で隠すかを決める。 */
+export function shouldAutoHidePoll(c: { bad: number; good: number; voters: number }): boolean {
+  return c.bad - c.good >= pollAutoHideMargin(c.voters);
+}
 /** 理由つきの通報の値 (開発版の旧画面)。アプリの Bad ボタンは POLL_BAD_REASON。 */
 export const POLL_REPORT_REASONS = ["rivalry", "abuse", "inappropriate", "spoiler", "spam", "other"] as const;
 /** bad ボタンの通報の理由 (理由は聞かない)。 */
@@ -140,7 +154,7 @@ async function ratePoll(ctx: RouteContext, rawId: string): Promise<Response> {
   return json({ rating, hidden: false }, 200, PRIVATE);
 }
 
-/** bad (通報) を 1 件足し、数え直して 3 人なら隠す。2 回目は数えない。新しく足したときだけ運営へ知らせる。 */
+/** bad (通報) を 1 件足し、数え直して「bad − good ≥ 3 ＋ ⌊投票した人数 ÷ 20⌋」なら隠す。2 回目は数えない。新しく足したときだけ運営へ知らせる。 */
 async function addBad(
   ctx: RouteContext,
   poll: PollRow,
@@ -156,22 +170,34 @@ async function addBad(
   // 2 回目は数えない (同じ人の重ね押しで隠れないように)。
   if (!res.meta.changes) return { status: poll.status };
 
-  // 数えるのは運営が最後に見た (reviewed_at) あとの通報だけ。
+  // bad は運営が最後に見た (reviewed_at) あとの通報だけ数える。good と投票した人数はいつの分も数える。
+  // 判定は shouldAutoHidePoll と同じ式 (bad − good ≥ ?2 ＋ 投票した人数 / ?3。整数どうしの割り算なので切り捨て)。
   const after = await env.DB.prepare(
     `UPDATE polls SET
         report_count = (SELECT COUNT(*) FROM poll_reports r WHERE r.poll_id = ?1 AND r.created_at > COALESCE(polls.reviewed_at, '')),
         status = CASE WHEN status = 'active'
-                       AND (SELECT COUNT(*) FROM poll_reports r WHERE r.poll_id = ?1 AND r.created_at > COALESCE(polls.reviewed_at, '')) >= ?2
+                       AND (SELECT COUNT(*) FROM poll_reports r WHERE r.poll_id = ?1 AND r.created_at > COALESCE(polls.reviewed_at, ''))
+                         - (SELECT COUNT(*) FROM poll_goods g WHERE g.poll_id = ?1)
+                         >= ?2 + (SELECT COUNT(DISTINCT v.user_id) FROM poll_votes v WHERE v.poll_id = ?1) / ?3
                       THEN 'hidden' ELSE status END
       WHERE id = ?1
       RETURNING status, report_count`
   )
-    .bind(id, POLL_AUTO_HIDE_REPORTS)
+    .bind(id, POLL_AUTO_HIDE_REPORTS, POLL_AUTO_HIDE_VOTERS_PER_STEP)
     .first<{ status: string; report_count: number }>();
   const hiddenNow = poll.status === "active" && after?.status === "hidden";
+  const tally = await env.DB.prepare(
+    `SELECT (SELECT COUNT(*) FROM poll_goods WHERE poll_id = ?1) AS good,
+            (SELECT COUNT(DISTINCT user_id) FROM poll_votes WHERE poll_id = ?1) AS voters`
+  )
+    .bind(id)
+    .first<{ good: number; voters: number }>();
+  const good = tally?.good ?? 0;
+  const voters = tally?.voters ?? 0;
 
   const lines = [
     `お題の${reason === POLL_BAD_REASON ? " bad" : `通報 (${reason})`}${hiddenNow ? "・自動で隠しました" : ""} ${after?.report_count ?? 1} 件目: poll=${id} 立てた人「${poll.creator_name ?? "?"}」`,
+    `good ${good}・投票 ${voters} 人 (bad − good が ${pollAutoHideMargin(voters)} 以上で隠す)`,
     quote(poll.title),
   ];
   if (poll.description) lines.push(quote(poll.description.slice(0, 300)));

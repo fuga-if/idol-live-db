@@ -54,9 +54,8 @@ import com.fugaif.imaslivedb.ui.designsystem.LocalImasHaze
 import com.fugaif.imaslivedb.ui.designsystem.imasHazeSource
 import com.fugaif.imaslivedb.ui.edit.RecentEditsScreen
 import com.fugaif.imaslivedb.ui.events.CostumeShowsScreen
-import com.fugaif.imaslivedb.ui.events.EventDetailScreen
 import com.fugaif.imaslivedb.ui.events.EventListScreen
-import com.fugaif.imaslivedb.ui.events.SetlistScreen
+import com.fugaif.imaslivedb.ui.events.ShowPageScreen
 import com.fugaif.imaslivedb.data.games.GameKind
 import com.fugaif.imaslivedb.di.AppModule
 import com.fugaif.imaslivedb.ui.games.ColorMatchGameScreen
@@ -94,6 +93,8 @@ import com.fugaif.imaslivedb.ui.introdon.IntroDonSetupScreen
 import com.fugaif.imaslivedb.ui.introdon.decodeIntroDonBrandIds
 import com.fugaif.imaslivedb.ui.introdon.encodeIntroDonBrandIds
 import com.fugaif.imaslivedb.ui.mypage.AttendedEventsScreen
+import com.fugaif.imaslivedb.ui.mypage.MarkedEventsKind
+import com.fugaif.imaslivedb.ui.mypage.MarkedEventsScreen
 import com.fugaif.imaslivedb.ui.mypage.FavoritesScreen
 import com.fugaif.imaslivedb.ui.mypage.MyContributionsScreen
 import com.fugaif.imaslivedb.ui.polls.MyVotesScreen
@@ -629,7 +630,9 @@ internal fun NavGraphBuilder.produceNavGraph(navController: NavHostController) {
             onMasteryClick = { navController.navigate(NavRoutes.Mastery.route) },
             onLedgerClick = { navController.navigate(NavRoutes.Ledger.route) },
             onCardCaseClick = { navController.navigate(NavRoutes.CardCase.route) },
-            onPlaylistsClick = { navController.navigate(NavRoutes.Playlists.route) }
+            onPlaylistsClick = { navController.navigate(NavRoutes.Playlists.route) },
+            onWatchedClick = { navController.navigate(NavRoutes.WatchedEvents.route) },
+            onDiscOwnedClick = { navController.navigate(NavRoutes.DiscOwnedEvents.route) }
         )
     }
     composable(ROUTE_HUB_RESEARCH) {
@@ -730,6 +733,20 @@ internal fun NavGraphBuilder.produceNavGraph(navController: NavHostController) {
     }
     composable(NavRoutes.AttendedEvents.route) {
         AttendedEventsScreen(
+            onBack = { navController.popBackStack() },
+            onEventClick = { navController.navigate(NavRoutes.EventDetail.createRoute(it)) }
+        )
+    }
+    composable(NavRoutes.WatchedEvents.route) {
+        MarkedEventsScreen(
+            kind = MarkedEventsKind.WATCHED,
+            onBack = { navController.popBackStack() },
+            onEventClick = { navController.navigate(NavRoutes.EventDetail.createRoute(it)) }
+        )
+    }
+    composable(NavRoutes.DiscOwnedEvents.route) {
+        MarkedEventsScreen(
+            kind = MarkedEventsKind.DISC_OWNED,
             onBack = { navController.popBackStack() },
             onEventClick = { navController.navigate(NavRoutes.EventDetail.createRoute(it)) }
         )
@@ -1062,11 +1079,14 @@ private fun NavGraphBuilder.filteredListRoutes(navController: NavHostController)
 private fun NavGraphBuilder.detailRoutes(navController: NavHostController) {
     composable(NavRoutes.EventDetail.ROUTE) { backStackEntry ->
         val eventId = backStackEntry.arguments?.getString("eventId") ?: return@composable
-        EventDetailScreen(
+        ShowPageScreen(
             eventId = eventId,
             onBack = { navController.popBackStack() },
-            onShowClick = { navController.navigate(NavRoutes.Setlist.createRoute(it)) },
+            onSongClick = { navController.navigate(NavRoutes.SongDetail.createRoute(it)) },
             onIdolClick = { navController.navigate(NavRoutes.IdolDetail.createRoute(it)) },
+            onFilteredShowsClick = { kind, value ->
+                navController.navigate(NavRoutes.FilteredShows.createRoute(kind, value))
+            },
             onFilteredEventsClick = { kind, value ->
                 navController.navigate(NavRoutes.FilteredEvents.createRoute(kind, value))
             },
@@ -1087,7 +1107,7 @@ private fun NavGraphBuilder.detailRoutes(navController: NavHostController) {
         arguments = listOf(navArgument("predict") { type = NavType.BoolType; defaultValue = false })
     ) { backStackEntry ->
         val showId = backStackEntry.arguments?.getString("showId") ?: return@composable
-        SetlistScreen(
+        ShowPageScreen(
             showId = showId,
             opensPrediction = backStackEntry.arguments?.getBoolean("predict") ?: false,
             onBack = { navController.popBackStack() },
@@ -1096,12 +1116,11 @@ private fun NavGraphBuilder.detailRoutes(navController: NavHostController) {
             onFilteredShowsClick = { kind, value ->
                 navController.navigate(NavRoutes.FilteredShows.createRoute(kind, value))
             },
-            onEventClick = { eventId ->
-                navController.navigate(NavRoutes.EventDetail.createRoute(eventId))
-            },
             onFilteredEventsClick = { kind, value ->
                 navController.navigate(NavRoutes.FilteredEvents.createRoute(kind, value))
-            }
+            },
+            onCostumeClick = { navController.navigate(NavRoutes.CostumeShows.createRoute(it)) },
+            onPollClick = { navController.navigate(NavRoutes.PollDetail.createRoute(it)) }
         )
     }
     composable(NavRoutes.SongDetail.ROUTE) { backStackEntry ->

@@ -202,8 +202,11 @@ final class MusicKitService {
         authorizationStatus = await MusicAuthorization.request()
         await checkSubscription()
         if includingMediaLibrary, MPMediaLibrary.authorizationStatus() == .notDetermined {
+            // 完了ハンドラは @Sendable (非隔離) にする。このクラスは MainActor なので、付けないと
+            // MainActor 隔離のクロージャになり、システムが別のキューで呼び返した瞬間に実行者の
+            // チェックで SIGTRAP する (NotificationService / SpeechRecognitionService と同じ理由)。
             await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
-                MPMediaLibrary.requestAuthorization { _ in
+                MPMediaLibrary.requestAuthorization { @Sendable _ in
                     continuation.resume()
                 }
             }

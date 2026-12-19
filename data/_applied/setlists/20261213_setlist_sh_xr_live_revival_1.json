@@ -1,0 +1,97 @@
+{
+ "title": "xR LIVE REVIVAL はんげつであえたら 1公演目のセトリ",
+ "source": "https://idolmaster-official.jp/news/01_20597.html (公式セットリスト画像 第一〜第三公演)",
+ "show_id": "sh_xr_live_revival_1",
+ "all_performers": [
+  "765as_菊地真",
+  "765as_萩原雪歩"
+ ],
+ "songs": [
+  {
+   "position": 8961,
+   "song_id": "765as_キミはメロディ",
+   "performers": "all"
+  },
+  {
+   "position": 8962,
+   "song_id": "765as_自転車",
+   "performers": "all"
+  },
+  {
+   "position": 8963,
+   "song_id": "765as_何度も言えるよ",
+   "performers": [
+    "765as_萩原雪歩"
+   ]
+  },
+  {
+   "position": 8964,
+   "song_id": "765as_アマテラス",
+   "performers": "all"
+  },
+  {
+   "position": 8965,
+   "song_id": "765as_待ち受けプリンス",
+   "performers": "all"
+  },
+  {
+   "position": 8966,
+   "song_id": "765as_チェリー",
+   "performers": "all"
+  },
+  {
+   "position": 8967,
+   "song_id": "765as_first_stage",
+   "performers": "all"
+  },
+  {
+   "position": 8968,
+   "song_id": "765as_eden",
+   "performers": "all"
+  },
+  {
+   "position": 8969,
+   "song_id": "765as_エージェント夜を往く",
+   "performers": [
+    "765as_菊地真"
+   ]
+  },
+  {
+   "position": 8970,
+   "song_id": "765as_902pm",
+   "performers": "all"
+  },
+  {
+   "position": 8971,
+   "song_id": "765as_first_step",
+   "performers": [
+    "765as_萩原雪歩"
+   ]
+  },
+  {
+   "position": 8972,
+   "song_id": "765as_my_best_friend",
+   "performers": "all"
+  },
+  {
+   "position": 8973,
+   "song_id": "765as_the_world_is_all_one_",
+   "performers": "all"
+  },
+  {
+   "position": 8974,
+   "song_id": "765as_halftone",
+   "performers": "all"
+  },
+  {
+   "position": 8975,
+   "song_id": "765as_おもいでのはじまり",
+   "performers": "all"
+  },
+  {
+   "position": 8976,
+   "song_id": "765as_my_song",
+   "performers": "all"
+  }
+ ]
+}

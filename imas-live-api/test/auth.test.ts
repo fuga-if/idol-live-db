@@ -1,7 +1,7 @@
 // 認証の特性テスト: セッション JWT の発行・検証・refresh、/auth/me、表示名の変更、退会、
 // App Attest のゲート。Apple / Google の JWKS は fetchMock で返す (外部には出ない)。
 
-import { fetchMock } from "cloudflare:test";
+import { fetchMock } from "./support/fetch_mock";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { mintAppToken } from "../src/appattest";
 import { signSessionToken } from "../src/auth";

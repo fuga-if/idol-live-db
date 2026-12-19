@@ -102,10 +102,13 @@ struct ImasMetric: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
             if let unit, !unit.isEmpty {
+                // 単位は縮めない (狭い面で「4 …」と単位が消え、縮める・戻すを繰り返して描き直しが止まらなかった)。
+                // 入りきらないときは数の方が縮む。
                 Text(unit)
                     .font(size.unitFont)
                     .foregroundStyle(DS.ink3)
                     .lineLimit(1)
+                    .fixedSize()
             }
         }
         .accessibilityElement(children: .combine)
