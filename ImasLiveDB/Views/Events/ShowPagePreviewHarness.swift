@@ -8,9 +8,26 @@ import SwiftUI
 ///
 /// 値: `event:<id>` (ライブから開く) / `show:<id>` (公演から開く) /
 ///     `attended` (参加を付けた公演のうち、いちばん新しい開催済みのもの。記録したあとの参加レポを見る)
+///
+/// 画面はライブのタブに積む (タブバーは出したまま、戻るでライブの一覧へ)。全画面で重ねていた頃は
+/// 閉じる手が無く、実機でこの起動のまま使うとタブバーごと動線が消えて抜けられなかった。
 struct ShowPagePreviewHarness: View {
     static var envTarget: String? {
         ProcessInfo.processInfo.environment["SHOW_PAGE_PREVIEW"].flatMap { $0.isEmpty ? nil : $0 }
+    }
+
+    /// ライブのタブの `NavigationStack` に積む値。
+    struct Route: Hashable {
+        let target: String
+    }
+
+    /// 起動して最初にライブの一覧が出たとき 1 度だけ積む (戻ったあとにまた積まない)。
+    @MainActor private static var launchRouteTaken = false
+
+    @MainActor static func takeLaunchRoute() -> Route? {
+        guard !launchRouteTaken, let envTarget else { return nil }
+        launchRouteTaken = true
+        return Route(target: envTarget)
     }
 
     /// セトリの表示 (`SHOW_PAGE_DISPLAY=simple|normal|detailed`)。保存してある設定は書き換えない。
@@ -93,7 +110,7 @@ struct ShowPagePreviewHarness: View {
     @State private var missing = false
 
     var body: some View {
-        NavigationStack {
+        Group {
             if let show {
                 ShowPageView(show: show)
             } else if let event {
