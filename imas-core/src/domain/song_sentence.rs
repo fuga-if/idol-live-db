@@ -74,6 +74,10 @@ enum Fixed {
     Note,
     MyPick,
     Sort(&'static str, bool, &'static str),
+    /// 「歌詞 にじいろ」「歌詞に〜」: 後ろの文を歌詞で探す。
+    Lyrics(String),
+    /// 「歌詞のある」「歌詞あり」: 歌詞が公開されている曲。
+    HasLyrics,
 }
 
 /// 決まった言葉の表。畳んだ文の上で探すので、全角・カタカナ・空白の揺れは気にしなくてよい。
@@ -526,6 +530,25 @@ fn find_fixed(text: &str, year: i32) -> Vec<Found> {
             i += 1;
         }
     }
+    // 「歌詞」の後ろは全部、歌詞の検索語 (「歌詞 にじいろの空」「歌詞に"また明日"」)。
+    if let Some(at) = imas_text_fold::find(&folded, "歌詞".as_bytes()) {
+        let tail_start = ends[at + "歌詞".len() - 1];
+        let rest = text[tail_start..]
+            .trim_start_matches(|c: char| c.is_whitespace() || "にがで:：「『\"“".contains(c))
+            .trim_end_matches(|c: char| c.is_whitespace() || "」』\"”".contains(c));
+        let has = ["のある", "がある", "あり", "付き"].iter().find(|p| text[tail_start..].trim_start().starts_with(*p));
+        if let Some(p) = has {
+            let lead = text[tail_start..].len() - text[tail_start..].trim_start().len();
+            let end = tail_start + lead + p.len();
+            let fa = folded_index_of(&starts, starts[at]);
+            let fb = ends.iter().rposition(|&e| e <= end).map_or(folded.len(), |i| i + 1);
+            taken[fa..fb].iter_mut().for_each(|t| *t = true);
+            out.push(Found { start: starts[at], end, piece: Piece::Fixed(Fixed::HasLyrics) });
+        } else if !imas_text_fold::fold(rest).is_empty() {
+            taken[at..].iter_mut().for_each(|t| *t = true);
+            out.push(Found { start: starts[at], end: text.len(), piece: Piece::Fixed(Fixed::Lyrics(rest.to_string())) });
+        }
+    }
     // 左から、その位置で当たる最も長い言葉を取る (「初披露された」は「初披露」+「された」。
     // 長い順に全体から当てると「披露された」が先に取られて「初」が残る)。
     let phrases: Vec<(String, Fixed)> =
@@ -543,6 +566,11 @@ fn find_fixed(text: &str, year: i32) -> Vec<Found> {
         }
     }
     out
+}
+
+/// 元の文のバイト位置から、畳んだ文のその位置 (最初のバイト)。
+fn folded_index_of(starts: &[usize], original: usize) -> usize {
+    starts.iter().position(|&s| s >= original).unwrap_or(starts.len())
 }
 
 /// まだ何も切り出していない所 (空白でも区切る)。元の文のバイト位置。
@@ -739,6 +767,8 @@ fn build(snap: &Snapshot, text: &str, found: &[Found], words: Vec<String>, dismi
             Piece::Fixed(Fixed::Note) => ("text:note".into(), "マイマーク", "メモあり".into()),
             Piece::Fixed(Fixed::MyPick) => ("text:my_pick".into(), "マイマーク", "担当".into()),
             Piece::Fixed(Fixed::Sort(_, _, label)) => ("text:sort".into(), "並び順", (*label).into()),
+            Piece::Fixed(Fixed::Lyrics(l)) => ("text:lyrics".into(), "歌詞", l.clone()),
+            Piece::Fixed(Fixed::HasLyrics) => ("text:has_lyrics".into(), "あり", "歌詞".into()),
             Piece::Name(n) => name_chip(snap, n),
         };
         if dismissed.contains(key.as_str()) || out.chips.iter().any(|c| c.key == key) {
@@ -757,6 +787,8 @@ fn build(snap: &Snapshot, text: &str, found: &[Found], words: Vec<String>, dismi
             Piece::Fixed(Fixed::Note) => q.mine.note = true,
             Piece::Fixed(Fixed::MyPick) => q.mine.my_pick = true,
             Piece::Fixed(Fixed::Sort(k, asc, _)) => q.sort = SortCondition { key: (*k).into(), ascending: Some(*asc) },
+            Piece::Fixed(Fixed::Lyrics(l)) => q.lyrics = Some(l.clone()),
+            Piece::Fixed(Fixed::HasLyrics) => q.has.lyrics = true,
             Piece::Name(Name::Idol(i)) => idols.push((snap.idols[*i as usize].id.clone(), key.clone())),
             Piece::Name(Name::Unit(u)) => q.singers.push(SingerCondition { id: snap.units[*u as usize].id.clone(), role: SingerRole::Original }),
             Piece::Name(Name::Venue(v)) => perf.venues.push(snap.venues[*v as usize].name.clone()),
@@ -1152,6 +1184,14 @@ mod tests {
         let s = read("2025年の曲");
         assert_eq!(chips(&s), ["リリース 2025"]);
         assert!(s.query.released.is_some() && s.query.performed.is_empty());
+        let s = read("千早の曲 歌詞 青い鳥");
+        assert_eq!(chips(&s), ["歌唱 如月千早", "歌詞 青い鳥"]);
+        assert_eq!(s.query.lyrics.as_deref(), Some("青い鳥"));
+        let s = read("歌詞のあるソロ曲");
+        assert_eq!(chips(&s), ["あり 歌詞", "曲タイプ ソロ"]);
+        assert!(s.query.has.lyrics && s.query.lyrics.is_none());
+        let s = read("歌詞に「また明日」");
+        assert_eq!(s.query.lyrics.as_deref(), Some("また明日"));
         let s = read("2025年に歌った曲");
         assert!(s.query.released.is_none());
         assert_eq!(s.query.performed[0].when, Some(DateRange::year(2025)));
