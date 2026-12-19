@@ -6,7 +6,7 @@
 //!
 //! - CD をシリーズ (`series_group`) でまとめ、新しい順に並べる。配信のシングルは最後に 1 行
 //! - ブランドの札で絞る
-//! - 検索欄はファンの呼び方で当てる: 略称 (スタマス・MA4・LTP。[`SERIES_ALIASES`])・番号
+//! - 検索欄はファンの呼び方で当てる: 略称 (スタマス・MA4・LTP。読みと略し方は [`crate::domain::phonetic`]、頭文字は名前の綴り)・番号
 //!   (「スタマス 30」で 30 番を先頭)・CD 名に入ったアイドル名・曲名。アイドル名なら
 //!   「◯◯が歌っているCD」へ進む行も出す
 //!
@@ -17,31 +17,9 @@ use crate::domain::entity_resolution::{resolve_with_total, EntityKind};
 use crate::domain::event_naming::event_short_name;
 use crate::domain::name_spellings;
 use crate::domain::snapshot::Snapshot;
+use crate::domain::phonetic::{PhoneticName, PhoneticNeedle};
 use crate::domain::text_search_index::FoldedNeedle;
 use std::collections::{BTreeMap, HashMap, HashSet};
-
-/// シリーズの別名 (ファンの呼び方)。左の語 1 つを右の語に読み替えてから当てる。
-///
-/// 右は CD 名・シリーズ名にそのまま出てくる綴りにする (読み替えた後は普通の部分一致)。
-/// `MA4` のように番号まで含む呼び方は番号ごと読み替える。
-pub const SERIES_ALIASES: &[(&str, &str)] = &[
-    ("スタマス", "STARLIGHT MASTER"),
-    ("シンマス", "CINDERELLA MASTER"),
-    ("プラナン", "STARLIGHT MASTER PLATINUM NUMBER"),
-    ("MA", "MASTER ARTIST"),
-    ("MA2", "MASTER ARTIST 2"),
-    ("MA3", "MASTER ARTIST 3"),
-    ("MA4", "MASTER ARTIST 4"),
-    ("LTP", "LIVE THE@TER PERFORMANCE"),
-    ("LTH", "LIVE THE@TER HARMONY"),
-    ("LTD", "LIVE THE@TER DREAMERS"),
-    ("LTF", "LIVE THE@TER FORWARD"),
-    ("MTG", "MILLION THE@TER GENERATION"),
-    ("MTW", "MILLION THE@TER WAVE"),
-    ("SSR", "SPECIAL SOLO RECORDS"),
-    ("ぷちます", "PETIT IDOLM@STER"),
-    ("ソンプリ", "Song for Prism"),
-];
 
 /// 一覧に出す CD 名。どの CD にも付く作品名を 1 つ落とす (ライブ名の行表示と同じ表)。
 pub fn cd_display_name(cd_series: &str) -> String {
@@ -232,19 +210,6 @@ fn series_sections(cds: &[Cd]) -> Vec<CdPickerSection> {
     sections
 }
 
-/// 検索語を語に分け、別名を読み替える。
-fn expand_terms(query: &str) -> Vec<String> {
-    let mut out = Vec::new();
-    for term in query.split_whitespace() {
-        let folded = imas_text_fold::fold(term);
-        match SERIES_ALIASES.iter().find(|(alias, _)| imas_text_fold::fold(alias) == folded) {
-            Some((_, full)) => out.push((*full).to_string()),
-            None => out.push(term.to_string()),
-        }
-    }
-    out
-}
-
 /// 語が数字だけか (番号として扱い、名前の中で早く出るものを先に並べる)。
 fn is_number(term: &str) -> bool {
     !term.is_empty() && imas_text_fold::fold(term).chars().all(|c| c.is_ascii_digit())
@@ -290,8 +255,11 @@ fn search_sections(snap: &Snapshot, cds: &[Cd], query: &str) -> Vec<CdPickerSect
             }];
         }
     }
-    let terms = expand_terms(query);
+    let terms: Vec<String> = query.split_whitespace().map(str::to_string).collect();
     let needles: Vec<FoldedNeedle> = terms.iter().map(|t| FoldedNeedle::new(t)).collect();
+    // カナで打った英字の名前 (「スタマス」「リフラクション」) は音の骨組みでも当てる。
+    let sounds: Vec<PhoneticNeedle> = terms.iter().map(|t| PhoneticNeedle::new(t)).collect();
+    let sounds_like = |name: &str, i: usize| sounds[i].is_some() && PhoneticName::new(name).tier(&sounds[i]).is_some();
     let numbers: Vec<String> = terms.iter().filter(|t| is_number(t)).map(|t| imas_text_fold::fold(t)).collect();
 
     // CD: 名前 (読み・文字に戻した綴りも)・シリーズ名・収録曲の曲名に、語が全部当たる。
@@ -300,10 +268,12 @@ fn search_sections(snap: &Snapshot, cds: &[Cd], query: &str) -> Vec<CdPickerSect
         .filter(|cd| {
             let names = name_spellings::cd_spellings(cd.name, cd.group);
             let groups = cd.group.map(name_spellings::series_spellings).unwrap_or_default();
-            needles.iter().all(|n| {
+            needles.iter().enumerate().all(|(i, n)| {
                 names.iter().any(|x| n.matches(x))
                     || groups.iter().any(|x| n.matches(x))
                     || cd.songs.iter().any(|&s| snap.song_search[s as usize].matches(n.as_bytes()))
+                    || sounds_like(&cd_display_name(cd.name), i)
+                    || cd.group.is_some_and(|g| sounds_like(g, i))
             })
         })
         .map(|cd| {
@@ -323,8 +293,7 @@ fn search_sections(snap: &Snapshot, cds: &[Cd], query: &str) -> Vec<CdPickerSect
             e.0 += 1;
         }
     }
-    let series_terms: Vec<&FoldedNeedle> =
-        needles.iter().zip(&terms).filter(|(_, t)| !is_number(t)).map(|(n, _)| n).collect();
+    let series_terms: Vec<usize> = (0..terms.len()).filter(|&i| !is_number(&terms[i])).collect();
     let series_rows: Vec<CdPickerRow> = if series_terms.is_empty() {
         Vec::new()
     } else {
@@ -332,7 +301,7 @@ fn search_sections(snap: &Snapshot, cds: &[Cd], query: &str) -> Vec<CdPickerSect
             .iter()
             .filter(|(g, _)| {
                 let spellings = name_spellings::series_spellings(g);
-                series_terms.iter().all(|n| spellings.iter().any(|x| n.matches(x)))
+                series_terms.iter().all(|&i| spellings.iter().any(|x| needles[i].matches(x)) || sounds_like(g, i))
             })
             .map(|(g, (n, cd))| CdPickerRow {
                 kind: CdPickerRowKind::Series,

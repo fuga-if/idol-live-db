@@ -18,6 +18,8 @@ pub struct SongSearchRow {
     pub note: Option<String>,
     /// 一言が回数のときの回数 (行の末尾に数字で出すとき)。
     pub count: Option<u32>,
+    /// 語の一部だけが当たった「近い曲」(この行から下に「近い曲」の見出しを出す)。
+    pub near: bool,
 }
 
 /// 一覧を引いた答え。
@@ -42,7 +44,12 @@ impl SnapshotStore {
         let (sort, ascending) = effective_sort(&query);
         let rows = song_search::song_search(&snap, &query, &context)
             .into_iter()
-            .map(|h| SongSearchRow { song_id: snap.songs[h.song as usize].id.clone(), note: h.note, count: h.count })
+            .map(|h| SongSearchRow {
+                song_id: snap.songs[h.song as usize].id.clone(),
+                note: h.note,
+                count: h.count,
+                near: h.near,
+            })
             .collect();
         Ok(SongSearchResult {
             rows,
@@ -64,6 +71,36 @@ impl SnapshotStore {
     ) -> Result<SongSearchView, SnapshotError> {
         let snap = self.current()?;
         Ok(song_sentence::song_search_view(&snap, &text, &dismissed, &sheet, ai.as_ref(), &today))
+    }
+
+    /// 打っている途中の語の候補 (検索欄の下に出す行)。
+    pub fn song_search_suggest(
+        &self,
+        text: String,
+        today: String,
+    ) -> Result<Vec<song_sentence::SongSearchSuggestion>, SnapshotError> {
+        let snap = self.current()?;
+        Ok(song_sentence::song_search_suggest(&snap, &text, &today))
+    }
+
+    /// 端末の AI に渡す文 (拾えなかった語ごとに名前の候補を添える)。
+    pub fn song_search_ai_prompt(&self, text: String, dismissed: Vec<String>, today: String) -> Result<String, SnapshotError> {
+        let snap = self.current()?;
+        Ok(song_sentence::song_search_ai_prompt(&snap, &text, &dismissed, &today))
+    }
+
+    /// 検索欄の文だけ (絞り込みシート・スコープの条件を外した) で何曲当たるか。
+    /// 絞り込みのせいで 0 曲になったとき「外すと N 曲」と出すため。
+    pub fn song_search_count_text_only(
+        &self,
+        text: String,
+        dismissed: Vec<String>,
+        context: SongSearchContext,
+        today: String,
+    ) -> Result<u32, SnapshotError> {
+        let snap = self.current()?;
+        let read = song_sentence::parse_song_sentence(&snap, &text, &dismissed, &today);
+        Ok(song_search::song_search(&snap, &read.query, &context).len() as u32)
     }
 
     /// 絞り込みシートの条件を札にする (検索欄の文が無いときの札)。
@@ -109,6 +146,12 @@ impl SnapshotStore {
 }
 
 /// 既定のクエリ (一覧を開いたときの条件)。
+/// 検索欄の例の文 (プレースホルダで入れ替えて見せ、押せばその文で探す)。
+#[uniffi::export]
+pub fn song_search_examples() -> Vec<String> {
+    song_sentence::song_search_examples()
+}
+
 #[uniffi::export]
 pub fn song_search_default_query() -> SongSearchQuery {
     SongSearchQuery::default()

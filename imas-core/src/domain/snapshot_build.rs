@@ -649,6 +649,7 @@ pub fn build(raw: RawTables) -> Snapshot {
         event_search,
         show_venue_search,
         venue_search,
+        song_profile_search: std::sync::OnceLock::new(),
         unit_search,
         brand_search,
         songs,

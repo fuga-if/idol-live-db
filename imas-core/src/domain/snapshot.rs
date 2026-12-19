@@ -700,6 +700,9 @@ pub struct Snapshot {
     pub show_venue_search: Vec<TextSearchIndex>,
     /// 会場: name / name_kana / aliases (改行区切りを 1 行ずつ)。
     pub venue_search: Vec<TextSearchIndex>,
+    /// 曲の「どういう曲か」の説明文の索引 (`songs` と同じ並び)。初めて引いたときに作る
+    /// ([`crate::domain::song_profile::profile_search`])。
+    pub song_profile_search: std::sync::OnceLock<Vec<TextSearchIndex>>,
     /// ユニット: name / name_kana / name_alt。
     ///
     /// ユニットは長らく畳み済み索引を持たず、引く側が行ごとに畳んでいた。

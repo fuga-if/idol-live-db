@@ -22,7 +22,8 @@
 //! 名前の切れは、どれか 1 種類の中で**完全一致**するか、**1 件だけに当たる** (2 文字以上) ときに取る。
 //! 「千早」は 如月千早 1 人にしか当たらないので取り、「10th」はライブが多すぎるので取らない。
 
-use crate::domain::cd_series_picker::{cd_display_name, SERIES_ALIASES};
+use crate::domain::cd_series_picker::cd_display_name;
+use crate::domain::phonetic::{PhoneticName, PhoneticNeedle};
 use crate::domain::event_naming::event_short_name;
 use crate::domain::name_spellings;
 use crate::domain::snapshot::Snapshot;
@@ -157,6 +158,38 @@ fn fixed_phrases(year: i32) -> Vec<(&'static str, Fixed)> {
     v
 }
 
+/// 名前の種類を言う語 (「ミリオン アニメ**シリーズ**」「〜の**CD**」)。名前の後ろに残っても
+/// 曲名の語にしない (曲名に「シリーズ」を含む曲を探しているのではない)。
+const KIND_WORDS: [&str; 9] = ["シリーズ", "CD", "アルバム", "シングル", "ユニット", "ブランド", "アイドル", "会場", "作品"];
+
+/// 語の後ろの、名前の種類を言う語を落とした長さ (語そのものが種類の語なら 0)。
+fn strip_kind_word(word: &str) -> &str {
+    let folded = imas_text_fold::fold(word);
+    for k in KIND_WORDS {
+        let fk = imas_text_fold::fold(k);
+        if folded == fk {
+            return "";
+        }
+        if folded.ends_with(&fk) {
+            // 元の語の後ろから、畳んで同じになるだけ落とす。
+            let mut cut = word.len();
+            while cut > 0 {
+                cut = word[..cut].char_indices().next_back().map_or(0, |(i, _)| i);
+                if imas_text_fold::fold(&word[..cut]) == folded[..folded.len() - fk.len()] {
+                    return word[..cut].trim_end();
+                }
+            }
+        }
+    }
+    word
+}
+
+/// 名前の種類を言う語で始まるか (「アニメ|シリーズ」の切れ目)。
+fn starts_with_kind_word(text: &str) -> bool {
+    let folded = imas_text_fold::fold(text);
+    KIND_WORDS.iter().any(|k| folded.starts_with(&imas_text_fold::fold(k)))
+}
+
 /// 切れ端の端から落とす助詞。
 const PARTICLES: [&str; 17] =
     ["から", "まで", "より", "って", "という", "が", "の", "で", "を", "に", "と", "は", "も", "へ", "や", "ね", "な"];
@@ -203,6 +236,9 @@ struct CdCatalog {
     cd_search: Vec<TextSearchIndex>,
     series: Vec<String>,
     series_search: Vec<TextSearchIndex>,
+    /// カナで打った英字の名前を当てる音の骨組み (CD は作品名を落とした名前で)。
+    cd_sounds: Vec<PhoneticName>,
+    series_sounds: Vec<PhoneticName>,
 }
 
 impl CdCatalog {
@@ -236,15 +272,13 @@ impl CdCatalog {
             .collect();
         let series_spellings: Vec<Vec<String>> = series
             .iter()
-            .map(|g| {
-                let mut v = name_spellings::series_spellings(g);
-                v.extend(SERIES_ALIASES.iter().filter(|(_, full)| full == g).map(|(a, _)| a.to_string()));
-                v
-            })
+            .map(|g| name_spellings::series_spellings(g))
             .collect();
         let cd_search = cd_spellings.iter().map(TextSearchIndex::new).collect();
         let series_search = series_spellings.iter().map(TextSearchIndex::new).collect();
-        Self { cds, cd_spellings, cd_search, series, series_spellings, series_search }
+        let cd_sounds = cds.iter().map(|c| PhoneticName::new(&cd_display_name(c))).collect();
+        let series_sounds = series.iter().map(|g| PhoneticName::new(g)).collect();
+        Self { cds, cd_spellings, cd_search, series, series_spellings, series_search, cd_sounds, series_sounds }
     }
 }
 
@@ -252,6 +286,32 @@ impl CdCatalog {
 struct Lookup<'a> {
     snap: &'a Snapshot,
     cds: CdCatalog,
+    unit_sounds: Vec<PhoneticName>,
+    event_sounds: Vec<PhoneticName>,
+    brand_sounds: Vec<PhoneticName>,
+}
+
+/// 切れ 1 つの照らし方 (文字と、カナだけなら音の骨組み)。
+struct Needle {
+    text: FoldedNeedle,
+    sound: PhoneticNeedle,
+}
+
+impl Needle {
+    fn new(span: &str) -> Self {
+        Self { text: FoldedNeedle::new(span), sound: PhoneticNeedle::new(span) }
+    }
+
+    /// 文字だけで照らす (語の途中を切り出した切れ。「ふわふわしたやつ」の「したやつ」を
+    /// 音の骨組みで英字の名前に当てない)。
+    fn text_only(span: &str) -> Self {
+        Self { text: FoldedNeedle::new(span), sound: PhoneticNeedle::new("") }
+    }
+
+    /// 音の骨組みで当たるか。
+    fn sounds_like(&self, name: &PhoneticName) -> bool {
+        self.sound.is_some() && name.tier(&self.sound).is_some()
+    }
 }
 
 /// 1 種類ぶんの当たり (件数が多すぎれば打ち切る)。
@@ -266,14 +326,27 @@ const HIT_CAP: usize = 8;
 
 impl<'a> Lookup<'a> {
     fn new(snap: &'a Snapshot) -> Self {
-        Self { snap, cds: CdCatalog::new(snap) }
+        Self {
+            snap,
+            cds: CdCatalog::new(snap),
+            unit_sounds: snap.units.iter().map(|u| PhoneticName::new(&u.name)).collect(),
+            event_sounds: snap.events.iter().map(|e| PhoneticName::new(event_short_name(&e.name))).collect(),
+            brand_sounds: snap.brands.iter().map(|b| PhoneticName::new(&b.name)).collect(),
+        }
     }
 
     /// 切れに当たる名前があるか (伸ばしていくときの打ち切り判定。何も当たらなければ、
     /// それより長い切れも当たらない)。
-    fn any(&self, needle: &FoldedNeedle) -> bool {
+    fn any(&self, n: &Needle) -> bool {
+        let needle = &n.text;
         let b = needle.as_bytes();
         let s = self.snap;
+        if n.sound.is_some()
+            && (self.cds.series_sounds.iter().chain(&self.cds.cd_sounds).chain(&self.unit_sounds).chain(&self.event_sounds).chain(&self.brand_sounds))
+                .any(|p| n.sounds_like(p))
+        {
+            return true;
+        }
         s.idol_picker_search.iter().any(|i| i.matches(b))
             || s.unit_search.iter().any(|i| i.matches(b))
             || s.venue_search.iter().any(|i| i.matches(b))
@@ -286,8 +359,14 @@ impl<'a> Lookup<'a> {
     }
 
     /// 種類ごとの当たり。
-    fn kinds(&self, needle: &FoldedNeedle) -> Vec<KindHits> {
+    fn kinds(&self, n: &Needle) -> Vec<KindHits> {
+        let needle = &n.text;
         let s = self.snap;
+        // 音の骨組みで当たったら、その強さ (読み切れば完全一致、語の頭からなら前方一致) も見る。
+        let sound = |p: &PhoneticName, t: MatchTier| match n.sound.is_some().then(|| p.tier(&n.sound)).flatten() {
+            Some(pt) => t.min(pt),
+            None => t,
+        };
         let b = needle.as_bytes();
         let collect = |n: usize, hit: &dyn Fn(usize) -> bool, tier_of: &dyn Fn(usize) -> MatchTier, make: &dyn Fn(usize) -> Name| {
             let mut out = KindHits { names: Vec::new(), exact: Vec::new(), prefix: Vec::new() };
@@ -318,11 +397,11 @@ impl<'a> Lookup<'a> {
             ),
             collect(
                 s.units.len(),
-                &|i| s.unit_search[i].matches(b),
+                &|i| s.unit_search[i].matches(b) || n.sounds_like(&self.unit_sounds[i]),
                 &|i| {
                     let u = &s.units[i];
                     let letters = name_spellings::letter_spelling(&u.name);
-                    tier(&[Some(&u.name), u.name_kana.as_deref(), u.name_alt.as_deref(), letters.as_deref()])
+                    sound(&self.unit_sounds[i], tier(&[Some(&u.name), u.name_kana.as_deref(), u.name_alt.as_deref(), letters.as_deref()]))
                 },
                 &|i| Name::Unit(i as u32),
             ),
@@ -338,19 +417,19 @@ impl<'a> Lookup<'a> {
             ),
             collect(
                 s.brands.len(),
-                &|i| s.brand_search[i].matches(b),
+                &|i| s.brand_search[i].matches(b) || n.sounds_like(&self.brand_sounds[i]),
                 &|i| {
                     let br = &s.brands[i];
                     let mut sp = vec![Some(br.id.as_str()), Some(br.name.as_str()), Some(br.short_name.as_str())];
                     sp.extend(crate::domain::brand_label::brand_nicknames(&br.id).iter().map(|n| Some(*n)));
-                    tier(&sp)
+                    sound(&self.brand_sounds[i], tier(&sp))
                 },
                 &|i| Name::Brand(i as u32),
             ),
             collect(
                 self.cds.series.len(),
-                &|i| self.cds.series_search[i].matches(b),
-                &|i| tier(&self.cds.series_spellings[i].iter().map(|s| Some(s.as_str())).collect::<Vec<_>>()),
+                &|i| self.cds.series_search[i].matches(b) || n.sounds_like(&self.cds.series_sounds[i]),
+                &|i| sound(&self.cds.series_sounds[i], tier(&self.cds.series_spellings[i].iter().map(|s| Some(s.as_str())).collect::<Vec<_>>())),
                 &|i| Name::Series(self.cds.series[i].clone()),
             ),
             collect(
@@ -361,17 +440,17 @@ impl<'a> Lookup<'a> {
             ),
             collect(
                 s.events.len(),
-                &|i| s.event_search[i].matches(b),
+                &|i| s.event_search[i].matches(b) || n.sounds_like(&self.event_sounds[i]),
                 &|i| {
                     let e = &s.events[i];
-                    tier(&[Some(&e.name), e.name_kana.as_deref(), Some(event_short_name(&e.name))])
+                    sound(&self.event_sounds[i], tier(&[Some(&e.name), e.name_kana.as_deref(), Some(event_short_name(&e.name))]))
                 },
                 &|i| Name::Event(i as u32),
             ),
             collect(
                 self.cds.cds.len(),
-                &|i| self.cds.cd_search[i].matches(b),
-                &|i| tier(&self.cds.cd_spellings[i].iter().map(|s| Some(s.as_str())).collect::<Vec<_>>()),
+                &|i| self.cds.cd_search[i].matches(b) || n.sounds_like(&self.cds.cd_sounds[i]),
+                &|i| sound(&self.cds.cd_sounds[i], tier(&self.cds.cd_spellings[i].iter().map(|s| Some(s.as_str())).collect::<Vec<_>>())),
                 &|i| Name::Cd(self.cds.cds[i].clone()),
             ),
         ]
@@ -394,13 +473,25 @@ impl<'a> Lookup<'a> {
         }
     }
 
+    /// 名前の途中の語の頭から打ったか (`refractions` → `PJ: REFRAC7IONS`)。
+    fn from_word_start(&self, n: &Name, needle: &FoldedNeedle) -> bool {
+        let name = match n {
+            Name::Event(e) => event_short_name(&self.snap.events[*e as usize].name).to_string(),
+            Name::Cd(c) => cd_display_name(c),
+            Name::Series(g) => g.clone(),
+            _ => return false,
+        };
+        let starts = name_spellings::word_starts(&name);
+        needle.tier(&starts.iter().map(|s| Some(s.as_str())).collect::<Vec<_>>()) != MatchTier::Substring
+    }
+
     /// 切れがちょうど名前 (完全一致) なら、その名前。
     fn exact(&self, span: &str) -> Option<Name> {
-        let needle = FoldedNeedle::new(span);
-        if needle.is_empty() || !self.any(&needle) {
+        let n = Needle::new(span);
+        if n.text.is_empty() || !self.any(&n) {
             return None;
         }
-        let kinds = self.kinds(&needle);
+        let kinds = self.kinds(&n);
         let mut exact: Vec<&Name> = kinds.iter().filter_map(|k| k.exact.first()).collect();
         exact.sort_by_key(|n| n.rank());
         exact.first().map(|n| (*n).clone())
@@ -411,12 +502,17 @@ impl<'a> Lookup<'a> {
     /// - どれか 1 種類で完全一致 → それ (種類は優先順)
     /// - 1 件だけに当たる (2 文字以上。ライブ・CD は 4 文字以上) → それ
     fn accept(&self, span: &str) -> Option<Name> {
-        let needle = FoldedNeedle::new(span);
+        self.accept_needle(span, Needle::new(span))
+    }
+
+    /// [`Self::accept`] の照らし方を決めて渡す版。
+    fn accept_needle(&self, span: &str, n: Needle) -> Option<Name> {
+        let needle = &n.text;
         let folded_chars = imas_text_fold::fold(span).chars().count();
-        if folded_chars == 0 || !self.any(&needle) {
+        if folded_chars == 0 || !self.any(&n) {
             return None;
         }
-        let kinds = self.kinds(&needle);
+        let kinds = self.kinds(&n);
         let mut exact: Vec<&Name> = kinds.iter().filter_map(|k| k.exact.first()).collect();
         exact.sort_by_key(|n| n.rank());
         if let Some(n) = exact.first() {
@@ -456,7 +552,8 @@ impl<'a> Lookup<'a> {
             // ライブ・CD・シリーズの名前は長く、途中の語 (「春香とやよい」) に偶然当たりやすい。
             // 名前の頭から打ったときだけ取る。
             Name::Event(_) | Name::Cd(_) | Name::Series(_) => {
-                (folded_chars >= 4 && needle.tier(&self.spellings(&only).iter().map(|s| Some(s.as_str())).collect::<Vec<_>>()) != MatchTier::Substring)
+                (folded_chars >= 4 && needle.tier(&self.spellings(&only).iter().map(|s| Some(s.as_str())).collect::<Vec<_>>()) != MatchTier::Substring
+                    || folded_chars >= 4 && self.from_word_start(&only, needle))
                     .then_some(only)
             }
             _ => (folded_chars >= 2).then_some(only),
@@ -723,14 +820,17 @@ fn read_run(
                 continue;
             }
             let span = &text[from..to];
-            let needle = FoldedNeedle::new(span);
-            if needle.is_empty() {
+            // 音の骨組みで照らすのは、前後がカナでない (語として切れている) カタカナの語だけ。
+            let make = || if is_katakana_word(text, from, to) { Needle::new(span) } else { Needle::text_only(span) };
+            // 伸ばし続けるかは、語の途中でも骨組みで見る (「ミリオン ア」の先に「ミリオン アニメ」がある)。
+            let needle = Needle::new(span);
+            if needle.text.is_empty() {
                 continue;
             }
             if !lookup.any(&needle) {
                 break;
             }
-            if let Some(name) = lookup.accept(span) {
+            if let Some(name) = lookup.accept_needle(span, make()) {
                 best = Some((j, name));
             }
         }
@@ -758,7 +858,7 @@ fn push_words(snap: &Snapshot, text: &str, start: usize, end: usize, words: &mut
     if w.is_empty() || is_only_particles(w) {
         return;
     }
-    if is_title_fragment(snap, w) || !w.contains(char::is_whitespace) {
+    if is_title_fragment(snap, w) {
         words.push(w.to_string());
         return;
     }
@@ -767,9 +867,26 @@ fn push_words(snap: &Snapshot, text: &str, start: usize, end: usize, words: &mut
         let at = part.as_ptr() as usize - text.as_ptr() as usize;
         let (a, b) = trim_particles(text, at, at + len);
         if a < b && !is_only_particles(&text[a..b]) {
-            words.push(text[a..b].to_string());
+            let word = &text[a..b];
+            let kept = if is_title_fragment(snap, word) { word } else { strip_kind_word(word) };
+            if !kept.is_empty() {
+                words.push(kept.to_string());
+            }
         }
     }
+}
+
+/// 元の文の [from, to) が、前後をカタカナ以外で区切られたカタカナ (と長音) の語か
+/// (間の空白はよい。「ミリオン アニメ」)。
+fn is_katakana_word(text: &str, from: usize, to: usize) -> bool {
+    let katakana = |c: char| ('\u{30A1}'..='\u{30FF}').contains(&c);
+    let span = &text[from..to];
+    !span.is_empty()
+        && span.chars().all(|c| katakana(c) || c.is_whitespace())
+        && !span.starts_with(char::is_whitespace)
+        && !span.ends_with(char::is_whitespace)
+        && !text[..from].chars().next_back().is_some_and(katakana)
+        && (!text[to..].chars().next().is_some_and(katakana) || starts_with_kind_word(&text[to..]))
 }
 
 /// 英数字の語の途中か (`MOIW` を `MOI` + `W` に割らない)。
@@ -1157,6 +1274,171 @@ pub fn song_search_view(
     }
 }
 
+// ---------------------------------------------------------------------------
+// 打っている途中の候補・例の文
+// ---------------------------------------------------------------------------
+
+/// 打っている途中の候補 1 つ (検索欄の下に出す行)。
+#[derive(uniffi::Record, Clone, Debug, PartialEq)]
+pub struct SongSearchSuggestion {
+    /// 種類 (`シリーズ` `ライブ` `アイドル` `ユニット` `CD` `会場` `ブランド` `作家`)。
+    pub kind: String,
+    pub name: String,
+    /// 添える一言 (`21曲` `2026.12.19` `ミリオン`)。無ければ空。
+    pub detail: String,
+    /// `name` の中の、打った語に当たった所 (UTF-16)。読みで当たったときは無い。
+    pub highlight: Option<TextSpan>,
+    /// 選んだら、打った文の `replace` の所を `name` に置き換えた `text` にする。
+    pub replace: TextSpan,
+    pub text: String,
+}
+
+/// 何件まで候補を出すか。
+const SUGGEST_LIMIT: usize = 8;
+
+/// 打っている途中の語の候補。打っている語は、文の最後の名前 (札) が文末まで続いていれば
+/// それ、そうでなければ最後の名前より後ろ (助詞を落とす)。
+pub fn song_search_suggest(snap: &Snapshot, text: &str, today: &str) -> Vec<SongSearchSuggestion> {
+    let Some((start, end)) = typing_span(snap, text, today) else { return Vec::new() };
+    let token = &text[start..end];
+    let lookup = Lookup::new(snap);
+    let needle = Needle::new(token);
+    if needle.text.is_empty() || !lookup.any(&needle) {
+        return Vec::new();
+    }
+    // (当たり方, 種類の優先, 名前)。
+    let mut found: Vec<(u8, u8, Name)> = Vec::new();
+    for k in lookup.kinds(&needle) {
+        for n in &k.names {
+            let tier = if k.exact.contains(n) {
+                0
+            } else if k.prefix.contains(n) {
+                1
+            } else {
+                2
+            };
+            found.push((tier, n.rank(), n.clone()));
+        }
+    }
+    found.sort_by_key(|(t, r, _)| (*t, *r));
+    let replace = TextSpan { start: utf16_at(text, start), end: utf16_at(text, end) };
+    found
+        .into_iter()
+        .take(SUGGEST_LIMIT)
+        .map(|(_, _, n)| {
+            let (_, chip_kind, name) = name_chip(snap, &n);
+            let kind = match n {
+                Name::Idol(_) => "アイドル",
+                Name::Unit(_) => "ユニット",
+                _ => chip_kind,
+            };
+            let highlight = crate::domain::text_search_index::match_range(&name, token)
+                .map(|(a, b)| TextSpan { start: utf16_at(&name, a as usize), end: utf16_at(&name, b as usize) });
+            let replaced = format!("{}{}{}", &text[..start], name, &text[end..]);
+            SongSearchSuggestion { kind: kind.to_string(), detail: suggestion_detail(snap, &n), name, highlight, replace, text: replaced }
+        })
+        .collect()
+}
+
+/// 打っている途中の語の範囲 (元の文のバイト位置)。
+fn typing_span(snap: &Snapshot, text: &str, today: &str) -> Option<(usize, usize)> {
+    let end = text.trim_end().len();
+    if end == 0 {
+        return None;
+    }
+    let read = parse_song_sentence(snap, &text[..end], &[], today);
+    let byte_at = |u: u32| -> usize {
+        let mut n = 0u32;
+        for (b, c) in text.char_indices() {
+            if n >= u {
+                return b;
+            }
+            n += c.len_utf16() as u32;
+        }
+        text.len()
+    };
+    let last = read.highlights.iter().max_by_key(|h| h.end);
+    let start = match last {
+        Some(h) if byte_at(h.end) >= end => byte_at(h.start),
+        Some(h) => byte_at(h.end),
+        None => 0,
+    };
+    let (s, e) = trim_particles(text, start, end);
+    // 決まった言葉 (「の曲」「歌った」) だけが残ったら候補は無い。
+    let token = &text[s..e];
+    if token.is_empty() || is_only_particles(token) || find_fixed(token, 2026).iter().any(|f| f.start == 0 && f.end == token.len()) {
+        return None;
+    }
+    Some((s, e))
+}
+
+/// 候補に添える一言。
+fn suggestion_detail(snap: &Snapshot, n: &Name) -> String {
+    let songs = |f: &dyn Fn(&crate::domain::snapshot::Song) -> bool| format!("{}曲", snap.songs.iter().filter(|s| f(s)).count());
+    match n {
+        Name::Series(g) => songs(&|s| s.series_group.as_deref() == Some(g)),
+        Name::Cd(c) => songs(&|s| s.cd_series.as_deref() == Some(c)),
+        Name::Unit(u) => {
+            let id = &snap.units[*u as usize].id;
+            songs(&|s| s.unit_id.as_deref() == Some(id.as_str()))
+        }
+        Name::Idol(i) => {
+            let b = snap.idols[*i as usize].brand_id.as_deref();
+            snap.brands.iter().find(|br| Some(br.id.as_str()) == b).map(|br| br.short_name.clone()).unwrap_or_default()
+        }
+        Name::Event(e) => snap
+            .shows
+            .iter()
+            .filter(|sh| sh.event == *e)
+            .map(|sh| sh.date.as_str())
+            .min()
+            .map(crate::domain::song_search::display_date)
+            .unwrap_or_default(),
+        _ => String::new(),
+    }
+}
+
+/// 端末の AI に渡す文。規則で拾えなかった語ごとに名前の候補を添え、言い方がその中の
+/// どれかを指していればその名前のまま答えさせる (AI はデータを知らないので、名前を当てる
+/// 手がかりをこちらから渡す)。候補が無ければ文だけ。
+pub fn song_search_ai_prompt(snap: &Snapshot, text: &str, dismissed: &[String], today: &str) -> String {
+    let read = parse_song_sentence(snap, text, dismissed, today);
+    let mut lines: Vec<String> = Vec::new();
+    for word in &read.unmatched_words {
+        let names: Vec<String> = song_search_suggest(snap, word, today)
+            .into_iter()
+            .take(5)
+            .map(|g| format!("{} {}", g.kind, g.name))
+            .collect();
+        if !names.is_empty() {
+            lines.push(format!("- 「{word}」: {}", names.join(" / ")));
+        }
+    }
+    if lines.is_empty() {
+        return text.to_string();
+    }
+    format!(
+        "{text}\n\n(名前の候補。文の言い方がこの中のどれかを指していれば、その名前を書かれたとおりに答えてください)\n{}",
+        lines.join("\n")
+    )
+}
+
+/// 検索欄の例の文 (プレースホルダで入れ替えて見せ、押せばその文で探す)。どれも
+/// 収録データで曲が当たる (テストで確かめる。回収はその人の記録しだい)。
+pub fn song_search_examples() -> Vec<String> {
+    [
+        "千早が武道館で歌った曲",
+        "REFRAC7IONSの曲",
+        "去年の初披露",
+        "武道館で歌われた曲",
+        "ミリオンのソロ曲",
+        "回収していない全体曲",
+    ]
+    .iter()
+    .map(|s| s.to_string())
+    .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1261,6 +1543,59 @@ mod tests {
         assert_eq!(chips(&s), ["シリーズ LIVE THE@TER HARMONY"]);
         let s = read("ミリオンライブのソロ曲");
         assert_eq!(chips(&s), ["ブランド ミリオン", "曲タイプ ソロ"]);
+        // 表を持たずに、読みと略し方で当てる。
+        for (text, chip) in [
+            ("シンマスの曲", "シリーズ CINDERELLA MASTER"),
+            ("千早のリフラクション", "シリーズ PJ: REFRAC7IONS"),
+            ("LTPの曲", "シリーズ LIVE THE@TER PERFORMANCE"),
+        ] {
+            let s = read(text);
+            assert!(chips(&s).iter().any(|c| c == chip), "{text}: {:?}", chips(&s));
+        }
+    }
+
+    #[test]
+    fn suggestions_while_typing() {
+        let got = song_search_suggest(bundle_snapshot(), "refrac", TODAY);
+        let first = &got[0];
+        assert_eq!((first.kind.as_str(), first.name.as_str(), first.detail.as_str()), ("シリーズ", "PJ: REFRAC7IONS", "21曲"), "{got:?}");
+        assert_eq!(first.highlight, Some(TextSpan { start: 4, end: 10 }));
+        assert_eq!(first.text, "PJ: REFRAC7IONS");
+        assert!(got.iter().any(|g| g.kind == "ライブ" && g.name.contains("REFRAC7IONS")), "{got:?}");
+        // 読みで打っても、前の札はそのまま後ろの語だけ置き換える。
+        let got = song_search_suggest(bundle_snapshot(), "千早のりふら", TODAY);
+        assert!(got.iter().any(|g| g.name == "PJ: REFRAC7IONS" && g.text == "千早のPJ: REFRAC7IONS"), "{got:?}");
+        assert!(song_search_suggest(bundle_snapshot(), "千早の曲", TODAY).is_empty());
+        assert!(song_search_suggest(bundle_snapshot(), "", TODAY).is_empty());
+    }
+
+    #[test]
+    fn ai_prompt_lists_name_candidates_for_leftover_words() {
+        let p = song_search_ai_prompt(bundle_snapshot(), "千早のりふらくしょ的な曲", &[], TODAY);
+        assert!(p.starts_with("千早のりふらくしょ的な曲"), "{p}");
+        let p = song_search_ai_prompt(bundle_snapshot(), "千早の曲", &[], TODAY);
+        assert_eq!(p, "千早の曲");
+    }
+
+    #[test]
+    fn examples_find_songs() {
+        for text in song_search_examples() {
+            let s = read(&text);
+            assert!(!s.chips.is_empty(), "{text}");
+            if s.query.uses_user_marks() {
+                continue;
+            }
+            assert!(count(&s.query) > 0, "{text}: {:?}", chips(&s));
+        }
+    }
+
+    #[test]
+    fn kind_words_after_a_name_are_not_title_words() {
+        let s = read("ミリオン アニメシリーズ");
+        assert!(s.query.words.is_empty(), "{:?} {:?}", chips(&s), s.query.words);
+        let hits = song_search(bundle_snapshot(), &s.query, &SongSearchContext::default());
+        let titles: Vec<&str> = hits.iter().map(|h| bundle_snapshot().songs[h.song as usize].title.as_str()).collect();
+        assert!(titles.contains(&"Star Impression"), "{:?} {titles:?}", chips(&s));
     }
 
     #[test]

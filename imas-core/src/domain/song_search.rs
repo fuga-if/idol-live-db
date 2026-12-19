@@ -19,6 +19,7 @@ use crate::domain::display_join::non_empty;
 use crate::domain::event_list_queries::show_indexes_at_venue;
 use crate::domain::event_naming::event_short_name;
 use crate::domain::snapshot::{split_csv, Snapshot};
+use crate::domain::song_profile;
 use crate::domain::song_list_queries::{
     collected_counts_by_song, family_performance_counts, is_hidden_variant, SongListSort, SongQuery,
 };
@@ -651,6 +652,8 @@ pub struct SongSearchHit {
     pub note: Option<String>,
     /// 一言が回数のときの回数 (行の末尾に数字で出す画面のため)。
     pub count: Option<u32>,
+    /// 語の一部だけが当たった「近い曲」(語が全部当たる曲が 1 曲も無いときだけ、下に出す)。
+    pub near: bool,
 }
 
 /// 披露の条件を、スナップショットの添字に引き直したもの。
@@ -773,6 +776,11 @@ pub fn song_search(snap: &Snapshot, q: &SongSearchQuery, ctx: &SongSearchContext
     // 曲ごとの「条件に合った披露」(行の一言と並びに使う)。
     let mut matched: HashMap<u32, Vec<u32>> = HashMap::new();
 
+    // 語は曲名から探し、曲名に無ければ曲の説明文 (ブランド・シリーズ・CD・ユニット・歌った人・
+    // 初出のメモ) から探す。語ごとに (曲名で全部当たったか, 曲名か説明文で当たった語の数)。
+    let profile = if words.is_empty() { &[][..] } else { song_profile::profile_search(snap) };
+    let mut word_hits: HashMap<u32, (bool, usize)> = HashMap::new();
+
     let mut hits: Vec<u32> = Vec::new();
     for (i, s) in snap.songs.iter().enumerate() {
         let id = s.id.as_str();
@@ -802,8 +810,13 @@ pub fn song_search(snap: &Snapshot, q: &SongSearchQuery, ctx: &SongSearchContext
         if !types.is_empty() && !s.song_type.as_deref().is_some_and(|t| types.contains(t)) {
             continue;
         }
-        if !words.iter().all(|w| snap.song_search[i].matches(w.as_bytes())) {
-            continue;
+        if !words.is_empty() {
+            let in_title = |w: &FoldedNeedle| snap.song_search[i].matches(w.as_bytes());
+            let n = words.iter().filter(|w| in_title(w) || profile[i].matches(w.as_bytes())).count();
+            if n == 0 {
+                continue;
+            }
+            word_hits.insert(i as u32, (words.iter().all(in_title), n));
         }
         if !singer_idols.is_empty() {
             let ok = singer_idols.iter().any(|(idol, unit, role)| {
@@ -888,6 +901,21 @@ pub fn song_search(snap: &Snapshot, q: &SongSearchQuery, ctx: &SongSearchContext
         hits.push(i as u32);
     }
 
+    // 曲名で全部当たる曲があればそれだけ。無ければ説明文も入れて全部当たる曲。それも無ければ
+    // 一部だけ当たる曲を「近い曲」として、当たった語の多い順に出す。
+    let mut near = false;
+    if !words.is_empty() {
+        let title: Vec<u32> = hits.iter().copied().filter(|i| word_hits[i].0).collect();
+        let full: Vec<u32> = hits.iter().copied().filter(|i| word_hits[i].1 == words.len()).collect();
+        if !title.is_empty() {
+            hits = title;
+        } else if !full.is_empty() {
+            hits = full;
+        } else {
+            near = true;
+        }
+    }
+
     let (sort, asc) = effective_sort(q);
     let first_dates = |song: u32| -> Option<String> {
         // 条件に合った初披露があればその日、無ければその曲の初披露の日。
@@ -959,6 +987,11 @@ pub fn song_search(snap: &Snapshot, q: &SongSearchQuery, ctx: &SongSearchContext
         }
     }
 
+    if near {
+        // 並びは保ったまま、当たった語の多い順に (安定な並べ替え)。
+        hits.sort_by_key(|i| std::cmp::Reverse(word_hits[i].1));
+    }
+
     let first_time_asked = q.performed.iter().any(|p| p.first_time);
     hits.into_iter()
         .map(|song| {
@@ -970,7 +1003,7 @@ pub fn song_search(snap: &Snapshot, q: &SongSearchQuery, ctx: &SongSearchContext
             } else {
                 (None, None)
             };
-            SongSearchHit { song, note, count }
+            SongSearchHit { song, note, count, near }
         })
         .collect()
 }
@@ -991,7 +1024,7 @@ fn first_time_note(snap: &Snapshot, items: &[u32]) -> Option<String> {
 }
 
 /// `2025-03-30` → `2025.03.30`。
-fn display_date(date: &str) -> String {
+pub(crate) fn display_date(date: &str) -> String {
     date.replace('-', ".")
 }
 
@@ -1231,6 +1264,23 @@ mod tests {
             .into_iter()
             .map(|h| bundle_snapshot().songs[h.song as usize].title.clone())
             .collect()
+    }
+
+    #[test]
+    fn words_not_in_titles_search_what_the_song_is_and_fall_back_to_near_songs() {
+        let snap = bundle_snapshot();
+        let title = |h: &SongSearchHit| snap.songs[h.song as usize].title.clone();
+        // 曲名に無い語は説明文 (CD 名・初出のメモ) から。
+        let hits = song_search(snap, &words("Team1st"), &SongSearchContext::default());
+        assert!(hits.iter().any(|h| title(h) == "Star Impression"));
+        assert!(hits.iter().all(|h| !h.near));
+        // 曲名に当たる語は曲名だけ (同じ CD の別の曲は出さない)。
+        assert_eq!(song_search(snap, &words("GO MY WAY！！"), &SongSearchContext::default()).len(), 7);
+        // 語が全部当たる曲が無ければ、一部当たる曲を「近い曲」として当たった数の多い順に。
+        let q = SongSearchQuery { words: vec!["Team1st".into(), "ふわふわしたやつ".into()], ..SongSearchQuery::default() };
+        let hits = song_search(snap, &q, &SongSearchContext::default());
+        assert!(!hits.is_empty() && hits.iter().all(|h| h.near));
+        assert!(hits.iter().any(|h| title(h) == "Star Impression"));
     }
 
     fn words(w: &str) -> SongSearchQuery {
