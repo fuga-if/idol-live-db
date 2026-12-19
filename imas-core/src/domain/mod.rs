@@ -140,6 +140,7 @@ pub mod snapshot_build;
 pub mod singer_compact;
 pub mod song_credit_label;
 pub mod song_dates;
+pub mod song_streams;
 pub mod song_detail_queries;
 pub mod song_family;
 pub mod song_guess;

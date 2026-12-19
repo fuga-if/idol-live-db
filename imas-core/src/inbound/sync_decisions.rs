@@ -265,7 +265,7 @@ mod tests {
 
     #[test]
     fn progress_fraction_delegates() {
-        assert_eq!(sync_progress_fraction("ブランド".into(), vec![]), Some(1.0 / 24.0));
+        assert_eq!(sync_progress_fraction("ブランド".into(), vec![]), Some(1.0 / 25.0));
         assert_eq!(sync_progress_fraction("参考動画".into(), vec![]), Some(1.0));
         assert_eq!(sync_progress_fraction("存在しない".into(), vec![]), None);
         // available_record_types を渡すと分母がそちらに縮む。

@@ -19,6 +19,7 @@ import uniffi.imas_core.CkShowCastRow
 import uniffi.imas_core.CkShowRow
 import uniffi.imas_core.CkShowTicketRow
 import uniffi.imas_core.CkSongArtistRow
+import uniffi.imas_core.CkSongStreamRow
 import uniffi.imas_core.CkTicketSaleRow
 import uniffi.imas_core.CkSongRow
 import uniffi.imas_core.CkSongVideoRow
@@ -80,6 +81,7 @@ class SyncMappersCoverageTest {
         Case(CkSongVideoRow::class.java, CkRow::SongVideo, SyncMappers::songVideos),
         Case(CkShowTicketRow::class.java, CkRow::ShowTicket, SyncMappers::showTickets),
         Case(CkTicketSaleRow::class.java, CkRow::TicketSale, SyncMappers::ticketSales),
+        Case(CkSongStreamRow::class.java, CkRow::SongStream, SyncMappers::songStreams),
         Case(CkIdolFacetRow::class.java, CkRow::IdolFacet, SyncMappers::idolFacets),
         Case(CkIdolHairstyleRow::class.java, CkRow::IdolHairstyle, SyncMappers::idolHairstyles),
     )

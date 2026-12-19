@@ -659,6 +659,8 @@ final class CloudKitSyncEngine: @unchecked Sendable {
             try database.upsertShowTickets(mapped(CKRecordMapper.showTicket))
         case "TicketSale":
             try database.upsertTicketSales(mapped(CKRecordMapper.ticketSale))
+        case "SongStream":
+            try database.upsertSongStreams(mapped(CKRecordMapper.songStream))
         case "VenueName":
             try database.upsertVenueNames(mapped(CKRecordMapper.venueName))
         case "VenueHall":

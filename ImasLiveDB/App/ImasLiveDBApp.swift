@@ -275,6 +275,11 @@ struct ImasLiveDBApp: App {
             }
             // 公演の画面を直接開く起動 (SHOW_PAGE_PREVIEW) は、全画面で重ねずライブのタブに積む
             // (ContentView / EventListView)。タブバーを残すため。
+            // 曲の詳細を直接開く (DEBUG のみ。SONG_DETAIL_PREVIEW 未指定なら何も出ない)。
+            .fullScreenCover(isPresented: .constant(SongDetailPreviewHarness.envTarget != nil)) {
+                SongDetailPreviewHarness(songId: SongDetailPreviewHarness.envTarget ?? "")
+                    .environment(appDatabase)
+            }
             // ノートの一覧 (消す・通報する) の見た目確認用 (DEBUG のみ。サンプルで、本番 API に触らない)。
             .debugHarnessCover(NotesPreviewHarness.envMode != nil) {
                 NotesPreviewHarness(mode: NotesPreviewHarness.envMode ?? .everyone)

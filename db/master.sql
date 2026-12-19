@@ -118346,6 +118346,15 @@ INSERT INTO "song_artists" VALUES('sc_還り水-kaerimizu-','sc_有栖川夏葉'
 INSERT INTO "song_artists" VALUES('sc_還り水-kaerimizu-','sc_桑山千雪','original');
 INSERT INTO "song_artists" VALUES('sc_還り水-kaerimizu-','sc_白瀬咲耶','original');
 INSERT INTO "song_artists" VALUES('sc_還り水-kaerimizu-','sc_風野灯織','original');
+CREATE TABLE song_streams (
+  song_id TEXT NOT NULL,
+  service TEXT NOT NULL,
+  service_id TEXT,
+  available INTEGER NOT NULL,
+  checked_at TEXT NOT NULL,
+  PRIMARY KEY (service, song_id),
+  FOREIGN KEY (song_id) REFERENCES songs(id) ON DELETE CASCADE
+);
 CREATE TABLE song_units (
   song_id TEXT NOT NULL,
   unit_id TEXT NOT NULL,
@@ -130021,6 +130030,7 @@ CREATE INDEX idx_venue_halls_venue ON venue_halls(venue_id);
 CREATE INDEX idx_shows_venue_id ON shows(venue_id);
 CREATE INDEX idx_idol_voice_actors_idol ON idol_voice_actors(idol_id);
 CREATE INDEX idx_ticket_sales_event ON ticket_sales(event_id);
+CREATE INDEX idx_song_streams_song ON song_streams(song_id);
 CREATE INDEX idx_idol_facets_idol ON idol_facets(idol_id, facet);
 CREATE INDEX idx_idol_hairstyles_idol ON idol_hairstyles(idol_id, sort_order);
 CREATE UNIQUE INDEX idx_idol_hairstyles_main ON idol_hairstyles(idol_id) WHERE is_main = 1;

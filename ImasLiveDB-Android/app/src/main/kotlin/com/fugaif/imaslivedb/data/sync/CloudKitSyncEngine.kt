@@ -229,6 +229,10 @@ class CloudKitSyncEngine(
             { d, rows, _ -> d.upsertTicketSales(SyncMappers.ticketSales(rows)) },
             { d, keys -> deleteInChunks(keys, d::deleteTicketSales) },
             { d -> d.ticketSaleIds() }),
+        // 曲がサブスク・ストアにあるか。songs にだけ依存する。PK は (service, song_id) の順。
+        "SongStream" to StepIo(
+            { d, rows, _ -> d.upsertSongStreams(SyncMappers.songStreams(rows)) },
+            { d, keys -> keys.forEach { d.deleteSongStream(it[0], it[1]) } }),
         // アイドルの項目・髪型。idols にだけ依存するので、アイドルが入った後ならいつでもよい
         // (コアの STEPS_IN_FK_ORDER と同じ理由づけ)。
         "IdolFacet" to StepIo(

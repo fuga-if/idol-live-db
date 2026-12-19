@@ -487,6 +487,19 @@ pub struct CkShowTicketRow {
     pub archive_ends_at: Option<String>,
 }
 
+/// song_streams (`SongStream`)
+///
+/// 曲がサブスク・ストアで聴ける (買える) かの記録。`available` は 1 = 聴ける
+/// (`itunes` は買える) / 0 = 無い。行が無いのは未確認。
+#[derive(uniffi::Record, serde::Serialize, Clone, Debug, PartialEq)]
+pub struct CkSongStreamRow {
+    pub song_id: String,
+    pub service: String,
+    pub service_id: Option<String>,
+    pub available: bool,
+    pub checked_at: String,
+}
+
 /// ticket_sales
 ///
 /// チケット受付。`kind` と日時は**検査しない** (取り込みは寛容にし、検査は domain
@@ -689,6 +702,7 @@ pub enum CkRow {
     SongVideo { row: CkSongVideoRow },
     ShowTicket { row: CkShowTicketRow },
     TicketSale { row: CkTicketSaleRow },
+    SongStream { row: CkSongStreamRow },
     IdolFacet { row: CkIdolFacetRow },
     IdolHairstyle { row: CkIdolHairstyleRow },
 }
@@ -1114,6 +1128,19 @@ pub fn show_ticket(record: &CkRecordInput) -> Option<CkShowTicketRow> {
     })
 }
 
+pub fn song_stream(record: &CkRecordInput) -> Option<CkSongStreamRow> {
+    let f = Fields::new(record);
+    let song_id = f.required("songId")?;
+    let service = f.required("service")?;
+    Some(CkSongStreamRow {
+        song_id,
+        service,
+        service_id: f.str("serviceId"),
+        available: f.bool_value("available", false),
+        checked_at: f.str_or("checkedAt", ""),
+    })
+}
+
 pub fn ticket_sale(record: &CkRecordInput) -> Option<CkTicketSaleRow> {
     let f = Fields::new(record);
     let id = f.entity_id()?;
@@ -1166,6 +1193,7 @@ pub fn map_record(record_type: &str, record: &CkRecordInput, now_millis: i64) ->
         "SongVideo" => song_video(record, now_millis).map(|row| CkRow::SongVideo { row }),
         "ShowTicket" => show_ticket(record).map(|row| CkRow::ShowTicket { row }),
         "TicketSale" => ticket_sale(record).map(|row| CkRow::TicketSale { row }),
+        "SongStream" => song_stream(record).map(|row| CkRow::SongStream { row }),
         "IdolFacet" => idol_facet(record).map(|row| CkRow::IdolFacet { row }),
         "IdolHairstyle" => idol_hairstyle(record).map(|row| CkRow::IdolHairstyle { row }),
         _ => None,
@@ -1282,6 +1310,7 @@ pub const INGESTED_RECORD_TYPES: &[&str] = &[
     "SongVideo",
     "ShowTicket",
     "TicketSale",
+    "SongStream",
     "IdolFacet",
     "IdolHairstyle",
 ];
@@ -1455,6 +1484,29 @@ mod tests {
     }
 
     /// 形態が欠けていれば現地扱い (参加形態の既定と同じ約束)。
+    #[test]
+    fn song_stream_reads_every_column() {
+        let r = rec(
+            "song_streams-apple_music-s1",
+            &[
+                ("songId", text("s1")),
+                ("service", text("apple_music")),
+                ("serviceId", text("1659369317")),
+                ("available", int(1)),
+                ("checkedAt", text("2026-12-20")),
+            ],
+        );
+        let row = song_stream(&r).unwrap();
+        assert_eq!(row.song_id, "s1");
+        assert_eq!(row.service, "apple_music");
+        assert_eq!(row.service_id.as_deref(), Some("1659369317"));
+        assert!(row.available);
+        assert_eq!(row.checked_at, "2026-12-20");
+        let off = song_stream(&rec("x", &[("songId", text("s1")), ("service", text("spotify")), ("available", int(0))])).unwrap();
+        assert!(!off.available);
+        assert!(song_stream(&rec("y", &[("service", text("spotify"))])).is_none());
+    }
+
     #[test]
     fn show_ticket_defaults_to_live() {
         let r = rec("t2", &[("showId", text("s1")), ("name", text("S席")), ("price", int(13_200))]);

@@ -124,6 +124,15 @@ CREATE TABLE ticket_sales (
   FOREIGN KEY (event_id) REFERENCES events(id) ON DELETE CASCADE
 );
 CREATE TABLE song_artists (song_id TEXT NOT NULL, idol_id TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'original', PRIMARY KEY (song_id, idol_id, role));
+CREATE TABLE song_streams (
+  song_id TEXT NOT NULL,
+  service TEXT NOT NULL,
+  service_id TEXT,
+  available INTEGER NOT NULL,
+  checked_at TEXT NOT NULL,
+  PRIMARY KEY (service, song_id),
+  FOREIGN KEY (song_id) REFERENCES songs(id) ON DELETE CASCADE
+);
 CREATE TABLE song_units (
   song_id TEXT NOT NULL,
   unit_id TEXT NOT NULL,
@@ -193,6 +202,7 @@ CREATE INDEX idx_songs_unit_version ON songs(unit_version_id);
 CREATE INDEX idx_staff_birthday ON staff(birthday);
 CREATE INDEX idx_staff_brand ON staff(brand_id);
 CREATE INDEX idx_ticket_sales_event ON ticket_sales(event_id);
+CREATE INDEX idx_song_streams_song ON song_streams(song_id);
 CREATE INDEX idx_unit_versions_unit ON unit_versions(unit_id);
 CREATE INDEX idx_venue_halls_venue ON venue_halls(venue_id);
 CREATE INDEX idx_venue_names_venue ON venue_names(venue_id);

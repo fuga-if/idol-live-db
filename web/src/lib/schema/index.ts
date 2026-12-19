@@ -134,6 +134,7 @@ export type { SongQuery } from "./SongQuery";
 export type { SortOption } from "./SortOption";
 export type { StatTile } from "./StatTile";
 export type { StubWeekday } from "./StubWeekday";
+export type { SubscriptionFilter } from "./SubscriptionFilter";
 export type { TagBadge } from "./TagBadge";
 export type { TagChipDto } from "./TagChipDto";
 export type { TagListItem } from "./TagListItem";

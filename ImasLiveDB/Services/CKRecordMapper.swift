@@ -35,6 +35,7 @@ enum CKRecordMapper {
         case .costumeWear(let row): costumeWear(row)
         case .showTicket(let row): showTicket(row)
         case .ticketSale(let row): ticketSale(row)
+        case .songStream(let row): songStream(row)
         case .idolFacet(let row): idolFacet(row)
         case .idolHairstyle(let row): idolHairstyle(row)
         case .venueName(let row): venueName(row)
@@ -261,6 +262,19 @@ enum CKRecordMapper {
             startsAt: row.startsAt, endsAt: row.endsAt, resultAt: row.resultAt, url: row.url,
             note: row.note, sourceUrl: row.sourceUrl, sortOrder: row.sortOrder
         )
+    }
+
+    /// 曲がサブスク・ストアにあるか。判定はコア (domain/song_streams.rs) が持つ。
+    static func songStream(_ row: CkSongStreamRow) -> SongStreamRecord {
+        return SongStreamRecord(
+            songId: row.songId, service: row.service, serviceId: row.serviceId,
+            available: row.available, checkedAt: row.checkedAt
+        )
+    }
+
+    static func songStream(from record: CKRecord) -> SongStreamRecord? {
+        guard case .songStream(let row)? = mapped(record, as: "SongStream") else { return nil }
+        return songStream(row)
     }
 
     static func ticketSale(from record: CKRecord) -> TicketSaleRecord? {

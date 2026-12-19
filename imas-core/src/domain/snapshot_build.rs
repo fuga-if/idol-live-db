@@ -13,7 +13,7 @@ use crate::domain::snapshot::{
     Anniversary, Brand, BrandMemberLink, Costume, CostumeWear, Creator, Event, EventRelease, Idol,
     IdolBrandLink, IdolSongLink,
     IdolVoiceActor, SetlistItem, Show, ShowCastLink, ShowCastPerformer, Snapshot, Song, SongArtistLink, Staff,
-    IdolFacetRow, IdolHairstyleRow, ShowArchiveRow, TicketSaleRow, Unit, Venue, VenueHall, VenueName,
+    IdolFacetRow, IdolHairstyleRow, ShowArchiveRow, SongStreamRow, TicketSaleRow, Unit, Venue, VenueHall, VenueName,
 };
 use crate::domain::text_search_index::TextSearchIndex;
 
@@ -54,6 +54,9 @@ pub struct RawTables {
     /// 配信のアーカイブ期間 (`show_tickets` の期間の入った行だけ)。同じく後から足した表。
     #[serde(default)]
     pub show_archives: Vec<ShowArchiveRow>,
+    /// サブスク・ストアの記録 (`song_streams`)。後から足した表なので既定値を許す。
+    #[serde(default)]
+    pub song_streams: Vec<SongStreamRow>,
     /// アイドルの項目 (idol_facets)。ブラウザには配らない (`shippable_tables` が空にする)。
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub idol_facets: Vec<IdolFacetRow>,
@@ -104,6 +107,7 @@ pub fn build(raw: RawTables) -> Snapshot {
         costume_wears,
         ticket_sales,
         mut show_archives,
+        song_streams,
         mut idol_facets,
         mut idol_hairstyles,
         song_artists,
@@ -471,6 +475,17 @@ pub fn build(raw: RawTables) -> Snapshot {
 
     // ticket_sales → (sort_order ASC, starts_at ASC (None 末尾), id ASC)。
     // domain::ticket_sales::sort_sales と同じ並び規約 (文字列としての ISO 表記の順で足りる)。
+    // song_streams → 曲ごと、サービス名の昇順。
+    let mut streams_by_song: Vec<Vec<u32>> = vec![Vec::new(); songs.len()];
+    for (i, st) in song_streams.iter().enumerate() {
+        if let Some(list) = streams_by_song.get_mut(st.song as usize) {
+            list.push(i as u32);
+        }
+    }
+    for list in &mut streams_by_song {
+        list.sort_by(|&a, &b| song_streams[a as usize].service.cmp(&song_streams[b as usize].service));
+    }
+
     let mut ticket_sales_by_event: Vec<Vec<u32>> = vec![Vec::new(); events.len()];
     for (i, sale) in ticket_sales.iter().enumerate() {
         ticket_sales_by_event[sale.event as usize].push(i as u32);
@@ -679,6 +694,7 @@ pub fn build(raw: RawTables) -> Snapshot {
         costume_wears,
         ticket_sales,
         show_archives,
+        song_streams,
         idol_facets,
         idol_facets_by_idol,
         idol_hairstyles,
@@ -712,6 +728,7 @@ pub fn build(raw: RawTables) -> Snapshot {
         shows_by_venue_label,
         releases_by_event,
         ticket_sales_by_event,
+        streams_by_song,
         wears_by_show,
         wears_by_setlist_item,
         wears_by_costume,
@@ -839,6 +856,7 @@ mod playback_tests {
             costume_wears: vec![],
             ticket_sales: vec![],
             show_archives: vec![],
+            song_streams: Vec::new(),
             idol_facets: vec![],
             idol_hairstyles: vec![],
             song_artists: vec![],
