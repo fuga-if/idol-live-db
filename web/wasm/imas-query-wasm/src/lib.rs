@@ -3,7 +3,7 @@
 //! **規則はここに無い。** やることは 3 つだけ:
 //!   1. Web 出面が配った生テーブル (JSON) を `RawTables` に戻す
 //!   2. `snapshot_build::build` で Snapshot を組む (索引はここで組み直す。派生は配らない)
-//!   3. `song_list_indexes` / `list_facets` などコアの関数をそのまま呼び、結果を JSON で返す
+//!   3. `song_search` / `list_facets` などコアの関数をそのまま呼び、結果を JSON で返す (楽曲の検索の口は `song_search_view.rs`)
 //!
 //! 条件の解釈も並び順も、選択肢の集合も `imas-core` の domain が持っているので、アプリと web で
 //! 結果が食い違う余地が無い。選択肢の型 (`SongFacets` / `IdolFacets`) も domain にあり、
@@ -11,7 +11,7 @@
 
 use imas_core::domain::snapshot::Snapshot;
 use imas_core::domain::snapshot_build::{self, RawTables};
-use imas_core::domain::song_list_queries::{song_list_indexes, SongQuery};
+use imas_core::domain::song_search::{self, SongSearchContext};
 use imas_core::domain::idol_list_filtering::{
     filter_idol_list, idol_list_entries, sort_idol_list, IdolListEntry, IdolQuery,
 };
@@ -27,6 +27,7 @@ use wasm_bindgen::prelude::*;
 
 pub mod marks;
 pub mod notes;
+pub mod song_search_view;
 
 /// 組み立て済みの Snapshot を握るハンドル。
 ///
@@ -59,12 +60,13 @@ impl Query {
     ///
     /// 添字ではなく id を返すのは、ページの行と Snapshot の添字を結び付けないため。
     /// 添字で渡すと、配った生テーブルとページの生成が同じ版であることが暗黙の前提になる。
+    ///
+    /// 条件は `SongSearchQuery` の JSON。旧い形 (`SongQuery` = ページの `queryBase`・旧い URL) も
+    /// そのまま読む (読み替えはコアの `SongSearchQuery::from_json`)。
     pub fn song_ids(&self, query_json: &str) -> Result<Vec<String>, JsValue> {
-        let q: SongQuery = serde_json::from_str(query_json)
-            .map_err(|e| JsValue::from_str(&format!("条件を読めない: {e}")))?;
-        let indexes =
-            song_list_indexes(&self.snap, &q.to_filter(), q.sort_order(), q.ascending, &[], &[]);
-        Ok(indexes.iter().map(|&i| self.snap.songs[i as usize].id.clone()).collect())
+        let q = self.search_query(query_json)?;
+        let hits = song_search::song_search(&self.snap, &q, &SongSearchContext::default());
+        Ok(hits.iter().map(|h| self.snap.songs[h.song as usize].id.clone()).collect())
     }
 
     /// 楽曲一覧の選択肢 (`list_facets::SongFacets` の JSON)。**中身を決めるのは domain** で、JS は並べるだけ。
@@ -669,13 +671,11 @@ mod tests {
         ] {
             let got = query.song_ids(q).expect(q);
             let want: Vec<String> = {
-                let sq: SongQuery = serde_json::from_str(q).unwrap();
-                imas_core::domain::song_list_queries::song_list_indexes(
-                    &from_db, &sq.to_filter(), sq.sort_order(), sq.ascending, &[], &[],
-                )
-                .iter()
-                .map(|&i| from_db.songs[i as usize].id.clone())
-                .collect()
+                let sq = song_search::SongSearchQuery::from_json(&from_db, q).unwrap();
+                song_search::song_search(&from_db, &sq, &SongSearchContext::default())
+                    .iter()
+                    .map(|h| from_db.songs[h.song as usize].id.clone())
+                    .collect()
             };
             assert_eq!(got, want, "条件 {q} で結果が違う");
         }
