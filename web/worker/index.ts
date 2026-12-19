@@ -9,15 +9,22 @@
 
 import { SESSION, SIGNED_IN, handleApi, handleAuth, readCookie, safeNext, signedInCookie, type AuthEnv } from "./auth";
 import {
+  CARD_CACHE_SECONDS,
   MAX_COMMENTS,
   MAX_ENTRIES,
+  NOT_FOUND_CACHE_SECONDS,
+  cachedCards,
+  cardCacheUrl,
   cardKeys,
   createPage,
   fetchCards,
   listPage as pollListPage,
   matchPoll,
   matchSegments,
+  parseCardsQuery,
   pollPage,
+  type Card,
+  type CardCache,
   type PollComments,
   type PollDetail,
   type PollRoute,
@@ -397,9 +404,10 @@ export function csp(fromAssets: string | null): string {
   return `${base.replace(/img-src ([^;]*)/, (_, v: string) => `img-src ${v} ${IMAGE_HOSTS.join(" ")}`)}; frame-src ${PLAYER_HOST}`;
 }
 
-async function notFound(env: Env, status: number): Promise<Response> {
+async function notFound(env: Env, status: number, cacheSeconds = 0): Promise<Response> {
   const page = await env.ASSETS.fetch(new Request(`${SITE_ORIGIN}/404.html`));
-  return new Response(page.body, { status, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+  const cacheControl = cacheSeconds > 0 ? `public, max-age=${cacheSeconds}` : "no-store";
+  return new Response(page.body, { status, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": cacheControl } });
 }
 
 function unavailable(env: Env): Promise<Response> {
@@ -420,7 +428,7 @@ function unavailable(env: Env): Promise<Response> {
 
 async function servePolls(request: Request, url: URL, env: Env, ctx: ExecutionContext): Promise<Response> {
   if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method Not Allowed", { status: 405, headers: { Allow: "GET, HEAD" } });
-  if (url.pathname === "/polls/cards.json") return pollCardsJson(url, env);
+  if (url.pathname === "/polls/cards.json") return pollCardsJson(url, env, ctx);
   const seg = matchSegments(url.pathname);
   if (seg) return pollSegmentsJson(seg, url, env, ctx);
   const route = matchPoll(url.pathname, url.searchParams);
@@ -433,7 +441,8 @@ async function servePolls(request: Request, url: URL, env: Env, ctx: ExecutionCo
   const hit = await cache.match(key);
   if (hit) return hit;
   const res = await buildPoll(route, env);
-  if (res.status === 200) ctx.waitUntil(cache.put(key, res.clone()));
+  // 無いお題 (404) も短く置く。置かないと、無い id を開くたびに API と D1 を読む。
+  if (res.status === 200 || res.status === 404) ctx.waitUntil(cache.put(key, res.clone()));
   return res;
 }
 
@@ -455,7 +464,7 @@ async function buildPoll(route: PollRoute, env: Env): Promise<Response> {
       api<PollComments>(env, `/polls/${id}/comments?sort=popular&limit=${MAX_COMMENTS}`).catch(() => 0),
       pollTexts(env),
     ]);
-    if (typeof r === "number") return r === 404 ? notFound(env, 404) : pollsUnavailable(env);
+    if (typeof r === "number") return r === 404 ? notFound(env, 404, NOT_FOUND_CACHE_SECONDS) : pollsUnavailable(env);
     const c = typeof comments === "number" ? null : comments;
     const keys = [...r.entries.slice(0, MAX_ENTRIES).map((e) => e.entity_id), ...(c?.comments ?? []).flatMap((m) => (m.entityId ? [m.entityId] : []))];
     const cards = await fetchCards(read, keys.flatMap((e) => cardKeys(r.poll.target_type, e)));
@@ -503,41 +512,55 @@ async function pollSegmentsJson(id: string, url: URL, env: Env, ctx: ExecutionCo
     return new Response('{"error":"unavailable"}', { status: 503, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
   }
   const ok = upstream.status === 200;
+  // 無いお題 (404) は短く置く (無い id を開くたびに API と D1 を読まないため)。締切前 (409) などは置かない。
+  const missing = upstream.status === 404;
   const res = new Response(upstream.body, {
     status: upstream.status,
     headers: {
       "Content-Type": "application/json; charset=utf-8",
       "X-Content-Type-Options": "nosniff",
-      "Cache-Control": ok ? "public, max-age=3600" : "no-store",
+      "Cache-Control": ok ? "public, max-age=3600" : missing ? `public, max-age=${NOT_FOUND_CACHE_SECONDS}` : "no-store",
     },
   });
-  if (ok) ctx.waitUntil(cache.put(key, res.clone()));
+  if (ok || missing) ctx.waitUntil(cache.put(key, res.clone()));
   return res;
 }
 
 /**
  * 島が後から足す候補 (伏せたお題で自分が入れた候補・ピッカーで選んだ候補) の名前。
- * /polls/cards.json?keys=song:<id>,… を API の /cards へ回し、5 分エッジに置く。
+ * /polls/cards.json?keys=song:<id>,… を API の /cards へ回す。
+ * エッジには札を 1 枚ずつ 5 分置き、置いていない札だけを API に聞く。鍵の組み合わせごとに置くと、
+ * 組み合わせを変えるたびに API と D1 を読ませられる (この口はログインも App Attest も無しで開いている)。
  */
-async function pollCardsJson(url: URL, env: Env): Promise<Response> {
+async function pollCardsJson(url: URL, env: Env, ctx: ExecutionContext): Promise<Response> {
   const headers = { "Content-Type": "application/json; charset=utf-8", "X-Content-Type-Options": "nosniff" };
-  const keys = (url.searchParams.get("keys") ?? "").split(",").filter(Boolean);
-  if (keys.length === 0 || keys.length > 100 || keys.some((k) => !/^(song|idol|unit|event|show):[^/]{1,200}$/.test(k))) {
+  const keys = parseCardsQuery(url.searchParams.get("keys"));
+  if (!keys) {
     return new Response('{"cards":{}}', { status: 400, headers: { ...headers, "Cache-Control": "no-store" } });
   }
   const cache = (caches as unknown as CacheStorage).default;
-  const key = new Request(`${url.origin}/polls/cards.json?${new URLSearchParams({ keys: [...keys].sort().join(",") })}`, { method: "GET" });
-  const hit = await cache.match(key);
-  if (hit) return hit;
-  let cards: Record<string, unknown>;
+  const store: CardCache = {
+    async get(k) {
+      const hit = await cache.match(new Request(cardCacheUrl(url.origin, k), { method: "GET" }));
+      if (!hit) return undefined;
+      try {
+        return ((await hit.json()) as { card: Card | null }).card;
+      } catch {
+        return undefined;
+      }
+    },
+    put(k, card) {
+      const res = new Response(JSON.stringify({ card }), { headers: { ...headers, "Cache-Control": `public, max-age=${CARD_CACHE_SECONDS}` } });
+      ctx.waitUntil(cache.put(new Request(cardCacheUrl(url.origin, k), { method: "GET" }), res));
+    },
+  };
+  let cards: Record<string, Card>;
   try {
-    cards = await fetchCards((path) => env.API.fetch(`${API}${path}`), keys);
+    cards = await cachedCards(keys, store, (path) => env.API.fetch(`${API}${path}`));
   } catch {
     return new Response('{"cards":{}}', { status: 503, headers: { ...headers, "Cache-Control": "no-store" } });
   }
-  const res = new Response(JSON.stringify({ cards }), { status: 200, headers: { ...headers, "Cache-Control": "public, max-age=300" } });
-  await cache.put(key, res.clone());
-  return res;
+  return new Response(JSON.stringify({ cards }), { status: 200, headers: { ...headers, "Cache-Control": `public, max-age=${CARD_CACHE_SECONDS}` } });
 }
 
 function pollsUnavailable(env: Env): Promise<Response> {

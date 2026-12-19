@@ -16,6 +16,10 @@ export { VOTE_LIMIT, cardKeys, entryView, rowHtml, type Card };
 
 /** 札を 1 度に引ける数 (imas-live-api の MAX_CARD_KEYS と同じ)。 */
 const CARD_CHUNK = 100;
+/** /polls/cards.json の札を 1 枚ずつエッジに置く秒数 (API の /cards の公開キャッシュと同じ 5 分)。 */
+export const CARD_CACHE_SECONDS = 300;
+/** 無いお題 (404) のページと属性別の結果をエッジに置く秒数。 */
+export const NOT_FOUND_CACHE_SECONDS = 60;
 /** 1 件のページに並べる候補の上限 (札を引く回数を抑える)。 */
 export const MAX_ENTRIES = 300;
 
@@ -189,10 +193,13 @@ export function pollPage(d: PollDetail, cards: Record<string, Card>, nowMs: numb
     .slice(0, MAX_ENTRIES)
     .map((e) => ({ e, v: entryView(p.target_type, e.entity_id, cards) }))
     .filter((x): x is { e: { entity_id: string; vote_count: number }; v: EntryView } => x.v !== null);
+  // 順位は札で絞る前の並び (API の票数の順) で数える。札の無い候補 (マスタから消えた) を飛ばしても、
+  // その下の候補の順位が繰り上がらない。
+  const rankOf = new Map(d.entries.map((e, i) => [e.entity_id, i + 1]));
   const items = rows
     .map(
-      ({ e, v }, i) =>
-        `<li class="poll-entry" data-entity="${esc(e.entity_id)}"${hidden ? "" : ` data-votes="${e.vote_count}"`}>${rowHtml(v, hidden ? null : i + 1, hidden ? null : e.vote_count)}` +
+      ({ e, v }) =>
+        `<li class="poll-entry" data-entity="${esc(e.entity_id)}"${hidden ? "" : ` data-votes="${e.vote_count}"`}>${rowHtml(v, hidden ? null : rankOf.get(e.entity_id) ?? null, hidden ? null : e.vote_count)}` +
         `<button type="button" class="poll-entry__vote" data-poll-vote hidden>投票</button></li>`
     )
     .join("");
@@ -236,7 +243,7 @@ export function pollPage(d: PollDetail, cards: Record<string, Card>, nowMs: numb
 }
 
 /** 札をまとめて引く (100 件ずつ)。読めなかった分は無いものとして扱う。 */
-export async function fetchCards(read: (path: string) => Promise<Response>, keys: string[]): Promise<Record<string, Card>> {
+export async function fetchCards(read: (path: string) => Promise<Response>, keys: string[], strict = false): Promise<Record<string, Card>> {
   const uniq = [...new Set(keys)];
   const chunks: string[][] = [];
   for (let i = 0; i < uniq.length; i += CARD_CHUNK) chunks.push(uniq.slice(i, i + CARD_CHUNK));
@@ -244,11 +251,57 @@ export async function fetchCards(read: (path: string) => Promise<Response>, keys
   await Promise.all(
     chunks.map(async (c) => {
       const res = await read(`/cards?keys=${c.map(encodeURIComponent).join(",")}`);
-      if (!res.ok) return;
+      if (!res.ok) {
+        if (strict) throw new Error(`cards ${res.status}`);
+        return;
+      }
       const body = (await res.json()) as { cards?: Record<string, Card> };
       Object.assign(out, body.cards ?? {});
     })
   );
+  return out;
+}
+
+/** `/polls/cards.json` の keys (`song:<id>,…`、100 件まで)。不正なら null。 */
+export function parseCardsQuery(raw: string | null): string[] | null {
+  const keys = [...new Set((raw ?? "").split(",").filter(Boolean))];
+  if (keys.length === 0 || keys.length > CARD_CHUNK) return null;
+  return keys.every((k) => /^(song|idol|unit|event|show):[^/]{1,200}$/.test(k)) ? keys : null;
+}
+
+/** 札 1 枚ぶんのエッジのキャッシュの鍵。 */
+export function cardCacheUrl(origin: string, key: string): string {
+  return `${origin}/polls/cards/${encodeURIComponent(key)}`;
+}
+
+/**
+ * 札 1 枚ずつのキャッシュ。get は置いていなければ undefined、「無い札」として置いたなら null。
+ */
+export type CardCache = {
+  get(key: string): Promise<Card | null | undefined>;
+  put(key: string, card: Card | null): void;
+};
+
+/**
+ * 札をキャッシュから 1 枚ずつ引き、置いていない分だけ API に聞いて置く。API が無いと答えた札も null で置く
+ * (同じ無い札を何度聞かれても API を読まない)。API が読めなければ投げる (何も置かない)。
+ */
+export async function cachedCards(keys: string[], cache: CardCache, read: (path: string) => Promise<Response>): Promise<Record<string, Card>> {
+  const uniq = [...new Set(keys)];
+  const out: Record<string, Card> = {};
+  const misses: string[] = [];
+  const got = await Promise.all(uniq.map(async (k) => [k, await cache.get(k)] as const));
+  for (const [k, card] of got) {
+    if (card === undefined) misses.push(k);
+    else if (card) out[k] = card;
+  }
+  if (misses.length === 0) return out;
+  const fresh = await fetchCards(read, misses, true);
+  for (const k of misses) {
+    const card = fresh[k] ?? null;
+    cache.put(k, card);
+    if (card) out[k] = card;
+  }
   return out;
 }
 

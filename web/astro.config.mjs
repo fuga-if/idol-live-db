@@ -204,6 +204,8 @@ export default defineConfig({
     copyGeneratedAssets(),
     writeHeaders(),
     sitemap({
+      // お題の一覧は Worker がその場で組む (Astro は焼かない) ので、ここで足す。
+      customPages: ["https://idollivedb.fugaapp.site/polls/"],
       filter: (page) =>
         !page.includes("/404") &&
         // ノートの枠 (web の Worker が中身を差し込む土台)。直接は開かない。

@@ -1,6 +1,6 @@
 // お題のページ (docs/WEB-POLLS.md): Worker が組む一覧と 1 件、中継の口、島の判断。
 import { describe, expect, it } from "vitest";
-import { cardKeys, commentsHtml, createPage, entryView, listPage, matchPoll, matchSegments, pollPage, rowHtml, type PollComments, type PollDetail, type PollRow, type PollTexts } from "../worker/polls";
+import { cachedCards, cardKeys, commentsHtml, createPage, entryView, listPage, matchPoll, matchSegments, parseCardsQuery, pollPage, rowHtml, type CardCache, type PollComments, type PollDetail, type PollRow, type PollTexts } from "../worker/polls";
 import { tabHtml } from "../src/lib/poll-segments";
 import { apiAllowed, safeNext } from "../worker/auth";
 import { buttonState, failureMessage, meLine, shareTarget } from "../src/lib/poll-vote";
@@ -190,6 +190,65 @@ describe("1 件のページ", () => {
     const { main } = pollPage(detail({ candidate_scope: "brand", scope_brand_ids: ["ml", "<x>"] }), cards, NOW);
     expect(main).toContain('data-poll-brands="ml,&lt;x&gt;"');
     expect(pollPage(detail(), cards, NOW).main).not.toContain("data-poll-brands");
+  });
+});
+
+describe("順位", () => {
+  it("札の無い候補を飛ばしても、下の候補の順位は繰り上がらない", () => {
+    const entries = [
+      { entity_id: "gone", vote_count: 9 },
+      { entity_id: "s1", vote_count: 5 },
+    ];
+    const { main } = pollPage(detail({}, entries), cards, NOW);
+    expect(main).not.toContain('data-entity="gone"');
+    expect(main).toMatch(/ranking-row__rank[^>]*>2</);
+    expect(main).not.toMatch(/ranking-row__rank[^>]*>1</);
+  });
+});
+
+describe("札の中継 (/polls/cards.json)", () => {
+  const memory = () => {
+    const store = new Map<string, Card | null>();
+    const cache: CardCache = {
+      get: async (k) => (store.has(k) ? store.get(k) : undefined),
+      put: (k, c) => void store.set(k, c),
+    };
+    return { store, cache };
+  };
+  const api = (calls: string[], status = 200) => async (path: string) => {
+    calls.push(path);
+    const keys = decodeURIComponent(path.split("keys=")[1] ?? "").split(",");
+    const body = { cards: Object.fromEntries(keys.filter((k) => cards[k]).map((k) => [k, cards[k]])) };
+    return new Response(JSON.stringify(body), { status });
+  };
+
+  it("keys は 100 件まで、種類と形が合うものだけ。同じ鍵は 1 つに", () => {
+    expect(parseCardsQuery("song:s1,song:s1,idol:a")).toEqual(["song:s1", "idol:a"]);
+    expect(parseCardsQuery("")).toBeNull();
+    expect(parseCardsQuery("pair:a|b")).toBeNull();
+    expect(parseCardsQuery("song:a/b")).toBeNull();
+    expect(parseCardsQuery(Array.from({ length: 101 }, (_, i) => `song:${i}`).join(","))).toBeNull();
+  });
+
+  it("札は 1 枚ずつ置き、置いていない札だけを API に聞く。無い札も置く", async () => {
+    const { store, cache } = memory();
+    const calls: string[] = [];
+    expect(Object.keys(await cachedCards(["song:s1", "song:none"], cache, api(calls)))).toEqual(["song:s1"]);
+    expect(store.get("song:none")).toBeNull();
+    // 組み合わせを変えても、置いた札は API に聞かない。
+    const got = await cachedCards(["song:none", "idol:a", "song:s1"], cache, api(calls));
+    expect(Object.keys(got).sort()).toEqual(["idol:a", "song:s1"]);
+    expect(calls).toHaveLength(2);
+    expect(calls[1]).toBe("/cards?keys=idol%3Aa");
+    // 全部置いてあれば API は読まない。
+    await cachedCards(["idol:a", "song:s1"], cache, api(calls));
+    expect(calls).toHaveLength(2);
+  });
+
+  it("API が読めなければ投げ、何も置かない", async () => {
+    const { store, cache } = memory();
+    await expect(cachedCards(["song:s1"], cache, api([], 503))).rejects.toThrow();
+    expect(store.size).toBe(0);
   });
 });
 

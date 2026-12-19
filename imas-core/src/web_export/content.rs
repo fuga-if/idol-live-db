@@ -295,6 +295,9 @@ pub const FILTER_AXIS_MONTH: &str = "月";
 pub const POLLS_TITLE: &str = "みんなのお題";
 pub const POLLS_PATH: &str = "/polls/";
 pub const POLLS_NEW_PATH: &str = "/polls/new/";
+/// web の Worker がその場で組むページ (Astro は焼かないので routes.json には載らない)。
+/// コアの JSON がここへリンクしてよい。ルート台帳のリンク切れ検査はこれも在るものとして数える。
+pub const WORKER_PAGE_PATHS: &[&str] = &[POLLS_PATH, POLLS_NEW_PATH];
 
 /// トップの「みんなのお題」の案内の文。票の上限はコアの `VOTE_LIMIT_PER_TARGET`。
 pub fn home_polls_lede() -> String {
