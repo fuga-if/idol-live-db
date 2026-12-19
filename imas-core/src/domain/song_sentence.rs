@@ -474,7 +474,7 @@ impl<'a> Lookup<'a> {
     }
 
     /// 名前の途中の語の頭から打ったか (`refractions` → `PJ: REFRAC7IONS`)。
-    fn from_word_start(&self, n: &Name, needle: &FoldedNeedle) -> bool {
+    fn starts_at_a_word(&self, n: &Name, needle: &FoldedNeedle) -> bool {
         let name = match n {
             Name::Event(e) => event_short_name(&self.snap.events[*e as usize].name).to_string(),
             Name::Cd(c) => cd_display_name(c),
@@ -553,7 +553,7 @@ impl<'a> Lookup<'a> {
             // 名前の頭から打ったときだけ取る。
             Name::Event(_) | Name::Cd(_) | Name::Series(_) => {
                 (folded_chars >= 4 && needle.tier(&self.spellings(&only).iter().map(|s| Some(s.as_str())).collect::<Vec<_>>()) != MatchTier::Substring
-                    || folded_chars >= 4 && self.from_word_start(&only, needle))
+                    || folded_chars >= 4 && self.starts_at_a_word(&only, needle))
                     .then_some(only)
             }
             _ => (folded_chars >= 2).then_some(only),

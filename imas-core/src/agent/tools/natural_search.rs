@@ -142,7 +142,7 @@ pub fn follow_up_hint(snap: &Snapshot, song_ids: &[String]) -> Option<String> {
     if counts.len() < 2 {
         return None;
     }
-    counts.sort_by(|a, b| b.1.cmp(&a.1));
+    counts.sort_by_key(|c| std::cmp::Reverse(c.1));
     Some(format!("{}の曲だけ", counts[0].0))
 }
 
