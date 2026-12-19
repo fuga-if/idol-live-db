@@ -1,0 +1,129 @@
+{
+ "title": "PJ: REFRAC7IONS 新曲 5 曲の追加 (#487 #530 #522 #531)",
+ "author": "claude",
+ "source": [
+  "Lantis の PJ: REFRAC7IONS 新曲発表 (曲名・ユニット・作詞/作曲/編曲。fuga がメインチャットに貼った画像の読み取り、2026-12-18)",
+  "https://x.com/imassc_official/status/2128429036036661326 (2026-12-03 19:00 JST、全7ユニットの新曲試聴動画を翌日0時から順次公開)",
+  "https://x.com/imassc_official/status/2131041258546270525 (2026-12-11 0:00 JST、彼岸流【還り水-KAERIMIZU-】試聴動画公開、次は 12/15 0時)",
+  "https://x.com/imassc_official/status/2132490817415639250 (2026-12-15 0:00 JST、I'm a Cutie Finder【キミ恋Cue世主♡】試聴動画公開、次は 12/18 0時)",
+  "https://www.youtube.com/shorts/ZSzA8EKbFTM (公式の試聴動画「Broken Halo / Σ Desire」)",
+  "https://github.com/fuga-if/idol-live-db/issues/487 ・#530 (曲一覧 music765plus の日付: 完全上昇DAYS 2026-12-05、Broken Halo 2026-12-08)",
+  "derived:release_date は試聴動画の公開日 (JST)。24:00 Lazy Blue は 12/15 の告知にある 12/18 0時の公開枠。title_kana は曲名から起こした読み (24:00 Lazy Blue の読みは公式未確認)"
+ ],
+ "songs": [
+  {
+   "id": "sc_完全上昇days",
+   "title": "完全上昇DAYS",
+   "title_kana": "かんぜんじょうしょうでいず",
+   "brand_id": "sc",
+   "song_type": "unit",
+   "release_date": "2026-12-05",
+   "lyricist": "ペロ",
+   "composer": "KOJI oba",
+   "arranger": "KOJI oba",
+   "unit_id": "unit_sonic_heart_and_signal",
+   "unit_name": "Sonic Heart (and Signal)",
+   "series_group": "PJ: REFRAC7IONS",
+   "singer_label": "Sonic Heart (and Signal)（八宮めぐる、小宮果穂、月岡恋鐘、市川雛菜）",
+   "first_appearance_note": "試聴動画 (YouTube) で初公開",
+   "original_singers": [
+    "sc_八宮めぐる",
+    "sc_小宮果穂",
+    "sc_月岡恋鐘",
+    "sc_市川雛菜"
+   ]
+  },
+  {
+   "id": "sc_broken_halo",
+   "title": "Broken Halo",
+   "title_kana": "ぶろーくんへいろー",
+   "brand_id": "sc",
+   "song_type": "unit",
+   "release_date": "2026-12-08",
+   "lyricist": "小久保祐希、YHEL",
+   "composer": "小久保祐希、Eunsol(1008)、YHEL",
+   "arranger": "Eunsol(1008)",
+   "unit_id": "unit__desire",
+   "unit_name": "Σ Desire",
+   "series_group": "PJ: REFRAC7IONS",
+   "singer_label": "Σ Desire（芹沢あさひ、樋口円香、緋田美琴、斑鳩ルカ、西城樹里、田中摩美々）",
+   "first_appearance_note": "試聴動画 (YouTube) で初公開",
+   "original_singers": [
+    "sc_芹沢あさひ",
+    "sc_樋口円香",
+    "sc_緋田美琴",
+    "sc_斑鳩ルカ",
+    "sc_西城樹里",
+    "sc_田中摩美々"
+   ]
+  },
+  {
+   "id": "sc_還り水-kaerimizu-",
+   "title": "還り水-KAERIMIZU-",
+   "title_kana": "かえりみず",
+   "brand_id": "sc",
+   "song_type": "unit",
+   "release_date": "2026-12-11",
+   "lyricist": "柿沼雅美 (KEYTONE)",
+   "composer": "大川和音",
+   "arranger": "大川和音",
+   "unit_id": "unit_彼岸流",
+   "unit_name": "彼岸流",
+   "series_group": "PJ: REFRAC7IONS",
+   "singer_label": "彼岸流（風野灯織、白瀬咲耶、有栖川夏葉、桑山千雪、和泉愛依）",
+   "first_appearance_note": "試聴動画 (YouTube) で初公開",
+   "original_singers": [
+    "sc_風野灯織",
+    "sc_白瀬咲耶",
+    "sc_有栖川夏葉",
+    "sc_桑山千雪",
+    "sc_和泉愛依"
+   ]
+  },
+  {
+   "id": "sc_キミ恋cue世主",
+   "title": "キミ恋Cue世主♡",
+   "title_kana": "きみこいきゅうせいしゅ",
+   "brand_id": "sc",
+   "song_type": "unit",
+   "release_date": "2026-12-15",
+   "lyricist": "常楽寺澪",
+   "composer": "YUU for YOU、常楽寺澪",
+   "arranger": "YUU for YOU",
+   "unit_id": "unit_im_a_cutie_finder",
+   "unit_name": "I'm a Cutie Finder",
+   "series_group": "PJ: REFRAC7IONS",
+   "singer_label": "I'm a Cutie Finder（黛冬優子、園田智代子、鈴木羽那、七草にちか、大崎甜花）",
+   "first_appearance_note": "試聴動画 (YouTube) で初公開",
+   "original_singers": [
+    "sc_黛冬優子",
+    "sc_園田智代子",
+    "sc_鈴木羽那",
+    "sc_七草にちか",
+    "sc_大崎甜花"
+   ]
+  },
+  {
+   "id": "sc_2400_lazy_blue",
+   "title": "24:00 Lazy Blue",
+   "title_kana": "にじゅうよじれいじーぶるー",
+   "brand_id": "sc",
+   "song_type": "unit",
+   "release_date": "2026-12-18",
+   "lyricist": "kou-kei、Kawaii Psycho 倶楽部、星銀乃丈",
+   "composer": "星銀乃丈",
+   "arranger": "KBSNK(TEMPLIME)、星銀乃丈",
+   "unit_id": "unit_no_1_feel_alone",
+   "unit_name": "No 1 feel alone",
+   "series_group": "PJ: REFRAC7IONS",
+   "singer_label": "No 1 feel alone（杜野凛世、大崎甘奈、福丸小糸、三峰結華）",
+   "first_appearance_note": "試聴動画 (YouTube) で初公開",
+   "original_singers": [
+    "sc_杜野凛世",
+    "sc_大崎甘奈",
+    "sc_福丸小糸",
+    "sc_三峰結華"
+   ]
+  }
+ ]
+}

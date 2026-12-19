@@ -104,6 +104,10 @@ struct ShowPageView: View {
     /// 「この公演の披露で投票を作る」。
     @State private var showPollCreate = false
     @State private var showPollLogin = false
+    /// 1 曲ずつ振り返る画面 (開く要求と、いま見ている曲の添字)。
+    @State private var songPager: ShowSongPagerRequest?
+    @State private var songPagerIndex = 0
+    @Namespace private var songZoom
 
     private enum EditIntent: Equatable {
         case setlist, event, show, createShow
@@ -134,7 +138,13 @@ struct ShowPageView: View {
     private var seed: String? { isJoint ? nil : brandSeed }
 
     private var displayMode: SetlistDisplayMode {
-        setlistDisplayModeFromStored(
+        #if DEBUG
+        // 撮るためのハーネスだけ、保存してある設定を書き換えずに表示を指定できる。
+        if let raw = ShowPagePreviewHarness.displayOverride {
+            return setlistDisplayModeFromStored(raw: raw, legacySimpleMode: false)
+        }
+        #endif
+        return setlistDisplayModeFromStored(
             raw: displayModeRaw.isEmpty ? nil : displayModeRaw,
             legacySimpleMode: legacySimpleMode
         )
@@ -265,12 +275,19 @@ struct ShowPageView: View {
             .onChange(of: selectedTab) { _, _ in
                 if tabsScrolledPast { proxy.scrollTo("show_tabs", anchor: .top) }
             }
+            // 1 曲ずつ振り返る画面でめくったら、下の一覧もその曲の行へ送っておく (閉じたとき同じ曲に戻る)。
+            .onChange(of: songPagerIndex) { _, index in
+                if songPager != nil, setlist.indices.contains(index) {
+                    proxy.scrollTo(Self.rowScrollId(setlist[index]), anchor: .center)
+                }
+            }
         }
         .listStyle(.plain)
         .environment(\.defaultMinListRowHeight, 0)
         .scrollContentBackground(.hidden)
         .background(DS.bg)
         .modifier(ShowReportPresentations(report: report, show: show))
+        .fullScreenCover(item: $songPager) { _ in songPagerCover }
         .imasTheme(seed: seed, brand: brandSeed)
         .navigationTitle(event?.name ?? show?.name ?? "")
         .navigationBarTitleDisplayMode(.inline)
@@ -294,6 +311,24 @@ struct ShowPageView: View {
             if let show { await report.loadGlowsticks(showId: show.id) }
         }
         .trackScreen("show_page")
+    }
+
+    @ViewBuilder
+    private var songPagerCover: some View {
+        if let show {
+            ShowPageSongPager(
+                show: show,
+                items: setlist,
+                model: model,
+                index: $songPagerIndex,
+                performerName: performerName,
+                myPickIdolIds: myPickIdolIds,
+                brandHex: { brandHex(for: $0) }
+            )
+            .environment(database)
+            .imasTheme(seed: seed, brand: brandSeed)
+            .imasZoomTransition(sourceID: songPagerItemId, in: songZoom)
+        }
     }
 
     private var sheets: ShowPageSheets {
@@ -421,14 +456,20 @@ struct ShowPageView: View {
             .quietRow(top: ImasQuiet.groupTop)
         } else {
             ForEach(Array(sections.enumerated()), id: \.element.id) { sectionIndex, section in
-                // 投票のひとことは最初の見出しの右にだけ添える (シンプル表示は Good 自体が無いので出さない)。
-                ImasQuietSectionHeader(section.name, trailing: sectionIndex == 0 && !simpleMode ? Self.voteHint : nil)
-                    .quietRow(top: ImasQuiet.sectionTop, bottom: ImasQuiet.captionGap)
+                // 最初の見出しの右に「1曲ずつ見る」(1 曲目から開く)。シンプル表示は撮るための形なので置かない。
+                ImasQuietSectionHeader(
+                    section.name,
+                    actionTitle: sectionIndex == 0 && !simpleMode ? Self.pagerTexts.enter : nil,
+                    action: { openSongPager(at: nil) }
+                )
+                .quietRow(top: ImasQuiet.sectionTop, bottom: ImasQuiet.captionGap)
                 // 曲ごとに List の行を分ける (`imasQuietSegment`)。全曲を 1 つの行に入れると、
                 // 行ごとの長押しのメニューが囲み全体に掛かってどの曲も 1 曲目になる。
                 let lastIndex = section.items.count - 1
                 ForEach(Array(section.items.enumerated()), id: \.element.id) { index, item in
                     setlistRow(item: item, index: index)
+                        .imasZoomSource(id: item.id, in: songZoom)
+                        .id(Self.rowScrollId(item))
                         .imasQuietDivider(index > 0, leading: simpleMode ? ImasQuiet.cellInset : ImasQuiet.songDividerInset)
                         .imasQuietSegment(isFirst: index == 0, isLast: index == lastIndex)
                         .quietRow()
@@ -439,9 +480,21 @@ struct ShowPageView: View {
         }
     }
 
-    /// 「良かった曲に 👍 で投票」。
-    private static var voteHint: Text {
-        Text("良かった曲に ") + Text(Image(systemName: "hand.thumbsup")) + Text(" で投票")
+    private static let pagerTexts = songPagerTexts()
+
+    private static func rowScrollId(_ item: SetlistRow) -> String { "song_\(item.id)" }
+
+    /// 1 曲ずつ振り返る画面を開く。押した行があればその曲から、無ければ 1 曲目から (位置を決めるのはコア)。
+    private func openSongPager(at item: SetlistRow?) {
+        guard !setlist.isEmpty else { return }
+        AppAnalytics.tap(item == nil ? "show_page.song_pager.enter" : "show_page.song_pager.row")
+        songPagerIndex = Int(songPagerStartIndex(itemIds: setlist.map(\.id), tappedItemId: item?.id))
+        songPager = ShowSongPagerRequest()
+    }
+
+    /// いま見ている曲の行の id (閉じるとき、その行へ縮んで戻る)。
+    private var songPagerItemId: String {
+        setlist.indices.contains(songPagerIndex) ? setlist[songPagerIndex].id : ""
     }
 
     /// セトリ 1 行。普通は読むだけの静かな行、シンプルは曲名と歌唱者だけ、詳細は札と履歴のついた行。
@@ -464,39 +517,13 @@ struct ShowPageView: View {
                         }
                     }
                 }
-            } else if displayMode == .detailed {
-                SetlistRowView(
-                    item: item,
-                    displayNumber: index + 1,
-                    performers: performers,
-                    idolsById: model.idolsById,
-                    unitNames: meta?.unitNames ?? [],
-                    isFullCast: meta?.isFullCast ?? false,
-                    noteGroups: meta?.noteGroups ?? [],
-                    performerName: performerName,
-                    isCharacterLive: show.isCharacterLive,
-                    lineup: meta?.lineup,
-                    performerNotes: meta?.performerNotes ?? [],
-                    absentOriginals: meta?.absentOriginals ?? [],
-                    absentHeading: meta?.absentOriginalsHeading ?? "",
-                    myPickIdolIds: myPickIdolIds,
-                    showId: show.id,
-                    showName: shareName,
-                    showDate: show.date,
-                    likeEntry: model.likesBySongId[item.songId],
-                    onToggleLike: { entry in
-                        model.setLike(songId: item.songId, likeCount: entry.likeCount, hasUserLiked: entry.liked)
-                    },
-                    brandHex: brandHex(for: item),
-                    navigate: navigate,
-                    onRequireLogin: { showVoteLoginPrompt = true }
-                )
             } else {
                 ShowPageSongRow(
                     item: item,
                     displayNumber: index + 1,
                     performers: performers,
                     meta: meta,
+                    isDetailed: displayMode == .detailed,
                     performerName: performerName,
                     isCharacterLive: show.isCharacterLive,
                     myPickIdolIds: myPickIdolIds,
@@ -509,7 +536,8 @@ struct ShowPageView: View {
                     },
                     brandHex: brandHex(for: item),
                     navigate: navigate,
-                    onRequireLogin: { showVoteLoginPrompt = true }
+                    onRequireLogin: { showVoteLoginPrompt = true },
+                    onOpen: { openSongPager(at: item) }
                 )
             }
         }

@@ -13,6 +13,11 @@
 
 use crate::domain::attendance::{attendance_types, LOCAL_ATTENDANCE};
 use crate::domain::date_display::date_parts;
+use crate::domain::collection_gap::CollectionGap;
+use crate::domain::performance_gap::PerformanceGap;
+use crate::domain::screen_composition::{
+    RowNoteTone, SetlistRowNoteRecord, COLLECTION_AXIS, PERFORMANCE_AXIS, UNCOLLECTED_NOTE,
+};
 use crate::domain::setlist_lineup::FULL_CAST_LABEL;
 
 // =============================================================================
@@ -307,6 +312,188 @@ pub fn glowstick_total_line(total: u32, song_count: u32) -> Option<String> {
     (total > 0).then(|| format!("合計 {total}本・{song_count}曲"))
 }
 
+// =============================================================================
+// 詳細表示の行 (案A) と、1 曲ずつ振り返る画面
+// =============================================================================
+
+/// 詳細表示の行で「久しぶり」を言い始める間隔 (満か月)。これより短い間隔は行に書かない
+/// (1 曲ずつ振り返る画面では間隔をいつでも出す)。
+pub const ROW_LONG_GAP_MONTHS: u32 = 6;
+
+/// 回数・間隔の言葉を、公演の画面の書き方に詰める (`4 回目` → `4回目`、`7 か月ぶり` → `7か月ぶり`)。
+/// 名前の入る言葉 (`希水しおで初披露`) には使わない — 名前の中の空白まで消える。
+fn tight(label: &str) -> String {
+    label.replace(' ', "")
+}
+
+/// 詳細表示の行 (案A) の 3 行目に並べる印。出すものが無ければ空 (行は 2 行のまま)。
+///
+/// ```text
+/// 初披露  初回収
+/// 初回収  7か月ぶり
+/// ```
+///
+/// - `初披露` と新しい演者での初披露 (`debut_labels`) … いちばん珍しいので強く出す
+/// - `初回収` … 見た記録のある公演で初めて聞いた曲。強く出す
+/// - `7か月ぶり` … 前の披露から [`ROW_LONG_GAP_MONTHS`] か月以上空いたときだけ
+///
+/// 回数 (`19回目`)・半年未満の間隔・`未回収` は行に書かない — 1 曲ずつ振り返る画面
+/// ([`song_recap`]) にある。
+/// `is_performance` は披露の行か (上映会・音源再生は偽)、`counts_collection` は自分の回収を
+/// 言う行か (回収の対象の催しで、参加記録を 1 件でも付けている)。
+pub fn song_row_marks(
+    is_performance: bool,
+    counts_collection: bool,
+    performance: &PerformanceGap,
+    mine: &CollectionGap,
+    debut_labels: &[String],
+) -> Vec<SetlistRowNoteRecord> {
+    if !is_performance {
+        return Vec::new();
+    }
+    let note = |text: &str, tone| SetlistRowNoteRecord { text: text.to_string(), tone };
+    let mut marks = Vec::new();
+    if performance.is_first {
+        marks.push(note(&tight(&performance.ordinal_label), RowNoteTone::Debut));
+    }
+    marks.extend(debut_labels.iter().map(|label| note(label, RowNoteTone::Debut)));
+    if counts_collection && mine.attended && mine.is_first {
+        if let Some(label) = &mine.ordinal_label {
+            marks.push(note(&tight(label), RowNoteTone::Mine));
+        }
+    }
+    if !performance.is_first && performance.months_since.unwrap_or(0) >= ROW_LONG_GAP_MONTHS {
+        if let Some(since) = &performance.since_label {
+            marks.push(note(&tight(since), RowNoteTone::Detail));
+        }
+    }
+    marks
+}
+
+/// 1 曲ずつ振り返る画面の「披露」「回収」の 1 行。
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
+pub struct SongRecapLine {
+    /// 左の軸の名前 (`披露` / `回収`)。
+    pub label: String,
+    /// `19回目` / `初披露` / `初回収` / `未回収`。
+    pub value: String,
+    /// 値をどれだけ強く出すか (初披露・初回収は強く、未回収は沈める)。
+    pub tone: RowNoteTone,
+    /// `前回から1か月ぶり`。初めてのときと同じ日のときは `None`。
+    pub since: Option<String>,
+}
+
+fn since_from_previous(since_label: Option<&str>) -> Option<String> {
+    since_label.map(|since| format!("前回から{}", tight(since)))
+}
+
+/// 1 曲ずつ振り返る画面の「披露」「回収」の段。披露でない行 (上映会・音源再生) は空。
+///
+/// ```text
+/// 披露   19回目  前回から1か月ぶり
+/// 回収   2回目   前回から5か月ぶり
+/// ```
+///
+/// 回収の段: 見た記録のある公演では何回目か、
+/// 無い公演ではまだ一度も聞いていない曲だけ `未回収` (「回収済み」とは言わない)。
+pub fn song_recap(
+    is_performance: bool,
+    counts_collection: bool,
+    performance: &PerformanceGap,
+    mine: &CollectionGap,
+) -> Vec<SongRecapLine> {
+    if !is_performance {
+        return Vec::new();
+    }
+    let mut lines = vec![SongRecapLine {
+        label: PERFORMANCE_AXIS.to_string(),
+        value: tight(&performance.ordinal_label),
+        tone: if performance.is_first { RowNoteTone::Debut } else { RowNoteTone::Value },
+        since: if performance.is_first { None } else { since_from_previous(performance.since_label.as_deref()) },
+    }];
+    if counts_collection {
+        if let (true, Some(label)) = (mine.attended, &mine.ordinal_label) {
+            lines.push(SongRecapLine {
+                label: COLLECTION_AXIS.to_string(),
+                value: tight(label),
+                tone: if mine.is_first { RowNoteTone::Mine } else { RowNoteTone::Value },
+                since: if mine.is_first { None } else { since_from_previous(mine.since_label.as_deref()) },
+            });
+        } else if !mine.attended && mine.collected_count == 0 {
+            lines.push(SongRecapLine {
+                label: COLLECTION_AXIS.to_string(),
+                value: UNCOLLECTED_NOTE.to_string(),
+                tone: RowNoteTone::Missing,
+                since: None,
+            });
+        }
+    }
+    lines
+}
+
+/// 1 曲ずつ振り返る画面の言葉。
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
+pub struct SongPagerTexts {
+    /// セトリの最初の見出しの右に置く入口 (`1曲ずつ見る`)。
+    pub enter: String,
+    /// 左上の戻る (`セトリ`)。
+    pub back: String,
+    /// 担当が歌った曲の 1 行 (`担当が歌った曲`)。
+    pub pick: String,
+    /// `試聴`。
+    pub preview: String,
+    /// `この曲のページへ`。
+    pub song_page: String,
+    /// `前の曲` / `次の曲`。
+    pub previous: String,
+    pub next: String,
+    /// 折った本数を減らす・消す (長押しのメニュー)。
+    pub glowstick_less: String,
+    pub glowstick_clear: String,
+    /// 色ごとに直す (長押しのメニュー)。
+    pub glowstick_edit: String,
+}
+
+pub fn song_pager_texts() -> SongPagerTexts {
+    SongPagerTexts {
+        enter: "1曲ずつ見る".to_string(),
+        back: "セトリ".to_string(),
+        pick: "担当が歌った曲".to_string(),
+        preview: "試聴".to_string(),
+        song_page: "この曲のページへ".to_string(),
+        previous: "前の曲".to_string(),
+        next: "次の曲".to_string(),
+        glowstick_less: "1本減らす".to_string(),
+        glowstick_clear: "0本に戻す".to_string(),
+        glowstick_edit: "色ごとに直す".to_string(),
+    }
+}
+
+/// 1 曲ずつ振り返る画面の上の位置 (`1曲目 / 12曲`)。`index` は 0 始まり。
+pub fn song_pager_counter(index: u32, total: u32) -> String {
+    format!("{}曲目 / {}曲", index.min(total.saturating_sub(1)) + 1, total)
+}
+
+/// 1 曲ずつ振り返る画面の、歌った人の上に置くユニット名の行 (`ゆめぱしー・オリメン`)。
+/// ユニット名もオリメンの札も無ければ `None` (行ごと出さない)。全員で歌う行は
+/// 歌った人の側が `全員（N人）` になるので、ここには札だけ出す。
+pub fn song_unit_line(unit_names: &[String], is_full_cast: bool, lineup_label: Option<&str>) -> Option<String> {
+    let mut parts: Vec<&str> = Vec::new();
+    if !is_full_cast {
+        parts.extend(unit_names.iter().map(String::as_str).filter(|name| !name.is_empty()));
+    }
+    parts.extend(lineup_label.filter(|label| !label.is_empty()));
+    (!parts.is_empty()).then(|| parts.join("・"))
+}
+
+/// 1 曲ずつ振り返る画面を、押した行から開けるか。披露でない行 (上映会・音源再生) も
+/// 曲としてめくれるので、いまは常に開ける。開く位置は行の並びの添字そのまま。
+pub fn song_pager_start_index(item_ids: &[String], tapped_item_id: Option<&str>) -> u32 {
+    tapped_item_id
+        .and_then(|id| item_ids.iter().position(|item| item == id))
+        .unwrap_or(0) as u32
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -448,5 +635,99 @@ mod tests {
     fn glowstick_total_line_hides_zero() {
         assert_eq!(glowstick_total_line(12, 7).as_deref(), Some("合計 12本・7曲"));
         assert_eq!(glowstick_total_line(0, 0), None);
+    }
+
+    fn perf(ordinal: u32, months: Option<u32>) -> PerformanceGap {
+        PerformanceGap {
+            ordinal,
+            ordinal_label: if ordinal == 1 { "初披露".to_string() } else { format!("{ordinal} 回目") },
+            is_first: ordinal == 1,
+            previous_date: None,
+            months_since: months,
+            since_label: months.and_then(crate::domain::performance_gap::interval_label),
+        }
+    }
+
+    fn mine(attended: bool, ordinal: u32, collected: u32, months: Option<u32>) -> CollectionGap {
+        CollectionGap {
+            attended,
+            ordinal,
+            ordinal_label: attended.then(|| crate::domain::collection_gap::collection_ordinal_label(ordinal)),
+            is_first: attended && ordinal == 1,
+            previous_date: None,
+            months_since: months,
+            since_label: months.and_then(crate::domain::performance_gap::interval_label),
+            collected_count: collected,
+        }
+    }
+
+    fn texts(marks: &[SetlistRowNoteRecord]) -> Vec<&str> {
+        marks.iter().map(|m| m.text.as_str()).collect()
+    }
+
+    #[test]
+    fn 詳細の行の印は初披露と初回収と長い間隔だけ() {
+        // 初披露で初回収。
+        let marks = song_row_marks(true, true, &perf(1, None), &mine(true, 1, 1, None), &[]);
+        assert_eq!(texts(&marks), ["初披露", "初回収"]);
+        assert_eq!(marks[0].tone, RowNoteTone::Debut);
+        assert_eq!(marks[1].tone, RowNoteTone::Mine);
+        // 7 か月ぶりは言う。5 か月ぶりは言わない。回数は行に書かない。
+        assert_eq!(texts(&song_row_marks(true, true, &perf(2, Some(7)), &mine(true, 1, 1, None), &[])), ["初回収", "7か月ぶり"]);
+        assert_eq!(texts(&song_row_marks(true, true, &perf(6, Some(5)), &mine(true, 1, 1, None), &[])), ["初回収"]);
+        assert!(song_row_marks(true, true, &perf(19, Some(1)), &mine(true, 2, 2, Some(5)), &[]).is_empty());
+        assert_eq!(texts(&song_row_marks(true, true, &perf(3, Some(6)), &mine(true, 2, 2, None), &[])), ["半年ぶり"]);
+        assert_eq!(texts(&song_row_marks(true, true, &perf(3, Some(46)), &mine(true, 2, 2, None), &[])), ["3年10か月ぶり"]);
+    }
+
+    #[test]
+    fn 詳細の行の印は見ていない公演の回収を言わない() {
+        // 未回収は行に出さない (1 曲ずつ振り返る画面の回収の段にある)。
+        assert!(song_row_marks(true, true, &perf(4, Some(1)), &mine(false, 0, 0, None), &[]).is_empty());
+        assert!(song_row_marks(true, true, &perf(4, Some(1)), &mine(false, 0, 2, None), &[]).is_empty());
+        // 参加記録を付けていない人・回収の対象でない催しでは自分の事実を言わない。
+        assert!(song_row_marks(true, false, &perf(4, Some(1)), &mine(false, 0, 0, None), &[]).is_empty());
+        // 披露でない行 (上映会・音源再生) は何も言わない。
+        assert!(song_row_marks(false, true, &perf(1, None), &mine(true, 1, 1, None), &[]).is_empty());
+        // 新しい演者での初披露は名前の空白を残す。
+        let debut = ["Machico Tomita で初披露".to_string()];
+        assert_eq!(texts(&song_row_marks(true, false, &perf(4, Some(1)), &mine(false, 0, 0, None), &debut)), ["Machico Tomita で初披露"]);
+    }
+
+    #[test]
+    fn 振り返りの段は回数と前回からの間隔() {
+        let lines = song_recap(true, true, &perf(19, Some(1)), &mine(true, 2, 2, Some(5)));
+        assert_eq!(lines.len(), 2);
+        assert_eq!((lines[0].label.as_str(), lines[0].value.as_str(), lines[0].since.as_deref()), ("披露", "19回目", Some("前回から1か月ぶり")));
+        assert_eq!((lines[1].label.as_str(), lines[1].value.as_str(), lines[1].since.as_deref()), ("回収", "2回目", Some("前回から5か月ぶり")));
+        assert_eq!(lines[0].tone, RowNoteTone::Value);
+
+        let first = song_recap(true, true, &perf(1, None), &mine(true, 1, 1, None));
+        assert_eq!((first[0].value.as_str(), first[0].tone, first[0].since.as_deref()), ("初披露", RowNoteTone::Debut, None));
+        assert_eq!((first[1].value.as_str(), first[1].tone, first[1].since.as_deref()), ("初回収", RowNoteTone::Mine, None));
+
+        // 見ていない公演: まだ聞いていない曲だけ未回収。聞いたことのある曲は回収の段を出さない。
+        let unseen = song_recap(true, true, &perf(4, Some(2)), &mine(false, 0, 0, None));
+        assert_eq!((unseen[1].value.as_str(), unseen[1].tone), ("未回収", RowNoteTone::Missing));
+        assert_eq!(song_recap(true, true, &perf(4, Some(2)), &mine(false, 0, 3, None)).len(), 1);
+        assert_eq!(song_recap(true, false, &perf(4, Some(2)), &mine(false, 0, 0, None)).len(), 1);
+        assert!(song_recap(false, true, &perf(1, None), &mine(true, 1, 1, None)).is_empty());
+    }
+
+    #[test]
+    fn めくる画面の位置とユニット名の行() {
+        assert_eq!(song_pager_counter(0, 12), "1曲目 / 12曲");
+        assert_eq!(song_pager_counter(11, 12), "12曲目 / 12曲");
+        assert_eq!(song_pager_counter(40, 12), "12曲目 / 12曲");
+        let units = ["ゆめぱしー".to_string()];
+        assert_eq!(song_unit_line(&units, false, Some("オリメン")).as_deref(), Some("ゆめぱしー・オリメン"));
+        assert_eq!(song_unit_line(&units, false, None).as_deref(), Some("ゆめぱしー"));
+        assert_eq!(song_unit_line(&[], false, Some("オリメン 4/5")).as_deref(), Some("オリメン 4/5"));
+        assert_eq!(song_unit_line(&units, true, None), None);
+        assert_eq!(song_unit_line(&[], false, None), None);
+        let ids = ["a".to_string(), "b".to_string(), "c".to_string()];
+        assert_eq!(song_pager_start_index(&ids, Some("c")), 2);
+        assert_eq!(song_pager_start_index(&ids, Some("zz")), 0);
+        assert_eq!(song_pager_start_index(&ids, None), 0);
     }
 }

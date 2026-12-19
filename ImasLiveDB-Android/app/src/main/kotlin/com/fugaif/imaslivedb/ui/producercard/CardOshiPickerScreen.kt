@@ -127,7 +127,7 @@ fun CardOshiPickerScreen(
                     items = pickedRows,
                     key = { it?.idolId ?: "#reset" },
                     title = "名刺に載せる担当",
-                    count = "${picks.picked.size} / ${picks.max}",
+                    count = "${picks.picked.size}人",
                     footer = if (picks.chosenByHand) "載せる順に並びます。矢印で並べ替え、左に引くと外します (1 人は残します)。"
                     else "まだ選んでいないので、ブランドごとに 1 人ずつ載せています。選ぶとその人だけ・その順になります。"
                 ) { entry ->

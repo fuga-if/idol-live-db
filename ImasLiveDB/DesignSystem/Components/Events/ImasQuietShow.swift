@@ -266,23 +266,40 @@ struct ImasQuietTabs: View {
 struct ImasQuietSectionHeader: View {
     let title: String
     var trailing: Text? = nil
+    /// 見出しの右の入口 (`1曲ずつ見る ›`)。`trailing` と同時には出さない (入口が優先)。
+    var actionTitle: String? = nil
+    var action: (() -> Void)? = nil
 
-    init(_ title: String, trailing: Text? = nil) {
+    @Environment(\.imasTheme) private var theme
+
+    init(_ title: String, trailing: Text? = nil, actionTitle: String? = nil, action: (() -> Void)? = nil) {
         self.title = title
         self.trailing = trailing
+        self.actionTitle = actionTitle
+        self.action = action
     }
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Text(title).imasQuiet(13, .semibold, color: DS.ink2)
+                .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 8)
-            if let trailing {
+            if let actionTitle, let action {
+                Button(action: action) {
+                    HStack(alignment: .firstTextBaseline, spacing: 2) {
+                        Text(actionTitle).imasQuiet(14, .medium, color: theme.accent)
+                        Image(systemName: "chevron.right")
+                            .font(.imasScaled(11, weight: .semibold))
+                            .foregroundStyle(theme.accent)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.borderless)
+            } else if let trailing {
                 trailing.imasQuiet(12, color: DS.ink3).lineLimit(1)
             }
         }
         .padding(.horizontal, ImasQuiet.captionInset)
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isHeader)
     }
 }
 
@@ -313,15 +330,29 @@ struct ImasQuietGroup<Content: View>: View {
 
 /// セトリの 1 行: 曲順・ジャケット・曲名・歌唱者・Good の数。
 struct ImasQuietSongRow: View {
+    /// 行の 3 行目に並べる印 1 つ (`初披露` `初回収` `7か月ぶり`)。
+    struct Mark: Identifiable {
+        let text: String
+        /// 強く出すか (初披露・初回収は差し色の太字、ほかは薄く)。
+        var isStrong: Bool = false
+        var id: String { text }
+    }
+
     let number: String
-    /// 担当が歌う行 (曲順を差し色にする)。
+    /// 担当が歌う行 (普通の行は曲順を差し色に、詳しい行は左に細い帯を置く)。
     var isPick: Bool = false
     let artwork: AnyView
     let title: String
+    /// 曲名の右に小さく続ける添え書き (`Piano ver.`)。詳しい行だけ。
+    var titleNote: String? = nil
     /// 歌唱者 (`ゆめぱしー（倉本千奈・篠澤広）` / `全員（13人）`)。
     let performers: String
-    /// 備考 (`Piano ver.`)。歌唱者の後ろに薄く続ける。
+    /// 備考 (`Piano ver.`)。歌唱者の後ろに薄く続ける (詳しい行では `・オリメン`)。
     var note: String? = nil
+    /// 3 行目の印。空なら 2 行のまま。
+    var marks: [Mark] = []
+    /// 詳しい行 (案A): 上揃え・歌唱者は 1 行・担当は左の帯。
+    var isDetailed: Bool = false
     var likeCount: Int = 0
     var isLiked: Bool = false
     var likeBusy: Bool = false
@@ -338,23 +369,47 @@ struct ImasQuietSongRow: View {
         return base + Text(performers.isEmpty ? note : "・\(note)").foregroundStyle(DS.ink3)
     }
 
+    /// 曲順を差し色にするか (詳しい行は帯で示すので曲順は変えない)。
+    private var tintsNumber: Bool { isPick && !isDetailed }
+
     var body: some View {
-        HStack(alignment: .center, spacing: 12) {
+        HStack(alignment: isDetailed ? .top : .center, spacing: 12) {
             Text(number)
-                .imasQuiet(13, isPick ? .semibold : .regular, color: isPick ? theme.accent : DS.ink3)
+                .imasQuiet(13, tintsNumber ? .semibold : .regular, color: tintsNumber ? theme.accent : DS.ink3)
                 .monospacedDigit()
                 .frame(width: 22, alignment: .trailing)
+                .padding(.top, isDetailed ? 2 : 0)
             artwork
             Button(action: onSelect) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title)
-                        .imasQuiet(16, .semibold, lineHeight: 21)
-                        .lineLimit(1)
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Text(title)
+                            .imasQuiet(16, .semibold, lineHeight: 21)
+                            .lineLimit(1)
+                        if let titleNote, !titleNote.isEmpty {
+                            Text(titleNote)
+                                .imasQuiet(12, color: DS.ink3)
+                                .lineLimit(1)
+                                .layoutPriority(-1)
+                        }
+                    }
                     if !performers.isEmpty || !(note ?? "").isEmpty {
                         who.font(.imasScaled(13))
                             .lineSpacing(2)
-                            .lineLimit(2)
+                            .lineLimit(isDetailed ? 1 : 2)
                             .multilineTextAlignment(.leading)
+                    }
+                    if !marks.isEmpty {
+                        HStack(alignment: .firstTextBaseline, spacing: 10) {
+                            ForEach(marks) { mark in
+                                Text(mark.text)
+                                    .imasQuiet(12, mark.isStrong ? .semibold : .regular, lineHeight: 16,
+                                               color: mark.isStrong ? theme.accent : DS.ink3)
+                                    .monospacedDigit()
+                                    .lineLimit(1)
+                            }
+                        }
+                        .padding(.top, 1)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -383,7 +438,17 @@ struct ImasQuietSongRow: View {
         }
         .padding(.leading, 8)
         .padding(.trailing, 14)
-        .padding(.vertical, 10)
+        .padding(.vertical, isDetailed ? 12 : 10)
+        .overlay(alignment: .leading) {
+            // 担当が歌う行の印 (詳しい行だけ)。左の端に細い帯。
+            if isPick && isDetailed {
+                UnevenRoundedRectangle(bottomTrailingRadius: 2, topTrailingRadius: 2)
+                    .fill(DS.pick)
+                    .frame(width: 3)
+                    .padding(.vertical, 12)
+                    .accessibilityHidden(true)
+            }
+        }
     }
 }
 

@@ -30,8 +30,6 @@ import androidx.compose.material.icons.filled.OndemandVideo
 import androidx.compose.material.icons.filled.Album
 import androidx.compose.material.icons.outlined.OndemandVideo
 import androidx.compose.material.icons.outlined.Album
-import com.fugaif.imaslivedb.data.model.JstDay
-import uniffi.imas_core.viewingMarksOffered
 import androidx.compose.material.icons.filled.LibraryMusic
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.MusicNote
@@ -45,9 +43,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -66,17 +62,11 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.fugaif.imaslivedb.data.auth.showEditAffordance
-import com.fugaif.imaslivedb.data.auth.startCommunityEdit
 import com.fugaif.imaslivedb.data.model.EventAttendance
-import com.fugaif.imaslivedb.data.model.Event
 import com.fugaif.imaslivedb.data.model.EventStats
 import com.fugaif.imaslivedb.data.model.Idol
 import com.fugaif.imaslivedb.data.model.Show
-import com.fugaif.imaslivedb.data.model.UserMark
 import com.fugaif.imaslivedb.di.AppModule
-import com.fugaif.imaslivedb.ui.components.AttendanceSwipeRow
-import com.fugaif.imaslivedb.ui.components.CommunityLoginPromptDialog
 import com.fugaif.imaslivedb.ui.designsystem.ImasAvatar
 import com.fugaif.imaslivedb.ui.designsystem.ImasBadge
 import com.fugaif.imaslivedb.ui.designsystem.ImasBadgeKind
@@ -84,36 +74,33 @@ import com.fugaif.imaslivedb.ui.designsystem.ImasCard
 import com.fugaif.imaslivedb.ui.designsystem.ImasCardList
 import com.fugaif.imaslivedb.ui.designsystem.ImasEmptyState
 import com.fugaif.imaslivedb.ui.components.safeHttp
-import com.fugaif.imaslivedb.ui.designsystem.ImasFullScreenDialog
 import com.fugaif.imaslivedb.ui.designsystem.ImasLabeledRow
-import com.fugaif.imaslivedb.ui.designsystem.ImasLoadingState
-import com.fugaif.imaslivedb.ui.designsystem.ImasMarkBar
-import com.fugaif.imaslivedb.ui.designsystem.ImasMarkTile
 import com.fugaif.imaslivedb.ui.designsystem.ImasNote
 import com.fugaif.imaslivedb.ui.designsystem.ImasRowDivider
 import com.fugaif.imaslivedb.ui.designsystem.ImasSectionHeader
-import com.fugaif.imaslivedb.ui.designsystem.ImasShowRow
 import com.fugaif.imaslivedb.ui.designsystem.ImasStatGrid
 import com.fugaif.imaslivedb.ui.designsystem.ImasStatTile
-import com.fugaif.imaslivedb.ui.designsystem.ImasTabs
-import com.fugaif.imaslivedb.ui.edit.EventEditScreen
-import com.fugaif.imaslivedb.ui.edit.RecordHistorySheet
-import com.fugaif.imaslivedb.ui.edit.ShowEditScreen
+import com.fugaif.imaslivedb.ui.designsystem.ImasPriceList
+import com.fugaif.imaslivedb.ui.designsystem.ImasPriceRow
+import com.fugaif.imaslivedb.ui.designsystem.ImasToggleRow
+import com.fugaif.imaslivedb.data.model.ShowTicket
+import com.fugaif.imaslivedb.data.model.VenueDirectory
+import com.fugaif.imaslivedb.ui.filtered.ShowFilterKind
+import uniffi.imas_core.formatYen
+import uniffi.imas_core.ticketArchive
+import uniffi.imas_core.ticketKindLabel
+import uniffi.imas_core.ticketPriceRanges
+import uniffi.imas_core.ticketsForKind
 import com.fugaif.imaslivedb.ui.filtered.EventFilterKind
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.ImasText
 import com.fugaif.imaslivedb.ui.theme.ImasTextRole
-import com.fugaif.imaslivedb.ui.theme.ImasTheme
-import com.fugaif.imaslivedb.ui.theme.ImasThemeProvider
 import com.fugaif.imaslivedb.ui.theme.imasRowPress
 import com.fugaif.imaslivedb.ui.theme.imasTheme
 import com.fugaif.imaslivedb.ui.theme.imasThemeForBrand
 import com.fugaif.imaslivedb.ui.theme.penlight
 import kotlinx.coroutines.launch
 import java.time.LocalDate
-import com.fugaif.imaslivedb.ui.share.SocialShare
-import uniffi.imas_core.shareEventText
-import uniffi.imas_core.AttendanceState
 import uniffi.imas_core.TicketSaleStage
 import com.fugaif.imaslivedb.data.local.localWrite
 import java.time.Instant
@@ -121,493 +108,21 @@ import uniffi.imas_core.ticketApplicationChoices
 import uniffi.imas_core.ticketApplicationLabel
 import uniffi.imas_core.TicketApplication
 
-/**
- * イベント詳細。iOS EventDetailView の構成を 1:1 で写す。
- * hero(ペンライト + イベント名 + 会場・日付 + 参加/お気に入りの印 + 参加予定チップ) の下を
- * ImasTabs で [公演・セトリ][出演][情報] に切り替える。
- *
- * 披露ユニット表示 (unit 被覆判定) は Setlist 側の担当範囲と重複するため対象外。
- * BD/DVD所有チェックは Android に event_releases の同期が無いため対象外。
- */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun EventDetailScreen(
-    eventId: String,
-    onBack: () -> Unit,
-    onShowClick: (String) -> Unit,
-    onIdolClick: (String) -> Unit,
-    /**
-     * 情報タブのブランド/年度行から「同じ条件のライブ一覧」へ (kind, value は
-     * [com.fugaif.imaslivedb.ui.filtered.EventFilterKind] の定義に従う)。
-     */
-    onFilteredEventsClick: (String, String) -> Unit = { _, _ -> },
-    /** 情報タブの衣装行から、その衣装の着用公演一覧へ (引数は costume id)。 */
-    onCostumeClick: (String) -> Unit = {},
-    /** 「このお題」の行から、お題の詳細へ。 */
-    onPollClick: (String) -> Unit = {},
-    viewModel: EventDetailViewModel = viewModel(key = eventId)
-) {
-    val context = LocalContext.current
-    val uiState by viewModel.uiState.collectAsState()
-
-    // 編集後の読み直しトリガ。編集は「保存中…」の裏で DB を書き換えるので、
-    // 画面に残っている旧値を捨てて引き直す (VM の load は public なのでそのまま呼べる)。
-    var reloadToken by remember(eventId) { mutableIntStateOf(0) }
-
-    LaunchedEffect(eventId, reloadToken) { viewModel.load(context, eventId) }
-
-    var segment by rememberSaveable(eventId) { mutableIntStateOf(0) }
-    val seed: String? = if (uiState.isJoint) null else uiState.brandColorHex
-    // 画面の部品に渡す brand はブランド ID (部品がマスタの色へ引く)。
-    val brand = uiState.brandId
-    val t = imasTheme(seed, uiState.brandColorHex)
-
-    // ブランド行の行き先には brand_id が要るが、UiState が持つのは表示名と色だけ。
-    // この画面の担当範囲外である ViewModel を変えずに済ませるため、ここで 1 回だけ引く
-    // (スナップショット経路なのでメモリ内の参照で終わる)。
-    // 編集フォームには Event レコードそのものが要るので、同じ 1 回で受けておく。
-    var eventRecord by remember(eventId) { mutableStateOf<Event?>(null) }
-    var brandId by remember(eventId) { mutableStateOf<String?>(null) }
-    LaunchedEffect(eventId, reloadToken) {
-        val event = AppModule.from(context).eventRepository.fetchEvent(eventId)
-        eventRecord = event
-        brandId = event?.brandId?.takeIf { it.isNotEmpty() }
-    }
-
-    var showMenu by remember { mutableStateOf(false) }
-    var showEventEdit by remember { mutableStateOf(false) }
-    var showEventHistory by remember { mutableStateOf(false) }
-    var showCreate by remember { mutableStateOf(false) }
-    var editingShow by remember { mutableStateOf<Show?>(null) }
-    var historyShow by remember { mutableStateOf<Show?>(null) }
-    // 「この公演の披露で投票を作る」の公演。
-    var pollCreateShow by remember { mutableStateOf<Show?>(null) }
-    val pollSignedIn by AppModule.from(context).authService.state.collectAsState()
-    var showLoginPrompt by remember { mutableStateOf(false) }
-    val authState by AppModule.from(context).authService.state.collectAsState()
-    // 権限フラグは認証状態が変わった時だけコアへ問い合わせる (詳細は data/auth/EditPermission.kt)。
-    val canEditHere = remember(authState) { authState.showEditAffordance }
-
-    // 投稿/編集導線の共通ゲート。未ログインはログイン誘導へ、BAN 済みは無反応 (優先順はコアが持つ)。
-    fun startEdit(present: () -> Unit) =
-        authState.startCommunityEdit(promptLogin = { showLoginPrompt = true }, present = present)
-
-    val marks = remember { AppModule.from(context).userMarkRepository }
-    val scope = rememberCoroutineScope()
-    var favOn by remember(eventId) { mutableStateOf(false) }
-    // 参加は公演単位で持つ (行っていない公演まで回収率に数えないため)。
-    // イベント単位の attended は旧データの互換としてだけ見る。
-    var attendedShowIds by remember(eventId) { mutableStateOf<Set<String>>(emptySet()) }
-    var legacyEventAttended by remember(eventId) { mutableStateOf(false) }
-    var showAttendanceSheet by remember(eventId) { mutableStateOf(false) }
-    val attendOn = attendedShowIds.isNotEmpty() || legacyEventAttended
-    // 視聴は公演の印 (参加とは別で回収に数えない)。円盤はライブの印。どちらも始まったライブだけ出す (規則はコア)。
-    var watchedShowIds by remember(eventId) { mutableStateOf<Set<String>>(emptySet()) }
-    var discOn by remember(eventId) { mutableStateOf(false) }
-    var showWatchedSheet by remember(eventId) { mutableStateOf(false) }
-    val viewingOffered = remember(uiState.shows) {
-        uiState.shows.isNotEmpty() && viewingMarksOffered(uiState.shows.map { it.date }, JstDay.today())
-    }
-
-    suspend fun reloadAttendance() {
-        attendedShowIds = marks.attendedShowIds(uiState.shows.map { it.id })
-    }
-    suspend fun reloadWatched() {
-        watchedShowIds = marks.watchedShowIds(uiState.shows.map { it.id })
-    }
-
-    LaunchedEffect(eventId) {
-        favOn = marks.isOn(UserMark.EVENT, eventId, UserMark.FAVORITE)
-        legacyEventAttended = marks.isOn(UserMark.EVENT, eventId, UserMark.ATTENDED)
-        discOn = marks.isOn(UserMark.EVENT, eventId, UserMark.OWNED)
-    }
-    LaunchedEffect(uiState.shows) { reloadAttendance(); reloadWatched() }
-    // 参加の札・開催期間はマークに依るので、マークが変わるたびにコアへ問い直す。
-    LaunchedEffect(eventId, attendedShowIds, legacyEventAttended, reloadToken) {
-        viewModel.refreshHero(context, eventId, attendedShowIds, legacyEventAttended)
-    }
-
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                // ヒーローは固定で常に全文を出すので、バーには出さない (iOS と同じ)。
-                // 1 行に詰めると合同ライブ名の先頭ブランドが省略で消えるだけになる。
-                title = {},
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "戻る")
-                    }
-                },
-                actions = {
-                    IconButton(onClick = {
-                        // 文面と URL はコアが作る (iOS と同じ: イベント名 + イベントへのリンク)。
-                        SocialShare.shareText(context, shareEventText(eventId, uiState.eventName))
-                    }) {
-                        Icon(Icons.Filled.Share, contentDescription = "このイベントをシェア")
-                    }
-                    IconButton(onClick = { showMenu = true }) {
-                        Icon(Icons.Filled.MoreVert, contentDescription = "その他")
-                    }
-                    DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
-                        // BAN 済みには編集導線を出さない (押しても 403 になるだけ)。判定はコア。
-                        if (canEditHere) {
-                            DropdownMenuItem(
-                                text = { Text("このライブを編集") },
-                                onClick = { showMenu = false; startEdit { showEventEdit = true } },
-                                enabled = eventRecord != null
-                            )
-                            DropdownMenuItem(
-                                text = { Text("公演を追加") },
-                                onClick = { showMenu = false; startEdit { showCreate = true } }
-                            )
-                        }
-                        DropdownMenuItem(
-                            text = { Text("編集履歴") },
-                            onClick = { showMenu = false; showEventHistory = true }
-                        )
-                    }
-                }
-            )
-        }
-    ) { innerPadding ->
-        if (uiState.isLoading) {
-            ImasLoadingState(Modifier.fillMaxSize().padding(innerPadding))
-        } else {
-            Column(Modifier.fillMaxSize().padding(innerPadding)) {
-                Hero(
-                    state = uiState, t = t, favOn = favOn, attendOn = attendOn, seed = seed, brand = brand,
-                    onFavToggle = {
-                        scope.launch {
-                            localWrite("お気に入りの切り替え") { marks.toggle(UserMark.EVENT, eventId, UserMark.FAVORITE) }
-                                ?.let { favOn = it }
-                        }
-                    },
-                    onAttendToggle = { showAttendanceSheet = true },
-                    viewing = if (!viewingOffered) null else ViewingMarks(
-                        watchedOn = watchedShowIds.isNotEmpty(),
-                        onWatchedClick = {
-                            // 公演が 1 つならその場で付け外し、複数なら公演を選ぶシート。
-                            val today = JstDay.today()
-                            val offered = uiState.shows.filter { viewingMarksOffered(listOf(it.date), today) }
-                            val single = offered.singleOrNull()
-                            if (single == null) {
-                                showWatchedSheet = true
-                            } else {
-                                scope.launch {
-                                    localWrite("視聴の記録") { marks.toggle(UserMark.SHOW, single.id, UserMark.WATCHED) }
-                                    reloadWatched()
-                                }
-                            }
-                        },
-                        discOn = discOn,
-                        onDiscClick = {
-                            scope.launch {
-                                localWrite("円盤の記録") { marks.toggle(UserMark.EVENT, eventId, UserMark.OWNED) }
-                                    ?.let { discOn = it }
-                            }
-                        }
-                    )
-                )
-                ImasTabs(
-                    labels = listOf("公演・セトリ", "出演", "情報"),
-                    selection = segment,
-                    onSelect = { segment = it },
-                    seed = seed,
-                    brand = brand,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = DS.Space.screen, vertical = DS.Space.gap)
-                )
-                LazyColumn(modifier = Modifier.fillMaxSize()) {
-                    when (segment) {
-                        0 -> showsSection(
-                            uiState, seed, brand, onShowClick,
-                            canEdit = canEditHere,
-                            onEditShow = { show -> startEdit { editingShow = show } },
-                            onShowHistory = { show -> historyShow = show },
-                            onCreatePoll = if (pollSignedIn.isSignedIn) ({ show -> pollCreateShow = show }) else null,
-                            onAttendanceChange = { scope.launch { reloadAttendance() } }
-                        )
-                        1 -> castSection(uiState, seed, brand, onIdolClick)
-                        else -> {
-                            // 読みもの (このライブの記事)。
-                            item(key = "article") {
-                                com.fugaif.imaslivedb.ui.articles.ArticleReadingSection(
-                                    "event", eventId, uiState.eventName,
-                                    modifier = Modifier.padding(top = DS.Space.gap, bottom = DS.Space.section)
-                                )
-                            }
-                            infoSection(uiState, seed, brand, brandId, onFilteredEventsClick, onCostumeClick, eventId, onPollClick)
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    pollCreateShow?.let { show ->
-        com.fugaif.imaslivedb.ui.polls.PollCreateSheet(
-            onDismiss = { pollCreateShow = null },
-            onCreated = {},
-            initialSubject = com.fugaif.imaslivedb.data.community.CommunityApi.PollSubject(uniffi.imas_core.PollSubjectKind.SHOW, show.id),
-            initialTarget = uniffi.imas_core.PollCardTarget.PERFORMANCE
-        )
-    }
-
-    if (showWatchedSheet) {
-        EventWatchedSheet(
-            shows = uiState.shows,
-            seed = seed,
-            brand = brand,
-            onDismiss = { showWatchedSheet = false },
-            onChange = { scope.launch { reloadWatched() } }
-        )
-    }
-
-    if (showAttendanceSheet) {
-        EventAttendanceSheet(
-            shows = uiState.shows,
-            seed = seed,
-            brand = brand,
-            onDismiss = { showAttendanceSheet = false },
-            onChange = { scope.launch { reloadAttendance() } }
-        )
-    }
-
-    // 編集フォームはフルスクリーン Dialog に載せる (RecentEditsScreen → SetlistEditScreen と同じ)。
-    val editingEvent = eventRecord
-    if (showEventEdit && editingEvent != null) {
-        ImasFullScreenDialog(onDismissRequest = { showEventEdit = false }) {
-            EventEditScreen(
-                original = editingEvent,
-                onDismiss = { showEventEdit = false },
-                onSaved = { showEventEdit = false; reloadToken++ }
-            )
-        }
-    }
-
-    if (showCreate) {
-        ImasFullScreenDialog(onDismissRequest = { showCreate = false }) {
-            ShowEditScreen(
-                eventId = eventId,
-                // 既存公演数を初期の並び順にする (末尾に足すのが普通なので)。
-                suggestedSortOrder = uiState.shows.size,
-                onDismiss = { showCreate = false },
-                onSaved = { showCreate = false; reloadToken++ }
-            )
-        }
-    }
-
-    val currentEditingShow = editingShow
-    if (currentEditingShow != null) {
-        ImasFullScreenDialog(onDismissRequest = { editingShow = null }) {
-            ShowEditScreen(
-                original = currentEditingShow,
-                eventId = currentEditingShow.eventId,
-                onDismiss = { editingShow = null },
-                onSaved = { editingShow = null; reloadToken++ }
-            )
-        }
-    }
-
-    if (showEventHistory) {
-        RecordHistorySheet(
-            recordType = "Event",
-            recordName = eventId,
-            onDismiss = { showEventHistory = false }
-        )
-    }
-
-    val currentHistoryShow = historyShow
-    if (currentHistoryShow != null) {
-        RecordHistorySheet(
-            recordType = "Show",
-            recordName = currentHistoryShow.id,
-            onDismiss = { historyShow = null }
-        )
-    }
-
-    if (showLoginPrompt) {
-        CommunityLoginPromptDialog(
-            message = "ライブ・公演の編集にはログインが必要です。",
-            onDismiss = { showLoginPrompt = false }
-        )
-    }
-}
-
-// MARK: - Hero
-
-/** 視聴・円盤の印 (始まったライブだけ。出さないときは null)。 */
-private class ViewingMarks(
-    val watchedOn: Boolean,
-    val onWatchedClick: () -> Unit,
-    val discOn: Boolean,
-    val onDiscClick: () -> Unit
-)
-
-@Composable
-private fun Hero(
-    state: EventDetailUiState,
-    t: ImasTheme,
-    favOn: Boolean,
-    attendOn: Boolean,
-    seed: String?,
-    brand: String?,
-    onFavToggle: () -> Unit,
-    onAttendToggle: () -> Unit,
-    viewing: ViewingMarks?
-) {
-    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = DS.Space.screen, vertical = DS.Space.gap)) {
-        // 色の点は何も伝えないので置かない (合同は下の行の「合同」で示す)。
-        ImasText(state.eventName, role = ImasTextRole.HERO_TITLE)
-        val subLine = state.hero?.subLine.orEmpty()
-        val heroSub = if (state.isJoint && subLine.isNotEmpty()) "$subLine ・ 合同" else subLine
-        if (heroSub.isNotEmpty()) {
-            ImasNote(heroSub, icon = Icons.Filled.CalendarMonth, modifier = Modifier.padding(top = DS.Space.gapTight))
-        }
-        Spacer(Modifier.height(DS.Space.gap))
-        ImasThemeProvider(seed = seed, brand = brand) {
-            ImasMarkBar {
-                ImasMarkTile(
-                    icon = if (favOn) Icons.Filled.Star else Icons.Filled.StarBorder,
-                    label = "お気に入り",
-                    isOn = favOn,
-                    onClick = onFavToggle
-                )
-                ImasMarkTile(
-                    icon = Icons.Filled.HowToReg,
-                    label = "参加",
-                    isOn = attendOn,
-                    onClick = onAttendToggle
-                )
-                if (viewing != null) {
-                    ImasMarkTile(
-                        icon = if (viewing.watchedOn) Icons.Filled.OndemandVideo else Icons.Outlined.OndemandVideo,
-                        label = "視聴",
-                        isOn = viewing.watchedOn,
-                        onClick = viewing.onWatchedClick
-                    )
-                    ImasMarkTile(
-                        icon = if (viewing.discOn) Icons.Filled.Album else Icons.Outlined.Album,
-                        label = "円盤",
-                        isOn = viewing.discOn,
-                        onClick = viewing.onDiscClick
-                    )
-                }
-            }
-        }
-        // 参加の札 (参加予定・あと N 日 / 参加済み) の判定と文言はコア。
-        state.hero?.attendance?.takeIf { it.state != AttendanceState.NONE }?.let { attendance ->
-            val planned = attendance.state == AttendanceState.PLANNED
-            ImasBadge(
-                text = attendance.label,
-                kind = if (planned) ImasBadgeKind.PLANNED else ImasBadgeKind.POSITIVE,
-                icon = if (planned) Icons.Filled.Schedule else Icons.Filled.CheckCircle,
-                modifier = Modifier.padding(top = DS.Space.gap)
-            )
-        }
-    }
-}
-
-// MARK: - Panel 0: 公演・セトリ
-
-private fun LazyListScope.showsSection(
-    state: EventDetailUiState,
-    seed: String?,
-    brand: String?,
-    onShowClick: (String) -> Unit,
-    canEdit: Boolean,
-    onEditShow: (Show) -> Unit,
-    onShowHistory: (Show) -> Unit,
-    onCreatePoll: ((Show) -> Unit)?,
-    onAttendanceChange: () -> Unit
-) {
-    item { ImasSectionHeader(title = "公演", count = "${state.shows.size} 公演 → セトリへ", tight = true) }
-    if (state.shows.isEmpty()) {
-        item {
-            ImasEmptyState(
-                icon = Icons.Filled.Mic,
-                title = "公演がまだありません",
-                seed = seed, brand = brand
-            )
-        }
-    } else {
-        items(state.shows, key = { it.id }) { show ->
-            // 行の右スワイプで参加登録 (EventListScreen・カレンダーと同じ規則)。
-            AttendanceSwipeRow(showId = show.id, showName = show.name, onChange = onAttendanceChange) {
-                ShowRow(
-                    show, seed, brand, state.isJoint,
-                    canEdit = canEdit,
-                    onEdit = { onEditShow(show) },
-                    onHistory = { onShowHistory(show) },
-                    onCreatePoll = onCreatePoll?.let { f -> { f(show) } },
-                    onClick = { onShowClick(show.id) }
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun ShowRow(
-    show: Show,
-    seed: String?,
-    brand: String?,
-    rainbow: Boolean,
-    canEdit: Boolean,
-    onEdit: () -> Unit,
-    onHistory: () -> Unit,
-    onCreatePoll: (() -> Unit)?,
-    onClick: () -> Unit
-) {
-    // 公演そのものの編集はセトリ画面ではなくこの行から入る (セトリ画面は別担当)。
-    // 行タップはこれまで通りセトリへ。編集/履歴は ⋯ に畳んで誤爆を避ける。
-    var menuOpen by remember { mutableStateOf(false) }
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = DS.Space.screen, vertical = DS.Space.gapTight),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        ImasShowRow(
-            date = show.date,
-            title = show.name,
-            modifier = Modifier.weight(1f).imasRowPress(onClick = onClick),
-            subtitle = listOfNotNull(show.venue, show.date).joinToString(" ・ "),
-            // 色の点は付けない (このライブの公演はみな同じブランドで、点は何も伝えない)。
-            showsChevron = true
-        )
-        Box {
-            IconButton(onClick = { menuOpen = true }) {
-                Icon(
-                    Icons.Filled.MoreVert, contentDescription = "公演の操作", tint = DS.ink3,
-                    modifier = Modifier.size(18.dp)
-                )
-            }
-            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                if (canEdit) {
-                    DropdownMenuItem(
-                        text = { Text("公演を編集") },
-                        onClick = { menuOpen = false; onEdit() }
-                    )
-                }
-                if (onCreatePoll != null) {
-                    DropdownMenuItem(
-                        text = { Text("この公演の披露で投票を作る") },
-                        onClick = { menuOpen = false; onCreatePoll() }
-                    )
-                }
-                DropdownMenuItem(
-                    text = { Text("編集履歴") },
-                    onClick = { menuOpen = false; onHistory() }
-                )
-            }
-        }
-    }
-}
+// 公演の画面の「出演」「公演情報」タブのうち、ライブ全体のこと (出演者・数・チケット受付・投票・衣装・
+// ブランドと年度)。以前はライブの画面 (EventDetailScreen) のタブだった。iOS `EventCastPanel` /
+// `ShowPageInfoPanel` と対。
 
 // MARK: - Panel 1: 出演
 
-private fun LazyListScope.castSection(
+/**
+ * 出演。[focusShowId] は日の切り替えで選んでいる公演で、渡すと主演・ゲスト・出演者をその日のぶんだけにする
+ * (欠席は残す。iOS `EventCastPanel.focusShowId`)。
+ */
+internal fun LazyListScope.castSection(
     state: EventDetailUiState,
     seed: String?,
     brand: String?,
+    focusShowId: String?,
     onIdolClick: (String) -> Unit
 ) {
     val attendance = state.attendance
@@ -634,7 +149,7 @@ private fun LazyListScope.castSection(
                     tight = true
                 )
                 RoleSection(
-                    attendance, attendance.leadByShow, attendance.leadIdols, ImasBadgeKind.LEAD, "主演", seed, brand, onIdolClick,
+                    attendance, attendance.leadByShow, attendance.leadIdols, ImasBadgeKind.LEAD, "主演", seed, brand, focusShowId, onIdolClick,
                     modifier = Modifier.padding(horizontal = DS.Space.screen)
                 )
             }
@@ -649,7 +164,7 @@ private fun LazyListScope.castSection(
                     tight = true
                 )
                 RoleSection(
-                    attendance, attendance.guestByShow, attendance.guestIdols, ImasBadgeKind.GUEST, "ゲスト", seed, brand, onIdolClick,
+                    attendance, attendance.guestByShow, attendance.guestIdols, ImasBadgeKind.GUEST, "ゲスト", seed, brand, focusShowId, onIdolClick,
                     modifier = Modifier.padding(horizontal = DS.Space.screen)
                 )
             }
@@ -661,7 +176,12 @@ private fun LazyListScope.castSection(
     // 出演者の塊。複数日は日付ごと (DAY の見出し)、単日は「出演」、最後に「欠席」。
     // 塊の切り方・並びはコア (attendance_groups)。日付ごとの塊だけ、主演・ゲストと同じ
     // DAY の見出し (札 + 日付 + 公演名) にして人数を添える。
-    items(attendance.groups, key = { it.id }) { group ->
+    val groups = if (focusShowId != null && attendance.shows.size > 1) {
+        attendance.groups.filter { it.showId == null || it.showId == focusShowId }
+    } else {
+        attendance.groups
+    }
+    items(groups, key = { it.id }) { group ->
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
             val show = group.showId?.let { id -> attendance.shows.firstOrNull { it.id == id } }
             if (show != null) {
@@ -696,12 +216,14 @@ private fun RoleSection(
     chipText: String,
     seed: String?,
     brand: String?,
+    focusShowId: String?,
     onIdolClick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     if (attendance.shows.size > 1) {
         Column(modifier, verticalArrangement = Arrangement.spacedBy(DS.Space.card)) {
             attendance.shows.forEachIndexed { idx, show ->
+                if (focusShowId != null && show.id != focusShowId) return@forEachIndexed
                 val ids = byShow[show.id] ?: emptySet()
                 val dayIdols = allIdols.filter { it.id in ids }
                 if (dayIdols.isNotEmpty()) {
@@ -790,7 +312,7 @@ private fun AvatarGrid(
 
 // MARK: - Panel 2: 情報
 
-private fun LazyListScope.infoSection(
+internal fun LazyListScope.infoSection(
     state: EventDetailUiState,
     seed: String?,
     brand: String?,
@@ -798,7 +320,10 @@ private fun LazyListScope.infoSection(
     onFilteredEventsClick: (String, String) -> Unit,
     onCostumeClick: (String) -> Unit,
     eventId: String,
-    onPollClick: (String) -> Unit
+    onPollClick: (String) -> Unit,
+    /** 円盤を持っている印 (ライブに付ける)。始まったライブだけ渡す (規則はコア `viewingMarksOffered`)。null なら出さない。 */
+    discOn: Boolean? = null,
+    onDiscChange: (Boolean) -> Unit = {}
 ) {
     state.stats?.let { stats ->
         item { StatsGrid(stats, seed, brand) }
@@ -817,6 +342,13 @@ private fun LazyListScope.infoSection(
     // 衣装。行は衣装単位で、押すとイベントをまたいだ着用公演へ。
     state.costumes?.let { costumes ->
         item(key = "costumes") { EventCostumesSection(costumes, brandId, onCostumeClick) }
+    }
+    if (discOn != null) {
+        item(key = "disc") {
+            ImasCardList(modifier = Modifier.padding(horizontal = DS.Space.screen)) {
+                ImasToggleRow(title = "このライブの円盤を持っている", isOn = discOn, onCheckedChange = onDiscChange, icon = Icons.Filled.Album)
+            }
+        }
     }
     if (state.brandShortName != null || firstShowYear(state) != null) {
         item { MetaSection(state, seed, brand, brandId, onFilteredEventsClick) }
@@ -845,7 +377,7 @@ private fun TicketInfoSection(state: EventDetailUiState, seed: String?, brand: S
     val hasAny = state.ticketSales.isNotEmpty() || safeHttp(state.ticketUrl) != null
     Column(verticalArrangement = Arrangement.spacedBy(DS.Space.header)) {
         // ImasSectionHeader は左右の余白を自分で持つので、追加の padding は付けない (二重になる)。
-        ImasSectionHeader(title = "チケット情報", tight = true)
+        ImasSectionHeader(title = "チケット受付", tight = true)
         ImasCardList(modifier = Modifier.padding(horizontal = DS.Space.screen)) {
             var shown = false
             state.ticketSales.forEach { sale ->
@@ -865,7 +397,7 @@ private fun TicketInfoSection(state: EventDetailUiState, seed: String?, brand: S
             }
             if (!hasAny) {
                 ImasNote(
-                    "チケット情報は未登録です",
+                    "チケット受付は未登録です",
                     modifier = Modifier.padding(horizontal = DS.Space.rowH, vertical = DS.Space.rowVCompact)
                 )
             }
@@ -1028,4 +560,96 @@ private fun MetaSection(
 private fun firstShowYear(state: EventDetailUiState): Int? {
     val date = state.shows.firstOrNull()?.date ?: return null
     return if (date.length >= 4) date.take(4).toIntOrNull() else null
+}
+
+// MARK: - その日の公演 (会場・キャパ・配信・日付・チケットの価格)
+
+/**
+ * 会場 / キャパ / 配信 / 日付 のカード。会場と日付は「同じ条件の公演」への入口になる。
+ *
+ * 会場は ID で持つ (表記ゆれで同じ会場が分断されないように) ので、ID を持たない古い公演では
+ * 押せない普通の行に落とす — 生の会場文字列でも引けはするが、押した先が表記ゆれで
+ * 分断された一部だけになり、「この会場での公演」という約束を守れないため。
+ * キャパはホール指定があればホール側を優先 ([VenueDirectory.capacity])。
+ */
+@Composable
+internal fun VenueDateCard(
+    show: Show,
+    venues: VenueDirectory,
+    brandId: String?,
+    onFilteredShowsClick: (String, String) -> Unit
+) {
+    ImasCardList(modifier = Modifier.padding(horizontal = DS.Space.screen)) {
+        var shown = false
+        val venueId = show.venueId?.takeIf { it.isNotEmpty() }
+        val venueLabel = venues.displayName(show) ?: show.venue
+        if (!venueLabel.isNullOrEmpty()) {
+            ImasLabeledRow(
+                key = "会場", value = venueLabel, brand = brandId,
+                tappable = venueId != null,
+                onClick = venueId?.let { id -> { onFilteredShowsClick(ShowFilterKind.VENUE, id) } }
+            )
+            shown = true
+        }
+        // キャパが分かる会場では規模も出す (ホール指定があればホール側を優先)。
+        venues.capacity(show)?.let { cap ->
+            if (shown) ImasRowDivider(inset = DS.Space.rowH)
+            ImasLabeledRow(key = "キャパ", value = "%,d人".format(cap), mono = true, brand = brandId)
+            shown = true
+        }
+        show.streamPlatform?.takeIf { it.isNotBlank() }?.let { stream ->
+            if (shown) ImasRowDivider(inset = DS.Space.rowH)
+            ImasLabeledRow(key = "配信", value = stream, brand = brandId)
+            shown = true
+        }
+        if (show.date.isNotEmpty()) {
+            if (shown) ImasRowDivider(inset = DS.Space.rowH)
+            ImasLabeledRow(
+                key = "日付", value = show.date, brand = brandId, tappable = true,
+                onClick = { onFilteredShowsClick(ShowFilterKind.DATE, show.date) }
+            )
+        }
+    }
+}
+
+/**
+ * この公演のチケット価格の表 (iOS `ShowPageInfoPanel.priceRows`)。価格帯 (複数券種) は内訳行を従える。
+ * 券種の絞り込み・並び・価格帯・推定の札は共有コア (`domain/ticket_prices.rs`) が一本で決める。
+ */
+@Composable
+internal fun ShowTicketPrices(tickets: List<ShowTicket>) {
+    val coreTickets = remember(tickets) { tickets.map { it.toCore() } }
+    // アーカイブ視聴期間の一行は今の時刻で変わるので remember で固めない (iOS も描画ごとに引く)。
+    val now = System.currentTimeMillis() / 1000
+    val rows = buildList {
+        ticketPriceRanges(coreTickets).forEach { range ->
+            val banded = range.count.toInt() > 1
+            if (banded) {
+                add(ImasPriceRow(
+                    id = "range-${range.kind}", label = ticketKindLabel(range.kind), amount = range.label,
+                    note = if (range.hasEstimate) "推定含む" else null
+                ))
+            }
+            ticketsForKind(coreTickets, range.kind).forEach { ticket ->
+                add(ImasPriceRow(
+                    id = ticket.id,
+                    label = if (banded) {
+                        if (ticket.isEstimate) "${ticket.name} (推定)" else ticket.name
+                    } else {
+                        "${ticketKindLabel(range.kind)}・${ticket.name}"
+                    },
+                    amount = formatYen(ticket.price),
+                    note = ticketArchive(ticket, now)?.note,
+                    indented = banded
+                ))
+            }
+        }
+    }
+    Column(
+        Modifier.fillMaxWidth().padding(horizontal = DS.Space.screen),
+        verticalArrangement = Arrangement.spacedBy(DS.Space.gapTight)
+    ) {
+        ImasText("チケット", role = ImasTextRole.SECTION_LABEL)
+        ImasPriceList(rows = rows)
+    }
 }

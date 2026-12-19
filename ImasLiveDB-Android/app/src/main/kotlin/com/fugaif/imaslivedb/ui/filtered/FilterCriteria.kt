@@ -38,6 +38,9 @@ object EventFilterKind {
 
     /** value = "YYYY"。 */
     const val YEAR = "year"
+
+    /** value = ツアー名 (コアの `showPageTitle` がライブ名から分けた名前)。 */
+    const val TOUR = "tour"
 }
 
 object ShowFilterKind {

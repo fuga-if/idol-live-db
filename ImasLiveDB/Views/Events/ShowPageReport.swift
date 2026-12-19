@@ -214,11 +214,8 @@ struct ShowPageReportRows: View {
 
     @Environment(\.openURL) private var openURL
 
-    private static let quickKind: GlowstickKind? = {
-        let key = glowstickQuickKind()
-        return glowstickKinds().first { $0.key == key }
-    }()
-    private static let maxPerKind = Int(glowstickMaxPerKind())
+    private static let quickKind = ShowGlowstick.quickKind
+    private static let maxPerKind = ShowGlowstick.maxPerKind
 
     /// これからの公演か (予定の言い方にする)。今日の公演は「見た」の側。
     private var isUpcoming: Bool { show.date > JSTDay.today() }

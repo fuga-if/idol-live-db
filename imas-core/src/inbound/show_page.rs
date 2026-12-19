@@ -1,6 +1,6 @@
 //! 公演の画面 (公演とセトリを 1 つにまとめた画面) の FFI 面。規則は [`crate::domain::show_page`]。
 
-use crate::domain::show_page::{self as domain, SeenKind, SeenTexts, ShowPageTabItem, ShowPageTitle};
+use crate::domain::show_page::{self as domain, SeenKind, SeenTexts, ShowPageTabItem, ShowPageTitle, SongPagerTexts};
 
 /// ライブ名を「ツアー名・公演名・添え書き」に分ける。
 #[uniffi::export]
@@ -72,4 +72,28 @@ pub fn show_page_performer_line(label: Option<String>, unit_names: Vec<String>, 
 #[uniffi::export]
 pub fn glowstick_total_line(total: u32, song_count: u32) -> Option<String> {
     domain::glowstick_total_line(total, song_count)
+}
+
+/// 1 曲ずつ振り返る画面の言葉。
+#[uniffi::export]
+pub fn song_pager_texts() -> SongPagerTexts {
+    domain::song_pager_texts()
+}
+
+/// 1 曲ずつ振り返る画面の上の位置 (`1曲目 / 12曲`)。`index` は 0 始まり。
+#[uniffi::export]
+pub fn song_pager_counter(index: u32, total: u32) -> String {
+    domain::song_pager_counter(index, total)
+}
+
+/// 歌った人の上に置くユニット名の行 (`ゆめぱしー・オリメン`)。
+#[uniffi::export]
+pub fn song_unit_line(unit_names: Vec<String>, is_full_cast: bool, lineup_label: Option<String>) -> Option<String> {
+    domain::song_unit_line(&unit_names, is_full_cast, lineup_label.as_deref())
+}
+
+/// 押した行から開くときの最初の位置 (行の並びの添字)。
+#[uniffi::export]
+pub fn song_pager_start_index(item_ids: Vec<String>, tapped_item_id: Option<String>) -> u32 {
+    domain::song_pager_start_index(&item_ids, tapped_item_id.as_deref())
 }

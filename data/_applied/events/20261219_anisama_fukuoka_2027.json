@@ -1,0 +1,27 @@
+{
+ "title": "ANISAMA FUKUOKA 2027（DAY2 にストレイライト出演）の追加",
+ "author": "claude (daily-data-crawl 2026-12-19)",
+ "source": "https://anisama.tv/2027/fukuoka/ / https://x.com/shinyc_official/status/2133759171380015171",
+ "events": [
+  {
+   "id": "ev_anisama_fukuoka_2027",
+   "brand_id": "sc",
+   "name": "ANISAMA FUKUOKA 2027",
+   "event_type": "live",
+   "kind": "live",
+   "is_streaming": 0,
+   "is_solo": 0,
+   "shows": [
+    {
+     "id": "sh_anisama_fukuoka_2027_1",
+     "name": "DAY2",
+     "date": "2027-03-14",
+     "venue": "みずほPayPayドーム福岡",
+     "venue_city": "福岡県福岡市",
+     "start_time": "15:00",
+     "sort_order": 1
+    }
+   ]
+  }
+ ]
+}

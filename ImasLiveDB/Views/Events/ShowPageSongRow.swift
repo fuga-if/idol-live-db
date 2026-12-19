@@ -4,6 +4,10 @@ import SwiftUI
 ///
 /// 記録のためのボタンや印は置かない (自分の記録は「参加レポ」のタブ)。歌唱者の 1 行の組み方は
 /// コア (`showPagePerformerLine`)。見た目は `ImasQuietSongRow`。
+///
+/// 詳細表示 (`isDetailed`) は同じ行に 3 つ足す: 曲名の右の添え書き・歌唱者の末尾の `・オリメン` (薄い文字)・
+/// 3 行目の印 (`初披露` `初回収` `7か月ぶり`。何を言うかはコア `SetlistRowMetaRecord.rowMarks`)。
+/// 回数などの細かい情報は、行を押して開く 1 曲ずつ振り返る画面にある。
 struct ShowPageSongRow: View {
     @Environment(AppDatabase.self) private var database
     let item: SetlistRow
@@ -11,6 +15,8 @@ struct ShowPageSongRow: View {
     var performers: [PerformerRow] = []
     /// 行の名義・ユニット名・全員か (決めるのはコア)。
     var meta: SetlistRowMetaRecord?
+    /// 詳細表示の行か。
+    var isDetailed = false
     var performerName: PerformerNameMode = .idolOnly
     var isCharacterLive = false
     var myPickIdolIds: Set<String> = []
@@ -24,6 +30,8 @@ struct ShowPageSongRow: View {
     var navigate: ((DetailDestination) -> Void)?
     /// Good で未ログインだったとき、親にログインの案内を頼む (行ごとにシートを持たない)。
     var onRequireLogin: (() -> Void)?
+    /// 行を押したとき (1 曲ずつ振り返る画面をこの曲から開く)。無ければ曲の詳細へ進む。
+    var onOpen: (() -> Void)?
 
     @State private var sheetDestination: DetailDestination?
     @State private var likeBusy = false
@@ -48,6 +56,13 @@ struct ShowPageSongRow: View {
         return performers.contains { $0.idolId.map { myPickIdolIds.contains($0) } ?? false }
     }
 
+    /// 3 行目の印。初披露・初回収は強く、ほかは薄く (強さの軸はコアの `tone`)。
+    private var marks: [ImasQuietSongRow.Mark] {
+        (meta?.rowMarks ?? []).map {
+            ImasQuietSongRow.Mark(text: $0.text, isStrong: $0.tone == .debut || $0.tone == .mine)
+        }
+    }
+
     private var artwork: AnyView {
         AnyView(
             ArtworkImageView(
@@ -66,8 +81,11 @@ struct ShowPageSongRow: View {
             isPick: hasMyPick,
             artwork: artwork,
             title: item.songTitle,
+            titleNote: isDetailed ? item.notes : nil,
             performers: performerLine,
-            note: item.notes,
+            note: isDetailed ? meta?.lineup?.label : item.notes,
+            marks: isDetailed ? marks : [],
+            isDetailed: isDetailed,
             likeCount: likeEntry?.likeCount ?? 0,
             isLiked: likeEntry?.hasUserLiked ?? false,
             likeBusy: likeBusy,
@@ -96,8 +114,9 @@ struct ShowPageSongRow: View {
         }
     }
 
-    /// 曲名を押す → 曲の詳細。曲は id だけ持っているので取ってから進む。
+    /// 行を押す → 1 曲ずつ振り返る画面 (親が開く)。開く先が無いときは曲の詳細。
     private func selectTitle() {
+        if let onOpen { onOpen(); return }
         Task {
             if let song = try? await AppContainer.shared.songReading.song(id: item.songId) {
                 go(.song(song))
@@ -108,25 +127,14 @@ struct ShowPageSongRow: View {
     private func toggleLike() {
         guard !likeBusy else { return }
         let liked = likeEntry?.hasUserLiked ?? false
-        // 未ログインは投票できない → 親にログインの案内を頼む (黙って失敗させない)。
-        // bearerToken の事前チェックはしない (更新中の窓で nil になる瞬間があり、401 の自動更新を潰す)。
-        guard AuthService.shared.isSignedIn else {
-            onRequireLogin?(); return
-        }
         likeBusy = true
         Task {
             defer { likeBusy = false }
-            do {
-                let result = liked
-                    ? try await SetlistLikeService.shared.unlike(showId: showId, songId: item.songId)
-                    : try await SetlistLikeService.shared.like(showId: showId, songId: item.songId)
-                onToggleLike?(result)
-            } catch LikeError.unauthorized {
-                onRequireLogin?()
-            } catch APIClientError.notAuthorized {
-                onRequireLogin?()
-            } catch {
-                // それ以外 (通信など) は黙る。次に読んだとき正しい状態に戻る。
+            switch await ShowPageLike.toggle(showId: showId, songId: item.songId, liked: liked) {
+            case .done(let result): onToggleLike?(result)
+            // 未ログインは投票できない → 親にログインの案内を頼む (黙って失敗させない)。
+            case .needsLogin: onRequireLogin?()
+            case .failed: break
             }
         }
     }

@@ -29,6 +29,6 @@ class RowMetaCacheTest {
         sinceLabel = null, noteGroups = emptyList(), sectionHeading = heading, startsSection = true,
         lineup = null, performerNotes = emptyList(),
         absentOriginals = emptyList(), absentOriginalsHeading = "",
-        newPerformerDebuts = emptyList()
+        newPerformerDebuts = emptyList(), rowMarks = emptyList(), recap = emptyList()
     )
 }
