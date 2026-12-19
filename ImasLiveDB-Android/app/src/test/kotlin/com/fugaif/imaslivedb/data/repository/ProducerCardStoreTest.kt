@@ -2,6 +2,7 @@ package com.fugaif.imaslivedb.data.repository
 
 import uniffi.imas_core.producerCardIdIsValid
 import uniffi.imas_core.producerCardNewId
+import uniffi.imas_core.producerCardLimits
 import uniffi.imas_core.cardMeetingViews
 import uniffi.imas_core.CardReceiveVia
 import uniffi.imas_core.CardSamePersonChoice
@@ -170,9 +171,10 @@ class ProducerCardStoreTest {
         val encoded = ProducerCardAssembler.encode(loaded, record)!!
         assertEquals("1 人だけ選べば 1 人", listOf("miki"), decodeProducerCard(encoded.url)!!.oshiIdolIds)
 
-        // 上限で切る。担当から外した人は抜ける。
+        // 上限 (コアの producerCardLimits) で切る。担当から外した人は抜ける。
         card = card.withCardOshiChoice(listOf("misuzu", "gone", "momoko", "temari", "sora", "chihaya", "haruka"))
-        assertEquals(listOf("misuzu", "momoko", "temari", "sora", "chihaya"), ProducerCardAssembler.input(card, record).oshiIdolIds)
+        val kept = listOf("misuzu", "momoko", "temari", "sora", "chihaya", "haruka")
+        assertEquals(kept.take(producerCardLimits().maxOshi.toInt()), ProducerCardAssembler.input(card, record).oshiIdolIds)
         card = card.withCardOshiChoice(listOf("gone"))
         assertEquals(
             "全員外れたら自動の選び方",
