@@ -1,0 +1,205 @@
+import SwiftUI
+
+/// セトリタブの「一覧／歌唱表」の切り替え。
+enum ShowPageSetlistView: String, CaseIterable, Hashable {
+    case list
+    case matrix
+
+    var label: String {
+        switch self {
+        case .list: "一覧"
+        case .matrix: "歌唱表"
+        }
+    }
+}
+
+/// セトリタブの歌唱表。行 = 曲、列 = 出演者、歌った所にその曲での色 (ユニット曲はユニットでの色) の丸。
+///
+/// 名前を押すとその人の列を残して他を薄くし、歌った曲の行だけを濃く見せる (もう一度押すと戻る)。
+/// 曲の列は左に貼り付けたまま、出演者の列だけ横に流れる。
+/// 中身 (列の並び・丸の色・曲数) は画像と同じく imas-core (`setlist_share_image.rs`) の答え。
+struct ShowPageSingingMatrix: View {
+    let record: SetlistShareImageRecord
+    /// 曲の行を押したとき (1 曲ずつ振り返る画面を開く)。
+    var onOpenRow: (String) -> Void
+
+    @Environment(\.colorScheme) private var scheme
+    @State private var selected: Int?
+
+    private static let songColumn: CGFloat = 150
+    private static let memberColumn: CGFloat = 30
+    private static let rowHeight: CGFloat = 30
+    private static let headerHeight: CGFloat = 96
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 0) {
+            songColumnView
+            ScrollView(.horizontal, showsIndicators: false) {
+                VStack(spacing: 0) {
+                    memberHeader
+                    ForEach(record.rows, id: \.itemId) { row in
+                        cells(row)
+                    }
+                    totalRow
+                }
+            }
+        }
+        .background(alignment: .top) { stripes }
+        .padding(.vertical, DS.sp3)
+        .background(DS.surface, in: RoundedRectangle(cornerRadius: DS.rMD, style: .continuous))
+        .padding(.horizontal, DS.Space.screen)
+    }
+
+    /// 1 行おきの縞。曲の列と出演者の列にまたがって 1 本に引く (別々に塗ると横スクロールの端で切れて見える)。
+    private var stripes: some View {
+        VStack(spacing: 0) {
+            Color.clear.frame(height: Self.headerHeight + 6)
+            ForEach(record.rows.indices, id: \.self) { index in
+                (index.isMultiple(of: 2) ? DS.ink.opacity(0.03) : Color.clear).frame(height: Self.rowHeight)
+            }
+        }
+        .allowsHitTesting(false)
+    }
+
+    // MARK: - 曲の列 (貼り付け)
+
+    private var songColumnView: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(record.matrixSongHeading)
+                .imasQuiet(12, color: DS.ink3)
+                .frame(height: Self.headerHeight, alignment: .bottomLeading)
+                .padding(.bottom, 6)
+                .padding(.leading, DS.sp4)
+            ForEach(record.rows, id: \.itemId) { row in
+                Button {
+                    AppAnalytics.tap("show_page.singing_matrix.row")
+                    onOpenRow(row.itemId)
+                } label: {
+                    HStack(spacing: 10) {
+                        Text(row.numberLabel)
+                            .font(.system(size: 12, weight: .semibold).monospacedDigit())
+                            .foregroundStyle(DS.ink3)
+                            .frame(width: 20, alignment: .trailing)
+                        Text(row.title)
+                            .font(.system(size: 13))
+                            .foregroundStyle(isHit(row) ? DS.ink : DS.ink3.opacity(0.6))
+                            .lineLimit(1)
+                            .truncationMode(.tail)
+                    }
+                    .frame(width: Self.songColumn, height: Self.rowHeight, alignment: .leading)
+                    .padding(.leading, DS.sp4)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("\(row.numberLabel) \(row.title)")
+                .accessibilityValue(singersLabel(row))
+            }
+            Text(record.matrixTotalLabel)
+                .imasQuiet(12, color: DS.ink3)
+                .frame(width: Self.songColumn, height: Self.rowHeight, alignment: .leading)
+                .padding(.leading, DS.sp4)
+        }
+    }
+
+    // MARK: - 出演者の列
+
+    private var memberHeader: some View {
+        HStack(alignment: .bottom, spacing: 0) {
+            ForEach(Array(record.members.enumerated()), id: \.element.idolId) { index, member in
+                let on = selected == index
+                Button {
+                    AppAnalytics.tap("show_page.singing_matrix.member")
+                    withAnimation(.imasStandard) { selected = on ? nil : index }
+                } label: {
+                    VStack(spacing: 6) {
+                        VerticalName(text: member.name)
+                            .font(.system(size: 12, weight: on ? .bold : .regular))
+                            .foregroundStyle(nameColor(index: index, member: member))
+                        RoundedRectangle(cornerRadius: 1.5)
+                            .fill(Color(hexString: member.color?.base, default: DS.ink3))
+                            .frame(width: 14, height: 3)
+                            .opacity(selected == nil || on ? 1 : 0.3)
+                    }
+                    .frame(width: Self.memberColumn, height: Self.headerHeight, alignment: .bottom)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(member.name)
+                .accessibilityValue("\(member.songCount) 曲")
+                .accessibilityAddTraits(on ? .isSelected : [])
+            }
+        }
+        .padding(.bottom, 6)
+        .padding(.trailing, DS.sp4)
+    }
+
+    private func cells(_ row: SetlistShareRow) -> some View {
+        let hit = isHit(row)
+        return HStack(spacing: 0) {
+            ForEach(Array(row.memberMarks.enumerated()), id: \.offset) { index, mark in
+                ZStack {
+                    if let mark {
+                        Circle()
+                            .fill(Color(hexString: mark.isEmpty ? nil : mark, default: DS.ink3))
+                            .overlay(Circle().strokeBorder(DS.ink.opacity(scheme == .light ? 0.25 : 0), lineWidth: 0.75))
+                            .frame(width: 10, height: 10)
+                            .opacity(selected == nil || selected == index ? 1 : (hit ? 0.45 : 0.15))
+                    }
+                }
+                .frame(width: Self.memberColumn, height: Self.rowHeight)
+            }
+        }
+        .padding(.trailing, DS.sp4)
+        .accessibilityHidden(true)
+    }
+
+    private var totalRow: some View {
+        HStack(spacing: 0) {
+            ForEach(Array(record.members.enumerated()), id: \.element.idolId) { index, member in
+                Text("\(member.songCount)")
+                    .font(.system(size: 12, weight: .bold).monospacedDigit())
+                    .foregroundStyle(selected == nil || selected == index ? DS.ink2 : DS.ink3.opacity(0.6))
+                    .frame(width: Self.memberColumn, height: Self.rowHeight)
+            }
+        }
+        .padding(.trailing, DS.sp4)
+        .accessibilityHidden(true)
+    }
+
+    // MARK: - 補助
+
+    private func isHit(_ row: SetlistShareRow) -> Bool {
+        guard let selected, row.memberMarks.indices.contains(selected) else { return true }
+        return row.memberMarks[selected] != nil
+    }
+
+    private func nameColor(index: Int, member: SetlistShareMember) -> Color {
+        if let selected, selected != index { return DS.ink3.opacity(0.6) }
+        return selected == index ? DS.ink : DS.ink2
+    }
+
+    /// 行の読み上げ (歌った人の名前)。
+    private func singersLabel(_ row: SetlistShareRow) -> String {
+        row.memberMarks.enumerated()
+            .compactMap { index, mark in
+                mark == nil || !record.members.indices.contains(index) ? nil : record.members[index].name
+            }
+            .joined(separator: "、")
+    }
+}
+
+/// 縦書きの名前 (1 字ずつ縦に積む。長音などは縦向きに回す)。
+private struct VerticalName: View {
+    let text: String
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ForEach(Array(text.enumerated()), id: \.offset) { _, char in
+                Text(String(char))
+                    .rotationEffect("ー〜～-—–‐(（)）「」…".contains(char) ? .degrees(90) : .zero)
+                    .frame(height: 13)
+            }
+        }
+        .fixedSize()
+    }
+}

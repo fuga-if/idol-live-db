@@ -80,6 +80,12 @@ struct ShowPageView: View {
     /// 「配信参加も回収に含める」設定。**回収の答えが変わる**ので、変わったら読み直す。
     @AppStorage(AppDatabase.collectionIncludeStreamKey) private var collectionIncludeStream = false
 
+    /// セトリタブの見せ方 (一覧 / 歌唱表)。
+    @State private var setlistView: ShowPageSetlistView = .list
+    /// 歌唱表の中身 (画像と同じコアの答え)。歌唱表を開いたときに読む。
+    @State private var singingMatrix: SetlistShareImageRecord?
+    /// セトリ画像 (X 共有) のシート。
+    @State private var showSetlistImage = false
     @State private var showPlaylistAlert = false
     @State private var playlistMessage = ""
     @State private var isCreatingPlaylist = false
@@ -288,6 +294,14 @@ struct ShowPageView: View {
         .background(DS.bg)
         .modifier(ShowReportPresentations(report: report, show: show))
         .fullScreenCover(item: $songPager) { _ in songPagerCover }
+        .sheet(isPresented: $showSetlistImage) {
+            if let show {
+                SetlistShareImageSheet(
+                    showId: show.id,
+                    venue: model.venueDirectory.displayName(for: show) ?? show.venue
+                )
+            }
+        }
         .imasTheme(seed: seed, brand: brandSeed)
         .navigationTitle(event?.name ?? show?.name ?? "")
         .navigationBarTitleDisplayMode(.inline)
@@ -300,7 +314,18 @@ struct ShowPageView: View {
                 : "プレイリスト作成中…"
         )
         .imasLoadAfterTransition { await loadEvent() }
-        .task(id: show?.id) { await loadShow() }
+        .task(id: show?.id) {
+            await loadShow()
+            #if DEBUG
+            if let view = ShowPagePreviewHarness.setlistViewOverride { setlistView = view }
+            if ShowPagePreviewHarness.opensShareImage, !setlist.isEmpty { showSetlistImage = true }
+            if ShowPagePreviewHarness.envTarget != nil {
+                await ShowPagePreviewHarness.dumpWindow(
+                    name: ShowPagePreviewHarness.opensShareImage ? "screen_sheet" : "screen_\(setlistView.rawValue)",
+                    after: 4)
+            }
+            #endif
+        }
         // 歌唱者の表示名・表示モード・見た記録・「配信も回収に含める」で行の添え物と回収の要約が変わる。
         .task(
             id: "\(show?.id ?? "")|\(performerNameRaw)|\(displayModeRaw)|\(legacySimpleMode)|\(report.recordVersion)|\(collectionIncludeStream)"
@@ -455,6 +480,61 @@ struct ShowPageView: View {
             )
             .quietRow(top: ImasQuiet.groupTop)
         } else {
+            if !simpleMode {
+                ImasSegmented(options: ShowPageSetlistView.allCases, selection: setlistViewBinding) { $0.label }
+                    .frame(maxWidth: 200)
+                    .padding(.horizontal, DS.Space.screen)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .quietRow(top: ImasQuiet.groupTop)
+            }
+            if !simpleMode, setlistView == .matrix {
+                singingMatrixRows
+            } else {
+                setlistListRows
+            }
+        }
+    }
+
+    private var setlistViewBinding: Binding<ShowPageSetlistView> {
+        Binding(
+            get: { setlistView },
+            set: { view in
+                AppAnalytics.tap("show_page.setlist_view.\(view.rawValue)")
+                setlistView = view
+            }
+        )
+    }
+
+    /// 歌唱表。中身はコアの答え (公演・名前の出し方が変わったら読み直す)。
+    @ViewBuilder
+    private var singingMatrixRows: some View {
+        Group {
+            if let singingMatrix {
+                ShowPageSingingMatrix(record: singingMatrix) { itemId in
+                    openSongPager(at: setlist.first { $0.id == itemId })
+                }
+            } else {
+                ImasInlineLoading().frame(maxWidth: .infinity, minHeight: 160)
+            }
+        }
+        .quietRow(top: ImasQuiet.sectionTop)
+        .task(id: "\(show?.id ?? "")|\(performerNameRaw)|\(setlist.count)") { await loadSingingMatrix() }
+        Color.clear.frame(height: DS.Space.section).quietRow()
+    }
+
+    private func loadSingingMatrix() async {
+        guard let show else { return }
+        do {
+            singingMatrix = try await AppContainer.shared.showReading.setlistShareImage(
+                showId: show.id, nameMode: performerName, venue: nil)
+        } catch {
+            Logger.database.error("load_failed singing_matrix: \(error.localizedDescription)")
+        }
+    }
+
+    @ViewBuilder
+    private var setlistListRows: some View {
+        Group {
             ForEach(Array(sections.enumerated()), id: \.element.id) { sectionIndex, section in
                 // 最初の見出しの右に「1曲ずつ見る」(1 曲目から開く)。シンプル表示は撮るための形なので置かない。
                 ImasQuietSectionHeader(
@@ -657,11 +737,28 @@ struct ShowPageView: View {
         // navigationTitle 自体は戻るボタンの長押し履歴と VoiceOver のために残す。
         ToolbarItem(placement: .principal) { Text("").accessibilityHidden(true) }
         ToolbarItem(placement: .topBarTrailing) {
-            // SNS シェア (Universal Links)。リンクを踏むとこの公演に直接着地する。
-            ShareLink(item: shareText) {
-                Image(systemName: "square.and.arrow.up")
+            if setlist.isEmpty {
+                // SNS シェア (Universal Links)。リンクを踏むとこの公演に直接着地する。
+                ShareLink(item: shareText) {
+                    Image(systemName: "square.and.arrow.up")
+                }
+                .accessibilityLabel("この公演をシェア")
+            } else {
+                Menu {
+                    Button {
+                        AppAnalytics.tap("show_page.share.setlist_image")
+                        showSetlistImage = true
+                    } label: {
+                        Label("セトリ画像", systemImage: "photo.on.rectangle")
+                    }
+                    ShareLink(item: shareText) {
+                        Label("リンクをシェア", systemImage: "link")
+                    }
+                } label: {
+                    Image(systemName: "square.and.arrow.up")
+                }
+                .accessibilityLabel("この公演をシェア")
             }
-            .accessibilityLabel("この公演をシェア")
         }
         ToolbarItem(placement: .topBarTrailing) {
             Menu {

@@ -19,6 +19,43 @@ struct ShowPagePreviewHarness: View {
         return ProcessInfo.processInfo.environment["SHOW_PAGE_DISPLAY"].flatMap { $0.isEmpty ? nil : $0 }
     }
 
+    /// セトリ画像のシートを開いた状態で撮る (`SHOW_PAGE_SHARE_IMAGE=1`)。
+    static var opensShareImage: Bool {
+        envTarget != nil && ProcessInfo.processInfo.environment["SHOW_PAGE_SHARE_IMAGE"] == "1"
+    }
+
+    /// セトリタブの見せ方 (`SHOW_PAGE_SETLIST_VIEW=matrix` で歌唱表)。
+    static var setlistViewOverride: ShowPageSetlistView? {
+        guard envTarget != nil else { return nil }
+        return ProcessInfo.processInfo.environment["SHOW_PAGE_SETLIST_VIEW"].flatMap(ShowPageSetlistView.init(rawValue:))
+    }
+
+    /// 焼いたセトリ画像を Documents/share_debug/ に PNG で書き出す (`SETLIST_SHARE_IMAGE_DUMP=1`)。
+    /// 実機で焼いた画像を `devicectl device copy from` で取り出して確かめるため。
+    static func dumpShareImages(_ images: [String: UIImage]) {
+        guard ProcessInfo.processInfo.environment["SETLIST_SHARE_IMAGE_DUMP"] == "1",
+              let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first else { return }
+        let dir = docs.appendingPathComponent("share_debug", isDirectory: true)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        for (name, image) in images {
+            try? image.pngData()?.write(to: dir.appendingPathComponent("\(name).png"))
+        }
+    }
+
+    /// 画面そのものを Documents/share_debug/<name>.png に書き出す (`SETLIST_SHARE_IMAGE_DUMP=1`)。
+    /// iOS 17 以降の実機は外から画面を撮れないので、アプリが自分の窓を描いて残す。
+    @MainActor
+    static func dumpWindow(name: String, after seconds: Double) async {
+        guard ProcessInfo.processInfo.environment["SETLIST_SHARE_IMAGE_DUMP"] == "1" else { return }
+        try? await Task.sleep(for: .seconds(seconds))
+        guard let window = UIApplication.shared.connectedScenes
+            .compactMap({ $0 as? UIWindowScene }).flatMap(\.windows).first(where: \.isKeyWindow) else { return }
+        let image = UIGraphicsImageRenderer(bounds: window.bounds).image { _ in
+            window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
+        }
+        dumpShareImages([name: image])
+    }
+
     /// 参戦レポの見本 (`SHOW_PAGE_FAKE_NOTES=others` でみんなの分だけ、`mine` で自分の分も)。
     /// 指定が無ければ nil (本物の API を読む)。
     static var sampleNotes: (mine: NoteService.Item?, others: [NoteService.Item])? {

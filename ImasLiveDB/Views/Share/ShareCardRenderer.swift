@@ -25,13 +25,15 @@ enum ShareCardRenderer {
     /// 件数で縦に伸びる版下 (ティアー表の書き出しなど) 用。既定の scale (2x) のまま焼くと
     /// 高さが長すぎて描画できる上限 (一辺 8192px 前後) を超え、画像が真っ黒になることがあるため、
     /// 先に等倍で高さを測ってから、上限に収まる倍率に落として焼き直す。
-    static func renderTall(_ card: some View, width: CGFloat, maxPixelHeight: CGFloat) -> UIImage? {
+    /// `maxScale` は焼く倍率の上限 (既定 2x)。幅を px で決めたい版下 (セトリの横長画像は
+    /// 幅 1200px) は 1 を渡す。
+    static func renderTall(_ card: some View, width: CGFloat, maxPixelHeight: CGFloat, maxScale: CGFloat = 2) -> UIImage? {
         let renderer = ImageRenderer(content: card)
         renderer.isOpaque = true
         renderer.proposedSize = ProposedViewSize(width: width, height: nil)
         renderer.scale = 1
         let height = renderer.uiImage?.size.height ?? 0
-        renderer.scale = height > 0 ? min(2, maxPixelHeight / height) : 2
+        renderer.scale = height > 0 ? min(maxScale, maxPixelHeight / height) : maxScale
         return renderer.uiImage
     }
 }

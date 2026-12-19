@@ -50,6 +50,7 @@ pub mod search_queries;
 pub mod setlist_diff;
 pub mod setlist_forecast;
 pub mod setlist_quiz;
+pub mod setlist_share_image;
 pub mod short_year_month;
 pub mod show_naming;
 pub mod snapshot_store;

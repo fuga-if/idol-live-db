@@ -46,6 +46,9 @@ final class SetlistViewModelTests: XCTestCase {
             guard let bundle = rowMetaAnswers.next() else { throw FakeError.boom }
             return bundle
         }
+        func setlistShareImage(
+            showId: String, nameMode: PerformerNameMode, venue: String?
+        ) async throws -> SetlistShareImageRecord? { nil }
         func showIdolIds(showId: String) async throws -> Set<String> { [] }
         func shows(criterion: ShowFilterCriterion) async throws -> [Show] { [] }
         func allShows(limit: Int) async throws -> [ShowWithEventName] { [] }

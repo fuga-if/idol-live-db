@@ -127,6 +127,7 @@ pub mod setlist_notes;
 pub mod setlist_quiz;
 pub mod setlist_row_meta;
 pub mod setlist_sections;
+pub mod setlist_share_image;
 pub mod setlist_shape;
 pub mod sha256;
 pub mod share_text;
