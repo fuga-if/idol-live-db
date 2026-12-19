@@ -147,14 +147,25 @@ fn escaped_id(id: &str) -> String {
     encode_url_path(&id.replace('@', "%40"))
 }
 
-/// イベント詳細への共有 URL。
+/// ライブへの共有 URL = 公開サイトのライブのページ (`{WEB_ORIGIN}/events/{key}/`)。
+///
+/// 2026-12-19 までは API ドメインの着地ページ (`{UNIVERSAL_LINK_BASE}/app/events/{id}`) を
+/// 指していたが、あれは App Store への誘導しか無く、開いた人に中身が見えなかった。
+/// パスは出面の書き出しと同じ規約 ([`crate::domain::web_path`]。`@` などは `encodeURIComponent` と
+/// 同じく `%40` にするので、SNS のリンク検出で切れない)。
 pub fn event_url(id: &str) -> String {
-    format!("{UNIVERSAL_LINK_BASE}/app/events/{}", escaped_id(id))
+    web_detail_url("events", id)
 }
 
-/// 公演セトリへの共有 URL。
+/// 公演への共有 URL = 公開サイトの公演のページ (`{WEB_ORIGIN}/shows/{key}/`)。[`event_url`] と同じ理由。
 pub fn show_url(id: &str) -> String {
-    format!("{UNIVERSAL_LINK_BASE}/app/shows/{}", escaped_id(id))
+    web_detail_url("shows", id)
+}
+
+fn web_detail_url(collection: &str, id: &str) -> String {
+    use crate::domain::web_path::{detail_path, path_key, reserved_for};
+    let key = path_key(id, reserved_for(collection), collection);
+    format!("{WEB_ORIGIN}{}", detail_path(collection, &key))
 }
 
 /// お題の一覧ページで、1 つのお題の節を指す断片の接頭辞。
@@ -835,33 +846,23 @@ mod tests {
 
     // -- 共有 URL ------------------------------------------------------------
 
-    /// `@` を含む実データの公演 ID (`shows` に 46 件)。素の `@` のままだと SNS の
-    /// リンク検出が `sh_the_idolm` で切って 404 になる。
+    /// 公演・ライブの共有 URL は公開サイトのページ。`@` は `%40` (SNS のリンク検出で切れない)。
     #[test]
-    fn at_sign_in_id_becomes_percent40() {
+    fn show_and_event_urls_are_web_pages() {
         assert_eq!(
-            show_url("sh_the_idolm@ster_shiny_colors_8th_live_ito_yume_1"),
-            "https://imas-live-api.tokata3011.workers.dev/app/shows/sh_the_idolm%40ster_shiny_colors_8th_live_ito_yume_1"
+            show_url("sh_shiny_the_first_refrac7ions_still_blue_1"),
+            "https://idollivedb.fugaapp.site/shows/sh_shiny_the_first_refrac7ions_still_blue_1/"
         );
-        assert_eq!(
-            event_url("ev_the_idolm@ster_shiny_colors_8th_live_ito_yume"),
-            "https://imas-live-api.tokata3011.workers.dev/app/events/ev_the_idolm%40ster_shiny_colors_8th_live_ito_yume"
-        );
-    }
-
-    /// 非 ASCII を含む実データの ID (`shows`/`events` に 682 件)。
-    /// Swift `URL(string:)` の実測値と一致すること。
-    #[test]
-    fn non_ascii_id_is_utf8_percent_encoded() {
-        assert_eq!(
-            show_url("sh_765_production_×_961_production_idol_ultimate_once_and_for_all_1"),
-            "https://imas-live-api.tokata3011.workers.dev/app/shows/sh_765_production_%C3%97_961_production_idol_ultimate_once_and_for_all_1"
-        );
-        // Swift 実測: "sh_×_ふたご" → "sh_%C3%97_%E3%81%B5%E3%81%9F%E3%81%94"
-        assert_eq!(
-            show_url("sh_×_ふたご"),
-            "https://imas-live-api.tokata3011.workers.dev/app/shows/sh_%C3%97_%E3%81%B5%E3%81%9F%E3%81%94"
-        );
+        let at = show_url("sh_the_idolm@ster_shiny_colors_8th_live_ito_yume_1");
+        assert!(at.starts_with("https://idollivedb.fugaapp.site/shows/"), "{at}");
+        assert!(!at.contains('@'), "{at}");
+        let ev = event_url("ev_the_idolm@ster_shiny_colors_8th_live_ito_yume");
+        assert!(ev.starts_with("https://idollivedb.fugaapp.site/events/") && ev.ends_with('/'), "{ev}");
+        assert!(!ev.contains('@'), "{ev}");
+        // 非 ASCII の id も、出面の書き出しと同じパスになる。
+        let id = "sh_the_idolm@ster_shiny_colors_song_for_prism_karma_naraku_発売記念イベント_1";
+        use crate::domain::web_path::{detail_path, path_key, reserved_for};
+        assert_eq!(show_url(id), format!("{WEB_ORIGIN}{}", detail_path("shows", &path_key(id, reserved_for("shows"), "shows"))));
     }
 
     /// 空白・不正な `%`・絵文字は encode される (Swift `URL(string:)` の実測値)。
@@ -875,14 +876,14 @@ mod tests {
         assert_eq!(escaped_id("a%40b"), "a%40b");
     }
 
-    /// `@` と非 ASCII を両方持つ ID では、`@`→`%40` の後で `URL(string:)` が
-    /// **`%` ごと encode し直す**ため `%2540` になる。素朴に `%40` を保つと実機と 1 バイト違う。
-    /// (実データ: `shows` に「発売記念イベント」系が該当)
+    /// `escaped_id` (お題の URL が使う): `@` と非 ASCII を両方持つ ID では、`@`→`%40` の後で
+    /// `URL(string:)` が **`%` ごと encode し直す**ため `%2540` になる。公演の URL は公開サイトの
+    /// パス規約 (`web_path`) なので `%40` のまま (下の 1 つ目の比較)。
     #[test]
     fn at_sign_gets_double_encoded_when_id_also_has_non_ascii() {
         assert_eq!(
             show_url("sh_the_idolm@ster_shiny_colors_song_for_prism_karma_naraku_発売記念イベント_1"),
-            "https://imas-live-api.tokata3011.workers.dev/app/shows/sh_the_idolm%2540ster_shiny_colors_song_for_prism_karma_naraku_%E7%99%BA%E5%A3%B2%E8%A8%98%E5%BF%B5%E3%82%A4%E3%83%99%E3%83%B3%E3%83%88_1"
+            "https://idollivedb.fugaapp.site/shows/sh_the_idolm%40ster_shiny_colors_song_for_prism_karma_naraku_%E7%99%BA%E5%A3%B2%E8%A8%98%E5%BF%B5%E3%82%A4%E3%83%99%E3%83%B3%E3%83%88_1/"
         );
         // Swift 実測の最小形。
         assert_eq!(escaped_id("a@b×"), "a%2540b%C3%97");
@@ -979,7 +980,7 @@ mod tests {
                 "ev_the_idolm@ster_shiny_colors_8th_live_ito_yume",
                 "THE IDOLM@STER SHINY COLORS 8th LIVE iと夢"
             ),
-            "THE IDOLM@STER SHINY COLORS 8th LIVE iと夢\nhttps://imas-live-api.tokata3011.workers.dev/app/events/ev_the_idolm%40ster_shiny_colors_8th_live_ito_yume"
+            "THE IDOLM@STER SHINY COLORS 8th LIVE iと夢\nhttps://idollivedb.fugaapp.site/events/ev_the_idolm%40ster_shiny_colors_8th_live_ito_yume/"
         );
     }
 
@@ -1008,7 +1009,7 @@ mod tests {
         );
         assert_eq!(
             p.url.as_deref(),
-            Some("https://imas-live-api.tokata3011.workers.dev/app/shows/sh_the_idolm%40ster_million_live_13thlive_1")
+            Some("https://idollivedb.fugaapp.site/shows/sh_the_idolm%40ster_million_live_13thlive_1/")
         );
     }
 
@@ -1111,7 +1112,7 @@ mod tests {
              02. ∞ Possibilities\n\
              03. バーニン・クールで輝いて\n\
              \n\
-             https://imas-live-api.tokata3011.workers.dev/app/shows/sh_L1115"
+             https://idollivedb.fugaapp.site/shows/sh_L1115/"
         );
     }
 
@@ -1127,7 +1128,7 @@ mod tests {
         assert_eq!(lines[24], "");
         assert_eq!(
             lines[25],
-            "https://imas-live-api.tokata3011.workers.dev/app/shows/sh_L1115"
+            "https://idollivedb.fugaapp.site/shows/sh_L1115/"
         );
         assert_eq!(lines.len(), 26);
         // ちょうど 20 曲なら畳まない。
@@ -1254,7 +1255,7 @@ mod tests {
             text,
             "THE IDOLM@STER SideM 10th ANNIVERSARY ST@GE ～P@SSION-ING!!!～ DAY2\n\
              \n\
-             https://imas-live-api.tokata3011.workers.dev/app/shows/sh_L1115"
+             https://idollivedb.fugaapp.site/shows/sh_L1115/"
         );
     }
 

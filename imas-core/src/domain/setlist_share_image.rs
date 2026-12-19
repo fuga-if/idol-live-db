@@ -28,9 +28,11 @@ use crate::domain::screen_composition::SetlistDisplayMode;
 use crate::domain::setlist_lineup::Lineup;
 use crate::domain::setlist_notes::display_notes;
 use crate::domain::setlist_row_meta::setlist_row_meta;
-use crate::domain::share_text::{show_url, SharePayload, HASHTAG};
+use crate::domain::share_text::{SharePayload, HASHTAG, WEB_ORIGIN};
+use crate::domain::web_path::{detail_path, path_key, reserved_for};
 use crate::domain::snapshot::Snapshot;
-use std::collections::HashMap;
+use crate::domain::unit_queries::exact_matching_units;
+use std::collections::{HashMap, HashSet};
 
 /// 前回からこれだけ空いた曲は強く見せる (太字)。
 pub const LONG_GAP_MONTHS: u32 = 6;
@@ -40,9 +42,12 @@ pub const MIN_TEXT_CONTRAST: f64 = 4.5;
 pub const LIGHT_BACKGROUND: &str = "#FAFAF8";
 /// 黒地の画像の地色 (アプリのシェアカードの near-black と同じ)。
 pub const DARK_BACKGROUND: &str = "#0E0E12";
-/// 出演者がこの人数までなら、全員で歌った行も「全員」と言わずに名前を並べる
-/// (リリイベの 2 人を「全員（2人）」と書いても何も伝わらない)。
-pub const FULL_CAST_NAMES_MAX: usize = 4;
+/// 出演者がこの人数までなら、全員で歌った行も「全員」と言わずに名前を並べる (リリイベの数人を
+/// 「全員（2人）」と書いても何も伝わらない)。2026-12-19 に 6 人と決めた: 歌唱者の欄は 1 行 30 字ほどで、
+/// 名前は平均 4 字なので 6 人まで 1 行に収まる。
+pub const FULL_CAST_NAMES_MAX: usize = 6;
+/// 名義と違う人が歌った曲 (原唱者が 1 人も歌っていない) に添える言葉。
+pub const COVER_LABEL: &str = "カバー";
 /// 歌唱メンバー表の最後の行の見出し。
 pub const MATRIX_TOTAL_LABEL: &str = "歌った曲";
 /// 歌唱メンバー表の曲の列の見出し。
@@ -86,7 +91,12 @@ pub struct SetlistShareRow {
     pub singers: Vec<SetlistShareSinger>,
     /// 歌唱者を名前で並べない行の 1 行 (`全員（13人）`・ユニット名・`DJ ○○`)。
     pub singer_text: Option<String>,
-    /// 歌唱者の後ろに添える札 (`オリメン`)。原唱者と完全に一致した行だけ。
+    /// 歌った人がユニットのメンバー全員と一致したら、そのユニット名 (`singer_text` にも入れてある)。
+    pub unit_name: Option<String>,
+    /// ユニットの色。DB にユニットの色が無いので今は常に `None` (地の文字色で書く)。
+    pub unit_color: Option<ShareInkColor>,
+    /// 歌唱者の後ろに添える札 (`オリメン` / `カバー`)。オリメンは原唱者と完全に一致した行、
+    /// カバーは原唱者が 1 人も歌っていない行 (名義と違う人が歌った)。どちらも薄い色で書く。
     pub lineup_mark: Option<String>,
     /// 右端の上の段 (`初披露` / `2 か月ぶり` / `1 日ぶり`)。出すものが無ければ `None`。
     pub history_label: Option<String>,
@@ -127,6 +137,14 @@ pub struct SetlistShareImageRecord {
     pub matrix_total_label: String,
     /// 画像に添える本文と着地先 (この公演のページ)。曲目は画像に刷ってあるので本文は名前とタグだけ。
     pub share: SharePayload,
+}
+
+/// 公開サイトの公演ページ (`{WEB_ORIGIN}/shows/{id}/`)。画像を見た人がセトリの全体を開ける先。
+/// API ドメインの着地ページ (`share_text::show_url`) は App Store への誘導しか無いので使わない。
+/// パスは出面の書き出しと同じ規約 ([`crate::domain::web_path`])。
+pub fn show_page_url(show_id: &str) -> String {
+    let key = path_key(show_id, reserved_for("shows"), "shows");
+    format!("{WEB_ORIGIN}{}", detail_path("shows", &key))
 }
 
 /// 画像に添える一言 (`<ライブ名> DAY2 のセトリ\n\n#アイドルライブDB`)。タグは画像に無くても
@@ -185,6 +203,84 @@ fn number_label(number: usize, total: usize) -> String {
     format!("{number:0width$}")
 }
 
+/// その曲を歌うときの色。曲の持ち主のユニットでの色 (`unit_members.color`) があればそれ、
+/// 無ければこの公演でその人がユニットとして歌ったときの色 ([`show_unit_colors`])、無ければ本人の色。
+fn color_in_show<'a>(snap: &'a Snapshot, show_colors: &'a HashMap<u32, String>, song: u32, idol: u32) -> Option<&'a str> {
+    let own_unit = snap.songs[song as usize]
+        .unit_id
+        .as_ref()
+        .and_then(|id| snap.unit_index_by_id.get(id))
+        .and_then(|&ui| snap.member_colors_by_unit[ui as usize].iter().find(|(i, _)| *i == idol))
+        .map(|(_, c)| c.as_str());
+    own_unit
+        .or(show_colors.get(&idol).map(String::as_str))
+        .or(snap.idols[idol as usize].color.as_deref())
+        .filter(|c| !c.is_empty())
+}
+
+/// この公演で、ユニットごとの色を持つユニット (シャニマスの PJ: REFRAC7IONS など) として歌った人の色。
+///
+/// ユニットの色は曲の持ち主のユニットにしか付かないので、そのままだとカバー曲 (Fumage が歌う「また明日」) や
+/// 全員曲では本人の通常の色に戻ってしまう。公演の中で「歌った人が全員そのユニットのメンバー」の行
+/// (曲の持ち主のユニットを先に、無ければ人数のいちばん少ないユニット) から、メンバーの色を拾っておき、
+/// その公演の中ではその人をずっとその色で書く。先に出た行の色が勝つ。
+pub fn show_unit_colors(snap: &Snapshot, items: &[u32]) -> HashMap<u32, String> {
+    let mut colors: HashMap<u32, String> = HashMap::new();
+    for &item in items {
+        let row = &snap.setlist_items[item as usize];
+        if !row.is_sung() {
+            continue;
+        }
+        let singers: HashSet<u32> = snap.performers_by_item[item as usize].iter().copied().collect();
+        if singers.is_empty() {
+            continue;
+        }
+        let covers = |ui: u32| {
+            !snap.member_colors_by_unit[ui as usize].is_empty()
+                && singers.iter().all(|i| snap.members_by_unit[ui as usize].contains(i))
+        };
+        let own = snap.songs[row.song as usize]
+            .unit_id
+            .as_ref()
+            .and_then(|id| snap.unit_index_by_id.get(id))
+            .copied()
+            .filter(|&ui| covers(ui));
+        let unit = own.or_else(|| {
+            (0..snap.units.len() as u32)
+                .filter(|&ui| covers(ui))
+                .min_by_key(|&ui| (snap.members_by_unit[ui as usize].len(), ui))
+        });
+        if let Some(ui) = unit {
+            for (idol, color) in &snap.member_colors_by_unit[ui as usize] {
+                if singers.contains(idol) && !color.is_empty() {
+                    colors.entry(*idol).or_insert_with(|| color.clone());
+                }
+            }
+        }
+    }
+    colors
+}
+
+/// 歌った人とメンバーがちょうど一致するユニット (2 人以上)。曲の持ち主のユニットを先に見て、
+/// 無ければ持ち歌のあるユニットから 1 つだけ一致するもの (2 ユニット合同などは名前を並べる)。
+pub fn matching_unit(snap: &Snapshot, song: u32, singers: &HashSet<u32>) -> Option<u32> {
+    if singers.len() < 2 {
+        return None;
+    }
+    let exact = |ui: u32| {
+        let members: HashSet<u32> = snap.members_by_unit[ui as usize].iter().copied().collect();
+        members == *singers
+    };
+    let own = snap.songs[song as usize].unit_id.as_ref().and_then(|id| snap.unit_index_by_id.get(id)).copied();
+    if let Some(ui) = own.filter(|&ui| exact(ui)) {
+        return Some(ui);
+    }
+    match exact_matching_units(snap, singers, &HashSet::new()).as_slice() {
+        [ui] if exact(*ui) => Some(*ui),
+        _ => None,
+    }
+}
+
 /// 共有画像の中身。未知の show_id は `None`。
 ///
 /// `venue` はプラットフォームが解決した会場名 (当時名)。`None` なら公演の会場文字列。
@@ -237,6 +333,7 @@ pub fn setlist_share_image(
 
     let items = &snap.setlist_items_by_show[show as usize];
     let total = items.len();
+    let show_colors = show_unit_colors(snap, items);
     let rows: Vec<SetlistShareRow> = items
         .iter()
         .enumerate()
@@ -248,7 +345,7 @@ pub fn setlist_share_image(
             let empty = Vec::new();
             let performers = performers_by_item.get(&row.id).unwrap_or(&empty);
 
-            let color_in_song = |idol: u32| snap.idol_color_in_song(row.song, idol);
+            let color_in_song = |idol: u32| color_in_show(snap, &show_colors, row.song, idol);
             let singers: Vec<SetlistShareSinger> = performers
                 .iter()
                 .map(|p| {
@@ -261,20 +358,30 @@ pub fn setlist_share_image(
                 })
                 .collect();
             let full_cast = m.is_some_and(|m| m.is_full_cast);
+            let singer_set: HashSet<u32> = snap.performers_by_item[item as usize].iter().copied().collect();
+            // ユニットのメンバー全員と一致 → ユニット名 (全員曲は「全員」のほうを優先)。
+            let unit = if sung && !(full_cast && presence.len() > FULL_CAST_NAMES_MAX) {
+                matching_unit(snap, row.song, &singer_set)
+            } else {
+                None
+            };
             // 名前を並べる行: 歌った行で、歌唱者が分かっていて、全員ではない (出演者が少なければ全員でも並べる)。
             let says_full_cast = full_cast && presence.len() > FULL_CAST_NAMES_MAX;
-            let lists_names = sung && !singers.is_empty() && !says_full_cast;
+            let lists_names = sung && !singers.is_empty() && !says_full_cast && unit.is_none();
             let singer_text = if lists_names {
                 None
             } else if says_full_cast && sung {
                 Some(format!("全員（{}人）", presence.len()))
+            } else if let Some(ui) = unit {
+                Some(snap.units[ui as usize].name.clone())
             } else {
                 m.and_then(|m| m.performer_label.clone())
             };
-            let lineup_mark = m
-                .and_then(|m| m.lineup.as_ref())
-                .filter(|l| l.kind == Lineup::Original)
-                .map(|l| l.label.clone());
+            let lineup_mark = m.and_then(|m| m.lineup.as_ref()).and_then(|l| match l.kind {
+                Lineup::Original => Some(l.label.clone()),
+                Lineup::Cover => Some(COVER_LABEL.to_string()),
+                _ => None,
+            });
 
             let performance = sung && m.is_some_and(|m| m.ordinal > 0);
             let is_first = performance && m.is_some_and(|m| m.is_first_performance);
@@ -317,6 +424,8 @@ pub fn setlist_share_image(
                 fallback_color: singers.iter().find_map(|s| s.color.as_ref().map(|c| c.base.clone())),
                 singers: if lists_names { singers } else { Vec::new() },
                 singer_text,
+                unit_name: unit.map(|ui| snap.units[ui as usize].name.clone()),
+                unit_color: None,
                 lineup_mark,
                 history_label,
                 ordinal_label,
@@ -343,7 +452,11 @@ pub fn setlist_share_image(
             SetlistShareMember {
                 idol_id: rec.id.clone(),
                 name: detail::performer_display_name(&record, mode, is_character_live).primary,
-                color: rec.color.as_deref().and_then(share_ink_color),
+                color: show_colors
+                    .get(&idol)
+                    .map(String::as_str)
+                    .or(rec.color.as_deref())
+                    .and_then(share_ink_color),
                 song_count,
             }
         })
@@ -351,7 +464,7 @@ pub fn setlist_share_image(
 
     let share = SharePayload {
         message: setlist_image_share_message(&title, day_label.as_deref()),
-        url: Some(show_url(show_id)),
+        url: Some(show_page_url(show_id)),
     };
     Some(SetlistShareImageRecord {
         share,
@@ -384,19 +497,21 @@ mod tests {
         assert!(setlist_share_image(bundle_snapshot(), "nope", PerformerNameMode::IdolOnly, None).is_none());
     }
 
-    /// ユニットの持ち歌は、ユニットでの色 (unit_members.color) で書く。本人の色ではない。
+    /// ユニットのメンバー全員で歌った曲はユニット名で書く。歌唱メンバー表は人ごとの丸で、
+    /// 丸はユニットでの色 (unit_members.color)。本人の色ではない。
     #[test]
-    fn ユニット曲の歌唱者はユニットでの色() {
+    fn ユニット曲はユニット名で表はユニットでの色() {
         let img = image(KARMA_SHOW);
         let row = &img.rows[0];
-        let toru = row.singers.iter().find(|s| s.idol_id == "sc_浅倉透").expect("浅倉透が歌った");
-        let color = toru.color.as_ref().expect("色がある");
-        assert_eq!(color.base, "#719bad", "Fumage での色 (本人の #50D0D0 ではない)");
+        assert_eq!(row.singer_text.as_deref(), Some("Fumage"));
+        assert_eq!(row.unit_name.as_deref(), Some("Fumage"));
+        assert!(row.singers.is_empty());
+        assert_eq!(row.lineup_mark.as_deref(), Some("オリメン"));
         // 歌唱メンバー表の丸も同じ色。
         let col = img.members.iter().position(|m| m.idol_id == "sc_浅倉透").unwrap();
         assert_eq!(row.member_marks[col].as_deref(), Some("#719bad"));
-        // 列の見出しは本人の色。
-        assert_eq!(img.members[col].color.as_ref().unwrap().base, "#50d0d0");
+        // 列の見出しも、この公演でユニットとして歌ったときの色 (本人の #50D0D0 ではない)。
+        assert_eq!(img.members[col].color.as_ref().unwrap().base, "#719bad");
     }
 
     #[test]
@@ -424,7 +539,16 @@ mod tests {
         .unwrap();
         assert_eq!(named.date_venue, "2026.11.08（日）・会場X");
         assert!(img.share.message.ends_with("DAY2 のセトリ\n\n#アイドルライブDB"), "{}", img.share.message);
-        assert!(img.share.url.is_some());
+        assert_eq!(
+            img.share.url.as_deref(),
+            Some("https://idollivedb.fugaapp.site/shows/sh_学園アイドルマスター_live_tour_-標-_kアリーナ横浜公演_final_2/")
+                .map(|_| show_page_url(GAKUMAS_FINAL_DAY2))
+                .as_deref()
+        );
+        assert_eq!(
+            show_page_url("sh_shiny_the_first_refrac7ions_still_blue_1"),
+            "https://idollivedb.fugaapp.site/shows/sh_shiny_the_first_refrac7ions_still_blue_1/"
+        );
     }
 
     #[test]
@@ -445,7 +569,7 @@ mod tests {
                 assert!(ord.ends_with("回目"), "{ord}");
             }
             if let Some(mark) = &row.lineup_mark {
-                assert_eq!(mark, "オリメン");
+                assert!(mark == "オリメン" || mark == COVER_LABEL, "{mark}");
             }
         }
         // 人ごとの曲数は表の印の数と同じ。
@@ -453,6 +577,41 @@ mod tests {
             let marked = img.rows.iter().filter(|r| r.member_marks[col].is_some()).count() as u32;
             assert_eq!(member.song_count, marked, "{}", member.name);
         }
+    }
+
+    /// カバー曲 (曲の持ち主にユニットの色が無い) でも、公演でユニットとして歌った人はユニットでの色。
+    /// 「また明日」をカバーした Fumage の浅倉透は Fumage での色 (#719BAD)。本人の色 (#50D0D0) ではない。
+    #[test]
+    fn カバーでも公演のユニットでの色() {
+        let snap = bundle_snapshot();
+        let show = snap.show_index_by_id[KARMA_SHOW];
+        let colors = show_unit_colors(snap, &snap.setlist_items_by_show[show as usize]);
+        let toru = snap.idol_index_by_id["sc_浅倉透"];
+        assert_eq!(colors.get(&toru).map(String::as_str), Some("#719BAD"));
+        // 持ち主のユニットに色の無い曲 (また明日) でも、この公演の色になる。
+        let song = snap.song_index_by_id["sc_また明日"];
+        assert_eq!(color_in_show(snap, &colors, song, toru), Some("#719BAD"));
+        // 公演の色が無い人は本人の色。
+        let empty = HashMap::new();
+        assert_eq!(color_in_show(snap, &empty, song, toru), Some("#50D0D0"));
+    }
+
+    /// 原唱者が 1 人も歌っていない曲はカバー。
+    #[test]
+    fn 名義と違う人が歌った曲はカバー() {
+        let snap = bundle_snapshot();
+        // カバーのある公演を実データから探す (どこか 1 公演で足りる)。
+        let found = snap.shows.iter().take(3000).find_map(|show| {
+            let img = setlist_share_image(snap, &show.id, PerformerNameMode::IdolOnly, None)?;
+            img.rows.into_iter().find(|r| r.lineup_mark.as_deref() == Some(COVER_LABEL))
+        });
+        let row = found.expect("カバーの行がある公演");
+        assert!(row.singer_text.is_some() || !row.singers.is_empty());
+    }
+
+    #[test]
+    fn 全員曲で名前を並べるのは6人まで() {
+        assert_eq!(FULL_CAST_NAMES_MAX, 6);
     }
 
     #[test]

@@ -168,21 +168,19 @@ private struct SetlistWideRow: View {
         .fixedSize(horizontal: false, vertical: true)
     }
 
+    /// ジャケット 40pt 角。ジャケットの無い曲は何も描かない (色の四角で埋めると、ジャケットがあるように見える)。
+    /// 列が揃うよう、場所だけは空けておく。
     @ViewBuilder
     private var jacket: some View {
         let shape = RoundedRectangle(cornerRadius: 4, style: .continuous)
-        Group {
-            if let artwork {
-                Image(uiImage: artwork).resizable().scaledToFill()
-            } else {
-                // ジャケットが無い曲は、最初の歌唱者の色を地に寄せた単色で埋める。
-                Rectangle().fill(Color(hexString: row.fallbackColor, default: theme.ink3).opacity(0.55))
-                    .background(Color(.sRGB, red: 0xCF / 255, green: 0xCD / 255, blue: 0xC6 / 255))
-            }
+        if let artwork {
+            Image(uiImage: artwork).resizable().scaledToFill()
+                .frame(width: 40, height: 40)
+                .clipShape(shape)
+                .overlay(shape.strokeBorder(Color.black.opacity(0.10), lineWidth: 0.5))
+        } else {
+            Color.clear.frame(width: 40, height: 40)
         }
-        .frame(width: 40, height: 40)
-        .clipShape(shape)
-        .overlay(shape.strokeBorder(Color.black.opacity(0.10), lineWidth: 0.5))
     }
 
     private var titleLine: some View {
@@ -196,7 +194,8 @@ private struct SetlistWideRow: View {
     private var singerLine: some View {
         var text = Text("")
         if let singerText = row.singerText {
-            text = Text(singerText).foregroundStyle(theme.ink2)
+            // ユニット名はユニットの色 (DB に色が無いうちは地の文字色)。
+            text = Text(singerText).foregroundStyle(row.unitName != nil && row.unitColor != nil ? theme.text(row.unitColor) : theme.ink2)
         } else {
             for (index, singer) in row.singers.enumerated() {
                 if index > 0 { text = text + Text("、").foregroundStyle(theme.ink2) }

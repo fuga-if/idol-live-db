@@ -42,7 +42,17 @@ enum DeeplinkRouter {
             return deeplink(kind: host, id: id)
         }
 
-        // Universal Link: https://{worker}/app/(events|shows)/{id}
+        // 公開サイトの公演・ライブのページ: https://idollivedb.fugaapp.site/(shows|events)/{id}/
+        // (2026-12-19 からの共有 URL。アプリ内に貼られたリンクや、今後 Universal Links にしたときに読む)。
+        if url.scheme == "https", url.host()?.lowercased() == Self.webHost {
+            let components = url.pathComponents.filter { $0 != "/" }
+            guard components.count == 2, ["shows", "events"].contains(components[0]),
+                  let id = components.last, !id.isEmpty
+            else { return nil }
+            return deeplink(kind: components[0], id: id)
+        }
+
+        // Universal Link (旧い共有 URL): https://{worker}/app/(events|shows)/{id}
         guard url.scheme == "https",
               url.host()?.lowercased() == DeeplinkBuilder.universalLinkBase.host()
         else { return nil }
@@ -52,6 +62,9 @@ enum DeeplinkRouter {
         else { return nil }
         return deeplink(kind: components[1], id: id)
     }
+
+    /// 公開サイトのホスト (共有 URL の組み立てはコアの `shareShowUrl` / `shareEventUrl`)。
+    private static let webHost = "idollivedb.fugaapp.site"
 
     private static func deeplink(kind: String, id: String) -> Deeplink? {
         switch kind {
