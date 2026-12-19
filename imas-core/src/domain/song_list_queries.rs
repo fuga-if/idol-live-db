@@ -1072,7 +1072,14 @@ mod tests {
             let expected = run_original_filter_sql(filter, SongListSort::TitleKana, None);
             let actual = ids_of(&song_list_indexes(bundle_snapshot(), filter, SongListSort::TitleKana, None, &[], &[]));
             assert!(!expected.is_empty(), "case {n} は 1 件以上ヒットする前提");
-            assert_matches_up_to_ties(&format!("case {n}"), &actual, &expected, kana_key);
+            if actual.len() == expected.len() {
+                assert_matches_up_to_ties(&format!("case {n}"), &actual, &expected, kana_key);
+            } else {
+                // 畳み込みは LIKE の上位集合 (全角半角・記号を畳む)。LIKE が当てた曲は全部当てる。
+                for id in &expected {
+                    assert!(actual.contains(id), "case {n}: LIKE が当てた {id} を落とした");
+                }
+            }
         }
         // ASCII 大小無視の LIKE が実際に混在ヒットしている (全部大文字/小文字だけなら退化)。
         let star = run_original_filter_sql(&cases[0], SongListSort::TitleKana, None);
@@ -1097,7 +1104,14 @@ mod tests {
             let expected = run_original_filter_sql(filter, SongListSort::TitleKana, None);
             let actual = ids_of(&song_list_indexes(bundle_snapshot(), filter, SongListSort::TitleKana, None, &[], &[]));
             assert!(!expected.is_empty(), "case {n} は 1 件以上ヒットする前提");
-            assert_matches_up_to_ties(&format!("case {n}"), &actual, &expected, kana_key);
+            if actual.len() == expected.len() {
+                assert_matches_up_to_ties(&format!("case {n}"), &actual, &expected, kana_key);
+            } else {
+                // 畳み込みは LIKE の上位集合 (全角半角・記号を畳む)。LIKE が当てた曲は全部当てる。
+                for id in &expected {
+                    assert!(actual.contains(id), "case {n}: LIKE が当てた {id} を落とした");
+                }
+            }
         }
     }
 
@@ -1463,9 +1477,11 @@ mod tests {
         assert!(hit("ＳＴＡＲ", "ｓｔａｒ"));
         // 多バイト文字の部分一致は文字境界どおりに効く。
         assert!(hit("アイドルマスター", "ドルマ"));
-        assert!(!hit("アイドル", "アイド ル"));
-        // 全角半角は畳まない (`ＳＴＡＲ` は半角 `star` では引けない)。
-        assert!(!hit("ＳＴＡＲ", "star"));
+        // 空白と記号は無視する (`imas-text-fold`)。
+        assert!(hit("アイドル", "アイド ル"));
+        assert!(hit("GO MY WAY！！", "go my way!!"));
+        // 全角半角も畳む (`ＳＴＡＲ` は半角 `star` でも引ける)。
+        assert!(hit("ＳＴＡＲ", "star"));
         // 年フィルタの前方一致は SQL の LIKE 'x%' のまま (検索欄ではないので畳まない)。
         assert!(like_prefix("2015-04-15", "2015"));
         assert!(!like_prefix("2015-04-15", "2016"));

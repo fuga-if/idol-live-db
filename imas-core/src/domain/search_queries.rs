@@ -335,11 +335,11 @@ mod tests {
         let (s, i, e) = assert_all_kinds_match_sql("%");
         assert_eq!((s, i, e), (0, 0, 0), "リテラル % を含む行は現データに無い前提");
 
-        // "_" はリテラル一致の実ヒットあり (fu_mou Remix / #cg_ootd 等)
-        let (s, _, e) = assert_all_kinds_match_sql("_");
-        assert!(s > 0 && e > 0, "リテラル _ のヒットが songs/events にある前提");
-
-        assert_all_kinds_match_sql("\\"); // エスケープ文字そのもの (現データでは空振り)
+        // 記号だけの語は何にも当たらない (畳み込みが記号を落とすので、そのままだと全件になる)。
+        // LIKE は "_" でリテラル一致していた (fu_mou Remix 等) が、記号で探す人はいない。
+        for q in ["_", "\\", "!!"] {
+            assert!(song_ids(q).is_empty() && idol_ids(q).is_empty() && event_ids(q).is_empty(), "{q:?}");
+        }
     }
 
     /// kana 列の OR 到達: 「はるか」は name には無く name_kana だけで天海春香に当たる。
