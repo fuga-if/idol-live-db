@@ -417,12 +417,18 @@ fun ImasQuietGroup(modifier: Modifier = Modifier, content: @Composable ColumnSco
 
 // MARK: - セトリの行
 
+/** セトリの行の 3 行目に並べる印 1 つ (`初披露` `初回収` `7か月ぶり`)。強い印は差し色の太字、ほかは薄く。 */
+data class ImasQuietSongMark(val text: String, val isStrong: Boolean = false)
+
 /**
  * セトリの 1 行: 曲順・ジャケット・曲名・歌唱者・Good の数。
  *
- * @param isPick 担当が歌う行 (曲順を差し色にする)。
+ * 詳しい行 ([isDetailed]。案A) は同じ行に 3 つ足す: 曲名の右の添え書き ([titleNote])・歌唱者の末尾に薄く続ける
+ * `・オリメン` ([note])・3 行目の印 ([marks])。上揃えにし、歌唱者は 1 行で省略、担当は左の細い帯で示す。
+ *
+ * @param isPick 担当が歌う行 (普通の行は曲順を差し色に、詳しい行は左に細い帯を置く)。
  * @param performers 歌唱者 (`ゆめぱしー（倉本千奈・篠澤広）` / `全員（13人）`)。
- * @param note 備考 (`Piano ver.`)。歌唱者の後ろに薄く続ける。
+ * @param note 歌唱者の後ろに薄く続ける言葉 (普通の行は備考 `Piano ver.`、詳しい行は `オリメン`)。
  * @param showsLike Good を出すか (公演が決まっている行だけ)。
  */
 @OptIn(ExperimentalFoundationApi::class)
@@ -435,7 +441,10 @@ fun ImasQuietSongRow(
     onLike: () -> Unit,
     modifier: Modifier = Modifier,
     isPick: Boolean = false,
+    titleNote: String? = null,
     note: String? = null,
+    marks: List<ImasQuietSongMark> = emptyList(),
+    isDetailed: Boolean = false,
     likeCount: Int = 0,
     isLiked: Boolean = false,
     likeBusy: Boolean = false,
@@ -445,17 +454,40 @@ fun ImasQuietSongRow(
 ) {
     val accent = imasEnvTheme.accent
     val haptics = rememberImasHaptics()
+    // 曲順を差し色にするか (詳しい行は帯で示すので曲順は変えない)。
+    val tintsNumber = isPick && !isDetailed
+    val pick = DS.pick
+    val vertical = if (isDetailed) 12.dp else 10.dp
     Row(
-        modifier.fillMaxWidth().padding(start = 8.dp, end = 14.dp, top = 10.dp, bottom = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        modifier
+            .fillMaxWidth()
+            .drawWithContent {
+                drawContent()
+                // 担当が歌う行の印 (詳しい行だけ)。左の端に細い帯 (右側の角だけ丸める)。
+                if (isPick && isDetailed) {
+                    val inset = 12.dp.toPx()
+                    val radius = androidx.compose.ui.geometry.CornerRadius(2.dp.toPx())
+                    val band = androidx.compose.ui.graphics.Path().apply {
+                        addRoundRect(
+                            androidx.compose.ui.geometry.RoundRect(
+                                left = 0f, top = inset, right = 3.dp.toPx(), bottom = size.height - inset,
+                                topRightCornerRadius = radius, bottomRightCornerRadius = radius
+                            )
+                        )
+                    }
+                    drawPath(band, pick)
+                }
+            }
+            .padding(start = 8.dp, end = 14.dp, top = vertical, bottom = vertical),
+        verticalAlignment = if (isDetailed) Alignment.Top else Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text(
             text = number,
-            style = quietStyle(13, if (isPick) FontWeight.SemiBold else FontWeight.Normal),
-            color = if (isPick) accent else DS.ink3,
+            style = quietStyle(13, if (tintsNumber) FontWeight.SemiBold else FontWeight.Normal),
+            color = if (tintsNumber) accent else DS.ink3,
             textAlign = androidx.compose.ui.text.style.TextAlign.End,
-            modifier = Modifier.width(22.dp)
+            modifier = Modifier.width(22.dp).padding(top = if (isDetailed) 2.dp else 0.dp)
         )
         artwork()
         Column(
@@ -467,7 +499,13 @@ fun ImasQuietSongRow(
                 ),
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
-            QuietText(title, 16, weight = FontWeight.SemiBold, lineHeight = 21, maxLines = 1)
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                // 曲名を先に取り (重みの無い子が先に測られる)、添え書きは残りの幅で省略する。
+                QuietText(title, 16, Modifier.alignByBaseline(), FontWeight.SemiBold, lineHeight = 21, maxLines = 1)
+                if (!titleNote.isNullOrEmpty()) {
+                    QuietText(titleNote, 12, Modifier.alignByBaseline().weight(1f, fill = false), color = DS.ink3, maxLines = 1)
+                }
+            }
             if (performers.isNotEmpty() || !note.isNullOrEmpty()) {
                 val ink2 = DS.ink2
                 val ink3 = DS.ink3
@@ -479,9 +517,20 @@ fun ImasQuietSongRow(
                         }
                     },
                     style = quietStyle(13, lineHeight = 18),
-                    maxLines = 2,
+                    maxLines = if (isDetailed) 1 else 2,
                     overflow = TextOverflow.Ellipsis
                 )
+            }
+            if (marks.isNotEmpty()) {
+                Row(Modifier.padding(top = 1.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    marks.forEach { mark ->
+                        QuietText(
+                            mark.text, 12, Modifier.alignByBaseline(),
+                            weight = if (mark.isStrong) FontWeight.SemiBold else FontWeight.Normal,
+                            lineHeight = 16, color = if (mark.isStrong) accent else DS.ink3, maxLines = 1
+                        )
+                    }
+                }
             }
         }
         if (showsLike) {

@@ -84,6 +84,7 @@ import com.fugaif.imaslivedb.ui.designsystem.ImasQuietMeta
 import com.fugaif.imaslivedb.ui.designsystem.ImasQuietSectionHeader
 import com.fugaif.imaslivedb.ui.designsystem.ImasQuietSegment
 import com.fugaif.imaslivedb.ui.designsystem.ImasQuietSimpleSongRow
+import com.fugaif.imaslivedb.ui.designsystem.ImasQuietSongMark
 import com.fugaif.imaslivedb.ui.designsystem.ImasQuietSongRow
 import com.fugaif.imaslivedb.ui.designsystem.ImasQuietTabs
 import com.fugaif.imaslivedb.ui.designsystem.ImasQuietTitle
@@ -109,6 +110,8 @@ import kotlinx.coroutines.launch
 import uniffi.imas_core.PerformerNameMode
 import uniffi.imas_core.PollCardTarget
 import uniffi.imas_core.PollSubjectKind
+import uniffi.imas_core.RowNoteTone
+import uniffi.imas_core.SetlistDisplayMode
 import uniffi.imas_core.SetlistShareInput
 import uniffi.imas_core.ShowCreditLine
 import uniffi.imas_core.ShowCreditRole
@@ -489,6 +492,7 @@ fun ShowPageScreen(
                     ShowPageTab.SETLIST -> setlistTab(
                         uiState = uiState,
                         simpleMode = simpleMode,
+                        isDetailed = displayMode == SetlistDisplayMode.DETAILED,
                         canShowEditActions = canShowEditActions,
                         seedHex = seedHex,
                         onStartEdit = { startEdit { showSetlistEdit = true } },
@@ -651,6 +655,7 @@ fun ShowPageScreen(
 private fun LazyListScope.setlistTab(
     uiState: SetlistUiState,
     simpleMode: Boolean,
+    isDetailed: Boolean,
     canShowEditActions: Boolean,
     seedHex: String?,
     onStartEdit: () -> Unit,
@@ -707,8 +712,19 @@ private fun LazyListScope.setlistTab(
                             meta?.performerLabel, meta?.unitNames.orEmpty(), meta?.isFullCast == true,
                             performers.map { it.displayName(performerName, uiState.isCharacterLive).joined() }
                         ),
-                        note = item.notes,
-                        // 担当がこの行で歌っているか (曲順を差し色にする)。
+                        // 詳細表示は同じ行に 3 つ足す: 曲名の右の添え書き・歌唱者の末尾の `・オリメン`・3 行目の印
+                        // (`初披露` `初回収` と半年以上の `ぶり`。何を言うか・強さはコアの rowMarks)。
+                        titleNote = item.notes.takeIf { isDetailed },
+                        note = if (isDetailed) meta?.lineup?.label else item.notes,
+                        marks = if (isDetailed) {
+                            meta?.rowMarks.orEmpty().map {
+                                ImasQuietSongMark(it.text, isStrong = it.tone == RowNoteTone.DEBUT || it.tone == RowNoteTone.MINE)
+                            }
+                        } else {
+                            emptyList()
+                        },
+                        isDetailed = isDetailed,
+                        // 担当がこの行で歌っているか (普通の行は曲順を差し色に、詳しい行は左の帯)。
                         isPick = performers.any { it.idolId != null && it.idolId in myPickIdolIds },
                         likeCount = like?.likeCount ?: 0,
                         isLiked = like?.hasUserLiked == true,
