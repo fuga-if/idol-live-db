@@ -1,0 +1,15 @@
+{
+ "title": "プラニスフィア -9 colors- を原曲に紐付ける",
+ "author": "",
+ "_help": "`parent_song_id` が空だったため、-9 colors- の曲ページに原曲への導線 (別バージョン) が出ず、披露履歴も 0 件のまま行き止まりになっていた。同じ HOPEFUL FE@THERS -Stella- の SOLAR WAY -10 colors- / リフレクトサイン -9 colors- は 2026-09-02 に紐付け済み。",
+ "_why_the_tool_missed_it": "親は「プラニスフィア 〜planisphere〜」(U+301C 波ダッシュ)、派生は「プラニスフィア ～planisphere～ -9 colors-」(U+FF5E 全角チルダ)。`tools/link_song_variants.py` が修飾を剥がした素の曲名を突き合わせるとき、波ダッシュの書き分けを畳んでいなかった。同じ変更で畳むようにした。",
+ "source": "derived:songs の作詞・作曲・編曲・ユニット (Team.Stella) が原曲と同じで、曲名が原曲の曲名 + 「-9 colors-」",
+ "fixes": [
+  {
+   "table": "songs",
+   "id": "sc_プラニスフィア_planisphere_-9_colors-",
+   "fields": { "parent_song_id": "sc_プラニスフィア_planisphere" },
+   "note": "THE IDOLM@STER SHINY COLORS HOPEFUL FE@THERS -Stella- (2026-09-16) 収録の 9 人版。原曲は COLORFUL FE@THERS -Stella- (2021)"
+  }
+ ]
+}

@@ -38,7 +38,17 @@ import re
 import sqlite3
 from collections import defaultdict
 
-from lib.text import squash_spaces_lower as normalize
+from lib.text import squash_spaces_lower
+
+# 波ダッシュは 3 種類が混ざっている。親が `プラニスフィア 〜planisphere〜` (U+301C) で、
+# 派生が `プラニスフィア ～planisphere～ -9 colors-` (U+FF5E) のように書き分けられていると、
+# 修飾を剥がした素の曲名どうしが一致せず親なしのまま残る (2026-12-20 に 1 件見つかった)。
+_WAVE_DASHES = str.maketrans({"～": "〜", "~": "〜"})
+
+
+def normalize(text: str) -> str:
+    """曲名の突き合わせ用。空白と大小文字に加えて、波ダッシュの書き分けを畳む。"""
+    return squash_spaces_lower(text).translate(_WAVE_DASHES)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
