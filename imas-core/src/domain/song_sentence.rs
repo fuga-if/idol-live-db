@@ -1275,6 +1275,15 @@ pub fn song_search_view(
     let mut chips = sentence.chips;
     let mut unmatched = sentence.unmatched_words;
     if let Some(ai) = ai {
+        // 端末の AI は文に無い「回収した / していない」を答えることがある (実機で「しっとりした曲」に
+        // 未回収を付けた)。マイマークで黙って曲が減るので、文が回収・現地で聴いたことを言っているときだけ使う。
+        let trusted;
+        let ai = if ai.collected.is_some() && !mentions_collected(text) {
+            trusted = SongSearchAiShape { collected: None, ..ai.clone() };
+            &trusted
+        } else {
+            ai
+        };
         let from_ai = song_sentence_from_ai(snap, ai, dismissed, &chips);
         // AI が答えたなら、規則が曲名の語にした拾い残しは AI の答え (曲名の語を含む) に置き換える。
         query.words.retain(|w| !unmatched.contains(w));
@@ -1291,6 +1300,13 @@ pub fn song_search_view(
         highlights: sentence.highlights,
         unmatched_words: unmatched,
     }
+}
+
+/// 文が「回収した / していない」(現地で聴いたかどうか) を言っているか。
+fn mentions_collected(text: &str) -> bool {
+    ["回収", "現地", "生で", "聴いた", "聞いた", "聴いてない", "聞いてない", "聴いていない", "聞いていない"]
+        .iter()
+        .any(|w| text.contains(w))
 }
 
 // ---------------------------------------------------------------------------
@@ -1694,6 +1710,17 @@ mod tests {
         assert_eq!(labels, ["歌唱 如月千早", "会場 日本武道館"]);
         assert_eq!(v.query.singers, rules.query.singers);
         assert_eq!(v.query.performed, rules.query.performed);
+    }
+
+    #[test]
+    fn ai_collected_is_used_only_when_the_sentence_says_so() {
+        let ai = SongSearchAiShape { collected: Some(false), ..SongSearchAiShape::default() };
+        let none = SongSearchQuery::default();
+        let v = song_search_view(bundle_snapshot(), "千早のしっとりした曲", &[], &none, Some(&ai), TODAY);
+        assert!(v.chips.iter().all(|c| c.key != "ai:collected"));
+        assert_eq!(v.query.mine.collected, None);
+        let v = song_search_view(bundle_snapshot(), "千早のまだ現地で聴いてないしっとりした曲", &[], &none, Some(&ai), TODAY);
+        assert_eq!(v.query.mine.collected, Some(false));
     }
 
     #[test]
