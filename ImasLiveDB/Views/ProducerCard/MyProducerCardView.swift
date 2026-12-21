@@ -123,8 +123,11 @@ struct MyProducerCardView: View {
     /// 名刺 1 枚。裏の QR は下の切り替え (交換用の QR / 自分の QR) と同じものを刷る。
     private func cardView(_ encoded: EncodedProducerCard) -> ImasProducerCard {
         let own = qrMode == .own ? encoded.card.qrUrl : nil
+        // 称号は QR に載せない間も、自分の名刺の表には出す (`producerCardTitleToEmbed`)。
+        var shown = encoded.card
+        if shown.title == nil { shown.title = GachaStore.shared.worn?.cardTitle }
         return ProducerCardDisplay.view(
-            encoded.card, directory: directory,
+            shown, directory: directory,
             imageURL: { ProducerCardFiles.cardOshiImageURL(idolId: $0) },
             portraitURL: portraitURL,
             portraitSource: ProducerCardFiles.myPhotoSource,

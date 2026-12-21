@@ -147,6 +147,8 @@ struct ImasProducerCard: View {
     var stickers: [ImasMeishiSticker] = []
     /// トレカのデザインのステータス。
     var stats: [ImasMeishiFront.Stat] = []
+    /// 付けている称号 (称号ガチャ)。表の右上に刷る。
+    var title: CardTitle? = nil
     /// 裏。nil なら返さない (自作の画像に裏の画像があればそれを裏にする)。
     var back: Back? = nil
     /// 押して裏返せる (編集画面の固定の見本は返さない)。
@@ -262,7 +264,8 @@ struct ImasProducerCard: View {
                 stickers: stickers,
                 stats: stats,
                 ink: ink,
-                scale: scale
+                scale: scale,
+                title: title
             )
         }
     }

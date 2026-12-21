@@ -565,6 +565,20 @@ ImasSection("ライブ歌唱曲", count: "42曲", action: .seeAll { ... }, foote
 - `ImasPodium(layout: .row)` — 2・1・3 位を横 1 列に、紙面のまま (みんなの投票の結果)。既定の `.stacked` はゲームの結果。
 - `IdolPickerView(exactCount:)` — ちょうどその人数を選ぶ (ペアは 2)。
 
+### 6.23 `ImasGacha*` 称号ガチャ
+- **用途** Pポイントで引く称号ガチャ (曲・アイドル・ユニット・公演の称号)。見た目の正本はキャンバス「Pポイントと楽曲ガチャ」。
+  値段・演出の時間割・めくるときの昇格・称号の並べ方はコア (`domain/gacha.rs`)、引く・当たり・演出の色はサーバー (`routes/gacha.ts`)。
+- **箔** `ImasGachaFoil` は N 紙・R 銀・SR 金・SSR ホロ・UR 黒い紙に金。**縞で描く** (ぼかしたグラデーション・光は使わない、§1)。
+  `ImasGachaRarityChip` (SSR の札)・`ImasGachaKindTag` (SONG / IDOL / UNIT / LIVE)・`ImasGachaNewBadge`。
+- **ガチャ画面** `ImasGachaPointPanel` (暗い欄に 持っている pt / 今日 x/100 / 称号)・`ImasGachaDrawButtons` (1回引く=枠・10回引く=墨の塗り。
+  ステージでは「もう1回」)・`ImasGachaRateRow` (値段と出る割合のレア度の行)。ブランドは `ImasBrandPicker(allowsMultiple: false)`、候補は `ImasCandidateCount`。
+- **結果** `ImasGachaResultTicket` (1 回: 箔の帯・札・判子・題・2 行目・試聴の帯 `ImasGachaPreviewBar`・切り取り線・「名刺に付ける」)、
+  `ImasGachaResultRow` (10 回の 1 行)、`ImasGachaStickRow` (札の上のペンライト)。称号の一覧は `ImasGachaTitleGroupCard` (レア度ごとの紙)。
+- **会場 (演出)** `ImasGachaVenue` は今の状態 (`GachaVenueState`: ペンライトの色・ステージの明かり・寄る回数・吊りモニター・幕・暗転・プチュンの線) を描くだけ。
+  吊りモニターは下に棒を描かない (上の 2 本の線で吊る)。光の柱 `ImasGachaPillars` は本数 = 引いた数、1 本でも 10 本のときと同じ幅。
+  合図の文字 `ImasGachaCueText` は合図の色 (虹は 1 字ずつ違う色)。UR の小ネタではだれが当たったかを出さない。
+- **P名刺** `ImasMeishiTitlePlate` は表の右上の称号の札 (どのデザインにも同じ位置)。称号を QR に載せるかはコアの `PRODUCER_CARD_EMBEDS_TITLE`。
+
 ## 7. 入力
 
 | 部品 | 用途 | 中身 |

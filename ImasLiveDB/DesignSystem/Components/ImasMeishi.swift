@@ -151,11 +151,15 @@ struct ImasMeishiFront: View {
     private let baseInk: ImasMeishiInk
     /// 紙の上の寸法を何倍で描くか (画面は幅に合わせる)。
     var scale: CGFloat = 1
+    /// 付けている称号 (称号ガチャ)。表の右上に小さな札で刷る。
+    var title: CardTitle? = nil
 
     init(look: Look = .pass, name: String, sinceImprint: String? = nil, oshiGroups: [ImasMeishiOshiGroup] = [],
          hero: [ImasMeishiOshi] = [], oshiCaption: String? = nil, moreOshiLine: String? = nil, handle: String? = nil,
          nameFont: String? = nil, portrait: ImasMeishiPicture? = nil, portraitRound: Bool = false,
-         stickers: [ImasMeishiSticker] = [], stats: [Stat] = [], ink: ImasMeishiInk, scale: CGFloat = 1) {
+         stickers: [ImasMeishiSticker] = [], stats: [Stat] = [], ink: ImasMeishiInk, scale: CGFloat = 1,
+         title: CardTitle? = nil) {
+        self.title = title
         self.look = look
         self.name = name
         self.sinceImprint = sinceImprint
@@ -195,6 +199,9 @@ struct ImasMeishiFront: View {
         }
         .frame(width: p(ImasMeishi.canvas.width), height: p(ImasMeishi.canvas.height))
         .background(ink.paper)
+        .overlay(alignment: .topTrailing) {
+            if let title { ImasMeishiTitlePlate(title: title, ink: ink, scale: scale).padding(p(8)) }
+        }
         .overlay { ImasMeishiStickerLayer(stickers: stickers, scale: scale) }
         .clipped()
     }
@@ -1031,5 +1038,43 @@ struct ImasMeishiStickerLayer: View {
         .frame(width: w, height: h, alignment: .topLeading)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+}
+
+/// P名刺の表の右上に刷る称号の札 (「♪ Thank You!」と SR の箔)。
+struct ImasMeishiTitlePlate: View {
+    let title: CardTitle
+    let ink: ImasMeishiInk
+    var scale: CGFloat = 1
+
+    private func p(_ v: CGFloat) -> CGFloat { v * scale }
+
+    private var symbol: String {
+        switch title.kind {
+        case "song": return "music.note"
+        case "idol": return "person.fill"
+        case "unit": return "person.2.fill"
+        default: return "ticket.fill"
+        }
+    }
+
+    var body: some View {
+        let rarity = gachaParseRarity(rarity: title.rarity) ?? .n
+        HStack(spacing: p(3)) {
+            Image(systemName: symbol).font(.system(size: p(6.5), weight: .bold))
+            Text(title.label).font(.system(size: p(7.5), weight: .bold)).lineLimit(1)
+            Text(title.rarity).font(.system(size: p(6.5), weight: .heavy, design: .monospaced))
+                .foregroundStyle(GachaInk.chipInk(rarity))
+                .padding(.horizontal, p(3))
+                .background(ImasGachaFoil(rarity: rarity))
+                .clipShape(RoundedRectangle(cornerRadius: p(2), style: .continuous))
+        }
+        .foregroundStyle(ink.ink)
+        .padding(.horizontal, p(5)).padding(.vertical, p(2))
+        .background(ink.paper, in: RoundedRectangle(cornerRadius: p(3), style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: p(3), style: .continuous).strokeBorder(ink.line, lineWidth: p(0.5)))
+        .frame(maxWidth: p(170), alignment: .trailing)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("称号 \(title.label) \(title.rarity)")
     }
 }
