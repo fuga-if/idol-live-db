@@ -28,6 +28,12 @@ pub fn poll_comment_inline(input: PollCommentInlineInput) -> PollCommentInlineVi
     poll_comments::poll_comment_inline(&input)
 }
 
+/// 投票した行の真下に、書く欄を開いてよいか。
+#[uniffi::export]
+pub fn poll_comment_can_compose_inline(mine: Option<PollCommentMine>) -> bool {
+    poll_comments::poll_comment_can_compose_inline(mine.as_ref())
+}
+
 /// 投票先で絞った一覧の題。
 #[uniffi::export]
 pub fn poll_comment_entity_list_title(name: String, total: u32) -> String {

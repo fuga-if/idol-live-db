@@ -141,7 +141,10 @@ impl PollCommentGate {
 pub struct PollCommentMine {
     pub comment: Option<PollComment>,
     pub liked_ids: Vec<String>,
+    /// 通報・Bad したもの (Bad も入る)。
     pub reported_ids: Vec<String>,
+    /// Bad ボタンで付けたもの (畳んで「取り消す」を出す)。`reported_ids` にも入っている。
+    pub bad_ids: Vec<String>,
     pub voted_entity_ids: Vec<String>,
     pub gate: PollCommentGate,
 }
@@ -242,6 +245,15 @@ pub struct PollCommentTexts {
     pub empty_message: String,
     /// Web でログインしていない人への誘い (書く・♥・通報はログインしてから)。
     pub web_open_in_app: String,
+    /// 投票した行の真下の、閉じた欄の入口 (行の真下なので名前は書かない)。
+    pub inline_entry: String,
+    /// コメントの Bad ボタンの字と、読み上げの言葉。
+    pub bad_label: String,
+    pub bad_action_label: String,
+    pub bad_selected_label: String,
+    /// Bad を付けて畳んだコメントと、その操作。
+    pub bad_by_me_collapsed: String,
+    pub bad_undo_action: String,
 }
 
 pub fn poll_comment_texts() -> PollCommentTexts {
@@ -255,11 +267,11 @@ pub fn poll_comment_texts() -> PollCommentTexts {
         compose_rule: "推しのいいところを書く場所です。ほかの推しとの比べ合い・返信・URLは載りません。".into(),
         report_title: "通報する".into(),
         report_button: "通報する".into(),
-        report_rule: "3人から通報されたコメントは自動で隠し、運営が確認します。通報した人の名前は相手に伝わりません。"
+        report_rule: "通報が多く集まったコメントは自動で隠し、運営が確認します。通報した人の名前は相手に伝わりません。"
             .into(),
         pending_badge: "確認中（自分にだけ見えています）".into(),
         hidden_badge: "隠されています（運営が確認します）".into(),
-        reported_collapsed: "通報が多いため隠しています".into(),
+        reported_collapsed: "Bad が集まったため隠しています".into(),
         reveal_action: "表示".into(),
         hidden_by_me_collapsed: "非表示にしたコメント".into(),
         restore_action: "戻す".into(),
@@ -274,6 +286,12 @@ pub fn poll_comment_texts() -> PollCommentTexts {
         empty_title: "まだコメントがありません".into(),
         empty_message: "投票した人が、投票先のいいところを書けます。".into(),
         web_open_in_app: "ログインすると、投票したお題にコメントを書けます".into(),
+        inline_entry: "入れた理由をコメント".into(),
+        bad_label: "Bad".into(),
+        bad_action_label: "このコメントに Bad".into(),
+        bad_selected_label: "Bad を取り消す".into(),
+        bad_by_me_collapsed: "Bad を付けたコメント".into(),
+        bad_undo_action: "取り消す".into(),
     }
 }
 
@@ -311,6 +329,8 @@ pub enum PollCommentOp {
     Withdraw { poll_id: String },
     Like { comment_id: String, on: bool },
     Report { comment_id: String, reason: String },
+    /// Bad を付ける (理由 bad の通報)・取り消す。
+    Bad { comment_id: String, on: bool },
 }
 
 fn seg(s: &str) -> String {
@@ -374,6 +394,12 @@ pub fn poll_comment_request(op: &PollCommentOp) -> PollCommentRequest {
             if *on { "PUT" } else { "DELETE" },
             format!("/poll-comments/{}/like", seg(comment_id)),
             None,
+            true,
+        ),
+        PollCommentOp::Bad { comment_id, on } => req(
+            if *on { "POST" } else { "DELETE" },
+            format!("/poll-comments/{}/report", seg(comment_id)),
+            (*on).then(|| serde_json::json!({ "reason": "bad" }).to_string()),
             true,
         ),
         PollCommentOp::Report { comment_id, reason } => req(
@@ -489,6 +515,8 @@ struct WireMine {
     #[serde(default)]
     reported_ids: Vec<String>,
     #[serde(default)]
+    bad_ids: Vec<String>,
+    #[serde(default)]
     voted_entity_ids: Vec<String>,
     can_write: String,
 }
@@ -499,6 +527,7 @@ pub fn poll_comment_mine_from_json(json: &str) -> Option<PollCommentMine> {
         comment: w.comment.map(Into::into),
         liked_ids: w.liked_ids,
         reported_ids: w.reported_ids,
+        bad_ids: w.bad_ids,
         voted_entity_ids: w.voted_entity_ids,
         // 知らない理由は「書けない」側に倒す (締切と同じ扱い)。
         gate: PollCommentGate::from_wire(&w.can_write).unwrap_or(PollCommentGate::Closed),
@@ -921,6 +950,8 @@ pub enum PollCommentRowKind {
     Reported,
     /// 自分で非表示にした (「戻す」で戻る)。
     HiddenByMe,
+    /// 自分が Bad を付けた (「取り消す」で Bad を外す)。
+    BadByMe,
 }
 
 #[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
@@ -944,6 +975,10 @@ pub struct PollCommentRow {
     pub can_hide: bool,
     pub can_report: bool,
     pub can_edit: bool,
+    /// Bad を押せるか (ほかの人の公開中のコメント・サインイン済み)。畳んだ Bad の「取り消す」でも true。
+    pub can_bad: bool,
+    /// 自分が Bad を付けているか。
+    pub bad: bool,
 }
 
 #[derive(uniffi::Enum, Clone, Copy, Debug, PartialEq, Eq)]
@@ -1002,7 +1037,10 @@ pub struct PollCommentSectionView {
 
 /// 行を作るのに要る、自分の分と端末の非表示。区画・一覧と行の下で同じ判断にする。
 struct RowCtx<'a> {
+    /// 通報したもの (Bad は除く)。画面から消す。
     reported: HashSet<&'a str>,
+    /// Bad を付けたもの。畳んで「取り消す」を出す。
+    bad: HashSet<&'a str>,
     liked: HashSet<&'a str>,
     hidden_ids: HashSet<&'a str>,
     hidden_authors: HashSet<&'a str>,
@@ -1015,7 +1053,10 @@ struct RowCtx<'a> {
 impl<'a> RowCtx<'a> {
     fn new(mine: Option<&'a PollCommentMine>, hides: &'a PollCommentLocalHides, revealed: &'a [String], signed_in: bool, now_ms: i64) -> Self {
         RowCtx {
-            reported: mine.map(|m| m.reported_ids.iter().map(String::as_str).collect()).unwrap_or_default(),
+            reported: mine
+                .map(|m| m.reported_ids.iter().filter(|id| !m.bad_ids.contains(id)).map(String::as_str).collect())
+                .unwrap_or_default(),
+            bad: mine.map(|m| m.bad_ids.iter().map(String::as_str).collect()).unwrap_or_default(),
             liked: mine.map(|m| m.liked_ids.iter().map(String::as_str).collect()).unwrap_or_default(),
             hidden_ids: hides.comment_ids.iter().map(String::as_str).collect(),
             hidden_authors: hides.author_public_ids.iter().map(String::as_str).collect(),
@@ -1029,7 +1070,10 @@ impl<'a> RowCtx<'a> {
     fn row(&self, c: &PollComment, is_mine: bool) -> PollCommentRow {
         let by_author = c.author_public_id.as_deref().is_some_and(|a| self.hidden_authors.contains(a));
         let by_me = !is_mine && (self.hidden_ids.contains(c.id.as_str()) || by_author);
-        let kind = if by_me {
+        let bad = !is_mine && self.bad.contains(c.id.as_str());
+        let kind = if bad {
+            PollCommentRowKind::BadByMe
+        } else if by_me {
             PollCommentRowKind::HiddenByMe
         } else if !is_mine && c.status == PollCommentStatus::Hidden && !self.revealed.contains(c.id.as_str()) {
             PollCommentRowKind::Reported
@@ -1038,8 +1082,9 @@ impl<'a> RowCtx<'a> {
         };
         let texts_collapsed = match kind {
             PollCommentRowKind::Comment => (None, None),
-            PollCommentRowKind::Reported => (Some("通報が多いため隠しています".to_string()), Some("表示".to_string())),
+            PollCommentRowKind::Reported => (Some("Bad が集まったため隠しています".to_string()), Some("表示".to_string())),
             PollCommentRowKind::HiddenByMe => (Some("非表示にしたコメント".to_string()), Some("戻す".to_string())),
+            PollCommentRowKind::BadByMe => (Some("Bad を付けたコメント".to_string()), Some("取り消す".to_string())),
         };
         let badge = match (is_mine, c.status) {
             (true, PollCommentStatus::Pending) => Some("確認中（自分にだけ見えています）".to_string()),
@@ -1066,6 +1111,11 @@ impl<'a> RowCtx<'a> {
             can_report: !is_mine && self.signed_in && kind != PollCommentRowKind::HiddenByMe,
             // 運営に隠されたものは本人も直せない。
             can_edit: is_mine && c.status != PollCommentStatus::Hidden,
+            can_bad: !is_mine
+                && self.signed_in
+                && self.has_mine
+                && (kind == PollCommentRowKind::BadByMe || (published && kind == PollCommentRowKind::Comment)),
+            bad,
         }
     }
 }
@@ -1182,14 +1232,19 @@ pub struct PollCommentInlineView {
 /// - ほかの人のものは ♥ の多い順で、通報したもの・端末で非表示にしたものは飛ばして次を出す。
 ///   (行の下では畳まない。畳んだ行は一覧で今までどおり出す)
 pub fn poll_comment_inline(input: &PollCommentInlineInput) -> PollCommentInlineView {
-    if input.top.hidden {
-        return PollCommentInlineView { enabled: false, items: vec![] };
-    }
     let mine = input.mine.as_ref();
     let ctx = RowCtx::new(mine, &input.hides, &[], input.signed_in, input.now_ms);
     let my_comment = mine.and_then(|m| m.comment.as_ref());
     let my_id = my_comment.map(|c| c.id.as_str());
     let my_entity = my_comment.and_then(|c| c.entity_id.as_deref());
+    if input.top.hidden {
+        // 順位を伏せるお題の開催中。ほかの人のコメントは区画にまとめ、自分のだけを自分の投票先の下に出す。
+        let items = match (my_comment, my_entity) {
+            (Some(c), Some(e)) => vec![PollCommentInline { entity_id: e.to_string(), row: Some(ctx.row(c, true)), more: None, total: 0 }],
+            _ => vec![],
+        };
+        return PollCommentInlineView { enabled: false, items };
+    }
 
     let mut items: Vec<PollCommentInline> = Vec::new();
     for g in &input.top.groups {
@@ -1200,7 +1255,8 @@ pub fn poll_comment_inline(input: &PollCommentInlineInput) -> PollCommentInlineV
                 .iter()
                 .filter(|c| Some(c.id.as_str()) != my_id && !ctx.reported.contains(c.id.as_str()))
                 .map(|c| ctx.row(c, false))
-                .find(|r| r.kind == PollCommentRowKind::Comment)
+                // Bad を付けたものは畳んだまま出す (「取り消す」で戻せるように)。
+                .find(|r| matches!(r.kind, PollCommentRowKind::Comment | PollCommentRowKind::BadByMe))
         };
         // 公開中の件数から、出した 1 件 (公開中なら件数に入っている) を引く。
         let counted = shown.as_ref().is_some_and(|r| r.comment.status == PollCommentStatus::Published);
@@ -1219,6 +1275,12 @@ pub fn poll_comment_inline(input: &PollCommentInlineInput) -> PollCommentInlineV
         }
     }
     PollCommentInlineView { enabled: true, items }
+}
+
+/// 投票した行の真下に、書く欄を開いてよいか。もう書いてある・書けない (新しいアカウント・締切・運営が隠した) ときは出さない。
+/// 投票した直後は自分の分を読み直す前なので、「投票していない」でも出す (送るときにサーバーが確かめる)。
+pub fn poll_comment_can_compose_inline(mine: Option<&PollCommentMine>) -> bool {
+    mine.is_some_and(|m| m.comment.is_none() && matches!(m.gate, PollCommentGate::Ok | PollCommentGate::NotVoted))
 }
 
 /// 投票先で絞った一覧の題 (「天海春香 · コメント 3」)。
@@ -1261,6 +1323,7 @@ mod tests {
             comment,
             liked_ids: vec![],
             reported_ids: vec![],
+            bad_ids: vec![],
             voted_entity_ids: vec!["song-x".into()],
             gate,
         }
@@ -1554,6 +1617,53 @@ mod tests {
     }
 
     #[test]
+    fn bad_folds_the_comment_and_can_be_undone() {
+        let a = on(comment("a", 9, PollCommentStatus::Published), "i_haruka");
+        let b = on(comment("b", 3, PollCommentStatus::Published), "i_haruka");
+        let mut m = mine(None, PollCommentGate::Ok);
+        m.reported_ids = vec!["a".into(), "b".into()];
+        m.bad_ids = vec!["a".into()];
+        let v = poll_comment_inline(&inline_input(vec![group("i_haruka", 2, vec![a.clone(), b])], Some(m.clone())));
+        let r = v.items[0].row.as_ref().unwrap();
+        assert_eq!((r.comment.id.as_str(), r.kind), ("a", PollCommentRowKind::BadByMe));
+        assert_eq!(r.collapsed_text.as_deref(), Some("Bad を付けたコメント"));
+        assert!(r.can_bad && r.bad && !r.can_like);
+        // Bad を付けていない公開中のものは押せる。自分のには出さない。
+        m.bad_ids.clear();
+        m.reported_ids.clear();
+        let v = poll_comment_inline(&inline_input(vec![group("i_haruka", 1, vec![a])], Some(m)));
+        let r = v.items[0].row.as_ref().unwrap();
+        assert!(r.can_bad && !r.bad && r.kind == PollCommentRowKind::Comment);
+        let r = poll_comment_request(&PollCommentOp::Bad { comment_id: "c1".into(), on: true });
+        assert_eq!((r.method.as_str(), r.json_body.as_deref()), ("POST", Some(r#"{"reason":"bad"}"#)));
+        let r = poll_comment_request(&PollCommentOp::Bad { comment_id: "c1".into(), on: false });
+        assert_eq!((r.method.as_str(), r.path.as_str(), r.json_body), ("DELETE", "/poll-comments/c1/report", None));
+        let m = poll_comment_mine_from_json(r#"{"comment":null,"reportedIds":["x"],"badIds":["x"],"canWrite":"ok"}"#).unwrap();
+        assert_eq!(m.bad_ids, vec!["x".to_string()]);
+    }
+
+    #[test]
+    fn compose_inline_only_when_nothing_written_and_allowed() {
+        assert!(!poll_comment_can_compose_inline(None));
+        assert!(poll_comment_can_compose_inline(Some(&mine(None, PollCommentGate::Ok))));
+        assert!(poll_comment_can_compose_inline(Some(&mine(None, PollCommentGate::NotVoted))), "投票した直後");
+        assert!(!poll_comment_can_compose_inline(Some(&mine(None, PollCommentGate::NewAccount))));
+        let written = comment("me", 0, PollCommentStatus::Pending);
+        assert!(!poll_comment_can_compose_inline(Some(&mine(Some(written), PollCommentGate::Ok))));
+    }
+
+    #[test]
+    fn hidden_poll_puts_only_mine_under_my_row() {
+        let me = on(comment("me", 0, PollCommentStatus::Published), "i_rin");
+        let mut input = inline_input(vec![], Some(mine(Some(me), PollCommentGate::Ok)));
+        input.top.hidden = true;
+        let v = poll_comment_inline(&input);
+        assert!(!v.enabled);
+        assert_eq!(v.items.len(), 1);
+        assert_eq!(v.items[0].entity_id, "i_rin");
+    }
+
+    #[test]
     fn inline_is_off_while_entities_are_hidden() {
         let mut input = inline_input(vec![], None);
         input.top.hidden = true;
@@ -1621,7 +1731,7 @@ mod tests {
                 ("d", PollCommentRowKind::HiddenByMe)
             ]
         );
-        assert_eq!(v.rows[0].collapsed_text.as_deref(), Some("通報が多いため隠しています"));
+        assert_eq!(v.rows[0].collapsed_text.as_deref(), Some("Bad が集まったため隠しています"));
         assert!(v.rows[1].liked && v.rows[1].can_like && v.rows[1].can_hide);
         assert!(v.rows[2].hidden_by_author);
         assert_eq!(v.rows[2].collapsed_action.as_deref(), Some("戻す"));

@@ -478,6 +478,8 @@ pub fn poll_comment_section_json(
                     PollCommentRowKind::Comment => "comment",
                     PollCommentRowKind::Reported => "reported",
                     PollCommentRowKind::HiddenByMe => "hiddenByMe",
+                    // アプリで Bad を付けたもの。Web には Bad が無いので、畳んで「取り消す」(開く) を出す。
+                    PollCommentRowKind::BadByMe => "reported",
                 },
                 "isMine": r.is_mine,
                 "liked": r.liked,
