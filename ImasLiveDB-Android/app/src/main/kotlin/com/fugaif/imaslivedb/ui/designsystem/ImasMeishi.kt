@@ -274,7 +274,9 @@ fun ImasMeishiFront(
     portraitRound: Boolean = false,
     stickers: List<ImasMeishiSticker> = emptyList(),
     stats: List<ImasMeishiStat> = emptyList(),
-    scale: Float = 1f
+    scale: Float = 1f,
+    /** 付けている称号 (称号ガチャ)。表の右上に小さな札で刷る。 */
+    title: uniffi.imas_core.CardTitle? = null
 ) {
     val p = rememberMeishiScale(scale)
     // 夜公演は渡された墨から黒い紙を組む。
@@ -293,6 +295,11 @@ fun ImasMeishiFront(
             ImasMeishiLook.CHEKI -> ChekiFront(parts)
             ImasMeishiLook.TRADING -> TradingFront(parts)
             ImasMeishiLook.STRIPES -> StripesFront(parts)
+        }
+        if (title != null) {
+            Box(Modifier.align(Alignment.TopEnd).padding(p.dp(8f))) {
+                ImasMeishiTitlePlate(title.label, title.rarity, drawn.paper, drawn.ink, drawn.line, scale = p.scale)
+            }
         }
         ImasMeishiStickerLayer(stickers, Modifier.fillMaxSize())
     }

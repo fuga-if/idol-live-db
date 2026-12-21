@@ -20,6 +20,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.QueueMusic
 import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.FormatListNumbered
+import androidx.compose.material.icons.filled.ConfirmationNumber
 import androidx.compose.material.icons.filled.FormatQuote
 import com.fugaif.imaslivedb.data.lyrics.LyricsFeature
 import androidx.compose.material.icons.filled.Layers
@@ -115,6 +116,8 @@ fun GamesHubScreen(
     onNavigateToSongGuessSetup: () -> Unit,
     onNavigateToSortMakerSetup: (SortMakerSubject) -> Unit,
     onNavigateToTierListSetup: (SortMakerSubject) -> Unit,
+    /** 称号ガチャ。 */
+    onNavigateToGacha: () -> Unit = {},
     /** 「つづきから」。途中でやめたゲームへ直接入る。 */
     onResume: (GameKind) -> Unit = {}
 ) {
@@ -172,7 +175,29 @@ fun GamesHubScreen(
                     }
                 }
             }
+            GachaSection(onNavigateToGacha)
             SortMakerSection(sortMakerSessions, tierBoards, onNavigateToSortMakerSetup, onNavigateToTierListSetup)
+        }
+    }
+}
+
+// MARK: - 称号ガチャ
+
+/** Pポイントで引く称号ガチャ。点数を競うゲームではないので節を分ける (iOS `gachaList`)。 */
+@Composable
+private fun GachaSection(onOpen: () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gapTight)) {
+        ImasSectionHeader(title = "称号ガチャ")
+        ImasCardList(style = ImasCardListStyle.PANEL) {
+            ImasRow(
+                title = "称号ガチャ",
+                subtitle = "Pポイントで引いて、曲・アイドル・ユニット・公演の称号を集める",
+                titleLineLimit = 1,
+                subtitleLineLimit = 2,
+                leading = ImasRowLeading.Icon(Icons.Filled.ConfirmationNumber, tone = ImasIconTileTone.SOLID),
+                trailing = ImasRowTrailing.Chevron,
+                modifier = Modifier.imasRowPress(onClick = onOpen)
+            )
         }
     }
 }

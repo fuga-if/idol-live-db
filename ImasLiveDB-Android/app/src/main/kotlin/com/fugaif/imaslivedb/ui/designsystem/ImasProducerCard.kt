@@ -231,7 +231,9 @@ data class ImasProducerCardContent(
     val sumiInk: Boolean = false,
     val stickers: List<ImasMeishiSticker> = emptyList(),
     val stats: List<ImasMeishiStat> = emptyList(),
-    val back: ImasProducerCardBack? = null
+    val back: ImasProducerCardBack? = null,
+    /** 付けている称号 (称号ガチャ)。表の右上に刷る。 */
+    val title: uniffi.imas_core.CardTitle? = null
 ) {
     /** 裏があるか (自作の画像の裏、または QR の裏)。 */
     val hasBack: Boolean get() = (design as? ImasProducerCardDesign.Face)?.back != null || back != null
@@ -360,7 +362,8 @@ private fun MeishiFrontSide(content: ImasProducerCardContent, ink: ImasMeishiInk
             portraitRound = content.portraitRound,
             stickers = content.stickers,
             stats = content.stats,
-            scale = scale
+            scale = scale,
+            title = content.title
         )
     }
 }
