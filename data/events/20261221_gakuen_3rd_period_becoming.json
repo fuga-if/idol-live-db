@@ -1,8 +1,13 @@
 {
  "title": "学園アイドルマスター The 3rd Period BeComing; (2027-06-12・13 Kアリーナ横浜) を追加",
  "author": "Claude",
- "source": ["https://x.com/gkmas_official/status/2134974289535554023", "https://x.com/gkmas_official/status/2119382864085295199"],
- "note": "2026-12-21 の学マス年末配信で公演名 (BeComing;) と出演人数 (総勢15名) が発表。日程と会場は 2026-11-08 の標ファイナル DAY2 で発表済み。出演者の名前・開演時刻・チケットのページはまだ文字で出ていないので入れていない。2nd Period と同じく event_type は anniversary (ブランドがナンバリングして続けている本公演)。",
+ "source": [
+  "https://idolmaster-official.jp/live_event/gkmas_3rdperiod/",
+  "https://idolmaster-official.jp/live_event/gkmas_3rdperiod/info/",
+  "https://x.com/gkmas_official/status/2134974289535554023",
+  "https://x.com/gkmas_official/status/2119382864085295199"
+ ],
+ "note": "2026-12-21 の学マス年末配信で公演名と出演者 (総勢15名) を発表し、同日に特設サイトが開いた。日時・開場 15:30 / 開演 17:00 (予定)・会場・出演者は特設サイトの INFORMATION による。日程と会場は 2026-11-08 の標ファイナル DAY2 で先に発表済み。event_type は 2nd Period と同じ anniversary (ブランドがナンバリングして続けている本公演)。",
  "events": [
   {
    "id": "ev_学園アイドルマスター_the_3rd_period_becoming",
@@ -14,9 +19,28 @@
    "is_streaming": 0,
    "is_solo": 0,
    "shows": [
-    {"id": "sh_学園アイドルマスター_the_3rd_period_becoming_1", "name": "DAY1", "date": "2027-06-12", "venue": "Kアリーナ横浜", "venue_id": "venue_kアリーナ横浜", "performer_type": "cast", "sort_order": 0},
-    {"id": "sh_学園アイドルマスター_the_3rd_period_becoming_2", "name": "DAY2", "date": "2027-06-13", "venue": "Kアリーナ横浜", "venue_id": "venue_kアリーナ横浜", "performer_type": "cast", "sort_order": 1}
-   ]
+    {
+     "id": "sh_学園アイドルマスター_the_3rd_period_becoming_1",
+     "name": "DAY1",
+     "date": "2027-06-12",
+     "venue": "Kアリーナ横浜",
+     "venue_id": "venue_kアリーナ横浜",
+     "start_time": "17:00",
+     "performer_type": "cast",
+     "sort_order": 0
+    },
+    {
+     "id": "sh_学園アイドルマスター_the_3rd_period_becoming_2",
+     "name": "DAY2",
+     "date": "2027-06-13",
+     "venue": "Kアリーナ横浜",
+     "venue_id": "venue_kアリーナ横浜",
+     "start_time": "17:00",
+     "performer_type": "cast",
+     "sort_order": 1
+    }
+   ],
+   "ticket_url": "https://idolmaster-official.jp/live_event/gkmas_3rdperiod/"
   }
  ]
 }
