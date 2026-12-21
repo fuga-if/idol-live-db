@@ -18,6 +18,8 @@ struct ContentView: View {
         // RootTab に無い回収ダッシュボードを開いて撮るため (`INITIAL_TAB` と同じ流儀)。
         // タブバーに載っていない行き先は狭い画面で戻されるので、`tab_bar_order` にも stats を載せておく。
         if ProcessInfo.processInfo.environment["INITIAL_DESTINATION"] == "stats" { return .stats }
+        // 公演の画面を直接開く起動は、ライブのタブに積む (ShowPagePreviewHarness)。
+        if ShowPagePreviewHarness.envTarget != nil { return .events }
         #endif
         return .schedule
     }()

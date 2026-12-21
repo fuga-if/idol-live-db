@@ -255,37 +255,39 @@ struct ImasLiveDBApp: App {
             }
             // コールガイドの見た目確認用 (DEBUG のみ)。CALL_GUIDE_PREVIEW 未指定なら何も出ない。
             #if DEBUG
-            .fullScreenCover(isPresented: .constant(CallGuidePreviewHarness.envMode != nil)) {
+            .debugHarnessCover(CallGuidePreviewHarness.envMode != nil) {
                 CallGuidePreviewHarness(mode: CallGuidePreviewHarness.envMode ?? .view)
             }
             // P名刺の見た目確認用 (DEBUG のみ)。PRODUCER_CARD_PREVIEW 未指定なら何も出ない。
-            .fullScreenCover(isPresented: .constant(ProducerCardPreviewHarness.envMode != nil)) {
+            .debugHarnessCover(ProducerCardPreviewHarness.envMode != nil) {
                 ProducerCardPreviewHarness(mode: ProducerCardPreviewHarness.envMode ?? .card)
                     .environment(appDatabase)
             }
             // アイドルのプロフィール (見た目・話し方・呼び方) とユニットの呼称表の見た目確認用 (DEBUG のみ)。
-            .fullScreenCover(isPresented: .constant(ProfilePartsPreviewHarness.envMode != nil)) {
+            .debugHarnessCover(ProfilePartsPreviewHarness.envMode != nil) {
                 ProfilePartsPreviewHarness(mode: ProfilePartsPreviewHarness.envMode ?? .profile)
                     .environment(appDatabase)
             }
             // みんなの投票 v2 の見た目確認用 (DEBUG のみ。サンプルのお題で、本番 API に触らない)。
-            .fullScreenCover(isPresented: .constant(PollPreviewHarness.envMode != nil)) {
+            .debugHarnessCover(PollPreviewHarness.envMode != nil) {
                 PollPreviewHarness(mode: PollPreviewHarness.envMode ?? .active)
                     .environment(appDatabase)
             }
-            // 公演の画面 (公演とセトリを 1 つにまとめた画面) を直接開く (DEBUG のみ。SHOW_PAGE_PREVIEW 未指定なら何も出ない)。
-            .fullScreenCover(isPresented: .constant(ShowPagePreviewHarness.envTarget != nil)) {
-                ShowPagePreviewHarness(target: ShowPagePreviewHarness.envTarget ?? "")
+            // 公演の画面を直接開く起動 (SHOW_PAGE_PREVIEW) は、全画面で重ねずライブのタブに積む
+            // (ContentView / EventListView)。タブバーを残すため。
+            // 曲の詳細を直接開く (DEBUG のみ。SONG_DETAIL_PREVIEW 未指定なら何も出ない)。
+            .fullScreenCover(isPresented: .constant(SongDetailPreviewHarness.envTarget != nil)) {
+                SongDetailPreviewHarness(songId: SongDetailPreviewHarness.envTarget ?? "")
                     .environment(appDatabase)
             }
             // ノートの一覧 (消す・通報する) の見た目確認用 (DEBUG のみ。サンプルで、本番 API に触らない)。
-            .fullScreenCover(isPresented: .constant(NotesPreviewHarness.envMode != nil)) {
+            .debugHarnessCover(NotesPreviewHarness.envMode != nil) {
                 NotesPreviewHarness(mode: NotesPreviewHarness.envMode ?? .everyone)
                     .environment(appDatabase)
             }
             // 右上の自分と「自分」の画面の見た目確認用 (DEBUG のみ。サンプルのアカウントで、本番 API に触らない)。
             .task { MePreviewHarness.applyIfNeeded() }
-            .fullScreenCover(isPresented: .constant(MePreviewHarness.envMode == .crop)) {
+            .debugHarnessCover(MePreviewHarness.envMode == .crop) {
                 MePreviewHarness.CropScreen()
             }
             .sheet(isPresented: .constant(MePreviewHarness.envMode == .me)) {
@@ -297,3 +299,43 @@ struct ImasLiveDBApp: App {
             #endif
     }
 }
+
+#if DEBUG
+extension View {
+    /// DEBUG の見た目確認ハーネスを全画面で重ねる。
+    ///
+    /// 以前は `isPresented: .constant(true)` で重ねていたので閉じる手が無く、実機でこの起動のまま
+    /// 使い続けると下のタブバーごと動線が消えて抜けられなかった。下に「タブに戻る」を置いて閉じられる
+    /// ようにする。撮影の起動 (`SCREENSHOT_MODE=1`) では写り込まないよう出さない。
+    func debugHarnessCover<Cover: View>(_ active: Bool, @ViewBuilder cover: @escaping () -> Cover) -> some View {
+        modifier(DebugHarnessCover(initiallyPresented: active, cover: cover))
+    }
+}
+
+private struct DebugHarnessCover<Cover: View>: ViewModifier {
+    @State private var isPresented: Bool
+    let cover: () -> Cover
+
+    init(initiallyPresented: Bool, cover: @escaping () -> Cover) {
+        _isPresented = State(initialValue: initiallyPresented)
+        self.cover = cover
+    }
+
+    private var showsCloseButton: Bool {
+        ProcessInfo.processInfo.environment["SCREENSHOT_MODE"] != "1"
+    }
+
+    func body(content: Content) -> some View {
+        content.fullScreenCover(isPresented: $isPresented) {
+            cover()
+                .overlay(alignment: .bottom) {
+                    if showsCloseButton {
+                        Button("タブに戻る") { isPresented = false }
+                            .buttonStyle(.borderedProminent)
+                            .padding(.bottom, DS.sp4)
+                    }
+                }
+        }
+    }
+}
+#endif

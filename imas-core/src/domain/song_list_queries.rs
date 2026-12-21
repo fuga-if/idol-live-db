@@ -64,6 +64,43 @@ pub struct SongListFilter {
     pub exclude_live_only: bool,
     /// 音楽カードゲーム「KAMISABI」の収録曲だけに絞るか (false = 絞らない)。
     pub kamisabi_only: bool,
+    /// サブスクで聴けるか。`None` は `All` と同じ (絞らない)。未確認の曲 (`song_streams` の
+    /// 記録が無い) は `Streaming` にも `NotStreaming` にも入らない。判定は domain/song_streams.rs。
+    #[uniffi(default = None)]
+    pub subscription: Option<SubscriptionFilter>,
+    /// `subscription` をこのサービス (`apple_music` 等) だけで見る。`None` はサブスク全体。
+    #[uniffi(default = None)]
+    pub service: Option<String>,
+}
+
+/// 曲の絞り込みの「サブスク」の 3 択。
+#[derive(uniffi::Enum, serde::Serialize, serde::Deserialize, Clone, Copy, Debug, PartialEq, Eq, Default)]
+#[serde(rename_all = "camelCase")]
+#[cfg_attr(
+    feature = "web-export",
+    derive(ts_rs::TS),
+    ts(export, export_to = "../../web/src/lib/schema/")
+)]
+pub enum SubscriptionFilter {
+    /// 絞らない。
+    #[default]
+    All,
+    /// サブスクで聴ける曲。
+    Streaming,
+    /// 確かめたサブスクのどれにも無い (未解禁の) 曲。
+    NotStreaming,
+}
+
+impl SubscriptionFilter {
+    /// この曲が条件に入るか。未確認の曲は `All` 以外では入らない。
+    pub fn admits(self, status: crate::domain::song_streams::SubscriptionStatus) -> bool {
+        use crate::domain::song_streams::SubscriptionStatus as S;
+        match self {
+            Self::All => true,
+            Self::Streaming => status == S::Streaming,
+            Self::NotStreaming => status == S::NotStreaming,
+        }
+    }
 }
 
 /// 一覧の絞り込み条件を、**出面 (JSON) で運ぶための形**。
@@ -99,6 +136,10 @@ pub struct SongQuery {
     pub exclude_live_only: bool,
     /// KAMISABI 収録曲だけに絞るか。
     pub kamisabi_only: bool,
+    /// サブスクの 3 択 (`SongListFilter::subscription`)。
+    pub subscription: SubscriptionFilter,
+    /// サブスクを見るサービス (`SongListFilter::service`)。
+    pub service: Option<String>,
     /// `SongListSort::key()` の値。未知の鍵は既定 (50 音順) に倒れる。
     pub sort: String,
     /// 省略時はその並びの既定方向 (`SongListSort::default_ascending`)。
@@ -123,6 +164,8 @@ impl Default for SongQuery {
             include_other_brand: false,
             exclude_live_only: true,
             kamisabi_only: false,
+            subscription: SubscriptionFilter::All,
+            service: None,
             sort: "kana".to_string(),
             ascending: None,
         }
@@ -146,6 +189,8 @@ impl SongQuery {
             include_other_brand: self.include_other_brand,
             exclude_live_only: self.exclude_live_only,
             kamisabi_only: self.kamisabi_only,
+            subscription: Some(self.subscription),
+            service: self.service.clone(),
         }
     }
 
@@ -170,6 +215,8 @@ impl SongQuery {
             include_other_brand: f.include_other_brand,
             exclude_live_only: f.exclude_live_only,
             kamisabi_only: f.kamisabi_only,
+            subscription: f.subscription.unwrap_or_default(),
+            service: f.service.clone(),
             ..Self::default()
         }
     }
@@ -345,6 +392,17 @@ pub fn filter_song_indexes(snap: &Snapshot, filter: &SongListFilter) -> Vec<u32>
             // KAMISABI 収録だけの一覧。曲の属性ではなく商品への収録なので、
             // ここは列を見るだけ (何が収録かを推測しない)。
             if filter.kamisabi_only && !s.has_kamisabi_card {
+                return false;
+            }
+            // サブスクの 3 択。未確認の曲は「聴ける」にも「未解禁」にも入れない。
+            let sub = filter.subscription.unwrap_or_default();
+            if sub != SubscriptionFilter::All
+                && !sub.admits(crate::domain::song_streams::subscription_status_of(
+                    snap,
+                    i as u32,
+                    filter.service.as_deref(),
+                ))
+            {
                 return false;
             }
             // 既定で派生曲 (リミックス・別バージョン) を隠す。

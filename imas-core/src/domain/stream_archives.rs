@@ -222,6 +222,7 @@ mod tests {
             costume_wears: vec![],
             ticket_sales: vec![],
             show_archives: archives,
+            song_streams: Vec::new(),
             idol_facets: vec![],
             idol_hairstyles: vec![],
             song_artists: vec![],

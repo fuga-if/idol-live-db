@@ -408,6 +408,15 @@ struct EventListView: View {
             .navigationDestination(for: Event.self) { event in
                 EventDetailView(event: event)
             }
+            #if DEBUG
+            // 公演の画面を直接開く起動 (SHOW_PAGE_PREVIEW)。タブバーを残したまま、このタブに積む。
+            .navigationDestination(for: ShowPagePreviewHarness.Route.self) { route in
+                ShowPagePreviewHarness(target: route.target)
+            }
+            .task {
+                if let route = ShowPagePreviewHarness.takeLaunchRoute() { navPath.append(route) }
+            }
+            #endif
             .sheet(isPresented: $showFilterSheet) {
                 EventFilterSheet(
                     venue: $venueFilter,

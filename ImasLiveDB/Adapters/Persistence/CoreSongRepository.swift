@@ -123,6 +123,12 @@ struct CoreSongRepository: SongReading {
         }
     }
 
+    func songStreamLinks(songId: String) async throws -> [SongStreamLink] {
+        try await snapshot.withStore { store in
+            try store.songStreamLinks(songId: songId)
+        }
+    }
+
     func songPerformanceHistory(songId: String) async throws -> [PerformanceHistoryRow] {
         try await snapshot.withStore { store in
             try store.songPerformanceHistory(songId: songId).map {

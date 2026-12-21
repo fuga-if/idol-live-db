@@ -25,6 +25,7 @@ import uniffi.imas_core.KamisabiCompletion
 import uniffi.imas_core.PerformanceHistoryEntry
 import uniffi.imas_core.PickedSongRecord
 import uniffi.imas_core.SongDateRow
+import uniffi.imas_core.SongStreamLink
 import uniffi.imas_core.SongListFilter
 import uniffi.imas_core.SongListSort
 import uniffi.imas_core.introQuizPlayableIndices
@@ -344,6 +345,13 @@ class SongRepository(
      */
     suspend fun fetchSongDateRows(songId: String): List<SongDateRow> =
         snapshots.query { store -> store.songDateRows(songId) }
+
+    /**
+     * 曲詳細の「サブスク」の行の下に並べるリンク (未解禁で買える曲の「iTunes Store で買う」)。
+     * 出すかどうかはコア (`song_streams`) が決める。iOS `SongReading.songStreamLinks`。
+     */
+    suspend fun fetchSongStreamLinks(songId: String): List<SongStreamLink> =
+        snapshots.query { store -> store.songStreamLinks(songId) }
 
     /**
      * 披露回数ランキング (iOS CoreStatsRepository.songPlayCountRanking と同一経路)。

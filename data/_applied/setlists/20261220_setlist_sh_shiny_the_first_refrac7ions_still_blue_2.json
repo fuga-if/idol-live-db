@@ -1,0 +1,357 @@
+{
+ "title": "公演 sh_shiny_the_first_refrac7ions_still_blue_2 のセットリスト追加 (速報)",
+ "author": "オーナー提供のセトリ画像",
+ "source": "shiny, the first REFRAC7IONS \" Still blue \" DAY2 (2026-12-20) のセトリ画像 (THE IDOLM@STER のクレジット入り、曲名と歌唱ユニット)。オーナーが 2026-12-20 20:20 JST ごろメインチャットに貼ったもの",
+ "note": "30 曲。順番は画像の番号。M10 は DAY1 で初披露の新曲 (sc_45c)。画像に本編とアンコールの境目と MC の位置が無いため section は空けた。歌唱者は画像のユニットのメンバーのうち DAY2 の出演者 (DAY2 は園田智代子が出演の登録で、I'm a Cutie Finder は 5 人)。カバー (名義ユニット以外が歌った曲) は M4 M5 M6 M7 M20 M21 M22。全員曲は DAY2 の出演者 28 人。",
+ "show_id": "sh_shiny_the_first_refrac7ions_still_blue_2",
+ "songs": [
+  {
+   "position": 1,
+   "song_id": "sc_ボーダーレスノンストレス",
+   "performers": [
+    "sc_八宮めぐる",
+    "sc_市川雛菜",
+    "sc_月岡恋鐘",
+    "sc_小宮果穂"
+   ]
+  },
+  {
+   "position": 2,
+   "song_id": "sc_oh_yeah",
+   "performers": [
+    "sc_八宮めぐる",
+    "sc_市川雛菜",
+    "sc_月岡恋鐘",
+    "sc_小宮果穂"
+   ]
+  },
+  {
+   "position": 3,
+   "song_id": "sc_完全上昇days",
+   "performers": [
+    "sc_八宮めぐる",
+    "sc_市川雛菜",
+    "sc_月岡恋鐘",
+    "sc_小宮果穂"
+   ]
+  },
+  {
+   "position": 4,
+   "song_id": "sc_ビーチブレイバー",
+   "performers": [
+    "sc_芹沢あさひ",
+    "sc_樋口円香",
+    "sc_緋田美琴",
+    "sc_斑鳩ルカ",
+    "sc_西城樹里",
+    "sc_田中摩美々"
+   ]
+  },
+  {
+   "position": 5,
+   "song_id": "sc_常咲の庭",
+   "performers": [
+    "sc_有栖川夏葉",
+    "sc_和泉愛依",
+    "sc_桑山千雪",
+    "sc_風野灯織",
+    "sc_白瀬咲耶"
+   ]
+  },
+  {
+   "position": 6,
+   "song_id": "sc_gotcha",
+   "performers": [
+    "sc_杜野凛世",
+    "sc_大崎甘奈",
+    "sc_福丸小糸",
+    "sc_三峰結華"
+   ]
+  },
+  {
+   "position": 7,
+   "song_id": "sc_学祭革命夜明け前",
+   "performers": [
+    "sc_黛冬優子",
+    "sc_園田智代子",
+    "sc_鈴木羽那",
+    "sc_七草にちか",
+    "sc_大崎甜花"
+   ]
+  },
+  {
+   "position": 8,
+   "song_id": "sc_karma",
+   "performers": [
+    "sc_浅倉透",
+    "sc_幽谷霧子"
+   ]
+  },
+  {
+   "position": 9,
+   "song_id": "sc_ring_ring_ringの魔法",
+   "performers": [
+    "sc_郁田はるき",
+    "sc_櫻木真乃"
+   ]
+  },
+  {
+   "position": 10,
+   "song_id": "sc_45c",
+   "performers": [
+    "sc_浅倉透",
+    "sc_幽谷霧子"
+   ]
+  },
+  {
+   "position": 11,
+   "song_id": "sc_monad",
+   "performers": [
+    "sc_浅倉透",
+    "sc_幽谷霧子"
+   ]
+  },
+  {
+   "position": 12,
+   "song_id": "sc_街角メランコリー",
+   "performers": [
+    "sc_郁田はるき",
+    "sc_櫻木真乃"
+   ]
+  },
+  {
+   "position": 13,
+   "song_id": "sc_ロンリーデイト水性白書",
+   "performers": [
+    "sc_郁田はるき",
+    "sc_櫻木真乃"
+   ]
+  },
+  {
+   "position": 14,
+   "song_id": "sc_super_duper_dreamer",
+   "performers": [
+    "sc_芹沢あさひ",
+    "sc_樋口円香",
+    "sc_緋田美琴",
+    "sc_斑鳩ルカ",
+    "sc_西城樹里",
+    "sc_田中摩美々"
+   ]
+  },
+  {
+   "position": 15,
+   "song_id": "sc_散花-sanka-",
+   "performers": [
+    "sc_有栖川夏葉",
+    "sc_和泉愛依",
+    "sc_桑山千雪",
+    "sc_風野灯織",
+    "sc_白瀬咲耶"
+   ]
+  },
+  {
+   "position": 16,
+   "song_id": "sc_beast_mode",
+   "performers": [
+    "sc_芹沢あさひ",
+    "sc_樋口円香",
+    "sc_緋田美琴",
+    "sc_斑鳩ルカ",
+    "sc_西城樹里",
+    "sc_田中摩美々"
+   ]
+  },
+  {
+   "position": 17,
+   "song_id": "sc_broken_halo",
+   "performers": [
+    "sc_芹沢あさひ",
+    "sc_樋口円香",
+    "sc_緋田美琴",
+    "sc_斑鳩ルカ",
+    "sc_西城樹里",
+    "sc_田中摩美々"
+   ]
+  },
+  {
+   "position": 18,
+   "song_id": "sc_紅花-benibana-",
+   "performers": [
+    "sc_有栖川夏葉",
+    "sc_和泉愛依",
+    "sc_桑山千雪",
+    "sc_風野灯織",
+    "sc_白瀬咲耶"
+   ]
+  },
+  {
+   "position": 19,
+   "song_id": "sc_還り水-kaerimizu-",
+   "performers": [
+    "sc_有栖川夏葉",
+    "sc_和泉愛依",
+    "sc_桑山千雪",
+    "sc_風野灯織",
+    "sc_白瀬咲耶"
+   ]
+  },
+  {
+   "position": 20,
+   "song_id": "sc_forbidden_paradise",
+   "performers": [
+    "sc_浅倉透",
+    "sc_幽谷霧子"
+   ]
+  },
+  {
+   "position": 21,
+   "song_id": "sc_ハピリリ",
+   "performers": [
+    "sc_郁田はるき",
+    "sc_櫻木真乃"
+   ]
+  },
+  {
+   "position": 22,
+   "song_id": "sc_過純性ブリーチ",
+   "performers": [
+    "sc_八宮めぐる",
+    "sc_市川雛菜",
+    "sc_月岡恋鐘",
+    "sc_小宮果穂"
+   ]
+  },
+  {
+   "position": 23,
+   "song_id": "sc_tokyo自由系ガール",
+   "performers": [
+    "sc_杜野凛世",
+    "sc_大崎甘奈",
+    "sc_福丸小糸",
+    "sc_三峰結華"
+   ]
+  },
+  {
+   "position": 24,
+   "song_id": "sc_mytime",
+   "performers": [
+    "sc_杜野凛世",
+    "sc_大崎甘奈",
+    "sc_福丸小糸",
+    "sc_三峰結華"
+   ]
+  },
+  {
+   "position": 25,
+   "song_id": "sc_2400_lazy_blue",
+   "performers": [
+    "sc_杜野凛世",
+    "sc_大崎甘奈",
+    "sc_福丸小糸",
+    "sc_三峰結華"
+   ]
+  },
+  {
+   "position": 26,
+   "song_id": "sc_カウントダウンラブ",
+   "performers": [
+    "sc_黛冬優子",
+    "sc_園田智代子",
+    "sc_鈴木羽那",
+    "sc_七草にちか",
+    "sc_大崎甜花"
+   ]
+  },
+  {
+   "position": 27,
+   "song_id": "sc_kawaiiめたもる交響曲",
+   "performers": [
+    "sc_黛冬優子",
+    "sc_園田智代子",
+    "sc_鈴木羽那",
+    "sc_七草にちか",
+    "sc_大崎甜花"
+   ]
+  },
+  {
+   "position": 28,
+   "song_id": "sc_キミ恋cue世主",
+   "performers": [
+    "sc_黛冬優子",
+    "sc_園田智代子",
+    "sc_鈴木羽那",
+    "sc_七草にちか",
+    "sc_大崎甜花"
+   ]
+  },
+  {
+   "position": 29,
+   "song_id": "sc_spread_the_wings",
+   "performers": [
+    "sc_七草にちか",
+    "sc_三峰結華",
+    "sc_八宮めぐる",
+    "sc_和泉愛依",
+    "sc_園田智代子",
+    "sc_大崎甘奈",
+    "sc_大崎甜花",
+    "sc_小宮果穂",
+    "sc_市川雛菜",
+    "sc_幽谷霧子",
+    "sc_斑鳩ルカ",
+    "sc_月岡恋鐘",
+    "sc_有栖川夏葉",
+    "sc_杜野凛世",
+    "sc_桑山千雪",
+    "sc_樋口円香",
+    "sc_櫻木真乃",
+    "sc_浅倉透",
+    "sc_田中摩美々",
+    "sc_白瀬咲耶",
+    "sc_福丸小糸",
+    "sc_緋田美琴",
+    "sc_芹沢あさひ",
+    "sc_西城樹里",
+    "sc_郁田はるき",
+    "sc_鈴木羽那",
+    "sc_風野灯織",
+    "sc_黛冬優子"
+   ]
+  },
+  {
+   "position": 30,
+   "song_id": "sc_overlay_of_hopes",
+   "performers": [
+    "sc_七草にちか",
+    "sc_三峰結華",
+    "sc_八宮めぐる",
+    "sc_和泉愛依",
+    "sc_園田智代子",
+    "sc_大崎甘奈",
+    "sc_大崎甜花",
+    "sc_小宮果穂",
+    "sc_市川雛菜",
+    "sc_幽谷霧子",
+    "sc_斑鳩ルカ",
+    "sc_月岡恋鐘",
+    "sc_有栖川夏葉",
+    "sc_杜野凛世",
+    "sc_桑山千雪",
+    "sc_樋口円香",
+    "sc_櫻木真乃",
+    "sc_浅倉透",
+    "sc_田中摩美々",
+    "sc_白瀬咲耶",
+    "sc_福丸小糸",
+    "sc_緋田美琴",
+    "sc_芹沢あさひ",
+    "sc_西城樹里",
+    "sc_郁田はるき",
+    "sc_鈴木羽那",
+    "sc_風野灯織",
+    "sc_黛冬優子"
+   ]
+  }
+ ]
+}

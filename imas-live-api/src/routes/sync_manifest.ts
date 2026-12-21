@@ -30,7 +30,7 @@ export const SYNC_RECORD_TYPES = [
   "Brand", "Creator", "Idol", "IdolFacet", "IdolHairstyle", "Event", "ImasUnit",
   "Venue", "VenueName", "VenueHall", "IdolBrand", "Show", "UnitVersion", "Song",
   "UnitMember", "SongArtist", "ShowCast", "SetlistItem", "SetlistPerformer",
-  "Costume", "CostumeWear", "ShowTicket", "TicketSale", "SongVideo",
+  "Costume", "CostumeWear", "ShowTicket", "TicketSale", "SongStream", "SongVideo",
 ] as const;
 
 /** エッジで共有する秒数。変更が端末に見え始めるまでの遅れの上限になる。 */

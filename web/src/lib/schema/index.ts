@@ -151,6 +151,7 @@ export type { StreamingCondition } from "./StreamingCondition";
 export type { StreamingService } from "./StreamingService";
 export type { StreamingState } from "./StreamingState";
 export type { StubWeekday } from "./StubWeekday";
+export type { SubscriptionFilter } from "./SubscriptionFilter";
 export type { TagBadge } from "./TagBadge";
 export type { TagChipDto } from "./TagChipDto";
 export type { TagListItem } from "./TagListItem";

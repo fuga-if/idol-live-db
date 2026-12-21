@@ -588,6 +588,21 @@ pub struct TicketSaleRow {
     pub sort_order: i64,
 }
 
+/// 曲がサブスク・ストアで聴ける (買える) かの記録 1 行 (`song_streams`)。`song` は songs Vec の添字。
+///
+/// 行が無い = 未確認。`service` は `apple_music` / `itunes` / `spotify` / `youtube_music` /
+/// `amazon_music` / `line_music`。`itunes` だけは「買える」の意味で、サブスクには数えない
+/// (判定は [`crate::domain::song_streams`])。
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct SongStreamRow {
+    pub song: u32,
+    pub service: String,
+    pub service_id: Option<String>,
+    pub available: bool,
+    /// 確かめた日 (`YYYY-MM-DD`)。
+    pub checked_at: String,
+}
+
 /// 配信のアーカイブ (見逃し配信) の期間。`show_tickets` のうち `archive_starts_at` /
 /// `archive_ends_at` のどちらかが入った券種だけを持つ (価格は要らない)。`show` は shows Vec の添字。
 ///
@@ -734,6 +749,8 @@ pub struct Snapshot {
     pub ticket_sales: Vec<TicketSaleRow>,
     /// 配信のアーカイブ期間。並びは (show 添字, ticket_id)。
     pub show_archives: Vec<ShowArchiveRow>,
+    /// サブスク・ストアの記録 (`song_streams`)。並びはテーブル出現順 (曲ごとは `streams_by_song`)。
+    pub song_streams: Vec<SongStreamRow>,
     /// アイドルの項目 (idol_facets)。並びは (idol_id, facet, sort_order, id)。表が無い DB では空。
     pub idol_facets: Vec<IdolFacetRow>,
     /// idols と同じ添字。そのアイドルの項目行 (idol_facets 添字群)。
@@ -842,6 +859,8 @@ pub struct Snapshot {
     /// events と同じ添字。チケット受付 (ticket_sales 添字群) を
     /// `ticket_sales::sort_sales` と同じ並び (sort_order ASC, starts_at ASC (None 末尾), id ASC) で格納。
     pub ticket_sales_by_event: Vec<Vec<u32>>,
+    /// songs と同じ添字。その曲の `song_streams` 添字群 (サービス名の昇順)。
+    pub streams_by_song: Vec<Vec<u32>>,
 
     /// shows と同じ添字。その公演の着用記録 (costume_wears 添字群)。
     /// (sort_order ASC, 添字) — 入力した順 = 本編の進行順に並べられるようにしてある。

@@ -970,6 +970,8 @@ declare_and_call_checksums! {
     uniffi_imas_core_checksum_method_snapshotstore_year_report,
     uniffi_imas_core_checksum_method_snapshotstore_year_report_years,
     uniffi_imas_core_checksum_method_snapshotstore_song_date_rows,
+    uniffi_imas_core_checksum_method_snapshotstore_song_stream_links,
+    uniffi_imas_core_checksum_method_snapshotstore_song_subscription_status,
     uniffi_imas_core_checksum_method_snapshotstore_song_ids_with_any_artist,
     uniffi_imas_core_checksum_method_snapshotstore_song_list,
     uniffi_imas_core_checksum_func_song_search_default_query,

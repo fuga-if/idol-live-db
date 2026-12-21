@@ -9,6 +9,7 @@ import com.fugaif.imaslivedb.ui.designsystem.imasResetScrollOnTabChange
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -835,6 +836,12 @@ private fun InfoTab(
                     } else {
                         add { FieldRow(key = row.label, value = row.display) }
                     }
+                    // 「サブスク」の行のすぐ下に、未解禁で買える曲の購入の行 (ストアへ開く)。
+                    if (row.kind == SongDateKind.STREAMING) {
+                        state.streamLinks.forEach { link ->
+                            add { ExternalLinkRow(label = link.label, url = link.url) }
+                        }
+                    }
                 }
                 formatDuration(song.durationSec)?.let { v -> add { FieldRow(key = "再生時間", value = v) } }
                 // クレジットは 1 欄に複数名が入るので、行ごとではなく名前ごとに押せるようにする。
@@ -885,6 +892,18 @@ private fun InfoTab(
  * 値だけの「項目: 値」行。値が押せる (他画面へ抜ける) ときだけ [onClick] を渡す。
  * 名前を `ImasRow` (DS の行の素の形) と分けているのは、同じファイルで両方使うため。
  */
+/** アプリの外 (iTunes Store など) へ開く行。iOS `SongInfoRow.Kind.external`。 */
+@Composable
+private fun ExternalLinkRow(label: String, url: String) {
+    val context = LocalContext.current
+    ImasRow(
+        title = label,
+        modifier = Modifier.clickable(role = Role.Button) { openUrl(context, url) },
+        trailing = ImasRowTrailing.External,
+        density = ImasRowDensity.COMPACT
+    )
+}
+
 @Composable
 private fun FieldRow(key: String, value: String, onClick: (() -> Unit)? = null) {
     ImasValueRow(key = key, value = value, isLink = onClick != null, onClick = onClick)

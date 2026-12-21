@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Icon
@@ -31,6 +32,7 @@ import uniffi.imas_core.groupVenuesByArea
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -97,6 +99,9 @@ fun IdolMultiPickerPage(
     val visible = remember(matched, brandIds) {
         matched.filter { brandIds.isEmpty() || it.brandId in brandIds }
     }
+    // 絞り込み (ブランド・語) を変えたら一覧の先頭へ戻す (iOS IdolPickerView と同じ)。
+    val listState = rememberLazyListState()
+    LaunchedEffect(brandIds, query.trim()) { listState.scrollToItem(0) }
 
     FilterPickerPage(title = "アイドル (${selected.size})", onBack = onBack) {
         ImasBrandPicker(
@@ -111,7 +116,7 @@ fun IdolMultiPickerPage(
                 ImasActionRow(title = "選択をすべて解除", onClick = onClear)
             }
         }
-        LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 420.dp)) {
+        LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 420.dp), state = listState) {
             items(visible, key = { it.id }) { idol ->
                 ImasSelectableRow(
                     title = idol.name,

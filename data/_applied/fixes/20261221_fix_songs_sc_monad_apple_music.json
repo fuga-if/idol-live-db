@@ -1,0 +1,17 @@
+{
+ "title": "シャニマス「Monad」の cd_series 補完",
+ "author": "claude (daily-data-crawl 2026-12-21)",
+ "_help": "fill_artwork_urls が iTunes のアルバム名から cd_series を埋めた（apple_music_id・artwork は前日に投入済み）",
+ "source": [
+  "https://itunes.apple.com/lookup?id=6836256519&country=jp"
+ ],
+ "fixes": [
+  {
+   "table": "songs",
+   "id": "sc_monad",
+   "fields": {
+    "cd_series": "Monad - Single"
+   }
+  }
+ ]
+}
