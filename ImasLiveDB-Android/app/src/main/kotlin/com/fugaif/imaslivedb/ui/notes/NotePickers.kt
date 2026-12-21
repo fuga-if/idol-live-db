@@ -8,6 +8,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FormatListNumbered
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.FormatQuote
+import androidx.compose.material.icons.filled.WifiOff
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -19,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import com.fugaif.imaslivedb.data.lyrics.LyricsResult
 import com.fugaif.imaslivedb.di.AppModule
 import com.fugaif.imaslivedb.ui.designsystem.ImasNameFilterField
 import com.fugaif.imaslivedb.ui.designsystem.ImasActionRow
@@ -39,6 +42,12 @@ import com.fugaif.imaslivedb.ui.designsystem.ImasSheetToolbarKind
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.imasRowPress
 import uniffi.imas_core.NoteKindOption
+import uniffi.imas_core.NoteLyricRange
+import uniffi.imas_core.NoteLyricSourceLine
+import uniffi.imas_core.noteLyricMaxLines
+import uniffi.imas_core.noteLyricQuoteLines
+import uniffi.imas_core.noteLyricSelect
+import uniffi.imas_core.noteLyricsBlockJson
 import uniffi.imas_core.NoteSetlistSong
 import uniffi.imas_core.NoteShowCandidate
 import uniffi.imas_core.NoteShowChoice
@@ -205,6 +214,86 @@ fun NoteSetlistSongPickerSheet(showId: String, showName: String, onDismiss: () -
                         }
                     }
                     ImasNote("選んだ曲は 1 曲ずつのカードで入ります。カードの間に感想を書けます。何も書かなければ、つながった 1 つの表に見えます。")
+                }
+            }
+        }
+    }
+}
+
+/**
+ * 歌詞の引用: 曲の歌詞から続いた行を選んで、ブログに差し込む (`::lyrics[曲id]{from to}`)。iOS `NoteLyricsQuoteSheet` と対。
+ *
+ * 歌詞はアプリの歌詞画面と同じ経路 (`LyricsApi`。1 曲ずつ・端末に残さない) で取る。ブログの本文には
+ * 曲と行の範囲だけが入り、歌詞の文字は入らない。行の数え方・選び方・上限はコア (`notes.rs`)。
+ *
+ * @param onInsert 差し込みのブロック (JSON)。
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun NoteLyricsQuoteSheet(songId: String, songTitle: String, onDismiss: () -> Unit, onInsert: (String) -> Unit) {
+    val context = LocalContext.current
+    val maxLines = remember { noteLyricMaxLines().toInt() }
+    /** null = 読み込み中。 */
+    var result by remember { mutableStateOf<LyricsResult?>(null) }
+    var lines by remember { mutableStateOf<List<String>>(emptyList()) }
+    var range by remember { mutableStateOf<NoteLyricRange?>(null) }
+    LaunchedEffect(songId) {
+        val loaded = AppModule.from(context).lyricsApi.lyrics(songId)
+        if (loaded is LyricsResult.Loaded) {
+            lines = noteLyricQuoteLines(loaded.lyrics.lines.map { NoteLyricSourceLine(it.kind.raw, it.text) })
+        }
+        result = loaded
+    }
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = DS.bg
+    ) {
+        Column(Modifier.fillMaxWidth()) {
+            val picked = range
+            ImasSheetToolbar(
+                ImasSheetToolbarKind.Select(
+                    canFinish = picked != null, onCancel = onDismiss,
+                    onFinish = {
+                        if (picked != null) {
+                            onInsert(noteLyricsBlockJson(songId, picked, songTitle, lines.subList(picked.from.toInt() - 1, picked.to.toInt())))
+                        }
+                        onDismiss()
+                    }
+                ),
+                title = songTitle
+            )
+            when (val loaded = result) {
+                null -> ImasLoadingState(title = "歌詞を読み込んでいます")
+                is LyricsResult.NeedsLogin -> ImasEmptyState(
+                    icon = Icons.Filled.FormatQuote, title = "ログインが必要です", message = "歌詞を見るにはログインしてください。"
+                )
+                is LyricsResult.Failed -> ImasEmptyState(
+                    icon = Icons.Filled.WifiOff, title = "歌詞を読み込めませんでした", message = "電波のよいところで、もう一度開いてください。"
+                )
+                else -> if (loaded !is LyricsResult.Loaded || lines.isEmpty()) {
+                    ImasEmptyState(
+                        icon = Icons.Filled.FormatQuote, title = "歌詞がまだありません",
+                        message = "この曲は歌詞が登録されていないので、引用できません。"
+                    )
+                } else {
+                    ImasFormPage(Modifier.weight(1f, fill = false)) {
+                        ImasSectionHeader(
+                            title = picked?.let { "${(it.to - it.from + 1u)} / $maxLines 行を選んでいます" } ?: "引用する行を選んでください",
+                            tight = true
+                        )
+                        ImasCardList {
+                            lines.forEachIndexed { index, text ->
+                                val number = (index + 1).toUInt()
+                                ImasSelectableRow(
+                                    title = text,
+                                    isSelected = picked != null && number >= picked.from && number <= picked.to,
+                                    onClick = { range = noteLyricSelect(range, number) }
+                                )
+                            }
+                        }
+                        ImasNote("続いた行を $maxLines 行まで選べます。ブログには曲と行の場所だけが入り、読む人の画面で歌詞を表示します。")
+                    }
                 }
             }
         }
