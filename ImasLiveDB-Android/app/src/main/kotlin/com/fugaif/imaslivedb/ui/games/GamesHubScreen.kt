@@ -20,6 +20,8 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.QueueMusic
 import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.FormatListNumbered
+import androidx.compose.material.icons.filled.FormatQuote
+import com.fugaif.imaslivedb.data.lyrics.LyricsFeature
 import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.MusicNote
@@ -89,15 +91,16 @@ private data class GameEntry(
     val blurb: String
 )
 
-/** 並びは iOS と同じ (Android に無い歌詞クイズを除く)。 */
+/** 並びは iOS と同じ。歌詞クイズは歌詞タブと同じ根拠 ([LyricsFeature]) で出し分ける。 */
 private val entries = listOf(
     GameEntry(GameKind.idolQuiz, Icons.Filled.PersonSearch, "アイドル当て", "プロフィールから当てる"),
     GameEntry(GameKind.songSingerQuiz, Icons.Filled.Mic, "ソロ曲クイズ", "曲名から歌っているアイドルを"),
+    GameEntry(GameKind.lyricsQuiz, Icons.Filled.FormatQuote, "歌詞クイズ", "曲名当て／続きの行当て"),
     GameEntry(GameKind.setlistQuiz, Icons.Filled.FormatListNumbered, "セトリ当て", "セトリの空欄に入る曲を当てる"),
     GameEntry(GameKind.songGuess, Icons.Filled.Checklist, "曲当て", "曲名で答えて、合っている項目から当てる"),
     GameEntry(GameKind.introDon, Icons.AutoMirrored.Filled.QueueMusic, "イントロドン", "イントロを聴いて曲を当てる"),
     GameEntry(GameKind.colorMatch, Icons.Filled.PersonSearch, "メンバーカラー合わせ", "名前からイメージカラーを")
-)
+).filter { it.kind != GameKind.lyricsQuiz || LyricsFeature.isAvailable }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -108,6 +111,7 @@ fun GamesHubScreen(
     onNavigateToIdolQuizSetup: () -> Unit,
     onNavigateToSongQuizSetup: () -> Unit,
     onNavigateToSetlistQuizSetup: () -> Unit,
+    onNavigateToLyricsQuizSetup: () -> Unit,
     onNavigateToSongGuessSetup: () -> Unit,
     onNavigateToSortMakerSetup: (SortMakerSubject) -> Unit,
     onNavigateToTierListSetup: (SortMakerSubject) -> Unit,
@@ -162,6 +166,7 @@ fun GamesHubScreen(
                                 GameKind.colorMatch -> onNavigateToColorMatch()
                                 GameKind.setlistQuiz -> onNavigateToSetlistQuizSetup()
                                 GameKind.songGuess -> onNavigateToSongGuessSetup()
+                                GameKind.lyricsQuiz -> onNavigateToLyricsQuizSetup()
                             }
                         }
                     }

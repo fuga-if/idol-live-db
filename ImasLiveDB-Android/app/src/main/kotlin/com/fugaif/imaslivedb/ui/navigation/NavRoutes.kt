@@ -297,6 +297,14 @@ sealed class NavRoutes(val route: String) {
                 "games_songguess/" + (if (brandIds.isEmpty()) "all" else brandIds.sorted().joinToString(",")) + "/" + mode
         }
     }
+    data object GamesLyricsQuizSetup : NavRoutes("games_lyricsquiz_setup")
+    data class GamesLyricsQuiz(val brandIds: String) : NavRoutes("games_lyricsquiz/{brandIds}/{mode}") {
+        companion object {
+            const val ROUTE = "games_lyricsquiz/{brandIds}/{mode}"
+            fun createRoute(brandIds: Set<String>, mode: String) =
+                "games_lyricsquiz/" + (if (brandIds.isEmpty()) "all" else brandIds.sorted().joinToString(",")) + "/" + mode
+        }
+    }
     data object GamesSetlistQuizSetup : NavRoutes("games_setlistquiz_setup")
     data class GamesSetlistQuiz(val brandIds: String) : NavRoutes("games_setlistquiz/{brandIds}") {
         companion object {
