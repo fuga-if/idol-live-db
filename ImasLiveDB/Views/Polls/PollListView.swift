@@ -283,6 +283,8 @@ struct PollListView: View {
 /// まだ票が無い (伏せたお題も) なら種類の記号。
 struct PollRowView: View {
     let poll: Poll
+    /// 作成画面の見本で種類が未選択のとき、印字をこの文に差し替え、記号も種類のものを出さない。
+    var placeholderImprint: String? = nil
 
     @State private var subject: PollCandidate?
     @State private var top: PollCandidate?
@@ -295,6 +297,9 @@ struct PollRowView: View {
     }
 
     private var leading: ImasRowLeading {
+        if placeholderImprint != nil {
+            return .icon("square.dashed", tone: .themed, seed: "placeholder")
+        }
         if let face = subject ?? top {
             if case let .song(song) = face.face {
                 return .artwork(title: song.title, imageURL: song.artworkUrl.flatMap(URL.init(string:)))
@@ -306,7 +311,7 @@ struct PollRowView: View {
 
     var body: some View {
         ImasRow(title: poll.title, leading: leading, trailing: .chevron,
-                eyebrow: pollRowImprintWithCategory(
+                eyebrow: placeholderImprint ?? pollRowImprintWithCategory(
                     rowImprint: pollRowImprint(target: poll.targetType.cardTarget, subjectName: subject?.title),
                     target: poll.targetType.cardTarget, wire: poll.category)) {
             VStack(alignment: .leading, spacing: DS.Space.gapTight) {

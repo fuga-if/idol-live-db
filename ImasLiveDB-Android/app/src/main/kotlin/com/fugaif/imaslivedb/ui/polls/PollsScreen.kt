@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.CropSquare
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.HowToVote
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -305,7 +306,9 @@ fun PollRow(
     card: PollCard,
     onClick: () -> Unit,
     position: ImasRowPosition,
-    showsShare: Boolean = true
+    showsShare: Boolean = true,
+    /** 作成画面の見本で種類が未選択のとき、印字をこの文に差し替え、記号も種類のものを出さない。 */
+    placeholderImprint: String? = null
 ) {
     val poll = card.poll
     val context = LocalContext.current
@@ -317,7 +320,9 @@ fun PollRow(
         value = poll.topEntityId?.let { id -> runCatching { resolver.resolve(listOf(id), poll.target)[id] }.getOrNull() }
     }
     val face = subject ?: top
-    val leading: ImasRowLeading = when (val f = face?.face) {
+    val leading: ImasRowLeading = if (placeholderImprint != null) {
+        ImasRowLeading.Icon(Icons.Filled.CropSquare, tone = ImasIconTileTone.THEMED, seed = "placeholder")
+    } else when (val f = face?.face) {
         null -> ImasRowLeading.Icon(pollTargetIcon(poll.target), tone = ImasIconTileTone.THEMED, seed = poll.targetType)
         is PollFace.SongFace -> ImasRowLeading.Artwork(f.song.title, brand = f.song.brandId, imageUrl = f.song.artworkUrl)
         else -> ImasRowLeading.Custom(width = DS.Size.Face.row) { PollCandidateFace(face, size = DS.Size.Face.row) }
@@ -329,7 +334,7 @@ fun PollRow(
         modifier = Modifier.fillMaxWidth().imasRowPress(onClick = onClick),
         position = position,
         leading = leading,
-        eyebrow = pollRowImprintWithCategory(pollRowImprint(poll.target, subject?.title), poll.target, poll.category),
+        eyebrow = placeholderImprint ?: pollRowImprintWithCategory(pollRowImprint(poll.target, subject?.title), poll.target, poll.category),
         trailing = if (showsShare) ImasRowTrailing.Custom {
             SocialShareIconButton(
                 payload = ShareMessage.pollInvitePayload(poll.id, poll.title, poll.endsAtMs, poll.isActive),

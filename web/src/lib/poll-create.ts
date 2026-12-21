@@ -6,6 +6,7 @@
  * - 選択肢と上限は imas-core が出す `/poll-pick/create.json` (種類の並び・カテゴリ・選べるブランド・期間)。
  * - 字数の数え方 (サーバと同じ UTF-16・前後の空白) と「今日あと何件作れるか」の文はコア (wasm)。
  * - 指定候補と主役は候補ピッカー (poll-pick.ts) で選ぶ。ペア・披露の id もピッカーがコアで組む。
+ * - 種類は初期値なしで開く (曲とアイドルの取り違えが多かったため)。選ぶまでカテゴリと投票候補の欄は出さず、送れない。
  * - 送り先は /api/polls (Worker の中継)。できたらそのお題のページへ移る。
  * - ログインの目印 (__Host-in) が無ければ何も読まない。Worker が置いた「ログインしてお題を作る」が見える。
  * - 上に一覧での見え方の見本を出す (一覧と同じ pollCardHtml。締切の行は Worker がいまの時刻から組んで置く)。
@@ -30,7 +31,8 @@ type Wasm = {
 
 export type Scope = "all" | "brand" | "manual";
 export type Draft = {
-  target: string;
+  /** 種類の wire。null は未選択 (開いた直後)。 */
+  target: string | null;
   category: string | null;
   title: string;
   description: string;
@@ -53,6 +55,7 @@ function signedIn(): boolean {
 /** 送れるか。送れないときは理由 (送信の押し手の下に出す)。 */
 export function blocker(d: Draft, titleOk: boolean, exhausted: boolean): string | null {
   if (exhausted) return "今日作れるお題は使い切りました。";
+  if (!d.target) return "何に投票してもらうか選んでください。";
   if (!titleOk) return "タイトルを入れてください。";
   if (!d.category) return "カテゴリを 1 つ選んでください。";
   if (d.scope === "brand" && d.brands.length === 0) return "ブランドを 1 つ以上選んでください。";
@@ -173,7 +176,7 @@ class Creator {
     private wasm: Wasm
   ) {
     this.d = {
-      target: form.targets[0]?.wire ?? "song",
+      target: null,
       category: null,
       title: "",
       description: "",
@@ -186,7 +189,7 @@ class Creator {
     };
   }
 
-  private targetOf(wire: string): Target | undefined {
+  private targetOf(wire: string | null): Target | undefined {
     return this.form.targets.find((t) => t.wire === wire);
   }
 
@@ -206,8 +209,8 @@ class Creator {
       `<form class="poll-create__form" data-create-form novalidate>` +
       `<fieldset class="poll-create__field"><legend>投票対象</legend><div class="poll-create__choices poll-create__choices--grid">` +
       f.targets.map((t) => radio("target", t.wire, t.label, t.wire === this.d.target)).join("") +
-      `</div></fieldset>` +
-      `<fieldset class="poll-create__field"><legend>カテゴリ</legend><div class="poll-create__choices" data-create-categories></div>` +
+      `</div><p class="poll-create__hint" data-create-target-note>何に投票してもらうか選んでください</p></fieldset>` +
+      `<fieldset class="poll-create__field" data-create-needs-target><legend>カテゴリ</legend><div class="poll-create__choices" data-create-categories></div>` +
       `<p class="poll-create__hint" data-create-category-note>1つ選んでください</p></fieldset>` +
       `<div class="poll-create__field"><label for="poll-create-title">タイトル</label>` +
       `<input id="poll-create-title" class="poll-create__input" type="text" autocomplete="off" placeholder="例: 夏に聴きたい曲は？" data-create-title>` +
@@ -221,7 +224,7 @@ class Creator {
       `<div class="poll-create__choices" data-create-subject-kinds>` +
       f.targets.filter((t) => t.subject).map((t) => radio("subject-kind", t.wire, t.label, false)).join("") +
       `</div><div class="poll-create__picker" data-create-subject-picker hidden></div></fieldset>` +
-      `<fieldset class="poll-create__field"><legend>投票候補</legend><div class="poll-create__choices">` +
+      `<fieldset class="poll-create__field" data-create-needs-target><legend>投票候補</legend><div class="poll-create__choices">` +
       radio("scope", "all", "全て", true) +
       radio("scope", "brand", "ブランド限定", false) +
       radio("scope", "manual", "候補指定", false) +
@@ -343,6 +346,7 @@ class Creator {
       `<ul class="poll-create__manual" data-create-manual></ul>` +
       `<div class="poll-create__picker" data-create-manual-picker></div>`;
     this.renderManual();
+    if (!this.d.target) return;
     mountPicker(this.q("[data-create-manual-picker]"), this.d.target, null, {
       has: (e) => this.d.manual.some((m) => m.id === e),
       remaining: () => this.form.manualMax - this.d.manual.length,
@@ -438,7 +442,9 @@ class Creator {
     box.innerHTML = pollCardHtml({
       id: "preview",
       title: title || "お題のタイトル",
-      target: this.d.target,
+      target: this.d.target ?? "",
+      // 種類を選ぶまでは種類の印字を出さない (曲と決めつけて見せない)。
+      mark: this.d.target ? undefined : "種類を選ぶと、ここに出ます",
       description: description || null,
       totalVotes: 0,
       open: true,
@@ -462,6 +468,9 @@ class Creator {
       const r = this.wasm.input(field, this.d[field]);
       if (r) this.q(sel).textContent = `${r.length}/${r.max}`;
     }
+    this.q("[data-create-target-note]").hidden = !!this.d.target;
+    // カテゴリと投票候補は種類で選択肢が決まるので、種類を選ぶまで出さない。
+    for (const el of this.body.querySelectorAll<HTMLElement>("[data-create-needs-target]")) el.hidden = !this.d.target;
     this.q("[data-create-category-note]").hidden = !!this.d.category;
     const why = blocker(this.d, this.titleOk(), this.exhausted);
     const submit = this.q<HTMLButtonElement>("[data-create-submit]");
