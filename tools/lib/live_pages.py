@@ -109,7 +109,8 @@ class Cms:
         except ValueError:
             return None
 
-    def _list(self, category: str, brands: list[str], start=None, end=None, limit=1000) -> list[dict]:
+    def _list(self, category: str, brands: list[str], start=None, end=None, limit=1000,
+              extra: dict | None = None) -> list[dict]:
         if self._token is None:
             got = self._open(f"{CMS}/cmsbase/Token/get") or {}
             self._token = (got.get("data") or {}).get("token") or ""
@@ -119,6 +120,7 @@ class Cms:
         if start:
             data["target_start_date"] = start
             data["target_end_date"] = end
+        data.update(extra or {})
         q = urllib.parse.urlencode({
             "site": "jp", "ip": "idolmaster", "token": self._token, "sort": "desc", "limit": limit,
             "data": json.dumps(data, ensure_ascii=False),
@@ -131,6 +133,12 @@ class Cms:
         lo = dt.date.fromisoformat(min(dates)) - dt.timedelta(days=1)
         hi = dt.date.fromisoformat(max(dates)) + dt.timedelta(days=1)
         return self._list("SCHEDULE", [], f"{lo.isoformat()}T00:00:00Z", f"{hi.isoformat()}T23:59:59Z")
+
+    def live_events(self) -> list[dict]:
+        """ポータルの「ライブ・イベント」一覧 (LIVE-EVENT) の記事すべて。
+        各記事に thumbnail (横長のバナー)・event_logo・event_startdate/enddate・event_url がある。"""
+        return self._list("LIVE-EVENT", [], "2000-01-01T00:00:00Z", "2100-01-01T00:00:00Z",
+                          extra={"article_type": ["url_link", "detail_page"], "event_type": [], "event_area": []})
 
     def news(self, brand_code: str) -> list[dict]:
         if brand_code not in self._news:
