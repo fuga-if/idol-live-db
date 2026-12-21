@@ -44,6 +44,10 @@ final class PollCommentsViewModel {
     // MARK: 画面の出し入れ (詳細の区画と一覧で同じシートを使う)
 
     var isComposing = false
+    /// 投票した行の真下に開く欄の投票先 (投票した直後に入る)。nil なら出さない。
+    private(set) var inlineComposeEntityId: String?
+    /// 欄を開いているか。×で閉じると 1 行の入口に縮む。
+    private(set) var isInlineComposeOpen = false
     var reportTarget: PollComment?
     var hideTarget: PollComment?
     var isConfirmingWithdraw = false
@@ -144,13 +148,45 @@ final class PollCommentsViewModel {
         ))
     }
 
-    /// ランキングの行の下に置くもの。行の下に置かないとき (読めていない・順位を伏せるお題の開催中) は nil。
+    /// ランキングの行の下に置くもの。読めていなければ nil。
+    /// `enabled` が false (順位を伏せるお題の開催中) のときは、自分のコメントだけが入る。
     func inline(signedIn: Bool, now: Date = .now) -> PollCommentInlineView? {
         guard let top else { return nil }
-        let view = pollCommentInline(input: PollCommentInlineInput(
+        return pollCommentInline(input: PollCommentInlineInput(
             top: top, mine: mine, hides: hides, signedIn: signedIn, nowMs: Int64(now.timeIntervalSince1970 * 1000)
         ))
-        return view.enabled ? view : nil
+    }
+
+    // MARK: - 投票した行の真下の欄
+
+    /// 投票した直後に、その行の真下に欄を開く (もう書いた・書けない人には `canComposeInline` が false)。
+    func openInlineCompose(entityId: String) {
+        guard canComposeInline else { return }
+        if inlineComposeEntityId != entityId || !isInlineComposeOpen {
+            if inlineComposeEntityId != entityId { draft = "" }
+            rejection = nil
+        }
+        inlineComposeEntityId = entityId
+        draftEntityId = entityId
+        isInlineComposeOpen = true
+    }
+
+    /// ×。欄を 1 行の入口に縮める (入口を押せばまた開く)。
+    func closeInlineCompose() {
+        isInlineComposeOpen = false
+    }
+
+    /// 投票を取り消したなど、その行に欄を出さなくなったとき。
+    func dropInlineCompose() {
+        inlineComposeEntityId = nil
+        isInlineComposeOpen = false
+    }
+
+    var canComposeInline: Bool { pollCommentCanComposeInline(mine: mine) }
+
+    /// 欄から送る。送れたら欄は自分のコメントに置き換わる。
+    func sendInline() async {
+        if await send() { dropInlineCompose() }
     }
 
     // MARK: - ♥
@@ -195,6 +231,26 @@ final class PollCommentsViewModel {
             }
         }
         top = t
+    }
+
+    // MARK: - Bad
+
+    /// Bad を付ける・取り消す。付けたものは自分の画面で畳まれる (コアの BadByMe)。
+    func toggleBad(_ id: String) async {
+        guard var me = mine, !likeBusyIds.contains(id) else { return }
+        let on = !me.badIds.contains(id)
+        let before = me
+        me.badIds = on ? me.badIds + [id] : me.badIds.filter { $0 != id }
+        me.reportedIds = on ? me.reportedIds + [id] : me.reportedIds.filter { $0 != id }
+        mine = me
+        likeBusyIds.insert(id)
+        defer { likeBusyIds.remove(id) }
+        do {
+            _ = try await api.send(pollCommentRequest(op: .bad(commentId: id, on: on)))
+        } catch {
+            mine = before
+            errorMessage = "Bad を送れませんでした。時間をおいてもう一度試してください"
+        }
     }
 
     // MARK: - 非表示 (端末だけ)

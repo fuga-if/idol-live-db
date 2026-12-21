@@ -40,19 +40,20 @@ private struct PollCommentRowCell: View {
                 seed: info?.seed, brand: info?.brand,
                 time: row.timeLabel, text: row.comment.body, badge: row.badge,
                 likeCount: Int(row.comment.likeCount), liked: row.liked, canLike: row.canLike,
-                onLike: { Task { await vm.toggleLike(row.comment.id) } }
+                onLike: { Task { await vm.toggleLike(row.comment.id) } },
+                onBad: row.canBad ? { Task { await vm.toggleBad(row.comment.id) } } : nil,
+                badLabel: commentTexts.badLabel, badAccessibilityLabel: commentTexts.badActionLabel
             )
             .imasSwipe(trailing: swipes, allowsFullSwipe: false)
-        case .reported, .hiddenByMe:
+        case .reported, .hiddenByMe, .badByMe:
             ImasCommentCollapsedRow(text: row.collapsedText ?? "", actionTitle: row.collapsedAction ?? "") {
-                if row.kind == .reported { vm.reveal(row.comment.id) } else { vm.restore(row) }
+                switch row.kind {
+                case .reported: vm.reveal(row.comment.id)
+                case .badByMe: Task { await vm.toggleBad(row.comment.id) }
+                default: vm.restore(row)
+                }
             }
-            .imasSwipe(trailing: row.canReport ? [reportAction] : [], allowsFullSwipe: false)
         }
-    }
-
-    private var reportAction: ImasSwipeAction {
-        ImasSwipeAction(.report, title: commentTexts.swipeReport) { vm.reportTarget = row.comment }
     }
 
     private var swipes: [ImasSwipeAction] {
@@ -63,8 +64,8 @@ private struct PollCommentRowCell: View {
                 ImasSwipeAction(.edit, title: commentTexts.swipeEdit) { vm.startCompose() },
             ]
         }
+        // 通報は Bad に置きかえた。左に引くと出すのは非表示だけ。
         var actions: [ImasSwipeAction] = []
-        if row.canReport { actions.append(reportAction) }
         if row.canHide {
             actions.append(ImasSwipeAction(.hide, title: commentTexts.swipeHide) { vm.hideTarget = row.comment })
         }
@@ -108,6 +109,36 @@ struct PollInlineComment: View {
     }
 }
 
+/// 投票した行の真下の欄。投票した直後は開いてキーボードが出る。×で閉じると 1 行の入口に縮み、押せばまた開く。
+/// 送ると欄は自分のコメントに置き換わる (VM が欄を外し、行の下のコメントを読み直す)。
+struct PollInlineCompose: View {
+    @Bindable var vm: PollCommentsViewModel
+    let entityId: String
+
+    /// スクロールして見せるための id (候補を足して入れたとき、行が画面の外にあることがある)。
+    static let scrollId = "poll-inline-compose"
+
+    var body: some View {
+        Group {
+            if vm.isInlineComposeOpen, vm.inlineComposeEntityId == entityId {
+                let draft = vm.draftView
+                ImasCommentField(
+                    text: $vm.draft, prompt: commentTexts.composePlaceholder,
+                    highlights: draft.highlights.map { Int($0.start)..<Int($0.end) },
+                    counter: draft.counterLabel, isOver: draft.overLimit, message: draft.message,
+                    actions: .init(canSend: draft.canSend, isSending: vm.isSending,
+                                   onClose: { vm.closeInlineCompose() },
+                                   onSend: { Task { await vm.sendInline() } })
+                )
+            } else {
+                ImasCommentEntry(text: commentTexts.inlineEntry) { vm.openInlineCompose(entityId: entityId) }
+            }
+        }
+        .imasInlineCommentRow(isLast: true)
+        .id(Self.scrollId)
+    }
+}
+
 // MARK: - 詳細の区画
 
 /// お題の詳細の List に入れる区画。
@@ -116,16 +147,17 @@ struct PollCommentsSection: View {
     let signedIn: Bool
     let votedNames: [PollCommentEntityName]
     let entity: (String) -> PollCommentEntityInfo?
-    /// コメントをランキングの行の下に置いているか。置いているときは、ここには書く入口と「すべて見る」だけを出す。
-    var isInline = false
+    /// 自分のコメントをランキングの自分の行の下に出しているか (順位を伏せるお題の開催中)。
+    /// 出しているときは、ここにはほかの人のコメントだけを並べ、書く入口も出さない (書くのは行の下の欄)。
+    var minesUnderRow = false
     let onSignIn: () -> Void
     let onSeeAll: () -> Void
 
     var body: some View {
-        let view = vm.section(limit: isInline ? 0 : PollCommentsViewModel.limits.previewCount, signedIn: signedIn,
+        let view = vm.section(limit: PollCommentsViewModel.limits.previewCount, signedIn: signedIn,
                               votedNames: votedNames)
         Section {
-            if vm.didLoad {
+            if vm.didLoad, !minesUnderRow {
                 ImasCommentEntry(text: view.entry.text, isEnabled: view.entry.kind != .disabled,
                                  systemImage: view.entry.kind == .signIn ? "person.crop.circle" : "pencil") {
                     switch view.entry.kind {
@@ -139,9 +171,7 @@ struct PollCommentsSection: View {
             if view.isEmpty, vm.didLoad {
                 ImasNote(commentTexts.emptyMessage).pollCommentNoteRow()
             }
-            if !isInline {
-                PollCommentRows(rows: view.rows, vm: vm, entity: entity)
-            }
+            PollCommentRows(rows: minesUnderRow ? view.rows.filter { !$0.isMine } : view.rows, vm: vm, entity: entity)
             if let seeAll = view.seeAll {
                 ImasActionRow(title: seeAll, systemImage: "text.bubble", action: onSeeAll)
                     .imasCommentSegment(isFirst: true, isLast: true)

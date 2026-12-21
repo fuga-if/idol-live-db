@@ -208,54 +208,88 @@ struct PollDetailView: View {
     // MARK: - Content
 
     private func contentView(detail: PollDetail) -> some View {
-        List {
-            if let notice = moderation?.notice {
-                moderationNotice(notice)
-                    .pollBlockRow()
-            }
-            pollHeader(poll: detail.poll)
-                .pollBlockRow()
-            if !detail.poll.isActive, !detail.entries.isEmpty {
-                resultBoard(detail: detail)
-                    .pollBlockRow()
-                // 表彰台は横並びで行の下に置けないので、すぐ下に 1〜3 位のコメントを順に並べる。
-                podiumComments(detail: detail)
-            }
-            if resultTabs.count > 1 {
-                VStack(alignment: .leading, spacing: DS.Space.gap) {
-                    ImasTabs(labels: resultTabs.map(\.label), selection: $resultTab)
-                    if resultTab > 0, let note = segmentView?.unansweredNote, case .segment = resultTabs[safe: resultTab] {
-                        ImasNote(note)
-                    }
+        ScrollViewReader { proxy in
+            List {
+                if let notice = moderation?.notice {
+                    moderationNotice(notice)
+                        .pollBlockRow()
                 }
-                .pollBlockRow()
-            }
-            switch resultTabs[safe: resultTab] ?? .overall {
-            case .overall:
-                rankingSection(detail: detail)
-            case let .segment(tab):
-                segmentSection(tab)
-            case .brand:
-                brandSection(detail: detail)
-            }
-            if !isSignedIn {
-                ImasSignInPrompt(message: "投票にはログインが必要です")
+                pollHeader(poll: detail.poll)
                     .pollBlockRow()
+                if !detail.poll.isActive, !detail.entries.isEmpty {
+                    resultBoard(detail: detail)
+                        .pollBlockRow()
+                    // 表彰台は横並びで行の下に置けないので、すぐ下に 1〜3 位のコメントを順に並べる。
+                    podiumComments(detail: detail)
+                }
+                if resultTabs.count > 1 {
+                    VStack(alignment: .leading, spacing: DS.Space.gap) {
+                        ImasTabs(labels: resultTabs.map(\.label), selection: $resultTab)
+                        if resultTab > 0, let note = segmentView?.unansweredNote, case .segment = resultTabs[safe: resultTab] {
+                            ImasNote(note)
+                        }
+                    }
+                    .pollBlockRow()
+                }
+                switch resultTabs[safe: resultTab] ?? .overall {
+                case .overall:
+                    rankingSection(detail: detail)
+                case let .segment(tab):
+                    segmentSection(tab)
+                case .brand:
+                    brandSection(detail: detail)
+                }
+                if !isSignedIn {
+                    ImasSignInPrompt(message: "投票にはログインが必要です")
+                        .pollBlockRow()
+                }
+                // 自分の投票のシェアは締切後も残す (結果が出てからの方が話題になる)。
+                myVoteShareBar(poll: detail.poll)
+                    .pollBlockRow()
+                // コメントを行の下に置けているときは、下の区画は出さない。
+                // 順位を伏せるお題の開催中だけ、ほかの人のコメントを締切までここにまとめる。
+                if comments.inline(signedIn: isSignedIn)?.enabled != true {
+                    PollCommentsSection(vm: comments, signedIn: isSignedIn,
+                                        votedNames: commentVotedNames, entity: commentEntity,
+                                        minesUnderRow: comments.top != nil,
+                                        onSignIn: { showLogin = true }, onSeeAll: { showsAllComments = true })
+                }
             }
-            // 自分の投票のシェアは締切後も残す (結果が出てからの方が話題になる)。
-            myVoteShareBar(poll: detail.poll)
-                .pollBlockRow()
-            PollCommentsSection(vm: comments, signedIn: isSignedIn,
-                                votedNames: commentVotedNames, entity: commentEntity,
-                                isInline: inlineComments != nil,
-                                onSignIn: { showLogin = true }, onSeeAll: { showsAllComments = true })
+            .imasList()
+            .refreshable {
+                async let detail: Void = loadDetail()
+                async let comment: Void = reloadComments()
+                _ = await (detail, comment)
+            }
+            // 投票した直後に、入れた行の真下に欄を開く (投票の取消で外す)。
+            .onChange(of: votedEntityIdsIfLoaded) { old, new in
+                guard let old, let new else { return }
+                if let id = comments.inlineComposeEntityId, !new.contains(id) { comments.dropInlineCompose() }
+                guard let added = new.last(where: { !old.contains($0) }) else { return }
+                comments.openInlineCompose(entityId: added)
+                guard comments.isInlineComposeOpen else { return }
+                Task {
+                    // 行が描かれてからスクロールする (候補を足して入れたときは行が画面の外にある)。
+                    await Task.yield()
+                    withAnimation { proxy.scrollTo(PollInlineCompose.scrollId) }
+                }
+            }
         }
-        .imasList()
-        .refreshable {
-            async let detail: Void = loadDetail()
-            async let comment: Void = reloadComments()
-            _ = await (detail, comment)
-        }
+    }
+
+    /// 読めたあとの自分の投票先 (読む前は nil。読んだときの変化を投票と取り違えないため)。
+    private var votedEntityIdsIfLoaded: [String]? {
+        vm.detail.map { $0.entries.filter(\.hasUserVoted).map(\.entityId) }
+    }
+
+    /// 行の真下に欄 (または縮んだ入口) を置く投票先。投票した直後はその行、
+    /// あとから開いたときは自分の投票先の先頭の行。もう書いた・書けない人には出さない。
+    private var inlineComposeTarget: String? {
+        guard let detail = vm.detail, detail.poll.isActive, isSignedIn, comments.top != nil,
+              comments.canComposeInline else { return nil }
+        let voted = myVotedEntityIds
+        if let id = comments.inlineComposeEntityId, voted.contains(id) { return id }
+        return voted.first
     }
 
     // MARK: - Header
@@ -444,11 +478,15 @@ struct PollDetailView: View {
                     .pollBlockRow()
             }
             let inline = inlineComments
+            let composeTarget = inlineComposeTarget
             ForEach(Array(entries.enumerated()), id: \.element.id) { index, entry in
-                let item = inline?[entry.entityId]
+                let composes = entry.entityId == composeTarget
+                let item = composes ? nil : inline?[entry.entityId]
                 candidateRow(entry: entry, rank: Int(ranks[index + offset]), detail: detail)
-                    .listRowSeparator(item == nil ? .automatic : .hidden, edges: .bottom)
-                if let item {
+                    .listRowSeparator(item == nil && !composes ? .automatic : .hidden, edges: .bottom)
+                if composes {
+                    PollInlineCompose(vm: comments, entityId: entry.entityId)
+                } else if let item {
                     inlineComment(item)
                 }
             }
@@ -877,7 +915,8 @@ struct PollDetailView: View {
     /// 候補の id の並び (名前を引き直すきっかけ)。
     // MARK: - ひとこと
 
-    /// 投票先ごとの、ランキングの行の下に置くコメント。置かないとき (順位を伏せるお題の開催中など) は nil。
+    /// 投票先ごとの、ランキングの行の下に置くコメント。読めていなければ nil。
+    /// 順位を伏せるお題の開催中は、自分のコメント (自分の行の下) だけが入る。
     private var inlineComments: [String: PollCommentInline]? {
         guard let view = comments.inline(signedIn: isSignedIn) else { return nil }
         return Dictionary(view.items.map { ($0.entityId, $0) }, uniquingKeysWith: { a, _ in a })
