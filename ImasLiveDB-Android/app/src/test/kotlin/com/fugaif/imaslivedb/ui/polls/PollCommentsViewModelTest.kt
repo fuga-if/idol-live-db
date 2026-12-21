@@ -102,8 +102,57 @@ class PollCommentsViewModelTest {
     fun inlineIsOffWhileEntitiesAreHidden() = runBlocking {
         val r = makeVM()
         r.api.responses["GET /polls/p1/comments/top"] = """{"hidden":true,"groups":[]}"""
+        r.vm.load(signedIn = true)
         r.vm.loadTop()
-        assertNull(pollCommentsInline(r.vm.state.value, signedIn = true))
+        val view = pollCommentsInline(r.vm.state.value, signedIn = true)!!
+        assertFalse("順位を伏せる間はほかの人のコメントを行の下に置かない", view.enabled)
+        assertTrue("自分のコメントがなければ何も置かない", view.items.isEmpty())
+    }
+
+    @Test
+    fun badFoldsTheCommentAndCanBeUndone() = runBlocking {
+        val r = makeVM()
+        r.vm.load(signedIn = true)
+        r.api.responses["POST /poll-comments/c1/report"] = """{"reported":true}"""
+        r.vm.toggleBad("c1")
+        assertEquals("""{"reason":"bad"}""", r.api.sent.last().jsonBody)
+        var row = r.section(null).rows[0]
+        assertEquals(PollCommentRowKind.BAD_BY_ME, row.kind)
+        assertEquals("Bad を付けたコメント", row.collapsedText)
+        assertEquals("取り消す", row.collapsedAction)
+        r.api.responses["DELETE /poll-comments/c1/report"] = """{"reported":false}"""
+        r.vm.toggleBad("c1")
+        row = r.section(null).rows[0]
+        assertEquals(PollCommentRowKind.COMMENT, row.kind)
+        assertTrue(row.canBad)
+    }
+
+    @Test
+    fun badFailureRollsBack() = runBlocking {
+        val r = makeVM()
+        r.vm.load(signedIn = true)
+        r.vm.toggleBad("c1")
+        assertEquals(PollCommentRowKind.COMMENT, r.section(null).rows[0].kind)
+        assertNotNull(r.vm.state.value.errorMessage)
+    }
+
+    @Test
+    fun inlineComposeOpensOnlyWhenNothingIsWritten() = runBlocking {
+        val r = makeVM()
+        r.vm.openInlineCompose("s1")
+        assertFalse("自分の分を読む前は開かない", r.vm.state.value.isInlineComposeOpen)
+        r.vm.load(signedIn = true)
+        r.vm.openInlineCompose("s1")
+        assertTrue(r.vm.state.value.isInlineComposeOpen)
+        assertEquals("s1", r.vm.state.value.draftEntityId)
+        r.vm.closeInlineCompose()
+        assertFalse(r.vm.state.value.isInlineComposeOpen)
+        assertEquals("×では 1 行の入口に縮むだけ", "s1", r.vm.state.value.inlineComposeEntityId)
+
+        r.api.responses["GET /polls/p1/comments/me"] =
+            """{"comment":{"id":"m1","body":"好き","entityId":"s1","author":{"name":"わたし","publicId":"me"},"likeCount":0,"status":"published","createdAt":1790000000,"edited":false},"likedIds":[],"reportedIds":[],"votedEntityIds":["s1"],"canWrite":"ok"}"""
+        r.vm.load(signedIn = true)
+        assertFalse("1 人 1 件なので、書いたあとは出さない", r.vm.state.value.canComposeInline)
     }
 
     @Test

@@ -1,6 +1,10 @@
 package com.fugaif.imaslivedb.ui.polls
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -45,6 +49,7 @@ import com.fugaif.imaslivedb.ui.designsystem.ImasChoiceDialog
 import com.fugaif.imaslivedb.ui.designsystem.ImasCommentCollapsedRow
 import com.fugaif.imaslivedb.ui.designsystem.ImasCommentEntry
 import com.fugaif.imaslivedb.ui.designsystem.ImasCommentField
+import com.fugaif.imaslivedb.ui.designsystem.ImasCommentFieldActions
 import com.fugaif.imaslivedb.ui.designsystem.ImasCommentRow
 import com.fugaif.imaslivedb.ui.designsystem.ImasCommentSegment
 import com.fugaif.imaslivedb.ui.designsystem.ImasCommentSheet
@@ -111,7 +116,6 @@ private fun PollCommentRowCell(
     background: androidx.compose.ui.graphics.Color = DS.surface
 ) {
     val scope = rememberCoroutineScope()
-    val reportAction = ImasSwipeAction(ImasSwipeKind.REPORT, commentTexts.swipeReport) { vm.setReportTarget(row.comment) }
     when (row.kind) {
         PollCommentRowKind.COMMENT -> {
             val info = row.comment.entityId?.let(entity)
@@ -126,9 +130,9 @@ private fun PollCommentRowCell(
                     emptyList()
                 }
             } else {
+                // 通報は Bad に置きかえた。左に引くと出すのは非表示だけ。
                 buildList {
                     if (row.canHide) add(ImasSwipeAction(ImasSwipeKind.HIDE, commentTexts.swipeHide) { vm.setHideTarget(row.comment) })
-                    if (row.canReport) add(reportAction)
                 }
             }
             ImasSwipe(trailing = swipes, allowsFullSwipe = false, background = background) {
@@ -143,14 +147,19 @@ private fun PollCommentRowCell(
                     badge = row.badge,
                     liked = row.liked,
                     canLike = row.canLike,
-                    onLike = { scope.launch { vm.toggleLike(row.comment.id) } }
+                    onLike = { scope.launch { vm.toggleLike(row.comment.id) } },
+                    onBad = if (row.canBad) ({ scope.launch { vm.toggleBad(row.comment.id) } }) else null,
+                    badLabel = commentTexts.badLabel,
+                    badAccessibilityLabel = commentTexts.badActionLabel
                 )
             }
         }
-        PollCommentRowKind.REPORTED, PollCommentRowKind.HIDDEN_BY_ME ->
-            ImasSwipe(trailing = if (row.canReport) listOf(reportAction) else emptyList(), allowsFullSwipe = false, background = background) {
-                ImasCommentCollapsedRow(text = row.collapsedText.orEmpty(), actionTitle = row.collapsedAction.orEmpty()) {
-                    if (row.kind == PollCommentRowKind.REPORTED) vm.reveal(row.comment.id) else vm.restore(row)
+        PollCommentRowKind.REPORTED, PollCommentRowKind.HIDDEN_BY_ME, PollCommentRowKind.BAD_BY_ME ->
+            ImasCommentCollapsedRow(text = row.collapsedText.orEmpty(), actionTitle = row.collapsedAction.orEmpty()) {
+                when (row.kind) {
+                    PollCommentRowKind.REPORTED -> vm.reveal(row.comment.id)
+                    PollCommentRowKind.BAD_BY_ME -> scope.launch { vm.toggleBad(row.comment.id) }
+                    else -> vm.restore(row)
                 }
             }
     }
@@ -187,6 +196,56 @@ fun PollInlineComment(
     item.more?.let { more -> ImasInlineCommentMore(title = more, onClick = onMore) }
 }
 
+/**
+ * 投票した行の真下の欄 (iOS `PollInlineCompose`)。投票した直後は開いてキーボードが出る。
+ * ×で閉じると 1 行の入口に縮み、押せばまた開く。送ると欄は自分のコメントに置き換わる。
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun PollInlineCompose(vm: PollCommentsViewModel, entityId: String) {
+    val state by vm.state.collectAsState()
+    val scope = rememberCoroutineScope()
+    val isOpen = state.isInlineComposeOpen && state.inlineComposeEntityId == entityId
+    // 候補を足して入れたときは行が画面の外にあるので、開いた欄が見える所まで送る。
+    val bringIntoView = remember { BringIntoViewRequester() }
+    LaunchedEffect(isOpen) { if (isOpen) bringIntoView.bringIntoView() }
+    ImasInlineComment(isLast = true) {
+        Box(Modifier.bringIntoViewRequester(bringIntoView)) {
+            InlineComposeBody(vm, state, entityId, isOpen, onSend = { scope.launch { vm.sendInline() } })
+        }
+    }
+}
+
+@Composable
+private fun InlineComposeBody(
+    vm: PollCommentsViewModel,
+    state: PollCommentsUiState,
+    entityId: String,
+    isOpen: Boolean,
+    onSend: () -> Unit
+) {
+    if (isOpen) {
+        val draft = state.draftView
+        ImasCommentField(
+            text = state.draft,
+            onTextChange = vm::setDraft,
+            prompt = commentTexts.composePlaceholder,
+            counter = draft.counterLabel,
+            highlights = draft.highlights.map { it.start.toInt() until it.end.toInt() },
+            isOver = draft.overLimit,
+            message = draft.message,
+            actions = ImasCommentFieldActions(
+                canSend = draft.canSend,
+                isSending = state.isSending,
+                onClose = vm::closeInlineCompose,
+                onSend = onSend
+            )
+        )
+    } else {
+        ImasCommentEntry(text = commentTexts.inlineEntry) { vm.openInlineCompose(entityId) }
+    }
+}
+
 /** 投票先で絞った一覧の題 (「天海春香 · コメント 3」)。 */
 fun pollCommentEntityTitle(name: String, total: UInt): String = pollCommentEntityListTitle(name, total)
 
@@ -206,12 +265,13 @@ fun PollCommentsSection(
     onSignIn: () -> Unit,
     onSeeAll: () -> Unit,
     modifier: Modifier = Modifier,
-    // コメントをランキングの行の下に置いているか。置いているときは、ここには書く入口と「すべて見る」だけを出す。
-    isInline: Boolean = false
+    // 自分のコメントをランキングの自分の行の下に出しているか (順位を伏せるお題の開催中)。
+    // 出しているときは、ここにはほかの人のコメントだけを並べ、書く入口も出さない (書くのは行の下の欄)。
+    minesUnderRow: Boolean = false
 ) {
     val state by vm.state.collectAsState()
-    val view: PollCommentSectionView = remember(state, signedIn, votedNames, isInline) {
-        pollCommentsSection(state, if (isInline) 0u else PollCommentsViewModel.limits.previewCount, signedIn, votedNames)
+    val view: PollCommentSectionView = remember(state, signedIn, votedNames) {
+        pollCommentsSection(state, PollCommentsViewModel.limits.previewCount, signedIn, votedNames)
     }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
         ImasSectionHeader(
@@ -222,7 +282,7 @@ fun PollCommentsSection(
             contentPadding = PaddingValues(bottom = DS.Space.header)
         )
         // 自分の分を読み終えてから出す (読む前の入口の言葉が一瞬出て変わるのを避ける)。
-        if (state.didLoad) ImasCommentSheet {
+        if (state.didLoad && !minesUnderRow) ImasCommentSheet {
             ImasCommentEntry(
                 text = view.entry.text,
                 isEnabled = view.entry.kind != PollCommentEntryKind.DISABLED,
@@ -236,7 +296,7 @@ fun PollCommentsSection(
             }
         }
         if (view.isEmpty && state.didLoad) ImasNote(commentTexts.emptyMessage)
-        if (!isInline) PollCommentRows(view.rows, vm, entity)
+        PollCommentRows(if (minesUnderRow) view.rows.filter { !it.isMine } else view.rows, vm, entity)
         view.seeAll?.let { seeAll ->
             ImasCardList(style = ImasCardListStyle.SHEET) {
                 ImasActionRow(title = seeAll, icon = Icons.Filled.ChatBubbleOutline, onClick = onSeeAll)

@@ -27,6 +27,7 @@ import uniffi.imas_core.PollCommentSectionView
 import uniffi.imas_core.PollCommentSort
 import uniffi.imas_core.PollCommentStatus
 import uniffi.imas_core.PollCommentTop
+import uniffi.imas_core.pollCommentCanComposeInline
 import uniffi.imas_core.pollCommentDefaultEntity
 import uniffi.imas_core.pollCommentDraft
 import uniffi.imas_core.pollCommentInline
@@ -70,8 +71,17 @@ data class PollCommentsUiState(
     val isComposing: Boolean = false,
     val reportTarget: PollComment? = null,
     val hideTarget: PollComment? = null,
-    val isConfirmingWithdraw: Boolean = false
+    val isConfirmingWithdraw: Boolean = false,
+
+    // 投票した行の真下の欄
+    /** 欄を置く投票先 (投票した直後に入る)。null なら出さない。 */
+    val inlineComposeEntityId: String? = null,
+    /** 欄を開いているか。×で閉じると 1 行の入口に縮む。 */
+    val isInlineComposeOpen: Boolean = false
 ) {
+    /** 行の真下に欄を出せるか (まだ書いておらず、書ける人)。 */
+    val canComposeInline: Boolean get() = pollCommentCanComposeInline(mine)
+
     val votedEntityIds: List<String> get() = mine?.votedEntityIds ?: emptyList()
 
     /** 書いている本文の字数・✓ を押せるか・下線と言葉 (コア)。 */
@@ -219,6 +229,60 @@ class PollCommentsViewModel(
         } finally {
             _state.update { it.copy(likeBusyIds = it.likeBusyIds - id) }
         }
+    }
+
+    // MARK: - Bad
+
+    /** Bad を付ける・取り消す。付けたものは自分の画面で畳まれる (コアの BAD_BY_ME)。 */
+    suspend fun toggleBad(id: String) {
+        val me = current.mine ?: return
+        if (id in current.likeBusyIds) return
+        val on = id !in me.badIds
+        _state.update {
+            it.copy(
+                mine = me.copy(
+                    badIds = if (on) me.badIds + id else me.badIds.filter { x -> x != id },
+                    reportedIds = if (on) me.reportedIds + id else me.reportedIds.filter { x -> x != id }
+                ),
+                likeBusyIds = it.likeBusyIds + id
+            )
+        }
+        try {
+            api.send(pollCommentRequest(PollCommentOp.Bad(id, on)))
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            _state.update { it.copy(mine = me, errorMessage = "Bad を送れませんでした。時間をおいてもう一度試してください") }
+        } finally {
+            _state.update { it.copy(likeBusyIds = it.likeBusyIds - id) }
+        }
+    }
+
+    // MARK: - 投票した行の真下の欄
+
+    /** 投票した直後に、その行の真下に欄を開く (もう書いた・書けない人には開かない)。 */
+    fun openInlineCompose(entityId: String) {
+        if (!current.canComposeInline) return
+        _state.update {
+            it.copy(
+                draft = if (it.inlineComposeEntityId != entityId) "" else it.draft,
+                rejection = null,
+                draftEntityId = entityId,
+                inlineComposeEntityId = entityId,
+                isInlineComposeOpen = true
+            )
+        }
+    }
+
+    /** ×。欄を 1 行の入口に縮める (入口を押せばまた開く)。 */
+    fun closeInlineCompose() = _state.update { it.copy(isInlineComposeOpen = false) }
+
+    /** 投票を取り消したなど、その行に欄を出さなくなったとき。 */
+    fun dropInlineCompose() = _state.update { it.copy(inlineComposeEntityId = null, isInlineComposeOpen = false) }
+
+    /** 欄から送る。送れたら欄は自分のコメントに置き換わる。 */
+    suspend fun sendInline() {
+        if (send()) dropInlineCompose()
     }
 
     // MARK: - 非表示 (端末だけ)
@@ -370,8 +434,8 @@ private fun PollCommentsUiState.withLikeCount(id: String, count: UInt): PollComm
 )
 
 /**
- * ランキングの行の下に置くもの (コア `pollCommentInline`)。行の下に置かないとき
- * (読めていない・順位を伏せるお題の開催中) は null。
+ * ランキングの行の下に置くもの (コア `pollCommentInline`)。読めていなければ null。
+ * `enabled` が false (順位を伏せるお題の開催中) のときは、自分のコメントだけが入る。
  */
 fun pollCommentsInline(
     state: PollCommentsUiState,
@@ -379,8 +443,7 @@ fun pollCommentsInline(
     nowMs: Long = System.currentTimeMillis()
 ): PollCommentInlineView? {
     val top = state.top ?: return null
-    val view = pollCommentInline(PollCommentInlineInput(top, state.mine, state.hides, signedIn, nowMs))
-    return view.takeIf { it.enabled }
+    return pollCommentInline(PollCommentInlineInput(top, state.mine, state.hides, signedIn, nowMs))
 }
 
 /**

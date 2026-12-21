@@ -197,11 +197,31 @@ fun PollDetailScreen(
         }
         wasShowingAllComments = commentsListOpen
     }
-    // 投票先ごとの数件 (ランキングの行の下に置く分)。置かないとき (順位を伏せるお題の開催中など) は null。
+    // 投票先ごとの数件 (ランキングの行の下に置く分)。読めていなければ null。
+    // 順位を伏せるお題の開催中は、自分のコメント (自分の行の下) だけが入る。
     LaunchedEffect(pollId) { comments.loadTop() }
     val commentsState by comments.state.collectAsState()
-    val inlineComments = remember(commentsState, authState.isSignedIn) {
-        pollCommentsInline(commentsState, authState.isSignedIn)?.items?.associateBy { it.entityId }
+    val inlineView = remember(commentsState, authState.isSignedIn) { pollCommentsInline(commentsState, authState.isSignedIn) }
+    val inlineComments = inlineView?.items?.associateBy { it.entityId }
+    // 投票した直後に、入れた行の真下に欄を開く (投票の取消で外す)。読む前 (null) からの変化は投票と取り違えない。
+    val votedIds = state.detail?.entries?.filter { it.mine }?.map { it.entityId }
+    var lastVotedIds by remember { mutableStateOf<List<String>?>(null) }
+    LaunchedEffect(votedIds) {
+        val old = lastVotedIds
+        lastVotedIds = votedIds
+        if (old == null || votedIds == null) return@LaunchedEffect
+        comments.state.value.inlineComposeEntityId?.let { if (it !in votedIds) comments.dropInlineCompose() }
+        val added = votedIds.lastOrNull { it !in old } ?: return@LaunchedEffect
+        comments.openInlineCompose(added)
+    }
+    // 行の真下に欄 (または縮んだ入口) を置く投票先。投票した直後はその行、あとから開いたときは
+    // 自分の投票先の先頭の行。もう書いた・書けない人には出さない。
+    val composeTarget = if (state.detail?.isActive == true && authState.isSignedIn && commentsState.top != null &&
+        commentsState.canComposeInline && votedIds != null
+    ) {
+        commentsState.inlineComposeEntityId?.takeIf { it in votedIds } ?: votedIds.firstOrNull()
+    } else {
+        null
     }
     val inlineComment: @Composable (PollCommentInline) -> Unit = { item ->
         PollInlineComment(item, comments, commentEntity) {
@@ -446,7 +466,9 @@ fun PollDetailScreen(
                         },
                         onOpen = onOpen,
                         inline = inlineComments,
-                        inlineComment = inlineComment
+                        inlineComment = inlineComment,
+                        composeTarget = composeTarget,
+                        inlineCompose = { id -> PollInlineCompose(comments, id) }
                     )
                     is ResultTab.Segment -> SegmentSections(activeTab.tab, state, onOpen)
                     ResultTab.Brand -> BrandSections(brandSections, state, onOpen)
@@ -480,15 +502,19 @@ fun PollDetailScreen(
                     }
                 }
 
-                PollCommentsSection(
-                    vm = comments,
-                    signedIn = authState.isSignedIn,
-                    votedNames = commentVotedNames,
-                    entity = commentEntity,
-                    onSignIn = { scope.launch { authService.signInWithFeedback(context) } },
-                    onSeeAll = { showsAllComments = true },
-                    isInline = inlineComments != null
-                )
+                // コメントを行の下に置けているときは、下の区画は出さない。
+                // 順位を伏せるお題の開催中だけ、ほかの人のコメントを締切までここにまとめる。
+                if (inlineView?.enabled != true) {
+                    PollCommentsSection(
+                        vm = comments,
+                        signedIn = authState.isSignedIn,
+                        votedNames = commentVotedNames,
+                        entity = commentEntity,
+                        onSignIn = { scope.launch { authService.signInWithFeedback(context) } },
+                        onSeeAll = { showsAllComments = true },
+                        minesUnderRow = commentsState.top != null
+                    )
+                }
             }
         }
     }
@@ -717,7 +743,10 @@ private fun RankingSection(
     onToggle: (CommunityApi.PollEntry) -> Unit,
     onOpen: (PollDestination) -> Unit,
     inline: Map<String, PollCommentInline>? = null,
-    inlineComment: @Composable (PollCommentInline) -> Unit = {}
+    inlineComment: @Composable (PollCommentInline) -> Unit = {},
+    // 行の真下に書く欄を置く投票先 (null なら置かない)。欄を置く行には、ほかの人のコメントは置かない。
+    composeTarget: String? = null,
+    inlineCompose: @Composable (String) -> Unit = {}
 ) {
     val hidden = state.isVotesHidden
     val active = detail.isActive
@@ -750,7 +779,8 @@ private fun RankingSection(
                         onToggle = { onToggle(entry) },
                         onOpen = onOpen
                     )
-                    inline?.get(entry.entityId)?.let { item -> inlineComment(item) }
+                    if (entry.entityId == composeTarget) inlineCompose(entry.entityId)
+                    else inline?.get(entry.entityId)?.let { item -> inlineComment(item) }
                 }
             }
         }
