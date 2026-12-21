@@ -28,6 +28,7 @@ import { getAuthUser } from "./auth";
 import { checkRateLimit } from "./rate_limit";
 import type { RouteContext } from "./routes/context";
 import { requireActiveUser } from "./routes/guards";
+import { queuePoints } from "./points";
 import { checkIsAdmin, upsertUser } from "./users";
 import {
   buildForceUpdate,
@@ -533,6 +534,7 @@ export async function handlePostEdits(ctx: RouteContext): Promise<Response> {
   }
 
   // (10)
+  await queuePoints(ctx, user.uid, "edit", String(batchId));
   return json({ ok: true, batchId, results });
 }
 

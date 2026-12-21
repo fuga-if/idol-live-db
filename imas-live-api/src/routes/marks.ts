@@ -15,6 +15,7 @@ import { checkRateLimit } from "../rate_limit";
 import type { Route } from "../routing";
 import type { RouteContext } from "./context";
 import { readJsonBody, requireActiveUser } from "./guards";
+import { queuePointsMany } from "../points";
 
 const PRIVATE = { "Cache-Control": "private, no-store" };
 /** 1 回に受け取る行の上限 (コアの MARK_SYNC_MAX_CHANGES と同じ)。 */
@@ -125,6 +126,13 @@ async function handleMarks(ctx: RouteContext): Promise<Response> {
       )
     );
     const lost = changes.filter((_, i) => !(written[i]?.results?.length));
+    // 参加記録を新しく付けた公演にポイント (1 公演 1 回。points.ts の attended)。
+    await queuePointsMany(
+      ctx,
+      user.uid,
+      "attended",
+      changes.filter((m, i) => written[i]?.results?.length && m.entityType === "show" && m.kind === "attended" && m.boolValue).map((m) => m.entityId)
+    );
     if (lost.length) {
       const rows = await env.DB.batch<Row>(
         lost.map((m) =>
