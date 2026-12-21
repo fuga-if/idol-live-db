@@ -199,3 +199,80 @@ struct ImasChatAccessoryLabel: View {
             .contentShape(Rectangle())
     }
 }
+
+/// 相手の返事の頭に置く、誰の返事かの小さな印 (「ChatGPT」)。`detail` は印の横に薄く添える一言。
+struct ImasChatSpeaker: View {
+    let name: String
+    var systemImage: String = "sparkle"
+    var detail: String? = nil
+
+    var body: some View {
+        HStack(spacing: DS.Space.gapTight) {
+            Image(systemName: systemImage)
+                .font(.imasScaled(10, weight: .bold))
+                .foregroundStyle(DS.onSys)
+                .frame(width: 18, height: 18)
+                .background(DS.sys, in: RoundedRectangle(cornerRadius: 5, style: .continuous))
+            Text(name).imasText(.eyebrow)
+            if let detail, !detail.isEmpty {
+                Text("・\(detail)").imasText(.note).lineLimit(1)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// 済んだ手順の一行 (考えている途中の一行の上に積む)。
+struct ImasChatStep: View {
+    let label: String
+
+    init(_ label: String) { self.label = label }
+
+    var body: some View {
+        HStack(spacing: DS.Space.gap) {
+            Image(systemName: "checkmark")
+                .font(.imasScaled(11, weight: .bold))
+                .foregroundStyle(DS.ink3)
+                .frame(width: 18)
+            Text(label).imasText(.note).lineLimit(1)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// 利用者の発言の下に添える、一緒に渡したもの (拾えた札は実線、拾えなかった語は点線) と一言。
+struct ImasChatContextChips: View {
+    let solid: [String]
+    let dashed: [String]
+    let caption: String
+
+    var body: some View {
+        VStack(alignment: .trailing, spacing: DS.Space.gapTight) {
+            // 札は数個なので 1 行。収まらなければ横に送る。
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: DS.Space.gapTight) {
+                    ForEach(solid, id: \.self) { chip($0, dashed: false) }
+                    ForEach(dashed, id: \.self) { chip($0, dashed: true) }
+                }
+            }
+            .defaultScrollAnchor(.trailing)
+            Text(caption).imasText(.note)
+        }
+        .frame(maxWidth: .infinity, alignment: .trailing)
+        .padding(.leading, DS.Space.section)
+    }
+
+    private func chip(_ text: String, dashed: Bool) -> some View {
+        Text(text)
+            .imasText(.note)
+            .lineLimit(1)
+            .padding(.horizontal, DS.Space.gap)
+            .padding(.vertical, DS.Space.gapTight)
+            .overlay(
+                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                    .strokeBorder(DS.line, style: StrokeStyle(lineWidth: 1, dash: dashed ? [3, 2] : []))
+            )
+    }
+}

@@ -1,0 +1,15 @@
+{
+ "title": "sc_45c の曲名を AnsokuKaku45° に直す",
+ "author": "オーナー提供のセトリ画像",
+ "source": "shiny, the first REFRAC7IONS \" Still blue \" DAY2 (2026-12-20) のセトリ画像 (THE IDOLM@STER のクレジット入り)。10 曲目の表記が「AnsokuKaku45°」。オーナーが 2026-12-20 にメインチャットに貼ったもの",
+ "note": "DAY1 (2026-12-19) では実況とオーナーの訂正から「Ansokukaku45°」で入れていた。読みは仮置きのまま",
+ "fixes": [
+  {
+   "table": "songs",
+   "id": "sc_45c",
+   "fields": {
+    "title": "AnsokuKaku45°"
+   }
+  }
+ ]
+}

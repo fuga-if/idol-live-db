@@ -62,6 +62,26 @@ class LyricsApi(private val client: WorkerHttpClient) {
         }
     }
 
+    /**
+     * 歌詞の一節で曲を探す (GET /lyrics/search。iOS `searchLyrics` と同じ口)。当たった曲の id だけを返す。
+     * 検索語の整え方はコア (`simpleLyricsQuery`)。取れなければ null (呼び出し側は「絞り込まない」に倒す)。
+     * ⚠️ 結果はキャッシュしない・保存しない (歌詞は残さない趣旨。iOS と同じ)。
+     */
+    suspend fun searchSongIds(query: String): Set<String>? = withContext(Dispatchers.IO) {
+        val q = uniffi.imas_core.simpleLyricsQuery(query).trim()
+        if (q.isEmpty()) return@withContext emptySet()
+        try {
+            val res = client.request("GET", "/lyrics/search?q=" + URLEncoder.encode(q, "UTF-8").replace("+", "%20"))
+            if (res.code != 200) return@withContext null
+            val hits = JSONObject(res.body ?: "{}").optJSONArray("hits") ?: return@withContext null
+            (0 until hits.length()).mapTo(HashSet()) { hits.getJSONObject(it).getString("songId") }
+        } catch (e: IOException) {
+            null
+        } catch (e: org.json.JSONException) {
+            null
+        }
+    }
+
     /** 行とコールの再生位置・行の被せ指定を保存する (PUT /songs/:id/timings。全置換)。 */
     suspend fun saveTimings(
         songId: String,

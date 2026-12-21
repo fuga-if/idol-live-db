@@ -39,6 +39,8 @@ TABLE_ORDER = [
     "show_tickets",
     # チケット受付 (旧 events.ticket_* 3 列の後継)。events を指すので show_tickets の後でよい。
     "ticket_sales",
+    # 曲がサブスク・ストアにあるか。songs にだけぶら下がる。
+    "song_streams",
     "meta",
 ]
 
@@ -68,6 +70,7 @@ RECORD_TYPE_MAP = {
     "costume_wears": "CostumeWear",
     "show_tickets": "ShowTicket",
     "ticket_sales": "TicketSale",
+    "song_streams": "SongStream",
     "meta": "MetaData",
 }
 
@@ -87,6 +90,7 @@ ID_FILTER_COLUMN = {
     "costume_wears": "costume_id",
     "ticket_sales": "event_id",
     "show_tickets": "id",
+    "song_streams": "song_id",
     # 会場は施設の id で絞る (名前・ホールは施設にぶら下がる)。
     "venues": "id",
     "venue_names": "venue_id",
@@ -117,6 +121,8 @@ SCOPED_ID_SPACE = {
     # events / shows と同じ空間。イベント丸ごとの反映 (受付追加もセトリ追加も同じ event_id)
     # を 1 回の push にまとめられる。
     "ticket_sales": "event",
+    # songs と同じ空間 (その曲のサブスクの行だけを押す)。
+    "song_streams": "song",
     # 券種 1 行ずつ (fixes でアーカイブ期間を埋めるとき、全 1,300 行を送らない)。
     "show_tickets": "show_ticket",
     "venues": "venue",

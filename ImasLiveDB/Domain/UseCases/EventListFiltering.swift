@@ -25,6 +25,8 @@ struct EventFilterContext {
     /// 「配信のみのイベントを隠す」。判定は imas-core の `isBroadcastOnly`
     /// (= `event_type == "broadcast"`)。iOS には現状この UI が無いので常に false。
     var excludeBroadcast: Bool = false
+    /// 検索欄の語に当たったライブ (コアの `eventIdsMatchingSearch`)。nil なら名前だけで当てる。
+    var searchEventIds: Set<String>?
 }
 
 /// イベント一覧へブランド/kind/検索/参加状態/お気に入り/メモ/会場絞り込みを適用する。
@@ -56,6 +58,7 @@ func filterEvents(_ events: [EventWithDate], _ ctx: EventFilterContext) -> [Even
         noteIds: Array(ctx.noteIds),
         venue: ctx.venue,
         venueEventIds: Array(ctx.venueEventIds),
-        excludeBroadcast: ctx.excludeBroadcast)
+        excludeBroadcast: ctx.excludeBroadcast,
+        searchEventIds: ctx.searchEventIds.map(Array.init))
     return filterEventIndices(items: items, criteria: criteria).map { events[Int($0)] }
 }

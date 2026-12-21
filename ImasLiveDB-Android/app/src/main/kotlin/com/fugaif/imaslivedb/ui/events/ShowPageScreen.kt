@@ -52,6 +52,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fugaif.imaslivedb.data.auth.canEdit
 import com.fugaif.imaslivedb.data.auth.showEditAffordance
@@ -74,6 +75,8 @@ import com.fugaif.imaslivedb.ui.designsystem.ImasEmptyState
 import com.fugaif.imaslivedb.ui.designsystem.ImasFullScreenDialog
 import com.fugaif.imaslivedb.ui.designsystem.ImasLoadingState
 import com.fugaif.imaslivedb.ui.designsystem.ImasQuiet
+import com.fugaif.imaslivedb.ui.components.safeHttp
+import com.fugaif.imaslivedb.ui.theme.imasPress
 import com.fugaif.imaslivedb.ui.designsystem.ImasQuietBreadcrumb
 import com.fugaif.imaslivedb.ui.designsystem.ImasQuietCrumb
 import com.fugaif.imaslivedb.ui.designsystem.ImasQuietDay
@@ -81,6 +84,9 @@ import com.fugaif.imaslivedb.ui.designsystem.ImasQuietDays
 import com.fugaif.imaslivedb.ui.designsystem.ImasQuietFootnote
 import com.fugaif.imaslivedb.ui.designsystem.ImasQuietGroup
 import com.fugaif.imaslivedb.ui.designsystem.ImasQuietMeta
+import com.fugaif.imaslivedb.ui.designsystem.ImasQuietLink
+import com.fugaif.imaslivedb.ui.designsystem.ImasEventBanner
+import com.fugaif.imaslivedb.ui.designsystem.ImasEventBannerViewer
 import com.fugaif.imaslivedb.ui.designsystem.ImasQuietSectionHeader
 import com.fugaif.imaslivedb.ui.designsystem.ImasQuietSegment
 import com.fugaif.imaslivedb.ui.designsystem.ImasQuietSimpleSongRow
@@ -184,6 +190,14 @@ fun ShowPageScreen(
         eventVM.load(context, id)
         eventRecord = module.eventRepository.fetchEvent(id)
     }
+    // 利用者が取り込んだライブのバナー (頭の上に切らずに出す。押すと全画面)。
+    val bannerState by module.eventBannerStore.state.collectAsState()
+    val bannerFile = resolvedEventId?.takeIf { it in bannerState.entries }?.let { module.eventBannerStore.bannerFile(it) }
+    // 公式ページ。取り込んだバナーの JSON にあればそれ、無ければライブに登録された案内の URL。
+    val officialPage = resolvedEventId?.takeIf { it in bannerState.entries }?.let { module.eventBannerStore.pageUrl(it) }
+        ?: safeHttp(eventState.ticketUrl)
+    var showBannerFull by remember(entryKey) { mutableStateOf(false) }
+    val uriHandler = LocalUriHandler.current
 
     val shows = eventState.shows
     // 選んでいる日 (公演 id)。ライブから開いたときは、読めてからコアが決めた日にする。
@@ -448,6 +462,11 @@ fun ShowPageScreen(
                 }
             }
             LazyColumn(state = listState, modifier = Modifier.fillMaxSize().padding(innerPadding)) {
+                if (bannerFile != null) {
+                    item(key = "banner") {
+                        ImasEventBanner(bannerFile, Modifier.imasPress(onClickLabel = "全画面で見る") { showBannerFull = true })
+                    }
+                }
                 item(key = "head") {
                     Column(Modifier.fillMaxWidth().padding(start = ImasQuiet.headInset, end = ImasQuiet.headInset, top = ImasQuiet.headTop)) {
                         // 上の階層 (ブランド › ツアー) へのパンくず。現在地 (公演) はすぐ下の大見出しが言う。
@@ -476,6 +495,13 @@ fun ShowPageScreen(
                             )
                         }
                         if (venueLine.isNotEmpty()) ImasQuietMeta(venueLine, Modifier.padding(top = ImasQuiet.metaTop))
+                        if (officialPage != null) {
+                            ImasQuietLink(
+                                title = "公式ページを開く",
+                                onClick = { runCatching { uriHandler.openUri(officialPage) } },
+                                modifier = Modifier.padding(top = ImasQuiet.daysTop)
+                            )
+                        }
                     }
                 }
                 if (shows.size > 1) {
@@ -640,6 +666,10 @@ fun ShowPageScreen(
             )
         }
     }
+    if (showBannerFull && bannerFile != null) {
+        ImasEventBannerViewer(bannerFile) { showBannerFull = false }
+    }
+
     val editingEvent = eventRecord
     if (showEventEdit && editingEvent != null) {
         ImasFullScreenDialog(onDismissRequest = { showEventEdit = false }) {

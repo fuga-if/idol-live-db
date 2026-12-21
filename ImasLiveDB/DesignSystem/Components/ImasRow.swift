@@ -57,6 +57,8 @@ enum ImasRowTrailing {
     case none
     /// 別画面へ進む矢印 (カードの中の行のみ。List の行には出さない)。
     case chevron
+    /// アプリの外 (ストア・Web) へ開く矢印。
+    case external
     /// 値 (灰)。
     case value(String)
     /// 数字 + 単位。並べ替えの根拠・票・回数。
@@ -354,6 +356,8 @@ struct ImasRow<Detail: View>: View {
             EmptyView()
         case .chevron:
             ImasRowChevron()
+        case .external:
+            ImasRowExternalMark()
         case let .value(text):
             Text(text)
                 .imasText(.value, color: DS.ink2)
@@ -401,6 +405,16 @@ extension ImasRow where Detail == EmptyView {
 struct ImasRowChevron: View {
     var body: some View {
         Image(systemName: "chevron.right")
+            .font(.imasScaled(13, weight: .semibold))
+            .foregroundStyle(DS.ink3)
+            .accessibilityHidden(true)
+    }
+}
+
+/// アプリの外へ開く行の矢印 (右上向き、薄灰)。
+struct ImasRowExternalMark: View {
+    var body: some View {
+        Image(systemName: "arrow.up.right")
             .font(.imasScaled(13, weight: .semibold))
             .foregroundStyle(DS.ink3)
             .accessibilityHidden(true)

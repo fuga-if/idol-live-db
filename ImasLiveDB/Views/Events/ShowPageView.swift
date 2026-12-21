@@ -56,6 +56,8 @@ struct ShowPageView: View {
     @State private var eventVM = EventDetailViewModel()
     /// 公演から開いたときに読んだライブ。
     @State private var loadedEvent: Event?
+    /// バナーを全画面で見ている。
+    @State private var showBannerFull = false
     /// 選んでいる日 (公演 id)。
     @State private var selectedShowId: String
     @State private var selectedTab: ShowPageTab
@@ -306,6 +308,11 @@ struct ShowPageView: View {
         .background(DS.bg)
         .modifier(ShowReportPresentations(report: report, show: show))
         .fullScreenCover(item: $songPager) { _ in songPagerCover }
+        .fullScreenCover(isPresented: $showBannerFull) {
+            if let banner = EventBannerService.shared.bannerURL(for: event?.id) {
+                ImasEventBannerViewer(url: banner) { showBannerFull = false }
+            }
+        }
         .fullScreenCover(isPresented: $showLiveMemo) {
             if let show {
                 LiveMemoView(
@@ -402,6 +409,18 @@ struct ShowPageView: View {
     /// パンくず (ブランド › ツアー)・公演名とお気に入りの星・会場の行・日の切り替え。
     @ViewBuilder
     private var headRows: some View {
+        // 利用者がバナーを取り込んでいれば、頭の上に切らずに出す (押すと全画面)。
+        if let banner = EventBannerService.shared.bannerURL(for: event?.id) {
+            Button {
+                AppAnalytics.tap("show_page.banner")
+                showBannerFull = true
+            } label: {
+                ImasEventBanner(url: banner, maxPointSize: 900)
+            }
+            .buttonStyle(.plain)
+            .quietRow()
+        }
+
         VStack(alignment: .leading, spacing: 0) {
             if !crumbs.isEmpty {
                 ImasQuietBreadcrumb(crumbs: crumbs)
@@ -416,6 +435,10 @@ struct ShowPageView: View {
             if !venueLine.isEmpty {
                 ImasQuietMeta(text: venueLine).padding(.top, ImasQuiet.metaTop)
             }
+            if let page = officialPageURL {
+                ImasQuietLink(title: "公式ページを開く", url: page)
+                    .padding(.top, ImasQuiet.daysTop)
+            }
         }
         .padding(.horizontal, ImasQuiet.headInset)
         .quietRow(top: ImasQuiet.headTop)
@@ -424,6 +447,11 @@ struct ShowPageView: View {
             ImasQuietDays(items: dayItems, selection: daySelection)
                 .quietRow(top: ImasQuiet.daysTop)
         }
+    }
+
+    /// 公式ページ。取り込んだバナーの JSON にあればそれ、無ければライブに登録された案内の URL。
+    private var officialPageURL: URL? {
+        EventBannerService.shared.pageURL(for: event?.id) ?? URL.safeHTTP(string: event?.ticketUrl)
     }
 
     private var crumbs: [ImasQuietBreadcrumb.Crumb] {

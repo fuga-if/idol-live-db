@@ -89,7 +89,7 @@ struct ImasNameFilterField: View {
 ///
 /// iOS が描くボタン背景をスクリーンショットから実測した値 (44pt)。入力欄の高さを
 /// 中身任せにすると 31pt にしかならず、隣のボタンより一回り低くなって収まりが悪い。
-private let imasSearchFieldHeight: CGFloat = 44
+let imasSearchFieldHeight: CGFloat = 44
 
 /// ナビゲーションバーの中に収める、1 行ぶんの絞り込みフィールド。
 ///
