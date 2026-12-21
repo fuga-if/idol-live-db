@@ -423,6 +423,7 @@ mod tests {
             qr_url: None,
             show_brand_labels: false,
             ink: None,
+            title: None,
             card_id: None,
         };
         let url = encode_producer_card(&input).url;
