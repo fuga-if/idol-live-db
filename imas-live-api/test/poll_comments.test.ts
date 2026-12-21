@@ -163,7 +163,7 @@ describe("お題のひとこと", () => {
   it(`通報 ${COMMENT_AUTO_HIDE_REPORTS} 人で隠し、本人は書き直せない`, async () => {
     const id = (await write(A, "エンドロール")).body.comment.id;
     expect((await callJson("POST", `/poll-comments/${id}/report`, { headers: await bearer(A), body: { reason: "abuse" } })).status).toBe(400);
-    expect((await callJson("POST", `/poll-comments/${id}/report`, { headers: await bearer(B), body: { reason: "bad" } })).status).toBe(400);
+    expect((await callJson("POST", `/poll-comments/${id}/report`, { headers: await bearer(B), body: { reason: "nope" } })).status).toBe(400);
     for (const u of [B, C, D]) {
       expect((await callJson("POST", `/poll-comments/${id}/report`, { headers: await bearer(u), body: { reason: "rivalry" } })).status).toBe(200);
     }
@@ -171,6 +171,26 @@ describe("お題のひとこと", () => {
     expect(list.body.comments[0].status).toBe("hidden");
     expect(list.body.total).toBe(0);
     expect((await write(A, "書き直し")).body.code).toBe("removed");
+  });
+
+  it("Bad は ♥ を差し引いて数え、投票した人数が多いほど隠すのに要る数が増える。自分の Bad は取り消せる", async () => {
+    const id = (await write(A, "エンドロール")).body.comment.id;
+    // ♥ 1 つ。Bad が 3 では差が 2 なので隠れない (投票した人は 6 人で、要る差は 3)
+    await callJson("PUT", `/poll-comments/${id}/like`, { headers: await bearer(ADMIN) });
+    for (const u of [B, C, D]) {
+      expect((await callJson("POST", `/poll-comments/${id}/report`, { headers: await bearer(u), body: { reason: "bad" } })).status).toBe(200);
+    }
+    expect(await row("SELECT status FROM poll_comments WHERE id = ?", id)).toMatchObject({ status: "published" });
+    const me = await callJson("GET", `/polls/${P}/comments/me`, { headers: await bearer(B) });
+    expect(me.body.badIds).toEqual([id]);
+    expect(me.body.reportedIds).toEqual([id]);
+    // 取り消すと数から外れる
+    expect((await callJson("DELETE", `/poll-comments/${id}/report`, { headers: await bearer(B) })).body.reported).toBe(false);
+    expect((await callJson("GET", `/polls/${P}/comments/me`, { headers: await bearer(B) })).body.badIds).toEqual([]);
+    // ♥ を外すと差が 3 になり、次の Bad で隠れる
+    await callJson("DELETE", `/poll-comments/${id}/like`, { headers: await bearer(ADMIN) });
+    await callJson("POST", `/poll-comments/${id}/report`, { headers: await bearer(B), body: { reason: "bad" } });
+    expect(await row("SELECT status FROM poll_comments WHERE id = ?", id)).toMatchObject({ status: "hidden" });
   });
 
   it("取り下げたらまた書ける", async () => {

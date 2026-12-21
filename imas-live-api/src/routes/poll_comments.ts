@@ -5,17 +5,19 @@
 //   - 書けるのはそのお題に投票した人だけ。中身は自分の投票先についてで、投票先の札が付く。
 //   - 1 お題に 1 人 1 件 (書き直し・取り下げは自由)。140 字。評価は ♥ だけ。
 //   - 禁止語は送る前に止める (どの語かを返す)。注意語は本人にだけ見える pending にして運営へ知らせる。
-//   - 3 人の通報で自動で隠す。運営が戻すか消す。
+//   - Bad (通報と同じもの。理由 'bad') − ♥ が 3 ＋ ⌊投票した人数 ÷ 20⌋ 以上で自動で隠す (お題の Bad と同じ数え方、
+//     2026-12-22 fuga「お題と同じ感じで非表示する」)。理由つきの通報も Bad と同じに数える。運営が戻すか消す。
 //   - 作ったばかりのアカウント (24 時間) は書けない。30 秒に 1 回・1 日 20 回まで。締切から 30 日で書けなくなる。
 //   - 順位を伏せるお題は、締切まで他の人のコメントの投票先を出さない。
 //
 //   GET    /polls/:id/comments?sort=popular|latest&offset=&limit=&entityId=  一覧 (公開キャッシュ 60 秒)。entityId で投票先を絞る
 //   GET    /polls/:id/comments/top                               投票先ごとの ♥ の多い数件と件数 (ランキングの行の下に置く)
-//   GET    /polls/:id/comments/me                                自分のコメント (確認中も) と ♥・通報した id
+//   GET    /polls/:id/comments/me                                自分のコメント (確認中も) と ♥・通報・Bad した id
 //   PUT    /polls/:id/comment { entityId, body }                 書く・書き直す
 //   DELETE /polls/:id/comment                                    取り下げる
 //   PUT|DELETE /poll-comments/:cid/like                          ♥
-//   POST   /poll-comments/:cid/report { reason, detail? }        通報
+//   POST   /poll-comments/:cid/report { reason, detail? }        通報。アプリの Bad ボタンは reason: "bad"
+//   DELETE /poll-comments/:cid/report                           自分の Bad を取り消す
 //   PUT    /admin/poll-comments/:cid { status }                  運営が通す・隠す・消す
 
 import { getAuthUser } from "../auth";
@@ -31,18 +33,21 @@ import type { RouteContext } from "./context";
 import { decodePathParam, readJsonBody, requireActiveUser } from "./guards";
 import { ensurePublicId, newId } from "./notes";
 import { queuePoints } from "../points";
+import { pollAutoHideMargin } from "./poll_reports";
 
 export const MAX_COMMENT_CHARS = 140;
 export const MAX_COMMENT_LINES = 4;
-/** この人数の通報で自動で隠す。 */
+/** 自動で隠すのに要る「Bad − ♥」の最低の差 (投票した人数に応じて増える。poll_reports の pollAutoHideMargin)。 */
 export const COMMENT_AUTO_HIDE_REPORTS = 3;
+/** Bad ボタンの通報の理由 (理由は聞かない)。 */
+export const COMMENT_BAD_REASON = "bad";
 /** アカウントを作ってから書けるまでの時間 (秒)。 */
 export const NEW_ACCOUNT_WAIT_SECONDS = 24 * 60 * 60;
 /** 続けて書くときの間 (秒)。 */
 export const COMMENT_COOLDOWN_SECONDS = 30;
 /** 締切からこの日数を過ぎたら新しく書けない (読むのはそのまま)。 */
 export const COMMENT_WINDOW_DAYS_AFTER_CLOSE = 30;
-export const COMMENT_REPORT_REASONS = ["rivalry", "abuse", "spoiler", "spam", "other"] as const;
+export const COMMENT_REPORT_REASONS = ["rivalry", "abuse", "spoiler", "spam", "other", COMMENT_BAD_REASON] as const;
 
 const PUBLIC_CACHE = { "Cache-Control": "public, max-age=60" };
 const PRIVATE = { "Cache-Control": "private, no-store" };
@@ -168,7 +173,7 @@ type PollSub = "comments" | "comments/me" | "comments/top" | "comment";
 export const pollCommentsRoutes: readonly Route[] = [
   { method: "PUT", path: "/admin/poll-comments/:id{[a-z0-9]{1,20}}", handler: (ctx, p) => moderate(ctx, p.id) },
   { method: ["PUT", "DELETE"], path: "/poll-comments/:id{[a-z0-9]{1,20}}/like", handler: (ctx, p) => handleOne(ctx, p.id, "like") },
-  { method: "POST", path: "/poll-comments/:id{[a-z0-9]{1,20}}/report", handler: (ctx, p) => handleOne(ctx, p.id, "report") },
+  { method: ["POST", "DELETE"], path: "/poll-comments/:id{[a-z0-9]{1,20}}/report", handler: (ctx, p) => handleOne(ctx, p.id, "report") },
   // method を見る前にお題の id を確かめる (壊れた符号化はどの method でも 400)。
   { method: "ALL", path: "/polls/:pollId/comments", handler: (ctx, p) => pollComments(ctx, p.pollId, "comments") },
   { method: "ALL", path: "/polls/:pollId/comments/me", handler: (ctx, p) => pollComments(ctx, p.pollId, "comments/me") },
@@ -268,10 +273,10 @@ async function pollComments(ctx: RouteContext, rawPollId: string, sub: PollSub):
         .bind(pollId, user.uid)
         .all<{ id: string }>(),
       env.DB.prepare(
-        `SELECT r.comment_id AS id FROM poll_comment_reports r JOIN poll_comments c ON c.id = r.comment_id WHERE c.poll_id = ? AND r.reporter_id = ?`
+        `SELECT r.comment_id AS id, r.reason FROM poll_comment_reports r JOIN poll_comments c ON c.id = r.comment_id WHERE c.poll_id = ? AND r.reporter_id = ?`
       )
         .bind(pollId, user.uid)
-        .all<{ id: string }>(),
+        .all<{ id: string; reason: string }>(),
       env.DB.prepare("SELECT entity_id FROM poll_votes WHERE poll_id = ? AND user_id = ? ORDER BY voted_at")
         .bind(pollId, user.uid)
         .all<{ entity_id: string }>(),
@@ -281,6 +286,8 @@ async function pollComments(ctx: RouteContext, rawPollId: string, sub: PollSub):
         comment: mine ? present(mine, false) : null,
         likedIds: liked.results.map((r) => r.id),
         reportedIds: reported.results.map((r) => r.id),
+        // Bad ボタンで付けたもの (アプリは畳んで「取り消す」を出す)。reportedIds にも入っている (古いアプリは消す)。
+        badIds: reported.results.filter((r) => r.reason === COMMENT_BAD_REASON).map((r) => r.id),
         votedEntityIds: votes.results.map((r) => r.entity_id),
         canWrite: await writeBlocker(ctx, poll, user.uid, votes.results.length > 0, mine?.status ?? null),
       },
@@ -449,13 +456,18 @@ async function handleOne(ctx: RouteContext, id: string, sub: "like" | "report"):
       .bind(id, uid, reason, detail)
       .run();
     if (!res.meta.changes) return json({ reported: true }, 200, PRIVATE);
+    // Bad (通報) − ♥ が 3 ＋ ⌊投票した人数 ÷ 20⌋ 以上で隠す。人の少ない荒らしで人気のコメントが消えないようにする。
+    const voters = await env.DB.prepare("SELECT COUNT(DISTINCT user_id) AS n FROM poll_votes WHERE poll_id = ?")
+      .bind(c.poll_id)
+      .first<{ n: number }>();
     await env.DB.prepare(
       `UPDATE poll_comments SET report_count = (SELECT COUNT(*) FROM poll_comment_reports WHERE comment_id = ?1),
-              status = CASE WHEN status = 'published' AND (SELECT COUNT(*) FROM poll_comment_reports WHERE comment_id = ?1) >= ?2
+              status = CASE WHEN status = 'published'
+                             AND (SELECT COUNT(*) FROM poll_comment_reports WHERE comment_id = ?1) - like_count >= ?2
                             THEN 'hidden' ELSE status END
         WHERE id = ?1`
     )
-      .bind(id, COMMENT_AUTO_HIDE_REPORTS)
+      .bind(id, pollAutoHideMargin(voters?.n ?? 0))
       .run();
     const after = await env.DB.prepare("SELECT status, report_count FROM poll_comments WHERE id = ?")
       .bind(id)
@@ -464,9 +476,20 @@ async function handleOne(ctx: RouteContext, id: string, sub: "like" | "report"):
     if (hiddenNow) purge(ctx, c.poll_id);
     notifyMods(
       ctx,
-      `お題のコメントの通報 (${reason}${hiddenNow ? "・自動で隠しました" : ""}) ${after?.report_count ?? 1} 件目: comment=${id} 書き手「${c.author_name ?? "?"}」\n> ${c.body.replace(/\n/g, "\n> ")}${detail ? `\n理由: ${detail}` : ""}`
+      `お題のコメントの${reason === COMMENT_BAD_REASON ? " Bad" : `通報 (${reason})`}${hiddenNow ? "・自動で隠しました" : ""} ${after?.report_count ?? 1} 件目: comment=${id} 書き手「${c.author_name ?? "?"}」\n> ${c.body.replace(/\n/g, "\n> ")}${detail ? `\n理由: ${detail}` : ""}`
     );
     return json({ reported: true }, 200, PRIVATE);
+  }
+
+  // 自分の Bad を取り消す。自動で隠れたものは戻さない (戻すのは運営)。
+  if (sub === "report" && method === "DELETE") {
+    const uid = await requireUser(ctx, "poll_comment_report");
+    if (uid instanceof Response) return uid;
+    await env.DB.batch([
+      env.DB.prepare("DELETE FROM poll_comment_reports WHERE comment_id = ? AND reporter_id = ? AND reason = ?").bind(id, uid, COMMENT_BAD_REASON),
+      env.DB.prepare("UPDATE poll_comments SET report_count = (SELECT COUNT(*) FROM poll_comment_reports WHERE comment_id = ?1) WHERE id = ?1").bind(id),
+    ]);
+    return json({ reported: false }, 200, PRIVATE);
   }
 
   return null;

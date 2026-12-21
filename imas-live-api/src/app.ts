@@ -109,6 +109,7 @@ function handleRoot(ctx: RouteContext): Response {
       "PUT /poll-comments/:id/like",
       "DELETE /poll-comments/:id/like",
       "POST /poll-comments/:id/report",
+      "DELETE /poll-comments/:id/report",
       "PUT /admin/poll-comments/:id",
       "GET /articles?type=",
       "GET /articles/:type/:id",
