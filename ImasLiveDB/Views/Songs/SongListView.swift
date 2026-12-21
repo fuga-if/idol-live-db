@@ -199,7 +199,7 @@ struct SongListView: View {
     }
 
     @ViewBuilder
-    private var content: some View {
+    private var contentBody: some View {
             VStack(spacing: 0) {
                 // 何も打っていない間は、文で打てると分かるように例の文を札で並べる (押すとその文で探す)。
                 if listMode == .songs, searchText.isEmpty, !selectionMode { exampleChips }
@@ -218,6 +218,11 @@ struct SongListView: View {
                     }
             }
             .background(DS.bg)
+    }
+
+    /// 一覧に、検索モードの重ねとナビバーを付けたもの。
+    private var contentWithSearchMode: some View {
+        contentBody
             // 検索欄を押したら、一覧の上に検索モードを重ねる (ナビバー・タブバーは隠す)。
             .overlay {
                 if searchMode {
@@ -251,6 +256,11 @@ struct SongListView: View {
             // 絞り込み欄がナビバーの中にあるので `.searchable` のキャンセルボタンが無い。
             // スクロールでキーボードを閉じられないと、打った後に一覧が半分隠れたままになる。
             .scrollDismissesKeyboard(.immediately)
+    }
+
+    /// 検索語・札・シートの変化への反応と、ナビバーを付けたもの。
+    private var contentWithNavigation: some View {
+        contentWithSearchMode
             .onChange(of: searchText) { _, _ in searchInputChanged() }
                 .onChange(of: dismissedChips) { _, _ in searchInputChanged() }
                 .onChange(of: sheetQuery) { _, _ in searchInputChanged() }
@@ -260,6 +270,11 @@ struct SongListView: View {
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar { toolbarContent }
                 .imasSideMenuEdge { SideMenuState.shared.open() }
+    }
+
+    /// 一覧に、絞り込み・作成・ChatGPT などのシートを付けたもの。
+    private var contentWithSheets: some View {
+        contentWithNavigation
                 .sheet(isPresented: $showFilter) {
                     SongFilterView(
                         nameFilter: $searchText,
@@ -314,6 +329,12 @@ struct SongListView: View {
                     )
                     .environment(database)
                 }
+    }
+
+    /// 一覧に、読み込みと絞り込みの変化への反応を付けたもの。
+    /// (修飾子をひとつの式に並べると型の推論が終わらずビルドが落ちるため、段ごとに分けている)
+    private var contentWithLoad: some View {
+        contentWithSheets
                 // 初回(またはマーク依存フィルタ時)だけ全件ロード。タブ再表示のたびに
                 // 重い fetchSongs+出演者マップを走らせてスピナーを出さないよう、既にロード済みなら
                 // 行アイコン用のマーク集合だけ軽く更新する (他タブでのお気に入り変更を反映)。
@@ -335,6 +356,11 @@ struct SongListView: View {
                 .onChange(of: showOtherBrand) { _, _ in reload() }
                 .onChange(of: excludeLiveOnly) { _, _ in reload() }
                 .onChange(of: kamisabiOnly) { _, _ in reload() }
+    }
+
+    /// 通信で集合を引き直してから読み直す絞り込みへの反応を付けたもの。
+    private var content: some View {
+        contentWithLoad
                 // 集合の解決に通信が要るので、他のトグルと違って解決を待ってから引き直す。
                 .onChange(of: callGuideOnly) { _, enabled in
                     Task {
