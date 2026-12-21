@@ -326,6 +326,8 @@ class MainActivity : ComponentActivity() {
         module.appScope.launch { module.favoriteAggregation.flushPending() }
         // 貯めた再生回数を送る (1 時間に 1 回まで。空なら何もしない)。
         module.appScope.launch { module.playCountRepository.flushIfDue() }
+        // ライブのバナーの取り込み元が設定されていれば、新しいライブの分を取る (1 日 1 回)。
+        module.appScope.launch { module.eventBannerStore.syncIfDue() }
     }
 
     override fun onStop() {

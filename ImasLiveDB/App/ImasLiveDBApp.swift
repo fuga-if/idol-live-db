@@ -190,6 +190,8 @@ struct ImasLiveDBApp: App {
                 Task.detached(priority: .utility) { await InfoWidgetBridge.sync() }
                 // App Store に新版が出ていたらお知らせ (iTunes Lookup で自動判定)。
                 Task.detached(priority: .utility) { await updateService.check() }
+                // ライブのバナーの取り込み元が設定されていれば、新しいライブの分を取る (1 日 1 回)。
+                Task { await EventBannerService.shared.syncIfDue() }
             }
             .onChange(of: scenePhase) { _, phase in
                 // 貯めた再生回数は、前面に来たとき・背面に回るときに (送る時期なら) 送る。
@@ -208,6 +210,7 @@ struct ImasLiveDBApp: App {
                 }
                 // アプリを開かない日が続いた後でも、開いた時点で当日の内容に戻す。
                 Task.detached(priority: .utility) { await InfoWidgetBridge.sync() }
+                Task { await EventBannerService.shared.syncIfDue() }
             }
             .onReceive(NotificationCenter.default.publisher(for: .coreSnapshotDidLoad)) { _ in
                 // 同期やローカル編集でマスタが変わったら、情報ウィジェットの中身も作り直す。

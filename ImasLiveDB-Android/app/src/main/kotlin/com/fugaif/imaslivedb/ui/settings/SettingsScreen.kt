@@ -86,6 +86,7 @@ import com.fugaif.imaslivedb.data.notification.NotificationPrefs
 import com.fugaif.imaslivedb.data.notification.NotificationScheduler
 import com.fugaif.imaslivedb.data.sync.CloudKitSyncEngine
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.ui.designsystem.ImasTextInputDialog
 import com.fugaif.imaslivedb.ui.designsystem.ImasActionRow
 import com.fugaif.imaslivedb.ui.designsystem.ImasActionRowKind
 import com.fugaif.imaslivedb.ui.designsystem.ImasButton
@@ -710,6 +711,8 @@ private fun ImageImportSection(viewModel: ImageImportViewModel = viewModel()) {
         )
     }
 
+    EventBannerImportRows(viewModel)
+
     if (state.isImporting) {
         Box(Modifier.fillMaxWidth().padding(horizontal = DS.Space.rowH, vertical = DS.Space.gap)) {
             androidx.compose.material3.LinearProgressIndicator(
@@ -794,6 +797,58 @@ private fun ImageImportSection(viewModel: ImageImportViewModel = viewModel()) {
             dismissButton = { TextButton(onClick = { showClearConfirm = false }) { Text("キャンセル") } }
         )
     }
+}
+
+/**
+ * ライブのバナーの取り込み (iOS MyPageView の「ライブのバナーを読み込む」と対)。
+ * URL を覚えておき、アプリを開いたときに 1 日 1 回読み直して新しいライブの分を足す。
+ */
+@Composable
+private fun EventBannerImportRows(viewModel: ImageImportViewModel) {
+    val banner by viewModel.bannerState.collectAsState()
+    var showDialog by remember { mutableStateOf(false) }
+
+    ImasActionRow(
+        title = "ライブのバナーを読み込む",
+        icon = Icons.Filled.PhotoLibrary,
+        isLoading = banner.isSyncing,
+        onClick = { showDialog = true }
+    )
+    if (banner.sourceUrl.isNotEmpty()) {
+        Column(Modifier.padding(horizontal = DS.Space.rowH, vertical = DS.Space.gapTight)) {
+            Text(bannerStatusLine(banner), style = ImasTextRole.NOTE.style, color = ImasTextRole.NOTE.color)
+            Text(
+                "アプリを開いたとき、1 日 1 回この URL が読み直され、新しいライブの分が足されます。画像はこの端末にだけ保存されます。",
+                style = ImasTextRole.META.style,
+                color = ImasTextRole.META.color
+            )
+        }
+    }
+    if (showDialog) {
+        ImasTextInputDialog(
+            title = "ライブのバナー",
+            confirmLabel = "読み込む",
+            onDismiss = { showDialog = false },
+            onConfirm = {
+                showDialog = false
+                viewModel.setBannerSource(it)
+            },
+            initialValue = banner.sourceUrl,
+            label = "JSON の URL"
+        )
+    }
+}
+
+/** 「180 件・12/21 9:12 に読み込み」。読み込み中や失敗のときはその知らせ。 */
+private fun bannerStatusLine(banner: com.fugaif.imaslivedb.data.image.EventBannerStore.State): String {
+    if (banner.isSyncing) return "読み込み中…"
+    val parts = mutableListOf(banner.statusMessage.ifEmpty { "${banner.entries.size} 件" })
+    if (banner.lastSyncAtMillis > 0) {
+        val text = java.text.SimpleDateFormat("M/d H:mm", java.util.Locale.JAPAN)
+            .format(java.util.Date(banner.lastSyncAtMillis))
+        parts += "$text に読み込み"
+    }
+    return parts.joinToString("・")
 }
 
 /** 失敗内訳を設定画面に直接並べる上限 (これ以上は「ほか N 件」に畳む)。 */
@@ -1133,6 +1188,14 @@ private fun DisplaySettingsSection() {
             color = ImasTextRole.META.color
         )
     }
+
+    ImasToggleRow(
+        title = "ライブ一覧をバナーで並べる",
+        subtitle = "バナーを読み込んだライブだけ、バナー付きのカードで出ます",
+        subtitleLineLimit = 2,
+        isOn = AppPreferences.eventBannerCards,
+        onCheckedChange = { AppPreferences.setEventBannerCards(it) }
+    )
 
     ImasToggleRow(
         title = "ライブ名を省略表示",

@@ -105,6 +105,10 @@ class AppModule private constructor(context: Context) {
     }
     /** ユーザーが端末に取り込んだアイドル/ユニット/ブランド画像。filesDir 配下でウィジェットと共有する。 */
     val customImageStore: CustomImageStore by lazy { CustomImageStore(appContext) }
+    /** ライブのバナー (利用者が指定した外部 JSON から取り込む)。1 日 1 回読み直すので、アプリで 1 つ。 */
+    val eventBannerStore: com.fugaif.imaslivedb.data.image.EventBannerStore by lazy {
+        com.fugaif.imaslivedb.data.image.EventBannerStore(appContext)
+    }
     /** 画像の一括インポート。進捗を画面をまたいで持つため、アプリで 1 つ。 */
     val bulkImageImporter: BulkImageImporter by lazy {
         BulkImageImporter(

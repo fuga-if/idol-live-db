@@ -1,0 +1,47 @@
+import XCTest
+@testable import ImasLiveDB
+
+/// ライブのバナーの取り込み (`EventBannerService`) のうち、通信の要らない部分のテスト。
+final class EventBannerServiceTests: XCTestCase {
+
+    /// 値が文字列 (画像の URL だけ) でも、`{banner, page}` でも読める。
+    func testParseAcceptsStringAndObjectValues() throws {
+        let json = """
+        {
+          "ev_a": "https://example.com/a.jpeg",
+          "ev_b": {"banner": "https://example.com/b.jpeg", "page": "https://example.com/live/b/"},
+          "ev_c": {"banner": "https://example.com/c.jpeg"}
+        }
+        """
+        let items = try XCTUnwrap(EventBannerService.parse(Data(json.utf8)))
+        XCTAssertEqual(items["ev_a"], .init(banner: "https://example.com/a.jpeg", page: nil))
+        XCTAssertEqual(items["ev_b"], .init(banner: "https://example.com/b.jpeg", page: "https://example.com/live/b/"))
+        XCTAssertEqual(items["ev_c"], .init(banner: "https://example.com/c.jpeg", page: nil))
+    }
+
+    /// 空の URL・形の違う値の件は飛ばし、残りは読む (1 件の書き間違いで全部を捨てない)。
+    func testParseSkipsBrokenEntries() throws {
+        let json = #"{"ev_a": "", "ev_b": 3, "ev_c": {"page": "https://x"}, "ev_d": "https://example.com/d.png"}"#
+        let items = try XCTUnwrap(EventBannerService.parse(Data(json.utf8)))
+        XCTAssertEqual(Array(items.keys), ["ev_d"])
+    }
+
+    /// JSON のオブジェクトでなければ読めない (nil)。
+    func testParseRejectsNonObject() {
+        XCTAssertNil(EventBannerService.parse(Data("[1, 2]".utf8)))
+        XCTAssertNil(EventBannerService.parse(Data("not json".utf8)))
+    }
+
+    /// ファイル名は id のハッシュで、日本語や記号を含む id でもそのまま使える。形式で拡張子が決まる。
+    func testFileNameIsStableHashWithExtension() {
+        let png = Data([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A])
+        let jpeg = Data([0xFF, 0xD8, 0xFF])
+        let id = "ev_学園アイドルマスター_the_3rd_period/becoming"
+        let a = EventBannerService.fileName(for: id, data: png)
+        XCTAssertEqual(a, EventBannerService.fileName(for: id, data: png))
+        XCTAssertTrue(a.hasSuffix(".png"))
+        XCTAssertTrue(EventBannerService.fileName(for: id, data: jpeg).hasSuffix(".jpg"))
+        XCTAssertFalse(a.contains("/"))
+        XCTAssertEqual(a.count, 32 + 4)
+    }
+}

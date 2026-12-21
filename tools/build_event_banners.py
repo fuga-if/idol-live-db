@@ -2,9 +2,11 @@
 """build_event_banners.py — ライブ (events) ごとのバナー画像の URL 一覧を作り、外部の gist に置く。
 
 アプリには画像も URL も同梱しない (CONTRIBUTING §2)。公式ポータルの「ライブ・イベント」一覧
-(CMS の LIVE-EVENT 記事) の横長バナー (thumbnail, 1200×630) の URL を、DB のイベントに当てて
-`{event_id: url}` の JSON にする。アイドル画像の gist (idol_square_images.json) と同じく、
-キーで引ける平たい JSON 1 つで、アプリはこれを取り込んで URL から表示するだけ。
+(CMS の LIVE-EVENT 記事) の横長バナー (thumbnail, 1200×630) の URL と、記事のリンク先 (公式ページ) を、
+DB のイベントに当てて `{event_id: {"banner": url, "page": url}}` の JSON にする。アイドル画像の gist
+(idol_square_images.json) と同じく、キーで引ける JSON 1 つで、アプリ (マイページの「ライブのバナー」) は
+これを取り込んで、ライブの画面の頭にバナーと「公式ページを開く」を出す。値が URL の文字列だけの古い形
+(`{event_id: url}`) もアプリは読める。
 
     # 見るだけ。当たった件数と、確認待ち (当てられなかった記事) のレポートを出す
     python3 tools/build_event_banners.py --report-out Scripts/crawl_review/$DATE.banners.md
@@ -17,8 +19,9 @@
   (ツアーの全公演を 1 記事にまとめた特設など)。1 つのイベントに複数の記事が当たるときは、
   開催期間がいちばん短い記事 (その公演だけの記事) を使う。
 - 確認待ち: どのイベントにも当たらない記事。レポートに題と日付を出す。人が見て、当てる先が
-  あれば data/event_banners/manual.json に `{event_id: url}` で書く (null を書くとその
-  イベントにはバナーを出さない)。manual.json はいつでも自動の結果より強い。
+  あれば data/event_banners/manual.json に `{event_id: url}` (バナーだけ) か
+  `{event_id: {"banner": url, "page": url}}` で書く (null を書くとそのイベントにはバナーを出さない)。
+  manual.json はいつでも自動の結果より強い。
 - 既存の gist の値は消さない。ポータルの一覧から記事が消えても、前に当てた URL は残す
   (manual.json で null にしたものだけ消える)。
 - 2020 年より前のライブはポータルの一覧に無いので、一覧に入らない (アプリはバナー無しで出す)。
@@ -56,6 +59,27 @@ def banner_url(thumbnail: str) -> str | None:
     if not path.startswith("/idolmaster/"):
         return None
     return f"{IMAGE}?path={urllib.parse.quote(path, safe='/')}"
+
+
+def page_url(article: dict) -> str | None:
+    """記事のリンク先 (公式ページ)。http(s) のものだけ。"""
+    for key in ("event_url", "url"):
+        value = (article.get(key) or "").strip()
+        if value.startswith(("https://", "http://")):
+            return value
+    return None
+
+
+def as_entry(value) -> dict | None:
+    """gist・manual の値 (URL の文字列か {banner, page}) を {banner, page?} にそろえる。"""
+    if isinstance(value, str) and value.strip():
+        return {"banner": value.strip()}
+    if isinstance(value, dict) and isinstance(value.get("banner"), str) and value["banner"].strip():
+        out = {"banner": value["banner"].strip()}
+        if isinstance(value.get("page"), str) and value["page"].strip():
+            out["page"] = value["page"].strip()
+        return out
+    return None
 
 
 def jst_date(ts) -> dt.date | None:
@@ -99,13 +123,13 @@ def common_run(a: str, b: str) -> int:
 
 
 def match(articles: list[dict], events):
-    """{event_id: (url, 期間の日数, 記事の題, 当て方)}・どれにも当たらない記事・
+    """{event_id: (url, 期間の日数, 記事の題, 当て方, 公式ページ)}・どれにも当たらない記事・
     同じ長さの記事が複数当たったイベント ({event_id: 記事の題})。
 
     当て方は 2 段。(1) 題: 開催期間に公演日があり、title_matches で題が合う。
     (2) 日付: (1) で 1 つも合わないとき、開催期間に公演日があり、ブランドが重なるイベントのうち、
     題の共通の塊が 4 文字以上でいちばん長いものが 1 つに決まればそれ。決まらなければ確認待ち。"""
-    hits: dict[str, tuple[str, int, str, str]] = {}
+    hits: dict[str, tuple[str, int, str, str, str | None]] = {}
     ties: dict[str, set[str]] = {}
     unmatched = []
     for a in articles:
@@ -143,25 +167,38 @@ def match(articles: list[dict], events):
             if eid in hits and hits[eid][1] == span and hits[eid][0] != url:
                 ties.setdefault(eid, {hits[eid][2]}).add(title)
             if eid not in hits or span < hits[eid][1]:
-                hits[eid] = (url, span, title, how)
+                hits[eid] = (url, span, title, how, page_url(a))
                 ties.pop(eid, None)
     return hits, unmatched, ties
 
 
 def merge(base: dict, hits: dict, manual: dict) -> dict:
-    out = dict(base)
-    out.update({eid: hit[0] for eid, hit in hits.items()})
-    for eid, url in manual.items():
-        if url is None:
+    """前の一覧 (base) に今回当たった分を重ね、manual で上書きする。値は {banner, page?} にそろえる。"""
+    out = {eid: e for eid, e in ((eid, as_entry(v)) for eid, v in base.items()) if e}
+    for eid, hit in hits.items():
+        entry = {"banner": hit[0]}
+        page = hit[4] if len(hit) > 4 else None
+        if page:
+            entry["page"] = page
+        out[eid] = entry
+    for eid, value in manual.items():
+        if value is None:
             out.pop(eid, None)
+        elif isinstance(value, str):
+            # バナーだけ差し替える (公式ページは前のままにする)。
+            entry = as_entry(value)
+            if entry:
+                out[eid] = {**out.get(eid, {}), **entry}
         else:
-            out[eid] = url
+            entry = as_entry(value)
+            if entry:
+                out[eid] = entry
     return dict(sorted(out.items()))
 
 
 def report(articles, hits, unmatched, ties, before: dict, after: dict) -> str:
     added = sorted(set(after) - set(before))
-    changed = sorted(e for e in after if e in before and before[e] != after[e])
+    changed = sorted(e for e in after if e in before and as_entry(before[e]) != after[e])
     lines = [
         "# イベントのバナー (event_banners.json)", "",
         f"- ポータルの記事: {len(articles)} 件 / 当たったイベント: {len(hits)} 件"

@@ -66,6 +66,11 @@ struct MyPageView: View {
     @State private var showBrandImageImport = false
     @State private var unitImageURL: String = ""
     @State private var showUnitImageImport = false
+    @State private var bannerSourceURL: String = ""
+    @State private var showBannerImport = false
+    @State private var banners = EventBannerService.shared
+    /// ライブ一覧をバナーのカードで並べる (ライブ一覧が読む)。
+    @AppStorage("events_banner_cards") private var eventBannerCards = false
     @State private var showDeleteAccountConfirm = false
     @State private var isDeletingAccount = false
     @State private var deleteAccountErrorMessage: String?
@@ -204,6 +209,17 @@ struct MyPageView: View {
                 Button("キャンセル", role: .cancel) {}
             } message: {
                 Text("ユニット名(または id)と画像URLのJSONファイルのURLを入力してください。\n形式: {\"S.E.M\": \"画像URL\", ...}")
+            }
+            .alert("ライブのバナー", isPresented: $showBannerImport) {
+                TextField("JSON URL", text: $bannerSourceURL)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                Button("読み込む") {
+                    Task { await banners.setSource(bannerSourceURL) }
+                }
+                Button("キャンセル", role: .cancel) {}
+            } message: {
+                Text("ライブ ID と画像 URL の JSON ファイルの URL を入力してください。\n形式: {\"ライブID\": \"画像URL\", ...}")
             }
             .sheet(isPresented: $showHelp) {
                 HelpView()
@@ -609,6 +625,10 @@ struct MyPageView: View {
                 .padding(.horizontal, DS.Space.rowH)
             }
 
+            ImasToggleRow(title: "ライブ一覧をバナーで並べる",
+                          subtitle: "バナーを読み込んだライブだけ、バナー付きのカードで出ます",
+                          isOn: $eventBannerCards)
+
             VStack(alignment: .leading, spacing: DS.Space.gapTight) {
                 ImasToggleRow(title: "ライブ名を省略表示", isOn: $abbreviateEventNames)
                 // 設定値で見え方が変わるサンプル。ON なら作品名プレフィックスを省く。
@@ -724,6 +744,19 @@ struct MyPageView: View {
                 }
             }
 
+            ImasActionRow(title: "ライブのバナーを読み込む", systemImage: "photo.on.rectangle", isLoading: banners.isSyncing) {
+                AppAnalytics.tap("my_page.event_banner_import")
+                bannerSourceURL = banners.sourceURL
+                showBannerImport = true
+            }
+            if !banners.sourceURL.isEmpty {
+                VStack(alignment: .leading, spacing: DS.Space.gapTight / 2) {
+                    Text(bannerStatusLine).imasText(.note)
+                    Text("アプリを開いたとき、1 日 1 回この URL が読み直され、新しいライブの分が足されます。画像はこの端末にだけ保存されます。")
+                        .imasText(.meta)
+                }
+            }
+
             if importer.importedCount > 0 || importer.failedCount > 0 {
                 Text(importer.statusMessage).imasText(.note)
             }
@@ -746,6 +779,21 @@ struct MyPageView: View {
                 Task { await importer.clearAllImages() }
             }
         }
+    }
+
+    /// 「180 件・12/21 9:12 に読み込み」。読み込み中や失敗のときはその知らせ。
+    private var bannerStatusLine: String {
+        if banners.isSyncing { return "読み込み中…" }
+        var parts: [String] = []
+        if !banners.statusMessage.isEmpty {
+            parts.append(banners.statusMessage)
+        } else {
+            parts.append("\(banners.entries.count) 件")
+        }
+        if let last = banners.lastSyncAt {
+            parts.append(last.formatted(.dateTime.month(.defaultDigits).day().hour().minute()) + " に読み込み")
+        }
+        return parts.joined(separator: "・")
     }
 
     // MARK: - Notification Section

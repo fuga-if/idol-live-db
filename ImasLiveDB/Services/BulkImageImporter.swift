@@ -117,6 +117,8 @@ final class BulkImageImporter {
         do {
             try await imageService.clearAllIdolImages()
             try await imageService.clearAllBrandImages()
+            // ライブのバナーも消し、取り込み元の URL も外す (残すと次に開いたときに取り直す)。
+            EventBannerService.shared.clearAll()
             statusMessage = "カスタム画像を全削除しました"
             failures = []
             importedCount = 0

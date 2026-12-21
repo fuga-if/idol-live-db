@@ -5,6 +5,8 @@ struct EventListView: View {
     @Environment(AppDatabase.self) private var database
     @Environment(CloudKitSyncEngine.self) private var syncEngine
     @AppStorage("events_show_empty") private var showEmptyEvents = false
+    /// ライブ一覧をバナーのカードで並べる (マイページの表示の設定)。
+    @AppStorage("events_banner_cards") private var bannerCards = false
     /// 除外する kind の rawValue を CSV で保存。デフォルトは全種類表示 (空文字列)。
     @AppStorage("events_excluded_kinds") private var excludedKindsRaw: String = ""
     /// 参加状態フィルタ ("all" / "attended" / "not_attended")
@@ -322,12 +324,24 @@ struct EventListView: View {
 
                         case .row(let ew):
                             NavigationLink(value: ew.event) {
-                                ImasEventRow(
-                                    event: ew.event,
-                                    date: ew.firstDate,
-                                    subtitle: ew.dateRange,
-                                    rainbow: !ew.event.jointBrandIdList.isEmpty
-                                )
+                                // 「ライブ一覧をバナーで並べる」が入っていて、バナーを取り込んであるライブだけ
+                                // カードにする。バナーの無いライブはいつもの半券の行のまま。
+                                if bannerCards, let banner = EventBannerService.shared.bannerURL(for: ew.event.id) {
+                                    ImasEventBannerCard(
+                                        event: ew.event,
+                                        banner: banner,
+                                        date: ew.firstDate,
+                                        subtitle: ew.dateRange,
+                                        rainbow: !ew.event.jointBrandIdList.isEmpty
+                                    )
+                                } else {
+                                    ImasEventRow(
+                                        event: ew.event,
+                                        date: ew.firstDate,
+                                        subtitle: ew.dateRange,
+                                        rainbow: !ew.event.jointBrandIdList.isEmpty
+                                    )
+                                }
                             }
                             .buttonStyle(.plain)
                             // イベントは公演 (show) を複数束ねることがあり、参加は show 単位でしか
