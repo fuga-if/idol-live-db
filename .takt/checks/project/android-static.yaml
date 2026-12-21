@@ -1,0 +1,15 @@
+name: project/android-static
+executor:
+  type: command
+  command: ./.takt/scripts/android-static.sh
+  cwd: .
+  timeout_ms: 300000
+applicability:
+  changed_files:
+    any:
+      - 'ImasLiveDB-Android/**/*.kt'
+defaults:
+  scope: task_diff
+  enforcement: required
+  max_attempts: 3
+  on_exhausted: abort

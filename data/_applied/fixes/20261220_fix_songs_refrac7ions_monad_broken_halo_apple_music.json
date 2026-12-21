@@ -1,0 +1,29 @@
+{
+ "title": "PJ: REFRAC7IONS「Monad」「Broken Halo」の apple_music_id と artwork 補完",
+ "author": "claude (daily-data-crawl 2026-12-20)",
+ "_help": "fill_apple_music_ids は名義の照合で外したが、iTunes の trackName と artistName (Fumage / Σ Desire) が DB の曲名・ユニット名と一致。isStreamable=false (2026-12-20 配信開始の直前)",
+ "source": [
+  "https://itunes.apple.com/lookup?id=6836256519&country=jp",
+  "https://itunes.apple.com/lookup?id=6835879137&country=jp"
+ ],
+ "fixes": [
+  {
+   "table": "songs",
+   "id": "sc_monad",
+   "fields": {
+    "apple_music_id": "6836256519",
+    "apple_music_album_id": "6836256518",
+    "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/74/94/f5/7494f56e-ef4e-3a0e-1960-36356041999c/4540774751525.png/600x600bb.jpg"
+   }
+  },
+  {
+   "table": "songs",
+   "id": "sc_broken_halo",
+   "fields": {
+    "apple_music_id": "6835879137",
+    "apple_music_album_id": "6835879136",
+    "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/ff/37/a9/ff37a94a-3486-bbc2-2b60-1804e0a6098c/4540774752119.png/600x600bb.jpg"
+   }
+  }
+ ]
+}

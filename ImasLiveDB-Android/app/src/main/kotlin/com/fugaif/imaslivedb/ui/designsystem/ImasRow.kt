@@ -30,6 +30,7 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.NorthEast
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
@@ -182,6 +183,9 @@ sealed interface ImasRowTrailing {
 
     /** 別画面へ進む矢印 (カードの中の行のみ。一覧の行には出さない)。 */
     data object Chevron : ImasRowTrailing
+
+    /** アプリの外 (ストア・Web) へ開く矢印。iOS `.external`。 */
+    data object External : ImasRowTrailing
 
     /** 値 (灰)。 */
     data class Value(val text: String) : ImasRowTrailing
@@ -520,6 +524,7 @@ private fun ImasRowTrailingView(trailing: ImasRowTrailing) {
     when (trailing) {
         ImasRowTrailing.None -> Unit
         ImasRowTrailing.Chevron -> ImasRowChevron()
+        ImasRowTrailing.External -> ImasRowExternalMark()
         is ImasRowTrailing.Value -> Text(
             trailing.text,
             style = ImasTextRole.VALUE.style,
@@ -567,6 +572,20 @@ internal fun ImasPressableRow(
 }
 
 // MARK: - 行の中の小物
+
+/** アプリの外へ開く行の矢印 (右上向き、薄灰)。iOS `ImasRowExternalMark`。 */
+@Composable
+fun ImasRowExternalMark(modifier: Modifier = Modifier, tint: Color = DS.ink3) {
+    val s = with(LocalDensity.current) { 14.sp.toDp() }
+    Icon(
+        Icons.Filled.NorthEast,
+        contentDescription = null,
+        tint = tint,
+        modifier = modifier
+            .size(s)
+            .clearAndSetSemantics { }
+    )
+}
 
 /** 一覧行の末尾の「>」(iOS `ImasRowChevron`)。カードの中の行で別画面へ行くときだけ出す。 */
 @Composable

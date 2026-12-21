@@ -1,0 +1,15 @@
+name: project/data-check
+executor:
+  type: command
+  command: ./.takt/scripts/data-check.sh
+  cwd: .
+  timeout_ms: 600000
+applicability:
+  changed_files:
+    any:
+      - 'data/**/*.json'
+defaults:
+  scope: task_diff
+  enforcement: required
+  max_attempts: 3
+  on_exhausted: abort

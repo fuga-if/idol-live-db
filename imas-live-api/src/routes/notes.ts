@@ -27,7 +27,7 @@
 //   GET|POST /me/note-drafts, PUT|DELETE /me/note-drafts/:id  下書き (本人だけ)
 //   PUT    /admin/notes/:id { status }                       伏せる・戻す (モデレーター)
 
-import { getAuthUser } from "../auth";
+import { getAuthUser, type AuthUser } from "../auth";
 import { checkNoteMarkdown } from "../article_markdown";
 import { embedCardKind, loadCards, renderNote, sungCount, type Card } from "../note_render";
 import { postChannelMessage } from "../discord";
@@ -35,10 +35,13 @@ import { checkRateLimit, type RateLimitAction } from "../rate_limit";
 import { checkIsAdmin, upsertUser } from "../users";
 import { parsePositiveInt, validateOpaqueKey } from "../validation";
 import { AVATAR_COLUMNS, avatarUrl, type AvatarCols } from "./avatars";
+import { guarded, type RawParams, type Route } from "../routing";
 import type { RouteContext } from "./context";
+import { authUser } from "./steps";
 import { HANDLE_COOLDOWN_DAYS } from "./handles";
 import { readJsonBody, requireActiveUser } from "./guards";
 import { deleteNoteImages, foreignImage, imageUseStatements, ownImageIds, purgeNoteImages } from "./note_images";
+import { queuePoints } from "../points";
 
 export const NOTE_KINDS = ["report", "oshi", "songs", "ranking", "free"] as const;
 export type NoteKind = (typeof NOTE_KINDS)[number];
@@ -267,185 +270,206 @@ async function notifyMods(ctx: RouteContext, text: string) {
   ctx.waitUntil?.(postChannelMessage(ctx.env, ch, { content: text, allowed_mentions: { parse: [] } }).catch(() => false));
 }
 
-export async function handleNotes(ctx: RouteContext): Promise<Response | null> {
-  const { request, env, path, url, json, error } = ctx;
-  const method = request.method;
+export const notesRoutes: readonly Route[] = [
+  { method: "GET", path: "/notes", handler: (ctx) => getNotes(ctx) },
+  { method: "POST", path: "/notes", handler: (ctx) => postNote(ctx) },
+  { method: "GET", path: "/me/notes", handler: guarded(authUser)(getMyNotes) },
+  { method: "GET", path: "/me/note-bookmarks", handler: guarded(authUser)(getMyNoteBookmarks) },
+  { method: "GET", path: "/me/following-notes", handler: guarded(authUser)(getMyFollowingNotes) },
+  { method: "GET", path: "/notes/setlist-songs/:showId", handler: (ctx, p) => getSetlistSongs(ctx, p) },
+  { method: "GET", path: "/notes/song-cards", handler: (ctx) => getSongCards(ctx) },
+  { method: "GET", path: "/notes/refs/:kind{[a-z_]+}/:id", handler: (ctx, p) => getNotesByRef(ctx, p) },
+  { method: "ALL", path: "/writers/:handle{@[a-z0-9_]{3,20}}", handler: (ctx, p) => writerByHandle(ctx, { ...p, follow: "" }) },
+  { method: "ALL", path: "/writers/:handle{@[a-z0-9_]{3,20}}/follow", handler: (ctx, p) => writerByHandle(ctx, { ...p, follow: "1" }) },
+  { method: "ALL", path: "/writers/:id{[a-z0-9]{1,20}}", handler: (ctx, p) => writerByPublicId(ctx, { ...p, follow: "" }) },
+  { method: "ALL", path: "/writers/:id{[a-z0-9]{1,20}}/follow", handler: (ctx, p) => writerByPublicId(ctx, { ...p, follow: "1" }) },
+  { method: "PUT", path: "/admin/notes/:id{[a-z0-9]{1,20}}", handler: (ctx, p) => putNoteModeration(ctx, p) },
+  { method: "ALL", path: "/notes/:id{[a-z0-9]{1,20}}", handler: (ctx, p) => note(ctx, p) },
+  { method: "ALL", path: "/notes/:id{[a-z0-9]{1,20}}/me", handler: (ctx, p) => note(ctx, { ...p, sub: "me" }) },
+  { method: "ALL", path: "/notes/:id{[a-z0-9]{1,20}}/like", handler: (ctx, p) => note(ctx, { ...p, sub: "like" }) },
+  { method: "ALL", path: "/notes/:id{[a-z0-9]{1,20}}/bookmark", handler: (ctx, p) => note(ctx, { ...p, sub: "bookmark" }) },
+  { method: "ALL", path: "/notes/:id{[a-z0-9]{1,20}}/report", handler: (ctx, p) => note(ctx, { ...p, sub: "report" }) },
+  { method: "ALL", path: "/notes/:id{[a-z0-9]{1,20}}/rendered", handler: (ctx, p) => note(ctx, { ...p, sub: "rendered" }) },
+];
 
-  if (path === "/notes" && method === "GET") {
-    const sort = url.searchParams.get("sort") ?? "latest";
-    const kind = url.searchParams.get("kind");
-    if (kind && !isKind(kind)) return error("kind is invalid");
-    const limit = parsePositiveInt(url.searchParams.get("limit"), 20, 50);
-    if (sort === "popular") {
-      // 注目: 直近 30 日に公開されたものを、いいねの多い順。
-      const { results } = await env.DB.prepare(
-        `SELECT ${LIST_COLUMNS} ${FROM}
-          WHERE n.status = 'published' AND n.published_at >= datetime('now', '-30 days') ${kind ? "AND n.kind = ?" : ""}
-          ORDER BY n.like_count DESC, n.published_at DESC LIMIT ?`
-      ).bind(...(kind ? [kind] : []), limit).all<NoteRow>();
-      return json(await withShows(ctx, { notes: (results ?? []).map(presentListItem), next: null }), 200, PUBLIC_CACHE);
-    }
-    if (sort !== "latest") return error("sort is invalid");
-    const before = beforeClause(url.searchParams.get("before"));
+async function getNotes(ctx: RouteContext): Promise<Response | null> {
+  const { env, url, json, error } = ctx;
+  const sort = url.searchParams.get("sort") ?? "latest";
+  const kind = url.searchParams.get("kind");
+  if (kind && !isKind(kind)) return error("kind is invalid");
+  const limit = parsePositiveInt(url.searchParams.get("limit"), 20, 50);
+  if (sort === "popular") {
+    // 注目: 直近 30 日に公開されたものを、いいねの多い順。
     const { results } = await env.DB.prepare(
       `SELECT ${LIST_COLUMNS} ${FROM}
-        WHERE n.status = 'published' ${kind ? "AND n.kind = ?" : ""} ${before.sql}
-        ORDER BY n.published_at DESC, n.id DESC LIMIT ?`
-    ).bind(...(kind ? [kind] : []), ...before.binds, limit).all<NoteRow>();
-    return json(await withShows(ctx, page(results ?? [], limit)), 200, PUBLIC_CACHE);
+        WHERE n.status = 'published' AND n.published_at >= datetime('now', '-30 days') ${kind ? "AND n.kind = ?" : ""}
+        ORDER BY n.like_count DESC, n.published_at DESC LIMIT ?`
+    ).bind(...(kind ? [kind] : []), limit).all<NoteRow>();
+    return json(await withShows(ctx, { notes: (results ?? []).map(presentListItem), next: null }), 200, PUBLIC_CACHE);
   }
+  if (sort !== "latest") return error("sort is invalid");
+  const before = beforeClause(url.searchParams.get("before"));
+  const { results } = await env.DB.prepare(
+    `SELECT ${LIST_COLUMNS} ${FROM}
+      WHERE n.status = 'published' ${kind ? "AND n.kind = ?" : ""} ${before.sql}
+      ORDER BY n.published_at DESC, n.id DESC LIMIT ?`
+  ).bind(...(kind ? [kind] : []), ...before.binds, limit).all<NoteRow>();
+  return json(await withShows(ctx, page(results ?? [], limit)), 200, PUBLIC_CACHE);
+}
 
-  if (path === "/notes" && method === "POST") {
-    const uid = await requireUser(ctx, "note");
-    if (uid instanceof Response) return uid;
-    const input = await readJsonBody(ctx);
-    if (input instanceof Response) return input;
-    const checked = checkInput(input);
-    if (typeof checked === "string") return error(checked);
-    const today = await env.DB.prepare(
-      "SELECT COUNT(*) AS n FROM notes WHERE author_id = ? AND published_at >= datetime('now', '-1 day')"
-    ).bind(uid).first<{ n: number }>();
-    if ((today?.n ?? 0) >= MAX_PUBLISH_PER_DAY) return error(`you can publish ${MAX_PUBLISH_PER_DAY} notes a day`, 429);
-    if (await foreignImage(env.DB, uid, checked.images)) return error("image is not yours or was deleted");
-    await ensurePublicId(ctx, uid);
-    const id = newId();
-    const draftId = typeof input.draftId === "string" ? input.draftId : null;
-    const showIds = checked.showIds ?? [];
-    await env.DB.batch([
-      env.DB.prepare(
-        `INSERT INTO notes (id, author_id, kind, title, body_md, preview, char_count, show_id, show_ids) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
-      ).bind(id, uid, checked.kind, checked.title, checked.markdown, checked.preview, checked.charCount, ...showColumns(showIds)),
-      ...refStatements(env.DB, id, withShowRefs(checked.refs, showIds)),
-      ...imageUseStatements(env.DB, id, checked.images),
-      ...(draftId ? [env.DB.prepare("DELETE FROM note_drafts WHERE id = ? AND author_id = ?").bind(draftId, uid)] : []),
-    ]);
-    purge(ctx, id);
-    const row = await readNote(ctx, id);
-    return json({ note: row ? presentNote(row) : null }, 201);
-  }
+async function postNote(ctx: RouteContext): Promise<Response | null> {
+  const { env, json, error } = ctx;
+  const uid = await requireUser(ctx, "note");
+  if (uid instanceof Response) return uid;
+  const input = await readJsonBody(ctx);
+  if (input instanceof Response) return input;
+  const checked = checkInput(input);
+  if (typeof checked === "string") return error(checked);
+  const today = await env.DB.prepare(
+    "SELECT COUNT(*) AS n FROM notes WHERE author_id = ? AND published_at >= datetime('now', '-1 day')"
+  ).bind(uid).first<{ n: number }>();
+  if ((today?.n ?? 0) >= MAX_PUBLISH_PER_DAY) return error(`you can publish ${MAX_PUBLISH_PER_DAY} notes a day`, 429);
+  if (await foreignImage(env.DB, uid, checked.images)) return error("image is not yours or was deleted");
+  await ensurePublicId(ctx, uid);
+  const id = newId();
+  const draftId = typeof input.draftId === "string" ? input.draftId : null;
+  const showIds = checked.showIds ?? [];
+  await env.DB.batch([
+    env.DB.prepare(
+      `INSERT INTO notes (id, author_id, kind, title, body_md, preview, char_count, show_id, show_ids) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    ).bind(id, uid, checked.kind, checked.title, checked.markdown, checked.preview, checked.charCount, ...showColumns(showIds)),
+    ...refStatements(env.DB, id, withShowRefs(checked.refs, showIds)),
+    ...imageUseStatements(env.DB, id, checked.images),
+    ...(draftId ? [env.DB.prepare("DELETE FROM note_drafts WHERE id = ? AND author_id = ?").bind(draftId, uid)] : []),
+  ]);
+  purge(ctx, id);
+  await queuePoints(ctx, uid, "note", id);
+  const row = await readNote(ctx, id);
+  return json({ note: row ? presentNote(row) : null }, 201);
+}
 
-  if (path === "/me/notes" && method === "GET") {
-    const user = await getAuthUser(request, env);
-    if (!user) return error("Unauthorized", 401);
-    const { results } = await env.DB.prepare(
-      `SELECT ${LIST_COLUMNS} ${FROM} WHERE n.author_id = ? AND n.status != 'removed' ORDER BY n.published_at DESC LIMIT 200`
-    ).bind(user.uid).all<NoteRow>();
-    return json({ notes: (results ?? []).map((r) => ({ ...presentListItem(r), status: r.status })) }, 200, PRIVATE);
-  }
+async function getMyNotes(ctx: RouteContext, { user }: { user: AuthUser }): Promise<Response | null> {
+  const { env, json } = ctx;
+  const { results } = await env.DB.prepare(
+    `SELECT ${LIST_COLUMNS} ${FROM} WHERE n.author_id = ? AND n.status != 'removed' ORDER BY n.published_at DESC LIMIT 200`
+  ).bind(user.uid).all<NoteRow>();
+  return json({ notes: (results ?? []).map((r) => ({ ...presentListItem(r), status: r.status })) }, 200, PRIVATE);
+}
 
-  if (path === "/me/note-bookmarks" && method === "GET") {
-    const user = await getAuthUser(request, env);
-    if (!user) return error("Unauthorized", 401);
-    const { results } = await env.DB.prepare(
-      `SELECT ${LIST_COLUMNS} FROM note_bookmarks b JOIN notes n ON n.id = b.note_id LEFT JOIN users u ON u.id = n.author_id
-        WHERE b.user_id = ? AND n.status = 'published' ORDER BY b.created_at DESC LIMIT 200`
-    ).bind(user.uid).all<NoteRow>();
-    return json({ notes: (results ?? []).map(presentListItem) }, 200, PRIVATE);
-  }
+async function getMyNoteBookmarks(ctx: RouteContext, { user }: { user: AuthUser }): Promise<Response | null> {
+  const { env, json } = ctx;
+  const { results } = await env.DB.prepare(
+    `SELECT ${LIST_COLUMNS} FROM note_bookmarks b JOIN notes n ON n.id = b.note_id LEFT JOIN users u ON u.id = n.author_id
+      WHERE b.user_id = ? AND n.status = 'published' ORDER BY b.created_at DESC LIMIT 200`
+  ).bind(user.uid).all<NoteRow>();
+  return json({ notes: (results ?? []).map(presentListItem) }, 200, PRIVATE);
+}
 
-  if (path === "/me/following-notes" && method === "GET") {
-    const user = await getAuthUser(request, env);
-    if (!user) return error("Unauthorized", 401);
-    const limit = parsePositiveInt(url.searchParams.get("limit"), 20, 50);
-    const before = beforeClause(url.searchParams.get("before"));
-    const { results } = await env.DB.prepare(
-      `SELECT ${LIST_COLUMNS} ${FROM}
-        WHERE n.status = 'published' AND n.author_id IN (SELECT followee_id FROM user_follows WHERE follower_id = ?) ${before.sql}
-        ORDER BY n.published_at DESC, n.id DESC LIMIT ?`
-    ).bind(user.uid, ...before.binds, limit).all<NoteRow>();
-    return json(page(results ?? [], limit), 200, PRIVATE);
-  }
+async function getMyFollowingNotes(ctx: RouteContext, { user }: { user: AuthUser }): Promise<Response | null> {
+  const { env, url, json } = ctx;
+  const limit = parsePositiveInt(url.searchParams.get("limit"), 20, 50);
+  const before = beforeClause(url.searchParams.get("before"));
+  const { results } = await env.DB.prepare(
+    `SELECT ${LIST_COLUMNS} ${FROM}
+      WHERE n.status = 'published' AND n.author_id IN (SELECT followee_id FROM user_follows WHERE follower_id = ?) ${before.sql}
+      ORDER BY n.published_at DESC, n.id DESC LIMIT ?`
+  ).bind(user.uid, ...before.binds, limit).all<NoteRow>();
+  return json(page(results ?? [], limit), 200, PRIVATE);
+}
 
-  if (path === "/me/note-drafts" || path.startsWith("/me/note-drafts/")) return handleDrafts(ctx);
+// 書く画面 (Web) でセトリの曲を 1 曲ずつ差し込むための、公演のセトリ。公演の札 (docs の card) から返すので
+// 曲順は読む側と同じ「歌った行だけを 1 から数えた番号」。形はコアの NoteSetlistSong (camelCase)。
+async function getSetlistSongs(ctx: RouteContext, p: RawParams): Promise<Response | null> {
+  const { env, json, error } = ctx;
+  const showId = decodeURIComponent(p.showId);
+  const invalid = validateOpaqueKey(showId, "showId");
+  if (invalid) return error(invalid);
+  const card = (await loadCards(env.MASTER_DB, [{ kind: "show", id: showId }])).get(`show:${showId}`);
+  if (!card) return error("Not found", 404);
+  const name = [card.eventName, card.title].filter(Boolean).join(" ");
+  // 選べるのは歌った行だけ (音源再生の行は番号が無く、1 曲ずつの差し込みでは前後の曲に付いて出る)。
+  const songs = (card.setlist ?? []).flatMap((r) => (r.no === null ? [] : [{
+    showId,
+    position: r.no,
+    section: r.section ?? "",
+    title: r.title,
+    sub: r.sub ?? "",
+    artworkUrl: r.artworkUrl ?? null,
+    appleMusicId: r.appleMusicId ?? null,
+  }]));
+  return json({ name, songs }, 200, PUBLIC_CACHE);
+}
 
-  // 書く画面 (Web) でセトリの曲を 1 曲ずつ差し込むための、公演のセトリ。公演の札 (docs の card) から返すので
-  // 曲順は読む側と同じ「歌った行だけを 1 から数えた番号」。形はコアの NoteSetlistSong (camelCase)。
-  const setlistSongs = path.match(/^\/notes\/setlist-songs\/([^/]+)$/);
-  if (setlistSongs && method === "GET") {
-    const showId = decodeURIComponent(setlistSongs[1]);
-    const invalid = validateOpaqueKey(showId, "showId");
+// 書く画面で曲の差し込みを曲のカード (ジャケ・歌った人・試聴) で見せる中身。曲の札 (docs の card) から返す。
+// 形はコアの NoteSong (camelCase)。歌った人は読む側の曲の札と同じ singer。見つからない曲は飛ばす。
+async function getSongCards(ctx: RouteContext): Promise<Response | null> {
+  const { env, url, json, error } = ctx;
+  const ids = [...new Set((url.searchParams.get("ids") ?? "").split(",").filter(Boolean))].slice(0, 50);
+  for (const id of ids) {
+    const invalid = validateOpaqueKey(id, "ids");
     if (invalid) return error(invalid);
-    const card = (await loadCards(env.MASTER_DB, [{ kind: "show", id: showId }])).get(`show:${showId}`);
-    if (!card) return error("Not found", 404);
-    const name = [card.eventName, card.title].filter(Boolean).join(" ");
-    // 選べるのは歌った行だけ (音源再生の行は番号が無く、1 曲ずつの差し込みでは前後の曲に付いて出る)。
-    const songs = (card.setlist ?? []).flatMap((r) => (r.no === null ? [] : [{
-      showId,
-      position: r.no,
-      section: r.section ?? "",
-      title: r.title,
-      sub: r.sub ?? "",
-      artworkUrl: r.artworkUrl ?? null,
-      appleMusicId: r.appleMusicId ?? null,
-    }]));
-    return json({ name, songs }, 200, PUBLIC_CACHE);
   }
+  const cards = await loadCards(env.MASTER_DB, ids.map((id) => ({ kind: "song", id })));
+  const songs = ids.flatMap((id) => {
+    const card = cards.get(`song:${id}`);
+    return card ? [{ songId: id, title: card.title, sub: card.singer ?? "", artworkUrl: card.artworkUrl ?? null, appleMusicId: card.appleMusicId ?? null, detail: card.detail ?? "" }] : [];
+  });
+  return json({ songs }, 200, PUBLIC_CACHE);
+}
 
-  // 書く画面で曲の差し込みを曲のカード (ジャケ・歌った人・試聴) で見せる中身。曲の札 (docs の card) から返す。
-  // 形はコアの NoteSong (camelCase)。歌った人は読む側の曲の札と同じ singer。見つからない曲は飛ばす。
-  if (path === "/notes/song-cards" && method === "GET") {
-    const ids = [...new Set((url.searchParams.get("ids") ?? "").split(",").filter(Boolean))].slice(0, 50);
-    for (const id of ids) {
-      const invalid = validateOpaqueKey(id, "ids");
-      if (invalid) return error(invalid);
-    }
-    const cards = await loadCards(env.MASTER_DB, ids.map((id) => ({ kind: "song", id })));
-    const songs = ids.flatMap((id) => {
-      const card = cards.get(`song:${id}`);
-      return card ? [{ songId: id, title: card.title, sub: card.singer ?? "", artworkUrl: card.artworkUrl ?? null, appleMusicId: card.appleMusicId ?? null, detail: card.detail ?? "" }] : [];
-    });
-    return json({ songs }, 200, PUBLIC_CACHE);
+async function getNotesByRef(ctx: RouteContext, p: RawParams): Promise<Response | null> {
+  const { env, url, json, error } = ctx;
+  const refId = decodeURIComponent(p.id);
+  const invalid = validateOpaqueKey(refId, "id");
+  if (invalid) return error(invalid);
+  const limit = parsePositiveInt(url.searchParams.get("limit"), 20, 50);
+  const before = beforeClause(url.searchParams.get("before"));
+  const { results } = await env.DB.prepare(
+    `SELECT ${LIST_COLUMNS} FROM page_refs r JOIN notes n ON r.from_kind = 'note' AND n.id = r.from_id LEFT JOIN users u ON u.id = n.author_id
+      WHERE r.ref_kind = ? AND r.ref_id = ? AND n.status = 'published' ${before.sql}
+      ORDER BY n.published_at DESC, n.id DESC LIMIT ?`
+  ).bind(p.kind, refId, ...before.binds, limit).all<NoteRow>();
+  return json(await withShows(ctx, page(results ?? [], limit)), 200, PUBLIC_CACHE);
+}
+
+// 書き手は @ID (/writers/@<handle>) か、変わらない public_id (/writers/<publicId>) で指す。
+async function writerByHandle(ctx: RouteContext, p: RawParams): Promise<Response | null> {
+  const { request, env, json, error } = ctx;
+  const row = await env.DB.prepare("SELECT public_id FROM users WHERE handle = ?").bind(p.handle.slice(1)).first<{ public_id: string | null }>();
+  if (row?.public_id) return handleWriter(ctx, row.public_id, Boolean(p.follow));
+  // 手放した @ID は、伏せている 30 日のあいだ持ち主の今の @ID を返す (Web はそこへ飛ばす)。
+  if (request.method === "GET" && !p.follow) {
+    const moved = await env.DB.prepare(
+      `SELECT u.handle FROM handle_history h JOIN users u ON u.id = h.user_id
+        WHERE h.handle = ? AND h.released_at > datetime('now', '-${HANDLE_COOLDOWN_DAYS} days') AND u.handle IS NOT NULL`
+    ).bind(p.handle.slice(1)).first<{ handle: string }>();
+    if (moved) return json({ movedTo: moved.handle }, 200, PUBLIC_CACHE);
   }
+  return error("Writer not found", 404);
+}
 
-  const refs = path.match(/^\/notes\/refs\/([a-z_]+)\/([^/]+)$/);
-  if (refs && method === "GET") {
-    const refId = decodeURIComponent(refs[2]);
-    const invalid = validateOpaqueKey(refId, "id");
-    if (invalid) return error(invalid);
-    const limit = parsePositiveInt(url.searchParams.get("limit"), 20, 50);
-    const before = beforeClause(url.searchParams.get("before"));
-    const { results } = await env.DB.prepare(
-      `SELECT ${LIST_COLUMNS} FROM page_refs r JOIN notes n ON r.from_kind = 'note' AND n.id = r.from_id LEFT JOIN users u ON u.id = n.author_id
-        WHERE r.ref_kind = ? AND r.ref_id = ? AND n.status = 'published' ${before.sql}
-        ORDER BY n.published_at DESC, n.id DESC LIMIT ?`
-    ).bind(refs[1], refId, ...before.binds, limit).all<NoteRow>();
-    return json(await withShows(ctx, page(results ?? [], limit)), 200, PUBLIC_CACHE);
-  }
+async function writerByPublicId(ctx: RouteContext, p: RawParams): Promise<Response | null> {
+  return handleWriter(ctx, p.id, Boolean(p.follow));
+}
 
-  // 書き手は @ID (/writers/@<handle>) か、変わらない public_id (/writers/<publicId>) で指す。
-  const byHandle = path.match(/^\/writers\/@([a-z0-9_]{3,20})(\/follow)?$/);
-  if (byHandle) {
-    const row = await env.DB.prepare("SELECT public_id FROM users WHERE handle = ?").bind(byHandle[1]).first<{ public_id: string | null }>();
-    if (row?.public_id) return handleWriter(ctx, row.public_id, Boolean(byHandle[2]));
-    // 手放した @ID は、伏せている 30 日のあいだ持ち主の今の @ID を返す (Web はそこへ飛ばす)。
-    if (method === "GET" && !byHandle[2]) {
-      const moved = await env.DB.prepare(
-        `SELECT u.handle FROM handle_history h JOIN users u ON u.id = h.user_id
-          WHERE h.handle = ? AND h.released_at > datetime('now', '-${HANDLE_COOLDOWN_DAYS} days') AND u.handle IS NOT NULL`
-      ).bind(byHandle[1]).first<{ handle: string }>();
-      if (moved) return json({ movedTo: moved.handle }, 200, PUBLIC_CACHE);
-    }
-    return error("Writer not found", 404);
-  }
-  const writer = path.match(/^\/writers\/([a-z0-9]{1,20})(\/follow)?$/);
-  if (writer) return handleWriter(ctx, writer[1], Boolean(writer[2]));
+async function putNoteModeration(ctx: RouteContext, p: RawParams): Promise<Response | null> {
+  return moderate(ctx, p.id);
+}
 
-  const admin = path.match(/^\/admin\/notes\/([a-z0-9]{1,20})$/);
-  if (admin && method === "PUT") return moderate(ctx, admin[1]);
+// ノート 1 つとその下。method ごとの分岐は中で見る。
+async function note(ctx: RouteContext, p: RawParams): Promise<Response | null> {
+  const { request, env, json, error } = ctx;
+  const id = p.id;
+  const sub = p.sub;
 
-  const m = path.match(/^\/notes\/([a-z0-9]{1,20})(?:\/(me|like|bookmark|report|rendered))?$/);
-  if (!m) return null;
-  const id = m[1];
-  const sub = m[2];
-
-  if (!sub && method === "GET") {
+  if (!sub && request.method === "GET") {
     const row = await readNote(ctx, id);
     if (!row || row.status === "removed") return error("Note not found", 404);
     if (row.status === "hidden") return error("Note has been hidden", 410);
     return json({ note: presentNote(row) }, 200, PUBLIC_CACHE);
   }
 
-  if (sub === "rendered" && method === "GET") {
+  if (sub === "rendered" && request.method === "GET") {
     const row = await readNote(ctx, id);
     if (!row || row.status === "removed") return error("Note not found", 404);
     if (row.status === "hidden") return error("Note has been hidden", 410);
@@ -458,13 +482,13 @@ export async function handleNotes(ctx: RouteContext): Promise<Response | null> {
     return json({ note: { ...note, show: shows[0] ?? null, shows, cover: buildCover(embedRefs, showIds, cards) }, html }, 200, PUBLIC_CACHE);
   }
 
-  if (!sub && (method === "PUT" || method === "DELETE")) {
+  if (!sub && (request.method === "PUT" || request.method === "DELETE")) {
     const uid = await requireUser(ctx, "note");
     if (uid instanceof Response) return uid;
     const row = await readNote(ctx, id);
     if (!row || row.status === "removed") return error("Note not found", 404);
     if (row.author_id !== uid) return error("Forbidden", 403);
-    if (method === "DELETE") {
+    if (request.method === "DELETE") {
       await env.DB.batch([
         env.DB.prepare("UPDATE notes SET status = 'removed', updated_at = datetime('now') WHERE id = ?").bind(id),
         env.DB.prepare("DELETE FROM page_refs WHERE from_kind = 'note' AND from_id = ?").bind(id),
@@ -504,7 +528,7 @@ export async function handleNotes(ctx: RouteContext): Promise<Response | null> {
     return json({ note: after ? presentNote(after) : null });
   }
 
-  if (sub === "me" && method === "GET") {
+  if (sub === "me" && request.method === "GET") {
     const user = await getAuthUser(request, env);
     if (!user) return error("Unauthorized", 401);
     const state = await env.DB.prepare(
@@ -528,32 +552,32 @@ export async function handleNotes(ctx: RouteContext): Promise<Response | null> {
     );
   }
 
-  if ((sub === "like" || sub === "bookmark") && (method === "PUT" || method === "DELETE")) {
+  if ((sub === "like" || sub === "bookmark") && (request.method === "PUT" || request.method === "DELETE")) {
     const uid = await requireUser(ctx, "note_action");
     if (uid instanceof Response) return uid;
     const note = await env.DB.prepare("SELECT status FROM notes WHERE id = ?").bind(id).first<{ status: string }>();
     if (!note || note.status !== "published") return error("Note not found", 404);
     if (sub === "bookmark") {
       await env.DB.prepare(
-        method === "PUT"
+        request.method === "PUT"
           ? "INSERT OR IGNORE INTO note_bookmarks (user_id, note_id) VALUES (?, ?)"
           : "DELETE FROM note_bookmarks WHERE user_id = ? AND note_id = ?"
       ).bind(uid, id).run();
-      return json({ bookmarked: method === "PUT" });
+      return json({ bookmarked: request.method === "PUT" });
     }
     await env.DB.batch([
       env.DB.prepare(
-        method === "PUT"
+        request.method === "PUT"
           ? "INSERT OR IGNORE INTO note_likes (note_id, user_id) VALUES (?, ?)"
           : "DELETE FROM note_likes WHERE note_id = ? AND user_id = ?"
       ).bind(id, uid),
       env.DB.prepare("UPDATE notes SET like_count = (SELECT COUNT(*) FROM note_likes WHERE note_id = ?1) WHERE id = ?1").bind(id),
     ]);
     const after = await env.DB.prepare("SELECT like_count FROM notes WHERE id = ?").bind(id).first<{ like_count: number }>();
-    return json({ liked: method === "PUT", likeCount: after?.like_count ?? 0 });
+    return json({ liked: request.method === "PUT", likeCount: after?.like_count ?? 0 });
   }
 
-  if (sub === "report" && method === "POST") {
+  if (sub === "report" && request.method === "POST") {
     const uid = await requireUser(ctx, "note_report");
     if (uid instanceof Response) return uid;
     const input = await readJsonBody(ctx);
@@ -714,33 +738,37 @@ async function handleWriter(ctx: RouteContext, publicId: string, follow: boolean
   return null;
 }
 
-async function handleDrafts(ctx: RouteContext): Promise<Response | null> {
-  const { request, env, path, json, error } = ctx;
-  const method = request.method;
-  if (path === "/me/note-drafts" && method === "GET") {
-    const user = await getAuthUser(request, env);
-    if (!user) return error("Unauthorized", 401);
-    const { results } = await env.DB.prepare(
-      `SELECT id, note_id, kind, title, substr(body_md, 1, 200) AS head, show_id, show_ids, updated_at
-         FROM note_drafts WHERE author_id = ? ORDER BY updated_at DESC LIMIT ?`
-    ).bind(user.uid, MAX_DRAFTS).all<{
-      id: string; note_id: string | null; kind: string; title: string; head: string; show_id: string | null; show_ids: string | null; updated_at: string;
-    }>();
-    return json(
-      {
-        drafts: (results ?? []).map((r) => ({
-          id: r.id, noteId: r.note_id, kind: r.kind, title: r.title, head: r.head, showId: r.show_id,
-          showIds: readShowIds(r.show_ids, r.show_id), updatedAt: r.updated_at,
-        })),
-      },
-      200,
-      PRIVATE
-    );
-  }
-  const m = path.match(/^\/me\/note-drafts(?:\/([a-z0-9]{1,20}))?$/);
-  if (!m) return null;
-  const id = m[1];
-  if (id && method === "GET") {
+export const noteDraftsRoutes: readonly Route[] = [
+  { method: "GET", path: "/me/note-drafts", handler: guarded(authUser)(getMyNoteDrafts) },
+  { method: "ALL", path: "/me/note-drafts", handler: (ctx, p) => noteDraft(ctx, p) },
+  { method: "ALL", path: "/me/note-drafts/:id{[a-z0-9]{1,20}}", handler: (ctx, p) => noteDraft(ctx, p) },
+];
+
+async function getMyNoteDrafts(ctx: RouteContext, { user }: { user: AuthUser }): Promise<Response | null> {
+  const { env, json } = ctx;
+  const { results } = await env.DB.prepare(
+    `SELECT id, note_id, kind, title, substr(body_md, 1, 200) AS head, show_id, show_ids, updated_at
+       FROM note_drafts WHERE author_id = ? ORDER BY updated_at DESC LIMIT ?`
+  ).bind(user.uid, MAX_DRAFTS).all<{
+    id: string; note_id: string | null; kind: string; title: string; head: string; show_id: string | null; show_ids: string | null; updated_at: string;
+  }>();
+  return json(
+    {
+      drafts: (results ?? []).map((r) => ({
+        id: r.id, noteId: r.note_id, kind: r.kind, title: r.title, head: r.head, showId: r.show_id,
+        showIds: readShowIds(r.show_ids, r.show_id), updatedAt: r.updated_at,
+      })),
+    },
+    200,
+    PRIVATE
+  );
+}
+
+// 下書きを 1 つ (id なしの POST は新規)。method ごとの分岐は中で見る。
+async function noteDraft(ctx: RouteContext, p: RawParams): Promise<Response | null> {
+  const { request, env, json, error } = ctx;
+  const id = p.id;
+  if (id && request.method === "GET") {
     const user = await getAuthUser(request, env);
     if (!user) return error("Unauthorized", 401);
     const d = await env.DB.prepare(
@@ -756,13 +784,13 @@ async function handleDrafts(ctx: RouteContext): Promise<Response | null> {
       PRIVATE
     );
   }
-  if (id && method === "DELETE") {
+  if (id && request.method === "DELETE") {
     const user = await getAuthUser(request, env);
     if (!user) return error("Unauthorized", 401);
     await env.DB.prepare("DELETE FROM note_drafts WHERE id = ? AND author_id = ?").bind(id, user.uid).run();
     return json({ deleted: true });
   }
-  if ((!id && method === "POST") || (id && method === "PUT")) {
+  if ((!id && request.method === "POST") || (id && request.method === "PUT")) {
     const uid = await requireUser(ctx, "note_draft");
     if (uid instanceof Response) return uid;
     const input = await readJsonBody(ctx);

@@ -110,6 +110,13 @@
       "current": false,
       "themeKey": null,
       "count": null
+    },
+    {
+      "label": "みんなのお題",
+      "path": "/polls/",
+      "current": false,
+      "themeKey": null,
+      "count": null
     }
   ],
   "utilityNav": [

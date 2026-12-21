@@ -1479,6 +1479,7 @@ mod tests {
             costume_wears: vec![],
             ticket_sales,
             show_archives: vec![],
+            song_streams: Vec::new(),
             idol_facets: vec![],
             idol_hairstyles: vec![],
             song_artists: vec![],

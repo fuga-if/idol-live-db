@@ -7,10 +7,12 @@
 // 数の規則 (何秒で 1 回か・送る間隔・順位の出し方) は imas-core の play_counts.rs /
 // community_ranking.rs が正。ここは足すのと、素の数を返すだけ。
 
-import { checkRateLimit, commitIpRateLimit } from "../rate_limit";
+import { checkRateLimit, commitIpRateLimit, type IpRateCheck } from "../rate_limit";
 import { validateOpaqueKey } from "../validation";
+import { guarded, type RawParams, type Route } from "../routing";
 import type { RouteContext } from "./context";
-import { readJsonBody, requireDeviceWrite } from "./guards";
+import { deviceWrite } from "./steps";
+import { readJsonBody } from "./guards";
 
 /** 再生回数を数え始めた日 (画面の「○月○日から集計」)。 */
 export const PLAYS_SINCE = "2026-10-20";
@@ -92,96 +94,93 @@ export async function fetchSongCounts(
   };
 }
 
-export async function handlePlays(ctx: RouteContext): Promise<Response | null> {
-  const { request, env, path, json, error } = ctx;
+export const playsRoutes: readonly Route[] = [
+  { method: "POST", path: "/plays/batch", handler: guarded(deviceWrite)(postPlaysBatch) },
+  { method: "GET", path: "/community/song-stats", handler: (ctx, p) => getSongStats(ctx, p) },
+];
 
-  if (path === "/plays/batch" && request.method === "POST") {
-    const guard = await requireDeviceWrite(ctx);
-    if (guard instanceof Response) return guard;
-    const { deviceId, ipQuota } = guard;
+async function postPlaysBatch(ctx: RouteContext, { deviceId, ipQuota }: { deviceId: string; ipQuota: IpRateCheck }): Promise<Response | null> {
+  const { env, json, error } = ctx;
+  const body = await readJsonBody(ctx);
+  if (body instanceof Response) return body;
+  const { plays } = body;
+  if (!Array.isArray(plays) || plays.length === 0) return error("plays must be a non-empty array");
+  if (plays.length > MAX_BATCH_SONGS) return error(`plays must be ${MAX_BATCH_SONGS} items or less`);
 
-    const body = await readJsonBody(ctx);
-    if (body instanceof Response) return body;
-    const { plays } = body;
-    if (!Array.isArray(plays) || plays.length === 0) return error("plays must be a non-empty array");
-    if (plays.length > MAX_BATCH_SONGS) return error(`plays must be ${MAX_BATCH_SONGS} items or less`);
-
-    const merged = new Map<string, { preview: number; full: number }>();
-    for (const item of plays) {
-      const entry = (typeof item === "object" && item !== null ? item : {}) as Record<string, unknown>;
-      const invalid = validateOpaqueKey(entry.song_id, "song_id");
-      if (invalid !== null || typeof entry.song_id !== "string") return error(invalid ?? "song_id is required");
-      const preview = entry.preview ?? 0;
-      const full = entry.full ?? 0;
-      if (!isCount(preview) || !isCount(full)) return error("preview and full must be non-negative integers");
-      const prev = merged.get(entry.song_id) ?? { preview: 0, full: 0 };
-      merged.set(entry.song_id, { preview: prev.preview + preview, full: prev.full + full });
-    }
-
-    // 端末ごとの 1 日の送信回数 (端末は 1 時間に 1 回しか送らないので、普通は当たらない)。
-    const rl = await checkRateLimit(env.DB, `device:${deviceId}`, "play_batch");
-    if (!rl.allowed) return ctx.rateLimitResponse(rl.used, rl.limit, rl.reset_at);
-
-    const week = jstWeekOf(Date.now());
-    const prevWeek = weekBefore(week);
-    const stmts = [...merged]
-      .filter(([, c]) => c.preview > 0 || c.full > 0)
-      .map(([songId, c]) => env.DB.prepare(UPSERT_PLAYS_SQL).bind(songId, c.preview, c.full, week, prevWeek));
-    if (stmts.length > 0) await env.DB.batch(stmts);
-
-    await commitIpRateLimit(env.DB, ipQuota);
-    return json({ accepted: stmts.length });
+  const merged = new Map<string, { preview: number; full: number }>();
+  for (const item of plays) {
+    const entry = (typeof item === "object" && item !== null ? item : {}) as Record<string, unknown>;
+    const invalid = validateOpaqueKey(entry.song_id, "song_id");
+    if (invalid !== null || typeof entry.song_id !== "string") return error(invalid ?? "song_id is required");
+    const preview = entry.preview ?? 0;
+    const full = entry.full ?? 0;
+    if (!isCount(preview) || !isCount(full)) return error("preview and full must be non-negative integers");
+    const prev = merged.get(entry.song_id) ?? { preview: 0, full: 0 };
+    merged.set(entry.song_id, { preview: prev.preview + preview, full: prev.full + full });
   }
 
-  if (path === "/community/song-stats" && request.method === "GET") {
-    const [plays, favorites] = await Promise.all([
-      env.DB.prepare(
-        `SELECT song_id, preview_count, full_count, week, week_preview, week_full,
-                prev_week_preview, prev_week_full FROM song_play_counts`
-      ).all<{
-        song_id: string;
-        preview_count: number;
-        full_count: number;
-        week: string;
-        week_preview: number;
-        week_full: number;
-        prev_week_preview: number;
-        prev_week_full: number;
-      }>(),
-      env.DB.prepare("SELECT song_id, count FROM song_favorites WHERE count > 0").all<{
-        song_id: string;
-        count: number;
-      }>(),
-    ]);
-    const songs = new Map<string, Record<string, number | string>>();
-    for (const p of plays.results) {
-      songs.set(p.song_id, {
-        song_id: p.song_id,
-        favorites: 0,
-        preview: p.preview_count,
-        full: p.full_count,
-        week: p.week,
-        week_preview: p.week_preview,
-        week_full: p.week_full,
-        prev_week_preview: p.prev_week_preview,
-        prev_week_full: p.prev_week_full,
-      });
-    }
-    for (const f of favorites.results) {
-      const s = songs.get(f.song_id);
-      if (s) s.favorites = f.count;
-      else songs.set(f.song_id, { song_id: f.song_id, favorites: f.count, preview: 0, full: 0 });
-    }
-    return json(
-      {
-        generated_at: Math.floor(Date.now() / 1000),
-        plays_since: PLAYS_SINCE,
-        songs: [...songs.values()],
-      },
-      200,
-      SONG_STATS_CACHE_HEADERS
-    );
-  }
+  // 端末ごとの 1 日の送信回数 (端末は 1 時間に 1 回しか送らないので、普通は当たらない)。
+  const rl = await checkRateLimit(env.DB, `device:${deviceId}`, "play_batch");
+  if (!rl.allowed) return ctx.rateLimitResponse(rl.used, rl.limit, rl.reset_at);
 
-  return null;
+  const week = jstWeekOf(Date.now());
+  const prevWeek = weekBefore(week);
+  const stmts = [...merged]
+    .filter(([, c]) => c.preview > 0 || c.full > 0)
+    .map(([songId, c]) => env.DB.prepare(UPSERT_PLAYS_SQL).bind(songId, c.preview, c.full, week, prevWeek));
+  if (stmts.length > 0) await env.DB.batch(stmts);
+
+  await commitIpRateLimit(env.DB, ipQuota);
+  return json({ accepted: stmts.length });
+}
+
+async function getSongStats(ctx: RouteContext, p: RawParams): Promise<Response | null> {
+  const { env, json } = ctx;
+  const [plays, favorites] = await Promise.all([
+    env.DB.prepare(
+      `SELECT song_id, preview_count, full_count, week, week_preview, week_full,
+              prev_week_preview, prev_week_full FROM song_play_counts`
+    ).all<{
+      song_id: string;
+      preview_count: number;
+      full_count: number;
+      week: string;
+      week_preview: number;
+      week_full: number;
+      prev_week_preview: number;
+      prev_week_full: number;
+    }>(),
+    env.DB.prepare("SELECT song_id, count FROM song_favorites WHERE count > 0").all<{
+      song_id: string;
+      count: number;
+    }>(),
+  ]);
+  const songs = new Map<string, Record<string, number | string>>();
+  for (const p of plays.results) {
+    songs.set(p.song_id, {
+      song_id: p.song_id,
+      favorites: 0,
+      preview: p.preview_count,
+      full: p.full_count,
+      week: p.week,
+      week_preview: p.week_preview,
+      week_full: p.week_full,
+      prev_week_preview: p.prev_week_preview,
+      prev_week_full: p.prev_week_full,
+    });
+  }
+  for (const f of favorites.results) {
+    const s = songs.get(f.song_id);
+    if (s) s.favorites = f.count;
+    else songs.set(f.song_id, { song_id: f.song_id, favorites: f.count, preview: 0, full: 0 });
+  }
+  return json(
+    {
+      generated_at: Math.floor(Date.now() / 1000),
+      plays_since: PLAYS_SINCE,
+      songs: [...songs.values()],
+    },
+    200,
+    SONG_STATS_CACHE_HEADERS
+  );
 }

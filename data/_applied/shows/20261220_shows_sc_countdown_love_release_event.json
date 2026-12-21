@@ -1,0 +1,8 @@
+{
+ "title": "Song for Prism カウントダウンラブ / KAWAII♡めたもる交響曲 発売記念イベント (2026-06-21) の 2 公演",
+ "source": "https://shinycolors.lantis.jp/event/251229_1/",
+ "shows": [
+  {"id": "sh_f937ef42-f307-47f0-927d-8626e4d0f5fb_1", "event_id": "ev_f937ef42-f307-47f0-927d-8626e4d0f5fb", "name": "第一回", "date": "2026-06-21", "venue": "都内某所 ※当選者のみ告知", "venue_id": "venue_都内某所", "start_time": "16:00", "sort_order": 0, "performer_type": "cast", "note": "公式「【第一回】15:15/16:00」"},
+  {"id": "sh_f937ef42-f307-47f0-927d-8626e4d0f5fb_2", "event_id": "ev_f937ef42-f307-47f0-927d-8626e4d0f5fb", "name": "第二回", "date": "2026-06-21", "venue": "都内某所 ※当選者のみ告知", "venue_id": "venue_都内某所", "start_time": "18:30", "sort_order": 1, "performer_type": "cast", "note": "公式「【第二回】17:45/18:30」"}
+ ]
+}

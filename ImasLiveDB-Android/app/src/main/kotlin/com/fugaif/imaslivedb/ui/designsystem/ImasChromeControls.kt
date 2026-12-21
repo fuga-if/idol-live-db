@@ -48,6 +48,7 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
@@ -129,7 +130,8 @@ private fun ChromeField(
     imeAction: ImeAction,
     onSubmit: () -> Unit,
     modifier: Modifier = Modifier,
-    leading: (@Composable () -> Unit)? = null
+    leading: (@Composable () -> Unit)? = null,
+    visualTransformation: VisualTransformation = VisualTransformation.None
 ) {
     var field by remember { mutableStateOf(TextFieldValue(text, TextRange(text.length))) }
     if (field.text != text) field = TextFieldValue(text, TextRange(text.length))
@@ -159,6 +161,7 @@ private fun ChromeField(
             // 確定したらキーボードを閉じる (検索キーを押しても閉じないと、一覧が隠れたままになる)。
             keyboardActions = KeyboardActions(onAny = { onSubmit(); keyboard?.hide() }),
             cursorBrush = SolidColor(ink),
+            visualTransformation = visualTransformation,
             decorationBox = { inner ->
                 Box(contentAlignment = Alignment.CenterStart) {
                     if (text.isEmpty()) Text(prompt, style = style, color = DS.ink3, maxLines = 1)
@@ -230,7 +233,12 @@ fun ImasSearchField(
     onTextChange: (String) -> Unit,
     modifier: Modifier = Modifier,
     onSubmit: () -> Unit = {},
-    leading: (@Composable () -> Unit)? = null
+    leading: (@Composable () -> Unit)? = null,
+    /**
+     * 欄の中の文字に色を敷く (楽曲の検索で拾った語など)。変換中の文字 (IME の下線) は
+     * BasicTextField が上から重ねるので、ここで敷いても入力は壊れない。
+     */
+    visualTransformation: VisualTransformation = VisualTransformation.None
 ) {
     val density = LocalDensity.current
     // iOS `.dynamicTypeSize(...accessibility1)` 相当。
@@ -243,6 +251,7 @@ fun ImasSearchField(
             imeAction = ImeAction.Search,
             onSubmit = onSubmit,
             leading = leading,
+            visualTransformation = visualTransformation,
             modifier = modifier
                 .fillMaxWidth()
                 .heightIn(min = SearchFieldHeight)

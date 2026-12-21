@@ -108,6 +108,9 @@ pub fn expected_tables() -> Vec<TableSpec> {
              "チケット受付 (抽選 / 先着 / リセール / 当日券)。1 イベントに複数あり得る。\
               show_ids が空なら全公演対象。段階 (受付前/中・結果待ち・終了) の判定と\
               並び・注目受付の選び方は domain/ticket_sales.rs"),
+        spec("song_streams", Master, &["song_id", "service", "available", "checked_at"],
+             "曲がサブスク・ストアで聴ける (買える) か。1 曲 1 サービス 1 行、行が無いのは未確認。\
+              itunes は「買える」でサブスクには数えない。判定は domain/song_streams.rs"),
         spec("idol_facets", Master, &["id", "idol_id", "facet", "value"],
              "アイドルの項目 (性格・好み・経歴…) の値。1 値 1 行。CloudKit の IdolFacet。\
               定義は domain/idol_facets.rs、画面の射影は domain/idol_profile_extras.rs"),

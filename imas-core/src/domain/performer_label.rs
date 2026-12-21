@@ -184,6 +184,9 @@ pub struct SetlistNaming {
     /// そのユニット名 (`crate::domain::unit_queries::exact_matching_unit_names`)。
     /// **これは推論**で、曲が名義を持っていれば出番はない。
     pub lineup_unit_names: Vec<String>,
+    /// 曲の名義ユニットのメンバーだけで歌った行か (欠けた人がいてもユニット歌唱。
+    /// `crate::domain::unit_queries::song_unit_sung_by_members`)。真なら曲の名義をユニットとして出す。
+    pub sung_by_song_unit: bool,
     /// この曲に原唱者 (`song_artists.role='original'`) が記録されているか。
     /// 推論を止める根拠に使う (下の関数 docs 参照)。
     pub has_original_artists: bool,
@@ -270,7 +273,12 @@ pub fn setlist_performer_label(naming: &SetlistNaming) -> Option<SetlistLabel> {
         return Some(credited(name, SetlistLabelSource::ItemUnitName));
     }
     if let Some(name) = non_empty(&naming.song_unit_name) {
-        return Some(credited(name, SetlistLabelSource::SongUnitName));
+        let mut label = credited(name, SetlistLabelSource::SongUnitName);
+        // メンバーが欠けていても、名義ユニットのメンバーだけで歌えばユニット歌唱 (チップにする)。
+        if naming.sung_by_song_unit && label.unit_names.is_empty() {
+            label.unit_names = vec![name.to_string()];
+        }
+        return Some(label);
     }
     if let Some(label) = non_empty(&naming.singer_label) {
         // 個人名の併記はユニット名ではないのでチップにしない。
@@ -314,6 +322,23 @@ mod setlist_tests {
             performer_names: vec!["エミリースチュアート".into(), "徳川まつり".into()],
             ..Default::default()
         }
+    }
+
+    /// 名義ユニットのメンバーだけで歌った行は、欠けた人がいてもユニット (チップ) で出す。
+    #[test]
+    fn 名義ユニットのメンバーだけならチップにする() {
+        let n = SetlistNaming {
+            song_unit_name: Some("I'm a Cutie Finder".into()),
+            sung_by_song_unit: true,
+            has_original_artists: true,
+            ..naming()
+        };
+        let label = setlist_performer_label(&n).unwrap();
+        assert_eq!(label.text, "I'm a Cutie Finder");
+        assert_eq!(label.unit_names, ["I'm a Cutie Finder"]);
+        // ユニット外の人が混ざる行 (sung_by_song_unit が偽) は今までどおりチップにしない。
+        let mixed = SetlistNaming { sung_by_song_unit: false, ..n };
+        assert!(setlist_performer_label(&mixed).unwrap().unit_names.is_empty());
     }
 
     fn label(n: &SetlistNaming) -> Option<String> {

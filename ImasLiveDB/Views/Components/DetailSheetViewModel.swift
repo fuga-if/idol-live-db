@@ -19,6 +19,8 @@ final class DetailSheetViewModel {
     private(set) var history: [PerformanceHistoryRow] = []
     /// 日付の行 (初出・CD 発売日・配信開始日)。読むまでは nil で、その間は初出 (release_date) だけ出す。
     private(set) var dateRows: [SongDateRow]?
+    /// 「サブスク」の行の下に並べるリンク (未解禁で買える曲の「iTunes Store で買う」)。出すかはコアが決める。
+    private(set) var streamLinks: [SongStreamLink] = []
     private(set) var originalArtists: [Idol] = []
     /// 原唱者がこの曲を歌うときの色 (idol id → `#RRGGBB`)。パート分けとペンライトの「アイドルの色」に使う。
     private(set) var singerColors: [String: String] = [:]
@@ -106,6 +108,7 @@ final class DetailSheetViewModel {
         do {
             let history = try await songReading.songPerformanceHistory(songId: song.id)
             let dateRows = try await songReading.songDateRows(songId: song.id)
+            let streamLinks = (try? await songReading.songStreamLinks(songId: song.id)) ?? []
             let originalArtists = try await songReading.songArtists(songId: song.id, role: "original")
             let singerColors = try await songReading.songSingerColors(songId: song.id)
             let performerArtists = try await songReading.songArtists(songId: song.id, role: "performer")
@@ -119,6 +122,7 @@ final class DetailSheetViewModel {
             let variantSongs = try await songReading.variantSongs(of: song)
             self.history = history
             self.dateRows = dateRows
+            self.streamLinks = streamLinks
             self.originalArtists = originalArtists
             self.singerColors = singerColors
             self.performerArtists = performerArtists
@@ -325,6 +329,13 @@ final class DetailSheetViewModel {
             } else {
                 rows.append(SongInfoRow(key: dateRow.label, kind: .plain(value: dateRow.display, mono: false)))
             }
+            // 「サブスク」の行のすぐ下に、未解禁で買える曲の購入の行 (iTunes Store で開く)。
+            if dateRow.kind == .streaming {
+                for link in streamLinks {
+                    guard let url = Self.storeURL(link) else { continue }
+                    rows.append(SongInfoRow(key: link.label, kind: .external(url: url)))
+                }
+            }
         }
         if let dur = durationValue(for: song) {
             rows.append(SongInfoRow(key: "再生時間", kind: .plain(value: dur, mono: true)))
@@ -341,6 +352,18 @@ final class DetailSheetViewModel {
         if let dateRows { return dateRows }
         guard let date = song.releaseDate, !date.isEmpty else { return [] }
         return [SongDateRow(kind: .firstAppearance, label: "初出", date: date, detail: nil, display: date)]
+    }
+
+    /// 購入の行の開き先。iTunes Store の曲は `itms://` で iTunes Store アプリを開く
+    /// (`https://music.apple.com/...` のままだと Apple Music アプリが開く)。
+    static func storeURL(_ link: SongStreamLink) -> URL? {
+        if link.service == "itunes", let comps = URLComponents(string: link.url) {
+            var c = comps
+            c.scheme = "itms"
+            c.host = "itunes.apple.com"
+            if let url = c.url { return url }
+        }
+        return URL(string: link.url)
     }
 
     /// クレジット文字列を区切り文字で複数名に分割する。
@@ -374,6 +397,8 @@ struct SongInfoRow: Identifiable {
         case credit(names: [String])
         /// ユニット: タップ時に unitId から Unit を非同期解決して遷移。
         case unit(value: String, unitId: String)
+        /// アプリの外 (iTunes Store など) へ開く行。`key` が行の文言。
+        case external(url: URL)
     }
 
     /// 行が持つ値だけを文字列で (遷移・等幅などの飾りを落とした生の表示値)。
@@ -385,6 +410,7 @@ struct SongInfoRow: Identifiable {
         case .navigate(let value, _): return value
         case .credit(let names): return names.joined(separator: "、")
         case .unit(let value, _): return value
+        case .external: return key
         }
     }
 }

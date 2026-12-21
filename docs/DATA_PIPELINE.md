@@ -41,6 +41,7 @@ uv run python tools/apply_data.py --check
 追加も修正も同じツールで扱う。`data/` 配下を読んで検証 → master.sqlite に反映 → CloudKit へ push する。
 
 - **新規追加**: `data/<種類>/*.json` (`songs` / `setlists` / `events` / `idols` / `units` / `creators` / `unit_versions` / `costumes` / `ticket_sales`) … INSERT
+- **サブスク・ストアの記録**: `data/song_streams/*.json` … 1 曲 1 サービスの行を INSERT OR REPLACE (主キー `(service, song_id)`)。作るのは `tools/fill_streamable.py` (iTunes lookup の `isStreamable`)。`apple_music_id` の無い曲には行を作らない (行が無い = 未確認)。判定は imas-core `domain/song_streams.rs`
 - **既存レコード修正**: `data/fixes/*.json` … UPDATE (`idols` / `songs` / `events` / `shows` / `units` / `brands` / `ticket_sales` など)
 - 形式は各 `data/<種類>/_template.json` / `data/fixes/_template.json` と [`data/README.md`](../data/README.md) 参照。全ファイルに `source` (出典 URL) 必須。
 

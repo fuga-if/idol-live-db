@@ -1,0 +1,21 @@
+{
+ "title": "THE IDOLM@STER SHINY COLORS 10-1th LIVE つまりは光、そして踊り場 の追加",
+ "author": "claude (daily-data-crawl 2026-12-21)",
+ "source": "https://idolmaster-official.jp/news/01_20611 (2027年4月17日(土) 17:00開場／18:00開演・18日(日) 16:00開場／17:00開演、東京体育館。特設 https://idolmaster-official.jp/live_event/shinycolors_9th/)",
+ "events": [
+  {
+   "id": "ev_the_idolm@ster_shiny_colors_10-1th_live",
+   "brand_id": "sc",
+   "name": "THE IDOLM@STER SHINY COLORS 10-1th LIVE つまりは光、そして踊り場",
+   "event_type": "live",
+   "kind": "live",
+   "is_streaming": 0,
+   "is_solo": 1,
+   "ticket_url": "https://idolmaster-official.jp/live_event/shinycolors_9th/",
+   "shows": [
+    {"id": "sh_the_idolm@ster_shiny_colors_10-1th_live_1", "name": "DAY1", "date": "2027-04-17", "venue": "東京体育館", "venue_city": "東京", "venue_id": "venue_東京体育館", "start_time": "18:00", "sort_order": 1, "performer_type": "cast"},
+    {"id": "sh_the_idolm@ster_shiny_colors_10-1th_live_2", "name": "DAY2", "date": "2027-04-18", "venue": "東京体育館", "venue_city": "東京", "venue_id": "venue_東京体育館", "start_time": "17:00", "sort_order": 2, "performer_type": "cast"}
+   ]
+  }
+ ]
+}

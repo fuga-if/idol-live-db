@@ -36,7 +36,7 @@ use crate::domain::setlist_lineup::{row_lineup, RowLineup, SetlistLineupNote};
 use crate::domain::show_page::{song_recap, song_row_marks, SongRecapLine};
 use crate::domain::setlist_sections::row_sections;
 use crate::domain::snapshot::Snapshot;
-use crate::domain::unit_queries::exact_matching_unit_names;
+use crate::domain::unit_queries::{exact_matching_unit_names, song_unit_sung_by_members};
 use std::collections::{BTreeSet, HashSet};
 
 /// セトリ 1 行ぶんの添え物。行そのもの (`SetlistEntryRecord`) と同じ並びで返る。
@@ -56,6 +56,9 @@ pub struct SetlistRowMetaRecord {
     /// `初披露` / `4 回目`。
     pub ordinal_label: String,
     pub is_first_performance: bool,
+    /// リリイベでしか歌っていなかった曲を、リリイベ以外の公演で初めて歌った行
+    /// ([`crate::domain::performance_gap::PerformanceGap::is_first_outside_release_events`])。
+    pub is_first_outside_release_events: bool,
     /// その公演時点での前回の披露日 (`YYYY-MM-DD`)。初披露なら `None`。
     pub previous_date: Option<String>,
     /// `3 年 10 か月ぶり`。1 年に満たない間隔と初披露では `None`。
@@ -237,6 +240,7 @@ pub fn setlist_row_meta(
                 song_unit_name: song.unit_name.clone().filter(|_| sung),
                 singer_label: song.singer_label.clone().filter(|_| sung),
                 lineup_unit_names: exact_matching_unit_names(snap, &performer_indices, &active),
+                sung_by_song_unit: sung && song_unit_sung_by_members(snap, row.song, &performer_indices).is_some(),
                 has_original_artists: !original_ids.is_empty(),
                 is_full_cast: full_cast,
                 performer_names: performers
@@ -328,6 +332,7 @@ pub fn setlist_row_meta(
                 ordinal: gap.ordinal,
                 ordinal_label: gap.ordinal_label,
                 is_first_performance: gap.is_first,
+                is_first_outside_release_events: gap.is_first_outside_release_events,
                 previous_date: gap.previous_date,
                 since_label: gap.since_label,
                 note_groups,

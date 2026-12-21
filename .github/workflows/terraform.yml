@@ -1,0 +1,155 @@
+name: terraform
+
+# infra/ (Cloudflare・GitHub の IaC) の検査と適用 (issue #538)。
+#
+#   - PR: fmt・validate・tflint だけを行う。secret は一切使わない
+#     (fork からの PR でも安全に走る。backend にも繋がない)。
+#   - main への push: environment "terraform" で plan → apply を行う。
+#     environment は main だけに絞り、管理者の承認を挟む。
+#     plan と apply はそれぞれ承認が要る。plan の結果を見てから apply を承認する。
+#
+# ⚠️ plan のファイルは artifact に上げない。変数 (GitHub App の秘密鍵) の値が入っており、
+#    公開リポジトリでは artifact を誰でも取得できるため。apply のジョブで plan をやり直す。
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'infra/**'
+      - '.github/workflows/terraform.yml'
+  pull_request:
+    paths:
+      - 'infra/**'
+      - '.github/workflows/terraform.yml'
+  workflow_dispatch:
+
+# GITHUB_TOKEN は既定で読み取りのみ。GitHub の設定の変更は GitHub App のトークンで行う。
+permissions:
+  contents: read
+
+# state への書き込みを直列にする (use_lockfile のロックに加えて)。
+# 途中で止めると state が壊れうるので、実行中のものは取り消さない。
+concurrency:
+  group: terraform-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  TF_VERSION: "1.17.3"
+  TF_IN_AUTOMATION: "1"
+  TF_INPUT: "0"
+
+defaults:
+  run:
+    working-directory: infra
+
+jobs:
+  check:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+
+      - uses: terraform-linters/setup-tflint@6ffdbaa3be476b3431f7275c26966ef32ff60337 # v6.3.2
+        with:
+          tflint_version: v0.66.0
+
+      - name: fmt
+        run: terraform fmt -check -diff -recursive
+
+      - name: validate
+        run: |
+          terraform init -backend=false
+          terraform validate
+
+      - name: tflint
+        run: |
+          tflint --init
+          tflint
+
+  plan:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: terraform
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      TF_VAR_cloudflare_account_id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      TF_VAR_github_app_id: ${{ secrets.TF_GITHUB_APP_ID }}
+      TF_VAR_github_app_installation_id: ${{ secrets.TF_GITHUB_APP_INSTALLATION_ID }}
+      TF_VAR_github_app_pem: ${{ secrets.TF_GITHUB_APP_PEM }}
+      # state 用の R2 (S3 互換)
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_STATE_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_STATE_SECRET_ACCESS_KEY }}
+      R2_ENDPOINT: https://${{ secrets.CLOUDFLARE_ACCOUNT_ID }}.r2.cloudflarestorage.com
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+
+      - name: init
+        run: |
+          printf 'endpoints = {\n  s3 = "%s"\n}\n' "${R2_ENDPOINT}" > backend.hcl
+          terraform init -backend-config=backend.hcl
+
+      - name: plan
+        run: terraform plan -lock-timeout=5m
+
+  apply:
+    needs: plan
+    runs-on: ubuntu-latest
+    environment: terraform
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      TF_VAR_cloudflare_account_id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      TF_VAR_github_app_id: ${{ secrets.TF_GITHUB_APP_ID }}
+      TF_VAR_github_app_installation_id: ${{ secrets.TF_GITHUB_APP_INSTALLATION_ID }}
+      TF_VAR_github_app_pem: ${{ secrets.TF_GITHUB_APP_PEM }}
+      # state 用の R2 (S3 互換)
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_STATE_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_STATE_SECRET_ACCESS_KEY }}
+      R2_ENDPOINT: https://${{ secrets.CLOUDFLARE_ACCOUNT_ID }}.r2.cloudflarestorage.com
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+
+      - name: init
+        run: |
+          printf 'endpoints = {\n  s3 = "%s"\n}\n' "${R2_ENDPOINT}" > backend.hcl
+          terraform init -backend-config=backend.hcl
+
+      # R2 にはオブジェクトのバージョニングがないので、apply の前に今の state を別のキーに写す。
+      # 初回は state がまだないので、写せなくても続ける。
+      - name: snapshot state
+        env:
+          AWS_DEFAULT_REGION: auto
+          # aws cli の既定のチェックサムは R2 が受け付けないことがあるので、必要なときだけにする。
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+        run: |
+          key="snapshots/$(date -u +%Y%m%dT%H%M%SZ)-${GITHUB_SHA}.tfstate"
+          if aws s3 cp "s3://idol-live-db-tfstate/terraform.tfstate" "s3://idol-live-db-tfstate/${key}" --endpoint-url "${R2_ENDPOINT}"; then
+            echo "state を ${key} に保存した"
+          else
+            echo "::warning::state のスナップショットを取れなかった (初回なら state がまだない)"
+          fi
+
+      - name: apply
+        run: |
+          terraform plan -lock-timeout=5m -out=tfplan
+          terraform apply -lock-timeout=5m tfplan

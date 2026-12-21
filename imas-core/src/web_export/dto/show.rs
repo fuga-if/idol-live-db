@@ -141,6 +141,9 @@ web_dto! {
         pub costumes: Vec<SetlistCostume>,
         /// この披露がその曲の初披露 (この DB に載っている範囲で最古) なら「初披露」。
         pub first_performance_label: Option<String>,
+        /// 「初披露」の横に小さく添える言葉。リリイベでしか歌っていなかった曲を
+        /// リリイベ以外で初めて歌った行だけ `（リリイベ以外）` (そのとき `first_performance_label` も「初披露」)。
+        pub first_performance_note: Option<String>,
         /// 新しい演者で初めて歌った人ごとの札 (`希水しおで初披露`)。「初披露」の札の隣に並べる。
         /// 規則は `domain::performance_gap::new_performer_debuts` (アプリと同じ)。
         pub new_performer_debut_labels: Vec<String>,

@@ -1,0 +1,27 @@
+{
+ "title": "新曲 Ansokukaku45° (Fumage) の追加",
+ "author": "オーナー提供",
+ "source": "shiny, the first REFRAC7IONS \" Still blue \" DAY1 (2026-12-19) で初披露された Fumage の新曲。曲名はオーナー提供 (公式未確認。実況では「Fumage4曲目」、「45℃」→「ansokukaku45°」→「AnsokuKaku45°」→「Ansokukaku45°」と訂正)",
+ "songs": [
+  {
+   "id": "sc_45c",
+   "title": "Ansokukaku45°",
+   "title_kana": "あんそくかくよんじゅうごど",
+   "brand_id": "sc",
+   "song_type": "unit",
+   "release_date": "",
+   "unit_id": "unit_fumage",
+   "unit_name": "Fumage",
+   "composer": "",
+   "lyricist": "",
+   "arranger": "",
+   "apple_music_id": "",
+   "artwork_url": "",
+   "original_singers": [
+    "sc_浅倉透",
+    "sc_幽谷霧子"
+   ],
+   "note": "未配信の新曲 (2026-12-19 時点)。ライブで初披露。曲名・読みとも公式未確認 (読みは仮置き)。id は最初の仮名「45℃」のときに付けたまま"
+  }
+ ]
+}

@@ -5,6 +5,8 @@ struct EventListView: View {
     @Environment(AppDatabase.self) private var database
     @Environment(CloudKitSyncEngine.self) private var syncEngine
     @AppStorage("events_show_empty") private var showEmptyEvents = false
+    /// ライブ一覧をバナーのカードで並べる (マイページの表示の設定)。
+    @AppStorage("events_banner_cards") private var bannerCards = false
     /// 除外する kind の rawValue を CSV で保存。デフォルトは全種類表示 (空文字列)。
     @AppStorage("events_excluded_kinds") private var excludedKindsRaw: String = ""
     /// 参加状態フィルタ ("all" / "attended" / "not_attended")
@@ -23,7 +25,7 @@ struct EventListView: View {
     @State private var vm = EventListViewModel()
     @State private var selectedBrandIds: Set<String> = []
     @State private var showFilterSheet = false
-    @State private var searchText = ""
+    @State private var searchText = EventListView.initialSearchText()
     /// タブを跨いだ検索の引き継ぎ (「他のタブに N 件」の受け側)。
     @State private var crossTab = CrossTabSearch.shared
     /// 絞り込みに実際に使う検索語 (searchText を落ち着いてから反映する)。
@@ -117,6 +119,15 @@ struct EventListView: View {
         var name: [String: String] = [:]
     }
     @State private var brandLookup = BrandLookup()
+
+    /// 起動時に入れておく検索語 (撮影用。DEBUG の `INITIAL_EVENT_SEARCH`)。通常は空。
+    static func initialSearchText() -> String {
+        #if DEBUG
+        return ProcessInfo.processInfo.environment["INITIAL_EVENT_SEARCH"] ?? ""
+        #else
+        return ""
+        #endif
+    }
 
     private var brandColorMap: [String: String] { brandLookup.color }
     private var brandNameMap: [String: String] { brandLookup.name }
@@ -322,12 +333,24 @@ struct EventListView: View {
 
                         case .row(let ew):
                             NavigationLink(value: ew.event) {
-                                ImasEventRow(
-                                    event: ew.event,
-                                    date: ew.firstDate,
-                                    subtitle: ew.dateRange,
-                                    rainbow: !ew.event.jointBrandIdList.isEmpty
-                                )
+                                // 「ライブ一覧をバナーで並べる」が入っていて、バナーを取り込んであるライブだけ
+                                // カードにする。バナーの無いライブはいつもの半券の行のまま。
+                                if bannerCards, let banner = EventBannerService.shared.bannerURL(for: ew.event.id) {
+                                    ImasEventBannerCard(
+                                        event: ew.event,
+                                        banner: banner,
+                                        date: ew.firstDate,
+                                        subtitle: ew.dateRange,
+                                        rainbow: !ew.event.jointBrandIdList.isEmpty
+                                    )
+                                } else {
+                                    ImasEventRow(
+                                        event: ew.event,
+                                        date: ew.firstDate,
+                                        subtitle: ew.dateRange,
+                                        rainbow: !ew.event.jointBrandIdList.isEmpty
+                                    )
+                                }
                             }
                             .buttonStyle(.plain)
                             // イベントは公演 (show) を複数束ねることがあり、参加は show 単位でしか
@@ -399,6 +422,15 @@ struct EventListView: View {
             .navigationDestination(for: Event.self) { event in
                 EventDetailView(event: event)
             }
+            #if DEBUG
+            // 公演の画面を直接開く起動 (SHOW_PAGE_PREVIEW)。タブバーを残したまま、このタブに積む。
+            .navigationDestination(for: ShowPagePreviewHarness.Route.self) { route in
+                ShowPagePreviewHarness(target: route.target)
+            }
+            .task {
+                if let route = ShowPagePreviewHarness.takeLaunchRoute() { navPath.append(route) }
+            }
+            #endif
             .sheet(isPresented: $showFilterSheet) {
                 EventFilterSheet(
                     venue: $venueFilter,

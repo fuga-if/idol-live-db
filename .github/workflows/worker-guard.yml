@@ -58,7 +58,7 @@ jobs:
 
       # vitest (Workers ランタイム上)。型が通っても契約は壊れうる —
       # 特に GET /calls/dashboard は「応答にも発行 SQL にも歌詞の断片を出さない」ことを
-      # テストでしか担保できない (test/calls_dashboard.test.ts)。
+      # テストでしか担保できない (test/calls_dashboard.node.test.ts)。
       # coverage は vitest.config.mts で常時 on。レポートは coverage/ に出る。
       - name: Test
         run: npm test

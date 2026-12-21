@@ -46,6 +46,8 @@ import com.fugaif.imaslivedb.ui.components.EventAttendanceSwipeRow
 import com.fugaif.imaslivedb.ui.designsystem.ImasListSkeleton
 import com.fugaif.imaslivedb.ui.designsystem.ImasStubDate
 import com.fugaif.imaslivedb.ui.designsystem.ImasStubRow
+import com.fugaif.imaslivedb.ui.designsystem.ImasEventBannerCard
+import com.fugaif.imaslivedb.ui.theme.AppPreferences
 import com.fugaif.imaslivedb.ui.designsystem.ImasTabs
 import com.fugaif.imaslivedb.ui.components.NameFilterField
 import com.fugaif.imaslivedb.ui.designsystem.SkeletonThumb
@@ -88,6 +90,9 @@ fun EventListScreen(
 ) {
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsState()
+    // 取り込んだライブのバナー (「ライブ一覧をバナーで並べる」のときにカードで出す)。
+    val bannerStore = remember { AppModule.from(context).eventBannerStore }
+    val bannerState by bannerStore.state.collectAsState()
 
     var showVenuePicker by remember { mutableStateOf(false) }
     var showFilterSheet by remember { mutableStateOf(false) }
@@ -253,7 +258,23 @@ fun EventListScreen(
                                     // 一覧は常に正式名 (ImasEventRow の「ライブ名を省略表示」設定を
                                     // 通さない。長押しの「ライブ名をコピー」も前に無いので付けない)。
                                     val spoken = remember(ew.firstDate) { ew.firstDate?.let { spokenDate(it) } }
-                                    ImasStubRow(
+                                    // 「ライブ一覧をバナーで並べる」が入っていて、バナーを取り込んであるライブだけ
+                                    // カードにする。バナーの無いライブはいつもの半券の行のまま。
+                                    val banner = if (AppPreferences.eventBannerCards && ew.event.id in bannerState.entries) {
+                                        bannerStore.bannerFile(ew.event.id)
+                                    } else null
+                                    if (banner != null) {
+                                        ImasEventBannerCard(
+                                            title = ew.event.name,
+                                            banner = banner,
+                                            modifier = Modifier
+                                                .padding(horizontal = DS.Space.screen)
+                                                .imasRowPress(onClick = { onEventClick(ew.event.id) }),
+                                            meta = ew.dateRange ?: ew.firstDate,
+                                            brand = ew.event.brandId,
+                                            rainbow = ew.isJoint
+                                        )
+                                    } else ImasStubRow(
                                         date = ew.firstDate?.let { ImasStubDate(it) } ?: ImasStubDate.Unknown,
                                         title = ew.event.name,
                                         modifier = Modifier

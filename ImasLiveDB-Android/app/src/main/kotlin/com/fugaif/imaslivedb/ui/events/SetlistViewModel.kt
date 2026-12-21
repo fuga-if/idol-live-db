@@ -28,6 +28,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -35,6 +36,10 @@ import uniffi.imas_core.GlowstickCount
 import uniffi.imas_core.GlowstickShowSummary
 import uniffi.imas_core.PerformerNameMode
 import uniffi.imas_core.glowstickQuickKind
+import uniffi.imas_core.SeenKind
+import uniffi.imas_core.seenKind
+import uniffi.imas_core.seenRemoteAttendanceType
+import uniffi.imas_core.seenVenueAttendanceType
 import uniffi.imas_core.SetlistDisplayMode
 import uniffi.imas_core.SetlistDisplayModeOption
 import uniffi.imas_core.SetlistRowMetaRecord
@@ -53,6 +58,8 @@ data class SetlistUiState(
     val isCharacterLive: Boolean = false,
     val brandId: String? = null,
     val setlist: List<SetlistRow> = emptyList(),
+    /** 出演者が歌った行の id (音源再生の行は入らない。規則はコア)。 */
+    val sungItemIds: Set<String> = emptySet(),
     val performersByItemId: Map<String, List<PerformerRow>> = emptyMap(),
     /**
      * 歌唱者のアイドル実体 (id → Idol)。セトリの行がアイコンの束 (写真か判子) を出すための
@@ -105,30 +112,32 @@ data class SetlistUiState(
         }
 }
 
-/** 折ったサイリウムの本数 (iOS SetlistView の glowstick*)。 */
+/** 折ったサイリウムの本数 (参加レポのタブ)。 */
 data class GlowstickState(
-    /** 記録できる公演か (参加した、今日までの公演)。 */
+    /** 記録できる公演か (見た記録があり、始まった公演で、セトリがある)。 */
     val records: Boolean = false,
-    /** 数えている間か (行の末尾が「1 本足す」に替わる)。 */
-    val counting: Boolean = false,
     val byItemId: Map<String, List<GlowstickCount>> = emptyMap(),
     val summary: GlowstickShowSummary? = null
 )
 
-/** この公演に付けた自分のマーク (参加 / お気に入り / メモ / 座席)。 */
+/** この公演に付けた自分の記録 (見た記録・座席)。 */
 data class ShowMarks(
+    /** 参加マークの保存値そのまま。未参加は null、形態の無い旧データは空文字 (読み方はコアの `seenKind`)。 */
+    val attendanceText: String? = null,
     /** 付いている参加形態 (複数可。空 = 不参加)。 */
     val attendance: List<AttendanceType> = emptyList(),
-    val favoriteOn: Boolean = false,
-    /** 視聴済み (参加とは別の印で、回収に数えない)。 */
+    /** 視聴済み (参加とは別の印で、回収に数えない。見た記録としては「配信・LVで見た」に読む)。 */
     val watchedOn: Boolean = false,
-    val note: String? = null,
     val seat: String? = null
-)
+) {
+    /** 参加と視聴済みを 1 つに読んだ見た記録 (読み方はコア)。 */
+    val seen: SeenKind? get() = seenKind(attendanceText, watchedOn)
+}
 
 /**
- * 公演のセトリ画面。読み込み (セトリ・出演者・添え物・パンくず・会場マスタ・マーク・👍) と、
- * マーク・👍 の書き込みをここに集める。画面はこれを呼んで出すだけ。
+ * 公演の画面の、1 日ぶん (1 公演) の読み込みと書き込み。読み込み (セトリ・出演者・添え物・会場マスタ・
+ * 見た記録・👍・折ったサイリウム) と、見た記録・👍・本数の書き込みをここに集める。画面はこれを呼んで出すだけ。
+ * 日 (DAY1・DAY2) を行き来しても読み直さないよう、公演ごとに 1 つ持つ。
  *
  * 書き込み (マーク・👍) はアプリのスコープで行う。画面のスコープだと、押した直後に
  * 画面を離れると途中で止まることがある。
@@ -146,20 +155,20 @@ class SetlistViewModel(app: Application, private val showId: String) : AndroidVi
     private val _marks = MutableStateFlow(ShowMarks())
     val showMarks: StateFlow<ShowMarks> = _marks.asStateFlow()
 
-    /** 曲 ID → 👍 の集計と自分の 👍。 */
-    /** セトリ行ごとに折ったサイリウムの本数と、公演の頭の集計 (参加した公演だけ読む)。 */
+    /** セトリ行ごとに折ったサイリウムの本数と合計 (見た記録のある公演だけ読む)。 */
     private val _glowsticks = MutableStateFlow(GlowstickState())
     val glowsticks: StateFlow<GlowstickState> = _glowsticks.asStateFlow()
 
+    /** 曲 ID → 👍 の集計と自分の 👍。 */
     private val _likes = MutableStateFlow<Map<String, SetlistLikeService.LikeEntry>>(emptyMap())
     val likes: StateFlow<Map<String, SetlistLikeService.LikeEntry>> = _likes.asStateFlow()
 
     /**
      * 表示の詳しさ。公演をまたいで端末に残す。「1 枚のスクショに収めたい」人は
      * 次の公演でも同じ見方をするので、画面を離れるたびに戻ると毎回押し直しになる。
+     * 日ごとの ViewModel が同じ値を見るよう、持ち主は [SetlistViewPrefs] (アプリに 1 つ)。
      */
-    private val _displayMode = MutableStateFlow(SetlistViewPrefs.displayMode(app))
-    val displayMode: StateFlow<SetlistDisplayMode> = _displayMode.asStateFlow()
+    val displayMode: StateFlow<SetlistDisplayMode> = SetlistViewPrefs.displayMode(app)
 
     /** ログイン誘導を出しているか (編集・👍 の導線、または 👍 がサーバに断られたとき)。 */
     private val _loginPrompt = MutableStateFlow(false)
@@ -173,6 +182,12 @@ class SetlistViewModel(app: Application, private val showId: String) : AndroidVi
     /** 会場マスタは小さく公演で変わらないので、この画面で 1 回だけ読む。 */
     private var venues: VenueDirectory? = null
     private val rowMetaCache = RowMetaCache()
+
+    init {
+        // 履歴の札・回収の札・要約を出すかどうかはコアが表示の詳しさで決めるので、変わったら読み直す
+        // (ほかの日の画面で切り替えたときも)。
+        viewModelScope.launch { displayMode.drop(1).collect { reload() } }
+    }
 
     private data class LoadRequest(val nameMode: PerformerNameMode, val includeStreamInCollection: Boolean)
 
@@ -190,7 +205,7 @@ class SetlistViewModel(app: Application, private val showId: String) : AndroidVi
         lastRequest = request
         // 後から頼まれた読み込みが勝つ (先の読み込みが後から終わって古い値で上書きしない)。
         loadJob?.cancel()
-        loadJob = viewModelScope.launch { fetch(request, _displayMode.value) }
+        loadJob = viewModelScope.launch { fetch(request, displayMode.value) }
     }
 
     /** 最後と同じ設定で読み直す (参加の付け外し・セトリ編集の保存の後)。 */
@@ -198,11 +213,7 @@ class SetlistViewModel(app: Application, private val showId: String) : AndroidVi
         lastRequest?.let { load(it.nameMode, it.includeStreamInCollection) }
     }
 
-    fun setDisplayMode(option: SetlistDisplayModeOption) {
-        SetlistViewPrefs.setDisplayMode(getApplication(), option.raw)
-        _displayMode.value = option.mode
-        reload()
-    }
+    fun setDisplayMode(option: SetlistDisplayModeOption) = SetlistViewPrefs.setDisplayMode(getApplication(), option)
 
     private suspend fun fetch(request: LoadRequest, displayMode: SetlistDisplayMode) {
         val showInfo = events.fetchShowInfo(showId)
@@ -213,6 +224,7 @@ class SetlistViewModel(app: Application, private val showId: String) : AndroidVi
         // どちらの経路がいつ更新されるかがリポジトリの外に散り、片方だけ古い値を
         // 表示する事故に戻る。
         val setlist = events.fetchSetlist(showId)
+        val sungItemIds = events.fetchSungItemIds(showId)
         // 曲ごとのグループ化と並びは共有コア (showSetlistPerformers) が持つ。
         val performersByItemId = events.fetchPerformersByItem(showId)
         // 歌唱者のアイコン (写真か判子) に要る略称 (Idol.shortName)。判断はしない単なる hydration。
@@ -246,6 +258,7 @@ class SetlistViewModel(app: Application, private val showId: String) : AndroidVi
             isCharacterLive = showInfo?.isCharacterLive == true,
             brandId = brandId,
             setlist = setlist,
+            sungItemIds = sungItemIds,
             performersByItemId = performersByItemId,
             idolsById = idolsById,
             tickets = tickets,
@@ -258,15 +271,16 @@ class SetlistViewModel(app: Application, private val showId: String) : AndroidVi
         loadGlowsticks()
     }
 
-    /** 本数と公演の頭を読み直す。記録できるのは参加した、今日までの公演だけ (iOS `recordsGlowsticks`)。 */
+    /** 本数と合計を読み直す。記録できるのは、見た記録があり、始まった公演で、セトリがあるとき (iOS `recordsGlowsticks`)。 */
     private suspend fun loadGlowsticks() {
-        val show = _uiState.value.show
-        val records = show != null && show.date <= JstDay.today() && _marks.value.attendance.isNotEmpty()
+        val state = _uiState.value
+        val show = state.show
+        val records = show != null && show.date <= JstDay.today() && _marks.value.seen != null && state.setlist.isNotEmpty()
         if (!records) {
-            _glowsticks.update { GlowstickState(counting = it.counting) }
+            _glowsticks.value = GlowstickState()
             return
         }
-        val byItem = marks.glowstickCounts(_uiState.value.setlist.map { it.id })
+        val byItem = marks.glowstickCounts(state.setlist.map { it.id })
         val summary = try {
             module.statsRepository.fetchGlowstickShowSummary(showId, marks.glowstickMarks())
         } catch (e: CancellationException) {
@@ -275,14 +289,12 @@ class SetlistViewModel(app: Application, private val showId: String) : AndroidVi
             Log.e(TAG, "load_failed glowstick_summary", e)
             null
         }
-        _glowsticks.update { it.copy(records = true, byItemId = byItem, summary = summary) }
+        _glowsticks.value = GlowstickState(records = true, byItemId = byItem, summary = summary)
     }
 
-    fun setCountingGlowsticks(on: Boolean) = _glowsticks.update { it.copy(counting = on) }
-
-    /** 押して 1 本足す (色はコアの `glowstickQuickKind`)。 */
-    fun addQuickGlowstick(setlistItemId: String) = write {
-        localWrite("サイリウムの記録") { marks.addGlowstick(setlistItemId, glowstickQuickKind(), 1) } ?: return@write
+    /** 押して足す色 (コアの `glowstickQuickKind`) を [delta] 本だけ増減する。 */
+    fun addQuickGlowstick(setlistItemId: String, delta: Int = 1) = write {
+        localWrite("サイリウムの記録") { marks.addGlowstick(setlistItemId, glowstickQuickKind(), delta) } ?: return@write
         loadGlowsticks()
     }
 
@@ -297,54 +309,49 @@ class SetlistViewModel(app: Application, private val showId: String) : AndroidVi
 
     private suspend fun loadMarks() {
         _marks.value = ShowMarks(
+            attendanceText = marks.attendanceText(UserMark.SHOW, showId),
             attendance = marks.attendedTypes(UserMark.SHOW, showId),
-            favoriteOn = marks.isOn(UserMark.SHOW, showId, UserMark.FAVORITE),
             watchedOn = marks.isOn(UserMark.SHOW, showId, UserMark.WATCHED),
-            note = marks.note(UserMark.SHOW, showId),
             seat = marks.seat(UserMark.SHOW, showId)
         )
     }
 
-    fun toggleFavorite() = write {
-        val on = localWrite("お気に入りの切り替え") { marks.toggle(UserMark.SHOW, showId, UserMark.FAVORITE) }
-            ?: return@write
-        _marks.update { it.copy(favoriteOn = on) }
+    // 見た記録。保存の形は今の参加マークと視聴済みのまま (行を書き換える移行はしない)。
+    // 何を書くかはコア (`seenVenueAttendanceType` / `seenRemoteAttendanceType`)。iOS `ShowReportController` と対。
+
+    /** 「会場で見た」。座席は空でもよい。配信・LV の形態が付いていても残す (会場で見て配信も見た)。 */
+    fun recordVenue(seat: String, onSaved: () -> Unit = {}) = writeRecord("見た記録", onSaved) {
+        val venue = AttendanceType.from(seenVenueAttendanceType()) ?: AttendanceType.LIVE
+        marks.setAttendance(UserMark.SHOW, showId, venue, true)
+        marks.setSeat(UserMark.SHOW, showId, seat)
     }
 
-    fun toggleWatched() = write {
-        val on = localWrite("視聴の記録") { marks.toggle(UserMark.SHOW, showId, UserMark.WATCHED) }
-            ?: return@write
-        _marks.update { it.copy(watchedOn = on) }
+    /** 座席だけ直す。 */
+    fun saveSeat(seat: String, onSaved: () -> Unit = {}) = writeRecord("座席の記録", onSaved) {
+        marks.setSeat(UserMark.SHOW, showId, seat)
     }
 
-    /** 保存できたときだけ [onSaved] (編集を閉じる)。書けなかったら入力を捨てない。 */
-    fun setNote(text: String?, onSaved: () -> Unit) = write {
-        localWrite("メモの保存") { marks.setNote(UserMark.SHOW, showId, text) } ?: return@write
-        val saved = marks.note(UserMark.SHOW, showId)
-        _marks.update { it.copy(note = saved) }
-        withContext(Dispatchers.Main) { onSaved() }
+    /** 「配信・LVで見た」。書く形態はコアが決める。会場の記録から替えるときは現地を外す。 */
+    fun recordRemote(hasStreaming: Boolean?, hasLiveViewing: Boolean?) = writeRecord("見た記録") {
+        val remote = AttendanceType.from(seenRemoteAttendanceType(hasStreaming, hasLiveViewing)) ?: AttendanceType.STREAM
+        val venue = AttendanceType.from(seenVenueAttendanceType()) ?: AttendanceType.LIVE
+        val current = marks.attendedTypes(UserMark.SHOW, showId)
+        // すでに配信か LV が付いていれば足さない (どちらで見たかの記録を上書きしない)。
+        if (current.all { it == venue }) marks.setAttendance(UserMark.SHOW, showId, remote, true)
+        if (venue in current) marks.setAttendance(UserMark.SHOW, showId, venue, false)
     }
 
-    /** 保存できたときだけ [onSaved] (編集を閉じる)。書けなかったら入力を捨てない。 */
-    fun setSeat(text: String?, onSaved: () -> Unit) = write {
-        localWrite("座席の保存") { marks.setSeat(UserMark.SHOW, showId, text) } ?: return@write
-        val saved = marks.seat(UserMark.SHOW, showId)
-        _marks.update { it.copy(seat = saved) }
-        withContext(Dispatchers.Main) { onSaved() }
+    /** 見た記録を取り消す (参加の形態をすべて外し、視聴済みも外す)。座席と本数は残す。 */
+    fun clearRecord() = writeRecord("見た記録") {
+        marks.clearAttendance(UserMark.SHOW, showId)
+        if (marks.isOn(UserMark.SHOW, showId, UserMark.WATCHED)) marks.setOn(UserMark.SHOW, showId, UserMark.WATCHED, false)
     }
 
-    /** 参加を付け外しすると回収の札と要約が変わるので、行の添え物も読み直す。 */
-    fun setAttendance(type: AttendanceType, on: Boolean) = write {
-        localWrite("参加の記録") { marks.setAttendance(UserMark.SHOW, showId, type, on) } ?: return@write
+    /** 見た記録を変えると回収の札と要約・本数を残せるかが変わるので、書いたあとに読み直す。 */
+    private fun writeRecord(action: String, onSaved: () -> Unit = {}, block: suspend () -> Unit) = write {
+        localWrite(action) { block() } ?: return@write
         loadMarks()
-        // 読み直しは画面のスコープ (メインスレッド) で。画面を離れていれば読み直すものも無い。
-        viewModelScope.launch { reload() }
-    }
-
-    /** 参加を取り消す (形態をすべて外す)。 */
-    fun clearAttendance() = write {
-        localWrite("参加の記録") { marks.clearAttendance(UserMark.SHOW, showId) } ?: return@write
-        loadMarks()
+        withContext(Dispatchers.Main) { onSaved() }
         // 読み直しは画面のスコープ (メインスレッド) で。画面を離れていれば読み直すものも無い。
         viewModelScope.launch { reload() }
     }
@@ -408,23 +415,31 @@ class SetlistViewModel(app: Application, private val showId: String) : AndroidVi
  * その Bool から移行するが、**その判断はコア (setlistDisplayModeFromStored) が持つ**
  * — iOS と Android で別々に書くと片方だけ移行しそこねる。
  */
-private object SetlistViewPrefs {
+internal object SetlistViewPrefs {
     private const val PREFS_NAME = "setlist_view_prefs"
     private const val KEY_SIMPLE = "simple_mode"
     private const val KEY_MODE = "display_mode"
 
-    fun displayMode(context: Context): SetlistDisplayMode {
-        val prefs = context.applicationContext
-            .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        return setlistDisplayModeFromStored(
-            prefs.getString(KEY_MODE, null),
-            prefs.getBoolean(KEY_SIMPLE, false)
-        )
-    }
+    @Volatile
+    private var flow: MutableStateFlow<SetlistDisplayMode>? = null
 
-    fun setDisplayMode(context: Context, raw: String) {
+    private fun prefs(context: Context) =
         context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit().putString(KEY_MODE, raw).apply()
+
+    /** いまの表示の詳しさ (アプリに 1 つ。どの公演の画面も同じ値を見る)。 */
+    fun displayMode(context: Context): StateFlow<SetlistDisplayMode> = state(context)
+
+    private fun state(context: Context): MutableStateFlow<SetlistDisplayMode> =
+        flow ?: synchronized(this) {
+            flow ?: MutableStateFlow(
+                prefs(context).let { setlistDisplayModeFromStored(it.getString(KEY_MODE, null), it.getBoolean(KEY_SIMPLE, false)) }
+            ).also { flow = it }
+        }
+
+    /** 選ばれた保存値をそのまま書く (**序数で保存しない**。解釈はコア)。 */
+    fun setDisplayMode(context: Context, option: SetlistDisplayModeOption) {
+        prefs(context).edit().putString(KEY_MODE, option.raw).apply()
+        state(context).value = option.mode
     }
 }
 

@@ -217,6 +217,18 @@ pub fn covering_units(snap: &Snapshot, present: &HashSet<u32>, allowed: &HashSet
     chosen
 }
 
+/// ユニット名義の曲を、そのユニットのメンバーだけで歌った行か。欠けたメンバーがいてもユニット歌唱
+/// (例: 園田智代子の出ていない公演の I'm a Cutie Finder の曲)。歌唱者が 2 人以上で、全員が曲の
+/// 名義ユニット (`songs.unit_id`) のメンバーなら、そのユニットを返す。1 人で歌った行はソロとして扱う。
+pub fn song_unit_sung_by_members(snap: &Snapshot, song: u32, singers: &HashSet<u32>) -> Option<u32> {
+    if singers.len() < 2 {
+        return None;
+    }
+    let ui = *snap.songs[song as usize].unit_id.as_ref().and_then(|id| snap.unit_index_by_id.get(id))?;
+    let members: HashSet<u32> = snap.members_by_unit[ui as usize].iter().copied().collect();
+    singers.is_subset(&members).then_some(ui)
+}
+
 /// 歌唱者の顔ぶれが「曲を持つユニット」1〜3 個の和集合と**ちょうど一致**するときの、
 /// そのユニット (スナップショット添字・units の並び順)。一致しなければ空。
 ///

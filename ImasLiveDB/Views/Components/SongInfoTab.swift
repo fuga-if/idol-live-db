@@ -153,6 +153,11 @@ struct SongInfoTab: View {
                 ImasValueRow(key: row.key, value: value, isLink: true)
             }
             .buttonStyle(.imasRow)
+        case .external(let url):
+            Link(destination: url) {
+                ImasRow(title: row.key, trailing: .external, density: .compact)
+            }
+            .buttonStyle(.imasRow)
         }
     }
 

@@ -1,0 +1,18 @@
+{
+ "title": "シャニマス No 1 feel alone「24:00 Lazy Blue」の apple_music_id 補完",
+ "author": "claude (daily-data-crawl 2026-12-20)",
+ "_help": "fill_apple_music_ids が一致させた iTunes 6835878974（24:00 Lazy Blue / No 1 feel alone）。lookup では isStreamable=false・releaseDate 無し（配信前の可能性）",
+ "source": [
+  "https://itunes.apple.com/lookup?id=6835878974&country=jp"
+ ],
+ "fixes": [
+  {
+   "table": "songs",
+   "id": "sc_2400_lazy_blue",
+   "fields": {
+    "apple_music_id": "6835878974",
+    "apple_music_album_id": "6835878973"
+   }
+  }
+ ]
+}

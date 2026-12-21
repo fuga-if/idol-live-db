@@ -13,6 +13,7 @@ import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.filled.Badge
 import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.HowToVote
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SportsEsports
@@ -39,7 +40,7 @@ import com.fugaif.imaslivedb.ui.designsystem.ImasRowDivider
 import com.fugaif.imaslivedb.ui.theme.DS
 
 /** 横メニューから開く画面 (iOS `SideMenuDestination`)。 */
-enum class SideMenuDestination { ME, SETTINGS, OSHI, PRODUCER_CARD, HELP, POLLS, PLAY, RECORDS, RESEARCH }
+enum class SideMenuDestination { ME, SETTINGS, OSHI, PRODUCER_CARD, HELP, POLLS, NOTES, PLAY, RECORDS, RESEARCH }
 
 /** 横メニューの開閉と、開く行き先 (アプリのルートが見て出す)。iOS `SideMenuState`。 */
 object SideMenuController {
@@ -115,6 +116,7 @@ fun ColumnScope.SideMenuContent() {
         ImasRowDivider(inset = DS.Space.rowH)
         // お題は 1 行で一覧を直に開く。区分 (遊ぶ・記録・しらべる) は押すとその区分の一覧の画面 (タブとは別)。
         ImasNavRow(title = "お題", icon = Icons.Filled.HowToVote, showsChevron = false) { SideMenuController.go(SideMenuDestination.POLLS) }
+        ImasNavRow(title = "ブログ", icon = Icons.Filled.Edit, showsChevron = false) { SideMenuController.go(SideMenuDestination.NOTES) }
         ImasNavRow(title = "遊ぶ", icon = Icons.Filled.SportsEsports, showsChevron = false) { SideMenuController.go(SideMenuDestination.PLAY) }
         ImasNavRow(
             title = "記録", icon = Icons.Filled.BarChart, showsChevron = false,

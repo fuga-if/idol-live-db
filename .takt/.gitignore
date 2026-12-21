@@ -1,0 +1,15 @@
+# 既定ですべて無視し、共有する設定だけを追跡する (takt の deny-by-default テンプレートに準拠)
+*
+
+!.gitignore
+!config.yaml
+
+# workflow・facet・機械検査・検査スクリプトは共有する
+!workflows/
+!workflows/**
+!facets/
+!facets/**
+!checks/
+!checks/**
+!scripts/
+!scripts/**

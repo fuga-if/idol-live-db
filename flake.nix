@@ -29,6 +29,8 @@
           pkgs = import inputs.nixpkgs {
             inherit system;
             overlays = [ inputs.rust-overlay.overlays.default ];
+            # Terraform (infra/) は BSL ライセンスで nixpkgs では unfree 扱い。terraform だけを許可する。
+            config.allowUnfreePredicate = pkg: builtins.elem (inputs.nixpkgs.lib.getName pkg) [ "terraform" ];
           };
 
           # imas-core / imas-text-fold / web/wasm/* 用の Rust。CI (core-guard / android-guard /
@@ -116,7 +118,11 @@
             rustToolchain
           ] ++ (with pkgs; [
             cargo-ndk       # build.sh の Android ビルド
-            wasm-pack       # imas-data-api の `npm run wasm`
+            wasm-pack       # imas-data-api・web の `npm run wasm`
+            # wasm-pack が呼ぶ道具。無ければ wasm-pack が版の合うものをダウンロードするが、
+            # 手元で直接呼ぶとき (wasm-bindgen の生成物を確かめる・wasm-opt で縮める) のために入れておく。
+            wasm-bindgen-cli
+            binaryen        # wasm-opt
           ]);
 
           # Cross-platform Swift ツール (Linux / macOS 両方で使える)
@@ -141,9 +147,11 @@
             python3
             uv              # tools/ の Python 依存 (pyproject.toml / uv.lock) を管理。`uv run python ...` で実行
             sqlite
+            jdk21           # takt の /verify (quint verify・Alloy) 用。Android の Gradle daemon・CI (temurin 21) と揃える
             nixd
             typescript-language-server
             wrangler        # Cloudflare Workers / D1 (imas-live-api, imas-data-api, web)。プロジェクト内では npx wrangler で package.json の版を使う
+            terraform       # infra/ (Cloudflare・GitHub の IaC)
           ];
         in
         {
@@ -175,6 +183,7 @@
               echo "   Python   : $(python3 --version 2>/dev/null || echo 'N/A')"
               echo "   uv       : $(uv --version 2>/dev/null || echo 'N/A')"
               echo "   SQLite   : $(sqlite3 --version 2>/dev/null || echo 'N/A')"
+              echo "   Java     : $(java -version 2>&1 | head -1 || echo 'N/A')"
               echo "   Rust     : $(rustc --version 2>/dev/null || echo 'N/A')"
               echo "   Wrangler : $(wrangler --version 2>/dev/null | tail -1 || echo 'N/A')"
               echo "   Swift    : $(swift --version 2>/dev/null | head -1 || echo 'N/A')"

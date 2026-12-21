@@ -25,7 +25,8 @@ class RowMetaCacheTest {
 
     private fun meta(itemId: String, heading: String) = SetlistRowMetaRecord(
         itemId = itemId, performerLabel = null, unitNames = emptyList(), isFullCast = false,
-        ordinal = 1u, ordinalLabel = "", isFirstPerformance = false, previousDate = null,
+        ordinal = 1u, ordinalLabel = "", isFirstPerformance = false,
+        isFirstOutsideReleaseEvents = false, previousDate = null,
         sinceLabel = null, noteGroups = emptyList(), sectionHeading = heading, startsSection = true,
         lineup = null, performerNotes = emptyList(),
         absentOriginals = emptyList(), absentOriginalsHeading = "",

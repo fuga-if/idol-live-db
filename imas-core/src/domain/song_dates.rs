@@ -7,7 +7,9 @@
 //!   `release_date` だが、中身はほとんどの曲で初出になっている (2026-10 に Apple Music の
 //!   配信日と全曲を突き合わせて確かめた)。
 //! - **CD 発売日** (`songs.cd_release_date`): 最初に収録された CD の発売日。
-//! - **配信開始日** (`songs.streaming_date`): 配信が始まった日。
+//! - **配信開始日** (`songs.streaming_date`): 配信が始まった日。曲の詳細では「サブスク」の行に
+//!   出す。日付が無くても、サブスクの記録 (`song_streams`) で聴けるなら `配信中`、
+//!   確かめたサブスクのどれにも無ければ `未解禁` (判定は [`crate::domain::song_streams`])。
 //!
 //! 画面に出す初出は、`release_date` とライブでの初披露 (セトリから出す) のうち早いほう。
 //! ライブでの初披露は列に持たない — セトリを入れれば決まるので、二重に持つとずれる。
@@ -17,9 +19,11 @@
 
 use crate::domain::date_display;
 use crate::domain::snapshot::{Show, Snapshot};
+use crate::domain::song_streams::{self, SubscriptionStatus};
 
 pub const FIRST_APPEARANCE_LABEL: &str = "初出";
 pub const CD_RELEASE_DATE_LABEL: &str = "CD 発売日";
+/// 配信開始日の列の名前 (曲の編集画面・編集履歴の見出し。曲の詳細では「サブスク」の行になる)。
 pub const STREAMING_DATE_LABEL: &str = "配信開始日";
 
 /// 日付の行の種類。
@@ -30,6 +34,8 @@ pub enum SongDateKind {
     /// 初出がライブでの初披露だったとき。`detail` に公演名が入る。
     FirstPerformance,
     CdRelease,
+    /// 「サブスク」の行。`date` は配信開始日 (分からなければ空)、`display` は
+    /// `2023年3月31日(金)〜` / `配信中` / `未解禁`。
     Streaming,
 }
 
@@ -48,7 +54,7 @@ pub struct SongDateRow {
     pub display: String,
 }
 
-/// 曲の日付の行。並びは 初出 → CD 発売日 → 配信開始日。値の無い行は出さない。
+/// 曲の日付の行。並びは 初出 → CD 発売日 → サブスク。値の無い行は出さない。
 ///
 /// 初出は `release_date` とライブでの初披露のうち早いほう。同じ日なら `release_date` の側
 /// (放送やゲームで出た日に、そのままライブでも歌われた曲で「初出はライブ」と言わないため)。
@@ -75,10 +81,33 @@ pub fn song_date_rows(snap: &Snapshot, song_id: &str) -> Vec<SongDateRow> {
     if let Some(d) = non_empty(&song.cd_release_date) {
         rows.push(row(SongDateKind::CdRelease, CD_RELEASE_DATE_LABEL, d));
     }
-    if let Some(d) = non_empty(&song.streaming_date) {
-        rows.push(row(SongDateKind::Streaming, STREAMING_DATE_LABEL, d));
+    if let Some(r) = subscription_row(snap, si, non_empty(&song.streaming_date)) {
+        rows.push(r);
     }
     rows
+}
+
+/// 「サブスク」の行。配信開始日があれば日付 (`〜` を添える)、無ければサブスクの記録で
+/// `配信中` / `未解禁`。日付も記録も無い (未確認) なら出さない。
+///
+/// **確かめてサブスクに無い曲は、日付があっても `未解禁`。** 配信開始日にはダウンロード販売の
+/// 開始日が入っている曲がある (2026-12-20 の REFRAC7IONS の 7 曲など、記録上 57 曲)。日付を
+/// 出すと「その日からサブスクで聴ける」と読めてしまう。
+fn subscription_row(snap: &Snapshot, si: u32, streaming_date: Option<&str>) -> Option<SongDateRow> {
+    let (date, display) = match (streaming_date, song_streams::subscription_status_of(snap, si, None)) {
+        (Some(d), SubscriptionStatus::NotStreaming) => (d.to_string(), song_streams::NOT_STREAMING_LABEL.to_string()),
+        (Some(d), _) => (d.to_string(), format!("{}〜", date_display::ymd_ja(d))),
+        (None, SubscriptionStatus::Streaming) => (String::new(), song_streams::STREAMING_NOW_LABEL.to_string()),
+        (None, SubscriptionStatus::NotStreaming) => (String::new(), song_streams::NOT_STREAMING_LABEL.to_string()),
+        (None, SubscriptionStatus::Unknown) => return None,
+    };
+    Some(SongDateRow {
+        kind: SongDateKind::Streaming,
+        label: song_streams::SUBSCRIPTION_LABEL.to_string(),
+        date,
+        detail: None,
+        display,
+    })
 }
 
 /// この曲が最初に歌われた公演 (日付が同じなら公演の並び順で早いほう)。
@@ -166,6 +195,10 @@ mod tests {
     }
 
     fn snap(song: Song, shows: Vec<Show>) -> Snapshot {
+        snap_with(song, shows, Vec::new())
+    }
+
+    fn snap_with(song: Song, shows: Vec<Show>, streams: Vec<crate::domain::snapshot::SongStreamRow>) -> Snapshot {
         let setlist_items = (0..shows.len())
             .map(|i| SetlistItem {
                 id: format!("i{i}"),
@@ -212,6 +245,7 @@ mod tests {
             costume_wears: vec![],
             ticket_sales: vec![],
             show_archives: vec![],
+            song_streams: streams,
             idol_facets: vec![],
             idol_hairstyles: vec![],
             song_artists: vec![],
@@ -237,7 +271,7 @@ mod tests {
             vec![
                 ("初出", "2011-10-07", None),
                 ("CD 発売日", "2011-11-09", None),
-                ("配信開始日", "2011-11-09", None),
+                ("サブスク", "2011-11-09", None),
             ]
         );
         assert_eq!(song_date_rows(&s, "s")[0].kind, SongDateKind::FirstAppearance);
@@ -253,11 +287,11 @@ mod tests {
         let rows = song_date_rows(&s, "s");
         assert_eq!(
             summary(&rows),
-            vec![("初出", "2026-09-23", Some("初星学園 標 DAY1")), ("配信開始日", "2026-09-24", None)]
+            vec![("初出", "2026-09-23", Some("初星学園 標 DAY1")), ("サブスク", "2026-09-24", None)]
         );
         assert_eq!(rows[0].kind, SongDateKind::FirstPerformance);
         assert_eq!(rows[0].display, "2026年9月23日(水)（初星学園 標 DAY1）");
-        assert_eq!(rows[1].display, "2026年9月24日(木)");
+        assert_eq!(rows[1].display, "2026年9月24日(木)〜");
     }
 
     #[test]
@@ -298,5 +332,28 @@ mod tests {
         let s = snap(song(None, None, None), vec![]);
         assert!(song_date_rows(&s, "s").is_empty());
         assert!(song_date_rows(&s, "nope").is_empty());
+    }
+
+    /// 「サブスク」の行の 4 つの状態 (日付・配信中・未解禁・出さない)。
+    #[test]
+    fn subscription_row_has_four_states() {
+        use crate::domain::song_streams::tests::stream;
+        let display = |s: &Snapshot| {
+            song_date_rows(s, "s").into_iter().find(|r| r.kind == SongDateKind::Streaming).map(|r| (r.label, r.display))
+        };
+        // 解禁日がわかる曲 (Orange Sapphire)。記録より日付が優先。
+        let dated = snap_with(song(Some("2013-10-02"), None, Some("2023-03-31")), vec![], vec![stream(0, "apple_music", Some("1"), true)]);
+        assert_eq!(display(&dated), Some(("サブスク".into(), "2023年3月31日(金)〜".into())));
+        // 聴けるが日付が無い曲 (蒼い鳥)。
+        let on = snap_with(song(Some("2005-07-26"), None, None), vec![], vec![stream(0, "apple_music", Some("1"), true)]);
+        assert_eq!(display(&on), Some(("サブスク".into(), "配信中".into())));
+        // サブスクに無い曲 (URGENT!!!)。
+        let off = snap_with(song(Some("2006-08-13"), None, None), vec![], vec![stream(0, "apple_music", Some("1"), false)]);
+        assert_eq!(display(&off), Some(("サブスク".into(), "未解禁".into())));
+        // 日付があっても、確かめてサブスクに無ければ未解禁 (ダウンロード販売だけの曲)。
+        let dl_only = snap_with(song(Some("2026-10-24"), None, Some("2026-12-20")), vec![], vec![stream(0, "apple_music", Some("1"), false)]);
+        assert_eq!(display(&dl_only), Some(("サブスク".into(), "未解禁".into())));
+        // 記録も日付も無い曲は行を出さない。
+        assert_eq!(display(&snap(song(Some("2006-08-13"), None, None), vec![])), None);
     }
 }

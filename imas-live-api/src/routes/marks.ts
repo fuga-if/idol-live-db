@@ -12,8 +12,10 @@
 
 import { getAuthUser } from "../auth";
 import { checkRateLimit } from "../rate_limit";
+import type { Route } from "../routing";
 import type { RouteContext } from "./context";
 import { readJsonBody, requireActiveUser } from "./guards";
+import { queuePointsMany } from "../points";
 
 const PRIVATE = { "Cache-Control": "private, no-store" };
 /** 1 回に受け取る行の上限 (コアの MARK_SYNC_MAX_CHANGES と同じ)。 */
@@ -70,9 +72,13 @@ export async function accountKey(uid: string): Promise<string> {
   return [...new Uint8Array(d)].slice(0, 8).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-export async function handleMarks(ctx: RouteContext): Promise<Response | null> {
-  const { request, env, path, json, error } = ctx;
-  if (path !== "/me/marks/sync") return null;
+// POST 以外は 405 (このパスだけ、method 違いを 404 ではなく 405 で返してきた)。
+export const marksRoutes: readonly Route[] = [
+  { method: "ALL", path: "/me/marks/sync", handler: (ctx) => handleMarks(ctx) },
+];
+
+async function handleMarks(ctx: RouteContext): Promise<Response> {
+  const { request, env, json, error } = ctx;
   if (request.method !== "POST") return error("Method not allowed", 405);
 
   const user = await getAuthUser(request, env);
@@ -120,6 +126,13 @@ export async function handleMarks(ctx: RouteContext): Promise<Response | null> {
       )
     );
     const lost = changes.filter((_, i) => !(written[i]?.results?.length));
+    // 参加記録を新しく付けた公演にポイント (1 公演 1 回。points.ts の attended)。
+    await queuePointsMany(
+      ctx,
+      user.uid,
+      "attended",
+      changes.filter((m, i) => written[i]?.results?.length && m.entityType === "show" && m.kind === "attended" && m.boolValue).map((m) => m.entityId)
+    );
     if (lost.length) {
       const rows = await env.DB.batch<Row>(
         lost.map((m) =>

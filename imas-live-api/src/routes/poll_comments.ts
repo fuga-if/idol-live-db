@@ -26,9 +26,11 @@ import { sqliteTimestampToEpochSeconds } from "../time";
 import { checkIsAdmin, upsertUser } from "../users";
 import { parsePositiveInt } from "../validation";
 import { internalReads } from "./app_attest";
+import type { Route } from "../routing";
 import type { RouteContext } from "./context";
 import { decodePathParam, readJsonBody, requireActiveUser } from "./guards";
 import { ensurePublicId, newId } from "./notes";
+import { queuePoints } from "../points";
 
 export const MAX_COMMENT_CHARS = 140;
 export const MAX_COMMENT_LINES = 4;
@@ -161,21 +163,24 @@ export function cleanBody(raw: unknown): string | { code: string; message: strin
   return body;
 }
 
-export async function handlePollComments(ctx: RouteContext): Promise<Response | null> {
-  const { request, env, path, json, error } = ctx;
+type PollSub = "comments" | "comments/me" | "comments/top" | "comment";
+
+export const pollCommentsRoutes: readonly Route[] = [
+  { method: "PUT", path: "/admin/poll-comments/:id{[a-z0-9]{1,20}}", handler: (ctx, p) => moderate(ctx, p.id) },
+  { method: ["PUT", "DELETE"], path: "/poll-comments/:id{[a-z0-9]{1,20}}/like", handler: (ctx, p) => handleOne(ctx, p.id, "like") },
+  { method: "POST", path: "/poll-comments/:id{[a-z0-9]{1,20}}/report", handler: (ctx, p) => handleOne(ctx, p.id, "report") },
+  // method を見る前にお題の id を確かめる (壊れた符号化はどの method でも 400)。
+  { method: "ALL", path: "/polls/:pollId/comments", handler: (ctx, p) => pollComments(ctx, p.pollId, "comments") },
+  { method: "ALL", path: "/polls/:pollId/comments/me", handler: (ctx, p) => pollComments(ctx, p.pollId, "comments/me") },
+  { method: "ALL", path: "/polls/:pollId/comments/top", handler: (ctx, p) => pollComments(ctx, p.pollId, "comments/top") },
+  { method: "ALL", path: "/polls/:pollId/comment", handler: (ctx, p) => pollComments(ctx, p.pollId, "comment") },
+];
+
+async function pollComments(ctx: RouteContext, rawPollId: string, sub: PollSub): Promise<Response | null> {
+  const { request, env, json, error } = ctx;
   const method = request.method;
-
-  const admin = path.match(/^\/admin\/poll-comments\/([a-z0-9]{1,20})$/);
-  if (admin && method === "PUT") return moderate(ctx, admin[1]);
-
-  const one = path.match(/^\/poll-comments\/([a-z0-9]{1,20})\/(like|report)$/);
-  if (one) return handleOne(ctx, one[1], one[2] as "like" | "report");
-
-  const m = path.match(/^\/polls\/([^/]+)\/(comments|comments\/me|comments\/top|comment)$/);
-  if (!m) return null;
-  const pollId = decodePathParam(ctx, m[1], "poll_id");
+  const pollId = decodePathParam(ctx, rawPollId, "poll_id");
   if (pollId instanceof Response) return pollId;
-  const sub = m[2];
 
   // ---------------------------------------------------------------- 一覧
   if (sub === "comments" && method === "GET") {
@@ -358,6 +363,8 @@ export async function handlePollComments(ctx: RouteContext): Promise<Response | 
         `お題のコメント 確認待ち (注意語「${flagged}」): お題「${poll.title}」 comment=${id}\n> ${body.replace(/\n/g, "\n> ")}\n通す: PUT /admin/poll-comments/${id} {"status":"published"}`
       );
     }
+    // 確認待ち (注意語あり) の間はつけない。
+    if (status === "published") await queuePoints(ctx, uid, "comment", pollId);
     const row = await readComment(ctx, id);
     return json({ comment: row ? present(row, false) : null }, existing ? 200 : 201, PRIVATE);
   }

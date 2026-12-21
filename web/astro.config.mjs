@@ -108,6 +108,23 @@ function copyGeneratedAssets() {
           logger.info(`判子画像 ${e} ファイルを dist/emblems/units/ に配置しました`);
         }
 
+        // お題の候補ピッカーの索引 (docs/WEB-POLLS.md)。お題のページの島が、ピッカーを開いたときに読む。
+        // `/polls/*` は Worker が先に受けるので、`/poll-pick/` に置く。
+        const pick = path.join(root, "poll-pick");
+        if (fs.existsSync(pick)) {
+          const pdest = new URL("poll-pick/", dir);
+          fs.mkdirSync(pdest, { recursive: true });
+          let k = 0;
+          for (const name of fs.readdirSync(pick)) {
+            if (!name.endsWith(".json")) continue;
+            fs.copyFileSync(path.join(pick, name), new URL(name, pdest));
+            k += 1;
+          }
+          logger.info(`候補ピッカーの索引 ${k} ファイルを dist/poll-pick/ に配置しました`);
+        } else {
+          logger.warn(`${pick} がありません (お題のページでほかの候補を選べません)`);
+        }
+
         // 検索索引。
         const src = path.join(root, "search");
         if (!fs.existsSync(src)) {
@@ -187,11 +204,14 @@ export default defineConfig({
     copyGeneratedAssets(),
     writeHeaders(),
     sitemap({
+      // お題の一覧は Worker がその場で組む (Astro は焼かない) ので、ここで足す。
+      customPages: ["https://idollivedb.fugaapp.site/polls/"],
       filter: (page) =>
         !page.includes("/404") &&
         // ノートの枠 (web の Worker が中身を差し込む土台)。直接は開かない。
         !page.includes("/notes-shell/") &&
         !page.includes("/notes-write-shell/") &&
+        !page.includes("/polls-shell/") &&
         !routes().noindex.has(decodePath(new URL(page).pathname)),
       // `loc` を routes.json の綴りに揃える (Astro は `@` を生で出すため)。
       serialize: (item) => {

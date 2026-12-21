@@ -1,0 +1,15 @@
+name: project/schema-check
+executor:
+  type: command
+  command: ./.takt/scripts/schema-check.sh
+  cwd: .
+  timeout_ms: 300000
+applicability:
+  changed_files:
+    any:
+      - 'tools/cloudkit_schema.ckdb'
+defaults:
+  scope: task_diff
+  enforcement: required
+  max_attempts: 3
+  on_exhausted: abort

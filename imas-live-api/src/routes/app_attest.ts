@@ -14,17 +14,23 @@ import {
 } from "../appattest";
 import { base64ToBytes, bytesToBase64Url } from "../bytes";
 import { checkRateLimit } from "../rate_limit";
+import type { Route } from "../routing";
 import type { RouteContext } from "./context";
 import { isNonEmptyString } from "../validation";
 import { clientIp, readJsonBody } from "./guards";
 
-/** アプリ証明 (App Attest) の口。IP 単位の日次上限 (app_attest) を掛ける。 */
-const APP_ATTEST_PATHS = new Set(["/app/challenge", "/app/attest", "/app/assert"]);
+type AppAttestPath = "/app/challenge" | "/app/attest" | "/app/assert";
 
-/** /app/challenge・/app/attest・/app/assert。どれでもなければ null。 */
-export async function handleAppAttest(ctx: RouteContext): Promise<Response | null> {
-  const { request, env, path, json, error } = ctx;
-  if (!APP_ATTEST_PATHS.has(path)) return null;
+/**
+ * アプリ証明 (App Attest) の口。IP 単位の日次上限 (app_attest) を掛ける。
+ * 枠は method を見る前に数える (method 違いも数えてから 404) ので、method を問わないルートにする。
+ */
+export const appAttestRoutes: readonly Route[] = (["/app/challenge", "/app/attest", "/app/assert"] as const).map(
+  (path): Route => ({ method: "ALL", path, handler: (ctx) => handleAppAttest(ctx, path) })
+);
+
+async function handleAppAttest(ctx: RouteContext, endpoint: AppAttestPath): Promise<Response | null> {
+  const { request, env, json, error } = ctx;
   const secret = env.SESSION_JWT_SECRET;
 
   // アプリ証明の口は IP 単位レート制限 (クォータ枯渇による自爆 DoS 防止)。
@@ -33,11 +39,11 @@ export async function handleAppAttest(ctx: RouteContext): Promise<Response | nul
   const rl = await checkRateLimit(env.DB, "ip:" + clientIp(request), "app_attest");
   if (!rl.allowed) return error("rate limited", 429);
 
-  if (path === "/app/challenge" && request.method === "GET") {
+  if (endpoint === "/app/challenge" && request.method === "GET") {
     if (!secret) return error("server not configured", 500);
     return json({ challenge: bytesToBase64Url(await makeChallenge(secret)) });
   }
-  if (path === "/app/attest" && request.method === "POST") {
+  if (endpoint === "/app/attest" && request.method === "POST") {
     if (!secret) return error("server not configured", 500);
     const req = await readProof(ctx, "attestation");
     if (req instanceof Response) return req;
@@ -55,7 +61,7 @@ export async function handleAppAttest(ctx: RouteContext): Promise<Response | nul
       return proofFailed(ctx, "attestation", e);
     }
   }
-  if (path === "/app/assert" && request.method === "POST") {
+  if (endpoint === "/app/assert" && request.method === "POST") {
     if (!secret) return error("server not configured", 500);
     const req = await readProof(ctx, "assertion");
     if (req instanceof Response) return req;
@@ -142,6 +148,8 @@ function isCommunityRead(path: string, method: string): boolean {
   // ノート (ユーザーのブログ) と書き手。Web の記事ページは service binding の口 (WebReader) から
   // 読み、そちらは internalReads で関所を通す。
   if (/^\/(notes|writers)(\/|$)/.test(path)) return true;
+  // 札 (名前・色・Web の URL)。Web のお題のページが候補の名前を引く (WebReader は関所を通る)。
+  if (path === "/cards") return true;
   return false;
 }
 

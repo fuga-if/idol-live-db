@@ -529,6 +529,11 @@ a.labeled-row .chevron {
   font-weight: 800;
   color: var(--accent-ink);
 }
+.setlist__first-note {
+  margin-left: -4px;
+  font-size: var(--fs-caption);
+  color: var(--ds-ink2);
+}
 /* 「いたのに歌わなかった」人は、歌唱者の**後**に控えめな 1 行で。歌唱者と同じ色の線を
    引くと 2 つの歌唱者一覧に見え、49 人の全体曲では歌っていない人の方が目立っていた。 */
 .lineup__missing {
@@ -661,7 +666,8 @@ a.labeled-row .chevron {
   display: flex;
 }
 /* 詳細表示では「初披露」は履歴の段が言う (下段と二重に出さない)。 */
-[data-setlist-display="detailed"] .setlist__row .setlist__first {
+[data-setlist-display="detailed"] .setlist__row .setlist__first,
+[data-setlist-display="detailed"] .setlist__row .setlist__first-note {
   display: none;
 }
 [data-setlist-display="simple"] .setlist__row {

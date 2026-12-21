@@ -90,6 +90,16 @@ struct CoreShowRepository: ShowReading {
         }
     }
 
+    func setlistShareImage(
+        showId: String,
+        nameMode: PerformerNameMode,
+        venue: String?
+    ) async throws -> SetlistShareImageRecord? {
+        try await snapshot.withStore { store in
+            try store.showSetlistShareImage(showId: showId, mode: nameMode, venue: venue)
+        }
+    }
+
     /// 券種はスナップショットに載らない (価格マスタは公演の表示に要らない) ので、DB から引く。
     func tickets(showId: String) async throws -> [ShowTicket] {
         try await database.showTicketsAsync(showId: showId).map(\.ticket)

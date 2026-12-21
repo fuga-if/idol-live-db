@@ -11,6 +11,7 @@
 import { getAuthUser } from "../auth";
 import { AGES, GENDERS } from "../poll_segments";
 import { checkRateLimit } from "../rate_limit";
+import type { Route } from "../routing";
 import type { RouteContext } from "./context";
 import { readJsonBody, requireActiveUser } from "./guards";
 
@@ -65,10 +66,13 @@ function readStored(text: string | null | undefined): StoredVoterAttributes | nu
   }
 }
 
-/** /users/me/voter-attributes (GET・PUT)。どれでもなければ null。 */
-export async function handleVoterAttributes(ctx: RouteContext): Promise<Response | null> {
-  const { request, env, path, json, error, rateLimitResponse } = ctx;
-  if (path !== "/users/me/voter-attributes") return null;
+/** /users/me/voter-attributes (GET・PUT)。 */
+export const voterAttributesRoutes: readonly Route[] = [
+  { method: ["GET", "PUT"], path: "/users/me/voter-attributes", handler: (ctx) => handleVoterAttributes(ctx) },
+];
+
+async function handleVoterAttributes(ctx: RouteContext): Promise<Response | null> {
+  const { request, env, json, error, rateLimitResponse } = ctx;
 
   if (request.method === "GET") {
     const user = await getAuthUser(request, env);

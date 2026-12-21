@@ -33,6 +33,16 @@ class ImageImportViewModel(app: Application) : AndroidViewModel(app) {
 
     val state: StateFlow<BulkImageImporter.State> = importer.state
 
+    private val banners = module.eventBannerStore
+
+    /** ライブのバナーの取り込み状態 (件数・取り込み元・最後に読み込んだ時刻)。 */
+    val bannerState: StateFlow<com.fugaif.imaslivedb.data.image.EventBannerStore.State> = banners.state
+
+    /** ライブのバナーの JSON の URL を覚えて、すぐに読み込む。以後はアプリを開いたときに 1 日 1 回読み直す。 */
+    fun setBannerSource(url: String) {
+        module.appScope.launch { banners.setSource(url) }
+    }
+
     fun import(target: ImageImportTarget, url: String) {
         module.appScope.launch {
             when (target) {
@@ -60,6 +70,10 @@ class ImageImportViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun clearAll() {
-        module.appScope.launch { importer.clearAllImages() }
+        module.appScope.launch {
+            importer.clearAllImages()
+            // ライブのバナーも消し、取り込み元の URL も外す (残すと次に開いたときに取り直す)。
+            banners.clearAll()
+        }
     }
 }

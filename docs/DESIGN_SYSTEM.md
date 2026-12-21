@@ -142,9 +142,17 @@
 **セットリスト** は読むだけ。行は `ImasQuietSongRow` (曲順・ジャケット 48・曲名・歌唱者・Good の数)。記録のボタン・印・入力は置かず、記録の前後で見た目を変えない。
 歌唱者の 1 行 (`ゆめぱしー（倉本千奈・篠澤広）` / `全員（13人）`) はコア (`showPagePerformerLine`)。担当が歌う行は曲順だけ差し色。
 表示の切り替え (シンプル / 普通 / 詳細) は残す: 普通がこの行、シンプルは `SetlistSimpleRowView`。
-詳細も同じ `ImasQuietSongRow` (`isDetailed`) で、足すのは 3 つだけ: 曲名の右の添え書き (`Piano ver.`)・歌唱者の後ろのオリメンの札・3 行目の印
-(`初披露` `初回収` は差し色の太字、`7か月ぶり` `未回収` は薄く。何を言うかはコア `SetlistRowMetaRecord.rowMarks`。間隔は半年以上空いたときだけ)。
+詳細も同じ `ImasQuietSongRow` (`isDetailed`) で、足すのは 3 つだけ: 曲名の右の添え書き (`Piano ver.`)・歌唱者の末尾に薄く続ける `・オリメン` (札にしない。歌唱者ごと 1 行で省略)・3 行目の印
+(`初披露` `初回収` は差し色の太字、`7か月ぶり` は薄く。何を言うかはコア `SetlistRowMetaRecord.rowMarks`。間隔は半年以上空いたときだけ。回数・未回収は行に出さない)。リリイベ (ミニライブ) でしか歌っていなかった曲をリリイベ以外で初めて歌った行は、`初披露` の印のまま横に小さく灰色で `（リリイベ以外）` を添え、回数と間隔は残す (判定はコア `PerformanceGap::is_first_outside_release_events`。セトリ画像・Web も同じ)。
 担当が歌う行は左の端に細い帯 (普通の行は曲順の差し色)。回数などの細かい情報は行に書かない。
+
+セットリストの頭に「一覧／歌唱表」の切り替え (`ImasSegmented`。シンプル表示では出さない)。**歌唱表** は `ImasQuietSingingMatrix`:
+行 = 曲 (曲順と曲名の列は左に貼り付け)、列 = 出演者 (縦書きの名前と色の帯、横に流れる)、歌った所にその曲での色の丸 (ユニット曲はユニットでの色)、
+最後の行に人ごとの曲数。名前を押すとその人の列と歌った曲だけ濃く残す。曲の行を押すと 1 曲ずつ振り返る画面。中身はコア (`setlistShareImage`。共有画像と同じ答え)。
+
+**セトリ画像** (`SetlistShareImageSheet`。共有ボタンの「セトリ画像」から): 横長 2 段組のセトリ (幅 1200px) と歌唱メンバー表の 2 枚から選び、
+シェアする (お題の結果と同じく画像と本文を OS のシェアシートへ。X を選べば画像付きで投稿できる) / 画像を保存。名前 (アイドル名・CV 名) と背景 (白・黒) を選べる。
+画像は固定キャンバス (`Views/Share/SetlistShareImages.swift`)。歌唱者の名前は 1 人ずつその曲での色の文字で、白地・黒地で 4.5:1 を満たす濃さはコアが決める。
 
 **1 曲ずつ振り返る画面** (`ShowPageSongPager`。部品は `ImasQuietSong.swift`)。最初の見出しの右の「1曲ずつ見る ›」(`ImasQuietSectionHeader` の `actionTitle`) か
 曲の行を押すと、その曲が全画面に広がる (iOS 18 からは行から広がり、閉じるといま見ている曲の行へ縮む: `imasZoomSource` / `imasZoomTransition`)。
@@ -154,6 +162,11 @@
 操作は枠も塗りも置かず記号と文字だけ。折った本数は `ImasPenlightIcon` (色を付けない線画。折っていれば灯りを塗る) で、押すと 1 本足し、
 減らす・0 本に戻す・色ごとに直すは長押しのメニュー。見た記録のある始まった公演でだけ出す (参加レポの「折ったサイリウム」と同じ条件)。
 言葉はコア (`songPagerTexts` / `songPagerCounter` / `songUnitLine`)。
+
+**ライブ中のセトリのメモ** (運営だけ。`LiveMemoView`、部品は `ImasLiveMemo.swift`)。セトリの無い公演 (公演の日を迎えたもの。当日はセットリストのタブを足す。決めるのはコア `liveMemoAvailable` / `liveMemoShowTabs`) の
+セットリストのタブに入口 `ImasLiveMemoEntry`。メモは `ImasLiveMemoRow` の並び (掴んで並べ替え。削除の丸は出さず「1つ戻す」だけ) と、下の面 `ImasLiveMemoPanel`:
+`ImasLiveMemoChip` (MC・アンコール・告知・衣装替え・1つ戻す)、候補 `ImasLiveMemoCandidateRow` (前の公演で同じころに歌った曲)、探す欄 `ImasLiveMemoSearchField`。
+曲の行を押すと補足と歌った人 (ユニットで選ぶ・ひとりずつ選ぶ) を直すシート。終演後の確認は `ImasLiveMemoReviewRow` (歌った人が空なら差し色で「歌った人を選ぶ」) と「まとめて反映する」。
 
 **参加レポ** に自分の記録をまとめる。記録する前は `ImasQuietAsk` (「このライブを見ましたか？」と 2 つの答え)、「会場で見た」は座席を聞く `ImasQuietSeatSheet`。
 記録したあとは `ImasQuietRecordCell` (済みの印・記録・座席・「変更」) と回収の 1 行 → 自分の参戦レポ (`ImasQuietNavCell` か `ImasQuietNoteCard` + `ImasQuietMoreCell`)

@@ -1,0 +1,103 @@
+---
+import type { SongQuery } from "../lib/schema/SongQuery";
+import type { SortOption } from "../lib/schema/SortOption";
+
+/**
+ * 楽曲一覧の検索欄 + 札 + 件数と並び順の行 + 絞り込みシート (アプリの楽曲タブの検索と同じ構成)。
+ *
+ *   [🔍 千早が武道館で歌った曲        ] [⚙]
+ *   [歌唱 如月千早 ×] [会場 日本武道館 ×]
+ *   40 件                             [↓ 披露回数順]
+ *
+ * 検索欄は文のまま打てる。拾った語を欄の中で色付けし (入力の背後に同じ文字の層を重ねて塗る)、
+ * 札を欄の下に 1 段で並べる。**文の読み方・札・当たり方・並びはすべてコア** (`song_search_view`)
+ * で、ここは器だけ。中身は `src/lib/listfilter/song-search.ts` が描く。
+ *
+ * 島 (約 10MB の生テーブルと wasm) を取りに行くのは、検索欄に触れたか、絞り込み・並べ替えを
+ * 押したか、URL に条件があるときだけ (Q-14)。JS が動かない環境では検索欄ごと出さない
+ * (`hidden` で出しておき JS が外す。件数と並びの語は JS 無しでも読める)。
+ */
+interface Props {
+  /** 島の絞り込みの土台。Rust が `SongListPage.queryBase` で出す (ページの行を必ず含む条件)。 */
+  queryBase: SongQuery;
+  /** ページが値を決めている軸 (島に出さない)。Rust の `SongListPage.fixedAxes`。 */
+  fixedAxes: readonly string[];
+  total: number;
+  /** ページの行が並んでいる順。Rust の `SongListPage.pageSort`。 */
+  pageSort: SortOption;
+}
+const { queryBase, fixedAxes, total, pageSort } = Astro.props;
+---
+
+<section
+  class="song-search"
+  data-song-search
+  data-query-base={JSON.stringify(queryBase)}
+  data-fixed-axes={JSON.stringify(fixedAxes)}
+  data-page-sort={pageSort.key}
+  data-state="idle"
+>
+  <div class="song-search__bar" data-search-bar hidden>
+    <label class="song-search__field">
+      <span class="u-visually-hidden">楽曲を探す</span>
+      <svg class="song-search__glyph" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+      <span class="song-search__box">
+        {/* 拾った語の色付け。入力と同じ文字を同じ位置に置き、<mark> の地だけを見せる。 */}
+        <span class="song-search__paint" aria-hidden="true" data-search-paint></span>
+        <input
+          class="song-search__input"
+          type="search"
+          placeholder="曲名・アイドル・会場・年など"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          enterkeyhint="search"
+          data-search-input
+        />
+      </span>
+      <button class="song-search__clear" type="button" aria-label="検索欄を空にする" data-search-clear hidden>×</button>
+    </label>
+    <button class="song-search__sheet-open" type="button" aria-haspopup="dialog" data-sheet-open>
+      <span class="u-visually-hidden">絞り込み</span>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"></path></svg>
+      <span class="song-search__badge" data-sheet-badge hidden></span>
+    </button>
+  </div>
+
+  {/* 札 (種類の小さな字 + 名前 + ×)。1 段で横に流す。 */}
+  <ul class="song-search__chips" aria-label="検索の条件" data-search-chips hidden></ul>
+
+  <div class="song-filter">
+    <p class="song-filter__status" data-filter-status aria-live="polite">
+      <span class="num num--medium">{total.toLocaleString("ja-JP")}</span>
+      <span class="num__unit">件</span>
+    </p>
+    <div class="song-filter__menu">
+      <button class="song-filter__open" type="button" data-filter-open aria-expanded="false" hidden>
+        <span class="u-visually-hidden">並べ替え: </span>
+        <span class="song-filter__arrow" data-filter-arrow aria-hidden="true">{pageSort.defaultAscending ? "↑" : "↓"}</span>
+        <span data-filter-sort-label>{pageSort.label}</span>
+      </button>
+      <div class="song-filter__controls" data-filter-controls hidden>
+        <div class="song-filter__row">
+          <div class="song-filter__sorts" role="group" aria-label="並べ替え" data-filter-sorts></div>
+          <button class="song-filter__dir" type="button" data-filter-dir aria-label="昇順">↑</button>
+        </div>
+      </div>
+    </div>
+    <p class="song-filter__note" data-filter-note aria-live="polite"></p>
+  </div>
+
+  {/* 絞り込みシート。中身 (区画・選択肢・CD とライブの選び方) は島がコアの素材から描く。 */}
+  <dialog class="song-sheet" aria-label="絞り込み" data-sheet>
+    <div class="song-sheet__inner" data-sheet-body></div>
+  </dialog>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>("[data-song-search]");
+  if (root) {
+    const { mountSongSearch } = await import("../lib/listfilter/song-search");
+    mountSongSearch(root);
+  }
+</script>

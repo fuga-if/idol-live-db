@@ -57,6 +57,7 @@ import com.fugaif.imaslivedb.data.model.ShowCastPerformer
 import com.fugaif.imaslivedb.data.model.Song
 import com.fugaif.imaslivedb.data.model.SongArtist
 import com.fugaif.imaslivedb.data.model.SongVideo
+import com.fugaif.imaslivedb.data.model.SongStream
 import com.fugaif.imaslivedb.data.model.Staff
 import com.fugaif.imaslivedb.data.model.TicketSale
 import com.fugaif.imaslivedb.data.model.UnitMember
@@ -100,9 +101,10 @@ import com.fugaif.imaslivedb.data.model.UserMark
         ReceivedProducerCard::class,
         ReceivedCardMeeting::class,
         IdolFacet::class,
-        IdolHairstyle::class
+        IdolHairstyle::class,
+        SongStream::class
     ],
-    version = 42,
+    version = 43,
     // 確定スキーマを app/schemas へ JSON で吐く。共有コア (imas-core) が持つ
     // マスタ DDL と突き合わせて、片方だけスキーマを変えた事故を CI で捕まえるため。
     exportSchema = true
@@ -912,6 +914,22 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * v43: 曲がサブスク・ストアで聴ける (買える) か (song_streams)。CloudKit の写しを保存するだけ。
+         * 判定はコアの `domain/song_streams.rs`。iOS v55。
+         */
+        val MIGRATION_42_43 = object : Migration(42, 43) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `song_streams` (" +
+                        "`song_id` TEXT NOT NULL, `service` TEXT NOT NULL, `service_id` TEXT, " +
+                        "`available` INTEGER NOT NULL, `checked_at` TEXT NOT NULL, " +
+                        "PRIMARY KEY(`service`, `song_id`))"
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `idx_song_streams_song` ON `song_streams` (`song_id`)")
+            }
+        }
+
         /** 登録する移行の全部 (古い順)。本番の builder と移行テストが同じ並びを使う。 */
         val ALL_MIGRATIONS: Array<Migration> = arrayOf(
             MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9,
@@ -921,7 +939,7 @@ abstract class AppDatabase : RoomDatabase() {
             MIGRATION_24_25, MIGRATION_25_26, MIGRATION_26_27, MIGRATION_27_28,
             MIGRATION_28_29, MIGRATION_29_30, MIGRATION_30_31, MIGRATION_31_32,
             MIGRATION_32_33, MIGRATION_33_34, MIGRATION_34_35, MIGRATION_35_36, MIGRATION_36_37, MIGRATION_37_38, MIGRATION_38_39, MIGRATION_39_40,
-            MIGRATION_40_41, MIGRATION_41_42
+            MIGRATION_40_41, MIGRATION_41_42, MIGRATION_42_43
         )
     }
 }

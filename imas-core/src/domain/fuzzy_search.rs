@@ -330,9 +330,10 @@ mod tests {
         let got = fuzzy_matches_multi(&items, "おねがいしんでれら", 5);
         assert_eq!(got.first().map(|h| h.index), Some(0), "{got:?}");
 
-        // 読みが無ければ当たらない (今の実データの状態)
-        let without = vec![vec!["お願い！シンデレラ".to_string()], vec!["Star!!".to_string()]];
-        assert!(fuzzy_matches_multi(&without, "おねがいしんでれら", 5).is_empty());
+        // 読みが無ければ当たらない (今の実データの状態)。
+        // 記号は畳み込みが落とすので、漢字の部分 (「願」) が残る曲名で確かめる。
+        let without = vec![vec!["お願い事ひとつ".to_string()], vec!["Star!!".to_string()]];
+        assert!(fuzzy_matches_multi(&without, "おねがいごとひとつ", 5).is_empty());
     }
 
     /// 実データ (全曲) に対して、打鍵ごとに引ける速さかを確かめる。
