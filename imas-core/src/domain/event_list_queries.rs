@@ -273,6 +273,69 @@ pub fn search_events_by_name_or_venue(
     indexes.into_iter().map(|i| EventListRecord::from(&snap.events[i as usize])).collect()
 }
 
+/// ライブ一覧の検索欄の当たり方。当たったライブの id (スナップショット順)。
+///
+/// 空白で区切った語は**全部**当たること (「ミリ 10th」)。1 語はライブの
+/// 名前・読み、公演の会場 (読み・旧名も)、ブランドの略称・通称 (「ミリ」「シャニ」。
+/// `brand_search` が持つ)、年 (`2025` / `2025年`: 公演日の年) のどれかに当たればよい。
+///
+/// 名前だけを見ていた頃は「日本武道館」で 0 件 (実際は 19 本) で、ブランドで呼んでも
+/// 当たらなかった。照合の規則は畳み込み (`FoldedNeedle`) と既存の索引のまま。
+pub fn event_ids_matching_search(snap: &Snapshot, text: &str) -> Vec<String> {
+    event_indexes_matching_search(snap, text).into_iter().map(|i| snap.events[i as usize].id.clone()).collect()
+}
+
+/// [`event_ids_matching_search`] の添字版。
+pub fn event_indexes_matching_search(snap: &Snapshot, text: &str) -> Vec<u32> {
+    let terms: Vec<SearchTerm> = text.split_whitespace().map(SearchTerm::new).collect();
+    (0..snap.events.len() as u32)
+        .filter(|&e| terms.iter().all(|t| t.hits_event(snap, e)))
+        .collect()
+}
+
+/// ライブ検索の 1 語。
+struct SearchTerm {
+    needle: FoldedNeedle,
+    /// `2025` / `2025年` なら年。
+    year: Option<String>,
+}
+
+impl SearchTerm {
+    fn new(term: &str) -> Self {
+        let folded = imas_text_fold::fold(term);
+        let digits = folded.strip_suffix('年').unwrap_or(&folded);
+        let year = (digits.len() == 4 && digits.chars().all(|c| c.is_ascii_digit())).then(|| digits.to_string());
+        Self { needle: FoldedNeedle::new(term), year }
+    }
+
+    fn hits_event(&self, snap: &Snapshot, e: u32) -> bool {
+        let event = &snap.events[e as usize];
+        if snap.event_search[e as usize].matches(self.needle.as_bytes()) {
+            return true;
+        }
+        let shows = &snap.shows_by_event[e as usize];
+        if let Some(y) = &self.year {
+            if shows.iter().any(|&s| snap.shows[s as usize].date.starts_with(y.as_str())) {
+                return true;
+            }
+        }
+        let brand_hit = |b: &str| {
+            snap.brand_index_by_id
+                .get(b)
+                .is_some_and(|&i| snap.brand_search[i as usize].matches(self.needle.as_bytes()))
+        };
+        if event.brand_id.as_deref().is_some_and(brand_hit)
+            || crate::domain::snapshot::split_csv(event.joint_brand_ids.as_deref()).any(brand_hit)
+        {
+            return true;
+        }
+        shows.iter().any(|&s| {
+            snap.show_venue_search[s as usize].matches(self.needle.as_bytes())
+                || venue_spellings_hit(snap, snap.shows[s as usize].venue_id.as_deref(), &self.needle)
+        })
+    }
+}
+
 /// その会場で公演があったイベントの id 列 (`EventFilterCriteria::venue_event_ids` の中身)。
 ///
 /// 会場は公演 (shows) 側にしか無いので、イベント単位の絞り込みに橋渡しするには
@@ -614,8 +677,12 @@ mod tests {
     fn search_events_by_name_or_venue_is_a_superset_of_sql() {
         let queries = [
             "武道館", "ライブ", "M@STER", "SSA", "さいたま", "横浜", "ready", "READY",
-            "", "%", "_", "\\", "zzz存在しない検索語",
+            "", "zzz存在しない検索語",
         ];
+        // 記号だけの語は何にも当たらない (畳み込みが記号を落とすので、素通しなら全件になる)。
+        for q in ["%", "_", "\\"] {
+            assert!(searched_event_ids(q, 200).is_empty(), "{q:?}");
+        }
         let mut with_hits = 0usize;
         let mut capped = 0usize;
         let mut widened = 0usize;

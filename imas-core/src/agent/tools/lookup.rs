@@ -86,6 +86,32 @@ pub fn catalog() -> Vec<ToolSpec> {
             ),
         ),
         spec(
+            "find_names",
+            "名前の候補を引く (シリーズ・CD・ユニット・ライブ・アイドル・会場・ブランド・作家)。\
+             アプリの楽曲検索と同じ引き当てで、読み (「りふらくしょん」)・カナで書いた英字名\
+             (「スターライトマスター」)・略し方 (「シンマス」「LTP」)・打ちかけでも当たる。\
+             resolve で 0 件だった語、綴りの分からない英字の名前はまずこれで引く。\
+             似た綴りの別の名前に読み替えないこと (「リフラクション」は REFRAC7IONS で、リフレクションではない)。",
+            super::tool_schema(json!({ "query": { "type": "string", "description": "探す語 (読み・略称・打ちかけでよい)" } }), &["query"]),
+        ),
+        spec(
+            "search_songs",
+            "アプリの楽曲一覧と同じ条件で曲を探す。sentence に検索欄に打つような文 (「千早が武道館で歌った曲」\
+             「去年の合同ライブで初披露された曲」「PJ: REFRAC7IONS のソロ曲」) を渡すと、アプリと同じ規則で\
+             条件 (札) に読み取って探す。chips に読み取った条件、unmatched_words に読み取れなかった語が出る。\
+             読み取れなかった語は、find_names で名前を引いて正しい綴りで sentence を書き直すか、\
+             あなたが曲の情報 (get_song) を見て選ぶ。曲名に当たる語が無いときは、曲の説明文\
+             (ブランド・シリーズ・CD・ユニット・歌った人・初出のメモ) で探し、全部の語が当たる曲が\
+             無ければ一部当たる曲を near: true で返す。",
+            super::tool_schema(
+                json!({
+                    "sentence": { "type": "string", "description": "検索欄に打つ文" },
+                    "limit": { "type": "integer", "description": "曲の件数。既定 10・上限 50" },
+                }),
+                &["sentence"],
+            ),
+        ),
+        spec(
             "get_idol",
             "アイドル 1 人の全体像 (プロフィール・CV・所属ユニット・持ち歌と披露曲・ライブ出演)。\
              id か name のどちらかを渡す。name が複数に当たると候補を並べたエラーになる。",
@@ -138,6 +164,8 @@ pub fn call(
     Some(match name {
         "resolve" => resolve(snap, args),
         "search" => search(snap, args),
+        "find_names" => find_names(snap, args, today_key),
+        "search_songs" => search_songs(snap, args, today_key),
         "get_idol" => get_idol(snap, args),
         "get_idol_facts" => get_idol_facts(snap, args),
         "get_song" => get_song(snap, args),
@@ -210,6 +238,61 @@ fn parse_kinds(args: &Value) -> Result<Vec<EntityKind>, ToolError> {
 // ---------------------------------------------------------------------------
 // search
 // ---------------------------------------------------------------------------
+
+fn find_names(snap: &Snapshot, args: &Value, today_key: &str) -> Result<Value, ToolError> {
+    let query = args::str_req(args, "query")?;
+    let found = crate::domain::song_sentence::song_search_suggest(snap, &query, today_key);
+    let mut out = Obj::new();
+    out.put("query", query.as_str());
+    out.put(
+        "candidates",
+        Value::Array(
+            found
+                .iter()
+                .map(|g| {
+                    let mut x = Obj::new();
+                    x.put("kind", g.kind.as_str());
+                    x.put("name", g.name.as_str());
+                    if !g.detail.is_empty() {
+                        x.put("detail", g.detail.as_str());
+                    }
+                    x.value()
+                })
+                .collect(),
+        ),
+    );
+    if found.is_empty() {
+        out.put("no_hits", hints::no_hits(snap, &query, &[]));
+    }
+    Ok(out.value())
+}
+
+fn search_songs(snap: &Snapshot, args: &Value, today_key: &str) -> Result<Value, ToolError> {
+    use crate::domain::song_search::{song_search, SongSearchContext};
+    let sentence = args::str_req(args, "sentence")?;
+    let limit = args::limit(args, DEFAULT_LIMIT, MAX_LIMIT)? as usize;
+    let read = crate::domain::song_sentence::parse_song_sentence(snap, &sentence, &[], today_key);
+    let hits = song_search(snap, &read.query, &SongSearchContext::default());
+    let mut out = Obj::new();
+    out.put("sentence", sentence.as_str());
+    out.put(
+        "chips",
+        Value::Array(read.chips.iter().map(|c| Value::String(format!("{} {}", c.kind, c.name).trim().to_string())).collect()),
+    );
+    if !read.unmatched_words.is_empty() {
+        out.put("unmatched_words", Value::Array(read.unmatched_words.iter().map(|w| Value::String(w.clone())).collect()));
+    }
+    if read.query.uses_user_marks() {
+        out.put("note", "回収・お気に入りなど利用者の記録の条件はここでは見ない (アプリの画面で絞る)");
+    }
+    out.put("near", hits.first().is_some_and(|h| h.near));
+    out.capped(
+        "songs",
+        hits.iter().take(limit).filter_map(|h| song_brief(snap, &snap.songs[h.song as usize].id)).collect(),
+        hits.len(),
+    );
+    Ok(out.value())
+}
 
 fn search(snap: &Snapshot, args: &Value) -> Result<Value, ToolError> {
     let query = args::str_req(args, "query")?;

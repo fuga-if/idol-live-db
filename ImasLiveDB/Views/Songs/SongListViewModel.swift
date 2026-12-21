@@ -4,92 +4,48 @@ import os
 /// SongListView のデータ取得・絞り込みオーケストレーション担当。
 ///
 /// 役割分担:
-/// - **VM (ここ)**: ポート越しの曲取得 (`songReading`)、純粋 UseCase (`applySongMarkFilters`) による
-///   絞り込み/ランキング、行アイコン用のマーク集合・回収数の bulk 取得、検索語クライアント絞り込みの
-///   結果保持。タグ絞り込みの song_id 集合解決 (`CommunityAPI`) も持つ。
-/// - **View 側**: フィルタ条件・ソート・表示モード・選択タグ等の UI 状態を保持し、
+/// - **コア**: 検索欄の文 → 条件と札 (`songSearchView`)、条件 → 一覧と並び (`songSearch`)。
+///   絞り込み・並び・行の一言の規則は全部コアにある。
+/// - **VM (ここ)**: 端末の集合 (マーク・タグ・コールガイド・歌詞の当たり) を解決して
+///   `SongSearchContext` に詰め、コアに 1 回で引かせる。行アイコン用のマーク集合・回収数の
+///   bulk 取得。端末の AI に文を読ませる (拾い残しがあって打つ手が止まったときだけ)。
+/// - **View 側**: 検索欄の文・外した札・絞り込みシートの条件・並び・表示モード等の UI 状態を保持し、
 ///   `SongListRequest` にまとめて VM へ渡す。
-///
-/// マーク集合の解決は `UserMarkService.shared` を直接読む (メソッド呼び出しは観測を張らないので
-/// VM 文脈で問題ない。`@Observable` 観測が要るトグル UI は View 側のまま)。
 @MainActor
 @Observable
 final class SongListViewModel {
     private(set) var songs: [SongWithArtists] = []
     /// 直近に読み終えた条件。同じ条件での読み直しを省く判断に使う (画面側が見比べる)。
     @ObservationIgnored private(set) var lastLoadedRequest: SongListRequest?
-    /// `searchText` で絞り込んだ表示用キャッシュ (毎 body 評価で全曲走査しないため)。
-    private(set) var displayedSongs: [SongWithArtists] = []
-    /// 打った語には部分一致しないが、あいまい一致で拾えた候補 (「もしかして」)。
-    ///
-    /// `displayedSongs` と混ぜない。混ぜると「打った通りの曲」がどれか分からなくなるので、
-    /// 画面では確実な一致の**下**に、見出しを挟んで別枠で出す。
-    private(set) var fuzzySongs: [SongWithArtists] = []
+    /// 表示する行 (= `songs`)。以前は検索語で手元を絞っていた名残の名前。
+    var displayedSongs: [SongWithArtists] { songs }
     private(set) var isLoading = false
 
-    /// `songs` と同じ並びの検索カタログ。スコープごとに 1 本ずつ前処理して持つ。
-    ///
-    /// 打鍵ごとに `title.lowercased().contains(...)` を全曲ぶん回すと、2,000 曲で
-    /// 1 打鍵 1.4ms 掛かっていた (`String` は書記素クラスタ単位で走るため日本語で遅い)。
-    /// 前処理と照合の本体は imas-core (Rust) の `domain/text_search_index.rs`。
-    /// Rust 化後も「読み込み時に前処理、1 打鍵 = スコープごとに 1 呼び出しの
-    /// O(総バイト数)」は不変 (index 列が 1 回の FFI で返る)。
-    private var searchCatalogs: [SongSearchMode: TextSearchCatalog] = [:]
+    /// song_id → 行に添える条件の説明 (「初披露 2025.03.30 …」)。
+    private(set) var notes: [String: String] = [:]
+    /// song_id → 行の末尾に出す回数 (条件に合った披露の回数。披露回数順のとき)。
+    private(set) var counts: [String: Int] = [:]
+    /// 最初の「近い曲」の song_id (この行の手前に見出し「近い曲」を出す)。
+    private(set) var firstNearId: String?
+    /// 0 曲のとき、検索欄の文だけ (絞り込みを外す) なら何曲か。0 曲でなければ nil。
+    private(set) var textOnlyCount: Int?
+    /// 実際に使った並び (おまかせのときはコアが条件から決めたもの)。
+    private(set) var sortKey: String = ""
+    private(set) var sortLabel: String = ""
+    private(set) var sortAscending: Bool = false
 
-    /// `searchCatalogs` と同じ並び・同じ綴りで作るあいまい一致用のカタログ。
-    ///
-    /// 部分一致で 0 件になった打ち間違い・かな入力を拾う。**添字で `songs` を引く**ので
-    /// 部分一致側と綴りの出所を分けてはいけない (下の `buildSearchIndex` で
-    /// 綴り表を 1 本だけ作り、両方をそこから起こしている理由)。
-    private var fuzzyCatalogs: [SongSearchMode: FuzzySearchCatalog] = [:]
-
-    /// 検索カタログ一式。`songs` と必ず同じ並びで作り、同時に差し替える。
-    private struct SearchIndex: @unchecked Sendable {
-        var text: [SongSearchMode: TextSearchCatalog]
-        var fuzzy: [SongSearchMode: FuzzySearchCatalog]
-    }
-
-    /// メインアクターの外で組む。約 2,000 曲 × 3 スコープの綴り表を作ってコアへ 6 回渡すので、
-    /// 一覧を読み直すたびにメインスレッドで回すと、その間スクロールも入力も止まる。
-    private nonisolated static func buildSearchIndex(_ songs: [SongWithArtists]) async -> SearchIndex {
-        // 綴り表はスコープごとに 1 本。部分一致とあいまい一致で別々に書くと、
-        // 片方だけ直したときに添字がずれて別の曲が出る。
-        let spellings: [SongSearchMode: [[String?]]] = [
-            .title: songs.map { item -> [String?] in [item.song.title, item.song.titleKana] },
-            // ユニット名・歌唱者表記・出演アイドル (よみ含む) を横並びに見る。
-            // 「ミリオンスターズ」でも「春日未来」でも当たってほしいので、
-            // どれか 1 つに寄せられない。
-            .performer: songs.map { item -> [String?] in
-                [item.song.unitName, item.song.singerLabel, item.artistNames]
-                    + item.performerIdols.flatMap { [$0.name, $0.nameKana] }
-            },
-            .creator: songs.map { item -> [String?] in
-                [item.song.lyricist, item.song.composer, item.song.arranger]
-            },
-            // .lyrics はサーバ側。手元のカタログでは判定できない
-        ]
-        return SearchIndex(
-            text: spellings.mapValues { TextSearchCatalog(fieldsPerItem: $0) },
-            fuzzy: spellings.mapValues { FuzzySearchCatalog(spellingsPerItem: $0) })
-    }
-
-    /// いま効いている絞り込みの中で、**表示中でない**スコープに何件当たるか。
-    ///
-    /// 結果は 1 スコープぶんに保ったまま「アイドル名でも 8 件ある」と伝えるためのもの。
-    /// `songs` は既にブランド絞り込み等を通った後なので、ここの数字はそのまま
-    /// 切り替えた後の件数と一致する。歌詞は含まない (D1 を叩かないと分からず、
-    /// 数えるだけでクエリを消費する)。
-    ///
-    /// ⚠️ 計算済みの値を持つこと。View の計算プロパティにすると `body` 評価のたびに
-    /// 2,000 曲を走査する (打鍵のたび・シート開閉のたび・行タップのたび)。
-    private(set) var otherScopeCounts: [SongSearchMode: Int] = [:]
+    /// 検索欄の文から組んだ条件・札・色の範囲 (コアの `songSearchView`)。
+    private(set) var searchView: SongSearchView?
+    /// `searchView` を作った文 (打ち進めて変わっていたら色を敷かない)。
+    private(set) var searchViewText: String = ""
+    /// 端末の AI の答え。文が変わったら捨てる。
+    private(set) var aiShape: SongSearchAiShape?
+    private var aiTask: Task<Void, Never>?
+    private var viewTask: Task<Void, Never>?
 
     // 行アイコン用のマーク集合・回収数 (song_id ベース)。
     private(set) var collectedCounts: [String: Int] = [:]
-    /// song_id → 全公演での披露回数。
-    ///
-    /// 「披露回数順 / 回収率順」で並べている時だけ読む。それ以外の並びでは行に出さないので、
-    /// 取っても捨てるだけ (タブを開くたびに setlist_items 全体を数える必要はない)。
+    /// song_id → 全公演での披露回数。回収率順の行に出す (分母)。それ以外の並びでは読まない。
     private(set) var performanceCounts: [String: Int] = [:]
     private(set) var myPickSongIds: Set<String> = []
     private(set) var notedSongIds: Set<String> = []
@@ -134,11 +90,8 @@ final class SongListViewModel {
     private var loadTask: Task<Void, Never>?
     private var currentTaskId: UUID = UUID()
 
-    private var fuzzyTask: Task<Void, Never>?
-    /// あいまい検索の世代。`applyFilter` のたびに更新し、遅れて戻ってきた結果を捨てる。
-    private var fuzzyGeneration: UUID = UUID()
-
     private let songReading: any SongReading
+    private let search: any SongSearchReading
     /// コールガイド・タイミング絞り込みの母集合 (端末に覚えた印)。注入にしてフェイクを差せるようにしてある。
     private let annotations: any LyricAnnotationProviding
     /// 「歌詞がある曲のみ」の母集合 (サーバの公開曲 id。本文は取らない)。
@@ -147,10 +100,12 @@ final class SongListViewModel {
 
     nonisolated init(
         songReading: any SongReading = AppContainer.shared.songReading,
+        search: any SongSearchReading = AppContainer.shared.songSearchReading,
         annotations: any LyricAnnotationProviding = LyricAnnotationStore.shared,
         lyricsReading: any LyricsQuizReading = AppContainer.shared.lyricsQuizReading
     ) {
         self.songReading = songReading
+        self.search = search
         self.annotations = annotations
         self.lyricsReading = lyricsReading
     }
@@ -178,45 +133,43 @@ final class SongListViewModel {
         }
         do {
             try Task.checkCancellation()
-            // 「その他」表示トグルを反映 (ブランド未選択時のみ効く)。
-            var queryFilter = request.filter
-            queryFilter.includeOtherBrand = request.showOtherBrand
-            queryFilter.excludeLiveOnly = request.excludeLiveOnly
-            queryFilter.kamisabiOnly = request.kamisabiOnly
             // コンプ率バナーの分母をここで確定する。「表示中の一覧の絞り込み結果」を数えると
             // ブランド/マイマーク/検索語のたびに分母が動いてしまう (KAMISABI はブランドごとの
             // 別商品なので、単一ブランド選択中ならその商品の分母、それ以外は nil = 全商品合算)。
-            kamisabiFilterActive = request.kamisabiOnly
-            kamisabiBrandId = request.filter.brandIds.count == 1 ? request.filter.brandIds.first : nil
-            var results = try await songReading.songs(
-                filter: queryFilter, sortOrder: request.sortOrder, ascending: request.sortAscending)
+            kamisabiFilterActive = request.query.hidden.kamisabiOnly
+            kamisabiBrandId = request.query.brands.count == 1 ? request.query.brands.first : nil
+            let context = try await searchContext(request)
+            let listing = try await search.search(query: request.query, context: context)
             try Task.checkCancellation()
-            // マーク集合を解決し、絞り込み+ランキングは純粋ロジックに委ねる。
-            let ctx = try await markFilterContext(request)
-            results = applySongMarkFilters(results, ctx)
+            var results = listing.songs
 
-            // アイドルアイコン用の performer idol と、行に出す披露回数は互いに独立なので
-            // 並べて投げる。直列に await すると、その順で並べている間だけスケルトンが伸びる。
-            // (披露回数は「その順で並んでいる根拠」を出す並びのときだけ数える)
+            // アイドルアイコン用の performer idol と、回収率の分母は互いに独立なので並べて投げる。
             let songIds = results.map(\.song.id)
             async let performerMapTask = songReading.songPerformerIdolsMap(songIds: songIds)
-            async let countsTask = request.sortOrder.showsPerformanceCount
+            async let countsTask = listing.sortKey == "collected_rate"
                 ? songReading.songPerformanceCounts() : [:]
             let performerMap = (try? await performerMapTask) ?? [:]
-            let counts = (try? await countsTask) ?? [:]
+            let totals = (try? await countsTask) ?? [:]
             for i in results.indices {
                 results[i].performerIdols = performerMap[results[i].song.id] ?? []
             }
-            let index = await Self.buildSearchIndex(results)
             // 世代ガード: await の間により新しい load が始まっていたら、この結果は stale なので捨てる。
+            // 絞り込みのせいで 0 曲なら、文だけなら何曲かも数える (「外すと N 曲」)。
+            var textOnly: Int?
+            if results.isEmpty, !request.text.trimmingCharacters(in: .whitespaces).isEmpty {
+                textOnly = try? await search.countTextOnly(text: request.text, dismissed: request.dismissed, context: context)
+            }
             guard currentTaskId == taskId else { return }
-            performanceCounts = counts
-            // 一覧とカタログは添字で対応するので、間に await を挟まず同時に差し替える。
-            searchCatalogs = index.text
-            fuzzyCatalogs = index.fuzzy
+            firstNearId = listing.firstNearId
+            textOnlyCount = textOnly
+            performanceCounts = totals
+            notes = listing.notes
+            counts = listing.counts
+            sortKey = listing.sortKey
+            sortLabel = listing.sortLabel
+            sortAscending = listing.ascending
             songs = results
             lastLoadedRequest = request
-            applyFilter(searchText: request.searchText, scope: request.searchScope)
             await refreshMarkDisplays()
         } catch is CancellationError {
             // キャンセル済み
@@ -225,164 +178,103 @@ final class SongListViewModel {
         }
     }
 
-    private func markFilterContext(_ request: SongListRequest) async throws -> SongMarkFilterContext {
-        var ctx = SongMarkFilterContext(collectFilter: request.collectFilter)
-        if request.collectFilter != .all {
-            ctx.collectedIds = markService.autoCollectedSongIds()
+    /// 検索の条件が要る端末の集合を解決する。要らない集合は空 / nil のまま (取りに行かない)。
+    private func searchContext(_ request: SongListRequest) async throws -> SongSearchContext {
+        let q = request.query
+        var ctx = SongSearchContext(
+            collectedIds: [], favoriteIds: [], noteIds: [], myPickSongIds: [], tagSongIds: nil,
+            tagVoteCounts: [:], callGuideSongIds: nil, lyricTimingSongIds: nil, partSongIds: nil,
+            lyricsSongIds: nil, lyricsHitIds: nil, attendedShowIds: [], attendedEventIds: [])
+        if q.mine.collected != nil {
+            ctx.collectedIds = Array(markService.autoCollectedSongIds())
         }
-        if request.myMarkFilter.requireFavorite {
-            ctx.requireFavorite = true
-            ctx.favoriteIds = Set(markService.allMarked(kind: .favorite, entity: .song))
+        if q.mine.favorite {
+            ctx.favoriteIds = markService.allMarked(kind: .favorite, entity: .song)
         }
-        if request.myMarkFilter.requireNote {
-            ctx.requireNote = true
-            ctx.noteIds = Set(markService.allMarked(kind: .note, entity: .song))
+        if q.mine.note {
+            ctx.noteIds = markService.allMarked(kind: .note, entity: .song)
         }
-        if request.myMarkFilter.requireMyPick {
-            ctx.requireMyPick = true
-            ctx.myPickSongIds = await myPickSongIdSet()
+        if q.mine.myPick {
+            ctx.myPickSongIds = Array(await myPickSongIdSet())
         }
-        if let tagSongIds {
-            ctx.tagSongIds = tagSongIds
-            ctx.rankByTagVotes = request.selectedTagCount == 1
-                && request.sortOrder == .listDefault && request.sortAscending == nil
-            ctx.tagVoteCounts = tagVoteCounts
+        // 集合 AND なので、要求が下りていないときや解決に失敗したときは nil のまま = 絞り込みなし。
+        if !q.mine.tags.isEmpty, let tagSongIds {
+            ctx.tagSongIds = Array(tagSongIds)
+            ctx.tagVoteCounts = tagVoteCounts.mapValues { Int64($0) }
         }
-        // 集合 AND なので、要求が下りていない (`callGuideOnly == false`) ときや
-        // 解決に失敗したときは nil のまま = 絞り込みなし。
-        if request.callGuideOnly { ctx.callGuideSongIds = callGuideSongIds }
-        if request.lyricTimingOnly { ctx.lyricTimingSongIds = lyricTimingSongIds }
-        if request.partsOnly { ctx.partSongIds = partSongIds }
-        if request.lyricsOnly { ctx.lyricsSongIds = lyricsSongIds }
+        if q.has.callGuide { ctx.callGuideSongIds = callGuideSongIds.map(Array.init) }
+        if q.has.lyricTiming { ctx.lyricTimingSongIds = lyricTimingSongIds.map(Array.init) }
+        if q.has.parts { ctx.partSongIds = partSongIds.map(Array.init) }
+        if q.has.lyrics { ctx.lyricsSongIds = lyricsSongIds.map(Array.init) }
+        if q.lyrics != nil, let lyricsHits { ctx.lyricsHitIds = Array(lyricsHits.keys) }
         return ctx
     }
 
-    /// 歌詞検索の結果 (song_id → 一致箇所)。非 nil の間は手元の索引ではなくこれで絞る。
+    // MARK: - 検索欄の文
+
+    /// 検索欄の文・外した札・絞り込みシートの条件から、条件と札を組み直す。
     ///
-    /// ⚠️ View ではなく **VM 側**に持つこと。View だけが持っていた頃は、ブランド絞り込みを
-    /// 変えるたびに `load` が `recomputeDisplayed` を呼び直して歌詞の結果を黙って捨て、
-    /// 「絞り込み結果がありません」になっていた。歌詞検索を他の条件と合成できることが、
-    /// 検索を一覧側に移した理由そのものなので、再ロードを跨いで生き残る場所に置く。
+    /// 打つたびに呼ぶ。コアの文の読みは数 ms なので待たせない。読み終えたら `onReady` で
+    /// 画面に一覧を引き直させる (一覧は画面側が少し待ってから引く)。
+    func updateSearchView(text: String, dismissed: [String], sheet: SongSearchQuery,
+                          onReady: @escaping @MainActor () -> Void) {
+        viewTask?.cancel()
+        if text != searchViewText {
+            // 文が変わったら AI の答えは捨てる (前の文に対する答え)。
+            aiTask?.cancel()
+            aiShape = nil
+        }
+        let ai = aiShape
+        viewTask = Task { [weak self] in
+            guard let self else { return }
+            do {
+                let view = try await self.search.view(text: text, dismissed: dismissed, sheet: sheet, ai: ai)
+                guard !Task.isCancelled else { return }
+                self.searchView = view
+                self.searchViewText = text
+                onReady()
+                self.scheduleAI(text: text, dismissed: dismissed, sheet: sheet, view: view, onReady: onReady)
+            } catch {
+                Logger.database.error("song_search_view_failed: \(error.localizedDescription)")
+            }
+        }
+    }
+
+    /// 規則で拾い残しがあり、打つ手が止まったら端末の AI に文を読ませる。
+    private func scheduleAI(text: String, dismissed: [String], sheet: SongSearchQuery,
+                            view: SongSearchView, onReady: @escaping @MainActor () -> Void) {
+        guard view.needsAi, aiShape == nil, SongSearchOnDeviceAI.isAvailable else { return }
+        aiTask?.cancel()
+        aiTask = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(800))
+            guard !Task.isCancelled else { return }
+            // 拾えなかった語ごとに名前の候補を添えた文を渡す (文の組み立てはコア)。
+            let prompt = (try? await self?.search.aiPrompt(text: text, dismissed: dismissed)) ?? text
+            guard !Task.isCancelled, let shape = await SongSearchOnDeviceAI.read(prompt) else { return }
+            guard !Task.isCancelled, let self, self.searchViewText == text else { return }
+            self.aiShape = shape
+            self.updateSearchView(text: text, dismissed: dismissed, sheet: sheet, onReady: onReady)
+        }
+    }
+
+    /// 打っている途中の語の候補 (検索モードの欄の下に出す)。
+    func suggestions(for text: String) async -> [SongSearchSuggestion] {
+        (try? await search.suggest(text: text)) ?? []
+    }
+
+    /// 検索モードの大きな欄に色を敷く範囲 (一覧の条件は組み直さない)。
+    func highlights(for text: String, dismissed: [String], sheet: SongSearchQuery) async -> [TextSpan] {
+        (try? await search.view(text: text, dismissed: dismissed, sheet: sheet, ai: nil))?.highlights ?? []
+    }
+
+    /// 歌詞検索の結果 (song_id → 一致箇所)。非 nil の間は条件の `lyrics` にこれで当てる。
     ///
     /// スニペットまで一緒に持つのは、行に「どこで引っかかったか」を出すため。
-    /// id だけを VM、スニペットを View に分けると、二か所を手で同期することになる。
     private(set) var lyricsHits: [String: [LyricsSnippet]]?
 
-    /// 行がなぜ当たったかの説明 (song id → 「田中琴葉 ほか51人」「作詞 ○○」)。組み立てはコアの
-    /// `search_match_texts` で、絞り込みの結果が変わったときにここで 1 回だけ作る。
-    private(set) var matchDescriptions: [String: String] = [:]
-    /// 説明を作った語とスコープ (「もしかして」が後から届いたときに作り直すため)。
-    private var matchContext: (needle: String, scope: SongSearchMode)?
-
-    /// 一覧の絞り込みを掛け直す。**絞り込みの入口はここ 1 本**。
-    ///
-    /// 引数を省ける形にしない (以前 `scope` に既定値があったせいで、渡し忘れた経路が
-    /// 黙って曲名で絞り、直後に正しいスコープで数え直す二度手間になっていた)。
-    ///
-    /// - Parameters:
-    ///   - searchText: 手元で当てる語。歌詞モードでは空文字。
-    ///   - scope: `searchText` を何に当てるか。
-    ///   - lyricsHits: 歌詞検索の結果。`.some` で置き換え、`.none` を渡すと据え置き。
-    func applyFilter(searchText: String, scope: SongSearchMode,
-                     lyricsHits newHits: [String: [LyricsSnippet]]??  = nil) {
-        // 条件が変わった瞬間に候補を捨てる。前の語の「もしかして」が残ると、
-        // 打ち直した直後だけ関係ない曲が下にぶら下がって見える。
-        fuzzyTask?.cancel()
-        fuzzyGeneration = UUID()
-        fuzzySongs = []
-        matchContext = nil
-        matchDescriptions = [:]
-        if let newHits { lyricsHits = newHits }
-        if let lyricsHits {
-            displayedSongs = songs.filter { lyricsHits[$0.song.id] != nil }
-            otherScopeCounts = [:]
-            return
-        }
-        guard !searchText.isEmpty else {
-            displayedSongs = songs
-            otherScopeCounts = [:]
-            return
-        }
-        matchContext = (searchText, scope)
-        // 絞り込みは「index 列を 1 回の FFI で受け取り、`songs` を添字で引く」形。
-        // カタログは `songs` と同じ並びで `didSet` が必ず張り直しているが、
-        // 万一ずれても落ちないよう範囲外の index は捨てる。
-        let matchedIndices = searchCatalogs[scope]?.matchingIndices(needle: searchText) ?? []
-        displayedSongs = matchedIndices.compactMap { i in
-            songs.indices.contains(Int(i)) ? songs[Int(i)] : nil
-        }
-        // 「ほかのスコープの件数」もスコープごとに 1 呼び出し (打鍵あたり計 3 回の FFI)。
-        // 表示中のスコープは数えない (件数は `displayedSongs.count` に出る)。
-        var counts: [SongSearchMode: Int] = [:]
-        for other in SongSearchMode.localScopes where other != scope {
-            counts[other] = searchCatalogs[other]?.matchingIndices(needle: searchText).count ?? 0
-        }
-        otherScopeCounts = counts
-        rebuildMatchDescriptions()
-        // 件数は「打った通りに当たった数」のまま (あいまい候補は数に混ぜない)。
-        // スコープ切替を勧める根拠が「たぶん当たる」では、切り替えた先で裏切られる。
-        scheduleFuzzySearch(needle: searchText, scope: scope,
-                            shown: Set(matchedIndices.map { Int($0) }))
-    }
-
-    /// 「もしかして」の候補を引き直す。
-    ///
-    /// 部分一致 (`applyFilter` 本体) は同期のままで、打った通りの結果は一切待たされない。
-    /// あいまい一致だけを後追いで足す。
-    private func scheduleFuzzySearch(needle: String, scope: SongSearchMode, shown: Set<Int>) {
-        guard shown.count <= FuzzySearchTuning.suggestThreshold,
-              let catalog = fuzzyCatalogs[scope], !catalog.isEmpty else { return }
-        let generation = fuzzyGeneration
-        let limit = FuzzySearchTuning.limit
-        fuzzyTask = Task { [weak self] in
-            try? await Task.sleep(for: FuzzySearchTuning.debounce)
-            guard !Task.isCancelled else { return }
-            // 全曲ぶんの編集距離は 3,000 曲で 20ms 前後。メインで回すとフレームを落とすので
-            // 境界の外へ出す (綴り表は値型なので写しても実体は共有されたまま)。
-            let indices = await Task.detached(priority: .userInitiated) {
-                catalog.extraIndices(needle: needle, excluding: shown, limit: limit)
-            }.value
-            guard let self, self.fuzzyGeneration == generation else { return }
-            self.fuzzySongs = indices.compactMap { i in
-                self.songs.indices.contains(i) ? self.songs[i] : nil
-            }
-            self.rebuildMatchDescriptions()
-        }
-    }
-
-    /// 表示中の行 (打った通り + もしかして) の説明を 1 回の FFI で作り直す。
-    private func rebuildMatchDescriptions() {
-        guard let (needle, mode) = matchContext else { matchDescriptions = [:]; return }
-        let scope: SearchMatchScope
-        switch mode {
-        case .performer: scope = .performer
-        case .creator: scope = .creator
-        case .title, .lyrics: matchDescriptions = [:]; return
-        }
-        let trimmed = needle.trimmingCharacters(in: .whitespacesAndNewlines)
-        let rows = displayedSongs + fuzzySongs
-        guard !trimmed.isEmpty, !rows.isEmpty else { matchDescriptions = [:]; return }
-        let texts = searchMatchTexts(
-            rows: rows.map {
-                SearchMatchRowInput(performerLabels: Self.performerLabels(of: $0),
-                                    lyricist: $0.song.lyricist, composer: $0.song.composer,
-                                    arranger: $0.song.arranger)
-            },
-            scope: scope, needle: trimmed)
-        var result: [String: String] = [:]
-        for (row, text) in zip(rows, texts) {
-            if let text { result[row.song.id] = text }
-        }
-        matchDescriptions = result
-    }
-
-    /// 説明の組み立てに渡す、行の歌唱者の表記 (優先順)。最後に歌唱アイドル名の連結を置く
-    /// (song_artists 未整備の曲でも当たった人が出るように)。
-    private static func performerLabels(of item: SongWithArtists) -> [String] {
-        [item.song.unitName, item.song.singerLabel, item.artistNames,
-         item.performerIdols.map(\.name).joined(separator: "、")]
-            .compactMap { $0 }
-            .filter { !$0.isEmpty }
+    /// 歌詞の検索語に当たった曲を引いて持つ (`nil` を渡すと捨てる)。
+    func setLyricsHits(_ hits: [String: [LyricsSnippet]]?) {
+        lyricsHits = hits
     }
 
     /// 一覧行アイコン用のマイマーク集合・回収数を bulk 取得する。
@@ -536,27 +428,12 @@ final class SongListViewModel {
 
 /// SongListView の現在の UI 状態を、データ取得に必要な純粋値へまとめたリクエスト。
 struct SongListRequest: Equatable {
-    var filter: SongSearchFilter
-    var sortOrder: SongSortOrder
-    var sortAscending: Bool?
-    var showOtherBrand: Bool
-    /// ライブ履歴のみのファントム曲を除外するか (曲一覧ブラウズ用)。
-    var excludeLiveOnly: Bool
-    var collectFilter: SongCollectFilter
-    var myMarkFilter: SongMyMarkFilter
-    var selectedTagCount: Int
-    /// 「コールガイドがある曲のみ」が要求されているか。集合の解決自体は VM が持つ。
-    var callGuideOnly: Bool = false
-    /// 「歌詞のタイミングがある曲のみ」が要求されているか。集合の解決は VM が持つ。
-    var lyricTimingOnly: Bool = false
-    var partsOnly: Bool = false
-    /// 「歌詞がある曲のみ」が要求されているか。集合の解決は VM が持つ。
-    var lyricsOnly: Bool = false
-    /// 「KAMISABI 収録曲のみ」が要求されているか。判定はコアに渡すだけ。
-    var kamisabiOnly: Bool = false
-    var searchText: String
-    /// `searchText` を何に当てるか。歌詞のときは手元で絞れないので空文字が来る。
-    var searchScope: SongSearchMode = .title
+    /// 一覧を引く条件。絞り込みシート・検索欄の文・端末 AI の答え・画面の軸 (ブランド・マイマーク・
+    /// タグ・コール等・KAMISABI・並び) を合わせたもの。端末の集合の解決は VM が持つ。
+    var query: SongSearchQuery
+    /// 検索欄の文と外した札 (0 曲のとき、文だけなら何曲かを数えるため)。
+    var text: String = ""
+    var dismissed: [String] = []
 }
 
 extension SongSortOrder {

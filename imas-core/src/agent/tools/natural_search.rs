@@ -77,6 +77,75 @@ pub fn pick_model(available: &[String], saved: Option<&str>) -> Option<String> {
     available.first().cloned()
 }
 
+/// 前のやり取り 1 回ぶん (続けて聞くとき)。
+#[derive(Debug, Clone, Default)]
+pub struct Turn {
+    pub question: String,
+    pub interpretation: String,
+    pub song_ids: Vec<String>,
+}
+
+/// 会話の形のリクエスト。楽曲一覧の検索欄から来た文には、アプリの読み取り (札と、拾えなかった語) を
+/// 添える。前のやり取りがあれば、その質問と答え (読み取りと曲名) を先に積む。
+pub fn chat_request(snap: &Snapshot, history: &[Turn], query: &str, today_key: &str) -> Option<Request> {
+    let mut req = request(query, today_key)?;
+    let mut input: Vec<String> = Vec::new();
+    for t in history {
+        input.push(json!({ "role": "user", "content": t.question.trim() }).to_string());
+        input.push(json!({ "role": "assistant", "content": turn_summary(snap, t) }).to_string());
+    }
+    let read = crate::domain::song_sentence::parse_song_sentence(snap, query, &[], today_key);
+    let mut content = query.trim().to_string();
+    if !read.chips.is_empty() || !read.unmatched_words.is_empty() {
+        let chips: Vec<String> = read.chips.iter().map(|c| format!("{} {}", c.kind, c.name).trim().to_string()).collect();
+        content.push_str(&format!(
+            "\n\n(アプリの検索欄の読み取り: 条件 = {} / 読み取れなかった語 = {})",
+            if chips.is_empty() { "なし".to_string() } else { chips.join("、") },
+            if read.unmatched_words.is_empty() { "なし".to_string() } else { read.unmatched_words.join("、") },
+        ));
+    }
+    input.push(json!({ "role": "user", "content": content }).to_string());
+    req.input = input;
+    Some(req)
+}
+
+/// 前の答えを、次の往復に積む一文にする (読み取りと曲名)。
+fn turn_summary(snap: &Snapshot, t: &Turn) -> String {
+    let titles: Vec<&str> = t
+        .song_ids
+        .iter()
+        .filter_map(|id| snap.song_index_by_id.get(id))
+        .map(|&i| snap.songs[i as usize].title.as_str())
+        .take(20)
+        .collect();
+    let mut out = t.interpretation.trim().to_string();
+    if !titles.is_empty() {
+        out.push_str(&format!(" (曲: {})", titles.join("、")));
+    }
+    if out.is_empty() { "当てはまるものは見つかりませんでした".to_string() } else { out }
+}
+
+/// 答えの下の入力欄に添える、続けて聞く例。当たった曲が複数のユニット (歌唱の名義) に
+/// 分かれているとき、いちばん多い名義に絞る言い方 (「Sonic Heart (and Signal) の曲だけ」)。
+/// 絞れない (1 つの名義だけ・曲が 1 曲以下) なら None。
+pub fn follow_up_hint(snap: &Snapshot, song_ids: &[String]) -> Option<String> {
+    let mut counts: Vec<(String, usize)> = Vec::new();
+    for id in song_ids {
+        let Some(&i) = snap.song_index_by_id.get(id) else { continue };
+        let s = &snap.songs[i as usize];
+        let Some(name) = s.unit_name.as_deref().or(s.singer_label.as_deref()).filter(|n| !n.trim().is_empty()) else { continue };
+        match counts.iter_mut().find(|(n, _)| n == name) {
+            Some((_, c)) => *c += 1,
+            None => counts.push((name.to_string(), 1)),
+        }
+    }
+    if counts.len() < 2 {
+        return None;
+    }
+    counts.sort_by_key(|c| std::cmp::Reverse(c.1));
+    Some(format!("{}の曲だけ", counts[0].0))
+}
+
 /// 1 回の検索のリクエスト。語が受けられない長さなら None。
 pub fn request(query: &str, today_key: &str) -> Option<Request> {
     if !accepts(query) {
@@ -97,6 +166,14 @@ fn instructions(today_key: &str) -> String {
 利用者が打った文に当てはまる曲・アイドル・ライブを、ツールで DB を引いて探します。今日は {today_key} (日本時間) です。
 
 - 事実は必ずツールで引く。記憶で答えない。
+- 曲を探すときは、まず search_songs に検索欄に打つような文を渡す (アプリの楽曲一覧と同じ読み取り)。
+  読み取れなかった語 (unmatched_words) だけをあなたが解く。名前なら find_names で正しい名前を引いて
+  文を書き直し、曲の雰囲気や由来なら候補の曲を get_song で見て選ぶ。
+- 名前を似た綴りの別の名前に読み替えない。カナで書かれた英字の名前・読み・略し方は find_names で引く
+  (「リフラクション」は PJ: REFRAC7IONS。リフレクションではない)。
+- 利用者の文の後ろに「アプリの検索欄の読み取り」が付いていたら、その条件は確かなものとして使い、
+  読み取れなかった語の解き方に集中する。
+- 続けて聞かれたら (前のやり取りがあれば)、前の答えの条件に今の頼みを足して探し直す。
 - id は resolve か search などツールの結果に出てきたものだけを使う。名前から id を組み立てない。
 - 略称・愛称・言い換え (「ミリシタ」「デレ」「10th」など) はあなたが読み解いて、ツールの引数に直す。
 - 0 件だったら、語を分けたり軸を 1 つ外したりして引き直す。ツールが返す手がかりに従う。
@@ -220,6 +297,29 @@ mod tests {
     use crate::test_support::bundle_snapshot;
 
     const TODAY: &str = "2026-11-16";
+
+    #[test]
+    fn 会話のリクエストは前のやり取りとアプリの読み取りを積む() {
+        let snap = crate::test_support::bundle_snapshot();
+        let history = vec![Turn { question: "リフラクションの曲".into(), interpretation: "PJ: REFRAC7IONS の曲".into(), song_ids: vec![] }];
+        let req = chat_request(snap, &history, "リフラクションの爽やかな曲", "2026-12-20").unwrap();
+        assert_eq!(req.input.len(), 3);
+        let last: Value = serde_json::from_str(req.input.last().unwrap()).unwrap();
+        let content = last["content"].as_str().unwrap();
+        assert!(content.contains("シリーズ PJ: REFRAC7IONS"), "{content}");
+        assert!(content.contains("爽やか"), "{content}");
+        let first: Value = serde_json::from_str(&req.input[1]).unwrap();
+        assert_eq!(first["role"], "assistant");
+    }
+
+    #[test]
+    fn 続けて聞く例は当たった曲の名義で絞る() {
+        let snap = crate::test_support::bundle_snapshot();
+        let ids: Vec<String> = snap.songs.iter().filter(|s| s.series_group.as_deref() == Some("PJ: REFRAC7IONS")).map(|s| s.id.clone()).collect();
+        let hint = follow_up_hint(snap, &ids).unwrap();
+        assert!(hint.ends_with("の曲だけ"), "{hint}");
+        assert_eq!(follow_up_hint(snap, &ids[..1]), None);
+    }
 
     #[test]
     fn 受ける語は2字から200字で前後の空白は数えない() {

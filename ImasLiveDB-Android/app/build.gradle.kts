@@ -322,6 +322,8 @@ dependencies {
     implementation(libs.zxing.core)
     // 歌詞カードの文字認識 (端末内だけ。画像は送らず保存もしない)
     implementation(libs.mlkit.text.recognition.japanese)
+    // 楽曲の検索の文を端末の AI (Gemini Nano) で読む (対応機種だけ。文は端末の外に出さない)
+    implementation(libs.mlkit.genai.prompt)
 
     // Debug
     debugImplementation(libs.androidx.ui.tooling)
