@@ -1090,14 +1090,17 @@ pub struct SongSearchAiShape {
 /// 札を 1 枚積む (積めたら真。外した札・同じ札は積まない)。
 type ChipPush<'a> = dyn FnMut(&mut SongSentence, String, &str, String, Option<&str>) -> bool + 'a;
 
-/// AI の答えを条件と札にする。`dismissed` は札を外した鍵。
-pub fn song_sentence_from_ai(snap: &Snapshot, ai: &SongSearchAiShape, dismissed: &[String]) -> SongSentence {
+/// AI の答えを条件と札にする。`dismissed` は札を外した鍵。`picked` は規則が文から拾った札で、
+/// 同じ名前 (鍵の `text:` が `ai:` になっただけのもの) は札にも条件にも足さない
+/// (足すと札が二重に並び、同じ人・会場の条件が別々に掛かって曲が減る)。
+pub fn song_sentence_from_ai(snap: &Snapshot, ai: &SongSearchAiShape, dismissed: &[String], picked: &[SearchChip]) -> SongSentence {
     let dismissed: HashSet<&str> = dismissed.iter().map(String::as_str).collect();
+    let picked: HashSet<String> = picked.iter().map(|c| c.key.replacen("text:", "ai:", 1)).collect();
     let lookup = Lookup::new(snap);
     let mut out = SongSentence::default();
     let mut perf = PerformedCondition::default();
     let mut push = |out: &mut SongSentence, key: String, kind: &str, name: String, detail: Option<&str>| -> bool {
-        if dismissed.contains(key.as_str()) || out.chips.iter().any(|c| c.key == key) {
+        if dismissed.contains(key.as_str()) || picked.contains(&key) || out.chips.iter().any(|c| c.key == key) {
             return false;
         }
         let mut chip = SearchChip::new(key, kind, name);
@@ -1272,7 +1275,7 @@ pub fn song_search_view(
     let mut chips = sentence.chips;
     let mut unmatched = sentence.unmatched_words;
     if let Some(ai) = ai {
-        let from_ai = song_sentence_from_ai(snap, ai, dismissed);
+        let from_ai = song_sentence_from_ai(snap, ai, dismissed, &chips);
         // AI が答えたなら、規則が曲名の語にした拾い残しは AI の答え (曲名の語を含む) に置き換える。
         query.words.retain(|w| !unmatched.contains(w));
         query = query.merged(&SongSearchQuery { words: Vec::new(), ..from_ai.query.clone() });
@@ -1658,7 +1661,7 @@ mod tests {
             venues: vec!["武道館".into()],
             ..SongSearchAiShape::default()
         };
-        let s = song_sentence_from_ai(bundle_snapshot(), &ai, &[]);
+        let s = song_sentence_from_ai(bundle_snapshot(), &ai, &[], &[]);
         let got: Vec<String> = s.chips.iter().map(|c| format!("{} {} {:?}", c.kind, c.name, c.detail)).collect();
         assert_eq!(got, ["歌唱 如月千早 None", "歌唱 存在しない人 Some(\"見つからない\")", "会場 日本武道館 None"]);
         assert_eq!(count(&s.query), 40);
@@ -1674,6 +1677,23 @@ mod tests {
         assert_eq!(v.query.song_types, [SongTypeFilter::Solo]);
         let v = song_search_view(bundle_snapshot(), "千早のふわふわしたやつ", &[], &sheet, None, TODAY);
         assert!(v.needs_ai);
+    }
+
+    #[test]
+    fn view_does_not_repeat_names_the_rules_already_picked() {
+        // 規則が「千早」「武道館」を拾った文に、端末の AI が同じ名前を答えても札は 1 枚ずつ。
+        let ai = SongSearchAiShape {
+            singers: vec!["如月千早".into()],
+            venues: vec!["日本武道館".into()],
+            ..SongSearchAiShape::default()
+        };
+        let text = "千早が武道館で歌ったしっとりした曲";
+        let rules = song_search_view(bundle_snapshot(), text, &[], &SongSearchQuery::default(), None, TODAY);
+        let v = song_search_view(bundle_snapshot(), text, &[], &SongSearchQuery::default(), Some(&ai), TODAY);
+        let labels: Vec<String> = v.chips.iter().map(|c| format!("{} {}", c.kind, c.name)).collect();
+        assert_eq!(labels, ["歌唱 如月千早", "会場 日本武道館"]);
+        assert_eq!(v.query.singers, rules.query.singers);
+        assert_eq!(v.query.performed, rules.query.performed);
     }
 
     #[test]
