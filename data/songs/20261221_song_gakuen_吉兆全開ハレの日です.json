@@ -1,0 +1,26 @@
+{
+ "title": "曲「吉兆全開ハレの日です！！」(gakuen) の追加",
+ "author": "Claude",
+ "source": [
+  "https://x.com/gkmas_official/status/2134968888110845967 (2026-12-21 20:07 JST、学マス年末配信。莉波が歌唱する「吉兆全開ハレの日です！！」のライブシーンを紹介。作詞・作曲・編曲：チバニャン)",
+  "derived:release_date は上のポストで初めて公開された日 (JST)。title_kana は曲名から起こした読み (公式未確認)"
+ ],
+ "songs": [
+  {
+   "id": "gakuen_吉兆全開ハレの日です",
+   "title": "吉兆全開ハレの日です！！",
+   "title_kana": "きっちょうぜんかいはれのひです",
+   "brand_id": "gakuen",
+   "song_type": "solo",
+   "release_date": "2026-12-21",
+   "composer": "チバニャン",
+   "lyricist": "チバニャン",
+   "arranger": "チバニャン",
+   "singer_label": "姫崎莉波",
+   "first_appearance_note": "学マス年末配信でライブシーンを公開",
+   "original_singers": [
+    "gakuen_姫崎莉波"
+   ]
+  }
+ ]
+}
