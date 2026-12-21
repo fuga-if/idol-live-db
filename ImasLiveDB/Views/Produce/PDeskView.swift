@@ -239,6 +239,8 @@ struct PDeskView: View {
             navPath.append(PollRoute.detail(pollId))
         case .myContributions:
             navPath.append(MyRecordRoute.myContributions)
+        case .myVotes:
+            navPath.append(MyRecordRoute.myVotes)
         case .songs(let ids, let title):
             sheetDestination = .filteredSongs(.songIds(ids, title: title))
         case .show(let showId):

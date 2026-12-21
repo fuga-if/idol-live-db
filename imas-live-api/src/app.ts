@@ -13,7 +13,7 @@ import { gateCommunityRead, appAttestRoutes } from "./routes/app_attest";
 import { appLinksRoutes } from "./routes/app_links";
 import { syncManifestRoutes } from "./routes/sync_manifest";
 import { minimumVersionRoutes } from "./routes/minimum_version";
-import { deskRoutes, deskReadsRoutes } from "./routes/desk";
+import { deskRoutes, deskReadsRoutes, pollResultsRoutes } from "./routes/desk";
 import { authRoutes } from "./routes/auth";
 import { usersRoutes } from "./routes/users";
 import { handlesRoutes } from "./routes/handles";
@@ -65,6 +65,7 @@ function handleRoot(ctx: RouteContext): Response {
       "GET /minimum-version",
       "GET /desk?days=14",
       "GET|PUT /me/desk-reads",
+      "GET /me/poll-results?days=14",
       "POST /edits",
       "GET /edits?brand_id=&record_type=&editor_id=&page=1&limit=20",
       "GET /me/edits?page=1&limit=20",
@@ -205,6 +206,8 @@ const ROUTES: readonly Entry[] = [
   deskRoutes,
   // Pデスクの既読 (ログイン中だけ端末をまたいで揃える)。
   deskReadsRoutes,
+  // Pデスクの「お題の結果」(自分が投票して締め切られたお題と投票先の順位)。人ごとなのでキャッシュしない。
+  pollResultsRoutes,
   authRoutes,
   // 手応え (Good の新着・セトリの閲覧数) と公演の奥付。/users/me/credit は usersRoutes より前。
   contributionFeedbackRoutes,

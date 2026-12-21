@@ -121,6 +121,8 @@ pub enum PDeskLink {
     Note { note_id: String },
     Poll { poll_id: String },
     MyContributions,
+    /// 投票の記録 (自分が投票したお題の一覧)。
+    MyVotes,
 }
 
 #[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
@@ -203,6 +205,11 @@ pub struct PDeskPersonal {
     pub read_before_ms: i64,
     /// この画面を開く前に最後に見た時刻 (epoch ミリ秒)。「ここまで読んだ」の線の位置。
     pub seen_before_ms: Option<i64>,
+    /// `GET /me/poll-results` の応答 (自分が投票して締め切られたお題と投票先の順位)。
+    /// あればお題の結果の行はこれから作る。`None` (未ログイン・読めない) なら `voted_poll_ids` と
+    /// `GET /desk` の締め切ったお題から作る (受付中のお題が多いと `/desk` には入らない)。
+    #[uniffi(default = None)]
+    pub poll_results_json: Option<String>,
 }
 
 #[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
@@ -260,6 +267,7 @@ fn item_brands(lookup: &dyn DeskLookup, desk: &DeskResponse, item: &PDeskItem) -
                 .map(|n| n.brands.iter().filter_map(|c| official_news_brand_id(c)).map(String::from).collect())
                 .unwrap_or_default()
         }
+        // 結果の行 (`/me/poll-results` から作ったもの) は作るときにブランドで絞ってある。
         (PDeskKind::Poll | PDeskKind::PollResult, PDeskLink::Poll { poll_id }) => {
             let Some(p) = desk.polls.iter().find(|p| &p.id == poll_id) else { return vec![] };
             let mut b = p.scope_brand_ids.clone();
@@ -313,6 +321,9 @@ pub fn first_read_before_ms(now_epoch_seconds: i64) -> i64 {
 
 /// 一度に届ける投票の依頼の数。
 const POLL_REQUESTS_SHOWN: usize = 5;
+/// 1 日に 1 件ずつ並べるお題の結果の数。これを超えたら、ここから 1 件減らして残りを「ほか N件」の 1 行にまとめる
+/// (1 日に 10 件以上の結果が出る人がいる。2026-12-21 fuga「この形で作って」)。
+const POLL_RESULTS_PER_DAY: usize = 3;
 /// 詳細に並べる曲名の数。
 const TITLES_SHOWN: usize = 3;
 
@@ -461,6 +472,69 @@ struct UpdateJson {
     at: i64,
 }
 
+/// `GET /me/poll-results` の応答。
+#[derive(serde::Deserialize, Default)]
+#[serde(default)]
+struct PollResultsResponse {
+    polls: Vec<PollResultJson>,
+}
+
+#[derive(serde::Deserialize, Default)]
+#[serde(default, rename_all = "camelCase")]
+struct PollResultJson {
+    id: String,
+    title: String,
+    ends_at: i64,
+    hide_interim: bool,
+    target_type: String,
+    subject_type: Option<String>,
+    subject_id: Option<String>,
+    scope_brand_ids: Vec<String>,
+    /// 順位の高い順。
+    picks: Vec<PollPickJson>,
+}
+
+#[derive(serde::Deserialize, Default)]
+#[serde(default, rename_all = "camelCase")]
+struct PollPickJson {
+    entity_id: String,
+    rank: u32,
+    tied: bool,
+}
+
+/// 結果の行の下の行。投票先の名前は曲・アイドル・公演のときだけ引ける。
+fn poll_result_detail(lookup: &dyn DeskLookup, poll: &PollResultJson) -> Option<String> {
+    if poll.hide_interim {
+        // 途中の票を伏せていたお題は、行で順位を見せない (開いて見る)。
+        return Some("伏せていた順位が出ました".into());
+    }
+    let mut picks: Vec<&PollPickJson> = poll.picks.iter().filter(|p| p.rank > 0).collect();
+    picks.sort_by_key(|p| p.rank);
+    let best = picks.first()?;
+    let name = match poll.target_type.as_str() {
+        "song" => lookup.song(&best.entity_id).map(|s| s.title),
+        "idol" => lookup.idol(&best.entity_id).map(|i| i.name),
+        "show" => lookup.show(&best.entity_id).map(|s| s.name),
+        _ => None,
+    }
+    .filter(|n| !n.is_empty());
+    let rank = if best.tied { format!("同率 {}位", best.rank) } else { format!("{}位", best.rank) };
+    Some(match (name, picks.len()) {
+        (Some(n), 1) if best.rank == 1 => format!("投票した「{n}」が {rank}"),
+        (Some(n), 1) => format!("投票した「{n}」は {rank}"),
+        (Some(n), k) => {
+            let unit = match poll.target_type.as_str() {
+                "idol" => "人",
+                "song" => "曲",
+                _ => "つ",
+            };
+            format!("投票した{k}{unit}のうち「{n}」が {rank}")
+        }
+        (None, 1) => format!("投票先は {rank}"),
+        (None, _) => format!("投票先のうち最高は {rank}"),
+    })
+}
+
 #[derive(serde::Deserialize, Default)]
 #[serde(default, rename_all = "camelCase")]
 struct PollJson {
@@ -496,9 +570,11 @@ struct Entry {
     item: PDeskItem,
     /// JST の日 (yyyy-MM-dd)。これからの予定は今日。
     day: String,
-    /// 日の中の並び: 自分のもの → これからの予定 (近い順) → 新しい順。
+    /// 日の中の並び: 自分のもの → `order` の小さい順 → これからの予定 (近い順) → 新しい順。
     upcoming_at: Option<i64>,
     at_ms: i64,
+    /// 日の中で決めた並び (お題の結果の行)。ほかの行は 0。
+    order: u32,
 }
 
 fn day_of_ms(ms: i64) -> String {
@@ -589,7 +665,7 @@ pub fn build_p_desk(lookup: &dyn DeskLookup, req: &PDeskRequest) -> PDesk {
             Some(d) if d >= today => (today_s.clone(), Some(at_ms)),
             _ => (day_of_ms(at_ms), None),
         };
-        entries.push(Entry { item, day, upcoming_at, at_ms });
+        entries.push(Entry { item, day, upcoming_at, at_ms, order: 0 });
     };
 
     // ---- 公式ニュース ----
@@ -782,6 +858,8 @@ pub fn build_p_desk(lookup: &dyn DeskLookup, req: &PDeskRequest) -> PDesk {
     }
 
     // ---- お題: 投票の依頼 (受付中でまだ投票していないもの) と、投票したお題の結果 ----
+    let poll_results: Option<PollResultsResponse> =
+        p.poll_results_json.as_deref().and_then(|j| serde_json::from_str(j).ok());
     let mut requests: Vec<(bool, i64, PDeskItem)> = Vec::new();
     for poll in &desk.polls {
         if poll.id.is_empty() || poll.title.is_empty() {
@@ -791,7 +869,8 @@ pub fn build_p_desk(lookup: &dyn DeskLookup, req: &PDeskRequest) -> PDesk {
         let votes = poll.total_votes.filter(|n| *n > 0).map(|n| format!("{n} 票"));
         if poll.ends_at <= now_ms {
             // 締め切った: 投票したお題だけ、締切の日に「結果が出ました」。
-            if !has_voted {
+            // `/me/poll-results` を読めたときは、結果の行はそちらから作る (下)。
+            if !has_voted || poll_results.is_some() {
                 continue;
             }
             push(
@@ -858,6 +937,87 @@ pub fn build_p_desk(lookup: &dyn DeskLookup, req: &PDeskRequest) -> PDesk {
     requests.sort_by(|a, b| b.0.cmp(&a.0).then(a.1.cmp(&b.1)));
     for (_, ends_at, item) in requests.into_iter().take(POLL_REQUESTS_SHOWN) {
         push(item, ends_at, Some(today));
+    }
+
+    // ---- お題の結果 (`/me/poll-results`): 締切の日ごとに、自分に関係あるもの → 順位の高いもの → 新しいものの順に
+    //      POLL_RESULTS_PER_DAY 件まで。多い日は残りを「ほか N件」の 1 行にまとめて投票の記録へ。
+    let mut result_entries: Vec<Entry> = Vec::new();
+    if let Some(results) = &poll_results {
+        let wanted: HashSet<&str> = req.brand_ids.iter().map(String::as_str).collect();
+        let mut by_day: std::collections::BTreeMap<String, Vec<(bool, u32, &PollResultJson)>> = Default::default();
+        for poll in &results.polls {
+            if poll.id.is_empty() || poll.title.is_empty() || poll.picks.is_empty() || poll.ends_at > now_ms {
+                continue;
+            }
+            let idol_brand = match (poll.subject_type.as_deref(), poll.subject_id.as_deref()) {
+                (Some("idol"), Some(id)) => lookup.idol(id).and_then(|i| i.brand_id),
+                _ => None,
+            };
+            if !wanted.is_empty() {
+                let brands: Vec<&str> = poll.scope_brand_ids.iter().map(String::as_str).chain(idol_brand.as_deref()).collect();
+                if !brands.is_empty() && !brands.iter().any(|b| wanted.contains(b)) {
+                    continue;
+                }
+            }
+            let mine = match (poll.subject_type.as_deref(), poll.subject_id.as_deref()) {
+                (Some("idol"), Some(id)) => p.pick_idol_ids.iter().any(|x| x == id),
+                (Some("show"), Some(id)) => attended.contains(id),
+                (Some("event"), Some(id)) => planned.contains(id),
+                _ => false,
+            } || poll.scope_brand_ids.iter().any(|b| pick_brands.contains(b));
+            // 伏せていたお題は順位を出さないので、並びでは順位を見ない (最後に回さない)。
+            let best = if poll.hide_interim { 1 } else { poll.picks.iter().map(|x| x.rank).filter(|r| *r > 0).min().unwrap_or(u32::MAX) };
+            by_day.entry(day_of_ms(poll.ends_at)).or_default().push((mine, best, poll));
+        }
+        for (day, mut list) in by_day {
+            list.sort_by(|a, b| b.0.cmp(&a.0).then(a.1.cmp(&b.1)).then(b.2.ends_at.cmp(&a.2.ends_at)).then(a.2.id.cmp(&b.2.id)));
+            let shown = if list.len() > POLL_RESULTS_PER_DAY { POLL_RESULTS_PER_DAY - 1 } else { list.len() };
+            for (i, (_, _, poll)) in list.iter().take(shown).enumerate() {
+                result_entries.push(Entry {
+                    item: PDeskItem {
+                        id: format!("poll_result:{}", poll.id),
+                        kind: PDeskKind::PollResult,
+                        leading: PDeskLeading::Symbol { symbol: PDeskSymbol::Poll },
+                        accent_color: None,
+                        kicker: "お題の結果".into(),
+                        title: poll.title.clone(),
+                        detail: poll_result_detail(lookup, poll),
+                        link: PDeskLink::Poll { poll_id: poll.id.clone() },
+                        is_mine: true,
+                        is_unread: false,
+                        marks_read_on_view: true,
+                        marker_above: false,
+                    },
+                    day: day.clone(),
+                    upcoming_at: None,
+                    at_ms: poll.ends_at,
+                    order: i as u32 + 1,
+                });
+            }
+            let rest = &list[shown..];
+            if !rest.is_empty() {
+                result_entries.push(Entry {
+                    item: PDeskItem {
+                        id: format!("poll_results_more:{}:{}", day, rest.len()),
+                        kind: PDeskKind::PollResult,
+                        leading: PDeskLeading::Symbol { symbol: PDeskSymbol::Poll },
+                        accent_color: None,
+                        kicker: "お題の結果".into(),
+                        title: format!("ほか {}件のお題も締め切られました", rest.len()),
+                        detail: Some("投票の記録で見る".into()),
+                        link: PDeskLink::MyVotes,
+                        is_mine: true,
+                        is_unread: false,
+                        marks_read_on_view: true,
+                        marker_above: false,
+                    },
+                    day: day.clone(),
+                    upcoming_at: None,
+                    at_ms: rest.iter().map(|x| x.2.ends_at).max().unwrap_or(0),
+                    order: shown as u32 + 1,
+                });
+            }
+        }
     }
 
     // ---- ブログ ----
@@ -1064,6 +1224,8 @@ pub fn build_p_desk(lookup: &dyn DeskLookup, req: &PDeskRequest) -> PDesk {
         }
     }
 
+    entries.extend(result_entries);
+
     // ---- ブランドの絞り込み (分からない行は残す) ----
     if !req.brand_ids.is_empty() {
         let wanted: HashSet<&str> = req.brand_ids.iter().map(String::as_str).collect();
@@ -1096,6 +1258,7 @@ pub fn build_p_desk(lookup: &dyn DeskLookup, req: &PDeskRequest) -> PDesk {
         b.day
             .cmp(&a.day)
             .then(b.item.is_mine.cmp(&a.item.is_mine))
+            .then(a.order.cmp(&b.order))
             .then(b.upcoming_at.is_some().cmp(&a.upcoming_at.is_some()))
             .then(a.upcoming_at.cmp(&b.upcoming_at))
             .then(b.at_ms.cmp(&a.at_ms))
@@ -1621,6 +1784,120 @@ mod tests {
         assert_eq!(desk.days[0].title, "昨日");
         assert_eq!(desk.days[0].items[0].title, "「お題done」の結果が出ました");
         assert_eq!(desk.days[0].items[0].kind, PDeskKind::PollResult);
+    }
+
+    /// `/me/poll-results` のお題 1 件。picks は (entity_id, rank, tied)。
+    fn result_json(id: &str, ended_h_ago: i64, target: &str, hide: bool, picks: &[(&str, u32, bool)], extra: &str) -> String {
+        let picks: Vec<String> = picks
+            .iter()
+            .map(|(e, r, t)| format!(r#"{{"entityId":"{e}","rank":{r},"tied":{t}}}"#))
+            .collect();
+        format!(
+            r#"{{"id":"{id}","title":"お題{id}","endsAt":{},"hideInterim":{hide},"targetType":"{target}","picks":[{}]{extra}}}"#,
+            NOW * 1000 - ended_h_ago * HOUR,
+            picks.join(",")
+        )
+    }
+
+    fn results_req(polls: &[String]) -> PDeskRequest {
+        let mut r = req("{}");
+        r.personal.poll_results_json = Some(format!(r#"{{"polls":[{}]}}"#, polls.join(",")));
+        r
+    }
+
+    fn results_lookup() -> Fake {
+        let mut f = Fake::default();
+        f.songs.insert("s1".into(), ("月のテンペスト".into(), Some("cg".into())));
+        f.idols.push(("i1".into(), "天海春香".into(), Some("as".into()), None));
+        f
+    }
+
+    #[test]
+    fn poll_results_say_where_my_vote_placed() {
+        let r = results_req(&[
+            result_json("one", 1, "song", false, &[("s1", 2, false)], ""),
+            result_json("win", 2, "song", false, &[("s1", 1, false)], ""),
+            result_json("tie", 3, "song", false, &[("s1", 5, true)], ""),
+        ]);
+        let desk = build_p_desk(&results_lookup(), &r);
+        let items = &desk.days[0].items;
+        let rows: Vec<(&str, &str, Option<&str>)> =
+            items.iter().map(|i| (i.kicker.as_str(), i.title.as_str(), i.detail.as_deref())).collect();
+        assert_eq!(
+            rows,
+            vec![
+                ("お題の結果", "お題win", Some("投票した「月のテンペスト」が 1位")),
+                ("お題の結果", "お題one", Some("投票した「月のテンペスト」は 2位")),
+                ("お題の結果", "お題tie", Some("投票した「月のテンペスト」は 同率 5位")),
+            ]
+        );
+        assert!(items.iter().all(|i| i.kind == PDeskKind::PollResult && i.is_mine && i.is_unread));
+        assert_eq!(items[0].link, PDeskLink::Poll { poll_id: "win".into() });
+        assert_eq!(items[0].id, "poll_result:win");
+    }
+
+    #[test]
+    fn poll_results_with_several_picks_unknown_names_and_hidden_ranks() {
+        let r = results_req(&[
+            result_json("many", 1, "idol", false, &[("i1", 1, false), ("ix", 4, false), ("iy", 9, false)], ""),
+            result_json("unit", 2, "unit", false, &[("u1", 4, false)], ""),
+            result_json("hidden", 3, "song", true, &[("s1", 1, false)], ""),
+        ]);
+        let desk = build_p_desk(&results_lookup(), &r);
+        let details: Vec<(&str, Option<&str>)> = desk.days[0].items.iter().map(|i| (i.title.as_str(), i.detail.as_deref())).collect();
+        assert_eq!(
+            details,
+            vec![
+                ("お題many", Some("投票した3人のうち「天海春香」が 1位")),
+                ("お題hidden", Some("伏せていた順位が出ました")),
+                ("お題unit", Some("投票先は 4位")),
+            ]
+        );
+    }
+
+    #[test]
+    fn many_poll_results_on_one_day_fold_into_one_row_to_my_votes() {
+        let polls: Vec<String> = (1..=6)
+            .map(|i| result_json(&format!("p{i}"), i, "song", false, &[("s1", i as u32, false)], ""))
+            .collect();
+        let desk = build_p_desk(&results_lookup(), &results_req(&polls));
+        let items = &desk.days[0].items;
+        assert_eq!(items.iter().map(|i| i.id.as_str()).collect::<Vec<_>>(), vec!["poll_result:p1", "poll_result:p2", "poll_results_more:2026-12-05:4"]);
+        assert_eq!(items[2].title, "ほか 4件のお題も締め切られました");
+        assert_eq!(items[2].detail.as_deref(), Some("投票の記録で見る"));
+        assert_eq!(items[2].link, PDeskLink::MyVotes);
+        // ちょうど 3 件ならまとめない。
+        let desk = build_p_desk(&results_lookup(), &results_req(&polls[..3]));
+        assert_eq!(desk.days[0].items.len(), 3);
+        assert!(desk.days[0].items.iter().all(|i| i.link != PDeskLink::MyVotes));
+    }
+
+    #[test]
+    fn poll_results_about_my_pick_idol_come_first_and_brand_filter_applies() {
+        let mut r = results_req(&[
+            result_json("top", 1, "song", false, &[("s1", 1, false)], ""),
+            result_json("mine", 2, "song", false, &[("s1", 8, false)], r#","subjectType":"idol","subjectId":"i1""#),
+            result_json("other_brand", 3, "song", false, &[("s1", 2, false)], r#","scopeBrandIds":["sidem"]"#),
+        ]);
+        r.personal.pick_idol_ids = vec!["i1".into()];
+        let ids = |d: &PDesk| d.days[0].items.iter().map(|i| i.id.clone()).collect::<Vec<_>>();
+        assert_eq!(ids(&build_p_desk(&results_lookup(), &r)), vec!["poll_result:mine", "poll_result:top", "poll_result:other_brand"]);
+        r.brand_ids = vec!["as".into()];
+        assert_eq!(ids(&build_p_desk(&results_lookup(), &r)), vec!["poll_result:mine", "poll_result:top"]);
+    }
+
+    #[test]
+    fn server_poll_results_replace_the_device_log() {
+        // /desk に締め切ったお題があっても、/me/poll-results を読めたらそちらだけで作る (同じお題を 2 行にしない)。
+        let json = format!(r#"{{"polls":[{}]}}"#, poll_json("done", -2, ""));
+        let mut r = req(&json);
+        r.personal.voted_poll_ids = vec!["done".into()];
+        r.personal.poll_results_json = Some(format!(r#"{{"polls":[{}]}}"#, result_json("done", 2, "song", false, &[("s1", 3, false)], "")));
+        let desk = build_p_desk(&results_lookup(), &r);
+        let items: Vec<&PDeskItem> = desk.days.iter().flat_map(|d| d.items.iter()).collect();
+        assert_eq!(items.len(), 1);
+        assert_eq!(items[0].title, "お題done");
+        assert_eq!(items[0].detail.as_deref(), Some("投票した「月のテンペスト」は 3位"));
     }
 
     #[test]

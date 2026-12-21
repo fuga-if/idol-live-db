@@ -13,6 +13,12 @@
 //   }
 //   時刻はどれも epoch ミリ秒。days は 1〜60 (既定 14)。
 //
+//   GET /me/poll-results?days=14 (ログイン中だけ) — 自分が投票して締め切られたお題と、投票先の順位。
+//     { polls: [{ id, title, endsAt, hideInterim, targetType, subjectType, subjectId, scopeBrandIds,
+//                 picks: [{ entityId, rank, tied }] }] }   締切の新しい順。
+//     /desk の polls は受付中を先に 80 件までなので、受付中が多いと締め切ったお題が入らない
+//     (2026-12-21 に受付中 235 件)。結果の行はこちらから作る。票はサーバーにあるので端末をまたぐ。
+//
 // 誰が呼んでも同じなので公開キャッシュ (5 分)。人ごとのもの (フォロー中のノート・自分の投稿の手応え・
 // 担当・参加) はアプリが別の口から読み、並べ方 (日ごとの見出し・自分に関係あるものを先に) は
 // imas-core の p_desk.rs が決める。鍵の綴りは p_desk.rs のテストが見張る。
@@ -56,10 +62,15 @@ export const deskRoutes: readonly Route[] = [
   { method: "GET", path: "/desk", handler: (ctx) => handleDesk(ctx) },
 ];
 
+/** days= を 1〜60 に丸める (無ければ 14)。 */
+function deskDays(url: URL): number {
+  const n = parseInt(url.searchParams.get("days") ?? "", 10);
+  return Number.isFinite(n) ? Math.min(Math.max(n, 1), MAX_DAYS) : DEFAULT_DAYS;
+}
+
 async function handleDesk(ctx: RouteContext): Promise<Response> {
   const { env, url, json } = ctx;
-  const n = parseInt(url.searchParams.get("days") ?? "", 10);
-  const days = Number.isFinite(n) ? Math.min(Math.max(n, 1), MAX_DAYS) : DEFAULT_DAYS;
+  const days = deskDays(url);
   const now = Date.now();
   const since = now - days * 86400_000;
   const sinceSql = new Date(since).toISOString().slice(0, 19).replace("T", " ");
@@ -246,4 +257,72 @@ async function handleDeskReads(ctx: RouteContext, { user }: { user: AuthUser }):
     .bind(user.uid, JSON.stringify(merged.readIds), merged.readBefore, merged.lastSeen, Date.now())
     .run();
   return json(merged, 200, PRIVATE);
+}
+
+// ---------------------------------------------------------------------------
+// 自分が投票したお題の結果 (GET /me/poll-results)
+// ---------------------------------------------------------------------------
+
+/** 1 回に返すお題の上限 (多い人で 14 日に 300 件ほど)。 */
+const POLL_RESULTS_MAX = 400;
+
+export const pollResultsRoutes: readonly Route[] = [
+  { method: "GET", path: "/me/poll-results", handler: guarded(authUser)(handlePollResults) },
+];
+
+async function handlePollResults(ctx: RouteContext, { user }: { user: AuthUser }): Promise<Response> {
+  const { env, url, json } = ctx;
+  const days = deskDays(url);
+  const sinceSql = new Date(Date.now() - days * 86400_000).toISOString().slice(0, 19).replace("T", " ");
+  // 締め切ったお題を idx_polls_status_ends の範囲で読み、自分の票は (poll_id, user_id) の索引で引く
+  // (poll_votes に user_id だけの索引は無いので、user_id から読むと表を全部なめる)。
+  const { results: polls } = await env.DB.prepare(
+    `SELECT p.id, p.title, p.ends_at, p.hide_interim, p.target_type, p.subject_type, p.subject_id, p.scope_brand_ids
+       FROM polls p
+      WHERE p.status = 'active' AND p.ends_at <= datetime('now') AND p.ends_at > ?1
+        AND EXISTS (SELECT 1 FROM poll_votes v WHERE v.poll_id = p.id AND v.user_id = ?2)
+      ORDER BY p.ends_at DESC
+      LIMIT ${POLL_RESULTS_MAX}`
+  )
+    .bind(sinceSql, user.uid)
+    .all<{
+      id: string; title: string; ends_at: string; hide_interim: number; target_type: string;
+      subject_type: string | null; subject_id: string | null; scope_brand_ids: string | null;
+    }>();
+  const PRIVATE = { "Cache-Control": "private, no-store" };
+  if (!polls || polls.length === 0) return json({ polls: [] }, 200, PRIVATE);
+
+  // 投票先と順位。順位は票の多い順で、同じ票数は同じ順位 (次の順位は飛ぶ。コアの competition_ranks と同じ)。
+  const { results: picks } = await env.DB.prepare(
+    `SELECT v.poll_id, v.entity_id,
+            1 + (SELECT COUNT(*) FROM poll_entries e2 WHERE e2.poll_id = e.poll_id AND e2.vote_count > e.vote_count) AS rank,
+            (SELECT COUNT(*) FROM poll_entries e3 WHERE e3.poll_id = e.poll_id AND e3.vote_count = e.vote_count) AS same
+       FROM poll_votes v
+       JOIN poll_entries e ON e.poll_id = v.poll_id AND e.entity_id = v.entity_id
+      WHERE v.poll_id IN (SELECT value FROM json_each(?1)) AND v.user_id = ?2
+      ORDER BY rank ASC, v.entity_id ASC`
+  )
+    .bind(JSON.stringify(polls.map((p) => p.id)), user.uid)
+    .all<{ poll_id: string; entity_id: string; rank: number; same: number }>();
+  const byPoll = new Map<string, Array<{ entityId: string; rank: number; tied: boolean }>>();
+  for (const r of picks ?? []) {
+    const list = byPoll.get(r.poll_id) ?? [];
+    list.push({ entityId: r.entity_id, rank: Number(r.rank), tied: Number(r.same) > 1 });
+    byPoll.set(r.poll_id, list);
+  }
+
+  const out = polls
+    .map((p) => ({
+      id: p.id,
+      title: p.title,
+      endsAt: sqlTimeMs(p.ends_at),
+      hideInterim: p.hide_interim === 1,
+      targetType: p.target_type,
+      subjectType: p.subject_type ?? null,
+      subjectId: p.subject_id ?? null,
+      scopeBrandIds: parseScopeIds(p.scope_brand_ids) ?? [],
+      picks: byPoll.get(p.id) ?? [],
+    }))
+    .filter((p) => p.endsAt != null && p.picks.length > 0);
+  return json({ polls: out }, 200, PRIVATE);
 }

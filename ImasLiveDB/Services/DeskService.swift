@@ -12,6 +12,17 @@ enum DeskService {
         return String(data: data, encoding: .utf8)
     }
 
+    /// 自分が投票して締め切られたお題と投票先の順位 (`GET /me/poll-results`。ログイン中だけ)。
+    /// 応答はそのままコアに渡す。読めなければ nil (コアは端末の投票の記録から結果の行を作る)。
+    static func pollResults(days: UInt32) async -> String? {
+        guard await AuthService.shared.isSignedIn else { return nil }
+        guard let data = try? await APIClient.shared.requestKeepingRejection(
+            "GET", path: "/me/poll-results", queryItems: [URLQueryItem(name: "days", value: String(days))],
+            jsonBody: nil, authorized: true
+        ) else { return nil }
+        return String(data: data, encoding: .utf8)
+    }
+
     /// 端末をまたいで揃える既読 (ログイン中だけ)。
     struct Reads: Codable, Sendable {
         let readIds: [String]

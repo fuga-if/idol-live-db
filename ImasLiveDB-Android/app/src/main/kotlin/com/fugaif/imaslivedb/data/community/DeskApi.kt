@@ -32,6 +32,19 @@ class DeskApi(private val http: WorkerHttpClient) {
         list("/notes?sort=popular&limit=5", authorized = false, following = false)
     }
 
+    /**
+     * 自分が投票して締め切られたお題と投票先の順位 (`GET /me/poll-results`。ログイン中だけ呼ぶ)。
+     * 応答はそのままコアに渡す。読めなければ null (コアは端末の投票の記録から結果の行を作る)。
+     */
+    suspend fun pollResultsJson(days: UInt): String? = withContext(Dispatchers.IO) {
+        try {
+            val r = http.request("GET", "/me/poll-results?days=$days", authorized = true)
+            if (r.isSuccess && !r.body.isNullOrEmpty()) r.body else null
+        } catch (e: Exception) {
+            Log.w(TAG, "GET /me/poll-results failed: ${e.message}"); null
+        }
+    }
+
     /** 端末をまたいで揃える既読 (ログイン中だけ)。 */
     suspend fun reads(): com.fugaif.imaslivedb.ui.produce.PDeskViewModel.Reads? = withContext(Dispatchers.IO) {
         try {

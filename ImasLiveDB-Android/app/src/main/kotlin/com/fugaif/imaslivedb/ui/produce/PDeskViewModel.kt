@@ -189,6 +189,7 @@ class PDeskViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             val json = async { module.deskApi.deskJson(days) }
             val serverReads = async { if (module.authService.state.value.isSignedIn) module.deskApi.reads() else null }
+            val pollResults = async { if (module.authService.state.value.isSignedIn) module.deskApi.pollResultsJson(days) else null }
             val options = runCatching { module.snapshotStoreProvider.query { it.pDeskBrandOptions() } }.getOrNull()
             if (options != null) _uiState.value = _uiState.value.copy(brandOptions = options)
             val picks = marks.pickedIdols()
@@ -207,7 +208,8 @@ class PDeskViewModel(app: Application) : AndroidViewModel(app) {
                 votedPollIds = module.localPollVoteLog.allEntries().keys.toList(),
                 newMyLyrics = (feedback?.lyrics?.newPublishedCount ?: 0).coerceAtLeast(0).toUInt(),
                 newMyGoods = (feedback?.newGoodTotal ?: 0).coerceAtLeast(0).toUInt(),
-                readIds = emptyList(), readBeforeMs = 0L, seenBeforeMs = null
+                readIds = emptyList(), readBeforeMs = 0L, seenBeforeMs = null,
+                pollResultsJson = pollResults.await()
             )
             serverReads.await()?.let { merge(it) }
             // 読めなかったときは前の材料で並べ直す (ネットが切れても消さない)。
@@ -227,9 +229,11 @@ class PDeskViewModel(app: Application) : AndroidViewModel(app) {
         if (_uiState.value.isLoadingMore) return
         _uiState.value = _uiState.value.copy(isLoadingMore = true)
         viewModelScope.launch {
+            val results = async { if (module.authService.state.value.isSignedIn) module.deskApi.pollResultsJson(next) else null }
             module.deskApi.deskJson(next)?.let {
                 days = next
                 deskJson = it
+                results.await()?.let { r -> personal = personal.copy(pollResultsJson = r) }
                 rebuild()
             }
             _uiState.value = _uiState.value.copy(isLoadingMore = false)
