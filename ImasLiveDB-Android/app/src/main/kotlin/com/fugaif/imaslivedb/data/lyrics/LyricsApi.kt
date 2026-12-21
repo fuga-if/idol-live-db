@@ -63,6 +63,23 @@ class LyricsApi(private val client: WorkerHttpClient) {
     }
 
     /**
+     * コールガイドの整備状況 (GET /calls/dashboard。iOS `callGuideDashboard`)。認証不要。
+     * ⚠️ 返るのは曲 id と件数・日時・マスク済みの表示名だけ (歌詞もコール本文も含まない)。
+     * 取れなければ null。
+     */
+    suspend fun callGuideDashboard(): CallGuideDashboard? = withContext(Dispatchers.IO) {
+        try {
+            val res = client.request("GET", "/calls/dashboard", authorized = false)
+            if (res.code != 200) return@withContext null
+            CallGuideDashboard.parse(JSONObject(res.body ?: "{}"))
+        } catch (e: IOException) {
+            null
+        } catch (e: org.json.JSONException) {
+            null
+        }
+    }
+
+    /**
      * 歌詞の一節で曲を探す (GET /lyrics/search。iOS `searchLyrics` と同じ口)。当たった曲の id だけを返す。
      * 検索語の整え方はコア (`simpleLyricsQuery`)。取れなければ null (呼び出し側は「絞り込まない」に倒す)。
      * ⚠️ 結果はキャッシュしない・保存しない (歌詞は残さない趣旨。iOS と同じ)。
@@ -219,4 +236,83 @@ sealed interface StructureChange {
     data class Unruby(val lineId: String, val at: Int) : StructureChange
     /** 振り仮名 (「《」が `at`) の親字の頭を `base` に決め直す。 */
     data class RubyBase(val lineId: String, val at: Int, val base: Int) : StructureChange
+}
+
+/** `GET /calls/dashboard` の応答 (iOS `CallGuideDashboard`)。 */
+data class CallGuideDashboard(
+    /** 生成時刻 (epoch 秒)。エッジキャッシュ越しなので、届いた時点で最大 30 分古い。 */
+    val generatedAt: Long,
+    /** コールガイドがある曲 (更新の新しい順)。サーバ上限 200 件。 */
+    val songsWithCalls: List<SongSummary>,
+    val recentEdits: List<EditEntry>,
+    /** 「コール曲」タグが付いていて歌詞もあるのに、コールが未整備の曲 id。サーバ上限 100 件。 */
+    val taggedWithoutCalls: List<String>,
+    /** 「コール曲」タグ側の内訳。タグが無ければ null。 */
+    val callTag: TagStatus?
+) {
+    data class SongSummary(
+        val songId: String,
+        val callLines: Int,
+        val callCount: Int,
+        /** 最終更新 (epoch 秒)。0 は「記録なし」。 */
+        val updatedAt: Long,
+        val updatedBy: String
+    )
+
+    data class EditEntry(
+        val id: Long,
+        val songId: String,
+        val at: Long,
+        val by: String,
+        val callLinesAfter: Int,
+        val callCountBefore: Int,
+        val callCountAfter: Int
+    )
+
+    data class TagStatus(
+        val tagId: String,
+        val tagName: String,
+        val tagged: Int,
+        val withCalls: Int,
+        val withoutLyrics: Int
+    ) {
+        /** いま書ける未整備曲の数 (一覧は上限で打ち切られるので、件数はこちらが正)。 */
+        val writable: Int get() = maxOf(0, tagged - withCalls - withoutLyrics)
+    }
+
+    companion object {
+        fun parse(o: JSONObject): CallGuideDashboard {
+            val songs = o.optJSONArray("songsWithCalls") ?: JSONArray()
+            val edits = o.optJSONArray("recentEdits") ?: JSONArray()
+            val wanted = o.optJSONArray("taggedWithoutCalls") ?: JSONArray()
+            val tag = o.optJSONObject("callTag")
+            return CallGuideDashboard(
+                generatedAt = o.optLong("generatedAt"),
+                songsWithCalls = (0 until songs.length()).map {
+                    val s = songs.getJSONObject(it)
+                    SongSummary(
+                        songId = s.getString("songId"), callLines = s.optInt("callLines"),
+                        callCount = s.optInt("callCount"), updatedAt = s.optLong("updatedAt"),
+                        updatedBy = s.optString("updatedBy", "匿名")
+                    )
+                },
+                recentEdits = (0 until edits.length()).map {
+                    val e = edits.getJSONObject(it)
+                    EditEntry(
+                        id = e.optLong("id"), songId = e.getString("songId"), at = e.optLong("at"),
+                        by = e.optString("by", "匿名"), callLinesAfter = e.optInt("callLinesAfter"),
+                        callCountBefore = e.optInt("callCountBefore"), callCountAfter = e.optInt("callCountAfter")
+                    )
+                },
+                taggedWithoutCalls = (0 until wanted.length()).map { wanted.getString(it) },
+                callTag = tag?.let {
+                    TagStatus(
+                        tagId = it.getString("tagId"), tagName = it.optString("tagName"),
+                        tagged = it.optInt("tagged"), withCalls = it.optInt("withCalls"),
+                        withoutLyrics = it.optInt("withoutLyrics")
+                    )
+                }
+            )
+        }
+    }
 }

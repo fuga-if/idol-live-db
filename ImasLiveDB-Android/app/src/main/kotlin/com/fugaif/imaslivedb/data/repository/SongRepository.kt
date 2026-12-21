@@ -323,6 +323,24 @@ class SongRepository(
         return db.songDao().fetchSongsByIds(ids)
     }
 
+    /**
+     * 曲一覧と同じ母集合に絞って引く (iOS `listableSongs(ids:)`)。派生曲 (ソロ Ver. 等) と
+     * 「その他」ブランドの曲は返さない。どれが一覧に出る曲かはコアが決める。
+     */
+    suspend fun fetchListableSongs(ids: List<String>): List<Song> {
+        if (ids.isEmpty()) return emptyList()
+        val listable = snapshots.query { store -> store.listableSongRecordsByIds(ids) }.map { it.id }
+        return fetchSongsByIds(listable)
+    }
+
+    /** 歌詞の掲載状況 (全体とブランド別)。数え方はコア (`lyric_coverage`)。 */
+    suspend fun lyricCoverage(publishedSongIds: List<String>): uniffi.imas_core.LyricCoverageRecord =
+        snapshots.query { store -> store.lyricCoverage(publishedSongIds) }
+
+    /** 歌詞のある曲の id (50 音順)。[brandId] が null なら全ブランド。 */
+    suspend fun lyricSongIds(publishedSongIds: List<String>, brandId: String?): List<String> =
+        snapshots.query { store -> store.lyricSongIds(publishedSongIds, brandId) }
+
     suspend fun fetchSongArtists(songId: String, role: String? = null): List<Idol> {
         // コアは idol id 列 (sort_order 順) を返す。role=null の重複 (original と performer の
         // 両ロール保持) も SQL の JOIN と同じく行ごとに残る。

@@ -123,6 +123,8 @@ sealed class NavRoutes(val route: String) {
         }
     }
     data object TagActivity : NavRoutes("tag_activity")
+    data object CallGuideDashboard : NavRoutes("call_guide_dashboard")
+    data object LyricCoverage : NavRoutes("lyric_coverage")
     data object GamesHub : NavRoutes("games_hub")
     data object IntroDonHome : NavRoutes("introdon_home")
     data object IntroDonSetup : NavRoutes("introdon_setup")
