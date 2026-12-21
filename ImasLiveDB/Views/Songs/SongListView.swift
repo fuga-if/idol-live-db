@@ -699,14 +699,16 @@ struct SongListView: View {
 
     /// 検索欄の文以外の絞り込みの名前 (絞り込みシートの札・画面の軸の札)。0 曲の理由に出す。
     private var narrowingLabels: [String] {
-        let sheet = (vm.searchView?.chips ?? []).filter { !$0.fromText }.map { "\($0.kind) \($0.name)".trimmingCharacters(in: .whitespaces) }
+        // ChatGPT の答えの札 (picked) は外す対象ではないので数えない。
+        let sheet = (vm.searchView?.chips ?? []).filter { !$0.fromText && $0.key != "picked" }.map { "\($0.kind) \($0.name)".trimmingCharacters(in: .whitespaces) }
         let screen = activeFilterChips.map { "\($0.kind) \($0.label)".trimmingCharacters(in: .whitespaces) }
         let brands = filter.brandIds.isEmpty ? [] : ["ブランド"]
         return sheet + screen + brands
     }
 
-    /// 検索欄の文 (と文から拾った札) は残して、ほかの絞り込みを外す。
+    /// 検索欄の文 (と文から拾った札)・ChatGPT の答えの札は残して、ほかの絞り込みを外す。
     private func clearNarrowingKeepingText() {
+        let picked = sheetQuery.picked
         let text = searchText
         let dismissed = dismissedChips
         let mode = listMode
@@ -716,6 +718,7 @@ struct SongListView: View {
         dismissedChips = dismissed
         listMode = mode
         (sortKey, sortAscending) = sort
+        sheetQuery.picked = picked
     }
 
     private func resetAllFilters() {
@@ -785,7 +788,7 @@ struct SongListView: View {
                 }
                 .scrollDisabled(true)
                 .background(DS.bg)
-            } else if vm.songs.isEmpty && filterBadgeCount > 0 && searchText.isEmpty {
+            } else if vm.songs.isEmpty && filterBadgeCount > 0 && searchText.isEmpty && sheetQuery.picked == nil {
                 ImasEmptyState(
                     systemImage: "line.3.horizontal.decrease",
                     title: "条件に一致する楽曲がありません",
@@ -793,7 +796,8 @@ struct SongListView: View {
                 )
             } else {
                 let display = vm.displayedSongs
-                if !searchText.isEmpty && display.isEmpty && !showsAskChatGPT {
+                // 検索欄の文か ChatGPT の答え (札) で引いたのに 0 曲。
+                if (!searchText.isEmpty || sheetQuery.picked != nil) && display.isEmpty && !showsAskChatGPT {
                     let filters = narrowingLabels
                     if filters.isEmpty {
                         ImasEmptyState(
@@ -803,7 +807,9 @@ struct SongListView: View {
                         )
                     } else {
                         // 検索欄の文ではなく、ほかの絞り込みのせいで 0 曲。外せば何曲かも出す。
-                        let rest = vm.textOnlyCount.map { $0 > 0 ? "（外すと \($0) 曲）" : "（外しても 0 曲）" } ?? ""
+                        // ChatGPT の答えは端末のマイマーク等を知らずに選ぶので、ここで 0 曲になりうる。
+                        let restCount = searchText.isEmpty ? sheetQuery.picked.map { $0.songIds.count } : vm.textOnlyCount
+                        let rest = restCount.map { $0 > 0 ? "（外すと \($0) 曲）" : "（外しても 0 曲）" } ?? ""
                         ImasEmptyState(
                             systemImage: "line.3.horizontal.decrease",
                             title: "絞り込み結果がありません",

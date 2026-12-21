@@ -309,11 +309,13 @@ fun SongListScreen(
                 AlbumGrid(albums = uiState.albums, onSelect = viewModel::drillIntoAlbum)
             } else if (uiState.listMode == SongListMode.SERIES) {
                 SeriesGrid(series = uiState.series, onSelect = viewModel::drillIntoSeries)
-            } else if (uiState.rows.isEmpty() && !offersChatGpt && uiState.searchText.isNotEmpty() &&
+            } else if (uiState.rows.isEmpty() && !offersChatGpt &&
+                (uiState.searchText.isNotEmpty() || uiState.sheet.picked != null) &&
                 uiState.filterNames.isNotEmpty()
             ) {
-                // 検索欄の文はあるが、ほかの絞り込みのせいで 0 曲。何で絞っているかと、外すと何曲かを出す。
-                val count = uiState.textOnlyCount
+                // 検索欄の文 (か ChatGPT の答えの札) はあるが、ほかの絞り込みのせいで 0 曲。
+                // 何で絞っているかと、外すと何曲かを出す。ChatGPT の答えは端末のマイマーク等を知らずに選ぶ。
+                val count = if (uiState.searchText.isEmpty()) uiState.sheet.picked?.songIds?.size else uiState.textOnlyCount
                 val after = when {
                     count == null -> ""
                     count == 0 -> "（外しても 0 曲）"

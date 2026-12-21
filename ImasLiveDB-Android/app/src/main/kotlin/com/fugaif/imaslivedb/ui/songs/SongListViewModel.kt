@@ -109,9 +109,9 @@ data class SongListUiState(
         get() = chips.count { !it.fromText && !it.key.startsWith("tag:") } +
             (if (listMode != SongListMode.SONGS) 1 else 0)
 
-    /** 検索欄以外の絞り込みの名前 (札のうち文から拾っていないもの。「種類 名前」)。 */
+    /** 検索欄以外の絞り込みの名前 (札のうち文から拾っていないもの。「種類 名前」)。ChatGPT の答えの札は数えない。 */
     val filterNames: List<String>
-        get() = chips.filter { !it.fromText }.map { chip ->
+        get() = chips.filter { !it.fromText && it.key != "picked" }.map { chip ->
             val name = if (chip.key.startsWith("tag:")) {
                 selectedTags.firstOrNull { it.id == chip.name }?.name ?: chip.name
             } else {
@@ -175,13 +175,13 @@ class SongListViewModel : ViewModel() {
     }
 
     /**
-     * 0 曲のときの「絞り込みを外す」。絞り込みシートの条件・ブランド・タグ・ChatGPT の札を既定に戻す
-     * (検索欄の文と、文から拾った札は残す。並びはそのまま)。
+     * 0 曲のときの「絞り込みを外す」。絞り込みシートの条件・ブランド・タグを既定に戻す
+     * (検索欄の文と文から拾った札・ChatGPT の答えの札は残す。並びはそのまま)。
      */
     fun clearFilters() {
         val state = _uiState.value
         _uiState.value = state.copy(
-            sheet = songSearchDefaultQuery().copy(sort = state.sheet.sort),
+            sheet = songSearchDefaultQuery().copy(sort = state.sheet.sort, picked = state.sheet.picked),
             selectedTags = emptyList()
         )
         load()
