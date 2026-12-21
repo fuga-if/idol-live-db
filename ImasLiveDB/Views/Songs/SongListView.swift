@@ -198,6 +198,9 @@ struct SongListView: View {
         }
     }
 
+    /// 楽曲一覧の本体。修飾子をひとつの式に並べると型の推論が終わらずビルドが落ちるため、
+    /// contentBody → contentWithSearchMode → contentWithNavigation → contentWithSheets
+    /// → contentWithLoad → content の順に段を分けて付けている。
     @ViewBuilder
     private var contentBody: some View {
             VStack(spacing: 0) {
@@ -332,7 +335,6 @@ struct SongListView: View {
     }
 
     /// 一覧に、読み込みと絞り込みの変化への反応を付けたもの。
-    /// (修飾子をひとつの式に並べると型の推論が終わらずビルドが落ちるため、段ごとに分けている)
     private var contentWithLoad: some View {
         contentWithSheets
                 // 初回(またはマーク依存フィルタ時)だけ全件ロード。タブ再表示のたびに
