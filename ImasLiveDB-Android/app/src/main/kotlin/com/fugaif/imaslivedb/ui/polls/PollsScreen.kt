@@ -316,6 +316,13 @@ fun PollRow(
     val top by produceState<PollCandidate?>(null, poll.id, poll.topEntityId) {
         value = poll.topEntityId?.let { id -> runCatching { resolver.resolve(listOf(id), poll.target)[id] }.getOrNull() }
     }
+    // ブランド限定のお題の終了後のシェア文 (「シャイニーカラーズのお題「…」の結果が出ました！」) に使う略称。
+    val scopeBrandNames by produceState(emptyList<String>(), poll.id, poll.candidateScope, poll.isActive) {
+        if (showsShare && !poll.isActive && poll.candidateScope == CommunityApi.PollCandidateScope.BRAND) {
+            val byId = runCatching { AppModule.from(context).statsRepository.fetchBrands() }.getOrDefault(emptyList()).associateBy { it.id }
+            value = poll.scopeBrandIds.map { byId[it]?.shortName ?: it }
+        }
+    }
     val face = subject ?: top
     val leading: ImasRowLeading = when (val f = face?.face) {
         null -> ImasRowLeading.Icon(pollTargetIcon(poll.target), tone = ImasIconTileTone.THEMED, seed = poll.targetType)
@@ -332,7 +339,7 @@ fun PollRow(
         eyebrow = pollRowImprintWithCategory(pollRowImprint(poll.target, subject?.title), poll.target, poll.category),
         trailing = if (showsShare) ImasRowTrailing.Custom {
             SocialShareIconButton(
-                payload = ShareMessage.pollInvitePayload(poll.id, poll.title, poll.endsAtMs, poll.isActive),
+                payload = ShareMessage.pollInvitePayload(poll.id, poll.title, poll.endsAtMs, poll.isActive, scopeBrandNames),
                 contentDescription = "このお題をシェア"
             )
         } else ImasRowTrailing.None

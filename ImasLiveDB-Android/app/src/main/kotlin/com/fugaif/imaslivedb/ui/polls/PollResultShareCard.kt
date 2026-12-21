@@ -161,6 +161,8 @@ fun PollShareSheet(
             },
             brandOrder = brands.sortedBy { it.sortOrder }.map { it.id },
             brandNames = brands.map { BrandShortName(it.id, it.shortName) },
+            // ブランド限定のお題は全体の画像の小見出しにブランドを刷る。
+            scopeBrandIds = if (detail.candidateScope == CommunityApi.PollCandidateScope.BRAND) detail.scopeBrandIds else emptyList(),
             comment = null
         )
         // 名前を引く候補は、コメントを載せないとき (行の多い方) で集める。

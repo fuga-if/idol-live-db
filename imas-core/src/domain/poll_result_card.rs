@@ -177,6 +177,9 @@ pub struct PollShareSetInput {
     /// ブランドの並び (ブランド別タブと同じ)。ここに無いブランドは後ろ。
     pub brand_order: Vec<String>,
     pub brand_names: Vec<crate::domain::poll_v2::BrandShortName>,
+    /// ブランド限定のお題の候補ブランド (お題の並び順)。全ブランド・候補指定のお題は空。
+    /// 全体の画像の小見出しを「みんなの投票 ・ シャイニーカラーズ」にする (ブランド別の画像と同じ形)。
+    pub scope_brand_ids: Vec<String>,
     /// 全体の画像に刷るコメント (シートで選んだもの)。載せないときは None。
     pub comment: Option<PollCardComment>,
 }
@@ -240,11 +243,20 @@ pub fn poll_share_set(input: &PollShareSetInput) -> PollShareSet {
         groups.entry((pos, brand.to_string())).or_default().push(e.clone());
     }
 
+    let mut all_card = poll_result_card_with(&input.card, input.comment.clone());
+    let scope_names: Vec<String> = input
+        .scope_brand_ids
+        .iter()
+        .map(|id| names.get(id.as_str()).copied().unwrap_or(id.as_str()).to_string())
+        .collect();
+    if let Some(label) = crate::domain::share_text::poll_scope_brand_label(&scope_names) {
+        all_card.kicker = format!("みんなの投票 ・ {label}");
+    }
     let mut images = vec![PollShareImage {
         key: "all".to_string(),
         label: "全体".to_string(),
         brand_id: None,
-        card: poll_result_card_with(&input.card, input.comment.clone()),
+        card: all_card,
         digest: None,
         selected_by_default: true,
     }];
@@ -593,8 +605,27 @@ mod tests {
                 .iter()
                 .map(|(id, n)| crate::domain::poll_v2::BrandShortName { brand_id: id.to_string(), short_name: n.to_string() })
                 .collect(),
+            scope_brand_ids: vec![],
             comment: None,
         }
+    }
+
+    /// ブランド限定のお題は全体の画像の小見出しにブランドが付く (ブランド別の画像と同じ形)。
+    #[test]
+    fn share_set_names_scope_brands_in_overall_kicker() {
+        let mut one = share_input(&[("a", 3, "ml"), ("b", 1, "ml")]);
+        one.scope_brand_ids = vec!["ml".into()];
+        assert_eq!(poll_share_set(&one).images[0].card.kicker, "みんなの投票 ・ ミリオン");
+
+        let mut two = share_input(&[("a", 3, "ml"), ("b", 1, "cg")]);
+        two.scope_brand_ids = vec!["ml".into(), "cg".into()];
+        let set = poll_share_set(&two);
+        assert_eq!(set.images[0].card.kicker, "みんなの投票 ・ ミリオン・シンデレラ");
+        assert_eq!(set.images[1].card.kicker, "みんなの投票 ・ ブランド別");
+
+        // 全ブランドのお題は今のまま。
+        let all = poll_share_set(&share_input(&[("a", 3, "ml")]));
+        assert_eq!(all.images[0].card.kicker, "みんなの投票");
     }
 
     #[test]
