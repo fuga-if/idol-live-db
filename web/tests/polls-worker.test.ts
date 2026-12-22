@@ -1,6 +1,6 @@
 // お題のページ (docs/WEB-POLLS.md): Worker が組む一覧と 1 件、中継の口、島の判断。
 import { describe, expect, it } from "vitest";
-import { cachedCards, cardKeys, commentsHtml, createPage, entryView, listPage, matchPoll, matchSegments, parseCardsQuery, pollPage, rowHtml, type CardCache, type PollComments, type PollDetail, type PollRow, type PollTexts } from "../worker/polls";
+import { cachedCards, cardKeys, commentsHtml, createPage, entryView, listPage, matchPoll, matchPollOg, matchSegments, parseCardsQuery, pollOg, pollOgPath, pollPage, rowHtml, type PollBrand, type CardCache, type PollComments, type PollDetail, type PollRow, type PollTexts } from "../worker/polls";
 import { tabHtml } from "../src/lib/poll-segments";
 import { apiAllowed, safeNext } from "../worker/auth";
 import { buttonState, failureMessage, meLine, shareTarget } from "../src/lib/poll-vote";
@@ -52,6 +52,12 @@ describe("道", () => {
     expect(matchPoll("/polls/cards.json", new URLSearchParams())).toBeNull();
     expect(matchPoll("/polls/new/", new URLSearchParams())).toEqual({ kind: "create" });
     expect(matchPoll("/polls/new", new URLSearchParams())).toBe("slash");
+  });
+
+  it("アプリの共有 URL (/polls/?poll=<id>) はお題ごとのページへ回す。形の違う id は一覧", () => {
+    expect(matchPoll("/polls/", new URLSearchParams("poll=27384517-a77f-4d30-b654-84d08b79e105"))).toEqual({ kind: "jump", id: "27384517-a77f-4d30-b654-84d08b79e105" });
+    expect(matchPoll("/polls/", new URLSearchParams("poll=a/b"))).toEqual({ kind: "list", past: false });
+    expect(matchPoll("/polls/", new URLSearchParams("poll="))).toEqual({ kind: "list", past: false });
   });
 });
 
@@ -163,6 +169,49 @@ describe("候補の見え方", () => {
     expect(html).toContain("&lt;b&gt;x&lt;/b&gt;");
     expect(html).not.toContain("href=");
     expect(html).not.toContain("data-theme");
+  });
+});
+
+describe("共有画像", () => {
+  const brands: PollBrand[] = [
+    { brandId: "765as", shortName: "765AS", color: "#f34f6d" },
+    { brandId: "876", shortName: "876", color: "#656a75" },
+    { brandId: "cg", shortName: "シンデレラ", color: "#2681c8" },
+    { brandId: "ml", shortName: "ミリオン", color: "#ffc30b" },
+    { brandId: "sidem", shortName: "SideM", color: "#0fbe94" },
+    { brandId: "sc", shortName: "シャイニーカラーズ", color: "#8dbbff" },
+    { brandId: "gakuen", shortName: "学マス", color: "#f39800" },
+  ];
+
+  it("道は /polls/<id>/og.png で、締切を版にする。ページの頭に載る", () => {
+    expect(matchPollOg("/polls/abc-123/og.png")).toBe("abc-123");
+    expect(matchPollOg("/polls/abc-123/og.jpg")).toBeNull();
+    expect(matchPollOg("/polls/a/b/og.png")).toBeNull();
+    expect(matchPoll("/polls/abc-123/og.png", new URLSearchParams())).toBeNull();
+    expect(pollOgPath({ id: "p1", ends_at: LATER })).toBe(`/polls/p1/og.png?v=${LATER}`);
+    expect(pollPage(detail(), cards, NOW).head.ogImage).toBe(`/polls/p1/og.png?v=${LATER}`);
+  });
+
+  it("ブランド限定はそのブランドの名前と色、それ以外は名前なしで全ブランドの帯", () => {
+    const sc = pollOg(detail({ candidate_scope: "brand", scope_brand_ids: ["sc"] }).poll, brands, NOW);
+    expect(sc.brandLabel).toBe("シャイニーカラーズ");
+    expect(sc.bandColors).toEqual(["#8dbbff"]);
+    expect(sc.open).toBe(true);
+    const two = pollOg(detail({ candidate_scope: "brand", scope_brand_ids: ["ml", "cg"] }).poll, brands, NOW);
+    expect(two.brandLabel).toBe("ミリオン・シンデレラ");
+    expect(two.bandColors).toEqual(["#ffc30b", "#2681c8"]);
+    const all = pollOg(detail().poll, brands, NOW);
+    expect(all.brandLabel).toBe("");
+    expect(all.bandColors).toEqual(["#f34f6d", "#2681c8", "#ffc30b", "#0fbe94", "#8dbbff", "#f39800"]);
+    // 候補指定のお題は scope_brand_ids があってもブランド限定ではない
+    expect(pollOg(detail({ candidate_scope: "picked", scope_brand_ids: ["sc"] }).poll, brands, NOW).brandLabel).toBe("");
+  });
+
+  it("締め切ったお題は open が false。ブランドの表が読めなくても組める", () => {
+    const p = pollOg(detail({ ends_at: EARLIER }).poll, [], NOW);
+    expect(p.open).toBe(false);
+    expect(p.bandColors).toEqual([]);
+    expect(p.title).toBe("好きな曲");
   });
 });
 

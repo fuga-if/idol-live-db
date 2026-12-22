@@ -4,7 +4,7 @@
 import { initWasm, Resvg } from "@resvg/resvg-wasm";
 // wrangler は .wasm の import を WebAssembly.Module として束ねる。
 import resvgWasm from "@resvg/resvg-wasm/index_bg.wasm";
-import { OG_FONT, ogSvg } from "./og";
+import { OG_FONT, ogSvg, pollOgSvg, type PollOg } from "./og";
 import type { NoteItem } from "./render";
 
 const FONTS = ["/fonts/og/ZenKakuGothicNew-Bold.ttf", "/fonts/og/ZenKakuGothicNew-Black.ttf"];
@@ -41,7 +41,17 @@ function base64(bytes: Uint8Array): string {
 
 export async function renderOg(n: NoteItem, assets: Fetcher, origin: string): Promise<Uint8Array> {
   const { fonts, logo } = await load(assets, origin);
-  const resvg = new Resvg(ogSvg(n, logo), { font: { fontBuffers: fonts, defaultFontFamily: OG_FONT, loadSystemFonts: false } });
+  return toPng(ogSvg(n, logo), fonts);
+}
+
+/** お題の共有画像 (og.ts の pollOgSvg) を PNG にする。 */
+export async function renderPollOg(p: PollOg, assets: Fetcher, origin: string): Promise<Uint8Array> {
+  const { fonts, logo } = await load(assets, origin);
+  return toPng(pollOgSvg(p, logo), fonts);
+}
+
+function toPng(svg: string, fonts: Uint8Array[]): Uint8Array {
+  const resvg = new Resvg(svg, { font: { fontBuffers: fonts, defaultFontFamily: OG_FONT, loadSystemFonts: false } });
   try {
     const img = resvg.render();
     const png = img.asPng();

@@ -172,16 +172,24 @@ fn web_detail_url(collection: &str, id: &str) -> String {
 /// Web の節の `id` (`poll-{id}`) と同じ形にして、ブラウザでそのお題まで飛ばす。
 const POLL_FRAGMENT_PREFIX: &str = "poll-";
 
+/// お題の共有 URL の問い合わせの名前 (`/polls/?poll={id}`)。
+const POLL_QUERY_KEY: &str = "poll";
+
 /// みんなの投票のお題への共有 URL。
 ///
-/// **公開サイトのお題一覧の、そのお題の節** (`{WEB_ORIGIN}/polls/#poll-{id}`) を指す。
+/// **`{WEB_ORIGIN}/polls/?poll={id}#poll-{id}`**。2 つの形を 1 本に重ねている:
+/// - `#poll-{id}` は公開サイトのお題一覧の、そのお題の節。アプリの入った端末では、この形で
+///   Universal Links / App Links がお題の画面を開く ([`poll_id_from_url`]。apple-app-site-association は
+///   `/polls/` と断片 `poll-*` で受ける)。断片だけでは X などのカードが一覧の共通の画像になる
+///   (断片はサーバに届かない) ので、
+/// - `?poll={id}` を足す。サーバ (web/worker) はこの形をお題ごとのページ (`/polls/{id}/`) へ回し、
+///   カードにはそのお題の共有画像が出る (2026-12-22)。
+///
 /// 旧来の API ドメインの着地ページ (`/app/polls/{id}`) は App Store への誘導しか無く、
-/// 開いた人に中身が見えなかった。お題ごとのページにしないのは、お題が利用者の手で
-/// いつでも立つのに出面は日に 1 度しか作り直さないため (立てた直後のお題が 404 になる)。
-/// 一覧ページなら常に開け、OGP も付き、載っていれば節まで飛ぶ。
-/// アプリの入った iOS 端末では Universal Links でお題の画面が開く ([`poll_id_from_url`])。
+/// 開いた人に中身が見えなかった。
 pub fn poll_url(id: &str) -> String {
-    format!("{WEB_ORIGIN}/polls/#{POLL_FRAGMENT_PREFIX}{}", escaped_id(id))
+    let id = escaped_id(id);
+    format!("{WEB_ORIGIN}/polls/?{POLL_QUERY_KEY}={id}#{POLL_FRAGMENT_PREFIX}{id}")
 }
 
 /// アプリでお題を開くカスタムスキームの URL の頭。
@@ -203,7 +211,7 @@ pub fn poll_app_url(id: &str) -> String {
 /// 公開サイトの形 (`{WEB_ORIGIN}/polls/#poll-{id}`)、API の着地ページの形
 /// (`{UNIVERSAL_LINK_BASE}/app/polls/{id}`、旧い共有 URL もこれ)、
 /// アプリのスキーム (`imaslivedb://polls/{id}`、公開サイト・着地ページの「アプリで…」) を受ける。
-/// どれでもなければ `None`。公開サイトの形は `?` の付いたもの (`/polls/?s=x#poll-…`) も受ける。
+/// どれでもなければ `None`。公開サイトの形は `?` の付いたもの (`/polls/?poll=…#poll-…`、`/polls/?s=x#poll-…`) も受ける。
 pub fn poll_id_from_url(url: &str) -> Option<String> {
     let id = if let Some(rest) = url.strip_prefix(WEB_ORIGIN) {
         let (path, fragment) = rest.split_once('#')?;
@@ -933,7 +941,7 @@ mod tests {
         };
         assert_eq!(
             p.plain_text(),
-            "お題「ベストソング」に投票しよう！\n\n#imas_みんなの投票 #アイドルライブDB\nhttps://idollivedb.fugaapp.site/polls/#poll-p1"
+            "お題「ベストソング」に投票しよう！\n\n#imas_みんなの投票 #アイドルライブDB\nhttps://idollivedb.fugaapp.site/polls/?poll=p1#poll-p1"
         );
     }
 
@@ -1026,7 +1034,7 @@ mod tests {
             p.message,
             "お題「一番好きな夏曲」で「Q&A」「LOVE & PEACH」に投票しました！\n\n#imas_みんなの投票 #アイドルライブDB"
         );
-        assert_eq!(p.url.as_deref(), Some("https://idollivedb.fugaapp.site/polls/#poll-p1"));
+        assert_eq!(p.url.as_deref(), Some("https://idollivedb.fugaapp.site/polls/?poll=p1#poll-p1"));
     }
 
     #[test]
@@ -1062,7 +1070,7 @@ mod tests {
     fn poll_invite_tells_result_when_finished() {
         let p = poll_invite_payload("p1", "ベストソング", Some(1_756_652_400_000), false, 9 * 3600, &[]);
         assert_eq!(p.message, "お題「ベストソング」の結果が出ました！\n\n#imas_みんなの投票 #アイドルライブDB");
-        assert_eq!(p.url.as_deref(), Some("https://idollivedb.fugaapp.site/polls/#poll-p1"));
+        assert_eq!(p.url.as_deref(), Some("https://idollivedb.fugaapp.site/polls/?poll=p1#poll-p1"));
     }
 
     /// ブランド限定のお題の結果は頭にブランドが付く。複数は「・」でつなぎ、空と重複は落とす。

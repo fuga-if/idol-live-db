@@ -9,6 +9,7 @@
 //
 // 文字はすべて esc を通す。style 属性は書かない (CSP の style-src 'self' で捨てられる)。
 
+import type { PollOg } from "./og";
 import type { Page } from "./render";
 import { TARGET_LABEL, VOTE_LIMIT, cardKeys, entryView, esc, num, pollCardHtml, rowHtml, type Card, type EntryView } from "../src/lib/poll-view";
 
@@ -55,7 +56,7 @@ export type PollDetail = {
   entries: { entity_id: string; vote_count: number }[];
 };
 
-export type PollRoute = { kind: "list"; past: boolean } | { kind: "poll"; id: string } | { kind: "create" };
+export type PollRoute = { kind: "list"; past: boolean } | { kind: "poll"; id: string } | { kind: "create" } | { kind: "jump"; id: string };
 
 /** コメント 1 件 (API の GET /polls/:id/comments。WebReader には隠した本文が空で届く)。 */
 export type PollComment = {
@@ -78,6 +79,40 @@ export const CREATE_DAYS_FALLBACK = [7, 14, 30];
 export const MAX_COMMENTS = 20;
 
 /** `/polls/<id>/segments.json` (締切後の属性別の集計。島が読む)。 */
+/** お題の共有画像 (/polls/<id>/og.png) の道なら id。 */
+export function matchPollOg(path: string): string | null {
+  const m = path.match(/^\/polls\/([A-Za-z0-9_-]{1,64})\/og\.png$/);
+  return m ? m[1]! : null;
+}
+
+/** お題の共有画像の道。題と締切は後から変わらないので、締切を版にして長く置く。 */
+export function pollOgPath(p: { id: string; ends_at: number }): string {
+  return `/polls/${encodeURIComponent(p.id)}/og.png?v=${Math.trunc(p.ends_at)}`;
+}
+
+/** ブランドの短い名前と色 (/poll-pick/brands.json の 1 行)。 */
+export type PollBrand = { brandId: string; shortName: string; color?: string | null };
+
+/** ブランド限定でないお題の帯に並べるブランド (この順で上から)。 */
+const BAND_BRANDS = ["765as", "cg", "ml", "sidem", "sc", "gakuen"];
+
+/**
+ * お題の共有画像に載せる値。ブランド限定のお題はそのブランドの名前と色、
+ * それ以外 (全て・候補指定) は名前なしで全ブランドの色を帯に並べる。
+ */
+export function pollOg(p: PollDetail["poll"], brands: PollBrand[], nowMs: number): PollOg {
+  const byId = new Map(brands.map((b) => [b.brandId, b]));
+  const color = (b: PollBrand | undefined) => (b?.color && /^#[0-9a-fA-F]{6}$/.test(b.color) ? [b.color] : []);
+  const scoped = p.candidate_scope === "brand" ? (p.scope_brand_ids ?? []).map((id) => byId.get(id)).filter((b): b is PollBrand => !!b) : [];
+  return {
+    title: p.title,
+    endsAt: p.ends_at,
+    open: isOpen(p.status, p.ends_at, nowMs),
+    brandLabel: scoped.map((b) => b.shortName).join("・"),
+    bandColors: scoped.length ? scoped.flatMap(color) : BAND_BRANDS.flatMap((id) => color(byId.get(id))),
+  };
+}
+
 export function matchSegments(path: string): string | null {
   const m = path.match(/^\/polls\/([A-Za-z0-9_-]{1,64})\/segments\.json$/);
   return m ? m[1]! : null;
@@ -85,7 +120,13 @@ export function matchSegments(path: string): string | null {
 
 export function matchPoll(path: string, search: URLSearchParams): PollRoute | "slash" | null {
   if (path === "/polls") return "slash";
-  if (path === "/polls/") return { kind: "list", past: search.get("status") === "past" };
+  if (path === "/polls/") {
+    // アプリの共有 URL (/polls/?poll=<id>#poll-<id>、imas-core の poll_url)。お題ごとのページへ回す
+    // (X などのカードがそのお題の共有画像になる。断片はアプリの Universal Links / App Links が使う)。
+    const poll = search.get("poll");
+    if (poll && /^[A-Za-z0-9_-]{1,64}$/.test(poll)) return { kind: "jump", id: poll };
+    return { kind: "list", past: search.get("status") === "past" };
+  }
   // お題を作るページ。お題の id は UUID なので "new" とは重ならない。
   if (path === "/polls/new/") return { kind: "create" };
   const m = path.match(/^\/polls\/([A-Za-z0-9_-]{1,64})(\/?)$/);
@@ -237,6 +278,7 @@ export function pollPage(d: PollDetail, cards: Record<string, Card>, nowMs: numb
       description: (p.description ?? `${TARGET_LABEL[p.target_type] ?? ""}のお題。いまの得票と、ログインして投票。`).slice(0, 120),
       canonical: `/polls/${p.id}/`,
       robots: p.status === "active" ? "index,follow" : "noindex,follow",
+      ogImage: pollOgPath(p),
     },
     main,
   };

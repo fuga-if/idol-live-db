@@ -20,12 +20,15 @@ import {
   fetchCards,
   listPage as pollListPage,
   matchPoll,
+  matchPollOg,
   matchSegments,
   parseCardsQuery,
+  pollOg,
   pollPage,
   type Card,
   type CardCache,
   type PollComments,
+  type PollBrand,
   type PollDetail,
   type PollRoute,
   type PollRow,
@@ -429,11 +432,14 @@ function unavailable(env: Env): Promise<Response> {
 async function servePolls(request: Request, url: URL, env: Env, ctx: ExecutionContext): Promise<Response> {
   if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method Not Allowed", { status: 405, headers: { Allow: "GET, HEAD" } });
   if (url.pathname === "/polls/cards.json") return pollCardsJson(url, env, ctx);
+  const ogId = matchPollOg(url.pathname);
+  if (ogId) return pollOgImage(ogId, url, env, ctx);
   const seg = matchSegments(url.pathname);
   if (seg) return pollSegmentsJson(seg, url, env, ctx);
   const route = matchPoll(url.pathname, url.searchParams);
   if (route === "slash") return Response.redirect(`${url.origin}${url.pathname}/${url.search}`, 308);
   if (!route) return notFound(env, 404);
+  if (route.kind === "jump") return Response.redirect(`${url.origin}/polls/${route.id}/`, 302);
   const cache = (caches as unknown as CacheStorage).default;
   // 一覧は ?status=past だけを鍵に入れる (ほかのクエリで鍵を増やさない)。
   const keyUrl = route.kind === "list" ? `${url.origin}/polls/${route.past ? "?status=past" : ""}` : `${url.origin}${url.pathname}`;
@@ -483,6 +489,61 @@ async function createDays(env: Env): Promise<number[] | undefined> {
     return Array.isArray(days) && days.every((d) => Number.isInteger(d)) ? (days as number[]) : undefined;
   } catch {
     return undefined;
+  }
+}
+
+/**
+ * お題の共有画像 (/polls/<id>/og.png、og.ts の pollOgSvg)。?v= (締切) 付きの道は中身が変わらないので 1 日エッジに置く。
+ * 組めなかったら (書体が読めない等) サイト共通の画像へ回す。
+ */
+async function pollOgImage(id: string, url: URL, env: Env, ctx: ExecutionContext): Promise<Response> {
+  const cache = (caches as unknown as CacheStorage).default;
+  const v = url.searchParams.get("v");
+  const versioned = !!v && /^\d{1,12}$/.test(v);
+  const key = new Request(`${url.origin}/polls/${id}/og.png${versioned ? `?v=${v}` : ""}`, { method: "GET" });
+  const hit = await cache.match(key);
+  if (hit) return hit;
+  let r: PollDetail | number;
+  try {
+    r = await api<PollDetail>(env, `/polls/${encodeURIComponent(id)}?kinds=v2`);
+  } catch {
+    r = 503;
+  }
+  if (typeof r === "number") {
+    if (r === 404) return new Response("Not Found", { status: 404, headers: { "Cache-Control": "public, max-age=60" } });
+    return Response.redirect(`${url.origin}/og/default.png`, 302);
+  }
+  let png: Uint8Array;
+  try {
+    const { renderPollOg } = await import("./og-render");
+    png = await renderPollOg(pollOg(r.poll, await pollBrands(env), Date.now()), env.ASSETS, SITE_ORIGIN);
+  } catch {
+    return Response.redirect(`${url.origin}/og/default.png`, 302);
+  }
+  const res = new Response(png as Uint8Array<ArrayBuffer>, {
+    headers: {
+      "Content-Type": "image/png",
+      "X-Content-Type-Options": "nosniff",
+      // 締切を過ぎると半券の頭が「終了」に変わるので、版付きでも締切までしか置かない。
+      "Cache-Control": `public, max-age=${versioned ? ogMaxAge(r.poll.ends_at - Math.floor(Date.now() / 1000)) : 300}`,
+    },
+  });
+  ctx.waitUntil(cache.put(key, res.clone()));
+  return res;
+}
+
+/** 締切まで left 秒の版付きのお題の画像を置く秒数。締切を越えて置かない (締め切ったら 1 日)。 */
+function ogMaxAge(left: number): number {
+  return left > 0 ? Math.max(60, Math.min(86400, left)) : 86400;
+}
+
+/** ブランドの短い名前と色 (imas-core が出す /poll-pick/brands.json)。読めなければ空 (帯はスタンプの赤、名前なし)。 */
+async function pollBrands(env: Env): Promise<PollBrand[]> {
+  try {
+    const res = await env.ASSETS.fetch(new Request(`${SITE_ORIGIN}/poll-pick/brands.json`));
+    return res.ok ? (((await res.json()) as { brands?: PollBrand[] }).brands ?? []) : [];
+  } catch {
+    return [];
   }
 }
 

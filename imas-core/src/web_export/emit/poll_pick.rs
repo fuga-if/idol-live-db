@@ -7,7 +7,7 @@
 //!   `events_with_first_date(None, false, true, None)`)。
 //! - 公演: 全件、新しい順。公演名・ライブ名・会場で引く。
 //! - 披露: 曲を選んでから、その曲を歌った公演を選ぶ (`performances.json`)。
-//! - ブランドの短い名前 (`brands.json`)。締切後の担当別の結果の区分の名前に使う。
+//! - ブランドの短い名前と色 (`brands.json`)。締切後の担当別の結果の区分の名前と、お題の共有画像の帯に使う。
 //! - お題のページの決まった言葉 (`texts.json`。コメントの節)。Worker が静的アセットとして読む。
 //!
 //! 照合の綴りはコアの [`TextSearchIndex`] の畳み済みフィールドをそのまま配る (検索索引と同じ。
@@ -264,7 +264,7 @@ pub fn brands(ctx: &Ctx) -> PollPickBrands {
             .snap
             .brands
             .iter()
-            .map(|b| PollPickBrand { brand_id: b.id.clone(), short_name: b.short_name.clone() })
+            .map(|b| PollPickBrand { brand_id: b.id.clone(), short_name: b.short_name.clone(), color: b.color.clone() })
             .collect(),
     }
 }
