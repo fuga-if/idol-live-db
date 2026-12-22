@@ -120,7 +120,7 @@ final class PollV2Tests: XCTestCase {
     private func revealDetail(_ votes: [(String, Int, Bool)], hidden: Bool, endsIn: TimeInterval = 86400) -> PollDetail {
         PollDetail(poll: revealPoll(endsIn: endsIn),
                    entries: votes.map { PollEntry(entityId: $0.0, voteCount: $0.1, hasUserVoted: $0.2) },
-                   myVoteCount: votes.filter(\.2).count, votesHidden: hidden ? true : nil)
+                   myVoteCount: votes.filter { $0.2 }.count, votesHidden: hidden ? true : nil)
     }
 
     func testRevealOnVoteDecodesAndOldServerIsNil() throws {

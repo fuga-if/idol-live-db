@@ -177,7 +177,7 @@ final class SamplePollVoting: CommunityVoting {
         case "reveal":
             let votes = [("gakuen_十王星南", 31), ("gakuen_花海咲季", 28), ("gakuen_月村手毬", 28), ("gakuen_藤田ことね", 9)]
             guard !revealVotes.isEmpty else {
-                return votes.map(\.0).sorted().map { PollEntry(entityId: $0, voteCount: 0, hasUserVoted: false) }
+                return votes.map { $0.0 }.sorted().map { PollEntry(entityId: $0, voteCount: 0, hasUserVoted: false) }
             }
             return votes.map { PollEntry(entityId: $0.0, voteCount: $0.1, hasUserVoted: revealVotes.contains($0.0)) }
         case "pair":
