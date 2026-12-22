@@ -1119,15 +1119,19 @@ mod tests {
         assert_eq!(q.message, "お題「ベストソング」に投票しよう！\n\n#imas_みんなの投票 #アイドルライブDB");
     }
 
-    /// 共有 URL と id の往復。旧い API ドメインの形も読む。
+    /// 共有 URL と id の往復。旧い形 (断片だけ・API ドメイン) も読む。
     #[test]
     fn poll_url_round_trips_and_reads_legacy_form() {
         let id = "27384517-a77f-4d30-b654-84d08b79e105";
         assert_eq!(
             poll_url(id),
-            "https://idollivedb.fugaapp.site/polls/#poll-27384517-a77f-4d30-b654-84d08b79e105"
+            "https://idollivedb.fugaapp.site/polls/?poll=27384517-a77f-4d30-b654-84d08b79e105#poll-27384517-a77f-4d30-b654-84d08b79e105"
         );
         assert_eq!(poll_id_from_url(&poll_url(id)).as_deref(), Some(id));
+        assert_eq!(
+            poll_id_from_url("https://idollivedb.fugaapp.site/polls/#poll-27384517-a77f-4d30-b654-84d08b79e105").as_deref(),
+            Some(id)
+        );
         assert_eq!(poll_id_from_url(&poll_url("p@1")).as_deref(), Some("p@1"));
         assert_eq!(
             poll_id_from_url(&format!("https://imas-live-api.tokata3011.workers.dev/app/polls/{id}"))
