@@ -104,10 +104,10 @@ def _wrap(text: str, size: float, room: float) -> list[str]:
 
 
 def _hard_wrap(text: str, size: float, room: float) -> list[str]:
-    """ことばの切れ目で 2 行に収まらない題の最後の手段。字の途中で折る (句読点と閉じかっこは行頭に置かない)。"""
+    """ことばの切れ目で 2 行に収まらない題の最後の手段。字の途中で折る (句読点・閉じかっこ・小さいかなは行頭に置かない)。"""
     lines = [""]
     for c in text:
-        if width(lines[-1] + c, "Regular", size) > room and c not in "、。？！」』》｣）ー":
+        if width(lines[-1] + c, "Regular", size) > room and c not in "、。？！」』》｣）ーぁぃぅぇぉっゃゅょァィゥェォッャュョ":
             lines.append(c)
         else:
             lines[-1] += c
@@ -136,12 +136,17 @@ def _layout_row(poll: Poll, h: float, right: float):
             keep -= 1
         word, after = word[:keep], word[keep:] + after
 
+    under = False
+
     def lines_at(size: float, sub: float, wrap=_wrap, most: int = 2):
+        nonlocal under
         # 閉じかっこは字の右半分が空いているので、そのぶん続きを寄せる。
         x = MARGIN + width(word, "ExtraBold", size) + 16 - (size * 0.45 if word[-1] in _CLOSE else 0)
         x -= size * 0.45 if word[0] in _OPEN else 0
         lines = wrap(after, sub, right - x) if after else []
-        ok = len(lines) <= most and all(width(line, "Regular", sub) <= right - x for line in lines)
+        # 前置きが続きの上まで伸びる題は、続きを 2 行にすると前置きに重なる。
+        under = bool(before) and MARGIN + width(before, "Regular", sub * 0.86) > x
+        ok = len(lines) <= (1 if under else most) and all(width(line, "Regular", sub) <= right - x for line in lines)
         return ok, lines, x
 
     ok, lines, x = lines_at(size, sub)
