@@ -41,6 +41,28 @@ final class PollDetailViewModel {
     /// 開催中に順位を伏せているか (サーバの `votes_hidden`)。
     var isVotesHidden: Bool { detail?.isVotesHidden == true }
 
+    /// 投票した人にだけ途中の票数と順位を見せるお題の、開催中か。
+    var revealsOnVote: Bool { poll.map { $0.revealOnVote == true && $0.isActive } ?? false }
+
+    /// 開催中に伏せるお題か (この人に今見えているかは問わない)。結果の画像のように、
+    /// 投票していない人にも渡るものを出すかはこちらで決める。
+    var isInterimSecret: Bool { poll.map { $0.hideInterim == true && $0.isActive } ?? false }
+
+    /// 伏せるお題の開催中の札と注 (コアの `pollInterimNotice`)。伏せないお題・締切後は nil。
+    var interimNotice: PollInterimNotice? {
+        poll.flatMap {
+            pollInterimNotice(hideInterim: $0.hideInterim == true, revealOnVote: $0.revealOnVote == true,
+                              isActive: $0.isActive, votesHidden: isVotesHidden)
+        }
+    }
+
+    /// 「あなたの投票」にまとめる、自分の票のいまの順位と票数。投票したら見えるお題だけ
+    /// (締切後も残す)。票数が見えていなければ空。
+    var myStandings: [PollMyStanding] {
+        guard let detail, detail.poll.revealOnVote == true else { return [] }
+        return detail.myStandings()
+    }
+
     /// 投票券の帯の中身 (コアの `pollVoteTray`)。
     var tray: PollVoteTray? {
         detail.map { pollVoteTray(myVoteCount: UInt32(clamping: max(0, $0.myVoteCount)), isManualScope: $0.poll.scope == .manual) }
@@ -207,14 +229,28 @@ final class PollDetailViewModel {
             errorMessage = errorText
             AppAnalytics.event("poll_vote_failed")
         }
+        // 投票したら見えるお題は、投票の応答が票数を持たない (古いアプリと同じ応答) ので、詳細を読み直して開く。
+        // まとめて入れた途中で失敗しても、入った分は見えるようにする。
+        if revealsOnVote, let fresh = try? await voting.poll(id: pollId) { detail = fresh }
     }
 
     /// エントリの票数/投票状態をローカルで楽観的更新し、票数降順で並べ替える。
-    private func applyVote(entityId: String, voteCount: Int, hasUserVoted: Bool, myVoteCount: Int) {
+    private func applyVote(entityId: String, voteCount answered: Int, hasUserVoted: Bool, myVoteCount: Int) {
         guard let detail else { return }
+        // 投票したら見えるお題は応答の票数が 0 で来る。見えているあいだは手元の数に自分の票だけ足し引きし、
+        // 全部取り消したら伏せた形に戻す (このあと詳細を読み直して揃える)。
+        let hidden = detail.isVotesHidden || (revealsOnVote && myVoteCount == 0)
+        let voteCount: Int
+        if revealsOnVote {
+            let current = detail.entries.first { $0.entityId == entityId }
+            let was = current?.hasUserVoted == true
+            voteCount = max(0, (current?.voteCount ?? 0) + (was == hasUserVoted ? 0 : hasUserVoted ? 1 : -1))
+        } else {
+            voteCount = answered
+        }
         // manual スコープは「指定候補のリストそのもの」が見えてないと選びようがないので、
         // 0 票になっても entries から削除せず 0 票エントリのまま残す。
-        let keepZeroVote = detail.poll.scope == .manual || detail.isVotesHidden
+        let keepZeroVote = detail.poll.scope == .manual || hidden
         var entries = detail.entries
         let updated = PollEntry(entityId: entityId, voteCount: voteCount, hasUserVoted: hasUserVoted)
         if let index = entries.firstIndex(where: { $0.entityId == entityId }) {
@@ -226,7 +262,7 @@ final class PollDetailViewModel {
         } else if voteCount > 0 || keepZeroVote {
             entries.append(updated)
         }
-        if detail.isVotesHidden {
+        if hidden {
             // 伏せたお題は票数を持たない (サーバは全部 0 で返す)。並びは entity_id の順のまま。
             entries = entries.map { PollEntry(entityId: $0.entityId, voteCount: 0, hasUserVoted: $0.hasUserVoted) }
             entries.sort { $0.entityId < $1.entityId }
@@ -234,6 +270,6 @@ final class PollDetailViewModel {
             entries.sort { $0.voteCount > $1.voteCount }
         }
         self.detail = PollDetail(poll: detail.poll, entries: entries, myVoteCount: myVoteCount,
-                                 votesHidden: detail.votesHidden)
+                                 votesHidden: hidden ? true : detail.votesHidden)
     }
 }

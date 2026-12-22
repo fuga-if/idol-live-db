@@ -31,7 +31,8 @@ struct PollCreateSheet: View {
     @State private var category: String?
     @State private var dayIndex = 1   // 0:7 / 1:14 / 2:30
     @State private var scopeIndex = 0 // 0:all 1:brand 2:manual
-    @State private var hideInterim = true
+    /// 「票数と順位が見えるのは」で選んだもの (`visibilityForm.options` の添字)。はじめの選択はコアが決める。
+    @State private var visibilityIndex = Int(pollVisibilityForm().defaultIndex)
     @State private var selectedBrandIds: Set<String> = []
     /// 指定候補 (選んだ順)。id は種類ごとの候補の id (ペア・披露はコアの形)。
     @State private var manualIds: [String] = []
@@ -54,6 +55,10 @@ struct PollCreateSheet: View {
 
     private let dayOptions = [7, 14, 30]
     private var days: Int { dayOptions[dayIndex] }
+
+    /// 票数と順位の見せ方の選択肢と文言 (コアの `pollVisibilityForm`)。
+    private let visibilityForm = pollVisibilityForm()
+    private var visibility: PollVisibilityOption { visibilityForm.options[visibilityIndex] }
 
     private var scope: PollCandidateScope {
         switch scopeIndex {
@@ -140,11 +145,11 @@ struct PollCreateSheet: View {
                     ImasSegmented(labels: dayOptions.map { "\($0)日間" }, selection: $dayIndex)
                 }
 
-                ImasFormCard {
-                    ImasFormToggle(label: "順位", imprint: "HIDE", systemImage: "eye.slash",
-                                   title: "締切まで順位を伏せる", isOn: $hideInterim)
+                VStack(alignment: .leading, spacing: DS.Space.header) {
+                    ImasSectionHeader(visibilityForm.title, style: .small)
+                    ImasSegmented(labels: visibilityForm.options.map(\.label), selection: $visibilityIndex)
+                    ImasNote(visibility.note)
                 }
-                ImasNote("伏せると、締切まで票数と順位が誰にも見えません。")
 
                 if let msg = errorMessage {
                     ImasNotice(kind: .error, message: msg)
@@ -253,7 +258,8 @@ struct PollCreateSheet: View {
                 totalVotes: nil, entryCount: nil, candidateScope: scope,
                 scopeBrandIds: scope == .brand ? Array(selectedBrandIds) : nil,
                 scopeEntityIds: scope == .manual ? manualIds : nil, topEntityId: nil,
-                subjectType: subject?.wire, subjectId: subject?.id, hideInterim: hideInterim, category: category),
+                subjectType: subject?.wire, subjectId: subject?.id, hideInterim: visibility.hideInterim,
+                revealOnVote: visibility.revealOnVote, category: category),
                 // 種類を選ぶまでは種類の印字・記号を出さない (曲と決めつけて見せない)。
                 placeholderImprint: targetType == nil ? "種類を選ぶと、ここに出ます" : nil)
             .id("\(targetType?.rawValue ?? "none")-\(subject?.queryKey ?? "")")
@@ -464,7 +470,8 @@ struct PollCreateSheet: View {
                 scopeBrandIds: scopeBrandIds,
                 scopeEntityIds: scopeEntityIds,
                 subject: subject,
-                hideInterim: hideInterim,
+                hideInterim: visibility.hideInterim,
+                revealOnVote: visibility.revealOnVote,
                 category: category
             )
             onCreate(poll)

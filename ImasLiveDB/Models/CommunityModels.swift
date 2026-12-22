@@ -514,6 +514,8 @@ struct Poll: Codable, Identifiable, Hashable, Sendable {
     var subjectId: String? = nil
     /// 締切まで順位を伏せるお題か。古いサーバでは nil (= 伏せない)。
     var hideInterim: Bool? = nil
+    /// 伏せるお題のうち、投票した人にだけ途中の票数と順位を見せるもの。古いサーバでは nil。
+    var revealOnVote: Bool? = nil
     /// カテゴリの値 (`looks` / `season` …)。古いサーバ・振り分け前のお題は nil (未分類)。
     var category: String? = nil
     /// 呼び出した人がこのお題に Bad (通報) を付けたか。一覧では外して出す (コアの `pollListShows`)。古いサーバ・未ログインは nil。
@@ -582,6 +584,14 @@ struct PollDetail: Codable, Sendable {
     var votesHidden: Bool? = nil
 
     var isVotesHidden: Bool { votesHidden == true }
+
+    /// 自分の票のいまの順位と票数 (順位の高い順)。伏せているあいだは空。数え方はコア (`pollMyStandings`)。
+    /// `mine` を渡すと、端末に残した投票先で引く (マイ投票)。
+    func myStandings(mine: [String]? = nil) -> [PollMyStanding] {
+        pollMyStandings(
+            entries: entries.map { PollSegmentEntryInput(entityId: $0.entityId, voteCount: UInt32(clamping: $0.voteCount)) },
+            mine: mine ?? entries.filter(\.hasUserVoted).map(\.entityId), votesHidden: isVotesHidden)
+    }
 }
 
 struct PollVoteResult: Codable, Sendable {

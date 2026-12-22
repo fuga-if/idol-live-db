@@ -5,6 +5,8 @@ import SwiftUI
 /// 上から: 主役の名札 → 題・説明・札 → (締切後) 掲示板と表彰台 → 切り口のタブ → ランキング (候補) → 自分の投票のシェア。
 /// 開催中は下に投票券の帯を固定する (残りの票・「候補を足す」)。行は右に引いて投票 / 取消 (行の投票ボタンも残す)。
 /// 順位を伏せたお題は見出しが「候補」になり、票数と順位を出さない (並びはサーバが返す entity_id の順)。
+/// 投票したら見えるお題は、1 票入れると頭に戻って「あなたの投票」(自分の票の順位と票数) とランキングを出し、
+/// 全部取り消すと伏せた形に戻る。
 /// 投票の行は `.imasSwipe` を使うため、本体は `List`。
 struct PollDetailView: View {
     @Environment(AppDatabase.self) private var database
@@ -137,8 +139,9 @@ struct PollDetailView: View {
             if let poll {
                 ToolbarItem(placement: .topBarTrailing) {
                     // シェアは 1 つの入口。票が見えるお題は画像 (全体 + ブランド別) を選ぶシート、
-                    // 票が無い・伏せているお題は本文だけを OS の共有シートへ。
-                    if vm.detail?.entries.isEmpty == false, !vm.isVotesHidden {
+                    // 票が無い・伏せているお題は本文だけを OS の共有シートへ
+                    // (投票した人にだけ見えるお題も、画像にすると誰にでも見えるので締切まで本文だけ)。
+                    if vm.detail?.entries.isEmpty == false, !vm.isInterimSecret {
                         Button {
                             AppAnalytics.tap("poll_detail.share")
                             showResultShare = true
@@ -216,11 +219,17 @@ struct PollDetailView: View {
                 }
                 pollHeader(poll: detail.poll)
                     .pollBlockRow()
+                    .id(Self.topId)
                 if !detail.poll.isActive, !detail.entries.isEmpty {
                     resultBoard(detail: detail)
                         .pollBlockRow()
                     // 表彰台は横並びで行の下に置けないので、すぐ下に 1〜3 位のコメントを順に並べる。
                     podiumComments(detail: detail)
+                }
+                let standings = vm.myStandings
+                if !standings.isEmpty {
+                    myStandingsBlock(standings, poll: detail.poll)
+                        .pollBlockRow()
                 }
                 if resultTabs.count > 1 {
                     VStack(alignment: .leading, spacing: DS.Space.gap) {
@@ -244,8 +253,11 @@ struct PollDetailView: View {
                         .pollBlockRow()
                 }
                 // 自分の投票のシェアは締切後も残す (結果が出てからの方が話題になる)。
-                myVoteShareBar(poll: detail.poll)
-                    .pollBlockRow()
+                // 頭に「あなたの投票」を出しているときは、シェアもそちらに付いている。
+                if standings.isEmpty {
+                    myVoteShareBar(poll: detail.poll)
+                        .pollBlockRow()
+                }
                 // コメントを行の下に置けているときは、下の区画は出さない。
                 // 順位を伏せるお題の開催中だけ、ほかの人のコメントを締切までここにまとめる。
                 if comments.inline(signedIn: isSignedIn)?.enabled != true {
@@ -266,6 +278,8 @@ struct PollDetailView: View {
                 guard let old, let new else { return }
                 if let id = comments.inlineComposeEntityId, !new.contains(id) { comments.dropInlineCompose() }
                 guard let added = new.last(where: { !old.contains($0) }) else { return }
+                // 投票したら見えるお題は順位を見せるのが先。欄は 1 行の入口のまま置き、キーボードを出さない。
+                guard !vm.revealsOnVote else { return }
                 comments.openInlineCompose(entityId: added)
                 guard comments.isInlineComposeOpen else { return }
                 Task {
@@ -274,8 +288,18 @@ struct PollDetailView: View {
                     withAnimation { proxy.scrollTo(PollInlineCompose.scrollId) }
                 }
             }
+            // 票を入れて順位が見えたら、頭の「あなたの投票」まで戻す。
+            .onChange(of: vm.isVotesHidden) { wasHidden, isHidden in
+                guard wasHidden, !isHidden, !vm.myStandings.isEmpty else { return }
+                Task {
+                    await Task.yield()
+                    withAnimation { proxy.scrollTo(Self.topId, anchor: .top) }
+                }
+            }
         }
     }
+
+    private static let topId = "poll-detail-top"
 
     /// 読めたあとの自分の投票先 (読む前は nil。読んだときの変化を投票と取り違えないため)。
     private var votedEntityIdsIfLoaded: [String]? {
@@ -322,8 +346,8 @@ struct PollDetailView: View {
                 TimelineView(.everyMinute) { context in
                     ImasChip(text: poll.statusLabel(now: context.date, precise: true))
                 }
-                if poll.hideInterim == true, poll.isActive {
-                    ImasChip(text: "締切まで順位を伏せる", systemImage: "eye.slash")
+                if let notice = vm.interimNotice {
+                    ImasChip(text: notice.chip, systemImage: notice.isHidden ? "eye.slash" : "eye")
                 }
             }
 
@@ -431,6 +455,35 @@ struct PollDetailView: View {
         return sharePollVotesPayload(pollId: poll.id, pollTitle: poll.title, entityNames: myVoteNames)
     }
 
+    /// 投票したら見えるお題の頭に置く、自分の票の順位と票数。候補が 50 を超えるお題でも、下まで探さずに分かる。
+    private func myStandingsBlock(_ standings: [PollMyStanding], poll: Poll) -> some View {
+        VStack(alignment: .leading, spacing: DS.Space.header) {
+            HStack(spacing: DS.sp2) {
+                ImasSectionHeader("あなたの投票", count: "\(vm.detail?.myVoteCount ?? standings.count)/\(CommunityVoteLimit.perTarget)",
+                                  style: .small)
+                if let payload = myVotePayload(poll: poll) {
+                    myVoteShareMenu(payload)
+                }
+            }
+            ImasCard {
+                VStack(alignment: .leading, spacing: DS.Space.gapLoose) {
+                    ForEach(standings, id: \.entityId) { standing in
+                        let candidate = candidates[standing.entityId]
+                        HStack(spacing: DS.Space.rowGap) {
+                            if let candidate { PollCandidateFace(candidate: candidate, size: DS.Size.Face.row) }
+                            Text(candidate?.title ?? "(削除済み)").imasText(.rowTitle).lineLimit(2)
+                            Spacer(minLength: 0)
+                            PollStandingMetrics(standing: standing)
+                        }
+                        .contentShape(Rectangle())
+                        .onTapGesture { openCandidate(candidate) }
+                        .accessibilityElement(children: .combine)
+                    }
+                }
+            }
+        }
+    }
+
     @ViewBuilder
     private func myVoteShareBar(poll: Poll) -> some View {
         if let payload = myVotePayload(poll: poll) {
@@ -439,29 +492,33 @@ struct PollDetailView: View {
                     .font(.imasCaption)
                     .foregroundStyle(DS.ink3)
                 Spacer(minLength: DS.sp3)
-                // 画像 (私の投票) を先頭に。文字だけのシェア (X / その他) はその下。
-                Menu {
-                    // 画像は自分の票のいまの順位と票数を刷るので、順位を伏せている間は出さない (文字だけのシェアは残す)。
-                    if !vm.isVotesHidden {
-                        Section {
-                            Button {
-                                AppAnalytics.tap("poll_detail.share_votes_image")
-                                showVoteShare = true
-                            } label: {
-                                Label("画像でシェア", systemImage: "photo")
-                            }
-                        }
-                    }
-                    Section {
-                        SocialShareMenuItems(payload: payload, analyticsKey: "poll_detail.share_votes")
-                    }
-                } label: {
-                    SocialShareChipLabel(title: "投票をシェア")
-                }
-                .buttonStyle(.borderless)
-                .accessibilityLabel("自分の投票をシェア")
+                myVoteShareMenu(payload)
             }
         }
+    }
+
+    private func myVoteShareMenu(_ payload: SharePayload) -> some View {
+        // 画像 (私の投票) を先頭に。文字だけのシェア (X / その他) はその下。
+        Menu {
+            // 画像は自分の票のいまの順位と票数を刷るので、伏せるお題は締切まで出さない (文字だけのシェアは残す)。
+            if !vm.isInterimSecret {
+                Section {
+                    Button {
+                        AppAnalytics.tap("poll_detail.share_votes_image")
+                        showVoteShare = true
+                    } label: {
+                        Label("画像でシェア", systemImage: "photo")
+                    }
+                }
+            }
+            Section {
+                SocialShareMenuItems(payload: payload, analyticsKey: "poll_detail.share_votes")
+            }
+        } label: {
+            SocialShareChipLabel(title: "投票をシェア")
+        }
+        .buttonStyle(.borderless)
+        .accessibilityLabel("自分の投票をシェア")
     }
 
     // MARK: - Ranking
@@ -490,8 +547,8 @@ struct PollDetailView: View {
                     inlineComment(item)
                 }
             }
-            if hidden {
-                ImasNote("締切まで票数と順位は伏せてあります。").pollBlockRow()
+            if let note = vm.interimNotice?.listNote {
+                ImasNote(note).pollBlockRow()
             }
         } header: {
             ImasSectionHeader(

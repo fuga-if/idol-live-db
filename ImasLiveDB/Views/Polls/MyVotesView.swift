@@ -23,6 +23,8 @@ struct MyVotesView: View {
         let entityId: String
         let label: String
         let destination: DetailDestination?
+        /// いまの順位と票数。伏せているお題・候補から消えたものは nil (何も出さない)。
+        var standing: PollMyStanding? = nil
         var id: String { entityId }
     }
 
@@ -47,6 +49,8 @@ struct MyVotesView: View {
                                     ImasRow(
                                         title: choice.label,
                                         leading: .icon("checkmark.circle.fill", tone: .positive),
+                                        trailing: choice.standing.map { ImasRowTrailing.custom(AnyView(PollStandingMetrics(standing: $0))) }
+                                            ?? ImasRowTrailing.none,
                                         density: .compact,
                                         titleRole: .rowLabel
                                     )
@@ -83,24 +87,27 @@ struct MyVotesView: View {
         guard !log.isEmpty else { entries = []; return }
 
         // 候補の名前は種類ごとにまとめて引く (お題ごとに個別に引くより速い。読み方は PollCandidateResolver)。
-        var pollDetails: [(Poll, Set<String>)] = []
+        var pollDetails: [(PollDetail, Set<String>)] = []
         var idsByTarget: [PollTargetType: Set<String>] = [:]
         for (pollId, entityIds) in log {
             guard let detail = try? await AppContainer.shared.communityVoting.poll(id: pollId) else { continue }
             idsByTarget[detail.poll.targetType, default: []].formUnion(entityIds)
-            pollDetails.append((detail.poll, entityIds))
+            pollDetails.append((detail, entityIds))
         }
         var resolvedByTarget: [PollTargetType: [String: PollCandidate]] = [:]
         for (target, ids) in idsByTarget {
             resolvedByTarget[target] = await PollCandidateResolver.resolve(ids: Array(ids), target: target)
         }
 
-        let resolved: [Entry] = pollDetails.map { (poll, ids) in
+        let resolved: [Entry] = pollDetails.map { (detail, ids) in
+            let poll = detail.poll
+            let standings = Dictionary(detail.myStandings(mine: Array(ids)).map { ($0.entityId, $0) }, uniquingKeysWith: { a, _ in a })
             let choices: [Choice] = ids.sorted().map { entityId in
                 if let c = resolvedByTarget[poll.targetType]?[entityId] {
-                    return Choice(entityId: entityId, label: c.title, destination: c.destination)
+                    return Choice(entityId: entityId, label: c.title, destination: c.destination,
+                                  standing: standings[entityId])
                 }
-                return Choice(entityId: entityId, label: "(削除済み)", destination: nil)
+                return Choice(entityId: entityId, label: "(削除済み)", destination: nil, standing: standings[entityId])
             }
             return Entry(poll: poll, myChoices: choices)
         }
@@ -109,5 +116,18 @@ struct MyVotesView: View {
             if a.poll.isActive != b.poll.isActive { return a.poll.isActive }
             return a.poll.endsAt > b.poll.endsAt
         }
+    }
+}
+
+/// 自分の票の順位と票数 (「2位 112票」)。詳細の「あなたの投票」とマイ投票の行の右に置く。
+struct PollStandingMetrics: View {
+    let standing: PollMyStanding
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: DS.Space.gapLoose) {
+            ImasMetric(value: "\(standing.rank)", unit: "位", size: .small, emphasized: true)
+            ImasMetric(value: standing.voteCount.formatted(), unit: "票", size: .small)
+        }
+        .fixedSize()
     }
 }

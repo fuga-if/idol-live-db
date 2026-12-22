@@ -6,6 +6,7 @@ import XCTest
 @MainActor
 final class FakeCommunityVoting: CommunityVoting {
     var detailToReturn: PollDetail?
+    private(set) var detailCalls = 0
     var pollsByStatus: [String: [Poll]] = [:]
     var voteResultByEntity: [String: PollVoteResult] = [:]
     var unvoteResultByEntity: [String: PollVoteResult] = [:]
@@ -63,6 +64,7 @@ final class FakeCommunityVoting: CommunityVoting {
     func poll(id: String) async throws -> PollDetail {
         if shouldThrow { throw FakeError.boom }
         guard let d = detailToReturn else { throw FakeError.boom }
+        detailCalls += 1
         return d
     }
 
@@ -85,6 +87,7 @@ final class FakeCommunityVoting: CommunityVoting {
         scopeEntityIds: [String]?,
         subject: PollSubject?,
         hideInterim: Bool,
+        revealOnVote: Bool,
         category: String?
     ) async throws -> Poll {
         if shouldThrow { throw FakeError.boom }

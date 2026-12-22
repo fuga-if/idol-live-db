@@ -6,11 +6,11 @@ import SwiftUI
 ///     SIMCTL_CHILD_SCREENSHOT_MODE=1 SIMCTL_CHILD_POLL_PREVIEW=active \
 ///     xcrun simctl launch <udid> com.fugaif.ImasLiveDB
 ///
-/// mode: list / active / ended / hidden / pair / live / brands / create / createBlank (種類未選択で開いた作成画面)
+/// mode: list / active / ended / hidden / reveal (投票したら見えるお題。票を取り消すと伏せた画面) / pair / live / brands / create / createBlank (種類未選択で開いた作成画面)
 /// `POLL_PREVIEW_AUTOSHARE=1`: 詳細を開いたらシェアのシートを開く (brands で全体 + ブランド別の画像)。
 struct PollPreviewHarness: View {
     enum Mode: String {
-        case list, active, ended, hidden, pair, live, brands, create, createBlank
+        case list, active, ended, hidden, reveal, pair, live, brands, create, createBlank
     }
 
     static var envMode: Mode? {
@@ -106,6 +106,7 @@ struct PollPreviewHarness: View {
             case .active: PollDetailView(pollId: "active", voting: voting, commenting: SamplePollCommenting(hideEntity: false))
             case .ended: PollDetailView(pollId: "ended", voting: voting)
             case .hidden: PollDetailView(pollId: "hidden", voting: voting, commenting: SamplePollCommenting(hideEntity: true))
+            case .reveal: PollDetailView(pollId: "reveal", voting: voting, commenting: SamplePollCommenting(hideEntity: true))
             case .pair: PollDetailView(pollId: "pair", voting: voting)
             case .live: PollDetailView(pollId: "live", voting: voting)
             case .brands: PollDetailView(pollId: "brands", voting: voting, commenting: SamplePollCommenting(hideEntity: false))
@@ -133,7 +134,7 @@ final class SamplePollVoting: CommunityVoting {
     static let eventId = "ev_学園アイドルマスター_live_tour_-標-_kアリーナ横浜公演_final"
 
     private func poll(_ id: String, _ title: String, _ target: PollTargetType, active: Bool = true,
-                      subject: PollSubject? = nil, hide: Bool = false, top: String? = nil, total: Int = 0,
+                      subject: PollSubject? = nil, hide: Bool = false, reveal: Bool = false, top: String? = nil, total: Int = 0,
                       mine: Int = 0, scope: PollCandidateScope = .all, manual: [String]? = nil,
                       category: String? = nil) -> Poll {
         Poll(id: id, title: title, description: nil, targetType: target, createdBy: nil,
@@ -141,14 +142,18 @@ final class SamplePollVoting: CommunityVoting {
              endsAt: Date().addingTimeInterval(active ? 86_400 * 5 : -86_400 * 2), status: "active",
              totalVotes: total, entryCount: 0, myVoteCount: mine, candidateScope: scope, scopeBrandIds: nil,
              scopeEntityIds: manual, topEntityId: top, topVoteCount: top == nil ? nil : 42,
-             subjectType: subject?.wire, subjectId: subject?.id, hideInterim: hide, category: category)
+             subjectType: subject?.wire, subjectId: subject?.id, hideInterim: hide, revealOnVote: reveal, category: category)
     }
+
+    /// `reveal` のお題に入れた票 (投票すると票数が見え、全部取り消すと伏せるのを手元で試せる)。
+    private var revealVotes: Set<String> = ["gakuen_花海咲季"]
 
     private var polls: [Poll] {
         [
             poll("active", "咲季に歌ってほしい曲は？", .song, subject: PollSubject(kind: .idol, id: "gakuen_花海咲季"),
                  top: "gakuen_ハッピーミルフィーユ", total: 128, mine: 1, category: "favorite"),
             poll("hidden", "学マスで一番好きなアイドル", .idol, hide: true, total: 77, category: "oshi"),
+            poll("reveal", "冬のライブで見たいアイドルは？", .idol, hide: true, reveal: true, total: 96, category: "live"),
             poll("pair", "最高のペアは？", .pair, top: pollPairKey(a: "gakuen_花海咲季", b: "gakuen_月村手毬"), total: 64,
                  category: "relation"),
             poll("live", "今年いちばんのライブは？", .event, total: 31, category: "live"),
@@ -169,6 +174,12 @@ final class SamplePollVoting: CommunityVoting {
         case "hidden":
             return ["gakuen_十王星南", "gakuen_花海咲季", "gakuen_月村手毬", "gakuen_藤田ことね"].sorted()
                 .map { PollEntry(entityId: $0, voteCount: 0, hasUserVoted: $0 == "gakuen_花海咲季") }
+        case "reveal":
+            let votes = [("gakuen_十王星南", 31), ("gakuen_花海咲季", 28), ("gakuen_月村手毬", 28), ("gakuen_藤田ことね", 9)]
+            guard !revealVotes.isEmpty else {
+                return votes.map(\.0).sorted().map { PollEntry(entityId: $0, voteCount: 0, hasUserVoted: false) }
+            }
+            return votes.map { PollEntry(entityId: $0.0, voteCount: $0.1, hasUserVoted: revealVotes.contains($0.0)) }
         case "pair":
             return [("gakuen_花海咲季", "gakuen_月村手毬", 30), ("gakuen_藤田ことね", "gakuen_篠澤広", 18),
                     ("gakuen_紫雲清夏", "gakuen_葛城リーリヤ", 9)]
@@ -211,7 +222,8 @@ final class SamplePollVoting: CommunityVoting {
                               subjectType: p.subjectType, subjectId: p.subjectId, category: p.category)
             return PollDetail(poll: hidden, entries: e, myVoteCount: e.filter(\.hasUserVoted).count)
         }
-        return PollDetail(poll: p, entries: e, myVoteCount: e.filter(\.hasUserVoted).count, votesHidden: id == "hidden" ? true : nil)
+        return PollDetail(poll: p, entries: e, myVoteCount: e.filter(\.hasUserVoted).count, 
+                          votesHidden: id == "hidden" || (id == "reveal" && revealVotes.isEmpty) ? true : nil)
     }
     func pollAchievements(entityId: String) async throws -> [PollAchievement] { [] }
     func pollCreateQuota() async throws -> PollCreateQuota {
@@ -219,15 +231,24 @@ final class SamplePollVoting: CommunityVoting {
     }
     func createPoll(title: String, description: String?, targetType: PollTargetType, days: Int,
                     candidateScope: PollCandidateScope, scopeBrandIds: [String]?, scopeEntityIds: [String]?,
-                    subject: PollSubject?, hideInterim: Bool, category: String?) async throws -> Poll {
+                    subject: PollSubject?, hideInterim: Bool, revealOnVote: Bool,
+                    category: String?) async throws -> Poll {
         throw URLError(.cancelled)
     }
     func votePoll(pollId: String, entityId: String, attrsJson: String?) async throws -> PollVoteResult {
         NSLog("POLL_PREVIEW vote sent: %@ attrs=%@", entityId, attrsJson ?? "nil")
+        if pollId == "reveal" {
+            revealVotes.insert(entityId)
+            return PollVoteResult(entityId: entityId, voteCount: 0, myVoteCount: revealVotes.count)
+        }
         return PollVoteResult(entityId: entityId, voteCount: 1, myVoteCount: 2)
     }
     func unvotePoll(pollId: String, entityId: String) async throws -> PollVoteResult {
-        PollVoteResult(entityId: entityId, voteCount: 0, myVoteCount: 0)
+        if pollId == "reveal" {
+            revealVotes.remove(entityId)
+            return PollVoteResult(entityId: entityId, voteCount: 0, myVoteCount: revealVotes.count)
+        }
+        return PollVoteResult(entityId: entityId, voteCount: 0, myVoteCount: 0)
     }
     func deletePoll(id: String) async throws {}
     func ratePoll(id: String, rating: PollRating?) async throws {}

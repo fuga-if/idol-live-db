@@ -30,6 +30,8 @@ protocol CommunityVoting: Sendable {
     ///   - candidateScope: 候補スコープ。`.all` で旧来挙動。
     ///   - scopeBrandIds: `.brand` 時の許可 brand_id 配列。それ以外では nil。
     ///   - scopeEntityIds: `.manual` 時の候補 entityId 配列。それ以外では nil。
+    ///   - hideInterim: 途中の票数と順位を伏せる。
+    ///   - revealOnVote: 伏せるお題で、投票した人にだけ見せる (コアの `pollVisibilityForm` の選択肢の値)。
     ///   - category: カテゴリの値 (コアの `pollCategoryOptions` の `wire`)。作る画面では必須。
     func createPoll(
         title: String,
@@ -41,6 +43,7 @@ protocol CommunityVoting: Sendable {
         scopeEntityIds: [String]?,
         subject: PollSubject?,
         hideInterim: Bool,
+        revealOnVote: Bool,
         category: String?
     ) async throws -> Poll
     /// 既存候補へ1票投じる。`attrsJson` は投票者の属性 (コアの `voterAttrsPayload`)。nil なら添えない。

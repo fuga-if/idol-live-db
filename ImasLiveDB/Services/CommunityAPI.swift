@@ -568,7 +568,9 @@ actor CommunityAPI {
         // 投票済みでも「残り3/3」表示 → 投票するとサーバに重複拒否されてエラーになる。
         // 未ログインは匿名で取得 (myVoteCount=0)、期限切れトークンは 401→sliding refresh で自己回復。
         // kinds=v2: 新しい種類・開催中の伏せたお題は、付けない呼び出し (古いアプリ) には 404 で返る。
-        return try await APIClient.shared.request("GET", path: "/polls/\(id)", query: ["kinds": "v2"], authorized: true)
+        // reveal=voted: 投票した人にだけ見せるお題の票数を受け取る (付けない呼び出しには伏せたまま返る)。
+        return try await APIClient.shared.request("GET", path: "/polls/\(id)", query: ["kinds": "v2", "reveal": "voted"],
+                                                  authorized: true)
     }
 
     /// 指定エンティティ(曲/アイドル)の終了お題での順位実績 (上位3位)。
@@ -590,6 +592,7 @@ actor CommunityAPI {
         scopeEntityIds: [String]?,
         subject: PollSubject?,
         hideInterim: Bool,
+        revealOnVote: Bool,
         category: String?
     ) async throws -> Poll {
         struct Body: Encodable {
@@ -603,6 +606,7 @@ actor CommunityAPI {
             let subjectType: String?
             let subjectId: String?
             let hideInterim: Bool
+            let revealOnVote: Bool
             let category: String?
         }
         return try await APIClient.shared.request(
@@ -618,6 +622,7 @@ actor CommunityAPI {
                 subjectType: subject?.wire,
                 subjectId: subject?.id,
                 hideInterim: hideInterim,
+                revealOnVote: revealOnVote,
                 category: category
             ),
             authorized: true
