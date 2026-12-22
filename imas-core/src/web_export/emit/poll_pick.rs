@@ -210,7 +210,8 @@ pub fn files(ctx: &Ctx) -> Vec<PickFile> {
 pub fn create_form(ctx: &Ctx) -> PollCreateForm {
     use crate::domain::community_limits::{input_max, poll_scope_brand_selectable, InputField, VOTE_LIMIT_PER_TARGET};
     use crate::domain::poll_category::poll_category_options;
-    use crate::domain::poll_v2::{poll_subject_from_wire, poll_target_meta, POLL_DAY_OPTIONS, POLL_DEFAULT_DAYS, POLL_MANUAL_MAX, POLL_TARGETS_IN_ORDER};
+    use crate::domain::poll_v2::{poll_subject_from_wire, poll_target_meta, poll_visibility_form, POLL_DAY_OPTIONS, POLL_DEFAULT_DAYS, POLL_MANUAL_MAX, POLL_TARGETS_IN_ORDER};
+    let visibility = poll_visibility_form();
     PollCreateForm {
         schema_version: SCHEMA_VERSION,
         vote_limit: VOTE_LIMIT_PER_TARGET,
@@ -218,6 +219,13 @@ pub fn create_form(ctx: &Ctx) -> PollCreateForm {
         description_max: input_max(InputField::PollDescription),
         days: POLL_DAY_OPTIONS.to_vec(),
         default_days: POLL_DEFAULT_DAYS,
+        visibility_title: visibility.title,
+        visibilities: visibility
+            .options
+            .into_iter()
+            .map(|o| PollCreateVisibility { label: o.label, note: o.note, hide_interim: o.hide_interim, reveal_on_vote: o.reveal_on_vote })
+            .collect(),
+        default_visibility: visibility.default_index,
         manual_max: POLL_MANUAL_MAX,
         targets: POLL_TARGETS_IN_ORDER
             .into_iter()
@@ -331,6 +339,8 @@ mod tests {
             assert_eq!((f.title_max, f.description_max, f.vote_limit), (80, 280, 3));
             assert_eq!(f.days, [7, 14, 30]);
             assert!(f.days.contains(&f.default_days));
+            let first = &f.visibilities[f.default_visibility as usize];
+            assert_eq!((f.visibilities.len(), first.hide_interim, first.reveal_on_vote), (3, true, true));
             assert!(!f.scope_brands.is_empty());
             assert!(f.scope_brands.iter().all(|b| b.brand_id != "other"));
         });

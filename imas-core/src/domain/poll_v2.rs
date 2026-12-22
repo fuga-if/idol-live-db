@@ -853,6 +853,109 @@ pub fn poll_vote_tray(my_vote_count: u32, is_manual_scope: bool) -> PollVoteTray
 }
 
 // ---------------------------------------------------------------------------
+// 票数と順位の見せ方 (いつでも / 投票したあと / 締切のあと)
+// ---------------------------------------------------------------------------
+
+/// 作る画面で選ぶ、票数と順位の見せ方の 1 つ。`hide_interim` と `reveal_on_vote` はそのまま API に送る。
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
+pub struct PollVisibilityOption {
+    pub label: String,
+    /// 選んだときに下に出す 1 行。
+    pub note: String,
+    pub hide_interim: bool,
+    /// 投票した人にだけ見せる (true なら `hide_interim` も true。古いアプリには伏せるお題として見える)。
+    pub reveal_on_vote: bool,
+}
+
+/// 作る画面の「票数と順位が見えるのは」の欄。
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
+pub struct PollVisibilityForm {
+    pub title: String,
+    pub options: Vec<PollVisibilityOption>,
+    /// はじめに選ばれているもの (`options` の添字)。
+    pub default_index: u32,
+}
+
+pub fn poll_visibility_form() -> PollVisibilityForm {
+    let option = |label: &str, note: &str, hide_interim: bool, reveal_on_vote: bool| PollVisibilityOption {
+        label: label.into(),
+        note: note.into(),
+        hide_interim,
+        reveal_on_vote,
+    };
+    PollVisibilityForm {
+        title: "票数と順位が見えるのは".into(),
+        options: vec![
+            option("いつでも", "途中の票数と順位が、誰にでも見えます。", false, false),
+            option("投票したあと", "途中の票数と順位が、投票した人にだけ見えます。", true, true),
+            option("締切のあと", "締切まで、票数と順位は誰にも見えません。", true, false),
+        ],
+        default_index: 1,
+    }
+}
+
+/// 途中の票数と順位を伏せるお題の、開催中の札と注。
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
+pub struct PollInterimNotice {
+    /// お題の頭の札。
+    pub chip: String,
+    /// 札の記号を「伏せている」(目に斜線) にするか。false は「見えている」(目)。
+    pub is_hidden: bool,
+    /// 候補の下の 1 行。票数が見えているあいだは None。
+    pub list_note: Option<String>,
+}
+
+/// 開催中に伏せるお題でなければ None。`votes_hidden` はサーバが今この人に伏せているか。
+pub fn poll_interim_notice(
+    hide_interim: bool,
+    reveal_on_vote: bool,
+    is_active: bool,
+    votes_hidden: bool,
+) -> Option<PollInterimNotice> {
+    if !hide_interim || !is_active {
+        return None;
+    }
+    let (chip, note) = match (reveal_on_vote, votes_hidden) {
+        (false, _) => ("締切まで順位を伏せる", "締切まで票数と順位は伏せてあります。"),
+        (true, true) => ("投票すると順位が見える", "票数と順位は、投票した人にだけ見えます。"),
+        (true, false) => ("順位は投票した人だけ", ""),
+    };
+    Some(PollInterimNotice {
+        chip: chip.into(),
+        is_hidden: votes_hidden || !reveal_on_vote,
+        list_note: votes_hidden.then(|| note.to_string()),
+    })
+}
+
+/// 自分の票の、いまの順位と票数。
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
+pub struct PollMyStanding {
+    pub entity_id: String,
+    /// 同じ票数は同じ順位。
+    pub rank: u32,
+    pub vote_count: u32,
+}
+
+/// 自分が入れた候補の順位 (順位の高い順。同じ順位は `entries` の順)。
+/// 票数を伏せているあいだと、票の無い候補 (取り消した・消えた) は出さない。
+pub fn poll_my_standings(entries: &[PollSegmentEntryInput], mine: &[String], votes_hidden: bool) -> Vec<PollMyStanding> {
+    if votes_hidden {
+        return Vec::new();
+    }
+    let mut out: Vec<PollMyStanding> = entries
+        .iter()
+        .filter(|e| e.vote_count > 0 && mine.contains(&e.entity_id))
+        .map(|e| PollMyStanding {
+            entity_id: e.entity_id.clone(),
+            rank: 1 + entries.iter().filter(|x| x.vote_count > e.vote_count).count() as u32,
+            vote_count: e.vote_count,
+        })
+        .collect();
+    out.sort_by_key(|s| s.rank);
+    out
+}
+
+// ---------------------------------------------------------------------------
 // 締切
 // ---------------------------------------------------------------------------
 
@@ -1179,6 +1282,47 @@ mod tests {
         assert_eq!(full.used, 3);
         assert_eq!(full.remaining_label, "投票済み");
         assert!(!full.can_add_candidate);
+    }
+
+    #[test]
+    fn visibility_form_offers_three_and_starts_from_after_vote() {
+        let f = poll_visibility_form();
+        let flags: Vec<(bool, bool)> = f.options.iter().map(|o| (o.hide_interim, o.reveal_on_vote)).collect();
+        assert_eq!(flags, [(false, false), (true, true), (true, false)]);
+        assert_eq!(f.options[f.default_index as usize].label, "投票したあと");
+        // 投票した人にだけ見せるお題は、この形を知らない読み手には必ず伏せるお題に見える。
+        assert!(f.options.iter().all(|o| !o.reveal_on_vote || o.hide_interim));
+    }
+
+    #[test]
+    fn interim_notice_follows_who_can_see() {
+        assert_eq!(poll_interim_notice(false, false, true, false), None);
+        assert_eq!(poll_interim_notice(true, true, false, false), None, "締切後は札を出さない");
+        let closed = poll_interim_notice(true, false, true, true).unwrap();
+        assert_eq!(closed.chip, "締切まで順位を伏せる");
+        assert!(closed.is_hidden);
+        assert_eq!(closed.list_note.as_deref(), Some("締切まで票数と順位は伏せてあります。"));
+        let before = poll_interim_notice(true, true, true, true).unwrap();
+        assert_eq!(before.chip, "投票すると順位が見える");
+        assert!(before.is_hidden);
+        assert_eq!(before.list_note.as_deref(), Some("票数と順位は、投票した人にだけ見えます。"));
+        let after = poll_interim_notice(true, true, true, false).unwrap();
+        assert_eq!(after.chip, "順位は投票した人だけ");
+        assert!(!after.is_hidden);
+        assert_eq!(after.list_note, None);
+    }
+
+    #[test]
+    fn my_standings_share_ranks_and_stay_empty_while_hidden() {
+        let e = |id: &str, n: u32| PollSegmentEntryInput { entity_id: id.into(), vote_count: n };
+        let entries = [e("a", 9), e("b", 5), e("c", 5), e("d", 1), e("z", 0)];
+        let mine: Vec<String> = ["d", "c", "z", "gone"].iter().map(|s| s.to_string()).collect();
+        let got = poll_my_standings(&entries, &mine, false);
+        assert_eq!(
+            got.iter().map(|s| (s.entity_id.as_str(), s.rank, s.vote_count)).collect::<Vec<_>>(),
+            [("c", 2, 5), ("d", 4, 1)]
+        );
+        assert!(poll_my_standings(&entries, &mine, true).is_empty());
     }
 
     #[test]

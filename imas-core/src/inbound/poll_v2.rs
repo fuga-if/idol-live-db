@@ -3,7 +3,8 @@
 use crate::domain::poll_result_card::PollCardTarget;
 use crate::domain::poll_v2::{
     self, AgeBand, AgeBandOption, BrandShortName, CareerYearOption, PerformanceKeyParts, PollBrandEntryInput,
-    PollBrandSection, PollDeadline, PollSegmentEntryInput, PollSegmentView, PollSubjectKind, PollTargetMeta, PollVoteTray,
+    PollBrandSection, PollDeadline, PollInterimNotice, PollMyStanding, PollSegmentEntryInput, PollSegmentView,
+    PollSubjectKind, PollTargetMeta, PollVisibilityForm, PollVoteTray,
     UnitEmblemStyle, UnitGatherLayout, VoterAttributes, VoterAttributesAccountSync, VoterGender, VoterGenderOption,
 };
 
@@ -181,6 +182,24 @@ pub fn unit_stripe_colors(member_colors: Vec<Option<String>>) -> Vec<String> {
 #[uniffi::export]
 pub fn poll_vote_tray(my_vote_count: u32, is_manual_scope: bool) -> PollVoteTray {
     poll_v2::poll_vote_tray(my_vote_count, is_manual_scope)
+}
+
+/// 作る画面の「票数と順位が見えるのは」の欄 (いつでも / 投票したあと / 締切のあと)。
+#[uniffi::export]
+pub fn poll_visibility_form() -> PollVisibilityForm {
+    poll_v2::poll_visibility_form()
+}
+
+/// 途中の票数と順位を伏せるお題の、開催中の札と注。伏せるお題でなければ None。
+#[uniffi::export]
+pub fn poll_interim_notice(hide_interim: bool, reveal_on_vote: bool, is_active: bool, votes_hidden: bool) -> Option<PollInterimNotice> {
+    poll_v2::poll_interim_notice(hide_interim, reveal_on_vote, is_active, votes_hidden)
+}
+
+/// 自分が入れた候補の、いまの順位と票数 (順位の高い順)。伏せているあいだは空。
+#[uniffi::export]
+pub fn poll_my_standings(entries: Vec<PollSegmentEntryInput>, mine: Vec<String>, votes_hidden: bool) -> Vec<PollMyStanding> {
+    poll_v2::poll_my_standings(&entries, &mine, votes_hidden)
 }
 
 /// お題の状態の札 (一覧は日単位、詳細は分まで)。

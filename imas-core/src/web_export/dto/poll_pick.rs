@@ -96,6 +96,11 @@ web_dto! {
         /// 募集期間の選択肢 (日)。
         pub days: Vec<u32>,
         pub default_days: u32,
+        /// 「票数と順位が見えるのは」の欄の見出し。
+        pub visibility_title: String,
+        pub visibilities: Vec<PollCreateVisibility>,
+        /// はじめに選ばれているもの (`visibilities` の添字)。
+        pub default_visibility: u32,
         /// 指定候補の上限 (サーバの scope_entity_ids の上限)。
         pub manual_max: u32,
         /// 作る画面に並べる順。
@@ -124,6 +129,17 @@ web_dto! {
         pub label: String,
         /// 選択肢の下に添える例。
         pub hint: String,
+    }
+}
+
+web_dto! {
+    /// 票数と順位の見せ方の 1 つ。2 つの値はそのまま API に送る。
+    #[derive(Eq)]
+    pub struct PollCreateVisibility {
+        pub label: String,
+        pub note: String,
+        pub hide_interim: bool,
+        pub reveal_on_vote: bool,
     }
 }
 

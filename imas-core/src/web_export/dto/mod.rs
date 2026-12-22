@@ -85,7 +85,7 @@ pub use index::{
     VenueListItem, VenueListPage, WebArticle, WebArticleBlock, WebArticleBlockKind, WebArticleRun, WordPage, YearBar,
     YearGroup,
 };
-pub use poll_pick::{PollCreateBrand, PollCreateCategory, PollCreateForm, PollCreateTarget, PollPickBrand, PollPickBrands, PollPickIndex, PollPickPerformances, PollPickRow, PollPickSetlists, PollWebTexts};
+pub use poll_pick::{PollCreateBrand, PollCreateCategory, PollCreateForm, PollCreateTarget, PollCreateVisibility, PollPickBrand, PollPickBrands, PollPickIndex, PollPickPerformances, PollPickRow, PollPickSetlists, PollWebTexts};
 pub use producer_card::CardCatalog;
 pub use search::{
     FoldCase, FoldParity, SearchManifest, SearchPage, SearchRow, SearchShard, SearchShardMeta,
