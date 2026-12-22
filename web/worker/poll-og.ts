@@ -112,7 +112,9 @@ export function wrapSeed(text: string, widthPx: number, size: number, weight: We
   const lines: string[] = [];
   let line = "";
   const fits = (s: string) => widthOf(s, size, weight) <= widthPx;
-  for (const t of chunks(text.replace(/\s+/g, " ").trim())) {
+  const queue = chunks(text.replace(/\s+/g, " ").trim());
+  while (queue.length) {
+    const t = queue.shift()!;
     if (t === " " && line === "") continue;
     if (fits(line + t)) {
       line += t;
@@ -125,7 +127,14 @@ export function wrapSeed(text: string, widthPx: number, size: number, weight: We
       continue;
     }
     if (!fits(t)) {
-      // 1 行に収まらない長いかたまりは字で切る。
+      // 1 行に収まらないかたまりは、まず送り仮名の手前で分ける (「2026年」と「いちばん」)。
+      const cut = [...t].findIndex((c, i) => i > 0 && script(c) === "hira");
+      if (cut > 0) {
+        const cs = [...t];
+        queue.unshift(cs.slice(0, cut).join(""), cs.slice(cut).join(""));
+        continue;
+      }
+      // それでも収まらない長いかたまりは字で切る。
       for (const c of t) {
         if (!fits(line + c) && line) {
           lines.push(line);
