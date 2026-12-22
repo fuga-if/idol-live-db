@@ -170,6 +170,31 @@ struct ImasQuietMeta: View {
     }
 }
 
+/// 会場の行の下に置く、公式ページへのリンク (「公式ページを開く ↗」)。押すとブラウザで開く。
+struct ImasQuietLink: View {
+    let title: String
+    let url: URL
+
+    var body: some View {
+        Link(destination: url) {
+            HStack(spacing: 4) {
+                Text(title)
+                    .imasQuiet(13, .semibold, lineHeight: 18, color: DS.stamp)
+                Image(systemName: "arrow.up.right")
+                    .font(.imasScaled(10, weight: .semibold))
+                    .foregroundStyle(DS.stamp)
+                    .accessibilityHidden(true)
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 5)
+            .background(DS.surface, in: Capsule())
+            .overlay(Capsule().strokeBorder(DS.line, lineWidth: 1))
+        }
+        .buttonStyle(.borderless)
+        .accessibilityHint("ブラウザで開きます")
+    }
+}
+
 /// 日の切り替え (DAY1 11/7（土）｜DAY2 11/8（日）)。多い催しは横に送る。
 struct ImasQuietDays: View {
     struct Item: Identifiable, Hashable {

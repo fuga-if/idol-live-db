@@ -116,6 +116,18 @@ describe("お題を作る", () => {
     expect(blocker(base, true, true)).toContain("使い切り");
   });
 
+  it("種類を選ぶまで送れない (開いた直後は未選択)", () => {
+    expect(blocker({ ...base, target: null }, true, false)).toBe("何に投票してもらうか選んでください。");
+    // 題もカテゴリも空でも、まず種類を求める (上の欄から順に)。
+    expect(blocker({ ...base, target: null, title: "", category: null }, false, false)).toContain("何に投票");
+  });
+
+  it("見本は種類が未選択なら印字を差し替える", () => {
+    const card = { id: "preview", title: "t", target: "", description: null, totalVotes: 0, open: true, endsHtml: "", topHtml: null, hidden: false, link: false };
+    expect(pollCardHtml({ ...card, mark: "種類を選ぶと、ここに出ます" })).toContain('<span class="poll__mark">種類を選ぶと、ここに出ます</span>');
+    expect(pollCardHtml({ ...card, target: "idol" })).toContain('<span class="poll__mark">アイドル</span>');
+  });
+
   it("種類を替えると指定候補を捨て、同じ組のカテゴリは残す", () => {
     const idol = { wire: "idol", label: "アイドル", subject: true, categories: [{ wire: "looks", label: "外見", hint: "" }] };
     const song = { wire: "song", label: "曲", subject: true, categories: [{ wire: "favorite", label: "名曲", hint: "" }] };

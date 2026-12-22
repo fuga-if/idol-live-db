@@ -346,7 +346,8 @@ pub fn pick_track(clues: &SongClues, candidates: &[SpotifyTrackCandidate]) -> Op
 }
 
 /// アイマスの名義・CD に付く語 (突き合わせ用に畳んだ形)。
-const IMAS_MARKS: [&str; 3] = ["idolm@ster", "あいどるますたー", "m@ster"];
+/// `@` は畳み込み (`imas_text_fold::fold`) が記号として落とすので、鍵には入らない。
+const IMAS_MARKS: [&str; 3] = ["idolmster", "あいどるますたー", "mster"];
 /// 曲名に無ければ別の録音 (カラオケ) と見なす語。
 const KARAOKE_MARKS: [&str; 4] = ["offvocal", "instrumental", "からおけ", "inst"];
 
@@ -365,16 +366,15 @@ fn same_title(title_key: &str, name_key: &str) -> bool {
         && ["remaster", "version", "ver", "edit", "mix"]
             .iter()
             .any(|m| rest.contains(m))
-        && !rest.contains("m@ster")
+        && !rest.contains("mster")
 }
 
 /// 突き合わせの鍵。かな・大小・全角半角を畳み、空白と記号を落とす。
+///
+/// 全角半角と空白・記号の大半は畳み込み (`imas_text_fold::fold`) 自体が落とす。
+/// そちらが残す記号 (長音 `ー` 以外の文字種) もここでは比べないので、英数字だけを残す。
 pub(crate) fn match_key(s: &str) -> String {
-    let widened: String = s.chars().map(fold_width).collect();
-    imas_text_fold::fold(&widened)
-        .chars()
-        .filter(|c| c.is_alphanumeric() || *c == '@')
-        .collect()
+    imas_text_fold::fold(s).chars().filter(|c| c.is_alphanumeric()).collect()
 }
 
 /// 全角英数記号を半角に。

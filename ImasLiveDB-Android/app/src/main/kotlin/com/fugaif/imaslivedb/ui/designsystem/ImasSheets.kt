@@ -118,6 +118,9 @@ sealed interface ImasSheetToolbarKind {
      * 編集・追加。左 = キャンセル、右 = 保存。
      * [isSaving] の間は保存の記号の代わりにくるくるを出し、連打できないようにする ([Submit] と同じ扱い)。
      */
+    /** 絞り込み。左 = 閉じる (変えずに戻る)、右 = この条件で絞る。記号は × と ✓。 */
+    class Filter(val onClose: () -> Unit, val onApply: () -> Unit) : ImasSheetToolbarKind
+
     class Edit(
         val canSave: Boolean = true,
         val isSaving: Boolean = false,
@@ -216,6 +219,10 @@ fun ImasSheetToolbar(kind: ImasSheetToolbarKind, modifier: Modifier = Modifier, 
         val leading: (@Composable () -> Unit)?
         val trailing: @Composable () -> Unit
         when (kind) {
+            is ImasSheetToolbarKind.Filter -> {
+                leading = { SheetButton("閉じる", SheetButtonRole.CANCEL, onClick = kind.onClose) }
+                trailing = { SheetButton("この条件で絞る", SheetButtonRole.CONFIRM, onClick = kind.onApply) }
+            }
             is ImasSheetToolbarKind.Edit -> {
                 leading = { SheetButton("キャンセル", SheetButtonRole.CANCEL, onClick = kind.onCancel) }
                 trailing = {

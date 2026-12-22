@@ -14,12 +14,12 @@ import SwiftUI
 extension View {
     /// フィルタシートのリスト体裁 (背景・スクロール背景の抑止)。
     /// 行の面は `.listRowBackground(DS.surface)` を各 Section に付ける。
-    func imasFilterSheetChrome() -> some View {
+    func imasFilterSheetChrome(title: String = "フィルタ") -> some View {
         self
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
             .background(DS.bg)
-            .navigationTitle("フィルタ")
+            .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
     }
 }

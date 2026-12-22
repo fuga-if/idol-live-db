@@ -21,6 +21,9 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.material.icons.filled.FormatQuote
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -80,6 +83,35 @@ fun Modifier.imasLyricSharePicked(isPicked: Boolean, seed: String?, brand: Strin
         .clip(shape)
         .background(fill)
         .drawBehindUnderline(line)
+}
+
+/** クイズで出題された行の塗り (iOS `FocusedLineStyle`)。面に担当色を薄く敷き、左に細い帯。 */
+@Composable
+fun Modifier.imasLyricFocused(isFocused: Boolean, seed: String?, brand: String?): Modifier {
+    if (!isFocused) return this
+    val accent = imasThemeForBrand(seed, brand).accent
+    val isDark = DS.bg.luminance() < 0.5f
+    return this
+        .semantics { stateDescription = "クイズで出題された行" }
+        .clip(RoundedCornerShape(DS.rSM))
+        .background(accent.copy(alpha = if (isDark) 0.24f else 0.14f))
+        .drawBehind {
+            val w = 3.dp.toPx()
+            val inset = 4.dp.toPx()
+            drawRoundRect(
+                accent, topLeft = Offset(0f, inset), size = Size(w, size.height - inset * 2),
+                cornerRadius = androidx.compose.ui.geometry.CornerRadius(w / 2)
+            )
+        }
+}
+
+/** 出題箇所の見出し。色だけに頼らず、何の印なのかを言葉でも出す。 */
+@Composable
+fun ImasLyricFocusCaption(seed: String?, brand: String?, modifier: Modifier = Modifier) {
+    ImasNote(
+        "クイズで出題された箇所", modifier = modifier.padding(top = DS.sp2, bottom = DS.sp1),
+        icon = Icons.Filled.FormatQuote, color = imasThemeForBrand(seed, brand).chipText
+    )
 }
 
 private fun Modifier.drawBehindUnderline(color: Color): Modifier = drawBehind {

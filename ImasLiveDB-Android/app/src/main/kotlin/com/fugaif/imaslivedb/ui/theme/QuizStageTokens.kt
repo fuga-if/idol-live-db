@@ -5,6 +5,7 @@ import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 // =============================================================================
@@ -65,4 +66,17 @@ object QS {
 
     fun text(size: Int, weight: FontWeight = FontWeight.Normal): TextStyle =
         TextStyle(fontSize = size.sp, fontWeight = weight, platformStyle = noPadding)
+}
+
+/** 歌詞クイズのチケットの寸法 (iOS `LyricsQuizView.ticket` の数字)。 */
+object QSLyric {
+    /** 続きはどれで曲を明かすときのジャケット。 */
+    val artwork = 36.dp
+    val artworkGap = 10.dp
+    /** 引用符と歌詞のあいだ・歌詞の行のあいだ。 */
+    val quoteGap = 12.dp
+    val lineGap = 10.dp
+    /** 大きな引用符が行を押し下げないよう、高さを詰める。 */
+    val quoteHeight = 40.dp
+    val blockInset = 4.dp
 }

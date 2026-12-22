@@ -68,6 +68,8 @@ mlkitSubjectSegmentation = "16.0.0-beta1"
 zxing = "3.5.4"
 # 歌詞カードの文字認識 (端末内の日本語モデル・bundled 版。iOS の Vision の対)
 mlkitTextRecognitionJapanese = "16.0.1"
+# 楽曲の検索: 規則で拾い残した文を端末の AI (Gemini Nano) で条件の形にする (対応機種だけ。iOS の Foundation Models の対)
+mlkitGenaiPrompt = "1.0.0"
 
 [libraries]
 gson = { group = "com.google.code.gson", name = "gson", version.ref = "gson" }
@@ -139,6 +141,7 @@ mlkit-document-scanner = { group = "com.google.android.gms", name = "play-servic
 mlkit-subject-segmentation = { group = "com.google.android.gms", name = "play-services-mlkit-subject-segmentation", version.ref = "mlkitSubjectSegmentation" }
 zxing-core = { group = "com.google.zxing", name = "core", version.ref = "zxing" }
 mlkit-text-recognition-japanese = { group = "com.google.mlkit", name = "text-recognition-japanese", version.ref = "mlkitTextRecognitionJapanese" }
+mlkit-genai-prompt = { group = "com.google.mlkit", name = "genai-prompt", version.ref = "mlkitGenaiPrompt" }
 
 # Test
 junit = { group = "junit", name = "junit", version = "4.13.2" }

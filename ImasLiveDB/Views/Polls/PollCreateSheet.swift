@@ -2,6 +2,9 @@ import SwiftUI
 
 /// お題作成シート (申込書)。上に一覧での見え方の見本を固定し、種類を大きな札で先に選ぶ。
 ///
+/// 種類は初期値なしで開く (「このお題」から種類付きで開いたときだけ選んだ状態)。曲とアイドルの取り違えが多かったため。
+/// 種類を選ぶまでカテゴリと投票候補の欄は出さず、投稿もできない。
+///
 /// 欄: 種類 (曲/アイドル/ユニット/ペア/ライブ/公演/披露) → カテゴリ (必須) → 題・説明 → 主役 (任意) → 候補の範囲 → 期間 → 締切まで順位を伏せる。
 /// 主役が公演で種類が披露のときは、その公演のセトリ全曲を指定候補にする。
 struct PollCreateSheet: View {
@@ -10,12 +13,20 @@ struct PollCreateSheet: View {
     var initialTarget: PollTargetType? = nil
     let onCreate: (Poll) -> Void
 
+    init(initialSubject: PollSubject? = nil, initialTarget: PollTargetType? = nil, onCreate: @escaping (Poll) -> Void) {
+        self.initialSubject = initialSubject
+        self.initialTarget = initialTarget
+        self.onCreate = onCreate
+        // 種類付きで開いたときは最初の描画から選んだ状態にする (未選択の注記を一瞬も出さない)。
+        _targetType = State(initialValue: initialTarget)
+    }
+
     @Environment(\.dismiss) private var dismiss
     @Environment(AppDatabase.self) private var database
 
     @State private var title = ""
     @State private var description = ""
-    @State private var targetType: PollTargetType = .song
+    @State private var targetType: PollTargetType?
     /// カテゴリの値 (必須)。選べる組は種類で変わる (コアの `pollCategoryOptions`)。
     @State private var category: String?
     @State private var dayIndex = 1   // 0:7 / 1:14 / 2:30
@@ -54,12 +65,12 @@ struct PollCreateSheet: View {
 
     private var trimmedTitle: String { title.trimmingCharacters(in: .whitespaces) }
     private var manualCount: Int { manualIds.count }
-    private var targetLabel: String { targetType.label }
+    private var targetLabel: String { targetType?.label ?? "" }
 
     private var canSubmit: Bool {
         guard InputLimits.isAcceptable(.pollTitle, title), !isSubmitting else { return false }
         if quotaNote?.isExhausted == true { return false }
-        guard category != nil else { return false }
+        guard targetType != nil, category != nil else { return false }
         switch scope {
         case .all: return true
         case .brand: return !selectedBrandIds.isEmpty
@@ -79,9 +90,12 @@ struct PollCreateSheet: View {
                     let kinds = PollTargetType.inCreateOrder
                     ImasChoiceCards(choices: kinds.prefix(4).map(choice), selection: $targetType)
                     ImasChoiceCards(choices: kinds.dropFirst(4).map(choice), selection: $targetType)
+                    if targetType == nil {
+                        ImasNote("何に投票してもらうか選んでください", systemImage: "info.circle")
+                    }
                 }
 
-                categorySection
+                if let targetType { categorySection(targetType) }
 
                 ImasFormCard {
                     ImasFormField(label: "タイトル", imprint: "TITLE") {
@@ -119,7 +133,7 @@ struct PollCreateSheet: View {
                     }
                 }
 
-                scopeSection
+                if targetType != nil { scopeSection }
 
                 VStack(alignment: .leading, spacing: DS.Space.header) {
                     ImasSectionHeader("募集期間", style: .small)
@@ -159,7 +173,7 @@ struct PollCreateSheet: View {
                 // 種類を切り替えたら指定候補をリセット (混在不可)
                 manualIds.removeAll()
                 // カテゴリはその種類の組に無ければ外す (アイドル⇄ユニットのように同じ組なら選んだまま)。
-                if pollCategory(target: new.cardTarget, wire: category) == nil { category = nil }
+                if let new, pollCategory(target: new.cardTarget, wire: category) == nil { category = nil }
                 Task { await fillSetlistIfNeeded() }
             }
             .onChange(of: subject) { _, _ in
@@ -176,6 +190,7 @@ struct PollCreateSheet: View {
                 Task {
                     let missing = ids.filter { manualCandidates[$0] == nil }
                     guard !missing.isEmpty else { return }
+                    guard let targetType else { return }
                     let found = await PollCandidateResolver.resolve(ids: missing, target: targetType)
                     manualCandidates.merge(found) { _, new in new }
                 }
@@ -202,8 +217,8 @@ struct PollCreateSheet: View {
         }
     }
 
-    private func choice(_ kind: PollTargetType) -> ImasChoiceCards<PollTargetType>.Choice {
-        .init(value: kind, title: kind.label, systemImage: kind.systemImage)
+    private func choice(_ kind: PollTargetType) -> ImasChoiceCards<PollTargetType?>.Choice {
+        .init(value: Optional(kind), title: kind.label, systemImage: kind.systemImage)
     }
 
     private var subjectKindLabel: String { subject?.kind.candidateTarget.label ?? "" }
@@ -211,7 +226,7 @@ struct PollCreateSheet: View {
     // MARK: - カテゴリ
 
     /// 種類を選んだ直後に必須で 1 つ選ぶ。並び・名前・例はコア。例は選択肢の下の小さな文字。
-    private var categorySection: some View {
+    private func categorySection(_ targetType: PollTargetType) -> some View {
         VStack(alignment: .leading, spacing: DS.Space.header) {
             ImasSectionHeader("カテゴリ", style: .small)
             ImasChoiceCards(
@@ -233,13 +248,15 @@ struct PollCreateSheet: View {
         ImasCardList {
             PollRowView(poll: Poll(
                 id: "preview", title: trimmedTitle.isEmpty ? "お題のタイトル" : trimmedTitle, description: nil,
-                targetType: targetType, createdBy: nil, createdAt: Date(),
+                targetType: targetType ?? .song, createdBy: nil, createdAt: Date(),
                 endsAt: Date().addingTimeInterval(TimeInterval(days * 86_400)), status: "active",
                 totalVotes: nil, entryCount: nil, candidateScope: scope,
                 scopeBrandIds: scope == .brand ? Array(selectedBrandIds) : nil,
                 scopeEntityIds: scope == .manual ? manualIds : nil, topEntityId: nil,
-                subjectType: subject?.wire, subjectId: subject?.id, hideInterim: hideInterim, category: category))
-            .id("\(targetType.rawValue)-\(subject?.queryKey ?? "")")
+                subjectType: subject?.wire, subjectId: subject?.id, hideInterim: hideInterim, category: category),
+                // 種類を選ぶまでは種類の印字・記号を出さない (曲と決めつけて見せない)。
+                placeholderImprint: targetType == nil ? "種類を選ぶと、ここに出ます" : nil)
+            .id("\(targetType?.rawValue ?? "none")-\(subject?.queryKey ?? "")")
         }
     }
 
@@ -267,7 +284,6 @@ struct PollCreateSheet: View {
     private func applyInitial() async {
         guard !didApplyInitial else { return }
         didApplyInitial = true
-        if let initialTarget { targetType = initialTarget }
         if let initialSubject { subject = initialSubject }
     }
 
@@ -365,7 +381,7 @@ struct PollCreateSheet: View {
 
             ImasActionRow(title: "候補を追加", systemImage: "plus.circle.fill") {
                 AppAnalytics.tap("poll_create.add_manual_candidate")
-                candidatePicker = PollPickerKind(target: targetType)
+                if let targetType { candidatePicker = PollPickerKind(target: targetType) }
             }
         }
     }
@@ -429,6 +445,7 @@ struct PollCreateSheet: View {
     // MARK: - Submit
 
     private func submit() async {
+        guard let targetType else { return }
         isSubmitting = true
         defer { isSubmitting = false }
         errorMessage = nil

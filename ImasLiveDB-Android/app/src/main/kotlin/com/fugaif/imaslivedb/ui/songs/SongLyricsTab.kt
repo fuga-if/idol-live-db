@@ -38,6 +38,10 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
 import com.fugaif.imaslivedb.ui.components.LyricsLicenseNotice
 import androidx.compose.runtime.Composable
+import com.fugaif.imaslivedb.ui.designsystem.imasLyricFocused
+import com.fugaif.imaslivedb.ui.designsystem.ImasLyricFocusCaption
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -150,6 +154,8 @@ fun SongLyricsTab(
     onShareSelectionChange: (LyricShareSelection?) -> Unit = {},
     /** 選んだ行を塗る色のブランド (ソロでない曲はブランド色)。 */
     brand: String? = null,
+    /** 印を付ける行 (歌詞クイズの出題箇所)。最初の行まで送る。 */
+    focusLineIds: Set<String> = emptySet(),
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -333,7 +339,7 @@ fun SongLyricsTab(
                                 lyrics = lyrics, seed = seed, likes = likes, activeLineId = activeLineId,
                                 heatTick = heatTick, song = song, cast = partCast,
                                 onToggleLike = { line -> toggleLike(line) },
-                                shareSelection = shareSelection, brand = brand,
+                                shareSelection = shareSelection, brand = brand, focusLineIds = focusLineIds,
                                 // 長押しの手応えは combinedClickable が鳴らす (二重に鳴らさない)。
                                 onBeginShare = { index -> onShareSelectionChange(LyricShareSelection(song.id, index)) },
                                 onExtendShare = { index ->
@@ -452,6 +458,7 @@ private fun ViewingBody(
     onToggleLike: (LyricLine) -> Unit,
     shareSelection: LyricShareSelection?,
     brand: String?,
+    focusLineIds: Set<String>,
     onBeginShare: (Int) -> Unit,
     onExtendShare: (Int) -> Unit,
     onSeekLine: (LyricLine) -> Unit
@@ -467,10 +474,21 @@ private fun ViewingBody(
         ImasNote("好きな行をダブルタップで「ここ好き」。長押しでその部分へのリンクを共有", modifier = Modifier.padding(bottom = DS.sp3))
     }
     val theme = imasTheme(seed = seed)
+    val firstFocus = remember(lyrics, focusLineIds) { lyrics.lines.firstOrNull { it.id in focusLineIds }?.id }
+    val focusRequester = remember { BringIntoViewRequester() }
+    // 上から送るので、印の最後の行に合わせると見出しと印の行がまとめて画面に入る。
+    val lastFocus = remember(lyrics, focusLineIds) { lyrics.lines.lastOrNull { it.id in focusLineIds }?.id }
+    LaunchedEffect(lastFocus) { if (lastFocus != null) focusRequester.bringIntoView() }
     lyrics.lines.forEachIndexed { index, line ->
         val state = if (line.id == activeLineId) ImasLyricLineState.CURRENT else ImasLyricLineState.NORMAL
         val picked = shareSelection?.contains(index) == true && line.kind != LyricLineKind.BLANK
-        ImasLyricLineRow(state = state, seed = seed, modifier = Modifier.imasLyricSharePicked(picked, seed, brand)) {
+        if (line.id == firstFocus) ImasLyricFocusCaption(seed, brand)
+        ImasLyricLineRow(
+            state = state, seed = seed,
+            modifier = Modifier
+                .then(if (line.id == lastFocus) Modifier.bringIntoViewRequester(focusRequester) else Modifier)
+                .imasLyricSharePicked(picked, seed, brand).imasLyricFocused(line.id in focusLineIds, seed, brand)
+        ) {
             ViewingRow(line = line, isLiked = likes.contains(line.id), accent = theme.accent, cast = cast,
                 onToggleLike = onToggleLike,
                 // 選択中のタップは範囲を広げる (その行まで)。選択していなければ、その行へシーク。

@@ -346,6 +346,19 @@ class EventListViewModel(app: Application) : AndroidViewModel(app) {
             // (docs/DATA_PIPELINE.md「配信の軸」)。
             excludeBroadcast = state.hideStreaming
         )
+        // 検索欄の語はコアが名前・読み・会場・ブランドの略称で引き当てる (空白区切りは AND)。
+        // スナップショットが読めなければ null のまま = コアが名前だけで照合する。
+        if (state.appliedSearchText.isNotBlank()) {
+            criteria.searchEventIds = try {
+                AppModule.from(getApplication()).snapshotStoreProvider.query { store ->
+                    store.eventIdsMatchingSearch(state.appliedSearchText)
+                }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                null
+            }
+        }
         var filteredIds: Set<String> = emptySet()
         val groups = withContext(Dispatchers.Default) {
             // 純粋関数だが FFI は呼び元スレッドをブロックするので UI スレッドから外す。

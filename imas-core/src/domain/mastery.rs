@@ -597,7 +597,7 @@ mod tests {
     }
 
     /// 照合は `imas-text-fold` に一本化してあること。畳むのは大文字小文字と
-    /// ひらがな↔カタカナだけで、**全角半角は畳まない** (あちらの規則がそう決めている)。
+    /// ひらがな↔カタカナ・全角半角を畳む (あちらの規則がそう決めている)。
     /// 画面側で `contains` を書くとこの規則から外れるので、ここを通す。
     #[test]
     fn name_filter_uses_the_shared_folding_not_raw_contains() {
@@ -611,8 +611,8 @@ mod tests {
                                  MasteryGroupSort::Name, MasteryProgressFilter::All, needle)
                 .len()
         };
-        assert_eq!(got("canvas"), 1, "大文字小文字は畳む");
-        assert_eq!(got("ＣＡＮＶＡＳ"), 1, "全角は全角にだけ当たる (畳まない規則)");
+        assert_eq!(got("canvas"), 2, "大文字小文字と全角半角は畳む");
+        assert_eq!(got("ＣＡＮＶＡＳ"), 2, "全角でも半角に当たる");
         assert_eq!(got("しゃいにー"), 1, "ひらがな↔カタカナは畳む");
         assert_eq!(got(""), 3, "空は絞らない");
     }

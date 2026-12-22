@@ -286,7 +286,7 @@ fun PollDetailScreen(
                                 } else {
                                     SocialShare.shareSheet(
                                         context,
-                                        ShareMessage.pollInvitePayload(detail.id, detail.title, detail.endsAtMs, detail.isActive)
+                                        ShareMessage.pollInvitePayload(detail.id, detail.title, detail.endsAtMs, detail.isActive, state.scopeBrandNames)
                                     )
                                 }
                             }
@@ -573,7 +573,7 @@ fun PollDetailScreen(
             candidates = state.candidates,
             brands = state.brands,
             // 本文はお題名とタグだけ (URL は付けない。画像に結果が刷ってある)。
-            shareText = sharePollResultText(detail.title),
+            shareText = sharePollResultText(detail.title, state.scopeBrandNames),
             loadComment = { comments.shareComment() },
             onDismiss = { showResultShare = false }
         )

@@ -482,7 +482,13 @@ private fun SongSheetContent(
 ) {
     // 配色シード: ソロ (歌唱1人) はその個人カラー、それ以外はブランド色 (brand は各部品に別途渡す)。
     val seed = if (state.originalArtists.size == 1) state.originalArtists.first().color else null
-    var segment by rememberSaveable(song.id) { mutableIntStateOf(0) }
+    // コールガイドの一覧・歌詞クイズの「歌詞で出題箇所を見る」から来たときは、歌詞タブで開く
+    // (クイズからは出題行に印も付ける)。
+    val lyricsRequest = remember(song.id) {
+        if (LyricsFeature.isAvailable) com.fugaif.imaslivedb.data.lyrics.LyricsFocusRequest.take(song.id) else null
+    }
+    val lyricsFocus = lyricsRequest.orEmpty()
+    var segment by rememberSaveable(song.id) { mutableIntStateOf(if (lyricsRequest == null) 0 else 3) }
     // 歌詞タブで共有のために選んだ行 (長押しで始まる)。帯は画面の下に浮かべる。タブを替えたら外す。
     var lyricShare by remember(song.id) { mutableStateOf<LyricShareSelection?>(null) }
     LaunchedEffect(segment) { lyricShare = null }
@@ -541,7 +547,8 @@ private fun SongSheetContent(
             labels = tabLabels,
             selection = segment, onSelect = { segment = it },
             seed = seed, brand = song.brandId,
-            modifier = imasResetScrollOnTabChange(scroll, segment).fillMaxWidth().padding(horizontal = DS.sp5)
+            modifier = imasResetScrollOnTabChange(scroll, segment, startsAtTabs = lyricsRequest != null && lyricsFocus.isEmpty())
+                .fillMaxWidth().padding(horizontal = DS.sp5)
         )
         when (segment) {
             0 -> InfoTab(
@@ -574,7 +581,7 @@ private fun SongSheetContent(
                         onSubmitLyrics = if (canSubmitLyrics) onSubmitLyrics else null,
                         shareSelection = lyricShare,
                         onShareSelectionChange = { lyricShare = it },
-                        brand = song.brandId
+                        brand = song.brandId, focusLineIds = lyricsFocus
                     )
                 } else {
                     // 歌詞の表示を閉じている間は、投稿の入口だけを出す (歌詞は取りに行かない)。

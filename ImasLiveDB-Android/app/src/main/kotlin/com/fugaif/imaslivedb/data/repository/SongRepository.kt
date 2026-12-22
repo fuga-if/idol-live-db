@@ -31,6 +31,16 @@ import uniffi.imas_core.SongListSort
 import uniffi.imas_core.introQuizPlayableIndices
 import uniffi.imas_core.masterySongFilter
 import uniffi.imas_core.ShowWithEventNameRecord
+import uniffi.imas_core.CdPickerGroup
+import uniffi.imas_core.CdPickerRowKind
+import uniffi.imas_core.CdPickerSection
+import uniffi.imas_core.LivePickerSection
+import uniffi.imas_core.SongSearchAiShape
+import uniffi.imas_core.SongSearchContext
+import uniffi.imas_core.SongSearchQuery
+import uniffi.imas_core.SongSearchSuggestion
+import uniffi.imas_core.SongSearchView
+import uniffi.imas_core.songSearchUsesUserMarks
 
 /**
  * クリエイター絞り込みの 1 行 (曲 + その曲でその人が担った役割)。
@@ -45,6 +55,20 @@ data class SongWithRoles(
 ) {
     val rolesLabel: String get() = roles.joinToString("・")
 }
+
+/**
+ * 楽曲の検索の 1 行 (曲 + コアが添える一言「3 回」「初披露 …」)。
+ * [near] = 語の一部だけが当たった「近い曲」(最初の near 行の手前に見出しを出す)。
+ */
+data class SongSearchItem(val song: SongWithArtists, val note: String?, val near: Boolean = false)
+
+/** 楽曲の検索の答え (行は表示順。並びはコアが実際に使ったもの)。 */
+data class SongSearchPage(
+    val rows: List<SongSearchItem>,
+    val sortKey: String,
+    val sortLabel: String,
+    val ascending: Boolean
+)
 
 /**
  * 「次はこれ」の 1 件 (曲 + 画面に添える理由)。iOS `NextSongCandidate` の移植。
@@ -118,6 +142,76 @@ class SongRepository(
         val visibleIds = if (tagFilterSongIds != null) ids.filter { it in tagFilterSongIds } else ids
         return fetchSongsPreservingOrder(visibleIds).withArtists()
     }
+
+    /**
+     * 楽曲の検索 (クエリ 1 つ)。絞り込み・並び・行の一言はコア (`songSearch`) が全部決め、
+     * ここは返った song_id 列を表示順のまま実体に引き直すだけ。
+     *
+     * 回収数・回収率の並びに要る参加マークは、ほかの入力と同じく呼び出し側の
+     * [SongSearchContext] に入れて渡す (ここで足すのは並びに要るときだけの参加マーク)。
+     */
+    suspend fun searchSongs(query: SongSearchQuery, context: SongSearchContext): SongSearchPage {
+        val needsAttended = songSearchUsesUserMarks(query)
+        val ctx = if (needsAttended && context.attendedShowIds.isEmpty() && context.attendedEventIds.isEmpty()) {
+            context.copy(
+                attendedShowIds = db.userMarkDao().idsFor("show", "attended"),
+                attendedEventIds = db.userMarkDao().idsFor("event", "attended")
+            )
+        } else {
+            context
+        }
+        val result = snapshots.query { store -> store.songSearch(query, ctx) }
+        val songs = fetchSongsPreservingOrder(result.rows.map { it.songId }).withArtists()
+        val notes = result.rows.associate { it.songId to it.note }
+        val near = result.rows.filter { it.near }.mapTo(mutableSetOf()) { it.songId }
+        return SongSearchPage(
+            rows = songs.map { SongSearchItem(it, notes[it.song.id], it.song.id in near) },
+            sortKey = result.sortKey,
+            sortLabel = result.sortLabel,
+            ascending = result.ascending
+        )
+    }
+
+    /** 検索欄の文 + 外した札 + 絞り込みシートの条件 (+ 端末の AI の答え) から、クエリと札を組む (コア)。 */
+    suspend fun songSearchView(
+        text: String,
+        dismissed: List<String>,
+        sheet: SongSearchQuery,
+        ai: SongSearchAiShape?,
+        today: String
+    ): SongSearchView = snapshots.query { store -> store.songSearchView(text, dismissed, sheet, ai, today) }
+
+    /** 打っている途中の語の候補 (検索モードの行。並び・文言はコア)。 */
+    suspend fun songSearchSuggest(text: String, today: String): List<SongSearchSuggestion> =
+        snapshots.query { store -> store.songSearchSuggest(text, today) }
+
+    /** 端末の AI に渡す文 (拾えなかった語ごとに名前の候補を添えたもの。コアが組む)。 */
+    suspend fun songSearchAiPrompt(text: String, dismissed: List<String>, today: String): String =
+        snapshots.query { store -> store.songSearchAiPrompt(text, dismissed, today) }
+
+    /** 検索欄の文だけ (絞り込みを外した) で何曲当たるか。「外すと N 曲」に使う。 */
+    suspend fun songSearchCountTextOnly(
+        text: String,
+        dismissed: List<String>,
+        context: SongSearchContext,
+        today: String
+    ): Int = snapshots.query { store -> store.songSearchCountTextOnly(text, dismissed, context, today) }.toInt()
+
+    /** 「ChatGPTに聞く」の答えの下の入力欄に添える、続けて聞く例 (無ければ null)。 */
+    suspend fun naturalSearchFollowUpHint(songIds: List<String>): String? =
+        snapshots.query { store -> store.naturalSearchFollowUpHint(songIds) }
+
+    /** 「CDシリーズで絞る」の一覧 (見出し・行・文言はコア)。 */
+    suspend fun cdPicker(brandIds: List<String>, query: String): List<CdPickerSection> =
+        snapshots.query { store -> store.cdPicker(brandIds, query) }
+
+    /** 「CDシリーズで絞る」のシリーズの中 (配信のシングル・あるアイドルの CD も)。 */
+    suspend fun cdPickerGroup(brandIds: List<String>, kind: CdPickerRowKind, value: String): CdPickerGroup =
+        snapshots.query { store -> store.cdPickerGroup(brandIds, kind, value) }
+
+    /** 「ライブで絞る」の一覧 (年ごと・新しい順。見出しの文言もコア)。 */
+    suspend fun livePicker(brandIds: List<String>, query: String): List<LivePickerSection> =
+        snapshots.query { store -> store.livePicker(brandIds, query) }
 
     /**
      * 習熟度の分母になる曲 (50 音順)。どの曲を数えるか (リミックス・別版・other ブランド・
@@ -228,6 +322,24 @@ class SongRepository(
         if (ids.isEmpty()) return emptyList()
         return db.songDao().fetchSongsByIds(ids)
     }
+
+    /**
+     * 曲一覧と同じ母集合に絞って引く (iOS `listableSongs(ids:)`)。派生曲 (ソロ Ver. 等) と
+     * 「その他」ブランドの曲は返さない。どれが一覧に出る曲かはコアが決める。
+     */
+    suspend fun fetchListableSongs(ids: List<String>): List<Song> {
+        if (ids.isEmpty()) return emptyList()
+        val listable = snapshots.query { store -> store.listableSongRecordsByIds(ids) }.map { it.id }
+        return fetchSongsByIds(listable)
+    }
+
+    /** 歌詞の掲載状況 (全体とブランド別)。数え方はコア (`lyric_coverage`)。 */
+    suspend fun lyricCoverage(publishedSongIds: List<String>): uniffi.imas_core.LyricCoverageRecord =
+        snapshots.query { store -> store.lyricCoverage(publishedSongIds) }
+
+    /** 歌詞のある曲の id (50 音順)。[brandId] が null なら全ブランド。 */
+    suspend fun lyricSongIds(publishedSongIds: List<String>, brandId: String?): List<String> =
+        snapshots.query { store -> store.lyricSongIds(publishedSongIds, brandId) }
 
     suspend fun fetchSongArtists(songId: String, role: String? = null): List<Idol> {
         // コアは idol id 列 (sort_order 順) を返す。role=null の重複 (original と performer の

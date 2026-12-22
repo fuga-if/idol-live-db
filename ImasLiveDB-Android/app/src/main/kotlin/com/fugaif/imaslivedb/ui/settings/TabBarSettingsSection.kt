@@ -42,11 +42,11 @@ fun TabBarSettingsSection() {
     // チャットは ChatGPT とつないだ人にだけ選べる (出すかどうかはコア)。
     val chatState by AppModule.from(LocalContext.current).chatGptPlanService.state.collectAsState()
     val chatConnected = chatState.canUsePlan
-    val choices = remember(chatConnected) { tabBarChoices(lyricsAvailable = false, chatConnected = chatConnected) }
+    val choices = remember(chatConnected) { tabBarChoices(lyricsAvailable = com.fugaif.imaslivedb.data.lyrics.LyricsFeature.isAvailable, chatConnected = chatConnected) }
     val max = remember { maxTabBarCount().toInt() }
-    val tabs = normalizeTabBarKeys(lyricsAvailable = false, chatConnected = chatConnected, tabKeys = AppPreferences.tabBarKeys)
+    val tabs = normalizeTabBarKeys(lyricsAvailable = com.fugaif.imaslivedb.data.lyrics.LyricsFeature.isAvailable, chatConnected = chatConnected, tabKeys = AppPreferences.tabBarKeys)
     fun save(keys: List<String>) =
-        AppPreferences.setTabBarKeys(normalizeTabBarKeys(lyricsAvailable = false, chatConnected = chatConnected, tabKeys = keys))
+        AppPreferences.setTabBarKeys(normalizeTabBarKeys(lyricsAvailable = com.fugaif.imaslivedb.data.lyrics.LyricsFeature.isAvailable, chatConnected = chatConnected, tabKeys = keys))
     fun item(key: String) = choices.firstOrNull { it.analyticsKey == key }
 
     Column {

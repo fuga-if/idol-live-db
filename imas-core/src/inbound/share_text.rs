@@ -71,10 +71,11 @@ pub fn share_payload_x_app_post_url(payload: SharePayload) -> String {
 
 // -- 画面ごとの共有文 --------------------------------------------------------
 
-/// みんなの投票の結果画像に添える本文。
+/// みんなの投票の結果画像に添える本文。`scope_brand_names` はブランド限定のお題の候補ブランドの略称
+/// (お題の並び順)。全ブランド・候補指定のお題は空。
 #[uniffi::export]
-pub fn share_poll_result_text(title: String) -> String {
-    share_text::poll_result_share_text(&title)
+pub fn share_poll_result_text(title: String, scope_brand_names: Vec<String>) -> String {
+    share_text::poll_result_share_text(&title, &scope_brand_names)
 }
 
 /// イベント詳細のシェア文 (イベント名 + Universal Link)。
@@ -114,6 +115,7 @@ pub fn share_poll_votes_payload(
 /// `ends_at_epoch_ms` はお題の締切、`tz_offset_seconds` は **その締切時点での**
 /// 端末 TZ の UTC オフセット秒 (iOS `TimeZone.current.secondsFromGMT(for:)`)。
 /// 締切は `is_active == true` のときだけ文面に載る。
+/// `scope_brand_names` はブランド限定のお題の候補ブランドの略称で、終了済みの「結果が出ました」にだけ載る。
 #[uniffi::export]
 pub fn share_poll_invite_payload(
     poll_id: String,
@@ -121,6 +123,7 @@ pub fn share_poll_invite_payload(
     ends_at_epoch_ms: Option<i64>,
     is_active: bool,
     tz_offset_seconds: i32,
+    scope_brand_names: Vec<String>,
 ) -> SharePayload {
     share_text::poll_invite_payload(
         &poll_id,
@@ -128,6 +131,7 @@ pub fn share_poll_invite_payload(
         ends_at_epoch_ms,
         is_active,
         tz_offset_seconds,
+        &scope_brand_names,
     )
 }
 

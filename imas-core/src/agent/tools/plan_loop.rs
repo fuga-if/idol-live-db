@@ -95,6 +95,8 @@ fn responses_parameters(mut schema: Value) -> Value {
 pub fn progress_label(name: &str) -> &'static str {
     match name {
         "resolve" | "search" => "データベースを検索しています…",
+        "find_names" => "名前を調べています…",
+        "search_songs" => "曲を探しています…",
         "list_posts" | "get_post" => "X のポストを読んでいます…",
         "my_records" => "あなたの記録を見ています…",
         n if crate::domain::ai_actions::is_action(n) => "やることをまとめています…",

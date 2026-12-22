@@ -145,7 +145,7 @@ struct PollDetailView: View {
                         }
                         .accessibilityLabel("シェア")
                     } else {
-                        ShareLink(item: sharePayloadPlainText(payload: .pollInvite(poll: poll))) {
+                        ShareLink(item: sharePayloadPlainText(payload: .pollInvite(poll: poll, scopeBrandNames: poll.scopeBrandNames(brandsById)))) {
                             Image(systemName: "square.and.arrow.up")
                         }
                         .accessibilityLabel("シェア")

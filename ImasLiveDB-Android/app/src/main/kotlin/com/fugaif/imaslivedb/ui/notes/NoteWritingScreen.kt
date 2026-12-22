@@ -22,6 +22,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.FormatBold
+import androidx.compose.material.icons.filled.FormatQuote
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.KeyboardHide
 import androidx.compose.material.icons.filled.Link
@@ -95,7 +96,7 @@ import uniffi.imas_core.noteWebUrlFor
 
 private enum class SaveState { IDLE, SAVING, SAVED, FAILED }
 
-private enum class Chooser { SONG, IDOL, UNIT, SETLIST, SHOW }
+private enum class Chooser { SONG, IDOL, UNIT, SETLIST, LYRICS, SHOW }
 
 /**
  * ノートを書く画面。iOS `NoteWritingSheet` と対。
@@ -135,6 +136,8 @@ fun NoteWritingScreen(request: NoteEditorRequest, onDismiss: () -> Unit, onChang
     var isPreviewing by remember { mutableStateOf(false) }
     var chooser by remember { mutableStateOf<Chooser?>(null) }
     var setlistShow by remember { mutableStateOf<Pair<String, String>?>(null) }
+    /** 歌詞の引用で選んだ曲 (id と曲名)。 */
+    var lyricsSong by remember { mutableStateOf<Pair<String, String>?>(null) }
     var showsWebPrompt by remember { mutableStateOf(false) }
     var isUploading by remember { mutableStateOf(false) }
     var uploadError by remember { mutableStateOf<String?>(null) }
@@ -383,6 +386,7 @@ fun NoteWritingScreen(request: NoteEditorRequest, onDismiss: () -> Unit, onChang
                                     entry("アイドル", Icons.Filled.Person) { chooser = Chooser.IDOL }
                                     entry("ユニット", Icons.Filled.Groups) { chooser = Chooser.UNIT }
                                     entry("セトリの曲", Icons.Filled.FormatListNumbered) { chooser = Chooser.SETLIST }
+                                    entry("歌詞の引用", Icons.Filled.FormatQuote) { chooser = Chooser.LYRICS }
                                     entry(imageTexts.menuLabel, Icons.Filled.Photo) {
                                         photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                                     }
@@ -464,6 +468,16 @@ fun NoteWritingScreen(request: NoteEditorRequest, onDismiss: () -> Unit, onChang
                 scope.launch { ids.forEach { insert("unit", it, ArticleNameBook.name(module, "unit", it) ?: it) } }
             }
         )
+        Chooser.LYRICS -> SongPollCandidatePicker(
+            alreadySelected = emptySet(), remaining = 1, title = "歌詞を引用する曲",
+            onDismiss = { chooser = null },
+            onConfirm = { ids ->
+                chooser = null
+                ids.firstOrNull()?.let { id ->
+                    scope.launch { lyricsSong = id to (ArticleNameBook.name(module, "song", id) ?: id) }
+                }
+            }
+        )
         Chooser.SETLIST -> NoteShowPickerSheet(
             title = "どの公演の曲？", onDismiss = { chooser = null },
             onPick = { option ->
@@ -480,6 +494,9 @@ fun NoteWritingScreen(request: NoteEditorRequest, onDismiss: () -> Unit, onChang
             }
         )
         null -> Unit
+    }
+    lyricsSong?.let { (songId, songTitle) ->
+        NoteLyricsQuoteSheet(songId = songId, songTitle = songTitle, onDismiss = { lyricsSong = null }) { json -> editor.insertEmbed(json) }
     }
     setlistShow?.let { (showId, name) ->
         NoteSetlistSongPickerSheet(showId = showId, showName = name, onDismiss = { setlistShow = null }) { json ->

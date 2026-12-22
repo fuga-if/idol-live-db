@@ -145,7 +145,7 @@ private fun ConnectedSections(onExample: (String) -> Unit, onOpenAssistant: () -
     var savedModel by remember { mutableStateOf(service.savedModel) }
     var offersChatTab by remember { mutableStateOf(false) }
     // タブバーの並び (設定の「タブバー」と同じ保存先)。入れ替えられる枠・空きの有無はコアが決める。
-    val chatTab = chatTabOffer(lyricsAvailable = false, tabKeys = AppPreferences.tabBarKeys)
+    val chatTab = chatTabOffer(lyricsAvailable = com.fugaif.imaslivedb.data.lyrics.LyricsFeature.isAvailable, tabKeys = AppPreferences.tabBarKeys)
 
     // つないだ瞬間 (許可されていない → 使える) に 1 回、まだ入っていなければ訊く (勝手には入れ替えない)。
     var wasUsable by remember { mutableStateOf(state.canUsePlan) }
@@ -225,7 +225,7 @@ private fun ConnectedSections(onExample: (String) -> Unit, onOpenAssistant: () -
         },
         onPick = { key ->
             AppPreferences.setTabBarKeys(
-                tabBarKeysWithChat(lyricsAvailable = false, tabKeys = AppPreferences.tabBarKeys, replaceKey = key.ifEmpty { null })
+                tabBarKeysWithChat(lyricsAvailable = com.fugaif.imaslivedb.data.lyrics.LyricsFeature.isAvailable, tabKeys = AppPreferences.tabBarKeys, replaceKey = key.ifEmpty { null })
             )
         },
         onDismiss = { offersChatTab = false },

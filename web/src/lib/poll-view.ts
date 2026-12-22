@@ -110,6 +110,8 @@ export type PollCard = {
   id: string;
   title: string;
   target: string;
+  /** 題の上の印字を差し替える (作る画面の見本で種類が未選択のとき)。無ければ種類の名前。 */
+  mark?: string;
   description: string | null;
   totalVotes: number;
   open: boolean;
@@ -128,7 +130,7 @@ export function pollCardHtml(c: PollCard): string {
   const go = c.open ? "投票する" : "結果を見る";
   return (
     `<section class="poll" id="poll-${esc(c.id)}" aria-labelledby="poll-${esc(c.id)}-title">` +
-    `<div class="poll__head"><div class="poll__top"><span class="poll__mark">${esc(TARGET_LABEL[c.target] ?? "")}</span>` +
+    `<div class="poll__head"><div class="poll__top"><span class="poll__mark">${esc(c.mark ?? TARGET_LABEL[c.target] ?? "")}</span>` +
     `<span class="poll__votes"><b class="num num--large">${num(c.totalVotes)}</b><span class="num__unit">票</span></span></div>` +
     `<h2 class="poll__title" id="poll-${esc(c.id)}-title">${title}</h2>` +
     c.endsHtml +

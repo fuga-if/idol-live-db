@@ -6,11 +6,11 @@ import SwiftUI
 ///     SIMCTL_CHILD_SCREENSHOT_MODE=1 SIMCTL_CHILD_POLL_PREVIEW=active \
 ///     xcrun simctl launch <udid> com.fugaif.ImasLiveDB
 ///
-/// mode: list / active / ended / hidden / pair / live / brands / create
+/// mode: list / active / ended / hidden / pair / live / brands / create / createBlank (種類未選択で開いた作成画面)
 /// `POLL_PREVIEW_AUTOSHARE=1`: 詳細を開いたらシェアのシートを開く (brands で全体 + ブランド別の画像)。
 struct PollPreviewHarness: View {
     enum Mode: String {
-        case list, active, ended, hidden, pair, live, brands, create
+        case list, active, ended, hidden, pair, live, brands, create, createBlank
     }
 
     static var envMode: Mode? {
@@ -112,6 +112,8 @@ struct PollPreviewHarness: View {
             case .create:
                 PollCreateSheet(initialSubject: PollSubject(kind: .show, id: SamplePollVoting.showId),
                                 initialTarget: .performance) { _ in }
+            case .createBlank:
+                PollCreateSheet { _ in }
             }
         }
     }

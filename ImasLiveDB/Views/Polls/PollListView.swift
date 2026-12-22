@@ -31,6 +31,8 @@ struct PollListView: View {
         _vm = State(initialValue: PollListViewModel(voting: voting))
     }
     @State private var showCreateSheet = false
+    /// ブランド限定のお題の終了後のシェア文 (「シャイニーカラーズのお題「…」の結果が出ました！」) に使う。
+    @State private var brandsById: [String: Brand] = [:]
 
     private var currentPolls: [Poll] { vm.polls(active: segmentIndex == 0) }
 
@@ -95,6 +97,10 @@ struct PollListView: View {
                     await vm.load(active: segmentIndex == 0)
                     await vm.loadPickSubjects(keys: await Self.pickSubjectKeys())
                 }
+            }
+            .task {
+                let brands = (try? await AppContainer.shared.brandReading.brands()) ?? []
+                brandsById = Dictionary(brands.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
             }
             .onChange(of: segmentIndex) { _, _ in Task { await vm.load(active: segmentIndex == 0) } }
             .refreshable { await vm.load(active: segmentIndex == 0) }
@@ -268,7 +274,10 @@ struct PollListView: View {
                 .buttonStyle(.plain)
                 // 一覧から直接お題を拡散できるように (詳細を開かずに誘える)。
                 .contextMenu {
-                    SocialShareMenuItems(payload: .pollInvite(poll: poll), analyticsKey: "poll_list.share")
+                    SocialShareMenuItems(
+                        payload: .pollInvite(poll: poll, scopeBrandNames: poll.scopeBrandNames(brandsById)),
+                        analyticsKey: "poll_list.share"
+                    )
                 }
             }
         }
@@ -283,6 +292,8 @@ struct PollListView: View {
 /// まだ票が無い (伏せたお題も) なら種類の記号。
 struct PollRowView: View {
     let poll: Poll
+    /// 作成画面の見本で種類が未選択のとき、印字をこの文に差し替え、記号も種類のものを出さない。
+    var placeholderImprint: String? = nil
 
     @State private var subject: PollCandidate?
     @State private var top: PollCandidate?
@@ -295,6 +306,9 @@ struct PollRowView: View {
     }
 
     private var leading: ImasRowLeading {
+        if placeholderImprint != nil {
+            return .icon("square.dashed", tone: .themed, seed: "placeholder")
+        }
         if let face = subject ?? top {
             if case let .song(song) = face.face {
                 return .artwork(title: song.title, imageURL: song.artworkUrl.flatMap(URL.init(string:)))
@@ -306,7 +320,7 @@ struct PollRowView: View {
 
     var body: some View {
         ImasRow(title: poll.title, leading: leading, trailing: .chevron,
-                eyebrow: pollRowImprintWithCategory(
+                eyebrow: placeholderImprint ?? pollRowImprintWithCategory(
                     rowImprint: pollRowImprint(target: poll.targetType.cardTarget, subjectName: subject?.title),
                     target: poll.targetType.cardTarget, wire: poll.category)) {
             VStack(alignment: .leading, spacing: DS.Space.gapTight) {

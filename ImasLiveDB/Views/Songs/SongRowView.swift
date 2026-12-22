@@ -56,6 +56,8 @@ struct SongRowView: View {
     var searchMatch: SongRowMatch? = nil
     /// 並び順の根拠として出す指標。nil なら出さない。
     var metric: SongRowMetric? = nil
+    /// 検索の条件に合った披露の説明 (「初披露 2025.03.30 …」)。組み立てはコア。nil なら出さない。
+    var note: String? = nil
 
     @Environment(\.colorScheme) private var scheme
 
@@ -116,6 +118,9 @@ struct SongRowView: View {
                 }
                 performerLine
                 creatorLine
+                if let note {
+                    Text(note).imasText(.meta).lineLimit(1)
+                }
                 markRow
                 // 歌詞検索で当たった一節。語ごとに 1 本ずつ返るが、一覧の行に
                 // 3 本も積むと 1 曲で画面が埋まるので 2 本まで。
