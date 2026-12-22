@@ -163,7 +163,7 @@ describe("お題のひとこと", () => {
   it(`通報 ${COMMENT_AUTO_HIDE_REPORTS} 人で隠し、本人は書き直せない`, async () => {
     const id = (await write(A, "エンドロール")).body.comment.id;
     expect((await callJson("POST", `/poll-comments/${id}/report`, { headers: await bearer(A), body: { reason: "abuse" } })).status).toBe(400);
-    expect((await callJson("POST", `/poll-comments/${id}/report`, { headers: await bearer(B), body: { reason: "bad" } })).status).toBe(400);
+    expect((await callJson("POST", `/poll-comments/${id}/report`, { headers: await bearer(B), body: { reason: "nope" } })).status).toBe(400);
     for (const u of [B, C, D]) {
       expect((await callJson("POST", `/poll-comments/${id}/report`, { headers: await bearer(u), body: { reason: "rivalry" } })).status).toBe(200);
     }
@@ -171,6 +171,26 @@ describe("お題のひとこと", () => {
     expect(list.body.comments[0].status).toBe("hidden");
     expect(list.body.total).toBe(0);
     expect((await write(A, "書き直し")).body.code).toBe("removed");
+  });
+
+  it("Bad は ♥ を差し引いて数え、投票した人数が多いほど隠すのに要る数が増える。自分の Bad は取り消せる", async () => {
+    const id = (await write(A, "エンドロール")).body.comment.id;
+    // ♥ 1 つ。Bad が 3 では差が 2 なので隠れない (投票した人は 6 人で、要る差は 3)
+    await callJson("PUT", `/poll-comments/${id}/like`, { headers: await bearer(ADMIN) });
+    for (const u of [B, C, D]) {
+      expect((await callJson("POST", `/poll-comments/${id}/report`, { headers: await bearer(u), body: { reason: "bad" } })).status).toBe(200);
+    }
+    expect(await row("SELECT status FROM poll_comments WHERE id = ?", id)).toMatchObject({ status: "published" });
+    const me = await callJson("GET", `/polls/${P}/comments/me`, { headers: await bearer(B) });
+    expect(me.body.badIds).toEqual([id]);
+    expect(me.body.reportedIds).toEqual([id]);
+    // 取り消すと数から外れる
+    expect((await callJson("DELETE", `/poll-comments/${id}/report`, { headers: await bearer(B) })).body.reported).toBe(false);
+    expect((await callJson("GET", `/polls/${P}/comments/me`, { headers: await bearer(B) })).body.badIds).toEqual([]);
+    // ♥ を外すと差が 3 になり、次の Bad で隠れる
+    await callJson("DELETE", `/poll-comments/${id}/like`, { headers: await bearer(ADMIN) });
+    await callJson("POST", `/poll-comments/${id}/report`, { headers: await bearer(B), body: { reason: "bad" } });
+    expect(await row("SELECT status FROM poll_comments WHERE id = ?", id)).toMatchObject({ status: "hidden" });
   });
 
   it("取り下げたらまた書ける", async () => {
@@ -188,6 +208,39 @@ describe("お題のひとこと", () => {
     expect(list.body.comments[0].entityId).toBeNull();
     const me = await callJson("GET", `/polls/${P}/comments/me`, { headers: await bearer(A) });
     expect(me.body.comment.entityId).toBe("s_master");
+  });
+
+  it("投票先ごとに ♥ の多い数件と件数を返し、一覧も投票先で絞れる", async () => {
+    const a = (await write(A, "エンドロール")).body.comment.id;
+    const b = (await write(B, "イントロのピアノ", "s_shine")).body.comment.id;
+    const c = (await write(C, "全員で歌うサビ")).body.comment.id;
+    const d = (await write(D, "秋の終わりに合う")).body.comment.id;
+    await callJson("PUT", `/poll-comments/${d}/like`, { headers: await bearer(A) });
+    // 通報で隠したものは行の下に出さず、件数にも入れない
+    await exec("UPDATE poll_comments SET status = 'hidden' WHERE id = ?", c);
+
+    const top = await callJson("GET", fresh(`/polls/${P}/comments/top`));
+    expect(top.body.hidden).toBe(false);
+    const byEntity = Object.fromEntries(
+      top.body.groups.map((g: { entityId: string; total: number; comments: { id: string }[] }) => [g.entityId, g])
+    );
+    expect(byEntity.s_master).toMatchObject({ total: 1, comments: [{ id: a, entityId: "s_master" }] });
+    expect(byEntity.s_shine.comments.map((x: { id: string }) => x.id)).toEqual([b]);
+    expect(byEntity.s_thank).toMatchObject({ total: 1, comments: [{ id: d }] });
+    expect(JSON.stringify(top.body)).not.toContain(A);
+
+    const only = await callJson("GET", fresh(`/polls/${P}/comments?entityId=s_thank`));
+    expect(only.body.total).toBe(1);
+    expect(only.body.comments.map((x: { id: string }) => x.id)).toEqual([d, c]);
+  });
+
+  it("投票先ごとの分は、順位を伏せるお題の開催中は返さない", async () => {
+    await exec("UPDATE polls SET hide_interim = 1 WHERE id = ?", P);
+    await write(A, "エンドロール");
+    const top = await callJson("GET", fresh(`/polls/${P}/comments/top`));
+    expect(top.body).toEqual({ hidden: true, groups: [] });
+    const only = await callJson("GET", fresh(`/polls/${P}/comments?entityId=s_master`));
+    expect(only.body).toEqual({ comments: [], total: 0, nextOffset: null });
   });
 
   it("締切から 30 日過ぎると書けない", async () => {

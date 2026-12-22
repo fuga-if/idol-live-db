@@ -31,6 +31,9 @@ import androidx.compose.material.icons.filled.ManageAccounts
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.ThumbDown
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,6 +44,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -109,7 +114,11 @@ fun ImasCommentRow(
     badge: String? = null,
     liked: Boolean = false,
     canLike: Boolean = false,
-    onLike: () -> Unit = {}
+    onLike: () -> Unit = {},
+    // Bad ボタン (♥ の左)。null なら出さない (自分のコメント・押せないとき)。
+    onBad: (() -> Unit)? = null,
+    badLabel: String = "Bad",
+    badAccessibilityLabel: String = "このコメントに Bad"
 ) {
     val haptics = rememberImasHaptics()
     var lastLiked by remember { mutableStateOf(liked) }
@@ -156,12 +165,46 @@ fun ImasCommentRow(
                 if (badge != null) ImasBadge(text = badge, kind = ImasBadgeKind.ATTENTION)
             }
             Text(text, style = ImasTextRole.VALUE.style, color = DS.ink, modifier = Modifier.fillMaxWidth())
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(DS.Space.gap, Alignment.End)) {
+                if (onBad != null) CommentBadButton(label = badLabel, description = badAccessibilityLabel, onClick = onBad)
                 CommentLikeButton(liked = liked, count = likeCount, enabled = canLike, onClick = onLike)
             }
         }
     }
 }
+
+/** お題の Bad と同じ親指の記号と字。押すと畳まれるので、付けた状態の見た目は持たない。 */
+@Composable
+private fun CommentBadButton(label: String, description: String, onClick: () -> Unit) {
+    val icon = with(LocalDensity.current) { 16.sp.toDp() }
+    Row(
+        Modifier
+            .sizeIn(minWidth = DS.Size.touch, minHeight = DS.Size.chip)
+            .clearAndSetSemantics {
+                contentDescription = description
+                role = Role.Button
+            }
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                role = Role.Button,
+                onClick = onClick
+            ),
+        horizontalArrangement = Arrangement.spacedBy(DS.Space.gapTight, Alignment.End),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(Icons.Outlined.ThumbDown, contentDescription = null, tint = DS.ink3, modifier = Modifier.size(icon))
+        Text(label, style = ImasTextRole.CHIP.style, color = DS.ink3)
+    }
+}
+
+/** 行の真下に開く欄の×と✓ (iOS `ImasCommentField.Actions`)。 */
+data class ImasCommentFieldActions(
+    val canSend: Boolean,
+    val isSending: Boolean = false,
+    val onClose: () -> Unit,
+    val onSend: () -> Unit
+)
 
 /** ♥ と数。押せる所は最小の大きさ (touch) を確保する。 */
 @Composable
@@ -295,7 +338,9 @@ fun ImasCommentField(
     highlights: List<IntRange> = emptyList(),
     isOver: Boolean = false,
     message: String? = null,
-    autofocus: Boolean = true
+    autofocus: Boolean = true,
+    // 行の真下に開く欄の×と✓。null なら字数だけ (書くシートでは送るのはツールバー)。
+    actions: ImasCommentFieldActions? = null
 ) {
     val focus = remember { FocusRequester() }
     LaunchedEffect(autofocus) { if (autofocus) runCatching { focus.requestFocus() } }
@@ -304,7 +349,7 @@ fun ImasCommentField(
     val transformation = remember(ranges, danger) { HighlightTransformation(ranges, danger) }
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
     val thickness = with(LocalDensity.current) { 2.5.dp.toPx() }
-    val minHeight = with(LocalDensity.current) { 108.sp.toDp() }
+    val minHeight = with(LocalDensity.current) { (if (actions == null) 108 else 56).sp.toDp() }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
         val shape = RoundedCornerShape(DS.rInner)
         Column(
@@ -347,18 +392,42 @@ fun ImasCommentField(
                     }
                 }
             )
-            Text(
-                counter,
-                style = ImasNumeralSize.SMALL.style,
-                color = if (isOver) DS.danger else DS.ink3,
-                textAlign = TextAlign.End,
-                modifier = Modifier.semantics { contentDescription = "字数 $counter" }
-            )
+            if (actions == null) {
+                CommentCounter(counter, isOver)
+            } else {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(DS.Space.gap),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(Modifier.weight(1f)) { CommentCounter(counter, isOver) }
+                    ImasIconButton(
+                        icon = Icons.Filled.Close, label = "閉じる", onClick = actions.onClose,
+                        size = ImasIconButtonSize.SMALL, style = ImasIconButtonStyle.PLAIN
+                    )
+                    ImasIconButton(
+                        icon = Icons.Filled.Check, label = "送る", onClick = actions.onSend,
+                        size = ImasIconButtonSize.SMALL, style = ImasIconButtonStyle.FILLED,
+                        isLoading = actions.isSending, enabled = actions.canSend && !actions.isSending
+                    )
+                }
+            }
         }
         if (message != null) {
             ImasNote(text = message, icon = Icons.Outlined.ErrorOutline, color = DS.danger)
         }
     }
+}
+
+@Composable
+private fun CommentCounter(counter: String, isOver: Boolean) {
+    Text(
+        counter,
+        style = ImasNumeralSize.SMALL.style,
+        color = if (isOver) DS.danger else DS.ink3,
+        textAlign = TextAlign.End,
+        modifier = Modifier.semantics { contentDescription = "字数 $counter" }
+    )
 }
 
 /** 断られた語の字を朱にする (字そのものは替えないのでカーソルは動かない)。 */
@@ -426,5 +495,41 @@ fun ImasCommentSegment(isFirst: Boolean, content: @Composable () -> Unit) {
     Column(Modifier.fillMaxWidth()) {
         if (!isFirst) ImasRowDivider(inset = DS.Space.rowH)
         content()
+    }
+}
+
+// MARK: - ランキングの行の真下
+
+/** ランキングの行の真下に置くコメントの位置。行の顔の列 (順位の右) に揃える (iOS `ImasInlineComment.leading`)。 */
+val ImasInlineCommentLeading: Dp = DS.Space.rowH + ImasRankNumberWidth + DS.Space.rowGap
+
+/**
+ * ランキングの行の真下に置くコメント 1 件 (iOS `.imasInlineCommentRow`)。顔の列に揃え、一段沈めた地に置く。
+ * 上の行と 1 つに見えるよう区切り線は引かない。
+ */
+@Composable
+fun ImasInlineComment(isLast: Boolean, content: @Composable () -> Unit) {
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .padding(start = ImasInlineCommentLeading, end = DS.Space.rowH, bottom = if (isLast) DS.Space.rowVCompact else DS.Space.gapTight)
+            .clip(RoundedCornerShape(DS.rInner))
+            .background(DS.sunk)
+    ) { content() }
+}
+
+/** ランキングの行の真下の「ほか2件 ›」(iOS `ImasInlineCommentMore`)。押すとその投票先だけの一覧を開く。 */
+@Composable
+fun ImasInlineCommentMore(title: String, onClick: () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(start = ImasInlineCommentLeading + DS.Space.rowH, end = DS.Space.rowH, bottom = DS.Space.rowVCompact),
+        horizontalArrangement = Arrangement.spacedBy(DS.Space.gapTight),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(title, style = ImasTextRole.ROW_SUBTITLE.style, color = DS.ink)
+        ImasRowChevron()
     }
 }

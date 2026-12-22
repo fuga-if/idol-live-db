@@ -95,6 +95,24 @@ pub struct PollCommentPage {
     pub next_offset: Option<u32>,
 }
 
+/// `GET /polls/:id/comments/top` の 1 投票先ぶん。
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
+pub struct PollCommentEntityGroup {
+    pub entity_id: String,
+    /// その投票先の公開中の件数。
+    pub total: u32,
+    /// ♥ の多い順に数件 (公開中だけ)。
+    pub comments: Vec<PollComment>,
+}
+
+/// `GET /polls/:id/comments/top` の応答。
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
+pub struct PollCommentTop {
+    /// 順位を伏せるお題の開催中 (投票先を出せないので、行の下には置かない)。
+    pub hidden: bool,
+    pub groups: Vec<PollCommentEntityGroup>,
+}
+
 /// 書けるか。サーバーの `canWrite`。
 #[derive(uniffi::Enum, Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PollCommentGate {
@@ -123,7 +141,10 @@ impl PollCommentGate {
 pub struct PollCommentMine {
     pub comment: Option<PollComment>,
     pub liked_ids: Vec<String>,
+    /// 通報・Bad したもの (Bad も入る)。
     pub reported_ids: Vec<String>,
+    /// Bad ボタンで付けたもの (畳んで「取り消す」を出す)。`reported_ids` にも入っている。
+    pub bad_ids: Vec<String>,
     pub voted_entity_ids: Vec<String>,
     pub gate: PollCommentGate,
 }
@@ -224,6 +245,15 @@ pub struct PollCommentTexts {
     pub empty_message: String,
     /// Web でログインしていない人への誘い (書く・♥・通報はログインしてから)。
     pub web_open_in_app: String,
+    /// 投票した行の真下の、閉じた欄の入口 (行の真下なので名前は書かない)。
+    pub inline_entry: String,
+    /// コメントの Bad ボタンの字と、読み上げの言葉。
+    pub bad_label: String,
+    pub bad_action_label: String,
+    pub bad_selected_label: String,
+    /// Bad を付けて畳んだコメントと、その操作。
+    pub bad_by_me_collapsed: String,
+    pub bad_undo_action: String,
 }
 
 pub fn poll_comment_texts() -> PollCommentTexts {
@@ -237,11 +267,11 @@ pub fn poll_comment_texts() -> PollCommentTexts {
         compose_rule: "推しのいいところを書く場所です。ほかの推しとの比べ合い・返信・URLは載りません。".into(),
         report_title: "通報する".into(),
         report_button: "通報する".into(),
-        report_rule: "3人から通報されたコメントは自動で隠し、運営が確認します。通報した人の名前は相手に伝わりません。"
+        report_rule: "通報が多く集まったコメントは自動で隠し、運営が確認します。通報した人の名前は相手に伝わりません。"
             .into(),
         pending_badge: "確認中（自分にだけ見えています）".into(),
         hidden_badge: "隠されています（運営が確認します）".into(),
-        reported_collapsed: "通報が多いため隠しています".into(),
+        reported_collapsed: "Bad が集まったため隠しています".into(),
         reveal_action: "表示".into(),
         hidden_by_me_collapsed: "非表示にしたコメント".into(),
         restore_action: "戻す".into(),
@@ -256,6 +286,12 @@ pub fn poll_comment_texts() -> PollCommentTexts {
         empty_title: "まだコメントがありません".into(),
         empty_message: "投票した人が、投票先のいいところを書けます。".into(),
         web_open_in_app: "ログインすると、投票したお題にコメントを書けます".into(),
+        inline_entry: "入れた理由をコメント".into(),
+        bad_label: "Bad".into(),
+        bad_action_label: "このコメントに Bad".into(),
+        bad_selected_label: "Bad を取り消す".into(),
+        bad_by_me_collapsed: "Bad を付けたコメント".into(),
+        bad_undo_action: "取り消す".into(),
     }
 }
 
@@ -283,13 +319,18 @@ pub struct PollCommentQuery {
 
 #[derive(uniffi::Enum, Clone, Debug, PartialEq, Eq)]
 pub enum PollCommentOp {
-    List { poll_id: String, sort: PollCommentSort, offset: u32, limit: u32 },
+    /// 一覧。`entity_id` を渡すとその投票先のコメントだけ (「ほか2件」から開く一覧)。
+    List { poll_id: String, sort: PollCommentSort, offset: u32, limit: u32, entity_id: Option<String> },
+    /// 投票先ごとの ♥ の多い数件と件数 (ランキングの行の下に置く分)。
+    Top { poll_id: String },
     Mine { poll_id: String },
     /// 書く・書き直す。投票先が 1 つなら entity_id は None でよい (サーバーが埋める)。
     Write { poll_id: String, entity_id: Option<String>, body: String },
     Withdraw { poll_id: String },
     Like { comment_id: String, on: bool },
     Report { comment_id: String, reason: String },
+    /// Bad を付ける (理由 bad の通報)・取り消す。
+    Bad { comment_id: String, on: bool },
 }
 
 fn seg(s: &str) -> String {
@@ -314,7 +355,7 @@ pub fn poll_comment_request(op: &PollCommentOp) -> PollCommentRequest {
         authorized,
     };
     match op {
-        PollCommentOp::List { poll_id, sort, offset, limit } => PollCommentRequest {
+        PollCommentOp::List { poll_id, sort, offset, limit, entity_id } => PollCommentRequest {
             // 既定の値 (先頭・既定の件数) は付けない。サーバーが書いたあとに捨てるエッジキャッシュの鍵
             // (`?sort=popular` / `?sort=latest`) と同じ URL にするため。
             query: {
@@ -326,10 +367,14 @@ pub fn poll_comment_request(op: &PollCommentOp) -> PollCommentRequest {
                 if limit != POLL_COMMENT_PAGE_SIZE {
                     q.push(PollCommentQuery { name: "limit".into(), value: limit.to_string() });
                 }
+                if let Some(e) = entity_id.as_deref().filter(|e| !e.is_empty()) {
+                    q.push(PollCommentQuery { name: "entityId".into(), value: e.into() });
+                }
                 q
             },
             ..req("GET", format!("/polls/{}/comments", seg(poll_id)), None, false)
         },
+        PollCommentOp::Top { poll_id } => req("GET", format!("/polls/{}/comments/top", seg(poll_id)), None, false),
         PollCommentOp::Mine { poll_id } => req("GET", format!("/polls/{}/comments/me", seg(poll_id)), None, true),
         PollCommentOp::Write { poll_id, entity_id, body } => {
             let mut map = serde_json::Map::new();
@@ -349,6 +394,12 @@ pub fn poll_comment_request(op: &PollCommentOp) -> PollCommentRequest {
             if *on { "PUT" } else { "DELETE" },
             format!("/poll-comments/{}/like", seg(comment_id)),
             None,
+            true,
+        ),
+        PollCommentOp::Bad { comment_id, on } => req(
+            if *on { "POST" } else { "DELETE" },
+            format!("/poll-comments/{}/report", seg(comment_id)),
+            (*on).then(|| serde_json::json!({ "reason": "bad" }).to_string()),
             true,
         ),
         PollCommentOp::Report { comment_id, reason } => req(
@@ -422,6 +473,39 @@ pub fn poll_comment_page_from_json(json: &str) -> Option<PollCommentPage> {
     })
 }
 
+pub fn poll_comment_top_from_json(json: &str) -> Option<PollCommentTop> {
+    #[derive(Deserialize)]
+    #[serde(rename_all = "camelCase")]
+    struct WireGroup {
+        entity_id: String,
+        #[serde(default)]
+        total: i64,
+        #[serde(default)]
+        comments: Vec<WireComment>,
+    }
+    #[derive(Deserialize)]
+    struct W {
+        #[serde(default)]
+        hidden: bool,
+        #[serde(default)]
+        groups: Vec<WireGroup>,
+    }
+    let w: W = serde_json::from_str(json).ok()?;
+    Some(PollCommentTop {
+        hidden: w.hidden,
+        groups: w
+            .groups
+            .into_iter()
+            .filter(|g| !g.entity_id.is_empty())
+            .map(|g| PollCommentEntityGroup {
+                entity_id: g.entity_id,
+                total: g.total.clamp(0, u32::MAX as i64) as u32,
+                comments: g.comments.into_iter().map(Into::into).collect(),
+            })
+            .collect(),
+    })
+}
+
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct WireMine {
@@ -430,6 +514,8 @@ struct WireMine {
     liked_ids: Vec<String>,
     #[serde(default)]
     reported_ids: Vec<String>,
+    #[serde(default)]
+    bad_ids: Vec<String>,
     #[serde(default)]
     voted_entity_ids: Vec<String>,
     can_write: String,
@@ -441,6 +527,7 @@ pub fn poll_comment_mine_from_json(json: &str) -> Option<PollCommentMine> {
         comment: w.comment.map(Into::into),
         liked_ids: w.liked_ids,
         reported_ids: w.reported_ids,
+        bad_ids: w.bad_ids,
         voted_entity_ids: w.voted_entity_ids,
         // 知らない理由は「書けない」側に倒す (締切と同じ扱い)。
         gate: PollCommentGate::from_wire(&w.can_write).unwrap_or(PollCommentGate::Closed),
@@ -863,6 +950,8 @@ pub enum PollCommentRowKind {
     Reported,
     /// 自分で非表示にした (「戻す」で戻る)。
     HiddenByMe,
+    /// 自分が Bad を付けた (「取り消す」で Bad を外す)。
+    BadByMe,
 }
 
 #[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
@@ -886,6 +975,10 @@ pub struct PollCommentRow {
     pub can_hide: bool,
     pub can_report: bool,
     pub can_edit: bool,
+    /// Bad を押せるか (ほかの人の公開中のコメント・サインイン済み)。畳んだ Bad の「取り消す」でも true。
+    pub can_bad: bool,
+    /// 自分が Bad を付けているか。
+    pub bad: bool,
 }
 
 #[derive(uniffi::Enum, Clone, Copy, Debug, PartialEq, Eq)]
@@ -942,37 +1035,63 @@ pub struct PollCommentSectionView {
     pub is_empty: bool,
 }
 
-pub fn poll_comment_section(input: &PollCommentSectionInput) -> PollCommentSectionView {
-    let mine = input.mine.as_ref();
-    let reported: HashSet<&str> = mine.map(|m| m.reported_ids.iter().map(String::as_str).collect()).unwrap_or_default();
-    let liked: HashSet<&str> = mine.map(|m| m.liked_ids.iter().map(String::as_str).collect()).unwrap_or_default();
-    let hidden_ids: HashSet<&str> = input.hides.comment_ids.iter().map(String::as_str).collect();
-    let hidden_authors: HashSet<&str> = input.hides.author_public_ids.iter().map(String::as_str).collect();
-    let revealed: HashSet<&str> = input.revealed_ids.iter().map(String::as_str).collect();
-    let my_comment = mine.and_then(|m| m.comment.as_ref());
-    let my_id = my_comment.map(|c| c.id.as_str());
+/// 行を作るのに要る、自分の分と端末の非表示。区画・一覧と行の下で同じ判断にする。
+struct RowCtx<'a> {
+    /// 通報したもの (Bad は除く)。画面から消す。
+    reported: HashSet<&'a str>,
+    /// Bad を付けたもの。畳んで「取り消す」を出す。
+    bad: HashSet<&'a str>,
+    liked: HashSet<&'a str>,
+    hidden_ids: HashSet<&'a str>,
+    hidden_authors: HashSet<&'a str>,
+    revealed: HashSet<&'a str>,
+    signed_in: bool,
+    has_mine: bool,
+    now_ms: i64,
+}
 
-    let row = |c: &PollComment, is_mine: bool| -> PollCommentRow {
-        let by_author = c.author_public_id.as_deref().is_some_and(|a| hidden_authors.contains(a));
-        let by_me = !is_mine && (hidden_ids.contains(c.id.as_str()) || by_author);
-        let kind = if by_me {
+impl<'a> RowCtx<'a> {
+    fn new(mine: Option<&'a PollCommentMine>, hides: &'a PollCommentLocalHides, revealed: &'a [String], signed_in: bool, now_ms: i64) -> Self {
+        RowCtx {
+            reported: mine
+                .map(|m| m.reported_ids.iter().filter(|id| !m.bad_ids.contains(id)).map(String::as_str).collect())
+                .unwrap_or_default(),
+            bad: mine.map(|m| m.bad_ids.iter().map(String::as_str).collect()).unwrap_or_default(),
+            liked: mine.map(|m| m.liked_ids.iter().map(String::as_str).collect()).unwrap_or_default(),
+            hidden_ids: hides.comment_ids.iter().map(String::as_str).collect(),
+            hidden_authors: hides.author_public_ids.iter().map(String::as_str).collect(),
+            revealed: revealed.iter().map(String::as_str).collect(),
+            signed_in,
+            has_mine: mine.is_some(),
+            now_ms,
+        }
+    }
+
+    fn row(&self, c: &PollComment, is_mine: bool) -> PollCommentRow {
+        let by_author = c.author_public_id.as_deref().is_some_and(|a| self.hidden_authors.contains(a));
+        let by_me = !is_mine && (self.hidden_ids.contains(c.id.as_str()) || by_author);
+        let bad = !is_mine && self.bad.contains(c.id.as_str());
+        let kind = if bad {
+            PollCommentRowKind::BadByMe
+        } else if by_me {
             PollCommentRowKind::HiddenByMe
-        } else if !is_mine && c.status == PollCommentStatus::Hidden && !revealed.contains(c.id.as_str()) {
+        } else if !is_mine && c.status == PollCommentStatus::Hidden && !self.revealed.contains(c.id.as_str()) {
             PollCommentRowKind::Reported
         } else {
             PollCommentRowKind::Comment
         };
         let texts_collapsed = match kind {
             PollCommentRowKind::Comment => (None, None),
-            PollCommentRowKind::Reported => (Some("通報が多いため隠しています".to_string()), Some("表示".to_string())),
+            PollCommentRowKind::Reported => (Some("Bad が集まったため隠しています".to_string()), Some("表示".to_string())),
             PollCommentRowKind::HiddenByMe => (Some("非表示にしたコメント".to_string()), Some("戻す".to_string())),
+            PollCommentRowKind::BadByMe => (Some("Bad を付けたコメント".to_string()), Some("取り消す".to_string())),
         };
         let badge = match (is_mine, c.status) {
             (true, PollCommentStatus::Pending) => Some("確認中（自分にだけ見えています）".to_string()),
             (true, PollCommentStatus::Hidden) => Some("隠されています（運営が確認します）".to_string()),
             _ => None,
         };
-        let mut time_label = relative_time(c.created_at.saturating_mul(1000), input.now_ms);
+        let mut time_label = relative_time(c.created_at.saturating_mul(1000), self.now_ms);
         if c.edited {
             time_label.push_str("・編集済み");
         }
@@ -981,19 +1100,33 @@ pub fn poll_comment_section(input: &PollCommentSectionInput) -> PollCommentSecti
             comment: c.clone(),
             kind,
             is_mine,
-            liked: liked.contains(c.id.as_str()),
-            can_like: published && !is_mine && input.signed_in && mine.is_some() && kind == PollCommentRowKind::Comment,
+            liked: self.liked.contains(c.id.as_str()),
+            can_like: published && !is_mine && self.signed_in && self.has_mine && kind == PollCommentRowKind::Comment,
             time_label,
             badge,
             collapsed_text: texts_collapsed.0,
             collapsed_action: texts_collapsed.1,
             hidden_by_author: kind == PollCommentRowKind::HiddenByMe && by_author,
             can_hide: !is_mine && kind == PollCommentRowKind::Comment,
-            can_report: !is_mine && input.signed_in && kind != PollCommentRowKind::HiddenByMe,
+            can_report: !is_mine && self.signed_in && kind != PollCommentRowKind::HiddenByMe,
             // 運営に隠されたものは本人も直せない。
             can_edit: is_mine && c.status != PollCommentStatus::Hidden,
+            can_bad: !is_mine
+                && self.signed_in
+                && self.has_mine
+                && (kind == PollCommentRowKind::BadByMe || (published && kind == PollCommentRowKind::Comment)),
+            bad,
         }
-    };
+    }
+}
+
+pub fn poll_comment_section(input: &PollCommentSectionInput) -> PollCommentSectionView {
+    let mine = input.mine.as_ref();
+    let ctx = RowCtx::new(mine, &input.hides, &input.revealed_ids, input.signed_in, input.now_ms);
+    let reported = &ctx.reported;
+    let my_comment = mine.and_then(|m| m.comment.as_ref());
+    let my_id = my_comment.map(|c| c.id.as_str());
+    let row = |c: &PollComment, is_mine: bool| ctx.row(c, is_mine);
 
     let mut rows: Vec<PollCommentRow> = Vec::new();
     if let Some(c) = my_comment {
@@ -1061,6 +1194,100 @@ fn entry_for(input: &PollCommentSectionInput, my_comment: Option<&PollComment>) 
     }
 }
 
+// ---------------------------------------------------------------------------
+// ランキングの行の下 (投票先ごとに 1 件)
+// ---------------------------------------------------------------------------
+
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
+pub struct PollCommentInlineInput {
+    pub top: PollCommentTop,
+    pub mine: Option<PollCommentMine>,
+    pub hides: PollCommentLocalHides,
+    pub signed_in: bool,
+    pub now_ms: i64,
+}
+
+/// 1 つの投票先の行の下に置くもの。
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
+pub struct PollCommentInline {
+    pub entity_id: String,
+    /// 行の下に出す 1 件 (自分のがあれば自分の、無ければ ♥ の多いもの)。
+    pub row: Option<PollCommentRow>,
+    /// 「ほか2件」。押すとその投票先だけの一覧を開く。
+    pub more: Option<String>,
+    /// その投票先の公開中の件数 (一覧の題に使う)。
+    pub total: u32,
+}
+
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
+pub struct PollCommentInlineView {
+    /// 行の下に置くか。順位を伏せるお題の開催中は false で、今までどおり詳細の下にまとめる。
+    pub enabled: bool,
+    pub items: Vec<PollCommentInline>,
+}
+
+/// 投票先ごとに、ランキングの行の下に置く 1 件と「ほかN件」を決める。
+///
+/// - 自分のコメントは自分の投票先の下に出す (確認中・隠されたものも本人には札付きで出す)。
+/// - ほかの人のものは ♥ の多い順で、通報したもの・端末で非表示にしたものは飛ばして次を出す。
+///   (行の下では畳まない。畳んだ行は一覧で今までどおり出す)
+pub fn poll_comment_inline(input: &PollCommentInlineInput) -> PollCommentInlineView {
+    let mine = input.mine.as_ref();
+    let ctx = RowCtx::new(mine, &input.hides, &[], input.signed_in, input.now_ms);
+    let my_comment = mine.and_then(|m| m.comment.as_ref());
+    let my_id = my_comment.map(|c| c.id.as_str());
+    let my_entity = my_comment.and_then(|c| c.entity_id.as_deref());
+    if input.top.hidden {
+        // 順位を伏せるお題の開催中。ほかの人のコメントは区画にまとめ、自分のだけを自分の投票先の下に出す。
+        let items = match (my_comment, my_entity) {
+            (Some(c), Some(e)) => vec![PollCommentInline { entity_id: e.to_string(), row: Some(ctx.row(c, true)), more: None, total: 0 }],
+            _ => vec![],
+        };
+        return PollCommentInlineView { enabled: false, items };
+    }
+
+    let mut items: Vec<PollCommentInline> = Vec::new();
+    for g in &input.top.groups {
+        let shown = if my_entity == Some(g.entity_id.as_str()) {
+            my_comment.map(|c| ctx.row(c, true))
+        } else {
+            g.comments
+                .iter()
+                .filter(|c| Some(c.id.as_str()) != my_id && !ctx.reported.contains(c.id.as_str()))
+                .map(|c| ctx.row(c, false))
+                // Bad を付けたものは畳んだまま出す (「取り消す」で戻せるように)。
+                .find(|r| matches!(r.kind, PollCommentRowKind::Comment | PollCommentRowKind::BadByMe))
+        };
+        // 公開中の件数から、出した 1 件 (公開中なら件数に入っている) を引く。
+        let counted = shown.as_ref().is_some_and(|r| r.comment.status == PollCommentStatus::Published);
+        let rest = g.total.saturating_sub(u32::from(counted));
+        let more = match (&shown, rest) {
+            (_, 0) => None,
+            (Some(_), n) => Some(format!("ほか{n}件")),
+            (None, n) => Some(format!("{n}件のコメント")),
+        };
+        items.push(PollCommentInline { entity_id: g.entity_id.clone(), row: shown, more, total: g.total });
+    }
+    // 自分のコメントがまだ件数に入っていない (確認中など) ときも、自分の投票先の下に出す。
+    if let (Some(c), Some(e)) = (my_comment, my_entity) {
+        if !items.iter().any(|i| i.entity_id == e) {
+            items.push(PollCommentInline { entity_id: e.to_string(), row: Some(ctx.row(c, true)), more: None, total: 0 });
+        }
+    }
+    PollCommentInlineView { enabled: true, items }
+}
+
+/// 投票した行の真下に、書く欄を開いてよいか。もう書いてある・書けない (新しいアカウント・締切・運営が隠した) ときは出さない。
+/// 投票した直後は自分の分を読み直す前なので、「投票していない」でも出す (送るときにサーバーが確かめる)。
+pub fn poll_comment_can_compose_inline(mine: Option<&PollCommentMine>) -> bool {
+    mine.is_some_and(|m| m.comment.is_none() && matches!(m.gate, PollCommentGate::Ok | PollCommentGate::NotVoted))
+}
+
+/// 投票先で絞った一覧の題 (「天海春香 · コメント 3」)。
+pub fn poll_comment_entity_list_title(name: &str, total: u32) -> String {
+    format!("{name} · コメント {total}")
+}
+
 /// 書くシートで、どの投票先について書くかの初期値。直すときは今の投票先 (まだ投票していれば)。
 pub fn poll_comment_default_entity(mine: &PollCommentMine) -> Option<String> {
     if let Some(e) = mine.comment.as_ref().and_then(|c| c.entity_id.clone()) {
@@ -1096,6 +1323,7 @@ mod tests {
             comment,
             liked_ids: vec![],
             reported_ids: vec![],
+            bad_ids: vec![],
             voted_entity_ids: vec!["song-x".into()],
             gate,
         }
@@ -1269,6 +1497,7 @@ mod tests {
             sort: PollCommentSort::Latest,
             offset: 20,
             limit: 999,
+            entity_id: None,
         });
         assert_eq!((r.method.as_str(), r.path.as_str(), r.authorized), ("GET", "/polls/p%201/comments", false));
         assert_eq!(r.query[0].value, "latest");
@@ -1280,8 +1509,19 @@ mod tests {
             sort: PollCommentSort::Popular,
             offset: 0,
             limit: POLL_COMMENT_PAGE_SIZE,
+            entity_id: None,
         });
         assert_eq!(r.query.len(), 1);
+        let r = poll_comment_request(&PollCommentOp::List {
+            poll_id: "p1".into(),
+            sort: PollCommentSort::Popular,
+            offset: 0,
+            limit: POLL_COMMENT_PAGE_SIZE,
+            entity_id: Some("i 1".into()),
+        });
+        assert_eq!((r.query[1].name.as_str(), r.query[1].value.as_str()), ("entityId", "i 1"));
+        let r = poll_comment_request(&PollCommentOp::Top { poll_id: "p1".into() });
+        assert_eq!((r.method.as_str(), r.path.as_str(), r.authorized), ("GET", "/polls/p1/comments/top", false));
         let r = poll_comment_request(&PollCommentOp::Write {
             poll_id: "p1".into(),
             entity_id: Some("s1".into()),
@@ -1295,6 +1535,146 @@ mod tests {
         assert_eq!((r.method.as_str(), r.path.as_str()), ("DELETE", "/poll-comments/c1/like"));
         let r = poll_comment_request(&PollCommentOp::Report { comment_id: "c1".into(), reason: "rivalry".into() });
         assert_eq!(r.json_body.as_deref(), Some(r#"{"reason":"rivalry"}"#));
+    }
+
+    // ---- 行の下
+
+    fn group(entity: &str, total: u32, comments: Vec<PollComment>) -> PollCommentEntityGroup {
+        PollCommentEntityGroup { entity_id: entity.into(), total, comments }
+    }
+
+    fn on(mut c: PollComment, entity: &str) -> PollComment {
+        c.entity_id = Some(entity.into());
+        c
+    }
+
+    fn inline_input(groups: Vec<PollCommentEntityGroup>, mine: Option<PollCommentMine>) -> PollCommentInlineInput {
+        PollCommentInlineInput {
+            top: PollCommentTop { hidden: false, groups },
+            mine,
+            hides: PollCommentLocalHides::default(),
+            signed_in: true,
+            now_ms: NOW_MS,
+        }
+    }
+
+    #[test]
+    fn inline_shows_top_comment_and_rest_count() {
+        let a = on(comment("a", 9, PollCommentStatus::Published), "i_haruka");
+        let b = on(comment("b", 3, PollCommentStatus::Published), "i_haruka");
+        let c = on(comment("c", 1, PollCommentStatus::Published), "i_chihaya");
+        let v = poll_comment_inline(&inline_input(
+            vec![group("i_haruka", 3, vec![a, b]), group("i_chihaya", 1, vec![c])],
+            None,
+        ));
+        assert!(v.enabled);
+        assert_eq!(v.items[0].row.as_ref().unwrap().comment.id, "a");
+        assert_eq!(v.items[0].more.as_deref(), Some("ほか2件"));
+        assert_eq!(v.items[1].row.as_ref().unwrap().comment.id, "c");
+        assert_eq!(v.items[1].more, None);
+    }
+
+    #[test]
+    fn inline_puts_mine_under_my_entity_first() {
+        let a = on(comment("a", 9, PollCommentStatus::Published), "i_haruka");
+        let me = on(comment("me", 0, PollCommentStatus::Published), "i_haruka");
+        let mut m = mine(Some(me.clone()), PollCommentGate::Ok);
+        m.voted_entity_ids = vec!["i_haruka".into()];
+        let v = poll_comment_inline(&inline_input(vec![group("i_haruka", 2, vec![a, me])], Some(m)));
+        let r = v.items[0].row.as_ref().unwrap();
+        assert!(r.is_mine);
+        assert_eq!(r.comment.id, "me");
+        assert_eq!(v.items[0].more.as_deref(), Some("ほか1件"));
+    }
+
+    #[test]
+    fn inline_shows_my_pending_comment_even_without_group() {
+        let me = on(comment("me", 0, PollCommentStatus::Pending), "i_rin");
+        let v = poll_comment_inline(&inline_input(vec![], Some(mine(Some(me), PollCommentGate::Ok))));
+        assert_eq!(v.items.len(), 1);
+        assert_eq!(v.items[0].entity_id, "i_rin");
+        assert_eq!(v.items[0].row.as_ref().unwrap().badge.as_deref(), Some("確認中（自分にだけ見えています）"));
+        assert_eq!(v.items[0].more, None);
+    }
+
+    #[test]
+    fn inline_skips_reported_and_hidden_by_me() {
+        let a = on(comment("a", 9, PollCommentStatus::Published), "i_haruka");
+        let b = on(comment("b", 5, PollCommentStatus::Published), "i_haruka");
+        let c = on(comment("c", 1, PollCommentStatus::Published), "i_haruka");
+        let mut m = mine(None, PollCommentGate::Ok);
+        m.reported_ids = vec!["a".into()];
+        let mut input = inline_input(vec![group("i_haruka", 3, vec![a, b.clone(), c])], Some(m));
+        input.hides.author_public_ids = vec![b.author_public_id.clone().unwrap()];
+        let v = poll_comment_inline(&input);
+        assert_eq!(v.items[0].row.as_ref().unwrap().comment.id, "c");
+        assert_eq!(v.items[0].more.as_deref(), Some("ほか2件"));
+        // 全部隠したら、件数だけ出して一覧へ。
+        input.hides.comment_ids = vec!["c".into()];
+        let v = poll_comment_inline(&input);
+        assert_eq!(v.items[0].row, None);
+        assert_eq!(v.items[0].more.as_deref(), Some("3件のコメント"));
+    }
+
+    #[test]
+    fn bad_folds_the_comment_and_can_be_undone() {
+        let a = on(comment("a", 9, PollCommentStatus::Published), "i_haruka");
+        let b = on(comment("b", 3, PollCommentStatus::Published), "i_haruka");
+        let mut m = mine(None, PollCommentGate::Ok);
+        m.reported_ids = vec!["a".into(), "b".into()];
+        m.bad_ids = vec!["a".into()];
+        let v = poll_comment_inline(&inline_input(vec![group("i_haruka", 2, vec![a.clone(), b])], Some(m.clone())));
+        let r = v.items[0].row.as_ref().unwrap();
+        assert_eq!((r.comment.id.as_str(), r.kind), ("a", PollCommentRowKind::BadByMe));
+        assert_eq!(r.collapsed_text.as_deref(), Some("Bad を付けたコメント"));
+        assert!(r.can_bad && r.bad && !r.can_like);
+        // Bad を付けていない公開中のものは押せる。自分のには出さない。
+        m.bad_ids.clear();
+        m.reported_ids.clear();
+        let v = poll_comment_inline(&inline_input(vec![group("i_haruka", 1, vec![a])], Some(m)));
+        let r = v.items[0].row.as_ref().unwrap();
+        assert!(r.can_bad && !r.bad && r.kind == PollCommentRowKind::Comment);
+        let r = poll_comment_request(&PollCommentOp::Bad { comment_id: "c1".into(), on: true });
+        assert_eq!((r.method.as_str(), r.json_body.as_deref()), ("POST", Some(r#"{"reason":"bad"}"#)));
+        let r = poll_comment_request(&PollCommentOp::Bad { comment_id: "c1".into(), on: false });
+        assert_eq!((r.method.as_str(), r.path.as_str(), r.json_body), ("DELETE", "/poll-comments/c1/report", None));
+        let m = poll_comment_mine_from_json(r#"{"comment":null,"reportedIds":["x"],"badIds":["x"],"canWrite":"ok"}"#).unwrap();
+        assert_eq!(m.bad_ids, vec!["x".to_string()]);
+    }
+
+    #[test]
+    fn compose_inline_only_when_nothing_written_and_allowed() {
+        assert!(!poll_comment_can_compose_inline(None));
+        assert!(poll_comment_can_compose_inline(Some(&mine(None, PollCommentGate::Ok))));
+        assert!(poll_comment_can_compose_inline(Some(&mine(None, PollCommentGate::NotVoted))), "投票した直後");
+        assert!(!poll_comment_can_compose_inline(Some(&mine(None, PollCommentGate::NewAccount))));
+        let written = comment("me", 0, PollCommentStatus::Pending);
+        assert!(!poll_comment_can_compose_inline(Some(&mine(Some(written), PollCommentGate::Ok))));
+    }
+
+    #[test]
+    fn hidden_poll_puts_only_mine_under_my_row() {
+        let me = on(comment("me", 0, PollCommentStatus::Published), "i_rin");
+        let mut input = inline_input(vec![], Some(mine(Some(me), PollCommentGate::Ok)));
+        input.top.hidden = true;
+        let v = poll_comment_inline(&input);
+        assert!(!v.enabled);
+        assert_eq!(v.items.len(), 1);
+        assert_eq!(v.items[0].entity_id, "i_rin");
+    }
+
+    #[test]
+    fn inline_is_off_while_entities_are_hidden() {
+        let mut input = inline_input(vec![], None);
+        input.top.hidden = true;
+        assert_eq!(poll_comment_inline(&input), PollCommentInlineView { enabled: false, items: vec![] });
+        let top = poll_comment_top_from_json(
+            r#"{"hidden":false,"groups":[{"entityId":"i1","total":2,"comments":[{"id":"c1","body":"x","entityId":"i1","author":{"name":"P","publicId":"p1"},"likeCount":3,"status":"published","createdAt":1,"edited":false}]}]}"#,
+        )
+        .unwrap();
+        assert_eq!(top.groups[0].total, 2);
+        assert_eq!(top.groups[0].comments[0].like_count, 3);
+        assert_eq!(poll_comment_entity_list_title("天海春香", 3), "天海春香 · コメント 3");
     }
 
     // ---- 区画
@@ -1351,7 +1731,7 @@ mod tests {
                 ("d", PollCommentRowKind::HiddenByMe)
             ]
         );
-        assert_eq!(v.rows[0].collapsed_text.as_deref(), Some("通報が多いため隠しています"));
+        assert_eq!(v.rows[0].collapsed_text.as_deref(), Some("Bad が集まったため隠しています"));
         assert!(v.rows[1].liked && v.rows[1].can_like && v.rows[1].can_hide);
         assert!(v.rows[2].hidden_by_author);
         assert_eq!(v.rows[2].collapsed_action.as_deref(), Some("戻す"));

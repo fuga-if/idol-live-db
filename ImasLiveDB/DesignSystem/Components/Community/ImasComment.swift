@@ -30,6 +30,10 @@ struct ImasCommentRow: View {
     /// ♥ を押せるか。押せないときは数だけ出す。
     var canLike: Bool = false
     var onLike: (() -> Void)? = nil
+    /// Bad ボタン (♥ の左)。nil なら出さない (自分のコメント・押せないとき)。
+    var onBad: (() -> Void)? = nil
+    var badLabel: String = "Bad"
+    var badAccessibilityLabel: String = "このコメントに Bad"
 
     var body: some View {
         HStack(alignment: .top, spacing: DS.Space.rowGap) {
@@ -54,8 +58,9 @@ struct ImasCommentRow: View {
                     .imasText(.value, color: DS.ink)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                HStack {
+                HStack(spacing: DS.Space.gap) {
                     Spacer(minLength: 0)
+                    if let onBad { badButton(onBad) }
                     likeButton
                 }
             }
@@ -70,6 +75,21 @@ struct ImasCommentRow: View {
         .accessibilityAction(named: liked ? "♥ を外す" : "♥ を付ける") {
             if canLike { onLike?() }
         }
+    }
+
+    /// お題の Bad と同じ親指の記号と字。押すと畳まれるので、付けた状態の見た目は持たない。
+    private func badButton(_ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: DS.Space.gapTight) {
+                Image(systemName: "hand.thumbsdown")
+                Text(badLabel)
+            }
+            .imasText(.chip, color: DS.ink3)
+            .frame(minWidth: DS.Size.touch, minHeight: DS.Size.chip, alignment: .trailing)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.borderless)
+        .accessibilityLabel(badAccessibilityLabel)
     }
 
     private var likeButton: some View {
@@ -160,23 +180,46 @@ struct ImasCommentField: View {
     /// 欄の下に出す朱の言葉。
     var message: String? = nil
     var autofocus: Bool = true
+    /// 行の真下に開く欄の×と✓。nil なら字数だけ (書くシートでは送るのはツールバー)。
+    var actions: Actions? = nil
 
-    @ScaledMetric(relativeTo: .body) private var minHeight: CGFloat = 108
+    struct Actions {
+        var canSend: Bool
+        var isSending: Bool = false
+        let onClose: () -> Void
+        let onSend: () -> Void
+    }
+
+    @ScaledMetric(relativeTo: .body) private var sheetMinHeight: CGFloat = 108
+    @ScaledMetric(relativeTo: .body) private var inlineMinHeight: CGFloat = 56
 
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Space.gap) {
             VStack(alignment: .trailing, spacing: DS.Space.gapTight) {
-                CommentTextView(text: $text, highlights: highlights, minHeight: minHeight, autofocus: autofocus)
+                CommentTextView(text: $text, highlights: highlights,
+                                minHeight: actions == nil ? sheetMinHeight : inlineMinHeight, autofocus: autofocus)
                     .overlay(alignment: .topLeading) {
                         if text.isEmpty {
                             Text(prompt).imasText(.body, color: DS.ink3)
                                 .allowsHitTesting(false).accessibilityHidden(true)
                         }
                     }
-                Text(counter)
-                    .font(ImasNumeralSize.small.font)
-                    .foregroundStyle(isOver ? DS.danger : DS.ink3)
-                    .accessibilityLabel("字数 \(counter)")
+                HStack(spacing: DS.Space.gap) {
+                    if actions != nil {
+                        counterText
+                        Spacer(minLength: 0)
+                    } else {
+                        Spacer(minLength: 0)
+                        counterText
+                    }
+                    if let actions {
+                        ImasIconButton(systemImage: "xmark", label: "閉じる", size: .small, style: .plain,
+                                       action: actions.onClose)
+                        ImasIconButton(systemImage: "checkmark", label: "送る", size: .small, style: .filled,
+                                       isLoading: actions.isSending, action: actions.onSend)
+                            .disabled(!actions.canSend || actions.isSending)
+                    }
+                }
             }
             .padding(DS.Space.gapLoose)
             .background(DS.surface, in: RoundedRectangle(cornerRadius: DS.rInner, style: .continuous))
@@ -193,6 +236,15 @@ struct ImasCommentField: View {
                 .accessibilityAddTraits(.updatesFrequently)
             }
         }
+    }
+}
+
+extension ImasCommentField {
+    fileprivate var counterText: some View {
+        Text(counter)
+            .font(ImasNumeralSize.small.font)
+            .foregroundStyle(isOver ? DS.danger : DS.ink3)
+            .accessibilityLabel("字数 \(counter)")
     }
 }
 
@@ -291,5 +343,48 @@ extension View {
         .listRowInsets(EdgeInsets(top: 0, leading: DS.Space.screen,
                                   bottom: isLast ? DS.Space.gapLoose : 0, trailing: DS.Space.screen))
         .listRowSeparator(.hidden)
+    }
+}
+
+// MARK: - ランキングの行の真下
+
+/// ランキングの行の真下に置くコメントの位置。行の顔の列 (順位の右) に揃える。
+enum ImasInlineComment {
+    @MainActor static var leading: CGFloat { DS.Space.rowH + ImasRankNumber.width + DS.Space.rowGap }
+}
+
+extension View {
+    /// ランキングの行の真下に置くコメント 1 件 (List の 1 行)。顔の列に揃え、一段沈めた地に置く。
+    /// 上の行と 1 つに見えるよう上の区切り線は引かない。`isLast` でなければ下の区切り線も引かない。
+    func imasInlineCommentRow(isLast: Bool) -> some View {
+        self
+            .background(DS.sunk, in: RoundedRectangle(cornerRadius: DS.rInner, style: .continuous))
+            .listRowInsets(EdgeInsets(top: 0, leading: ImasInlineComment.leading,
+                                      bottom: isLast ? DS.Space.rowVCompact : DS.Space.gapTight, trailing: DS.Space.rowH))
+            .listRowSeparator(.hidden, edges: .top)
+            .listRowSeparator(isLast ? .automatic : .hidden, edges: .bottom)
+            .listRowBackground(DS.paper)
+    }
+}
+
+/// ランキングの行の真下の「ほか2件 ›」。押すとその投票先だけの一覧を開く。
+struct ImasInlineCommentMore: View {
+    let title: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: DS.Space.gapTight) {
+                Text(title).imasText(.rowSubtitle, color: DS.ink)
+                ImasRowChevron()
+                Spacer(minLength: 0)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .listRowInsets(EdgeInsets(top: 0, leading: ImasInlineComment.leading + DS.Space.rowH,
+                                  bottom: DS.Space.rowVCompact, trailing: DS.Space.rowH))
+        .listRowSeparator(.hidden, edges: .top)
+        .listRowBackground(DS.paper)
     }
 }

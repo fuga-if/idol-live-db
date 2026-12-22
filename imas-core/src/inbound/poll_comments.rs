@@ -1,7 +1,7 @@
 //! お題のひとことの FFI 面。規則は domain::poll_comments (決めたことは docs/POLL-COMMENTS.md)。
 
 use crate::domain::poll_comments::{
-    self, PollComment, PollCommentDraftView, PollCommentLikeResult, PollCommentLimits, PollCommentMine, PollCommentOp, PollCommentPage,
+    self, PollComment, PollCommentDraftView, PollCommentInlineInput, PollCommentInlineView, PollCommentTop, PollCommentLikeResult, PollCommentLimits, PollCommentMine, PollCommentOp, PollCommentPage,
     PollCommentRejection, PollCommentReportReason, PollCommentRequest, PollCommentSectionInput, PollCommentSectionView,
     PollCommentSortOption, PollCommentTexts,
 };
@@ -15,6 +15,29 @@ pub fn poll_comment_request(op: PollCommentOp) -> PollCommentRequest {
 #[uniffi::export]
 pub fn poll_comment_page_from_json(json: String) -> Option<PollCommentPage> {
     poll_comments::poll_comment_page_from_json(&json)
+}
+
+#[uniffi::export]
+pub fn poll_comment_top_from_json(json: String) -> Option<PollCommentTop> {
+    poll_comments::poll_comment_top_from_json(&json)
+}
+
+/// ランキングの行の下に置く 1 件と「ほかN件」(投票先ごと)。
+#[uniffi::export]
+pub fn poll_comment_inline(input: PollCommentInlineInput) -> PollCommentInlineView {
+    poll_comments::poll_comment_inline(&input)
+}
+
+/// 投票した行の真下に、書く欄を開いてよいか。
+#[uniffi::export]
+pub fn poll_comment_can_compose_inline(mine: Option<PollCommentMine>) -> bool {
+    poll_comments::poll_comment_can_compose_inline(mine.as_ref())
+}
+
+/// 投票先で絞った一覧の題。
+#[uniffi::export]
+pub fn poll_comment_entity_list_title(name: String, total: u32) -> String {
+    poll_comments::poll_comment_entity_list_title(&name, total)
 }
 
 #[uniffi::export]

@@ -277,6 +277,14 @@ final class SamplePollCommenting: PollCommenting, @unchecked Sendable {
                 comment("c5", "ことねのP", "gakuen_roar", "強い曲を咲季が歌うところが見たい", likes: 4, minutes: 3000, author: "u5"),
             ]
             return #"{"comments":[\#(list.joined(separator: ","))],"total":24,"nextOffset":null}"#
+        case ("GET", let p) where p.hasSuffix("/comments/top"):
+            if hideEntity { return #"{"hidden":true,"groups":[]}"# }
+            let groups = [
+                ("gakuen_ハッピーミルフィーユ", 3, comment("c1", "はるかP", "gakuen_ハッピーミルフィーユ", "咲季の真っすぐな声にいちばん合う。サビで一気に景色が開ける", likes: 31, minutes: 120, author: "u1")),
+                ("gakuen_roar", 2, comment("c2", "しまむー推し", "gakuen_roar", "イントロだけで泣ける。ライブで聴いてほしい", likes: 18, minutes: 300, author: "u2")),
+                ("gakuen_め", 1, comment("c4", "みらい", "gakuen_め", "落ちサビの息づかいが好き", likes: 9, minutes: 1500, author: "u4")),
+            ].map { #"{"entityId":"\#($0.0)","total":\#($0.1),"comments":[\#($0.2)]}"# }
+            return #"{"hidden":false,"groups":[\#(groups.joined(separator: ","))]}"#
         case ("GET", _):
             return #"{"comment":null,"likedIds":["c1"],"reportedIds":[],"votedEntityIds":["gakuen_ハッピーミルフィーユ"],"canWrite":"ok"}"#
         case ("PUT", let p) where p.hasSuffix("/comment"):

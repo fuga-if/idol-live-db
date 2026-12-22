@@ -56,7 +56,7 @@ fun InfoScreenScaffold(title: String, onBack: () -> Unit, content: @Composable (
 }
 
 private const val LAST_UPDATED = "最終更新日: 2026年4月23日"
-private const val TERMS_LAST_UPDATED = "最終更新日: 2026年12月2日"
+private const val TERMS_LAST_UPDATED = "最終更新日: 2026年12月23日"
 
 @Composable
 fun PrivacyPolicyScreen(onBack: () -> Unit) {
@@ -159,7 +159,7 @@ fun TermsOfServiceScreen(onBack: () -> Unit) {
                         )
                     ),
                     ImasProseBlock.Paragraph(
-                        "運営は、規約に反すると判断したコメントを予告なく隠したり消したりします。3人から通報されたコメントは自動で隠し、運営が確認します。退会すると、書いたコメント・付けた ♥・通報はすべて消えます。"
+                        "運営は、規約に反すると判断したコメントを予告なく隠したり消したりします。Bad と通報が ♥ より多く集まったコメントは自動で隠し、運営が確認します。退会すると、書いたコメント・付けた ♥・通報はすべて消えます。"
                     ),
                     ImasProseBlock.Heading("投稿コンテンツのライセンス"),
                     ImasProseBlock.Paragraph(

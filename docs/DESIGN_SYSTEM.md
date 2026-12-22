@@ -552,11 +552,12 @@ ImasSection("ライブ歌唱曲", count: "42曲", action: .seeAll { ... }, foote
 
 ### 6.22 `ImasCommentRow` / `ImasCommentCollapsedRow` / `ImasCommentEntry` / `ImasCommentField` コメント
 - **用途** お題の詳細の下の公開コメント (docs/POLL-COMMENTS.md)。並び・畳み方・言葉はコア (`poll_comments`)。
-- **`ImasCommentRow`** [帯 (投票先の色。順位を伏せる間は墨)] [名前・投票先の札 (`ImasBadge` 線)・相対時刻・自分の確認中の札] / [本文] / [右下に ♥ と数]。
+- **`ImasCommentRow`** [帯 (投票先の色。順位を伏せる間は墨)] [名前・投票先の札 (`ImasBadge` 線)・相対時刻・自分の確認中の札] / [本文] / [右下に Bad と ♥ と数]。Bad (`onBad`) はほかの人のコメントだけに出す。お題の Bad と同じ親指の記号と字 (`.chip`、`ink3`)。押すと畳まれるので付けた状態の見た目は持たない。
   ♥ はタップか行のダブルタップで付き、手応えを返す。長押しのコピーは付けない。左に引く操作は画面が `.imasSwipe` で付ける (§8.5)。
-- **`ImasCommentCollapsedRow`** 畳んだ 1 件 (「通報が多いため隠しています　表示」「非表示にしたコメント　戻す」)。
+- **`ImasCommentCollapsedRow`** 畳んだ 1 件 (「Bad が集まったため隠しています　表示」「Bad を付けたコメント　取り消す」「非表示にしたコメント　戻す」)。
 - **`ImasCommentEntry`** 書く入口。墨の四角に ✎ + 「◯◯ に入れた理由をコメント」。書けないときは錠の記号と理由を灰で出し、押せない。
-- **`ImasCommentField`** 書く欄。右下に字数 (`22/140`、書記素で数える)、断られた語に朱の下線、欄の下に朱の一言。iOS は UITextView、Android は `BasicTextField` の見た目の変換。
+- **`ImasCommentField`** 書く欄。右下に字数 (`22/140`、書記素で数える)、断られた語に朱の下線、欄の下に朱の一言。iOS は UITextView、Android は `BasicTextField` の見た目の変換。`actions` を渡すと、ランキングの行の真下に開く欄になる (低めの欄、字数を左に、右に × と ✓ の `ImasIconButton` small)。
+- **`.imasInlineCommentRow(isLast:)` / `ImasInlineCommentMore`** ランキングの行の真下に置くコメント 1 件と「ほか2件 ›」。行の顔の列 (順位の右) に揃え、`sunk` の地に置く。上の行との区切り線は引かない。Android は `ImasInlineComment` / `ImasInlineCommentMore`。
 - **`.imasCommentSegment(isFirst:isLast:)`** List の 1 行を紙の 1 行ぶんにする (行ごとに引く操作を付けるため。`imasSheetSegment` と同じ理由)。
 
 **既存部品に足した種類 (みんなの投票 v2)**
