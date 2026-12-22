@@ -38,3 +38,34 @@ fun LyricsLicenseNotice() {
         ImasText(NexToneLicense.NOTICE, ImasTextRole.META)
     }
 }
+
+/**
+ * 情報画面に 1 件として出す掲示 (iOS `JASRACLicenseNotice(placement: .about)`)。
+ * 許諾条件が「トップページ等の見やすい位置に表示」なので、歌詞の画面だけでなく設定の情報にも置く。
+ * マークは各団体から届いた原本をそのまま使う (色を変えない・作り直さない)。
+ */
+@Composable
+fun LyricsLicenseAboutNotice(modifier: Modifier = Modifier) {
+    Column(
+        modifier.fillMaxWidth().padding(horizontal = DS.Space.rowH, vertical = DS.Space.gap),
+        verticalArrangement = Arrangement.spacedBy(DS.Space.gap)
+    ) {
+        listOf(
+            com.fugaif.imaslivedb.R.drawable.jasrac_mark to JASRACLicense.NOTICE,
+            com.fugaif.imaslivedb.R.drawable.nextone_mark to NexToneLicense.NOTICE
+        ).forEach { (mark, notice) ->
+            androidx.compose.foundation.layout.Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(DS.Space.card)
+            ) {
+                androidx.compose.foundation.Image(
+                    painter = androidx.compose.ui.res.painterResource(id = mark),
+                    contentDescription = null,
+                    modifier = Modifier.height(40.dp).width(40.dp)
+                )
+                ImasText(notice, ImasTextRole.VALUE)
+            }
+        }
+        ImasText("歌詞は JASRAC・NexTone の許諾を受けて掲載しています。", ImasTextRole.META)
+    }
+}

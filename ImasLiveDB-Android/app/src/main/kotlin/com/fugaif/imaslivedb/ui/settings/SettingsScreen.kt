@@ -350,6 +350,13 @@ private fun androidx.compose.foundation.lazy.LazyListScope.settingsItems(
                     }
                 }
 
+                // 歌詞の許諾マークと許諾番号。許諾条件で掲示が要る (許諾期間中は掲載し続ける)。
+                item {
+                    ImasListSection("ライセンス情報") {
+                        com.fugaif.imaslivedb.ui.components.LyricsLicenseAboutNotice()
+                    }
+                }
+
                 // アプリ情報
                 item {
                     ImasListSection("アプリ情報") {

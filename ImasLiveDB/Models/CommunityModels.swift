@@ -527,6 +527,14 @@ struct Poll: Codable, Identifiable, Hashable, Sendable {
     /// nil 時のフォールバックを内包したアクセサ。
     var scope: PollCandidateScope { candidateScope ?? .all }
 
+    /// ブランド限定のお題の候補ブランド ID (お題の並び順)。それ以外は空。
+    var scopedBrandIds: [String] { scope == .brand ? (scopeBrandIds ?? []) : [] }
+
+    /// ブランド限定のお題の候補ブランドの略称 (シェア文の頭に付ける)。引けないブランドは ID のまま。それ以外は空。
+    func scopeBrandNames(_ brandsById: [String: Brand]) -> [String] {
+        scopedBrandIds.map { brandsById[$0]?.shortName ?? $0 }
+    }
+
     /// カテゴリ (種類に合わない・知らない値は nil = 未分類)。読み方はコア (`pollCategory`)。
     var categoryOption: PollCategoryOption? { pollCategory(target: targetType.cardTarget, wire: category) }
 

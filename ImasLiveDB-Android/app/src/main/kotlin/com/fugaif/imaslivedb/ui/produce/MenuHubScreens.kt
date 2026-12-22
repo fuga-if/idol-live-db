@@ -78,7 +78,9 @@ fun ResearchHubScreen(
     onNavigateToTimeline: () -> Unit,
     onNavigateToTagActivity: () -> Unit,
     onNavigateToEditHistory: () -> Unit,
-    onNavigateToTagList: () -> Unit
+    onNavigateToTagList: () -> Unit,
+    onNavigateToCallGuide: () -> Unit,
+    onNavigateToLyricCoverage: () -> Unit
 ) {
     HubScaffold("しらべる", onBack) {
         ResearchShortcutGroup(
@@ -87,7 +89,9 @@ fun ResearchHubScreen(
             onNavigateToTimeline = onNavigateToTimeline,
             onNavigateToTagActivity = onNavigateToTagActivity,
             onNavigateToEditHistory = onNavigateToEditHistory,
-            onNavigateToTagList = onNavigateToTagList
+            onNavigateToTagList = onNavigateToTagList,
+            onNavigateToCallGuide = onNavigateToCallGuide,
+            onNavigateToLyricCoverage = onNavigateToLyricCoverage
         )
     }
 }

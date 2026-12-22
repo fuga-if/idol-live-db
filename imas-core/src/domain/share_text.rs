@@ -426,8 +426,34 @@ pub fn poll_votes_payload(
 /// 結果の画像に添える一言 (「お題「〇〇」の結果\n\n#imas_みんなの投票 #アイドルライブDB」)。画像に見出し・順位が刷ってあるので、
 /// 本文はお題名とタグだけにする (公式アカウントの結果ポストと同じ形)。タグは画像に刷ってあっても
 /// 本文に無いと X で検索・タグ一覧に出ないので必ず付ける。
-pub fn poll_result_share_text(title: &str) -> String {
-    format!("お題「{title}」の結果\n\n{POLL_HASHTAG} {HASHTAG}")
+///
+/// ブランド限定のお題は `scope_brand_names` (候補になるブランドの略称、お題の並び順) を渡すと
+/// 「シャイニーカラーズのお題「〇〇」の結果」と頭にブランドが付く。全ブランド・候補指定のお題は空で渡す。
+pub fn poll_result_share_text(title: &str, scope_brand_names: &[String]) -> String {
+    format!("{}の結果\n\n{POLL_HASHTAG} {HASHTAG}", poll_title_phrase(title, scope_brand_names))
+}
+
+/// ブランド限定のお題の、ブランドの言い方 (「シャイニーカラーズ」「ミリオン・シャイニーカラーズ」)。
+/// 空の名前と重複は落とす。限定でなければ `None`。結果の画像の小見出しにも使う。
+pub fn poll_scope_brand_label(scope_brand_names: &[String]) -> Option<String> {
+    let mut names: Vec<&str> = Vec::new();
+    for name in scope_brand_names.iter().map(|n| n.trim()) {
+        if !name.is_empty() && !names.contains(&name) {
+            names.push(name);
+        }
+    }
+    (!names.is_empty()).then(|| names.join("・"))
+}
+
+/// 「お題「〇〇」」。ブランド限定なら頭にブランドを付ける (「シャイニーカラーズのお題「〇〇」」)。
+/// お題名にそのブランドの略称がもう入っているときは、同じ言葉が 2 回並ぶので付けない。
+fn poll_title_phrase(title: &str, scope_brand_names: &[String]) -> String {
+    match poll_scope_brand_label(scope_brand_names) {
+        Some(label) if !label.split('・').any(|name| title.contains(name)) => {
+            format!("{label}のお題「{title}」")
+        }
+        _ => format!("お題「{title}」"),
+    }
 }
 
 /// お題そのもののシェア。
@@ -435,12 +461,15 @@ pub fn poll_result_share_text(title: &str) -> String {
 /// 開催中はまだ投票していない人への誘い (「投票しよう！」と締切)。
 /// **終了済みはもう投票できないので誘わず、結果が出たことを伝える。**
 /// 締切は開催中のときだけ載せる。`ends_at_epoch_ms` が `None` なら締切節は落ちる。
+/// `scope_brand_names` はブランド限定のお題のブランドの略称で、終了済みの文面にだけ使う
+/// (誘いの文面は変えない)。
 pub fn poll_invite_payload(
     poll_id: &str,
     title: &str,
     ends_at_epoch_ms: Option<i64>,
     is_active: bool,
     tz_offset_seconds: i32,
+    scope_brand_names: &[String],
 ) -> SharePayload {
     let message = if is_active {
         let deadline = ends_at_epoch_ms
@@ -448,7 +477,11 @@ pub fn poll_invite_payload(
             .unwrap_or_default();
         format!("お題「{title}」に投票しよう！{deadline}\n\n{POLL_HASHTAG} {HASHTAG}")
     } else {
-        format!("お題「{title}」の結果が出ました！\n\n{POLL_HASHTAG} {HASHTAG}")
+        // 結果の知らせは結果の画像の本文とそろえて、ブランド限定ならブランドを頭に付ける。
+        format!(
+            "{}の結果が出ました！\n\n{POLL_HASHTAG} {HASHTAG}",
+            poll_title_phrase(title, scope_brand_names)
+        )
     };
     SharePayload {
         message,
@@ -943,7 +976,7 @@ mod tests {
 
     #[test]
     fn poll_result_share_text_wraps_title() {
-        assert_eq!(poll_result_share_text("ベストソング"), "お題「ベストソング」の結果\n\n#imas_みんなの投票 #アイドルライブDB");
+        assert_eq!(poll_result_share_text("ベストソング", &[]), "お題「ベストソング」の結果\n\n#imas_みんなの投票 #アイドルライブDB");
     }
 
     #[test]
@@ -1017,7 +1050,7 @@ mod tests {
     /// Swift `DateFormatter(dateFormat: "M月d日", locale: ja_JP)` の実測値と一致。
     #[test]
     fn poll_invite_includes_deadline_while_active() {
-        let p = poll_invite_payload("p1", "ベストソング", Some(1_756_652_400_000), true, 9 * 3600);
+        let p = poll_invite_payload("p1", "ベストソング", Some(1_756_652_400_000), true, 9 * 3600, &[]);
         assert_eq!(
             p.message,
             "お題「ベストソング」に投票しよう！ 締切は9月1日！\n\n#imas_みんなの投票 #アイドルライブDB"
@@ -1027,15 +1060,54 @@ mod tests {
     /// 終了済み (`is_active == false`) は誘わず、結果が出たことを伝える (締切も載せない)。
     #[test]
     fn poll_invite_tells_result_when_finished() {
-        let p = poll_invite_payload("p1", "ベストソング", Some(1_756_652_400_000), false, 9 * 3600);
+        let p = poll_invite_payload("p1", "ベストソング", Some(1_756_652_400_000), false, 9 * 3600, &[]);
         assert_eq!(p.message, "お題「ベストソング」の結果が出ました！\n\n#imas_みんなの投票 #アイドルライブDB");
         assert_eq!(p.url.as_deref(), Some("https://idollivedb.fugaapp.site/polls/#poll-p1"));
+    }
+
+    /// ブランド限定のお題の結果は頭にブランドが付く。複数は「・」でつなぎ、空と重複は落とす。
+    #[test]
+    fn poll_result_text_names_scope_brands() {
+        let one = vec!["シャイニーカラーズ".to_string()];
+        assert_eq!(
+            poll_result_share_text("夏に聴きたい曲", &one),
+            "シャイニーカラーズのお題「夏に聴きたい曲」の結果\n\n#imas_みんなの投票 #アイドルライブDB"
+        );
+        let two = vec!["ミリオン".to_string(), " ".to_string(), "シャイニーカラーズ".to_string(), "ミリオン".to_string()];
+        assert_eq!(
+            poll_result_share_text("夏に聴きたい曲", &two),
+            "ミリオン・シャイニーカラーズのお題「夏に聴きたい曲」の結果\n\n#imas_みんなの投票 #アイドルライブDB"
+        );
+        assert_eq!(poll_scope_brand_label(&[" ".to_string()]), None);
+    }
+
+    /// お題名にブランドの略称がもう入っているときは付けない (同じ言葉を 2 回並べない)。
+    #[test]
+    fn poll_result_text_skips_brand_already_in_title() {
+        let one = vec!["学マス".to_string()];
+        assert_eq!(
+            poll_result_share_text("学マスで一番好きな曲", &one),
+            "お題「学マスで一番好きな曲」の結果\n\n#imas_みんなの投票 #アイドルライブDB"
+        );
+    }
+
+    /// 終了済みの知らせはブランドが付き、開催中の誘いは今のまま。
+    #[test]
+    fn poll_invite_names_scope_brands_only_when_finished() {
+        let one = vec!["シャイニーカラーズ".to_string()];
+        let done = poll_invite_payload("p1", "ベストソング", Some(1_756_652_400_000), false, 9 * 3600, &one);
+        assert_eq!(
+            done.message,
+            "シャイニーカラーズのお題「ベストソング」の結果が出ました！\n\n#imas_みんなの投票 #アイドルライブDB"
+        );
+        let open = poll_invite_payload("p1", "ベストソング", None, true, 9 * 3600, &one);
+        assert_eq!(open.message, "お題「ベストソング」に投票しよう！\n\n#imas_みんなの投票 #アイドルライブDB");
     }
 
     /// 開催中で締切が未知 (一覧で詳細未取得) なら締切節だけ落ちる。
     #[test]
     fn poll_invite_without_deadline_while_active() {
-        let q = poll_invite_payload("p1", "ベストソング", None, true, 9 * 3600);
+        let q = poll_invite_payload("p1", "ベストソング", None, true, 9 * 3600, &[]);
         assert_eq!(q.message, "お題「ベストソング」に投票しよう！\n\n#imas_みんなの投票 #アイドルライブDB");
     }
 

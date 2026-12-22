@@ -68,6 +68,13 @@ import com.fugaif.imaslivedb.ui.games.SetlistQuizSetupScreen
 import com.fugaif.imaslivedb.ui.games.SongGuessModeSetting
 import com.fugaif.imaslivedb.ui.games.SongGuessScreen
 import com.fugaif.imaslivedb.ui.games.SongGuessSetupScreen
+import com.fugaif.imaslivedb.data.lyrics.LyricsFeature
+import com.fugaif.imaslivedb.data.lyrics.LyricsFocusRequest
+import com.fugaif.imaslivedb.ui.lyrics.CallGuideDashboardScreen
+import com.fugaif.imaslivedb.ui.lyrics.LyricCoverageScreen
+import com.fugaif.imaslivedb.ui.games.LyricsQuizModeSetting
+import com.fugaif.imaslivedb.ui.games.LyricsQuizScreen
+import com.fugaif.imaslivedb.ui.games.LyricsQuizSetupScreen
 import com.fugaif.imaslivedb.ui.games.SongSingerQuizScreen
 import com.fugaif.imaslivedb.ui.games.SongSingerQuizSetupScreen
 import com.fugaif.imaslivedb.data.games.SortMakerSubject
@@ -170,7 +177,7 @@ fun AppNavigation() {
     val chatState by AppModule.from(LocalContext.current).chatGptPlanService.state.collectAsState()
     val chatConnected = chatState.canUsePlan
     val sections = remember(tabKeys, chatConnected) {
-        appNavigationSectionsWithTabs(lyricsAvailable = false, chatConnected = chatConnected, tabKeys = tabKeys)
+        appNavigationSectionsWithTabs(lyricsAvailable = LyricsFeature.isAvailable, chatConnected = chatConnected, tabKeys = tabKeys)
     }
     val tabItems = remember(sections) { sections.flatMap { it.items }.filter { it.inTabBar } }
     val barItems = tabItems
@@ -450,8 +457,7 @@ private fun DestinationNavHost(destination: AppDestination, navController: NavHo
         AppDestination.GAMES -> TabNavHost(navController, NavRoutes.GamesHub.route) { produceNavGraph(navController) }
         // チャットはシートでなくタブの中身として出す (閉じるボタンなし。「開く」は NaturalSearchOpen 経由で本体が開く)。
         AppDestination.CHAT -> AssistantScreen(initialOrder = "", isTab = true, onClose = {}, controller = AppModule.from(LocalContext.current).assistantTabController)
-        // Android には歌詞が無いのでコアがこの行き先を返さない。
-        AppDestination.CALL_GUIDE -> Unit
+        AppDestination.CALL_GUIDE -> TabNavHost(navController, NavRoutes.CallGuideDashboard.route) { produceNavGraph(navController) }
     }
 }
 
@@ -645,7 +651,9 @@ internal fun NavGraphBuilder.produceNavGraph(navController: NavHostController) {
             onNavigateToTimeline = { navController.navigate(ROUTE_TIMELINE_ROOT) },
             onNavigateToTagActivity = { navController.navigate(NavRoutes.TagActivity.route) },
             onNavigateToEditHistory = { navController.navigate(NavRoutes.EditHistory.route) },
-            onNavigateToTagList = { navController.navigate(NavRoutes.TagList.route) }
+            onNavigateToTagList = { navController.navigate(NavRoutes.TagList.route) },
+            onNavigateToCallGuide = { navController.navigate(NavRoutes.CallGuideDashboard.route) },
+            onNavigateToLyricCoverage = { navController.navigate(NavRoutes.LyricCoverage.route) }
         )
     }
     composable(NavRoutes.Playlists.route) {
@@ -788,6 +796,24 @@ internal fun NavGraphBuilder.produceNavGraph(navController: NavHostController) {
             onIdolClick = { navController.navigate(NavRoutes.IdolDetail.createRoute(it)) }
         )
     }
+    composable(NavRoutes.CallGuideDashboard.route) {
+        CallGuideDashboardScreen(
+            onBack = navController.backOrNull(),
+            onOpenSongLyrics = { songId ->
+                LyricsFocusRequest.set(songId)
+                navController.navigate(NavRoutes.SongDetail.createRoute(songId))
+            },
+            onOpenTag = { navController.navigate(NavRoutes.TagDetail.createRoute(it)) }
+        )
+    }
+    composable(NavRoutes.LyricCoverage.route) {
+        LyricCoverageScreen(
+            onBack = navController.backOrNull(),
+            onOpenSongs = { title, ids ->
+                navController.navigate(NavRoutes.FilteredSongs.createRoute(SongFilterKind.IDS, title + "|" + ids.joinToString(",")))
+            }
+        )
+    }
     composable(NavRoutes.GamesHub.route) {
         GamesHubScreen(
             onBack = navController.backOrNull(),
@@ -796,6 +822,7 @@ internal fun NavGraphBuilder.produceNavGraph(navController: NavHostController) {
             onNavigateToIdolQuizSetup = { navController.navigate(NavRoutes.GamesIdolQuizSetup.route) },
             onNavigateToSongQuizSetup = { navController.navigate(NavRoutes.GamesSongQuizSetup.route) },
             onNavigateToSetlistQuizSetup = { navController.navigate(NavRoutes.GamesSetlistQuizSetup.route) },
+            onNavigateToLyricsQuizSetup = { navController.navigate(NavRoutes.GamesLyricsQuizSetup.route) },
             onNavigateToSongGuessSetup = { navController.navigate(NavRoutes.GamesSongGuessSetup.route) },
             onNavigateToSortMakerSetup = { navController.navigate(NavRoutes.GamesSortMakerSetup.createRoute(it.key)) },
             onNavigateToTierListSetup = { navController.navigate(NavRoutes.GamesTierListSetup.createRoute(it.key)) },
@@ -820,6 +847,11 @@ internal fun NavGraphBuilder.produceNavGraph(navController: NavHostController) {
             GameKind.songSingerQuiz -> SongSingerQuizScreen(selectedBrandIds = suspended.brandIds.toSet(), onBack = onBack, resume = suspended)
             GameKind.setlistQuiz -> SetlistQuizScreen(selectedBrandIds = suspended.brandIds.toSet(), onBack = onBack, resume = suspended)
             GameKind.colorMatch -> ColorMatchGameScreen(onBack = onBack, resume = suspended)
+            GameKind.lyricsQuiz -> LyricsQuizScreen(
+                mode = LyricsQuizModeSetting.fromRaw(suspended.lyricsMode),
+                selectedBrandIds = suspended.brandIds.toSet(), onBack = onBack,
+                onOpenSong = { navController.navigate(NavRoutes.SongDetail.createRoute(it)) }, resume = suspended
+            )
             // 消えていた (別の画面で遊び終えた等) ときは一覧へ戻す。
             else -> LaunchedEffect(Unit) { navController.popBackStack() }
         }
@@ -918,6 +950,22 @@ internal fun NavGraphBuilder.produceNavGraph(navController: NavHostController) {
             mode = SongGuessModeSetting.fromName(backStackEntry.arguments?.getString("mode")),
             onBack = { navController.popBackStack() },
             onSongClick = { navController.navigate(NavRoutes.SongDetail.createRoute(it)) }
+        )
+    }
+    composable(NavRoutes.GamesLyricsQuizSetup.route) {
+        LyricsQuizSetupScreen(
+            onBack = { navController.popBackStack() },
+            onStart = { brandIds, mode ->
+                navController.navigate(NavRoutes.GamesLyricsQuiz.createRoute(brandIds, mode.raw))
+            }
+        )
+    }
+    composable(NavRoutes.GamesLyricsQuiz.ROUTE) { backStackEntry ->
+        LyricsQuizScreen(
+            mode = LyricsQuizModeSetting.fromRaw(backStackEntry.arguments?.getString("mode")),
+            selectedBrandIds = decodeGameBrandIds(backStackEntry.arguments?.getString("brandIds")),
+            onBack = { navController.popBackStack() },
+            onOpenSong = { navController.navigate(NavRoutes.SongDetail.createRoute(it)) }
         )
     }
     composable(NavRoutes.GamesSetlistQuizSetup.route) {

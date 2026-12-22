@@ -73,6 +73,8 @@ import com.fugaif.imaslivedb.ui.designsystem.ImasSection
 import com.fugaif.imaslivedb.ui.designsystem.ImasSectionHeaderStyle
 import com.fugaif.imaslivedb.ui.designsystem.ImasShimmer
 import com.fugaif.imaslivedb.ui.designsystem.ImasShortcutGroup
+import androidx.compose.material.icons.filled.Campaign
+import com.fugaif.imaslivedb.data.lyrics.LyricsFeature
 import com.fugaif.imaslivedb.ui.designsystem.ImasShortcutTile
 import com.fugaif.imaslivedb.ui.designsystem.ImasStatGrid
 import com.fugaif.imaslivedb.ui.designsystem.ImasStatTile
@@ -93,7 +95,7 @@ import com.fugaif.imaslivedb.ui.theme.AppPreferences
 import com.fugaif.imaslivedb.ui.designsystem.ImasMeAvatar
 import com.fugaif.imaslivedb.ui.theme.DS
 
-/** 入口の「しらべる」(統計・年表・用語辞典・タグ・動き・タグ一覧)。横メニューの「しらべる」(iOS `ResearchShortcutGroup`)。 */
+/** 入口の「しらべる」(統計・年表・用語辞典・コールガイド・歌詞の投稿状況・タグ・動き・タグ一覧)。横メニューの「しらべる」(iOS `ResearchShortcutGroup`)。 */
 @Composable
 internal fun ResearchShortcutGroup(
     pickSeed: String?,
@@ -101,7 +103,9 @@ internal fun ResearchShortcutGroup(
     onNavigateToTimeline: () -> Unit,
     onNavigateToTagActivity: () -> Unit,
     onNavigateToEditHistory: () -> Unit,
-    onNavigateToTagList: () -> Unit
+    onNavigateToTagList: () -> Unit,
+    onNavigateToCallGuide: () -> Unit,
+    onNavigateToLyricCoverage: () -> Unit
 ) {
     val articleNavigator = LocalArticleNavigator.current
     ImasShortcutGroup("しらべる") {
@@ -110,6 +114,14 @@ internal fun ResearchShortcutGroup(
         ImasShortcutTile(Icons.Filled.Timeline, "年表", seed = pickSeed, onClick = onNavigateToTimeline)
         if (articleNavigator != null) {
             ImasShortcutTile(Icons.AutoMirrored.Outlined.MenuBook, "用語辞典", seed = pickSeed, onClick = { articleNavigator.openGlossary() })
+        }
+        // 歌詞タブと同じ根拠 (JASRAC 許諾) で出し分ける。歌詞が出ないビルドでは
+        // コールガイドを書く場所そのものが無いので、入口も出さない。
+        if (LyricsFeature.isAvailable) {
+            ImasShortcutTile(Icons.Filled.Campaign, "コールガイド", seed = pickSeed, onClick = onNavigateToCallGuide)
+        }
+        if (LyricsFeature.acceptsSubmissions) {
+            ImasShortcutTile(Icons.Filled.FormatQuote, "歌詞の投稿状況", seed = pickSeed, onClick = onNavigateToLyricCoverage)
         }
         ImasShortcutTile(Icons.Filled.LocalFireDepartment, "タグ", seed = pickSeed, onClick = onNavigateToTagActivity)
         ImasShortcutTile(Icons.Filled.History, "動き", seed = pickSeed, onClick = onNavigateToEditHistory)

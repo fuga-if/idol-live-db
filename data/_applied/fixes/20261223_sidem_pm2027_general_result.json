@@ -1,0 +1,13 @@
+{
+ "title": "SideM プロミ2027 アソビストア一般会員先行の当落日時",
+ "author": "claude (daily-data-crawl 2026-12-23)",
+ "source": "https://idolmaster-official.jp/live_event/sidem_pm2027/ticket/",
+ "fixes": [
+  {
+   "table": "ticket_sales",
+   "id": "ts_7b62099d6ebb",
+   "fields": {"result_at": "2027-02-05 13:00"},
+   "note": "公式 TICKET ページ: 当落発表 2027年2月5日(金)13:00～。空欄だったので埋める"
+  }
+ ]
+}

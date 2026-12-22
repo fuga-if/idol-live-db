@@ -335,6 +335,10 @@ object DS {
         val section: Dp = 28.dp
         /** 見出しと中身の間。 */
         val header: Dp = 8.dp
+        /** カードの中に並べる割合の棒 (左右はカードの余白に任せる)。 */
+        val statBarInCard = androidx.compose.foundation.layout.PaddingValues(horizontal = 0.dp, vertical = 8.dp)
+        /** 割合の棒の右の値の幅 (「123/456」「12.3%」が収まる)。 */
+        val statValueWide: Dp = 64.dp
         /** 中身と補足文の間。 */
         val note: Dp = 6.dp
         /** カードの内側。 */
