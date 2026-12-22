@@ -114,6 +114,8 @@ const pollFields = {
   subject_type: v.nullable(v.string()),
   subject_id: v.nullable(v.string()),
   hide_interim: v.boolean(),
+  /** 開催中の票数と順位を、投票した人にだけ見せるお題 (true なら hide_interim も true)。 */
+  reveal_on_vote: v.boolean(),
   category: v.nullable(v.string()),
   total_votes: v.number(),
 };
@@ -231,9 +233,14 @@ const docs = {
   },
   detail: {
     summary: "お題の詳細と候補",
-    description: "順位を伏せた開催中のお題は、票数を 0 にして候補を entity_id の順に返す (votes_hidden: true)。",
+    description:
+      "順位を伏せた開催中のお題は、票数を 0 にして候補を entity_id の順に返す (votes_hidden: true)。" +
+      "reveal_on_vote のお題は、reveal=voted を付けた、もう投票した人の呼び出しにだけ票数と順位を返す。",
     tags: TAGS,
-    query: kindsQuery,
+    query: {
+      ...kindsQuery,
+      reveal: { description: "voted なら、投票したら見えるお題 (reveal_on_vote) の票数を投票した人に返す", schema: v.literal("voted") },
+    },
     responses: {
       200: {
         description: "お題の詳細",
@@ -270,6 +277,7 @@ const docs = {
       subject_type: v.optional(v.nullable(v.picklist(SUBJECT_TYPES))),
       subject_id: v.optional(v.nullable(v.string())),
       hide_interim: v.optional(v.nullable(v.boolean())),
+      reveal_on_vote: v.optional(v.nullable(v.boolean())),
       category: v.optional(v.nullable(v.string())),
     }),
     responses: {
@@ -616,6 +624,7 @@ async function getPoll(ctx: RouteContext, { id: pollId, user: authUser }: { id: 
       p.subject_type,
       p.subject_id,
       p.hide_interim,
+      p.reveal_on_vote,
       p.category,
       COALESCE(SUM(pe.vote_count), 0) AS total_votes,
       COUNT(pe.entity_id) AS entry_count
@@ -638,8 +647,8 @@ async function getPoll(ctx: RouteContext, { id: pollId, user: authUser }: { id: 
   }
 
   // kinds=v2 が無い (旧アプリ) には、新しい 4 種と開催中で伏せたお題は見せない。
-  const votesHidden = poll.hide_interim === 1 && isOpen(poll.status, poll.ends_at);
-  if (url.searchParams.get("kinds") !== "v2" && (!LEGACY_TYPES.includes(poll.target_type) || votesHidden)) {
+  const interimHidden = poll.hide_interim === 1 && isOpen(poll.status, poll.ends_at);
+  if (url.searchParams.get("kinds") !== "v2" && (!LEGACY_TYPES.includes(poll.target_type) || interimHidden)) {
     return error("Poll not found", 404);
   }
 
@@ -661,6 +670,17 @@ async function getPoll(ctx: RouteContext, { id: pollId, user: authUser }: { id: 
   `)
     .bind(uid, pollId)
     .all<any>();
+
+  // 投票したら見えるお題は、いま 1 票以上入れている人にだけ票数と順位を返す (全部取り消せばまた伏せる)。
+  // reveal=voted の無い呼び出し (この形を知らない古いアプリ) には、投票したあとも伏せたまま返す。
+  // 自分の票が entries に無い投票者はいない (票を入れると候補の行ができる) ので、もう 1 度は読まない。
+  const revealed =
+    interimHidden &&
+    poll.reveal_on_vote === 1 &&
+    uid !== "" &&
+    url.searchParams.get("reveal") === "voted" &&
+    entries.some((e: any) => e.has_user_voted === 1);
+  const votesHidden = interimHidden && !revealed;
 
   // manual スコープでは未投票の指定候補も 0 票で返す（候補が見えないと投票できない）
   let resultEntries = entries as any[];
@@ -728,6 +748,7 @@ async function getPoll(ctx: RouteContext, { id: pollId, user: authUser }: { id: 
       subject_type: poll.subject_type ?? null,
       subject_id: poll.subject_id ?? null,
       hide_interim: poll.hide_interim === 1,
+      reveal_on_vote: poll.reveal_on_vote === 1,
       category: poll.category ?? null,
       total_votes: poll.total_votes,
       entry_count: votesHidden ? null : poll.entry_count,
@@ -738,7 +759,7 @@ async function getPoll(ctx: RouteContext, { id: pollId, user: authUser }: { id: 
       has_user_voted: e.has_user_voted === 1,
     })),
     my_vote_count: myVoteRow?.c ?? 0,
-  });
+  }, 200, revealed ? { "Cache-Control": "private, no-store" } : undefined);
 }
 
 // ----------------------------------------------------------------
@@ -776,8 +797,8 @@ async function postPoll(ctx: RouteContext, { user }: { user: AuthUser }): Promis
   if (!target_type || typeof target_type !== "string" || !TARGET_TYPES.includes(target_type)) {
     return error("target_type must be 'song', 'idol', 'unit', 'pair', 'event', 'show', or 'performance'");
   }
-  const { subject_type, subject_id, hide_interim } = body as {
-    subject_type?: unknown; subject_id?: unknown; hide_interim?: unknown;
+  const { subject_type, subject_id, hide_interim, reveal_on_vote } = body as {
+    subject_type?: unknown; subject_id?: unknown; hide_interim?: unknown; reveal_on_vote?: unknown;
   };
   const hasSubjectType = subject_type !== undefined && subject_type !== null;
   const hasSubjectId = subject_id !== undefined && subject_id !== null;
@@ -793,6 +814,9 @@ async function postPoll(ctx: RouteContext, { user }: { user: AuthUser }): Promis
   }
   if (hide_interim !== undefined && hide_interim !== null && typeof hide_interim !== "boolean") {
     return error("hide_interim must be a boolean");
+  }
+  if (reveal_on_vote !== undefined && reveal_on_vote !== null && typeof reveal_on_vote !== "boolean") {
+    return error("reveal_on_vote must be a boolean");
   }
   // カテゴリ。新しいアプリは必ず送る (作る画面で必須)。送らない旧アプリのお題は NULL (未分類) で受ける。
   const { category: rawCategory } = body as { category?: unknown };
@@ -841,8 +865,8 @@ async function postPoll(ctx: RouteContext, { user }: { user: AuthUser }): Promis
   await env.DB.prepare(
     `INSERT INTO polls (id, title, description, target_type, created_by, ends_at,
                         candidate_scope, scope_brand_ids, scope_entity_ids,
-                        subject_type, subject_id, hide_interim, category)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+                        subject_type, subject_id, hide_interim, reveal_on_vote, category)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
   )
     .bind(
       pollId,
@@ -856,7 +880,9 @@ async function postPoll(ctx: RouteContext, { user }: { user: AuthUser }): Promis
       scopeEntityIdsStored,
       hasSubjectType ? subject_type : null,
       hasSubjectType ? subject_id : null,
-      hide_interim === true ? 1 : 0,
+      // 投票したら見えるお題も、列を知らない読み手には伏せるお題 (migration 0072)。
+      hide_interim === true || reveal_on_vote === true ? 1 : 0,
+      reveal_on_vote === true ? 1 : 0,
       hasCategory ? category : null
     )
     .run();
@@ -867,7 +893,7 @@ async function postPoll(ctx: RouteContext, { user }: { user: AuthUser }): Promis
             CAST(strftime('%s', created_at) AS INTEGER) AS created_at,
             CAST(strftime('%s', ends_at) AS INTEGER) AS ends_at,
             status, candidate_scope, scope_brand_ids, scope_entity_ids,
-            subject_type, subject_id, hide_interim, category
+            subject_type, subject_id, hide_interim, reveal_on_vote, category
      FROM polls WHERE id = ?`
   )
     .bind(pollId)
@@ -890,6 +916,7 @@ async function postPoll(ctx: RouteContext, { user }: { user: AuthUser }): Promis
       subject_type: created.subject_type ?? null,
       subject_id: created.subject_id ?? null,
       hide_interim: created.hide_interim === 1,
+      reveal_on_vote: created.reveal_on_vote === 1,
       category: created.category ?? null,
       total_votes: 0,
       entry_count: 0,
@@ -970,7 +997,8 @@ async function postPollVote(ctx: RouteContext, { id: pollId, user }: { id: strin
     }
   }
 
-  // 順位を伏せたお題 (ここまで来れば開催中) は、応答の票数も 0 にする。
+  // 順位を伏せたお題 (ここまで来れば開催中) は、応答の票数も 0 にする。投票したら見えるお題も同じで、
+  // アプリと Web は票を入れたあとに詳細を読み直す (古いアプリに票数を渡さないため)。
   const shown = (n: number) => (poll.hide_interim === 1 ? 0 : n);
 
   // 3 票上限チェック (早道)。ここで断れば書かずに済む。同じ人の同時の投票はここをすり抜けるので、
@@ -1353,6 +1381,7 @@ async function fetchPollRows(
       p.subject_type,
       p.subject_id,
       p.hide_interim,
+      p.reveal_on_vote,
       p.category,
       COALESCE(agg.total_votes, 0) AS total_votes,
       COALESCE(agg.entry_count, 0) AS entry_count,
@@ -1382,6 +1411,7 @@ async function fetchPollRows(
     subject_type: r.subject_type ?? null,
     subject_id: r.subject_id ?? null,
     hide_interim: r.hide_interim === 1,
+    reveal_on_vote: r.reveal_on_vote === 1,
     category: r.category ?? null,
     total_votes: r.total_votes,
     entry_count: r.entry_count,
