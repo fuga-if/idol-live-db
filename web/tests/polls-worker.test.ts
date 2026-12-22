@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { cachedCards, cardKeys, commentsHtml, createPage, entryView, listPage, matchPoll, matchSegments, parseCardsQuery, pollPage, rowHtml, type CardCache, type PollComments, type PollDetail, type PollRow, type PollTexts } from "../worker/polls";
 import { tabHtml } from "../src/lib/poll-segments";
 import { apiAllowed, safeNext } from "../worker/auth";
-import { buttonState, failureMessage, meLine, shareTarget } from "../src/lib/poll-vote";
+import { buttonState, failureMessage, meLine, shareTarget, standings } from "../src/lib/poll-vote";
 import { filterRows, performancesOf, pickFiles, type PickRow } from "../src/lib/poll-pick";
 import type { Card } from "../src/lib/poll-view";
 import { blocker, createFailure, requestBody, setlistCandidates, switchTarget, type Draft } from "../src/lib/poll-create";
@@ -70,6 +70,7 @@ describe("お題を作る", () => {
     ],
     days: 14,
     hideInterim: false,
+    revealOnVote: false,
   };
 
   it("ページはログインへの入口と島の枠だけで、検索には載せない", () => {
@@ -98,6 +99,7 @@ describe("お題を作る", () => {
       days: 14,
       candidate_scope: "manual",
       hide_interim: false,
+      reveal_on_vote: false,
       category: "looks",
       scope_entity_ids: ["a|b", "c|d"],
     });
@@ -177,6 +179,27 @@ describe("1 件のページ", () => {
     expect(main).toContain("曲&lt;1&gt;");
     expect(main).toContain("/notes/login/?next=%2Fpolls%2Fp1%2F");
     expect(main).toContain("data-poll-pick");
+  });
+
+  it("投票したら見えるお題も、誰が見ても同じページでは伏せ、島に読み直しの印を渡す", () => {
+    const { main } = pollPage(detail({ reveal_on_vote: true }, [{ entity_id: "s1", vote_count: 0 }], true), cards, NOW);
+    expect(main).toContain("投票すると、途中の票数と順位が見えます。");
+    expect(main).toContain('data-poll-hidden="1" data-poll-reveal="1"');
+    expect(main).not.toContain("ranking-row__metric");
+    // 締切まで伏せるお題と、見えているお題には印を付けない。
+    expect(pollPage(detail({}, undefined, true), cards, NOW).main).toContain('data-poll-reveal="0"');
+    expect(pollPage(detail({ reveal_on_vote: true }), cards, NOW).main).toContain('data-poll-reveal="0"');
+  });
+
+  it("投票した人の並びは同じ票数を同じ順位にし、伏せていれば順位も票数も持たない", () => {
+    const e = (entity_id: string, vote_count: number) => ({ entity_id, vote_count, has_user_voted: false });
+    expect(standings({ entries: [e("a", 5), e("b", 3), e("c", 3), e("d", 1)] }).map((r) => [r.id, r.rank, r.votes])).toEqual([
+      ["a", 1, 5],
+      ["b", 2, 3],
+      ["c", 2, 3],
+      ["d", 4, 1],
+    ]);
+    expect(standings({ votes_hidden: true, entries: [e("a", 0)] })).toEqual([{ id: "a", rank: null, votes: null }]);
   });
 
   it("伏せたお題は順位も票数も出さない", () => {

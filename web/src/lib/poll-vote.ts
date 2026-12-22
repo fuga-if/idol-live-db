@@ -6,6 +6,8 @@
  *   そのときは Worker が置いた「ログインして投票する」がそのまま見える。
  * - 自分の票は /api/polls/<id> (Worker の中継。Cookie のセッションを Bearer にして API へ) から。
  * - 票数・順位は Worker が組んだもの (最大 60 秒遅れ) をそのまま見せ、押した候補の数だけ応答の値で差し替える。
+ * - 投票したら見えるお題 (data-poll-reveal) では、自分が 1 票でも入れていれば API が票数を返すので、行を順位の順に
+ *   並べ直して順位と票数を足す。投票・取り消しのたびに読み直し、全部取り消したら伏せた並びに戻す。
  * - 伏せたお題で自分が入れた候補など、ページに無い候補は /polls/cards.json で名前を引いて足す。
  * - 古い共有 URL (/polls/#poll-<id>) で一覧に来たら、そのお題のページへ移る。
  * - まだ票の無い候補は、候補ピッカー (poll-pick.ts) で選んで投票する。選んだ候補は一覧の末尾に足す。
@@ -18,11 +20,11 @@ import { ensureVoterPrompt } from "./poll-attrs";
 import { startComments } from "./poll-comments";
 import { mountPicker } from "./poll-pick";
 import { startSegments } from "./poll-segments";
-import { cardKeys, entryView, num, rowHtml, type Card } from "./poll-view";
+import { cardKeys, entryView, hiddenNote, metricHtml, num, rankHtml, rowHtml, type Card } from "./poll-view";
 
 const MARK = "__Host-in";
 
-type Mine = { entries: { entity_id: string; vote_count: number; has_user_voted: boolean }[]; my_vote_count: number };
+type Mine = { votes_hidden?: boolean; entries: { entity_id: string; vote_count: number; has_user_voted: boolean }[]; my_vote_count: number };
 type VoteResult = { entity_id: string; vote_count: number; my_vote_count: number };
 
 export function startPolls(): void {
@@ -96,7 +98,7 @@ async function startPoll(root: HTMLElement): Promise<void> {
 
   let res: Response;
   try {
-    res = await fetch(`/api/polls/${encodeURIComponent(id)}?kinds=v2`, { credentials: "same-origin", headers: { Accept: "application/json" } });
+    res = await fetchMine(id);
   } catch {
     return showError(root, "通信できませんでした。少し時間をおいて開き直してください。");
   }
@@ -110,6 +112,7 @@ async function startPoll(root: HTMLElement): Promise<void> {
   state.mine = new Set(mine.entries.filter((e) => e.has_user_voted).map((e) => e.entity_id));
   state.used = mine.my_vote_count;
   await addMissingRows(root, [...state.mine]);
+  if (root.dataset.pollReveal === "1") await applyStandings(root, mine);
   state.wire();
   state.render();
   const pick = root.querySelector<HTMLElement>("[data-poll-pick]");
@@ -121,6 +124,44 @@ async function startPoll(root: HTMLElement): Promise<void> {
       vote: (e) => state.pick(e),
     });
   }
+}
+
+function fetchMine(id: string): Promise<Response> {
+  return fetch(`/api/polls/${encodeURIComponent(id)}?kinds=v2&reveal=voted`, { credentials: "same-origin", headers: { Accept: "application/json" } });
+}
+
+/**
+ * 候補の並びと順位。票数が見えていれば API の並び (票の多い順) のまま同じ票数を同じ順位にし、
+ * 伏せていれば順位も票数も持たない (並びは API の返す entity_id の順)。
+ */
+export function standings(mine: Pick<Mine, "votes_hidden" | "entries">): { id: string; rank: number | null; votes: number | null }[] {
+  return mine.entries.map((e) => ({
+    id: e.entity_id,
+    rank: mine.votes_hidden ? null : 1 + mine.entries.filter((x) => x.vote_count > e.vote_count).length,
+    votes: mine.votes_hidden ? null : e.vote_count,
+  }));
+}
+
+/** 投票したら見えるお題の行を、いまの見え方 (順位と票数を出すか) に合わせて並べ直す。 */
+async function applyStandings(root: HTMLElement, mine: Mine): Promise<void> {
+  const list = root.querySelector<HTMLOListElement>("[data-poll-entries]");
+  if (!list) return;
+  const order = standings(mine);
+  await addMissingRows(root, order.map((o) => o.id));
+  const rows = new Map([...list.querySelectorAll<HTMLElement>("[data-entity]")].map((li) => [li.dataset.entity ?? "", li]));
+  for (const o of order) {
+    const li = rows.get(o.id);
+    const row = li?.querySelector<HTMLElement>(".ranking-row");
+    if (!li || !row) continue;
+    row.querySelector(".ranking-row__rank")?.remove();
+    row.querySelector(".ranking-row__metric")?.remove();
+    if (o.rank !== null) row.insertAdjacentHTML("afterbegin", rankHtml(o.rank));
+    if (o.votes !== null) row.insertAdjacentHTML("beforeend", metricHtml(o.votes));
+    row.classList.toggle("ranking-row--top", o.rank !== null && o.rank <= 3);
+    list.append(li);
+  }
+  const note = root.querySelector<HTMLElement>("[data-poll-hidden-note]");
+  if (note) note.textContent = mine.votes_hidden ? hiddenNote(true) : "票数と順位は、投票した人にだけ見えます。";
 }
 
 /** ページに無い候補 (自分が入れたのに一覧に出ていない) を、名前を引いて末尾に足す。 */
@@ -241,6 +282,16 @@ class PollState {
     }
   }
 
+  /** 投票・取り消しのあとに票数を読み直す。読めなければ今の並びのまま (票は入っている)。 */
+  private async refreshStandings(): Promise<void> {
+    try {
+      const res = await fetchMine(this.id);
+      if (res.ok) await applyStandings(this.root, (await res.json()) as Mine);
+    } catch {
+      // 次に開いたときに出る。
+    }
+  }
+
   private async toggle(entityId: string, li: HTMLElement): Promise<boolean> {
     const voted = this.mine.has(entityId);
     this.busy = true;
@@ -282,6 +333,7 @@ class PollState {
       if (metric) metric.textContent = num(r.vote_count);
     }
     this.root.querySelector<HTMLElement>("[data-poll-error]")?.setAttribute("hidden", "");
+    if (this.root.dataset.pollReveal === "1") await this.refreshStandings();
     this.render();
     document.dispatchEvent(new CustomEvent("poll:voted"));
     return true;

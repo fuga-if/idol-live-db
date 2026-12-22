@@ -2,7 +2,7 @@
  * お題を作るページの島 (/polls/new/、docs/WEB-POLLS.md「お題を作る」)。
  *
  * アプリの作る画面 (PollCreateSheet) と同じ欄を、同じ規則で並べる:
- *   種類 → カテゴリ (必須) → 題・説明 → 主役 (任意) → 投票候補 (全て / ブランド限定 / 候補指定) → 募集期間 → 順位を伏せる
+ *   種類 → カテゴリ (必須) → 題・説明 → 主役 (任意) → 投票候補 (全て / ブランド限定 / 候補指定) → 募集期間 → 票数と順位の見せ方
  * - 選択肢と上限は imas-core が出す `/poll-pick/create.json` (種類の並び・カテゴリ・選べるブランド・期間)。
  * - 字数の数え方 (サーバと同じ UTF-16・前後の空白) と「今日あと何件作れるか」の文はコア (wasm)。
  * - 指定候補と主役は候補ピッカー (poll-pick.ts) で選ぶ。ペア・披露の id もピッカーがコアで組む。
@@ -41,7 +41,9 @@ export type Draft = {
   brands: string[];
   manual: { id: string; label: string }[];
   days: number;
+  /** 票数と順位の見せ方。選んだもの (コアの `PollCreateVisibility`) の 2 つの値をそのまま持つ。 */
   hideInterim: boolean;
+  revealOnVote: boolean;
 };
 
 const MARK = "__Host-in";
@@ -72,6 +74,7 @@ export function requestBody(d: Draft): Record<string, unknown> {
     days: d.days,
     candidate_scope: d.scope,
     hide_interim: d.hideInterim,
+    reveal_on_vote: d.revealOnVote,
     category: d.category,
   };
   if (description) body.description = description;
@@ -185,7 +188,8 @@ class Creator {
       brands: [],
       manual: [],
       days: form.defaultDays,
-      hideInterim: false,
+      hideInterim: form.visibilities[form.defaultVisibility]?.hideInterim ?? false,
+      revealOnVote: form.visibilities[form.defaultVisibility]?.revealOnVote ?? false,
     };
   }
 
@@ -232,8 +236,9 @@ class Creator {
       `<fieldset class="poll-create__field"><legend>募集期間</legend><div class="poll-create__choices">` +
       f.days.map((n) => radio("days", String(n), `${n}日間`, n === this.d.days)).join("") +
       `</div></fieldset>` +
-      `<div class="poll-create__field"><label class="poll-create__choice"><input type="checkbox" data-create-hide>` +
-      `<span class="poll-create__choice-text"><span>締切まで順位を伏せる</span><span class="poll-create__hint">伏せると、締切まで票数と順位が誰にも見えません。</span></span></label></div>` +
+      `<fieldset class="poll-create__field"><legend>${esc(f.visibilityTitle)}</legend><div class="poll-create__choices">` +
+      f.visibilities.map((o, i) => radio("visibility", String(i), o.label, i === f.defaultVisibility)).join("") +
+      `</div><p class="poll-create__hint" data-create-visibility-note>${esc(f.visibilities[f.defaultVisibility]?.note ?? "")}</p></fieldset>` +
       `<p class="poll__error" data-create-error role="status" hidden></p>` +
       `<div class="poll-create__submit"><button type="submit" class="btn" data-create-submit>お題を投稿</button>` +
       `<span class="poll-create__hint" data-create-why></span></div>` +
@@ -271,8 +276,13 @@ class Creator {
         this.d.days = Number(t.value);
       } else if (t.name === "subject-kind") {
         this.openSubjectPicker(t.value);
-      } else if (t.matches("[data-create-hide]")) {
-        this.d.hideInterim = t.checked;
+      } else if (t.name === "visibility") {
+        const o = this.form.visibilities[Number(t.value)];
+        if (o) {
+          this.d.hideInterim = o.hideInterim;
+          this.d.revealOnVote = o.revealOnVote;
+          this.q("[data-create-visibility-note]").textContent = o.note;
+        }
       }
       this.refresh();
     });
@@ -451,6 +461,7 @@ class Creator {
       endsHtml: this.ends[String(this.d.days)] ?? "",
       topHtml: null,
       hidden: this.d.hideInterim,
+      revealOnVote: this.d.revealOnVote,
       link: false,
     });
   }

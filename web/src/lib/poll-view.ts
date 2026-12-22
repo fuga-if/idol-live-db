@@ -88,16 +88,24 @@ function artworkHtml(title: string, url: string | null): string {
 }
 
 /** RankingRow.astro と同じ形の 1 行。順位と票数を伏せるときは rank / votes を null に。 */
+/** 行の頭の順位と、尻の票数。投票して見えるようになったお題では、島が組んである行に足す。 */
+export function rankHtml(rank: number): string {
+  return `<span class="ranking-row__rank num num--medium">${rank}</span>`;
+}
+export function metricHtml(votes: number): string {
+  return `<span class="ranking-row__metric"><b class="num num--medium">${num(votes)}</b><span class="num__unit">票</span></span>`;
+}
+
 export function rowHtml(v: EntryView, rank: number | null, votes: number | null): string {
   const t = theme(v.themeKey);
   const lead = v.artwork ? artworkHtml(v.title, v.artworkUrl) : `<span class="lead-bar" aria-hidden="true"></span>`;
   const inner =
-    (rank !== null ? `<span class="ranking-row__rank num num--medium">${rank}</span>` : "") +
+    (rank !== null ? rankHtml(rank) : "") +
     lead +
     `<span class="ranking-row__body"><span class="ranking-row__title u-clamp1 u-underline-hover">${esc(v.title)}</span>` +
     (v.sub ? `<span class="ranking-row__sub u-clamp1">${esc(v.sub)}</span>` : "") +
     `</span>` +
-    (votes !== null ? `<span class="ranking-row__metric"><b class="num num--medium">${num(votes)}</b><span class="num__unit">票</span></span>` : "");
+    (votes !== null ? metricHtml(votes) : "");
   const cls = `ranking-row${rank !== null && rank <= 3 ? " ranking-row--top" : ""}`;
   const themeAttr = t ? ` data-theme="${esc(t)}"` : "";
   const href = v.path && v.path.startsWith("/") && !v.path.startsWith("//") ? v.path : null;
@@ -121,9 +129,16 @@ export type PollCard = {
   topHtml: string | null;
   /** 締切まで順位を伏せているか。 */
   hidden: boolean;
+  /** 伏せていても、投票した人には見えるお題か。 */
+  revealOnVote?: boolean;
   /** 見本では行を押せないようにする。 */
   link: boolean;
 };
+
+/** 途中の票数と順位を伏せているときの 1 行。 */
+export function hiddenNote(revealOnVote: boolean): string {
+  return revealOnVote ? "投票すると、途中の票数と順位が見えます。" : "締切まで順位と票数は伏せています。";
+}
 
 export function pollCardHtml(c: PollCard): string {
   const title = c.link ? `<a class="u-underline-hover" href="/polls/${esc(c.id)}/">${esc(c.title)}</a>` : esc(c.title);
@@ -137,7 +152,7 @@ export function pollCardHtml(c: PollCard): string {
     (c.description ? `<p class="lede lede--small">${esc(c.description)}</p>` : "") +
     `</div>` +
     (c.topHtml ? `<ol class="poll__entries"><li>${c.topHtml}</li></ol>` : "") +
-    (c.hidden ? `<p class="poll__note">締切まで順位と票数は伏せています。</p>` : "") +
+    (c.hidden ? `<p class="poll__note">${hiddenNote(!!c.revealOnVote)}</p>` : "") +
     (c.link
       ? `<a class="entry-link poll__app" href="/polls/${esc(c.id)}/"><span class="u-underline-hover">${go}</span><span class="chevron" aria-hidden="true">›</span></a>`
       : `<p class="entry-link poll__app"><span>${go}</span><span class="chevron" aria-hidden="true">›</span></p>`) +

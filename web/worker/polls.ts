@@ -10,7 +10,7 @@
 // 文字はすべて esc を通す。style 属性は書かない (CSP の style-src 'self' で捨てられる)。
 
 import type { Page } from "./render";
-import { TARGET_LABEL, VOTE_LIMIT, cardKeys, entryView, esc, num, pollCardHtml, rowHtml, type Card, type EntryView } from "../src/lib/poll-view";
+import { TARGET_LABEL, VOTE_LIMIT, cardKeys, entryView, esc, hiddenNote, num, pollCardHtml, rowHtml, type Card, type EntryView } from "../src/lib/poll-view";
 
 export { VOTE_LIMIT, cardKeys, entryView, rowHtml, type Card };
 
@@ -32,6 +32,8 @@ export type PollRow = {
   status: string;
   candidate_scope: string | null;
   hide_interim: boolean | number;
+  /** 投票した人には途中の票数が見えるお題か (古い API には無い)。 */
+  reveal_on_vote?: boolean;
   total_votes: number;
   entry_count: number | null;
   top_entity_id: string | null;
@@ -50,6 +52,7 @@ export type PollDetail = {
     candidate_scope: string;
     scope_brand_ids: string[] | null;
     hide_interim: boolean;
+    reveal_on_vote?: boolean;
     total_votes: number;
   };
   entries: { entity_id: string; vote_count: number }[];
@@ -131,6 +134,7 @@ export function listPage(rows: PollRow[], cards: Record<string, Card>, past: boo
         endsHtml: endsLine(open, p.ends_at),
         topHtml: top ? rowHtml(top, 1, p.top_vote_count ?? 0) : null,
         hidden,
+        revealOnVote: !!p.reveal_on_vote,
         link: true,
       });
     })
@@ -209,7 +213,7 @@ export function pollPage(d: PollDetail, cards: Record<string, Card>, nowMs: numb
   const main =
     `<div class="list-body"><div class="list-head">${crumbs([{ name: "ホーム", path: "/" }, { name: "みんなのお題", path: "/polls/" }, { name: p.title }])}</div>` +
     `<section class="poll poll--detail" data-poll="${esc(p.id)}" data-poll-target="${esc(p.target_type)}" data-poll-scope="${esc(p.candidate_scope)}"` +
-    ` data-poll-open="${open ? "1" : "0"}" data-poll-hidden="${hidden ? "1" : "0"}" data-poll-limit="${VOTE_LIMIT}"` +
+    ` data-poll-open="${open ? "1" : "0"}" data-poll-hidden="${hidden ? "1" : "0"}" data-poll-reveal="${hidden && p.reveal_on_vote ? "1" : "0"}" data-poll-limit="${VOTE_LIMIT}"` +
     (p.candidate_scope === "brand" ? ` data-poll-brands="${esc((p.scope_brand_ids ?? []).join(","))}"` : "") +
     `>` +
     `<div class="poll__head"><div class="poll__top"><span class="poll__mark">${esc(TARGET_LABEL[p.target_type] ?? "")}</span>` +
@@ -220,7 +224,7 @@ export function pollPage(d: PollDetail, cards: Record<string, Card>, nowMs: numb
     `<p class="poll__me" data-poll-me hidden></p>` +
     (open ? `<a class="btn poll__login" data-poll-login href="/notes/login/?next=${encodeURIComponent(`/polls/${p.id}/`)}">ログインして投票する</a>` : "") +
     `</div>` +
-    (hidden ? `<p class="poll__note">締切まで順位と票数は伏せています。</p>` : "") +
+    (hidden ? `<p class="poll__note" data-poll-hidden-note>${hiddenNote(!!p.reveal_on_vote)}</p>` : "") +
     (items ? `<ol class="poll__entries" data-poll-entries>${items}</ol>` : `<ol class="poll__entries" data-poll-entries></ol><p class="poll__note" data-poll-empty>まだ票がありません。</p>`) +
     (canPick ? `<div class="poll__pick" data-poll-pick hidden></div>` : "") +
     `<p class="poll__error" data-poll-error role="status" hidden></p>` +
