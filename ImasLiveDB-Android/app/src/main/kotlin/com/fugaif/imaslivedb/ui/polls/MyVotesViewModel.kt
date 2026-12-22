@@ -9,9 +9,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import uniffi.imas_core.PollMyStanding
 
-/** 1つの選択肢 (自分が投票した曲/アイドル) の表示用。 */
-data class MyVoteChoice(val entityId: String, val label: String)
+/**
+ * 1つの選択肢 (自分が投票した曲/アイドル) の表示用。
+ * [standing] はいまの順位と票数。伏せているお題・候補から消えたものは null (何も出さない)。
+ */
+data class MyVoteChoice(val entityId: String, val label: String, val standing: PollMyStanding? = null)
 
 /** 1お題ぶんの表示行。 */
 data class MyVoteEntry(val poll: CommunityApi.PollDetail, val choices: List<MyVoteChoice>)
@@ -45,7 +49,8 @@ class MyVotesViewModel(app: Application) : AndroidViewModel(app) {
                 val detail = runCatching { api.pollDetail(pollId) }.getOrNull() ?: return@mapNotNull null
                 // 候補の名前は種類ごとに PollCandidateResolver で引く (ペア・ライブ・公演・披露も同じ道)。
                 val found = runCatching { resolver.resolve(entityIds.toList(), detail.target) }.getOrDefault(emptyMap())
-                val choices = entityIds.sorted().map { id -> MyVoteChoice(id, found[id]?.title ?: "(削除済み)") }
+                val standings = detail.myStandings(entityIds).associateBy { it.entityId }
+                val choices = entityIds.sorted().map { id -> MyVoteChoice(id, found[id]?.title ?: "(削除済み)", standings[id]) }
                 MyVoteEntry(detail, choices)
             }
             // 開催中→終了 の順、内部は締切新しい順。

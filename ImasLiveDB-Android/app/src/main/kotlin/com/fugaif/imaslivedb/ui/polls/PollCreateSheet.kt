@@ -10,7 +10,6 @@ import androidx.compose.material.icons.filled.AddCircle
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.PersonPin
-import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -44,7 +43,6 @@ import com.fugaif.imaslivedb.ui.designsystem.ImasFormLink
 import com.fugaif.imaslivedb.ui.designsystem.ImasFormPage
 import com.fugaif.imaslivedb.ui.designsystem.ImasFormTextArea
 import com.fugaif.imaslivedb.ui.designsystem.ImasFormTextField
-import com.fugaif.imaslivedb.ui.designsystem.ImasFormToggle
 import com.fugaif.imaslivedb.ui.designsystem.ImasNote
 import com.fugaif.imaslivedb.ui.designsystem.ImasNotice
 import com.fugaif.imaslivedb.ui.designsystem.ImasNoticeKind
@@ -71,6 +69,7 @@ import uniffi.imas_core.pollCategoryOptions
 import uniffi.imas_core.pollPairKey
 import uniffi.imas_core.pollTargetMeta
 import uniffi.imas_core.pollTargetsInOrder
+import uniffi.imas_core.pollVisibilityForm
 import uniffi.imas_core.voteLimitPerTarget
 
 private val DAY_OPTIONS = listOf(7, 14, 30)
@@ -91,7 +90,7 @@ private val SUBJECT_KINDS = listOf(
 /**
  * お題作成シート (申込書)。iOS PollCreateSheet の移植。上に一覧での見え方の見本を固定し、種類を大きな札で先に選ぶ。
  *
- * 欄: 種類 (曲/アイドル/ユニット/ペア/ライブ/公演/披露) → 題・説明 → 主役 (任意) → 候補の範囲 → 期間 → 締切まで順位を伏せる。
+ * 欄: 種類 (曲/アイドル/ユニット/ペア/ライブ/公演/披露) → 題・説明 → 主役 (任意) → 候補の範囲 → 期間 → 票数と順位の見せ方。
  * 主役が公演で種類が披露のときは、その公演のセトリ全曲を指定候補にする。
  * 候補指定スコープのピッカーは、お題詳細の「候補を追加」と同じものを使い回す。
  *
@@ -120,7 +119,9 @@ fun PollCreateSheet(
     var category by remember { mutableStateOf<String?>(null) }
     var dayIndex by remember { mutableIntStateOf(1) }   // 既定は 14 日間 (iOS と同じ)
     var scopeIndex by remember { mutableIntStateOf(0) }
-    var hideInterim by remember { mutableStateOf(true) }
+    // 「票数と順位が見えるのは」の選択肢と文言・はじめの選択はコアが決める。
+    val visibilityForm = remember { pollVisibilityForm() }
+    var visibilityIndex by remember { mutableIntStateOf(visibilityForm.defaultIndex.toInt()) }
     var selectedBrandIds by remember { mutableStateOf(emptySet<String>()) }
     var showCandidatePicker by remember { mutableStateOf(false) }
     var showSubjectKinds by remember { mutableStateOf(false) }
@@ -162,7 +163,8 @@ fun PollCreateSheet(
             days = DAY_OPTIONS[dayIndex],
             scope = SCOPES[scopeIndex],
             brandIds = selectedBrandIds,
-            hideInterim = hideInterim,
+            hideInterim = visibilityForm.options[visibilityIndex].hideInterim,
+            revealOnVote = visibilityForm.options[visibilityIndex].revealOnVote,
             category = category,
             onCreated = { poll -> onCreated(poll); onDismiss() }
         )
@@ -176,7 +178,7 @@ fun PollCreateSheet(
             )
             // 上に一覧での見え方 (題の上の印字・主役の顔) の見本を固定する。
             ImasPinnedPreview {
-                val summary = remember(title, target, dayIndex, scope, selectedBrandIds, state.candidates, state.subject, hideInterim, category) {
+                val summary = remember(title, target, dayIndex, scope, selectedBrandIds, state.candidates, state.subject, visibilityIndex, category) {
                     CommunityApi.PollSummary(
                         id = "preview",
                         title = title.trim().ifEmpty { "お題のタイトル" },
@@ -188,7 +190,8 @@ fun PollCreateSheet(
                         scopeEntityIds = if (scope == CommunityApi.PollCandidateScope.MANUAL) state.candidates.map { it.id } else emptyList(),
                         subjectType = state.subject?.wire,
                         subjectId = state.subject?.id,
-                        hideInterim = hideInterim,
+                        hideInterim = visibilityForm.options[visibilityIndex].hideInterim,
+                        revealOnVote = visibilityForm.options[visibilityIndex].revealOnVote,
                         category = category
                     )
                 }
@@ -343,13 +346,14 @@ fun PollCreateSheet(
                     ImasSegmented(labels = DAY_OPTIONS.map { "${it}日間" }, selection = dayIndex, onSelect = { dayIndex = it })
                 }
 
-                ImasFormCard {
-                    ImasFormToggle(
-                        label = "順位", imprint = "HIDE", icon = Icons.Filled.VisibilityOff,
-                        title = "締切まで順位を伏せる", isOn = hideInterim, onCheckedChange = { hideInterim = it }
+                Column(verticalArrangement = Arrangement.spacedBy(DS.Space.header)) {
+                    ImasSectionHeader(title = visibilityForm.title, style = ImasSectionHeaderStyle.SMALL)
+                    ImasSegmented(
+                        labels = visibilityForm.options.map { it.label },
+                        selection = visibilityIndex, onSelect = { visibilityIndex = it }
                     )
+                    ImasNote(visibilityForm.options[visibilityIndex].note)
                 }
-                ImasNote("伏せると、締切まで票数と順位が誰にも見えません。")
 
                 if (state.errorMessage != null) {
                     ImasNotice(kind = ImasNoticeKind.ERROR, message = state.errorMessage)

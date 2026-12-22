@@ -6,6 +6,7 @@ import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,6 +19,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.ThumbUp
+import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -38,6 +40,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
 import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -55,6 +58,7 @@ import com.fugaif.imaslivedb.ui.designsystem.ImasBoardCell
 import com.fugaif.imaslivedb.ui.designsystem.ImasButton
 import com.fugaif.imaslivedb.ui.designsystem.ImasButtonRole
 import com.fugaif.imaslivedb.ui.designsystem.ImasButtonSize
+import com.fugaif.imaslivedb.ui.designsystem.ImasCard
 import com.fugaif.imaslivedb.ui.designsystem.ImasCardList
 import com.fugaif.imaslivedb.ui.designsystem.ImasCardListStyle
 import com.fugaif.imaslivedb.ui.designsystem.ImasChip
@@ -100,6 +104,7 @@ import uniffi.imas_core.BrandShortName
 import uniffi.imas_core.PollBrandEntryInput
 import uniffi.imas_core.PollCardTarget
 import uniffi.imas_core.PollCommentEntityName
+import uniffi.imas_core.PollMyStanding
 import uniffi.imas_core.PollSegmentEntryInput
 import uniffi.imas_core.PollSegmentRow
 import uniffi.imas_core.PollSegmentTab
@@ -147,6 +152,8 @@ private const val SHEET_CLOSE_MS = 400L
  * 上から: 主役の名札 → 状態・札・説明 → (締切後) 掲示板と表彰台 → 切り口のタブ → ランキング (候補) → 自分の投票のシェア。
  * 開催中は下に投票券の帯を固定する (残りの票・「候補を足す」)。行は右に引いて投票 / 取消 (行の投票ボタンも残す)。
  * 順位を伏せたお題は見出しが「候補」になり、票数と順位を出さない (並びはサーバが返す entity_id の順)。
+ * 投票したら見えるお題は、1 票入れると頭に戻って「あなたの投票」(自分の票の順位と票数) とランキングを出し、
+ * 全部取り消すと伏せた形に戻る。
  *
  * @param onOpen 主役・候補を開く (詳細画面へ)。
  */
@@ -212,6 +219,8 @@ fun PollDetailScreen(
         if (old == null || votedIds == null) return@LaunchedEffect
         comments.state.value.inlineComposeEntityId?.let { if (it !in votedIds) comments.dropInlineCompose() }
         val added = votedIds.lastOrNull { it !in old } ?: return@LaunchedEffect
+        // 投票したら見えるお題は順位を見せるのが先。欄は 1 行の入口のまま置き、キーボードを出さない。
+        if (state.detail?.revealsOnVote == true) return@LaunchedEffect
         comments.openInlineCompose(added)
     }
     // 行の真下に欄 (または縮んだ入口) を置く投票先。投票した直後はその行、あとから開いたときは
@@ -237,6 +246,16 @@ fun PollDetailScreen(
     }
 
     val detail = state.detail
+    // 「あなたの投票」にまとめる、自分の票のいまの順位と票数。投票したら見えるお題だけ (締切後も残す)。
+    val standings = remember(detail) { detail?.takeIf { it.revealOnVote }?.myStandings().orEmpty() }
+    // 票を入れて順位が見えたら、頭の「あなたの投票」まで戻す。読む前 (null) からの変化は投票と取り違えない。
+    val pageScroll = rememberScrollState()
+    var wasHidden by remember { mutableStateOf<Boolean?>(null) }
+    LaunchedEffect(detail?.votesHidden) {
+        val opened = wasHidden == true && detail?.votesHidden == false
+        wasHidden = detail?.votesHidden
+        if (opened && standings.isNotEmpty()) pageScroll.animateScrollTo(0)
+    }
     // 削除は作成者本人か管理者だけ (iOS PollDetailView.canDelete と同じ条件)。自分のお題かは
     // サーバ (is_own_poll) が決める。最終判定もサーバ (403) なので、ここは前さばき。
     val canDelete = authState.isAdmin || detail?.isOwnPoll == true
@@ -313,14 +332,15 @@ fun PollDetailScreen(
                 },
                 actions = {
                     // シェアは 1 つの入口。票が見えるお題は画像 (全体 + ブランド別) を選ぶシート、
-                    // 票が無い・伏せているお題は本文だけを OS の共有シートへ。
+                    // 票が無い・伏せているお題は本文だけを OS の共有シートへ
+                    // (投票した人にだけ見えるお題も、画像にすると誰にでも見えるので締切まで本文だけ)。
                     if (detail != null) {
                         ImasIconButton(
                             icon = Icons.Filled.Share,
                             label = "シェア",
                             style = ImasIconButtonStyle.PLAIN,
                             onClick = {
-                                if (detail.entries.isNotEmpty() && !state.isVotesHidden) {
+                                if (detail.entries.isNotEmpty() && !state.isVotesHidden && !detail.isInterimSecret) {
                                     showResultShare = true
                                 } else {
                                     SocialShare.shareSheet(
@@ -370,7 +390,26 @@ fun PollDetailScreen(
             val remaining = votesRemaining(detail.myVoteCount.coerceAtLeast(0).toUInt()).toInt()
             val canVote = authState.isSignedIn && detail.isActive
 
-            ImasPage(modifier = Modifier.fillMaxSize().padding(padding)) {
+            // 自分の投票のシェア。画像 (私の投票) を先頭に。文字だけのシェア (X / その他) はその下。
+            val myVoteNames = detail.entries.filter { it.mine }.mapNotNull { state.candidates[it.entityId]?.title }
+            val myVoteShare: @Composable () -> Unit = {
+                SocialShareChip(
+                    title = "投票をシェア",
+                    payload = ShareMessage.pollVotesPayload(detail.id, detail.title, myVoteNames),
+                    leadingItems = { close ->
+                        // 画像は自分の票の順位と票数を刷るので、伏せるお題は締切まで出さない (文字のシェアは残す)。
+                        if (!state.isVotesHidden && !detail.isInterimSecret) {
+                            DropdownMenuItem(
+                                text = { Text("画像でシェア") },
+                                leadingIcon = { Icon(Icons.Filled.Image, contentDescription = null) },
+                                onClick = { close(); showVoteShare = true }
+                            )
+                        }
+                    }
+                )
+            }
+
+            ImasPage(modifier = Modifier.fillMaxSize().padding(padding), scrollState = pageScroll) {
                 // 隠したお題 (立てた本人・運営) と、Bad を付けたあとの帯。運営には「戻す」。
                 moderation?.notice?.let { notice ->
                     ImasNotice(
@@ -413,8 +452,11 @@ fun PollDetailScreen(
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
                         ImasChip(text = pollTargetMeta(detail.target).label)
-                        if (detail.hideInterim && detail.isActive) {
-                            ImasChip(text = "締切まで順位を伏せる", icon = Icons.Filled.VisibilityOff)
+                        detail.interimNotice?.let { notice ->
+                            ImasChip(
+                                text = notice.chip,
+                                icon = if (notice.isHidden) Icons.Filled.VisibilityOff else Icons.Filled.Visibility
+                            )
                         }
                     }
                     // どのブランドに限ったお題かを名前で出す (札は数しか持たない。iOS は同じ所にブランド名を並べる)。
@@ -442,6 +484,13 @@ fun PollDetailScreen(
                     ResultBoard(detail, state, segmentView?.totalVoters, onOpen)
                     // 表彰台は横並びで行の下に置けないので、すぐ下に 1〜3 位のコメントを順に並べる。
                     inlineComments?.let { inline -> PodiumComments(detail, state, inline, inlineComment, onOpen) }
+                }
+
+                if (standings.isNotEmpty()) {
+                    MyStandingsBlock(
+                        standings = standings, voteCount = detail.myVoteCount, state = state, onOpen = onOpen,
+                        share = if (myVoteNames.isNotEmpty()) myVoteShare else null
+                    )
                 }
 
                 if (resultTabs.size > 1) {
@@ -479,26 +528,12 @@ fun PollDetailScreen(
                 }
 
                 // 自分の投票のシェアは締切後も残す (結果が出てからの方が話題になる)。
-                val myVoteNames = detail.entries.filter { it.mine }.mapNotNull { state.candidates[it.entityId]?.title }
-                if (myVoteNames.isNotEmpty()) {
+                // 頭に「あなたの投票」を出しているときは、シェアもそちらに付いている。
+                if (standings.isEmpty() && myVoteNames.isNotEmpty()) {
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                         Text("あなたの投票 ${myVoteNames.size}/${voteLimitPerTarget()}", style = ImasTextRole.META.style, color = DS.ink3)
                         Spacer(Modifier.weight(1f))
-                        // 画像 (私の投票) を先頭に。文字だけのシェア (X / その他) はその下。
-                        SocialShareChip(
-                            title = "投票をシェア",
-                            payload = ShareMessage.pollVotesPayload(detail.id, detail.title, myVoteNames),
-                            leadingItems = { close ->
-                                // 順位を伏せている間は画像を出さない (文字のシェアは残す)。
-                                if (!state.isVotesHidden) {
-                                    DropdownMenuItem(
-                                        text = { Text("画像でシェア") },
-                                        leadingIcon = { Icon(Icons.Filled.Image, contentDescription = null) },
-                                        onClick = { close(); showVoteShare = true }
-                                    )
-                                }
-                            }
-                        )
+                        myVoteShare()
                     }
                 }
 
@@ -732,6 +767,56 @@ private fun PodiumComments(
     }
 }
 
+// MARK: - あなたの投票
+
+/**
+ * 投票したら見えるお題の頭に置く、自分の票の順位と票数 (iOS `myStandingsBlock`)。
+ * 候補が 50 を超えるお題でも、下まで探さずに分かる。
+ */
+@Composable
+private fun MyStandingsBlock(
+    standings: List<PollMyStanding>,
+    voteCount: Int,
+    state: PollDetailUiState,
+    onOpen: (PollDestination) -> Unit,
+    share: (@Composable () -> Unit)?
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(DS.Space.header)) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            ImasSectionHeader(
+                title = "あなたの投票",
+                count = "$voteCount/${voteLimitPerTarget()}",
+                modifier = Modifier.weight(1f),
+                style = ImasSectionHeaderStyle.SMALL,
+                contentPadding = PaddingValues()
+            )
+            share?.invoke()
+        }
+        ImasCard {
+            Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gapLoose)) {
+                standings.forEach { standing ->
+                    val c = state.candidates[standing.entityId]
+                    val open = c?.destination
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .then(if (open != null) Modifier.clickable { onOpen(open) } else Modifier),
+                        horizontalArrangement = Arrangement.spacedBy(DS.Space.rowGap),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        if (c != null) PollCandidateFace(c, size = DS.Size.Face.row)
+                        Text(
+                            c?.title ?: "(削除済み)", style = ImasTextRole.ROW_TITLE.style, color = ImasTextRole.ROW_TITLE.color,
+                            maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f)
+                        )
+                        PollStandingMetrics(standing)
+                    }
+                }
+            }
+        }
+    }
+}
+
 // MARK: - ランキング
 
 @Composable
@@ -784,7 +869,7 @@ private fun RankingSection(
                 }
             }
         }
-        if (hidden) ImasNote("締切まで票数と順位は伏せてあります。", Modifier.padding(top = DS.Space.note))
+        detail.interimNotice?.listNote?.let { ImasNote(it, Modifier.padding(top = DS.Space.note)) }
     }
 }
 

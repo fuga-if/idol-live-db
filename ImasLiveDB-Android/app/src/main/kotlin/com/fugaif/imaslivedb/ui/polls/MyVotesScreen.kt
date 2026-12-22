@@ -1,7 +1,9 @@
 package com.fugaif.imaslivedb.ui.polls
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -26,11 +28,15 @@ import com.fugaif.imaslivedb.ui.designsystem.ImasEmptyState
 import com.fugaif.imaslivedb.ui.designsystem.ImasIconTileTone
 import com.fugaif.imaslivedb.ui.designsystem.ImasListSection
 import com.fugaif.imaslivedb.ui.designsystem.ImasLoadingState
+import com.fugaif.imaslivedb.ui.designsystem.ImasMetric
 import com.fugaif.imaslivedb.ui.designsystem.ImasRow
 import com.fugaif.imaslivedb.ui.designsystem.ImasRowDensity
 import com.fugaif.imaslivedb.ui.designsystem.ImasRowLeading
+import com.fugaif.imaslivedb.ui.designsystem.ImasRowTrailing
 import com.fugaif.imaslivedb.ui.theme.DS
+import com.fugaif.imaslivedb.ui.theme.ImasNumeralSize
 import com.fugaif.imaslivedb.ui.theme.ImasTextRole
+import uniffi.imas_core.PollMyStanding
 
 /**
  * 自分が投票したお題の履歴。プロデュースタブ「投票」タイル → ここに飛ぶ。iOS MyVotesView の移植。
@@ -79,6 +85,7 @@ fun MyVotesScreen(
                                 ImasRow(
                                     title = choice.label,
                                     leading = ImasRowLeading.Icon(Icons.Filled.CheckCircle, tone = ImasIconTileTone.POSITIVE),
+                                    trailing = choice.standing?.let { ImasRowTrailing.Custom { PollStandingMetrics(it) } } ?: ImasRowTrailing.None,
                                     density = ImasRowDensity.COMPACT,
                                     titleRole = ImasTextRole.ROW_LABEL,
                                     titleLineLimit = 2
@@ -89,5 +96,14 @@ fun MyVotesScreen(
                 }
             }
         }
+    }
+}
+
+/** 自分の票の順位と票数 (「2位 112票」)。詳細の「あなたの投票」とマイ投票の行の右に置く (iOS `PollStandingMetrics`)。 */
+@Composable
+internal fun PollStandingMetrics(standing: PollMyStanding) {
+    Row(horizontalArrangement = Arrangement.spacedBy(DS.Space.gapLoose), verticalAlignment = Alignment.CenterVertically) {
+        ImasMetric(value = standing.rank.toString(), unit = "位", size = ImasNumeralSize.SMALL, emphasized = true)
+        ImasMetric(value = "%,d".format(standing.voteCount.toInt()), unit = "票", size = ImasNumeralSize.SMALL)
     }
 }

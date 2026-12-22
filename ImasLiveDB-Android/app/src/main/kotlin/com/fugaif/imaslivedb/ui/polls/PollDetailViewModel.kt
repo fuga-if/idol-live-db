@@ -85,6 +85,9 @@ data class PollDetailUiState(
 /**
  * 投票/取消の結果を詳細に楽観反映する (iOS `PollDetailViewModel.applyVote` と同じ)。
  * 順位を伏せたお題は票数を持たない (サーバは全部 0 で返す)。並びは entity_id の順のまま、取消した候補も消さない。
+ *
+ * 投票したら見えるお題は、応答の票数が 0 で来る。見えているあいだは手元の数に自分の票だけ足し引きし、
+ * 全部取り消したら伏せた形に戻す (このあと詳細を読み直して揃える)。
  */
 internal fun applyVoteToDetail(
     detail: CommunityApi.PollDetail,
@@ -92,21 +95,30 @@ internal fun applyVoteToDetail(
     result: CommunityApi.PollVoteResult,
     mine: Boolean
 ): CommunityApi.PollDetail {
-    val hidden = detail.votesHidden
+    val hidden = detail.votesHidden || (detail.revealsOnVote && result.myVoteCount == 0)
     val keepZeroVote = detail.candidateScope == CommunityApi.PollCandidateScope.MANUAL || hidden
     val entries = detail.entries.toMutableList()
     val idx = entries.indexOfFirst { it.entityId == entityId }
-    val updated = CommunityApi.PollEntry(entityId, result.voteCount, mine)
+    // 自分の票の増減 (同じ向きの押し直しは 0)。
+    val delta = if (mine && (idx < 0 || !entries[idx].mine)) 1 else if (!mine && idx >= 0 && entries[idx].mine) -1 else 0
+    val voteCount = if (detail.revealsOnVote) {
+        ((entries.getOrNull(idx)?.voteCount ?: 0) + delta).coerceAtLeast(0)
+    } else {
+        result.voteCount
+    }
+    val updated = CommunityApi.PollEntry(entityId, voteCount, mine)
     if (idx >= 0) {
-        if (result.voteCount == 0 && !mine && !keepZeroVote) entries.removeAt(idx) else entries[idx] = updated
-    } else if (result.voteCount > 0 || keepZeroVote) {
+        if (voteCount == 0 && !mine && !keepZeroVote) entries.removeAt(idx) else entries[idx] = updated
+    } else if (voteCount > 0 || keepZeroVote) {
         entries.add(updated)
     }
     return if (hidden) {
         val zeroed = entries.map { it.copy(voteCount = 0) }.sortedBy { it.entityId }
         // 票の合計は出す (サーバと同じ)。自分の増減ぶんだけ動かす。
-        val delta = if (mine && (idx < 0 || !detail.entries[idx].mine)) 1 else if (!mine && idx >= 0 && detail.entries[idx].mine) -1 else 0
-        detail.copy(entries = zeroed, myVoteCount = result.myVoteCount, totalVotes = (detail.totalVotes + delta).coerceAtLeast(0))
+        detail.copy(
+            entries = zeroed, myVoteCount = result.myVoteCount,
+            totalVotes = (detail.totalVotes + delta).coerceAtLeast(0), votesHidden = true
+        )
     } else {
         entries.sortByDescending { it.voteCount }
         detail.copy(entries = entries, myVoteCount = result.myVoteCount, totalVotes = entries.sumOf { it.voteCount })
@@ -316,8 +328,21 @@ class PollDetailViewModel internal constructor(
             } catch (_: CommunityApi.PollVoteRateLimited) {
                 RATE_LIMITED_MESSAGE
             }
+            revealAfterVoting()
             _uiState.value = _uiState.value.copy(isVoting = false, votingEntityId = null, voteError = error)
         }
+    }
+
+    /**
+     * 投票したら見えるお題は、投票の応答が票数を持たない (古いアプリと同じ応答) ので、詳細を読み直して開く。
+     * まとめて入れた途中で失敗しても、入った分は見えるようにする。読めなければ手元の形のまま。
+     */
+    private suspend fun revealAfterVoting() {
+        val detail = _uiState.value.detail?.takeIf { it.revealsOnVote } ?: return
+        val fresh = voteCall { api.pollDetail(detail.id) } ?: return
+        val missing = fresh.entries.map { it.entityId }.filterNot { _uiState.value.candidates.containsKey(it) }
+        val found = if (missing.isEmpty()) emptyMap() else runCatching { resolveCandidates(missing, fresh.target) }.getOrDefault(emptyMap())
+        _uiState.value = _uiState.value.copy(detail = fresh, candidates = _uiState.value.candidates + found)
     }
 
     /** 投票・取消を 1 件送る。枠切れだけは投げ直して [mutate] に知らせ、それ以外の失敗は null。 */

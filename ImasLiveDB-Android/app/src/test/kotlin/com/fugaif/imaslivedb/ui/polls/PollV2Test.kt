@@ -62,10 +62,11 @@ class PollV2Test {
         api(transport).createPoll(
             title = "t", description = null, targetType = "performance", days = 7,
             candidateScope = CommunityApi.PollCandidateScope.ALL, scopeBrandIds = null, scopeEntityIds = null,
-            subject = CommunityApi.PollSubject(PollSubjectKind.SHOW, "s1"), hideInterim = true, category = "live"
+            subject = CommunityApi.PollSubject(PollSubjectKind.SHOW, "s1"), hideInterim = true, revealOnVote = true, category = "live"
         )
         val body = transport.requests.single().body.toString()
         assertTrue(body, body.contains("\"subject_type\":\"show\"") && body.contains("\"subject_id\":\"s1\"") && body.contains("\"hide_interim\":true"))
+        assertTrue(body, body.contains("\"reveal_on_vote\":true"))
         assertTrue(body, body.contains("\"category\":\"live\""))
     }
 
@@ -83,6 +84,59 @@ class PollV2Test {
         val undone = applyVoteToDetail(voted, "a", CommunityApi.PollVoteResult("a", 0, 1), mine = false)
         assertEquals(listOf("a", "b", "c"), undone.entries.map { it.entityId })
         assertEquals(5, undone.totalVotes)
+    }
+
+    // 投票したら見えるお題 (reveal_on_vote)
+
+    private fun revealDetail(entries: List<CommunityApi.PollEntry>, votesHidden: Boolean, endsAtMs: Long = Long.MAX_VALUE) =
+        CommunityApi.PollDetail(
+            id = "p", title = "t", targetType = "idol", totalVotes = 7, entries = entries,
+            myVoteCount = entries.count { it.mine }, hideInterim = true, revealOnVote = true,
+            votesHidden = votesHidden, endsAtMs = endsAtMs
+        )
+
+    @Test
+    fun detailAsksForRevealAndReadsMyVoteCountFromTheTop() = runBlocking {
+        val transport = FakeWorkerTransport {
+            WorkerResponse(200, """{"poll":{"id":"p1","title":"t","target_type":"idol","hide_interim":true,"reveal_on_vote":true},"entries":[{"entity_id":"a","vote_count":4,"has_user_voted":false},{"entity_id":"b","vote_count":3,"has_user_voted":true}],"my_vote_count":1}""")
+        }
+        val detail = api(transport).pollDetail("p1")!!
+        assertTrue(transport.requests.single().url.contains("reveal=voted"))
+        assertTrue(detail.revealOnVote)
+        assertEquals(1, detail.myVoteCount)
+        val mine = detail.myStandings().single()
+        assertEquals("b" to 2, mine.entityId to mine.rank.toInt())
+        assertEquals(3, mine.voteCount.toInt())
+    }
+
+    @Test
+    fun revealNoticeFollowsWhetherVotesAreVisible() {
+        val entries = listOf(CommunityApi.PollEntry("a", 1, true))
+        assertEquals("投票すると順位が見える", revealDetail(entries, votesHidden = true).interimNotice?.chip)
+        val opened = revealDetail(entries, votesHidden = false)
+        assertEquals("順位は投票した人だけ", opened.interimNotice?.chip)
+        assertNull(opened.interimNotice?.listNote)
+        // 見えていても、結果の画像は締切まで出さない。
+        assertTrue(opened.isInterimSecret)
+        val closed = revealDetail(entries, votesHidden = false, endsAtMs = 1L)
+        assertNull(closed.interimNotice)
+        assertTrue(!closed.isInterimSecret)
+    }
+
+    /** 投票の応答は票数を 0 で返す。見えている数を 0 にせず、全部取り消したら伏せた形に戻す。 */
+    @Test
+    fun revealPollKeepsCountsAndHidesAfterLastUnvote() {
+        val detail = revealDetail(
+            listOf(CommunityApi.PollEntry("a", 4, true), CommunityApi.PollEntry("b", 3, false)), votesHidden = false
+        )
+        val voted = applyVoteToDetail(detail, "b", CommunityApi.PollVoteResult("b", 0, 2), mine = true)
+        assertEquals(listOf(4, 4), voted.entries.map { it.voteCount })
+        val undone = applyVoteToDetail(voted, "b", CommunityApi.PollVoteResult("b", 0, 1), mine = false)
+        assertEquals(listOf(4, 3), undone.entries.map { it.voteCount })
+        val none = applyVoteToDetail(undone, "a", CommunityApi.PollVoteResult("a", 0, 0), mine = false)
+        assertTrue(none.votesHidden)
+        assertTrue(none.entries.all { it.voteCount == 0 })
+        assertTrue(none.myStandings().isEmpty())
     }
 
     @Test

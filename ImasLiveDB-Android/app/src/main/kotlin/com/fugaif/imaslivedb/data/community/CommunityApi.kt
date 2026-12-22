@@ -15,6 +15,11 @@ import uniffi.imas_core.pollSubjectQueryKey
 import uniffi.imas_core.pollTargetFromWire
 import uniffi.imas_core.pollTargetMeta
 import uniffi.imas_core.communityStatsParse
+import uniffi.imas_core.PollInterimNotice
+import uniffi.imas_core.PollMyStanding
+import uniffi.imas_core.PollSegmentEntryInput
+import uniffi.imas_core.pollInterimNotice
+import uniffi.imas_core.pollMyStandings
 import android.util.Log
 import com.fugaif.imaslivedb.data.net.WorkerHttpClient
 import kotlinx.coroutines.Dispatchers
@@ -57,6 +62,8 @@ class CommunityApi(private val http: WorkerHttpClient) : PollCommenting, Article
         val subjectId: String? = null,
         /** 締切まで順位を伏せるお題か。古いサーバでは false。 */
         val hideInterim: Boolean = false,
+        /** 伏せるお題のうち、投票した人にだけ途中の票数と順位を見せるもの。古いサーバでは false。 */
+        val revealOnVote: Boolean = false,
         /** カテゴリの値 (`looks` / `season` …)。古いサーバ・振り分け前のお題は null (未分類)。 */
         val category: String? = null,
         /** 呼び出した人がこのお題を通報したか。一覧では外して出す (コアの `pollListShows`)。 */
@@ -191,6 +198,8 @@ class CommunityApi(private val http: WorkerHttpClient) : PollCommenting, Article
         val subjectType: String? = null,
         val subjectId: String? = null,
         val hideInterim: Boolean = false,
+        /** 伏せるお題のうち、投票した人にだけ途中の票数と順位を見せるもの。 */
+        val revealOnVote: Boolean = false,
         /** 開催中に順位を伏せているとき true (サーバの `votes_hidden`)。票数は全部 0・並びは entity_id 順で来る。 */
         val votesHidden: Boolean = false,
         /** カテゴリの値。未分類は null。 */
@@ -218,6 +227,29 @@ class CommunityApi(private val http: WorkerHttpClient) : PollCommenting, Article
         val target: PollCardTarget get() = pollTargetOrSong(targetType)
         val subject: PollSubject? get() = PollSubject.from(subjectType, subjectId)
         val categoryOption: PollCategoryOption? get() = pollCategory(target, category)
+
+        /** 投票した人にだけ途中の票数と順位を見せるお題の、開催中か。 */
+        val revealsOnVote: Boolean get() = revealOnVote && isActive
+
+        /**
+         * 開催中に伏せるお題か (この人に今見えているかは問わない)。結果の画像のように、
+         * 投票していない人にも渡るものを出すかはこちらで決める。
+         */
+        val isInterimSecret: Boolean get() = hideInterim && isActive
+
+        /** 伏せるお題の開催中の札と注 (コアの `pollInterimNotice`)。伏せないお題・締切後は null。 */
+        val interimNotice: PollInterimNotice?
+            get() = pollInterimNotice(hideInterim, revealOnVote, isActive, votesHidden)
+
+        /**
+         * 自分の票のいまの順位と票数 (順位の高い順)。伏せているあいだは空。数え方はコア (`pollMyStandings`)。
+         * [voted] を渡すと、端末に残した投票先で引く (マイ投票)。
+         */
+        fun myStandings(voted: Collection<String> = entries.filter { it.mine }.map { it.entityId }): List<PollMyStanding> =
+            pollMyStandings(
+                entries.map { PollSegmentEntryInput(it.entityId, it.voteCount.coerceAtLeast(0).toUInt()) },
+                voted.toList(), votesHidden
+            )
     }
     /** 投票/取消のレスポンス (対象 entity の確定票数 + 自分の合計投票数)。 */
     data class PollVoteResult(val entityId: String, val voteCount: Int, val myVoteCount: Int)
@@ -924,6 +956,8 @@ class CommunityApi(private val http: WorkerHttpClient) : PollCommenting, Article
         scopeEntityIds: List<String>?,
         subject: PollSubject? = null,
         hideInterim: Boolean = false,
+        /** 伏せるお題で、投票した人にだけ見せる (コアの `pollVisibilityForm` の選択肢の値)。 */
+        revealOnVote: Boolean = false,
         /** カテゴリの値 (コアの `pollCategoryOptions` の `wire`)。作る画面では必須。 */
         category: String? = null
     ): PollCreateResult = withContext(Dispatchers.IO) {
@@ -934,6 +968,7 @@ class CommunityApi(private val http: WorkerHttpClient) : PollCommenting, Article
             .put("days", days)
             .put("candidate_scope", candidateScope.raw)
             .put("hide_interim", hideInterim)
+            .put("reveal_on_vote", revealOnVote)
         if (subject != null) {
             body.put("subject_type", subject.wire).put("subject_id", subject.id)
         }
@@ -1018,6 +1053,7 @@ class CommunityApi(private val http: WorkerHttpClient) : PollCommenting, Article
             subjectType = o.strOrNull("subject_type"),
             subjectId = o.strOrNull("subject_id"),
             hideInterim = o.optBoolean("hide_interim", false),
+            revealOnVote = o.optBoolean("reveal_on_vote", false),
             category = o.strOrNull("category"),
             reportedByMe = o.optBoolean("reported_by_me", false),
         )
@@ -1025,7 +1061,8 @@ class CommunityApi(private val http: WorkerHttpClient) : PollCommenting, Article
 
     /** GET /polls/{id} — ポール詳細 (選択肢 + 票数 + 自分の投票)。 */
     suspend fun pollDetail(id: String): PollDetail? = withContext(Dispatchers.IO) {
-        val json = get("/polls/${enc(id)}?kinds=v2", authorized = true) ?: return@withContext null
+        // reveal=voted: 投票した人にだけ見せるお題の票数を受け取る (付けない呼び出しには伏せたまま返る)。
+        val json = get("/polls/${enc(id)}?kinds=v2&reveal=voted", authorized = true) ?: return@withContext null
         val poll = json.optJSONObject("poll") ?: return@withContext null
         val entriesArr = json.optJSONArray("entries") ?: JSONArray()
         val entries = (0 until entriesArr.length()).map { i ->
@@ -1042,13 +1079,15 @@ class CommunityApi(private val http: WorkerHttpClient) : PollCommenting, Article
             candidateScope = PollCandidateScope.fromRaw(poll.strOrNull("candidate_scope")),
             scopeBrandIds = poll.optJSONArray("scope_brand_ids")?.toStringList().orEmpty(),
             scopeEntityIds = poll.optJSONArray("scope_entity_ids")?.toStringList().orEmpty(),
-            myVoteCount = poll.optInt("my_vote_count"),
+            // サーバは poll の外 (応答の頭) に置く。
+            myVoteCount = json.optInt("my_vote_count"),
             status = poll.strOrNull("status") ?: "active",
             endsAtMs = epochSecToMs(poll.optLong("ends_at")),
             isOwnPoll = poll.optBoolean("is_own_poll", false),
             subjectType = poll.strOrNull("subject_type"),
             subjectId = poll.strOrNull("subject_id"),
             hideInterim = poll.optBoolean("hide_interim", false),
+            revealOnVote = poll.optBoolean("reveal_on_vote", false),
             votesHidden = json.optBoolean("votes_hidden", false),
             category = poll.strOrNull("category"),
             reportedByMe = poll.optBoolean("reported_by_me", false),
