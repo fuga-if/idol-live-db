@@ -31,7 +31,8 @@ Web でもアプリと同じようにお題を見て投票できるようにす�
    - `GET /polls?kinds=v2` (一覧)、`GET /polls/<id>?kinds=v2` (お題と候補の票数)、`GET /polls/<id>/segments` (締切後の属性別)、`GET /polls/<id>/comments` (ひとこと)
    - 候補の名前・色・Web の URL は `GET /cards?keys=song:<id>,idol:<id>,…` で引く。中身は公開データ API の D1 の札 (`docs` 表、kind = `card`。ノートの差し込みと同じもの)。ペアは `idol:a` と `idol:b`、披露は `show:<show_id>` と `song:<song_id>` の 2 枚を引く。
 3. `HTMLRewriter` で `<head>` と main の中身を差し込み、組んだ HTML をエッジに 60 秒置く。
-4. ログインしている人 (目印 `__Host-in` がある人) だけ、ページの島が `/api/polls/<id>?kinds=v2` を読んで自分の票を重ねる。
+4. ログインしている人 (目印 `__Host-in` がある人) だけ、ページの島が `/api/polls/<id>?kinds=v2&reveal=voted` を読んで自分の票を重ねる。
+   投票したら見えるお題 (`reveal_on_vote`、`POLLS-V2.md` §3.6) は、エッジに置くページでは伏せたままにし (`data-poll-reveal="1"`)、票を入れている人にだけ島が順位と票数を重ねて並べ替える。投票・取消のあとも読み直す。
 5. コメントはいいねの多い順に 20 件まで、Worker が誰が見ても同じ節として組む (下の「コメント」)。決まった言葉 (見出し・隠したときの一行・ログインへの誘い) はコアの `poll_comment_texts` の写し (`/poll-pick/texts.json`) を Worker が静的アセットから読む。
 6. 締切後の属性別の結果は「属性別の結果を見る」を押したときに島が組む。集計は `/polls/<id>/segments.json` (Worker が API の `/polls/<id>/segments` を中継し 1 時間置く)、見せ方はコアの `poll_segment_view` (wasm の `poll_segment_view_json`)、担当の区分の名前は `/poll-pick/brands.json`。
 
@@ -53,7 +54,7 @@ Web でもアプリと同じようにお題を見て投票できるようにす�
 
 ## お題を作る
 
-`/polls/new/` (一覧の「お題を作る」から)。アプリの作る画面 (`PollCreateSheet`) と同じ欄を同じ順に並べる: 種類 → カテゴリ (必須) → タイトル・説明 → 主役 (任意) → 投票候補 (全て / ブランド限定 / 候補指定) → 募集期間 → 締切まで順位を伏せる。
+`/polls/new/` (一覧の「お題を作る」から)。アプリの作る画面 (`PollCreateSheet`) と同じ欄を同じ順に並べる: 種類 → カテゴリ (必須) → タイトル・説明 → 主役 (任意) → 投票候補 (全て / ブランド限定 / 候補指定) → 募集期間 → 票数と順位が見えるのは (いつでも / 投票したあと / 締切のあと。言葉とはじめの選択はコアの `poll_visibility_form`)。
 
 - ページは Worker が組む枠だけ (誰が見ても同じ。`noindex`)。ログインしていなければ「ログインしてお題を作る」だけが見え、ログインのあとはこのページに戻る。
 - 選択肢と上限は imas-core の web-export が出す `/poll-pick/create.json` (`emit/poll_pick.rs` の `create_form`)。種類の並び (`POLL_TARGETS_IN_ORDER`)・種類ごとのカテゴリ (`poll_category_options`)・選べるブランド (`poll_scope_brand_selectable`)・期間の選択肢 (`POLL_DAY_OPTIONS`)・字数の上限。
