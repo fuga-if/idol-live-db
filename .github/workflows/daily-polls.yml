@@ -1,0 +1,114 @@
+name: daily-polls
+
+# 受付中のお題を並べた画像 3 枚と、X に出す文を毎日作る (tools/daily_polls)。
+# **投稿はしない。** できたものは成果物 (daily-polls-日付) に置くだけ。
+#
+# D1 は読むだけ。作者のユーザー ID は取り出さず、出力にもログにも個人を識別するものは出さない
+# (このリポジトリは public なので、成果物とログは誰でも見られる)。
+on:
+  schedule:
+    # 11:07 JST。選ぶ基準の時刻は正午 (make.py の post_time)。GitHub の定時実行は遅れるので早めに始める。
+    - cron: "7 2 * * *"
+  workflow_dispatch:
+  push:
+    branches: [develop]
+    paths:
+      - "tools/daily_polls/**"
+      - ".github/workflows/daily-polls.yml"
+  pull_request:
+    paths:
+      - "tools/daily_polls/**"
+      - ".github/workflows/daily-polls.yml"
+
+concurrency:
+  group: daily-polls-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  # 字詰め (palt) に libraqm 入りの Pillow が要る。tools/ のほかのスクリプトは使わないので pyproject には足さない。
+  PILLOW: "pillow==12.0.0"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
+        with:
+          enable-cache: true
+      # tools-guard は Pillow 無しで回すので、画像のテストはここで走らせる (飛ばされたら落とす)。
+      - name: Unit tests with Pillow
+        run: |
+          uv run --frozen --with "$PILLOW" python -c "from PIL import features; assert features.check('raqm')"
+          uv run --frozen --with "$PILLOW" python -m unittest discover -s tools/daily_polls/test -p 'test_*.py'
+
+  make:
+    needs: test
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: cloudflare
+    steps:
+      - name: Check Cloudflare credentials
+        id: gate
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::environment cloudflare に資格情報が無いので飛ばした"
+          fi
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        if: steps.gate.outputs.enabled == 'true'
+        with:
+          ref: develop
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        if: steps.gate.outputs.enabled == 'true'
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: imas-live-api/package-lock.json
+
+      - name: Install wrangler
+        if: steps.gate.outputs.enabled == 'true'
+        run: npm ci --prefix imas-live-api
+
+      # トークンを渡すのは、読むだけのこの段だけ。標準ライブラリだけで動く。
+      - name: Read polls from D1
+        if: steps.gate.outputs.enabled == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: python3 tools/daily_polls/make.py --remote --save "$RUNNER_TEMP/polls.json"
+
+      - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
+        if: steps.gate.outputs.enabled == 'true'
+        with:
+          enable-cache: true
+
+      - name: Make images and text
+        if: steps.gate.outputs.enabled == 'true'
+        id: make
+        run: |
+          echo "day=$(TZ=Asia/Tokyo date +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
+          uv run --frozen --with "$PILLOW" python tools/daily_polls/make.py \
+            --input "$RUNNER_TEMP/polls.json" --out "$RUNNER_TEMP/daily-polls"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: steps.gate.outputs.enabled == 'true'
+        with:
+          name: daily-polls-${{ steps.make.outputs.day }}
+          path: ${{ runner.temp }}/daily-polls
+          retention-days: 14
