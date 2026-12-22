@@ -3,7 +3,9 @@ package com.fugaif.imaslivedb.ui.share
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.graphics.BitmapFactory
 import android.net.Uri
+import android.util.Log
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -23,6 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,6 +43,12 @@ import uniffi.imas_core.sharePayloadPlainText
 import uniffi.imas_core.sharePayloadXPostUrl
 import uniffi.imas_core.sharePollInvitePayload
 import uniffi.imas_core.sharePollVotesPayload
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import uniffi.imas_core.sharePollImageUrl
+import java.net.HttpURLConnection
+import java.net.URL
 import java.util.TimeZone
 
 // =============================================================================
@@ -72,6 +81,37 @@ object SocialShare {
 
     /** 標準シェアシートで本文 + URL を渡す。 */
     fun shareSheet(context: Context, payload: SharePayload) = shareText(context, sharePayloadPlainText(payload))
+
+    /** お題の共有画像 (サーバが描く縦長の PNG) の URL。 */
+    fun pollImageUrl(pollId: String): String = sharePollImageUrl(pollId)
+
+    /**
+     * サーバが描いた画像を取ってきて、本文と一緒に標準シェアシートへ渡す (お題の誘い)。
+     * 取れなかったとき (圏外・タイムアウト・200 以外) は本文だけで開く。
+     */
+    suspend fun shareSheetWithRemoteImage(context: Context, payload: SharePayload, imageUrl: String) {
+        val text = sharePayloadPlainText(payload)
+        val bitmap = withContext(Dispatchers.IO) {
+            runCatching {
+                val conn = (URL(imageUrl).openConnection() as HttpURLConnection).apply {
+                    connectTimeout = IMAGE_TIMEOUT_MS
+                    readTimeout = IMAGE_TIMEOUT_MS
+                }
+                try {
+                    if (conn.responseCode != 200) null
+                    else conn.inputStream.use { BitmapFactory.decodeStream(it) }
+                } finally {
+                    conn.disconnect()
+                }
+            }.onFailure { Log.w(TAG, "share_image_fetch_failed", it) }.getOrNull()
+        }
+        if (bitmap == null || !ShareCardFiles.share(context, bitmap, "poll_invite", text)) {
+            shareText(context, text)
+        }
+    }
+
+    private const val IMAGE_TIMEOUT_MS = 8_000
+    private const val TAG = "social_share"
 
     /** 標準シェアシートで本文だけを渡す (文面をコアが作り終えているもの)。 */
     fun shareText(context: Context, text: String) {
@@ -116,11 +156,14 @@ object ShareMessage {
 @Composable
 fun SocialShareMenu(
     payload: SharePayload,
+    /** あれば「その他でシェア」でこの画像を本文に添える (お題の誘い)。 */
+    imageUrl: String? = null,
     /** X/その他の上に足す項目 (例: 結果を画像でシェア)。受け取った close でメニューを閉じる。 */
     leadingItems: @Composable ColumnScope.(close: () -> Unit) -> Unit = {},
     trigger: @Composable (onClick: () -> Unit) -> Unit
 ) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     var expanded by remember { mutableStateOf(false) }
     Box {
         trigger { expanded = true }
@@ -139,7 +182,8 @@ fun SocialShareMenu(
                 leadingIcon = { Icon(Icons.Filled.Share, contentDescription = null) },
                 onClick = {
                     expanded = false
-                    SocialShare.shareSheet(context, payload)
+                    if (imageUrl == null) SocialShare.shareSheet(context, payload)
+                    else scope.launch { SocialShare.shareSheetWithRemoteImage(context, payload, imageUrl) }
                 }
             )
         }
@@ -152,9 +196,10 @@ fun SocialShareIconButton(
     payload: SharePayload,
     contentDescription: String = "シェア",
     style: ImasIconButtonStyle = ImasIconButtonStyle.PLAIN,
+    imageUrl: String? = null,
     leadingItems: @Composable ColumnScope.(close: () -> Unit) -> Unit = {}
 ) {
-    SocialShareMenu(payload, leadingItems) { onClick ->
+    SocialShareMenu(payload, imageUrl, leadingItems) { onClick ->
         ImasIconButton(icon = Icons.Filled.Share, label = contentDescription, onClick = onClick, style = style)
     }
 }
@@ -168,7 +213,7 @@ fun SocialShareChip(
     /** X/その他の上に足す項目 (例: 画像でシェア)。 */
     leadingItems: @Composable ColumnScope.(close: () -> Unit) -> Unit = {}
 ) {
-    SocialShareMenu(payload, leadingItems) { onClick ->
+    SocialShareMenu(payload, leadingItems = leadingItems) { onClick ->
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier

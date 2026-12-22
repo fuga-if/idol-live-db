@@ -192,6 +192,14 @@ pub fn poll_url(id: &str) -> String {
     format!("{WEB_ORIGIN}/polls/?{POLL_QUERY_KEY}={id}#{POLL_FRAGMENT_PREFIX}{id}")
 }
 
+/// お題の共有画像 (投稿に付ける縦長) の URL (`{WEB_ORIGIN}/polls/{id}/share.png`)。
+///
+/// 公開サイトの Worker が今の票で描く (web/worker/poll-og.ts)。アプリは「その他でシェア」で
+/// これを読み、本文と一緒に共有シートへ渡す (X では画像付きの投稿になる)。読めなければ本文だけ。
+pub fn poll_share_image_url(id: &str) -> String {
+    format!("{WEB_ORIGIN}/polls/{}/share.png", escaped_id(id))
+}
+
 /// アプリでお題を開くカスタムスキームの URL の頭。
 const POLL_APP_URL_PREFIX: &str = "imaslivedb://polls/";
 
@@ -1117,6 +1125,12 @@ mod tests {
     fn poll_invite_without_deadline_while_active() {
         let q = poll_invite_payload("p1", "ベストソング", None, true, 9 * 3600, &[]);
         assert_eq!(q.message, "お題「ベストソング」に投票しよう！\n\n#imas_みんなの投票 #アイドルライブDB");
+    }
+
+    #[test]
+    fn poll_share_image_url_points_at_the_worker() {
+        assert_eq!(poll_share_image_url("p1"), "https://idollivedb.fugaapp.site/polls/p1/share.png");
+        assert_eq!(poll_share_image_url("p@1"), "https://idollivedb.fugaapp.site/polls/p%401/share.png");
     }
 
     /// 共有 URL と id の往復。旧い形 (断片だけ・API ドメイン) も読む。

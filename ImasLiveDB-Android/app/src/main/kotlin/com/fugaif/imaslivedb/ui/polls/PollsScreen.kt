@@ -68,6 +68,7 @@ import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.ImasTextRole
 import com.fugaif.imaslivedb.ui.theme.imasRowPress
 import com.fugaif.imaslivedb.ui.share.ShareMessage
+import com.fugaif.imaslivedb.ui.share.SocialShare
 import com.fugaif.imaslivedb.ui.share.SocialShareIconButton
 import uniffi.imas_core.PollCardTarget
 import uniffi.imas_core.pollRowImprint
@@ -345,7 +346,8 @@ fun PollRow(
         trailing = if (showsShare) ImasRowTrailing.Custom {
             SocialShareIconButton(
                 payload = ShareMessage.pollInvitePayload(poll.id, poll.title, poll.endsAtMs, poll.isActive, scopeBrandNames),
-                contentDescription = "このお題をシェア"
+                contentDescription = "このお題をシェア",
+                imageUrl = SocialShare.pollImageUrl(poll.id)
             )
         } else ImasRowTrailing.None
     ) {

@@ -276,7 +276,8 @@ struct PollListView: View {
                 .contextMenu {
                     SocialShareMenuItems(
                         payload: .pollInvite(poll: poll, scopeBrandNames: poll.scopeBrandNames(brandsById)),
-                        analyticsKey: "poll_list.share"
+                        analyticsKey: "poll_list.share",
+                        imageURL: SharePayload.pollImageURL(pollId: poll.id)
                     )
                 }
             }

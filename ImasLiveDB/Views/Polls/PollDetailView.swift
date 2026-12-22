@@ -24,6 +24,8 @@ struct PollDetailView: View {
     @State private var sheetDestination: DetailDestination?
     /// 結果の画像をシェアするシート。
     @State private var showResultShare = false
+    /// 票の無い・伏せたお題のシェアで、お題の共有画像を読んでいる間。
+    @State private var isPreparingInviteShare = false
     @State private var showVoteShare = false
     /// 「候補を足す」で開く選ぶ画面。
     @State private var picker: PollPickerKind?
@@ -144,8 +146,21 @@ struct PollDetailView: View {
                             Image(systemName: "square.and.arrow.up")
                         }
                         .accessibilityLabel("シェア")
+                    } else if isPreparingInviteShare {
+                        // お題の共有画像 (サーバが描く縦長) を読んでいる間。
+                        ImasInlineSpinner()
+                            .accessibilityLabel("シェアを準備中")
                     } else {
-                        ShareLink(item: sharePayloadPlainText(payload: .pollInvite(poll: poll, scopeBrandNames: poll.scopeBrandNames(brandsById)))) {
+                        Button {
+                            AppAnalytics.tap("poll_detail.share_invite")
+                            isPreparingInviteShare = true
+                            let text = sharePayloadPlainText(payload: .pollInvite(poll: poll, scopeBrandNames: poll.scopeBrandNames(brandsById)))
+                            let imageURL = SharePayload.pollImageURL(pollId: poll.id)
+                            Task {
+                                await RemoteImageShare.present(imageURL: imageURL, text: text)
+                                isPreparingInviteShare = false
+                            }
+                        } label: {
                             Image(systemName: "square.and.arrow.up")
                         }
                         .accessibilityLabel("シェア")

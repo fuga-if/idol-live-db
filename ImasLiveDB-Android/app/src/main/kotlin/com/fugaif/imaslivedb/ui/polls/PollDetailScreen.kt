@@ -165,6 +165,7 @@ fun PollDetailScreen(
     var showDeleteConfirm by remember { mutableStateOf(false) }
     // 結果の画像をシェアするシート。
     var showResultShare by remember { mutableStateOf(false) }
+    var isPreparingInviteShare by remember { mutableStateOf(false) }
     var showVoteShare by remember { mutableStateOf(false) }
     // はじめての投票で 1 度だけ聞くシート。閉じたら pendingVote を続ける。
     var showsVotePrompt by remember { mutableStateOf(false) }
@@ -280,14 +281,21 @@ fun PollDetailScreen(
                             icon = Icons.Filled.Share,
                             label = "シェア",
                             style = ImasIconButtonStyle.PLAIN,
+                            isLoading = isPreparingInviteShare,
                             onClick = {
                                 if (detail.entries.isNotEmpty() && !state.isVotesHidden) {
                                     showResultShare = true
-                                } else {
-                                    SocialShare.shareSheet(
-                                        context,
-                                        ShareMessage.pollInvitePayload(detail.id, detail.title, detail.endsAtMs, detail.isActive, state.scopeBrandNames)
-                                    )
+                                } else if (!isPreparingInviteShare) {
+                                    // 誘いはサーバが描いた縦長の画像 (票の状況入り) を本文に添える。
+                                    val payload = ShareMessage.pollInvitePayload(detail.id, detail.title, detail.endsAtMs, detail.isActive, state.scopeBrandNames)
+                                    isPreparingInviteShare = true
+                                    scope.launch {
+                                        try {
+                                            SocialShare.shareSheetWithRemoteImage(context, payload, SocialShare.pollImageUrl(detail.id))
+                                        } finally {
+                                            isPreparingInviteShare = false
+                                        }
+                                    }
                                 }
                             }
                         )
