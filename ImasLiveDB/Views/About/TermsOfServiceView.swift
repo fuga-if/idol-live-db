@@ -38,7 +38,7 @@ struct TermsOfServiceView: View {
                     "ネタバレ・未発表の情報",
                     "宣伝・URL・連絡先",
                 ]),
-                .paragraph("運営は、規約に反すると判断したコメントを予告なく隠したり消したりします。3人から通報されたコメントは自動で隠し、運営が確認します。退会すると、書いたコメント・付けた ♥・通報はすべて消えます。"),
+                .paragraph("運営は、規約に反すると判断したコメントを予告なく隠したり消したりします。Bad と通報が ♥ より多く集まったコメントは自動で隠し、運営が確認します。退会すると、書いたコメント・付けた ♥・通報はすべて消えます。"),
 
                 .heading("ブログ"),
                 .paragraph("ブログは、書いた本文と貼った画像が表示名・@ID と一緒に公開され、アプリと Web でだれでも読めます。"),
@@ -92,7 +92,7 @@ struct TermsOfServiceView: View {
                 .heading("連絡先"),
                 .paragraph("ご意見・不具合報告は GitHub Issue にてご連絡ください。\nhttps://github.com/fuga-if/imas-live-privacy/issues/new\n\n権利者の方からのご連絡はメールでも受け付けています。\ninfo@fugaapp.site"),
 
-                .note("最終更新日: 2026年12月2日"),
+                .note("最終更新日: 2026年12月23日"),
             ])
         }
         .navigationTitle("利用規約")
