@@ -9,7 +9,7 @@
 //
 // 文字はすべて esc を通す。style 属性は書かない (CSP の style-src 'self' で捨てられる)。
 
-import type { PollOg } from "./og";
+import type { PollShare } from "./poll-og";
 import type { Page } from "./render";
 import { TARGET_LABEL, VOTE_LIMIT, cardKeys, entryView, esc, num, pollCardHtml, rowHtml, type Card, type EntryView } from "../src/lib/poll-view";
 
@@ -79,37 +79,70 @@ export const CREATE_DAYS_FALLBACK = [7, 14, 30];
 export const MAX_COMMENTS = 20;
 
 /** `/polls/<id>/segments.json` (締切後の属性別の集計。島が読む)。 */
-/** お題の共有画像 (/polls/<id>/og.png) の道なら id。 */
-export function matchPollOg(path: string): string | null {
-  const m = path.match(/^\/polls\/([A-Za-z0-9_-]{1,64})\/og\.png$/);
-  return m ? m[1]! : null;
+/** お題の共有画像の道なら id と種類 (og.png = リンクのカード、share.png = 投稿に付ける縦長)。 */
+export function matchPollImage(path: string): { id: string; kind: "card" | "post" } | null {
+  const m = path.match(/^\/polls\/([A-Za-z0-9_-]{1,64})\/(og|share)\.png$/);
+  return m ? { id: m[1]!, kind: m[2] === "og" ? "card" : "post" } : null;
 }
 
-/** お題の共有画像の道。題と締切は後から変わらないので、締切を版にして長く置く。 */
-export function pollOgPath(p: { id: string; ends_at: number }): string {
-  return `/polls/${encodeURIComponent(p.id)}/og.png?v=${Math.trunc(p.ends_at)}`;
+/** 票が動くので、リンクのカードの版は 1 時間ごとに変える (X は画像を URL ごとに使い回す)。 */
+export const OG_VERSION_SECONDS = 3600;
+
+/** リンクのカードの道 (ページの og:image)。版は今の時刻を 1 時間で切ったもの。 */
+export function pollOgPath(p: { id: string }, nowMs: number): string {
+  return `/polls/${encodeURIComponent(p.id)}/og.png?v=${Math.floor(nowMs / 1000 / OG_VERSION_SECONDS)}`;
 }
 
 /** ブランドの短い名前と色 (/poll-pick/brands.json の 1 行)。 */
 export type PollBrand = { brandId: string; shortName: string; color?: string | null };
 
-/** ブランド限定でないお題の帯に並べるブランド (この順で上から)。 */
+/** ブランド限定でないお題の帯に並べるブランド (この順で左から)。 */
 const BAND_BRANDS = ["765as", "cg", "ml", "sidem", "sc", "gakuen"];
+
+/** 共有画像に並べる候補の数の上限 (縦長で 1 位 + 2〜6 位)。 */
+export const SHARE_ENTRIES = 6;
+
+/** 共有画像の候補 1 つの札のキー (名前と色を引く)。 */
+export function shareCardKeys(d: PollDetail): string[] {
+  if (d.votes_hidden) return [];
+  return d.entries.slice(0, SHARE_ENTRIES + 4).flatMap((e) => cardKeys(d.poll.target_type, e.entity_id));
+}
 
 /**
  * お題の共有画像に載せる値。ブランド限定のお題はそのブランドの名前と色、
  * それ以外 (全て・候補指定) は名前なしで全ブランドの色を帯に並べる。
+ * 候補は API の並び (票の多い順) のまま、名前を引けたものを上から。伏せたお題は候補を載せない。
  */
-export function pollOg(p: PollDetail["poll"], brands: PollBrand[], nowMs: number): PollOg {
+export function pollShare(d: PollDetail, cards: Record<string, Card>, brands: PollBrand[], nowMs: number): PollShare {
+  const p = d.poll;
   const byId = new Map(brands.map((b) => [b.brandId, b]));
   const color = (b: PollBrand | undefined) => (b?.color && /^#[0-9a-fA-F]{6}$/.test(b.color) ? [b.color] : []);
   const scoped = p.candidate_scope === "brand" ? (p.scope_brand_ids ?? []).map((id) => byId.get(id)).filter((b): b is PollBrand => !!b) : [];
+  const hidden = !!d.votes_hidden;
+  const voted = hidden ? [] : d.entries.filter((e) => e.vote_count > 0);
+  const entries = voted
+    .map((e) => {
+      const v = entryView(p.target_type, e.entity_id, cards);
+      if (!v) return null;
+      // 色は札の色 (曲・ユニット・ライブはブランド色、アイドルはメンバーカラー)。披露は曲の札。
+      const keys = cardKeys(p.target_type, e.entity_id);
+      const c = cards[keys[p.target_type === "performance" ? 1 : 0]!]?.color ?? null;
+      return { name: v.title, color: c, votes: e.vote_count };
+    })
+    .filter((e): e is NonNullable<typeof e> => e !== null)
+    .slice(0, SHARE_ENTRIES);
   return {
     title: p.title,
-    endsAt: p.ends_at,
-    open: isOpen(p.status, p.ends_at, nowMs),
+    description: p.description?.trim() || null,
     brandLabel: scoped.map((b) => b.shortName).join("・"),
     bandColors: scoped.length ? scoped.flatMap(color) : BAND_BRANDS.flatMap((id) => color(byId.get(id))),
+    endsAt: p.ends_at,
+    open: isOpen(p.status, p.ends_at, nowMs),
+    hidden,
+    entries,
+    entryCount: voted.length,
+    totalVotes: p.total_votes,
+    asOf: Math.floor(nowMs / 1000),
   };
 }
 
@@ -278,7 +311,7 @@ export function pollPage(d: PollDetail, cards: Record<string, Card>, nowMs: numb
       description: (p.description ?? `${TARGET_LABEL[p.target_type] ?? ""}のお題。いまの得票と、ログインして投票。`).slice(0, 120),
       canonical: `/polls/${p.id}/`,
       robots: p.status === "active" ? "index,follow" : "noindex,follow",
-      ogImage: pollOgPath(p),
+      ogImage: pollOgPath(p, nowMs),
     },
     main,
   };

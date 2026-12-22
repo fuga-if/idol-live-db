@@ -20,6 +20,8 @@ export type Card = {
   title: string;
   brand?: string | null;
   themeKey?: string;
+  /** ブランド色 (アイドルはメンバーカラー)。お題の共有画像の棒に使う。 */
+  color?: string | null;
   path: string;
   artworkUrl?: string | null;
   eventName?: string;
