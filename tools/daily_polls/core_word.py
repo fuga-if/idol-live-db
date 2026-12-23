@@ -25,7 +25,14 @@ _LATIN = "A-Za-z0-9０-９Ａ-Ｚ"
 # 漢字・カタカナ・英数のかたまり。「歌い出し」「お祭り」のように送りがなを挟むものも 1 つにする。
 _UNIT = f"(?:お|ご)?[{_KANJI}{_KANA}{_LATIN}○×&♡]+(?:[けりしいきみちせえ][{_KANJI}]+)?"
 _JOINED = re.compile(f"{_UNIT}(?:(?:の|、| )(?:{_UNIT}))*")
-_QUOTED = re.compile(r"[「『《｢]([^」』》｣]{2,10})[」』》｣]")
+_QUOTED = re.compile(r"[「『《｢]([^」』》｣]{2,})[」』》｣]")
+# 「BRAND NEW FIELD」のように空白でつながる英字の名前。途中で切ると別の名前になる。
+_ENGLISH_NAME = re.compile(r"[A-Za-z][A-Za-z'’!.&×-]*(?: [A-Za-z][A-Za-z'’!.&×-]*)+")
+# 「ROSE〜禁じられた恋〜」のように副題の付いた曲名。
+_WITH_SUBTITLE = re.compile(r"[^\s、。「」『』｢｣〜～]{1,12}([〜～])[^\s〜～]{1,12}\1")
+MAX_WIDTH = 10
+WHOLE = 4.0  # かぎかっこの中を丸ごと使うときの加点
+MAX_QUOTED_WIDTH = 14  # かぎかっこの中は途中で切らないので、少し長くても丸ごと使う
 _ENDS_KANJI = re.compile(f"[{_KANJI}]$")
 _OKURIGANA = re.compile(r"[しりきみけちびぎえめれげい](?=[がをにはのでとも、]|し|そう|曲|$)")
 _PARTICLE = re.compile(
@@ -51,7 +58,26 @@ def _trim(word: str) -> str:
 
 def _candidates(title: str) -> list[tuple[int, str, float]]:
     """(題の中の位置, 言葉, 加点) を並べる。"""
-    out: list[tuple[int, str, float]] = [(m.start(1), m.group(1), 4) for m in _QUOTED.finditer(title)]
+    quoted = [m.span(1) for m in _QUOTED.finditer(title)] + [m.span() for m in _WITH_SUBTITLE.finditer(title)]
+    names = [m.span() for m in _ENGLISH_NAME.finditer(title)]
+    out = [(a, title[a:b], WHOLE) for a, b in quoted]
+    for start, word, bonus in [(a, title[a:b], 0.0) for a, b in names] + _pieces(title):
+        end = start + len(word)
+        if any(_cuts(start, end, span) for span in names):
+            continue
+        # かっこの中が長くて丸ごと使えないときは、かっこの外の言葉を選ぶ。外に無いときだけ中から選ぶ。
+        inside = any(_cuts(start, end, span) for span in quoted)
+        out.append((start, word, bonus - 10 if inside else bonus))
+    return out
+
+
+def _cuts(start: int, end: int, span: tuple[int, int]) -> bool:
+    """[start, end) が span の途中で切れるか (丸ごと含むか、まったく重ならなければ切れない)。"""
+    return start < span[1] and end > span[0] and not (start <= span[0] and end >= span[1])
+
+
+def _pieces(title: str) -> list[tuple[int, str, float]]:
+    out: list[tuple[int, str, float]] = []
     for joined in _JOINED.finditer(title):
         units = [(u.start() + joined.start(), u.group()) for u in re.finditer(_UNIT, joined.group())]
         spans = [(start, word, 0.0) for start, word in units]
@@ -107,7 +133,7 @@ class CoreFinder:
             if word in STOP or re.sub(r"[ぁ-ん]+$", "", word) in STOP:
                 continue
             n = _width(word)
-            if n < 1.9 or n > 10:
+            if n < 1.9 or n > (MAX_QUOTED_WIDTH if bonus == WHOLE else MAX_WIDTH):
                 continue
             rarity = math.log(self._total / max(1, self._seen[word])) * 0.5
             score = min(n, 5) + (0.8 if start <= 6 else 0) + rarity + bonus - max(0, n - 8)
@@ -133,12 +159,13 @@ class CoreFinder:
 
 
 def split_title(title: str, core: Core) -> tuple[str, str, str]:
-    """題を (前置き, 核, 続き) に分ける。核に接するかぎかっこと句読点は核に付ける。"""
+    """題を (前置き, 核, 続き) に分ける。核を囲むかぎかっこと、直後の句読点は核に付ける。"""
     before, word, after = title[:core.start], core.word, title[core.start + len(core.word):]
-    if before and before[-1] in "「『《｢":
-        word, before = before[-1] + word, before[:-1]
-    if after and after[0] in "」』》｣":
-        word, after = word + after[0], after[1:]
+    opened = before[-1:] in tuple("「『《｢")
+    closed = after[:1] in tuple("」』》｣")
+    # かっこの片方だけが大きくならないように、両方が接しているときだけ付ける。
+    if opened and closed:
+        before, word, after = before[:-1], before[-1] + word + after[0], after[1:]
     if after and after[0] in "、。！？!?":  # 続きの頭が句読点にならないように
         word, after = word + after[0], after[1:]
     return before.strip(), word, after.strip()

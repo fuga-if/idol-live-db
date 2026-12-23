@@ -101,6 +101,14 @@ struct ContentView: View {
                     .environment(database)
                     .environment(syncEngine)
             }
+        #if DEBUG
+        // 称号ガチャの演出の見た目確認 (GACHA_DEMO。GachaDemo.swift)。
+        .fullScreenCover(isPresented: .constant(GachaDemo.mode != nil)) {
+            if let demo = GachaDemo.mode {
+                GachaShowView(request: GachaShowRequest(response: GachaDemo.response(demo)), brand: nil) { _ in }
+            }
+        }
+        #endif
         .tint(themeTint)
         // 再生中バーの引き直し。View ごとに持たせると 5 タブで 5 回引くので、
         // 状態が変わったとき 1 回だけここで回す。

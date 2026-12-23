@@ -21,6 +21,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -76,6 +77,8 @@ import com.fugaif.imaslivedb.ui.designsystem.ImasMeishiSticker
 fun MyProducerCardScreen(onBack: () -> Unit, onOpenCardCase: () -> Unit, onOpenImage: () -> Unit) {
     val context = LocalContext.current
     val module = remember { AppModule.from(context) }
+    // 付けている称号 (称号ガチャ)。自分の名刺の表に刷る。
+    val wornTitle by module.gachaRepository.worn.collectAsState()
     val uriHandler = LocalUriHandler.current
     val scope = rememberCoroutineScope()
 
@@ -115,7 +118,7 @@ fun MyProducerCardScreen(onBack: () -> Unit, onOpenCardCase: () -> Unit, onOpenI
         stickers = withContext(Dispatchers.IO) { ProducerCardDisplay.myStickers(context) }
         val mine = myCard
         val rec = record
-        val enc = if (mine != null && rec != null) ProducerCardAssembler.encode(mine, rec) else null
+        val enc = if (mine != null && rec != null) ProducerCardAssembler.encode(mine, rec, wornTitle) else null
         encoded = enc
         if (enc != null) {
             directory = ProducerCardDirectory.load(module, enc.card.oshiIdolIds, listOfNotNull(enc.card.nextShowId))
@@ -127,6 +130,7 @@ fun MyProducerCardScreen(onBack: () -> Unit, onOpenCardCase: () -> Unit, onOpenI
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { scope.launch { load() } }
     // 紙の名刺の書類カメラを電波のあるうちに入れておく (会場は圏外のことが多い)。
     LaunchedEffect(Unit) { prefetchPaperCardCamera(context) }
+    LaunchedEffect(Unit) { if (module.authService.state.value.isSignedIn) module.gachaRepository.refresh() }
     LaunchedEffect(Unit) {
         val offer = YearReportSource.offerYear(context)
         reportEntry = if (offer != null) offer to true else YearReportSource.years(context).firstOrNull()?.let { it to false }
@@ -162,8 +166,10 @@ fun MyProducerCardScreen(onBack: () -> Unit, onOpenCardCase: () -> Unit, onOpenI
                 enc != null -> {
                     // 名刺 1 枚。裏の QR は下の切り替え (交換用の QR / 自分の QR) と同じものを刷る。
                     val own = if (qrMode == QrMode.OWN) enc.card.qrUrl else null
+                    // 称号は QR に載せない間も、自分の名刺の表には出す (`producerCardTitleToEmbed`)。
+                    val shown = wornTitle?.takeIf { enc.card.title == null }?.let { enc.card.copy(title = it.cardTitle) } ?: enc.card
                     val content = rememberProducerCardContent(
-                        card = enc.card, directory = directory, ownImages = true, portraitUrl = portraitUrl,
+                        card = shown, directory = directory, ownImages = true, portraitUrl = portraitUrl,
                         portraitSource = portraitSource, face = face,
                         back = own?.let { ownQrBack(enc.card, it) }
                             ?: ImasProducerCardBack(

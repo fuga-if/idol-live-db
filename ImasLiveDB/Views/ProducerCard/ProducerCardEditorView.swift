@@ -163,6 +163,7 @@ struct ProducerCardEditorView: View {
                 }
 
                 designCard.id("look")
+                titleCard
                 photoCard
                 oshiCard.id("oshi")
                 linksCard.id("links")
@@ -309,6 +310,27 @@ struct ProducerCardEditorView: View {
             stickers: ProducerCardDisplay.stickers(placed),
             onOpenLink: nil, onOpenOshi: nil
         )
+    }
+
+    // MARK: - 称号
+
+    /// 付けている称号 (称号ガチャ)。付け外しはガチャのサーバー (PUT /me/title) に置く。
+    @ViewBuilder
+    private var titleCard: some View {
+        if AuthService.shared.isSignedIn {
+            ImasFormCard {
+                ImasFormField(label: "称号", imprint: "TITLE") {
+                    NavigationLink { GachaTitlePickerView() } label: {
+                        ImasNavRow(title: GachaStore.shared.worn?.title ?? "付けない",
+                                   subtitle: GachaStore.shared.worn.map { "\($0.rarity) · 称号ガチャで当てた称号" }
+                                       ?? "称号ガチャで当てた称号を名刺に付けられます",
+                                   systemImage: "rosette", subtitleLineLimit: 2)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .task { await GachaStore.shared.refresh() }
+        }
     }
 
     // MARK: - デザイン

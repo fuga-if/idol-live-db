@@ -1,0 +1,31 @@
+{
+ "title": "曲「Gradation」(ミリシタのイベント曲) の追加",
+ "author": "Claude",
+ "source": [
+  "https://x.com/imasml_theater/status/2133080431834919179 (歌唱アイドル 4 人)",
+  "https://www.youtube.com/watch?v=_8IvtuISmy0 (公式 MV。歌唱アイドルと作家クレジット)",
+  "https://idolmaster-official.jp/news/01_20610 (2026-12-16 イベント開催)",
+  "derived:release_date はイベント開始日。title_kana は曲名から起こした読み (公式未確認)"
+ ],
+ "songs": [
+  {
+   "id": "ml_gradation",
+   "title": "Gradation",
+   "title_kana": "ぐらでーしょん",
+   "brand_id": "ml",
+   "song_type": "unit",
+   "release_date": "2026-12-16",
+   "singer_label": "北沢志保、舞浜歩、天空橋朋花、豊川風花",
+   "lyricist": "Aira(Dream Monster)",
+   "composer": "Aira(Dream Monster)",
+   "arranger": "Aira(Dream Monster)",
+   "first_appearance_note": "ミリシタ イベント「プラチナスターツアービンゴ ～Gradation～」(2026-12-16) にて実装",
+   "original_singers": [
+    "ml_北沢志保",
+    "ml_舞浜歩",
+    "ml_天空橋朋花",
+    "ml_豊川風花"
+   ]
+  }
+ ]
+}

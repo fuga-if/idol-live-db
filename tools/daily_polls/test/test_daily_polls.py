@@ -51,6 +51,9 @@ class TestCoreWord(unittest.TestCase):
         "アイマス未履修、知らない人でも有名なアイドルは？", "なんか似てる2人", "ドヤ顔が似合うアイドル",
     ]
 
+    LONG = ("｢BRAND NEW FIELD1回分の茹で時間で良い感じの半熟卵が出来る｣というツイートがバズった後に"
+            "そのやり方でゆで卵を作ってるアイドルは？")
+
     def parts(self, title):
         return split_title(title, CoreFinder(self.TITLES).find(title))
 
@@ -63,8 +66,18 @@ class TestCoreWord(unittest.TestCase):
         self.assertEqual(self.parts("「三拍子」といえば思い浮かぶ曲は？"), ("", "「三拍子」", "といえば思い浮かぶ曲は？"))
         self.assertEqual(self.parts("アイマス未履修、知らない人でも有名なアイドルは？")[1], "アイマス未履修、")
 
+    def test_names_and_quotes_are_not_cut(self):
+        self.assertEqual(self.parts("CINDERELLA MASTERが出てほしいアイドル")[1], "CINDERELLA MASTER")
+        self.assertEqual(self.parts("ROSE〜禁じられた恋〜をカバーしてほしいユニットは？")[1], "ROSE〜禁じられた恋〜")
+        self.assertEqual(self.parts("「君のステージ衣装、本当は…」を歌ってほしいアイドル")[1], "「君のステージ衣装、本当は…」")
+
+    def test_a_long_quote_stays_whole_in_the_small_text(self):
+        before, word, _ = self.parts(self.LONG)
+        self.assertEqual(before, "｢BRAND NEW FIELD1回分の茹で時間で良い感じの半熟卵が出来る｣という")
+        self.assertEqual(word, "ツイート")
+
     def test_title_is_never_changed(self):
-        for title in self.TITLES + ["？", "あ", "っすドル", "あ" * 80, "ケーキ入刀です！"]:
+        for title in self.TITLES + [self.LONG, "？", "あ", "っすドル", "あ" * 80, "ケーキ入刀です！"]:
             self.assertEqual("".join(self.parts(title)), title)
 
 
@@ -204,6 +217,8 @@ class TestImages(unittest.TestCase):
                 # 折り返しは句読点を行頭に送らないので、1 字ぶんまでのはみ出しは許す。
                 for line in lines:
                     self.assertLessEqual(x + draw.width(line, "Regular", sub), right + sub, poll.title)
+                if before and draw.MARGIN + draw.width(before, "Regular", sub * 0.86) > x and count < 14:
+                    self.assertLessEqual(len(lines), 1, "続きが前置きに重なる: " + poll.title)
                 self.assertLessEqual(draw.MARGIN + draw.width(word, "ExtraBold", size), right, poll.title)
 
 

@@ -1,0 +1,51 @@
+{
+ "title": "曲「NAME US ZENITH!」(SideM・BATTLE FES ～Wanna step in～ の合同曲) の追加",
+ "author": "Claude",
+ "source": [
+  "https://x.com/SideM_official/status/2125546971943608636 (2026-11-25 MV 公開。歌・作詞・作曲・編曲)",
+  "https://www.youtube.com/watch?v=VAnlBA8FL2g (公式 MV。8 ユニット・24 名の合同曲)",
+  "derived:歌唱者は歌の 8 ユニットの所属アイドル 24 人。release_date は MV 公開日 (JST)。title_kana は曲名から起こした読み (公式未確認)"
+ ],
+ "songs": [
+  {
+   "id": "sidem_name_us_zenith",
+   "title": "NAME US ZENITH!",
+   "title_kana": "ねーむあすぜにす",
+   "brand_id": "sidem",
+   "song_type": "unit",
+   "release_date": "2026-11-25",
+   "unit_name": "Jupiter＆Altessimo＆Beit＆W＆Café Parade＆もふもふえん＆S.E.M＆C.FIRST",
+   "singer_label": "Jupiter＆Altessimo＆Beit＆W＆Café Parade＆もふもふえん＆S.E.M＆C.FIRST（天ヶ瀬冬馬、御手洗翔太、伊集院北斗、神楽麗、都築圭、鷹城恭二、ピエール、渡辺みのり、蒼井享介、蒼井悠介、神谷幸広、東雲荘一郎、アスラン＝ベルゼビュートⅡ世、卯月巻緒、水嶋咲、岡村直央、橘志狼、姫野かのん、硲道夫、舞田類、山下次郎、天峰秀、花園百々人、眉見鋭心）",
+   "lyricist": "真崎エリカ",
+   "composer": "本多友紀 (EverNest)",
+   "arranger": "本多友紀 (EverNest)、河合泰志",
+   "first_appearance_note": "315 Production presents F＠NTASTIC BATTLE FES ～Wanna step in～ の合同曲として MV を公開",
+   "original_singers": [
+    "sidem_天ヶ瀬冬馬",
+    "sidem_御手洗翔太",
+    "sidem_伊集院北斗",
+    "sidem_神楽麗",
+    "sidem_都築圭",
+    "sidem_鷹城恭二",
+    "sidem_ピエール",
+    "sidem_渡辺みのり",
+    "sidem_蒼井享介",
+    "sidem_蒼井悠介",
+    "sidem_神谷幸広",
+    "sidem_東雲荘一郎",
+    "sidem_アスランbbⅱ世",
+    "sidem_卯月巻緒",
+    "sidem_水嶋咲",
+    "sidem_岡村直央",
+    "sidem_橘志狼",
+    "sidem_姫野かのん",
+    "sidem_硲道夫",
+    "sidem_舞田類",
+    "sidem_山下次郎",
+    "sidem_天峰秀",
+    "sidem_花園百々人",
+    "sidem_眉見鋭心"
+   ]
+  }
+ ]
+}

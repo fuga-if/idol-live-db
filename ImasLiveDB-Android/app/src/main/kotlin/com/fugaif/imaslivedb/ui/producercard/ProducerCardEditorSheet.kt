@@ -6,6 +6,7 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material.icons.filled.MilitaryTech
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Crop
 import androidx.compose.material.icons.filled.PhotoLibrary
@@ -797,6 +798,38 @@ fun ProducerCardEditorSheet(
                                 onPlace = { placingStickers = true },
                                 onAdd = { pickSticker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
                             )
+                        }
+                    }
+
+                    // 付けている称号 (称号ガチャ)。付け外しはガチャのサーバー (PUT /me/title) に置く。
+                    if (module.authService.state.collectAsState().value.isSignedIn) {
+                        val worn by module.gachaRepository.worn.collectAsState()
+                        var pickingTitle by remember { mutableStateOf(false) }
+                        LaunchedEffect(Unit) { module.gachaRepository.refresh() }
+                        ImasFormCard {
+                            ImasFormField(label = "称号", imprint = "TITLE") {
+                                ImasNavRow(
+                                    title = worn?.title ?: "付けない",
+                                    subtitle = worn?.let { "${it.rarity} · 称号ガチャで当てた称号" } ?: "称号ガチャで当てた称号を名刺に付けられます",
+                                    icon = Icons.Filled.MilitaryTech,
+                                    subtitleLineLimit = 2,
+                                    onClick = { pickingTitle = true }
+                                )
+                            }
+                        }
+                        if (pickingTitle) {
+                            ModalBottomSheet(
+                                onDismissRequest = { pickingTitle = false },
+                                sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+                                containerColor = DS.bg
+                            ) {
+                                Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = DS.Space.section)) {
+                                    ImasSheetToolbar(ImasSheetToolbarKind.Read(onClose = { pickingTitle = false }))
+                                    Box(Modifier.padding(horizontal = DS.Space.screen)) {
+                                        com.fugaif.imaslivedb.ui.games.GachaTitlePickerContent(onDone = { pickingTitle = false })
+                                    }
+                                }
+                            }
                         }
                     }
 

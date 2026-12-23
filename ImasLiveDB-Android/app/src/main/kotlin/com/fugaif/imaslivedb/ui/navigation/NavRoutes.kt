@@ -292,6 +292,11 @@ sealed class NavRoutes(val route: String) {
         }
     }
     data object GamesSongGuessSetup : NavRoutes("games_songguess_setup")
+    /** 称号ガチャ (iOS `GachaView`)。演出と結果は同じ画面の上に全面で出す。 */
+    data object GamesGacha : NavRoutes("games_gacha")
+    data object GamesGachaTitles : NavRoutes("games_gacha_titles")
+    /** P名刺に付ける称号を選ぶ (iOS `GachaTitlePickerView`)。 */
+    data object GachaTitlePicker : NavRoutes("gacha_title_picker")
     data class GamesSongGuess(val brandIds: String, val mode: String) : NavRoutes("games_songguess/{brandIds}/{mode}") {
         companion object {
             const val ROUTE = "games_songguess/{brandIds}/{mode}"

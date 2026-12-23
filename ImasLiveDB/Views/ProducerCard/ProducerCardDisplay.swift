@@ -248,6 +248,7 @@ enum ProducerCardDisplay {
             sumiInk: cardFace.accentIdolId == nil,
             stickers: stickers,
             stats: showsRecord ? stats(card, oshiCount: oshi.count) : [],
+            title: card.title,
             back: Self.back(card, face: cardFace, payload: payload, qr: back),
             onOpenLink: onOpenLink,
             onOpenOshi: onOpenOshi

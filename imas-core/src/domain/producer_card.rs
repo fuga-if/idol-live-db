@@ -169,6 +169,30 @@ pub struct ProducerCard {
     /// `CardInk::Sumi` は墨一色。描く色は `producer_card_face` の `accent_idol_id`。
     #[uniffi(default = None)]
     pub ink: Option<CardInk>,
+    /// 付けている称号 (称号ガチャ)。None は載せない (中身に書かない)。
+    #[uniffi(default = None)]
+    pub title: Option<CardTitle>,
+}
+
+/// 名刺に付けた称号 (称号ガチャで当てたもの)。`kind` は song / idol / unit / event、
+/// `rarity` は N / R / SR / SSR / UR。`label` は称号の文字 (曲名・アイドル名など)。
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
+pub struct CardTitle {
+    pub kind: String,
+    pub label: String,
+    pub rarity: String,
+}
+
+/// 称号の文字の上限 (曲名・公演名が長くても QR に収める)。
+const MAX_TITLE_CHARS: usize = 60;
+const TITLE_KINDS: [&str; 4] = ["song", "idol", "unit", "event"];
+const TITLE_RARITIES: [&str; 5] = ["N", "R", "SR", "SSR", "UR"];
+
+/// 名刺に載せられる形の称号にする (知らない種類・レア度・空の文字は載せない。長い文字は切る)。
+pub fn normalize_card_title(t: &CardTitle) -> Option<CardTitle> {
+    let label = truncate_chars(t.label.trim(), MAX_TITLE_CHARS);
+    (TITLE_KINDS.contains(&t.kind.as_str()) && TITLE_RARITIES.contains(&t.rarity.as_str()) && !label.is_empty())
+        .then(|| CardTitle { kind: t.kind.clone(), label, rarity: t.rarity.clone() })
 }
 
 /// 自分の名刺を作るときの材料。数や公演はアプリの記録から、名前などは編集画面から。
@@ -198,6 +222,9 @@ pub struct ProducerCardInput {
     /// 刷る色 ([`ProducerCard::ink`])。名刺に載せない担当・先頭の担当を指したものは既定 (None) に揃える。
     #[uniffi(default = None)]
     pub ink: Option<CardInk>,
+    /// 付けている称号 ([`ProducerCard::title`])。
+    #[uniffi(default = None)]
+    pub title: Option<CardTitle>,
 }
 
 /// 組み上がった名刺と QR に入れる URL。
@@ -396,6 +423,7 @@ pub fn encode_producer_card(input: &ProducerCardInput) -> EncodedProducerCard {
             .clone()
             .filter(|id| card_id_bytes(id).is_some()),
         ink: None,
+        title: input.title.as_ref().and_then(normalize_card_title),
     };
     card.ink = card_ink_normalize(input.ink.as_ref(), &card.oshi_idol_ids);
 
@@ -1244,6 +1272,9 @@ const FLAG_DESIGN: u8 = 1 << 5;
 const FLAG_QR_URL: u8 = 1 << 6;
 const FLAG_EXT: u8 = 1 << 7;
 const EXT_CARD_ID: u8 = 1;
+/// 称号 (レア度 1 バイト・種類 1 バイト・文字)。
+const EXT_TITLE: u8 = 1 << 1;
+const EXT_KNOWN: u8 = EXT_CARD_ID | EXT_TITLE;
 /// 名刺 id のバイト数 (64 ビット。端末の数より十分に大きく、ぶつからない)。
 const CARD_ID_BYTES: usize = 8;
 
@@ -1294,6 +1325,21 @@ pub fn producer_card_new_id(seed: &str) -> String {
 /// - 編集画面の「古い版のアプリでは読めません」と「名刺 id を作り直す」は `producer_card_embeds_card_id` で切り替える。
 pub const PRODUCER_CARD_EMBEDS_CARD_ID: bool = false;
 
+/// 称号 (称号ガチャ) を名刺の中身 (QR・名刺ファイル) に載せるか。
+///
+/// 名刺 id と同じく続きの旗 (`EXT_TITLE`) に書くので、称号を読めない版 (2.3.0 まで) は称号の付いた名刺を
+/// 「読めない名刺」として扱う (誤読はしない)。読める版が行き渡ってから `true` にする。
+/// 載せない間も、自分の名刺の表示 (`producer_card_title_to_embed` を通さない手元の表示) には出してよい。
+pub const PRODUCER_CARD_EMBEDS_TITLE: bool = false;
+
+/// 自分の名刺を組むときに載せる称号。載せない間は None ([`PRODUCER_CARD_EMBEDS_TITLE`])。
+pub fn producer_card_title_to_embed(title: Option<&CardTitle>) -> Option<CardTitle> {
+    if !PRODUCER_CARD_EMBEDS_TITLE {
+        return None;
+    }
+    title.and_then(normalize_card_title)
+}
+
 /// 名刺 id を名刺に載せるか ([`PRODUCER_CARD_EMBEDS_CARD_ID`])。
 pub fn producer_card_embeds_card_id() -> bool {
     PRODUCER_CARD_EMBEDS_CARD_ID
@@ -1342,7 +1388,8 @@ fn write_card(card: &ProducerCard) -> Vec<u8> {
         flags |= FLAG_QR_URL;
     }
     let card_id = card.card_id.as_deref().and_then(card_id_bytes);
-    if card_id.is_some() {
+    let title = card.title.as_ref().and_then(normalize_card_title);
+    if card_id.is_some() || title.is_some() {
         flags |= FLAG_EXT;
     }
     w.push(flags);
@@ -1389,9 +1436,25 @@ fn write_card(card: &ProducerCard) -> Vec<u8> {
     if let Some(url) = &card.qr_url {
         put_str(&mut w, url);
     }
+    if card_id.is_some() || title.is_some() {
+        let mut ext = 0u8;
+        if card_id.is_some() {
+            ext |= EXT_CARD_ID;
+        }
+        if title.is_some() {
+            ext |= EXT_TITLE;
+        }
+        w.push(ext);
+    }
     if let Some(id) = card_id {
-        w.push(EXT_CARD_ID);
         w.extend_from_slice(&id);
+    }
+    if let Some(t) = &title {
+        let rarity = TITLE_RARITIES.iter().position(|r| *r == t.rarity).unwrap_or(0) as u8;
+        let kind = TITLE_KINDS.iter().position(|k| *k == t.kind).unwrap_or(0) as u8;
+        w.push(rarity);
+        w.push(kind);
+        put_str(&mut w, &t.label);
     }
     w
 }
@@ -1461,10 +1524,11 @@ fn read_card(bytes: &[u8]) -> Option<ProducerCard> {
         None
     };
     let mut card_id = None;
+    let mut title = None;
     if flags & FLAG_EXT != 0 {
         let ext = r.u8()?;
         // 知らない続きの旗が立っている名刺は、知らない項目が続いているはずなので読まない。
-        if ext & !EXT_CARD_ID != 0 {
+        if ext & !EXT_KNOWN != 0 {
             return None;
         }
         if ext & EXT_CARD_ID != 0 {
@@ -1473,6 +1537,15 @@ fn read_card(bytes: &[u8]) -> Option<ProducerCard> {
                 *b = r.u8()?;
             }
             card_id = Some(base64url_encode(&id));
+        }
+        if ext & EXT_TITLE != 0 {
+            let rarity = *TITLE_RARITIES.get(r.u8()? as usize)?;
+            let kind = *TITLE_KINDS.get(r.u8()? as usize)?;
+            let label = r.str()?;
+            if char_len(&label) > MAX_TITLE_CHARS || label.trim().is_empty() {
+                return None;
+            }
+            title = Some(CardTitle { kind: kind.into(), label, rarity: rarity.into() });
         }
     }
     if r.pos != bytes.len() || name.trim().is_empty() {
@@ -1517,6 +1590,7 @@ fn read_card(bytes: &[u8]) -> Option<ProducerCard> {
         show_brand_labels,
         card_id,
         ink,
+        title,
     })
 }
 
@@ -3058,6 +3132,26 @@ mod tests {
         );
     }
 
+    #[test]
+    fn title_round_trips_and_is_optional() {
+        let mut inp = input();
+        inp.title = Some(CardTitle { kind: "song".into(), label: " Thank You! ".into(), rarity: "SR".into() });
+        let enc = encode_producer_card(&inp);
+        let back = decode_producer_card(&enc.url).unwrap();
+        assert_eq!(back.title, Some(CardTitle { kind: "song".into(), label: "Thank You!".into(), rarity: "SR".into() }));
+        assert_eq!(back, enc.card);
+        // 名刺 id と一緒でも読める。
+        inp.card_id = Some(producer_card_new_id("seed"));
+        let enc = encode_producer_card(&inp);
+        assert_eq!(decode_producer_card(&enc.url).unwrap().title.unwrap().rarity, "SR");
+        // 知らないレア度は載せない (中身に書かない = 古いアプリでも読める)。
+        inp.card_id = None;
+        inp.title = Some(CardTitle { kind: "song".into(), label: "x".into(), rarity: "LR".into() });
+        let enc = encode_producer_card(&inp);
+        assert_eq!(enc.card.title, None);
+        assert_eq!(base64url_decode(&producer_card_payload(&enc.card)).unwrap()[1] & FLAG_EXT, 0);
+    }
+
     fn input() -> ProducerCardInput {
         ProducerCardInput {
             name: "ふがP".into(),
@@ -3092,6 +3186,7 @@ mod tests {
             qr_url: None,
             show_brand_labels: false,
             ink: None,
+            title: None,
             card_id: None,
         }
     }

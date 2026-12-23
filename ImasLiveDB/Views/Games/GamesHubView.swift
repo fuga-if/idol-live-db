@@ -46,6 +46,7 @@ struct GamesHubView: View {
             VStack(alignment: .leading, spacing: DS.sp5) {
                 stageTicket
                 gameList
+                gachaList
                 sortMakerList
             }
             .padding(DS.sp5)
@@ -179,6 +180,22 @@ struct GamesHubView: View {
                     }
                     .buttonStyle(.plain)
                 }
+            }
+        }
+    }
+
+    // MARK: - 称号ガチャ
+
+    /// Pポイントで引く称号ガチャ。点数を競うゲームではないので節を分ける。
+    private var gachaList: some View {
+        VStack(alignment: .leading, spacing: DS.sp3) {
+            ImasSectionHeader(title: "称号ガチャ")
+            ImasCardList {
+                NavigationLink { GachaView() } label: {
+                    hubRow(systemImage: "ticket", title: "称号ガチャ",
+                           subtitle: "Pポイントで引いて、曲・アイドル・ユニット・公演の称号を集める", state: nil)
+                }
+                .buttonStyle(.plain)
             }
         }
     }

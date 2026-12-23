@@ -4,7 +4,7 @@ use crate::domain::producer_card::{
     CardCaseEntry, CardCaseSection, CardCommon, CardDesign, CardDesignInfo, CardFace,
     CardFileContents, CardFileImage, CardFileTypeInfo, CardInk, CardInkChoice, CardLink,
     CardLinkKind, CardLinkKindInfo, CardLinkView, CardNameFont, CardNameFontInfo, CardOshiEntry,
-    CardOshiPicks, CardPhotoShape, CardPhotoSource, CardRecordSummary, CardShowRef,
+    CardOshiPicks, CardPhotoShape, CardPhotoSource, CardRecordSummary, CardShowRef, CardTitle,
     EncodedProducerCard, ProducerCard, ProducerCardInput, ProducerCardInputError,
     ProducerCardLimits, ScannedCode,
 };
@@ -130,6 +130,18 @@ pub fn producer_card_embeds_card_id() -> bool {
 #[uniffi::export]
 pub fn producer_card_id_to_embed(card_id: Option<String>) -> Option<String> {
     crate::domain::producer_card::producer_card_id_to_embed(card_id.as_deref())
+}
+
+/// 自分の名刺を組むときに載せる称号 (載せない間は None。`PRODUCER_CARD_EMBEDS_TITLE`)。
+#[uniffi::export]
+pub fn producer_card_title_to_embed(title: Option<CardTitle>) -> Option<CardTitle> {
+    crate::domain::producer_card::producer_card_title_to_embed(title.as_ref())
+}
+
+/// 名刺に載せられる形の称号にする (知らない種類・レア度・空の文字は None)。
+#[uniffi::export]
+pub fn producer_card_normalize_title(title: CardTitle) -> Option<CardTitle> {
+    crate::domain::producer_card::normalize_card_title(&title)
 }
 
 /// 名刺 id の形として正しいか。

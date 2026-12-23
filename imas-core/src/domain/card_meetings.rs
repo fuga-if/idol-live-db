@@ -503,6 +503,7 @@ mod tests {
             qr_url: None,
             show_brand_labels: false,
             ink: None,
+            title: None,
             card_id: card_id.map(str::to_string),
         });
         producer_card_payload(&enc.card)
@@ -545,6 +546,7 @@ mod tests {
             qr_url: None,
             show_brand_labels: false,
             ink: None,
+            title: None,
             card_id: card_id.map(str::to_string),
         });
         producer_card_payload(&enc.card)

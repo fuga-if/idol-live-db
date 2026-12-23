@@ -315,6 +315,7 @@ fun rememberProducerCardContent(
             sumiInk = cardFace.accentIdolId == null,
             stickers = stickers,
             stats = if (showsRecord) ProducerCardDisplay.stats(card, oshi.size) else emptyList(),
+            title = card.title,
             back = back ?: ImasProducerCardBack(
                 qr = producerCardUrlFromPayload(payload ?: producerCardPayload(card)),
                 issuedLabel = cardFace.issuedLabel,

@@ -147,6 +147,7 @@ pub mod song_dates;
 pub mod song_streams;
 pub mod song_detail_queries;
 pub mod song_family;
+pub mod gacha;
 pub mod song_guess;
 pub mod song_list_filtering;
 pub mod song_list_queries;
