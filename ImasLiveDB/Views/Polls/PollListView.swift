@@ -6,6 +6,8 @@ import SwiftUI
 enum PollRoute: Hashable {
     case list           // みんなの投票一覧 (PollListView)
     case detail(String) // pollId
+    case images         // お題の画像 (運営だけ)
+    case image(DailyPollImageRoute) // お題の画像の 1 枚
 }
 
 /// `PollRoute` の行き先。プロデュースのスタックとサイドバーの「みんなの投票」の
@@ -17,6 +19,8 @@ struct PollRouteView: View {
         switch route {
         case .list: PollListView()
         case let .detail(pollId): PollDetailView(pollId: pollId)
+        case .images: DailyPollImagesView()
+        case let .image(route): DailyPollImageDetailView(route: route)
         }
     }
 }
@@ -73,7 +77,11 @@ struct PollListView: View {
             .navigationTitle("みんなの投票")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    if AuthService.shared.isAdmin {
+                        NavigationLink(value: PollRoute.images) { Image(systemName: "photo") }
+                            .accessibilityLabel("お題の画像")
+                    }
                     if AuthService.shared.isSignedIn {
                         ImasToolbarButton(systemImage: "plus", label: "お題を作成") {
                             AppAnalytics.tap("poll_list.create")

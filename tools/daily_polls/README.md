@@ -44,3 +44,10 @@ Pillow (libraqm 付き) が要る。
 
 ブラウザを機械で動かして投稿するのは X の決まりで禁止されている (アカウントの凍結もありうる)。
 自動で出すなら X API を使う。
+
+## アプリ側
+
+同じ画像を、iPhone アプリの「みんなの投票」の右上 (運営だけに出る) からも作れる。
+選び方と大きく見せる言葉は `imas-core/src/domain/daily_poll_post.rs`、描き方は
+`ImasLiveDB/Views/Share/DailyPollImageRenderer.swift` に移してある。決まりを変えるときは両方を直す
+(言葉の選び方を変えたら `imas-core/tests/fixtures/daily_poll_words.tsv` も書き出し直す)。

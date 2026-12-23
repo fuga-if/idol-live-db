@@ -34,6 +34,7 @@ pub mod mastery;
 pub mod now_playing;
 pub mod spotify;
 pub mod oshi_theme_resolution;
+pub mod daily_poll_post;
 pub mod poll_result_card;
 pub mod poll_category;
 pub mod poll_comments;

@@ -101,6 +101,7 @@ pub mod personas;
 pub mod play_counts;
 pub mod play_queue;
 pub mod prep_dj;
+pub mod daily_poll_post;
 pub mod poll_result_card;
 pub mod poll_category;
 pub mod poll_comments;
