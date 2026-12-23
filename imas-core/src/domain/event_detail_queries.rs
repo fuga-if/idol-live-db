@@ -2591,7 +2591,7 @@ mod tests {
 
         // 当日を「今後」に入れる 2 つの規則と同じ向きであること。
         assert!(jst_is_today_or_later(today.clone(), epoch_of(&today)));
-        let groups = group_events_by_year(&[Some(today.clone())], true, &today);
+        let groups = group_events_by_year(&[Some(today.clone())], &[], true, &today);
         assert!(
             !groups.is_empty(),
             "group_events_by_year は当日を今後に入れるはず"

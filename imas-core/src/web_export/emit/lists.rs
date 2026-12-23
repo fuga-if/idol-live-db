@@ -65,7 +65,8 @@ fn year_groups(
     with_brand: bool,
 ) -> Vec<YearBucket> {
     let dates: Vec<Option<String>> = records.iter().map(|r| r.first_date.clone()).collect();
-    group_events_by_year(&dates, upcoming, &ctx.today)
+    let last_dates: Vec<Option<String>> = records.iter().map(|r| r.last_date.clone()).collect();
+    group_events_by_year(&dates, &last_dates, upcoming, &ctx.today)
         .into_iter()
         .map(|g| YearBucket {
             key: g

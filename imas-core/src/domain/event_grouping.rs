@@ -4,8 +4,8 @@
 //! DB にも UI にも依存しない純粋ロジックなので単体テスト可能。
 //! iOS `groupEventsByYear` (EventGrouping.swift) の一次実装。
 //!
-//! FFI 境界はエンティティ全体を渡さず、判定に要る唯一のフィールドである
-//! 初回公演日 (`first_dates`) の射影を渡して「年ラベル + index 列」を返す形にしている
+//! FFI 境界はエンティティ全体を渡さず、判定に要る初回公演日 (`first_dates`) と
+//! 最終公演日 (`last_dates`) の射影を渡して「年ラベル + index 列」を返す形にしている
 //! (1 ユーザー操作 = 1 FFI 呼び出し。呼び出し側は自国の配列を index で引き直す)。
 //!
 //! `today_key` を引数で受けるのは環境値 (現在時刻) を持ち込まないため。呼び出し側は
@@ -156,7 +156,9 @@ pub fn event_is_upcoming(
 /// 時系列フィルタ + 年度グルーピングを適用し、年度グループの配列を返す。
 ///
 /// - `first_dates`: 事前フィルタ済みイベント列の初回公演日の射影 ("YYYY-MM-DD"。
-///   "YYYY" や "YYYY-MM" の部分日付、未定の `None` もあり得る)。
+///   "YYYY" や "YYYY-MM" の部分日付、未定の `None` もあり得る)。年ラベルと並び順はこれで決める。
+/// - `last_dates`: 同じ並びの最終公演日。**今後/開催済みはこちらで決める** ([`event_is_upcoming`])。
+///   複数日のライブを DAY2 の当日に開催済みへ移さないため。`None` や足りない要素は初日で見る。
 /// - `upcoming`: true=今後の予定 (近い順/昇順)、false=開催済み (新しい順/降順)。
 /// - `today_key`: 今日 "YYYY-MM-DD"。今後/開催済みの境界 (境界日ちょうどは今後側)。
 ///
@@ -164,6 +166,7 @@ pub fn event_is_upcoming(
 /// 日付不明 (4 桁未満・None) は開催済みに入れず今後タブにのみ残す (登録途中の予定扱い)。
 pub fn group_events_by_year(
     first_dates: &[Option<String>],
+    last_dates: &[Option<String>],
     upcoming: bool,
     today_key: &str,
 ) -> Vec<EventYearGroup> {
@@ -173,7 +176,8 @@ pub fn group_events_by_year(
             // 日付不明は「今後」にのみ残す。
             return upcoming.then_some((i as u32, None));
         };
-        let keep = is_upcoming_on(date, today_key) == upcoming;
+        let last = year_date_key(last_dates.get(i).and_then(|d| d.as_deref()));
+        let keep = event_is_upcoming(Some(date), last, today_key) == upcoming;
         keep.then_some((i as u32, Some(date)))
     });
 
@@ -242,7 +246,7 @@ mod tests {
         // [a=2026-07-01, past=2025-01-01, c=2026-06-20]
         let input = dates(&[Some("2026-07-01"), Some("2025-01-01"), Some("2026-06-20")]);
 
-        let groups = group_events_by_year(&input, true, TODAY);
+        let groups = group_events_by_year(&input, &input, true, TODAY);
 
         // 過去 (2025) は除外。2026 のみ、近い順 (c=06-20 → a=07-01)。
         assert_eq!(years(&groups), vec!["2026年"]);
@@ -255,7 +259,7 @@ mod tests {
         // [a=2025-03-01, b=2024-12-01, future=2026-07-01]
         let input = dates(&[Some("2025-03-01"), Some("2024-12-01"), Some("2026-07-01")]);
 
-        let groups = group_events_by_year(&input, false, TODAY);
+        let groups = group_events_by_year(&input, &input, false, TODAY);
 
         // 未来 (2026-07) は除外。年は降順。
         assert_eq!(years(&groups), vec!["2025年", "2024年"]);
@@ -267,7 +271,7 @@ mod tests {
         // [old=2025-01-10, new=2025-09-10]
         let input = dates(&[Some("2025-01-10"), Some("2025-09-10")]);
 
-        let groups = group_events_by_year(&input, false, TODAY);
+        let groups = group_events_by_year(&input, &input, false, TODAY);
 
         assert_eq!(years(&groups), vec!["2025年"]);
         // 開催済みは新しい順。
@@ -280,15 +284,48 @@ mod tests {
         // [a=2026-07-01, unknown=None]
         let input = dates(&[Some("2026-07-01"), None]);
 
-        let upcoming = group_events_by_year(&input, true, TODAY);
+        let upcoming = group_events_by_year(&input, &input, true, TODAY);
         assert_eq!(years(&upcoming), vec!["2026年", "日程未定"]); // 日程未定は末尾
         assert_eq!(upcoming[1].indices, vec![1]);
 
-        let past = group_events_by_year(&input, false, TODAY);
+        let past = group_events_by_year(&input, &input, false, TODAY);
         assert!(!past.iter().any(|g| g.year == "日程未定")); // 開催済みには出ない
     }
 
     // --- 追加の境界ケース (iOS テストに無い分) ---
+
+    /// 複数日のライブは最終日が過ぎるまで今後側 (2026-12-27 の F＠NTASTIC 長野 DAY2 の形。
+    /// 1 月の幕張公演も同じイベント)。年ラベルは初日の年のまま。
+    #[test]
+    fn 複数日のライブは最終日が過ぎるまで開催済みに入れない() {
+        let first = dates(&[Some("2026-12-26"), Some("2026-12-26")]);
+        let last = dates(&[Some("2027-01-24"), Some("2026-12-27")]);
+        let side = |upcoming, today| {
+            let groups = group_events_by_year(&first, &last, upcoming, today);
+            groups.into_iter().map(|g| (g.year, g.indices)).collect::<Vec<_>>()
+        };
+        let y = || "2026年".to_string();
+
+        // DAY2 の当日: どちらも今後側だけに居る。
+        assert_eq!(side(true, "2026-12-27"), vec![(y(), vec![0, 1])]);
+        assert!(side(false, "2026-12-27").is_empty());
+        // 翌日: 終わった方だけ開催済みへ。
+        assert_eq!(side(true, "2026-12-28"), vec![(y(), vec![0])]);
+        assert_eq!(side(false, "2026-12-28"), vec![(y(), vec![1])]);
+        // 幕張の最終日とその翌日。
+        assert_eq!(side(true, "2027-01-24"), vec![(y(), vec![0])]);
+        assert_eq!(side(false, "2027-01-25"), vec![(y(), vec![0, 1])]);
+    }
+
+    /// 最終日が分からないものは初日で見る (年で絞った一覧は最終日を持たない)。
+    #[test]
+    fn 最終日が無ければ初日で分ける() {
+        let first = dates(&[Some("2026-06-17"), Some("2026-06-18")]);
+        for last in [dates(&[None, None]), Vec::new()] {
+            assert_eq!(group_events_by_year(&first, &last, true, TODAY)[0].indices, vec![1]);
+            assert_eq!(group_events_by_year(&first, &last, false, TODAY)[0].indices, vec![0]);
+        }
+    }
 
     #[test]
     fn 部分日付は精度を揃えて比べる() {
@@ -321,12 +358,12 @@ mod tests {
         // [今年 (日付未確定), 今月 (日未確定), 昨年 (日付未確定)]
         let input = dates(&[Some("2026"), Some("2026-06"), Some("2025")]);
 
-        let upcoming = group_events_by_year(&input, true, TODAY);
+        let upcoming = group_events_by_year(&input, &input, true, TODAY);
         // "2026" >= "2026"、"2026-06" >= "2026-06" → 今年分は今後側に残る。
         assert_eq!(years(&upcoming), vec!["2026年"]);
         assert_eq!(upcoming[0].indices, vec![0, 1]);
 
-        let past = group_events_by_year(&input, false, TODAY);
+        let past = group_events_by_year(&input, &input, false, TODAY);
         // "2025" < "2026" → 昨年分だけ開催済み。
         assert_eq!(years(&past), vec!["2025年"]);
         assert_eq!(past[0].indices, vec![2]);
@@ -337,13 +374,13 @@ mod tests {
     fn too_short_date_is_treated_as_unknown() {
         let input = dates(&[Some("20"), Some("")]);
 
-        let upcoming = group_events_by_year(&input, true, TODAY);
+        let upcoming = group_events_by_year(&input, &input, true, TODAY);
         assert_eq!(years(&upcoming), vec!["日程未定"]);
         // グループ内ソートは年キーでなく生の日付 (無ければ "") の昇順なので、
         // "" が "20" より前に来る (Swift 原本 `l.firstDate ?? ""` と同じ挙動)。
         assert_eq!(upcoming[0].indices, vec![1, 0]);
 
-        assert!(group_events_by_year(&input, false, TODAY).is_empty());
+        assert!(group_events_by_year(&input, &input, false, TODAY).is_empty());
     }
 
     /// 同日イベントはもとの並び (入力順) を保つ (安定ソート)。
@@ -351,7 +388,7 @@ mod tests {
     fn same_date_events_keep_input_order() {
         let input = dates(&[Some("2026-07-01"), Some("2026-07-01"), Some("2026-06-20")]);
 
-        let groups = group_events_by_year(&input, true, TODAY);
+        let groups = group_events_by_year(&input, &input, true, TODAY);
 
         assert_eq!(groups[0].indices, vec![2, 0, 1]);
     }

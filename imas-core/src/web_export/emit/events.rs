@@ -82,7 +82,7 @@ pub fn event_page(ctx: &Ctx, event_id: &str) -> Option<EventPage> {
         joint_brands: ctx.joint_brand_refs(record.joint_brand_ids.as_deref()),
         kind: record.kind.clone(),
         kind_label: content::kind_label(&record.kind).to_string(),
-        is_upcoming: is_upcoming(ctx, first_date.as_deref()),
+        is_upcoming: is_upcoming(ctx, first_date.as_deref(), last_date.as_deref()),
         date_display: range_label_ja(first_date.as_deref(), last_date.as_deref(), &ctx.today),
         date_badge: first_date.as_deref().map(DateBadge::from_ymd),
         tabs: detail_tabs(detail_tabs_rule::event_detail_tabs(
@@ -129,9 +129,10 @@ fn show_stat_tiles(setlist_count: u32, cast_count: u32) -> Vec<StatTile> {
 /// **`>=` をここに書かない。** 分割規則は `event_grouping::group_events_by_year` が持って
 /// いるので、1 要素で呼んで空でないかを見る。一覧とページで境界日の扱いがずれないための
 /// 遠回り (境界日はどちらでも upcoming 側)。
-fn is_upcoming(ctx: &Ctx, first_date: Option<&str>) -> bool {
-    let dates = [first_date.map(str::to_string)];
-    !group_events_by_year(&dates, true, &ctx.today).is_empty()
+fn is_upcoming(ctx: &Ctx, first_date: Option<&str>, last_date: Option<&str>) -> bool {
+    let first = [first_date.map(str::to_string)];
+    let last = [last_date.map(str::to_string)];
+    !group_events_by_year(&first, &last, true, &ctx.today).is_empty()
 }
 
 /// 円盤の種別表記。種別が分からないものは「リリース」。
@@ -318,7 +319,7 @@ pub fn show_page(ctx: &Ctx, show_id: &str) -> Option<ShowPage> {
     let forecast = ctx
         .forecasts
         .get(show_id)
-        .filter(|_| setlist_is_empty && is_upcoming(ctx, Some(&show.date)))
+        .filter(|_| setlist_is_empty && is_upcoming(ctx, Some(&show.date), None))
         .map(|f| ShowForecast {
             title: content::FORECAST_TITLE.to_string(),
             lede: content::forecast_lede(f.training_show_count),
@@ -347,7 +348,7 @@ pub fn show_page(ctx: &Ctx, show_id: &str) -> Option<ShowPage> {
         heading: identity.heading,
         show_label: identity.label,
         date_badge: DateBadge::from_ymd(&show.date),
-        is_upcoming: is_upcoming(ctx, Some(&show.date)),
+        is_upcoming: is_upcoming(ctx, Some(&show.date), None),
         theme_key: ctx.brand_theme(brand_id.as_deref()),
         brand: brand_id.as_deref().and_then(|b| ctx.brand_ref(b)),
         fact_rows: show_fact_rows(&show, venue.as_ref()),

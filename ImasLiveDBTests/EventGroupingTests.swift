@@ -7,13 +7,13 @@ import XCTest
 /// コアに正しく渡し・受け取れていることを見る配線のスモークテストと、Swift にしか無い処理のテスト (Q-13)。
 final class EventGroupingTests: XCTestCase {
 
-    private func makeEW(_ id: String, _ date: String?) -> EventWithDate {
+    private func makeEW(_ id: String, _ date: String?, last: String? = nil) -> EventWithDate {
         let event = Event(
             id: id, brandId: nil, name: "E\(id)", eventType: "",
             isStreaming: false, isSolo: false, kind: "live",
             ticketOpenDate: nil, ticketDeadline: nil, ticketLotteryDate: nil,
             ticketUrl: nil, jointBrandIds: nil)
-        return EventWithDate(event: event, firstDate: date, lastDate: date)
+        return EventWithDate(event: event, firstDate: date, lastDate: last ?? date)
     }
 
     func testUnknownDateAppearsInUpcomingAtEndOnly() {
@@ -27,5 +27,14 @@ final class EventGroupingTests: XCTestCase {
 
         let past = groupEventsByYear(events, upcoming: false, todayKey: today)
         XCTAssertFalse(past.contains { $0.year == "日程未定" }) // 開催済みには出ない
+    }
+
+    /// 最終日もコアに渡っていること (DAY2 の当日に開催済みへ移らない)。
+    func testMultiDayEventStaysUpcomingOnItsLastDay() {
+        let events = [makeEW("two-days", "2026-12-26", last: "2026-12-27")]
+
+        XCTAssertEqual(groupEventsByYear(events, upcoming: true, todayKey: "2026-12-27").count, 1)
+        XCTAssertTrue(groupEventsByYear(events, upcoming: false, todayKey: "2026-12-27").isEmpty)
+        XCTAssertEqual(groupEventsByYear(events, upcoming: false, todayKey: "2026-12-28").count, 1)
     }
 }
