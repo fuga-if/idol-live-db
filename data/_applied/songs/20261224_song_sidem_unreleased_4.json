@@ -1,0 +1,118 @@
+{
+ "title": "SideM の発売前の曲「感嘆の夢」「Jubilant Refrain」「ありったけのPure Sweet」「Spicy trap」の追加",
+ "author": "claude (daily-data-crawl 2026-12-24)",
+ "source": [
+  "https://www.lantis.jp/sidem/releaseinfo/release_LACM-24795.html (感嘆の夢。発売日・歌・作家)",
+  "https://www.lantis.jp/sidem/releaseinfo/release_LACM-24856.html (Jubilant Refrain【Jupiter盤】。発売日・歌・作家)",
+  "https://www.lantis.jp/sidem/releaseinfo/release_LACA-25333.html / https://idolmaster-official.jp/news/01_20617 (～What's it taste like?～ Sweet。発売日・歌 315 STARS (フィジカルVer.)。初回盤のソロVer. が 15 曲)",
+  "https://www.lantis.jp/sidem/releaseinfo/release_LACA-25335.html / https://idolmaster-official.jp/news/01_20650 (～What's it taste like?～ Spicy。発売日・歌 315 STARS (インテリVer.)。初回盤のソロVer. が 18 曲)",
+  "https://github.com/fuga-if/idol-live-db/issues/524 / 544 (曲名「ありったけのPure Sweet」「Spicy trap」は曲一覧の表記。レーベルのページは「新曲」のままで公式未確認)",
+  "derived:フィジカル 15 人・インテリ 18 人は登録済みの同じ編成 (sidem_red_hot_beat / sidem_anywhere) から。ソロVer. の曲数と一致。release_date は CD 発売日。title_kana は曲名から起こした読み (公式未確認)。TRIGGER の 3 人は DB にいないので singer_label にだけ書いた"
+ ],
+ "songs": [
+  {
+   "id": "sidem_感嘆の夢",
+   "title": "感嘆の夢",
+   "title_kana": "かんたんのゆめ",
+   "brand_id": "sidem",
+   "song_type": "unit",
+   "release_date": "2027-01-27",
+   "cd_release_date": "2027-01-27",
+   "unit_id": "彩",
+   "unit_name": "彩",
+   "singer_label": "彩（猫柳キリオ、華村翔真、清澄九郎）",
+   "lyricist": "松井洋平",
+   "composer": "ByRIN (TRYTONELABO)",
+   "arranger": "ByRIN (TRYTONELABO)",
+   "cd_series": "THE IDOLM@STER SideM ～P@SSION CHALLENGE We are 315!～ MONTHLY THEME SONG 15 彩",
+   "original_singers": [
+    "sidem_猫柳キリオ",
+    "sidem_華村翔真",
+    "sidem_清澄九郎"
+   ]
+  },
+  {
+   "id": "sidem_jubilant_refrain",
+   "title": "Jubilant Refrain",
+   "title_kana": "じゅびらんとりふれいん",
+   "brand_id": "sidem",
+   "song_type": "unit",
+   "release_date": "2027-02-24",
+   "cd_release_date": "2027-02-24",
+   "unit_name": "Jupiter & TRIGGER",
+   "singer_label": "Jupiter & TRIGGER（天ヶ瀬冬馬、御手洗翔太、伊集院北斗、八乙女楽、九条天、十龍之介）",
+   "lyricist": "結城アイラ",
+   "composer": "イワツボコーダイ",
+   "arranger": "イワツボコーダイ",
+   "cd_series": "Jupiter × TRIGGER F@NTASTIC VISIBLIVE FES \"JubilanT\" COLLABORATION SONG 「Jubilant Refrain」",
+   "original_singers": [
+    "sidem_天ヶ瀬冬馬",
+    "sidem_御手洗翔太",
+    "sidem_伊集院北斗"
+   ]
+  },
+  {
+   "id": "sidem_ありったけのpure_sweet",
+   "title": "ありったけのPure Sweet",
+   "title_kana": "ありったけのぴゅあすいーと",
+   "brand_id": "sidem",
+   "song_type": "unit",
+   "release_date": "2027-02-24",
+   "cd_release_date": "2027-02-24",
+   "unit_id": "unit_315_starsフィジカルver",
+   "unit_name": "315 STARS (フィジカル Ver.)",
+   "singer_label": "315 STARS(フィジカルVer.)（天ヶ瀬冬馬、天道輝、渡辺みのり、木村龍、秋山隼人、伊瀬谷四季、紅井朱雀、アスラン＝ベルゼビュートⅡ世、水嶋咲、橘志狼、大河タケル、円城寺道流、牙崎漣、兜大吾、眉見鋭心）",
+   "cd_series": "THE IDOLM@STER SideM ～What's it taste like?～ Sweet",
+   "original_singers": [
+    "sidem_アスランbbⅱ世",
+    "sidem_伊瀬谷四季",
+    "sidem_兜大吾",
+    "sidem_円城寺道流",
+    "sidem_大河タケル",
+    "sidem_天ヶ瀬冬馬",
+    "sidem_天道輝",
+    "sidem_木村龍",
+    "sidem_橘志狼",
+    "sidem_水嶋咲",
+    "sidem_渡辺みのり",
+    "sidem_牙崎漣",
+    "sidem_眉見鋭心",
+    "sidem_秋山隼人",
+    "sidem_紅井朱雀"
+   ]
+  },
+  {
+   "id": "sidem_spicy_trap",
+   "title": "Spicy trap",
+   "title_kana": "すぱいしーとらっぷ",
+   "brand_id": "sidem",
+   "song_type": "unit",
+   "release_date": "2027-03-03",
+   "cd_release_date": "2027-03-03",
+   "unit_id": "unit_315_starsインテリ_ver",
+   "unit_name": "315 STARS (インテリ Ver.)",
+   "singer_label": "315 STARS(インテリVer.)（伊集院北斗、桜庭薫、神楽麗、鷹城恭二、蒼井享介、握野英雄、猫柳キリオ、冬美旬、榊夏来、黒野玄武、東雲荘一郎、岡村直央、硲道夫、山下次郎、九十九一希、葛之葉雨彦、古論クリス、天峰秀）",
+   "cd_series": "THE IDOLM@STER SideM ～What's it taste like?～ Spicy",
+   "original_singers": [
+    "sidem_九十九一希",
+    "sidem_伊集院北斗",
+    "sidem_冬美旬",
+    "sidem_古論クリス",
+    "sidem_天峰秀",
+    "sidem_山下次郎",
+    "sidem_岡村直央",
+    "sidem_握野英雄",
+    "sidem_東雲荘一郎",
+    "sidem_桜庭薫",
+    "sidem_榊夏来",
+    "sidem_猫柳キリオ",
+    "sidem_硲道夫",
+    "sidem_神楽麗",
+    "sidem_葛之葉雨彦",
+    "sidem_蒼井享介",
+    "sidem_鷹城恭二",
+    "sidem_黒野玄武"
+   ]
+  }
+ ]
+}

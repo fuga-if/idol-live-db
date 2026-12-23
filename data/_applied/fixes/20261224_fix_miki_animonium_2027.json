@@ -1,0 +1,23 @@
+{
+ "title": "星井美希 ANIMONIUM 2027 の告知ページと会場",
+ "author": "claude (daily-data-crawl 2026-12-24)",
+ "source": "https://idolmaster-official.jp/news/01_20687",
+ "fixes": [
+  {
+   "table": "events",
+   "id": "ev_miki_hoshii_solo_showcase_the_future_spotlight_in_animonium_2027",
+   "fields": {
+    "ticket_url": "https://idolmaster-official.jp/news/01_20687.html"
+   },
+   "note": "公式ポータルの観覧チケット申込の告知"
+  },
+  {
+   "table": "shows",
+   "id": "sh_miki_hoshii_solo_showcase_the_future_spotlight_in_animonium_2027_1",
+   "fields": {
+    "venue_id": "venue_バンコク・paragonhall(siamparagon5thfl.)"
+   },
+   "note": "会場はサイアム・パラゴン 5階 パラゴンホール。登録済みの会場と同じ場所"
+  }
+ ]
+}
