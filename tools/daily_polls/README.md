@@ -1,7 +1,17 @@
 # 受付中のお題を毎日 X に出すための画像と文
 
-`.github/workflows/daily-polls.yml` が毎日 11:07 (日本時間) に動き、画像 3 枚と投稿の文を作って成果物
-`daily-polls-日付` に置く。**投稿はしない** (出し方は決まっていない)。
+`.github/workflows/daily-polls.yml` が毎朝動き、画像 3 枚と投稿の文を作って枝 `bot/daily-polls` に置く
+(いちばん新しい 1 回分だけ)。**投稿はしない。** 運営が X に手で出す (2026-12-23 に決定)。
+
+取り方 (ログインは要らない):
+
+```
+git clone --depth 1 --branch bot/daily-polls https://github.com/fuga-if/idol-live-db out
+```
+
+`made-at.txt` が作った日時 (日本時間)。今日の日付でなければ、その日の分はまだできていない。
+
+手元で作るとき:
 
 ```
 python3 tools/daily_polls/make.py --remote --out out/            # 本番 D1 から (オーナーのみ。読むだけ)
