@@ -89,7 +89,9 @@ def _text(d: ImageDraw.ImageDraw, x: float, y: float, text: str, weight: str, si
 def _wrap(text: str, size: float, room: float) -> list[str]:
     if width(text, "Regular", size) <= room:
         return [text]
-    halves = [(text[:m.start()], text[m.start():]) for m in _BREAK.finditer(text)]
+    # 「と / 言えば」のように 1 字だけの行は作らない。
+    halves = [(text[:m.start()], text[m.start():]) for m in _BREAK.finditer(text)
+              if 1 < m.start() < len(text) - 1]
     fits = [(max(width(a, "Regular", size), width(b, "Regular", size)), a, b) for a, b in halves]
     fits = [f for f in fits if f[0] <= room]
     if fits:
@@ -100,7 +102,7 @@ def _wrap(text: str, size: float, room: float) -> list[str]:
             lines.append(piece)
         else:
             lines[-1] += piece
-    return lines
+    return lines if min(map(len, lines)) > 1 else [text]
 
 
 def _hard_wrap(text: str, size: float, room: float) -> list[str]:
@@ -150,6 +152,10 @@ def _layout_row(poll: Poll, h: float, right: float):
         return ok, lines, x
 
     ok, lines, x = lines_at(size, sub)
+    # 件数が少なくて続きの字を大きくしていた分は、核を縮める前に戻す。
+    while not ok and sub > 38:
+        sub -= 1
+        ok, lines, x = lines_at(size, sub)
     while not ok and size > 48:
         size -= 2
         ok, lines, x = lines_at(size, sub)
