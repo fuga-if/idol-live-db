@@ -87,6 +87,9 @@ KIND_TABLES = {
     # (唯一の正は imas-core/src/domain/idol_facets.rs)。運用は docs/ARCHITECTURE-facets.md。
     "idol_facets": ["idol_facets"],
     "idol_hairstyles": ["idol_hairstyles"],
+    # 曲の項目 (周年・テーマソング・アニメ・収録ゲーム・タイアップなど)。1 値 1 行。項目の一覧は
+    # imas-core/song_facets.json (唯一の正は imas-core/src/domain/song_facets.rs)。
+    "song_facets": ["song_facets"],
     # 曲がサブスク・ストアで聴ける (買える) か。1 曲 1 サービス 1 行 (主キー (service, song_id))。
     # fixes は id 列で 1 行を直す口なので、行を作り・置き換えるこの表は別の種類にしている。
     # 作るのは tools/fill_streamable.py。判定の規則は imas-core domain/song_streams.rs。
@@ -98,7 +101,7 @@ SONG_STREAM_SERVICES = {"apple_music", "itunes", "spotify", "youtube_music", "am
 ALLOWED_FIX_TABLES = {
     "idols", "songs", "events", "shows", "units", "brands", "venues", "venue_names", "creators",
     "setlist_items", "ticket_sales", "show_tickets",
-    "idol_facets", "idol_hairstyles",
+    "idol_facets", "idol_hairstyles", "song_facets",
 }
 # 表ごとに fixes で書き換えてよい列を絞るもの (載っていない表は全列可)。
 # show_tickets は価格・券種名を fixes で直させない (価格は import_show_tickets.py の TSV で
@@ -107,6 +110,8 @@ FIX_FIELD_WHITELIST = {
     "show_tickets": {"archive_starts_at", "archive_ends_at"},
     # 項目の値は直せるが、どのアイドルのどの項目かは変えない (id が中身から決まっているため)。
     "idol_facets": {"value", "origin", "source_note", "sort_order"},
+    # 曲の項目も同じ (どの曲のどの項目かは変えない)。
+    "song_facets": {"value", "date", "origin", "source_url", "source_note", "sort_order"},
     # 髪型の is_main / label は fixes で変えない。付け替えは data/idol_hairstyles/ の set_main。
     "idol_hairstyles": {"hair_color", "hair_color_secondary", "hair_length", "styles", "bangs",
                         "accessories", "origin", "source_note", "sort_order"},
@@ -123,6 +128,10 @@ IDOL_SUB_ATTRIBUTES = {
 FACETS_JSON = ROOT / "imas-core" / "facets.json"
 FACET_ORIGINS = {"official", "promoted"}
 MAIN_HAIRSTYLE_LABEL = "基本"
+SONG_FACETS_JSON = ROOT / "imas-core" / "song_facets.json"
+SONG_FACET_DATE_RE = re.compile(r"^\d{4}(-\d{2}(-\d{2})?)?$")
+# テンポは数か、曲の途中で変わる曲の「遅い方-速い方」。
+SONG_FACET_BPM_RE = re.compile(r"^\d{2,3}(\.\d+)?(-\d{2,3}(\.\d+)?)?$")
 # 髪型の複数値の列は '、' 区切りで保存する (語彙に '、' は無い)。
 HAIR_MULTI_COLUMNS = {"styles", "accessories"}
 
@@ -148,6 +157,54 @@ def facet_row_id(idol_id, facet, value, multi):
     """idol_facets.id。Rust の facet_row_key と同じ式 ('if_' + sha1 の先頭 20 桁)。"""
     key = f"{idol_id}|{facet}" + (f"|{value}" if multi else "")
     return "if_" + hashlib.sha1(key.encode("utf-8")).hexdigest()[:20]
+
+
+def song_facet_defs():
+    """imas-core/song_facets.json: (項目キーの集合, origin に書ける値)。唯一の正は Rust 側。"""
+    data = json.loads(SONG_FACETS_JSON.read_text(encoding="utf-8"))
+    return {f["key"] for f in data["facets"]}, set(data["origins"])
+
+
+def song_facet_row_id(song_id, facet, value):
+    """song_facets.id。Rust の song_facet_row_key と同じ式 ('sf_' + sha1 の先頭 20 桁)。"""
+    return "sf_" + hashlib.sha1(f"{song_id}|{facet}|{value}".encode("utf-8")).hexdigest()[:20]
+
+
+def valid_song_facet_date(value):
+    """YYYY / YYYY-MM / YYYY-MM-DD の形で、実在する日か。"""
+    if not isinstance(value, str) or not SONG_FACET_DATE_RE.match(value):
+        return False
+    try:
+        datetime.strptime(value, {4: "%Y", 7: "%Y-%m", 10: "%Y-%m-%d"}[len(value)])
+        return True
+    except ValueError:
+        return False
+
+
+def song_facet_row_problems(tag, row, origins):
+    """曲の項目 1 行の値の検査 (曲と項目キー以外)。data/song_facets/ と data/fixes/ の両方から呼ぶ。"""
+    out = []
+    value = row.get("value")
+    if not isinstance(value, str) or not value.strip():
+        out.append(f"{tag}: value は空でない文字列")
+    elif value != value.strip():
+        out.append(f"{tag}: value の前後に空白がある ({value!r})")
+    elif row.get("facet") == "bpm" and not SONG_FACET_BPM_RE.match(value):
+        out.append(f"{tag}: bpm は '172' か '80-120' の形 ({value!r})")
+    if row.get("date") is not None and not valid_song_facet_date(row["date"]):
+        out.append(f"{tag}: date は YYYY-MM-DD / YYYY-MM / YYYY ({row['date']!r})")
+    if row.get("origin") not in origins:
+        out.append(f"{tag}: origin は {sorted(origins)} ({row.get('origin')!r})")
+    url = row.get("source_url")
+    if url is not None and not (isinstance(url, str) and re.match(r"^https?://", url)):
+        out.append(f"{tag}: source_url は http(s) の URL ({url!r})")
+    note = row.get("source_note")
+    if note is not None and not isinstance(note, str):
+        out.append(f"{tag}: source_note は文字列")
+    order = row.get("sort_order", 0)
+    if isinstance(order, bool) or not isinstance(order, int):
+        out.append(f"{tag}: sort_order は整数")
+    return out
 
 
 def hairstyle_row_id(idol_id, label):
@@ -824,6 +881,33 @@ def validate(conn):
             problems.append(f"idol_hairstyles: {idol_id} の is_main が {mains} 個 (ちょうど 1 個。"
                             "最初の髪型は is_main: true、付け替えは set_main)")
 
+    # 曲の項目 (周年・タイアップなど)。同じ投稿 (PR) で足す曲も指せる。
+    song_facet_keys, song_facet_origins = song_facet_defs()
+    posted_songs = {s.get("id") for _, d in load("songs") for s in d.get("songs", [])} if load("song_facets") else set()
+    seen_song_facets = set()
+    for path, data in load("song_facets"):
+        for i, r in enumerate(data.get("song_facets", [])):
+            tag = f"song_facets/{path.name}[{i}]"
+            song_id, facet, value = r.get("song_id"), r.get("facet"), r.get("value")
+            if not song_id or not (exists(conn, "songs", song_id) or song_id in posted_songs):
+                problems.append(f"{tag}: song_id '{song_id}' が songs に無い")
+            if facet not in song_facet_keys:
+                problems.append(f"{tag}: facet '{facet}' は定義に無い (imas-core/song_facets.json)")
+            for k in r:
+                if k not in ("song_id", "facet", "value", "date", "origin", "source_url", "source_note",
+                             "sort_order", *ANNOTATION_KEYS):
+                    problems.append(f"{tag}: 未知のキー '{k}'")
+            problems += song_facet_row_problems(tag, {"origin": "official", **r}, song_facet_origins)
+            key = (song_id, facet, value)
+            if key in seen_song_facets:
+                problems.append(f"{tag}: 同じ (song_id, facet, value) が重複している ({song_id} / {facet} / {value})")
+            seen_song_facets.add(key)
+            # id は中身から決まるが、fixes で value を直した行は id が元の値のままなので、中身でも引く。
+            if table_exists(conn, "song_facets") and conn.execute(
+                    "SELECT 1 FROM song_facets WHERE id = ? OR (song_id = ? AND facet = ? AND value = ?)",
+                    (song_facet_row_id(song_id, facet, value), song_id, facet, value)).fetchone():
+                problems.append(f"{tag}: 既に存在 ({song_id} / {facet} / {value})。直すなら data/fixes/ で")
+
     # サブスク・ストアの記録 (data/song_streams/)。曲が在ること・サービス名・0/1・日付だけを見る。
     for path, data in load("song_streams"):
         seen_streams = set()
@@ -899,6 +983,11 @@ def validate(conn):
                                         f"{facet_value_problem(d, fields['value']) if d else '定義に無い項目'}")
                     if fields.get("origin", "official") not in FACET_ORIGINS:
                         problems.append(f"{tag}: origin は {sorted(FACET_ORIGINS)}")
+                if table == "song_facets" and rid and exists(conn, table, rid):
+                    names = ("facet", "value", "date", "origin", "source_url", "source_note", "sort_order")
+                    row = dict(zip(names, conn.execute(
+                        f"SELECT {', '.join(names)} FROM song_facets WHERE id = ?", (rid,)).fetchone()))
+                    problems += song_facet_row_problems(tag, {**row, **fields}, song_facet_origins)
                 if table == "idol_hairstyles" and rid and exists(conn, table, rid):
                     problems += hair_row_problems(tag, {**fields, "label": "x"}, defs_data)
                 # show_tickets のアーカイブ期間: 形式・実在性・前後関係 (ticket_sales の日時と同じ規則)
@@ -1201,6 +1290,21 @@ def apply_all(conn):
             # 対象イベントの範囲で絞って push する (events/shows と同じ id 空間)。
             affected["ticket_sales"].add(event_id)
         print(f"  ✓ ticket_sales/{path.name}: {len(data['ticket_sales'])} 件")
+
+    for path, data in load("song_facets"):
+        if data.get("unconfirmed"):
+            print(f"  - song_facets/{path.name}: 未確認 (unconfirmed) なので入れない")
+            continue
+        for r in data["song_facets"]:
+            insert_row(conn, "song_facets", {
+                "id": song_facet_row_id(r["song_id"], r["facet"], r["value"]),
+                "song_id": r["song_id"], "facet": r["facet"], "value": r["value"],
+                "date": r.get("date"), "origin": r.get("origin", "official"),
+                "source_url": r.get("source_url"), "source_note": r.get("source_note"),
+                "sort_order": r.get("sort_order", 0),
+            })
+            affected["song_facets"].add(r["song_id"])  # song_id で絞って push する
+        print(f"  ✓ song_facets/{path.name}: {len(data['song_facets'])} 値")
 
     for path, data in load("song_streams"):
         for r in data["song_streams"]:

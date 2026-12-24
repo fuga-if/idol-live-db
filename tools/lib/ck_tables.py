@@ -41,6 +41,8 @@ TABLE_ORDER = [
     "ticket_sales",
     # 曲がサブスク・ストアにあるか。songs にだけぶら下がる。
     "song_streams",
+    # 曲の項目 (周年・タイアップ・収録ゲームなど)。songs にだけぶら下がる。
+    "song_facets",
     "meta",
 ]
 
@@ -71,6 +73,7 @@ RECORD_TYPE_MAP = {
     "show_tickets": "ShowTicket",
     "ticket_sales": "TicketSale",
     "song_streams": "SongStream",
+    "song_facets": "SongFacet",
     "meta": "MetaData",
 }
 
@@ -91,6 +94,7 @@ ID_FILTER_COLUMN = {
     "ticket_sales": "event_id",
     "show_tickets": "id",
     "song_streams": "song_id",
+    "song_facets": "song_id",
     # 会場は施設の id で絞る (名前・ホールは施設にぶら下がる)。
     "venues": "id",
     "venue_names": "venue_id",
@@ -123,6 +127,7 @@ SCOPED_ID_SPACE = {
     "ticket_sales": "event",
     # songs と同じ空間 (その曲のサブスクの行だけを押す)。
     "song_streams": "song",
+    "song_facets": "song",
     # 券種 1 行ずつ (fixes でアーカイブ期間を埋めるとき、全 1,300 行を送らない)。
     "show_tickets": "show_ticket",
     "venues": "venue",

@@ -1,0 +1,17 @@
+{
+ "title": "曲の項目 (周年・テーマソング・タイアップなど) を追加する",
+ "author": "あなたのハンドル名 (任意)",
+ "_help": "1 曲の 1 つの事実を 1 件として足す。facet は imas-core/song_facets.json のキー (anniversary / theme / anime / game / game_attr / game_event / tie_up / original / radio / written_for / project / media / bpm)。値の書き方は data/README.md の「曲の項目」。origin は official (公式で確かめた) か reference (ファンサイト・百科事典などの二次情報)。date はその事実の日 (実装日・放送日・発売日) で、分からなければ書かない。source_url は実際に見たページ。行 id は中身から決まるので書かない。既にある行を直すときは data/fixes/ の table: \"song_facets\"。歌詞は書かない。",
+ "source": "https://出典のページ (項目ごとに source_url を書くなら省いてよい)",
+ "song_facets": [
+  {
+   "song_id": "ml_union",
+   "facet": "anniversary",
+   "value": "ミリシタ 1周年",
+   "date": "2018-06-29",
+   "origin": "official",
+   "source_url": "https://公式の告知ページ",
+   "source_note": "補足 (30 字くらいまで。省いてよい)"
+  }
+ ]
+}
