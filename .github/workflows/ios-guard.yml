@@ -253,6 +253,7 @@ jobs:
             ImasLiveDBUITests/LayoutAuditUITests/testTabs
             ImasLiveDBUITests/LayoutAuditUITests/testFirstRowDetails
             ImasLiveDBUITests/LayoutAuditUITests/testResearchDestinations1
+            ImasLiveDBUITests/LayoutAuditUITests/testResearchDestinations2
         run: |
           set -o pipefail
           PICK=()
