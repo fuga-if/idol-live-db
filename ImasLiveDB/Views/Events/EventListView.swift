@@ -180,9 +180,14 @@ struct EventListView: View {
     }
 
     private func rowItems(_ groups: [LiveYearGroup]) -> [ListItem] {
-        groups.flatMap { group in
-            [.year(group.year)] + group.rows.enumerated().map { .row($0.element, index: $0.offset, count: group.rows.count) }
+        var items: [ListItem] = []
+        for group in groups {
+            items.append(.year(group.year))
+            for (index, row) in group.rows.enumerated() {
+                items.append(.row(row, index: index, count: group.rows.count))
+            }
         }
+        return items
     }
 
     /// 見た公演のます (1 行に 2 つ)。
@@ -194,11 +199,15 @@ struct EventListView: View {
     }
 
     private func tileItems(_ groups: [LiveYearGroup]) -> [ListItem] {
-        groups.flatMap { group in
-            [.year(group.year)] + stride(from: 0, to: group.rows.count, by: 2).map { i in
-                .tiles(group.rows[i], i + 1 < group.rows.count ? group.rows[i + 1] : nil)
+        var items: [ListItem] = []
+        for group in groups {
+            items.append(.year(group.year))
+            for i in stride(from: 0, to: group.rows.count, by: 2) {
+                let right: LiveListRow? = i + 1 < group.rows.count ? group.rows[i + 1] : nil
+                items.append(.tiles(group.rows[i], right))
             }
         }
+        return items
     }
 
     /// brand_id → ブランドカラー hex / 表示名の引き当て表。
@@ -380,11 +389,11 @@ struct EventListView: View {
 
     // MARK: - 開催済み
 
-    private static let listSpace = "live_list"
+    nonisolated private static let listSpace = "live_list"
     /// 年の見出しを、上に貼り付いた年の帯 (高さ 48) のすぐ下に止めるときの、見出しの行の上端の位置。
-    private static let yearHeaderStop: CGFloat = 26
+    nonisolated private static let yearHeaderStop: CGFloat = 26
     /// 年の見出しの行の高さの目安 (上の余白を含む)。
-    private static let yearHeaderHeight: CGFloat = 50
+    nonisolated private static let yearHeaderHeight: CGFloat = 50
 
     @ViewBuilder
     private func pastRows(proxy: ScrollViewProxy) -> some View {
