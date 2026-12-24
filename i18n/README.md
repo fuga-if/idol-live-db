@@ -3,8 +3,8 @@
 iOS / Android の UI 文言の置き場。
 
 画面の文言・Info.plist の表示名と権限の説明・Android のウィジェットの名前と説明は、ここのカタログ
-(`i18n/catalog/<名前空間>.json`) を正にする。今のカタログは仕組みで使う `i18n` だけで、画面の文言は
-画面ごとの PR で移す。iOS の String Catalog (`.xcstrings`)、Android の `strings_<ns>.xml`、両方のアクセサ
+(`i18n/catalog/<名前空間>.json`) を正にする。今のカタログは、仕組みで使う `i18n` と、
+ユニットの画面 (`units`)、画面をまたぐ短い文言 (`common`) だけで、ほかの画面の文言は画面ごとに分けて移す。iOS の String Catalog (`.xcstrings`)、Android の `strings_<ns>.xml`、両方のアクセサ
 (`L10n.<Ns>.<key>`) は `tools/i18n/i18n.py generate` がカタログから作る。**生成物は手で直さない**
 (Xcode・Android Studio の翻訳エディタは見るだけにする)。文言を変えるときは**ここを変えてから** generate して、
 生成物も同じ commit に入れる。
@@ -18,7 +18,7 @@ iOS / Android の UI 文言の置き場。
 |---|---|
 | `config.json` | 言語と出荷チャネル |
 | `catalog/<ns>.json` | 名前空間 (= 機能のまとまり) ごとの文言。キー・原文 (ja)・訳・引数・翻訳者メモ |
-| `glossary.json` | 用語集と言語ごとの文体 (今は枠だけ。語と文体は訳を入れる PR で足す) |
+| `glossary.json` | 用語集と言語ごとの文体 (今は ko だけ。ほかの言語の語と文体は、その言語の訳を入れるときに足す) |
 | `TRANSLATION.md` | 翻訳者 (人と AI) への手引き。**生成物** |
 
 ## カタログの書き方
@@ -155,7 +155,7 @@ python3 tools/i18n/i18n.py outputs --check-committed   # 生成物が git の索
 - `terms`: `{"ja": 語 (必須), "ko" / "en" / "zh-Hans": 訳語 (文字列か、許す候補の配列), "note": メモ, "keep": true}`。
   `keep: true` は訳さない語。
 - `style`: `{"ko" / "en" / "zh-Hans": 文体の決まり}` (日本語で書く)。
-- 今は `terms`・`style` とも空。語と文体は、その言語の訳を入れる PR で足す。草案のうちは `status` に草案であることを書き、
+- 今は ko だけ入っている。ほかの言語の語と文体は、その言語の訳を入れるときに足す。草案のうちは `status` に草案であることを書き、
   全部の言語が確定したら `status` を消す。
 - 用語集と文体を変えたら `generate` して、`TRANSLATION.md` も同じ commit に入れる。
 

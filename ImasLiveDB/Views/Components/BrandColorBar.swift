@@ -20,8 +20,10 @@ struct BrandSectionHeader: View {
     let count: Int
     /// 件数の単位 (人/曲 等)。
     var unit: String = "人"
+    /// 単位まで含めた件数の文言。カタログの文言 (数で形が変わる言語がある) を渡すときに使い、`unit` より優先する。
+    var countLabel: String? = nil
 
     var body: some View {
-        ImasSectionHeader(brand.shortName, count: "\(count)\(unit)", seed: brand.color, style: .small)
+        ImasSectionHeader(brand.shortName, count: countLabel ?? "\(count)\(unit)", seed: brand.color, style: .small)
     }
 }
