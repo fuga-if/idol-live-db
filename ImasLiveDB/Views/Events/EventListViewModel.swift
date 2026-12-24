@@ -31,6 +31,8 @@ final class EventListViewModel {
     /// アーカイブは開催後のものなので、受付と同じく時系列のタブでは切らない。
     private(set) var openArchives: [OpenArchive] = []
     private var allOpenArchives: [OpenArchive] = []
+    /// 組み直しの通し番号。途中で別の組み直しが始まったら、古い方の答えは捨てる。
+    @ObservationIgnored private var rebuildGeneration = 0
     @ObservationIgnored private var eventsById: [String: Event] = [:]
 
     private let eventReading: any EventReading
@@ -87,6 +89,10 @@ final class EventListViewModel {
     }
 
     func rebuild(query: EventListQuery) async {
+        // 読み込む前 (絞り込みの初回の通知) は組むものが無い。
+        guard !eventsWithDate.isEmpty else { return }
+        rebuildGeneration += 1
+        let generation = rebuildGeneration
         var filter = query.filter
         // 参加記録は show 単位でしか保存されない (UserMarkService.setAttendance は entity: .show)。
         // event 単位の参加フィルタは、参加済み show の event_id を逆引きして構築する。
@@ -115,11 +121,10 @@ final class EventListViewModel {
                     simulatesClock: LiveClock.isSimulated
                 ),
                 nowEpochSeconds: LiveClock.nowEpochSeconds)
-            guard !Task.isCancelled else { return }
-            let todayShowIds = result.today.flatMap(\.showIds)
-            for id in todayShowIds where showsById[id] == nil {
+            for id in result.today.flatMap(\.showIds) where showsById[id] == nil {
                 showsById[id] = try await showReading.show(id: id)
             }
+            guard !Task.isCancelled, generation == rebuildGeneration else { return }
             openSales = allOpenSales.filter { filteredIds.contains($0.sale.eventId) }
             openArchives = allOpenArchives.filter { filteredIds.contains($0.eventId) }
             lists = result
