@@ -9,7 +9,7 @@ name: i18n-guard
 # ⚠️ secret は一切使わない。読むのはリポジトリの中だけで、外へは出ない。
 on:
   push:
-    branches: [main, develop]
+    branches: [main, develop, 'ci/**']
     paths:
       - 'i18n/**'
       - 'tools/i18n/**'
@@ -44,14 +44,12 @@ jobs:
     env:
       PYTHONDONTWRITEBYTECODE: "1"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
 
-      # tools-guard / refresh-data と同じ版。手元 (macOS の 3.9) で動くかは tools-guard の構文検査で見る。
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
+      # i18n.py は標準ライブラリだけで動くので、runner に入っている python3 をそのまま使う。
+      # 手元 (macOS の 3.9) で動くかは tools-guard の構文検査で見る。
 
       # 1. カタログの検査 (規則は tools/i18n/validate.py)。project.yml の出荷ゲート照合は iOS に出す名前空間があるときだけ
       - name: Check catalog
