@@ -229,6 +229,42 @@ pub fn ticket_stub(date: &str) -> TicketStubDate {
     }
 }
 
+/// ライブの行の日付欄 (`12/26` の下に `土` か `〜27`)。
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct RowDate {
+    /// `12/26`。年月だけなら `2月`、年だけなら `2026年`、日付が無ければ `—`。
+    pub main: String,
+    /// 1 日だけなら曜日 (`土`)、続く日があれば終わりの日 (`〜27`、月をまたぐなら `〜1/3`)。
+    pub sub: String,
+    /// 曜日の色。終わりの日を出すときは [`WeekdayKind::Unknown`] (色を付けない)。
+    pub weekday_kind: WeekdayKind,
+}
+
+/// ライブの行の日付欄を組む。`last` が無い・初日と同じなら 1 日だけの形。
+pub fn row_date(first: Option<&str>, last: Option<&str>) -> RowDate {
+    let plain = |main: String| RowDate { main, sub: String::new(), weekday_kind: WeekdayKind::Unknown };
+    let Some(first) = first.filter(|d| !d.is_empty()) else { return plain("—".to_string()) };
+    let Some(start) = parse_ymd(first) else {
+        let comps = ymd_components(first);
+        let month = comps.get(1).and_then(|m| m.parse::<u32>().ok()).filter(|m| (1..=12).contains(m));
+        return plain(match (comps.as_slice(), month) {
+            ([y, _], Some(m)) if is_year(y) => format!("{m}月"),
+            ([y], _) if is_year(y) => format!("{y}年"),
+            _ => first.to_string(),
+        });
+    };
+    let main = format!("{}/{}", start.month(), start.day());
+    if let Some(end) = range_end(Some(first), last).and_then(parse_ymd) {
+        let sub = if (end.year(), end.month()) == (start.year(), start.month()) {
+            format!("〜{}", end.day())
+        } else {
+            format!("〜{}/{}", end.month(), end.day())
+        };
+        return RowDate { main, sub, weekday_kind: WeekdayKind::Unknown };
+    }
+    RowDate { main, sub: weekday_of(start).to_string(), weekday_kind: ticket_stub(first).weekday_kind }
+}
+
 /// 期間の終端。**初日と違う日にだけ `Some`** (1 日で終わるものに終端は無い)。
 /// 「同じ日を 2 度出さない」判断はここ 1 箇所。
 pub fn range_end<'a>(first: Option<&str>, last: Option<&'a str>) -> Option<&'a str> {
@@ -271,6 +307,22 @@ pub fn year_range(earliest: Option<&str>, latest: Option<&str>) -> Option<String
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn row_date_shows_the_weekday_or_the_end() {
+        let of = |f: Option<&str>, l: Option<&str>| {
+            let d = row_date(f, l);
+            (d.main, d.sub, d.weekday_kind)
+        };
+        let s = str::to_string;
+        assert_eq!(of(Some("2026-12-26"), Some("2026-12-27")), (s("12/26"), s("〜27"), WeekdayKind::Unknown));
+        assert_eq!(of(Some("2026-12-26"), None), (s("12/26"), s("土"), WeekdayKind::Saturday));
+        assert_eq!(of(Some("2027-02-14"), Some("2027-02-14")), (s("2/14"), s("日"), WeekdayKind::Sunday));
+        assert_eq!(of(Some("2026-02-28"), Some("2026-03-01")), (s("2/28"), s("〜3/1"), WeekdayKind::Unknown));
+        assert_eq!(of(Some("2027-02"), None).0, "2月");
+        assert_eq!(of(Some("2027"), None).0, "2027年");
+        assert_eq!(of(None, None), (s("—"), s(""), WeekdayKind::Unknown));
+    }
 
     #[test]
     fn ymd_ja_always_carries_the_year() {

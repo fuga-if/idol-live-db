@@ -27,6 +27,18 @@ pub fn jst_today(now_epoch_seconds: i64) -> String {
     utc.with_timezone(&jst()).format("%Y-%m-%d").to_string()
 }
 
+/// ライブの一覧で「今日」が切り替わる時刻 (JST)。
+pub const LIVE_DAY_START_HOUR: i64 = 5;
+
+/// ライブの一覧の「今日」。日本時間の**朝 5 時で切り替わる日**を `"yyyy-MM-dd"` で返す。
+///
+/// 日付が変わってすぐ (終演後の帰り道) に「本日開催」が翌日の公演へ移らないようにするため。
+/// 本日開催・今後の予定・開催済みの 3 つは、必ずこの同じ値で分ける。
+/// ほかの画面の「今日」([`jst_today`]) は 0 時のまま。
+pub fn live_day_key(now_epoch_seconds: i64) -> String {
+    jst_today(now_epoch_seconds - LIVE_DAY_START_HOUR * 3600)
+}
+
 /// 公演日が「今日以降」か。当日は未来として扱う (開催日当日はまだ終わっていない)。
 ///
 /// `date` は `"yyyy-MM-dd"` の公演日。空文字は未来ではない。
@@ -59,6 +71,18 @@ mod tests {
         assert_eq!(jst_today(1784991599), "2026-07-25");
         // 2026-07-26 00:00:00 JST = 15:00:00 UTC (前日)
         assert_eq!(jst_today(1784991600), "2026-07-26");
+    }
+
+    #[test]
+    fn live_day_changes_at_five_in_the_morning() {
+        let midnight = jst_midnight_epoch_seconds("2026-11-08").unwrap();
+        let at = |h: i64, m: i64| live_day_key(midnight + h * 3600 + m * 60);
+        // DAY1 (11/7) の 23 時・DAY2 の 0 時半・4 時 59 分は、まだ DAY1 の日。
+        assert_eq!(at(-1, 0), "2026-11-07");
+        assert_eq!(at(0, 30), "2026-11-07");
+        assert_eq!(at(4, 59), "2026-11-07");
+        // 5 時ちょうどで DAY2 の日。
+        assert_eq!(at(5, 0), "2026-11-08");
     }
 
     #[test]

@@ -116,54 +116,37 @@ pub fn search_counts(snap: &Snapshot, query: &str) -> SearchCounts {
     }
 }
 
-/// 打った語がライブの「今後の予定」「開催済み」それぞれに何件あるか。
+/// 打った語がライブの「本日開催」「今後の予定」「開催済み」それぞれに何件 (何レグ) あるか。
 ///
-/// ライブ一覧は 2 つに分かれていて、既定は「今後の予定」。そこへ
-/// 「ライブに 1 件」から飛ぶと、当たりが過去のライブだった場合に **0 件の画面へ
-/// 着地する**。件数を見せて誘っておいて空を出すのは、この導線の趣旨に反する。
+/// ライブ一覧はタブに分かれている。「ライブに 1 件」から飛んだとき、当たりが別のタブにしか
+/// 無いと **0 件の画面へ着地する**。件数を見せて誘っておいて空を出すのは、この導線の趣旨に反する。
 ///
-/// 境界の規則 (境界日ちょうどは今後側 / 日付不明は今後にのみ残す) は
-/// [`crate::domain::event_grouping::group_events_by_year`] が正本で、ここも同じ
-/// 関数に通す。両 OS で日付の切り方を書き直すと必ずずれる。
+/// 分け方は [`crate::domain::live_list`] が正本で、ここも同じ関数に通す。
 #[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
 pub struct EventSearchSides {
+    pub today: u32,
     pub upcoming: u32,
     pub past: u32,
 }
 
-pub fn event_search_sides(snap: &Snapshot, query: &str, today_key: &str) -> EventSearchSides {
+/// `live_day` は [`crate::domain::jst_day::live_day_key`]。
+pub fn event_search_sides(snap: &Snapshot, query: &str, live_day: &str) -> EventSearchSides {
+    use crate::domain::live_list::{event_legs, leg_dates, leg_tab, LiveTab};
     let needle = FoldedNeedle::new(query);
-    let (first_dates, last_dates): (Vec<Option<String>>, Vec<Option<String>>) = snap
-        .events
-        .iter()
-        .enumerate()
-        .filter(|(i, _)| snap.event_search[*i].matches(needle.as_bytes()))
-        .map(|(i, _)| (first_show_date(snap, i as u32), last_show_date(snap, i as u32)))
-        .unzip();
-
-    let count = |upcoming: bool| {
-        crate::domain::event_grouping::group_events_by_year(&first_dates, &last_dates, upcoming, today_key)
-            .iter()
-            .map(|g| g.indices.len() as u32)
-            .sum()
-    };
-    EventSearchSides { upcoming: count(true), past: count(false) }
-}
-
-/// 初回公演日 (公演が無ければ None)。`group_events_by_year` に渡す射影。
-fn first_show_date(snap: &Snapshot, event_index: u32) -> Option<String> {
-    snap.shows_by_event[event_index as usize]
-        .iter()
-        .map(|&s| snap.shows[s as usize].date.clone())
-        .min()
-}
-
-/// 最終公演日 (公演が無ければ None)。今後 / 開催済みはこちらで決まる。
-fn last_show_date(snap: &Snapshot, event_index: u32) -> Option<String> {
-    snap.shows_by_event[event_index as usize]
-        .iter()
-        .map(|&s| snap.shows[s as usize].date.clone())
-        .max()
+    let mut sides = EventSearchSides { today: 0, upcoming: 0, past: 0 };
+    for event in 0..snap.events.len() {
+        if !snap.event_search[event].matches(needle.as_bytes()) {
+            continue;
+        }
+        for leg in event_legs(snap, event as u32) {
+            match leg_tab(&leg_dates(snap, &leg), live_day) {
+                LiveTab::Today => sides.today += 1,
+                LiveTab::Upcoming => sides.upcoming += 1,
+                LiveTab::Past => sides.past += 1,
+            }
+        }
+    }
+    sides
 }
 
 /// 横断検索 1 回分 (曲/アイドル/イベントまとめて)。SQL 時代の `searchQuery` と同じく
@@ -389,23 +372,29 @@ mod tests {
         assert_eq!(global_search(bundle_snapshot(), "の").song_ids.len(), 20, "横断検索は 20 件で切る");
     }
 
-    /// 「今後」と「開催済み」を足すと、ライブの当たり総数に一致する。
+    /// 3 つのタブの件数を足すと、当たったライブのレグの総数に一致する。
     ///
-    /// 一致しないなら、どちらにも入らない (= 飛んだ先で見えない) ライブがいる。
+    /// 一致しないなら、どのタブにも入らない (= 飛んだ先で見えない) ライブがいる。
     /// 日付不明は今後側にのみ残る規則なので、取りこぼしはここで捕まる。
     #[test]
     fn event_sides_add_up_to_the_total_hits() {
         for q in ["ready", "武道館", "ライブ", "M@STER"] {
             let sides = event_search_sides(bundle_snapshot(), q, "2026-09-01");
-            let total = search_counts(bundle_snapshot(), q).events;
-            assert_eq!(sides.upcoming + sides.past, total, "query={q:?}");
+            let snap = bundle_snapshot();
+            let needle = FoldedNeedle::new(q);
+            let legs: usize = (0..snap.events.len())
+                .filter(|&i| snap.event_search[i].matches(needle.as_bytes()))
+                .map(|i| crate::domain::live_list::event_legs(snap, i as u32).len())
+                .sum();
+            assert_eq!(sides.today + sides.upcoming + sides.past, legs as u32, "query={q:?}");
+            assert!(legs as u32 >= search_counts(snap, q).events, "ライブ 1 件は必ず 1 レグ以上: query={q:?}");
         }
     }
 
-    /// 境界日ちょうどは「今後」側 (`group_events_by_year` の規則をそのまま使う)。
+    /// 当日のライブは「本日開催」側 (`live_list` の規則をそのまま使う)。
     /// ここを自前で書き直すと、両 OS で日付の切り方がずれる。
     #[test]
-    fn the_boundary_day_counts_as_upcoming() {
+    fn the_boundary_day_counts_as_today() {
         // 実データから公演日を 1 つ取り、その日を「今日」として数える。
         let date = bundle_snapshot()
             .shows
@@ -417,17 +406,20 @@ mod tests {
             .events
             .iter()
             .enumerate()
-            .find(|(i, _)| first_show_date(bundle_snapshot(), *i as u32).as_deref() == Some(date.as_str()))
+            .find(|(i, _)| {
+                let snap = bundle_snapshot();
+                snap.shows_by_event[*i].first().map(|&s| snap.shows[s as usize].date.as_str()) == Some(date.as_str())
+            })
             .map(|(_, e)| e.name.clone())
             .expect("その日を初日とするライブがある前提");
         let sides = event_search_sides(bundle_snapshot(), &event, &date);
-        assert!(sides.upcoming > 0, "境界日は今後側に入る: {event} / {date}");
+        assert!(sides.today > 0, "当日のライブは本日開催に入る: {event} / {date}");
     }
 
-    /// 複数日のライブは、最終日が過ぎるまで「今後」側 (DAY2 の当日に開催済みへ移さない)。
+    /// 複数日のライブは、最終日の当日は「本日開催」側 (DAY2 の当日に開催済みへ移さない)。
     /// 実データの複数日のライブで、最終日の当日と翌日を確かめる。
     #[test]
-    fn a_multi_day_event_stays_upcoming_through_its_last_day() {
+    fn a_multi_day_event_is_not_past_on_its_last_day() {
         let snap = bundle_snapshot();
         let mut checked = 0;
         for (i, e) in snap.events.iter().enumerate() {
@@ -440,7 +432,8 @@ mod tests {
             let on_last_day = event_search_sides(snap, &e.name, last);
             let next_day = chrono::NaiveDate::parse_from_str(last, "%Y-%m-%d").expect("日付").succ_opt().unwrap().to_string();
             let after = event_search_sides(snap, &e.name, &next_day);
-            assert!(on_last_day.upcoming > after.upcoming, "最終日の当日は今後側: {} {first}〜{last}", e.name);
+            assert!(on_last_day.today > 0, "最終日の当日は本日開催: {} {first}〜{last}", e.name);
+            assert!(on_last_day.past < after.past, "翌日に開催済みへ移る: {} {first}〜{last}", e.name);
             checked += 1;
             if checked == 20 {
                 break;

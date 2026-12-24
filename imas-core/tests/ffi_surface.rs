@@ -41,6 +41,10 @@ macro_rules! declare_and_call_checksums {
 }
 
 declare_and_call_checksums! {
+    uniffi_imas_core_checksum_method_snapshotstore_live_lists,
+    uniffi_imas_core_checksum_func_landing_live_tab,
+    uniffi_imas_core_checksum_func_row_date,
+    uniffi_imas_core_checksum_func_live_day_key,
     uniffi_imas_core_checksum_constructor_snapshotstore_new,
     uniffi_imas_core_checksum_constructor_textsearchcatalog_new,
     uniffi_imas_core_checksum_func_article_term_id,

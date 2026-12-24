@@ -19,7 +19,7 @@
 //! JST (UTC+9 固定) に直してから比べる。呼ぶたびに計算するのは、キャッシュすると
 //! 日をまたいだときに段階が古いまま残るため。
 
-use chrono::{DateTime, NaiveDate, NaiveDateTime};
+use chrono::{DateTime, Datelike, NaiveDate, NaiveDateTime};
 use std::collections::HashSet;
 
 use crate::domain::jst_day::jst;
@@ -135,6 +135,10 @@ pub struct OpenTicketSale {
     pub deadline_label: Option<String>,
     /// `"今日まで"` / `"明日まで"` / `"あと 8 日"`。締切が無ければ `None`。
     pub remaining_label: Option<String>,
+    /// 副題に足す公演日 (`公演は12月26日・27日`)。
+    pub show_days_label: Option<String>,
+    /// 当落発表の日 (`1月15日`)。申し込んだ受付の行の右に、締切の代わりに出す。
+    pub result_day_label: Option<String>,
 }
 
 /// チケットの画面の 1 行 (受付前・結果待ち)。受付の射影に、次の日付と残りの文字列を添える。
@@ -412,6 +416,23 @@ fn sale_stage_with_implicit_deadline(
 ) -> TicketSaleStage {
     let implicit = if ends_at.is_none() { implicit_deadline_date(snap, event_index, show_ids) } else { None };
     sale_stage(now_epoch_seconds, starts_at, ends_at, result_at, implicit)
+}
+
+/// 受付 1 行の段階 (締切の無い受付は対象公演の日で締まる)。
+pub(crate) fn stage_of_row(
+    snap: &Snapshot,
+    row: &crate::domain::snapshot::TicketSaleRow,
+    now_epoch_seconds: i64,
+) -> TicketSaleStage {
+    sale_stage_with_implicit_deadline(
+        snap,
+        row.event,
+        &row.show_ids,
+        now_epoch_seconds,
+        row.starts_at.as_deref(),
+        row.ends_at.as_deref(),
+        row.result_at.as_deref(),
+    )
 }
 
 /// `ends_at` を実効の締切として解釈する。値があればそれを、無ければ (H1)
@@ -736,6 +757,12 @@ pub fn open_sales(snap: &Snapshot, now_epoch_seconds: i64) -> Vec<OpenTicketSale
                     deadline_label: deadline.map(|(d, t)| format!("{} 締切", moment_label(d, t))),
                     remaining_label,
                     brand_color,
+                    show_days_label: crate::domain::live_list::sale_show_days_label(snap, &event.id, &row.show_ids),
+                    result_day_label: row
+                        .result_at
+                        .as_deref()
+                        .and_then(parse_sale_moment)
+                        .map(|(d, _)| format!("{}月{}日", d.month(), d.day())),
                     sale,
                 },
             ));
