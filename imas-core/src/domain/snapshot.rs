@@ -565,6 +565,38 @@ pub struct IdolHairstyleRow {
     pub sort_order: i64,
 }
 
+/// song_facets の 1 行 (曲の項目 1 値)。`song` は songs Vec の添字。定義は [`crate::domain::song_facets`]。
+///
+/// 1 曲の同じ項目に複数の値があり得る (収録ゲーム・タイアップなど)。並びは
+/// [`Snapshot::song_facets`]、曲ごとの引き方は [`crate::domain::song_facets::facets_of_song`]。
+///
+/// `facet` / `value` / `date` 以外は、ブラウザに配る生テーブルでは落とす
+/// (`web_export::emit::shippable_tables`)。落とした欄は行ごと書かれないよう、空なら省く。
+#[derive(Debug, Clone, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct SongFacetRow {
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub id: String,
+    pub song: u32,
+    pub facet: String,
+    pub value: String,
+    /// その事実の日 (`YYYY-MM-DD` / `YYYY-MM` / `YYYY`)。分からなければ None。
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub date: Option<String>,
+    /// `official` (公式で確かめた) / `reference` (二次情報)。ブラウザでは空 (配らない)。
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub origin: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source_url: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source_note: Option<String>,
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub sort_order: i64,
+}
+
+fn is_zero(v: &i64) -> bool {
+    *v == 0
+}
+
 /// ticket_sales 全カラム。event は events Vec の添字。
 ///
 /// `show_ids` は生の文字列 id のまま持つ (show 添字への解決はしない)。1 イベントの
@@ -759,6 +791,11 @@ pub struct Snapshot {
     pub idol_hairstyles: Vec<IdolHairstyleRow>,
     /// idols と同じ添字。そのアイドルの髪型 (idol_hairstyles 添字群)。
     pub idol_hairstyles_by_idol: Vec<Vec<u32>>,
+    /// 曲の項目 (song_facets)。並びは (曲の添字, facet, sort_order, id)。表が無い DB では空。
+    pub song_facets: Vec<SongFacetRow>,
+    /// songs と同じ添字。その曲の項目行 (song_facets 添字群。並びは song_facets と同じ)。
+    /// 行を直に読むなら [`crate::domain::song_facets::facets_of_song`]。
+    pub facets_by_song: Vec<Vec<u32>>,
     /// Documents 専用表。表が無い DB (Bundle) では空。
     pub event_releases: Vec<EventRelease>,
     /// meta 表 (key → value)。value が NULL の行は載せない

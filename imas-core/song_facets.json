@@ -1,0 +1,62 @@
+{
+  "_note": "曲の項目の定義の唯一の正は imas-core/src/domain/song_facets.rs。このファイルはその書き出し (cargo test が一致を固定。更新は UPDATE_FACETS_JSON=1 cargo test song_facets)。",
+  "facets": [
+    {
+      "key": "anniversary",
+      "label": "周年・記念"
+    },
+    {
+      "key": "theme",
+      "label": "テーマソング"
+    },
+    {
+      "key": "anime",
+      "label": "アニメ・映画"
+    },
+    {
+      "key": "game",
+      "label": "収録ゲーム"
+    },
+    {
+      "key": "game_attr",
+      "label": "ゲームのタイプ"
+    },
+    {
+      "key": "game_event",
+      "label": "ゲームのイベント"
+    },
+    {
+      "key": "tie_up",
+      "label": "コラボ・タイアップ"
+    },
+    {
+      "key": "original",
+      "label": "原曲"
+    },
+    {
+      "key": "radio",
+      "label": "ラジオ"
+    },
+    {
+      "key": "written_for",
+      "label": "書き下ろし"
+    },
+    {
+      "key": "project",
+      "label": "企画"
+    },
+    {
+      "key": "media",
+      "label": "舞台・ドラマ・漫画"
+    },
+    {
+      "key": "bpm",
+      "label": "テンポ"
+    }
+  ],
+  "origins": [
+    "official",
+    "reference"
+  ],
+  "schema_version": 1
+}

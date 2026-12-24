@@ -267,7 +267,26 @@ fn shippable_tables(mut raw: RawTables) -> RawTables {
     // アイドルの項目は公開データ API (`/facts`) の入力で、ブラウザには要らない。
     raw.idol_facets = Vec::new();
     raw.idol_hairstyles = Vec::new();
+    // 曲の項目は楽曲検索 (wasm) が読む。検索に要る欄だけを配る (出典の URL が行の大半を占める)。
+    raw.song_facets = raw.song_facets.into_iter().map(shippable_song_facet).collect();
     raw
+}
+
+/// 配ってよい形の song_facets 1 行。**全カラムを分解して組み直す** (理由は [`shippable_song`])。
+fn shippable_song_facet(row: crate::domain::snapshot::SongFacetRow) -> crate::domain::snapshot::SongFacetRow {
+    use crate::domain::snapshot::SongFacetRow;
+    let SongFacetRow {
+        id: _,
+        song,
+        facet,
+        value,
+        date,
+        origin: _,
+        source_url: _,
+        source_note: _,
+        sort_order,
+    } = row;
+    SongFacetRow { song, facet, value, date, sort_order, ..SongFacetRow::default() }
 }
 
 /// 配ってよい形の songs 1 行。

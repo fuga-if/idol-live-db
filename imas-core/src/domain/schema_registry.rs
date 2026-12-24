@@ -114,6 +114,10 @@ pub fn expected_tables() -> Vec<TableSpec> {
         spec("idol_facets", Master, &["id", "idol_id", "facet", "value"],
              "アイドルの項目 (性格・好み・経歴…) の値。1 値 1 行。CloudKit の IdolFacet。\
               定義は domain/idol_facets.rs、画面の射影は domain/idol_profile_extras.rs"),
+        spec("song_facets", Master, &["id", "song_id", "facet", "value", "date", "origin"],
+             "曲の項目 (周年・テーマソング・アニメ・収録ゲーム・タイアップ…) の値。1 値 1 行。\
+              CloudKit の SongFacet。origin は official (公式で確かめた) / reference (二次情報)。\
+              定義は domain/song_facets.rs"),
         spec("idol_hairstyles", Master, &["id", "idol_id", "label", "is_main"],
              "アイドルの髪型 1 つぶん。1 人に複数、is_main はちょうど 1 つ。CloudKit の IdolHairstyle"),
         spec("venues", Master, &["id", "name"], "会場"),

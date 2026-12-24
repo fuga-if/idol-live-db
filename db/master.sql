@@ -118929,6 +118929,18 @@ INSERT INTO "song_artists" VALUES('sidem_name_us_zenith','sidem_花園百々人'
 INSERT INTO "song_artists" VALUES('sidem_name_us_zenith','sidem_蒼井悠介','original');
 INSERT INTO "song_artists" VALUES('sidem_name_us_zenith','sidem_都築圭','original');
 INSERT INTO "song_artists" VALUES('sidem_name_us_zenith','sidem_鷹城恭二','original');
+CREATE TABLE song_facets (
+            id TEXT PRIMARY KEY NOT NULL,
+            song_id TEXT NOT NULL,
+            facet TEXT NOT NULL,
+            value TEXT NOT NULL,
+            date TEXT,
+            origin TEXT NOT NULL DEFAULT 'official',
+            source_url TEXT,
+            source_note TEXT,
+            sort_order INTEGER NOT NULL DEFAULT 0,
+            FOREIGN KEY (song_id) REFERENCES songs(id) ON DELETE CASCADE
+        );
 CREATE TABLE song_streams (
   song_id TEXT NOT NULL,
   service TEXT NOT NULL,
@@ -133219,4 +133231,5 @@ CREATE INDEX idx_idol_facets_idol ON idol_facets(idol_id, facet);
 CREATE INDEX idx_idol_hairstyles_idol ON idol_hairstyles(idol_id, sort_order);
 CREATE UNIQUE INDEX idx_idol_hairstyles_main ON idol_hairstyles(idol_id) WHERE is_main = 1;
 CREATE UNIQUE INDEX idx_idol_hairstyles_label ON idol_hairstyles(idol_id, label);
+CREATE INDEX idx_song_facets_song ON song_facets(song_id, facet);
 COMMIT;

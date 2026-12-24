@@ -233,6 +233,7 @@ fn ck_row_value(row: &CkRow) -> Option<Value> {
         CkRow::ShowTicket { row } => serde_json::to_value(row),
         CkRow::TicketSale { row } => serde_json::to_value(row),
         CkRow::SongStream { row } => serde_json::to_value(row),
+        CkRow::SongFacet { row } => serde_json::to_value(row),
         CkRow::IdolFacet { row } => serde_json::to_value(row),
         CkRow::IdolHairstyle { row } => serde_json::to_value(row),
     };
@@ -334,6 +335,7 @@ mod tests {
             ("ShowTicket", "st1", vec![("showId", "s1"), ("name", "S席")]),
             ("TicketSale", "ts1", vec![("eventId", "e1"), ("kind", "lottery"), ("name", "先行")]),
             ("SongStream", "song_streams-apple_music-g1", vec![("songId", "g1"), ("service", "apple_music"), ("checkedAt", "2026-12-20")]),
+            ("SongFacet", "sf1", vec![("songId", "g1"), ("facet", "anniversary"), ("value", "ミリシタ 1周年")]),
             ("SongVideo", "sv1", vec![("songId", "g1"), ("youtubeUrl", "https://example.com/v")]),
         ]
     }

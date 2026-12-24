@@ -596,6 +596,8 @@ const STEPS_IN_FK_ORDER: &[(&str, &str)] = &[
     ("TicketSale", "チケット受付"),
     // 曲がサブスク・ストアにあるか。songs にだけ依存する。
     ("SongStream", "サブスクの配信"),
+    // 曲の項目 (周年・タイアップなど)。songs にだけ依存する。
+    ("SongFacet", "楽曲の項目"),
     // Phase 6: コミュニティコンテンツ (songs に依存)
     ("SongVideo", "参考動画"),
 ];
@@ -875,6 +877,7 @@ pub fn table_info(record_type: &str) -> Option<SyncTableInfo> {
         // 主キーは (service, song_id) の順。recordName `song_streams-<service>-<song_id>` を
         // 前から割るので、`-` を含みうる曲 id を最後に置く。
         "SongStream" => ("song_streams", &["service", "song_id"]),
+        "SongFacet" => ("song_facets", &["id"]),
         _ => return None,
     };
     Some(SyncTableInfo {
@@ -1608,7 +1611,7 @@ mod tests {
     #[test]
     fn all_steps_keeps_parents_before_children() {
         let steps = all_steps();
-        assert_eq!(steps.len(), 25);
+        assert_eq!(steps.len(), 26);
         let index = |record_type: &str| {
             steps
                 .iter()
@@ -1631,6 +1634,7 @@ mod tests {
         assert!(index("Song") < index("SetlistItem"));
         assert!(index("SetlistItem") < index("SetlistPerformer"));
         assert!(index("Song") < index("SongVideo"));
+        assert!(index("Song") < index("SongFacet"));
         // 衣装の着用記録は、衣装・公演・セトリ行・アイドルの全部が揃ってから。
         assert!(index("Costume") < index("CostumeWear"));
         assert!(index("Show") < index("CostumeWear"));

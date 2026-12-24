@@ -13,7 +13,7 @@ use crate::domain::snapshot::{
     Anniversary, Brand, BrandMemberLink, Costume, CostumeWear, Creator, Event, EventRelease, Idol,
     IdolBrandLink, IdolSongLink,
     IdolVoiceActor, SetlistItem, Show, ShowCastLink, ShowCastPerformer, Snapshot, Song, SongArtistLink, Staff,
-    IdolFacetRow, IdolHairstyleRow, ShowArchiveRow, SongStreamRow, TicketSaleRow, Unit, Venue, VenueHall, VenueName,
+    IdolFacetRow, IdolHairstyleRow, ShowArchiveRow, SongFacetRow, SongStreamRow, TicketSaleRow, Unit, Venue, VenueHall, VenueName,
 };
 use crate::domain::text_search_index::TextSearchIndex;
 
@@ -63,6 +63,10 @@ pub struct RawTables {
     /// アイドルの髪型 (idol_hairstyles)。同じくブラウザには配らない。
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub idol_hairstyles: Vec<IdolHairstyleRow>,
+    /// 曲の項目 (song_facets)。ブラウザの楽曲検索も読む (配る欄は `shippable_tables` が絞る)。
+    /// 後から足した表なので、古い tables.json に無くても読めるよう既定値を許す。
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub song_facets: Vec<SongFacetRow>,
     /// (song_id, idol_id, role)
     pub song_artists: Vec<(String, String, Option<String>)>,
     /// (setlist_item_id, idol_id)
@@ -110,6 +114,7 @@ pub fn build(raw: RawTables) -> Snapshot {
         song_streams,
         mut idol_facets,
         mut idol_hairstyles,
+        mut song_facets,
         song_artists,
         setlist_performers,
         show_cast,
@@ -516,6 +521,17 @@ pub fn build(raw: RawTables) -> Snapshot {
             idol_facets_by_idol[ii as usize].push(i as u32);
         }
     }
+    // song_facets → (曲の添字, facet, sort_order, id) の並びと、曲の添字ごとの逆引き。
+    // 安定ソートなので、id を落として配った行 (ブラウザ) でも DB から読んだときと同じ並びになる。
+    song_facets.sort_by(|a, b| {
+        (a.song, &a.facet, a.sort_order, &a.id).cmp(&(b.song, &b.facet, b.sort_order, &b.id))
+    });
+    let mut facets_by_song: Vec<Vec<u32>> = vec![Vec::new(); songs.len()];
+    for (i, row) in song_facets.iter().enumerate() {
+        if let Some(list) = facets_by_song.get_mut(row.song as usize) {
+            list.push(i as u32);
+        }
+    }
     // show_archives → (show 添字, ticket_id)。読んだ経路 (DB / tables.json) に依らず並びを揃える。
     show_archives.sort_by(|a, b| (a.show, &a.ticket_id).cmp(&(b.show, &b.ticket_id)));
 
@@ -703,6 +719,8 @@ pub fn build(raw: RawTables) -> Snapshot {
         idol_facets_by_idol,
         idol_hairstyles,
         idol_hairstyles_by_idol,
+        song_facets,
+        facets_by_song,
         meta,
         artists_by_song,
         songs_by_idol,
@@ -863,6 +881,7 @@ mod playback_tests {
             song_streams: Vec::new(),
             idol_facets: vec![],
             idol_hairstyles: vec![],
+            song_facets: vec![],
             song_artists: vec![],
             setlist_performers: vec![],
             show_cast: vec![],
