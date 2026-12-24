@@ -1,4 +1,4 @@
-name: testflight
+name: testflight-rehearsal
 
 # iOS アプリを Archive して TestFlight の内部テストへ上げる。**審査には出さない。**
 # 使い方・鍵の置き方・止まったときの見方は docs/IOS_TESTFLIGHT.md。
@@ -14,25 +14,14 @@ name: testflight
 #   - 自前の Mac をランナーに登録しない。公開リポジトリに登録すると、外からの PR のコードが
 #     その Mac で動きうるため。GitHub の macOS ランナーは公開リポジトリなら無料。
 on:
-  workflow_dispatch:
-    inputs:
-      ref:
-        description: "ビルドする枝 (このリポジトリの枝の名前)"
-        default: develop
-        required: true
-      internal_only:
-        description: "内部テスト専用にする (外すと、あとで審査にも使えるビルドになる)"
-        type: boolean
-        default: true
-      swift_flags:
-        description: "確認用に足すコンパイル条件 (例 LIVE_CLOCK_PREVIEW)。普段は空"
-        default: ""
+  push:
+    branches: [claude/testflight-rehearsal]
 
 permissions:
   contents: read
 
 concurrency:
-  group: testflight
+  group: testflight-rehearsal
   cancel-in-progress: false
 
 env:
@@ -42,26 +31,15 @@ env:
 jobs:
   testflight:
     name: Archive して TestFlight へ
-    if: github.repository == 'fuga-if/idol-live-db' && github.actor == 'fuga-if' && github.ref == 'refs/heads/develop'
+    if: github.repository == 'fuga-if/idol-live-db' && github.actor == 'fuga-if'
     # 手元と同じ Xcode 27。SDK が変わると標準の部品の見た目も変わるので、ios-guard の macos-15 とは分ける。
     runs-on: xcode-27
     timeout-minutes: 90
-    environment: testflight
     steps:
-      # 鍵の置き忘れは、30 分ビルドしたあとではなく最初に分かるようにする。
-      - name: 鍵がそろっているか
-        env:
-          HAS_ALL: ${{ secrets.ASC_KEY_P8 != '' && secrets.ASC_KEY_ID != '' && secrets.ASC_ISSUER_ID != '' && secrets.GOOGLE_SERVICE_INFO_PLIST != '' }}
-        run: |
-          if [ "$HAS_ALL" != "true" ]; then
-            echo "::error::environment testflight の secret が足りません。docs/IOS_TESTFLIGHT.md の「最初の 1 回」を見てください"
-            exit 1
-          fi
-
       - name: 枝の名前を確かめる
         env:
-          REF: ${{ inputs.ref }}
-          FLAGS: ${{ inputs.swift_flags }}
+          REF: claude/testflight-rehearsal
+          FLAGS: REHEARSAL_FLAG
           REPO_URL: ${{ github.server_url }}/${{ github.repository }}.git
         run: |
           # コミットの番号や refs/pull/… を受け付けると、fork のコードも指定できてしまう。
@@ -91,7 +69,7 @@ jobs:
       # Firebase の設定。アプリに同梱されて配られるものなので、ビルドの前に置いてよい。
       - name: Place GoogleService-Info.plist
         env:
-          PLIST: ${{ secrets.GOOGLE_SERVICE_INFO_PLIST }}
+          PLIST: '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>API_KEY</key><string>rehearsal</string></dict></plist>'
         run: |
           printf '%s' "$PLIST" > ImasLiveDB/Resources/GoogleService-Info.plist
           plutil -lint ImasLiveDB/Resources/GoogleService-Info.plist
@@ -102,7 +80,7 @@ jobs:
       # 署名なしで作る理由は tools/testflight.py の先頭。
       - name: Archive
         env:
-          FLAGS: ${{ inputs.swift_flags }}
+          FLAGS: REHEARSAL_FLAG
         run: |
           set -o pipefail
           EXTRA=()
@@ -126,18 +104,11 @@ jobs:
           sparse-checkout-cone-mode: false
           persist-credentials: false
 
-      - name: 鍵を置いてビルド番号を決める
-        env:
-          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-          ASC_KEY_PATH: ${{ runner.temp }}/asc.p8
+      - name: ビルド番号 (練習)
         run: |
-          (umask 077; printf '%s\n' "$ASC_KEY_P8" > "$ASC_KEY_PATH")
           APP="$RUNNER_TEMP/app.xcarchive/Products/Applications/ImasLiveDB.app"
           VERSION="$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$APP/Info.plist")"
-          REPO_BUILD="$(/usr/libexec/PlistBuddy -c 'Print CFBundleVersion' "$APP/Info.plist")"
-          BUILD="$(python3 trusted/tools/testflight.py next-build "$VERSION" "$REPO_BUILD")"
+          BUILD=99999
           for plist in "$APP/Info.plist" "$APP"/PlugIns/*.appex/Info.plist; do
             /usr/libexec/PlistBuddy -c "Set CFBundleVersion $BUILD" "$plist"
           done
@@ -159,56 +130,15 @@ jobs:
           codesign --force --sign - --entitlements "$RUNNER_TEMP/app.entitlements" "$APP"
           codesign --verify --deep --strict "$APP"
 
-      - name: 書き出して署名を確かめる
-        env:
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-          INTERNAL_ONLY: ${{ inputs.internal_only }}
+      - name: 中身を見る (練習)
         run: |
-          cat > "$RUNNER_TEMP/export.plist" <<PLIST
-          <?xml version="1.0" encoding="UTF-8"?>
-          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-          <plist version="1.0"><dict>
-            <key>method</key><string>app-store-connect</string>
-            <key>destination</key><string>export</string>
-            <key>teamID</key><string>$TEAM_ID</string>
-            <key>signingStyle</key><string>automatic</string>
-            <key>manageAppVersionAndBuildNumber</key><false/>
-            <key>uploadSymbols</key><true/>
-            <key>testFlightInternalTestingOnly</key><$INTERNAL_ONLY/>
-          </dict></plist>
-          PLIST
-          export_archive() {
-            xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/app.xcarchive" \
-              -exportOptionsPlist "$RUNNER_TEMP/export.plist" -exportPath "$1" \
-              -allowProvisioningUpdates \
-              -authenticationKeyPath "$RUNNER_TEMP/asc.p8" \
-              -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
-          }
-          # まず手元に書き出し、iCloud や Sign in with Apple が残っているかを見てから上げる。
-          export_archive "$RUNNER_TEMP/check"
-          (cd "$RUNNER_TEMP/check" && unzip -q ./*.ipa)
-          SIGNED="$RUNNER_TEMP/check/Payload/ImasLiveDB.app"
-          codesign -d --entitlements - --xml "$SIGNED" > "$RUNNER_TEMP/app.signed.plist"
-          codesign -d --entitlements - --xml "$SIGNED/PlugIns/ImasLiveDBWidget.appex" > "$RUNNER_TEMP/widget.signed.plist"
-          python3 trusted/tools/testflight.py check-entitlements "$RUNNER_TEMP/app.entitlements" "$RUNNER_TEMP/app.signed.plist"
-          python3 trusted/tools/testflight.py check-entitlements "$RUNNER_TEMP/widget.entitlements" "$RUNNER_TEMP/widget.signed.plist"
-          plutil -replace destination -string upload "$RUNNER_TEMP/export.plist"
-          export_archive "$RUNNER_TEMP/upload"
-
-      - name: 結果
-        env:
-          REF: ${{ inputs.ref }}
-          FLAGS: ${{ inputs.swift_flags }}
-        run: |
-          {
-            echo "TestFlight へ上げた: **$VERSION ($BUILD)**"
-            echo
-            echo "- 枝: \`$REF\` (${BUILD_SHA:0:9})"
-            if [ -n "$FLAGS" ]; then echo "- 確認用の条件: \`$FLAGS\`"; fi
-            echo "- Apple の処理が終わると TestFlight に出る。テストは iOS Guard を見る (ここでは回さない)"
-          } >> "$GITHUB_STEP_SUMMARY"
-
-      - name: 鍵を消す
-        if: always()
-        run: rm -f "$RUNNER_TEMP/asc.p8"
+          xcodebuild -version
+          APP="$RUNNER_TEMP/app.xcarchive/Products/Applications/ImasLiveDB.app"
+          ls "$APP" | head -40; ls "$APP/Frameworks" "$APP/PlugIns" || true
+          for p in "$APP" "$APP/PlugIns/ImasLiveDBWidget.appex"; do
+            codesign -d --entitlements - --xml "$p" > "$RUNNER_TEMP/got.plist"
+            /usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' -c 'Print CFBundleVersion' "$p/Info.plist"
+            case "$p" in *.appex) W=widget ;; *) W=app ;; esac
+            python3 trusted/tools/testflight.py check-entitlements "$RUNNER_TEMP/$W.entitlements" "$RUNNER_TEMP/got.plist"
+          done
+          ls -la "$APP/master.sqlite"
