@@ -1339,6 +1339,24 @@ enum DatabaseMigrations {
             try db.execute(sql: "CREATE INDEX IF NOT EXISTS idx_song_streams_song ON song_streams(song_id)")
         }
 
+        // v56: 曲の項目 (song_facets。周年・テーマソング・収録ゲームなど)。CloudKit の写しを保存するだけ。
+        // FK は前例 (v51_idol_facets) に合わせて付けない。項目の定義はコアの domain/song_facets.rs。
+        // 中身は次の同期 (SongFacet) と、同梱 DB の reseed で入る。
+        migrator.registerMigration("v56_song_facets") { db in
+            try db.create(table: "song_facets", ifNotExists: true) { t in
+                t.column("id", .text).primaryKey()
+                t.column("song_id", .text).notNull()
+                t.column("facet", .text).notNull()
+                t.column("value", .text).notNull()
+                t.column("date", .text)
+                t.column("origin", .text).notNull().defaults(to: "official")
+                t.column("source_url", .text)
+                t.column("source_note", .text)
+                t.column("sort_order", .integer).notNull().defaults(to: 0)
+            }
+            try db.execute(sql: "CREATE INDEX IF NOT EXISTS idx_song_facets_song ON song_facets(song_id, facet)")
+        }
+
         return migrator
     }
 }

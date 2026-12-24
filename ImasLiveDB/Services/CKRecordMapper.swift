@@ -36,6 +36,7 @@ enum CKRecordMapper {
         case .showTicket(let row): showTicket(row)
         case .ticketSale(let row): ticketSale(row)
         case .songStream(let row): songStream(row)
+        case .songFacet(let row): songFacet(row)
         case .idolFacet(let row): idolFacet(row)
         case .idolHairstyle(let row): idolHairstyle(row)
         case .venueName(let row): venueName(row)
@@ -275,6 +276,19 @@ enum CKRecordMapper {
     static func songStream(from record: CKRecord) -> SongStreamRecord? {
         guard case .songStream(let row)? = mapped(record, as: "SongStream") else { return nil }
         return songStream(row)
+    }
+
+    /// 曲の項目 1 値。語彙の検査は取り込みでは行わない (投入の検査と、読む側のコアが持つ)。
+    static func songFacet(_ row: CkSongFacetRow) -> SongFacetRecord {
+        SongFacetRecord(
+            id: row.id, songId: row.songId, facet: row.facet, value: row.value, date: row.date,
+            origin: row.origin, sourceUrl: row.sourceUrl, sourceNote: row.sourceNote, sortOrder: row.sortOrder
+        )
+    }
+
+    static func songFacet(from record: CKRecord) -> SongFacetRecord? {
+        guard case .songFacet(let row)? = mapped(record, as: "SongFacet") else { return nil }
+        return songFacet(row)
     }
 
     static func ticketSale(from record: CKRecord) -> TicketSaleRecord? {

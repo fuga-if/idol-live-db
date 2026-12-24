@@ -28,7 +28,7 @@ final class CKRecordMapperCoverageTests: XCTestCase {
     func testEveryRecordTypeHasASample() {
         let names = Set(samples(flag: true).map(caseName))
         XCTAssertEqual(names.count, samples(flag: true).count, "同じレコード型のサンプルが重なっている")
-        XCTAssertEqual(names.count, 25)
+        XCTAssertEqual(names.count, 26)
     }
 
     func testEveryFieldReachesTheModel() {
@@ -64,6 +64,7 @@ final class CKRecordMapperCoverageTests: XCTestCase {
         case .showTicket: "showTicket"
         case .ticketSale: "ticketSale"
         case .songStream: "songStream"
+        case .songFacet: "songFacet"
         case .idolFacet: "idolFacet"
         case .idolHairstyle: "idolHairstyle"
         }
@@ -193,6 +194,9 @@ final class CKRecordMapperCoverageTests: XCTestCase {
             .songStream(row: CkSongStreamRow(
                 songId: v("songId"), service: v("service"), serviceId: v("serviceId"), available: flag,
                 checkedAt: v("checkedAt"))),
+            .songFacet(row: CkSongFacetRow(
+                id: v("id"), songId: v("songId"), facet: v("facet"), value: v("value"), date: v("date"),
+                origin: v("origin"), sourceUrl: v("sourceUrl"), sourceNote: v("sourceNote"), sortOrder: 22)),
             .idolFacet(row: CkIdolFacetRow(
                 id: v("id"), idolId: v("idolId"), facet: v("facet"), value: v("value"), origin: v("origin"),
                 sourceNote: v("sourceNote"), sortOrder: 20)),
@@ -204,9 +208,9 @@ final class CKRecordMapperCoverageTests: XCTestCase {
         ]
     }
 
-    // MARK: - CKRecord → モデル (24 型を 1 件ずつ)
+    // MARK: - CKRecord → モデル (全部の型を 1 件ずつ)
 
-    /// 24 型それぞれ、サンプルの行と同じ値を載せた CKRecord を型名つきで取り込み、
+    /// 型ごとに、サンプルの行と同じ値を載せた CKRecord を型名つきで取り込み、
     /// モデルまで届くこと。`mapped(_:as:)` に渡す型名を打ち間違えると、その型の同期が
     /// 黙って全件落ちる (nil で warning ログが出るだけ) ので、ここで捕まえる。
     func testEveryRecordTypeIsIngestedFromACKRecord() {
@@ -325,6 +329,7 @@ final class CKRecordMapperCoverageTests: XCTestCase {
         case .showTicket: CKRecordMapper.showTicket(from: rec)
         case .ticketSale: CKRecordMapper.ticketSale(from: rec)
         case .songStream: CKRecordMapper.songStream(from: rec)
+        case .songFacet: CKRecordMapper.songFacet(from: rec)
         case .idolFacet: CKRecordMapper.idolFacet(from: rec)
         case .idolHairstyle: CKRecordMapper.idolHairstyle(from: rec)
         }
