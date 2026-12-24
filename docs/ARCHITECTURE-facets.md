@@ -929,7 +929,7 @@ cd imas-data-api && npm test
 | 値の持ち方 | 1 値 1 行。同じ曲の同じ項目に複数の値があってよい。語彙は決めず、書き方の決まりだけを置く |
 | 出どころ | `official` (公式で確かめた) / `reference` (ファンサイト・百科事典などの二次情報)。`source_url` に見たページを残す |
 | `date` | その事実の日 (実装日・放送日・発売日)。`YYYY-MM-DD` / `YYYY-MM` / `YYYY` |
-| テンポ | この表ではなく songs の列 `bpm` (「172」。途中で変わる曲は「120〜180」) と `bpm_source` (見たページの URL)。1 曲に 1 つの値だから。数として読むのは `domain/song_tempo.rs` |
+| テンポ | この表ではなく songs の列 `bpm` (曲の頭から並べた JSON の配列。`[{"bpm":120,"sec":0},{"bpm":180,"sec":75}]`。幅しか分からなければ `[{"min":80,"max":120}]`) と `bpm_source` (見たページの URL)。順番のある値の並びで、行に分けるとつながりが失われるから。CloudKit の配列は組の値を持てないので文字列で持つ。読むのは `domain/song_tempo.rs` |
 | 行 id | `sf_` + sha1(`song_id|facet|value`) の先頭 20 桁 (`apply_data.py` の `song_facet_row_id` と Rust の `song_facet_row_key` が同じ式) |
 
 経路:

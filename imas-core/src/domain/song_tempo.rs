@@ -1,27 +1,55 @@
 //! 曲のテンポ (`songs.bpm`) の読み方。
 //!
-//! 列には「172」か、曲の途中で変わる曲なら「120〜180」のように最小と最大を〜でつないで書く。
-//! 検索は**どこか一部でも範囲に入る曲**を拾うので、最小と最大に読み替えて比べる。
+//! 列には**曲の頭から並べた JSON の配列**を書く。変わらない曲は 1 件、途中で変わる曲は変わるたびに 1 件。
+//!
+//! ```json
+//! [{"bpm":172}]
+//! [{"bpm":120,"sec":0},{"bpm":180,"sec":75}]
+//! [{"min":80,"max":120}]
+//! ```
+//!
+//! - `sec` はそのテンポが始まる秒。出どころに書かれているときだけ書く (推定しない)。
+//! - `min` / `max` は、出どころが幅 (「80〜120」) しか書いていないとき。変わる順番も回数も分からないので、
+//!   2 件に分けず、これ 1 件だけにする。
+//!
+//! 検索は**どれか 1 件でも範囲に入る曲**を拾う。
 
-/// テンポの最小と最大。変わらない曲は同じ値。読めない書き方・空は `None`。
-pub fn tempo_range(bpm: Option<&str>) -> Option<(f64, f64)> {
-    let text = bpm?.trim();
-    let mut parts = text.split(['〜', '～', '~']).map(|p| p.trim().parse::<f64>().ok());
-    let first = parts.next()??;
-    let last = match parts.next() {
-        Some(second) => second?,
-        None => first,
-    };
-    if parts.next().is_some() || !first.is_finite() || !last.is_finite() {
-        return None;
-    }
-    Some((first.min(last), first.max(last)))
+use serde::{Deserialize, Serialize};
+
+/// テンポ 1 件。
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq)]
+#[serde(untagged)]
+pub enum TempoStep {
+    /// このテンポで始まる (始まる秒は、分かるときだけ)。
+    At {
+        bpm: f64,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        sec: Option<f64>,
+    },
+    /// 幅だけが分かる。
+    Within { min: f64, max: f64 },
 }
 
-/// 曲のテンポが `min` 以上 `max` 以下に一部でも入るか (端が `None` なら、その側は問わない)。
+impl TempoStep {
+    /// 遅い方と速い方。1 つの値なら同じ。
+    pub fn range(&self) -> (f64, f64) {
+        match *self {
+            Self::At { bpm, .. } => (bpm, bpm),
+            Self::Within { min, max } => (min, max),
+        }
+    }
+}
+
+/// 列の文字列を読む。空・読めない書き方は空。
+pub fn tempo_steps(bpm: Option<&str>) -> Vec<TempoStep> {
+    bpm.and_then(|b| serde_json::from_str(b).ok()).unwrap_or_default()
+}
+
+/// 曲のテンポのどれか 1 件が `min` 以上 `max` 以下に入るか (端が `None` なら、その側は問わない)。
 /// テンポの分からない曲は入らない。
 pub fn tempo_overlaps(bpm: Option<&str>, min: Option<u32>, max: Option<u32>) -> bool {
-    tempo_range(bpm).is_some_and(|(low, high)| {
+    tempo_steps(bpm).iter().any(|step| {
+        let (low, high) = step.range();
         min.is_none_or(|m| high >= f64::from(m)) && max.is_none_or(|m| low <= f64::from(m))
     })
 }
@@ -31,32 +59,38 @@ mod tests {
     use super::*;
     use crate::test_support::bundle_snapshot;
 
+    const CHANGING: Option<&str> = Some(r#"[{"bpm":120,"sec":0},{"bpm":180,"sec":75}]"#);
+
     #[test]
-    fn 一つの値と_変わる値を読む() {
-        assert_eq!(tempo_range(Some("172")), Some((172.0, 172.0)));
-        assert_eq!(tempo_range(Some("120〜180")), Some((120.0, 180.0)));
-        assert_eq!(tempo_range(Some("87.5")), Some((87.5, 87.5)));
-        assert_eq!(tempo_range(None), None);
-        for bad in ["", "はやい", "120〜", "120〜180〜200", "80-120"] {
-            assert_eq!(tempo_range(Some(bad)), None, "{bad}");
+    fn 並びと秒と幅を読む() {
+        assert_eq!(tempo_steps(Some(r#"[{"bpm":172}]"#)), [TempoStep::At { bpm: 172.0, sec: None }]);
+        assert_eq!(
+            tempo_steps(CHANGING),
+            [TempoStep::At { bpm: 120.0, sec: Some(0.0) }, TempoStep::At { bpm: 180.0, sec: Some(75.0) }]
+        );
+        assert_eq!(tempo_steps(Some(r#"[{"min":80,"max":120}]"#)), [TempoStep::Within { min: 80.0, max: 120.0 }]);
+        for bad in [None, Some(""), Some("172"), Some("120〜180"), Some("[{}]")] {
+            assert!(tempo_steps(bad).is_empty(), "{bad:?}");
         }
     }
 
     #[test]
-    fn 一部だけ届く曲も範囲に入る() {
-        let changing = Some("120〜180");
-        assert!(tempo_overlaps(changing, Some(180), None));
-        assert!(tempo_overlaps(changing, None, Some(120)));
-        assert!(tempo_overlaps(changing, Some(150), Some(160)));
-        assert!(!tempo_overlaps(changing, Some(181), None));
+    fn どれか一つが範囲に入れば当たる() {
+        assert!(tempo_overlaps(CHANGING, Some(180), None));
+        assert!(tempo_overlaps(CHANGING, None, Some(120)));
+        assert!(!tempo_overlaps(CHANGING, Some(150), Some(160)), "通らないテンポでは当てない");
+        assert!(!tempo_overlaps(CHANGING, Some(181), None));
+        let within = Some(r#"[{"min":80,"max":120}]"#);
+        assert!(tempo_overlaps(within, Some(120), None));
+        assert!(!tempo_overlaps(within, Some(121), None));
         assert!(!tempo_overlaps(None, Some(1), None), "分からない曲は入れない");
     }
 
     #[test]
     fn 同梱データのテンポはどれも読める() {
         for s in &bundle_snapshot().songs {
-            if let Some(bpm) = s.bpm.as_deref() {
-                assert!(tempo_range(Some(bpm)).is_some(), "{}: {bpm}", s.id);
+            if s.bpm.is_some() {
+                assert!(!tempo_steps(s.bpm.as_deref()).is_empty(), "{}: {:?}", s.id, s.bpm);
             }
         }
     }

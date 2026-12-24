@@ -124,15 +124,22 @@ class SongFacetsTest(SongFacetsTestBase):
             support.write_json(self.data / "fixes" / "f.json", {"source": "x", "fixes": [
                 {"table": "songs", "id": "ml_a", "fields": fields}]})
         url = "https://example.com/bpm"
-        for bad in ["はやい", "80-120", "180〜120", "172 "]:
+        for bad in ["172", 172, [], [{"bpm": "172"}], [{"bpm": 5}], [{"bpm": 120}, {"bpm": 120}],
+                    [{"bpm": 120, "sec": 60}, {"bpm": 180, "sec": 10}], [{"bpm": 120, "sec": -1}],
+                    [{"min": 120, "max": 80}], [{"min": 80, "max": 120}, {"bpm": 90}], [{"bpm": 120, "at": 3}]]:
             fix(bpm=bad, bpm_source=url)
-            self.assertTrue(any("bpm は" in p for p in self.problems()), bad)
-        fix(bpm="172")
+            self.assertTrue(any("bpm" in p for p in self.problems()), bad)
+        fix(bpm=[{"bpm": 172}])
         self.assertTrue(any("bpm_source" in p for p in self.problems()))
-        fix(bpm="120〜180", bpm_source=url)
-        self.assertEqual(self.problems(), [])
-        self.apply()
-        self.assertEqual(self.query("SELECT bpm, bpm_source FROM songs WHERE id = 'ml_a'"), [("120〜180", url)])
+        for good, stored in [
+            ([{"min": 80, "max": 120}], '[{"min":80,"max":120}]'),
+            ([{"bpm": 160}, {"bpm": 167}], '[{"bpm":160},{"bpm":167}]'),
+            ([{"bpm": 120, "sec": 0}, {"bpm": 180, "sec": 75.5}], '[{"bpm":120,"sec":0},{"bpm":180,"sec":75.5}]'),
+        ]:
+            fix(bpm=good, bpm_source=url)
+            self.assertEqual(self.problems(), [])
+            self.apply()
+            self.assertEqual(self.query("SELECT bpm, bpm_source FROM songs WHERE id = 'ml_a'"), [(stored, url)])
 
     def test_a_post_without_any_source_is_rejected(self):
         support.write_json(self.data / "song_facets" / "t.json", {"song_facets": [facet()]})

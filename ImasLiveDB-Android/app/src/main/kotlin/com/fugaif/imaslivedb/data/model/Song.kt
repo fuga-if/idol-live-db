@@ -140,7 +140,7 @@ data class Song(
     @ColumnInfo(name = "first_appearance_note")
     val firstAppearanceNote: String? = null,
 
-    /** テンポ (BPM)。「172」。途中で変わる曲は「120〜180」。数として読むのはコア (`song_tempo`)。 */
+    /** テンポ (BPM)。曲の頭から並べた JSON の配列。読み方はコア (`song_tempo`) が決める。 */
     @ColumnInfo(name = "bpm")
     val bpm: String? = null,
 

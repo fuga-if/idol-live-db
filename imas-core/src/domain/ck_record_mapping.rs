@@ -613,7 +613,7 @@ pub struct CkSongRow {
     pub cd_release_date: Option<String>,
     /// 初出が何だったかの補足。
     pub first_appearance_note: Option<String>,
-    /// テンポ (「172」「120〜180」)。
+    /// テンポ (JSON の配列。読み方は [`crate::domain::song_tempo`])。
     pub bpm: Option<String>,
     /// テンポの出どころ (見たページの URL)。
     pub bpm_source: Option<String>,
@@ -2130,10 +2130,10 @@ mod tests {
         // 読み落とすと同期のたびに消えるので、読んでいることを固定する。
         let s = song(&rec(
             "s1",
-            &[("title", text("曲")), ("bpm", text("120〜180")), ("bpmSource", text("https://example.com/"))],
+            &[("title", text("曲")), ("bpm", text(r#"[{"bpm":120},{"bpm":180}]"#)), ("bpmSource", text("https://example.com/"))],
         ))
         .unwrap();
-        assert_eq!(s.bpm.as_deref(), Some("120〜180"));
+        assert_eq!(s.bpm.as_deref(), Some(r#"[{"bpm":120},{"bpm":180}]"#));
         assert_eq!(s.bpm_source.as_deref(), Some("https://example.com/"));
 
         let plain = song(&rec("s2", &[("title", text("GO MY WAY!!"))])).unwrap();

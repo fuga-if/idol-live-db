@@ -80,7 +80,7 @@ pub struct SongDetailRecord {
     pub cd_release_date: Option<String>,
     /// 初出が何だったかの補足。同上。
     pub first_appearance_note: Option<String>,
-    /// テンポ (「172」。途中で変わる曲は「120〜180」)。
+    /// テンポ (JSON の配列。読み方は [`crate::domain::song_tempo`])。
     pub bpm: Option<String>,
     /// 参加ブランド (`brand_id` が先頭、続いて `joint_brand_ids`)。画面で割らない。
     pub brand_ids: Vec<String>,

@@ -395,7 +395,7 @@ DEFINE SCHEMA
         appleMusicId        STRING QUERYABLE SEARCHABLE SORTABLE,
         arranger            STRING QUERYABLE SEARCHABLE SORTABLE,
         artworkUrl          STRING QUERYABLE SEARCHABLE SORTABLE,
-        bpm                 STRING QUERYABLE SEARCHABLE SORTABLE,
+        bpm                 STRING,
         bpmSource           STRING,
         brandId             STRING QUERYABLE SEARCHABLE SORTABLE,
         cdReleaseDate       STRING QUERYABLE SEARCHABLE SORTABLE,

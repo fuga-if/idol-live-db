@@ -130,8 +130,6 @@ FACET_ORIGINS = {"official", "promoted"}
 MAIN_HAIRSTYLE_LABEL = "基本"
 SONG_FACETS_JSON = ROOT / "imas-core" / "song_facets.json"
 SONG_FACET_DATE_RE = re.compile(r"^\d{4}(-\d{2}(-\d{2})?)?$")
-# songs.bpm。数か、曲の途中で変わる曲の「最小〜最大」。読み方の唯一の正は Rust の domain/song_tempo.rs。
-SONG_BPM_RE = re.compile(r"^(\d{2,3}(?:\.\d+)?)(?:〜(\d{2,3}(?:\.\d+)?))?$")
 # 髪型の複数値の列は '、' 区切りで保存する (語彙に '、' は無い)。
 HAIR_MULTI_COLUMNS = {"styles", "accessories"}
 
@@ -181,19 +179,42 @@ def valid_song_facet_date(value):
         return False
 
 
+def _is_tempo(value):
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and 20 <= value <= 400
+
+
 def song_bpm_problems(tag, fields):
-    """songs.bpm / bpm_source の検査。data/songs/ と data/fixes/ の両方から呼ぶ。"""
+    """songs.bpm / bpm_source の検査。data/songs/ と data/fixes/ の両方から呼ぶ。
+
+    書き方の唯一の正は Rust の domain/song_tempo.rs (曲の頭からの配列)。
+    """
     out = []
     bpm, source = fields.get("bpm"), fields.get("bpm_source")
     if bpm is not None:
-        m = SONG_BPM_RE.match(bpm) if isinstance(bpm, str) else None
-        if not m or (m.group(2) and float(m.group(1)) >= float(m.group(2))):
-            out.append(f"{tag}: bpm は '172' か '120〜180' (最小〜最大) の形 ({bpm!r})")
+        if not isinstance(bpm, list) or not bpm or not all(isinstance(x, dict) for x in bpm):
+            out.append(f"{tag}: bpm は [{{\"bpm\": 172}}] の形の配列 ({bpm!r})")
+        elif "min" in bpm[0] or "max" in bpm[0]:
+            x = bpm[0]
+            if len(bpm) != 1 or set(x) != {"min", "max"} or not (_is_tempo(x["min"]) and _is_tempo(x["max"])) or x["min"] >= x["max"]:
+                out.append(f"{tag}: bpm の幅は [{{\"min\": 80, \"max\": 120}}] の 1 件だけ ({bpm!r})")
+        else:
+            if any(not set(x) <= {"bpm", "sec"} or not _is_tempo(x.get("bpm")) for x in bpm):
+                out.append(f"{tag}: bpm の 1 件は bpm (20〜400) と、分かるときだけ sec ({bpm!r})")
+            secs = [x["sec"] for x in bpm if "sec" in x]
+            if any(isinstance(v, bool) or not isinstance(v, (int, float)) or v < 0 for v in secs) or secs != sorted(set(secs)):
+                out.append(f"{tag}: bpm の sec は 0 以上で、曲の頭から順 ({bpm!r})")
+            if any(a.get("bpm") == b.get("bpm") for a, b in zip(bpm, bpm[1:])):
+                out.append(f"{tag}: bpm は変わったところだけ書く (同じ値が続いている {bpm!r})")
         if not source:
             out.append(f"{tag}: bpm には bpm_source (見たページの URL) を一緒に書く")
     if source is not None and not (isinstance(source, str) and re.match(r"^https?://", source)):
         out.append(f"{tag}: bpm_source は http(s) の URL ({source!r})")
     return out
+
+
+def song_column_value(column, value):
+    """songs の列に入れる値。bpm の配列は詰めた JSON の文字列にする (CloudKit にもそのまま入る)。"""
+    return json.dumps(value, separators=(",", ":")) if column == "bpm" and isinstance(value, list) else value
 
 
 def song_facet_row_problems(tag, row, origins):
@@ -1133,7 +1154,7 @@ def apply_all(conn):
                 ]
                 if names:
                     s["singer_label"] = "、".join(names)
-            insert_row(conn, "songs", {k: v for k, v in s.items() if k in scol})
+            insert_row(conn, "songs", {k: song_column_value(k, v) for k, v in s.items() if k in scol})
             for idol in singers:
                 conn.execute(
                     "INSERT OR IGNORE INTO song_artists (song_id, idol_id, role) VALUES (?,?,'original')",
@@ -1344,6 +1365,8 @@ def apply_all(conn):
                     fields = dict(fields, show_ids=",".join(fields["show_ids"]) or None)
                 if table == "idol_hairstyles":
                     fields = {k: hair_db_value(k, v) for k, v in fields.items()}
+                if table == "songs":
+                    fields = {k: song_column_value(k, v) for k, v in fields.items()}
                 sets = ", ".join(f"{k} = ?" for k in fields)
                 conn.execute(f"UPDATE {table} SET {sets} WHERE id = ?", list(fields.values()) + [rid])
             # 原唱者は足すだけ。消すと CloudKit 側に残るので、削除は台帳 (pending_cloudkit_deletions_*) で扱う。

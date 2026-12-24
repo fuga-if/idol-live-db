@@ -59,7 +59,7 @@ class SyncMappersSongTest {
                     id = "s1", isCollab = false, hasKamisabiCard = false,
                     streamingDate = "2016-03-10", cdReleaseDate = "2011-11-09",
                     firstAppearanceNote = "TVアニメ第14話 新OP",
-                    bpm = "120〜180", bpmSource = "https://example.com/"
+                    bpm = "[{\"bpm\":120,\"sec\":0},{\"bpm\":180,\"sec\":75}]", bpmSource = "https://example.com/"
                 )
             ),
             CkRow.Song(baseSongRow(id = "s2", isCollab = false, hasKamisabiCard = false))
@@ -70,7 +70,7 @@ class SyncMappersSongTest {
         assertEquals("2016-03-10", songs.getValue("s1").streamingDate)
         assertEquals("2011-11-09", songs.getValue("s1").cdReleaseDate)
         assertEquals("TVアニメ第14話 新OP", songs.getValue("s1").firstAppearanceNote)
-        assertEquals("120〜180", songs.getValue("s1").bpm)
+        assertEquals("[{\"bpm\":120,\"sec\":0},{\"bpm\":180,\"sec\":75}]", songs.getValue("s1").bpm)
         assertEquals("https://example.com/", songs.getValue("s1").bpmSource)
         assertEquals(null, songs.getValue("s2").bpm)
         assertEquals(null, songs.getValue("s2").streamingDate)

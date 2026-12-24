@@ -352,7 +352,7 @@ final class CKRecordMapperCoverageTests: XCTestCase {
         rec["streamingDate"] = "2016-03-10" as NSString
         rec["cdReleaseDate"] = "2011-11-09" as NSString
         rec["firstAppearanceNote"] = "TVアニメ第14話 新OP" as NSString
-        rec["bpm"] = "120〜180" as NSString
+        rec["bpm"] = "[{\"bpm\":120,\"sec\":0},{\"bpm\":180,\"sec\":75}]" as NSString
         rec["bpmSource"] = "https://example.com/" as NSString
 
         let song = try XCTUnwrap(CKRecordMapper.song(from: rec))
@@ -365,7 +365,7 @@ final class CKRecordMapperCoverageTests: XCTestCase {
         XCTAssertEqual(song.streamingDate, "2016-03-10")
         XCTAssertEqual(song.cdReleaseDate, "2011-11-09")
         XCTAssertEqual(song.firstAppearanceNote, "TVアニメ第14話 新OP")
-        XCTAssertEqual(song.bpm, "120〜180")
+        XCTAssertEqual(song.bpm, "[{\"bpm\":120,\"sec\":0},{\"bpm\":180,\"sec\":75}]")
         XCTAssertEqual(song.bpmSource, "https://example.com/")
     }
 }
