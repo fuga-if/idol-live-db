@@ -9,7 +9,7 @@ name: tools-guard
 #    通信は偽物に差し替えてある (外には出ない)。
 on:
   push:
-    branches: [main, develop]
+    branches: [main, develop, 'ci/**']
     paths:
       - 'tools/**'
       - '.github/workflows/tools-guard.yml'

@@ -37,9 +37,10 @@ description: アイドルライブDB の変更が正しいかを確かめる。�
 
 - Rust・Worker・Web・`tools/`・静的な検査。`build_db.sh` には `sqlite3`、wasm には `wasm-pack` が要る。
 - Android は SDK・NDK・`cargo-ndk` があるときだけ。無ければ `android-guard` に任せる。
-- iOS のコンパイルはできない。枝の名前を `ci/` で始めて push すると iOS Guard が動く (iOS のファイルを変えたときだけ)。
-  結果は `gh api 'repos/fuga-if/idol-live-db/actions/runs?branch=ci/<名前>'` で読む。
-  クラウドのセッションからは手動起動 (`workflow_dispatch`) を呼べない (403)。
+- クラウドの作業場から npm や crates.io につながらないことがある (2026-12-24 に npm で 403)。
+  そのときと、iOS・Android を変えたときは、枝の名前を `ci/` で始めて push する。develop に入れる前に、変えた場所の CI が同じ条件で動く (`web-deploy` と `schema-guard` は除く)。
+  結果は `gh api 'repos/fuga-if/idol-live-db/actions/runs?branch=ci/<名前>'` で読む。手動起動 (`workflow_dispatch`) はクラウドから呼べない (403)。
+- iOS のコンパイルはクラウドの Linux ではできない。
 - Mac なら `gh workflow run ios-guard.yml --ref <枝>` → `gh run watch <id>` でも動く。Android は `android-guard.yml`。
 - Swift を読んで「通るはず」と言わない。iOS Guard が緑になるまで「iOS は未確認」と書く。
 
