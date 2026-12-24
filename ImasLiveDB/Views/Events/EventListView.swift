@@ -25,7 +25,7 @@ struct EventListView: View {
     @State private var didChooseTab = false
     /// 本日開催で「曲名を見る」を押した公演 (公演 id の改行区切り。この端末で開いたままにする)。
     @AppStorage("live_today_revealed_shows") private var revealedShowsRaw = ""
-    #if DEBUG
+    #if DEBUG || LIVE_CLOCK_PREVIEW
     /// 差し替えた日時 (設定 › 開発者向け)。変わったら一覧を組み直す。
     @AppStorage(LiveClock.storageKey) private var clockOverride = ""
     #endif
@@ -593,7 +593,7 @@ struct EventListView: View {
 
     /// 日時を差し替えているか (DEBUG)。
     private var clockKey: String {
-        #if DEBUG
+        #if DEBUG || LIVE_CLOCK_PREVIEW
         return clockOverride
         #else
         return ""
@@ -611,7 +611,7 @@ struct EventListView: View {
                 ImasQuietTabs(labels: tabs.map(Self.label), selection: tabSelection)
                     .quietRow(top: ImasQuiet.recordTop)
 
-                #if DEBUG
+                #if DEBUG || LIVE_CLOCK_PREVIEW
                 if LiveClock.isSimulated {
                     ImasQuietFootnote(text: "日時を差し替えて表示しています: \(LiveClock.override)")
                         .quietRow(top: ImasQuiet.captionGap)

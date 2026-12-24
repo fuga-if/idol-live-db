@@ -1,7 +1,7 @@
-#if DEBUG
+#if DEBUG || LIVE_CLOCK_PREVIEW
 import SwiftUI
 
-/// 設定の「開発者向け」(DEBUG だけ)。ライブのタブの日時を差し替え、公演の無い日でも本日開催を触れるようにする。
+/// 設定の「開発者向け」(DEBUG と確認用のビルドだけ)。ライブのタブの日時を差し替え、公演の無い日でも本日開催を触れるようにする。
 struct DeveloperSettingsSection: View {
     @AppStorage(LiveClock.storageKey) private var clockOverride = ""
 

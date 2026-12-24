@@ -139,7 +139,7 @@ struct MyPageView: View {
         }
         creditsSection
         appInfoSection
-        #if DEBUG
+        #if DEBUG || LIVE_CLOCK_PREVIEW
         DeveloperSettingsSection()
         #endif
     }
