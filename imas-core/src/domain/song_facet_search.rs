@@ -287,10 +287,14 @@ const PHRASES: &[(&str, &str, &str)] = &[
     ("コラボ", "tie_up", ""),
     ("CMソング", "tie_up", "CM"),
     ("CM曲", "tie_up", "CM"),
-    ("CM", "tie_up", "CM"),
+    ("CMの曲", "tie_up", "CM"),
     ("ラジオ", "radio", ""),
+    ("ミリラジ", "radio", "MillionRADIO"),
+    ("デレラジ", "radio", "デレラジ"),
     ("総選挙", "project", "総選挙"),
     ("投票企画", "project", "投票"),
+    ("投票で選ばれた", "project", "投票"),
+    ("投票で決まった", "project", "投票"),
     ("投票", "project", "投票"),
     ("誕生日記念", "project", "誕生日記念"),
     ("エイプリルフール", "", "エイプリルフール"),
@@ -469,10 +473,17 @@ fn read_bpm(chars: &Chars, i: usize) -> Option<(CountRange, usize)> {
     Some((range, end))
 }
 
-/// 数で始まる言い方 (周年・人数・回数・年)。
+/// 数で始まる言い方 (周年・人数・回数・年)。`elections` は文に総選挙の話があるか (「第8回」を拾う)。
 fn read_number(chars: &Chars, i: usize, elections: bool) -> Option<(Phrase, usize)> {
+    if let Some(at) = chars.eat(i, "第") {
+        let (n, at) = chars.number(at)?;
+        let end = chars.eat(at, "回").filter(|_| elections)?;
+        return Some((Phrase::Facet(SongFacetCondition::new("project", &format!("第{n}回"))), end));
+    }
+    if i > 0 && chars.at(i - 1) == Some('第') {
+        return None;
+    }
     let (n, at) = chars.number(i)?;
-    let ordinal = i > 0 && chars.at(i - 1) == Some('第');
     if let Some(end) = chars.eat(at, "周年") {
         let end = chars.eat_any(end, &["記念楽曲", "記念曲", "記念", "楽曲", "曲"]).unwrap_or(end);
         return Some((Phrase::Facet(SongFacetCondition::new("anniversary", &format!("{n}周年"))), end));
@@ -498,11 +509,6 @@ fn read_number(chars: &Chars, i: usize, elections: bool) -> Option<(Phrase, usiz
             return Some((Phrase::Years(None, Some(year)), end));
         }
         return None;
-    }
-    if ordinal {
-        // 「第8回総選挙」。
-        let end = chars.eat(at, "回").filter(|_| elections)?;
-        return Some((Phrase::Facet(SongFacetCondition::new("project", &format!("第{n}回"))), end));
     }
     if let Some(after) = chars.eat(at, "回") {
         let (range, end) = bounds(chars, n, after);
@@ -559,6 +565,22 @@ pub(crate) fn find_phrases(
     let has_media = ["舞台", "朗読劇", "ミュージカル", "漫画", "マンガ", "コミック"].iter().any(|w| text.contains(w));
     let has_radio = text.contains("ラジオ");
     let elections = text.contains("総選挙") || text.contains("オーディション");
+    // 「松田聖子のカバー」の原曲の歌手と、「デレステのアタポン」のイベントの種類は、行の値から拾う。
+    let has_cover = text.contains("カバー") || text.contains("原曲");
+    let mut from_rows: Vec<(&str, &str)> = snap
+        .song_facets
+        .iter()
+        .filter_map(|r| match r.facet.as_str() {
+            "original" if has_cover => Some(("original", r.value.as_str())),
+            "game_event" if has_game => {
+                let kind = r.value.split_once(' ')?.1.split('「').next()?.trim();
+                (!kind.is_empty() && kind != "イベント曲").then_some(("game_event", kind))
+            }
+            _ => None,
+        })
+        .collect();
+    from_rows.sort_unstable();
+    from_rows.dedup();
     let mut i = 0;
     while i < chars.items.len() && chars.byte(i) < limit {
         if taken[i] {
@@ -569,6 +591,13 @@ pub(crate) fn find_phrases(
             .map(|(r, end)| (Phrase::Bpm(r), end))
             .or_else(|| read_number(&chars, i, elections))
             .or_else(|| read_count_word(&chars, i))
+            .or_else(|| {
+                from_rows
+                    .iter()
+                    .filter_map(|(f, v)| chars.eat(i, v).map(|end| (end, *f, *v)))
+                    .max_by_key(|(end, _, _)| *end)
+                    .map(|(end, facet, value)| (Phrase::Facet(SongFacetCondition::new(facet, value)), end))
+            })
             .or_else(|| {
                 PHRASES
                     .iter()
@@ -672,6 +701,7 @@ mod tests {
     #[test]
     fn 数の言い方を読む() {
         let read = |t: &str| read_number(&Chars::new(t), 0, false).map(|(p, _)| p);
+        assert_eq!(read("第3回"), None, "総選挙の話でなければ拾わない");
         let singers = |min, max| Some(Phrase::Singers(CountRange { min, max }));
         assert_eq!(read("3人曲"), singers(Some(3), Some(3)));
         assert_eq!(read("5人以上の曲"), singers(Some(5), None));

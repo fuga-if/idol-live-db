@@ -661,7 +661,8 @@ fn song_phrases(snap: &Snapshot, lookup: &Lookup, text: &str) -> Vec<PhraseHit> 
 }
 
 /// [a, b) の言葉が、もっと長い名前か曲名の一部として書かれているか (「ミリオン アニメ|シリーズ」)。
-/// 前後の空白で区切った語を 1 つ前・1 つ後ろまで広げて、名前になるかを見る。
+/// 前後の空白で区切った語を 1 つ前・1 つ後ろまで広げて、名前になるかを見る。言葉そのものと同じ
+/// 名前 (「OP」と略す CD のシリーズなど) は見ない: 条件の言葉のほうを先に取る。
 fn in_longer_name(snap: &Snapshot, lookup: &Lookup, text: &str, a: usize, b: usize, game_at: &[(usize, usize)]) -> bool {
     // ゲームの名前をまたいだ所は名前にしない (カナの名前は、英字の名前の略し方に偶然当たる)。
     let has_game = |s: usize, e: usize| game_at.iter().any(|(x, y)| s < *y && *x < e);
@@ -671,9 +672,6 @@ fn in_longer_name(snap: &Snapshot, lookup: &Lookup, text: &str, a: usize, b: usi
     let s2 = word_start(text[..s1].trim_end().len());
     let e1 = word_end(b);
     let e2 = word_end(e1 + (text[e1..].len() - text[e1..].trim_start().len()));
-    if lookup.exact(&text[a..b]).is_some() {
-        return true;
-    }
     for start in [a, s1, s2] {
         for end in [b, e1, e2] {
             if (start, end) != (a, b) && !has_game(start, end) && lookup.accept(text[start..end].trim()).is_some() {
@@ -1915,6 +1913,8 @@ mod tests {
         ("765as_私はアイドル", "anime", "アニマス 挿入歌"),
         ("cg_夢をのぞいたら", "project", "第8回シンデレラガール総選挙"),
         ("cg_were_the_friends", "project", "第3回シンデレラガール総選挙"),
+        ("ml_クルリウタ", "project", "THE@TER CHALLENGE!!（投票企画）"),
+        ("765as_赤いスイートピー", "original", "松田聖子"),
         ("sidem_幻想のutopia", "media", "朗読劇『超常事変〜対立スル正義〜』 主題歌"),
     ];
 
@@ -1934,7 +1934,7 @@ mod tests {
     #[test]
     fn facet_words_find_songs_by_their_rows() {
         // (文, 札, 当たる曲)。
-        let cases: [(&str, &[&str], &[&str]); 17] = [
+        let cases: [(&str, &[&str], &[&str]); 20] = [
             ("ミリシタ 周年曲", &["ゲーム ミリシタ", "周年曲"], &["ml_flyers", "ml_union"]),
             ("ミリシタの1周年の曲", &["ゲーム ミリシタ", "記念 1周年"], &["ml_union"]),
             ("1周年曲", &["記念 1周年"], &["cg_beyond_the_starlight", "ml_union"]),
@@ -1948,6 +1948,9 @@ mod tests {
             ("アニメの挿入歌", &["アニメ 挿入歌"], &["765as_私はアイドル"]),
             ("総選挙の曲", &["企画 総選挙"], &["cg_were_the_friends", "cg_夢をのぞいたら"]),
             ("第8回総選挙", &["企画 第8回", "企画 総選挙"], &["cg_夢をのぞいたら"]),
+            ("投票で選ばれた曲", &["企画 投票"], &["ml_クルリウタ"]),
+            ("デレステのLIVE Groove", &["ゲーム デレステ", "イベント LIVE Groove"], &["cg_tulip"]),
+            ("松田聖子のカバー", &["原曲 松田聖子", "曲タイプ カバー"], &["765as_赤いスイートピー"]),
             ("朗読劇の主題歌", &["作品 朗読劇", "作品 主題歌"], &["sidem_幻想のutopia"]),
             ("BPM180以上の曲", &["BPM 180以上"], &["cg_snow_wings"]),
             ("BPM170〜175", &["BPM 170〜175"], &["ml_flyers", "ml_union"]),
@@ -1979,7 +1982,7 @@ mod tests {
         let snap = with_facets(FACETS);
         let read = |t: &str| parse_song_sentence(snap, t, &[], TODAY);
         assert_eq!(chips(&read("ミリオンの3人曲")), ["ブランド ミリオン", "歌唱人数 3人"]);
-        assert_eq!(chips(&read("シャニマスのデュエット曲")), ["ブランド シャニ", "歌唱人数 2人"]);
+        assert_eq!(chips(&read("シャニマスのデュエット曲")), ["ブランド シャイニーカラーズ", "歌唱人数 2人"]);
         assert_eq!(chips(&read("まだ歌われていない曲")), ["披露 なし"]);
         assert_eq!(chips(&read("50回以上歌われた曲")), ["披露 50 回以上"]);
         assert_eq!(chips(&read("2020年以降のソロ曲")), ["リリース 2020〜", "曲タイプ ソロ"]);
