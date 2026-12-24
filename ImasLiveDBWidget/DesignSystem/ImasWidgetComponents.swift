@@ -80,7 +80,7 @@ enum ImasWidgetColor {
     static let surface = dynamic(light: 0xFFFDF8, dark: 0x1F1C28)   // DS.surface
     static let ink     = dynamic(light: 0x1B1822, dark: 0xF6F1E7)   // DS.ink
     static let ink2    = dynamic(light: 0x6B6478, dark: 0xA7A1B5)   // DS.ink2
-    static let ink3    = dynamic(light: 0xA49B8C, dark: 0x7E7890)   // DS.ink3
+    static let ink3    = dynamic(light: 0x756D60, dark: 0x8E889F)   // DS.ink3
     static let warning = dynamic(light: 0xC27200, dark: 0xF2A83B)   // DS.warning
     static let fill    = rgba(light: (27, 24, 34, 0.06), dark: (246, 241, 231, 0.10)) // DS.fill
     /// アイドル・ブランドの色が無いときの差し色 (墨)。
