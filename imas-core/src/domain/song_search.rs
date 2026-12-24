@@ -846,7 +846,8 @@ pub fn song_search(snap: &Snapshot, q: &SongSearchQuery, ctx: &SongSearchContext
             if !s.brand_ids().any(|b| brands.contains(b)) {
                 continue;
             }
-        } else if !q.hidden.include_other_brand && s.brand_id.as_deref() == Some("other") {
+        } else if !q.hidden.include_other_brand && facets.is_empty() && s.brand_id.as_deref() == Some("other") {
+            // 項目で当たったカバーは出す (「松田聖子のカバー」「デレステの曲」)。
             continue;
         }
         // 項目で当たった曲は、カタログの情報が無くても出す (ライブで歌われたカバーの「原曲の歌手」など)。
