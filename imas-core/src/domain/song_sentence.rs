@@ -2073,4 +2073,18 @@ mod tests {
         // デバッグビルドでの目安。リリースビルドはこの 10 分の 1 程度。
         assert!(ms < 3000, "{ms}ms");
     }
+
+    #[test]
+                    fn try_queries() {
+        let Ok(path) = std::env::var("TRY_QUERIES") else { return };
+        let snap = bundle_snapshot();
+        for text in std::fs::read_to_string(path).unwrap().lines().filter(|l| !l.trim().is_empty()) {
+            let t = std::time::Instant::now();
+            let s = parse_song_sentence(snap, text, &[], TODAY);
+            let hits = song_search(snap, &s.query, &SongSearchContext::default());
+            let ms = t.elapsed().as_millis();
+            let titles: Vec<String> = hits.iter().take(12).map(|h| format!("{}{}", if h.near { "~" } else { "" }, snap.songs[h.song as usize].title)).collect();
+            println!("TRY\t{text}\t{}\t{:?}\t{:?}\t{:?}\t{ms}ms\t{}", hits.len(), chips(&s), s.query.words, s.unmatched_words, titles.join(" / "));
+        }
+    }
 }

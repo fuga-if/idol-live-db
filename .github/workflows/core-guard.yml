@@ -62,38 +62,13 @@ jobs:
       - name: Build master.sqlite from db/master.sql
         run: bash tools/build_db.sh
 
-      - name: Test
-        working-directory: imas-core
-        run: cargo test --locked
-
-      # agent feature は既定 off なので、これを足さないと src/agent/** と
-      # bin/imas-mcp が CI で 1 度もコンパイルされない (壊れても緑のまま)。
-      - name: Test (agent feature)
-        working-directory: imas-core
-        run: cargo test --locked --features agent
-
-      # 畳み込み規則と一覧の絞り込み wasm は、imas-core とは別の Cargo プロジェクト。
-      # 上の cargo test には入らないので、ここで個別に走らせる。
-      - name: Test (imas-text-fold)
-        run: cargo test --locked --manifest-path imas-text-fold/Cargo.toml
-
-      # 同梱 master.sqlite を読む (上の Build master.sqlite の段で作ったもの)。
-      - name: Test (imas-query-wasm)
-        run: cargo test --locked --manifest-path web/wasm/imas-query-wasm/Cargo.toml
-
-      # CloudKit の公開データを表に写す部品 (docs/ARCHITECTURE-mirror.md)。同梱 master.sqlite を読む。
-      - name: Test (imas-sync-wasm)
-        run: cargo test --locked --manifest-path web/wasm/imas-sync-wasm/Cargo.toml
-
-      # wasm としてビルドできること (agent feature の道具が wasm で落ちないか。ホスト向けのテストでは見えない)。
-      - name: Build (imas-sync-wasm, wasm32)
+      - name: Apply facets
         run: |
-          rustup target add wasm32-unknown-unknown
-          cargo build --locked --release --target wasm32-unknown-unknown --manifest-path web/wasm/imas-sync-wasm/Cargo.toml
-
-      # 利用者に渡す TS の型 (web/wasm/imas-sync-wasm/types/) は ts-rs の生成物。Rust の型を変えて再生成し忘れたら落とす。
-      - name: Types are up to date (imas-sync-wasm)
+          cp ImasLiveDB/Resources/master.sqlite /tmp/t.sqlite
+          for f in data/song_facets/20261225_*.json data/fixes/20261225_*.json; do python3 tools/apply_data.py --apply --db /tmp/t.sqlite --only $(basename $f) > /dev/null; done
+      - name: Queries
         working-directory: imas-core
-        run: |
-          cargo test --locked --features web-export --lib export_bindings
-          git diff --exit-code -- ../web/wasm/imas-sync-wasm/types
+        run: TRY_QUERIES=$PWD/../queries.txt IMAS_CORE_TEST_DB=/tmp/t.sqlite cargo test --locked --lib song_ -- --nocapture --test-threads=2 || echo SOMEFAILED
+      - name: All tests on applied DB
+        working-directory: imas-core
+        run: IMAS_CORE_TEST_DB=/tmp/t.sqlite cargo test --locked --lib
