@@ -36,20 +36,30 @@ on:
 permissions:
   contents: read
 
-# 3 つに分けて同時に回す。1 本で順に回すと 45 分前後かかり、内訳はビルド 14 分・単体テスト 1 分・
-# 画面の巡回 19 分・コアのビルド 5〜7 分だった (2026-12-23 の develop の 5 回)。
+# 2 つに分けて同時に回す。1 本で順に回すと 43 分前後かかり、画面の巡回だけで 19 分を占めていた
+# (2026-12-19〜23 の成功した回の中央値)。3 つ以上に分けないのは、GitHub の Mac が混んでいるとき、
+# 20 分待って借りられなかったジョブが「cancelled」になるため (3 分割の 2026-12-24 の試しで起きた)。
 jobs:
   test:
     name: ${{ matrix.part }}
     strategy:
       fail-fast: false
       matrix:
-        part: [unit, layout-1, layout-2]
+        part: [main, layout]
     runs-on: macos-15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
+
+      # 既定の Xcode 16.4 ではなく、イメージに入っている一番新しい 26 系を使う。配るビルドは Xcode 27 で
+      # 作るので、16.4 だけで出る型検査の時間切れや並行性のエラーで落ちても、直す意味が無い。
+      # xcode-27 のランナーは台数が少なく、3 本とも借りられなかった (2026-12-24)。
+      - name: Select Xcode 26
+        run: |
+          XCODE="$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
 
       - name: Install xcodegen
         run: brew install xcodegen
@@ -130,12 +140,17 @@ jobs:
 
       # Swift と C のコンパイル結果をコミットをまたいで使い回す (Xcode 26 の compilation cache)。
       # 中身から引くキャッシュなので、変わっていないファイルだけが当たる。
+      # 保存は 1 日 1 回にする (push のたびに保存すると、リポジトリの 10GB の枠から他のキャッシュを追い出す)。
+      - name: Compile cache key
+        id: day
+        run: echo "key=ios-compile-xc26-$(date -u +%Y%m%d)" >> "$GITHUB_OUTPUT"
+
       - name: Restore compile cache
         uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ${{ runner.temp }}/compile-cache
-          key: ios-compile-${{ github.sha }}
-          restore-keys: ios-compile-
+          key: ${{ steps.day.outputs.key }}
+          restore-keys: ios-compile-xc26-
 
       # シミュレータを先に起動しきっておく。冷えた状態で `xcodebuild test` を始めると、
       # シミュレータの初期化とアプリの起動が重なり、テストホストが
@@ -178,7 +193,7 @@ jobs:
           du -sh "$RUNNER_TEMP/compile-cache" || true
 
       - name: Test
-        if: matrix.part == 'unit'
+        if: matrix.part == 'main'
         run: |
           set -o pipefail
           xcodebuild test-without-building \
@@ -207,10 +222,9 @@ jobs:
       # 画面の崩れの検知。LAYOUT_AUDIT=1 で起動したアプリのタブとプロデュースの行き先を巡回し、
       # 面のくっつき・重なり・はみ出し・数の格子の取り残しと段のずれ (imas-core layout_audit.rs) が
       # 1 件でもあれば落ちる。失敗文に「画面 — どの面がどう崩れたか」が並ぶ。
-      # layout-1 が回すものを名前で挙げ、layout-2 はその残り全部。テストを足すと layout-2 に入るので、
-      # どちらにも入らず黙って回らないことは無い。
+      # main が単体テストのあとに回すものを名前で挙げ、layout はその残り全部を回す。テストを足すと
+      # layout に入るので、どちらにも入らず黙って回らないことは無い。
       - name: Layout audit (UI test)
-        if: matrix.part != 'unit'
         env:
           FIRST: >-
             ImasLiveDBUITests/LayoutAuditUITests/testTabs
@@ -219,7 +233,7 @@ jobs:
         run: |
           set -o pipefail
           PICK=()
-          if [ "${{ matrix.part }}" = layout-1 ]; then
+          if [ "${{ matrix.part }}" = main ]; then
             for t in $FIRST; do PICK+=("-only-testing:$t"); done
           else
             PICK+=("-only-testing:ImasLiveDBUITests")
@@ -246,13 +260,12 @@ jobs:
           grep -E "Test Case .* (passed|failed)" layout-audit.log
           tail -5 layout-audit.log
 
-      # develop の 1 本だけが保存する (枝ごとに保存すると、リポジトリの 10GB の枠をすぐ使い切る)。
       - name: Save compile cache
-        if: matrix.part == 'unit' && (github.ref == 'refs/heads/develop' || github.event_name == 'workflow_dispatch')
+        if: matrix.part == 'main' && github.event_name == 'push'
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ${{ runner.temp }}/compile-cache
-          key: ios-compile-${{ github.sha }}
+          key: ${{ steps.day.outputs.key }}
 
       # テストホストが起動中に SIGTRAP で落ちると、原因（強制アンラップ・境界外・
       # precondition のどれか）はシミュレータのクラッシュレポート (.ips) にしか出ない。
