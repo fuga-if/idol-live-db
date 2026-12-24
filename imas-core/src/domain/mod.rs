@@ -145,6 +145,7 @@ pub mod snapshot_build;
 pub mod singer_compact;
 pub mod song_credit_label;
 pub mod song_dates;
+pub mod song_facet_search;
 pub mod song_facets;
 pub mod song_streams;
 pub mod song_detail_queries;

@@ -8,6 +8,7 @@ import type { MineCondition } from "./MineCondition";
 import type { PerformedCondition } from "./PerformedCondition";
 import type { PickedSongs } from "./PickedSongs";
 import type { SingerCondition } from "./SingerCondition";
+import type { SongFacetCondition } from "./SongFacetCondition";
 import type { SongTypeFilter } from "./SongTypeFilter";
 import type { SortCondition } from "./SortCondition";
 import type { StreamingCondition } from "./StreamingCondition";
@@ -39,4 +40,16 @@ lyrics: string | null, mine: MineCondition, has: HasCondition, hidden: HiddenCon
 /**
  * ほかで選ばれた曲 (「ChatGPTに聞く」の答えを楽曲一覧に戻すとき)。無ければ絞らない。
  */
-picked: PickedSongs | null, };
+picked: PickedSongs | null, 
+/**
+ * 曲の項目 (周年・アニメ・収録ゲームなど)。当てかたは [`crate::domain::song_facet_search`]。
+ */
+facets: Array<SongFacetCondition>, 
+/**
+ * テンポ (BPM)。途中で変わる曲は、どれか 1 つでも入れば当たる。
+ */
+bpm: CountRange | null, 
+/**
+ * もともと歌っている人数。
+ */
+singerCount: CountRange | null, };

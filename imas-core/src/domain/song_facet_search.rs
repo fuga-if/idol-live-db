@@ -1,0 +1,685 @@
+//! 曲の項目 (`song_facets`) と、曲についての数 (テンポ・歌う人数・披露回数・年) で探す部分。
+//!
+//! - 条件の形 ([`SongFacetCondition`]) と、曲が条件に合うか ([`FacetProbe`])
+//! - 札の文言 ([`facet_chip`])
+//! - 検索欄の文から、その条件になる言葉を拾う ([`find_phrases`])
+//!
+//! ## 当てかた
+//!
+//! 条件は「項目 + その値に含まれる言葉」。同じ項目の条件は**同じ 1 行**で全部を満たすこと
+//! (「アニマス」「挿入歌」→ `アニマス 挿入歌` の行がある曲)。ただし同じ種類の言葉どうし
+//! (「OP」「ED」) はどれか。
+//!
+//! ゲームの名前は、周年・テーマソング・イベント・タイプの条件があれば**その行のゲーム**のこと
+//! (「ミリシタ 周年曲」= `ミリシタ N周年` の行がある曲)。無ければ、そのゲームに入っている曲。
+//!
+//! ## 言葉は、当たる行があるときだけ拾う
+//!
+//! 項目の行がまだ無い DB (古い同梱 DB) では何も拾わず、今までどおり語で探す。
+
+use crate::domain::snapshot::{Snapshot, SongFacetRow};
+use crate::domain::song_facets::facets_of_song;
+use crate::domain::song_search::CountRange;
+
+/// 曲の項目の条件 1 つ。`facet` が空ならどの項目でも、`value` が空ならその項目があればよい。
+#[derive(uniffi::Record, serde::Serialize, serde::Deserialize, Clone, Debug, PartialEq, Eq, Default)]
+#[serde(rename_all = "camelCase", default)]
+#[cfg_attr(feature = "web-export", derive(ts_rs::TS), ts(export, export_to = "../../web/src/lib/schema/"))]
+pub struct SongFacetCondition {
+    /// 項目のキー (`song_facets::SONG_FACETS`)。
+    pub facet: String,
+    /// 値に含まれる言葉 (`周年` `7周年` `挿入歌`)。ゲームなら名前そのもの。
+    pub value: String,
+}
+
+impl SongFacetCondition {
+    pub fn new(facet: &str, value: &str) -> Self {
+        Self { facet: facet.to_string(), value: value.to_string() }
+    }
+}
+
+const GAME: &str = "game";
+
+/// 値がゲームの名前で始まる項目。ゲームの条件はこの行に掛ける。
+const GAME_BOUND: [&str; 4] = ["anniversary", "theme", "game_event", "game_attr"];
+
+/// 収録曲をほぼ全部集めてあるゲーム。ほかのゲームは行が一部しか無いので、「〜の曲」は
+/// 収録曲でなくブランドの曲として探す (一部だけを全部のように見せない)。
+const COVERED_GAMES: [&str; 4] = ["ミリシタ", "デレステ", "サイスタ", "アケマス"];
+
+// ---------------------------------------------------------------------------
+// 評価
+// ---------------------------------------------------------------------------
+
+/// 値に言葉があるか。数字と英字は語の切れ目で見る (「1周年」を「11周年」に、「OP」を「POP」に当てない)。
+fn has_word(value: &str, word: &str) -> bool {
+    let joined = |inner: Option<char>, outer: Option<char>| match (inner, outer) {
+        (Some(i), Some(o)) if i.is_ascii_digit() => o.is_ascii_digit(),
+        (Some(i), Some(o)) if i.is_ascii_alphabetic() => o.is_ascii_alphanumeric(),
+        _ => false,
+    };
+    value.match_indices(word).any(|(at, _)| {
+        !joined(word.chars().next(), value[..at].chars().next_back())
+            && !joined(word.chars().next_back(), value[at + word.len()..].chars().next())
+    })
+}
+
+/// 言葉が指す値の言い方。「主題歌」は OP・ED も、「劇中歌」は挿入歌も言う。
+fn spellings<'a>(facet: &str, word: &'a str) -> Vec<&'a str> {
+    match (facet, word) {
+        ("anime", "主題歌") => vec!["主題歌", "OP", "ED"],
+        ("anime", "劇中歌") => vec!["劇中歌", "挿入歌"],
+        _ => vec![word],
+    }
+}
+
+/// 言葉の種類。同じ種類どうしは「どれか」、違う種類どうしは「両方」。
+fn slot(facet: &str, word: &str) -> u8 {
+    let usage = ["OP", "ED", "挿入歌", "劇中歌", "主題歌", "イメージソング", "特典CD"];
+    match facet {
+        "anime" if usage.contains(&word) => 1,
+        "anniversary" if word == "周年" => 2,
+        "anniversary" if word.ends_with("周年") => 1,
+        "project" if word.starts_with('第') => 1,
+        _ => 0,
+    }
+}
+
+fn is_game(value: &str, game: &str) -> bool {
+    value == game || value.strip_prefix(game).is_some_and(|rest| rest.starts_with('('))
+}
+
+/// 1 つの項目の条件 (種類ごとに、どれか当たればよい言葉)。
+struct FacetGroup {
+    facet: String,
+    slots: Vec<(u8, Vec<String>)>,
+}
+
+impl FacetGroup {
+    fn accepts(&self, row: &SongFacetRow, games: &[String]) -> bool {
+        (self.facet.is_empty() || row.facet == self.facet)
+            && (games.is_empty()
+                || !GAME_BOUND.contains(&self.facet.as_str())
+                || games.iter().any(|g| row.value.starts_with(g.as_str())))
+            && self.slots.iter().all(|(_, words)| words.iter().any(|w| has_word(&row.value, w)))
+    }
+}
+
+/// 条件の束。1 曲ずつ [`FacetProbe::accepts`] に掛ける。
+pub(crate) struct FacetProbe {
+    groups: Vec<FacetGroup>,
+    games: Vec<String>,
+}
+
+impl FacetProbe {
+    pub fn new(conditions: &[SongFacetCondition]) -> Self {
+        let mut groups: Vec<FacetGroup> = Vec::new();
+        let mut games = Vec::new();
+        for c in conditions {
+            if c.facet == GAME && !c.value.is_empty() {
+                games.push(c.value.clone());
+                continue;
+            }
+            // 項目を決めない条件は、1 つずつ別の行でよい。
+            let at = groups.iter().position(|g| !g.facet.is_empty() && g.facet == c.facet).unwrap_or_else(|| {
+                groups.push(FacetGroup { facet: c.facet.clone(), slots: Vec::new() });
+                groups.len() - 1
+            });
+            if c.value.is_empty() {
+                continue;
+            }
+            let words = spellings(&c.facet, &c.value).into_iter().map(str::to_string);
+            let kind = slot(&c.facet, &c.value);
+            match groups[at].slots.iter_mut().find(|(k, _)| *k == kind) {
+                Some((_, all)) => all.extend(words),
+                None => groups[at].slots.push((kind, words.collect())),
+            }
+        }
+        Self { groups, games }
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.groups.is_empty() && self.games.is_empty()
+    }
+
+    pub fn accepts(&self, snap: &Snapshot, song: u32) -> bool {
+        let bound = self.groups.iter().any(|g| GAME_BOUND.contains(&g.facet.as_str()));
+        let in_games = bound
+            || self.games.iter().all(|game| {
+                facets_of_song(snap, song).any(|r| r.facet == GAME && is_game(&r.value, game))
+            });
+        in_games
+            && self.groups.iter().all(|g| {
+                // 曲タイプが「タイアップ」の曲も、コラボ・タイアップの曲に数える。
+                let tie_in = g.facet == "tie_up"
+                    && g.slots.is_empty()
+                    && snap.songs[song as usize].song_type.as_deref() == Some("tie_in");
+                tie_in || facets_of_song(snap, song).any(|r| g.accepts(r, &self.games))
+            })
+    }
+
+    /// 合う曲が 1 曲でもあるか。
+    fn any(&self, snap: &Snapshot) -> bool {
+        (0..snap.songs.len() as u32).any(|i| self.accepts(snap, i))
+    }
+}
+
+/// 曲をもともと歌っている人数。分からない曲は 0。
+pub(crate) fn singer_count(snap: &Snapshot, song: u32) -> u32 {
+    let mut idols: Vec<u32> =
+        snap.artists_by_song[song as usize].iter().filter(|l| l.role == "original").map(|l| l.idol).collect();
+    idols.sort_unstable();
+    idols.dedup();
+    idols.len() as u32
+}
+
+// ---------------------------------------------------------------------------
+// 札
+// ---------------------------------------------------------------------------
+
+/// 札の (種類の小さな字, 名前)。
+pub(crate) fn facet_chip(c: &SongFacetCondition) -> (&'static str, String) {
+    let name = |s: &str| s.to_string();
+    match (c.facet.as_str(), c.value.as_str()) {
+        ("anniversary", "" | "周年") => ("", name("周年曲")),
+        ("anniversary", v) => ("記念", name(v)),
+        ("theme", "") => ("", name("テーマソング")),
+        ("theme", v) => ("", name(v)),
+        ("anime", "") => ("", name("アニメの曲")),
+        ("anime", v) => ("アニメ", name(v)),
+        (GAME, v) => ("ゲーム", name(v)),
+        ("game_attr", "") => ("", name("タイプのある曲")),
+        ("game_attr", v) => ("タイプ", name(v)),
+        ("game_event", "") => ("", name("イベント曲")),
+        ("game_event", v) => ("イベント", name(v)),
+        ("tie_up", "") => ("", name("コラボ・タイアップ")),
+        ("tie_up", v) => ("タイアップ", name(v)),
+        ("original", "") => ("", name("原曲のある曲")),
+        ("original", v) => ("原曲", name(v)),
+        ("radio", "") => ("", name("ラジオの曲")),
+        ("radio", v) => ("ラジオ", name(v)),
+        ("written_for", "" | "書き下ろし") => ("", name("ライブの書き下ろし")),
+        ("written_for", "会場") => ("", name("会場限定CD")),
+        ("written_for", v) => ("ライブ", name(v)),
+        ("project", "") => ("", name("企画の曲")),
+        ("project", v) => ("企画", name(v)),
+        ("media", "") => ("", name("舞台・漫画の曲")),
+        ("media", "MUSICAL") => ("作品", name("ミュージカル")),
+        ("media", v) => ("作品", name(v)),
+        (_, v) => ("", name(v)),
+    }
+}
+
+/// 数の幅の文言 (`2人` `180以上` `150〜180`)。
+pub(crate) fn range_label(r: &CountRange, unit: &str) -> String {
+    match (r.min, r.max) {
+        (Some(a), Some(b)) if a == b => format!("{a}{unit}"),
+        (Some(a), Some(b)) => format!("{a}〜{b}{unit}"),
+        (Some(a), None) => format!("{a}{unit}以上"),
+        (None, Some(b)) => format!("{b}{unit}以下"),
+        (None, None) => String::new(),
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 文の中の言葉
+// ---------------------------------------------------------------------------
+
+/// 文から拾った条件。
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) enum Phrase {
+    Facet(SongFacetCondition),
+    Bpm(CountRange),
+    Singers(CountRange),
+    Performed(CountRange),
+    /// 年の幅。片方だけでもよい。
+    Years(Option<i32>, Option<i32>),
+}
+
+/// 拾った言葉の、元の文のバイト位置。
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct PhraseHit {
+    pub start: usize,
+    pub end: usize,
+    pub phrase: Phrase,
+}
+
+/// 言葉 → (項目, 値)。
+const PHRASES: &[(&str, &str, &str)] = &[
+    ("周年記念楽曲", "anniversary", "周年"),
+    ("周年記念曲", "anniversary", "周年"),
+    ("周年記念", "anniversary", "周年"),
+    ("周年楽曲", "anniversary", "周年"),
+    ("周年曲", "anniversary", "周年"),
+    ("周年", "anniversary", "周年"),
+    ("アニバーサリー曲", "anniversary", "周年"),
+    ("アニバ曲", "anniversary", "周年"),
+    ("テレビアニメ", "anime", ""),
+    ("TVアニメ", "anime", ""),
+    ("アニメソング", "anime", ""),
+    ("アニソン", "anime", ""),
+    ("アニメ", "anime", ""),
+    ("オープニングテーマ", "anime", "OP"),
+    ("オープニング", "anime", "OP"),
+    ("OP", "anime", "OP"),
+    ("エンディングテーマ", "anime", "ED"),
+    ("エンディング", "anime", "ED"),
+    ("ED", "anime", "ED"),
+    ("挿入歌", "anime", "挿入歌"),
+    ("劇中歌", "anime", "劇中歌"),
+    ("主題歌", "anime", "主題歌"),
+    ("特典CD", "anime", "特典CD"),
+    ("劇場版", "anime", "劇場版"),
+    ("映画", "anime", "劇場版"),
+    ("アニマス", "anime", "アニマス"),
+    ("ぷちます", "anime", "ぷちます"),
+    ("ゼノグラシア", "anime", "ゼノグラシア"),
+    ("デレアニ", "anime", "デレアニ"),
+    ("シンデレラガールズ劇場", "anime", "しんげき"),
+    ("しんげき", "anime", "しんげき"),
+    ("U149", "anime", "U149"),
+    ("ミリアニ", "anime", "ミリアニ"),
+    ("シャニアニ", "anime", "シャニアニ"),
+    ("テーマソング", "theme", "テーマソング"),
+    ("テーマ曲", "theme", "テーマソング"),
+    ("イメージソング", "", "イメージソング"),
+    ("コラボ曲", "tie_up", ""),
+    ("コラボ", "tie_up", ""),
+    ("CMソング", "tie_up", "CM"),
+    ("CM曲", "tie_up", "CM"),
+    ("CM", "tie_up", "CM"),
+    ("ラジオ", "radio", ""),
+    ("総選挙", "project", "総選挙"),
+    ("投票企画", "project", "投票"),
+    ("投票", "project", "投票"),
+    ("誕生日記念", "project", "誕生日記念"),
+    ("エイプリルフール", "", "エイプリルフール"),
+    ("書き下ろし", "written_for", "書き下ろし"),
+    ("書下ろし", "written_for", "書き下ろし"),
+    ("会場限定CD", "written_for", "会場"),
+    ("会場限定", "written_for", "会場"),
+    ("越境", "written_for", "越境"),
+    ("朗読劇", "media", "朗読劇"),
+    ("ミュージカル", "media", "MUSICAL"),
+    ("舞台", "media", "舞台"),
+    ("漫画", "media", "漫画"),
+    ("マンガ", "media", "漫画"),
+    ("コミック", "media", "漫画"),
+    ("イベント楽曲", "game_event", ""),
+    ("イベント曲", "game_event", ""),
+    ("イベントの曲", "game_event", ""),
+    ("ワンフォーオール", GAME, "OFA"),
+    ("OFA", GAME, "OFA"),
+    ("マストソングス", GAME, "マストソングス"),
+    ("プラチナスターズ", GAME, "プラチナスターズ"),
+    ("プラスタ", GAME, "プラチナスターズ"),
+    ("ステラステージ", GAME, "ステラステージ"),
+    ("シャイニーフェスタ", GAME, "シャイニーフェスタ"),
+    ("アイマス2", GAME, "アイマス2"),
+    ("箱マス", GAME, "箱マス"),
+    ("L4U", GAME, "L4U"),
+    ("ツアマス", GAME, "ツアマス"),
+];
+
+/// ゲームのタイプ。「キュート曲」「クールタイプ」のように後ろが曲・タイプの語か、文にゲームの
+/// 名前があるときだけ拾う (「クールな曲」は曲調のこと)。
+const TYPE_PHRASES: &[(&str, &str)] = &[
+    ("キュート", "キュート"),
+    ("Cute", "キュート"),
+    ("クール", "クール"),
+    ("Cool", "クール"),
+    ("パッション", "パッション"),
+    ("Passion", "パッション"),
+    ("プリンセス", "Princess"),
+    ("Princess", "Princess"),
+    ("フェアリー", "Fairy"),
+    ("Fairy", "Fairy"),
+    ("エンジェル", "Angel"),
+    ("Angel", "Angel"),
+    ("フィジカル", "フィジカル"),
+    ("インテリ", "インテリ"),
+    ("メンタル", "メンタル"),
+    ("全タイプ", "全タイプ"),
+    ("オールタイプ", "全タイプ"),
+];
+
+const TYPE_TAILS: [&str; 5] = ["楽曲", "曲", "の曲", "タイプ", "属性"];
+
+/// 1 文字ずつ揃えた文 (全角の英数字・大文字小文字・カタカナの違いをならす)。記号と空白は残す。
+struct Chars {
+    /// (揃えた文字, 元の文字, 元のバイト位置)
+    items: Vec<(char, char, usize)>,
+    len: usize,
+}
+
+fn level(c: char) -> char {
+    let c = match c {
+        '\u{FF01}'..='\u{FF5E}' => char::from_u32(c as u32 - 0xFEE0).unwrap_or(c),
+        _ => c,
+    };
+    imas_text_fold::fold_kana(c.to_ascii_lowercase())
+}
+
+fn is_katakana(c: char) -> bool {
+    ('\u{30A1}'..='\u{30FC}').contains(&c)
+}
+
+impl Chars {
+    fn new(text: &str) -> Self {
+        Self { items: text.char_indices().map(|(b, c)| (level(c), c, b)).collect(), len: text.len() }
+    }
+
+    fn at(&self, i: usize) -> Option<char> {
+        self.items.get(i).map(|x| x.0)
+    }
+
+    fn byte(&self, i: usize) -> usize {
+        self.items.get(i).map_or(self.len, |x| x.2)
+    }
+
+    /// `i` から `word` が始まるなら、その終わり。
+    fn eat(&self, i: usize, word: &str) -> Option<usize> {
+        let mut at = i;
+        for c in word.chars() {
+            if self.at(at)? != level(c) {
+                return None;
+            }
+            at += 1;
+        }
+        Some(at)
+    }
+
+    fn eat_any(&self, i: usize, words: &[&str]) -> Option<usize> {
+        words.iter().find_map(|w| self.eat(i, w))
+    }
+
+    fn skip(&self, mut i: usize, chars: &str) -> usize {
+        while self.at(i).is_some_and(|c| c.is_whitespace() || chars.contains(c)) {
+            i += 1;
+        }
+        i
+    }
+
+    /// `i` から始まる数 (前の文字が数字なら途中なので読まない)。
+    fn number(&self, i: usize) -> Option<(u32, usize)> {
+        if i > 0 && self.at(i - 1).is_some_and(|c| c.is_ascii_digit()) {
+            return None;
+        }
+        let mut n = 0u32;
+        let mut at = i;
+        while let Some(d) = self.at(at).and_then(|c| c.to_digit(10)) {
+            if at - i >= 4 {
+                return None;
+            }
+            n = n * 10 + d;
+            at += 1;
+        }
+        (at > i).then_some((n, at))
+    }
+
+    /// [a, b) が語として切れているか。カタカナの語・英数字の語の途中なら偽
+    /// (「アニメロ」の「アニメ」、「STOP」の「OP」)。`taken` はもう拾った所 (そこは語の切れ目)。
+    fn whole_word(&self, a: usize, b: usize, taken: &[bool]) -> bool {
+        let raw = |i: usize| self.items.get(i).map(|x| x.1);
+        let joined = |inner: Option<char>, outer: Option<char>| match (inner, outer) {
+            (Some(i), Some(o)) => is_katakana(i) && is_katakana(o) || level(i).is_ascii_alphanumeric() && level(o).is_ascii_alphanumeric(),
+            _ => false,
+        };
+        let before = a > 0 && !taken[a - 1] && joined(raw(a), raw(a - 1));
+        let after = b < taken.len() && !taken[b] && joined(raw(b - 1), raw(b));
+        !before && !after
+    }
+}
+
+/// 数の後ろの「以上」「以下」を読む。無ければちょうど。
+fn bounds(chars: &Chars, n: u32, at: usize) -> (CountRange, usize) {
+    if let Some(end) = chars.eat(at, "以上") {
+        (CountRange { min: Some(n), max: None }, end)
+    } else if let Some(end) = chars.eat(at, "以下") {
+        (CountRange { min: None, max: Some(n) }, end)
+    } else {
+        (CountRange { min: Some(n), max: Some(n) }, at)
+    }
+}
+
+/// 「BPM180以上」「BPM150〜170」「180BPM」「テンポ120台」。
+fn read_bpm(chars: &Chars, i: usize) -> Option<(CountRange, usize)> {
+    if let Some((n, at)) = chars.number(i) {
+        let end = chars.eat(chars.skip(at, ""), "bpm")?;
+        return Some(bounds(chars, n, chars.skip(end, "")));
+    }
+    if i > 0 && chars.at(i - 1).is_some_and(|c| c.is_ascii_alphabetic()) {
+        return None;
+    }
+    let at = chars.eat_any(i, &["bpm", "テンポ"])?;
+    let (n, at) = chars.number(chars.skip(at, ":=がはの"))?;
+    if let Some(end) = chars.eat(at, "台") {
+        return Some((CountRange { min: Some(n), max: Some(n + 9) }, end));
+    }
+    let sep = chars.skip(at, "");
+    if chars.at(sep).is_some_and(|c| "〜~-".contains(c)) || chars.eat(sep, "から").is_some() {
+        let next = chars.eat(sep, "から").unwrap_or(sep + 1);
+        return Some(match chars.number(chars.skip(next, "")) {
+            Some((m, end)) => (CountRange { min: Some(n.min(m)), max: Some(n.max(m)) }, end),
+            None => (CountRange { min: Some(n), max: None }, next),
+        });
+    }
+    let (range, end) = bounds(chars, n, sep);
+    let end = if range.min == range.max { at } else { end };
+    Some((range, end))
+}
+
+/// 数で始まる言い方 (周年・人数・回数・年)。
+fn read_number(chars: &Chars, i: usize, elections: bool) -> Option<(Phrase, usize)> {
+    let (n, at) = chars.number(i)?;
+    let ordinal = i > 0 && chars.at(i - 1) == Some('第');
+    if let Some(end) = chars.eat(at, "周年") {
+        let end = chars.eat_any(end, &["記念楽曲", "記念曲", "記念", "楽曲", "曲"]).unwrap_or(end);
+        return Some((Phrase::Facet(SongFacetCondition::new("anniversary", &format!("{n}周年"))), end));
+    }
+    if (1900..2100).contains(&n) {
+        let year = n as i32;
+        let after = chars.eat(at, "年").unwrap_or(at);
+        if after > at {
+            if let Some(end) = chars.eat(at, "年代") {
+                return Some((Phrase::Years(Some(year), Some(year + 9)), end));
+            }
+            if let Some(end) = chars.eat(after, "から") {
+                return Some((Phrase::Years(Some(year), None), end));
+            }
+            if let Some(end) = chars.eat(after, "まで") {
+                return Some((Phrase::Years(None, Some(year)), end));
+            }
+        }
+        if let Some(end) = chars.eat_any(after, &["以降", "以後"]) {
+            return Some((Phrase::Years(Some(year), None), end));
+        }
+        if let Some(end) = chars.eat(after, "以前") {
+            return Some((Phrase::Years(None, Some(year)), end));
+        }
+        return None;
+    }
+    if ordinal {
+        // 「第8回総選挙」。
+        let end = chars.eat(at, "回").filter(|_| elections)?;
+        return Some((Phrase::Facet(SongFacetCondition::new("project", &format!("第{n}回"))), end));
+    }
+    if let Some(after) = chars.eat(at, "回") {
+        let (range, end) = bounds(chars, n, after);
+        if end > after {
+            return Some((Phrase::Performed(range), end));
+        }
+        let end = chars.eat_any(after, &["だけ", "しか", "のみ"])?;
+        return Some((Phrase::Performed(range), end));
+    }
+    if let Some(after) = chars.eat(at, "人") {
+        let (range, end) = bounds(chars, n, after);
+        let cut = match chars.at(end) {
+            None => true,
+            Some(c) => c.is_whitespace() || chars.eat_any(end, &["曲", "組", "で", "の", "ユニット"]).is_some(),
+        };
+        let end = chars.eat(end, "組").unwrap_or(end);
+        return (cut && (1..=99).contains(&n)).then_some((Phrase::Singers(range), end));
+    }
+    None
+}
+
+/// 数を書かない言い方。
+fn read_count_word(chars: &Chars, i: usize) -> Option<(Phrase, usize)> {
+    for (word, n) in [("デュエット", 2), ("トリオ", 3), ("カルテット", 4)] {
+        if let Some(end) = chars.eat(i, word) {
+            return Some((Phrase::Singers(CountRange { min: Some(n), max: Some(n) }), end));
+        }
+    }
+    let at = chars.eat_any(i, &["まだ一度も", "一度も", "まだ"]).unwrap_or(i);
+    let never = [
+        "未披露", "歌われていない", "歌われてない", "歌われたことがない", "歌われたことのない", "披露されていない",
+        "披露されてない", "披露されたことがない", "披露されたことのない", "披露のない",
+    ];
+    let end = chars.eat_any(at, &never)?;
+    Some((Phrase::Performed(CountRange { min: Some(0), max: Some(0) }), end))
+}
+
+/// 文の `limit` (バイト位置) までから、条件になる言葉を拾う。
+///
+/// `is_name(a, b)` は、その言葉を含むもっと長い名前 (シリーズ・CD・曲名) がそこに書かれているか。
+/// 真なら拾わない (「ミリオン アニメシリーズ」はシリーズの名前)。
+pub(crate) fn find_phrases(
+    snap: &Snapshot,
+    text: &str,
+    limit: usize,
+    has_game: bool,
+    game_at: &[(usize, usize)],
+    is_name: &dyn Fn(usize, usize) -> bool,
+) -> Vec<PhraseHit> {
+    let chars = Chars::new(text);
+    let mut taken: Vec<bool> =
+        chars.items.iter().map(|x| game_at.iter().any(|(a, b)| *a <= x.2 && x.2 < *b)).collect();
+    let mut out: Vec<PhraseHit> = Vec::new();
+    let has_media = ["舞台", "朗読劇", "ミュージカル", "漫画", "マンガ", "コミック"].iter().any(|w| text.contains(w));
+    let has_radio = text.contains("ラジオ");
+    let elections = text.contains("総選挙") || text.contains("オーディション");
+    let mut i = 0;
+    while i < chars.items.len() && chars.byte(i) < limit {
+        if taken[i] {
+            i += 1;
+            continue;
+        }
+        let hit = read_bpm(&chars, i)
+            .map(|(r, end)| (Phrase::Bpm(r), end))
+            .or_else(|| read_number(&chars, i, elections))
+            .or_else(|| read_count_word(&chars, i))
+            .or_else(|| {
+                PHRASES
+                    .iter()
+                    .filter_map(|(w, f, v)| chars.eat(i, w).map(|end| (end, *f, *v)))
+                    .max_by_key(|(end, _, _)| *end)
+                    .map(|(end, facet, value)| {
+                        // 「朗読劇の主題歌」「ラジオのテーマソング」は、その項目の値を言っている。
+                        let facet = match (facet, value) {
+                            ("anime", "主題歌") if has_media => "media",
+                            ("theme", _) if has_radio => "radio",
+                            _ => facet,
+                        };
+                        (Phrase::Facet(SongFacetCondition::new(facet, value)), end)
+                    })
+            })
+            .or_else(|| {
+                let (end, value) = TYPE_PHRASES.iter().find_map(|(w, v)| chars.eat(i, w).map(|end| (end, *v)))?;
+                let tail = chars.eat_any(end, &TYPE_TAILS);
+                (has_game || tail.is_some()).then(|| {
+                    let end = chars.eat_any(end, &["タイプ", "属性"]).unwrap_or(end);
+                    (Phrase::Facet(SongFacetCondition::new("game_attr", value)), end)
+                })
+            })
+            .or_else(|| {
+                let end = chars.eat(i, "イベント").filter(|_| has_game)?;
+                Some((Phrase::Facet(SongFacetCondition::new("game_event", "")), end))
+            });
+        let Some((phrase, end)) = hit else {
+            i += 1;
+            continue;
+        };
+        let (a, b) = (chars.byte(i), chars.byte(end));
+        // 「10周年ライブ」はライブのこと。
+        let live = matches!(&phrase, Phrase::Facet(c) if c.facet == "anniversary")
+            && chars.eat_any(end, &["ライブ", "live", "公演", "ツアー"]).is_some();
+        if b > limit || live || !chars.whole_word(i, end, &taken) || !is_active(snap, &phrase) || is_name(a, b) {
+            i += 1;
+            continue;
+        }
+        taken[i..end].iter_mut().for_each(|t| *t = true);
+        out.push(PhraseHit { start: a, end: b, phrase });
+        i = end;
+    }
+    out
+}
+
+/// 当たる曲がある条件か (項目の行がまだ無い DB では拾わない)。
+fn is_active(snap: &Snapshot, phrase: &Phrase) -> bool {
+    match phrase {
+        Phrase::Facet(c) if c.facet == GAME => {
+            snap.song_facets.iter().any(|r| r.facet == GAME && is_game(&r.value, &c.value))
+        }
+        Phrase::Facet(c) => {
+            let probe = FacetProbe::new(std::slice::from_ref(c));
+            snap.song_facets.iter().any(|r| probe.groups[0].accepts(r, &[]))
+        }
+        Phrase::Bpm(_) => snap.songs.iter().any(|s| s.bpm.is_some()),
+        Phrase::Singers(_) | Phrase::Performed(_) | Phrase::Years(..) => true,
+    }
+}
+
+/// 文の中のゲームの名前を、項目の条件にしてよいか。
+///
+/// ほかの条件がそのゲームの行に掛かる (「ミリシタ 周年曲」) か、収録曲を集めてあるゲームなら真。
+/// 偽なら、今までどおり語かブランドで探す。
+pub(crate) fn game_is_facet(snap: &Snapshot, game: &str, others: &[SongFacetCondition]) -> bool {
+    let mut bound: Vec<SongFacetCondition> =
+        others.iter().filter(|c| GAME_BOUND.contains(&c.facet.as_str())).cloned().collect();
+    if !bound.is_empty() {
+        bound.push(SongFacetCondition::new(GAME, game));
+        return FacetProbe::new(&bound).any(snap);
+    }
+    COVERED_GAMES.contains(&game) && snap.song_facets.iter().any(|r| r.facet == GAME && is_game(&r.value, game))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn 数字と英字は語の切れ目で見る() {
+        assert!(has_word("ミリシタ 1周年", "1周年"));
+        assert!(!has_word("ミリシタ 11周年", "1周年"));
+        assert!(has_word("ミリシタ 11周年", "周年"));
+        assert!(has_word("デレアニ OP", "OP"));
+        assert!(!has_word("POPLINKS", "OP"));
+    }
+
+    #[test]
+    fn テンポの言い方を読む() {
+        let read = |t: &str| read_bpm(&Chars::new(t), 0).map(|(r, end)| (r.min, r.max, end));
+        assert_eq!(read("BPM180以上"), Some((Some(180), None, 8)));
+        assert_eq!(read("bpm 150〜170 の"), Some((Some(150), Some(170), 11)));
+        assert_eq!(read("ＢＰＭ１８０"), Some((Some(180), Some(180), 6)));
+        assert_eq!(read("テンポ120台"), Some((Some(120), Some(129), 7)));
+        assert_eq!(read("BPM200〜"), Some((Some(200), None, 7)));
+        assert_eq!(read("180BPM"), Some((Some(180), Some(180), 6)));
+        assert_eq!(read("BPMの高い曲"), None);
+    }
+
+    #[test]
+    fn 数の言い方を読む() {
+        let read = |t: &str| read_number(&Chars::new(t), 0, false).map(|(p, _)| p);
+        let singers = |min, max| Some(Phrase::Singers(CountRange { min, max }));
+        assert_eq!(read("3人曲"), singers(Some(3), Some(3)));
+        assert_eq!(read("5人以上の曲"), singers(Some(5), None));
+        assert_eq!(read("3人目"), None);
+        assert_eq!(read("10回以上歌われた"), Some(Phrase::Performed(CountRange { min: Some(10), max: None })));
+        assert_eq!(read("2回目"), None);
+        assert_eq!(read("2020年以降"), Some(Phrase::Years(Some(2020), None)));
+        assert_eq!(read("2010年代"), Some(Phrase::Years(Some(2010), Some(2019))));
+        assert_eq!(read("2020年の曲"), None, "ちょうどの年は今までの読み方のまま");
+    }
+}

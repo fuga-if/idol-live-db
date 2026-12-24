@@ -9,6 +9,7 @@
 //! - ユニット (名前・読み・別名)・歌唱の表記・歌った人 (名前と読み)
 //! - 作詞・作曲・編曲
 //! - 補足と初出のメモ (「TVアニメ第14話 新OP」「ミリシタ 2 周年記念楽曲」)
+//! - 曲の項目 (周年・アニメ・イベント・企画の名前・原曲の歌手など)
 //!
 //! 照合は文字の部分一致 (畳み込みは `imas-text-fold`)。何語当たったかで並べるのは
 //! [`crate::domain::song_search::song_search`]。
@@ -16,6 +17,7 @@
 use crate::domain::brand_label::brand_nicknames;
 use crate::domain::cd_series_picker::cd_display_name;
 use crate::domain::snapshot::Snapshot;
+use crate::domain::song_facets::facets_of_song;
 use crate::domain::text_search_index::TextSearchIndex;
 
 /// 説明文の索引 (`songs` と同じ並び)。初めて呼んだときに作って持っておく。
@@ -71,6 +73,11 @@ pub fn profile_texts(snap: &Snapshot, i: usize) -> Vec<String> {
             let packed: String = v.chars().filter(|c| !c.is_whitespace()).collect();
             push(Some(packed.as_str()));
         }
+    }
+    // 収録ゲームとゲームのタイプは値の種類が少なく、当たる曲が多すぎるので語では当てない
+    // (条件として当てるのは `song_facet_search`)。
+    for r in facets_of_song(snap, i as u32).filter(|r| r.facet != "game" && r.facet != "game_attr") {
+        out.push(r.value.clone());
     }
     out
 }
