@@ -1,0 +1,22 @@
+{
+ "title": "シャニマス「After the glory days」の Apple Music と配信開始日を入れる",
+ "author": "claude (daily-data-crawl 2026-12-25)",
+ "source": [
+  "https://itunes.apple.com/lookup?id=6836622602&country=jp",
+  "https://x.com/imassc_official/status/2135696688920822249"
+ ],
+ "fixes": [
+  {
+   "table": "songs",
+   "id": "sc_after_the_glory_days",
+   "fields": {
+    "apple_music_id": "6836622602",
+    "apple_music_album_id": "6836622601",
+    "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/f6/c4/98/f6c498c7-5881-5a48-9153-01f8c9781ae5/4540774751563.png/600x600bb.jpg",
+    "cd_series": "After the glory days - Single",
+    "streaming_date": "2026-12-25"
+   },
+   "note": "iTunes の曲名・歌手・isStreamable=true を確認。配信開始は公式 X の告知 (12/25 0 時)。release_date は初出 (シャニソン実装日) なので変えない"
+  }
+ ]
+}
