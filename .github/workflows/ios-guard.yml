@@ -36,17 +36,12 @@ on:
 permissions:
   contents: read
 
-# 2 つに分けて同時に回す。1 本で順に回すと 43 分前後かかり、画面の巡回だけで 19 分を占めていた
-# (2026-12-19〜23 の成功した回の中央値)。3 つ以上に分けないのは、GitHub の Mac が混んでいるとき、
-# 20 分待って借りられなかったジョブが「cancelled」になるため (3 分割の 2026-12-24 の試しで起きた)。
-# 目標は、成功した回の 90 パーセンタイルで 25 分 (変える前は 51 分)。
+# 分けずに 1 本で回す。2 つか 3 つに分けると画面の巡回の分だけ短くなるが、GitHub の Mac が混んでいると
+# 片方だけ借りられず、15〜20 分待って「cancelled」になる (2026-12-24 の試しで 8 回のうち 4 回)。
+# 時間は、コアとコンパイル結果の使い回しと、実機向けのビルドを省くことで縮める。
+# 目標は、成功した回の 90 パーセンタイルで 40 分 (変える前は 51 分)。
 jobs:
   test:
-    name: ${{ matrix.part }}
-    strategy:
-      fail-fast: false
-      matrix:
-        part: [main, layout]
     runs-on: macos-15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -68,7 +63,7 @@ jobs:
       # xcodegen が build/imas-core/swift/imas_core.swift を sources に要求するので、
       # プロジェクト生成の前にコアをビルドする。これが無いと
       # 「Target "ImasLiveDB" has a missing source directory」で落ちる。
-      # --ios-only で Android 側 (NDK が要る) を飛ばす。
+      # --ios-sim-only で Android 側 (NDK が要る) と、実機向けのビルドを飛ばす。
       # コアが変わっていなければ、前に作ったものを使う (作ると 4〜5 分かかる)。
       # コアは自分の外のファイルも include_str! で取り込むので、鍵はそれを含むディレクトリごとの
       # 中身から作る。新しい場所から取り込むようにしたら、ここにも足す。
@@ -216,7 +211,6 @@ jobs:
           du -sh "$RUNNER_TEMP/compile-cache" || true
 
       - name: Test
-        if: matrix.part == 'main'
         run: |
           set -o pipefail
           xcodebuild test-without-building \
@@ -245,28 +239,13 @@ jobs:
       # 画面の崩れの検知。LAYOUT_AUDIT=1 で起動したアプリのタブとプロデュースの行き先を巡回し、
       # 面のくっつき・重なり・はみ出し・数の格子の取り残しと段のずれ (imas-core layout_audit.rs) が
       # 1 件でもあれば落ちる。失敗文に「画面 — どの面がどう崩れたか」が並ぶ。
-      # main が単体テストのあとに回すものを名前で挙げ、layout はその残り全部を回す。テストを足すと
-      # layout に入るので、どちらにも入らず黙って回らないことは無い。
       - name: Layout audit (UI test)
-        env:
-          FIRST: >-
-            ImasLiveDBUITests/LayoutAuditUITests/testTabs
-            ImasLiveDBUITests/LayoutAuditUITests/testFirstRowDetails
-            ImasLiveDBUITests/LayoutAuditUITests/testResearchDestinations1
-            ImasLiveDBUITests/LayoutAuditUITests/testResearchDestinations2
         run: |
           set -o pipefail
-          PICK=()
-          if [ "${{ matrix.part }}" = main ]; then
-            for t in $FIRST; do PICK+=("-only-testing:$t"); done
-          else
-            PICK+=("-only-testing:ImasLiveDBUITests")
-            for t in $FIRST; do PICK+=("-skip-testing:$t"); done
-          fi
           xcodebuild test-without-building \
             -scheme ImasLiveDB \
             -destination "id=${{ steps.sim.outputs.udid }}" \
-            "${PICK[@]}" \
+            -only-testing:ImasLiveDBUITests \
             -resultBundlePath LayoutAudit.xcresult \
             -test-timeouts-enabled YES \
             -maximum-test-execution-time-allowance 1200 \
@@ -285,7 +264,7 @@ jobs:
           tail -5 layout-audit.log
 
       - name: Save compile cache
-        if: matrix.part == 'main' && github.event_name == 'push'
+        if: github.event_name == 'push'
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ${{ runner.temp }}/compile-cache
@@ -322,7 +301,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: xcresult-${{ matrix.part }}
+          name: xcresult
           path: |
             TestResults.xcresult
             build.log
