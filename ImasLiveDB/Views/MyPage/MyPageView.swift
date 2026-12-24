@@ -139,6 +139,9 @@ struct MyPageView: View {
         }
         creditsSection
         appInfoSection
+        #if DEBUG
+        DeveloperSettingsSection()
+        #endif
     }
 
     // 型チェック負荷分散: List + chrome を decoratedList に切り出し、alert/sheet 群は body 側に。

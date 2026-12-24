@@ -109,8 +109,11 @@ final class SetlistViewModelTests: XCTestCase {
         func eventsByIds(_ ids: [String]) async throws -> [EventWithDate] { [] }
         func eventReleases(eventId: String) async throws -> [EventRelease] { [] }
         func ticketSales(eventId: String) async throws -> [TicketSale] { [] }
-        func openTicketSales() async throws -> [OpenTicketSale] { [] }
-        func openArchives() async throws -> [OpenArchive] { [] }
+        func openTicketSales(nowEpochSeconds: Int64) async throws -> [OpenTicketSale] { [] }
+        func openArchives(nowEpochSeconds: Int64) async throws -> [OpenArchive] { [] }
+        func liveLists(_ query: LiveListQuery, nowEpochSeconds: Int64) async throws -> LiveLists {
+            LiveLists(liveDay: "", hasToday: false, today: [], nextPlanned: nil, upcoming: [], past: [])
+        }
         func ticketBoard() async throws -> TicketBoard { TicketBoard(open: [], upcoming: [], awaiting: [], archives: []) }
         func ticketSaleSpotlight(eventId: String) async throws -> TicketSale? { nil }
     }

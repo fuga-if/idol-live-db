@@ -132,8 +132,7 @@ struct OnThisDaySheet: View {
         }
         if !day.lives.isEmpty {
             ImasSection("ライブ", count: "\(day.lives.count)件") {
-                VStack(spacing: DS.Space.gap) {
-                    ForEach(day.lives, id: \.showIds) { live in
+                ImasStubGroup(day.lives, id: \.showIds) { live in
                         Button { openEvent(live.eventId) } label: {
                             ImasShowRow(
                                 date: live.date,
@@ -147,7 +146,6 @@ struct OnThisDaySheet: View {
                             )
                         }
                         .buttonStyle(.plain)
-                    }
                 }
             }
         }

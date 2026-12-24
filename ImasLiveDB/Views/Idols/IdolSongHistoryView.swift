@@ -43,12 +43,8 @@ struct IdolSongHistoryView: View {
                         ForEach(yearGroups, id: \.year) { group in
                             ImasDateHeader(big: group.year, imprint: "\(group.rows.count) 件")
                                 .padding(.horizontal, DS.sp5)
-                            VStack(spacing: DS.Space.gap) {
-                                ForEach(Array(group.rows.enumerated()), id: \.offset) { _, row in
-                                    historyRow(row)
-                                }
-                            }
-                            .padding(.horizontal, DS.sp5)
+                            ImasStubGroup(group.rows, id: \.showId) { historyRow($0) }
+                                .padding(.horizontal, DS.sp5)
                         }
                     }
                 }
@@ -63,7 +59,7 @@ struct IdolSongHistoryView: View {
         .trackScreen("idol_song_history")
     }
 
-    /// 半券の行。日付は左の半券、右にライブ名・会場・公演名。
+    /// ライブの行。左に日付、右にライブ名・会場・公演名。
     private func historyRow(_ row: CastShowRow) -> some View {
         Button {
             Task {

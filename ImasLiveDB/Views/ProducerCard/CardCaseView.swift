@@ -156,6 +156,7 @@ struct CardCaseView: View {
             title: show?.label ?? "公演に紐づかない名刺",
             subtitle: [show?.venue, count].compactMap { $0 }.joined(separator: " · ")
         )
+        .imasStubListRow(index: 0, count: 1)
         .padding(.top, DS.Space.gapLoose)
         .accessibilityAddTraits(.isHeader)
     }

@@ -9,8 +9,8 @@ import SwiftUI
 // ImasSongRow   ジャケ・曲名・歌唱者
 // ImasIdolRow   アバター (担当は二重輪)・名前・ブランドと CV
 // ImasUnitRow   ユニットのアバター・ユニット名・メンバー
-// ImasEventRow  半券 (初日)・ライブ名・会場と期間
-// ImasShowRow   半券 (日付)・公演名・開演と会場
+// ImasEventRow  日付・ライブ名・会場 (右端に小さいバナー)
+// ImasShowRow   日付・公演名・開演と会場
 // ImasRecordRow 記号の札・何をしたか・誰がいつ・操作の札 (編集履歴・お知らせ)
 // =============================================================================
 
@@ -132,37 +132,41 @@ struct ImasUnitRow: View {
 
 // MARK: - ライブ
 
-/// ライブ 1 件の行。半券の形 (左に初日、右にライブ名と日付・会場)。
+/// ライブ 1 件の行 (日付・縦線・ライブ名・会場・状態)。
 struct ImasEventRow<Detail: View>: View {
     let event: Event
-    /// 初日 (`yyyy-MM-dd`)。半券の日付欄に出す。
+    /// 初日 (`yyyy-MM-dd`)。
     var date: String? = nil
-    /// 会場・期間 (「Kアリーナ横浜 · 〜 11/8 (日)」)。
+    /// 最終日。初日と違えば日付の下に `〜27` と出す。
+    var lastDate: String? = nil
+    /// 会場・期間。
     var subtitle: String? = nil
+    /// 取り込んだバナー (`EventBannerService`)。
+    var banner: URL? = nil
     var badges: [ImasBadgeSpec] = []
     var emphasis: ImasRowEmphasis = .normal
-    /// 合同ライブ (複数ブランド名義) は単色で表せないので、ペンライトを虹色にする。
+    /// 合同ライブ (複数ブランド名義) は単色で表せないので、縦線を虹色にする。
     var rainbow: Bool = false
-    /// 別画面へ進む矢印。`NavigationLink` の中では不要 (既定 false)、`Button` の中では true。
+    /// 別画面へ進む矢印。
     var showsChevron: Bool = false
     /// 副題の行数。既定は 1 行。会場 + 補足などで長い行は 2 以上にする。
     var subtitleLineLimit: Int = 1
     @ViewBuilder var detail: Detail
 
     var body: some View {
-        ImasStubRow(date: date.map(ImasStubDate.init) ?? ImasStubDate(top: "", big: "—", bottom: ""),
+        ImasStubRow(date: ImasStubDate(date, last: lastDate),
                     title: eventDisplayName(event.name), subtitle: subtitle,
-                    brand: BrandColors.hex(for: event.brandId), badges: badges,
+                    brand: BrandColors.hex(for: event.brandId), banner: banner, badges: badges,
                     emphasis: emphasis, rainbow: rainbow, showsChevron: showsChevron,
                     subtitleLineLimit: subtitleLineLimit) { detail }
     }
 }
 
 extension ImasEventRow where Detail == EmptyView {
-    init(event: Event, date: String? = nil, subtitle: String? = nil,
+    init(event: Event, date: String? = nil, lastDate: String? = nil, subtitle: String? = nil, banner: URL? = nil,
          badges: [ImasBadgeSpec] = [], emphasis: ImasRowEmphasis = .normal, rainbow: Bool = false,
          showsChevron: Bool = false, subtitleLineLimit: Int = 1) {
-        self.init(event: event, date: date, subtitle: subtitle, badges: badges,
+        self.init(event: event, date: date, lastDate: lastDate, subtitle: subtitle, banner: banner, badges: badges,
                   emphasis: emphasis, rainbow: rainbow, showsChevron: showsChevron,
                   subtitleLineLimit: subtitleLineLimit) { EmptyView() }
     }
@@ -170,7 +174,7 @@ extension ImasEventRow where Detail == EmptyView {
 
 // MARK: - 公演
 
-/// 公演 1 件の行。半券の形 (左に日付、右に公演名と開演・会場)。
+/// 公演 1 件の行 (日付・縦線・公演名・開演と会場)。
 struct ImasShowRow<Detail: View>: View {
     /// 公演の日 (`yyyy-MM-dd`)。
     let date: String
@@ -181,7 +185,7 @@ struct ImasShowRow<Detail: View>: View {
     var brandHex: String? = nil
     var badges: [ImasBadgeSpec] = []
     var emphasis: ImasRowEmphasis = .normal
-    /// 合同ライブの公演など、単色で表せないとき、ペンライトを虹色にする。
+    /// 合同ライブの公演など、単色で表せないとき、縦線を虹色にする。
     var rainbow: Bool = false
     /// 別画面へ進む矢印。`NavigationLink` の中では不要 (既定 false)、`Button` の中では true。
     var showsChevron: Bool = false

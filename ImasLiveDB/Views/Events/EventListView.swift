@@ -1,4 +1,3 @@
-import os
 import SwiftUI
 
 struct EventListView: View {
@@ -18,8 +17,18 @@ struct EventListView: View {
     @AppStorage("events_venue_id") private var venueFilter: String = ""
     /// 会場チップに現行名を出すためのマスタ。
     @State private var venueDirectory: VenueDirectory = .empty
-    /// 0=今後の予定 / 1=開催済み。内部タブで時系列を分ける。
+    /// 0=今後の予定 / 1=開催済み。本日開催は保存しない (翌日に無いタブを選んだ状態になるため)。
     @AppStorage("events_time_filter") private var timeFilter: Int = 0
+    /// 本日開催を選んでいるか。
+    @State private var showsToday = false
+    /// 起動して最初のタブを決めたか (本日開催がある日は本日開催から。その後に人が選んだタブは変えない)。
+    @State private var didChooseTab = false
+    /// 本日開催で「曲名を見る」を押した公演 (公演 id の改行区切り。この端末で開いたままにする)。
+    @AppStorage("live_today_revealed_shows") private var revealedShowsRaw = ""
+    #if DEBUG
+    /// 差し替えた日時 (設定 › 開発者向け)。変わったら一覧を組み直す。
+    @AppStorage(LiveClock.storageKey) private var clockOverride = ""
+    #endif
 
     @State private var navPath = NavigationPath()
     @State private var vm = EventListViewModel()
@@ -39,6 +48,22 @@ struct EventListView: View {
     @State private var openSalesExpanded = false
     /// 見られるアーカイブの欄を全部開いているか。
     @State private var openArchivesExpanded = false
+    @State private var todayModel = LiveTodayModel()
+    /// 見た記録の書き込み (公演の画面の参加レポと同じもの)。
+    @State private var report = ShowReportController()
+    @State private var declinedShowIds: Set<String> = []
+    @State private var bannerViewer: BannerTarget?
+    @State private var sheetDestination: DetailDestination?
+    /// 見た公演のますの長押しから開く、参加の記録のシート。
+    @State private var attendanceTarget: AttendanceTarget?
+    @State private var showVoteLogin = false
+    /// 開催済みで、いま見えている年 (年の帯で太くする)。
+    @State private var currentYear: String?
+    @State private var listHeight: CGFloat = 0
+    /// 一覧の中の年の帯が上へ流れたか (流れたら上に貼り付ける)。
+    @State private var yearStripPassed = false
+    @AppStorage(PerformerNamePref.storageKey) private var performerNameRaw = PerformerNamePref.defaultRaw
+    @Environment(\.scenePhase) private var scenePhase
     /// 新規イベント作成 sheet。
     @State private var showEventCreate = false
     /// 未ログイン時のログイン誘導 sheet。ログイン後に新規作成を再開する。
@@ -66,47 +91,114 @@ struct EventListView: View {
     /// 再計算のトリガーキー。絞り込み条件を足したらここにも必ず含める
     /// (含め忘れると、シートで条件を変えても一覧が旧い結果のまま残る)。
     private var filterKey: String {
-        "\(brandsKey)_\(excludedKindsRaw)_\(showEmptyEvents)_\(appliedSearchText)_\(attendanceFilter)_\(requireFavorite)_\(requireNote)_\(timeFilter)_\(venueFilter)"
+        "\(brandsKey)_\(excludedKindsRaw)_\(showEmptyEvents)_\(appliedSearchText)_\(attendanceFilter)_\(requireFavorite)_\(requireNote)_\(venueFilter)_\(revealedShowsRaw)_\(UserMarkService.shared.liveListToken)"
     }
 
-    /// 端末ローカルの今日 (YYYY-MM-DD)。今後/開催済みの境界。
-    /// 「今日」は JST 固定 (`JSTDay`)。公演日は日本のライブの開催日なので、
-    /// 端末ローカル TZ で判定すると海外にいるユーザーだけ 1 日ずれる。
-    private var todayKey: String { JSTDay.today() }
+    /// 公演の画面を、タブを選んで開く。
+    private struct ShowRoute: Hashable {
+        let show: Show
+        let tab: ShowPageTab
+    }
 
-    /// 一覧の 1 行ぶんの表示単位。
+    private struct BannerTarget: Identifiable {
+        let url: URL
+        var id: String { url.path }
+    }
+
+    private struct AttendanceTarget: Identifiable {
+        let event: Event
+        let shows: [Show]
+        var id: String { event.id }
+    }
+
+    /// 出すタブ。本日開催は今日の公演がある日だけ。
+    private var tabs: [LiveTab] { vm.hasToday ? [.today, .upcoming, .past] : [.upcoming, .past] }
+
+    private var currentTab: LiveTab {
+        if showsToday && vm.hasToday { return .today }
+        return timeFilter == 1 ? .past : .upcoming
+    }
+
+    private func select(_ tab: LiveTab) {
+        showsToday = tab == .today
+        switch tab {
+        case .today: break
+        case .upcoming: timeFilter = 0
+        case .past: timeFilter = 1
+        }
+    }
+
+    private static func label(_ tab: LiveTab) -> String {
+        switch tab {
+        case .today: return "本日開催"
+        case .upcoming: return "今後の予定"
+        case .past: return "開催済み"
+        }
+    }
+
+    private var tabSelection: Binding<Int> {
+        Binding(
+            get: { tabs.firstIndex(of: currentTab) ?? 0 },
+            set: { index in
+                guard tabs.indices.contains(index) else { return }
+                AppAnalytics.tap("event_list.tab.\(Self.label(tabs[index]))")
+                didChooseTab = true
+                select(tabs[index])
+            }
+        )
+    }
+
+    /// 起動して最初に開いたとき、本日開催がある日は本日開催を選ぶ。
+    private func chooseInitialTab() {
+        guard !didChooseTab, !vm.isLoading else { return }
+        didChooseTab = true
+        showsToday = vm.hasToday
+    }
+
+    /// 「見た公演」を選んでいるか。絞り込みシートの参加の条件と同じ値を読み書きする。
+    private var showsSeenOnly: Bool { attendanceFilter == "attended" }
+
+    /// 一覧の 1 行ぶんの表示単位。見出しと行を 1 本の `ForEach` に平らに並べる。
     ///
     /// 以前は `ForEach(年グループ) { VStack { 見出し; ImasCardList { ForEach(行) } } }` と
     /// 入れ子にしていたが、この構造だと実機で一覧をスクロールした瞬間に主スレッドが
-    /// 戻らなくなった (`LazyVStack` の中で、角丸クリップ付きコンテナに包まれた入れ子 `ForEach` の
-    /// 高さ計算が破綻する)。楽曲・アイドル一覧が平坦な `ForEach` で無事だったこと、
-    /// 見出しを外すと再現しなくなることの両方から特定した。
-    ///
-    /// 行を半券の形 (`ImasEventRow`) にしてからは、行どうしがカードへ入れ子にならず
-    /// それぞれ自分の形を持つので、この平坦な並びがそのまま正しい組み方になった
-    /// (先頭/末尾で角丸を描き分ける計算はもう要らない)。
-    private enum EventListItem: Identifiable {
-        case yearHeader(String)
-        case row(EventWithDate)
+    /// 戻らなくなった (角丸クリップ付きコンテナに包まれた入れ子 `ForEach` の高さ計算が破綻する)。
+    /// 楽曲・アイドル一覧が平坦な `ForEach` で無事だったこと、見出しを外すと再現しなくなることの
+    /// 両方から特定した。面は行ごとに角を描き分けて (`imasStubListRow`) 1 つに見せる。
+    private enum ListItem: Identifiable {
+        case year(String)
+        case row(LiveListRow, index: Int, count: Int)
+        case tiles(LiveListRow, LiveListRow?)
 
         var id: String {
             switch self {
-            case .yearHeader(let year): "header_\(year)"
-            case .row(let ew): ew.id
+            case .year(let year): "year_\(year)"
+            case .row(let row, _, _): row.id
+            case .tiles(let left, _): "tile_\(left.id)"
             }
         }
     }
 
-    /// 年グループを 1 本の並びへ畳む (グループの順序と行の順序はそのまま)。
-    private var listItems: [EventListItem] {
-        var items: [EventListItem] = []
-        for group in vm.groupedByYear {
-            items.append(.yearHeader(group.year))
-            for ew in group.events {
-                items.append(.row(ew))
+    private func rowItems(_ groups: [LiveYearGroup]) -> [ListItem] {
+        groups.flatMap { group in
+            [.year(group.year)] + group.rows.enumerated().map { .row($0.element, index: $0.offset, count: group.rows.count) }
+        }
+    }
+
+    /// 見た公演のます (1 行に 2 つ)。
+    private var seenGroups: [LiveYearGroup] {
+        vm.lists.past.compactMap { group in
+            let rows = group.rows.filter { $0.seen != nil }
+            return rows.isEmpty ? nil : LiveYearGroup(year: group.year, rows: rows)
+        }
+    }
+
+    private func tileItems(_ groups: [LiveYearGroup]) -> [ListItem] {
+        groups.flatMap { group in
+            [.year(group.year)] + stride(from: 0, to: group.rows.count, by: 2).map { i in
+                .tiles(group.rows[i], i + 1 < group.rows.count ? group.rows[i + 1] : nil)
             }
         }
-        return items
     }
 
     /// brand_id → ブランドカラー hex / 表示名の引き当て表。
@@ -163,99 +255,117 @@ struct EventListView: View {
         return ctx
     }
 
-    /// VM へ渡す問い合わせ条件 (絞り込み + 今後/開催済み + 端末today)。
+    /// VM へ渡す問い合わせ条件 (絞り込み + 端末の印)。
     private var listQuery: EventListQuery {
-        EventListQuery(filter: filterContext, upcoming: timeFilter == 0, todayKey: todayKey)
+        EventListQuery(filter: filterContext, marks: UserMarkService.shared.liveMarks(),
+                       revealedShowIds: revealedShowsRaw.split(separator: "\n").map(String.init))
     }
 
     /// 畳んだときに出す受付中の件数。
     private static let openSalesCollapsedLimit = 3
 
+    // MARK: - 今後の予定
+
+    @ViewBuilder
+    private var upcomingRows: some View {
+        if let next = vm.lists.nextPlanned, let event = vm.event(id: next.eventId) {
+            ImasTicket(
+                label: "次の参加予定", imprint: nil,
+                title: rowTitle(event, leg: next.legName),
+                meta: [next.dateLine, next.venue].compactMap { $0 }.joined(separator: "\n"),
+                brand: BrandColors.hex(for: event.brandId),
+                countdown: next.daysLeft.map { .init(value: "\($0)", unit: "日") },
+                banner: EventBannerService.shared.bannerURL(for: event.id)
+            ) { openShow(id: next.showId) }
+            .padding(.horizontal, ImasQuiet.groupInset)
+            .quietRow(top: ImasQuiet.groupTop)
+        }
+        openSalesRows
+        if vm.lists.upcoming.isEmpty {
+            emptyState.quietRow()
+        } else {
+            listRows(rowItems(vm.lists.upcoming))
+        }
+        openArchivesRows
+    }
+
     /// 受付中のチケット: 全ライブ横断の「いま申し込める」受付を締切の近い順に。
     /// 押すとそのライブの詳細へ (受付の詳細・申込リンクはそこにある)。
     @ViewBuilder
-    private var openSalesSection: some View {
+    private var openSalesRows: some View {
         let sales = vm.openSales
-        let shown = openSalesExpanded ? sales : Array(sales.prefix(Self.openSalesCollapsedLimit))
-        ImasSection("受付中のチケット", count: "\(sales.count)件", style: .small) {
-            ImasCardList {
-                ForEach(Array(shown.enumerated()), id: \.element.sale.id) { index, open in
-                    Button {
-                        if let event = vm.eventsWithDate.first(where: { $0.event.id == open.sale.eventId })?.event {
-                            navPath.append(event)
-                        }
-                    } label: {
-                        ImasRow(
-                            title: open.sale.eventName,
-                            subtitle: [open.nameLabel, open.deadlineLabel].compactMap { $0 }.joined(separator: " ・ "),
-                            leading: .bar(seed: open.brandColor),
-                            trailing: openSaleTrailing(open),
-                            density: .compact,
-                            subtitleLineLimit: 2
-                        )
-                    }
-                    .buttonStyle(.imasRow)
-                    .environment(\.imasRowPosition, index == 0 ? .first : .following)
+        if !sales.isEmpty {
+            let shown = openSalesExpanded ? sales : Array(sales.prefix(Self.openSalesCollapsedLimit))
+            let hasMore = sales.count > Self.openSalesCollapsedLimit
+            ImasQuietSectionHeader("受付中のチケット", trailing: Text("\(sales.count)件"))
+                .quietRow(top: ImasQuiet.sectionTop, bottom: ImasQuiet.captionGap)
+            ForEach(Array(shown.enumerated()), id: \.element.sale.id) { index, open in
+                let application = firstApplication(saleIds: open.saleIds)
+                Button { openEvent(id: open.sale.eventId) } label: {
+                    ImasQuietInfoCell(
+                        title: eventDisplayName(open.sale.eventName),
+                        lines: [saleLine(open, application), open.showDaysLabel].compactMap { $0 },
+                        // 申し込み済みなら締切より当落発表を見せる (もう急ぐ必要がない)。
+                        due: application == nil ? open.dueLabel : open.resultDayLabel.map { "\($0)\n当落発表" },
+                        isUrgent: application == nil && open.isUrgent)
                 }
-                if sales.count > Self.openSalesCollapsedLimit {
-                    ImasRowDivider(inset: DS.Space.rowH)
-                    ImasDisclosureRow(
-                        title: openSalesExpanded ? "畳む" : "ほかの受付",
-                        count: openSalesExpanded ? nil : "\(sales.count - Self.openSalesCollapsedLimit)件",
-                        isExpanded: $openSalesExpanded
-                    )
-                }
+                .buttonStyle(.plain)
+                .imasQuietDivider(index > 0, leading: ImasQuiet.cellInset)
+                .imasQuietSegment(isFirst: index == 0, isLast: !hasMore && index == shown.count - 1)
+                .quietRow()
+            }
+            if hasMore {
+                ImasDisclosureRow(
+                    title: openSalesExpanded ? "畳む" : "ほかの受付",
+                    count: openSalesExpanded ? nil : "\(sales.count - Self.openSalesCollapsedLimit)件",
+                    isExpanded: $openSalesExpanded
+                )
+                .imasQuietDivider(leading: ImasQuiet.cellInset)
+                .imasQuietSegment(isFirst: false, isLast: true)
+                .quietRow()
             }
         }
+    }
+
+    /// `最速先行　申込済み`。
+    private func saleLine(_ open: OpenTicketSale, _ application: TicketApplication?) -> String {
+        guard let application else { return open.nameLabel }
+        return "\(open.nameLabel)\u{3000}\(ticketApplicationLabel(kind: open.sale.kind, application: application))"
     }
 
     /// 見られるアーカイブ: 全ライブ横断の「いま見逃し配信が見られる」公演を終わりの近い順に。
     /// 押すとそのライブの詳細へ (公演の価格の行に期間と配信の券種がある)。
     @ViewBuilder
-    private var openArchivesSection: some View {
+    private var openArchivesRows: some View {
         let archives = vm.openArchives
-        let shown = openArchivesExpanded ? archives : Array(archives.prefix(Self.openSalesCollapsedLimit))
-        ImasSection("見られるアーカイブ", count: "\(archives.count)件", style: .small) {
-            ImasCardList {
-                ForEach(Array(shown.enumerated()), id: \.element.showIds) { index, archive in
-                    Button {
-                        if let event = vm.eventsWithDate.first(where: { $0.event.id == archive.eventId })?.event {
-                            navPath.append(event)
-                        }
-                    } label: {
-                        ImasRow(
-                            title: archive.eventName,
-                            subtitle: ([archive.showLabels.joined(separator: "・")] + [archive.endsLabel])
-                                .filter { !$0.isEmpty }
-                                .joined(separator: " ・ "),
-                            leading: .bar(seed: archive.brandColor),
-                            trailing: .badge(ImasBadge(text: archive.remainingLabel, kind: .attention)),
-                            density: .compact,
-                            subtitleLineLimit: 2
-                        )
-                    }
-                    .buttonStyle(.imasRow)
-                    .environment(\.imasRowPosition, index == 0 ? .first : .following)
+        if !archives.isEmpty {
+            let shown = openArchivesExpanded ? archives : Array(archives.prefix(Self.openSalesCollapsedLimit))
+            let hasMore = archives.count > Self.openSalesCollapsedLimit
+            ImasQuietSectionHeader("見られるアーカイブ", trailing: Text("\(archives.count)件"))
+                .quietRow(top: ImasQuiet.sectionTop, bottom: ImasQuiet.captionGap)
+            ForEach(Array(shown.enumerated()), id: \.element.showIds) { index, archive in
+                Button { openEvent(id: archive.eventId) } label: {
+                    ImasQuietInfoCell(
+                        title: eventDisplayName(archive.eventName),
+                        lines: [archive.showLabels.joined(separator: "・")].filter { !$0.isEmpty },
+                        due: archive.dueLabel, isUrgent: archive.isUrgent)
                 }
-                if archives.count > Self.openSalesCollapsedLimit {
-                    ImasRowDivider(inset: DS.Space.rowH)
-                    ImasDisclosureRow(
-                        title: openArchivesExpanded ? "畳む" : "ほかのアーカイブ",
-                        count: openArchivesExpanded ? nil : "\(archives.count - Self.openSalesCollapsedLimit)件",
-                        isExpanded: $openArchivesExpanded
-                    )
-                }
+                .buttonStyle(.plain)
+                .imasQuietDivider(index > 0, leading: ImasQuiet.cellInset)
+                .imasQuietSegment(isFirst: index == 0, isLast: !hasMore && index == shown.count - 1)
+                .quietRow()
+            }
+            if hasMore {
+                ImasDisclosureRow(
+                    title: openArchivesExpanded ? "畳む" : "ほかのアーカイブ",
+                    count: openArchivesExpanded ? nil : "\(archives.count - Self.openSalesCollapsedLimit)件",
+                    isExpanded: $openArchivesExpanded
+                )
+                .imasQuietDivider(leading: ImasQuiet.cellInset)
+                .imasQuietSegment(isFirst: false, isLast: true)
+                .quietRow()
             }
         }
-    }
-
-    /// 受付中の行の末尾。申し込み済みなら締切より記録を見せる (もう急ぐ必要がない)。
-    /// 席種だけ違う受付をまとめた行は、その中のどれか 1 つに記録があれば代表させる。
-    private func openSaleTrailing(_ open: OpenTicketSale) -> ImasRowTrailing {
-        if let application = firstApplication(saleIds: open.saleIds) {
-            return .badge(ImasBadge(text: ticketApplicationLabel(kind: open.sale.kind, application: application), kind: .guest))
-        }
-        return open.remainingLabel.map { .badge(ImasBadge(text: $0, kind: .attention)) } ?? .none
     }
 
     /// まとめた受付 id 群のうち、最初に見つかった申込記録。
@@ -268,122 +378,278 @@ struct EventListView: View {
         return nil
     }
 
+    // MARK: - 開催済み
+
+    private static let listSpace = "live_list"
+    /// 年の見出しを、上に貼り付いた年の帯 (高さ 48) のすぐ下に止めるときの、見出しの行の上端の位置。
+    private static let yearHeaderStop: CGFloat = 26
+    /// 年の見出しの行の高さの目安 (上の余白を含む)。
+    private static let yearHeaderHeight: CGFloat = 50
+
+    @ViewBuilder
+    private func pastRows(proxy: ScrollViewProxy) -> some View {
+        ImasSegmented(options: [false, true], selection: Binding(
+            get: { showsSeenOnly },
+            set: { seen in
+                AppAnalytics.tap("event_list.past_\(seen ? "seen" : "all")")
+                attendanceFilter = seen ? "attended" : "all"
+            }
+        )) { $0 ? "見た公演" : "すべて" }
+            .padding(.horizontal, ImasQuiet.headInset)
+            .quietRow(top: ImasQuiet.recordTop)
+        let groups = pastGroups
+        if groups.isEmpty {
+            emptyState.quietRow()
+        } else {
+            yearStrip(groups, proxy: proxy)
+                .imasTracksScrolledPast(in: Self.listSpace, $yearStripPassed)
+                .quietRow(top: DS.Space.note)
+            listRows(showsSeenOnly ? tileItems(groups) : rowItems(groups))
+        }
+    }
+
+    private var pastGroups: [LiveYearGroup] { showsSeenOnly ? seenGroups : vm.lists.past }
+
+    private func yearStrip(_ groups: [LiveYearGroup], proxy: ScrollViewProxy) -> some View {
+        let years = groups.map(\.year)
+        return ImasYearStrip(years: years, current: currentYear.flatMap { years.contains($0) ? $0 : nil } ?? years.first) { year in
+            AppAnalytics.tap("event_list.year")
+            currentYear = year
+            // `scrollTo` の anchor は割合でしか渡せないので、止めたい高さから割り戻す。
+            let y = Self.yearHeaderStop / max(listHeight - Self.yearHeaderHeight, 1)
+            proxy.scrollTo("year_\(year)", anchor: UnitPoint(x: 0, y: y))
+        }
+    }
+
+    /// 年の見出しが帯の下端をまたいだら、いまの年を替える (下へ送ればその年、戻せば 1 つ前の年)。
+    private func trackYear(_ year: String, passed: Bool) {
+        guard currentTab == .past else { return }
+        if passed {
+            currentYear = year
+        } else if currentYear == year {
+            let years = pastGroups.map(\.year)
+            if let index = years.firstIndex(of: year), index > 0 { currentYear = years[index - 1] }
+        }
+    }
+
+    // MARK: - 行
+
+    private func rowTitle(_ event: Event, leg: String?) -> String {
+        [eventDisplayName(event.name), leg].compactMap { $0 }.joined(separator: " ")
+    }
+
+    @ViewBuilder
+    private func listRows(_ items: [ListItem]) -> some View {
+        ForEach(items) { item in
+            switch item {
+            case .year(let year):
+                ImasQuietSectionHeader(year)
+                    .padding(.top, ImasQuiet.sectionTop)
+                    .padding(.bottom, ImasQuiet.captionGap)
+                    .onGeometryChange(for: Bool.self) { $0.frame(in: .named(Self.listSpace)).minY < Self.yearHeaderStop + 4 } action: {
+                        trackYear(year, passed: $0)
+                    }
+                    .quietRow()
+            case .row(let row, let index, let count):
+                if let event = vm.event(id: row.eventId) {
+                    eventRow(row, event: event, index: index, count: count)
+                }
+            case .tiles(let left, let right):
+                ImasSeenTileRow {
+                    tile(left)
+                } right: {
+                    if let right { tile(right) } else { Color.clear.frame(height: 0) }
+                }
+                .quietRow()
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func eventRow(_ row: LiveListRow, event: Event, index: Int, count: Int) -> some View {
+        let banner = EventBannerService.shared.bannerURL(for: event.id)
+        Button { openEvent(id: event.id) } label: {
+            // 「ライブ一覧をバナーで並べる」では 1 件ずつのカードにする。中の並びは小さい行とまったく同じ。
+            if bannerCards {
+                ImasEventBannerCard(banner: banner) { stubRow(row, event: event, banner: nil) }
+            } else {
+                stubRow(row, event: event, banner: banner).imasStubListRow(index: index, count: count)
+            }
+        }
+        .buttonStyle(.plain)
+        .listRowInsets(bannerCards ? EdgeInsets(top: 5, leading: 0, bottom: 5, trailing: 0) : EdgeInsets())
+        .listRowSeparator(.hidden)
+        .listRowBackground(Color.clear)
+        // イベントは公演 (show) を複数束ねることがあり、参加は show 単位でしか
+        // 保存できない。ここで「1 公演なら直接登録」等の判定を新設すると
+        // 出し分け規則の二重管理になるので、公演ごとの参加管理は既存の
+        // `EventAttendanceSheet` (EventDetailView と共有) にそのまま委ねる。
+        .eventAttendanceSwipe(event: event, seed: brandColorMap[event.brandId ?? ""])
+    }
+
+    private func stubRow(_ row: LiveListRow, event: Event, banner: URL?) -> some View {
+        ImasStubRow(
+            date: ImasStubDate(row.date),
+            title: rowTitle(event, leg: row.legName),
+            subtitle: row.venue,
+            brand: BrandColors.hex(for: event.brandId),
+            status: row.status.map { ImasStubStatus(text: $0.text, isUrgent: $0.isUrgent) },
+            seen: row.seen,
+            banner: banner,
+            rainbow: !event.jointBrandIdList.isEmpty
+        )
+    }
+
+    /// 見た公演のます。押すとライブへ、長押しで参加の記録。
+    /// (`List` の 1 行に 2 つ入るので、行全体に掛かる `contextMenu` ではなく `Menu` にする)
+    @ViewBuilder
+    private func tile(_ row: LiveListRow) -> some View {
+        if let event = vm.event(id: row.eventId) {
+            Menu {
+                Button { openAttendance(event) } label: {
+                    Label("参加を登録", systemImage: UserMarkKind.attended.icon)
+                }
+            } label: {
+                ImasSeenTile(
+                    title: rowTitle(event, leg: row.legName), caption: row.seenCaption,
+                    brand: BrandColors.hex(for: event.brandId), rainbow: !event.jointBrandIdList.isEmpty,
+                    banner: EventBannerService.shared.bannerURL(for: event.id))
+            } primaryAction: {
+                openEvent(id: event.id)
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    // MARK: - 移る
+
+    private func openEvent(id: String) {
+        if let event = vm.event(id: id) { navPath.append(event) }
+    }
+
+    private func openShow(id: String) {
+        Task {
+            if let show = try? await AppContainer.shared.showReading.show(id: id) {
+                navPath.append(ShowRoute(show: show, tab: .setlist))
+            }
+        }
+    }
+
+    private func openAttendance(_ event: Event) {
+        AppAnalytics.tap("event_list.tile_attendance")
+        Task {
+            let shows = (try? await AppContainer.shared.showReading.shows(eventId: event.id)) ?? []
+            attendanceTarget = AttendanceTarget(event: event, shows: shows)
+        }
+    }
+
+    private func handle(_ action: LiveTodayRows.Action, board: TodayLiveBoard) {
+        switch action {
+        case .event: openEvent(id: board.eventId)
+        case .show(let show, let tab): navPath.append(ShowRoute(show: show, tab: tab))
+        case .banner(let url): bannerViewer = BannerTarget(url: url)
+        case .idol(let idol): sheetDestination = .idol(idol)
+        case .reveal(let showId): revealedShowsRaw = (revealedShowsRaw.split(separator: "\n").map(String.init) + [showId]).joined(separator: "\n")
+        case .login: showVoteLogin = true
+        }
+    }
+
+    // MARK: - 本日開催
+
+    @ViewBuilder
+    private var todayRows: some View {
+        if vm.lists.today.isEmpty {
+            ImasEmptyState(systemImage: "music.mic", title: "見つかりませんでした")
+                .padding(.top, DS.Space.section)
+                .quietRow()
+        } else {
+            ForEach(vm.lists.today, id: \.id) { board in
+                let event = vm.event(id: board.eventId)
+                LiveTodayRows(
+                    board: board, event: event,
+                    brandName: event.flatMap { $0.jointBrandIdList.isEmpty ? brandNameMap[$0.brandId ?? ""] : nil },
+                    shows: vm.showsById, model: todayModel, report: report,
+                    declinedShowIds: $declinedShowIds,
+                    performerName: PerformerNamePref.mode(performerNameRaw)
+                ) { handle($0, board: board) }
+            }
+        }
+    }
+
+    /// 本日開催の読み物を読み直す鍵。
+    private var todayKey: String {
+        vm.lists.today.map { "\($0.id)|\($0.castShowId ?? "")|\($0.setlist?.showId ?? "")|\($0.swapped?.showId ?? "")" }
+            .joined(separator: ",") + performerNameRaw
+    }
+
+    /// 日時を差し替えているか (DEBUG)。
+    private var clockKey: String {
+        #if DEBUG
+        return clockOverride
+        #else
+        return ""
+        #endif
+    }
+
+    // MARK: - body
+
+    private var liveList: some View {
+        ScrollViewReader { proxy in
+            // ⚠️ ここは **List でなければならない**。公演行のスワイプ参加登録
+            // (`eventAttendanceSwipe`) は List の行にしか効かず、ScrollView + LazyVStack
+            // に付けても無言で消える (習熟度画面で一度踏んだ罠と同じ)。
+            List {
+                ImasQuietTabs(labels: tabs.map(Self.label), selection: tabSelection)
+                    .quietRow(top: ImasQuiet.recordTop)
+
+                #if DEBUG
+                if LiveClock.isSimulated {
+                    ImasQuietFootnote(text: "日時を差し替えて表示しています: \(LiveClock.override)")
+                        .quietRow(top: ImasQuiet.captionGap)
+                }
+                #endif
+
+                if hasActiveFilterChips { activeFilterChips.quietRow() }
+
+                if vm.isLoading {
+                    ImasListSkeleton(rows: 10, thumb: .none)
+                        .padding(.horizontal, DS.Space.screen)
+                        .quietRow(top: DS.Space.gap)
+                } else {
+                    switch currentTab {
+                    case .today: todayRows
+                    case .upcoming: upcomingRows
+                    case .past: pastRows(proxy: proxy)
+                    }
+                }
+
+                Color.clear.frame(height: DS.Space.section).quietRow()
+            }
+            .coordinateSpace(name: Self.listSpace)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { listHeight = $0 }
+            // 年の帯は、一覧の中の帯が上へ流れたら上に貼り付ける。
+            .overlay(alignment: .top) {
+                if currentTab == .past, yearStripPassed, !pastGroups.isEmpty {
+                    yearStrip(pastGroups, proxy: proxy)
+                }
+            }
+        }
+        .imasList()
+        .readableContentMargins()
+        .environment(\.defaultMinListRowHeight, 0)
+        .scrollDismissesKeyboard(.immediately)
+        .refreshable {
+            await syncEngine.performIncrementalSync(database: database)
+            await vm.loadData(includeEmpty: showEmptyEvents, query: listQuery)
+        }
+    }
+
     var body: some View {
         NavigationStack(path: $navPath) {
             VStack(spacing: 0) {
                 // 同じ語が曲・アイドルに何件あるか (虫眼鏡を畳んだ代わりの導線)。
                 CrossTabCountChips(query: appliedSearchText, from: .events)
-                // ⚠️ ここは **List でなければならない**。公演行のスワイプ参加登録
-                // (`eventAttendanceSwipe`) は List の行にしか効かず、ScrollView + LazyVStack
-                // に付けても無言で消える (習熟度画面で一度踏んだ罠と同じ)。
-                List {
-                    ImasTabs(labels: ["今後の予定", "開催済み"], selection: $timeFilter)
-                        .padding(.horizontal, DS.Space.screen)
-                        .padding(.top, DS.Space.gapTight)
-                        .listRowInsets(EdgeInsets())
-                        .listRowBackground(DS.bg)
-                        .listRowSeparator(.hidden)
-
-                    if hasActiveFilterChips {
-                        activeFilterChips
-                            .listRowInsets(EdgeInsets())
-                            .listRowBackground(DS.bg)
-                            .listRowSeparator(.hidden)
-                    }
-
-                    if vm.isLoading {
-                        ImasListSkeleton(rows: 10, thumb: .none)
-                            .padding(.horizontal, DS.Space.screen)
-                            .padding(.top, DS.Space.gap)
-                            .listRowInsets(EdgeInsets())
-                            .listRowBackground(DS.bg)
-                            .listRowSeparator(.hidden)
-                    }
-
-                    if timeFilter == 0, !vm.isLoading, !vm.openSales.isEmpty {
-                        openSalesSection
-                            .padding(.horizontal, DS.Space.screen)
-                            .padding(.top, DS.Space.gap)
-                            .listRowInsets(EdgeInsets())
-                            .listRowBackground(DS.bg)
-                            .listRowSeparator(.hidden)
-                    }
-
-                    if timeFilter == 0, !vm.isLoading, !vm.openArchives.isEmpty {
-                        openArchivesSection
-                            .padding(.horizontal, DS.Space.screen)
-                            .padding(.top, DS.Space.gap)
-                            .listRowInsets(EdgeInsets())
-                            .listRowBackground(DS.bg)
-                            .listRowSeparator(.hidden)
-                    }
-
-                    // 半券の行はそれぞれが自分の形 (角丸・切り取り欠き) を持つので、
-                    // カードへの入れ子 (と、その入れ子が実機のスクロールで主スレッドを
-                    // 固まらせていた既知の不具合) が要らなくなった。年の区切りと行を
-                    // 1 本の ForEach にそのまま並べ、行の間は半券どうしの余白で空ける。
-                    ForEach(listItems) { item in
-                        switch item {
-                        case .yearHeader(let year):
-                            ImasDateHeader(big: year, isPast: timeFilter == 1)
-                                .padding(.horizontal, DS.Space.screen)
-                                .listRowInsets(EdgeInsets())
-                                .listRowBackground(DS.bg)
-                                .listRowSeparator(.hidden)
-
-                        case .row(let ew):
-                            NavigationLink(value: ew.event) {
-                                // 「ライブ一覧をバナーで並べる」が入っていて、バナーを取り込んであるライブだけ
-                                // カードにする。バナーの無いライブはいつもの半券の行のまま。
-                                if bannerCards, let banner = EventBannerService.shared.bannerURL(for: ew.event.id) {
-                                    ImasEventBannerCard(
-                                        event: ew.event,
-                                        banner: banner,
-                                        date: ew.firstDate,
-                                        subtitle: ew.dateRange,
-                                        rainbow: !ew.event.jointBrandIdList.isEmpty
-                                    )
-                                } else {
-                                    ImasEventRow(
-                                        event: ew.event,
-                                        date: ew.firstDate,
-                                        subtitle: ew.dateRange,
-                                        rainbow: !ew.event.jointBrandIdList.isEmpty
-                                    )
-                                }
-                            }
-                            .buttonStyle(.plain)
-                            // イベントは公演 (show) を複数束ねることがあり、参加は show 単位でしか
-                            // 保存できない。ここで「1 公演なら直接登録」等の判定を新設すると
-                            // 出し分け規則の二重管理になるので、公演ごとの参加管理は既存の
-                            // `EventAttendanceSheet` (EventDetailView と共有) にそのまま委ねる。
-                            .eventAttendanceSwipe(
-                                event: ew.event,
-                                seed: brandColorMap[ew.event.brandId ?? ""]
-                            )
-                        }
-                    }
-
-                    if vm.groupedByYear.isEmpty && !vm.isLoading {
-                        emptyState
-                            .listRowInsets(EdgeInsets())
-                            .listRowBackground(DS.bg)
-                            .listRowSeparator(.hidden)
-                    }
-
-                    Color.clear.frame(height: DS.Space.section)
-                        .listRowInsets(EdgeInsets())
-                        .listRowBackground(DS.bg)
-                        .listRowSeparator(.hidden)
-                }
-                .imasList()
-                .readableContentMargins()
-                .environment(\.defaultMinListRowHeight, 0)
-                .scrollDismissesKeyboard(.immediately)
-                .refreshable {
-                    await syncEngine.performIncrementalSync(database: database)
-                    await vm.loadData(includeEmpty: showEmptyEvents, query: listQuery)
-                }
+                liveList
             }
             .navigationTitle("ライブ")
             // 絞り込みフィールドはナビバーの中 (standardListToolbar の principal)。
@@ -407,20 +673,33 @@ struct EventListView: View {
                 }
             }
             // 「他のタブに N 件」から飛んで来たら、その語で絞り込む。
-            // 当たりが開催済みにしか無いなら、そちらへ着地する。件数を見せて誘って
+            // 当たりのいちばん多いタブへ着地する。件数を見せて誘って
             // おいて 0 件の画面を出すのは、この導線の趣旨に反する。
             .onChange(of: crossTab.target, initial: true) { _, _ in
                 guard let handed = crossTab.take(for: .events) else { return }
                 searchText = handed
                 appliedSearchText = handed
                 Task {
-                    let sides = try? await AppContainer.shared.globalSearchReading
-                        .eventSides(query: handed, todayKey: todayKey)
-                    if let sides, sides.landsOnPast { timeFilter = 1 }
+                    let tab = try? await AppContainer.shared.globalSearchReading
+                        .landingLiveTab(query: handed, liveDay: liveDayKey(nowEpochSeconds: LiveClock.nowEpochSeconds))
+                    if let tab {
+                        didChooseTab = true
+                        select(tab)
+                    }
                 }
             }
             .navigationDestination(for: Event.self) { event in
                 EventDetailView(event: event)
+            }
+            .navigationDestination(for: ShowRoute.self) { route in
+                ShowPageView(show: route.show, opensTab: route.tab)
+            }
+            .modifier(LiveListPresentations(
+                bannerURL: Binding(get: { bannerViewer?.url }, set: { bannerViewer = $0.map { BannerTarget(url: $0) } }),
+                destination: $sheetDestination, showLogin: $showVoteLogin, database: database))
+            .sheet(item: $attendanceTarget) { target in
+                EventAttendanceSheet(shows: target.shows, event: target.event,
+                                     seed: brandColorMap[target.event.brandId ?? ""]) {}
             }
             #if DEBUG
             // 公演の画面を直接開く起動 (SHOW_PAGE_PREVIEW)。タブバーを残したまま、このタブに積む。
@@ -455,6 +734,28 @@ struct EventListView: View {
             .task {
                 await vm.loadData(includeEmpty: showEmptyEvents, query: listQuery)
                 rebuildBrandLookup()
+                chooseInitialTab()
+            }
+            .task(id: todayKey) {
+                await todayModel.load(vm.lists.today, shows: vm.showsById, nameMode: PerformerNamePref.mode(performerNameRaw))
+            }
+            // 日時を差し替えたら、最初に開いたときと同じようにタブを選び直す (DEBUG)。
+            .onChange(of: clockKey) { _, _ in
+                Task {
+                    await vm.refreshClock(query: listQuery)
+                    didChooseTab = false
+                    chooseInitialTab()
+                }
+            }
+            // 開演までの残り・開演中・朝 5 時の切り替えに付いていく。
+            .task(id: scenePhase) {
+                guard scenePhase == .active else { return }
+                while !Task.isCancelled {
+                    if vm.hasToday || vm.lists.liveDay != liveDayKey(nowEpochSeconds: LiveClock.nowEpochSeconds) {
+                        await vm.refreshClock(query: listQuery)
+                    }
+                    try? await Task.sleep(for: .seconds(60))
+                }
             }
             // 変換中の未確定文字で一覧を作り直さない。打鍵が止まってから反映する。
             .task(id: searchText) {
@@ -579,10 +880,10 @@ struct EventListView: View {
         } else {
             ImasEmptyState(
                 systemImage: "music.mic",
-                title: timeFilter == 0 ? "今後の予定はありません" : "開催済みのライブがありません",
+                title: currentTab == .upcoming ? "今後の予定はありません" : "開催済みのライブがありません",
                 message: activeFilterCount > 0
                     ? "フィルタ条件に合うライブが見つかりませんでした。"
-                    : (timeFilter == 0
+                    : (currentTab == .upcoming
                         ? "現在、登録されている今後のライブはありません。「開催済み」タブもご確認ください。"
                         : "開催済みのライブはまだ登録されていません。"),
                 actionTitle: activeFilterCount > 0 ? "フィルタを解除" : nil,
@@ -594,10 +895,19 @@ struct EventListView: View {
 
 }
 
-// MARK: - Supporting types
-// YearGroup は Domain/UseCases/EventGrouping.swift に移動 (純粋ロジックとして単体テスト対象)。
-//
-// ★行の見た目は `ImasEventRow` (半券) に一本化済み。以前はここに専用の `EventRowView`
-// (リードバー + ライブ名 + 日付レンジ) を持っていたが、半券の行は行末の矢印を自分で
-// 描かない・区切り線を自分の余白で表すなど、同じ事情をすべて `ImasEventRow` 側が
-// 引き継いでいるので、この一覧専用の行は廃止した。
+/// ライブの一覧が出すシート (バナーの全画面・詳細・Good のログイン)。
+private struct LiveListPresentations: ViewModifier {
+    @Binding var bannerURL: URL?
+    @Binding var destination: DetailDestination?
+    @Binding var showLogin: Bool
+    let database: AppDatabase
+
+    func body(content: Content) -> some View {
+        content
+            .fullScreenCover(isPresented: Binding(get: { bannerURL != nil }, set: { if !$0 { bannerURL = nil } })) {
+                if let bannerURL { ImasEventBannerViewer(url: bannerURL) { self.bannerURL = nil } }
+            }
+            .sheet(item: $destination) { DetailSheetView(destination: $0).environment(database) }
+            .sheet(isPresented: $showLogin) { LoginToEditSheet() }
+    }
+}

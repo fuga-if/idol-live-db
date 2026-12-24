@@ -13,10 +13,10 @@ struct CoreGlobalSearchRepository: GlobalSearchReading {
         }
     }
 
-    func eventSides(query: String, todayKey: String) async throws -> EventSearchSideCounts? {
+    func landingLiveTab(query: String, liveDay: String) async throws -> LiveTab? {
         try await snapshot.withStore { store in
-            let s = try store.eventSearchSides(query: query, todayKey: todayKey)
-            return EventSearchSideCounts(upcoming: Int(s.upcoming), past: Int(s.past))
+            let s = try store.eventSearchSides(query: query, todayKey: liveDay)
+            return ImasLiveDB.landingLiveTab(today: s.today, upcoming: s.upcoming, past: s.past)
         }
     }
 }

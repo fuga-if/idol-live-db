@@ -32,7 +32,7 @@ struct ShowSearchPickerView: View {
                     .listRowInsets(EdgeInsets())
                 }
 
-                ForEach(results) { show in
+                ForEach(Array(results.enumerated()), id: \.element.id) { index, show in
                     Button {
                         AppAnalytics.tap("show_search_picker.select")
                         onSelect(show)
@@ -45,6 +45,7 @@ struct ShowSearchPickerView: View {
                                    showsChevron: true, subtitleLineLimit: Int.max)
                     }
                     .buttonStyle(.plain)
+                    .imasStubListRow(index: index, count: results.count)
                 }
             }
             .listStyle(.plain)

@@ -89,10 +89,12 @@ struct FavoritesListView: View {
             } else {
                 List {
                     ImasListSection("\(events.count)件") {
-                        ForEach(events) { ew in
-                            NavigationLink(value: ew.event) {
-                                ImasEventRow(event: ew.event, date: ew.firstDate, subtitle: ew.dateRange)
-                            }
+                        ForEach(Array(events.enumerated()), id: \.element.id) { index, ew in
+                            ImasEventRow(event: ew.event, date: ew.firstDate, lastDate: ew.lastDate, subtitle: ew.dateRange,
+                                         banner: EventBannerService.shared.bannerURL(for: ew.event.id),
+                                         rainbow: !ew.event.jointBrandIdList.isEmpty)
+                                .imasStubListRow(index: index, count: events.count)
+                                .imasRowLink(value: ew.event)
                         }
                     }
                 }

@@ -32,7 +32,7 @@ struct EventSearchPickerView: View {
                     .listRowInsets(EdgeInsets())
                 }
 
-                ForEach(results) { event in
+                ForEach(Array(results.enumerated()), id: \.element.id) { index, event in
                     Button {
                         AppAnalytics.tap("event_search_picker.select")
                         onSelect(event)
@@ -42,6 +42,7 @@ struct EventSearchPickerView: View {
                         ImasEventRow(event: event, subtitle: event.brandId, showsChevron: true)
                     }
                     .buttonStyle(.plain)
+                    .imasStubListRow(index: index, count: results.count)
                 }
             }
             .listStyle(.plain)

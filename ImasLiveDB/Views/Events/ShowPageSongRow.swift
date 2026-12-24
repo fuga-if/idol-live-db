@@ -32,6 +32,8 @@ struct ShowPageSongRow: View {
     var onRequireLogin: (() -> Void)?
     /// 行を押したとき (1 曲ずつ振り返る画面をこの曲から開く)。無ければ曲の詳細へ進む。
     var onOpen: (() -> Void)?
+    /// Good を出すか。
+    var showsLike = true
 
     @State private var sheetDestination: DetailDestination?
     @State private var likeBusy = false
@@ -89,6 +91,7 @@ struct ShowPageSongRow: View {
             likeCount: likeEntry?.likeCount ?? 0,
             isLiked: likeEntry?.hasUserLiked ?? false,
             likeBusy: likeBusy,
+            showsLike: showsLike,
             onSelect: selectTitle,
             onLike: toggleLike
         )

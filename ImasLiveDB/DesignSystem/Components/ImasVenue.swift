@@ -29,9 +29,14 @@ struct ImasTicketShape: Shape {
     var cornerRadius: CGFloat
     var cut: Cut
     var notchRadius: CGFloat = 10
+    /// 上の角を直角にする (バナーを上に付けたチケット)。
+    var squareTop: Bool = false
 
     func path(in rect: CGRect) -> Path {
-        let base = Path(roundedRect: rect, cornerRadius: cornerRadius, style: .continuous)
+        let top = squareTop ? 0 : cornerRadius
+        let base = UnevenRoundedRectangle(
+            topLeadingRadius: top, bottomLeadingRadius: cornerRadius,
+            bottomTrailingRadius: cornerRadius, topTrailingRadius: top, style: .continuous).path(in: rect)
         let r = notchRadius
         var notches = Path()
         switch cut {
@@ -111,6 +116,8 @@ struct ImasTicket: View {
     var seed: String? = nil
     var brand: String? = nil
     var countdown: Countdown? = nil
+    /// 上に付けるバナー (「次の参加予定」)。付けるとチケットの上の角は直角になる。
+    var banner: URL? = nil
     var onOpen: (() -> Void)? = nil
 
     @Environment(\.colorScheme) private var scheme
@@ -166,7 +173,9 @@ struct ImasTicket: View {
             }
         }
         .background(DS.ticket, in: ImasTicketShape(cornerRadius: 14,
-                                                    cut: countdown == nil ? .none : .vertical(fromTrailing: stubWidth + 1)))
+                                                    cut: countdown == nil ? .none : .vertical(fromTrailing: stubWidth + 1),
+                                                    squareTop: banner != nil))
+        .imasTicketBanner(banner)
         .compositingGroup()
         .shadow(color: .black.opacity(0.06), radius: 9, y: 4)
         .accessibilityElement(children: .combine)
@@ -176,6 +185,23 @@ struct ImasTicket: View {
                 .buttonStyle(.imasPress)
         } else {
             content
+        }
+    }
+}
+
+private extension View {
+    /// チケットの上にバナーを継ぐ (上の角だけ丸める)。
+    @ViewBuilder
+    func imasTicketBanner(_ banner: URL?) -> some View {
+        if let banner {
+            VStack(spacing: 0) {
+                ImasEventBanner(url: banner, maxPointSize: 400)
+                    .clipShape(UnevenRoundedRectangle(topLeadingRadius: 14, topTrailingRadius: 14, style: .continuous))
+                    .accessibilityHidden(true)
+                self
+            }
+        } else {
+            self
         }
     }
 }

@@ -1,9 +1,9 @@
 import XCTest
 @testable import ImasLiveDB
 
-/// `EventListViewModel` のオーケストレーション (ポート取得 → 絞り込み + 年グルーピング) の単体テスト。
-/// 絞り込み/グルーピング自体は `filterEvents` / `groupEventsByYear` でテスト済み。
-/// ここでは VM が両者を繋いで `groupedByYear` / `filteredCount` を導出する配線を検証する。
+/// `EventListViewModel` のオーケストレーション (ポート取得 → 絞り込み → 3 つのタブに分ける) の単体テスト。
+/// 絞り込みは `filterEvents`、分け方はコア (`live_list.rs`) でテスト済み。
+/// ここでは VM が絞り込んだライブと端末の印をコアへ渡し、答えを持つ配線を検証する。
 @MainActor
 final class EventListViewModelTests: XCTestCase {
 
@@ -36,8 +36,18 @@ final class EventListViewModelTests: XCTestCase {
         func eventsByIds(_ ids: [String]) async throws -> [EventWithDate] { [] }
         func eventReleases(eventId: String) async throws -> [EventRelease] { [] }
         func ticketSales(eventId: String) async throws -> [TicketSale] { [] }
-        func openTicketSales() async throws -> [OpenTicketSale] { [] }
-        func openArchives() async throws -> [OpenArchive] { [] }
+        func openTicketSales(nowEpochSeconds: Int64) async throws -> [OpenTicketSale] { [] }
+        func openArchives(nowEpochSeconds: Int64) async throws -> [OpenArchive] { [] }
+        /// 渡された問い合わせをそのまま写して返す (絞ったライブが past、印の付いた公演が showIds)。
+        func liveLists(_ query: LiveListQuery, nowEpochSeconds: Int64) async throws -> LiveLists {
+            let rows = query.eventIds.map {
+                LiveListRow(id: $0, eventId: $0, showIds: query.marks.attended.map(\.showId), legName: nil,
+                            date: RowDate(main: "", sub: "", weekdayKind: .unknown), venue: nil, status: nil,
+                            seen: nil, seenCaption: "")
+            }
+            return LiveLists(liveDay: "2026-06-18", hasToday: query.candidateEventIds.contains("today"), today: [],
+                             nextPlanned: nil, upcoming: [], past: [LiveYearGroup(year: "2025", rows: rows)])
+        }
         func ticketBoard() async throws -> TicketBoard { TicketBoard(open: [], upcoming: [], awaiting: [], archives: []) }
         func ticketSaleSpotlight(eventId: String) async throws -> TicketSale? { nil }
     }
@@ -68,35 +78,52 @@ final class EventListViewModelTests: XCTestCase {
             brandReading: FakeBrandReading(brandsToReturn: brands))
     }
 
-    private func query(_ filter: EventFilterContext = EventFilterContext(), upcoming: Bool, today: String) -> EventListQuery {
-        EventListQuery(filter: filter, upcoming: upcoming, todayKey: today)
+    private func ids(_ vm: EventListViewModel) -> [String] {
+        vm.lists.past.flatMap { $0.rows.map(\.eventId) }
     }
 
     // MARK: - Tests
 
-    func testLoadGroupsPastByYearDescending() async {
-        let events = [makeEW("a", date: "2025-03-01"), makeEW("b", date: "2024-12-01"), makeEW("future", date: "2026-07-01")]
-        let vm = makeVM(events: events)
+    func testLoadPassesEventsAndMarksToCore() async {
+        let vm = makeVM(events: [makeEW("a", date: "2025-03-01"), makeEW("today", date: "2026-06-18")])
+        let marks = LiveMarks(attended: [LiveAttendanceMark(showId: "sh1", text: "live")], watched: [], applications: [])
 
-        await vm.loadData(includeEmpty: false, query: query(upcoming: false, today: "2026-06-18"))
+        await vm.loadData(includeEmpty: false, query: EventListQuery(filter: EventFilterContext(), marks: marks))
 
-        // 未来 (2026-07) は除外。年は降順。
-        XCTAssertEqual(vm.groupedByYear.map(\.year), ["2025年", "2024年"])
-        // filteredCount は表示対象 (= 過去2件) の合計。
-        XCTAssertEqual(vm.filteredCount, 2)
+        XCTAssertFalse(vm.isLoading)
+        XCTAssertEqual(ids(vm), ["a", "today"])
+        XCTAssertEqual(vm.lists.past.first?.rows.first?.showIds, ["sh1"])
+        XCTAssertEqual(vm.event(id: "a")?.id, "a")
     }
 
+    /// 絞り込みは読み直さずに効き、本日開催のタブは絞っても消えない。
     func testRebuildAppliesBrandFilterWithoutRefetch() async {
-        let events = [makeEW("a", date: "2025-03-01", brandId: "cg"), makeEW("b", date: "2025-04-01", brandId: "ml")]
-        let vm = makeVM(events: events)
-        await vm.loadData(includeEmpty: false, query: query(upcoming: false, today: "2026-06-18"))
-        XCTAssertEqual(vm.filteredCount, 2)
+        let vm = makeVM(events: [makeEW("today", date: "2026-06-18", brandId: "cg"), makeEW("b", date: "2025-04-01", brandId: "ml")])
+        await vm.loadData(includeEmpty: false, query: EventListQuery(filter: EventFilterContext()))
+        XCTAssertEqual(ids(vm), ["today", "b"])
 
         var filter = EventFilterContext()
         filter.selectedBrandIds = ["ml"]
-        await vm.rebuild(query: query(filter, upcoming: false, today: "2026-06-18"))
+        await vm.rebuild(query: EventListQuery(filter: filter))
 
-        XCTAssertEqual(vm.filteredCount, 1)
-        XCTAssertEqual(vm.groupedByYear.flatMap { $0.events.map(\.id) }, ["b"])
+        XCTAssertEqual(ids(vm), ["b"])
+        XCTAssertTrue(vm.hasToday)
     }
+
+    #if DEBUG
+    /// 差し替えた日時は JST で読む。空なら本当の「今」。
+    func testLiveClockOverride() {
+        let defaults = UserDefaults.standard
+        let saved = defaults.string(forKey: LiveClock.storageKey)
+        defer { defaults.set(saved, forKey: LiveClock.storageKey) }
+
+        defaults.set("2026-11-08 04:59", forKey: LiveClock.storageKey)
+        XCTAssertTrue(LiveClock.isSimulated)
+        XCTAssertEqual(liveDayKey(nowEpochSeconds: LiveClock.nowEpochSeconds), "2026-11-07")
+
+        defaults.set("", forKey: LiveClock.storageKey)
+        XCTAssertFalse(LiveClock.isSimulated)
+        XCTAssertLessThan(abs(LiveClock.now.timeIntervalSinceNow), 5)
+    }
+    #endif
 }

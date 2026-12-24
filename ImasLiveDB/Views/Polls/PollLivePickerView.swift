@@ -44,11 +44,15 @@ struct PollLivePickerView: View {
                     List {
                         if !attended.isEmpty {
                             ImasListSection(mode == .event ? "参加したライブ" : "参加した公演", count: "\(attended.count)") {
-                                ForEach(attended) { row($0) }
+                                ForEach(Array(attended.enumerated()), id: \.element.id) { index, item in
+                                    row(item).imasStubListRow(index: index, count: attended.count)
+                                }
                             }
                         }
                         ImasListSection(mode == .event ? "すべてのライブ" : "すべての公演", count: "\(shown.count)") {
-                            ForEach(shown) { row($0) }
+                            ForEach(Array(shown.enumerated()), id: \.element.id) { index, item in
+                                row(item).imasStubListRow(index: index, count: shown.count)
+                            }
                         }
                     }
                     .imasList()
@@ -142,7 +146,7 @@ struct PollPerformancePickerView: View {
                 } else {
                     List {
                         ImasListSection("\(song.title) の披露", count: "\(history.count)") {
-                            ForEach(history, id: \.showId) { row in
+                            ForEach(Array(history.enumerated()), id: \.element.showId) { index, row in
                                 Button {
                                     AppAnalytics.tap("poll_performance_picker.pick")
                                     onPick(pollPerformanceKey(showId: row.showId, songId: song.id))
@@ -153,6 +157,7 @@ struct PollPerformancePickerView: View {
                                                 brandHex: BrandColors.hex(for: song.brandId), subtitleLineLimit: 2)
                                 }
                                 .buttonStyle(.plain)
+                                .imasStubListRow(index: index, count: history.count)
                             }
                         }
                     }

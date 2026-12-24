@@ -58,10 +58,12 @@ struct AttendedEventsListView: View {
 
             List {
                 ImasListSection("\(filteredEvents.count)件") {
-                    ForEach(filteredEvents) { ew in
-                        NavigationLink(value: ew.event) {
-                            ImasEventRow(event: ew.event, date: ew.firstDate, subtitle: ew.dateRange)
-                        }
+                    ForEach(Array(filteredEvents.enumerated()), id: \.element.id) { index, ew in
+                        ImasEventRow(event: ew.event, date: ew.firstDate, lastDate: ew.lastDate, subtitle: ew.dateRange,
+                                     banner: EventBannerService.shared.bannerURL(for: ew.event.id),
+                                     rainbow: !ew.event.jointBrandIdList.isEmpty)
+                            .imasStubListRow(index: index, count: filteredEvents.count)
+                            .imasRowLink(value: ew.event)
                     }
                 }
             }
