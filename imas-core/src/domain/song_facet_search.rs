@@ -347,6 +347,15 @@ const TYPE_PHRASES: &[(&str, &str)] = &[
     ("オールタイプ", "全タイプ"),
 ];
 
+/// ゲーム内のイベントの呼び方。文にゲームの名前があるときだけ拾う。
+const EVENT_PHRASES: [(&str, &str); 5] = [
+    ("グルーヴ", "LIVE Groove"),
+    ("パレード", "LIVE Parade"),
+    ("カーニバル", "LIVE Carnival"),
+    ("プラチナツアー", "プラチナスターツアー"),
+    ("プラチナシアター", "プラチナスターシアター"),
+];
+
 const TYPE_TAILS: [&str; 5] = ["楽曲", "曲", "の曲", "タイプ", "属性"];
 
 /// 1 文字ずつ揃えた文 (全角の英数字・大文字小文字・カタカナの違いをならす)。記号と空白は残す。
@@ -620,6 +629,10 @@ pub(crate) fn find_phrases(
                     let end = chars.eat_any(end, &["タイプ", "属性"]).unwrap_or(end);
                     (Phrase::Facet(SongFacetCondition::new("game_attr", value)), end)
                 })
+            })
+            .or_else(|| {
+                let (end, value) = EVENT_PHRASES.iter().find_map(|(w, v)| chars.eat(i, w).map(|end| (end, *v)))?;
+                has_game.then(|| (Phrase::Facet(SongFacetCondition::new("game_event", value)), end))
             })
             .or_else(|| {
                 let end = chars.eat(i, "イベント").filter(|_| has_game)?;

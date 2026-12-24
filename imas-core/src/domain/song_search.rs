@@ -849,7 +849,8 @@ pub fn song_search(snap: &Snapshot, q: &SongSearchQuery, ctx: &SongSearchContext
         } else if !q.hidden.include_other_brand && s.brand_id.as_deref() == Some("other") {
             continue;
         }
-        if q.hidden.exclude_live_only {
+        // 項目で当たった曲は、カタログの情報が無くても出す (ライブで歌われたカバーの「原曲の歌手」など)。
+        if q.hidden.exclude_live_only && facets.is_empty() {
             let has_meta = [&s.apple_music_id, &s.release_date, &s.cd_title, &s.cd_series, &s.composer, &s.lyricist, &s.arranger]
                 .iter()
                 .any(|v| non_empty(v).is_some());

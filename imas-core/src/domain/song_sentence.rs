@@ -630,7 +630,12 @@ pub fn parse_song_sentence(snap: &Snapshot, text: &str, dismissed: &[String], to
     //    (「如月千早」) なら名前を取る (その名前の入った曲名より、その人の曲を探している)。
     //    曲名そのもの (「蒼い鳥」) と同じなら曲名。
     let whole_name = lookup.exact(text.trim()).filter(|_| !is_exact_title(snap, text));
-    let phrases = if whole_name.is_none() { song_phrases(snap, &lookup, text) } else { Vec::new() };
+    // 条件の言葉だけの文 (「OP」「コラボ」) は、略し方や音で当たった名前より先に取る。
+    let mut phrases = song_phrases(snap, &lookup, text);
+    let whole_name = whole_name.filter(|_| !is_phrase_not_title(snap, text, &phrases));
+    if whole_name.is_some() {
+        phrases.clear();
+    }
     if whole_name.is_none() && is_title_fragment(snap, text) && !is_phrase_not_title(snap, text, &phrases) {
         return SongSentence {
             query: SongSearchQuery { words: vec![text.trim().to_string()], ..SongSearchQuery::default() },
@@ -1934,7 +1939,9 @@ mod tests {
     #[test]
     fn facet_words_find_songs_by_their_rows() {
         // (文, 札, 当たる曲)。
-        let cases: [(&str, &[&str], &[&str]); 20] = [
+        let cases: [(&str, &[&str], &[&str]); 22] = [
+            ("OP", &["アニメ OP"], &["765as_change", "765as_ready", "cg_star"]),
+            ("デレステのグルーヴ曲", &["ゲーム デレステ", "イベント LIVE Groove"], &["cg_tulip"]),
             ("ミリシタ 周年曲", &["ゲーム ミリシタ", "周年曲"], &["ml_flyers", "ml_union"]),
             ("ミリシタの1周年の曲", &["ゲーム ミリシタ", "記念 1周年"], &["ml_union"]),
             ("1周年曲", &["記念 1周年"], &["cg_beyond_the_starlight", "ml_union"]),
