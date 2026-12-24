@@ -80,7 +80,26 @@ enum Fixed {
     Lyrics(String),
     /// 「歌詞のある」「歌詞あり」: 歌詞が公開されている曲。
     HasLyrics,
+    /// ゲームの名前 (「ミリシタ」「デレステ」)。中はそのゲームのブランド。
+    ///
+    /// 名前の引き当てに回すと、英字の名前の略し方に偶然当たる (「デレステ」→ `DRAMATIC STARS`)。
+    /// ほかに語があれば (「ミリシタ 周年曲」) その語と一緒に曲の説明文で探す語にする
+    /// (補足に「ミリシタ 7 周年記念楽曲」とある曲)。ほかに語が無ければ (「ミリシタのソロ曲」)
+    /// そのブランドの曲。
+    Game(&'static str),
 }
+
+/// ゲームの名前と、そのゲームのブランド。ブランドの愛称 (`brand_nicknames`) に無いものだけ。
+const GAME_NAMES: [(&str, &str); 8] = [
+    ("ミリシタ", "ml"),
+    ("グリマス", "ml"),
+    ("デレステ", "cg"),
+    ("モバマス", "cg"),
+    ("シャニソン", "sc"),
+    ("サイスタ", "sidem"),
+    ("エムステ", "sidem"),
+    ("アケマス", "765as"),
+];
 
 /// 決まった言葉の表。畳んだ文の上で探すので、全角・カタカナ・空白の揺れは気にしなくてよい。
 /// 長いものを先に当てる (`まだ回収してない` を `回収` より先に)。
@@ -153,6 +172,7 @@ fn fixed_phrases(year: i32) -> Vec<(&'static str, Fixed)> {
         ("楽曲", Filler),
         ("曲", Filler),
     ];
+    v.extend(GAME_NAMES.iter().map(|(name, brand)| (*name, Game(*brand))));
     // 長いもの (畳んだ長さ) から当てる。
     v.sort_by_key(|(p, _)| std::cmp::Reverse(imas_text_fold::fold(p).len()));
     v
@@ -637,6 +657,12 @@ fn is_title_fragment(snap: &Snapshot, text: &str) -> bool {
     snap.song_search.iter().any(|i| i.matches(needle.as_bytes()))
 }
 
+/// どれかの曲の説明文 (`song_profile`) に当たる語か。
+fn is_profile_word(snap: &Snapshot, text: &str) -> bool {
+    let needle = FoldedNeedle::new(text);
+    !needle.is_empty() && crate::domain::song_profile::profile_search(snap).iter().any(|i| i.matches(needle.as_bytes()))
+}
+
 /// 決まった言葉を探す (畳んだ文の上で。年の数字もここで拾う)。
 fn find_fixed(text: &str, year: i32) -> Vec<Found> {
     let (folded, starts, ends) = imas_text_fold::fold_with_offsets(text);
@@ -921,6 +947,9 @@ fn utf16_at(text: &str, byte: usize) -> u32 {
 fn build(snap: &Snapshot, text: &str, found: &[Found], words: Vec<String>, dismissed: &[String]) -> SongSentence {
     let dismissed: HashSet<&str> = dismissed.iter().map(String::as_str).collect();
     let mut out = SongSentence::default();
+    // ゲームの名前は、ほかに語があればその語と一緒に探す語、無ければそのブランド。
+    let games_as_words = !words.is_empty();
+    let mut game_words: Vec<String> = Vec::new();
     let sung = found.iter().any(|f| matches!(f.piece, Piece::Fixed(Fixed::Sung)));
     let mut idols: Vec<(String, String)> = Vec::new();
     let mut perf = PerformedCondition::default();
@@ -928,8 +957,18 @@ fn build(snap: &Snapshot, text: &str, found: &[Found], words: Vec<String>, dismi
     // 札は文の順に並べる。
     for f in found {
         let span = TextSpan { start: utf16_at(text, f.start), end: utf16_at(text, f.end) };
+        if let Piece::Fixed(Fixed::Game(_)) = &f.piece {
+            if games_as_words {
+                game_words.push(text[f.start..f.end].to_string());
+                continue;
+            }
+        }
         let (key, kind, name): (String, &str, String) = match &f.piece {
             Piece::Fixed(Fixed::Sung | Fixed::Filler) => continue,
+            Piece::Fixed(Fixed::Game(b)) => match snap.brands.iter().position(|x| x.id == *b) {
+                Some(i) => name_chip(snap, &Name::Brand(i as u32)),
+                None => continue,
+            },
             Piece::Fixed(Fixed::Year(y)) => (format!("text:year:{y}"), "年", y.to_string()),
             Piece::Fixed(Fixed::Joint) => ("text:joint".into(), "ライブ", "合同".into()),
             Piece::Fixed(Fixed::FirstTime) => ("text:first_time".into(), "", "初披露".into()),
@@ -973,6 +1012,7 @@ fn build(snap: &Snapshot, text: &str, found: &[Found], words: Vec<String>, dismi
                 q.creators.push(CreatorCondition { name: snap.creators[*c as usize].name.clone(), role: CreatorRole::Any })
             }
             Piece::Name(Name::Brand(b)) => q.brands.push(snap.brands[*b as usize].id.clone()),
+            Piece::Fixed(Fixed::Game(b)) => q.brands.push((*b).to_string()),
             Piece::Name(Name::Cd(c)) => q.cd_series.push(c.clone()),
             Piece::Name(Name::Series(g)) => q.series_groups.push(g.clone()),
             Piece::Fixed(Fixed::Sung | Fixed::Filler) => {}
@@ -1009,9 +1049,14 @@ fn build(snap: &Snapshot, text: &str, found: &[Found], words: Vec<String>, dismi
     if !perf.is_empty() {
         out.query.performed.push(perf);
     }
+    // 曲名にも曲の説明文 (補足の「周年記念楽曲」など) にも当たらない語だけを拾い残しにする
+    // (説明文に当たる語は一覧で曲が出るので、端末の AI に読み直させない)。
     out.unmatched_words =
-        words.iter().filter(|w| !is_title_fragment(snap, w)).cloned().collect();
-    out.query.words = words;
+        words.iter().filter(|w| !is_title_fragment(snap, w) && !is_profile_word(snap, w)).cloned().collect();
+    // ゲームの名前は曲名の語ではない (曲の説明文に当てる) ので、拾い残しには数えない。
+    let mut all_words = game_words;
+    all_words.extend(words);
+    out.query.words = all_words;
     out
 }
 
@@ -1661,6 +1706,41 @@ mod tests {
         assert_eq!(chips(&s), ["歌唱 如月千早"]);
         assert!(s.query.performed.is_empty());
         assert_eq!(s.query.singers[0].role, SingerRole::Any);
+    }
+
+    #[test]
+    fn game_name_with_kind_word_finds_songs_by_their_notes() {
+        // 「ミリシタ」を英字の名前の略し方で EMBER LAST に当てない。補足に「ミリシタ N 周年記念楽曲」
+        // とある曲を、ゲームの名前と「周年」の両方で探す。
+        let text = "ミリシタ 周年曲";
+        let s = read(text);
+        assert!(s.chips.is_empty(), "{:?}", chips(&s));
+        assert!(s.query.singers.is_empty() && s.query.brands.is_empty());
+        assert_eq!(s.query.words, ["ミリシタ", "周年"]);
+        assert!(s.unmatched_words.is_empty(), "{:?}", s.unmatched_words);
+        let hits = song_search(bundle_snapshot(), &s.query, &SongSearchContext::default());
+        let mut titles: Vec<&str> = hits.iter().map(|h| bundle_snapshot().songs[h.song as usize].title.as_str()).collect();
+        titles.sort_unstable();
+        let mut want = vec!["UNION!!", "Flyers!!!", "Glow Map", "Harmony 4 You", "夢にかけるRainbow", "グッドサイン", "7Days A Week!!", "蝶々むすび", "ドレスコード:最上級"];
+        want.sort_unstable();
+        assert_eq!(titles, want);
+        assert!(hits.iter().all(|h| !h.near));
+        // 何周年かまで打っても (補足は「7 周年」と空白入り)。
+        let s = read("ミリシタ 7周年曲");
+        let hits = song_search(bundle_snapshot(), &s.query, &SongSearchContext::default());
+        let titles: Vec<&str> = hits.iter().map(|h| bundle_snapshot().songs[h.song as usize].title.as_str()).collect();
+        assert_eq!(titles, ["7Days A Week!!"]);
+        // ほかのゲームの名前も名前の引き当てに回さない (「デレステ」を DRAMATIC STARS にしない)。
+        for text in ["デレステ 周年曲", "シャニソン 周年曲", "エムステ 周年曲"] {
+            let s = read(text);
+            assert!(s.chips.is_empty(), "{text}: {:?}", chips(&s));
+        }
+        // ほかに語が無ければ、そのゲームのブランドの曲。
+        let text = "ミリシタのソロ曲";
+        let s = read(text);
+        assert_eq!(chips(&s), ["ブランド ミリオン", "曲タイプ ソロ"]);
+        assert_eq!(marked(text, &s), ["ミリシタ", "ソロ曲"]);
+        assert!(s.query.words.is_empty(), "{:?}", s.query.words);
     }
 
     #[test]
