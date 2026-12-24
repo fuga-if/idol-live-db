@@ -82,7 +82,8 @@ struct CalendarView: View {
         filteredEntriesByDate = result
     }
 
-    // body を 1 つの式にすると、CI の Xcode 26.3 が型を決めきれずに止まるので分けてある。
+    // body を 1 つの式にすると、CI の Xcode 26.3 が型を決めきれずに止まる。
+    // 中身・シート・読み直し・アラートの順に、同じ修飾子を同じ順で重ねている。
     private var content: some View {
         VStack(spacing: 0) {
             // カテゴリ chip + 月/週 切替
@@ -164,9 +165,8 @@ struct CalendarView: View {
         }
     }
 
-    var body: some View {
-        NavigationStack {
-            content
+    private var contentWithSheets: some View {
+        content
             .background(DS.bg)
             .sideMenuRoot()
             .navigationTitle("スケジュール")
@@ -203,6 +203,10 @@ struct CalendarView: View {
                 PersonalEventDetailView(event: event)
                     .presentationDetents([.medium])
             }
+    }
+
+    private var contentWithReloads: some View {
+        contentWithSheets
             .task {
                 await loadEntries(for: visibleMonth)
                 // 過去に ON にしたまま起動した場合: 権限が生きていれば静かに復元、
@@ -238,30 +242,35 @@ struct CalendarView: View {
                     rebuildFiltered()
                 }
             }
-            // マイ予定: 権限拒否 → 設定アプリ誘導
-            .alert("カレンダーへのアクセスが必要です", isPresented: $showPersonalPermissionAlert) {
-                Button("設定を開く") {
-                    if let url = CalendarImportService.shared.settingsURL {
-                        UIApplication.shared.open(url)
+    }
+
+    var body: some View {
+        NavigationStack {
+            contentWithReloads
+                // マイ予定: 権限拒否 → 設定アプリ誘導
+                .alert("カレンダーへのアクセスが必要です", isPresented: $showPersonalPermissionAlert) {
+                    Button("設定を開く") {
+                        if let url = CalendarImportService.shared.settingsURL {
+                            UIApplication.shared.open(url)
+                        }
                     }
+                    Button("キャンセル", role: .cancel) {}
+                } message: {
+                    Text("マイ予定を重ねて表示するには、設定アプリでカレンダーへの「フルアクセス」を許可してください。")
                 }
-                Button("キャンセル", role: .cancel) {}
-            } message: {
-                Text("マイ予定を重ねて表示するには、設定アプリでカレンダーへの「フルアクセス」を許可してください。")
-            }
-            // マイ予定: 権限リクエスト等のエラー表示
-            .alert(
-                "マイ予定を読み込めませんでした",
-                isPresented: Binding(
-                    get: { personalErrorMessage != nil },
-                    set: { if !$0 { personalErrorMessage = nil } }
-                )
-            ) {
-                Button("OK", role: .cancel) {}
-            } message: {
-                Text(personalErrorMessage ?? "")
-            }
-            .trackScreen("calendar")
+                // マイ予定: 権限リクエスト等のエラー表示
+                .alert(
+                    "マイ予定を読み込めませんでした",
+                    isPresented: Binding(
+                        get: { personalErrorMessage != nil },
+                        set: { if !$0 { personalErrorMessage = nil } }
+                    )
+                ) {
+                    Button("OK", role: .cancel) {}
+                } message: {
+                    Text(personalErrorMessage ?? "")
+                }
+                .trackScreen("calendar")
         }
     }
 
