@@ -4,7 +4,7 @@ name: Data API Guard
 # (オーナーの手元操作。docs/ARCHITECTURE-data-api.md §8)。secret は使わない。
 on:
   push:
-    branches: [main, develop]
+    branches: [main, develop, 'ci/**']
     paths:
       - 'imas-data-api/**'
       - 'imas-core/src/agent/**'

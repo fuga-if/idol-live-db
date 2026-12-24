@@ -18,7 +18,7 @@ on:
       - "ImasLiveDB-Android/app/schemas/**"
       - ".github/workflows/core-guard.yml"
   push:
-    branches: [develop, main]
+    branches: [develop, main, 'ci/**']
     paths:
       - "imas-core/**"
       - "imas-text-fold/**"

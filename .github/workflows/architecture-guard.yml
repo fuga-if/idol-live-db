@@ -5,7 +5,7 @@ name: Architecture Guard
 # import があれば tools/check_domain_purity.sh が exit 1 になり、このジョブを落とす。
 on:
   push:
-    branches: [main, develop]
+    branches: [main, develop, 'ci/**']
     paths:
       - 'ImasLiveDB/Domain/**'
       - 'tools/check_domain_purity.sh'

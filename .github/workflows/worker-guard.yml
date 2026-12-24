@@ -9,7 +9,7 @@ name: Worker Guard
 #    (デプロイはオーナーの手元操作)。
 on:
   push:
-    branches: [main, develop]
+    branches: [main, develop, 'ci/**']
     paths:
       - 'imas-live-api/**'
       - 'imas-article/**'

@@ -1,0 +1,239 @@
+name: testflight
+
+# iOS アプリを Archive して TestFlight の内部テストへ上げる。**審査には出さない。**
+# 使い方・鍵の置き方・止まったときの見方は docs/IOS_TESTFLIGHT.md。
+#
+# 起動の仕方は 2 つ。どちらもオーナーが「上げる」と決めたときだけ動く。
+#   - Actions の画面の「Run workflow」(スマホのブラウザからも押せる)
+#   - develop の .github/testflight-request.json を書き換えて push する。クラウドのセッションは
+#     手動起動の API を呼べない (403) ので、こちらを使う。
+# push のたびに上げないのは、TestFlight の処理と通知が 1 回ごとにかかり、いくつかの変更を
+# 1 つのビルドにまとめて試したいため。
+#
+# 公開リポジトリなので、鍵がほかの人の手に渡らない形にしてある。
+#   - pull_request では動かない。起動できるのは書き込み権限のある人で、さらにオーナーだけに絞る。
+#   - 鍵は environment "testflight" にだけ置き、その environment は develop からしか使えない。
+#     このファイル自体も CODEOWNERS でオーナーの承認が要る。
+#   - 鍵をディスクに書くのは、アプリのコードを全部ビルドし終えたあと。
+#   - 自前の Mac をランナーに登録しない。公開リポジトリに登録すると、外からの PR のコードが
+#     その Mac で動きうるため。GitHub の macOS ランナーは公開リポジトリなら無料。
+on:
+  push:
+    branches: [develop]
+    paths: ['.github/testflight-request.json']
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "ビルドする枝 (このリポジトリの枝の名前)"
+        default: develop
+        required: true
+      internal_only:
+        description: "内部テスト専用にする (外すと、あとで審査にも使えるビルドになる)"
+        type: boolean
+        default: true
+      swift_flags:
+        description: "確認用に足すコンパイル条件 (例 LIVE_CLOCK_PREVIEW)。普段は空"
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testflight
+  cancel-in-progress: false
+
+env:
+  SCHEME: ImasLiveDB
+  TEAM_ID: GQ3WP34LFW
+
+jobs:
+  testflight:
+    name: Archive して TestFlight へ
+    if: github.repository == 'fuga-if/idol-live-db' && github.actor == 'fuga-if' && github.ref == 'refs/heads/develop'
+    # 手元と同じ Xcode 27。SDK が変わると標準の部品の見た目も変わるので、ios-guard の macos-15 とは分ける。
+    runs-on: xcode-27
+    timeout-minutes: 90
+    environment: testflight
+    steps:
+      # 鍵の置き忘れは、30 分ビルドしたあとではなく最初に分かるようにする。
+      - name: 鍵がそろっているか
+        env:
+          HAS_ALL: ${{ secrets.ASC_KEY_P8 != '' && secrets.ASC_KEY_ID != '' && secrets.ASC_ISSUER_ID != '' && secrets.GOOGLE_SERVICE_INFO_PLIST != '' }}
+        run: |
+          if [ "$HAS_ALL" != "true" ]; then
+            echo "::error::environment testflight の secret が足りません。docs/IOS_TESTFLIGHT.md の「最初の 1 回」を見てください"
+            exit 1
+          fi
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        if: github.event_name == 'push'
+        with:
+          path: request
+          sparse-checkout: .github/testflight-request.json
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: 何をビルドするかを決める
+        env:
+          EVENT: ${{ github.event_name }}
+          IN_REF: ${{ inputs.ref }}
+          IN_FLAGS: ${{ inputs.swift_flags }}
+          IN_INTERNAL: ${{ inputs.internal_only }}
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}.git
+        run: |
+          if [ "$EVENT" = push ]; then
+            FILE=request/.github/testflight-request.json
+            REF="$(jq -r '.ref // "develop"' "$FILE")"
+            FLAGS="$(jq -r '.swift_flags // ""' "$FILE")"
+            INTERNAL_ONLY="$(jq -r 'if .internal_only == false then "false" else "true" end' "$FILE")"
+          else
+            REF="$IN_REF"; FLAGS="$IN_FLAGS"; INTERNAL_ONLY="$IN_INTERNAL"
+          fi
+          # コミットの番号や refs/pull/… を受け付けると、fork のコードも指定できてしまう。
+          git check-ref-format --branch "$REF" >/dev/null
+          case "$REF" in refs/*|-*) echo "::error::枝の名前だけを入れてください"; exit 1 ;; esac
+          SHA="$(git ls-remote --heads "$REPO_URL" "refs/heads/$REF" | cut -f1)" || true
+          [ -n "$SHA" ] || { echo "::error::枝 $REF がありません"; exit 1; }
+          [[ "$FLAGS" =~ ^[A-Z0-9_\ ]*$ ]] || { echo "::error::swift_flags は英大文字・数字・_ だけ"; exit 1; }
+          [[ "$INTERNAL_ONLY" =~ ^(true|false)$ ]]
+          {
+            echo "BUILD_REF=$REF"
+            echo "BUILD_SHA=$SHA"
+            echo "BUILD_FLAGS=$FLAGS"
+            echo "INTERNAL_ONLY=$INTERNAL_ONLY"
+          } >> "$GITHUB_ENV"
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ env.BUILD_SHA }}
+          persist-credentials: false
+
+      - name: Install xcodegen
+        run: brew install xcodegen
+
+      - name: Build imas-core (iOS only)
+        run: |
+          rustup target add aarch64-apple-ios aarch64-apple-ios-sim
+          bash imas-core/build.sh --ios-only
+
+      - name: Build master.sqlite from db/master.sql
+        run: bash tools/build_db.sh
+
+      # Firebase の設定。アプリに同梱されて配られるものなので、ビルドの前に置いてよい。
+      - name: Place GoogleService-Info.plist
+        env:
+          PLIST: ${{ secrets.GOOGLE_SERVICE_INFO_PLIST }}
+        run: |
+          printf '%s' "$PLIST" > ImasLiveDB/Resources/GoogleService-Info.plist
+          plutil -lint ImasLiveDB/Resources/GoogleService-Info.plist
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      # 署名なしで作る理由は tools/testflight.py の先頭。
+      - name: Archive
+        run: |
+          set -o pipefail
+          EXTRA=()
+          if [ -n "$BUILD_FLAGS" ]; then EXTRA+=("SWIFT_ACTIVE_COMPILATION_CONDITIONS=\$(inherited) $BUILD_FLAGS"); fi
+          xcodebuild archive \
+            -project ImasLiveDB.xcodeproj -scheme "$SCHEME" -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/app.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO "${EXTRA[@]+"${EXTRA[@]}"}" \
+            > "$RUNNER_TEMP/archive.log" 2>&1 || {
+              grep -nE "error:|failed" "$RUNNER_TEMP/archive.log" | sort -u | tail -60
+              exit 1
+            }
+          tail -3 "$RUNNER_TEMP/archive.log"
+
+      # ここから先は develop の道具だけを使う (ビルドした枝の中のスクリプトに鍵を渡さない)。
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          path: trusted
+          sparse-checkout: tools/testflight.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: 鍵を置いてビルド番号を決める
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_PATH: ${{ runner.temp }}/asc.p8
+        run: |
+          (umask 077; printf '%s\n' "$ASC_KEY_P8" > "$ASC_KEY_PATH")
+          APP="$RUNNER_TEMP/app.xcarchive/Products/Applications/ImasLiveDB.app"
+          VERSION="$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$APP/Info.plist")"
+          REPO_BUILD="$(/usr/libexec/PlistBuddy -c 'Print CFBundleVersion' "$APP/Info.plist")"
+          BUILD="$(python3 trusted/tools/testflight.py next-build "$VERSION" "$REPO_BUILD")"
+          for plist in "$APP/Info.plist" "$APP"/PlugIns/*.appex/Info.plist; do
+            /usr/libexec/PlistBuddy -c "Set CFBundleVersion $BUILD" "$plist"
+          done
+          /usr/libexec/PlistBuddy -c "Set :ApplicationProperties:CFBundleVersion $BUILD" "$RUNNER_TEMP/app.xcarchive/Info.plist"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "BUILD=$BUILD" >> "$GITHUB_ENV"
+
+      - name: entitlements を仮の署名で埋める
+        run: |
+          APP="$RUNNER_TEMP/app.xcarchive/Products/Applications/ImasLiveDB.app"
+          python3 trusted/tools/testflight.py entitlements ImasLiveDB/ImasLiveDB.entitlements com.fugaif.ImasLiveDB "$RUNNER_TEMP/app.entitlements"
+          python3 trusted/tools/testflight.py entitlements ImasLiveDBWidget/ImasLiveDBWidget.entitlements com.fugaif.ImasLiveDB.widget "$RUNNER_TEMP/widget.entitlements"
+          # 内側から順に署名する (外側を先にすると、内側を触った時点で外側の署名が壊れる)。
+          if [ -d "$APP/Frameworks" ]; then
+            find "$APP/Frameworks" -maxdepth 1 \( -name '*.framework' -o -name '*.dylib' \) -print0 |
+              xargs -0 -I{} codesign --force --sign - {}
+          fi
+          codesign --force --sign - --entitlements "$RUNNER_TEMP/widget.entitlements" "$APP/PlugIns/ImasLiveDBWidget.appex"
+          codesign --force --sign - --entitlements "$RUNNER_TEMP/app.entitlements" "$APP"
+          codesign --verify --deep --strict "$APP"
+
+      - name: 書き出して署名を確かめる
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          cat > "$RUNNER_TEMP/export.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>export</string>
+            <key>teamID</key><string>$TEAM_ID</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+            <key>uploadSymbols</key><true/>
+            <key>testFlightInternalTestingOnly</key><$INTERNAL_ONLY/>
+          </dict></plist>
+          PLIST
+          export_archive() {
+            xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/app.xcarchive" \
+              -exportOptionsPlist "$RUNNER_TEMP/export.plist" -exportPath "$1" \
+              -allowProvisioningUpdates \
+              -authenticationKeyPath "$RUNNER_TEMP/asc.p8" \
+              -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+          }
+          # まず手元に書き出し、iCloud や Sign in with Apple が残っているかを見てから上げる。
+          export_archive "$RUNNER_TEMP/check"
+          (cd "$RUNNER_TEMP/check" && unzip -q ./*.ipa)
+          SIGNED="$RUNNER_TEMP/check/Payload/ImasLiveDB.app"
+          codesign -d --entitlements - --xml "$SIGNED" > "$RUNNER_TEMP/app.signed.plist"
+          codesign -d --entitlements - --xml "$SIGNED/PlugIns/ImasLiveDBWidget.appex" > "$RUNNER_TEMP/widget.signed.plist"
+          python3 trusted/tools/testflight.py check-entitlements "$RUNNER_TEMP/app.entitlements" "$RUNNER_TEMP/app.signed.plist"
+          python3 trusted/tools/testflight.py check-entitlements "$RUNNER_TEMP/widget.entitlements" "$RUNNER_TEMP/widget.signed.plist"
+          plutil -replace destination -string upload "$RUNNER_TEMP/export.plist"
+          export_archive "$RUNNER_TEMP/upload"
+
+      - name: 結果
+        run: |
+          {
+            echo "TestFlight へ上げた: **$VERSION ($BUILD)**"
+            echo
+            echo "- 枝: \`$BUILD_REF\` (${BUILD_SHA:0:9})"
+            if [ -n "$BUILD_FLAGS" ]; then echo "- 確認用の条件: \`$BUILD_FLAGS\`"; fi
+            echo "- Apple の処理が終わると TestFlight に出る。テストは iOS Guard を見る (ここでは回さない)"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: 鍵を消す
+        if: always()
+        run: rm -f "$RUNNER_TEMP/asc.p8"
