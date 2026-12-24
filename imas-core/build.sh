@@ -10,6 +10,7 @@
 # 前提: rustup (targets: aarch64-apple-ios{,-sim}, {aarch64,x86_64}-linux-android), cargo-ndk, NDK
 #
 # --ios-only:     iOS 側の生成物だけ作る (Android NDK が要らない)。
+# --ios-sim-only: iOS のシミュレータ向けだけ (実機向けのスライスを作らない。CI のテスト用)。
 # --android-only: Android 側の生成物だけ作る (Xcode が要らないので Linux でも回る)。
 #
 #   CI をこの 2 つに割るため。どちらの CI も生成物が git 管理外なのでコアのビルドが
@@ -27,12 +28,14 @@ OUT=build/imas-core
 ANDROID_APP=ImasLiveDB-Android/app
 
 DO_IOS=1
+DO_IOS_DEVICE=1
 DO_ANDROID=1
 for arg in "$@"; do
   case "$arg" in
     --ios-only)     DO_ANDROID=0 ;;
+    --ios-sim-only) DO_ANDROID=0; DO_IOS_DEVICE=0 ;;
     --android-only) DO_IOS=0 ;;
-    *) echo "不明な引数: $arg (使えるのは --ios-only / --android-only)" >&2; exit 2 ;;
+    *) echo "不明な引数: $arg (使えるのは --ios-only / --ios-sim-only / --android-only)" >&2; exit 2 ;;
   esac
 done
 
@@ -113,7 +116,13 @@ echo "==> iOS ビルド (device + simulator)"
 # iOS 向けは apple/Cargo.toml で作る (rusqlite を iOS 17 の system SQLite に合わせて
 # 古い版に留めるため。理由は apple/Cargo.toml の頭)。ソースは同じ src/。
 # 置き場は親と同じ target にする (ビルド出力を 1 か所に保つ。iOS のトリプルは親では作らない)。
-cargo build --locked --manifest-path $CRATE/apple/Cargo.toml --target-dir "$TARGET_DIR" --release --target aarch64-apple-ios
+SLICES=(ios-arm64-simulator)
+LIBS=(-library $TARGET_DIR/aarch64-apple-ios-sim/release/libimas_core.a -headers $OUT/headers)
+if [[ $DO_IOS_DEVICE -eq 1 ]]; then
+  cargo build --locked --manifest-path $CRATE/apple/Cargo.toml --target-dir "$TARGET_DIR" --release --target aarch64-apple-ios
+  SLICES+=(ios-arm64)
+  LIBS+=(-library $TARGET_DIR/aarch64-apple-ios/release/libimas_core.a -headers $OUT/headers)
+fi
 cargo build --locked --manifest-path $CRATE/apple/Cargo.toml --target-dir "$TARGET_DIR" --release --target aarch64-apple-ios-sim
 
 echo "==> xcframework 作成"
@@ -122,13 +131,11 @@ echo "==> xcframework 作成"
 # つまり消し損ねると、古い xcframework が残ったまま「成功」に見える
 # (コアを直したのにアプリに反映されない、という形で後から効いてくる)。
 remove_dir $OUT/ImasCore.xcframework
-xcodebuild -create-xcframework \
-  -library $TARGET_DIR/aarch64-apple-ios/release/libimas_core.a -headers $OUT/headers \
-  -library $TARGET_DIR/aarch64-apple-ios-sim/release/libimas_core.a -headers $OUT/headers \
+xcodebuild -create-xcframework "${LIBS[@]}" \
   -output $OUT/ImasCore.xcframework
 
 # 終了コードが当てにならないので、出来上がりを自分で確かめる。
-for slice in ios-arm64 ios-arm64-simulator; do
+for slice in "${SLICES[@]}"; do
   if [[ ! -f $OUT/ImasCore.xcframework/$slice/libimas_core.a ]]; then
     echo "xcframework の $slice が作られていない" >&2
     exit 1

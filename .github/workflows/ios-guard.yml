@@ -8,7 +8,9 @@ name: iOS Guard
 # 理由は Test の段)。
 on:
   push:
-    branches: [main, develop]
+    # ci/ で始まる枝は、develop に入れる前に試すためのもの。クラウドのセッションからは
+    # workflow_dispatch を呼べない (403) ので、push で回せる口を残してある。
+    branches: [main, develop, 'ci/**']
     paths:
       - 'ImasLiveDB/**'
       - 'ImasLiveDBTests/**'
@@ -34,8 +36,15 @@ on:
 permissions:
   contents: read
 
+# 3 つに分けて同時に回す。1 本で順に回すと 45 分前後かかり、内訳はビルド 14 分・単体テスト 1 分・
+# 画面の巡回 19 分・コアのビルド 5〜7 分だった (2026-12-23 の develop の 5 回)。
 jobs:
   test:
+    name: ${{ matrix.part }}
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [unit, layout-1, layout-2]
     runs-on: macos-15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -62,8 +71,8 @@ jobs:
           key: ${{ runner.os }}-imas-core-${{ hashFiles('imas-core/Cargo.lock', 'imas-core/apple/Cargo.lock') }}
           restore-keys: ${{ runner.os }}-imas-core-
 
-      - name: Build imas-core (iOS only)
-        run: bash imas-core/build.sh --ios-only
+      - name: Build imas-core (シミュレータだけ)
+        run: bash imas-core/build.sh --ios-sim-only
 
       # tools/ の Python スクリプトは uv (pyproject.toml / uv.lock) で実行する。
       # runner の system python に依存しないので、Python の入れ替えで CI が壊れない。
@@ -119,6 +128,15 @@ jobs:
           uv run --frozen python tools/pick_simulator.py /tmp/sims.json >> "$GITHUB_OUTPUT"
           cat "$GITHUB_OUTPUT"
 
+      # Swift と C のコンパイル結果をコミットをまたいで使い回す (Xcode 26 の compilation cache)。
+      # 中身から引くキャッシュなので、変わっていないファイルだけが当たる。
+      - name: Restore compile cache
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ${{ runner.temp }}/compile-cache
+          key: ios-compile-${{ github.sha }}
+          restore-keys: ios-compile-
+
       # シミュレータを先に起動しきっておく。冷えた状態で `xcodebuild test` を始めると、
       # シミュレータの初期化とアプリの起動が重なり、テストホストが
       # 「Early unexpected exit, operation never finished bootstrapping」で落ちることがある。
@@ -135,10 +153,35 @@ jobs:
       # ⚠️ `| tail -60` にしない。テストが途中でアプリごと落ちたとき、原因は
       #    クラッシュログ側にあって末尾 60 行には出てこない。結果は xcresult に
       #    入るので、落ちたときだけ artifact に上げて中身を見られるようにする。
-      - name: Test
+      - name: Build for testing
         run: |
           set -o pipefail
-          xcodebuild test \
+          xcodebuild -version
+          xcodebuild build-for-testing \
+            -scheme ImasLiveDB \
+            -destination "id=${{ steps.sim.outputs.udid }}" \
+            COMPILER_INDEX_STORE_ENABLE=NO \
+            COMPILATION_CACHE_ENABLE_CACHING=YES \
+            COMPILATION_CACHE_CAS_PATH="$RUNNER_TEMP/compile-cache" \
+            CODE_SIGN_IDENTITY="-" \
+            CODE_SIGN_STYLE=Manual \
+            DEVELOPMENT_TEAM="" \
+            PROVISIONING_PROFILE_SPECIFIER="" \
+            > build.log 2>&1 || {
+              echo "::group::コンパイルエラー"
+              grep -nE "error:" build.log | sort -u | tail -80
+              echo "::endgroup::"
+              tail -60 build.log
+              exit 1
+            }
+          tail -3 build.log
+          du -sh "$RUNNER_TEMP/compile-cache" || true
+
+      - name: Test
+        if: matrix.part == 'unit'
+        run: |
+          set -o pipefail
+          xcodebuild test-without-building \
             -scheme ImasLiveDB \
             -destination "id=${{ steps.sim.outputs.udid }}" \
             -skip-testing:ImasLiveDBUITests \
@@ -164,13 +207,28 @@ jobs:
       # 画面の崩れの検知。LAYOUT_AUDIT=1 で起動したアプリのタブとプロデュースの行き先を巡回し、
       # 面のくっつき・重なり・はみ出し・数の格子の取り残しと段のずれ (imas-core layout_audit.rs) が
       # 1 件でもあれば落ちる。失敗文に「画面 — どの面がどう崩れたか」が並ぶ。
+      # layout-1 が回すものを名前で挙げ、layout-2 はその残り全部。テストを足すと layout-2 に入るので、
+      # どちらにも入らず黙って回らないことは無い。
       - name: Layout audit (UI test)
+        if: matrix.part != 'unit'
+        env:
+          FIRST: >-
+            ImasLiveDBUITests/LayoutAuditUITests/testTabs
+            ImasLiveDBUITests/LayoutAuditUITests/testFirstRowDetails
+            ImasLiveDBUITests/LayoutAuditUITests/testResearchDestinations1
         run: |
           set -o pipefail
+          PICK=()
+          if [ "${{ matrix.part }}" = layout-1 ]; then
+            for t in $FIRST; do PICK+=("-only-testing:$t"); done
+          else
+            PICK+=("-only-testing:ImasLiveDBUITests")
+            for t in $FIRST; do PICK+=("-skip-testing:$t"); done
+          fi
           xcodebuild test-without-building \
             -scheme ImasLiveDB \
             -destination "id=${{ steps.sim.outputs.udid }}" \
-            -only-testing:ImasLiveDBUITests \
+            "${PICK[@]}" \
             -resultBundlePath LayoutAudit.xcresult \
             -test-timeouts-enabled YES \
             -maximum-test-execution-time-allowance 1200 \
@@ -185,7 +243,16 @@ jobs:
               tail -60 layout-audit.log
               exit 1
             }
+          grep -E "Test Case .* (passed|failed)" layout-audit.log
           tail -5 layout-audit.log
+
+      # develop の 1 本だけが保存する (枝ごとに保存すると、リポジトリの 10GB の枠をすぐ使い切る)。
+      - name: Save compile cache
+        if: matrix.part == 'unit' && (github.ref == 'refs/heads/develop' || github.event_name == 'workflow_dispatch')
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ${{ runner.temp }}/compile-cache
+          key: ios-compile-${{ github.sha }}
 
       # テストホストが起動中に SIGTRAP で落ちると、原因（強制アンラップ・境界外・
       # precondition のどれか）はシミュレータのクラッシュレポート (.ips) にしか出ない。
@@ -218,9 +285,10 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: xcresult
+          name: xcresult-${{ matrix.part }}
           path: |
             TestResults.xcresult
+            build.log
             xcodebuild.log
             LayoutAudit.xcresult
             layout-audit.log
