@@ -1,0 +1,54 @@
+{
+  "ios_bundles": [
+    "app"
+  ],
+  "kind": "ui",
+  "namespace": "common",
+  "strings": {
+    "action.back": {
+      "ja": "戻る",
+      "ko": "뒤로",
+      "note": "画面左上の戻るボタンの読み上げ (contentDescription)。iOS は OS が出すので Android だけ",
+      "platforms": [
+        "android"
+      ]
+    },
+    "action.collapse": {
+      "ja": "折りたたむ",
+      "ko": "접기",
+      "note": "開いている節を閉じるボタンの読み上げ",
+      "platforms": [
+        "android"
+      ]
+    },
+    "action.expand": {
+      "ja": "展開",
+      "ko": "펼치기",
+      "note": "閉じている節を開くボタンの読み上げ",
+      "platforms": [
+        "android"
+      ]
+    },
+    "action.retry": {
+      "ja": "再試行",
+      "ko": "다시 시도",
+      "note": "読み込み失敗などの空状態に出す再試行ボタン"
+    },
+    "state.collapsed": {
+      "ja": "折りたたみ中",
+      "ko": "접힘",
+      "note": "閉じている節の状態の読み上げ",
+      "platforms": [
+        "android"
+      ]
+    },
+    "state.expanded": {
+      "ja": "展開中",
+      "ko": "펼쳐짐",
+      "note": "開いている節の状態の読み上げ",
+      "platforms": [
+        "android"
+      ]
+    }
+  }
+}
