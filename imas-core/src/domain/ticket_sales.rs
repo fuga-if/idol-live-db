@@ -137,6 +137,10 @@ pub struct OpenTicketSale {
     pub remaining_label: Option<String>,
     /// 副題に足す公演日 (`公演は12月26日・27日`)。
     pub show_days_label: Option<String>,
+    /// 行の右に出す期限 (`明日まで` / `あと 2 日` / `12月30日まで`)。
+    pub due_label: Option<String>,
+    /// 締切が近い (朱で出す)。
+    pub is_urgent: bool,
     /// 当落発表の日 (`1月15日`)。申し込んだ受付の行の右に、締切の代わりに出す。
     pub result_day_label: Option<String>,
 }
@@ -722,6 +726,23 @@ pub fn deadlines(snap: &Snapshot, now_epoch_seconds: i64, limit: u32) -> Vec<Tic
     rows.into_iter().take(limit as usize).map(|r| r.record).collect()
 }
 
+/// 締切まで何日以内を「近い」(朱) とするか。
+const URGENT_DAYS: i64 = 3;
+
+/// 締切が近いか。
+pub(crate) fn is_urgent(until: NaiveDate, today: NaiveDate) -> bool {
+    (until - today).num_days() <= URGENT_DAYS
+}
+
+/// 行の右の期限。近ければ残り (`あと 2 日`)、先なら日付 (`12月30日まで`)。
+pub(crate) fn due_label(until: NaiveDate, today: NaiveDate) -> String {
+    if is_urgent(until, today) {
+        remaining_label(until, today)
+    } else {
+        format!("{}月{}日まで", until.month(), until.day())
+    }
+}
+
 /// 期限までの残りの札 (`"今日まで"` / `"明日まで"` / `"あと N 日"`)。暦日で数える。
 /// 受付の締切とアーカイブの終わり ([`crate::domain::stream_archives`]) で同じ言い方にする。
 pub(crate) fn remaining_label(until: NaiveDate, today: NaiveDate) -> String {
@@ -757,6 +778,8 @@ pub fn open_sales(snap: &Snapshot, now_epoch_seconds: i64) -> Vec<OpenTicketSale
                     deadline_label: deadline.map(|(d, t)| format!("{} 締切", moment_label(d, t))),
                     remaining_label,
                     brand_color,
+                    due_label: deadline.map(|(d, _)| due_label(d, today)),
+                    is_urgent: deadline.is_some_and(|(d, _)| is_urgent(d, today)),
                     show_days_label: crate::domain::live_list::sale_show_days_label(snap, &event.id, &row.show_ids),
                     result_day_label: row
                         .result_at
@@ -1073,6 +1096,15 @@ mod tests {
     }
 
     // ---- 受付中の一覧 ----
+
+    #[test]
+    fn 行の期限は近ければ残りで先なら日付() {
+        let d = |s: &str| NaiveDate::parse_from_str(s, "%Y-%m-%d").unwrap();
+        let of = |until: &str| (due_label(d(until), d("2026-12-24")), is_urgent(d(until), d("2026-12-24")));
+        assert_eq!(of("2026-12-24"), ("今日まで".to_string(), true));
+        assert_eq!(of("2026-12-27"), ("あと 3 日".to_string(), true));
+        assert_eq!(of("2026-12-30"), ("12月30日まで".to_string(), false));
+    }
 
     #[test]
     fn open_sales_lists_only_open_sales_across_events_nearest_deadline_first() {

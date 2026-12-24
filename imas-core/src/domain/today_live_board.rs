@@ -149,6 +149,8 @@ pub struct TodayLiveBoard {
 pub struct LiveLists {
     /// 3 つのタブが使った「今日」。
     pub live_day: String,
+    /// 絞り込みによらず、今日の公演があるか。
+    pub has_today: bool,
     pub today: Vec<TodayLiveBoard>,
     pub next_planned: Option<NextPlannedShow>,
     pub upcoming: Vec<LiveYearGroup>,
@@ -160,6 +162,8 @@ pub struct LiveLists {
 pub struct LiveListQuery {
     /// 絞り込みを通ったライブ。
     pub event_ids: Vec<String>,
+    /// 絞り込む前のライブ。本日開催のタブを出すかはこちらで決める (絞った結果が 0 件でもタブは消さない)。
+    pub candidate_event_ids: Vec<String>,
     pub marks: LiveMarks,
     /// 曲名を隠すのを解いた公演。
     pub revealed_show_ids: Vec<String>,
@@ -173,6 +177,11 @@ pub fn live_lists(snap: &Snapshot, query: &LiveListQuery, now_epoch_seconds: i64
     let marks = MarkIndex::new(&query.marks);
     let legs = split_legs(snap, &query.event_ids, &live_day);
     LiveLists {
+        has_today: query.candidate_event_ids.iter().any(|id| {
+            snap.event_index_by_id
+                .get(id)
+                .is_some_and(|&e| snap.shows_by_event[e as usize].iter().any(|&s| snap.shows[s as usize].date == live_day))
+        }),
         today: today_boards(snap, &legs.today, &marks, query, now_epoch_seconds),
         next_planned: next_planned(snap, &legs.upcoming, &marks, now_epoch_seconds),
         upcoming: upcoming_groups(snap, &legs.upcoming, &marks, now_epoch_seconds),
@@ -700,6 +709,15 @@ mod tests {
         assert_eq!(only(&snap, &q, "2026-11-07 14:00").phase, TodayPhase::BeforeFirst);
         assert_eq!(only(&snap, &q, "2026-11-07 22:00").phase, TodayPhase::Between);
         assert_eq!(only(&snap, &q, "2026-11-08 22:00").phase, TodayPhase::AfterFinal);
+    }
+
+    /// 絞り込みで 0 件になっても、今日の公演があればタブは残す。
+    #[test]
+    fn 絞り込んでもタブは消さない() {
+        let q = LiveListQuery { candidate_event_ids: vec!["ev".into()], ..Default::default() };
+        let lists = live_lists(&arena(&[]), &q, at("2026-11-07 14:00"));
+        assert!(lists.has_today && lists.today.is_empty());
+        assert!(!live_lists(&arena(&[]), &q, at("2026-11-06 14:00")).has_today);
     }
 
     #[test]

@@ -23,7 +23,7 @@ use std::collections::BTreeMap;
 
 use crate::domain::show_naming::distinguishing_show_name;
 use crate::domain::snapshot::Snapshot;
-use crate::domain::ticket_sales::{lower_bound, moment_label, now_naive, parse_sale_moment, remaining_label, upper_bound, Moment};
+use crate::domain::ticket_sales::{due_label, is_urgent, lower_bound, moment_label, now_naive, parse_sale_moment, remaining_label, upper_bound, Moment};
 
 /// ライブ一覧の「見られるアーカイブ」の 1 行。
 #[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
@@ -42,6 +42,10 @@ pub struct OpenArchive {
     pub ends_label: String,
     /// `"今日まで"` / `"明日まで"` / `"あと 8 日"`。
     pub remaining_label: String,
+    /// 行の右に出す期限 (`今日まで` / `12月28日まで`)。
+    pub due_label: String,
+    /// 終わりが近い (朱で出す)。
+    pub is_urgent: bool,
 }
 
 /// カレンダーの帯 1 本ぶんの窓 ([`crate::domain::calendar_queries`] が使う)。
@@ -133,6 +137,8 @@ pub fn open_archives(snap: &Snapshot, now_epoch_seconds: i64) -> Vec<OpenArchive
                 period_label: format!("{} 〜 {}", moment_label(w.start.0, w.start.1), moment_label(w.end.0, w.end.1)),
                 ends_label: format!("{} まで", moment_label(w.end.0, w.end.1)),
                 remaining_label: remaining_label(w.end.0, today),
+                due_label: due_label(w.end.0, today),
+                is_urgent: is_urgent(w.end.0, today),
             };
             (upper_bound(w.end), record)
         })

@@ -29,7 +29,7 @@ use crate::domain::show_naming::{day_token, distinguishing_show_name};
 use crate::domain::show_page::{seen_kind, SeenKind};
 use crate::domain::snapshot::{Snapshot, TicketSaleRow};
 use crate::domain::ticket_sales::{
-    effective_deadline, lower_bound, now_naive, parse_sale_moment, sale_groups, stage_of_row,
+    effective_deadline, is_urgent, lower_bound, now_naive, parse_sale_moment, sale_groups, stage_of_row,
     ticket_application_from_raw, ticket_application_label, upper_bound, Moment, SaleGroup, TicketApplication,
     TicketSaleStage,
 };
@@ -275,8 +275,6 @@ pub struct NextPlannedShow {
     pub event_id: String,
     pub show_id: String,
     pub leg_name: Option<String>,
-    /// 公演の短い名 (`DAY1`)。見分けの無い公演は `None`。
-    pub show_label: Option<String>,
     /// `3月22日（月） 13:00`。
     pub date_line: String,
     pub venue: Option<String>,
@@ -427,7 +425,6 @@ pub(crate) fn next_planned(snap: &Snapshot, legs: &[EventLeg], marks: &MarkIndex
         event_id: snap.events[leg.event as usize].id.clone(),
         show_id: s.id.clone(),
         leg_name: leg.name.clone(),
-        show_label: show_label(snap, leg, show),
         date_line: show_date_line(&s.date, s.start_time.as_deref()),
         venue: s.venue.clone().filter(|v| !v.trim().is_empty()),
         days_left,
@@ -452,9 +449,6 @@ fn show_date_line(date: &str, start: Option<&str>) -> String {
 // =============================================================================
 // 状態の 1 行
 // =============================================================================
-
-/// 締切まで何日以内を朱で出すか。
-const URGENT_DAYS: i64 = 3;
 
 /// 配信の受付か (名前で見る。受付の表に形態の列は無い)。
 pub(crate) fn is_stream_sale(name: &str) -> bool {
@@ -485,7 +479,7 @@ fn near_moment(m: Moment, today: NaiveDate) -> String {
         _ => format!("{}月{}日", m.0.month(), m.0.day()),
     };
     match m.1 {
-        Some((h, mi)) if days <= URGENT_DAYS => format!("{day} {h:02}:{mi:02}"),
+        Some((h, mi)) if is_urgent(m.0, today) => format!("{day} {h:02}:{mi:02}"),
         _ => day,
     }
 }
@@ -552,7 +546,7 @@ pub(crate) fn event_row_status(snap: &Snapshot, leg: &EventLeg, marks: &MarkInde
         if let Some((m, label)) = nearest(&open, stream) {
             return Some(LiveRowStatus {
                 text: format!("{}\u{3000}{}まで", name(&label), near_moment(m, today)),
-                is_urgent: (m.0 - today).num_days() <= URGENT_DAYS,
+                is_urgent: is_urgent(m.0, today),
             });
         }
         if let Some((m, label)) = nearest(&coming, stream) {
@@ -872,7 +866,6 @@ mod tests {
         let next = next_planned(&snap, &event_legs(&snap, 0), &MarkIndex::new(&marks), at("2026-12-28 12:00")).unwrap();
         assert_eq!((next.show_id.as_str(), next.leg_name.as_deref(), next.days_left), ("m1", Some("幕張公演"), Some(26)));
         assert_eq!(next.date_line, "1月23日（土） 17:00");
-        assert_eq!(next.show_label.as_deref(), Some("DAY1"));
     }
 
     #[test]
