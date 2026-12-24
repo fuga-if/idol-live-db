@@ -1357,6 +1357,14 @@ enum DatabaseMigrations {
             try db.execute(sql: "CREATE INDEX IF NOT EXISTS idx_song_facets_song ON song_facets(song_id, facet)")
         }
 
+        // v57: songs.bpm / bpm_source (テンポと、その出どころ)。列が無い DB にだけ足す (v45 と同じ)。
+        migrator.registerMigration("v57_songs_bpm") { db in
+            let songsColumns = try db.columns(in: "songs").map(\.name)
+            for column in ["bpm", "bpm_source"] where !songsColumns.contains(column) {
+                try db.execute(sql: "ALTER TABLE songs ADD COLUMN \(column) TEXT")
+            }
+        }
+
         return migrator
     }
 }

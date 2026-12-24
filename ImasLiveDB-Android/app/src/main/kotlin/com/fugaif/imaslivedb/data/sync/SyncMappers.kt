@@ -440,7 +440,10 @@ object SyncMappers {
                 streamingDate = row.streamingDate.emptyToNull(),
                 cdReleaseDate = row.cdReleaseDate.emptyToNull(),
                 // 同じ理由。落とすと同期のたびに初出の補足が消える。
-                firstAppearanceNote = row.firstAppearanceNote.emptyToNull()
+                firstAppearanceNote = row.firstAppearanceNote.emptyToNull(),
+                // 同じ理由。落とすと同期のたびにテンポが消える。
+                bpm = row.bpm.emptyToNull(),
+                bpmSource = row.bpmSource.emptyToNull()
             )
         }
 

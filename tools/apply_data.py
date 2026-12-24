@@ -130,8 +130,8 @@ FACET_ORIGINS = {"official", "promoted"}
 MAIN_HAIRSTYLE_LABEL = "基本"
 SONG_FACETS_JSON = ROOT / "imas-core" / "song_facets.json"
 SONG_FACET_DATE_RE = re.compile(r"^\d{4}(-\d{2}(-\d{2})?)?$")
-# テンポは数か、曲の途中で変わる曲の「遅い方-速い方」。
-SONG_FACET_BPM_RE = re.compile(r"^\d{2,3}(\.\d+)?(-\d{2,3}(\.\d+)?)?$")
+# songs.bpm。数か、曲の途中で変わる曲の「最小〜最大」。読み方の唯一の正は Rust の domain/song_tempo.rs。
+SONG_BPM_RE = re.compile(r"^(\d{2,3}(?:\.\d+)?)(?:〜(\d{2,3}(?:\.\d+)?))?$")
 # 髪型の複数値の列は '、' 区切りで保存する (語彙に '、' は無い)。
 HAIR_MULTI_COLUMNS = {"styles", "accessories"}
 
@@ -181,6 +181,21 @@ def valid_song_facet_date(value):
         return False
 
 
+def song_bpm_problems(tag, fields):
+    """songs.bpm / bpm_source の検査。data/songs/ と data/fixes/ の両方から呼ぶ。"""
+    out = []
+    bpm, source = fields.get("bpm"), fields.get("bpm_source")
+    if bpm is not None:
+        m = SONG_BPM_RE.match(bpm) if isinstance(bpm, str) else None
+        if not m or (m.group(2) and float(m.group(1)) >= float(m.group(2))):
+            out.append(f"{tag}: bpm は '172' か '120〜180' (最小〜最大) の形 ({bpm!r})")
+        if not source:
+            out.append(f"{tag}: bpm には bpm_source (見たページの URL) を一緒に書く")
+    if source is not None and not (isinstance(source, str) and re.match(r"^https?://", source)):
+        out.append(f"{tag}: bpm_source は http(s) の URL ({source!r})")
+    return out
+
+
 def song_facet_row_problems(tag, row, origins):
     """曲の項目 1 行の値の検査 (曲と項目キー以外)。data/song_facets/ と data/fixes/ の両方から呼ぶ。"""
     out = []
@@ -189,8 +204,6 @@ def song_facet_row_problems(tag, row, origins):
         out.append(f"{tag}: value は空でない文字列")
     elif value != value.strip():
         out.append(f"{tag}: value の前後に空白がある ({value!r})")
-    elif row.get("facet") == "bpm" and not SONG_FACET_BPM_RE.match(value):
-        out.append(f"{tag}: bpm は '172' か '80-120' の形 ({value!r})")
     if row.get("date") is not None and not valid_song_facet_date(row["date"]):
         out.append(f"{tag}: date は YYYY-MM-DD / YYYY-MM / YYYY ({row['date']!r})")
     if row.get("origin") not in origins:
@@ -587,6 +600,7 @@ def validate(conn):
                     problems.append(f"{tag}: original_singers の idol '{idol}' が存在しない")
             if s.get("unit_id") and not exists(conn, "units", s["unit_id"]):
                 problems.append(f"{tag}: unit_id '{s['unit_id']}' が存在しない")
+            problems += song_bpm_problems(tag, s)
             # 読みが空だと五十音順・かな検索から漏れる。既存行は全部ひらがな。
             kana = s.get("title_kana") or ""
             if not kana:
@@ -965,6 +979,8 @@ def validate(conn):
                         problems.append(
                             f"{tag}: '{table}' の '{k}' は fixes で直せない "
                             f"(許可: {sorted(FIX_FIELD_WHITELIST[table])})")
+                if table == "songs":
+                    problems += song_bpm_problems(tag, fields)
                 # サブ属性は表の値だけ、かつアイドルの属性と合うものだけ (合わないと画面に出ない)。
                 if table == "idols" and "sub_attribute" in fields and rid and exists(conn, table, rid):
                     sub_attribute = fields["sub_attribute"]

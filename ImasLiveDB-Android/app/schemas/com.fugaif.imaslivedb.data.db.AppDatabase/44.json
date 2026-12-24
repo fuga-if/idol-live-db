@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 44,
-    "identityHash": "1397c87474cb14621a362ac7ec7a70a8",
+    "identityHash": "c6bb8fbd37a82689d906f69c252ee72b",
     "entities": [
       {
         "tableName": "brands",
@@ -50,7 +50,7 @@
       },
       {
         "tableName": "songs",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `title` TEXT NOT NULL, `title_kana` TEXT, `brand_id` TEXT, `song_type` TEXT NOT NULL, `release_date` TEXT, `duration_sec` INTEGER, `composer` TEXT, `lyricist` TEXT, `arranger` TEXT, `cd_series` TEXT, `cd_title` TEXT, `artwork_url` TEXT, `preview_url` TEXT, `apple_music_id` TEXT, `apple_music_album_id` TEXT, `isrc` TEXT, `lyrics_url` TEXT, `parent_song_id` TEXT, `singer_label` TEXT, `unit_name` TEXT, `unit_id` TEXT, `series_group` TEXT, `unit_version_id` TEXT, `joint_brand_ids` TEXT, `is_collab` INTEGER NOT NULL, `has_kamisabi_card` INTEGER NOT NULL, `note` TEXT, `streaming_date` TEXT, `cd_release_date` TEXT, `first_appearance_note` TEXT, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `title` TEXT NOT NULL, `title_kana` TEXT, `brand_id` TEXT, `song_type` TEXT NOT NULL, `release_date` TEXT, `duration_sec` INTEGER, `composer` TEXT, `lyricist` TEXT, `arranger` TEXT, `cd_series` TEXT, `cd_title` TEXT, `artwork_url` TEXT, `preview_url` TEXT, `apple_music_id` TEXT, `apple_music_album_id` TEXT, `isrc` TEXT, `lyrics_url` TEXT, `parent_song_id` TEXT, `singer_label` TEXT, `unit_name` TEXT, `unit_id` TEXT, `series_group` TEXT, `unit_version_id` TEXT, `joint_brand_ids` TEXT, `is_collab` INTEGER NOT NULL, `has_kamisabi_card` INTEGER NOT NULL, `note` TEXT, `streaming_date` TEXT, `cd_release_date` TEXT, `first_appearance_note` TEXT, `bpm` TEXT, `bpm_source` TEXT, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "id",
@@ -235,6 +235,18 @@
           {
             "fieldPath": "firstAppearanceNote",
             "columnName": "first_appearance_note",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "bpm",
+            "columnName": "bpm",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "bpmSource",
+            "columnName": "bpm_source",
             "affinity": "TEXT",
             "notNull": false
           }
@@ -2795,7 +2807,7 @@
     "views": [],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '1397c87474cb14621a362ac7ec7a70a8')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'c6bb8fbd37a82689d906f69c252ee72b')"
     ]
   }
 }

@@ -156,6 +156,7 @@ pub mod song_list_queries;
 pub mod song_profile;
 pub mod song_search;
 pub mod song_sentence;
+pub mod song_tempo;
 pub mod song_tag_queries;
 pub mod stats_queries;
 pub mod store_order;

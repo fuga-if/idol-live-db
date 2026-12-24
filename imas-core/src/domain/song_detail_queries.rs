@@ -80,6 +80,8 @@ pub struct SongDetailRecord {
     pub cd_release_date: Option<String>,
     /// 初出が何だったかの補足。同上。
     pub first_appearance_note: Option<String>,
+    /// テンポ (「172」。途中で変わる曲は「120〜180」)。
+    pub bpm: Option<String>,
     /// 参加ブランド (`brand_id` が先頭、続いて `joint_brand_ids`)。画面で割らない。
     pub brand_ids: Vec<String>,
 }
@@ -118,6 +120,7 @@ impl From<&Song> for SongDetailRecord {
             streaming_date: s.streaming_date.clone(),
             cd_release_date: s.cd_release_date.clone(),
             first_appearance_note: s.first_appearance_note.clone(),
+            bpm: s.bpm.clone(),
             brand_ids: s.brand_ids().map(str::to_string).collect(),
         }
     }
@@ -920,6 +923,7 @@ mod tests {
             streaming_date: row.get_unwrap("streaming_date"),
             cd_release_date: row.get_unwrap("cd_release_date"),
             first_appearance_note: row.get_unwrap("first_appearance_note"),
+            bpm: row.get_unwrap("bpm"),
             brand_ids: row
                 .get_unwrap::<_, Option<String>>("brand_id")
                 .into_iter()

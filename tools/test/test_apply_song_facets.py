@@ -87,8 +87,8 @@ class SongFacetsTest(SongFacetsTestBase):
             facet(value="ミリオンライブ 5周年", origin="reference", date="2018"),
             facet("ml_b", "game", "ミリシタ", date="2018-06"),
             facet("ml_b", "game", "太鼓の達人", sort_order=1),
-            facet("ml_b", "bpm", "172"),
-            facet("ml_a", "bpm", "80-120"),
+            facet("ml_b", "theme", "ミリシタ テーマソング"),
+            facet("ml_a", "tie_up", "マクドナルド CMソング"),
         ])
         self.assertEqual(self.problems(), [])
         affected = self.apply()
@@ -110,14 +110,29 @@ class SongFacetsTest(SongFacetsTestBase):
             facet(value="b", date="2018-02-30"),           # 架空の日
             facet(value="c", date="2018/06/29"),           # 日の形
             facet(value="d", source_url="ふつうの文"),        # URL でない
-            facet(facet="bpm", value="はやい"),             # テンポの形
+            facet(facet="bpm", value="172"),               # テンポは songs の列
             facet(value="e", evidence="x"),                # 知らないキー
             facet(value="f"), facet(value="f"),            # 重複
         ])
         text = "\n".join(self.problems())
         for needle in ["songs に無い", "定義に無い", "空でない文字列", "前後に空白", "origin は", "2018-02-30",
-                       "2018/06/29", "http(s) の URL", "bpm は", "未知のキー 'evidence'", "重複している"]:
+                       "2018/06/29", "http(s) の URL", "'bpm' は定義に無い", "未知のキー 'evidence'", "重複している"]:
             self.assertIn(needle, text)
+
+    def test_song_bpm_is_checked_and_applied(self):
+        def fix(**fields):
+            support.write_json(self.data / "fixes" / "f.json", {"source": "x", "fixes": [
+                {"table": "songs", "id": "ml_a", "fields": fields}]})
+        url = "https://example.com/bpm"
+        for bad in ["はやい", "80-120", "180〜120", "172 "]:
+            fix(bpm=bad, bpm_source=url)
+            self.assertTrue(any("bpm は" in p for p in self.problems()), bad)
+        fix(bpm="172")
+        self.assertTrue(any("bpm_source" in p for p in self.problems()))
+        fix(bpm="120〜180", bpm_source=url)
+        self.assertEqual(self.problems(), [])
+        self.apply()
+        self.assertEqual(self.query("SELECT bpm, bpm_source FROM songs WHERE id = 'ml_a'"), [("120〜180", url)])
 
     def test_a_post_without_any_source_is_rejected(self):
         support.write_json(self.data / "song_facets" / "t.json", {"song_facets": [facet()]})

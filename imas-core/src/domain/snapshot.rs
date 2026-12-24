@@ -103,6 +103,9 @@ pub struct Song {
     /// 初出が何だったか (「TVアニメ第14話 新OP」「ミリシタ実装」)。初出の行に添える。
     /// 公式の出典があるものだけ。無ければ `None` (ライブが初出の曲は公演名が自動で添わる)。
     pub first_appearance_note: Option<String>,
+    /// テンポ (BPM)。「172」。曲の途中で変わる曲は「120〜180」と最小と最大を〜でつなぐ。
+    /// 数として読むのは [`crate::domain::song_tempo::tempo_range`]。分からなければ `None`。
+    pub bpm: Option<String>,
 }
 
 /// idols 全カラム (Bundle スキーマ基準)。

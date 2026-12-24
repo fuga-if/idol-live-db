@@ -935,6 +935,7 @@ abstract class AppDatabase : RoomDatabase() {
         /**
          * v44: 曲の項目 (song_facets。周年・テーマソング・収録ゲームなど)。CloudKit の写しを保存するだけ。
          * 項目の定義はコアの `domain/song_facets.rs`。iOS v56。
+         * あわせて songs にテンポ (bpm) とその出どころ (bpm_source) を足す (iOS v57)。
          */
         val MIGRATION_43_44 = object : Migration(43, 44) {
             override fun migrate(db: SupportSQLiteDatabase) {
@@ -951,6 +952,8 @@ abstract class AppDatabase : RoomDatabase() {
                         "`sort_order` INTEGER NOT NULL DEFAULT 0)"
                 )
                 db.execSQL("CREATE INDEX IF NOT EXISTS `idx_song_facets_song` ON `song_facets` (`song_id`, `facet`)")
+                db.execSQL("ALTER TABLE songs ADD COLUMN bpm TEXT")
+                db.execSQL("ALTER TABLE songs ADD COLUMN bpm_source TEXT")
             }
         }
 

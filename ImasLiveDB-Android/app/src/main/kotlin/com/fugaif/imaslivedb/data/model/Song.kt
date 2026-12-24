@@ -138,7 +138,15 @@ data class Song(
 
     /** 初出が何だったか (「TVアニメ第14話 新OP」)。曲詳細の初出の行に添える (添え方はコア)。 */
     @ColumnInfo(name = "first_appearance_note")
-    val firstAppearanceNote: String? = null
+    val firstAppearanceNote: String? = null,
+
+    /** テンポ (BPM)。「172」。途中で変わる曲は「120〜180」。数として読むのはコア (`song_tempo`)。 */
+    @ColumnInfo(name = "bpm")
+    val bpm: String? = null,
+
+    /** テンポの出どころ (見たページの URL)。値を後から見直すために残す。 */
+    @ColumnInfo(name = "bpm_source")
+    val bpmSource: String? = null
 ) {
     val isRemix: Boolean get() = parentSongId != null
 }

@@ -44,7 +44,6 @@ pub const SONG_FACETS: &[SongFacetDef] = &[
     SongFacetDef { key: "written_for", label: "書き下ろし" },
     SongFacetDef { key: "project", label: "企画" },
     SongFacetDef { key: "media", label: "舞台・ドラマ・漫画" },
-    SongFacetDef { key: "bpm", label: "テンポ" },
 ];
 
 /// 出どころ (`origin`) に書ける値。
@@ -143,10 +142,10 @@ mod tests {
             row("sf_4", 1, "game", "ミリシタ", 1),
             row("sf_3", 1, "game", "太鼓の達人", 0),
             row("sf_2", 1, "anniversary", "ミリシタ 1周年", 0),
-            row("sf_1", 0, "bpm", "172", 0),
+            row("sf_1", 0, "theme", "ミリシタ テーマソング", 0),
         ]));
         let values = |si: u32| -> Vec<String> { facets_of_song(&snap, si).map(|r| r.value.clone()).collect() };
-        assert_eq!(values(0), ["172"]);
+        assert_eq!(values(0), ["ミリシタ テーマソング"]);
         assert_eq!(values(1), ["ミリシタ 1周年", "太鼓の達人", "ミリシタ"]);
         assert!(values(2).is_empty());
         assert!(values(99).is_empty(), "範囲外の添字で落ちない");

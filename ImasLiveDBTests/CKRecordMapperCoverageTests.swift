@@ -167,7 +167,8 @@ final class CKRecordMapperCoverageTests: XCTestCase {
                 unitId: v("unitId"), seriesGroup: v("seriesGroup"), unitVersionId: v("unitVersionId"),
                 jointBrandIds: v("jointBrandIds"), isCollab: flag, hasKamisabiCard: !flag,
                 note: v("note"), streamingDate: v("streamingDate"), cdReleaseDate: v("cdReleaseDate"),
-                firstAppearanceNote: v("firstAppearanceNote"))),
+                firstAppearanceNote: v("firstAppearanceNote"),
+                bpm: v("bpm"), bpmSource: v("bpmSource"))),
             .unit(row: CkUnitRow(
                 id: v("id"), brandId: v("brandId"), name: v("name"), isPermanent: flag,
                 nameAlt: v("nameAlt"), nameKana: v("nameKana"))),
@@ -351,6 +352,8 @@ final class CKRecordMapperCoverageTests: XCTestCase {
         rec["streamingDate"] = "2016-03-10" as NSString
         rec["cdReleaseDate"] = "2011-11-09" as NSString
         rec["firstAppearanceNote"] = "TVアニメ第14話 新OP" as NSString
+        rec["bpm"] = "120〜180" as NSString
+        rec["bpmSource"] = "https://example.com/" as NSString
 
         let song = try XCTUnwrap(CKRecordMapper.song(from: rec))
         XCTAssertEqual(song.title, "蒼い鳥")
@@ -362,5 +365,7 @@ final class CKRecordMapperCoverageTests: XCTestCase {
         XCTAssertEqual(song.streamingDate, "2016-03-10")
         XCTAssertEqual(song.cdReleaseDate, "2011-11-09")
         XCTAssertEqual(song.firstAppearanceNote, "TVアニメ第14話 新OP")
+        XCTAssertEqual(song.bpm, "120〜180")
+        XCTAssertEqual(song.bpmSource, "https://example.com/")
     }
 }

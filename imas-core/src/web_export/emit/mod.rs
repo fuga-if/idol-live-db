@@ -332,6 +332,7 @@ fn shippable_song(song: crate::domain::snapshot::Song) -> crate::domain::snapsho
         streaming_date,
         cd_release_date,
         first_appearance_note,
+        bpm,
     } = song;
     Song {
         id,
@@ -370,6 +371,8 @@ fn shippable_song(song: crate::domain::snapshot::Song) -> crate::domain::snapsho
         streaming_date,
         cd_release_date,
         first_appearance_note,
+        // テンポ。楽曲検索 (「BPM180以上」) が読む。
+        bpm,
     }
 }
 

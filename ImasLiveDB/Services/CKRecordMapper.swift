@@ -391,7 +391,10 @@ enum CKRecordMapper {
             streamingDate: row.streamingDate,
             cdReleaseDate: row.cdReleaseDate,
             // 同じ理由。落とすと同期のたびに初出の補足が消える。
-            firstAppearanceNote: row.firstAppearanceNote
+            firstAppearanceNote: row.firstAppearanceNote,
+            // 同じ理由。落とすと同期のたびにテンポが消える。
+            bpm: row.bpm,
+            bpmSource: row.bpmSource
         )
     }
 

@@ -54,6 +54,8 @@ master.sqlite → CloudKit に一括反映します（直接 CloudKit に書く�
 最初に世に出た日)、`cd_release_date` は最初に収録された CD の発売日、`streaming_date` は配信開始日。
 ライブでの初披露はセトリから出すので書かない (画面の「初出」は release_date と初披露の早いほう)。
 初出が何だったか (「TVアニメ第14話 新OP」) は `first_appearance_note` に短く書くと、初出の行に添えて出る。
+テンポは `bpm` に `172` のように書き、途中で変わる曲は `120〜180` と最小と最大を `〜` でつなぐ。見たページの URL を
+`bpm_source` に必ず一緒に書く。
 ```json
 { "fixes": [ { "table": "songs", "id": "765as_change", "fields": { "cd_release_date": "2011-11-09" } } ] }
 ```
@@ -128,7 +130,6 @@ master.sqlite → CloudKit に一括反映します（直接 CloudKit に書く�
 | `written_for` | ライブのための書き下ろし | `ミリオンライブ 11thLIVE DAY1 書き下ろし` |
 | `project` | ファン投票・総選挙・企画の曲 | `第6回シンデレラガール総選挙` |
 | `media` | 舞台・ドラマ CD・朗読劇・漫画などの曲 | `朗読劇『魂環の人形』 主題歌` |
-| `bpm` | テンポ | `172` (途中で変わる曲は `80-120`) |
 
 - `origin` は `official`(既定。公式で確かめた) か `reference` (ファンサイト・百科事典などの二次情報)。
 - `date` はその事実の日 (実装日・放送日・発売日)。`YYYY-MM-DD` / `YYYY-MM` / `YYYY`。分からなければ書かない。

@@ -48,10 +48,6 @@
     {
       "key": "media",
       "label": "舞台・ドラマ・漫画"
-    },
-    {
-      "key": "bpm",
-      "label": "テンポ"
     }
   ],
   "origins": [

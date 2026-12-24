@@ -949,10 +949,10 @@ mod tests {
 
     #[test]
     fn progress_fraction_matches_ios_step_position() {
-        // iOS は全ステップ数を分母にする (SongCall 廃止で -1、衣装 2 つ + チケット価格で +3、チケット受付・アイドルの項目と髪型で +3、サブスクの配信で +1)。
-        assert_eq!(progress_fraction("ブランド", &[]), Some(1.0 / 25.0));
+        // iOS は全ステップ数を分母にする (SongCall 廃止で -1、衣装 2 つ + チケット価格で +3、チケット受付・アイドルの項目と髪型で +3、サブスクの配信で +1、楽曲の項目で +1)。
+        assert_eq!(progress_fraction("ブランド", &[]), Some(1.0 / 26.0));
         assert_eq!(progress_fraction("参考動画", &[]), Some(1.0));
-        assert_eq!(progress_fraction("公演", &[]), Some(12.0 / 25.0));
+        assert_eq!(progress_fraction("公演", &[]), Some(12.0 / 26.0));
         // 未知のラベル (同期中でない) は None。
         assert_eq!(progress_fraction("存在しない", &[]), None);
     }

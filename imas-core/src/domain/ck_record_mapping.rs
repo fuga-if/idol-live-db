@@ -613,6 +613,10 @@ pub struct CkSongRow {
     pub cd_release_date: Option<String>,
     /// 初出が何だったかの補足。
     pub first_appearance_note: Option<String>,
+    /// テンポ (「172」「120〜180」)。
+    pub bpm: Option<String>,
+    /// テンポの出どころ (見たページの URL)。
+    pub bpm_source: Option<String>,
 }
 
 /// units
@@ -1033,6 +1037,8 @@ pub fn song(record: &CkRecordInput) -> Option<CkSongRow> {
         streaming_date: f.str("streamingDate"),
         cd_release_date: f.str("cdReleaseDate"),
         first_appearance_note: f.str("firstAppearanceNote"),
+        bpm: f.str("bpm"),
+        bpm_source: f.str("bpmSource"),
     })
 }
 
@@ -1570,10 +1576,10 @@ mod tests {
         assert_eq!(row.source_note.as_deref(), Some("一覧に記載"));
         assert_eq!(row.sort_order, 2);
         // 必須は曲・項目・値。origin が欠けていれば official (列の既定値と同じ)。
-        let min = song_facet(&rec("sf_2", &[("songId", text("s")), ("facet", text("bpm")), ("value", text("172"))])).unwrap();
+        let min = song_facet(&rec("sf_2", &[("songId", text("s")), ("facet", text("game")), ("value", text("ミリシタ"))])).unwrap();
         assert_eq!((min.origin.as_str(), min.date.as_deref(), min.sort_order), ("official", None, 0));
-        assert!(song_facet(&rec("sf_3", &[("facet", text("bpm")), ("value", text("172"))])).is_none());
-        assert!(song_facet(&rec("sf_4", &[("songId", text("s")), ("facet", text("bpm"))])).is_none());
+        assert!(song_facet(&rec("sf_3", &[("facet", text("game")), ("value", text("ミリシタ"))])).is_none());
+        assert!(song_facet(&rec("sf_4", &[("songId", text("s")), ("facet", text("game"))])).is_none());
     }
 
     #[test]
@@ -2117,6 +2123,21 @@ mod tests {
             (plain.streaming_date, plain.cd_release_date, plain.first_appearance_note),
             (None, None, None)
         );
+    }
+
+    #[test]
+    fn song_reads_bpm_and_its_source() {
+        // 読み落とすと同期のたびに消えるので、読んでいることを固定する。
+        let s = song(&rec(
+            "s1",
+            &[("title", text("曲")), ("bpm", text("120〜180")), ("bpmSource", text("https://example.com/"))],
+        ))
+        .unwrap();
+        assert_eq!(s.bpm.as_deref(), Some("120〜180"));
+        assert_eq!(s.bpm_source.as_deref(), Some("https://example.com/"));
+
+        let plain = song(&rec("s2", &[("title", text("GO MY WAY!!"))])).unwrap();
+        assert_eq!((plain.bpm, plain.bpm_source), (None, None));
     }
 
     #[test]
