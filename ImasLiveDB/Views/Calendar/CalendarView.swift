@@ -82,88 +82,96 @@ struct CalendarView: View {
         filteredEntriesByDate = result
     }
 
+    // body を 1 つの式にすると、CI の Xcode 26.3 が型を決めきれずに止まるので分けてある。
+    private var content: some View {
+        VStack(spacing: 0) {
+            // カテゴリ chip + 月/週 切替
+            topBar
+
+            if displayMode == 0 {
+                // 月グリッド + 選択日の予定リスト。
+                // GeometryReader で利用可能高を測り、月グリッドには固定割合を割り付ける
+                // (グリッド側はフィット型なので、与えた高さに 6 行が必ず収まる)。
+                // 残りは選択日リストが取り、リストは内部スクロールするためあふれない。
+                GeometryReader { geo in
+                    VStack(spacing: 0) {
+                        MonthCalendarView(
+                            visibleMonth: $visibleMonth,
+                            selectedDate: $selectedDate,
+                            entriesByDate: filteredEntriesByDate
+                        )
+                        .padding(.horizontal, DS.sp5)
+                        .padding(.top, DS.sp2)
+                        .frame(height: min(geo.size.height * MonthLayout.gridFraction, MonthLayout.maxGridHeight))
+
+                        // 選択日の小見出し
+                        selectedDayHeader
+                            .padding(.horizontal, DS.sp5)
+                            .padding(.top, DS.sp4)
+                            .padding(.bottom, DS.sp2)
+
+                        // 選択日の予定リスト（この領域のみ内部スクロール）
+                        selectedDayList
+                    }
+                }
+            } else {
+                // 時間グリッド週ビュー（Google カレンダー風、画面いっぱい）
+                WeekTimeGridView(
+                    selectedDate: $selectedDate,
+                    entriesByDate: filteredEntriesByDate,
+                    onSelectEntry: { openEntryDetail($0) },
+                    onShowDay: { daySheet = DaySheet(date: $0) }
+                )
+                .padding(.horizontal, DS.sp3)
+                .padding(.top, DS.sp2)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+        }
+    }
+
+    @ToolbarContentBuilder
+    private var toolbarItems: some ToolbarContent {
+        ToolbarItem(placement: .topBarTrailing) {
+            Button {
+                AppAnalytics.tap("calendar.daily_pick")
+                showDailySong = true
+            } label: {
+                // その日どちらが出るかはコアが決める。押す前に分かるよう見た目も揃える。
+                Image(systemName: DailyPickSheet.symbol(for: DailyPickSheet.defaultKind()))
+            }
+            .accessibilityLabel(DailyPickSheet.title(for: DailyPickSheet.defaultKind()))
+            .accessibilityHint("各ブランドの日替わりピックにタグを付けて投票します")
+        }
+        if let reportOfferYear {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    AppAnalytics.tap("calendar.year_report")
+                    showYearReport = true
+                } label: {
+                    Image(systemName: "book.pages")
+                }
+                .accessibilityLabel("\(String(reportOfferYear)) 年の P 活動報告")
+            }
+        }
+        ToolbarItem(placement: .topBarTrailing) {
+            Button {
+                AppAnalytics.tap("calendar.ticket_board")
+                showTicketBoard = true
+            } label: {
+                Image(systemName: "ticket")
+            }
+            .accessibilityLabel("チケット")
+        }
+    }
+
     var body: some View {
         NavigationStack {
-            VStack(spacing: 0) {
-                // カテゴリ chip + 月/週 切替
-                topBar
-
-                if displayMode == 0 {
-                    // 月グリッド + 選択日の予定リスト。
-                    // GeometryReader で利用可能高を測り、月グリッドには固定割合を割り付ける
-                    // (グリッド側はフィット型なので、与えた高さに 6 行が必ず収まる)。
-                    // 残りは選択日リストが取り、リストは内部スクロールするためあふれない。
-                    GeometryReader { geo in
-                        VStack(spacing: 0) {
-                            MonthCalendarView(
-                                visibleMonth: $visibleMonth,
-                                selectedDate: $selectedDate,
-                                entriesByDate: filteredEntriesByDate
-                            )
-                            .padding(.horizontal, DS.sp5)
-                            .padding(.top, DS.sp2)
-                            .frame(height: min(geo.size.height * MonthLayout.gridFraction, MonthLayout.maxGridHeight))
-
-                            // 選択日の小見出し
-                            selectedDayHeader
-                                .padding(.horizontal, DS.sp5)
-                                .padding(.top, DS.sp4)
-                                .padding(.bottom, DS.sp2)
-
-                            // 選択日の予定リスト（この領域のみ内部スクロール）
-                            selectedDayList
-                        }
-                    }
-                } else {
-                    // 時間グリッド週ビュー（Google カレンダー風、画面いっぱい）
-                    WeekTimeGridView(
-                        selectedDate: $selectedDate,
-                        entriesByDate: filteredEntriesByDate,
-                        onSelectEntry: { openEntryDetail($0) },
-                        onShowDay: { daySheet = DaySheet(date: $0) }
-                    )
-                    .padding(.horizontal, DS.sp3)
-                    .padding(.top, DS.sp2)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                }
-            }
+            content
             .background(DS.bg)
             .sideMenuRoot()
             .navigationTitle("スケジュール")
             .navigationBarTitleDisplayMode(.large)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        AppAnalytics.tap("calendar.daily_pick")
-                        showDailySong = true
-                    } label: {
-                        // その日どちらが出るかはコアが決める。押す前に分かるよう見た目も揃える。
-                        Image(systemName: DailyPickSheet.symbol(for: DailyPickSheet.defaultKind()))
-                    }
-                    .accessibilityLabel(DailyPickSheet.title(for: DailyPickSheet.defaultKind()))
-                    .accessibilityHint("各ブランドの日替わりピックにタグを付けて投票します")
-                }
-                if let reportOfferYear {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        Button {
-                            AppAnalytics.tap("calendar.year_report")
-                            showYearReport = true
-                        } label: {
-                            Image(systemName: "book.pages")
-                        }
-                        .accessibilityLabel("\(String(reportOfferYear)) 年の P 活動報告")
-                    }
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        AppAnalytics.tap("calendar.ticket_board")
-                        showTicketBoard = true
-                    } label: {
-                        Image(systemName: "ticket")
-                    }
-                    .accessibilityLabel("チケット")
-                }
-            }
+            .toolbar { toolbarItems }
             .sheet(isPresented: $showDailySong) {
                 DailyPickSheet().environment(database)
             }
