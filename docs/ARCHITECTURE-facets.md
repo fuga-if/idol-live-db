@@ -917,3 +917,28 @@ cd imas-data-api && npm test
 | 話し方 | 掲示板 (`ImasSpeechBoard`)。一人称 (場面つき) と P の呼び方、下に性格と話し方の要約 | `idol_appearance::idol_speech` (データは `personas`) |
 | 呼び方 | 双方向の先頭 3 行 (ユニットの仲間が先) と「全員 ›」。シートは 1 行に「本人→相手」と「相手→本人」、片方が無ければ「—」。ユニットごと・ブランドごとの見出し、検索と「両方 / 呼ぶ / 呼ばれる」の切り替え、長押しのメニューでコピー | `call_sheet::idol_call_summary` / `idol_call_groups` |
 | 呼称表 (ユニット詳細のタブ) | メンバー × (メンバー + P) のマス目。対角線は一人称。マスを押すと下に双方向の呼び方。人数が多いと横に流す | `call_sheet::unit_call_matrix` (メンバーどうしの呼び方が無いユニットはタブを出さない) |
+
+## 14. 曲の項目 (`song_facets`)
+
+「ミリシタの周年曲」「アニメの挿入歌」「太鼓の達人に入っている曲」のように、**どういう曲か**の事実を持つ表。
+`idol_facets` の曲版で、値の型は文字列だけ。入れ方と値の書き方は [`data/README.md`](../data/README.md) の「曲の項目」。
+
+| 論点 | 決定 |
+|---|---|
+| 定義の唯一の正 | `imas-core/src/domain/song_facets.rs` の `SONG_FACETS` (キーと見出し)。`imas-core/song_facets.json` はその書き出しで、テストが一致を固定する (更新は `UPDATE_FACETS_JSON=1 cargo test song_facets`) |
+| 値の持ち方 | 1 値 1 行。同じ曲の同じ項目に複数の値があってよい。語彙は決めず、書き方の決まりだけを置く |
+| 出どころ | `official` (公式で確かめた) / `reference` (ファンサイト・百科事典などの二次情報)。`source_url` に見たページを残す |
+| `date` | その事実の日 (実装日・放送日・発売日)。`YYYY-MM-DD` / `YYYY-MM` / `YYYY` |
+| 行 id | `sf_` + sha1(`song_id|facet|value`) の先頭 20 桁 (`apply_data.py` の `song_facet_row_id` と Rust の `song_facet_row_key` が同じ式) |
+
+経路:
+
+- 表の DDL は `master_schema.sql` と `db/master.sql`。CloudKit の型は `SongFacet` (`tools/cloudkit_schema.ckdb`)。
+  アプリの同期は `Song` より後のステップで取り、iOS は GRDB の移行 v56、Android は Room の v44 で表を作る。
+- Snapshot は `song_facets` (行) と `facets_by_song` (曲の添字 → 行の添字) を持つ。読むときは
+  `song_facets::facets_of_song(snap, song)`。表が無い DB では空。
+- **ブラウザにも配る** (アイドルの項目と違い、Web の楽曲検索が同じコアで検索するため)。`snapshot/tables.json` には
+  検索に要る欄 (曲の添字・`facet`・`value`・`date`・0 でない `sort_order`) だけを載せる (`web_export::emit::shippable_tables`)。
+  出どころと出典を画面に出すときは、サーバー側で組む曲ページの DTO に足す。
+- 本番の CloudKit に型がまだ無いとき: 同期はこの型のステップだけを飛ばして続ける (iOS は `CKError.unknownItem`、
+  Android は 400 / 404 の本文で判定)。昇格後は、次のフル同期 (24 時間ごと) で全件が入る。

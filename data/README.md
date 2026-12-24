@@ -39,11 +39,12 @@ master.sqlite → CloudKit に一括反映します（直接 CloudKit に書く�
 | `data/unit_versions/` | ユニットのバージョン | `id` `unit_id` `name` (+ `code` `catchphrase` `valid_from` `valid_to`) |
 | `data/costumes/` | ライブ衣装と、着た公演 | `id` `name` `wears[]`（`show_id` + 任意で `setlist_item_id` / `idol_id`） |
 | `data/idol_hairstyles/` `data/idol_facets/` | アイドルの髪型・項目 | 下の「アイドルの項目」 |
+| `data/song_facets/` | 曲の項目（周年・テーマソング・アニメ・収録ゲーム・タイアップなど） | 下の「曲の項目」 |
 | `data/ticket_sales/` | チケット受付（抽選・先着・リセール・当日券） | `event_id` `kind` `name` `source_url` + 任意で `show_ids[]` `starts_at`/`ends_at`/`result_at` `url` `note` `sort_order` |
 
 ## 修正（data/fixes/）
 
-既存レコードのフィールドを直す。対象テーブルは `idols / songs / events / shows / units / brands / ticket_sales / idol_facets / idol_hairstyles`
+既存レコードのフィールドを直す。対象テーブルは `idols / songs / events / shows / units / brands / ticket_sales / idol_facets / idol_hairstyles / song_facets`
 （`venues` `venue_names` `creators` `setlist_items` も対象）。チケット受付の締切延長などは
 `{ "fixes": [ { "table": "ticket_sales", "id": "対象id", "fields": { "ends_at": "2026-04-20 23:59" } } ] }`。
 ```json
@@ -101,6 +102,42 @@ master.sqlite → CloudKit に一括反映します（直接 CloudKit に書く�
   (確認待ちの下書き置き場)。
 - 反映は他の投稿と同じ (`--check` → `--apply --push`)。**CloudKit の IdolFacet / IdolHairstyle は
   Production に未昇格**のあいだ、`--push` は失敗する。手順は ARCHITECTURE-facets.md §8。
+
+## 曲の項目 (周年・タイアップ・収録ゲームなど)
+
+「どういう曲か」の事実を 1 値 1 行で持ち、曲の検索の条件に使う。項目の一覧は `imas-core/song_facets.json`
+(唯一の正は `imas-core/src/domain/song_facets.rs`)。設計は [`docs/ARCHITECTURE-facets.md`](../docs/ARCHITECTURE-facets.md) §14。
+
+```json
+{ "song_facets": [
+  { "song_id": "ml_union", "facet": "anniversary", "value": "ミリシタ 1周年", "date": "2018-06-29",
+    "origin": "official", "source_url": "https://…", "source_note": "公式の告知" } ] }
+```
+
+| facet | 意味 | value の例 |
+|---|---|---|
+| `anniversary` | 周年・記念の曲 | `ミリシタ 1周年` `アイドルマスターシリーズ 15周年` |
+| `theme` | テーマソング・イメージソング | `ミリシタ テーマソング` |
+| `anime` | アニメ・映画での使われ方 | `アニマス OP` `デレアニ 挿入歌` |
+| `game` | 遊べる・流れるゲーム | `ミリシタ` `太鼓の達人` |
+| `game_attr` | ゲームでの属性・タイプ | `デレステ キュート` `ミリシタ Fairy` |
+| `game_event` | ゲーム内イベントの曲 | `デレステ LIVE Groove「Tulip」` |
+| `tie_up` | 他社・他作品とのコラボ、CM | `マクドナルド 月見バーガー CMソング` |
+| `original` | カバーの原曲 | 原曲の歌手名 |
+| `radio` | ラジオ・配信番組の曲 | `THE IDOLM@STER MillionRADIO! テーマソング` |
+| `written_for` | ライブのための書き下ろし | `ミリオンライブ 11thLIVE DAY1 書き下ろし` |
+| `project` | ファン投票・総選挙・企画の曲 | `第6回シンデレラガール総選挙` |
+| `media` | 舞台・ドラマ CD・朗読劇・漫画などの曲 | `朗読劇『魂環の人形』 主題歌` |
+| `bpm` | テンポ | `172` (途中で変わる曲は `80-120`) |
+
+- `origin` は `official`(既定。公式で確かめた) か `reference` (ファンサイト・百科事典などの二次情報)。
+- `date` はその事実の日 (実装日・放送日・発売日)。`YYYY-MM-DD` / `YYYY-MM` / `YYYY`。分からなければ書かない。
+- 同じ曲の同じ項目に複数の値があってよい (値ごとに 1 件)。数字の前後に空白を入れない (`1周年`)。
+- リミックスなどの別バージョンには付けず、元の曲に付ける。その版だけの事実は版の曲に付けてよい。
+- 直すなら `data/fixes/` (`{"table": "song_facets", "id": "<行 id>", "fields": {"value": "…"}}`。行 id は
+  `sf_` + sha1(`song_id|facet|value`) の先頭 20 桁で、`tools/apply_data.py` の `song_facet_row_id`)。
+- ファイルの先頭に `"unconfirmed": "理由"` を書くと、`--check` は通すが `--apply` は入れない。
+- **CloudKit の `SongFacet` が Production に未昇格のあいだ、`--push` は失敗する。**
 
 ## 値の決まり
 

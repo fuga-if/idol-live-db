@@ -205,6 +205,15 @@ python3 tools/sync_master_d1.py --remote --yes --from-cloudkit --key-file tools/
   DDL の正本は `imas-core/src/domain/master_schema.sql`。アプリは同梱 DB と CloudKit の同期で持つ。
 - 同期 (`sync-data-api`) は、`facts` 文書も `docs` 表に組んで置く (追加の設定は要らない)。
 
+## 曲の項目 (`song_facets`)
+
+周年・テーマソング・アニメ・収録ゲーム・タイアップなど「どういう曲か」の事実。設計は
+[`ARCHITECTURE-facets.md`](ARCHITECTURE-facets.md) §14、入れ方は [`data/README.md`](../data/README.md)。
+
+- 投入口は `data/song_facets/` (`apply_data.py --check` → `--apply --push`)。直しは `data/fixes/`。
+- CloudKit のレコード型は `SongFacet`。**Production への昇格が先**で、昇格前の `--push` は弾かれる。
+  昇格前の日次 export は、この表だけ据え置いて続ける。
+
 ## events の種別 (`event_type`)
 
 「**この曲、いつぶり?**」に、オタクが自然に付ける但し書き —
