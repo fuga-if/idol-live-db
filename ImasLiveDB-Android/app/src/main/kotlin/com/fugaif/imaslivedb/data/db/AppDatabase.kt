@@ -57,6 +57,7 @@ import com.fugaif.imaslivedb.data.model.ShowCastPerformer
 import com.fugaif.imaslivedb.data.model.Song
 import com.fugaif.imaslivedb.data.model.SongArtist
 import com.fugaif.imaslivedb.data.model.SongVideo
+import com.fugaif.imaslivedb.data.model.SongFacet
 import com.fugaif.imaslivedb.data.model.SongStream
 import com.fugaif.imaslivedb.data.model.Staff
 import com.fugaif.imaslivedb.data.model.TicketSale
@@ -102,9 +103,10 @@ import com.fugaif.imaslivedb.data.model.UserMark
         ReceivedCardMeeting::class,
         IdolFacet::class,
         IdolHairstyle::class,
-        SongStream::class
+        SongStream::class,
+        SongFacet::class
     ],
-    version = 43,
+    version = 44,
     // 確定スキーマを app/schemas へ JSON で吐く。共有コア (imas-core) が持つ
     // マスタ DDL と突き合わせて、片方だけスキーマを変えた事故を CI で捕まえるため。
     exportSchema = true
@@ -930,6 +932,28 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * v44: 曲の項目 (song_facets。周年・テーマソング・収録ゲームなど)。CloudKit の写しを保存するだけ。
+         * 項目の定義はコアの `domain/song_facets.rs`。iOS v56。
+         */
+        val MIGRATION_43_44 = object : Migration(43, 44) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `song_facets` (" +
+                        "`id` TEXT NOT NULL PRIMARY KEY, " +
+                        "`song_id` TEXT NOT NULL, " +
+                        "`facet` TEXT NOT NULL, " +
+                        "`value` TEXT NOT NULL, " +
+                        "`date` TEXT, " +
+                        "`origin` TEXT NOT NULL DEFAULT 'official', " +
+                        "`source_url` TEXT, " +
+                        "`source_note` TEXT, " +
+                        "`sort_order` INTEGER NOT NULL DEFAULT 0)"
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `idx_song_facets_song` ON `song_facets` (`song_id`, `facet`)")
+            }
+        }
+
         /** 登録する移行の全部 (古い順)。本番の builder と移行テストが同じ並びを使う。 */
         val ALL_MIGRATIONS: Array<Migration> = arrayOf(
             MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9,
@@ -939,7 +963,7 @@ abstract class AppDatabase : RoomDatabase() {
             MIGRATION_24_25, MIGRATION_25_26, MIGRATION_26_27, MIGRATION_27_28,
             MIGRATION_28_29, MIGRATION_29_30, MIGRATION_30_31, MIGRATION_31_32,
             MIGRATION_32_33, MIGRATION_33_34, MIGRATION_34_35, MIGRATION_35_36, MIGRATION_36_37, MIGRATION_37_38, MIGRATION_38_39, MIGRATION_39_40,
-            MIGRATION_40_41, MIGRATION_41_42, MIGRATION_42_43
+            MIGRATION_40_41, MIGRATION_41_42, MIGRATION_42_43, MIGRATION_43_44
         )
     }
 }

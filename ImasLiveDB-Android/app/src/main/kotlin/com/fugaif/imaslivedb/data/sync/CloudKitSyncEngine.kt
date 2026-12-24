@@ -233,6 +233,11 @@ class CloudKitSyncEngine(
         "SongStream" to StepIo(
             { d, rows, _ -> d.upsertSongStreams(SyncMappers.songStreams(rows)) },
             { d, keys -> keys.forEach { d.deleteSongStream(it[0], it[1]) } }),
+        // 曲の項目 (周年・タイアップなど)。songs にだけ依存する。
+        "SongFacet" to StepIo(
+            { d, rows, _ -> d.upsertSongFacets(SyncMappers.songFacets(rows)) },
+            { d, keys -> deleteInChunks(keys, d::deleteSongFacets) },
+            { d -> d.songFacetIds() }),
         // アイドルの項目・髪型。idols にだけ依存するので、アイドルが入った後ならいつでもよい
         // (コアの STEPS_IN_FK_ORDER と同じ理由づけ)。
         "IdolFacet" to StepIo(

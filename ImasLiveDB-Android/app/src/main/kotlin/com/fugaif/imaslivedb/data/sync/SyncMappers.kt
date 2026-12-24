@@ -21,6 +21,7 @@ import com.fugaif.imaslivedb.data.model.VenueHall
 import com.fugaif.imaslivedb.data.model.Costume
 import com.fugaif.imaslivedb.data.model.CostumeWear
 import com.fugaif.imaslivedb.data.model.Creator
+import com.fugaif.imaslivedb.data.model.SongFacet
 import com.fugaif.imaslivedb.data.model.SongStream
 import com.fugaif.imaslivedb.data.model.TicketSale
 import com.fugaif.imaslivedb.data.model.UnitVersion
@@ -79,6 +80,7 @@ object SyncMappers {
             is CkRow.VenueHall -> row.row.id
             is CkRow.ShowTicket -> row.row.id
             is CkRow.TicketSale -> row.row.id
+            is CkRow.SongFacet -> row.row.id
             is CkRow.IdolFacet -> row.row.id
             is CkRow.IdolHairstyle -> row.row.id
             else -> null
@@ -458,6 +460,22 @@ object SyncMappers {
     fun songStreams(rows: List<CkRow>): List<SongStream> =
         rows.filterIsInstance<CkRow.SongStream>().map { (row) ->
             SongStream(row.songId, row.service, row.serviceId, row.available, row.checkedAt)
+        }
+
+    /** 曲の項目。`facet` / `value` / `origin` は生文字列のまま持つ (意味づけはコア)。 */
+    fun songFacets(rows: List<CkRow>): List<SongFacet> =
+        rows.filterIsInstance<CkRow.SongFacet>().map { (row) ->
+            SongFacet(
+                id = row.id,
+                songId = row.songId,
+                facet = row.facet,
+                value = row.value,
+                date = row.date.emptyToNull(),
+                origin = row.origin,
+                sourceUrl = row.sourceUrl.emptyToNull(),
+                sourceNote = row.sourceNote.emptyToNull(),
+                sortOrder = row.sortOrder
+            )
         }
 
     fun unitMembers(rows: List<CkRow>): List<UnitMember> =
