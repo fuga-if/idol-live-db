@@ -523,6 +523,10 @@ struct Poll: Codable, Identifiable, Hashable, Sendable {
     /// 運営にだけ返る Good / Bad の件数 (詳細だけ)。
     var goodCount: Int? = nil
     var badCount: Int? = nil
+    /// 自分が最初に入れた候補の entity_id。順位を伏せたお題の行の絵に使う (本人にだけ返る)。未投票・匿名・古いサーバは nil。
+    var myFirstEntityId: String? = nil
+    /// 直近 48 時間に初めて投票した人数。急上昇の並びで読んだときだけ入る。
+    var recentVoters: Int? = nil
 
     /// nil 時のフォールバックを内包したアクセサ。
     var scope: PollCandidateScope { candidateScope ?? .all }
@@ -606,27 +610,27 @@ struct PollCounts: Codable, Equatable, Sendable {
 }
 
 /// お題一覧の並びの軸 (`GET /polls` の `sort`)。
-enum PollSortKey: String, CaseIterable, Hashable, Sendable {
-    /// 締切。開催中では「残り日数」と呼ぶ。
+enum PollSortKey: String, Hashable, Sendable {
+    /// 締切。
     case deadline = "ends"
     /// お題を作った日時。
     case created
     /// 票の合計。
     case votes
+    /// この 2 日の伸び (開催中だけ。終了したお題には無い)。
+    case hot
 
-    /// メニューと並び替えボタンの文言。締切は開催中だと残り日数のほうが行の「残りN日」と結び付く。
-    func label(active: Bool) -> String {
+    /// 終了タブの並び替えのメニューに並べる軸。開催中は 4 つの切り替え (`PollFeed`) で選ぶ。
+    static let pastOptions: [PollSortKey] = [.deadline, .created, .votes]
+
+    /// 終了タブのメニューと並び替えボタンの文言。
+    var label: String {
         switch self {
-        case .deadline: return active ? "残り日数順" : "締切日順"
+        case .deadline: return "締切日順"
         case .created: return "作成日順"
         case .votes: return "票数順"
+        case .hot: return "急上昇"
         }
-    }
-
-    /// 軸を選んだ直後の向き。開催中の締切は今まで通り近い順 (昇順)、終了の締切は新しい順 (降順)。
-    /// 作成日・票数は新しい順・多い順から始める (選んだ直後に意図と逆の並びにしない)。
-    func defaultAscending(active: Bool) -> Bool {
-        self == .deadline ? active : false
     }
 }
 
@@ -635,9 +639,19 @@ struct PollListSort: Hashable, Sendable {
     var key: PollSortKey
     var ascending: Bool
 
-    /// 今までと同じ並び (開催中 = 締切の近い順、終了 = 新しい順)。
-    static func standard(active: Bool) -> PollListSort {
-        PollListSort(key: .deadline, ascending: PollSortKey.deadline.defaultAscending(active: active))
+    /// 開催中を締切の近い順に。
+    static let endingSoonest = PollListSort(key: .deadline, ascending: true)
+    /// 終了タブの既定 (締切の新しい順)。
+    static let pastDefault = PollListSort(key: .deadline, ascending: false)
+
+    /// 開催中の 4 つの切り替えの並び。`sort` の値と向きはコア (`pollFeedOptions`)。
+    init(option: PollFeedOption) {
+        self.init(key: PollSortKey(rawValue: option.sort) ?? .deadline, ascending: option.ascending)
+    }
+
+    init(key: PollSortKey, ascending: Bool) {
+        self.key = key
+        self.ascending = ascending
     }
 
     /// `GET /polls` に足すクエリ。

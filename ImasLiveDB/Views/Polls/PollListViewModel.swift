@@ -4,7 +4,8 @@ import Observation
 /// お題一覧 (開催中 / 終了) の取得状態 (Presentation)。
 /// データ取得は `CommunityVoting` プロトコル越しなのでフェイク注入で単体テストできる。
 ///
-/// 開催中タブは選んだ並び (既定は締切の近い順) で 20 件ずつ、末尾まで見たら続きを読む (一度に全件は読まない)。
+/// 開催中タブは 4 つの切り替え (ランキング / 急上昇 / 新着 / 本日締切、`PollFeed`) の並びで 20 件ずつ、
+/// 末尾まで見たら続きを読む (一度に全件は読まない)。
 /// 終了タブは月 (日本時間) ごとに読む。最初は新しい月だけ取り、末尾まで見たら 1 か月ずつさかのぼる
 /// (件数で切ると古いお題が出なくなるため)。並びは月の中に効き、月の区切りは新しい月からのまま。
 ///
@@ -36,9 +37,17 @@ final class PollListViewModel {
     /// カテゴリの絞り込み (`wire`)。nil = すべて。読み込みごとサーバで絞る (`category=`)。
     /// 開催中は 20 件ずつしか読まないので、端末で絞ると 21 件目以降のそのカテゴリのお題が出てこない。
     private(set) var categoryFilter: String?
-    /// 開催中 / 終了それぞれの並び。締切の既定の向きがタブで逆なので別々に持つ。
-    private(set) var activeSort = PollListSort.standard(active: true)
-    private(set) var pastSort = PollListSort.standard(active: false)
+    /// 開催中の 4 つの切り替え (並べる順・名前・API の並びはコア)。
+    let feedOptions: [PollFeedOption] = pollFeedOptions()
+    /// 選んでいる切り替え。
+    private(set) var feed: PollFeed = pollFeedDefault()
+    /// いま一覧に出ている並び。切り替えた直後は次の一覧が届くまで前の並びのまま
+    /// (前の一覧に、次の並びの順位や「明日以降」を付けないため)。
+    private(set) var shownFeed: PollFeed = pollFeedDefault()
+    /// 並びごとに最後に読んだ先頭のページ。切り替えたときに先に出しておき、読み直して差し替える。
+    private var firstPages: [PollFeed: [Poll]] = [:]
+    /// 終了タブの並び。
+    private(set) var pastSort = PollListSort.pastDefault
     /// 開催中 / 終了のお題の総数。開催中を読むたびに取り直す。取れていなければ nil。
     private(set) var counts: PollCounts?
 
@@ -49,7 +58,10 @@ final class PollListViewModel {
     func polls(active: Bool) -> [Poll] { filtered(active ? activePolls : pastSections.flatMap(\.polls)) }
 
     /// 絞り込む前に 1 件でもあるか (絞り込みで空になっても、一覧と絞り込みのメニューは出したままにする)。
-    func hasAny(active: Bool) -> Bool { active ? !activePolls.isEmpty : pastSections.contains { !$0.polls.isEmpty } }
+    func hasAny(active: Bool) -> Bool {
+        if active { return !activePolls.isEmpty || (categoryFilter != nil && counts != nil) }
+        return pastSections.contains { !$0.polls.isEmpty }
+    }
 
     /// 種類・カテゴリの絞り込みを掛けた並び (カテゴリはサーバで絞った後だが、担当のお題はここで絞る)。
     func filtered(_ polls: [Poll]) -> [Poll] {
@@ -89,6 +101,7 @@ final class PollListViewModel {
     func changeCategoryFilter(_ wire: String?) async {
         guard wire != categoryFilter else { return }
         categoryFilter = wire
+        firstPages = [:]
         await load(active: true, resetPaging: true)
         if !pastMonths.isEmpty { await load(active: false, resetPaging: true) }
     }
@@ -107,7 +120,44 @@ final class PollListViewModel {
     /// まだ読んでいない古い月があるか。
     var hasMorePast: Bool { pastSections.count < pastMonths.count }
 
-    func sort(active: Bool) -> PollListSort { active ? activeSort : pastSort }
+    /// 開催中の並び (選んでいる切り替えのもの)。
+    private var activeSort: PollListSort {
+        feedOptions.first { $0.feed == feed }.map(PollListSort.init(option:)) ?? .endingSoonest
+    }
+
+    /// 作った直後に先頭へ差し込んだお題 (並びの位置ではないので順位を付けない)。次の読み直しで消す。
+    private var insertedIds: Set<String> = []
+
+    /// ランキングの行の頭に出す順位。ほかの並びでは空。
+    func ranks(of polls: [Poll]) -> [String: Int] {
+        guard feedOptions.contains(where: { $0.feed == shownFeed && $0.showsRank }) else { return [:] }
+        var ranks: [String: Int] = [:]
+        for poll in polls where !insertedIds.contains(poll.id) { ranks[poll.id] = ranks.count + 1 }
+        return ranks
+    }
+
+    func feedLabel(_ feed: PollFeed) -> String { feedOptions.first { $0.feed == feed }?.label ?? "" }
+
+    /// 「本日締切」の一覧を、今日 (日本時間) のぶんと明日以降に分ける。
+    func splitByToday(_ polls: [Poll], now: Date = Date()) -> (today: [Poll], later: [Poll]) {
+        let split = polls.partitioned { pollEndsToday(endsAtMs: $0.endsAtMs, nowMs: Poll.epochMs(now)) }
+        return (split.matching, split.rest)
+    }
+
+    /// 開催中の一覧の頭に出す件数と、まだ続きがあって「件以上」になるか。
+    /// 「本日締切」は今日のぶんの数。種類で絞っているときは、読んだ中の件数 (種類は端末で絞るため)。
+    func activeCount(now: Date = Date()) -> (count: Int, isPartial: Bool) {
+        // 自分が通報したお題は一覧に出さないので、数にも入れない。
+        let visible = polls(active: true).filter { pollListShows(reportedByMe: $0.reportedByMe == true) }
+        if shownFeed == .endingToday {
+            // 締切の近い順なので、明日以降のお題まで読んでいれば今日のぶんは読み切っている。
+            let readAllToday = !hasMoreActive
+                || activePolls.contains { !pollEndsToday(endsAtMs: $0.endsAtMs, nowMs: Poll.epochMs(now)) }
+            return (splitByToday(visible, now: now).today.count, !readAllToday)
+        }
+        if kindFilter == nil, let total = totalCount(active: true) { return (total, false) }
+        return (visible.count, hasMoreActive)
+    }
 
     /// 一覧の頭に出す総数。開催中は `GET /polls/counts`、終了は月ごとの件数の合計。
     /// 開催中の総数がまだ取れていなければ nil (読んだ件数を総数のように見せない)。
@@ -128,6 +178,7 @@ final class PollListViewModel {
         defer { isLoading = false }
         do {
             if active {
+                let feed = self.feed
                 let sort = activeSort
                 let category = categoryFilter
                 let limit = resetPaging
@@ -139,8 +190,11 @@ final class PollListViewModel {
                 let page = try await voting.activePolls(offset: 0, limit: limit, sort: sort, category: category)
                 let fetchedCounts = await newCounts
                 // 待っている間に並び・カテゴリを変えられていたら、古い結果で上書きしない。
-                guard sort == activeSort, category == categoryFilter else { return }
+                guard feed == self.feed, category == categoryFilter else { return }
                 activePolls = page
+                shownFeed = feed
+                insertedIds = []
+                firstPages[feed] = Array(page.prefix(Self.activePageSize))
                 hasMoreActive = page.count == limit
                 if let fetchedCounts { counts = fetchedCounts }
             } else {
@@ -159,25 +213,38 @@ final class PollListViewModel {
         }
     }
 
-    /// 並びの軸を変える。向きはその軸の既定に戻す。前の軸で選んだ向きを持ち越すと、
+    /// 開催中の切り替えを変えて、先頭から読み直す。
+    /// 前に読んだ並びなら先にその一覧を出す。初めての並びは、届くまで今の一覧を出しておく
+    /// (空にすると読み込み中の表示に切り替わって画面が跳ねる)。
+    func changeFeed(_ next: PollFeed) async {
+        guard next != feed else { return }
+        feed = next
+        if let page = firstPages[next] {
+            activePolls = page
+            hasMoreActive = page.count == Self.activePageSize
+            shownFeed = next
+        }
+        await load(active: true, resetPaging: true)
+        // 読めなかったときは、出ている一覧の並びに切り替えを戻す (名前と中身を食い違わせない)。
+        if feed == next, shownFeed != next, loadError != nil { feed = shownFeed }
+    }
+
+    /// 終了タブの並びの軸を変える。向きは新しい順・多い順に戻す。前の軸で選んだ向きを持ち越すと、
     /// 「票数順」が少ない順から始まるような、選んだ直後に意図と逆の並びになる (曲一覧と同じ)。
-    func changeSortKey(_ key: PollSortKey, active: Bool) async {
-        await apply(PollListSort(key: key, ascending: key.defaultAscending(active: active)), active: active)
+    func changePastSortKey(_ key: PollSortKey) async {
+        await applyPast(PollListSort(key: key, ascending: false))
     }
 
-    /// 並びの向き (昇順 / 降順) を変える。
-    func changeSortAscending(_ ascending: Bool, active: Bool) async {
-        var next = sort(active: active)
-        next.ascending = ascending
-        await apply(next, active: active)
+    /// 終了タブの並びの向き (昇順 / 降順) を変える。
+    func changePastSortAscending(_ ascending: Bool) async {
+        await applyPast(PollListSort(key: pastSort.key, ascending: ascending))
     }
 
-    private func apply(_ sort: PollListSort, active: Bool) async {
-        guard sort != self.sort(active: active) else { return }
-        if active { activeSort = sort } else { pastSort = sort }
-        // 読み進めた続きは古い並びのものなので捨て、先頭から読み直す。読み直すまでは今の一覧を出しておく
-        // (空にすると読み込み中の表示に切り替わって画面が跳ねる)。
-        await load(active: active, resetPaging: true)
+    private func applyPast(_ sort: PollListSort) async {
+        guard sort != pastSort else { return }
+        pastSort = sort
+        // さかのぼった月は古い並びのものなので捨て、新しい月から読み直す。読み直すまでは今の一覧を出しておく。
+        await load(active: false, resetPaging: true)
     }
 
     /// 開催中タブの続きを読む。末尾の行が見えたときに呼ぶ。
@@ -186,13 +253,14 @@ final class PollListViewModel {
         isLoadingMore = true
         defer { isLoadingMore = false }
         let offset = activePolls.count
+        let feed = self.feed
         let sort = activeSort
         let category = categoryFilter
         do {
             let page = try await voting.activePolls(offset: offset, limit: Self.activePageSize, sort: sort,
                                                     category: category)
             // 待っている間に読み直し・並び替えで中身が入れ替わっていたら付け足さない。
-            guard activePolls.count == offset, sort == activeSort, category == categoryFilter else { return }
+            guard activePolls.count == offset, feed == self.feed, category == categoryFilter else { return }
             let known = Set(activePolls.map(\.id))
             activePolls += page.filter { !known.contains($0.id) }
             hasMoreActive = page.count == Self.activePageSize
@@ -224,10 +292,12 @@ final class PollListViewModel {
     }
 
     /// 作成直後のお題を一覧へ即時反映する (開催中のみ先頭に差し込む)。
-    /// どの並びでも先頭に出す (作った直後に自分のお題が見えることを優先する。次の読み直しで並びの位置に戻る)。
+    /// どの切り替えでも先頭に出す (作った直後に自分のお題が見えることを優先する。次の読み直しで並びの位置に戻る)。
     func insertCreated(_ poll: Poll) {
         guard poll.isActive, categoryFilter == nil || poll.category == categoryFilter else { return }
         activePolls.insert(poll, at: 0)
+        insertedIds.insert(poll.id)
+        firstPages = [:]
         if let counts { self.counts = PollCounts(active: counts.active + 1, past: counts.past) }
     }
 
@@ -242,5 +312,17 @@ final class PollListViewModel {
 
     private static func message(for error: Error) -> String {
         (error as? APIClientError)?.errorDescription ?? "通信エラー"
+    }
+}
+
+private extension Array {
+    /// 並びを保ったまま、条件に合うものと残りに分ける。
+    func partitioned(_ matches: (Element) -> Bool) -> (matching: [Element], rest: [Element]) {
+        var matching: [Element] = []
+        var rest: [Element] = []
+        for element in self {
+            if matches(element) { matching.append(element) } else { rest.append(element) }
+        }
+        return (matching, rest)
     }
 }

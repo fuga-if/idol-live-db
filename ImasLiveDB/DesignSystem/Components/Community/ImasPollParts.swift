@@ -8,6 +8,7 @@ import SwiftUI
 //                  未満は「縞」(メンバー色の縦縞の円)。どちらにするか・並べ方・縞の色はコア
 //                  (`unitEmblemStyle` / `unitGatherLayout` / `unitStripeColors`)。
 // ImasPairAvatar   ペア (アイドル 2 人) の顔。2 人のアイコン (写真か判子) を斜めに重ねる。
+// ImasFaceStack    顔を 3 つ重ねたもの。締切まで順位を伏せるお題の行で、選べる候補を見せる。
 // ImasSubjectPlate 主役の名札。お題の頭に置き、押すと主役の詳細へ。
 // ImasHeaderMenu   区画の見出しの右に置く絞り込みのメニュー (記号 + 今の値)。
 // =============================================================================
@@ -190,6 +191,64 @@ struct ImasPairAvatar: View {
         .frame(width: size, height: size, alignment: .topLeading)
         .accessibilityElement()
         .accessibilityLabel("\(first.label)と\(second.label)")
+    }
+}
+
+// MARK: - 重ねた顔
+
+/// 顔を 3 つまで重ねる。1 つだけの顔 (1 位・主役) と見分けがつくので、順位を伏せたお題の行で
+/// 「この中から選ぶ」を見せるのに使う。
+///
+/// - 用途: 締切まで順位を伏せるお題の一覧の行 (投票する前)。
+/// - 構成: 円い顔は上に 1 つ・下に 2 つ、四角い絵 (ジャケ) は左上から右下へずらす。手前ほど若い番号で、
+///   重なる境に紙の色の縁を付ける。1 つか 2 つしか無いときは、そのぶん大きくする。
+/// - 使わない: 2 人の組そのもの (`ImasPairAvatar`)・ユニット (`ImasUnitFace`)。
+struct ImasFaceStack<Face: View>: View {
+    enum Shape { case round, square }
+
+    let count: Int
+    var shape: Shape = .round
+    /// 何番目の顔を、一辺いくつで描くか。
+    @ViewBuilder let face: (_ index: Int, _ size: CGFloat) -> Face
+
+    private struct Slot {
+        let x: CGFloat
+        let y: CGFloat
+        let d: CGFloat
+    }
+
+    var body: some View {
+        let slots = Self.slots(count: count, shape: shape)
+        ZStack(alignment: .topLeading) {
+            ForEach(Array(slots.enumerated()).reversed(), id: \.offset) { index, slot in
+                face(index, slot.d)
+                    .frame(width: slot.d, height: slot.d)
+                    // いちばん奥の顔には縁が要らない (下に何も無い)。
+                    .background { if index < slots.count - 1 { rim(slot.d) } }
+                    .offset(x: slot.x, y: slot.y)
+            }
+        }
+        .frame(width: DS.Size.Face.stack, height: DS.Size.Face.stack, alignment: .topLeading)
+        .accessibilityHidden(true)
+    }
+
+    @ViewBuilder private func rim(_ d: CGFloat) -> some View {
+        switch shape {
+        case .round: Circle().fill(DS.surface).padding(-2)
+        case .square: RoundedRectangle(cornerRadius: DS.rArtwork(d) + 2, style: .continuous).fill(DS.surface).padding(-2)
+        }
+    }
+
+    private static func slots(count: Int, shape: Shape) -> [Slot] {
+        switch (shape, min(count, 3)) {
+        case (_, ..<1): return []
+        case (.round, 1): return [Slot(x: 4, y: 4, d: 40)]
+        case (.round, 2): return [Slot(x: 2, y: 2, d: 30), Slot(x: 16, y: 16, d: 30)]
+        case (.round, _): return [Slot(x: 11.5, y: 0.5, d: 25), Slot(x: 0, y: 22, d: 25), Slot(x: 23, y: 22, d: 25)]
+        case (.square, 1): return [Slot(x: 0, y: 0, d: 48)]
+        case (.square, 2): return [Slot(x: 0, y: 0, d: 36), Slot(x: 12, y: 12, d: 36)]
+        case (.square, _): return [Slot(x: 0, y: 0, d: 30), Slot(x: 9, y: 9, d: 30), Slot(x: 18, y: 18, d: 30)]
+        }
     }
 }
 

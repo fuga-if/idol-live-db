@@ -83,7 +83,7 @@ final class PollListViewModelTests: XCTestCase {
         XCTAssertEqual(fake.activePageCalls.last?.limit, 45)
     }
 
-    func testDefaultSortIsDeadlineSoonestFirstForActiveAndNewestFirstForPast() async {
+    func testActiveOpensOnHotAndPastOnNewestDeadline() async {
         let fake = FakeCommunityVoting()
         fake.pollsByStatus["active"] = [makePoll(id: "p1", active: true)]
         fake.monthsToReturn = [PollMonth(month: "2026-10", label: "2026.10", count: 1)]
@@ -92,47 +92,101 @@ final class PollListViewModelTests: XCTestCase {
         await vm.load(active: true)
         await vm.load(active: false)
 
-        XCTAssertEqual(fake.activePageCalls.last?.sort, PollListSort(key: .deadline, ascending: true))
+        XCTAssertEqual(vm.feed, .hot)
+        XCTAssertEqual(vm.feedOptions.map(\.label), ["ランキング", "急上昇", "新着", "本日締切"])
+        XCTAssertEqual(fake.activePageCalls.last?.sort, PollListSort(key: .hot, ascending: false))
         XCTAssertEqual(fake.pastPollSorts.last, PollListSort(key: .deadline, ascending: false))
     }
 
-    func testChangingSortKeyResetsDirectionAndReadsFromTheTop() async {
+    func testChangingFeedReadsFromTheTop() async {
         let fake = FakeCommunityVoting()
         fake.pollsByStatus["active"] = (0..<45).map { makePoll(id: "a\($0)", active: true) }
         let vm = PollListViewModel(voting: fake)
         await vm.load(active: true)
         await vm.loadMoreActive()
         XCTAssertEqual(vm.polls(active: true).count, 40)
+        XCTAssertTrue(vm.ranks(of: vm.polls(active: true)).isEmpty, "順位の数字はランキングだけ")
 
-        // 票数順は多い順から。読み進めた 40 件は捨てて先頭の 20 件から読み直す。
-        await vm.changeSortKey(.votes, active: true)
-        XCTAssertEqual(vm.sort(active: true), PollListSort(key: .votes, ascending: false))
+        // 読み進めた 40 件は捨てて先頭の 20 件から読み直す。
+        await vm.changeFeed(.ranking)
+        XCTAssertEqual(vm.shownFeed, .ranking)
+        XCTAssertEqual(fake.activePageCalls.last?.sort, PollListSort(key: .votes, ascending: false))
         XCTAssertEqual(fake.activePageCalls.last?.offset, 0)
         XCTAssertEqual(fake.activePageCalls.last?.limit, PollListViewModel.activePageSize)
         XCTAssertEqual(vm.polls(active: true).count, 20)
-
-        await vm.changeSortAscending(true, active: true)
-        XCTAssertEqual(fake.activePageCalls.last?.sort, PollListSort(key: .votes, ascending: true))
+        XCTAssertEqual(vm.ranks(of: vm.polls(active: true))["a0"], 1)
+        XCTAssertEqual(vm.ranks(of: vm.polls(active: true))["a19"], 20)
 
         // 続きも今の並びで読む。
         await vm.loadMoreActive()
         XCTAssertEqual(fake.activePageCalls.last?.offset, 20)
-        XCTAssertEqual(fake.activePageCalls.last?.sort, PollListSort(key: .votes, ascending: true))
+        XCTAssertEqual(fake.activePageCalls.last?.sort, PollListSort(key: .votes, ascending: false))
 
+        await vm.changeFeed(.endingToday)
+        XCTAssertEqual(fake.activePageCalls.last?.sort, PollListSort(key: .deadline, ascending: true))
         // 終了タブの並びは別に持つ。
-        XCTAssertEqual(vm.sort(active: false), .standard(active: false))
+        XCTAssertEqual(vm.pastSort, .pastDefault)
     }
 
-    func testSameSortDoesNotReload() async {
+    func testSameFeedDoesNotReload() async {
         let fake = FakeCommunityVoting()
         fake.pollsByStatus["active"] = [makePoll(id: "p1", active: true)]
         let vm = PollListViewModel(voting: fake)
         await vm.load(active: true)
 
-        await vm.changeSortKey(.deadline, active: true)
-        await vm.changeSortAscending(true, active: true)
+        await vm.changeFeed(.hot)
 
         XCTAssertEqual(fake.activePageCalls.count, 1)
+    }
+
+    func testFailedFeedChangeGoesBackToTheShownFeed() async {
+        let fake = FakeCommunityVoting()
+        fake.pollsByStatus["active"] = [makePoll(id: "p1", active: true)]
+        let vm = PollListViewModel(voting: fake)
+        await vm.load(active: true)
+
+        fake.shouldThrow = true
+        await vm.changeFeed(.ranking)
+
+        XCTAssertEqual(vm.feed, .hot)
+        XCTAssertEqual(vm.shownFeed, .hot)
+        XCTAssertEqual(vm.polls(active: true).map(\.id), ["p1"])
+    }
+
+    func testCreatedPollHasNoRankUntilReload() async {
+        let fake = FakeCommunityVoting()
+        fake.pollsByStatus["active"] = [makePoll(id: "p1", active: true), makePoll(id: "p2", active: true)]
+        let vm = PollListViewModel(voting: fake)
+        await vm.changeFeed(.ranking)
+
+        vm.insertCreated(makePoll(id: "new", active: true))
+
+        XCTAssertEqual(vm.ranks(of: vm.polls(active: true)), ["p1": 1, "p2": 2])
+    }
+
+    func testEndingTodaySplitsByCalendarDayInJapan() async {
+        // 2026-12-25 12:00 JST。
+        let now = Date(timeIntervalSince1970: 1_798_167_600)
+        func poll(_ id: String, _ hours: Double) -> Poll {
+            Poll(id: id, title: id, description: nil, targetType: .song, createdBy: nil, createdAt: now,
+                 endsAt: now.addingTimeInterval(hours * 3600), status: "active", totalVotes: 0, entryCount: 0,
+                 candidateScope: .all, scopeBrandIds: nil, scopeEntityIds: nil, topEntityId: nil)
+        }
+        let fake = FakeCommunityVoting()
+        fake.countsToReturn = PollCounts(active: 205, past: 0)
+        // 11 時間後は 23:00 (今日)、13 時間後は翌 1:00 (24 時間を切っていても明日)。
+        fake.pollsByStatus["active"] = [poll("a", 1), poll("b", 11), poll("c", 13), poll("d", 60)]
+        let vm = PollListViewModel(voting: fake)
+        await vm.load(active: true)
+        XCTAssertEqual(vm.activeCount(now: now).count, 205)
+
+        await vm.changeFeed(.endingToday)
+
+        let split = vm.splitByToday(vm.polls(active: true), now: now)
+        XCTAssertEqual(split.today.map(\.id), ["a", "b"])
+        XCTAssertEqual(split.later.map(\.id), ["c", "d"])
+        XCTAssertEqual(vm.activeCount(now: now).count, 2)
+        XCTAssertFalse(vm.activeCount(now: now).isPartial)
     }
 
     func testPastSortGoesBackToNewestMonthOnly() async {
@@ -147,9 +201,14 @@ final class PollListViewModelTests: XCTestCase {
         XCTAssertEqual(vm.pastSections.count, 2)
         XCTAssertEqual(vm.totalCount(active: false), 3)
 
-        await vm.changeSortKey(.created, active: false)
-
+        await vm.changePastSortKey(.votes)
         XCTAssertEqual(vm.pastSections.map(\.id), ["2026-10"])
+        XCTAssertEqual(fake.pastPollSorts.last, PollListSort(key: .votes, ascending: false))
+
+        // 軸を変えたら向きは多い順・新しい順に戻る。
+        await vm.changePastSortAscending(true)
+        XCTAssertEqual(fake.pastPollSorts.last, PollListSort(key: .votes, ascending: true))
+        await vm.changePastSortKey(.created)
         XCTAssertEqual(fake.pastPollSorts.last, PollListSort(key: .created, ascending: false))
     }
 
