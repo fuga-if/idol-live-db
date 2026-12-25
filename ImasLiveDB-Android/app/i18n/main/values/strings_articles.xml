@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/articles.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="ja" tools:ignore="MissingTranslation">
+    <!-- articles.body.action.edit: 記事の下のボタン -->
+    <string name="articles_body_action_edit">記事を編集</string>
+    <!-- articles.body.action.history: 記事の下のボタン -->
+    <string name="articles_body_action_history">編集履歴</string>
+    <!-- articles.body.credit: 記事の下の注意。版の数と書いた人の数 -->
+    <string name="articles_body_credit">%1$d 版・%2$d 人が書いています。他のサイトからの写しは載せません。</string>
+    <!-- articles.empty.action: 記事が無いときのボタン。編集の画面を開く -->
+    <string name="articles_empty_action">最初に書く</string>
+    <!-- articles.empty.message: 記事が無いときの誘い -->
+    <string name="articles_empty_message">最初の一文を書いてみませんか。</string>
+    <!-- articles.empty.sign_up_note: 記事が無いときのカードの下の注意 -->
+    <string name="articles_empty_sign_up_note">書くにはユーザー登録が要ります。</string>
+    <!-- articles.empty.title.event: 記事が無いときの見出し。imas-core の article_empty_title と同じ文言にする (テストが見る) -->
+    <string name="articles_empty_title_event">このライブの記事はまだありません</string>
+    <!-- articles.empty.title.idol: 記事が無いときの見出し。imas-core の article_empty_title と同じ文言にする (テストが見る) -->
+    <string name="articles_empty_title_idol">このアイドルの記事はまだありません</string>
+    <!-- articles.empty.title.song: 記事が無いときの見出し。imas-core の article_empty_title と同じ文言にする (テストが見る) -->
+    <string name="articles_empty_title_song">この曲の記事はまだありません</string>
+    <!-- articles.empty.title.tag: 記事が無いときの見出し。imas-core の article_empty_title と同じ文言にする (テストが見る) -->
+    <string name="articles_empty_title_tag">このタグの記事はまだありません</string>
+    <!-- articles.empty.title.term: 記事が無いときの見出し。imas-core の article_empty_title と同じ文言にする (テストが見る) -->
+    <string name="articles_empty_title_term">この言葉の記事はまだありません</string>
+    <!-- articles.empty.title.unit: 記事が無いときの見出し。imas-core の article_empty_title と同じ文言にする (テストが見る) -->
+    <string name="articles_empty_title_unit">このユニットの記事はまだありません</string>
+    <!-- articles.links.linked_from: 記事の下の節 -->
+    <string name="articles_links_linked_from">ここにリンクしている記事</string>
+    <!-- articles.links.related: 記事の下の節 -->
+    <string name="articles_links_related">同じ言葉につながる記事</string>
+    <!-- articles.load_error.action: 読み込みに失敗したときのボタン -->
+    <string name="articles_load_error_action">もう一度</string>
+    <!-- articles.load_error.title: 記事の読み込みに失敗したとき -->
+    <string name="articles_load_error_title">記事を読み込めませんでした</string>
+    <!-- articles.reading.header: 曲・アイドル・ユニット・ライブの詳細の節の見出し。その対象の記事 (みんなで書く) が入る -->
+    <string name="articles_reading_header">読みもの</string>
+</resources>

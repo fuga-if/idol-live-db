@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/idols.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources>
+    <string name="idols_list_tab_idols">아이돌</string>
+    <string name="idols_list_tab_units">유닛</string>
+</resources>

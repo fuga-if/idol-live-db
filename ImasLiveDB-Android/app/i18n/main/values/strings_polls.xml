@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/polls.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="ja" tools:ignore="MissingTranslation">
+    <!-- polls.subject.action.create: 見出しの右の「＋ お題」。お題を作る -->
+    <string name="polls_subject_action_create">お題</string>
+    <!-- polls.subject.count: 見出しの横の件数 -->
+    <plurals name="polls_subject_count">
+        <item quantity="other">%1$,d件</item>
+    </plurals>
+    <!-- polls.subject.empty.message: お題が無いときの説明。「＋ お題」は見出しの右のボタン -->
+    <string name="polls_subject_empty_message">「＋ お題」から最初のお題を作れます。</string>
+    <!-- polls.subject.empty.title: お題が 1 件も無いとき -->
+    <string name="polls_subject_empty_title">まだお題がありません</string>
+    <!-- polls.subject.sign_in: 未ログインで「＋ お題」を押したときの案内 -->
+    <string name="polls_subject_sign_in">お題を作るにはログインが必要です</string>
+    <!-- polls.subject.title: アイドル・ユニット・曲・ライブの詳細の節の見出し。その対象についてのお題 (投票) が並ぶ -->
+    <string name="polls_subject_title">このお題</string>
+</resources>

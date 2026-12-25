@@ -25,6 +25,20 @@
     <string name="units_detail_members_header">メンバー</string>
     <!-- units.detail.not_found.message: 開こうとしたユニットがデータに無いとき (Android) -->
     <string name="units_detail_not_found_message">ユニットが見つかりませんでした。</string>
+    <!-- units.detail.personal_tags.action.remove: マイタグの長押しメニュー -->
+    <string name="units_detail_personal_tags_action_remove">マイタグを削除</string>
+    <!-- units.detail.personal_tags.add.a11y: マイタグの入力欄の右の ＋ ボタンの読み上げ -->
+    <string name="units_detail_personal_tags_add_a11y">マイタグを追加</string>
+    <!-- units.detail.personal_tags.caption: マイタグの節の見出しの下の説明 -->
+    <string name="units_detail_personal_tags_caption">自分だけに表示されます (コミュニティには公開されません)</string>
+    <!-- units.detail.personal_tags.empty: マイタグが 1 つも無いとき -->
+    <string name="units_detail_personal_tags_empty">マイタグはまだありません</string>
+    <!-- units.detail.personal_tags.header: マイタグ (自分だけのタグ) の節の見出し。Android は共通部品 PersonalTagsSection にある -->
+    <string name="units_detail_personal_tags_header">マイタグ</string>
+    <!-- units.detail.personal_tags.placeholder: マイタグの入力欄のプレースホルダ。例の語も訳す -->
+    <string name="units_detail_personal_tags_placeholder">マイタグを追加 (例: 聞いた)</string>
+    <!-- units.detail.personal_tags.remove_hint: マイタグの下の操作の案内 -->
+    <string name="units_detail_personal_tags_remove_hint">長押しで削除</string>
     <!-- units.detail.similar.header: タグが似ているユニット (サーバ算出のおすすめ) の節の見出し -->
     <string name="units_detail_similar_header">タグが似ているユニット</string>
     <!-- units.detail.songs.empty.title: 楽曲が 1 曲も無いときの空状態の見出し -->
@@ -55,4 +69,8 @@
     <string name="units_list_filter_empty_title_android">見つかりませんでした</string>
     <!-- units.list.name_filter.prompt: 一覧の先頭の絞り込み欄のプレースホルダ (Android) -->
     <string name="units_list_name_filter_prompt">ユニット名で絞り込み</string>
+    <!-- units.list.view_mode.grid.a11y: 一覧/グリッド切替ボタンの読み上げ (今はリスト表示で、押すとグリッド表示になる) -->
+    <string name="units_list_view_mode_grid_a11y">グリッド表示</string>
+    <!-- units.list.view_mode.list.a11y: 一覧/グリッド切替ボタンの読み上げ (今はグリッド表示で、押すとリスト表示になる)。Android の同じボタンは IdolListScreen (idols スライス) にある -->
+    <string name="units_list_view_mode_list_a11y">リスト表示</string>
 </resources>

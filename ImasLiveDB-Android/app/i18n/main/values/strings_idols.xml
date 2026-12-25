@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/idols.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="ja" tools:ignore="MissingTranslation">
+    <!-- idols.list.tab.idols: 一覧の上の切り替え (アイドル / ユニット) -->
+    <string name="idols_list_tab_idols">アイドル</string>
+    <!-- idols.list.tab.units: 一覧の上の切り替え (アイドル / ユニット) -->
+    <string name="idols_list_tab_units">ユニット</string>
+</resources>

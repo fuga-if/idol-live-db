@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/polls.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources>
+    <string name="polls_subject_action_create">주제</string>
+    <plurals name="polls_subject_count">
+        <item quantity="other">%1$,d건</item>
+    </plurals>
+    <string name="polls_subject_empty_message">“+ 주제”에서 첫 주제를 만들 수 있어요.</string>
+    <string name="polls_subject_empty_title">아직 주제가 없어요</string>
+    <string name="polls_subject_sign_in">주제를 만들려면 로그인해야 해요</string>
+    <string name="polls_subject_title">관련 주제</string>
+</resources>

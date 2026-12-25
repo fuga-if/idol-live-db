@@ -38,6 +38,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import com.fugaif.imaslivedb.i18n.DisplayText
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.designsystem.ImasFitText
 import com.fugaif.imaslivedb.ui.theme.ImasTextRole
 import com.fugaif.imaslivedb.ui.theme.DS
@@ -46,7 +49,7 @@ import uniffi.imas_core.NavItem
 import uniffi.imas_core.NavSection
 
 /**
- * 行き先のアイコン。並び・見出し・文言はコア (`appNavigationSections`) が持ち、
+ * 行き先のアイコン。並び・見出しはコア (`appNavigationSections`) が持ち、
  * Material のアイコンだけ OS 側で引く (iOS は SF Symbols の別物になるため)。
  */
 val AppDestination.icon: ImageVector
@@ -66,6 +69,24 @@ val AppDestination.icon: ImageVector
         AppDestination.CHAT -> Icons.AutoMirrored.Filled.Chat
     }
 
+/** 表示する名前。日本語はコアの文言と同じ (iOS の CoreLabelParityTests が見る)。 */
+val AppDestination.displayLabel: DisplayText
+    get() = when (this) {
+        AppDestination.SCHEDULE -> L10n.Nav.destinationSchedule
+        AppDestination.EVENTS -> L10n.Nav.destinationEvents
+        AppDestination.SONGS -> L10n.Nav.destinationSongs
+        AppDestination.IDOLS -> L10n.Nav.destinationIdols
+        AppDestination.PRODUCE -> L10n.Nav.destinationProduce
+        AppDestination.STATS -> L10n.Nav.destinationStats
+        AppDestination.TIMELINE -> L10n.Nav.destinationTimeline
+        AppDestination.POLLS -> L10n.Nav.destinationPolls
+        AppDestination.CALL_GUIDE -> L10n.Nav.destinationCallGuide
+        AppDestination.COMMUNITY_ACTIVITY -> L10n.Nav.destinationCommunityActivity
+        AppDestination.TAG_ACTIVITY -> L10n.Nav.destinationTagActivity
+        AppDestination.GAMES -> L10n.Nav.destinationGames
+        AppDestination.CHAT -> L10n.Nav.destinationChat
+    }
+
 /**
  * 狭い画面の下のタブバー。載せるのはコアが `inTabBar` とした行き先だけ。
  * アプリの枠は墨 (iOS は `UITabBar.appearance().tintColor = .label` と同じ無彩の方針。
@@ -81,6 +102,7 @@ fun BottomNavBar(
 ) {
     NavigationBar(containerColor = DS.surface) {
         items.forEach { item ->
+            val name = item.destination.displayLabel.resolve()
             NavigationBarItem(
                 selected = current == item.destination,
                 onClick = { onSelect(item.destination) },
@@ -89,16 +111,16 @@ fun BottomNavBar(
                     if (n > 0) {
                         androidx.compose.material3.BadgedBox(badge = {
                             androidx.compose.material3.Badge(containerColor = DS.ink, contentColor = DS.bg) { Text(if (n > 99) "99+" else "$n") }
-                        }) { Icon(imageVector = item.destination.icon, contentDescription = "${item.label} (未読 $n 件)") }
+                        }) { Icon(imageVector = item.destination.icon, contentDescription = L10n.Nav.unreadA11y(label = name, count = n).resolve()) }
                     } else {
-                        Icon(imageVector = item.destination.icon, contentDescription = item.label)
+                        Icon(imageVector = item.destination.icon, contentDescription = name)
                     }
                 },
                 // 1 行に収める (「スケジュール」「プロデュース」が 2 行に割れないように)。
                 // 幅が足りない端末・大きい文字では縮めて収める。
                 label = {
                     ImasFitText(
-                        item.label,
+                        name,
                         style = ImasTextRole.META.style,
                         color = LocalContentColor.current,
                         minScale = 0.75f
@@ -144,7 +166,7 @@ fun AppSidebar(
                 }
                 section.items.forEach { item ->
                     NavigationDrawerItem(
-                        label = { Text(item.label) },
+                        label = { Text(item.destination.displayLabel.resolve()) },
                         icon = { Icon(item.destination.icon, contentDescription = null) },
                         selected = current == item.destination,
                         onClick = { onSelect(item.destination) },

@@ -4,9 +4,6 @@
   ],
   "kind": "ui",
   "namespace": "nav",
-  "platforms": [
-    "ios"
-  ],
   "strings": {
     "destination.call_guide": {
       "ja": "コールガイド",
@@ -72,6 +69,24 @@
       "ja": "年表",
       "ko": "연표",
       "note": "下のタブ・行き先の名前。imas-core の AppDestination::label と同じ文言にする (テストが見る)"
+    },
+    "unread.a11y": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        },
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "ja": "{label} (未読 {count} 件)",
+      "ko": "{label} (안 읽음 {count}건)",
+      "note": "下のタブの未読の数の読み上げ。label はタブの名前",
+      "platforms": [
+        "android"
+      ]
     }
   }
 }

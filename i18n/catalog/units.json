@@ -93,41 +93,42 @@
     "detail.personal_tags.action.remove": {
       "ja": "マイタグを削除",
       "ko": "마이 태그 삭제",
-      "note": "マイタグの長押しメニュー",
-      "platforms": [
-        "ios"
-      ]
+      "note": "マイタグの長押しメニュー"
     },
     "detail.personal_tags.add.a11y": {
       "ja": "マイタグを追加",
       "ko": "마이 태그 추가",
-      "note": "マイタグの入力欄の右の ＋ ボタンの読み上げ",
-      "platforms": [
-        "ios"
-      ]
+      "note": "マイタグの入力欄の右の ＋ ボタンの読み上げ"
     },
     "detail.personal_tags.caption": {
       "ja": "自分だけに表示されます (コミュニティには公開されません)",
       "ko": "나에게만 보여요 (커뮤니티에는 공개되지 않아요)",
-      "note": "マイタグの節の見出しの下の説明",
+      "note": "マイタグの節の見出しの下の説明"
+    },
+    "detail.personal_tags.empty": {
+      "ja": "マイタグはまだありません",
+      "ko": "아직 마이 태그가 없어요",
+      "note": "マイタグが 1 つも無いとき",
       "platforms": [
-        "ios"
+        "android"
       ]
     },
     "detail.personal_tags.header": {
       "ja": "マイタグ",
       "ko": "마이 태그",
-      "note": "マイタグ (自分だけのタグ) の節の見出し。Android は共通部品 PersonalTagsSection にある",
-      "platforms": [
-        "ios"
-      ]
+      "note": "マイタグ (自分だけのタグ) の節の見出し。Android は共通部品 PersonalTagsSection にある"
     },
     "detail.personal_tags.placeholder": {
       "ja": "マイタグを追加 (例: 聞いた)",
       "ko": "마이 태그 추가 (예: 들었음)",
-      "note": "マイタグの入力欄のプレースホルダ。例の語も訳す",
+      "note": "マイタグの入力欄のプレースホルダ。例の語も訳す"
+    },
+    "detail.personal_tags.remove_hint": {
+      "ja": "長押しで削除",
+      "ko": "길게 눌러 삭제",
+      "note": "マイタグの下の操作の案内",
       "platforms": [
-        "ios"
+        "android"
       ]
     },
     "detail.similar.caption": {
@@ -353,18 +354,12 @@
     "list.view_mode.grid.a11y": {
       "ja": "グリッド表示",
       "ko": "그리드로 보기",
-      "note": "一覧/グリッド切替ボタンの読み上げ (今はリスト表示で、押すとグリッド表示になる)",
-      "platforms": [
-        "ios"
-      ]
+      "note": "一覧/グリッド切替ボタンの読み上げ (今はリスト表示で、押すとグリッド表示になる)"
     },
     "list.view_mode.list.a11y": {
       "ja": "リスト表示",
       "ko": "목록으로 보기",
-      "note": "一覧/グリッド切替ボタンの読み上げ (今はグリッド表示で、押すとリスト表示になる)。Android の同じボタンは IdolListScreen (idols スライス) にある",
-      "platforms": [
-        "ios"
-      ]
+      "note": "一覧/グリッド切替ボタンの読み上げ (今はグリッド表示で、押すとリスト表示になる)。Android の同じボタンは IdolListScreen (idols スライス) にある"
     }
   }
 }

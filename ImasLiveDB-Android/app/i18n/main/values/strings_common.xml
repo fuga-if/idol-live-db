@@ -7,8 +7,28 @@
     <string name="common_action_collapse">折りたたむ</string>
     <!-- common.action.expand: 閉じている節を開くボタンの読み上げ -->
     <string name="common_action_expand">展開</string>
+    <!-- common.action.login: ログインの案内のボタン -->
+    <string name="common_action_login">ログイン</string>
     <!-- common.action.retry: 読み込み失敗などの空状態に出す再試行ボタン -->
     <string name="common_action_retry">再試行</string>
+    <!-- common.call_matrix.first_person.a11y: 呼称表のマスの読み上げ -->
+    <string name="common_call_matrix_first_person_a11y">%1$sの一人称 %2$s</string>
+    <!-- common.call_matrix.legend.first_person: 呼称表の凡例。黒いマスは自分の呼び方 -->
+    <string name="common_call_matrix_legend_first_person">一人称</string>
+    <!-- common.call_matrix.legend.selected: 呼称表の凡例。枠のマスは選んでいる 2 人 -->
+    <string name="common_call_matrix_legend_selected">選んだ組</string>
+    <!-- common.call_matrix.producer.a11y: 呼称表の P の列の読み上げ -->
+    <string name="common_call_matrix_producer_a11y">プロデューサー</string>
+    <!-- common.call_matrix.row.a11y: 呼称表の行の読み上げ -->
+    <string name="common_call_matrix_row_a11y">%1$sの行</string>
+    <!-- common.call_matrix.to_member.a11y: 呼称表のマスの読み上げ -->
+    <string name="common_call_matrix_to_member_a11y">%1$sから%2$sへ %3$s</string>
+    <!-- common.call_matrix.to_producer.a11y: 呼称表のマスの読み上げ -->
+    <string name="common_call_matrix_to_producer_a11y">%1$sからプロデューサーへ %2$s</string>
+    <!-- common.call_matrix.unregistered.a11y: 呼び方が登録されていないマスの読み上げ -->
+    <string name="common_call_matrix_unregistered_a11y">未登録</string>
+    <!-- common.sign_in_prompt.message: ログインの案内の既定の文 -->
+    <string name="common_sign_in_prompt_message">投稿・投票にはログインが必要です</string>
     <!-- common.state.collapsed: 閉じている節の状態の読み上げ -->
     <string name="common_state_collapsed">折りたたみ中</string>
     <!-- common.state.expanded: 開いている節の状態の読み上げ -->

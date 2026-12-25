@@ -54,6 +54,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.di.AppModule
 import com.fugaif.imaslivedb.ui.components.signInWithFeedback
 import com.fugaif.imaslivedb.ui.theme.DS
@@ -344,8 +346,8 @@ fun ImasNotice(
 @Composable
 fun ImasSignInPrompt(
     modifier: Modifier = Modifier,
-    message: String = "投稿・投票にはログインが必要です",
-    buttonTitle: String = "ログイン"
+    message: String = L10n.Common.signInPromptMessage.resolve(),
+    buttonTitle: String = L10n.Common.actionLogin.resolve()
 ) {
     val context = LocalContext.current
     val auth = remember(context) { AppModule.from(context).authService }

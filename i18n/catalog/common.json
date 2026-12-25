@@ -32,10 +32,7 @@
     "action.login": {
       "ja": "ログイン",
       "ko": "로그인",
-      "note": "ログインの案内のボタン",
-      "platforms": [
-        "ios"
-      ]
+      "note": "ログインの案内のボタン"
     },
     "action.retry": {
       "ja": "再試行",
@@ -55,34 +52,22 @@
       ],
       "ja": "{from}の一人称 {value}",
       "ko": "{from}의 1인칭 {value}",
-      "note": "呼称表のマスの読み上げ",
-      "platforms": [
-        "ios"
-      ]
+      "note": "呼称表のマスの読み上げ"
     },
     "call_matrix.legend.first_person": {
       "ja": "一人称",
       "ko": "1인칭",
-      "note": "呼称表の凡例。黒いマスは自分の呼び方",
-      "platforms": [
-        "ios"
-      ]
+      "note": "呼称表の凡例。黒いマスは自分の呼び方"
     },
     "call_matrix.legend.selected": {
       "ja": "選んだ組",
       "ko": "선택한 두 사람",
-      "note": "呼称表の凡例。枠のマスは選んでいる 2 人",
-      "platforms": [
-        "ios"
-      ]
+      "note": "呼称表の凡例。枠のマスは選んでいる 2 人"
     },
     "call_matrix.producer.a11y": {
       "ja": "プロデューサー",
       "ko": "프로듀서",
-      "note": "呼称表の P の列の読み上げ",
-      "platforms": [
-        "ios"
-      ]
+      "note": "呼称表の P の列の読み上げ"
     },
     "call_matrix.row.a11y": {
       "args": [
@@ -93,10 +78,7 @@
       ],
       "ja": "{name}の行",
       "ko": "{name} 행",
-      "note": "呼称表の行の読み上げ",
-      "platforms": [
-        "ios"
-      ]
+      "note": "呼称表の行の読み上げ"
     },
     "call_matrix.to_member.a11y": {
       "args": [
@@ -115,10 +97,7 @@
       ],
       "ja": "{from}から{to}へ {value}",
       "ko": "{from}, {to}에게 {value}",
-      "note": "呼称表のマスの読み上げ",
-      "platforms": [
-        "ios"
-      ]
+      "note": "呼称表のマスの読み上げ"
     },
     "call_matrix.to_producer.a11y": {
       "args": [
@@ -133,26 +112,17 @@
       ],
       "ja": "{from}からプロデューサーへ {value}",
       "ko": "{from}, 프로듀서에게 {value}",
-      "note": "呼称表のマスの読み上げ",
-      "platforms": [
-        "ios"
-      ]
+      "note": "呼称表のマスの読み上げ"
     },
     "call_matrix.unregistered.a11y": {
       "ja": "未登録",
       "ko": "미등록",
-      "note": "呼び方が登録されていないマスの読み上げ",
-      "platforms": [
-        "ios"
-      ]
+      "note": "呼び方が登録されていないマスの読み上げ"
     },
     "sign_in_prompt.message": {
       "ja": "投稿・投票にはログインが必要です",
       "ko": "글을 올리거나 투표하려면 로그인해야 해요",
-      "note": "ログインの案内の既定の文",
-      "platforms": [
-        "ios"
-      ]
+      "note": "ログインの案内の既定の文"
     },
     "state.collapsed": {
       "ja": "折りたたみ中",

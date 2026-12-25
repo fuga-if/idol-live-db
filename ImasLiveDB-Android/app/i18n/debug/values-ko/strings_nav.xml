@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/nav.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources>
+    <string name="nav_destination_call_guide">콜 가이드</string>
+    <string name="nav_destination_chat">채팅</string>
+    <string name="nav_destination_community_activity">모두의 활동</string>
+    <string name="nav_destination_events">라이브</string>
+    <string name="nav_destination_games">퀴즈·게임</string>
+    <string name="nav_destination_idols">아이돌</string>
+    <string name="nav_destination_polls">모두의 투표</string>
+    <string name="nav_destination_produce">P 데스크</string>
+    <string name="nav_destination_schedule">스케줄</string>
+    <string name="nav_destination_songs">곡</string>
+    <string name="nav_destination_stats">찾아보기</string>
+    <string name="nav_destination_tag_activity">태그 동향</string>
+    <string name="nav_destination_timeline">연표</string>
+    <string name="nav_unread_a11y">%1$s (안 읽음 %2$d건)</string>
+</resources>

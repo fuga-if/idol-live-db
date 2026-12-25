@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/nav.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="ja" tools:ignore="MissingTranslation">
+    <!-- nav.destination.call_guide: 下のタブ・行き先の名前。imas-core の AppDestination::label と同じ文言にする (テストが見る) -->
+    <string name="nav_destination_call_guide">コールガイド</string>
+    <!-- nav.destination.chat: 下のタブ・行き先の名前。imas-core の AppDestination::label と同じ文言にする (テストが見る) -->
+    <string name="nav_destination_chat">チャット</string>
+    <!-- nav.destination.community_activity: 下のタブ・行き先の名前。imas-core の AppDestination::label と同じ文言にする (テストが見る) -->
+    <string name="nav_destination_community_activity">みんなの動き</string>
+    <!-- nav.destination.events: 下のタブ・行き先の名前。imas-core の AppDestination::label と同じ文言にする (テストが見る) -->
+    <string name="nav_destination_events">ライブ</string>
+    <!-- nav.destination.games: 下のタブ・行き先の名前。imas-core の AppDestination::label と同じ文言にする (テストが見る) -->
+    <string name="nav_destination_games">クイズ・ゲーム</string>
+    <!-- nav.destination.idols: 下のタブ・行き先の名前。imas-core の AppDestination::label と同じ文言にする (テストが見る) -->
+    <string name="nav_destination_idols">アイドル</string>
+    <!-- nav.destination.polls: 下のタブ・行き先の名前。imas-core の AppDestination::label と同じ文言にする (テストが見る) -->
+    <string name="nav_destination_polls">みんなの投票</string>
+    <!-- nav.destination.produce: 下のタブ・行き先の名前。imas-core の AppDestination::label と同じ文言にする (テストが見る)。P = プロデューサー -->
+    <string name="nav_destination_produce">Pデスク</string>
+    <!-- nav.destination.schedule: 下のタブ・行き先の名前。imas-core の AppDestination::label と同じ文言にする (テストが見る) -->
+    <string name="nav_destination_schedule">スケジュール</string>
+    <!-- nav.destination.songs: 下のタブ・行き先の名前。imas-core の AppDestination::label と同じ文言にする (テストが見る) -->
+    <string name="nav_destination_songs">楽曲</string>
+    <!-- nav.destination.stats: 下のタブ・行き先の名前。imas-core の AppDestination::label と同じ文言にする (テストが見る) -->
+    <string name="nav_destination_stats">調べる</string>
+    <!-- nav.destination.tag_activity: 下のタブ・行き先の名前。imas-core の AppDestination::label と同じ文言にする (テストが見る) -->
+    <string name="nav_destination_tag_activity">タグの動き</string>
+    <!-- nav.destination.timeline: 下のタブ・行き先の名前。imas-core の AppDestination::label と同じ文言にする (テストが見る) -->
+    <string name="nav_destination_timeline">年表</string>
+    <!-- nav.unread.a11y: 下のタブの未読の数の読み上げ。label はタブの名前 -->
+    <string name="nav_unread_a11y">%1$s (未読 %2$d 件)</string>
+</resources>

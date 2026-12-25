@@ -1,5 +1,7 @@
 package com.fugaif.imaslivedb.ui.idols
 
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.settings.MeTopBarButton
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.heading
@@ -157,7 +159,7 @@ fun IdolListScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(if (tab == 0) "アイドル" else "ユニット", fontWeight = FontWeight.Bold) },
+                title = { Text((if (tab == 0) L10n.Idols.listTabIdols else L10n.Idols.listTabUnits).resolve(), fontWeight = FontWeight.Bold) },
                 navigationIcon = { MeTopBarButton() },
                 actions = {
                     IconButton(onClick = {
@@ -170,7 +172,7 @@ fun IdolListScreen(
                         val isGrid = if (tab == 0) state.listMode == IdolListMode.GRID else unitState.listMode == UnitListMode.GRID
                         Icon(
                             if (isGrid) Icons.Filled.ViewList else Icons.Filled.GridView,
-                            contentDescription = if (isGrid) "リスト表示" else "グリッド表示"
+                            contentDescription = (if (isGrid) L10n.Units.listViewModeListA11y else L10n.Units.listViewModeGridA11y).resolve()
                         )
                     }
                     if (tab == 0) {
@@ -188,7 +190,7 @@ fun IdolListScreen(
     ) { innerPadding ->
         Column(modifier = Modifier.padding(innerPadding).fillMaxSize()) {
             ImasSegmented(
-                labels = listOf("アイドル", "ユニット"),
+                labels = listOf(L10n.Idols.listTabIdols.resolve(), L10n.Idols.listTabUnits.resolve()),
                 selection = tab, onSelect = { tab = it },
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)
             )

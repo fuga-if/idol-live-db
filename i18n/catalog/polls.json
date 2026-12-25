@@ -4,9 +4,6 @@
   ],
   "kind": "ui",
   "namespace": "polls",
-  "platforms": [
-    "ios"
-  ],
   "strings": {
     "subject.action.create": {
       "ja": "お題",
@@ -33,6 +30,14 @@
       "ja": "まだお題がありません",
       "ko": "아직 주제가 없어요",
       "note": "お題が 1 件も無いとき"
+    },
+    "subject.sign_in": {
+      "ja": "お題を作るにはログインが必要です",
+      "ko": "주제를 만들려면 로그인해야 해요",
+      "note": "未ログインで「＋ お題」を押したときの案内",
+      "platforms": [
+        "android"
+      ]
     },
     "subject.title": {
       "ja": "このお題",

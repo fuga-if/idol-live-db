@@ -4,9 +4,6 @@
   ],
   "kind": "ui",
   "namespace": "articles",
-  "platforms": [
-    "ios"
-  ],
   "strings": {
     "body.action.edit": {
       "ja": "記事を編集",
