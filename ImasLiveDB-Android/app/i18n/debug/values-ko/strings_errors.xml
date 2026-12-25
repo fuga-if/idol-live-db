@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/errors.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources>
+    <string name="errors_api_rate_limited">하루 한도에 도달했어요. 내일 다시 시도해 주세요</string>
+</resources>

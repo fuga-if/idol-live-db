@@ -4,184 +4,286 @@
   ],
   "kind": "ui",
   "namespace": "mypage",
-  "platforms": [
-    "ios"
-  ],
   "strings": {
     "about.app": {
       "ja": "アプリについて",
       "ko": "앱 소개",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "about.credits": {
       "ja": "クレジット",
       "ko": "크레딧",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "about.privacy": {
       "ja": "プライバシーポリシー",
       "ko": "개인정보 처리방침",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "about.section": {
       "ja": "アプリ情報",
       "ko": "앱 정보",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "about.support": {
       "ja": "サポート",
       "ko": "지원",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "about.terms": {
       "ja": "利用規約",
       "ko": "이용약관",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "about.unofficial": {
       "ja": "本アプリは非公式のファンメイドアプリです。",
       "ko": "이 앱은 비공식 팬 메이드 앱이에요.",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "about.version": {
       "ja": "アプリバージョン",
       "ko": "앱 버전",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "account.email": {
       "ja": "メールアドレス",
       "ko": "이메일 주소",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "account.logout": {
       "ja": "ログアウト",
       "ko": "로그아웃",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "account.logout_confirm": {
       "ja": "ログアウトしますか？",
       "ko": "로그아웃할까요?",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "account.method": {
       "ja": "ログイン",
       "ko": "로그인",
-      "note": "アカウントの行の見出し。右に「Apple」か「Google」"
+      "note": "アカウントの行の見出し。右に「Apple」か「Google」",
+      "platforms": [
+        "ios"
+      ]
     },
     "account.no_name": {
       "ja": "ユーザー",
       "ko": "사용자",
-      "note": "表示名が無いとき"
+      "note": "表示名が無いとき",
+      "platforms": [
+        "ios"
+      ]
     },
     "account.sign_in_note": {
       "ja": "ログインするとライブ・セトリ・楽曲データの編集や Good ができます",
       "ko": "로그인하면 라이브·세트리스트·곡 데이터를 편집하고 Good을 누를 수 있어요",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "account.signed_in": {
       "ja": "ログイン中",
       "ko": "로그인 중",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "account.signed_out": {
       "ja": "ログインしていません",
       "ko": "로그인하지 않았어요",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "account.signed_out_note": {
       "ja": "ログインすると編集・投票・ブログができます",
       "ko": "로그인하면 편집·투표·블로그를 할 수 있어요",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "account.title": {
       "ja": "アカウント",
       "ko": "계정",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "admin.moderation": {
       "ja": "ユーザーをモデレーション",
       "ko": "사용자 모더레이션",
-      "note": "管理者だけに出る"
+      "note": "管理者だけに出る",
+      "platforms": [
+        "ios"
+      ]
     },
     "admin.moderation_message": {
       "ja": "対象ユーザーの ID を入力すると編集履歴の確認・BAN・一括取り消しができます。",
       "ko": "대상 사용자의 ID를 입력하면 편집 기록 확인·BAN·일괄 되돌리기를 할 수 있어요.",
-      "note": "管理者だけに出る"
+      "note": "管理者だけに出る",
+      "platforms": [
+        "ios"
+      ]
     },
     "admin.note": {
       "ja": "対象ユーザー ID を指定して編集履歴の確認・BAN・一括取り消し、 全曲のサブスク再生可否チェック等を行います。",
       "ko": "대상 사용자 ID를 지정해 편집 기록 확인·BAN·일괄 되돌리기, 모든 곡의 구독 서비스 재생 가능 여부 확인 등을 해요.",
-      "note": "管理者だけに出る"
+      "note": "管理者だけに出る",
+      "platforms": [
+        "ios"
+      ]
     },
     "admin.playability": {
       "ja": "再生可否チェック (Apple Music)",
       "ko": "재생 가능 여부 확인 (Apple Music)",
-      "note": "管理者だけに出る"
+      "note": "管理者だけに出る",
+      "platforms": [
+        "ios"
+      ]
     },
     "admin.title": {
       "ja": "管理者",
       "ko": "관리자",
-      "note": "管理者だけに出る"
+      "note": "管理者だけに出る",
+      "platforms": [
+        "ios"
+      ]
     },
     "admin.user_id": {
       "ja": "ユーザー ID",
       "ko": "사용자 ID",
-      "note": "管理者だけに出る"
+      "note": "管理者だけに出る",
+      "platforms": [
+        "ios"
+      ]
     },
     "all": {
       "ja": "すべて",
       "ko": "전체",
-      "note": "絞り込みなし"
+      "note": "絞り込みなし",
+      "platforms": [
+        "ios"
+      ]
     },
     "apple_music.allow": {
       "ja": "Apple Music へのアクセスを許可",
       "ko": "Apple Music 접근 허용",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "apple_music.allow_in_settings": {
       "ja": "設定アプリで Apple Music を許可",
       "ko": "설정 앱에서 Apple Music 허용",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "apple_music.allow_note": {
       "ja": "許可するまで、曲は試聴 (30 秒) で鳴ります",
       "ko": "허용하기 전에는 30초 미리 듣기로 재생돼요",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "apple_music.no_plan": {
       "ja": "Apple Music の契約がありません",
       "ko": "Apple Music을 구독하고 있지 않아요",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "apple_music.no_plan_note": {
       "ja": "契約するまで、曲は試聴 (30 秒) で鳴ります",
       "ko": "구독하기 전에는 30초 미리 듣기로 재생돼요",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "apple_music.ready": {
       "ja": "フル尺で鳴らせます",
       "ko": "전체 재생할 수 있어요",
-      "note": "Apple Music の契約があるとき"
+      "note": "Apple Music の契約があるとき",
+      "platforms": [
+        "ios"
+      ]
     },
     "apple_music.ready_note": {
       "ja": "曲を鳴らすと歌詞を追いかけられます",
       "ko": "곡을 재생하면 가사를 따라갈 수 있어요",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "attended.empty_live": {
       "ja": "現地参加のライブがありません",
       "ko": "현장에서 참가한 라이브가 없어요",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "attended.empty_live_viewing": {
       "ja": "ライブビューイング参加のライブがありません",
       "ko": "라이브 뷰잉으로 참가한 라이브가 없어요",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "attended.empty_stream": {
       "ja": "配信参加のライブがありません",
       "ko": "스트리밍으로 참가한 라이브가 없어요",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "attended.title": {
       "ja": "参加したライブ",
@@ -191,7 +293,10 @@
     "backup.code": {
       "ja": "引き継ぎコード",
       "ko": "이전 코드",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "backup.code_expires": {
       "args": [
@@ -202,72 +307,114 @@
       ],
       "ja": "24時間有効・1回のみ使用可能です (期限: {time})",
       "ko": "24시간 동안 한 번만 쓸 수 있어요 (기한: {time})",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "backup.code_failed": {
       "ja": "引き継ぎコードの発行に失敗しました",
       "ko": "이전 코드를 발급하지 못했어요",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "backup.create_code": {
       "ja": "引き継ぎコードを発行する",
       "ko": "이전 코드 발급하기",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "backup.creating_code": {
       "ja": "発行中...",
       "ko": "발급 중...",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "backup.export_failed": {
       "ja": "バックアップの保存に失敗しました",
       "ko": "백업을 저장하지 못했어요",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "backup.note": {
       "ja": "担当/お気に入りはiCloudで自動バックアップされていますが、これは投票履歴・端末IDも含めた手動バックアップです。機種変更やAndroid版への移行、iCloudが使えない場合にご利用ください。同一端末からの復元でない場合は「端末IDも引き継ぐ」はオフのままにしてください。引き継ぎコードの発行・復元にはログインが必要です。ファイル保存はログイン不要です。",
       "ko": "담당/즐겨찾기는 iCloud에 자동으로 백업돼요. 이건 투표 기록·기기 ID까지 포함하는 수동 백업이에요. 기기를 바꾸거나 Android 버전으로 옮길 때, iCloud를 쓸 수 없을 때 이용해 주세요. 같은 기기에서 복원하는 게 아니라면 ‘기기 ID도 이전’은 꺼 두세요. 이전 코드를 발급하거나 복원하려면 로그인해야 해요. 파일 저장은 로그인하지 않아도 돼요.",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "backup.restore": {
       "ja": "復元",
       "ko": "복원",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "backup.restore_device_id": {
       "ja": "復元時に端末IDも引き継ぐ(上級者向け・通常はOFF)",
       "ko": "복원할 때 기기 ID도 이전 (고급 사용자용·보통은 OFF)",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "backup.restore_failed": {
       "ja": "復元に失敗しました",
       "ko": "복원하지 못했어요",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "backup.restore_file": {
       "ja": "ファイルから復元する",
       "ko": "파일에서 복원하기",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "backup.restored": {
       "ja": "復元しました",
       "ko": "복원했어요",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "backup.save_file": {
       "ja": "ファイルに保存する",
       "ko": "파일로 저장하기",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "backup.share_file": {
       "ja": "バックアップファイルを共有",
       "ko": "백업 파일 공유",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "backup.title": {
       "ja": "バックアップ",
       "ko": "백업",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "banner.count": {
       "args": [
@@ -278,12 +425,18 @@
       ],
       "ja": "{count} 件",
       "ko": "{count}건",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "banner.load": {
       "ja": "読み込む",
       "ko": "불러오기",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "banner.loaded_at": {
       "args": [
@@ -294,92 +447,146 @@
       ],
       "ja": "{time} に読み込み",
       "ko": "{time}에 불러옴",
-      "note": "バナーの最後の読み込み。time は「12/21 9:12」"
+      "note": "バナーの最後の読み込み。time は「12/21 9:12」",
+      "platforms": [
+        "ios"
+      ]
     },
     "banner.loading": {
       "ja": "読み込み中…",
       "ko": "불러오는 중…",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "banner.message": {
       "ja": "ライブ ID と画像 URL の JSON ファイルの URL を入力してください。\n形式: {{\"ライブID\": \"画像URL\", ...}}",
       "ko": "라이브 ID와 이미지 URL이 담긴 JSON 파일의 URL을 입력해 주세요.\n형식: {{\"라이브 ID\": \"이미지 URL\", ...}}",
-      "note": "URL を入れるアラートの説明"
+      "note": "URL を入れるアラートの説明",
+      "platforms": [
+        "ios"
+      ]
     },
     "banner.note": {
       "ja": "アプリを開いたとき、1 日 1 回この URL が読み直され、新しいライブの分が足されます。画像はこの端末にだけ保存されます。",
       "ko": "앱을 열면 하루에 한 번 이 URL을 다시 읽어 새 라이브를 추가해요. 이미지는 이 기기에만 저장돼요.",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "banner.open": {
       "ja": "ライブのバナーを読み込む",
       "ko": "라이브 배너 불러오기",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "banner.title": {
       "ja": "ライブのバナー",
       "ko": "라이브 배너",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "brand_roles.note": {
       "ja": "担当は丸、メインは二重丸で P名刺の画像 (SNS に貼る画像) の担当ブランドに付きます。メインはいくつでも選べます。",
       "ko": "P 명함 이미지 (SNS에 올리는 이미지)의 담당 브랜드에 담당은 동그라미, 메인은 이중 동그라미로 표시돼요. 메인은 몇 개든 고를 수 있어요.",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "brand_roles.note_estimated": {
       "ja": "担当アイドルと参加した公演から組んだ見立てです。動かすと決まります。担当は丸、メインは二重丸で P名刺の画像 (SNS に貼る画像) の担当ブランドに付きます。メインはいくつでも選べます。",
       "ko": "담당 아이돌과 참가한 공연을 바탕으로 짐작한 값이에요. 움직이면 확정돼요. P 명함 이미지 (SNS에 올리는 이미지)의 담당 브랜드에 담당은 동그라미, 메인은 이중 동그라미로 표시돼요. 메인은 몇 개든 고를 수 있어요.",
-      "note": "まだ自分で決めていないとき。後半は brand_roles.note と同じ"
+      "note": "まだ自分で決めていないとき。後半は brand_roles.note と同じ",
+      "platforms": [
+        "ios"
+      ]
     },
     "brand_roles.prompt": {
       "ja": "担当しているブランドを選んでください。P名刺の画像 (SNS に貼る画像) の担当ブランドの丸になります。あとから設定 (マイページ) で直せます。",
       "ko": "담당하는 브랜드를 골라 주세요. P 명함 이미지 (SNS에 올리는 이미지)의 담당 브랜드에 동그라미로 표시돼요. 나중에 설정 (마이페이지)에서 고칠 수 있어요.",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "brand_roles.title": {
       "ja": "担当ブランド",
       "ko": "담당 브랜드",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "collection.include_stream": {
       "ja": "配信参加も回収に含める",
       "ko": "스트리밍 참가도 회수에 포함",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "collection.note": {
       "ja": "回収はリアルライブ(ライブ/フェス)の現地参加のみが対象です。配信でしか観られない方は、配信参加も回収に含められます。",
       "ko": "회수는 실제 라이브 (라이브/페스티벌)의 현장 참가만 대상이에요. 스트리밍으로만 볼 수 있다면 스트리밍 참가도 회수에 포함할 수 있어요.",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "collection.title": {
       "ja": "披露回収",
       "ko": "공연 회수",
-      "note": "ライブで生で聴いた曲の記録"
+      "note": "ライブで生で聴いた曲の記録",
+      "platforms": [
+        "ios"
+      ]
     },
     "contributions.breakdown": {
       "ja": "内訳",
       "ko": "내역",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "contributions.breakdown_note": {
       "ja": "1 回の編集がいくつもの種類にまたがるときは、それぞれに数えます。",
       "ko": "한 번의 편집이 여러 종류에 걸치면 종류마다 따로 세요.",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "contributions.goods": {
       "ja": "届いた Good",
       "ko": "받은 Good",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "contributions.last_week": {
       "ja": "先週の反響",
       "ko": "지난주 반응",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "contributions.last_week_note": {
       "ja": "あなたが入れたセトリの公演ページを見た人の数です。公演ごとに 1 人 1 回で数え、いくつも見た人はその数だけ数えます (のべ人数)。",
       "ko": "내가 입력한 세트리스트의 공연 페이지를 본 사람 수예요. 공연마다 1명당 한 번씩 세고, 여러 공연을 본 사람은 그 수만큼 세요 (누적 인원).",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "contributions.line_likes": {
       "args": [
@@ -390,97 +597,154 @@
       ],
       "ja": "ここ好き {number}",
       "ko": "여기 좋아 {number}",
-      "note": "歌詞の好きな行に付く印の数"
+      "note": "歌詞の好きな行に付く印の数",
+      "platforms": [
+        "ios"
+      ]
     },
     "contributions.lyrics": {
       "ja": "公開された歌詞",
       "ko": "공개된 가사",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "contributions.lyrics_note": {
       "ja": "あなたの投稿で公開された歌詞と、いまの「ここ好き」の数です。",
       "ko": "내 게시물로 공개된 가사와 지금의 ‘여기 좋아’ 수예요.",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "contributions.open_edits": {
       "ja": "自分の編集を確認・取り消す",
       "ko": "내 편집 확인·되돌리기",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "contributions.open_edits_note": {
       "ja": "ライブ・楽曲・セトリの編集履歴",
       "ko": "라이브·곡·세트리스트 편집 기록",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "contributions.title": {
       "ja": "マイ投稿",
       "ko": "내 게시물",
-      "note": "画面の題"
+      "note": "画面の題",
+      "platforms": [
+        "ios"
+      ]
     },
     "contributions.total": {
       "ja": "コミュニティへの投稿累計",
       "ko": "커뮤니티 누적 게시 수",
-      "note": "数字の見出し"
+      "note": "数字の見出し",
+      "platforms": [
+        "ios"
+      ]
     },
     "contributions.total_note": {
       "ja": "アプリから入れた編集の件数です。取り消された編集も数えます。",
       "ko": "앱에서 편집한 건수예요. 되돌려진 편집도 포함해요.",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "contributions.viewed_shows": {
       "ja": "見られた公演",
       "ko": "조회된 공연",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "contributions.viewers": {
       "ja": "セトリを見た人 (のべ)",
       "ko": "세트리스트를 본 사람 (누적)",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "delete_account.confirm": {
       "ja": "削除する",
       "ko": "삭제",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "delete_account.failed": {
       "ja": "削除に失敗しました",
       "ko": "삭제하지 못했어요",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "delete_account.message": {
       "ja": "サーバー上のあなたの編集・Good・予想・ユーザー情報がすべて削除され、サインアウトされます。この操作は取り消せません。",
       "ko": "서버에 있는 내 편집·Good·예상·사용자 정보가 모두 삭제되고 로그아웃돼요. 이 작업은 되돌릴 수 없어요.",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "delete_account.open": {
       "ja": "アカウントを削除",
       "ko": "계정 삭제",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "delete_account.title": {
       "ja": "アカウントを削除しますか?",
       "ko": "계정을 삭제할까요?",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "edits.empty.message": {
       "ja": "ライブ・楽曲・セトリを編集すると、ここに履歴が残り、後から取り消せます。",
       "ko": "라이브·곡·세트리스트를 편집하면 여기에 기록이 남고 나중에 되돌릴 수 있어요.",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "edits.empty.title": {
       "ja": "まだ編集がありません",
       "ko": "아직 편집이 없어요",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "edits.revert.confirm": {
       "ja": "取り消す",
       "ko": "되돌리기",
-      "note": "編集を元に戻すボタン"
+      "note": "編集を元に戻すボタン",
+      "platforms": [
+        "ios"
+      ]
     },
     "edits.revert.conflict": {
       "ja": "別のユーザーがこの後に編集したため取り消せませんでした。",
       "ko": "다른 사용자가 이후에 편집해서 되돌리지 못했어요.",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "edits.revert.error": {
       "args": [
@@ -491,7 +755,10 @@
       ],
       "ja": "取り消しに失敗しました: {reason}",
       "ko": "되돌리지 못했어요: {reason}",
-      "note": "reason は OS のエラー文"
+      "note": "reason は OS のエラー文",
+      "platforms": [
+        "ios"
+      ]
     },
     "edits.revert.failed": {
       "args": [
@@ -502,7 +769,10 @@
       ],
       "ja": "取り消せませんでした ({reason})。",
       "ko": "되돌리지 못했어요 ({reason}).",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "edits.revert.message": {
       "args": [
@@ -513,92 +783,146 @@
       ],
       "ja": "「{name}」を編集前の状態に戻します。この操作も履歴に記録されます。",
       "ko": "‘{name}’ 항목을 편집 전 상태로 되돌려요. 이 작업도 기록에 남아요.",
-      "note": "name は編集の内容"
+      "note": "name は編集の内容",
+      "platforms": [
+        "ios"
+      ]
     },
     "edits.revert.title": {
       "ja": "この編集を取り消しますか？",
       "ko": "이 편집을 되돌릴까요?",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "edits.reverted": {
       "ja": "差戻し済み",
       "ko": "되돌림 완료",
-      "note": "取り消した編集の札"
+      "note": "取り消した編集の札",
+      "platforms": [
+        "ios"
+      ]
     },
     "edits.title": {
       "ja": "自分の編集",
       "ko": "내 편집",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "favorites.events": {
       "ja": "ライブ",
       "ko": "라이브",
-      "note": "お気に入りの切り替え"
+      "note": "お気に入りの切り替え",
+      "platforms": [
+        "ios"
+      ]
     },
     "favorites.idols": {
       "ja": "アイドル",
       "ko": "아이돌",
-      "note": "お気に入りの切り替え"
+      "note": "お気に入りの切り替え",
+      "platforms": [
+        "ios"
+      ]
     },
     "favorites.no_events": {
       "ja": "お気に入りのライブがありません",
       "ko": "즐겨찾기한 라이브가 없어요",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "favorites.no_idols": {
       "ja": "お気に入りのアイドルがいません",
       "ko": "즐겨찾기한 아이돌이 없어요",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "favorites.no_songs": {
       "ja": "お気に入りの曲がありません",
       "ko": "즐겨찾기한 곡이 없어요",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "favorites.songs": {
       "ja": "曲",
       "ko": "곡",
-      "note": "お気に入りの切り替え"
+      "note": "お気に入りの切り替え",
+      "platforms": [
+        "ios"
+      ]
     },
     "favorites.title": {
       "ja": "お気に入り",
       "ko": "즐겨찾기",
-      "note": "画面の題"
+      "note": "画面の題",
+      "platforms": [
+        "ios"
+      ]
     },
     "how_to.open": {
       "ja": "使い方を見る",
       "ko": "사용법 보기",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "how_to.title": {
       "ja": "使い方",
       "ko": "사용법",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "image_import.action": {
       "ja": "インポート",
       "ko": "가져오기",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "image_import.brands": {
       "ja": "ブランド画像をインポート",
       "ko": "브랜드 이미지 가져오기",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "image_import.brands_message": {
       "ja": "ブランド名(または short_name / id)と画像URLのJSONファイルのURLを入力してください。\n形式: {{\"765AS\": \"画像URL\", ...}}",
       "ko": "브랜드 이름 (또는 short_name / id)과 이미지 URL이 담긴 JSON 파일의 URL을 입력해 주세요.\n형식: {{\"765AS\": \"이미지 URL\", ...}}",
-      "note": "URL を入れるアラートの説明"
+      "note": "URL を入れるアラートの説明",
+      "platforms": [
+        "ios"
+      ]
     },
     "image_import.brands_title": {
       "ja": "ブランド画像インポート",
       "ko": "브랜드 이미지 가져오기",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "image_import.clear": {
       "ja": "カスタム画像を全削除",
       "ko": "커스텀 이미지 모두 삭제",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "image_import.failures": {
       "args": [
@@ -609,77 +933,122 @@
       ],
       "ja": "失敗内訳 ({count} 件)",
       "ko": "실패 내역 ({count}건)",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "image_import.idols": {
       "ja": "キャラクター画像をインポート",
       "ko": "캐릭터 이미지 가져오기",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "image_import.idols_message": {
       "ja": "アイドル名と画像URLのJSONファイルのURLを入力してください。\n形式: {{\"アイドル名\": \"画像URL\", ...}}",
       "ko": "아이돌 이름과 이미지 URL이 담긴 JSON 파일의 URL을 입력해 주세요.\n형식: {{\"아이돌 이름\": \"이미지 URL\", ...}}",
-      "note": "URL を入れるアラートの説明"
+      "note": "URL を入れるアラートの説明",
+      "platforms": [
+        "ios"
+      ]
     },
     "image_import.idols_title": {
       "ja": "画像一括インポート",
       "ko": "이미지 한꺼번에 가져오기",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "image_import.note": {
       "ja": "型紙 JSON をダウンロード → URL を埋めて GitHub Gist 等にアップ → そのファイル URL をインポートに貼り付け。既存画像は上書きされます。",
       "ko": "템플릿 JSON 다운로드 → URL을 채워 GitHub Gist 등에 업로드 → 그 파일 URL을 가져오기에 붙여 넣기. 기존 이미지는 덮어써요.",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "image_import.template_brands": {
       "ja": "型紙 JSON をダウンロード (ブランド)",
       "ko": "템플릿 JSON 다운로드 (브랜드)",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "image_import.template_idols": {
       "ja": "型紙 JSON をダウンロード (アイドル)",
       "ko": "템플릿 JSON 다운로드 (아이돌)",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "image_import.template_units": {
       "ja": "型紙 JSON をダウンロード (ユニット)",
       "ko": "템플릿 JSON 다운로드 (유닛)",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "image_import.title": {
       "ja": "画像インポート",
       "ko": "이미지 가져오기",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "image_import.units": {
       "ja": "ユニット画像をインポート",
       "ko": "유닛 이미지 가져오기",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "image_import.units_message": {
       "ja": "ユニット名(または id)と画像URLのJSONファイルのURLを入力してください。\n形式: {{\"S.E.M\": \"画像URL\", ...}}",
       "ko": "유닛 이름 (또는 id)과 이미지 URL이 담긴 JSON 파일의 URL을 입력해 주세요.\n형식: {{\"S.E.M\": \"이미지 URL\", ...}}",
-      "note": "URL を入れるアラートの説明"
+      "note": "URL を入れるアラートの説明",
+      "platforms": [
+        "ios"
+      ]
     },
     "image_import.units_title": {
       "ja": "ユニット画像インポート",
       "ko": "유닛 이미지 가져오기",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "inbox.empty": {
       "ja": "お知らせはありません",
       "ko": "공지가 없어요",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "inbox.mark_all_read": {
       "ja": "すべて既読",
       "ko": "모두 읽음",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "inbox.title": {
       "ja": "お知らせ",
       "ko": "공지",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "item_count": {
       "args": [
@@ -690,7 +1059,10 @@
       ],
       "ja": "{count}件",
       "ko": "{count}건",
-      "note": "一覧の件数"
+      "note": "一覧の件数",
+      "platforms": [
+        "ios"
+      ]
     },
     "load_failed": {
       "args": [
@@ -701,77 +1073,122 @@
       ],
       "ja": "読み込みに失敗しました: {reason}",
       "ko": "불러오지 못했어요: {reason}",
-      "note": "reason は OS のエラー文"
+      "note": "reason は OS のエラー文",
+      "platforms": [
+        "ios"
+      ]
     },
     "loading": {
       "ja": "読み込み中...",
       "ko": "불러오는 중...",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "mastery.note": {
       "ja": "段の数と名前を変えられます。段を減らすと、その段の曲は 1 つ下に移ります (記録は消えません)。",
       "ko": "단계의 수와 이름을 바꿀 수 있어요. 단계를 줄이면 그 단계의 곡은 한 단계 아래로 옮겨져요 (기록은 지워지지 않아요).",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "mastery.steps": {
       "ja": "習熟度の段階",
       "ko": "숙련도 단계",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "mastery.title": {
       "ja": "習熟度",
       "ko": "숙련도",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "me": {
       "ja": "自分",
       "ko": "나",
-      "note": "自分のアカウントの画面の題"
+      "note": "自分のアカウントの画面の題",
+      "platforms": [
+        "ios"
+      ]
     },
     "menu.a11y": {
       "ja": "メニュー",
       "ko": "메뉴",
-      "note": "左上の自分のアイコンの読み上げ (押すと横メニュー)"
+      "note": "左上の自分のアイコンの読み上げ (押すと横メニュー)",
+      "platforms": [
+        "ios"
+      ]
     },
     "menu.attended": {
       "ja": "参加",
       "ko": "참가",
-      "note": "後ろに参加した公演の数が付く"
+      "note": "後ろに参加した公演の数が付く",
+      "platforms": [
+        "ios"
+      ]
     },
     "menu.card": {
       "ja": "P名刺",
       "ko": "P 명함",
-      "note": "プロデューサーの名刺"
+      "note": "プロデューサーの名刺",
+      "platforms": [
+        "ios"
+      ]
     },
     "menu.no_name": {
       "ja": "アカウント",
       "ko": "계정",
-      "note": "表示名が無いときに menu.signed_in.a11y に入る"
+      "note": "表示名が無いときに menu.signed_in.a11y に入る",
+      "platforms": [
+        "ios"
+      ]
     },
     "menu.notes": {
       "ja": "ブログ",
       "ko": "블로그",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "menu.play": {
       "ja": "遊ぶ",
       "ko": "놀기",
-      "note": "クイズ・ガチャなど"
+      "note": "クイズ・ガチャなど",
+      "platforms": [
+        "ios"
+      ]
     },
     "menu.polls": {
       "ja": "お題",
       "ko": "주제",
-      "note": "投票のお題の画面"
+      "note": "投票のお題の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "menu.records": {
       "ja": "記録",
       "ko": "기록",
-      "note": "横メニューの項目。参加したライブなどの一覧"
+      "note": "横メニューの項目。参加したライブなどの一覧",
+      "platforms": [
+        "ios"
+      ]
     },
     "menu.research": {
       "ja": "しらべる",
       "ko": "찾아보기",
-      "note": "横メニューの項目。年表・統計・用語など"
+      "note": "横メニューの項目。年表・統計・用語など",
+      "platforms": [
+        "ios"
+      ]
     },
     "menu.signed_in.a11y": {
       "args": [
@@ -782,62 +1199,98 @@
       ],
       "ja": "メニュー ({name})",
       "ko": "메뉴 ({name})",
-      "note": "左上の自分のアイコンの読み上げ。name は表示名"
+      "note": "左上の自分のアイコンの読み上げ。name は表示名",
+      "platforms": [
+        "ios"
+      ]
     },
     "notification.allow": {
       "ja": "通知を許可する",
       "ko": "알림 허용하기",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "notification.birthday": {
       "ja": "担当アイドルの誕生日",
       "ko": "담당 아이돌의 생일",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "notification.denied": {
       "ja": "通知が拒否されています。設定アプリから許可してください。",
       "ko": "알림이 꺼져 있어요. 설정 앱에서 허용해 주세요.",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "notification.live_week": {
       "ja": "ライブ1週間前",
       "ko": "라이브 일주일 전",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "notification.monday": {
       "ja": "月曜が近いことを知らせる (日曜 20:00)",
       "ko": "월요일이 다가온다고 알리기 (일요일 20:00)",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "notification.note": {
       "ja": "お気に入りまたは参加マークしたイベントにライブ前・チケット通知を送ります。",
       "ko": "즐겨찾기하거나 참가로 표시한 이벤트의 라이브 전·티켓 알림을 보내요.",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "notification.ticket": {
       "ja": "チケット締切・当落通知",
       "ko": "티켓 마감·추첨 결과 알림",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "notification.title": {
       "ja": "通知",
       "ko": "알림",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "oshi.empty.message": {
       "ja": "アイドル詳細の「担当」を付けると、ここに並びます。",
       "ko": "아이돌 상세 화면에서 ‘담당’을 누르면 여기에 표시돼요.",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "oshi.empty.title": {
       "ja": "担当アイドルがいません",
       "ko": "담당 아이돌이 없어요",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "oshi.title": {
       "ja": "担当アイドル",
       "ko": "담당 아이돌",
-      "note": "画面の題・横メニューの項目"
+      "note": "画面の題・横メニューの項目",
+      "platforms": [
+        "ios"
+      ]
     },
     "people_count": {
       "args": [
@@ -848,92 +1301,146 @@
       ],
       "ja": "{count}人",
       "ko": "{count}명",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "privacy.credit": {
       "ja": "公演ページに名前を載せる",
       "ko": "공연 페이지에 이름 표시",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "privacy.credit_note": {
       "ja": "セトリを入れた公演の末尾に出ます",
       "ko": "세트리스트를 입력한 공연의 맨 아래에 나와요",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "privacy.failed": {
       "ja": "設定を変更できませんでした",
       "ko": "설정을 바꾸지 못했어요",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "privacy.title": {
       "ja": "公開の設定",
       "ko": "공개 설정",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "privacy.voter": {
       "ja": "投票に添える属性",
       "ko": "투표에 함께 보내는 정보",
-      "note": "年代などの答えた属性"
+      "note": "年代などの答えた属性",
+      "platforms": [
+        "ios"
+      ]
     },
     "privacy.voter_note": {
       "ja": "答えた属性をすべての票に添えます",
       "ko": "답한 속성을 모든 표에 붙여요",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "privacy.writer_page": {
       "ja": "書き手のページを見る",
       "ko": "작성자 페이지 보기",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "privacy.writer_page_note": {
       "ja": "ほかの人から見えるブログの一覧",
       "ko": "다른 사람에게 보이는 블로그 목록",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "profile.change_image.a11y": {
       "ja": "プロフィール画像を変える",
       "ko": "프로필 이미지 바꾸기",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "profile.choose_handle": {
       "ja": "ID を決める",
       "ko": "ID 정하기",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "profile.edit": {
       "ja": "プロフィールを編集",
       "ko": "프로필 편집",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "profile.edit_note": {
       "ja": "画像・表示名・書き手の ID",
       "ko": "이미지·표시 이름·작성자 ID",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "profile.handle": {
       "ja": "書き手の ID",
       "ko": "작성자 ID",
-      "note": "ブログを書く人の @ID"
+      "note": "ブログを書く人の @ID",
+      "platforms": [
+        "ios"
+      ]
     },
     "profile.handle_note": {
       "ja": "ブログの書き手のページの住所になります",
       "ko": "블로그 작성자 페이지의 주소가 돼요",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "profile.name": {
       "ja": "表示名",
       "ko": "표시 이름",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "profile.name_failed": {
       "ja": "表示名の保存に失敗",
       "ko": "표시 이름을 저장하지 못했어요",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "profile.name_limit": {
       "ja": "今日はこれ以上、表示名を変更できません。明日また試してください",
       "ko": "오늘은 표시 이름을 더 바꿀 수 없어요. 내일 다시 시도해 주세요",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "profile.name_note": {
       "args": [
@@ -944,47 +1451,74 @@
       ],
       "ja": "ブログ・お題・公演ページのクレジットに出る名前です ({max} 文字まで)",
       "ko": "블로그·주제·공연 페이지의 크레딧에 나오는 이름이에요 (최대 {max}자)",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "settings": {
       "ja": "設定",
       "ko": "설정",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "settings.banner_cards": {
       "ja": "ライブ一覧をバナーで並べる",
       "ko": "라이브 목록을 배너로 보기",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "settings.banner_cards_note": {
       "ja": "バナーを読み込んだライブだけ、バナー付きのカードで出ます",
       "ko": "배너를 불러온 라이브만 배너가 있는 카드로 나와요",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "settings.default_brand": {
       "ja": "デフォルトブランド",
       "ko": "기본 브랜드",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "settings.intro_quiz_bar": {
       "ja": "曲一覧にイントロドン導線を表示",
       "ko": "곡 목록에 인트로돈 바로가기 표시",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "settings.performer_name": {
       "ja": "セトリの歌唱者",
       "ko": "세트리스트의 가창자",
-      "note": "アイドル名と声優名のどちらで出すか"
+      "note": "アイドル名と声優名のどちらで出すか",
+      "platforms": [
+        "ios"
+      ]
     },
     "settings.short_event_name": {
       "ja": "ライブ名を省略表示",
       "ko": "라이브 이름 줄여서 표시",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "settings.tab_bar": {
       "ja": "タブバー",
       "ko": "탭 바",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "show_count": {
       "args": [
@@ -995,7 +1529,10 @@
       ],
       "ja": "{count}公演",
       "ko": "공연 {count}회",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "song_count": {
       "args": [
@@ -1006,283 +1543,451 @@
       ],
       "ja": "{count}曲",
       "ko": "{count}곡",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "spotify.account": {
       "ja": "Spotify アカウント",
       "ko": "Spotify 계정",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "spotify.client_id_prompt": {
       "ja": "32 文字の英数字",
       "ko": "영문자와 숫자 32자",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "spotify.connect": {
       "ja": "Spotify と連携",
       "ko": "Spotify 연결",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "spotify.connect_note": {
       "ja": "自分の Spotify アプリの Client ID で使います",
       "ko": "내가 만든 Spotify 앱의 Client ID로 사용해요",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "spotify.connected": {
       "ja": "連携中",
       "ko": "연결됨",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "spotify.connected_note": {
       "ja": "Spotify でフル尺で鳴らし、書き出せます",
       "ko": "Spotify로 전체 재생하고 내보낼 수 있어요",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "spotify.create_app": {
       "ja": "Spotify のアプリを作る",
       "ko": "Spotify 앱 만들기",
-      "note": "Spotify の開発者画面で作るアプリ"
+      "note": "Spotify の開発者画面で作るアプリ",
+      "platforms": [
+        "ios"
+      ]
     },
     "spotify.disconnect": {
       "ja": "連携を解除",
       "ko": "연결 해제",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "spotify.disconnect_confirm": {
       "ja": "解除する",
       "ko": "해제",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "spotify.disconnect_forget": {
       "ja": "Client ID も消して解除する",
       "ko": "Client ID도 지우고 해제하기",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "spotify.disconnect_note": {
       "ja": "Spotify 側の許可も外すときは、Spotify のアカウント設定の「アプリ」から外します。",
       "ko": "Spotify 쪽 권한도 없애려면 Spotify 계정 설정의 ‘앱’에서 해제해 주세요.",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "spotify.disconnect_title": {
       "ja": "Spotify との連携を解除しますか？",
       "ko": "Spotify 연결을 해제할까요?",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "spotify.feature_export": {
       "ja": "自分のプレイリストを Spotify に書き出せます。",
       "ko": "내 플레이리스트를 Spotify로 내보낼 수 있어요.",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "spotify.feature_open": {
       "ja": "曲の画面の「…」から、その曲を Spotify で開けます。",
       "ko": "곡 화면의 ‘…’에서 그 곡을 Spotify로 열 수 있어요.",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "spotify.feature_play": {
       "ja": "曲を Spotify でフル尺で鳴らし、歌詞を追いかけられます (Spotify Premium が要ります)。",
       "ko": "곡을 Spotify로 전체 재생하면서 가사를 따라갈 수 있어요 (Spotify Premium 필요).",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "spotify.feature_setlist": {
       "ja": "セトリの右上の音符から、公演のセトリを Spotify のプレイリストにできます。",
       "ko": "세트리스트 오른쪽 위의 음표를 누르면 공연 세트리스트를 Spotify 플레이리스트로 만들 수 있어요.",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "spotify.features": {
       "ja": "できること",
       "ko": "할 수 있는 일",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "spotify.full_playback": {
       "ja": "フル再生",
       "ko": "전곡 재생",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "spotify.full_playback_note": {
       "ja": "Spotify で鳴らすときは、音は Spotify アプリから出ます。鳴らす前に一度 Spotify アプリを開いておいてください。",
       "ko": "Spotify로 재생하면 소리는 Spotify 앱에서 나와요. 재생하기 전에 Spotify 앱을 한 번 열어 주세요.",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "spotify.full_playback_service": {
       "ja": "フル尺で鳴らす",
       "ko": "전체 재생에 쓸 서비스",
-      "note": "Apple Music か Spotify を選ぶ行"
+      "note": "Apple Music か Spotify を選ぶ行",
+      "platforms": [
+        "ios"
+      ]
     },
     "spotify.how_to": {
       "ja": "図つきの手順を見る",
       "ko": "그림으로 순서 보기",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "spotify.how_to_note": {
       "ja": "Spotify の画面のどこを押すかを絵で案内します",
       "ko": "Spotify 화면에서 어디를 누르는지 그림으로 안내해요",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "spotify.open_create_app": {
       "ja": "アプリを作る画面を開く",
       "ko": "앱 만들기 화면 열기",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "spotify.sign_in": {
       "ja": "Spotify にログイン",
       "ko": "Spotify에 로그인",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "spotify.sign_in_again": {
       "ja": "もう一度ログイン",
       "ko": "다시 로그인",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "spotify.sign_in_again_note": {
       "ja": "曲を鳴らす許可を足すためです。Client ID はそのまま使います。",
       "ko": "재생 권한을 추가하기 위해서예요. Client ID는 그대로 사용해요.",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "spotify.sign_in_again_title": {
       "ja": "Spotify で鳴らすには、もう一度ログインが要ります",
       "ko": "Spotify로 재생하려면 다시 로그인해야 해요",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "spotify.sign_in_failed": {
       "ja": "Spotify にログインできませんでした",
       "ko": "Spotify에 로그인하지 못했어요",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "spotify.trouble": {
       "ja": "うまくいかないとき",
       "ko": "잘 안될 때",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "stats.events": {
       "ja": "イベント数",
       "ko": "이벤트 수",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "stats.idols": {
       "ja": "アイドル数",
       "ko": "아이돌 수",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "stats.shows": {
       "ja": "公演数",
       "ko": "공연 수",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "stats.songs": {
       "ja": "楽曲数",
       "ko": "곡 수",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "stats.title": {
       "ja": "データ統計",
       "ko": "데이터 통계",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "stop": {
       "ja": "やめる",
       "ko": "그만두기",
-      "note": "確認で何もせず閉じるボタン"
+      "note": "確認で何もせず閉じるボタン",
+      "platforms": [
+        "ios"
+      ]
     },
     "sync.full": {
       "ja": "全データ同期",
       "ko": "전체 데이터 동기화",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "sync.incremental": {
       "ja": "差分更新",
       "ko": "새 데이터만 받아 오기",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "sync.title": {
       "ja": "データ同期",
       "ko": "데이터 동기화",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "text_size.l": {
       "ja": "大",
       "ko": "크게",
-      "note": "文字サイズの段"
+      "note": "文字サイズの段",
+      "platforms": [
+        "ios"
+      ]
     },
     "text_size.m": {
       "ja": "中",
       "ko": "보통",
-      "note": "文字サイズの段"
+      "note": "文字サイズの段",
+      "platforms": [
+        "ios"
+      ]
     },
     "text_size.preview": {
       "ja": "プレビュー",
       "ko": "미리 보기",
-      "note": "選んだ文字サイズの見え方"
+      "note": "選んだ文字サイズの見え方",
+      "platforms": [
+        "ios"
+      ]
     },
     "text_size.s": {
       "ja": "小",
       "ko": "작게",
-      "note": "文字サイズの段"
+      "note": "文字サイズの段",
+      "platforms": [
+        "ios"
+      ]
     },
     "text_size.sample": {
       "ja": "ストレイライト ・ 全員",
       "ko": "ストレイライト ・ 전원",
       "note": "文字サイズの見本。ストレイライトはユニット名なのでそのまま",
+      "platforms": [
+        "ios"
+      ],
       "verbatim_ok": true
     },
     "text_size.title": {
       "ja": "文字サイズ",
       "ko": "글자 크기",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "text_size.xl": {
       "ja": "特大",
       "ko": "최대",
-      "note": "文字サイズの段"
+      "note": "文字サイズの段",
+      "platforms": [
+        "ios"
+      ]
     },
     "text_size.xs": {
       "ja": "極小",
       "ko": "최소",
-      "note": "文字サイズの段"
+      "note": "文字サイズの段",
+      "platforms": [
+        "ios"
+      ]
     },
     "theme.no_oshi": {
       "ja": "アイドル詳細で担当(推し)に設定すると、ここで色を選べます。",
       "ko": "아이돌 상세 화면에서 담당 (최애)으로 설정하면 여기에서 색을 고를 수 있어요.",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "theme.note": {
       "ja": "ONにすると、選んだ担当のイメージカラーがアプリ全体のアクセントカラーになります。",
       "ko": "켜면 고른 담당의 이미지 컬러가 앱 전체의 강조 색이 돼요.",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "theme.pick": {
       "ja": "テーマにする担当",
       "ko": "테마로 쓸 담당",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "theme.title": {
       "ja": "テーマ",
       "ko": "테마",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "theme.use_oshi": {
       "ja": "担当の色をテーマに使う",
       "ko": "담당 색을 테마로 사용",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "too_many_requests": {
       "ja": "操作が多すぎます。しばらく待ってからお試しください。",
       "ko": "요청이 너무 많아요. 잠시 후 다시 시도해 주세요.",
-      "note": "マイページ"
+      "note": "マイページ",
+      "platforms": [
+        "ios"
+      ]
     },
     "unit.items": {
       "ja": "件",
       "ko": "건",
-      "note": "前に数が付く"
+      "note": "前に数が付く",
+      "platforms": [
+        "ios"
+      ]
     },
     "unit.people": {
       "ja": "人",
       "ko": "명",
-      "note": "前に数が付く"
+      "note": "前に数が付く",
+      "platforms": [
+        "ios"
+      ]
     },
     "unit.shows": {
       "ja": "公演",
       "ko": "회",
-      "note": "公演の数の単位。前に数が付く"
+      "note": "公演の数の単位。前に数が付く",
+      "platforms": [
+        "ios"
+      ]
     }
   }
 }

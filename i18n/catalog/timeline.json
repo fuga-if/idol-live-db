@@ -4,29 +4,38 @@
   ],
   "kind": "ui",
   "namespace": "timeline",
-  "platforms": [
-    "ios"
-  ],
   "strings": {
     "all_brands": {
       "ja": "全ブランド",
       "ko": "전체 브랜드",
-      "note": "絞らない札"
+      "note": "絞らない札",
+      "platforms": [
+        "ios"
+      ]
     },
     "empty.message": {
       "ja": "このブランドにはまだライブ・楽曲の日付が登録されていません。",
       "ko": "이 브랜드에는 아직 라이브·곡의 날짜가 등록되지 않았어요.",
-      "note": "年表"
+      "note": "年表",
+      "platforms": [
+        "ios"
+      ]
     },
     "empty.title": {
       "ja": "年表を描けるデータがありません",
       "ko": "연표로 보여 줄 데이터가 없어요",
-      "note": "年表"
+      "note": "年表",
+      "platforms": [
+        "ios"
+      ]
     },
     "jump_now": {
       "ja": "今へ",
       "ko": "오늘로",
-      "note": "今日の位置へ動かす"
+      "note": "今日の位置へ動かす",
+      "platforms": [
+        "ios"
+      ]
     },
     "month.a11y": {
       "args": [
@@ -41,7 +50,10 @@
       ],
       "ja": "{year}年{month}月",
       "ko": "{year}년 {month}월",
-      "note": "帯の始まりと終わり。読み上げ"
+      "note": "帯の始まりと終わり。読み上げ",
+      "platforms": [
+        "ios"
+      ]
     },
     "period.a11y": {
       "args": [
@@ -56,7 +68,10 @@
       ],
       "ja": "{from}〜{to}",
       "ko": "{from}~{to}",
-      "note": "帯の期間。読み上げ"
+      "note": "帯の期間。読み上げ",
+      "platforms": [
+        "ios"
+      ]
     },
     "title_brand": {
       "args": [
@@ -67,7 +82,10 @@
       ],
       "ja": "{brand}の年表",
       "ko": "{brand} 연표",
-      "note": "画面の題"
+      "note": "画面の題",
+      "platforms": [
+        "ios"
+      ]
     },
     "year_range": {
       "args": [
@@ -82,27 +100,42 @@
       ],
       "ja": "{from}年 〜 {to}年",
       "ko": "{from}년 ~ {to}년",
-      "note": "年表"
+      "note": "年表",
+      "platforms": [
+        "ios"
+      ]
     },
     "zoom.a11y": {
       "ja": "表示倍率",
       "ko": "표시 배율",
-      "note": "読み上げ"
+      "note": "読み上げ",
+      "platforms": [
+        "ios"
+      ]
     },
     "zoom_default": {
       "ja": "標準",
       "ko": "기본",
-      "note": "倍率のメニュー"
+      "note": "倍率のメニュー",
+      "platforms": [
+        "ios"
+      ]
     },
     "zoom_fit": {
       "ja": "全体を表示",
       "ko": "전체 보기",
-      "note": "倍率のメニュー"
+      "note": "倍率のメニュー",
+      "platforms": [
+        "ios"
+      ]
     },
     "zoom_in": {
       "ja": "拡大",
       "ko": "확대",
-      "note": "倍率のメニュー"
+      "note": "倍率のメニュー",
+      "platforms": [
+        "ios"
+      ]
     }
   }
 }

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/call_guide.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources>
+    <string name="call_guide_network_error">통신 오류</string>
+</resources>

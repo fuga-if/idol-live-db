@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/design.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources>
+    <string name="design_note_down">아래로</string>
+    <string name="design_note_up">위로</string>
+    <string name="design_selected_a11y">선택됨</string>
+    <string name="design_unit_votes">표</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/design.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="ja" tools:ignore="MissingTranslation">
+    <!-- design.note.down: 共通の部品 -->
+    <string name="design_note_down">下へ</string>
+    <!-- design.note.up: 共通の部品 -->
+    <string name="design_note_up">上へ</string>
+    <!-- design.selected.a11y: 共通の部品 -->
+    <string name="design_selected_a11y">選択中</string>
+    <!-- design.unit.votes: 前に票数が付く -->
+    <string name="design_unit_votes">票</string>
+</resources>

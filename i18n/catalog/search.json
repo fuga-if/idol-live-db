@@ -4,14 +4,14 @@
   ],
   "kind": "ui",
   "namespace": "search",
-  "platforms": [
-    "ios"
-  ],
   "strings": {
     "ask_chat": {
       "ja": "チャットで聞く",
       "ko": "채팅으로 묻기",
-      "note": "検索"
+      "note": "検索",
+      "platforms": [
+        "ios"
+      ]
     },
     "cross_tab.count": {
       "args": [
@@ -26,17 +26,26 @@
       ],
       "ja": "{tab}に {count}",
       "ko": "{tab} {count}",
-      "note": "同じ語がほかのタブに何件あるかのチップ。tab はタブの名前"
+      "note": "同じ語がほかのタブに何件あるかのチップ。tab はタブの名前",
+      "platforms": [
+        "ios"
+      ]
     },
     "cross_tab.title": {
       "ja": "別のタブ",
       "ko": "다른 탭",
-      "note": "ほかのタブで見つかった件数の見出し"
+      "note": "ほかのタブで見つかった件数の見出し",
+      "platforms": [
+        "ios"
+      ]
     },
     "natural": {
       "ja": "文で探す",
       "ko": "문장으로 찾기",
-      "note": "「去年の合同ライブに出たアイドル」のような文で探す"
+      "note": "「去年の合同ライブに出たアイドル」のような文で探す",
+      "platforms": [
+        "ios"
+      ]
     }
   }
 }

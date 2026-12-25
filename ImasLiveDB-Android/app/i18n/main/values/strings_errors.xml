@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/errors.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="ja" tools:ignore="MissingTranslation">
+    <!-- errors.api.rate_limited: サーバの通信の失敗 -->
+    <string name="errors_api_rate_limited">1日の上限に達しました。明日また試してください</string>
+</resources>

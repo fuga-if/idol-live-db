@@ -8,6 +8,8 @@ import com.fugaif.imaslivedb.i18n.DisplayText
 object L10nCommon {
     /** 戻る — 画面左上の戻るボタンの読み上げ (contentDescription)。iOS は OS が出すので Android だけ */
     val actionBack: DisplayText get() = DisplayText.Res(R.string.common_action_back)
+    /** キャンセル — やめるボタン */
+    val actionCancel: DisplayText get() = DisplayText.Res(R.string.common_action_cancel)
     /** 折りたたむ — 開いている節を閉じるボタンの読み上げ */
     val actionCollapse: DisplayText get() = DisplayText.Res(R.string.common_action_collapse)
     /** 展開 — 閉じている節を開くボタンの読み上げ */
@@ -32,6 +34,8 @@ object L10nCommon {
     fun callMatrixToProducerA11y(from: String, value: String): DisplayText = DisplayText.Res(R.string.common_call_matrix_to_producer_a11y, listOf(from, value))
     /** 未登録 — 呼び方が登録されていないマスの読み上げ */
     val callMatrixUnregisteredA11y: DisplayText get() = DisplayText.Res(R.string.common_call_matrix_unregistered_a11y)
+    /** エラー — 失敗を知らせる見出し */
+    val errorTitle: DisplayText get() = DisplayText.Res(R.string.common_error_title)
     /** 投稿・投票にはログインが必要です — ログインの案内の既定の文 */
     val signInPromptMessage: DisplayText get() = DisplayText.Res(R.string.common_sign_in_prompt_message)
     /** 折りたたみ中 — 閉じている節の状態の読み上げ */

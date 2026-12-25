@@ -4,64 +4,94 @@
   ],
   "kind": "ui",
   "namespace": "gacha",
-  "platforms": [
-    "ios"
-  ],
   "strings": {
     "error.draw": {
       "ja": "引けませんでした。通信を確かめてもう一度どうぞ",
       "ko": "뽑지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요",
-      "note": "称号ガチャ"
+      "note": "称号ガチャ",
+      "platforms": [
+        "ios"
+      ]
     },
     "error.title": {
       "ja": "うまくいきませんでした",
       "ko": "문제가 생겼어요",
-      "note": "称号ガチャ"
+      "note": "称号ガチャ",
+      "platforms": [
+        "ios"
+      ]
     },
     "error.wear": {
       "ja": "名刺に付けられませんでした",
       "ko": "명함에 달지 못했어요",
-      "note": "称号ガチャ"
+      "note": "称号ガチャ",
+      "platforms": [
+        "ios"
+      ]
     },
     "points.title": {
       "ja": "ポイントがつくこと",
       "ko": "포인트 얻는 방법",
-      "note": "称号ガチャ"
+      "note": "称号ガチャ",
+      "platforms": [
+        "ios"
+      ]
     },
     "pool.all": {
       "ja": "すべて",
       "ko": "전체",
-      "note": "ブランドを絞らない"
+      "note": "ブランドを絞らない",
+      "platforms": [
+        "ios"
+      ]
     },
     "pool.brand": {
       "ja": "ブランド",
       "ko": "브랜드",
-      "note": "見出し"
+      "note": "見出し",
+      "platforms": [
+        "ios"
+      ]
     },
     "pool.count": {
       "ja": "当たる候補",
       "ko": "나올 수 있는 칭호",
-      "note": "数の見出し"
+      "note": "数の見出し",
+      "platforms": [
+        "ios"
+      ]
     },
     "pool.counting": {
       "ja": "数えています…",
       "ko": "세는 중…",
-      "note": "称号ガチャ"
+      "note": "称号ガチャ",
+      "platforms": [
+        "ios"
+      ]
     },
     "pool.unit": {
       "ja": "件",
       "ko": "개",
-      "note": "当たる候補の数に付く単位"
+      "note": "当たる候補の数に付く単位",
+      "platforms": [
+        "ios"
+      ]
     },
     "rates.by_brand": {
       "ja": "ブランドを選ぶ",
       "ko": "브랜드 선택",
-      "note": "ブランドを絞って引くときの値段"
+      "note": "ブランドを絞って引くときの値段",
+      "platforms": [
+        "ios"
+      ]
     },
     "rates.cost": {
       "ja": "1回の値段",
       "ko": "1회 가격",
-      "note": "称号ガチャ"
+      "note": "称号ガチャ",
+      "platforms": [
+        "ios"
+      ]
     },
     "rates.cost_value": {
       "args": [
@@ -76,22 +106,34 @@
       ],
       "ja": "{one}pt　10回 {ten}pt",
       "ko": "{one}pt · 10회 {ten}pt",
-      "note": "1 回と 10 回の値段"
+      "note": "1 回と 10 回の値段",
+      "platforms": [
+        "ios"
+      ]
     },
     "rates.kinds": {
       "ja": "出るもの",
       "ko": "나오는 칭호",
-      "note": "称号ガチャ"
+      "note": "称号ガチャ",
+      "platforms": [
+        "ios"
+      ]
     },
     "rates.rarity": {
       "ja": "レア度",
       "ko": "레어도",
-      "note": "称号ガチャ"
+      "note": "称号ガチャ",
+      "platforms": [
+        "ios"
+      ]
     },
     "rates.title": {
       "ja": "値段と出る割合",
       "ko": "가격과 확률",
-      "note": "称号ガチャ"
+      "note": "称号ガチャ",
+      "platforms": [
+        "ios"
+      ]
     },
     "show.balance_many": {
       "args": [
@@ -102,7 +144,10 @@
       ],
       "ja": "あと{count}pt",
       "ko": "{count}pt 남음",
-      "note": "残りの P ポイント (10 回引いたとき)"
+      "note": "残りの P ポイント (10 回引いたとき)",
+      "platforms": [
+        "ios"
+      ]
     },
     "show.balance_one": {
       "args": [
@@ -113,12 +158,18 @@
       ],
       "ja": "残り {count}pt",
       "ko": "잔여 {count}pt",
-      "note": "残りの P ポイント (1 回引いたとき)"
+      "note": "残りの P ポイント (1 回引いたとき)",
+      "platforms": [
+        "ios"
+      ]
     },
     "show.flip": {
       "ja": "めくる",
       "ko": "열기",
-      "note": "当たりを見せるボタン"
+      "note": "当たりを見せるボタン",
+      "platforms": [
+        "ios"
+      ]
     },
     "show.flip_count": {
       "args": [
@@ -129,77 +180,122 @@
       ],
       "ja": "{count}枚めくる",
       "ko": "{count}장 열기",
-      "note": "当たりをまとめて見せるボタン"
+      "note": "当たりをまとめて見せるボタン",
+      "platforms": [
+        "ios"
+      ]
     },
     "show.see_titles": {
       "ja": "称号を見る",
       "ko": "칭호 보기",
-      "note": "称号ガチャ"
+      "note": "称号ガチャ",
+      "platforms": [
+        "ios"
+      ]
     },
     "show.skip": {
       "ja": "スキップ",
       "ko": "건너뛰기",
-      "note": "演出を飛ばすボタン"
+      "note": "演出を飛ばすボタン",
+      "platforms": [
+        "ios"
+      ]
     },
     "show.tap_to_start": {
       "ja": "タップで開演",
       "ko": "탭해서 개막",
-      "note": "称号ガチャ"
+      "note": "称号ガチャ",
+      "platforms": [
+        "ios"
+      ]
     },
     "show.worn": {
       "ja": "名刺に付けました",
       "ko": "명함에 달았어요",
-      "note": "称号ガチャ"
+      "note": "称号ガチャ",
+      "platforms": [
+        "ios"
+      ]
     },
     "sign_in": {
       "ja": "ガチャを引くにはログインが必要です",
       "ko": "가챠를 뽑으려면 로그인해야 해요",
-      "note": "称号ガチャ"
+      "note": "称号ガチャ",
+      "platforms": [
+        "ios"
+      ]
     },
     "title": {
       "ja": "称号ガチャ",
       "ko": "칭호 가챠",
-      "note": "機能名。ポイントで引いて称号を集める"
+      "note": "機能名。ポイントで引いて称号を集める",
+      "platforms": [
+        "ios"
+      ]
     },
     "titles.cancel": {
       "ja": "やめる",
       "ko": "취소",
-      "note": "何もせず閉じる"
+      "note": "何もせず閉じる",
+      "platforms": [
+        "ios"
+      ]
     },
     "titles.collected": {
       "ja": "集めた称号",
       "ko": "모은 칭호",
-      "note": "称号ガチャ"
+      "note": "称号ガチャ",
+      "platforms": [
+        "ios"
+      ]
     },
     "titles.empty": {
       "ja": "まだ称号がありません",
       "ko": "아직 칭호가 없어요",
-      "note": "称号ガチャ"
+      "note": "称号ガチャ",
+      "platforms": [
+        "ios"
+      ]
     },
     "titles.empty_note": {
       "ja": "ガチャを引くと、曲・アイドル・ユニット・公演の称号が当たります",
       "ko": "가챠를 뽑으면 곡·아이돌·유닛·공연 칭호를 얻을 수 있어요",
-      "note": "称号ガチャ"
+      "note": "称号ガチャ",
+      "platforms": [
+        "ios"
+      ]
     },
     "titles.none": {
       "ja": "付けない",
       "ko": "달지 않기",
-      "note": "名刺に称号を付けない"
+      "note": "名刺に称号を付けない",
+      "platforms": [
+        "ios"
+      ]
     },
     "titles.take_off": {
       "ja": "名刺から外す",
       "ko": "명함에서 떼기",
-      "note": "称号ガチャ"
+      "note": "称号ガチャ",
+      "platforms": [
+        "ios"
+      ]
     },
     "titles.title": {
       "ja": "称号",
       "ko": "칭호",
-      "note": "画面の題"
+      "note": "画面の題",
+      "platforms": [
+        "ios"
+      ]
     },
     "titles.wear": {
       "ja": "名刺に付ける",
       "ko": "명함에 달기",
-      "note": "称号ガチャ"
+      "note": "称号ガチャ",
+      "platforms": [
+        "ios"
+      ]
     }
   }
 }

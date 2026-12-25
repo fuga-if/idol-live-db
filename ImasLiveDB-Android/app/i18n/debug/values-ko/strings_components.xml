@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/components.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources>
+    <string name="components_attendance_clear">취소</string>
+    <string name="components_filter_category">카테고리</string>
+    <string name="components_idol_picker_search_prompt">아이돌 이름 / CV 이름으로 검색</string>
+    <string name="components_unit_picker_search_prompt">유닛 이름으로 검색</string>
+    <string name="components_unit_picker_title">유닛 선택</string>
+</resources>

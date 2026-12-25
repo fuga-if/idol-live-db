@@ -5,9 +5,6 @@
   ],
   "kind": "ui",
   "namespace": "widget",
-  "platforms": [
-    "ios"
-  ],
   "strings": {
     "intent.idol.type": {
       "ios": {
@@ -15,7 +12,10 @@
       },
       "ja": "アイドル",
       "ko": "아이돌",
-      "note": "ウィジェットの編集で選ぶものの種類 (OshiEntity)"
+      "note": "ウィジェットの編集で選ぶものの種類 (OshiEntity)",
+      "platforms": [
+        "ios"
+      ]
     },
     "intent.next_image.title": {
       "ios": {
@@ -23,7 +23,10 @@
       },
       "ja": "次の画像",
       "ko": "다음 이미지",
-      "note": "ウィジェットのタップで次の画像にする操作の名前"
+      "note": "ウィジェットのタップで次の画像にする操作の名前",
+      "platforms": [
+        "ios"
+      ]
     },
     "intent.select.description": {
       "ios": {
@@ -31,7 +34,10 @@
       },
       "ja": "ウィジェットに表示するアイドルを選びます。",
       "ko": "위젯에 보여 줄 아이돌을 골라요.",
-      "note": "ウィジェットの編集 (SelectOshiIntent) の説明"
+      "note": "ウィジェットの編集 (SelectOshiIntent) の説明",
+      "platforms": [
+        "ios"
+      ]
     },
     "intent.select.idol": {
       "ios": {
@@ -39,7 +45,10 @@
       },
       "ja": "アイドル",
       "ko": "아이돌",
-      "note": "ウィジェットの編集の項目の名前"
+      "note": "ウィジェットの編集の項目の名前",
+      "platforms": [
+        "ios"
+      ]
     },
     "intent.select.title": {
       "ios": {
@@ -47,7 +56,10 @@
       },
       "ja": "担当を選ぶ",
       "ko": "담당 고르기",
-      "note": "ウィジェットの編集 (SelectOshiIntent) の題"
+      "note": "ウィジェットの編集 (SelectOshiIntent) の題",
+      "platforms": [
+        "ios"
+      ]
     },
     "next_live.days_left": {
       "args": [
@@ -58,87 +70,138 @@
       ],
       "ja": "あと{days}日",
       "ko": "{days}일 남음",
-      "note": "次のライブまでの残り"
+      "note": "次のライブまでの残り",
+      "platforms": [
+        "ios"
+      ]
     },
     "next_live.description": {
       "ja": "直近のライブまでのカウントダウンを表示します。",
       "ko": "다음 라이브까지 남은 날을 보여 줘요.",
-      "note": "ウィジェットの選択画面の説明"
+      "note": "ウィジェットの選択画面の説明",
+      "platforms": [
+        "ios"
+      ]
     },
     "next_live.empty": {
       "ja": "次のライブ情報なし",
       "ko": "다음 라이브 정보 없음",
-      "note": "次のライブが無いとき"
+      "note": "次のライブが無いとき",
+      "platforms": [
+        "ios"
+      ]
     },
     "next_live.title": {
       "ja": "次のライブ",
       "ko": "다음 라이브",
-      "note": "次のライブのウィジェットの名前と見出し"
+      "note": "次のライブのウィジェットの名前と見出し",
+      "platforms": [
+        "ios"
+      ]
     },
     "next_live.today": {
       "ja": "今日！",
       "ko": "오늘!",
-      "note": "次のライブまでの残り (当日)"
+      "note": "次のライブまでの残り (当日)",
+      "platforms": [
+        "ios"
+      ]
     },
     "oshi.add_image": {
       "ja": "アプリで画像を追加",
       "ko": "앱에서 이미지 추가",
-      "note": "担当の画像のウィジェットに画像が無いとき"
+      "note": "担当の画像のウィジェットに画像が無いとき",
+      "platforms": [
+        "ios"
+      ]
     },
     "oshi.choose": {
       "ja": "担当を選択",
       "ko": "담당 선택",
-      "note": "担当の画像のウィジェットで担当を選んでいないとき"
+      "note": "担当の画像のウィジェットで担当を選んでいないとき",
+      "platforms": [
+        "ios"
+      ]
     },
     "oshi.launch.description": {
       "ja": "選んだアイドルの画像を表示。タップでアプリを開きます。",
       "ko": "고른 아이돌의 이미지를 보여 줘요. 탭하면 앱이 열려요.",
-      "note": "ウィジェットの選択画面の説明"
+      "note": "ウィジェットの選択画面の説明",
+      "platforms": [
+        "ios"
+      ]
     },
     "oshi.launch.title": {
       "ja": "担当の画像（タップでアプリ）",
       "ko": "담당 이미지 (탭하면 앱 열기)",
-      "note": "ウィジェットの名前"
+      "note": "ウィジェットの名前",
+      "platforms": [
+        "ios"
+      ]
     },
     "oshi.switch.description": {
       "ja": "選んだアイドルの画像を表示。タップで次の画像に切り替わります。",
       "ko": "고른 아이돌의 이미지를 보여 줘요. 탭하면 다음 이미지로 바뀌어요.",
-      "note": "ウィジェットの選択画面の説明"
+      "note": "ウィジェットの選択画面の説明",
+      "platforms": [
+        "ios"
+      ]
     },
     "oshi.switch.title": {
       "ja": "担当の画像（タップで切替）",
       "ko": "담당 이미지 (탭하면 전환)",
-      "note": "ウィジェットの名前"
+      "note": "ウィジェットの名前",
+      "platforms": [
+        "ios"
+      ]
     },
     "ticket.description": {
       "ja": "チケット締切が近いイベントを最大3件表示します。",
       "ko": "티켓 마감이 가까운 이벤트를 최대 3건 보여 줘요.",
-      "note": "ウィジェットの選択画面の説明"
+      "note": "ウィジェットの選択画面の説明",
+      "platforms": [
+        "ios"
+      ]
     },
     "ticket.empty": {
       "ja": "締切近いチケットなし",
       "ko": "마감이 가까운 티켓 없음",
-      "note": "チケット締切のウィジェットに出すものが無いとき"
+      "note": "チケット締切のウィジェットに出すものが無いとき",
+      "platforms": [
+        "ios"
+      ]
     },
     "ticket.title": {
       "ja": "チケット締切",
       "ko": "티켓 마감",
-      "note": "チケット締切のウィジェットの名前と見出し"
+      "note": "チケット締切のウィジェットの名前と見出し",
+      "platforms": [
+        "ios"
+      ]
     },
     "today_song.description": {
       "ja": "日替わりで1曲をピックして表示します。",
       "ko": "매일 한 곡을 골라 보여 줘요.",
-      "note": "ウィジェットの選択画面の説明"
+      "note": "ウィジェットの選択画面の説明",
+      "platforms": [
+        "ios"
+      ]
     },
     "today_song.preparing": {
       "ja": "今日の1曲を準備中",
       "ko": "오늘의 한 곡 준비 중",
-      "note": "まだ曲が決まっていないとき"
+      "note": "まだ曲が決まっていないとき",
+      "platforms": [
+        "ios"
+      ]
     },
     "today_song.title": {
       "ja": "今日の1曲",
       "ko": "오늘의 한 곡",
-      "note": "今日の1曲のウィジェットの名前と見出し"
+      "note": "今日の1曲のウィジェットの名前と見出し",
+      "platforms": [
+        "ios"
+      ]
     }
   }
 }

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/app_shell.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources>
+    <string name="app_shell_link_failed_title">불러오지 못했어요</string>
+</resources>

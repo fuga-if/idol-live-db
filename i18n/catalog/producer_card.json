@@ -4,54 +4,78 @@
   ],
   "kind": "ui",
   "namespace": "producer_card",
-  "platforms": [
-    "ios"
-  ],
   "strings": {
     "action.delete": {
       "ja": "削除",
       "ko": "삭제",
-      "note": "名刺を消す"
+      "note": "名刺を消す",
+      "platforms": [
+        "ios"
+      ]
     },
     "action.remove": {
       "ja": "外す",
       "ko": "빼기",
-      "note": "名刺から外す"
+      "note": "名刺から外す",
+      "platforms": [
+        "ios"
+      ]
     },
     "action.scan_qr": {
       "ja": "QR を読む",
       "ko": "QR 읽기",
-      "note": "名刺を受け取るボタン"
+      "note": "名刺を受け取るボタン",
+      "platforms": [
+        "ios"
+      ]
     },
     "case.add.a11y": {
       "ja": "名刺を足す",
       "ko": "명함 추가",
-      "note": "+ ボタンの読み上げ"
+      "note": "+ ボタンの読み上げ",
+      "platforms": [
+        "ios"
+      ]
     },
     "case.delete_failed": {
       "ja": "名刺を消せませんでした",
       "ko": "명함을 삭제하지 못했어요",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "case.empty.message": {
       "ja": "会場で相手の P名刺の QR を読むか、紙の名刺を撮って取り込むと、受け取った公演ごとにここへしまわれます。",
       "ko": "공연장에서 상대의 P 명함 QR을 읽거나 종이 명함을 찍어 넣으면, 받은 공연별로 여기에 모여요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "case.empty.title": {
       "ja": "まだ名刺がありません",
       "ko": "아직 명함이 없어요",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "case.import_paper": {
       "ja": "紙の名刺を取り込む",
       "ko": "종이 명함 넣기",
-      "note": "メニューの項目"
+      "note": "メニューの項目",
+      "platforms": [
+        "ios"
+      ]
     },
     "case.no_show": {
       "ja": "公演に紐づかない名刺",
       "ko": "공연에 연결하지 않은 명함",
-      "note": "公演ごとの節の見出し"
+      "note": "公演ごとの節の見出し",
+      "platforms": [
+        "ios"
+      ]
     },
     "case.paper_with_summary": {
       "args": [
@@ -62,52 +86,82 @@
       ],
       "ja": "紙の名刺 · {summary}",
       "ko": "종이 명함 · {summary}",
-      "note": "summary は担当の名前や参加公演の数"
+      "note": "summary は担当の名前や参加公演の数",
+      "platforms": [
+        "ios"
+      ]
     },
     "case.save_failed": {
       "ja": "名刺入れに入れられませんでした",
       "ko": "명함첩에 넣지 못했어요",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "case.shared_oshi": {
       "ja": "担当被り",
       "ko": "담당 겹침",
-      "note": "自分と同じ担当がいる名刺の札"
+      "note": "自分と同じ担当がいる名刺の札",
+      "platforms": [
+        "ios"
+      ]
     },
     "case.title": {
       "ja": "名刺入れ",
       "ko": "명함첩",
-      "note": "受け取った名刺を入れておく画面の名前"
+      "note": "受け取った名刺を入れておく画面の名前",
+      "platforms": [
+        "ios"
+      ]
     },
     "case.unit": {
       "ja": "枚",
       "ko": "장",
-      "note": "名刺の数の単位 (12枚)"
+      "note": "名刺の数の単位 (12枚)",
+      "platforms": [
+        "ios"
+      ]
     },
     "case.unreadable": {
       "ja": "読めない名刺",
       "ko": "읽을 수 없는 명함",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "common.first_venue": {
       "ja": "はじめて同じ会場",
       "ko": "처음 같은 공연장에 있던 날",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "common.none": {
       "ja": "なし",
       "ko": "없음",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "common.oshi": {
       "ja": "同じ担当",
       "ko": "같은 담당",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "common.shows": {
       "ja": "同じ公演にいた",
       "ko": "같은 공연에 있던 횟수",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "common.times": {
       "args": [
@@ -118,22 +172,34 @@
       ],
       "ja": "{count}回",
       "ko": "{count}회",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "common.title": {
       "ja": "あなたとの共通点",
       "ko": "나와의 공통점",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "corners.note": {
       "ja": "丸い取っ手を名刺の四隅に合わせると、真上から撮ったように平らにして切り抜きます。",
       "ko": "둥근 손잡이를 명함의 네 모서리에 맞추면, 바로 위에서 찍은 것처럼 펴서 잘라 내요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "corners.title": {
       "ja": "四隅を直す",
       "ko": "모서리 맞추기",
-      "note": "撮った名刺の四隅を直す"
+      "note": "撮った名刺の四隅を直す",
+      "platforms": [
+        "ios"
+      ]
     },
     "count": {
       "args": [
@@ -144,77 +210,122 @@
       ],
       "ja": "{count}枚",
       "ko": "{count}장",
-      "note": "名刺の枚数"
+      "note": "名刺の枚数",
+      "platforms": [
+        "ios"
+      ]
     },
     "detail.change_show": {
       "ja": "受け取った公演を変える",
       "ko": "받은 공연 바꾸기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "detail.delete": {
       "ja": "この名刺を削除",
       "ko": "이 명함 삭제",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "detail.delete_confirm": {
       "ja": "この名刺を削除しますか？",
       "ko": "이 명함을 삭제할까요?",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "detail.delete_message": {
       "ja": "名刺入れから消えます。写真と受け取った画像も消えます。",
       "ko": "명함첩에서 사라져요. 사진과 받은 이미지도 함께 삭제돼요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "detail.failed_message": {
       "ja": "新しい版のアプリで作られた名刺かもしれません。アプリを最新にすると読めることがあります。",
       "ko": "새 버전 앱에서 만든 명함일 수 있어요. 앱을 최신으로 업데이트하면 읽을 수도 있어요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "detail.meetings": {
       "ja": "会った記録",
       "ko": "만난 기록",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "detail.memo_empty": {
       "ja": "どこで会ったか・何を話したかを残しておけます。",
       "ko": "어디서 만났는지, 무슨 얘기를 했는지 남겨 둘 수 있어요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "detail.more.a11y": {
       "ja": "その他",
       "ko": "더보기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "detail.no_show": {
       "ja": "公演に紐づかない",
       "ko": "공연에 연결 안 됨",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "detail.photo.a11y": {
       "ja": "紙の名刺の写真",
       "ko": "종이 명함 사진",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "detail.photo_footer": {
       "ja": "写真は端末の中だけに置いています。",
       "ko": "사진은 이 기기에만 저장돼 있어요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "detail.pick": {
       "ja": "選ぶ",
       "ko": "선택",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "detail.restore": {
       "ja": "この時の名刺に戻す",
       "ko": "이때 받은 명함으로 되돌리기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "detail.restore_confirm": {
       "ja": "この時の名刺に戻しますか？",
       "ko": "이때 받은 명함으로 되돌릴까요?",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "detail.restore_message": {
       "args": [
@@ -225,27 +336,42 @@
       ],
       "ja": "名前やリンクなどの中身を {date} に受け取った名刺に戻します。写真と担当の画像は今のままです。",
       "ko": "이름과 링크 등의 내용을 {date}에 받은 명함으로 되돌려요. 사진과 담당 이미지는 지금 그대로예요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "detail.save_failed": {
       "ja": "名刺を直せませんでした",
       "ko": "명함을 고치지 못했어요",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "detail.title": {
       "ja": "名刺",
       "ko": "명함",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.attended": {
       "ja": "参加した公演の一覧",
       "ko": "참가한 공연 목록",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.attended_detail": {
       "ja": "共通点を出すのに使う",
       "ko": "공통점을 찾는 데 써요",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.brands_main": {
       "args": [
@@ -256,12 +382,18 @@
       ],
       "ja": "メイン {names}",
       "ko": "메인 {names}",
-      "note": "names はブランドの名前。いちばん推しているブランド"
+      "note": "names はブランドの名前。いちばん推しているブランド",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.brands_none": {
       "ja": "まだありません",
       "ko": "아직 없어요",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.brands_oshi": {
       "args": [
@@ -272,52 +404,82 @@
       ],
       "ja": "担当 {names}",
       "ko": "담당 {names}",
-      "note": "names はブランドの名前"
+      "note": "names はブランドの名前",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.brands_pick": {
       "ja": "担当ブランドを選ぶ",
       "ko": "담당 브랜드 고르기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.brands_title": {
       "ja": "担当ブランド · アプリ全体の設定",
       "ko": "담당 브랜드 · 앱 전체 설정",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.design": {
       "ja": "名刺のデザイン",
       "ko": "명함 디자인",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.face": {
       "ja": "自作の画像",
       "ko": "직접 만든 이미지",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.face.back_optional": {
       "ja": "裏 (なくてもよい)",
       "ko": "뒷면 (없어도 돼요)",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.face.front_required": {
       "ja": "表の画像を選んでください",
       "ko": "앞면 이미지를 골라 주세요",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.face.note": {
       "ja": "自分で作った名刺の画像がそのまま名刺の顔になります (91:55 の比が基本、違う比率でも切りません)。紙の名刺を撮った写真なら、四隅を見つけて平らにします。画像の QR は自分の QR に入ります。",
       "ko": "직접 만든 명함 이미지가 그대로 명함이 돼요 (기본 비율은 91:55, 비율이 달라도 자르지 않아요). 종이 명함을 찍은 사진이라면 네 모서리를 찾아 반듯하게 펴요. 이미지에 있는 QR은 내 QR에 들어가요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.face.pick": {
       "ja": "画像を選ぶ",
       "ko": "이미지 고르기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.face.repick": {
       "ja": "選び直す",
       "ko": "다시 고르기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.face.side.a11y": {
       "args": [
@@ -328,17 +490,26 @@
       ],
       "ja": "自作の名刺の{side}",
       "ko": "직접 만든 명함 {side}",
-      "note": "side は「表」「裏 (なくてもよい)」"
+      "note": "side は「表」「裏 (なくてもよい)」",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.hidden": {
       "ja": "載せない",
       "ko": "넣지 않기",
-      "note": "名刺に載せない"
+      "note": "名刺に載せない",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.honor": {
       "ja": "称号",
       "ko": "칭호",
-      "note": "称号ガチャで当てた肩書き"
+      "note": "称号ガチャで当てた肩書き",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.honor.from_gacha": {
       "args": [
@@ -349,32 +520,50 @@
       ],
       "ja": "{rarity} · 称号ガチャで当てた称号",
       "ko": "{rarity} · 칭호 가챠에서 뽑은 칭호",
-      "note": "rarity は SSR など"
+      "note": "rarity は SSR など",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.honor.hint": {
       "ja": "称号ガチャで当てた称号を名刺に付けられます",
       "ko": "칭호 가챠에서 뽑은 칭호를 명함에 달 수 있어요",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.honor.none": {
       "ja": "付けない",
       "ko": "달지 않기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.image_failed": {
       "ja": "画像を読み込めませんでした。",
       "ko": "이미지를 불러오지 못했어요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.ink": {
       "ja": "刷る色",
       "ko": "인쇄 색",
-      "note": "名刺を刷る 1 色"
+      "note": "名刺を刷る 1 色",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.ink.black.a11y": {
       "ja": "墨一色",
       "ko": "먹색",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.ink.idol.a11y": {
       "args": [
@@ -385,22 +574,34 @@
       ],
       "ja": "{name}の色",
       "ko": "{name}의 색",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.links": {
       "ja": "リンク",
       "ko": "링크",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.links.add": {
       "ja": "リンクを足す",
       "ko": "링크 추가",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.links.invalid": {
       "ja": "リンクの書き方を確かめてください",
       "ko": "링크 형식을 확인해 주세요",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.links.remove.a11y": {
       "args": [
@@ -411,62 +612,98 @@
       ],
       "ja": "{label}を外す",
       "ko": "{label} 빼기",
-      "note": "label は X・リンク など、リンクの種類"
+      "note": "label は X・リンク など、リンクの種類",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.message": {
       "ja": "ひとこと",
       "ko": "한마디",
-      "note": "自己紹介の短い文"
+      "note": "自己紹介の短い文",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.message_prompt": {
       "ja": "現地派・ライブ皆勤目指してます",
       "ko": "현장파 · 라이브 개근이 목표예요",
-      "note": "ひとことの入力例"
+      "note": "ひとことの入力例",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.name_prompt": {
       "ja": "ふがP",
       "ko": "후가P",
-      "note": "名前の入力例"
+      "note": "名前の入力例",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.no_next": {
       "ja": "参加予定なし",
       "ko": "참가 예정 없음",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.note_card_id": {
       "ja": "名刺には同じ人と分かる名刺 id が入るので、古い版のアプリでは読めません (相手にアプリを最新にしてもらうと読めます)。",
       "ko": "같은 사람의 명함인지 알 수 있는 명함 ID가 들어가서, 구버전 앱에서는 읽을 수 없어요 (상대가 앱을 최신으로 업데이트하면 읽을 수 있어요).",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.note_new_design": {
       "ja": "デザインや自分の QR を載せた名刺は、古い版のアプリでは読めません (相手にアプリを最新にしてもらうと読めます)。",
       "ko": "디자인이나 내 QR을 넣은 명함은 구버전 앱에서 읽을 수 없어요 (상대가 앱을 최신으로 업데이트하면 읽을 수 있어요).",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.note_offline": {
       "ja": "名刺の中身は QR に全部入ります。サーバには何も置かないので、圏外の会場でも交換できます。後から名刺を直したら、もう一度交換すると相手の名刺入れの名刺も新しくなります。",
       "ko": "명함 내용은 모두 QR에 들어가요. 서버에는 아무것도 저장하지 않아서 전파가 안 잡히는 공연장에서도 교환할 수 있어요. 나중에 명함을 고치고 다시 교환하면 상대 명함첩의 명함도 새것으로 바뀌어요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.oshi_auto": {
       "ja": "おまかせ (ブランドごとに 1 人)",
       "ko": "자동 (브랜드마다 1명)",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.oshi_empty": {
       "ja": "アイドル詳細で「担当」を付けると、ここに入ります",
       "ko": "아이돌 상세에서 “담당”을 설정하면 여기에 들어가요",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.oshi_image": {
       "ja": "名刺用の画像",
       "ko": "명함용 이미지",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.oshi_image.change": {
       "ja": "画像を選び直す",
       "ko": "이미지 다시 고르기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.oshi_image.for_idol": {
       "args": [
@@ -477,22 +714,34 @@
       ],
       "ja": "{name}の名刺用の画像",
       "ko": "{name} 명함용 이미지",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.oshi_image.note": {
       "ja": "画像の印から、名刺だけに使う担当の画像を選べます (アプリの担当の画像はそのまま)。",
       "ko": "이미지 버튼으로 명함에만 쓸 담당 이미지를 고를 수 있어요 (앱의 담당 이미지는 그대로예요).",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.oshi_image.reset": {
       "ja": "アプリの担当の画像に戻す",
       "ko": "앱의 담당 이미지로 되돌리기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.oshi_pick": {
       "ja": "名刺に載せる担当を選ぶ",
       "ko": "명함에 넣을 담당 고르기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.oshi_picked": {
       "args": [
@@ -503,57 +752,90 @@
       ],
       "ja": "選んだ {count} 人 (この順に載ります)",
       "ko": "고른 {count}명 (이 순서로 들어가요)",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.oshi_title": {
       "ja": "担当 · アプリから",
       "ko": "담당 · 앱에서",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.photo": {
       "ja": "名刺の写真",
       "ko": "명함 사진",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.photo.change": {
       "ja": "写真を変える",
       "ko": "사진 바꾸기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.photo.crop_note": {
       "ja": "引いて動かし、2 本の指で広げると、名刺の写真の枠に合わせられます。写真は端末の中と、名刺ファイル・近くの iPhone で渡した相手にだけ届きます (QR には入りません)。",
       "ko": "끌어서 옮기고 두 손가락으로 벌리면 명함 사진 틀에 맞출 수 있어요. 사진은 이 기기와, 명함 파일이나 가까운 iPhone으로 건넨 상대에게만 전달돼요 (QR에는 들어가지 않아요).",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.photo.crop_title": {
       "ja": "写真の位置",
       "ko": "사진 위치",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.photo.note": {
       "ja": "名前の横に正方形で載ります (X のアイコンは丸く)。担当の画像とは別です。",
       "ko": "이름 옆에 정사각형으로 들어가요 (X 아이콘은 원형). 담당 이미지와는 별개예요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.photo.pick": {
       "ja": "写真を選ぶ",
       "ko": "사진 고르기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.photo.position": {
       "ja": "位置を直す",
       "ko": "위치 조정",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.photo.remove": {
       "ja": "写真を外す",
       "ko": "사진 빼기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.photo.x_loading": {
       "ja": "X のアイコンを取っています…",
       "ko": "X 아이콘을 가져오는 중…",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.photo.x_use": {
       "args": [
@@ -564,22 +846,34 @@
       ],
       "ja": "X のアイコンを使う (@{handle})",
       "ko": "X 아이콘 쓰기 (@{handle})",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.photo_failed": {
       "ja": "写真を読み込めませんでした。",
       "ko": "사진을 불러오지 못했어요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.preview.a11y": {
       "ja": "名刺の見本",
       "ko": "명함 미리 보기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.processing_image": {
       "ja": "画像を整えています",
       "ko": "이미지를 다듬는 중",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.qr.from_face": {
       "args": [
@@ -590,67 +884,106 @@
       ],
       "ja": "画像の QR ({url}) を自分の QR に入れました。",
       "ko": "이미지의 QR ({url})을 내 QR에 넣었어요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.qr.from_links": {
       "ja": "名刺のリンクから選ぶ",
       "ko": "명함의 링크에서 고르기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.qr.from_photo": {
       "ja": "写真の QR を読む",
       "ko": "사진의 QR 읽기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.qr.is_card": {
       "ja": "アプリの P名刺の QR です。交換用の QR は名刺に初めから入っています。",
       "ko": "앱의 P 명함 QR이에요. 교환용 QR은 명함에 처음부터 들어 있어요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.qr.not_found": {
       "ja": "写真に QR が見つかりませんでした。",
       "ko": "사진에서 QR을 찾지 못했어요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.qr.not_url": {
       "ja": "URL の QR ではありません。",
       "ko": "URL QR이 아니에요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.qr.remove.a11y": {
       "ja": "自分の QR を外す",
       "ko": "내 QR 빼기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.qr.unusable": {
       "ja": "この QR の URL は自分の QR にできません。",
       "ko": "이 QR의 URL은 내 QR로 쓸 수 없어요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.renew_id": {
       "ja": "名刺 id を作り直す",
       "ko": "명함 ID 새로 만들기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.renew_id.action": {
       "ja": "作り直す",
       "ko": "새로 만들기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.renew_id.confirm": {
       "ja": "名刺 id を作り直しますか？",
       "ko": "명함 ID를 새로 만들까요?",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.renew_id.done": {
       "ja": "名刺 id を作り直しました (✓ で保存)",
       "ko": "명함 ID를 새로 만들었어요 (✓로 저장)",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.renew_id.note": {
       "ja": "作り直すと、相手の名刺入れではあなたの名刺が別の人の名刺になります (今までの会った記録とはつながりません)。",
       "ko": "새로 만들면 상대의 명함첩에서는 내 명함이 다른 사람의 명함이 돼요 (지금까지 만난 기록과 이어지지 않아요).",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.save_failed_reason": {
       "args": [
@@ -661,37 +994,58 @@
       ],
       "ja": "保存できませんでした。{reason}",
       "ko": "저장하지 못했어요. {reason}",
-      "note": "reason は OS のエラー文"
+      "note": "reason は OS のエラー文",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.show_brand": {
       "ja": "判子の下にブランド名を刷る",
       "ko": "도장 아래에 브랜드명 넣기",
-      "note": "判子 = 担当の名前の丸い印"
+      "note": "判子 = 担当の名前の丸い印",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.show_count": {
       "ja": "参加公演数",
       "ko": "참가 공연 수",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.show_links": {
       "ja": "リンクを載せる",
       "ko": "링크 넣기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.show_oshi": {
       "ja": "担当を載せる",
       "ko": "담당 넣기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.since": {
       "ja": "P歴の始まり",
       "ko": "P 경력 시작",
-      "note": "プロデューサー歴の始まりの年"
+      "note": "プロデューサー歴の始まりの年",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.song_count": {
       "ja": "回収曲数",
       "ko": "회수한 곡 수",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.songs_auto": {
       "args": [
@@ -702,27 +1056,42 @@
       ],
       "ja": "おまかせ (お気に入りの新しい順)  {titles}",
       "ko": "자동 (최근에 즐겨찾기한 순)  {titles}",
-      "note": "titles は「曲名」の並び"
+      "note": "titles は「曲名」の並び",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.songs_note": {
       "ja": "好きな曲と担当ブランドは名刺の QR には入らず、SNS に貼る画像に載ります。",
       "ko": "좋아하는 곡과 담당 브랜드는 명함 QR에는 들어가지 않고 SNS용 이미지에 들어가요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.songs_title": {
       "ja": "好きな曲 · お気に入りから",
       "ko": "좋아하는 곡 · 즐겨찾기에서",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.title": {
       "ja": "P名刺を編集",
       "ko": "P 명함 편집",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.title_new": {
       "ja": "P名刺を作る",
       "ko": "P 명함 만들기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.year": {
       "args": [
@@ -733,47 +1102,74 @@
       ],
       "ja": "{year}年",
       "ko": "{year}년",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "exchange.build_failed": {
       "ja": "名刺の中身を組み立てられませんでした。",
       "ko": "명함 내용을 만들지 못했어요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "exchange.file_failed": {
       "ja": "名刺ファイルを作れませんでした",
       "ko": "명함 파일을 만들지 못했어요",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "exchange.no_camera": {
       "ja": "この端末ではカメラで読めません",
       "ko": "이 기기에서는 카메라로 읽을 수 없어요",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "exchange.no_camera_message": {
       "ja": "相手に「名刺ファイルで送る」で送ってもらうか、カメラアプリで QR を読むと、受け取りの確認が開きます。",
       "ko": "상대에게 “명함 파일로 보내기”로 보내 달라고 하거나, 카메라 앱으로 QR을 읽으면 받기 확인 화면이 열려요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "exchange.no_card": {
       "ja": "プロデュースの「P名刺」から作ると、ここで QR を見せられます。",
       "ko": "프로듀스의 “P 명함”에서 만들면 여기서 QR을 보여 줄 수 있어요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "exchange.not_card": {
       "ja": "P名刺の QR ではありません。",
       "ko": "P 명함 QR이 아니에요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "exchange.not_card_link": {
       "ja": "P名刺の QR ではありません。紙の名刺に刷られた QR は、名刺入れの「紙の名刺を取り込む」から読めます。",
       "ko": "P 명함 QR이 아니에요. 종이 명함에 인쇄된 QR은 명함첩의 “종이 명함 넣기”에서 읽을 수 있어요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "exchange.note": {
       "ja": "相手のアプリで読むと、近くの iPhone どうしなら担当の画像も元の画質のまま届き、相手の名刺も受け取れます。アプリが無い人がカメラで読むと、Web の名刺ページが開きます。",
       "ko": "상대가 앱으로 읽으면, 가까운 iPhone끼리는 담당 이미지도 원래 화질로 전달되고 상대의 명함도 받을 수 있어요. 앱이 없는 사람이 카메라로 읽으면 웹 명함 페이지가 열려요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "exchange.oshi_count": {
       "args": [
@@ -784,12 +1180,18 @@
       ],
       "ja": "担当 {count}",
       "ko": "담당 {count}명",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "exchange.read": {
       "ja": "読む",
       "ko": "읽기",
-      "note": "相手の QR を読むタブ"
+      "note": "相手の QR を読むタブ",
+      "platforms": [
+        "ios"
+      ]
     },
     "exchange.received": {
       "args": [
@@ -800,12 +1202,18 @@
       ],
       "ja": "{name}さんの名刺を受け取りました",
       "ko": "{name} 님의 명함을 받았어요",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "exchange.received_message": {
       "ja": "名刺入れに入れました。",
       "ko": "명함첩에 넣었어요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "exchange.saved": {
       "args": [
@@ -816,67 +1224,106 @@
       ],
       "ja": "{name}さんの名刺を名刺入れに入れました",
       "ko": "{name} 님의 명함을 명함첩에 넣었어요",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "exchange.scan_note": {
       "ja": "相手の P名刺の QR を枠に入れてください。",
       "ko": "상대의 P 명함 QR을 틀 안에 맞춰 주세요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "exchange.send_file": {
       "ja": "名刺ファイルで送る",
       "ko": "명함 파일로 보내기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "exchange.send_file_detail": {
       "ja": "AirDrop や Quick Share で写真と担当の画像ごと渡す",
       "ko": "AirDrop이나 Quick Share로 사진과 담당 이미지까지 함께 건네기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "exchange.show": {
       "ja": "見せる",
       "ko": "보여 주기",
-      "note": "自分の QR を見せるタブ"
+      "note": "自分の QR を見せるタブ",
+      "platforms": [
+        "ios"
+      ]
     },
     "exchange.title": {
       "ja": "名刺交換",
       "ko": "명함 교환",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "image.empty_message": {
       "ja": "P名刺を作ると、名前・写真・好きな曲と参加の記録から画像ができます。",
       "ko": "P 명함을 만들면 이름·사진·좋아하는 곡과 참가 기록으로 이미지가 만들어져요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "image.export": {
       "ja": "画像を書き出す",
       "ko": "이미지 내보내기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "image.export_failed": {
       "ja": "画像を書き出せませんでした",
       "ko": "이미지를 내보내지 못했어요",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "image.footer": {
       "ja": "記録の無いものは並びません。名前・P歴・写真・ひとこと・リンク・自分の QR は P名刺の編集で、担当ブランドは設定で直せます。",
       "ko": "기록이 없는 항목은 나오지 않아요. 이름·P 경력·사진·한마디·링크·내 QR은 P 명함 편집에서, 담당 브랜드는 설정에서 바꿀 수 있어요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "image.from_card": {
       "ja": "P名刺から",
       "ko": "P 명함에서",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "image.from_settings": {
       "ja": "設定の担当ブランドから",
       "ko": "설정의 담당 브랜드에서",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "image.pick_shows": {
       "ja": "載せる公演を選ぶ",
       "ko": "넣을 공연 고르기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "image.pick_units": {
       "args": [
@@ -887,7 +1334,10 @@
       ],
       "ja": "載せるユニットを選ぶ ({max} つまで)",
       "ko": "넣을 유닛 고르기 (최대 {max}팀)",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "image.preview.a11y": {
       "args": [
@@ -898,68 +1348,107 @@
       ],
       "ja": "{title}の見本",
       "ko": "{title} 미리 보기",
-      "note": "title は画像の様式の名前"
+      "note": "title は画像の様式の名前",
+      "platforms": [
+        "ios"
+      ]
     },
     "image.retry_hint": {
       "ja": "もう一度試すか、アプリを再起動してください。",
       "ko": "다시 시도하거나 앱을 다시 실행해 주세요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "image.save_failed": {
       "ja": "保存できませんでした",
       "ko": "저장하지 못했어요",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "image.size": {
       "ja": "大きさ",
       "ko": "크기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "image.title": {
       "ja": "SNS に貼る画像",
       "ko": "SNS용 이미지",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "memo": {
       "ja": "メモ",
       "ko": "메모",
-      "note": "名刺に残す自分用のメモ"
+      "note": "名刺に残す自分用のメモ",
+      "platforms": [
+        "ios"
+      ]
     },
     "memo.private_note": {
       "ja": "メモは端末の中だけに置きます。相手には見えません。",
       "ko": "메모는 이 기기에만 저장돼요. 상대에게는 보이지 않아요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "memo.prompt": {
       "ja": "物販列で隣。蒼い鳥の話で盛り上がった",
       "ko": "굿즈 줄에서 옆에 있던 분. 蒼い鳥 얘기로 신났음",
       "note": "メモの入力例。蒼い鳥 は曲名なので訳さない",
+      "platforms": [
+        "ios"
+      ],
       "verbatim_ok": true
     },
     "memo.save_failed": {
       "ja": "メモを保存できませんでした",
       "ko": "메모를 저장하지 못했어요",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "mine.actions": {
       "ja": "渡す・しまう",
       "ko": "건네기·보관",
-      "note": "見出し"
+      "note": "見出し",
+      "platforms": [
+        "ios"
+      ]
     },
     "mine.case_detail": {
       "ja": "受け取った名刺を公演ごとに",
       "ko": "받은 명함을 공연별로 보기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "mine.create": {
       "ja": "名刺を作る",
       "ko": "명함 만들기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "mine.custom_note": {
       "ja": "自作の画像は名刺ファイルと近くの iPhone で渡した相手に届きます。QR だけで受け取った人と Web では入場証で見えます。",
       "ko": "직접 만든 이미지는 명함 파일이나 가까운 iPhone으로 건넨 상대에게 전달돼요. QR로만 받은 사람과 웹에서는 입장증 디자인으로 보여요.",
-      "note": "入場証は名刺のデザインの名前"
+      "note": "入場証は名刺のデザインの名前",
+      "platforms": [
+        "ios"
+      ]
     },
     "mine.dropped_shows": {
       "args": [
@@ -970,57 +1459,90 @@
       ],
       "ja": "QR に収めるため、古い参加公演 {count} 件を名刺から外しています。",
       "ko": "QR에 담기 위해 오래된 참가 공연 {count}건을 명함에서 뺐어요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "mine.edit": {
       "ja": "名刺を編集",
       "ko": "명함 편집",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "mine.empty.message": {
       "ja": "名前とひとことを書くと、担当と参加の記録はアプリから自動で入ります。",
       "ko": "이름과 한마디만 쓰면 담당과 참가 기록은 앱에서 자동으로 들어가요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "mine.empty.title": {
       "ja": "まだ P名刺がありません",
       "ko": "아직 P 명함이 없어요",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "mine.exchange": {
       "ja": "交換する",
       "ko": "교환하기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "mine.exchange_detail": {
       "ja": "QR を見せる・読む。名刺ファイルでも送れる",
       "ko": "QR을 보여 주거나 읽기. 명함 파일로도 보낼 수 있어요",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "mine.image_detail": {
       "ja": "履歴書の様式で、担当・好きな曲・記録を 1 枚に",
       "ko": "담당·좋아하는 곡·기록을 이력서 양식 한 장으로",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "mine.import": {
       "ja": "持っている名刺を取り込む",
       "ko": "가지고 있는 명함 가져오기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "mine.import_detail": {
       "ja": "作った名刺の画像や紙の名刺の写真を、そのまま自分の P名刺にします",
       "ko": "직접 만든 명함 이미지나 종이 명함 사진을 그대로 내 P 명함으로 써요",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "mine.print_detail": {
       "ja": "91×55mm の名刺の表と裏を画像で書き出す",
       "ko": "91×55mm 명함의 앞면과 뒷면을 이미지로 내보내기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "name": {
       "ja": "名前",
       "ko": "이름",
-      "note": "プロデューサー名。名前が空のときの見本にも出る"
+      "note": "プロデューサー名。名前が空のときの見本にも出る",
+      "platforms": [
+        "ios"
+      ]
     },
     "name.too_long": {
       "args": [
@@ -1031,12 +1553,18 @@
       ],
       "ja": "{max}文字までです",
       "ko": "{max}자까지 쓸 수 있어요",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "oshi": {
       "ja": "担当",
       "ko": "담당",
-      "note": "アイドルの担当。欄の見出し"
+      "note": "アイドルの担当。欄の見出し",
+      "platforms": [
+        "ios"
+      ]
     },
     "oshi.and_others": {
       "args": [
@@ -1051,7 +1579,10 @@
       ],
       "ja": "{name} ほか{others}人",
       "ko": "{name} 외 {others}명",
-      "note": "担当が 2 人以上いる名刺の要約"
+      "note": "担当が 2 人以上いる名刺の要約",
+      "platforms": [
+        "ios"
+      ]
     },
     "oshi.app_count": {
       "args": [
@@ -1062,27 +1593,42 @@
       ],
       "ja": "{count}人",
       "ko": "{count}명",
-      "note": "アプリの担当の人数"
+      "note": "アプリの担当の人数",
+      "platforms": [
+        "ios"
+      ]
     },
     "oshi.app_oshi": {
       "ja": "アプリの担当",
       "ko": "앱의 담당",
-      "note": "アプリで担当にしているアイドル"
+      "note": "アプリで担当にしているアイドル",
+      "platforms": [
+        "ios"
+      ]
     },
     "oshi.empty.message": {
       "ja": "アイドル詳細で「担当」を付けると、ここから名刺に載せる担当を選べます。",
       "ko": "아이돌 상세에서 “담당”을 설정하면 명함에 넣을 담당을 여기서 고를 수 있어요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "oshi.empty.title": {
       "ja": "担当がいません",
       "ko": "담당이 없어요",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "oshi.footer_auto": {
       "ja": "まだ選んでいないので、ブランドごとに 1 人ずつ載せています。選ぶとその人だけ・その順になります。",
       "ko": "아직 고르지 않아서 브랜드마다 1명씩 넣고 있어요. 고르면 고른 담당만 그 순서대로 들어가요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "oshi.footer_full": {
       "args": [
@@ -1093,12 +1639,18 @@
       ],
       "ja": "名刺に載せられるのは {max} 人までです。足すときは先にどれかを外してください。",
       "ko": "명함에는 {max}명까지 넣을 수 있어요. 추가하려면 먼저 다른 담당을 빼 주세요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "oshi.footer_picked": {
       "ja": "載せる順に並びます。引いて並べ替え、左に引くと外します (1 人は残します)。",
       "ko": "이 순서대로 들어가요. 끌어서 순서를 바꾸고, 왼쪽으로 밀면 빠져요 (1명은 남겨 두세요).",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "oshi.picked_count": {
       "args": [
@@ -1109,42 +1661,66 @@
       ],
       "ja": "{count}人",
       "ko": "{count}명",
-      "note": "名刺に載せる担当の人数"
+      "note": "名刺に載せる担当の人数",
+      "platforms": [
+        "ios"
+      ]
     },
     "oshi.picker_title": {
       "ja": "名刺に載せる担当",
       "ko": "명함에 넣을 담당",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "oshi.reset_auto": {
       "ja": "おまかせに戻す",
       "ko": "자동으로 되돌리기",
-      "note": "選んだ担当をやめて、アプリに任せる"
+      "note": "選んだ担当をやめて、アプリに任せる",
+      "platforms": [
+        "ios"
+      ]
     },
     "paper": {
       "ja": "紙の名刺",
       "ko": "종이 명함",
-      "note": "アプリの P名刺ではない、紙でもらった名刺"
+      "note": "アプリの P名刺ではない、紙でもらった名刺",
+      "platforms": [
+        "ios"
+      ]
     },
     "paper.add_oshi": {
       "ja": "担当を付ける",
       "ko": "담당 추가",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "paper.back.a11y": {
       "ja": "裏の写真",
       "ko": "뒷면 사진",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "paper.change_oshi": {
       "ja": "担当を選び直す",
       "ko": "담당 다시 고르기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "paper.found": {
       "ja": "読み取れたもの",
       "ko": "읽은 내용",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "paper.found_card": {
       "args": [
@@ -1155,97 +1731,154 @@
       ],
       "ja": "P名刺の QR: {name}",
       "ko": "P 명함 QR: {name}",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "paper.front.a11y": {
       "ja": "表の写真",
       "ko": "앞면 사진",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "paper.memo_prompt": {
       "ja": "どこで会ったか・何を話したか",
       "ko": "어디서 만났는지, 무슨 얘기를 했는지",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "paper.name_prompt": {
       "ja": "かるたP",
       "ko": "카루타P",
-      "note": "名前の入力例"
+      "note": "名前の入力例",
+      "platforms": [
+        "ios"
+      ]
     },
     "paper.no_corners": {
       "ja": "名刺の四隅が見つからないので写真のままです",
       "ko": "명함의 네 모서리를 찾지 못해서 사진 그대로예요",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "paper.no_qr": {
       "ja": "QR は見つかりませんでした",
       "ko": "QR을 찾지 못했어요",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "paper.note": {
       "ja": "写真は端末の中だけに置きます。文字は読み取らないので、名前は入力してください。",
       "ko": "사진은 이 기기에만 저장돼요. 글자는 읽지 않으니 이름은 직접 입력해 주세요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "paper.pick_photo": {
       "ja": "写真から選ぶ",
       "ko": "사진에서 고르기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "paper.reading": {
       "ja": "QR を探しています",
       "ko": "QR을 찾는 중",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "paper.reshoot": {
       "ja": "撮り直す",
       "ko": "다시 찍기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "paper.shoot": {
       "ja": "カメラで撮る",
       "ko": "카메라로 찍기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "paper.sides": {
       "ja": "表と裏",
       "ko": "앞면과 뒷면",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "picker.footer_order": {
       "ja": "載せる順に並びます。引いて並べ替え、左に引くと外します。",
       "ko": "이 순서대로 들어가요. 끌어서 순서를 바꾸고, 왼쪽으로 밀면 빠져요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "print.exchange_note": {
       "ja": "読み取るとアプリの名刺入れに入ります。アプリが無ければ Web で開きます。",
       "ko": "스캔하면 앱의 명함첩에 들어가요. 앱이 없으면 웹에서 열려요.",
-      "note": "紙の名刺の QR の下に刷る文"
+      "note": "紙の名刺の QR の下に刷る文",
+      "platforms": [
+        "ios"
+      ]
     },
     "print.face_back": {
       "ja": "自作の裏",
       "ko": "직접 만든 뒷면",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "print.footer": {
       "ja": "日付を刷るのは、記録の数がその時点のものだからです。書き出した画像はそのまま名刺の印刷に使えます (1638×990px)。",
       "ko": "기록 수는 그 시점의 숫자라서 날짜를 함께 인쇄해요. 내보낸 이미지는 그대로 명함 인쇄에 쓸 수 있어요 (1638×990px).",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "print.title": {
       "ja": "紙に刷る",
       "ko": "종이에 인쇄",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "qr.exchange": {
       "ja": "交換用の QR",
       "ko": "교환용 QR",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "qr.exchange_caption": {
       "ja": "アプリで読むと名刺入れに入ります",
       "ko": "앱으로 읽으면 명함첩에 들어가요",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "qr.opens": {
       "args": [
@@ -1256,77 +1889,122 @@
       ],
       "ja": "読み取ると {url} が開きます。",
       "ko": "읽으면 {url} 페이지가 열려요.",
-      "note": "url は短くした URL"
+      "note": "url は短くした URL",
+      "platforms": [
+        "ios"
+      ]
     },
     "qr.own": {
       "ja": "自分の QR",
       "ko": "내 QR",
-      "note": "lit.link など自分で決めた URL の QR"
+      "note": "lit.link など自分で決めた URL の QR",
+      "platforms": [
+        "ios"
+      ]
     },
     "qr.own_code": {
       "ja": "自分の QR コード",
       "ko": "내 QR 코드",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "receive.failed": {
       "ja": "名刺を読めませんでした",
       "ko": "명함을 읽지 못했어요",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "receive.failed_message": {
       "ja": "新しい版のアプリで作られた名刺かもしれません。アプリを最新にしてからもう一度読んでください。",
       "ko": "새 버전 앱에서 만든 명함일 수 있어요. 앱을 최신으로 업데이트한 뒤 다시 읽어 주세요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "receive.nearby_not_found": {
       "ja": "近くに相手の iPhone が見つかりませんでした。名刺は QR の中身だけで保存できます。写真と担当の画像は、相手に「名刺ファイルで送る」で送ってもらうと届きます。",
       "ko": "가까이에서 상대의 iPhone을 찾지 못했어요. 명함은 QR 내용만으로도 저장할 수 있어요. 사진과 담당 이미지는 상대가 “명함 파일로 보내기”로 보내 주면 받을 수 있어요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "receive.nearby_received": {
       "ja": "写真と画像を受け取りました。",
       "ko": "사진과 이미지를 받았어요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "receive.nearby_received_plain": {
       "ja": "相手の名刺を受け取りました (写真・担当の画像は設定されていません)。",
       "ko": "상대의 명함을 받았어요 (사진·담당 이미지는 설정돼 있지 않아요).",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "receive.nearby_receiving": {
       "ja": "近くの相手の iPhone から写真と担当の画像を受け取っています…。繋がると、あなたの名刺も相手の名刺入れに渡ります (× でやめると相手には渡りません)。",
       "ko": "가까이 있는 상대의 iPhone에서 사진과 담당 이미지를 받고 있어요…. 연결되면 내 명함도 상대의 명함첩에 들어가요 (×로 그만두면 전달되지 않아요).",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "receive.title": {
       "ja": "名刺を受け取る",
       "ko": "명함 받기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "received_show": {
       "ja": "受け取った公演",
       "ko": "받은 공연",
-      "note": "名刺を受け取った公演"
+      "note": "名刺を受け取った公演",
+      "platforms": [
+        "ios"
+      ]
     },
     "received_show.none": {
       "ja": "公演に紐づけない",
       "ko": "공연에 연결 안 함",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "report.collected_title": {
       "ja": "はじめて回収した曲",
       "ko": "처음 회수한 곡",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "report.detail_subtitle": {
       "ja": "公演・曲・アイドル・会場をすべて並べる",
       "ko": "공연·곡·아이돌·공연장을 모두 보기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "report.empty_message": {
       "ja": "公演に参加の印を付けると、1 年の記録がここにまとまります。",
       "ko": "공연에 참가 표시를 하면 한 해의 기록이 여기에 모여요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "report.empty_title": {
       "args": [
@@ -1337,7 +2015,10 @@
       ],
       "ja": "{year} 年に参加した公演はまだありません",
       "ko": "{year}년에 참가한 공연이 아직 없어요",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "report.imprint_collected": {
       "args": [
@@ -1348,7 +2029,10 @@
       ],
       "ja": "{imprint} · 回収",
       "ko": "{imprint} · 회수",
-      "note": "ページの上の小さな見出し"
+      "note": "ページの上の小さな見出し",
+      "platforms": [
+        "ios"
+      ]
     },
     "report.imprint_money": {
       "args": [
@@ -1359,7 +2043,10 @@
       ],
       "ja": "{imprint} · 収支",
       "ko": "{imprint} · 가계부",
-      "note": "ページの上の小さな見出し"
+      "note": "ページの上の小さな見出し",
+      "platforms": [
+        "ios"
+      ]
     },
     "report.imprint_share": {
       "args": [
@@ -1370,7 +2057,10 @@
       ],
       "ja": "{year} · シェア",
       "ko": "{year} · 공유",
-      "note": "ページの上の小さな見出し"
+      "note": "ページの上の小さな見出し",
+      "platforms": [
+        "ios"
+      ]
     },
     "report.imprint_shows": {
       "args": [
@@ -1381,7 +2071,10 @@
       ],
       "ja": "{imprint} · 参加公演",
       "ko": "{imprint} · 참가 공연",
-      "note": "ページの上の小さな見出し。imprint は西暦 (2026)"
+      "note": "ページの上の小さな見出し。imprint は西暦 (2026)",
+      "platforms": [
+        "ios"
+      ]
     },
     "report.imprint_song": {
       "args": [
@@ -1392,7 +2085,10 @@
       ],
       "ja": "{imprint} · いちばん聴いた曲",
       "ko": "{imprint} · 가장 많이 들은 곡",
-      "note": "ページの上の小さな見出し。ライブでいちばん聴いた曲"
+      "note": "ページの上の小さな見出し。ライブでいちばん聴いた曲",
+      "platforms": [
+        "ios"
+      ]
     },
     "report.imprint_travel": {
       "args": [
@@ -1403,22 +2099,34 @@
       ],
       "ja": "{imprint} · 遠征",
       "ko": "{imprint} · 원정",
-      "note": "ページの上の小さな見出し。imprint は西暦 (2026)"
+      "note": "ページの上の小さな見出し。imprint は西暦 (2026)",
+      "platforms": [
+        "ios"
+      ]
     },
     "report.link": {
       "ja": "P 活動報告",
       "ko": "P 활동 보고",
-      "note": "年の振り返りを開く行"
+      "note": "年の振り返りを開く行",
+      "platforms": [
+        "ios"
+      ]
     },
     "report.link_detail": {
       "ja": "1 年の現場を、1 枚ずつめくって振り返る",
       "ko": "한 해 동안 다녀온 라이브를 한 장씩 넘기며 돌아보기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "report.link_detail_past": {
       "ja": "参加した年の現場を、1 枚ずつめくって振り返る",
       "ko": "참가했던 해의 라이브를 한 장씩 넘기며 돌아보기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "report.link_year": {
       "args": [
@@ -1429,22 +2137,34 @@
       ],
       "ja": "{year} 年の P 活動報告",
       "ko": "{year}년 P 활동 보고",
-      "note": "年の振り返りを開く行"
+      "note": "年の振り返りを開く行",
+      "platforms": [
+        "ios"
+      ]
     },
     "report.money_title": {
       "ja": "使った金額",
       "ko": "쓴 금액",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "report.pick_image": {
       "ja": "画像を選んでください",
       "ko": "이미지를 골라 주세요",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "report.preparing": {
       "ja": "画像を準備中…",
       "ko": "이미지 준비 중…",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "report.share_count": {
       "args": [
@@ -1455,12 +2175,18 @@
       ],
       "ja": "{count} 枚をシェア",
       "ko": "{count}장 공유",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "report.share_failed": {
       "ja": "画像を作れませんでした",
       "ko": "이미지를 만들지 못했어요",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "report.share_note": {
       "args": [
@@ -1471,12 +2197,18 @@
       ],
       "ja": "{count} 枚まで選んで、まとめて投稿できます。画像を押すと 1 枚ずつ保存できます。",
       "ko": "{count}장까지 골라 한꺼번에 올릴 수 있어요. 이미지를 누르면 한 장씩 저장할 수 있어요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "report.share_title": {
       "ja": "投稿する画像を選ぶ",
       "ko": "올릴 이미지 고르기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "report.top_song": {
       "args": [
@@ -1491,7 +2223,10 @@
       ],
       "ja": "「{title}」 {count} 回",
       "ko": "“{title}” {count}회",
-      "note": "title は曲名"
+      "note": "title は曲名",
+      "platforms": [
+        "ios"
+      ]
     },
     "report.year": {
       "args": [
@@ -1502,7 +2237,10 @@
       ],
       "ja": "{year} 年",
       "ko": "{year}년",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "report.year_menu": {
       "args": [
@@ -1513,22 +2251,34 @@
       ],
       "ja": "{year} 年 ▾",
       "ko": "{year}년 ▾",
-      "note": "年を選ぶメニューのボタン"
+      "note": "年を選ぶメニューのボタン",
+      "platforms": [
+        "ios"
+      ]
     },
     "report.year_menu.a11y": {
       "ja": "ほかの年を開く",
       "ko": "다른 해 열기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "report.yen": {
       "ja": "円",
       "ko": "엔",
-      "note": "金額の単位"
+      "note": "金額の単位",
+      "platforms": [
+        "ios"
+      ]
     },
     "shows.attended": {
       "ja": "参加した公演",
       "ko": "참가한 공연",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "shows.attended_count": {
       "args": [
@@ -1539,12 +2289,18 @@
       ],
       "ja": "{count}公演",
       "ko": "{count}회",
-      "note": "参加した公演の数"
+      "note": "参加した公演の数",
+      "platforms": [
+        "ios"
+      ]
     },
     "shows.footer_auto": {
       "ja": "まだ選んでいないので、お気に入りに付けたライブの公演を新しい順に載せています。選び直すとその順になります。",
       "ko": "아직 고르지 않아서 즐겨찾기한 라이브의 공연을 최신순으로 넣고 있어요. 직접 고르면 그 순서로 바뀌어요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "shows.footer_full": {
       "args": [
@@ -1555,52 +2311,82 @@
       ],
       "ja": "載せられるのは {max} 公演までです。足すときは先にどれかを外してください。",
       "ko": "공연은 {max}회까지 넣을 수 있어요. 추가하려면 먼저 다른 공연을 빼 주세요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "shows.memories": {
       "ja": "思い出の公演",
       "ko": "추억의 공연",
-      "note": "画面の題"
+      "note": "画面の題",
+      "platforms": [
+        "ios"
+      ]
     },
     "shows.pick_below": {
       "ja": "下の参加した公演から選んでください。",
       "ko": "아래 참가한 공연에서 골라 주세요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "shows.picker_title": {
       "ja": "載せる公演",
       "ko": "넣을 공연",
-      "note": "SNS に貼る画像に載せる公演"
+      "note": "SNS に貼る画像に載せる公演",
+      "platforms": [
+        "ios"
+      ]
     },
     "shows.search": {
       "ja": "公演名・会場で検索",
       "ko": "공연명·공연장으로 검색",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "side.back": {
       "ja": "裏",
       "ko": "뒷면",
-      "note": "名刺の裏"
+      "note": "名刺の裏",
+      "platforms": [
+        "ios"
+      ]
     },
     "side.front": {
       "ja": "表",
       "ko": "앞면",
-      "note": "名刺の表"
+      "note": "名刺の表",
+      "platforms": [
+        "ios"
+      ]
     },
     "songs.empty.message": {
       "ja": "曲の一覧や詳細でお気に入りに付けた曲から選べます。",
       "ko": "곡 목록이나 상세에서 즐겨찾기한 곡 중에서 고를 수 있어요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "songs.empty.title": {
       "ja": "お気に入りの曲がありません",
       "ko": "즐겨찾기한 곡이 없어요",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "songs.favorites": {
       "ja": "お気に入りの曲",
       "ko": "즐겨찾기한 곡",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "songs.favorites_count": {
       "args": [
@@ -1611,12 +2397,18 @@
       ],
       "ja": "{count}曲",
       "ko": "{count}곡",
-      "note": "お気に入りの曲の数"
+      "note": "お気に入りの曲の数",
+      "platforms": [
+        "ios"
+      ]
     },
     "songs.footer_auto": {
       "ja": "まだ選んでいないので、お気に入りに付けた新しい順に載せています。選び直すとその順になります。",
       "ko": "아직 고르지 않아서 최근에 즐겨찾기한 순서로 넣고 있어요. 직접 고르면 그 순서로 바뀌어요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "songs.footer_full": {
       "args": [
@@ -1627,42 +2419,66 @@
       ],
       "ja": "載せられるのは {max} 曲までです。足すときは先にどれかを外してください。",
       "ko": "{max}곡까지 넣을 수 있어요. 추가하려면 먼저 다른 곡을 빼 주세요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "songs.pick": {
       "ja": "載せる曲を選ぶ",
       "ko": "넣을 곡 고르기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "songs.pick_below": {
       "ja": "下のお気に入りの曲から選んでください。",
       "ko": "아래 즐겨찾기한 곡에서 골라 주세요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "songs.picker_title": {
       "ja": "載せる曲",
       "ko": "넣을 곡",
-      "note": "SNS に貼る画像に載せる曲"
+      "note": "SNS に貼る画像に載せる曲",
+      "platforms": [
+        "ios"
+      ]
     },
     "songs.search": {
       "ja": "曲名で検索",
       "ko": "곡명으로 검색",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "stat.next_show": {
       "ja": "次の現場",
       "ko": "다음 라이브",
-      "note": "次に参加する公演"
+      "note": "次に参加する公演",
+      "platforms": [
+        "ios"
+      ]
     },
     "stat.shows": {
       "ja": "参加公演",
       "ko": "참가 공연",
-      "note": "数のラベル"
+      "note": "数のラベル",
+      "platforms": [
+        "ios"
+      ]
     },
     "stat.shows_unit": {
       "ja": "公演",
       "ko": "회",
-      "note": "参加した公演の数の単位"
+      "note": "参加した公演の数の単位",
+      "platforms": [
+        "ios"
+      ]
     },
     "stat.shows_value": {
       "args": [
@@ -1673,17 +2489,26 @@
       ],
       "ja": "{shows} 公演",
       "ko": "공연 {shows}회",
-      "note": "shows は桁区切り済みの公演の数"
+      "note": "shows は桁区切り済みの公演の数",
+      "platforms": [
+        "ios"
+      ]
     },
     "stat.songs": {
       "ja": "回収曲",
       "ko": "회수한 곡",
-      "note": "ライブで生で聴いた曲の数のラベル"
+      "note": "ライブで生で聴いた曲の数のラベル",
+      "platforms": [
+        "ios"
+      ]
     },
     "stat.songs_unit": {
       "ja": "曲",
       "ko": "곡",
-      "note": "曲の数の単位"
+      "note": "曲の数の単位",
+      "platforms": [
+        "ios"
+      ]
     },
     "stat.songs_value": {
       "args": [
@@ -1694,57 +2519,90 @@
       ],
       "ja": "{songs} 曲",
       "ko": "{songs}곡",
-      "note": "songs は桁区切り済みの曲の数"
+      "note": "songs は桁区切り済みの曲の数",
+      "platforms": [
+        "ios"
+      ]
     },
     "sticker": {
       "ja": "素材",
       "ko": "스티커",
-      "note": "名刺の上に置く小さな画像"
+      "note": "名刺の上に置く小さな画像",
+      "platforms": [
+        "ios"
+      ]
     },
     "sticker.add": {
       "ja": "素材を足す",
       "ko": "스티커 추가",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "sticker.add_detail": {
       "ja": "写真から選んで、背景を切り抜くこともできます",
       "ko": "사진에서 고르고 배경을 지울 수도 있어요",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "sticker.cutout": {
       "ja": "背景を切り抜く",
       "ko": "배경 지우기",
-      "note": "写っている人や物だけを残す切り替え"
+      "note": "写っている人や物だけを残す切り替え",
+      "platforms": [
+        "ios"
+      ]
     },
     "sticker.cutout.a11y": {
       "ja": "背景を切り抜いた素材",
       "ko": "배경을 지운 스티커",
-      "note": "背景を切り抜いた画像の読み上げ"
+      "note": "背景を切り抜いた画像の読み上げ",
+      "platforms": [
+        "ios"
+      ]
     },
     "sticker.cutout_detail": {
       "ja": "写っている人や物だけを残して、まわりを透明にします",
       "ko": "찍힌 사람이나 물건만 남기고 주변을 투명하게 해요",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "sticker.cutting": {
       "ja": "切り抜いています",
       "ko": "배경을 지우는 중",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "sticker.delivery_note": {
       "ja": "素材は名刺ファイルと近くの端末で渡した相手に届きます。QR だけで受け取った人と Web では出ません。",
       "ko": "스티커는 명함 파일이나 가까운 기기로 건넨 상대에게 전달돼요. QR로만 받은 사람과 웹에서는 보이지 않아요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "sticker.hint_select": {
       "ja": "素材を押して選び、引いて動かします。2 本指でつまむと大きさ、ひねると傾きが変わります。",
       "ko": "스티커를 눌러 고른 뒤 끌어서 옮기세요. 두 손가락으로 벌리거나 오므리면 크기가, 돌리면 기울기가 바뀌어요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "sticker.hint_selected": {
       "ja": "2 本指でつまむと大きさ、ひねると傾きが変わります。何も無いところを押すと選び終わります。",
       "ko": "두 손가락으로 벌리거나 오므리면 크기가, 돌리면 기울기가 바뀌어요. 빈 곳을 누르면 선택이 풀려요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "sticker.max": {
       "args": [
@@ -1755,52 +2613,82 @@
       ],
       "ja": "素材は {max} 枚までです。",
       "ko": "스티커는 {max}장까지 쓸 수 있어요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "sticker.no_subject": {
       "ja": "切り抜ける人や物が見つかりませんでした。写っているものがはっきりした画像で試してください。",
       "ko": "배경에서 분리할 사람이나 물건을 찾지 못했어요. 대상이 또렷하게 나온 이미지로 다시 시도해 주세요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "sticker.place": {
       "ja": "素材を置く",
       "ko": "스티커 배치",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "sticker.place_detail": {
       "ja": "名刺の上で動かす・大きさ・傾き・重なり",
       "ko": "명함 위에서 위치·크기·기울기·겹치는 순서 바꾸기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "sticker.place_done.a11y": {
       "ja": "置き終える",
       "ko": "배치 마치기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "sticker.prepare_failed": {
       "ja": "画像を用意できませんでした。",
       "ko": "이미지를 준비하지 못했어요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "sticker.privacy": {
       "ja": "透明な部分のある画像 (PNG) はそのまま使えます。切り抜きは端末の中だけで行い、画像をどこにも送りません。",
       "ko": "투명한 부분이 있는 이미지 (PNG)는 그대로 쓸 수 있어요. 배경 지우기는 기기 안에서만 하고 이미지를 어디에도 보내지 않아요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "sticker.to_front": {
       "ja": "いちばん上に",
       "ko": "맨 앞으로",
-      "note": "重なりのいちばん上に出す"
+      "note": "重なりのいちばん上に出す",
+      "platforms": [
+        "ios"
+      ]
     },
     "sticker.unsupported": {
       "ja": "この端末では切り抜けませんでした。",
       "ko": "이 기기에서는 배경을 지우지 못했어요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "title": {
       "ja": "P名刺",
       "ko": "P 명함",
-      "note": "プロデューサーの名刺の機能の名前"
+      "note": "プロデューサーの名刺の機能の名前",
+      "platforms": [
+        "ios"
+      ]
     }
   }
 }

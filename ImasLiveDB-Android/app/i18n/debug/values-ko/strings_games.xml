@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/games.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources>
+    <string name="games_unit_shows">공연</string>
+</resources>

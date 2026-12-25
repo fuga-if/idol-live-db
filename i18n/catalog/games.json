@@ -4,54 +4,78 @@
   ],
   "kind": "ui",
   "namespace": "games",
-  "platforms": [
-    "ios"
-  ],
   "strings": {
     "color.all_correct": {
       "ja": "全員正解！",
       "ko": "모두 정답!",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     },
     "color.answers": {
       "ja": "答え合わせ",
       "ko": "정답 확인",
-      "note": "見出し"
+      "note": "見出し",
+      "platforms": [
+        "ios"
+      ]
     },
     "color.answers_note": {
       "ja": "丸の中が選んだ色、名前の下が本人の色",
       "ko": "동그라미 안이 고른 색, 이름 아래가 본인의 색",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     },
     "color.blurb": {
       "ja": "名前からイメージカラーを",
       "ko": "이름을 보고 이미지 컬러 맞히기",
-      "note": "ゲーム一覧の説明"
+      "note": "ゲーム一覧の説明",
+      "platforms": [
+        "ios"
+      ]
     },
     "color.choice_note": {
       "ja": "名前を見て、その子のイメージカラーを 4 色から選ぶ",
       "ko": "이름을 보고 그 아이돌의 이미지 컬러를 4색 중에서 고르기",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     },
     "color.hint_family": {
       "ja": "色の系統",
       "ko": "색 계열",
-      "note": "ヒントの名前"
+      "note": "ヒントの名前",
+      "platforms": [
+        "ios"
+      ]
     },
     "color.hint_fifty_open": {
       "ja": "2色に",
       "ko": "2색으로",
-      "note": "2択のヒントを開いた後の表示"
+      "note": "2択のヒントを開いた後の表示",
+      "platforms": [
+        "ios"
+      ]
     },
     "color.judge": {
       "ja": "判定する",
       "ko": "정답 확인하기",
-      "note": "答え合わせをするボタン"
+      "note": "答え合わせをするボタン",
+      "platforms": [
+        "ios"
+      ]
     },
     "color.lead": {
       "ja": "出題ブランドを選んで、似た色のメンバーの色を当てよう。",
       "ko": "출제할 브랜드를 고르고 비슷한 색의 멤버 컬러를 맞혀 보세요.",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     },
     "color.light_all": {
       "args": [
@@ -62,32 +86,50 @@
       ],
       "ja": "全員当てると点灯 · {level}",
       "ko": "모두 맞히면 점등 · {level}",
-      "note": "ペンライトの帯の下の一言。level は難易度"
+      "note": "ペンライトの帯の下の一言。level は難易度",
+      "platforms": [
+        "ios"
+      ]
     },
     "color.match_hint": {
       "ja": "色をドラッグ、またはタップで割り当て",
       "ko": "색을 드래그하거나 탭해서 연결",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     },
     "color.match_name": {
       "ja": "カラーマッチ",
       "ko": "컬러 매치",
-      "note": "ゲーム名"
+      "note": "ゲーム名",
+      "platforms": [
+        "ios"
+      ]
     },
     "color.match_note": {
       "ja": "何人かの名前に、色をドラッグで割り当てる",
       "ko": "여러 명의 이름에 색을 드래그해서 연결하기",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     },
     "color.match_question": {
       "ja": "だれのイメージカラー？",
       "ko": "누구의 이미지 컬러?",
-      "note": "問題文"
+      "note": "問題文",
+      "platforms": [
+        "ios"
+      ]
     },
     "color.mode_match": {
       "ja": "並べる",
       "ko": "짝 맞추기",
-      "note": "何人かの名前に色を割り当てる遊び方"
+      "note": "何人かの名前に色を割り当てる遊び方",
+      "platforms": [
+        "ios"
+      ]
     },
     "color.people_left": {
       "args": [
@@ -98,72 +140,114 @@
       ],
       "ja": "あと {count} 人",
       "ko": "{count}명 남음",
-      "note": "まだ色を割り当てていない人数 (押せないボタンの文字)"
+      "note": "まだ色を割り当てていない人数 (押せないボタンの文字)",
+      "platforms": [
+        "ios"
+      ]
     },
     "color.question": {
       "ja": "この子のイメージカラーはどれ？",
       "ko": "이 아이돌의 이미지 컬러는?",
-      "note": "問題文"
+      "note": "問題文",
+      "platforms": [
+        "ios"
+      ]
     },
     "color.short_title": {
       "ja": "メンバーカラー",
       "ko": "멤버 컬러",
-      "note": "ゲーム中の画面の上に出る短い名前"
+      "note": "ゲーム中の画面の上に出る短い名前",
+      "platforms": [
+        "ios"
+      ]
     },
     "color.title": {
       "ja": "メンバーカラー合わせ",
       "ko": "멤버 컬러 맞히기",
-      "note": "ゲーム名"
+      "note": "ゲーム名",
+      "platforms": [
+        "ios"
+      ]
     },
     "daily.idol": {
       "ja": "今日のアイドル",
       "ko": "오늘의 아이돌",
-      "note": "画面の題"
+      "note": "画面の題",
+      "platforms": [
+        "ios"
+      ]
     },
     "daily.idol_lead": {
       "ja": "各ブランドから今日のアイドルをピックしました。性格でも髪型でも口ぐせでも、思いついたタグを付けて投票しよう（複数OK・同じタグは人数が貯まります）。",
       "ko": "브랜드마다 오늘의 아이돌을 골랐어요. 성격, 머리 모양, 말버릇 등 떠오르는 태그를 달아 투표해 보세요 (여러 개 가능 · 같은 태그는 인원이 쌓여요).",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     },
     "daily.song": {
       "ja": "今日の1曲",
       "ko": "오늘의 한 곡",
-      "note": "画面の題"
+      "note": "画面の題",
+      "platforms": [
+        "ios"
+      ]
     },
     "daily.song_lead": {
       "ja": "各ブランドから今日の1曲をピックしました。ジャケットをタップで試聴、気になる曲にタグを付けて投票しよう（複数OK・同じタグは人数が貯まります）。",
       "ko": "브랜드마다 오늘의 곡을 하나씩 골랐어요. 재킷을 탭하면 미리 듣기, 마음에 드는 곡에는 태그를 달아 투표해 보세요 (여러 개 가능 · 같은 태그는 인원이 쌓여요).",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     },
     "daily.tag": {
       "ja": "タグ",
       "ko": "태그",
-      "note": "タグを付けるボタン"
+      "note": "タグを付けるボタン",
+      "platforms": [
+        "ios"
+      ]
     },
     "daily.voted": {
       "ja": "投票済",
       "ko": "투표함",
-      "note": "タグの投票を済ませた印"
+      "note": "タグの投票を済ませた印",
+      "platforms": [
+        "ios"
+      ]
     },
     "hint.closed.a11y": {
       "ja": "未開封",
       "ko": "열지 않음",
-      "note": "まだ開いていないヒントの読み上げ"
+      "note": "まだ開いていないヒントの読み上げ",
+      "platforms": [
+        "ios"
+      ]
     },
     "hint.fifty": {
       "ja": "2択にする",
       "ko": "2지선다로",
-      "note": "ヒントの名前。選択肢を 2 つに減らす"
+      "note": "ヒントの名前。選択肢を 2 つに減らす",
+      "platforms": [
+        "ios"
+      ]
     },
     "hint.free": {
       "ja": "無料",
       "ko": "무료",
-      "note": "点が下がらないヒント"
+      "note": "点が下がらないヒント",
+      "platforms": [
+        "ios"
+      ]
     },
     "hint.heading": {
       "ja": "ヒント — 開くほど点が下がる",
       "ko": "힌트 — 열수록 점수가 내려가요",
-      "note": "見出し"
+      "note": "見出し",
+      "platforms": [
+        "ios"
+      ]
     },
     "hint.locked.a11y": {
       "args": [
@@ -174,12 +258,18 @@
       ],
       "ja": "{name}のヒント (前のヒントを開くと開けます)",
       "ko": "{name} 힌트 (앞의 힌트를 열면 열 수 있어요)",
-      "note": "name はヒントの名前"
+      "note": "name はヒントの名前",
+      "platforms": [
+        "ios"
+      ]
     },
     "hint.meter": {
       "ja": "正解でもらえる点",
       "ko": "정답 시 받는 점수",
-      "note": "見出し"
+      "note": "見出し",
+      "platforms": [
+        "ios"
+      ]
     },
     "hint.meter.a11y": {
       "args": [
@@ -194,12 +284,18 @@
       ],
       "ja": "正解でもらえる点 {count}点。{note}",
       "ko": "정답 시 받는 점수 {count}점. {note}",
-      "note": "note は「ヒントを開くと減ります」など"
+      "note": "note は「ヒントを開くと減ります」など",
+      "platforms": [
+        "ios"
+      ]
     },
     "hint.meter_note": {
       "ja": "ヒントを開くと減ります",
       "ko": "힌트를 열면 줄어들어요",
-      "note": "もらえる点の横の一言"
+      "note": "もらえる点の横の一言",
+      "platforms": [
+        "ios"
+      ]
     },
     "hint.meter_used": {
       "args": [
@@ -214,12 +310,18 @@
       ],
       "ja": "ヒント {count} 枚で −{points}",
       "ko": "힌트 {count}장으로 −{points}",
-      "note": "もらえる点の横の一言"
+      "note": "もらえる点の横の一言",
+      "platforms": [
+        "ios"
+      ]
     },
     "hint.open": {
       "ja": "開く",
       "ko": "열기",
-      "note": "ヒントを開くボタン"
+      "note": "ヒントを開くボタン",
+      "platforms": [
+        "ios"
+      ]
     },
     "hint.open_cost.a11y": {
       "args": [
@@ -234,7 +336,10 @@
       ],
       "ja": "{name}のヒントを開く。{count}点下がります",
       "ko": "{name} 힌트 열기. {count}점 내려가요",
-      "note": "name はヒントの名前"
+      "note": "name はヒントの名前",
+      "platforms": [
+        "ios"
+      ]
     },
     "hint.open_free.a11y": {
       "args": [
@@ -245,17 +350,26 @@
       ],
       "ja": "{name}のヒントを開く。点は下がりません",
       "ko": "{name} 힌트 열기. 점수는 내려가지 않아요",
-      "note": "name はヒントの名前"
+      "note": "name はヒントの名前",
+      "platforms": [
+        "ios"
+      ]
     },
     "hint.playing": {
       "ja": "再生中",
       "ko": "재생 중",
-      "note": "開いた試聴ヒントの状態"
+      "note": "開いた試聴ヒントの状態",
+      "platforms": [
+        "ios"
+      ]
     },
     "hint.shown": {
       "ja": "表示中",
       "ko": "표시 중",
-      "note": "開いたヒントの状態"
+      "note": "開いたヒントの状態",
+      "platforms": [
+        "ios"
+      ]
     },
     "hint.worth.a11y": {
       "args": [
@@ -266,12 +380,18 @@
       ],
       "ja": "正解で{count}点",
       "ko": "정답 시 {count}점",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     },
     "hub.best_grade": {
       "ja": "最高グレード",
       "ko": "최고 등급",
-      "note": "S〜D の成績"
+      "note": "S〜D の成績",
+      "platforms": [
+        "ios"
+      ]
     },
     "hub.best_percent": {
       "args": [
@@ -282,7 +402,10 @@
       ],
       "ja": "最高 {percent}%",
       "ko": "최고 {percent}%",
-      "note": "自己ベストの正答率"
+      "note": "自己ベストの正答率",
+      "platforms": [
+        "ios"
+      ]
     },
     "hub.best_points": {
       "args": [
@@ -293,22 +416,34 @@
       ],
       "ja": "最高 {points} pt",
       "ko": "최고 {points} pt",
-      "note": "自己ベストの点"
+      "note": "自己ベストの点",
+      "platforms": [
+        "ios"
+      ]
     },
     "hub.gacha": {
       "ja": "称号ガチャ",
       "ko": "칭호 가챠",
-      "note": "機能名"
+      "note": "機能名",
+      "platforms": [
+        "ios"
+      ]
     },
     "hub.gacha_note": {
       "ja": "Pポイントで引いて、曲・アイドル・ユニット・公演の称号を集める",
       "ko": "P포인트로 뽑아 곡·아이돌·유닛·공연 칭호 모으기",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     },
     "hub.games": {
       "ja": "ゲーム",
       "ko": "게임",
-      "note": "一覧の見出し"
+      "note": "一覧の見出し",
+      "platforms": [
+        "ios"
+      ]
     },
     "hub.last_top": {
       "args": [
@@ -319,32 +454,50 @@
       ],
       "ja": "前回の1位: {name}",
       "ko": "지난 1위: {name}",
-      "note": "name は曲名かアイドル名"
+      "note": "name は曲名かアイドル名",
+      "platforms": [
+        "ios"
+      ]
     },
     "hub.not_played": {
       "ja": "未プレイ",
       "ko": "아직 안 함",
-      "note": "まだ遊んでいないゲームの状態"
+      "note": "まだ遊んでいないゲームの状態",
+      "platforms": [
+        "ios"
+      ]
     },
     "hub.playing": {
       "ja": "プレイ中",
       "ko": "플레이 중",
-      "note": "途中でやめたゲームの状態"
+      "note": "途中でやめたゲームの状態",
+      "platforms": [
+        "ios"
+      ]
     },
     "hub.plays": {
       "ja": "プレイ",
       "ko": "플레이",
-      "note": "遊んだ回数の見出し。右に「12 回」と続く"
+      "note": "遊んだ回数の見出し。右に「12 回」と続く",
+      "platforms": [
+        "ios"
+      ]
     },
     "hub.resume": {
       "ja": "再開",
       "ko": "계속",
-      "note": "途中のゲームに戻るボタン"
+      "note": "途中のゲームに戻るボタン",
+      "platforms": [
+        "ios"
+      ]
     },
     "hub.resume_label": {
       "ja": "つづきから",
       "ko": "이어하기",
-      "note": "途中でやめたゲームの見出し"
+      "note": "途中でやめたゲームの見出し",
+      "platforms": [
+        "ios"
+      ]
     },
     "hub.saved_boards": {
       "args": [
@@ -355,27 +508,42 @@
       ],
       "ja": "保存 {count} 件",
       "ko": "저장 {count}건",
-      "note": "保存したティアー表の数"
+      "note": "保存したティアー表の数",
+      "platforms": [
+        "ios"
+      ]
     },
     "hub.sort_idols_note": {
       "ja": "2人ずつ選んで好きなアイドルの順位を決める",
       "ko": "두 명 중 한 명씩 골라 좋아하는 아이돌 순위 정하기",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     },
     "hub.sort_songs_note": {
       "ja": "2曲ずつ選んで好きな曲の順位を決める",
       "ko": "두 곡 중 하나씩 골라 좋아하는 곡 순위 정하기",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     },
     "hub.sort_tier": {
       "ja": "ソートメーカー・ティアー表",
       "ko": "소트 메이커·티어표",
-      "note": "一覧の見出し"
+      "note": "一覧の見出し",
+      "platforms": [
+        "ios"
+      ]
     },
     "hub.streak": {
       "ja": "連続プレイ",
       "ko": "연속 플레이",
-      "note": "見出し"
+      "note": "見出し",
+      "platforms": [
+        "ios"
+      ]
     },
     "hub.streak_days": {
       "args": [
@@ -386,192 +554,306 @@
       ],
       "ja": "{count} 日つづけて遊んでいます",
       "ko": "{count}일 연속 플레이 중",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     },
     "hub.streak_start": {
       "ja": "今日の 1 ゲームで連続記録が始まります",
       "ko": "오늘 한 게임 하면 연속 기록이 시작돼요",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     },
     "hub.tier_note": {
       "ja": "段に振り分けて1枚の画像に",
       "ko": "티어로 나눠 이미지 한 장으로",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     },
     "hub.title": {
       "ja": "クイズ・ゲーム",
       "ko": "퀴즈·게임",
-      "note": "画面の題"
+      "note": "画面の題",
+      "platforms": [
+        "ios"
+      ]
     },
     "hub.total_points": {
       "ja": "累計ポイント",
       "ko": "누적 포인트",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     },
     "idol.answer": {
       "ja": "答える",
       "ko": "답하기",
-      "note": "選択画面の題"
+      "note": "選択画面の題",
+      "platforms": [
+        "ios"
+      ]
     },
     "idol.blurb": {
       "ja": "プロフィールから当てる",
       "ko": "프로필을 보고 맞히기",
-      "note": "ゲーム一覧の説明"
+      "note": "ゲーム一覧の説明",
+      "platforms": [
+        "ios"
+      ]
     },
     "idol.choice_note": {
       "ja": "4人の中から当てる",
       "ko": "4명 중에서 맞히기",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     },
     "idol.empty": {
       "ja": "出題できる候補が不足しています",
       "ko": "출제할 후보가 부족해요",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     },
     "idol.hard_note": {
       "ja": "出題候補の全員から選ぶ",
       "ko": "출제 후보 전원 중에서 고르기",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     },
     "idol.lead": {
       "ja": "プロフィールのヒントを手がかりに誰かを当てよう",
       "ko": "프로필 힌트를 단서로 누구인지 맞혀 보세요",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     },
     "idol.need_more": {
       "ja": "4 択を出すにはアイドルが最低 4 名必要です。ブランドの選択を増やしてください。",
       "ko": "4지선다를 내려면 아이돌이 최소 4명 필요해요. 브랜드를 더 선택해 주세요.",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     },
     "idol.pick": {
       "ja": "アイドルを選ぶ",
       "ko": "아이돌 고르기",
-      "note": "選択画面を開くボタン"
+      "note": "選択画面を開くボタン",
+      "platforms": [
+        "ios"
+      ]
     },
     "idol.question": {
       "ja": "このアイドルはだれ？",
       "ko": "이 아이돌은 누구?",
-      "note": "問題文"
+      "note": "問題文",
+      "platforms": [
+        "ios"
+      ]
     },
     "idol.short_title": {
       "ja": "アイドル当て",
       "ko": "아이돌 맞히기",
-      "note": "ゲーム名 (短い形)"
+      "note": "ゲーム名 (短い形)",
+      "platforms": [
+        "ios"
+      ]
     },
     "idol.title": {
       "ja": "アイドル当てクイズ",
       "ko": "아이돌 맞히기 퀴즈",
-      "note": "ゲーム名"
+      "note": "ゲーム名",
+      "platforms": [
+        "ios"
+      ]
     },
     "intro.blurb": {
       "ja": "イントロを聴いて曲を当てる",
       "ko": "인트로를 듣고 곡 맞히기",
-      "note": "ゲーム一覧の説明"
+      "note": "ゲーム一覧の説明",
+      "platforms": [
+        "ios"
+      ]
     },
     "intro.title": {
       "ja": "イントロドン",
       "ko": "인트로돈",
-      "note": "ゲーム名"
+      "note": "ゲーム名",
+      "platforms": [
+        "ios"
+      ]
     },
     "level.easy": {
       "ja": "やさしい",
       "ko": "쉬움",
-      "note": "難易度"
+      "note": "難易度",
+      "platforms": [
+        "ios"
+      ]
     },
     "level.hard": {
       "ja": "むずい",
       "ko": "어려움",
-      "note": "難易度"
+      "note": "難易度",
+      "platforms": [
+        "ios"
+      ]
     },
     "level.normal": {
       "ja": "ふつう",
       "ko": "보통",
-      "note": "難易度"
+      "note": "難易度",
+      "platforms": [
+        "ios"
+      ]
     },
     "lyrics.blurb": {
       "ja": "曲名当て／続きの行当て",
       "ko": "곡명 맞히기 / 다음 줄 맞히기",
-      "note": "ゲーム一覧の説明"
+      "note": "ゲーム一覧の説明",
+      "platforms": [
+        "ios"
+      ]
     },
     "lyrics.counting": {
       "ja": "歌詞のある曲を確認中…",
       "ko": "가사가 있는 곡 확인 중…",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     },
     "lyrics.empty": {
       "ja": "出題できる歌詞が不足しています",
       "ko": "출제할 가사가 부족해요",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     },
     "lyrics.fetch_failed": {
       "ja": "歌詞を読み込めませんでした",
       "ko": "가사를 불러오지 못했어요",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     },
     "lyrics.fetch_failed_note": {
       "ja": "通信状態を確認して、もう一度お試しください。",
       "ko": "인터넷 연결을 확인하고 다시 시도해 주세요.",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     },
     "lyrics.hint_fifty": {
       "ja": "2 択に絞る",
       "ko": "2지선다로 줄이기",
-      "note": "ヒントの名前"
+      "note": "ヒントの名前",
+      "platforms": [
+        "ios"
+      ]
     },
     "lyrics.hint_fifty_open": {
       "ja": "2 択に",
       "ko": "2지선다로",
-      "note": "2択のヒントを開いた後の表示"
+      "note": "2択のヒントを開いた後の表示",
+      "platforms": [
+        "ios"
+      ]
     },
     "lyrics.hint_next": {
       "ja": "次の行",
       "ko": "다음 줄",
-      "note": "ヒントの名前"
+      "note": "ヒントの名前",
+      "platforms": [
+        "ios"
+      ]
     },
     "lyrics.hint_previous": {
       "ja": "前の行",
       "ko": "앞줄",
-      "note": "ヒントの名前"
+      "note": "ヒントの名前",
+      "platforms": [
+        "ios"
+      ]
     },
     "lyrics.hint_singer": {
       "ja": "歌唱",
       "ko": "가창",
-      "note": "ヒントの名前"
+      "note": "ヒントの名前",
+      "platforms": [
+        "ios"
+      ]
     },
     "lyrics.lead": {
       "ja": "歌詞のワンフレーズから、曲名や続きを 4 択で当てよう",
       "ko": "가사 한 구절을 보고 곡명이나 다음 가사를 4지선다로 맞혀 보세요",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     },
     "lyrics.load_failed": {
       "ja": "歌詞のある曲を確認できませんでした。歌詞クイズは通信が必要です。",
       "ko": "가사가 있는 곡을 확인하지 못했어요. 가사 퀴즈는 인터넷 연결이 필요해요.",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     },
     "lyrics.loading_next": {
       "ja": "次の歌詞を読み込み中…",
       "ko": "다음 가사 불러오는 중…",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     },
     "lyrics.mode_next": {
       "ja": "続きはどれ",
       "ko": "다음 가사는?",
-      "note": "出題形式"
+      "note": "出題形式",
+      "platforms": [
+        "ios"
+      ]
     },
     "lyrics.mode_next_note": {
       "ja": "歌詞の続きのフレーズを当てる",
       "ko": "이어지는 가사 맞히기",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     },
     "lyrics.mode_title": {
       "ja": "曲名当て",
       "ko": "곡명 맞히기",
-      "note": "出題形式"
+      "note": "出題形式",
+      "platforms": [
+        "ios"
+      ]
     },
     "lyrics.mode_title_note": {
       "ja": "歌詞の1行から曲名を当てる",
       "ko": "가사 한 줄을 보고 곡명 맞히기",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     },
     "lyrics.need_more": {
       "args": [
@@ -582,7 +864,10 @@
       ],
       "ja": "4 択を出すには歌詞のある曲が最低 {count} 曲必要です。ブランドの選択を増やしてください。",
       "ko": "4지선다를 내려면 가사가 있는 곡이 최소 {count}곡 필요해요. 브랜드를 더 선택해 주세요.",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     },
     "lyrics.next_line": {
       "args": [
@@ -593,62 +878,98 @@
       ],
       "ja": "続き: {line}",
       "ko": "다음: {line}",
-      "note": "判定の下に出す正しい続きの行"
+      "note": "判定の下に出す正しい続きの行",
+      "platforms": [
+        "ios"
+      ]
     },
     "lyrics.next_title": {
       "ja": "歌詞 · 続きはどれ",
       "ko": "가사 · 다음 가사는?",
-      "note": "ゲーム中の画面の上に出る名前"
+      "note": "ゲーム中の画面の上に出る名前",
+      "platforms": [
+        "ios"
+      ]
     },
     "lyrics.open": {
       "ja": "歌詞で出題箇所を見る",
       "ko": "가사에서 출제된 부분 보기",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     },
     "lyrics.open.a11y": {
       "ja": "曲の歌詞を開きます",
       "ko": "곡의 가사를 열어요",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     },
     "lyrics.open_note": {
       "ja": "曲の歌詞を開いて、出題された行に印を付けます",
       "ko": "곡의 가사를 열고 출제된 줄을 표시해요",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     },
     "lyrics.pool_note": {
       "ja": "歌詞を掲載している曲から出題します",
       "ko": "가사가 실린 곡에서 출제해요",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     },
     "lyrics.question_next": {
       "ja": "この歌詞の続きは？",
       "ko": "이 가사의 다음은?",
-      "note": "問題文"
+      "note": "問題文",
+      "platforms": [
+        "ios"
+      ]
     },
     "lyrics.question_title": {
       "ja": "この一節はどの曲？",
       "ko": "이 구절은 어느 곡?",
-      "note": "問題文"
+      "note": "問題文",
+      "platforms": [
+        "ios"
+      ]
     },
     "lyrics.title": {
       "ja": "歌詞クイズ",
       "ko": "가사 퀴즈",
-      "note": "ゲーム名"
+      "note": "ゲーム名",
+      "platforms": [
+        "ios"
+      ]
     },
     "mode.choice4": {
       "ja": "4択",
       "ko": "4지선다",
-      "note": "遊び方・選び方の札"
+      "note": "遊び方・選び方の札",
+      "platforms": [
+        "ios"
+      ]
     },
     "mode.hard": {
       "ja": "ハード",
       "ko": "하드",
-      "note": "選び方の札 (4択 の難しい方)"
+      "note": "選び方の札 (4択 の難しい方)",
+      "platforms": [
+        "ios"
+      ]
     },
     "result.again": {
       "ja": "もう一度",
       "ko": "다시 하기",
-      "note": "同じ設定でもう 1 回遊ぶボタン"
+      "note": "同じ設定でもう 1 回遊ぶボタン",
+      "platforms": [
+        "ios"
+      ]
     },
     "result.correct": {
       "args": [
@@ -663,7 +984,10 @@
       ],
       "ja": "{correct} / {total} 正解",
       "ko": "{correct} / {total} 정답",
-      "note": "正解した数 / 全体の数"
+      "note": "正解した数 / 全体の数",
+      "platforms": [
+        "ios"
+      ]
     },
     "result.correct_streak": {
       "args": [
@@ -682,7 +1006,10 @@
       ],
       "ja": "{correct} / {total} 正解 · 最大 {count} 連続",
       "ko": "{correct} / {total} 정답 · 최대 {count}연속",
-      "note": "正解した数 / 問題数・連続正解の最長"
+      "note": "正解した数 / 問題数・連続正解の最長",
+      "platforms": [
+        "ios"
+      ]
     },
     "result.lit": {
       "args": [
@@ -693,7 +1020,10 @@
       ],
       "ja": "{count} 本点灯",
       "ko": "{count}개 점등",
-      "note": "正解した数だけペンライトが点く"
+      "note": "正解した数だけペンライトが点く",
+      "platforms": [
+        "ios"
+      ]
     },
     "result.lit.a11y": {
       "args": [
@@ -708,12 +1038,18 @@
       ],
       "ja": "{total}問中{count}問正解",
       "ko": "{total}문제 중 {count}문제 정답",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     },
     "result.new_best": {
       "ja": "自己ベスト更新",
       "ko": "최고 기록 경신",
-      "note": "判子"
+      "note": "判子",
+      "platforms": [
+        "ios"
+      ]
     },
     "result.picked": {
       "args": [
@@ -724,17 +1060,26 @@
       ],
       "ja": "あなた: {name}",
       "ko": "내 답: {name}",
-      "note": "間違えて選んだもの"
+      "note": "間違えて選んだもの",
+      "platforms": [
+        "ios"
+      ]
     },
     "result.review": {
       "ja": "見直す",
       "ko": "다시 보기",
-      "note": "間違えた問題の一覧の見出し"
+      "note": "間違えた問題の一覧の見出し",
+      "platforms": [
+        "ios"
+      ]
     },
     "result.setlist": {
       "ja": "今回のセトリ",
       "ko": "이번 세트리스트",
-      "note": "各問の正誤をペンライトで並べた欄"
+      "note": "各問の正誤をペンライトで並べた欄",
+      "platforms": [
+        "ios"
+      ]
     },
     "result.title": {
       "args": [
@@ -749,12 +1094,18 @@
       ],
       "ja": "{title} · 全{count}問",
       "ko": "{title} · 총 {count}문제",
-      "note": "title はゲーム名"
+      "note": "title はゲーム名",
+      "platforms": [
+        "ios"
+      ]
     },
     "result.to_list": {
       "ja": "一覧へ",
       "ko": "목록으로",
-      "note": "ゲーム一覧に戻るボタン"
+      "note": "ゲーム一覧に戻るボタン",
+      "platforms": [
+        "ios"
+      ]
     },
     "setlist.after": {
       "args": [
@@ -765,7 +1116,10 @@
       ],
       "ja": "後に {count} 曲",
       "ko": "뒤에 {count}곡",
-      "note": "セトリの隠れている分"
+      "note": "セトリの隠れている分",
+      "platforms": [
+        "ios"
+      ]
     },
     "setlist.before": {
       "args": [
@@ -776,27 +1130,42 @@
       ],
       "ja": "前に {count} 曲",
       "ko": "앞에 {count}곡",
-      "note": "セトリの隠れている分"
+      "note": "セトリの隠れている分",
+      "platforms": [
+        "ios"
+      ]
     },
     "setlist.blank.a11y": {
       "ja": "空欄",
       "ko": "빈칸",
-      "note": "答えの入る行の読み上げ"
+      "note": "答えの入る行の読み上げ",
+      "platforms": [
+        "ios"
+      ]
     },
     "setlist.blurb": {
       "ja": "セトリの空欄に入る曲を当てる",
       "ko": "세트리스트의 빈칸에 들어갈 곡 맞히기",
-      "note": "ゲーム一覧の説明"
+      "note": "ゲーム一覧の説明",
+      "platforms": [
+        "ios"
+      ]
     },
     "setlist.empty": {
       "ja": "出題できる公演がありません",
       "ko": "출제할 공연이 없어요",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     },
     "setlist.hint_fifty_open": {
       "ja": "2曲に",
       "ko": "2곡으로",
-      "note": "2択のヒントを開いた後の表示"
+      "note": "2択のヒントを開いた後の表示",
+      "platforms": [
+        "ios"
+      ]
     },
     "setlist.hint_performers_open": {
       "args": [
@@ -807,12 +1176,18 @@
       ],
       "ja": "{count}人",
       "ko": "{count}명",
-      "note": "ヒントを開いた後の表示"
+      "note": "ヒントを開いた後の表示",
+      "platforms": [
+        "ios"
+      ]
     },
     "setlist.hint_wider": {
       "ja": "前後をもっと見る",
       "ko": "앞뒤 더 보기",
-      "note": "ヒントの名前"
+      "note": "ヒントの名前",
+      "platforms": [
+        "ios"
+      ]
     },
     "setlist.hint_wider_open": {
       "args": [
@@ -823,92 +1198,146 @@
       ],
       "ja": "全{count}曲",
       "ko": "전체 {count}곡",
-      "note": "ヒントを開いた後の表示"
+      "note": "ヒントを開いた後の表示",
+      "platforms": [
+        "ios"
+      ]
     },
     "setlist.lead": {
       "ja": "公演のセトリの空欄に入る曲を 4 択で当てよう",
       "ko": "공연 세트리스트의 빈칸에 들어갈 곡을 4지선다로 맞혀 보세요",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     },
     "setlist.need_more": {
       "ja": "このブランドには出題できる公演がありません。ブランドの選択を増やしてください。",
       "ko": "이 브랜드에는 출제할 공연이 없어요. 브랜드를 더 선택해 주세요.",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     },
     "setlist.performers": {
       "ja": "歌唱メンバー",
       "ko": "가창 멤버",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     },
     "setlist.pool_note": {
       "ja": "セトリが 6 曲以上ある公演から出します",
       "ko": "세트리스트가 6곡 이상인 공연에서 출제해요",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     },
     "setlist.question": {
       "ja": "空欄に入る曲は？",
       "ko": "빈칸에 들어갈 곡은?",
-      "note": "問題文"
+      "note": "問題文",
+      "platforms": [
+        "ios"
+      ]
     },
     "setlist.title": {
       "ja": "セトリ当て",
       "ko": "세트리스트 맞히기",
-      "note": "ゲーム名"
+      "note": "ゲーム名",
+      "platforms": [
+        "ios"
+      ]
     },
     "setup.answer_style": {
       "ja": "選び方",
       "ko": "답 고르는 방식",
-      "note": "答えの選び方を選ぶ札の見出し"
+      "note": "答えの選び方を選ぶ札の見出し",
+      "platforms": [
+        "ios"
+      ]
     },
     "setup.brands": {
       "ja": "出題ブランド",
       "ko": "출제 브랜드",
-      "note": "見出し"
+      "note": "見出し",
+      "platforms": [
+        "ios"
+      ]
     },
     "setup.brands_footer": {
       "ja": "複数選択可 · 空=全ブランド対象",
       "ko": "여러 개 선택 가능 · 미선택 시 전체 브랜드",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     },
     "setup.brands_note": {
       "ja": "未選択なら全ブランドから出題",
       "ko": "선택하지 않으면 모든 브랜드에서 출제",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     },
     "setup.brands_reset": {
       "ja": "全てに戻す",
       "ko": "전체로 되돌리기",
-      "note": "ブランドの選択を消すボタン"
+      "note": "ブランドの選択を消すボタン",
+      "platforms": [
+        "ios"
+      ]
     },
     "setup.counting": {
       "ja": "候補を計算中…",
       "ko": "후보 계산 중…",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     },
     "setup.format": {
       "ja": "出題形式",
       "ko": "출제 형식",
-      "note": "見出し"
+      "note": "見出し",
+      "platforms": [
+        "ios"
+      ]
     },
     "setup.how_to_play": {
       "ja": "遊び方",
       "ko": "플레이 방식",
-      "note": "遊び方を選ぶ札の見出し"
+      "note": "遊び方を選ぶ札の見出し",
+      "platforms": [
+        "ios"
+      ]
     },
     "setup.level": {
       "ja": "難易度",
       "ko": "난이도",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     },
     "setup.pool": {
       "ja": "出題候補",
       "ko": "출제 후보",
-      "note": "出題できる件数の見出し"
+      "note": "出題できる件数の見出し",
+      "platforms": [
+        "ios"
+      ]
     },
     "setup.question_count": {
       "ja": "問題数",
       "ko": "문제 수",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     },
     "setup.questions": {
       "args": [
@@ -919,12 +1348,18 @@
       ],
       "ja": "{count}問",
       "ko": "{count}문제",
-      "note": "問題数の札"
+      "note": "問題数の札",
+      "platforms": [
+        "ios"
+      ]
     },
     "setup.start": {
       "ja": "スタート",
       "ko": "시작",
-      "note": "ゲームを始めるボタン"
+      "note": "ゲームを始めるボタン",
+      "platforms": [
+        "ios"
+      ]
     },
     "setup.start_count": {
       "args": [
@@ -935,32 +1370,50 @@
       ],
       "ja": "はじめる（全{count}問）",
       "ko": "시작하기 (총 {count}문제)",
-      "note": "始めるボタン"
+      "note": "始めるボタン",
+      "platforms": [
+        "ios"
+      ]
     },
     "share.app_name": {
       "ja": "アイドルライブDB",
       "ko": "아이돌 라이브 DB",
-      "note": "シェア画像の下のアプリ名"
+      "note": "シェア画像の下のアプリ名",
+      "platforms": [
+        "ios"
+      ]
     },
     "share.app_store": {
       "ja": "App Store で配信中",
       "ko": "App Store에서 다운로드",
-      "note": "シェア画像の下の宣伝"
+      "note": "シェア画像の下の宣伝",
+      "platforms": [
+        "ios"
+      ]
     },
     "share.image.a11y": {
       "ja": "結果を画像でシェア",
       "ko": "결과를 이미지로 공유",
-      "note": "シェアのボタンの読み上げ"
+      "note": "シェアのボタンの読み上げ",
+      "platforms": [
+        "ios"
+      ]
     },
     "share.intro_app": {
       "ja": "もっと遊ぶなら本家アプリ",
       "ko": "더 즐기려면 원조 앱으로",
-      "note": "シェア画像の下の宣伝。本家アプリは姉妹アプリのこと"
+      "note": "シェア画像の下の宣伝。本家アプリは姉妹アプリのこと",
+      "platforms": [
+        "ios"
+      ]
     },
     "share.intro_app_search": {
       "ja": "App Storeで「イントロクイズ」",
       "ko": "App Store에서 “イントロクイズ”",
       "note": "姉妹アプリのストアでの名前 (検索語) なので訳さない",
+      "platforms": [
+        "ios"
+      ],
       "verbatim_ok": true
     },
     "share.lit": {
@@ -972,7 +1425,10 @@
       ],
       "ja": "今回のセトリ {count} 本点灯",
       "ko": "이번 세트리스트 {count}개 점등",
-      "note": "シェア画像。正解した数だけペンライトが点く"
+      "note": "シェア画像。正解した数だけペンライトが点く",
+      "platforms": [
+        "ios"
+      ]
     },
     "share.more": {
       "args": [
@@ -983,92 +1439,146 @@
       ],
       "ja": "ほか {count} 問",
       "ko": "외 {count}문제",
-      "note": "シェア画像に載せきれない問題の数"
+      "note": "シェア画像に載せきれない問題の数",
+      "platforms": [
+        "ios"
+      ]
     },
     "solo.blurb": {
       "ja": "曲名から歌っているアイドルを",
       "ko": "곡명을 보고 부른 아이돌 맞히기",
-      "note": "ゲーム一覧の説明"
+      "note": "ゲーム一覧の説明",
+      "platforms": [
+        "ios"
+      ]
     },
     "solo.empty": {
       "ja": "出題できるソロ曲が不足しています",
       "ko": "출제할 솔로곡이 부족해요",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     },
     "solo.hint_artwork": {
       "ja": "ジャケット",
       "ko": "재킷",
-      "note": "ヒントの名前"
+      "note": "ヒントの名前",
+      "platforms": [
+        "ios"
+      ]
     },
     "solo.hint_brand": {
       "ja": "ブランド",
       "ko": "브랜드",
-      "note": "ヒントの名前"
+      "note": "ヒントの名前",
+      "platforms": [
+        "ios"
+      ]
     },
     "solo.hint_cd": {
       "ja": "収録CD",
       "ko": "수록 CD",
-      "note": "ヒントの名前"
+      "note": "ヒントの名前",
+      "platforms": [
+        "ios"
+      ]
     },
     "solo.hint_color": {
       "ja": "イメージカラー",
       "ko": "이미지 컬러",
-      "note": "ヒントの名前"
+      "note": "ヒントの名前",
+      "platforms": [
+        "ios"
+      ]
     },
     "solo.hint_preview": {
       "ja": "試聴",
       "ko": "미리 듣기",
-      "note": "ヒントの名前"
+      "note": "ヒントの名前",
+      "platforms": [
+        "ios"
+      ]
     },
     "solo.lead": {
       "ja": "ソロ曲を聴いてその歌手を 4 択で当てよう",
       "ko": "솔로곡을 듣고 가수를 4지선다로 맞혀 보세요",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     },
     "solo.need_more": {
       "ja": "4 択を出すには原唱歌手が最低 4 名必要です。ブランドの選択を増やしてください。",
       "ko": "4지선다를 내려면 원곡 가수가 최소 4명 필요해요. 브랜드를 더 선택해 주세요.",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     },
     "solo.pool_note": {
       "ja": "4択の選択肢は歌手数が基準です",
       "ko": "4지선다 보기는 가수 수를 기준으로 해요",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     },
     "solo.question": {
       "ja": "この曲を歌っているのは？",
       "ko": "이 곡을 부른 아이돌은?",
-      "note": "問題文"
+      "note": "問題文",
+      "platforms": [
+        "ios"
+      ]
     },
     "solo.title": {
       "ja": "ソロ曲クイズ",
       "ko": "솔로곡 퀴즈",
-      "note": "ゲーム名"
+      "note": "ゲーム名",
+      "platforms": [
+        "ios"
+      ]
     },
     "song.best": {
       "ja": "自己ベスト",
       "ko": "최고 기록",
-      "note": "判子"
+      "note": "判子",
+      "platforms": [
+        "ios"
+      ]
     },
     "song.blurb": {
       "ja": "曲名で答えて、合っている項目から当てる",
       "ko": "곡명으로 답하고 겹치는 항목을 보며 맞히기",
-      "note": "ゲーム一覧の説明"
+      "note": "ゲーム一覧の説明",
+      "platforms": [
+        "ios"
+      ]
     },
     "song.board": {
       "ja": "回答の盤面",
       "ko": "답변 기록",
-      "note": "答えた曲の並びの見出し"
+      "note": "答えた曲の並びの見出し",
+      "platforms": [
+        "ios"
+      ]
     },
     "song.brands_footer": {
       "ja": "正解に選ぶ曲のブランド · 答えるときは全曲から選べます",
       "ko": "정답으로 나올 곡의 브랜드 · 답할 때는 모든 곡에서 고를 수 있어요",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     },
     "song.credit": {
       "ja": "着想元",
       "ko": "아이디어 출처",
-      "note": "元にしたクイズを紹介する欄の見出し"
+      "note": "元にしたクイズを紹介する欄の見出し",
+      "platforms": [
+        "ios"
+      ]
     },
     "song.credit_note": {
       "args": [
@@ -1079,7 +1589,10 @@
       ],
       "ja": "{name} さんのクイズを参考に作りました",
       "ko": "{name}의 퀴즈를 참고해 만들었어요",
-      "note": "name は元のクイズの作者の名前"
+      "note": "name は元のクイズの作者の名前",
+      "platforms": [
+        "ios"
+      ]
     },
     "song.credit_title": {
       "args": [
@@ -1090,97 +1603,154 @@
       ],
       "ja": "着想元: {title}",
       "ko": "아이디어 출처: {title}",
-      "note": "title は元にしたクイズの名前"
+      "note": "title は元にしたクイズの名前",
+      "platforms": [
+        "ios"
+      ]
     },
     "song.earned": {
       "ja": "獲得",
       "ko": "획득",
-      "note": "もらった点の見出し"
+      "note": "もらった点の見出し",
+      "platforms": [
+        "ios"
+      ]
     },
     "song.empty": {
       "ja": "出題できる曲がありません",
       "ko": "출제할 곡이 없어요",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     },
     "song.field": {
       "ja": "曲名を入力 (ひらがなでも)",
       "ko": "곡명 입력 (히라가나도 가능)",
-      "note": "入力欄の薄い文字"
+      "note": "入力欄の薄い文字",
+      "platforms": [
+        "ios"
+      ]
     },
     "song.give_up.a11y": {
       "ja": "降参する",
       "ko": "포기하기",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     },
     "song.give_up_hold": {
       "ja": "長押しで降参",
       "ko": "길게 눌러 포기",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     },
     "song.guesses": {
       "ja": "回答",
       "ko": "답변",
-      "note": "答えた曲数の見出し"
+      "note": "答えた曲数の見出し",
+      "platforms": [
+        "ios"
+      ]
     },
     "song.lead": {
       "ja": "曲名で答えると、正解と合っている項目が点灯します。ブランド・歌唱・初出年・作曲・作詞から当てよう",
       "ko": "곡명으로 답하면 정답과 같은 항목이 켜져요. 브랜드·가창·첫 발표 연도·작곡·작사를 보고 맞혀 보세요",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     },
     "song.mode_standard": {
       "ja": "10回まで",
       "ko": "10번까지",
-      "note": "遊び方"
+      "note": "遊び方",
+      "platforms": [
+        "ios"
+      ]
     },
     "song.mode_standard_note": {
       "ja": "10回のうちに当てる",
       "ko": "10번 안에 맞히기",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     },
     "song.mode_timed": {
       "ja": "30秒",
       "ko": "30초",
-      "note": "遊び方"
+      "note": "遊び方",
+      "platforms": [
+        "ios"
+      ]
     },
     "song.mode_timed_note": {
       "ja": "1回30秒。切れたら適当な曲で答える",
       "ko": "한 번에 30초. 시간이 다 되면 아무 곡으로 답해요",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     },
     "song.mode_unlimited": {
       "ja": "回数なし",
       "ko": "횟수 제한 없음",
-      "note": "遊び方"
+      "note": "遊び方",
+      "platforms": [
+        "ios"
+      ]
     },
     "song.mode_unlimited_note": {
       "ja": "当たるまで何回でも",
       "ko": "맞힐 때까지 몇 번이든",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     },
     "song.need_more": {
       "ja": "このブランドには出題できる曲がありません。ブランドの選択を増やしてください。",
       "ko": "이 브랜드에는 출제할 곡이 없어요. 브랜드를 더 선택해 주세요.",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     },
     "song.new_game": {
       "ja": "新しい問題",
       "ko": "새 문제",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     },
     "song.open_detail": {
       "ja": "曲の詳細を見る",
       "ko": "곡 상세 보기",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     },
     "song.pool_note": {
       "ja": "カバー・リミックスは出しません",
       "ko": "커버·리믹스는 출제하지 않아요",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     },
     "song.reveal": {
       "ja": "正解は…",
       "ko": "정답은…",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     },
     "song.solved_at": {
       "args": [
@@ -1191,12 +1761,18 @@
       ],
       "ja": "{count} 曲目で正解",
       "ko": "{count}곡 만에 정답",
-      "note": "何曲答えて当たったか"
+      "note": "何曲答えて当たったか",
+      "platforms": [
+        "ios"
+      ]
     },
     "song.title": {
       "ja": "曲当て",
       "ko": "곡 맞히기",
-      "note": "ゲーム名"
+      "note": "ゲーム名",
+      "platforms": [
+        "ios"
+      ]
     },
     "stage.answered": {
       "args": [
@@ -1211,12 +1787,18 @@
       ],
       "ja": "全 {total} 問中 {count} 問 回答済み",
       "ko": "총 {total}문제 중 {count}문제 답변",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     },
     "stage.next": {
       "ja": "次の問題へ",
       "ko": "다음 문제",
-      "note": "次へ進むボタン"
+      "note": "次へ進むボタン",
+      "platforms": [
+        "ios"
+      ]
     },
     "stage.position.a11y": {
       "args": [
@@ -1235,17 +1817,26 @@
       ],
       "ja": "{title} 第{number}問 全{count}問",
       "ko": "{title} 총 {count}문제 중 {number}번",
-      "note": "title はゲーム名。number は何問目か"
+      "note": "title はゲーム名。number は何問目か",
+      "platforms": [
+        "ios"
+      ]
     },
     "stage.quit.a11y": {
       "ja": "クイズを終了",
       "ko": "퀴즈 끝내기",
-      "note": "× ボタンの読み上げ"
+      "note": "× ボタンの読み上げ",
+      "platforms": [
+        "ios"
+      ]
     },
     "stage.score": {
       "ja": "スコア",
       "ko": "점수",
-      "note": "見出し"
+      "note": "見出し",
+      "platforms": [
+        "ios"
+      ]
     },
     "stage.score.a11y": {
       "args": [
@@ -1256,12 +1847,18 @@
       ],
       "ja": "スコア {count}",
       "ko": "점수 {count}",
-      "note": "右上の点の読み上げ"
+      "note": "右上の点の読み上げ",
+      "platforms": [
+        "ios"
+      ]
     },
     "stage.see_result": {
       "ja": "結果を見る",
       "ko": "결과 보기",
-      "note": "最後の問題のあとのボタン"
+      "note": "最後の問題のあとのボタン",
+      "platforms": [
+        "ios"
+      ]
     },
     "stage.streak": {
       "args": [
@@ -1272,7 +1869,10 @@
       ],
       "ja": "{count} 連続正解中",
       "ko": "{count}연속 정답 중",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     },
     "stage.streak_broken": {
       "args": [
@@ -1283,22 +1883,34 @@
       ],
       "ja": "連続正解 {count} でストップ",
       "ko": "연속 정답 {count}에서 멈춤",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     },
     "stage.streak_label": {
       "ja": "連続正解",
       "ko": "연속 정답",
-      "note": "見出し"
+      "note": "見出し",
+      "platforms": [
+        "ios"
+      ]
     },
     "unit.names": {
       "ja": "名",
       "ko": "명",
-      "note": "数の横に付く単位"
+      "note": "数の横に付く単位",
+      "platforms": [
+        "ios"
+      ]
     },
     "unit.people": {
       "ja": "人",
       "ko": "명",
-      "note": "数の横に付く単位"
+      "note": "数の横に付く単位",
+      "platforms": [
+        "ios"
+      ]
     },
     "unit.shows": {
       "ja": "公演",
@@ -1308,27 +1920,42 @@
     "unit.singers": {
       "ja": "歌手",
       "ko": "명",
-      "note": "数の横に付く単位 (曲数と並んで「37曲 / 12歌手」)"
+      "note": "数の横に付く単位 (曲数と並んで「37曲 / 12歌手」)",
+      "platforms": [
+        "ios"
+      ]
     },
     "unit.songs": {
       "ja": "曲",
       "ko": "곡",
-      "note": "数の横に付く単位"
+      "note": "数の横に付く単位",
+      "platforms": [
+        "ios"
+      ]
     },
     "unit.times": {
       "ja": "回",
       "ko": "회",
-      "note": "数の横に付く単位"
+      "note": "数の横に付く単位",
+      "platforms": [
+        "ios"
+      ]
     },
     "verdict.answer": {
       "ja": "正解は",
       "ko": "정답은",
-      "note": "下に答えが出る見出し"
+      "note": "下に答えが出る見出し",
+      "platforms": [
+        "ios"
+      ]
     },
     "verdict.correct": {
       "ja": "正解！",
       "ko": "정답!",
-      "note": "答えた直後の大きな文字"
+      "note": "答えた直後の大きな文字",
+      "platforms": [
+        "ios"
+      ]
     },
     "verdict.correct.a11y": {
       "args": [
@@ -1339,7 +1966,10 @@
       ],
       "ja": "正解。{name}",
       "ko": "정답. {name}",
-      "note": "name は答え"
+      "note": "name は答え",
+      "platforms": [
+        "ios"
+      ]
     },
     "verdict.correct_points.a11y": {
       "args": [
@@ -1354,22 +1984,34 @@
       ],
       "ja": "正解。{name}。{count}点",
       "ko": "정답. {name}. {count}점",
-      "note": "name は答え"
+      "note": "name は答え",
+      "platforms": [
+        "ios"
+      ]
     },
     "verdict.review_later": {
       "ja": "この問題は結果画面から見直せます",
       "ko": "이 문제는 결과 화면에서 다시 볼 수 있어요",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     },
     "verdict.streak_restart": {
       "ja": "次に正解すると連続記録がまた始まります",
       "ko": "다음 문제에서 정답을 맞히면 연속 기록이 다시 시작돼요",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     },
     "verdict.wrong": {
       "ja": "不正解",
       "ko": "오답",
-      "note": "答えた直後の大きな文字"
+      "note": "答えた直後の大きな文字",
+      "platforms": [
+        "ios"
+      ]
     },
     "verdict.wrong.a11y": {
       "args": [
@@ -1380,12 +2022,18 @@
       ],
       "ja": "不正解。正解は{name}",
       "ko": "오답. 정답은 {name}",
-      "note": "name は答え"
+      "note": "name は答え",
+      "platforms": [
+        "ios"
+      ]
     },
     "verdict.your_answer": {
       "ja": "あなたの回答",
       "ko": "내 답",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "platforms": [
+        "ios"
+      ]
     }
   }
 }

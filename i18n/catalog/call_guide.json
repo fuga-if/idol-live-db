@@ -4,14 +4,14 @@
   ],
   "kind": "ui",
   "namespace": "call_guide",
-  "platforms": [
-    "ios"
-  ],
   "strings": {
     "about": {
       "ja": "歌詞の行ごとに「ここでこう叫ぶ」を書き込むのがコールガイドです。歌詞タブから直接付けられます。",
       "ko": "가사 한 줄마다 ‘여기서 이렇게 외친다’를 적어 두는 것이 콜 가이드예요. 가사 탭에서 바로 달 수 있어요.",
-      "note": "コールガイドのまとめの画面"
+      "note": "コールガイドのまとめの画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "as_of": {
       "args": [
@@ -22,7 +22,10 @@
       ],
       "ja": "{time}時点の情報です (最大 30 分ほど遅れます)。",
       "ko": "{time} 기준 정보예요 (최대 30분 정도 늦을 수 있어요).",
-      "note": "time は「3分前」のような書式済みの時刻"
+      "note": "time は「3分前」のような書式済みの時刻",
+      "platforms": [
+        "ios"
+      ]
     },
     "dropped": {
       "args": [
@@ -33,7 +36,10 @@
       ],
       "ja": "{count} 曲は、この端末の曲一覧に出ない曲 (別バージョン等) のため表示していません。",
       "ko": "{count}곡은 이 기기의 곡 목록에 나오지 않는 곡 (다른 버전 등)이라서 표시하지 않았어요.",
-      "note": "コールガイドのまとめの画面"
+      "note": "コールガイドのまとめの画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.added": {
       "args": [
@@ -48,7 +54,10 @@
       ],
       "ja": "コールを付けた ({count}件・{lines}行)",
       "ko": "콜 추가 ({count}건 · {lines}줄)",
-      "note": "編集の行"
+      "note": "編集の行",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.removed": {
       "args": [
@@ -59,7 +68,10 @@
       ],
       "ja": "コールを削除した ({count}件→0)",
       "ko": "콜 삭제 ({count}건→0)",
-      "note": "編集の行"
+      "note": "編集の行",
+      "platforms": [
+        "ios"
+      ]
     },
     "edit.updated": {
       "args": [
@@ -74,7 +86,10 @@
       ],
       "ja": "コールを更新 ({before}→{after}件)",
       "ko": "콜 수정 ({before}→{after}건)",
-      "note": "編集の行"
+      "note": "編集の行",
+      "platforms": [
+        "ios"
+      ]
     },
     "load_failed": {
       "args": [
@@ -85,7 +100,10 @@
       ],
       "ja": "コールガイドの情報を取得できませんでした ({reason})",
       "ko": "콜 가이드 정보를 불러오지 못했어요 ({reason})",
-      "note": "コールガイドのまとめの画面"
+      "note": "コールガイドのまとめの画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "network_error": {
       "ja": "通信エラー",
@@ -101,22 +119,34 @@
       ],
       "ja": "「{tag}」タグを見る",
       "ko": "‘{tag}’ 태그 보기",
-      "note": "リンク"
+      "note": "リンク",
+      "platforms": [
+        "ios"
+      ]
     },
     "recent.empty.message": {
       "ja": "誰かがコールを書き込むと、ここに残ります。",
       "ko": "누군가 콜을 달면 여기에 남아요.",
-      "note": "空の画面の説明"
+      "note": "空の画面の説明",
+      "platforms": [
+        "ios"
+      ]
     },
     "recent.empty.title": {
       "ja": "まだ編集がありません",
       "ko": "아직 편집이 없어요",
-      "note": "空の画面の題"
+      "note": "空の画面の題",
+      "platforms": [
+        "ios"
+      ]
     },
     "recent.title": {
       "ja": "最近の編集",
       "ko": "최근 편집",
-      "note": "見出し"
+      "note": "見出し",
+      "platforms": [
+        "ios"
+      ]
     },
     "row.detail": {
       "args": [
@@ -131,43 +161,67 @@
       ],
       "ja": "{lines}行・{calls}コール",
       "ko": "{lines}줄 · 콜 {calls}개",
-      "note": "曲の行"
+      "note": "曲の行",
+      "platforms": [
+        "ios"
+      ]
     },
     "sign_in_to_write": {
       "ja": "ログインして書く",
       "ko": "로그인하고 쓰기",
-      "note": "ボタン"
+      "note": "ボタン",
+      "platforms": [
+        "ios"
+      ]
     },
     "stat.tagged": {
       "ja": "コール曲タグ",
       "ko": "콜 곡 태그",
-      "note": "数の札"
+      "note": "数の札",
+      "platforms": [
+        "ios"
+      ]
     },
     "stat.wanted": {
       "ja": "書き手募集中",
       "ko": "작성자 모집",
-      "note": "数の札。タグはあるがコールがまだ無い曲の数"
+      "note": "数の札。タグはあるがコールがまだ無い曲の数",
+      "platforms": [
+        "ios"
+      ]
     },
     "stat.with_guide": {
       "ja": "ガイドあり",
       "ko": "가이드 있음",
-      "note": "数の札"
+      "note": "数の札",
+      "platforms": [
+        "ios"
+      ]
     },
     "wanted.empty.message": {
       "ja": "「コール曲」タグが付いた曲は、いまのところ全部書かれています。",
       "ko": "“コール曲” (콜 곡) 태그가 달린 곡은 지금 모두 작성되어 있어요.",
       "note": "空の画面の説明。コール曲 はサーバのタグ名",
+      "platforms": [
+        "ios"
+      ],
       "verbatim_ok": true
     },
     "wanted.empty.title": {
       "ja": "未整備の曲はありません",
       "ko": "콜이 비어 있는 곡이 없어요",
-      "note": "空の画面の題"
+      "note": "空の画面の題",
+      "platforms": [
+        "ios"
+      ]
     },
     "wanted.title": {
       "ja": "コール曲タグが付いているのに未整備",
       "ko": "콜 곡 태그가 있지만 콜이 없는 곡",
-      "note": "見出し"
+      "note": "見出し",
+      "platforms": [
+        "ios"
+      ]
     },
     "wanted.title_count": {
       "args": [
@@ -178,12 +232,18 @@
       ],
       "ja": "コール曲タグが付いているのに未整備 ({count}曲)",
       "ko": "콜 곡 태그가 있지만 콜이 없는 곡 ({count}곡)",
-      "note": "見出し"
+      "note": "見出し",
+      "platforms": [
+        "ios"
+      ]
     },
     "wanted.truncated": {
       "ja": "ここに出ているのは、タグの票が多い順に上位 100 件です。",
       "ko": "태그 표가 많은 순으로 상위 100건만 보여요.",
-      "note": "コールガイドのまとめの画面"
+      "note": "コールガイドのまとめの画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "wanted.without_lyrics": {
       "args": [
@@ -194,18 +254,27 @@
       ],
       "ja": "歌詞が未登録の {count} 曲は、歌詞が入るまで書けません。",
       "ko": "가사가 등록되지 않은 {count}곡은 가사가 들어올 때까지 쓸 수 없어요.",
-      "note": "コールガイドのまとめの画面"
+      "note": "コールガイドのまとめの画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "with_calls.empty.message": {
       "ja": "「コール曲」タグの付いた曲から書き始められます。",
       "ko": "“コール曲” (콜 곡) 태그가 달린 곡부터 쓸 수 있어요.",
       "note": "空の画面の説明。コール曲 はサーバのタグ名",
+      "platforms": [
+        "ios"
+      ],
       "verbatim_ok": true
     },
     "with_calls.empty.title": {
       "ja": "まだコールガイドがありません",
       "ko": "아직 콜 가이드가 없어요",
-      "note": "空の画面の題"
+      "note": "空の画面の題",
+      "platforms": [
+        "ios"
+      ]
     },
     "with_calls.title": {
       "args": [
@@ -216,17 +285,26 @@
       ],
       "ja": "コールガイドがある曲 ({count}曲)",
       "ko": "콜 가이드가 있는 곡 ({count}곡)",
-      "note": "見出し"
+      "note": "見出し",
+      "platforms": [
+        "ios"
+      ]
     },
     "with_calls.truncated": {
       "ja": "ここに出ているのは、最近更新された 200 曲です。",
       "ko": "최근에 업데이트된 200곡만 보여요.",
-      "note": "コールガイドのまとめの画面"
+      "note": "コールガイドのまとめの画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "write": {
       "ja": "書く",
       "ko": "쓰기",
-      "note": "ボタン"
+      "note": "ボタン",
+      "platforms": [
+        "ios"
+      ]
     }
   }
 }

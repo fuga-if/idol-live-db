@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/events.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="ja" tools:ignore="MissingTranslation">
+    <!-- events.attendance.title: シートの題 -->
+    <string name="events_attendance_title">参加した公演</string>
+    <!-- events.poll_image.empty: シェアする画像の画面 -->
+    <string name="events_poll_image_empty">開催中のお題がありません</string>
+    <!-- events.share.preparing: ボタン -->
+    <string name="events_share_preparing">画像を準備中…</string>
+    <!-- events.share.render_failed.title: 失敗の題 -->
+    <string name="events_share_render_failed_title">シェア画像の生成に失敗しました</string>
+</resources>

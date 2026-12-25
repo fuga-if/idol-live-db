@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/components.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="ja" tools:ignore="MissingTranslation">
+    <!-- components.attendance.clear: 参加の記録を消すスワイプのボタン -->
+    <string name="components_attendance_clear">取消</string>
+    <!-- components.filter.category: タグの分類 -->
+    <string name="components_filter_category">カテゴリ</string>
+    <!-- components.idol_picker.search_prompt: 検索欄の薄い文字 -->
+    <string name="components_idol_picker_search_prompt">アイドル名 / CV名で検索</string>
+    <!-- components.unit_picker.search_prompt: 検索欄の薄い文字 -->
+    <string name="components_unit_picker_search_prompt">ユニット名で検索</string>
+    <!-- components.unit_picker.title: 共通の部品 -->
+    <string name="components_unit_picker_title">ユニットを選択</string>
+</resources>

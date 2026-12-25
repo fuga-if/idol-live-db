@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/call_guide.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="ja" tools:ignore="MissingTranslation">
+    <!-- call_guide.network_error: コールガイドの情報を取れなかった理由 -->
+    <string name="call_guide_network_error">通信エラー</string>
+</resources>

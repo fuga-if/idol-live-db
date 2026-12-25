@@ -1,7 +1,9 @@
 package com.fugaif.imaslivedb
 
 import android.app.Application
+import android.content.res.Configuration
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.AppStrings
 import com.fugaif.imaslivedb.i18n.DisplayLocale
 import com.fugaif.imaslivedb.player.AudioPreviewManager
 import uniffi.imas_core.setDisplayLanguage
@@ -19,6 +21,7 @@ class ImasLiveDBApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        AppStrings.init(this)
         // コア (Rust) が作る文言の言語。どの画面よりも先に決める。
         setDisplayLanguage(DisplayLocale.of(this).languageTag)
         appModule = AppModule.from(this)
@@ -29,6 +32,11 @@ class ImasLiveDBApplication : Application() {
         appModule.playCountRepository.observe(AudioPreviewManager.playbackState, appModule.lyricsPlayback)
         // プレイヤーは初めて鳴らすときに作る。ここでは Context を渡すだけ。
         AudioPreviewManager.init(this)
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        setDisplayLanguage(DisplayLocale.of(this).languageTag)
     }
 
     override fun onTerminate() {

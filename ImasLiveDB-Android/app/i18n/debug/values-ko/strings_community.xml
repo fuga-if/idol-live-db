@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/community.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources>
+    <string name="community_penlight_vote_failed">투표하지 못했어요</string>
+    <string name="community_picker_all">전체</string>
+    <string name="community_picker_no_results">찾을 수 없어요</string>
+    <string name="community_picker_song_prompt">곡명으로 검색</string>
+</resources>

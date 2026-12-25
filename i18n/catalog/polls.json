@@ -16,66 +16,42 @@
     "comment.delete_failed": {
       "ja": "消せませんでした。時間をおいてもう一度試してください",
       "ko": "지우지 못했어요. 잠시 후 다시 시도해 주세요",
-      "note": "みんなの投票",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの投票"
     },
     "comment.like_failed": {
       "ja": "♥ を付けられませんでした。時間をおいてもう一度試してください",
       "ko": "♥를 누르지 못했어요. 잠시 후 다시 시도해 주세요",
-      "note": "みんなの投票",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの投票"
     },
     "comment.offline": {
       "ja": "通信できませんでした。電波のよい所でもう一度送ってください",
       "ko": "연결하지 못했어요. 통신이 잘되는 곳에서 다시 보내 주세요",
-      "note": "みんなの投票",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの投票"
     },
     "comment.report_failed": {
       "ja": "通報できませんでした",
       "ko": "신고하지 못했어요",
-      "note": "みんなの投票",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの投票"
     },
     "comment.report_failed_retry": {
       "ja": "通報できませんでした。時間をおいてもう一度試してください",
       "ko": "신고하지 못했어요. 잠시 후 다시 시도해 주세요",
-      "note": "みんなの投票",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの投票"
     },
     "comment.send_failed": {
       "ja": "送れませんでした",
       "ko": "보내지 못했어요",
-      "note": "コメントを送れなかった",
-      "platforms": [
-        "ios"
-      ]
+      "note": "コメントを送れなかった"
     },
     "comment.voted_for": {
       "ja": "投票先",
       "ko": "투표한 후보",
-      "note": "コメントを書いた人の投票先の名前が引けないとき",
-      "platforms": [
-        "ios"
-      ]
+      "note": "コメントを書いた人の投票先の名前が引けないとき"
     },
     "create.add_candidate": {
       "ja": "候補を追加",
       "ko": "후보 추가",
-      "note": "みんなの投票",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの投票"
     },
     "create.candidate_idols": {
       "ja": "候補アイドル",
@@ -88,10 +64,7 @@
     "create.candidates": {
       "ja": "投票候補",
       "ko": "투표 후보",
-      "note": "みんなの投票",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの投票"
     },
     "create.candidates_empty": {
       "ja": "「候補を追加」から選んでください",
@@ -110,10 +83,7 @@
       ],
       "ja": "{count}日間",
       "ko": "{count}일",
-      "note": "投票を受け付ける日数",
-      "platforms": [
-        "ios"
-      ]
+      "note": "投票を受け付ける日数"
     },
     "create.description_prompt": {
       "ja": "補足やルールがあれば（任意）",
@@ -126,10 +96,7 @@
     "create.failed": {
       "ja": "作成に失敗しました。時間をおいて再試行してください。",
       "ko": "만들지 못했어요. 잠시 후 다시 시도해 주세요.",
-      "note": "みんなの投票",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの投票"
     },
     "create.field_description": {
       "ja": "説明（任意）",
@@ -150,18 +117,12 @@
     "create.field_title": {
       "ja": "タイトル",
       "ko": "제목",
-      "note": "お題の題を入れる欄",
-      "platforms": [
-        "ios"
-      ]
+      "note": "お題の題を入れる欄"
     },
     "create.hide_rank_note": {
       "ja": "伏せると、締切まで票数と順位が誰にも見えません。",
       "ko": "숨기면 마감 때까지 득표수와 순위가 아무에게도 보이지 않아요.",
-      "note": "みんなの投票",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの投票"
     },
     "create.intro": {
       "args": [
@@ -172,50 +133,32 @@
       ],
       "ja": "お題を作って、みんなに推しを投票してもらおう。期間中は誰でも{max}票まで投票できます。",
       "ko": "주제를 만들고 모두에게 최애를 투표받아 보세요. 기간 중에는 누구나 {max}표까지 투표할 수 있어요.",
-      "note": "みんなの投票",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの投票"
     },
     "create.need_two": {
       "ja": "候補は2件以上必要です。",
       "ko": "후보는 2개 이상 필요해요.",
-      "note": "みんなの投票",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの投票"
     },
     "create.period": {
       "ja": "募集期間",
       "ko": "투표 기간",
-      "note": "みんなの投票",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの投票"
     },
     "create.pick_one": {
       "ja": "1つ選んでください",
       "ko": "하나를 골라 주세요",
-      "note": "みんなの投票",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの投票"
     },
     "create.pick_some": {
       "ja": "1つ以上選択してください",
       "ko": "하나 이상 골라 주세요",
-      "note": "みんなの投票",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの投票"
     },
     "create.rank": {
       "ja": "順位",
       "ko": "순위",
-      "note": "順位を伏せるかの欄の見出し",
-      "platforms": [
-        "ios"
-      ]
+      "note": "順位を伏せるかの欄の見出し"
     },
     "create.remove_candidate": {
       "ja": "候補から外す",
@@ -228,18 +171,12 @@
     "create.sample_kind": {
       "ja": "種類を選ぶと、ここに出ます",
       "ko": "종류를 고르면 여기에 표시돼요",
-      "note": "みんなの投票",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの投票"
     },
     "create.sample_title": {
       "ja": "お題のタイトル",
       "ko": "주제 제목",
-      "note": "見本に出す仮の題",
-      "platforms": [
-        "ios"
-      ]
+      "note": "見本に出す仮の題"
     },
     "create.scope_all": {
       "ja": "全て",
@@ -258,10 +195,7 @@
       ],
       "ja": "全{target}から自由に投票できます。",
       "ko": "모든 {target}에 자유롭게 투표할 수 있어요.",
-      "note": "target は投票対象の種類の名前 (コアの語)",
-      "platforms": [
-        "ios"
-      ]
+      "note": "target は投票対象の種類の名前 (コアの語)"
     },
     "create.scope_brand_note": {
       "args": [
@@ -280,10 +214,7 @@
     "create.scope_manual": {
       "ja": "候補指定",
       "ko": "후보 지정",
-      "note": "候補の範囲",
-      "platforms": [
-        "ios"
-      ]
+      "note": "候補の範囲"
     },
     "create.selected_count": {
       "args": [
@@ -294,18 +225,12 @@
       ],
       "ja": "{count}件選択中",
       "ko": "{count}개 선택 중",
-      "note": "みんなの投票",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの投票"
     },
     "create.subject": {
       "ja": "主役",
       "ko": "주인공",
-      "note": "主役を選ぶ画面の題",
-      "platforms": [
-        "ios"
-      ]
+      "note": "主役を選ぶ画面の題"
     },
     "create.subject_kind": {
       "ja": "主役の種類",
@@ -318,18 +243,12 @@
     "create.subject_none": {
       "ja": "選ばない",
       "ko": "고르지 않음",
-      "note": "みんなの投票",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの投票"
     },
     "create.subject_remove": {
       "ja": "主役を外す",
       "ko": "주인공 빼기",
-      "note": "みんなの投票",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの投票"
     },
     "create.subject_value": {
       "args": [
@@ -352,42 +271,27 @@
     "create.target": {
       "ja": "投票対象",
       "ko": "투표 대상",
-      "note": "みんなの投票",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの投票"
     },
     "create.target_hint": {
       "ja": "何に投票してもらうか選んでください",
       "ko": "무엇에 투표받을지 골라 주세요",
-      "note": "みんなの投票",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの投票"
     },
     "create.title": {
       "ja": "お題を投稿",
       "ko": "주제 올리기",
-      "note": "画面の題",
-      "platforms": [
-        "ios"
-      ]
+      "note": "画面の題"
     },
     "create.title_prompt": {
       "ja": "例: 夏に聴きたい曲は？",
       "ko": "예: 여름에 듣고 싶은 곡은?",
-      "note": "みんなの投票",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの投票"
     },
     "delete.a11y": {
       "ja": "このお題を削除",
       "ko": "이 주제 삭제",
-      "note": "みんなの投票",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの投票"
     },
     "delete.action": {
       "ja": "削除",
@@ -400,74 +304,47 @@
     "delete.confirm": {
       "ja": "このお題を削除しますか？",
       "ko": "이 주제를 삭제할까요?",
-      "note": "みんなの投票",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの投票"
     },
     "delete.failed": {
       "ja": "削除に失敗しました。時間をおいて再試行してください。",
       "ko": "삭제하지 못했어요. 잠시 후 다시 시도해 주세요.",
-      "note": "みんなの投票",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの投票"
     },
     "delete.message": {
       "ja": "ランキング・投票データも一緒に削除され、元に戻せません。",
       "ko": "랭킹과 투표 데이터도 함께 삭제되고 되돌릴 수 없어요.",
-      "note": "みんなの投票",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの投票"
     },
     "deleted": {
       "ja": "(削除済み)",
       "ko": "(삭제됨)",
-      "note": "候補・お題の元のデータがもう無いときの名前",
-      "platforms": [
-        "ios"
-      ]
+      "note": "候補・お題の元のデータがもう無いときの名前"
     },
     "detail.candidates": {
       "ja": "候補",
       "ko": "후보",
-      "note": "みんなの投票",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの投票"
     },
     "detail.deadline": {
       "ja": "締切",
       "ko": "마감",
-      "note": "みんなの投票",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの投票"
     },
     "detail.empty.message": {
       "ja": "最初の一票を入れましょう！",
       "ko": "첫 표를 던져 보세요!",
-      "note": "みんなの投票",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの投票"
     },
     "detail.empty.title": {
       "ja": "まだ票がありません",
       "ko": "아직 표가 없어요",
-      "note": "みんなの投票",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの投票"
     },
     "detail.hidden_note": {
       "ja": "締切まで票数と順位は伏せてあります。",
       "ko": "마감 때까지 득표수와 순위는 숨겨져 있어요.",
-      "note": "みんなの投票",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの投票"
     },
     "detail.my_votes": {
       "args": [
@@ -482,10 +359,7 @@
       ],
       "ja": "あなたの投票 {votes}/{max}",
       "ko": "내 투표 {votes}/{max}",
-      "note": "みんなの投票",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの投票"
     },
     "detail.rank_from": {
       "args": [
@@ -496,18 +370,12 @@
       ],
       "ja": "{rank} 位から",
       "ko": "{rank}위부터",
-      "note": "表彰台の下の、続きの順位の見出し",
-      "platforms": [
-        "ios"
-      ]
+      "note": "表彰台の下の、続きの順位の見出し"
     },
     "detail.ranking": {
       "ja": "ランキング",
       "ko": "랭킹",
-      "note": "みんなの投票",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの投票"
     },
     "detail.scope_manual": {
       "args": [
@@ -526,18 +394,12 @@
     "detail.share_image": {
       "ja": "画像でシェア",
       "ko": "이미지로 공유",
-      "note": "みんなの投票",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの投票"
     },
     "detail.sign_in": {
       "ja": "投票にはログインが必要です",
       "ko": "투표하려면 로그인해야 해요",
-      "note": "みんなの投票",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの投票"
     },
     "detail.subject": {
       "args": [
@@ -548,26 +410,17 @@
       ],
       "ja": "主役 · {kind}",
       "ko": "주인공 · {kind}",
-      "note": "kind は主役の種類の名前 (コアの語)",
-      "platforms": [
-        "ios"
-      ]
+      "note": "kind は主役の種類の名前 (コアの語)"
     },
     "detail.tab_brand": {
       "ja": "ブランド別",
       "ko": "브랜드별",
-      "note": "結果の切り替え",
-      "platforms": [
-        "ios"
-      ]
+      "note": "結果の切り替え"
     },
     "detail.tab_overall": {
       "ja": "全体",
       "ko": "전체",
-      "note": "結果の切り替え",
-      "platforms": [
-        "ios"
-      ]
+      "note": "結果の切り替え"
     },
     "detail.title": {
       "ja": "お題",
@@ -580,18 +433,12 @@
     "detail.voters": {
       "ja": "投票した人",
       "ko": "투표한 사람",
-      "note": "みんなの投票",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの投票"
     },
     "error.failed": {
       "ja": "できませんでした",
       "ko": "처리하지 못했어요",
-      "note": "失敗を知らせる見出し",
-      "platforms": [
-        "ios"
-      ]
+      "note": "失敗を知らせる見出し"
     },
     "error.network": {
       "ja": "通信エラー",
@@ -604,10 +451,7 @@
     "error.unvote_failed": {
       "ja": "取消できませんでした",
       "ko": "취소하지 못했어요",
-      "note": "みんなの投票",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの投票"
     },
     "error.vote_failed": {
       "ja": "投票できませんでした",
@@ -620,42 +464,27 @@
     "hide_rank": {
       "ja": "締切まで順位を伏せる",
       "ko": "마감까지 순위 숨기기",
-      "note": "お題の設定。詳細の札にも出る",
-      "platforms": [
-        "ios"
-      ]
+      "note": "お題の設定。詳細の札にも出る"
     },
     "list.active": {
       "ja": "開催中のお題",
       "ko": "진행 중인 주제",
-      "note": "みんなの投票",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの投票"
     },
     "list.category_all": {
       "ja": "すべてのカテゴリ",
       "ko": "모든 카테고리",
-      "note": "みんなの投票",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの投票"
     },
     "list.create": {
       "ja": "お題を作成",
       "ko": "주제 만들기",
-      "note": "みんなの投票",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの投票"
     },
     "list.empty_active.message": {
       "ja": "右上の「＋」から新しいお題を投稿できます。",
       "ko": "오른쪽 위 “+”에서 새 주제를 게시할 수 있어요.",
-      "note": "みんなの投票",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの投票"
     },
     "list.empty_active.title": {
       "ja": "開催中のお題がありません",
@@ -668,18 +497,12 @@
     "list.empty_ended.title": {
       "ja": "終了したお題がありません",
       "ko": "종료된 주제가 없어요",
-      "note": "みんなの投票",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの投票"
     },
     "list.ended": {
       "ja": "終了したお題",
       "ko": "종료된 주제",
-      "note": "みんなの投票",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの投票"
     },
     "list.filter_all": {
       "ja": "すべて",
@@ -708,10 +531,7 @@
     "list.kind_all": {
       "ja": "すべての種類",
       "ko": "모든 종류",
-      "note": "みんなの投票",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの投票"
     },
     "list.month_count": {
       "args": [
@@ -730,18 +550,12 @@
     "list.my_pick": {
       "ja": "担当のお題",
       "ko": "담당 관련 주제",
-      "note": "担当アイドルが主役のお題",
-      "platforms": [
-        "ios"
-      ]
+      "note": "担当アイドルが主役のお題"
     },
     "list.tab_active": {
       "ja": "開催中",
       "ko": "진행 중",
-      "note": "みんなの投票",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの投票"
     },
     "list.tab_ended": {
       "ja": "終了",
@@ -760,10 +574,7 @@
       ],
       "ja": "計{count}票",
       "ko": "총 {count}표",
-      "note": "みんなの投票",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの投票"
     },
     "list.winner": {
       "args": [
@@ -792,26 +603,17 @@
       ],
       "ja": "1位 {name} · {votes}票",
       "ko": "1위 {name} · {votes}표",
-      "note": "みんなの投票",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの投票"
     },
     "live.all_events": {
       "ja": "すべてのライブ",
       "ko": "모든 라이브",
-      "note": "みんなの投票",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの投票"
     },
     "live.all_shows": {
       "ja": "すべての公演",
       "ko": "모든 공연",
-      "note": "みんなの投票",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの投票"
     },
     "live.attended_events": {
       "ja": "参加したライブ",
@@ -848,18 +650,12 @@
     "live.search_events": {
       "ja": "ライブ名・会場で検索",
       "ko": "라이브명·공연장으로 검색",
-      "note": "みんなの投票",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの投票"
     },
     "live.search_shows": {
       "ja": "公演名・ライブ名・会場で検索",
       "ko": "공연명·라이브명·공연장으로 검색",
-      "note": "みんなの投票",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの投票"
     },
     "live.shows": {
       "ja": "公演",
@@ -880,42 +676,27 @@
     "my_votes.empty.message": {
       "ja": "みんなの投票でお題に投票すると、ここに履歴が残ります",
       "ko": "모두의 투표에서 주제에 투표하면 여기에 기록이 남아요",
-      "note": "みんなの投票",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの投票"
     },
     "my_votes.empty.title": {
       "ja": "まだ投票していません",
       "ko": "아직 투표하지 않았어요",
-      "note": "みんなの投票",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの投票"
     },
     "my_votes.title": {
       "ja": "マイ投票",
       "ko": "내 투표",
-      "note": "みんなの投票",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの投票"
     },
     "pair": {
       "ja": "ペア",
       "ko": "페어",
-      "note": "2 人組を選ぶ画面の題",
-      "platforms": [
-        "ios"
-      ]
+      "note": "2 人組を選ぶ画面の題"
     },
     "performance.empty": {
       "ja": "まだ披露がありません",
       "ko": "아직 공연 기록이 없어요",
-      "note": "みんなの投票",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの投票"
     },
     "performance.section": {
       "args": [
@@ -926,10 +707,7 @@
       ],
       "ja": "{title} の披露",
       "ko": "{title} 공연 기록",
-      "note": "みんなの投票",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの投票"
     },
     "performance.title": {
       "ja": "披露",
@@ -964,10 +742,7 @@
       ],
       "ja": "{label} の画像",
       "ko": "{label} 이미지",
-      "note": "みんなの投票",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの投票"
     },
     "result_share.preparing": {
       "ja": "画像を準備中…",
@@ -986,18 +761,12 @@
       ],
       "ja": "・ {name}に投票",
       "ko": "· {name} 투표",
-      "note": "結果の画像に載るコメントの、書いた人の投票先",
-      "platforms": [
-        "ios"
-      ]
+      "note": "結果の画像に載るコメントの、書いた人の投票先"
     },
     "scope.brand": {
       "ja": "ブランド限定",
       "ko": "브랜드 한정",
-      "note": "候補の範囲・一覧の札",
-      "platforms": [
-        "ios"
-      ]
+      "note": "候補の範囲・一覧の札"
     },
     "scope.brands": {
       "args": [
@@ -1008,10 +777,7 @@
       ],
       "ja": "ブランド限定×{count}",
       "ko": "브랜드 한정×{count}",
-      "note": "みんなの投票",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの投票"
     },
     "scope.manual": {
       "args": [
@@ -1022,10 +788,7 @@
       ],
       "ja": "指定候補{count}件",
       "ko": "지정 후보 {count}개",
-      "note": "みんなの投票",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの投票"
     },
     "selected": {
       "ja": "選択中",
@@ -1093,10 +856,7 @@
     "unit.items_or_more": {
       "ja": "件以上",
       "ko": "건 이상",
-      "note": "件数の数字のすぐ後ろ。まだ続きがあるとき",
-      "platforms": [
-        "ios"
-      ]
+      "note": "件数の数字のすぐ後ろ。まだ続きがあるとき"
     },
     "unit.people": {
       "ja": "人",
@@ -1125,34 +885,22 @@
     "vote.action": {
       "ja": "投票する",
       "ko": "투표하기",
-      "note": "みんなの投票",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの投票"
     },
     "vote.done": {
       "ja": "投票済み",
       "ko": "투표함",
-      "note": "みんなの投票",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの投票"
     },
     "vote.noun": {
       "ja": "投票",
       "ko": "투표",
-      "note": "ボタンの読み上げ・スワイプ・結果の板の見出し",
-      "platforms": [
-        "ios"
-      ]
+      "note": "ボタンの読み上げ・スワイプ・結果の板の見出し"
     },
     "vote.undo": {
       "ja": "投票を取消",
       "ko": "투표 취소",
-      "note": "みんなの投票",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの投票"
     },
     "vote.undo_short": {
       "ja": "取消",
@@ -1173,10 +921,7 @@
     "vote_share.title": {
       "ja": "投票をシェア",
       "ko": "투표 공유",
-      "note": "みんなの投票",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの投票"
     },
     "voter.age": {
       "ja": "年代",

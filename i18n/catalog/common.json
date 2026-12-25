@@ -24,10 +24,7 @@
     "action.cancel": {
       "ja": "キャンセル",
       "ko": "취소",
-      "note": "やめるボタン",
-      "platforms": [
-        "ios"
-      ]
+      "note": "やめるボタン"
     },
     "action.close": {
       "ja": "閉じる",
@@ -228,10 +225,7 @@
     "error.title": {
       "ja": "エラー",
       "ko": "오류",
-      "note": "失敗を知らせる見出し",
-      "platforms": [
-        "ios"
-      ]
+      "note": "失敗を知らせる見出し"
     },
     "error.too_many_posts": {
       "ja": "投稿が多すぎます。しばらく待ってからお試しください。",

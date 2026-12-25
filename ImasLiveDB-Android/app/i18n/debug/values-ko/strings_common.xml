@@ -2,6 +2,7 @@
 <!-- 生成物: i18n/catalog/common.json → python3 tools/i18n/i18n.py generate。手で直さない -->
 <resources>
     <string name="common_action_back">뒤로</string>
+    <string name="common_action_cancel">취소</string>
     <string name="common_action_collapse">접기</string>
     <string name="common_action_expand">펼치기</string>
     <string name="common_action_login">로그인</string>
@@ -14,6 +15,7 @@
     <string name="common_call_matrix_to_member_a11y">%1$s, %2$s에게 %3$s</string>
     <string name="common_call_matrix_to_producer_a11y">%1$s, 프로듀서에게 %2$s</string>
     <string name="common_call_matrix_unregistered_a11y">미등록</string>
+    <string name="common_error_title">오류</string>
     <string name="common_sign_in_prompt_message">글을 올리거나 투표하려면 로그인해야 해요</string>
     <string name="common_state_collapsed">접힘</string>
     <string name="common_state_expanded">펼쳐짐</string>

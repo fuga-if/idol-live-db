@@ -50,6 +50,34 @@ fun DisplayText.resolve(res: Resources): String = when (this) {
     is DisplayText.Core -> value
 }
 
+/**
+ * アプリの言語の [Resources]。[com.fugaif.imaslivedb.ImasLiveDBApplication] が起動時に渡す。
+ * 端末の言語が変わると OS が Application の Resources を更新するので、呼ぶたびに引き直せば新しい言語になる。
+ */
+object AppStrings {
+    @Volatile
+    private var application: Context? = null
+
+    fun init(context: Context) {
+        application = context.applicationContext
+    }
+
+    internal val resources: Resources? get() = application?.resources
+}
+
+/**
+ * いまのアプリの言語で文字列にする。Composable でも Context を持つ所でもない場所 (タップの処理・semantics・
+ * ViewModel・data 層) で使う。Composable の中では、言語の切り替えに追従する [resolve] を使う。
+ *
+ * Application の無い素の JVM テストでは、落とさずに ID を返す。
+ */
+fun DisplayText.text(): String = AppStrings.resources?.let { resolve(it) } ?: when (this) {
+    is DisplayText.Verbatim -> value
+    is DisplayText.Core -> value
+    is DisplayText.Res -> "string#$id"
+    is DisplayText.Plural -> "plurals#$id"
+}
+
 /** text 型の引数 (入れ子の DisplayText) は外側と同じ言語で先に文字列にする。 */
 private fun List<Any>.resolved(res: Resources): Array<Any> =
     map { if (it is DisplayText) it.resolve(res) else it }.toTypedArray()

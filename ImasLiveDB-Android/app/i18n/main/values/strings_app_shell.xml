@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/app_shell.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="ja" tools:ignore="MissingTranslation">
+    <!-- app_shell.link_failed.title: 共有リンクからの起動の知らせ -->
+    <string name="app_shell_link_failed_title">読み込みに失敗しました</string>
+</resources>

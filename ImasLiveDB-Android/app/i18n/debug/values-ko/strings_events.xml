@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/events.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources>
+    <string name="events_attendance_title">참가한 공연</string>
+    <string name="events_poll_image_empty">진행 중인 주제가 없어요</string>
+    <string name="events_share_preparing">이미지 준비 중…</string>
+    <string name="events_share_render_failed_title">공유 이미지를 만들지 못했어요</string>
+</resources>

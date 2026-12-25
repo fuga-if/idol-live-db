@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/community.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="ja" tools:ignore="MissingTranslation">
+    <!-- community.penlight.vote_failed: みんなの編集・データを選ぶ画面 -->
+    <string name="community_penlight_vote_failed">投票できませんでした</string>
+    <!-- community.picker.all: 曲タイプを絞らない -->
+    <string name="community_picker_all">全て</string>
+    <!-- community.picker.no_results: みんなの編集・データを選ぶ画面 -->
+    <string name="community_picker_no_results">見つかりません</string>
+    <!-- community.picker.song_prompt: みんなの編集・データを選ぶ画面 -->
+    <string name="community_picker_song_prompt">曲名で検索</string>
+</resources>

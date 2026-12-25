@@ -4,39 +4,54 @@
   ],
   "kind": "ui",
   "namespace": "introdon",
-  "platforms": [
-    "ios"
-  ],
   "strings": {
     "answer.choices": {
       "ja": "4択",
       "ko": "4지선다",
-      "note": "イントロドン"
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ]
     },
     "answer.choices_note": {
       "ja": "タップで回答",
       "ko": "탭해서 답하기",
-      "note": "イントロドン"
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ]
     },
     "answer.voice": {
       "ja": "音声判定",
       "ko": "음성 인식",
-      "note": "声で答える方式"
+      "note": "声で答える方式",
+      "platforms": [
+        "ios"
+      ]
     },
     "answer.voice_note": {
       "ja": "声で曲名を回答",
       "ko": "목소리로 곡명 답하기",
-      "note": "イントロドン"
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ]
     },
     "auth.allow": {
       "ja": "Apple Music を許可する",
       "ko": "Apple Music 허용하기",
-      "note": "許可を求めるボタン"
+      "note": "許可を求めるボタン",
+      "platforms": [
+        "ios"
+      ]
     },
     "auth.needed": {
       "ja": "Apple Music が未認証です",
       "ko": "Apple Music 접근이 허용되지 않았어요",
-      "note": "イントロドン"
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ]
     },
     "game.all_position": {
       "args": [
@@ -51,7 +66,10 @@
       ],
       "ja": "全曲チャレンジ · {number} / {total}",
       "ko": "전곡 챌린지 · {number} / {total}",
-      "note": "何曲目か / 全曲数"
+      "note": "何曲目か / 全曲数",
+      "platforms": [
+        "ios"
+      ]
     },
     "game.answered": {
       "args": [
@@ -66,12 +84,18 @@
       ],
       "ja": "全 {total} 問中 {count} 問 回答済み",
       "ko": "총 {total}문제 중 {count}문제 답변",
-      "note": "イントロドン"
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ]
     },
     "game.buzz_hint": {
       "ja": "わかったらタップ",
       "ko": "알겠으면 탭",
-      "note": "イントロドン"
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ]
     },
     "game.combo": {
       "args": [
@@ -82,7 +106,10 @@
       ],
       "ja": "{count} 連続正解中",
       "ko": "{count}연속 정답 중",
-      "note": "イントロドン"
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ]
     },
     "game.elapsed": {
       "args": [
@@ -97,22 +124,34 @@
       ],
       "ja": "{label} {seconds}秒",
       "ko": "{label} {seconds}초",
-      "note": "label は「再生」"
+      "note": "label は「再生」",
+      "platforms": [
+        "ios"
+      ]
     },
     "game.next_song": {
       "ja": "次の曲",
       "ko": "다음 곡",
-      "note": "この曲を飛ばすボタン"
+      "note": "この曲を飛ばすボタン",
+      "platforms": [
+        "ios"
+      ]
     },
     "game.pick_title": {
       "ja": "曲名を選んでください",
       "ko": "곡명을 골라 주세요",
-      "note": "イントロドン"
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ]
     },
     "game.playing": {
       "ja": "再生",
       "ko": "재생",
-      "note": "流した秒数の前に付く言葉 (「再生 3.2秒」)"
+      "note": "流した秒数の前に付く言葉 (「再生 3.2秒」)",
+      "platforms": [
+        "ios"
+      ]
     },
     "game.progress": {
       "args": [
@@ -127,32 +166,50 @@
       ],
       "ja": "{count} 曲目まで · {correct} 曲正解",
       "ko": "{count}곡째까지 · {correct}곡 정답",
-      "note": "イントロドン"
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ]
     },
     "game.question": {
       "ja": "曲名は？",
       "ko": "곡명은?",
-      "note": "イントロドン"
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ]
     },
     "game.quit": {
       "ja": "終了",
       "ko": "끝내기",
-      "note": "確かめのボタン"
+      "note": "確かめのボタン",
+      "platforms": [
+        "ios"
+      ]
     },
     "game.quit.a11y": {
       "ja": "ゲームを終了",
       "ko": "게임 끝내기",
-      "note": "× ボタンの読み上げ"
+      "note": "× ボタンの読み上げ",
+      "platforms": [
+        "ios"
+      ]
     },
     "game.quit_confirm": {
       "ja": "ゲームを終了しますか？",
       "ko": "게임을 끝낼까요?",
-      "note": "イントロドン"
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ]
     },
     "game.replay": {
       "ja": "もう一度",
       "ko": "다시 듣기",
-      "note": "イントロを頭から流し直すボタン"
+      "note": "イントロを頭から流し直すボタン",
+      "platforms": [
+        "ios"
+      ]
     },
     "game.rush_left.a11y": {
       "args": [
@@ -163,97 +220,154 @@
       ],
       "ja": "ラッシュ 残り{seconds}秒",
       "ko": "러시 {seconds}초 남음",
-      "note": "イントロドン"
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ]
     },
     "game.say_title": {
       "ja": "曲名を声で答えてください",
       "ko": "곡명을 목소리로 말해 주세요",
-      "note": "イントロドン"
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ]
     },
     "home.battle": {
       "ja": "対戦モード",
       "ko": "대전 모드",
-      "note": "見出し"
+      "note": "見出し",
+      "platforms": [
+        "ios"
+      ]
     },
     "home.battle_note": {
       "ja": "姉妹アプリ「イントロドン」でローカル・オンライン対戦ができます",
       "ko": "자매 앱 “인트로돈”에서 로컬·온라인 대전을 할 수 있어요",
-      "note": "イントロドン"
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ]
     },
     "home.battle_title": {
       "ja": "友達と対戦したい方へ",
       "ko": "친구와 겨루고 싶다면",
-      "note": "イントロドン"
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ]
     },
     "home.lead": {
       "ja": "Apple Music のイントロを聴いて曲名をいち早く当てよう",
       "ko": "Apple Music 인트로를 듣고 곡명을 누구보다 빨리 맞혀 보세요",
-      "note": "イントロドン"
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ]
     },
     "home.open_store": {
       "ja": "App Store で開く",
       "ko": "App Store에서 열기",
-      "note": "イントロドン"
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ]
     },
     "home.start": {
       "ja": "ゲームをはじめる",
       "ko": "게임 시작",
-      "note": "イントロドン"
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ]
     },
     "loading": {
       "ja": "問題を生成中...",
       "ko": "문제 만드는 중...",
-      "note": "イントロドン"
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ]
     },
     "mode.all": {
       "ja": "全曲チャレンジ",
       "ko": "전곡 챌린지",
-      "note": "モード名"
+      "note": "モード名",
+      "platforms": [
+        "ios"
+      ]
     },
     "mode.all_note": {
       "ja": "全曲出し切るまで・タイムと正答率を競う",
       "ko": "모든 곡이 나올 때까지 · 타임과 정답률로 승부",
-      "note": "イントロドン"
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ]
     },
     "mode.normal": {
       "ja": "ノーマル",
       "ko": "노멀",
-      "note": "モード名"
+      "note": "モード名",
+      "platforms": [
+        "ios"
+      ]
     },
     "mode.normal_note": {
       "ja": "決めた問題数で挑戦",
       "ko": "정한 문제 수만큼 도전",
-      "note": "イントロドン"
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ]
     },
     "mode.party": {
       "ja": "パーティ対戦",
       "ko": "파티 대전",
-      "note": "モード名"
+      "note": "モード名",
+      "platforms": [
+        "ios"
+      ]
     },
     "mode.party_note": {
       "ja": "1台2人・分割画面で早押し",
       "ko": "한 기기로 둘이서 · 화면을 나눠 먼저 누르기",
-      "note": "イントロドン"
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ]
     },
     "mode.rush": {
       "ja": "ラッシュ",
       "ko": "러시",
-      "note": "モード名"
+      "note": "モード名",
+      "platforms": [
+        "ios"
+      ]
     },
     "mode.rush_note": {
       "ja": "制限時間内に何問正解できるか",
       "ko": "제한 시간 안에 정답을 몇 개나 맞힐까",
-      "note": "イントロドン"
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ]
     },
     "party.again": {
       "ja": "もう一度",
       "ko": "다시 하기",
-      "note": "同じ設定でもう 1 回対戦するボタン"
+      "note": "同じ設定でもう 1 回対戦するボタン",
+      "platforms": [
+        "ios"
+      ]
     },
     "party.answer": {
       "ja": "正解",
       "ko": "정답",
-      "note": "下に正しい曲名が出る見出し"
+      "note": "下に正しい曲名が出る見出し",
+      "platforms": [
+        "ios"
+      ]
     },
     "party.answering": {
       "args": [
@@ -264,72 +378,114 @@
       ],
       "ja": "{name} 回答中",
       "ko": "{name} 답하는 중",
-      "note": "name は 1P / 2P"
+      "note": "name は 1P / 2P",
+      "platforms": [
+        "ios"
+      ]
     },
     "party.buzz": {
       "ja": "タップで早押し！",
       "ko": "먼저 탭하세요!",
-      "note": "イントロドン"
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ]
     },
     "party.buzzed": {
       "ja": "早押し成立！回答してください",
       "ko": "먼저 눌렀어요! 답을 골라 주세요",
-      "note": "イントロドン"
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ]
     },
     "party.correct_point": {
       "ja": "正解！ +1",
       "ko": "정답! +1",
-      "note": "イントロドン"
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ]
     },
     "party.draw": {
       "ja": "引き分け",
       "ko": "무승부",
-      "note": "イントロドン"
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ]
     },
     "party.give_up": {
       "ja": "わからない",
       "ko": "모르겠어요",
-      "note": "降参するボタン"
+      "note": "降参するボタン",
+      "platforms": [
+        "ios"
+      ]
     },
     "party.leave": {
       "ja": "退出",
       "ko": "나가기",
-      "note": "イントロドン"
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ]
     },
     "party.next_round": {
       "ja": "次のラウンドへ",
       "ko": "다음 라운드",
-      "note": "イントロドン"
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ]
     },
     "party.opponent_answering": {
       "ja": "相手が回答中…",
       "ko": "상대가 답하는 중…",
-      "note": "イントロドン"
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ]
     },
     "party.play.a11y": {
       "ja": "タップで頭から再生します。長押しの間は流し続けます",
       "ko": "탭하면 처음부터 재생돼요. 길게 눌러 두면 계속 재생돼요",
-      "note": "イントロドン"
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ]
     },
     "party.play_from_start": {
       "ja": "頭から再生",
       "ko": "처음부터 재생",
-      "note": "イントロドン"
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ]
     },
     "party.quit.a11y": {
       "ja": "対戦を終了",
       "ko": "대전 끝내기",
-      "note": "× ボタンの読み上げ"
+      "note": "× ボタンの読み上げ",
+      "platforms": [
+        "ios"
+      ]
     },
     "party.quit_confirm": {
       "ja": "対戦を終了しますか？",
       "ko": "대전을 끝낼까요?",
-      "note": "イントロドン"
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ]
     },
     "party.see_result": {
       "ja": "結果を見る",
       "ko": "결과 보기",
-      "note": "イントロドン"
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ]
     },
     "party.winner": {
       "args": [
@@ -340,32 +496,50 @@
       ],
       "ja": "{name} の勝ち！",
       "ko": "{name} 승리!",
-      "note": "name は 1P / 2P"
+      "note": "name は 1P / 2P",
+      "platforms": [
+        "ios"
+      ]
     },
     "playback.full": {
       "ja": "フル再生",
       "ko": "전곡 재생",
-      "note": "曲そのものを Apple Music で流す方式"
+      "note": "曲そのものを Apple Music で流す方式",
+      "platforms": [
+        "ios"
+      ]
     },
     "playback.full_note": {
       "ja": "実イントロ(要サブスク)",
       "ko": "실제 인트로 (구독 필요)",
-      "note": "イントロドン"
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ]
     },
     "playback.preview": {
       "ja": "プレビュー",
       "ko": "미리 듣기",
-      "note": "30 秒の試聴音源を流す方式"
+      "note": "30 秒の試聴音源を流す方式",
+      "platforms": [
+        "ios"
+      ]
     },
     "playback.preview_note": {
       "ja": "30秒・サクサク",
       "ko": "30초 · 빠르게 진행",
-      "note": "イントロドン"
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ]
     },
     "result.best_time": {
       "ja": "ベストタイム更新",
       "ko": "최고 타임 경신",
-      "note": "判子"
+      "note": "判子",
+      "platforms": [
+        "ios"
+      ]
     },
     "result.rush": {
       "args": [
@@ -376,22 +550,34 @@
       ],
       "ja": "ラッシュ {seconds}秒",
       "ko": "러시 {seconds}초",
-      "note": "モード名と制限時間"
+      "note": "モード名と制限時間",
+      "platforms": [
+        "ios"
+      ]
     },
     "result.share.a11y": {
       "ja": "結果を画像でシェア",
       "ko": "결과를 이미지로 공유",
-      "note": "シェアのボタンの読み上げ"
+      "note": "シェアのボタンの読み上げ",
+      "platforms": [
+        "ios"
+      ]
     },
     "result.skipped": {
       "ja": "スキップ",
       "ko": "건너뜀",
-      "note": "答えずに飛ばした問題の「あなたの回答」に出る"
+      "note": "答えずに飛ばした問題の「あなたの回答」に出る",
+      "platforms": [
+        "ios"
+      ]
     },
     "result.time": {
       "ja": "タイム",
       "ko": "타임",
-      "note": "かかった時間の見出し"
+      "note": "かかった時間の見出し",
+      "platforms": [
+        "ios"
+      ]
     },
     "result.title": {
       "args": [
@@ -402,32 +588,50 @@
       ],
       "ja": "イントロドン · {mode}",
       "ko": "인트로돈 · {mode}",
-      "note": "mode はモード名"
+      "note": "mode はモード名",
+      "platforms": [
+        "ios"
+      ]
     },
     "setup.advanced": {
       "ja": "詳細設定",
       "ko": "상세 설정",
-      "note": "見出し"
+      "note": "見出し",
+      "platforms": [
+        "ios"
+      ]
     },
     "setup.all_note": {
       "ja": "選択した出題範囲の全曲を出し切るまで挑戦。タイムと正答率を競います。",
       "ko": "선택한 출제 범위의 모든 곡이 나올 때까지 도전해요. 타임과 정답률을 겨뤄요.",
-      "note": "イントロドン"
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ]
     },
     "setup.answer_mode": {
       "ja": "回答方式",
       "ko": "답변 방식",
-      "note": "見出し"
+      "note": "見出し",
+      "platforms": [
+        "ios"
+      ]
     },
     "setup.count": {
       "ja": "問題数",
       "ko": "문제 수",
-      "note": "見出し"
+      "note": "見出し",
+      "platforms": [
+        "ios"
+      ]
     },
     "setup.duration": {
       "ja": "再生時間",
       "ko": "재생 시간",
-      "note": "イントロドン"
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ]
     },
     "setup.error": {
       "args": [
@@ -438,37 +642,58 @@
       ],
       "ja": "エラー: {reason}",
       "ko": "오류: {reason}",
-      "note": "reason は OS のエラー文"
+      "note": "reason は OS のエラー文",
+      "platforms": [
+        "ios"
+      ]
     },
     "setup.level": {
       "ja": "難易度 (イントロ再生時間)",
       "ko": "난이도 (인트로 재생 시간)",
-      "note": "見出し"
+      "note": "見出し",
+      "platforms": [
+        "ios"
+      ]
     },
     "setup.mode": {
       "ja": "モード",
       "ko": "모드",
-      "note": "見出し"
+      "note": "見出し",
+      "platforms": [
+        "ios"
+      ]
     },
     "setup.no_songs": {
       "ja": "対象の曲が見つかりませんでした。ブランドを増やしてお試しください。",
       "ko": "해당하는 곡을 찾지 못했어요. 브랜드를 늘려서 다시 시도해 주세요.",
-      "note": "イントロドン"
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ]
     },
     "setup.play": {
       "ja": "再生",
       "ko": "재생",
-      "note": "流す秒数の下の一言 (「2秒 / 再生」)"
+      "note": "流す秒数の下の一言 (「2秒 / 再生」)",
+      "platforms": [
+        "ios"
+      ]
     },
     "setup.playback": {
       "ja": "再生方式",
       "ko": "재생 방식",
-      "note": "見出し"
+      "note": "見出し",
+      "platforms": [
+        "ios"
+      ]
     },
     "setup.preset": {
       "ja": "曲一覧の絞り込み",
       "ko": "곡 목록 필터",
-      "note": "曲一覧の絞り込みから来たときの出題範囲の名前"
+      "note": "曲一覧の絞り込みから来たときの出題範囲の名前",
+      "platforms": [
+        "ios"
+      ]
     },
     "setup.preset_count": {
       "args": [
@@ -479,32 +704,50 @@
       ],
       "ja": "{songs}曲から出題",
       "ko": "{songs}곡에서 출제",
-      "note": "イントロドン"
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ]
     },
     "setup.range": {
       "ja": "出題範囲",
       "ko": "출제 범위",
-      "note": "見出し"
+      "note": "見出し",
+      "platforms": [
+        "ios"
+      ]
     },
     "setup.range_by_brand": {
       "ja": "ブランドで絞る",
       "ko": "브랜드로 필터",
-      "note": "見出しの横の一言"
+      "note": "見出しの横の一言",
+      "platforms": [
+        "ios"
+      ]
     },
     "setup.range_change": {
       "ja": "出題範囲を変更",
       "ko": "출제 범위 변경",
-      "note": "イントロドン"
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ]
     },
     "setup.range_refine": {
       "ja": "タグ・担当・検索で絞り込んで出題",
       "ko": "태그·담당·검색 필터로 출제",
-      "note": "曲一覧を開いて絞り込むボタン"
+      "note": "曲一覧を開いて絞り込むボタン",
+      "platforms": [
+        "ios"
+      ]
     },
     "setup.rounds": {
       "ja": "ラウンド数",
       "ko": "라운드 수",
-      "note": "見出し"
+      "note": "見出し",
+      "platforms": [
+        "ios"
+      ]
     },
     "setup.seconds": {
       "args": [
@@ -515,82 +758,130 @@
       ],
       "ja": "{seconds}秒",
       "ko": "{seconds}초",
-      "note": "イントロを流す秒数"
+      "note": "イントロを流す秒数",
+      "platforms": [
+        "ios"
+      ]
     },
     "setup.start": {
       "ja": "スタート",
       "ko": "시작",
-      "note": "ゲームを始めるボタン"
+      "note": "ゲームを始めるボタン",
+      "platforms": [
+        "ios"
+      ]
     },
     "setup.super_intro": {
       "ja": "超イントロ",
       "ko": "초단 인트로",
-      "note": "1 秒未満だけ流す難しい設定"
+      "note": "1 秒未満だけ流す難しい設定",
+      "platforms": [
+        "ios"
+      ]
     },
     "setup.time_limit": {
       "ja": "制限時間",
       "ko": "제한 시간",
-      "note": "見出し"
+      "note": "見出し",
+      "platforms": [
+        "ios"
+      ]
     },
     "setup.title": {
       "ja": "設定",
       "ko": "설정",
-      "note": "画面の題"
+      "note": "画面の題",
+      "platforms": [
+        "ios"
+      ]
     },
     "title": {
       "ja": "イントロドン",
       "ko": "인트로돈",
-      "note": "ゲーム名"
+      "note": "ゲーム名",
+      "platforms": [
+        "ios"
+      ]
     },
     "unit.questions": {
       "ja": "問",
       "ko": "문제",
-      "note": "数の下に付く単位"
+      "note": "数の下に付く単位",
+      "platforms": [
+        "ios"
+      ]
     },
     "unit.seconds": {
       "ja": "秒",
       "ko": "초",
-      "note": "数の下に付く単位"
+      "note": "数の下に付く単位",
+      "platforms": [
+        "ios"
+      ]
     },
     "voice.denied": {
       "ja": "設定アプリでマイクと音声認識を許可してください",
       "ko": "설정 앱에서 마이크와 음성 인식을 허용해 주세요",
-      "note": "イントロドン"
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ]
     },
     "voice.denied_note": {
       "ja": "設定アプリから「マイク」と「音声認識」の権限を許可してください。",
       "ko": "설정 앱에서 “마이크”와 “음성 인식” 권한을 허용해 주세요.",
-      "note": "イントロドン"
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ]
     },
     "voice.denied_title": {
       "ja": "音声認識を許可してください",
       "ko": "음성 인식을 허용해 주세요",
-      "note": "イントロドン"
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ]
     },
     "voice.listening": {
       "ja": "聴取中… 曲名を声で答えてください",
       "ko": "듣는 중… 곡명을 말해 주세요",
-      "note": "イントロドン"
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ]
     },
     "voice.start": {
       "ja": "マイクで回答",
       "ko": "마이크로 답하기",
-      "note": "イントロドン"
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ]
     },
     "voice.stop": {
       "ja": "聴取を停止",
       "ko": "듣기 중지",
-      "note": "イントロドン"
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ]
     },
     "voice.tap": {
       "ja": "マイクをタップして回答",
       "ko": "마이크를 탭하고 답하기",
-      "note": "イントロドン"
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ]
     },
     "voice.tap_first": {
       "ja": "マイクをタップして声で回答",
       "ko": "마이크를 탭하고 목소리로 답하기",
-      "note": "イントロドン"
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ]
     }
   }
 }

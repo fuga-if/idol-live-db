@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/mastery.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources>
+    <string name="mastery_group_empty_title">해당하는 곡이 없어요</string>
+</resources>
