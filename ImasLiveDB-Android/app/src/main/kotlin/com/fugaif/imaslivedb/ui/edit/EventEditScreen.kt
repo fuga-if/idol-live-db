@@ -49,6 +49,19 @@ fun EventEditScreen(
     onDismiss: () -> Unit,
     onSaved: (String) -> Unit
 ) {
+    val master = original?.let { shown ->
+        rememberMasterRow(shown, shown.id) { db, id -> db.showDao().masterEvent(id) } ?: return
+    }
+    EventEditForm(master, initialBrandId, onDismiss, onSaved)
+}
+
+@Composable
+private fun EventEditForm(
+    original: Event?,
+    initialBrandId: String?,
+    onDismiss: () -> Unit,
+    onSaved: (String) -> Unit
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val isCreate = original == null

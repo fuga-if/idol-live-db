@@ -27,6 +27,7 @@ struct ShowEditView: View {
 
     /// 既存編集用。
     init(show: Show) {
+        let show = show.masterRow
         self.mode = .update(original: show)
         self.eventId = show.eventId
         _name = State(initialValue: show.name)

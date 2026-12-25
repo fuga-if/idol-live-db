@@ -54,6 +54,19 @@ fun SongEditScreen(
     onDismiss: () -> Unit,
     onSaved: (String) -> Unit
 ) {
+    val master = original?.let { shown ->
+        rememberMasterRow(shown, shown.id) { db, id -> db.songDao().masterSong(id) } ?: return
+    }
+    SongEditForm(master, initialBrandId, onDismiss, onSaved)
+}
+
+@Composable
+private fun SongEditForm(
+    original: Song?,
+    initialBrandId: String?,
+    onDismiss: () -> Unit,
+    onSaved: (String) -> Unit
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val isCreate = original == null

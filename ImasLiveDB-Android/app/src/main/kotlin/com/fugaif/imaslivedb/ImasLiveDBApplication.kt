@@ -1,5 +1,6 @@
 package com.fugaif.imaslivedb
 
+import com.fugaif.imaslivedb.data.core.NameDisplay
 import android.app.Application
 import android.content.res.Configuration
 import com.fugaif.imaslivedb.di.AppModule
@@ -23,7 +24,7 @@ class ImasLiveDBApplication : Application() {
         super.onCreate()
         AppStrings.init(this)
         // コア (Rust) が作る文言の言語。どの画面よりも先に決める。
-        setDisplayLanguage(DisplayLocale.of(this).languageTag)
+        applyDisplayLanguage()
         appModule = AppModule.from(this)
         // Apple Music の再生器は「いま前に出ている Activity」を Activity のライフサイクルで覚える。
         // 歌詞を開いた時点で初めて作ると最初の Activity を取り逃がすので、起動時に作っておく。
@@ -36,7 +37,13 @@ class ImasLiveDBApplication : Application() {
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
-        setDisplayLanguage(DisplayLocale.of(this).languageTag)
+        applyDisplayLanguage()
+    }
+
+    private fun applyDisplayLanguage() {
+        val tag = DisplayLocale.of(this).languageTag
+        setDisplayLanguage(tag)
+        NameDisplay.isTranslated = tag != "ja"
     }
 
     override fun onTerminate() {

@@ -81,7 +81,7 @@ struct SongNoteEditSheet: View {
         do {
             switch try await EditService.shared.submitMaster(ops: [op], summary: summary) {
             case .applied:
-                var saved = song
+                var saved = song.masterRow
                 saved.note = newNote
                 try await AppContainer.shared.songWriting.upsertSongs([saved])
                 Logger.database.notice("song_note_edited id=\(song.id, privacy: .public)")

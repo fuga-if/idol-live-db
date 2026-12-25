@@ -68,8 +68,9 @@ fun SongNoteEditScreen(
                 summary = if (trimmedSource.isEmpty()) "補足を編集" else "補足を編集 (出典: $trimmedSource)",
                 fallbackRecordName = song.id
             ) { resolvedId ->
-                AppModule.from(context).masterEditRepository.applySong(
-                    song.copy(id = resolvedId, note = newNote),
+                val module = AppModule.from(context)
+                module.masterEditRepository.applySong(
+                    (module.database.songDao().masterSong(song.id) ?: song).copy(id = resolvedId, note = newNote),
                     newArtists = emptyList()
                 )
             }

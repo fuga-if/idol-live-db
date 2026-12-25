@@ -33,6 +33,16 @@ extension AppDatabase {
                                  arguments: StatementArguments(ids))
     }
 
+    /// セトリの行の unit_name の DB の表記 (行の id → 名前)。直す画面が、表示言語の表記で書き戻さないために読む。
+    func fetchSetlistUnitNames(showId: String) throws -> [String: String] {
+        try dbQueue.read { db in
+            let rows = try Row.fetchAll(
+                db, sql: "SELECT id, unit_name FROM setlist_items WHERE show_id = ? AND unit_name IS NOT NULL",
+                arguments: [showId])
+            return Dictionary(rows.map { ($0["id"] as String, $0["unit_name"] as String) }, uniquingKeysWith: { a, _ in a })
+        }
+    }
+
     /// 公演取得（ID指定）
     func fetchShow(id: String) throws -> Show? {
         try dbQueue.read { db in try Self.fetchShowQuery(db, id: id) }

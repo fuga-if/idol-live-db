@@ -27,7 +27,7 @@ final class PredictionService {
     func fetch(showId: String) async throws -> [SetlistPrediction] {
         let dtos = try await fetchDTOs(showId: showId)
         // 曲メタデータは API ではなく iOS local カタログから解決する (D1 ミラー非依存)。
-        let songs = (try? AppDatabase.shared.fetchSongs(ids: dtos.map(\.songId))) ?? []
+        let songs = (try? AppDatabase.shared.fetchSongs(ids: dtos.map(\.songId)).withDisplayNames()) ?? []
         let songsById = Dictionary(uniqueKeysWithValues: songs.map { ($0.id, $0) })
         return dtos.map { SetlistPrediction(dto: $0, song: songsById[$0.songId]) }
     }
@@ -134,7 +134,7 @@ final class PredictionService {
         let dtos = try await fetchPerformerDTOs(showId: showId, songId: songId)
         // アイドルメタデータは API ではなく iOS local カタログから解決する。
         let idolIds = dtos.map(\.idolId)
-        let idols = (try? AppDatabase.shared.fetchIdols(ids: idolIds)) ?? []
+        let idols = (try? AppDatabase.shared.fetchIdols(ids: idolIds).withDisplayNames()) ?? []
         let idolsById = Dictionary(uniqueKeysWithValues: idols.map { ($0.id, $0) })
         return dtos.map { PerformerPrediction(dto: $0, idol: idolsById[$0.idolId]) }
     }

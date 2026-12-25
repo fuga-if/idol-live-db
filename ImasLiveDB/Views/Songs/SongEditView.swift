@@ -55,6 +55,7 @@ struct SongEditView: View {
 
     /// 既存編集用。
     init(song: Song) {
+        let song = song.masterRow
         self.mode = .update(original: song)
         _title = State(initialValue: song.title)
         _titleKana = State(initialValue: song.titleKana ?? "")

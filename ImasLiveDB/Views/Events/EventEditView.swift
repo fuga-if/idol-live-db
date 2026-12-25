@@ -30,6 +30,7 @@ struct EventEditView: View {
 
     /// 既存編集用。
     init(event: Event) {
+        let event = event.masterRow
         self.mode = .update(original: event)
         _name = State(initialValue: event.name)
         _brandId = State(initialValue: event.brandId ?? "")

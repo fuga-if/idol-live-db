@@ -1,5 +1,6 @@
 package com.fugaif.imaslivedb.ui.edit
 
+import com.fugaif.imaslivedb.data.core.withDisplayNames
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -36,6 +37,16 @@ fun IdolEditScreen(
      * 描き直せるようにするため、確定 ID ではなくレコードごと渡す
      * (IdolDetailViewModel には外から呼べる再読込の口が無い)。
      */
+    onSaved: (Idol) -> Unit
+) {
+    val master = rememberMasterRow(original, original.id) { db, id -> db.idolDao().masterIdol(id) } ?: return
+    IdolEditForm(master, onDismiss) { saved -> onSaved(listOf(saved).withDisplayNames().first()) }
+}
+
+@Composable
+private fun IdolEditForm(
+    original: Idol,
+    onDismiss: () -> Unit,
     onSaved: (Idol) -> Unit
 ) {
     val context = LocalContext.current

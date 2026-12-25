@@ -133,7 +133,7 @@ struct CommunityRankingList: View {
             let kind = kind, brandId = brandId, limit = limit
             let ranked = try await CommunityRankingLoader.rank(
                 snapshot: AppContainer.shared.coreSnapshot, stats: stats, kind: kind, brandId: brandId, limit: limit)
-            let songs = (try? AppDatabase.shared.fetchSongs(ids: ranked.map(\.songId))) ?? []
+            let songs = (try? AppDatabase.shared.fetchSongs(ids: ranked.map(\.songId)).withDisplayNames()) ?? []
             let byId = Dictionary(songs.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
             rows = ranked.map { Row(ranked: $0, song: byId[$0.songId]) }
             playsSince = stats.playsSince

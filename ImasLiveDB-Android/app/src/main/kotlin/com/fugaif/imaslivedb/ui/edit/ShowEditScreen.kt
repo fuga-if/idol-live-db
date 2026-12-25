@@ -48,6 +48,20 @@ fun ShowEditScreen(
     onDismiss: () -> Unit,
     onSaved: (String) -> Unit
 ) {
+    val master = original?.let { shown ->
+        rememberMasterRow(shown, shown.id) { db, id -> db.showDao().masterShowsByIds(listOf(id)).firstOrNull() } ?: return
+    }
+    ShowEditForm(master, eventId, suggestedSortOrder, onDismiss, onSaved)
+}
+
+@Composable
+private fun ShowEditForm(
+    original: Show?,
+    eventId: String,
+    suggestedSortOrder: Int,
+    onDismiss: () -> Unit,
+    onSaved: (String) -> Unit
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val isCreate = original == null

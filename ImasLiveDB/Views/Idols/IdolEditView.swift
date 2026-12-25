@@ -28,6 +28,7 @@ struct IdolEditView: View {
     @State private var requestSent = false
 
     init(idol: Idol) {
+        let idol = idol.masterRow
         self.original = idol
         _name = State(initialValue: idol.name)
         _nameKana = State(initialValue: idol.nameKana ?? "")

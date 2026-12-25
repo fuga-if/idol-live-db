@@ -1,10 +1,9 @@
 package com.fugaif.imaslivedb.data.image
 
 import android.util.Log
-import com.fugaif.imaslivedb.data.core.SnapshotStoreProvider
+import com.fugaif.imaslivedb.data.db.AppDatabase
 import com.fugaif.imaslivedb.data.model.ImasUnit
 import com.fugaif.imaslivedb.data.repository.IdolRepository
-import com.fugaif.imaslivedb.data.repository.StatsRepository
 import com.fugaif.imaslivedb.i18n.generated.L10n
 import com.fugaif.imaslivedb.i18n.text
 import kotlinx.coroutines.Dispatchers
@@ -38,8 +37,8 @@ import java.text.Normalizer
 class BulkImageImporter(
     private val store: CustomImageStore,
     private val idolRepository: IdolRepository,
-    private val statsRepository: StatsRepository,
-    private val snapshots: SnapshotStoreProvider,
+    /** 型紙と取り込みの名前は DB の表記で引く。画面の言語が変わっても同じ JSON を使えるようにするため。 */
+    private val db: AppDatabase,
 ) {
 
     /** 失敗内訳 1 件 (キー名, 理由)。最後のインポート分のみ保持する。 */
@@ -66,7 +65,7 @@ class BulkImageImporter(
      */
     suspend fun importIdolImages(urlString: String) = runImport(urlString, L10n.Models.imageImportIdol.text()) {
         val nameToId = mutableMapOf<String, String>()
-        idolRepository.fetchIdols().forEach { idol ->
+        idolRepository.fetchMasterIdols().forEach { idol ->
             register(nameToId, idol.id, idol.id)
             register(nameToId, idol.name, idol.id)
             idol.nameKana?.let { register(nameToId, it, idol.id) }
@@ -86,7 +85,7 @@ class BulkImageImporter(
     /** ブランド画像 JSON を取得。キーは ブランド名 / 略称 / 通称 / brand_id。 */
     suspend fun importBrandImages(urlString: String) = runImport(urlString, L10n.Models.imageImportBrand.text()) {
         val nameToId = mutableMapOf<String, String>()
-        statsRepository.fetchBrands().forEach { brand ->
+        db.brandDao().masterBrands().forEach { brand ->
             register(nameToId, brand.id, brand.id)
             register(nameToId, brand.name, brand.id)
             register(nameToId, brand.shortName, brand.id)
@@ -139,11 +138,11 @@ class BulkImageImporter(
      * (1 ユーザー操作 = 1 FFI 呼び出しの規約)。
      */
     suspend fun idolTemplateJson(): String = templateJson(
-        idolRepository.fetchIdols().map { it.name }
+        idolRepository.fetchMasterIdols().map { it.name }
     )
 
     suspend fun brandTemplateJson(): String = templateJson(
-        statsRepository.fetchBrands().map { it.shortName }
+        db.brandDao().masterBrands().map { it.shortName }
     )
 
     /**
@@ -182,18 +181,8 @@ class BulkImageImporter(
 
     /**
      * 全ユニット (臨時含む)。名前解決表は臨時ユニットも引けたほうが良いので全件必要。
-     * `UnitRepository` の公開口は「曲ありユニット」しか返さないため、全件を持っている
-     * 共有コアのスナップショットから引く。
      */
-    private suspend fun fetchAllUnits(): List<ImasUnit> =
-        snapshots.query { snapshot ->
-            snapshot.unitIndexRecord().units.map {
-                ImasUnit(
-                    id = it.id, brandId = it.brandId, name = it.name,
-                    isPermanent = it.isPermanent, nameAlt = it.nameAlt,
-                )
-            }
-        }
+    private suspend fun fetchAllUnits(): List<ImasUnit> = db.unitDao().masterUnits()
 
     private suspend fun runImport(
         urlString: String,

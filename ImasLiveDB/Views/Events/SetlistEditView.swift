@@ -25,6 +25,8 @@ struct SetlistEditView: View {
     /// 編集前の SetlistItem 行 (id → row)。フォームに無いフィールド (notes / unitName) を
     /// ローカル楽観更新で nil 上書きしないための引き継ぎ元 + section クリアの判定に使う。
     @State private var originalItems: [String: SetlistRow] = [:]
+    /// 編集前の unit_name の DB の表記 (id → 名前)。`originalItems` の名前は表示言語の表記のことがある。
+    @State private var originalUnitNames: [String: String] = [:]
     /// 編集前の SetlistPerformer recordName 集合 (出演者削除差分の算出に使う)。
     @State private var initialPerformerNames: Set<String> = []
     @State private var allIdols: [Idol] = []
@@ -149,6 +151,7 @@ struct SetlistEditView: View {
             let performers = try await AppContainer.shared.showReading.allPerformers(showId: show.id)
             initialItemIds = setlist.map(\.id)
             originalItems = Dictionary(uniqueKeysWithValues: setlist.map { ($0.id, $0) })
+            originalUnitNames = (try? AppDatabase.shared.fetchSetlistUnitNames(showId: show.id)) ?? [:]
             var performerNames = Set<String>()
             rows = setlist.map { item in
                 let castIds = Set((performers[item.id] ?? []).map { $0.id })
@@ -203,7 +206,7 @@ struct SetlistEditView: View {
                 position: position,
                 section: row.section,
                 notes: original?.notes,
-                unitName: original?.unitName,
+                unitName: originalUnitNames[itemId] ?? original?.unitName,
                 kind: original?.kind
             )
         }

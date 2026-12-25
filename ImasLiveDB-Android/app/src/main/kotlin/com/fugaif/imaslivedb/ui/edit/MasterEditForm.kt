@@ -1,5 +1,8 @@
 package com.fugaif.imaslivedb.ui.edit
 
+import com.fugaif.imaslivedb.data.db.AppDatabase
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.LaunchedEffect
 import android.content.Context
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -396,4 +399,18 @@ fun isValidShowDate(s: String): Boolean {
     if (m !in 1..12) return false
     val d = parts[2].toIntOrNull() ?: return false
     return d in 1..31
+}
+
+/**
+ * 直す行を DB から読み直す。画面に出している行の名前は表示言語の表記のことがあり、そのままフォームに入れると
+ * 訳した名前がサーバーと DB に入る。読み終わるまでは null (フォームを出さない)。DB に無ければ [shown] のまま。
+ */
+@Composable
+internal fun <T : Any> rememberMasterRow(shown: T, id: String, fetch: suspend (AppDatabase, String) -> T?): T? {
+    val context = LocalContext.current
+    var row by remember(id) { mutableStateOf<T?>(null) }
+    LaunchedEffect(id) {
+        row = runCatching { fetch(AppModule.from(context).database, id) }.getOrNull() ?: shown
+    }
+    return row
 }

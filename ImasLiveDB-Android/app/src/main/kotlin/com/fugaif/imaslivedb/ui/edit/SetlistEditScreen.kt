@@ -144,7 +144,7 @@ class SetlistEditViewModel(app: Application, private val show: Show) : AndroidVi
             _uiState.value = SetlistEditUiState(
                 rows = rows,
                 initialItemIds = setlist.map { it.id },
-                originalItems = setlist.associateBy { it.id },
+                originalItems = eventRepo.fetchMasterSetlist(show.id).associateBy { it.id },
                 initialPerformerKeys = performerKeys,
                 idolById = idolById,
                 isLoading = false
