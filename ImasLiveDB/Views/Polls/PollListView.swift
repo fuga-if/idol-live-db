@@ -448,7 +448,7 @@ struct PollRowView: View {
                     if let totalVotes = poll.totalVotes, totalVotes > 0 {
                         Text("計\(totalVotes)票").imasText(.meta)
                     }
-                    if let feedLabel { Text(feedLabel).imasText(.meta, color: feed == .hot ? DS.ink2 : DS.ink3) }
+                    if let feedLabel { Text(feedLabel).fontWeight(feed == .hot ? .semibold : nil).imasText(.meta, color: feed == .hot ? DS.ink2 : DS.ink3) }
                 }
                 // 終わったお題は 1 位を名前で出す (殿堂をここにまとめた)。
                 if !poll.isActive, let winnerLine {

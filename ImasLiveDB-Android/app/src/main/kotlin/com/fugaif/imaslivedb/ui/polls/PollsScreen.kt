@@ -41,6 +41,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -479,6 +480,7 @@ fun PollRow(
             }?.let {
                 Text(
                     it, style = ImasTextRole.META.style, color = if (feed == PollFeed.HOT) DS.ink2 else DS.ink3,
+                    fontWeight = if (feed == PollFeed.HOT) FontWeight.SemiBold else null,
                     modifier = centered.padding(start = DS.Space.gap)
                 )
             }
