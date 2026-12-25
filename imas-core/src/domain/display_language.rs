@@ -38,6 +38,8 @@ pub(super) struct NameFiles {
     pub place: &'static str,
     pub creator: &'static str,
     pub costume: &'static str,
+    pub ticket: &'static str,
+    pub call: &'static str,
     pub profile: &'static str,
 }
 

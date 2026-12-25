@@ -40,7 +40,7 @@ struct TicketSaleEditView: View {
         self.eventShows = eventShows
         self.original = ticketSale
         _kind = State(initialValue: ticketSale.kind)
-        _name = State(initialValue: ticketSale.name)
+        _name = State(initialValue: ticketSale.masterName)
         _selectedShowIds = State(initialValue: Set(ticketSale.showIds))
         _startsAt = State(initialValue: ticketSale.startsAt ?? "")
         _endsAt = State(initialValue: ticketSale.endsAt ?? "")

@@ -110,6 +110,8 @@ class Tables:
                 stage = "people" if kind in PEOPLE else "texts" if kind in TEXTS else "names"
                 if (kind, ja) in have:
                     out[stage][0] += 1
+                elif kind == "call":
+                    out[stage][1].append(Item(kind, ["name", ja, kind], ja, {"kana": kana}))
                 elif ja in by_ja:
                     # 種類が違っても、同じ原文は同じ訳にする
                     item = by_ja[ja]
@@ -157,6 +159,7 @@ def rules_for(lang, stage, tables):
     out = []
     if stage in ("people", "names"):
         out += ["人の名前: " + spec.person_rule, "ユニット・会場・ライブ・公演: " + spec.label_rule, "曲名: " + spec.song_rule,
+                "`call` (アイドルの一人称・呼び方・その場面。`kana` は呼ばれる人の読み): " + spec.call_rule,
                 "その言語のファンに定着している書き方や公式の表記を確信できるときは、それに合わせる。無い表記を作って「公式」と言わない。",
                 "英字と数字はそのまま残す。別バージョンの印 (M@STER VERSION など) も残す。",
                 "読み (`kana`) の写しでないもの、数字や英字を書き換えたものは `{\"text\": \"訳\", \"free\": true}` で返す。"

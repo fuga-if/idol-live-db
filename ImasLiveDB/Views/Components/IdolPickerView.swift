@@ -388,7 +388,7 @@ private struct UnitMemberAddPicker: View {
                     } label: {
                         ImasRow(
                             title: unit.name,
-                            subtitle: unit.nameAlt,
+                            subtitle: DisplayLocale.current.languageTag == "ja" ? unit.nameAlt : nil,
                             leading: .icon("person.3.fill", tone: .neutral),
                             trailing: .custom(AnyView(Image(systemName: "plus.circle").imasText(.value)))
                         )

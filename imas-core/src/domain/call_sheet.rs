@@ -9,6 +9,7 @@
 use std::collections::{BTreeMap, HashSet};
 
 use crate::domain::display_language::{tr, trf};
+use crate::domain::name_translations::display_call;
 use crate::domain::personas::{self, Form};
 use crate::domain::snapshot::Snapshot;
 use crate::domain::text_search_index::FoldedNeedle;
@@ -65,6 +66,11 @@ pub struct IdolCallSummary {
     pub preview: Vec<IdolCallPair>,
 }
 
+/// 「／」で束ねた呼び方を 1 つずつ、表示言語の表記にする。
+fn display_calls(joined: &str) -> String {
+    joined.split('／').map(|c| display_call(c.to_string())).collect::<Vec<_>>().join("／")
+}
+
 /// 本人と相手の組をまとめた並び (検索・向きの絞り込み前)。
 fn grouped_pairs(snap: &Snapshot, idol_id: &str) -> Vec<IdolCallGroup> {
     let Some(&self_ii) = snap.idol_index_by_id.get(idol_id) else { return Vec::new() };
@@ -73,11 +79,11 @@ fn grouped_pairs(snap: &Snapshot, idol_id: &str) -> Vec<IdolCallGroup> {
     // 相手 id → (本人→相手, 相手→本人)。マスタに居ない相手は落とす。
     let mut by_other: BTreeMap<String, (Option<String>, Option<String>)> = BTreeMap::new();
     for (to, called) in personas::call_names_from(idol_id) {
-        by_other.entry(to).or_default().0 = Some(called);
+        by_other.entry(to).or_default().0 = Some(display_calls(&called));
     }
     for (from, called) in personas::call_names_to(idol_id) {
         if from != personas::PRODUCER {
-            by_other.entry(from).or_default().1 = Some(called);
+            by_other.entry(from).or_default().1 = Some(display_calls(&called));
         }
     }
     by_other.retain(|id, _| snap.idol_index_by_id.contains_key(id));
@@ -241,7 +247,7 @@ pub fn unit_call_matrix(snap: &Snapshot, unit_id: &str) -> Option<UnitCallMatrix
         return None;
     }
     let short = |forms: Vec<Form>| -> Option<String> {
-        let text = forms.into_iter().map(|f| f.form).collect::<Vec<_>>().join(" / ");
+        let text = forms.into_iter().map(|f| display_call(f.form)).collect::<Vec<_>>().join(" / ");
         (!text.is_empty()).then_some(text)
     };
     let mut any_member_call = false;
@@ -254,7 +260,7 @@ pub fn unit_call_matrix(snap: &Snapshot, unit_id: &str) -> Option<UnitCallMatrix
                     if from == to {
                         UnitCallCell { kind: UnitCallCellKind::FirstPerson, text: short(personas::first_person_forms(from)) }
                     } else {
-                        let text = personas::call_name(from, to);
+                        let text = personas::call_name(from, to).as_deref().map(display_calls);
                         any_member_call |= text.is_some();
                         UnitCallCell { kind: UnitCallCellKind::Member, text }
                     }

@@ -9,6 +9,7 @@ import com.fugaif.imaslivedb.data.model.Idol
 import com.fugaif.imaslivedb.data.model.ImasUnit
 import com.fugaif.imaslivedb.data.model.SetlistRow
 import com.fugaif.imaslivedb.data.model.Show
+import com.fugaif.imaslivedb.data.model.ShowTicket
 import com.fugaif.imaslivedb.data.model.Song
 import com.fugaif.imaslivedb.data.model.Staff
 import uniffi.imas_core.NameKind
@@ -100,6 +101,13 @@ fun List<SetlistRow>.withDisplayNames(): List<SetlistRow> {
     return mapIndexed { i, row ->
         row.copy(songTitle = titles[i], unitName = row.unitName?.let { units[i] }, notes = row.notes?.let { notes[i] })
     }
+}
+
+@JvmName("ticketsWithDisplayNames")
+fun List<ShowTicket>.withDisplayNames(): List<ShowTicket> {
+    if (!NameDisplay.isTranslated || isEmpty()) return this
+    val names = displayNames(NameKind.TICKET, map { it.name })
+    return mapIndexed { i, ticket -> ticket.copy(name = names[i]) }
 }
 
 @JvmName("staffWithDisplayNames")

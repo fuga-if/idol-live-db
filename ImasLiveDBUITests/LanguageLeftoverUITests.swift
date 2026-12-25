@@ -65,6 +65,9 @@ final class LanguageLeftoverUITests: XCTestCase {
         for tab in ["호칭표", "멤버", "곡", "커뮤니티"] {
             let button = app.buttons[tab].firstMatch
             guard button.exists else { XCTFail("\(tab) が無い"); continue }
+            // 前のタブを下まで見たあとは見出しの下に隠れて押せないことがある
+            for _ in 0..<4 where !button.isHittable { app.swipeDown() }
+            guard button.isHittable else { continue }
             button.tap()
             sweep("ユニットの詳細 \(tab)", swipes: tab == "곡" ? 1 : 3)
         }

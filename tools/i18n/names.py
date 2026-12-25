@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import glob
+import json
 import os
 import re
 import sqlite3
@@ -61,12 +62,16 @@ KINDS = OrderedDict([
                " UNION SELECT DISTINCT prefecture, NULL FROM venues WHERE prefecture IS NOT NULL", False)),
     ("creator", ("SELECT name, name_kana FROM creators", True)),
     ("costume", ("SELECT name, name_kana FROM costumes", False)),
+    ("ticket", ("SELECT name, NULL FROM ticket_sales UNION SELECT name, NULL FROM show_tickets", False)),
+    # 一人称・呼び方とその場面 (data/personas)
+    ("call", ("SELECT text, min(name_kana) FROM persona_calls LEFT JOIN idols ON id = target GROUP BY text", False)),
     # 名前ではないデータの文: プロフィールの値と紹介文・記念日・事務員・曲とセトリの注記・髪型 (1 つずつ)
     ("profile", (" UNION ".join("SELECT DISTINCT %s, NULL FROM %s WHERE %s IS NOT NULL" % (c, t, c) for t, c in (
         ("idols", "birth_place"), ("idols", "constellation"), ("idols", "blood_type"), ("idols", "hobbies"),
         ("idols", "talents"), ("idols", "description"), ("anniversaries", "label"), ("staff", "name"),
         ("idol_facets", "value"),
         ("songs", "note"), ("songs", "first_appearance_note"), ("setlist_items", "notes"),
+        ("staff", "role"), ("persona_notes", "text"),
         ("idol_hairstyles", "label"), ("idol_hairstyles", "styles"), ("idol_hairstyles", "accessories"))), False)),
 ])
 
@@ -95,11 +100,33 @@ def needs_translation(text):
     return bool(text) and bool(JA.search(text))
 
 
+def _forms(value):
+    """一人称・呼び方の値 (文字列 / 配列 / {form, scene}) に出てくる文字列。"""
+    if isinstance(value, str):
+        return [value.strip()]
+    if isinstance(value, dict):
+        return [str(v).strip() for v in (value.get("form"), value.get("scene")) if v]
+    return [text for v in value or () for text in _forms(v)]
+
+
+def _load_personas(root, db):
+    db.execute("CREATE TABLE persona_calls (text, target)")
+    db.execute("CREATE TABLE persona_notes (text)")
+    for path in sorted(glob.glob(os.path.join(root, "data/personas/*.json"))):
+        with open(path, encoding="utf-8") as f:
+            for row in json.load(f):
+                calls = _forms(row.get("called")) + _forms(row.get("first_person")) + _forms(row.get("producer_call"))
+                db.executemany("INSERT INTO persona_calls VALUES (?, ?)", [(c, row.get("to")) for c in calls if c])
+                if (row.get("tone_notes") or "").strip():
+                    db.execute("INSERT INTO persona_notes VALUES (?)", (row["tone_notes"].strip(),))
+
+
 def load_master(root):
     """{種類: {原文: 読み}}。日本語を含まない名前は訳さなくてよいので入れない。"""
     db = sqlite3.connect(":memory:")
     with open(os.path.join(root, MASTER), encoding="utf-8") as f:
         db.executescript(f.read())
+    _load_personas(root, db)
     result = OrderedDict()
     for kind, (sql, _) in KINDS.items():
         names = result[kind] = OrderedDict()
@@ -160,7 +187,8 @@ def check_rows(rows, master, lang="ko"):
             continue
         if language.leftover.search(r.to):
             bad("訳に日本語が残っている")
-        other = by_ja.setdefault(r.ja, r)
+        # 呼び方は、同じ字の曲名と読みが違うことがある (光 は 히카루 と 빛)
+        other = r if r.kind == "call" else by_ja.setdefault(r.ja, r)
         if other.to != r.to:
             bad("%s では %s になっている" % (other.path, other.to))
         known = master.get(r.kind, {})

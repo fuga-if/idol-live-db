@@ -33,6 +33,10 @@ pub enum NameKind {
     Venue,
     Costume,
     Creator,
+    /// チケットの受付と券種の名前。
+    Ticket,
+    /// アイドルの一人称・ほかの人の呼び方と、その場面。
+    Call,
     /// 名前ではない短い文。プロフィールの値・紹介文・記念日・事務員・曲とセトリの注記・髪型。
     Profile,
 }
@@ -52,6 +56,8 @@ struct Tables {
     /// 公演の会場欄の生文字列・ホール・改名前の名前・都道府県。
     place: Table,
     costume: Table,
+    ticket: Table,
+    call: Table,
     profile: Table,
     creator: Table,
 }
@@ -95,6 +101,8 @@ impl Tables {
             venue: parse(names.venue),
             place: parse(names.place),
             costume: parse(names.costume),
+            ticket: parse(names.ticket),
+            call: parse(names.call),
             profile: parse(names.profile),
         }
     }
@@ -126,6 +134,8 @@ impl Tables {
             NameKind::Show => &self.show,
             NameKind::Venue => &self.venue,
             NameKind::Costume => &self.costume,
+            NameKind::Ticket => &self.ticket,
+            NameKind::Call => &self.call,
             NameKind::Profile => &self.profile,
             NameKind::Creator => &self.creator,
         }
@@ -134,6 +144,15 @@ impl Tables {
     /// 会場の表記 (会場マスタの名前か、公演の会場欄の生文字列)。
     fn place(&self, name: &str) -> Option<&'static str> {
         self.venue.get(name).or_else(|| self.place.get(name)).copied()
+    }
+
+    /// ユニット名の欄。複数のユニットをつないで書いた行 (「W＆神速一魂」) は、知っている名前だけを置き換える。
+    fn unit_label(&self, name: &str) -> Option<String> {
+        if let Some(to) = self.unit.get(name) {
+            return Some(to.to_string());
+        }
+        let to = self.singers(name);
+        (to != name).then_some(to)
     }
 
     /// 歌唱者の表記 (「ユニット名（A、B）」「A・B」)。知っている名前だけを置き換え、区切りはそのまま残す。
@@ -270,8 +289,8 @@ pub fn translate_names(raw: &mut RawTables, language: &str) -> OriginalNames {
     for song in &mut raw.songs {
         originals.swap(t, NameKind::Song, &song.id, &mut song.title);
         // 曲と披露は、ユニットを表記の文字列で持っている。ユニットの表と同じ訳にそろえる。
-        if let Some(to) = song.unit_name.as_deref().and_then(|n| t.unit.get(n)) {
-            let original = song.unit_name.replace(to.to_string()).unwrap_or_default();
+        if let Some(to) = song.unit_name.as_deref().and_then(|n| t.unit_label(n)) {
+            let original = song.unit_name.replace(to).unwrap_or_default();
             originals.song_unit.insert(song.id.clone(), original);
         }
         if let Some(label) = &song.singer_label {
@@ -283,8 +302,8 @@ pub fn translate_names(raw: &mut RawTables, language: &str) -> OriginalNames {
         }
     }
     for item in &mut raw.setlist_items {
-        if let Some(to) = item.unit_name.as_deref().and_then(|n| t.unit.get(n)) {
-            let original = item.unit_name.replace(to.to_string()).unwrap_or_default();
+        if let Some(to) = item.unit_name.as_deref().and_then(|n| t.unit_label(n)) {
+            let original = item.unit_name.replace(to).unwrap_or_default();
             originals.item_unit.insert(item.id.clone(), original);
         }
     }
@@ -319,10 +338,14 @@ pub fn translate_names(raw: &mut RawTables, language: &str) -> OriginalNames {
     for costume in &mut raw.costumes {
         originals.swap(t, NameKind::Costume, &costume.id, &mut costume.name);
     }
+    for sale in &mut raw.ticket_sales {
+        originals.swap(t, NameKind::Ticket, &sale.id, &mut sale.name);
+    }
     // 画面に出すだけの文。出身地・星座・血液型・髪型は、同じ値のアイドルを引く鍵なので原文のまま持ち、出すときに訳す。
     let texts = raw.idols.iter_mut().flat_map(|i| [&mut i.hobbies, &mut i.talents, &mut i.description])
         .chain(raw.songs.iter_mut().flat_map(|s| [&mut s.note, &mut s.first_appearance_note]))
-        .chain(raw.setlist_items.iter_mut().map(|i| &mut i.notes));
+        .chain(raw.setlist_items.iter_mut().map(|i| &mut i.notes))
+        .chain(raw.staff.iter_mut().map(|s| &mut s.role));
     for text in texts.flatten() {
         replace(&t.profile, text);
     }
@@ -377,6 +400,7 @@ pub fn display_name(kind: NameKind, name: &str) -> String {
         NameKind::Show => t.show.get(name).or_else(|| t.event.get(name)).copied(),
         NameKind::Venue => t.place(name),
         NameKind::Creator => return Some(t.credit(name)),
+        NameKind::Unit => return t.unit_label(name),
         _ => t.of(kind).get(name).copied(),
     }
     .map(str::to_string));
@@ -386,6 +410,11 @@ pub fn display_name(kind: NameKind, name: &str) -> String {
 /// プロフィールの値 (出身地・趣味など) を、表示言語の表記にする。
 pub fn display_profile(value: &str) -> String {
     display_name(NameKind::Profile, value)
+}
+
+/// 呼び方・一人称・その場面を、表示言語の表記にする。
+pub fn display_call(value: String) -> String {
+    display_name(NameKind::Call, &value)
 }
 
 /// クレジットの欄 (`songs.composer` など。複数人のこともある) を、表示言語の表記にする。
@@ -516,7 +545,7 @@ mod tests {
             let empty = "";
             let names = crate::domain::display_language::NameFiles {
                 idol, cast: empty, brand: empty, unit: empty, song: empty, event: empty, show: empty,
-                venue: empty, place: empty, creator: empty, costume: empty, profile: empty,
+                venue: empty, place: empty, creator: empty, costume: empty, ticket: empty, call: empty, profile: empty,
             };
             let files = Box::leak(Box::new(LanguageFiles { tag: "xx", given_first, joined_names, cjk_punctuation: false, core: ko.core, names }));
             let t = Tables::new(files);

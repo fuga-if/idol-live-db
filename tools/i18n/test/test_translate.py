@@ -32,7 +32,7 @@ class TranslateTest(unittest.TestCase):
         self.root = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, self.root)
         shutil.copytree(os.path.join(translate.REPO, "i18n"), os.path.join(self.root, "i18n"))
-        for rel in ("db/master.sql", "imas-core/src"):
+        for rel in ("db/master.sql", "data/personas", "imas-core/src"):
             os.makedirs(os.path.dirname(os.path.join(self.root, rel)), exist_ok=True)
             os.symlink(os.path.join(translate.REPO, rel), os.path.join(self.root, rel))
         for path in (core_strings.table_path("en"), "%s/en" % names.FOLDER):

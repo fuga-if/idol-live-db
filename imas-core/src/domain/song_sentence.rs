@@ -24,7 +24,7 @@
 
 use crate::domain::name_translations::{display_name, NameKind};
 use crate::domain::cd_series_picker::cd_display_name;
-use crate::domain::display_language::{tr, trf};
+use crate::domain::display_language::{self, tr, trf, DisplayLanguage};
 use crate::domain::phonetic::{PhoneticName, PhoneticNeedle};
 use crate::domain::event_naming::event_short_name;
 use crate::domain::name_spellings;
@@ -1535,7 +1535,15 @@ pub fn song_search_ai_prompt(snap: &Snapshot, text: &str, dismissed: &[String], 
 
 /// 検索欄の例の文 (プレースホルダで入れ替えて見せ、押せばその文で探す)。どれも
 /// 収録データで曲が当たる (テストで確かめる。回収はその人の記録しだい)。
+/// 文を読めるのは日本語だけなので、ほかの言語では名前だけの例にする。
 pub fn song_search_examples() -> Vec<String> {
+    if display_language::current() != DisplayLanguage::JAPANESE {
+        return vec![
+            display_name(NameKind::Unit, "アンティーカ"),
+            display_name(NameKind::Idol, "如月千早"),
+            "REFRAC7IONS".to_string(),
+        ];
+    }
     [
         "千早が武道館で歌った曲",
         "REFRAC7IONSの曲",

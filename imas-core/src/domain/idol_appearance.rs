@@ -6,7 +6,7 @@
 //!
 //! 画面は文言と描画だけを持つ。髪色の見本の色・項目の並び・どの項目が「同じ髪型の一覧」へ行けるかはここで決める。
 
-use crate::domain::name_translations::display_profile;
+use crate::domain::name_translations::{display_call, display_profile};
 use crate::domain::call_sheet::{idol_call_summary, IdolCallSummary};
 use crate::domain::display_language::{tr, trf};
 use crate::domain::idol_facets::{BANGS, EYE_COLORS, HAIR_ACCESSORIES, HAIR_COLORS, HAIR_LENGTHS};
@@ -197,7 +197,7 @@ pub struct IdolSpeechForm {
 
 impl From<Form> for IdolSpeechForm {
     fn from(f: Form) -> Self {
-        Self { form: f.form, scene: f.scene }
+        Self { form: display_call(f.form), scene: f.scene.map(display_call) }
     }
 }
 
@@ -214,7 +214,7 @@ pub struct IdolSpeech {
 pub fn idol_speech(idol_id: &str) -> Option<IdolSpeech> {
     let first_person: Vec<IdolSpeechForm> = personas::first_person_forms(idol_id).into_iter().map(Into::into).collect();
     let producer_call: Vec<IdolSpeechForm> = personas::producer_call_forms(idol_id).into_iter().map(Into::into).collect();
-    let tone_notes = personas::tone_notes(idol_id);
+    let tone_notes = personas::tone_notes(idol_id).map(|text| display_profile(&text));
     if first_person.is_empty() && producer_call.is_empty() && tone_notes.is_none() {
         return None;
     }

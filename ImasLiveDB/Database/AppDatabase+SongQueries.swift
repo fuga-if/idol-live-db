@@ -42,6 +42,10 @@ extension AppDatabase {
     }
 
     /// 公演取得（ID指定）
+    func fetchTicketSale(id: String) throws -> TicketSaleRecord? {
+        try dbQueue.read { db in try TicketSaleRecord.fetchOne(db, key: id) }
+    }
+
     func fetchShow(id: String) throws -> Show? {
         try dbQueue.read { db in try Self.fetchShowQuery(db, id: id) }
     }

@@ -21,6 +21,8 @@ pub(super) static LANGUAGES: [LanguageFiles; 1] = [
             place: include_str!("../../../i18n/names/ko/place.tsv"),
             creator: include_str!("../../../i18n/names/ko/creator.tsv"),
             costume: include_str!("../../../i18n/names/ko/costume.tsv"),
+            ticket: include_str!("../../../i18n/names/ko/ticket.tsv"),
+            call: include_str!("../../../i18n/names/ko/call.tsv"),
             profile: include_str!("../../../i18n/names/ko/profile.tsv"),
         },
     },

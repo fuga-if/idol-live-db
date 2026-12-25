@@ -72,6 +72,16 @@ extension Array where Element == Anniversary {
     }
 }
 
+extension Array where Element == ShowTicket {
+    func withDisplayNames() -> [ShowTicket] {
+        zip(self, displayNames(kind: .ticket, names: map(\.name))).map { row, name in
+            var ticket = row
+            ticket.name = name
+            return ticket
+        }
+    }
+}
+
 extension Event {
     func withDisplayName() -> Event {
         var event = self
@@ -109,6 +119,10 @@ extension Song {
 
 extension Event {
     var masterRow: Event { (try? AppDatabase.shared.fetchEvent(id: id)) ?? self }
+}
+
+extension TicketSale {
+    var masterName: String { (try? AppDatabase.shared.fetchTicketSale(id: id))?.name ?? name }
 }
 
 extension Show {

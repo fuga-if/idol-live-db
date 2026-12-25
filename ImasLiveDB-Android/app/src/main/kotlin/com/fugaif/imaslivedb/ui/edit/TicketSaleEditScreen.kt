@@ -86,6 +86,13 @@ fun TicketSaleEditScreen(
     var requestSent by remember { mutableStateOf(false) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
 
+    // 渡された行の名前は表示言語の表記のことがある。送るのは DB の表記なので読み直す。
+    LaunchedEffect(key) {
+        if (original == null || name != original.name) return@LaunchedEffect
+        val master = runCatching { AppModule.from(context).database.showTicketDao().masterSaleName(original.id) }.getOrNull()
+        if (master != null && name == original.name) name = master
+    }
+
     LaunchedEffect(eventId) {
         shows = runCatching { AppModule.from(context).eventRepository.fetchShows(eventId) }.getOrDefault(emptyList())
     }
