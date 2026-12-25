@@ -164,7 +164,7 @@ describe("GET /polls と GET /polls/:id", () => {
     expect(res.res.headers.get("Cache-Control")).toBeNull();
     expect(res.body.map((p: any) => p.id)).toEqual(["sooner", "later"]);
     expect(Object.keys(res.body[0]).sort()).toEqual(
-      [...POLL_KEYS, "my_vote_count", "reported_by_me", "top_entity_id", "top_vote_count"].sort()
+      [...POLL_KEYS, "my_first_entity_id", "my_vote_count", "recent_voters", "reported_by_me", "top_entity_id", "top_vote_count"].sort()
     );
     expect(res.body[0]).toMatchObject({ total_votes: 3, entry_count: 2, my_vote_count: 2, top_entity_id: "s2", top_vote_count: 2 });
     expect(res.body[1]).toMatchObject({ total_votes: 0, entry_count: 0, my_vote_count: 0, top_entity_id: null, top_vote_count: null });
@@ -261,6 +261,53 @@ describe("GET /polls と GET /polls/:id", () => {
     // 知らない軸は締切に倒す。終了したお題は並べ替えても混ざらない。
     expect(await ids("?sort=nope")).toEqual(["soon", "mid", "late"]);
     expect(await ids("?status=past&sort=votes")).toEqual(["gone"]);
+  });
+
+  it("sort=hot: 直近 48 時間にはじめて投票した人数を票の合計で割り引いて並べる。人数は hot のときだけ返す", async () => {
+    for (const id of ["tiny", "rising", "steady", "quiet"]) await insertPoll(id, { endsIn: "+5 days" });
+    await insertPoll("gone", { endsIn: "-1 day" });
+    const cast = async (pollId: string, from: number, count: number, ago: string, entity = "s1") => {
+      for (let i = from; i < from + count; i++) {
+        await exec(
+          "INSERT INTO poll_votes (poll_id, entity_id, user_id, voted_at) VALUES (?, ?, ?, datetime('now', ?))",
+          pollId, entity, `001094.hot-${i}`, ago
+        );
+      }
+    };
+    const total = (pollId: string, votes: number) =>
+      exec("INSERT INTO poll_entries (poll_id, entity_id, vote_count) VALUES (?, 's1', ?)", pollId, votes);
+    await cast("tiny", 0, 3, "-1 hour"); // 1 人が 3 人に増えただけ: 3 / √(3+30)
+    await total("tiny", 3);
+    await cast("rising", 0, 8, "-5 days"); // 8 人が 20 人に: 12 / √(20+30)
+    await cast("rising", 8, 12, "-2 hours");
+    await total("rising", 20);
+    await cast("steady", 0, 30, "-5 days"); // 前から投票していた人が票を足しても人数に入れない
+    await cast("steady", 0, 25, "-1 hour", "s2");
+    await total("steady", 55);
+    const list = async (query: string) => (await callJson("GET", `/polls${query}`)).body;
+
+    const hot = await list("?sort=hot");
+    expect(hot.map((p: any) => [p.id, p.recent_voters])).toEqual([["rising", 12], ["tiny", 3], ["steady", 0], ["quiet", 0]]);
+    expect((await list("?sort=hot&limit=1&offset=1")).map((p: any) => p.id)).toEqual(["tiny"]);
+    expect((await list("?sort=votes")).map((p: any) => p.recent_voters)).toEqual([null, null, null, null]);
+    // 終了したお題には急上昇が無いので締切に倒す。
+    expect((await list("?status=past&sort=hot")).map((p: any) => [p.id, p.recent_voters])).toEqual([["gone", null]]);
+  });
+
+  it("my_first_entity_id: 自分が最初に入れた候補を本人にだけ返す", async () => {
+    await insertPoll("p1");
+    await exec("UPDATE polls SET hide_interim = 1 WHERE id = 'p1'");
+    await insertUser(VOTER);
+    await insertUser("001094.other");
+    await exec("INSERT INTO poll_votes (poll_id, entity_id, user_id, voted_at) VALUES ('p1', 'b', ?, datetime('now', '-2 hours'))", VOTER);
+    await exec("INSERT INTO poll_votes (poll_id, entity_id, user_id, voted_at) VALUES ('p1', 'a', ?, datetime('now', '-1 hour'))", VOTER);
+    const first = async (uid?: string) => {
+      const res = await callJson("GET", "/polls?kinds=v2", uid ? { headers: await bearer(uid) } : {});
+      return [res.body[0].my_first_entity_id, res.body[0].my_vote_count, res.body[0].top_entity_id];
+    };
+    expect(await first(VOTER)).toEqual(["b", 2, null]);
+    expect(await first("001094.other")).toEqual([null, 0, null]);
+    expect(await first()).toEqual([null, 0, null]);
   });
 
   it("counts: 開催中と終了のお題を数える (削除したお題は数えない)", async () => {
