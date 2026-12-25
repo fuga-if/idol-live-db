@@ -12,7 +12,8 @@
       "note": "ホーム画面のアプリの名前 (Android)",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "偶像Live DB"
     },
     "app.name": {
       "en": "Idol Live DB",
@@ -27,7 +28,8 @@
       "note": "ホーム画面のアプリの名前 (iPhone)",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "偶像Live DB"
     },
     "permission.apple_music": {
       "en": "Used to show cover art and play song previews",
@@ -42,7 +44,8 @@
       "note": "権限を求める OS の画面に出る理由",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "用于显示歌曲封面和播放试听"
     },
     "permission.bluetooth": {
       "en": "Used in pass-by mode to exchange Producer cards with people nearby who have it turned on",
@@ -57,7 +60,8 @@
       "note": "権限を求める OS の画面に出る理由",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "用于在P名片的擦肩通信中，与附近同样开启的人交换名片"
     },
     "permission.calendar_add": {
       "en": "Used to add concerts to your calendar",
@@ -72,7 +76,8 @@
       "note": "権限を求める OS の画面に出る理由",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "用于将演唱会行程添加到日历"
     },
     "permission.calendar_read": {
       "en": "Used to show your calendar events alongside the schedule in the app",
@@ -87,7 +92,8 @@
       "note": "権限を求める OS の画面に出る理由",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "用于在应用内的日程中叠加显示你日历里的行程"
     },
     "permission.camera": {
       "en": "Used to read song titles from setlist photos, and to scan Producer card QR codes and paper cards",
@@ -102,7 +108,8 @@
       "note": "権限を求める OS の画面に出る理由",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "用于从歌单照片中识别歌名，以及读取P名片的 QR 码或纸质名片"
     },
     "permission.local_network": {
       "en": "Used to send images of your idol directly to a nearby iPhone when you exchange Producer cards",
@@ -117,7 +124,8 @@
       "note": "権限を求める OS の画面に出る理由",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "用于交换P名片时，将担当的图片直接发送到附近的 iPhone"
     },
     "permission.microphone": {
       "en": "Used to answer song titles by voice in Intro Quiz, and to follow where you are in a song in karaoke mode",
@@ -132,7 +140,8 @@
       "note": "権限を求める OS の画面に出る理由",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "用于在听前奏猜歌中语音回答歌名，以及在卡拉OK模式中识别正在播放的歌曲唱到了哪里"
     },
     "permission.photo_library": {
       "en": "Used to pick a setlist photo and recognize song titles with OCR",
@@ -147,7 +156,8 @@
       "note": "権限を求める OS の画面に出る理由",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "用于选择歌单照片，并通过 OCR 识别歌名"
     },
     "permission.photo_library_add": {
       "en": "Saves tier list and setlist images to your photos",
@@ -162,7 +172,8 @@
       "note": "権限を求める OS の画面に出る理由",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "用于将Tier表和歌单图片保存到照片"
     },
     "permission.speech": {
       "en": "Used to turn spoken song titles into text for quiz answers",
@@ -177,7 +188,8 @@
       "note": "権限を求める OS の画面に出る理由",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "用于将你说出的歌名转为文字来回答问答"
     },
     "widget.name": {
       "en": "My idol widget",
@@ -192,7 +204,8 @@
       "note": "ウィジェットを選ぶ画面に出る、ウィジェットのまとまりの名前",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "担当小组件"
     },
     "widget.next_live.description": {
       "en": "Shows the number of days until your next concert.",
@@ -201,7 +214,8 @@
       "note": "ウィジェットを選ぶ画面に出る説明",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "显示距离下一场演唱会的天数。"
     },
     "widget.next_live.label": {
       "en": "Next concert",
@@ -210,7 +224,8 @@
       "note": "ウィジェットを選ぶ画面・設定画面に出る名前",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "下一场演唱会"
     },
     "widget.oshi_configure.label": {
       "en": "Pick your idol",
@@ -219,7 +234,8 @@
       "note": "ウィジェットを選ぶ画面・設定画面に出る名前",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "选择担当"
     },
     "widget.oshi_image.description": {
       "en": "Shows images you've imported for your idol on the Home Screen. Tap to switch to the next image.",
@@ -228,7 +244,8 @@
       "note": "ウィジェットを選ぶ画面に出る説明",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "在主屏幕显示你导入的担当偶像图片。轻点可切换到下一张图片。"
     },
     "widget.oshi_image.label": {
       "en": "My idol's image (tap to switch)",
@@ -237,7 +254,8 @@
       "note": "ウィジェットを選ぶ画面・設定画面に出る名前",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "担当图片（轻点切换）"
     },
     "widget.oshi_launcher.description": {
       "en": "Shows images you've imported for your idol on the Home Screen. Tap to open the app.",
@@ -246,7 +264,8 @@
       "note": "ウィジェットを選ぶ画面に出る説明",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "在主屏幕显示你导入的担当偶像图片。轻点可打开应用。"
     },
     "widget.oshi_launcher.label": {
       "en": "My idol's image (tap to open app)",
@@ -255,7 +274,8 @@
       "note": "ウィジェットを選ぶ画面・設定画面に出る名前",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "担当图片（轻点打开应用）"
     },
     "widget.ticket_deadline.description": {
       "en": "Shows ticket presales with deadlines coming up.",
@@ -264,7 +284,8 @@
       "note": "ウィジェットを選ぶ画面に出る説明",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "显示即将截止的门票先行申请。"
     },
     "widget.ticket_deadline.label": {
       "en": "Ticket deadlines",
@@ -273,7 +294,8 @@
       "note": "ウィジェットを選ぶ画面・設定画面に出る名前",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "门票截止"
     },
     "widget.today_song.description": {
       "en": "Shows a different song each day with its cover art.",
@@ -282,7 +304,8 @@
       "note": "ウィジェットを選ぶ画面に出る説明",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "每天显示1首歌曲及其封面。"
     },
     "widget.today_song.label": {
       "en": "Song of the day",
@@ -291,7 +314,8 @@
       "note": "ウィジェットを選ぶ画面・設定画面に出る名前",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "今日一曲"
     }
   }
 }

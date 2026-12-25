@@ -9,13 +9,15 @@
       "en": "All",
       "ja": "全て",
       "ko": "전체",
-      "note": "絞らない"
+      "note": "絞らない",
+      "zh-Hans": "全部"
     },
     "attendance.add": {
       "en": "Record attendance",
       "ja": "参加を登録",
       "ko": "참가 등록",
-      "note": "スワイプのボタン"
+      "note": "スワイプのボタン",
+      "zh-Hans": "记录参加"
     },
     "attendance.add_kind.a11y": {
       "args": [
@@ -27,7 +29,8 @@
       "en": "Attended: {kind}",
       "ja": "{kind}で参加",
       "ko": "{kind} 참가",
-      "note": "kind は参加の形 (現地・配信など)。読み上げ"
+      "note": "kind は参加の形 (現地・配信など)。読み上げ",
+      "zh-Hans": "以{kind}参加"
     },
     "attendance.cancel": {
       "en": "Remove attendance",
@@ -36,7 +39,8 @@
       "note": "参加の記録を消すボタン",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "取消参加"
     },
     "attendance.clear": {
       "en": "Remove",
@@ -45,7 +49,8 @@
       "note": "参加の記録を消すスワイプのボタン",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "取消"
     },
     "attendance.current": {
       "args": [
@@ -60,7 +65,8 @@
       "note": "公演の行を引いたときのボタン。kinds は 現地・配信 など",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "已以{kinds}参加"
     },
     "attendance.edit_shows.a11y": {
       "en": "Edit attended shows",
@@ -69,7 +75,8 @@
       "note": "読み上げ",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "编辑参加过的场次"
     },
     "attendance.pick_shows.a11y": {
       "en": "Pick attended shows",
@@ -78,7 +85,8 @@
       "note": "読み上げ",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "选择参加过的场次"
     },
     "attendance.remove.a11y": {
       "args": [
@@ -93,7 +101,8 @@
       "note": "kind は参加の形 (現地・配信など)。読み上げ",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "移除{kind}"
     },
     "attendance.sheet_note": {
       "en": "Pick how you attended (you can add more than one, such as in person and stream)",
@@ -102,7 +111,8 @@
       "note": "参加形態を選ぶシートの説明",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "选择参加形式（可多选，例如现场和直播）"
     },
     "attendance.sheet_title": {
       "en": "Attendance for this show",
@@ -111,7 +121,8 @@
       "note": "参加形態を選ぶシートの題 (公演名が無いとき)",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "参加这一场"
     },
     "color.a11y": {
       "args": [
@@ -126,13 +137,15 @@
       "note": "name は色の名前。読み上げ",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "颜色：{name}"
     },
     "copy": {
       "en": "Copy",
       "ja": "コピー",
       "ko": "복사",
-      "note": "長押しメニュー"
+      "note": "長押しメニュー",
+      "zh-Hans": "复制"
     },
     "disc.not_owned.a11y": {
       "en": "Mark Blu-ray/DVD as owned",
@@ -141,7 +154,8 @@
       "note": "読み上げ",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "标记为拥有影碟"
     },
     "disc.owned.a11y": {
       "en": "Blu-ray/DVD owned. Tap to remove",
@@ -150,7 +164,8 @@
       "note": "読み上げ",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "已拥有影碟。按下可取消"
     },
     "disc.title": {
       "en": "Disc",
@@ -159,7 +174,8 @@
       "note": "ライブの Blu-ray / DVD を持っている印。幅が狭い",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "影碟"
     },
     "edit_request.message": {
       "en": "It will appear once our team has checked it. Thank you for your help!",
@@ -168,7 +184,8 @@
       "note": "共通の部品",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "运营确认后生效。感谢你的协助！"
     },
     "edit_request.title": {
       "en": "Correction request sent",
@@ -177,31 +194,36 @@
       "note": "共通の部品",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "已发送修改请求"
     },
     "filter.attendance": {
       "en": "Attendance",
       "ja": "参加状態",
       "ko": "참가 상태",
-      "note": "共通の部品"
+      "note": "共通の部品",
+      "zh-Hans": "参加状态"
     },
     "filter.attribute": {
       "en": "Attribute",
       "ja": "属性",
       "ko": "속성",
-      "note": "アイドルの属性 (キュートなど)"
+      "note": "アイドルの属性 (キュートなど)",
+      "zh-Hans": "属性"
     },
     "filter.category": {
       "en": "Category",
       "ja": "カテゴリ",
       "ko": "카테고리",
-      "note": "タグの分類"
+      "note": "タグの分類",
+      "zh-Hans": "分类"
     },
     "filter.display": {
       "en": "Display settings",
       "ja": "表示設定",
       "ko": "표시 설정",
-      "note": "共通の部品"
+      "note": "共通の部品",
+      "zh-Hans": "显示设置"
     },
     "filter.event_note_only": {
       "en": "Only events with notes",
@@ -210,13 +232,15 @@
       "note": "共通の部品",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "仅有备注的活动"
     },
     "filter.idol_note_only": {
       "en": "Only idols with notes",
       "ja": "メモがあるアイドルのみ",
       "ko": "메모가 있는 아이돌만",
-      "note": "共通の部品"
+      "note": "共通の部品",
+      "zh-Hans": "仅有备注的偶像"
     },
     "filter.kind_excluded.a11y": {
       "args": [
@@ -231,7 +255,8 @@
       "note": "kind はライブの種別。読み上げ",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "{kind} 已排除"
     },
     "filter.kind_shown.a11y": {
       "args": [
@@ -246,13 +271,15 @@
       "note": "kind はライブの種別。読み上げ",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "{kind} 已显示"
     },
     "filter.kinds_all": {
       "en": "Showing all",
       "ja": "全て表示中",
       "ko": "모두 표시 중",
-      "note": "共通の部品"
+      "note": "共通の部品",
+      "zh-Hans": "已全部显示"
     },
     "filter.multi": {
       "en": "Select one or more",
@@ -261,25 +288,29 @@
       "note": "共通の部品",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "可多选"
     },
     "filter.my_pick_only": {
       "en": "Only my idols",
       "ja": "担当のみ",
       "ko": "담당만",
-      "note": "共通の部品"
+      "note": "共通の部品",
+      "zh-Hans": "仅担当"
     },
     "filter.no_brand_groups": {
       "en": "Show one continuous list without brand sections",
       "ja": "ブランドの区切りを外して通しで並べます",
       "ko": "브랜드로 나누지 않고 이어서 정렬해요",
-      "note": "共通の部品"
+      "note": "共通の部品",
+      "zh-Hans": "不按企划分组，连续排列"
     },
     "filter.show_cv": {
       "en": "Show CV names too",
       "ja": "CV名を併記",
       "ko": "CV 이름 함께 표시",
-      "note": "共通の部品"
+      "note": "共通の部品",
+      "zh-Hans": "同时显示CV名"
     },
     "filter.show_empty": {
       "en": "Show events without setlists",
@@ -288,7 +319,8 @@
       "note": "共通の部品",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "也显示没有歌单信息的活动"
     },
     "filter.venue_footer": {
       "en": "Shows concerts with a show at that venue",
@@ -297,31 +329,36 @@
       "note": "共通の部品",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "仅显示在该场馆举办过的演唱会"
     },
     "filtered.no_events": {
       "en": "No concerts found",
       "ja": "ライブが見つかりません",
       "ko": "라이브를 찾을 수 없어요",
-      "note": "共通の部品"
+      "note": "共通の部品",
+      "zh-Hans": "未找到演唱会"
     },
     "filtered.no_idols": {
       "en": "No idols found",
       "ja": "アイドルが見つかりません",
       "ko": "아이돌을 찾을 수 없어요",
-      "note": "共通の部品"
+      "note": "共通の部品",
+      "zh-Hans": "未找到偶像"
     },
     "filtered.no_shows": {
       "en": "No shows found",
       "ja": "公演が見つかりません",
       "ko": "공연을 찾을 수 없어요",
-      "note": "共通の部品"
+      "note": "共通の部品",
+      "zh-Hans": "未找到场次"
     },
     "filtered.no_songs": {
       "en": "No songs found",
       "ja": "楽曲が見つかりません",
       "ko": "곡을 찾을 수 없어요",
-      "note": "共通の部品"
+      "note": "共通の部品",
+      "zh-Hans": "未找到歌曲"
     },
     "filtered.shows_at": {
       "args": [
@@ -336,7 +373,8 @@
       "note": "画面の題",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "在{venue}举办的场次"
     },
     "grid.empty": {
       "en": "No items found",
@@ -345,7 +383,8 @@
       "note": "共通の部品",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "未找到项目"
     },
     "history.by_admin": {
       "en": "Admin",
@@ -354,7 +393,8 @@
       "note": "編集した人が運営",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "运营"
     },
     "history.created": {
       "en": "Newly added",
@@ -363,7 +403,8 @@
       "note": "共通の部品",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "已新增"
     },
     "history.deleted": {
       "en": "Deleted",
@@ -372,7 +413,8 @@
       "note": "共通の部品",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "已删除"
     },
     "history.empty.message": {
       "en": "This data hasn't been edited yet, or an edit is still pending.",
@@ -381,7 +423,8 @@
       "note": "共通の部品",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "此数据尚未被编辑过，或编辑仍在等待生效。"
     },
     "history.empty.title": {
       "en": "No edit history",
@@ -390,7 +433,8 @@
       "note": "共通の部品",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "没有编辑记录"
     },
     "history.field.artwork": {
       "en": "Cover art",
@@ -399,7 +443,8 @@
       "note": "編集履歴の項目の名前",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "封面图片"
     },
     "history.field.block": {
       "en": "Section",
@@ -408,7 +453,8 @@
       "note": "セトリの区切り",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "区块"
     },
     "history.field.cast": {
       "en": "Cast",
@@ -417,7 +463,8 @@
       "note": "声優",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "声优"
     },
     "history.field.city": {
       "en": "City",
@@ -426,7 +473,8 @@
       "note": "編集履歴の項目の名前",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "城市"
     },
     "history.field.color": {
       "en": "Image color",
@@ -435,7 +483,8 @@
       "note": "編集履歴の項目の名前",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "印象色"
     },
     "history.field.day_label": {
       "en": "Show label",
@@ -444,7 +493,8 @@
       "note": "DAY1 など",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "场次标记"
     },
     "history.field.deleted": {
       "en": "Deleted flag",
@@ -453,7 +503,8 @@
       "note": "編集履歴の項目の名前",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "删除标记"
     },
     "history.field.encore": {
       "en": "Encore",
@@ -462,7 +513,8 @@
       "note": "編集履歴の項目の名前",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "安可"
     },
     "history.field.end_date": {
       "en": "End date",
@@ -471,7 +523,8 @@
       "note": "編集履歴の項目の名前",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "结束日期"
     },
     "history.field.kana": {
       "en": "Reading (kana)",
@@ -480,7 +533,8 @@
       "note": "編集履歴の項目の名前",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "读音（假名）"
     },
     "history.field.name": {
       "en": "Name",
@@ -489,7 +543,8 @@
       "note": "編集履歴の項目の名前",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "名称"
     },
     "history.field.official_url": {
       "en": "Official URL",
@@ -498,7 +553,8 @@
       "note": "編集履歴の項目の名前",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "官方 URL"
     },
     "history.field.open_time": {
       "en": "Doors open",
@@ -507,7 +563,8 @@
       "note": "開場の時刻",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "入场"
     },
     "history.field.position": {
       "en": "Order",
@@ -516,7 +573,8 @@
       "note": "セトリの何曲目か",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "顺序"
     },
     "history.field.setlist_item": {
       "en": "Setlist item",
@@ -525,7 +583,8 @@
       "note": "編集履歴の項目の名前",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "歌单项目"
     },
     "history.field.show_date": {
       "en": "Show date",
@@ -534,13 +593,15 @@
       "note": "編集履歴の項目の名前",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "演出日期"
     },
     "history.field.sort_order": {
       "en": "Sort order",
       "ja": "並び順",
       "ko": "정렬 순서",
-      "note": "編集履歴の項目の名前"
+      "note": "編集履歴の項目の名前",
+      "zh-Hans": "排列顺序"
     },
     "history.field.start_date": {
       "en": "Start date",
@@ -549,7 +610,8 @@
       "note": "編集履歴の項目の名前",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "开始日期"
     },
     "history.field.start_time": {
       "en": "Show starts",
@@ -558,7 +620,8 @@
       "note": "開演の時刻",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "开演"
     },
     "history.field.updated_at": {
       "en": "Last updated",
@@ -567,7 +630,8 @@
       "note": "編集履歴の項目の名前",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "更新时间"
     },
     "history.loading": {
       "en": "Loading...",
@@ -576,7 +640,8 @@
       "note": "共通の部品",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "加载中…"
     },
     "history.no_value": {
       "en": "(None)",
@@ -585,7 +650,8 @@
       "note": "変わる前・後の値が無い",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "（无）"
     },
     "history.reverted": {
       "en": "Reverted",
@@ -594,7 +660,8 @@
       "note": "取り消された編集の札",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "已撤回"
     },
     "history.rollback": {
       "en": "Rollback",
@@ -603,7 +670,8 @@
       "note": "前の内容に戻した編集",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "回退"
     },
     "history.setlist_updated": {
       "en": "The entire setlist was updated",
@@ -612,13 +680,15 @@
       "note": "共通の部品",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "整个歌单已更新"
     },
     "history.title": {
       "en": "Edit history",
       "ja": "編集履歴",
       "ko": "편집 기록",
-      "note": "共通の部品"
+      "note": "共通の部品",
+      "zh-Hans": "编辑记录"
     },
     "history.updated": {
       "en": "Details updated",
@@ -627,7 +697,8 @@
       "note": "共通の部品",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "内容已更新"
     },
     "idol_picker.add_from_unit": {
       "en": "Add from unit",
@@ -636,7 +707,8 @@
       "note": "ユニットのメンバーをまとめて選ぶ",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "从组合添加"
     },
     "idol_picker.empty_brand": {
       "en": "No matching idols in this brand",
@@ -645,13 +717,15 @@
       "note": "共通の部品",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "该企划中没有符合条件的偶像"
     },
     "idol_picker.search_prompt": {
       "en": "Search by idol or CV name",
       "ja": "アイドル名 / CV名で検索",
       "ko": "아이돌 이름 / CV 이름으로 검색",
-      "note": "検索欄の薄い文字"
+      "note": "検索欄の薄い文字",
+      "zh-Hans": "按偶像名 / CV名搜索"
     },
     "login.community_message": {
       "en": "You need to sign in to use tags, videos, and voting.",
@@ -660,7 +734,8 @@
       "note": "ログインを促すダイアログの本文",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "标签、视频和投票需要登录。"
     },
     "login.failed": {
       "en": "Couldn't sign in. Try again later",
@@ -669,7 +744,8 @@
       "note": "ログインに失敗したときの一言",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "未能登录。请稍后再试"
     },
     "login.google": {
       "en": "Sign in with Google",
@@ -678,7 +754,8 @@
       "note": "ログインを促すダイアログのボタン",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "通过 Google 登录"
     },
     "login_to_edit.history": {
       "en": "Changes are kept in the history, so mistakes can always be undone",
@@ -687,7 +764,8 @@
       "note": "共通の部品",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "保留更改记录，改错了也能随时恢复"
     },
     "login_to_edit.instant": {
       "en": "Edits need no approval. Everyone sees them right away",
@@ -696,7 +774,8 @@
       "note": "共通の部品",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "编辑无需审核，立即对所有人生效"
     },
     "login_to_edit.message": {
       "en": "Anyone who's signed in can edit concert, show, setlist, and song info. Help out by fixing mistakes and adding new concerts.",
@@ -705,7 +784,8 @@
       "note": "共通の部品",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "演唱会、场次、歌单和歌曲的信息，登录用户都可以编辑。欢迎帮忙修正错误或添加新的演唱会。"
     },
     "login_to_edit.title": {
       "en": "Sign in to help edit",
@@ -714,7 +794,8 @@
       "note": "共通の部品",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "登录并参与编辑"
     },
     "login_to_edit.view_free": {
       "en": "No sign-in needed to browse. Sign in only to edit",
@@ -723,7 +804,8 @@
       "note": "共通の部品",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "浏览无需登录，仅编辑时需要登录"
     },
     "mastery.level.a11y": {
       "args": [
@@ -738,13 +820,15 @@
       "note": "level は段の名前。読み上げ",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "熟练度 {level}"
     },
     "mastery.unset": {
       "en": "Not set",
       "ja": "未設定",
       "ko": "미설정",
-      "note": "習熟度を付けていない状態に戻すボタン"
+      "note": "習熟度を付けていない状態に戻すボタン",
+      "zh-Hans": "未设置"
     },
     "more_actions": {
       "en": "More actions",
@@ -753,13 +837,15 @@
       "note": "「…」のメニューの読み上げ",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "更多操作"
     },
     "note": {
       "en": "Note",
       "ja": "メモ",
       "ko": "메모",
-      "note": "見出し・ボタン"
+      "note": "見出し・ボタン",
+      "zh-Hans": "备注"
     },
     "performers.a11y": {
       "args": [
@@ -777,13 +863,15 @@
       "note": "顔が並んだ所の読み上げ",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "出演者 {count}人"
     },
     "picker.commit": {
       "en": "Done",
       "ja": "決定",
       "ko": "완료",
-      "note": "選んだものを決めるボタン"
+      "note": "選んだものを決めるボタン",
+      "zh-Hans": "确定"
     },
     "picker.done": {
       "en": "Done",
@@ -792,7 +880,8 @@
       "note": "入力を終えるボタン",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "完成"
     },
     "picker.empty": {
       "en": "No results",
@@ -801,7 +890,8 @@
       "note": "検索で 1 件も当たらない",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "未找到"
     },
     "picker.no_match": {
       "args": [
@@ -816,7 +906,8 @@
       "note": "共通の部品",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "没有与“{query}”匹配的项目"
     },
     "picker.none": {
       "en": "None",
@@ -825,7 +916,8 @@
       "note": "絞り込みを外す行",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "未选择"
     },
     "picker.search_prompt": {
       "args": [
@@ -840,7 +932,8 @@
       "note": "title は選ぶものの名前。検索欄の薄い文字",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "搜索{title}"
     },
     "seat.add.a11y": {
       "en": "Record seat",
@@ -849,7 +942,8 @@
       "note": "読み上げ",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "记录座位"
     },
     "seat.example": {
       "en": "e.g. Arena A6, row 12, seat 34",
@@ -858,7 +952,8 @@
       "note": "共通の部品",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "例：内场 A6 12排 34号"
     },
     "seat.footer": {
       "en": "Record your block, row, number, or anything else.",
@@ -867,7 +962,8 @@
       "note": "共通の部品",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "可自由记录区域、排、号等。"
     },
     "seat.title": {
       "en": "Seat",
@@ -876,7 +972,8 @@
       "note": "自分の座席の記録",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "座位"
     },
     "seat.value.a11y": {
       "args": [
@@ -891,19 +988,22 @@
       "note": "読み上げ",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "座位：{seat}"
     },
     "spotify.failed": {
       "en": "Couldn't play on Spotify",
       "ja": "Spotify で鳴らせませんでした",
       "ko": "Spotify에서 재생하지 못했어요",
-      "note": "共通の部品"
+      "note": "共通の部品",
+      "zh-Hans": "无法在 Spotify 播放"
     },
     "spotify.open": {
       "en": "Open Spotify",
       "ja": "Spotify を開く",
       "ko": "Spotify 열기",
-      "note": "共通の部品"
+      "note": "共通の部品",
+      "zh-Hans": "打开 Spotify"
     },
     "unit.items": {
       "en": "items",
@@ -912,25 +1012,29 @@
       "note": "数の後ろに付く単位",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "项"
     },
     "unit.people": {
       "en": "people",
       "ja": "人",
       "ko": "명",
-      "note": "数の後ろに付く単位"
+      "note": "数の後ろに付く単位",
+      "zh-Hans": "人"
     },
     "unit_picker.search_prompt": {
       "en": "Search by unit name",
       "ja": "ユニット名で検索",
       "ko": "유닛 이름으로 검색",
-      "note": "検索欄の薄い文字"
+      "note": "検索欄の薄い文字",
+      "zh-Hans": "按组合名搜索"
     },
     "unit_picker.title": {
       "en": "Select unit",
       "ja": "ユニットを選択",
       "ko": "유닛 선택",
-      "note": "共通の部品"
+      "note": "共通の部品",
+      "zh-Hans": "选择组合"
     },
     "venue_picker.former": {
       "args": [
@@ -942,7 +1046,8 @@
       "en": "Formerly {name}",
       "ja": "旧: {name}",
       "ko": "옛 이름: {name}",
-      "note": "会場の前の名前"
+      "note": "会場の前の名前",
+      "zh-Hans": "旧称：{name}"
     },
     "venue_picker.no_match": {
       "args": [
@@ -954,7 +1059,8 @@
       "en": "No venues match “{query}”",
       "ja": "「{query}」に一致する会場がありません",
       "ko": "“{query}”에 해당하는 공연장이 없어요",
-      "note": "共通の部品"
+      "note": "共通の部品",
+      "zh-Hans": "没有与“{query}”匹配的场馆"
     },
     "venue_picker.search_prompt": {
       "en": "Search by venue, former name, or area",
@@ -963,31 +1069,36 @@
       "note": "検索欄の薄い文字",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "按场馆名、旧称、地区搜索"
     },
     "video.close.a11y": {
       "en": "Close mini player",
       "ja": "小窓を閉じる",
       "ko": "작은 창 닫기",
-      "note": "読み上げ"
+      "note": "読み上げ",
+      "zh-Hans": "关闭小窗"
     },
     "video.open_youtube": {
       "en": "Open in YouTube",
       "ja": "YouTube で開く",
       "ko": "YouTube에서 열기",
-      "note": "共通の部品"
+      "note": "共通の部品",
+      "zh-Hans": "在 YouTube 中打开"
     },
     "video.resize.a11y": {
       "en": "Change size",
       "ja": "大きさを切り替える",
       "ko": "크기 바꾸기",
-      "note": "小窓の大きさ。読み上げ"
+      "note": "小窓の大きさ。読み上げ",
+      "zh-Hans": "切换大小"
     },
     "video.title": {
       "en": "Reference video",
       "ja": "参考動画",
       "ko": "참고 영상",
-      "note": "見出し・題の無い動画の名前"
+      "note": "見出し・題の無い動画の名前",
+      "zh-Hans": "参考视频"
     },
     "watched.edit_shows.a11y": {
       "en": "Edit watched shows",
@@ -996,7 +1107,8 @@
       "note": "あとから映像で見た公演。読み上げ",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "编辑看过的场次"
     },
     "watched.pick_shows.a11y": {
       "en": "Pick watched shows",
@@ -1005,7 +1117,8 @@
       "note": "あとから映像で見た公演。読み上げ",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "选择看过的场次"
     },
     "write.mark": {
       "en": "Changing the mark",
@@ -1014,13 +1127,15 @@
       "note": "保存に失敗したときの知らせに入る操作の名前",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "切换标记"
     },
     "write.mastery": {
       "en": "Recording familiarity",
       "ja": "習熟度の記録",
       "ko": "숙련도 기록",
-      "note": "保存できなかった操作の名前"
+      "note": "保存できなかった操作の名前",
+      "zh-Hans": "记录熟练度"
     },
     "write.note": {
       "en": "Saving the note",
@@ -1029,7 +1144,8 @@
       "note": "保存できなかった操作の名前",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "保存备注"
     },
     "write.seat": {
       "en": "Saving the seat",
@@ -1038,7 +1154,8 @@
       "note": "保存できなかった操作の名前",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "保存座位"
     },
     "write.toggle": {
       "args": [
@@ -1053,7 +1170,8 @@
       "note": "kind は印の名前 (お気に入り・担当など)。保存できなかった操作の名前",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "切换{kind}"
     }
   }
 }

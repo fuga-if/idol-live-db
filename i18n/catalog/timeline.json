@@ -9,25 +9,29 @@
       "en": "All brands",
       "ja": "全ブランド",
       "ko": "전체 브랜드",
-      "note": "絞らない札"
+      "note": "絞らない札",
+      "zh-Hans": "全部企划"
     },
     "empty.message": {
       "en": "No concert or song dates have been added for this brand yet.",
       "ja": "このブランドにはまだライブ・楽曲の日付が登録されていません。",
       "ko": "이 브랜드에는 아직 라이브·곡의 날짜가 등록되지 않았어요.",
-      "note": "年表"
+      "note": "年表",
+      "zh-Hans": "这个企划还没有登记演唱会和歌曲的日期。"
     },
     "empty.title": {
       "en": "No data to draw a timeline",
       "ja": "年表を描けるデータがありません",
       "ko": "연표로 보여 줄 데이터가 없어요",
-      "note": "年表"
+      "note": "年表",
+      "zh-Hans": "没有可绘制年表的数据"
     },
     "jump_now": {
       "en": "Now",
       "ja": "今へ",
       "ko": "오늘로",
-      "note": "今日の位置へ動かす"
+      "note": "今日の位置へ動かす",
+      "zh-Hans": "回到今天"
     },
     "month.a11y": {
       "args": [
@@ -46,7 +50,8 @@
       "note": "帯の始まりと終わり。読み上げ",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "{year}年{month}月"
     },
     "period.a11y": {
       "args": [
@@ -65,7 +70,8 @@
       "note": "帯の期間。読み上げ",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "{from}–{to}"
     },
     "title_brand": {
       "args": [
@@ -77,7 +83,8 @@
       "en": "{brand} timeline",
       "ja": "{brand}の年表",
       "ko": "{brand} 연표",
-      "note": "画面の題"
+      "note": "画面の題",
+      "zh-Hans": "{brand}年表"
     },
     "year_range": {
       "args": [
@@ -96,31 +103,36 @@
       "note": "年表",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "{from}年 – {to}年"
     },
     "zoom.a11y": {
       "en": "Zoom level",
       "ja": "表示倍率",
       "ko": "표시 배율",
-      "note": "読み上げ"
+      "note": "読み上げ",
+      "zh-Hans": "显示比例"
     },
     "zoom_default": {
       "en": "Default",
       "ja": "標準",
       "ko": "기본",
-      "note": "倍率のメニュー"
+      "note": "倍率のメニュー",
+      "zh-Hans": "标准"
     },
     "zoom_fit": {
       "en": "Fit all",
       "ja": "全体を表示",
       "ko": "전체 보기",
-      "note": "倍率のメニュー"
+      "note": "倍率のメニュー",
+      "zh-Hans": "显示全部"
     },
     "zoom_in": {
       "en": "Zoom in",
       "ja": "拡大",
       "ko": "확대",
-      "note": "倍率のメニュー"
+      "note": "倍率のメニュー",
+      "zh-Hans": "放大"
     }
   }
 }

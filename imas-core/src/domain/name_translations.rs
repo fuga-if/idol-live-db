@@ -78,7 +78,9 @@ impl Tables {
             let mut table = parse(tsv);
             if language.joined_names {
                 for to in table.values_mut() {
-                    if let Some((family, given)) = to.split_once(' ') {
+                    // ローマ字で書いた名前は空白を残す。
+                    let split = to.split_once(' ').filter(|(f, g)| !f.ends_with(|c: char| c.is_ascii()) && !g.starts_with(|c: char| c.is_ascii()));
+                    if let Some((family, given)) = split {
                         *to = Box::leak(format!("{family}{given}").into_boxed_str());
                         splits.insert(*to, (family, given));
                     }
@@ -555,6 +557,7 @@ mod tests {
         let own = |a: &str, b: &str, c: &str| (a.to_string(), b.to_string(), c.to_string());
         assert_eq!(parts(true, false, "ja\ten\n天海春香\tHaruka Amami", "天海春香"), own("Haruka Amami", "Amami", "Haruka"));
         assert_eq!(parts(false, true, "ja\tzh\n天海春香\t天海 春香", "天海春香"), own("天海春香", "天海", "春香"));
+        assert_eq!(parts(false, true, "ja\tzh\nこだまさおり\tKodama Saori", "こだまさおり"), own("Kodama Saori", "Kodama", "Saori"));
     }
 
     #[test]

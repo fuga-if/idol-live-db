@@ -12,7 +12,8 @@
       "note": "編集リクエストを送ったあとの説明",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "此编辑不会立即生效，审核通过后才会生效。"
     },
     "edit_request.progress": {
       "en": "See progress",
@@ -21,7 +22,8 @@
       "note": "依頼のページ (GitHub) を開くリンク",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "查看进度"
     },
     "edit_request.title": {
       "en": "Edit request sent",
@@ -30,7 +32,8 @@
       "note": "一般の利用者の編集が、承認待ちの依頼として送られたときのダイアログの題",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "已发送编辑请求"
     },
     "edits.banned": {
       "en": "This action isn't available.",
@@ -39,25 +42,29 @@
       "note": "編集を止められている人へのエラー",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "无法使用此操作。"
     },
     "edits.empty.all": {
       "en": "When someone edits data, it shows up here, newest first.",
       "ja": "誰かがデータを編集すると、ここに新着順で表示されます。",
       "ko": "누군가 데이터를 편집하면 여기에 최신순으로 표시돼요.",
-      "note": "みんなの編集・データを選ぶ画面"
+      "note": "みんなの編集・データを選ぶ画面",
+      "zh-Hans": "有人编辑数据后，会按时间从新到旧显示在这里。"
     },
     "edits.empty.mine": {
       "en": "When you edit concerts, songs, or setlists, your history shows up here.",
       "ja": "ライブ・楽曲・セトリを編集すると、ここに履歴が残ります。",
       "ko": "라이브·곡·세트리스트를 편집하면 여기에 기록이 남아요.",
-      "note": "みんなの編集・データを選ぶ画面"
+      "note": "みんなの編集・データを選ぶ画面",
+      "zh-Hans": "编辑演唱会、歌曲或歌单后，记录会保留在这里。"
     },
     "edits.empty.title": {
       "en": "No edits yet",
       "ja": "まだ編集がありません",
       "ko": "아직 편집이 없어요",
-      "note": "みんなの編集・データを選ぶ画面"
+      "note": "みんなの編集・データを選ぶ画面",
+      "zh-Hans": "还没有编辑"
     },
     "edits.everyone": {
       "en": "Everyone's edits",
@@ -66,13 +73,15 @@
       "note": "「最近の編集」の画面の切り替え。もう一方は「自分の編集」",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "大家的编辑"
     },
     "edits.good_add": {
       "en": "Mark as Good",
       "ja": "Good を付ける",
       "ko": "Good 누르기",
-      "note": "読み上げ"
+      "note": "読み上げ",
+      "zh-Hans": "点Good"
     },
     "edits.good_count.a11y": {
       "args": [
@@ -90,19 +99,22 @@
       "note": "Good のボタンの読み上げの後ろに足す数",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "，{count}个"
     },
     "edits.good_remove": {
       "en": "Remove Good",
       "ja": "Good を取り消す",
       "ko": "Good 취소",
-      "note": "読み上げ"
+      "note": "読み上げ",
+      "zh-Hans": "取消Good"
     },
     "edits.history": {
       "en": "Change history",
       "ja": "変更履歴",
       "ko": "변경 기록",
-      "note": "みんなの編集・データを選ぶ画面"
+      "note": "みんなの編集・データを選ぶ画面",
+      "zh-Hans": "更改记录"
     },
     "edits.load_failed": {
       "args": [
@@ -117,7 +129,8 @@
       "note": "reason は OS のエラー文",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "未能加载：{reason}"
     },
     "edits.load_failed_short": {
       "en": "Couldn't load.",
@@ -126,7 +139,8 @@
       "note": "エラー",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "未能加载。"
     },
     "edits.loading": {
       "en": "Loading...",
@@ -135,7 +149,8 @@
       "note": "みんなの編集・データを選ぶ画面",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "加载中…"
     },
     "edits.need_sign_in": {
       "en": "You need to sign in.",
@@ -144,7 +159,8 @@
       "note": "エラー",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "需要登录。"
     },
     "edits.propose": {
       "en": "Suggest an edit",
@@ -153,7 +169,8 @@
       "note": "編集の種類を選ぶシートを開くボタン",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "提议编辑"
     },
     "edits.sign_in.action": {
       "en": "Sign in with Google",
@@ -162,7 +179,8 @@
       "note": "ボタン",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "通过 Google 登录"
     },
     "edits.sign_in.message": {
       "en": "Sign in to see your edit history.",
@@ -171,7 +189,8 @@
       "note": "ログインしていないとき",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "登录后可查看自己的编辑记录。"
     },
     "edits.sign_in_prompt": {
       "en": "You need to sign in to suggest edits or mark them as Good.",
@@ -180,31 +199,36 @@
       "note": "ログインを促すダイアログの本文",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "提议编辑和点Good需要登录。"
     },
     "edits.title": {
       "en": "Recent edits",
       "ja": "最近の編集",
       "ko": "최근 편집",
-      "note": "画面の題"
+      "note": "画面の題",
+      "zh-Hans": "最近的编辑"
     },
     "edits.title_mine": {
       "en": "My edits",
       "ja": "自分の編集",
       "ko": "내 편집",
-      "note": "画面の題"
+      "note": "画面の題",
+      "zh-Hans": "我的编辑"
     },
     "edits.too_many": {
       "en": "Too many actions. Wait a while and try again.",
       "ja": "操作が多すぎます。しばらく待ってからお試しください。",
       "ko": "요청이 너무 많아요. 잠시 후 다시 시도해 주세요.",
-      "note": "みんなの編集・データを選ぶ画面"
+      "note": "みんなの編集・データを選ぶ画面",
+      "zh-Hans": "操作过于频繁。请稍后再试。"
     },
     "edits.yours": {
       "en": "Your edit",
       "ja": "あなたの編集",
       "ko": "내 편집",
-      "note": "自分が編集した記録の札"
+      "note": "自分が編集した記録の札",
+      "zh-Hans": "你的编辑"
     },
     "error.unknown": {
       "en": "An unknown error occurred",
@@ -213,37 +237,43 @@
       "note": "みんなの編集・データを選ぶ画面",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "发生未知错误"
     },
     "op.create": {
       "en": "Added",
       "ja": "追加",
       "ko": "추가",
-      "note": "編集の内容の札"
+      "note": "編集の内容の札",
+      "zh-Hans": "添加"
     },
     "op.delete": {
       "en": "Deleted",
       "ja": "削除",
       "ko": "삭제",
-      "note": "編集の内容の札"
+      "note": "編集の内容の札",
+      "zh-Hans": "删除"
     },
     "op.revert": {
       "en": "Reverted",
       "ja": "差戻し",
       "ko": "되돌림",
-      "note": "編集の内容の札"
+      "note": "編集の内容の札",
+      "zh-Hans": "撤回"
     },
     "op.snapshot": {
       "en": "Setlist updated",
       "ja": "セトリ更新",
       "ko": "세트리스트 수정",
-      "note": "編集の内容の札"
+      "note": "編集の内容の札",
+      "zh-Hans": "更新歌单"
     },
     "op.update": {
       "en": "Updated",
       "ja": "更新",
       "ko": "수정",
-      "note": "編集の内容の札"
+      "note": "編集の内容の札",
+      "zh-Hans": "更新"
     },
     "penlight.color.a11y": {
       "args": [
@@ -255,25 +285,29 @@
       "en": "Color: {name}",
       "ja": "色: {name}",
       "ko": "색: {name}",
-      "note": "みんなの編集・データを選ぶ画面"
+      "note": "みんなの編集・データを選ぶ画面",
+      "zh-Hans": "颜色：{name}"
     },
     "penlight.intro": {
       "en": "Pick the penlight colors to vote for. You can select more than one.",
       "ja": "ペンライトの色を選んで投票してください。複数選択できます。",
       "ko": "펜라이트 색을 골라 투표해 주세요. 여러 개 고를 수 있어요.",
-      "note": "みんなの編集・データを選ぶ画面"
+      "note": "みんなの編集・データを選ぶ画面",
+      "zh-Hans": "请选择荧光棒的颜色并投票。可多选。"
     },
     "penlight.load_error.message": {
       "en": "Check your connection and try again",
       "ja": "通信状況を確認して再度お試しください",
       "ko": "통신 상태를 확인하고 다시 시도해 주세요",
-      "note": "みんなの編集・データを選ぶ画面"
+      "note": "みんなの編集・データを選ぶ画面",
+      "zh-Hans": "请检查网络后重试"
     },
     "penlight.load_error.title": {
       "en": "Can't load colors",
       "ja": "カラーを取得できません",
       "ko": "색을 불러올 수 없어요",
-      "note": "みんなの編集・データを選ぶ画面"
+      "note": "みんなの編集・データを選ぶ画面",
+      "zh-Hans": "无法获取颜色"
     },
     "penlight.load_failed": {
       "en": "Couldn't load colors",
@@ -282,19 +316,22 @@
       "note": "みんなの編集・データを選ぶ画面",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "未能获取颜色"
     },
     "penlight.loading": {
       "en": "Loading…",
       "ja": "読み込み中…",
       "ko": "불러오는 중…",
-      "note": "みんなの編集・データを選ぶ画面"
+      "note": "みんなの編集・データを選ぶ画面",
+      "zh-Hans": "加载中…"
     },
     "penlight.pick": {
       "en": "Pick colors",
       "ja": "カラーを選択",
       "ko": "색 선택",
-      "note": "みんなの編集・データを選ぶ画面"
+      "note": "みんなの編集・データを選ぶ画面",
+      "zh-Hans": "选择颜色"
     },
     "penlight.selected": {
       "en": "Selected set",
@@ -303,13 +340,15 @@
       "note": "みんなの編集・データを選ぶ画面",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "已选颜色"
     },
     "penlight.title": {
       "en": "Vote on penlight colors",
       "ja": "ペンライトカラーを投票",
       "ko": "펜라이트 색 투표",
-      "note": "みんなの編集・データを選ぶ画面"
+      "note": "みんなの編集・データを選ぶ画面",
+      "zh-Hans": "投票选荧光棒颜色"
     },
     "penlight.vote_failed": {
       "en": "Couldn't vote",
@@ -318,7 +357,8 @@
       "note": "みんなの編集・データを選ぶ画面",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "未能投票"
     },
     "picker.add": {
       "en": "Add",
@@ -327,7 +367,8 @@
       "note": "選んだ曲を足すボタンの読み上げ",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "添加"
     },
     "picker.add_count": {
       "args": [
@@ -345,13 +386,15 @@
       "note": "選んだ曲を足すボタンの読み上げ",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "添加（{count}项）"
     },
     "picker.all": {
       "en": "All",
       "ja": "全て",
       "ko": "전체",
-      "note": "曲タイプを絞らない"
+      "note": "曲タイプを絞らない",
+      "zh-Hans": "全部"
     },
     "picker.cast_original": {
       "en": "Only performers' original songs",
@@ -360,7 +403,8 @@
       "note": "みんなの編集・データを選ぶ画面",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "仅出演者的原唱曲"
     },
     "picker.credits": {
       "en": "Lyricist / Composer / Arranger",
@@ -369,7 +413,8 @@
       "note": "みんなの編集・データを選ぶ画面",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "作词 / 作曲 / 编曲"
     },
     "picker.done": {
       "en": "Done",
@@ -378,7 +423,8 @@
       "note": "みんなの編集・データを選ぶ画面",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "完成"
     },
     "picker.event_prompt": {
       "en": "Search by event name",
@@ -387,7 +433,8 @@
       "note": "みんなの編集・データを選ぶ画面",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "按活动名搜索"
     },
     "picker.event_title": {
       "en": "Select event",
@@ -396,13 +443,15 @@
       "note": "みんなの編集・データを選ぶ画面",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "选择活动"
     },
     "picker.filter": {
       "en": "Filter",
       "ja": "フィルター",
       "ko": "필터",
-      "note": "ボタンの読み上げ"
+      "note": "ボタンの読み上げ",
+      "zh-Hans": "筛选"
     },
     "picker.filter_title": {
       "en": "Filter / Sort",
@@ -411,7 +460,8 @@
       "note": "画面の題",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "筛选 / 排序"
     },
     "picker.hide_live_only": {
       "en": "Hide songs with only a concert history",
@@ -420,13 +470,15 @@
       "note": "みんなの編集・データを選ぶ画面",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "隐藏仅有演出记录的歌曲"
     },
     "picker.idol": {
       "en": "Idol",
       "ja": "アイドル",
       "ko": "아이돌",
-      "note": "絞り込みの見出し・選ぶ画面の題"
+      "note": "絞り込みの見出し・選ぶ画面の題",
+      "zh-Hans": "偶像"
     },
     "picker.live_only_footer": {
       "en": "“Only a concert history” hides songs that were created by adding them to a setlist and have no catalog info (covers, singing streams, etc.).",
@@ -435,7 +487,8 @@
       "note": "みんなの編集・データを選ぶ画面",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "“仅有演出记录”会隐藏因添加歌单而生成、没有曲目信息的歌曲（翻唱、歌回等）。"
     },
     "picker.no_event": {
       "args": [
@@ -450,13 +503,15 @@
       "note": "みんなの編集・データを選ぶ画面",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "没有与“{query}”匹配的活动"
     },
     "picker.no_results": {
       "en": "No results",
       "ja": "見つかりません",
       "ko": "찾을 수 없어요",
-      "note": "みんなの編集・データを選ぶ画面"
+      "note": "みんなの編集・データを選ぶ画面",
+      "zh-Hans": "未找到"
     },
     "picker.no_show": {
       "args": [
@@ -468,7 +523,8 @@
       "en": "No shows match “{query}”",
       "ja": "「{query}」に一致する公演がありません",
       "ko": "“{query}”에 맞는 공연이 없어요",
-      "note": "みんなの編集・データを選ぶ画面"
+      "note": "みんなの編集・データを選ぶ画面",
+      "zh-Hans": "没有与“{query}”匹配的场次"
     },
     "picker.no_song": {
       "args": [
@@ -480,7 +536,8 @@
       "en": "No songs match “{query}”",
       "ja": "「{query}」に一致する楽曲がありません",
       "ko": "“{query}”에 해당하는 곡이 없어요",
-      "note": "みんなの編集・データを選ぶ画面"
+      "note": "みんなの編集・データを選ぶ画面",
+      "zh-Hans": "没有与“{query}”匹配的歌曲"
     },
     "picker.no_song_hint": {
       "en": "Narrow it down by title or with the filter at the top right",
@@ -489,13 +546,15 @@
       "note": "みんなの編集・データを選ぶ画面",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "可用右上角的筛选或歌名缩小范围"
     },
     "picker.none": {
       "en": "None",
       "ja": "選択なし",
       "ko": "선택 안 함",
-      "note": "みんなの編集・データを選ぶ画面"
+      "note": "みんなの編集・データを選ぶ画面",
+      "zh-Hans": "未选择"
     },
     "picker.remixes": {
       "en": "Include remixes",
@@ -504,7 +563,8 @@
       "note": "みんなの編集・データを選ぶ画面",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "包含混音版"
     },
     "picker.reset": {
       "en": "Reset",
@@ -513,7 +573,8 @@
       "note": "みんなの編集・データを選ぶ画面",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "重置"
     },
     "picker.results": {
       "args": [
@@ -528,7 +589,8 @@
       "note": "検索で見つかった曲の数",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "{n}首"
     },
     "picker.results_selected": {
       "args": [
@@ -547,7 +609,8 @@
       "note": "みんなの編集・データを選ぶ画面",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "{n}首 · 已选{selected}首"
     },
     "picker.search_event": {
       "en": "Search events",
@@ -556,7 +619,8 @@
       "note": "みんなの編集・データを選ぶ画面",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "搜索活动"
     },
     "picker.search_event_hint": {
       "en": "Enter an event name to search",
@@ -565,7 +629,8 @@
       "note": "みんなの編集・データを選ぶ画面",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "请输入活动名搜索"
     },
     "picker.search_show": {
       "en": "Search shows",
@@ -574,7 +639,8 @@
       "note": "みんなの編集・データを選ぶ画面",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "搜索场次"
     },
     "picker.search_show_hint": {
       "en": "Enter a show or event name to search",
@@ -583,13 +649,15 @@
       "note": "みんなの編集・データを選ぶ画面",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "请输入场次名或活动名搜索"
     },
     "picker.show_prompt": {
       "en": "Search by show or event name",
       "ja": "公演名・イベント名で検索",
       "ko": "공연·이벤트 이름으로 검색",
-      "note": "みんなの編集・データを選ぶ画面"
+      "note": "みんなの編集・データを選ぶ画面",
+      "zh-Hans": "按场次名、活动名搜索"
     },
     "picker.show_recent": {
       "en": "Recent shows appear here",
@@ -598,19 +666,22 @@
       "note": "公演を選ぶシートの、検索する前の空の表示",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "最近的场次会显示在这里"
     },
     "picker.show_title": {
       "en": "Select show",
       "ja": "公演を選択",
       "ko": "공연 선택",
-      "note": "みんなの編集・データを選ぶ画面"
+      "note": "みんなの編集・データを選ぶ画面",
+      "zh-Hans": "选择场次"
     },
     "picker.song_prompt": {
       "en": "Search by song title",
       "ja": "曲名で検索",
       "ko": "곡명으로 검색",
-      "note": "みんなの編集・データを選ぶ画面"
+      "note": "みんなの編集・データを選ぶ画面",
+      "zh-Hans": "按歌名搜索"
     },
     "picker.tag_failed": {
       "en": "Couldn't load the tag filter. Check your connection.",
@@ -619,7 +690,8 @@
       "note": "みんなの編集・データを選ぶ画面",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "未能获取标签筛选结果。请检查网络状况。"
     },
     "picker.tag_failed_partial": {
       "en": "Couldn't load the tag filter (not applied to the results shown)",
@@ -628,7 +700,8 @@
       "note": "みんなの編集・データを選ぶ画面",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "未能获取标签筛选结果（尚未应用到当前显示的结果）"
     },
     "picker.tags_footer": {
       "en": "If you select several tags, only songs with all of them are shown.",
@@ -637,7 +710,8 @@
       "note": "みんなの編集・データを選ぶ画面",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "选择多个时，仅显示包含全部标签的歌曲。"
     },
     "propose.event_detail": {
       "en": "Create a concert or event that isn't listed yet",
@@ -646,7 +720,8 @@
       "note": "「ライブを追加」の下の説明",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "创建尚未登记的演唱会、活动"
     },
     "propose.footer": {
       "en": "To fix an existing song, idol, or concert, or to add a show, go to its details screen.",
@@ -655,7 +730,8 @@
       "note": "編集の種類の一覧の下の説明",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "修改已有的歌曲、偶像、演唱会，或添加场次，请前往各自的详情页面。"
     },
     "propose.setlist_detail": {
       "en": "Add, fix, or delete a show's songs and performers",
@@ -664,7 +740,8 @@
       "note": "「セトリを編集」の下の説明",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "添加/修改/删除场次的歌曲和出演者"
     },
     "propose.song_detail": {
       "en": "Create a song that isn't listed yet",
@@ -673,7 +750,8 @@
       "note": "「曲を追加」の下の説明",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "创建尚未登记的歌曲"
     },
     "propose.title": {
       "en": "Select edit type",
@@ -682,13 +760,15 @@
       "note": "シートの題",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "选择编辑类型"
     },
     "record.event": {
       "en": "Concert/event",
       "ja": "ライブ・イベント",
       "ko": "라이브·이벤트",
-      "note": "編集したデータの種類"
+      "note": "編集したデータの種類",
+      "zh-Hans": "演唱会、活动"
     },
     "record.idol": {
       "en": "Idol",
@@ -697,49 +777,57 @@
       "note": "編集したデータの種類",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "偶像"
     },
     "record.setlist": {
       "en": "Setlist",
       "ja": "セットリスト",
       "ko": "세트리스트",
-      "note": "編集したデータの種類"
+      "note": "編集したデータの種類",
+      "zh-Hans": "歌单"
     },
     "record.setlist_performer": {
       "en": "Setlist performers",
       "ja": "セトリ出演者",
       "ko": "세트리스트 출연자",
-      "note": "編集したデータの種類"
+      "note": "編集したデータの種類",
+      "zh-Hans": "歌单出演者"
     },
     "record.show": {
       "en": "Show",
       "ja": "公演",
       "ko": "공연",
-      "note": "編集したデータの種類"
+      "note": "編集したデータの種類",
+      "zh-Hans": "场次"
     },
     "record.show_cast": {
       "en": "Show cast",
       "ja": "出演キャスト",
       "ko": "출연 캐스트",
-      "note": "編集したデータの種類"
+      "note": "編集したデータの種類",
+      "zh-Hans": "出演声优"
     },
     "record.song": {
       "en": "Song",
       "ja": "楽曲",
       "ko": "곡",
-      "note": "編集したデータの種類"
+      "note": "編集したデータの種類",
+      "zh-Hans": "歌曲"
     },
     "record.song_artist": {
       "en": "Song artist",
       "ja": "楽曲アーティスト",
       "ko": "곡 아티스트",
-      "note": "編集したデータの種類"
+      "note": "編集したデータの種類",
+      "zh-Hans": "歌曲艺人"
     },
     "record.song_call": {
       "en": "Call and response (discontinued)",
       "ja": "コーレス (終了)",
       "ko": "콜 앤 리스폰스 (종료)",
-      "note": "編集したデータの種類。もう受け付けていない"
+      "note": "編集したデータの種類。もう受け付けていない",
+      "zh-Hans": "互动应答（已结束）"
     },
     "record_history.empty": {
       "en": "No history",
@@ -748,7 +836,8 @@
       "note": "1 件のデータの変更履歴",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "没有记录"
     },
     "record_history.failed": {
       "en": "Couldn't load the change history",
@@ -757,7 +846,8 @@
       "note": "1 件のデータの変更履歴",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "未能获取更改记录"
     },
     "record_history.reverted": {
       "en": "(Reverted)",
@@ -766,7 +856,8 @@
       "note": "履歴の行の札",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "（已撤回）"
     }
   }
 }

@@ -12,25 +12,29 @@
       "note": "習熟度の要約。未設定の曲が無いとき",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "已全部定级"
     },
     "axis.cd_series": {
       "en": "CD series",
       "ja": "CDシリーズ",
       "ko": "CD 시리즈",
-      "note": "習熟度の画面"
+      "note": "習熟度の画面",
+      "zh-Hans": "CD系列"
     },
     "axis.era": {
       "en": "Era",
       "ja": "年代",
       "ko": "연대",
-      "note": "曲のリリース年代"
+      "note": "曲のリリース年代",
+      "zh-Hans": "年代"
     },
     "axis.unit": {
       "en": "Unit",
       "ja": "ユニット",
       "ko": "유닛",
-      "note": "習熟度の画面"
+      "note": "習熟度の画面",
+      "zh-Hans": "组合"
     },
     "disc_count": {
       "args": [
@@ -45,37 +49,43 @@
       },
       "ja": "{count}枚",
       "ko": "{count}장",
-      "note": "CD の枚数"
+      "note": "CD の枚数",
+      "zh-Hans": "{count}张"
     },
     "empty.message": {
       "en": "Try fewer filters.",
       "ja": "絞り込みを緩めてください。",
       "ko": "필터 조건을 줄여 주세요.",
-      "note": "習熟度の画面"
+      "note": "習熟度の画面",
+      "zh-Hans": "请放宽筛选条件。"
     },
     "empty.title": {
       "en": "No matching groups",
       "ja": "該当するグループがありません",
       "ko": "해당하는 그룹이 없어요",
-      "note": "習熟度の画面"
+      "note": "習熟度の画面",
+      "zh-Hans": "没有符合的分组"
     },
     "filter.a11y": {
       "en": "Filter",
       "ja": "フィルタ",
       "ko": "필터",
-      "note": "習熟度の画面"
+      "note": "習熟度の画面",
+      "zh-Hans": "筛选"
     },
     "filter.all_brands": {
       "en": "All",
       "ja": "全て",
       "ko": "전체",
-      "note": "ブランドで絞らない"
+      "note": "ブランドで絞らない",
+      "zh-Hans": "全部"
     },
     "group.bulk.a11y": {
       "en": "Change all at once",
       "ja": "まとめて変える",
       "ko": "한꺼번에 바꾸기",
-      "note": "習熟度の画面"
+      "note": "習熟度の画面",
+      "zh-Hans": "批量更改"
     },
     "group.bulk_all": {
       "args": [
@@ -90,13 +100,15 @@
       },
       "ja": "この {count} 曲すべて",
       "ko": "이 {count}곡 모두",
-      "note": "メニューの見出し"
+      "note": "メニューの見出し",
+      "zh-Hans": "这{count}首全部"
     },
     "group.bulk_clear": {
       "en": "Reset to not set",
       "ja": "未設定に戻す",
       "ko": "미설정으로 되돌리기",
-      "note": "習熟度の画面"
+      "note": "習熟度の画面",
+      "zh-Hans": "恢复为未设置"
     },
     "group.bulk_set": {
       "en": "Set all",
@@ -105,7 +117,8 @@
       "note": "グループの行を右スワイプしたときのボタン",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "批量设置"
     },
     "group.bulk_unset": {
       "args": [
@@ -120,7 +133,8 @@
       },
       "ja": "未設定の {count} 曲だけ",
       "ko": "미설정 {count}곡만",
-      "note": "メニューの見出し"
+      "note": "メニューの見出し",
+      "zh-Hans": "仅未设置的{count}首"
     },
     "group.empty.message": {
       "en": "Remove the level filter.",
@@ -129,13 +143,15 @@
       "note": "習熟度の画面",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "请取消按级筛选。"
     },
     "group.empty.title": {
       "en": "No matching songs",
       "ja": "該当する曲がありません",
       "ko": "해당하는 곡이 없어요",
-      "note": "習熟度の画面"
+      "note": "習熟度の画面",
+      "zh-Hans": "没有符合的歌曲"
     },
     "group.row_hint.a11y": {
       "en": "Tap to go up 1 level. Swipe left on the row to pick a level.",
@@ -144,7 +160,8 @@
       "note": "習熟度の画面",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "点一下升1级。向左滑动这一行可以选择级别"
     },
     "group.shown_count": {
       "args": [
@@ -163,19 +180,22 @@
       },
       "ja": "{shown} / {count}曲",
       "ko": "{shown} / {count}곡",
-      "note": "絞り込み中の曲数 / 全部の曲数"
+      "note": "絞り込み中の曲数 / 全部の曲数",
+      "zh-Hans": "{shown} / {count}首"
     },
     "group.songs": {
       "en": "Songs",
       "ja": "収録曲",
       "ko": "수록곡",
-      "note": "習熟度の画面"
+      "note": "習熟度の画面",
+      "zh-Hans": "收录歌曲"
     },
     "group.summary": {
       "en": "Familiarity for this group",
       "ja": "このグループの習熟度",
       "ko": "이 그룹의 숙련도",
-      "note": "習熟度の画面"
+      "note": "習熟度の画面",
+      "zh-Hans": "这个分组的熟练度"
     },
     "group.undo_label": {
       "args": [
@@ -194,13 +214,15 @@
       },
       "ja": "{count}曲を「{level}」に",
       "ko": "{count}곡 → “{level}”",
-      "note": "まとめて変えたあとの知らせ"
+      "note": "まとめて変えたあとの知らせ",
+      "zh-Hans": "已将{count}首设为“{level}”"
     },
     "groups": {
       "en": "By group",
       "ja": "グループ別",
       "ko": "그룹별",
-      "note": "習熟度の画面"
+      "note": "習熟度の画面",
+      "zh-Hans": "按分组"
     },
     "groups_count": {
       "args": [
@@ -218,7 +240,8 @@
       "note": "グループの数",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "{count}组"
     },
     "groups_count_plain": {
       "args": [
@@ -233,13 +256,15 @@
       "note": "グループの数。Android は桁区切りを付けずに出す",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "{n}组"
     },
     "heard.a11y": {
       "en": "Heard live",
       "ja": "現地で聴いた",
       "ko": "현장에서 들음",
-      "note": "習熟度の画面"
+      "note": "習熟度の画面",
+      "zh-Hans": "在现场听过"
     },
     "heard_count": {
       "args": [
@@ -251,7 +276,8 @@
       "en": "Heard live: {count}",
       "ja": "聴いた {count}",
       "ko": "들은 곡 {count}",
-      "note": "現地で聴いた曲の数"
+      "note": "現地で聴いた曲の数",
+      "zh-Hans": "听过 {count}"
     },
     "heard_unset_count": {
       "args": [
@@ -263,7 +289,8 @@
       "en": "Heard live, not set: {count}",
       "ja": "聴いたのに未設定 {count}",
       "ko": "들었지만 미설정 {count}",
-      "note": "現地で聴いたのに段階を付けていない曲の数"
+      "note": "現地で聴いたのに段階を付けていない曲の数",
+      "zh-Hans": "听过但未设置 {count}"
     },
     "level_count": {
       "args": [
@@ -285,7 +312,8 @@
       "note": "level はいちばん上の段の名前 (利用者が決める)",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "{level} {count}首"
     },
     "level_count_plain": {
       "args": [
@@ -304,7 +332,8 @@
       "note": "level はいちばん上の段の名前 (利用者が決める)。Android は桁区切りを付けずに出す",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "{level} {n}首"
     },
     "name_filter": {
       "args": [
@@ -316,7 +345,8 @@
       "en": "Filter by name ({axis})",
       "ja": "{axis}名で絞り込み",
       "ko": "{axis} 이름으로 찾기",
-      "note": "axis は CDシリーズ・ユニット・年代"
+      "note": "axis は CDシリーズ・ユニット・年代",
+      "zh-Hans": "按{axis}名称筛选"
     },
     "of_total": {
       "args": [
@@ -334,7 +364,8 @@
       "note": "左に付けた曲数が大きく出る",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "/ {count}首"
     },
     "of_total_plain": {
       "args": [
@@ -349,55 +380,64 @@
       "note": "左に付けた曲数が大きく出る。Android は桁区切りを付けずに出す",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "/ {n}首"
     },
     "progress": {
       "en": "Progress",
       "ja": "進み具合",
       "ko": "진행도",
-      "note": "習熟度の画面"
+      "note": "習熟度の画面",
+      "zh-Hans": "进度"
     },
     "progress.all": {
       "en": "All",
       "ja": "すべて",
       "ko": "전체",
-      "note": "進み具合で絞らない"
+      "note": "進み具合で絞らない",
+      "zh-Hans": "全部"
     },
     "progress.complete": {
       "en": "Done",
       "ja": "完了",
       "ko": "완료",
-      "note": "習熟度の画面"
+      "note": "習熟度の画面",
+      "zh-Hans": "已完成"
     },
     "progress.has_unset": {
       "en": "Some not set",
       "ja": "未設定あり",
       "ko": "미설정 있음",
-      "note": "習熟度の画面"
+      "note": "習熟度の画面",
+      "zh-Hans": "有未设置"
     },
     "progress.heard_unset": {
       "en": "Heard live, not set",
       "ja": "聴いたのに未設定",
       "ko": "들었지만 미설정",
-      "note": "習熟度の画面"
+      "note": "習熟度の画面",
+      "zh-Hans": "听过但未设置"
     },
     "progress.untouched": {
       "en": "Not started",
       "ja": "手つかず",
       "ko": "손대지 않음",
-      "note": "習熟度の画面"
+      "note": "習熟度の画面",
+      "zh-Hans": "未开始"
     },
     "scale.add": {
       "en": "Add level",
       "ja": "段を追加",
       "ko": "단계 추가",
-      "note": "習熟度の画面"
+      "note": "習熟度の画面",
+      "zh-Hans": "添加级别"
     },
     "scale.apply": {
       "en": "Set to this level",
       "ja": "この段階にする",
       "ko": "이 단계로 하기",
-      "note": "習熟度の画面"
+      "note": "習熟度の画面",
+      "zh-Hans": "设为这一级"
     },
     "scale.footer": {
       "en": "The number on the right is how many songs are at that level now. Only the top level can be deleted.",
@@ -406,7 +446,8 @@
       "note": "習熟度の画面",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "右侧数字是当前在该级的歌曲数。只能删除最高级。"
     },
     "scale.invalid": {
       "en": "Levels can't be blank or share the same name.",
@@ -415,7 +456,8 @@
       "note": "習熟度の画面",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "级别名称不能为空，也不能重复。"
     },
     "scale.name_prompt": {
       "en": "Level name",
@@ -424,7 +466,8 @@
       "note": "習熟度の画面",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "级别名称"
     },
     "scale.order": {
       "en": "Builds up from the bottom",
@@ -433,7 +476,8 @@
       "note": "習熟度の画面",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "从下往上逐级提升"
     },
     "scale.preset": {
       "en": "Presets",
@@ -442,7 +486,8 @@
       "note": "習熟度の画面",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "预设"
     },
     "scale.preset_footer": {
       "en": "Keep labels short so they aren't cut off when you swipe in the list.",
@@ -451,7 +496,8 @@
       "note": "習熟度の画面",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "每个名称控制在4个字以内，在列表里滑动时就不会被截断。"
     },
     "scale.remove_top.a11y": {
       "en": "Delete top level",
@@ -460,7 +506,8 @@
       "note": "習熟度の画面",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "删除最高级"
     },
     "scale.revert": {
       "en": "Undo",
@@ -469,7 +516,8 @@
       "note": "習熟度の画面",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "还原"
     },
     "scale.shrink_warning": {
       "args": [
@@ -488,7 +536,8 @@
       },
       "ja": "{count} 曲が「{level}」に移ります。記録は消えません。",
       "ko": "{count}곡이 “{level}” 단계로 옮겨져요. 기록은 지워지지 않아요.",
-      "note": "段を減らすときの注意"
+      "note": "段を減らすときの注意",
+      "zh-Hans": "{count}首会移到“{level}”。记录不会消失。"
     },
     "scale.title": {
       "en": "Familiarity levels",
@@ -497,19 +546,22 @@
       "note": "習熟度の画面",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "熟练度级别"
     },
     "scale.top": {
       "en": "Top level",
       "ja": "最上段",
       "ko": "맨 위",
-      "note": "段の名前が引けないときの代わり"
+      "note": "段の名前が引けないときの代わり",
+      "zh-Hans": "最高级"
     },
     "set_songs": {
       "en": "Songs with a level",
       "ja": "段階を付けた曲",
       "ko": "단계를 정한 곡",
-      "note": "習熟度の画面"
+      "note": "習熟度の画面",
+      "zh-Hans": "已定级的歌曲"
     },
     "song_count": {
       "args": [
@@ -524,49 +576,57 @@
       },
       "ja": "{count}曲",
       "ko": "{count}곡",
-      "note": "習熟度の画面"
+      "note": "習熟度の画面",
+      "zh-Hans": "{count}首"
     },
     "sort": {
       "en": "Sort",
       "ja": "並び",
       "ko": "정렬",
-      "note": "習熟度の画面"
+      "note": "習熟度の画面",
+      "zh-Hans": "排序"
     },
     "sort.name": {
       "en": "Name",
       "ja": "名前順",
       "ko": "이름순",
-      "note": "習熟度の画面"
+      "note": "習熟度の画面",
+      "zh-Hans": "按名称"
     },
     "sort.progress_asc": {
       "en": "Progress: low to high",
       "ja": "進み具合が低い順",
       "ko": "진행도 낮은 순",
-      "note": "習熟度の画面"
+      "note": "習熟度の画面",
+      "zh-Hans": "进度从低到高"
     },
     "sort.progress_desc": {
       "en": "Progress: high to low",
       "ja": "進み具合が高い順",
       "ko": "진행도 높은 순",
-      "note": "習熟度の画面"
+      "note": "習熟度の画面",
+      "zh-Hans": "进度从高到低"
     },
     "sort.song_count": {
       "en": "Song count",
       "ja": "曲数順",
       "ko": "곡 수순",
-      "note": "習熟度の画面"
+      "note": "習熟度の画面",
+      "zh-Hans": "按歌曲数"
     },
     "summary": {
       "en": "Your familiarity",
       "ja": "あなたの習熟度",
       "ko": "나의 숙련도",
-      "note": "習熟度の画面"
+      "note": "習熟度の画面",
+      "zh-Hans": "你的熟练度"
     },
     "title": {
       "en": "Familiarity",
       "ja": "習熟度",
       "ko": "숙련도",
-      "note": "習熟度の画面"
+      "note": "習熟度の画面",
+      "zh-Hans": "熟练度"
     },
     "unset_count": {
       "args": [
@@ -581,7 +641,8 @@
       "note": "グループの行の下の段",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "未设置 {count}"
     },
     "write.bulk": {
       "en": "Recording familiarity in bulk",
@@ -590,7 +651,8 @@
       "note": "失敗の知らせに入る操作の名前",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "批量记录熟练度"
     },
     "write.scale": {
       "en": "Saving the familiarity levels",
@@ -599,19 +661,22 @@
       "note": "失敗の知らせに入る操作の名前",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "保存熟练度级别"
     },
     "write.set": {
       "en": "Recording familiarity",
       "ja": "習熟度の記録",
       "ko": "숙련도 기록",
-      "note": "失敗の知らせに入る操作の名前"
+      "note": "失敗の知らせに入る操作の名前",
+      "zh-Hans": "记录熟练度"
     },
     "write.undo": {
       "en": "Undoing the familiarity change",
       "ja": "習熟度の取り消し",
       "ko": "숙련도 되돌리기",
-      "note": "失敗の知らせに入る操作の名前"
+      "note": "失敗の知らせに入る操作の名前",
+      "zh-Hans": "撤销熟练度"
     }
   }
 }

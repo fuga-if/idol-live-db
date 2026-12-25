@@ -9,13 +9,15 @@
       "en": "All day",
       "ja": "終日",
       "ko": "하루 종일",
-      "note": "時刻の無い予定"
+      "note": "時刻の無い予定",
+      "zh-Hans": "全天"
     },
     "calendar_label": {
       "en": "Calendar",
       "ja": "カレンダー",
       "ko": "캘린더",
-      "note": "端末のカレンダーのこと (横に払うボタン・予定の項目名)"
+      "note": "端末のカレンダーのこと (横に払うボタン・予定の項目名)",
+      "zh-Hans": "日历"
     },
     "count": {
       "args": [
@@ -30,7 +32,8 @@
       },
       "ja": "{count}件",
       "ko": "{count}건",
-      "note": "予定や記録の数"
+      "note": "予定や記録の数",
+      "zh-Hans": "{count}项"
     },
     "daily_pick.hint": {
       "en": "Tag and vote on the daily picks from each brand",
@@ -39,13 +42,15 @@
       "note": "右上のボタンの読み上げの説明",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "为各企划的每日精选添加标签并投票"
     },
     "day.action.setlist": {
       "en": "Setlist",
       "ja": "セトリ",
       "ko": "세트리스트",
-      "note": "公演の行を横に払うと出るボタン。その公演のセトリを開く"
+      "note": "公演の行を横に払うと出るボタン。その公演のセトリを開く",
+      "zh-Hans": "歌单"
     },
     "day.anniversary_first": {
       "args": [
@@ -57,7 +62,8 @@
       "en": "{label} (first day)",
       "ja": "{label} (初日)",
       "ko": "{label} (첫날)",
-      "note": "記念日の行。始まった年の当日"
+      "note": "記念日の行。始まった年の当日",
+      "zh-Hans": "{label}（首日）"
     },
     "day.anniversary_origin": {
       "args": [
@@ -69,7 +75,8 @@
       "en": "Since {year}",
       "ja": "{year} 起点",
       "ko": "{year}년 시작",
-      "note": "記念日の行の 2 行目。year は始まった年"
+      "note": "記念日の行の 2 行目。year は始まった年",
+      "zh-Hans": "始于{year}"
     },
     "day.anniversary_years": {
       "args": [
@@ -85,7 +92,8 @@
       "en": "{years}-year anniversary · {label}",
       "ja": "{years}周年 ・ {label}",
       "ko": "{years}주년 ・ {label}",
-      "note": "記念日の行"
+      "note": "記念日の行",
+      "zh-Hans": "{years}周年 · {label}"
     },
     "day.birthday": {
       "args": [
@@ -97,19 +105,22 @@
       "en": "{name}'s birthday",
       "ja": "{name} 誕生日",
       "ko": "{name} 생일",
-      "note": "誕生日の行。name はアイドル・事務員の名前"
+      "note": "誕生日の行。name はアイドル・事務員の名前",
+      "zh-Hans": "{name} 生日"
     },
     "day.empty.message": {
       "en": "No concerts, releases, or birthdays on this day",
       "ja": "この日はライブ・リリース・誕生日の記録がありません",
       "ko": "이날은 라이브·발매·생일 기록이 없어요",
-      "note": "選んだ日に何も無いときの説明"
+      "note": "選んだ日に何も無いときの説明",
+      "zh-Hans": "这天没有演唱会、发行或生日的记录"
     },
     "day.empty.title": {
       "en": "No events",
       "ja": "イベントなし",
       "ko": "이벤트 없음",
-      "note": "選んだ日に何も無いとき"
+      "note": "選んだ日に何も無いとき",
+      "zh-Hans": "没有活动"
     },
     "day.event_count": {
       "args": [
@@ -124,7 +135,8 @@
       },
       "ja": "{count}件のイベント",
       "ko": "이벤트 {count}건",
-      "note": "選んだ日の見出しの下の数"
+      "note": "選んだ日の見出しの下の数",
+      "zh-Hans": "{count}个活动"
     },
     "day.release_kind": {
       "en": "CD release",
@@ -133,7 +145,8 @@
       "note": "リリースの行の 2 行目",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "CD发行"
     },
     "day.release_many": {
       "args": [
@@ -155,7 +168,8 @@
       "note": "同じ日に出た曲の行。title は 1 曲目の曲名",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "发行{count}首：{title}等"
     },
     "day.ticket_archive_note": {
       "en": "Stream archive",
@@ -164,7 +178,8 @@
       "note": "配信の名前の下の説明",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "直播回放"
     },
     "day.ticket_deadline": {
       "args": [
@@ -179,7 +194,8 @@
       "note": "チケットの行の 2 行目。name は受付の名前",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "{name} · 申请截止"
     },
     "day.ticket_deadline_note": {
       "en": "Ticket application deadline",
@@ -188,7 +204,8 @@
       "note": "受付の名前の下の説明",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "门票申请截止"
     },
     "day.ticket_lottery": {
       "args": [
@@ -203,7 +220,8 @@
       "note": "チケットの行の 2 行目。name は受付の名前",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "{name} · 抽选结果公布"
     },
     "day.ticket_lottery_note": {
       "en": "Ticket lottery results",
@@ -212,7 +230,8 @@
       "note": "受付の名前の下の説明",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "门票抽选结果公布"
     },
     "export.action.add": {
       "args": [
@@ -227,7 +246,8 @@
       "note": "端末のカレンダーへ足すボタン。name はライブの名前",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "添加“{name}”"
     },
     "export.action.add_again": {
       "en": "Add again",
@@ -236,7 +256,8 @@
       "note": "もう足してある公演を、もう一度足すボタン",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "再次添加"
     },
     "export.added.message": {
       "args": [
@@ -251,7 +272,8 @@
       "note": "name はライブの名前",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "已将“{name}”添加到日历。"
     },
     "export.added.title": {
       "en": "Added",
@@ -260,7 +282,8 @@
       "note": "端末のカレンダーへ足し終えたとき",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "已添加"
     },
     "export.already.message": {
       "args": [
@@ -275,7 +298,8 @@
       "note": "name はライブの名前",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "“{name}”已在日历中。"
     },
     "export.already.title": {
       "en": "Already added",
@@ -284,7 +308,8 @@
       "note": "もう端末のカレンダーに足してあるとき",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "已添加过"
     },
     "export.denied.message": {
       "en": "To add concerts to your calendar, allow calendar access in the Settings app.",
@@ -293,7 +318,8 @@
       "note": "カレンダーの権限が無いときの説明",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "要将演唱会日程添加到日历，请在系统设置中允许访问日历。"
     },
     "export.denied.title": {
       "en": "Calendar access is denied",
@@ -302,7 +328,8 @@
       "note": "カレンダーの権限が無いとき",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "日历访问权限被拒绝"
     },
     "export.load_failed": {
       "en": "Couldn't load the event info.",
@@ -311,7 +338,8 @@
       "note": "公演を足そうとして、ライブの情報を読めなかったとき",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "未能获取活动信息。"
     },
     "export.message": {
       "args": [
@@ -326,25 +354,29 @@
       "note": "端末のカレンダーへ足す確認。name はライブの名前",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "将“{name}”添加到设备的日历。"
     },
     "export.title": {
       "en": "Add to calendar",
       "ja": "カレンダーに追加",
       "ko": "캘린더에 추가",
-      "note": "公演を端末のカレンダーへ足す確認の見出し"
+      "note": "公演を端末のカレンダーへ足す確認の見出し",
+      "zh-Hans": "添加到日历"
     },
     "filter.anniversary": {
       "en": "Anniversaries",
       "ja": "記念日",
       "ko": "기념일",
-      "note": "絞り込みの名前、「何の日」の見出し"
+      "note": "絞り込みの名前、「何の日」の見出し",
+      "zh-Hans": "纪念日"
     },
     "filter.birthday": {
       "en": "Birthdays",
       "ja": "誕生日",
       "ko": "생일",
-      "note": "絞り込みの名前、「何の日」の見出し"
+      "note": "絞り込みの名前、「何の日」の見出し",
+      "zh-Hans": "生日"
     },
     "filter.off.a11y": {
       "en": "Hidden",
@@ -353,7 +385,8 @@
       "note": "絞り込みの読み上げ",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "隐藏"
     },
     "filter.on.a11y": {
       "en": "Shown",
@@ -362,7 +395,8 @@
       "note": "絞り込みの読み上げ",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "显示"
     },
     "filter.personal": {
       "en": "My plans",
@@ -371,25 +405,29 @@
       "note": "絞り込みの名前。端末のカレンダーの予定",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "我的日程"
     },
     "filter.release": {
       "en": "Releases",
       "ja": "リリース",
       "ko": "발매",
-      "note": "絞り込みの名前、曲名が無いときの帯の文字"
+      "note": "絞り込みの名前、曲名が無いときの帯の文字",
+      "zh-Hans": "发行"
     },
     "filter.show": {
       "en": "Shows",
       "ja": "公演",
       "ko": "공연",
-      "note": "絞り込みの名前"
+      "note": "絞り込みの名前",
+      "zh-Hans": "场次"
     },
     "filter.staff": {
       "en": "Office staff",
       "ja": "事務員",
       "ko": "사무원",
-      "note": "絞り込みの名前。事務員の誕生日"
+      "note": "絞り込みの名前。事務員の誕生日",
+      "zh-Hans": "事务员"
     },
     "full_date": {
       "args": [
@@ -409,19 +447,22 @@
       "en": "{year}/{month}/{day}",
       "ja": "{year}年{month}月{day}日",
       "ko": "{year}년 {month}월 {day}일",
-      "note": "記念日が始まった日"
+      "note": "記念日が始まった日",
+      "zh-Hans": "{year}年{month}月{day}日"
     },
     "mode.month": {
       "en": "Month",
       "ja": "月",
       "ko": "월",
-      "note": "月と週の切り替え"
+      "note": "月と週の切り替え",
+      "zh-Hans": "月"
     },
     "mode.week": {
       "en": "Week",
       "ja": "週",
       "ko": "주",
-      "note": "月と週の切り替え"
+      "note": "月と週の切り替え",
+      "zh-Hans": "周"
     },
     "month_title": {
       "args": [
@@ -437,61 +478,71 @@
       "en": "{year}/{month}",
       "ja": "{year}年 {month}月",
       "ko": "{year}년 {month}월",
-      "note": "月のカレンダーの見出し"
+      "note": "月のカレンダーの見出し",
+      "zh-Hans": "{year}年{month}月"
     },
     "next_day": {
       "en": "Next day",
       "ja": "次の日",
       "ko": "다음 날",
-      "note": "読み上げ"
+      "note": "読み上げ",
+      "zh-Hans": "后一天"
     },
     "next_month": {
       "en": "Next month",
       "ja": "次の月",
       "ko": "다음 달",
-      "note": "読み上げ"
+      "note": "読み上げ",
+      "zh-Hans": "下个月"
     },
     "next_week": {
       "en": "Next week",
       "ja": "次の週",
       "ko": "다음 주",
-      "note": "読み上げ"
+      "note": "読み上げ",
+      "zh-Hans": "下一周"
     },
     "on_this_day.action": {
       "en": "On this day",
       "ja": "何の日？",
       "ko": "무슨 날?",
-      "note": "選んだ日の過去の出来事を開くボタン"
+      "note": "選んだ日の過去の出来事を開くボタン",
+      "zh-Hans": "历史上的这天？"
     },
     "on_this_day.empty.message": {
       "en": "No anniversaries, concerts, or releases recorded for this day yet",
       "ja": "この日にあった記念日・ライブ・リリースはまだ記録がありません",
       "ko": "이날의 기념일·라이브·발매 기록이 아직 없어요",
-      "note": "「何の日」に何も無いときの説明"
+      "note": "「何の日」に何も無いときの説明",
+      "zh-Hans": "暂无这一天的纪念日、演唱会或发行记录"
     },
     "on_this_day.empty.title": {
       "en": "No records",
       "ja": "記録なし",
       "ko": "기록 없음",
-      "note": "「何の日」に何も無いとき"
+      "note": "「何の日」に何も無いとき",
+      "zh-Hans": "暂无记录"
     },
     "on_this_day.share.a11y": {
       "en": "Share this day",
       "ja": "この日をシェア",
       "ko": "이날 공유하기",
-      "note": "共有のボタンの読み上げ"
+      "note": "共有のボタンの読み上げ",
+      "zh-Hans": "分享这一天"
     },
     "on_this_day.share_with_image": {
       "en": "Share with image",
       "ja": "画像を付けてシェア",
       "ko": "이미지와 함께 공유",
-      "note": "共有のメニュー"
+      "note": "共有のメニュー",
+      "zh-Hans": "附图分享"
     },
     "on_this_day.title": {
       "en": "On this day",
       "ja": "何の日",
       "ko": "무슨 날",
-      "note": "画面の題"
+      "note": "画面の題",
+      "zh-Hans": "历史上的这天"
     },
     "people_count": {
       "args": [
@@ -506,7 +557,8 @@
       },
       "ja": "{count}人",
       "ko": "{count}명",
-      "note": "誕生日のアイドルの数"
+      "note": "誕生日のアイドルの数",
+      "zh-Hans": "{count}人"
     },
     "personal.all_day": {
       "args": [
@@ -521,7 +573,8 @@
       "note": "1 日の予定の日時",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "{date} 全天"
     },
     "personal.all_day_range": {
       "args": [
@@ -540,7 +593,8 @@
       "note": "何日か続く予定の日時",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "{from} – {to} 全天"
     },
     "personal.date": {
       "en": "Date and time",
@@ -549,7 +603,8 @@
       "note": "予定の項目名",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "日期时间"
     },
     "personal.denied.message": {
       "en": "To show my plans on the calendar, allow Full Access to your calendar in the Settings app.",
@@ -558,7 +613,8 @@
       "note": "自分の予定を重ねるとき、権限が無いときの説明",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "要叠加显示我的日程，请在系统设置中允许对日历的“完全访问”。"
     },
     "personal.denied.title": {
       "en": "Calendar access needed",
@@ -567,7 +623,8 @@
       "note": "自分の予定を重ねるとき、権限が無い",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "需要日历访问权限"
     },
     "personal.load_failed": {
       "en": "Couldn't load my plans",
@@ -576,7 +633,8 @@
       "note": "端末のカレンダーを読めなかったとき",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "未能加载我的日程"
     },
     "personal.place": {
       "en": "Location",
@@ -585,25 +643,29 @@
       "note": "予定の項目名",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "地点"
     },
     "previous_day": {
       "en": "Previous day",
       "ja": "前の日",
       "ko": "이전 날",
-      "note": "読み上げ"
+      "note": "読み上げ",
+      "zh-Hans": "前一天"
     },
     "previous_month": {
       "en": "Previous month",
       "ja": "前の月",
       "ko": "이전 달",
-      "note": "読み上げ"
+      "note": "読み上げ",
+      "zh-Hans": "上个月"
     },
     "previous_week": {
       "en": "Previous week",
       "ja": "前の週",
       "ko": "이전 주",
-      "note": "読み上げ"
+      "note": "読み上げ",
+      "zh-Hans": "上一周"
     },
     "selected.empty.title": {
       "en": "No plans",
@@ -612,7 +674,8 @@
       "note": "カレンダーの下の、選んだ日に何も無いとき",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "没有日程"
     },
     "selected.no_entries": {
       "en": "No records for this day",
@@ -621,7 +684,8 @@
       "note": "選んだ日に何もないとき",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "这天没有记录"
     },
     "selected.open.a11y": {
       "en": "Details for this day",
@@ -630,7 +694,8 @@
       "note": "日付の行を押したときの動作の読み上げ",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "这天的详情"
     },
     "song_count": {
       "args": [
@@ -645,19 +710,22 @@
       },
       "ja": "{count}曲",
       "ko": "{count}곡",
-      "note": "この日に出た曲の数"
+      "note": "この日に出た曲の数",
+      "zh-Hans": "{count}首"
     },
     "ticket.archives": {
       "en": "Available archives",
       "ja": "見られるアーカイブ",
       "ko": "볼 수 있는 아카이브",
-      "note": "見出し。配信の見逃しを見られる公演"
+      "note": "見出し。配信の見逃しを見られる公演",
+      "zh-Hans": "可看的回放"
     },
     "ticket.awaiting": {
       "en": "Awaiting results",
       "ja": "結果待ち",
       "ko": "결과 대기",
-      "note": "見出し"
+      "note": "見出し",
+      "zh-Hans": "等待结果"
     },
     "ticket.empty.message": {
       "en": "No open applications, upcoming applications, pending results, or available archives",
@@ -666,7 +734,8 @@
       "note": "チケットの一覧に何も無いときの説明",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "没有申请中、即将开放申请、等待结果或可看回放的门票"
     },
     "ticket.empty.title": {
       "en": "No tickets",
@@ -675,7 +744,8 @@
       "note": "チケットの一覧に何も無いとき",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "没有门票"
     },
     "ticket.none.message": {
       "en": "No open applications, upcoming applications, pending results, or available archives.",
@@ -684,7 +754,8 @@
       "note": "チケットの一覧が空のとき",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "目前没有申请中、即将开放申请、等待结果或可看回放的门票。"
     },
     "ticket.none.title": {
       "en": "No upcoming tickets",
@@ -693,25 +764,29 @@
       "note": "チケットの一覧が空のとき",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "没有门票日程"
     },
     "ticket.open": {
       "en": "Applications open",
       "ja": "受付中",
       "ko": "접수 중",
-      "note": "見出し"
+      "note": "見出し",
+      "zh-Hans": "申请中"
     },
     "ticket.title": {
       "en": "Tickets",
       "ja": "チケット",
       "ko": "티켓",
-      "note": "チケットの一覧の題、絞り込みの名前"
+      "note": "チケットの一覧の題、絞り込みの名前",
+      "zh-Hans": "门票"
     },
     "ticket.upcoming": {
       "en": "Upcoming applications",
       "ja": "これから受付",
       "ko": "접수 예정",
-      "note": "見出し"
+      "note": "見出し",
+      "zh-Hans": "即将开放申请"
     },
     "today_suffix": {
       "en": " · Today",
@@ -721,7 +796,8 @@
       "note": "日付の後ろに付く",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": " · 今天"
     },
     "year_report.a11y": {
       "args": [
@@ -733,7 +809,8 @@
       "en": "{year} Producer activity report",
       "ja": "{year} 年の P 活動報告",
       "ko": "{year}년 P 활동 보고",
-      "note": "右上のボタンの読み上げ。year は西暦"
+      "note": "右上のボタンの読み上げ。year は西暦",
+      "zh-Hans": "{year}年P活动报告"
     },
     "years_ago": {
       "args": [
@@ -749,7 +826,8 @@
       "en": "{year} · {years} years ago",
       "ja": "{year}年 ・ {years}年前",
       "ko": "{year}년 ・ {years}년 전",
-      "note": "「何の日」の行。year は西暦"
+      "note": "「何の日」の行。year は西暦",
+      "zh-Hans": "{year}年 · {years}年前"
     }
   }
 }

@@ -9,55 +9,64 @@
       "en": "All correct!",
       "ja": "全員正解！",
       "ko": "모두 정답!",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "zh-Hans": "全员答对！"
     },
     "color.answers": {
       "en": "Check answers",
       "ja": "答え合わせ",
       "ko": "정답 확인",
-      "note": "見出し"
+      "note": "見出し",
+      "zh-Hans": "对答案"
     },
     "color.answers_note": {
       "en": "The circle shows the color you picked. Their own color is below the name",
       "ja": "丸の中が選んだ色、名前の下が本人の色",
       "ko": "동그라미 안이 고른 색, 이름 아래가 본인의 색",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "zh-Hans": "圆圈内是你选的颜色，名字下方是本人的颜色"
     },
     "color.blurb": {
       "en": "Match names to image colors",
       "ja": "名前からイメージカラーを",
       "ko": "이름을 보고 이미지 컬러 맞히기",
-      "note": "ゲーム一覧の説明"
+      "note": "ゲーム一覧の説明",
+      "zh-Hans": "看名字猜印象色"
     },
     "color.choice_note": {
       "en": "See a name and pick that idol's image color from 4 colors",
       "ja": "名前を見て、その子のイメージカラーを 4 色から選ぶ",
       "ko": "이름을 보고 그 아이돌의 이미지 컬러를 4색 중에서 고르기",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "zh-Hans": "看名字，从4种颜色中选出对应的印象色"
     },
     "color.hint_family": {
       "en": "Color family",
       "ja": "色の系統",
       "ko": "색 계열",
-      "note": "ヒントの名前"
+      "note": "ヒントの名前",
+      "zh-Hans": "色系"
     },
     "color.hint_fifty_open": {
       "en": "Narrowed to 2 colors",
       "ja": "2色に",
       "ko": "2색으로",
-      "note": "2択のヒントを開いた後の表示"
+      "note": "2択のヒントを開いた後の表示",
+      "zh-Hans": "缩至2色"
     },
     "color.judge": {
       "en": "Check",
       "ja": "判定する",
       "ko": "정답 확인하기",
-      "note": "答え合わせをするボタン"
+      "note": "答え合わせをするボタン",
+      "zh-Hans": "判定"
     },
     "color.lead": {
       "en": "Pick brands for the questions and tell apart members' similar colors.",
       "ja": "出題ブランドを選んで、似た色のメンバーの色を当てよう。",
       "ko": "출제할 브랜드를 고르고 비슷한 색의 멤버 컬러를 맞혀 보세요.",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "zh-Hans": "选择出题企划，猜猜颜色相近的成员各是什么颜色。"
     },
     "color.light_all": {
       "args": [
@@ -69,7 +78,8 @@
       "en": "Lights up when you get everyone right · {level}",
       "ja": "全員当てると点灯 · {level}",
       "ko": "모두 맞히면 점등 · {level}",
-      "note": "ペンライトの帯の下の一言。level は難易度"
+      "note": "ペンライトの帯の下の一言。level は難易度",
+      "zh-Hans": "全员答对即点亮 · {level}"
     },
     "color.match_hint": {
       "en": "Drag or tap to assign colors",
@@ -78,7 +88,8 @@
       "note": "クイズ・ゲーム",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "拖移颜色或轻点来分配"
     },
     "color.match_hint_android": {
       "en": "Pick a color, then tap a name to assign it",
@@ -87,13 +98,15 @@
       "note": "色を割り当てる問題の下の一言",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "先选颜色，再轻点名字分配"
     },
     "color.match_name": {
       "en": "Color match",
       "ja": "カラーマッチ",
       "ko": "컬러 매치",
-      "note": "ゲーム名"
+      "note": "ゲーム名",
+      "zh-Hans": "颜色配对"
     },
     "color.match_note": {
       "en": "Drag colors onto several names",
@@ -102,7 +115,8 @@
       "note": "クイズ・ゲーム",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "将颜色拖移到几位成员的名字上"
     },
     "color.match_note_android": {
       "en": "Tap to assign colors to several names",
@@ -111,19 +125,22 @@
       "note": "「並べる」の遊び方の説明",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "轻点为几位成员的名字分配颜色"
     },
     "color.match_question": {
       "en": "Whose image color?",
       "ja": "だれのイメージカラー？",
       "ko": "누구의 이미지 컬러?",
-      "note": "問題文"
+      "note": "問題文",
+      "zh-Hans": "这是谁的印象色？"
     },
     "color.mode_match": {
       "en": "Match up",
       "ja": "並べる",
       "ko": "짝 맞추기",
-      "note": "何人かの名前に色を割り当てる遊び方"
+      "note": "何人かの名前に色を割り当てる遊び方",
+      "zh-Hans": "配对"
     },
     "color.people_left": {
       "args": [
@@ -138,85 +155,99 @@
       },
       "ja": "あと {count} 人",
       "ko": "{count}명 남음",
-      "note": "まだ色を割り当てていない人数 (押せないボタンの文字)"
+      "note": "まだ色を割り当てていない人数 (押せないボタンの文字)",
+      "zh-Hans": "还剩{count}人"
     },
     "color.question": {
       "en": "Which is this idol's image color?",
       "ja": "この子のイメージカラーはどれ？",
       "ko": "이 아이돌의 이미지 컬러는?",
-      "note": "問題文"
+      "note": "問題文",
+      "zh-Hans": "这孩子的印象色是哪个？"
     },
     "color.short_title": {
       "en": "Member color",
       "ja": "メンバーカラー",
       "ko": "멤버 컬러",
-      "note": "ゲーム中の画面の上に出る短い名前"
+      "note": "ゲーム中の画面の上に出る短い名前",
+      "zh-Hans": "成员色"
     },
     "color.title": {
       "en": "Member color match",
       "ja": "メンバーカラー合わせ",
       "ko": "멤버 컬러 맞히기",
-      "note": "ゲーム名"
+      "note": "ゲーム名",
+      "zh-Hans": "成员色配对"
     },
     "daily.idol": {
       "en": "Idols of the day",
       "ja": "今日のアイドル",
       "ko": "오늘의 아이돌",
-      "note": "画面の題"
+      "note": "画面の題",
+      "zh-Hans": "今日偶像"
     },
     "daily.idol_lead": {
       "en": "We picked today's idols from each brand. Personality, hairstyle, catchphrase: add any tag that comes to mind and vote (you can add more than one, and votes for the same tag add up).",
       "ja": "各ブランドから今日のアイドルをピックしました。性格でも髪型でも口ぐせでも、思いついたタグを付けて投票しよう（複数OK・同じタグは人数が貯まります）。",
       "ko": "브랜드마다 오늘의 아이돌을 골랐어요. 성격, 머리 모양, 말버릇 등 떠오르는 태그를 달아 투표해 보세요 (여러 개 가능 · 같은 태그는 인원이 쌓여요).",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "zh-Hans": "从各企划中精选了今日偶像。性格、发型、口头禅都行，想到什么标签就打上并投票吧（可多个、相同标签会累计人数）。"
     },
     "daily.song": {
       "en": "Songs of the day",
       "ja": "今日の1曲",
       "ko": "오늘의 한 곡",
-      "note": "画面の題"
+      "note": "画面の題",
+      "zh-Hans": "今日一曲"
     },
     "daily.song_lead": {
       "en": "We picked today's songs from each brand. Tap the cover art to preview, then tag the songs that catch your ear and vote (you can add more than one, and votes for the same tag add up).",
       "ja": "各ブランドから今日の1曲をピックしました。ジャケットをタップで試聴、気になる曲にタグを付けて投票しよう（複数OK・同じタグは人数が貯まります）。",
       "ko": "브랜드마다 오늘의 곡을 하나씩 골랐어요. 재킷을 탭하면 미리 듣기, 마음에 드는 곡에는 태그를 달아 투표해 보세요 (여러 개 가능 · 같은 태그는 인원이 쌓여요).",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "zh-Hans": "从各企划中精选了今日一曲。轻点封面试听，给喜欢的歌打上标签并投票吧（可多个、相同标签会累计人数）。"
     },
     "daily.tag": {
       "en": "Tag",
       "ja": "タグ",
       "ko": "태그",
-      "note": "タグを付けるボタン"
+      "note": "タグを付けるボタン",
+      "zh-Hans": "标签"
     },
     "daily.voted": {
       "en": "Voted",
       "ja": "投票済",
       "ko": "투표함",
-      "note": "タグの投票を済ませた印"
+      "note": "タグの投票を済ませた印",
+      "zh-Hans": "已投票"
     },
     "hint.closed.a11y": {
       "en": "Not opened",
       "ja": "未開封",
       "ko": "열지 않음",
-      "note": "まだ開いていないヒントの読み上げ"
+      "note": "まだ開いていないヒントの読み上げ",
+      "zh-Hans": "未打开"
     },
     "hint.fifty": {
       "en": "Narrow to 2 choices",
       "ja": "2択にする",
       "ko": "2지선다로",
-      "note": "ヒントの名前。選択肢を 2 つに減らす"
+      "note": "ヒントの名前。選択肢を 2 つに減らす",
+      "zh-Hans": "缩至二选一"
     },
     "hint.free": {
       "en": "Free",
       "ja": "無料",
       "ko": "무료",
-      "note": "点が下がらないヒント"
+      "note": "点が下がらないヒント",
+      "zh-Hans": "免费"
     },
     "hint.heading": {
       "en": "Hints — each one lowers your points",
       "ja": "ヒント — 開くほど点が下がる",
       "ko": "힌트 — 열수록 점수가 내려가요",
-      "note": "見出し"
+      "note": "見出し",
+      "zh-Hans": "提示 — 打开越多，得分越低"
     },
     "hint.locked.a11y": {
       "args": [
@@ -228,13 +259,15 @@
       "en": "{name} hint (open the previous hint first)",
       "ja": "{name}のヒント (前のヒントを開くと開けます)",
       "ko": "{name} 힌트 (앞의 힌트를 열면 열 수 있어요)",
-      "note": "name はヒントの名前"
+      "note": "name はヒントの名前",
+      "zh-Hans": "{name}提示（打开前一个提示后才能打开）"
     },
     "hint.meter": {
       "en": "Points for a correct answer",
       "ja": "正解でもらえる点",
       "ko": "정답 시 받는 점수",
-      "note": "見出し"
+      "note": "見出し",
+      "zh-Hans": "答对可得分数"
     },
     "hint.meter.a11y": {
       "args": [
@@ -253,13 +286,15 @@
       },
       "ja": "正解でもらえる点 {count}点。{note}",
       "ko": "정답 시 받는 점수 {count}점. {note}",
-      "note": "note は「ヒントを開くと減ります」など"
+      "note": "note は「ヒントを開くと減ります」など",
+      "zh-Hans": "答对可得{count}分。{note}"
     },
     "hint.meter_note": {
       "en": "Opening hints lowers this",
       "ja": "ヒントを開くと減ります",
       "ko": "힌트를 열면 줄어들어요",
-      "note": "もらえる点の横の一言"
+      "note": "もらえる点の横の一言",
+      "zh-Hans": "打开提示会减少"
     },
     "hint.meter_used": {
       "args": [
@@ -278,13 +313,15 @@
       },
       "ja": "ヒント {count} 枚で −{points}",
       "ko": "힌트 {count}장으로 −{points}",
-      "note": "もらえる点の横の一言"
+      "note": "もらえる点の横の一言",
+      "zh-Hans": "{count}个提示 −{points}"
     },
     "hint.open": {
       "en": "Open",
       "ja": "開く",
       "ko": "열기",
-      "note": "ヒントを開くボタン"
+      "note": "ヒントを開くボタン",
+      "zh-Hans": "打开"
     },
     "hint.open_cost.a11y": {
       "args": [
@@ -303,7 +340,8 @@
       },
       "ja": "{name}のヒントを開く。{count}点下がります",
       "ko": "{name} 힌트 열기. {count}점 내려가요",
-      "note": "name はヒントの名前"
+      "note": "name はヒントの名前",
+      "zh-Hans": "打开{name}提示。减少{count}分"
     },
     "hint.open_free.a11y": {
       "args": [
@@ -315,19 +353,22 @@
       "en": "Open the {name} hint. Doesn't lower your points",
       "ja": "{name}のヒントを開く。点は下がりません",
       "ko": "{name} 힌트 열기. 점수는 내려가지 않아요",
-      "note": "name はヒントの名前"
+      "note": "name はヒントの名前",
+      "zh-Hans": "打开{name}提示。不扣分"
     },
     "hint.playing": {
       "en": "Playing",
       "ja": "再生中",
       "ko": "재생 중",
-      "note": "開いた試聴ヒントの状態"
+      "note": "開いた試聴ヒントの状態",
+      "zh-Hans": "播放中"
     },
     "hint.shown": {
       "en": "Showing",
       "ja": "表示中",
       "ko": "표시 중",
-      "note": "開いたヒントの状態"
+      "note": "開いたヒントの状態",
+      "zh-Hans": "显示中"
     },
     "hint.worth.a11y": {
       "args": [
@@ -342,13 +383,15 @@
       },
       "ja": "正解で{count}点",
       "ko": "정답 시 {count}점",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "zh-Hans": "答对得{count}分"
     },
     "hub.best_grade": {
       "en": "Best grade",
       "ja": "最高グレード",
       "ko": "최고 등급",
-      "note": "S〜D の成績"
+      "note": "S〜D の成績",
+      "zh-Hans": "最高评级"
     },
     "hub.best_percent": {
       "args": [
@@ -360,7 +403,8 @@
       "en": "Best {percent}%",
       "ja": "最高 {percent}%",
       "ko": "최고 {percent}%",
-      "note": "自己ベストの正答率"
+      "note": "自己ベストの正答率",
+      "zh-Hans": "最高 {percent}%"
     },
     "hub.best_points": {
       "args": [
@@ -372,25 +416,29 @@
       "en": "Best {points} pt",
       "ja": "最高 {points} pt",
       "ko": "최고 {points} pt",
-      "note": "自己ベストの点"
+      "note": "自己ベストの点",
+      "zh-Hans": "最高 {points} pt"
     },
     "hub.gacha": {
       "en": "Title gacha",
       "ja": "称号ガチャ",
       "ko": "칭호 가챠",
-      "note": "機能名"
+      "note": "機能名",
+      "zh-Hans": "称号抽卡"
     },
     "hub.gacha_note": {
       "en": "Use P points to draw titles for songs, idols, units, and shows",
       "ja": "Pポイントで引いて、曲・アイドル・ユニット・公演の称号を集める",
       "ko": "P포인트로 뽑아 곡·아이돌·유닛·공연 칭호 모으기",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "zh-Hans": "用P积分抽取，收集歌曲、偶像、组合和场次的称号"
     },
     "hub.games": {
       "en": "Games",
       "ja": "ゲーム",
       "ko": "게임",
-      "note": "一覧の見出し"
+      "note": "一覧の見出し",
+      "zh-Hans": "游戏"
     },
     "hub.last_top": {
       "args": [
@@ -402,31 +450,36 @@
       "en": "Last #1: {name}",
       "ja": "前回の1位: {name}",
       "ko": "지난 1위: {name}",
-      "note": "name は曲名かアイドル名"
+      "note": "name は曲名かアイドル名",
+      "zh-Hans": "上次的第1名：{name}"
     },
     "hub.not_played": {
       "en": "Not played",
       "ja": "未プレイ",
       "ko": "아직 안 함",
-      "note": "まだ遊んでいないゲームの状態"
+      "note": "まだ遊んでいないゲームの状態",
+      "zh-Hans": "未玩"
     },
     "hub.playing": {
       "en": "In progress",
       "ja": "プレイ中",
       "ko": "플레이 중",
-      "note": "途中でやめたゲームの状態"
+      "note": "途中でやめたゲームの状態",
+      "zh-Hans": "进行中"
     },
     "hub.plays": {
       "en": "Plays",
       "ja": "プレイ",
       "ko": "플레이",
-      "note": "遊んだ回数の見出し。右に「12 回」と続く"
+      "note": "遊んだ回数の見出し。右に「12 回」と続く",
+      "zh-Hans": "游玩"
     },
     "hub.resume": {
       "en": "Resume",
       "ja": "再開",
       "ko": "계속",
-      "note": "途中のゲームに戻るボタン"
+      "note": "途中のゲームに戻るボタン",
+      "zh-Hans": "继续"
     },
     "hub.resume.a11y": {
       "args": [
@@ -441,13 +494,15 @@
       "note": "title はゲーム名",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "继续{title}"
     },
     "hub.resume_label": {
       "en": "Continue",
       "ja": "つづきから",
       "ko": "이어하기",
-      "note": "途中でやめたゲームの見出し"
+      "note": "途中でやめたゲームの見出し",
+      "zh-Hans": "接着玩"
     },
     "hub.saved_boards": {
       "args": [
@@ -465,7 +520,8 @@
       "note": "保存したティアー表の数",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "已保存{count}项"
     },
     "hub.saved_boards_android": {
       "args": [
@@ -483,31 +539,36 @@
       "note": "保存したティアー表の数",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "已保存{count}项"
     },
     "hub.sort_idols_note": {
       "en": "Pick between 2 idols at a time to rank your favorites",
       "ja": "2人ずつ選んで好きなアイドルの順位を決める",
       "ko": "두 명 중 한 명씩 골라 좋아하는 아이돌 순위 정하기",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "zh-Hans": "每次二选一，排出你喜欢的偶像"
     },
     "hub.sort_songs_note": {
       "en": "Pick between 2 songs at a time to rank your favorites",
       "ja": "2曲ずつ選んで好きな曲の順位を決める",
       "ko": "두 곡 중 하나씩 골라 좋아하는 곡 순위 정하기",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "zh-Hans": "每次二选一，排出你喜欢的歌曲"
     },
     "hub.sort_tier": {
       "en": "Sort maker and tier list",
       "ja": "ソートメーカー・ティアー表",
       "ko": "소트 메이커·티어표",
-      "note": "一覧の見出し"
+      "note": "一覧の見出し",
+      "zh-Hans": "排序器、Tier表"
     },
     "hub.streak": {
       "en": "Play streak",
       "ja": "連続プレイ",
       "ko": "연속 플레이",
-      "note": "見出し"
+      "note": "見出し",
+      "zh-Hans": "连续游玩"
     },
     "hub.streak_days": {
       "args": [
@@ -522,31 +583,36 @@
       },
       "ja": "{count} 日つづけて遊んでいます",
       "ko": "{count}일 연속 플레이 중",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "zh-Hans": "已连续玩了{count}天"
     },
     "hub.streak_start": {
       "en": "Play 1 game today to start a streak",
       "ja": "今日の 1 ゲームで連続記録が始まります",
       "ko": "오늘 한 게임 하면 연속 기록이 시작돼요",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "zh-Hans": "今天玩1局即可开始连续记录"
     },
     "hub.tier_note": {
       "en": "Sort into tiers and make one image",
       "ja": "段に振り分けて1枚の画像に",
       "ko": "티어로 나눠 이미지 한 장으로",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "zh-Hans": "分级后生成一张图片"
     },
     "hub.title": {
       "en": "Quizzes and games",
       "ja": "クイズ・ゲーム",
       "ko": "퀴즈·게임",
-      "note": "画面の題"
+      "note": "画面の題",
+      "zh-Hans": "问答、游戏"
     },
     "hub.total_points": {
       "en": "Total points",
       "ja": "累計ポイント",
       "ko": "누적 포인트",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "zh-Hans": "累计积分"
     },
     "hub.total_points.a11y": {
       "args": [
@@ -564,7 +630,8 @@
       "note": "累計ポイントの読み上げ",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "累计积分 {count}"
     },
     "idol.answer": {
       "en": "Answer",
@@ -573,55 +640,64 @@
       "note": "選択画面の題",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "作答"
     },
     "idol.blurb": {
       "en": "Guess from the profile",
       "ja": "プロフィールから当てる",
       "ko": "프로필을 보고 맞히기",
-      "note": "ゲーム一覧の説明"
+      "note": "ゲーム一覧の説明",
+      "zh-Hans": "根据个人资料猜"
     },
     "idol.choice_note": {
       "en": "Pick from 4 idols",
       "ja": "4人の中から当てる",
       "ko": "4명 중에서 맞히기",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "zh-Hans": "从4人中猜"
     },
     "idol.empty": {
       "en": "Not enough idols for questions",
       "ja": "出題できる候補が不足しています",
       "ko": "출제할 후보가 부족해요",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "zh-Hans": "可出题的候选不足"
     },
     "idol.hard_note": {
       "en": "Pick from everyone in the question pool",
       "ja": "出題候補の全員から選ぶ",
       "ko": "출제 후보 전원 중에서 고르기",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "zh-Hans": "从所有候选题目中选择"
     },
     "idol.lead": {
       "en": "Use the profile hints to guess who it is",
       "ja": "プロフィールのヒントを手がかりに誰かを当てよう",
       "ko": "프로필 힌트를 단서로 누구인지 맞혀 보세요",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "zh-Hans": "根据个人资料的提示猜猜是谁"
     },
     "idol.need_more": {
       "en": "You need at least 4 idols for 4 choices. Select more brands.",
       "ja": "4 択を出すにはアイドルが最低 4 名必要です。ブランドの選択を増やしてください。",
       "ko": "4지선다를 내려면 아이돌이 최소 4명 필요해요. 브랜드를 더 선택해 주세요.",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "zh-Hans": "四选一至少需要4名偶像。请多选几个企划。"
     },
     "idol.pick": {
       "en": "Pick an idol",
       "ja": "アイドルを選ぶ",
       "ko": "아이돌 고르기",
-      "note": "選択画面を開くボタン"
+      "note": "選択画面を開くボタン",
+      "zh-Hans": "选择偶像"
     },
     "idol.question": {
       "en": "Who is this idol?",
       "ja": "このアイドルはだれ？",
       "ko": "이 아이돌은 누구?",
-      "note": "問題文"
+      "note": "問題文",
+      "zh-Hans": "这位偶像是谁？"
     },
     "idol.search": {
       "en": "Search by idol name",
@@ -630,151 +706,176 @@
       "note": "選択画面の検索欄の薄い文字",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "按偶像名搜索"
     },
     "idol.short_title": {
       "en": "Guess the idol",
       "ja": "アイドル当て",
       "ko": "아이돌 맞히기",
-      "note": "ゲーム名 (短い形)"
+      "note": "ゲーム名 (短い形)",
+      "zh-Hans": "猜偶像"
     },
     "idol.title": {
       "en": "Guess the idol quiz",
       "ja": "アイドル当てクイズ",
       "ko": "아이돌 맞히기 퀴즈",
-      "note": "ゲーム名"
+      "note": "ゲーム名",
+      "zh-Hans": "猜偶像问答"
     },
     "intro.blurb": {
       "en": "Listen to the intro and guess the song",
       "ja": "イントロを聴いて曲を当てる",
       "ko": "인트로를 듣고 곡 맞히기",
-      "note": "ゲーム一覧の説明"
+      "note": "ゲーム一覧の説明",
+      "zh-Hans": "听前奏，猜歌曲"
     },
     "intro.title": {
       "en": "Intro Quiz",
       "ja": "イントロドン",
       "ko": "인트로돈",
-      "note": "ゲーム名"
+      "note": "ゲーム名",
+      "zh-Hans": "听前奏猜歌"
     },
     "level.easy": {
       "en": "Easy",
       "ja": "やさしい",
       "ko": "쉬움",
-      "note": "難易度"
+      "note": "難易度",
+      "zh-Hans": "简单"
     },
     "level.hard": {
       "en": "Hard",
       "ja": "むずい",
       "ko": "어려움",
-      "note": "難易度"
+      "note": "難易度",
+      "zh-Hans": "困难"
     },
     "level.normal": {
       "en": "Normal",
       "ja": "ふつう",
       "ko": "보통",
-      "note": "難易度"
+      "note": "難易度",
+      "zh-Hans": "普通"
     },
     "lyrics.blurb": {
       "en": "Guess the song title or the next line",
       "ja": "曲名当て／続きの行当て",
       "ko": "곡명 맞히기 / 다음 줄 맞히기",
-      "note": "ゲーム一覧の説明"
+      "note": "ゲーム一覧の説明",
+      "zh-Hans": "猜歌名／猜下一句"
     },
     "lyrics.counting": {
       "en": "Checking for songs with lyrics…",
       "ja": "歌詞のある曲を確認中…",
       "ko": "가사가 있는 곡 확인 중…",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "zh-Hans": "正在确认有歌词的歌曲…"
     },
     "lyrics.empty": {
       "en": "Not enough lyrics for questions",
       "ja": "出題できる歌詞が不足しています",
       "ko": "출제할 가사가 부족해요",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "zh-Hans": "可出题的歌词不足"
     },
     "lyrics.fetch_failed": {
       "en": "Couldn't load the lyrics",
       "ja": "歌詞を読み込めませんでした",
       "ko": "가사를 불러오지 못했어요",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "zh-Hans": "未能加载歌词"
     },
     "lyrics.fetch_failed_note": {
       "en": "Check your connection and try again.",
       "ja": "通信状態を確認して、もう一度お試しください。",
       "ko": "인터넷 연결을 확인하고 다시 시도해 주세요.",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "zh-Hans": "请检查网络后再试一次。"
     },
     "lyrics.hint_fifty": {
       "en": "Narrow to 2 choices",
       "ja": "2 択に絞る",
       "ko": "2지선다로 줄이기",
-      "note": "ヒントの名前"
+      "note": "ヒントの名前",
+      "zh-Hans": "缩至二选一"
     },
     "lyrics.hint_fifty_open": {
       "en": "Narrowed to 2 choices",
       "ja": "2 択に",
       "ko": "2지선다로",
-      "note": "2択のヒントを開いた後の表示"
+      "note": "2択のヒントを開いた後の表示",
+      "zh-Hans": "已缩至二选一"
     },
     "lyrics.hint_next": {
       "en": "Next line",
       "ja": "次の行",
       "ko": "다음 줄",
-      "note": "ヒントの名前"
+      "note": "ヒントの名前",
+      "zh-Hans": "下一行"
     },
     "lyrics.hint_previous": {
       "en": "Previous line",
       "ja": "前の行",
       "ko": "앞줄",
-      "note": "ヒントの名前"
+      "note": "ヒントの名前",
+      "zh-Hans": "上一行"
     },
     "lyrics.hint_singer": {
       "en": "Singers",
       "ja": "歌唱",
       "ko": "가창",
-      "note": "ヒントの名前"
+      "note": "ヒントの名前",
+      "zh-Hans": "演唱"
     },
     "lyrics.lead": {
       "en": "Guess the title or the next line from a phrase of the lyrics, with 4 choices",
       "ja": "歌詞のワンフレーズから、曲名や続きを 4 択で当てよう",
       "ko": "가사 한 구절을 보고 곡명이나 다음 가사를 4지선다로 맞혀 보세요",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "zh-Hans": "根据一句歌词，四选一猜歌名或下一句"
     },
     "lyrics.load_failed": {
       "en": "Couldn't check for songs with lyrics. The lyrics quiz needs a connection.",
       "ja": "歌詞のある曲を確認できませんでした。歌詞クイズは通信が必要です。",
       "ko": "가사가 있는 곡을 확인하지 못했어요. 가사 퀴즈는 인터넷 연결이 필요해요.",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "zh-Hans": "未能确认有歌词的歌曲。歌词问答需要联网。"
     },
     "lyrics.loading_next": {
       "en": "Loading the next lyrics…",
       "ja": "次の歌詞を読み込み中…",
       "ko": "다음 가사 불러오는 중…",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "zh-Hans": "正在加载下一题歌词…"
     },
     "lyrics.mode_next": {
       "en": "What comes next",
       "ja": "続きはどれ",
       "ko": "다음 가사는?",
-      "note": "出題形式"
+      "note": "出題形式",
+      "zh-Hans": "下一句是哪个"
     },
     "lyrics.mode_next_note": {
       "en": "Guess the phrase that comes next in the lyrics",
       "ja": "歌詞の続きのフレーズを当てる",
       "ko": "이어지는 가사 맞히기",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "zh-Hans": "猜歌词的下一句"
     },
     "lyrics.mode_title": {
       "en": "Guess the song title",
       "ja": "曲名当て",
       "ko": "곡명 맞히기",
-      "note": "出題形式"
+      "note": "出題形式",
+      "zh-Hans": "猜歌名"
     },
     "lyrics.mode_title_note": {
       "en": "Guess the song title from one line of the lyrics",
       "ja": "歌詞の1行から曲名を当てる",
       "ko": "가사 한 줄을 보고 곡명 맞히기",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "zh-Hans": "根据一行歌词猜歌名"
     },
     "lyrics.need_more": {
       "args": [
@@ -789,7 +890,8 @@
       },
       "ja": "4 択を出すには歌詞のある曲が最低 {count} 曲必要です。ブランドの選択を増やしてください。",
       "ko": "4지선다를 내려면 가사가 있는 곡이 최소 {count}곡 필요해요. 브랜드를 더 선택해 주세요.",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "zh-Hans": "四选一至少需要{count}首有歌词的歌曲。请多选几个企划。"
     },
     "lyrics.next_line": {
       "args": [
@@ -801,19 +903,22 @@
       "en": "Next: {line}",
       "ja": "続き: {line}",
       "ko": "다음: {line}",
-      "note": "判定の下に出す正しい続きの行"
+      "note": "判定の下に出す正しい続きの行",
+      "zh-Hans": "下一句：{line}"
     },
     "lyrics.next_title": {
       "en": "Lyrics · What comes next",
       "ja": "歌詞 · 続きはどれ",
       "ko": "가사 · 다음 가사는?",
-      "note": "ゲーム中の画面の上に出る名前"
+      "note": "ゲーム中の画面の上に出る名前",
+      "zh-Hans": "歌词 · 下一句是哪个"
     },
     "lyrics.open": {
       "en": "See this part in the lyrics",
       "ja": "歌詞で出題箇所を見る",
       "ko": "가사에서 출제된 부분 보기",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "zh-Hans": "在歌词中查看出题处"
     },
     "lyrics.open.a11y": {
       "en": "Opens the song's lyrics",
@@ -822,31 +927,36 @@
       "note": "クイズ・ゲーム",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "打开歌曲的歌词"
     },
     "lyrics.open_note": {
       "en": "Opens the song's lyrics and marks the line from the question",
       "ja": "曲の歌詞を開いて、出題された行に印を付けます",
       "ko": "곡의 가사를 열고 출제된 줄을 표시해요",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "zh-Hans": "打开歌曲的歌词，并标记出题的那一行"
     },
     "lyrics.pool_note": {
       "en": "Questions come from songs with lyrics in the app",
       "ja": "歌詞を掲載している曲から出題します",
       "ko": "가사가 실린 곡에서 출제해요",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "zh-Hans": "从收录了歌词的歌曲中出题"
     },
     "lyrics.question_next": {
       "en": "What comes next in these lyrics?",
       "ja": "この歌詞の続きは？",
       "ko": "이 가사의 다음은?",
-      "note": "問題文"
+      "note": "問題文",
+      "zh-Hans": "这句歌词的下一句是？"
     },
     "lyrics.question_title": {
       "en": "Which song is this line from?",
       "ja": "この一節はどの曲？",
       "ko": "이 구절은 어느 곡?",
-      "note": "問題文"
+      "note": "問題文",
+      "zh-Hans": "这句歌词出自哪首歌？"
     },
     "lyrics.sign_in_note": {
       "en": "Sign in to play the lyrics quiz.",
@@ -855,31 +965,36 @@
       "note": "ログインしていないときの説明",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "登录后即可玩歌词问答。"
     },
     "lyrics.title": {
       "en": "Lyrics quiz",
       "ja": "歌詞クイズ",
       "ko": "가사 퀴즈",
-      "note": "ゲーム名"
+      "note": "ゲーム名",
+      "zh-Hans": "歌词问答"
     },
     "mode.choice4": {
       "en": "4 choices",
       "ja": "4択",
       "ko": "4지선다",
-      "note": "遊び方・選び方の札"
+      "note": "遊び方・選び方の札",
+      "zh-Hans": "四选一"
     },
     "mode.hard": {
       "en": "Hard",
       "ja": "ハード",
       "ko": "하드",
-      "note": "選び方の札 (4択 の難しい方)"
+      "note": "選び方の札 (4択 の難しい方)",
+      "zh-Hans": "高难度"
     },
     "result.again": {
       "en": "Play again",
       "ja": "もう一度",
       "ko": "다시 하기",
-      "note": "同じ設定でもう 1 回遊ぶボタン"
+      "note": "同じ設定でもう 1 回遊ぶボタン",
+      "zh-Hans": "再玩一次"
     },
     "result.correct": {
       "args": [
@@ -895,7 +1010,8 @@
       "en": "{correct} / {total} correct",
       "ja": "{correct} / {total} 正解",
       "ko": "{correct} / {total} 정답",
-      "note": "正解した数 / 全体の数"
+      "note": "正解した数 / 全体の数",
+      "zh-Hans": "答对 {correct} / {total}"
     },
     "result.correct_streak": {
       "args": [
@@ -918,7 +1034,8 @@
       },
       "ja": "{correct} / {total} 正解 · 最大 {count} 連続",
       "ko": "{correct} / {total} 정답 · 최대 {count}연속",
-      "note": "正解した数 / 問題数・連続正解の最長"
+      "note": "正解した数 / 問題数・連続正解の最長",
+      "zh-Hans": "答对 {correct} / {total} · 最多连对{count}题"
     },
     "result.lit": {
       "args": [
@@ -933,7 +1050,8 @@
       },
       "ja": "{count} 本点灯",
       "ko": "{count}개 점등",
-      "note": "正解した数だけペンライトが点く"
+      "note": "正解した数だけペンライトが点く",
+      "zh-Hans": "点亮{count}支"
     },
     "result.lit.a11y": {
       "args": [
@@ -952,13 +1070,15 @@
       },
       "ja": "{total}問中{count}問正解",
       "ko": "{total}문제 중 {count}문제 정답",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "zh-Hans": "{total}题中答对{count}题"
     },
     "result.new_best": {
       "en": "New personal best",
       "ja": "自己ベスト更新",
       "ko": "최고 기록 경신",
-      "note": "判子"
+      "note": "判子",
+      "zh-Hans": "刷新个人最佳"
     },
     "result.picked": {
       "args": [
@@ -970,19 +1090,22 @@
       "en": "You: {name}",
       "ja": "あなた: {name}",
       "ko": "내 답: {name}",
-      "note": "間違えて選んだもの"
+      "note": "間違えて選んだもの",
+      "zh-Hans": "你的答案：{name}"
     },
     "result.review": {
       "en": "Review",
       "ja": "見直す",
       "ko": "다시 보기",
-      "note": "間違えた問題の一覧の見出し"
+      "note": "間違えた問題の一覧の見出し",
+      "zh-Hans": "回顾"
     },
     "result.setlist": {
       "en": "This setlist",
       "ja": "今回のセトリ",
       "ko": "이번 세트리스트",
-      "note": "各問の正誤をペンライトで並べた欄"
+      "note": "各問の正誤をペンライトで並べた欄",
+      "zh-Hans": "本次歌单"
     },
     "result.title": {
       "args": [
@@ -1001,13 +1124,15 @@
       },
       "ja": "{title} · 全{count}問",
       "ko": "{title} · 총 {count}문제",
-      "note": "title はゲーム名"
+      "note": "title はゲーム名",
+      "zh-Hans": "{title} · 共{count}题"
     },
     "result.to_list": {
       "en": "Back to list",
       "ja": "一覧へ",
       "ko": "목록으로",
-      "note": "ゲーム一覧に戻るボタン"
+      "note": "ゲーム一覧に戻るボタン",
+      "zh-Hans": "返回列表"
     },
     "setlist.after": {
       "args": [
@@ -1022,7 +1147,8 @@
       },
       "ja": "後に {count} 曲",
       "ko": "뒤에 {count}곡",
-      "note": "セトリの隠れている分"
+      "note": "セトリの隠れている分",
+      "zh-Hans": "后面{count}首"
     },
     "setlist.before": {
       "args": [
@@ -1037,31 +1163,36 @@
       },
       "ja": "前に {count} 曲",
       "ko": "앞에 {count}곡",
-      "note": "セトリの隠れている分"
+      "note": "セトリの隠れている分",
+      "zh-Hans": "前面{count}首"
     },
     "setlist.blank.a11y": {
       "en": "Blank",
       "ja": "空欄",
       "ko": "빈칸",
-      "note": "答えの入る行の読み上げ"
+      "note": "答えの入る行の読み上げ",
+      "zh-Hans": "空缺"
     },
     "setlist.blurb": {
       "en": "Guess the song that fills the blank in a setlist",
       "ja": "セトリの空欄に入る曲を当てる",
       "ko": "세트리스트의 빈칸에 들어갈 곡 맞히기",
-      "note": "ゲーム一覧の説明"
+      "note": "ゲーム一覧の説明",
+      "zh-Hans": "猜歌单空缺处的歌曲"
     },
     "setlist.empty": {
       "en": "No shows available for questions",
       "ja": "出題できる公演がありません",
       "ko": "출제할 공연이 없어요",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "zh-Hans": "没有可出题的场次"
     },
     "setlist.hint_fifty_open": {
       "en": "Narrowed to 2 songs",
       "ja": "2曲に",
       "ko": "2곡으로",
-      "note": "2択のヒントを開いた後の表示"
+      "note": "2択のヒントを開いた後の表示",
+      "zh-Hans": "已缩至2首"
     },
     "setlist.hint_performers_open": {
       "args": [
@@ -1076,13 +1207,15 @@
       },
       "ja": "{count}人",
       "ko": "{count}명",
-      "note": "ヒントを開いた後の表示"
+      "note": "ヒントを開いた後の表示",
+      "zh-Hans": "{count}人"
     },
     "setlist.hint_wider": {
       "en": "See more before and after",
       "ja": "前後をもっと見る",
       "ko": "앞뒤 더 보기",
-      "note": "ヒントの名前"
+      "note": "ヒントの名前",
+      "zh-Hans": "查看更多前后歌曲"
     },
     "setlist.hint_wider_open": {
       "args": [
@@ -1097,109 +1230,127 @@
       },
       "ja": "全{count}曲",
       "ko": "전체 {count}곡",
-      "note": "ヒントを開いた後の表示"
+      "note": "ヒントを開いた後の表示",
+      "zh-Hans": "共{count}首"
     },
     "setlist.lead": {
       "en": "Guess the song that fills the blank in a show's setlist, with 4 choices",
       "ja": "公演のセトリの空欄に入る曲を 4 択で当てよう",
       "ko": "공연 세트리스트의 빈칸에 들어갈 곡을 4지선다로 맞혀 보세요",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "zh-Hans": "四选一，猜场次歌单空缺处的歌曲"
     },
     "setlist.need_more": {
       "en": "These brands have no shows available for questions. Select more brands.",
       "ja": "このブランドには出題できる公演がありません。ブランドの選択を増やしてください。",
       "ko": "이 브랜드에는 출제할 공연이 없어요. 브랜드를 더 선택해 주세요.",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "zh-Hans": "此企划没有可出题的场次。请多选几个企划。"
     },
     "setlist.performers": {
       "en": "Singers",
       "ja": "歌唱メンバー",
       "ko": "가창 멤버",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "zh-Hans": "演唱成员"
     },
     "setlist.pool_note": {
       "en": "Questions come from shows with 6 or more songs in the setlist",
       "ja": "セトリが 6 曲以上ある公演から出します",
       "ko": "세트리스트가 6곡 이상인 공연에서 출제해요",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "zh-Hans": "从歌单有6首以上的场次中出题"
     },
     "setlist.question": {
       "en": "Which song fills the blank?",
       "ja": "空欄に入る曲は？",
       "ko": "빈칸에 들어갈 곡은?",
-      "note": "問題文"
+      "note": "問題文",
+      "zh-Hans": "空缺处是哪首歌？"
     },
     "setlist.title": {
       "en": "Guess the setlist",
       "ja": "セトリ当て",
       "ko": "세트리스트 맞히기",
-      "note": "ゲーム名"
+      "note": "ゲーム名",
+      "zh-Hans": "猜歌单"
     },
     "setup.answer_style": {
       "en": "How to answer",
       "ja": "選び方",
       "ko": "답 고르는 방식",
-      "note": "答えの選び方を選ぶ札の見出し"
+      "note": "答えの選び方を選ぶ札の見出し",
+      "zh-Hans": "作答方式"
     },
     "setup.brands": {
       "en": "Question brands",
       "ja": "出題ブランド",
       "ko": "출제 브랜드",
-      "note": "見出し"
+      "note": "見出し",
+      "zh-Hans": "出题企划"
     },
     "setup.brands_footer": {
       "en": "Select one or more · None = all brands",
       "ja": "複数選択可 · 空=全ブランド対象",
       "ko": "여러 개 선택 가능 · 미선택 시 전체 브랜드",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "zh-Hans": "可多选 · 不选=全部企划"
     },
     "setup.brands_note": {
       "en": "If none are selected, questions come from all brands",
       "ja": "未選択なら全ブランドから出題",
       "ko": "선택하지 않으면 모든 브랜드에서 출제",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "zh-Hans": "不选则从全部企划中出题"
     },
     "setup.brands_reset": {
       "en": "Reset to all",
       "ja": "全てに戻す",
       "ko": "전체로 되돌리기",
-      "note": "ブランドの選択を消すボタン"
+      "note": "ブランドの選択を消すボタン",
+      "zh-Hans": "恢复为全部"
     },
     "setup.counting": {
       "en": "Counting question pool…",
       "ja": "候補を計算中…",
       "ko": "후보 계산 중…",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "zh-Hans": "正在计算候选…"
     },
     "setup.format": {
       "en": "Question type",
       "ja": "出題形式",
       "ko": "출제 형식",
-      "note": "見出し"
+      "note": "見出し",
+      "zh-Hans": "出题形式"
     },
     "setup.how_to_play": {
       "en": "How to play",
       "ja": "遊び方",
       "ko": "플레이 방식",
-      "note": "遊び方を選ぶ札の見出し"
+      "note": "遊び方を選ぶ札の見出し",
+      "zh-Hans": "玩法"
     },
     "setup.level": {
       "en": "Difficulty",
       "ja": "難易度",
       "ko": "난이도",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "zh-Hans": "难度"
     },
     "setup.pool": {
       "en": "Question pool",
       "ja": "出題候補",
       "ko": "출제 후보",
-      "note": "出題できる件数の見出し"
+      "note": "出題できる件数の見出し",
+      "zh-Hans": "候选题目"
     },
     "setup.question_count": {
       "en": "Number of questions",
       "ja": "問題数",
       "ko": "문제 수",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "zh-Hans": "题数"
     },
     "setup.questions": {
       "args": [
@@ -1214,13 +1365,15 @@
       },
       "ja": "{count}問",
       "ko": "{count}문제",
-      "note": "問題数の札"
+      "note": "問題数の札",
+      "zh-Hans": "{count}题"
     },
     "setup.start": {
       "en": "Start",
       "ja": "スタート",
       "ko": "시작",
-      "note": "ゲームを始めるボタン"
+      "note": "ゲームを始めるボタン",
+      "zh-Hans": "开始"
     },
     "setup.start_count": {
       "args": [
@@ -1235,13 +1388,15 @@
       },
       "ja": "はじめる（全{count}問）",
       "ko": "시작하기 (총 {count}문제)",
-      "note": "始めるボタン"
+      "note": "始めるボタン",
+      "zh-Hans": "开始（共{count}题）"
     },
     "share.app_name": {
       "en": "Idol Live DB",
       "ja": "アイドルライブDB",
       "ko": "아이돌 라이브 DB",
-      "note": "シェア画像の下のアプリ名"
+      "note": "シェア画像の下のアプリ名",
+      "zh-Hans": "偶像Live DB"
     },
     "share.app_store": {
       "en": "Available on the App Store",
@@ -1250,7 +1405,8 @@
       "note": "シェア画像の下の宣伝",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "App Store 上架中"
     },
     "share.google_play": {
       "en": "Available on Google Play",
@@ -1259,13 +1415,15 @@
       "note": "シェア画像の下の宣伝",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "Google Play 上架中"
     },
     "share.image.a11y": {
       "en": "Share results as an image",
       "ja": "結果を画像でシェア",
       "ko": "결과를 이미지로 공유",
-      "note": "シェアのボタンの読み上げ"
+      "note": "シェアのボタンの読み上げ",
+      "zh-Hans": "以图片分享结果"
     },
     "share.intro_app": {
       "en": "Play more in the original app",
@@ -1274,7 +1432,8 @@
       "note": "シェア画像の下の宣伝。本家アプリは姉妹アプリのこと",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "想玩更多，就用原版应用"
     },
     "share.intro_app_search": {
       "en": "“イントロクイズ” on the App Store",
@@ -1284,7 +1443,8 @@
       "platforms": [
         "ios"
       ],
-      "verbatim_ok": true
+      "verbatim_ok": true,
+      "zh-Hans": "在 App Store 搜索“イントロクイズ”"
     },
     "share.lit": {
       "args": [
@@ -1299,7 +1459,8 @@
       },
       "ja": "今回のセトリ {count} 本点灯",
       "ko": "이번 세트리스트 {count}개 점등",
-      "note": "シェア画像。正解した数だけペンライトが点く"
+      "note": "シェア画像。正解した数だけペンライトが点く",
+      "zh-Hans": "本次歌单 点亮{count}支"
     },
     "share.more": {
       "args": [
@@ -1314,109 +1475,127 @@
       },
       "ja": "ほか {count} 問",
       "ko": "외 {count}문제",
-      "note": "シェア画像に載せきれない問題の数"
+      "note": "シェア画像に載せきれない問題の数",
+      "zh-Hans": "另有{count}题"
     },
     "solo.blurb": {
       "en": "Guess the idol singing from the song title",
       "ja": "曲名から歌っているアイドルを",
       "ko": "곡명을 보고 부른 아이돌 맞히기",
-      "note": "ゲーム一覧の説明"
+      "note": "ゲーム一覧の説明",
+      "zh-Hans": "看歌名猜演唱的偶像"
     },
     "solo.empty": {
       "en": "Not enough solo songs for questions",
       "ja": "出題できるソロ曲が不足しています",
       "ko": "출제할 솔로곡이 부족해요",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "zh-Hans": "可出题的solo曲不足"
     },
     "solo.hint_artwork": {
       "en": "Cover art",
       "ja": "ジャケット",
       "ko": "재킷",
-      "note": "ヒントの名前"
+      "note": "ヒントの名前",
+      "zh-Hans": "封面"
     },
     "solo.hint_brand": {
       "en": "Brand",
       "ja": "ブランド",
       "ko": "브랜드",
-      "note": "ヒントの名前"
+      "note": "ヒントの名前",
+      "zh-Hans": "企划"
     },
     "solo.hint_cd": {
       "en": "CD",
       "ja": "収録CD",
       "ko": "수록 CD",
-      "note": "ヒントの名前"
+      "note": "ヒントの名前",
+      "zh-Hans": "收录CD"
     },
     "solo.hint_color": {
       "en": "Image color",
       "ja": "イメージカラー",
       "ko": "이미지 컬러",
-      "note": "ヒントの名前"
+      "note": "ヒントの名前",
+      "zh-Hans": "印象色"
     },
     "solo.hint_preview": {
       "en": "Preview",
       "ja": "試聴",
       "ko": "미리 듣기",
-      "note": "ヒントの名前"
+      "note": "ヒントの名前",
+      "zh-Hans": "试听"
     },
     "solo.lead": {
       "en": "Listen to a solo song and guess the singer from 4 choices",
       "ja": "ソロ曲を聴いてその歌手を 4 択で当てよう",
       "ko": "솔로곡을 듣고 가수를 4지선다로 맞혀 보세요",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "zh-Hans": "听solo曲，四选一猜演唱者"
     },
     "solo.need_more": {
       "en": "You need at least 4 original singers for 4 choices. Select more brands.",
       "ja": "4 択を出すには原唱歌手が最低 4 名必要です。ブランドの選択を増やしてください。",
       "ko": "4지선다를 내려면 원곡 가수가 최소 4명 필요해요. 브랜드를 더 선택해 주세요.",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "zh-Hans": "四选一至少需要4名原唱歌手。请多选几个企划。"
     },
     "solo.pool_note": {
       "en": "The 4 choices depend on the number of singers",
       "ja": "4択の選択肢は歌手数が基準です",
       "ko": "4지선다 보기는 가수 수를 기준으로 해요",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "zh-Hans": "四选一的选项以歌手数为准"
     },
     "solo.question": {
       "en": "Who sings this song?",
       "ja": "この曲を歌っているのは？",
       "ko": "이 곡을 부른 아이돌은?",
-      "note": "問題文"
+      "note": "問題文",
+      "zh-Hans": "这首歌是谁唱的？"
     },
     "solo.title": {
       "en": "Solo song quiz",
       "ja": "ソロ曲クイズ",
       "ko": "솔로곡 퀴즈",
-      "note": "ゲーム名"
+      "note": "ゲーム名",
+      "zh-Hans": "solo曲问答"
     },
     "song.best": {
       "en": "Personal best",
       "ja": "自己ベスト",
       "ko": "최고 기록",
-      "note": "判子"
+      "note": "判子",
+      "zh-Hans": "个人最佳"
     },
     "song.blurb": {
       "en": "Answer with song titles and use the matches to find the song",
       "ja": "曲名で答えて、合っている項目から当てる",
       "ko": "곡명으로 답하고 겹치는 항목을 보며 맞히기",
-      "note": "ゲーム一覧の説明"
+      "note": "ゲーム一覧の説明",
+      "zh-Hans": "回答歌名，根据吻合的项目猜歌"
     },
     "song.board": {
       "en": "Guess board",
       "ja": "回答の盤面",
       "ko": "답변 기록",
-      "note": "答えた曲の並びの見出し"
+      "note": "答えた曲の並びの見出し",
+      "zh-Hans": "作答面板"
     },
     "song.brands_footer": {
       "en": "Brands the answer is picked from · You can guess any song",
       "ja": "正解に選ぶ曲のブランド · 答えるときは全曲から選べます",
       "ko": "정답으로 나올 곡의 브랜드 · 답할 때는 모든 곡에서 고를 수 있어요",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "zh-Hans": "正确答案所属的企划 · 作答时可从所有歌曲中选择"
     },
     "song.credit": {
       "en": "Inspired by",
       "ja": "着想元",
       "ko": "아이디어 출처",
-      "note": "元にしたクイズを紹介する欄の見出し"
+      "note": "元にしたクイズを紹介する欄の見出し",
+      "zh-Hans": "灵感来源"
     },
     "song.credit_note": {
       "args": [
@@ -1428,7 +1607,8 @@
       "en": "Based on a quiz by {name}",
       "ja": "{name} さんのクイズを参考に作りました",
       "ko": "{name}의 퀴즈를 참고해 만들었어요",
-      "note": "name は元のクイズの作者の名前"
+      "note": "name は元のクイズの作者の名前",
+      "zh-Hans": "参考了{name}制作的问答"
     },
     "song.credit_title": {
       "args": [
@@ -1440,115 +1620,134 @@
       "en": "Inspired by: {title}",
       "ja": "着想元: {title}",
       "ko": "아이디어 출처: {title}",
-      "note": "title は元にしたクイズの名前"
+      "note": "title は元にしたクイズの名前",
+      "zh-Hans": "灵感来源：{title}"
     },
     "song.earned": {
       "en": "Earned",
       "ja": "獲得",
       "ko": "획득",
-      "note": "もらった点の見出し"
+      "note": "もらった点の見出し",
+      "zh-Hans": "获得"
     },
     "song.empty": {
       "en": "No songs available for questions",
       "ja": "出題できる曲がありません",
       "ko": "출제할 곡이 없어요",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "zh-Hans": "没有可出题的歌曲"
     },
     "song.field": {
       "en": "Enter a song title",
       "ja": "曲名を入力 (ひらがなでも)",
       "ko": "곡명 입력 (히라가나도 가능)",
-      "note": "入力欄の薄い文字"
+      "note": "入力欄の薄い文字",
+      "zh-Hans": "输入歌名（平假名也可以）"
     },
     "song.give_up.a11y": {
       "en": "Give up",
       "ja": "降参する",
       "ko": "포기하기",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "zh-Hans": "认输"
     },
     "song.give_up_hold": {
       "en": "Touch and hold to give up",
       "ja": "長押しで降参",
       "ko": "길게 눌러 포기",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "zh-Hans": "长按认输"
     },
     "song.guesses": {
       "en": "Guesses",
       "ja": "回答",
       "ko": "답변",
-      "note": "答えた曲数の見出し"
+      "note": "答えた曲数の見出し",
+      "zh-Hans": "作答"
     },
     "song.lead": {
       "en": "Guess a song title, and whatever matches the answer lights up. Use the brand, singers, release year, composer, and lyricist to find it",
       "ja": "曲名で答えると、正解と合っている項目が点灯します。ブランド・歌唱・初出年・作曲・作詞から当てよう",
       "ko": "곡명으로 답하면 정답과 같은 항목이 켜져요. 브랜드·가창·첫 발표 연도·작곡·작사를 보고 맞혀 보세요",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "zh-Hans": "回答歌名后，与正确答案吻合的项目会亮起。根据企划、演唱、首发年份、作曲、作词来猜吧"
     },
     "song.mode_standard": {
       "en": "Up to 10",
       "ja": "10回まで",
       "ko": "10번까지",
-      "note": "遊び方"
+      "note": "遊び方",
+      "zh-Hans": "最多10次"
     },
     "song.mode_standard_note": {
       "en": "Get it within 10 guesses",
       "ja": "10回のうちに当てる",
       "ko": "10번 안에 맞히기",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "zh-Hans": "在10次内猜中"
     },
     "song.mode_timed": {
       "en": "30 seconds",
       "ja": "30秒",
       "ko": "30초",
-      "note": "遊び方"
+      "note": "遊び方",
+      "zh-Hans": "30秒"
     },
     "song.mode_timed_note": {
       "en": "30 seconds per guess. If time runs out, a random song is used",
       "ja": "1回30秒。切れたら適当な曲で答える",
       "ko": "한 번에 30초. 시간이 다 되면 아무 곡으로 답해요",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "zh-Hans": "每次30秒。超时会随便用一首歌作答"
     },
     "song.mode_unlimited": {
       "en": "Unlimited",
       "ja": "回数なし",
       "ko": "횟수 제한 없음",
-      "note": "遊び方"
+      "note": "遊び方",
+      "zh-Hans": "不限次数"
     },
     "song.mode_unlimited_note": {
       "en": "Guess until you get it",
       "ja": "当たるまで何回でも",
       "ko": "맞힐 때까지 몇 번이든",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "zh-Hans": "猜中为止，次数不限"
     },
     "song.need_more": {
       "en": "These brands have no songs available for questions. Select more brands.",
       "ja": "このブランドには出題できる曲がありません。ブランドの選択を増やしてください。",
       "ko": "이 브랜드에는 출제할 곡이 없어요. 브랜드를 더 선택해 주세요.",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "zh-Hans": "此企划没有可出题的歌曲。请多选几个企划。"
     },
     "song.new_game": {
       "en": "New question",
       "ja": "新しい問題",
       "ko": "새 문제",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "zh-Hans": "新题目"
     },
     "song.open_detail": {
       "en": "See song details",
       "ja": "曲の詳細を見る",
       "ko": "곡 상세 보기",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "zh-Hans": "查看歌曲详情"
     },
     "song.pool_note": {
       "en": "Covers and remixes aren't included",
       "ja": "カバー・リミックスは出しません",
       "ko": "커버·리믹스는 출제하지 않아요",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "zh-Hans": "不会出翻唱和混音版"
     },
     "song.reveal": {
       "en": "The answer is…",
       "ja": "正解は…",
       "ko": "정답은…",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "zh-Hans": "正确答案是…"
     },
     "song.solved_at": {
       "args": [
@@ -1563,13 +1762,15 @@
       },
       "ja": "{count} 曲目で正解",
       "ko": "{count}곡 만에 정답",
-      "note": "何曲答えて当たったか"
+      "note": "何曲答えて当たったか",
+      "zh-Hans": "第{count}首猜中"
     },
     "song.title": {
       "en": "Guess the song",
       "ja": "曲当て",
       "ko": "곡 맞히기",
-      "note": "ゲーム名"
+      "note": "ゲーム名",
+      "zh-Hans": "猜歌"
     },
     "stage.answered": {
       "args": [
@@ -1588,13 +1789,15 @@
       },
       "ja": "全 {total} 問中 {count} 問 回答済み",
       "ko": "총 {total}문제 중 {count}문제 답변",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "zh-Hans": "已答{count}题，共{total}题"
     },
     "stage.next": {
       "en": "Next question",
       "ja": "次の問題へ",
       "ko": "다음 문제",
-      "note": "次へ進むボタン"
+      "note": "次へ進むボタン",
+      "zh-Hans": "下一题"
     },
     "stage.position.a11y": {
       "args": [
@@ -1617,19 +1820,22 @@
       },
       "ja": "{title} 第{number}問 全{count}問",
       "ko": "{title} 총 {count}문제 중 {number}번",
-      "note": "title はゲーム名。number は何問目か"
+      "note": "title はゲーム名。number は何問目か",
+      "zh-Hans": "{title} 第{number}题，共{count}题"
     },
     "stage.quit.a11y": {
       "en": "Quit quiz",
       "ja": "クイズを終了",
       "ko": "퀴즈 끝내기",
-      "note": "× ボタンの読み上げ"
+      "note": "× ボタンの読み上げ",
+      "zh-Hans": "结束问答"
     },
     "stage.score": {
       "en": "Score",
       "ja": "スコア",
       "ko": "점수",
-      "note": "見出し"
+      "note": "見出し",
+      "zh-Hans": "得分"
     },
     "stage.score.a11y": {
       "args": [
@@ -1644,13 +1850,15 @@
       },
       "ja": "スコア {count}",
       "ko": "점수 {count}",
-      "note": "右上の点の読み上げ"
+      "note": "右上の点の読み上げ",
+      "zh-Hans": "得分 {count}"
     },
     "stage.see_result": {
       "en": "See results",
       "ja": "結果を見る",
       "ko": "결과 보기",
-      "note": "最後の問題のあとのボタン"
+      "note": "最後の問題のあとのボタン",
+      "zh-Hans": "查看结果"
     },
     "stage.streak": {
       "args": [
@@ -1665,7 +1873,8 @@
       },
       "ja": "{count} 連続正解中",
       "ko": "{count}연속 정답 중",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "zh-Hans": "已连对{count}题"
     },
     "stage.streak_broken": {
       "args": [
@@ -1680,19 +1889,22 @@
       },
       "ja": "連続正解 {count} でストップ",
       "ko": "연속 정답 {count}에서 멈춤",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "zh-Hans": "连对止于{count}题"
     },
     "stage.streak_label": {
       "en": "Correct streak",
       "ja": "連続正解",
       "ko": "연속 정답",
-      "note": "見出し"
+      "note": "見出し",
+      "zh-Hans": "连对"
     },
     "unit.names": {
       "en": "people",
       "ja": "名",
       "ko": "명",
-      "note": "数の横に付く単位"
+      "note": "数の横に付く単位",
+      "zh-Hans": "人"
     },
     "unit.people": {
       "en": "people",
@@ -1701,43 +1913,50 @@
       "note": "数の横に付く単位",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "人"
     },
     "unit.shows": {
       "en": "shows",
       "ja": "公演",
       "ko": "공연",
-      "note": "数の横に付く単位"
+      "note": "数の横に付く単位",
+      "zh-Hans": "场"
     },
     "unit.singers": {
       "en": "singers",
       "ja": "歌手",
       "ko": "명",
-      "note": "数の横に付く単位 (曲数と並んで「37曲 / 12歌手」)"
+      "note": "数の横に付く単位 (曲数と並んで「37曲 / 12歌手」)",
+      "zh-Hans": "位歌手"
     },
     "unit.songs": {
       "en": "songs",
       "ja": "曲",
       "ko": "곡",
-      "note": "数の横に付く単位"
+      "note": "数の横に付く単位",
+      "zh-Hans": "首"
     },
     "unit.times": {
       "en": "times",
       "ja": "回",
       "ko": "회",
-      "note": "数の横に付く単位"
+      "note": "数の横に付く単位",
+      "zh-Hans": "次"
     },
     "verdict.answer": {
       "en": "Correct answer",
       "ja": "正解は",
       "ko": "정답은",
-      "note": "下に答えが出る見出し"
+      "note": "下に答えが出る見出し",
+      "zh-Hans": "正确答案是"
     },
     "verdict.correct": {
       "en": "Correct!",
       "ja": "正解！",
       "ko": "정답!",
-      "note": "答えた直後の大きな文字"
+      "note": "答えた直後の大きな文字",
+      "zh-Hans": "答对了！"
     },
     "verdict.correct.a11y": {
       "args": [
@@ -1749,7 +1968,8 @@
       "en": "Correct. {name}",
       "ja": "正解。{name}",
       "ko": "정답. {name}",
-      "note": "name は答え"
+      "note": "name は答え",
+      "zh-Hans": "答对了。{name}"
     },
     "verdict.correct_points.a11y": {
       "args": [
@@ -1768,25 +1988,29 @@
       },
       "ja": "正解。{name}。{count}点",
       "ko": "정답. {name}. {count}점",
-      "note": "name は答え"
+      "note": "name は答え",
+      "zh-Hans": "答对了。{name}。{count}分"
     },
     "verdict.review_later": {
       "en": "You can review this question on the results screen",
       "ja": "この問題は結果画面から見直せます",
       "ko": "이 문제는 결과 화면에서 다시 볼 수 있어요",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "zh-Hans": "可在结果页面回顾这道题"
     },
     "verdict.streak_restart": {
       "en": "Your next correct answer starts a new streak",
       "ja": "次に正解すると連続記録がまた始まります",
       "ko": "다음 문제에서 정답을 맞히면 연속 기록이 다시 시작돼요",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "zh-Hans": "下次答对后会重新开始连对记录"
     },
     "verdict.wrong": {
       "en": "Incorrect",
       "ja": "不正解",
       "ko": "오답",
-      "note": "答えた直後の大きな文字"
+      "note": "答えた直後の大きな文字",
+      "zh-Hans": "答错了"
     },
     "verdict.wrong.a11y": {
       "args": [
@@ -1798,13 +2022,15 @@
       "en": "Incorrect. The correct answer is {name}",
       "ja": "不正解。正解は{name}",
       "ko": "오답. 정답은 {name}",
-      "note": "name は答え"
+      "note": "name は答え",
+      "zh-Hans": "答错了。正确答案是{name}"
     },
     "verdict.your_answer": {
       "en": "Your answer",
       "ja": "あなたの回答",
       "ko": "내 답",
-      "note": "クイズ・ゲーム"
+      "note": "クイズ・ゲーム",
+      "zh-Hans": "你的作答"
     }
   }
 }

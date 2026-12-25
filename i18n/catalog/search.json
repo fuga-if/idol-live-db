@@ -9,7 +9,8 @@
       "en": "Ask in chat",
       "ja": "チャットで聞く",
       "ko": "채팅으로 묻기",
-      "note": "検索"
+      "note": "検索",
+      "zh-Hans": "在聊天中提问"
     },
     "cross_tab.count": {
       "args": [
@@ -25,13 +26,15 @@
       "en": "{count} in {tab}",
       "ja": "{tab}に {count}",
       "ko": "{tab} {count}",
-      "note": "同じ語がほかのタブに何件あるかのチップ。tab はタブの名前"
+      "note": "同じ語がほかのタブに何件あるかのチップ。tab はタブの名前",
+      "zh-Hans": "{tab} {count}"
     },
     "cross_tab.title": {
       "en": "Other tabs",
       "ja": "別のタブ",
       "ko": "다른 탭",
-      "note": "ほかのタブで見つかった件数の見出し"
+      "note": "ほかのタブで見つかった件数の見出し",
+      "zh-Hans": "其他标签页"
     },
     "natural": {
       "en": "Search by sentence",
@@ -40,7 +43,8 @@
       "note": "「去年の合同ライブに出たアイドル」のような文で探す",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "用句子搜索"
     }
   }
 }

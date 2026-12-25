@@ -9,31 +9,36 @@
       "en": "Both",
       "ja": "両方",
       "ko": "양쪽",
-      "note": "アイドルの画面"
+      "note": "アイドルの画面",
+      "zh-Hans": "双向"
     },
     "calls.copy": {
       "en": "Copy names used",
       "ja": "呼び方をコピー",
       "ko": "호칭 복사",
-      "note": "アイドルの画面"
+      "note": "アイドルの画面",
+      "zh-Hans": "复制称呼"
     },
     "calls.credit": {
       "en": "Names used come from the name chart on Niconico Pedia, im@sparql (MIT License), and others. Names that change by scene or time are separated with “/”.",
       "ja": "呼び方はニコニコ大百科の呼称表・im@sparql (MIT License) などから。場面や時期で変わる呼び方は「／」で並べています。",
       "ko": "호칭은 니코니코 대백과의 호칭표·im@sparql (MIT License) 등을 참고했어요. 장면이나 시기에 따라 바뀌는 호칭은 ‘／’로 나열했어요.",
-      "note": "アイドルの画面"
+      "note": "アイドルの画面",
+      "zh-Hans": "称呼来自NICONICO大百科的称呼表、im@sparql（MIT License）等。因场合或时期而异的称呼用“／”并列。"
     },
     "calls.empty.message": {
       "en": "No names have been added in this direction yet.",
       "ja": "この向きの呼び方はまだ登録されていません。",
       "ko": "이 방향의 호칭은 아직 등록되지 않았어요.",
-      "note": "アイドルの画面"
+      "note": "アイドルの画面",
+      "zh-Hans": "尚未登记这个方向的称呼。"
     },
     "calls.empty.title": {
       "en": "No names used",
       "ja": "呼び方がありません",
       "ko": "호칭이 없어요",
-      "note": "アイドルの画面"
+      "note": "アイドルの画面",
+      "zh-Hans": "没有称呼"
     },
     "calls.incoming": {
       "args": [
@@ -45,7 +50,8 @@
       "en": "Calls {name}",
       "ja": "{name}を呼ぶ",
       "ko": "상대 → {name}",
-      "note": "向きの切り替え。相手がその人を呼ぶ"
+      "note": "向きの切り替え。相手がその人を呼ぶ",
+      "zh-Hans": "称呼{name}"
     },
     "calls.incoming_header": {
       "args": [
@@ -57,7 +63,8 @@
       "en": "Others → {name}",
       "ja": "相手 → {name}",
       "ko": "상대 → {name}",
-      "note": "列の題"
+      "note": "列の題",
+      "zh-Hans": "对方 → {name}"
     },
     "calls.open": {
       "args": [
@@ -69,7 +76,8 @@
       "en": "View {name}",
       "ja": "{name}を見る",
       "ko": "{name} 보기",
-      "note": "アイドルの画面"
+      "note": "アイドルの画面",
+      "zh-Hans": "查看{name}"
     },
     "calls.outgoing": {
       "args": [
@@ -81,7 +89,8 @@
       "en": "{name} calls",
       "ja": "{name}が呼ぶ",
       "ko": "{name} → 상대",
-      "note": "向きの切り替え。その人が相手を呼ぶ"
+      "note": "向きの切り替え。その人が相手を呼ぶ",
+      "zh-Hans": "{name}的称呼对象"
     },
     "calls.outgoing_header": {
       "args": [
@@ -93,7 +102,8 @@
       "en": "{name} → Others",
       "ja": "{name} → 相手",
       "ko": "{name} → 상대",
-      "note": "列の題"
+      "note": "列の題",
+      "zh-Hans": "{name} → 对方"
     },
     "calls.screen_title": {
       "args": [
@@ -105,37 +115,43 @@
       "en": "Names used by {name}",
       "ja": "{name}の呼び方",
       "ko": "{name}의 호칭",
-      "note": "アイドルの画面"
+      "note": "アイドルの画面",
+      "zh-Hans": "{name}的称呼"
     },
     "calls.search_empty.message": {
       "en": "Try a different name, reading, or name used.",
       "ja": "名前・読み・呼び方を変えてみてください。",
       "ko": "이름·읽는 법·호칭을 바꿔 보세요.",
-      "note": "アイドルの画面"
+      "note": "アイドルの画面",
+      "zh-Hans": "请更换名字、读音或称呼再试。"
     },
     "calls.search_empty.title": {
       "en": "No results",
       "ja": "見つかりません",
       "ko": "찾을 수 없어요",
-      "note": "アイドルの画面"
+      "note": "アイドルの画面",
+      "zh-Hans": "未找到"
     },
     "calls.search_prompt": {
       "en": "Search by name or name used",
       "ja": "名前・呼び方で探す",
       "ko": "이름·호칭으로 찾기",
-      "note": "アイドルの画面"
+      "note": "アイドルの画面",
+      "zh-Hans": "按名字、称呼搜索"
     },
     "calls.see_all": {
       "en": "Everyone",
       "ja": "全員",
       "ko": "전원",
-      "note": "呼び方の一覧を開くボタン"
+      "note": "呼び方の一覧を開くボタン",
+      "zh-Hans": "全员"
     },
     "calls.title": {
       "en": "Names used",
       "ja": "呼び方",
       "ko": "호칭",
-      "note": "アイドルの画面"
+      "note": "アイドルの画面",
+      "zh-Hans": "称呼"
     },
     "collected": {
       "en": "Heard live",
@@ -144,7 +160,8 @@
       "note": "現地で聴いた曲の札",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "已回收"
     },
     "copy.cv": {
       "en": "Copy CV name",
@@ -153,19 +170,22 @@
       "note": "アイドルの画面",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "复制CV名"
     },
     "copy.kana": {
       "en": "Copy reading",
       "ja": "よみをコピー",
       "ko": "읽는 법 복사",
-      "note": "アイドルの画面"
+      "note": "アイドルの画面",
+      "zh-Hans": "复制读音"
     },
     "copy.name": {
       "en": "Copy idol name",
       "ja": "アイドル名をコピー",
       "ko": "아이돌 이름 복사",
-      "note": "アイドルの画面"
+      "note": "アイドルの画面",
+      "zh-Hans": "复制偶像名"
     },
     "detail.more.a11y": {
       "en": "More",
@@ -174,49 +194,57 @@
       "note": "アイドルの詳細の右上の ⋮ の読み上げ",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "其他"
     },
     "edit.aliases": {
       "en": "Alternate names (comma-separated)",
       "ja": "別名 (カンマ区切り)",
       "ko": "별명 (쉼표로 구분)",
-      "note": "アイドルの画面"
+      "note": "アイドルの画面",
+      "zh-Hans": "别名（用逗号分隔）"
     },
     "edit.attribute": {
       "en": "Attribute (cute/cool/passion, etc.)",
       "ja": "属性 (cute/cool/passion 等)",
       "ko": "속성 (cute/cool/passion 등)",
-      "note": "アイドルの画面"
+      "note": "アイドルの画面",
+      "zh-Hans": "属性（cute/cool/passion 等）"
     },
     "edit.birth_place": {
       "en": "Birthplace",
       "ja": "出身地",
       "ko": "출신지",
-      "note": "アイドルの画面"
+      "note": "アイドルの画面",
+      "zh-Hans": "出生地"
     },
     "edit.birthday": {
       "en": "Birthday (MM-DD)",
       "ja": "誕生日 (MM-DD)",
       "ko": "생일 (MM-DD)",
-      "note": "アイドルの画面"
+      "note": "アイドルの画面",
+      "zh-Hans": "生日（MM-DD）"
     },
     "edit.blood_type": {
       "en": "Blood type",
       "ja": "血液型",
       "ko": "혈액형",
-      "note": "アイドルの画面"
+      "note": "アイドルの画面",
+      "zh-Hans": "血型"
     },
     "edit.category": {
       "en": "Category",
       "ja": "分類",
       "ko": "분류",
-      "note": "アイドルの画面"
+      "note": "アイドルの画面",
+      "zh-Hans": "分类"
     },
     "edit.color": {
       "en": "Color (#hex)",
       "ja": "カラー (#hex)",
       "ko": "컬러 (#hex)",
-      "note": "アイドルの画面"
+      "note": "アイドルの画面",
+      "zh-Hans": "颜色（#hex）"
     },
     "edit.color_footer": {
       "en": "Use #RRGGBB for the color. If you leave out #, it's added when you save.",
@@ -225,19 +253,22 @@
       "note": "入力欄の下の説明",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "颜色格式为 #RRGGBB。省略 # 时会在保存时补上。"
     },
     "edit.debut_date": {
       "en": "Date added (YYYY-MM-DD)",
       "ja": "実装日 (YYYY-MM-DD)",
       "ko": "실장일 (YYYY-MM-DD)",
-      "note": "ゲームに登場した日"
+      "note": "ゲームに登場した日",
+      "zh-Hans": "实装日（YYYY-MM-DD）"
     },
     "edit.kana": {
       "en": "Kana",
       "ja": "カナ",
       "ko": "가나",
-      "note": "アイドルの画面"
+      "note": "アイドルの画面",
+      "zh-Hans": "假名"
     },
     "edit.name": {
       "en": "Name",
@@ -246,19 +277,22 @@
       "note": "編集画面の見出しと入力欄",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "名字"
     },
     "edit.romaji": {
       "en": "Romaji",
       "ja": "ローマ字",
       "ko": "로마자",
-      "note": "アイドルの画面"
+      "note": "アイドルの画面",
+      "zh-Hans": "罗马字"
     },
     "edit.screen": {
       "en": "Edit idol",
       "ja": "アイドル編集",
       "ko": "아이돌 편집",
-      "note": "アイドルの画面"
+      "note": "アイドルの画面",
+      "zh-Hans": "编辑偶像"
     },
     "filter.show_cv_note": {
       "en": "Show CV names on a separate line when idol names are shown",
@@ -267,19 +301,22 @@
       "note": "「CV名を併記」の説明",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "显示偶像名时，另起一行显示CV名"
     },
     "gallery.action.add": {
       "en": "Add",
       "ja": "追加",
       "ko": "추가",
-      "note": "ギャラリーの見出し右の、画像を選んで足すボタン"
+      "note": "ギャラリーの見出し右の、画像を選んで足すボタン",
+      "zh-Hans": "添加"
     },
     "gallery.action.delete": {
       "en": "Delete",
       "ja": "削除",
       "ko": "삭제",
-      "note": "ギャラリーの画像の長押しメニュー。画像を消す"
+      "note": "ギャラリーの画像の長押しメニュー。画像を消す",
+      "zh-Hans": "删除"
     },
     "gallery.action.set_icon": {
       "en": "Make icon",
@@ -288,7 +325,8 @@
       "note": "ギャラリーの画像の長押しのメニュー",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "设为头像"
     },
     "gallery.action.set_primary_label": {
       "args": [
@@ -303,7 +341,8 @@
       "note": "汎用ギャラリー (GallerySectionView、今はユニット詳細) の長押しメニュー。label は呼称 (既定は gallery.primary_badge =「アイコン」)",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "设为{label}"
     },
     "gallery.empty_hint_label": {
       "args": [
@@ -318,7 +357,8 @@
       "note": "汎用ギャラリー (GallerySectionView) で画像が無いときの説明。label は呼称 (既定は「アイコン」)",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "添加图片后，第一张会成为{label}。"
     },
     "gallery.empty_hint_local": {
       "en": "When you add images, the first one becomes the icon. Images are saved only on this device and never sent anywhere.",
@@ -327,7 +367,8 @@
       "note": "ギャラリーが空のときの説明",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "添加图片后，第一张会成为头像。图片仅保存在此设备上，不会发送到任何地方。"
     },
     "gallery.empty_hint_widget_label": {
       "args": [
@@ -342,13 +383,15 @@
       "note": "アイドルのギャラリーで画像が無いときの説明。label は呼称 (既定は「アイコン」)",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "添加图片后，第一张会成为{label}。也可用于主屏幕小组件。"
     },
     "gallery.header": {
       "en": "Gallery",
       "ja": "ギャラリー",
       "ko": "갤러리",
-      "note": "取り込んだ画像のギャラリーの節の見出し (右に枚数)"
+      "note": "取り込んだ画像のギャラリーの節の見出し (右に枚数)",
+      "zh-Hans": "图库"
     },
     "gallery.long_press_hint_all": {
       "en": "Touch and hold to set the icon, include in the widget slideshow, or delete.",
@@ -357,7 +400,8 @@
       "note": "ギャラリーの下の説明",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "长按可切换头像设置、小组件幻灯片对象和删除。"
     },
     "gallery.long_press_hint_label": {
       "args": [
@@ -372,7 +416,8 @@
       "note": "汎用ギャラリー (GallerySectionView) の下の操作の案内。label は呼称 (既定は「アイコン」)",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "长按可设为{label}或删除。"
     },
     "gallery.long_press_hint_widget_label": {
       "args": [
@@ -387,19 +432,22 @@
       "note": "アイドルのギャラリーの下の操作の案内",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "长按可切换{label}设置和小组件幻灯片对象。"
     },
     "gallery.primary_badge": {
       "en": "Icon",
       "ja": "アイコン",
       "ko": "아이콘",
-      "note": "ギャラリーの先頭の画像に付くバッジ (その画像がアイコンになる)。iOS の GallerySectionView では呼称 (entityLabel) の既定値にも使う"
+      "note": "ギャラリーの先頭の画像に付くバッジ (その画像がアイコンになる)。iOS の GallerySectionView では呼称 (entityLabel) の既定値にも使う",
+      "zh-Hans": "头像"
     },
     "gallery.slideshow.add": {
       "en": "Add to slideshow",
       "ja": "スライドショーに入れる",
       "ko": "슬라이드쇼에 넣기",
-      "note": "ギャラリーの画像の長押しメニュー。ウィジェットのスライドショーに出す"
+      "note": "ギャラリーの画像の長押しメニュー。ウィジェットのスライドショーに出す",
+      "zh-Hans": "加入幻灯片"
     },
     "gallery.slideshow.excluded.a11y": {
       "en": "Not in slideshow",
@@ -408,19 +456,22 @@
       "note": "ギャラリーの画像の右下の印の読み上げ。ウィジェットのスライドショーに出さない画像",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "不在幻灯片中显示"
     },
     "gallery.slideshow.remove": {
       "en": "Remove from slideshow",
       "ja": "スライドショーから外す",
       "ko": "슬라이드쇼에서 빼기",
-      "note": "ギャラリーの画像の長押しメニュー。ウィジェットのスライドショーに出さない"
+      "note": "ギャラリーの画像の長押しメニュー。ウィジェットのスライドショーに出さない",
+      "zh-Hans": "从幻灯片中移除"
     },
     "history": {
       "en": "Appearance history",
       "ja": "出演履歴",
       "ko": "출연 기록",
-      "note": "アイドルの画面"
+      "note": "アイドルの画面",
+      "zh-Hans": "出演记录"
     },
     "history_count": {
       "args": [
@@ -438,7 +489,8 @@
       "note": "アイドルの画面",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "{count}项"
     },
     "icon.change.a11y": {
       "en": "Change icon photo",
@@ -447,13 +499,15 @@
       "note": "顔のアイコンを押すと写真を選べることの読み上げ",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "更改头像照片"
     },
     "list.filter_empty": {
       "en": "No matching idols",
       "ja": "該当するアイドルがいません",
       "ko": "해당하는 아이돌이 없어요",
-      "note": "アイドルの画面"
+      "note": "アイドルの画面",
+      "zh-Hans": "没有符合条件的偶像"
     },
     "list.filter_no_match": {
       "args": [
@@ -468,7 +522,8 @@
       "note": "名前で絞り込んだ結果が空のとき",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "没有与“{query}”匹配的偶像。"
     },
     "list.filter_prompt": {
       "en": "Filter by idol or CV name",
@@ -477,7 +532,8 @@
       "note": "アイドル一覧の名前の欄の薄い字",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "按偶像名、CV名筛选"
     },
     "list.search_empty": {
       "args": [
@@ -492,7 +548,8 @@
       "note": "アイドルの画面",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "没有与“{query}”匹配的偶像"
     },
     "list.search_prompt": {
       "en": "Idol or CV name",
@@ -501,7 +558,8 @@
       "note": "アイドルの画面",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "偶像名、CV名"
     },
     "list.sorted": {
       "args": [
@@ -516,7 +574,8 @@
       "note": "order は「年齢」「身長」など",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "按{order}排序"
     },
     "list.sorted_count": {
       "args": [
@@ -535,19 +594,22 @@
       },
       "ja": "{order}順 ・ {count}人",
       "ko": "{order}순 ・ {count}명",
-      "note": "order は「年齢」「身長」など"
+      "note": "order は「年齢」「身長」など",
+      "zh-Hans": "按{order}排序 · {count}人"
     },
     "list.tab.idols": {
       "en": "Idols",
       "ja": "アイドル",
       "ko": "아이돌",
-      "note": "一覧の上の切り替え (アイドル / ユニット)"
+      "note": "一覧の上の切り替え (アイドル / ユニット)",
+      "zh-Hans": "偶像"
     },
     "list.tab.units": {
       "en": "Units",
       "ja": "ユニット",
       "ko": "유닛",
-      "note": "一覧の上の切り替え (アイドル / ユニット)"
+      "note": "一覧の上の切り替え (アイドル / ユニット)",
+      "zh-Hans": "组合"
     },
     "list.target_empty.action": {
       "args": [
@@ -559,7 +621,8 @@
       "en": "Search by {target}",
       "ja": "{target}で探す",
       "ko": "{target}으로 찾기",
-      "note": "アイドルの画面"
+      "note": "アイドルの画面",
+      "zh-Hans": "按{target}搜索"
     },
     "list.target_empty.message": {
       "args": [
@@ -582,7 +645,8 @@
       },
       "ja": "「{query}」は{target}で {count} 人見つかります",
       "ko": "“{query}”은(는) {target}에서 {count}명 찾았어요",
-      "note": "アイドルの画面"
+      "note": "アイドルの画面",
+      "zh-Hans": "按{target}搜索“{query}”可找到{count}人"
     },
     "list.target_empty.title": {
       "args": [
@@ -594,13 +658,15 @@
       "en": "Not found by {target}",
       "ja": "{target}には見つかりません",
       "ko": "{target}에서는 찾을 수 없어요",
-      "note": "target は「アイドル名」か「CV名」"
+      "note": "target は「アイドル名」か「CV名」",
+      "zh-Hans": "按{target}搜索未找到"
     },
     "live_empty.message": {
       "en": "This idol's concert appearances and songs sung haven't been added yet.",
       "ja": "このアイドルのライブ出演・歌唱記録はまだ登録されていません。",
       "ko": "이 아이돌의 라이브 출연·가창 기록이 아직 등록되지 않았어요.",
-      "note": "アイドルの画面"
+      "note": "アイドルの画面",
+      "zh-Hans": "尚未登记此偶像的演唱会出演、演唱记录。"
     },
     "live_empty.title": {
       "en": "No concert info",
@@ -609,7 +675,8 @@
       "note": "アイドルの画面",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "没有演唱会信息"
     },
     "live_empty.title_records": {
       "en": "No concert records yet",
@@ -618,19 +685,22 @@
       "note": "アイドルの詳細のライブのタブが空のとき",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "还没有演唱会记录"
     },
     "live_songs": {
       "en": "Songs sung at concerts",
       "ja": "ライブ歌唱曲",
       "ko": "라이브 가창곡",
-      "note": "アイドルの画面"
+      "note": "アイドルの画面",
+      "zh-Hans": "演唱会演唱歌曲"
     },
     "look": {
       "en": "Look",
       "ja": "見た目",
       "ko": "외모",
-      "note": "アイドルの画面"
+      "note": "アイドルの画面",
+      "zh-Hans": "外貌"
     },
     "look_hairstyle": {
       "args": [
@@ -642,13 +712,15 @@
       "en": "Hairstyle: {label}",
       "ja": "{label}の髪型",
       "ko": "{label} 헤어스타일",
-      "note": "label は衣装や時期の名前"
+      "note": "label は衣装や時期の名前",
+      "zh-Hans": "{label}的发型"
     },
     "next_show": {
       "en": "Next appearance",
       "ja": "次の出演",
       "ko": "다음 출연",
-      "note": "アイドルの画面"
+      "note": "アイドルの画面",
+      "zh-Hans": "下次出演"
     },
     "pick_photo.a11y": {
       "en": "Pick photo",
@@ -657,7 +729,8 @@
       "note": "アイドルの画面",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "选择照片"
     },
     "picker.search_prompt": {
       "en": "Search by idol name",
@@ -666,7 +739,8 @@
       "note": "検索欄のヒント",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "按偶像名搜索"
     },
     "profile.birth_place": {
       "args": [
@@ -681,7 +755,8 @@
       "note": "同じ出身地のアイドルを探す札。place は出身地の名前 (データ)",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "{place}出身"
     },
     "profile.blood_type": {
       "args": [
@@ -696,7 +771,8 @@
       "note": "同じ血液型のアイドルを探す札",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "{type}型"
     },
     "profile.same": {
       "en": "Idols with the same profile",
@@ -705,7 +781,8 @@
       "note": "出身地・血液型などが同じアイドルを探す札の見出し",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "个人资料相同的偶像"
     },
     "similar.caption": {
       "en": "Idols with similar tags added",
@@ -714,13 +791,15 @@
       "note": "アイドルの画面",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "所加标签相似的偶像"
     },
     "similar.title": {
       "en": "Idols with similar tags",
       "ja": "タグが似ているアイドル",
       "ko": "태그가 비슷한 아이돌",
-      "note": "アイドルの画面"
+      "note": "アイドルの画面",
+      "zh-Hans": "标签相似的偶像"
     },
     "song_history.empty.message": {
       "args": [
@@ -736,19 +815,22 @@
       "en": "No records of {name} performing “{title}”",
       "ja": "{name} による「{title}」の披露記録はありません",
       "ko": "{name}의 ‘{title}’ 공연 기록이 없어요",
-      "note": "アイドルの画面"
+      "note": "アイドルの画面",
+      "zh-Hans": "没有{name}演唱“{title}”的演出记录"
     },
     "song_history.empty.title": {
       "en": "No performance history",
       "ja": "披露履歴がありません",
       "ko": "공연 기록이 없어요",
-      "note": "アイドルの画面"
+      "note": "アイドルの画面",
+      "zh-Hans": "没有演出记录"
     },
     "song_history.title": {
       "en": "Performance history",
       "ja": "披露履歴",
       "ko": "공연 기록",
-      "note": "アイドルの画面"
+      "note": "アイドルの画面",
+      "zh-Hans": "演出记录"
     },
     "songs_empty.message": {
       "en": "Original song info hasn't been added yet.",
@@ -757,7 +839,8 @@
       "note": "アイドルの画面",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "尚未登记原唱歌曲的信息。"
     },
     "songs_empty.message_units": {
       "en": "Original song and unit info hasn't been added yet.",
@@ -766,7 +849,8 @@
       "note": "アイドルの詳細の楽曲・ユニットのタブが空のとき",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "尚未登记原唱歌曲、所属组合的信息。"
     },
     "songs_empty.title": {
       "en": "No songs",
@@ -775,7 +859,8 @@
       "note": "アイドルの画面",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "没有歌曲"
     },
     "songs_empty.title_units": {
       "en": "No songs or units",
@@ -784,7 +869,8 @@
       "note": "アイドルの詳細の楽曲・ユニットのタブが空のとき",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "没有歌曲、组合"
     },
     "sort.age": {
       "en": "Age",
@@ -793,7 +879,8 @@
       "note": "アイドルの一覧の並び順。「{order}順」にも入る",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "年龄"
     },
     "sort.birthday": {
       "en": "Birthday",
@@ -802,7 +889,8 @@
       "note": "アイドルの一覧の並び順。「{order}順」にも入る",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "生日"
     },
     "sort.debut": {
       "en": "Debut date",
@@ -811,7 +899,8 @@
       "note": "アイドルの一覧の並び順。「{order}順」にも入る",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "出道日"
     },
     "sort.height": {
       "en": "Height",
@@ -820,7 +909,8 @@
       "note": "アイドルの一覧の並び順。「{order}順」にも入る",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "身高"
     },
     "sort.kana": {
       "en": "Japanese kana order",
@@ -829,7 +919,8 @@
       "note": "アイドルの一覧の並び順。「{order}順」にも入る",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "五十音顺序"
     },
     "sort.official": {
       "en": "Official order",
@@ -838,7 +929,8 @@
       "note": "アイドルの一覧の並び順。「{order}順」にも入る",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "官方顺序"
     },
     "sort.weight": {
       "en": "Weight",
@@ -847,37 +939,43 @@
       "note": "アイドルの一覧の並び順。「{order}順」にも入る",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "体重"
     },
     "speech.producer": {
       "en": "Name for Producer",
       "ja": "Pの呼び方",
       "ko": "P 호칭",
-      "note": "アイドルの画面"
+      "note": "アイドルの画面",
+      "zh-Hans": "对P的称呼"
     },
     "speech.title": {
       "en": "Way of speaking",
       "ja": "話し方",
       "ko": "말투",
-      "note": "アイドルの画面"
+      "note": "アイドルの画面",
+      "zh-Hans": "说话方式"
     },
     "stats.appearances": {
       "en": "Appearances",
       "ja": "出演",
       "ko": "출연",
-      "note": "数の札"
+      "note": "数の札",
+      "zh-Hans": "出演"
     },
     "stats.songs": {
       "en": "Songs sung",
       "ja": "歌唱曲",
       "ko": "가창곡",
-      "note": "数の札"
+      "note": "数の札",
+      "zh-Hans": "演唱歌曲"
     },
     "tab.profile": {
       "en": "Profile",
       "ja": "プロフィール",
       "ko": "프로필",
-      "note": "アイドルの画面"
+      "note": "アイドルの画面",
+      "zh-Hans": "个人资料"
     },
     "tab.songs_units": {
       "en": "Songs and units",
@@ -886,13 +984,15 @@
       "note": "アイドルの詳細のタブ",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "歌曲、组合"
     },
     "tags.add": {
       "en": "Add tag",
       "ja": "タグを追加",
       "ko": "태그 추가",
-      "note": "アイドルの画面"
+      "note": "アイドルの画面",
+      "zh-Hans": "添加标签"
     },
     "tags.empty.message": {
       "en": "Want to add a tag that sums up this idol?",
@@ -901,13 +1001,15 @@
       "note": "アイドルの画面",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "要不要添加一个能一句话形容这位偶像的标签？"
     },
     "tags.empty.title": {
       "en": "No tags yet",
       "ja": "タグはまだありません",
       "ko": "아직 태그가 없어요",
-      "note": "アイドルの画面"
+      "note": "アイドルの画面",
+      "zh-Hans": "还没有标签"
     },
     "tags.open": {
       "en": "View tag details",
@@ -916,7 +1018,8 @@
       "note": "アイドルの画面",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "查看标签详情"
     },
     "tags.remove": {
       "en": "Remove tag",
@@ -925,43 +1028,50 @@
       "note": "アイドルの画面",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "移除标签"
     },
     "tags.sign_in": {
       "en": "Sign in to tag and vote",
       "ja": "タグ付け・投票にはログインが必要です",
       "ko": "태그를 달거나 투표하려면 로그인해야 해요",
-      "note": "アイドルの画面"
+      "note": "アイドルの画面",
+      "zh-Hans": "添加标签和投票需要登录"
     },
     "target.cv": {
       "en": "CV name",
       "ja": "CV名",
       "ko": "CV 이름",
-      "note": "一覧の検索と表示で、アイドルの名前と声優の名前のどちらを使うか"
+      "note": "一覧の検索と表示で、アイドルの名前と声優の名前のどちらを使うか",
+      "zh-Hans": "CV名"
     },
     "target.name": {
       "en": "Idol name",
       "ja": "アイドル名",
       "ko": "아이돌 이름",
-      "note": "一覧の検索と表示で、アイドルの名前と声優の名前のどちらを使うか"
+      "note": "一覧の検索と表示で、アイドルの名前と声優の名前のどちらを使うか",
+      "zh-Hans": "偶像名"
     },
     "units": {
       "en": "Units",
       "ja": "所属ユニット",
       "ko": "소속 유닛",
-      "note": "アイドルの画面"
+      "note": "アイドルの画面",
+      "zh-Hans": "所属组合"
     },
     "units_without_songs": {
       "en": "Units without songs",
       "ja": "曲なしユニット",
       "ko": "곡이 없는 유닛",
-      "note": "アイドルの画面"
+      "note": "アイドルの画面",
+      "zh-Hans": "没有歌曲的组合"
     },
     "write.my_pick": {
       "en": "Changing my idol",
       "ja": "担当の切り替え",
       "ko": "담당 전환",
-      "note": "保存に失敗したときの「〇〇に失敗しました」に入る名前"
+      "note": "保存に失敗したときの「〇〇に失敗しました」に入る名前",
+      "zh-Hans": "切换担当"
     }
   }
 }

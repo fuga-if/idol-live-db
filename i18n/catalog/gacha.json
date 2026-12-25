@@ -9,7 +9,8 @@
       "en": "Couldn't draw. Check your connection and try again",
       "ja": "引けませんでした。通信を確かめてもう一度どうぞ",
       "ko": "뽑지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요",
-      "note": "称号ガチャ"
+      "note": "称号ガチャ",
+      "zh-Hans": "未能抽取。请检查网络后再试一次"
     },
     "error.draw_title": {
       "en": "Couldn't draw",
@@ -18,7 +19,8 @@
       "note": "ガチャを引けなかったときの見出し",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "未能抽取"
     },
     "error.title": {
       "en": "Something went wrong",
@@ -27,13 +29,15 @@
       "note": "称号ガチャ",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "出了点问题"
     },
     "error.wear": {
       "en": "Couldn't put it on your card",
       "ja": "名刺に付けられませんでした",
       "ko": "명함에 달지 못했어요",
-      "note": "称号ガチャ"
+      "note": "称号ガチャ",
+      "zh-Hans": "未能佩戴到名片"
     },
     "error.wear_title": {
       "en": "Couldn't put it on",
@@ -42,55 +46,64 @@
       "note": "称号を名刺に付けられなかったときの見出し",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "未能佩戴"
     },
     "points.title": {
       "en": "Ways to earn points",
       "ja": "ポイントがつくこと",
       "ko": "포인트 얻는 방법",
-      "note": "称号ガチャ"
+      "note": "称号ガチャ",
+      "zh-Hans": "获得积分的方式"
     },
     "pool.all": {
       "en": "All",
       "ja": "すべて",
       "ko": "전체",
-      "note": "ブランドを絞らない"
+      "note": "ブランドを絞らない",
+      "zh-Hans": "全部"
     },
     "pool.brand": {
       "en": "Brand",
       "ja": "ブランド",
       "ko": "브랜드",
-      "note": "見出し"
+      "note": "見出し",
+      "zh-Hans": "企划"
     },
     "pool.count": {
       "en": "Possible titles",
       "ja": "当たる候補",
       "ko": "나올 수 있는 칭호",
-      "note": "数の見出し"
+      "note": "数の見出し",
+      "zh-Hans": "可抽到的候选"
     },
     "pool.counting": {
       "en": "Counting…",
       "ja": "数えています…",
       "ko": "세는 중…",
-      "note": "称号ガチャ"
+      "note": "称号ガチャ",
+      "zh-Hans": "正在统计…"
     },
     "pool.unit": {
       "en": "items",
       "ja": "件",
       "ko": "개",
-      "note": "当たる候補の数に付く単位"
+      "note": "当たる候補の数に付く単位",
+      "zh-Hans": "项"
     },
     "rates.by_brand": {
       "en": "Pick a brand",
       "ja": "ブランドを選ぶ",
       "ko": "브랜드 선택",
-      "note": "ブランドを絞って引くときの値段"
+      "note": "ブランドを絞って引くときの値段",
+      "zh-Hans": "选择企划"
     },
     "rates.cost": {
       "en": "Price per draw",
       "ja": "1回の値段",
       "ko": "1회 가격",
-      "note": "称号ガチャ"
+      "note": "称号ガチャ",
+      "zh-Hans": "每次价格"
     },
     "rates.cost_value": {
       "args": [
@@ -106,25 +119,29 @@
       "en": "{one} pt · 10 draws {ten} pt",
       "ja": "{one}pt　10回 {ten}pt",
       "ko": "{one}pt · 10회 {ten}pt",
-      "note": "1 回と 10 回の値段"
+      "note": "1 回と 10 回の値段",
+      "zh-Hans": "{one}pt　10次 {ten}pt"
     },
     "rates.kinds": {
       "en": "What you can get",
       "ja": "出るもの",
       "ko": "나오는 칭호",
-      "note": "称号ガチャ"
+      "note": "称号ガチャ",
+      "zh-Hans": "可抽到的内容"
     },
     "rates.rarity": {
       "en": "Rarity",
       "ja": "レア度",
       "ko": "레어도",
-      "note": "称号ガチャ"
+      "note": "称号ガチャ",
+      "zh-Hans": "稀有度"
     },
     "rates.title": {
       "en": "Prices and odds",
       "ja": "値段と出る割合",
       "ko": "가격과 확률",
-      "note": "称号ガチャ"
+      "note": "称号ガチャ",
+      "zh-Hans": "价格与概率"
     },
     "show.balance_many": {
       "args": [
@@ -139,7 +156,8 @@
       },
       "ja": "あと{count}pt",
       "ko": "{count}pt 남음",
-      "note": "残りの P ポイント (10 回引いたとき)"
+      "note": "残りの P ポイント (10 回引いたとき)",
+      "zh-Hans": "还剩{count}pt"
     },
     "show.balance_one": {
       "args": [
@@ -154,13 +172,15 @@
       },
       "ja": "残り {count}pt",
       "ko": "잔여 {count}pt",
-      "note": "残りの P ポイント (1 回引いたとき)"
+      "note": "残りの P ポイント (1 回引いたとき)",
+      "zh-Hans": "剩余{count}pt"
     },
     "show.flip": {
       "en": "Flip",
       "ja": "めくる",
       "ko": "열기",
-      "note": "当たりを見せるボタン"
+      "note": "当たりを見せるボタン",
+      "zh-Hans": "翻开"
     },
     "show.flip_count": {
       "args": [
@@ -175,19 +195,22 @@
       },
       "ja": "{count}枚めくる",
       "ko": "{count}장 열기",
-      "note": "当たりをまとめて見せるボタン"
+      "note": "当たりをまとめて見せるボタン",
+      "zh-Hans": "翻开{count}张"
     },
     "show.see_titles": {
       "en": "View titles",
       "ja": "称号を見る",
       "ko": "칭호 보기",
-      "note": "称号ガチャ"
+      "note": "称号ガチャ",
+      "zh-Hans": "查看称号"
     },
     "show.skip": {
       "en": "Skip",
       "ja": "スキップ",
       "ko": "건너뛰기",
-      "note": "演出を飛ばすボタン"
+      "note": "演出を飛ばすボタン",
+      "zh-Hans": "跳过"
     },
     "show.start.a11y": {
       "en": "Start the show",
@@ -196,79 +219,92 @@
       "note": "幕の全面のタップの読み上げ",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "开演"
     },
     "show.tap_to_start": {
       "en": "Tap to start the show",
       "ja": "タップで開演",
       "ko": "탭해서 개막",
-      "note": "称号ガチャ"
+      "note": "称号ガチャ",
+      "zh-Hans": "轻点开演"
     },
     "show.worn": {
       "en": "Added to your card",
       "ja": "名刺に付けました",
       "ko": "명함에 달았어요",
-      "note": "称号ガチャ"
+      "note": "称号ガチャ",
+      "zh-Hans": "已佩戴到名片"
     },
     "sign_in": {
       "en": "Sign in to draw",
       "ja": "ガチャを引くにはログインが必要です",
       "ko": "가챠를 뽑으려면 로그인해야 해요",
-      "note": "称号ガチャ"
+      "note": "称号ガチャ",
+      "zh-Hans": "抽卡需要登录"
     },
     "title": {
       "en": "Title gacha",
       "ja": "称号ガチャ",
       "ko": "칭호 가챠",
-      "note": "機能名。ポイントで引いて称号を集める"
+      "note": "機能名。ポイントで引いて称号を集める",
+      "zh-Hans": "称号抽卡"
     },
     "titles.cancel": {
       "en": "Cancel",
       "ja": "やめる",
       "ko": "취소",
-      "note": "何もせず閉じる"
+      "note": "何もせず閉じる",
+      "zh-Hans": "取消"
     },
     "titles.collected": {
       "en": "Titles collected",
       "ja": "集めた称号",
       "ko": "모은 칭호",
-      "note": "称号ガチャ"
+      "note": "称号ガチャ",
+      "zh-Hans": "收集的称号"
     },
     "titles.empty": {
       "en": "No titles yet",
       "ja": "まだ称号がありません",
       "ko": "아직 칭호가 없어요",
-      "note": "称号ガチャ"
+      "note": "称号ガチャ",
+      "zh-Hans": "还没有称号"
     },
     "titles.empty_note": {
       "en": "Draw to win titles for songs, idols, units, and shows",
       "ja": "ガチャを引くと、曲・アイドル・ユニット・公演の称号が当たります",
       "ko": "가챠를 뽑으면 곡·아이돌·유닛·공연 칭호를 얻을 수 있어요",
-      "note": "称号ガチャ"
+      "note": "称号ガチャ",
+      "zh-Hans": "抽卡可获得歌曲、偶像、组合和场次的称号"
     },
     "titles.none": {
       "en": "No title",
       "ja": "付けない",
       "ko": "달지 않기",
-      "note": "名刺に称号を付けない"
+      "note": "名刺に称号を付けない",
+      "zh-Hans": "不佩戴"
     },
     "titles.take_off": {
       "en": "Remove from card",
       "ja": "名刺から外す",
       "ko": "명함에서 떼기",
-      "note": "称号ガチャ"
+      "note": "称号ガチャ",
+      "zh-Hans": "从名片取下"
     },
     "titles.title": {
       "en": "Titles",
       "ja": "称号",
       "ko": "칭호",
-      "note": "画面の題"
+      "note": "画面の題",
+      "zh-Hans": "称号"
     },
     "titles.wear": {
       "en": "Put on card",
       "ja": "名刺に付ける",
       "ko": "명함에 달기",
-      "note": "称号ガチャ"
+      "note": "称号ガチャ",
+      "zh-Hans": "佩戴到名片"
     }
   }
 }

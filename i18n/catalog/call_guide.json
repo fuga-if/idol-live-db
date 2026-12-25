@@ -9,7 +9,8 @@
       "en": "A call guide marks what to shout on each line of the lyrics. You can add calls right from the Lyrics tab.",
       "ja": "歌詞の行ごとに「ここでこう叫ぶ」を書き込むのがコールガイドです。歌詞タブから直接付けられます。",
       "ko": "가사 한 줄마다 ‘여기서 이렇게 외친다’를 적어 두는 것이 콜 가이드예요. 가사 탭에서 바로 달 수 있어요.",
-      "note": "コールガイドのまとめの画面"
+      "note": "コールガイドのまとめの画面",
+      "zh-Hans": "Call指南就是在每行歌词上写下“这里这样喊”。可以直接在歌词标签页中添加。"
     },
     "as_of": {
       "args": [
@@ -21,7 +22,8 @@
       "en": "As of {time} (may be up to 30 min behind).",
       "ja": "{time}時点の情報です (最大 30 分ほど遅れます)。",
       "ko": "{time} 기준 정보예요 (최대 30분 정도 늦을 수 있어요).",
-      "note": "time は「3分前」のような書式済みの時刻"
+      "note": "time は「3分前」のような書式済みの時刻",
+      "zh-Hans": "这是{time}的信息（最多延迟约30分钟）。"
     },
     "dropped": {
       "args": [
@@ -36,7 +38,8 @@
       },
       "ja": "{count} 曲は、この端末の曲一覧に出ない曲 (別バージョン等) のため表示していません。",
       "ko": "{count}곡은 이 기기의 곡 목록에 나오지 않는 곡 (다른 버전 등)이라서 표시하지 않았어요.",
-      "note": "コールガイドのまとめの画面"
+      "note": "コールガイドのまとめの画面",
+      "zh-Hans": "有{count}首因不在本设备的歌曲列表中（其他版本等）而未显示。"
     },
     "edit.added": {
       "args": [
@@ -52,7 +55,8 @@
       "en": "Added calls ({count} calls, {lines} lines)",
       "ja": "コールを付けた ({count}件・{lines}行)",
       "ko": "콜 추가 ({count}건 · {lines}줄)",
-      "note": "編集の行"
+      "note": "編集の行",
+      "zh-Hans": "添加了Call（{count}个、{lines}行）"
     },
     "edit.removed": {
       "args": [
@@ -64,7 +68,8 @@
       "en": "Deleted calls ({count} → 0)",
       "ja": "コールを削除した ({count}件→0)",
       "ko": "콜 삭제 ({count}건→0)",
-      "note": "編集の行"
+      "note": "編集の行",
+      "zh-Hans": "删除了Call（{count}个→0）"
     },
     "edit.updated": {
       "args": [
@@ -80,7 +85,8 @@
       "en": "Updated calls ({before} → {after})",
       "ja": "コールを更新 ({before}→{after}件)",
       "ko": "콜 수정 ({before}→{after}건)",
-      "note": "編集の行"
+      "note": "編集の行",
+      "zh-Hans": "更新了Call（{before}→{after}个）"
     },
     "load_failed": {
       "args": [
@@ -95,7 +101,8 @@
       "note": "コールガイドのまとめの画面",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "未能获取Call指南信息（{reason}）"
     },
     "load_failed_network": {
       "en": "Couldn't load call guide info (connection error)",
@@ -104,7 +111,8 @@
       "note": "コールガイドの一覧の取得の失敗",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "未能获取Call指南信息（网络错误）"
     },
     "network_error": {
       "en": "Connection error",
@@ -113,7 +121,8 @@
       "note": "コールガイドの情報を取れなかった理由",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "网络错误"
     },
     "open_tag": {
       "args": [
@@ -125,25 +134,29 @@
       "en": "See the “{tag}” tag",
       "ja": "「{tag}」タグを見る",
       "ko": "‘{tag}’ 태그 보기",
-      "note": "リンク"
+      "note": "リンク",
+      "zh-Hans": "查看“{tag}”标签"
     },
     "recent.empty.message": {
       "en": "When someone writes calls, they show up here.",
       "ja": "誰かがコールを書き込むと、ここに残ります。",
       "ko": "누군가 콜을 달면 여기에 남아요.",
-      "note": "空の画面の説明"
+      "note": "空の画面の説明",
+      "zh-Hans": "有人写下Call后，会记录在这里。"
     },
     "recent.empty.title": {
       "en": "No edits yet",
       "ja": "まだ編集がありません",
       "ko": "아직 편집이 없어요",
-      "note": "空の画面の題"
+      "note": "空の画面の題",
+      "zh-Hans": "还没有编辑"
     },
     "recent.title": {
       "en": "Recent edits",
       "ja": "最近の編集",
       "ko": "최근 편집",
-      "note": "見出し"
+      "note": "見出し",
+      "zh-Hans": "最近的编辑"
     },
     "row.detail": {
       "args": [
@@ -159,7 +172,8 @@
       "en": "{lines} lines · {calls} calls",
       "ja": "{lines}行・{calls}コール",
       "ko": "{lines}줄 · 콜 {calls}개",
-      "note": "曲の行"
+      "note": "曲の行",
+      "zh-Hans": "{lines}行、{calls}个Call"
     },
     "sign_in_message": {
       "en": "You need to sign in to write a call guide.",
@@ -168,50 +182,58 @@
       "note": "ログインを促すダイアログの本文",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "编写Call指南需要登录。"
     },
     "sign_in_to_write": {
       "en": "Sign in to write",
       "ja": "ログインして書く",
       "ko": "로그인하고 쓰기",
-      "note": "ボタン"
+      "note": "ボタン",
+      "zh-Hans": "登录并编写"
     },
     "stat.tagged": {
       "en": "Tagged call songs",
       "ja": "コール曲タグ",
       "ko": "콜 곡 태그",
-      "note": "数の札"
+      "note": "数の札",
+      "zh-Hans": "Call曲标签"
     },
     "stat.wanted": {
       "en": "Writers wanted",
       "ja": "書き手募集中",
       "ko": "작성자 모집",
-      "note": "数の札。タグはあるがコールがまだ無い曲の数"
+      "note": "数の札。タグはあるがコールがまだ無い曲の数",
+      "zh-Hans": "招募编写者"
     },
     "stat.with_guide": {
       "en": "With guide",
       "ja": "ガイドあり",
       "ko": "가이드 있음",
-      "note": "数の札"
+      "note": "数の札",
+      "zh-Hans": "有指南"
     },
     "wanted.empty.message": {
       "en": "Every song tagged “コール曲” (call song) has a guide for now.",
       "ja": "「コール曲」タグが付いた曲は、いまのところ全部書かれています。",
       "ko": "“コール曲” (콜 곡) 태그가 달린 곡은 지금 모두 작성되어 있어요.",
       "note": "空の画面の説明。コール曲 はサーバのタグ名",
-      "verbatim_ok": true
+      "verbatim_ok": true,
+      "zh-Hans": "带有“Call曲”标签的歌曲目前都已写好。"
     },
     "wanted.empty.title": {
       "en": "No songs missing a guide",
       "ja": "未整備の曲はありません",
       "ko": "콜이 비어 있는 곡이 없어요",
-      "note": "空の画面の題"
+      "note": "空の画面の題",
+      "zh-Hans": "没有待完善的歌曲"
     },
     "wanted.title": {
       "en": "Tagged as a call song, no guide yet",
       "ja": "コール曲タグが付いているのに未整備",
       "ko": "콜 곡 태그가 있지만 콜이 없는 곡",
-      "note": "見出し"
+      "note": "見出し",
+      "zh-Hans": "有Call曲标签但尚未完善"
     },
     "wanted.title_count": {
       "args": [
@@ -226,13 +248,15 @@
       },
       "ja": "コール曲タグが付いているのに未整備 ({count}曲)",
       "ko": "콜 곡 태그가 있지만 콜이 없는 곡 ({count}곡)",
-      "note": "見出し"
+      "note": "見出し",
+      "zh-Hans": "有Call曲标签但尚未完善（{count}首）"
     },
     "wanted.truncated": {
       "en": "Showing the top 100 by tag votes.",
       "ja": "ここに出ているのは、タグの票が多い順に上位 100 件です。",
       "ko": "태그 표가 많은 순으로 상위 100건만 보여요.",
-      "note": "コールガイドのまとめの画面"
+      "note": "コールガイドのまとめの画面",
+      "zh-Hans": "这里显示的是标签票数最多的前100首。"
     },
     "wanted.without_lyrics": {
       "args": [
@@ -247,20 +271,23 @@
       },
       "ja": "歌詞が未登録の {count} 曲は、歌詞が入るまで書けません。",
       "ko": "가사가 등록되지 않은 {count}곡은 가사가 들어올 때까지 쓸 수 없어요.",
-      "note": "コールガイドのまとめの画面"
+      "note": "コールガイドのまとめの画面",
+      "zh-Hans": "{count}首尚未登记歌词的歌曲，要等歌词登记后才能编写。"
     },
     "with_calls.empty.message": {
       "en": "Start with a song tagged “コール曲” (call song).",
       "ja": "「コール曲」タグの付いた曲から書き始められます。",
       "ko": "“コール曲” (콜 곡) 태그가 달린 곡부터 쓸 수 있어요.",
       "note": "空の画面の説明。コール曲 はサーバのタグ名",
-      "verbatim_ok": true
+      "verbatim_ok": true,
+      "zh-Hans": "可以从带有“Call曲”标签的歌曲开始编写。"
     },
     "with_calls.empty.title": {
       "en": "No call guides yet",
       "ja": "まだコールガイドがありません",
       "ko": "아직 콜 가이드가 없어요",
-      "note": "空の画面の題"
+      "note": "空の画面の題",
+      "zh-Hans": "还没有Call指南"
     },
     "with_calls.title": {
       "args": [
@@ -275,19 +302,22 @@
       },
       "ja": "コールガイドがある曲 ({count}曲)",
       "ko": "콜 가이드가 있는 곡 ({count}곡)",
-      "note": "見出し"
+      "note": "見出し",
+      "zh-Hans": "有Call指南的歌曲（{count}首）"
     },
     "with_calls.truncated": {
       "en": "Showing the 200 most recently updated songs.",
       "ja": "ここに出ているのは、最近更新された 200 曲です。",
       "ko": "최근에 업데이트된 200곡만 보여요.",
-      "note": "コールガイドのまとめの画面"
+      "note": "コールガイドのまとめの画面",
+      "zh-Hans": "这里显示的是最近更新的200首。"
     },
     "write": {
       "en": "Write",
       "ja": "書く",
       "ko": "쓰기",
-      "note": "ボタン"
+      "note": "ボタン",
+      "zh-Hans": "编写"
     }
   }
 }

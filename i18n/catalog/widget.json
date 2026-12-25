@@ -16,7 +16,8 @@
       "note": "ウィジェットの編集で選ぶものの種類 (OshiEntity)",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "偶像"
     },
     "intent.next_image.title": {
       "en": "Next image",
@@ -28,7 +29,8 @@
       "note": "ウィジェットのタップで次の画像にする操作の名前",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "下一张图片"
     },
     "intent.select.description": {
       "en": "Pick the idol to show in the widget.",
@@ -40,7 +42,8 @@
       "note": "ウィジェットの編集 (SelectOshiIntent) の説明",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "选择要在小组件中显示的偶像。"
     },
     "intent.select.idol": {
       "en": "Idol",
@@ -52,7 +55,8 @@
       "note": "ウィジェットの編集の項目の名前",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "偶像"
     },
     "intent.select.title": {
       "en": "Pick your idol",
@@ -64,7 +68,8 @@
       "note": "ウィジェットの編集 (SelectOshiIntent) の題",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "选择担当"
     },
     "next_live.days_left": {
       "args": [
@@ -76,7 +81,8 @@
       "en": "Days left: {days}",
       "ja": "あと{days}日",
       "ko": "{days}일 남음",
-      "note": "次のライブまでの残り"
+      "note": "次のライブまでの残り",
+      "zh-Hans": "还有{days}天"
     },
     "next_live.description": {
       "en": "Shows a countdown to your next concert.",
@@ -85,19 +91,22 @@
       "note": "ウィジェットの選択画面の説明",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "显示距离最近一场演唱会的倒计时。"
     },
     "next_live.empty": {
       "en": "No upcoming concerts",
       "ja": "次のライブ情報なし",
       "ko": "다음 라이브 정보 없음",
-      "note": "次のライブが無いとき"
+      "note": "次のライブが無いとき",
+      "zh-Hans": "没有下一场演唱会的信息"
     },
     "next_live.title": {
       "en": "Next concert",
       "ja": "次のライブ",
       "ko": "다음 라이브",
-      "note": "次のライブのウィジェットの名前と見出し"
+      "note": "次のライブのウィジェットの名前と見出し",
+      "zh-Hans": "下一场演唱会"
     },
     "next_live.today": {
       "en": "Today",
@@ -106,7 +115,8 @@
       "note": "次のライブまでの残り (当日)",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "就在今天！"
     },
     "next_live.today_short": {
       "en": "Today",
@@ -115,13 +125,15 @@
       "note": "次のライブまでの残り (当日。Android)",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "今天"
     },
     "oshi.add_image": {
       "en": "Add an image in the app",
       "ja": "アプリで画像を追加",
       "ko": "앱에서 이미지 추가",
-      "note": "担当の画像のウィジェットに画像が無いとき"
+      "note": "担当の画像のウィジェットに画像が無いとき",
+      "zh-Hans": "在应用中添加图片"
     },
     "oshi.add_image_hint": {
       "en": "You can import one from the idol's page",
@@ -130,7 +142,8 @@
       "note": "担当の画像のウィジェットに画像が無いとき",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "可在偶像详情中导入"
     },
     "oshi.choose": {
       "en": "Pick your idol",
@@ -139,7 +152,8 @@
       "note": "担当の画像のウィジェットで担当を選んでいないとき",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "选择担当"
     },
     "oshi.configure.empty.message": {
       "en": "Import images from an idol's page in the app to see them listed here.",
@@ -148,7 +162,8 @@
       "note": "担当の画像のウィジェットの設定画面 (Android)",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "在应用的偶像详情中导入图片后，会显示在这里。"
     },
     "oshi.configure.empty.title": {
       "en": "No idols to show.",
@@ -157,7 +172,8 @@
       "note": "担当の画像のウィジェットの設定画面 (Android)",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "没有可显示的偶像。"
     },
     "oshi.configure.note": {
       "en": "Pick the idol to show in the widget. Idols with imported images are listed.",
@@ -166,7 +182,8 @@
       "note": "担当の画像のウィジェットの設定画面 (Android)",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "选择要在小组件中显示的偶像。这里会列出已导入图片的偶像。"
     },
     "oshi.configure.search": {
       "en": "Filter by name or brand",
@@ -175,7 +192,8 @@
       "note": "担当の画像のウィジェットの設定画面 (Android)",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "按名字、企划筛选"
     },
     "oshi.configure.title": {
       "en": "Pick your idol",
@@ -184,7 +202,8 @@
       "note": "担当の画像のウィジェットの設定画面 (Android)",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "选择担当"
     },
     "oshi.launch.description": {
       "en": "Shows images of the idol you pick. Tap to open the app.",
@@ -193,7 +212,8 @@
       "note": "ウィジェットの選択画面の説明",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "显示所选偶像的图片。轻点可打开应用。"
     },
     "oshi.launch.title": {
       "en": "My idol's image (tap to open app)",
@@ -202,7 +222,8 @@
       "note": "ウィジェットの名前",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "担当图片（轻点打开应用）"
     },
     "oshi.switch.description": {
       "en": "Shows images of the idol you pick. Tap to switch to the next image.",
@@ -211,7 +232,8 @@
       "note": "ウィジェットの選択画面の説明",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "显示所选偶像的图片。轻点可切换到下一张图片。"
     },
     "oshi.switch.title": {
       "en": "My idol's image (tap to switch)",
@@ -220,7 +242,8 @@
       "note": "ウィジェットの名前",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "担当图片（轻点切换）"
     },
     "ticket.description": {
       "en": "Shows up to 3 events with ticket deadlines coming up.",
@@ -229,19 +252,22 @@
       "note": "ウィジェットの選択画面の説明",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "显示门票即将截止的活动，最多3个。"
     },
     "ticket.empty": {
       "en": "No ticket deadlines soon",
       "ja": "締切近いチケットなし",
       "ko": "마감이 가까운 티켓 없음",
-      "note": "チケット締切のウィジェットに出すものが無いとき"
+      "note": "チケット締切のウィジェットに出すものが無いとき",
+      "zh-Hans": "没有即将截止的门票"
     },
     "ticket.title": {
       "en": "Ticket deadlines",
       "ja": "チケット締切",
       "ko": "티켓 마감",
-      "note": "チケット締切のウィジェットの名前と見出し"
+      "note": "チケット締切のウィジェットの名前と見出し",
+      "zh-Hans": "门票截止"
     },
     "today_song.description": {
       "en": "Picks and shows a different song each day.",
@@ -250,13 +276,15 @@
       "note": "ウィジェットの選択画面の説明",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "每天挑选1首歌曲显示。"
     },
     "today_song.preparing": {
       "en": "Getting the song of the day ready",
       "ja": "今日の1曲を準備中",
       "ko": "오늘의 한 곡 준비 중",
-      "note": "まだ曲が決まっていないとき"
+      "note": "まだ曲が決まっていないとき",
+      "zh-Hans": "正在准备今日一曲"
     },
     "today_song.preparing_hint": {
       "en": "It appears once the data has loaded",
@@ -265,13 +293,15 @@
       "note": "今日の1曲がまだ無いときの説明",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "数据获取完成后会显示"
     },
     "today_song.title": {
       "en": "Song of the day",
       "ja": "今日の1曲",
       "ko": "오늘의 한 곡",
-      "note": "今日の1曲のウィジェットの名前と見出し"
+      "note": "今日の1曲のウィジェットの名前と見出し",
+      "zh-Hans": "今日一曲"
     }
   }
 }

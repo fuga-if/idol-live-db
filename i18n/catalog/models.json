@@ -12,7 +12,8 @@
       "note": "書いた人の名前が無いとき (ノート・コールガイドの編集)",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "匿名"
     },
     "badge.bronze": {
       "en": "Bronze",
@@ -21,7 +22,8 @@
       "note": "編集の貢献のバッジの段",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "铜牌"
     },
     "badge.gold": {
       "en": "Gold",
@@ -30,7 +32,8 @@
       "note": "編集の貢献のバッジの段",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "金牌"
     },
     "badge.none": {
       "en": "None",
@@ -39,7 +42,8 @@
       "note": "編集の貢献のバッジの段",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "无"
     },
     "badge.platinum": {
       "en": "Platinum",
@@ -48,7 +52,8 @@
       "note": "編集の貢献のバッジの段",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "白金"
     },
     "badge.silver": {
       "en": "Silver",
@@ -57,7 +62,8 @@
       "note": "編集の貢献のバッジの段",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "银牌"
     },
     "banner.done": {
       "args": [
@@ -69,7 +75,8 @@
       "en": "{total} total",
       "ja": "{total} 件",
       "ko": "{total}건",
-      "note": "ライブのバナーの取り込みの結果"
+      "note": "ライブのバナーの取り込みの結果",
+      "zh-Hans": "{total}个"
     },
     "banner.done_added": {
       "args": [
@@ -85,7 +92,8 @@
       "en": "{total} total ({added} new)",
       "ja": "{total} 件 (新しく {added} 件)",
       "ko": "{total}건 (새로 {added}건)",
-      "note": "ライブのバナーの取り込みの結果"
+      "note": "ライブのバナーの取り込みの結果",
+      "zh-Hans": "{total}个（新增{added}个）"
     },
     "banner.done_added_failed": {
       "args": [
@@ -105,7 +113,8 @@
       "en": "{total} total ({added} new) · {failed} not imported",
       "ja": "{total} 件 (新しく {added} 件)・取り込めなかった {failed} 件",
       "ko": "{total}건 (새로 {added}건) · 가져오지 못한 것 {failed}건",
-      "note": "ライブのバナーの取り込みの結果"
+      "note": "ライブのバナーの取り込みの結果",
+      "zh-Hans": "{total}个（新增{added}个），{failed}个未能导入"
     },
     "banner.done_failed": {
       "args": [
@@ -121,13 +130,15 @@
       "en": "{total} total · {failed} not imported",
       "ja": "{total} 件・取り込めなかった {failed} 件",
       "ko": "{total}건 · 가져오지 못한 것 {failed}건",
-      "note": "ライブのバナーの取り込みの結果"
+      "note": "ライブのバナーの取り込みの結果",
+      "zh-Hans": "{total}个，{failed}个未能导入"
     },
     "banner.loading": {
       "en": "Loading…",
       "ja": "読み込み中…",
       "ko": "불러오는 중…",
-      "note": "ライブのバナーの取り込みの状態"
+      "note": "ライブのバナーの取り込みの状態",
+      "zh-Hans": "加载中…"
     },
     "birthday": {
       "args": [
@@ -143,7 +154,8 @@
       "en": "{month}/{day}",
       "ja": "{month}月{day}日",
       "ko": "{month}월 {day}일",
-      "note": "アイドルの誕生日"
+      "note": "アイドルの誕生日",
+      "zh-Hans": "{month}月{day}日"
     },
     "calendar_event.untitled": {
       "en": "(No title)",
@@ -152,7 +164,8 @@
       "note": "端末のカレンダーの、題の無い予定",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "（无标题）"
     },
     "calendar_note.city": {
       "args": [
@@ -167,7 +180,8 @@
       "note": "端末のカレンダーに書く予定のメモ",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "城市：{city}"
     },
     "calendar_note.venue": {
       "args": [
@@ -182,43 +196,50 @@
       "note": "端末のカレンダーに書く予定のメモ",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "场馆：{venue}"
     },
     "call_emphasis.normal": {
       "en": "Standard",
       "ja": "通常",
       "ko": "보통",
-      "note": "コールの強さ"
+      "note": "コールの強さ",
+      "zh-Hans": "普通"
     },
     "call_emphasis.optional": {
       "en": "Up to you",
       "ja": "おこのみで",
       "ko": "자유롭게",
-      "note": "コールの強さ"
+      "note": "コールの強さ",
+      "zh-Hans": "随意"
     },
     "call_emphasis.performer_request": {
       "en": "Performer request",
       "ja": "演者要望",
       "ko": "출연자 요청",
-      "note": "コールの強さ"
+      "note": "コールの強さ",
+      "zh-Hans": "演出者要求"
     },
     "call_sheet.checking": {
       "en": "Checking the text in the image…",
       "ja": "画像の字を確かめています…",
       "ko": "이미지의 글자를 확인하는 중…",
-      "note": "コール表の画像を読んでいる間"
+      "note": "コール表の画像を読んでいる間",
+      "zh-Hans": "正在核对图片中的文字…"
     },
     "call_sheet.transcribing": {
       "en": "ChatGPT is transcribing…",
       "ja": "ChatGPT が書き写しています…",
       "ko": "ChatGPT가 옮겨 적는 중…",
-      "note": "コール表の画像を読んでいる間"
+      "note": "コール表の画像を読んでいる間",
+      "zh-Hans": "ChatGPT 正在抄录…"
     },
     "call_timing.after": {
       "en": "Echo",
       "ja": "追っかけ",
       "ko": "후창",
-      "note": "コールのタイミング"
+      "note": "コールのタイミング",
+      "zh-Hans": "跟喊"
     },
     "call_timing.after_hint": {
       "en": "Respond after hearing the phrase. This is the main style for iM@S.",
@@ -227,13 +248,15 @@
       "note": "コールのタイミングの説明",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "听完这句再回应。偶像大师以这种为主。"
     },
     "call_timing.over": {
       "en": "With the vocals",
       "ja": "同時",
       "ko": "동시",
-      "note": "コールのタイミング"
+      "note": "コールのタイミング",
+      "zh-Hans": "同时"
     },
     "call_timing.over_hint": {
       "en": "Shout over the vocals. Same timing as the lyrics.",
@@ -242,85 +265,99 @@
       "note": "コールのタイミングの説明",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "叠喊在歌声上，和歌词同时。"
     },
     "card_field.attended": {
       "en": "List of shows attended",
       "ja": "参加した公演の一覧",
       "ko": "참가한 공연 목록",
-      "note": "P名刺に載せる項目"
+      "note": "P名刺に載せる項目",
+      "zh-Hans": "参加过的场次列表"
     },
     "card_field.brand_labels": {
       "en": "Brand names",
       "ja": "ブランド名",
       "ko": "브랜드 이름",
-      "note": "P名刺に載せる項目"
+      "note": "P名刺に載せる項目",
+      "zh-Hans": "企划名称"
     },
     "card_field.links": {
       "en": "Links",
       "ja": "リンク",
       "ko": "링크",
-      "note": "P名刺に載せる項目"
+      "note": "P名刺に載せる項目",
+      "zh-Hans": "链接"
     },
     "card_field.message": {
       "en": "Message",
       "ja": "ひとこと",
       "ko": "한마디",
-      "note": "P名刺に載せる項目"
+      "note": "P名刺に載せる項目",
+      "zh-Hans": "一句话"
     },
     "card_field.next": {
       "en": "Next show",
       "ja": "次の現場",
       "ko": "다음 라이브",
-      "note": "P名刺に載せる項目 (次に行く公演)"
+      "note": "P名刺に載せる項目 (次に行く公演)",
+      "zh-Hans": "下一场"
     },
     "card_field.show_count": {
       "en": "Shows attended",
       "ja": "参加公演数",
       "ko": "참가 공연 수",
-      "note": "P名刺に載せる項目"
+      "note": "P名刺に載せる項目",
+      "zh-Hans": "参加场次数"
     },
     "card_field.since": {
       "en": "Producer since",
       "ja": "P歴",
       "ko": "P 경력",
-      "note": "P名刺に載せる項目 (プロデューサー歴)"
+      "note": "P名刺に載せる項目 (プロデューサー歴)",
+      "zh-Hans": "P龄"
     },
     "card_field.song_count": {
       "en": "Songs heard live",
       "ja": "回収曲数",
       "ko": "회수한 곡 수",
-      "note": "P名刺に載せる項目"
+      "note": "P名刺に載せる項目",
+      "zh-Hans": "回收歌曲数"
     },
     "clap.back_beat": {
       "en": "Offbeat",
       "ja": "裏拍",
       "ko": "엇박",
-      "note": "コールガイドの手拍子"
+      "note": "コールガイドの手拍子",
+      "zh-Hans": "反拍"
     },
     "clap.four_on_floor": {
       "en": "Four-on-the-floor",
       "ja": "4つ打ち",
       "ko": "정박",
-      "note": "コールガイドの手拍子"
+      "note": "コールガイドの手拍子",
+      "zh-Hans": "每拍打"
     },
     "clap.no_call": {
       "en": "No call",
       "ja": "コールなし",
       "ko": "콜 없음",
-      "note": "コールガイドの手拍子 (声を出さない所)"
+      "note": "コールガイドの手拍子 (声を出さない所)",
+      "zh-Hans": "不喊Call"
     },
     "collect_filter.collected": {
       "en": "Heard live only",
       "ja": "回収済のみ",
       "ko": "회수한 곡만",
-      "note": "楽曲の絞り込みの「現地回収」"
+      "note": "楽曲の絞り込みの「現地回収」",
+      "zh-Hans": "仅已回收"
     },
     "collect_filter.uncollected": {
       "en": "Not heard live only",
       "ja": "未回収のみ",
       "ko": "미회수 곡만",
-      "note": "楽曲の絞り込みの「現地回収」"
+      "note": "楽曲の絞り込みの「現地回収」",
+      "zh-Hans": "仅未回收"
     },
     "collection.performed": {
       "args": [
@@ -340,13 +377,15 @@
       "en": "Performed songs heard live: {collected}/{total} ({percent}%)",
       "ja": "披露済み {collected}/{total}（{percent}%）",
       "ko": "공연한 곡 {collected}/{total} ({percent}%)",
-      "note": "ライブで披露された曲のうち回収した数"
+      "note": "ライブで披露された曲のうち回収した数",
+      "zh-Hans": "已演出 {collected}/{total}（{percent}%）"
     },
     "edit.anonymous": {
       "en": "Anonymous Producer",
       "ja": "名無しのプロデューサー",
       "ko": "이름 없는 프로듀서",
-      "note": "編集した人の表示名が無いとき"
+      "note": "編集した人の表示名が無いとき",
+      "zh-Hans": "无名制作人"
     },
     "edit.empty_value": {
       "en": "(Empty)",
@@ -355,7 +394,8 @@
       "note": "編集履歴の値",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "（空）"
     },
     "edit.item_count": {
       "args": [
@@ -373,7 +413,8 @@
       "note": "編集履歴の値 (並びの数)",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "{count}条"
     },
     "edit.no": {
       "en": "No",
@@ -382,7 +423,8 @@
       "note": "編集履歴の値 (真偽)",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "无"
     },
     "edit.null_value": {
       "en": "(None)",
@@ -391,7 +433,8 @@
       "note": "編集履歴の値",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "（无）"
     },
     "edit.yes": {
       "en": "Yes",
@@ -400,7 +443,8 @@
       "note": "編集履歴の値 (真偽)",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "有"
     },
     "filter_title.events": {
       "args": [
@@ -412,7 +456,8 @@
       "en": "{label} concerts",
       "ja": "{label}のライブ",
       "ko": "{label} 라이브",
-      "note": "絞り込んだ一覧の題。label はブランド"
+      "note": "絞り込んだ一覧の題。label はブランド",
+      "zh-Hans": "{label}的演唱会"
     },
     "filter_title.events_year": {
       "args": [
@@ -424,7 +469,8 @@
       "en": "{year} concerts",
       "ja": "{year}年のライブ",
       "ko": "{year}년 라이브",
-      "note": "絞り込んだ一覧の題"
+      "note": "絞り込んだ一覧の題",
+      "zh-Hans": "{year}年的演唱会"
     },
     "filter_title.idols": {
       "args": [
@@ -436,7 +482,8 @@
       "en": "{label} idols",
       "ja": "{label}のアイドル",
       "ko": "{label} 아이돌",
-      "note": "絞り込んだ一覧の題。label はブランド・星座・属性・髪型"
+      "note": "絞り込んだ一覧の題。label はブランド・星座・属性・髪型",
+      "zh-Hans": "{label}的偶像"
     },
     "filter_title.idols_blood": {
       "args": [
@@ -448,7 +495,8 @@
       "en": "Idols with blood type {type}",
       "ja": "{type}型のアイドル",
       "ko": "{type}형 아이돌",
-      "note": "絞り込んだ一覧の題 (血液型)"
+      "note": "絞り込んだ一覧の題 (血液型)",
+      "zh-Hans": "{type}型血的偶像"
     },
     "filter_title.idols_month": {
       "args": [
@@ -460,7 +508,8 @@
       "en": "Idols born in month {month}",
       "ja": "{month}月生まれのアイドル",
       "ko": "{month}월생 아이돌",
-      "note": "絞り込んだ一覧の題"
+      "note": "絞り込んだ一覧の題",
+      "zh-Hans": "{month}月出生的偶像"
     },
     "filter_title.idols_place": {
       "args": [
@@ -472,7 +521,8 @@
       "en": "Idols from {place}",
       "ja": "{place}出身のアイドル",
       "ko": "{place} 출신 아이돌",
-      "note": "絞り込んだ一覧の題"
+      "note": "絞り込んだ一覧の題",
+      "zh-Hans": "{place}出身的偶像"
     },
     "filter_title.shows_date": {
       "args": [
@@ -484,7 +534,8 @@
       "en": "Shows on {date}",
       "ja": "{date}の公演",
       "ko": "{date} 공연",
-      "note": "絞り込んだ一覧の題"
+      "note": "絞り込んだ一覧の題",
+      "zh-Hans": "{date}的场次"
     },
     "filter_title.shows_venue": {
       "args": [
@@ -496,7 +547,8 @@
       "en": "Shows at {venue}",
       "ja": "{venue}での公演",
       "ko": "{venue} 공연",
-      "note": "絞り込んだ一覧の題"
+      "note": "絞り込んだ一覧の題",
+      "zh-Hans": "{venue}的场次"
     },
     "filter_title.songs": {
       "args": [
@@ -508,7 +560,8 @@
       "en": "{label} songs",
       "ja": "{label}の楽曲",
       "ko": "{label} 곡",
-      "note": "絞り込んだ一覧の題。label はブランド・曲の種類"
+      "note": "絞り込んだ一覧の題。label はブランド・曲の種類",
+      "zh-Hans": "{label}的歌曲"
     },
     "filter_title.songs_creator": {
       "args": [
@@ -520,7 +573,8 @@
       "en": "Songs credited to {name}",
       "ja": "{name}が関わった楽曲",
       "ko": "{name} 참여 곡",
-      "note": "絞り込んだ一覧の題。name は作詞・作曲・編曲した人"
+      "note": "絞り込んだ一覧の題。name は作詞・作曲・編曲した人",
+      "zh-Hans": "{name}参与的歌曲"
     },
     "filter_title.songs_year": {
       "args": [
@@ -532,25 +586,29 @@
       "en": "Songs released in {year}",
       "ja": "{year}年リリースの楽曲",
       "ko": "{year}년 발매 곡",
-      "note": "絞り込んだ一覧の題"
+      "note": "絞り込んだ一覧の題",
+      "zh-Hans": "{year}年发行的歌曲"
     },
     "image_import.brand": {
       "en": "Brand",
       "ja": "ブランド",
       "ko": "브랜드",
-      "note": "画像の一括取り込みの対象の種類"
+      "note": "画像の一括取り込みの対象の種類",
+      "zh-Hans": "企划"
     },
     "image_import.cleared": {
       "en": "All custom images deleted",
       "ja": "カスタム画像を全削除しました",
       "ko": "커스텀 이미지를 모두 삭제했어요",
-      "note": "画像の一括取り込みの状態"
+      "note": "画像の一括取り込みの状態",
+      "zh-Hans": "已删除全部自定义图片"
     },
     "image_import.fetching": {
       "en": "Getting data…",
       "ja": "データ取得中...",
       "ko": "데이터 받는 중...",
-      "note": "画像の一括取り込みの状態"
+      "note": "画像の一括取り込みの状態",
+      "zh-Hans": "正在获取数据…"
     },
     "image_import.finished": {
       "args": [
@@ -566,13 +624,15 @@
       "en": "Done: {imported} imported, {failed} failed",
       "ja": "完了: {imported}件成功, {failed}件失敗",
       "ko": "완료: 성공 {imported}건, 실패 {failed}건",
-      "note": "画像の一括取り込みの結果"
+      "note": "画像の一括取り込みの結果",
+      "zh-Hans": "完成：成功{imported}个，失败{failed}个"
     },
     "image_import.idol": {
       "en": "Idol",
       "ja": "アイドル",
       "ko": "아이돌",
-      "note": "画像の一括取り込みの対象の種類"
+      "note": "画像の一括取り込みの対象の種類",
+      "zh-Hans": "偶像"
     },
     "image_import.progress": {
       "args": [
@@ -588,13 +648,15 @@
       "en": "Downloading {imported}/{total}…",
       "ja": "{imported}/{total} ダウンロード中...",
       "ko": "{imported}/{total} 내려받는 중...",
-      "note": "画像の一括取り込みの状態"
+      "note": "画像の一括取り込みの状態",
+      "zh-Hans": "下载中 {imported}/{total}…"
     },
     "image_import.unit": {
       "en": "Unit",
       "ja": "ユニット",
       "ko": "유닛",
-      "note": "画像の一括取り込みの対象の種類"
+      "note": "画像の一括取り込みの対象の種類",
+      "zh-Hans": "组合"
     },
     "input.counter": {
       "args": [
@@ -613,49 +675,57 @@
       "note": "入力欄の下の文字数",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "{length} / {max}字"
     },
     "lyric_joiner.full": {
       "en": "Join with a full-width space",
       "ja": "全角空白でくっつける",
       "ko": "전각 공백으로 붙이기",
-      "note": "歌詞の 2 行をつなぐときのメニュー"
+      "note": "歌詞の 2 行をつなぐときのメニュー",
+      "zh-Hans": "用全角空格连接"
     },
     "lyric_joiner.half": {
       "en": "Join with a half-width space",
       "ja": "半角空白でくっつける",
       "ko": "반각 공백으로 붙이기",
-      "note": "歌詞の 2 行をつなぐときのメニュー"
+      "note": "歌詞の 2 行をつなぐときのメニュー",
+      "zh-Hans": "用半角空格连接"
     },
     "lyric_joiner.none": {
       "en": "Join without a space",
       "ja": "空白なしでくっつける",
       "ko": "공백 없이 붙이기",
-      "note": "歌詞の 2 行をつなぐときのメニュー"
+      "note": "歌詞の 2 行をつなぐときのメニュー",
+      "zh-Hans": "不加空格连接"
     },
     "lyrics_report.copied": {
       "en": "Copied from a lyrics site or other service",
       "ja": "歌詞サイト・他サービスからの転載",
       "ko": "가사 사이트·다른 서비스에서 옮겨 온 가사",
-      "note": "歌詞を報告する理由"
+      "note": "歌詞を報告する理由",
+      "zh-Hans": "转载自歌词网站或其他服务"
     },
     "lyrics_report.other": {
       "en": "Other",
       "ja": "その他",
       "ko": "기타",
-      "note": "歌詞を報告する理由"
+      "note": "歌詞を報告する理由",
+      "zh-Hans": "其他"
     },
     "lyrics_report.rights": {
       "en": "Removal request from the rights holder",
       "ja": "権利者としての削除の求め",
       "ko": "권리자로서 삭제 요청",
-      "note": "歌詞を報告する理由"
+      "note": "歌詞を報告する理由",
+      "zh-Hans": "权利人要求删除"
     },
     "lyrics_report.wrong": {
       "en": "Errors in the lyrics",
       "ja": "歌詞の誤り",
       "ko": "가사 오류",
-      "note": "歌詞を報告する理由"
+      "note": "歌詞を報告する理由",
+      "zh-Hans": "歌词有误"
     },
     "mark.application": {
       "en": "Applied",
@@ -664,7 +734,8 @@
       "note": "チケットの申込の記録",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "申请"
     },
     "mark.attended": {
       "en": "Attended",
@@ -673,7 +744,8 @@
       "note": "自分の記録の印",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "参加"
     },
     "mark.collected": {
       "en": "Heard live",
@@ -682,13 +754,15 @@
       "note": "自分の記録の印",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "已回收"
     },
     "mark.favorite": {
       "en": "Favorite",
       "ja": "お気に入り",
       "ko": "즐겨찾기",
-      "note": "自分の記録の印"
+      "note": "自分の記録の印",
+      "zh-Hans": "收藏"
     },
     "mark.glowsticks": {
       "en": "Glow sticks cracked",
@@ -697,7 +771,8 @@
       "note": "自分の記録の印",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "折过的荧光棒"
     },
     "mark.lyric_likes": {
       "en": "Lyric likes",
@@ -706,7 +781,8 @@
       "note": "歌詞の好きな行に付ける印",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "喜欢这句"
     },
     "mark.mastery": {
       "en": "Familiarity",
@@ -715,13 +791,15 @@
       "note": "自分の記録の印",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "熟练度"
     },
     "mark.note": {
       "en": "Note",
       "ja": "メモ",
       "ko": "메모",
-      "note": "自分の記録の印"
+      "note": "自分の記録の印",
+      "zh-Hans": "备注"
     },
     "mark.owned": {
       "en": "Owned",
@@ -730,13 +808,15 @@
       "note": "自分の記録の印",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "拥有"
     },
     "mark.seat": {
       "en": "Seat",
       "ja": "座席",
       "ko": "좌석",
-      "note": "自分の記録の印"
+      "note": "自分の記録の印",
+      "zh-Hans": "座位"
     },
     "mark.watched": {
       "en": "Watched",
@@ -745,31 +825,36 @@
       "note": "自分の記録の印 (アーカイブ・円盤などであとから見た)",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "观看"
     },
     "mastery.heard": {
       "en": "Heard",
       "ja": "聞いた",
       "ko": "들었음",
-      "note": "習熟度の段の名前 (4 文字以内)"
+      "note": "習熟度の段の名前 (4 文字以内)",
+      "zh-Hans": "听过"
     },
     "mastery.learned": {
       "en": "Learned",
       "ja": "覚えた",
       "ko": "외웠음",
-      "note": "習熟度の段の名前 (4 文字以内)"
+      "note": "習熟度の段の名前 (4 文字以内)",
+      "zh-Hans": "记住了"
     },
     "mastery.mostly": {
       "en": "Mostly",
       "ja": "だいたい",
       "ko": "거의",
-      "note": "習熟度の段の名前 (4 文字以内)"
+      "note": "習熟度の段の名前 (4 文字以内)",
+      "zh-Hans": "大致会"
     },
     "mastery.perfect": {
       "en": "Perfect",
       "ja": "完璧",
       "ko": "완벽",
-      "note": "習熟度の段の名前 (4 文字以内)"
+      "note": "習熟度の段の名前 (4 文字以内)",
+      "zh-Hans": "完美"
     },
     "mastery.preset": {
       "args": [
@@ -781,13 +866,15 @@
       "en": "{steps} levels",
       "ja": "{steps}段",
       "ko": "{steps}단계",
-      "note": "習熟度の段数を選ぶボタン"
+      "note": "習熟度の段数を選ぶボタン",
+      "zh-Hans": "{steps}级"
     },
     "mastery.unset": {
       "en": "Not set",
       "ja": "未設定",
       "ko": "미설정",
-      "note": "習熟度の段が付いていない"
+      "note": "習熟度の段が付いていない",
+      "zh-Hans": "未设置"
     },
     "poll_rank.place": {
       "args": [
@@ -799,37 +886,43 @@
       "en": "#{rank}",
       "ja": "第{rank}位",
       "ko": "{rank}위",
-      "note": "お題の順位"
+      "note": "お題の順位",
+      "zh-Hans": "第{rank}名"
     },
     "poll_rank.winner": {
       "en": "Winner",
       "ja": "優勝",
       "ko": "우승",
-      "note": "お題の順位"
+      "note": "お題の順位",
+      "zh-Hans": "冠军"
     },
     "poll_sort.created": {
       "en": "Date created",
       "ja": "作成日順",
       "ko": "작성일순",
-      "note": "お題の一覧の並び"
+      "note": "お題の一覧の並び",
+      "zh-Hans": "按创建日期"
     },
     "poll_sort.deadline": {
       "en": "Deadline",
       "ja": "締切日順",
       "ko": "마감일순",
-      "note": "お題の一覧の並び"
+      "note": "お題の一覧の並び",
+      "zh-Hans": "按截止日期"
     },
     "poll_sort.remaining": {
       "en": "Days left",
       "ja": "残り日数順",
       "ko": "남은 일수순",
-      "note": "お題の一覧の並び"
+      "note": "お題の一覧の並び",
+      "zh-Hans": "按剩余天数"
     },
     "poll_sort.votes": {
       "en": "Votes",
       "ja": "票数順",
       "ko": "득표순",
-      "note": "お題の一覧の並び"
+      "note": "お題の一覧の並び",
+      "zh-Hans": "按票数"
     },
     "reseed.failed": {
       "args": [
@@ -841,7 +934,8 @@
       "en": "Failed: {detail}",
       "ja": "失敗: {detail}",
       "ko": "실패: {detail}",
-      "note": "マイページの診断の「reseed 結果」"
+      "note": "マイページの診断の「reseed 結果」",
+      "zh-Hans": "失败：{detail}"
     },
     "reseed.none": {
       "en": "Not run",
@@ -850,49 +944,57 @@
       "note": "マイページの診断の「reseed 結果」",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "未执行"
     },
     "revert.already": {
       "en": "Skipped (already reverted)",
       "ja": "スキップ (revert 済み)",
       "ko": "건너뜀 (이미 되돌림)",
-      "note": "編集の差戻しの結果"
+      "note": "編集の差戻しの結果",
+      "zh-Hans": "已跳过（已 revert）"
     },
     "revert.conflict": {
       "en": "Skipped (edited later)",
       "ja": "スキップ (後続編集あり)",
       "ko": "건너뜀 (이후 편집 있음)",
-      "note": "編集の差戻しの結果"
+      "note": "編集の差戻しの結果",
+      "zh-Hans": "已跳过（之后有编辑）"
     },
     "revert.failed": {
       "en": "Failed",
       "ja": "失敗",
       "ko": "실패",
-      "note": "編集の差戻しの結果"
+      "note": "編集の差戻しの結果",
+      "zh-Hans": "失败"
     },
     "revert.forbidden": {
       "en": "No permission",
       "ja": "権限なし",
       "ko": "권한 없음",
-      "note": "編集の差戻しの結果"
+      "note": "編集の差戻しの結果",
+      "zh-Hans": "无权限"
     },
     "revert.not_applied": {
       "en": "Not applied",
       "ja": "未適用",
       "ko": "적용 안 됨",
-      "note": "編集の差戻しの結果"
+      "note": "編集の差戻しの結果",
+      "zh-Hans": "未应用"
     },
     "revert.not_found": {
       "en": "Not found",
       "ja": "対象なし",
       "ko": "대상 없음",
-      "note": "編集の差戻しの結果"
+      "note": "編集の差戻しの結果",
+      "zh-Hans": "无对象"
     },
     "revert.reverted": {
       "en": "Reverted",
       "ja": "巻き戻し済み",
       "ko": "되돌림 완료",
-      "note": "編集の差戻しの結果"
+      "note": "編集の差戻しの結果",
+      "zh-Hans": "已撤回"
     },
     "series.counts": {
       "args": [
@@ -908,7 +1010,8 @@
       "en": "{cds} CDs / {songs} songs",
       "ja": "{cds}枚 / {songs}曲",
       "ko": "CD {cds}장 / {songs}곡",
-      "note": "CD シリーズの枚数と曲数"
+      "note": "CD シリーズの枚数と曲数",
+      "zh-Hans": "{cds}张 / {songs}首"
     },
     "song_sort.collected_count": {
       "en": "Times heard live",
@@ -917,7 +1020,8 @@
       "note": "曲の並び",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "按现场回收次数"
     },
     "song_sort.collected_rate": {
       "en": "Heard-live rate",
@@ -926,7 +1030,8 @@
       "note": "曲の並び",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "按回收率"
     },
     "song_sort.performances": {
       "en": "Times performed",
@@ -935,7 +1040,8 @@
       "note": "曲を選ぶ画面の並び",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "按演出次数"
     },
     "song_sort.release_date": {
       "en": "Release date",
@@ -944,7 +1050,8 @@
       "note": "曲を選ぶ画面の並び",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "按发行日期"
     },
     "sync.full_resync_needed": {
       "en": "Full resync needed",
@@ -953,13 +1060,15 @@
       "note": "データの同期の状態",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "需要重新同步全部数据"
     },
     "sync.idle": {
       "en": "Waiting",
       "ja": "待機中",
       "ko": "대기 중",
-      "note": "データの同期の状態"
+      "note": "データの同期の状態",
+      "zh-Hans": "待机中"
     },
     "sync.last": {
       "args": [
@@ -974,7 +1083,8 @@
       "note": "データの同期の状態",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "上次同步：{date}"
     },
     "sync.running": {
       "args": [
@@ -989,49 +1099,57 @@
       "note": "データの同期の状態。name はコアが返す種類の名前",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "正在同步{name}…"
     },
     "ticket_date.archive_end": {
       "en": "Archive ends",
       "ja": "アーカイブ終了",
       "ko": "아카이브 종료",
-      "note": "配信アーカイブを見られる最後の日"
+      "note": "配信アーカイブを見られる最後の日",
+      "zh-Hans": "回放结束"
     },
     "timeline_lane.live": {
       "en": "Concerts",
       "ja": "ライブ",
       "ko": "라이브",
-      "note": "年表の段の名前"
+      "note": "年表の段の名前",
+      "zh-Hans": "演唱会"
     },
     "timeline_lane.milestone": {
       "en": "Milestones",
       "ja": "節目",
       "ko": "이정표",
-      "note": "年表の段の名前 (サービス開始・アニメ放送など)"
+      "note": "年表の段の名前 (サービス開始・アニメ放送など)",
+      "zh-Hans": "里程碑"
     },
     "timeline_lane.music": {
       "en": "Songs",
       "ja": "楽曲",
       "ko": "곡",
-      "note": "年表の段の名前"
+      "note": "年表の段の名前",
+      "zh-Hans": "歌曲"
     },
     "timeline_lane.other": {
       "en": "Other",
       "ja": "その他",
       "ko": "기타",
-      "note": "年表の段の名前 (リリイベ・ラジオ・配信番組など)"
+      "note": "年表の段の名前 (リリイベ・ラジオ・配信番組など)",
+      "zh-Hans": "其他"
     },
     "write.add_tag": {
       "en": "Adding to My tags",
       "ja": "マイタグの追加",
       "ko": "마이 태그 추가",
-      "note": "書き込みに失敗した操作の名前"
+      "note": "書き込みに失敗した操作の名前",
+      "zh-Hans": "添加我的标签"
     },
     "write.remove_tag": {
       "en": "Deleting from My tags",
       "ja": "マイタグの削除",
       "ko": "마이 태그 삭제",
-      "note": "書き込みに失敗した操作の名前"
+      "note": "書き込みに失敗した操作の名前",
+      "zh-Hans": "删除我的标签"
     }
   }
 }

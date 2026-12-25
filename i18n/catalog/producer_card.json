@@ -9,7 +9,8 @@
       "en": "Delete",
       "ja": "削除",
       "ko": "삭제",
-      "note": "名刺を消す"
+      "note": "名刺を消す",
+      "zh-Hans": "删除"
     },
     "action.delete_failed": {
       "en": "Couldn't delete",
@@ -18,55 +19,64 @@
       "note": "理由が分からないときの失敗の文",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "未能删除"
     },
     "action.remove": {
       "en": "Remove",
       "ja": "外す",
       "ko": "빼기",
-      "note": "名刺から外す"
+      "note": "名刺から外す",
+      "zh-Hans": "移除"
     },
     "action.scan_qr": {
       "en": "Scan QR",
       "ja": "QR を読む",
       "ko": "QR 읽기",
-      "note": "名刺を受け取るボタン"
+      "note": "名刺を受け取るボタン",
+      "zh-Hans": "扫描 QR 码"
     },
     "case.add.a11y": {
       "en": "Add a card",
       "ja": "名刺を足す",
       "ko": "명함 추가",
-      "note": "+ ボタンの読み上げ"
+      "note": "+ ボタンの読み上げ",
+      "zh-Hans": "添加名片"
     },
     "case.delete_failed": {
       "en": "Couldn't delete the card",
       "ja": "名刺を消せませんでした",
       "ko": "명함을 삭제하지 못했어요",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "未能删除名片"
     },
     "case.empty.message": {
       "en": "Scan someone's Producer card QR at a venue, or take a photo of a paper card to import it, and it's kept here under the show where you received it.",
       "ja": "会場で相手の P名刺の QR を読むか、紙の名刺を撮って取り込むと、受け取った公演ごとにここへしまわれます。",
       "ko": "공연장에서 상대의 P 명함 QR을 읽거나 종이 명함을 찍어 넣으면, 받은 공연별로 여기에 모여요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "在场馆扫描对方P名片的 QR 码，或拍摄纸质名片导入后，会按收到名片的场次收在这里。"
     },
     "case.empty.title": {
       "en": "No cards yet",
       "ja": "まだ名刺がありません",
       "ko": "아직 명함이 없어요",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "还没有名片"
     },
     "case.import_paper": {
       "en": "Import a paper card",
       "ja": "紙の名刺を取り込む",
       "ko": "종이 명함 넣기",
-      "note": "メニューの項目"
+      "note": "メニューの項目",
+      "zh-Hans": "导入纸质名片"
     },
     "case.no_show": {
       "en": "Cards not linked to a show",
       "ja": "公演に紐づかない名刺",
       "ko": "공연에 연결하지 않은 명함",
-      "note": "公演ごとの節の見出し"
+      "note": "公演ごとの節の見出し",
+      "zh-Hans": "未关联场次的名片"
     },
     "case.paper_with_summary": {
       "args": [
@@ -78,61 +88,71 @@
       "en": "Paper card · {summary}",
       "ja": "紙の名刺 · {summary}",
       "ko": "종이 명함 · {summary}",
-      "note": "summary は担当の名前や参加公演の数"
+      "note": "summary は担当の名前や参加公演の数",
+      "zh-Hans": "纸质名片 · {summary}"
     },
     "case.save_failed": {
       "en": "Couldn't add to the card holder",
       "ja": "名刺入れに入れられませんでした",
       "ko": "명함첩에 넣지 못했어요",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "未能放入名片夹"
     },
     "case.shared_oshi": {
       "en": "Same idol",
       "ja": "担当被り",
       "ko": "담당 겹침",
-      "note": "自分と同じ担当がいる名刺の札"
+      "note": "自分と同じ担当がいる名刺の札",
+      "zh-Hans": "同担"
     },
     "case.title": {
       "en": "Card holder",
       "ja": "名刺入れ",
       "ko": "명함첩",
-      "note": "受け取った名刺を入れておく画面の名前"
+      "note": "受け取った名刺を入れておく画面の名前",
+      "zh-Hans": "名片夹"
     },
     "case.unit": {
       "en": "cards",
       "ja": "枚",
       "ko": "장",
-      "note": "名刺の数の単位 (12枚)"
+      "note": "名刺の数の単位 (12枚)",
+      "zh-Hans": "张"
     },
     "case.unreadable": {
       "en": "Unreadable card",
       "ja": "読めない名刺",
       "ko": "읽을 수 없는 명함",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "无法读取的名片"
     },
     "common.first_venue": {
       "en": "First time at the same venue",
       "ja": "はじめて同じ会場",
       "ko": "처음 같은 공연장에 있던 날",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "第一次在同一场馆"
     },
     "common.none": {
       "en": "None",
       "ja": "なし",
       "ko": "없음",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "无"
     },
     "common.oshi": {
       "en": "Same idol",
       "ja": "同じ担当",
       "ko": "같은 담당",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "相同的担当"
     },
     "common.shows": {
       "en": "At the same show",
       "ja": "同じ公演にいた",
       "ko": "같은 공연에 있던 횟수",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "去过同一场"
     },
     "common.times": {
       "args": [
@@ -147,25 +167,29 @@
       },
       "ja": "{count}回",
       "ko": "{count}회",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "{count}次"
     },
     "common.title": {
       "en": "What you have in common",
       "ja": "あなたとの共通点",
       "ko": "나와의 공통점",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "你们的共同点"
     },
     "corners.note": {
       "en": "Line up the round handles with the card's four corners to flatten and crop it as if it were taken from directly above.",
       "ja": "丸い取っ手を名刺の四隅に合わせると、真上から撮ったように平らにして切り抜きます。",
       "ko": "둥근 손잡이를 명함의 네 모서리에 맞추면, 바로 위에서 찍은 것처럼 펴서 잘라 내요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "把圆形控点对准名片的四个角，就会像从正上方拍摄一样拉平并裁剪。"
     },
     "corners.title": {
       "en": "Adjust corners",
       "ja": "四隅を直す",
       "ko": "모서리 맞추기",
-      "note": "撮った名刺の四隅を直す"
+      "note": "撮った名刺の四隅を直す",
+      "zh-Hans": "调整四角"
     },
     "count": {
       "args": [
@@ -180,37 +204,43 @@
       },
       "ja": "{count}枚",
       "ko": "{count}장",
-      "note": "名刺の枚数"
+      "note": "名刺の枚数",
+      "zh-Hans": "{count}张"
     },
     "detail.change_show": {
       "en": "Change the show where you received it",
       "ja": "受け取った公演を変える",
       "ko": "받은 공연 바꾸기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "更改收到名片的场次"
     },
     "detail.delete": {
       "en": "Delete this card",
       "ja": "この名刺を削除",
       "ko": "이 명함 삭제",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "删除这张名片"
     },
     "detail.delete_confirm": {
       "en": "Delete this card?",
       "ja": "この名刺を削除しますか？",
       "ko": "이 명함을 삭제할까요?",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "要删除这张名片吗？"
     },
     "detail.delete_message": {
       "en": "It'll be removed from your card holder. Its photos and received images will be deleted too.",
       "ja": "名刺入れから消えます。写真と受け取った画像も消えます。",
       "ko": "명함첩에서 사라져요. 사진과 받은 이미지도 함께 삭제돼요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "会从名片夹中消失，照片和收到的图片也会一并删除。"
     },
     "detail.failed_message": {
       "en": "This card may have been made with a newer version of the app. Updating the app may let you read it.",
       "ja": "新しい版のアプリで作られた名刺かもしれません。アプリを最新にすると読めることがあります。",
       "ko": "새 버전 앱에서 만든 명함일 수 있어요. 앱을 최신으로 업데이트하면 읽을 수도 있어요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "这可能是用新版应用制作的名片。更新到最新版后也许可以读取。"
     },
     "detail.fix_failed": {
       "en": "Couldn't edit",
@@ -219,61 +249,71 @@
       "note": "理由が分からないときの失敗の文",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "未能修改"
     },
     "detail.meetings": {
       "en": "Meeting history",
       "ja": "会った記録",
       "ko": "만난 기록",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "见面记录"
     },
     "detail.memo_empty": {
       "en": "Keep a note of where you met and what you talked about.",
       "ja": "どこで会ったか・何を話したかを残しておけます。",
       "ko": "어디서 만났는지, 무슨 얘기를 했는지 남겨 둘 수 있어요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "可以记下在哪里见的面、聊了什么。"
     },
     "detail.more.a11y": {
       "en": "More",
       "ja": "その他",
       "ko": "더보기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "更多"
     },
     "detail.no_show": {
       "en": "Not linked to a show",
       "ja": "公演に紐づかない",
       "ko": "공연에 연결 안 됨",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "不关联场次"
     },
     "detail.photo.a11y": {
       "en": "Photo of the paper card",
       "ja": "紙の名刺の写真",
       "ko": "종이 명함 사진",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "纸质名片的照片"
     },
     "detail.photo_footer": {
       "en": "Photos are stored only on your device.",
       "ja": "写真は端末の中だけに置いています。",
       "ko": "사진은 이 기기에만 저장돼 있어요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "照片只存放在设备中。"
     },
     "detail.pick": {
       "en": "Pick",
       "ja": "選ぶ",
       "ko": "선택",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "选择"
     },
     "detail.restore": {
       "en": "Restore this version of the card",
       "ja": "この時の名刺に戻す",
       "ko": "이때 받은 명함으로 되돌리기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "恢复为当时的名片"
     },
     "detail.restore_confirm": {
       "en": "Restore this version of the card?",
       "ja": "この時の名刺に戻しますか？",
       "ko": "이때 받은 명함으로 되돌릴까요?",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "要恢复为当时的名片吗？"
     },
     "detail.restore_message": {
       "args": [
@@ -285,31 +325,36 @@
       "en": "The name, links, and other details will go back to the card received on {date}. Photos and idol images stay as they are.",
       "ja": "名前やリンクなどの中身を {date} に受け取った名刺に戻します。写真と担当の画像は今のままです。",
       "ko": "이름과 링크 등의 내용을 {date}에 받은 명함으로 되돌려요. 사진과 담당 이미지는 지금 그대로예요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "名字、链接等内容会恢复为{date}收到的名片。照片和担当的图片保持不变。"
     },
     "detail.save_failed": {
       "en": "Couldn't edit the card",
       "ja": "名刺を直せませんでした",
       "ko": "명함을 고치지 못했어요",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "未能修改名片"
     },
     "detail.title": {
       "en": "Card",
       "ja": "名刺",
       "ko": "명함",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "名片"
     },
     "edit.attended": {
       "en": "List of shows attended",
       "ja": "参加した公演の一覧",
       "ko": "참가한 공연 목록",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "参加过的场次列表"
     },
     "edit.attended_detail": {
       "en": "Used to find what you have in common",
       "ja": "共通点を出すのに使う",
       "ko": "공통점을 찾는 데 써요",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "用于显示共同点"
     },
     "edit.brands_main": {
       "args": [
@@ -321,13 +366,15 @@
       "en": "Main: {names}",
       "ja": "メイン {names}",
       "ko": "메인 {names}",
-      "note": "names はブランドの名前。いちばん推しているブランド"
+      "note": "names はブランドの名前。いちばん推しているブランド",
+      "zh-Hans": "主担 {names}"
     },
     "edit.brands_none": {
       "en": "None yet",
       "ja": "まだありません",
       "ko": "아직 없어요",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "还没有"
     },
     "edit.brands_oshi": {
       "args": [
@@ -339,61 +386,71 @@
       "en": "My brands: {names}",
       "ja": "担当 {names}",
       "ko": "담당 {names}",
-      "note": "names はブランドの名前"
+      "note": "names はブランドの名前",
+      "zh-Hans": "担当 {names}"
     },
     "edit.brands_pick": {
       "en": "Pick my brands",
       "ja": "担当ブランドを選ぶ",
       "ko": "담당 브랜드 고르기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "选择担当企划"
     },
     "edit.brands_title": {
       "en": "My brands · App-wide setting",
       "ja": "担当ブランド · アプリ全体の設定",
       "ko": "담당 브랜드 · 앱 전체 설정",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "担当企划 · 整个应用的设置"
     },
     "edit.design": {
       "en": "Card design",
       "ja": "名刺のデザイン",
       "ko": "명함 디자인",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "名片设计"
     },
     "edit.face": {
       "en": "Your own image",
       "ja": "自作の画像",
       "ko": "직접 만든 이미지",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "自制图片"
     },
     "edit.face.back_optional": {
       "en": "Back (optional)",
       "ja": "裏 (なくてもよい)",
       "ko": "뒷면 (없어도 돼요)",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "背面（选填）"
     },
     "edit.face.front_required": {
       "en": "Pick an image for the front",
       "ja": "表の画像を選んでください",
       "ko": "앞면 이미지를 골라 주세요",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "请选择正面的图片"
     },
     "edit.face.note": {
       "en": "Your own card image becomes the face of your card as is (91:55 is standard, but other ratios aren't cropped). For a photo of a paper card, the corners are found and the card is flattened. A QR in the image is added to Your QR.",
       "ja": "自分で作った名刺の画像がそのまま名刺の顔になります (91:55 の比が基本、違う比率でも切りません)。紙の名刺を撮った写真なら、四隅を見つけて平らにします。画像の QR は自分の QR に入ります。",
       "ko": "직접 만든 명함 이미지가 그대로 명함이 돼요 (기본 비율은 91:55, 비율이 달라도 자르지 않아요). 종이 명함을 찍은 사진이라면 네 모서리를 찾아 반듯하게 펴요. 이미지에 있는 QR은 내 QR에 들어가요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "自己制作的名片图片会直接作为名片的正面（基本比例为 91:55，其他比例也不会裁切）。如果是纸质名片的照片，会识别四角并拉平。图片中的 QR 码会存入你自己的 QR 码。"
     },
     "edit.face.pick": {
       "en": "Pick image",
       "ja": "画像を選ぶ",
       "ko": "이미지 고르기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "选择图片"
     },
     "edit.face.repick": {
       "en": "Pick again",
       "ja": "選び直す",
       "ko": "다시 고르기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "重新选择"
     },
     "edit.face.side.a11y": {
       "args": [
@@ -405,19 +462,22 @@
       "en": "Your own card: {side}",
       "ja": "自作の名刺の{side}",
       "ko": "직접 만든 명함 {side}",
-      "note": "side は「表」「裏 (なくてもよい)」"
+      "note": "side は「表」「裏 (なくてもよい)」",
+      "zh-Hans": "自制名片的{side}"
     },
     "edit.hidden": {
       "en": "Don't show",
       "ja": "載せない",
       "ko": "넣지 않기",
-      "note": "名刺に載せない"
+      "note": "名刺に載せない",
+      "zh-Hans": "不显示"
     },
     "edit.honor": {
       "en": "Title",
       "ja": "称号",
       "ko": "칭호",
-      "note": "称号ガチャで当てた肩書き"
+      "note": "称号ガチャで当てた肩書き",
+      "zh-Hans": "称号"
     },
     "edit.honor.from_gacha": {
       "args": [
@@ -429,37 +489,43 @@
       "en": "{rarity} · Title won in Title gacha",
       "ja": "{rarity} · 称号ガチャで当てた称号",
       "ko": "{rarity} · 칭호 가챠에서 뽑은 칭호",
-      "note": "rarity は SSR など"
+      "note": "rarity は SSR など",
+      "zh-Hans": "{rarity} · 称号抽卡中抽到的称号"
     },
     "edit.honor.hint": {
       "en": "Add a title you won in Title gacha to your card",
       "ja": "称号ガチャで当てた称号を名刺に付けられます",
       "ko": "칭호 가챠에서 뽑은 칭호를 명함에 달 수 있어요",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "可以把称号抽卡中抽到的称号放到名片上"
     },
     "edit.honor.none": {
       "en": "No title",
       "ja": "付けない",
       "ko": "달지 않기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "不使用"
     },
     "edit.image_failed": {
       "en": "Couldn't load the image.",
       "ja": "画像を読み込めませんでした。",
       "ko": "이미지를 불러오지 못했어요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "未能加载图片。"
     },
     "edit.ink": {
       "en": "Print color",
       "ja": "刷る色",
       "ko": "인쇄 색",
-      "note": "名刺を刷る 1 色"
+      "note": "名刺を刷る 1 色",
+      "zh-Hans": "印刷颜色"
     },
     "edit.ink.black.a11y": {
       "en": "Black only",
       "ja": "墨一色",
       "ko": "먹색",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "纯黑"
     },
     "edit.ink.idol.a11y": {
       "args": [
@@ -471,25 +537,29 @@
       "en": "{name}'s color",
       "ja": "{name}の色",
       "ko": "{name}의 색",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "{name}的颜色"
     },
     "edit.links": {
       "en": "Links",
       "ja": "リンク",
       "ko": "링크",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "链接"
     },
     "edit.links.add": {
       "en": "Add a link",
       "ja": "リンクを足す",
       "ko": "링크 추가",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "添加链接"
     },
     "edit.links.invalid": {
       "en": "Check the format of the link",
       "ja": "リンクの書き方を確かめてください",
       "ko": "링크 형식을 확인해 주세요",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "请检查链接的格式"
     },
     "edit.links.remove.a11y": {
       "args": [
@@ -501,73 +571,85 @@
       "en": "Remove {label}",
       "ja": "{label}を外す",
       "ko": "{label} 빼기",
-      "note": "label は X・リンク など、リンクの種類"
+      "note": "label は X・リンク など、リンクの種類",
+      "zh-Hans": "移除{label}"
     },
     "edit.message": {
       "en": "Message",
       "ja": "ひとこと",
       "ko": "한마디",
-      "note": "自己紹介の短い文"
+      "note": "自己紹介の短い文",
+      "zh-Hans": "一句话"
     },
     "edit.message_prompt": {
       "en": "In-person fan aiming for perfect attendance",
       "ja": "現地派・ライブ皆勤目指してます",
       "ko": "현장파 · 라이브 개근이 목표예요",
-      "note": "ひとことの入力例"
+      "note": "ひとことの入力例",
+      "zh-Hans": "现场派，目标是演唱会全勤"
     },
     "edit.name_prompt": {
       "en": "FugaP",
       "ja": "ふがP",
       "ko": "후가P",
-      "note": "名前の入力例"
+      "note": "名前の入力例",
+      "zh-Hans": "FugaP"
     },
     "edit.no_next": {
       "en": "No upcoming shows",
       "ja": "参加予定なし",
       "ko": "참가 예정 없음",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "暂无参加计划"
     },
     "edit.note_card_id": {
       "en": "Cards include a card ID that shows they're from the same person, so older versions of the app can't read them (the other person can read yours after updating the app).",
       "ja": "名刺には同じ人と分かる名刺 id が入るので、古い版のアプリでは読めません (相手にアプリを最新にしてもらうと読めます)。",
       "ko": "같은 사람의 명함인지 알 수 있는 명함 ID가 들어가서, 구버전 앱에서는 읽을 수 없어요 (상대가 앱을 최신으로 업데이트하면 읽을 수 있어요).",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "名片中包含用于识别同一个人的名片 id，旧版应用无法读取（请对方更新到最新版后即可读取）。"
     },
     "edit.note_new_design": {
       "en": "Cards with a design or your own QR can't be read by older versions of the app (the other person can read yours after updating the app).",
       "ja": "デザインや自分の QR を載せた名刺は、古い版のアプリでは読めません (相手にアプリを最新にしてもらうと読めます)。",
       "ko": "디자인이나 내 QR을 넣은 명함은 구버전 앱에서 읽을 수 없어요 (상대가 앱을 최신으로 업데이트하면 읽을 수 있어요).",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "使用了设计或自己的 QR 码的名片，旧版应用无法读取（请对方更新到最新版后即可读取）。"
     },
     "edit.note_offline": {
       "en": "Everything on your card fits in the QR. Nothing is stored on a server, so you can exchange cards even at venues with no signal. If you edit your card later, exchange again to update it in the other person's card holder.",
       "ja": "名刺の中身は QR に全部入ります。サーバには何も置かないので、圏外の会場でも交換できます。後から名刺を直したら、もう一度交換すると相手の名刺入れの名刺も新しくなります。",
       "ko": "명함 내용은 모두 QR에 들어가요. 서버에는 아무것도 저장하지 않아서 전파가 안 잡히는 공연장에서도 교환할 수 있어요. 나중에 명함을 고치고 다시 교환하면 상대 명함첩의 명함도 새것으로 바뀌어요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "名片的内容全部包含在 QR 码里，不会存放到服务器，所以在没有信号的场馆也能交换。之后修改了名片，再交换一次，对方名片夹里的名片也会更新。"
     },
     "edit.oshi_auto": {
       "en": "Auto (1 per brand)",
       "ja": "おまかせ (ブランドごとに 1 人)",
       "ko": "자동 (브랜드마다 1명)",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "自动（每个企划1人）"
     },
     "edit.oshi_empty": {
       "en": "Mark an idol as “My idol” on their page and they'll appear here",
       "ja": "アイドル詳細で「担当」を付けると、ここに入ります",
       "ko": "아이돌 상세에서 “담당”을 설정하면 여기에 들어가요",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "在偶像详情里标记“担当”后，会显示在这里"
     },
     "edit.oshi_image": {
       "en": "Card image",
       "ja": "名刺用の画像",
       "ko": "명함용 이미지",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "名片用图片"
     },
     "edit.oshi_image.change": {
       "en": "Pick a different image",
       "ja": "画像を選び直す",
       "ko": "이미지 다시 고르기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "重新选择图片"
     },
     "edit.oshi_image.for_idol": {
       "args": [
@@ -579,25 +661,29 @@
       "en": "Card image for {name}",
       "ja": "{name}の名刺用の画像",
       "ko": "{name} 명함용 이미지",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "{name}的名片用图片"
     },
     "edit.oshi_image.note": {
       "en": "Tap the image icon to pick an idol image just for your card (the idol image in the app stays the same).",
       "ja": "画像の印から、名刺だけに使う担当の画像を選べます (アプリの担当の画像はそのまま)。",
       "ko": "이미지 버튼으로 명함에만 쓸 담당 이미지를 고를 수 있어요 (앱의 담당 이미지는 그대로예요).",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "点图片标记，可以选择仅用于名片的担当图片（应用里的担当图片不变）。"
     },
     "edit.oshi_image.reset": {
       "en": "Go back to the app's idol image",
       "ja": "アプリの担当の画像に戻す",
       "ko": "앱의 담당 이미지로 되돌리기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "恢复为应用里的担当图片"
     },
     "edit.oshi_pick": {
       "en": "Pick idols for your card",
       "ja": "名刺に載せる担当を選ぶ",
       "ko": "명함에 넣을 담당 고르기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "选择放在名片上的担当"
     },
     "edit.oshi_picked": {
       "args": [
@@ -612,25 +698,29 @@
       },
       "ja": "選んだ {count} 人 (この順に載ります)",
       "ko": "고른 {count}명 (이 순서로 들어가요)",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "已选{count}人（按此顺序显示）"
     },
     "edit.oshi_title": {
       "en": "My idols · From the app",
       "ja": "担当 · アプリから",
       "ko": "담당 · 앱에서",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "担当 · 来自应用"
     },
     "edit.photo": {
       "en": "Card photo",
       "ja": "名刺の写真",
       "ko": "명함 사진",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "名片照片"
     },
     "edit.photo.change": {
       "en": "Change photo",
       "ja": "写真を変える",
       "ko": "사진 바꾸기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "更换照片"
     },
     "edit.photo.crop_note": {
       "en": "Drag to move, and spread two fingers to zoom, to fit the card's photo frame. The photo stays on your device and goes only to people you give your card to by card file or nearby iPhone (it isn't in the QR).",
@@ -639,7 +729,8 @@
       "note": "P名刺の画面",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "拖动可移动，双指张开可放大，以对准名片的照片框。照片只存放在设备中，并且只会发给你用名片文件或附近的 iPhone 交换的对方（不包含在 QR 码里）。"
     },
     "edit.photo.crop_note_android": {
       "en": "Drag to move, and spread two fingers to zoom, to fit the card's photo frame. The photo stays on your device and goes only to people you give your card to by card file or nearby Android phone (it isn't in the QR).",
@@ -648,43 +739,50 @@
       "note": "写真の位置を直す画面の説明",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "拖动可移动，双指张开可放大，以对准名片的照片框。照片只存放在设备中，并且只会发给你用名片文件或附近的 Android 交换的对方（不包含在 QR 码里）。"
     },
     "edit.photo.crop_title": {
       "en": "Photo position",
       "ja": "写真の位置",
       "ko": "사진 위치",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "照片位置"
     },
     "edit.photo.note": {
       "en": "Shown as a square next to your name (X icons are round). It's separate from your idol's image.",
       "ja": "名前の横に正方形で載ります (X のアイコンは丸く)。担当の画像とは別です。",
       "ko": "이름 옆에 정사각형으로 들어가요 (X 아이콘은 원형). 담당 이미지와는 별개예요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "以正方形显示在名字旁边（X 头像为圆形）。与担当的图片分开。"
     },
     "edit.photo.pick": {
       "en": "Pick photo",
       "ja": "写真を選ぶ",
       "ko": "사진 고르기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "选择照片"
     },
     "edit.photo.position": {
       "en": "Adjust position",
       "ja": "位置を直す",
       "ko": "위치 조정",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "调整位置"
     },
     "edit.photo.remove": {
       "en": "Remove photo",
       "ja": "写真を外す",
       "ko": "사진 빼기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "移除照片"
     },
     "edit.photo.x_loading": {
       "en": "Getting your X icon…",
       "ja": "X のアイコンを取っています…",
       "ko": "X 아이콘을 가져오는 중…",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "正在获取 X 头像…"
     },
     "edit.photo.x_use": {
       "args": [
@@ -696,25 +794,29 @@
       "en": "Use X icon (@{handle})",
       "ja": "X のアイコンを使う (@{handle})",
       "ko": "X 아이콘 쓰기 (@{handle})",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "使用 X 头像（@{handle}）"
     },
     "edit.photo_failed": {
       "en": "Couldn't load the photo.",
       "ja": "写真を読み込めませんでした。",
       "ko": "사진을 불러오지 못했어요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "未能加载照片。"
     },
     "edit.preview.a11y": {
       "en": "Card preview",
       "ja": "名刺の見本",
       "ko": "명함 미리 보기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "名片预览"
     },
     "edit.processing_image": {
       "en": "Preparing the image",
       "ja": "画像を整えています",
       "ko": "이미지를 다듬는 중",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "正在处理图片"
     },
     "edit.qr.from_face": {
       "args": [
@@ -726,79 +828,92 @@
       "en": "Added the QR in the image ({url}) to Your QR.",
       "ja": "画像の QR ({url}) を自分の QR に入れました。",
       "ko": "이미지의 QR ({url})을 내 QR에 넣었어요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "已将图片中的 QR 码（{url}）存入你自己的 QR 码。"
     },
     "edit.qr.from_links": {
       "en": "Pick from card links",
       "ja": "名刺のリンクから選ぶ",
       "ko": "명함의 링크에서 고르기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "从名片的链接中选择"
     },
     "edit.qr.from_photo": {
       "en": "Read QR from a photo",
       "ja": "写真の QR を読む",
       "ko": "사진의 QR 읽기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "读取照片中的 QR 码"
     },
     "edit.qr.is_card": {
       "en": "This is a Producer card QR from the app. Your card already includes a QR for exchanging cards.",
       "ja": "アプリの P名刺の QR です。交換用の QR は名刺に初めから入っています。",
       "ko": "앱의 P 명함 QR이에요. 교환용 QR은 명함에 처음부터 들어 있어요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "这是应用的P名片的 QR 码。名片上本来就有交换用的 QR 码。"
     },
     "edit.qr.not_found": {
       "en": "No QR found in the photo.",
       "ja": "写真に QR が見つかりませんでした。",
       "ko": "사진에서 QR을 찾지 못했어요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "照片中没有找到 QR 码。"
     },
     "edit.qr.not_url": {
       "en": "This QR isn't a URL.",
       "ja": "URL の QR ではありません。",
       "ko": "URL QR이 아니에요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "这不是 URL 的 QR 码。"
     },
     "edit.qr.remove.a11y": {
       "en": "Remove your QR",
       "ja": "自分の QR を外す",
       "ko": "내 QR 빼기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "移除自己的 QR 码"
     },
     "edit.qr.unusable": {
       "en": "The URL in this QR can't be used as your QR.",
       "ja": "この QR の URL は自分の QR にできません。",
       "ko": "이 QR의 URL은 내 QR로 쓸 수 없어요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "这个 QR 码的 URL 不能用作自己的 QR 码。"
     },
     "edit.renew_id": {
       "en": "Reset card ID",
       "ja": "名刺 id を作り直す",
       "ko": "명함 ID 새로 만들기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "重新生成名片 id"
     },
     "edit.renew_id.action": {
       "en": "Reset",
       "ja": "作り直す",
       "ko": "새로 만들기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "重新生成"
     },
     "edit.renew_id.confirm": {
       "en": "Reset card ID?",
       "ja": "名刺 id を作り直しますか？",
       "ko": "명함 ID를 새로 만들까요?",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "要重新生成名片 id 吗？"
     },
     "edit.renew_id.done": {
       "en": "Card ID reset (tap ✓ to save)",
       "ja": "名刺 id を作り直しました (✓ で保存)",
       "ko": "명함 ID를 새로 만들었어요 (✓로 저장)",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "已重新生成名片 id（点 ✓ 保存）"
     },
     "edit.renew_id.note": {
       "en": "If you reset it, your card will count as a different person's card in other people's card holders (it won't connect to your past meeting history).",
       "ja": "作り直すと、相手の名刺入れではあなたの名刺が別の人の名刺になります (今までの会った記録とはつながりません)。",
       "ko": "새로 만들면 상대의 명함첩에서는 내 명함이 다른 사람의 명함이 돼요 (지금까지 만난 기록과 이어지지 않아요).",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "重新生成后，在对方的名片夹里，你的名片会变成另一个人的名片（与以前的见面记录不再相连）。"
     },
     "edit.save_failed_reason": {
       "args": [
@@ -810,43 +925,50 @@
       "en": "Couldn't save. {reason}",
       "ja": "保存できませんでした。{reason}",
       "ko": "저장하지 못했어요. {reason}",
-      "note": "reason は OS のエラー文"
+      "note": "reason は OS のエラー文",
+      "zh-Hans": "未能保存。{reason}"
     },
     "edit.show_brand": {
       "en": "Print the brand name under the seal",
       "ja": "判子の下にブランド名を刷る",
       "ko": "도장 아래에 브랜드명 넣기",
-      "note": "判子 = 担当の名前の丸い印"
+      "note": "判子 = 担当の名前の丸い印",
+      "zh-Hans": "在印章下方印上企划名称"
     },
     "edit.show_count": {
       "en": "Shows attended",
       "ja": "参加公演数",
       "ko": "참가 공연 수",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "参加场次数"
     },
     "edit.show_links": {
       "en": "Show links",
       "ja": "リンクを載せる",
       "ko": "링크 넣기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "显示链接"
     },
     "edit.show_oshi": {
       "en": "Show my idols",
       "ja": "担当を載せる",
       "ko": "담당 넣기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "显示担当"
     },
     "edit.since": {
       "en": "Producer since",
       "ja": "P歴の始まり",
       "ko": "P 경력 시작",
-      "note": "プロデューサー歴の始まりの年"
+      "note": "プロデューサー歴の始まりの年",
+      "zh-Hans": "成为P的年份"
     },
     "edit.song_count": {
       "en": "Songs heard live",
       "ja": "回収曲数",
       "ko": "회수한 곡 수",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "回收歌曲数"
     },
     "edit.songs_auto": {
       "args": [
@@ -858,31 +980,36 @@
       "en": "Auto (newest favorites first)  {titles}",
       "ja": "おまかせ (お気に入りの新しい順)  {titles}",
       "ko": "자동 (최근에 즐겨찾기한 순)  {titles}",
-      "note": "titles は「曲名」の並び"
+      "note": "titles は「曲名」の並び",
+      "zh-Hans": "自动（按收藏时间从新到旧）  {titles}"
     },
     "edit.songs_note": {
       "en": "Favorite songs and my brands aren't in the card's QR. They appear on the image for social media.",
       "ja": "好きな曲と担当ブランドは名刺の QR には入らず、SNS に貼る画像に載ります。",
       "ko": "좋아하는 곡과 담당 브랜드는 명함 QR에는 들어가지 않고 SNS용 이미지에 들어가요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "喜欢的歌曲和担当企划不包含在名片的 QR 码里，会显示在发到 SNS 的图片上。"
     },
     "edit.songs_title": {
       "en": "Favorite songs · From your favorites",
       "ja": "好きな曲 · お気に入りから",
       "ko": "좋아하는 곡 · 즐겨찾기에서",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "喜欢的歌曲 · 来自收藏"
     },
     "edit.title": {
       "en": "Edit Producer card",
       "ja": "P名刺を編集",
       "ko": "P 명함 편집",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "编辑P名片"
     },
     "edit.title_new": {
       "en": "Create a Producer card",
       "ja": "P名刺を作る",
       "ko": "P 명함 만들기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "制作P名片"
     },
     "edit.year": {
       "args": [
@@ -894,7 +1021,8 @@
       "en": "{year}",
       "ja": "{year}年",
       "ko": "{year}년",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "{year}年"
     },
     "exchange.allow_camera": {
       "en": "Allow camera",
@@ -903,49 +1031,57 @@
       "note": "カメラの許可を求めるボタン",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "允许使用相机"
     },
     "exchange.build_failed": {
       "en": "Couldn't put together the card details.",
       "ja": "名刺の中身を組み立てられませんでした。",
       "ko": "명함 내용을 만들지 못했어요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "未能生成名片内容。"
     },
     "exchange.file_failed": {
       "en": "Couldn't create the card file",
       "ja": "名刺ファイルを作れませんでした",
       "ko": "명함 파일을 만들지 못했어요",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "未能生成名片文件"
     },
     "exchange.no_camera": {
       "en": "This device can't scan with the camera",
       "ja": "この端末ではカメラで読めません",
       "ko": "이 기기에서는 카메라로 읽을 수 없어요",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "这台设备无法用相机读取"
     },
     "exchange.no_camera_message": {
       "en": "Ask the other person to use “Send as card file”, or scan the QR with your camera app, and a screen to confirm receiving it opens.",
       "ja": "相手に「名刺ファイルで送る」で送ってもらうか、カメラアプリで QR を読むと、受け取りの確認が開きます。",
       "ko": "상대에게 “명함 파일로 보내기”로 보내 달라고 하거나, 카메라 앱으로 QR을 읽으면 받기 확인 화면이 열려요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "请对方用“用名片文件发送”发给你，或用相机 App 扫描 QR 码，就会打开接收确认。"
     },
     "exchange.no_card": {
       "en": "Create one from “Producer card” in Produce to show your QR here.",
       "ja": "プロデュースの「P名刺」から作ると、ここで QR を見せられます。",
       "ko": "프로듀스의 “P 명함”에서 만들면 여기서 QR을 보여 줄 수 있어요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "在“制作”的“P名片”中制作后，就可以在这里出示 QR 码。"
     },
     "exchange.not_card": {
       "en": "This isn't a Producer card QR.",
       "ja": "P名刺の QR ではありません。",
       "ko": "P 명함 QR이 아니에요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "这不是P名片的 QR 码。"
     },
     "exchange.not_card_link": {
       "en": "This isn't a Producer card QR. To read a QR printed on a paper card, use “Import a paper card” in your card holder.",
       "ja": "P名刺の QR ではありません。紙の名刺に刷られた QR は、名刺入れの「紙の名刺を取り込む」から読めます。",
       "ko": "P 명함 QR이 아니에요. 종이 명함에 인쇄된 QR은 명함첩의 “종이 명함 넣기”에서 읽을 수 있어요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "这不是P名片的 QR 码。印在纸质名片上的 QR 码，可以从名片夹的“导入纸质名片”读取。"
     },
     "exchange.note": {
       "en": "When someone scans this with the app, nearby iPhones also send idol images in their original quality, and you receive their card too. If someone without the app scans it with a camera, a web page for the card opens.",
@@ -954,7 +1090,8 @@
       "note": "P名刺の画面",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "用对方的应用读取时，如果双方是附近的 iPhone，担当的图片也会以原画质送达，还能收到对方的名片。没有应用的人用相机读取时，会打开 Web 名片页面。"
     },
     "exchange.note_android": {
       "en": "When someone scans this with the app, nearby Android phones also send idol images in their original quality, and you receive their card too. If someone without the app scans it with a camera, a web page for the card opens.",
@@ -963,7 +1100,8 @@
       "note": "交換用の QR の下の説明",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "用对方的应用读取时，如果双方是附近的 Android，担当的图片也会以原画质送达，还能收到对方的名片。没有应用的人用相机读取时，会打开 Web 名片页面。"
     },
     "exchange.oshi_count": {
       "args": [
@@ -975,13 +1113,15 @@
       "en": "My idols: {count}",
       "ja": "担当 {count}",
       "ko": "담당 {count}명",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "担当 {count}"
     },
     "exchange.read": {
       "en": "Scan",
       "ja": "読む",
       "ko": "읽기",
-      "note": "相手の QR を読むタブ"
+      "note": "相手の QR を読むタブ",
+      "zh-Hans": "读取"
     },
     "exchange.received": {
       "args": [
@@ -993,13 +1133,15 @@
       "en": "Received {name}'s card",
       "ja": "{name}さんの名刺を受け取りました",
       "ko": "{name} 님의 명함을 받았어요",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "已收到{name}的名片"
     },
     "exchange.received_message": {
       "en": "Added to your card holder.",
       "ja": "名刺入れに入れました。",
       "ko": "명함첩에 넣었어요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "已放入名片夹。"
     },
     "exchange.saved": {
       "args": [
@@ -1011,79 +1153,92 @@
       "en": "Added {name}'s card to your card holder",
       "ja": "{name}さんの名刺を名刺入れに入れました",
       "ko": "{name} 님의 명함을 명함첩에 넣었어요",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "已将{name}的名片放入名片夹"
     },
     "exchange.scan_note": {
       "en": "Fit the other person's Producer card QR in the frame.",
       "ja": "相手の P名刺の QR を枠に入れてください。",
       "ko": "상대의 P 명함 QR을 틀 안에 맞춰 주세요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "请将对方P名片的 QR 码放入框内。"
     },
     "exchange.send_file": {
       "en": "Send as card file",
       "ja": "名刺ファイルで送る",
       "ko": "명함 파일로 보내기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "用名片文件发送"
     },
     "exchange.send_file_detail": {
       "en": "Send it with photos and idol images by AirDrop or Quick Share",
       "ja": "AirDrop や Quick Share で写真と担当の画像ごと渡す",
       "ko": "AirDrop이나 Quick Share로 사진과 담당 이미지까지 함께 건네기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "用 AirDrop 或 Quick Share，连同照片和担当的图片一起发送"
     },
     "exchange.show": {
       "en": "Show",
       "ja": "見せる",
       "ko": "보여 주기",
-      "note": "自分の QR を見せるタブ"
+      "note": "自分の QR を見せるタブ",
+      "zh-Hans": "出示"
     },
     "exchange.title": {
       "en": "Exchange cards",
       "ja": "名刺交換",
       "ko": "명함 교환",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "交换名片"
     },
     "image.empty_message": {
       "en": "Create a Producer card, and an image is made from your name, photo, favorite songs, and attendance.",
       "ja": "P名刺を作ると、名前・写真・好きな曲と参加の記録から画像ができます。",
       "ko": "P 명함을 만들면 이름·사진·좋아하는 곡과 참가 기록으로 이미지가 만들어져요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "制作P名片后，会用名字、照片、喜欢的歌曲和参加记录生成图片。"
     },
     "image.export": {
       "en": "Export image",
       "ja": "画像を書き出す",
       "ko": "이미지 내보내기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "导出图片"
     },
     "image.export_failed": {
       "en": "Couldn't export the image",
       "ja": "画像を書き出せませんでした",
       "ko": "이미지를 내보내지 못했어요",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "未能导出图片"
     },
     "image.footer": {
       "en": "Items with no records aren't shown. Edit your name, Producer since, photo, message, links, and Your QR in your Producer card, and my brands in Settings.",
       "ja": "記録の無いものは並びません。名前・P歴・写真・ひとこと・リンク・自分の QR は P名刺の編集で、担当ブランドは設定で直せます。",
       "ko": "기록이 없는 항목은 나오지 않아요. 이름·P 경력·사진·한마디·링크·내 QR은 P 명함 편집에서, 담당 브랜드는 설정에서 바꿀 수 있어요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "没有记录的项目不会显示。名字、P龄、照片、一句话、链接、自己的 QR 码可以在编辑P名片时修改，担当企划可以在设置中修改。"
     },
     "image.from_card": {
       "en": "From Producer card",
       "ja": "P名刺から",
       "ko": "P 명함에서",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "来自P名片"
     },
     "image.from_settings": {
       "en": "From My brands in Settings",
       "ja": "設定の担当ブランドから",
       "ko": "설정의 담당 브랜드에서",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "来自设置中的担当企划"
     },
     "image.pick_shows": {
       "en": "Pick shows to include",
       "ja": "載せる公演を選ぶ",
       "ko": "넣을 공연 고르기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "选择要显示的场次"
     },
     "image.pick_units": {
       "args": [
@@ -1095,7 +1250,8 @@
       "en": "Pick units to include (up to {max})",
       "ja": "載せるユニットを選ぶ ({max} つまで)",
       "ko": "넣을 유닛 고르기 (최대 {max}팀)",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "选择要显示的组合（最多{max}个）"
     },
     "image.preview.a11y": {
       "args": [
@@ -1107,13 +1263,15 @@
       "en": "{title} preview",
       "ja": "{title}の見本",
       "ko": "{title} 미리 보기",
-      "note": "title は画像の様式の名前"
+      "note": "title は画像の様式の名前",
+      "zh-Hans": "{title}的预览"
     },
     "image.retry_hint": {
       "en": "Try again or restart the app.",
       "ja": "もう一度試すか、アプリを再起動してください。",
       "ko": "다시 시도하거나 앱을 다시 실행해 주세요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "请重试，或重新启动应用。"
     },
     "image.retry_short": {
       "en": "Try again.",
@@ -1122,13 +1280,15 @@
       "note": "保存に失敗したときの文",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "请重试。"
     },
     "image.save_failed": {
       "en": "Couldn't save",
       "ja": "保存できませんでした",
       "ko": "저장하지 못했어요",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "未能保存"
     },
     "image.save_failed_toast": {
       "en": "Couldn't save",
@@ -1137,7 +1297,8 @@
       "note": "保存できなかったときに下に出る一言",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "未能保存"
     },
     "image.saved": {
       "en": "Image saved",
@@ -1146,7 +1307,8 @@
       "note": "保存した後に下に出る一言",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "已保存图片"
     },
     "image.saved_pictures": {
       "en": "Saved to Pictures",
@@ -1155,62 +1317,72 @@
       "note": "保存した後に下に出る一言。ピクチャは端末の画像フォルダ",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "已保存到“图片”"
     },
     "image.size": {
       "en": "Size",
       "ja": "大きさ",
       "ko": "크기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "尺寸"
     },
     "image.title": {
       "en": "Image for social media",
       "ja": "SNS に貼る画像",
       "ko": "SNS용 이미지",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "发到 SNS 的图片"
     },
     "memo": {
       "en": "Note",
       "ja": "メモ",
       "ko": "메모",
-      "note": "名刺に残す自分用のメモ"
+      "note": "名刺に残す自分用のメモ",
+      "zh-Hans": "备注"
     },
     "memo.private_note": {
       "en": "Notes are stored only on your device. The other person can't see them.",
       "ja": "メモは端末の中だけに置きます。相手には見えません。",
       "ko": "메모는 이 기기에만 저장돼요. 상대에게는 보이지 않아요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "备注只存放在设备中，对方看不到。"
     },
     "memo.prompt": {
       "en": "Next to me in the merch line. We had a great chat about Aoi Tori",
       "ja": "物販列で隣。蒼い鳥の話で盛り上がった",
       "ko": "굿즈 줄에서 옆에 있던 분. 蒼い鳥 얘기로 신났음",
       "note": "メモの入力例。蒼い鳥 は曲名なので訳さない",
-      "verbatim_ok": true
+      "verbatim_ok": true,
+      "zh-Hans": "排物贩时在旁边。聊《苍鸟》聊得很开心"
     },
     "memo.save_failed": {
       "en": "Couldn't save the note",
       "ja": "メモを保存できませんでした",
       "ko": "메모를 저장하지 못했어요",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "未能保存备注"
     },
     "mine.actions": {
       "en": "Exchange and store",
       "ja": "渡す・しまう",
       "ko": "건네기·보관",
-      "note": "見出し"
+      "note": "見出し",
+      "zh-Hans": "交换与收纳"
     },
     "mine.case_detail": {
       "en": "Cards you received, by show",
       "ja": "受け取った名刺を公演ごとに",
       "ko": "받은 명함을 공연별로 보기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "按场次收纳收到的名片"
     },
     "mine.create": {
       "en": "Create a card",
       "ja": "名刺を作る",
       "ko": "명함 만들기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "制作名片"
     },
     "mine.custom_note": {
       "en": "Your own image reaches people you give your card to by card file or nearby iPhone. People who only scan the QR, and the web, see it as an Event pass.",
@@ -1219,7 +1391,8 @@
       "note": "入場証は名刺のデザインの名前",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "自制图片会发给你用名片文件或附近的 iPhone 交换的对方。只用 QR 码收到的人和 Web 上看到的是入场证。"
     },
     "mine.custom_note_android": {
       "en": "Your own image reaches people you give your card to by card file or nearby Android phone. People who only scan the QR, and the web, see it as an Event pass.",
@@ -1228,7 +1401,8 @@
       "note": "自作の画像の名刺の下の説明",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "自制图片会发给你用名片文件或附近的 Android 交换的对方。只用 QR 码收到的人和 Web 上看到的是入场证。"
     },
     "mine.dropped_shows": {
       "args": [
@@ -1243,67 +1417,78 @@
       },
       "ja": "QR に収めるため、古い参加公演 {count} 件を名刺から外しています。",
       "ko": "QR에 담기 위해 오래된 참가 공연 {count}건을 명함에서 뺐어요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "为了放进 QR 码，名片中省略了较早参加的{count}场。"
     },
     "mine.edit": {
       "en": "Edit card",
       "ja": "名刺を編集",
       "ko": "명함 편집",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "编辑名片"
     },
     "mine.empty.message": {
       "en": "Add your name and a message, and your idols and attendance are filled in from the app.",
       "ja": "名前とひとことを書くと、担当と参加の記録はアプリから自動で入ります。",
       "ko": "이름과 한마디만 쓰면 담당과 참가 기록은 앱에서 자동으로 들어가요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "写上名字和一句话，担当和参加记录会从应用自动填入。"
     },
     "mine.empty.title": {
       "en": "No Producer card yet",
       "ja": "まだ P名刺がありません",
       "ko": "아직 P 명함이 없어요",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "还没有P名片"
     },
     "mine.exchange": {
       "en": "Exchange",
       "ja": "交換する",
       "ko": "교환하기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "交换"
     },
     "mine.exchange_detail": {
       "en": "Show or scan a QR, or send a card file",
       "ja": "QR を見せる・読む。名刺ファイルでも送れる",
       "ko": "QR을 보여 주거나 읽기. 명함 파일로도 보낼 수 있어요",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "出示或读取 QR 码，也可以用名片文件发送"
     },
     "mine.image_detail": {
       "en": "Your idols, favorite songs, and records on one résumé-style page",
       "ja": "履歴書の様式で、担当・好きな曲・記録を 1 枚に",
       "ko": "담당·좋아하는 곡·기록을 이력서 양식 한 장으로",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "用履历表的样式，把担当、喜欢的歌曲和记录放进1张图"
     },
     "mine.import": {
       "en": "Import a card you have",
       "ja": "持っている名刺を取り込む",
       "ko": "가지고 있는 명함 가져오기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "导入已有的名片"
     },
     "mine.import_detail": {
       "en": "Use a card image you made, or a photo of a paper card, as your Producer card",
       "ja": "作った名刺の画像や紙の名刺の写真を、そのまま自分の P名刺にします",
       "ko": "직접 만든 명함 이미지나 종이 명함 사진을 그대로 내 P 명함으로 써요",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "把做好的名片图片或纸质名片的照片，直接用作自己的P名片"
     },
     "mine.print_detail": {
       "en": "Export the front and back of a 91×55mm card as images",
       "ja": "91×55mm の名刺の表と裏を画像で書き出す",
       "ko": "91×55mm 명함의 앞면과 뒷면을 이미지로 내보내기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "将 91×55mm 名片的正面和背面导出为图片"
     },
     "name": {
       "en": "Name",
       "ja": "名前",
       "ko": "이름",
-      "note": "プロデューサー名。名前が空のときの見本にも出る"
+      "note": "プロデューサー名。名前が空のときの見本にも出る",
+      "zh-Hans": "名字"
     },
     "name.too_long": {
       "args": [
@@ -1315,13 +1500,15 @@
       "en": "Up to {max} characters",
       "ja": "{max}文字までです",
       "ko": "{max}자까지 쓸 수 있어요",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "最多{max}字"
     },
     "oshi": {
       "en": "My idols",
       "ja": "担当",
       "ko": "담당",
-      "note": "アイドルの担当。欄の見出し"
+      "note": "アイドルの担当。欄の見出し",
+      "zh-Hans": "担当"
     },
     "oshi.and_others": {
       "args": [
@@ -1337,7 +1524,8 @@
       "en": "{name} and {others} more",
       "ja": "{name} ほか{others}人",
       "ko": "{name} 외 {others}명",
-      "note": "担当が 2 人以上いる名刺の要約"
+      "note": "担当が 2 人以上いる名刺の要約",
+      "zh-Hans": "{name}及其他{others}人"
     },
     "oshi.app_count": {
       "args": [
@@ -1352,31 +1540,36 @@
       },
       "ja": "{count}人",
       "ko": "{count}명",
-      "note": "アプリの担当の人数"
+      "note": "アプリの担当の人数",
+      "zh-Hans": "{count}人"
     },
     "oshi.app_oshi": {
       "en": "My idols in the app",
       "ja": "アプリの担当",
       "ko": "앱의 담당",
-      "note": "アプリで担当にしているアイドル"
+      "note": "アプリで担当にしているアイドル",
+      "zh-Hans": "应用里的担当"
     },
     "oshi.empty.message": {
       "en": "Mark an idol as “My idol” on their page, then pick which ones to show on your card here.",
       "ja": "アイドル詳細で「担当」を付けると、ここから名刺に載せる担当を選べます。",
       "ko": "아이돌 상세에서 “담당”을 설정하면 명함에 넣을 담당을 여기서 고를 수 있어요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "在偶像详情里标记“担当”后，可以在这里选择放在名片上的担当。"
     },
     "oshi.empty.title": {
       "en": "You haven't picked your idol yet",
       "ja": "担当がいません",
       "ko": "담당이 없어요",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "没有担当"
     },
     "oshi.footer_auto": {
       "en": "You haven't picked yet, so 1 idol per brand is shown. Once you pick, only those idols appear, in that order.",
       "ja": "まだ選んでいないので、ブランドごとに 1 人ずつ載せています。選ぶとその人だけ・その順になります。",
       "ko": "아직 고르지 않아서 브랜드마다 1명씩 넣고 있어요. 고르면 고른 담당만 그 순서대로 들어가요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "还没有选择，所以每个企划显示1人。选择后就只按所选的人和顺序显示。"
     },
     "oshi.footer_full": {
       "args": [
@@ -1388,7 +1581,8 @@
       "en": "A card can show up to {max} idols. Remove one before adding another.",
       "ja": "名刺に載せられるのは {max} 人までです。足すときは先にどれかを外してください。",
       "ko": "명함에는 {max}명까지 넣을 수 있어요. 추가하려면 먼저 다른 담당을 빼 주세요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "名片上最多可以放{max}人。要添加时，请先移除其中一个。"
     },
     "oshi.footer_picked": {
       "en": "Shown in this order. Drag to reorder, or swipe left to remove (at least 1 stays).",
@@ -1397,7 +1591,8 @@
       "note": "P名刺の画面",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "按显示顺序排列。拖动可调整顺序，向左滑动可移除（至少保留1人）。"
     },
     "oshi.footer_picked_android": {
       "en": "Shown in this order. Use the arrows to reorder, or swipe left to remove (at least 1 stays).",
@@ -1406,7 +1601,8 @@
       "note": "選んだ担当の下の説明",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "按显示顺序排列。用箭头调整顺序，向左滑动可移除（至少保留1人）。"
     },
     "oshi.picked_count": {
       "args": [
@@ -1424,49 +1620,57 @@
       "note": "名刺に載せる担当の人数",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "{count}人"
     },
     "oshi.picker_title": {
       "en": "Idols on your card",
       "ja": "名刺に載せる担当",
       "ko": "명함에 넣을 담당",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "放在名片上的担当"
     },
     "oshi.reset_auto": {
       "en": "Go back to Auto",
       "ja": "おまかせに戻す",
       "ko": "자동으로 되돌리기",
-      "note": "選んだ担当をやめて、アプリに任せる"
+      "note": "選んだ担当をやめて、アプリに任せる",
+      "zh-Hans": "恢复为自动"
     },
     "paper": {
       "en": "Paper card",
       "ja": "紙の名刺",
       "ko": "종이 명함",
-      "note": "アプリの P名刺ではない、紙でもらった名刺"
+      "note": "アプリの P名刺ではない、紙でもらった名刺",
+      "zh-Hans": "纸质名片"
     },
     "paper.add_oshi": {
       "en": "Add their idol",
       "ja": "担当を付ける",
       "ko": "담당 추가",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "添加担当"
     },
     "paper.back.a11y": {
       "en": "Photo of the back",
       "ja": "裏の写真",
       "ko": "뒷면 사진",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "背面照片"
     },
     "paper.change_oshi": {
       "en": "Change their idol",
       "ja": "担当を選び直す",
       "ko": "담당 다시 고르기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "重新选择担当"
     },
     "paper.found": {
       "en": "What was found",
       "ja": "読み取れたもの",
       "ko": "읽은 내용",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "读取到的内容"
     },
     "paper.found_card": {
       "args": [
@@ -1478,73 +1682,85 @@
       "en": "Producer card QR: {name}",
       "ja": "P名刺の QR: {name}",
       "ko": "P 명함 QR: {name}",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "P名片的 QR 码：{name}"
     },
     "paper.front.a11y": {
       "en": "Photo of the front",
       "ja": "表の写真",
       "ko": "앞면 사진",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "正面照片"
     },
     "paper.memo_prompt": {
       "en": "Where you met, what you talked about",
       "ja": "どこで会ったか・何を話したか",
       "ko": "어디서 만났는지, 무슨 얘기를 했는지",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "在哪里见的面、聊了什么"
     },
     "paper.name_prompt": {
       "en": "KarutaP",
       "ja": "かるたP",
       "ko": "카루타P",
-      "note": "名前の入力例"
+      "note": "名前の入力例",
+      "zh-Hans": "歌牌P"
     },
     "paper.no_corners": {
       "en": "Couldn't find the card's corners, so the photo is used as is",
       "ja": "名刺の四隅が見つからないので写真のままです",
       "ko": "명함의 네 모서리를 찾지 못해서 사진 그대로예요",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "没有找到名片的四角，保持原照片"
     },
     "paper.no_qr": {
       "en": "No QR found",
       "ja": "QR は見つかりませんでした",
       "ko": "QR을 찾지 못했어요",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "没有找到 QR 码"
     },
     "paper.note": {
       "en": "Photos are stored only on your device. Text isn't read, so enter the name yourself.",
       "ja": "写真は端末の中だけに置きます。文字は読み取らないので、名前は入力してください。",
       "ko": "사진은 이 기기에만 저장돼요. 글자는 읽지 않으니 이름은 직접 입력해 주세요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "照片只存放在设备中。不会识别文字，请自行输入名字。"
     },
     "paper.pick_photo": {
       "en": "Pick from photos",
       "ja": "写真から選ぶ",
       "ko": "사진에서 고르기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "从照片中选择"
     },
     "paper.reading": {
       "en": "Looking for a QR…",
       "ja": "QR を探しています",
       "ko": "QR을 찾는 중",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "正在查找 QR 码"
     },
     "paper.reshoot": {
       "en": "Retake",
       "ja": "撮り直す",
       "ko": "다시 찍기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "重新拍摄"
     },
     "paper.shoot": {
       "en": "Take a photo",
       "ja": "カメラで撮る",
       "ko": "카메라로 찍기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "用相机拍摄"
     },
     "paper.sides": {
       "en": "Front and back",
       "ja": "表と裏",
       "ko": "앞면과 뒷면",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "正面和背面"
     },
     "picker.footer_order": {
       "en": "Shown in this order. Drag to reorder, or swipe left to remove.",
@@ -1553,7 +1769,8 @@
       "note": "P名刺の画面",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "按显示顺序排列。拖动可调整顺序，向左滑动可移除。"
     },
     "picker.footer_order_android": {
       "en": "Shown in this order. Use the arrows to reorder, or swipe left to remove.",
@@ -1562,7 +1779,8 @@
       "note": "選んだ曲・公演の下の説明",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "按显示顺序排列。用箭头调整顺序，向左滑动可移除。"
     },
     "picker.move_down.a11y": {
       "args": [
@@ -1577,7 +1795,8 @@
       "note": "並べ替えの矢印の読み上げ。name はアイドル名・曲名・公演名",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "将{name}下移"
     },
     "picker.move_up.a11y": {
       "args": [
@@ -1592,43 +1811,50 @@
       "note": "並べ替えの矢印の読み上げ。name はアイドル名・曲名・公演名",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "将{name}上移"
     },
     "print.exchange_note": {
       "en": "Scan to add this card to your card holder in the app. If you don't have the app, it opens on the web.",
       "ja": "読み取るとアプリの名刺入れに入ります。アプリが無ければ Web で開きます。",
       "ko": "스캔하면 앱의 명함첩에 들어가요. 앱이 없으면 웹에서 열려요.",
-      "note": "紙の名刺の QR の下に刷る文"
+      "note": "紙の名刺の QR の下に刷る文",
+      "zh-Hans": "读取后会放入应用的名片夹。没有应用时会用 Web 打开。"
     },
     "print.face_back": {
       "en": "Your own back",
       "ja": "自作の裏",
       "ko": "직접 만든 뒷면",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "自制背面"
     },
     "print.footer": {
       "en": "The date is printed because the record counts are as of that day. You can use the exported images as is to print cards (1638×990px).",
       "ja": "日付を刷るのは、記録の数がその時点のものだからです。書き出した画像はそのまま名刺の印刷に使えます (1638×990px)。",
       "ko": "기록 수는 그 시점의 숫자라서 날짜를 함께 인쇄해요. 내보낸 이미지는 그대로 명함 인쇄에 쓸 수 있어요 (1638×990px).",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "印上日期，是因为记录的数字截至当时。导出的图片可以直接用于印刷名片（1638×990px）。"
     },
     "print.title": {
       "en": "Print on paper",
       "ja": "紙に刷る",
       "ko": "종이에 인쇄",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "印在纸上"
     },
     "qr.exchange": {
       "en": "QR for exchanging cards",
       "ja": "交換用の QR",
       "ko": "교환용 QR",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "交换用 QR 码"
     },
     "qr.exchange_caption": {
       "en": "Scan with the app to add it to the card holder",
       "ja": "アプリで読むと名刺入れに入ります",
       "ko": "앱으로 읽으면 명함첩에 들어가요",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "用应用读取后会放入名片夹"
     },
     "qr.opens": {
       "args": [
@@ -1640,31 +1866,36 @@
       "en": "Scan to open {url}.",
       "ja": "読み取ると {url} が開きます。",
       "ko": "읽으면 {url} 페이지가 열려요.",
-      "note": "url は短くした URL"
+      "note": "url は短くした URL",
+      "zh-Hans": "读取后会打开 {url}。"
     },
     "qr.own": {
       "en": "Your QR",
       "ja": "自分の QR",
       "ko": "내 QR",
-      "note": "lit.link など自分で決めた URL の QR"
+      "note": "lit.link など自分で決めた URL の QR",
+      "zh-Hans": "自己的 QR 码"
     },
     "qr.own_code": {
       "en": "Your QR code",
       "ja": "自分の QR コード",
       "ko": "내 QR 코드",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "自己的 QR 码"
     },
     "receive.failed": {
       "en": "Couldn't read the card",
       "ja": "名刺を読めませんでした",
       "ko": "명함을 읽지 못했어요",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "未能读取名片"
     },
     "receive.failed_message": {
       "en": "This card may have been made with a newer version of the app. Update the app and scan it again.",
       "ja": "新しい版のアプリで作られた名刺かもしれません。アプリを最新にしてからもう一度読んでください。",
       "ko": "새 버전 앱에서 만든 명함일 수 있어요. 앱을 최신으로 업데이트한 뒤 다시 읽어 주세요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "这可能是用新版应用制作的名片。请将应用更新到最新版后再读取一次。"
     },
     "receive.nearby_not_found": {
       "en": "Couldn't find the other person's iPhone nearby. You can save the card with just what's in the QR. To get photos and idol images, ask them to use “Send as card file”.",
@@ -1673,7 +1904,8 @@
       "note": "P名刺の画面",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "附近没有找到对方的 iPhone。名片可以只用 QR 码里的内容保存。照片和担当的图片，请对方用“用名片文件发送”发给你。"
     },
     "receive.nearby_not_found_android": {
       "en": "Couldn't find the other person's Android phone nearby. You can save the card with just what's in the QR. To get photos and idol images, ask them to use “Send as card file”.",
@@ -1682,19 +1914,22 @@
       "note": "近くの端末が見つからなかったときの説明",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "附近没有找到对方的 Android。名片可以只用 QR 码里的内容保存。照片和担当的图片，请对方用“用名片文件发送”发给你。"
     },
     "receive.nearby_received": {
       "en": "Received photos and images.",
       "ja": "写真と画像を受け取りました。",
       "ko": "사진과 이미지를 받았어요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "已收到照片和图片。"
     },
     "receive.nearby_received_plain": {
       "en": "Received their card (no photo or idol images set).",
       "ja": "相手の名刺を受け取りました (写真・担当の画像は設定されていません)。",
       "ko": "상대의 명함을 받았어요 (사진·담당 이미지는 설정돼 있지 않아요).",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "已收到对方的名片（未设置照片、担当的图片）。"
     },
     "receive.nearby_receiving": {
       "en": "Receiving photos and idol images from the other person's iPhone nearby… Once connected, your card also goes to their card holder (tap × to stop, and it won't be sent).",
@@ -1703,7 +1938,8 @@
       "note": "P名刺の画面",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "正在从附近对方的 iPhone 接收照片和担当的图片…。连接后，你的名片也会放入对方的名片夹（点 × 取消就不会发给对方）。"
     },
     "receive.nearby_receiving_android": {
       "en": "Receiving photos and idol images from the other person's Android phone nearby… Once connected, your card also goes to their card holder (tap × to stop, and it won't be sent).",
@@ -1712,43 +1948,50 @@
       "note": "名刺を受け取っている間の説明",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "正在从附近对方的 Android 接收照片和担当的图片…。连接后，你的名片也会放入对方的名片夹（点 × 取消就不会发给对方）。"
     },
     "receive.title": {
       "en": "Receive a card",
       "ja": "名刺を受け取る",
       "ko": "명함 받기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "接收名片"
     },
     "received_show": {
       "en": "Show where you received it",
       "ja": "受け取った公演",
       "ko": "받은 공연",
-      "note": "名刺を受け取った公演"
+      "note": "名刺を受け取った公演",
+      "zh-Hans": "收到名片的场次"
     },
     "received_show.none": {
       "en": "Don't link to a show",
       "ja": "公演に紐づけない",
       "ko": "공연에 연결 안 함",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "不关联场次"
     },
     "report.collected_title": {
       "en": "Songs heard live for the first time",
       "ja": "はじめて回収した曲",
       "ko": "처음 회수한 곡",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "首次回收的歌曲"
     },
     "report.detail_subtitle": {
       "en": "Lists every show, song, idol, and venue",
       "ja": "公演・曲・アイドル・会場をすべて並べる",
       "ko": "공연·곡·아이돌·공연장을 모두 보기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "列出全部场次、歌曲、偶像、场馆"
     },
     "report.empty_message": {
       "en": "Mark shows as attended and your year comes together here.",
       "ja": "公演に参加の印を付けると、1 年の記録がここにまとまります。",
       "ko": "공연에 참가 표시를 하면 한 해의 기록이 여기에 모여요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "给场次标记参加后，1年的记录会汇总在这里。"
     },
     "report.empty_title": {
       "args": [
@@ -1760,7 +2003,8 @@
       "en": "No shows attended in {year} yet",
       "ja": "{year} 年に参加した公演はまだありません",
       "ko": "{year}년에 참가한 공연이 아직 없어요",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "还没有{year}年参加过的场次"
     },
     "report.imprint_collected": {
       "args": [
@@ -1772,7 +2016,8 @@
       "en": "{imprint} · Heard live",
       "ja": "{imprint} · 回収",
       "ko": "{imprint} · 회수",
-      "note": "ページの上の小さな見出し"
+      "note": "ページの上の小さな見出し",
+      "zh-Hans": "{imprint} · 回收"
     },
     "report.imprint_money": {
       "args": [
@@ -1784,7 +2029,8 @@
       "en": "{imprint} · Expenses",
       "ja": "{imprint} · 収支",
       "ko": "{imprint} · 가계부",
-      "note": "ページの上の小さな見出し"
+      "note": "ページの上の小さな見出し",
+      "zh-Hans": "{imprint} · 收支"
     },
     "report.imprint_share": {
       "args": [
@@ -1796,7 +2042,8 @@
       "en": "{year} · Share",
       "ja": "{year} · シェア",
       "ko": "{year} · 공유",
-      "note": "ページの上の小さな見出し"
+      "note": "ページの上の小さな見出し",
+      "zh-Hans": "{year} · 分享"
     },
     "report.imprint_shows": {
       "args": [
@@ -1808,7 +2055,8 @@
       "en": "{imprint} · Shows attended",
       "ja": "{imprint} · 参加公演",
       "ko": "{imprint} · 참가 공연",
-      "note": "ページの上の小さな見出し。imprint は西暦 (2026)"
+      "note": "ページの上の小さな見出し。imprint は西暦 (2026)",
+      "zh-Hans": "{imprint} · 参加场次"
     },
     "report.imprint_song": {
       "args": [
@@ -1820,7 +2068,8 @@
       "en": "{imprint} · Most-heard song",
       "ja": "{imprint} · いちばん聴いた曲",
       "ko": "{imprint} · 가장 많이 들은 곡",
-      "note": "ページの上の小さな見出し。ライブでいちばん聴いた曲"
+      "note": "ページの上の小さな見出し。ライブでいちばん聴いた曲",
+      "zh-Hans": "{imprint} · 听得最多的歌"
     },
     "report.imprint_travel": {
       "args": [
@@ -1832,25 +2081,29 @@
       "en": "{imprint} · Travel",
       "ja": "{imprint} · 遠征",
       "ko": "{imprint} · 원정",
-      "note": "ページの上の小さな見出し。imprint は西暦 (2026)"
+      "note": "ページの上の小さな見出し。imprint は西暦 (2026)",
+      "zh-Hans": "{imprint} · 远征"
     },
     "report.link": {
       "en": "Producer activity report",
       "ja": "P 活動報告",
       "ko": "P 활동 보고",
-      "note": "年の振り返りを開く行"
+      "note": "年の振り返りを開く行",
+      "zh-Hans": "P活动报告"
     },
     "report.link_detail": {
       "en": "Flip through your year of shows, one page at a time",
       "ja": "1 年の現場を、1 枚ずつめくって振り返る",
       "ko": "한 해 동안 다녀온 라이브를 한 장씩 넘기며 돌아보기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "1张张翻看，回顾1年的现场"
     },
     "report.link_detail_past": {
       "en": "Flip through a past year of shows, one page at a time",
       "ja": "参加した年の現場を、1 枚ずつめくって振り返る",
       "ko": "참가했던 해의 라이브를 한 장씩 넘기며 돌아보기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "1张张翻看，回顾参加那一年的现场"
     },
     "report.link_year": {
       "args": [
@@ -1862,25 +2115,29 @@
       "en": "{year} Producer activity report",
       "ja": "{year} 年の P 活動報告",
       "ko": "{year}년 P 활동 보고",
-      "note": "年の振り返りを開く行"
+      "note": "年の振り返りを開く行",
+      "zh-Hans": "{year}年的P活动报告"
     },
     "report.money_title": {
       "en": "Amount spent",
       "ja": "使った金額",
       "ko": "쓴 금액",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "支出金额"
     },
     "report.pick_image": {
       "en": "Pick images",
       "ja": "画像を選んでください",
       "ko": "이미지를 골라 주세요",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "请选择图片"
     },
     "report.preparing": {
       "en": "Preparing image…",
       "ja": "画像を準備中…",
       "ko": "이미지 준비 중…",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "正在准备图片…"
     },
     "report.share_count": {
       "args": [
@@ -1895,7 +2152,8 @@
       },
       "ja": "{count} 枚をシェア",
       "ko": "{count}장 공유",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "分享{count}张"
     },
     "report.share_failed": {
       "en": "Couldn't create the image",
@@ -1904,7 +2162,8 @@
       "note": "P名刺の画面",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "未能生成图片"
     },
     "report.share_failed_retry": {
       "en": "Couldn't create the image. Try again or restart the app.",
@@ -1913,7 +2172,8 @@
       "note": "失敗したときに下に出る一言",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "未能生成图片。请重试，或重新启动应用。"
     },
     "report.share_note": {
       "args": [
@@ -1928,7 +2188,8 @@
       },
       "ja": "{count} 枚まで選んで、まとめて投稿できます。画像を押すと 1 枚ずつ保存できます。",
       "ko": "{count}장까지 골라 한꺼번에 올릴 수 있어요. 이미지를 누르면 한 장씩 저장할 수 있어요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "最多可选{count}张一起发布。点图片可以逐张保存。"
     },
     "report.share_open_failed": {
       "en": "Couldn't open sharing",
@@ -1937,13 +2198,15 @@
       "note": "失敗したときに下に出る一言",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "未能打开分享"
     },
     "report.share_title": {
       "en": "Pick images to post",
       "ja": "投稿する画像を選ぶ",
       "ko": "올릴 이미지 고르기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "选择要发布的图片"
     },
     "report.top_song": {
       "args": [
@@ -1962,7 +2225,8 @@
       },
       "ja": "「{title}」 {count} 回",
       "ko": "“{title}” {count}회",
-      "note": "title は曲名"
+      "note": "title は曲名",
+      "zh-Hans": "“{title}” {count}次"
     },
     "report.year": {
       "args": [
@@ -1974,7 +2238,8 @@
       "en": "{year}",
       "ja": "{year} 年",
       "ko": "{year}년",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "{year}年"
     },
     "report.year_menu": {
       "args": [
@@ -1986,25 +2251,29 @@
       "en": "{year} ▾",
       "ja": "{year} 年 ▾",
       "ko": "{year}년 ▾",
-      "note": "年を選ぶメニューのボタン"
+      "note": "年を選ぶメニューのボタン",
+      "zh-Hans": "{year}年 ▾"
     },
     "report.year_menu.a11y": {
       "en": "Open another year",
       "ja": "ほかの年を開く",
       "ko": "다른 해 열기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "打开其他年份"
     },
     "report.yen": {
       "en": "yen",
       "ja": "円",
       "ko": "엔",
-      "note": "金額の単位"
+      "note": "金額の単位",
+      "zh-Hans": "日元"
     },
     "shows.attended": {
       "en": "Shows attended",
       "ja": "参加した公演",
       "ko": "참가한 공연",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "参加过的场次"
     },
     "shows.attended_count": {
       "args": [
@@ -2019,13 +2288,15 @@
       },
       "ja": "{count}公演",
       "ko": "{count}회",
-      "note": "参加した公演の数"
+      "note": "参加した公演の数",
+      "zh-Hans": "{count}场"
     },
     "shows.footer_auto": {
       "en": "You haven't picked yet, so shows from your favorite concerts are listed, newest first. Once you pick, your order is used.",
       "ja": "まだ選んでいないので、お気に入りに付けたライブの公演を新しい順に載せています。選び直すとその順になります。",
       "ko": "아직 고르지 않아서 즐겨찾기한 라이브의 공연을 최신순으로 넣고 있어요. 직접 고르면 그 순서로 바뀌어요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "还没有选择，所以从新到旧显示你收藏的演唱会的场次。重新选择后会按所选顺序显示。"
     },
     "shows.footer_full": {
       "args": [
@@ -2037,61 +2308,71 @@
       "en": "You can include up to {max} shows. Remove one before adding another.",
       "ja": "載せられるのは {max} 公演までです。足すときは先にどれかを外してください。",
       "ko": "공연은 {max}회까지 넣을 수 있어요. 추가하려면 먼저 다른 공연을 빼 주세요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "最多可以显示{max}场。要添加时，请先移除其中一个。"
     },
     "shows.memories": {
       "en": "Memorable shows",
       "ja": "思い出の公演",
       "ko": "추억의 공연",
-      "note": "画面の題"
+      "note": "画面の題",
+      "zh-Hans": "难忘的场次"
     },
     "shows.pick_below": {
       "en": "Pick from the shows attended below.",
       "ja": "下の参加した公演から選んでください。",
       "ko": "아래 참가한 공연에서 골라 주세요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "请从下方参加过的场次中选择。"
     },
     "shows.picker_title": {
       "en": "Shows to include",
       "ja": "載せる公演",
       "ko": "넣을 공연",
-      "note": "SNS に貼る画像に載せる公演"
+      "note": "SNS に貼る画像に載せる公演",
+      "zh-Hans": "要显示的场次"
     },
     "shows.search": {
       "en": "Search by show or venue",
       "ja": "公演名・会場で検索",
       "ko": "공연명·공연장으로 검색",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "按场次名称、场馆搜索"
     },
     "side.back": {
       "en": "Back",
       "ja": "裏",
       "ko": "뒷면",
-      "note": "名刺の裏"
+      "note": "名刺の裏",
+      "zh-Hans": "背面"
     },
     "side.front": {
       "en": "Front",
       "ja": "表",
       "ko": "앞면",
-      "note": "名刺の表"
+      "note": "名刺の表",
+      "zh-Hans": "正面"
     },
     "songs.empty.message": {
       "en": "Pick from songs you marked as favorites in the song list or on song pages.",
       "ja": "曲の一覧や詳細でお気に入りに付けた曲から選べます。",
       "ko": "곡 목록이나 상세에서 즐겨찾기한 곡 중에서 고를 수 있어요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "可以从你在歌曲列表或详情中收藏的歌曲里选择。"
     },
     "songs.empty.title": {
       "en": "No favorite songs yet",
       "ja": "お気に入りの曲がありません",
       "ko": "즐겨찾기한 곡이 없어요",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "没有收藏的歌曲"
     },
     "songs.favorites": {
       "en": "Favorite songs",
       "ja": "お気に入りの曲",
       "ko": "즐겨찾기한 곡",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "收藏的歌曲"
     },
     "songs.favorites_count": {
       "args": [
@@ -2106,13 +2387,15 @@
       },
       "ja": "{count}曲",
       "ko": "{count}곡",
-      "note": "お気に入りの曲の数"
+      "note": "お気に入りの曲の数",
+      "zh-Hans": "{count}首"
     },
     "songs.footer_auto": {
       "en": "You haven't picked yet, so your favorites are listed, newest first. Once you pick, your order is used.",
       "ja": "まだ選んでいないので、お気に入りに付けた新しい順に載せています。選び直すとその順になります。",
       "ko": "아직 고르지 않아서 최근에 즐겨찾기한 순서로 넣고 있어요. 직접 고르면 그 순서로 바뀌어요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "还没有选择，所以按收藏时间从新到旧显示。重新选择后会按所选顺序显示。"
     },
     "songs.footer_full": {
       "args": [
@@ -2124,49 +2407,57 @@
       "en": "You can include up to {max} songs. Remove one before adding another.",
       "ja": "載せられるのは {max} 曲までです。足すときは先にどれかを外してください。",
       "ko": "{max}곡까지 넣을 수 있어요. 추가하려면 먼저 다른 곡을 빼 주세요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "最多可以显示{max}首。要添加时，请先移除其中一首。"
     },
     "songs.pick": {
       "en": "Pick songs to include",
       "ja": "載せる曲を選ぶ",
       "ko": "넣을 곡 고르기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "选择要显示的歌曲"
     },
     "songs.pick_below": {
       "en": "Pick from your favorite songs below.",
       "ja": "下のお気に入りの曲から選んでください。",
       "ko": "아래 즐겨찾기한 곡에서 골라 주세요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "请从下方收藏的歌曲中选择。"
     },
     "songs.picker_title": {
       "en": "Songs to include",
       "ja": "載せる曲",
       "ko": "넣을 곡",
-      "note": "SNS に貼る画像に載せる曲"
+      "note": "SNS に貼る画像に載せる曲",
+      "zh-Hans": "要显示的歌曲"
     },
     "songs.search": {
       "en": "Search by song title",
       "ja": "曲名で検索",
       "ko": "곡명으로 검색",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "按歌名搜索"
     },
     "stat.next_show": {
       "en": "Next show",
       "ja": "次の現場",
       "ko": "다음 라이브",
-      "note": "次に参加する公演"
+      "note": "次に参加する公演",
+      "zh-Hans": "下一场"
     },
     "stat.shows": {
       "en": "Shows attended",
       "ja": "参加公演",
       "ko": "참가 공연",
-      "note": "数のラベル"
+      "note": "数のラベル",
+      "zh-Hans": "参加场次"
     },
     "stat.shows_unit": {
       "en": "shows",
       "ja": "公演",
       "ko": "회",
-      "note": "参加した公演の数の単位"
+      "note": "参加した公演の数の単位",
+      "zh-Hans": "场"
     },
     "stat.shows_value": {
       "args": [
@@ -2178,19 +2469,22 @@
       "en": "{shows} shows",
       "ja": "{shows} 公演",
       "ko": "공연 {shows}회",
-      "note": "shows は桁区切り済みの公演の数"
+      "note": "shows は桁区切り済みの公演の数",
+      "zh-Hans": "{shows}场"
     },
     "stat.songs": {
       "en": "Songs heard live",
       "ja": "回収曲",
       "ko": "회수한 곡",
-      "note": "ライブで生で聴いた曲の数のラベル"
+      "note": "ライブで生で聴いた曲の数のラベル",
+      "zh-Hans": "回收歌曲"
     },
     "stat.songs_unit": {
       "en": "songs",
       "ja": "曲",
       "ko": "곡",
-      "note": "曲の数の単位"
+      "note": "曲の数の単位",
+      "zh-Hans": "首"
     },
     "stat.songs_value": {
       "args": [
@@ -2202,67 +2496,78 @@
       "en": "{songs} songs",
       "ja": "{songs} 曲",
       "ko": "{songs}곡",
-      "note": "songs は桁区切り済みの曲の数"
+      "note": "songs は桁区切り済みの曲の数",
+      "zh-Hans": "{songs}首"
     },
     "sticker": {
       "en": "Stickers",
       "ja": "素材",
       "ko": "스티커",
-      "note": "名刺の上に置く小さな画像"
+      "note": "名刺の上に置く小さな画像",
+      "zh-Hans": "素材"
     },
     "sticker.add": {
       "en": "Add a sticker",
       "ja": "素材を足す",
       "ko": "스티커 추가",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "添加素材"
     },
     "sticker.add_detail": {
       "en": "You can also pick a photo and cut out the background",
       "ja": "写真から選んで、背景を切り抜くこともできます",
       "ko": "사진에서 고르고 배경을 지울 수도 있어요",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "从照片中选择，也可以抠掉背景"
     },
     "sticker.cutout": {
       "en": "Cut out background",
       "ja": "背景を切り抜く",
       "ko": "배경 지우기",
-      "note": "写っている人や物だけを残す切り替え"
+      "note": "写っている人や物だけを残す切り替え",
+      "zh-Hans": "抠掉背景"
     },
     "sticker.cutout.a11y": {
       "en": "Sticker with the background cut out",
       "ja": "背景を切り抜いた素材",
       "ko": "배경을 지운 스티커",
-      "note": "背景を切り抜いた画像の読み上げ"
+      "note": "背景を切り抜いた画像の読み上げ",
+      "zh-Hans": "已抠掉背景的素材"
     },
     "sticker.cutout_detail": {
       "en": "Keeps only the people or objects and makes the rest transparent",
       "ja": "写っている人や物だけを残して、まわりを透明にします",
       "ko": "찍힌 사람이나 물건만 남기고 주변을 투명하게 해요",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "只保留画面中的人或物，周围变为透明"
     },
     "sticker.cutting": {
       "en": "Cutting out…",
       "ja": "切り抜いています",
       "ko": "배경을 지우는 중",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "正在抠图"
     },
     "sticker.delivery_note": {
       "en": "Stickers reach people you give your card to by card file or nearby device. They don't appear on the web or for people who only scan the QR.",
       "ja": "素材は名刺ファイルと近くの端末で渡した相手に届きます。QR だけで受け取った人と Web では出ません。",
       "ko": "스티커는 명함 파일이나 가까운 기기로 건넨 상대에게 전달돼요. QR로만 받은 사람과 웹에서는 보이지 않아요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "素材会发给你用名片文件或附近的设备交换的对方。只用 QR 码收到的人和 Web 上不会显示。"
     },
     "sticker.hint_select": {
       "en": "Tap a sticker to select it, then drag to move it. Pinch to resize and twist to rotate.",
       "ja": "素材を押して選び、引いて動かします。2 本指でつまむと大きさ、ひねると傾きが変わります。",
       "ko": "스티커를 눌러 고른 뒤 끌어서 옮기세요. 두 손가락으로 벌리거나 오므리면 크기가, 돌리면 기울기가 바뀌어요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "点素材选中，拖动可移动。双指捏合可改变大小，旋转可改变角度。"
     },
     "sticker.hint_selected": {
       "en": "Pinch to resize and twist to rotate. Tap an empty area to finish selecting.",
       "ja": "2 本指でつまむと大きさ、ひねると傾きが変わります。何も無いところを押すと選び終わります。",
       "ko": "두 손가락으로 벌리거나 오므리면 크기가, 돌리면 기울기가 바뀌어요. 빈 곳을 누르면 선택이 풀려요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "双指捏合可改变大小，旋转可改变角度。点空白处结束选择。"
     },
     "sticker.max": {
       "args": [
@@ -2274,55 +2579,64 @@
       "en": "You can add up to {max} stickers.",
       "ja": "素材は {max} 枚までです。",
       "ko": "스티커는 {max}장까지 쓸 수 있어요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "最多可以放{max}张素材。"
     },
     "sticker.no_subject": {
       "en": "Couldn't find a person or object to cut out. Try an image with a clear subject.",
       "ja": "切り抜ける人や物が見つかりませんでした。写っているものがはっきりした画像で試してください。",
       "ko": "배경에서 분리할 사람이나 물건을 찾지 못했어요. 대상이 또렷하게 나온 이미지로 다시 시도해 주세요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "没有找到可以抠出的人或物。请换一张主体清晰的图片试试。"
     },
     "sticker.place": {
       "en": "Place stickers",
       "ja": "素材を置く",
       "ko": "스티커 배치",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "放置素材"
     },
     "sticker.place_detail": {
       "en": "Move, resize, rotate, and layer them on your card",
       "ja": "名刺の上で動かす・大きさ・傾き・重なり",
       "ko": "명함 위에서 위치·크기·기울기·겹치는 순서 바꾸기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "在名片上调整位置、大小、角度、层叠"
     },
     "sticker.place_done.a11y": {
       "en": "Finish placing",
       "ja": "置き終える",
       "ko": "배치 마치기",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "完成放置"
     },
     "sticker.prepare_failed": {
       "en": "Couldn't prepare the image.",
       "ja": "画像を用意できませんでした。",
       "ko": "이미지를 준비하지 못했어요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "未能准备图片。"
     },
     "sticker.privacy": {
       "en": "Images with transparent areas (PNG) can be used as is. Cutting out happens only on your device, and images are never sent anywhere.",
       "ja": "透明な部分のある画像 (PNG) はそのまま使えます。切り抜きは端末の中だけで行い、画像をどこにも送りません。",
       "ko": "투명한 부분이 있는 이미지 (PNG)는 그대로 쓸 수 있어요. 배경 지우기는 기기 안에서만 하고 이미지를 어디에도 보내지 않아요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "带透明部分的图片（PNG）可以直接使用。抠图只在设备中进行，图片不会发送到任何地方。"
     },
     "sticker.to_front": {
       "en": "Bring to front",
       "ja": "いちばん上に",
       "ko": "맨 앞으로",
-      "note": "重なりのいちばん上に出す"
+      "note": "重なりのいちばん上に出す",
+      "zh-Hans": "移到最上层"
     },
     "sticker.unsupported": {
       "en": "Couldn't cut it out on this device.",
       "ja": "この端末では切り抜けませんでした。",
       "ko": "이 기기에서는 배경을 지우지 못했어요.",
-      "note": "P名刺の画面"
+      "note": "P名刺の画面",
+      "zh-Hans": "这台设备未能抠图。"
     },
     "streetpass.channel": {
       "en": "Pass-by",
@@ -2331,13 +2645,15 @@
       "note": "通知チャンネルの名前 (端末の設定に出る)",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "擦肩通信"
     },
     "title": {
       "en": "Producer card",
       "ja": "P名刺",
       "ko": "P 명함",
-      "note": "プロデューサーの名刺の機能の名前"
+      "note": "プロデューサーの名刺の機能の名前",
+      "zh-Hans": "P名片"
     }
   }
 }

@@ -12,7 +12,8 @@
       "note": "設定の頭に出すアプリの名前",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "偶像Live DB"
     },
     "boot.failed.detail": {
       "args": [
@@ -24,25 +25,29 @@
       "en": "Details: {detail}",
       "ja": "詳細: {detail}",
       "ko": "자세한 내용: {detail}",
-      "note": "起動できなかったときの画面。detail は OS のエラー文"
+      "note": "起動できなかったときの画面。detail は OS のエラー文",
+      "zh-Hans": "详情：{detail}"
     },
     "boot.failed.message": {
       "en": "Something went wrong while opening the data saved on your device. Your data hasn't been deleted. If it still won't open after you try again, update the app to the latest version.",
       "ja": "端末に保存しているデータを開く途中で問題が起きました。データは消えていません。もう一度試しても開けないときは、アプリを最新版に更新してください。",
       "ko": "기기에 저장된 데이터를 여는 중에 문제가 생겼어요. 데이터는 지워지지 않았어요. 다시 시도해도 열리지 않으면 앱을 최신 버전으로 업데이트해 주세요.",
-      "note": "起動できなかったときの画面の説明"
+      "note": "起動できなかったときの画面の説明",
+      "zh-Hans": "打开设备上保存的数据时出现了问题。数据没有丢失。如果重试后仍无法打开，请将应用更新到最新版本。"
     },
     "boot.failed.retry": {
       "en": "Try again",
       "ja": "もう一度試す",
       "ko": "다시 시도",
-      "note": "起動できなかったときの画面のボタン"
+      "note": "起動できなかったときの画面のボタン",
+      "zh-Hans": "重试"
     },
     "boot.failed.title": {
       "en": "Couldn't open your data",
       "ja": "データを開けませんでした",
       "ko": "데이터를 열지 못했어요",
-      "note": "起動できなかったときの画面"
+      "note": "起動できなかったときの画面",
+      "zh-Hans": "未能打开数据"
     },
     "boot.load_failed": {
       "args": [
@@ -61,7 +66,8 @@
       "note": "起動時にデータを読み込めなかったときの説明。detail は OS のエラー文",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "{message}\n（详情：{detail}）"
     },
     "boot.preparing": {
       "en": "Preparing your data",
@@ -70,7 +76,8 @@
       "note": "起動に時間がかかっているとき",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "正在准备数据"
     },
     "boot.unknown": {
       "en": "Unknown",
@@ -79,19 +86,22 @@
       "note": "起動時の失敗の詳細が分からないとき",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "不明"
     },
     "card_file.message": {
       "en": "This isn't a Producer card file, or it's damaged. Ask the sender to send it again.",
       "ja": "P名刺のファイルではないか、壊れています。もう一度送ってもらってください。",
       "ko": "P 명함 파일이 아니거나 손상됐어요. 다시 보내 달라고 해 주세요.",
-      "note": "受け取った P名刺のファイルの知らせ"
+      "note": "受け取った P名刺のファイルの知らせ",
+      "zh-Hans": "该文件不是P名片，或者已损坏。请让对方重新发送。"
     },
     "card_file.title": {
       "en": "Couldn't open the card file",
       "ja": "名刺ファイルを開けませんでした",
       "ko": "명함 파일을 열지 못했어요",
-      "note": "受け取った P名刺のファイルの知らせ"
+      "note": "受け取った P名刺のファイルの知らせ",
+      "zh-Hans": "未能打开名片文件"
     },
     "force_update.message": {
       "en": "This version is no longer supported. Update to the latest version on the App Store. The data saved on your device stays when you update.",
@@ -100,7 +110,8 @@
       "note": "古い版で開いたときの画面の説明",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "此版本已无法使用。请在 App Store 更新到最新版本。设备上保存的数据不会因更新而丢失。"
     },
     "force_update.message_play": {
       "en": "This version is no longer supported. Update to the latest version on Google Play. The data saved on your device stays when you update.",
@@ -109,7 +120,8 @@
       "note": "アプリの更新が必要な画面 (Android)",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "此版本已无法使用。请在 Google Play 更新到最新版本。设备上保存的数据不会因更新而丢失。"
     },
     "force_update.open_play": {
       "en": "Open Google Play",
@@ -118,7 +130,8 @@
       "note": "アプリの更新が必要な画面のボタン (Android)",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "打开 Google Play"
     },
     "force_update.open_store": {
       "en": "Open the App Store",
@@ -127,13 +140,15 @@
       "note": "古い版で開いたときの画面のボタン",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "打开 App Store"
     },
     "force_update.title": {
       "en": "App update required",
       "ja": "アプリの更新が必要です",
       "ko": "앱 업데이트가 필요해요",
-      "note": "古い版で開いたときの画面"
+      "note": "古い版で開いたときの画面",
+      "zh-Hans": "需要更新应用"
     },
     "link_failed.message": {
       "en": "Something went wrong while loading the link. Try again.",
@@ -142,13 +157,15 @@
       "note": "共有リンクからの起動の知らせ",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "加载链接内容时出错。请再试一次。"
     },
     "link_failed.title": {
       "en": "Couldn't load",
       "ja": "読み込みに失敗しました",
       "ko": "불러오지 못했어요",
-      "note": "共有リンクからの起動の知らせ"
+      "note": "共有リンクからの起動の知らせ",
+      "zh-Hans": "未能加载"
     },
     "link_missing.message": {
       "en": "This event or show may not be synced yet. Wait a while, then try again.",
@@ -157,7 +174,8 @@
       "note": "共有リンクからの起動の知らせ",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "此活动或场次可能尚未同步。请稍后再试。"
     },
     "link_missing.title": {
       "en": "Couldn't find the linked page",
@@ -166,7 +184,8 @@
       "note": "共有リンクからの起動の知らせ",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "找不到链接内容"
     },
     "reseed_failed.title": {
       "en": "Couldn't update data",
@@ -175,7 +194,8 @@
       "note": "起動のときの知らせの題 (本文は errors.reseed.message)",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "未能更新数据"
     },
     "sync.failed.title": {
       "en": "Couldn't get data",
@@ -184,7 +204,8 @@
       "note": "初回のデータ取得の失敗の題",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "未能获取数据"
     },
     "sync.preparing": {
       "en": "Preparing data…",
@@ -193,7 +214,8 @@
       "note": "初回のデータ取得を待つ画面",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "正在准备数据…"
     },
     "sync.progress": {
       "args": [
@@ -216,7 +238,8 @@
       "note": "初回のデータ取得の進み。name はコアが返す種類の名前",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "正在获取{name}…（{step}/{total}）"
     },
     "tab_bar.add": {
       "en": "Add",
@@ -225,7 +248,8 @@
       "note": "設定のタブバーの画面の行の右",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "添加"
     },
     "tab_bar.add.a11y": {
       "args": [
@@ -237,13 +261,15 @@
       "en": "Add {name} to the tab bar",
       "ja": "{name}をタブバーに追加",
       "ko": "{name}, 탭 바에 추가",
-      "note": "設定のタブバーの画面の行の読み上げ。name は画面の名前"
+      "note": "設定のタブバーの画面の行の読み上げ。name は画面の名前",
+      "zh-Hans": "将{name}添加到标签栏"
     },
     "tab_bar.addable": {
       "en": "Screens you can add",
       "ja": "追加できる画面",
       "ko": "추가할 수 있는 화면",
-      "note": "設定のタブバーの画面の見出し"
+      "note": "設定のタブバーの画面の見出し",
+      "zh-Hans": "可添加的页面"
     },
     "tab_bar.footer": {
       "en": "You can't remove P Desk, because it's how you get to screens that aren't in the tab bar. Open those screens from “More” in P Desk.",
@@ -252,7 +278,8 @@
       "note": "設定のタブバーの画面",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "P工作台无法移除（因为从标签栏移除的页面要从这里进入）。移除的页面可从P工作台的“其他”中打开。"
     },
     "tab_bar.footer_produce": {
       "en": "You can't remove Produce, because it's how you get to settings and to screens that aren't in the tab bar. Open those screens from “More” in Produce.",
@@ -261,7 +288,8 @@
       "note": "設定のタブバーの説明 (Android)",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "“制作”无法移除（因为设置和从标签栏移除的页面要从这里进入）。移除的页面可从“制作”的“其他”中打开。"
     },
     "tab_bar.full": {
       "args": [
@@ -273,7 +301,8 @@
       "en": "The tab bar holds up to {max} items. To add one, remove another first.",
       "ja": "タブバーは {max} つまでです。追加するには先にどれかを外してください。",
       "ko": "탭 바에는 {max}개까지 넣을 수 있어요. 추가하려면 먼저 하나를 빼 주세요.",
-      "note": "設定のタブバーの画面"
+      "note": "設定のタブバーの画面",
+      "zh-Hans": "标签栏最多可放{max}个。要添加，请先移除一个。"
     },
     "tab_bar.move_left.a11y": {
       "args": [
@@ -288,7 +317,8 @@
       "note": "タブバーの並べ替えの読み上げ",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "将{name}左移"
     },
     "tab_bar.move_right.a11y": {
       "args": [
@@ -303,7 +333,8 @@
       "note": "タブバーの並べ替えの読み上げ",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "将{name}右移"
     },
     "tab_bar.remove.a11y": {
       "args": [
@@ -318,31 +349,36 @@
       "note": "タブバーから外すボタンの読み上げ",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "将{name}从标签栏移除"
     },
     "tab_bar.reset": {
       "en": "Reset to default order",
       "ja": "最初の並びに戻す",
       "ko": "처음 순서로 되돌리기",
-      "note": "設定のタブバーの画面"
+      "note": "設定のタブバーの画面",
+      "zh-Hans": "恢复初始顺序"
     },
     "tab_bar.title": {
       "en": "Tab bar",
       "ja": "タブバー",
       "ko": "탭 바",
-      "note": "設定のタブバーの画面"
+      "note": "設定のタブバーの画面",
+      "zh-Hans": "标签栏"
     },
     "update.action": {
       "en": "Update",
       "ja": "更新",
       "ko": "업데이트",
-      "note": "新しい版の知らせのボタン"
+      "note": "新しい版の知らせのボタン",
+      "zh-Hans": "更新"
     },
     "update.later": {
       "en": "Later",
       "ja": "後で",
       "ko": "나중에",
-      "note": "新しい版の知らせのボタン"
+      "note": "新しい版の知らせのボタン",
+      "zh-Hans": "以后再说"
     },
     "update.message": {
       "args": [
@@ -357,7 +393,8 @@
       "note": "新しい版の知らせ",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "版本 {version} 已在 App Store 发布。"
     },
     "update.message_play": {
       "en": "A new version is available on Google Play.",
@@ -366,13 +403,15 @@
       "note": "新しい版の案内の本文",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "新版本已在 Google Play 发布。"
     },
     "update.title": {
       "en": "New version available",
       "ja": "新しいバージョンがあります",
       "ko": "새 버전이 있어요",
-      "note": "新しい版の知らせ"
+      "note": "新しい版の知らせ",
+      "zh-Hans": "有新版本"
     }
   }
 }

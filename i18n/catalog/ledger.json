@@ -9,7 +9,8 @@
       "en": "Import ticket costs from past attendance",
       "ja": "過去の参加からチケット代を取り込む",
       "ko": "지난 참가 기록에서 티켓값 가져오기",
-      "note": "家計簿の画面"
+      "note": "家計簿の画面",
+      "zh-Hans": "从以往的参加记录导入门票费"
     },
     "backfill.banner_detail": {
       "args": [
@@ -24,109 +25,127 @@
       },
       "ja": "チケット代が未記録の公演が{count}件あります",
       "ko": "티켓값을 기록하지 않은 공연이 {count}건 있어요",
-      "note": "家計簿の画面"
+      "note": "家計簿の画面",
+      "zh-Hans": "有{count}个场次尚未记录门票费"
     },
     "backfill.footer": {
       "en": "For shows with more than one ticket type, only the one you pick is recorded. You can change the amount later in the details.",
       "ja": "券種が複数ある公演は、選んだものだけ記録します。金額はあとから明細で直せます。",
       "ko": "티켓 종류가 여러 개인 공연은 고른 것만 기록해요. 금액은 나중에 내역에서 고칠 수 있어요.",
-      "note": "家計簿の画面"
+      "note": "家計簿の画面",
+      "zh-Hans": "有多种票种的场次，仅记录你选择的票种。金额之后可在明细中修改。"
     },
     "backfill.include.a11y": {
       "en": "Record",
       "ja": "記録する",
       "ko": "기록하기",
-      "note": "家計簿の画面"
+      "note": "家計簿の画面",
+      "zh-Hans": "记录"
     },
     "backfill.pick_ticket": {
       "en": "Pick a ticket type",
       "ja": "券種を選ぶ",
       "ko": "티켓 종류 고르기",
-      "note": "家計簿の画面"
+      "note": "家計簿の画面",
+      "zh-Hans": "选择票种"
     },
     "backfill.skip": {
       "en": "Don't record",
       "ja": "記録しない",
       "ko": "기록 안 함",
-      "note": "家計簿の画面"
+      "note": "家計簿の画面",
+      "zh-Hans": "不记录"
     },
     "backfill.title": {
       "en": "Import ticket costs",
       "ja": "チケット代を取り込む",
       "ko": "티켓값 가져오기",
-      "note": "家計簿の画面"
+      "note": "家計簿の画面",
+      "zh-Hans": "导入门票费"
     },
     "delete": {
       "en": "Delete",
       "ja": "削除",
       "ko": "삭제",
-      "note": "家計簿の画面"
+      "note": "家計簿の画面",
+      "zh-Hans": "删除"
     },
     "edit.amount": {
       "en": "Amount",
       "ja": "金額",
       "ko": "금액",
-      "note": "家計簿の画面"
+      "note": "家計簿の画面",
+      "zh-Hans": "金额"
     },
     "edit.category": {
       "en": "Category",
       "ja": "費目",
       "ko": "항목",
-      "note": "支出の分類"
+      "note": "支出の分類",
+      "zh-Hans": "支出类别"
     },
     "edit.date": {
       "en": "Date",
       "ja": "日付",
       "ko": "날짜",
-      "note": "家計簿の画面"
+      "note": "家計簿の画面",
+      "zh-Hans": "日期"
     },
     "edit.error.amount": {
       "en": "Enter an amount",
       "ja": "金額を入れてください",
       "ko": "금액을 입력해 주세요",
-      "note": "家計簿の画面"
+      "note": "家計簿の画面",
+      "zh-Hans": "请输入金额"
     },
     "edit.error.date": {
       "en": "Pick a date",
       "ja": "日付を選んでください",
       "ko": "날짜를 골라 주세요",
-      "note": "家計簿の画面"
+      "note": "家計簿の画面",
+      "zh-Hans": "请选择日期"
     },
     "edit.error.too_large": {
       "en": "Too many digits (must be under 100 million yen)",
       "ja": "桁が多すぎます (1 億円未満)",
       "ko": "금액이 너무 커요 (1억 엔 미만)",
-      "note": "家計簿の画面"
+      "note": "家計簿の画面",
+      "zh-Hans": "位数过多（须小于1亿日元）"
     },
     "edit.link_note": {
       "en": "Link it to see how much you spent on this trip. You don't need to link in-game purchases or online merch.",
       "ja": "紐づけると「この遠征でいくら使ったか」が出ます。課金やグッズの通販は紐づけなくて構いません。",
       "ko": "공연에 연결하면 “이 원정에 얼마를 썼는지”를 볼 수 있어요. 게임 과금이나 굿즈 통판은 연결하지 않아도 괜찮아요.",
-      "note": "家計簿の画面"
+      "note": "家計簿の画面",
+      "zh-Hans": "关联后会显示“这次远征花了多少钱”。充值和周边通贩可以不关联。"
     },
     "edit.memo": {
       "en": "Note",
       "ja": "メモ",
       "ko": "메모",
-      "note": "家計簿の画面"
+      "note": "家計簿の画面",
+      "zh-Hans": "备注"
     },
     "edit.show": {
       "en": "Show",
       "ja": "公演",
       "ko": "공연",
-      "note": "家計簿の画面"
+      "note": "家計簿の画面",
+      "zh-Hans": "场次"
     },
     "edit.title": {
       "en": "Edit expense",
       "ja": "支出を直す",
       "ko": "지출 수정",
-      "note": "家計簿の画面"
+      "note": "家計簿の画面",
+      "zh-Hans": "修改支出"
     },
     "edit.title_new": {
       "en": "Add expense",
       "ja": "支出を足す",
       "ko": "지출 추가",
-      "note": "家計簿の画面"
+      "note": "家計簿の画面",
+      "zh-Hans": "添加支出"
     },
     "edit.unlink": {
       "en": "Unlink from show",
@@ -135,37 +154,43 @@
       "note": "家計簿の画面",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "取消与场次的关联"
     },
     "empty.message": {
       "en": "Tap + at the top right to add ticket and travel costs. For ASOBI STORE merch, you can import your purchase history all at once from “Enter ASOBI STORE purchases”.",
       "ja": "右上の + から、チケット代や遠征費を足してください。アソビストアのグッズ代は「アソビストアの明細を入力」から購入履歴をまとめて取り込めます。",
       "ko": "오른쪽 위 +에서 티켓값이나 원정비를 추가해 주세요. ASOBI STORE 굿즈값은 “ASOBI STORE 내역 입력”에서 구매 내역을 한꺼번에 가져올 수 있어요.",
-      "note": "家計簿の画面"
+      "note": "家計簿の画面",
+      "zh-Hans": "请从右上角的 + 添加门票费、远征费等。ASOBI STORE 的周边费用可通过“输入 ASOBI STORE 明细”从购买记录中批量导入。"
     },
     "empty.title": {
       "en": "No records yet",
       "ja": "まだ記録がありません",
       "ko": "아직 기록이 없어요",
-      "note": "家計簿の画面"
+      "note": "家計簿の画面",
+      "zh-Hans": "还没有记录"
     },
     "filter.all": {
       "en": "All",
       "ja": "すべて",
       "ko": "전체",
-      "note": "家計簿の画面"
+      "note": "家計簿の画面",
+      "zh-Hans": "全部"
     },
     "filter.linked": {
       "en": "With show",
       "ja": "公演あり",
       "ko": "공연 있음",
-      "note": "公演に紐づけた支出だけ"
+      "note": "公演に紐づけた支出だけ",
+      "zh-Hans": "有场次"
     },
     "filter.unlinked": {
       "en": "Without show",
       "ja": "公演なし",
       "ko": "공연 없음",
-      "note": "公演に紐づけていない支出だけ"
+      "note": "公演に紐づけていない支出だけ",
+      "zh-Hans": "无场次"
     },
     "filter.year": {
       "args": [
@@ -177,43 +202,50 @@
       "en": "{year}",
       "ja": "{year}年",
       "ko": "{year}년",
-      "note": "家計簿の画面"
+      "note": "家計簿の画面",
+      "zh-Hans": "{year}年"
     },
     "menu.add": {
       "en": "Enter expense",
       "ja": "支出を入力",
       "ko": "지출 입력",
-      "note": "家計簿の画面"
+      "note": "家計簿の画面",
+      "zh-Hans": "输入支出"
     },
     "menu.store": {
       "en": "Enter ASOBI STORE purchases",
       "ja": "アソビストアの明細を入力",
       "ko": "ASOBI STORE 내역 입력",
-      "note": "アソビストア = 公式の通販サイト"
+      "note": "アソビストア = 公式の通販サイト",
+      "zh-Hans": "输入 ASOBI STORE 明细"
     },
     "period.all": {
       "en": "All time",
       "ja": "全期間",
       "ko": "전체 기간",
-      "note": "家計簿の画面"
+      "note": "家計簿の画面",
+      "zh-Hans": "全部期间"
     },
     "period.month": {
       "en": "By month",
       "ja": "月別",
       "ko": "월별",
-      "note": "家計簿の画面"
+      "note": "家計簿の画面",
+      "zh-Hans": "按月"
     },
     "period.year": {
       "en": "By year",
       "ja": "年別",
       "ko": "연도별",
-      "note": "家計簿の画面"
+      "note": "家計簿の画面",
+      "zh-Hans": "按年"
     },
     "record": {
       "en": "Record",
       "ja": "記録",
       "ko": "기록",
-      "note": "家計簿の画面"
+      "note": "家計簿の画面",
+      "zh-Hans": "记录"
     },
     "record_count": {
       "args": [
@@ -228,7 +260,8 @@
       },
       "ja": "{count}件を記録",
       "ko": "{count}건 기록",
-      "note": "記録するボタン"
+      "note": "記録するボタン",
+      "zh-Hans": "记录{count}项"
     },
     "show.empty.combined": {
       "en": "No attended shows. Mark concerts as “Attended” to see them here.",
@@ -237,7 +270,8 @@
       "note": "支出を紐づける公演の一覧が空のとき",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "没有参加过的场次。为演唱会标记“参加”后，会列在这里。"
     },
     "show.empty.message": {
       "en": "Mark concerts as “Attended” to see them here.",
@@ -246,7 +280,8 @@
       "note": "家計簿の画面",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "为演唱会标记“参加”后，会列在这里。"
     },
     "show.empty.title": {
       "en": "No attended shows",
@@ -255,7 +290,8 @@
       "note": "家計簿の画面",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "没有参加过的场次"
     },
     "show.linked": {
       "en": "Linked show",
@@ -264,61 +300,71 @@
       "note": "名前が引けないときの代わり",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "已关联的场次"
     },
     "show.none": {
       "en": "Don't link to a show",
       "ja": "公演に紐づけない",
       "ko": "공연에 연결 안 함",
-      "note": "家計簿の画面"
+      "note": "家計簿の画面",
+      "zh-Hans": "不关联场次"
     },
     "show.pick": {
       "en": "Pick a show",
       "ja": "公演を選ぶ",
       "ko": "공연 고르기",
-      "note": "家計簿の画面"
+      "note": "家計簿の画面",
+      "zh-Hans": "选择场次"
     },
     "show.search": {
       "en": "Find a show",
       "ja": "公演を探す",
       "ko": "공연 검색",
-      "note": "家計簿の画面"
+      "note": "家計簿の画面",
+      "zh-Hans": "搜索场次"
     },
     "store.adjustment.discount": {
       "en": "Points and discounts",
       "ja": "ポイント・値引き",
       "ko": "포인트·할인",
-      "note": "家計簿の画面"
+      "note": "家計簿の画面",
+      "zh-Hans": "积分、折扣"
     },
     "store.adjustment.fee": {
       "en": "Shipping and fees",
       "ja": "送料・手数料",
       "ko": "배송비·수수료",
-      "note": "家計簿の画面"
+      "note": "家計簿の画面",
+      "zh-Hans": "运费、手续费"
     },
     "store.adjustment.note": {
       "en": "Recorded under the largest category",
       "ja": "一番多い費目に含めて記録します",
       "ko": "금액이 가장 큰 항목에 포함해서 기록해요",
-      "note": "家計簿の画面"
+      "note": "家計簿の画面",
+      "zh-Hans": "计入金额最高的支出类别"
     },
     "store.adjustment.unread": {
       "en": "Other items, shipping, etc.",
       "ja": "その他の品目・送料など",
       "ko": "그 밖의 상품·배송비 등",
-      "note": "家計簿の画面"
+      "note": "家計簿の画面",
+      "zh-Hans": "其他商品、运费等"
     },
     "store.already_recorded": {
       "en": "This order is already recorded",
       "ja": "この注文は記録済みです",
       "ko": "이미 기록한 주문이에요",
-      "note": "家計簿の画面"
+      "note": "家計簿の画面",
+      "zh-Hans": "这笔订单已记录"
     },
     "store.amount_note": {
       "en": "Records the amount you actually paid, including shipping and point discounts. Ticket costs are recorded from the shows you attended, so tickets start out excluded.",
       "ja": "送料やポイントの値引きも含めて、実際に払った額で記録します。チケット代は公演の参加から記録するので、チケットは最初から外してあります。",
       "ko": "배송비와 포인트 할인을 포함해 실제로 낸 금액으로 기록해요. 티켓값은 공연 참가에서 기록하므로 티켓은 처음부터 빼 두었어요.",
-      "note": "家計簿の画面"
+      "note": "家計簿の画面",
+      "zh-Hans": "按实付金额记录，包含运费和积分折扣。门票费从场次的参加记录中计入，所以门票一开始不勾选。"
     },
     "store.category.a11y": {
       "args": [
@@ -330,7 +376,8 @@
       "en": "Category: {category}",
       "ja": "費目: {category}",
       "ko": "항목: {category}",
-      "note": "家計簿の画面"
+      "note": "家計簿の画面",
+      "zh-Hans": "支出类别：{category}"
     },
     "store.date": {
       "args": [
@@ -350,38 +397,44 @@
       "en": "{year}/{month}/{day}",
       "ja": "{year}年{month}月{day}日",
       "ko": "{year}년 {month}월 {day}일",
-      "note": "家計簿の画面"
+      "note": "家計簿の画面",
+      "zh-Hans": "{year}年{month}月{day}日"
     },
     "store.exclude.a11y": {
       "en": "Exclude from record",
       "ja": "記録から外す",
       "ko": "기록에서 빼기",
-      "note": "家計簿の画面"
+      "note": "家計簿の画面",
+      "zh-Hans": "不计入记录"
     },
     "store.guide": {
       "en": "How to import",
       "ja": "取り込み方",
       "ko": "가져오는 방법",
-      "note": "家計簿の画面"
+      "note": "家計簿の画面",
+      "zh-Hans": "导入方法"
     },
     "store.include.a11y": {
       "en": "Include in record",
       "ja": "記録に含める",
       "ko": "기록에 넣기",
-      "note": "家計簿の画面"
+      "note": "家計簿の画面",
+      "zh-Hans": "计入记录"
     },
     "store.mail_note": {
       "en": "You can also paste the body of the “購入完了のご連絡” (purchase complete) email. Emails include item names too.",
       "ja": "「購入完了のご連絡」メールの本文を貼っても読めます。メールなら品名まで入ります。",
       "ko": "“購入完了のご連絡” 메일의 본문을 붙여넣어도 읽을 수 있어요. 메일에서는 상품명까지 들어가요.",
       "note": "購入完了のご連絡 はメールの件名",
-      "verbatim_ok": true
+      "verbatim_ok": true,
+      "zh-Hans": "也可以粘贴“購入完了のご連絡”（购买完成通知）邮件的正文。用邮件的话，连商品名也能读取。"
     },
     "store.open_history": {
       "en": "Open purchase history",
       "ja": "購入履歴を開く",
       "ko": "구매 내역 열기",
-      "note": "家計簿の画面"
+      "note": "家計簿の画面",
+      "zh-Hans": "打开购买记录"
     },
     "store.order_number": {
       "args": [
@@ -393,20 +446,23 @@
       "en": "Order number {number}",
       "ja": "注文番号 {number}",
       "ko": "주문 번호 {number}",
-      "note": "家計簿の画面"
+      "note": "家計簿の画面",
+      "zh-Hans": "订单号 {number}"
     },
     "store.parse_failed": {
       "en": "Couldn't read the order. For purchase history, paste from the table's header row. For emails, paste everything from “【注文番号】” to “【お買上金額】”.",
       "ja": "注文を読み取れませんでした。購入履歴は表の見出しの行から、メールは「【注文番号】」から「【お買上金額】」までが入るように貼ってください。",
       "ko": "주문을 읽지 못했어요. 구매 내역은 표의 제목 줄부터, 메일은 “【注文番号】”부터 “【お買上金額】”까지 들어가도록 붙여넣어 주세요.",
       "note": "【…】はアソビストアのメールの文字",
-      "verbatim_ok": true
+      "verbatim_ok": true,
+      "zh-Hans": "未能读取订单。购买记录请从表头那一行开始粘贴，邮件请从“【注文番号】”粘贴到“【お買上金額】”。"
     },
     "store.paste": {
       "en": "Paste",
       "ja": "貼り付け",
       "ko": "붙여넣기",
-      "note": "家計簿の画面"
+      "note": "家計簿の画面",
+      "zh-Hans": "粘贴"
     },
     "store.paste_button": {
       "en": "Paste",
@@ -415,13 +471,15 @@
       "note": "クリップボードから貼るボタン。上の手順の「ペースト」がこのボタンを指す",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "粘贴"
     },
     "store.paste_prompt": {
       "en": "Or paste directly here",
       "ja": "または、ここに直接貼り付け",
       "ko": "또는 여기에 직접 붙여넣기",
-      "note": "家計簿の画面"
+      "note": "家計簿の画面",
+      "zh-Hans": "或者直接粘贴到这里"
     },
     "store.quantity_amount": {
       "args": [
@@ -437,61 +495,71 @@
       "en": "Qty {quantity} · {amount}",
       "ja": "{quantity}点 {amount}",
       "ko": "{quantity}개 {amount}",
-      "note": "数量と小計"
+      "note": "数量と小計",
+      "zh-Hans": "{quantity}件 {amount}"
     },
     "store.quantity_unit": {
       "en": "pcs",
       "ja": "点",
       "ko": "개",
-      "note": "商品の個数の単位"
+      "note": "商品の個数の単位",
+      "zh-Hans": "件"
     },
     "store.record_quantity": {
       "en": "Quantity to record",
       "ja": "記録する数",
       "ko": "기록할 개수",
-      "note": "家計簿の画面"
+      "note": "家計簿の画面",
+      "zh-Hans": "记录数量"
     },
     "store.reset": {
       "en": "Paste different order details",
       "ja": "別の明細を貼り直す",
       "ko": "다른 내역 붙여넣기",
-      "note": "家計簿の画面"
+      "note": "家計簿の画面",
+      "zh-Hans": "重新粘贴其他明细"
     },
     "store.step_copy": {
       "en": "Select and copy the “購入履歴一覧” (purchase history) table, from the header to the last row",
       "ja": "「購入履歴一覧」の表を、見出しから最後の行まで選んでコピーする",
       "ko": "“購入履歴一覧” 표를 제목 줄부터 마지막 줄까지 선택해 복사하기",
-      "note": "購入履歴一覧 はアソビストアの画面の文字"
+      "note": "購入履歴一覧 はアソビストアの画面の文字",
+      "zh-Hans": "从表头到最后一行，选中并复制“購入履歴一覧”（购买记录）的表格"
     },
     "store.step_open": {
       "en": "Open your ASOBI STORE purchase history",
       "ja": "アソビストアの購入履歴を開く",
       "ko": "ASOBI STORE 구매 내역 열기",
-      "note": "家計簿の画面"
+      "note": "家計簿の画面",
+      "zh-Hans": "打开 ASOBI STORE 的购买记录"
     },
     "store.step_paste": {
       "en": "Tap “Paste” below",
       "ja": "下の「ペースト」を押す",
       "ko": "아래 “붙여넣기” 누르기",
-      "note": "ペースト は iOS の標準のボタン"
+      "note": "ペースト は iOS の標準のボタン",
+      "zh-Hans": "点下面的“粘贴”"
     },
     "store.title": {
       "en": "ASOBI STORE order details",
       "ja": "アソビストアの明細",
       "ko": "ASOBI STORE 내역",
-      "note": "家計簿の画面"
+      "note": "家計簿の画面",
+      "zh-Hans": "ASOBI STORE 明细"
     },
     "store.total": {
       "en": "Amount to record",
       "ja": "記録する額",
       "ko": "기록할 금액",
-      "note": "家計簿の画面"
+      "note": "家計簿の画面",
+      "zh-Hans": "记录金额"
     },
     "store.unread_items": {
       "en": "Some items couldn't be read. Their amounts are included in the total.",
       "ja": "読み取れなかった品目があります。額は合計に含めています",
       "ko": "읽지 못한 상품이 있어요. 금액은 합계에 포함돼 있어요",
-      "note": "家計簿の画面"
+      "note": "家計簿の画面",
+      "zh-Hans": "有未能读取的商品，金额已计入合计"
     },
     "summary.count": {
       "args": [
@@ -506,37 +574,43 @@
       },
       "ja": "{count}件",
       "ko": "{count}건",
-      "note": "記録の件数"
+      "note": "記録の件数",
+      "zh-Hans": "{count}条"
     },
     "summary.per_show": {
       "en": "Per show",
       "ja": "1公演あたり",
       "ko": "공연 1회당",
-      "note": "家計簿の画面"
+      "note": "家計簿の画面",
+      "zh-Hans": "平均每场"
     },
     "summary.shows": {
       "en": "Shows",
       "ja": "公演数",
       "ko": "공연 수",
-      "note": "家計簿の画面"
+      "note": "家計簿の画面",
+      "zh-Hans": "场次数"
     },
     "summary.title": {
       "en": "Amount spent",
       "ja": "使った額",
       "ko": "쓴 금액",
-      "note": "家計簿の画面"
+      "note": "家計簿の画面",
+      "zh-Hans": "支出金额"
     },
     "summary.travel": {
       "en": "Travel costs",
       "ja": "遠征費",
       "ko": "원정비",
-      "note": "家計簿の画面"
+      "note": "家計簿の画面",
+      "zh-Hans": "远征费"
     },
     "ticket.amount": {
       "en": "Amount to record",
       "ja": "記録する金額",
       "ko": "기록할 금액",
-      "note": "家計簿の画面"
+      "note": "家計簿の画面",
+      "zh-Hans": "记录金额"
     },
     "ticket.attended_as": {
       "args": [
@@ -548,13 +622,15 @@
       "en": "Attended: {kind}",
       "ja": "{kind}で参加",
       "ko": "{kind} 참가",
-      "note": "kind は 現地・配信 など"
+      "note": "kind は 現地・配信 など",
+      "zh-Hans": "以{kind}参加"
     },
     "ticket.estimate": {
       "en": "Estimate",
       "ja": "推定",
       "ko": "추정",
-      "note": "チケット代の推定額の印"
+      "note": "チケット代の推定額の印",
+      "zh-Hans": "估算"
     },
     "ticket.kinds": {
       "en": "Ticket types",
@@ -563,31 +639,36 @@
       "note": "チケット代を記録する画面の見出し",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "票种"
     },
     "ticket.note": {
       "en": "To include fees or presale price differences, change the amount here.",
       "ja": "手数料や先行の差額を含めたいときは、ここで直してください。",
       "ko": "수수료나 선예매 차액을 포함하려면 여기서 고쳐 주세요.",
-      "note": "家計簿の画面"
+      "note": "家計簿の画面",
+      "zh-Hans": "想把手续费或先行的差价算进去时，请在这里修改。"
     },
     "ticket.this_show": {
       "en": "This show",
       "ja": "この公演",
       "ko": "이 공연",
-      "note": "公演の名前が引けないときの代わり"
+      "note": "公演の名前が引けないときの代わり",
+      "zh-Hans": "这个场次"
     },
     "ticket.title": {
       "en": "Record ticket cost",
       "ja": "チケット代を記録",
       "ko": "티켓값 기록",
-      "note": "家計簿の画面"
+      "note": "家計簿の画面",
+      "zh-Hans": "记录门票费"
     },
     "title": {
       "en": "Expenses",
       "ja": "収支",
       "ko": "가계부",
-      "note": "家計簿の画面の題"
+      "note": "家計簿の画面の題",
+      "zh-Hans": "收支"
     },
     "write.delete": {
       "en": "Deleting the expense entry",
@@ -596,7 +677,8 @@
       "note": "失敗の知らせに入る操作の名前",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "删除账本"
     },
     "write.expense_delete": {
       "en": "Deleting the expense",
@@ -605,7 +687,8 @@
       "note": "保存できなかったときの知らせに入る操作の名前",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "删除支出"
     },
     "write.expense_save": {
       "en": "Saving the expense",
@@ -614,7 +697,8 @@
       "note": "保存できなかったときの知らせに入る操作の名前",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "保存支出"
     },
     "write.save": {
       "en": "Saving the expense entry",
@@ -623,7 +707,8 @@
       "note": "失敗の知らせに入る操作の名前",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "保存账本"
     },
     "write.store_import": {
       "en": "Importing the order details",
@@ -632,13 +717,15 @@
       "note": "保存できなかったときの知らせに入る操作の名前",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "导入明细"
     },
     "write.ticket": {
       "en": "Recording the ticket cost",
       "ja": "チケット代の記録",
       "ko": "티켓값 기록",
-      "note": "失敗の知らせに入る操作の名前"
+      "note": "失敗の知らせに入る操作の名前",
+      "zh-Hans": "记录门票费"
     }
   }
 }

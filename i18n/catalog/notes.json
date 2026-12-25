@@ -15,31 +15,36 @@
       "en": "{chars} characters",
       "ja": "{chars} 字",
       "ko": "{chars}자",
-      "note": "書いた文字数 (書式済み)"
+      "note": "書いた文字数 (書式済み)",
+      "zh-Hans": "{chars}字"
     },
     "editor.close_keyboard": {
       "en": "Close keyboard",
       "ja": "キーボードを閉じる",
       "ko": "키보드 닫기",
-      "note": "ブログ"
+      "note": "ブログ",
+      "zh-Hans": "收起键盘"
     },
     "editor.draft": {
       "en": "Draft",
       "ja": "下書き",
       "ko": "임시 저장",
-      "note": "保存の状態"
+      "note": "保存の状態",
+      "zh-Hans": "草稿"
     },
     "editor.forked": {
       "en": "Saved as a separate draft",
       "ja": "下書きを分けました",
       "ko": "임시 저장을 나눴어요",
-      "note": "ほかの端末で同じ下書きが変わっていたとき"
+      "note": "ほかの端末で同じ下書きが変わっていたとき",
+      "zh-Hans": "已另存为单独的草稿"
     },
     "editor.insert": {
       "en": "Insert",
       "ja": "差し込む",
       "ko": "넣기",
-      "note": "ブログ"
+      "note": "ブログ",
+      "zh-Hans": "插入"
     },
     "editor.kind": {
       "en": "Type",
@@ -48,7 +53,8 @@
       "note": "ブログ",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "种类"
     },
     "editor.kind.a11y": {
       "args": [
@@ -60,61 +66,71 @@
       "en": "Type: {kind}",
       "ja": "種類 {kind}",
       "ko": "종류 {kind}",
-      "note": "ブログ"
+      "note": "ブログ",
+      "zh-Hans": "种类 {kind}"
     },
     "editor.link": {
       "en": "Link",
       "ja": "リンク",
       "ko": "링크",
-      "note": "ブログ"
+      "note": "ブログ",
+      "zh-Hans": "链接"
     },
     "editor.move_down": {
       "en": "Move down",
       "ja": "下へ",
       "ko": "아래로",
-      "note": "選んだ差し込みを下へ動かす"
+      "note": "選んだ差し込みを下へ動かす",
+      "zh-Hans": "下移"
     },
     "editor.move_up": {
       "en": "Move up",
       "ja": "上へ",
       "ko": "위로",
-      "note": "選んだ差し込みを上へ動かす"
+      "note": "選んだ差し込みを上へ動かす",
+      "zh-Hans": "上移"
     },
     "editor.previewing": {
       "en": "Preview · Not published yet",
       "ja": "プレビュー · まだ公開していません",
       "ko": "미리 보기 · 아직 공개하지 않았어요",
-      "note": "ブログ"
+      "note": "ブログ",
+      "zh-Hans": "预览 · 尚未公开"
     },
     "editor.publish_failed": {
       "en": "Couldn't publish",
       "ja": "公開できませんでした",
       "ko": "공개하지 못했어요",
-      "note": "ブログ"
+      "note": "ブログ",
+      "zh-Hans": "未能公开"
     },
     "editor.publishing": {
       "en": "Publishing",
       "ja": "公開中",
       "ko": "공개하는 중",
-      "note": "公開の処理をしている間"
+      "note": "公開の処理をしている間",
+      "zh-Hans": "正在公开"
     },
     "editor.redo": {
       "en": "Redo",
       "ja": "進む",
       "ko": "다시 실행",
-      "note": "取り消しをやり直すボタンの読み上げ"
+      "note": "取り消しをやり直すボタンの読み上げ",
+      "zh-Hans": "重做"
     },
     "editor.save_failed.discard": {
       "en": "Close without saving",
       "ja": "保存せずに閉じる",
       "ko": "저장하지 않고 닫기",
-      "note": "ブログ"
+      "note": "ブログ",
+      "zh-Hans": "不保存并关闭"
     },
     "editor.save_failed.message": {
       "en": "If you close now, what you wrote will be lost. Try closing again where you have a good signal.",
       "ja": "閉じると書いたものが消えます。電波のよいところで、もう一度閉じてください。",
       "ko": "닫으면 쓴 내용이 사라져요. 통신이 잘되는 곳에서 다시 닫아 주세요.",
-      "note": "ブログ"
+      "note": "ブログ",
+      "zh-Hans": "关闭后，写好的内容会消失。请在信号好的地方再关闭一次。"
     },
     "editor.save_failed.stay": {
       "en": "Go back",
@@ -123,49 +139,57 @@
       "note": "ブログ",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "返回，不关闭"
     },
     "editor.save_failed.title": {
       "en": "Couldn't save the draft",
       "ja": "下書きに保存できませんでした",
       "ko": "임시 저장하지 못했어요",
-      "note": "ブログ"
+      "note": "ブログ",
+      "zh-Hans": "未能保存到草稿"
     },
     "editor.saved": {
       "en": "Draft saved",
       "ja": "下書きに保存しました",
       "ko": "임시 저장했어요",
-      "note": "保存の状態"
+      "note": "保存の状態",
+      "zh-Hans": "已保存到草稿"
     },
     "editor.saving": {
       "en": "Saving…",
       "ja": "保存しています",
       "ko": "저장하고 있어요",
-      "note": "保存の状態"
+      "note": "保存の状態",
+      "zh-Hans": "正在保存"
     },
     "editor.undo": {
       "en": "Undo",
       "ja": "戻る",
       "ko": "실행 취소",
-      "note": "1 つ前の状態に戻すボタンの読み上げ"
+      "note": "1 つ前の状態に戻すボタンの読み上げ",
+      "zh-Hans": "撤销"
     },
     "editor.unlink": {
       "en": "Remove link",
       "ja": "リンクを外す",
       "ko": "링크 해제",
-      "note": "ブログ"
+      "note": "ブログ",
+      "zh-Hans": "移除链接"
     },
     "editor.web_title": {
       "en": "Insert an image or page",
       "ja": "画像やページを差し込む",
       "ko": "이미지나 페이지 넣기",
-      "note": "ブログ"
+      "note": "ブログ",
+      "zh-Hans": "插入图片或网页"
     },
     "editor.write_below": {
       "en": "Write below",
       "ja": "下に書く",
       "ko": "아래에 쓰기",
-      "note": "ブログ"
+      "note": "ブログ",
+      "zh-Hans": "在下方书写"
     },
     "format.align_center": {
       "en": "Center",
@@ -174,7 +198,8 @@
       "note": "ブログ",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "居中"
     },
     "format.align_left": {
       "en": "Align left",
@@ -183,7 +208,8 @@
       "note": "ブログ",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "左对齐"
     },
     "format.align_right": {
       "en": "Align right",
@@ -192,7 +218,8 @@
       "note": "ブログ",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "右对齐"
     },
     "format.body": {
       "en": "Body",
@@ -201,13 +228,15 @@
       "note": "段落の種類",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "正文"
     },
     "format.bold": {
       "en": "Bold",
       "ja": "太字",
       "ko": "굵게",
-      "note": "ブログ"
+      "note": "ブログ",
+      "zh-Hans": "粗体"
     },
     "format.heading": {
       "en": "Subheading",
@@ -216,7 +245,8 @@
       "note": "段落の種類",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "小标题"
     },
     "format.heading_large": {
       "en": "Heading",
@@ -225,7 +255,8 @@
       "note": "段落の種類",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "大标题"
     },
     "format.title": {
       "en": "Formatting",
@@ -234,67 +265,78 @@
       "note": "文字を選んだときのメニュー",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "格式"
     },
     "insert.idol": {
       "en": "Idol",
       "ja": "アイドル",
       "ko": "아이돌",
-      "note": "差し込むもの・選ぶ画面の題"
+      "note": "差し込むもの・選ぶ画面の題",
+      "zh-Hans": "偶像"
     },
     "insert.lyrics": {
       "en": "Lyric quote",
       "ja": "歌詞の引用",
       "ko": "가사 인용",
-      "note": "差し込むもの"
+      "note": "差し込むもの",
+      "zh-Hans": "引用歌词"
     },
     "insert.lyrics_title": {
       "en": "Song to quote lyrics from",
       "ja": "歌詞を引用する曲",
       "ko": "가사를 인용할 곡",
-      "note": "曲を選ぶ画面の題"
+      "note": "曲を選ぶ画面の題",
+      "zh-Hans": "引用哪首歌的歌词"
     },
     "insert.setlist": {
       "en": "Setlist songs",
       "ja": "セトリの曲",
       "ko": "세트리스트의 곡",
-      "note": "差し込むもの"
+      "note": "差し込むもの",
+      "zh-Hans": "歌单中的歌曲"
     },
     "insert.setlist_title": {
       "en": "Songs from which show?",
       "ja": "どの公演の曲？",
       "ko": "어느 공연의 곡인가요?",
-      "note": "公演を選ぶ画面の題"
+      "note": "公演を選ぶ画面の題",
+      "zh-Hans": "哪一场的歌？"
     },
     "insert.song": {
       "en": "Song",
       "ja": "曲",
       "ko": "곡",
-      "note": "差し込むもの"
+      "note": "差し込むもの",
+      "zh-Hans": "歌曲"
     },
     "insert.song_title": {
       "en": "Insert a song",
       "ja": "曲を差し込む",
       "ko": "곡 넣기",
-      "note": "曲を選ぶ画面の題"
+      "note": "曲を選ぶ画面の題",
+      "zh-Hans": "插入歌曲"
     },
     "insert.unit": {
       "en": "Unit",
       "ja": "ユニット",
       "ko": "유닛",
-      "note": "差し込むもの・選ぶ画面の題"
+      "note": "差し込むもの・選ぶ画面の題",
+      "zh-Hans": "组合"
     },
     "insert.url": {
       "en": "Page or image URL",
       "ja": "ページ・画像の URL",
       "ko": "페이지·이미지 URL",
-      "note": "差し込むもの"
+      "note": "差し込むもの",
+      "zh-Hans": "网页、图片的 URL"
     },
     "list.delete_draft": {
       "en": "Delete draft",
       "ja": "下書きを消す",
       "ko": "임시 저장 글 삭제",
-      "note": "ブログ"
+      "note": "ブログ",
+      "zh-Hans": "删除草稿"
     },
     "list.drafts": {
       "en": "Drafts",
@@ -303,55 +345,64 @@
       "note": "見出し",
       "platforms": [
         "ios"
-      ]
+      ],
+      "zh-Hans": "草稿"
     },
     "list.empty_everyone": {
       "en": "No blog posts yet. Want to write the first one?",
       "ja": "まだブログがありません。最初の 1 本を書いてみませんか。",
       "ko": "아직 블로그 글이 없어요. 첫 글을 써 볼까요?",
-      "note": "ブログ"
+      "note": "ブログ",
+      "zh-Hans": "还没有博客。来写第一篇吧？"
     },
     "list.empty_mine": {
       "en": "Your blog posts and drafts appear here. Start writing from the top right.",
       "ja": "書いたブログと下書きがここに並びます。右上から書きはじめられます。",
       "ko": "쓴 글과 임시 저장 글이 여기에 표시돼요. 오른쪽 위에서 쓰기 시작할 수 있어요.",
-      "note": "ブログ"
+      "note": "ブログ",
+      "zh-Hans": "你写的博客和草稿会显示在这里。点右上角开始写。"
     },
     "list.hidden": {
       "en": "Hidden because of multiple reports",
       "ja": "通報が集まったため伏せられています",
       "ko": "신고가 모여 숨겨져 있어요",
-      "note": "ブログ"
+      "note": "ブログ",
+      "zh-Hans": "因收到多次举报，已被隐藏"
     },
     "list.loading": {
       "en": "Loading…",
       "ja": "読み込んでいます",
       "ko": "불러오는 중",
-      "note": "ブログ"
+      "note": "ブログ",
+      "zh-Hans": "正在加载"
     },
     "list.open_failed": {
       "en": "Couldn't open",
       "ja": "開けませんでした",
       "ko": "열지 못했어요",
-      "note": "ブログ"
+      "note": "ブログ",
+      "zh-Hans": "未能打开"
     },
     "list.published": {
       "en": "Published blog posts",
       "ja": "公開したブログ",
       "ko": "공개한 글",
-      "note": "見出し"
+      "note": "見出し",
+      "zh-Hans": "已公开的博客"
     },
     "list.rewriting": {
       "en": "Rewrite of a published blog post",
       "ja": "公開中のブログの書き直し",
       "ko": "공개한 글을 고치는 중",
-      "note": "ブログ"
+      "note": "ブログ",
+      "zh-Hans": "公开中博客的修改稿"
     },
     "list.sign_in": {
       "en": "Sign in to write blog posts",
       "ja": "ブログを書くにはログインが必要です",
       "ko": "블로그를 쓰려면 로그인해야 해요",
-      "note": "ブログ"
+      "note": "ブログ",
+      "zh-Hans": "写博客需要登录"
     },
     "list.sign_in_or_report": {
       "en": "You need to sign in to write a blog post or report one.",
@@ -360,67 +411,78 @@
       "note": "ログインしていないとき",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "写博客、举报需要登录。"
     },
     "list.tab_everyone": {
       "en": "Everyone",
       "ja": "みんな",
       "ko": "모두",
-      "note": "切り替え (みんな / 自分)"
+      "note": "切り替え (みんな / 自分)",
+      "zh-Hans": "大家"
     },
     "list.tab_mine": {
       "en": "Mine",
       "ja": "自分",
       "ko": "내 블로그",
-      "note": "切り替え (みんな / 自分)"
+      "note": "切り替え (みんな / 自分)",
+      "zh-Hans": "我的"
     },
     "list.title": {
       "en": "Blog",
       "ja": "ブログ",
       "ko": "블로그",
-      "note": "ブログ"
+      "note": "ブログ",
+      "zh-Hans": "博客"
     },
     "list.untitled": {
       "en": "(Untitled)",
       "ja": "（題なし）",
       "ko": "(제목 없음)",
-      "note": "ブログ"
+      "note": "ブログ",
+      "zh-Hans": "（无标题）"
     },
     "list.write": {
       "en": "Write",
       "ja": "書く",
       "ko": "쓰기",
-      "note": "ボタンの読み上げ"
+      "note": "ボタンの読み上げ",
+      "zh-Hans": "写博客"
     },
     "lyrics.empty.message": {
       "en": "This song has no lyrics registered, so you can't quote it.",
       "ja": "この曲は歌詞が登録されていないので、引用できません。",
       "ko": "이 곡은 가사가 등록되지 않아 인용할 수 없어요.",
-      "note": "ブログ"
+      "note": "ブログ",
+      "zh-Hans": "这首歌没有登记歌词，无法引用。"
     },
     "lyrics.empty.title": {
       "en": "No lyrics yet",
       "ja": "歌詞がまだありません",
       "ko": "아직 가사가 없어요",
-      "note": "ブログ"
+      "note": "ブログ",
+      "zh-Hans": "还没有歌词"
     },
     "lyrics.failed.message": {
       "en": "Try opening this again where you have a good signal.",
       "ja": "電波のよいところで、もう一度開いてください。",
       "ko": "통신이 잘되는 곳에서 다시 열어 주세요.",
-      "note": "ブログ"
+      "note": "ブログ",
+      "zh-Hans": "请在信号好的地方重新打开。"
     },
     "lyrics.failed.title": {
       "en": "Couldn't load the lyrics",
       "ja": "歌詞を読み込めませんでした",
       "ko": "가사를 불러오지 못했어요",
-      "note": "ブログ"
+      "note": "ブログ",
+      "zh-Hans": "未能加载歌词"
     },
     "lyrics.loading": {
       "en": "Loading lyrics…",
       "ja": "歌詞を読み込んでいます",
       "ko": "가사를 불러오고 있어요",
-      "note": "ブログ"
+      "note": "ブログ",
+      "zh-Hans": "正在加载歌词"
     },
     "lyrics.note": {
       "args": [
@@ -432,13 +494,15 @@
       "en": "You can select up to {max} consecutive lines. The blog post stores only the song and line positions, and the lyrics are shown on each reader's screen.",
       "ja": "続いた行を {max} 行まで選べます。ブログには曲と行の場所だけが入り、読む人の画面で歌詞を表示します。",
       "ko": "이어진 줄을 {max}줄까지 고를 수 있어요. 블로그에는 곡과 줄의 위치만 들어가고, 읽는 사람의 화면에서 가사를 보여 줘요.",
-      "note": "ブログ"
+      "note": "ブログ",
+      "zh-Hans": "最多可选连续的{max}行。博客里只会存入歌曲和行的位置，歌词显示在读者的屏幕上。"
     },
     "lyrics.pick": {
       "en": "Select lines to quote",
       "ja": "引用する行を選んでください",
       "ko": "인용할 줄을 골라 주세요",
-      "note": "ブログ"
+      "note": "ブログ",
+      "zh-Hans": "请选择要引用的行"
     },
     "lyrics.picked": {
       "args": [
@@ -454,7 +518,8 @@
       "en": "{lines} / {max} lines selected",
       "ja": "{lines} / {max} 行を選んでいます",
       "ko": "{lines} / {max}줄 선택 중",
-      "note": "ブログ"
+      "note": "ブログ",
+      "zh-Hans": "已选{lines} / {max}行"
     },
     "lyrics.sign_in": {
       "en": "Sign in to view lyrics.",
@@ -463,85 +528,99 @@
       "note": "引用する歌詞を選ぶ画面。ログインしていないとき",
       "platforms": [
         "android"
-      ]
+      ],
+      "zh-Hans": "请登录后查看歌词。"
     },
     "open_page": {
       "en": "View page",
       "ja": "ページを見る",
       "ko": "페이지 보기",
-      "note": "ブログ"
+      "note": "ブログ",
+      "zh-Hans": "查看页面"
     },
     "published": {
       "en": "Published",
       "ja": "公開しました",
       "ko": "공개했어요",
-      "note": "ブログ"
+      "note": "ブログ",
+      "zh-Hans": "已公开"
     },
     "report.empty": {
       "en": "None of the shows you marked as attended have a setlist yet. Mark a show as “Attended” in its concert, and you can pick it here once the setlist is added.",
       "ja": "参加を付けた公演で、セトリが入っているものがまだありません。ライブの公演で「参加」を付けると、セトリが入ったあとにここから選べます。",
       "ko": "참가로 표시한 공연 중 세트리스트가 있는 공연이 아직 없어요. 라이브의 공연에서 “참가”를 표시하면 세트리스트가 등록된 뒤 여기에서 고를 수 있어요.",
-      "note": "ブログ"
+      "note": "ブログ",
+      "zh-Hans": "标记了参加的场次里，还没有已录入歌单的。在演唱会的场次里标记“参加”后，等歌单录入，就可以在这里选择。"
     },
     "report.no_show": {
       "en": "Write without picking a show",
       "ja": "公演を選ばずに書く",
       "ko": "공연을 고르지 않고 쓰기",
-      "note": "ブログ"
+      "note": "ブログ",
+      "zh-Hans": "不选场次，直接写"
     },
     "report.pick_show": {
       "en": "Pick a show",
       "ja": "公演を選ぶ",
       "ko": "공연 고르기",
-      "note": "ブログ"
+      "note": "ブログ",
+      "zh-Hans": "选择场次"
     },
     "report.search": {
       "en": "Find a show",
       "ja": "公演を探す",
       "ko": "공연 검색",
-      "note": "ブログ"
+      "note": "ブログ",
+      "zh-Hans": "搜索场次"
     },
     "report.show_title": {
       "en": "Which show is this report about?",
       "ja": "どの公演のレポ？",
       "ko": "어느 공연의 후기인가요?",
-      "note": "公演を選ぶ画面の題"
+      "note": "公演を選ぶ画面の題",
+      "zh-Hans": "写哪一场的repo？"
     },
     "setlist.deselect": {
       "en": "Deselect section",
       "ja": "外す",
       "ko": "해제",
-      "note": "この区切り (本編・アンコールなど) の曲をまとめて外す"
+      "note": "この区切り (本編・アンコールなど) の曲をまとめて外す",
+      "zh-Hans": "取消选择"
     },
     "setlist.deselect_all": {
       "en": "Deselect all",
       "ja": "全部外す",
       "ko": "전체 해제",
-      "note": "ブログ"
+      "note": "ブログ",
+      "zh-Hans": "取消全选"
     },
     "setlist.empty.message": {
       "en": "This show has no setlist registered, so you can't insert songs.",
       "ja": "この公演はセトリが登録されていないので、曲を差し込めません。",
       "ko": "이 공연은 세트리스트가 등록되지 않아 곡을 넣을 수 없어요.",
-      "note": "ブログ"
+      "note": "ブログ",
+      "zh-Hans": "这个场次没有登记歌单，无法插入歌曲。"
     },
     "setlist.empty.title": {
       "en": "No setlist yet",
       "ja": "セトリがまだありません",
       "ko": "아직 세트리스트가 없어요",
-      "note": "ブログ"
+      "note": "ブログ",
+      "zh-Hans": "还没有歌单"
     },
     "setlist.loading": {
       "en": "Loading setlist…",
       "ja": "セトリを読み込んでいます",
       "ko": "세트리스트를 불러오고 있어요",
-      "note": "ブログ"
+      "note": "ブログ",
+      "zh-Hans": "正在加载歌单"
     },
     "setlist.note": {
       "en": "Selected songs are added as one card each. You can write your thoughts between the cards. If you write nothing, they look like one connected table.",
       "ja": "選んだ曲は 1 曲ずつのカードで入ります。カードの間に感想を書けます。何も書かなければ、つながった 1 つの表に見えます。",
       "ko": "고른 곡은 한 곡씩 카드로 들어가요. 카드 사이에 감상을 쓸 수 있어요. 아무것도 쓰지 않으면 이어진 표 하나로 보여요.",
-      "note": "ブログ"
+      "note": "ブログ",
+      "zh-Hans": "所选歌曲会以每首1张卡片的形式插入。卡片之间可以写感想。什么都不写的话，看起来就是一整张表。"
     },
     "setlist.picked": {
       "args": [
@@ -556,37 +635,43 @@
       },
       "ja": "{count} 曲を選んでいます",
       "ko": "{count}곡 선택 중",
-      "note": "ブログ"
+      "note": "ブログ",
+      "zh-Hans": "已选{count}首"
     },
     "setlist.select": {
       "en": "Select section",
       "ja": "まとめて選ぶ",
       "ko": "모두 선택",
-      "note": "この区切り (本編・アンコールなど) の曲をまとめて選ぶ"
+      "note": "この区切り (本編・アンコールなど) の曲をまとめて選ぶ",
+      "zh-Hans": "整段选择"
     },
     "setlist.select_all": {
       "en": "Select all",
       "ja": "全部選ぶ",
       "ko": "전체 선택",
-      "note": "ブログ"
+      "note": "ブログ",
+      "zh-Hans": "全选"
     },
     "setlist.title": {
       "en": "Songs to insert",
       "ja": "差し込む曲",
       "ko": "넣을 곡",
-      "note": "画面の題"
+      "note": "画面の題",
+      "zh-Hans": "要插入的歌曲"
     },
     "share": {
       "en": "Share",
       "ja": "共有する",
       "ko": "공유하기",
-      "note": "ブログ"
+      "note": "ブログ",
+      "zh-Hans": "分享"
     },
     "start.title": {
       "en": "What will you write?",
       "ja": "なにを書く？",
       "ko": "무엇을 쓸까요?",
-      "note": "ブログ"
+      "note": "ブログ",
+      "zh-Hans": "写点什么？"
     }
   }
 }
