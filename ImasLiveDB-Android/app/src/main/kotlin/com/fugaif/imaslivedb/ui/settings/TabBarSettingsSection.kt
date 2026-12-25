@@ -32,6 +32,7 @@ import androidx.compose.ui.platform.LocalContext
 import com.fugaif.imaslivedb.di.AppModule
 import com.fugaif.imaslivedb.i18n.generated.L10n
 import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.ui.navigation.displayLabel
 import uniffi.imas_core.normalizeTabBarKeys
 import uniffi.imas_core.tabBarChoices
 

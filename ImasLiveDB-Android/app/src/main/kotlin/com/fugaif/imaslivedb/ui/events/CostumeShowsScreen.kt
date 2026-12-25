@@ -114,7 +114,7 @@ private fun Header(costume: CostumeRecord) {
         ImasText(costume.name, ImasTextRole.HERO_TITLE)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
             costume.attribution?.let { ImasBadge(text = it, kind = ImasBadgeKind.UNIT) }
-            ImasText(L10n.Events.costumeShowCount(count = costume.showCount).resolve(), ImasTextRole.VALUE, color = DS.ink2)
+            ImasText(L10n.Events.costumeShowCount(count = costume.showCount.toInt()).resolve(), ImasTextRole.VALUE, color = DS.ink2)
         }
     }
 }

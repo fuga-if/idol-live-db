@@ -1,5 +1,6 @@
 package com.fugaif.imaslivedb.ui.navigation
 
+import com.fugaif.imaslivedb.i18n.text
 import uniffi.imas_core.AppDestination
 
 sealed class NavRoutes(val route: String) {
