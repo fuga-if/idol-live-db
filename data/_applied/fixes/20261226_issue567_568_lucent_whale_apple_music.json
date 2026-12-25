@@ -1,0 +1,17 @@
+{
+ "title": "SideM「Lucent whale」の Apple Music id を聴き放題で再生できる版に直す (issue #567 #568)",
+ "author": "claude (daily-data-crawl 2026-12-26)",
+ "source": [
+  "https://itunes.apple.com/lookup?id=6827106804,6827106519&country=jp"
+ ],
+ "fixes": [
+  {
+   "table": "songs",
+   "id": "sidem_lucent_whale",
+   "fields": {
+    "apple_music_id": "6827106519",
+    "apple_music_album_id": "6827106337"
+   }
+  }
+ ]
+}
