@@ -20,27 +20,27 @@ struct ProducerCardPrintView: View {
     var body: some View {
         NavigationStack {
             ImasPage {
-                ImasSection("表", style: .small) { ProducerCardPrintPreview { sheet.frontView } }
-                ImasSection("裏", style: .small,
-                            footer: "日付を刷るのは、記録の数がその時点のものだからです。書き出した画像はそのまま名刺の印刷に使えます (1638×990px)。") {
+                ImasSection(String(localized: L10n.ProducerCard.sideFront), style: .small) { ProducerCardPrintPreview { sheet.frontView } }
+                ImasSection(String(localized: L10n.ProducerCard.sideBack), style: .small,
+                            footer: String(localized: L10n.ProducerCard.printFooter)) {
                     VStack(alignment: .leading, spacing: DS.Space.gapLoose) {
                         if sheet.backOptions.count > 1 {
                             ImasSegmented(options: sheet.backOptions, selection: $back) { option in
                                 switch option {
-                                case .faceBack: return "自作の裏"
-                                case .exchange: return "交換用の QR"
-                                case .own: return "自分の QR"
+                                case .faceBack: return String(localized: L10n.ProducerCard.printFaceBack)
+                                case .exchange: return String(localized: L10n.ProducerCard.qrExchange)
+                                case .own: return String(localized: L10n.ProducerCard.qrOwn)
                                 }
                             }
                         }
                         ProducerCardPrintPreview { sheet.backView }
                     }
                 }
-                ImasButton(title: "画像を書き出す", systemImage: "square.and.arrow.up", role: .primary, size: .large) {
+                ImasButton(title: String(localized: L10n.ProducerCard.imageExport), systemImage: "square.and.arrow.up", role: .primary, size: .large) {
                     export()
                 }
             }
-            .navigationTitle("紙に刷る")
+            .navigationTitle(String(localized: L10n.ProducerCard.printTitle))
             .navigationBarTitleDisplayMode(.inline)
             .imasSheetToolbar(.read(onClose: { dismiss() }))
         }
@@ -173,8 +173,8 @@ struct ProducerCardPrintSheet {
         let own = back == .own ? card.card.qrUrl.map { cardQrLinkView(url: $0).display } : nil
         return ProducerCardPrintBack(
             url: backText,
-            note: own.map { "読み取ると \($0) が開きます。" }
-                ?? "読み取るとアプリの名刺入れに入ります。アプリが無ければ Web で開きます。",
+            note: own.map { String(localized: L10n.ProducerCard.qrOpens(url: $0)) }
+                ?? String(localized: L10n.ProducerCard.printExchangeNote),
             showCount: card.card.showCount, songCount: card.card.songCount,
             issuedLabel: face.issuedLabel, qrImage: qr
         )

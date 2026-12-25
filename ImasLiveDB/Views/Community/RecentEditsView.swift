@@ -71,17 +71,17 @@ struct RecentEditsView: View {
             .padding(.vertical, DS.sp4)
         }
         .background(DS.bg)
-        .navigationTitle(mineOnly ? "自分の編集" : "最近の編集")
+        .navigationTitle(mineOnly ? String(localized: L10n.Community.editsTitleMine) : String(localized: L10n.Community.editsTitle))
         .overlay {
             if isLoading && entries.isEmpty {
-                ImasLoadingState(title: "読み込み中...")
+                ImasLoadingState(title: String(localized: L10n.Community.editsLoading))
             } else if entries.isEmpty && !isLoading {
                 ImasEmptyState(
                     systemImage: "square.and.pencil",
-                    title: "まだ編集がありません",
+                    title: String(localized: L10n.Community.editsEmptyTitle),
                     message: mineOnly
-                        ? "ライブ・楽曲・セトリを編集すると、ここに履歴が残ります。"
-                        : "誰かがデータを編集すると、ここに新着順で表示されます。"
+                        ? String(localized: L10n.Community.editsEmptyMine)
+                        : String(localized: L10n.Community.editsEmptyAll)
                 )
             }
         }
@@ -98,7 +98,7 @@ struct RecentEditsView: View {
         .navigationDestination(item: $historyTarget) { target in
             EditHistoryView(recordType: target.recordType, recordName: target.recordName, title: target.title)
         }
-        .imasErrorAlert("エラー", message: Binding(
+        .imasErrorAlert(String(localized: L10n.Common.errorTitle), message: Binding(
             get: { errorMessage },
             set: { errorMessage = $0 }
         ))
@@ -274,9 +274,9 @@ struct RecentEditsView: View {
 
     private func errorText(_ error: Error) -> String {
         if case APIClientError.rateLimited = error {
-            return "操作が多すぎます。しばらく待ってからお試しください。"
+            return String(localized: L10n.Community.editsTooMany)
         }
-        return "読み込みに失敗しました: \(error.localizedDescription)"
+        return String(localized: L10n.Community.editsLoadFailed(reason: error.localizedDescription))
     }
 }
 
@@ -338,7 +338,7 @@ private struct EditFeedCard: View {
     private var goodRow: some View {
         HStack(spacing: DS.Space.gap) {
             if isOwn {
-                Label("あなたの編集", systemImage: "person.fill").imasText(.note)
+                Label(String(localized: L10n.Community.editsYours), systemImage: "person.fill").imasText(.note)
             } else {
                 ImasFilterChip(
                     text: goodCount > 0 ? "\(goodCount)" : "Good",
@@ -348,7 +348,7 @@ private struct EditFeedCard: View {
                     AppAnalytics.tap("recent_edits.toggle_good")
                     onToggleGood()
                 }
-                .accessibilityLabel(gooded ? "Good を取り消す" : "Good を付ける")
+                .accessibilityLabel(gooded ? String(localized: L10n.Community.editsGoodRemove) : String(localized: L10n.Community.editsGoodAdd))
             }
 
             if isOwn, goodCount > 0 {
@@ -359,7 +359,7 @@ private struct EditFeedCard: View {
 
             // 該当ページに飛べる時は、差分を見る導線を別途用意 (カード本体=ページ遷移のため)。
             if hasDestination {
-                ImasButton(title: "変更履歴", systemImage: "clock.arrow.circlepath", role: .plain, size: .small) {
+                ImasButton(title: String(localized: L10n.Community.editsHistory), systemImage: "clock.arrow.circlepath", role: .plain, size: .small) {
                     AppAnalytics.tap("recent_edits.open_history")
                     onOpenHistory()
                 }
@@ -411,28 +411,28 @@ enum EditFeedFormat {
 
     static func recordTypeLabel(_ type: String) -> String {
         switch type {
-        case "Event":            return "ライブ・イベント"
-        case "Show":             return "公演"
-        case "Song":             return "楽曲"
-        case "Idol":             return "アイドル"
+        case "Event":            return String(localized: L10n.Community.recordEvent)
+        case "Show":             return String(localized: L10n.Community.recordShow)
+        case "Song":             return String(localized: L10n.Community.recordSong)
+        case "Idol":             return String(localized: L10n.Community.recordIdol)
         case "SetlistItem", "ShowSetlist":
-            return "セットリスト"
-        case "SetlistPerformer": return "セトリ出演者"
-        case "SongArtist":       return "楽曲アーティスト"
-        case "ShowCast":         return "出演キャスト"
+            return String(localized: L10n.Community.recordSetlist)
+        case "SetlistPerformer": return String(localized: L10n.Community.recordSetlistPerformer)
+        case "SongArtist":       return String(localized: L10n.Community.recordSongArtist)
+        case "ShowCast":         return String(localized: L10n.Community.recordShowCast)
         // 2026-09-06 に廃止した投稿型。過去の履歴だけが残る。
-        case "SongCall":         return "コーレス (終了)"
+        case "SongCall":         return String(localized: L10n.Community.recordSongCall)
         default:                 return type
         }
     }
 
     static func opDesign(_ op: String) -> (label: String, color: Color) {
         switch op {
-        case "create":            return ("追加", DS.success)
-        case "update", "replace": return ("更新", DS.sys2)
-        case "delete":            return ("削除", DS.danger)
-        case "revert":            return ("差戻し", DS.warning)
-        case "snapshot":          return ("セトリ更新", .teal)
+        case "create":            return (String(localized: L10n.Community.opCreate), DS.success)
+        case "update", "replace": return (String(localized: L10n.Community.opUpdate), DS.sys2)
+        case "delete":            return (String(localized: L10n.Community.opDelete), DS.danger)
+        case "revert":            return (String(localized: L10n.Community.opRevert), DS.warning)
+        case "snapshot":          return (String(localized: L10n.Community.opSnapshot), .teal)
         default:                  return (op, DS.ink3)
         }
     }

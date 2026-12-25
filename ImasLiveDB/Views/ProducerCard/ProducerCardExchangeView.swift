@@ -39,19 +39,19 @@ struct ProducerCardExchangeView: View {
     var body: some View {
         NavigationStack(path: $path) {
             ImasPage {
-                ImasTabs(options: [Mode.show, .read], selection: $mode) { $0 == .show ? "見せる" : "読む" }
+                ImasTabs(options: [Mode.show, .read], selection: $mode) { $0 == .show ? String(localized: L10n.ProducerCard.exchangeShow) : String(localized: L10n.ProducerCard.exchangeRead) }
                 switch mode {
                 case .show: showSection
                 case .read: readSection
                 }
             }
-            .navigationTitle("名刺交換")
+            .navigationTitle(String(localized: L10n.ProducerCard.exchangeTitle))
             .navigationBarTitleDisplayMode(.inline)
             .imasSheetToolbar(.read(onClose: { dismiss() }))
             .navigationDestination(for: IncomingProducerCard.self) { incoming in
                 ProducerCardReceiveView(incoming: incoming, nearby: incoming.via == .cameraQr ? nearby : nil) { saved in
                     if let saved {
-                        savedNotice = "\(saved.name)さんの名刺を名刺入れに入れました"
+                        savedNotice = String(localized: L10n.ProducerCard.exchangeSaved(name: saved.name))
                         // 近くの相手との受け渡しは、画像が届くか待ち時間が過ぎるまで続ける。
                         savedIds[incoming.payload] = saved.id
                         if incoming.via == .cameraQr { nearby.allowSending() }
@@ -74,7 +74,7 @@ struct ProducerCardExchangeView: View {
             restoreBrightness()
         }
         // 開いている間に届いた名刺のリンク・名刺ファイルは、この画面の中で受け取る。
-        .imasErrorAlert("名刺ファイルを作れませんでした", message: $shareError)
+        .imasErrorAlert(String(localized: L10n.ProducerCard.exchangeFileFailed), message: $shareError)
         .onReceive(NotificationCenter.default.publisher(for: .producerCardIncoming)) { note in
             guard let incoming = note.object as? IncomingProducerCard else { return }
             path = [incoming]
@@ -89,13 +89,13 @@ struct ProducerCardExchangeView: View {
             VStack(alignment: .leading, spacing: DS.Space.gapLoose) {
                 ImasQRCode(text: myCard.url, caption: caption(myCard))
                 if let lastReceived {
-                    ImasNotice(kind: .success, title: "\(lastReceived)さんの名刺を受け取りました",
-                               message: "名刺入れに入れました。")
+                    ImasNotice(kind: .success, title: String(localized: L10n.ProducerCard.exchangeReceived(name: lastReceived)),
+                               message: String(localized: L10n.ProducerCard.exchangeReceivedMessage))
                 }
-                ImasNote("相手のアプリで読むと、近くの iPhone どうしなら担当の画像も元の画質のまま届き、相手の名刺も受け取れます。アプリが無い人がカメラで読むと、Web の名刺ページが開きます。")
+                ImasNote(String(localized: L10n.ProducerCard.exchangeNote))
                 ImasCardList {
                     Button { shareCardFile(myCard) } label: {
-                        ImasNavRow(title: "名刺ファイルで送る", subtitle: "AirDrop や Quick Share で写真と担当の画像ごと渡す",
+                        ImasNavRow(title: String(localized: L10n.ProducerCard.exchangeSendFile), subtitle: String(localized: L10n.ProducerCard.exchangeSendFileDetail),
                                    systemImage: "square.and.arrow.up")
                     }
                     .buttonStyle(.imasRow)
@@ -104,15 +104,15 @@ struct ProducerCardExchangeView: View {
             }
         } else {
             ImasCard {
-                ImasEmptyState(systemImage: "person.text.rectangle", title: "まだ P名刺がありません",
-                               message: "プロデュースの「P名刺」から作ると、ここで QR を見せられます。")
+                ImasEmptyState(systemImage: "person.text.rectangle", title: String(localized: L10n.ProducerCard.mineEmptyTitle),
+                               message: String(localized: L10n.ProducerCard.exchangeNoCard))
             }
         }
     }
 
     private func shareCardFile(_ myCard: EncodedProducerCard) {
         guard let data = myFile ?? ProducerCardAssembler.myCardFile(myCard) else {
-            shareError = "名刺の中身を組み立てられませんでした。"
+            shareError = String(localized: L10n.ProducerCard.exchangeBuildFailed)
             return
         }
         do {
@@ -126,8 +126,8 @@ struct ProducerCardExchangeView: View {
 
     private func caption(_ myCard: EncodedProducerCard) -> String {
         var parts = [myCard.card.name]
-        if !myCard.card.oshiIdolIds.isEmpty { parts.append("担当 \(myCard.card.oshiIdolIds.count)") }
-        if let shows = myCard.card.showCount { parts.append("\(shows.formatted()) 公演") }
+        if !myCard.card.oshiIdolIds.isEmpty { parts.append(String(localized: L10n.ProducerCard.exchangeOshiCount(count: myCard.card.oshiIdolIds.count))) }
+        if let shows = myCard.card.showCount { parts.append(String(localized: L10n.ProducerCard.statShowsValue(shows: shows.formatted()))) }
         return parts.joined(separator: " · ")
     }
 
@@ -140,11 +140,11 @@ struct ProducerCardExchangeView: View {
                 ImasCameraFrame {
                     CardQRScanner { text in handleScan(text) }
                 }
-                ImasNote("相手の P名刺の QR を枠に入れてください。")
+                ImasNote(String(localized: L10n.ProducerCard.exchangeScanNote))
             } else {
                 ImasCard {
-                    ImasEmptyState(systemImage: "camera", title: "この端末ではカメラで読めません",
-                                   message: "相手に「名刺ファイルで送る」で送ってもらうか、カメラアプリで QR を読むと、受け取りの確認が開きます。")
+                    ImasEmptyState(systemImage: "camera", title: String(localized: L10n.ProducerCard.exchangeNoCamera),
+                                   message: String(localized: L10n.ProducerCard.exchangeNoCameraMessage))
                 }
             }
             if let scanNotice {
@@ -172,9 +172,9 @@ struct ProducerCardExchangeView: View {
             }
             path = [IncomingProducerCard(payload: payload, images: [], via: .cameraQr)]
         case .link:
-            scanNotice = "P名刺の QR ではありません。紙の名刺に刷られた QR は、名刺入れの「紙の名刺を取り込む」から読めます。"
+            scanNotice = String(localized: L10n.ProducerCard.exchangeNotCardLink)
         case .text:
-            scanNotice = "P名刺の QR ではありません。"
+            scanNotice = String(localized: L10n.ProducerCard.exchangeNotCard)
         }
     }
 

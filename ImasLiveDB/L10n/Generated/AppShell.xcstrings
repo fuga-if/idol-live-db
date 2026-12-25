@@ -1,0 +1,474 @@
+{
+  "sourceLanguage" : "ja",
+  "strings" : {
+    "app_shell.boot.failed.detail" : {
+      "comment" : "起動できなかったときの画面。detail は OS のエラー文 (i18n/catalog/app_shell.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "詳細: %1$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "자세한 내용: %1$@"
+          }
+        }
+      }
+    },
+    "app_shell.boot.failed.message" : {
+      "comment" : "起動できなかったときの画面の説明 (i18n/catalog/app_shell.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "端末に保存しているデータを開く途中で問題が起きました。データは消えていません。もう一度試しても開けないときは、アプリを最新版に更新してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기기에 저장된 데이터를 여는 중에 문제가 생겼어요. 데이터는 지워지지 않았어요. 다시 시도해도 열리지 않으면 앱을 최신 버전으로 업데이트해 주세요."
+          }
+        }
+      }
+    },
+    "app_shell.boot.failed.retry" : {
+      "comment" : "起動できなかったときの画面のボタン (i18n/catalog/app_shell.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "もう一度試す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다시 시도"
+          }
+        }
+      }
+    },
+    "app_shell.boot.failed.title" : {
+      "comment" : "起動できなかったときの画面 (i18n/catalog/app_shell.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "データを開けませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "데이터를 열지 못했어요"
+          }
+        }
+      }
+    },
+    "app_shell.boot.preparing" : {
+      "comment" : "起動に時間がかかっているとき (i18n/catalog/app_shell.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "データを準備しています"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "데이터를 준비하고 있어요"
+          }
+        }
+      }
+    },
+    "app_shell.card_file.message" : {
+      "comment" : "受け取った P名刺のファイルの知らせ (i18n/catalog/app_shell.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "P名刺のファイルではないか、壊れています。もう一度送ってもらってください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "P 명함 파일이 아니거나 손상됐어요. 다시 보내 달라고 해 주세요."
+          }
+        }
+      }
+    },
+    "app_shell.card_file.title" : {
+      "comment" : "受け取った P名刺のファイルの知らせ (i18n/catalog/app_shell.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名刺ファイルを開けませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "명함 파일을 열지 못했어요"
+          }
+        }
+      }
+    },
+    "app_shell.force_update.message" : {
+      "comment" : "古い版で開いたときの画面の説明 (i18n/catalog/app_shell.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このバージョンは使えなくなりました。App Store で最新版に更新してください。端末に保存しているデータは、更新しても消えません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 버전은 더 이상 쓸 수 없어요. App Store에서 최신 버전으로 업데이트해 주세요. 기기에 저장된 데이터는 업데이트해도 지워지지 않아요."
+          }
+        }
+      }
+    },
+    "app_shell.force_update.open_store" : {
+      "comment" : "古い版で開いたときの画面のボタン (i18n/catalog/app_shell.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Store を開く"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Store 열기"
+          }
+        }
+      }
+    },
+    "app_shell.force_update.title" : {
+      "comment" : "古い版で開いたときの画面 (i18n/catalog/app_shell.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリの更新が必要です"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱 업데이트가 필요해요"
+          }
+        }
+      }
+    },
+    "app_shell.link_failed.message" : {
+      "comment" : "共有リンクからの起動の知らせ (i18n/catalog/app_shell.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リンク先の読み込み中にエラーが発生しました。もう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "링크를 불러오는 중에 오류가 발생했어요. 다시 시도해 주세요."
+          }
+        }
+      }
+    },
+    "app_shell.link_failed.title" : {
+      "comment" : "共有リンクからの起動の知らせ (i18n/catalog/app_shell.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "読み込みに失敗しました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "불러오지 못했어요"
+          }
+        }
+      }
+    },
+    "app_shell.link_missing.message" : {
+      "comment" : "共有リンクからの起動の知らせ (i18n/catalog/app_shell.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このイベント・公演はまだ同期されていない可能性があります。しばらくしてからもう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 이벤트·공연이 아직 동기화되지 않았을 수 있어요. 잠시 후 다시 시도해 주세요."
+          }
+        }
+      }
+    },
+    "app_shell.link_missing.title" : {
+      "comment" : "共有リンクからの起動の知らせ (i18n/catalog/app_shell.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リンク先が見つかりません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "링크 대상을 찾을 수 없어요"
+          }
+        }
+      }
+    },
+    "app_shell.reseed_failed.title" : {
+      "comment" : "起動のときの知らせの題 (本文は errors.reseed.message) (i18n/catalog/app_shell.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "データ更新に失敗しました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "데이터를 업데이트하지 못했어요"
+          }
+        }
+      }
+    },
+    "app_shell.tab_bar.add" : {
+      "comment" : "設定のタブバーの画面の行の右 (i18n/catalog/app_shell.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "追加"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "추가"
+          }
+        }
+      }
+    },
+    "app_shell.tab_bar.add.a11y" : {
+      "comment" : "設定のタブバーの画面の行の読み上げ。name は画面の名前 (i18n/catalog/app_shell.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@をタブバーに追加"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, 탭 바에 추가"
+          }
+        }
+      }
+    },
+    "app_shell.tab_bar.addable" : {
+      "comment" : "設定のタブバーの画面の見出し (i18n/catalog/app_shell.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "追加できる画面"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "추가할 수 있는 화면"
+          }
+        }
+      }
+    },
+    "app_shell.tab_bar.footer" : {
+      "comment" : "設定のタブバーの画面 (i18n/catalog/app_shell.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pデスクは外せません (タブから外した画面の入口があるため)。外した画面は Pデスクの「そのほか」から開けます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "P 데스크는 뺄 수 없어요 (탭에서 뺀 화면으로 가는 입구가 있기 때문이에요). 뺀 화면은 P 데스크의 ‘기타’에서 열 수 있어요."
+          }
+        }
+      }
+    },
+    "app_shell.tab_bar.full" : {
+      "comment" : "設定のタブバーの画面 (i18n/catalog/app_shell.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タブバーは %1$@ つまでです。追加するには先にどれかを外してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "탭 바에는 %1$@개까지 넣을 수 있어요. 추가하려면 먼저 하나를 빼 주세요."
+          }
+        }
+      }
+    },
+    "app_shell.tab_bar.reset" : {
+      "comment" : "設定のタブバーの画面 (i18n/catalog/app_shell.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最初の並びに戻す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "처음 순서로 되돌리기"
+          }
+        }
+      }
+    },
+    "app_shell.tab_bar.title" : {
+      "comment" : "設定のタブバーの画面 (i18n/catalog/app_shell.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タブバー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "탭 바"
+          }
+        }
+      }
+    },
+    "app_shell.update.action" : {
+      "comment" : "新しい版の知らせのボタン (i18n/catalog/app_shell.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更新"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "업데이트"
+          }
+        }
+      }
+    },
+    "app_shell.update.later" : {
+      "comment" : "新しい版の知らせのボタン (i18n/catalog/app_shell.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "後で"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "나중에"
+          }
+        }
+      }
+    },
+    "app_shell.update.message" : {
+      "comment" : "新しい版の知らせ (i18n/catalog/app_shell.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バージョン %1$@ が App Store で公開されています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Store에 %1$@ 버전이 나왔어요."
+          }
+        }
+      }
+    },
+    "app_shell.update.title" : {
+      "comment" : "新しい版の知らせ (i18n/catalog/app_shell.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新しいバージョンがあります"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새 버전이 있어요"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

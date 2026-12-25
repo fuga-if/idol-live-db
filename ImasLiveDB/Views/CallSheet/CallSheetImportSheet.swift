@@ -33,14 +33,14 @@ struct CallSheetImportSheet: View {
                     intro
                 }
             }
-            .navigationTitle("コール表から下書き")
+            .navigationTitle(String(localized: L10n.Assistant.callSheetTitle))
             .navigationBarTitleDisplayMode(.inline)
             .imasSheetToolbar(.read(onClose: { dismiss() }))
             .onChange(of: picks) { _, new in
                 guard !new.isEmpty else { return }
                 start(new)
             }
-            .imasErrorAlert("読み取れませんでした", message: $errorMessage)
+            .imasErrorAlert(String(localized: L10n.Assistant.callSheetFailed), message: $errorMessage)
         }
         .onDisappear { task?.cancel() }
         .trackScreen("call_sheet_import")
@@ -50,28 +50,30 @@ struct CallSheetImportSheet: View {
 
     @ViewBuilder
     private var intro: some View {
-        ImasNote("コール表の画像を ChatGPT に書き写してもらい、\(hasLyrics ? "コール" : "歌詞とコール")の下書きを作ります。できるのは下書きまでで、送る前にあなたが確かめます。",
+        ImasNote(hasLyrics
+                    ? String(localized: L10n.Assistant.callSheetIntroCalls)
+                    : String(localized: L10n.Assistant.callSheetIntroLyrics),
                  systemImage: "text.viewfinder")
         if !session.canUsePlan {
-            ImasNote("マイページで ChatGPT とつなぐと使えます。", systemImage: "link")
+            ImasNote(String(localized: L10n.Assistant.callSheetNeedConnect), systemImage: "link")
         } else if let progress {
             VStack(spacing: DS.Space.gap) {
                 ImasInlineLoading(tint: DS.sys)
                 Text(progress).imasText(.note)
-                ImasButton(title: "やめる", systemImage: "xmark", role: .secondary, size: .small) { cancel() }
+                ImasButton(title: String(localized: L10n.Assistant.stop), systemImage: "xmark", role: .secondary, size: .small) { cancel() }
             }
             .frame(maxWidth: .infinity)
         } else {
             PhotosPicker(selection: $picks, maxSelectionCount: Int(callSheetMaxImages()), matching: .images) {
-                Label("画像を選ぶ", systemImage: "photo.on.rectangle")
+                Label(String(localized: L10n.Assistant.callSheetPick), systemImage: "photo.on.rectangle")
             }
             .buttonStyle(.imas(.primary, fillsWidth: true))
         }
         VStack(alignment: .leading, spacing: DS.Space.gapTight) {
-            caution("選んだ画像は、あなたの ChatGPT のアカウントに送られます。")
-            caution("自分で作ったコール表か、作った人が使ってよいと言っているものだけを選んでください。")
+            caution(String(localized: L10n.Assistant.callSheetCautionAccount))
+            caution(String(localized: L10n.Assistant.callSheetCautionRights))
             if !hasLyrics {
-                caution("歌詞は、歌詞カードと見比べて直してから投稿してください (投稿ガイドラインは変わりません)。")
+                caution(String(localized: L10n.Assistant.callSheetCautionLyrics))
             }
         }
     }
@@ -87,16 +89,20 @@ struct CallSheetImportSheet: View {
 
     @ViewBuilder
     private func result(_ reading: CallSheetReading) -> some View {
-        ImasNote("歌詞 \(reading.lines.count) 行・コール \(reading.callCount) 件を読みました。", systemImage: "checkmark")
+        ImasNote(String(localized: L10n.Assistant.callSheetRead(lines: reading.lines.count, calls: Int(reading.callCount))), systemImage: "checkmark")
         if !reading.ocrChecked {
-            ImasNotice(kind: .warning, message: "端末の文字認識で字を拾えなかったので、読んだ中身を確かめられていません。\(hasLyrics ? "画像と見比べてください。" : "")")
+            ImasNotice(kind: .warning, message: hasLyrics
+                       ? String(localized: L10n.Assistant.callSheetUncheckedCompare)
+                       : String(localized: L10n.Assistant.callSheetUnchecked))
         } else if reading.doubtfulLines > 0 {
-            ImasNotice(kind: .warning, message: "印の付いた \(reading.doubtfulLines) 行は、端末の文字認識で同じ字を確かめられませんでした。\(hasLyrics ? "画像に無い字が混ざっているかもしれません。" : "歌詞の下書きには入れません。")")
+            ImasNotice(kind: .warning, message: hasLyrics
+                       ? String(localized: L10n.Assistant.callSheetDoubtfulCalls(count: Int(reading.doubtfulLines)))
+                       : String(localized: L10n.Assistant.callSheetDoubtfulLyrics(count: Int(reading.doubtfulLines))))
         }
         // 歌詞の下書きに入るのは、文字認識で同じ字を確かめられた行だけ (何行かはコアが決める)。
         let usable = Int(callSheetLyricLineCount(reading: reading))
         if hasLyrics || usable > 0 {
-            ImasButton(title: hasLyrics ? "コールの編集に入れる" : "歌詞の投稿に入れる",
+            ImasButton(title: hasLyrics ? String(localized: L10n.Assistant.callSheetUseCalls) : String(localized: L10n.Assistant.callSheetUseLyrics),
                        systemImage: hasLyrics ? "square.and.pencil" : "text.quote",
                        role: .primary, size: .large, fillsWidth: true) {
                 AppAnalytics.tap(hasLyrics ? "call_sheet.use_calls" : "call_sheet.use_lyrics")
@@ -104,18 +110,18 @@ struct CallSheetImportSheet: View {
                 dismiss()
             }
             if !hasLyrics, usable < reading.lines.count {
-                caution("確かめられた \(usable) 行だけを入れます。残りは歌詞カードを見て足してください。")
+                caution(String(localized: L10n.Assistant.callSheetPartial(count: usable)))
             }
         } else {
-            caution("確かめられた行が無いので、歌詞の下書きは作れません。字がはっきり写った画像で試してください。")
+            caution(String(localized: L10n.Assistant.callSheetNoneUsable))
         }
         if !hasLyrics {
-            caution("コールは、歌詞が公開されたあと「コールを付ける」から入れられます (アプリを閉じるまで覚えています)。")
+            caution(String(localized: L10n.Assistant.callSheetCallsLater))
         }
-        ImasButton(title: "別の画像で読み直す", systemImage: "arrow.counterclockwise", role: .secondary, size: .small) {
+        ImasButton(title: String(localized: L10n.Assistant.callSheetReread), systemImage: "arrow.counterclockwise", role: .secondary, size: .small) {
             self.reading = nil
         }
-        ImasSection("読んだ中身", style: .small) {
+        ImasSection(String(localized: L10n.Assistant.callSheetContents), style: .small) {
             VStack(alignment: .leading, spacing: DS.Space.gap) {
                 ForEach(Array(reading.lines.enumerated()), id: \.offset) { _, line in
                     lineRow(line).padding(.top, line.breakBefore ? DS.Space.gap : 0)
@@ -132,7 +138,7 @@ struct CallSheetImportSheet: View {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .font(.imasFootnote)
                         .foregroundStyle(DS.danger)
-                        .accessibilityLabel("確かめられなかった行")
+                        .accessibilityLabel(String(localized: L10n.Assistant.callSheetDoubtfulA11y))
                 }
                 Text(line.lyric).fixedSize(horizontal: false, vertical: true)
             }
@@ -150,7 +156,7 @@ struct CallSheetImportSheet: View {
     private func start(_ items: [PhotosPickerItem]) {
         guard session.canUsePlan, progress == nil else { return }
         AppAnalytics.tap("call_sheet.read")
-        progress = "画像を開いています…"
+        progress = String(localized: L10n.Assistant.callSheetOpening)
         let id = UUID()
         runID = id
         task = Task {
@@ -158,7 +164,7 @@ struct CallSheetImportSheet: View {
             do {
                 let images = await LyricsCardOCR.images(from: items)
                 guard !images.isEmpty else {
-                    throw ChatGPTPlanTaskRunner.RunnerError(message: "画像を開けませんでした")
+                    throw ChatGPTPlanTaskRunner.RunnerError(message: String(localized: L10n.Assistant.callSheetOpenFailed))
                 }
                 let read = try await CallSheetRunner.read(images: images) { label in
                     if runID == id { progress = label }

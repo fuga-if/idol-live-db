@@ -9,6 +9,8 @@
 //! 画面は、入力のたびに [`clamp_input`] を通し、送信の可否を [`input_is_acceptable`] で、
 //! 数の表示を [`input_length`] で出す。
 
+use crate::domain::display_language::{tr, trf};
+
 /// 上限のある入力欄。
 #[derive(uniffi::Enum, Clone, Copy, Debug, PartialEq, Eq)]
 pub enum InputField {
@@ -171,10 +173,10 @@ pub fn poll_my_vote_badge(my_vote_count: u32, is_active: bool) -> Option<String>
         return None;
     }
     if !is_active {
-        return Some("投票済".to_string());
+        return Some(tr("投票済").to_string());
     }
     let used = my_vote_count.min(VOTE_LIMIT_PER_TARGET);
-    Some(format!("投票済 {used}/{VOTE_LIMIT_PER_TARGET}"))
+    Some(trf("投票済 {used}/{limit}", &[("used", &used), ("limit", &VOTE_LIMIT_PER_TARGET)]))
 }
 
 /// 選び直した結果から、投票・取り消しを決めたもの。
@@ -237,16 +239,15 @@ pub struct PollCreateQuotaNote {
 pub fn poll_create_quota_note(remaining: u32, limit: u32, reset_hour: u32, reset_minute: u32) -> PollCreateQuotaNote {
     if remaining == 0 {
         return PollCreateQuotaNote {
-            text: format!(
-                "今日作れるお題は使い切りました（1日{limit}件まで）。{}:{:02}からまた作れます。",
-                reset_hour % 24,
-                reset_minute % 60
+            text: trf(
+                "今日作れるお題は使い切りました（1日{limit}件まで）。{time}からまた作れます。",
+                &[("limit", &limit), ("time", &format!("{}:{:02}", reset_hour % 24, reset_minute % 60))],
             ),
             is_exhausted: true,
         };
     }
     PollCreateQuotaNote {
-        text: format!("今日はあと{}件作れます（1日{limit}件まで）", remaining.min(limit)),
+        text: trf("今日はあと{n}件作れます（1日{limit}件まで）", &[("n", &remaining.min(limit)), ("limit", &limit)]),
         is_exhausted: false,
     }
 }

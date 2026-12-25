@@ -290,33 +290,34 @@ final class DetailSheetViewModel {
         // 「この曲が出てこない」としか思われず直しようがない (機械生成ぶんが混ざっている)。
         // 曲名のすぐ下に置いて、誤りに気づけるようにする。
         if let kana = song.titleKana, !kana.isEmpty {
-            rows.append(SongInfoRow(key: "よみ", kind: .plain(value: kana, mono: false)))
+            rows.append(SongInfoRow(key: String(localized: L10n.Songs.infoKana), kind: .plain(value: kana, mono: false)))
         }
         if let artistLine = artistLine(for: song) {
-            rows.append(SongInfoRow(key: "アーティスト", kind: .plain(value: artistLine, mono: false)))
+            rows.append(SongInfoRow(key: String(localized: L10n.Songs.infoArtist), kind: .plain(value: artistLine, mono: false)))
         }
         if let brand {
-            rows.append(SongInfoRow(key: "ブランド",
+            rows.append(SongInfoRow(key: String(localized: L10n.Events.infoBrand),
                                     kind: .navigate(value: brand.shortName,
                                                     destination: .filteredSongs(.brand(id: brand.id, label: brand.shortName)))))
         }
         if !song.songType.isEmpty, song.songType != "unknown" {
-            rows.append(SongInfoRow(key: "タイプ",
+            rows.append(SongInfoRow(key: String(localized: L10n.Songs.infoType),
                                     kind: .navigate(value: song.songTypeLabel,
-                                                    destination: .filteredSongs(.songType(song.songType)))))
+                                                    destination: .filteredSongs(.songType(song.songType))),
+                                    field: .songType))
         }
         if let composer = song.composer {
-            rows.append(SongInfoRow(key: composer == song.arranger ? "作曲 / 編曲" : "作曲",
+            rows.append(SongInfoRow(key: composer == song.arranger ? String(localized: L10n.Songs.infoComposerArranger) : String(localized: L10n.Songs.composer),
                                     kind: .credit(names: splitCredits(composer))))
         }
         if let arranger = song.arranger, arranger != song.composer {
-            rows.append(SongInfoRow(key: "編曲", kind: .credit(names: splitCredits(arranger))))
+            rows.append(SongInfoRow(key: String(localized: L10n.Songs.arranger), kind: .credit(names: splitCredits(arranger))))
         }
         if let lyricist = song.lyricist {
-            rows.append(SongInfoRow(key: "作詞", kind: .credit(names: splitCredits(lyricist))))
+            rows.append(SongInfoRow(key: String(localized: L10n.Songs.lyricist), kind: .credit(names: splitCredits(lyricist))))
         }
         if let cdSeries = song.cdSeries {
-            rows.append(SongInfoRow(key: "CDシリーズ",
+            rows.append(SongInfoRow(key: String(localized: L10n.Songs.filterCdSeries),
                                     kind: .navigate(value: cdSeries, destination: .filteredSongs(.cdSeries(cdSeries)))))
         }
         for dateRow in dateRows(for: song) {
@@ -338,10 +339,10 @@ final class DetailSheetViewModel {
             }
         }
         if let dur = durationValue(for: song) {
-            rows.append(SongInfoRow(key: "再生時間", kind: .plain(value: dur, mono: true)))
+            rows.append(SongInfoRow(key: String(localized: L10n.Songs.infoDuration), kind: .plain(value: dur, mono: true), field: .duration))
         }
         if let unitId = song.unitId, let unitName = song.unitName {
-            rows.append(SongInfoRow(key: "ユニット", kind: .unit(value: unitName, unitId: unitId)))
+            rows.append(SongInfoRow(key: String(localized: L10n.Idols.listTabUnits), kind: .unit(value: unitName, unitId: unitId)))
         }
         return rows
     }
@@ -351,7 +352,7 @@ final class DetailSheetViewModel {
     private func dateRows(for song: Song) -> [SongDateRow] {
         if let dateRows { return dateRows }
         guard let date = song.releaseDate, !date.isEmpty else { return [] }
-        return [SongDateRow(kind: .firstAppearance, label: "初出", date: date, detail: nil, display: date)]
+        return [SongDateRow(kind: .firstAppearance, label: String(localized: L10n.Songs.editFirstAppearance), date: date, detail: nil, display: date)]
     }
 
     /// 購入の行の開き先。iTunes Store の曲は `itms://` で iTunes Store アプリを開く
@@ -385,8 +386,15 @@ final class DetailSheetViewModel {
 /// 「楽曲情報」行の宣言的モデル。View はこの kind に応じて行を描画する。
 struct SongInfoRow: Identifiable {
     let id = UUID()
+    /// 画面に出す行の見出し (言語で変わる)。行を探すときは `field` を見る。
     let key: String
     let kind: Kind
+    /// 詳細の頭が拾う行の印。
+    var field: Field?
+
+    enum Field {
+        case songType, duration
+    }
 
     enum Kind {
         /// タップ不可の値表示 (mono=等幅)。
@@ -408,7 +416,7 @@ struct SongInfoRow: Identifiable {
         switch kind {
         case .plain(let value, _): return value
         case .navigate(let value, _): return value
-        case .credit(let names): return names.joined(separator: "、")
+        case .credit(let names): return displayNames(kind: .creator, names: names).joined(separator: "、")
         case .unit(let value, _): return value
         case .external: return key
         }

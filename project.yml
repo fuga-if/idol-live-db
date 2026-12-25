@@ -33,9 +33,9 @@ settings:
   configs:
     # 出荷ゲート: i18n/config.json の channel=release の言語だけを Release に入れる。
     # i18n.py check (i18n-guard) が照合する。ターゲット側の configs には書かない
-    # (ターゲット設定がこれを上書きするため)。Debug は未指定 = 全言語 (dev チャネルの ko も入る)
+    # (ターゲット設定がこれを上書きするため)。Debug は未指定 = 全言語 (dev チャネルの言語も入る)
     Release:
-      XCSTRINGS_LANGUAGES_TO_COMPILE: ja
+      XCSTRINGS_LANGUAGES_TO_COMPILE: ja ko
   base:
     # シミュレータは arm64 だけ。imas-core の xcframework に x86_64 シミュレータの
     # スライスを作らないので (imas-core/build.sh)、Release をシミュレータで作るとき

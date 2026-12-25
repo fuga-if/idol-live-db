@@ -73,7 +73,7 @@ struct LiveMemoView: View {
                 }
                 .environment(database)
             }
-            .imasErrorAlert("保存できません", message: $model.saveError)
+            .imasErrorAlert(String(localized: L10n.Events.liveMemoCannotSave), message: $model.saveError)
             .sheet(item: $editing) { target in
                 if model.entries.indices.contains(target.index), model.rows.indices.contains(target.index) {
                     let entry = model.entries[target.index]
@@ -98,7 +98,7 @@ struct LiveMemoView: View {
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
         ToolbarItem(placement: .cancellationAction) {
-            Button("閉じる") { dismiss() }
+            Button(String(localized: L10n.Common.actionClose)) { dismiss() }
         }
         ToolbarItem(placement: .principal) {
             VStack(spacing: 0) {

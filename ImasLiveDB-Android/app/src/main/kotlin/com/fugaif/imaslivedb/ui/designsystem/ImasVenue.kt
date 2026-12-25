@@ -58,6 +58,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.ImasColorsLight
 import com.fugaif.imaslivedb.ui.theme.ImasNumeralSize
@@ -189,7 +191,7 @@ fun ImasPerforation(
 @Immutable
 data class ImasTicketCountdown(
     val value: String,
-    val prefix: String = "あと",
+    val prefix: String = L10n.Design.countdownPrefix.text(),
     val unit: String = "DAYS"
 )
 

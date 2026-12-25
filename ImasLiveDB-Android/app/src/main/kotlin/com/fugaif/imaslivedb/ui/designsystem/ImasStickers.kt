@@ -48,6 +48,8 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.rememberImasHaptics
 import kotlin.math.PI
@@ -267,7 +269,7 @@ fun ImasStickerEditLayer(
                     else if (touched == null && !pastSlop) onSelectNow(null)
                 }
             }
-            .semantics { contentDescription = "素材を置く名刺" }
+            .semantics { contentDescription = L10n.Design.stickerCanvasA11y.text() }
     ) { s ->
         Box(
             Modifier
@@ -279,7 +281,7 @@ fun ImasStickerEditLayer(
                     }
                 }
                 .semantics {
-                    contentDescription = "素材"
+                    contentDescription = L10n.Design.stickerA11y.text()
                     role = Role.Button
                     selected = selection == s.id
                     onClick { onSelect(s.id); true }

@@ -1,0 +1,308 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/polls.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="ja" tools:ignore="MissingTranslation">
+    <!-- polls.category: みんなの投票 -->
+    <string name="polls_category">カテゴリ</string>
+    <!-- polls.comment.delete_failed: みんなの投票 -->
+    <string name="polls_comment_delete_failed">消せませんでした。時間をおいてもう一度試してください</string>
+    <!-- polls.comment.like_failed: みんなの投票 -->
+    <string name="polls_comment_like_failed">♥ を付けられませんでした。時間をおいてもう一度試してください</string>
+    <!-- polls.comment.offline: みんなの投票 -->
+    <string name="polls_comment_offline">通信できませんでした。電波のよい所でもう一度送ってください</string>
+    <!-- polls.comment.report_failed: みんなの投票 -->
+    <string name="polls_comment_report_failed">通報できませんでした</string>
+    <!-- polls.comment.report_failed_retry: みんなの投票 -->
+    <string name="polls_comment_report_failed_retry">通報できませんでした。時間をおいてもう一度試してください</string>
+    <!-- polls.comment.send_failed: コメントを送れなかった -->
+    <string name="polls_comment_send_failed">送れませんでした</string>
+    <!-- polls.comment.voted_for: コメントを書いた人の投票先の名前が引けないとき -->
+    <string name="polls_comment_voted_for">投票先</string>
+    <!-- polls.create.add_candidate: みんなの投票 -->
+    <string name="polls_create_add_candidate">候補を追加</string>
+    <!-- polls.create.candidates: みんなの投票 -->
+    <string name="polls_create_candidates">投票候補</string>
+    <!-- polls.create.days: 投票を受け付ける日数 -->
+    <plurals name="polls_create_days">
+        <item quantity="other">%1$,d日間</item>
+    </plurals>
+    <!-- polls.create.description_prompt_form: 説明の欄の薄い字 -->
+    <string name="polls_create_description_prompt_form">補足やルールがあれば</string>
+    <!-- polls.create.failed: みんなの投票 -->
+    <string name="polls_create_failed">作成に失敗しました。時間をおいて再試行してください。</string>
+    <!-- polls.create.field_description_form: お題を作る用紙の欄の名前 (括弧は半角) -->
+    <string name="polls_create_field_description_form">説明(任意)</string>
+    <!-- polls.create.field_subject_form: お題の主役を選ぶ欄の名前 (括弧は半角) -->
+    <string name="polls_create_field_subject_form">主役(任意)</string>
+    <!-- polls.create.field_title: お題の題を入れる欄 -->
+    <string name="polls_create_field_title">タイトル</string>
+    <!-- polls.create.hide_rank_note: みんなの投票 -->
+    <string name="polls_create_hide_rank_note">伏せると、締切まで票数と順位が誰にも見えません。</string>
+    <!-- polls.create.intro: みんなの投票 -->
+    <string name="polls_create_intro">お題を作って、みんなに推しを投票してもらおう。期間中は誰でも%1$d票まで投票できます。</string>
+    <!-- polls.create.limit: 1 日に作れるお題の数を超えたとき -->
+    <string name="polls_create_limit">本日のお題作成上限に達しました。明日また試してください。</string>
+    <!-- polls.create.need_two: みんなの投票 -->
+    <string name="polls_create_need_two">候補は2件以上必要です。</string>
+    <!-- polls.create.period: みんなの投票 -->
+    <string name="polls_create_period">募集期間</string>
+    <!-- polls.create.pick_one: みんなの投票 -->
+    <string name="polls_create_pick_one">1つ選んでください</string>
+    <!-- polls.create.pick_some: みんなの投票 -->
+    <string name="polls_create_pick_some">1つ以上選択してください</string>
+    <!-- polls.create.rank: 順位を伏せるかの欄の見出し -->
+    <string name="polls_create_rank">順位</string>
+    <!-- polls.create.sample_kind: みんなの投票 -->
+    <string name="polls_create_sample_kind">種類を選ぶと、ここに出ます</string>
+    <!-- polls.create.sample_title: 見本に出す仮の題 -->
+    <string name="polls_create_sample_title">お題のタイトル</string>
+    <!-- polls.create.scope_all: 候補の範囲 -->
+    <string name="polls_create_scope_all">全て</string>
+    <!-- polls.create.scope_all_note: target は投票対象の種類の名前 (コアの語) -->
+    <string name="polls_create_scope_all_note">全%1$sから自由に投票できます。</string>
+    <!-- polls.create.scope_brand_note_form: ブランドを選ぶ欄の上の説明。target は投票対象の種類の名前 (コアの語) -->
+    <string name="polls_create_scope_brand_note_form">選んだブランドの%1$sだけが候補になります。複数選択可。</string>
+    <!-- polls.create.scope_manual: 候補の範囲 -->
+    <string name="polls_create_scope_manual">候補指定</string>
+    <!-- polls.create.selected_count: みんなの投票 -->
+    <plurals name="polls_create_selected_count">
+        <item quantity="other">%1$,d件選択中</item>
+    </plurals>
+    <!-- polls.create.subject: 主役を選ぶ画面の題 -->
+    <string name="polls_create_subject">主役</string>
+    <!-- polls.create.subject_none: みんなの投票 -->
+    <string name="polls_create_subject_none">選ばない</string>
+    <!-- polls.create.subject_remove: みんなの投票 -->
+    <string name="polls_create_subject_remove">主役を外す</string>
+    <!-- polls.create.target: みんなの投票 -->
+    <string name="polls_create_target">投票対象</string>
+    <!-- polls.create.target_hint: みんなの投票 -->
+    <string name="polls_create_target_hint">何に投票してもらうか選んでください</string>
+    <!-- polls.create.title: 画面の題 -->
+    <string name="polls_create_title">お題を投稿</string>
+    <!-- polls.create.title_prompt: みんなの投票 -->
+    <string name="polls_create_title_prompt">例: 夏に聴きたい曲は？</string>
+    <!-- polls.delete.a11y: みんなの投票 -->
+    <string name="polls_delete_a11y">このお題を削除</string>
+    <!-- polls.delete.action: みんなの投票 -->
+    <string name="polls_delete_action">削除</string>
+    <!-- polls.delete.confirm: みんなの投票 -->
+    <string name="polls_delete_confirm">このお題を削除しますか？</string>
+    <!-- polls.delete.failed: みんなの投票 -->
+    <string name="polls_delete_failed">削除に失敗しました。時間をおいて再試行してください。</string>
+    <!-- polls.delete.message: みんなの投票 -->
+    <string name="polls_delete_message">ランキング・投票データも一緒に削除され、元に戻せません。</string>
+    <!-- polls.deleted: 候補・お題の元のデータがもう無いときの名前 -->
+    <string name="polls_deleted">(削除済み)</string>
+    <!-- polls.detail.candidates: みんなの投票 -->
+    <string name="polls_detail_candidates">候補</string>
+    <!-- polls.detail.deadline: みんなの投票 -->
+    <string name="polls_detail_deadline">締切</string>
+    <!-- polls.detail.empty.message: みんなの投票 -->
+    <string name="polls_detail_empty_message">最初の一票を入れましょう！</string>
+    <!-- polls.detail.empty.title: みんなの投票 -->
+    <string name="polls_detail_empty_title">まだ票がありません</string>
+    <!-- polls.detail.hidden_note: みんなの投票 -->
+    <string name="polls_detail_hidden_note">締切まで票数と順位は伏せてあります。</string>
+    <!-- polls.detail.my_votes: みんなの投票 -->
+    <string name="polls_detail_my_votes">あなたの投票 %1$d/%2$d</string>
+    <!-- polls.detail.rank_from: 表彰台の下の、続きの順位の見出し -->
+    <string name="polls_detail_rank_from">%1$d 位から</string>
+    <!-- polls.detail.ranking: みんなの投票 -->
+    <string name="polls_detail_ranking">ランキング</string>
+    <!-- polls.detail.scope_brands: お題を限ったブランドの名前を並べる -->
+    <string name="polls_detail_scope_brands">対象ブランド: %1$s</string>
+    <!-- polls.detail.share_image: みんなの投票 -->
+    <string name="polls_detail_share_image">画像でシェア</string>
+    <!-- polls.detail.sign_in: みんなの投票 -->
+    <string name="polls_detail_sign_in">投票にはログインが必要です</string>
+    <!-- polls.detail.subject: kind は主役の種類の名前 (コアの語) -->
+    <string name="polls_detail_subject">主役 · %1$s</string>
+    <!-- polls.detail.tab_brand: 結果の切り替え -->
+    <string name="polls_detail_tab_brand">ブランド別</string>
+    <!-- polls.detail.tab_overall: 結果の切り替え -->
+    <string name="polls_detail_tab_overall">全体</string>
+    <!-- polls.detail.voters: みんなの投票 -->
+    <string name="polls_detail_voters">投票した人</string>
+    <!-- polls.detail.votes_and_candidates: お題の説明の下。総票数と候補の数 -->
+    <string name="polls_detail_votes_and_candidates">%1$d票 ・ %2$d件の候補</string>
+    <!-- polls.error.failed: 失敗を知らせる見出し -->
+    <string name="polls_error_failed">できませんでした</string>
+    <!-- polls.error.network: みんなの投票 -->
+    <string name="polls_error_network">通信エラー</string>
+    <!-- polls.error.unvote_failed: みんなの投票 -->
+    <string name="polls_error_unvote_failed">取消できませんでした</string>
+    <!-- polls.error.vote_failed: みんなの投票 -->
+    <string name="polls_error_vote_failed">投票できませんでした</string>
+    <!-- polls.hide_rank: お題の設定。詳細の札にも出る -->
+    <string name="polls_hide_rank">締切まで順位を伏せる</string>
+    <!-- polls.list.active: みんなの投票 -->
+    <string name="polls_list_active">開催中のお題</string>
+    <!-- polls.list.category_all: みんなの投票 -->
+    <string name="polls_list_category_all">すべてのカテゴリ</string>
+    <!-- polls.list.create: みんなの投票 -->
+    <string name="polls_list_create">お題を作成</string>
+    <!-- polls.list.empty_active.message: みんなの投票 -->
+    <string name="polls_list_empty_active_message">右上の「＋」から新しいお題を投稿できます。</string>
+    <!-- polls.list.empty_active.title: みんなの投票 -->
+    <string name="polls_list_empty_active_title">開催中のお題がありません</string>
+    <!-- polls.list.empty_ended.title: みんなの投票 -->
+    <string name="polls_list_empty_ended_title">終了したお題がありません</string>
+    <!-- polls.list.empty_today: お題の一覧の「本日締切」。今日 (日本時間) のぶんが無いとき。下に明日以降のお題が続く -->
+    <string name="polls_list_empty_today">今日締め切るお題はありません</string>
+    <!-- polls.list.ended: みんなの投票 -->
+    <string name="polls_list_ended">終了したお題</string>
+    <!-- polls.list.filter_all: 絞り込みのボタン。何も絞っていないとき -->
+    <string name="polls_list_filter_all">すべて</string>
+    <!-- polls.list.kind: みんなの投票 -->
+    <string name="polls_list_kind">種類</string>
+    <!-- polls.list.kind_all: みんなの投票 -->
+    <string name="polls_list_kind_all">すべての種類</string>
+    <!-- polls.list.later: お題の一覧の「本日締切」の下に続く区画の見出し -->
+    <string name="polls_list_later">明日以降</string>
+    <!-- polls.list.month_count: みんなの投票 -->
+    <plurals name="polls_list_month_count">
+        <item quantity="other">%1$,d 件</item>
+    </plurals>
+    <!-- polls.list.my_pick: 担当アイドルが主役のお題 -->
+    <string name="polls_list_my_pick">担当のお題</string>
+    <!-- polls.list.screen_title: 投票とセトリ予想をまとめた画面の題 -->
+    <string name="polls_list_screen_title">投票・予想</string>
+    <!-- polls.list.tab_active: みんなの投票 -->
+    <string name="polls_list_tab_active">開催中</string>
+    <!-- polls.list.tab_ended: みんなの投票 -->
+    <string name="polls_list_tab_ended">終了</string>
+    <!-- polls.list.total_votes_plain: みんなの投票。Android は桁区切りを付けずに出す -->
+    <string name="polls_list_total_votes_plain">計%1$d票</string>
+    <!-- polls.list.winner: みんなの投票 -->
+    <string name="polls_list_winner">1位 %1$s</string>
+    <!-- polls.list.winner_votes: みんなの投票 -->
+    <string name="polls_list_winner_votes">1位 %1$s · %2$d票</string>
+    <!-- polls.live.all_events: みんなの投票 -->
+    <string name="polls_live_all_events">すべてのライブ</string>
+    <!-- polls.live.all_shows: みんなの投票 -->
+    <string name="polls_live_all_shows">すべての公演</string>
+    <!-- polls.live.attended_events: みんなの投票 -->
+    <string name="polls_live_attended_events">参加したライブ</string>
+    <!-- polls.live.attended_shows: みんなの投票 -->
+    <string name="polls_live_attended_shows">参加した公演</string>
+    <!-- polls.live.events: 画面の題 -->
+    <string name="polls_live_events">ライブ</string>
+    <!-- polls.live.no_results: みんなの投票 -->
+    <string name="polls_live_no_results">見つかりません</string>
+    <!-- polls.live.search_events: みんなの投票 -->
+    <string name="polls_live_search_events">ライブ名・会場で検索</string>
+    <!-- polls.live.search_shows: みんなの投票 -->
+    <string name="polls_live_search_shows">公演名・ライブ名・会場で検索</string>
+    <!-- polls.live.shows: 画面の題 -->
+    <string name="polls_live_shows">公演</string>
+    <!-- polls.my_votes.empty.message: みんなの投票 -->
+    <string name="polls_my_votes_empty_message">みんなの投票でお題に投票すると、ここに履歴が残ります</string>
+    <!-- polls.my_votes.empty.title: みんなの投票 -->
+    <string name="polls_my_votes_empty_title">まだ投票していません</string>
+    <!-- polls.my_votes.title: みんなの投票 -->
+    <string name="polls_my_votes_title">マイ投票</string>
+    <!-- polls.pair: 2 人組を選ぶ画面の題 -->
+    <string name="polls_pair">ペア</string>
+    <!-- polls.performance.empty: みんなの投票 -->
+    <string name="polls_performance_empty">まだ披露がありません</string>
+    <!-- polls.performance.section: みんなの投票 -->
+    <string name="polls_performance_section">%1$s の披露</string>
+    <!-- polls.performance.title: 曲がどの公演で歌われたかを選ぶ画面の題 -->
+    <string name="polls_performance_title">披露</string>
+    <!-- polls.pick.advanced: 作詞・作曲・編曲者で探す欄を開くボタン -->
+    <string name="polls_pick_advanced">詳細検索</string>
+    <!-- polls.pick.credits: 曲を作った人で探す欄の名前 -->
+    <string name="polls_pick_credits">作詞・作曲・編曲者</string>
+    <!-- polls.pick.credits_prompt: 曲を作った人で探す欄の薄い字 -->
+    <string name="polls_pick_credits_prompt">作詞・作曲・編曲者で検索</string>
+    <!-- polls.pick.idols: 投票の候補のアイドルを選ぶ画面の題 -->
+    <string name="polls_pick_idols">出演者を選択</string>
+    <!-- polls.pick.remaining_items: 投票の候補を選ぶ画面の上の知らせ (ユニット) -->
+    <string name="polls_pick_remaining_items">残り%1$d件まで選べます (現在+%2$d件)</string>
+    <!-- polls.pick.remaining_people: 投票の候補を選ぶ画面の上の知らせ (アイドル) -->
+    <string name="polls_pick_remaining_people">残り%1$d人まで選べます (現在+%2$d人)</string>
+    <!-- polls.pick.remaining_songs: 投票の候補を選ぶ画面の上の知らせ (曲) -->
+    <string name="polls_pick_remaining_songs">残り%1$d曲まで選べます (現在+%2$d曲)</string>
+    <!-- polls.pick.songs: 投票の候補の曲を選ぶ画面の題。後ろに選んだ数が付く -->
+    <string name="polls_pick_songs">楽曲を選択</string>
+    <!-- polls.result_share.failed.title: みんなの投票 -->
+    <string name="polls_result_share_failed_title">シェア画像の生成に失敗しました</string>
+    <!-- polls.result_share.image.a11y: みんなの投票 -->
+    <string name="polls_result_share_image_a11y">%1$s の画像</string>
+    <!-- polls.result_share.preparing: みんなの投票 -->
+    <string name="polls_result_share_preparing">画像を準備中…</string>
+    <!-- polls.result_share.voted_for: 結果の画像に載るコメントの、書いた人の投票先 -->
+    <string name="polls_result_share_voted_for">・ %1$sに投票</string>
+    <!-- polls.scope.brand: 候補の範囲・一覧の札 -->
+    <string name="polls_scope_brand">ブランド限定</string>
+    <!-- polls.scope.brands: みんなの投票 -->
+    <plurals name="polls_scope_brands">
+        <item quantity="other">ブランド限定×%1$,d</item>
+    </plurals>
+    <!-- polls.scope.manual: みんなの投票 -->
+    <plurals name="polls_scope_manual">
+        <item quantity="other">指定候補%1$,d件</item>
+    </plurals>
+    <!-- polls.selected: みんなの投票 -->
+    <string name="polls_selected">選択中</string>
+    <!-- polls.share: みんなの投票 -->
+    <string name="polls_share">シェア</string>
+    <!-- polls.share_this.a11y: お題のカードのシェアのボタンの読み上げ -->
+    <string name="polls_share_this_a11y">このお題をシェア</string>
+    <!-- polls.sign_in_google: ログインを促す札のボタン -->
+    <string name="polls_sign_in_google">Googleでログイン</string>
+    <!-- polls.subject.action.create: 見出しの右の「＋ お題」。お題を作る -->
+    <string name="polls_subject_action_create">お題</string>
+    <!-- polls.subject.count: 見出しの横の件数 -->
+    <plurals name="polls_subject_count">
+        <item quantity="other">%1$,d件</item>
+    </plurals>
+    <!-- polls.subject.empty.message: お題が無いときの説明。「＋ お題」は見出しの右のボタン -->
+    <string name="polls_subject_empty_message">「＋ お題」から最初のお題を作れます。</string>
+    <!-- polls.subject.empty.title: お題が 1 件も無いとき -->
+    <string name="polls_subject_empty_title">まだお題がありません</string>
+    <!-- polls.subject.sign_in: 未ログインで「＋ お題」を押したときの案内 -->
+    <string name="polls_subject_sign_in">お題を作るにはログインが必要です</string>
+    <!-- polls.subject.title: アイドル・ユニット・曲・ライブの詳細の節の見出し。その対象についてのお題 (投票) が並ぶ -->
+    <string name="polls_subject_title">このお題</string>
+    <!-- polls.unit.chars: 入力欄の「N / 上限」の後に付ける単位 -->
+    <string name="polls_unit_chars">文字</string>
+    <!-- polls.unit.items: 件数の数字のすぐ後ろに付く単位 -->
+    <string name="polls_unit_items">件</string>
+    <!-- polls.unit.items_or_more: 件数の数字のすぐ後ろ。まだ続きがあるとき -->
+    <string name="polls_unit_items_or_more">件以上</string>
+    <!-- polls.unit.people: 人数の数字のすぐ後ろに付く単位 -->
+    <string name="polls_unit_people">人</string>
+    <!-- polls.unit.votes: 票数の数字のすぐ後ろに付く単位 -->
+    <string name="polls_unit_votes">票</string>
+    <!-- polls.vote.action: みんなの投票 -->
+    <string name="polls_vote_action">投票する</string>
+    <!-- polls.vote.done: みんなの投票 -->
+    <string name="polls_vote_done">投票済み</string>
+    <!-- polls.vote.noun: ボタンの読み上げ・スワイプ・結果の板の見出し -->
+    <string name="polls_vote_noun">投票</string>
+    <!-- polls.vote.undo: みんなの投票 -->
+    <string name="polls_vote_undo">投票を取消</string>
+    <!-- polls.vote.undo_short: スワイプで自分の票を取り消す -->
+    <string name="polls_vote_undo_short">取消</string>
+    <!-- polls.vote_share.title: みんなの投票 -->
+    <string name="polls_vote_share_title">投票をシェア</string>
+    <!-- polls.voter.age: みんなの投票 -->
+    <string name="polls_voter_age">年代</string>
+    <!-- polls.voter.career: P = プロデューサー (ファン) -->
+    <string name="polls_voter_career">Pになった年</string>
+    <!-- polls.voter.footer: みんなの投票 -->
+    <string name="polls_voter_footer">アカウントに保存して、これからの投票すべてに添えます。設定のアカウントからいつでも変えられます。どれも答えなくても投票できます。締切のあとに「女性P の 1 位」「P歴 10 年以上の 1 位」のように分けた結果が出ます。10 人に満たない区分は出しません。</string>
+    <!-- polls.voter.gender: みんなの投票 -->
+    <string name="polls_voter_gender">性別</string>
+    <!-- polls.voter.section: みんなの投票 -->
+    <string name="polls_voter_section">あなたについて</string>
+    <!-- polls.voter.share_brands: みんなの投票 -->
+    <string name="polls_voter_share_brands">担当ブランドを添える</string>
+    <!-- polls.voter.share_brands_note: みんなの投票 -->
+    <string name="polls_voter_share_brands_note">設定の担当ブランドのメインを添えます</string>
+    <!-- polls.voter.title: 性別・年代など。画面の題 -->
+    <string name="polls_voter_title">投票に添える属性</string>
+    <!-- polls.votes: みんなの投票 -->
+    <string name="polls_votes">%1$d票</string>
+</resources>

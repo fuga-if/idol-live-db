@@ -122,6 +122,9 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import com.fugaif.imaslivedb.ui.theme.rememberImasHaptics
 import androidx.compose.material.icons.automirrored.filled.Undo
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import uniffi.imas_core.PollModerationNoticeKind
 import uniffi.imas_core.PollModerationView
 import uniffi.imas_core.PollRating
@@ -131,9 +134,9 @@ import uniffi.imas_core.pollRatingTexts
 private sealed interface ResultTab {
     val label: String
 
-    data object Overall : ResultTab { override val label = "全体" }
+    data object Overall : ResultTab { override val label: String get() = L10n.Polls.detailTabOverall.text() }
     data class Segment(val tab: PollSegmentTab) : ResultTab { override val label: String get() = tab.label }
-    data object Brand : ResultTab { override val label = "ブランド別" }
+    data object Brand : ResultTab { override val label: String get() = L10n.Polls.detailTabBrand.text() }
 }
 
 /** 選ぶシートが閉じきるのを待つ時間。 */
@@ -270,7 +273,7 @@ fun PollDetailScreen(
             TopAppBar(
                 title = { Text(detail?.title ?: "", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "戻る") }
+                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, L10n.Common.actionBack.resolve()) }
                 },
                 actions = {
                     // シェアは 1 つの入口。票が見えるお題は画像 (全体 + ブランド別) を選ぶシート、
@@ -278,7 +281,7 @@ fun PollDetailScreen(
                     if (detail != null) {
                         ImasIconButton(
                             icon = Icons.Filled.Share,
-                            label = "シェア",
+                            label = L10n.Polls.share.resolve(),
                             style = ImasIconButtonStyle.PLAIN,
                             onClick = {
                                 if (detail.entries.isNotEmpty() && !state.isVotesHidden) {
@@ -295,7 +298,7 @@ fun PollDetailScreen(
                     if (canDelete) {
                         ImasIconButton(
                             icon = Icons.Filled.Delete,
-                            label = "このお題を削除",
+                            label = L10n.Polls.deleteA11y.resolve(),
                             style = ImasIconButtonStyle.PLAIN,
                             isLoading = state.isDeleting,
                             onClick = { showDeleteConfirm = true }
@@ -325,7 +328,7 @@ fun PollDetailScreen(
             }
         } else if (detail == null) {
             Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-                ImasEmptyState(icon = Icons.Filled.AddCircle, title = "読み込みに失敗しました")
+                ImasEmptyState(icon = Icons.Filled.AddCircle, title = L10n.AppShell.linkFailedTitle.resolve())
             }
         } else {
             val remaining = votesRemaining(detail.myVoteCount.coerceAtLeast(0).toUInt()).toInt()
@@ -349,7 +352,7 @@ fun PollDetailScreen(
                     state.subject?.let { subject ->
                         val kind = detail.subject?.kind
                         ImasSubjectPlate(
-                            imprint = "主役 · ${kind?.let { pollTargetMeta(it.candidateTarget).imprint }.orEmpty()}",
+                            imprint = L10n.Polls.detailSubject(kind = kind?.let { pollTargetMeta(it.candidateTarget).imprint }.orEmpty()).resolve(),
                             name = subject.title,
                             onClick = subject.destination?.let { dest -> { onOpen(dest) } }
                         ) { PollCandidateFace(subject, size = DS.Size.Face.row) }
@@ -375,17 +378,17 @@ fun PollDetailScreen(
                     Row(horizontalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
                         ImasChip(text = pollTargetMeta(detail.target).label)
                         if (detail.hideInterim && detail.isActive) {
-                            ImasChip(text = "締切まで順位を伏せる", icon = Icons.Filled.VisibilityOff)
+                            ImasChip(text = L10n.Polls.hideRank.resolve(), icon = Icons.Filled.VisibilityOff)
                         }
                     }
                     // どのブランドに限ったお題かを名前で出す (札は数しか持たない。iOS は同じ所にブランド名を並べる)。
                     if (state.scopeBrandNames.isNotEmpty()) {
-                        Text("対象ブランド: ${state.scopeBrandNames.joinToString("・")}", style = ImasTextRole.META.style, color = DS.ink2)
+                        Text(L10n.Polls.detailScopeBrands(brands = state.scopeBrandNames.joinToString("・")).resolve(), style = ImasTextRole.META.style, color = DS.ink2)
                     }
                     if (!detail.description.isNullOrEmpty()) {
                         Text(detail.description, style = ImasTextRole.BODY.style, color = DS.ink2)
                     }
-                    Text("${detail.totalVotes}票 ・ ${detail.entries.size}件の候補", style = ImasTextRole.META.style, color = DS.ink3)
+                    Text(L10n.Polls.detailVotesAndCandidates(votes = detail.totalVotes, candidates = detail.entries.size).resolve(), style = ImasTextRole.META.style, color = DS.ink3)
                     if (moderation != null && (moderation.showsRating || moderation.adminTally != null)) {
                         PollRatingRow(
                             moderation = moderation,
@@ -430,24 +433,24 @@ fun PollDetailScreen(
                 }
 
                 if (!authState.isSignedIn) {
-                    ImasSignInPrompt(message = "投票にはログインが必要です", buttonTitle = "Googleでログイン")
+                    ImasSignInPrompt(message = L10n.Polls.detailSignIn.resolve(), buttonTitle = L10n.Polls.signInGoogle.resolve())
                 }
 
                 // 自分の投票のシェアは締切後も残す (結果が出てからの方が話題になる)。
                 val myVoteNames = detail.entries.filter { it.mine }.mapNotNull { state.candidates[it.entityId]?.title }
                 if (myVoteNames.isNotEmpty()) {
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                        Text("あなたの投票 ${myVoteNames.size}/${voteLimitPerTarget()}", style = ImasTextRole.META.style, color = DS.ink3)
+                        Text(L10n.Polls.detailMyVotes(votes = myVoteNames.size, max = voteLimitPerTarget().toInt()).resolve(), style = ImasTextRole.META.style, color = DS.ink3)
                         Spacer(Modifier.weight(1f))
                         // 画像 (私の投票) を先頭に。文字だけのシェア (X / その他) はその下。
                         SocialShareChip(
-                            title = "投票をシェア",
+                            title = L10n.Polls.voteShareTitle.resolve(),
                             payload = ShareMessage.pollVotesPayload(detail.id, detail.title, myVoteNames),
                             leadingItems = { close ->
                                 // 順位を伏せている間は画像を出さない (文字のシェアは残す)。
                                 if (!state.isVotesHidden) {
                                     DropdownMenuItem(
-                                        text = { Text("画像でシェア") },
+                                        text = { Text(L10n.Polls.detailShareImage.resolve()) },
                                         leadingIcon = { Icon(Icons.Filled.Image, contentDescription = null) },
                                         onClick = { close(); showVoteShare = true }
                                     )
@@ -507,7 +510,7 @@ fun PollDetailScreen(
             PollCardTarget.PAIR -> IdolPollCandidatePicker(
                 // ペアは 2 人を選ぶ (候補の id はコアの pollPairKey)。
                 alreadySelected = emptySet(), remaining = 2, restrictedBrandIds = restrictedBrandIds,
-                exactCount = 2, title = "ペア",
+                exactCount = 2, title = L10n.Polls.pair.resolve(),
                 onDismiss = close,
                 onConfirm = { ids ->
                     close()
@@ -580,22 +583,22 @@ fun PollDetailScreen(
     }
 
     ImasConfirmDestructive(
-        title = "このお題を削除しますか？",
-        message = "ランキング・投票データも一緒に削除され、元に戻せません。",
+        title = L10n.Polls.deleteConfirm.resolve(),
+        message = L10n.Polls.deleteMessage.resolve(),
         isPresented = showDeleteConfirm,
         onDismiss = { showDeleteConfirm = false },
         onConfirm = {
             // 削除できた時だけ戻る。一覧は再表示時の再ロードでこのお題が消える。
             viewModel.delete(onDeleted = onBack)
         },
-        actionTitle = "削除"
+        actionTitle = L10n.Polls.deleteAction.resolve()
     )
 
     if (state.moderationError != null) {
-        ImasErrorAlert(message = state.moderationError, onDismiss = { viewModel.clearModerationError() }, title = "できませんでした")
+        ImasErrorAlert(message = state.moderationError, onDismiss = { viewModel.clearModerationError() }, title = L10n.Polls.errorFailed.resolve())
     }
     if (state.deleteError != null) {
-        ImasErrorAlert(message = state.deleteError, onDismiss = { viewModel.clearDeleteError() }, title = "エラー")
+        ImasErrorAlert(message = state.deleteError, onDismiss = { viewModel.clearDeleteError() }, title = L10n.Common.errorTitle.resolve())
     }
 }
 
@@ -612,9 +615,9 @@ private fun ResultBoard(
     val deadline = remember(detail.endsAtMs) { detail.deadline }
     // 候補の数・属性を答えた人の割合は出さない (結果を見る人には要らない数)。
     val cells = buildList {
-        add(ImasBoardCell(value = detail.totalVotes.coerceAtLeast(detail.entries.sumOf { it.voteCount }).toString(), unit = "票", label = "投票"))
-        if (totalVoters != null && totalVoters > 0u) add(ImasBoardCell(value = totalVoters.toString(), unit = "人", label = "投票した人"))
-        add(ImasBoardCell(value = deadline.date, unit = deadline.time, label = "締切"))
+        add(ImasBoardCell(value = detail.totalVotes.coerceAtLeast(detail.entries.sumOf { it.voteCount }).toString(), unit = L10n.Polls.unitVotes.resolve(), label = L10n.Polls.voteNoun.resolve()))
+        if (totalVoters != null && totalVoters > 0u) add(ImasBoardCell(value = totalVoters.toString(), unit = L10n.Polls.unitPeople.resolve(), label = L10n.Polls.detailVoters.resolve()))
+        add(ImasBoardCell(value = deadline.date, unit = deadline.time, label = L10n.Polls.detailDeadline.resolve()))
     }
     val ranks = pollCompetitionRanks(detail.entries.map { it.voteCount.coerceAtLeast(0).toUInt() })
     val podium = detail.entries.take(3).mapIndexed { index, entry ->
@@ -622,8 +625,8 @@ private fun ResultBoard(
         ImasPodiumEntry(
             id = entry.entityId,
             rank = ranks[index].toInt(),
-            title = c?.title ?: "(削除済み)",
-            subtitle = "${entry.voteCount}票",
+            title = c?.title ?: L10n.Polls.deleted.resolve(),
+            subtitle = L10n.Polls.votes(votes = entry.voteCount).resolve(),
             visual = { if (c != null) PollCandidateFace(c, size = if (index == 0) DS.Size.Face.podiumFirst else DS.Size.Face.podium) },
             onClick = { c?.destination?.let(onOpen) }
         )
@@ -653,14 +656,14 @@ private fun RankingSection(
     Column {
         if (shown.isNotEmpty() || active) {
             ImasSectionHeader(
-                title = if (hidden) "候補" else if (active) "ランキング" else "${ranks.getOrNull(offset)?.toInt() ?: 4} 位から",
+                title = if (hidden) L10n.Polls.detailCandidates.resolve() else if (active) L10n.Polls.detailRanking.resolve() else L10n.Polls.detailRankFrom(rank = ranks.getOrNull(offset)?.toInt() ?: 4).resolve(),
                 count = if (detail.entries.isEmpty()) null else "${detail.entries.size}${pollTargetMeta(detail.target).countUnit}",
                 style = ImasSectionHeaderStyle.SMALL,
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = DS.Space.header)
             )
         }
         if (detail.entries.isEmpty()) {
-            ImasEmptyState(icon = Icons.Filled.AddCircle, title = "まだ票がありません", message = "最初の一票を入れましょう！")
+            ImasEmptyState(icon = Icons.Filled.AddCircle, title = L10n.Polls.detailEmptyTitle.resolve(), message = L10n.Polls.detailEmptyMessage.resolve())
         } else if (shown.isNotEmpty()) {
             ImasCardList(style = ImasCardListStyle.PANEL) {
                 shown.forEachIndexed { index, entry ->
@@ -679,7 +682,7 @@ private fun RankingSection(
                 }
             }
         }
-        if (hidden) ImasNote("締切まで票数と順位は伏せてあります。", Modifier.padding(top = DS.Space.note))
+        if (hidden) ImasNote(L10n.Polls.detailHiddenNote.resolve(), Modifier.padding(top = DS.Space.note))
     }
 }
 
@@ -717,8 +720,8 @@ private fun CandidateRow(
     val open: (() -> Unit)? = candidate?.destination?.let { dest -> { onOpen(dest) } }
     val swipe = if (canVote && !voteDisabled) {
         listOf(
-            if (entry.mine) ImasSwipeAction(ImasSwipeKind.UNDO, "取消", action = onToggle)
-            else ImasSwipeAction(ImasSwipeKind.PREDICT, "投票", action = onToggle)
+            if (entry.mine) ImasSwipeAction(ImasSwipeKind.UNDO, L10n.Polls.voteUndoShort.resolve(), action = onToggle)
+            else ImasSwipeAction(ImasSwipeKind.PREDICT, L10n.Polls.voteNoun.resolve(), action = onToggle)
         )
     } else emptyList()
     ImasSwipe(leading = swipe) {
@@ -760,7 +763,7 @@ private fun ForecastCandidateRow(
     }
     ImasForecastRow(
         rank = rank,
-        title = candidate?.title ?: "(削除済み)",
+        title = candidate?.title ?: L10n.Polls.deleted.resolve(),
         measure = if (hidden) ImasForecastMeasure.Hidden else ImasForecastMeasure.Votes(entry.voteCount, share = 0.0),
         subtitle = candidate?.subtitle,
         artworkUrl = song?.artworkUrl,
@@ -771,10 +774,10 @@ private fun ForecastCandidateRow(
         showsProportionLine = false,
         isMine = entry.mine,
         onVote = if (canVote) ({ if (!voteDisabled) onToggle() }) else null,
-        voteLabel = "投票する",
-        votedLabel = "投票済み",
-        voteAccessibilityLabel = "投票",
-        votedAccessibilityLabel = "投票を取消",
+        voteLabel = L10n.Polls.voteAction.resolve(),
+        votedLabel = L10n.Polls.voteDone.resolve(),
+        voteAccessibilityLabel = L10n.Polls.voteNoun.resolve(),
+        votedAccessibilityLabel = L10n.Polls.voteUndo.resolve(),
         voteDisabled = voteDisabled,
         isVoteLoading = isVoting,
         showsChevron = open != null,
@@ -798,19 +801,19 @@ private fun StubVoteLine(
     Row(horizontalArrangement = Arrangement.spacedBy(DS.Space.gap), verticalAlignment = Alignment.CenterVertically) {
         if (!hidden) {
             ImasRankBadge(rank)
-            ImasMetric("${entry.voteCount}", unit = "票", size = ImasNumeralSize.SMALL, emphasized = rank <= 3)
+            ImasMetric("${entry.voteCount}", unit = L10n.Polls.unitVotes.resolve(), size = ImasNumeralSize.SMALL, emphasized = rank <= 3)
         }
         Spacer(Modifier.weight(1f))
         if (canVote) {
             ImasButton(
-                title = if (entry.mine) "投票済み" else "投票する",
+                title = if (entry.mine) L10n.Polls.voteDone.resolve() else L10n.Polls.voteAction.resolve(),
                 onClick = { if (!disabled) onToggle() },
                 icon = if (entry.mine) Icons.Filled.Check else Icons.Filled.ThumbUp,
                 role = if (entry.mine) ImasButtonRole.PRIMARY else ImasButtonRole.SECONDARY,
                 size = ImasButtonSize.SMALL,
                 isLoading = isVoting,
                 enabled = !disabled,
-                accessibilityLabel = if (entry.mine) "投票を取消" else "投票"
+                accessibilityLabel = if (entry.mine) L10n.Polls.voteUndo.resolve() else L10n.Polls.voteNoun.resolve()
             )
         }
     }
@@ -866,7 +869,7 @@ private fun ResultRows(rows: List<PollSegmentRow>, state: PollDetailUiState, onO
             val open: (() -> Unit)? = candidate?.destination?.let { dest -> { onOpen(dest) } }
             ImasForecastRow(
                 rank = row.rank.toInt(),
-                title = candidate?.title ?: "(削除済み)",
+                title = candidate?.title ?: L10n.Polls.deleted.resolve(),
                 measure = ImasForecastMeasure.Votes(row.voteCount.toInt(), share = 0.0),
                 subtitle = row.overallNote ?: candidate?.subtitle,
                 artworkUrl = song?.artworkUrl,

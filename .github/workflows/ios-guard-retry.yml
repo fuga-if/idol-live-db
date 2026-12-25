@@ -1,0 +1,62 @@
+name: ios-guard-retry
+
+# iOS Guard が「Mac を借りられずに終わった」ときだけ、間を置いて回し直す。
+#
+# GitHub の Mac が混んでいると、15〜35 分待たされたあと、手順を 1 つも実行しないまま終わる
+# (2026-11-25〜12-25 に 39 回)。コードの誤りではないが赤になり、iOS は未確認のまま残る。
+# クラウドのセッションからは再実行を呼べない (403) ので、ここで代わりに呼ぶ。
+#
+# テストやビルドが落ちた回は回し直さない。手順が 1 つでも動いていれば何もしない。
+on:
+  workflow_run:
+    workflows: ["iOS Guard"]
+    types: [completed]
+
+permissions:
+  actions: write
+
+jobs:
+  retry:
+    # Mac を借りられなかった回は、ジョブは cancelled、回の結果は failure になる。
+    # 新しい push に押し出された回 (回の結果が cancelled) は対象にしない。
+    if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Re-run when no runner was assigned
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          WORKFLOW_ID: ${{ github.event.workflow_run.workflow_id }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+          WAIT_SECONDS: 900
+          POLL_SECONDS: 120
+        run: |
+          set -euo pipefail
+          # 手順を 1 つも実行していなければ 0
+          steps() { gh api "repos/$REPO/actions/runs/$RUN_ID/jobs" --jq '[.jobs[].steps | length] | add // 0'; }
+          status() { gh api "repos/$REPO/actions/runs/$RUN_ID" --jq .status; }
+          newest() {
+            gh api -X GET "repos/$REPO/actions/workflows/$WORKFLOW_ID/runs" \
+              -f branch="$BRANCH" -f per_page=1 --jq '.workflow_runs[0].id // empty'
+          }
+
+          for try in 1 2 3; do
+            if [ "$(steps)" != 0 ]; then
+              echo "手順が動いた回なので、何もしない"
+              exit 0
+            fi
+            sleep "$WAIT_SECONDS"
+            if [ "$(newest)" != "$RUN_ID" ]; then
+              echo "同じ枝に新しい回があるので、そちらに任せる"
+              exit 0
+            fi
+            echo "Mac を借りられなかったので回し直す ($try 回目)"
+            gh api -X POST "repos/$REPO/actions/runs/$RUN_ID/rerun"
+            sleep "$POLL_SECONDS"
+            while [ "$(status)" != completed ] && [ "$(steps)" = 0 ]; do
+              sleep "$POLL_SECONDS"
+            done
+          done
+          [ "$(steps)" != 0 ] || echo "::warning::3 回とも Mac を借りられなかった。iOS は未確認"

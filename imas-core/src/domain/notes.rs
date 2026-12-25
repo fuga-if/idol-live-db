@@ -16,6 +16,8 @@ use serde::{Deserialize, Serialize};
 
 use imas_article::{Align, Block, Embed, Inline, SongSize, Syntax};
 
+use crate::domain::display_language::{tr, trf};
+
 /// 題の文字数の上限 (サーバの `MAX_TITLE_CHARS` と同じ)。
 pub const NOTE_MAX_TITLE_CHARS: u32 = 80;
 
@@ -49,8 +51,8 @@ pub fn note_kinds() -> Vec<NoteKindOption> {
         .iter()
         .map(|(w, l, h)| NoteKindOption {
             wire: (*w).into(),
-            label: (*l).into(),
-            hint: (*h).into(),
+            label: tr(l).into(),
+            hint: tr(h).into(),
             starts_from_show: *w == "report",
         })
         .collect()
@@ -58,7 +60,7 @@ pub fn note_kinds() -> Vec<NoteKindOption> {
 
 /// 種類の名前。知らない値は「自由に」。
 pub fn note_kind_label(wire: &str) -> String {
-    KINDS.iter().find(|(w, ..)| *w == wire).map_or("自由に", |(_, l, _)| l).to_string()
+    KINDS.iter().find(|(w, ..)| *w == wire).map_or(tr("自由に"), |(_, l, _)| tr(l)).to_string()
 }
 
 // ---------------------------------------------------------------------------
@@ -199,28 +201,28 @@ pub fn note_embeds(markdown: &str) -> Vec<NoteEmbedRef> {
 /// 差し込みを編集画面で見せる 1 行 (「曲 · 自分REST@RT」「セトリ · 〇〇 DAY1 · 19〜21 曲目」)。
 pub fn note_embed_caption(kind: &str, name: &str, from: Option<u32>, to: Option<u32>) -> String {
     let head = match kind {
-        "song" => "曲",
-        "idol" => "アイドル",
-        "unit" => "ユニット",
-        "event" => "ライブ",
-        "show" => "公演",
-        "setlist" => "セトリ",
-        "lyrics" => "歌詞",
-        "web" => "リンク",
-        _ => "差し込み",
+        "song" => tr("曲"),
+        "idol" => tr("アイドル"),
+        "unit" => tr("ユニット"),
+        "event" => tr("ライブ"),
+        "show" => tr("公演"),
+        "setlist" => tr("セトリ"),
+        "lyrics" => tr("歌詞"),
+        "web" => tr("リンク"),
+        _ => tr("差し込み"),
     };
     let mut s = format!("{head} · {name}");
     if let (Some(f), Some(t)) = (from, to) {
         if kind == "lyrics" {
             if f == t {
-                s.push_str(&format!(" · {f} 行目"));
+                s.push_str(&trf(" · {n} 行目", &[("n", &f)]));
             } else {
-                s.push_str(&format!(" · {f}〜{t} 行目"));
+                s.push_str(&trf(" · {from}〜{to} 行目", &[("from", &f), ("to", &t)]));
             }
         } else if f == t {
-            s.push_str(&format!(" · {f} 曲目"));
+            s.push_str(&trf(" · {n} 曲目", &[("n", &f)]));
         } else {
-            s.push_str(&format!(" · {f}〜{t} 曲目"));
+            s.push_str(&trf(" · {from}〜{to} 曲目", &[("from", &f), ("to", &t)]));
         }
     }
     s
@@ -334,29 +336,29 @@ pub struct NoteImageTexts {
 
 pub fn note_image_texts() -> NoteImageTexts {
     NoteImageTexts {
-        menu_label: "画像".into(),
-        uploading: "画像を上げています".into(),
-        failed_title: "画像を上げられませんでした".into(),
-        guideline: NOTE_IMAGE_GUIDELINE.into(),
-        web_prompt_hint: "ページの URL を貼ると、リンクの札になります。X と Imgur の画像の URL は画像で出ます。自分の写真は「画像」から上げてください。".into(),
+        menu_label: tr("画像").into(),
+        uploading: tr("画像を上げています").into(),
+        failed_title: tr("画像を上げられませんでした").into(),
+        guideline: tr(NOTE_IMAGE_GUIDELINE).into(),
+        web_prompt_hint: tr("ページの URL を貼ると、リンクの札になります。X と Imgur の画像の URL は画像で出ます。自分の写真は「画像」から上げてください。").into(),
     }
 }
 
 /// 画像を上げるのが断られたときの 1 行 (`status` 0 は届かなかった)。
 pub fn note_image_rejection_message(status: u16, response_json: &str) -> String {
     match status {
-        0 => "通信できませんでした。電波のよいところでもう一度試してください。".into(),
-        401 => "画像を上げるにはサインインが要ります。".into(),
-        403 => "このアカウントでは画像を上げられません。".into(),
-        413 => "画像が大きすぎます（5 MB まで）。".into(),
-        415 => "上げられるのは JPEG・PNG・WebP・GIF の画像だけです。".into(),
+        0 => tr("通信できませんでした。電波のよいところでもう一度試してください。").into(),
+        401 => tr("画像を上げるにはサインインが要ります。").into(),
+        403 => tr("このアカウントでは画像を上げられません。").into(),
+        413 => tr("画像が大きすぎます（5 MB まで）。").into(),
+        415 => tr("上げられるのは JPEG・PNG・WebP・GIF の画像だけです。").into(),
         429 if response_json.contains("too many images") => {
-            "上げられる画像の数の上限（1000 枚）に達しました。使っていない画像は 30 日で消えます。".into()
+            tr("上げられる画像の数の上限（1000 枚）に達しました。使っていない画像は 30 日で消えます。").into()
         }
-        429 => "続けて上げすぎています。少し時間をおいて、もう一度試してください。".into(),
-        400 => "画像を読めませんでした。別の画像で試してください。".into(),
-        503 => "いまは画像を上げられません。時間をおいて試してください。".into(),
-        _ => "画像を上げられませんでした。もう一度試してください。".into(),
+        429 => tr("続けて上げすぎています。少し時間をおいて、もう一度試してください。").into(),
+        400 => tr("画像を読めませんでした。別の画像で試してください。").into(),
+        503 => tr("いまは画像を上げられません。時間をおいて試してください。").into(),
+        _ => tr("画像を上げられませんでした。もう一度試してください。").into(),
     }
 }
 
@@ -365,7 +367,7 @@ fn embed_block(e: &Embed, names: &HashMap<(String, String), String>) -> EditorBl
     let name = if e.kind == "web" {
         imas_article::web_host(&e.id).unwrap_or_else(|| e.id.clone())
     } else {
-        names.get(&(e.kind.clone(), e.id.clone())).cloned().unwrap_or_else(|| "（見つからない項目）".into())
+        names.get(&(e.kind.clone(), e.id.clone())).cloned().unwrap_or_else(|| tr("（見つからない項目）").into())
     };
     EditorBlock::Embed {
         kind: e.kind.clone(),
@@ -376,14 +378,14 @@ fn embed_block(e: &Embed, names: &HashMap<(String, String), String>) -> EditorBl
         hidden: e.hidden,
         // 上げた画像は「画像」、X・Imgur の画像は「画像 · 置き場」、ほかの web は「リンク · ホスト」。
         caption: if e.is_own_image() {
-            "画像".into()
+            tr("画像").into()
         } else if e.is_web_image() {
-            format!("画像 · {name}")
+            trf("画像 · {name}", &[("name", &name)])
         } else {
             note_embed_caption(&e.kind, &name, from, to)
         },
         image: e.is_web_image(),
-        hint: if e.is_own_image() { NOTE_IMAGE_GUIDELINE.into() } else { String::new() },
+        hint: if e.is_own_image() { tr(NOTE_IMAGE_GUIDELINE).into() } else { String::new() },
         lines: Vec::new(),
         song: None,
         songs: Vec::new(),
@@ -661,14 +663,14 @@ pub fn note_char_count(markdown: &str) -> u32 {
 pub fn note_web_url(input: &str) -> Result<String, String> {
     let url = input.trim();
     if url.is_empty() {
-        return Err("URL を入れてください。".into());
+        return Err(tr("URL を入れてください。").into());
     }
     if imas_article::web_host(url).is_none() {
-        return Err("https:// で始まる URL を入れてください。".into());
+        return Err(tr("https:// で始まる URL を入れてください。").into());
     }
     match imas_article::parse_strict(&format!("::web[{url}]"), Syntax::NOTE) {
         Ok(doc) if matches!(doc.blocks.as_slice(), [Block::Embed(_)]) => Ok(url.to_string()),
-        _ => Err("この URL は差し込めません。".into()),
+        _ => Err(tr("この URL は差し込めません。").into()),
     }
 }
 
@@ -683,34 +685,34 @@ pub fn note_web_url_is_image(url: &str) -> bool {
 
 fn error_ja(reason: &str) -> &'static str {
     match reason {
-        "title is required" => "題を入れてください。",
-        "title must be 80 characters or less" => "題は 80 字までです。",
-        "title has control characters" | "body has control characters" => "使えない文字が入っています。",
-        "markdown is required" | "body is empty" => "本文が空です。",
-        "body is too long" => "本文が長すぎます（2 万字まで）。",
-        "body has too many blocks" => "段落や見出しが多すぎます。",
-        "only ## headings are allowed" | "only # and ## headings are allowed" => "見出しは大見出しと小見出しの 2 段だけ使えます。",
-        "only headings and paragraphs can be aligned, in a closed ::: block" => "寄せられるのは見出しと段落だけです。",
-        "heading is empty" => "空の見出しがあります。",
-        "heading is too long" => "見出しが長すぎます（60 字まで）。",
-        "images are not allowed" => "画像は差し込みの「画像」から上げてください。",
-        "only in-app links are allowed" => "リンクはアプリの中のページにだけ張れます。外のページは差し込みで入れてください。",
-        "link text is empty" => "文字の無いリンクがあります。",
-        "link id is invalid" => "リンク先が読めないリンクがあります。",
-        "unknown embed kind" | "embed is invalid" => "読めない差し込みがあります。",
-        "kind is invalid" => "種類を選んでください。",
-        "showId is invalid" | "showIds is invalid" => "公演が読めません。選び直してください。",
-        "too many shows" => "公演は 8 つまで選べます。",
-        "you can keep 30 drafts" => "下書きは 30 本までです。使わない下書きを消してください。",
+        "title is required" => tr("題を入れてください。"),
+        "title must be 80 characters or less" => tr("題は 80 字までです。"),
+        "title has control characters" | "body has control characters" => tr("使えない文字が入っています。"),
+        "markdown is required" | "body is empty" => tr("本文が空です。"),
+        "body is too long" => tr("本文が長すぎます（2 万字まで）。"),
+        "body has too many blocks" => tr("段落や見出しが多すぎます。"),
+        "only ## headings are allowed" | "only # and ## headings are allowed" => tr("見出しは大見出しと小見出しの 2 段だけ使えます。"),
+        "only headings and paragraphs can be aligned, in a closed ::: block" => tr("寄せられるのは見出しと段落だけです。"),
+        "heading is empty" => tr("空の見出しがあります。"),
+        "heading is too long" => tr("見出しが長すぎます（60 字まで）。"),
+        "images are not allowed" => tr("画像は差し込みの「画像」から上げてください。"),
+        "only in-app links are allowed" => tr("リンクはアプリの中のページにだけ張れます。外のページは差し込みで入れてください。"),
+        "link text is empty" => tr("文字の無いリンクがあります。"),
+        "link id is invalid" => tr("リンク先が読めないリンクがあります。"),
+        "unknown embed kind" | "embed is invalid" => tr("読めない差し込みがあります。"),
+        "kind is invalid" => tr("種類を選んでください。"),
+        "showId is invalid" | "showIds is invalid" => tr("公演が読めません。選び直してください。"),
+        "too many shows" => tr("公演は 8 つまで選べます。"),
+        "you can keep 30 drafts" => tr("下書きは 30 本までです。使わない下書きを消してください。"),
         // 同じ下書きをアプリと Web で開いていて、もう一方が先に書き換えていた (書く画面は別の下書きに残してから出す)。
-        "draft was changed on another device" => "この下書きは別の端末で書き換えられていました。こちらで書いた分は新しい下書きに残しました。",
-        _ => "公開できませんでした。もう一度試してください。",
+        "draft was changed on another device" => tr("この下書きは別の端末で書き換えられていました。こちらで書いた分は新しい下書きに残しました。"),
+        _ => tr("公開できませんでした。もう一度試してください。"),
     }
 }
 
 fn with_line(msg: &str, line: Option<usize>) -> String {
     match line {
-        Some(l) if l > 0 => format!("{msg}（{l} 行目あたり）"),
+        Some(l) if l > 0 => trf("{msg}（{n} 行目あたり）", &[("msg", &msg), ("n", &l)]),
         _ => msg.to_string(),
     }
 }
@@ -733,10 +735,10 @@ pub fn note_publish_problem(title: &str, markdown: &str) -> Option<String> {
 /// 公開・書き直し・下書きの保存が断られたときの 1 行。`status` 0 は届かなかった。
 pub fn note_rejection_message(status: u16, response_json: &str) -> String {
     match status {
-        0 => return "通信できませんでした。電波のよいところでもう一度試してください。".into(),
-        401 => return "書くにはサインインが要ります。".into(),
-        403 => return "このアカウントでは書けません。".into(),
-        404 => return "このブログは見つかりませんでした。".into(),
+        0 => return tr("通信できませんでした。電波のよいところでもう一度試してください。").into(),
+        401 => return tr("書くにはサインインが要ります。").into(),
+        403 => return tr("このアカウントでは書けません。").into(),
+        404 => return tr("このブログは見つかりませんでした。").into(),
         _ => {}
     }
     #[derive(Deserialize)]
@@ -753,9 +755,9 @@ pub fn note_rejection_message(status: u16, response_json: &str) -> String {
         .unwrap_or_default();
     if status == 429 {
         return if raw.contains("a day") {
-            "公開できるのは 1 日 5 本までです。下書きに残して、明日公開してください。".into()
+            tr("公開できるのは 1 日 5 本までです。下書きに残して、明日公開してください。").into()
         } else {
-            "少し時間をおいて、もう一度試してください。".into()
+            tr("少し時間をおいて、もう一度試してください。").into()
         };
     }
     let (reason, line) = match raw.rsplit_once(" (line ") {
@@ -820,12 +822,12 @@ pub struct NoteSong {
 /// 大きい曲のカードの添え書き (「作詞 A ／ 作曲 B」。同じ人なら「作詞・作曲 A」)。どちらも無ければ空。
 /// 読む側の曲の札 (web_export の `cards.rs`) もこれで作る。
 pub fn note_song_detail(lyricist: Option<&str>, composer: Option<&str>) -> String {
-    let clean = |v: Option<&str>| v.map(str::trim).filter(|v| !v.is_empty()).map(str::to_string);
+    let clean = |v: Option<&str>| v.map(str::trim).filter(|v| !v.is_empty()).map(crate::domain::name_translations::display_credits);
     match (clean(lyricist), clean(composer)) {
-        (Some(l), Some(c)) if l == c => format!("作詞・作曲 {l}"),
-        (Some(l), Some(c)) => format!("作詞 {l} ／ 作曲 {c}"),
-        (Some(l), None) => format!("作詞 {l}"),
-        (None, Some(c)) => format!("作曲 {c}"),
+        (Some(l), Some(c)) if l == c => trf("作詞・作曲 {l}", &[("l", &l)]),
+        (Some(l), Some(c)) => trf("作詞 {l} ／ 作曲 {c}", &[("l", &l), ("c", &c)]),
+        (Some(l), None) => trf("作詞 {l}", &[("l", &l)]),
+        (None, Some(c)) => trf("作曲 {c}", &[("c", &c)]),
         (None, None) => String::new(),
     }
 }
@@ -876,9 +878,9 @@ pub fn note_setlist_song_sub(unit_name: Option<&str>, performers: &[String]) -> 
         return u.to_string();
     }
     if performers.len() <= SONG_SUB_NAMES {
-        return performers.join("・");
+        return performers.join(tr("・"));
     }
-    format!("{} ほか {} 人", performers[..2].join("・"), performers.len() - 2)
+    trf("{names} ほか {n} 人", &[("names", &performers[..2].join(tr("・"))), ("n", &(performers.len() - 2))])
 }
 
 /// 公演のセトリを、選ぶ画面と曲のカードの形にする。歌った行だけを披露順に 1 から数える
@@ -1100,12 +1102,12 @@ pub fn note_show_sections(candidates: &[NoteShowCandidate], groups: bool, query:
             let full = group_label(&shows);
             let days = full.strip_prefix(&title).map(str::trim).filter(|d| !d.is_empty()).map(str::to_string);
             rows.push(NoteShowRow {
-                title: format!("参加した {} 公演をまとめて", shows.len()),
+                title: trf("参加した {n} 公演をまとめて", &[("n", &shows.len())]),
                 detail: days,
                 choice: NoteShowChoice {
                     show_ids: shows.iter().map(|c| c.id.clone()).collect(),
                     label: full,
-                    hint: Some(format!("{} 公演をまとめて", shows.len())),
+                    hint: Some(trf("{n} 公演をまとめて", &[("n", &shows.len())])),
                 },
             });
         }
@@ -1181,7 +1183,7 @@ pub fn note_report_reasons() -> Vec<NoteReportReason> {
         ("other", "その他"),
     ]
     .into_iter()
-    .map(|(wire, label)| NoteReportReason { wire: wire.into(), label: label.into() })
+    .map(|(wire, label)| NoteReportReason { wire: wire.into(), label: tr(label).into() })
     .collect()
 }
 
@@ -1219,22 +1221,22 @@ pub struct NoteModerationTexts {
 
 pub fn note_moderation_texts() -> NoteModerationTexts {
     NoteModerationTexts {
-        delete_action: "ブログを消す".into(),
-        delete_confirm: "このブログを消しますか。ページも見られなくなります。".into(),
-        delete_button: "消す".into(),
-        delete_failed_title: "消せませんでした".into(),
-        report_action: "通報する".into(),
-        report_title: "ブログを通報する".into(),
-        report_lead: "どこが問題か選んでください".into(),
-        report_detail_label: "詳しく (任意)".into(),
-        report_detail_placeholder: "どの部分か、なにが問題かなど".into(),
-        report_button: "通報する".into(),
-        report_rule: format!(
-            "{NOTE_AUTO_HIDE_REPORTS}人から通報されたブログは自動で伏せ、運営が確認します。通報した人の名前は、書いた人に伝わりません。"
+        delete_action: tr("ブログを消す").into(),
+        delete_confirm: tr("このブログを消しますか。ページも見られなくなります。").into(),
+        delete_button: tr("消す").into(),
+        delete_failed_title: tr("消せませんでした").into(),
+        report_action: tr("通報する").into(),
+        report_title: tr("ブログを通報する").into(),
+        report_lead: tr("どこが問題か選んでください").into(),
+        report_detail_label: tr("詳しく (任意)").into(),
+        report_detail_placeholder: tr("どの部分か、なにが問題かなど").into(),
+        report_button: tr("通報する").into(),
+        report_rule: trf(
+            "{n}人から通報されたブログは自動で伏せ、運営が確認します。通報した人の名前は、書いた人に伝わりません。", &[("n", &NOTE_AUTO_HIDE_REPORTS)],
         ),
-        already_reported: "このブログはもう通報しています。".into(),
-        reported: "通報しました".into(),
-        report_failed_title: "通報できませんでした".into(),
+        already_reported: tr("このブログはもう通報しています。").into(),
+        reported: tr("通報しました").into(),
+        report_failed_title: tr("通報できませんでした").into(),
     }
 }
 
@@ -1254,20 +1256,20 @@ pub fn note_report_body_json(reason: &str, detail: &str) -> String {
 /// 消す・通報するが断られたときの 1 行 (`status` 0 は届かなかった)。
 pub fn note_moderation_rejection_message(status: u16, response_json: &str) -> String {
     match status {
-        0 => return "通信できませんでした。電波のよいところでもう一度試してください。".into(),
-        401 => return "ログインが要ります。".into(),
-        403 => return "このアカウントではできません。".into(),
-        404 => return "このブログは見つかりませんでした。もう消えているかもしれません。".into(),
-        429 => return "少し時間をおいて、もう一度試してください。".into(),
+        0 => return tr("通信できませんでした。電波のよいところでもう一度試してください。").into(),
+        401 => return tr("ログインが要ります。").into(),
+        403 => return tr("このアカウントではできません。").into(),
+        404 => return tr("このブログは見つかりませんでした。もう消えているかもしれません。").into(),
+        429 => return tr("少し時間をおいて、もう一度試してください。").into(),
         _ => {}
     }
     if response_json.contains("cannot report your own note") {
-        return "自分のブログは通報できません。".into();
+        return tr("自分のブログは通報できません。").into();
     }
     if response_json.contains("reason is invalid") {
-        return "理由を選んでください。".into();
+        return tr("理由を選んでください。").into();
     }
-    "うまくいきませんでした。もう一度試してください。".into()
+    tr("うまくいきませんでした。もう一度試してください。").into()
 }
 
 #[cfg(test)]

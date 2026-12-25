@@ -178,14 +178,14 @@ struct YearReportShareCard: View {
             visual
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 6) {
-                    Text("1 位")
+                    Text(String(localized: L10n.Events.shareRankFirst))
                         .font(.system(size: 12, weight: .heavy))
                         .foregroundStyle(YearShareInk.paper)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 3)
                         .background(YearShareInk.ink, in: RoundedRectangle(cornerRadius: 2))
                     if isOshi {
-                        Text("担当")
+                        Text(String(localized: L10n.Common.myPick))
                             .font(.system(size: 11, weight: .heavy))
                             .foregroundStyle(YearShareInk.ink)
                             .padding(.horizontal, 6)

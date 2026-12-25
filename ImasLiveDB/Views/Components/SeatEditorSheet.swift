@@ -14,14 +14,14 @@ struct SeatEditorSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                ImasListSection(footer: "ブロック・列・番号など、自由に記録できます。") {
-                    ImasTextAreaRow(text: $draft, prompt: "例: アリーナ A6 12列 34番", minHeight: 60,
+                ImasListSection(footer: String(localized: L10n.Components.seatFooter)) {
+                    ImasTextAreaRow(text: $draft, prompt: String(localized: L10n.Components.seatExample), minHeight: 60,
                                    minLines: 1, maxLines: 3)
                         .focused($focused)
                 }
             }
             .imasForm()
-            .navigationTitle("座席")
+            .navigationTitle(String(localized: L10n.Components.seatTitle))
             .navigationBarTitleDisplayMode(.inline)
             .imasSheetToolbar(.edit(
                 onCancel: {
@@ -35,7 +35,7 @@ struct SeatEditorSheet: View {
                         dismiss()
                     } catch {
                         // 書けなかったら閉じない (入れた座席を捨てずに、もう一度押せるように)。
-                        LocalWriteFailure.report(error, action: "座席の保存")
+                        LocalWriteFailure.report(error, action: String(localized: L10n.Components.writeSeat))
                     }
                 }
             ))

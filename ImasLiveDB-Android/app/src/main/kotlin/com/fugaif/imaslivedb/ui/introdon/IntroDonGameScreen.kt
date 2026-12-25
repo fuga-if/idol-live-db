@@ -100,6 +100,9 @@ import uniffi.imas_core.introScoreAfterAnswer
 import uniffi.imas_core.shareIntroDonText
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.designsystem.imasRowTopDivider
 
 // =============================================================================
@@ -169,7 +172,7 @@ class IntroDonGameViewModel(app: Application, private val settings: IntroDonSett
                 if (count == null) {
                     _uiState.value = _uiState.value.copy(
                         phase = IntroDonPhase.LOADING,
-                        errorMessage = "対象の曲が見つかりませんでした。ブランドを増やしてお試しください。"
+                        errorMessage = L10n.Introdon.setupNoSongs.text()
                     )
                     return@launch
                 }
@@ -187,7 +190,7 @@ class IntroDonGameViewModel(app: Application, private val settings: IntroDonSett
                 // 失敗しても「問題を生成中…」のまま止まらないようにする。
                 _uiState.value = _uiState.value.copy(
                     phase = IntroDonPhase.LOADING,
-                    errorMessage = "対象の曲が見つかりませんでした。ブランドを増やしてお試しください。"
+                    errorMessage = L10n.Introdon.setupNoSongs.text()
                 )
             }
         }
@@ -410,7 +413,7 @@ fun IntroDonGameScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     IconButton(onClick = { showExitDialog = true }) {
-                        Icon(Icons.Filled.Close, "終了", tint = QS.dim)
+                        Icon(Icons.Filled.Close, L10n.Introdon.gameQuit.resolve(), tint = QS.dim)
                     }
                 }
 
@@ -423,11 +426,11 @@ fun IntroDonGameScreen(
         }
 
         ImasConfirmDestructive(
-            title = "ゲームを終了しますか？",
+            title = L10n.Introdon.gameQuitConfirm.resolve(),
             isPresented = showExitDialog,
             onDismiss = { showExitDialog = false },
             onConfirm = onExit,
-            actionTitle = "終了"
+            actionTitle = L10n.Introdon.gameQuit.resolve()
         )
     }
 }
@@ -439,11 +442,11 @@ private fun LoadingBody(errorMessage: String?, onExit: () -> Unit) {
             ImasEmptyState(
                 kind = ImasEmptyStateKind.FAILED,
                 title = errorMessage,
-                actionTitle = "戻る",
+                actionTitle = L10n.Common.actionBack.resolve(),
                 onAction = onExit
             )
         } else {
-            ImasLoadingState(title = "問題を生成中...")
+            ImasLoadingState(title = L10n.Introdon.loading.resolve())
         }
     }
 }
@@ -542,7 +545,7 @@ private fun RoundBody(settings: IntroDonSettings, state: IntroDonGameUiState, vi
             val glyphSize = with(LocalDensity.current) { 24.sp.toDp() }
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
                 Icon(Icons.Filled.MusicNote, null, tint = QS.ink, modifier = Modifier.size(glyphSize))
-                ImasText("曲名は？", ImasTextRole.EYEBROW, color = QS.dim)
+                ImasText(L10n.Introdon.gameQuestion.resolve(), ImasTextRole.EYEBROW, color = QS.dim)
             }
         } else if (state.phase == IntroDonPhase.PLAYING) {
             ImasStageEqualizer(
@@ -555,14 +558,14 @@ private fun RoundBody(settings: IntroDonSettings, state: IntroDonGameUiState, vi
                 modifier = Modifier.padding(vertical = DS.Space.gap)
             )
         } else {
-            ImasText("曲名を選んでください", ImasTextRole.ROW_LABEL, color = QS.dim)
+            ImasText(L10n.Introdon.gamePickTitle.resolve(), ImasTextRole.ROW_LABEL, color = QS.dim)
         }
 
         if (!isFast) {
             val canBuzz = state.phase == IntroDonPhase.PLAYING
             ImasStageCircleButton(label = "!", size = DS.Size.touch * 3, onClick = viewModel::buzzToAnswer, isEnabled = canBuzz)
             ImasText(
-                if (state.phase == IntroDonPhase.PLAYING) "わかったらタップ" else "",
+                if (state.phase == IntroDonPhase.PLAYING) L10n.Introdon.gameBuzzHint.resolve() else "",
                 ImasTextRole.META,
                 color = QS.dim
             )
@@ -611,7 +614,7 @@ private fun ControlsRow(state: IntroDonGameUiState, viewModel: IntroDonGameViewM
         verticalAlignment = Alignment.CenterVertically
     ) {
         ImasStageIconTileButton(
-            icon = Icons.Filled.Replay, label = "もう一度",
+            icon = Icons.Filled.Replay, label = L10n.Introdon.gameReplay.resolve(),
             onClick = { viewModel.replayIntro() }, modifier = Modifier.weight(1f)
         )
 
@@ -624,7 +627,7 @@ private fun ControlsRow(state: IntroDonGameUiState, viewModel: IntroDonGameViewM
         )
 
         ImasStageIconTileButton(
-            icon = Icons.Filled.SkipNext, label = "次の曲",
+            icon = Icons.Filled.SkipNext, label = L10n.Introdon.gameNextSong.resolve(),
             onClick = { viewModel.skipQuestion() }, modifier = Modifier.weight(1f)
         )
     }
@@ -658,7 +661,7 @@ private fun RevealedBody(state: IntroDonGameUiState, viewModel: IntroDonGameView
 
         val isLast = state.currentIndex + 1 >= state.totalCount
         ImasButton(
-            title = if (isLast) "結果を見る" else "次の問題へ",
+            title = if (isLast) L10n.Introdon.partySeeResult.resolve() else L10n.Games.stageNext.resolve(),
             onClick = { viewModel.nextQuestion() },
             role = ImasButtonRole.PRIMARY,
             size = ImasButtonSize.LARGE,
@@ -697,7 +700,7 @@ private fun IntroDonResultBody(
                     ImasMetric(value = "${state.score}", size = ImasNumeralSize.POSTER, emphasized = true)
                     ImasText("/ $answered", ImasTextRole.CARD_TITLE, color = QS.faint)
                 }
-                ImasText("正答率 $percentage%", ImasTextRole.ROW_LABEL, color = QS.dim)
+                ImasText(L10n.Introdon.resultAccuracy(percent = percentage).resolve(), ImasTextRole.ROW_LABEL, color = QS.dim)
                 if (settings.mode == IntroDonMode.ALL_SONGS) {
                     val secs = (state.elapsedMs / 1000).toInt()
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DS.Space.gapTight)) {
@@ -711,13 +714,13 @@ private fun IntroDonResultBody(
         }
 
         if (state.newBestTime) {
-            BestBanner("ベストタイム更新！", "NEW TIME")
+            BestBanner(L10n.Introdon.resultBestTimeBanner.resolve(), "NEW TIME")
         } else if (state.isNewBest) {
-            BestBanner("ベストスコア更新！", "NEW BEST")
+            BestBanner(L10n.Introdon.resultBestScoreBanner.resolve(), "NEW BEST")
         }
 
         if (settings.mode != IntroDonMode.ALL_SONGS) {
-            ImasSection(title = "全問の結果", style = ImasSectionHeaderStyle.SMALL) {
+            ImasSection(title = L10n.Introdon.resultAll.resolve(), style = ImasSectionHeaderStyle.SMALL) {
                 ImasCardList(items = state.records.withIndex().toList(), key = { it.index }) { (index, record) ->
                     RecordRow(index, record)
                 }
@@ -725,16 +728,16 @@ private fun IntroDonResultBody(
         }
 
         Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
-            ImasButton(title = "もう一度", onClick = onReplay, role = ImasButtonRole.PRIMARY, size = ImasButtonSize.LARGE, fillsWidth = true)
+            ImasButton(title = L10n.Introdon.partyAgain.resolve(), onClick = onReplay, role = ImasButtonRole.PRIMARY, size = ImasButtonSize.LARGE, fillsWidth = true)
             ImasButton(
-                title = "結果をシェア",
+                title = L10n.Design.guessShareA11y.resolve(),
                 onClick = { showShareCard = true },
                 icon = Icons.Filled.Share,
                 role = ImasButtonRole.SECONDARY,
                 size = ImasButtonSize.LARGE,
                 fillsWidth = true
             )
-            ImasButton(title = "ホームに戻る", onClick = onExit, role = ImasButtonRole.PLAIN, size = ImasButtonSize.LARGE, fillsWidth = true)
+            ImasButton(title = L10n.Introdon.resultToHome.resolve(), onClick = onExit, role = ImasButtonRole.PLAIN, size = ImasButtonSize.LARGE, fillsWidth = true)
         }
     }
 
@@ -760,11 +763,11 @@ private fun IntroDonResultBody(
 @Composable
 private fun GradeBadge(percentage: Int) {
     val (label, color) = when {
-        percentage == 100 -> "パーフェクト! 🎵" to DS.favorite
-        percentage >= 80 -> "すごい！" to DS.success
-        percentage >= 60 -> "なかなか！" to QS.ink
-        percentage >= 40 -> "もう少し！" to DS.warning
-        else -> "練習あるのみ！" to DS.danger
+        percentage == 100 -> L10n.Introdon.resultPraisePerfect.resolve() to DS.favorite
+        percentage >= 80 -> L10n.Introdon.resultPraiseGreat.resolve() to DS.success
+        percentage >= 60 -> L10n.Introdon.resultPraiseGood.resolve() to QS.ink
+        percentage >= 40 -> L10n.Introdon.resultPraiseClose.resolve() to DS.warning
+        else -> L10n.Introdon.resultPraisePractice.resolve() to DS.danger
     }
     Row(
         modifier = Modifier
@@ -811,7 +814,7 @@ private fun RecordRow(index: Int, record: IntroDonAnswerRecord) {
         Column(Modifier.weight(1f)) {
             ImasText(record.title, ImasTextRole.ROW_LABEL, maxLines = 1)
             if (!record.correct) {
-                ImasText(record.selectedTitle?.let { "回答: $it" } ?: "スキップ", ImasTextRole.META, color = QS.faint, maxLines = 1)
+                ImasText(record.selectedTitle?.let { L10n.Introdon.resultAnswered(title = it).resolve() } ?: L10n.Introdon.resultSkipped.resolve(), ImasTextRole.META, color = QS.faint, maxLines = 1)
             }
         }
     }
@@ -819,9 +822,9 @@ private fun RecordRow(index: Int, record: IntroDonAnswerRecord) {
 
 /** シェア文とシェアカードで同じモード表記を使うための 1 箇所。 */
 private fun introDonModeLabel(settings: IntroDonSettings): String = when (settings.mode) {
-    IntroDonMode.ALL_SONGS -> "全曲チャレンジ"
-    IntroDonMode.RUSH -> "ラッシュ ${settings.rushTimeLimitSec}秒"
-    else -> "ノーマル"
+    IntroDonMode.ALL_SONGS -> L10n.Introdon.modeAll.text()
+    IntroDonMode.RUSH -> L10n.Introdon.resultRush(seconds = settings.rushTimeLimitSec).text()
+    else -> L10n.Introdon.modeNormal.text()
 }
 
 /** 結果のシェア文。文面 (タイムの丸め・正答率・連続正解) はコアが作る (iOS と同じ)。 */

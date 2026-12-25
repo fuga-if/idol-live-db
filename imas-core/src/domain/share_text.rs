@@ -26,6 +26,7 @@ use std::borrow::Cow;
 use unicode_normalization::char::is_combining_mark;
 use unicode_normalization::{is_nfc_quick, IsNormalized, UnicodeNormalization};
 
+use crate::domain::display_language::trf;
 use crate::domain::quiz_generation::QuizGrade;
 
 /// Universal Links を受ける imas-live-api worker のベース URL。
@@ -294,9 +295,9 @@ pub fn lyric_share_lines_label(line_texts: &[String], from_line: u32, to_line: u
     };
     let (a, b) = (shown_no(lo), shown_no(hi));
     if a == b {
-        format!("{a}行目")
+        trf("{n}行目", &[("n", &a)])
     } else {
-        format!("{a}〜{b}行目")
+        trf("{from}〜{to}行目", &[("from", &a), ("to", &b)])
     }
 }
 
@@ -494,14 +495,23 @@ pub fn poll_invite_payload(
 /// タイムゾーンは呼び出し側が渡した固定オフセットで解決する。夏時間は
 /// 「その瞬間のオフセット」を渡してもらう前提なので、ここでは扱わない。
 pub(crate) fn month_day(epoch_ms: i64, tz_offset_seconds: i32) -> String {
+    local_month_day(epoch_ms, tz_offset_seconds).map(|(m, d)| format!("{m}月{d}日")).unwrap_or_default()
+}
+
+/// [`month_day`] を表示言語で (画像に刷る日付)。投稿文は日本語で組むので [`month_day`] のまま。
+pub(crate) fn month_day_label(epoch_ms: i64, tz_offset_seconds: i32) -> String {
+    local_month_day(epoch_ms, tz_offset_seconds)
+        .map(|(m, d)| trf("{m}月{d}日", &[("m", &m), ("d", &d)]))
+        .unwrap_or_default()
+}
+
+fn local_month_day(epoch_ms: i64, tz_offset_seconds: i32) -> Option<(u32, u32)> {
     use chrono::{DateTime, Datelike, FixedOffset};
     // 表現不能な epoch でだけ None。サーバ由来の締切では到達しない。
     let utc = DateTime::from_timestamp_millis(epoch_ms).unwrap_or(DateTime::UNIX_EPOCH);
-    let Some(offset) = FixedOffset::east_opt(tz_offset_seconds) else {
-        return String::new();
-    };
+    let offset = FixedOffset::east_opt(tz_offset_seconds)?;
     let local = utc.with_timezone(&offset);
-    format!("{}月{}日", local.month(), local.day())
+    Some((local.month(), local.day()))
 }
 
 // ---------------------------------------------------------------------------

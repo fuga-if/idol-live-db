@@ -1,0 +1,2818 @@
+{
+  "sourceLanguage" : "ja",
+  "strings" : {
+    "polls.category" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カテゴリ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "카테고리"
+          }
+        }
+      }
+    },
+    "polls.comment.delete_failed" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "消せませんでした。時間をおいてもう一度試してください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지우지 못했어요. 잠시 후 다시 시도해 주세요"
+          }
+        }
+      }
+    },
+    "polls.comment.like_failed" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "♥ を付けられませんでした。時間をおいてもう一度試してください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "♥를 누르지 못했어요. 잠시 후 다시 시도해 주세요"
+          }
+        }
+      }
+    },
+    "polls.comment.offline" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通信できませんでした。電波のよい所でもう一度送ってください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연결하지 못했어요. 통신이 잘되는 곳에서 다시 보내 주세요"
+          }
+        }
+      }
+    },
+    "polls.comment.report_failed" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通報できませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "신고하지 못했어요"
+          }
+        }
+      }
+    },
+    "polls.comment.report_failed_retry" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通報できませんでした。時間をおいてもう一度試してください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "신고하지 못했어요. 잠시 후 다시 시도해 주세요"
+          }
+        }
+      }
+    },
+    "polls.comment.send_failed" : {
+      "comment" : "コメントを送れなかった (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "送れませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보내지 못했어요"
+          }
+        }
+      }
+    },
+    "polls.comment.voted_for" : {
+      "comment" : "コメントを書いた人の投票先の名前が引けないとき (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "投票先"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "투표한 후보"
+          }
+        }
+      }
+    },
+    "polls.create.add_candidate" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "候補を追加"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "후보 추가"
+          }
+        }
+      }
+    },
+    "polls.create.candidate_idols" : {
+      "comment" : "画面の題 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "候補アイドル"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "후보 아이돌"
+          }
+        }
+      }
+    },
+    "polls.create.candidates" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "投票候補"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "투표 후보"
+          }
+        }
+      }
+    },
+    "polls.create.candidates_empty" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「候補を追加」から選んでください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“후보 추가”에서 골라 주세요"
+          }
+        }
+      }
+    },
+    "polls.create.days" : {
+      "comment" : "投票を受け付ける日数 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg日間"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg일"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "polls.create.description_prompt" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "補足やルールがあれば（任意）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "덧붙일 말이나 규칙이 있다면 (선택)"
+          }
+        }
+      }
+    },
+    "polls.create.failed" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "作成に失敗しました。時間をおいて再試行してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "만들지 못했어요. 잠시 후 다시 시도해 주세요."
+          }
+        }
+      }
+    },
+    "polls.create.field_description" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "説明（任意）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설명 (선택)"
+          }
+        }
+      }
+    },
+    "polls.create.field_subject" : {
+      "comment" : "お題の主役 (このアイドル・この曲についてのお題) (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "主役（任意）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주인공 (선택)"
+          }
+        }
+      }
+    },
+    "polls.create.field_title" : {
+      "comment" : "お題の題を入れる欄 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タイトル"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "제목"
+          }
+        }
+      }
+    },
+    "polls.create.hide_rank_note" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "伏せると、締切まで票数と順位が誰にも見えません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "숨기면 마감 때까지 득표수와 순위가 아무에게도 보이지 않아요."
+          }
+        }
+      }
+    },
+    "polls.create.intro" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "お題を作って、みんなに推しを投票してもらおう。期間中は誰でも%1$@票まで投票できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주제를 만들고 모두에게 최애를 투표받아 보세요. 기간 중에는 누구나 %1$@표까지 투표할 수 있어요."
+          }
+        }
+      }
+    },
+    "polls.create.need_two" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "候補は2件以上必要です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "후보는 2개 이상 필요해요."
+          }
+        }
+      }
+    },
+    "polls.create.period" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "募集期間"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "투표 기간"
+          }
+        }
+      }
+    },
+    "polls.create.pick_one" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1つ選んでください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "하나를 골라 주세요"
+          }
+        }
+      }
+    },
+    "polls.create.pick_some" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1つ以上選択してください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "하나 이상 골라 주세요"
+          }
+        }
+      }
+    },
+    "polls.create.rank" : {
+      "comment" : "順位を伏せるかの欄の見出し (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "順位"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "순위"
+          }
+        }
+      }
+    },
+    "polls.create.remove_candidate" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "候補から外す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "후보에서 빼기"
+          }
+        }
+      }
+    },
+    "polls.create.sample_kind" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "種類を選ぶと、ここに出ます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "종류를 고르면 여기에 표시돼요"
+          }
+        }
+      }
+    },
+    "polls.create.sample_title" : {
+      "comment" : "見本に出す仮の題 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "お題のタイトル"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주제 제목"
+          }
+        }
+      }
+    },
+    "polls.create.scope_all" : {
+      "comment" : "候補の範囲 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全て"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전체"
+          }
+        }
+      }
+    },
+    "polls.create.scope_all_note" : {
+      "comment" : "target は投票対象の種類の名前 (コアの語) (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全%1$@から自由に投票できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모든 %1$@에 자유롭게 투표할 수 있어요."
+          }
+        }
+      }
+    },
+    "polls.create.scope_brand_note" : {
+      "comment" : "target は投票対象の種類の名前 (コアの語) (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チェックしたブランドの%1$@だけが候補になります。複数選択可。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "체크한 브랜드의 %1$@만 후보가 돼요. 여러 개 고를 수 있어요."
+          }
+        }
+      }
+    },
+    "polls.create.scope_manual" : {
+      "comment" : "候補の範囲 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "候補指定"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "후보 지정"
+          }
+        }
+      }
+    },
+    "polls.create.selected_count" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg件選択中"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg개 선택 중"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "polls.create.subject" : {
+      "comment" : "主役を選ぶ画面の題 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "主役"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주인공"
+          }
+        }
+      }
+    },
+    "polls.create.subject_kind" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "主役の種類"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주인공 종류"
+          }
+        }
+      }
+    },
+    "polls.create.subject_none" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選ばない"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "고르지 않음"
+          }
+        }
+      }
+    },
+    "polls.create.subject_remove" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "主役を外す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주인공 빼기"
+          }
+        }
+      }
+    },
+    "polls.create.subject_value" : {
+      "comment" : "選んだ主役。kind は種類の名前 (コアの語) (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@（%2$@）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$@)"
+          }
+        }
+      }
+    },
+    "polls.create.target" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "投票対象"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "투표 대상"
+          }
+        }
+      }
+    },
+    "polls.create.target_hint" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "何に投票してもらうか選んでください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "무엇에 투표받을지 골라 주세요"
+          }
+        }
+      }
+    },
+    "polls.create.title" : {
+      "comment" : "画面の題 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "お題を投稿"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주제 올리기"
+          }
+        }
+      }
+    },
+    "polls.create.title_prompt" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "例: 夏に聴きたい曲は？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "예: 여름에 듣고 싶은 곡은?"
+          }
+        }
+      }
+    },
+    "polls.delete.a11y" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このお題を削除"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 주제 삭제"
+          }
+        }
+      }
+    },
+    "polls.delete.action" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "削除"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "삭제"
+          }
+        }
+      }
+    },
+    "polls.delete.confirm" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このお題を削除しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 주제를 삭제할까요?"
+          }
+        }
+      }
+    },
+    "polls.delete.failed" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "削除に失敗しました。時間をおいて再試行してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "삭제하지 못했어요. 잠시 후 다시 시도해 주세요."
+          }
+        }
+      }
+    },
+    "polls.delete.message" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ランキング・投票データも一緒に削除され、元に戻せません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "랭킹과 투표 데이터도 함께 삭제되고 되돌릴 수 없어요."
+          }
+        }
+      }
+    },
+    "polls.deleted" : {
+      "comment" : "候補・お題の元のデータがもう無いときの名前 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(削除済み)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(삭제됨)"
+          }
+        }
+      }
+    },
+    "polls.detail.candidates" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "候補"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "후보"
+          }
+        }
+      }
+    },
+    "polls.detail.deadline" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "締切"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "마감"
+          }
+        }
+      }
+    },
+    "polls.detail.empty.message" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最初の一票を入れましょう！"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "첫 표를 던져 보세요!"
+          }
+        }
+      }
+    },
+    "polls.detail.empty.title" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだ票がありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 표가 없어요"
+          }
+        }
+      }
+    },
+    "polls.detail.hidden_note" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "締切まで票数と順位は伏せてあります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "마감 때까지 득표수와 순위는 숨겨져 있어요."
+          }
+        }
+      }
+    },
+    "polls.detail.my_votes" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "あなたの投票 %1$@/%2$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 투표 %1$@/%2$@"
+          }
+        }
+      }
+    },
+    "polls.detail.rank_from" : {
+      "comment" : "表彰台の下の、続きの順位の見出し (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 位から"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@위부터"
+          }
+        }
+      }
+    },
+    "polls.detail.ranking" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ランキング"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "랭킹"
+          }
+        }
+      }
+    },
+    "polls.detail.scope_manual" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "候補%arg件から選択"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "후보 %arg개 중에서 선택"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "polls.detail.share_image" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画像でシェア"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이미지로 공유"
+          }
+        }
+      }
+    },
+    "polls.detail.sign_in" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "投票にはログインが必要です"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "투표하려면 로그인해야 해요"
+          }
+        }
+      }
+    },
+    "polls.detail.subject" : {
+      "comment" : "kind は主役の種類の名前 (コアの語) (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "主役 · %1$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주인공 · %1$@"
+          }
+        }
+      }
+    },
+    "polls.detail.tab_brand" : {
+      "comment" : "結果の切り替え (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ブランド別"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "브랜드별"
+          }
+        }
+      }
+    },
+    "polls.detail.tab_overall" : {
+      "comment" : "結果の切り替え (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全体"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전체"
+          }
+        }
+      }
+    },
+    "polls.detail.title" : {
+      "comment" : "お題の題が読めるまでの画面の題 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "お題"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주제"
+          }
+        }
+      }
+    },
+    "polls.detail.voters" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "投票した人"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "투표한 사람"
+          }
+        }
+      }
+    },
+    "polls.error.failed" : {
+      "comment" : "失敗を知らせる見出し (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "できませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "처리하지 못했어요"
+          }
+        }
+      }
+    },
+    "polls.error.network" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通信エラー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "통신 오류"
+          }
+        }
+      }
+    },
+    "polls.error.unvote_failed" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消できませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "취소하지 못했어요"
+          }
+        }
+      }
+    },
+    "polls.error.vote_failed" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "投票できませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "투표하지 못했어요"
+          }
+        }
+      }
+    },
+    "polls.hide_rank" : {
+      "comment" : "お題の設定。詳細の札にも出る (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "締切まで順位を伏せる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "마감까지 순위 숨기기"
+          }
+        }
+      }
+    },
+    "polls.list.active" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開催中のお題"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "진행 중인 주제"
+          }
+        }
+      }
+    },
+    "polls.list.category_all" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべてのカテゴリ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모든 카테고리"
+          }
+        }
+      }
+    },
+    "polls.list.create" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "お題を作成"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주제 만들기"
+          }
+        }
+      }
+    },
+    "polls.list.empty_active.message" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "右上の「＋」から新しいお題を投稿できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오른쪽 위 “+”에서 새 주제를 게시할 수 있어요."
+          }
+        }
+      }
+    },
+    "polls.list.empty_active.title" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開催中のお題がありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "진행 중인 주제가 없어요"
+          }
+        }
+      }
+    },
+    "polls.list.empty_ended.title" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "終了したお題がありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "종료된 주제가 없어요"
+          }
+        }
+      }
+    },
+    "polls.list.empty_today" : {
+      "comment" : "お題の一覧の「本日締切」。今日 (日本時間) のぶんが無いとき。下に明日以降のお題が続く (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日締め切るお題はありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘 마감되는 주제가 없어요"
+          }
+        }
+      }
+    },
+    "polls.list.ended" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "終了したお題"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "종료된 주제"
+          }
+        }
+      }
+    },
+    "polls.list.filter_all" : {
+      "comment" : "絞り込みのボタン。何も絞っていないとき (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべて"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전체"
+          }
+        }
+      }
+    },
+    "polls.list.images" : {
+      "comment" : "運営だけに出るボタン (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "お題の画像"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주제 이미지"
+          }
+        }
+      }
+    },
+    "polls.list.kind" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "種類"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "종류"
+          }
+        }
+      }
+    },
+    "polls.list.kind_all" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべての種類"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모든 종류"
+          }
+        }
+      }
+    },
+    "polls.list.later" : {
+      "comment" : "お題の一覧の「本日締切」の下に続く区画の見出し (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "明日以降"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내일 이후"
+          }
+        }
+      }
+    },
+    "polls.list.month_count" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg 件"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg건"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "polls.list.my_pick" : {
+      "comment" : "担当アイドルが主役のお題 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "担当のお題"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "담당 관련 주제"
+          }
+        }
+      }
+    },
+    "polls.list.tab_active" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開催中"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "진행 중"
+          }
+        }
+      }
+    },
+    "polls.list.tab_ended" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "終了"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "종료"
+          }
+        }
+      }
+    },
+    "polls.list.total_votes" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "計%arg票"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "총 %arg표"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "polls.list.winner" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1位 %1$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1위 %1$@"
+          }
+        }
+      }
+    },
+    "polls.list.winner_votes" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1位 %1$@ · %2$@票"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1위 %1$@ · %2$@표"
+          }
+        }
+      }
+    },
+    "polls.live.all_events" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべてのライブ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모든 라이브"
+          }
+        }
+      }
+    },
+    "polls.live.all_shows" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべての公演"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모든 공연"
+          }
+        }
+      }
+    },
+    "polls.live.attended_events" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "参加したライブ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "참가한 라이브"
+          }
+        }
+      }
+    },
+    "polls.live.attended_shows" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "参加した公演"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "참가한 공연"
+          }
+        }
+      }
+    },
+    "polls.live.events" : {
+      "comment" : "画面の題 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "라이브"
+          }
+        }
+      }
+    },
+    "polls.live.no_results" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "見つかりません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "찾을 수 없어요"
+          }
+        }
+      }
+    },
+    "polls.live.search_events" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブ名・会場で検索"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "라이브명·공연장으로 검색"
+          }
+        }
+      }
+    },
+    "polls.live.search_shows" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公演名・ライブ名・会場で検索"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공연명·라이브명·공연장으로 검색"
+          }
+        }
+      }
+    },
+    "polls.live.shows" : {
+      "comment" : "画面の題 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公演"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공연"
+          }
+        }
+      }
+    },
+    "polls.loading" : {
+      "comment" : "候補の名前を引いている間 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "読み込み中"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "불러오는 중"
+          }
+        }
+      }
+    },
+    "polls.my_votes.empty.message" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "みんなの投票でお題に投票すると、ここに履歴が残ります"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모두의 투표에서 주제에 투표하면 여기에 기록이 남아요"
+          }
+        }
+      }
+    },
+    "polls.my_votes.empty.title" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだ投票していません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 투표하지 않았어요"
+          }
+        }
+      }
+    },
+    "polls.my_votes.title" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "マイ投票"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 투표"
+          }
+        }
+      }
+    },
+    "polls.pair" : {
+      "comment" : "2 人組を選ぶ画面の題 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ペア"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "페어"
+          }
+        }
+      }
+    },
+    "polls.performance.empty" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだ披露がありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 공연 기록이 없어요"
+          }
+        }
+      }
+    },
+    "polls.performance.section" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ の披露"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 공연 기록"
+          }
+        }
+      }
+    },
+    "polls.performance.title" : {
+      "comment" : "曲がどの公演で歌われたかを選ぶ画面の題 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "披露"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공연 기록"
+          }
+        }
+      }
+    },
+    "polls.result_share.failed.message" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "もう一度試すか、アプリを再起動してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다시 시도하거나 앱을 다시 실행해 주세요."
+          }
+        }
+      }
+    },
+    "polls.result_share.failed.title" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "シェア画像の生成に失敗しました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공유 이미지를 만들지 못했어요"
+          }
+        }
+      }
+    },
+    "polls.result_share.image.a11y" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ の画像"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 이미지"
+          }
+        }
+      }
+    },
+    "polls.result_share.preparing" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画像を準備中…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이미지 준비 중…"
+          }
+        }
+      }
+    },
+    "polls.result_share.voted_for" : {
+      "comment" : "結果の画像に載るコメントの、書いた人の投票先 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "・ %1$@に投票"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "· %1$@ 투표"
+          }
+        }
+      }
+    },
+    "polls.scope.brand" : {
+      "comment" : "候補の範囲・一覧の札 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ブランド限定"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "브랜드 한정"
+          }
+        }
+      }
+    },
+    "polls.scope.brands" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "ブランド限定×%arg"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "브랜드 한정×%arg"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "polls.scope.manual" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "指定候補%arg件"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "지정 후보 %arg개"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "polls.selected" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選択中"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "선택됨"
+          }
+        }
+      }
+    },
+    "polls.share" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "シェア"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공유"
+          }
+        }
+      }
+    },
+    "polls.subject.action.create" : {
+      "comment" : "見出しの右の「＋ お題」。お題を作る (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "お題"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주제"
+          }
+        }
+      }
+    },
+    "polls.subject.count" : {
+      "comment" : "見出しの横の件数 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg件"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg건"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "polls.subject.empty.message" : {
+      "comment" : "お題が無いときの説明。「＋ お題」は見出しの右のボタン (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「＋ お題」から最初のお題を作れます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“+ 주제”에서 첫 주제를 만들 수 있어요."
+          }
+        }
+      }
+    },
+    "polls.subject.empty.title" : {
+      "comment" : "お題が 1 件も無いとき (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだお題がありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 주제가 없어요"
+          }
+        }
+      }
+    },
+    "polls.subject.title" : {
+      "comment" : "アイドル・ユニット・曲・ライブの詳細の節の見出し。その対象についてのお題 (投票) が並ぶ (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このお題"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "관련 주제"
+          }
+        }
+      }
+    },
+    "polls.unit.items" : {
+      "comment" : "件数の数字のすぐ後ろに付く単位 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "件"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "건"
+          }
+        }
+      }
+    },
+    "polls.unit.items_or_more" : {
+      "comment" : "件数の数字のすぐ後ろ。まだ続きがあるとき (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "件以上"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "건 이상"
+          }
+        }
+      }
+    },
+    "polls.unit.people" : {
+      "comment" : "人数の数字のすぐ後ろに付く単位 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "人"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "명"
+          }
+        }
+      }
+    },
+    "polls.unit.votes" : {
+      "comment" : "票数の数字のすぐ後ろに付く単位 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "票"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "표"
+          }
+        }
+      }
+    },
+    "polls.unselected" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未選択"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "선택 안 됨"
+          }
+        }
+      }
+    },
+    "polls.vote.action" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "投票する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "투표하기"
+          }
+        }
+      }
+    },
+    "polls.vote.done" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "投票済み"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "투표함"
+          }
+        }
+      }
+    },
+    "polls.vote.noun" : {
+      "comment" : "ボタンの読み上げ・スワイプ・結果の板の見出し (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "投票"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "투표"
+          }
+        }
+      }
+    },
+    "polls.vote.undo" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "投票を取消"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "투표 취소"
+          }
+        }
+      }
+    },
+    "polls.vote.undo_short" : {
+      "comment" : "スワイプで自分の票を取り消す (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "취소"
+          }
+        }
+      }
+    },
+    "polls.vote_share.a11y" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自分の投票をシェア"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 투표 공유"
+          }
+        }
+      }
+    },
+    "polls.vote_share.title" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "投票をシェア"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "투표 공유"
+          }
+        }
+      }
+    },
+    "polls.voter.age" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "年代"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연령대"
+          }
+        }
+      }
+    },
+    "polls.voter.career" : {
+      "comment" : "P = プロデューサー (ファン) (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pになった年"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "P가 된 해"
+          }
+        }
+      }
+    },
+    "polls.voter.footer" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アカウントに保存して、これからの投票すべてに添えます。設定のアカウントからいつでも変えられます。どれも答えなくても投票できます。締切のあとに「女性P の 1 位」「P歴 10 年以上の 1 位」のように分けた結果が出ます。10 人に満たない区分は出しません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "계정에 저장하고 앞으로 하는 모든 투표에 함께 보내요. 설정의 계정에서 언제든지 바꿀 수 있어요. 답하지 않아도 투표할 수 있어요. 마감 후에 “여성P 1위”, “P 경력 10년 이상 1위”처럼 나눈 결과가 나와요. 10명이 안 되는 구분은 표시하지 않아요."
+          }
+        }
+      }
+    },
+    "polls.voter.gender" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "性別"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "성별"
+          }
+        }
+      }
+    },
+    "polls.voter.section" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "あなたについて"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "나에 대해"
+          }
+        }
+      }
+    },
+    "polls.voter.share_brands" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "担当ブランドを添える"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "담당 브랜드 함께 보내기"
+          }
+        }
+      }
+    },
+    "polls.voter.share_brands_note" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定の担当ブランドのメインを添えます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설정에서 고른 담당 브랜드 중 메인을 함께 보내요"
+          }
+        }
+      }
+    },
+    "polls.voter.title" : {
+      "comment" : "性別・年代など。画面の題 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "投票に添える属性"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "투표에 함께 보내는 정보"
+          }
+        }
+      }
+    },
+    "polls.votes" : {
+      "comment" : "みんなの投票 (i18n/catalog/polls.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@票"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@표"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

@@ -1,0 +1,4794 @@
+{
+  "sourceLanguage" : "ja",
+  "strings" : {
+    "games.color.all_correct" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全員正解！"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모두 정답!"
+          }
+        }
+      }
+    },
+    "games.color.answers" : {
+      "comment" : "見出し (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "答え合わせ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "정답 확인"
+          }
+        }
+      }
+    },
+    "games.color.answers_note" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "丸の中が選んだ色、名前の下が本人の色"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "동그라미 안이 고른 색, 이름 아래가 본인의 색"
+          }
+        }
+      }
+    },
+    "games.color.blurb" : {
+      "comment" : "ゲーム一覧の説明 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名前からイメージカラーを"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이름을 보고 이미지 컬러 맞히기"
+          }
+        }
+      }
+    },
+    "games.color.choice_note" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名前を見て、その子のイメージカラーを 4 色から選ぶ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이름을 보고 그 아이돌의 이미지 컬러를 4색 중에서 고르기"
+          }
+        }
+      }
+    },
+    "games.color.hint_family" : {
+      "comment" : "ヒントの名前 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "色の系統"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "색 계열"
+          }
+        }
+      }
+    },
+    "games.color.hint_fifty_open" : {
+      "comment" : "2択のヒントを開いた後の表示 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2色に"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2색으로"
+          }
+        }
+      }
+    },
+    "games.color.judge" : {
+      "comment" : "答え合わせをするボタン (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "判定する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "정답 확인하기"
+          }
+        }
+      }
+    },
+    "games.color.lead" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出題ブランドを選んで、似た色のメンバーの色を当てよう。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "출제할 브랜드를 고르고 비슷한 색의 멤버 컬러를 맞혀 보세요."
+          }
+        }
+      }
+    },
+    "games.color.light_all" : {
+      "comment" : "ペンライトの帯の下の一言。level は難易度 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全員当てると点灯 · %1$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모두 맞히면 점등 · %1$@"
+          }
+        }
+      }
+    },
+    "games.color.match_hint" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "色をドラッグ、またはタップで割り当て"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "색을 드래그하거나 탭해서 연결"
+          }
+        }
+      }
+    },
+    "games.color.match_name" : {
+      "comment" : "ゲーム名 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カラーマッチ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "컬러 매치"
+          }
+        }
+      }
+    },
+    "games.color.match_note" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "何人かの名前に、色をドラッグで割り当てる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여러 명의 이름에 색을 드래그해서 연결하기"
+          }
+        }
+      }
+    },
+    "games.color.match_question" : {
+      "comment" : "問題文 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "だれのイメージカラー？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "누구의 이미지 컬러?"
+          }
+        }
+      }
+    },
+    "games.color.mode_match" : {
+      "comment" : "何人かの名前に色を割り当てる遊び方 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "並べる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "짝 맞추기"
+          }
+        }
+      }
+    },
+    "games.color.people_left" : {
+      "comment" : "まだ色を割り当てていない人数 (押せないボタンの文字) (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "あと %arg 人"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg명 남음"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "games.color.question" : {
+      "comment" : "問題文 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この子のイメージカラーはどれ？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 아이돌의 이미지 컬러는?"
+          }
+        }
+      }
+    },
+    "games.color.short_title" : {
+      "comment" : "ゲーム中の画面の上に出る短い名前 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メンバーカラー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "멤버 컬러"
+          }
+        }
+      }
+    },
+    "games.color.title" : {
+      "comment" : "ゲーム名 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メンバーカラー合わせ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "멤버 컬러 맞히기"
+          }
+        }
+      }
+    },
+    "games.daily.idol" : {
+      "comment" : "画面の題 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日のアイドル"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘의 아이돌"
+          }
+        }
+      }
+    },
+    "games.daily.idol_lead" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "各ブランドから今日のアイドルをピックしました。性格でも髪型でも口ぐせでも、思いついたタグを付けて投票しよう（複数OK・同じタグは人数が貯まります）。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "브랜드마다 오늘의 아이돌을 골랐어요. 성격, 머리 모양, 말버릇 등 떠오르는 태그를 달아 투표해 보세요 (여러 개 가능 · 같은 태그는 인원이 쌓여요)."
+          }
+        }
+      }
+    },
+    "games.daily.song" : {
+      "comment" : "画面の題 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日の1曲"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘의 한 곡"
+          }
+        }
+      }
+    },
+    "games.daily.song_lead" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "各ブランドから今日の1曲をピックしました。ジャケットをタップで試聴、気になる曲にタグを付けて投票しよう（複数OK・同じタグは人数が貯まります）。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "브랜드마다 오늘의 곡을 하나씩 골랐어요. 재킷을 탭하면 미리 듣기, 마음에 드는 곡에는 태그를 달아 투표해 보세요 (여러 개 가능 · 같은 태그는 인원이 쌓여요)."
+          }
+        }
+      }
+    },
+    "games.daily.tag" : {
+      "comment" : "タグを付けるボタン (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タグ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "태그"
+          }
+        }
+      }
+    },
+    "games.daily.voted" : {
+      "comment" : "タグの投票を済ませた印 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "投票済"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "투표함"
+          }
+        }
+      }
+    },
+    "games.hint.closed.a11y" : {
+      "comment" : "まだ開いていないヒントの読み上げ (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未開封"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "열지 않음"
+          }
+        }
+      }
+    },
+    "games.hint.fifty" : {
+      "comment" : "ヒントの名前。選択肢を 2 つに減らす (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2択にする"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2지선다로"
+          }
+        }
+      }
+    },
+    "games.hint.free" : {
+      "comment" : "点が下がらないヒント (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無料"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "무료"
+          }
+        }
+      }
+    },
+    "games.hint.heading" : {
+      "comment" : "見出し (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ヒント — 開くほど点が下がる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "힌트 — 열수록 점수가 내려가요"
+          }
+        }
+      }
+    },
+    "games.hint.locked.a11y" : {
+      "comment" : "name はヒントの名前 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@のヒント (前のヒントを開くと開けます)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 힌트 (앞의 힌트를 열면 열 수 있어요)"
+          }
+        }
+      }
+    },
+    "games.hint.meter" : {
+      "comment" : "見出し (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正解でもらえる点"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "정답 시 받는 점수"
+          }
+        }
+      }
+    },
+    "games.hint.meter.a11y" : {
+      "comment" : "note は「ヒントを開くと減ります」など (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "正解でもらえる点 %arg点。%2$@"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "정답 시 받는 점수 %arg점. %2$@"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "games.hint.meter_note" : {
+      "comment" : "もらえる点の横の一言 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ヒントを開くと減ります"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "힌트를 열면 줄어들어요"
+          }
+        }
+      }
+    },
+    "games.hint.meter_used" : {
+      "comment" : "もらえる点の横の一言 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "ヒント %arg 枚で −%2$@"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "힌트 %arg장으로 −%2$@"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "games.hint.open" : {
+      "comment" : "ヒントを開くボタン (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開く"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "열기"
+          }
+        }
+      }
+    },
+    "games.hint.open_cost.a11y" : {
+      "comment" : "name はヒントの名前 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%1$@のヒントを開く。%arg点下がります"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%1$@ 힌트 열기. %arg점 내려가요"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "games.hint.open_free.a11y" : {
+      "comment" : "name はヒントの名前 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@のヒントを開く。点は下がりません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 힌트 열기. 점수는 내려가지 않아요"
+          }
+        }
+      }
+    },
+    "games.hint.playing" : {
+      "comment" : "開いた試聴ヒントの状態 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再生中"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "재생 중"
+          }
+        }
+      }
+    },
+    "games.hint.shown" : {
+      "comment" : "開いたヒントの状態 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "表示中"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "표시 중"
+          }
+        }
+      }
+    },
+    "games.hint.worth.a11y" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "正解で%arg点"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "정답 시 %arg점"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "games.hub.best_grade" : {
+      "comment" : "S〜D の成績 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最高グレード"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "최고 등급"
+          }
+        }
+      }
+    },
+    "games.hub.best_percent" : {
+      "comment" : "自己ベストの正答率 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最高 %1$@%%"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "최고 %1$@%%"
+          }
+        }
+      }
+    },
+    "games.hub.best_points" : {
+      "comment" : "自己ベストの点 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最高 %1$@ pt"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "최고 %1$@ pt"
+          }
+        }
+      }
+    },
+    "games.hub.gacha" : {
+      "comment" : "機能名 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "称号ガチャ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "칭호 가챠"
+          }
+        }
+      }
+    },
+    "games.hub.gacha_note" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pポイントで引いて、曲・アイドル・ユニット・公演の称号を集める"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "P포인트로 뽑아 곡·아이돌·유닛·공연 칭호 모으기"
+          }
+        }
+      }
+    },
+    "games.hub.games" : {
+      "comment" : "一覧の見出し (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ゲーム"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "게임"
+          }
+        }
+      }
+    },
+    "games.hub.last_top" : {
+      "comment" : "name は曲名かアイドル名 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "前回の1位: %1$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지난 1위: %1$@"
+          }
+        }
+      }
+    },
+    "games.hub.not_played" : {
+      "comment" : "まだ遊んでいないゲームの状態 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未プレイ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 안 함"
+          }
+        }
+      }
+    },
+    "games.hub.playing" : {
+      "comment" : "途中でやめたゲームの状態 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プレイ中"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "플레이 중"
+          }
+        }
+      }
+    },
+    "games.hub.plays" : {
+      "comment" : "遊んだ回数の見出し。右に「12 回」と続く (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プレイ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "플레이"
+          }
+        }
+      }
+    },
+    "games.hub.resume" : {
+      "comment" : "途中のゲームに戻るボタン (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再開"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "계속"
+          }
+        }
+      }
+    },
+    "games.hub.resume_label" : {
+      "comment" : "途中でやめたゲームの見出し (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "つづきから"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이어하기"
+          }
+        }
+      }
+    },
+    "games.hub.saved_boards" : {
+      "comment" : "保存したティアー表の数 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "保存 %arg 件"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "저장 %arg건"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "games.hub.sort_idols_note" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2人ずつ選んで好きなアイドルの順位を決める"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "두 명 중 한 명씩 골라 좋아하는 아이돌 순위 정하기"
+          }
+        }
+      }
+    },
+    "games.hub.sort_songs_note" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2曲ずつ選んで好きな曲の順位を決める"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "두 곡 중 하나씩 골라 좋아하는 곡 순위 정하기"
+          }
+        }
+      }
+    },
+    "games.hub.sort_tier" : {
+      "comment" : "一覧の見出し (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ソートメーカー・ティアー表"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "소트 메이커·티어표"
+          }
+        }
+      }
+    },
+    "games.hub.streak" : {
+      "comment" : "見出し (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連続プレイ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연속 플레이"
+          }
+        }
+      }
+    },
+    "games.hub.streak_days" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg 日つづけて遊んでいます"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg일 연속 플레이 중"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "games.hub.streak_start" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日の 1 ゲームで連続記録が始まります"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘 한 게임 하면 연속 기록이 시작돼요"
+          }
+        }
+      }
+    },
+    "games.hub.tier_note" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "段に振り分けて1枚の画像に"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "티어로 나눠 이미지 한 장으로"
+          }
+        }
+      }
+    },
+    "games.hub.title" : {
+      "comment" : "画面の題 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "クイズ・ゲーム"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "퀴즈·게임"
+          }
+        }
+      }
+    },
+    "games.hub.total_points" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "累計ポイント"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "누적 포인트"
+          }
+        }
+      }
+    },
+    "games.idol.answer" : {
+      "comment" : "選択画面の題 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "答える"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "답하기"
+          }
+        }
+      }
+    },
+    "games.idol.blurb" : {
+      "comment" : "ゲーム一覧の説明 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プロフィールから当てる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "프로필을 보고 맞히기"
+          }
+        }
+      }
+    },
+    "games.idol.choice_note" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4人の中から当てる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4명 중에서 맞히기"
+          }
+        }
+      }
+    },
+    "games.idol.empty" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出題できる候補が不足しています"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "출제할 후보가 부족해요"
+          }
+        }
+      }
+    },
+    "games.idol.hard_note" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出題候補の全員から選ぶ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "출제 후보 전원 중에서 고르기"
+          }
+        }
+      }
+    },
+    "games.idol.lead" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プロフィールのヒントを手がかりに誰かを当てよう"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "프로필 힌트를 단서로 누구인지 맞혀 보세요"
+          }
+        }
+      }
+    },
+    "games.idol.need_more" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4 択を出すにはアイドルが最低 4 名必要です。ブランドの選択を増やしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4지선다를 내려면 아이돌이 최소 4명 필요해요. 브랜드를 더 선택해 주세요."
+          }
+        }
+      }
+    },
+    "games.idol.pick" : {
+      "comment" : "選択画面を開くボタン (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイドルを選ぶ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아이돌 고르기"
+          }
+        }
+      }
+    },
+    "games.idol.question" : {
+      "comment" : "問題文 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このアイドルはだれ？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 아이돌은 누구?"
+          }
+        }
+      }
+    },
+    "games.idol.short_title" : {
+      "comment" : "ゲーム名 (短い形) (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイドル当て"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아이돌 맞히기"
+          }
+        }
+      }
+    },
+    "games.idol.title" : {
+      "comment" : "ゲーム名 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイドル当てクイズ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아이돌 맞히기 퀴즈"
+          }
+        }
+      }
+    },
+    "games.intro.blurb" : {
+      "comment" : "ゲーム一覧の説明 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "イントロを聴いて曲を当てる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "인트로를 듣고 곡 맞히기"
+          }
+        }
+      }
+    },
+    "games.intro.title" : {
+      "comment" : "ゲーム名 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "イントロドン"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "인트로돈"
+          }
+        }
+      }
+    },
+    "games.level.easy" : {
+      "comment" : "難易度 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "やさしい"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "쉬움"
+          }
+        }
+      }
+    },
+    "games.level.hard" : {
+      "comment" : "難易度 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "むずい"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "어려움"
+          }
+        }
+      }
+    },
+    "games.level.normal" : {
+      "comment" : "難易度 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ふつう"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보통"
+          }
+        }
+      }
+    },
+    "games.lyrics.blurb" : {
+      "comment" : "ゲーム一覧の説明 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲名当て／続きの行当て"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡명 맞히기 / 다음 줄 맞히기"
+          }
+        }
+      }
+    },
+    "games.lyrics.counting" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌詞のある曲を確認中…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가사가 있는 곡 확인 중…"
+          }
+        }
+      }
+    },
+    "games.lyrics.empty" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出題できる歌詞が不足しています"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "출제할 가사가 부족해요"
+          }
+        }
+      }
+    },
+    "games.lyrics.fetch_failed" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌詞を読み込めませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가사를 불러오지 못했어요"
+          }
+        }
+      }
+    },
+    "games.lyrics.fetch_failed_note" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通信状態を確認して、もう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "인터넷 연결을 확인하고 다시 시도해 주세요."
+          }
+        }
+      }
+    },
+    "games.lyrics.hint_fifty" : {
+      "comment" : "ヒントの名前 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2 択に絞る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2지선다로 줄이기"
+          }
+        }
+      }
+    },
+    "games.lyrics.hint_fifty_open" : {
+      "comment" : "2択のヒントを開いた後の表示 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2 択に"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2지선다로"
+          }
+        }
+      }
+    },
+    "games.lyrics.hint_next" : {
+      "comment" : "ヒントの名前 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次の行"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음 줄"
+          }
+        }
+      }
+    },
+    "games.lyrics.hint_previous" : {
+      "comment" : "ヒントの名前 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "前の行"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앞줄"
+          }
+        }
+      }
+    },
+    "games.lyrics.hint_singer" : {
+      "comment" : "ヒントの名前 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌唱"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가창"
+          }
+        }
+      }
+    },
+    "games.lyrics.lead" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌詞のワンフレーズから、曲名や続きを 4 択で当てよう"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가사 한 구절을 보고 곡명이나 다음 가사를 4지선다로 맞혀 보세요"
+          }
+        }
+      }
+    },
+    "games.lyrics.load_failed" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌詞のある曲を確認できませんでした。歌詞クイズは通信が必要です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가사가 있는 곡을 확인하지 못했어요. 가사 퀴즈는 인터넷 연결이 필요해요."
+          }
+        }
+      }
+    },
+    "games.lyrics.loading_next" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次の歌詞を読み込み中…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음 가사 불러오는 중…"
+          }
+        }
+      }
+    },
+    "games.lyrics.mode_next" : {
+      "comment" : "出題形式 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "続きはどれ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음 가사는?"
+          }
+        }
+      }
+    },
+    "games.lyrics.mode_next_note" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌詞の続きのフレーズを当てる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이어지는 가사 맞히기"
+          }
+        }
+      }
+    },
+    "games.lyrics.mode_title" : {
+      "comment" : "出題形式 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲名当て"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡명 맞히기"
+          }
+        }
+      }
+    },
+    "games.lyrics.mode_title_note" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌詞の1行から曲名を当てる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가사 한 줄을 보고 곡명 맞히기"
+          }
+        }
+      }
+    },
+    "games.lyrics.need_more" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "4 択を出すには歌詞のある曲が最低 %arg 曲必要です。ブランドの選択を増やしてください。"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "4지선다를 내려면 가사가 있는 곡이 최소 %arg곡 필요해요. 브랜드를 더 선택해 주세요."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "games.lyrics.next_line" : {
+      "comment" : "判定の下に出す正しい続きの行 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "続き: %1$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음: %1$@"
+          }
+        }
+      }
+    },
+    "games.lyrics.next_title" : {
+      "comment" : "ゲーム中の画面の上に出る名前 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌詞 · 続きはどれ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가사 · 다음 가사는?"
+          }
+        }
+      }
+    },
+    "games.lyrics.open" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌詞で出題箇所を見る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가사에서 출제된 부분 보기"
+          }
+        }
+      }
+    },
+    "games.lyrics.open.a11y" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲の歌詞を開きます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡의 가사를 열어요"
+          }
+        }
+      }
+    },
+    "games.lyrics.open_note" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲の歌詞を開いて、出題された行に印を付けます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡의 가사를 열고 출제된 줄을 표시해요"
+          }
+        }
+      }
+    },
+    "games.lyrics.pool_note" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌詞を掲載している曲から出題します"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가사가 실린 곡에서 출제해요"
+          }
+        }
+      }
+    },
+    "games.lyrics.question_next" : {
+      "comment" : "問題文 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この歌詞の続きは？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 가사의 다음은?"
+          }
+        }
+      }
+    },
+    "games.lyrics.question_title" : {
+      "comment" : "問題文 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この一節はどの曲？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 구절은 어느 곡?"
+          }
+        }
+      }
+    },
+    "games.lyrics.title" : {
+      "comment" : "ゲーム名 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌詞クイズ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가사 퀴즈"
+          }
+        }
+      }
+    },
+    "games.mode.choice4" : {
+      "comment" : "遊び方・選び方の札 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4択"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4지선다"
+          }
+        }
+      }
+    },
+    "games.mode.hard" : {
+      "comment" : "選び方の札 (4択 の難しい方) (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ハード"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "하드"
+          }
+        }
+      }
+    },
+    "games.result.again" : {
+      "comment" : "同じ設定でもう 1 回遊ぶボタン (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "もう一度"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다시 하기"
+          }
+        }
+      }
+    },
+    "games.result.correct" : {
+      "comment" : "正解した数 / 全体の数 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ / %2$@ 正解"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ / %2$@ 정답"
+          }
+        }
+      }
+    },
+    "games.result.correct_streak" : {
+      "comment" : "正解した数 / 問題数・連続正解の最長 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 3,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%1$@ / %2$@ 正解 · 最大 %arg 連続"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 3,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%1$@ / %2$@ 정답 · 최대 %arg연속"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "games.result.lit" : {
+      "comment" : "正解した数だけペンライトが点く (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg 本点灯"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg개 점등"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "games.result.lit.a11y" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%1$@問中%arg問正解"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%1$@문제 중 %arg문제 정답"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "games.result.new_best" : {
+      "comment" : "判子 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自己ベスト更新"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "최고 기록 경신"
+          }
+        }
+      }
+    },
+    "games.result.picked" : {
+      "comment" : "間違えて選んだもの (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "あなた: %1$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 답: %1$@"
+          }
+        }
+      }
+    },
+    "games.result.review" : {
+      "comment" : "間違えた問題の一覧の見出し (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "見直す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다시 보기"
+          }
+        }
+      }
+    },
+    "games.result.setlist" : {
+      "comment" : "各問の正誤をペンライトで並べた欄 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今回のセトリ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이번 세트리스트"
+          }
+        }
+      }
+    },
+    "games.result.title" : {
+      "comment" : "title はゲーム名 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%1$@ · 全%arg問"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%1$@ · 총 %arg문제"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "games.result.to_list" : {
+      "comment" : "ゲーム一覧に戻るボタン (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一覧へ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "목록으로"
+          }
+        }
+      }
+    },
+    "games.setlist.after" : {
+      "comment" : "セトリの隠れている分 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "後に %arg 曲"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "뒤에 %arg곡"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "games.setlist.before" : {
+      "comment" : "セトリの隠れている分 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "前に %arg 曲"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "앞에 %arg곡"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "games.setlist.blank.a11y" : {
+      "comment" : "答えの入る行の読み上げ (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "空欄"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "빈칸"
+          }
+        }
+      }
+    },
+    "games.setlist.blurb" : {
+      "comment" : "ゲーム一覧の説明 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セトリの空欄に入る曲を当てる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "세트리스트의 빈칸에 들어갈 곡 맞히기"
+          }
+        }
+      }
+    },
+    "games.setlist.empty" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出題できる公演がありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "출제할 공연이 없어요"
+          }
+        }
+      }
+    },
+    "games.setlist.hint_fifty_open" : {
+      "comment" : "2択のヒントを開いた後の表示 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2曲に"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2곡으로"
+          }
+        }
+      }
+    },
+    "games.setlist.hint_performers_open" : {
+      "comment" : "ヒントを開いた後の表示 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg人"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg명"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "games.setlist.hint_wider" : {
+      "comment" : "ヒントの名前 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "前後をもっと見る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앞뒤 더 보기"
+          }
+        }
+      }
+    },
+    "games.setlist.hint_wider_open" : {
+      "comment" : "ヒントを開いた後の表示 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "全%arg曲"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "전체 %arg곡"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "games.setlist.lead" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公演のセトリの空欄に入る曲を 4 択で当てよう"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공연 세트리스트의 빈칸에 들어갈 곡을 4지선다로 맞혀 보세요"
+          }
+        }
+      }
+    },
+    "games.setlist.need_more" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このブランドには出題できる公演がありません。ブランドの選択を増やしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 브랜드에는 출제할 공연이 없어요. 브랜드를 더 선택해 주세요."
+          }
+        }
+      }
+    },
+    "games.setlist.performers" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌唱メンバー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가창 멤버"
+          }
+        }
+      }
+    },
+    "games.setlist.pool_note" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セトリが 6 曲以上ある公演から出します"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "세트리스트가 6곡 이상인 공연에서 출제해요"
+          }
+        }
+      }
+    },
+    "games.setlist.question" : {
+      "comment" : "問題文 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "空欄に入る曲は？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "빈칸에 들어갈 곡은?"
+          }
+        }
+      }
+    },
+    "games.setlist.title" : {
+      "comment" : "ゲーム名 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セトリ当て"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "세트리스트 맞히기"
+          }
+        }
+      }
+    },
+    "games.setup.answer_style" : {
+      "comment" : "答えの選び方を選ぶ札の見出し (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選び方"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "답 고르는 방식"
+          }
+        }
+      }
+    },
+    "games.setup.brands" : {
+      "comment" : "見出し (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出題ブランド"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "출제 브랜드"
+          }
+        }
+      }
+    },
+    "games.setup.brands_footer" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "複数選択可 · 空=全ブランド対象"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여러 개 선택 가능 · 미선택 시 전체 브랜드"
+          }
+        }
+      }
+    },
+    "games.setup.brands_note" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未選択なら全ブランドから出題"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "선택하지 않으면 모든 브랜드에서 출제"
+          }
+        }
+      }
+    },
+    "games.setup.brands_reset" : {
+      "comment" : "ブランドの選択を消すボタン (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全てに戻す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전체로 되돌리기"
+          }
+        }
+      }
+    },
+    "games.setup.counting" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "候補を計算中…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "후보 계산 중…"
+          }
+        }
+      }
+    },
+    "games.setup.format" : {
+      "comment" : "見出し (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出題形式"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "출제 형식"
+          }
+        }
+      }
+    },
+    "games.setup.how_to_play" : {
+      "comment" : "遊び方を選ぶ札の見出し (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "遊び方"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "플레이 방식"
+          }
+        }
+      }
+    },
+    "games.setup.level" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "難易度"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "난이도"
+          }
+        }
+      }
+    },
+    "games.setup.pool" : {
+      "comment" : "出題できる件数の見出し (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出題候補"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "출제 후보"
+          }
+        }
+      }
+    },
+    "games.setup.question_count" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "問題数"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "문제 수"
+          }
+        }
+      }
+    },
+    "games.setup.questions" : {
+      "comment" : "問題数の札 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg問"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg문제"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "games.setup.start" : {
+      "comment" : "ゲームを始めるボタン (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スタート"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시작"
+          }
+        }
+      }
+    },
+    "games.setup.start_count" : {
+      "comment" : "始めるボタン (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "はじめる（全%arg問）"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "시작하기 (총 %arg문제)"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "games.share.app_name" : {
+      "comment" : "シェア画像の下のアプリ名 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイドルライブDB"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아이돌 라이브 DB"
+          }
+        }
+      }
+    },
+    "games.share.app_store" : {
+      "comment" : "シェア画像の下の宣伝 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Store で配信中"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Store에서 다운로드"
+          }
+        }
+      }
+    },
+    "games.share.image.a11y" : {
+      "comment" : "シェアのボタンの読み上げ (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "結果を画像でシェア"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "결과를 이미지로 공유"
+          }
+        }
+      }
+    },
+    "games.share.intro_app" : {
+      "comment" : "シェア画像の下の宣伝。本家アプリは姉妹アプリのこと (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "もっと遊ぶなら本家アプリ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "더 즐기려면 원조 앱으로"
+          }
+        }
+      }
+    },
+    "games.share.intro_app_search" : {
+      "comment" : "姉妹アプリのストアでの名前 (検索語) なので訳さない (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Storeで「イントロクイズ」"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Store에서 “イントロクイズ”"
+          }
+        }
+      }
+    },
+    "games.share.lit" : {
+      "comment" : "シェア画像。正解した数だけペンライトが点く (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "今回のセトリ %arg 本点灯"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "이번 세트리스트 %arg개 점등"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "games.share.more" : {
+      "comment" : "シェア画像に載せきれない問題の数 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "ほか %arg 問"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "외 %arg문제"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "games.solo.blurb" : {
+      "comment" : "ゲーム一覧の説明 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲名から歌っているアイドルを"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡명을 보고 부른 아이돌 맞히기"
+          }
+        }
+      }
+    },
+    "games.solo.empty" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出題できるソロ曲が不足しています"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "출제할 솔로곡이 부족해요"
+          }
+        }
+      }
+    },
+    "games.solo.hint_artwork" : {
+      "comment" : "ヒントの名前 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ジャケット"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "재킷"
+          }
+        }
+      }
+    },
+    "games.solo.hint_brand" : {
+      "comment" : "ヒントの名前 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ブランド"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "브랜드"
+          }
+        }
+      }
+    },
+    "games.solo.hint_cd" : {
+      "comment" : "ヒントの名前 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "収録CD"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "수록 CD"
+          }
+        }
+      }
+    },
+    "games.solo.hint_color" : {
+      "comment" : "ヒントの名前 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "イメージカラー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이미지 컬러"
+          }
+        }
+      }
+    },
+    "games.solo.hint_preview" : {
+      "comment" : "ヒントの名前 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "試聴"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미리 듣기"
+          }
+        }
+      }
+    },
+    "games.solo.lead" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ソロ曲を聴いてその歌手を 4 択で当てよう"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "솔로곡을 듣고 가수를 4지선다로 맞혀 보세요"
+          }
+        }
+      }
+    },
+    "games.solo.need_more" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4 択を出すには原唱歌手が最低 4 名必要です。ブランドの選択を増やしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4지선다를 내려면 원곡 가수가 최소 4명 필요해요. 브랜드를 더 선택해 주세요."
+          }
+        }
+      }
+    },
+    "games.solo.pool_note" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4択の選択肢は歌手数が基準です"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4지선다 보기는 가수 수를 기준으로 해요"
+          }
+        }
+      }
+    },
+    "games.solo.question" : {
+      "comment" : "問題文 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この曲を歌っているのは？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 곡을 부른 아이돌은?"
+          }
+        }
+      }
+    },
+    "games.solo.title" : {
+      "comment" : "ゲーム名 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ソロ曲クイズ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "솔로곡 퀴즈"
+          }
+        }
+      }
+    },
+    "games.song.best" : {
+      "comment" : "判子 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自己ベスト"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "최고 기록"
+          }
+        }
+      }
+    },
+    "games.song.blurb" : {
+      "comment" : "ゲーム一覧の説明 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲名で答えて、合っている項目から当てる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡명으로 답하고 겹치는 항목을 보며 맞히기"
+          }
+        }
+      }
+    },
+    "games.song.board" : {
+      "comment" : "答えた曲の並びの見出し (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回答の盤面"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "답변 기록"
+          }
+        }
+      }
+    },
+    "games.song.brands_footer" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正解に選ぶ曲のブランド · 答えるときは全曲から選べます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "정답으로 나올 곡의 브랜드 · 답할 때는 모든 곡에서 고를 수 있어요"
+          }
+        }
+      }
+    },
+    "games.song.credit" : {
+      "comment" : "元にしたクイズを紹介する欄の見出し (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "着想元"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아이디어 출처"
+          }
+        }
+      }
+    },
+    "games.song.credit_note" : {
+      "comment" : "name は元のクイズの作者の名前 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ さんのクイズを参考に作りました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@의 퀴즈를 참고해 만들었어요"
+          }
+        }
+      }
+    },
+    "games.song.credit_title" : {
+      "comment" : "title は元にしたクイズの名前 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "着想元: %1$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아이디어 출처: %1$@"
+          }
+        }
+      }
+    },
+    "games.song.earned" : {
+      "comment" : "もらった点の見出し (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "獲得"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "획득"
+          }
+        }
+      }
+    },
+    "games.song.empty" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出題できる曲がありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "출제할 곡이 없어요"
+          }
+        }
+      }
+    },
+    "games.song.field" : {
+      "comment" : "入力欄の薄い文字 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲名を入力 (ひらがなでも)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡명 입력 (히라가나도 가능)"
+          }
+        }
+      }
+    },
+    "games.song.give_up.a11y" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "降参する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "포기하기"
+          }
+        }
+      }
+    },
+    "games.song.give_up_hold" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "長押しで降参"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "길게 눌러 포기"
+          }
+        }
+      }
+    },
+    "games.song.guesses" : {
+      "comment" : "答えた曲数の見出し (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回答"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "답변"
+          }
+        }
+      }
+    },
+    "games.song.lead" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲名で答えると、正解と合っている項目が点灯します。ブランド・歌唱・初出年・作曲・作詞から当てよう"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡명으로 답하면 정답과 같은 항목이 켜져요. 브랜드·가창·첫 발표 연도·작곡·작사를 보고 맞혀 보세요"
+          }
+        }
+      }
+    },
+    "games.song.mode_standard" : {
+      "comment" : "遊び方 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "10回まで"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "10번까지"
+          }
+        }
+      }
+    },
+    "games.song.mode_standard_note" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "10回のうちに当てる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "10번 안에 맞히기"
+          }
+        }
+      }
+    },
+    "games.song.mode_timed" : {
+      "comment" : "遊び方 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30秒"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30초"
+          }
+        }
+      }
+    },
+    "games.song.mode_timed_note" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1回30秒。切れたら適当な曲で答える"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "한 번에 30초. 시간이 다 되면 아무 곡으로 답해요"
+          }
+        }
+      }
+    },
+    "games.song.mode_unlimited" : {
+      "comment" : "遊び方 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回数なし"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "횟수 제한 없음"
+          }
+        }
+      }
+    },
+    "games.song.mode_unlimited_note" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当たるまで何回でも"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "맞힐 때까지 몇 번이든"
+          }
+        }
+      }
+    },
+    "games.song.need_more" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このブランドには出題できる曲がありません。ブランドの選択を増やしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 브랜드에는 출제할 곡이 없어요. 브랜드를 더 선택해 주세요."
+          }
+        }
+      }
+    },
+    "games.song.new_game" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新しい問題"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새 문제"
+          }
+        }
+      }
+    },
+    "games.song.open_detail" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲の詳細を見る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡 상세 보기"
+          }
+        }
+      }
+    },
+    "games.song.pool_note" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カバー・リミックスは出しません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "커버·리믹스는 출제하지 않아요"
+          }
+        }
+      }
+    },
+    "games.song.reveal" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正解は…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "정답은…"
+          }
+        }
+      }
+    },
+    "games.song.solved_at" : {
+      "comment" : "何曲答えて当たったか (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg 曲目で正解"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg곡 만에 정답"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "games.song.title" : {
+      "comment" : "ゲーム名 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲当て"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡 맞히기"
+          }
+        }
+      }
+    },
+    "games.stage.answered" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "全 %1$@ 問中 %arg 問 回答済み"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "총 %1$@문제 중 %arg문제 답변"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "games.stage.next" : {
+      "comment" : "次へ進むボタン (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次の問題へ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음 문제"
+          }
+        }
+      }
+    },
+    "games.stage.position.a11y" : {
+      "comment" : "title はゲーム名。number は何問目か (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 3,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%1$@ 第%2$@問 全%arg問"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 3,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%1$@ 총 %arg문제 중 %2$@번"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "games.stage.quit.a11y" : {
+      "comment" : "× ボタンの読み上げ (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "クイズを終了"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "퀴즈 끝내기"
+          }
+        }
+      }
+    },
+    "games.stage.score" : {
+      "comment" : "見出し (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スコア"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "점수"
+          }
+        }
+      }
+    },
+    "games.stage.score.a11y" : {
+      "comment" : "右上の点の読み上げ (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "スコア %arg"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "점수 %arg"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "games.stage.see_result" : {
+      "comment" : "最後の問題のあとのボタン (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "結果を見る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "결과 보기"
+          }
+        }
+      }
+    },
+    "games.stage.streak" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg 連続正解中"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg연속 정답 중"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "games.stage.streak_broken" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "連続正解 %arg でストップ"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "연속 정답 %arg에서 멈춤"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "games.stage.streak_label" : {
+      "comment" : "見出し (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連続正解"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연속 정답"
+          }
+        }
+      }
+    },
+    "games.unit.names" : {
+      "comment" : "数の横に付く単位 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "명"
+          }
+        }
+      }
+    },
+    "games.unit.people" : {
+      "comment" : "数の横に付く単位 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "人"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "명"
+          }
+        }
+      }
+    },
+    "games.unit.shows" : {
+      "comment" : "数の横に付く単位 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公演"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공연"
+          }
+        }
+      }
+    },
+    "games.unit.singers" : {
+      "comment" : "数の横に付く単位 (曲数と並んで「37曲 / 12歌手」) (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌手"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "명"
+          }
+        }
+      }
+    },
+    "games.unit.songs" : {
+      "comment" : "数の横に付く単位 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡"
+          }
+        }
+      }
+    },
+    "games.unit.times" : {
+      "comment" : "数の横に付く単位 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "회"
+          }
+        }
+      }
+    },
+    "games.verdict.answer" : {
+      "comment" : "下に答えが出る見出し (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正解は"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "정답은"
+          }
+        }
+      }
+    },
+    "games.verdict.correct" : {
+      "comment" : "答えた直後の大きな文字 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正解！"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "정답!"
+          }
+        }
+      }
+    },
+    "games.verdict.correct.a11y" : {
+      "comment" : "name は答え (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正解。%1$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "정답. %1$@"
+          }
+        }
+      }
+    },
+    "games.verdict.correct_points.a11y" : {
+      "comment" : "name は答え (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "正解。%1$@。%arg点"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "정답. %1$@. %arg점"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "games.verdict.review_later" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この問題は結果画面から見直せます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 문제는 결과 화면에서 다시 볼 수 있어요"
+          }
+        }
+      }
+    },
+    "games.verdict.streak_restart" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次に正解すると連続記録がまた始まります"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음 문제에서 정답을 맞히면 연속 기록이 다시 시작돼요"
+          }
+        }
+      }
+    },
+    "games.verdict.wrong" : {
+      "comment" : "答えた直後の大きな文字 (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不正解"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오답"
+          }
+        }
+      }
+    },
+    "games.verdict.wrong.a11y" : {
+      "comment" : "name は答え (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不正解。正解は%1$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오답. 정답은 %1$@"
+          }
+        }
+      }
+    },
+    "games.verdict.your_answer" : {
+      "comment" : "クイズ・ゲーム (i18n/catalog/games.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "あなたの回答"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 답"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

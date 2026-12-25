@@ -130,29 +130,53 @@ def split_today(today: list[Poll]) -> list[list[Poll]]:
     return [today[:half], today[half:]]
 
 
-# 投稿の文に入れると、知らない人への通知・別のリンク・タグになってしまう題は引用しない。
+# 投稿の文に入れると、知らない人への通知・別のリンク・タグになってしまう題は入れない。
 _UNSAFE_IN_POST = re.compile(r"[@＠#＃$]|https?:|\w\.[a-z]{2}", re.IGNORECASE)
+POST_PICKS = 3          # 文に入れるお題の数
+POST_MAX_LENGTH = 280   # X の上限 (全角は 2、半角は 1、URL は長さによらず 23 と数える)
 
 
-def _quotable(polls: list[Poll]) -> list[Poll]:
-    return [p for p in polls if len(p.title) <= 40 and not _UNSAFE_IN_POST.search(p.title)]
+def x_length(text: str) -> int:
+    """X の数え方での長さ。"""
+    urls = re.findall(r"https?://\S+", text)
+    rest = re.sub(r"https?://\S+", "", text)
+    narrow = sum(ord(c) <= 0x10FF or 0x2000 <= ord(c) <= 0x200D or 0x2010 <= ord(c) <= 0x201F
+                 or 0x2032 <= ord(c) <= 0x2037 for c in rest)
+    return len(rest) * 2 - narrow + len(urls) * 23
 
 
-def _quote(title: str) -> str:
-    """題の中のかぎかっこは二重にする。"""
-    return "「" + title.replace("「", "『").replace("」", "』") + "」"
+def _compose(titles: list[str], day: dt.date) -> str:
+    blocks = ["【開催中のお題一覧】", f"{day.month}/{day.day} 時点の開催中お題です"]
+    if titles:
+        blocks.append("\n".join(f"・{t}" for t in titles))
+    return "\n\n".join([*blocks, "投票お願いします！", POLLS_URL, "#アイドルライブDB"])
 
 
-def post_text(sel: Selection) -> str:
-    """X に出す文。件数や票数は入れない。"""
-    today = _quotable(sel.today)
-    new = _quotable(sel.new)
-    evening = [p for p in today if p.ends_at.hour >= 18 or p.ends_at.hour == 0]
-    if today:
-        p = max(evening, key=lambda p: (p.votes, p.id)) if evening else today[-1]
-        lead = f"{_quote(p.title)}、今日までです。ほかのお題もどうぞ。"
-    elif new:
-        lead = f"{_quote(new[0].title)}が新しく来ました。ほかのお題もどうぞ。"
-    else:
-        lead = "受付中のお題です。気になるものがあればどうぞ。"
-    return f"{lead}\n{POLLS_URL}\n"
+def _post_picks(sel: Selection, day: dt.date) -> list[Poll]:
+    """文に入れるお題。今夜締め切るもの (18 時以降) から先に、足りなければ新しいお題などから足す。
+
+    先の 2 つが曲のお題だけ・アイドルのお題だけなら、3 つ目はもう一方から選ぶ。
+    """
+    evening = dt.datetime.combine(day, dt.time(18), JST)
+    tonight = sorted((p for p in sel.today if p.ends_at >= evening), key=lambda p: (p.votes, p.id), reverse=True)
+    daytime = [p for p in reversed(sel.today) if p.ends_at < evening]
+    ranked = []
+    for group in (tonight, sel.new, sel.others, daytime):
+        usable = [p for p in group if not _UNSAFE_IN_POST.search(p.title)]
+        ranked += sorted(usable, key=lambda p: not _easy_to_read(p))  # 一目で分かる題を先に (並びは保つ)
+
+    picks: list[Poll] = []
+    while len(picks) < POST_PICKS:
+        fits = [p for p in ranked if p not in picks
+                and x_length(_compose([q.title for q in [*picks, p]], day)) <= POST_MAX_LENGTH]
+        if not fits:
+            break
+        kinds = {p.target_type == "song" for p in picks}
+        other_kind = [p for p in fits if (p.target_type == "song") not in kinds]
+        picks.append(other_kind[0] if len(picks) == POST_PICKS - 1 and len(kinds) == 1 and other_kind else fits[0])
+    return picks
+
+
+def post_text(sel: Selection, day: dt.date) -> str:
+    """X に出す文 (2026-12-25 に fuga が決めた形)。題は画像のとおりに写し、件数や票数は入れない。"""
+    return _compose([p.title for p in _post_picks(sel, day)], day) + "\n"

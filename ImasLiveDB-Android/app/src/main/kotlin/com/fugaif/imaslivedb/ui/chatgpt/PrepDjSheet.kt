@@ -33,6 +33,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.player.PlaylistPlayback
 import com.fugaif.imaslivedb.ui.designsystem.ImasButton
 import com.fugaif.imaslivedb.ui.designsystem.ImasButtonRole
@@ -118,7 +121,7 @@ fun PrepDjSheet(showId: String, onDismiss: () -> Unit) {
     fun ask() {
         if (!session.canUsePlan || asking != null) return
         askError = null
-        asking = "流れを考えています…"
+        asking = L10n.Assistant.djThinking.text()
         val note = order
         val token = Any()
         askToken = token
@@ -164,11 +167,11 @@ fun PrepDjSheet(showId: String, onDismiss: () -> Unit) {
             savedNote = try {
                 val created = module.playlistRepository.create(plan.title)
                 module.playlistRepository.setSongIds(created.id, plan.tracks.map { it.songId })
-                "プレイリスト「${plan.title}」に保存しました。"
+                L10n.Assistant.djSaved(title = plan.title).text()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                "保存できませんでした。${e.message.orEmpty()}"
+                L10n.Assistant.djSaveFailed(reason = e.message.orEmpty()).text()
             }
         }
     }
@@ -193,7 +196,7 @@ fun PrepDjSheet(showId: String, onDismiss: () -> Unit) {
     ) {
         ImasFormBackdrop {
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = DS.Space.section)) {
-                val title = (phase as? PrepDjPhase.Loaded)?.plan?.heading ?: "予習 DJ"
+                val title = (phase as? PrepDjPhase.Loaded)?.plan?.heading ?: L10n.Assistant.djTitle.resolve()
                 ImasSheetToolbar(ImasSheetToolbarKind.Read(onClose = { close() }), title = title)
                 Column(
                     Modifier.padding(horizontal = DS.Space.screen),
@@ -203,14 +206,14 @@ fun PrepDjSheet(showId: String, onDismiss: () -> Unit) {
                         PrepDjPhase.Loading -> ImasInlineLoading()
                         PrepDjPhase.Unavailable -> ImasEmptyState(
                             icon = Icons.Filled.MusicNote,
-                            title = "この公演の流れは組めません",
-                            message = "セトリが無く、予測もできない公演です",
+                            title = L10n.Assistant.djUnavailableTitle.resolve(),
+                            message = L10n.Assistant.djUnavailableMessage.resolve(),
                         )
                         is PrepDjPhase.Failed -> ImasEmptyState(
                             kind = ImasEmptyStateKind.FAILED,
-                            title = "読み込めませんでした",
+                            title = L10n.Assistant.djLoadFailed.resolve(),
                             message = p.message,
-                            actionTitle = "もう一度",
+                            actionTitle = L10n.Assistant.retry.resolve(),
                             onAction = { scope.launch { load() } },
                         )
                         is PrepDjPhase.Loaded -> {
@@ -240,7 +243,7 @@ fun PrepDjSheet(showId: String, onDismiss: () -> Unit) {
                                 onPlay = { index -> play(plan, index) },
                             )
                             if (plan.byModel) {
-                                ImasNote("語りは ChatGPT が書いています。事実と違うことがあります。", icon = Icons.Filled.Info)
+                                ImasNote(L10n.Assistant.djModelNote.resolve(), icon = Icons.Filled.Info)
                             }
                         }
                     }
@@ -272,18 +275,18 @@ private fun Header(
         ImasNote(plan.summary, icon = Icons.Filled.MusicNote)
         if (plan.note.isNotEmpty()) ImasNote(plan.note, icon = Icons.Filled.Warning)
         ImasButton(
-            title = "流す",
+            title = L10n.Assistant.djPlay.resolve(),
             onClick = onPlay,
             icon = Icons.Filled.PlayArrow,
             role = ImasButtonRole.PRIMARY,
             size = ImasButtonSize.LARGE,
             fillsWidth = true,
         )
-        if (playFailed) ImasNote("プレイリストの再生には Apple Music の契約が要ります。", icon = Icons.Filled.MusicNote)
-        if (unplayable > 0) ImasNote("Apple Music で聴けない $unplayable 曲は飛ばします。", icon = Icons.Filled.SkipNext)
+        if (playFailed) ImasNote(L10n.Playlists.playNeedSubscription.resolve(), icon = Icons.Filled.MusicNote)
+        if (unplayable > 0) ImasNote(L10n.Assistant.djSkips(count = unplayable).resolve(), icon = Icons.Filled.SkipNext)
         if (nowTalk != null) ImasNote(nowTalk, icon = Icons.Filled.GraphicEq)
         ImasButton(
-            title = "プレイリストに保存",
+            title = L10n.Assistant.djSave.resolve(),
             onClick = onSave,
             icon = Icons.Filled.AddBox,
             role = ImasButtonRole.SECONDARY,
@@ -306,11 +309,11 @@ private fun DjSection(
 ) {
     val maxChars = remember { prepDjMaxOrderChars().toInt() }
     val examples = remember { prepDjOrderExamples() }
-    ImasSection("DJ に頼む", style = ImasSectionHeaderStyle.SMALL) {
+    ImasSection(L10n.Assistant.djAskSection.resolve(), style = ImasSectionHeaderStyle.SMALL) {
         Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
             when {
                 !canUsePlan -> ImasNote(
-                    "マイページで ChatGPT とつなぐと、注文どおりに組み直して 1 曲ごとの語りが付きます。",
+                    L10n.Assistant.djNeedConnect.resolve(),
                     icon = Icons.Filled.GraphicEq,
                 )
                 asking != null -> Column(
@@ -320,11 +323,11 @@ private fun DjSection(
                 ) {
                     ImasInlineLoading(tint = DS.sys)
                     ImasText(asking, role = ImasTextRole.NOTE)
-                    ImasButton(title = "やめる", onClick = onCancel, icon = Icons.Filled.Close, role = ImasButtonRole.SECONDARY, size = ImasButtonSize.SMALL)
+                    ImasButton(title = L10n.Assistant.stop.resolve(), onClick = onCancel, icon = Icons.Filled.Close, role = ImasButtonRole.SECONDARY, size = ImasButtonSize.SMALL)
                 }
                 else -> {
                     ImasSearchField(
-                        prompt = "注文 (無くても頼めます)",
+                        prompt = L10n.Assistant.djOrderField.resolve(),
                         text = order,
                         onTextChange = { onOrderChange(it.take(maxChars)) },
                         onSubmit = onAsk,
@@ -335,7 +338,7 @@ private fun DjSection(
                         }
                     }
                     ImasButton(
-                        title = if (plan.byModel) "組み直してもらう" else "語りを付けてもらう",
+                        title = if (plan.byModel) L10n.Assistant.djRebuild.resolve() else L10n.Assistant.djAddTalk.resolve(),
                         onClick = onAsk,
                         icon = Icons.Filled.GraphicEq,
                         role = ImasButtonRole.SECONDARY,
@@ -370,7 +373,7 @@ private fun TrackSections(
     onPlay: (Int) -> Unit,
 ) {
     groups(plan.tracks).forEach { group ->
-        ImasSection(group.label, count = "${group.tracks.size}曲", style = ImasSectionHeaderStyle.SMALL) {
+        ImasSection(group.label, count = L10n.Assistant.djGroupCount(count = group.tracks.size).resolve(), style = ImasSectionHeaderStyle.SMALL) {
             ImasCardList {
                 group.tracks.forEach { (index, track) ->
                     ImasSongRow(
@@ -379,8 +382,8 @@ private fun TrackSections(
                         artworkUrl = track.artworkUrl,
                         brand = track.brandId,
                         trailing = when {
-                            isPlaying && loadedSongId == track.songId -> ImasRowTrailing.Value("再生中")
-                            skips(track.appleMusicId) -> ImasRowTrailing.Value("聴けない")
+                            isPlaying && loadedSongId == track.songId -> ImasRowTrailing.Value(L10n.Assistant.djPlaying.resolve())
+                            skips(track.appleMusicId) -> ImasRowTrailing.Value(L10n.Assistant.djUnplayable.resolve())
                             else -> ImasRowTrailing.None
                         },
                         density = ImasRowDensity.COMPACT,

@@ -160,6 +160,6 @@ struct ImasStepSliderRow: View {
     }
 
     private var slider: some View {
-        ImasStepSlider(steps: steps, index: $index, accessibilityLabel: "\(title)の担当", seed: seed, brand: brand)
+        ImasStepSlider(steps: steps, index: $index, accessibilityLabel: String(localized: L10n.Design.stepPickA11y(title: title)), seed: seed, brand: brand)
     }
 }

@@ -23,14 +23,14 @@ struct CommunityPlaylistDetailView: View {
                 header.listRowBackground(Color.clear).listRowSeparator(.hidden)
             }
             if loaded {
-                ImasListSection("\(songs.count)曲") {
+                ImasListSection(String(localized: L10n.Playlists.songs(n: songs.count))) {
                     ForEach(Array(songs.enumerated()), id: \.element.id) { index, song in
-                        ImasSongRow(song: song, trailing: PlaylistPlayback.skips(song) ? .value("聴けない") : .none,
+                        ImasSongRow(song: song, trailing: PlaylistPlayback.skips(song) ? .value(String(localized: L10n.Playlists.songUnplayable)) : .none,
                                         density: .compact, emphasis: PlaylistPlayback.skips(song) ? .dimmed : .normal)
                             .contentShape(Rectangle())
                             .onTapGesture { play(from: index) }
                             .swipeActions(edge: .leading) {
-                                Button("詳細") { sheetDestination = .song(song) }
+                                Button(String(localized: L10n.Playlists.songDetail)) { sheetDestination = .song(song) }
                             }
                     }
                 }
@@ -44,17 +44,17 @@ struct CommunityPlaylistDetailView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
-                    Button("自分のプレイリストに保存", systemImage: "square.and.arrow.down") {
+                    Button(String(localized: L10n.Playlists.communitySaveCopy), systemImage: "square.and.arrow.down") {
                         Task { await saveCopy() }
                     }
                     if isOwn || AuthService.shared.isAdmin {
-                        Button(isOwn ? "公開をやめる" : "非表示にする (モデレーター)", systemImage: "eye.slash",
+                        Button(isOwn ? String(localized: L10n.Playlists.publishStop) : String(localized: L10n.Playlists.communityHide), systemImage: "eye.slash",
                                role: .destructive) { Task { await remove() } }
                     }
                 } label: {
                     Image(systemName: "ellipsis")
                 }
-                .accessibilityLabel("そのほか")
+                .accessibilityLabel(String(localized: L10n.Playlists.more))
             }
         }
         .alert(message ?? "", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
@@ -71,22 +71,22 @@ struct CommunityPlaylistDetailView: View {
             if let description = current.description, !description.isEmpty {
                 Text(description).imasText(.body).fixedSize(horizontal: false, vertical: true)
             }
-            ImasButton(title: "再生", systemImage: "play.fill", role: .primary, size: .large) {
+            ImasButton(title: String(localized: L10n.Playlists.play), systemImage: "play.fill", role: .primary, size: .large) {
                 AppAnalytics.tap("community_playlist.play_all")
                 play(from: 0)
             }
             .disabled(songs.isEmpty)
             if playFailed {
-                ImasNote("プレイリストの再生には Apple Music の契約が要ります。", systemImage: "music.note")
+                ImasNote(String(localized: L10n.Playlists.playNeedSubscription), systemImage: "music.note")
             }
             let unplayable = PlaylistPlayback.unplayableCount(songs)
             if unplayable > 0 {
-                ImasNote("Apple Music で聴けない \(unplayable) 曲は飛ばします。", systemImage: "forward.end")
+                ImasNote(String(localized: L10n.Playlists.playSkips(count: unplayable)), systemImage: "forward.end")
             }
             let unknown = current.songCount - songs.count
             if loaded && unknown > 0 {
                 // 端末のカタログにまだ無い曲 (新曲の取り込み待ち) は出せない。
-                ImasNote("この端末にまだ無い \(unknown) 曲は表示していません。", systemImage: "arrow.down.circle")
+                ImasNote(String(localized: L10n.Playlists.communityMissing(count: unknown)), systemImage: "arrow.down.circle")
             }
         }
     }
@@ -111,9 +111,9 @@ struct CommunityPlaylistDetailView: View {
         AppAnalytics.tap("community_playlist.save_copy")
         do {
             _ = try await AppContainer.shared.playlists.saveCopy(of: current)
-            message = "自分のプレイリストに保存しました。"
+            message = String(localized: L10n.Playlists.communitySaved)
         } catch {
-            LocalWriteFailure.report(error, action: "プレイリストの保存")
+            LocalWriteFailure.report(error, action: String(localized: L10n.Playlists.writeSave))
         }
     }
 
@@ -122,7 +122,7 @@ struct CommunityPlaylistDetailView: View {
             try await api.remove(id: summary.id)
             dismiss()
         } catch {
-            message = "取り下げられませんでした。\((error as? LocalizedError)?.errorDescription ?? error.localizedDescription)"
+            message = String(localized: L10n.Playlists.communityRemoveFailed(reason: (error as? LocalizedError)?.errorDescription ?? error.localizedDescription))
         }
     }
 }

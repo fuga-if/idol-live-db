@@ -27,6 +27,7 @@ if HERE not in sys.path:
 
 import emit_android  # noqa: E402
 import emit_apple  # noqa: E402
+import emit_rust  # noqa: E402
 import model  # noqa: E402
 import source_json  # noqa: E402
 import stats  # noqa: E402
@@ -38,7 +39,7 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 # 生成器が持つ出力の経路。generate はここを空にしてから作り直す (人が書くコードは置かない)
 OWNED_ROOTS = emit_apple.OWNED_ROOTS + emit_android.OWNED_ROOTS
 # 生成器が持つ 1 ファイルの出力 (同じディレクトリに人が書くファイルもあるので、ファイルだけを持つ)
-OWNED_FILES = (model.TRANSLATION_DOC_PATH,)
+OWNED_FILES = (model.TRANSLATION_DOC_PATH, emit_rust.PATH)
 OUTPUT_PATHS = OWNED_ROOTS + OWNED_FILES
 
 # 生成物の置き場にあっても生成物として扱わないもの (Finder が勝手に作る)
@@ -67,6 +68,7 @@ def emit(catalog):
     files.update(emit_apple.emit(catalog))
     files.update(emit_android.emit(catalog))
     files.update(translation_doc.emit(catalog))
+    files.update(emit_rust.emit(catalog))
     return files
 
 

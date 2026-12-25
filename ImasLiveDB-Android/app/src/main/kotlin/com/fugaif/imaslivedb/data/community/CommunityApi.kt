@@ -18,6 +18,8 @@ import uniffi.imas_core.pollTargetMeta
 import uniffi.imas_core.communityStatsParse
 import android.util.Log
 import com.fugaif.imaslivedb.data.net.WorkerHttpClient
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -132,10 +134,10 @@ class CommunityApi(private val http: WorkerHttpClient) : PollCommenting, Article
 
         /** 終了タブのメニューと並び替えボタンの文言。 */
         val label: String get() = when (this) {
-            DEADLINE -> "締切日順"
-            CREATED -> "作成日順"
-            VOTES -> "票数順"
-            HOT -> "急上昇"
+            DEADLINE -> L10n.Models.pollSortDeadline.text()
+            CREATED -> L10n.Models.pollSortCreated.text()
+            VOTES -> L10n.Models.pollSortVotes.text()
+            HOT -> L10n.Models.pollSortHot.text()
         }
 
         companion object {
@@ -252,7 +254,7 @@ class CommunityApi(private val http: WorkerHttpClient) : PollCommenting, Article
         val voteCount: Int,
         val rank: Int
     ) {
-        val rankLabel: String get() = if (rank == 1) "優勝" else "第${rank}位"
+        val rankLabel: String get() = if (rank == 1) L10n.Models.pollRankWinner.text() else L10n.Models.pollRankPlace(rank = rank).text()
     }
     data class PenlightSet(val key: String, val colors: List<String>, val count: Int)
     data class PenlightResult(val topSets: List<PenlightSet>, val totalVotes: Int)
@@ -975,8 +977,8 @@ class CommunityApi(private val http: WorkerHttpClient) : PollCommenting, Article
                     ?: PollCreateResult.Error(null)
             // 401/403 は「作れない理由」が利用者側にある唯一のケースなので個別に案内する。
             // それ以外 (通信断・5xx) はサーバが本文を返さないこともあるので呼び出し側の既定文言に任せる。
-            code == 401 -> PollCreateResult.Error("お題の作成にはサインインが必要です")
-            code == 403 -> PollCreateResult.Error("この操作は制限されています。")
+            code == 401 -> PollCreateResult.Error(L10n.Errors.pollUnauthorized.text())
+            code == 403 -> PollCreateResult.Error(L10n.Errors.apiBanned.text())
             else -> PollCreateResult.Error(null)
         }
     }

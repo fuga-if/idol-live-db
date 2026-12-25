@@ -35,7 +35,9 @@
 
 use std::collections::HashSet;
 
+use crate::domain::name_translations::{display_name, NameKind};
 use crate::domain::credit_names::{canonical_credit_key, split_credits};
+use crate::domain::display_language::{tr, trf};
 use crate::domain::prng::SplitMix64;
 use crate::domain::quiz_generation::{accuracy_session_result, QuizSessionResult};
 use crate::domain::snapshot::Snapshot;
@@ -143,18 +145,23 @@ impl SongGuessClue {
     }
 }
 
+/// 初出年の札 (「2017年」) の数字だけ。札の「年」は表示する言語で変わる。
+fn year_digits(label: &str) -> &str {
+    label.trim_end_matches(|c: char| !c.is_ascii_digit())
+}
+
 /// 盤面の 1 マスの値。
 fn clue_summary(kind: SongGuessClueKind, verdict: SongGuessVerdict, tokens: &[SongGuessToken]) -> String {
     if verdict == SongGuessVerdict::Unknown || tokens.is_empty() {
         return "—".to_string();
     }
     if kind == SongGuessClueKind::Year {
-        return tokens[0].label.trim_end_matches('年').to_string();
+        return year_digits(&tokens[0].label).to_string();
     }
     let lead = tokens.iter().find(|t| t.is_shared).unwrap_or(&tokens[0]);
     match tokens.len() {
         1 => lead.label.clone(),
-        n => format!("{} 他{}", lead.label, n - 1),
+        n => trf("{name} 他{n}", &[("name", &lead.label), ("n", &(n - 1))]),
     }
 }
 
@@ -236,7 +243,7 @@ fn credit_people(raw: Option<&str>) -> Vec<Keyed> {
         .into_iter()
         .filter_map(|name| {
             let key = canonical_credit_key(&name);
-            (!key.is_empty() && seen.insert(key.clone())).then(|| Keyed { label: key.clone(), key })
+            (!key.is_empty() && seen.insert(key.clone())).then(|| Keyed { label: display_name(NameKind::Creator, &key), key })
         })
         .collect()
 }
@@ -262,7 +269,7 @@ fn song_facts(snap: &Snapshot, song: u32) -> SongFacts {
     let singers = if is_all_song(s) {
         brands
             .iter()
-            .map(|b| Keyed { key: format!("all:{}", b.key), label: format!("{}{ALL_SONG_SUFFIX}", b.label) })
+            .map(|b| Keyed { key: format!("all:{}", b.key), label: format!("{}{}", b.label, tr(ALL_SONG_SUFFIX)) })
             .collect()
     } else {
         snap.song_artists(&s.id, Some("original"))
@@ -292,7 +299,7 @@ fn is_all_song(s: &crate::domain::snapshot::Song) -> bool {
 // ---------------------------------------------------------------------------
 
 fn unknown_tokens() -> Vec<SongGuessToken> {
-    vec![SongGuessToken { label: UNKNOWN_LABEL.to_string(), is_shared: false }]
+    vec![SongGuessToken { label: tr(UNKNOWN_LABEL).to_string(), is_shared: false }]
 }
 
 /// 集合どうしを比べる (ブランド・歌唱・作曲・作詞)。
@@ -331,7 +338,7 @@ pub(crate) fn compare_year(guess: Option<u32>, answer: Option<u32>) -> SongGuess
     SongGuessClue::new(
         kind,
         verdict,
-        vec![SongGuessToken { label: format!("{g}年"), is_shared: verdict == SongGuessVerdict::Match }],
+        vec![SongGuessToken { label: trf("{y}年", &[("y", &g)]), is_shared: verdict == SongGuessVerdict::Match }],
         direction,
     )
 }
@@ -496,9 +503,9 @@ fn candidate(snap: &Snapshot, song: u32) -> SongGuessCandidate {
     let brand = facts.brands.first().map(|b| b.label.clone()).unwrap_or_default();
     let singers: Vec<&str> = facts.singers.iter().map(|k| k.label.as_str()).collect();
     let singer = if singers.len() > 3 {
-        format!("{} ほか{}人", singers[..2].join("・"), singers.len() - 2)
+        trf("{names} ほか{n}人", &[("names", &singers[..2].join(tr("・"))), ("n", &(singers.len() - 2))])
     } else {
-        singers.join("・")
+        singers.join(tr("・"))
     };
     SongGuessCandidate {
         song_id: s.id.clone(),
@@ -512,8 +519,8 @@ fn candidate(snap: &Snapshot, song: u32) -> SongGuessCandidate {
 fn answer_detail(snap: &Snapshot, song: u32) -> String {
     let base = candidate(snap, song).detail;
     match song_facts(snap, song).year {
-        Some(y) if base.is_empty() => format!("{y}年"),
-        Some(y) => format!("{base} · {y}年"),
+        Some(y) if base.is_empty() => trf("{y}年", &[("y", &y)]),
+        Some(y) => trf("{detail} · {y}年", &[("detail", &base), ("y", &y)]),
         None => base,
     }
 }
@@ -532,7 +539,8 @@ pub fn candidates(snap: &Snapshot, query: &str, exclude_song_ids: &[String]) -> 
         .filter(|&i| is_playable(snap, i))
         .map(|i| {
             let s = &snap.songs[i as usize];
-            (needle.tier(&[Some(s.title.as_str()), s.title_kana.as_deref()]), s.reading(), i)
+            let original = snap.original_names.get(NameKind::Song, &s.id);
+            (needle.tier(&[Some(s.title.as_str()), s.title_kana.as_deref(), original]), s.reading(), i)
         })
         .collect();
     hits.sort_unstable();
@@ -591,7 +599,7 @@ fn push_unique(list: &mut Vec<String>, label: &str) {
 fn set_note(kind: SongGuessClueKind, clues: &[&SongGuessClue]) -> SongGuessNote {
     if let Some(hit) = clues.iter().find(|c| c.verdict == SongGuessVerdict::Match) {
         let names: Vec<&str> = hit.tokens.iter().map(|t| t.label.as_str()).collect();
-        return SongGuessNote { kind, state: SongGuessNoteState::Confirmed, value: names.join("、") };
+        return SongGuessNote { kind, state: SongGuessNoteState::Confirmed, value: names.join(tr("、")) };
     }
     let mut includes = Vec::new();
     let mut excludes = Vec::new();
@@ -605,22 +613,22 @@ fn set_note(kind: SongGuessClueKind, clues: &[&SongGuessClue]) -> SongGuessNote 
         }
     }
     let (state, value) = if !includes.is_empty() {
-        (SongGuessNoteState::Narrowed, format!("{}を含む", includes.join("、")))
+        (SongGuessNoteState::Narrowed, trf("{names}を含む", &[("names", &includes.join(tr("、")))]))
     } else if excludes.is_empty() {
         (SongGuessNoteState::Unknown, "？".to_string())
     } else if kind == SongGuessClueKind::Brand {
-        (SongGuessNoteState::Narrowed, format!("{}ではない", excludes.join("・")))
+        (SongGuessNoteState::Narrowed, trf("{names}ではない", &[("names", &excludes.join(tr("・")))]))
     } else {
-        (SongGuessNoteState::Narrowed, format!("{}人は違う", excludes.len()))
+        (SongGuessNoteState::Narrowed, trf("{n}人は違う", &[("n", &excludes.len())]))
     };
     SongGuessNote { kind, state, value }
 }
 
 fn year_note(clues: &[&SongGuessClue]) -> SongGuessNote {
     let kind = SongGuessClueKind::Year;
-    let year_of = |c: &SongGuessClue| c.tokens.first().and_then(|t| t.label.trim_end_matches('年').parse::<u32>().ok());
+    let year_of = |c: &SongGuessClue| c.tokens.first().and_then(|t| year_digits(&t.label).parse::<u32>().ok());
     if let Some(y) = clues.iter().find(|c| c.verdict == SongGuessVerdict::Match).and_then(|c| year_of(c)) {
-        return SongGuessNote { kind, state: SongGuessNoteState::Confirmed, value: format!("{y}年") };
+        return SongGuessNote { kind, state: SongGuessNoteState::Confirmed, value: trf("{y}年", &[("y", &y)]) };
     }
     let (mut lo, mut hi): (Option<u32>, Option<u32>) = (None, None);
     for c in clues {
@@ -632,10 +640,10 @@ fn year_note(clues: &[&SongGuessClue]) -> SongGuessNote {
         }
     }
     let value = match (lo, hi) {
-        (Some(l), Some(h)) if l == h => return SongGuessNote { kind, state: SongGuessNoteState::Confirmed, value: format!("{l}年") },
-        (Some(l), Some(h)) => format!("{l}〜{h}年"),
-        (Some(l), None) => format!("{l}年以降"),
-        (None, Some(h)) => format!("{h}年以前"),
+        (Some(l), Some(h)) if l == h => return SongGuessNote { kind, state: SongGuessNoteState::Confirmed, value: trf("{y}年", &[("y", &l)]) },
+        (Some(l), Some(h)) => trf("{from}〜{to}年", &[("from", &l), ("to", &h)]),
+        (Some(l), None) => trf("{y}年以降", &[("y", &l)]),
+        (None, Some(h)) => trf("{y}年以前", &[("y", &h)]),
         (None, None) => return SongGuessNote { kind, state: SongGuessNoteState::Unknown, value: "？".to_string() },
     };
     SongGuessNote { kind, state: SongGuessNoteState::Narrowed, value }
@@ -703,6 +711,17 @@ mod tests {
             (SongGuessNoteState::Narrowed, "2人は違う"),
             (SongGuessNoteState::Unknown, "？"),
         ]);
+    }
+
+    /// 年の札は表示言語で変わるが、メモが札から読み戻す年は変わらない。
+    #[test]
+    fn year_note_reads_the_korean_label() {
+        crate::domain::display_language::tests::in_korean(|| {
+            let rows = vec![row_with(vec![compare_year(Some(2016), Some(2018)), compare_year(Some(2020), Some(2018))])];
+            assert_eq!(rows[0].clues[0].tokens[0].label, "2016년");
+            assert_eq!(rows[0].clues[0].summary, "2016");
+            assert_eq!(song_guess_notes(&rows)[2].value, "2017~2019년");
+        });
     }
 
     #[test]

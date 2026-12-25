@@ -43,6 +43,9 @@ import com.fugaif.imaslivedb.data.lyrics.LyricSubmissionDrafts
 import com.fugaif.imaslivedb.data.lyrics.LyricsApi
 import com.fugaif.imaslivedb.data.model.Song
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.chatgpt.CallSheetImportSheet
 import com.fugaif.imaslivedb.ui.designsystem.ImasButton
 import com.fugaif.imaslivedb.ui.designsystem.ImasButtonRole
@@ -149,13 +152,13 @@ fun LyricSubmissionScreen(song: Song, onDismiss: () -> Unit) {
                 LyricSubmissionDrafts.clear(song.id)
                 isSaving = false
                 sentMessage = if (published) {
-                    "歌詞を公開しました。運営があとから確認します。ありがとうございました。"
+                    L10n.Songs.lyricPublished.text()
                 } else {
-                    "この曲には歌詞があるので、直しの提案として運営が確認します。ありがとうございました。"
+                    L10n.Songs.lyricProposed.text()
                 }
             } catch (e: Exception) {
                 isSaving = false
-                errorMessage = "時間をおいてもう一度お試しください。(${e.message})"
+                errorMessage = L10n.Common.errorTryLater(reason = e.message.toString()).text()
             }
         }
     }
@@ -169,7 +172,7 @@ fun LyricSubmissionScreen(song: Song, onDismiss: () -> Unit) {
             val reading = LyricsCardOcr.read(images)
             isReading = false
             if (reading.text.isEmpty()) {
-                ocrMessage = "明るい所で、歌詞カードが画面いっぱいに写るように撮ってください。"
+                ocrMessage = L10n.Songs.lyricScanTakeHint.text()
             } else {
                 val current = LyricSubmissionDrafts.draft(song.id).text
                 LyricSubmissionDrafts.setText(song.id, lyricOcrAppend(current, reading.text))
@@ -190,11 +193,11 @@ fun LyricSubmissionScreen(song: Song, onDismiss: () -> Unit) {
                     onCancel = { requestDismiss() },
                     onSubmit = { submit() }
                 ),
-                title = "歌詞を投稿"
+                title = L10n.Songs.lyricSubmitTitle.resolve()
             )
             ImasFormPage(Modifier.weight(1f), dismissKeyboardOnScroll = false) {
                 ImasFormCard {
-                    ImasFormField(label = "曲", imprint = "SONG", icon = Icons.Filled.MusicNote) {
+                    ImasFormField(label = L10n.Songs.song.resolve(), imprint = "SONG", icon = Icons.Filled.MusicNote) {
                         Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gapTight)) {
                             Text(song.title)
                             val singer = song.singerLabel
@@ -207,8 +210,8 @@ fun LyricSubmissionScreen(song: Song, onDismiss: () -> Unit) {
 
                 ImasFormCard {
                     ImasFormLink(
-                        label = "投稿ガイドライン",
-                        value = "投稿できるもの・できないもの",
+                        label = L10n.Songs.lyricGuideline.resolve(),
+                        value = L10n.Songs.lyricGuidelineDetail.resolve(),
                         onClick = { showGuide = true },
                         imprint = "GUIDE",
                         icon = Icons.Filled.Book
@@ -243,7 +246,7 @@ fun LyricSubmissionScreen(song: Song, onDismiss: () -> Unit) {
                 // ChatGPT とつないでいる人にだけ出す (つないでいない人に入口を増やさない)。
                 if (chatGpt.canUsePlan) {
                     ImasButton(
-                        title = "コール表の画像から下書き",
+                        title = L10n.Songs.callFromImage.resolve(),
                         onClick = { showCallSheet = true },
                         icon = Icons.Filled.DocumentScanner,
                         role = ImasButtonRole.SECONDARY,
@@ -259,16 +262,16 @@ fun LyricSubmissionScreen(song: Song, onDismiss: () -> Unit) {
 
                 ImasFormCard {
                     ImasFormToggle(
-                        label = "確認",
+                        label = L10n.Songs.lyricConfirm.resolve(),
                         imprint = "CHECK",
-                        title = "投稿ガイドラインを読み、それに沿って入力しました",
+                        title = L10n.Songs.lyricConfirmLabel.resolve(),
                         isOn = agreed,
                         onCheckedChange = { setAgreed(it) }
                     )
                 }
 
                 ImasText(
-                    "送った歌詞はすぐに公開され、運営があとから確認します。歌詞サイトや他のサービスから写した歌詞は、公開後でも削除し、投稿した人のアカウントを止めることがあります。聴き取りの書き起こしも投稿できません。",
+                    L10n.Songs.lyricSubmitFooter.resolve(),
                     ImasTextRole.NOTE
                 )
             }
@@ -277,15 +280,15 @@ fun LyricSubmissionScreen(song: Song, onDismiss: () -> Unit) {
             if (rubyEditor.focused) {
                 ImasSuggestionBar(
                     icon = Icons.Filled.TextFields,
-                    title = "ルビを付ける",
-                    detail = if (rubyEditor.selected == null) "歌詞の字を選んでください" else null,
+                    title = L10n.Songs.lyricRubyButton.resolve(),
+                    detail = if (rubyEditor.selected == null) L10n.Songs.lyricRubySelectFirst.resolve() else null,
                     onClick = { rubyEditor.ask(rubyEditor.selected) },
                     style = ImasSuggestionBarStyle.PROMINENT,
                     isEnabled = rubyEditor.selected != null
                 )
             }
         }
-        ImasSavingOverlay(isSaving || isReading, label = if (isReading) "読み取り中" else "送信中")
+        ImasSavingOverlay(isSaving || isReading, label = if (isReading) L10n.Songs.lyricScanning.resolve() else L10n.Common.statusSending.resolve())
     }
 
     ImasDiscardConfirmation(
@@ -294,11 +297,11 @@ fun LyricSubmissionScreen(song: Song, onDismiss: () -> Unit) {
         onDiscard = { confirmDiscard = false; LyricSubmissionDrafts.clear(song.id); onDismiss() }
     )
 
-    ImasErrorAlert(message = errorMessage, onDismiss = { errorMessage = null }, title = "送信できませんでした")
-    ImasErrorAlert(message = ocrMessage, onDismiss = { ocrMessage = null }, title = "文字を読み取れませんでした")
+    ImasErrorAlert(message = errorMessage, onDismiss = { errorMessage = null }, title = L10n.Common.errorSendFailed.resolve())
+    ImasErrorAlert(message = ocrMessage, onDismiss = { ocrMessage = null }, title = L10n.Songs.lyricScanFailed.resolve())
 
     ImasCompletionAlert(
-        title = "歌詞を送りました",
+        title = L10n.Songs.lyricSent.resolve(),
         message = sentMessage,
         onDismiss = { sentMessage = null; onDismiss() }
     )
@@ -331,7 +334,7 @@ private fun OcrButtons(canUseCamera: Boolean, enabled: Boolean, onCamera: () -> 
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
             if (canUseCamera) {
                 ImasButton(
-                    title = "歌詞カードを撮る",
+                    title = L10n.Songs.lyricTakePhoto.resolve(),
                     onClick = onCamera,
                     modifier = Modifier.weight(1f),
                     icon = Icons.Filled.DocumentScanner,
@@ -341,7 +344,7 @@ private fun OcrButtons(canUseCamera: Boolean, enabled: Boolean, onCamera: () -> 
                 )
             }
             ImasButton(
-                title = "写真から読む",
+                title = L10n.Songs.lyricScanPhoto.resolve(),
                 onClick = onPickPhotos,
                 modifier = Modifier.weight(1f),
                 icon = Icons.Filled.PhotoLibrary,
@@ -356,7 +359,7 @@ private fun OcrButtons(canUseCamera: Boolean, enabled: Boolean, onCamera: () -> 
             modifier = Modifier.padding(top = DS.Space.gapTight)
         )
         ImasText(
-            "文字の読み取りは端末の中だけで行い、写真はどこにも送りません。",
+            L10n.Songs.lyricScanPrivacyPhoto.resolve(),
             ImasTextRole.NOTE,
             color = DS.ink3
         )
@@ -374,12 +377,11 @@ private fun IssueNotes(
 ) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(DS.Space.gapTight)) {
         if (lineCount > 0u) {
-            ImasText("$lineCount 行 · $charCount / ${lyricSubmissionMaxChars()} 字", ImasTextRole.NOTE)
+            ImasText(L10n.Songs.lyricSize(lines = lineCount.toInt(), chars = charCount.toInt(), max = lyricSubmissionMaxChars().toInt()).resolve(), ImasTextRole.NOTE)
         }
         if (doubtfulLines.isNotEmpty()) {
             Text(
-                "読み取りに自信の無い行があります。歌詞カードと見比べてください:\n" +
-                    doubtfulLines.take(12).joinToString("\n") { "・$it" },
+                L10n.Songs.lyricScanUnsure(lines = doubtfulLines.take(12).joinToString("\n") { "・$it" }).resolve(),
                 style = ImasTextRole.NOTE.style.copy(fontWeight = FontWeight.SemiBold),
                 color = DS.ink2
             )
@@ -393,7 +395,7 @@ private fun IssueNotes(
                 )
                 if (issue is LyricSubmissionIssue.RubyLikeLines) {
                     ImasButton(
-                        title = "この行を消す",
+                        title = L10n.Songs.lyricRemoveLine.resolve(),
                         onClick = {
                             LyricSubmissionDrafts.update(songId) {
                                 it.copy(text = lyricRemoveLines(it.text, lyricRubyLikeLines(it.text)))
@@ -428,24 +430,24 @@ private fun LyricsRubyFields(
         if (selection.collapsed) null else text.codePointCount(0, selection.min) until text.codePointCount(0, selection.max)
 
     ImasFormSelectableTextArea(
-        label = "歌詞",
+        label = L10n.Songs.lyrics.resolve(),
         value = field,
         onValueChange = {
             field = it
             state.selected = if (it.selection.collapsed) null else it.text.codePointCount(0, it.selection.min) until it.text.codePointCount(0, it.selection.max)
             if (it.text != text) onTextChange(it.text)
         },
-        prompt = "1 行ずつ改行して入力してください",
+        prompt = L10n.Songs.lyricPlaceholder.resolve(),
         modifier = Modifier.onFocusChanged { state.focused = it.hasFocus },
         imprint = "LYRICS",
         selectionActions = listOf(
-            ImasTextSelectionAction("ルビ") { range -> state.ask(codepoints(range)) }
+            ImasTextSelectionAction(L10n.Songs.lyricRubyShort.resolve()) { range -> state.ask(codepoints(range)) }
         )
     )
-    ImasFormField(label = "読み仮名を付ける", imprint = "RUBY", icon = Icons.Filled.TextFields) {
+    ImasFormField(label = L10n.Songs.lyricRubyAdd.resolve(), imprint = "RUBY", icon = Icons.Filled.TextFields) {
         val selected = codepoints(field.selection)
         ImasButton(
-            title = if (selected == null) "歌詞の字を選んでください" else "選んだ字に読み仮名を付ける",
+            title = if (selected == null) L10n.Songs.lyricRubySelectFirst.resolve() else L10n.Songs.lyricRubyAddSelected.resolve(),
             onClick = { state.ask(selected) },
             role = ImasButtonRole.SECONDARY,
             size = ImasButtonSize.SMALL,
@@ -491,18 +493,18 @@ private class RubyEditorState {
 private fun RubySection(songId: String, text: String, rubies: List<RubyMark>) {
     if (rubies.isEmpty()) return
     ImasFormCard {
-        ImasFormField(label = "読み仮名", imprint = "RUBY", icon = Icons.Filled.TextFields) {
+        ImasFormField(label = L10n.Songs.lyricRuby.resolve(), imprint = "RUBY", icon = Icons.Filled.TextFields) {
             Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gapTight)) {
                 rubies.forEachIndexed { index, mark ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(DS.Space.gap), verticalAlignment = Alignment.CenterVertically) {
                         Text("${mark.base} → ${mark.reading}")
                         if (!lyricRubyMarkFound(text, mark)) {
-                            ImasText("歌詞に見つかりません", ImasTextRole.NOTE, color = DS.danger)
+                            ImasText(L10n.Songs.lyricRubyMissing.resolve(), ImasTextRole.NOTE, color = DS.danger)
                         }
                         Spacer(Modifier.weight(1f))
                         ImasIconButton(
                             icon = Icons.Filled.Close,
-                            label = "${mark.base} の読み仮名を外す",
+                            label = L10n.Songs.lyricRubyRemoveA11y(text = mark.base).resolve(),
                             size = ImasIconButtonSize.SMALL,
                             style = ImasIconButtonStyle.PLAIN,
                             onClick = {
@@ -526,11 +528,11 @@ private fun RubySection(songId: String, text: String, rubies: List<RubyMark>) {
 private fun PreviewSection(text: String, markup: String) {
     if (text.isBlank()) return
     ImasFormCard {
-        ImasFormField(label = "見本", imprint = "PREVIEW", icon = Icons.Filled.Visibility) {
+        ImasFormField(label = L10n.Songs.lyricPreview.resolve(), imprint = "PREVIEW", icon = Icons.Filled.Visibility) {
             Column(verticalArrangement = Arrangement.spacedBy(DS.Space.note)) {
                 ImasRubyPreview(text = markup)
                 ImasText(
-                    "写真から読んだ字は、形の似た別の字 (嵐→風 など) になっていることがあります。送る前に 1 行ずつ見直してください。",
+                    L10n.Songs.lyricScanCheck.resolve(),
                     ImasTextRole.NOTE,
                     color = DS.ink3
                 )
@@ -559,20 +561,20 @@ private fun RubyReadingDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("読み仮名") },
+        title = { Text(L10n.Songs.lyricRuby.resolve()) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gapTight)) {
-                Text("歌詞カードに振られている読み仮名だけを付けてください。")
+                Text(L10n.Songs.lyricRubyFooter.resolve())
                 OutlinedTextField(
                     value = reading,
                     onValueChange = onReadingChange,
-                    placeholder = { Text("歌詞カードに振られている読み", color = DS.ink3) },
+                    placeholder = { Text(L10n.Songs.lyricRubyPrompt.resolve(), color = DS.ink3) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
             }
         },
-        confirmButton = { ImasButton(title = "付ける", onClick = onConfirm, role = ImasButtonRole.PLAIN, size = ImasButtonSize.SMALL) },
-        dismissButton = { ImasButton(title = "キャンセル", onClick = onDismiss, role = ImasButtonRole.PLAIN, size = ImasButtonSize.SMALL) }
+        confirmButton = { ImasButton(title = L10n.Songs.lyricRubyApply.resolve(), onClick = onConfirm, role = ImasButtonRole.PLAIN, size = ImasButtonSize.SMALL) },
+        dismissButton = { ImasButton(title = L10n.Common.actionCancel.resolve(), onClick = onDismiss, role = ImasButtonRole.PLAIN, size = ImasButtonSize.SMALL) }
     )
 }

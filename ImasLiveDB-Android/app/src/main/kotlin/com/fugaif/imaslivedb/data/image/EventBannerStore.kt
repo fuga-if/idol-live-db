@@ -3,6 +3,8 @@ package com.fugaif.imaslivedb.data.image
 import android.content.Context
 import android.graphics.BitmapFactory
 import android.util.Log
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -73,7 +75,7 @@ class EventBannerStore(context: Context) {
     suspend fun setSource(urlString: String) {
         val trimmed = urlString.trim()
         if (!isHttpUrl(trimmed)) {
-            _state.value = _state.value.copy(statusMessage = "URL が正しくありません")
+            _state.value = _state.value.copy(statusMessage = L10n.Errors.bannerBadUrl.text())
             return
         }
         prefs.edit().putString(KEY_SOURCE, trimmed).apply()
@@ -93,16 +95,16 @@ class EventBannerStore(context: Context) {
             if (!force && last > 0 && System.currentTimeMillis() - last < AUTO_INTERVAL_MS) return
             _state.value = _state.value.copy(
                 isSyncing = true,
-                statusMessage = if (force) "読み込み中…" else _state.value.statusMessage,
+                statusMessage = if (force) L10n.Models.bannerLoading.text() else _state.value.statusMessage,
             )
 
             val remote = runCatching { parse(fetchBytes(URL(source))) }.getOrElse {
                 Log.w(TAG, "バナーの JSON を読めなかった", it)
-                _state.value = _state.value.copy(isSyncing = false, statusMessage = "読み込めませんでした (${it.message ?: "通信エラー"})")
+                _state.value = _state.value.copy(isSyncing = false, statusMessage = L10n.Errors.bannerFailed(reason = it.message ?: L10n.Errors.apiTransport.text()).text())
                 return
             }
             if (remote == null) {
-                _state.value = _state.value.copy(isSyncing = false, statusMessage = "JSON の形式が正しくありません")
+                _state.value = _state.value.copy(isSyncing = false, statusMessage = L10n.Errors.bannerBadJson.text())
                 return
             }
 
@@ -152,9 +154,12 @@ class EventBannerStore(context: Context) {
             withContext(Dispatchers.IO) { writeIndex(next) }
             val now = System.currentTimeMillis()
             prefs.edit().putLong(KEY_LAST_SYNC, now).apply()
-            var message = "${next.size} 件"
-            if (added > 0) message += " (新しく $added 件)"
-            if (failed > 0) message += "・取り込めなかった $failed 件"
+            val message = when {
+                added > 0 && failed > 0 -> L10n.Models.bannerDoneAddedFailed(total = next.size, added = added, failed = failed).text()
+                added > 0 -> L10n.Models.bannerDoneAdded(total = next.size, added = added).text()
+                failed > 0 -> L10n.Models.bannerDoneFailed(total = next.size, failed = failed).text()
+                else -> L10n.Models.bannerDone(total = next.size).text()
+            }
             _state.value = _state.value.copy(
                 entries = next, isSyncing = false, statusMessage = message, lastSyncAtMillis = now,
             )

@@ -24,7 +24,7 @@ struct NoteSetlistSongPicker: View {
     var body: some View {
         NavigationStack {
             content
-                .navigationTitle("差し込む曲")
+                .navigationTitle(String(localized: L10n.Notes.setlistTitle))
                 .navigationBarTitleDisplayMode(.inline)
                 .imasSheetToolbar(.select(canFinish: !picked.isEmpty, onCancel: { dismiss() }, onFinish: insert))
         }
@@ -36,22 +36,22 @@ struct NoteSetlistSongPicker: View {
     private var content: some View {
         switch phase {
         case .loading:
-            ImasLoadingState(title: "セトリを読み込んでいます")
+            ImasLoadingState(title: String(localized: L10n.Notes.setlistLoading))
         case .empty:
-            ImasEmptyState(systemImage: "list.number", title: "セトリがまだありません",
-                           message: "この公演はセトリが登録されていないので、曲を差し込めません。")
+            ImasEmptyState(systemImage: "list.number", title: String(localized: L10n.Notes.setlistEmptyTitle),
+                           message: String(localized: L10n.Notes.setlistEmptyMessage))
         case .ready:
             ImasFormPage {
                 let allPicked = picked.count == songs.count
-                ImasSectionHeader(picked.isEmpty ? showName : "\(picked.count) 曲を選んでいます", style: .small,
-                                  actionTitle: allPicked ? "全部外す" : "全部選ぶ",
+                ImasSectionHeader(picked.isEmpty ? showName : String(localized: L10n.Notes.setlistPicked(count: picked.count)), style: .small,
+                                  actionTitle: allPicked ? String(localized: L10n.Notes.setlistDeselectAll) : String(localized: L10n.Notes.setlistSelectAll),
                                   actionSystemImage: allPicked ? "circle" : "checkmark.circle") {
                     picked = allPicked ? [] : Set(songs.map(\.position))
                 }
                 ForEach(sections, id: \.self) { section in
                     sectionView(section)
                 }
-                ImasNote("選んだ曲は 1 曲ずつのカードで入ります。カードの間に感想を書けます。何も書かなければ、つながった 1 つの表に見えます。")
+                ImasNote(String(localized: L10n.Notes.setlistNote))
             }
         }
     }
@@ -61,7 +61,7 @@ struct NoteSetlistSongPicker: View {
         let positions = section.songs.map(\.position)
         let all = positions.allSatisfy(picked.contains)
         if !section.title.isEmpty {
-            ImasSectionHeader(section.title, style: .small, actionTitle: all ? "外す" : "まとめて選ぶ") {
+            ImasSectionHeader(section.title, style: .small, actionTitle: all ? String(localized: L10n.Notes.setlistDeselect) : String(localized: L10n.Notes.setlistSelect)) {
                 if all { picked.subtract(positions) } else { picked.formUnion(positions) }
             }
         }

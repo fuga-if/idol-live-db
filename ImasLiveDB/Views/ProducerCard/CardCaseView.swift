@@ -42,14 +42,14 @@ struct CardCaseView: View {
             } else if cards.isEmpty {
                 ImasEmptyState(
                     systemImage: "tray",
-                    title: "まだ名刺がありません",
-                    message: "会場で相手の P名刺の QR を読むか、紙の名刺を撮って取り込むと、受け取った公演ごとにここへしまわれます。",
-                    actionTitle: "QR を読む",
+                    title: String(localized: L10n.ProducerCard.caseEmptyTitle),
+                    message: String(localized: L10n.ProducerCard.caseEmptyMessage),
+                    actionTitle: String(localized: L10n.ProducerCard.actionScanQr),
                     action: { showingExchange = true }
                 )
                 .plainRow(background: DS.bg)
             } else {
-                ImasListSummary(count: cards.count, unit: "枚")
+                ImasListSummary(count: cards.count, unit: String(localized: L10n.ProducerCard.caseUnit))
                     .plainRow(background: DS.bg)
                 ForEach(sections, id: \.self) { section in
                     sectionHeader(section)
@@ -65,17 +65,17 @@ struct CardCaseView: View {
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .background(DS.bg.ignoresSafeArea())
-        .navigationTitle("名刺入れ")
+        .navigationTitle(String(localized: L10n.ProducerCard.caseTitle))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
-                    Button { showingExchange = true } label: { Label("QR を読む", systemImage: "qrcode.viewfinder") }
-                    Button { showingPaper = true } label: { Label("紙の名刺を取り込む", systemImage: "camera") }
+                    Button { showingExchange = true } label: { Label(String(localized: L10n.ProducerCard.actionScanQr), systemImage: "qrcode.viewfinder") }
+                    Button { showingPaper = true } label: { Label(String(localized: L10n.ProducerCard.caseImportPaper), systemImage: "camera") }
                 } label: {
                     Image(systemName: "plus")
                 }
-                .accessibilityLabel("名刺を足す")
+                .accessibilityLabel(String(localized: L10n.ProducerCard.caseAddA11y))
             }
         }
         .navigationDestination(item: $openCard) { card in
@@ -91,7 +91,7 @@ struct CardCaseView: View {
         .sheet(isPresented: $showingPaper) {
             PaperCardImportView()
         }
-        .imasErrorAlert("名刺を消せませんでした", message: $error)
+        .imasErrorAlert(String(localized: L10n.ProducerCard.caseDeleteFailed), message: $error)
         .task { await load() }
         .onReceive(NotificationCenter.default.publisher(for: .producerCardsChanged)) { _ in
             Task { await load() }
@@ -150,10 +150,10 @@ struct CardCaseView: View {
     @ViewBuilder
     private func sectionHeader(_ section: CardCaseSection) -> some View {
         let show = section.showId.flatMap { directory.shows[$0] }
-        let count = "\(section.entryIds.count)枚"
+        let count = String(localized: L10n.ProducerCard.count(count: section.entryIds.count))
         ImasStubRow(
             date: ImasStubDate(section.date),
-            title: show?.label ?? "公演に紐づかない名刺",
+            title: show?.label ?? String(localized: L10n.ProducerCard.caseNoShow),
             subtitle: [show?.venue, count].compactMap { $0 }.joined(separator: " · ")
         )
         .padding(.top, DS.Space.gapLoose)
@@ -186,16 +186,16 @@ struct CardCaseView: View {
             leading = .icon(card.sourceValue == .paper ? "doc.text.image" : "person.text.rectangle", tone: .neutral)
         }
         var subtitle = content.map { ProducerCardDisplay.summaryLine($0, directory: directory) } ?? ""
-        if card.sourceValue == .paper { subtitle = subtitle.isEmpty ? "紙の名刺" : "紙の名刺 · \(subtitle)" }
+        if card.sourceValue == .paper { subtitle = subtitle.isEmpty ? String(localized: L10n.ProducerCard.paper) : String(localized: L10n.ProducerCard.casePaperWithSummary(summary: subtitle)) }
         return Button {
             openCard = card
         } label: {
             ImasRow(
-                title: content?.name ?? "読めない名刺",
+                title: content?.name ?? String(localized: L10n.ProducerCard.caseUnreadable),
                 subtitle: subtitle.isEmpty ? nil : subtitle,
                 leading: leading,
                 leadBar: lead.map { ImasRowLeadBar(seed: $0.color, brand: brand?.color) },
-                trailing: shared ? .badge(ImasBadge(text: "担当被り", kind: .new)) : .none
+                trailing: shared ? .badge(ImasBadge(text: String(localized: L10n.ProducerCard.caseSharedOshi), kind: .new)) : .none
             ) {
                 if meeting?.badge != nil || meeting?.ordinalLabel != nil {
                     HStack(spacing: DS.Space.gapTight) {
@@ -213,8 +213,8 @@ struct CardCaseView: View {
         .listRowBackground(DS.surface)
         .listRowSeparatorTint(DS.sep)
         .imasSwipe(
-            leading: [ImasSwipeAction(.memo, title: "メモ") { memoTarget = card }],
-            trailing: [ImasSwipeAction(.delete, title: "削除") { Task { await delete(card) } }]
+            leading: [ImasSwipeAction(.memo, title: String(localized: L10n.ProducerCard.memo)) { memoTarget = card }],
+            trailing: [ImasSwipeAction(.delete, title: String(localized: L10n.ProducerCard.actionDelete)) { Task { await delete(card) } }]
         )
     }
 
@@ -276,15 +276,15 @@ struct CardMemoEditorView: View {
         NavigationStack {
             ImasFormPage {
                 ImasFormCard {
-                    ImasFormTextArea(label: "メモ", text: $memo, prompt: "物販列で隣。蒼い鳥の話で盛り上がった", autofocus: true)
+                    ImasFormTextArea(label: String(localized: L10n.ProducerCard.memo), text: $memo, prompt: String(localized: L10n.ProducerCard.memoPrompt), autofocus: true)
                 }
-                ImasNote("メモは端末の中だけに置きます。相手には見えません。")
+                ImasNote(String(localized: L10n.ProducerCard.memoPrivateNote))
             }
-            .navigationTitle(card.card?.name ?? "メモ")
+            .navigationTitle(card.card?.name ?? String(localized: L10n.ProducerCard.memo))
             .navigationBarTitleDisplayMode(.inline)
             .imasSheetToolbar(.edit(canSave: !isSaving, onCancel: { dismiss() }, onSave: { Task { await save() } }))
-            .imasSavingOverlay(isSaving, label: "保存中")
-            .imasErrorAlert("メモを保存できませんでした", message: $error)
+            .imasSavingOverlay(isSaving, label: String(localized: L10n.Common.statusSaving))
+            .imasErrorAlert(String(localized: L10n.ProducerCard.memoSaveFailed), message: $error)
         }
     }
 

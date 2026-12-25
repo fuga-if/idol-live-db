@@ -32,7 +32,7 @@ struct ImasSuggestionBar: View {
     /// 右端の閉じる記号。渡すと表示し、押すとこれを呼ぶ (提案そのものを隠す)。
     /// `label` を渡すと読み上げを差し替える (既定「提案を閉じる」)。
     var onDismiss: (() -> Void)? = nil
-    var dismissLabel: String = "提案を閉じる"
+    var dismissLabel: String = String(localized: L10n.Design.suggestionDismissA11y)
 
     var body: some View {
         HStack(spacing: 0) {

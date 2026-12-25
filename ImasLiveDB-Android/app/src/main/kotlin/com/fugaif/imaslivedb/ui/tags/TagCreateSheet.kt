@@ -16,6 +16,9 @@ import androidx.compose.ui.platform.LocalContext
 import com.fugaif.imaslivedb.data.auth.startCommunityEdit
 import com.fugaif.imaslivedb.data.community.CommunityApi
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.designsystem.ImasChipFlow
 import com.fugaif.imaslivedb.ui.designsystem.ImasFilterChip
 import com.fugaif.imaslivedb.ui.designsystem.ImasFormCard
@@ -72,9 +75,9 @@ fun TagCreateSheet(
         // 導線を隠しきれないので、無反応にすると原因が分からない。
         module.authService.state.value.startCommunityEdit(
             promptLogin = {
-                errorMessage = "タグの作成にはサインインが必要です(設定画面からサインインしてください)"
+                errorMessage = L10n.Tags.createSignIn.text()
             },
-            onBanned = { errorMessage = "この操作は制限されています。" }
+            onBanned = { errorMessage = L10n.Tags.restricted.text() }
         ) {
             isSaving = true
             scope.launch {
@@ -107,11 +110,11 @@ fun TagCreateSheet(
                     }
                     is CommunityApi.TagCreateResult.RateLimited -> {
                         isSaving = false
-                        errorMessage = "1日10件まで作成できます。明日試してください"
+                        errorMessage = L10n.Tags.createLimit.text()
                     }
                     is CommunityApi.TagCreateResult.Error -> {
                         isSaving = false
-                        errorMessage = result.message ?: "作成に失敗しました"
+                        errorMessage = result.message ?: L10n.Tags.createFailed.text()
                     }
                 }
             }
@@ -122,36 +125,36 @@ fun TagCreateSheet(
         Column(Modifier.fillMaxWidth()) {
             ImasSheetToolbar(
                 kind = ImasSheetToolbarKind.Edit(canSave = isValid && !isSaving, isSaving = isSaving, onCancel = onDismiss, onSave = { submit() }),
-                title = "新規タグ作成"
+                title = L10n.Tags.createTitle.resolve()
             )
             ImasFormPage(Modifier.weight(1f)) {
                 ImasFormCard {
                     ImasFormTextField(
-                        label = "タグ名(1〜${nameLimit}文字)",
+                        label = L10n.Tags.formNameLimit(limit = nameLimit.toInt()).resolve(),
                         text = name,
                         onTextChange = { name = inputClamp(InputField.TAG_NAME, it) },
                         imprint = "NAME",
                         limit = nameLimit.toInt(),
                         count = inputLength(InputField.TAG_NAME, name).toInt(),
-                        countUnit = "文字",
+                        countUnit = L10n.Tags.unitChars.resolve(),
                         // 前と同じく、空白だけ (name.isNotEmpty() だが trim 後は無効) の時だけ赤くする。
                         isError = name.isNotEmpty() && !isValid
                     )
                     ImasFormTextArea(
-                        label = "説明文(任意)",
+                        label = L10n.Tags.formDescriptionForm.resolve(),
                         text = description,
                         onTextChange = { description = inputClamp(InputField.TAG_DESCRIPTION, it) },
-                        prompt = "説明文(任意)",
+                        prompt = L10n.Tags.formDescriptionForm.resolve(),
                         imprint = "DESCRIPTION"
                     )
-                    ImasFormField(label = "カテゴリ(任意)", imprint = "CATEGORY") {
+                    ImasFormField(label = L10n.Tags.formCategoryForm.resolve(), imprint = "CATEGORY") {
                         ImasChipFlow {
                             categoryOptions.forEach { (value, label) ->
                                 ImasFilterChip(label = label, selected = category == value, onClick = { category = value })
                             }
                         }
                     }
-                    ImasFormField(label = "色(任意)", imprint = "COLOR") {
+                    ImasFormField(label = L10n.Tags.formColorForm.resolve(), imprint = "COLOR") {
                         TagColorPicker(selectedHex = color, onSelect = { color = it })
                     }
                 }

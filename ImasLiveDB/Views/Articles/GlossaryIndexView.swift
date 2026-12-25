@@ -13,10 +13,10 @@ struct GlossaryIndexView: View {
         case songTag = "song_tag", idolTag = "idol_tag", unitTag = "unit_tag", term = "term"
         var label: String {
             switch self {
-            case .songTag: "曲"
-            case .idolTag: "アイドル"
-            case .unitTag: "ユニット"
-            case .term: "言葉"
+            case .songTag: String(localized: L10n.Articles.glossaryTabSong)
+            case .idolTag: String(localized: L10n.Articles.glossaryTabIdol)
+            case .unitTag: String(localized: L10n.Articles.glossaryTabUnit)
+            case .term: String(localized: L10n.Articles.glossaryTabTerm)
             }
         }
     }
@@ -33,7 +33,7 @@ struct GlossaryIndexView: View {
                 VStack(alignment: .leading, spacing: DS.Space.gap) {
                     ImasSegmented(options: Pool.allCases, selection: $pool) { $0.label }
                     if let view {
-                        ImasNote("\(view.total) 語・記事あり \(view.withArticle) 語")
+                        ImasNote(String(localized: L10n.Articles.glossaryCount(total: Int(view.total), written: Int(view.withArticle))))
                     }
                 }
                 .imasArticleRow()
@@ -41,13 +41,13 @@ struct GlossaryIndexView: View {
             if isLoading && view == nil {
                 ImasInlineLoading().imasArticleRow()
             } else if failed && view == nil {
-                ImasEmptyState(.failed, title: "読み込めませんでした", actionTitle: "もう一度") {
+                ImasEmptyState(.failed, title: String(localized: L10n.Articles.glossaryLoadFailed), actionTitle: String(localized: L10n.Articles.loadErrorAction)) {
                     Task { await load(force: true) }
                 }
                 .imasArticleRow()
             } else if let view, view.sections.isEmpty {
-                ImasEmptyState(.empty, title: pool == .term ? "まだ言葉のページはありません" : "まだありません",
-                               message: pool == .term ? "記事の中で [[言葉]] と書くと、ここに並びます。" : nil)
+                ImasEmptyState(.empty, title: pool == .term ? String(localized: L10n.Articles.glossaryEmptyTermTitle) : String(localized: L10n.Articles.glossaryEmptyTitle),
+                               message: pool == .term ? String(localized: L10n.Articles.glossaryEmptyTermMessage) : nil)
                     .imasArticleRow()
             } else if let view {
                 ForEach(view.sections, id: \.label) { section in
@@ -65,7 +65,7 @@ struct GlossaryIndexView: View {
             }
         }
         .imasList()
-        .navigationTitle("用語辞典")
+        .navigationTitle(String(localized: L10n.Articles.glossaryTitle))
         .refreshable { await load(force: true) }
         .task(id: pool) { await load(force: false) }
         .trackScreen("article_index")
@@ -73,9 +73,9 @@ struct GlossaryIndexView: View {
 
     private var unit: String {
         switch pool {
-        case .songTag: "曲"
-        case .idolTag: "人"
-        case .unitTag: "組"
+        case .songTag: String(localized: L10n.Articles.glossaryUnitSong)
+        case .idolTag: String(localized: L10n.Articles.glossaryUnitIdol)
+        case .unitTag: String(localized: L10n.Articles.glossaryUnitUnit)
         case .term: ""
         }
     }

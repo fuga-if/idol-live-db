@@ -11,6 +11,8 @@ import com.fugaif.imaslivedb.data.chatgpt.AssistantExecutor
 import com.fugaif.imaslivedb.data.chatgpt.AssistantRunner
 import com.fugaif.imaslivedb.data.chatgpt.ChatGptPlanService
 import com.fugaif.imaslivedb.data.chatgpt.ChatSessionStore
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.producercard.PaperCardCodeReader
 import java.util.UUID
 import kotlinx.coroutines.CancellationException
@@ -209,14 +211,14 @@ class AssistantController(
         attachments = emptyList()
         // 画像を添えなかった発言には、直前に画像を送った番の画像を付け直す (「さっきの画像で」と続けて頼める)。
         val carried = if (images.isEmpty()) turns.lastOrNull { it.sent.isNotEmpty() }?.sent.orEmpty() else emptyList()
-        val turn = AssistantTurn(nextKey++, order.trim(), images, AssistantTurnState.Running("考えています…"), carried)
+        val turn = AssistantTurn(nextKey++, order.trim(), images, AssistantTurnState.Running(L10n.Assistant.chatThinking.text()), carried)
         turns = turns + turn
         start(turn)
     }
 
     fun retry(turn: AssistantTurn) {
         if (isRunning || turns.lastOrNull()?.key != turn.key) return
-        val running = turn.copy(state = AssistantTurnState.Running("考えています…"))
+        val running = turn.copy(state = AssistantTurnState.Running(L10n.Assistant.chatThinking.text()))
         update(turn.key) { running }
         start(running)
     }

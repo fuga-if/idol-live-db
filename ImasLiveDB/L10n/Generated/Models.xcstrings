@@ -1,0 +1,2144 @@
+{
+  "sourceLanguage" : "ja",
+  "strings" : {
+    "models.badge.bronze" : {
+      "comment" : "編集の貢献のバッジの段 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ブロンズ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "브론즈"
+          }
+        }
+      }
+    },
+    "models.badge.gold" : {
+      "comment" : "編集の貢献のバッジの段 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ゴールド"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "골드"
+          }
+        }
+      }
+    },
+    "models.badge.none" : {
+      "comment" : "編集の貢献のバッジの段 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "なし"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "없음"
+          }
+        }
+      }
+    },
+    "models.badge.platinum" : {
+      "comment" : "編集の貢献のバッジの段 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プラチナ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "플래티넘"
+          }
+        }
+      }
+    },
+    "models.badge.silver" : {
+      "comment" : "編集の貢献のバッジの段 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "シルバー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "실버"
+          }
+        }
+      }
+    },
+    "models.banner.done" : {
+      "comment" : "ライブのバナーの取り込みの結果 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 件"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@건"
+          }
+        }
+      }
+    },
+    "models.banner.done_added" : {
+      "comment" : "ライブのバナーの取り込みの結果 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 件 (新しく %2$@ 件)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@건 (새로 %2$@건)"
+          }
+        }
+      }
+    },
+    "models.banner.done_added_failed" : {
+      "comment" : "ライブのバナーの取り込みの結果 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 件 (新しく %2$@ 件)・取り込めなかった %3$@ 件"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@건 (새로 %2$@건) · 가져오지 못한 것 %3$@건"
+          }
+        }
+      }
+    },
+    "models.banner.done_failed" : {
+      "comment" : "ライブのバナーの取り込みの結果 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 件・取り込めなかった %2$@ 件"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@건 · 가져오지 못한 것 %2$@건"
+          }
+        }
+      }
+    },
+    "models.banner.loading" : {
+      "comment" : "ライブのバナーの取り込みの状態 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "読み込み中…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "불러오는 중…"
+          }
+        }
+      }
+    },
+    "models.birthday" : {
+      "comment" : "アイドルの誕生日 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@月%2$@日"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@월 %2$@일"
+          }
+        }
+      }
+    },
+    "models.calendar_event.untitled" : {
+      "comment" : "端末のカレンダーの、題の無い予定 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(タイトルなし)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(제목 없음)"
+          }
+        }
+      }
+    },
+    "models.calendar_note.city" : {
+      "comment" : "端末のカレンダーに書く予定のメモ (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "都市: %1$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "도시: %1$@"
+          }
+        }
+      }
+    },
+    "models.calendar_note.venue" : {
+      "comment" : "端末のカレンダーに書く予定のメモ (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "会場: %1$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공연장: %1$@"
+          }
+        }
+      }
+    },
+    "models.call_emphasis.normal" : {
+      "comment" : "コールの強さ (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通常"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보통"
+          }
+        }
+      }
+    },
+    "models.call_emphasis.optional" : {
+      "comment" : "コールの強さ (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "おこのみで"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "자유롭게"
+          }
+        }
+      }
+    },
+    "models.call_emphasis.performer_request" : {
+      "comment" : "コールの強さ (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "演者要望"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "출연자 요청"
+          }
+        }
+      }
+    },
+    "models.call_sheet.checking" : {
+      "comment" : "コール表の画像を読んでいる間 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画像の字を確かめています…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이미지의 글자를 확인하는 중…"
+          }
+        }
+      }
+    },
+    "models.call_sheet.transcribing" : {
+      "comment" : "コール表の画像を読んでいる間 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT が書き写しています…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT가 옮겨 적는 중…"
+          }
+        }
+      }
+    },
+    "models.call_timing.after" : {
+      "comment" : "コールのタイミング (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "追っかけ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "후창"
+          }
+        }
+      }
+    },
+    "models.call_timing.after_hint" : {
+      "comment" : "コールのタイミングの説明 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フレーズを聞いてから返す。アイマスではこちらが主。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "프레이즈를 듣고 나서 외쳐요. 아이마스에서는 이쪽이 많아요."
+          }
+        }
+      }
+    },
+    "models.call_timing.over" : {
+      "comment" : "コールのタイミング (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同時"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "동시"
+          }
+        }
+      }
+    },
+    "models.call_timing.over_hint" : {
+      "comment" : "コールのタイミングの説明 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌に被せて叫ぶ。歌詞と同じタイミング。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "노래에 겹쳐서 외쳐요. 가사와 같은 타이밍이에요."
+          }
+        }
+      }
+    },
+    "models.card_field.attended" : {
+      "comment" : "P名刺に載せる項目 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "参加した公演の一覧"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "참가한 공연 목록"
+          }
+        }
+      }
+    },
+    "models.card_field.brand_labels" : {
+      "comment" : "P名刺に載せる項目 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ブランド名"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "브랜드 이름"
+          }
+        }
+      }
+    },
+    "models.card_field.links" : {
+      "comment" : "P名刺に載せる項目 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リンク"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "링크"
+          }
+        }
+      }
+    },
+    "models.card_field.message" : {
+      "comment" : "P名刺に載せる項目 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ひとこと"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "한마디"
+          }
+        }
+      }
+    },
+    "models.card_field.next" : {
+      "comment" : "P名刺に載せる項目 (次に行く公演) (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次の現場"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음 라이브"
+          }
+        }
+      }
+    },
+    "models.card_field.show_count" : {
+      "comment" : "P名刺に載せる項目 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "参加公演数"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "참가 공연 수"
+          }
+        }
+      }
+    },
+    "models.card_field.since" : {
+      "comment" : "P名刺に載せる項目 (プロデューサー歴) (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "P歴"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "P 경력"
+          }
+        }
+      }
+    },
+    "models.card_field.song_count" : {
+      "comment" : "P名刺に載せる項目 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回収曲数"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "회수한 곡 수"
+          }
+        }
+      }
+    },
+    "models.clap.back_beat" : {
+      "comment" : "コールガイドの手拍子 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "裏拍"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "엇박"
+          }
+        }
+      }
+    },
+    "models.clap.four_on_floor" : {
+      "comment" : "コールガイドの手拍子 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4つ打ち"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "정박"
+          }
+        }
+      }
+    },
+    "models.clap.no_call" : {
+      "comment" : "コールガイドの手拍子 (声を出さない所) (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コールなし"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "콜 없음"
+          }
+        }
+      }
+    },
+    "models.collect_filter.collected" : {
+      "comment" : "楽曲の絞り込みの「現地回収」 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回収済のみ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "회수한 곡만"
+          }
+        }
+      }
+    },
+    "models.collect_filter.uncollected" : {
+      "comment" : "楽曲の絞り込みの「現地回収」 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未回収のみ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미회수 곡만"
+          }
+        }
+      }
+    },
+    "models.collection.performed" : {
+      "comment" : "ライブで披露された曲のうち回収した数 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "披露済み %1$@/%2$@（%3$@%%）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공연한 곡 %1$@/%2$@ (%3$@%%)"
+          }
+        }
+      }
+    },
+    "models.edit.anonymous" : {
+      "comment" : "編集した人の表示名が無いとき (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名無しのプロデューサー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이름 없는 프로듀서"
+          }
+        }
+      }
+    },
+    "models.edit.empty_value" : {
+      "comment" : "編集履歴の値 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(空)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(비어 있음)"
+          }
+        }
+      }
+    },
+    "models.edit.item_count" : {
+      "comment" : "編集履歴の値 (並びの数) (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg 件"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg건"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "models.edit.no" : {
+      "comment" : "編集履歴の値 (真偽) (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "なし"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "없음"
+          }
+        }
+      }
+    },
+    "models.edit.null_value" : {
+      "comment" : "編集履歴の値 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(なし)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(없음)"
+          }
+        }
+      }
+    },
+    "models.edit.yes" : {
+      "comment" : "編集履歴の値 (真偽) (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "あり"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "있음"
+          }
+        }
+      }
+    },
+    "models.filter_title.events" : {
+      "comment" : "絞り込んだ一覧の題。label はブランド (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@のライブ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 라이브"
+          }
+        }
+      }
+    },
+    "models.filter_title.events_year" : {
+      "comment" : "絞り込んだ一覧の題 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@年のライブ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@년 라이브"
+          }
+        }
+      }
+    },
+    "models.filter_title.idols" : {
+      "comment" : "絞り込んだ一覧の題。label はブランド・星座・属性・髪型 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@のアイドル"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 아이돌"
+          }
+        }
+      }
+    },
+    "models.filter_title.idols_blood" : {
+      "comment" : "絞り込んだ一覧の題 (血液型) (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@型のアイドル"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@형 아이돌"
+          }
+        }
+      }
+    },
+    "models.filter_title.idols_month" : {
+      "comment" : "絞り込んだ一覧の題 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@月生まれのアイドル"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@월생 아이돌"
+          }
+        }
+      }
+    },
+    "models.filter_title.idols_place" : {
+      "comment" : "絞り込んだ一覧の題 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@出身のアイドル"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 출신 아이돌"
+          }
+        }
+      }
+    },
+    "models.filter_title.shows_date" : {
+      "comment" : "絞り込んだ一覧の題 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@の公演"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 공연"
+          }
+        }
+      }
+    },
+    "models.filter_title.shows_venue" : {
+      "comment" : "絞り込んだ一覧の題 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@での公演"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 공연"
+          }
+        }
+      }
+    },
+    "models.filter_title.songs" : {
+      "comment" : "絞り込んだ一覧の題。label はブランド・曲の種類 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@の楽曲"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 곡"
+          }
+        }
+      }
+    },
+    "models.filter_title.songs_creator" : {
+      "comment" : "絞り込んだ一覧の題。name は作詞・作曲・編曲した人 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@が関わった楽曲"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 참여 곡"
+          }
+        }
+      }
+    },
+    "models.filter_title.songs_year" : {
+      "comment" : "絞り込んだ一覧の題 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@年リリースの楽曲"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@년 발매 곡"
+          }
+        }
+      }
+    },
+    "models.image_import.brand" : {
+      "comment" : "画像の一括取り込みの対象の種類 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ブランド"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "브랜드"
+          }
+        }
+      }
+    },
+    "models.image_import.cleared" : {
+      "comment" : "画像の一括取り込みの状態 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カスタム画像を全削除しました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "커스텀 이미지를 모두 삭제했어요"
+          }
+        }
+      }
+    },
+    "models.image_import.fetching" : {
+      "comment" : "画像の一括取り込みの状態 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "データ取得中..."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "데이터 받는 중..."
+          }
+        }
+      }
+    },
+    "models.image_import.finished" : {
+      "comment" : "画像の一括取り込みの結果 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完了: %1$@件成功, %2$@件失敗"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "완료: 성공 %1$@건, 실패 %2$@건"
+          }
+        }
+      }
+    },
+    "models.image_import.idol" : {
+      "comment" : "画像の一括取り込みの対象の種類 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイドル"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아이돌"
+          }
+        }
+      }
+    },
+    "models.image_import.progress" : {
+      "comment" : "画像の一括取り込みの状態 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@/%2$@ ダウンロード中..."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@/%2$@ 내려받는 중..."
+          }
+        }
+      }
+    },
+    "models.image_import.unit" : {
+      "comment" : "画像の一括取り込みの対象の種類 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ユニット"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "유닛"
+          }
+        }
+      }
+    },
+    "models.input.counter" : {
+      "comment" : "入力欄の下の文字数 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ / %2$@文字"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ / %2$@자"
+          }
+        }
+      }
+    },
+    "models.lyric_joiner.full" : {
+      "comment" : "歌詞の 2 行をつなぐときのメニュー (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全角空白でくっつける"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전각 공백으로 붙이기"
+          }
+        }
+      }
+    },
+    "models.lyric_joiner.half" : {
+      "comment" : "歌詞の 2 行をつなぐときのメニュー (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "半角空白でくっつける"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "반각 공백으로 붙이기"
+          }
+        }
+      }
+    },
+    "models.lyric_joiner.none" : {
+      "comment" : "歌詞の 2 行をつなぐときのメニュー (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "空白なしでくっつける"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공백 없이 붙이기"
+          }
+        }
+      }
+    },
+    "models.lyrics_report.copied" : {
+      "comment" : "歌詞を報告する理由 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌詞サイト・他サービスからの転載"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가사 사이트·다른 서비스에서 옮겨 온 가사"
+          }
+        }
+      }
+    },
+    "models.lyrics_report.other" : {
+      "comment" : "歌詞を報告する理由 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その他"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기타"
+          }
+        }
+      }
+    },
+    "models.lyrics_report.rights" : {
+      "comment" : "歌詞を報告する理由 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "権利者としての削除の求め"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "권리자로서 삭제 요청"
+          }
+        }
+      }
+    },
+    "models.lyrics_report.wrong" : {
+      "comment" : "歌詞を報告する理由 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌詞の誤り"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가사 오류"
+          }
+        }
+      }
+    },
+    "models.mark.application" : {
+      "comment" : "チケットの申込の記録 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "申込"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "신청"
+          }
+        }
+      }
+    },
+    "models.mark.attended" : {
+      "comment" : "自分の記録の印 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "参加"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "참가"
+          }
+        }
+      }
+    },
+    "models.mark.collected" : {
+      "comment" : "自分の記録の印 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回収済"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "회수함"
+          }
+        }
+      }
+    },
+    "models.mark.favorite" : {
+      "comment" : "自分の記録の印 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "お気に入り"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "즐겨찾기"
+          }
+        }
+      }
+    },
+    "models.mark.glowsticks" : {
+      "comment" : "自分の記録の印 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "折ったサイリウム"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "꺾은 사이리움"
+          }
+        }
+      }
+    },
+    "models.mark.lyric_likes" : {
+      "comment" : "歌詞の好きな行に付ける印 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ここ好き"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여기 좋아"
+          }
+        }
+      }
+    },
+    "models.mark.mastery" : {
+      "comment" : "自分の記録の印 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "習熟度"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "숙련도"
+          }
+        }
+      }
+    },
+    "models.mark.note" : {
+      "comment" : "自分の記録の印 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メモ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "메모"
+          }
+        }
+      }
+    },
+    "models.mark.owned" : {
+      "comment" : "自分の記録の印 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所有"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "소장"
+          }
+        }
+      }
+    },
+    "models.mark.seat" : {
+      "comment" : "自分の記録の印 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "座席"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "좌석"
+          }
+        }
+      }
+    },
+    "models.mark.watched" : {
+      "comment" : "自分の記録の印 (アーカイブ・円盤などであとから見た) (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "視聴"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시청"
+          }
+        }
+      }
+    },
+    "models.mastery.heard" : {
+      "comment" : "習熟度の段の名前 (4 文字以内) (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "聞いた"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "들었음"
+          }
+        }
+      }
+    },
+    "models.mastery.learned" : {
+      "comment" : "習熟度の段の名前 (4 文字以内) (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "覚えた"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "외웠음"
+          }
+        }
+      }
+    },
+    "models.mastery.mostly" : {
+      "comment" : "習熟度の段の名前 (4 文字以内) (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "だいたい"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "거의"
+          }
+        }
+      }
+    },
+    "models.mastery.perfect" : {
+      "comment" : "習熟度の段の名前 (4 文字以内) (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完璧"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "완벽"
+          }
+        }
+      }
+    },
+    "models.mastery.preset" : {
+      "comment" : "習熟度の段数を選ぶボタン (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@段"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@단계"
+          }
+        }
+      }
+    },
+    "models.mastery.unset" : {
+      "comment" : "習熟度の段が付いていない (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未設定"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미설정"
+          }
+        }
+      }
+    },
+    "models.poll_rank.place" : {
+      "comment" : "お題の順位 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第%1$@位"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@위"
+          }
+        }
+      }
+    },
+    "models.poll_rank.winner" : {
+      "comment" : "お題の順位 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "優勝"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "우승"
+          }
+        }
+      }
+    },
+    "models.poll_sort.created" : {
+      "comment" : "お題の一覧の並び (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "作成日順"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "작성일순"
+          }
+        }
+      }
+    },
+    "models.poll_sort.deadline" : {
+      "comment" : "お題の一覧の並び (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "締切日順"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "마감일순"
+          }
+        }
+      }
+    },
+    "models.poll_sort.hot" : {
+      "comment" : "お題の一覧の並び。この 2 日で投票した人が多い順 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "急上昇"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "급상승"
+          }
+        }
+      }
+    },
+    "models.poll_sort.votes" : {
+      "comment" : "お題の一覧の並び (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "票数順"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "득표순"
+          }
+        }
+      }
+    },
+    "models.reseed.failed" : {
+      "comment" : "マイページの診断の「reseed 結果」 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "失敗: %1$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "실패: %1$@"
+          }
+        }
+      }
+    },
+    "models.reseed.none" : {
+      "comment" : "マイページの診断の「reseed 結果」 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未実行"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "실행 안 함"
+          }
+        }
+      }
+    },
+    "models.revert.already" : {
+      "comment" : "編集の差戻しの結果 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スキップ (revert 済み)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "건너뜀 (이미 되돌림)"
+          }
+        }
+      }
+    },
+    "models.revert.conflict" : {
+      "comment" : "編集の差戻しの結果 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スキップ (後続編集あり)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "건너뜀 (이후 편집 있음)"
+          }
+        }
+      }
+    },
+    "models.revert.failed" : {
+      "comment" : "編集の差戻しの結果 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "失敗"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "실패"
+          }
+        }
+      }
+    },
+    "models.revert.forbidden" : {
+      "comment" : "編集の差戻しの結果 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "権限なし"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "권한 없음"
+          }
+        }
+      }
+    },
+    "models.revert.not_applied" : {
+      "comment" : "編集の差戻しの結果 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未適用"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "적용 안 됨"
+          }
+        }
+      }
+    },
+    "models.revert.not_found" : {
+      "comment" : "編集の差戻しの結果 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "対象なし"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "대상 없음"
+          }
+        }
+      }
+    },
+    "models.revert.reverted" : {
+      "comment" : "編集の差戻しの結果 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "巻き戻し済み"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "되돌림 완료"
+          }
+        }
+      }
+    },
+    "models.series.counts" : {
+      "comment" : "CD シリーズの枚数と曲数 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@枚 / %2$@曲"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CD %1$@장 / %2$@곡"
+          }
+        }
+      }
+    },
+    "models.song_sort.collected_count" : {
+      "comment" : "曲の並び (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "現地回収回数順"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "현장 회수 횟수순"
+          }
+        }
+      }
+    },
+    "models.song_sort.collected_rate" : {
+      "comment" : "曲の並び (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回収率順"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "회수율순"
+          }
+        }
+      }
+    },
+    "models.song_sort.performances" : {
+      "comment" : "曲を選ぶ画面の並び (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "披露回数順"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공연 횟수순"
+          }
+        }
+      }
+    },
+    "models.song_sort.release_date" : {
+      "comment" : "曲を選ぶ画面の並び (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リリース日順"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "발매일순"
+          }
+        }
+      }
+    },
+    "models.sync.full_resync_needed" : {
+      "comment" : "データの同期の状態 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全件再同期が必要です"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전체 데이터를 다시 동기화해야 해요"
+          }
+        }
+      }
+    },
+    "models.sync.idle" : {
+      "comment" : "データの同期の状態 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "待機中"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "대기 중"
+          }
+        }
+      }
+    },
+    "models.sync.last" : {
+      "comment" : "データの同期の状態 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最終同期: %1$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "마지막 동기화: %1$@"
+          }
+        }
+      }
+    },
+    "models.sync.running" : {
+      "comment" : "データの同期の状態。name はコアが返す種類の名前 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@を同期中…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 동기화 중…"
+          }
+        }
+      }
+    },
+    "models.ticket_date.archive_end" : {
+      "comment" : "配信アーカイブを見られる最後の日 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アーカイブ終了"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아카이브 종료"
+          }
+        }
+      }
+    },
+    "models.timeline_lane.live" : {
+      "comment" : "年表の段の名前 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "라이브"
+          }
+        }
+      }
+    },
+    "models.timeline_lane.milestone" : {
+      "comment" : "年表の段の名前 (サービス開始・アニメ放送など) (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "節目"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이정표"
+          }
+        }
+      }
+    },
+    "models.timeline_lane.music" : {
+      "comment" : "年表の段の名前 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "楽曲"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡"
+          }
+        }
+      }
+    },
+    "models.timeline_lane.other" : {
+      "comment" : "年表の段の名前 (リリイベ・ラジオ・配信番組など) (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その他"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기타"
+          }
+        }
+      }
+    },
+    "models.write.add_tag" : {
+      "comment" : "書き込みに失敗した操作の名前 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "マイタグの追加"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "마이 태그 추가"
+          }
+        }
+      }
+    },
+    "models.write.remove_tag" : {
+      "comment" : "書き込みに失敗した操作の名前 (i18n/catalog/models.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "マイタグの削除"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "마이 태그 삭제"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

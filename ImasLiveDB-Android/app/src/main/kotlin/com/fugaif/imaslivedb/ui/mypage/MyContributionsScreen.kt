@@ -39,6 +39,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.material.icons.filled.QueueMusic
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import uniffi.imas_core.relativeTimes
 
 /**
@@ -73,9 +75,9 @@ fun MyContributionsScreen(onBack: () -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("マイ投稿") },
+                title = { Text(L10n.Mypage.contributionsTitle.resolve()) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "戻る") }
+                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = L10n.Common.actionBack.resolve()) }
                 }
             )
         }
@@ -84,24 +86,24 @@ fun MyContributionsScreen(onBack: () -> Unit) {
             ImasStatTile(
                 icon = Icons.Filled.EditNote,
                 value = "${badges?.editCount ?: 0}",
-                unit = "件",
-                label = "コミュニティへの投稿累計"
+                unit = L10n.Mypage.unitItems.resolve(),
+                label = L10n.Mypage.contributionsTotal.resolve()
             )
 
             feedback?.let { FeedbackSections(it, lyricTitles) }
 
             if (breakdown.isNotEmpty()) {
                 ImasSection(
-                    "内訳",
+                    L10n.Mypage.contributionsBreakdown.resolve(),
                     style = ImasSectionHeaderStyle.SMALL,
-                    footer = "1 回の編集がいくつもの種類にまたがるときは、それぞれに数えます。"
+                    footer = L10n.Mypage.contributionsBreakdownNote.resolve()
                 ) {
                     ImasStatGrid(columns = 2) {
                         breakdown.forEach { (type, count) ->
                             ImasStatTile(
                                 icon = EditFeedFormat.recordTypeIcon(type),
                                 value = "$count",
-                                unit = "件",
+                                unit = L10n.Mypage.unitItems.resolve(),
                                 label = EditFeedFormat.recordTypeLabel(type)
                             )
                         }
@@ -109,7 +111,7 @@ fun MyContributionsScreen(onBack: () -> Unit) {
                 }
             }
 
-            ImasNote("アプリから入れた編集の件数です。取り消された編集も数えます。")
+            ImasNote(L10n.Mypage.contributionsTotalNote.resolve())
         }
     }
 }
@@ -120,18 +122,18 @@ private fun FeedbackSections(feedback: ContributionFeedbackService.Feedback, lyr
     val lyrics = feedback.lyrics
     if (lyrics != null && lyrics.published.isNotEmpty()) {
         ImasSection(
-            "公開された歌詞",
+            L10n.Mypage.contributionsLyrics.resolve(),
             style = ImasSectionHeaderStyle.SMALL,
-            footer = "あなたの投稿で公開された歌詞と、いまの「ここ好き」の数です。"
+            footer = L10n.Mypage.contributionsLyricsNote.resolve()
         ) {
             ImasCardList {
                 lyrics.published.forEachIndexed { index, item ->
                     if (index > 0) ImasRowDivider()
                     ImasRecordRow(
-                        title = lyricTitles[item.songId] ?: "曲",
+                        title = lyricTitles[item.songId] ?: L10n.Mypage.favoritesSongs.resolve(),
                         icon = Icons.Filled.FormatQuote,
                         tone = ImasIconTileTone.THEMED,
-                        subtitle = "ここ好き ${item.likeCount}",
+                        subtitle = L10n.Mypage.contributionsLineLikes(number = item.likeCount).resolve(),
                         badges = if (item.isNew) listOf(ImasBadgeSpec("NEW", ImasBadgeKind.NEW)) else emptyList()
                     )
                 }
@@ -141,13 +143,13 @@ private fun FeedbackSections(feedback: ContributionFeedbackService.Feedback, lyr
     val reach = feedback.setlistReach
     if (reach.viewers > 0) {
         ImasSection(
-            "先週の反響",
+            L10n.Mypage.contributionsLastWeek.resolve(),
             style = ImasSectionHeaderStyle.SMALL,
-            footer = "あなたが入れたセトリの公演ページを見た人の数です。公演ごとに 1 人 1 回で数え、いくつも見た人はその数だけ数えます (のべ人数)。"
+            footer = L10n.Mypage.contributionsLastWeekNote.resolve()
         ) {
             ImasStatGrid(columns = 2) {
-                ImasStatTile(icon = Icons.Filled.Visibility, value = "${reach.viewers}", unit = "人", label = "セトリを見た人 (のべ)")
-                ImasStatTile(icon = Icons.Filled.QueueMusic, value = "${reach.shows}", unit = "公演", label = "見られた公演")
+                ImasStatTile(icon = Icons.Filled.Visibility, value = "${reach.viewers}", unit = L10n.Mypage.unitPeople.resolve(), label = L10n.Mypage.contributionsViewers.resolve())
+                ImasStatTile(icon = Icons.Filled.QueueMusic, value = "${reach.shows}", unit = L10n.Mypage.unitShows.resolve(), label = L10n.Mypage.contributionsViewedShows.resolve())
             }
         }
     }
@@ -155,7 +157,7 @@ private fun FeedbackSections(feedback: ContributionFeedbackService.Feedback, lyr
         val times = remember(feedback.goods) {
             relativeTimes(feedback.goods.map { it.latestGoodAt }, System.currentTimeMillis())
         }
-        ImasSection("届いた Good", style = ImasSectionHeaderStyle.SMALL) {
+        ImasSection(L10n.Mypage.contributionsGoods.resolve(), style = ImasSectionHeaderStyle.SMALL) {
             ImasCardList {
                 feedback.goods.forEachIndexed { index, good ->
                     if (index > 0) ImasRowDivider()

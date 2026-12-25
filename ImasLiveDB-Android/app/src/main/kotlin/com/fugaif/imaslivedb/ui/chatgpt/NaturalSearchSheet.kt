@@ -47,6 +47,8 @@ import com.fugaif.imaslivedb.data.model.EventWithDateRange
 import com.fugaif.imaslivedb.data.model.Idol
 import com.fugaif.imaslivedb.data.model.Song
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.player.PlaylistPlayback
 import com.fugaif.imaslivedb.ui.components.ImasSongRow
 import com.fugaif.imaslivedb.ui.designsystem.ImasButton
@@ -247,7 +249,7 @@ fun NaturalSearchSheet(
     }
 
     val lastDone = (turns.lastOrNull()?.state as? TurnState.Done)?.results
-    val composerPrompt = lastDone?.followUpHint?.let { "続けて聞く（例: $it）" } ?: "続けて聞く"
+    val composerPrompt = lastDone?.followUpHint?.let { L10n.Assistant.searchFollowUpExample(example = it).resolve() } ?: L10n.Assistant.searchFollowUp.resolve()
 
     ModalBottomSheet(
         onDismissRequest = { close() },
@@ -256,7 +258,7 @@ fun NaturalSearchSheet(
     ) {
         ImasFormBackdrop(Modifier.fillMaxSize().imePadding()) {
             Column(Modifier.fillMaxSize()) {
-                ImasSheetToolbar(ImasSheetToolbarKind.Read(onClose = { close() }), title = "ChatGPTに聞く")
+                ImasSheetToolbar(ImasSheetToolbarKind.Read(onClose = { close() }), title = L10n.Songs.listAskChatgpt.resolve())
                 Column(
                     Modifier
                         .weight(1f)
@@ -269,8 +271,8 @@ fun NaturalSearchSheet(
                     when {
                         !session.canUsePlan -> ImasEmptyState(
                             icon = Icons.Filled.Search,
-                            title = "ChatGPT とつなぐと使えます",
-                            message = "マイページの「ChatGPT とつなぐ」から、ChatGPT Plus / Pro のアカウントでログインしてください",
+                            title = L10n.Assistant.needConnectTitle.resolve(),
+                            message = L10n.Assistant.needConnectMessage.resolve(),
                         )
                         turns.isEmpty() -> Examples(onExample = { ask(it) })
                         else -> turns.forEachIndexed { index, turn ->
@@ -327,14 +329,14 @@ private fun TurnView(
             is TurnState.Running -> Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
                 ImasChatSender("ChatGPT")
                 state.steps.dropLast(1).forEach { ImasChatStepDone(it) }
-                ImasChatThinking(state.steps.lastOrNull() ?: "探しています…")
+                ImasChatThinking(state.steps.lastOrNull() ?: L10n.Assistant.searchSearching.resolve())
             }
             is TurnState.Done -> Answer(state.results, onOpen, playFailed, onPlayAll, onShowInList)
             is TurnState.Failed -> ImasEmptyState(
                 kind = ImasEmptyStateKind.FAILED,
-                title = "探せませんでした",
+                title = L10n.Assistant.searchFailed.resolve(),
                 message = state.message,
-                actionTitle = "もう一度",
+                actionTitle = L10n.Assistant.retry.resolve(),
                 onAction = onRetry,
             )
         }
@@ -355,13 +357,13 @@ private fun ListContextChips(listContext: NaturalSearchListContext) {
         }
         listContext.unmatchedWords.forEach { word -> ImasChatContextChip(word, matched = false) }
     }
-    ImasText("一覧の札と、札にできなかった語も渡しました", role = ImasTextRole.META, color = DS.ink3)
+    ImasText(L10n.Assistant.searchContext.resolve(), role = ImasTextRole.META, color = DS.ink3)
 }
 
 @Composable
 private fun Examples(onExample: (String) -> Unit) {
     val examples = remember { naturalSearchExamples() }
-    ImasSection("たとえば", style = ImasSectionHeaderStyle.SMALL) {
+    ImasSection(L10n.Assistant.examples.resolve(), style = ImasSectionHeaderStyle.SMALL) {
         ImasCardList {
             examples.forEach { example ->
                 ImasNavRow(title = example, icon = Icons.Filled.Search, iconTone = ImasIconTileTone.NEUTRAL, onClick = { onExample(example) })
@@ -383,14 +385,14 @@ private fun Answer(
         if (results.interpretation.isNotEmpty()) {
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
                 ImasText(results.interpretation, role = ImasTextRole.CARD_TITLE, modifier = Modifier.weight(1f, fill = false))
-                if (results.songs.isNotEmpty()) ImasText("${results.songs.size}曲", role = ImasTextRole.NOTE, color = DS.ink3)
+                if (results.songs.isNotEmpty()) ImasText(L10n.Assistant.searchSongCount(count = results.songs.size).resolve(), role = ImasTextRole.NOTE, color = DS.ink3)
             }
         }
         if (results.isEmpty) {
             ImasEmptyState(
                 kind = ImasEmptyStateKind.NO_RESULTS,
-                title = if (results.unreadable) "うまく探せませんでした" else "見つかりませんでした",
-                message = "言い方を変えるか、文を短くして試してください",
+                title = if (results.unreadable) L10n.Assistant.searchUnreadableTitle.resolve() else L10n.Assistant.searchEmptyTitle.resolve(),
+                message = L10n.Assistant.searchHint.resolve(),
             )
         }
         if (results.songs.isNotEmpty()) {
@@ -399,22 +401,22 @@ private fun Answer(
                     ImasSongRow(song = song, trailing = ImasRowTrailing.Chevron, onClick = { onOpen(NaturalSearchKind.SONG, song.id) })
                 }
             }
-            if (playFailed) ImasNote("プレイリストの再生には Apple Music の契約が要ります。")
+            if (playFailed) ImasNote(L10n.Playlists.playNeedSubscription.resolve())
             Row(horizontalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
                 // 当たった曲はそのまま続けて流せる (並びはコアが返した順)。
-                ImasButton(title = "続けて流す", onClick = { onPlayAll(results.songs) }, icon = Icons.Filled.PlayArrow, size = ImasButtonSize.SMALL)
+                ImasButton(title = L10n.Assistant.playAll.resolve(), onClick = { onPlayAll(results.songs) }, icon = Icons.Filled.PlayArrow, size = ImasButtonSize.SMALL)
                 ImasButton(
-                    title = "一覧で見る",
+                    title = L10n.Assistant.searchShowInList.resolve(),
                     onClick = { onShowInList(results) },
                     icon = Icons.Filled.FilterList,
                     role = ImasButtonRole.SECONDARY,
                     size = ImasButtonSize.SMALL,
                 )
             }
-            ImasText("一覧で見る＝この条件を札にして楽曲一覧に戻る", role = ImasTextRole.META, color = DS.ink3)
+            ImasText(L10n.Assistant.searchShowInListNote.resolve(), role = ImasTextRole.META, color = DS.ink3)
         }
         if (results.idols.isNotEmpty()) {
-            ImasSection("アイドル", count = "${results.idols.size}人") {
+            ImasSection(L10n.Assistant.searchIdols.resolve(), count = L10n.Assistant.searchIdolCount(count = results.idols.size).resolve()) {
                 ImasCardList {
                     results.idols.forEach { idol ->
                         ImasIdolRow(idol = idol, trailing = ImasRowTrailing.Chevron, onClick = { onOpen(NaturalSearchKind.IDOL, idol.id) })
@@ -423,7 +425,7 @@ private fun Answer(
             }
         }
         if (results.events.isNotEmpty()) {
-            ImasSection("ライブ", count = "${results.events.size}件") {
+            ImasSection(L10n.Assistant.searchEvents.resolve(), count = L10n.Assistant.count(count = results.events.size).resolve()) {
                 ImasCardList {
                     results.events.forEach { item ->
                         ImasEventRow(

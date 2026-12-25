@@ -5,6 +5,7 @@
 
 use chrono::DateTime;
 
+use crate::domain::display_language::{tr, trf};
 use crate::domain::jst_day::jst;
 
 /// `epoch_ms` の時刻を `now_ms` から見た言い方にする。
@@ -14,10 +15,10 @@ use crate::domain::jst_day::jst;
 pub fn relative_time(epoch_ms: i64, now_ms: i64) -> String {
     let seconds = (now_ms - epoch_ms) / 1000;
     match seconds {
-        ..60 => "たった今".to_string(),
-        60..3_600 => format!("{}分前", seconds / 60),
-        3_600..86_400 => format!("{}時間前", seconds / 3_600),
-        86_400..2_592_000 => format!("{}日前", seconds / 86_400),
+        ..60 => tr("たった今").to_string(),
+        60..3_600 => trf("{n}分前", &[("n", &(seconds / 60))]),
+        3_600..86_400 => trf("{n}時間前", &[("n", &(seconds / 3_600))]),
+        86_400..2_592_000 => trf("{n}日前", &[("n", &(seconds / 86_400))]),
         _ => DateTime::from_timestamp_millis(epoch_ms)
             .map(|t| t.with_timezone(&jst()).format("%Y/%-m/%-d").to_string())
             .unwrap_or_default(),

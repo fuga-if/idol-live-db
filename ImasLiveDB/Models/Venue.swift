@@ -57,7 +57,7 @@ struct Venue: Codable, FetchableRecord, PersistableRecord, Identifiable, Hashabl
     /// 「14,500人」。キャパ未登録なら nil。
     var capacityLabel: String? {
         guard let capacity else { return nil }
-        return "\(capacity.formatted(.number.grouping(.automatic)))人"
+        return String(localized: L10n.Events.infoCapacityValue(count: capacity.formatted(.number.grouping(.automatic))))
     }
 }
 

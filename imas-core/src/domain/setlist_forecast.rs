@@ -43,6 +43,7 @@ use std::collections::HashMap;
 use chrono::{Datelike, NaiveDate};
 
 use crate::domain::collection_gap::REAL_LIVE_KINDS;
+use crate::domain::display_language::{tr, trf};
 use crate::domain::snapshot::Snapshot;
 
 // ---- 学習の定数 (乱数は使わない。変えると当たり率が変わるので、答え合わせを流し直すこと) ----
@@ -95,16 +96,16 @@ pub enum ForecastReason {
 impl ForecastReason {
     pub fn label(self) -> &'static str {
         match self {
-            Self::SungPreviousDay => "前日に歌った",
-            Self::SungEarlierInEvent => "この公演の前の日程で歌った",
-            Self::SoloSignature => "ソロの代表曲",
-            Self::NewUnperformed => "未披露の新曲",
-            Self::SungAtPreviousLive => "前回のライブでも歌った",
-            Self::AllSongStaple => "全体曲の定番",
-            Self::FrequentlyPerformed => "よく歌われている",
-            Self::UnitStaple => "ユニットの定番",
-            Self::UnitRarelyPerformed => "ユニットであまり歌っていない曲",
-            Self::LongAbsence => "3年以上歌われていない",
+            Self::SungPreviousDay => tr("前日に歌った"),
+            Self::SungEarlierInEvent => tr("この公演の前の日程で歌った"),
+            Self::SoloSignature => tr("ソロの代表曲"),
+            Self::NewUnperformed => tr("未披露の新曲"),
+            Self::SungAtPreviousLive => tr("前回のライブでも歌った"),
+            Self::AllSongStaple => tr("全体曲の定番"),
+            Self::FrequentlyPerformed => tr("よく歌われている"),
+            Self::UnitStaple => tr("ユニットの定番"),
+            Self::UnitRarelyPerformed => tr("ユニットであまり歌っていない曲"),
+            Self::LongAbsence => tr("3年以上歌われていない"),
         }
     }
 }
@@ -121,8 +122,8 @@ pub enum ForecastShowFlag {
 impl ForecastShowFlag {
     pub fn label(self) -> &'static str {
         match self {
-            Self::CastUnannounced => "出演者未発表のため精度が低い",
-            Self::SetlistPublished => "セトリ公開済み (答え合わせ用)",
+            Self::CastUnannounced => tr("出演者未発表のため精度が低い"),
+            Self::SetlistPublished => tr("セトリ公開済み (答え合わせ用)"),
         }
     }
 }
@@ -198,10 +199,10 @@ fn originals_summary(members: &[ForecastOriginalMember]) -> String {
     }
     let absent: Vec<&str> = members.iter().filter(|m| m.attending == Some(false)).map(|m| m.name.as_str()).collect();
     if absent.is_empty() {
-        return "全員".to_string();
+        return tr("全員").to_string();
     }
     let head = format!("{}/{total}", total - absent.len());
-    if absent.len() <= ABSENT_NAMES_LIMIT { format!("{head} · 欠席 {}", absent.join("・")) } else { head }
+    if absent.len() <= ABSENT_NAMES_LIMIT { trf("{head} · 欠席 {names}", &[("head", &head), ("names", &absent.join(tr("・")))]) } else { head }
 }
 
 /// [`ForecastOriginalsRecord::label`] を作る。
@@ -212,24 +213,27 @@ fn originals_label(members: &[ForecastOriginalMember]) -> String {
     let total = members.len();
     if members.iter().any(|m| m.attending.is_none()) {
         return if total <= ORIGINAL_NAMES_LIMIT {
-            format!("オリメン: {}", members.iter().map(|m| m.name.as_str()).collect::<Vec<_>>().join("・"))
+            trf(
+                "オリメン: {names}",
+                &[("names", &members.iter().map(|m| m.name.as_str()).collect::<Vec<_>>().join(tr("・")))],
+            )
         } else {
             String::new()
         };
     }
     let (present, absent) = (names(true), names(false));
     let head =
-        if absent.is_empty() { "オリメン全員".to_string() } else { format!("オリメン {}/{total}", present.len()) };
+        if absent.is_empty() { tr("オリメン全員").to_string() } else { trf("オリメン {present}/{total}", &[("present", &present.len()), ("total", &total)]) };
     let mut body = Vec::new();
     if total <= ORIGINAL_NAMES_LIMIT {
         if !present.is_empty() {
-            body.push(present.join("・"));
+            body.push(present.join(tr("・")));
         }
         if !absent.is_empty() {
-            body.push(format!("欠席 {}", absent.join("・")));
+            body.push(trf("欠席 {names}", &[("names", &absent.join(tr("・")))]));
         }
     } else if !absent.is_empty() && absent.len() <= ABSENT_NAMES_LIMIT {
-        body.push(format!("欠席 {}", absent.join("・")));
+        body.push(trf("欠席 {names}", &[("names", &absent.join(tr("・")))]));
     }
     if body.is_empty() { head } else { format!("{head}: {}", body.join(" · ")) }
 }

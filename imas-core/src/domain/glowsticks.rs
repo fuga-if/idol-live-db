@@ -21,6 +21,7 @@
 
 use std::collections::HashMap;
 
+use crate::domain::display_language::{tr, trf};
 use crate::domain::snapshot::Snapshot;
 
 /// 1 色・1 行に記録できる本数の上限。打ち間違いの桁あふれを止めるだけの値。
@@ -69,8 +70,8 @@ pub fn glowstick_kinds() -> Vec<GlowstickKind> {
         .iter()
         .map(|&(key, short_label, name, rgb)| GlowstickKind {
             key: key.into(),
-            short_label: short_label.into(),
-            name: name.into(),
+            short_label: tr(short_label).into(),
+            name: tr(name).into(),
             rgb,
         })
         .collect()
@@ -155,7 +156,7 @@ pub fn glowstick_label(counts: &[GlowstickCount]) -> String {
         .filter(|c| c.count > 0)
         .map(|c| format!("{} {}", c.kind.short_label, c.count))
         .collect::<Vec<_>>()
-        .join("・")
+        .join(tr("・"))
 }
 
 /// 読み上げの文 (「ウルトラオレンジ 2 本、ウルトラホワイト 1 本」)。
@@ -163,12 +164,12 @@ pub fn glowstick_accessibility_label(counts: &[GlowstickCount]) -> String {
     let parts: Vec<String> = counts
         .iter()
         .filter(|c| c.count > 0)
-        .map(|c| format!("{} {} 本", c.kind.name, c.count))
+        .map(|c| trf("{name} {n} 本", &[("name", &c.kind.name), ("n", &c.count)]))
         .collect();
     if parts.is_empty() {
-        "折ったサイリウムなし".into()
+        tr("折ったサイリウムなし").into()
     } else {
-        format!("折ったサイリウム {}", parts.join("、"))
+        trf("折ったサイリウム {list}", &[("list", &parts.join(tr("、")))])
     }
 }
 
@@ -248,8 +249,8 @@ pub fn glowstick_show_summary(snap: &Snapshot, show_id: &str, marks: &[Glowstick
     }
     let tally = tally_from(&sums);
     (tally.total > 0).then(|| GlowstickShowSummary {
-        heading: GLOWSTICK_HEADING.into(),
-        detail: format!("{song_count} 曲ぶんの合計"),
+        heading: tr(GLOWSTICK_HEADING).into(),
+        detail: trf("{n} 曲ぶんの合計", &[("n", &song_count)]),
         tally,
         song_count,
     })
@@ -328,8 +329,8 @@ pub fn glowstick_stats(snap: &Snapshot, marks: &[GlowstickMark], top_limit: u32)
     top_songs.truncate(top_limit as usize);
     let show_count = shows.len() as u32;
     Some(GlowstickStats {
-        heading: GLOWSTICK_HEADING.into(),
-        detail: format!("{show_count} 公演ぶんの合計"),
+        heading: tr(GLOWSTICK_HEADING).into(),
+        detail: trf("{n} 公演ぶんの合計", &[("n", &show_count)]),
         tally,
         show_count,
         top_songs,

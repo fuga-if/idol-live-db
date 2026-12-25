@@ -10,6 +10,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.designsystem.ImasChoiceDialog
 import com.google.android.play.core.appupdate.AppUpdateManagerFactory
 import com.google.android.play.core.install.model.UpdateAvailability
@@ -39,13 +41,13 @@ fun UpdateAvailableAlert() {
         availableVersionCode = null
     }
     ImasChoiceDialog(
-        title = "新しいバージョンがあります",
+        title = L10n.AppShell.updateTitle.resolve(),
         isPresented = true,
-        options = listOf("update" to "更新"),
+        options = listOf("update" to L10n.AppShell.updateAction.resolve()),
         onPick = { openStore(context) },
         onDismiss = dismiss,
-        message = "新しいバージョンが Google Play で公開されています。",
-        dismissTitle = "後で",
+        message = L10n.AppShell.updateMessagePlay.resolve(),
+        dismissTitle = L10n.AppShell.updateLater.resolve(),
     )
 }
 

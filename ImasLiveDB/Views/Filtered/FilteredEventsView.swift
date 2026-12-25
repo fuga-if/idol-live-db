@@ -17,11 +17,11 @@ struct FilteredEventsView: View {
             } else if eventsWithDate.isEmpty {
                 ImasEmptyState(
                     systemImage: "music.mic",
-                    title: "ライブが見つかりません"
+                    title: String(localized: L10n.Components.filteredNoEvents)
                 )
             } else {
                 List {
-                    ImasListSummary(count: eventsWithDate.count, unit: "件")
+                    ImasListSummary(count: eventsWithDate.count, unit: String(localized: L10n.Components.unitItems))
                         .listRowInsets(EdgeInsets())
                         .listRowBackground(DS.bg)
                         .listRowSeparator(.hidden)

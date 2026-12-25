@@ -326,7 +326,7 @@ struct ImasFormLink: View {
     var imprint: String? = nil
     var systemImage: String? = nil
     let value: String?
-    var placeholder: String = "選ぶ"
+    var placeholder: String = String(localized: L10n.Design.pick)
     let action: () -> Void
 
     var body: some View {
@@ -533,7 +533,7 @@ struct ImasPinnedPreview<Content: View>: View {
         .contentShape(Rectangle())
         .onTapGesture { showsFull = true }
         .accessibilityAddTraits(.isButton)
-        .accessibilityHint("原寸の見本を開きます")
+        .accessibilityHint(String(localized: L10n.Design.previewOpenA11y))
         .sheet(isPresented: $showsFull) {
             NavigationStack {
                 ScrollView {
@@ -542,7 +542,7 @@ struct ImasPinnedPreview<Content: View>: View {
                         .padding(.vertical, DS.Space.gap)
                 }
                 .background(DS.bg)
-                .navigationTitle("見本")
+                .navigationTitle(String(localized: L10n.Design.previewTitle))
                 .navigationBarTitleDisplayMode(.inline)
                 .imasSheetToolbar(.read(onClose: { showsFull = false }))
             }

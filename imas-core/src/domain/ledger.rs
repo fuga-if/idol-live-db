@@ -22,6 +22,8 @@
 
 use std::collections::HashMap;
 
+use crate::domain::display_language::{tr, trf};
+
 /// 費目。ユーザーが増やせる類のものではなく、**集計の軸**なので固定で持つ。
 /// 足りないものは [`ExpenseCategory::Other`] + メモで受ける。
 #[derive(uniffi::Enum, Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -186,15 +188,15 @@ const MAX_AMOUNT: i64 = 100_000_000;
 pub fn expense_categories() -> Vec<ExpenseCategoryInfo> {
     use ExpenseCategory::*;
     [
-        (Ticket, "ticket", "チケット代", true),
-        (Transport, "transport", "交通費", true),
-        (Lodging, "lodging", "宿代", true),
-        (Goods, "goods", "グッズ代", false),
-        (InGame, "ingame", "課金代", false),
-        (Penlight, "penlight", "UO代", false),
-        (Party, "party", "打ち上げ代", false),
-        (Food, "food", "飲食代", false),
-        (Other, "other", "その他", false),
+        (Ticket, "ticket", tr("チケット代"), true),
+        (Transport, "transport", tr("交通費"), true),
+        (Lodging, "lodging", tr("宿代"), true),
+        (Goods, "goods", tr("グッズ代"), false),
+        (InGame, "ingame", tr("課金代"), false),
+        (Penlight, "penlight", tr("UO代"), false),
+        (Party, "party", tr("打ち上げ代"), false),
+        (Food, "food", tr("飲食代"), false),
+        (Other, "other", tr("その他"), false),
     ]
     .into_iter()
     .map(|(category, key, label, is_travel)| ExpenseCategoryInfo {
@@ -234,7 +236,7 @@ fn info_of(category: ExpenseCategory) -> ExpenseCategoryInfo {
         .unwrap_or(ExpenseCategoryInfo {
             category,
             key: "other".into(),
-            label: "その他".into(),
+            label: tr("その他").into(),
             is_travel: false,
         })
 }
@@ -449,12 +451,12 @@ fn bucket_key(date: &str, period: LedgerPeriod) -> String {
 
 fn bucket_label(key: &str) -> String {
     match key {
-        "all" => "全期間".to_string(),
-        "unknown" => "日付不明".to_string(),
-        k if k.len() == 4 => format!("{k}年"),
+        "all" => tr("全期間").to_string(),
+        "unknown" => tr("日付不明").to_string(),
+        k if k.len() == 4 => trf("{y}年", &[("y", &k)]),
         k if k.len() == 7 => {
             let month: u32 = k[5..].parse().unwrap_or(0);
-            format!("{}年{}月", &k[..4], month)
+            trf("{y}年{m}月", &[("y", &&k[..4]), ("m", &month)])
         }
         other => other.to_string(),
     }

@@ -22,7 +22,7 @@ pub fn spotify_check_client_id(input: String) -> SpotifyClientIdCheck {
 /// 書き出したプレイリストに付ける説明。
 #[uniffi::export]
 pub fn spotify_playlist_description() -> String {
-    spotify::PLAYLIST_DESCRIPTION.to_string()
+    crate::domain::display_language::tr(spotify::PLAYLIST_DESCRIPTION).to_string()
 }
 
 /// ログインで許された権限で鳴らせるか。

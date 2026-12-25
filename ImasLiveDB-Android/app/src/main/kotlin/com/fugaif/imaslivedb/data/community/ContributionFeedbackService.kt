@@ -4,6 +4,8 @@ import android.content.Context
 import android.util.Log
 import com.fugaif.imaslivedb.data.auth.AuthService
 import com.fugaif.imaslivedb.data.net.WorkerHttpClient
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -171,7 +173,7 @@ class ContributionFeedbackService(
     /** 奥付に名前を載せるかを切り替える。サーバが受け付けた値を写す。失敗は例外。 */
     suspend fun setCreditOptIn(isOn: Boolean) = withContext(Dispatchers.IO) {
         val res = http.request("POST", "/users/me/credit", JSONObject().put("credit_opt_in", isOn))
-        if (!res.isSuccess || res.body.isNullOrEmpty()) throw IllegalStateException("設定を保存できませんでした (HTTP ${res.code})")
+        if (!res.isSuccess || res.body.isNullOrEmpty()) throw IllegalStateException(L10n.Errors.creditSaveFailed(status = res.code).text())
         authService.adoptCreditOptIn(JSONObject(res.body).optBoolean("creditOptIn", isOn))
         synchronized(creditsCache) { creditsCache.clear() }
     }

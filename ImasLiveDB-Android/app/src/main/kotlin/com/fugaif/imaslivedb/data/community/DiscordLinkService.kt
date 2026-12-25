@@ -2,6 +2,8 @@ package com.fugaif.imaslivedb.data.community
 
 import android.util.Log
 import com.fugaif.imaslivedb.data.net.WorkerHttpClient
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
@@ -37,7 +39,7 @@ class DiscordLinkService(private val http: WorkerHttpClient) {
     companion object {
         private const val TAG = "DiscordLink"
         /** 503 = サーバー側で連携を止めている (未設定)。 */
-        const val NOT_CONFIGURED_MESSAGE = "いまは受け付けていません"
-        const val GENERIC_MESSAGE = "Discordのページを開けませんでした。時間をおいて再試行してください。"
+        val NOT_CONFIGURED_MESSAGE: String get() = L10n.Errors.discordClosed.text()
+        val GENERIC_MESSAGE: String get() = L10n.Errors.discordOpenFailed.text()
     }
 }

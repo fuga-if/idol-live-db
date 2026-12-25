@@ -26,9 +26,9 @@ struct PlaylistDetailView: View {
             if loaded && songs.isEmpty {
                 VStack(spacing: DS.sp5) {
                     Spacer()
-                    ImasEmptyState(systemImage: "music.note", title: "曲がまだありません",
-                                   message: "曲を検索して足しましょう。曲の詳細や曲一覧の左スワイプからも足せます。")
-                    ImasButton(title: "曲を足す", systemImage: "plus", role: .primary) { showsPicker = true }
+                    ImasEmptyState(systemImage: "music.note", title: String(localized: L10n.Playlists.detailEmptyTitle),
+                                   message: String(localized: L10n.Playlists.detailEmptyMessage))
+                    ImasButton(title: String(localized: L10n.Playlists.detailAddSong), systemImage: "plus", role: .primary) { showsPicker = true }
                     Spacer()
                 }
                 .padding(.horizontal, DS.Space.screen)
@@ -39,18 +39,18 @@ struct PlaylistDetailView: View {
                     }
                     Section {
                         Button { showsPicker = true } label: {
-                            ImasNavRow(title: "曲を足す", systemImage: "plus", showsChevron: false)
+                            ImasNavRow(title: String(localized: L10n.Playlists.detailAddSong), systemImage: "plus", showsChevron: false)
                         }
                         .buttonStyle(.imasRow)
                     }
-                    ImasListSection("\(songs.count)曲") {
+                    ImasListSection(String(localized: L10n.Playlists.songs(n: songs.count))) {
                         ForEach(Array(songs.enumerated()), id: \.element.id) { index, song in
-                            ImasSongRow(song: song, trailing: PlaylistPlayback.skips(song) ? .value("聴けない") : .none,
+                            ImasSongRow(song: song, trailing: PlaylistPlayback.skips(song) ? .value(String(localized: L10n.Playlists.songUnplayable)) : .none,
                                         density: .compact, emphasis: PlaylistPlayback.skips(song) ? .dimmed : .normal)
                                 .contentShape(Rectangle())
                                 .onTapGesture { play(from: index) }
                                 .swipeActions(edge: .leading) {
-                                    Button("詳細") { sheetDestination = .song(song) }
+                                    Button(String(localized: L10n.Playlists.songDetail)) { sheetDestination = .song(song) }
                                 }
                         }
                         .onMove(perform: move)
@@ -68,43 +68,43 @@ struct PlaylistDetailView: View {
             ToolbarItemGroup(placement: .topBarTrailing) {
                 if !songs.isEmpty { EditButton() }
                 Menu {
-                    Button("名前を変える", systemImage: "pencil") {
+                    Button(String(localized: L10n.Playlists.renameTitle), systemImage: "pencil") {
                         renameText = playlist.name
                         isRenaming = true
                     }
                     if !songs.isEmpty {
-                        Button("Spotify に書き出す", systemImage: "square.and.arrow.up") { showsSpotifyExport = true }
+                        Button(String(localized: L10n.Playlists.spotifyTitle), systemImage: "square.and.arrow.up") { showsSpotifyExport = true }
                     }
                     if !songs.isEmpty {
-                        Button(playlist.publishedId == nil ? "みんなに公開する" : "公開中の中身を更新する",
+                        Button(playlist.publishedId == nil ? String(localized: L10n.Playlists.publishStart) : String(localized: L10n.Playlists.publishUpdate),
                                systemImage: "person.2") { beginPublish() }
                     }
                     if playlist.publishedId != nil {
-                        Button("公開をやめる", systemImage: "eye.slash", role: .destructive) {
+                        Button(String(localized: L10n.Playlists.publishStop), systemImage: "eye.slash", role: .destructive) {
                             Task { await unpublish() }
                         }
                     }
                 } label: {
                     Image(systemName: "ellipsis")
                 }
-                .accessibilityLabel("そのほか")
+                .accessibilityLabel(String(localized: L10n.Playlists.more))
             }
         }
         .sheet(isPresented: $showsSpotifyExport) {
             SpotifyExportSheet(name: playlist.name, songs: songs.map { ($0.id, $0.title) })
         }
-        .alert("名前を変える", isPresented: $isRenaming) {
-            TextField("名前", text: $renameText)
-            Button("変える") { Task { await rename() } }
-            Button("やめる", role: .cancel) {}
+        .alert(String(localized: L10n.Playlists.renameTitle), isPresented: $isRenaming) {
+            TextField(String(localized: L10n.Playlists.name), text: $renameText)
+            Button(String(localized: L10n.Playlists.renameAction)) { Task { await rename() } }
+            Button(String(localized: L10n.Playlists.cancel), role: .cancel) {}
         }
-        .alert(playlist.publishedId == nil ? "みんなに公開する" : "公開中の中身を更新する", isPresented: $isPublishing) {
-            TextField("タイトル (40 文字まで)", text: $publishTitle)
-            TextField("ひとこと (なくてもよい)", text: $publishDescription)
-            Button(playlist.publishedId == nil ? "公開する" : "更新する") { Task { await publish() } }
-            Button("やめる", role: .cancel) {}
+        .alert(playlist.publishedId == nil ? String(localized: L10n.Playlists.publishStart) : String(localized: L10n.Playlists.publishUpdate), isPresented: $isPublishing) {
+            TextField(String(localized: L10n.Playlists.publishTitlePrompt), text: $publishTitle)
+            TextField(String(localized: L10n.Playlists.publishCommentPrompt), text: $publishDescription)
+            Button(playlist.publishedId == nil ? String(localized: L10n.Playlists.publishAction) : String(localized: L10n.Playlists.publishUpdateAction)) { Task { await publish() } }
+            Button(String(localized: L10n.Playlists.cancel), role: .cancel) {}
         } message: {
-            Text("タイトル・ひとこと・曲の並びが「みんなのプレイリスト」に載ります。名前は出ません。")
+            Text(String(localized: L10n.Playlists.publishMessage))
         }
         .alert(publishMessage ?? "", isPresented: Binding(get: { publishMessage != nil },
                                                           set: { if !$0 { publishMessage = nil } })) {
@@ -125,16 +125,16 @@ struct PlaylistDetailView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: DS.sp3) {
-            ImasButton(title: "再生", systemImage: "play.fill", role: .primary, size: .large) {
+            ImasButton(title: String(localized: L10n.Playlists.play), systemImage: "play.fill", role: .primary, size: .large) {
                 AppAnalytics.tap("playlist.play_all")
                 play(from: 0)
             }
             if playFailed {
-                ImasNote("プレイリストの再生には Apple Music の契約が要ります。", systemImage: "music.note")
+                ImasNote(String(localized: L10n.Playlists.playNeedSubscription), systemImage: "music.note")
             }
             let unplayable = PlaylistPlayback.unplayableCount(songs)
             if unplayable > 0 {
-                ImasNote("Apple Music で聴けない \(unplayable) 曲は飛ばします。", systemImage: "forward.end")
+                ImasNote(String(localized: L10n.Playlists.playSkips(count: unplayable)), systemImage: "forward.end")
             }
         }
     }
@@ -145,7 +145,7 @@ struct PlaylistDetailView: View {
         do {
             try await store.append(playlistId: playlist.id, songIds: picked.map(\.id))
         } catch {
-            LocalWriteFailure.report(error, action: "プレイリストへの追加")
+            LocalWriteFailure.report(error, action: String(localized: L10n.Playlists.writeAdd))
         }
         await load()
     }
@@ -180,9 +180,9 @@ struct PlaylistDetailView: View {
             }
             try await store.setPublishedId(playlistId: playlist.id, publishedId: published.id)
             playlist.publishedId = published.id
-            publishMessage = "公開しました。みんなのプレイリストに数分で並びます。"
+            publishMessage = String(localized: L10n.Playlists.publishDone)
         } catch {
-            publishMessage = "公開できませんでした。\((error as? LocalizedError)?.errorDescription ?? error.localizedDescription)"
+            publishMessage = String(localized: L10n.Playlists.publishFailed(reason: (error as? LocalizedError)?.errorDescription ?? error.localizedDescription))
         }
     }
 
@@ -193,7 +193,7 @@ struct PlaylistDetailView: View {
             try await store.setPublishedId(playlistId: playlist.id, publishedId: nil)
             playlist.publishedId = nil
         } catch {
-            publishMessage = "公開をやめられませんでした。\((error as? LocalizedError)?.errorDescription ?? error.localizedDescription)"
+            publishMessage = String(localized: L10n.Playlists.publishStopFailed(reason: (error as? LocalizedError)?.errorDescription ?? error.localizedDescription))
         }
     }
 
@@ -227,7 +227,7 @@ struct PlaylistDetailView: View {
         songs = ids.compactMap { byId[$0] }
         Task {
             do { try await store.setSongIds(playlistId: playlist.id, songIds: ids) } catch {
-                LocalWriteFailure.report(error, action: "プレイリストの並び替え")
+                LocalWriteFailure.report(error, action: String(localized: L10n.Playlists.writeReorder))
             }
         }
     }
@@ -239,7 +239,7 @@ struct PlaylistDetailView: View {
             try await store.rename(id: playlist.id, name: name)
             playlist.name = name
         } catch {
-            LocalWriteFailure.report(error, action: "プレイリストの名前の変更")
+            LocalWriteFailure.report(error, action: String(localized: L10n.Playlists.writeRename))
         }
     }
 }

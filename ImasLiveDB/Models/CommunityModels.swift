@@ -626,10 +626,10 @@ enum PollSortKey: String, Hashable, Sendable {
     /// 終了タブのメニューと並び替えボタンの文言。
     var label: String {
         switch self {
-        case .deadline: return "締切日順"
-        case .created: return "作成日順"
-        case .votes: return "票数順"
-        case .hot: return "急上昇"
+        case .deadline: return String(localized: L10n.Models.pollSortDeadline)
+        case .created: return String(localized: L10n.Models.pollSortCreated)
+        case .votes: return String(localized: L10n.Models.pollSortVotes)
+        case .hot: return String(localized: L10n.Models.pollSortHot)
         }
     }
 }
@@ -703,7 +703,7 @@ struct PollAchievement: Codable, Identifiable, Sendable {
     let rnk: Int
 
     /// 「優勝」or「第N位」。
-    var rankLabel: String { rnk == 1 ? "優勝" : "第\(rnk)位" }
+    var rankLabel: String { rnk == 1 ? String(localized: L10n.Models.pollRankWinner) : String(localized: L10n.Models.pollRankPlace(rank: rnk)) }
 }
 
 struct TagsListResponse: Decodable, Sendable {

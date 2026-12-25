@@ -43,7 +43,7 @@ struct SongCommunityTab: View {
     var body: some View {
         VStack(spacing: DS.sp5) {
             PollAchievementBadges(entityId: song.id)
-            ImasSignInPrompt(message: "タグ・動画・投票にはログインが必要です")
+            ImasSignInPrompt(message: String(localized: L10n.Songs.communitySignIn))
             PollSubjectSection(subjects: [PollSubject(kind: .song, id: song.id)])
             ArticleReadingSection(targetType: "song", targetId: song.id, title: song.title, navigate: navigate)
             tags
@@ -53,14 +53,14 @@ struct SongCommunityTab: View {
         }
         .padding(.top, DS.sp4)
         .padding(.horizontal, DS.sp5)
-        .confirmationDialog("「\(removingTag?.name ?? "")」の票を外しますか？",
+        .confirmationDialog(String(localized: L10n.Songs.communityUnvoteConfirm(tag: removingTag?.name ?? "")),
                             isPresented: Binding(get: { removingTag != nil }, set: { if !$0 { removingTag = nil } }),
                             titleVisibility: .visible) {
-            Button("票を外す", role: .destructive) {
+            Button(String(localized: L10n.Songs.communityUnvote), role: .destructive) {
                 if let tag = removingTag { onIntent(.removeTag(id: tag.id)) }
                 removingTag = nil
             }
-            Button("キャンセル", role: .cancel) { removingTag = nil }
+            Button(String(localized: L10n.Common.actionCancel), role: .cancel) { removingTag = nil }
         }
     }
 
@@ -69,7 +69,7 @@ struct SongCommunityTab: View {
     @ViewBuilder
     private var tags: some View {
         VStack(alignment: .leading, spacing: DS.sp3) {
-            header(title: "タグ", actionLabel: "タグ", systemImage: "plus") {
+            header(title: String(localized: L10n.Songs.tag), actionLabel: String(localized: L10n.Songs.tag), systemImage: "plus") {
                 AppAnalytics.tap("song_detail.tag_action")
                 onIntent(.addTag)
             }
@@ -81,9 +81,9 @@ struct SongCommunityTab: View {
                     }
                 }
             } else {
-                ImasEmptyState(systemImage: "tag", title: "タグはまだありません",
-                               message: "この曲を一言で表すタグを付けてみませんか？",
-                               actionTitle: permission.showEditAffordance ? "タグを追加" : nil,
+                ImasEmptyState(systemImage: "tag", title: String(localized: L10n.Units.detailTagsEmptyTitle),
+                               message: String(localized: L10n.Songs.communityTagsEmpty),
+                               actionTitle: permission.showEditAffordance ? String(localized: L10n.Units.detailTagsActionAdd) : nil,
                                action: permission.showEditAffordance ? { onIntent(.addTag) } : nil,
                                seed: seed)
             }
@@ -108,7 +108,7 @@ struct SongCommunityTab: View {
                          seed: seed)
             }
             .buttonStyle(.plain)
-            .accessibilityHint(isMine ? "押すと自分の票を外します" : "押すとこのタグに 1 票入れます")
+            .accessibilityHint(isMine ? String(localized: L10n.Songs.communityUnvoteHintA11y) : String(localized: L10n.Songs.communityVoteHintA11y))
             Button {
                 AppAnalytics.tap("song_detail.tag_article")
                 navigate(.tagDetail(tag))
@@ -120,15 +120,15 @@ struct SongCommunityTab: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("「\(tag.name)」の記事を読む")
+            .accessibilityLabel(String(localized: L10n.Songs.communityTagArticleA11y(tag: tag.name)))
         }
         .contextMenu {
             if isMine {
                 Button(role: .destructive) {
                     onIntent(.removeTag(id: tag.id))
-                } label: { Label("タグを外す", systemImage: "tag.slash") }
+                } label: { Label(String(localized: L10n.Units.detailTagsActionRemove), systemImage: "tag.slash") }
             }
-            Button { navigate(.tagDetail(tag)) } label: { Label("タグの記事を読む", systemImage: "text.book.closed") }
+            Button { navigate(.tagDetail(tag)) } label: { Label(String(localized: L10n.Songs.communityTagArticle), systemImage: "text.book.closed") }
         }
     }
 
@@ -136,15 +136,15 @@ struct SongCommunityTab: View {
     private var similarByTags: some View {
         VStack(alignment: .leading, spacing: DS.sp3) {
             VStack(alignment: .leading, spacing: DS.sp1) {
-                ImasSectionHeader("この曲が好きな人にはこれも", style: .large)
-                Text("つけられたタグが似ている楽曲").imasText(.note)
+                ImasSectionHeader(String(localized: L10n.Songs.communitySimilarTitle), style: .large)
+                Text(String(localized: L10n.Songs.communitySimilarCaption)).imasText(.note)
             }
             ImasCardList {
                 ForEach(Array(vm.similarTagSongs.enumerated()), id: \.element.id) { idx, s in
                     if idx > 0 { ImasRowDivider(inset: DS.sp5 + 44) }
                     Button { navigate(.song(s)) } label: {
                         RelatedSongRow(song: s, seed: seed,
-                                       badge: vm.similarSharedTags[s.id].map { "タグ\($0)個一致" })
+                                       badge: vm.similarSharedTags[s.id].map { String(localized: L10n.Units.detailSimilarSharedTags(count: $0)) })
                     }
                     .buttonStyle(.imasRow)
                 }
@@ -157,14 +157,14 @@ struct SongCommunityTab: View {
     @ViewBuilder
     private var videos: some View {
         VStack(alignment: .leading, spacing: DS.sp3) {
-            header(title: "参考動画", actionLabel: "動画", systemImage: "play.fill") {
+            header(title: String(localized: L10n.Components.videoTitle), actionLabel: String(localized: L10n.Songs.videoAddShort), systemImage: "play.fill") {
                 AppAnalytics.tap("song_detail.video_action")
                 onIntent(.createVideo)
             }
             if vm.songVideos.isEmpty {
-                ImasEmptyState(systemImage: "play.rectangle", title: "参考動画はまだありません",
-                               message: "最初の1本を投稿しませんか？",
-                               actionTitle: permission.showEditAffordance ? "動画を投稿" : nil,
+                ImasEmptyState(systemImage: "play.rectangle", title: String(localized: L10n.Songs.videoEmptyTitle),
+                               message: String(localized: L10n.Songs.videoEmptyMessage),
+                               actionTitle: permission.showEditAffordance ? String(localized: L10n.Songs.videoPostShort) : nil,
                                action: permission.showEditAffordance ? { onIntent(.createVideo) } : nil,
                                seed: seed)
             } else {
@@ -203,7 +203,7 @@ struct SongCommunityTab: View {
                         videoThumbnail(ref)
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("\(video.videoTitle ?? "参考動画") を小窓で再生")
+                    .accessibilityLabel(String(localized: L10n.Songs.videoPlaySmallA11y(title: video.videoTitle ?? String(localized: L10n.Components.videoTitle))))
                     .contextMenu { videoMenu(url) }
                 }
             }
@@ -223,7 +223,7 @@ struct SongCommunityTab: View {
             }
             HStack(spacing: DS.sp3) {
                 if let author = video.authorDisplayName {
-                    Text("投稿者: \(author)").imasText(.meta, color: DS.ink3)
+                    Text(String(localized: L10n.Songs.videoAuthor(name: author))).imasText(.meta, color: DS.ink3)
                 }
                 Spacer(minLength: 4)
                 if videoID != nil, let url = URL.safeHTTP(string: video.youtubeUrl) {
@@ -232,7 +232,7 @@ struct SongCommunityTab: View {
                         Image(systemName: "arrow.up.right.square").imasText(.meta)
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("YouTube で開く")
+                    .accessibilityLabel(String(localized: L10n.Components.videoOpenYoutube))
                 }
                 if permission.showEditAffordance {
                     Button { onIntent(.editVideo(video)) } label: {
@@ -251,13 +251,13 @@ struct SongCommunityTab: View {
         Button {
             AppAnalytics.tap("song_detail.video_open_youtube")
             openURL(url)
-        } label: { Label("YouTube で開く", systemImage: "arrow.up.right.square") }
+        } label: { Label(String(localized: L10n.Components.videoOpenYoutube), systemImage: "arrow.up.right.square") }
         Button {
             UIPasteboard.general.string = url.absoluteString
             // コピーは画面に変化が出ないので、触覚で「入った」ことを返す。
             UINotificationFeedbackGenerator().notificationOccurred(.success)
             AppAnalytics.tap("song_detail.video_copy_link")
-        } label: { Label("リンクをコピー", systemImage: "doc.on.doc") }
+        } label: { Label(String(localized: L10n.Songs.videoCopyLink), systemImage: "doc.on.doc") }
     }
 
     private func videoThumbnail(_ ref: YouTubeVideoRef) -> some View {
@@ -270,7 +270,7 @@ struct SongCommunityTab: View {
     @ViewBuilder
     private var penlight: some View {
         VStack(alignment: .leading, spacing: DS.sp3) {
-            header(title: "ペンライト投票", actionLabel: "投票する", systemImage: "sparkles") {
+            header(title: String(localized: L10n.Songs.penlightTitle), actionLabel: String(localized: L10n.Songs.penlightVote), systemImage: "sparkles") {
                 AppAnalytics.tap("song_detail.penlight_action")
                 onIntent(.votePenlight)
             }
@@ -281,11 +281,11 @@ struct SongCommunityTab: View {
                         penlightRow(set, myKey: votes.myColorSet?.key, total: max(votes.totalVotes, 1))
                     }
                 }
-                ImasNote("この曲のペンライト色 ・ \(votes.totalVotes)票")
+                ImasNote(String(localized: L10n.Songs.penlightTotal(count: votes.totalVotes)))
             } else {
-                ImasEmptyState(systemImage: "lightspectrum.horizontal", title: "まだ投票がありません",
-                               message: "あなたが思うこの曲のペンライト色を投票しませんか？",
-                               actionTitle: permission.showEditAffordance ? "ペンライト色を投票" : nil,
+                ImasEmptyState(systemImage: "lightspectrum.horizontal", title: String(localized: L10n.Songs.penlightEmptyTitle),
+                               message: String(localized: L10n.Songs.penlightEmptyMessage),
+                               actionTitle: permission.showEditAffordance ? String(localized: L10n.Songs.penlightVoteColor) : nil,
                                action: permission.showEditAffordance ? { onIntent(.votePenlight) } : nil,
                                seed: seed)
             }
@@ -299,10 +299,10 @@ struct SongCommunityTab: View {
                 ImasPenlightColorBar(colors: set.colors.map(\.rawValue), height: 22)
                     .frame(maxWidth: 120)
                 if isMine {
-                    Text("自分の投票").font(.imasCaption.weight(.semibold)).foregroundStyle(DS.pick)
+                    Text(String(localized: L10n.Songs.penlightMine)).font(.imasCaption.weight(.semibold)).foregroundStyle(DS.pick)
                 }
                 Spacer(minLength: 4)
-                ImasMetric(value: "\(set.count)", unit: "票", size: .small)
+                ImasMetric(value: "\(set.count)", unit: String(localized: L10n.Songs.penlightVotesUnit), size: .small)
             }
             ImasProportionLine(fraction: Double(set.count) / Double(total))
         }

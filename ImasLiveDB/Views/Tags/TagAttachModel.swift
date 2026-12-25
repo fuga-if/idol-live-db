@@ -18,7 +18,7 @@ final class TagAttachModel {
     private(set) var outcome: Outcome?
     /// 1 つも付けられなかった (外せなかった) ときの警告。
     var errorMessage: String?
-    private(set) var errorTitle = "タグを付けられませんでした"
+    private(set) var errorTitle = String(localized: L10n.Tags.attachFailed)
 
     private let attachOne: (String) async throws -> Bool
     private let detachOne: (String) async throws -> Void
@@ -77,7 +77,7 @@ final class TagAttachModel {
         let summary = tagAttachSummary(kind: kind, attached: UInt32(attached.count),
                                        already: UInt32(already), failed: UInt32(failed))
         if summary.isError {
-            errorTitle = "タグを付けられませんでした"
+            errorTitle = String(localized: L10n.Tags.attachFailed)
             errorMessage = summary.message
         } else {
             withAnimation(.imasStandard) {
@@ -103,7 +103,7 @@ final class TagAttachModel {
         let summary = tagDetachSummary(kind: kind, detached: UInt32(detached.count), failed: UInt32(failed))
         if summary.isError {
             dismissOutcome()
-            errorTitle = "外せなかったものがあります"
+            errorTitle = String(localized: L10n.Tags.attachDetachFailed)
             errorMessage = summary.message
         } else {
             withAnimation(.imasStandard) { outcome = Outcome(message: summary.message, undoIds: []) }
@@ -142,7 +142,7 @@ private struct TagAttachFeedback: ViewModifier {
             .overlay(alignment: .bottom) {
                 if let outcome = model.outcome {
                     ImasUndoBar(label: outcome.message,
-                                actionTitle: outcome.undoIds.isEmpty ? "閉じる" : "元に戻す") {
+                                actionTitle: outcome.undoIds.isEmpty ? String(localized: L10n.Common.actionClose) : String(localized: L10n.Tags.attachUndo)) {
                         if outcome.undoIds.isEmpty {
                             model.dismissOutcome()
                         } else {
@@ -158,7 +158,7 @@ private struct TagAttachFeedback: ViewModifier {
                     }
                 }
             }
-            .imasSavingOverlay(model.isWorking, label: "送信中", blocksInteraction: true)
+            .imasSavingOverlay(model.isWorking, label: String(localized: L10n.Common.statusSending), blocksInteraction: true)
             .imasErrorAlert(model.errorTitle, message: $model.errorMessage)
     }
 }

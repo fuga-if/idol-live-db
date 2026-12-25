@@ -1,0 +1,524 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/design.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="ja" tools:ignore="MissingTranslation">
+    <!-- design.absent.a11y: その公演に出ていない人 -->
+    <string name="design_absent_a11y">%1$s 欠席</string>
+    <!-- design.all: 絞り込みなし -->
+    <string name="design_all">すべて</string>
+    <!-- design.all_brands: ブランドの絞り込みの行 -->
+    <string name="design_all_brands">すべてのブランド</string>
+    <!-- design.amount.too_large: 金額の欄のエラー -->
+    <string name="design_amount_too_large">桁が多すぎます</string>
+    <!-- design.badge_count.a11y: ボタンの右上の札の数の読み上げ -->
+    <plurals name="design_badge_count_a11y">
+        <item quantity="other">%1$,d 件</item>
+    </plurals>
+    <!-- design.brand.open_idols.a11y: 共通の部品 -->
+    <string name="design_brand_open_idols_a11y">このブランドのアイドルを見る</string>
+    <!-- design.breadcrumb.a11y: パンくずの読み上げ -->
+    <string name="design_breadcrumb_a11y">上の階層</string>
+    <!-- design.button.loading.a11y: ボタンの処理が終わるのを待つ間の読み上げ -->
+    <string name="design_button_loading_a11y">処理中</string>
+    <!-- design.call.a11y: 歌詞のコールの読み上げ -->
+    <string name="design_call_a11y">コール %1$s</string>
+    <!-- design.call.over_legend: コール表の凡例。歌に被せるコールの印の説明 -->
+    <string name="design_call_over_legend">%1$s 歌に被せる</string>
+    <!-- design.call_name.to.a11y: 2 人の呼び方 -->
+    <string name="design_call_name_to_a11y">%1$sから%2$sへは「%3$s」</string>
+    <!-- design.call_name.unregistered.a11y: 2 人の呼び方 -->
+    <string name="design_call_name_unregistered_a11y">%1$sから%2$sへの呼び方は未登録</string>
+    <!-- design.camera.a11y: 共通の部品 -->
+    <string name="design_camera_a11y">カメラ</string>
+    <!-- design.card.back: 名刺の裏 -->
+    <string name="design_card_back">裏</string>
+    <!-- design.card.back_of.a11y: 共通の部品 -->
+    <string name="design_card_back_of_a11y">%1$sの名刺の裏</string>
+    <!-- design.card.design.a11y: 共通の部品 -->
+    <string name="design_card_design_a11y">名刺のデザイン</string>
+    <!-- design.card.face.a11y: 共通の部品 -->
+    <string name="design_card_face_a11y">%1$sの名刺の画像</string>
+    <!-- design.card.face_back.a11y: 共通の部品 -->
+    <string name="design_card_face_back_a11y">%1$sの名刺の画像の裏</string>
+    <!-- design.card.flip_back.a11y: 共通の部品 -->
+    <string name="design_card_flip_back_a11y">押すと裏を見せます</string>
+    <!-- design.card.flip_front.a11y: 共通の部品 -->
+    <string name="design_card_flip_front_a11y">押すと表を見せます</string>
+    <!-- design.card.front: 名刺の表 -->
+    <string name="design_card_front">表</string>
+    <!-- design.card.has_photo.a11y: 共通の部品 -->
+    <string name="design_card_has_photo_a11y">写真あり</string>
+    <!-- design.card.image.a11y: 共通の部品 -->
+    <string name="design_card_image_a11y">名刺の画像</string>
+    <!-- design.card.links: 名刺の SNS などのリンクの見出し -->
+    <string name="design_card_links">リンク</string>
+    <!-- design.card.message: 名刺の自己紹介の見出し -->
+    <string name="design_card_message">ひとこと</string>
+    <!-- design.card.of.a11y: 共通の部品 -->
+    <string name="design_card_of_a11y">%1$sの名刺</string>
+    <!-- design.card.oshi_names.a11y: 共通の部品 -->
+    <string name="design_card_oshi_names_a11y">担当 %1$s</string>
+    <!-- design.card.own_qr.a11y: 共通の部品 -->
+    <string name="design_card_own_qr_a11y">名刺の QR コード</string>
+    <!-- design.card.photo.a11y: 共通の部品 -->
+    <string name="design_card_photo_a11y">名刺の写真</string>
+    <!-- design.card.photo_of.a11y: 共通の部品 -->
+    <string name="design_card_photo_of_a11y">%1$sの写真</string>
+    <!-- design.card.photo_position_guide.a11y: 名刺の写真の切り抜きの枠の読み上げ -->
+    <string name="design_card_photo_position_guide_a11y">名刺の写真の位置。引いて動かし、2 本の指で広げます</string>
+    <!-- design.card.photo_zoom_in.a11y: 名刺の写真を拡大する操作の読み上げ -->
+    <string name="design_card_photo_zoom_in_a11y">広げる</string>
+    <!-- design.card.photo_zoom_out.a11y: 名刺の写真を縮小する操作の読み上げ -->
+    <string name="design_card_photo_zoom_out_a11y">縮める</string>
+    <!-- design.card.pick_image: 共通の部品 -->
+    <string name="design_card_pick_image">画像を選ぶ</string>
+    <!-- design.card.qr.a11y: 共通の部品 -->
+    <string name="design_card_qr_a11y">交換用の QR コード</string>
+    <!-- design.card.qr_note: P名刺の裏の QR の説明 -->
+    <string name="design_card_qr_note">読み取るとアプリの名刺入れに入ります。アプリが無ければ Web で開きます。</string>
+    <!-- design.card.shared_pick: 名刺の相手と担当アイドルが同じ -->
+    <string name="design_card_shared_pick">担当被り</string>
+    <!-- design.card.show_back.a11y: 名刺を裏返す操作の読み上げ -->
+    <string name="design_card_show_back_a11y">裏を見せる</string>
+    <!-- design.card.show_front.a11y: 名刺を裏返す操作の読み上げ -->
+    <string name="design_card_show_front_a11y">表を見せる</string>
+    <!-- design.card.shows: P名刺の裏の数字の見出し -->
+    <string name="design_card_shows">参加公演</string>
+    <!-- design.card.shows.a11y: 共通の部品 -->
+    <string name="design_card_shows_a11y">参加公演 %1$d</string>
+    <!-- design.card.since_vertical: P名刺の縦書きのデザインに刷る、プロデューサーになった年。ja は漢数字、ほかの言語は算用数字 -->
+    <string name="design_card_since_vertical">%1$s年就任</string>
+    <!-- design.card.songs: P名刺の裏の数字の見出し -->
+    <string name="design_card_songs">回収曲</string>
+    <!-- design.card.songs.a11y: 共通の部品 -->
+    <string name="design_card_songs_a11y">回収曲 %1$d</string>
+    <!-- design.card.title.a11y: P名刺に付けた称号。rarity は SR など -->
+    <string name="design_card_title_a11y">称号 %1$s %2$s</string>
+    <!-- design.char_count.a11y: counter は「12/200」 -->
+    <string name="design_char_count_a11y">字数 %1$s</string>
+    <!-- design.chat.attached_image.a11y: 共通の部品 -->
+    <string name="design_chat_attached_image_a11y">添えた画像</string>
+    <!-- design.chat.generated_image.a11y: チャットで描いてもらった画像の読み上げ -->
+    <string name="design_chat_generated_image_a11y">描いてもらった画像</string>
+    <!-- design.chat.remove_image.a11y: 送る前に添えた画像を外す -->
+    <string name="design_chat_remove_image_a11y">画像を外す</string>
+    <!-- design.chat.save_share: 画像の下のボタン -->
+    <string name="design_chat_save_share">保存・共有</string>
+    <!-- design.chat.send.a11y: チャットを送るボタンの読み上げ -->
+    <string name="design_chat_send_a11y">送る</string>
+    <!-- design.chat.stop.a11y: 返事を作るのを止めるボタンの読み上げ -->
+    <string name="design_chat_stop_a11y">止める</string>
+    <!-- design.chip.clear.a11y: 選んだ条件のチップの × の読み上げ -->
+    <string name="design_chip_clear_a11y">%1$s を解除</string>
+    <!-- design.chip.remove.a11y: 選んだ条件の札を外す -->
+    <string name="design_chip_remove_a11y">%1$s を外す</string>
+    <!-- design.clear_input.a11y: 共通の部品 -->
+    <string name="design_clear_input_a11y">入力を消す</string>
+    <!-- design.collapse.a11y: 共通の部品 -->
+    <string name="design_collapse_a11y">畳む</string>
+    <!-- design.collapsed.a11y: 開閉する行の状態の読み上げ -->
+    <string name="design_collapsed_a11y">畳んでいる</string>
+    <!-- design.color.a11y: 色の見本の読み上げ -->
+    <string name="design_color_a11y">カラー: %1$s</string>
+    <!-- design.color.none.a11y: 共通の部品 -->
+    <string name="design_color_none_a11y">色なし</string>
+    <!-- design.comment.a11y: 共通の部品 -->
+    <string name="design_comment_a11y">コメント</string>
+    <!-- design.condition.remove_name.a11y: 検索の条件の札の読み上げ (種類・名前・添え字を空白でつないだもの) -->
+    <string name="design_condition_remove_name_a11y">%1$sを外す</string>
+    <!-- design.copied: 共通の部品 -->
+    <string name="design_copied">コピー済み</string>
+    <!-- design.copy: 共通の部品 -->
+    <string name="design_copy">コピー</string>
+    <!-- design.corner.a11y: corner は「左上」など -->
+    <string name="design_corner_a11y">%1$sの角</string>
+    <!-- design.corner.bottom_left: 紙の名刺の写真の角 -->
+    <string name="design_corner_bottom_left">左下</string>
+    <!-- design.corner.bottom_right: 紙の名刺の写真の角 -->
+    <string name="design_corner_bottom_right">右下</string>
+    <!-- design.corner.nudge_in.a11y: 名刺の紙の角のつまみを動かす操作の読み上げ -->
+    <string name="design_corner_nudge_in_a11y">内側へ寄せる</string>
+    <!-- design.corner.nudge_out.a11y: 名刺の紙の角のつまみを動かす操作の読み上げ -->
+    <string name="design_corner_nudge_out_a11y">外へ広げる</string>
+    <!-- design.corner.top_left: 紙の名刺の写真の角 -->
+    <string name="design_corner_top_left">左上</string>
+    <!-- design.corner.top_right: 紙の名刺の写真の角 -->
+    <string name="design_corner_top_right">右上</string>
+    <!-- design.countdown.prefix: チケットの半券。下に日数と「DAYS」が付く -->
+    <string name="design_countdown_prefix">あと</string>
+    <!-- design.delete: 消す確認のボタン -->
+    <string name="design_delete">削除</string>
+    <!-- design.discard.confirm: 共通の部品 -->
+    <string name="design_discard_confirm">変更を破棄</string>
+    <!-- design.discard.keep: 共通の部品 -->
+    <string name="design_discard_keep">編集を続ける</string>
+    <!-- design.discard.title: 共通の部品 -->
+    <string name="design_discard_title">変更を破棄しますか？</string>
+    <!-- design.event_banner.a11y: 共通の部品 -->
+    <string name="design_event_banner_a11y">ライブのバナー</string>
+    <!-- design.expand.a11y: 開閉する行を開く操作の読み上げ (畳む と対) -->
+    <string name="design_expand_a11y">開く</string>
+    <!-- design.expanded.a11y: 開閉する行の状態の読み上げ -->
+    <string name="design_expanded_a11y">開いている</string>
+    <!-- design.favorite.off.a11y: 共通の部品 -->
+    <string name="design_favorite_off_a11y">お気に入りを外す</string>
+    <!-- design.favorite.on.a11y: 共通の部品 -->
+    <string name="design_favorite_on_a11y">お気に入りに入れる</string>
+    <!-- design.filter.clear.a11y: 絞り込みの欄の × の読み上げ -->
+    <string name="design_filter_clear_a11y">絞り込みを解除</string>
+    <!-- design.filter.clear_all: 効いている条件を全部外す -->
+    <string name="design_filter_clear_all">すべて解除</string>
+    <!-- design.filter.menu.a11y: 見出しの右の絞り込みのメニューの読み上げ。title は今の値 -->
+    <string name="design_filter_menu_a11y">絞り込み %1$s</string>
+    <!-- design.filter.reset: 絞り込みの条件を全部外すボタン -->
+    <string name="design_filter_reset">リセット</string>
+    <!-- design.filter.title: 絞り込みシートの題 -->
+    <string name="design_filter_title">フィルタ</string>
+    <!-- design.forecast.vote: この曲をセトリの予想に入れるボタン -->
+    <string name="design_forecast_vote">予想する</string>
+    <!-- design.forecast.voted: 自分が予想に入れた曲 -->
+    <string name="design_forecast_voted">予想した</string>
+    <!-- design.gacha.again: ガチャをもう 1 回引くボタン -->
+    <string name="design_gacha_again">もう1回</string>
+    <!-- design.gacha.again_count: ガチャをもう 10 回引くボタン -->
+    <plurals name="design_gacha_again_count">
+        <item quantity="other">もう%1$,d回</item>
+    </plurals>
+    <!-- design.gacha.balance: ガチャのポイントの残り。下に「120pt」 -->
+    <string name="design_gacha_balance">持っている</string>
+    <!-- design.gacha.flip.a11y: 共通の部品 -->
+    <string name="design_gacha_flip_a11y">%1$d枚目をめくる</string>
+    <!-- design.gacha.row.a11y: 称号の一覧の行の読み上げ (名刺に付けていないとき) -->
+    <string name="design_gacha_row_a11y">%1$s %2$s</string>
+    <!-- design.gacha.titles: ガチャで当てた称号の数 -->
+    <string name="design_gacha_titles">称号</string>
+    <!-- design.gacha.today: 今日もらったポイント。下に「20/50」 -->
+    <string name="design_gacha_today">今日</string>
+    <!-- design.gacha.wear: 称号を名刺に付けるボタン -->
+    <string name="design_gacha_wear">名刺に付ける</string>
+    <!-- design.gacha.worn: 名刺に付けている称号の札 -->
+    <string name="design_gacha_worn">名刺</string>
+    <!-- design.gacha.worn_row.a11y: 称号の行の読み上げ。rarity は SR など -->
+    <string name="design_gacha_worn_row_a11y">%1$s %2$s 名刺に付けている</string>
+    <!-- design.good.off.a11y: 公演の曲に付けた Good -->
+    <string name="design_good_off_a11y">Good を取り消す</string>
+    <!-- design.good.on.a11y: 公演の曲に Good を付ける -->
+    <string name="design_good_on_a11y">この曲が良かった</string>
+    <!-- design.guess.answer_is: 共通の部品 -->
+    <string name="design_guess_answer_is">答えの曲は…</string>
+    <!-- design.guess.answered: 共通の部品 -->
+    <plurals name="design_guess_answered">
+        <item quantity="other">%1$,d 曲答えました</item>
+    </plurals>
+    <!-- design.guess.brand: 曲当ての手がかり -->
+    <string name="design_guess_brand">ブランド</string>
+    <!-- design.guess.composer: 曲当ての手がかり -->
+    <string name="design_guess_composer">作曲</string>
+    <!-- design.guess.correct: 共通の部品 -->
+    <string name="design_guess_correct">正解</string>
+    <!-- design.guess.correct_title.a11y: 曲当ての回答の行の読み上げ。title は答えた曲 -->
+    <string name="design_guess_correct_title_a11y">%1$s 正解</string>
+    <!-- design.guess.counting.a11y: 共通の部品 -->
+    <string name="design_guess_counting_a11y">候補を数えています</string>
+    <!-- design.guess.earlier: 正解の曲の初出年は、答えた曲より前 -->
+    <string name="design_guess_earlier">正解はもっと前</string>
+    <!-- design.guess.later: 正解の曲の初出年は、答えた曲より後 -->
+    <string name="design_guess_later">正解はもっと後</string>
+    <!-- design.guess.lyricist: 曲当ての手がかり -->
+    <string name="design_guess_lyricist">作詞</string>
+    <!-- design.guess.match.a11y: 共通の部品 -->
+    <string name="design_guess_match_a11y">一致</string>
+    <!-- design.guess.miss.a11y: 共通の部品 -->
+    <string name="design_guess_miss_a11y">不一致</string>
+    <!-- design.guess.no_limit: 共通の部品 -->
+    <string name="design_guess_no_limit">回数の上限はありません</string>
+    <!-- design.guess.partial.a11y: 共通の部品 -->
+    <string name="design_guess_partial_a11y">一部一致</string>
+    <!-- design.guess.remaining: 条件に合う曲の残り。下に「123 曲」 -->
+    <string name="design_guess_remaining">残り</string>
+    <!-- design.guess.remaining.a11y: 共通の部品 -->
+    <string name="design_guess_remaining_a11y">候補は残り%1$d曲</string>
+    <!-- design.guess.row.a11y: 曲当ての盤面の 1 行の読み上げ -->
+    <string name="design_guess_row_a11y">%1$s。%2$s</string>
+    <!-- design.guess.share.a11y: 共通の部品 -->
+    <string name="design_guess_share_a11y">結果をシェア</string>
+    <!-- design.guess.singers: 曲当ての手がかり -->
+    <string name="design_guess_singers">歌唱</string>
+    <!-- design.guess.turns_left: 答えられる残りの回数 -->
+    <plurals name="design_guess_turns_left">
+        <item quantity="other">あと %1$,d 回</item>
+    </plurals>
+    <!-- design.guess.unknown.a11y: 共通の部品 -->
+    <string name="design_guess_unknown_a11y">情報なし</string>
+    <!-- design.guess.year: 曲当ての手がかり (その曲が最初に出た年) -->
+    <string name="design_guess_year">初出年</string>
+    <!-- design.how_to.here: 使い方の図で、押す所や入れる所に付ける札 -->
+    <string name="design_how_to_here">ここ</string>
+    <!-- design.how_to.unused: 使い方の図で、使わない欄に付ける札 -->
+    <string name="design_how_to_unused">使わない</string>
+    <!-- design.like.add.a11y: 共通の部品 -->
+    <string name="design_like_add_a11y">♥ を付ける</string>
+    <!-- design.like.remove.a11y: 共通の部品 -->
+    <string name="design_like_remove_a11y">♥ を外す</string>
+    <!-- design.like.remove_count.a11y: number は ♥ の数 -->
+    <string name="design_like_remove_count_a11y">♥ を外す %1$d</string>
+    <!-- design.load_failed.action: 読み込みをやり直すボタン -->
+    <string name="design_load_failed_action">もう一度</string>
+    <!-- design.load_failed.message: 共通の部品 -->
+    <string name="design_load_failed_message">通信状況を確かめて、もう一度試してください。</string>
+    <!-- design.load_failed.title: 共通の部品 -->
+    <string name="design_load_failed_title">読み込めませんでした</string>
+    <!-- design.look.idols.a11y: value は髪型など見た目の特徴 -->
+    <string name="design_look_idols_a11y">%1$sのアイドル</string>
+    <!-- design.lyric.from.a11y: 歌詞の行の歌い出しの時刻 -->
+    <string name="design_lyric_from_a11y">%1$s から</string>
+    <!-- design.lyric.no_time.a11y: 共通の部品 -->
+    <string name="design_lyric_no_time_a11y">時刻なし</string>
+    <!-- design.lyric_share.a11y: 共通の部品 -->
+    <string name="design_lyric_share_a11y">選んだ歌詞の共有</string>
+    <!-- design.lyric_share.clear.a11y: 共通の部品 -->
+    <string name="design_lyric_share_clear_a11y">選択を解除</string>
+    <!-- design.lyric_share.copied: 共通の部品 -->
+    <string name="design_lyric_share_copied">リンクをコピーしました</string>
+    <!-- design.lyric_share.copy.a11y: 共通の部品 -->
+    <string name="design_lyric_share_copy_a11y">この部分へのリンクをコピー</string>
+    <!-- design.lyric_share.note: 共通の部品 -->
+    <string name="design_lyric_share_note">この部分へのリンク</string>
+    <!-- design.lyric_share.share.a11y: 共通の部品 -->
+    <string name="design_lyric_share_share_a11y">この部分へのリンクを共有</string>
+    <!-- design.mark.count.a11y: 担当・お気に入りのボタンの読み上げ (みんなが付けた数つき) -->
+    <string name="design_mark_count_a11y">%1$s、%2$d 人</string>
+    <!-- design.mark.favorite_off.a11y: 共通の部品 -->
+    <string name="design_mark_favorite_off_a11y">お気に入りから外す</string>
+    <!-- design.mark.favorite_on.a11y: 共通の部品 -->
+    <string name="design_mark_favorite_on_a11y">お気に入りにする</string>
+    <!-- design.mark.owned_off.a11y: 共通の部品 -->
+    <string name="design_mark_owned_off_a11y">所有から外す</string>
+    <!-- design.mark.owned_on.a11y: 共通の部品 -->
+    <string name="design_mark_owned_on_a11y">所有を記録</string>
+    <!-- design.mark.pick_add.a11y: 担当のボタンの読み上げ -->
+    <string name="design_mark_pick_add_a11y">担当に追加</string>
+    <!-- design.mark.pick_release.a11y: 担当のボタンの読み上げ -->
+    <string name="design_mark_pick_release_a11y">担当解除</string>
+    <!-- design.me.close_menu.a11y: 共通の部品 -->
+    <string name="design_me_close_menu_a11y">メニューを閉じる</string>
+    <!-- design.me.crop.a11y: 共通の部品 -->
+    <string name="design_me_crop_a11y">切り抜く範囲</string>
+    <!-- design.me.signed_out.a11y: 共通の部品 -->
+    <string name="design_me_signed_out_a11y">サインインしていません</string>
+    <!-- design.media.preview.a11y: 共通の部品 -->
+    <string name="design_media_preview_a11y">%1$sを試聴</string>
+    <!-- design.memo.clear.a11y: 入力した文字を消す -->
+    <string name="design_memo_clear_a11y">消す</string>
+    <!-- design.note.align_center: 共通の部品 -->
+    <string name="design_note_align_center">中央寄せ</string>
+    <!-- design.note.align_left: 共通の部品 -->
+    <string name="design_note_align_left">左寄せ</string>
+    <!-- design.note.align_right: 共通の部品 -->
+    <string name="design_note_align_right">右寄せ</string>
+    <!-- design.note.back_to_edit.a11y: ブログのプレビューから編集に戻るボタン -->
+    <string name="design_note_back_to_edit_a11y">書く画面に戻る</string>
+    <!-- design.note.body: 共通の部品 -->
+    <string name="design_note_body">本文</string>
+    <!-- design.note.bold: 共通の部品 -->
+    <string name="design_note_bold">太字</string>
+    <!-- design.note.down: 共通の部品 -->
+    <string name="design_note_down">下へ</string>
+    <!-- design.note.format.a11y: 共通の部品 -->
+    <string name="design_note_format_a11y">書式</string>
+    <!-- design.note.format_close.a11y: 共通の部品 -->
+    <string name="design_note_format_close_a11y">キーボードに戻ります</string>
+    <!-- design.note.format_open.a11y: 共通の部品 -->
+    <string name="design_note_format_open_a11y">キーボードの代わりに書式のパネルを出します</string>
+    <!-- design.note.from_song.a11y: 共通の部品 -->
+    <string name="design_note_from_song_a11y">ここから %1$d 曲目</string>
+    <!-- design.note.h1: 共通の部品 -->
+    <string name="design_note_h1">大見出し</string>
+    <!-- design.note.h2: 共通の部品 -->
+    <string name="design_note_h2">小見出し</string>
+    <!-- design.note.list: 共通の部品 -->
+    <string name="design_note_list">箇条書き</string>
+    <!-- design.note.quote: 共通の部品 -->
+    <string name="design_note_quote">引用</string>
+    <!-- design.note.rule: 共通の部品 -->
+    <string name="design_note_rule">区切り線</string>
+    <!-- design.note.to_song.a11y: 共通の部品 -->
+    <string name="design_note_to_song_a11y">ここまで %1$d 曲目</string>
+    <!-- design.note.up: 共通の部品 -->
+    <string name="design_note_up">上へ</string>
+    <!-- design.open_browser_title.a11y: 外のページへのリンクの読み上げ -->
+    <string name="design_open_browser_title_a11y">%1$s (ブラウザで開きます)</string>
+    <!-- design.open_image.a11y: 共通の部品 -->
+    <string name="design_open_image_a11y">%1$s の画像を開く</string>
+    <!-- design.page.a11y: 共通の部品 -->
+    <string name="design_page_a11y">%1$d ページ中 %2$d ページ目</string>
+    <!-- design.pair.a11y: 2 人組の顔 -->
+    <string name="design_pair_a11y">%1$sと%2$s</string>
+    <!-- design.part.names.a11y: 行を歌う人の読み上げ -->
+    <string name="design_part_names_a11y">歌唱 %1$s</string>
+    <!-- design.part.then.a11y: 行の途中で歌う人が変わるとき、名前と名前の間に入る -->
+    <string name="design_part_then_a11y">"、つづいて "</string>
+    <!-- design.penlight.add_hint.a11y: 共通の部品 -->
+    <string name="design_penlight_add_hint_a11y">押すと 1 本足します</string>
+    <!-- design.penlight.add_one.a11y: ペンライトを 1 本足す操作の読み上げ -->
+    <string name="design_penlight_add_one_a11y">1 本足す</string>
+    <!-- design.penlight.count.a11y: ペンライトの本数 -->
+    <plurals name="design_penlight_count_a11y">
+        <item quantity="other">%1$,d 本</item>
+    </plurals>
+    <!-- design.penlight.counter.a11y: 折ったペンライトの数のボタンの読み上げ -->
+    <string name="design_penlight_counter_a11y">%1$sを 1 本足す、%2$d 本</string>
+    <!-- design.penlight.edit.a11y: ペンライトの色ごとの本数を直す -->
+    <string name="design_penlight_edit_a11y">色ごとに直す</string>
+    <!-- design.penlight.idol_color: ペンライトの色の名前。name はアイドル名 -->
+    <string name="design_penlight_idol_color">%1$sの色</string>
+    <!-- design.penlight.minus.a11y: 共通の部品 -->
+    <string name="design_penlight_minus_a11y">%1$s を 1 本減らす</string>
+    <!-- design.penlight.plus.a11y: 共通の部品 -->
+    <string name="design_penlight_plus_a11y">%1$s を 1 本足す</string>
+    <!-- design.people.a11y: 共通の部品 -->
+    <string name="design_people_a11y">%1$d 人</string>
+    <!-- design.people_count.a11y: 並んだ顔の人数の読み上げ -->
+    <plurals name="design_people_count_a11y">
+        <item quantity="other">%1$s %2$,d名</item>
+    </plurals>
+    <!-- design.percent.a11y: 進み具合の読み上げ -->
+    <string name="design_percent_a11y">%1$dパーセント</string>
+    <!-- design.pick: 選ぶ行にまだ何も入っていないとき -->
+    <string name="design_pick">選ぶ</string>
+    <!-- design.playing: 共通の部品 -->
+    <string name="design_playing">再生中</string>
+    <!-- design.podium.a11y: 共通の部品 -->
+    <string name="design_podium_a11y">%1$d位 %2$s</string>
+    <!-- design.poll.add_candidate: お題に候補を足すボタン -->
+    <string name="design_poll_add_candidate">候補を足す</string>
+    <!-- design.poll.subject_open.a11y: お題の主役の札の読み上げ -->
+    <string name="design_poll_subject_open_a11y">%1$s %2$s。主役の詳細を開きます</string>
+    <!-- design.poll_rank.a11y: title はお題、rank は「優勝」か「第N位」 -->
+    <string name="design_poll_rank_a11y">%1$s で%2$s</string>
+    <!-- design.poll_rank.place: お題での順位 -->
+    <string name="design_poll_rank_place">第%1$d位</string>
+    <!-- design.poll_rank.winner: お題で 1 位だったとき -->
+    <string name="design_poll_rank_winner">優勝</string>
+    <!-- design.prefecture_map.a11y: 共通の部品 -->
+    <string name="design_prefecture_map_a11y">行った都道府県の地図 %1$d 都道府県</string>
+    <!-- design.preview.label: 共通の部品 -->
+    <string name="design_preview_label">試聴</string>
+    <!-- design.preview.open_full.a11y: 縮めた見本を押したときの操作の読み上げ -->
+    <string name="design_preview_open_full_a11y">原寸の見本を開く</string>
+    <!-- design.preview.play.a11y: 共通の部品 -->
+    <string name="design_preview_play_a11y">試聴する</string>
+    <!-- design.preview.stop.a11y: 共通の部品 -->
+    <string name="design_preview_stop_a11y">試聴を止める</string>
+    <!-- design.preview.stop_title.a11y: title は「試聴」など -->
+    <string name="design_preview_stop_title_a11y">%1$sを止める</string>
+    <!-- design.preview_peak.a11y: 「ここ好き」が集まった所の山のグラフ -->
+    <string name="design_preview_peak_a11y">ここ好きの多い場所</string>
+    <!-- design.preview_peak.mark.a11y: 試聴の波形の、ここ好きが多い所の印 -->
+    <string name="design_preview_peak_mark_a11y">おすすめ地点</string>
+    <!-- design.quiz_setup.candidates: クイズの設定で、条件に合う曲の数の見出し -->
+    <string name="design_quiz_setup_candidates">出題できる候補</string>
+    <!-- design.rank.a11y: 共通の部品 -->
+    <string name="design_rank_a11y">%1$d位</string>
+    <!-- design.read_divider.a11y: 未読と既読の境の線の読み上げ -->
+    <string name="design_read_divider_a11y">ここから既読</string>
+    <!-- design.save_failed: エラーの見出し -->
+    <string name="design_save_failed">保存できませんでした</string>
+    <!-- design.see_all: 見出しの右のリンク -->
+    <string name="design_see_all">すべて見る</string>
+    <!-- design.selected.a11y: 共通の部品 -->
+    <string name="design_selected_a11y">選択中</string>
+    <!-- design.selected_count: 共通の部品 -->
+    <string name="design_selected_count">選んだもの %1$d</string>
+    <!-- design.setlist.details_link: セトリの行の、歌唱者の一覧を開く小さな字 -->
+    <string name="design_setlist_details_link">詳しく ›</string>
+    <!-- design.setlist.open_singers.a11y: 共通の部品 -->
+    <string name="design_setlist_open_singers_a11y">歌唱者の一覧を開く</string>
+    <!-- design.sheet.apply_filter: 絞り込みのシートの確定ボタン -->
+    <string name="design_sheet_apply_filter">この条件で絞る</string>
+    <!-- design.sheet.decide: 共通の部品 -->
+    <string name="design_sheet_decide">決める</string>
+    <!-- design.sheet.done: 共通の部品 -->
+    <string name="design_sheet_done">完了</string>
+    <!-- design.sheet.later: 共通の部品 -->
+    <string name="design_sheet_later">あとで</string>
+    <!-- design.sheet.preview: 投稿の見え方を確かめる -->
+    <string name="design_sheet_preview">プレビュー</string>
+    <!-- design.sheet.publish: 共通の部品 -->
+    <string name="design_sheet_publish">公開する</string>
+    <!-- design.sheet.record: 共通の部品 -->
+    <string name="design_sheet_record">記録する</string>
+    <!-- design.sheet.save: 共通の部品 -->
+    <string name="design_sheet_save">保存</string>
+    <!-- design.sheet.send: 共通の部品 -->
+    <string name="design_sheet_send">送信</string>
+    <!-- design.sort.a11y: order は並びの名前 -->
+    <string name="design_sort_a11y">並び替え: %1$s</string>
+    <!-- design.sort.a11y_direction: base は「並び替え: 〇〇順」、direction は「昇順」「降順」 -->
+    <string name="design_sort_a11y_direction">%1$s、%2$s</string>
+    <!-- design.sort.ascending: 共通の部品 -->
+    <string name="design_sort_ascending">昇順</string>
+    <!-- design.sort.descending: 共通の部品 -->
+    <string name="design_sort_descending">降順</string>
+    <!-- design.stage.color.a11y: 色当ての色の見本。後ろに記号と色番号が付く -->
+    <string name="design_stage_color_a11y">色</string>
+    <!-- design.stage.hold_more: 共通の部品 -->
+    <string name="design_stage_hold_more">長押しでもう少し</string>
+    <!-- design.stage.play_hint.a11y: 共通の部品 -->
+    <string name="design_stage_play_hint_a11y">タップで続きを流す。長押しの間は流し続けます</string>
+    <!-- design.stage.resume: イントロ当てで、続きを流すボタン -->
+    <string name="design_stage_resume">続きから</string>
+    <!-- design.step_pick.a11y: 共通の部品 -->
+    <string name="design_step_pick_a11y">%1$sの担当</string>
+    <!-- design.stepper.minus.a11y: 数を減らすボタンの読み上げ -->
+    <string name="design_stepper_minus_a11y">%1$s を減らす</string>
+    <!-- design.stepper.plus.a11y: 数を増やすボタンの読み上げ -->
+    <string name="design_stepper_plus_a11y">%1$s を増やす</string>
+    <!-- design.steps.a11y: 共通の部品 -->
+    <string name="design_steps_a11y">%1$d 段中 %2$d 段</string>
+    <!-- design.sticker.a11y: 名刺に貼った画像 -->
+    <string name="design_sticker_a11y">素材</string>
+    <!-- design.sticker.canvas.a11y: 名刺に素材を置く面の読み上げ -->
+    <string name="design_sticker_canvas_a11y">素材を置く名刺</string>
+    <!-- design.stopped.a11y: 共通の部品 -->
+    <string name="design_stopped_a11y">停止中</string>
+    <!-- design.suggestion.dismiss.a11y: 共通の部品 -->
+    <string name="design_suggestion_dismiss_a11y">提案を閉じる</string>
+    <!-- design.tag.category.a11y: 共通の部品 -->
+    <string name="design_tag_category_a11y">カテゴリ: %1$s</string>
+    <!-- design.tag.color.a11y: 共通の部品 -->
+    <string name="design_tag_color_a11y">タグカラー: %1$s</string>
+    <!-- design.tag.no_description: 共通の部品 -->
+    <string name="design_tag_no_description">説明なし</string>
+    <!-- design.ticket.next.a11y: 共通の部品 -->
+    <string name="design_ticket_next_a11y">次のチケット</string>
+    <!-- design.tier.cancel: ティア表で、選んだものを移すのをやめる -->
+    <string name="design_tier_cancel">やめる</string>
+    <!-- design.tier.edit.a11y: ティアー表の見出しを押したときの操作の読み上げ -->
+    <string name="design_tier_edit_a11y">名前と段を編集</string>
+    <!-- design.tier.move_here.a11y: 共通の部品 -->
+    <string name="design_tier_move_here_a11y">選んだものをここへ移す</string>
+    <!-- design.tier.to_unsorted.a11y: ティア表の段から外す -->
+    <string name="design_tier_to_unsorted_a11y">未分類へ</string>
+    <!-- design.timeline.handle.a11y: 共通の部品 -->
+    <string name="design_timeline_handle_a11y">歌い出しのつまみ</string>
+    <!-- design.undo: 直前の操作を取り消すボタン -->
+    <string name="design_undo">元に戻す</string>
+    <!-- design.unit.items: 一覧の件数の単位。前に数が付く -->
+    <string name="design_unit_items">件</string>
+    <!-- design.unit.seconds: 前に残り秒数が付く -->
+    <string name="design_unit_seconds">秒</string>
+    <!-- design.unit.songs: 前に曲数が付く -->
+    <string name="design_unit_songs">曲</string>
+    <!-- design.unit.times: 順位の行の数の単位 -->
+    <string name="design_unit_times">回</string>
+    <!-- design.unit.votes: 前に票数が付く -->
+    <string name="design_unit_votes">票</string>
+    <!-- design.unselected.a11y: 共通の部品 -->
+    <string name="design_unselected_a11y">未選択</string>
+    <!-- design.video.open_youtube: 共通の部品 -->
+    <string name="design_video_open_youtube">YouTube で開く</string>
+    <!-- design.video.player.a11y: 共通の部品 -->
+    <string name="design_video_player_a11y">動画プレーヤー</string>
+    <!-- design.video.unavailable: 共通の部品 -->
+    <string name="design_video_unavailable">この動画はアプリ内で再生できません</string>
+</resources>

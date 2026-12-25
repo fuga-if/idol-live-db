@@ -81,7 +81,7 @@ struct TierListBoard: Codable, Identifiable, Hashable {
     var displayTitle: String { title ?? defaultTitle }
 
     var defaultTitle: String {
-        subject == .song ? "好きな曲ティアー表" : "好きなアイドルティアー表"
+        subject == .song ? String(localized: L10n.Sortmaker.tierSongDefault) : String(localized: L10n.Sortmaker.tierIdolDefault)
     }
 }
 

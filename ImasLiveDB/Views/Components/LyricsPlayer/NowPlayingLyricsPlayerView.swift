@@ -36,20 +36,20 @@ struct NowPlayingLyricsPlayerView: View {
         VStack(spacing: DS.sp5) {
             HStack {
                 Spacer()
-                ImasIconButton(systemImage: "chevron.down", label: "閉じる", size: .small) { dismiss() }
+                ImasIconButton(systemImage: "chevron.down", label: String(localized: L10n.Common.actionClose), size: .small) { dismiss() }
             }
             Spacer()
-            ImasEmptyState(systemImage: "text.quote", title: "この曲の歌詞はまだありません")
+            ImasEmptyState(systemImage: "text.quote", title: String(localized: L10n.Songs.playerNoLyrics))
             Spacer()
             HStack(spacing: DS.sp8) {
-                ImasIconButton(systemImage: "backward.fill", label: "前の曲", style: .plain) {
+                ImasIconButton(systemImage: "backward.fill", label: String(localized: L10n.Songs.playerPrevious), style: .plain) {
                     player.skipToPrevious()
                 }
                 ImasIconButton(systemImage: player.isPlaying ? "pause.fill" : "play.fill",
-                               label: player.isPlaying ? "一時停止" : "再生", style: .filled) {
+                               label: player.isPlaying ? String(localized: L10n.Songs.playerPause) : String(localized: L10n.Songs.playerPlay), style: .filled) {
                     if player.isPlaying { player.pause() } else { player.resume() }
                 }
-                ImasIconButton(systemImage: "forward.fill", label: "次の曲", style: .plain) {
+                ImasIconButton(systemImage: "forward.fill", label: String(localized: L10n.Songs.playerNext), style: .plain) {
                     player.skipToNext()
                 }
                 .disabled(!player.canSkipToNext)

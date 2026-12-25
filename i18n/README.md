@@ -3,8 +3,8 @@
 iOS / Android の UI 文言の置き場。
 
 画面の文言・Info.plist の表示名と権限の説明・Android のウィジェットの名前と説明は、ここのカタログ
-(`i18n/catalog/<名前空間>.json`) を正にする。今のカタログは、仕組みで使う `i18n` と、
-ユニットの画面 (`units`)、画面をまたぐ短い文言 (`common`) だけで、ほかの画面の文言は画面ごとに分けて移す。iOS の String Catalog (`.xcstrings`)、Android の `strings_<ns>.xml`、両方のアクセサ
+(`i18n/catalog/<名前空間>.json`) を正にする。まだ移していない画面の文言は、
+画面ごとに分けて移す。iOS の String Catalog (`.xcstrings`)、Android の `strings_<ns>.xml`、両方のアクセサ
 (`L10n.<Ns>.<key>`) は `tools/i18n/i18n.py generate` がカタログから作る。**生成物は手で直さない**
 (Xcode・Android Studio の翻訳エディタは見るだけにする)。文言を変えるときは**ここを変えてから** generate して、
 生成物も同じ commit に入れる。
@@ -18,7 +18,7 @@ iOS / Android の UI 文言の置き場。
 |---|---|
 | `config.json` | 言語と出荷チャネル |
 | `catalog/<ns>.json` | 名前空間 (= 機能のまとまり) ごとの文言。キー・原文 (ja)・訳・引数・翻訳者メモ |
-| `glossary.json` | 用語集と言語ごとの文体 (今は ko だけ。ほかの言語の語と文体は、その言語の訳を入れるときに足す) |
+| `glossary.json` | 用語集と言語ごとの文体 (語は `translate.py` が言語ごとに訳す。文体は人が書く) |
 | `TRANSLATION.md` | 翻訳者 (人と AI) への手引き。**生成物** |
 
 ## カタログの書き方
@@ -100,7 +100,7 @@ python3 tools/i18n/i18n.py outputs --check-committed   # 生成物が git の索
 | `dev` | Debug だけ | Debug は言語を絞らない | `app/i18n/debug/values-xx/` |
 | `planned` | どれにも入らない | xcstrings に出さない | リソースを出さない |
 
-- 今は `ja` = release、`ko` = dev、`en`・`zh-Hans` = planned。Debug ビルドにだけ ko が入る。
+- 今は `ja`・`ko` = release、`en`・`zh-Hans` = planned。
 - planned の言語は、カタログ・用語集に値を書いてよく、`check` と `stats` の対象になるが、生成物
   (xcstrings・Android のリソース・`locale_config.xml`・テストの期待値) には出ない。
 - iOS の出荷ゲートは project.yml の **プロジェクト全体の** `settings.configs.Release.XCSTRINGS_LANGUAGES_TO_COMPILE`
@@ -108,18 +108,36 @@ python3 tools/i18n/i18n.py outputs --check-committed   # 生成物が git の索
 - `beta` / `release` に上げる言語は、`ui` / `system` の名前空間に訳の欠落が 1 件も無いこと (`check` が見る)。ほかの条件は [TRANSLATION.md](TRANSLATION.md) の「言語を上げる条件」。
 - 言語を足すときは `tools/i18n/cldr.py` に複数形の範疇と桁区切りがあるか確かめてから、`config.json` に 1 行
   (`"<言語>": {"channel": "planned"}`) 足して `generate` する。ディレクトリ名・言語コード (`values-ko/`・
-  `values-b+zh+Hans/`・`ko.lproj` など) は生成器が作る。
+  `values-b+zh+Hans/`・`ko.lproj` など) は生成器が作る。人の名前の順など、その言語の性質は `tools/i18n/languages.py` に 1 件足す。
+
+### まとめて訳す
+
+どの言語でも同じ手順で、画面の文言・コアの文言・名前とデータの文・用語集の全部を訳す。
+用語と人の名前を先に訳し、あとの束にはそこに出てくる用語と名前の訳を付ける。
+
+```sh
+python3 tools/i18n/translate.py start en                       # 空の表を用意する (初めての言語だけ)
+python3 tools/i18n/translate.py run en --command "claude -p"   # 残りを全部訳す。訳の無いものだけが対象
+python3 tools/i18n/translate.py status en                      # 種類ごとの残り
+```
+
+`--command` は、束 (Markdown) を標準入力で受け取って `{"番号": "訳"}` を標準出力へ返す命令なら何でもよい。
+人や別の道具に渡すときは `export` で `build/i18n/<言語>/` に束を書き出し、`<束>.out.json` を置いて `import` する。
+取り込みは 1 件ずつ検査し (穴・数字・長さ・人名の読み・日本語の残り)、落ちたものは理由を付けて次の束に入る。
+新しい曲やライブが増えたときも、各言語で同じ命令を流せば、増えた分だけが訳される。
+
+ビルドに入れるときは `config.json` の channel を上げて `generate` する。imas-core に入る表の一覧も作り直されるので、
+アプリのコードは直さない。
 
 ### どの言語で出るか
 
 - **iOS**: ユーザーの「優先する言語」(アプリごとの言語があればそれ) を上から見て、バンドルに lproj がある最初の言語。
-  どれも無ければ開発言語 (`ja`)。Release は ja だけなので常に ja。
+  どれも無ければ開発言語 (`ja`)。日本語でも韓国語でもない端末では ja。
 - **Android**: OS の言語の一覧を上から見て、APK のリソースにある言語と最初に合う言語。ライブラリ (AppCompat・Material)
   の `values-xx` も数えることと、英語は常に合うと見なされることが iOS と違う。選ばれた言語にアプリの訳が無ければ
   既定の `values/` (= ja)。
 - **キー単位**: 選ばれた言語に訳の無いキーは、iOS は defaultValue、Android は既定の `values/` で、どちらも ja。
-- Debug の iOS では、端末の言語が ko ならアプリの言語 (`Locale.current`) も ko になる。まだカタログに移していない
-  画面の日付の書式 (`Date.formatted` など) も ko で出る。
+- 端末の言語が ko ならアプリの言語 (`Locale.current`) も ko になり、日付の書式 (`Date.formatted` など) も ko で出る。
 
 ### キーの使い回し
 
@@ -129,9 +147,19 @@ python3 tools/i18n/i18n.py outputs --check-committed   # 生成物が git の索
 
 ### 対象外
 
-- **データ** (アイドル名・曲名・ライブ名などの表記) はカタログの外。訳すなら DB に列を足すことになるので、
+- **データ** (アイドル名・曲名・ライブ名などの表記) はカタログの外。訳は [names/](names/README.md) の表に集め、
+  imas-core がビルドに含めて読む。DB に列を足すなら
   [CONTRIBUTING.md の 5.](../CONTRIBUTING.md#5-スキーマ-db-の構造-を変えたいとき) の流れに乗り、先に Issue で合意する。
-- **imas-core が作る文字列** (`core` 引数・`DisplayText.core`) は今は ja のまま出る。扱いはまだ決めていない。
+- **imas-core が作る文字列** (`core` 引数・`DisplayText.core`) は、コアが表示言語で作る。訳は
+  `i18n/core/<言語>.tsv` (検査は `tools/i18n/core_strings.py check`)、言語はアプリが起動時に `setDisplayLanguage` で渡す。
+  例外: 行き先の名前 (`AppDestination::label`) のように、値の種類ごとに決まった文言は、種類からカタログのキーを引く
+  (`nav`・`articles` の `empty.title.*`)。ja がコアとずれていないかは `ImasLiveDBTests/L10n/CoreLabelParityTests.swift` が見る。
+
+## 残っている日本語を探す
+
+`python3 tools/i18n/leftover.py` が、カタログへ移していない日本語を画面のまとまりごとに数える
+(`--list Units` で 1 件ずつ)。1 ファイル移し終えたら `python3 tools/i18n/leftover.py check --update` で
+`leftover_done.txt` に足す。載ったファイルに日本語を直に書き足すと i18n-guard が落ちる。
 
 ## 翻訳の確認
 
@@ -179,8 +207,7 @@ python3 tools/i18n/i18n.py outputs --check-committed   # 生成物が git の索
   `Text("日本語")` は今までどおりキー = 日本語がそのまま出る)。project.yml で Xcode の文字列の抽出も止めている。
 - Android の `app/i18n/main` と `app/i18n/debug` は `app/build.gradle.kts` の sourceSets で足している。
 - `xml/locale_config.xml` (Android 13 以降の「アプリの言語」) は debug には常に、main には release の言語が 2 つ以上に
-  なったときだけ出す。参照しているのは `src/debug/AndroidManifest.xml` だけ (Release の端末の設定に、選べる言語が
-  ja しか無いアプリの言語の項目を出さないため)。release の言語が増えたら、参照を `src/main/AndroidManifest.xml` に移す。
+  なったときだけ出す。参照しているのは `src/main/AndroidManifest.xml`。
 - 生成物は `.gitattributes` の `linguist-generated` で PR の diff では畳まれる (`i18n/TRANSLATION.md` だけは畳まない)。
 - マージで生成物がぶつかったら、カタログだけ解決して `generate` し直す (生成物を手でマージしない)。
 

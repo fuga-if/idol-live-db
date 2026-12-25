@@ -1,6 +1,8 @@
 package com.fugaif.imaslivedb.data.games
 
 import androidx.compose.runtime.Immutable
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 
 // =============================================================================
 // 解答済みの 1 問の記録。iOS QuizStage.swift の `QuizStagePlay` の移植。
@@ -48,4 +50,4 @@ val List<QuizStagePlay>.longestStreak: Int get() = QuizStreak.longest(map { it.i
 val List<QuizStagePlay>.streakBrokeAt: Int? get() = QuizStreak.brokeAt(map { it.isCorrect })
 
 /** 「全 10 問中 3 問 回答済み」。 */
-fun List<QuizStagePlay>.answeredCaption(total: Int): String = "全 $total 問中 $size 問 回答済み"
+fun List<QuizStagePlay>.answeredCaption(total: Int): String = L10n.Games.stageAnswered(total = total, count = size).text()

@@ -50,6 +50,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.ImasTextRole
 import com.fugaif.imaslivedb.ui.theme.ImasType
@@ -176,9 +179,9 @@ data class ImasProducerCardBack(
     /** 「2026.10.06 時点」。 */
     val issuedLabel: String,
     /** QR の読み上げ (「交換用の QR コード」)。 */
-    val qrLabel: String = "交換用の QR コード",
+    val qrLabel: String = L10n.Design.cardQrA11y.text(),
     /** QR の横の案内。 */
-    val note: String = "読み取るとアプリの名刺入れに入ります。アプリが無ければ Web で開きます。",
+    val note: String = L10n.Design.cardQrNote.text(),
     val showCount: Long? = null,
     val songCount: Long? = null
 )
@@ -292,8 +295,8 @@ fun ImasProducerCard(content: ImasProducerCardContent, modifier: Modifier = Modi
                     contentDescription = if (flipped) backLabel else frontLabel
                     if (canFlip) {
                         role = Role.Button
-                        stateDescription = if (flipped) "押すと表を見せます" else "押すと裏を見せます"
-                        onClick(label = if (flipped) "表を見せる" else "裏を見せる") { flip(); true }
+                        stateDescription = if (flipped) L10n.Design.cardFlipFrontA11y.text() else L10n.Design.cardFlipBackA11y.text()
+                        onClick(label = if (flipped) L10n.Design.cardShowFrontA11y.text() else L10n.Design.cardShowBackA11y.text()) { flip(); true }
                     }
                 }
         ) {
@@ -322,8 +325,8 @@ fun ImasProducerCard(content: ImasProducerCardContent, modifier: Modifier = Modi
         }
         if (canFlip) {
             Row(horizontalArrangement = Arrangement.spacedBy(DS.Space.gap), modifier = Modifier.clearAndSetSemantics { }) {
-                Text("表", style = ImasTextRole.IMPRINT.style, color = if (flipped) DS.ink3 else DS.ink)
-                Text("裏", style = ImasTextRole.IMPRINT.style, color = if (flipped) DS.ink else DS.ink3)
+                Text(L10n.Design.cardFront.resolve(), style = ImasTextRole.IMPRINT.style, color = if (flipped) DS.ink3 else DS.ink)
+                Text(L10n.Design.cardBack.resolve(), style = ImasTextRole.IMPRINT.style, color = if (flipped) DS.ink else DS.ink3)
             }
         }
     }
@@ -404,8 +407,8 @@ private fun MeishiImageSide(url: String, ink: ImasMeishiInk) {
 }
 
 private fun frontLabel(c: ImasProducerCardContent): String {
-    if (c.design is ImasProducerCardDesign.Face) return "${c.name}の名刺の画像"
-    val parts = mutableListOf("${c.name}の名刺")
+    if (c.design is ImasProducerCardDesign.Face) return L10n.Design.cardFaceA11y(name = c.name).text()
+    val parts = mutableListOf(L10n.Design.cardOfA11y(name = c.name).text())
     c.sinceImprint?.let { parts += it }
     if (c.faceGroups.isNotEmpty()) {
         // 読み上げはブランドごとに「765AS 星井美希」(ブランド名を刷る名刺で 2 ブランド以上のときだけ。ほかは名前だけ)。
@@ -413,20 +416,20 @@ private fun frontLabel(c: ImasProducerCardContent): String {
             val members = group.oshi.joinToString("、") { it.name }
             if (c.faceGroups.size > 1 && group.label.isNotEmpty()) "${group.label} $members" else members
         }
-        parts += "担当 $joined"
+        parts += L10n.Design.cardOshiNamesA11y(names = joined).text()
         c.moreOshiLine?.let { parts += it }
     }
     c.handle?.let { parts += it }
-    if (c.portraitUrl != null) parts += "写真あり"
+    if (c.portraitUrl != null) parts += L10n.Design.cardHasPhotoA11y.text()
     return parts.joinToString("。")
 }
 
 private fun backLabel(c: ImasProducerCardContent): String {
-    if ((c.design as? ImasProducerCardDesign.Face)?.back != null) return "${c.name}の名刺の画像の裏"
-    val back = c.back ?: return "${c.name}の名刺の裏"
-    val parts = mutableListOf("${c.name}の名刺の裏", back.qrLabel)
-    back.showCount?.let { parts += "参加公演 $it" }
-    back.songCount?.let { parts += "回収曲 $it" }
+    if ((c.design as? ImasProducerCardDesign.Face)?.back != null) return L10n.Design.cardFaceBackA11y(name = c.name).text()
+    val back = c.back ?: return L10n.Design.cardBackOfA11y(name = c.name).text()
+    val parts = mutableListOf(L10n.Design.cardBackOfA11y(name = c.name).text(), back.qrLabel)
+    back.showCount?.let { parts += L10n.Design.cardShowsA11y(number = it.toInt()).text() }
+    back.songCount?.let { parts += L10n.Design.cardSongsA11y(number = it.toInt()).text() }
     if (back.issuedLabel.isNotEmpty()) parts += back.issuedLabel
     return parts.joinToString("。")
 }
@@ -448,12 +451,12 @@ fun ImasProducerCardDetails(
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(DS.Space.section)) {
         val message = content.message
         if (!message.isNullOrEmpty()) {
-            ImasSection("ひとこと", style = ImasSectionHeaderStyle.SMALL) {
+            ImasSection(L10n.Design.cardMessage.resolve(), style = ImasSectionHeaderStyle.SMALL) {
                 ImasCard { Text(message, style = ImasTextRole.BODY.style, color = DS.ink, modifier = Modifier.fillMaxWidth()) }
             }
         }
         if (content.oshi.isNotEmpty()) {
-            ImasSection("担当", style = ImasSectionHeaderStyle.SMALL) {
+            ImasSection(L10n.Common.myPick.resolve(), style = ImasSectionHeaderStyle.SMALL) {
                 ImasCardList {
                     if (photo != null) {
                         // 担当の写真の帯。大きさの決まった枠を先に作り、その上に画像を重ねてから切る
@@ -462,7 +465,7 @@ fun ImasProducerCardDetails(
                             Modifier
                                 .fillMaxWidth()
                                 .aspectRatio(ImasMeishi.ASPECT)
-                                .semantics { contentDescription = content.oshi.first().let { "${it.name}の写真" } }
+                                .semantics { contentDescription = content.oshi.first().let { L10n.Design.cardPhotoOfA11y(name = it.name).text() } }
                         ) { ImasMeishiPictureView(ImasMeishiPicture.Url(photo), Modifier.fillMaxSize()) }
                     }
                     content.oshi.forEachIndexed { index, item ->
@@ -474,9 +477,9 @@ fun ImasProducerCardDetails(
                                 imageUrl = item.imageUrl, isPick = true, entityId = item.entityId
                             ),
                             trailing = if (item.isShared) {
-                                ImasRowTrailing.Badge("担当被り", ImasBadgeKind.NEW)
+                                ImasRowTrailing.Badge(L10n.Design.cardSharedPick.resolve(), ImasBadgeKind.NEW)
                             } else {
-                                ImasRowTrailing.Badge("担当", ImasBadgeKind.LEAD)
+                                ImasRowTrailing.Badge(L10n.Common.myPick.resolve(), ImasBadgeKind.LEAD)
                             },
                             density = ImasRowDensity.COMPACT,
                             position = if (index == 0 && photo == null) ImasRowPosition.FIRST else ImasRowPosition.FOLLOWING,
@@ -487,7 +490,7 @@ fun ImasProducerCardDetails(
             }
         }
         if (content.links.isNotEmpty()) {
-            ImasSection("リンク", style = ImasSectionHeaderStyle.SMALL) {
+            ImasSection(L10n.Design.cardLinks.resolve(), style = ImasSectionHeaderStyle.SMALL) {
                 ImasCardList {
                     content.links.forEachIndexed { index, link ->
                         ImasValueRow(
@@ -517,7 +520,7 @@ const val ImasCardFaceAspect = ImasMeishi.ASPECT
  * 名刺入れの行の先頭・デザインの札・編集画面。名刺そのものは [ImasProducerCard] の [ImasProducerCardDesign.Face]。
  */
 @Composable
-fun ImasCardFace(front: String, modifier: Modifier = Modifier, label: String = "名刺の画像") {
+fun ImasCardFace(front: String, modifier: Modifier = Modifier, label: String = L10n.Design.cardImageA11y.resolve()) {
     val shape = RoundedCornerShape(DS.rTag)
     Box(
         modifier
@@ -543,7 +546,7 @@ fun ImasQRCode(
     modifier: Modifier = Modifier,
     caption: String? = null,
     /** 読み上げの名前 (「名刺の QR コード」「自分の QR コード」)。 */
-    label: String = "名刺の QR コード"
+    label: String = L10n.Design.cardOwnQrA11y.resolve()
 ) {
     val matrix = remember(text) { imasQrMatrix(text) }
     val shape = RoundedCornerShape(DS.rCard)
@@ -617,7 +620,7 @@ fun ImasCameraFrame(modifier: Modifier = Modifier, content: @Composable BoxScope
             .imasSurfaceEdge(shape, fill = DS.board)
             .background(DS.board, shape)
             .clip(shape)
-            .semantics { contentDescription = "カメラ" },
+            .semantics { contentDescription = L10n.Design.cameraA11y.text() },
         content = content
     )
 }

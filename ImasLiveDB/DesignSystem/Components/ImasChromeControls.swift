@@ -35,7 +35,7 @@ struct ImasToolbarButton: View {
                 }
         }
         .accessibilityLabel(label)
-        .accessibilityValue(badge > 0 ? "\(badge) 件" : "")
+        .accessibilityValue(badge > 0 ? String(localized: L10n.Design.badgeCountA11y(count: badge)) : "")
     }
 }
 
@@ -74,7 +74,7 @@ struct ImasNameFilterField: View {
                     .foregroundStyle(DS.ink3)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("絞り込みを解除")
+            .accessibilityLabel(String(localized: L10n.Design.filterClearA11y))
             .opacity(text.isEmpty ? 0 : 1)
             .disabled(text.isEmpty)
             .accessibilityHidden(text.isEmpty)
@@ -139,7 +139,7 @@ struct ImasSearchField<Leading: View>: View {
                     .foregroundStyle(DS.ink3)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("絞り込みを解除")
+            .accessibilityLabel(String(localized: L10n.Design.filterClearA11y))
             .opacity(text.isEmpty ? 0 : 1)
             .disabled(text.isEmpty)
             .accessibilityHidden(text.isEmpty)

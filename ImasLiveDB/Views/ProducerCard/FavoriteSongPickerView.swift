@@ -35,8 +35,8 @@ struct FavoriteSongPickerView: View {
                     ImasCard {
                         ImasEmptyState(
                             systemImage: "heart",
-                            title: "お気に入りの曲がありません",
-                            message: "曲の一覧や詳細でお気に入りに付けた曲から選べます。"
+                            title: String(localized: L10n.ProducerCard.songsEmptyTitle),
+                            message: String(localized: L10n.ProducerCard.songsEmptyMessage)
                         )
                     }
                 }
@@ -44,7 +44,7 @@ struct FavoriteSongPickerView: View {
                 list(favoriteSongPicks(chosen: current, favorites: inputs))
             }
         }
-        .navigationTitle("載せる曲")
+        .navigationTitle(String(localized: L10n.ProducerCard.songsPickerTitle))
         .navigationBarTitleDisplayMode(.inline)
         .task {
             guard !loaded else { return }
@@ -61,17 +61,17 @@ struct FavoriteSongPickerView: View {
         let candidates = trimmed.isEmpty ? favorites : (catalog?.filter(favorites, needle: trimmed) ?? favorites)
         return List {
             if trimmed.isEmpty {
-                ImasListSection("載せる曲", count: "\(picked.count) / \(picks.max)",
+                ImasListSection(String(localized: L10n.ProducerCard.songsPickerTitle), count: "\(picked.count) / \(picks.max)",
                                 footer: picks.chosenByHand
-                                    ? "載せる順に並びます。引いて並べ替え、左に引くと外します。"
-                                    : "まだ選んでいないので、お気に入りに付けた新しい順に載せています。選び直すとその順になります。") {
+                                    ? String(localized: L10n.ProducerCard.pickerFooterOrder)
+                                    : String(localized: L10n.ProducerCard.songsFooterAuto)) {
                     if picked.isEmpty {
-                        Text("下のお気に入りの曲から選んでください。")
+                        Text(String(localized: L10n.ProducerCard.songsPickBelow))
                             .imasText(.note)
                     }
                     ForEach(picked) { fav in
                         ImasSongRow(song: fav.song, playsPreview: false, density: .compact)
-                            .imasSwipe(trailing: [ImasSwipeAction(.delete, title: "外す") { toggle(fav.id) }])
+                            .imasSwipe(trailing: [ImasSwipeAction(.delete, title: String(localized: L10n.ProducerCard.actionRemove)) { toggle(fav.id) }])
                     }
                     .onMove { from, to in
                         var ids = picked.map(\.id)
@@ -80,8 +80,8 @@ struct FavoriteSongPickerView: View {
                     }
                 }
             }
-            ImasListSection("お気に入りの曲", count: "\(candidates.count)曲",
-                            footer: picks.full ? "載せられるのは \(picks.max) 曲までです。足すときは先にどれかを外してください。" : nil) {
+            ImasListSection(String(localized: L10n.ProducerCard.songsFavorites), count: String(localized: L10n.ProducerCard.songsFavoritesCount(count: candidates.count)),
+                            footer: picks.full ? String(localized: L10n.ProducerCard.songsFooterFull(max: Int(picks.max))) : nil) {
                 ForEach(candidates) { fav in
                     let isPicked = pickedIds.contains(fav.id)
                     let locked = picks.full && !isPicked
@@ -97,7 +97,7 @@ struct FavoriteSongPickerView: View {
             }
         }
         .imasForm()
-        .searchable(text: $query, prompt: "曲名で検索")
+        .searchable(text: $query, prompt: String(localized: L10n.ProducerCard.songsSearch))
     }
 
     private func toggle(_ id: String) {

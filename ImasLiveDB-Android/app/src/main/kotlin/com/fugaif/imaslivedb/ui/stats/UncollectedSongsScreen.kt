@@ -26,6 +26,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import com.fugaif.imaslivedb.data.model.Brand
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.designsystem.ImasBadge
 import com.fugaif.imaslivedb.ui.designsystem.ImasBadgeKind
 import com.fugaif.imaslivedb.ui.designsystem.ImasBoard
@@ -98,18 +100,18 @@ fun UncollectedSongsScreen(scope: UncollectedListScope, onBack: () -> Unit) {
     }
 
     val name = when (scope) {
-        UncollectedListScope.All -> "全ブランド"
+        UncollectedListScope.All -> L10n.Stats.scopeAllBrands.resolve()
         is UncollectedListScope.Brand -> scope.name
-        UncollectedListScope.MyPick -> "担当のオリ曲"
+        UncollectedListScope.MyPick -> L10n.Stats.scopeMyPick.resolve()
     }
-    val title = list?.let { "${name}の未回収 ${it.performed.size + it.unperformed.size}曲" } ?: "${name}の未回収"
+    val title = list?.let { L10n.Stats.uncollectedTitleCount(name = name, count = it.performed.size + it.unperformed.size).resolve() } ?: L10n.Stats.uncollectedTitle(name = name).resolve()
 
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "戻る") }
+                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, L10n.Common.actionBack.resolve()) }
                 }
             )
         }
@@ -123,8 +125,8 @@ fun UncollectedSongsScreen(scope: UncollectedListScope, onBack: () -> Unit) {
                         ImasCard {
                             ImasEmptyState(
                                 icon = Icons.Filled.CheckCircle,
-                                title = "コンプリート！",
-                                message = "ここにある曲はすべて生で聴けています。"
+                                title = L10n.Stats.uncollectedComplete.resolve(),
+                                message = L10n.Stats.uncollectedCompleteMessage.resolve()
                             )
                         }
                     }
@@ -137,27 +139,27 @@ fun UncollectedSongsScreen(scope: UncollectedListScope, onBack: () -> Unit) {
                     }
                     if (current.performed.isNotEmpty()) {
                         ImasSection(
-                            "回収できる曲",
-                            count = "${current.performed.size}曲",
+                            L10n.Stats.uncollectedPerformed.resolve(),
+                            count = L10n.Stats.songCount(songs = current.performed.size).resolve(),
                             style = ImasSectionHeaderStyle.SMALL,
-                            footer = "ライブで披露されたことのある曲です。披露の多い順。"
+                            footer = L10n.Stats.uncollectedPerformedFooter.resolve()
                         ) {
                             UncollectedSongList(current.performed, expanded, toggle, subtitle) { selectedSongId = it }
                         }
                     }
                     if (current.unperformed.isNotEmpty()) {
                         ImasSection(
-                            "まだ披露されていない曲",
-                            count = "${current.unperformed.size}曲",
+                            L10n.Stats.uncollectedUnperformed.resolve(),
+                            count = L10n.Stats.songCount(songs = current.unperformed.size).resolve(),
                             style = ImasSectionHeaderStyle.SMALL,
-                            footer = "リアルライブでまだ一度も披露されていない曲です。"
+                            footer = L10n.Stats.uncollectedUnperformedFooter.resolve()
                         ) {
                             UncollectedSongList(current.unperformed, expanded, toggle, subtitle) { selectedSongId = it }
                         }
                     }
                 }
                 failed -> ImasCard {
-                    ImasEmptyState(ImasEmptyStateKind.FAILED, title = "未回収曲を読み込めませんでした", message = "もう一度開いてください。")
+                    ImasEmptyState(ImasEmptyStateKind.FAILED, title = L10n.Stats.uncollectedFailed.resolve(), message = L10n.Stats.uncollectedFailedMessage.resolve())
                 }
                 else -> ImasInlineLoading()
             }
@@ -197,18 +199,18 @@ private fun Summary(list: UncollectedListRecord, isMyPick: Boolean) {
     Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
         ImasBoard(
             cells = listOf(
-                ImasBoardCell(value = "${list.collected}/${list.total}", unit = "曲", label = "全曲（${percent(list.collected, list.total)}%）"),
+                ImasBoardCell(value = "${list.collected}/${list.total}", unit = L10n.Stats.unitSongs.resolve(), label = L10n.Stats.uncollectedAllPercent(percent = percent(list.collected, list.total)).resolve()),
                 ImasBoardCell(
                     value = "${list.performedCollected}/${list.performedTotal}",
-                    unit = "曲",
-                    label = "披露済み（${percent(list.performedCollected, list.performedTotal)}%）"
+                    unit = L10n.Stats.unitSongs.resolve(),
+                    label = L10n.Stats.uncollectedPerformedPercent(percent = percent(list.performedCollected, list.performedTotal)).resolve()
                 )
             )
         )
-        ImasNote("ユニットVer.・Game Size などの ver 違いは原曲にまとめて数えます。どれか 1 つを生で聴けば回収です。")
+        ImasNote(L10n.Stats.uncollectedVariantsNote.resolve())
         if (isMyPick) {
             // 担当のオリ曲の線引きはコア (`collection_dashboard` の pick_roots)。
-            ImasNote("担当がその曲の原曲を歌っているものを数えます。ソロVer. などの ver 違いだけで歌っている曲は入りません。")
+            ImasNote(L10n.Stats.uncollectedMyPickNote.resolve())
         }
     }
 }
@@ -235,8 +237,8 @@ private fun UncollectedSongList(
                 val isOpen = item.song.id in expanded
                 ImasRowDivider(inset = DS.Space.rowH)
                 ImasDisclosureRow(
-                    title = "ver違い",
-                    count = "${item.variants.size}曲・すべて未回収",
+                    title = L10n.Stats.variants.resolve(),
+                    count = L10n.Stats.variantsUncollected(count = item.variants.size).resolve(),
                     isExpanded = isOpen,
                     onToggle = { onToggle(item.song.id) }
                 )
@@ -248,8 +250,8 @@ private fun UncollectedSongList(
                                 subtitle = creditLine(variant.song),
                                 artworkUrl = variant.song.artworkUrl,
                                 brand = variant.song.brandId,
-                                trailing = if (variant.playCount > 0u) ImasRowTrailing.Metric("${variant.playCount}", unit = "回披露")
-                                else ImasRowTrailing.Badge("未披露", kind = ImasBadgeKind.NEGATIVE),
+                                trailing = if (variant.playCount > 0u) ImasRowTrailing.Metric("${variant.playCount}", unit = L10n.Stats.unitPerformed.resolve())
+                                else ImasRowTrailing.Badge(L10n.Stats.unperformed.resolve(), kind = ImasBadgeKind.NEGATIVE),
                                 density = ImasRowDensity.COMPACT,
                                 onClick = { onSongClick(variant.song.id) }
                             )
@@ -271,7 +273,7 @@ internal fun UncollectedFrequencyBadge(item: UncollectedSongRecord) {
     }
     Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(DS.Space.gapTight)) {
         ImasBadge(item.frequencyLabel, kind = kind)
-        if (item.playCount > 0u) ImasMetric("${item.playCount}", unit = "回披露", size = ImasNumeralSize.SMALL)
+        if (item.playCount > 0u) ImasMetric("${item.playCount}", unit = L10n.Stats.unitPerformed.resolve(), size = ImasNumeralSize.SMALL)
     }
 }
 

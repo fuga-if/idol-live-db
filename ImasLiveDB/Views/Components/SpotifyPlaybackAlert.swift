@@ -14,12 +14,12 @@ private struct SpotifyPlaybackAlert: ViewModifier {
 
     func body(content: Content) -> some View {
         content.alert(
-            "Spotify で鳴らせませんでした",
+            String(localized: L10n.Components.spotifyFailed),
             isPresented: Binding(get: { player.spotifyFailure != nil }, set: { if !$0 { player.clearSpotifyFailure() } }),
             presenting: player.spotifyFailure
         ) { failure in
             if failure == .noDevice {
-                Button("Spotify を開く") {
+                Button(String(localized: L10n.Components.spotifyOpen)) {
                     // アプリが無ければ Web の Spotify へ。
                     openURL(URL(string: "spotify:")!) { opened in
                         if !opened, let web = URL(string: "https://open.spotify.com") { openURL(web) }

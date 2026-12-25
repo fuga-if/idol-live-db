@@ -56,6 +56,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fugaif.imaslivedb.data.games.QuizStagePlay
 import com.fugaif.imaslivedb.data.games.longestStreak
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.share.ShareCardActionPane
 import com.fugaif.imaslivedb.ui.share.ShareCardArtwork
 import com.fugaif.imaslivedb.ui.share.ShareCardRatio
@@ -101,6 +103,19 @@ fun quizShareText(gameName: String, result: QuizSessionResult): String = shareQu
     gameDisplayName = gameName, points = result.points, maxPoints = result.maxPoints,
     grade = result.grade, correct = result.correct, questions = result.questions
 )
+
+/** 共有文に入れるゲームの名前。文はコアが日本語で組むので、名前も日本語のまま渡す (iOS `QuizShareName`)。 */
+object QuizShareName {
+    const val IDOL_QUIZ = "アイドル当てクイズ"
+    const val SONG_SINGER_QUIZ = "ソロ曲クイズ"
+    const val SETLIST_QUIZ = "セトリ当てクイズ"
+    const val COLOR_MATCH = "メンバーカラー合わせ"
+
+    fun lyricsQuiz(mode: LyricsQuizModeSetting): String = when (mode) {
+        LyricsQuizModeSetting.TITLE -> "歌詞クイズ（曲名当て）"
+        LyricsQuizModeSetting.NEXT_LINE -> "歌詞クイズ（続きはどれ）"
+    }
+}
 
 private const val MAX_ROWS = 10
 private const val MAX_BAND = 20
@@ -259,7 +274,7 @@ private fun SharePenlightBand(rows: List<QuizShareRow>, modifier: Modifier = Mod
             }
         }
         Text(
-            "今回のセトリ ${rows.count { it.isCorrect }} 本点灯",
+            L10n.Games.shareLit(count = rows.count { it.isCorrect }).resolve(),
             style = QS.text(11, FontWeight.Bold), color = QS.dim
         )
     }
@@ -286,8 +301,10 @@ private fun Modifier.penlightGlow(color: Color): Modifier = drawBehind {
 
 @Composable
 private fun ShareTicket(result: QuizSessionResult, longestStreak: Int, isNewBest: Boolean, modifier: Modifier = Modifier) {
-    var summary = "${result.correct} / ${result.questions} 正解"
-    if (longestStreak >= 2) summary += " · 最大 $longestStreak 連続"
+    val correct = result.correct.toString()
+    val total = result.questions.toString()
+    val summary = if (longestStreak >= 2) L10n.Games.resultCorrectStreak(correct = correct, total = total, count = longestStreak).resolve()
+    else L10n.Games.resultCorrect(correct = correct, total = total).resolve()
     Row(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         modifier = modifier
@@ -322,7 +339,7 @@ private fun ShareTicket(result: QuizSessionResult, longestStreak: Int, isNewBest
             Text(summary, style = QS.text(13, FontWeight.Bold), color = QS.paperInk, maxLines = 1)
             if (isNewBest) {
                 Text(
-                    "自己ベスト更新",
+                    L10n.Games.resultNewBest.resolve(),
                     style = QS.text(14, FontWeight.Black),
                     color = QS.stamp,
                     modifier = Modifier
@@ -377,7 +394,7 @@ private fun ShareAnswerList(rows: List<QuizShareRow>, modifier: Modifier = Modif
                 )
                 Icon(
                     if (row.isCorrect) Icons.Filled.Check else Icons.Filled.Close,
-                    contentDescription = if (row.isCorrect) "正解" else "不正解",
+                    contentDescription = if (row.isCorrect) L10n.Design.guessCorrect.resolve() else L10n.Games.verdictWrong.resolve(),
                     tint = if (row.isCorrect) QS.ink else QS.faint,
                     modifier = Modifier.size(14.dp)
                 )
@@ -388,7 +405,7 @@ private fun ShareAnswerList(rows: List<QuizShareRow>, modifier: Modifier = Modif
         }
         if (extra > 0) {
             Text(
-                "ほか $extra 問", style = QS.text(11, FontWeight.Bold), color = QS.dim,
+                L10n.Games.shareMore(count = extra).resolve(), style = QS.text(11, FontWeight.Bold), color = QS.dim,
                 modifier = Modifier.padding(top = 5.dp)
             )
         }
@@ -400,11 +417,11 @@ private fun ShareAnswerList(rows: List<QuizShareRow>, modifier: Modifier = Modif
 @Composable
 private fun ShareFooter() {
     Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.fillMaxWidth()) {
-        Text("アイドルライブDB", style = QS.text(17, FontWeight.Black), color = QS.ink)
+        Text(L10n.Games.shareAppName.resolve(), style = QS.text(17, FontWeight.Black), color = QS.ink)
         Spacer(Modifier.weight(1f))
         // ストア名は iOS の「App Store」をそのまま使わない (Android から辿り着けない案内になる)。
         Text(
-            "Google Play で配信中", style = QS.text(11, FontWeight.Bold), color = QS.dim,
+            L10n.Games.shareGooglePlay.resolve(), style = QS.text(11, FontWeight.Bold), color = QS.dim,
             modifier = Modifier.padding(bottom = 2.dp)
         )
     }
@@ -463,10 +480,10 @@ fun QuizStageShareButton(
 ) {
     val artworks = rememberQuizShareArtworks(artworkUrls)
     var showing by remember { mutableStateOf(false) }
-    QuizStageRoundButton(Icons.Filled.Share, "結果を画像でシェア") { showing = true }
+    QuizStageRoundButton(Icons.Filled.Share, L10n.Games.shareImageA11y.resolve()) { showing = true }
     if (showing) {
         val rows = remember(plays) { plays.shareRows }
-        ShareCardSheet(title = "結果をシェア", onDismiss = { showing = false }) {
+        ShareCardSheet(title = L10n.Design.guessShareA11y.resolve(), onDismiss = { showing = false }) {
             ShareCardActionPane(
                 // レイアウトは 4:5 前提なので比率は切り替えない。
                 ratios = listOf(ShareCardRatio.PORTRAIT),

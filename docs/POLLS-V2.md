@@ -73,7 +73,7 @@ id に `|` を含む実体は無い (2026-12-01 実測)。作り方と読み方�
 
 ## 4. コア (imas-core)
 
-`domain/poll_v2.rs` + `inbound/poll_v2.rs`。FFI を足したら `tests/ffi_surface.rs` も。
+`domain/poll_v2.rs` + `inbound/poll_v2.rs`。FFI を消した・改名したら `tests/ffi_surface.rs` の行も消す。
 
 - `PollCardTarget` に `Pair, Event, Show, Performance` を足す。
 - `poll_target_meta(target) -> PollTargetMeta { label, count_unit, imprint, wire }`

@@ -17,15 +17,15 @@ enum IdolQuizModeSetting: String, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .normal: return "4択"
-        case .hard:   return "ハード"
+        case .normal: return String(localized: L10n.Games.modeChoice4)
+        case .hard:   return String(localized: L10n.Games.modeHard)
         }
     }
 
     var blurb: String {
         switch self {
-        case .normal: return "4人の中から当てる"
-        case .hard:   return "出題候補の全員から選ぶ"
+        case .normal: return String(localized: L10n.Games.idolChoiceNote)
+        case .hard:   return String(localized: L10n.Games.idolHardNote)
         }
     }
 
@@ -68,29 +68,29 @@ struct IdolQuizSetupView: View {
 
     var body: some View {
         ImasPage {
-            ImasSetupHeader(systemImage: "person.fill.questionmark", title: "アイドル当てクイズ",
-                            message: "プロフィールのヒントを手がかりに誰かを当てよう")
+            ImasSetupHeader(systemImage: "person.fill.questionmark", title: String(localized: L10n.Games.idolTitle),
+                            message: String(localized: L10n.Games.idolLead))
             modeSection
-            ImasSection("出題ブランド", style: .small, footer: "複数選択可 · 空=全ブランド対象",
-                       actionTitle: selectedBrandIds.isEmpty ? nil : "全てに戻す",
+            ImasSection(String(localized: L10n.Games.setupBrands), style: .small, footer: String(localized: L10n.Games.setupBrandsFooter),
+                       actionTitle: selectedBrandIds.isEmpty ? nil : String(localized: L10n.Games.setupBrandsReset),
                        onAction: selectedBrandIds.isEmpty ? nil : {
                            withAnimation(.easeInOut(duration: 0.15)) { selectedBrandIds = [] }
                        }) {
                 ImasBrandPicker(brands: brands, selection: $selectedBrandIds)
             }
-            ImasCandidateCount(count: estimatedCount, unit: "名", label: "出題候補",
-                               isLoading: isEstimating, loadingText: "候補を計算中…")
+            ImasCandidateCount(count: estimatedCount, unit: String(localized: L10n.Games.unitNames), label: String(localized: L10n.Games.setupPool),
+                               isLoading: isEstimating, loadingText: String(localized: L10n.Games.setupCounting))
             if !isEstimating && !estimate.isSufficient {
                 ImasNotice(kind: .warning,
-                           message: "4 択を出すにはアイドルが最低 4 名必要です。ブランドの選択を増やしてください。")
+                           message: String(localized: L10n.Games.idolNeedMore))
             }
-            ImasButton(title: "スタート", systemImage: "play.fill", role: .primary, size: .large) {
+            ImasButton(title: String(localized: L10n.Games.setupStart), systemImage: "play.fill", role: .primary, size: .large) {
                 AppAnalytics.tap("idol_quiz_setup.start_\(mode.rawValue)")
                 navigateToGame = true
             }
             .disabled(!canStart)
         }
-        .navigationTitle("アイドル当てクイズ")
+        .navigationTitle(String(localized: L10n.Games.idolTitle))
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(isPresented: $navigateToGame) {
             IdolQuizView(selectedBrandIds: selectedBrandIds, mode: mode)
@@ -113,7 +113,7 @@ struct IdolQuizSetupView: View {
 
     private var modeSection: some View {
         VStack(alignment: .leading, spacing: DS.Space.header) {
-            ImasSectionHeader(title: "選び方", tight: true)
+            ImasSectionHeader(title: String(localized: L10n.Games.setupAnswerStyle), tight: true)
             ImasChoiceCards(
                 choices: IdolQuizModeSetting.allCases.map {
                     .init(value: $0, title: $0.label, systemImage: $0.systemImage, subtitle: $0.blurb)

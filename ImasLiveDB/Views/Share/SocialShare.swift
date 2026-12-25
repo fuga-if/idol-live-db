@@ -57,11 +57,11 @@ struct SocialShareMenuItems: View {
             AppAnalytics.tap("\(analyticsKey).x")
             XPost.open(payload)
         } label: {
-            Label("X にポスト", systemImage: "paperplane")
+            Label(String(localized: L10n.Events.sharePostToX), systemImage: "paperplane")
         }
 
         ShareLink(item: sharePayloadPlainText(payload: payload)) {
-            Label("その他でシェア", systemImage: "square.and.arrow.up")
+            Label(String(localized: L10n.Events.shareOther), systemImage: "square.and.arrow.up")
         }
     }
 }

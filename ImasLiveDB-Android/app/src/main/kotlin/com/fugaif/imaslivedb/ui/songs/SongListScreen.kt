@@ -73,6 +73,8 @@ import com.fugaif.imaslivedb.data.auth.showEditAffordance
 import com.fugaif.imaslivedb.data.auth.startCommunityEdit
 import com.fugaif.imaslivedb.data.model.SongWithArtists
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.chatgpt.NaturalSearchSheet
 import com.fugaif.imaslivedb.ui.components.CommunityLoginPromptDialog
 import com.fugaif.imaslivedb.ui.components.SongRow
@@ -147,7 +149,7 @@ fun SongListScreen(
             exampleIndex = (exampleIndex + 1) % examples.size
         }
     }
-    val examplePrompt = examples.getOrNull(exampleIndex) ?: "曲名・アイドル・会場・年"
+    val examplePrompt = examples.getOrNull(exampleIndex) ?: L10n.Songs.searchPrompt.resolve()
 
     // 検索モード (欄を押したら入る)。キャンセルで入る前の文に戻す。
     var searchMode by remember { mutableStateOf(false) }
@@ -180,14 +182,14 @@ fun SongListScreen(
     Scaffold(
         topBar = {
             if (!searchMode) TopAppBar(
-                title = { Text("楽曲") },
+                title = { Text(L10n.Nav.destinationSongs.resolve()) },
                 navigationIcon = { MeTopBarButton() },
                 actions = {
                     // BAN 済みには導線自体を出さない。未ログインはゲートがログイン誘導へ回す。
                     if (canEditHere) {
                         ImasToolbarButton(
                             icon = Icons.Filled.Add,
-                            label = "曲を追加",
+                            label = L10n.Songs.add.resolve(),
                             onClick = {
                                 authState.startCommunityEdit(
                                     promptLogin = { showLoginPrompt = true },
@@ -198,13 +200,13 @@ fun SongListScreen(
                     }
                     ImasToolbarButton(
                         icon = Icons.Filled.Sell,
-                        label = "タグで絞り込み",
+                        label = L10n.Songs.filterByTag.resolve(),
                         badge = uiState.selectedTags.size,
                         onClick = { showTagFilter = true }
                     )
                     ImasToolbarButton(
                         icon = Icons.Filled.FilterList,
-                        label = "絞り込み",
+                        label = L10n.Songs.filterTitle.resolve(),
                         badge = uiState.filterBadgeCount,
                         onClick = { showFilter = true }
                     )
@@ -289,9 +291,9 @@ fun SongListScreen(
                     SongListMode.SERIES -> uiState.series.size
                 },
                 unit = when (uiState.listMode) {
-                    SongListMode.SONGS -> "曲"
-                    SongListMode.ALBUMS -> "枚"
-                    SongListMode.SERIES -> "シリーズ"
+                    SongListMode.SONGS -> L10n.Songs.song.resolve()
+                    SongListMode.ALBUMS -> L10n.ProducerCard.caseUnit.resolve()
+                    SongListMode.SERIES -> L10n.Songs.filterSeries.resolve()
                 },
                 sortOptions = if (uiState.listMode == SongListMode.SONGS) sortOptions else emptyList(),
                 sortSelection = selectedSort,
@@ -318,28 +320,28 @@ fun SongListScreen(
                 val count = if (uiState.searchText.isEmpty()) uiState.sheet.picked?.songIds?.size else uiState.textOnlyCount
                 val after = when {
                     count == null -> ""
-                    count == 0 -> "（外しても 0 曲）"
-                    else -> "（外すと $count 曲）"
+                    count == 0 -> L10n.Songs.listWithoutFiltersZero.resolve()
+                    else -> L10n.Songs.listWithoutFilters(count = count).resolve()
                 }
                 ImasEmptyState(
                     icon = Icons.Filled.FilterList,
-                    title = "絞り込み結果がありません",
-                    message = "${uiState.filterNames.joinToString("・")} で絞っているため 0 曲です$after",
-                    actionTitle = "絞り込みを外す",
+                    title = L10n.Events.listSearchEmptyTitle.resolve(),
+                    message = L10n.Songs.listNarrowedToZero(filters = uiState.filterNames.joinToString("・"), rest = after).resolve(),
+                    actionTitle = L10n.Songs.listRemoveFilters.resolve(),
                     onAction = viewModel::clearFilters
                 )
             } else if (uiState.rows.isEmpty() && !offersChatGpt) {
                 ImasEmptyState(
                     icon = Icons.Filled.FilterList,
                     title = if (uiState.searchText.isEmpty()) {
-                        "条件に一致する楽曲がありません"
+                        L10n.Songs.listFilterEmptyTitle.resolve()
                     } else {
-                        "絞り込み結果がありません"
+                        L10n.Events.listSearchEmptyTitle.resolve()
                     },
                     message = if (uiState.searchText.isEmpty()) {
-                        "絞り込みの条件を変えるか、札を外してください。"
+                        L10n.Songs.listFilterEmptyMessage.resolve()
                     } else {
-                        "「${uiState.searchText}」に一致する楽曲がありません"
+                        L10n.Songs.listSearchEmpty(query = uiState.searchText).resolve()
                     }
                 )
             } else {
@@ -358,7 +360,7 @@ fun SongListScreen(
                             }
                         }
                         if (near.isNotEmpty()) {
-                            item(key = "__near__") { ImasSectionHeader(title = "近い曲", style = ImasSectionHeaderStyle.SMALL) }
+                            item(key = "__near__") { ImasSectionHeader(title = L10n.Songs.listNear.resolve(), style = ImasSectionHeaderStyle.SMALL) }
                             items(near, key = { it.song.song.id }) { row ->
                                 SongListRow(row.song, row.note, titleWord, uiState, viewModel, onSongClick) {
                                     playlistTarget = row.song.song
@@ -368,7 +370,7 @@ fun SongListScreen(
                         if (offersChatGpt) {
                             item(key = "__chatgpt__") {
                                 ImasActionRow(
-                                    title = "ChatGPTに聞く",
+                                    title = L10n.Songs.listAskChatgpt.resolve(),
                                     icon = Icons.Outlined.ChatBubbleOutline,
                                     onClick = { naturalSearch = uiState.searchText }
                                 )
@@ -430,7 +432,7 @@ fun SongListScreen(
 
     if (showLoginPrompt) {
         CommunityLoginPromptDialog(
-            message = "楽曲の追加にはログインが必要です。",
+            message = L10n.Songs.listAddSignIn.resolve(),
             onDismiss = { showLoginPrompt = false }
         )
     }
@@ -471,7 +473,7 @@ private fun SongSearchMode(
             Modifier.fillMaxWidth().padding(horizontal = DS.Space.screen, vertical = DS.Space.gapTight),
             horizontalArrangement = Arrangement.End
         ) {
-            ImasButton(title = "キャンセル", onClick = onCancel, role = ImasButtonRole.PLAIN, size = ImasButtonSize.SMALL)
+            ImasButton(title = L10n.Common.actionCancel.resolve(), onClick = onCancel, role = ImasButtonRole.PLAIN, size = ImasButtonSize.SMALL)
         }
         ImasSearchComposeField(
             text = uiState.searchText,
@@ -485,12 +487,12 @@ private fun SongSearchMode(
         LazyColumn(Modifier.fillMaxWidth().weight(1f)) {
             if (uiState.searchText.isEmpty()) {
                 if (uiState.history.isNotEmpty()) {
-                    item(key = "__recent__") { ImasSectionHeader(title = "最近", style = ImasSectionHeaderStyle.SMALL) }
+                    item(key = "__recent__") { ImasSectionHeader(title = L10n.Songs.searchRecent.resolve(), style = ImasSectionHeaderStyle.SMALL) }
                     items(uiState.history, key = { "h:$it" }) { text ->
                         ImasSearchTextRow(text = text, icon = Icons.Filled.History, onClick = { onCommit(text) })
                     }
                 }
-                item(key = "__examples__") { ImasSectionHeader(title = "こんな探し方も", style = ImasSectionHeaderStyle.SMALL) }
+                item(key = "__examples__") { ImasSectionHeader(title = L10n.Songs.searchExamples.resolve(), style = ImasSectionHeaderStyle.SMALL) }
                 items(examples, key = { "e:$it" }) { text ->
                     ImasSearchTextRow(text = text, icon = Icons.Filled.Search, onClick = { onCommit(text) })
                 }
@@ -548,8 +550,8 @@ private fun SongListRow(
     val levels = remember(scale) { (1..scale.steps.toInt()).map { it.toUByte() } }
     ImasSwipe(
         leading = listOf(
-            ImasSwipeAction(kind = ImasSwipeKind.UNDO, title = "未設定") { viewModel.setMastery(item.song.id, 0u) },
-            ImasSwipeAction(kind = ImasSwipeKind.PLAYLIST, title = "プレイリスト") { onAddToPlaylist() }
+            ImasSwipeAction(kind = ImasSwipeKind.UNDO, title = L10n.Components.masteryUnset.resolve()) { viewModel.setMastery(item.song.id, 0u) },
+            ImasSwipeAction(kind = ImasSwipeKind.PLAYLIST, title = L10n.Events.playlistTitle.resolve()) { onAddToPlaylist() }
         ),
         trailing = levels.map { level ->
             ImasSwipeAction(
@@ -601,7 +603,7 @@ private fun TagFilterErrorBanner(visible: Boolean) {
     if (!visible) return
     ImasNotice(
         kind = ImasNoticeKind.WARNING,
-        message = "タグ絞り込みの取得に失敗しました。表示中の一覧にはタグ条件が反映されていません。",
+        message = L10n.Songs.listFailedTag.resolve(),
         modifier = Modifier.padding(horizontal = DS.Space.screen, vertical = DS.Space.note)
     )
 }
@@ -612,7 +614,7 @@ private fun LyricsFilterErrorBanner(visible: Boolean) {
     if (!visible) return
     ImasNotice(
         kind = ImasNoticeKind.WARNING,
-        message = "歌詞のある曲の情報を取得できませんでした。表示中の一覧には歌詞の条件が反映されていません。",
+        message = L10n.Songs.listFailedLyrics.resolve(),
         modifier = Modifier.padding(horizontal = DS.Space.screen, vertical = DS.Space.note)
     )
 }

@@ -4,12 +4,7 @@ import com.fugaif.imaslivedb.data.core.SnapshotStoreProvider
 import com.fugaif.imaslivedb.ui.search.CrossTabSearchCounts
 
 /** 検索スコープ。UI 上の絞り込み単位 (iOS `UnifiedSearchScope` の移植)。 */
-enum class SearchScope(val label: String, val prompt: String, val emptyNoun: String) {
-    ALL("すべて", "ライブ・楽曲・アイドルを検索", "項目"),
-    EVENTS("ライブ", "ライブ名 / 会場で検索", "ライブ"),
-    SONGS("楽曲", "曲名で検索", "楽曲"),
-    IDOLS("アイドル", "アイドル名 / CV名で検索", "アイドル")
-}
+enum class SearchScope { ALL, EVENTS, SONGS, IDOLS }
 
 /**
  * 各一覧の検索欄が出す「他のタブに N 件」の数え口。照合と数え方は共有コア (imas-core) が持つ。

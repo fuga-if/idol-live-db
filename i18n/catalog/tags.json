@@ -1,0 +1,1216 @@
+{
+  "ios_bundles": [
+    "app"
+  ],
+  "kind": "ui",
+  "namespace": "tags",
+  "strings": {
+    "activity.attached": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "en": "Tagged “{name}”",
+      "ja": "「{name}」タグが付きました",
+      "ko": "“{name}” 태그가 달렸어요",
+      "note": "タグの画面",
+      "zh-Hans": "已添加“{name}”标签"
+    },
+    "activity.empty.any": {
+      "en": "Tags people add appear here.",
+      "ja": "タグを付けると、ここに反映されます。",
+      "ko": "태그를 달면 여기에 표시돼요.",
+      "note": "タグの画面",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "添加标签后会显示在这里。"
+    },
+    "activity.empty.idol": {
+      "en": "Tags people add to idols appear here.",
+      "ja": "アイドルにタグを付けると、ここに反映されます。",
+      "ko": "아이돌에 태그를 달면 여기에 표시돼요.",
+      "note": "タグの画面",
+      "zh-Hans": "给偶像添加标签后会显示在这里。"
+    },
+    "activity.empty.song": {
+      "en": "Tags people add to songs appear here.",
+      "ja": "曲にタグを付けると、ここに反映されます。",
+      "ko": "곡에 태그를 달면 여기에 표시돼요.",
+      "note": "タグの画面",
+      "zh-Hans": "给歌曲添加标签后会显示在这里。"
+    },
+    "activity.empty.title": {
+      "en": "No activity yet",
+      "ja": "まだ動きがありません",
+      "ko": "아직 활동이 없어요",
+      "note": "タグの画面",
+      "zh-Hans": "还没有动态"
+    },
+    "activity.loading_idol": {
+      "en": "Loading idols",
+      "ja": "アイドルを読み込み中",
+      "ko": "아이돌 불러오는 중",
+      "note": "タグの画面",
+      "zh-Hans": "正在加载偶像"
+    },
+    "activity.loading_song": {
+      "en": "Loading songs",
+      "ja": "曲を読み込み中",
+      "ko": "곡 불러오는 중",
+      "note": "タグの画面",
+      "zh-Hans": "正在加载歌曲"
+    },
+    "activity.recent": {
+      "en": "Recently added tags",
+      "ja": "最近つけられたタグ",
+      "ko": "최근 달린 태그",
+      "note": "タグの画面",
+      "zh-Hans": "最近添加的标签"
+    },
+    "activity.recent_count": {
+      "args": [
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "en": {
+        "one": "Latest {count}",
+        "other": "Latest {count}"
+      },
+      "ja": "直近{count}件",
+      "ko": "최근 {count}건",
+      "note": "タグの画面",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "最近{count}条"
+    },
+    "activity.recent_count_plain": {
+      "args": [
+        {
+          "name": "n",
+          "type": "int"
+        }
+      ],
+      "en": "Latest {n}",
+      "ja": "直近{n}件",
+      "ko": "최근 {n}건",
+      "note": "タグの画面。Android は桁区切りを付けずに出す",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "最近{n}条"
+    },
+    "activity.rise_count": {
+      "args": [
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "en": {
+        "one": "{count} tag",
+        "other": "{count} tags"
+      },
+      "ja": "{count}件",
+      "ko": "{count}건",
+      "note": "タグの画面",
+      "zh-Hans": "{count}次"
+    },
+    "activity.rise_name": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "en": "“{name}”",
+      "ja": "「{name}」",
+      "ko": "“{name}”",
+      "note": "タグが急増中の行。name はタグの名前",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "“{name}”"
+    },
+    "activity.rising": {
+      "en": "Tags on the rise",
+      "ja": "タグが急増中",
+      "ko": "태그 급증",
+      "note": "タグの画面",
+      "zh-Hans": "标签激增"
+    },
+    "activity.tab_idol": {
+      "en": "Idols",
+      "ja": "アイドル",
+      "ko": "아이돌",
+      "note": "切り替え (曲 / アイドル)",
+      "zh-Hans": "偶像"
+    },
+    "activity.tab_song": {
+      "en": "Songs",
+      "ja": "曲",
+      "ko": "곡",
+      "note": "切り替え (曲 / アイドル)",
+      "zh-Hans": "歌曲"
+    },
+    "activity.total_count": {
+      "args": [
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "en": {
+        "one": "Total {count}",
+        "other": "Total {count}"
+      },
+      "ja": "累計{count}",
+      "ko": "누적 {count}",
+      "note": "タグの画面",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "累计{count}"
+    },
+    "activity.total_count_plain": {
+      "args": [
+        {
+          "name": "n",
+          "type": "int"
+        }
+      ],
+      "en": "Total {n}",
+      "ja": "累計{n}",
+      "ko": "누적 {n}",
+      "note": "タグの画面。Android は桁区切りを付けずに出す",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "累计{n}"
+    },
+    "activity.trending": {
+      "en": "Trending tags",
+      "ja": "伸びてるタグ",
+      "ko": "뜨는 태그",
+      "note": "タグの画面",
+      "zh-Hans": "热度上升的标签"
+    },
+    "attach.detach_failed": {
+      "en": "Some tags couldn't be removed",
+      "ja": "外せなかったものがあります",
+      "ko": "떼지 못한 태그가 있어요",
+      "note": "タグの画面",
+      "zh-Hans": "有未能移除的项目"
+    },
+    "attach.failed": {
+      "en": "Couldn't add the tag",
+      "ja": "タグを付けられませんでした",
+      "ko": "태그를 달지 못했어요",
+      "note": "タグの画面",
+      "zh-Hans": "未能添加标签"
+    },
+    "attach.title": {
+      "en": "Add tag",
+      "ja": "タグを付ける",
+      "ko": "태그 달기",
+      "note": "タグを付ける相手を選ぶ画面の題",
+      "zh-Hans": "添加标签"
+    },
+    "attach.undo": {
+      "en": "Undo",
+      "ja": "元に戻す",
+      "ko": "되돌리기",
+      "note": "タグの画面",
+      "zh-Hans": "撤销"
+    },
+    "chip.add_hint": {
+      "en": "Tap to add",
+      "ja": "タップで追加",
+      "ko": "탭해서 추가",
+      "note": "タグの札の読み上げ",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "轻点添加"
+    },
+    "chip.added": {
+      "en": "Added",
+      "ja": "追加済み",
+      "ko": "이미 추가됨",
+      "note": "タグの札の読み上げ",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "已添加"
+    },
+    "chip.selected": {
+      "en": "Selected",
+      "ja": "選択中",
+      "ko": "선택됨",
+      "note": "タグの札の読み上げ",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "已选择"
+    },
+    "create.failed": {
+      "en": "Couldn't create the tag",
+      "ja": "作成に失敗しました",
+      "ko": "만들지 못했어요",
+      "note": "タグの画面",
+      "zh-Hans": "未能创建"
+    },
+    "create.failed_reason": {
+      "args": [
+        {
+          "name": "reason",
+          "type": "string"
+        }
+      ],
+      "en": "Couldn't create the tag: {reason}",
+      "ja": "作成に失敗しました: {reason}",
+      "ko": "만들지 못했어요: {reason}",
+      "note": "reason は OS のエラー文",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "未能创建：{reason}"
+    },
+    "create.limit": {
+      "en": "You can create up to 10 a day. Try again tomorrow",
+      "ja": "1日10件まで作成できます。明日試してください",
+      "ko": "하루에 10개까지 만들 수 있어요. 내일 다시 시도해 주세요",
+      "note": "タグの画面",
+      "zh-Hans": "每天最多创建10个。请明天再试"
+    },
+    "create.sign_in": {
+      "en": "Sign in to create tags (you can sign in from Settings)",
+      "ja": "タグの作成にはサインインが必要です(設定画面からサインインしてください)",
+      "ko": "태그를 만들려면 로그인해야 해요 (설정 화면에서 로그인해 주세요)",
+      "note": "ログインしていないとき",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "创建标签需要登录（请在设置中登录）"
+    },
+    "create.title": {
+      "en": "New tag",
+      "ja": "新規タグ作成",
+      "ko": "새 태그 만들기",
+      "note": "タグの画面",
+      "zh-Hans": "新建标签"
+    },
+    "detach.action": {
+      "en": "Remove",
+      "ja": "外す",
+      "ko": "떼기",
+      "note": "付いているタグを外すボタン",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "移除"
+    },
+    "detach.confirm": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "en": "Remove “{name}”?",
+      "ja": "「{name}」を外しますか？",
+      "ko": "“{name}” 태그를 뗄까요?",
+      "note": "付いているタグを外す前の確認。name はタグ名",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "要移除“{name}”吗？"
+    },
+    "detail.attach_idol": {
+      "en": "Add to idols",
+      "ja": "アイドルに付ける",
+      "ko": "아이돌에 달기",
+      "note": "このタグをアイドルに付けるボタンの読み上げ",
+      "zh-Hans": "添加到偶像"
+    },
+    "detail.attach_song": {
+      "en": "Add to songs",
+      "ja": "曲に付ける",
+      "ko": "곡에 달기",
+      "note": "このタグを曲に付けるボタンの読み上げ",
+      "zh-Hans": "添加到歌曲"
+    },
+    "detail.attach_unit": {
+      "en": "Add to units",
+      "ja": "ユニットに付ける",
+      "ko": "유닛에 달기",
+      "note": "このタグをユニットに付けるボタンの読み上げ",
+      "zh-Hans": "添加到组合"
+    },
+    "detail.edit": {
+      "en": "Edit tag description",
+      "ja": "タグの説明を編集",
+      "ko": "태그 설명 편집",
+      "note": "タグの画面",
+      "zh-Hans": "编辑标签说明"
+    },
+    "detail.empty_idols": {
+      "en": "No idols with this tag yet",
+      "ja": "まだこのタグが付いたアイドルはいません",
+      "ko": "아직 이 태그가 달린 아이돌이 없어요",
+      "note": "タグの画面",
+      "zh-Hans": "还没有偶像带有这个标签"
+    },
+    "detail.empty_songs": {
+      "en": "No songs with this tag yet",
+      "ja": "まだこのタグが付いた曲はありません",
+      "ko": "아직 이 태그가 달린 곡이 없어요",
+      "note": "タグの画面",
+      "zh-Hans": "还没有歌曲带有这个标签"
+    },
+    "detail.empty_units": {
+      "en": "No units with this tag yet",
+      "ja": "まだこのタグが付いたユニットはいません",
+      "ko": "아직 이 태그가 달린 유닛이 없어요",
+      "note": "タグの画面",
+      "zh-Hans": "还没有组合带有这个标签"
+    },
+    "detail.find_idol": {
+      "en": "Find idols to tag",
+      "ja": "アイドルを探して付ける",
+      "ko": "아이돌을 찾아서 달기",
+      "note": "タグの画面",
+      "zh-Hans": "查找偶像并添加"
+    },
+    "detail.find_song": {
+      "en": "Find songs to tag",
+      "ja": "曲を探して付ける",
+      "ko": "곡을 찾아서 달기",
+      "note": "タグの画面",
+      "zh-Hans": "查找歌曲并添加"
+    },
+    "detail.find_unit": {
+      "en": "Find units to tag",
+      "ja": "ユニットを探して付ける",
+      "ko": "유닛을 찾아서 달기",
+      "note": "タグの画面",
+      "zh-Hans": "查找组合并添加"
+    },
+    "detail.history": {
+      "en": "Edit history of tag description",
+      "ja": "タグの説明の編集履歴",
+      "ko": "태그 설명 편집 기록",
+      "note": "タグの画面",
+      "zh-Hans": "标签说明的编辑记录"
+    },
+    "detail.ranking_idols": {
+      "args": [
+        {
+          "name": "tag",
+          "type": "string"
+        },
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "en": {
+        "one": "“{tag}” idol ranking ({count} idol)",
+        "other": "“{tag}” idol ranking ({count} idols)"
+      },
+      "ja": "「{tag}」なアイドルランキング（{count}人）",
+      "ko": "“{tag}” 아이돌 랭킹 ({count}명)",
+      "note": "タグの画面",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "“{tag}”偶像排行榜（{count}人）"
+    },
+    "detail.ranking_idols_list": {
+      "args": [
+        {
+          "name": "tag",
+          "type": "string"
+        },
+        {
+          "name": "n",
+          "type": "int"
+        }
+      ],
+      "en": "“{tag}” idol ranking ({n})",
+      "ja": "「{tag}」なアイドルランキング ({n}人)",
+      "ko": "“{tag}” 아이돌 랭킹 ({n}명)",
+      "note": "タグの詳細の一覧の見出し",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "“{tag}”偶像排行榜（{n}人）"
+    },
+    "detail.ranking_songs": {
+      "args": [
+        {
+          "name": "tag",
+          "type": "string"
+        },
+        {
+          "name": "n",
+          "type": "int"
+        }
+      ],
+      "en": "“{tag}” song ranking ({n})",
+      "ja": "「{tag}」な曲ランキング（{n}曲）",
+      "ko": "“{tag}” 곡 랭킹 ({n}곡)",
+      "note": "タグの画面",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "“{tag}”歌曲排行榜（{n}首）"
+    },
+    "detail.ranking_songs_list": {
+      "args": [
+        {
+          "name": "tag",
+          "type": "string"
+        },
+        {
+          "name": "n",
+          "type": "int"
+        }
+      ],
+      "en": "“{tag}” song ranking ({n})",
+      "ja": "「{tag}」な曲ランキング ({n}曲)",
+      "ko": "“{tag}” 곡 랭킹 ({n}곡)",
+      "note": "タグの詳細の一覧の見出し",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "“{tag}”歌曲排行榜（{n}首）"
+    },
+    "detail.ranking_units": {
+      "args": [
+        {
+          "name": "tag",
+          "type": "string"
+        },
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "en": {
+        "one": "“{tag}” unit ranking ({count} unit)",
+        "other": "“{tag}” unit ranking ({count} units)"
+      },
+      "ja": "「{tag}」なユニットランキング（{count}組）",
+      "ko": "“{tag}” 유닛 랭킹 ({count}팀)",
+      "note": "タグの画面",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "“{tag}”组合排行榜（{count}组）"
+    },
+    "detail.ranking_units_list": {
+      "args": [
+        {
+          "name": "tag",
+          "type": "string"
+        },
+        {
+          "name": "n",
+          "type": "int"
+        }
+      ],
+      "en": "“{tag}” unit ranking ({n})",
+      "ja": "「{tag}」なユニットランキング ({n}組)",
+      "ko": "“{tag}” 유닛 랭킹 ({n}팀)",
+      "note": "タグの詳細の一覧の見出し",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "“{tag}”组合排行榜（{n}组）"
+    },
+    "detail.report": {
+      "en": "Report inappropriate tag",
+      "ja": "不適切なタグを通報",
+      "ko": "부적절한 태그 신고",
+      "note": "タグの画面",
+      "zh-Hans": "举报不当标签"
+    },
+    "detail.tab_idols": {
+      "args": [
+        {
+          "name": "n",
+          "type": "int"
+        }
+      ],
+      "en": "Tagged idols {n}",
+      "ja": "付いたアイドル {n}",
+      "ko": "태그된 아이돌 {n}",
+      "note": "タグ詳細の切り替え (記事 / 付いたアイドル)",
+      "zh-Hans": "偶像 {n}"
+    },
+    "detail.tab_songs": {
+      "args": [
+        {
+          "name": "n",
+          "type": "int"
+        }
+      ],
+      "en": "Tagged songs {n}",
+      "ja": "付いた曲 {n}",
+      "ko": "태그된 곡 {n}",
+      "note": "タグ詳細の切り替え (記事 / 付いた曲)",
+      "zh-Hans": "歌曲 {n}"
+    },
+    "detail.tab_units": {
+      "args": [
+        {
+          "name": "n",
+          "type": "int"
+        }
+      ],
+      "en": "Tagged units {n}",
+      "ja": "付いたユニット {n}",
+      "ko": "태그된 유닛 {n}",
+      "note": "タグ詳細の切り替え (記事 / 付いたユニット)",
+      "zh-Hans": "组合 {n}"
+    },
+    "edit.failed": {
+      "en": "Couldn't save",
+      "ja": "保存に失敗しました",
+      "ko": "저장하지 못했어요",
+      "note": "タグの画面",
+      "zh-Hans": "未能保存"
+    },
+    "edit.sign_in": {
+      "en": "Sign in to edit tags (you can sign in from Settings)",
+      "ja": "タグの編集にはサインインが必要です(設定画面からサインインしてください)",
+      "ko": "태그를 편집하려면 로그인해야 해요 (설정 화면에서 로그인해 주세요)",
+      "note": "ログインしていないとき",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "编辑标签需要登录（请在设置中登录）"
+    },
+    "edit.title": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "en": "Edit “{name}”",
+      "ja": "「{name}」を編集",
+      "ko": "“{name}” 편집",
+      "note": "タグの画面",
+      "zh-Hans": "编辑“{name}”"
+    },
+    "filter.empty": {
+      "en": "No tags",
+      "ja": "タグがありません",
+      "ko": "태그가 없어요",
+      "note": "タグの画面",
+      "zh-Hans": "没有标签"
+    },
+    "filter.popular": {
+      "en": "Popular tags",
+      "ja": "人気タグランキング",
+      "ko": "인기 태그 랭킹",
+      "note": "タグの画面",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "热门标签排行榜"
+    },
+    "filter.results": {
+      "en": "Search results",
+      "ja": "検索結果",
+      "ko": "검색 결과",
+      "note": "タグの画面",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "搜索结果"
+    },
+    "filter.search": {
+      "en": "Search by tag name",
+      "ja": "タグ名で検索",
+      "ko": "태그 이름으로 검색",
+      "note": "タグの画面",
+      "zh-Hans": "搜索标签名称"
+    },
+    "filter.selected": {
+      "args": [
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "en": {
+        "one": "Selected ({count}) — songs that have this tag",
+        "other": "Selected ({count}) — songs that have all of these tags"
+      },
+      "ja": "選択中 ({count}) — すべてを含む曲に絞り込み",
+      "ko": "선택 중 ({count}) — 모두 달린 곡만 필터",
+      "note": "タグの画面",
+      "zh-Hans": "已选择（{count}）— 筛选包含全部标签的歌曲"
+    },
+    "filter.uses": {
+      "args": [
+        {
+          "name": "n",
+          "type": "int"
+        }
+      ],
+      "en": "Songs: {n}",
+      "ja": "{n}曲",
+      "ko": "{n}곡",
+      "note": "そのタグが付いた曲の数",
+      "zh-Hans": "{n}首"
+    },
+    "form.category": {
+      "en": "Category (optional)",
+      "ja": "カテゴリ（任意）",
+      "ko": "카테고리 (선택)",
+      "note": "タグの画面",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "分类（选填）"
+    },
+    "form.category_form": {
+      "en": "Category (optional)",
+      "ja": "カテゴリ(任意)",
+      "ko": "카테고리 (선택)",
+      "note": "カテゴリの欄の名前 (括弧は半角)",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "分类（选填）"
+    },
+    "form.color": {
+      "en": "Color (optional)",
+      "ja": "色（任意）",
+      "ko": "색 (선택)",
+      "note": "タグの画面",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "颜色（选填）"
+    },
+    "form.color_form": {
+      "en": "Color (optional)",
+      "ja": "色(任意)",
+      "ko": "색 (선택)",
+      "note": "色の欄の名前 (括弧は半角)",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "颜色（选填）"
+    },
+    "form.description": {
+      "en": "Description (optional)",
+      "ja": "説明文（任意）",
+      "ko": "설명 (선택)",
+      "note": "タグの画面",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "说明（选填）"
+    },
+    "form.description_form": {
+      "en": "Description (optional)",
+      "ja": "説明文(任意)",
+      "ko": "설명 (선택)",
+      "note": "説明文の欄の名前と薄い字 (括弧は半角)",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "说明（选填）"
+    },
+    "form.description_plain": {
+      "en": "Description",
+      "ja": "説明文",
+      "ko": "설명",
+      "note": "タグの説明文を直す欄の名前と薄い字",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "说明"
+    },
+    "form.description_prompt": {
+      "en": "When to use this tag (optional)",
+      "ja": "どんな時に使うタグか（任意）",
+      "ko": "어떨 때 쓰는 태그인지 (선택)",
+      "note": "タグの画面",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "这个标签用在什么时候（选填）"
+    },
+    "form.description_prompt_edit": {
+      "en": "When to use this tag",
+      "ja": "どんな時に使うタグか",
+      "ko": "어떨 때 쓰는 태그인지",
+      "note": "タグの画面",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "这个标签用在什么时候"
+    },
+    "form.name": {
+      "en": "Tag name",
+      "ja": "タグ名",
+      "ko": "태그 이름",
+      "note": "タグの画面",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "标签名称"
+    },
+    "form.name_limit": {
+      "args": [
+        {
+          "name": "limit",
+          "type": "int"
+        }
+      ],
+      "en": "Tag name (1–{limit} characters)",
+      "ja": "タグ名(1〜{limit}文字)",
+      "ko": "태그 이름 (1~{limit}자)",
+      "note": "タグ名の欄の名前",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "标签名称（1–{limit}字）"
+    },
+    "form.name_prompt": {
+      "en": "Example: Gives me chills",
+      "ja": "例: エモい",
+      "ko": "예: 뭉클함",
+      "note": "タグの画面",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "例：戳心"
+    },
+    "history.edited": {
+      "en": "Description edited",
+      "ja": "説明を編集",
+      "ko": "설명 편집",
+      "note": "履歴の 1 行の題",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "编辑了说明"
+    },
+    "history.empty": {
+      "en": "No edit history yet",
+      "ja": "編集履歴はありません",
+      "ko": "편집 기록이 없어요",
+      "note": "タグの画面",
+      "zh-Hans": "没有编辑记录"
+    },
+    "history.no_description": {
+      "en": "(No description)",
+      "ja": "（説明なし）",
+      "ko": "(설명 없음)",
+      "note": "タグの画面",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "（无说明）"
+    },
+    "history.no_description_row": {
+      "en": "(No description)",
+      "ja": "(説明なし)",
+      "ko": "(설명 없음)",
+      "note": "編集履歴の行。説明文が空のとき (括弧は半角)",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "（无说明）"
+    },
+    "history.title": {
+      "en": "Edit history",
+      "ja": "編集履歴",
+      "ko": "편집 기록",
+      "note": "タグの画面",
+      "zh-Hans": "编辑记录"
+    },
+    "list.category_all": {
+      "en": "All",
+      "ja": "全て",
+      "ko": "전체",
+      "note": "タグのカテゴリの絞り込み",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "全部"
+    },
+    "list.category_free": {
+      "en": "Freeform",
+      "ja": "フリー",
+      "ko": "자유",
+      "note": "タグのカテゴリ",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "自由"
+    },
+    "list.category_mood": {
+      "en": "Mood",
+      "ja": "ムード",
+      "ko": "무드",
+      "note": "タグのカテゴリ",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "氛围"
+    },
+    "list.category_scene": {
+      "en": "Scene",
+      "ja": "シーン",
+      "ko": "상황",
+      "note": "タグのカテゴリ (どんな場面で聴くか)",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "场景"
+    },
+    "list.category_special": {
+      "en": "Special",
+      "ja": "特別",
+      "ko": "특별",
+      "note": "タグのカテゴリ",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "特别"
+    },
+    "list.create": {
+      "en": "Create tag",
+      "ja": "タグを作成",
+      "ko": "태그 만들기",
+      "note": "タグの画面",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "创建标签"
+    },
+    "list.empty.title": {
+      "en": "No tags yet",
+      "ja": "タグはまだありません",
+      "ko": "아직 태그가 없어요",
+      "note": "タグの画面",
+      "zh-Hans": "还没有标签"
+    },
+    "list.filter_category": {
+      "en": "Filter by category",
+      "ja": "カテゴリで絞り込み",
+      "ko": "카테고리로 필터",
+      "note": "タグ一覧の右上のボタン",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "按分类筛选"
+    },
+    "list.layout_category": {
+      "en": "By category",
+      "ja": "カテゴリ別",
+      "ko": "카테고리별",
+      "note": "見せ方の切り替え",
+      "zh-Hans": "按分类"
+    },
+    "list.layout_flat": {
+      "en": "List",
+      "ja": "一覧",
+      "ko": "목록",
+      "note": "見せ方の切り替え",
+      "zh-Hans": "列表"
+    },
+    "list.name_filter": {
+      "en": "Filter by tag name",
+      "ja": "タグ名で絞り込み",
+      "ko": "태그 이름으로 찾기",
+      "note": "タグの画面",
+      "zh-Hans": "按标签名称筛选"
+    },
+    "list.no_match.message": {
+      "args": [
+        {
+          "name": "query",
+          "type": "string"
+        }
+      ],
+      "en": "No tags match “{query}”",
+      "ja": "「{query}」に一致するタグがありません",
+      "ko": "“{query}”에 맞는 태그가 없어요",
+      "note": "タグの画面",
+      "zh-Hans": "没有与“{query}”匹配的标签"
+    },
+    "list.no_match.title": {
+      "en": "No results for this filter",
+      "ja": "絞り込み結果がありません",
+      "ko": "필터 결과가 없어요",
+      "note": "タグの画面",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "没有筛选结果"
+    },
+    "list.row.a11y": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "en": "Tag: {name}",
+      "ja": "タグ: {name}",
+      "ko": "태그: {name}",
+      "note": "タグの画面",
+      "zh-Hans": "标签：{name}"
+    },
+    "list.sort": {
+      "en": "Sort order",
+      "ja": "並び順",
+      "ko": "정렬",
+      "note": "タグの画面",
+      "zh-Hans": "排列顺序"
+    },
+    "list.sort_name": {
+      "en": "Name",
+      "ja": "名前",
+      "ko": "이름",
+      "note": "並び順",
+      "zh-Hans": "名称"
+    },
+    "list.sort_popular": {
+      "en": "Popular",
+      "ja": "人気",
+      "ko": "인기",
+      "note": "並び順",
+      "zh-Hans": "人气"
+    },
+    "list.sort_recent": {
+      "en": "New",
+      "ja": "新着",
+      "ko": "최신",
+      "note": "並び順",
+      "zh-Hans": "最新"
+    },
+    "list.title": {
+      "en": "Tags",
+      "ja": "タグ",
+      "ko": "태그",
+      "note": "タグの画面",
+      "zh-Hans": "标签"
+    },
+    "list.uses": {
+      "args": [
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "en": {
+        "one": "{count} song",
+        "other": "{count} songs"
+      },
+      "ja": "{count}曲",
+      "ko": "{count}곡",
+      "note": "そのタグが付いた曲の数",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "{count}首"
+    },
+    "picker.candidates": {
+      "en": "Suggestions",
+      "ja": "候補",
+      "ko": "후보",
+      "note": "検索に合ったタグ",
+      "zh-Hans": "候选"
+    },
+    "picker.create_full": {
+      "en": "Create a tag with a color and category",
+      "ja": "色やカテゴリを付けて新規作成",
+      "ko": "색과 카테고리를 정해 새로 만들기",
+      "note": "タグの画面",
+      "zh-Hans": "设置颜色和分类并新建"
+    },
+    "picker.create_named": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "en": "Create “{name}”",
+      "ja": "「{name}」を作成",
+      "ko": "“{name}” 만들기",
+      "note": "検索した言葉で新しいタグを作る",
+      "zh-Hans": "创建“{name}”"
+    },
+    "picker.failed": {
+      "en": "Couldn't add the tag",
+      "ja": "タグの追加に失敗しました",
+      "ko": "태그를 추가하지 못했어요",
+      "note": "タグの画面",
+      "zh-Hans": "未能添加标签"
+    },
+    "picker.no_results": {
+      "en": "No tags found",
+      "ja": "タグが見つかりません",
+      "ko": "태그를 찾을 수 없어요",
+      "note": "タグの画面",
+      "zh-Hans": "未找到标签"
+    },
+    "picker.popular": {
+      "en": "Frequently used tags",
+      "ja": "よく使われるタグ",
+      "ko": "자주 쓰는 태그",
+      "note": "タグの画面",
+      "zh-Hans": "常用标签"
+    },
+    "picker.search": {
+      "en": "Search or create a tag",
+      "ja": "タグを検索 / 新規作成",
+      "ko": "태그 검색 / 새로 만들기",
+      "note": "タグの画面",
+      "zh-Hans": "搜索 / 新建标签"
+    },
+    "picker.sign_in": {
+      "en": "Sign in to add tags (you can sign in from Settings)",
+      "ja": "タグの追加にはサインインが必要です(設定画面からサインインしてください)",
+      "ko": "태그를 추가하려면 로그인해야 해요 (설정 화면에서 로그인해 주세요)",
+      "note": "ログインしていないとき",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "添加标签需要登录（请在设置中登录）"
+    },
+    "picker.this_song": {
+      "en": "This song",
+      "ja": "この曲",
+      "ko": "이 곡",
+      "note": "曲名が引けないときの代わり",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "这首歌曲"
+    },
+    "picker.title": {
+      "en": "Add tag",
+      "ja": "タグを追加",
+      "ko": "태그 추가",
+      "note": "タグの画面",
+      "zh-Hans": "添加标签"
+    },
+    "report.action": {
+      "en": "Report",
+      "ja": "通報する",
+      "ko": "신고하기",
+      "note": "タグの画面",
+      "zh-Hans": "举报"
+    },
+    "report.done.message": {
+      "en": "Thanks for your report. We'll review it.",
+      "ja": "ご報告ありがとうございます。内容を確認します。",
+      "ko": "알려 주셔서 고맙습니다. 내용을 확인할게요.",
+      "note": "タグの画面",
+      "zh-Hans": "感谢你的反馈。我们会确认内容。"
+    },
+    "report.done.title": {
+      "en": "Reported",
+      "ja": "通報しました",
+      "ko": "신고했어요",
+      "note": "タグの画面",
+      "zh-Hans": "已举报"
+    },
+    "report.error.failed": {
+      "en": "Couldn't send the report. Try again later.",
+      "ja": "通報に失敗しました。しばらくしてからお試しください。",
+      "ko": "신고하지 못했어요. 잠시 후 다시 시도해 주세요.",
+      "note": "タグの通報に失敗したとき",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "未能举报。请稍后再试。"
+    },
+    "report.error.limit": {
+      "en": "You've reached today's report limit. Try again tomorrow.",
+      "ja": "本日通報上限です。明日また試してください。",
+      "ko": "오늘은 더 신고할 수 없어요. 내일 다시 시도해 주세요.",
+      "note": "タグの画面",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "今日举报次数已达上限。请明天再试。"
+    },
+    "report.error.title": {
+      "en": "Couldn't report",
+      "ja": "通報エラー",
+      "ko": "신고 오류",
+      "note": "タグの画面",
+      "zh-Hans": "举报出错"
+    },
+    "report.error.unknown": {
+      "en": "Something went wrong",
+      "ja": "エラーが発生しました",
+      "ko": "오류가 발생했어요",
+      "note": "タグの画面",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "出错了"
+    },
+    "report.message": {
+      "en": "Report this as inappropriate content",
+      "ja": "不適切なコンテンツとして通報します",
+      "ko": "부적절한 콘텐츠로 신고해요",
+      "note": "タグの画面",
+      "zh-Hans": "将作为不当内容举报"
+    },
+    "report.title": {
+      "en": "Report tag",
+      "ja": "タグを通報",
+      "ko": "태그 신고",
+      "note": "タグの画面",
+      "zh-Hans": "举报标签"
+    },
+    "restricted": {
+      "en": "This action is restricted.",
+      "ja": "この操作は制限されています。",
+      "ko": "이 기능은 사용이 제한되어 있어요.",
+      "note": "投稿を止められている利用者がタグを作る・直すとき",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "此操作受到限制。"
+    },
+    "unit.chars": {
+      "en": "characters",
+      "ja": "文字",
+      "ko": "자",
+      "note": "入力欄の「N / 上限」の後に付ける単位",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "字"
+    },
+    "unit.votes": {
+      "en": "votes",
+      "ja": "票",
+      "ko": "표",
+      "note": "票数の数字のすぐ後ろに付く単位",
+      "zh-Hans": "票"
+    }
+  }
+}

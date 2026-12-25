@@ -19,7 +19,7 @@ struct BrandSectionHeader: View {
     let brand: Brand
     let count: Int
     /// 件数の単位 (人/曲 等)。
-    var unit: String = "人"
+    var unit: String = String(localized: L10n.Components.unitPeople)
     /// 単位まで含めた件数の文言。カタログの文言 (数で形が変わる言語がある) を渡すときに使い、`unit` より優先する。
     var countLabel: String? = nil
 

@@ -17,16 +17,16 @@ struct EventSearchPickerView: View {
                 if results.isEmpty && !query.isEmpty {
                     ImasEmptyState(
                         systemImage: "magnifyingglass",
-                        title: "見つかりません",
-                        message: "「\(query)」に一致するイベントがありません"
+                        title: String(localized: L10n.Community.pickerNoResults),
+                        message: String(localized: L10n.Community.pickerNoEvent(query: query))
                     )
                     .listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets())
                 } else if results.isEmpty && query.isEmpty {
                     ImasEmptyState(
                         systemImage: "calendar",
-                        title: "イベントを検索",
-                        message: "イベント名を入力して検索してください"
+                        title: String(localized: L10n.Community.pickerSearchEvent),
+                        message: String(localized: L10n.Community.pickerSearchEventHint)
                     )
                     .listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets())
@@ -47,13 +47,13 @@ struct EventSearchPickerView: View {
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
             .background(DS.bg)
-            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "イベント名で検索")
-            .navigationTitle("イベントを選択")
+            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: String(localized: L10n.Community.pickerEventPrompt))
+            .navigationTitle(String(localized: L10n.Community.pickerEventTitle))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button { dismiss() } label: { Image(systemName: "xmark") }
-                        .accessibilityLabel("キャンセル")
+                        .accessibilityLabel(String(localized: L10n.Common.actionCancel))
                 }
             }
             .onChange(of: query) { _, newValue in

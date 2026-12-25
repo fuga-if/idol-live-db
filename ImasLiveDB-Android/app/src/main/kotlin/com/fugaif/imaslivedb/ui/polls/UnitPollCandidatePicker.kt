@@ -37,6 +37,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fugaif.imaslivedb.data.model.Brand
 import com.fugaif.imaslivedb.data.model.ImasUnit
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.components.BrandFilterChips
 import com.fugaif.imaslivedb.ui.components.BrandFilterItem
 import com.fugaif.imaslivedb.ui.designsystem.ImasIconButton
@@ -97,7 +99,7 @@ fun UnitPollCandidatePicker(
     remaining: Int,
     restrictedBrandIds: Set<String>? = null,
     /** 上のタイトル (選んだ数が後ろに付く)。 */
-    title: String = "ユニットを選択",
+    title: String = L10n.Components.unitPickerTitle.resolve(),
     onDismiss: () -> Unit,
     onConfirm: (List<String>) -> Unit,
     viewModel: UnitPickerViewModel = viewModel()
@@ -161,7 +163,7 @@ fun UnitPollCandidatePicker(
             Row(Modifier.fillMaxWidth().padding(horizontal = DS.Space.screen), horizontalArrangement = Arrangement.End) {
                 ImasIconButton(
                     icon = if (displayMode == UnitPickerDisplayMode.GRID) Icons.Filled.ViewList else Icons.Filled.GridView,
-                    label = if (displayMode == UnitPickerDisplayMode.GRID) "リスト表示" else "グリッド表示",
+                    label = if (displayMode == UnitPickerDisplayMode.GRID) L10n.Units.listViewModeListA11y.resolve() else L10n.Units.listViewModeGridA11y.resolve(),
                     size = ImasIconButtonSize.SMALL,
                     style = ImasIconButtonStyle.PLAIN,
                     onClick = {
@@ -180,7 +182,7 @@ fun UnitPollCandidatePicker(
             }
 
             ImasSearchField(
-                prompt = "ユニット名で検索",
+                prompt = L10n.Components.unitPickerSearchPrompt.resolve(),
                 text = query,
                 onTextChange = { query = it },
                 modifier = Modifier.padding(horizontal = DS.Space.screen, vertical = DS.Space.gapTight)
@@ -189,7 +191,7 @@ fun UnitPollCandidatePicker(
             if (overRemaining) {
                 ImasNotice(
                     kind = ImasNoticeKind.WARNING,
-                    message = "残り${remaining}件まで選べます (現在+${newlyAddedCount}件)",
+                    message = L10n.Polls.pickRemainingItems(remaining = remaining, added = newlyAddedCount).resolve(),
                     modifier = Modifier.padding(horizontal = DS.Space.screen, vertical = DS.Space.gapTight)
                 )
             }

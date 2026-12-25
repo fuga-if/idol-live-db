@@ -44,6 +44,8 @@ import com.fugaif.imaslivedb.data.gacha.GachaDrawResult
 import com.fugaif.imaslivedb.data.gacha.GachaDrawnItem
 import com.fugaif.imaslivedb.data.model.Song
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.player.AudioPreviewManager
 import com.fugaif.imaslivedb.player.GachaSoundPlayer
 import com.fugaif.imaslivedb.player.GachaSoundPlayer.Sound
@@ -294,24 +296,24 @@ fun GachaShow(
                 state = venue, pillars = pillars,
                 modifier = Modifier.clickable(
                     interactionSource = remember { MutableInteractionSource() }, indication = null,
-                    enabled = phase == Phase.TOUR, onClickLabel = "開演する"
+                    enabled = phase == Phase.TOUR, onClickLabel = L10n.Gacha.showStartA11y.text()
                 ) { start() },
                 onTapPillar = if (phase == Phase.PILLARS) ({ i -> scope.launch { flip(i) } }) else null
             )
             Column(Modifier.fillMaxSize().safeDrawingPadding()) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = DS.Space.screen), verticalAlignment = Alignment.CenterVertically) {
-                    QuizStageRoundButton(icon = Icons.Filled.Close, label = "閉じる") { runJob?.cancel(); onClose(null) }
+                    QuizStageRoundButton(icon = Icons.Filled.Close, label = L10n.Common.actionClose.text()) { runJob?.cancel(); onClose(null) }
                     Spacer(Modifier.weight(1f))
-                    Text(if (items.size == 1) "称号ガチャ" else "${items.size} DRAW", style = QS.mono(12, tracking = 1.4f), color = QS.dim)
+                    Text(if (items.size == 1) L10n.Gacha.title.text() else "${items.size} DRAW", style = QS.mono(12, tracking = 1.4f), color = QS.dim)
                     Spacer(Modifier.weight(1f))
                     Box(
                         contentAlignment = Alignment.Center,
                         modifier = Modifier.heightIn(min = 44.dp).widthIn(min = 44.dp).clickable { runJob?.cancel(); showResult() }
-                    ) { Text("スキップ", style = QS.text(14, FontWeight.Bold), color = QS.dim) }
+                    ) { Text(L10n.Gacha.showSkip.text(), style = QS.text(14, FontWeight.Bold), color = QS.dim) }
                 }
                 Spacer(Modifier.weight(1f))
                 if (phase == Phase.TOUR) {
-                    ImasGachaCueText("タップで開演", plan.cue, Modifier.align(Alignment.CenterHorizontally).padding(bottom = DS.Space.section))
+                    ImasGachaCueText(L10n.Gacha.showTapToStart.text(), plan.cue, Modifier.align(Alignment.CenterHorizontally).padding(bottom = DS.Space.section))
                 }
                 if (phase == Phase.PILLARS) {
                     val i = lastRevealed
@@ -322,7 +324,7 @@ fun GachaShow(
                         }
                     }
                     QuizStagePrimaryButton(
-                        title = if (items.size == 1) "めくる" else "${items.size}枚めくる",
+                        title = if (items.size == 1) L10n.Gacha.showFlip.text() else L10n.Gacha.showFlipCount(count = items.size).text(),
                         modifier = Modifier.padding(horizontal = DS.Space.screen, vertical = DS.Space.screen)
                     ) {
                         scope.launch { for (j in pillars.indices) if (!pillars[j].flipped) { flip(j); delay(120) } }
@@ -337,9 +339,9 @@ fun GachaShow(
                 verticalArrangement = Arrangement.spacedBy(DS.Space.screen)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    QuizStageRoundButton(icon = Icons.Filled.Close, label = "閉じる") { onClose(null) }
+                    QuizStageRoundButton(icon = Icons.Filled.Close, label = L10n.Common.actionClose.text()) { onClose(null) }
                     Spacer(Modifier.weight(1f))
-                    Text("称号ガチャ", style = QS.text(15, FontWeight.Bold), color = QS.ink)
+                    Text(L10n.Gacha.title.text(), style = QS.text(15, FontWeight.Bold), color = QS.ink)
                     Spacer(Modifier.weight(1f))
                     Box(Modifier.size(DS.Size.touch))
                 }
@@ -368,17 +370,17 @@ fun GachaShow(
                         if (items.size == 1 && again != null) {
                             ImasGachaDrawButtons(listOf(again), Modifier.weight(1f), ImasGachaSurface.STAGE, again = true) { onClose(it) }
                         }
-                        QuizStageSecondaryButton("称号を見る", Modifier.weight(1f)) { AudioPreviewManager.stop(); onOpenTitles() }
+                        QuizStageSecondaryButton(L10n.Gacha.showSeeTitles.text(), Modifier.weight(1f)) { AudioPreviewManager.stop(); onOpenTitles() }
                         if (items.size != 1 && again != null) {
                             ImasGachaDrawButtons(listOf(again), Modifier.weight(1f), ImasGachaSurface.STAGE, again = true) { onClose(it) }
                         }
                     }
                     Text(
-                        if (items.size == 1) "残り ${result.balance}pt" else "あと${result.balance}pt",
+                        if (items.size == 1) L10n.Gacha.showBalanceOne(count = result.balance).text() else L10n.Gacha.showBalanceMany(count = result.balance).text(),
                         style = QS.text(12), color = QS.dim
                     )
                     if (items.size == 1 && worn?.sameAs(items.first().owned) == true) {
-                        Text("名刺に付けました", style = QS.text(12, FontWeight.Bold), color = QS.ink)
+                        Text(L10n.Gacha.showWorn.text(), style = QS.text(12, FontWeight.Bold), color = QS.ink)
                     }
                 }
             }

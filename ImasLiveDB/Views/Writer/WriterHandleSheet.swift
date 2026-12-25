@@ -52,7 +52,7 @@ struct WriterHandleSheet: View {
             .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
             .imasSheetToolbar(toolbar)
-            .imasErrorAlert("ID を決められませんでした", message: $saveError)
+            .imasErrorAlert(String(localized: L10n.Songs.writerFailed), message: $saveError)
             .trackScreen("writer_handle")
             .task(id: handle) { await recheck() }
             .onAppear {
@@ -67,16 +67,16 @@ struct WriterHandleSheet: View {
 
     private var title: String {
         switch mode {
-        case .welcome: "書き手の ID を決める"
-        case .beforePublish: "公開の前に ID を決める"
-        case .change: "書き手の ID を変える"
+        case .welcome: String(localized: L10n.Songs.writerTitle)
+        case .beforePublish: String(localized: L10n.Songs.writerTitlePublish)
+        case .change: String(localized: L10n.Songs.writerTitleChange)
         }
     }
 
     private var message: String {
         switch mode {
-        case .welcome: "ブログを書くと、あなたのページができます。そのページの住所になる ID です。"
-        case .beforePublish: "ブログを公開すると、あなたのページができます。そのページの住所になる ID を決めてください。"
+        case .welcome: String(localized: L10n.Songs.writerMessage)
+        case .beforePublish: String(localized: L10n.Songs.writerMessagePublish)
         case .change: changeNote?.text ?? ""
         }
     }
@@ -86,18 +86,18 @@ struct WriterHandleSheet: View {
         let shown = handle.isEmpty ? (current ?? "") : handle
         return ImasPass(
             leftImprint: "WRITER PASS",
-            rightImprint: "ブログ",
+            rightImprint: String(localized: L10n.Songs.writerBlog),
             title: shown.isEmpty ? "@" : "@\(shown)",
             subtitle: shown.isEmpty ? nil : writerHandlePageUrl(handle: shown).replacingOccurrences(of: "https://", with: "")
         )
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(shown.isEmpty ? "書き手の ID はまだありません" : "書き手の ID、\(shown)")
+        .accessibilityLabel(shown.isEmpty ? String(localized: L10n.Songs.writerNoneA11y) : String(localized: L10n.Songs.writerCurrentA11y(id: shown)))
     }
 
     private var field: some View {
         VStack(alignment: .leading, spacing: DS.Space.note) {
             ImasFormCard {
-                ImasFormField(label: "書き手の ID", imprint: "ID") {
+                ImasFormField(label: String(localized: L10n.Songs.writerId), imprint: "ID") {
                     HStack(spacing: 0) {
                         Text("@").foregroundStyle(DS.ink2).accessibilityHidden(true)
                         TextField("p_haruka", text: clampedHandle)
@@ -126,14 +126,14 @@ struct WriterHandleSheet: View {
 
     private var points: [ImasPointList.Point] {
         var points: [ImasPointList.Point] = [
-            .init("link", "あなたの書き手のページの住所 (URL) になり、ページの名前の下にも出ます"),
+            .init("link", String(localized: L10n.Songs.writerPointUrl)),
         ]
         switch mode {
         case .welcome:
-            points.append(.init("arrow.triangle.2.circlepath", "決めたあと 1 回はすぐに変えられます。そのあとは 30 日に 1 回です"))
-            points.append(.init("clock", "あとで決めてもかまいません。ブログを初めて公開するときに、もう一度聞きます"))
+            points.append(.init("arrow.triangle.2.circlepath", String(localized: L10n.Songs.writerPointChange)))
+            points.append(.init("clock", String(localized: L10n.Songs.writerPointLater)))
         case .beforePublish:
-            points.append(.init("arrow.triangle.2.circlepath", "決めたあと 1 回はすぐに変えられます。そのあとは 30 日に 1 回です"))
+            points.append(.init("arrow.triangle.2.circlepath", String(localized: L10n.Songs.writerPointChange)))
         case .change:
             points.append(.init("arrow.uturn.right", writerHandleChangeCaution()))
         }

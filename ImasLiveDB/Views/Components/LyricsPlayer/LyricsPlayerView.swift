@@ -113,7 +113,7 @@ struct LyricsPlayerView: View {
             Spacer(minLength: 0)
             if !allCalls.isEmpty {
                 ImasIconButton(systemImage: callHapticsSymbol,
-                               label: callHaptics ? "コールで震わせる: オン" : "コールで震わせる: オフ",
+                               label: callHaptics ? String(localized: L10n.Songs.playerHapticsOn) : String(localized: L10n.Songs.playerHapticsOff),
                                size: .small, style: .glass) {
                     AppAnalytics.tap("lyrics_player.toggle_call_haptics")
                     callHaptics.toggle()
@@ -122,25 +122,25 @@ struct LyricsPlayerView: View {
             if LyricsPictureInPicture.isSupported, hasTiming, playback.isFullLoaded {
                 let pip = LyricsPictureInPicture.shared
                 ImasIconButton(systemImage: pip.isActive ? "pip.exit" : "pip.enter",
-                               label: pip.isActive ? "ピクチャ・イン・ピクチャを終える" : "ピクチャ・イン・ピクチャで歌詞を出す",
+                               label: pip.isActive ? String(localized: L10n.Songs.playerPipStop) : String(localized: L10n.Songs.playerPipStart),
                                size: .small, style: .glass) {
                     pip.toggle()
                 }
             }
             if hasTiming {
-                ImasIconButton(systemImage: "music.mic", label: "カラオケモード", size: .small, style: .glass) {
+                ImasIconButton(systemImage: "music.mic", label: String(localized: L10n.Songs.karaokeTitle), size: .small, style: .glass) {
                     AppAnalytics.tap("karaoke.open_from_player")
                     showsKaraoke = true
                 }
             }
-            ImasIconButton(systemImage: "text.badge.plus", label: "プレイリストに追加", size: .small, style: .glass) {
+            ImasIconButton(systemImage: "text.badge.plus", label: String(localized: L10n.Songs.playerAddToPlaylist), size: .small, style: .glass) {
                 AppAnalytics.tap("lyrics_player.add_to_playlist")
                 showsAddToPlaylist = true
             }
-            ImasIconButton(systemImage: "metronome", label: "タイミング・パートを編集", size: .small, style: .glass) {
+            ImasIconButton(systemImage: "metronome", label: String(localized: L10n.Songs.timingStart), size: .small, style: .glass) {
                 onEditTimings()
             }
-            ImasIconButton(systemImage: "chevron.down", label: "閉じる", size: .small, style: .glass) { dismiss() }
+            ImasIconButton(systemImage: "chevron.down", label: String(localized: L10n.Common.actionClose), size: .small, style: .glass) { dismiss() }
         }
     }
 
@@ -187,8 +187,8 @@ struct LyricsPlayerView: View {
 
     private var noTimingNote: some View {
         VStack(alignment: .leading, spacing: DS.sp3) {
-            ImasNote("この曲はまだ行の時刻が記録されていないので、追従できません。", systemImage: "metronome")
-            ImasButton(title: "タイミングを記録する", systemImage: "metronome", role: .secondary, size: .small) {
+            ImasNote(String(localized: L10n.Songs.playerNoTiming), systemImage: "metronome")
+            ImasButton(title: String(localized: L10n.Songs.timingRecord), systemImage: "metronome", role: .secondary, size: .small) {
                 onEditTimings()
             }
         }
@@ -211,7 +211,7 @@ struct LyricsPlayerView: View {
                 followPausedUntil = .distantPast
                 Task { await playback.playFrom(start) }
             }
-            .accessibilityAction(named: isLiked ? "ここ好きを外す" : "ここ好き") { like(line) }
+            .accessibilityAction(named: isLiked ? String(localized: L10n.Songs.likeRemove) : String(localized: L10n.Songs.likeAdd)) { like(line) }
         }
     }
 
@@ -306,7 +306,7 @@ struct LyricsPlayerView: View {
                 Spacer()
                 if playback.isFullLoaded {
                     // 次に流れる曲と自動再生 (∞) は、Apple Music と同じく下の操作の並びに置く。
-                    ImasIconButton(systemImage: "list.bullet", label: "次に流れる曲", size: .small, style: .plain) {
+                    ImasIconButton(systemImage: "list.bullet", label: String(localized: L10n.Songs.queueTitle), size: .small, style: .plain) {
                         AppAnalytics.tap("lyrics_player.open_queue")
                         showsQueue = true
                     }
@@ -316,27 +316,27 @@ struct LyricsPlayerView: View {
             }
             HStack(spacing: playback.hasQueue ? DS.sp5 : DS.sp8) {
                 if playback.hasQueue {
-                    ImasIconButton(systemImage: "backward.fill", label: "前の曲", style: .plain) {
+                    ImasIconButton(systemImage: "backward.fill", label: String(localized: L10n.Songs.playerPrevious), style: .plain) {
                         AppAnalytics.tap("lyrics_player.skip_previous")
                         playback.skipPrevious()
                     }
                 }
-                ImasIconButton(systemImage: "gobackward.10", label: "10 秒戻す") {
+                ImasIconButton(systemImage: "gobackward.10", label: String(localized: L10n.Songs.playerBack10)) {
                     playback.seek(max(0, position - 10_000))
                 }
                 ImasIconButton(systemImage: playback.isPlaying ? "pause.fill" : "play.fill",
-                               label: playback.isPlaying ? "一時停止" : "再生", style: .filled) {
+                               label: playback.isPlaying ? String(localized: L10n.Songs.playerPause) : String(localized: L10n.Songs.playerPlay), style: .filled) {
                     if playback.isFullLoaded {
                         playback.togglePlay()
                     } else {
                         Task { await startIfNeeded() }
                     }
                 }
-                ImasIconButton(systemImage: "goforward.10", label: "10 秒進める") {
+                ImasIconButton(systemImage: "goforward.10", label: String(localized: L10n.Songs.playerForward10)) {
                     playback.seek(min(duration, position + 10_000))
                 }
                 if playback.hasQueue {
-                    ImasIconButton(systemImage: "forward.fill", label: "次の曲", style: .plain) {
+                    ImasIconButton(systemImage: "forward.fill", label: String(localized: L10n.Songs.playerNext), style: .plain) {
                         AppAnalytics.tap("lyrics_player.skip_next")
                         playback.skipNext()
                     }

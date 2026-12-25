@@ -68,7 +68,7 @@ struct ImasStageColorSwatch: View {
         }
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(["色", letter, hex].compactMap { $0 }.joined(separator: " "))
+        .accessibilityLabel([String(localized: L10n.Design.stageColorA11y), letter, hex].compactMap { $0 }.joined(separator: " "))
     }
 
     private var swatch: some View {

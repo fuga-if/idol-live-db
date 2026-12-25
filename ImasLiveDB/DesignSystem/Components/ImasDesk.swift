@@ -68,7 +68,7 @@ struct ImasDeskRow<Leading: View>: View {
         }
         .buttonStyle(.imasRow)
         .accessibilityElement(children: .combine)
-        .accessibilityValue(isUnread ? "未読" : "")
+        .accessibilityValue(isUnread ? String(localized: L10n.Design.unreadA11y) : "")
     }
 }
 
@@ -126,7 +126,7 @@ struct ImasDeskVideoRow: View {
         }
         .buttonStyle(.imasRow)
         .accessibilityElement(children: .combine)
-        .accessibilityValue(isUnread ? "未読" : "")
+        .accessibilityValue(isUnread ? String(localized: L10n.Design.unreadA11y) : "")
     }
 }
 
@@ -140,7 +140,7 @@ struct ImasReadMarker: View {
             .padding(.horizontal, DS.Space.rowH)
             .padding(.vertical, 6)
             .accessibilityElement()
-            .accessibilityLabel("ここから既読")
+            .accessibilityLabel(String(localized: L10n.Design.readDividerA11y))
     }
 }
 
@@ -192,7 +192,7 @@ struct ImasDeskBrandFilterLabel: View {
         HStack(spacing: DS.sp4) {
             Image(systemName: "line.3.horizontal.decrease").font(.imasScaled(13, weight: .semibold)).foregroundStyle(DS.ink2)
             if brands.isEmpty {
-                Text("すべてのブランド").imasText(.meta, color: DS.ink2)
+                Text(String(localized: L10n.Design.allBrands)).imasText(.meta, color: DS.ink2)
             } else {
                 ForEach(brands) { b in
                     HStack(spacing: DS.sp2) {

@@ -24,6 +24,8 @@ import androidx.compose.ui.platform.LocalContext
 import com.fugaif.imaslivedb.data.model.Event
 import com.fugaif.imaslivedb.data.model.Song
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.components.rememberSearchFiltered
 import com.fugaif.imaslivedb.ui.designsystem.ImasBadgeKind
 import com.fugaif.imaslivedb.ui.designsystem.ImasBadgeSpec
@@ -118,10 +120,10 @@ fun PollLivePicker(
         Column(Modifier.fillMaxWidth().fillMaxHeight(0.92f)) {
             ImasSheetToolbar(
                 kind = ImasSheetToolbarKind.Read(onClose = onDismiss),
-                title = if (mode == PollLivePickerMode.EVENT) "ライブ" else "公演"
+                title = if (mode == PollLivePickerMode.EVENT) L10n.Polls.liveEvents.resolve() else L10n.Polls.liveShows.resolve()
             )
             ImasSearchField(
-                prompt = if (mode == PollLivePickerMode.EVENT) "ライブ名・会場で検索" else "公演名・ライブ名・会場で検索",
+                prompt = if (mode == PollLivePickerMode.EVENT) L10n.Polls.liveSearchEvents.resolve() else L10n.Polls.liveSearchShows.resolve(),
                 text = query,
                 onTextChange = { query = it },
                 modifier = Modifier.padding(horizontal = DS.Space.screen, vertical = DS.Space.gapTight)
@@ -129,13 +131,13 @@ fun PollLivePicker(
             when {
                 isLoading -> Box(Modifier.fillMaxSize().weight(1f), contentAlignment = Alignment.Center) { ImasLoadingState() }
                 shown.isEmpty() -> Box(Modifier.fillMaxSize().weight(1f), contentAlignment = Alignment.Center) {
-                    ImasEmptyState(ImasEmptyStateKind.NO_RESULTS, "見つかりません")
+                    ImasEmptyState(ImasEmptyStateKind.NO_RESULTS, L10n.Polls.liveNoResults.resolve())
                 }
                 else -> LazyColumn(Modifier.fillMaxWidth().weight(1f)) {
                     if (attended.isNotEmpty()) {
                         item(key = "h_attended") {
                             ImasSectionHeader(
-                                title = if (mode == PollLivePickerMode.EVENT) "参加したライブ" else "参加した公演",
+                                title = if (mode == PollLivePickerMode.EVENT) L10n.Polls.liveAttendedEvents.resolve() else L10n.Polls.liveAttendedShows.resolve(),
                                 count = "${attended.size}", style = ImasSectionHeaderStyle.SMALL
                             )
                         }
@@ -143,7 +145,7 @@ fun PollLivePicker(
                     }
                     item(key = "h_all") {
                         ImasSectionHeader(
-                            title = if (mode == PollLivePickerMode.EVENT) "すべてのライブ" else "すべての公演",
+                            title = if (mode == PollLivePickerMode.EVENT) L10n.Polls.liveAllEvents.resolve() else L10n.Polls.liveAllShows.resolve(),
                             count = "${shown.size}", style = ImasSectionHeaderStyle.SMALL
                         )
                     }
@@ -156,7 +158,7 @@ fun PollLivePicker(
 
 @Composable
 private fun LivePickRow(mode: PollLivePickerMode, item: LivePickItem, selected: Boolean, onClick: () -> Unit) {
-    val badges = if (selected) listOf(ImasBadgeSpec("選択中", ImasBadgeKind.POSITIVE)) else emptyList()
+    val badges = if (selected) listOf(ImasBadgeSpec(L10n.Polls.selected.resolve(), ImasBadgeKind.POSITIVE)) else emptyList()
     when (mode) {
         PollLivePickerMode.EVENT -> item.event?.let { event ->
             ImasEventRow(event = event, date = item.date, subtitle = item.subtitle, badges = badges, onClick = onClick)
@@ -186,16 +188,16 @@ fun PollPerformancePicker(song: Song, onDismiss: () -> Unit, onPick: (String) ->
     }
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         Column(Modifier.fillMaxWidth().fillMaxHeight(0.92f)) {
-            ImasSheetToolbar(kind = ImasSheetToolbarKind.Read(onClose = onDismiss), title = "披露")
+            ImasSheetToolbar(kind = ImasSheetToolbarKind.Read(onClose = onDismiss), title = L10n.Polls.performanceTitle.resolve())
             val rows = history
             when {
                 rows == null -> Box(Modifier.fillMaxSize().weight(1f), contentAlignment = Alignment.Center) { ImasLoadingState() }
                 rows.isEmpty() -> Box(Modifier.fillMaxSize().weight(1f), contentAlignment = Alignment.Center) {
-                    ImasEmptyState(ImasEmptyStateKind.EMPTY, "まだ披露がありません")
+                    ImasEmptyState(ImasEmptyStateKind.EMPTY, L10n.Polls.performanceEmpty.resolve())
                 }
                 else -> LazyColumn(Modifier.fillMaxWidth().weight(1f)) {
                     item(key = "h") {
-                        ImasSectionHeader(title = "${song.title} の披露", count = "${rows.size}", style = ImasSectionHeaderStyle.SMALL)
+                        ImasSectionHeader(title = L10n.Polls.performanceSection(title = song.title).resolve(), count = "${rows.size}", style = ImasSectionHeaderStyle.SMALL)
                     }
                     items(rows, key = { it.showId }) { row ->
                         Box(Modifier.clickable { onPick(pollPerformanceKey(row.showId, song.id)); onDismiss() }) {

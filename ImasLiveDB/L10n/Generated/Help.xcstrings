@@ -1,0 +1,4254 @@
+{
+  "sourceLanguage" : "ja",
+  "strings" : {
+    "help.about.app_info" : {
+      "comment" : "見出し (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリ情報"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱 정보"
+          }
+        }
+      }
+    },
+    "help.about.bundled_library" : {
+      "comment" : "ライブラリの名前 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MPMessagePack (Spotify iOS SDK に同梱)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MPMessagePack (Spotify iOS SDK에 포함)"
+          }
+        }
+      }
+    },
+    "help.about.card_font" : {
+      "comment" : "書体の名前 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (P名刺の書体)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (P 명함 글꼴)"
+          }
+        }
+      }
+    },
+    "help.about.data" : {
+      "comment" : "見出し (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "データ提供"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "데이터 제공"
+          }
+        }
+      }
+    },
+    "help.about.data_footer" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "各情報源のデータはそのままの複製ではなく、独自の集計・整形を加えて利用しています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "각 출처의 데이터는 그대로 복제하지 않고 직접 집계·정리해서 사용해요."
+          }
+        }
+      }
+    },
+    "help.about.developer" : {
+      "comment" : "見出し・行 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開発者"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "개발자"
+          }
+        }
+      }
+    },
+    "help.about.donate" : {
+      "comment" : "リンク (Ko-fi) (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開発をサポートする"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "개발 후원하기"
+          }
+        }
+      }
+    },
+    "help.about.donate_footer" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバー運用費等の足しにさせていただきます。任意のご支援です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서버 운영비 등에 보태요. 후원은 선택이에요."
+          }
+        }
+      }
+    },
+    "help.about.footer" : {
+      "comment" : "アプリ情報の説明 (バックアップと、非公式であることの断り) (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "担当・お気に入り・メモは iCloud に自動バックアップされ、再インストールや機種変更でも復元されます (同じ Apple ID でのサインインが必要)。\n\n本アプリはアイドルマスターシリーズの非公式ファンメイドアプリです。バンダイナムコエンターテインメント等の権利者とは一切関係ありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "담당·즐겨찾기·메모는 iCloud에 자동으로 백업되어 앱을 다시 설치하거나 기기를 바꿔도 복원돼요 (같은 Apple ID로 로그인해야 해요).\n\n이 앱은 아이돌마스터 시리즈의 비공식 팬 메이드 앱이에요. BANDAI NAMCO Entertainment 등 권리자와는 아무 관련이 없어요."
+          }
+        }
+      }
+    },
+    "help.about.github" : {
+      "comment" : "リンク (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub プロフィール"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub 프로필"
+          }
+        }
+      }
+    },
+    "help.about.license" : {
+      "comment" : "見出し (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライセンス情報"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "라이선스 정보"
+          }
+        }
+      }
+    },
+    "help.about.privacy" : {
+      "comment" : "リンク (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プライバシーポリシー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "개인정보 처리방침"
+          }
+        }
+      }
+    },
+    "help.about.rate" : {
+      "comment" : "リンク (App Store) (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリを評価する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱 평가하기"
+          }
+        }
+      }
+    },
+    "help.about.source_color" : {
+      "comment" : "情報源の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイドルのイメージカラー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아이돌의 이미지 컬러"
+          }
+        }
+      }
+    },
+    "help.about.source_profile" : {
+      "comment" : "情報源の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイドルのプロフィール (CV・カラー等)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아이돌 프로필 (CV·컬러 등)"
+          }
+        }
+      }
+    },
+    "help.about.source_setlist" : {
+      "comment" : "情報源の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "楽曲・ライブセトリのデータ参照元"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡·라이브 세트리스트의 데이터 참고 출처"
+          }
+        }
+      }
+    },
+    "help.about.source_song_live" : {
+      "comment" : "情報源の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "楽曲・ライブ等のデータ参照元"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡·라이브 등의 데이터 참고 출처"
+          }
+        }
+      }
+    },
+    "help.about.terms" : {
+      "comment" : "リンク (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "利用規約"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이용약관"
+          }
+        }
+      }
+    },
+    "help.about.title" : {
+      "comment" : "画面の題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリについて"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱 소개"
+          }
+        }
+      }
+    },
+    "help.about.unofficial" : {
+      "comment" : "アプリの名前の下 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "非公式ファンメイドアプリ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "비공식 팬 메이드 앱"
+          }
+        }
+      }
+    },
+    "help.account.delete.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "マイページ → アカウントを削除 で、サーバー上の編集履歴とユーザー情報をすべて削除します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "마이페이지 → 계정 삭제에서 서버의 편집 기록과 사용자 정보를 모두 삭제해요."
+          }
+        }
+      }
+    },
+    "help.account.delete.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アカウント削除も可能"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "계정 삭제도 가능"
+          }
+        }
+      }
+    },
+    "help.account.sign_in.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "閲覧機能には不要。データを編集したい時だけログインしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보기만 할 때는 필요 없어요. 데이터를 편집하고 싶을 때만 로그인해 주세요."
+          }
+        }
+      }
+    },
+    "help.account.sign_in.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in with Apple は編集用"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple로 로그인은 편집할 때만"
+          }
+        }
+      }
+    },
+    "help.account.summary" : {
+      "comment" : "分類の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CloudKit で常に最新のデータ、 Sign in with Apple で編集に参加。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CloudKit으로 항상 최신 데이터를 보고, Apple로 로그인해서 편집에 참여할 수 있어요."
+          }
+        }
+      }
+    },
+    "help.account.sync.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新しいライブやセトリは CloudKit から差分配信されます。アプリ更新を待たずに最新化されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새 라이브나 세트리스트는 CloudKit에서 바뀐 부분만 받아 와요. 앱 업데이트를 기다리지 않아도 최신 상태가 돼요."
+          }
+        }
+      }
+    },
+    "help.account.sync.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "マスタデータは CloudKit で自動同期"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기본 데이터는 CloudKit으로 자동 동기화"
+          }
+        }
+      }
+    },
+    "help.account.title" : {
+      "comment" : "分類の題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同期とアカウント"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "동기화와 계정"
+          }
+        }
+      }
+    },
+    "help.calendar.color.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "それぞれ別色で表示。タップで詳細にジャンプ。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "각각 다른 색으로 나와요. 탭하면 상세로 이동해요."
+          }
+        }
+      }
+    },
+    "help.calendar.color.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブ・リリース・誕生日を色分け"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "라이브·발매·생일을 색으로 구분"
+          }
+        }
+      }
+    },
+    "help.calendar.open.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "月単位で全アイマスイベントを俯瞰。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아이마스의 모든 이벤트를 월 단위로 볼 수 있어요."
+          }
+        }
+      }
+    },
+    "help.calendar.open.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プロデュースタブ → カレンダー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "P 데스크 탭 → 캘린더"
+          }
+        }
+      }
+    },
+    "help.calendar.summary" : {
+      "comment" : "分類の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブ・CD リリース・アイドル誕生日を月別に表示。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "라이브·CD 발매·아이돌 생일을 월별로 볼 수 있어요."
+          }
+        }
+      }
+    },
+    "help.edit.contribution.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "編集した数と「良かった」をもらった数で貢献度が積み上がり、マイページに称号バッジとして表示されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "편집한 수와 받은 ‘좋았어요’ 수로 기여도가 쌓이고 마이페이지에 칭호 배지로 표시돼요."
+          }
+        }
+      }
+    },
+    "help.edit.contribution.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "貢献が積み上がる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "쌓이는 기여"
+          }
+        }
+      }
+    },
+    "help.edit.direct.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "承認待ちはありません。ログインユーザーがセトリ・新曲・新イベント・参考動画などを直接追加・修正でき、CloudKit 経由ですぐ全員の端末に届きます。Wikipedia のような共同編集スタイルです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "승인을 기다릴 필요가 없어요. 로그인한 사용자가 세트리스트·신곡·새 이벤트·참고 영상 등을 직접 추가·수정할 수 있고, CloudKit을 거쳐 바로 모두의 기기에 전달돼요. 위키백과처럼 함께 편집하는 방식이에요."
+          }
+        }
+      }
+    },
+    "help.edit.direct.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "直接編集して、すぐ反映"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "직접 편집하면 바로 반영"
+          }
+        }
+      }
+    },
+    "help.edit.history.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "誰がいつ何を変えたかが変更前後つきで記録されます。各データの編集履歴や、プロデュースタブの「最近の編集」フィードからたどれます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "누가 언제 무엇을 바꿨는지 변경 전후와 함께 기록돼요. 각 데이터의 편집 기록이나 P 데스크 탭의 ‘최근 편집’ 피드에서 볼 수 있어요."
+          }
+        }
+      }
+    },
+    "help.edit.history.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべての編集に履歴が残る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모든 편집에 기록이 남아요"
+          }
+        }
+      }
+    },
+    "help.edit.revert.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自分の編集はいつでも取り消せます。誤りや荒らしはワンタップで元に戻され、悪質な場合はアカウントが利用停止になります。安心して編集してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 편집은 언제든 되돌릴 수 있어요. 잘못된 편집이나 훼손은 탭 한 번으로 되돌려지고, 심한 경우에는 계정이 정지돼요. 안심하고 편집해 주세요."
+          }
+        }
+      }
+    },
+    "help.edit.revert.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "間違いはすぐ戻せる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "실수는 바로 되돌리기"
+          }
+        }
+      }
+    },
+    "help.edit.sign_in.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "閲覧はログイン不要。編集に参加したい時だけマイページからログインしてください。各画面の「+」や鉛筆アイコンから編集できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보기만 할 때는 로그인하지 않아도 돼요. 편집하고 싶을 때만 마이페이지에서 로그인해 주세요. 각 화면의 ‘+’나 연필 아이콘으로 편집할 수 있어요."
+          }
+        }
+      }
+    },
+    "help.edit.sign_in.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "編集には Sign in with Apple"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "편집은 Apple로 로그인"
+          }
+        }
+      }
+    },
+    "help.edit.summary" : {
+      "comment" : "分類の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ログインすればセトリ・楽曲・ライブ情報を直接編集でき、その場で全員に反映されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "로그인하면 세트리스트·곡·라이브 정보를 직접 편집할 수 있고 바로 모두에게 반영돼요."
+          }
+        }
+      }
+    },
+    "help.edit.thanks.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "他の人の編集に「良かった」を付けられます。人気・感謝の指標で、付けた数・もらった数がマイページに表示されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 사람의 편집에 ‘좋았어요’를 누를 수 있어요. 인기와 고마움을 나타내는 숫자로, 누른 수와 받은 수가 마이페이지에 표시돼요."
+          }
+        }
+      }
+    },
+    "help.edit.thanks.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「良かった」で感謝を伝える"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘좋았어요’로 고마움 전하기"
+          }
+        }
+      }
+    },
+    "help.edit.title" : {
+      "comment" : "分類の題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "みんなで編集"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "함께 편집"
+          }
+        }
+      }
+    },
+    "help.game.intro.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Music サブスク加入者はカタログのフル再生、未加入でも 30 秒プレビューで遊べます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Music 구독자는 전체 재생으로, 구독하지 않아도 30초 미리 듣기로 즐길 수 있어요."
+          }
+        }
+      }
+    },
+    "help.game.intro.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "イントロドンは未加入でもプレビューで遊べる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "구독하지 않아도 미리 듣기로 즐기는 인트로돈"
+          }
+        }
+      }
+    },
+    "help.game.kinds.detail" : {
+      "comment" : "クイズの名前は games の題と同じ (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイドル当て・ソロ曲クイズ・歌詞クイズ・セトリ当て・イントロドン・メンバーカラー合わせがあります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아이돌 맞히기·솔로곡 퀴즈·가사 퀴즈·세트리스트 맞히기·인트로돈·멤버 컬러 맞히기가 있어요."
+          }
+        }
+      }
+    },
+    "help.game.kinds.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6 種類のクイズ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6가지 퀴즈"
+          }
+        }
+      }
+    },
+    "help.game.level.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出題するブランドや難易度を選べます。イントロドンは再生秒数で難易度を調整できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "출제할 브랜드와 난이도를 고를 수 있어요. 인트로돈은 재생 시간으로 난이도를 조절할 수 있어요."
+          }
+        }
+      }
+    },
+    "help.game.level.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ブランド・難易度を選択"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "브랜드·난이도 고르기"
+          }
+        }
+      }
+    },
+    "help.game.lyrics.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌詞の一節から曲名を当てる「曲名当て」と、次に来る行を選ぶ「続きはどれ」の 2 通りで遊べます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가사 한 구절로 곡명을 맞히는 ‘곡명 맞히기’와 이어지는 줄을 고르는 ‘다음 가사는?’ 두 가지로 즐길 수 있어요."
+          }
+        }
+      }
+    },
+    "help.game.lyrics.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌詞クイズ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가사 퀴즈"
+          }
+        }
+      }
+    },
+    "help.game.points.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "遊ぶほどポイントが貯まります。途中でやめても「つづきから」で再開できます。結果は画像にしてシェアできます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "즐길수록 포인트가 쌓여요. 도중에 그만둬도 ‘이어하기’로 다시 시작할 수 있어요. 결과는 이미지로 공유할 수 있어요."
+          }
+        }
+      }
+    },
+    "help.game.points.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "累計ポイントと「つづきから」"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "누적 포인트와 ‘이어하기’"
+          }
+        }
+      }
+    },
+    "help.game.setlist.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "実際の公演のセトリの空欄に入る曲を 4 択で当てます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "실제 공연의 세트리스트 빈칸에 들어갈 곡을 4지선다로 맞혀요."
+          }
+        }
+      }
+    },
+    "help.game.setlist.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セトリ当て"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "세트리스트 맞히기"
+          }
+        }
+      }
+    },
+    "help.game.summary" : {
+      "comment" : "分類の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プロデュースタブの「クイズ・ゲーム」で 6 種類のクイズが遊べます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "P 데스크 탭의 ‘퀴즈·게임’에서 6가지 퀴즈를 즐길 수 있어요."
+          }
+        }
+      }
+    },
+    "help.game.voice.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "イントロドンでは、マイクで曲名を読み上げると自動で回答できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "인트로돈에서는 마이크에 곡명을 말하면 자동으로 답할 수 있어요."
+          }
+        }
+      }
+    },
+    "help.game.voice.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "音声入力で回答可能"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "음성으로 답하기"
+          }
+        }
+      }
+    },
+    "help.idol.alias.detail" : {
+      "comment" : "アイドル名は原表記のまま (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ロコ ↔ 伴田路子 のような別名表記も内部で同一アイドルとして紐づいています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ロコ ↔ 伴田路子 같은 별명도 앱 안에서 같은 아이돌로 연결되어 있어요."
+          }
+        }
+      }
+    },
+    "help.idol.alias.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "別名 (aliases) も検索対象"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "별명 (aliases)으로도 검색"
+          }
+        }
+      }
+    },
+    "help.idol.attribute.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キュート/クール/パッション (CG)、 Fairy/Angel/Princess (ML)、 1年/3年 (学マス) などブランドごとの属性で絞れます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "큐트/쿨/패션 (CG), Fairy/Angel/Princess (ML), 1학년/3학년 (학마스) 등 브랜드별 속성으로 필터할 수 있어요."
+          }
+        }
+      }
+    },
+    "help.idol.attribute.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "属性で絞り込み"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "속성으로 필터"
+          }
+        }
+      }
+    },
+    "help.idol.layout.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上部の切り替えボタンで、密な一覧 (リスト) と画像中心のグリッドを切り替えられます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "위쪽의 전환 버튼으로 빽빽한 목록과 이미지 중심의 그리드를 바꿀 수 있어요."
+          }
+        }
+      }
+    },
+    "help.idol.layout.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リスト / グリッド 切り替え"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "목록 / 그리드 전환"
+          }
+        }
+      }
+    },
+    "help.idol.name.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "絞り込みパネルから「CV名で表示」に切り替えると、 声優名で一覧化されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "필터 패널에서 ‘CV 이름으로 표시’로 바꾸면 성우 이름 목록으로 볼 수 있어요."
+          }
+        }
+      }
+    },
+    "help.idol.name.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイドル名 ↔ CV 名 で表示切替"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아이돌 이름 ↔ CV 이름 표시 전환"
+          }
+        }
+      }
+    },
+    "help.idol.show.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイドルをタップすると、担当曲・出演ライブ・誕生日・カラーが見られます。担当曲はソロ・ユニット・全体曲・カバーの小タブで切り替えられます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아이돌을 탭하면 담당 곡·출연 라이브·생일·컬러를 볼 수 있어요. 담당 곡은 솔로·유닛·전체곡·커버 작은 탭으로 바꿀 수 있어요."
+          }
+        }
+      }
+    },
+    "help.idol.show.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイドル詳細で担当曲・出演ライブを確認"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아이돌 상세에서 담당 곡·출연 라이브 확인"
+          }
+        }
+      }
+    },
+    "help.idol.summary" : {
+      "comment" : "分類の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全ブランドのアイドルを名前・CV名・属性で横断検索できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모든 브랜드의 아이돌을 이름·CV 이름·속성으로 통합 검색할 수 있어요."
+          }
+        }
+      }
+    },
+    "help.idol.title" : {
+      "comment" : "分類の題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイドル・CVを探す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아이돌·CV 찾기"
+          }
+        }
+      }
+    },
+    "help.image.alias.detail" : {
+      "comment" : "アイドル名は原表記のまま (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "型紙には別名表記も含まれているので、 ロコ でも 伴田路子 でも好きな表記の URL を書けます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "템플릿에는 별명도 들어 있어서 ロコ든 伴田路子든 원하는 표기에 URL을 적을 수 있어요."
+          }
+        }
+      }
+    },
+    "help.image.open.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JSON で {アイドル名: 画像URL} の形式を渡せば、まとめてダウンロード+保存できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JSON으로 {아이돌 이름: 이미지 URL} 형식을 넣으면 한꺼번에 다운로드하고 저장할 수 있어요."
+          }
+        }
+      }
+    },
+    "help.image.open.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "マイページ → 画像インポート"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "마이페이지 → 이미지 가져오기"
+          }
+        }
+      }
+    },
+    "help.image.reset.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "失敗したり差し替えたい時は「カスタム画像を全削除」でリセットできます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "잘못됐거나 바꾸고 싶을 때는 ‘커스텀 이미지 모두 삭제’로 초기화할 수 있어요."
+          }
+        }
+      }
+    },
+    "help.image.reset.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全画像リセット可能"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모든 이미지 초기화"
+          }
+        }
+      }
+    },
+    "help.image.summary" : {
+      "comment" : "分類の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイドル・ブランドのアイコン画像を一括取り込み。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아이돌·브랜드 아이콘 이미지를 한꺼번에 가져올 수 있어요."
+          }
+        }
+      }
+    },
+    "help.image.template.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリ内から型紙 (全アイドル/全ブランド名がキーになった JSON) を書き出せます。それに画像URLを書き足すだけ。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱에서 템플릿 (모든 아이돌/브랜드 이름이 키로 들어간 JSON)을 내보낼 수 있어요. 거기에 이미지 URL만 적으면 돼요."
+          }
+        }
+      }
+    },
+    "help.image.template.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "型紙 JSON をダウンロード"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "템플릿 JSON 다운로드"
+          }
+        }
+      }
+    },
+    "help.image.title" : {
+      "comment" : "分類の題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画像インポート"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이미지 가져오기"
+          }
+        }
+      }
+    },
+    "help.ledger.link.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "支出を公演に紐づけると、「この遠征でいくら使ったか」と 1 公演あたりの額が分かります。課金や通販は紐づけずに同じ帳簿へ入れられます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지출을 공연에 연결하면 이번 원정에 얼마를 썼는지와 공연 1회당 금액을 알 수 있어요. 과금이나 통판은 연결하지 않고 같은 가계부에 넣을 수 있어요."
+          }
+        }
+      }
+    },
+    "help.ledger.link.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公演に紐づける"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공연에 연결"
+          }
+        }
+      }
+    },
+    "help.ledger.local.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "収支はサーバーに送らず、端末の中だけに保存します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가계부는 서버로 보내지 않고 기기에만 저장해요."
+          }
+        }
+      }
+    },
+    "help.ledger.local.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "端末の中だけに保存"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기기에만 저장"
+          }
+        }
+      }
+    },
+    "help.ledger.open.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日付と金額と費目 (チケット・交通・宿・グッズ・課金 など) で記録します。月別・年別の合計と費目ごとの内訳が出ます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "날짜, 금액, 항목 (티켓·교통·숙박·굿즈·과금 등)으로 기록해요. 월별·연도별 합계와 항목별 내역이 나와요."
+          }
+        }
+      }
+    },
+    "help.ledger.open.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プロデュースタブの「収支」から"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "P 데스크 탭의 ‘가계부’에서"
+          }
+        }
+      }
+    },
+    "help.ledger.summary" : {
+      "comment" : "分類の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チケット代・交通費・グッズ代など、アイマスに使ったお金を記録できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "티켓값·교통비·굿즈값 등 아이마스에 쓴 돈을 기록할 수 있어요."
+          }
+        }
+      }
+    },
+    "help.ledger.ticket.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "参加を付けたとき、チケット価格が分かっている公演ならその額で記録するかを確認します。過去の参加から、まだ記録していないチケット代をまとめて取り込むこともできます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "참가를 표시할 때 티켓 가격을 아는 공연이면 그 금액으로 기록할지 물어봐요. 지난 참가에서 아직 기록하지 않은 티켓값을 한꺼번에 가져올 수도 있어요."
+          }
+        }
+      }
+    },
+    "help.ledger.ticket.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チケット代を自動で聞く"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "티켓값 자동 확인"
+          }
+        }
+      }
+    },
+    "help.ledger.title" : {
+      "comment" : "分類の題。収支も家計簿も 가계부 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "収支（家計簿）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가계부"
+          }
+        }
+      }
+    },
+    "help.live.attend.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公演の行を左にスワイプすると、その場で参加 (現地 / 配信 / LV) を登録できます。現地で見て配信のアーカイブも買った公演のように、形態は複数付けられます (チケット代も形態ごとに記録できます)。詳細画面からも付けられ、マイページの参加カウントに加算されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공연 줄을 왼쪽으로 밀면 바로 참가 (현장 / 스트리밍 / LV)를 등록할 수 있어요. 현장에서 보고 스트리밍 아카이브도 산 공연처럼 여러 형태를 함께 고를 수 있어요 (티켓값도 형태별로 기록할 수 있어요). 상세 화면에서도 등록할 수 있고 마이페이지의 참가 횟수에 더해져요."
+          }
+        }
+      }
+    },
+    "help.live.attend.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "参加したライブを記録"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "참가한 라이브 기록하기"
+          }
+        }
+      }
+    },
+    "help.live.brand.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "右上の絞り込みボタンから、765AS / シンデレラ / ミリオン / SideM / シャニ / 学マス / ヴイアラ など特定ブランドだけに絞れます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오른쪽 위의 필터 버튼에서 765AS / 신데렐라 / 밀리언 / SideM / 샤니 / 학마스 / vα-liv 등 원하는 브랜드만 볼 수 있어요."
+          }
+        }
+      }
+    },
+    "help.live.brand.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ブランドでフィルタ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "브랜드로 필터"
+          }
+        }
+      }
+    },
+    "help.live.costume.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "イベント詳細の「情報」タブに、そのイベントで着た衣装がまとまっています。衣装を開くと、ほかのイベントも含めてその衣装を着た公演と曲をたどれます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이벤트 상세의 ‘정보’ 탭에 그 이벤트에서 입은 의상이 모여 있어요. 의상을 열면 다른 이벤트까지 포함해 그 의상을 입은 공연과 곡을 볼 수 있어요."
+          }
+        }
+      }
+    },
+    "help.live.costume.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "衣装と着用公演"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "의상과 입은 공연"
+          }
+        }
+      }
+    },
+    "help.live.kind.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "周年ライブ・オーケストラ・他社イベント・リリースイベント・バースデーライブなどの種別が付いています。絞り込みで種別ごとに外すこともできます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주년 라이브·오케스트라·타사 이벤트·발매 이벤트·생일 라이브 같은 종류가 붙어 있어요. 필터에서 종류별로 뺄 수도 있어요."
+          }
+        }
+      }
+    },
+    "help.live.kind.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブの種別で見分ける"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "라이브 종류로 구분하기"
+          }
+        }
+      }
+    },
+    "help.live.prediction.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開催前の公演では、みんなの予想に加えて、過去のセトリから推定した「機械予測」が出ます。気になる曲はそのまま自分の予想に入れられます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 열리지 않은 공연에는 모두의 예상과 함께 지난 세트리스트로 추정한 ‘기계 예측’이 나와요. 마음에 드는 곡은 그대로 내 예상에 넣을 수 있어요."
+          }
+        }
+      }
+    },
+    "help.live.prediction.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開催前のセトリ予想"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공연 전 세트리스트 예상"
+          }
+        }
+      }
+    },
+    "help.live.show.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブをタップすると、公演日ごとのセトリ、出演アイドル、参考動画、チケット情報まで確認できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "라이브를 탭하면 공연일별 세트리스트, 출연 아이돌, 참고 영상, 티켓 정보까지 볼 수 있어요."
+          }
+        }
+      }
+    },
+    "help.live.show.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "詳細でセトリ・出演者・チケット情報を確認"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "상세에서 세트리스트·출연자·티켓 정보 확인"
+          }
+        }
+      }
+    },
+    "help.live.summary" : {
+      "comment" : "分類の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全ブランドのライブ・公演・セットリストを年別に閲覧できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모든 브랜드의 라이브·공연·세트리스트를 연도별로 볼 수 있어요."
+          }
+        }
+      }
+    },
+    "help.live.title" : {
+      "comment" : "分類の題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブを探す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "라이브 찾기"
+          }
+        }
+      }
+    },
+    "help.live.years.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1000公演以上を年で分けて表示。新しい順なので、最新のライブから過去まで一気に俯瞰できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1000회가 넘는 공연을 연도별로 나눠서 보여 줘요. 최신순이라 최근 라이브부터 과거까지 한 번에 훑어볼 수 있어요."
+          }
+        }
+      }
+    },
+    "help.live.years.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "年別リストで時系列に追える"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연도별 목록으로 시간순으로 보기"
+          }
+        }
+      }
+    },
+    "help.lyrics.call.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌詞の行ごとにコールや手拍子を書き込めます。ライブ前の予習にどうぞ。ログインすれば誰でも書けます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가사 줄마다 콜이나 박수를 적어 넣을 수 있어요. 라이브 전 예습에 써 보세요. 로그인하면 누구나 쓸 수 있어요."
+          }
+        }
+      }
+    },
+    "help.lyrics.dashboard.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プロデュースタブの「コールガイド」で、コールが入っている曲・最近書かれた曲・まだ書かれていない曲を 1 画面で見られます。楽曲一覧も「コールガイドがある曲のみ」で絞れます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "P 데스크 탭의 ‘콜 가이드’에서 콜이 있는 곡·최근에 쓴 곡·아직 없는 곡을 한 화면에서 볼 수 있어요. 곡 목록도 ‘콜 가이드가 있는 곡만’으로 필터할 수 있어요."
+          }
+        }
+      }
+    },
+    "help.lyrics.dashboard.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コールガイドのまとめ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "콜 가이드 모아 보기"
+          }
+        }
+      }
+    },
+    "help.lyrics.read.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "掲載している曲は、曲詳細の歌詞タブで読めます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가사가 있는 곡은 곡 상세의 가사 탭에서 읽을 수 있어요."
+          }
+        }
+      }
+    },
+    "help.lyrics.read.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲詳細で歌詞を読む"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡 상세에서 가사 읽기"
+          }
+        }
+      }
+    },
+    "help.lyrics.search.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "楽曲タブの検索で「歌詞で探す」を選ぶと、歌詞の中の言葉から曲を探せます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡 탭의 검색에서 ‘가사로 찾기’를 고르면 가사에 나오는 말로 곡을 찾을 수 있어요."
+          }
+        }
+      }
+    },
+    "help.lyrics.search.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌詞で曲を探す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가사로 곡 찾기"
+          }
+        }
+      }
+    },
+    "help.lyrics.summary" : {
+      "comment" : "分類の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JASRAC・NexTone の許諾を受けて歌詞を掲載しています。コールは歌詞の行に書き込めます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JASRAC·NexTone의 이용 허락을 받아 가사를 실었어요. 콜은 가사 줄에 적어 넣을 수 있어요."
+          }
+        }
+      }
+    },
+    "help.lyrics.title" : {
+      "comment" : "分類の題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌詞とコールガイド"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가사와 콜 가이드"
+          }
+        }
+      }
+    },
+    "help.mark.attended.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブ詳細から「参加した」を付けると、マイページに参加履歴が積み上がります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "라이브 상세에서 참가를 표시하면 마이페이지에 참가 기록이 쌓여요."
+          }
+        }
+      }
+    },
+    "help.mark.attended.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "参加ライブ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "참가한 라이브"
+          }
+        }
+      }
+    },
+    "help.mark.collected.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲詳細から「回収済」を付けると、自分のコレクション管理ができます。楽曲一覧で「回収済のみ」表示も可能。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡 상세에서 ‘회수함’을 표시하면 내 컬렉션을 관리할 수 있어요. 곡 목록에서 회수한 곡만 볼 수도 있어요."
+          }
+        }
+      }
+    },
+    "help.mark.collected.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回収済 (持ってる) 楽曲"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "회수한 (가지고 있는) 곡"
+          }
+        }
+      }
+    },
+    "help.mark.local.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ローカル保存されるので、ログインなしで使えます。 CloudKit 同期にも対応 (端末間で同期可能)。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기기에 저장되어 로그인하지 않아도 쓸 수 있어요. CloudKit 동기화도 돼요 (기기 간 동기화 가능)."
+          }
+        }
+      }
+    },
+    "help.mark.local.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "マイマークは端末に保存"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "마이 마크는 기기에 저장"
+          }
+        }
+      }
+    },
+    "help.mark.pick.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイドル詳細から「担当」を付けると、マイページに集約されて確認できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아이돌 상세에서 ‘담당’을 설정하면 마이페이지에 모아서 볼 수 있어요."
+          }
+        }
+      }
+    },
+    "help.mark.pick.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "担当アイドル"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "담당 아이돌"
+          }
+        }
+      }
+    },
+    "help.mark.summary" : {
+      "comment" : "分類の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "担当アイドル・回収済楽曲・参加ライブを記録できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "담당 아이돌·회수한 곡·참가한 라이브를 기록할 수 있어요."
+          }
+        }
+      }
+    },
+    "help.mark.title" : {
+      "comment" : "分類の題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "マイマーク（記録）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "마이 마크 (기록)"
+          }
+        }
+      }
+    },
+    "help.mastery.levels.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "マイページの設定で、段の数 (2〜4 段) と呼び名を変えられます。呼び名を変えても、付けた記録はそのまま残ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "마이페이지의 설정에서 단계 수 (2~4단계)와 이름을 바꿀 수 있어요. 이름을 바꿔도 기록은 그대로 남아요."
+          }
+        }
+      }
+    },
+    "help.mastery.levels.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "段階は自分で決める"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "단계는 직접 정하기"
+          }
+        }
+      }
+    },
+    "help.mastery.open.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "シリーズ・ユニット・年代ごとに曲がまとまっていて、あと何曲覚えればいいかが分かります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시리즈·유닛·연대별로 곡이 모여 있어서 몇 곡을 더 외우면 되는지 알 수 있어요."
+          }
+        }
+      }
+    },
+    "help.mastery.open.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プロデュースタブの「習熟度」から"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "P 데스크 탭의 ‘숙련도’에서"
+          }
+        }
+      }
+    },
+    "help.mastery.step.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲の行から 1 タップで段階を上げられます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡 줄에서 탭 한 번으로 단계를 올릴 수 있어요."
+          }
+        }
+      }
+    },
+    "help.mastery.step.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 タップで段階を上げる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "탭 한 번으로 단계 올리기"
+          }
+        }
+      }
+    },
+    "help.mastery.summary" : {
+      "comment" : "分類の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲ごとの覚え具合を付けて、シリーズやユニットごとにどこまで覚えたかを確かめられます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡마다 얼마나 외웠는지 표시하고 시리즈나 유닛별로 어디까지 외웠는지 볼 수 있어요."
+          }
+        }
+      }
+    },
+    "help.mastery.title" : {
+      "comment" : "分類の題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "習熟度"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "숙련도"
+          }
+        }
+      }
+    },
+    "help.penlight.once.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同じ曲に複数回投票しても、最新の選択で上書きされます (端末単位)。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "같은 곡에 여러 번 투표해도 마지막 선택으로 바뀌어요 (기기 기준)."
+          }
+        }
+      }
+    },
+    "help.penlight.once.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 端末 1 票で差し替え可能"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기기당 1표, 바꾸기 가능"
+          }
+        }
+      }
+    },
+    "help.penlight.result.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "投票結果は色セット別の票数で表示。ライブ前の「色合わせ」用にどうぞ。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "투표 결과는 색 조합별 표수로 나와요. 라이브 전에 색을 맞출 때 써 보세요."
+          }
+        }
+      }
+    },
+    "help.penlight.result.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "集計結果を確認"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "집계 결과 확인"
+          }
+        }
+      }
+    },
+    "help.penlight.summary" : {
+      "comment" : "分類の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲ごとの「振る色」をみんなで投票して可視化。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡마다 ‘흔드는 색’을 함께 투표해서 볼 수 있어요."
+          }
+        }
+      }
+    },
+    "help.penlight.title" : {
+      "comment" : "分類の題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ペンライト投票"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "펜라이트 투표"
+          }
+        }
+      }
+    },
+    "help.penlight.vote.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公式パレットの中から、その曲で振りたい色 (単色 / 複数色) を選んで投票できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공식 팔레트에서 그 곡에 흔들고 싶은 색 (한 가지 / 여러 가지)을 골라 투표할 수 있어요."
+          }
+        }
+      }
+    },
+    "help.penlight.vote.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲詳細から好きな色セットを投票"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡 상세에서 원하는 색 조합에 투표"
+          }
+        }
+      }
+    },
+    "help.search.alias.detail" : {
+      "comment" : "アイドル名は原表記のまま (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「ロコ」と検索しても「伴田路子」がヒット。シャニやミリの別名表記も内部で名寄せ済み。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘ロコ’로 검색해도 ‘伴田路子’가 나와요. 샤니마스나 밀리마스의 별명도 앱 안에서 하나로 묶어 두었어요."
+          }
+        }
+      }
+    },
+    "help.search.alias.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイドル別名にも対応"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아이돌 별명으로도 찾기"
+          }
+        }
+      }
+    },
+    "help.search.cross.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「ライブに 8」のように、同じ語がほかのタブで何件当たるかも出ます。押すとそのタブへ移って同じ語で絞り込みます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘라이브 8’처럼 같은 단어가 다른 탭에서 몇 건 맞는지도 나와요. 누르면 그 탭으로 이동해서 같은 단어로 필터해요."
+          }
+        }
+      }
+    },
+    "help.search.cross.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ほかのタブの件数"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 탭의 건수"
+          }
+        }
+      }
+    },
+    "help.search.list.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブ / 楽曲 / アイドル 各タブの検索欄は、いま表示中の一覧をその場で絞り込みます。ブランドの絞り込みや並び順と組み合わせられます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "라이브 / 곡 / 아이돌 탭의 검색창은 지금 보이는 목록을 바로 필터해요. 브랜드 필터나 정렬과 함께 쓸 수 있어요."
+          }
+        }
+      }
+    },
+    "help.search.list.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一覧の中で絞り込む"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "목록 안에서 찾기"
+          }
+        }
+      }
+    },
+    "help.search.summary" : {
+      "comment" : "分類の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブ・楽曲・アイドルの各一覧の検索欄から、その場で絞り込めます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "라이브·곡·아이돌 목록의 검색창에서 바로 필터할 수 있어요."
+          }
+        }
+      }
+    },
+    "help.search.target.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "楽曲は曲名・アイドル名・作詞作曲者・歌詞、アイドルはアイドル名と CV 名を切り替えて探せます。打っている間、それぞれ何件当たるかが出ます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡은 곡명·아이돌 이름·작사/작곡가·가사로, 아이돌은 아이돌 이름과 CV 이름으로 바꿔 가며 찾을 수 있어요. 입력하는 동안 각각 몇 건이 맞는지 나와요."
+          }
+        }
+      }
+    },
+    "help.search.target.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "何で探すかを切り替える"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "무엇으로 찾을지 바꾸기"
+          }
+        }
+      }
+    },
+    "help.search.title" : {
+      "comment" : "分類の題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "検索"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "검색"
+          }
+        }
+      }
+    },
+    "help.setlist.collect.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "詳細表示では「初回収」「回収 3 回目」「未回収」が行に出て、セトリの上に「この公演で 12 曲回収」のような要約が出ます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "상세 표시에서는 ‘첫 회수’ ‘3번째 회수’ ‘미회수’가 줄에 나오고 세트리스트 위에 ‘이 공연에서 12곡 회수’ 같은 요약이 나와요."
+          }
+        }
+      }
+    },
+    "help.setlist.collect.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自分の回収を重ねる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 회수 기록 함께 보기"
+          }
+        }
+      }
+    },
+    "help.setlist.density.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セトリ右上の「…」メニューから選べます。シンプルは曲名と歌った人だけ、詳細は自分の回収まで行に出します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "세트리스트 오른쪽 위의 ‘…’ 메뉴에서 고를 수 있어요. 간단은 곡명과 부른 사람만, 상세는 내 회수 기록까지 줄에 보여 줘요."
+          }
+        }
+      }
+    },
+    "help.setlist.density.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "シンプル / 普通 / 詳細 の 3 つの表示"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "간단 / 보통 / 상세 세 가지 표시"
+          }
+        }
+      }
+    },
+    "help.setlist.excluded.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "会場の舞台が無い配信だけのライブと MV 上映会は、セトリには並びますが、披露回数・いつぶり・回収には数えません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공연장 무대가 없는 스트리밍 전용 라이브와 MV 상영회는 세트리스트에는 나오지만 공연 횟수·간격·회수에는 세지 않아요."
+          }
+        }
+      }
+    },
+    "help.setlist.excluded.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "数えない公演"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "세지 않는 공연"
+          }
+        }
+      }
+    },
+    "help.setlist.interval.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その曲が前にいつ歌われたかを出します。数えるのはその公演の時点なので、昔のライブを開くと当時の間隔が出ます。1 か月未満は「12 日ぶり」のように日数で出します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "그 곡을 지난번에 언제 불렀는지 보여 줘요. 그 공연 시점을 기준으로 세기 때문에 예전 라이브를 열면 당시의 간격이 나와요. 1개월 미만은 ‘12일 만’처럼 날수로 나와요."
+          }
+        }
+      }
+    },
+    "help.setlist.interval.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「初披露」「3 年 10 か月ぶり」"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘첫 공연’ ‘3년 10개월 만’"
+          }
+        }
+      }
+    },
+    "help.setlist.original.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カバーや別ユニットで歌われた曲には、歌った本人にとって何回目か (オリメン 4 回目 など) を添えます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "커버나 다른 유닛으로 부른 곡에는 부른 본인에게 몇 번째인지 (오리지널 멤버 4번째 등)를 덧붙여요."
+          }
+        }
+      }
+    },
+    "help.setlist.original.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オリメンにとって何回目か"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오리지널 멤버에게 몇 번째인지"
+          }
+        }
+      }
+    },
+    "help.setlist.summary" : {
+      "comment" : "分類の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲ごとの「いつぶり」や自分の回収を、セトリの行で確かめられます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡마다 ‘얼마 만인지’와 내 회수 기록을 세트리스트 줄에서 볼 수 있어요."
+          }
+        }
+      }
+    },
+    "help.setlist.title" : {
+      "comment" : "分類の題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セットリストの見方"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "세트리스트 보는 법"
+          }
+        }
+      }
+    },
+    "help.song.apple.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Music に契約していればプレビュー再生 / フル再生 OK。ジャケ写も自動取得。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Music을 구독하면 미리 듣기 / 전체 재생을 할 수 있어요. 재킷 사진도 자동으로 불러와요."
+          }
+        }
+      }
+    },
+    "help.song.apple.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Music 連携"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Music 연결"
+          }
+        }
+      }
+    },
+    "help.song.collected.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "マイマークで「回収済」を付けた曲だけ、または未回収だけを表示できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "마이 마크에서 ‘회수함’으로 표시한 곡만, 또는 미회수 곡만 볼 수 있어요."
+          }
+        }
+      }
+    },
+    "help.song.collected.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回収済 / 未回収で絞り込み"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "회수함 / 미회수로 필터"
+          }
+        }
+      }
+    },
+    "help.song.history.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲詳細から「どのライブで何回歌われたか」を一覧表示。担当曲の披露頻度がわかります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡 상세에서 어느 라이브에서 몇 번 불렀는지 목록으로 볼 수 있어요. 담당 곡을 얼마나 자주 공연하는지 알 수 있어요."
+          }
+        }
+      }
+    },
+    "help.song.history.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌唱履歴で深掘り"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공연 기록 살펴보기"
+          }
+        }
+      }
+    },
+    "help.song.kamisabi.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "絞り込みで「KAMISABI収録曲のみ」を選ぶと収録曲だけになります。カードの所持も記録でき、収録率が分かります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "필터에서 ‘KAMISABI 수록곡만’을 고르면 수록곡만 나와요. 가지고 있는 카드도 기록할 수 있고 수록률을 알 수 있어요."
+          }
+        }
+      }
+    },
+    "help.song.kamisabi.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "KAMISABI の収録曲"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "KAMISABI 수록곡"
+          }
+        }
+      }
+    },
+    "help.song.mode.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲一覧 / アルバムグリッド / シリーズグリッド を絞り込みパネルから切り替え可能。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "필터 패널에서 곡 목록 / 앨범 그리드 / 시리즈 그리드를 바꿀 수 있어요."
+          }
+        }
+      }
+    },
+    "help.song.mode.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3 つの表示モード"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "세 가지 표시 모드"
+          }
+        }
+      }
+    },
+    "help.song.note.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲名の下に、その曲についての補足が出ます。ログインすれば曲詳細から補足を書いたり直したりできます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡명 아래에 그 곡의 보충 설명이 나와요. 로그인하면 곡 상세에서 보충 설명을 쓰거나 고칠 수 있어요."
+          }
+        }
+      }
+    },
+    "help.song.note.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲の補足"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡 보충 설명"
+          }
+        }
+      }
+    },
+    "help.song.original.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲のアイコン群はオリジナル歌唱メンバー (ライブ歌唱者ではなく)。ユニット曲はユニット名で表示されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡에 붙은 아이콘은 오리지널 가창 멤버예요 (라이브에서 부른 사람이 아니에요). 유닛곡은 유닛 이름으로 표시돼요."
+          }
+        }
+      }
+    },
+    "help.song.original.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オリジナルメンバーを表示"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오리지널 멤버 표시"
+          }
+        }
+      }
+    },
+    "help.song.sort.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "既定はリリース日の新しい順です。件数の行にある並び替えメニューから、披露回数順などにすぐ切り替えられます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기본은 발매일 최신순이에요. 건수 줄에 있는 정렬 메뉴에서 공연 횟수순 등으로 바로 바꿀 수 있어요."
+          }
+        }
+      }
+    },
+    "help.song.sort.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "並びはリリース日順"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "정렬은 발매일순"
+          }
+        }
+      }
+    },
+    "help.song.spotify.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自分の Spotify アプリの Client ID で連携すると、曲を Spotify でフル尺で鳴らして歌詞を追いかけられます (Spotify Premium が要ります)。セトリや自分のプレイリストを Spotify に書き出すこともできます。始め方はヘルプの「Spotify と連携する」に図つきで載っています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 Spotify 앱의 Client ID로 연결하면 Spotify에서 곡 전체를 들으면서 가사를 따라갈 수 있어요 (Spotify Premium이 필요해요). 세트리스트나 내 플레이리스트를 Spotify로 내보낼 수도 있어요. 시작하는 방법은 도움말의 ‘Spotify 연결’에 그림과 함께 있어요."
+          }
+        }
+      }
+    },
+    "help.song.spotify.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotify 連携"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotify 연결"
+          }
+        }
+      }
+    },
+    "help.song.summary" : {
+      "comment" : "分類の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2300曲以上を曲名・アルバム・シリーズで探索できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2300곡이 넘는 곡을 곡명·앨범·시리즈로 찾을 수 있어요."
+          }
+        }
+      }
+    },
+    "help.song.title" : {
+      "comment" : "分類の題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "楽曲を探す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡 찾기"
+          }
+        }
+      }
+    },
+    "help.spotify.open_create" : {
+      "comment" : "ボタン。Spotify の開発者サイトを開く (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリを作る画面を開く"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱 만들기 화면 열기"
+          }
+        }
+      }
+    },
+    "help.spotify.open_settings" : {
+      "comment" : "ボタン (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotify の設定を開く"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotify 설정 열기"
+          }
+        }
+      }
+    },
+    "help.spotify.row_detail" : {
+      "comment" : "ヘルプの行の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自分の Spotify アプリを作って、セトリを Spotify のプレイリストに。図つきで手順を案内します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 Spotify 앱을 만들어 세트리스트를 Spotify 플레이리스트로. 그림과 함께 순서를 안내해요."
+          }
+        }
+      }
+    },
+    "help.spotify.sample_description" : {
+      "comment" : "Spotify の画面の図に入れる見本の値 (説明の欄) (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイマスのライブの記録"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아이마스 라이브 기록"
+          }
+        }
+      }
+    },
+    "help.spotify.sample_name" : {
+      "comment" : "Spotify の画面の図に入れる見本の値 (アプリの名前の欄) (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイドルライブDB"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아이돌 라이브 DB"
+          }
+        }
+      }
+    },
+    "help.spotify.title" : {
+      "comment" : "画面の題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotify と連携する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotify 연결"
+          }
+        }
+      }
+    },
+    "help.support.artwork.answer" : {
+      "comment" : "よくある質問の答え (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Music のデータベースに登録されていない楽曲は画像が表示されません。また、MusicKit の利用には Apple Music サブスクリプションまたは無料トライアルが必要な場合があります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Music 데이터베이스에 없는 곡은 이미지가 표시되지 않아요. 또 MusicKit을 쓰려면 Apple Music 구독이나 무료 체험이 필요할 수 있어요."
+          }
+        }
+      }
+    },
+    "help.support.artwork.question" : {
+      "comment" : "よくある質問 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ジャケット画像が表示されない"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "재킷 이미지가 표시되지 않아요"
+          }
+        }
+      }
+    },
+    "help.support.data.answer" : {
+      "comment" : "よくある質問の答え (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub Issue または コミュニティ機能の「修正提案」からご報告ください。確認後に反映します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub Issue나 커뮤니티 기능의 ‘수정 제안’으로 알려 주세요. 확인한 뒤 반영해요."
+          }
+        }
+      }
+    },
+    "help.support.data.question" : {
+      "comment" : "よくある質問 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "データが古い・間違っている"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "데이터가 오래됐거나 틀렸어요"
+          }
+        }
+      }
+    },
+    "help.support.faq" : {
+      "comment" : "見出し (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "よくある質問"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "자주 묻는 질문"
+          }
+        }
+      }
+    },
+    "help.support.feedback" : {
+      "comment" : "見出し (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フィードバック・バグ報告"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "피드백·버그 신고"
+          }
+        }
+      }
+    },
+    "help.support.official.answer" : {
+      "comment" : "よくある質問の答え (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "はい、本アプリは非公式のファンメイドアプリです。バンダイナムコエンターテインメント等とは一切関係ありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "네, 이 앱은 비공식 팬 메이드 앱이에요. BANDAI NAMCO Entertainment 등과는 아무 관련이 없어요."
+          }
+        }
+      }
+    },
+    "help.support.official.question" : {
+      "comment" : "よくある質問 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリが公式アプリではないのですか?"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공식 앱이 아닌가요?"
+          }
+        }
+      }
+    },
+    "help.support.report" : {
+      "comment" : "ボタン (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub Issue で報告する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub Issue로 알리기"
+          }
+        }
+      }
+    },
+    "help.support.scanner.answer" : {
+      "comment" : "よくある質問の答え (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定 > プライバシーとセキュリティ > 音声認識・カメラ で本アプリへのアクセスを許可してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설정 > 개인정보 보호 및 보안 > 음성 인식·카메라에서 이 앱의 접근을 허용해 주세요."
+          }
+        }
+      }
+    },
+    "help.support.scanner.question" : {
+      "comment" : "よくある質問 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セットリストスキャナーが認識しない"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "세트리스트 스캐너가 인식하지 못해요"
+          }
+        }
+      }
+    },
+    "help.support.sync.answer" : {
+      "comment" : "よくある質問の答え (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud にサインインしているか、設定 > Apple ID > iCloud で「ImasLiveDB」が有効になっているかご確認ください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud에 로그인되어 있는지, 설정 > Apple ID > iCloud에서 ‘ImasLiveDB’가 켜져 있는지 확인해 주세요."
+          }
+        }
+      }
+    },
+    "help.support.sync.question" : {
+      "comment" : "よくある質問 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CloudKit 同期に失敗する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CloudKit 동기화가 안 돼요"
+          }
+        }
+      }
+    },
+    "help.support.title" : {
+      "comment" : "画面の題・リンク (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サポート"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지원"
+          }
+        }
+      }
+    },
+    "help.tag.add.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲詳細から既存のタグを付けたり、新しいタグを作って付けたりできます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡 상세에서 이미 있는 태그를 달거나 새 태그를 만들어 달 수 있어요."
+          }
+        }
+      }
+    },
+    "help.tag.add.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲にタグを付ける"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡에 태그 달기"
+          }
+        }
+      }
+    },
+    "help.tag.browse.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タグ一覧 → タグ詳細から、そのタグが付いた曲を一覧表示。「夏曲」「バラード」「神曲」など好きな切り口で検索可能。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "태그 목록 → 태그 상세에서 그 태그가 달린 곡을 볼 수 있어요. ‘여름 노래’ ‘발라드’ ‘갓곡’처럼 원하는 기준으로 검색할 수 있어요."
+          }
+        }
+      }
+    },
+    "help.tag.browse.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タグから曲を辿る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "태그로 곡 찾아보기"
+          }
+        }
+      }
+    },
+    "help.tag.description.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "誰でもタグの説明を書き加えられます。Wikipedia のような共同編集スタイル。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "누구나 태그 설명을 덧붙일 수 있어요. 위키백과처럼 함께 편집하는 방식이에요."
+          }
+        }
+      }
+    },
+    "help.tag.description.label" : {
+      "comment" : "できることの題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タグの説明文を編集"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "태그 설명 편집"
+          }
+        }
+      }
+    },
+    "help.tag.summary" : {
+      "comment" : "分類の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ユーザー投稿のタグで曲を自由に分類できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사용자가 올린 태그로 곡을 자유롭게 분류할 수 있어요."
+          }
+        }
+      }
+    },
+    "help.top.abilities" : {
+      "comment" : "見出し (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "できること"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "할 수 있는 일"
+          }
+        }
+      }
+    },
+    "help.top.categories" : {
+      "comment" : "見出し (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "機能カテゴリ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기능 카테고리"
+          }
+        }
+      }
+    },
+    "help.top.featured" : {
+      "comment" : "見出し (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "特集"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "특집"
+          }
+        }
+      }
+    },
+    "help.top.footer" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使い方は今後さらに増えていく予定です。データの間違いに気づいたらログインしてその場で直せます。要望や不具合は GitHub Issue からお寄せください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사용법은 앞으로 더 늘어날 예정이에요. 데이터에 틀린 곳이 있으면 로그인해서 바로 고칠 수 있어요. 요청이나 버그는 GitHub Issue로 알려 주세요."
+          }
+        }
+      }
+    },
+    "help.top.lead" : {
+      "comment" : "画面の頭 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "各カテゴリで「こんなことができる」を一覧で紹介しています。気になる項目から覗いてみてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "카테고리별로 할 수 있는 일을 목록으로 소개해요. 궁금한 항목부터 살펴보세요."
+          }
+        }
+      }
+    },
+    "help.top.screen" : {
+      "comment" : "画面の題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ヘルプ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "도움말"
+          }
+        }
+      }
+    },
+    "help.top.title" : {
+      "comment" : "画面の頭 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイドルライブDB の使い方"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아이돌 라이브 DB 사용법"
+          }
+        }
+      }
+    },
+    "help.widget.lead" : {
+      "comment" : "画面の頭 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "推しの画像をホーム画面に"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "최애 이미지를 홈 화면에"
+          }
+        }
+      }
+    },
+    "help.widget.lead_detail" : {
+      "comment" : "画面の頭 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自分でアプリに入れた画像だけを表示します。版権画像は使いません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "직접 앱에 넣은 이미지만 표시해요. 저작권이 있는 공식 이미지는 쓰지 않아요."
+          }
+        }
+      }
+    },
+    "help.widget.row_detail" : {
+      "comment" : "ヘルプの行の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "推しの画像をホーム画面に。画像付きで手順を案内します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "최애 이미지를 홈 화면에. 그림과 함께 순서를 안내해요."
+          }
+        }
+      }
+    },
+    "help.widget.step_add.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ホーム画面の何もない所を長押し → 左上の「＋」をタップ。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "홈 화면의 빈 곳을 길게 눌러 왼쪽 위의 ‘+’를 탭하세요."
+          }
+        }
+      }
+    },
+    "help.widget.step_add.title" : {
+      "comment" : "手順の題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ホーム画面にウィジェットを追加"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "홈 화면에 위젯 추가"
+          }
+        }
+      }
+    },
+    "help.widget.step_image.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイドル詳細 → プロフィール下の「ギャラリー」→「追加」から、好きな画像を何枚でも入れられます。先頭の1枚がアイコンになります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아이돌 상세 → 프로필 아래의 ‘갤러리’ → ‘추가’에서 원하는 이미지를 몇 장이든 넣을 수 있어요. 첫 번째 이미지가 아이콘이 돼요."
+          }
+        }
+      }
+    },
+    "help.widget.step_image.title" : {
+      "comment" : "手順の題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリで担当に画像を追加"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱에서 담당에 이미지 추가"
+          }
+        }
+      }
+    },
+    "help.widget.step_pick.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "置いたウィジェットを長押し →「ウィジェットを編集」→ アイドルを選択。画像を入れた担当が候補に出ます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "추가한 위젯을 길게 눌러 ‘위젯 편집’ → 아이돌을 고르세요. 이미지를 넣은 담당이 후보로 나와요."
+          }
+        }
+      }
+    },
+    "help.widget.step_pick.title" : {
+      "comment" : "手順の題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "どのアイドルを出すか選ぶ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "어떤 아이돌을 보여 줄지 고르기"
+          }
+        }
+      }
+    },
+    "help.widget.step_search.detail" : {
+      "comment" : "ウィジェットの名前はウィジェット側の訳と合わせる (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ウィジェット一覧で「担当」と検索。「担当の画像（タップで切替）」と「（タップでアプリ）」の2種類があります。好きな方を追加。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "위젯 목록에서 ‘담당’을 검색하세요. ‘담당 이미지 (탭하면 전환)’와 ‘(탭하면 앱)’ 두 가지가 있어요. 원하는 쪽을 추가하세요."
+          }
+        }
+      }
+    },
+    "help.widget.step_search.title" : {
+      "comment" : "手順の題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「担当」で検索して選ぶ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘담당’으로 검색해서 고르기"
+          }
+        }
+      }
+    },
+    "help.widget.step_tap.detail" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「タップで切替」版はタップするたびに次の画像にローテーション。放っておいても30分ごとに自動で切り替わります。「タップでアプリ」版はタップでアプリが開きます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘탭하면 전환’은 탭할 때마다 다음 이미지로 넘어가요. 그냥 두어도 30분마다 자동으로 바뀌어요. ‘탭하면 앱’은 탭하면 앱이 열려요."
+          }
+        }
+      }
+    },
+    "help.widget.step_tap.title" : {
+      "comment" : "手順の題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タップで次の画像へ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "탭하면 다음 이미지로"
+          }
+        }
+      }
+    },
+    "help.widget.tip_lock" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ロック画面ウィジェットは仕様上フルカラー写真を出せません（ホーム画面向けの機能です）。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "잠금 화면 위젯은 컬러 사진을 표시할 수 없어요 (홈 화면용 기능이에요)."
+          }
+        }
+      }
+    },
+    "help.widget.tip_refresh" : {
+      "comment" : "使い方の説明 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画像を足した・消した時は、アプリを一度開くとウィジェットも更新されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이미지를 추가하거나 지웠을 때는 앱을 한 번 열면 위젯도 업데이트돼요."
+          }
+        }
+      }
+    },
+    "help.widget.title" : {
+      "comment" : "画面の題 (i18n/catalog/help.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "担当ウィジェットの使い方"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "담당 위젯 사용법"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

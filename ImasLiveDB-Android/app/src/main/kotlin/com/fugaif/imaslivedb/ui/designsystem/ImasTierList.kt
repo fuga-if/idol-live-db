@@ -93,6 +93,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.ImasText
 import com.fugaif.imaslivedb.ui.theme.ImasTextRole
@@ -129,7 +132,7 @@ fun ImasTierHeader(title: String, subtitle: String, onEdit: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(DS.sp1),
         modifier = Modifier
             .fillMaxWidth()
-            .imasPress(onClickLabel = "名前と段を編集", onClick = onEdit)
+            .imasPress(onClickLabel = L10n.Design.tierEditA11y.resolve(), onClick = onEdit)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DS.sp2)) {
             ImasText(title, ImasTextRole.SECTION_TITLE)
@@ -225,7 +228,7 @@ fun ImasTierRow(
                 .clickable(enabled = isTarget, onClick = onMoveHere)
                 .semantics {
                     contentDescription = accessibilityLabel
-                    if (isTarget) stateDescription = "選んだものをここへ移す"
+                    if (isTarget) stateDescription = L10n.Design.tierMoveHereA11y.text()
                 }
         )
         Box(
@@ -521,8 +524,8 @@ fun ImasTierMoveBar(
             )
             Spacer(Modifier.width(DS.sp2))
             Text(
-                "やめる", style = ImasType.text(15.sp), color = DS.ink2,
-                modifier = Modifier.imasPress(onClickLabel = "やめる", onClick = onCancel).padding(DS.sp1)
+                L10n.Design.tierCancel.resolve(), style = ImasType.text(15.sp), color = DS.ink2,
+                modifier = Modifier.imasPress(onClickLabel = L10n.Design.tierCancel.resolve(), onClick = onCancel).padding(DS.sp1)
             )
         }
         // 段は最大 10。6 列で折り返す (1 行に詰めると押せない幅になる)。
@@ -545,10 +548,10 @@ fun ImasTierMoveBar(
                         .heightIn(min = DS.Size.touch)
                         .clip(RoundedCornerShape(DS.rSM))
                         .background(DS.fill)
-                        .imasPress(onClickLabel = "未分類へ", onClick = onUnplace),
+                        .imasPress(onClickLabel = L10n.Design.tierToUnsortedA11y.resolve(), onClick = onUnplace),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(Icons.Filled.Inbox, contentDescription = "未分類へ", tint = DS.ink2, modifier = Modifier.width(18.dp))
+                    Icon(Icons.Filled.Inbox, contentDescription = L10n.Design.tierToUnsortedA11y.resolve(), tint = DS.ink2, modifier = Modifier.width(18.dp))
                 }
             }
         }

@@ -78,7 +78,7 @@ struct ImasStickerEditLayer: View {
                     .position(x: size.width * s.x, y: size.height * s.y)
                     .gesture(drag(base))
                     .onTapGesture { selection = base.id }
-                    .accessibilityLabel("素材")
+                    .accessibilityLabel(String(localized: L10n.Design.stickerA11y))
                     .accessibilityAddTraits(selection == base.id ? [.isButton, .isSelected] : .isButton)
             }
         }

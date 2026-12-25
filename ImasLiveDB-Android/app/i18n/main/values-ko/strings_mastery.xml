@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/mastery.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources>
+    <string name="mastery_all_set">모든 곡에 단계를 정했어요</string>
+    <string name="mastery_axis_cd_series">CD 시리즈</string>
+    <string name="mastery_axis_era">연대</string>
+    <string name="mastery_axis_unit">유닛</string>
+    <plurals name="mastery_disc_count">
+        <item quantity="other">%1$,d장</item>
+    </plurals>
+    <string name="mastery_empty_message">필터 조건을 줄여 주세요.</string>
+    <string name="mastery_empty_title">해당하는 그룹이 없어요</string>
+    <string name="mastery_filter_a11y">필터</string>
+    <string name="mastery_filter_all_brands">전체</string>
+    <string name="mastery_group_bulk_a11y">한꺼번에 바꾸기</string>
+    <plurals name="mastery_group_bulk_all">
+        <item quantity="other">이 %1$,d곡 모두</item>
+    </plurals>
+    <string name="mastery_group_bulk_clear">미설정으로 되돌리기</string>
+    <string name="mastery_group_bulk_set">한꺼번에 설정</string>
+    <plurals name="mastery_group_bulk_unset">
+        <item quantity="other">미설정 %1$,d곡만</item>
+    </plurals>
+    <string name="mastery_group_empty_title">해당하는 곡이 없어요</string>
+    <plurals name="mastery_group_shown_count">
+        <item quantity="other">%1$d / %2$,d곡</item>
+    </plurals>
+    <string name="mastery_group_songs">수록곡</string>
+    <string name="mastery_group_summary">이 그룹의 숙련도</string>
+    <plurals name="mastery_group_undo_label">
+        <item quantity="other">%1$,d곡 → “%2$s”</item>
+    </plurals>
+    <string name="mastery_groups">그룹별</string>
+    <string name="mastery_groups_count_plain">%1$d건</string>
+    <string name="mastery_heard_a11y">현장에서 들음</string>
+    <string name="mastery_heard_count">들은 곡 %1$d</string>
+    <string name="mastery_heard_unset_count">들었지만 미설정 %1$d</string>
+    <string name="mastery_level_count_plain">%1$s %2$d곡</string>
+    <string name="mastery_name_filter">%1$s 이름으로 찾기</string>
+    <string name="mastery_of_total_plain">/ %1$d곡</string>
+    <string name="mastery_progress">진행도</string>
+    <string name="mastery_progress_all">전체</string>
+    <string name="mastery_progress_complete">완료</string>
+    <string name="mastery_progress_has_unset">미설정 있음</string>
+    <string name="mastery_progress_heard_unset">들었지만 미설정</string>
+    <string name="mastery_progress_untouched">손대지 않음</string>
+    <string name="mastery_scale_add">단계 추가</string>
+    <string name="mastery_scale_apply">이 단계로 하기</string>
+    <plurals name="mastery_scale_shrink_warning">
+        <item quantity="other">%1$,d곡이 “%2$s” 단계로 옮겨져요. 기록은 지워지지 않아요.</item>
+    </plurals>
+    <string name="mastery_scale_top">맨 위</string>
+    <string name="mastery_set_songs">단계를 정한 곡</string>
+    <plurals name="mastery_song_count">
+        <item quantity="other">%1$,d곡</item>
+    </plurals>
+    <string name="mastery_sort">정렬</string>
+    <string name="mastery_sort_name">이름순</string>
+    <string name="mastery_sort_progress_asc">진행도 낮은 순</string>
+    <string name="mastery_sort_progress_desc">진행도 높은 순</string>
+    <string name="mastery_sort_song_count">곡 수순</string>
+    <string name="mastery_summary">나의 숙련도</string>
+    <string name="mastery_title">숙련도</string>
+    <string name="mastery_unset_count">미설정 %1$d</string>
+    <string name="mastery_write_set">숙련도 기록</string>
+    <string name="mastery_write_undo">숙련도 되돌리기</string>
+</resources>

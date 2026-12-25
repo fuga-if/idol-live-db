@@ -19,6 +19,7 @@
 //! 3,000 曲で 3,000 回の境界越えになる。
 
 use crate::domain::display_join::non_empty;
+use crate::domain::display_language::{tr, trf};
 use crate::domain::performer_label::{performer_label, PerformerNaming};
 use crate::domain::text_search_index::FoldedNeedle;
 use std::collections::HashMap;
@@ -235,7 +236,7 @@ fn group_of(song: &MasterySong, axis: MasteryAxis) -> (String, String) {
                 let n = normalize_disc_name(cd);
                 return (n.clone(), n);
             }
-            ("__none__".to_string(), "シリーズなし".to_string())
+            ("__none__".to_string(), tr("シリーズなし").to_string())
         }
         MasteryAxis::Unit => {
             // 名義の決め方は performer_label が唯一の出どころ。ここに書き写すと、
@@ -247,7 +248,7 @@ fn group_of(song: &MasterySong, axis: MasteryAxis) -> (String, String) {
                 performer_names: Vec::new(),
             }) {
                 Some(label) => (label.clone(), label),
-                None => ("__none__".to_string(), "その他".to_string()),
+                None => ("__none__".to_string(), tr("その他").to_string()),
             }
         }
         MasteryAxis::Year => {
@@ -259,8 +260,8 @@ fn group_of(song: &MasterySong, axis: MasteryAxis) -> (String, String) {
                     .then_some(head)
             });
             match year {
-                Some(y) => (y.clone(), format!("{y}年")),
-                None => ("__none__".to_string(), "発売日なし".to_string()),
+                Some(y) => (y.clone(), trf("{y}年", &[("y", &y)])),
+                None => ("__none__".to_string(), tr("発売日なし").to_string()),
             }
         }
     }

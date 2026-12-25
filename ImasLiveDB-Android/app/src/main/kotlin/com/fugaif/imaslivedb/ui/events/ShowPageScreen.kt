@@ -66,6 +66,9 @@ import com.fugaif.imaslivedb.data.model.SetlistRow
 import com.fugaif.imaslivedb.data.model.Show
 import com.fugaif.imaslivedb.data.model.UserMark
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.articles.ArticleReadingSection
 import com.fugaif.imaslivedb.ui.chatgpt.PrepDjSheet
 import com.fugaif.imaslivedb.ui.components.ArtworkImage
@@ -334,7 +337,7 @@ fun ShowPageScreen(
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = DS.bg, scrolledContainerColor = DS.bg),
                     navigationIcon = {
                         IconButton(onClick = onBack) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "戻る")
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = L10n.Common.actionBack.resolve())
                         }
                     },
                     actions = {
@@ -351,10 +354,10 @@ fun ShowPageScreen(
                             } ?: resolvedEventId?.let { shareEventText(it, eventState.eventName) }
                             if (text != null) SocialShare.shareText(context, text)
                         }) {
-                            Icon(Icons.Filled.Share, contentDescription = "この公演をシェア")
+                            Icon(Icons.Filled.Share, contentDescription = L10n.Events.menuShareShow.resolve())
                         }
                         IconButton(onClick = { menuOpen = true }) {
-                            Icon(Icons.Filled.MoreVert, contentDescription = "その他")
+                            Icon(Icons.Filled.MoreVert, contentDescription = L10n.Events.menuMoreA11y.resolve())
                         }
                         DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                             // 並びも文言もコア (setlistDisplayModes) が持つ。いま選んでいるものにチェックが付く。
@@ -370,40 +373,40 @@ fun ShowPageScreen(
                             if (canShowEditActions) {
                                 if (show != null) {
                                     DropdownMenuItem(
-                                        text = { Text("セトリを編集") },
+                                        text = { Text(L10n.Events.menuEditSetlist.resolve()) },
                                         leadingIcon = { Icon(Icons.Filled.Edit, null) },
                                         onClick = { menuOpen = false; startEdit { showSetlistEdit = true } }
                                     )
                                     DropdownMenuItem(
-                                        text = { Text("公演を編集") },
+                                        text = { Text(L10n.Events.menuEditShow.resolve()) },
                                         onClick = { menuOpen = false; startEdit { showShowEdit = true } }
                                     )
                                 }
                                 DropdownMenuItem(
-                                    text = { Text("公演を追加") },
+                                    text = { Text(L10n.Events.menuAddShow.resolve()) },
                                     onClick = { menuOpen = false; startEdit { showShowCreate = true } }
                                 )
                                 DropdownMenuItem(
-                                    text = { Text("ライブを編集") },
+                                    text = { Text(L10n.Events.menuEditEvent.resolve()) },
                                     enabled = eventRecord != null,
                                     onClick = { menuOpen = false; startEdit { showEventEdit = true } }
                                 )
                             }
                             if (isSignedIn && show != null) {
                                 DropdownMenuItem(
-                                    text = { Text("この公演の披露で投票を作る") },
+                                    text = { Text(L10n.Events.menuMakePoll.resolve()) },
                                     onClick = { menuOpen = false; showPollCreate = true }
                                 )
                             }
                             if (show != null) {
                                 DropdownMenuItem(
-                                    text = { Text("セトリの編集履歴") },
+                                    text = { Text(L10n.Events.menuSetlistHistory.resolve()) },
                                     leadingIcon = { Icon(Icons.Filled.History, null) },
                                     onClick = { menuOpen = false; showSetlistHistory = true }
                                 )
                             }
                             DropdownMenuItem(
-                                text = { Text("ライブの編集履歴") },
+                                text = { Text(L10n.Events.menuEventHistory.resolve()) },
                                 leadingIcon = { Icon(Icons.Filled.History, null) },
                                 onClick = { menuOpen = false; showEventHistory = true }
                             )
@@ -417,7 +420,7 @@ fun ShowPageScreen(
                             }
                             if (hasSetlist) {
                                 DropdownMenuItem(
-                                    text = { Text("Spotifyプレイリストに追加") },
+                                    text = { Text(L10n.Events.menuSpotify.resolve()) },
                                     leadingIcon = { Icon(Icons.Filled.IosShare, null) },
                                     onClick = { menuOpen = false; showSpotifyExport = true }
                                 )
@@ -464,7 +467,7 @@ fun ShowPageScreen(
             LazyColumn(state = listState, modifier = Modifier.fillMaxSize().padding(innerPadding)) {
                 if (bannerFile != null) {
                     item(key = "banner") {
-                        ImasEventBanner(bannerFile, Modifier.imasPress(onClickLabel = "全画面で見る") { showBannerFull = true })
+                        ImasEventBanner(bannerFile, Modifier.imasPress(onClickLabel = L10n.Events.pageBannerFullA11y.resolve()) { showBannerFull = true })
                     }
                 }
                 item(key = "head") {
@@ -480,14 +483,14 @@ fun ShowPageScreen(
                             }
                         }
                         if (crumbs.isNotEmpty()) ImasQuietBreadcrumb(crumbs)
-                        Copyable(eventState.eventName.ifEmpty { titleParts.title }, label = "ライブ名をコピー") {
+                        Copyable(eventState.eventName.ifEmpty { titleParts.title }, label = L10n.Events.menuCopyName.resolve()) {
                             ImasQuietTitle(
                                 title = titleParts.title,
                                 isFavorite = favoriteOn,
                                 onToggleFavorite = {
                                     val id = resolvedEventId ?: return@ImasQuietTitle
                                     scope.launch {
-                                        localWrite("お気に入りの記録") { userMarks.toggle(UserMark.EVENT, id, UserMark.FAVORITE) }
+                                        localWrite(L10n.Events.writeFavorite.text()) { userMarks.toggle(UserMark.EVENT, id, UserMark.FAVORITE) }
                                             ?.let { favoriteOn = it }
                                     }
                                 },
@@ -497,7 +500,7 @@ fun ShowPageScreen(
                         if (venueLine.isNotEmpty()) ImasQuietMeta(venueLine, Modifier.padding(top = ImasQuiet.metaTop))
                         if (officialPage != null) {
                             ImasQuietLink(
-                                title = "公式ページを開く",
+                                title = L10n.Events.menuOpenOfficial.resolve(),
                                 onClick = { runCatching { uriHandler.openUri(officialPage) } },
                                 modifier = Modifier.padding(top = ImasQuiet.daysTop)
                             )
@@ -519,9 +522,9 @@ fun ShowPageScreen(
                     item(key = "no_shows") {
                         ImasEmptyState(
                             icon = Icons.Filled.Mic,
-                            title = "公演がまだありません",
-                            message = if (canShowEditActions) "「追加」から公演を登録できます" else null,
-                            actionTitle = if (canShowEditActions) "公演を追加" else null,
+                            title = L10n.Events.pageNoShowTitle.resolve(),
+                            message = if (canShowEditActions) L10n.Events.pageNoShowMessage.resolve() else null,
+                            actionTitle = if (canShowEditActions) L10n.Events.menuAddShow.resolve() else null,
                             onAction = if (canShowEditActions) ({ startEdit { showShowCreate = true } }) else null,
                             modifier = Modifier.padding(top = ImasQuiet.groupTop)
                         )
@@ -566,8 +569,8 @@ fun ShowPageScreen(
                         if (!hasSetlist) {
                             item(key = "prediction_empty") {
                                 ImasEmptyState(
-                                    icon = Icons.Filled.Schedule, title = "公演前です",
-                                    message = "セトリは公演後に登録されます", seed = seedHex
+                                    icon = Icons.Filled.Schedule, title = L10n.Events.pageBeforeShowTitle.resolve(),
+                                    message = L10n.Events.pageBeforeShowMessage.resolve(), seed = seedHex
                                 )
                             }
                         }
@@ -596,7 +599,7 @@ fun ShowPageScreen(
                                 discOn = discOn.takeIf { viewingOffered },
                                 onDiscChange = { value ->
                                     scope.launch {
-                                        localWrite("円盤の記録") { userMarks.setOn(UserMark.EVENT, id, UserMark.OWNED, value) }
+                                        localWrite(L10n.Events.writeOwnedDisc.text()) { userMarks.setOn(UserMark.EVENT, id, UserMark.OWNED, value) }
                                             ?.let { discOn = value }
                                     }
                                 }
@@ -643,7 +646,7 @@ fun ShowPageScreen(
     }
     if (voteLoginPrompt || showEditLogin) {
         CommunityLoginPromptDialog(
-            message = "編集や 👍 での投票にはログインが必要です。",
+            message = L10n.Events.pageSignInRequired.resolve(),
             onDismiss = { showEditLogin = false; setlistVM?.dismissLoginPrompt() }
         )
     }
@@ -748,10 +751,10 @@ private fun LazyListScope.setlistTab(
         item(key = "empty") {
             ImasEmptyState(
                 icon = Icons.Filled.MusicNote,
-                title = "セトリ未登録",
-                message = "このライブのセトリはまだ登録されていません。ログインして編集に参加できます",
+                title = L10n.Events.pageNoSetlistTitle.resolve(),
+                message = L10n.Events.pageNoSetlistMessage.resolve(),
                 seed = seedHex,
-                actionTitle = if (canShowEditActions) "セトリを追加" else null,
+                actionTitle = if (canShowEditActions) L10n.Events.pageAddSetlist.resolve() else null,
                 onAction = if (canShowEditActions) onStartEdit else null,
                 modifier = Modifier.padding(top = ImasQuiet.groupTop)
             )
@@ -830,7 +833,7 @@ private fun LazyListScope.setlistTab(
     if (!simpleMode && creditLines.isNotEmpty()) {
         item(key = "credits") {
             Column {
-                ImasQuietSectionHeader("このセトリを入れた人", Modifier.padding(top = ImasQuiet.sectionTop, bottom = ImasQuiet.captionGap))
+                ImasQuietSectionHeader(L10n.Events.creditTitle.resolve(), Modifier.padding(top = ImasQuiet.sectionTop, bottom = ImasQuiet.captionGap))
                 ImasQuietGroup {
                     creditLines.forEachIndexed { index, line ->
                         ImasValueRow(
@@ -840,7 +843,7 @@ private fun LazyListScope.setlistTab(
                     }
                 }
                 ImasQuietFootnote(
-                    "名前は、入れた人が設定で「公演ページに名前を載せる」を選んだときだけ出ます。",
+                    L10n.Events.creditFooterSettings.resolve(),
                     Modifier.padding(top = ImasQuiet.captionGap)
                 )
             }
@@ -850,9 +853,9 @@ private fun LazyListScope.setlistTab(
 }
 
 private fun creditRoleLabel(role: ShowCreditRole): String = when (role) {
-    ShowCreditRole.SETLIST -> "セトリ入力"
-    ShowCreditRole.PERFORMERS -> "歌唱者"
-    ShowCreditRole.LYRICS -> "歌詞入力"
+    ShowCreditRole.SETLIST -> L10n.Events.creditRoleSetlist.text()
+    ShowCreditRole.PERFORMERS -> L10n.Events.creditRolePerformers.text()
+    ShowCreditRole.LYRICS -> L10n.Events.creditRoleLyrics.text()
 }
 
 /** 「A・B ほか 2 人」。名前を載せる人がいなければ「3 人」。 */
@@ -860,5 +863,5 @@ private fun creditNames(line: ShowCreditLine): String {
     val names = line.names.joinToString("・")
     val unnamed = line.unnamedCount.toInt()
     if (unnamed == 0) return names
-    return if (names.isEmpty()) "$unnamed 人" else "$names ほか $unnamed 人"
+    return if (names.isEmpty()) L10n.Events.creditUnnamed(count = unnamed).text() else L10n.Events.creditNamesAnd(names = names, count = unnamed).text()
 }

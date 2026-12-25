@@ -26,7 +26,7 @@ struct YouTubeInlinePlayer: View {
             }
         }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("動画プレーヤー")
+        .accessibilityLabel(String(localized: L10n.Design.videoPlayerA11y))
     }
 }
 
@@ -40,9 +40,9 @@ struct YouTubeUnplayableNotice: View {
             ZStack {
                 Rectangle().fill(DS.surface2)
                 VStack(spacing: DS.sp2) {
-                    Text("この動画はアプリ内で再生できません")
+                    Text(String(localized: L10n.Design.videoUnavailable))
                         .imasText(.meta, color: DS.ink2)
-                    Label("YouTube で開く", systemImage: "arrow.up.right.square")
+                    Label(String(localized: L10n.Design.videoOpenYoutube), systemImage: "arrow.up.right.square")
                         .imasText(.value, color: DS.danger)
                 }
                 .multilineTextAlignment(.center)
@@ -52,7 +52,7 @@ struct YouTubeUnplayableNotice: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("この動画はアプリ内で再生できません。YouTube で開く")
+        .accessibilityLabel(String(localized: L10n.Design.videoUnavailableA11y))
     }
 }
 

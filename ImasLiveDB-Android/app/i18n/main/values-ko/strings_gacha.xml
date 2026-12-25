@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/gacha.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources>
+    <string name="gacha_error_draw">뽑지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요</string>
+    <string name="gacha_error_draw_title">뽑지 못했어요</string>
+    <string name="gacha_error_wear">명함에 달지 못했어요</string>
+    <string name="gacha_error_wear_title">달지 못했어요</string>
+    <string name="gacha_points_title">포인트 얻는 방법</string>
+    <string name="gacha_pool_all">전체</string>
+    <string name="gacha_pool_brand">브랜드</string>
+    <string name="gacha_pool_count">나올 수 있는 칭호</string>
+    <string name="gacha_pool_counting">세는 중…</string>
+    <string name="gacha_pool_unit">개</string>
+    <string name="gacha_rates_by_brand">브랜드 선택</string>
+    <string name="gacha_rates_cost">1회 가격</string>
+    <string name="gacha_rates_cost_value">%1$dpt · 10회 %2$dpt</string>
+    <string name="gacha_rates_kinds">나오는 칭호</string>
+    <string name="gacha_rates_rarity">레어도</string>
+    <string name="gacha_rates_title">가격과 확률</string>
+    <plurals name="gacha_show_balance_many">
+        <item quantity="other">%1$,dpt 남음</item>
+    </plurals>
+    <plurals name="gacha_show_balance_one">
+        <item quantity="other">잔여 %1$,dpt</item>
+    </plurals>
+    <string name="gacha_show_flip">열기</string>
+    <plurals name="gacha_show_flip_count">
+        <item quantity="other">%1$,d장 열기</item>
+    </plurals>
+    <string name="gacha_show_see_titles">칭호 보기</string>
+    <string name="gacha_show_skip">건너뛰기</string>
+    <string name="gacha_show_start_a11y">개막하기</string>
+    <string name="gacha_show_tap_to_start">탭해서 개막</string>
+    <string name="gacha_show_worn">명함에 달았어요</string>
+    <string name="gacha_sign_in">가챠를 뽑으려면 로그인해야 해요</string>
+    <string name="gacha_title">칭호 가챠</string>
+    <string name="gacha_titles_cancel">취소</string>
+    <string name="gacha_titles_collected">모은 칭호</string>
+    <string name="gacha_titles_empty">아직 칭호가 없어요</string>
+    <string name="gacha_titles_empty_note">가챠를 뽑으면 곡·아이돌·유닛·공연 칭호를 얻을 수 있어요</string>
+    <string name="gacha_titles_none">달지 않기</string>
+    <string name="gacha_titles_take_off">명함에서 떼기</string>
+    <string name="gacha_titles_title">칭호</string>
+    <string name="gacha_titles_wear">명함에 달기</string>
+</resources>

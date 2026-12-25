@@ -38,7 +38,7 @@ struct DayEntryRow: View {
                         }
                     }
                 } label: {
-                    Label("セトリ", systemImage: "music.note.list")
+                    Label(String(localized: L10n.Calendar.dayActionSetlist), systemImage: "music.note.list")
                 }
                 .tint(DS.sys)
             }
@@ -108,15 +108,15 @@ struct DayEntryRow: View {
     private func releaseRow(songs: [Song]) -> some View {
         let title = songs.count == 1
             ? songs[0].title
-            : "\(songs.count)曲リリース: \(songs[0].title) 他"
-        return rowShell(leading: .icon("opticaldisc.fill", tone: .attention), title: title, subtitle: "CDリリース")
+            : String(localized: L10n.Calendar.dayReleaseMany(count: songs.count, title: songs[0].title))
+        return rowShell(leading: .icon("opticaldisc.fill", tone: .attention), title: title, subtitle: String(localized: L10n.Calendar.dayReleaseKind))
     }
 
     private func birthdayRow(idol: Idol) -> some View {
         rowShell(
             leading: .avatar(label: idol.shortName, seed: idol.color,
                              imageURL: CustomImageService.shared.imageURL(for: idol.id)),
-            title: "\(idol.name) 誕生日",
+            title: String(localized: L10n.Calendar.dayBirthday(name: idol.name)),
             subtitle: idol.birthdayDisplay,
             trailing: .custom(AnyView(ImasIconTile(systemImage: "gift.fill", size: .s28, tone: .themed, seed: idol.color)))
         )
@@ -126,7 +126,7 @@ struct DayEntryRow: View {
     private func staffBirthdayRow(staff: Staff) -> some View {
         rowShell(
             leading: .icon("person.text.rectangle.fill", tone: .themed, seed: CalendarEntry.ThemeSeed.staffBirthday),
-            title: "\(staff.name) 誕生日",
+            title: String(localized: L10n.Calendar.dayBirthday(name: staff.name)),
             subtitle: staff.role,
             trailing: .custom(AnyView(ImasIconTile(systemImage: "gift.fill", size: .s28, tone: .themed)))
         )
@@ -143,11 +143,11 @@ struct DayEntryRow: View {
         // 表示: 「21周年・アーケード版稼働」 (起点年=0周年は「初日」と表示)
         let title: String
         if let years {
-            title = years == 0 ? "\(ann.label) (初日)" : "\(years)周年 ・ \(ann.label)"
+            title = years == 0 ? String(localized: L10n.Calendar.dayAnniversaryFirst(label: ann.label)) : String(localized: L10n.Calendar.dayAnniversaryYears(years: years, label: ann.label))
         } else {
             title = ann.label
         }
-        let subtitle = "\(ann.date.prefix(4)) 起点"
+        let subtitle = String(localized: L10n.Calendar.dayAnniversaryOrigin(year: String(ann.date.prefix(4))))
         return rowShell(
             leading: .icon(icon, tone: .themed, seed: CalendarEntry.ThemeSeed.anniversary),
             title: title,
@@ -161,8 +161,8 @@ struct DayEntryRow: View {
     private func ticketRow(_ row: TicketCalendarRow) -> some View {
         let subtitle: String
         switch row.kind {
-        case .deadline: subtitle = "\(row.saleName) ・ 申込締切"
-        case .lottery: subtitle = "\(row.saleName) ・ 当落発表"
+        case .deadline: subtitle = String(localized: L10n.Calendar.dayTicketDeadline(name: row.saleName))
+        case .lottery: subtitle = String(localized: L10n.Calendar.dayTicketLottery(name: row.saleName))
         case .archiveEnd: subtitle = row.saleName
         }
         let leading: ImasRowLeading = row.kind == .deadline
@@ -174,7 +174,7 @@ struct DayEntryRow: View {
     /// 端末カレンダー由来のマイ予定行。記号はカレンダーの色をそのまま点ける。
     private func personalRow(event: PersonalCalendarEvent) -> some View {
         let timeText = event.isAllDay
-            ? "終日"
+            ? String(localized: L10n.Calendar.allDay)
             : "\(event.start.formatted(date: .omitted, time: .shortened)) 〜 \(event.end.formatted(date: .omitted, time: .shortened))"
         return rowShell(
             leading: .icon("calendar", tone: .themed, seed: ColorMath.hexString(from: event.color)),
@@ -209,8 +209,8 @@ struct CalendarDayDetailView: View {
             if entries.isEmpty {
                 ImasEmptyState(
                     systemImage: "calendar",
-                    title: "イベントなし",
-                    message: "この日はライブ・リリース・誕生日の記録がありません"
+                    title: String(localized: L10n.Calendar.dayEmptyTitle),
+                    message: String(localized: L10n.Calendar.dayEmptyMessage)
                 )
                 Spacer(minLength: 0)
             } else {
@@ -229,7 +229,7 @@ struct CalendarDayDetailView: View {
         .trackScreen("calendar_day")
         // カレンダーに追加 確認シート（presenting オーバーロードでレース回避）
         .confirmationDialog(
-            "カレンダーに追加",
+            String(localized: L10n.Calendar.exportTitle),
             isPresented: Binding(
                 get: { exportTarget != nil },
                 set: { if !$0 { exportTarget = nil } }
@@ -237,15 +237,15 @@ struct CalendarDayDetailView: View {
             titleVisibility: .visible,
             presenting: exportTarget
         ) { target in
-            Button("「\(target.showRow.eventName)」を追加する") {
+            Button(String(localized: L10n.Calendar.exportActionAdd(name: target.showRow.eventName))) {
                 exportTarget = nil
                 Task { await performExport(target) }
             }
-            Button("キャンセル", role: .cancel) {
+            Button(String(localized: L10n.Common.actionCancel), role: .cancel) {
                 exportTarget = nil
             }
         } message: { target in
-            Text("「\(target.showRow.eventName)」をデバイスのカレンダーに追加します。")
+            Text(String(localized: L10n.Calendar.exportMessage(name: target.showRow.eventName)))
         }
         // 追加結果アラート
         .alert(item: $exportResult) { result in
@@ -253,11 +253,11 @@ struct CalendarDayDetailView: View {
                 return Alert(
                     title: Text(result.title),
                     message: Text(result.message),
-                    primaryButton: .default(Text("もう一度追加")) {
+                    primaryButton: .default(Text(String(localized: L10n.Calendar.exportActionAddAgain))) {
                         CalendarExportService.shared.removeAddedRecord(for: target.showRow.show.id)
                         Task { await performExport(target) }
                     },
-                    secondaryButton: .cancel(Text("閉じる"))
+                    secondaryButton: .cancel(Text(String(localized: L10n.Common.actionClose)))
                 )
             }
             return Alert(
@@ -267,15 +267,15 @@ struct CalendarDayDetailView: View {
             )
         }
         // 権限拒否 → 設定アプリへ誘導
-        .alert("カレンダーへのアクセスが拒否されています", isPresented: $showPermissionAlert) {
-            Button("設定を開く") {
+        .alert(String(localized: L10n.Calendar.exportDeniedTitle), isPresented: $showPermissionAlert) {
+            Button(String(localized: L10n.Common.actionOpenSettings)) {
                 if let url = CalendarExportService.shared.settingsURL {
                     UIApplication.shared.open(url)
                 }
             }
-            Button("キャンセル", role: .cancel) {}
+            Button(String(localized: L10n.Common.actionCancel), role: .cancel) {}
         } message: {
-            Text("ライブの予定をカレンダーに追加するには、設定アプリでカレンダーへのアクセスを許可してください。")
+            Text(String(localized: L10n.Calendar.exportDeniedMessage))
         }
     }
 
@@ -304,7 +304,7 @@ struct CalendarDayDetailView: View {
                     AppAnalytics.tap("calendar_day.calendar_add")
                     exportTarget = CalendarShowEntry(showRow: row)
                 } label: {
-                    Label("カレンダー", systemImage: "calendar.badge.plus")
+                    Label(String(localized: L10n.Calendar.calendarLabel), systemImage: "calendar.badge.plus")
                 }
                 .tint(DS.success)
             }
@@ -318,8 +318,8 @@ struct CalendarDayDetailView: View {
             guard let event = try await AppContainer.shared.eventReading.event(id: target.showRow.show.eventId) else {
                 exportResult = ExportResultAlert(
                     kind: .error,
-                    title: "エラー",
-                    message: "イベント情報の取得に失敗しました。",
+                    title: String(localized: L10n.Common.errorTitle),
+                    message: String(localized: L10n.Calendar.exportLoadFailed),
                     target: target
                 )
                 return
@@ -330,15 +330,15 @@ struct CalendarDayDetailView: View {
             case .added:
                 exportResult = ExportResultAlert(
                     kind: .added,
-                    title: "追加しました",
-                    message: "「\(target.showRow.eventName)」をカレンダーに追加しました。",
+                    title: String(localized: L10n.Calendar.exportAddedTitle),
+                    message: String(localized: L10n.Calendar.exportAddedMessage(name: target.showRow.eventName)),
                     target: target
                 )
             case .alreadyAdded:
                 exportResult = ExportResultAlert(
                     kind: .alreadyAdded,
-                    title: "追加済み",
-                    message: "「\(target.showRow.eventName)」はすでにカレンダーに追加されています。",
+                    title: String(localized: L10n.Calendar.exportAlreadyTitle),
+                    message: String(localized: L10n.Calendar.exportAlreadyMessage(name: target.showRow.eventName)),
                     target: target
                 )
             case .permissionDenied:
@@ -347,7 +347,7 @@ struct CalendarDayDetailView: View {
         } catch {
             exportResult = ExportResultAlert(
                 kind: .error,
-                title: "エラー",
+                title: String(localized: L10n.Common.errorTitle),
                 message: error.localizedDescription,
                 target: target
             )
@@ -363,7 +363,7 @@ struct CalendarDayDetailView: View {
                     .font(.imasTitle3.weight(.bold))
                     .foregroundStyle(DS.ink)
                 if !entries.isEmpty {
-                    Text("\(entries.count)件のイベント")
+                    Text(String(localized: L10n.Calendar.dayEventCount(count: entries.count)))
                         .font(.imasFootnote)
                         .foregroundStyle(DS.ink2)
                 }

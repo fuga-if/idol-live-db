@@ -14,6 +14,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.ImasType
 
@@ -30,7 +32,7 @@ import com.fugaif.imaslivedb.ui.theme.ImasType
 fun ImasRankBadge(rank: Int, modifier: Modifier = Modifier) {
     Box(
         modifier
-            .clearAndSetSemantics { contentDescription = "${rank}位" }
+            .clearAndSetSemantics { contentDescription = L10n.Design.rankA11y(rank = rank).text() }
             .sizeIn(minWidth = 26.dp, minHeight = DS.Size.badge)
             .background(DS.fill, RoundedCornerShape(DS.rTag))
             .padding(horizontal = 6.dp),

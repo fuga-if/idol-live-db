@@ -67,14 +67,14 @@ private struct ImasSheetToolbarContent: ToolbarContent {
     /// 左 (取り消し側)。読むだけのシートには無い。
     private var cancel: Spec? {
         switch kind {
-        case let .edit(_, onCancel, _): return Spec(title: "キャンセル", role: .cancel, action: onCancel)
-        case let .submit(_, _, onCancel, _): return Spec(title: "キャンセル", role: .cancel, action: onCancel)
-        case let .select(_, onCancel, _): return Spec(title: "キャンセル", role: .cancel, action: onCancel)
+        case let .edit(_, onCancel, _): return Spec(title: String(localized: L10n.Common.actionCancel), role: .cancel, action: onCancel)
+        case let .submit(_, _, onCancel, _): return Spec(title: String(localized: L10n.Common.actionCancel), role: .cancel, action: onCancel)
+        case let .select(_, onCancel, _): return Spec(title: String(localized: L10n.Common.actionCancel), role: .cancel, action: onCancel)
         case .read: return nil
-        case let .prompt(_, onLater, _): return Spec(title: "あとで", role: .cancel, action: onLater)
-        case let .decide(_, _, onLater, _): return Spec(title: "あとで", role: .cancel, action: onLater)
-        case let .preview(_, onCancel, _): return Spec(title: "キャンセル", role: .cancel, action: onCancel)
-        case let .review(_, onBack, _): return Spec(title: "書き直す", role: .back, action: onBack)
+        case let .prompt(_, onLater, _): return Spec(title: String(localized: L10n.Design.sheetLater), role: .cancel, action: onLater)
+        case let .decide(_, _, onLater, _): return Spec(title: String(localized: L10n.Design.sheetLater), role: .cancel, action: onLater)
+        case let .preview(_, onCancel, _): return Spec(title: String(localized: L10n.Common.actionCancel), role: .cancel, action: onCancel)
+        case let .review(_, onBack, _): return Spec(title: String(localized: L10n.Design.sheetRewrite), role: .back, action: onBack)
         }
     }
 
@@ -82,23 +82,23 @@ private struct ImasSheetToolbarContent: ToolbarContent {
     private var confirm: Spec {
         switch kind {
         case let .edit(canSave, _, onSave):
-            return Spec(title: "保存", role: .confirm, isEnabled: canSave, action: onSave)
+            return Spec(title: String(localized: L10n.Design.sheetSave), role: .confirm, isEnabled: canSave, action: onSave)
         case let .submit(canSubmit, isSubmitting, _, onSubmit):
-            return Spec(title: "送信", role: .confirm, isLoading: isSubmitting,
+            return Spec(title: String(localized: L10n.Design.sheetSend), role: .confirm, isLoading: isSubmitting,
                         isEnabled: canSubmit && !isSubmitting, action: onSubmit)
         case let .select(canFinish, _, onFinish):
-            return Spec(title: "完了", role: .confirm, isEnabled: canFinish, action: onFinish)
+            return Spec(title: String(localized: L10n.Design.sheetDone), role: .confirm, isEnabled: canFinish, action: onFinish)
         case let .read(onClose):
-            return Spec(title: "閉じる", role: .close, action: onClose)
+            return Spec(title: String(localized: L10n.Common.actionClose), role: .close, action: onClose)
         case let .prompt(canRecord, _, onRecord):
-            return Spec(title: "記録する", role: .confirm, isEnabled: canRecord, action: onRecord)
+            return Spec(title: String(localized: L10n.Design.sheetRecord), role: .confirm, isEnabled: canRecord, action: onRecord)
         case let .decide(canDecide, isDeciding, _, onDecide):
-            return Spec(title: "決める", role: .confirm, isLoading: isDeciding,
+            return Spec(title: String(localized: L10n.Design.sheetDecide), role: .confirm, isLoading: isDeciding,
                         isEnabled: canDecide && !isDeciding, action: onDecide)
         case let .preview(canPreview, _, onPreview):
-            return Spec(title: "プレビュー", role: .confirm, isEnabled: canPreview, action: onPreview)
+            return Spec(title: String(localized: L10n.Design.sheetPreview), role: .confirm, isEnabled: canPreview, action: onPreview)
         case let .review(isSubmitting, _, onSubmit):
-            return Spec(title: "公開する", role: .confirm, isLoading: isSubmitting,
+            return Spec(title: String(localized: L10n.Design.sheetPublish), role: .confirm, isLoading: isSubmitting,
                         isEnabled: !isSubmitting, action: onSubmit)
         }
     }
@@ -201,9 +201,9 @@ extension View {
 
     /// 書きかけのまま閉じようとしたときに確かめる。閉じる操作を `attempt` で包んで使う。
     func imasDiscardConfirmation(isPresented: Binding<Bool>, onDiscard: @escaping () -> Void) -> some View {
-        confirmationDialog("変更を破棄しますか？", isPresented: isPresented, titleVisibility: .visible) {
-            Button("変更を破棄", role: .destructive, action: onDiscard)
-            Button("編集を続ける", role: .cancel) {}
+        confirmationDialog(String(localized: L10n.Design.discardTitle), isPresented: isPresented, titleVisibility: .visible) {
+            Button(String(localized: L10n.Design.discardConfirm), role: .destructive, action: onDiscard)
+            Button(String(localized: L10n.Design.discardKeep), role: .cancel) {}
         }
     }
 }
@@ -337,7 +337,7 @@ struct ImasFilterBar: View {
                     ImasRemovableChip(text: item.title, seed: item.seed, brand: item.brand, onRemove: item.onRemove)
                 }
                 if items.count >= 2, let onClearAll {
-                    Button("すべて解除", action: onClearAll)
+                    Button(String(localized: L10n.Design.filterClearAll), action: onClearAll)
                         .buttonStyle(.imas(.plain, size: .small))
                 }
             }
@@ -349,7 +349,7 @@ struct ImasFilterBar: View {
 /// 一覧の件数と並び順。並び順はメニューで選ぶ。
 struct ImasListSummary<Sort: Hashable>: View {
     let count: Int
-    var unit: String = "件"
+    var unit: String = String(localized: L10n.Design.unitItems)
     var sortOptions: [Sort] = []
     var sortSelection: Binding<Sort>? = nil
     var sortLabel: (Sort) -> String = { "\($0)" }
@@ -363,13 +363,13 @@ struct ImasListSummary<Sort: Hashable>: View {
             Spacer(minLength: DS.Space.gap)
             if let sortSelection, !sortOptions.isEmpty {
                 Menu {
-                    Picker("並び順", selection: sortSelection) {
+                    Picker(String(localized: L10n.Design.sortOrder), selection: sortSelection) {
                         ForEach(sortOptions, id: \.self) { Text(sortLabel($0)).tag($0) }
                     }
                     if let sortAscending {
-                        Picker("方向", selection: sortAscending) {
-                            Label("昇順", systemImage: "arrow.up").tag(true)
-                            Label("降順", systemImage: "arrow.down").tag(false)
+                        Picker(String(localized: L10n.Design.sortDirection), selection: sortAscending) {
+                            Label(String(localized: L10n.Design.sortAscending), systemImage: "arrow.up").tag(true)
+                            Label(String(localized: L10n.Design.sortDescending), systemImage: "arrow.down").tag(false)
                         }
                     }
                 } label: {
@@ -396,15 +396,15 @@ struct ImasListSummary<Sort: Hashable>: View {
 
     /// 「並び替え: 〇〇順、昇順/降順」。方向トグルを渡していない画面では軸名だけ読む。
     private func sortAccessibilityLabel(_ selection: Binding<Sort>, _ ascending: Binding<Bool>?) -> String {
-        let base = "並び替え: \(sortLabel(selection.wrappedValue))"
+        let base = String(localized: L10n.Design.sortA11y(order: sortLabel(selection.wrappedValue)))
         guard let ascending else { return base }
-        return "\(base)、\(ascending.wrappedValue ? "昇順" : "降順")"
+        return String(localized: L10n.Design.sortA11yDirection(base: base, direction: ascending.wrappedValue ? String(localized: L10n.Design.sortAscending) : String(localized: L10n.Design.sortDescending)))
     }
 }
 
 extension ImasListSummary where Sort == Never {
     /// 並べ替えの無い一覧 (件数だけ)。型引数を書かずに `ImasListSummary(count:unit:)` と呼べるようにする。
-    init(count: Int, unit: String = "件") {
+    init(count: Int, unit: String = String(localized: L10n.Design.unitItems)) {
         // 並べ替えの引数を 1 つ明示して、この init 自身ではなく既定の init を呼ぶ。
         self.init(count: count, unit: unit, sortOptions: [])
     }
@@ -422,7 +422,7 @@ struct ImasSelectionTray<Item: Identifiable>: View {
     var body: some View {
         if !items.isEmpty {
             VStack(alignment: .leading, spacing: DS.Space.gapTight) {
-                Text("選んだもの \(items.count)")
+                Text(String(localized: L10n.Design.selectedCount(number: items.count)))
                     .imasText(.sectionLabel)
                     .padding(.horizontal, DS.Space.screen)
                 ImasChipRow {

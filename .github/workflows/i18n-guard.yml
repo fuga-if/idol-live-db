@@ -14,6 +14,12 @@ on:
       - 'i18n/**'
       - 'tools/i18n/**'
       - 'project.yml'
+      # 直書きの日本語 (leftover.py) と名前の訳 (names.py) が読む所
+      - 'ImasLiveDB/**/*.swift'
+      - 'ImasLiveDBWidget/**/*.swift'
+      - 'ImasLiveDB-Android/app/src/main/kotlin/**'
+      - 'imas-core/src/**'
+      - 'db/master.sql'
       - 'ImasLiveDB/Shared/L10n/Generated/**'
       - 'ImasLiveDB/L10n/Generated/**'
       - 'ImasLiveDBWidget/L10n/Generated/**'
@@ -26,6 +32,12 @@ on:
       - 'i18n/**'
       - 'tools/i18n/**'
       - 'project.yml'
+      # 直書きの日本語 (leftover.py) と名前の訳 (names.py) が読む所
+      - 'ImasLiveDB/**/*.swift'
+      - 'ImasLiveDBWidget/**/*.swift'
+      - 'ImasLiveDB-Android/app/src/main/kotlin/**'
+      - 'imas-core/src/**'
+      - 'db/master.sql'
       - 'ImasLiveDB/Shared/L10n/Generated/**'
       - 'ImasLiveDB/L10n/Generated/**'
       - 'ImasLiveDBWidget/L10n/Generated/**'
@@ -54,6 +66,22 @@ jobs:
       # 1. カタログの検査 (規則は tools/i18n/validate.py)。project.yml の出荷ゲート照合は iOS に出す名前空間があるときだけ
       - name: Check catalog
         run: python3 tools/i18n/i18n.py check
+
+      # 移し終えた画面のコードに、日本語が直に書き足されていないか。まだ移していない画面は数えるだけ
+      - name: Check hard-coded Japanese
+        run: |
+          python3 tools/i18n/leftover.py >> "$GITHUB_STEP_SUMMARY"
+          python3 tools/i18n/leftover.py check
+
+      # imas-core が作る文言の訳 (i18n/core)。tr / trf に書いた文言が表にあるか
+      - name: Check strings made by the core
+        run: python3 tools/i18n/core_strings.py check
+
+      # 名前の訳 (i18n/names) の誤り。訳がまだ無い名前は数えるだけ
+      - name: Check translated names
+        run: |
+          set -o pipefail
+          python3 tools/i18n/names.py check | tee -a "$GITHUB_STEP_SUMMARY"
 
       # 2. 生成物が commit されているか。生成物ごと commit し忘れると、下のドリフト検査は
       #    作り直したものどうしを比べて「差分ゼロ」で通ってしまう。カタログが空なら何もしない。

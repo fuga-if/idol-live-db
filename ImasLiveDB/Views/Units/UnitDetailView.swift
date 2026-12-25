@@ -234,7 +234,7 @@ struct UnitDetailView: View {
     @ViewBuilder
     private var membersBody: some View {
         VStack(spacing: DS.sp6) {
-            GallerySectionView(kind: .unit, entityId: unit.id, entityLabel: "アイコン")
+            GallerySectionView(kind: .unit, entityId: unit.id)
                 .padding(.top, DS.sp2)
 
             if vm.isLoading {

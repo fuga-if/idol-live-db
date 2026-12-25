@@ -12,6 +12,8 @@ import com.fugaif.imaslivedb.data.model.Brand
 import com.fugaif.imaslivedb.data.model.Idol
 import com.fugaif.imaslivedb.data.model.UserMark
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -22,7 +24,16 @@ import uniffi.imas_core.IdolSearchTargetCounts
 enum class IdolDisplayMode { IDOL_NAME, CV_NAME }
 
 /** 検索欄の語を何として引くか (iOS `IdolSearchTarget`)。名前と CV 名は混ぜて当てない。 */
-enum class IdolSearchTarget(val label: String) { NAME("アイドル名"), VOICE_ACTOR("CV名") }
+enum class IdolSearchTarget {
+    NAME, VOICE_ACTOR;
+
+    val label: String
+        get() = when (this) {
+            NAME -> L10n.Idols.targetName
+            VOICE_ACTOR -> L10n.Idols.targetCv
+        }.text()
+}
+
 enum class IdolListMode { LIST, GRID }
 
 data class IdolListUiState(
@@ -223,7 +234,7 @@ class IdolListViewModel(app: Application) : AndroidViewModel(app) {
     // 集合の更新と同時に再計算する。
     fun toggleMyPick(idolId: String) {
         viewModelScope.launch {
-            val now = localWrite("担当の切り替え") { marksRepo.toggle(UserMark.IDOL, idolId, UserMark.PICK) }
+            val now = localWrite(L10n.Idols.writeMyPick.text()) { marksRepo.toggle(UserMark.IDOL, idolId, UserMark.PICK) }
                 ?: return@launch
             val current = _uiState.value.pickIds.toMutableSet()
             if (now) current.add(idolId) else current.remove(idolId)

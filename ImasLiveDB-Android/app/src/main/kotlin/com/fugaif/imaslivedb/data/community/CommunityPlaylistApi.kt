@@ -2,6 +2,8 @@ package com.fugaif.imaslivedb.data.community
 
 import android.util.Log
 import com.fugaif.imaslivedb.data.net.WorkerHttpClient
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -85,14 +87,14 @@ class CommunityPlaylistApi(private val http: WorkerHttpClient) {
             val response = http.request(method, path, body)
             when {
                 response.isSuccess && !response.body.isNullOrEmpty() -> SaveResult.Success(parsePlaylist(JSONObject(response.body)))
-                response.code == 401 -> SaveResult.Error("ログインが必要です。")
-                response.code == 403 -> SaveResult.Error("この操作は制限されています。")
-                response.code == 429 -> SaveResult.Error("今日の上限に達しました。しばらくしてからお試しください。")
+                response.code == 401 -> SaveResult.Error(L10n.Errors.playlistUnauthorized.text())
+                response.code == 403 -> SaveResult.Error(L10n.Errors.apiBanned.text())
+                response.code == 429 -> SaveResult.Error(L10n.Errors.playlistRateLimited.text())
                 else -> SaveResult.Error(null)
             }
         } catch (e: Exception) {
             Log.w(TAG, "$method $path failed: ${e.message}")
-            SaveResult.Error("通信できませんでした。")
+            SaveResult.Error(L10n.Errors.playlistOffline.text())
         }
     }
 

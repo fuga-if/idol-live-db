@@ -66,10 +66,10 @@ enum LyricClap: String, Sendable, Hashable, CaseIterable {
 
     var label: String {
         switch self {
-        case .backBeat:    return "裏拍"
-        case .fourOnFloor: return "4つ打ち"
+        case .backBeat:    return String(localized: L10n.Models.clapBackBeat)
+        case .fourOnFloor: return String(localized: L10n.Models.clapFourOnFloor)
         case .ppph:        return "PPPH"
-        case .noCall:      return "コールなし"
+        case .noCall:      return String(localized: L10n.Models.clapNoCall)
         }
     }
 }
@@ -85,9 +85,9 @@ enum CallEmphasis: String, Sendable, Hashable, CaseIterable {
 
     var label: String {
         switch self {
-        case .normal:           return "通常"
-        case .optional:         return "おこのみで"
-        case .performerRequest: return "演者要望"
+        case .normal:           return String(localized: L10n.Models.callEmphasisNormal)
+        case .optional:         return String(localized: L10n.Models.callEmphasisOptional)
+        case .performerRequest: return String(localized: L10n.Models.callEmphasisPerformerRequest)
         }
     }
 }
@@ -116,16 +116,16 @@ enum CallTiming: String, Sendable, Hashable, CaseIterable {
 
     var label: String {
         switch self {
-        case .over:  return "同時"
-        case .after: return "追っかけ"
+        case .over:  return String(localized: L10n.Models.callTimingOver)
+        case .after: return String(localized: L10n.Models.callTimingAfter)
         }
     }
 
     /// 編集シートの説明文。どちらを選ぶべきかの判断材料。
     var hint: String {
         switch self {
-        case .over:  return "歌に被せて叫ぶ。歌詞と同じタイミング。"
-        case .after: return "フレーズを聞いてから返す。アイマスではこちらが主。"
+        case .over:  return String(localized: L10n.Models.callTimingOverHint)
+        case .after: return String(localized: L10n.Models.callTimingAfterHint)
         }
     }
 }

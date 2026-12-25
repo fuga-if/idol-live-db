@@ -19,6 +19,7 @@
 //! 配信開始日 (`songs.streaming_date`) は songs に残る。曲の詳細は日付があれば日付を出す
 //! ([`crate::domain::song_dates`])。
 
+use crate::domain::display_language::tr;
 use crate::domain::snapshot::Snapshot;
 
 /// サブスクとして数えるサービス。`itunes` は入らない。
@@ -114,7 +115,7 @@ pub fn song_stream_links(snap: &Snapshot, song_id: &str) -> Vec<SongStreamLink> 
             let id = r.service_id.as_deref().filter(|v| !v.is_empty())?;
             Some(SongStreamLink {
                 service: ITUNES_SERVICE.to_string(),
-                label: ITUNES_PURCHASE_LABEL.to_string(),
+                label: tr(ITUNES_PURCHASE_LABEL).to_string(),
                 url: itunes_song_url(id),
             })
         })

@@ -28,7 +28,7 @@ struct ImasEventBanner: View {
         }
         .aspectRatio(1200.0 / 630.0, contentMode: .fit)
         .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
-        .accessibilityLabel("ライブのバナー")
+        .accessibilityLabel(String(localized: L10n.Design.eventBannerA11y))
     }
 }
 
@@ -106,7 +106,7 @@ struct ImasEventBannerViewer: View {
                             .onEnded { value in scale = min(max(scale * value.magnification, 1), 4) }
                     )
                     .onTapGesture(count: 2) { withAnimation(.snappy) { scale = scale > 1 ? 1 : 2 } }
-                    .accessibilityLabel("ライブのバナー")
+                    .accessibilityLabel(String(localized: L10n.Design.eventBannerA11y))
             }
             Button(action: onClose) {
                 Image(systemName: "xmark")
@@ -117,7 +117,7 @@ struct ImasEventBannerViewer: View {
             }
             .buttonStyle(.plain)
             .padding(16)
-            .accessibilityLabel("閉じる")
+            .accessibilityLabel(String(localized: L10n.Common.actionClose))
         }
         .statusBarHidden()
     }

@@ -48,6 +48,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.runtime.LaunchedEffect
 import com.fugaif.imaslivedb.data.community.CommunityApi
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.designsystem.ImasContentState
 import com.fugaif.imaslivedb.ui.designsystem.ImasDateHeader
 import com.fugaif.imaslivedb.ui.designsystem.ImasEmptyState
@@ -110,12 +112,12 @@ fun PollsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("投票・予想") },
+                title = { Text(L10n.Polls.listScreenTitle.resolve()) },
                 navigationIcon = { BackOrMeButton(onBack) },
                 actions = {
                     // 作成はログイン必須 (サーバが 401 を返す)。未ログインでは押せるボタンを出さない。
                     if (authState.isSignedIn) {
-                        ImasToolbarButton(icon = Icons.Filled.Add, label = "お題を作成", onClick = { showCreateSheet = true })
+                        ImasToolbarButton(icon = Icons.Filled.Add, label = L10n.Polls.listCreate.resolve(), onClick = { showCreateSheet = true })
                     }
                 }
             )
@@ -123,7 +125,7 @@ fun PollsScreen(
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
             ImasTabs(
-                labels = listOf("開催中", "終了"),
+                labels = listOf(L10n.Polls.listTabActive.resolve(), L10n.Polls.listTabEnded.resolve()),
                 selection = if (state.showActive) 0 else 1,
                 onSelect = { viewModel.setShowActive(it == 0) },
                 modifier = Modifier.padding(horizontal = DS.Space.screen)
@@ -141,7 +143,7 @@ fun PollsScreen(
                 // まだ続きがあれば「件以上」にする (読んだ分を総数のように見せない)。
                 ImasListSummary(
                     count = state.totalCount ?: state.pastSections.sumOf { it.cards.size },
-                    unit = if (state.totalCount == null && state.hasMorePast) "件以上" else "件",
+                    unit = if (state.totalCount == null && state.hasMorePast) L10n.Polls.unitItemsOrMore.resolve() else L10n.Polls.unitItems.resolve(),
                     sortOptions = CommunityApi.PollSortKey.pastOptions,
                     sortSelection = state.sort.key,
                     onSortChange = viewModel::setPastSortKey,
@@ -158,12 +160,12 @@ fun PollsScreen(
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         // 一覧が出せない理由は「まだ無い」と「取れなかった」で違うので出し分ける。
                         if (state.loadError != null) {
-                            ImasEmptyState(Icons.Filled.ErrorOutline, "読み込みに失敗しました", state.loadError)
+                            ImasEmptyState(Icons.Filled.ErrorOutline, L10n.AppShell.linkFailedTitle.resolve(), state.loadError)
                         } else {
                             ImasEmptyState(
                                 Icons.Filled.HowToVote,
-                                if (state.showActive) "開催中のお題がありません" else "終了したお題がありません",
-                                if (state.showActive) "右上の「＋」から新しいお題を投稿できます。" else null
+                                if (state.showActive) L10n.Polls.listEmptyActiveTitle.resolve() else L10n.Polls.listEmptyEndedTitle.resolve(),
+                                if (state.showActive) L10n.Polls.listEmptyActiveMessage.resolve() else null
                             )
                         }
                     }
@@ -188,8 +190,8 @@ fun PollsScreen(
                     if (!authState.isSignedIn) {
                         item {
                             ImasSignInPrompt(
-                                message = "投票にはログインが必要です",
-                                buttonTitle = "Googleでログイン",
+                                message = L10n.Polls.detailSignIn.resolve(),
+                                buttonTitle = L10n.Polls.signInGoogle.resolve(),
                                 modifier = Modifier.padding(DS.Space.screen)
                             )
                         }
@@ -199,7 +201,7 @@ fun PollsScreen(
                         if (picks.isNotEmpty()) {
                             item(key = "picks-header") {
                                 ImasSectionHeader(
-                                    title = "担当のお題", count = "${picks.size}", style = ImasSectionHeaderStyle.SMALL,
+                                    title = L10n.Polls.listMyPick.resolve(), count = "${picks.size}", style = ImasSectionHeaderStyle.SMALL,
                                     contentPadding = PaddingValues(horizontal = DS.Space.rowH, vertical = DS.Space.header)
                                 )
                             }
@@ -243,14 +245,14 @@ fun PollsScreen(
                         }
                         if (shown.isEmpty()) {
                             if (!state.hasMoreActive) {
-                                item(key = "active-empty") { ImasEmptyState(Icons.Filled.HowToVote, "開催中のお題がありません") }
+                                item(key = "active-empty") { ImasEmptyState(Icons.Filled.HowToVote, L10n.Polls.listEmptyActiveTitle.resolve()) }
                             }
                         } else if (state.shownFeed == PollFeed.ENDING_TODAY) {
                             // 今日 (日本時間) のぶんの下に、明日以降を締切の近い順で続ける。
                             val (today, later) = state.splitByToday(shown, now)
                             if (today.isEmpty()) {
                                 item(key = "today-empty") {
-                                    ImasNote("今日締め切るお題はありません", Modifier.padding(horizontal = DS.Space.rowH))
+                                    ImasNote(L10n.Polls.listEmptyToday.resolve(), Modifier.padding(horizontal = DS.Space.rowH))
                                 }
                             } else {
                                 rows(today)
@@ -258,7 +260,7 @@ fun PollsScreen(
                             if (later.isNotEmpty()) {
                                 item(key = "later-header") {
                                     ImasSectionHeader(
-                                        title = "明日以降", style = ImasSectionHeaderStyle.SMALL,
+                                        title = L10n.Polls.listLater.resolve(), style = ImasSectionHeaderStyle.SMALL,
                                         modifier = Modifier.padding(top = DS.Space.section),
                                         contentPadding = PaddingValues(horizontal = DS.Space.rowH, vertical = DS.Space.header)
                                     )
@@ -277,13 +279,13 @@ fun PollsScreen(
                         }
                     } else {
                         // 終了したお題は締切の月 (日本時間) ごとに区切り、末尾まで来たら 1 か月古い月を読む。
-                        item(key = "past-header") { ListHeader("終了したお題", state, viewModel::setKindFilter, viewModel::setCategoryFilter) }
+                        item(key = "past-header") { ListHeader(L10n.Polls.listEnded.resolve(), state, viewModel::setKindFilter, viewModel::setCategoryFilter) }
                         // カテゴリで絞って空になった月は見出しごと出さない。
                         state.pastSections.filter { state.categoryFilter == null || it.cards.isNotEmpty() }.forEach { section ->
                             item(key = "month-${section.month.month}") {
                                 ImasDateHeader(
                                     big = section.month.label,
-                                    imprint = "${state.pastCount(section)} 件",
+                                    imprint = L10n.Polls.listMonthCount(count = state.pastCount(section)).resolve(),
                                     isPast = true,
                                     modifier = Modifier.padding(horizontal = DS.Space.screen)
                                 )
@@ -330,7 +332,7 @@ private fun ActiveSummary(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(Modifier.weight(1f)) {
-            ImasMetric("$count", unit = if (isPartial) "件以上" else "件", size = ImasNumeralSize.SMALL)
+            ImasMetric("$count", unit = if (isPartial) L10n.Polls.unitItemsOrMore.resolve() else L10n.Polls.unitItems.resolve(), size = ImasNumeralSize.SMALL)
         }
         PollFilterMenu(state, onKind, onCategory)
     }
@@ -366,17 +368,17 @@ private fun PollFilterMenu(state: PollsUiState, onKind: (PollCardTarget?) -> Uni
         ImasHeaderMenuItem(label, state.categoryFilter == wire) { onCategory(wire) }
     }
     val kinds = ImasHeaderMenuSection(
-        "種類",
+        L10n.Polls.listKind.resolve(),
         (listOf<PollCardTarget?>(null) + pollTargetsInOrder()).map { kind ->
-            ImasHeaderMenuItem(kind?.let { pollTargetMeta(it).label } ?: "すべての種類", state.kindFilter == kind) { onKind(kind) }
+            ImasHeaderMenuItem(kind?.let { pollTargetMeta(it).label } ?: L10n.Polls.listKindAll.resolve(), state.kindFilter == kind) { onKind(kind) }
         }
     )
     // 種類を選んでいなければ、アイドル系・曲系の組をその組の種類の名前を見出しにして分ける。
     val categories = if (groups.size == 1) {
-        listOf(ImasHeaderMenuSection("カテゴリ", listOf(categoryItem(null, "すべてのカテゴリ")) +
+        listOf(ImasHeaderMenuSection(L10n.Polls.category.resolve(), listOf(categoryItem(null, L10n.Polls.listCategoryAll.resolve())) +
             groups.first().options.map { categoryItem(it.wire, it.label) }))
     } else {
-        listOf(ImasHeaderMenuSection("カテゴリ", listOf(categoryItem(null, "すべてのカテゴリ")))) +
+        listOf(ImasHeaderMenuSection(L10n.Polls.category.resolve(), listOf(categoryItem(null, L10n.Polls.listCategoryAll.resolve())))) +
             groups.map { g -> ImasHeaderMenuSection(g.title, g.options.map { categoryItem(it.wire, it.label) }) }
     }
     ImasHeaderFilterMenu(title = state.filterLabel, sections = listOf(kinds) + categories)
@@ -454,7 +456,7 @@ fun PollRow(
         trailing = if (showsShare) ImasRowTrailing.Custom {
             SocialShareIconButton(
                 payload = ShareMessage.pollInvitePayload(poll.id, poll.title, poll.endsAtMs, poll.isActive, scopeBrandNames),
-                contentDescription = "このお題をシェア"
+                contentDescription = L10n.Polls.shareThisA11y.resolve()
             )
         } else ImasRowTrailing.None
     ) {
@@ -470,7 +472,7 @@ fun PollRow(
                 style = ImasTextRole.META.style, color = if (poll.isActive) DS.pick else DS.ink3, modifier = centered
             )
             if (poll.totalVotes > 0) {
-                Text("計${poll.totalVotes}票", style = ImasTextRole.META.style, color = DS.ink3, modifier = centered.padding(start = DS.Space.gap))
+                Text(L10n.Polls.listTotalVotesPlain(n = poll.totalVotes).resolve(), style = ImasTextRole.META.style, color = DS.ink3, modifier = centered.padding(start = DS.Space.gap))
             }
             // 並びの理由になる言葉。急上昇は伸び、新着は作った時刻。
             when (feed) {
@@ -490,12 +492,12 @@ fun PollRow(
         if (!poll.isActive) {
             (top?.title ?: card.topEntityName)?.let { name ->
                 val votes = poll.topVoteCount
-                val line = if (votes != null) "1位 $name · ${votes}票" else "1位 $name"
+                val line = if (votes != null) L10n.Polls.listWinnerVotes(name = name, votes = votes).resolve() else L10n.Polls.listWinner(name = name).resolve()
                 Text(line, style = ImasTextRole.ROW_SUBTITLE.style, color = DS.ink2, maxLines = 1)
             }
         } else {
             card.topEntityName?.let { name ->
-                if (!poll.hideInterim) Text("1位 $name", style = ImasTextRole.ROW_SUBTITLE.style, color = DS.ink2, maxLines = 1)
+                if (!poll.hideInterim) Text(L10n.Polls.listWinner(name = name).resolve(), style = ImasTextRole.ROW_SUBTITLE.style, color = DS.ink2, maxLines = 1)
             }
         }
     }

@@ -47,7 +47,7 @@ struct PollListView: View {
         // 親 (PDeskView) の NavigationStack 内に push される前提。
         // 自前 NavigationStack を持つとネストして、詳細 push 時に空画面がフラッシュするため持たない。
         VStack(spacing: 0) {
-                ImasTabs(labels: ["開催中", "終了"], selection: $segmentIndex)
+                ImasTabs(labels: [String(localized: L10n.Polls.listTabActive), String(localized: L10n.Polls.listTabEnded)], selection: $segmentIndex)
                     .padding(.horizontal, DS.sp5)
                     .padding(.vertical, DS.sp3)
 
@@ -62,7 +62,7 @@ struct PollListView: View {
                     Spacer()
                     ImasEmptyState(
                         systemImage: "exclamationmark.triangle",
-                        title: "読み込みに失敗しました",
+                        title: String(localized: L10n.Units.detailLoadErrorTitle),
                         message: loadError
                     )
                     Spacer()
@@ -70,23 +70,23 @@ struct PollListView: View {
                     Spacer()
                     ImasEmptyState(
                         systemImage: "chart.bar.doc.horizontal",
-                        title: segmentIndex == 0 ? "開催中のお題がありません" : "終了したお題がありません",
-                        message: segmentIndex == 0 ? "右上の「＋」から新しいお題を投稿できます。" : nil
+                        title: segmentIndex == 0 ? String(localized: L10n.Polls.listEmptyActiveTitle) : String(localized: L10n.Polls.listEmptyEndedTitle),
+                        message: segmentIndex == 0 ? String(localized: L10n.Polls.listEmptyActiveMessage) : nil
                     )
                     Spacer()
                 }
             }
             .background(DS.bg.ignoresSafeArea())
-            .navigationTitle("みんなの投票")
+            .navigationTitle(String(localized: L10n.Nav.destinationPolls))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     if AuthService.shared.isAdmin {
                         NavigationLink(value: PollRoute.images) { Image(systemName: "photo") }
-                            .accessibilityLabel("お題の画像")
+                            .accessibilityLabel(String(localized: L10n.Polls.listImages))
                     }
                     if AuthService.shared.isSignedIn {
-                        ImasToolbarButton(systemImage: "plus", label: "お題を作成") {
+                        ImasToolbarButton(systemImage: "plus", label: String(localized: L10n.Polls.listCreate)) {
                             AppAnalytics.tap("poll_list.create")
                             showCreateSheet = true
                         }
@@ -125,7 +125,7 @@ struct PollListView: View {
         let total = vm.totalCount(active: false)
         return ImasListSummary(
             count: total ?? currentPolls.count,
-            unit: total == nil && vm.hasMorePast ? "件以上" : "件",
+            unit: total == nil && vm.hasMorePast ? String(localized: L10n.Polls.unitItemsOrMore) : String(localized: L10n.Polls.unitItems),
             sortOptions: PollSortKey.pastOptions,
             sortSelection: Binding(
                 get: { vm.pastSort.key },
@@ -166,7 +166,7 @@ struct PollListView: View {
     private var activeSummary: some View {
         let count = vm.activeCount()
         return HStack(alignment: .firstTextBaseline) {
-            ImasMetric(value: "\(count.count)", unit: count.isPartial ? "件以上" : "件", size: .small)
+            ImasMetric(value: "\(count.count)", unit: count.isPartial ? String(localized: L10n.Polls.unitItemsOrMore) : String(localized: L10n.Polls.unitItems), size: .small)
             Spacer(minLength: DS.Space.gap)
             filterMenu
         }
@@ -181,18 +181,18 @@ struct PollListView: View {
         let polls = currentPolls
         if polls.isEmpty {
             if !vm.hasMoreActive {
-                ImasEmptyState(systemImage: "chart.bar.doc.horizontal", title: "開催中のお題がありません")
+                ImasEmptyState(systemImage: "chart.bar.doc.horizontal", title: String(localized: L10n.Polls.listEmptyActiveTitle))
             }
         } else if vm.shownFeed == .endingToday {
             let split = vm.splitByToday(polls)
             if split.today.isEmpty {
-                ImasNote("今日締め切るお題はありません")
+                ImasNote(String(localized: L10n.Polls.listEmptyToday))
                     .padding(.horizontal, DS.Space.rowH)
             } else {
                 pollCards(split.today, feed: .endingToday)
             }
             if !split.later.isEmpty {
-                ImasSectionHeader("明日以降", style: .small)
+                ImasSectionHeader(String(localized: L10n.Polls.listLater), style: .small)
                     .padding(.horizontal, DS.Space.rowH)
                     .padding(.top, DS.Space.section)
                     .padding(.bottom, DS.Space.header)
@@ -218,7 +218,7 @@ struct PollListView: View {
                     LazyVStack(alignment: .leading, spacing: 0, pinnedViews: [.sectionHeaders]) {
                         let picks = vm.filtered(vm.pickSubjectPolls)
                         if !picks.isEmpty {
-                            ImasSectionHeader("担当のお題", count: "\(picks.count)", style: .small)
+                            ImasSectionHeader(String(localized: L10n.Polls.listMyPick), count: "\(picks.count)", style: .small)
                                 .padding(.horizontal, DS.Space.rowH)
                                 .padding(.top, DS.sp3)
                                 .padding(.bottom, DS.Space.header)
@@ -248,11 +248,11 @@ struct PollListView: View {
                     // 終了したお題は締切の月 (日本時間) ごとに区切り、末尾まで来たら 1 か月古い月を読む。
                     // 並び替えは月の中に効く (月の区切りは新しい月からのまま)。
                     LazyVStack(alignment: .leading, spacing: 0) {
-                        listHeader("終了したお題")
+                        listHeader(String(localized: L10n.Polls.listEnded))
                         ForEach(vm.pastSections) { section in
                             // カテゴリで絞って空になった月は見出しごと出さない。
                             if vm.categoryFilter == nil || !section.polls.isEmpty {
-                                ImasDateHeader(big: section.month.label, imprint: "\(vm.pastCount(section)) 件", isPast: true)
+                                ImasDateHeader(big: section.month.label, imprint: String(localized: L10n.Polls.listMonthCount(count: vm.pastCount(section))), isPast: true)
                                 pollCards(vm.filtered(section.polls))
                             }
                         }
@@ -295,9 +295,9 @@ struct PollListView: View {
     /// 種類 (端末で絞る) とカテゴリ (サーバで絞る) の絞り込み。
     private var filterMenu: some View {
         ImasHeaderFilterMenu(title: vm.filterLabel) {
-            Section("種類") {
+            Section(String(localized: L10n.Polls.listKind)) {
                 ForEach([nil] + PollTargetType.inCreateOrder.map(Optional.some), id: \.self) { kind in
-                    Toggle(kind?.label ?? "すべての種類", isOn: Binding(
+                    Toggle(kind?.label ?? String(localized: L10n.Polls.listKindAll), isOn: Binding(
                         get: { vm.kindFilter == kind },
                         set: { on in
                             guard on else { return }
@@ -307,8 +307,8 @@ struct PollListView: View {
                 }
             }
             let groups = vm.categoryGroups
-            Section("カテゴリ") {
-                categoryToggle(nil, label: "すべてのカテゴリ")
+            Section(String(localized: L10n.Polls.category)) {
+                categoryToggle(nil, label: String(localized: L10n.Polls.listCategoryAll))
                 if groups.count == 1, let group = groups.first {
                     ForEach(group.options, id: \.wire) { categoryToggle($0.wire, label: $0.label) }
                 }
@@ -446,7 +446,7 @@ struct PollRowView: View {
                     scopeBadge
                     ImasBadge(text: deadlineLabel, kind: poll.isActive ? .attention : .neutral)
                     if let totalVotes = poll.totalVotes, totalVotes > 0 {
-                        Text("計\(totalVotes)票").imasText(.meta)
+                        Text(String(localized: L10n.Polls.listTotalVotes(count: totalVotes))).imasText(.meta)
                     }
                     if let feedLabel { Text(feedLabel).fontWeight(feed == .hot ? .semibold : nil).imasText(.meta, color: feed == .hot ? DS.ink2 : DS.ink3) }
                 }
@@ -484,8 +484,8 @@ struct PollRowView: View {
     /// 「1位 ○○ · N票」。1 位の名前が引けるまでは出さない。
     private var winnerLine: String? {
         guard let name = top?.title else { return nil }
-        if let votes = poll.topVoteCount { return "1位 \(name) · \(votes)票" }
-        return "1位 \(name)"
+        if let votes = poll.topVoteCount { return String(localized: L10n.Polls.listWinnerVotes(name: name, votes: votes)) }
+        return String(localized: L10n.Polls.listWinner(name: name))
     }
 
     private func resolve() async {
@@ -550,10 +550,10 @@ extension Poll {
             return nil
         case .brand:
             let count = scopeBrandIds?.count ?? 0
-            return count <= 1 ? "ブランド限定" : "ブランド限定×\(count)"
+            return count <= 1 ? String(localized: L10n.Polls.scopeBrand) : String(localized: L10n.Polls.scopeBrands(count: count))
         case .manual:
             let count = scopeEntityIds?.count ?? 0
-            return "指定候補\(count)件"
+            return String(localized: L10n.Polls.scopeManual(count: count))
         }
     }
 

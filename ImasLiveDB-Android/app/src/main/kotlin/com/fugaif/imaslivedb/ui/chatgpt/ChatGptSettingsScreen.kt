@@ -40,6 +40,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.designsystem.ImasActionRow
 import com.fugaif.imaslivedb.ui.designsystem.ImasActionRowKind
 import com.fugaif.imaslivedb.ui.designsystem.ImasButton
@@ -73,10 +76,10 @@ private const val USAGE_URL = "https://chatgpt.com/#settings"
 fun ChatGptSettingsRow(onOpen: () -> Unit) {
     val state by AppModule.from(LocalContext.current).chatGptPlanService.state.collectAsState()
     ImasNavRow(
-        title = if (state.isSignedIn) state.registration?.email ?: "ChatGPT" else "ChatGPT とつなぐ",
-        subtitle = if (state.isSignedIn) "文で探せます" else "文で探せるようになります",
+        title = if (state.isSignedIn) state.registration?.email ?: "ChatGPT" else L10n.Assistant.connectTitle.resolve(),
+        subtitle = if (state.isSignedIn) L10n.Assistant.connectRowOn.resolve() else L10n.Assistant.connectRowOff.resolve(),
         icon = Icons.Filled.Search,
-        value = if (state.isSignedIn) "連携中" else null,
+        value = if (state.isSignedIn) L10n.Assistant.connectConnected.resolve() else null,
         showsChevron = false,
         onClick = onOpen,
     )
@@ -104,7 +107,7 @@ fun ChatGptSettingsScreen(onBack: () -> Unit) {
             TopAppBar(
                 title = { Text("ChatGPT") },
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "戻る") }
+                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = L10n.Common.actionBack.resolve()) }
                 }
             )
         }
@@ -115,7 +118,7 @@ fun ChatGptSettingsScreen(onBack: () -> Unit) {
             }
         }
     }
-    ImasErrorAlert(message = state.signInError, onDismiss = service::clearSignInError, title = "ChatGPT とつなげませんでした")
+    ImasErrorAlert(message = state.signInError, onDismiss = service::clearSignInError, title = L10n.Assistant.connectFailed.resolve())
     searchQuery?.let { query ->
         NaturalSearchSheet(
             initialQuery = query,
@@ -156,8 +159,8 @@ private fun ConnectedSections(onExample: (String) -> Unit, onOpenAssistant: () -
 
     ImasListSection("ChatGPT", footer = signOutNote) {
         ImasRow(
-            title = state.registration?.email ?: "ChatGPT アカウント",
-            subtitle = if (state.canUsePlan) "連携中" else "プランの利用が許可されていません",
+            title = state.registration?.email ?: L10n.Assistant.connectAccount.resolve(),
+            subtitle = if (state.canUsePlan) L10n.Assistant.connectConnected.resolve() else L10n.Assistant.connectPlanDenied.resolve(),
             leading = ImasRowLeading.Icon(
                 if (state.canUsePlan) Icons.Filled.Verified else Icons.Filled.Warning,
                 tone = ImasIconTileTone.SOLID,
@@ -166,18 +169,18 @@ private fun ConnectedSections(onExample: (String) -> Unit, onOpenAssistant: () -
         )
         if (!state.canUsePlan) {
             ImasActionRow(
-                title = "ChatGPT プランの利用を許可する",
+                title = L10n.Assistant.connectAllowPlan.resolve(),
                 onClick = { service.startSignIn(context, ChatGptSignInIntent.ENABLE_PLAN) },
                 icon = Icons.Filled.Verified,
                 isLoading = state.isSigningIn,
             )
             if (state.isSigningIn) {
-                ImasActionRow(title = "ログインをやめる", onClick = service::cancelSignIn, icon = Icons.Filled.Close)
+                ImasActionRow(title = L10n.Assistant.connectCancelSignIn.resolve(), onClick = service::cancelSignIn, icon = Icons.Filled.Close)
             }
         } else if (state.models.size > 1) {
             val slugs = state.models.map { it.slug }
             ImasMenuRow(
-                title = "モデル",
+                title = L10n.Assistant.connectModel.resolve(),
                 options = slugs,
                 selection = naturalSearchPickModel(slugs, savedModel) ?: "",
                 onSelect = { service.savedModel = it; savedModel = it },
@@ -188,8 +191,8 @@ private fun ConnectedSections(onExample: (String) -> Unit, onOpenAssistant: () -
     }
     if (state.canUsePlan) {
         ImasListSection(
-            "文で探す",
-            footer = "曲・アイドル・ライブの一覧の検索欄に文を打つと、「文で探す」が出ます。出てくるのはデータベースにあるものだけです。ライブのセトリ画面の「その他」メニューにある「予習 DJ」では、注文を聞いて曲を並べ、1 曲ごとの語りを付けます。",
+            L10n.Assistant.searchTitle.resolve(),
+            footer = L10n.Assistant.searchFooterMenu.resolve(),
         ) {
             remember { naturalSearchExamples() }.forEach { example ->
                 ImasNavRow(title = example, icon = Icons.Filled.Search, iconTone = ImasIconTileTone.NEUTRAL, onClick = { onExample(example) })
@@ -198,18 +201,18 @@ private fun ConnectedSections(onExample: (String) -> Unit, onOpenAssistant: () -
     }
     if (state.canUsePlan) {
         ImasListSection(
-            "チャット",
-            footer = "データベースを引いて質問に答えます。参加の記録・お気に入り・プレイリスト・収支など、アプリの中で自分でできる操作も頼めます。頼んだ操作は一覧で確かめてから実行します。歌詞やコールのように人が書くものは、その画面を開くところまでです。あなたの記録 (参加・お気に入り・担当・収支など) は、訊かれたことに答えるのに要るときだけ ChatGPT に送ります。",
+            L10n.Nav.destinationChat.resolve(),
+            footer = L10n.Assistant.chatFooter.resolve(),
         ) {
             ImasNavRow(
-                title = "チャットを開く",
+                title = L10n.Assistant.chatOpen.resolve(),
                 icon = Icons.Outlined.ChatBubbleOutline,
                 iconTone = ImasIconTileTone.NEUTRAL,
                 onClick = onOpenAssistant,
             )
             if (!chatTab.alreadyIn) {
                 ImasActionRow(
-                    title = "チャットをタブバーに入れる",
+                    title = L10n.Assistant.tabAdd.resolve(),
                     onClick = { offersChatTab = true },
                     icon = Icons.Outlined.ChatBubbleOutline,
                 )
@@ -217,11 +220,11 @@ private fun ConnectedSections(onExample: (String) -> Unit, onOpenAssistant: () -
         }
     }
     ImasChoiceDialog(
-        title = "チャットをタブバーに入れますか？",
+        title = L10n.Assistant.tabConfirmTitle.resolve(),
         isPresented = offersChatTab,
         options = buildList {
-            if (chatTab.hasRoom) add("" to "空いている枠に入れる")
-            chatTab.replaceable.forEach { add(it.analyticsKey to "「${it.label}」と入れ替える") }
+            if (chatTab.hasRoom) add("" to L10n.Assistant.tabAddEmpty.resolve())
+            chatTab.replaceable.forEach { add(it.analyticsKey to L10n.Assistant.tabReplace(tab = it.label).resolve()) }
         },
         onPick = { key ->
             AppPreferences.setTabBarKeys(
@@ -229,35 +232,35 @@ private fun ConnectedSections(onExample: (String) -> Unit, onOpenAssistant: () -
             )
         },
         onDismiss = { offersChatTab = false },
-        message = "タブバーに置けるのは 5 つまでです。入れ替えた画面は、プロデュースの「そのほか」から開けます。あとで設定の「タブバー」で変えられます。",
-        dismissTitle = "入れない",
+        message = L10n.Assistant.tabConfirmMessage.resolve(),
+        dismissTitle = L10n.Assistant.tabSkip.resolve(),
     )
-    ImasListSection(footer = "探すたび・話すたびに ChatGPT のプランの利用量を使います。このアプリからの請求はありません。") {
+    ImasListSection(footer = L10n.Assistant.connectUsageFooter.resolve()) {
         ImasNavRow(
-            title = "ChatGPT の設定を開く",
+            title = L10n.Assistant.connectOpenSettings.resolve(),
             icon = Icons.AutoMirrored.Filled.OpenInNew,
             showsChevron = false,
             onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(USAGE_URL))) },
         )
         ImasActionRow(
-            title = "連携を解除",
+            title = L10n.Assistant.connectDisconnect.resolve(),
             onClick = { confirmSignOut = true },
             icon = Icons.AutoMirrored.Filled.Logout,
             kind = ImasActionRowKind.DESTRUCTIVE,
         )
     }
     ImasChoiceDialog(
-        title = "ChatGPT との連携を解除しますか？",
+        title = L10n.Assistant.connectDisconnectConfirm.resolve(),
         isPresented = confirmSignOut,
-        options = listOf("signout" to "解除する"),
+        options = listOf("signout" to L10n.Assistant.connectDisconnectAction.resolve()),
         onPick = {
             scope.launch {
                 val revoked = service.signOut()
-                signOutNote = if (revoked) null else "ChatGPT 側の解除は確認できませんでした。ChatGPT の設定から連携を外せます。"
+                signOutNote = if (revoked) null else L10n.Assistant.connectRevokeUnknown.text()
             }
         },
         onDismiss = { confirmSignOut = false },
-        dismissTitle = "やめる",
+        dismissTitle = L10n.Assistant.stop.resolve(),
     )
 }
 
@@ -268,23 +271,23 @@ private fun SetupSections() {
     val state by service.state.collectAsState()
     ImasListSection {
         ImasText(
-            "ChatGPT とつなぐと、「去年の合同ライブに出たシャニマスのアイドル」のような文で探せるようになります。",
+            L10n.Assistant.connectLead.resolve(),
             role = ImasTextRole.BODY,
             modifier = Modifier.padding(horizontal = DS.Space.rowH, vertical = DS.Space.gap),
         )
     }
-    ImasListSection("つなぐ", footer = "ブラウザで ChatGPT にログインして許可すると、自動でアプリに戻ります。") {
+    ImasListSection(L10n.Assistant.connectSection.resolve(), footer = L10n.Assistant.connectSectionFooter.resolve()) {
         ImasPointList(
             points = listOf(
-                ImasPoint(Icons.Filled.GraphicEq, "ライブ前の「予習 DJ」で、注文どおりに曲を並べて語りを付けてもらえます。"),
-                ImasPoint(Icons.Filled.AccountCircle, "ChatGPT Plus か Pro のアカウントが要ります。"),
-                ImasPoint(Icons.Filled.Paid, "料金は ChatGPT のプランに含まれます。このアプリからの請求はありません。"),
-                ImasPoint(Icons.Filled.Lock, "ログインの情報はこの端末の中にだけ保存します。"),
+                ImasPoint(Icons.Filled.GraphicEq, L10n.Assistant.connectPointDj.resolve()),
+                ImasPoint(Icons.Filled.AccountCircle, L10n.Assistant.connectPointPlan.resolve()),
+                ImasPoint(Icons.Filled.Paid, L10n.Assistant.connectPointPrice.resolve()),
+                ImasPoint(Icons.Filled.Lock, L10n.Assistant.connectPointPrivacy.resolve()),
             ),
             modifier = Modifier.padding(horizontal = DS.Space.rowH, vertical = DS.Space.gap),
         )
         ImasButton(
-            title = "ChatGPT でログイン",
+            title = L10n.Assistant.connectSignIn.resolve(),
             onClick = { service.startSignIn(context, ChatGptSignInIntent.SIGN_IN) },
             modifier = Modifier.padding(horizontal = DS.Space.rowH, vertical = DS.Space.gap),
             icon = Icons.AutoMirrored.Filled.Login,
@@ -292,10 +295,10 @@ private fun SetupSections() {
             isLoading = state.isSigningIn,
         )
         if (state.isSigningIn) {
-            ImasActionRow(title = "ログインをやめる", onClick = service::cancelSignIn, icon = Icons.Filled.Close)
+            ImasActionRow(title = L10n.Assistant.connectCancelSignIn.resolve(), onClick = service::cancelSignIn, icon = Icons.Filled.Close)
         } else if (state.registration != null) {
             ImasActionRow(
-                title = "別のアカウントでログイン",
+                title = L10n.Assistant.connectOtherAccount.resolve(),
                 onClick = { service.startSignIn(context, ChatGptSignInIntent.NEW_ACCOUNT) },
                 icon = Icons.Filled.Group,
             )

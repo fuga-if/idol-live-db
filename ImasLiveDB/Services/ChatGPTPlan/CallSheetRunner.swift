@@ -13,18 +13,18 @@ enum CallSheetRunner {
     static func read(images: [UIImage], onProgress: (String) -> Void) async throws -> CallSheetReading {
         let picked = Array(images.prefix(Int(callSheetMaxImages())))
         // 端末の中の文字認識。モデルが画像に無い歌詞を覚えで補っていないかを、コアがこれと突き合わせる。
-        onProgress("画像の字を確かめています…")
+        onProgress(String(localized: L10n.Models.callSheetChecking))
         let ocrText = await LyricsCardOCR.read(picked).text
         try Task.checkCancellation()
 
         let encoded = await Task.detached(priority: .userInitiated) { picked.compactMap(Self.jpegBase64) }.value
         guard let request = callSheetRequest(imagesBase64: encoded) else {
-            throw ChatGPTPlanTaskRunner.RunnerError(message: "画像を読み込めませんでした")
+            throw ChatGPTPlanTaskRunner.RunnerError(message: String(localized: L10n.Errors.chatgptImage))
         }
-        onProgress("ChatGPT が書き写しています…")
+        onProgress(String(localized: L10n.Models.callSheetTranscribing))
         return try await ChatGPTPlanTaskRunner.run(request: request, onProgress: onProgress) { _, _, text in
             guard let reading = callSheetAnswer(text: text, ocrText: ocrText) else {
-                throw ChatGPTPlanTaskRunner.RunnerError(message: "歌詞とコールを読み取れませんでした。字がはっきり写った画像で試してください")
+                throw ChatGPTPlanTaskRunner.RunnerError(message: String(localized: L10n.Errors.chatgptCallSheet))
             }
             return .finished(reading)
         }

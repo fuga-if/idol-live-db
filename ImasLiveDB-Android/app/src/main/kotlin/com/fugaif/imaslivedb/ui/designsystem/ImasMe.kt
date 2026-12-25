@@ -51,6 +51,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.ImasTextRole
 import uniffi.imas_core.UserAvatarCropRect
@@ -83,7 +86,7 @@ fun ImasMeAvatar(monogram: String?, imageUrl: String? = null, size: Dp = 30.dp, 
     } else {
         Icon(
             Icons.Outlined.AccountCircle,
-            contentDescription = "サインインしていません",
+            contentDescription = L10n.Design.meSignedOutA11y.resolve(),
             tint = DS.ink2,
             modifier = modifier.size(size)
         )
@@ -142,7 +145,7 @@ fun ImasAvatarCropper(
                             )
                         }
                     }
-                    .semantics { contentDescription = "切り抜く範囲" },
+                    .semantics { contentDescription = L10n.Design.meCropA11y.text() },
                 contentAlignment = Alignment.Center
             ) {
                 Image(
@@ -216,7 +219,7 @@ fun ImasSideMenu(isOpen: Boolean, onClose: () -> Unit, content: @Composable andr
                 // 伏せの色は明暗どちらでも黒 (ダークの面の色で伏せると本体と見分けが付かない)。
                 .background(androidx.compose.ui.graphics.Color.Black.copy(alpha = (if (androidx.compose.foundation.isSystemInDarkTheme()) 0.55f else 0.4f) * progress))
                 .pointerInput(Unit) { detectTapGestures { onClose() } }
-                .semantics { contentDescription = "メニューを閉じる" }
+                .semantics { contentDescription = L10n.Design.meCloseMenuA11y.text() }
         )
         Column(
             Modifier

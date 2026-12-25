@@ -26,6 +26,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.fugaif.imaslivedb.data.local.BrandRoleStore
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.designsystem.ImasFormBackdrop
 import com.fugaif.imaslivedb.ui.designsystem.ImasInlineLoading
 import com.fugaif.imaslivedb.ui.designsystem.ImasListSection
@@ -40,7 +42,6 @@ import uniffi.imas_core.brandRoleSet
 import uniffi.imas_core.brandRoleStep
 import uniffi.imas_core.brandRoleSteps
 
-private const val BRAND_ROLE_NOTE = "担当は丸、メインは二重丸で P名刺の画像 (SNS に貼る画像) の担当ブランドに付きます。メインはいくつでも選べます。"
 
 /**
  * 担当ブランドの並び (ブランドごとに なし / 担当 / メイン の段のついたスライダー)。iOS `BrandRoleSection`。
@@ -49,7 +50,7 @@ private const val BRAND_ROLE_NOTE = "担当は丸、メインは二重丸で P�
 @Composable
 fun BrandRoleSection(rows: List<BrandRoleRow>, onChange: (List<BrandRoleRow>) -> Unit, footer: String? = null) {
     val steps = remember { brandRoleSteps() }
-    ImasListSection("担当ブランド", footer = footer) {
+    ImasListSection(L10n.Mypage.brandRolesTitle.resolve(), footer = footer) {
         rows.forEach { row ->
             ImasStepSliderRow(
                 title = row.label,
@@ -81,9 +82,9 @@ fun BrandRoleSettingsScreen(onBack: () -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("担当ブランド") },
+                title = { Text(L10n.Mypage.brandRolesTitle.resolve()) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "戻る") }
+                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = L10n.Common.actionBack.resolve()) }
                 }
             )
         }
@@ -100,8 +101,8 @@ fun BrandRoleSettingsScreen(onBack: () -> Unit) {
                             configured = true
                             BrandRoleStore.save(context, next)
                         },
-                        footer = if (configured) BRAND_ROLE_NOTE
-                        else "担当アイドルと参加した公演から組んだ見立てです。動かすと決まります。$BRAND_ROLE_NOTE"
+                        footer = if (configured) L10n.Mypage.brandRolesNote.resolve()
+                        else L10n.Mypage.brandRolesNoteEstimated.resolve()
                     )
                 }
             }
@@ -142,14 +143,14 @@ fun BrandRoleSetupSheet(onDismiss: () -> Unit) {
                             onDismiss()
                         }
                     ),
-                    title = "担当ブランド"
+                    title = L10n.Mypage.brandRolesTitle.resolve()
                 )
                 ImasNote(
-                    "担当しているブランドを選んでください。P名刺の画像 (SNS に貼る画像) の担当ブランドの丸になります。あとから設定で直せます。",
+                    L10n.Mypage.brandRolesPromptSettings.resolve(),
                     Modifier.padding(horizontal = DS.Space.screen, vertical = DS.Space.gap)
                 )
                 if (loaded) {
-                    BrandRoleSection(rows = rows, onChange = { rows = it }, footer = BRAND_ROLE_NOTE)
+                    BrandRoleSection(rows = rows, onChange = { rows = it }, footer = L10n.Mypage.brandRolesNote.resolve())
                 } else {
                     ImasInlineLoading()
                 }

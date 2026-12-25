@@ -1,0 +1,1095 @@
+{
+  "ios_bundles": [
+    "app"
+  ],
+  "kind": "ui",
+  "namespace": "introdon",
+  "strings": {
+    "answer.choices": {
+      "en": "4 choices",
+      "ja": "4択",
+      "ko": "4지선다",
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "四选一"
+    },
+    "answer.choices_note": {
+      "en": "Tap to answer",
+      "ja": "タップで回答",
+      "ko": "탭해서 답하기",
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "轻点作答"
+    },
+    "answer.voice": {
+      "en": "Voice",
+      "ja": "音声判定",
+      "ko": "음성 인식",
+      "note": "声で答える方式",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "语音判定"
+    },
+    "answer.voice_note": {
+      "en": "Say the song title to answer",
+      "ja": "声で曲名を回答",
+      "ko": "목소리로 곡명 답하기",
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "说出歌名作答"
+    },
+    "auth.allow": {
+      "en": "Allow Apple Music",
+      "ja": "Apple Music を許可する",
+      "ko": "Apple Music 허용하기",
+      "note": "許可を求めるボタン",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "允许 Apple Music"
+    },
+    "auth.needed": {
+      "en": "Apple Music isn't authorized",
+      "ja": "Apple Music が未認証です",
+      "ko": "Apple Music 접근이 허용되지 않았어요",
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "Apple Music 尚未授权"
+    },
+    "game.all_position": {
+      "args": [
+        {
+          "name": "number",
+          "type": "string"
+        },
+        {
+          "name": "total",
+          "type": "string"
+        }
+      ],
+      "en": "All-song challenge · {number} / {total}",
+      "ja": "全曲チャレンジ · {number} / {total}",
+      "ko": "전곡 챌린지 · {number} / {total}",
+      "note": "何曲目か / 全曲数",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "全曲挑战 · {number} / {total}"
+    },
+    "game.answered": {
+      "args": [
+        {
+          "name": "total",
+          "type": "int"
+        },
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "en": {
+        "one": "{count} of {total} answered",
+        "other": "{count} of {total} answered"
+      },
+      "ja": "全 {total} 問中 {count} 問 回答済み",
+      "ko": "총 {total}문제 중 {count}문제 답변",
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "已答{count}题，共{total}题"
+    },
+    "game.buzz_hint": {
+      "en": "Tap when you know it",
+      "ja": "わかったらタップ",
+      "ko": "알겠으면 탭",
+      "note": "イントロドン",
+      "zh-Hans": "听出来就点"
+    },
+    "game.combo": {
+      "args": [
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "en": {
+        "one": "{count} correct in a row",
+        "other": "{count} correct in a row"
+      },
+      "ja": "{count} 連続正解中",
+      "ko": "{count}연속 정답 중",
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "已连对{count}题"
+    },
+    "game.elapsed": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        },
+        {
+          "name": "seconds",
+          "type": "string"
+        }
+      ],
+      "en": "{label} {seconds} sec",
+      "ja": "{label} {seconds}秒",
+      "ko": "{label} {seconds}초",
+      "note": "label は「再生」",
+      "zh-Hans": "{label} {seconds}秒"
+    },
+    "game.next_song": {
+      "en": "Next song",
+      "ja": "次の曲",
+      "ko": "다음 곡",
+      "note": "この曲を飛ばすボタン",
+      "zh-Hans": "下一首"
+    },
+    "game.pick_title": {
+      "en": "Pick the song title",
+      "ja": "曲名を選んでください",
+      "ko": "곡명을 골라 주세요",
+      "note": "イントロドン",
+      "zh-Hans": "请选择歌名"
+    },
+    "game.playing": {
+      "en": "Play",
+      "ja": "再生",
+      "ko": "재생",
+      "note": "流した秒数の前に付く言葉 (「再生 3.2秒」)",
+      "zh-Hans": "播放"
+    },
+    "game.progress": {
+      "args": [
+        {
+          "name": "count",
+          "type": "count"
+        },
+        {
+          "name": "correct",
+          "type": "string"
+        }
+      ],
+      "en": {
+        "one": "Up to song {count} · {correct} correct",
+        "other": "Up to song {count} · {correct} correct"
+      },
+      "ja": "{count} 曲目まで · {correct} 曲正解",
+      "ko": "{count}곡째까지 · {correct}곡 정답",
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "到第{count}首 · 答对{correct}首"
+    },
+    "game.question": {
+      "en": "What's the song title?",
+      "ja": "曲名は？",
+      "ko": "곡명은?",
+      "note": "イントロドン",
+      "zh-Hans": "歌名是？"
+    },
+    "game.quit": {
+      "en": "Quit",
+      "ja": "終了",
+      "ko": "끝내기",
+      "note": "確かめのボタン",
+      "zh-Hans": "结束"
+    },
+    "game.quit.a11y": {
+      "en": "Quit game",
+      "ja": "ゲームを終了",
+      "ko": "게임 끝내기",
+      "note": "× ボタンの読み上げ",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "结束游戏"
+    },
+    "game.quit_confirm": {
+      "en": "Quit the game?",
+      "ja": "ゲームを終了しますか？",
+      "ko": "게임을 끝낼까요?",
+      "note": "イントロドン",
+      "zh-Hans": "要结束游戏吗？"
+    },
+    "game.replay": {
+      "en": "Play again",
+      "ja": "もう一度",
+      "ko": "다시 듣기",
+      "note": "イントロを頭から流し直すボタン",
+      "zh-Hans": "再听一次"
+    },
+    "game.rush_left.a11y": {
+      "args": [
+        {
+          "name": "seconds",
+          "type": "int"
+        }
+      ],
+      "en": "Rush, {seconds} sec left",
+      "ja": "ラッシュ 残り{seconds}秒",
+      "ko": "러시 {seconds}초 남음",
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "冲刺 剩余{seconds}秒"
+    },
+    "game.say_title": {
+      "en": "Say the song title",
+      "ja": "曲名を声で答えてください",
+      "ko": "곡명을 목소리로 말해 주세요",
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "请说出歌名作答"
+    },
+    "home.battle": {
+      "en": "Battle mode",
+      "ja": "対戦モード",
+      "ko": "대전 모드",
+      "note": "見出し",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "对战模式"
+    },
+    "home.battle_note": {
+      "en": "Play local and online battles in our sister app “イントロドン” (Intro Quiz)",
+      "ja": "姉妹アプリ「イントロドン」でローカル・オンライン対戦ができます",
+      "ko": "자매 앱 “인트로돈”에서 로컬·온라인 대전을 할 수 있어요",
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "用姊妹应用“听前奏猜歌”可进行本地、在线对战"
+    },
+    "home.battle_title": {
+      "en": "Want to play against friends?",
+      "ja": "友達と対戦したい方へ",
+      "ko": "친구와 겨루고 싶다면",
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "想和朋友对战的话"
+    },
+    "home.lead": {
+      "en": "Listen to Apple Music intros and name the song as fast as you can",
+      "ja": "Apple Music のイントロを聴いて曲名をいち早く当てよう",
+      "ko": "Apple Music 인트로를 듣고 곡명을 누구보다 빨리 맞혀 보세요",
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "听 Apple Music 的前奏，抢先猜出歌名"
+    },
+    "home.lead_preview": {
+      "en": "Listen to the intro and name\nthe song as fast as you can",
+      "ja": "曲のイントロを聴いて\n曲名をいち早く当てよう",
+      "ko": "곡의 인트로를 듣고\n곡명을 누구보다 빨리 맞혀 보세요",
+      "note": "ゲーム名の下の説明 (2 行)",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "听歌曲的前奏\n抢先猜出歌名"
+    },
+    "home.open_store": {
+      "en": "Open in the App Store",
+      "ja": "App Store で開く",
+      "ko": "App Store에서 열기",
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "在 App Store 中打开"
+    },
+    "home.preview_note": {
+      "en": "Plays the intro part of each song's 30-second preview. Songs without a preview aren't used for questions.",
+      "ja": "各曲の30秒プレビューからイントロ部分を再生します。プレビューを持たない曲は出題対象外です。",
+      "ko": "각 곡의 30초 미리 듣기에서 인트로 부분을 재생해요. 미리 듣기가 없는 곡은 출제되지 않아요.",
+      "note": "お知らせの本文",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "从每首歌的30秒试听中播放前奏部分。没有试听的歌曲不会出题。"
+    },
+    "home.preview_title": {
+      "en": "Questions use preview playback",
+      "ja": "プレビュー再生で出題します",
+      "ko": "미리 듣기로 출제해요",
+      "note": "お知らせの見出し",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "使用试听播放出题"
+    },
+    "home.start": {
+      "en": "Start game",
+      "ja": "ゲームをはじめる",
+      "ko": "게임 시작",
+      "note": "イントロドン",
+      "zh-Hans": "开始游戏"
+    },
+    "loading": {
+      "en": "Creating questions...",
+      "ja": "問題を生成中...",
+      "ko": "문제 만드는 중...",
+      "note": "イントロドン",
+      "zh-Hans": "正在生成题目…"
+    },
+    "mode.all": {
+      "en": "All-song challenge",
+      "ja": "全曲チャレンジ",
+      "ko": "전곡 챌린지",
+      "note": "モード名",
+      "zh-Hans": "全曲挑战"
+    },
+    "mode.all_note": {
+      "en": "Play through every song for time and accuracy",
+      "ja": "全曲出し切るまで・タイムと正答率を競う",
+      "ko": "모든 곡이 나올 때까지 · 타임과 정답률로 승부",
+      "note": "イントロドン",
+      "zh-Hans": "直到出完所有歌曲、比拼用时和正确率"
+    },
+    "mode.normal": {
+      "en": "Normal",
+      "ja": "ノーマル",
+      "ko": "노멀",
+      "note": "モード名",
+      "zh-Hans": "普通"
+    },
+    "mode.normal_note": {
+      "en": "Play a set number of questions",
+      "ja": "決めた問題数で挑戦",
+      "ko": "정한 문제 수만큼 도전",
+      "note": "イントロドン",
+      "zh-Hans": "挑战设定的题数"
+    },
+    "mode.party": {
+      "en": "Party battle",
+      "ja": "パーティ対戦",
+      "ko": "파티 대전",
+      "note": "モード名",
+      "zh-Hans": "派对对战"
+    },
+    "mode.party_note": {
+      "en": "2 players on 1 device, split screen, first to buzz in",
+      "ja": "1台2人・分割画面で早押し",
+      "ko": "한 기기로 둘이서 · 화면을 나눠 먼저 누르기",
+      "note": "イントロドン",
+      "zh-Hans": "1台设备2人、分屏抢答"
+    },
+    "mode.rush": {
+      "en": "Rush",
+      "ja": "ラッシュ",
+      "ko": "러시",
+      "note": "モード名",
+      "zh-Hans": "冲刺"
+    },
+    "mode.rush_note": {
+      "en": "How many can you get right before time runs out?",
+      "ja": "制限時間内に何問正解できるか",
+      "ko": "제한 시간 안에 정답을 몇 개나 맞힐까",
+      "note": "イントロドン",
+      "zh-Hans": "限时内能答对几题"
+    },
+    "party.again": {
+      "en": "Play again",
+      "ja": "もう一度",
+      "ko": "다시 하기",
+      "note": "同じ設定でもう 1 回対戦するボタン",
+      "zh-Hans": "再来一局"
+    },
+    "party.answer": {
+      "en": "Correct answer",
+      "ja": "正解",
+      "ko": "정답",
+      "note": "下に正しい曲名が出る見出し",
+      "zh-Hans": "正确答案"
+    },
+    "party.answering": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "en": "{name} is answering",
+      "ja": "{name} 回答中",
+      "ko": "{name} 답하는 중",
+      "note": "name は 1P / 2P",
+      "zh-Hans": "{name} 作答中"
+    },
+    "party.buzz": {
+      "en": "Tap to buzz in!",
+      "ja": "タップで早押し！",
+      "ko": "먼저 탭하세요!",
+      "note": "イントロドン",
+      "zh-Hans": "轻点抢答！"
+    },
+    "party.buzzed": {
+      "en": "You buzzed in! Answer now",
+      "ja": "早押し成立！回答してください",
+      "ko": "먼저 눌렀어요! 답을 골라 주세요",
+      "note": "イントロドン",
+      "zh-Hans": "抢答成功！请作答"
+    },
+    "party.correct_point": {
+      "en": "Correct! +1",
+      "ja": "正解！ +1",
+      "ko": "정답! +1",
+      "note": "イントロドン",
+      "zh-Hans": "答对了！ +1"
+    },
+    "party.draw": {
+      "en": "Draw",
+      "ja": "引き分け",
+      "ko": "무승부",
+      "note": "イントロドン",
+      "zh-Hans": "平局"
+    },
+    "party.give_up": {
+      "en": "I don't know",
+      "ja": "わからない",
+      "ko": "모르겠어요",
+      "note": "降参するボタン",
+      "zh-Hans": "不知道"
+    },
+    "party.leave": {
+      "en": "Leave",
+      "ja": "退出",
+      "ko": "나가기",
+      "note": "イントロドン",
+      "zh-Hans": "退出"
+    },
+    "party.next_round": {
+      "en": "Next round",
+      "ja": "次のラウンドへ",
+      "ko": "다음 라운드",
+      "note": "イントロドン",
+      "zh-Hans": "下一轮"
+    },
+    "party.opponent_answering": {
+      "en": "The other player is answering…",
+      "ja": "相手が回答中…",
+      "ko": "상대가 답하는 중…",
+      "note": "イントロドン",
+      "zh-Hans": "对手作答中…"
+    },
+    "party.play.a11y": {
+      "en": "Tap to play from the start. Touch and hold to keep playing",
+      "ja": "タップで頭から再生します。長押しの間は流し続けます",
+      "ko": "탭하면 처음부터 재생돼요. 길게 눌러 두면 계속 재생돼요",
+      "note": "イントロドン",
+      "zh-Hans": "轻点从头播放。按住时会一直播放"
+    },
+    "party.play_from_start": {
+      "en": "Play from start",
+      "ja": "頭から再生",
+      "ko": "처음부터 재생",
+      "note": "イントロドン",
+      "zh-Hans": "从头播放"
+    },
+    "party.quit.a11y": {
+      "en": "Quit battle",
+      "ja": "対戦を終了",
+      "ko": "대전 끝내기",
+      "note": "× ボタンの読み上げ",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "结束对战"
+    },
+    "party.quit_confirm": {
+      "en": "Quit the battle?",
+      "ja": "対戦を終了しますか？",
+      "ko": "대전을 끝낼까요?",
+      "note": "イントロドン",
+      "zh-Hans": "要结束对战吗？"
+    },
+    "party.see_result": {
+      "en": "See results",
+      "ja": "結果を見る",
+      "ko": "결과 보기",
+      "note": "イントロドン",
+      "zh-Hans": "查看结果"
+    },
+    "party.winner": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "en": "{name} wins!",
+      "ja": "{name} の勝ち！",
+      "ko": "{name} 승리!",
+      "note": "name は 1P / 2P",
+      "zh-Hans": "{name} 获胜！"
+    },
+    "playback.full": {
+      "en": "Full playback",
+      "ja": "フル再生",
+      "ko": "전곡 재생",
+      "note": "曲そのものを Apple Music で流す方式",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "完整播放"
+    },
+    "playback.full_note": {
+      "en": "Real intro (subscription required)",
+      "ja": "実イントロ(要サブスク)",
+      "ko": "실제 인트로 (구독 필요)",
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "真实前奏（需订阅）"
+    },
+    "playback.preview": {
+      "en": "Preview",
+      "ja": "プレビュー",
+      "ko": "미리 듣기",
+      "note": "30 秒の試聴音源を流す方式",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "试听"
+    },
+    "playback.preview_note": {
+      "en": "30 sec, quick to play",
+      "ja": "30秒・サクサク",
+      "ko": "30초 · 빠르게 진행",
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "30秒、轻快流畅"
+    },
+    "result.accuracy": {
+      "args": [
+        {
+          "name": "percent",
+          "type": "int"
+        }
+      ],
+      "en": "{percent}% accuracy",
+      "ja": "正答率 {percent}%",
+      "ko": "정답률 {percent}%",
+      "note": "結果の画面",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "正确率 {percent}%"
+    },
+    "result.all": {
+      "en": "All results",
+      "ja": "全問の結果",
+      "ko": "전체 문제 결과",
+      "note": "結果の一覧の見出し",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "全部题目的结果"
+    },
+    "result.answered": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ],
+      "en": "Answered: {title}",
+      "ja": "回答: {title}",
+      "ko": "내 답: {title}",
+      "note": "間違えて選んだ曲名",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "作答：{title}"
+    },
+    "result.best_score_banner": {
+      "en": "New best score!",
+      "ja": "ベストスコア更新！",
+      "ko": "최고 점수 경신!",
+      "note": "結果の画面の帯",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "刷新最高得分！"
+    },
+    "result.best_time": {
+      "en": "New best time",
+      "ja": "ベストタイム更新",
+      "ko": "최고 타임 경신",
+      "note": "判子",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "刷新最佳用时"
+    },
+    "result.best_time_banner": {
+      "en": "New best time!",
+      "ja": "ベストタイム更新！",
+      "ko": "최고 타임 경신!",
+      "note": "結果の画面の帯",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "刷新最佳用时！"
+    },
+    "result.praise_close": {
+      "en": "So close!",
+      "ja": "もう少し！",
+      "ko": "조금만 더!",
+      "note": "正答率 40% 以上",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "就差一点！"
+    },
+    "result.praise_good": {
+      "en": "Not bad!",
+      "ja": "なかなか！",
+      "ko": "꽤 잘했어요!",
+      "note": "正答率 60% 以上",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "相当不错！"
+    },
+    "result.praise_great": {
+      "en": "Great!",
+      "ja": "すごい！",
+      "ko": "굉장해요!",
+      "note": "正答率 80% 以上",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "真厉害！"
+    },
+    "result.praise_perfect": {
+      "en": "Perfect! 🎵",
+      "ja": "パーフェクト! 🎵",
+      "ko": "퍼펙트! 🎵",
+      "note": "正答率 100%",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "完美！ 🎵"
+    },
+    "result.praise_practice": {
+      "en": "Keep practicing!",
+      "ja": "練習あるのみ！",
+      "ko": "연습만이 살길!",
+      "note": "正答率 40% 未満",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "多多练习！"
+    },
+    "result.rush": {
+      "args": [
+        {
+          "name": "seconds",
+          "type": "int"
+        }
+      ],
+      "en": "Rush, {seconds} sec",
+      "ja": "ラッシュ {seconds}秒",
+      "ko": "러시 {seconds}초",
+      "note": "モード名と制限時間",
+      "zh-Hans": "冲刺 {seconds}秒"
+    },
+    "result.share.a11y": {
+      "en": "Share results as an image",
+      "ja": "結果を画像でシェア",
+      "ko": "결과를 이미지로 공유",
+      "note": "シェアのボタンの読み上げ",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "以图片分享结果"
+    },
+    "result.skipped": {
+      "en": "Skipped",
+      "ja": "スキップ",
+      "ko": "건너뜀",
+      "note": "答えずに飛ばした問題の「あなたの回答」に出る",
+      "zh-Hans": "跳过"
+    },
+    "result.time": {
+      "en": "Time",
+      "ja": "タイム",
+      "ko": "타임",
+      "note": "かかった時間の見出し",
+      "zh-Hans": "用时"
+    },
+    "result.title": {
+      "args": [
+        {
+          "name": "mode",
+          "type": "string"
+        }
+      ],
+      "en": "Intro Quiz · {mode}",
+      "ja": "イントロドン · {mode}",
+      "ko": "인트로돈 · {mode}",
+      "note": "mode はモード名",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "听前奏猜歌 · {mode}"
+    },
+    "result.to_home": {
+      "en": "Back to home",
+      "ja": "ホームに戻る",
+      "ko": "홈으로",
+      "note": "イントロドンの最初の画面に戻るボタン",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "返回主页"
+    },
+    "setup.advanced": {
+      "en": "Advanced settings",
+      "ja": "詳細設定",
+      "ko": "상세 설정",
+      "note": "見出し",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "详细设置"
+    },
+    "setup.all_note": {
+      "en": "Keep going until you've played every song in the selected range. Aim for the best time and accuracy.",
+      "ja": "選択した出題範囲の全曲を出し切るまで挑戦。タイムと正答率を競います。",
+      "ko": "선택한 출제 범위의 모든 곡이 나올 때까지 도전해요. 타임과 정답률을 겨뤄요.",
+      "note": "イントロドン",
+      "zh-Hans": "挑战到所选出题范围内的歌曲全部出完。比拼用时和正确率。"
+    },
+    "setup.answer_mode": {
+      "en": "Answer method",
+      "ja": "回答方式",
+      "ko": "답변 방식",
+      "note": "見出し",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "作答方式"
+    },
+    "setup.count": {
+      "en": "Number of questions",
+      "ja": "問題数",
+      "ko": "문제 수",
+      "note": "見出し",
+      "zh-Hans": "题数"
+    },
+    "setup.duration": {
+      "en": "Playback length",
+      "ja": "再生時間",
+      "ko": "재생 시간",
+      "note": "イントロドン",
+      "zh-Hans": "播放时长"
+    },
+    "setup.error": {
+      "args": [
+        {
+          "name": "reason",
+          "type": "string"
+        }
+      ],
+      "en": "Error: {reason}",
+      "ja": "エラー: {reason}",
+      "ko": "오류: {reason}",
+      "note": "reason は OS のエラー文",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "错误：{reason}"
+    },
+    "setup.level": {
+      "en": "Difficulty (intro playback length)",
+      "ja": "難易度 (イントロ再生時間)",
+      "ko": "난이도 (인트로 재생 시간)",
+      "note": "見出し",
+      "zh-Hans": "难度（前奏播放时长）"
+    },
+    "setup.mode": {
+      "en": "Mode",
+      "ja": "モード",
+      "ko": "모드",
+      "note": "見出し",
+      "zh-Hans": "模式"
+    },
+    "setup.need_more": {
+      "en": "You need at least 4 songs with previews for questions. Select more brands.",
+      "ja": "出題するにはプレビュー付きの曲が最低 4 曲必要です。ブランドの選択を増やしてください。",
+      "ko": "출제하려면 미리 듣기가 있는 곡이 최소 4곡 필요해요. 브랜드를 더 선택해 주세요.",
+      "note": "候補が足りないときの説明",
+      "platforms": [
+        "android"
+      ],
+      "zh-Hans": "出题至少需要4首可试听的歌曲。请多选几个企划。"
+    },
+    "setup.no_songs": {
+      "en": "No songs found. Try adding more brands.",
+      "ja": "対象の曲が見つかりませんでした。ブランドを増やしてお試しください。",
+      "ko": "해당하는 곡을 찾지 못했어요. 브랜드를 늘려서 다시 시도해 주세요.",
+      "note": "イントロドン",
+      "zh-Hans": "未找到对应的歌曲。请多选几个企划再试。"
+    },
+    "setup.play": {
+      "en": "Play",
+      "ja": "再生",
+      "ko": "재생",
+      "note": "流す秒数の下の一言 (「2秒 / 再生」)",
+      "zh-Hans": "播放"
+    },
+    "setup.playback": {
+      "en": "Playback method",
+      "ja": "再生方式",
+      "ko": "재생 방식",
+      "note": "見出し",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "播放方式"
+    },
+    "setup.preset": {
+      "en": "Song list filter",
+      "ja": "曲一覧の絞り込み",
+      "ko": "곡 목록 필터",
+      "note": "曲一覧の絞り込みから来たときの出題範囲の名前",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "歌曲列表的筛选"
+    },
+    "setup.preset_count": {
+      "args": [
+        {
+          "name": "songs",
+          "type": "int"
+        }
+      ],
+      "en": "Questions from {songs} songs",
+      "ja": "{songs}曲から出題",
+      "ko": "{songs}곡에서 출제",
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "从{songs}首中出题"
+    },
+    "setup.range": {
+      "en": "Question range",
+      "ja": "出題範囲",
+      "ko": "출제 범위",
+      "note": "見出し",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "出题范围"
+    },
+    "setup.range_by_brand": {
+      "en": "Filter by brand",
+      "ja": "ブランドで絞る",
+      "ko": "브랜드로 필터",
+      "note": "見出しの横の一言",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "按企划筛选"
+    },
+    "setup.range_change": {
+      "en": "Change question range",
+      "ja": "出題範囲を変更",
+      "ko": "출제 범위 변경",
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "更改出题范围"
+    },
+    "setup.range_refine": {
+      "en": "Filter questions by tag, my idol, or search",
+      "ja": "タグ・担当・検索で絞り込んで出題",
+      "ko": "태그·담당·검색 필터로 출제",
+      "note": "曲一覧を開いて絞り込むボタン",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "按标签、担当、搜索筛选后出题"
+    },
+    "setup.rounds": {
+      "en": "Number of rounds",
+      "ja": "ラウンド数",
+      "ko": "라운드 수",
+      "note": "見出し",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "回合数"
+    },
+    "setup.seconds": {
+      "args": [
+        {
+          "name": "seconds",
+          "type": "string"
+        }
+      ],
+      "en": "{seconds} sec",
+      "ja": "{seconds}秒",
+      "ko": "{seconds}초",
+      "note": "イントロを流す秒数",
+      "zh-Hans": "{seconds}秒"
+    },
+    "setup.start": {
+      "en": "Start",
+      "ja": "スタート",
+      "ko": "시작",
+      "note": "ゲームを始めるボタン",
+      "zh-Hans": "开始"
+    },
+    "setup.super_intro": {
+      "en": "Super Intro",
+      "ja": "超イントロ",
+      "ko": "초단 인트로",
+      "note": "1 秒未満だけ流す難しい設定",
+      "zh-Hans": "超短前奏"
+    },
+    "setup.time_limit": {
+      "en": "Time limit",
+      "ja": "制限時間",
+      "ko": "제한 시간",
+      "note": "見出し",
+      "zh-Hans": "限时"
+    },
+    "setup.title": {
+      "en": "Settings",
+      "ja": "設定",
+      "ko": "설정",
+      "note": "画面の題",
+      "zh-Hans": "设置"
+    },
+    "title": {
+      "en": "Intro Quiz",
+      "ja": "イントロドン",
+      "ko": "인트로돈",
+      "note": "ゲーム名",
+      "zh-Hans": "听前奏猜歌"
+    },
+    "unit.questions": {
+      "en": "questions",
+      "ja": "問",
+      "ko": "문제",
+      "note": "数の下に付く単位",
+      "zh-Hans": "题"
+    },
+    "unit.seconds": {
+      "en": "sec",
+      "ja": "秒",
+      "ko": "초",
+      "note": "数の下に付く単位",
+      "zh-Hans": "秒"
+    },
+    "voice.denied": {
+      "en": "Allow Microphone and Speech Recognition in the Settings app",
+      "ja": "設定アプリでマイクと音声認識を許可してください",
+      "ko": "설정 앱에서 마이크와 음성 인식을 허용해 주세요",
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "请在系统设置中允许麦克风和语音识别"
+    },
+    "voice.denied_note": {
+      "en": "Allow access to “Microphone” and “Speech Recognition” in the Settings app.",
+      "ja": "設定アプリから「マイク」と「音声認識」の権限を許可してください。",
+      "ko": "설정 앱에서 “마이크”와 “음성 인식” 권한을 허용해 주세요.",
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "请在系统设置中允许“麦克风”和“语音识别”权限。"
+    },
+    "voice.denied_title": {
+      "en": "Allow Speech Recognition",
+      "ja": "音声認識を許可してください",
+      "ko": "음성 인식을 허용해 주세요",
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "请允许语音识别"
+    },
+    "voice.listening": {
+      "en": "Listening… Say the song title",
+      "ja": "聴取中… 曲名を声で答えてください",
+      "ko": "듣는 중… 곡명을 말해 주세요",
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "正在聆听… 请说出歌名作答"
+    },
+    "voice.start": {
+      "en": "Answer by mic",
+      "ja": "マイクで回答",
+      "ko": "마이크로 답하기",
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "用麦克风作答"
+    },
+    "voice.stop": {
+      "en": "Stop listening",
+      "ja": "聴取を停止",
+      "ko": "듣기 중지",
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "停止聆听"
+    },
+    "voice.tap": {
+      "en": "Tap the mic to answer",
+      "ja": "マイクをタップして回答",
+      "ko": "마이크를 탭하고 답하기",
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "轻点麦克风作答"
+    },
+    "voice.tap_first": {
+      "en": "Tap the mic to answer by voice",
+      "ja": "マイクをタップして声で回答",
+      "ko": "마이크를 탭하고 목소리로 답하기",
+      "note": "イントロドン",
+      "platforms": [
+        "ios"
+      ],
+      "zh-Hans": "轻点麦克风，用语音作答"
+    }
+  }
+}

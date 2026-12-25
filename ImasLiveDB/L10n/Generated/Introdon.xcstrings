@@ -1,0 +1,1866 @@
+{
+  "sourceLanguage" : "ja",
+  "strings" : {
+    "introdon.answer.choices" : {
+      "comment" : "イントロドン (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4択"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4지선다"
+          }
+        }
+      }
+    },
+    "introdon.answer.choices_note" : {
+      "comment" : "イントロドン (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タップで回答"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "탭해서 답하기"
+          }
+        }
+      }
+    },
+    "introdon.answer.voice" : {
+      "comment" : "声で答える方式 (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "音声判定"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "음성 인식"
+          }
+        }
+      }
+    },
+    "introdon.answer.voice_note" : {
+      "comment" : "イントロドン (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "声で曲名を回答"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "목소리로 곡명 답하기"
+          }
+        }
+      }
+    },
+    "introdon.auth.allow" : {
+      "comment" : "許可を求めるボタン (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Music を許可する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Music 허용하기"
+          }
+        }
+      }
+    },
+    "introdon.auth.needed" : {
+      "comment" : "イントロドン (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Music が未認証です"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Music 접근이 허용되지 않았어요"
+          }
+        }
+      }
+    },
+    "introdon.game.all_position" : {
+      "comment" : "何曲目か / 全曲数 (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全曲チャレンジ · %1$@ / %2$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전곡 챌린지 · %1$@ / %2$@"
+          }
+        }
+      }
+    },
+    "introdon.game.answered" : {
+      "comment" : "イントロドン (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "全 %1$@ 問中 %arg 問 回答済み"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "총 %1$@문제 중 %arg문제 답변"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "introdon.game.buzz_hint" : {
+      "comment" : "イントロドン (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "わかったらタップ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "알겠으면 탭"
+          }
+        }
+      }
+    },
+    "introdon.game.combo" : {
+      "comment" : "イントロドン (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg 連続正解中"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg연속 정답 중"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "introdon.game.elapsed" : {
+      "comment" : "label は「再生」 (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@秒"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@초"
+          }
+        }
+      }
+    },
+    "introdon.game.next_song" : {
+      "comment" : "この曲を飛ばすボタン (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次の曲"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음 곡"
+          }
+        }
+      }
+    },
+    "introdon.game.pick_title" : {
+      "comment" : "イントロドン (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲名を選んでください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡명을 골라 주세요"
+          }
+        }
+      }
+    },
+    "introdon.game.playing" : {
+      "comment" : "流した秒数の前に付く言葉 (「再生 3.2秒」) (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再生"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "재생"
+          }
+        }
+      }
+    },
+    "introdon.game.progress" : {
+      "comment" : "イントロドン (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg 曲目まで · %2$@ 曲正解"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg곡째까지 · %2$@곡 정답"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "introdon.game.question" : {
+      "comment" : "イントロドン (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲名は？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡명은?"
+          }
+        }
+      }
+    },
+    "introdon.game.quit" : {
+      "comment" : "確かめのボタン (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "終了"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "끝내기"
+          }
+        }
+      }
+    },
+    "introdon.game.quit.a11y" : {
+      "comment" : "× ボタンの読み上げ (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ゲームを終了"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "게임 끝내기"
+          }
+        }
+      }
+    },
+    "introdon.game.quit_confirm" : {
+      "comment" : "イントロドン (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ゲームを終了しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "게임을 끝낼까요?"
+          }
+        }
+      }
+    },
+    "introdon.game.replay" : {
+      "comment" : "イントロを頭から流し直すボタン (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "もう一度"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다시 듣기"
+          }
+        }
+      }
+    },
+    "introdon.game.rush_left.a11y" : {
+      "comment" : "イントロドン (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ラッシュ 残り%1$@秒"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "러시 %1$@초 남음"
+          }
+        }
+      }
+    },
+    "introdon.game.say_title" : {
+      "comment" : "イントロドン (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲名を声で答えてください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡명을 목소리로 말해 주세요"
+          }
+        }
+      }
+    },
+    "introdon.home.battle" : {
+      "comment" : "見出し (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "対戦モード"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "대전 모드"
+          }
+        }
+      }
+    },
+    "introdon.home.battle_note" : {
+      "comment" : "イントロドン (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "姉妹アプリ「イントロドン」でローカル・オンライン対戦ができます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "자매 앱 “인트로돈”에서 로컬·온라인 대전을 할 수 있어요"
+          }
+        }
+      }
+    },
+    "introdon.home.battle_title" : {
+      "comment" : "イントロドン (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "友達と対戦したい方へ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "친구와 겨루고 싶다면"
+          }
+        }
+      }
+    },
+    "introdon.home.lead" : {
+      "comment" : "イントロドン (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Music のイントロを聴いて曲名をいち早く当てよう"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Music 인트로를 듣고 곡명을 누구보다 빨리 맞혀 보세요"
+          }
+        }
+      }
+    },
+    "introdon.home.open_store" : {
+      "comment" : "イントロドン (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Store で開く"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Store에서 열기"
+          }
+        }
+      }
+    },
+    "introdon.home.start" : {
+      "comment" : "イントロドン (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ゲームをはじめる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "게임 시작"
+          }
+        }
+      }
+    },
+    "introdon.loading" : {
+      "comment" : "イントロドン (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "問題を生成中..."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "문제 만드는 중..."
+          }
+        }
+      }
+    },
+    "introdon.mode.all" : {
+      "comment" : "モード名 (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全曲チャレンジ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전곡 챌린지"
+          }
+        }
+      }
+    },
+    "introdon.mode.all_note" : {
+      "comment" : "イントロドン (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全曲出し切るまで・タイムと正答率を競う"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모든 곡이 나올 때까지 · 타임과 정답률로 승부"
+          }
+        }
+      }
+    },
+    "introdon.mode.normal" : {
+      "comment" : "モード名 (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ノーマル"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "노멀"
+          }
+        }
+      }
+    },
+    "introdon.mode.normal_note" : {
+      "comment" : "イントロドン (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "決めた問題数で挑戦"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "정한 문제 수만큼 도전"
+          }
+        }
+      }
+    },
+    "introdon.mode.party" : {
+      "comment" : "モード名 (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パーティ対戦"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "파티 대전"
+          }
+        }
+      }
+    },
+    "introdon.mode.party_note" : {
+      "comment" : "イントロドン (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1台2人・分割画面で早押し"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "한 기기로 둘이서 · 화면을 나눠 먼저 누르기"
+          }
+        }
+      }
+    },
+    "introdon.mode.rush" : {
+      "comment" : "モード名 (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ラッシュ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "러시"
+          }
+        }
+      }
+    },
+    "introdon.mode.rush_note" : {
+      "comment" : "イントロドン (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "制限時間内に何問正解できるか"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "제한 시간 안에 정답을 몇 개나 맞힐까"
+          }
+        }
+      }
+    },
+    "introdon.party.again" : {
+      "comment" : "同じ設定でもう 1 回対戦するボタン (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "もう一度"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다시 하기"
+          }
+        }
+      }
+    },
+    "introdon.party.answer" : {
+      "comment" : "下に正しい曲名が出る見出し (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正解"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "정답"
+          }
+        }
+      }
+    },
+    "introdon.party.answering" : {
+      "comment" : "name は 1P / 2P (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 回答中"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 답하는 중"
+          }
+        }
+      }
+    },
+    "introdon.party.buzz" : {
+      "comment" : "イントロドン (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タップで早押し！"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "먼저 탭하세요!"
+          }
+        }
+      }
+    },
+    "introdon.party.buzzed" : {
+      "comment" : "イントロドン (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "早押し成立！回答してください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "먼저 눌렀어요! 답을 골라 주세요"
+          }
+        }
+      }
+    },
+    "introdon.party.correct_point" : {
+      "comment" : "イントロドン (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正解！ +1"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "정답! +1"
+          }
+        }
+      }
+    },
+    "introdon.party.draw" : {
+      "comment" : "イントロドン (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "引き分け"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "무승부"
+          }
+        }
+      }
+    },
+    "introdon.party.give_up" : {
+      "comment" : "降参するボタン (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "わからない"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모르겠어요"
+          }
+        }
+      }
+    },
+    "introdon.party.leave" : {
+      "comment" : "イントロドン (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "退出"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "나가기"
+          }
+        }
+      }
+    },
+    "introdon.party.next_round" : {
+      "comment" : "イントロドン (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次のラウンドへ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음 라운드"
+          }
+        }
+      }
+    },
+    "introdon.party.opponent_answering" : {
+      "comment" : "イントロドン (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "相手が回答中…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "상대가 답하는 중…"
+          }
+        }
+      }
+    },
+    "introdon.party.play.a11y" : {
+      "comment" : "イントロドン (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タップで頭から再生します。長押しの間は流し続けます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "탭하면 처음부터 재생돼요. 길게 눌러 두면 계속 재생돼요"
+          }
+        }
+      }
+    },
+    "introdon.party.play_from_start" : {
+      "comment" : "イントロドン (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "頭から再生"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "처음부터 재생"
+          }
+        }
+      }
+    },
+    "introdon.party.quit.a11y" : {
+      "comment" : "× ボタンの読み上げ (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "対戦を終了"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "대전 끝내기"
+          }
+        }
+      }
+    },
+    "introdon.party.quit_confirm" : {
+      "comment" : "イントロドン (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "対戦を終了しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "대전을 끝낼까요?"
+          }
+        }
+      }
+    },
+    "introdon.party.see_result" : {
+      "comment" : "イントロドン (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "結果を見る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "결과 보기"
+          }
+        }
+      }
+    },
+    "introdon.party.winner" : {
+      "comment" : "name は 1P / 2P (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ の勝ち！"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 승리!"
+          }
+        }
+      }
+    },
+    "introdon.playback.full" : {
+      "comment" : "曲そのものを Apple Music で流す方式 (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フル再生"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전곡 재생"
+          }
+        }
+      }
+    },
+    "introdon.playback.full_note" : {
+      "comment" : "イントロドン (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "実イントロ(要サブスク)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "실제 인트로 (구독 필요)"
+          }
+        }
+      }
+    },
+    "introdon.playback.preview" : {
+      "comment" : "30 秒の試聴音源を流す方式 (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プレビュー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미리 듣기"
+          }
+        }
+      }
+    },
+    "introdon.playback.preview_note" : {
+      "comment" : "イントロドン (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30秒・サクサク"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30초 · 빠르게 진행"
+          }
+        }
+      }
+    },
+    "introdon.result.best_time" : {
+      "comment" : "判子 (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ベストタイム更新"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "최고 타임 경신"
+          }
+        }
+      }
+    },
+    "introdon.result.rush" : {
+      "comment" : "モード名と制限時間 (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ラッシュ %1$@秒"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "러시 %1$@초"
+          }
+        }
+      }
+    },
+    "introdon.result.share.a11y" : {
+      "comment" : "シェアのボタンの読み上げ (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "結果を画像でシェア"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "결과를 이미지로 공유"
+          }
+        }
+      }
+    },
+    "introdon.result.skipped" : {
+      "comment" : "答えずに飛ばした問題の「あなたの回答」に出る (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スキップ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "건너뜀"
+          }
+        }
+      }
+    },
+    "introdon.result.time" : {
+      "comment" : "かかった時間の見出し (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タイム"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "타임"
+          }
+        }
+      }
+    },
+    "introdon.result.title" : {
+      "comment" : "mode はモード名 (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "イントロドン · %1$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "인트로돈 · %1$@"
+          }
+        }
+      }
+    },
+    "introdon.setup.advanced" : {
+      "comment" : "見出し (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "詳細設定"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "상세 설정"
+          }
+        }
+      }
+    },
+    "introdon.setup.all_note" : {
+      "comment" : "イントロドン (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選択した出題範囲の全曲を出し切るまで挑戦。タイムと正答率を競います。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "선택한 출제 범위의 모든 곡이 나올 때까지 도전해요. 타임과 정답률을 겨뤄요."
+          }
+        }
+      }
+    },
+    "introdon.setup.answer_mode" : {
+      "comment" : "見出し (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回答方式"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "답변 방식"
+          }
+        }
+      }
+    },
+    "introdon.setup.count" : {
+      "comment" : "見出し (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "問題数"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "문제 수"
+          }
+        }
+      }
+    },
+    "introdon.setup.duration" : {
+      "comment" : "イントロドン (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再生時間"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "재생 시간"
+          }
+        }
+      }
+    },
+    "introdon.setup.error" : {
+      "comment" : "reason は OS のエラー文 (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "エラー: %1$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오류: %1$@"
+          }
+        }
+      }
+    },
+    "introdon.setup.level" : {
+      "comment" : "見出し (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "難易度 (イントロ再生時間)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "난이도 (인트로 재생 시간)"
+          }
+        }
+      }
+    },
+    "introdon.setup.mode" : {
+      "comment" : "見出し (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "モード"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모드"
+          }
+        }
+      }
+    },
+    "introdon.setup.no_songs" : {
+      "comment" : "イントロドン (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "対象の曲が見つかりませんでした。ブランドを増やしてお試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "해당하는 곡을 찾지 못했어요. 브랜드를 늘려서 다시 시도해 주세요."
+          }
+        }
+      }
+    },
+    "introdon.setup.play" : {
+      "comment" : "流す秒数の下の一言 (「2秒 / 再生」) (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再生"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "재생"
+          }
+        }
+      }
+    },
+    "introdon.setup.playback" : {
+      "comment" : "見出し (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再生方式"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "재생 방식"
+          }
+        }
+      }
+    },
+    "introdon.setup.preset" : {
+      "comment" : "曲一覧の絞り込みから来たときの出題範囲の名前 (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲一覧の絞り込み"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡 목록 필터"
+          }
+        }
+      }
+    },
+    "introdon.setup.preset_count" : {
+      "comment" : "イントロドン (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@曲から出題"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@곡에서 출제"
+          }
+        }
+      }
+    },
+    "introdon.setup.range" : {
+      "comment" : "見出し (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出題範囲"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "출제 범위"
+          }
+        }
+      }
+    },
+    "introdon.setup.range_by_brand" : {
+      "comment" : "見出しの横の一言 (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ブランドで絞る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "브랜드로 필터"
+          }
+        }
+      }
+    },
+    "introdon.setup.range_change" : {
+      "comment" : "イントロドン (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出題範囲を変更"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "출제 범위 변경"
+          }
+        }
+      }
+    },
+    "introdon.setup.range_refine" : {
+      "comment" : "曲一覧を開いて絞り込むボタン (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タグ・担当・検索で絞り込んで出題"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "태그·담당·검색 필터로 출제"
+          }
+        }
+      }
+    },
+    "introdon.setup.rounds" : {
+      "comment" : "見出し (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ラウンド数"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "라운드 수"
+          }
+        }
+      }
+    },
+    "introdon.setup.seconds" : {
+      "comment" : "イントロを流す秒数 (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@秒"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@초"
+          }
+        }
+      }
+    },
+    "introdon.setup.start" : {
+      "comment" : "ゲームを始めるボタン (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スタート"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시작"
+          }
+        }
+      }
+    },
+    "introdon.setup.super_intro" : {
+      "comment" : "1 秒未満だけ流す難しい設定 (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "超イントロ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "초단 인트로"
+          }
+        }
+      }
+    },
+    "introdon.setup.time_limit" : {
+      "comment" : "見出し (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "制限時間"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "제한 시간"
+          }
+        }
+      }
+    },
+    "introdon.setup.title" : {
+      "comment" : "画面の題 (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설정"
+          }
+        }
+      }
+    },
+    "introdon.title" : {
+      "comment" : "ゲーム名 (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "イントロドン"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "인트로돈"
+          }
+        }
+      }
+    },
+    "introdon.unit.questions" : {
+      "comment" : "数の下に付く単位 (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "問"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "문제"
+          }
+        }
+      }
+    },
+    "introdon.unit.seconds" : {
+      "comment" : "数の下に付く単位 (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "秒"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "초"
+          }
+        }
+      }
+    },
+    "introdon.voice.denied" : {
+      "comment" : "イントロドン (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定アプリでマイクと音声認識を許可してください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설정 앱에서 마이크와 음성 인식을 허용해 주세요"
+          }
+        }
+      }
+    },
+    "introdon.voice.denied_note" : {
+      "comment" : "イントロドン (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定アプリから「マイク」と「音声認識」の権限を許可してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설정 앱에서 “마이크”와 “음성 인식” 권한을 허용해 주세요."
+          }
+        }
+      }
+    },
+    "introdon.voice.denied_title" : {
+      "comment" : "イントロドン (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "音声認識を許可してください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "음성 인식을 허용해 주세요"
+          }
+        }
+      }
+    },
+    "introdon.voice.listening" : {
+      "comment" : "イントロドン (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "聴取中… 曲名を声で答えてください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "듣는 중… 곡명을 말해 주세요"
+          }
+        }
+      }
+    },
+    "introdon.voice.start" : {
+      "comment" : "イントロドン (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "マイクで回答"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "마이크로 답하기"
+          }
+        }
+      }
+    },
+    "introdon.voice.stop" : {
+      "comment" : "イントロドン (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "聴取を停止"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "듣기 중지"
+          }
+        }
+      }
+    },
+    "introdon.voice.tap" : {
+      "comment" : "イントロドン (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "マイクをタップして回答"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "마이크를 탭하고 답하기"
+          }
+        }
+      }
+    },
+    "introdon.voice.tap_first" : {
+      "comment" : "イントロドン (i18n/catalog/introdon.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "マイクをタップして声で回答"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "마이크를 탭하고 목소리로 답하기"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

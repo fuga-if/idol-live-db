@@ -85,7 +85,7 @@ final class PollListViewModel {
         case let (kind?, category?): return "\(kind) · \(category)"
         case let (kind?, nil): return kind
         case let (nil, category?): return category
-        case (nil, nil): return "すべて"
+        case (nil, nil): return String(localized: L10n.Polls.listFilterAll)
         }
     }
 
@@ -311,7 +311,7 @@ final class PollListViewModel {
     }
 
     private static func message(for error: Error) -> String {
-        (error as? APIClientError)?.errorDescription ?? "通信エラー"
+        (error as? APIClientError)?.errorDescription ?? String(localized: L10n.Polls.errorNetwork)
     }
 }
 

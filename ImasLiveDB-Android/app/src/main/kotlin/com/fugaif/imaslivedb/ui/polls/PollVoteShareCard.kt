@@ -38,6 +38,8 @@ import com.fugaif.imaslivedb.data.community.CommunityApi
 import com.fugaif.imaslivedb.data.model.Idol
 import com.fugaif.imaslivedb.data.model.ImasUnit
 import com.fugaif.imaslivedb.data.model.Song
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.share.PosterShareScaffold
 import com.fugaif.imaslivedb.ui.share.ShareCardActionPane
 import com.fugaif.imaslivedb.ui.share.ShareCardRatio
@@ -94,7 +96,7 @@ fun PollVoteShareSheet(
         card = built
     }
 
-    ShareCardSheet(title = "投票をシェア", onDismiss = onDismiss) {
+    ShareCardSheet(title = L10n.Polls.voteShareTitle.resolve(), onDismiss = onDismiss) {
         ShareCardActionPane(
             ratios = listOf(ShareCardRatio.PORTRAIT),
             isPreparingCard = card == null,
@@ -204,7 +206,7 @@ private fun PickSlot(pick: PollVotePick, item: PollResultShareItem?, side: andro
                 )
                 Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text("${pick.voteCount}", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = Color.White.copy(alpha = 0.7f))
-                    Text("票", fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = Color.White.copy(alpha = 0.5f), modifier = Modifier.padding(bottom = 3.dp))
+                    Text(L10n.Polls.unitVotes.resolve(), fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = Color.White.copy(alpha = 0.5f), modifier = Modifier.padding(bottom = 3.dp))
                 }
             }
         }

@@ -8,8 +8,13 @@
 //! 曲順 ([`track_number`]) を同居させているのは、どちらも「セトリの 1 行を読むとき、
 //! 生の列をそのまま出してはいけない」という同じ種類の知識だから。
 
+use crate::domain::display_language::tr;
+
 /// アンコールの見出し。綴りが違っても全部これになる。
 pub const ENCORE_LABEL: &str = "アンコール";
+/// 2 回目・3 回目のアンコールの見出し。
+pub const DOUBLE_ENCORE_LABEL: &str = "ダブルアンコール";
+pub const TRIPLE_ENCORE_LABEL: &str = "トリプルアンコール";
 
 /// 区切り無しの塊にアプリが付ける見出し (Web は見出しを出さない)。
 pub const MAIN_SECTION_HEADING: &str = "本編";
@@ -24,6 +29,15 @@ pub fn section_label(raw: Option<&str>) -> Option<String> {
         return Some(ENCORE_LABEL.to_string());
     }
     Some(label.to_string())
+}
+
+/// 画面に出す見出し。このアプリが付ける言葉だけ表示言語にし、そのライブ固有の区切りはそのまま。
+/// [`section_label`] の値は保存と見分けにも使うので、日本語のまま持っておく。
+pub fn display_heading(label: &str) -> String {
+    [MAIN_SECTION_HEADING, ENCORE_LABEL, DOUBLE_ENCORE_LABEL, TRIPLE_ENCORE_LABEL]
+        .into_iter()
+        .find(|known| *known == label)
+        .map_or_else(|| label.to_string(), |known| tr(known).to_string())
 }
 
 /// セトリ 1 行の区切り。アプリは `starts` の行の前に `heading` の見出しを置くだけにする
@@ -45,7 +59,7 @@ pub fn row_sections<'a>(raws: impl IntoIterator<Item = Option<&'a str>>) -> Vec<
         .map(|raw| {
             let label = section_label(raw);
             let starts = previous.as_ref() != Some(&label);
-            let heading = label.clone().unwrap_or_else(|| MAIN_SECTION_HEADING.to_string());
+            let heading = display_heading(label.as_deref().unwrap_or(MAIN_SECTION_HEADING));
             previous = Some(label);
             RowSection { heading, starts }
         })

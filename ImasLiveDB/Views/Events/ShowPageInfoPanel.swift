@@ -48,7 +48,7 @@ struct ShowPageInfoPanel: View {
                 do {
                     try UserMarkService.shared.setBool(.owned, entity: .event, id: event.id, value: value)
                 } catch {
-                    LocalWriteFailure.report(error, action: "円盤の記録")
+                    LocalWriteFailure.report(error, action: String(localized: L10n.Events.writeOwnedDisc))
                 }
             }
         )
@@ -60,7 +60,7 @@ struct ShowPageInfoPanel: View {
 
             if !tickets.isEmpty {
                 VStack(alignment: .leading, spacing: DS.Space.gapTight) {
-                    ImasSectionHeader("チケット", style: .small)
+                    ImasSectionHeader(String(localized: L10n.Calendar.ticketTitle), style: .small)
                     ImasPriceList(rows: priceRows)
                 }
                 .padding(.horizontal, DS.Space.screen)
@@ -71,10 +71,10 @@ struct ShowPageInfoPanel: View {
 
             if let stats = eventVM.stats {
                 ImasStatGrid(columns: 2) {
-                    ImasStatTile(systemImage: "music.mic", value: "\(stats.showCount)", label: "公演", seed: seed, brand: brandSeed)
-                    ImasStatTile(systemImage: "music.note.list", value: "\(stats.totalSongs)", label: "曲（延べ）", seed: seed, brand: brandSeed)
-                    ImasStatTile(systemImage: "music.note", value: "\(stats.uniqueSongs)", label: "ユニーク曲", seed: seed, brand: brandSeed)
-                    ImasStatTile(systemImage: "person.2", value: "\(stats.castCount)", label: "キャスト", seed: seed, brand: brandSeed)
+                    ImasStatTile(systemImage: "music.mic", value: "\(stats.showCount)", label: String(localized: L10n.Calendar.filterShow), seed: seed, brand: brandSeed)
+                    ImasStatTile(systemImage: "music.note.list", value: "\(stats.totalSongs)", label: String(localized: L10n.Events.infoTotalSongs), seed: seed, brand: brandSeed)
+                    ImasStatTile(systemImage: "music.note", value: "\(stats.uniqueSongs)", label: String(localized: L10n.Events.infoUniqueSongs), seed: seed, brand: brandSeed)
+                    ImasStatTile(systemImage: "person.2", value: "\(stats.castCount)", label: String(localized: L10n.Events.infoCast), seed: seed, brand: brandSeed)
                 }
                 .padding(.horizontal, DS.Space.screen)
             }
@@ -97,7 +97,7 @@ struct ShowPageInfoPanel: View {
             EventReleasesSection(eventId: event.id, seed: seed, brand: brandSeed)
             if eventVM.offersViewingMarks {
                 ImasCardList {
-                    ImasToggleRow(title: "このライブの円盤を持っている", systemImage: "opticaldisc", isOn: ownsDisc)
+                    ImasToggleRow(title: String(localized: L10n.Events.infoOwnsDisc), systemImage: "opticaldisc", isOn: ownsDisc)
                 }
                 .padding(.horizontal, DS.Space.screen)
             }
@@ -108,7 +108,7 @@ struct ShowPageInfoPanel: View {
                     Button {
                         go(.filteredEvents(.brand(id: brand.id, label: brand.shortName)))
                     } label: {
-                        ImasValueRow(key: "ブランド", value: brand.shortName, isLink: true)
+                        ImasValueRow(key: String(localized: L10n.Events.infoBrand), value: brand.shortName, isLink: true)
                     }
                     .buttonStyle(.plain)
                 }
@@ -116,7 +116,7 @@ struct ShowPageInfoPanel: View {
                     Button {
                         go(.filteredEvents(.year(year)))
                     } label: {
-                        ImasValueRow(key: "年度", value: "\(year)年", isLink: true)
+                        ImasValueRow(key: String(localized: L10n.Events.infoYear), value: String(localized: L10n.Events.infoYearValue(year: String(year))), isLink: true)
                     }
                     .buttonStyle(.plain)
                 }
@@ -143,25 +143,25 @@ struct ShowPageInfoPanel: View {
             if let venueLabel = venueDirectory.displayName(for: show) {
                 if let vid = show.venueId {
                     Button { go(.filteredShows(.venue(vid))) } label: {
-                        ImasValueRow(key: "会場", value: venueLabel, isLink: true)
+                        ImasValueRow(key: String(localized: L10n.Events.infoVenue), value: venueLabel, isLink: true)
                     }
                     .buttonStyle(.plain)
                 } else {
-                    ImasValueRow(key: "会場", value: venueLabel)
+                    ImasValueRow(key: String(localized: L10n.Events.infoVenue), value: venueLabel)
                 }
                 ImasRowDivider(inset: DS.Space.rowH)
             }
             // キャパが分かる会場では規模も出す (ホール指定があればホール側を優先)。
             if let cap = venueDirectory.capacity(for: show) {
-                ImasValueRow(key: "キャパ", value: "\(cap.formatted(.number.grouping(.automatic)))人", monospaced: true)
+                ImasValueRow(key: String(localized: L10n.Events.infoCapacity), value: String(localized: L10n.Events.infoCapacityValue(count: cap.formatted(.number.grouping(.automatic)))), monospaced: true)
                 ImasRowDivider(inset: DS.Space.rowH)
             }
             if let stream = show.streamPlatform, !stream.isEmpty {
-                ImasValueRow(key: "配信", value: stream)
+                ImasValueRow(key: String(localized: L10n.Events.infoStream), value: stream)
                 ImasRowDivider(inset: DS.Space.rowH)
             }
             Button { go(.filteredShows(.date(show.date))) } label: {
-                ImasValueRow(key: "日付", value: show.date, isLink: true)
+                ImasValueRow(key: String(localized: L10n.Events.infoDate), value: show.date, isLink: true)
             }
             .buttonStyle(.plain)
         }
@@ -178,12 +178,12 @@ struct ShowPageInfoPanel: View {
                     id: "range-\(range.kind)",
                     label: ticketKindLabel(kind: range.kind),
                     amount: range.label,
-                    note: range.hasEstimate ? "推定含む" : nil
+                    note: range.hasEstimate ? String(localized: L10n.Events.infoPriceEstimated) : nil
                 ))
             }
             for ticket in ticketsForKind(tickets: tickets, kind: range.kind) {
                 let label = range.count > 1
-                    ? (ticket.isEstimate ? "\(ticket.name) (推定)" : ticket.name)
+                    ? (ticket.isEstimate ? String(localized: L10n.Events.infoTicketEstimated(name: ticket.name)) : ticket.name)
                     : "\(ticketKindLabel(kind: range.kind))・\(ticket.name)"
                 // 配信の視聴期間の注記 (公開中/終了などの判定と文言はコア)。
                 let archive = ticketArchive(ticket: ticket, nowEpochSeconds: Int64(Date().timeIntervalSince1970))
@@ -206,12 +206,12 @@ struct ShowPageInfoPanel: View {
         let hasGuideUrl = URL.safeHTTP(string: event.ticketUrl) != nil
         if !eventVM.ticketSales.isEmpty || hasGuideUrl || isFutureEvent {
             VStack(alignment: .leading, spacing: DS.Space.gapTight) {
-                ImasSectionHeader("チケット受付", style: .small)
+                ImasSectionHeader(String(localized: L10n.Events.infoSales), style: .small)
                     .padding(.horizontal, DS.Space.screen)
 
                 if eventVM.ticketSales.isEmpty {
                     ImasCardList {
-                        ImasNote("チケット受付は未登録です")
+                        ImasNote(String(localized: L10n.Events.infoSalesEmpty))
                             .padding(.horizontal, DS.Space.rowH)
                             .padding(.vertical, DS.Space.rowVCompact)
                     }
@@ -226,14 +226,14 @@ struct ShowPageInfoPanel: View {
                     .padding(.horizontal, DS.Space.screen)
 
                     if EditPermission.showEditAffordance {
-                        ImasActionRow(title: "受付を追加", systemImage: "plus.circle") {
+                        ImasActionRow(title: String(localized: L10n.Events.infoSalesAdd), systemImage: "plus.circle") {
                             start(.createTicketSale)
                         }
                         .padding(.horizontal, DS.Space.screen)
                     }
                 }
                 if eventVM.ticketSales.isEmpty, EditPermission.showEditAffordance {
-                    ImasActionRow(title: "受付を追加", systemImage: "plus.circle") {
+                    ImasActionRow(title: String(localized: L10n.Events.infoSalesAdd), systemImage: "plus.circle") {
                         start(.createTicketSale)
                     }
                     .padding(.horizontal, DS.Space.screen)
@@ -241,7 +241,7 @@ struct ShowPageInfoPanel: View {
 
                 if let url = URL.safeHTTP(string: event.ticketUrl) {
                     Link(destination: url) {
-                        ImasNavRow(title: "公式チケットページを開く", systemImage: "ticket", iconTone: .themed)
+                        ImasNavRow(title: String(localized: L10n.Events.infoOpenOfficialTicket), systemImage: "ticket", iconTone: .themed)
                     }
                     .buttonStyle(.plain)
                     .padding(.horizontal, DS.Space.screen)
@@ -282,16 +282,16 @@ struct ShowPageInfoPanel: View {
                 Text(period).imasText(.note)
             }
             if let result = sale.resultLabel {
-                Text("当落発表 \(result)").imasText(.note)
+                Text(String(localized: L10n.Events.infoLotteryResult(date: result))).imasText(.note)
             }
             if !sale.showLabels.isEmpty {
-                Text("対象: \(sale.showLabels.joined(separator: "・"))").imasText(.meta)
+                Text(String(localized: L10n.Events.infoSaleTarget(shows: sale.showLabels.joined(separator: "・")))).imasText(.meta)
             }
             if let url = URL.safeHTTP(string: sale.url) {
                 Link(destination: url) {
                     HStack(spacing: DS.Space.gapTight) {
                         Image(systemName: "arrow.up.right.square").font(ImasTextRole.note.font)
-                        Text("申込ページを開く")
+                        Text(String(localized: L10n.Events.infoOpenSale))
                     }
                     .imasText(.note, color: seedAccent)
                 }
@@ -322,12 +322,12 @@ struct ShowPageInfoPanel: View {
                 }
             }
             if current != nil {
-                Button("記録を外す", role: .destructive) { setTicketApplication(sale, nil) }
+                Button(String(localized: L10n.Events.infoRecordRemove), role: .destructive) { setTicketApplication(sale, nil) }
             }
         } label: {
             HStack(spacing: DS.Space.gapTight) {
                 Image(systemName: current == nil ? "ticket" : "ticket.fill").font(ImasTextRole.note.font)
-                Text(current == nil ? "申込を記録" : "記録を変える")
+                Text(current == nil ? String(localized: L10n.Events.infoRecordAdd) : String(localized: L10n.Events.infoRecordChange))
             }
             .imasText(.note, color: seedAccent)
         }

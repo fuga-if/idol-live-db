@@ -29,6 +29,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.fugaif.imaslivedb.data.lyrics.LyricLine
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.designsystem.ImasButton
 import com.fugaif.imaslivedb.ui.designsystem.ImasButtonRole
 import com.fugaif.imaslivedb.ui.designsystem.ImasErrorAlert
@@ -119,7 +122,7 @@ fun LyricLineEditScreen(songId: String, line: LyricLine, onSaved: () -> Unit, on
             val reading = LyricsCardOcr.read(images)
             isReading = false
             if (reading.text.isEmpty()) {
-                ocrMessage = "歌詞カードが画面いっぱいに写った、明るい写真を選んでください。"
+                ocrMessage = L10n.Songs.lyricScanFailedHint.text()
             } else {
                 take(reading.text)
             }
@@ -138,7 +141,7 @@ fun LyricLineEditScreen(songId: String, line: LyricLine, onSaved: () -> Unit, on
                 onDismiss()
             } catch (e: Exception) {
                 isSaving = false
-                errorMessage = "時間をおいてもう一度お試しください。(${e.message})"
+                errorMessage = L10n.Common.errorTryLater(reason = e.message.toString()).text()
             }
         }
     }
@@ -157,13 +160,13 @@ fun LyricLineEditScreen(songId: String, line: LyricLine, onSaved: () -> Unit, on
                     onCancel = onDismiss,
                     onSubmit = { submit() }
                 ),
-                title = "この行を直す"
+                title = L10n.Songs.lyricLineTitle.resolve()
             )
             ImasFormPage(Modifier.weight(1f)) {
                 ImasFormCard {
-                    ImasFormTextField(label = "この行", text = plain, onTextChange = { plain = it }, imprint = "LINE", icon = Icons.Filled.TextFields)
+                    ImasFormTextField(label = L10n.Songs.lyricThisLine.resolve(), text = plain, onTextChange = { plain = it }, imprint = "LINE", icon = Icons.Filled.TextFields)
                     if (plain.isNotBlank()) {
-                        ImasFormField(label = "見本", imprint = "PREVIEW", icon = Icons.Filled.RemoveRedEye) {
+                        ImasFormField(label = L10n.Songs.lyricPreview.resolve(), imprint = "PREVIEW", icon = Icons.Filled.RemoveRedEye) {
                             ImasRubyPreview(text = markup)
                         }
                     }
@@ -182,32 +185,32 @@ fun LyricLineEditScreen(songId: String, line: LyricLine, onSaved: () -> Unit, on
 
                 ImasFormCard {
                     ImasFormLink(
-                        label = "投稿ガイドライン",
-                        value = "投稿できるもの・できないもの",
+                        label = L10n.Songs.lyricGuideline.resolve(),
+                        value = L10n.Songs.lyricGuidelineDetail.resolve(),
                         onClick = { showGuide = true },
                         imprint = "GUIDE",
                         icon = Icons.Filled.Book
                     )
                     ImasFormToggle(
-                        label = "確認",
+                        label = L10n.Songs.lyricConfirm.resolve(),
                         imprint = "CHECK",
-                        title = "投稿ガイドラインを読み、それに沿って入力しました",
+                        title = L10n.Songs.lyricConfirmLabel.resolve(),
                         isOn = agreed,
                         onCheckedChange = { setAgreed(it) }
                     )
                 }
 
                 ImasText(
-                    "直した行はすぐに公開され、運営があとから確認します。この行のタイミング・パート分け・コールはそのまま残ります。",
+                    L10n.Songs.lyricLineFooter.resolve(),
                     ImasTextRole.NOTE
                 )
             }
         }
-        ImasSavingOverlay(isSaving || isReading, label = if (isReading) "読み取り中" else "送信中")
+        ImasSavingOverlay(isSaving || isReading, label = if (isReading) L10n.Songs.lyricScanning.resolve() else L10n.Common.statusSending.resolve())
     }
 
-    ImasErrorAlert(message = errorMessage, onDismiss = { errorMessage = null }, title = "送信できませんでした")
-    ImasErrorAlert(message = ocrMessage, onDismiss = { ocrMessage = null }, title = "文字を読み取れませんでした")
+    ImasErrorAlert(message = errorMessage, onDismiss = { errorMessage = null }, title = L10n.Common.errorSendFailed.resolve())
+    ImasErrorAlert(message = ocrMessage, onDismiss = { ocrMessage = null }, title = L10n.Songs.lyricScanFailed.resolve())
 
     if (showGuide) {
         ImasFullScreenDialog(onDismissRequest = { showGuide = false }) {
@@ -235,7 +238,7 @@ private fun OcrSection(
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
             if (canUseCamera) {
                 ImasButton(
-                    title = "歌詞カードを撮る",
+                    title = L10n.Songs.lyricTakePhoto.resolve(),
                     onClick = onCamera,
                     modifier = Modifier.weight(1f),
                     icon = Icons.Filled.DocumentScanner,
@@ -245,7 +248,7 @@ private fun OcrSection(
                 )
             }
             ImasButton(
-                title = "写真から読む",
+                title = L10n.Songs.lyricScanPhoto.resolve(),
                 onClick = onPickPhoto,
                 modifier = Modifier.weight(1f),
                 icon = Icons.Filled.PhotoLibrary,
@@ -256,7 +259,7 @@ private fun OcrSection(
         }
         if (scannedLines.isNotEmpty()) {
             ImasFormCard {
-                ImasFormField(label = "読み取った行", imprint = "SCAN", icon = Icons.Filled.TextFields) {
+                ImasFormField(label = L10n.Songs.lyricScannedLines.resolve(), imprint = "SCAN", icon = Icons.Filled.TextFields) {
                     Column {
                         scannedLines.forEach { candidate ->
                             androidx.compose.material3.Text(
@@ -273,7 +276,7 @@ private fun OcrSection(
             }
         }
         ImasText(
-            "文字の読み取りは端末の中だけで行い、映像や写真はどこにも送りません。",
+            L10n.Songs.lyricScanPrivacy.resolve(),
             ImasTextRole.NOTE,
             color = DS.ink3
         )

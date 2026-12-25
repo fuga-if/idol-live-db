@@ -35,6 +35,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.fugaif.imaslivedb.di.AppModule
 import com.fugaif.imaslivedb.data.community.ArticleFailure
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.designsystem.ImasButton
 import com.fugaif.imaslivedb.ui.designsystem.ImasButtonRole
 import com.fugaif.imaslivedb.ui.designsystem.ImasButtonSize
@@ -137,14 +140,14 @@ fun ArticleEditorScreen(
                 articleSaveOutcome(200u, api.send(articleRequest(ArticleOp.Save(target, md, trimmed, baseRevisionId))))
             } catch (f: ArticleFailure) {
                 if (f.status == 0) {
-                    ArticleSaveOutcome.Rejected("通信できませんでした。電波のよいところでもう一度試してください。")
+                    ArticleSaveOutcome.Rejected(L10n.Articles.editorFailedOffline.text())
                 } else {
                     articleSaveOutcome(f.status.coerceIn(0, 65535).toUShort(), f.body)
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                ArticleSaveOutcome.Rejected("公開できませんでした。もう一度試してください。")
+                ArticleSaveOutcome.Rejected(L10n.Articles.editorFailedRetry.text())
             } finally {
                 isSaving = false
             }
@@ -159,7 +162,7 @@ fun ArticleEditorScreen(
                     runCatching { api.send(articleRequest(ArticleOp.DraftPut(target, md, baseRevisionId))) }
                     val current = outcome.current
                     if (current != null && !force) conflict = current
-                    else errorMessage = "ほかの人の書き換えと重なりました。もう一度開き直してください。"
+                    else errorMessage = L10n.Articles.editorConflictReopen.text()
                 }
                 is ArticleSaveOutcome.Rejected -> errorMessage = outcome.message
             }
@@ -177,12 +180,12 @@ fun ArticleEditorScreen(
                     onCancel = { cancel() },
                     onSubmit = { save(force = false) }
                 ),
-                title = "「$title」の記事"
+                title = L10n.Articles.editorTitle(name = title).resolve()
             )
             if (resumedDraft) {
                 ImasNotice(
                     ImasNoticeKind.INFO,
-                    "書きかけの下書きから続けています。",
+                    L10n.Articles.editorResumed.resolve(),
                     modifier = Modifier.padding(horizontal = DS.Space.screen, vertical = DS.Space.gapTight)
                 )
             }
@@ -192,29 +195,29 @@ fun ArticleEditorScreen(
                 verticalArrangement = Arrangement.spacedBy(DS.Space.gap)
             ) {
                 ImasFormTextField(
-                    label = "変えたところ（任意）",
+                    label = L10n.Articles.editorSummary.resolve(),
                     text = summary,
                     onTextChange = { summary = it },
-                    prompt = "例: 由来を書き足した"
+                    prompt = L10n.Articles.editorSummaryPrompt.resolve()
                 )
                 Text(
-                    "他のサイト（百科事典・Wiki・ブログ）からの写しと、歌詞の引用は書けません。編集はあなたの名前で履歴に残ります。",
+                    L10n.Articles.editorRule.resolve(),
                     style = ImasTextRole.NOTE.style,
                     color = ImasTextRole.NOTE.color
                 )
             }
             EditorToolbar(bridge)
         }
-        ImasSavingOverlay(isSaving, label = "公開中")
+        ImasSavingOverlay(isSaving, label = L10n.Articles.editorPublishing.resolve())
     }
 
-    ImasErrorAlert(errorMessage, onDismiss = { errorMessage = null }, title = "公開できませんでした")
+    ImasErrorAlert(errorMessage, onDismiss = { errorMessage = null }, title = L10n.Articles.editorFailedTitle.resolve())
     ImasDiscardConfirmation(isPresented = showsDiscard, onDismiss = { showsDiscard = false }, onDiscard = onDismiss)
     ImasChoiceDialog(
-        title = "先にほかの人が書き換えていました",
+        title = L10n.Articles.editorConflictTitle.resolve(),
         isPresented = conflict != null,
-        options = listOf("reload" to "今の版を読み込み直す", "overwrite" to "自分の文で上書きする"),
-        message = "あなたの文は下書きに残っています。今の版を読み込み直すと、書いた文は消えます。",
+        options = listOf("reload" to L10n.Articles.editorConflictReload.resolve(), "overwrite" to L10n.Articles.editorConflictOverwrite.resolve()),
+        message = L10n.Articles.editorConflictMessage.resolve(),
         onDismiss = { conflict = null },
         onPick = { key ->
             val current = conflict ?: return@ImasChoiceDialog
@@ -250,7 +253,7 @@ private fun EditorToolbar(bridge: ArticleEditorBridge) {
             Modifier.fillMaxWidth().padding(horizontal = DS.Space.screen, vertical = DS.Space.gapTight),
             horizontalArrangement = Arrangement.spacedBy(DS.Space.gap)
         ) {
-            listOf("h" to "小見出し", "p" to "本文", "ul" to "箇条書き").forEach { (kind, label) ->
+            listOf("h" to L10n.Articles.editorHeading.resolve(), "p" to L10n.Articles.editorBody.resolve(), "ul" to L10n.Articles.editorList.resolve()).forEach { (kind, label) ->
                 val on = bridge.block == kind
                 ImasButton(
                     label,
@@ -262,10 +265,10 @@ private fun EditorToolbar(bridge: ArticleEditorBridge) {
             }
             Spacer(Modifier.weight(1f))
             if (bridge.inLink) {
-                ImasButton("リンクを外す", onClick = { bridge.run("editor.removeLink()") }, role = ImasButtonRole.PLAIN, size = ImasButtonSize.SMALL)
+                ImasButton(L10n.Articles.editorUnlink.resolve(), onClick = { bridge.run("editor.removeLink()") }, role = ImasButtonRole.PLAIN, size = ImasButtonSize.SMALL)
             } else {
                 ImasButton(
-                    "リンク",
+                    L10n.Articles.editorLink.resolve(),
                     onClick = { bridge.run("editor.beginLink()") },
                     icon = Icons.Filled.Link,
                     role = ImasButtonRole.PLAIN,

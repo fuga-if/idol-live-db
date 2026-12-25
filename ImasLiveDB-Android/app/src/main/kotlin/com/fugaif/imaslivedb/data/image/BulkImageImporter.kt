@@ -1,10 +1,11 @@
 package com.fugaif.imaslivedb.data.image
 
 import android.util.Log
-import com.fugaif.imaslivedb.data.core.SnapshotStoreProvider
+import com.fugaif.imaslivedb.data.db.AppDatabase
 import com.fugaif.imaslivedb.data.model.ImasUnit
 import com.fugaif.imaslivedb.data.repository.IdolRepository
-import com.fugaif.imaslivedb.data.repository.StatsRepository
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -36,8 +37,8 @@ import java.text.Normalizer
 class BulkImageImporter(
     private val store: CustomImageStore,
     private val idolRepository: IdolRepository,
-    private val statsRepository: StatsRepository,
-    private val snapshots: SnapshotStoreProvider,
+    /** 型紙と取り込みの名前は DB の表記で引く。画面の言語が変わっても同じ JSON を使えるようにするため。 */
+    private val db: AppDatabase,
 ) {
 
     /** 失敗内訳 1 件 (キー名, 理由)。最後のインポート分のみ保持する。 */
@@ -62,9 +63,9 @@ class BulkImageImporter(
      * アイドル画像 JSON を取得して一括ダウンロード。既存画像は上書きする。
      * JSON のキーは 名前 / よみ / ニックネーム / 別名 / idol_id のいずれかで引ける。
      */
-    suspend fun importIdolImages(urlString: String) = runImport(urlString, "アイドル") {
+    suspend fun importIdolImages(urlString: String) = runImport(urlString, L10n.Models.imageImportIdol.text()) {
         val nameToId = mutableMapOf<String, String>()
-        idolRepository.fetchIdols().forEach { idol ->
+        idolRepository.fetchMasterIdols().forEach { idol ->
             register(nameToId, idol.id, idol.id)
             register(nameToId, idol.name, idol.id)
             idol.nameKana?.let { register(nameToId, it, idol.id) }
@@ -82,9 +83,9 @@ class BulkImageImporter(
     }
 
     /** ブランド画像 JSON を取得。キーは ブランド名 / 略称 / 通称 / brand_id。 */
-    suspend fun importBrandImages(urlString: String) = runImport(urlString, "ブランド") {
+    suspend fun importBrandImages(urlString: String) = runImport(urlString, L10n.Models.imageImportBrand.text()) {
         val nameToId = mutableMapOf<String, String>()
-        statsRepository.fetchBrands().forEach { brand ->
+        db.brandDao().masterBrands().forEach { brand ->
             register(nameToId, brand.id, brand.id)
             register(nameToId, brand.name, brand.id)
             register(nameToId, brand.shortName, brand.id)
@@ -105,7 +106,7 @@ class BulkImageImporter(
      * どちらに入るか不定になる。常設ユニット (is_permanent) を優先して登録し、
      * 非常設の重複エントリで上書きされないようにする。
      */
-    suspend fun importUnitImages(urlString: String) = runImport(urlString, "ユニット") {
+    suspend fun importUnitImages(urlString: String) = runImport(urlString, L10n.Models.imageImportUnit.text()) {
         val nameToId = mutableMapOf<String, String>()
         val units = fetchAllUnits()
         // 非常設 → 常設 の順に入れ、常設が最後に勝つようにする。
@@ -123,7 +124,7 @@ class BulkImageImporter(
         store.clearAllIdolImages()
         store.clearAllUnitImages()
         store.clearAllBrandImages()
-        _state.value = State(statusMessage = "カスタム画像を全削除しました")
+        _state.value = State(statusMessage = L10n.Models.imageImportCleared.text())
     }
 
     // MARK: - 型紙 JSON
@@ -137,11 +138,11 @@ class BulkImageImporter(
      * (1 ユーザー操作 = 1 FFI 呼び出しの規約)。
      */
     suspend fun idolTemplateJson(): String = templateJson(
-        idolRepository.fetchIdols().map { it.name }
+        idolRepository.fetchMasterIdols().map { it.name }
     )
 
     suspend fun brandTemplateJson(): String = templateJson(
-        statsRepository.fetchBrands().map { it.shortName }
+        db.brandDao().masterBrands().map { it.shortName }
     )
 
     /**
@@ -180,18 +181,8 @@ class BulkImageImporter(
 
     /**
      * 全ユニット (臨時含む)。名前解決表は臨時ユニットも引けたほうが良いので全件必要。
-     * `UnitRepository` の公開口は「曲ありユニット」しか返さないため、全件を持っている
-     * 共有コアのスナップショットから引く。
      */
-    private suspend fun fetchAllUnits(): List<ImasUnit> =
-        snapshots.query { snapshot ->
-            snapshot.unitIndexRecord().units.map {
-                ImasUnit(
-                    id = it.id, brandId = it.brandId, name = it.name,
-                    isPermanent = it.isPermanent, nameAlt = it.nameAlt,
-                )
-            }
-        }
+    private suspend fun fetchAllUnits(): List<ImasUnit> = db.unitDao().masterUnits()
 
     private suspend fun runImport(
         urlString: String,
@@ -200,21 +191,21 @@ class BulkImageImporter(
     ) {
         val url = runCatching { URL(urlString.trim()) }.getOrNull()
         if (url == null) {
-            _state.value = State(statusMessage = "無効なURLです")
+            _state.value = State(statusMessage = L10n.Errors.imageImportBadUrl.text())
             return
         }
 
-        _state.value = State(isImporting = true, statusMessage = "データ取得中...")
+        _state.value = State(isImporting = true, statusMessage = L10n.Models.imageImportFetching.text())
 
         val mapping = runCatching { parseMapping(fetchBytes(url)) }.getOrNull()
         if (mapping == null) {
-            _state.value = State(statusMessage = "JSONの形式が正しくありません")
+            _state.value = State(statusMessage = L10n.Errors.imageImportBadJson.text())
             return
         }
 
         val resolution = runCatching { resolve() }.getOrElse {
             Log.w(TAG, "名前解決に失敗", it)
-            _state.value = State(statusMessage = "エラー: ${it.message ?: "名前の解決に失敗しました"}")
+            _state.value = State(statusMessage = L10n.Errors.generic(reason = it.message ?: L10n.Errors.imageImportResolveFailed.text()).text())
             return
         }
 
@@ -231,15 +222,15 @@ class BulkImageImporter(
                 val id = resolution.nameToId[key] ?: resolution.nameToId[normalizeName(key)]
                 val imageUrl = runCatching { URL(trimmed) }.getOrNull()
                 when {
-                    id == null -> failures += Failure(key, "$label ID が見つからない")
-                    imageUrl == null -> failures += Failure(key, "URL が不正")
+                    id == null -> failures += Failure(key, L10n.Errors.imageImportIdMissing(kind = label).text())
+                    imageUrl == null -> failures += Failure(key, L10n.Errors.imageImportItemBadUrl.text())
                     else -> {
                         val result = runCatching { fetchBytes(imageUrl) }
                         val bytes = result.getOrNull()
                         when {
                             bytes == null ->
-                                failures += Failure(key, result.exceptionOrNull()?.message ?: "取得失敗")
-                            !resolution.save(id, bytes) -> failures += Failure(key, "画像デコード失敗")
+                                failures += Failure(key, result.exceptionOrNull()?.message ?: L10n.Errors.imageImportDownloadFailed.text())
+                            !resolution.save(id, bytes) -> failures += Failure(key, L10n.Errors.imageImportDecodeFailed.text())
                             else -> imported += 1
                         }
                     }
@@ -249,7 +240,7 @@ class BulkImageImporter(
                 progress = current.toFloat() / total,
                 importedCount = imported,
                 failedCount = failures.size,
-                statusMessage = "$imported/$total ダウンロード中...",
+                statusMessage = L10n.Models.imageImportProgress(imported = imported, total = total).text(),
             )
             // 配布元 (GitHub 等) を叩き過ぎないよう間隔を空ける (iOS と同じ 100ms)。
             delay(REQUEST_INTERVAL_MS)
@@ -258,7 +249,7 @@ class BulkImageImporter(
         _state.value = State(
             isImporting = false,
             progress = 1f,
-            statusMessage = "完了: ${imported}件成功, ${failures.size}件失敗",
+            statusMessage = L10n.Models.imageImportFinished(imported = imported, failed = failures.size).text(),
             importedCount = imported,
             failedCount = failures.size,
             failures = failures,

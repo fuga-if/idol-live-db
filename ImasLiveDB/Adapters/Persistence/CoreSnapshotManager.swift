@@ -119,7 +119,7 @@ final class CoreSnapshotManager: Sendable {
     private func loadOnce() -> Result<SnapshotStore, any Error> {
         let path = Self.masterDatabasePath()
         do {
-            let stats = try store.load(dbPath: path)
+            let stats = try store.load(dbPath: path, nameLanguage: DisplayLocale.current.languageTag)
             logger.info("snapshot_loaded songs=\(stats.songs) idols=\(stats.idols)")
             Task { @MainActor in
                 NotificationCenter.default.post(name: .coreSnapshotDidLoad, object: nil)

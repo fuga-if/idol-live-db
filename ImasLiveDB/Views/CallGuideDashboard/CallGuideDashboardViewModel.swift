@@ -102,7 +102,7 @@ final class CallGuideDashboardViewModel {
             // 古い世代の失敗で、新しい読み込みの成功を上書きしない。
             guard currentLoadId == loadId else { return }
             // 失敗しても既に出ている行は消さない (再読み込みで一瞬空になるのを避ける)。
-            loadError = (error as? APIClientError)?.errorDescription ?? "通信エラー"
+            loadError = (error as? APIClientError)?.errorDescription ?? String(localized: L10n.CallGuide.networkError)
         }
     }
 }
@@ -119,7 +119,7 @@ struct CallGuideSongRow: Identifiable, Sendable {
     let updatedAt: Date?
     let updatedBy: String
 
-    var detailLabel: String { "\(callLines)行・\(callCount)コール" }
+    var detailLabel: String { String(localized: L10n.CallGuide.rowDetail(lines: callLines, calls: callCount)) }
 }
 
 struct CallGuideEditRow: Identifiable, Sendable {
@@ -134,9 +134,9 @@ struct CallGuideEditRow: Identifiable, Sendable {
     /// サーバの `summary` は監査用の機械文字列なので、表示文言はここで組み立てる
     /// (純粋な導出なのでテスト対象)。
     var label: String {
-        if countBefore == 0 && countAfter > 0 { return "コールを付けた (\(countAfter)件・\(linesAfter)行)" }
-        if countAfter == 0 && countBefore > 0 { return "コールを削除した (\(countBefore)件→0)" }
-        return "コールを更新 (\(countBefore)→\(countAfter)件)"
+        if countBefore == 0 && countAfter > 0 { return String(localized: L10n.CallGuide.editAdded(count: countAfter, lines: linesAfter)) }
+        if countAfter == 0 && countBefore > 0 { return String(localized: L10n.CallGuide.editRemoved(count: countBefore)) }
+        return String(localized: L10n.CallGuide.editUpdated(before: countBefore, after: countAfter))
     }
 }
 

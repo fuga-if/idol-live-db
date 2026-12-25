@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/produce.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources>
+    <string name="produce_collected_empty_message">라이브에 “참가”를 표시하면 그 세트리스트의 곡이 여기에 모여요.</string>
+    <string name="produce_collected_empty_title">아직 회수한 곡이 없어요</string>
+    <string name="produce_collected_songs">회수한 곡</string>
+    <string name="produce_desk_brand_filter_a11y">브랜드 필터: %1$s</string>
+    <string name="produce_disc_empty_message">라이브 화면의 “영상 디스크”로 기록할 수 있어요.</string>
+    <string name="produce_disc_empty_title">영상 디스크 기록이 아직 없어요</string>
+    <string name="produce_disc_subtitle">Blu-ray·DVD를 가지고 있는 라이브</string>
+    <string name="produce_disc_title">영상 디스크가 있는 라이브</string>
+    <string name="produce_discord_link">Discord 역할 받기</string>
+    <string name="produce_discord_link_detail">편집에 참여한 사람의 역할</string>
+    <string name="produce_discord_link_failed">Discord와 연동하지 못했어요</string>
+    <string name="produce_discord_linking">Discord 여는 중</string>
+    <string name="produce_explore">찾아보기</string>
+    <string name="produce_explore_call_guide">콜 가이드</string>
+    <string name="produce_explore_glossary">용어 사전</string>
+    <string name="produce_explore_lyric_coverage">가사 등록 현황</string>
+    <string name="produce_explore_stats">통계</string>
+    <string name="produce_explore_tags">태그</string>
+    <string name="produce_explore_timeline">연표</string>
+    <plurals name="produce_feedback_goods">
+        <item quantity="other">내 편집에 Good이 %1$,d개 달렸어요</item>
+    </plurals>
+    <string name="produce_feedback_lyric_likes">여기 좋아 %1$d</string>
+    <plurals name="produce_feedback_lyrics_published">
+        <item quantity="other">내가 올린 가사 %1$,d곡이 공개됐어요</item>
+    </plurals>
+    <plurals name="produce_feedback_setlist_shows">
+        <item quantity="other">공연 %1$,d회의 세트리스트</item>
+    </plurals>
+    <string name="produce_feedback_setlist_viewers_plain">지난주, 내가 등록한 세트리스트를 누적 %1$d명이 봤어요</string>
+    <string name="produce_filter_all_a11y">전체</string>
+    <string name="produce_filter_all_brands">모든 브랜드</string>
+    <string name="produce_filter_my_brands">담당 브랜드에 맞추기</string>
+    <string name="produce_load_more">이전 소식 더 보기</string>
+    <string name="produce_loading">불러오는 중</string>
+    <string name="produce_menu_a11y">P 데스크 메뉴</string>
+    <string name="produce_playlists">플레이리스트</string>
+    <string name="produce_playlists_subtitle">곡을 골라 Apple Music에서 이어 듣기</string>
+    <string name="produce_poll_all_voted_subtitle">결과와 마감된 주제는 목록에서 볼 수 있어요</string>
+    <string name="produce_poll_all_voted_title">진행 중인 주제에 모두 투표했어요</string>
+    <string name="produce_poll_failed_subtitle">화면을 다시 열면 다시 불러와요</string>
+    <string name="produce_poll_failed_title">주제를 불러오지 못했어요</string>
+    <string name="produce_poll_loading_subtitle">— 표 · 후보 —</string>
+    <string name="produce_poll_loading_title">주제를 불러오고 있어요</string>
+    <string name="produce_poll_none_subtitle">마감된 주제의 결과를 보거나 새 주제를 만들려면 목록으로</string>
+    <string name="produce_poll_none_title">지금 진행 중인 주제가 없어요</string>
+    <string name="produce_read_all">모두 읽음으로 표시</string>
+    <string name="produce_records">나의 기록</string>
+    <string name="produce_records_attended">참가한 라이브</string>
+    <string name="produce_records_card_case">명함첩</string>
+    <string name="produce_records_collected">회수</string>
+    <string name="produce_records_contributions">게시물</string>
+    <string name="produce_records_favorites">즐겨찾기</string>
+    <string name="produce_records_ledger">가계부</string>
+    <string name="produce_records_mastery">숙련도</string>
+    <string name="produce_records_votes">투표</string>
+    <string name="produce_shortcut_edits">편집 동향</string>
+    <string name="produce_shortcut_tags">태그 목록</string>
+    <string name="produce_title">P 데스크</string>
+    <string name="produce_watched_empty_message">공연 화면의 “시청”으로 기록할 수 있어요. 아카이브·영상 디스크·대여 등 어떤 방법으로 봤든 괜찮아요.</string>
+    <string name="produce_watched_empty_title">시청한 라이브가 아직 없어요</string>
+    <string name="produce_watched_subtitle">아카이브·영상 디스크·대여로 본 라이브</string>
+    <string name="produce_watched_title">시청한 라이브</string>
+</resources>

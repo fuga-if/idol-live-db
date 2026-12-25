@@ -107,7 +107,7 @@ struct AssistantSheet: View {
             .photosPicker(isPresented: $showsPhotoPicker, selection: $pickedItems,
                           maxSelectionCount: max(1, maxImages - attachments.count), matching: .images)
             .onChange(of: pickedItems) { _, items in loadPicked(items) }
-            .navigationTitle("チャット")
+            .navigationTitle(String(localized: L10n.Nav.destinationChat))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 if session.canUsePlan {
@@ -118,7 +118,7 @@ struct AssistantSheet: View {
                         } label: {
                             Image(systemName: "clock.arrow.circlepath")
                         }
-                        .accessibilityLabel("会話の履歴")
+                        .accessibilityLabel(String(localized: L10n.Assistant.historyTitle))
                         // 返事待ち・実行中は会話を替えられないので、開かせない。
                         .disabled(isRunning || isExecuting)
                         Button {
@@ -127,7 +127,7 @@ struct AssistantSheet: View {
                         } label: {
                             Image(systemName: "square.and.pencil")
                         }
-                        .accessibilityLabel("新しい会話")
+                        .accessibilityLabel(String(localized: L10n.Assistant.chatNew))
                         .disabled(turns.isEmpty || isRunning || isExecuting)
                     }
                 }
@@ -138,7 +138,7 @@ struct AssistantSheet: View {
                         } label: {
                             Image(systemName: "xmark")
                         }
-                        .accessibilityLabel("閉じる")
+                        .accessibilityLabel(String(localized: L10n.Common.actionClose))
                     }
                 }
             }
@@ -179,8 +179,8 @@ struct AssistantSheet: View {
         if !session.canUsePlan {
             ImasEmptyState(
                 systemImage: "bubble.left.and.text.bubble.right",
-                title: "ChatGPT とつなぐと使えます",
-                message: "マイページの「ChatGPT とつなぐ」から、ChatGPT Plus / Pro のアカウントでログインしてください"
+                title: String(localized: L10n.Assistant.needConnectTitle),
+                message: String(localized: L10n.Assistant.needConnectMessage)
             )
         } else if turns.isEmpty {
             examples
@@ -192,7 +192,7 @@ struct AssistantSheet: View {
     }
 
     private var examples: some View {
-        ImasSection("たとえば", style: .small) {
+        ImasSection(String(localized: L10n.Assistant.examples), style: .small) {
             ImasCardList(assistantExamples(), id: \.self) { example in
                 Button {
                     AppAnalytics.tap("assistant.example")
@@ -202,7 +202,7 @@ struct AssistantSheet: View {
                 }
                 .buttonStyle(.imasRow)
             }
-            ImasNote("答えはデータベースを引いて作ります。頼んだ操作は、一覧で確かめて押すまで実行しません。", systemImage: "hand.raised")
+            ImasNote(String(localized: L10n.Assistant.chatNote), systemImage: "hand.raised")
         }
     }
 
@@ -218,12 +218,12 @@ struct AssistantSheet: View {
                 reviewView(review, turnID: turn.id)
             case .restored(let reply, let actions, let imageCount):
                 if imageCount > 0 {
-                    ImasNote("画像 \(imageCount) 枚を添えました (画像は残していません)。", systemImage: "photo")
+                    ImasNote(String(localized: L10n.Assistant.chatImagesAttached(count: Int(imageCount))), systemImage: "photo")
                 }
                 restoredView(reply: reply, actions: actions)
             case .failed(let message):
-                ImasNotice(kind: .error, title: "答えられませんでした", message: message,
-                           actionTitle: "もう一度", action: { retry(turn) })
+                ImasNotice(kind: .error, title: String(localized: L10n.Assistant.chatFailed), message: message,
+                           actionTitle: String(localized: L10n.Assistant.retry), action: { retry(turn) })
             }
         }
     }
@@ -242,7 +242,7 @@ struct AssistantSheet: View {
             ImasChatGeneratedImage(image: image)
         }
         if !plan.actions.isEmpty {
-            ImasSection("これからやること", count: "\(plan.actions.count)件", style: .small) {
+            ImasSection(String(localized: L10n.Assistant.actionsTitle), count: String(localized: L10n.Assistant.count(count: plan.actions.count)), style: .small) {
                 ImasCardList(Array(plan.actions.enumerated()), id: \.offset) { index, item in
                     ImasSelectableRow(
                         title: item.title,
@@ -255,14 +255,14 @@ struct AssistantSheet: View {
                     }
                 }
                 if plan.actions.contains(where: { $0.reach == .shared }) {
-                    ImasNote("「サーバ」と付いたものは送信され、数が他の人にも見えます。やるものだけ選んでください。",
+                    ImasNote(String(localized: L10n.Assistant.actionsServerNote),
                              systemImage: "arrow.up.circle")
                 }
                 if plan.externalContent {
-                    ImasNote("Web や X を読んだ番の操作は、初めは 1 つも選んでいません。頼んだものだけ選んでください。",
+                    ImasNote(String(localized: L10n.Assistant.actionsExternalNote),
                              systemImage: "hand.raised")
                 } else if plan.actions.contains(where: { !$0.preselected && $0.reach != .shared }) {
-                    ImasNote("外す・消す・置き換える・もう入っていそうな操作は、初めは選ばれていません。", systemImage: "hand.raised")
+                    ImasNote(String(localized: L10n.Assistant.actionsUnselectedNote), systemImage: "hand.raised")
                 }
                 ForEach(failures(review), id: \.self) { message in
                     ImasNote(message, systemImage: "exclamationmark.triangle")
@@ -270,13 +270,13 @@ struct AssistantSheet: View {
                 if review.isExecuting {
                     ImasInlineLoading(tint: DS.sys).frame(maxWidth: .infinity)
                 } else if !review.pending.isEmpty {
-                    ImasButton(title: "選んだ \(review.pending.count) 件を実行する", systemImage: "checkmark",
+                    ImasButton(title: String(localized: L10n.Assistant.actionsRun(count: review.pending.count)), systemImage: "checkmark",
                                role: .primary, size: .medium) { execute(turnID) }
                 }
             }
         }
         if plan.rejected > 0 {
-            ImasNote("\(plan.rejected) 件の操作は、データベースで確かめられなかったので外しました。", systemImage: "exclamationmark.circle")
+            ImasNote(String(localized: L10n.Assistant.actionsRejected(count: Int(plan.rejected))), systemImage: "exclamationmark.circle")
         }
     }
 
@@ -291,13 +291,13 @@ struct AssistantSheet: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
         if !actions.isEmpty {
-            ImasSection("頼んだこと", count: "\(actions.count)件", style: .small) {
+            ImasSection(String(localized: L10n.Assistant.actionsPast), count: String(localized: L10n.Assistant.count(count: actions.count)), style: .small) {
                 ImasCardList(Array(actions.enumerated()), id: \.offset) { _, action in
                     ImasRow(title: action.title, subtitle: action.target,
-                            trailing: .value(action.done ? "済み" : "未実行"), density: .compact)
+                            trailing: .value(action.done ? String(localized: L10n.Assistant.actionsDone) : String(localized: L10n.Assistant.actionsNotRun)), density: .compact)
                 }
                 if actions.contains(where: { !$0.done }) {
-                    ImasNote("読み直した会話の操作は、ここからは実行できません。やるなら、もう一度頼んでください。", systemImage: "hand.raised")
+                    ImasNote(String(localized: L10n.Assistant.actionsPastNote), systemImage: "hand.raised")
                 }
             }
         }
@@ -305,7 +305,7 @@ struct AssistantSheet: View {
 
     private var composer: some View {
         ImasChatComposer(
-            prompt: "聞きたいこと・やってほしいこと",
+            prompt: String(localized: L10n.Assistant.chatPrompt),
             text: $text,
             attachments: attachments,
             onRemoveAttachment: { index in
@@ -321,19 +321,19 @@ struct AssistantSheet: View {
                     AppAnalytics.tap("assistant.attach_photo")
                     showsPhotoPicker = true
                 } label: {
-                    Label("写真を選ぶ", systemImage: "photo.on.rectangle")
+                    Label(String(localized: L10n.Assistant.attachPhoto), systemImage: "photo.on.rectangle")
                 }
                 Button {
                     AppAnalytics.tap("assistant.attach_paste")
                     pasteImages()
                 } label: {
-                    Label("貼り付ける", systemImage: "doc.on.clipboard")
+                    Label(String(localized: L10n.Assistant.attachPaste), systemImage: "doc.on.clipboard")
                 }
             } label: {
                 ImasChatAccessoryLabel(systemImage: "plus")
             }
             .disabled(attachments.count >= maxImages)
-            .accessibilityLabel("画像を添える")
+            .accessibilityLabel(String(localized: L10n.Assistant.attachA11y))
         }
     }
 
@@ -391,13 +391,13 @@ struct AssistantSheet: View {
 
     private func trailingLabel(_ item: AiPlannedAction, outcome: Outcome?) -> String {
         switch outcome {
-        case .done?: return "済み"
-        case .failed?: return "失敗"
+        case .done?: return String(localized: L10n.Assistant.actionsDone)
+        case .failed?: return String(localized: L10n.Assistant.actionsFailed)
         case nil:
             switch item.reach {
-            case .device: return "端末"
-            case .shared: return "サーバ"
-            case .screen: return "表示"
+            case .device: return String(localized: L10n.Assistant.actionsReachDevice)
+            case .shared: return String(localized: L10n.Assistant.actionsReachServer)
+            case .screen: return String(localized: L10n.Assistant.actionsReachScreen)
             }
         }
     }
@@ -421,14 +421,14 @@ struct AssistantSheet: View {
         // 画像を添えていなければ、直前に添えた画像を付け直す (会話には画像を持ち越していないため)。
         let carried = images.isEmpty ? (turns.last { !$0.sent.isEmpty }?.sent ?? []) : []
         let turn = Turn(order: order.trimmingCharacters(in: .whitespacesAndNewlines), images: images,
-                        carried: carried, state: .running(label: "考えています…"))
+                        carried: carried, state: .running(label: String(localized: L10n.Assistant.chatThinking)))
         turns.append(turn)
         start(turn)
     }
 
     private func retry(_ turn: Turn) {
         guard !isRunning, turns.last?.id == turn.id else { return }
-        update(turn.id) { $0.state = .running(label: "考えています…") }
+        update(turn.id) { $0.state = .running(label: String(localized: L10n.Assistant.chatThinking)) }
         start(turn)
     }
 

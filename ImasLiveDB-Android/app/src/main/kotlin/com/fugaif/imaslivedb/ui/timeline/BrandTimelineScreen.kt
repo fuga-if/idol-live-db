@@ -51,6 +51,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fugaif.imaslivedb.data.model.Brand
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.designsystem.ImasChipRow
 import com.fugaif.imaslivedb.ui.designsystem.ImasEmptyState
 import com.fugaif.imaslivedb.ui.designsystem.ImasFilterChip
@@ -180,25 +182,25 @@ fun BrandTimelineScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(state.selectedBrand?.let { "${it.shortName}の年表" } ?: "年表") },
+                title = { Text(state.selectedBrand?.let { L10n.Timeline.titleBrand(brand = it.shortName).resolve() } ?: L10n.Nav.destinationTimeline.resolve()) },
                 navigationIcon = { BackOrMeButton(onBack) },
                 actions = {
                     IconButton(onClick = { zoomMenuOpen = true }) {
-                        Icon(Icons.Filled.ZoomOutMap, contentDescription = "表示倍率")
+                        Icon(Icons.Filled.ZoomOutMap, contentDescription = L10n.Timeline.zoomA11y.resolve())
                     }
                     DropdownMenu(expanded = zoomMenuOpen, onDismissRequest = { zoomMenuOpen = false }) {
-                        DropdownMenuItem(text = { Text("今へ") }, onClick = { zoomMenuOpen = false; jumpToNow() })
+                        DropdownMenuItem(text = { Text(L10n.Timeline.jumpNow.resolve()) }, onClick = { zoomMenuOpen = false; jumpToNow() })
                         HorizontalDivider(color = DS.sep)
-                        DropdownMenuItem(text = { Text("全体を表示") }, onClick = { zoomMenuOpen = false; zoomToFit() })
+                        DropdownMenuItem(text = { Text(L10n.Timeline.zoomFit.resolve()) }, onClick = { zoomMenuOpen = false; zoomToFit() })
                         DropdownMenuItem(
-                            text = { Text("標準") },
+                            text = { Text(L10n.Timeline.zoomDefault.resolve()) },
                             onClick = {
                                 zoomMenuOpen = false
                                 setPointsPerDay(TimelineMetrics.DEFAULT_POINTS_PER_YEAR / TimelineMetrics.DAYS_PER_YEAR)
                             }
                         )
                         DropdownMenuItem(
-                            text = { Text("拡大") },
+                            text = { Text(L10n.Timeline.zoomIn.resolve()) },
                             onClick = { zoomMenuOpen = false; setPointsPerDay(560.0 / TimelineMetrics.DAYS_PER_YEAR) }
                         )
                     }
@@ -222,8 +224,8 @@ fun BrandTimelineScreen(
                     state.isLoading && !hasPlan -> ImasLoadingState()
                     !hasPlan -> ImasEmptyState(
                         icon = Icons.Filled.BarChart,
-                        title = "年表を描けるデータがありません",
-                        message = "このブランドにはまだライブ・楽曲の日付が登録されていません。"
+                        title = L10n.Timeline.emptyTitle.resolve(),
+                        message = L10n.Timeline.emptyMessage.resolve()
                     )
                     else -> Canvas(
                         modifier = Modifier
@@ -278,7 +280,7 @@ private fun BrandBar(
     onSelect: (String?) -> Unit
 ) {
     ImasChipRow(modifier = Modifier.background(DS.surface).padding(vertical = DS.Space.gapTight)) {
-        ImasFilterChip(label = "全ブランド", selected = selectedBrandId == null, onClick = { onSelect(null) })
+        ImasFilterChip(label = L10n.Timeline.allBrands.resolve(), selected = selectedBrandId == null, onClick = { onSelect(null) })
         brands.forEach { brand ->
             ImasFilterChip(
                 label = brand.shortName,

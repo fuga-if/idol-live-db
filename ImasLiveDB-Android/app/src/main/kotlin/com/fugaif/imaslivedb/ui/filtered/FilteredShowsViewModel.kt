@@ -7,6 +7,8 @@ import androidx.lifecycle.viewModelScope
 import com.fugaif.imaslivedb.data.model.Show
 import com.fugaif.imaslivedb.data.model.VenueDirectory
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -112,8 +114,8 @@ class FilteredShowsViewModel(
      * 一覧の代表には現在名を使う — 行ごとの「当時の名前」は各行が別に解決する。
      */
     private fun resolveTitle(directory: VenueDirectory): String = when (kind) {
-        ShowFilterKind.VENUE -> "${directory.venue(value)?.name ?: value}での公演"
-        ShowFilterKind.DATE -> "${value}の公演"
+        ShowFilterKind.VENUE -> L10n.Models.filterTitleShowsVenue(venue = directory.venue(value)?.name ?: value).text()
+        ShowFilterKind.DATE -> L10n.Models.filterTitleShowsDate(date = value).text()
         else -> value
     }
 

@@ -4,6 +4,7 @@
 //! 切り替えられるようにする」。並べるのはサーバ (`GET /polls` の `sort`)。急上昇の式も API
 //! (imas-live-api routes/polls.ts) が持つ。ここは名前・並び順・日付の読み方だけを決める。
 
+use crate::domain::display_language::{tr, trf};
 use crate::domain::jst_day::jst;
 use crate::domain::poll_result_card::PollCardTarget;
 use crate::domain::poll_v2::{poll_pair_members, poll_performance_parts};
@@ -46,7 +47,7 @@ pub fn poll_feed_options() -> Vec<PollFeedOption> {
     .into_iter()
     .map(|(feed, label, sort, ascending, shows_rank)| PollFeedOption {
         feed,
-        label: label.into(),
+        label: tr(label).into(),
         sort: sort.into(),
         ascending,
         shows_rank,
@@ -79,20 +80,20 @@ pub fn poll_ends_today(ends_at_ms: i64, now_ms: i64) -> bool {
 /// 「本日締切」の行の札。日本時間で「14:40 締切」「明日 14:40 締切」「12/27 14:40 締切」。
 pub fn poll_deadline_badge(ends_at_ms: i64, now_ms: i64) -> String {
     if ends_at_ms <= now_ms {
-        return "終了".into();
+        return tr("終了").into();
     }
     let at = DateTime::from_timestamp_millis(ends_at_ms).unwrap_or(DateTime::UNIX_EPOCH).with_timezone(&jst());
-    let time = format!("{}:{:02} 締切", at.hour(), at.minute());
+    let time = format!("{}:{:02}", at.hour(), at.minute());
     match days_until_deadline(ends_at_ms, now_ms) {
-        0 => time,
-        1 => format!("明日 {time}"),
-        _ => format!("{}/{} {time}", at.month(), at.day()),
+        0 => trf("{time} 締切", &[("time", &time)]),
+        1 => trf("明日 {time} 締切", &[("time", &time)]),
+        _ => trf("{time} 締切", &[("time", &format!("{}/{} {time}", at.month(), at.day()))]),
     }
 }
 
 /// 急上昇の行に添える「2日で14人」(API の `recent_voters`、直近 48 時間)。0 人・値が無いときは出さない。
 pub fn poll_recent_voters_label(recent_voters: Option<u32>) -> Option<String> {
-    recent_voters.filter(|n| *n > 0).map(|n| format!("2日で{n}人"))
+    recent_voters.filter(|n| *n > 0).map(|n| trf("2日で{n}人", &[("n", &n)]))
 }
 
 /// 順位を伏せたお題の左に重ねる絵の数。

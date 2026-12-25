@@ -1,0 +1,1532 @@
+{
+  "sourceLanguage" : "ja",
+  "strings" : {
+    "notes.editor.chars" : {
+      "comment" : "書いた文字数 (書式済み) (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 字"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@자"
+          }
+        }
+      }
+    },
+    "notes.editor.close_keyboard" : {
+      "comment" : "ブログ (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キーボードを閉じる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "키보드 닫기"
+          }
+        }
+      }
+    },
+    "notes.editor.draft" : {
+      "comment" : "保存の状態 (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下書き"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "임시 저장"
+          }
+        }
+      }
+    },
+    "notes.editor.forked" : {
+      "comment" : "ほかの端末で同じ下書きが変わっていたとき (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下書きを分けました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "임시 저장을 나눴어요"
+          }
+        }
+      }
+    },
+    "notes.editor.insert" : {
+      "comment" : "ブログ (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "差し込む"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "넣기"
+          }
+        }
+      }
+    },
+    "notes.editor.kind" : {
+      "comment" : "ブログ (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "種類"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "종류"
+          }
+        }
+      }
+    },
+    "notes.editor.kind.a11y" : {
+      "comment" : "ブログ (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "種類 %1$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "종류 %1$@"
+          }
+        }
+      }
+    },
+    "notes.editor.link" : {
+      "comment" : "ブログ (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リンク"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "링크"
+          }
+        }
+      }
+    },
+    "notes.editor.move_down" : {
+      "comment" : "選んだ差し込みを下へ動かす (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下へ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아래로"
+          }
+        }
+      }
+    },
+    "notes.editor.move_up" : {
+      "comment" : "選んだ差し込みを上へ動かす (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上へ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "위로"
+          }
+        }
+      }
+    },
+    "notes.editor.previewing" : {
+      "comment" : "ブログ (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プレビュー · まだ公開していません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미리 보기 · 아직 공개하지 않았어요"
+          }
+        }
+      }
+    },
+    "notes.editor.publish_failed" : {
+      "comment" : "ブログ (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公開できませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공개하지 못했어요"
+          }
+        }
+      }
+    },
+    "notes.editor.publishing" : {
+      "comment" : "公開の処理をしている間 (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公開中"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공개하는 중"
+          }
+        }
+      }
+    },
+    "notes.editor.redo" : {
+      "comment" : "取り消しをやり直すボタンの読み上げ (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "進む"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다시 실행"
+          }
+        }
+      }
+    },
+    "notes.editor.save_failed.discard" : {
+      "comment" : "ブログ (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存せずに閉じる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "저장하지 않고 닫기"
+          }
+        }
+      }
+    },
+    "notes.editor.save_failed.message" : {
+      "comment" : "ブログ (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "閉じると書いたものが消えます。電波のよいところで、もう一度閉じてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "닫으면 쓴 내용이 사라져요. 통신이 잘되는 곳에서 다시 닫아 주세요."
+          }
+        }
+      }
+    },
+    "notes.editor.save_failed.stay" : {
+      "comment" : "ブログ (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "閉じずに戻る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "닫지 않고 돌아가기"
+          }
+        }
+      }
+    },
+    "notes.editor.save_failed.title" : {
+      "comment" : "ブログ (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下書きに保存できませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "임시 저장하지 못했어요"
+          }
+        }
+      }
+    },
+    "notes.editor.saved" : {
+      "comment" : "保存の状態 (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下書きに保存しました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "임시 저장했어요"
+          }
+        }
+      }
+    },
+    "notes.editor.saving" : {
+      "comment" : "保存の状態 (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存しています"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "저장하고 있어요"
+          }
+        }
+      }
+    },
+    "notes.editor.undo" : {
+      "comment" : "1 つ前の状態に戻すボタンの読み上げ (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "戻る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "실행 취소"
+          }
+        }
+      }
+    },
+    "notes.editor.unlink" : {
+      "comment" : "ブログ (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リンクを外す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "링크 해제"
+          }
+        }
+      }
+    },
+    "notes.editor.web_title" : {
+      "comment" : "ブログ (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画像やページを差し込む"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이미지나 페이지 넣기"
+          }
+        }
+      }
+    },
+    "notes.editor.write_below" : {
+      "comment" : "ブログ (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下に書く"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아래에 쓰기"
+          }
+        }
+      }
+    },
+    "notes.format.align_center" : {
+      "comment" : "ブログ (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "中央寄せ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가운데 정렬"
+          }
+        }
+      }
+    },
+    "notes.format.align_left" : {
+      "comment" : "ブログ (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "左寄せ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "왼쪽 정렬"
+          }
+        }
+      }
+    },
+    "notes.format.align_right" : {
+      "comment" : "ブログ (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "右寄せ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오른쪽 정렬"
+          }
+        }
+      }
+    },
+    "notes.format.body" : {
+      "comment" : "段落の種類 (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本文"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "본문"
+          }
+        }
+      }
+    },
+    "notes.format.bold" : {
+      "comment" : "ブログ (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "太字"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "굵게"
+          }
+        }
+      }
+    },
+    "notes.format.heading" : {
+      "comment" : "段落の種類 (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "小見出し"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "소제목"
+          }
+        }
+      }
+    },
+    "notes.format.heading_large" : {
+      "comment" : "段落の種類 (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大見出し"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "큰 제목"
+          }
+        }
+      }
+    },
+    "notes.format.title" : {
+      "comment" : "文字を選んだときのメニュー (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "書式"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서식"
+          }
+        }
+      }
+    },
+    "notes.insert.idol" : {
+      "comment" : "差し込むもの・選ぶ画面の題 (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイドル"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아이돌"
+          }
+        }
+      }
+    },
+    "notes.insert.lyrics" : {
+      "comment" : "差し込むもの (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌詞の引用"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가사 인용"
+          }
+        }
+      }
+    },
+    "notes.insert.lyrics_title" : {
+      "comment" : "曲を選ぶ画面の題 (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌詞を引用する曲"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가사를 인용할 곡"
+          }
+        }
+      }
+    },
+    "notes.insert.setlist" : {
+      "comment" : "差し込むもの (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セトリの曲"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "세트리스트의 곡"
+          }
+        }
+      }
+    },
+    "notes.insert.setlist_title" : {
+      "comment" : "公演を選ぶ画面の題 (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "どの公演の曲？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "어느 공연의 곡인가요?"
+          }
+        }
+      }
+    },
+    "notes.insert.song" : {
+      "comment" : "差し込むもの (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡"
+          }
+        }
+      }
+    },
+    "notes.insert.song_title" : {
+      "comment" : "曲を選ぶ画面の題 (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲を差し込む"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡 넣기"
+          }
+        }
+      }
+    },
+    "notes.insert.unit" : {
+      "comment" : "差し込むもの・選ぶ画面の題 (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ユニット"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "유닛"
+          }
+        }
+      }
+    },
+    "notes.insert.url" : {
+      "comment" : "差し込むもの (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ページ・画像の URL"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "페이지·이미지 URL"
+          }
+        }
+      }
+    },
+    "notes.list.delete_draft" : {
+      "comment" : "ブログ (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下書きを消す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "임시 저장 글 삭제"
+          }
+        }
+      }
+    },
+    "notes.list.drafts" : {
+      "comment" : "見出し (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下書き"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "임시 저장"
+          }
+        }
+      }
+    },
+    "notes.list.empty_everyone" : {
+      "comment" : "ブログ (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだブログがありません。最初の 1 本を書いてみませんか。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 블로그 글이 없어요. 첫 글을 써 볼까요?"
+          }
+        }
+      }
+    },
+    "notes.list.empty_mine" : {
+      "comment" : "ブログ (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "書いたブログと下書きがここに並びます。右上から書きはじめられます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "쓴 글과 임시 저장 글이 여기에 표시돼요. 오른쪽 위에서 쓰기 시작할 수 있어요."
+          }
+        }
+      }
+    },
+    "notes.list.hidden" : {
+      "comment" : "ブログ (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通報が集まったため伏せられています"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "신고가 모여 숨겨져 있어요"
+          }
+        }
+      }
+    },
+    "notes.list.loading" : {
+      "comment" : "ブログ (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "読み込んでいます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "불러오는 중"
+          }
+        }
+      }
+    },
+    "notes.list.open_failed" : {
+      "comment" : "ブログ (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開けませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "열지 못했어요"
+          }
+        }
+      }
+    },
+    "notes.list.published" : {
+      "comment" : "見出し (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公開したブログ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공개한 글"
+          }
+        }
+      }
+    },
+    "notes.list.rewriting" : {
+      "comment" : "ブログ (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公開中のブログの書き直し"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공개한 글을 고치는 중"
+          }
+        }
+      }
+    },
+    "notes.list.sign_in" : {
+      "comment" : "ブログ (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ブログを書くにはログインが必要です"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "블로그를 쓰려면 로그인해야 해요"
+          }
+        }
+      }
+    },
+    "notes.list.tab_everyone" : {
+      "comment" : "切り替え (みんな / 自分) (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "みんな"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모두"
+          }
+        }
+      }
+    },
+    "notes.list.tab_mine" : {
+      "comment" : "切り替え (みんな / 自分) (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自分"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 블로그"
+          }
+        }
+      }
+    },
+    "notes.list.title" : {
+      "comment" : "ブログ (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ブログ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "블로그"
+          }
+        }
+      }
+    },
+    "notes.list.untitled" : {
+      "comment" : "ブログ (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "（題なし）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(제목 없음)"
+          }
+        }
+      }
+    },
+    "notes.list.write" : {
+      "comment" : "ボタンの読み上げ (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "書く"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "쓰기"
+          }
+        }
+      }
+    },
+    "notes.lyrics.empty.message" : {
+      "comment" : "ブログ (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この曲は歌詞が登録されていないので、引用できません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 곡은 가사가 등록되지 않아 인용할 수 없어요."
+          }
+        }
+      }
+    },
+    "notes.lyrics.empty.title" : {
+      "comment" : "ブログ (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌詞がまだありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 가사가 없어요"
+          }
+        }
+      }
+    },
+    "notes.lyrics.failed.message" : {
+      "comment" : "ブログ (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "電波のよいところで、もう一度開いてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "통신이 잘되는 곳에서 다시 열어 주세요."
+          }
+        }
+      }
+    },
+    "notes.lyrics.failed.title" : {
+      "comment" : "ブログ (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌詞を読み込めませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가사를 불러오지 못했어요"
+          }
+        }
+      }
+    },
+    "notes.lyrics.loading" : {
+      "comment" : "ブログ (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌詞を読み込んでいます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가사를 불러오고 있어요"
+          }
+        }
+      }
+    },
+    "notes.lyrics.note" : {
+      "comment" : "ブログ (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "続いた行を %1$@ 行まで選べます。ブログには曲と行の場所だけが入り、読む人の画面で歌詞を表示します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이어진 줄을 %1$@줄까지 고를 수 있어요. 블로그에는 곡과 줄의 위치만 들어가고, 읽는 사람의 화면에서 가사를 보여 줘요."
+          }
+        }
+      }
+    },
+    "notes.lyrics.pick" : {
+      "comment" : "ブログ (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "引用する行を選んでください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "인용할 줄을 골라 주세요"
+          }
+        }
+      }
+    },
+    "notes.lyrics.picked" : {
+      "comment" : "ブログ (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ / %2$@ 行を選んでいます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ / %2$@줄 선택 중"
+          }
+        }
+      }
+    },
+    "notes.open_page" : {
+      "comment" : "ブログ (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ページを見る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "페이지 보기"
+          }
+        }
+      }
+    },
+    "notes.published" : {
+      "comment" : "ブログ (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公開しました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공개했어요"
+          }
+        }
+      }
+    },
+    "notes.report.empty" : {
+      "comment" : "ブログ (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "参加を付けた公演で、セトリが入っているものがまだありません。ライブの公演で「参加」を付けると、セトリが入ったあとにここから選べます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "참가로 표시한 공연 중 세트리스트가 있는 공연이 아직 없어요. 라이브의 공연에서 “참가”를 표시하면 세트리스트가 등록된 뒤 여기에서 고를 수 있어요."
+          }
+        }
+      }
+    },
+    "notes.report.no_show" : {
+      "comment" : "ブログ (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公演を選ばずに書く"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공연을 고르지 않고 쓰기"
+          }
+        }
+      }
+    },
+    "notes.report.pick_show" : {
+      "comment" : "ブログ (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公演を選ぶ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공연 고르기"
+          }
+        }
+      }
+    },
+    "notes.report.search" : {
+      "comment" : "ブログ (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公演を探す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공연 검색"
+          }
+        }
+      }
+    },
+    "notes.report.show_title" : {
+      "comment" : "公演を選ぶ画面の題 (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "どの公演のレポ？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "어느 공연의 후기인가요?"
+          }
+        }
+      }
+    },
+    "notes.setlist.deselect" : {
+      "comment" : "この区切り (本編・アンコールなど) の曲をまとめて外す (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "外す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "해제"
+          }
+        }
+      }
+    },
+    "notes.setlist.deselect_all" : {
+      "comment" : "ブログ (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部外す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전체 해제"
+          }
+        }
+      }
+    },
+    "notes.setlist.empty.message" : {
+      "comment" : "ブログ (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この公演はセトリが登録されていないので、曲を差し込めません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 공연은 세트리스트가 등록되지 않아 곡을 넣을 수 없어요."
+          }
+        }
+      }
+    },
+    "notes.setlist.empty.title" : {
+      "comment" : "ブログ (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セトリがまだありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 세트리스트가 없어요"
+          }
+        }
+      }
+    },
+    "notes.setlist.loading" : {
+      "comment" : "ブログ (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セトリを読み込んでいます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "세트리스트를 불러오고 있어요"
+          }
+        }
+      }
+    },
+    "notes.setlist.note" : {
+      "comment" : "ブログ (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選んだ曲は 1 曲ずつのカードで入ります。カードの間に感想を書けます。何も書かなければ、つながった 1 つの表に見えます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "고른 곡은 한 곡씩 카드로 들어가요. 카드 사이에 감상을 쓸 수 있어요. 아무것도 쓰지 않으면 이어진 표 하나로 보여요."
+          }
+        }
+      }
+    },
+    "notes.setlist.picked" : {
+      "comment" : "ブログ (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg 曲を選んでいます"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg곡 선택 중"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "notes.setlist.select" : {
+      "comment" : "この区切り (本編・アンコールなど) の曲をまとめて選ぶ (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まとめて選ぶ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모두 선택"
+          }
+        }
+      }
+    },
+    "notes.setlist.select_all" : {
+      "comment" : "ブログ (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部選ぶ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전체 선택"
+          }
+        }
+      }
+    },
+    "notes.setlist.title" : {
+      "comment" : "画面の題 (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "差し込む曲"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "넣을 곡"
+          }
+        }
+      }
+    },
+    "notes.share" : {
+      "comment" : "ブログ (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共有する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공유하기"
+          }
+        }
+      }
+    },
+    "notes.start.title" : {
+      "comment" : "ブログ (i18n/catalog/notes.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "なにを書く？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "무엇을 쓸까요?"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

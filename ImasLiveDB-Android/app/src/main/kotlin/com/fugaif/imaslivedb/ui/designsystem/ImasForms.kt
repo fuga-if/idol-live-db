@@ -99,6 +99,8 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.ImasBackdrop
 import com.fugaif.imaslivedb.ui.theme.ImasNumeralSize
@@ -597,7 +599,7 @@ fun ImasFormLink(
     modifier: Modifier = Modifier,
     imprint: String? = null,
     icon: ImageVector? = null,
-    placeholder: String = "選ぶ"
+    placeholder: String = L10n.Design.pick.resolve()
 ) {
     val shown = value ?: placeholder
     ImasFormField(
@@ -664,7 +666,7 @@ fun ImasFormAmount(
         modifier = modifier,
         imprint = imprint,
         icon = icon,
-        error = if (isTooLarge) "桁が多すぎます" else null,
+        error = if (isTooLarge) L10n.Design.amountTooLarge.resolve() else null,
         isError = isTooLarge
     ) {
         Row(
@@ -895,7 +897,7 @@ fun ImasPinnedPreview(
         ImasPinnedPreviewBox(
             Modifier
                 .padding(horizontal = DS.Space.screen, vertical = DS.Space.gap)
-                .clickable(onClickLabel = "原寸の見本を開く", role = Role.Button) { showsFull = true },
+                .clickable(onClickLabel = L10n.Design.previewOpenFullA11y.resolve(), role = Role.Button) { showsFull = true },
             content
         )
         ImasPerforation()

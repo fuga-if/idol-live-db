@@ -1,5 +1,7 @@
 package com.fugaif.imaslivedb.data.chatgpt
 
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import java.io.IOException
 import java.net.InetAddress
 import java.net.ServerSocket
@@ -14,8 +16,8 @@ import uniffi.imas_core.chatgptCallbackIsError
 
 /** 待ち受けの失敗。文言は iOS `LoopbackCallbackServer.ServerError` と同じ。 */
 sealed class LoopbackServerException(message: String) : Exception(message) {
-    class ListenerFailed(detail: String) : LoopbackServerException("127.0.0.1 で待ち受けできませんでした: $detail")
-    class Cancelled : LoopbackServerException("待ち受けを止めました")
+    class ListenerFailed(detail: String) : LoopbackServerException(L10n.Errors.chatgptListen(detail = detail).text())
+    class Cancelled : LoopbackServerException(L10n.Errors.chatgptListenCancelled.text())
 }
 
 /**
@@ -139,12 +141,12 @@ class LoopbackCallbackServer(
 
     /** 文言は iOS と同じ。 */
     private fun completionHtml(isError: Boolean): String = """
-        <!doctype html><html lang="ja"><head><meta charset="utf-8">
+        <!doctype html><html lang="${L10n.I18n.languageTag.text()}"><head><meta charset="utf-8">
         <meta name="viewport" content="width=device-width,initial-scale=1">
-        <title>アイドルライブDB</title>
+        <title>${L10n.Errors.chatgptCallbackAppName.text()}</title>
         <style>body{font-family:system-ui,sans-serif;display:flex;min-height:90vh;align-items:center;justify-content:center;text-align:center;color:#1c1c1e}
         @media (prefers-color-scheme:dark){body{background:#000;color:#fff}}</style></head>
-        <body><div><p style="font-size:20px;font-weight:600">${if (isError) "連携は完了しませんでした" else "ChatGPT との連携を受け取りました"}</p>
-        <p>アプリに戻ります。この画面は閉じて大丈夫です。</p></div></body></html>
+        <body><div><p style="font-size:20px;font-weight:600">${if (isError) L10n.Errors.chatgptCallbackFailed.text() else L10n.Errors.chatgptCallbackDone.text()}</p>
+        <p>${L10n.Errors.chatgptCallbackReturn.text()}</p></div></body></html>
     """.trimIndent()
 }

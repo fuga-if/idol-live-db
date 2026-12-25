@@ -9,7 +9,7 @@ struct InboxView: View {
         NavigationStack {
             Group {
                 if AnnouncementCatalog.all.isEmpty {
-                    ImasEmptyState(systemImage: "bell.slash", title: "お知らせはありません")
+                    ImasEmptyState(systemImage: "bell.slash", title: String(localized: L10n.Mypage.inboxEmpty))
                 } else {
                     List {
                         ImasListSection {
@@ -26,11 +26,11 @@ struct InboxView: View {
                     .imasForm()
                 }
             }
-            .navigationTitle("お知らせ")
+            .navigationTitle(String(localized: L10n.Mypage.inboxTitle))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("すべて既読") {
+                    Button(String(localized: L10n.Mypage.inboxMarkAllRead)) {
                         AppAnalytics.tap("inbox.mark_all_read")
                         store.markAllRead()
                     }
@@ -81,13 +81,13 @@ private struct AnnouncementDetailView: View {
                     Button {
                         showWidgetHowTo = true
                     } label: {
-                        Label("使い方を見る", systemImage: "arrow.right.circle.fill")
+                        Label(String(localized: L10n.Mypage.howToOpen), systemImage: "arrow.right.circle.fill")
                     }
                     .buttonStyle(.imas(.primary, size: .large))
                 }
             }
         }
-        .navigationTitle("お知らせ")
+        .navigationTitle(String(localized: L10n.Mypage.inboxTitle))
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(isPresented: $showWidgetHowTo) { WidgetHowToView() }
         .task { store.markRead(announcement.id) }

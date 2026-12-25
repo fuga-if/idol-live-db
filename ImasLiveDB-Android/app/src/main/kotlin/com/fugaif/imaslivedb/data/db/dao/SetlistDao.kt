@@ -1,5 +1,6 @@
 package com.fugaif.imaslivedb.data.db.dao
 
+import com.fugaif.imaslivedb.data.core.withDisplayNames
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
@@ -21,7 +22,10 @@ interface SetlistDao {
         WHERE si.show_id = :showId
         ORDER BY si.position
     """)
-    suspend fun fetchSetlist(showId: String): List<SetlistRow>
+    suspend fun masterSetlist(showId: String): List<SetlistRow>
+
+    /** 表示言語の名前にして返す。書き戻す画面では [masterSetlist] を使う。 */
+    suspend fun fetchSetlist(showId: String): List<SetlistRow> = masterSetlist(showId).withDisplayNames()
 
     @Query("""
         SELECT sp.setlist_item_id AS setlist_item_id,
@@ -31,7 +35,10 @@ interface SetlistDao {
         JOIN idols i ON sp.idol_id = i.id
         WHERE si.show_id = :showId
     """)
-    suspend fun fetchAllPerformers(showId: String): List<AllPerformerRow>
+    suspend fun masterAllPerformers(showId: String): List<AllPerformerRow>
+
+    /** 表示言語の名前にして返す。書き戻す画面では [masterAllPerformers] を使う。 */
+    suspend fun fetchAllPerformers(showId: String): List<AllPerformerRow> = masterAllPerformers(showId).withDisplayNames()
 
     // --- オープン編集 (セトリ編集) のローカル楽観反映用書き込み ---
 

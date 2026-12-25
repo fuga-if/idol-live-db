@@ -30,17 +30,17 @@ struct MemoryShowPickerView: View {
             : (catalog?.filter(picks.candidates, needle: trimmed) ?? picks.candidates)
         List {
             if trimmed.isEmpty {
-                ImasListSection("載せる公演", count: "\(picks.picked.count) / \(picks.max)",
+                ImasListSection(String(localized: L10n.ProducerCard.showsPickerTitle), count: "\(picks.picked.count) / \(picks.max)",
                                 footer: picks.chosenByHand
-                                    ? "載せる順に並びます。引いて並べ替え、左に引くと外します。"
-                                    : "まだ選んでいないので、お気に入りに付けたライブの公演を新しい順に載せています。選び直すとその順になります。") {
+                                    ? String(localized: L10n.ProducerCard.pickerFooterOrder)
+                                    : String(localized: L10n.ProducerCard.showsFooterAuto)) {
                     if picks.picked.isEmpty {
-                        Text("下の参加した公演から選んでください。")
+                        Text(String(localized: L10n.ProducerCard.showsPickBelow))
                             .imasText(.note)
                     }
                     ForEach(picks.picked, id: \.showId) { show in
                         row(show)
-                            .imasSwipe(trailing: [ImasSwipeAction(.delete, title: "外す") { toggle(show.showId) }])
+                            .imasSwipe(trailing: [ImasSwipeAction(.delete, title: String(localized: L10n.ProducerCard.actionRemove)) { toggle(show.showId) }])
                     }
                     .onMove { from, to in
                         guard let f = from.first else { return }
@@ -50,8 +50,8 @@ struct MemoryShowPickerView: View {
                     }
                 }
             }
-            ImasListSection("参加した公演", count: "\(candidates.count)公演",
-                            footer: picks.full ? "載せられるのは \(picks.max) 公演までです。足すときは先にどれかを外してください。" : nil) {
+            ImasListSection(String(localized: L10n.ProducerCard.showsAttended), count: String(localized: L10n.ProducerCard.showsAttendedCount(count: candidates.count)),
+                            footer: picks.full ? String(localized: L10n.ProducerCard.showsFooterFull(max: Int(picks.max))) : nil) {
                 ForEach(candidates, id: \.showId) { show in
                     let isPicked = pickedIds.contains(show.showId)
                     let locked = picks.full && !isPicked
@@ -63,8 +63,8 @@ struct MemoryShowPickerView: View {
             }
         }
         .imasForm()
-        .searchable(text: $query, prompt: "公演名・会場で検索")
-        .navigationTitle("思い出の公演")
+        .searchable(text: $query, prompt: String(localized: L10n.ProducerCard.showsSearch))
+        .navigationTitle(String(localized: L10n.ProducerCard.showsMemories))
         .navigationBarTitleDisplayMode(.inline)
         .task {
             guard catalog == nil else { return }

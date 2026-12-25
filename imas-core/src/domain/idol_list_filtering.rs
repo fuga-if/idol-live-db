@@ -10,6 +10,7 @@
 //! メタ情報も、ケースごとの FFI 呼び出しループにならないよう [`sort_order_table`] で
 //! 一括して返す。
 
+use crate::domain::display_language::{tr, trf};
 use crate::domain::text_search_index::FoldedNeedle;
 use std::cmp::Ordering;
 use std::collections::{HashMap, HashSet};
@@ -81,11 +82,11 @@ fn meta(kind: IdolSortKind) -> IdolSortOrderMeta {
     };
     IdolSortOrderMeta {
         kind,
-        display_name: display.to_string(),
+        display_name: tr(display).to_string(),
         default_ascending: default_ascending(kind),
         keeps_brand_grouping: kind == IdolSortKind::Official,
-        ascending_label: asc_label.to_string(),
-        descending_label: desc_label.to_string(),
+        ascending_label: tr(asc_label).to_string(),
+        descending_label: tr(desc_label).to_string(),
     }
 }
 
@@ -449,7 +450,7 @@ pub fn sort_idol_list_rows(
 pub fn metric_label(entry: &IdolListEntry, kind: IdolSortKind) -> Option<String> {
     match kind {
         IdolSortKind::Official | IdolSortKind::NameKana => None,
-        IdolSortKind::Age => entry.age.map(|age| format!("{age}歳")),
+        IdolSortKind::Age => entry.age.map(|age| trf("{age}歳", &[("age", &age)])),
         IdolSortKind::Height => entry.height.map(|h| format!("{}cm", h as i64)),
         IdolSortKind::Weight => entry.weight.map(|w| format!("{}kg", w as i64)),
         IdolSortKind::Birthday => {

@@ -41,10 +41,10 @@ struct PerformerPredictionView: View {
     // タイトルを繰り返さず、何をするかと票数だけ出す。
     private var header: some View {
         HStack(alignment: .firstTextBaseline, spacing: DS.Space.gap) {
-            Text("誰が歌う？ 押して予想").imasText(.sectionLabel)
+            Text(String(localized: L10n.Events.predictionWhoSings)).imasText(.sectionLabel)
             Spacer(minLength: DS.Space.gap)
             if totalVotes > 0 {
-                Text("\(totalVotes)票").imasText(.meta, color: DS.ink3)
+                Text(String(localized: L10n.Events.predictionVotes(count: totalVotes))).imasText(.meta, color: DS.ink3)
             }
         }
     }
@@ -56,7 +56,7 @@ struct PerformerPredictionView: View {
         if isLoading && performers.isEmpty && castIdols.isEmpty {
             ImasInlineLoading()
         } else if castIdols.isEmpty {
-            ImasNote("出演キャスト情報がありません")
+            ImasNote(String(localized: L10n.Events.predictionNoCast))
         } else {
             let originals = castIdols.filter { originalIds.contains($0.id) }
             // ほかの出演者は票の多い順 (同票は出演者の並びのまま)。
@@ -65,9 +65,9 @@ struct PerformerPredictionView: View {
                 .sorted { (voteCount($0.element), -$0.offset) > (voteCount($1.element), -$1.offset) }
                 .map(\.element)
             if !originals.isEmpty {
-                group("オリメン", originals)
+                group(String(localized: L10n.Events.predictionOriginalMembers), originals)
             }
-            group(originals.isEmpty ? nil : "ほかの出演者", others)
+            group(originals.isEmpty ? nil : String(localized: L10n.Events.predictionOtherCast), others)
         }
 
         if let errorMessage {
@@ -103,8 +103,8 @@ struct PerformerPredictionView: View {
                             Task { await handleVote(idol: idol, currentPrediction: prediction) }
                         }
                         .accessibilityLabel(voted
-                            ? "\(idol.name) の予想を取り消す (現在\(votes)票)"
-                            : "\(idol.name) を予想 (現在\(votes)票)")
+                            ? String(localized: L10n.Events.predictionUnvoteA11y(name: idol.name, count: votes))
+                            : String(localized: L10n.Events.predictionVoteA11y(name: idol.name, count: votes)))
                     }
                 }
             }

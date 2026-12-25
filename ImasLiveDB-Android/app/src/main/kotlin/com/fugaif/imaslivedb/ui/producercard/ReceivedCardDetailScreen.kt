@@ -47,6 +47,9 @@ import com.fugaif.imaslivedb.data.producercard.ProducerCardAssembler
 import com.fugaif.imaslivedb.data.producercard.ProducerCardInbox
 import com.fugaif.imaslivedb.data.repository.LedgerShowOption
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.designsystem.ImasActionRow
 import com.fugaif.imaslivedb.ui.designsystem.ImasCard
 import com.fugaif.imaslivedb.ui.designsystem.ImasCardList
@@ -141,21 +144,21 @@ fun ReceivedCardDetailScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(card?.name ?: "名刺") },
+                title = { Text(card?.name ?: L10n.ProducerCard.detailTitle.text()) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "戻る") }
+                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = L10n.Common.actionBack.text()) }
                 },
                 actions = {
                     Box {
-                        IconButton(onClick = { menuOpen = true }) { Icon(Icons.Filled.MoreHoriz, contentDescription = "その他") }
+                        IconButton(onClick = { menuOpen = true }) { Icon(Icons.Filled.MoreHoriz, contentDescription = L10n.ProducerCard.detailMoreA11y.text()) }
                         DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                             DropdownMenuItem(
-                                text = { Text("受け取った公演を変える") },
+                                text = { Text(L10n.ProducerCard.detailChangeShow.text()) },
                                 leadingIcon = { Icon(Icons.Filled.ConfirmationNumber, contentDescription = null) },
                                 onClick = { menuOpen = false; pickingShow = true }
                             )
                             DropdownMenuItem(
-                                text = { Text("この名刺を削除", color = DS.danger) },
+                                text = { Text(L10n.ProducerCard.detailDelete.text(), color = DS.danger) },
                                 leadingIcon = { Icon(Icons.Filled.Delete, contentDescription = null, tint = DS.danger) },
                                 onClick = { menuOpen = false; confirmDelete = true }
                             )
@@ -187,11 +190,11 @@ fun ReceivedCardDetailScreen(
                     )
                     CommonSection(r, common, directory, onOpenShow, onPickShow = { pickingShow = true })
                     MeetingsSection(meetings, directory, r, onRestore = { restoringMeeting = it })
-                    ImasSection("メモ", actionTitle = "編集", actionIcon = Icons.Filled.Edit, onAction = { editingMemo = true }) {
+                    ImasSection(L10n.ProducerCard.memo.text(), actionTitle = L10n.Common.actionEdit.text(), actionIcon = Icons.Filled.Edit, onAction = { editingMemo = true }) {
                         ImasCard {
                             val memo = r.memo
                             Text(
-                                memo ?: "どこで会ったか・何を話したかを残しておけます。",
+                                memo ?: L10n.ProducerCard.detailMemoEmpty.text(),
                                 style = if (memo == null) ImasTextRole.NOTE.style else ImasTextRole.BODY.style,
                                 color = if (memo == null) ImasTextRole.NOTE.color else ImasTextRole.BODY.color,
                                 modifier = Modifier.fillMaxWidth()
@@ -203,8 +206,8 @@ fun ReceivedCardDetailScreen(
                 loaded -> ImasCard {
                     ImasEmptyState(
                         icon = Icons.Filled.ErrorOutline,
-                        title = "名刺を読めませんでした",
-                        message = "新しい版のアプリで作られた名刺かもしれません。アプリを最新にすると読めることがあります。"
+                        title = L10n.ProducerCard.receiveFailed.text(),
+                        message = L10n.ProducerCard.detailFailedMessage.text()
                     )
                 }
                 else -> ImasInlineLoading()
@@ -225,44 +228,44 @@ fun ReceivedCardDetailScreen(
                         module.producerCardRepository.changeLatestMeetingShow(current.id, option?.id, option?.date)
                         ProducerCardInbox.changed()
                     }
-                        .onFailure { error = it.message ?: "保存できませんでした" }
+                        .onFailure { error = it.message ?: L10n.ProducerCard.imageSaveFailed.text() }
                 }
             },
             onDismiss = { pickingShow = false }
         )
     }
     ImasConfirmDestructive(
-        title = "この名刺を削除しますか？",
+        title = L10n.ProducerCard.detailDeleteConfirm.text(),
         isPresented = confirmDelete,
         onDismiss = { confirmDelete = false },
-        message = "名刺入れから消えます。写真と受け取った画像も消えます。",
+        message = L10n.ProducerCard.detailDeleteMessage.text(),
         onConfirm = {
             confirmDelete = false
             val current = row ?: return@ImasConfirmDestructive
             scope.launch {
                 runCatching { ProducerCardInbox.delete(context, current) }
                     .onSuccess { onBack() }
-                    .onFailure { error = it.message ?: "削除できませんでした" }
+                    .onFailure { error = it.message ?: L10n.ProducerCard.actionDeleteFailed.text() }
             }
         }
     )
     ImasConfirmDestructive(
-        title = "この時の名刺に戻しますか？",
+        title = L10n.ProducerCard.detailRestoreConfirm.text(),
         isPresented = restoringMeeting != null,
         onDismiss = { restoringMeeting = null },
-        actionTitle = "この時の名刺に戻す",
-        message = restoringMeeting?.let { "名前やリンクなどの中身を ${it.date} に受け取った名刺に戻します。写真と担当の画像は今のままです。" },
+        actionTitle = L10n.ProducerCard.detailRestore.text(),
+        message = restoringMeeting?.let { L10n.ProducerCard.detailRestoreMessage(date = it.date).text() },
         onConfirm = {
             val meeting = restoringMeeting ?: return@ImasConfirmDestructive
             restoringMeeting = null
             scope.launch {
                 runCatching { module.producerCardRepository.restorePayload(cardId, meeting.id) }
                     .onSuccess { ProducerCardInbox.changed() }
-                    .onFailure { error = it.message ?: "直せませんでした" }
+                    .onFailure { error = it.message ?: L10n.ProducerCard.detailFixFailed.text() }
             }
         }
     )
-    ImasErrorAlert(message = error, onDismiss = { error = null }, title = "名刺を直せませんでした")
+    ImasErrorAlert(message = error, onDismiss = { error = null }, title = L10n.ProducerCard.detailSaveFailed.text())
 }
 
 @Composable
@@ -277,27 +280,27 @@ private fun CommonSection(
     val sharedShows = common?.sharedShowIds.orEmpty()
     val first: ProducerCardShowInfo? = sharedShows.firstOrNull()?.let { directory.shows[it] }
     val received = row.showId?.let { directory.shows[it] }
-    ImasSection("あなたとの共通点") {
+    ImasSection(L10n.ProducerCard.commonTitle.resolve()) {
         ImasCardList {
             ImasValueRow(
-                key = "同じ担当", value = if (sharedNames.isEmpty()) "なし" else sharedNames.joinToString("・"),
+                key = L10n.ProducerCard.commonOshi.resolve(), value = if (sharedNames.isEmpty()) L10n.ProducerCard.commonNone.resolve() else sharedNames.joinToString("・"),
                 position = ImasRowPosition.FIRST
             )
-            ImasValueRow(key = "同じ公演にいた", value = "${sharedShows.size}回", monospaced = true, position = ImasRowPosition.FOLLOWING)
+            ImasValueRow(key = L10n.ProducerCard.commonShows.resolve(), value = L10n.ProducerCard.commonTimes(count = sharedShows.size).resolve(), monospaced = true, position = ImasRowPosition.FOLLOWING)
             if (first != null) {
                 ImasValueRow(
-                    key = "はじめて同じ会場", value = "${first.date.take(4)} · ${first.label}", isLink = true,
+                    key = L10n.ProducerCard.commonFirstVenue.resolve(), value = "${first.date.take(4)} · ${first.label}", isLink = true,
                     position = ImasRowPosition.FOLLOWING, onClick = { onOpenShow(first.id) }
                 )
             }
             if (received != null) {
                 ImasValueRow(
-                    key = "受け取った公演", value = received.label, isLink = true,
+                    key = L10n.ProducerCard.receivedShow.resolve(), value = received.label, isLink = true,
                     position = ImasRowPosition.FOLLOWING, onClick = { onOpenShow(received.id) }
                 )
             } else {
                 ImasValueRow(
-                    key = "受け取った公演", value = "選ぶ", isLink = true,
+                    key = L10n.ProducerCard.receivedShow.resolve(), value = L10n.ProducerCard.detailPick.resolve(), isLink = true,
                     position = ImasRowPosition.FOLLOWING, onClick = onPickShow
                 )
             }
@@ -318,14 +321,14 @@ private fun MeetingsSection(
     onRestore: (CardMeetingView) -> Unit
 ) {
     if (meetings.isEmpty()) return
-    ImasSection("会った記録") {
+    ImasSection(L10n.ProducerCard.detailMeetings.resolve()) {
         ImasCardList {
             meetings.forEachIndexed { index, meeting ->
                 val show = meeting.showId?.let { directory.shows[it] }
                 if (index > 0) ImasRowDivider(inset = DS.sp4)
                 ImasStubRow(
                     date = ImasStubDate(meeting.date),
-                    title = show?.label ?: "公演に紐づかない",
+                    title = show?.label ?: L10n.ProducerCard.detailNoShow.resolve(),
                     subtitle = meeting.viaLabel,
                     badges = listOfNotNull(
                         meeting.badge?.let { ImasBadgeSpec(it, ImasBadgeKind.POSITIVE) },
@@ -334,7 +337,7 @@ private fun MeetingsSection(
                 )
                 if (cardMeetingRestorable(meeting.payload, row.payload)) {
                     ImasActionRow(
-                        title = "この時の名刺に戻す", icon = Icons.AutoMirrored.Filled.Undo,
+                        title = L10n.ProducerCard.detailRestore.resolve(), icon = Icons.AutoMirrored.Filled.Undo,
                         position = ImasRowPosition.FOLLOWING, onClick = { onRestore(meeting) }
                     )
                 }
@@ -346,13 +349,13 @@ private fun MeetingsSection(
 @Composable
 private fun PhotoSection(photos: List<String>) {
     if (photos.isEmpty()) return
-    ImasSection("紙の名刺", footer = "写真は端末の中だけに置いています。") {
+    ImasSection(L10n.ProducerCard.paper.resolve(), footer = L10n.ProducerCard.detailPhotoFooter.resolve()) {
         Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
             photos.forEach { url ->
                 ImasCard(style = ImasCardStyle.INSET) {
                     AsyncImage(
                         model = url,
-                        contentDescription = "紙の名刺の写真",
+                        contentDescription = L10n.ProducerCard.detailPhotoA11y.resolve(),
                         contentScale = ContentScale.FillWidth,
                         modifier = Modifier.fillMaxWidth()
                     )

@@ -5,6 +5,8 @@ import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import com.fugaif.imaslivedb.data.image.BulkImageImporter
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -12,12 +14,18 @@ import kotlinx.coroutines.withContext
 
 /** 一括インポート/型紙の対象。UI 文言・ファイル名・呼ぶ API がこれで決まる。 */
 enum class ImageImportTarget(
-    val label: String,
     val templateFileName: String,
 ) {
-    IDOL("アイドル", "idol_images_template.json"),
-    BRAND("ブランド", "brand_images_template.json"),
-    UNIT("ユニット", "unit_images_template.json"),
+    IDOL("idol_images_template.json"),
+    BRAND("brand_images_template.json"),
+    UNIT("unit_images_template.json");
+
+    val label: String
+        get() = when (this) {
+            IDOL -> L10n.Mypage.imageImportTargetIdol.text()
+            BRAND -> L10n.Mypage.imageImportTargetBrand.text()
+            UNIT -> L10n.Mypage.imageImportTargetUnit.text()
+        }
 }
 
 /**

@@ -22,6 +22,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.designsystem.ImasListSummary
 import com.fugaif.imaslivedb.ui.designsystem.ImasLoadingState
 
@@ -53,7 +55,7 @@ fun FilteredEventsScreen(
                 title = { Text(state.title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "戻る")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = L10n.Common.actionBack.resolve())
                     }
                 }
             )
@@ -62,7 +64,7 @@ fun FilteredEventsScreen(
         Box(Modifier.fillMaxSize().padding(padding)) {
             when {
                 state.isLoading -> ImasLoadingState()
-                state.events.isEmpty() -> FilteredEmptyState(Icons.Filled.Mic, "ライブが見つかりません")
+                state.events.isEmpty() -> FilteredEmptyState(Icons.Filled.Mic, L10n.Components.filteredNoEvents.resolve())
                 else -> LazyColumn(Modifier.fillMaxSize()) {
                     item(key = "count") { ImasListSummary<Nothing>(count = state.events.size) }
                     items(state.events, key = { it.event.id }) { item ->

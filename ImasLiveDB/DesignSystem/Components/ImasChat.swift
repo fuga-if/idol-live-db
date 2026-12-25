@@ -76,9 +76,9 @@ struct ImasChatGeneratedImage: View {
                 .frame(maxWidth: 320)
                 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(DS.line))
-                .accessibilityLabel("描いてもらった画像")
-            ShareLink(item: Image(uiImage: image), preview: SharePreview("チャットの画像", image: Image(uiImage: image))) {
-                Label("保存・共有", systemImage: "square.and.arrow.up")
+                .accessibilityLabel(String(localized: L10n.Design.chatGeneratedImageA11y))
+            ShareLink(item: Image(uiImage: image), preview: SharePreview(String(localized: L10n.Design.chatImageShareTitle), image: Image(uiImage: image))) {
+                Label(String(localized: L10n.Design.chatSaveShare), systemImage: "square.and.arrow.up")
                     .font(.imasHeading(13, weight: .bold))
                     .foregroundStyle(DS.ink)
             }
@@ -112,10 +112,10 @@ struct ImasChatThumbnail: View {
                     }
                     .buttonStyle(.plain)
                     .offset(x: 6, y: -6)
-                    .accessibilityLabel("画像を外す")
+                    .accessibilityLabel(String(localized: L10n.Design.chatRemoveImageA11y))
                 }
             }
-            .accessibilityLabel("添えた画像")
+            .accessibilityLabel(String(localized: L10n.Design.chatAttachedImageA11y))
     }
 }
 
@@ -176,7 +176,7 @@ struct ImasChatComposer<Accessory: View>: View {
                 .buttonStyle(.plain)
                 .disabled(!isRunning && !canSend)
                 .opacity(isRunning || canSend ? 1 : 0.3)
-                .accessibilityLabel(isRunning ? "止める" : "送る")
+                .accessibilityLabel(isRunning ? String(localized: L10n.Design.chatStopA11y) : String(localized: L10n.Design.chatSendA11y))
             }
         }
         .padding(.horizontal, DS.Space.screen)

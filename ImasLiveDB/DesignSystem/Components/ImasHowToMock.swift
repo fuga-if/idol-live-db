@@ -49,8 +49,8 @@ struct ImasMockField: View {
         VStack(alignment: .leading, spacing: DS.Space.gapTight) {
             HStack(spacing: DS.Space.gap) {
                 Text(label).imasText(.meta)
-                if isTarget { ImasBadge(text: "ここ", kind: .lead) }
-                if isUnused { ImasBadge(text: "使わない", kind: .neutral) }
+                if isTarget { ImasBadge(text: String(localized: L10n.Design.howToHere), kind: .lead) }
+                if isUnused { ImasBadge(text: String(localized: L10n.Design.howToUnused), kind: .neutral) }
             }
             Text(value)
                 .font(ImasTextRole.value.font.monospaced())
@@ -74,7 +74,7 @@ struct ImasMockCheck: View {
             Image(systemName: isChecked ? "checkmark.square.fill" : "square")
                 .foregroundStyle(isChecked ? DS.ink : DS.ink3)
             Text(label).imasText(.value, color: isChecked ? DS.ink : DS.ink3)
-            if isChecked { ImasBadge(text: "ここ", kind: .lead) }
+            if isChecked { ImasBadge(text: String(localized: L10n.Design.howToHere), kind: .lead) }
         }
     }
 }
@@ -100,7 +100,7 @@ struct ImasCopyField: View {
                     .minimumScaleFactor(0.5)
                     .textSelection(.enabled)
                 Spacer(minLength: 0)
-                ImasButton(title: copied ? "コピー済み" : "コピー",
+                ImasButton(title: copied ? String(localized: L10n.Design.copied) : String(localized: L10n.Design.copy),
                            systemImage: copied ? "checkmark" : "doc.on.doc",
                            role: .secondary, size: .small) {
                     UIPasteboard.general.string = value

@@ -11,6 +11,7 @@ use std::collections::{BTreeMap, HashMap};
 
 use serde::{Deserialize, Serialize};
 
+use crate::domain::display_language::{tr, trf};
 use crate::domain::poll_result_card::{competition_ranks, PollCardTarget};
 
 // ---------------------------------------------------------------------------
@@ -49,13 +50,13 @@ pub const POLL_MANUAL_MAX: u32 = 500;
 
 pub fn poll_target_meta(target: PollCardTarget) -> PollTargetMeta {
     let (label, count_unit, imprint, wire) = match target {
-        PollCardTarget::Song => ("曲", "曲", "SONG", "song"),
-        PollCardTarget::Idol => ("アイドル", "人", "IDOL", "idol"),
-        PollCardTarget::Unit => ("ユニット", "組", "UNIT", "unit"),
-        PollCardTarget::Pair => ("ペア", "組", "PAIR", "pair"),
-        PollCardTarget::Event => ("ライブ", "本", "LIVE", "event"),
-        PollCardTarget::Show => ("公演", "公演", "SHOW", "show"),
-        PollCardTarget::Performance => ("披露", "件", "SETLIST", "performance"),
+        PollCardTarget::Song => (tr("曲"), tr("曲"), "SONG", "song"),
+        PollCardTarget::Idol => (tr("アイドル"), tr("人"), "IDOL", "idol"),
+        PollCardTarget::Unit => (tr("ユニット"), tr("組"), "UNIT", "unit"),
+        PollCardTarget::Pair => (tr("ペア"), tr("組"), "PAIR", "pair"),
+        PollCardTarget::Event => (tr("ライブ"), tr("本"), "LIVE", "event"),
+        PollCardTarget::Show => (tr("公演"), tr("公演"), "SHOW", "show"),
+        PollCardTarget::Performance => (tr("披露"), tr("件"), "SETLIST", "performance"),
     };
     PollTargetMeta {
         label: label.into(),
@@ -158,7 +159,7 @@ pub fn poll_subject_query_key(kind: PollSubjectKind, id: &str) -> String {
 
 /// 主役つきお題の見出し (「花海咲季のお題」)。
 pub fn poll_subject_heading(name: &str) -> String {
-    format!("{name}のお題")
+    trf("{name}のお題", &[("name", &name)])
 }
 
 /// 一覧の行の題の上の印字 (「SONG · 花海咲季のお題」/ 主役なし「SONG」)。
@@ -211,11 +212,11 @@ impl AgeBand {
     }
     fn label(self) -> &'static str {
         match self {
-            AgeBand::Teens => "10代",
-            AgeBand::Twenties => "20代",
-            AgeBand::Thirties => "30代",
-            AgeBand::Forties => "40代",
-            AgeBand::FiftiesPlus => "50代以上",
+            AgeBand::Teens => tr("10代"),
+            AgeBand::Twenties => tr("20代"),
+            AgeBand::Thirties => tr("30代"),
+            AgeBand::Forties => tr("40代"),
+            AgeBand::FiftiesPlus => tr("50代以上"),
         }
     }
 }
@@ -275,11 +276,11 @@ const CAREER_BANDS: [&str; 5] = ["lt1", "1-3", "3-5", "5-10", "10+"];
 
 fn career_label(wire: &str) -> Option<&'static str> {
     Some(match wire {
-        "lt1" => "P歴 1年未満",
-        "1-3" => "P歴 1〜3年",
-        "3-5" => "P歴 3〜5年",
-        "5-10" => "P歴 5〜10年",
-        "10+" => "P歴 10年以上",
+        "lt1" => tr("P歴 1年未満"),
+        "1-3" => tr("P歴 1〜3年"),
+        "3-5" => tr("P歴 3〜5年"),
+        "5-10" => tr("P歴 5〜10年"),
+        "10+" => tr("P歴 10年以上"),
         _ => return None,
     })
 }
@@ -386,9 +387,9 @@ const UNANSWERED: &str = "答えない";
 
 pub fn voter_gender_options() -> Vec<VoterGenderOption> {
     vec![
-        VoterGenderOption { label: "男性".into(), value: Some(VoterGender::Male) },
-        VoterGenderOption { label: "女性".into(), value: Some(VoterGender::Female) },
-        VoterGenderOption { label: UNANSWERED.into(), value: None },
+        VoterGenderOption { label: tr("男性").into(), value: Some(VoterGender::Male) },
+        VoterGenderOption { label: tr("女性").into(), value: Some(VoterGender::Female) },
+        VoterGenderOption { label: tr(UNANSWERED).into(), value: None },
     ]
 }
 
@@ -396,7 +397,7 @@ pub fn age_band_options() -> Vec<AgeBandOption> {
     AGE_BANDS
         .iter()
         .map(|a| AgeBandOption { label: a.label().into(), value: Some(*a) })
-        .chain(std::iter::once(AgeBandOption { label: UNANSWERED.into(), value: None }))
+        .chain(std::iter::once(AgeBandOption { label: tr(UNANSWERED).into(), value: None }))
         .collect()
 }
 
@@ -406,8 +407,8 @@ pub const FIRST_CAREER_YEAR: u32 = 2005;
 pub fn career_year_options(current_year: u32) -> Vec<CareerYearOption> {
     (FIRST_CAREER_YEAR..=current_year.max(FIRST_CAREER_YEAR))
         .rev()
-        .map(|y| CareerYearOption { label: format!("{y}年"), value: Some(y) })
-        .chain(std::iter::once(CareerYearOption { label: UNANSWERED.into(), value: None }))
+        .map(|y| CareerYearOption { label: trf("{y}年", &[("y", &y)]), value: Some(y) })
+        .chain(std::iter::once(CareerYearOption { label: tr(UNANSWERED).into(), value: None }))
         .collect()
 }
 
@@ -429,17 +430,15 @@ pub struct VoterAttributesPromptTexts {
 
 pub fn voter_attributes_prompt_texts() -> VoterAttributesPromptTexts {
     VoterAttributesPromptTexts {
-        title: "投票に添える属性".into(),
-        section: "あなたについて".into(),
-        footer: "アカウントに保存して、これからの投票すべてに添えます。アプリの設定のアカウントからいつでも変えられます。\
-                 どれも答えなくても投票できます。締切のあとに「女性P の 1 位」「P歴 10 年以上の 1 位」のように分けた結果が出ます。\
-                 10 人に満たない区分は出しません。"
+        title: tr("投票に添える属性").into(),
+        section: tr("あなたについて").into(),
+        footer: tr("アカウントに保存して、これからの投票すべてに添えます。アプリの設定のアカウントからいつでも変えられます。どれも答えなくても投票できます。締切のあとに「女性P の 1 位」「P歴 10 年以上の 1 位」のように分けた結果が出ます。10 人に満たない区分は出しません。")
             .into(),
-        gender: "性別".into(),
-        age: "年代".into(),
-        career: "Pになった年".into(),
-        later: "あとで".into(),
-        record: "記録する".into(),
+        gender: tr("性別").into(),
+        age: tr("年代").into(),
+        career: tr("Pになった年").into(),
+        later: tr("あとで").into(),
+        record: tr("記録する").into(),
     }
 }
 
@@ -451,18 +450,18 @@ pub fn voter_attributes_needs_prompt(account: Option<&VoterAttributes>) -> bool 
 /// 設定の行の値の文言 (「女性」「20代」「2018年」「答えない」)。
 pub fn voter_gender_label(g: Option<VoterGender>) -> String {
     match g {
-        Some(VoterGender::Male) => "男性".into(),
-        Some(VoterGender::Female) => "女性".into(),
-        None => UNANSWERED.into(),
+        Some(VoterGender::Male) => tr("男性").into(),
+        Some(VoterGender::Female) => tr("女性").into(),
+        None => tr(UNANSWERED).into(),
     }
 }
 
 pub fn age_band_label(a: Option<AgeBand>) -> String {
-    a.map(|a| a.label().to_string()).unwrap_or_else(|| UNANSWERED.into())
+    a.map(|a| a.label().to_string()).unwrap_or_else(|| tr(UNANSWERED).into())
 }
 
 pub fn career_year_label(y: Option<u32>) -> String {
-    y.map(|y| format!("{y}年")).unwrap_or_else(|| UNANSWERED.into())
+    y.map(|y| trf("{y}年", &[("y", &y)])).unwrap_or_else(|| tr(UNANSWERED).into())
 }
 
 // ---------------------------------------------------------------------------
@@ -576,10 +575,10 @@ pub struct PollSegmentView {
 
 fn axis_of(wire: &str) -> Option<(PollSegmentAxis, &'static str)> {
     Some(match wire {
-        "gender" => (PollSegmentAxis::Gender, "男女"),
-        "age" => (PollSegmentAxis::Age, "年代"),
-        "career" => (PollSegmentAxis::Career, "P歴"),
-        "brand" => (PollSegmentAxis::Brand, "担当"),
+        "gender" => (PollSegmentAxis::Gender, tr("男女")),
+        "age" => (PollSegmentAxis::Age, tr("年代")),
+        "career" => (PollSegmentAxis::Career, tr("P歴")),
+        "brand" => (PollSegmentAxis::Brand, tr("担当")),
         _ => return None,
     })
 }
@@ -587,8 +586,8 @@ fn axis_of(wire: &str) -> Option<(PollSegmentAxis, &'static str)> {
 fn segment_title(axis: PollSegmentAxis, key: &str, brands: &HashMap<&str, &str>) -> Option<String> {
     match axis {
         PollSegmentAxis::Gender => match key {
-            "male" => Some("男性P".into()),
-            "female" => Some("女性P".into()),
+            "male" => Some(tr("男性P").into()),
+            "female" => Some(tr("女性P").into()),
             _ => None,
         },
         PollSegmentAxis::Age => AGE_BANDS.iter().find(|a| a.wire() == key).map(|a| a.label().to_string()),
@@ -649,7 +648,7 @@ pub fn poll_segment_view(
                             let overall_note = overall_rank
                                 .get(e.entity_id.as_str())
                                 .filter(|r| **r != rank)
-                                .map(|r| format!("全体では {r} 位"));
+                                .map(|r| trf("全体では {r} 位", &[("r", &r)]));
                             PollSegmentRow {
                                 rank,
                                 entity_id: e.entity_id.clone(),
@@ -663,8 +662,8 @@ pub fn poll_segment_view(
                     key: s.segment.clone(),
                     title: segment_title(axis, &s.segment, &brands).unwrap_or_default(),
                     // 伏せた区分は人数も出さない。
-                    voters_label: s.voters.filter(|_| !hidden).map(|v| format!("{v} 人")).unwrap_or_default(),
-                    hidden_note: hidden.then(|| HIDDEN_NOTE.to_string()),
+                    voters_label: s.voters.filter(|_| !hidden).map(|v| trf("{v} 人", &[("v", &v)])).unwrap_or_default(),
+                    hidden_note: hidden.then(|| tr(HIDDEN_NOTE).to_string()),
                     rows,
                 }
             })
@@ -678,7 +677,7 @@ pub fn poll_segment_view(
     Some(PollSegmentView {
         total_voters: wire.total_voters,
         answered_voters: wire.answered_voters,
-        unanswered_note: (unanswered > 0).then(|| format!("答えない {unanswered} 人は全体にだけ入ります")),
+        unanswered_note: (unanswered > 0).then(|| trf("答えない {unanswered} 人は全体にだけ入ります", &[("unanswered", &unanswered)])),
         tabs,
     })
 }
@@ -731,7 +730,7 @@ pub fn poll_brand_breakdown(entries: &[PollBrandEntryInput], brand_order: &[Stri
                         rank,
                         entity_id: e.entity_id.clone(),
                         vote_count: e.vote_count,
-                        overall_note: (overall != rank).then(|| format!("全体では {overall} 位")),
+                        overall_note: (overall != rank).then(|| trf("全体では {overall} 位", &[("overall", &overall)])),
                     })
                     .collect(),
             }
@@ -847,7 +846,7 @@ pub fn poll_vote_tray(my_vote_count: u32, is_manual_scope: bool) -> PollVoteTray
     PollVoteTray {
         total,
         used,
-        remaining_label: if remaining == 0 { "投票済み".into() } else { format!("残り {remaining} 票") },
+        remaining_label: if remaining == 0 { tr("投票済み").into() } else { trf("残り {remaining} 票", &[("remaining", &remaining)]) },
         can_add_candidate: remaining > 0 && !is_manual_scope,
     }
 }
@@ -862,7 +861,7 @@ pub fn poll_vote_tray(my_vote_count: u32, is_manual_scope: bool) -> PollVoteTray
 pub fn poll_status_label(is_active: bool, ends_at_ms: i64, now_ms: i64, precise: bool) -> String {
     let left_ms = ends_at_ms - now_ms;
     if !is_active || left_ms <= 0 {
-        return "終了".into();
+        return tr("終了").into();
     }
     const MINUTE: i64 = 60_000;
     const HOUR: i64 = 60 * MINUTE;
@@ -870,9 +869,9 @@ pub fn poll_status_label(is_active: bool, ends_at_ms: i64, now_ms: i64, precise:
     if !precise {
         // 残り 24 時間を切ったかではなく、日本時間の日付で数える (明日の夕方の締切を「本日」と言わない)。
         return match crate::domain::poll_feed::days_until_deadline(ends_at_ms, now_ms) {
-            0 => "本日締切".into(),
-            1 => "明日締切".into(),
-            days => format!("残り{days}日"),
+            0 => tr("本日締切").into(),
+            1 => tr("明日締切").into(),
+            days => trf("残り{days}日", &[("days", &days)]),
         };
     }
     // 切り捨てで数える (「残り 1分」の間に締切が来る。切り上げると締切の瞬間まで 1 分が残る)。
@@ -880,13 +879,13 @@ pub fn poll_status_label(is_active: bool, ends_at_ms: i64, now_ms: i64, precise:
     let hours = left_ms % DAY / HOUR;
     let minutes = left_ms % HOUR / MINUTE;
     if days > 0 {
-        if hours > 0 { format!("残り {days}日{hours}時間") } else { format!("残り {days}日") }
+        if hours > 0 { trf("残り {days}日{hours}時間", &[("days", &days), ("hours", &hours)]) } else { trf("残り {days}日", &[("days", &days)]) }
     } else if hours > 0 {
-        if minutes > 0 { format!("残り {hours}時間{minutes}分") } else { format!("残り {hours}時間") }
+        if minutes > 0 { trf("残り {hours}時間{minutes}分", &[("hours", &hours), ("minutes", &minutes)]) } else { trf("残り {hours}時間", &[("hours", &hours)]) }
     } else if minutes > 0 {
-        format!("残り {minutes}分")
+        trf("残り {minutes}分", &[("minutes", &minutes)])
     } else {
-        "まもなく締切".into()
+        tr("まもなく締切").into()
     }
 }
 
@@ -1209,6 +1208,18 @@ mod tests {
         assert_eq!(poll_status_label(true, now + 23 * h, now, false), "明日締切");
         assert_eq!(poll_status_label(true, now + 50 * h, now, false), "残り2日");
         assert_eq!(poll_status_label(true, now - 1, now, false), "終了");
+    }
+
+    #[test]
+    fn labels_follow_the_display_language() {
+        crate::domain::display_language::tests::in_korean(|| {
+            let now = 1_000_000_000_000;
+            let m = 60_000;
+            assert_eq!(poll_status_label(true, now + (5 * 60 + 12) * m, now, true), "5시간 12분 남음");
+            assert_eq!(poll_status_label(false, now, now, true), "종료");
+            let meta = poll_target_meta(PollCardTarget::Idol);
+            assert_eq!((meta.label.as_str(), meta.count_unit.as_str(), meta.wire.as_str()), ("아이돌", "명", "idol"));
+        });
     }
 
     #[test]

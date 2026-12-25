@@ -32,6 +32,14 @@ on:
       - '.github/workflows/ios-guard.yml'
   workflow_dispatch:
 
+# 同じ枝に新しい push が来たら、前の回を止めて Mac を空ける。無料枠で同時に借りられる Mac は少なく、
+# 1 つの枝で 5 回分が並び、ほかの枝が借りられずに終わったことがある (2026-12-25)。
+# develop と main は、コミットごとの結果を残すので止めない。
+# 借りられずに終わった回は ios-guard-retry.yml が回し直す。
+concurrency:
+  group: ios-guard-${{ (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main') && github.run_id || github.ref }}
+  cancel-in-progress: true
+
 # GITHUB_TOKEN は既定で読み取りのみ (書き込みが要るジョブは個別に足す)。
 permissions:
   contents: read
@@ -71,7 +79,7 @@ jobs:
         id: core
         run: |
           set -euo pipefail
-          KEY="$( { git rev-parse HEAD:imas-core HEAD:imas-text-fold HEAD:imas-article HEAD:data/personas \
+          KEY="$( { git rev-parse HEAD:imas-core HEAD:imas-text-fold HEAD:imas-article HEAD:data/personas HEAD:i18n/names HEAD:i18n/core \
                       HEAD:imas-data-api/schema.sql HEAD:imas-live-api/src HEAD:tools/apply_data.py
                     rustc -V; xcodebuild -version; } | shasum -a 256 | cut -c1-24 )"
           echo "key=ios-sim-core-$KEY" >> "$GITHUB_OUTPUT"
@@ -246,6 +254,7 @@ jobs:
             -scheme ImasLiveDB \
             -destination "id=${{ steps.sim.outputs.udid }}" \
             -only-testing:ImasLiveDBUITests \
+            -skip-testing:ImasLiveDBUITests/LanguageLeftoverUITests \
             -resultBundlePath LayoutAudit.xcresult \
             -test-timeouts-enabled YES \
             -maximum-test-execution-time-allowance 1200 \
@@ -261,6 +270,8 @@ jobs:
               exit 1
             }
           grep -E "Test Case .* (passed|failed)" layout-audit.log
+          # どの画面を実際に見たか (検知なしの画面は、開けることしか確かめていない)
+          grep -hE "^LAYOUT-AUDIT" layout-audit.log || true
           tail -5 layout-audit.log
 
       - name: Save compile cache

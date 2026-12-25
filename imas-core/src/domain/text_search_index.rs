@@ -49,6 +49,13 @@ impl TextSearchIndex {
         }
     }
 
+    /// 綴りを 1 つ足す (名前を別の言語で出しているときの、元の表記)。
+    pub fn add(&mut self, text: &str) {
+        if !text.is_empty() {
+            self.fields.push(fold_lowercase(text).into_bytes());
+        }
+    }
+
     /// 畳み済みのフィールド列。
     ///
     /// Web 出面がブラウザに配る検索索引の中身がこれ。**索引そのものの写しを配る**ので、

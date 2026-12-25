@@ -30,8 +30,24 @@ object L10nUnits {
     val detailMembersHeader: DisplayText get() = DisplayText.Res(R.string.units_detail_members_header)
     /** ユニットが見つかりませんでした。 — 開こうとしたユニットがデータに無いとき (Android) */
     val detailNotFoundMessage: DisplayText get() = DisplayText.Res(R.string.units_detail_not_found_message)
+    /** マイタグを削除 — マイタグの長押しメニュー */
+    val detailPersonalTagsActionRemove: DisplayText get() = DisplayText.Res(R.string.units_detail_personal_tags_action_remove)
+    /** マイタグを追加 — マイタグの入力欄の右の ＋ ボタンの読み上げ */
+    val detailPersonalTagsAddA11y: DisplayText get() = DisplayText.Res(R.string.units_detail_personal_tags_add_a11y)
+    /** 自分だけに表示されます (コミュニティには公開されません) — マイタグの節の見出しの下の説明 */
+    val detailPersonalTagsCaption: DisplayText get() = DisplayText.Res(R.string.units_detail_personal_tags_caption)
+    /** マイタグはまだありません — マイタグが 1 つも無いとき */
+    val detailPersonalTagsEmpty: DisplayText get() = DisplayText.Res(R.string.units_detail_personal_tags_empty)
+    /** マイタグ — マイタグ (自分だけのタグ) の節の見出し。Android は共通部品 PersonalTagsSection にある */
+    val detailPersonalTagsHeader: DisplayText get() = DisplayText.Res(R.string.units_detail_personal_tags_header)
+    /** マイタグを追加 (例: 聞いた) — マイタグの入力欄のプレースホルダ。例の語も訳す */
+    val detailPersonalTagsPlaceholder: DisplayText get() = DisplayText.Res(R.string.units_detail_personal_tags_placeholder)
+    /** 長押しで削除 — マイタグの下の操作の案内 */
+    val detailPersonalTagsRemoveHint: DisplayText get() = DisplayText.Res(R.string.units_detail_personal_tags_remove_hint)
     /** タグが似ているユニット — タグが似ているユニット (サーバ算出のおすすめ) の節の見出し */
     val detailSimilarHeader: DisplayText get() = DisplayText.Res(R.string.units_detail_similar_header)
+    /** タグ{count}個一致 — おすすめのユニットの下に出す、共通するタグの数 — 引数: count (count) */
+    fun detailSimilarSharedTags(count: Int): DisplayText = DisplayText.Plural(R.plurals.units_detail_similar_shared_tags, count, listOf(count))
     /** 楽曲がありません — 楽曲が 1 曲も無いときの空状態の見出し */
     val detailSongsEmptyTitle: DisplayText get() = DisplayText.Res(R.string.units_detail_songs_empty_title)
     /** 楽曲 — 楽曲の節の見出し (右に件数) */
@@ -60,4 +76,8 @@ object L10nUnits {
     val listFilterEmptyTitleAndroid: DisplayText get() = DisplayText.Res(R.string.units_list_filter_empty_title_android)
     /** ユニット名で絞り込み — 一覧の先頭の絞り込み欄のプレースホルダ (Android) */
     val listNameFilterPrompt: DisplayText get() = DisplayText.Res(R.string.units_list_name_filter_prompt)
+    /** グリッド表示 — 一覧/グリッド切替ボタンの読み上げ (今はリスト表示で、押すとグリッド表示になる) */
+    val listViewModeGridA11y: DisplayText get() = DisplayText.Res(R.string.units_list_view_mode_grid_a11y)
+    /** リスト表示 — 一覧/グリッド切替ボタンの読み上げ (今はグリッド表示で、押すとリスト表示になる)。Android の同じボタンは IdolListScreen (idols スライス) にある */
+    val listViewModeListA11y: DisplayText get() = DisplayText.Res(R.string.units_list_view_mode_list_a11y)
 }

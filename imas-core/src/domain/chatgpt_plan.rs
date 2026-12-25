@@ -20,6 +20,7 @@
 //! ここで得た識別子 (sub / email) は画面の表示と「前回と別のアカウント」の検知にしか使わない。
 //! このアプリのサーバへは送らず、アプリのアカウント (Apple / Google でサインイン) とも結ばない。
 
+use crate::domain::display_language::{tr, trf};
 use crate::domain::sha256::sha256_digest;
 use serde_json::{json, Value};
 
@@ -119,30 +120,41 @@ pub struct ChatGptAttempt {
     pub authorize_url: String,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error, uniffi::Error)]
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Error)]
 #[uniffi(flat_error)]
 pub enum ChatGptAuthError {
-    #[error("乱数が足りません")]
     NotEnoughRandom,
-    #[error("ChatGPT 側で許可されませんでした{0}")]
     AccessDenied(String),
-    #[error("認可エラー: {0}")]
     OAuth(String),
-    #[error("別のログインの結果が返ってきました。もう一度試してください")]
     StateMismatch,
-    #[error("ChatGPT から認可コードが返りませんでした")]
     MissingCode,
-    #[error("ChatGPT への登録が終わりませんでした。もう一度試してください")]
     RegistrationIncomplete,
-    #[error("別のアプリ向けの結果が返ってきました ({0})")]
     ClientMismatch(String),
-    #[error("ChatGPT とのやりとりに失敗しました (HTTP {0})")]
     TokenEndpoint(u16),
-    #[error("ChatGPT の応答を読めませんでした")]
     UnreadableResponse,
-    #[error("ログインの確認に失敗しました: {0}")]
     IdToken(String),
 }
+
+/// 画面に出る文言。表示言語で変わるので thiserror の属性 (決まった 1 文) では書かない。
+impl std::fmt::Display for ChatGptAuthError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let message = match self {
+            Self::NotEnoughRandom => tr("乱数が足りません").to_string(),
+            Self::AccessDenied(detail) => trf("ChatGPT 側で許可されませんでした{detail}", &[("detail", detail)]),
+            Self::OAuth(reason) => trf("認可エラー: {reason}", &[("reason", reason)]),
+            Self::StateMismatch => tr("別のログインの結果が返ってきました。もう一度試してください").to_string(),
+            Self::MissingCode => tr("ChatGPT から認可コードが返りませんでした").to_string(),
+            Self::RegistrationIncomplete => tr("ChatGPT への登録が終わりませんでした。もう一度試してください").to_string(),
+            Self::ClientMismatch(client) => trf("別のアプリ向けの結果が返ってきました ({client})", &[("client", client)]),
+            Self::TokenEndpoint(status) => trf("ChatGPT とのやりとりに失敗しました (HTTP {status})", &[("status", status)]),
+            Self::UnreadableResponse => tr("ChatGPT の応答を読めませんでした").to_string(),
+            Self::IdToken(reason) => trf("ログインの確認に失敗しました: {reason}", &[("reason", reason)]),
+        };
+        f.write_str(&message)
+    }
+}
+
+impl std::error::Error for ChatGptAuthError {}
 
 /// サインインを始める。どの client_id で入るか・同意画面を出し直すか・認可 URL はここで決まる。
 ///
@@ -345,7 +357,7 @@ pub fn finish_sign_in(
     now_epoch_seconds: i64,
 ) -> Result<ChatGptSignInOutcome, ChatGptAuthError> {
     let tokens = read_token_response(status, body, None, &callback.scopes, now_epoch_seconds)?;
-    let id_token = tokens.id_token.as_deref().ok_or_else(|| ChatGptAuthError::IdToken("ID トークンが返りませんでした".into()))?;
+    let id_token = tokens.id_token.as_deref().ok_or_else(|| ChatGptAuthError::IdToken(tr("ID トークンが返りませんでした").into()))?;
     let (subject, email) = validate_id_token(id_token, &callback.client_id, &attempt.nonce, now_epoch_seconds)?;
 
     if attempt.is_same_registration {
@@ -353,7 +365,7 @@ pub fn finish_sign_in(
             if saved.subject != subject {
                 return Ok(ChatGptSignInOutcome::DifferentAccount {
                     revoke_form: tokens.refresh_token.as_deref().map(|t| revoke_form(t, &callback.client_id)),
-                    message: "前回と別の ChatGPT アカウントでログインされました。別のアカウントを使うときは「別のアカウントでログイン」から入ってください".into(),
+                    message: tr("前回と別の ChatGPT アカウントでログインされました。別のアカウントを使うときは「別のアカウントでログイン」から入ってください").into(),
                 });
             }
         }
@@ -406,15 +418,15 @@ fn validate_id_token(
     let bad = |reason: &str| ChatGptAuthError::IdToken(reason.to_string());
     let segments: Vec<&str> = token.split('.').collect();
     if segments.len() != 3 {
-        return Err(bad("JWT として読めません"));
+        return Err(bad(tr("JWT として読めません")));
     }
     let claims: Value = base64url_decode(segments[1])
         .and_then(|bytes| serde_json::from_slice(&bytes).ok())
         .filter(Value::is_object)
-        .ok_or_else(|| bad("JWT として読めません"))?;
+        .ok_or_else(|| bad(tr("JWT として読めません")))?;
 
     if claims.get("iss").and_then(Value::as_str) != Some(ISSUER) {
-        return Err(bad("発行元が違います"));
+        return Err(bad(tr("発行元が違います")));
     }
     let audience_matches = match claims.get("aud") {
         Some(Value::String(a)) => a == client_id,
@@ -422,22 +434,22 @@ fn validate_id_token(
         _ => false,
     };
     if !audience_matches {
-        return Err(bad("宛先が違います"));
+        return Err(bad(tr("宛先が違います")));
     }
     // 期限は必須。端末の時計のずれを 60 秒まで見る。
     match claims.get("exp").and_then(Value::as_f64) {
         Some(exp) if exp as i64 >= now_epoch_seconds - 60 => {}
-        Some(_) => return Err(bad("期限切れです")),
-        None => return Err(bad("期限がありません")),
+        Some(_) => return Err(bad(tr("期限切れです"))),
+        None => return Err(bad(tr("期限がありません"))),
     }
     if claims.get("nonce").and_then(Value::as_str) != Some(nonce) {
-        return Err(bad("別のログインのものです"));
+        return Err(bad(tr("別のログインのものです")));
     }
     let subject = claims
         .get("sub")
         .and_then(Value::as_str)
         .filter(|s| !s.is_empty())
-        .ok_or_else(|| bad("アカウントの識別子がありません"))?
+        .ok_or_else(|| bad(tr("アカウントの識別子がありません")))?
         .to_string();
     let email = claims
         .get("email")
@@ -494,7 +506,7 @@ pub fn read_refresh(status: u16, body: &str, previous: &ChatGptTokens, now_epoch
 
 /// ログインの期限切れの文言。更新用トークンが無い / もう使えないときに出す。
 pub fn sign_in_expired_message() -> String {
-    "ChatGPT のログインの期限が切れました。もう一度ログインしてください".into()
+    tr("ChatGPT のログインの期限が切れました。もう一度ログインしてください").into()
 }
 
 fn is_unusable_refresh(body: &str) -> bool {
@@ -647,7 +659,7 @@ pub fn read_stream_line(line: &str) -> ChatGptStreamEvent {
             ChatGptStreamEvent::Failed { failure: failure_for_code(code.as_deref()) }
         }
         "response.incomplete" => ChatGptStreamEvent::Failed {
-            failure: plain_failure("応答が途中で終わりました。文を短くして試してください"),
+            failure: plain_failure(tr("応答が途中で終わりました。文を短くして試してください")),
         },
         "error" => ChatGptStreamEvent::Failed { failure: failure_for_code(text(&object, "code").as_deref()) },
         _ => ChatGptStreamEvent::Ignored,
@@ -656,7 +668,7 @@ pub fn read_stream_line(line: &str) -> ChatGptStreamEvent {
 
 /// 完了の合図を受け取る前にストリームが切れたときの失敗。
 pub fn stream_cut_off() -> ChatGptFailure {
-    plain_failure("通信が途中で切れました。もう一度試してください")
+    plain_failure(tr("通信が途中で切れました。もう一度試してください"))
 }
 
 /// HTTP の失敗 (2xx 以外) を説明する。
@@ -666,14 +678,14 @@ pub fn http_failure(status: u16, body: &str) -> ChatGptFailure {
     }
     match status {
         401 => ChatGptFailure {
-            message: "ChatGPT のログインを確認できませんでした。もう一度ログインしてください".into(),
+            message: tr("ChatGPT のログインを確認できませんでした。もう一度ログインしてください").into(),
             usage_limit: false,
             sign_in_again: true,
         },
-        403 => plain_failure("この ChatGPT アカウントまたは地域では使えません"),
-        429 => plain_failure("混み合っています。少し待ってから試してください"),
-        500..=599 => plain_failure("ChatGPT 側で一時的に使えません。時間をおいて試してください"),
-        _ => plain_failure("ChatGPT とのやりとりに失敗しました"),
+        403 => plain_failure(tr("この ChatGPT アカウントまたは地域では使えません")),
+        429 => plain_failure(tr("混み合っています。少し待ってから試してください")),
+        500..=599 => plain_failure(tr("ChatGPT 側で一時的に使えません。時間をおいて試してください")),
+        _ => plain_failure(tr("ChatGPT とのやりとりに失敗しました")),
     }
 }
 
@@ -714,22 +726,22 @@ const PLAN_ERROR_CODES: [&str; 5] = [
 fn failure_for_code(code: Option<&str>) -> ChatGptFailure {
     match code {
         Some("subscription_sharing_user_not_eligible") => {
-            plain_failure("このアカウントでは ChatGPT プランを使えません (Plus か Pro が要ります)")
+            plain_failure(tr("このアカウントでは ChatGPT プランを使えません (Plus か Pro が要ります)"))
         }
         Some("subscription_sharing_usage_limit_exceeded") => ChatGptFailure {
-            message: "ChatGPT プランの利用上限に達しました。ChatGPT の設定の使用状況で確認できます".into(),
+            message: tr("ChatGPT プランの利用上限に達しました。ChatGPT の設定の使用状況で確認できます").into(),
             usage_limit: true,
             sign_in_again: false,
         },
         Some("subscription_sharing_usage_unavailable") | Some("subscription_sharing_user_unavailable") => {
-            plain_failure("ChatGPT 側で一時的に利用状況を確認できません。時間をおいて試してください")
+            plain_failure(tr("ChatGPT 側で一時的に利用状況を確認できません。時間をおいて試してください"))
         }
         Some("subscription_sharing_invalid_user") => ChatGptFailure {
-            message: "アカウントを確認できませんでした。もう一度ログインしてください".into(),
+            message: tr("アカウントを確認できませんでした。もう一度ログインしてください").into(),
             usage_limit: false,
             sign_in_again: true,
         },
-        _ => plain_failure("うまく探せませんでした。もう一度試してください"),
+        _ => plain_failure(tr("うまく探せませんでした。もう一度試してください")),
     }
 }
 

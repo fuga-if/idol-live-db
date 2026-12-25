@@ -8,6 +8,8 @@ import com.fugaif.imaslivedb.data.model.Song
 import com.fugaif.imaslivedb.data.model.SongSearchFilter
 import com.fugaif.imaslivedb.data.repository.IdolRepository
 import com.fugaif.imaslivedb.data.repository.SongRepository
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 
 // =============================================================================
 // 対戦カード・順位表の 1 件 (曲かアイドルのどちらか) と、対象の絞り込み・読み込み。
@@ -53,11 +55,19 @@ sealed class SortMakerItem {
 }
 
 /** 設定画面で選ぶ曲の種類。値は songs.song_type ("" = すべて)。 */
-enum class SortMakerSongType(val rawValue: String, val label: String) {
-    ANY("", "すべて"),
-    SOLO("solo", "ソロ曲"),
-    UNIT("unit", "ユニット曲"),
-    ALL("all", "全体曲");
+enum class SortMakerSongType(val rawValue: String) {
+    ANY(""),
+    SOLO("solo"),
+    UNIT("unit"),
+    ALL("all");
+
+    val label: String
+        get() = when (this) {
+            ANY -> L10n.Sortmaker.typeAny.text()
+            SOLO -> L10n.Sortmaker.typeSolo.text()
+            UNIT -> L10n.Sortmaker.typeUnit.text()
+            ALL -> L10n.Sortmaker.typeAll.text()
+        }
 
     companion object {
         fun fromRawValue(v: String): SortMakerSongType = entries.firstOrNull { it.rawValue == v } ?: ANY

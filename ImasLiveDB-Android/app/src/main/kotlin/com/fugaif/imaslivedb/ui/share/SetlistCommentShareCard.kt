@@ -26,6 +26,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.designsystem.ImasCard
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.ImasText
@@ -57,7 +59,7 @@ fun SetlistCommentShareCard(
     val meta = listOfNotNull(showName, showDate).filter { it.isNotEmpty() }.joinToString("  ·  ")
 
     PhotoShareScaffold(artwork = artwork, palette = palette, size = size) {
-        ShareEyebrow(text = "セトリの感想", accent = palette.accent, ink = ShareInk.ink.copy(alpha = 0.82f))
+        ShareEyebrow(text = L10n.Events.shareCommentEyebrow.resolve(), accent = palette.accent, ink = ShareInk.ink.copy(alpha = 0.82f))
 
         // 感想を短い引用として (明朝・大きめ、編集的)。
         Text(
@@ -126,16 +128,16 @@ fun SetlistCommentComposeSheet(
     val artwork = rememberShareArtwork(artworkUrl)
 
     // 未入力時はプレースホルダで完成形を見せる (空のカードを見せない)。
-    val displayComment = comment.trim().ifEmpty { "ここに感想が入ります" }
+    val displayComment = comment.trim().ifEmpty { L10n.Events.shareCommentSample.resolve() }
 
-    ShareCardSheet(title = "感想カードを作る", onDismiss = onDismiss) {
+    ShareCardSheet(title = L10n.Events.setlistMakeCard.resolve(), onDismiss = onDismiss) {
         Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
-            ImasText("この曲の感想", role = ImasTextRole.SECTION_LABEL, color = DS.ink3)
+            ImasText(L10n.Events.shareCommentHeading.resolve(), role = ImasTextRole.SECTION_LABEL, color = DS.ink3)
             ImasCard {
                 CommentField(
                     text = comment,
                     onTextChange = { comment = it },
-                    prompt = "最高だった！ 泣いた…など"
+                    prompt = L10n.Events.shareCommentPlaceholder.resolve()
                 )
             }
         }

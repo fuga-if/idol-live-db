@@ -22,6 +22,8 @@ import com.fugaif.imaslivedb.data.repository.PersonalTagRepository
 import com.fugaif.imaslivedb.data.repository.PlaylistRepository
 import com.fugaif.imaslivedb.data.repository.SongRepository
 import com.fugaif.imaslivedb.data.repository.UserMarkRepository
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.player.LyricsPlayback
 import com.fugaif.imaslivedb.player.PlaylistPlayback
 import com.fugaif.imaslivedb.ui.chatgpt.NaturalSearchKind
@@ -68,13 +70,13 @@ class AssistantExecutor(
     suspend fun perform(action: AiAction, images: List<Bitmap> = emptyList(), generated: List<Bitmap> = emptyList()): Opened? {
         when (action) {
             is AiAction.SetAttendance -> {
-                val type = AttendanceType.from(action.attendance) ?: throw Failure("参加の種類が分かりません")
+                val type = AttendanceType.from(action.attendance) ?: throw Failure(L10n.Errors.assistantAttendanceType.text())
                 marks.setAttendance(UserMark.SHOW, action.showId, type, action.on)
             }
             is AiAction.SetFavoriteSong -> setOnOff(UserMark.SONG, action.songId, UserMark.FAVORITE, action.on)
             is AiAction.SetMyPick -> setOnOff(UserMark.IDOL, action.idolId, UserMark.PICK, action.on)
             is AiAction.SetNote -> {
-                if (action.entity !in NOTE_ENTITIES) throw Failure("メモを書けない対象です")
+                if (action.entity !in NOTE_ENTITIES) throw Failure(L10n.Errors.assistantNoteTarget.text())
                 marks.setNote(action.entity, action.id, action.text.ifEmpty { null })
             }
             is AiAction.SetSeat -> marks.setSeat(UserMark.SHOW, action.showId, action.text.ifEmpty { null })
@@ -100,7 +102,7 @@ class AssistantExecutor(
             is AiAction.Open -> return Opened.Detail(destination(action.entity, action.id))
             is AiAction.PlaySongs -> {
                 if (!PlaylistPlayback.play(playback, orderedSongs(action.songIds))) {
-                    throw Failure("続けて流すには Apple Music の契約か Spotify の連携が要ります")
+                    throw Failure(L10n.Errors.assistantPlayback.text())
                 }
             }
             is AiAction.SetOwnedRelease -> setOnOff(UserMark.RELEASE, action.releaseId, UserMark.OWNED, action.on)
@@ -113,7 +115,7 @@ class AssistantExecutor(
                     "events" -> TopLevelTab.Events
                     "songs" -> TopLevelTab.Songs
                     "idols" -> TopLevelTab.Idols
-                    else -> throw Failure("開く先が見つかりませんでした")
+                    else -> throw Failure(L10n.Errors.assistantDestinationMissing.text())
                 }
                 CrossTabSearch.hand(action.query, tab)
                 return Opened.List
@@ -124,7 +126,7 @@ class AssistantExecutor(
                 return Opened.Screen(AssistantScreen.ProducerCard)
             }
             is AiAction.OpenScreen -> {
-                val screen = AssistantScreen.fromKey(action.screen) ?: throw Failure("開く先が見つかりませんでした")
+                val screen = AssistantScreen.fromKey(action.screen) ?: throw Failure(L10n.Errors.assistantDestinationMissing.text())
                 return Opened.Screen(screen)
             }
             is AiAction.PredictSong ->
@@ -137,17 +139,17 @@ class AssistantExecutor(
 
     /** カレンダーアプリの「予定を追加」画面を開く (権限は要らない。保存は利用者がそちらで押す)。 */
     private suspend fun addToCalendar(showId: String) {
-        val show = events.fetchShowInfo(showId)?.show ?: throw Failure("公演が見つかりませんでした")
-        val event = events.fetchEvent(show.eventId) ?: throw Failure("公演が見つかりませんでした")
+        val show = events.fetchShowInfo(showId)?.show ?: throw Failure(L10n.Errors.assistantShowMissing.text())
+        val event = events.fetchEvent(show.eventId) ?: throw Failure(L10n.Errors.assistantShowMissing.text())
         val row = CalShowRow(show.id, show.date, show.name, event.id, event.name, event.brandId)
         val detail = CalendarShowDetail(show.startTime, show.venue, null)
-        if (!DeviceCalendar.addShow(context, row, detail)) throw Failure("カレンダーアプリが見つかりませんでした")
+        if (!DeviceCalendar.addShow(context, row, detail)) throw Failure(L10n.Errors.assistantCalendarApp.text())
     }
 
     /** 保存先と組み直しは設定画面のトグルと同じ。オフにしたときの理由も同じ。 */
     private suspend fun setNotification(kind: String, on: Boolean) {
         val category = NotificationCategory.entries.firstOrNull { it.prefKey == "notif_$kind" }
-            ?: throw Failure("この通知は設定できません")
+            ?: throw Failure(L10n.Errors.assistantNotification.text())
         NotificationPrefs(context).setEnabled(category, on)
         val reason = if (on) NotificationScheduler.RescheduleReason.REFRESH
         else NotificationScheduler.RescheduleReason.SETTING_TURNED_OFF
@@ -171,7 +173,7 @@ class AssistantExecutor(
             "event" -> NaturalSearchKind.EVENT
             "show" -> NaturalSearchKind.SHOW
             "unit" -> NaturalSearchKind.UNIT
-            else -> throw Failure("開く先が見つかりませんでした")
+            else -> throw Failure(L10n.Errors.assistantDestinationMissing.text())
         }
         return NaturalSearchTarget(kind, id)
     }

@@ -34,7 +34,7 @@ struct LedgerView: View {
     /// 再集計が走らない** (件数が変わらないので `.task(id:)` が発火しない)。
     @State private var changeToken = 0
 
-    private static let periodLabels = ["月別", "年別", "全期間"]
+    private static let periodLabels = [String(localized: L10n.Ledger.periodMonth), String(localized: L10n.Ledger.periodYear), String(localized: L10n.Ledger.periodAll)]
     private var period: LedgerPeriod {
         switch periodIndex {
         case 1: return .year
@@ -58,8 +58,8 @@ struct LedgerView: View {
                 if expenses.isEmpty {
                     ImasEmptyState(
                         systemImage: "yensign.circle",
-                        title: "まだ記録がありません",
-                        message: "右上の + から、チケット代や遠征費を足してください。アソビストアのグッズ代は「アソビストアの明細を入力」から購入履歴をまとめて取り込めます。"
+                        title: String(localized: L10n.Ledger.emptyTitle),
+                        message: String(localized: L10n.Ledger.emptyMessage)
                     )
                     .plainRow(background: DS.bg)
                 } else {
@@ -72,7 +72,7 @@ struct LedgerView: View {
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .background(DS.bg.ignoresSafeArea())
-        .navigationTitle("収支")
+        .navigationTitle(String(localized: L10n.Ledger.title))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -81,17 +81,17 @@ struct LedgerView: View {
                     Button {
                         editing = ExpenseEditorTarget(expense: nil)
                     } label: {
-                        Label("支出を入力", systemImage: "square.and.pencil")
+                        Label(String(localized: L10n.Ledger.menuAdd), systemImage: "square.and.pencil")
                     }
                     Button {
                         showingStoreImport = true
                     } label: {
-                        Label("アソビストアの明細を入力", systemImage: "bag")
+                        Label(String(localized: L10n.Ledger.menuStore), systemImage: "bag")
                     }
                 } label: {
                     Image(systemName: "plus")
                 }
-                .accessibilityLabel("支出を足す")
+                .accessibilityLabel(String(localized: L10n.Ledger.editTitleNew))
             }
         }
         .sheet(item: $editing) { target in
@@ -123,20 +123,20 @@ struct LedgerView: View {
 
     private var summarySection: some View {
         VStack(alignment: .leading, spacing: DS.Space.gap) {
-            ImasSectionHeader(title: "使った額", tight: true)
+            ImasSectionHeader(title: String(localized: L10n.Ledger.summaryTitle), tight: true)
             ImasCard {
                 VStack(alignment: .leading, spacing: DS.Space.gapLoose) {
                     HStack(alignment: .firstTextBaseline, spacing: DS.Space.gapTight) {
                         Text(formatYen(amount: summary.total))
                             .font(.imasDisplay(30, weight: .bold)).foregroundStyle(DS.ink)
-                        Text("\(summary.count)件")
+                        Text(String(localized: L10n.Ledger.summaryCount(count: Int(summary.count))))
                             .font(.imasDisplay(15)).foregroundStyle(DS.ink2)
                     }
                     HStack(spacing: DS.Space.section) {
-                        metric("遠征費", formatYen(amount: summary.travelTotal))
+                        metric(String(localized: L10n.Ledger.summaryTravel), formatYen(amount: summary.travelTotal))
                         if summary.showCount > 0 {
-                            metric("1公演あたり", formatYen(amount: summary.averagePerShow))
-                            metric("公演数", "\(summary.showCount)")
+                            metric(String(localized: L10n.Ledger.summaryPerShow), formatYen(amount: summary.averagePerShow))
+                            metric(String(localized: L10n.Ledger.summaryShows), "\(summary.showCount)")
                         }
                     }
                 }
@@ -169,8 +169,8 @@ struct LedgerView: View {
 
     private var backfillBanner: some View {
         ImasTicketRow(
-            title: "過去の参加からチケット代を取り込む",
-            subtitle: "チケット代が未記録の公演が\(backfillRows.count)件あります"
+            title: String(localized: L10n.Ledger.backfillBanner),
+            subtitle: String(localized: L10n.Ledger.backfillBannerDetail(count: backfillRows.count))
         ) {
             showingBackfill = true
         }
@@ -184,19 +184,19 @@ struct LedgerView: View {
             ImasSegmented(labels: Self.periodLabels, selection: $periodIndex)
                 .padding(.horizontal, DS.Space.screen)
             ImasChipRow {
-                ImasFilterChip(text: "全期間", isSelected: yearFilter.isEmpty) { yearFilter = "" }
+                ImasFilterChip(text: String(localized: L10n.Ledger.periodAll), isSelected: yearFilter.isEmpty) { yearFilter = "" }
                 ForEach(years, id: \.self) { year in
-                    ImasFilterChip(text: "\(year)年", isSelected: yearFilter == year) {
+                    ImasFilterChip(text: String(localized: L10n.Ledger.filterYear(year: year)), isSelected: yearFilter == year) {
                         yearFilter = yearFilter == year ? "" : year
                     }
                 }
             }
             ImasChipRow {
-                ImasFilterChip(text: "すべて", isSelected: linkage == .all) { linkage = .all }
-                ImasFilterChip(text: "公演あり", isSelected: linkage == .linkedOnly) {
+                ImasFilterChip(text: String(localized: L10n.Ledger.filterAll), isSelected: linkage == .all) { linkage = .all }
+                ImasFilterChip(text: String(localized: L10n.Ledger.filterLinked), isSelected: linkage == .linkedOnly) {
                     linkage = linkage == .linkedOnly ? .all : .linkedOnly
                 }
-                ImasFilterChip(text: "公演なし", isSelected: linkage == .unlinkedOnly) {
+                ImasFilterChip(text: String(localized: L10n.Ledger.filterUnlinked), isSelected: linkage == .unlinkedOnly) {
                     linkage = linkage == .unlinkedOnly ? .all : .unlinkedOnly
                 }
             }
@@ -224,7 +224,7 @@ struct LedgerView: View {
                         .listRowSeparatorTint(DS.sep)
                         .swipeActions(edge: .trailing) {
                             Button(role: .destructive) { Task { await delete(expense) } } label: {
-                                Label("削除", systemImage: "trash")
+                                Label(String(localized: L10n.Ledger.delete), systemImage: "trash")
                             }
                         }
                 }
@@ -336,7 +336,7 @@ struct LedgerView: View {
         do {
             try await AppContainer.shared.ledgerWriting.save(expense)
         } catch {
-            LocalWriteFailure.report(error, action: "家計簿の保存")
+            LocalWriteFailure.report(error, action: String(localized: L10n.Ledger.writeSave))
             return false
         }
         if let index = expenses.firstIndex(where: { $0.id == expense.id }) {
@@ -353,7 +353,7 @@ struct LedgerView: View {
         do {
             try await AppContainer.shared.ledgerWriting.delete(id: expense.id)
         } catch {
-            LocalWriteFailure.report(error, action: "家計簿の削除")
+            LocalWriteFailure.report(error, action: String(localized: L10n.Ledger.writeDelete))
             return
         }
         expenses.removeAll { $0.id == expense.id }

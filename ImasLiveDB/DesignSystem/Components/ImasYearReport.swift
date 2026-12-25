@@ -45,7 +45,7 @@ struct ImasStoryProgress: View {
             }
         }
         .accessibilityElement()
-        .accessibilityLabel("\(count) ページ中 \(index + 1) ページ目")
+        .accessibilityLabel(String(localized: L10n.Design.pageA11y(total: count, page: index + 1)))
     }
 
     private func fill(_ i: Int) -> CGFloat {
@@ -290,7 +290,7 @@ struct ImasJapanTileMap: View {
             if now { DispatchQueue.main.async { on = true } }
         }
         .accessibilityElement()
-        .accessibilityLabel("行った都道府県の地図 \(lit.count) 都道府県")
+        .accessibilityLabel(String(localized: L10n.Design.prefectureMapA11y(number: lit.count)))
     }
 }
 
@@ -353,7 +353,7 @@ struct ImasYearShareTile<Card: View>: View {
             }
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("\(title) の画像を開く")
+        .accessibilityLabel(String(localized: L10n.Design.openImageA11y(title: title)))
         .overlay(alignment: .bottomTrailing) {
             Button(action: onToggle) {
                 ImasSelectionMark(isSelected: isSelected, color: DS.boardInk, size: 24)
@@ -364,7 +364,7 @@ struct ImasYearShareTile<Card: View>: View {
             .buttonStyle(.plain)
             .opacity(isSelectable || isSelected ? 1 : 0.35)
             .accessibilityLabel(title)
-            .accessibilityValue(isSelected ? "選択中" : "未選択")
+            .accessibilityValue(isSelected ? String(localized: L10n.Design.selectedA11y) : String(localized: L10n.Design.unselectedA11y))
             .accessibilityAddTraits(isSelected ? .isSelected : [])
         }
     }

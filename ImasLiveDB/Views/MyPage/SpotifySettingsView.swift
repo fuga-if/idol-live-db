@@ -10,12 +10,12 @@ struct SpotifySettingsRow: View {
             SpotifySettingsView()
         } label: {
             ImasNavRow(
-                title: spotify.isConnected ? (spotify.accountName ?? "Spotify") : "Spotify と連携",
+                title: spotify.isConnected ? (spotify.accountName ?? "Spotify") : String(localized: L10n.Mypage.spotifyConnect),
                 subtitle: spotify.isConnected
-                    ? "Spotify でフル尺で鳴らし、書き出せます"
-                    : "自分の Spotify アプリの Client ID で使います",
+                    ? String(localized: L10n.Mypage.spotifyConnectedNote)
+                    : String(localized: L10n.Mypage.spotifyConnectNote),
                 systemImage: "music.note.list",
-                value: spotify.isConnected ? "連携中" : nil,
+                value: spotify.isConnected ? String(localized: L10n.Mypage.spotifyConnected) : nil,
                 showsChevron: false
             )
         }
@@ -49,7 +49,7 @@ struct SpotifySettingsView: View {
         .imasForm()
         .navigationTitle("Spotify")
         .navigationBarTitleDisplayMode(.inline)
-        .imasErrorAlert("Spotify にログインできませんでした", message: $errorMessage)
+        .imasErrorAlert(String(localized: L10n.Mypage.spotifySignInFailed), message: $errorMessage)
         .task { await MusicKitService.shared.checkSubscriptionIfAuthorized() }
     }
 
@@ -59,8 +59,8 @@ struct SpotifySettingsView: View {
     private var connectedSections: some View {
         ImasListSection("Spotify") {
             ImasRow(
-                title: spotify.accountName ?? "Spotify アカウント",
-                subtitle: "連携中",
+                title: spotify.accountName ?? String(localized: L10n.Mypage.spotifyAccount),
+                subtitle: String(localized: L10n.Mypage.spotifyConnected),
                 leading: .icon("checkmark.seal.fill", tone: .solid),
                 titleRole: .rowLabel
             )
@@ -69,27 +69,27 @@ struct SpotifySettingsView: View {
             }
         }
         playbackSection
-        ImasListSection("できること") {
+        ImasListSection(String(localized: L10n.Mypage.spotifyFeatures)) {
             ImasPointList(points: [
-                .init("music.note.list", "セトリの右上の音符から、公演のセトリを Spotify のプレイリストにできます。"),
-                .init("text.badge.plus", "自分のプレイリストを Spotify に書き出せます。"),
-                .init("play.fill", "曲を Spotify でフル尺で鳴らし、歌詞を追いかけられます (Spotify Premium が要ります)。"),
-                .init("arrow.up.right.square", "曲の画面の「…」から、その曲を Spotify で開けます。"),
+                .init("music.note.list", String(localized: L10n.Mypage.spotifyFeatureSetlist)),
+                .init("text.badge.plus", String(localized: L10n.Mypage.spotifyFeatureExport)),
+                .init("play.fill", String(localized: L10n.Mypage.spotifyFeaturePlay)),
+                .init("arrow.up.right.square", String(localized: L10n.Mypage.spotifyFeatureOpen)),
             ])
             .padding(.vertical, DS.Space.gapTight)
         }
-        ImasListSection(footer: "Spotify 側の許可も外すときは、Spotify のアカウント設定の「アプリ」から外します。") {
-            ImasActionRow(title: "連携を解除", systemImage: "rectangle.portrait.and.arrow.right", kind: .destructive) {
+        ImasListSection(footer: String(localized: L10n.Mypage.spotifyDisconnectNote)) {
+            ImasActionRow(title: String(localized: L10n.Mypage.spotifyDisconnect), systemImage: "rectangle.portrait.and.arrow.right", kind: .destructive) {
                 confirmSignOut = true
             }
         }
-        .confirmationDialog("Spotify との連携を解除しますか？", isPresented: $confirmSignOut, titleVisibility: .visible) {
-            Button("解除する", role: .destructive) { spotify.signOut() }
-            Button("Client ID も消して解除する", role: .destructive) {
+        .confirmationDialog(String(localized: L10n.Mypage.spotifyDisconnectTitle), isPresented: $confirmSignOut, titleVisibility: .visible) {
+            Button(String(localized: L10n.Mypage.spotifyDisconnectConfirm), role: .destructive) { spotify.signOut() }
+            Button(String(localized: L10n.Mypage.spotifyDisconnectForget), role: .destructive) {
                 spotify.forgetClientId()
                 clientIdInput = ""
             }
-            Button("やめる", role: .cancel) {}
+            Button(String(localized: L10n.Mypage.stop), role: .cancel) {}
         }
     }
 
@@ -97,20 +97,20 @@ struct SpotifySettingsView: View {
     @ViewBuilder
     private var playbackSection: some View {
         if spotify.canControlPlayback {
-            ImasListSection("フル再生", footer: "Spotify で鳴らすときは、音は Spotify アプリから出ます。鳴らす前に一度 Spotify アプリを開いておいてください。") {
-                ImasMenuRow(title: "フル尺で鳴らす", systemImage: "play.fill",
+            ImasListSection(String(localized: L10n.Mypage.spotifyFullPlayback), footer: String(localized: L10n.Mypage.spotifyFullPlaybackNote)) {
+                ImasMenuRow(title: String(localized: L10n.Mypage.spotifyFullPlaybackService), systemImage: "play.fill",
                             options: fullPlaybackOptions().map(\.service),
                             selection: fullPlaybackSelection) { service in
                     fullPlaybackOptions().first { $0.service == service }?.label ?? ""
                 }
             }
         } else {
-            ImasListSection("フル再生") {
-                ImasNotice(kind: .info, title: "Spotify で鳴らすには、もう一度ログインが要ります",
-                           message: "曲を鳴らす許可を足すためです。Client ID はそのまま使います。")
+            ImasListSection(String(localized: L10n.Mypage.spotifyFullPlayback)) {
+                ImasNotice(kind: .info, title: String(localized: L10n.Mypage.spotifySignInAgainTitle),
+                           message: String(localized: L10n.Mypage.spotifySignInAgainNote))
                     .padding(.vertical, DS.Space.gapTight)
                 if let clientId = spotify.clientId {
-                    ImasActionRow(title: "もう一度ログイン", systemImage: "person.crop.circle.badge.checkmark",
+                    ImasActionRow(title: String(localized: L10n.Mypage.spotifySignInAgain), systemImage: "person.crop.circle.badge.checkmark",
                                   isLoading: spotify.isSigningIn) {
                         Task {
                             do { try await spotify.signIn(clientId: clientId) } catch { errorMessage = error.localizedDescription }
@@ -138,28 +138,28 @@ struct SpotifySettingsView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.vertical, DS.Space.gapTight)
         }
-        ImasListSection("Spotify のアプリを作る") {
+        ImasListSection(String(localized: L10n.Mypage.spotifyCreateApp)) {
             ImasStepList(steps: steps)
                 .padding(.vertical, DS.Space.gap)
             NavigationLink {
                 SpotifyHowToView()
             } label: {
-                ImasNavRow(title: "図つきの手順を見る", subtitle: "Spotify の画面のどこを押すかを絵で案内します",
+                ImasNavRow(title: String(localized: L10n.Mypage.spotifyHowTo), subtitle: String(localized: L10n.Mypage.spotifyHowToNote),
                            systemImage: "photo.on.rectangle", showsChevron: false)
             }
         }
         ImasListSection("Client ID", footer: guide.notes.joined(separator: "\n")) {
-            ImasTextFieldRow(title: "Client ID", text: $clientIdInput, prompt: "32 文字の英数字", error: check.problem)
+            ImasTextFieldRow(title: "Client ID", text: $clientIdInput, prompt: String(localized: L10n.Mypage.spotifyClientIdPrompt), error: check.problem)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
-            ImasButton(title: "Spotify にログイン", systemImage: "person.crop.circle.badge.checkmark",
+            ImasButton(title: String(localized: L10n.Mypage.spotifySignIn), systemImage: "person.crop.circle.badge.checkmark",
                        role: .primary, size: .large, fillsWidth: true, isLoading: spotify.isSigningIn) {
                 signIn()
             }
             .disabled(check.normalized == nil)
             .padding(.vertical, DS.Space.gapTight)
         }
-        ImasListSection("うまくいかないとき") {
+        ImasListSection(String(localized: L10n.Mypage.spotifyTrouble)) {
             VStack(alignment: .leading, spacing: DS.Space.gap) {
                 ForEach(guide.troubleshooting, id: \.self) { ImasNote($0) }
             }
@@ -171,7 +171,7 @@ struct SpotifySettingsView: View {
         guide.steps.enumerated().map { index, step in
             if index == 0 {
                 return .init(title: step.title, detail: step.detail) {
-                    ImasButton(title: "アプリを作る画面を開く", systemImage: "safari", role: .secondary, size: .small) {
+                    ImasButton(title: String(localized: L10n.Mypage.spotifyOpenCreateApp), systemImage: "safari", role: .secondary, size: .small) {
                         if let url = URL(string: guide.createAppUrl) { openURL(url) }
                     }
                 }

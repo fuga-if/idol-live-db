@@ -30,6 +30,8 @@
 //!   idol の sort_order を最終キーにして決定的にする (プラットフォーム間で同一結果を
 //!   返すのが共有コアの目的なので、非決定性は残さない)。
 
+use crate::domain::name_translations::NameKind;
+use crate::domain::display_language::tr;
 use crate::domain::setlist_notes::display_notes;
 use crate::domain::snapshot::Snapshot;
 use crate::domain::text_search_index::FoldedNeedle;
@@ -223,10 +225,10 @@ impl PerformerNameMode {
     /// 設定画面に出す文言。
     pub fn label(self) -> &'static str {
         match self {
-            Self::IdolOnly => "アイドル名",
-            Self::CastOnly => "CV名",
-            Self::Both => "アイドル名 + CV名",
-            Self::FollowShow => "公演に合わせる",
+            Self::IdolOnly => tr("アイドル名"),
+            Self::CastOnly => tr("CV名"),
+            Self::Both => tr("アイドル名 + CV名"),
+            Self::FollowShow => tr("公演に合わせる"),
         }
     }
 
@@ -332,9 +334,9 @@ pub struct VenueModeOption {
 /// 片方だけ古いまま残る。
 pub fn venue_mode_options() -> Vec<VenueModeOption> {
     [
-        ("", "観客のいる会場"),
-        (ONLINE_VENUE_MODE, "配信のみ (会場の舞台なし)"),
-        (CLOSED_VENUE_MODE, "無観客"),
+        ("", tr("観客のいる会場")),
+        (ONLINE_VENUE_MODE, tr("配信のみ (会場の舞台なし)")),
+        (CLOSED_VENUE_MODE, tr("無観客")),
     ]
     .into_iter()
     .map(|(raw, label)| VenueModeOption {
@@ -506,7 +508,7 @@ pub fn attendance_groups(
         let idol_ids = in_population_order(&present);
         if !idol_ids.is_empty() {
             groups.push(AttendanceGroupRecord {
-                label: "出演".to_string(),
+                label: tr("出演").to_string(),
                 idol_ids,
                 show_id: None,
             });
@@ -519,7 +521,7 @@ pub fn attendance_groups(
         .collect();
     if !absent.is_empty() {
         groups.push(AttendanceGroupRecord {
-            label: "欠席".to_string(),
+            label: tr("欠席").to_string(),
             idol_ids: absent,
             show_id: None,
         });
@@ -788,7 +790,11 @@ pub fn search_shows_with_event_name(
         .into_iter()
         .filter(|&s| {
             let show = &snap.shows[s as usize];
-            needle.matches(&show.name) || needle.matches(&snap.events[show.event as usize].name)
+            let event = &snap.events[show.event as usize];
+            needle.matches(&show.name)
+                || needle.matches(&event.name)
+                || needle.matches_opt(snap.original_names.get(NameKind::Show, &show.id))
+                || needle.matches_opt(snap.original_names.get(NameKind::Event, &event.id))
         })
         .take(limit as usize)
         .map(|s| show_with_event_name_at(snap, s))

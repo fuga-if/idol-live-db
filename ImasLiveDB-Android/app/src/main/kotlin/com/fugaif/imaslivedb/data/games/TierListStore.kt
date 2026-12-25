@@ -1,6 +1,8 @@
 package com.fugaif.imaslivedb.data.games
 
 import android.content.Context
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -82,7 +84,7 @@ data class TierListBoard(
     val displayTitle: String get() = title ?: defaultTitle
 
     val defaultTitle: String
-        get() = if (subject == SortMakerSubject.SONG) "好きな曲ティアー表" else "好きなアイドルティアー表"
+        get() = if (subject == SortMakerSubject.SONG) L10n.Sortmaker.tierSongDefault.text() else L10n.Sortmaker.tierIdolDefault.text()
 
     companion object {
         fun create(subject: SortMakerSubject, itemIds: List<String>, scopeLabel: String): TierListBoard =

@@ -26,7 +26,7 @@ struct ImasVoteTray: View {
     let used: Int
     /// 「残り 2 票」/「投票済み」(コアの `pollVoteTray`)。
     let remainingLabel: String
-    var addTitle: String = "候補を足す"
+    var addTitle: String = String(localized: L10n.Design.pollAddCandidate)
     var isBusy: Bool = false
     var message: String? = nil
     var onAdd: (() -> Void)? = nil
@@ -190,7 +190,7 @@ struct ImasPairAvatar: View {
         }
         .frame(width: size, height: size, alignment: .topLeading)
         .accessibilityElement()
-        .accessibilityLabel("\(first.label)と\(second.label)")
+        .accessibilityLabel(String(localized: L10n.Design.pairA11y(first: first.label, second: second.label)))
     }
 }
 
@@ -282,7 +282,7 @@ struct ImasSubjectPlate<Face: View>: View {
         if let action {
             Button(action: action) { content.contentShape(Rectangle()) }
                 .buttonStyle(.imasPress)
-                .accessibilityHint("主役の詳細を開きます")
+                .accessibilityHint(String(localized: L10n.Design.pollOpenSubjectA11y))
         } else {
             content
         }

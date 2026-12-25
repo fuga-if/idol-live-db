@@ -11,6 +11,8 @@ import android.content.pm.PackageManager
 import android.graphics.drawable.Icon
 import android.os.Build
 import android.util.Rational
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -61,7 +63,7 @@ object LyricsPip {
             context, 0, Intent(ACTION_TOGGLE_PLAY).setPackage(context.packageName),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
-        val label = if (playing) "一時停止" else "再生"
+        val label = if (playing) L10n.Songs.playerPause.resolve(context) else L10n.Songs.playerPlay.resolve(context)
         val icon = Icon.createWithResource(
             context, if (playing) android.R.drawable.ic_media_pause else android.R.drawable.ic_media_play
         )

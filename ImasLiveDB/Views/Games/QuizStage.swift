@@ -78,7 +78,7 @@ extension View {
             .toolbar(.hidden, for: .tabBar)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    QuizStageRoundButton(systemImage: "xmark", label: "クイズを終了", action: onClose)
+                    QuizStageRoundButton(systemImage: "xmark", label: String(localized: L10n.Games.stageQuitA11y), action: onClose)
                 }
             }
     }
@@ -124,7 +124,7 @@ struct QuizStageTitle: View {
             .foregroundStyle(QS.ink)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(title) 第\(current)問 全\(total)問")
+        .accessibilityLabel(String(localized: L10n.Games.stagePositionA11y(title: title, number: current, count: total)))
     }
 }
 
@@ -141,7 +141,7 @@ struct QuizStageScore: View {
                 .contentTransition(.numericText())
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("スコア \(points)")
+        .accessibilityLabel(String(localized: L10n.Games.stageScoreA11y(count: points)))
     }
 }
 
@@ -230,12 +230,12 @@ struct QuizStageProgress: View {
                 Text(caption)
                 Spacer(minLength: 8)
                 if streak >= 2 {
-                    Label("\(streak) 連続正解中", systemImage: "arrowtriangle.up.fill")
+                    Label(String(localized: L10n.Games.stageStreak(count: streak)), systemImage: "arrowtriangle.up.fill")
                         .labelStyle(QuizTightLabelStyle())
                         .fontWeight(.bold)
                         .foregroundStyle(QS.ink)
                 } else if let broke = streakBrokeAt, broke >= 2 {
-                    Text("連続正解 \(broke) でストップ").fontWeight(.bold)
+                    Text(String(localized: L10n.Games.stageStreakBroken(count: broke))).fontWeight(.bold)
                 }
             }
             .font(QS.text(12))
@@ -296,7 +296,7 @@ struct QuizValueMeter: View {
     var body: some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
-                Text("正解でもらえる点").font(QS.text(12, weight: .bold)).foregroundStyle(QS.dim)
+                Text(String(localized: L10n.Games.hintMeter)).font(QS.text(12, weight: .bold)).foregroundStyle(QS.dim)
                 HStack(alignment: .lastTextBaseline, spacing: 10) {
                     Text("+\(value)").font(QS.num(42)).contentTransition(.numericText())
                     if value < base {
@@ -324,7 +324,7 @@ struct QuizValueMeter: View {
         .padding(.horizontal, 16).padding(.vertical, 10)
         .background(QS.panel, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("正解でもらえる点 \(value)点。\(note)")
+        .accessibilityLabel(String(localized: L10n.Games.hintMeterA11y(count: value, note: note)))
     }
 }
 
@@ -429,7 +429,7 @@ struct QuizTicketHintHeader: View {
 
     var body: some View {
         HStack {
-            Text("ヒント — 開くほど点が下がる")
+            Text(String(localized: L10n.Games.hintHeading))
             Spacer()
             Text("\(opened) / \(total)").font(QS.mono(11))
         }
@@ -452,7 +452,7 @@ struct QuizTicketHintRow<Revealed: View>: View {
     @ViewBuilder let revealed: () -> Revealed
 
     private var costText: Text {
-        cost == 0 ? Text("無料").font(QS.text(14, weight: .bold)) : Text("−\(cost)").font(QS.num(18))
+        cost == 0 ? Text(String(localized: L10n.Games.hintFree)).font(QS.text(14, weight: .bold)) : Text("−\(cost)").font(QS.num(18))
     }
 
     var body: some View {
@@ -471,7 +471,7 @@ struct QuizTicketHintRow<Revealed: View>: View {
                     revealed()
                 } else {
                     Text("••••••").font(QS.text(16, weight: .black)).tracking(2).foregroundStyle(QS.paperMuted)
-                        .accessibilityLabel("未開封")
+                        .accessibilityLabel(String(localized: L10n.Games.hintClosedA11y))
                 }
             }
             Spacer(minLength: 6)
@@ -480,7 +480,7 @@ struct QuizTicketHintRow<Revealed: View>: View {
             } else {
                 Button(action: onOpen) {
                     HStack(spacing: 8) {
-                        Text("開く").font(QS.text(14, weight: .bold))
+                        Text(String(localized: L10n.Games.hintOpen)).font(QS.text(14, weight: .bold))
                         costText.foregroundStyle(QS.paperTile.opacity(0.85))
                     }
                     .foregroundStyle(QS.ink)
@@ -489,8 +489,8 @@ struct QuizTicketHintRow<Revealed: View>: View {
                     .background(QS.paperInk, in: Capsule())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(cost == 0 ? "\(label)のヒントを開く。点は下がりません"
-                                              : "\(label)のヒントを開く。\(cost)点下がります")
+                .accessibilityLabel(cost == 0 ? String(localized: L10n.Games.hintOpenFreeA11y(name: label))
+                                              : String(localized: L10n.Games.hintOpenCostA11y(name: label, count: cost)))
             }
         }
         .padding(.leading, 18).padding(.trailing, isOpen ? 18 : 10)
@@ -627,7 +627,7 @@ struct QuizVerdictCard: View {
                 Spacer()
                 Image(systemName: "checkmark.circle").font(.system(size: 28, weight: .semibold))
             }
-            Text("正解！").font(QS.text(68, weight: .black)).minimumScaleFactor(0.6).lineLimit(1)
+            Text(String(localized: L10n.Games.verdictCorrect)).font(QS.text(68, weight: .black)).minimumScaleFactor(0.6).lineLimit(1)
             HStack(spacing: 12) {
                 if let url = verdict.artworkURL { QuizVerdictArtwork(url: url, size: 64) }
                 Text(verdict.answerName).font(QS.text(26, weight: .black)).lineLimit(2).minimumScaleFactor(0.6)
@@ -646,7 +646,7 @@ struct QuizVerdictCard: View {
         .padding(.horizontal, 22).padding(.top, 20).padding(.bottom, 22)
         .background(cardColor, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(verdict.showsPoints ? "正解。\(verdict.answerName)。\(verdict.earned)点" : "正解。\(verdict.answerName)")
+        .accessibilityLabel(verdict.showsPoints ? String(localized: L10n.Games.verdictCorrectPointsA11y(name: verdict.answerName, count: verdict.earned)) : String(localized: L10n.Games.verdictCorrectA11y(name: verdict.answerName)))
     }
 
     private var points: some View {
@@ -673,7 +673,7 @@ struct QuizVerdictCard: View {
             }
             .foregroundStyle(QS.dim)
             HStack(alignment: .bottom) {
-                Text("不正解").font(QS.text(58, weight: .black)).foregroundStyle(QS.dim).lineLimit(1).minimumScaleFactor(0.6)
+                Text(String(localized: L10n.Games.verdictWrong)).font(QS.text(58, weight: .black)).foregroundStyle(QS.dim).lineLimit(1).minimumScaleFactor(0.6)
                 Spacer()
                 if verdict.showsPoints {
                     Text("+0").font(QS.num(52, weight: .black)).foregroundStyle(QS.faint)
@@ -681,14 +681,14 @@ struct QuizVerdictCard: View {
             }
             if let picked = verdict.pickedName {
                 HStack(spacing: 10) {
-                    Text("あなたの回答").font(QS.text(13, weight: .bold))
+                    Text(String(localized: L10n.Games.verdictYourAnswer)).font(QS.text(13, weight: .bold))
                     Text(picked).font(QS.text(16, weight: .bold)).strikethrough().lineLimit(1)
                 }
                 .foregroundStyle(QS.dim)
             }
             DashedRule(color: QS.line)
             VStack(alignment: .leading, spacing: 10) {
-                Text("正解は").font(QS.text(13, weight: .bold)).foregroundStyle(QS.dim)
+                Text(String(localized: L10n.Games.verdictAnswer)).font(QS.text(13, weight: .bold)).foregroundStyle(QS.dim)
                 let fg = ColorMath.onColor(cardColor)
                 HStack(spacing: 12) {
                     if let url = verdict.artworkURL { QuizVerdictArtwork(url: url, size: 52) }
@@ -712,7 +712,7 @@ struct QuizVerdictCard: View {
         .background(QS.panel, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(QS.line, lineWidth: 1))
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("不正解。正解は\(verdict.answerName)")
+        .accessibilityLabel(String(localized: L10n.Games.verdictWrongA11y(name: verdict.answerName)))
     }
 }
 
@@ -749,14 +749,14 @@ struct QuizVerdictStats: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            ImasStageStatTile(label: "スコア") {
+            ImasStageStatTile(label: String(localized: L10n.Games.stageScore)) {
                 HStack(alignment: .lastTextBaseline, spacing: 6) {
                     Text("\(before)").font(QS.num(20)).foregroundStyle(QS.faint)
                     Image(systemName: "arrow.right").font(.system(size: 11, weight: .bold)).foregroundStyle(QS.faint)
                     Text("\(after)").font(QS.num(30))
                 }
             }
-            ImasStageStatTile(label: "連続正解") {
+            ImasStageStatTile(label: String(localized: L10n.Games.stageStreakLabel)) {
                 Text("\(streak)").font(QS.num(30))
             }
         }
@@ -815,7 +815,7 @@ struct QuizStageNextButton: View {
     let onFinish: () -> Void
 
     var body: some View {
-        QuizStagePrimaryButton(title: isLastQuestion ? "結果を見る" : "次の問題へ", trailingArrow: true) {
+        QuizStagePrimaryButton(title: isLastQuestion ? String(localized: L10n.Games.stageSeeResult) : String(localized: L10n.Games.stageNext), trailingArrow: true) {
             if isLastQuestion { onFinish() } else { onNext() }
         }
     }
@@ -859,8 +859,8 @@ struct QuizStageResultView: View {
             if !slots.isEmpty && slots.count <= 20 { setlist }
             if !misses.isEmpty { missList }
             HStack(spacing: 10) {
-                QuizStageSecondaryButton(title: "一覧へ", action: onClose)
-                QuizStagePrimaryButton(title: "もう一度", systemImage: "arrow.counterclockwise", action: onReplay)
+                QuizStageSecondaryButton(title: String(localized: L10n.Games.resultToList), action: onClose)
+                QuizStagePrimaryButton(title: String(localized: L10n.Games.resultAgain), systemImage: "arrow.counterclockwise", action: onReplay)
                     .layoutPriority(1)
             }
             .padding(.top, 8)
@@ -888,7 +888,7 @@ struct QuizStageResultView: View {
                         Text("\(result.points)").font(QS.num(58, weight: .black))
                         Text("/ \(result.maxPoints) pt").font(QS.text(13, weight: .bold)).foregroundStyle(QS.paperSub)
                     }
-                    Text("\(result.correct) / \(result.questions) 正解 · 最大 \(longestStreak) 連続")
+                    Text(String(localized: L10n.Games.resultCorrectStreak(correct: result.correct.formatted(), total: result.questions.formatted(), count: longestStreak)))
                         .font(QS.text(13, weight: .bold))
                     if isNewBest { bestStamp.padding(.top, 4) }
                     Text(result.comment).font(QS.text(12)).foregroundStyle(QS.paperSub)
@@ -902,7 +902,7 @@ struct QuizStageResultView: View {
     }
 
     private var bestStamp: some View {
-        ImasStageBadgeStamp(title: "自己ベスト更新",
+        ImasStageBadgeStamp(title: String(localized: L10n.Games.resultNewBest),
                            detail: previousBest.map { "\($0) → \(result.points)" },
                            appeared: appeared)
     }
@@ -935,9 +935,9 @@ struct QuizStageResultView: View {
     private var setlist: some View {
         VStack(spacing: 10) {
             HStack {
-                Text("今回のセトリ")
+                Text(String(localized: L10n.Games.resultSetlist))
                 Spacer()
-                Text("\(litCount) 本点灯")
+                Text(String(localized: L10n.Games.resultLit(count: litCount)))
             }
             .font(QS.text(12, weight: .bold))
             .foregroundStyle(QS.dim)
@@ -946,12 +946,12 @@ struct QuizStageResultView: View {
         .padding(.horizontal, 14).padding(.top, 12).padding(.bottom, 14)
         .background(QS.panel, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(slots.count)問中\(litCount)問正解")
+        .accessibilityLabel(String(localized: L10n.Games.resultLitA11y(total: slots.count, count: litCount)))
     }
 
     private var missList: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("見直す").font(QS.text(12, weight: .bold)).foregroundStyle(QS.dim)
+            Text(String(localized: L10n.Games.resultReview)).font(QS.text(12, weight: .bold)).foregroundStyle(QS.dim)
                 .padding(.horizontal, 14).padding(.top, 12).padding(.bottom, 4)
             ForEach(Array(misses.enumerated()), id: \.element.id) { i, miss in
                 HStack(spacing: 12) {
@@ -961,7 +961,7 @@ struct QuizStageResultView: View {
                     VStack(alignment: .leading, spacing: 1) {
                         Text(miss.title).font(QS.text(15, weight: .bold)).foregroundStyle(QS.ink).lineLimit(1)
                         if let picked = miss.picked {
-                            Text("あなた: \(picked)").font(QS.text(11)).foregroundStyle(QS.faint).lineLimit(1)
+                            Text(String(localized: L10n.Games.resultPicked(name: picked))).font(QS.text(11)).foregroundStyle(QS.faint).lineLimit(1)
                         }
                     }
                     Spacer(minLength: 0)
@@ -1022,7 +1022,7 @@ struct QuizStageScaffold<Content: View, Trailing: View>: View {
         case .result(let total):
             VStack(spacing: 1) {
                 Text("RESULT").font(QS.num(24)).tracking(1)
-                Text("\(title) · 全\(total)問").font(QS.text(11, weight: .bold)).foregroundStyle(QS.dim)
+                Text(String(localized: L10n.Games.resultTitle(title: title, count: total))).font(QS.text(11, weight: .bold)).foregroundStyle(QS.dim)
             }
             .foregroundStyle(QS.ink)
         case .none:
@@ -1074,7 +1074,7 @@ extension Array where Element == QuizStagePlay {
 
     /// 「全 10 問中 3 問 回答済み」。
     func answeredCaption(total: Int) -> String {
-        "全 \(total) 問中 \(count) 問 回答済み"
+        String(localized: L10n.Games.stageAnswered(total: total, count: count))
     }
 }
 
@@ -1089,8 +1089,8 @@ extension GameProgressStore {
 /// 不正解のあとに添える一言。
 struct QuizVerdictFootnote: View {
     var body: some View {
-        ImasStageInfoRow(systemImage: "arrow.counterclockwise", title: "この問題は結果画面から見直せます",
-                         detail: "次に正解すると連続記録がまた始まります")
+        ImasStageInfoRow(systemImage: "arrow.counterclockwise", title: String(localized: L10n.Games.verdictReviewLater),
+                         detail: String(localized: L10n.Games.verdictStreakRestart))
     }
 }
 
@@ -1115,7 +1115,7 @@ struct QuizTicketTitleBlock<Content: View>: View {
                         Text("\(base)").font(QS.num(15, weight: .bold)).foregroundStyle(QS.paperSub).strikethrough()
                     }
                 }
-                .accessibilityLabel("正解で\(value)点")
+                .accessibilityLabel(String(localized: L10n.Games.hintWorthA11y(count: value)))
             }
             Text(question).font(QS.text(15, weight: .bold)).foregroundStyle(QS.paperSub)
             content()
@@ -1152,7 +1152,7 @@ struct QuizTicketHintTile: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.imasPress)
-            .accessibilityLabel("\(title)のヒントを開く。\(cost)点下がります")
+            .accessibilityLabel(String(localized: L10n.Games.hintOpenCostA11y(name: title, count: cost)))
         case .open(let value):
             VStack(spacing: 0) {
                 Text(title).font(QS.text(11, weight: .bold)).foregroundStyle(QS.paperSub)
@@ -1183,7 +1183,7 @@ struct QuizTicketHintTile: View {
             .frame(maxWidth: .infinity, minHeight: 56)
             .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .strokeBorder(QS.paperLine, style: StrokeStyle(lineWidth: 1.5, dash: [5, 4])))
-            .accessibilityLabel("\(title)のヒント (前のヒントを開くと開けます)")
+            .accessibilityLabel(String(localized: L10n.Games.hintLockedA11y(name: title)))
         }
     }
 }
@@ -1197,7 +1197,7 @@ struct QuizTicketHintTiles<Tiles: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             if showsHeading {
-                Text("ヒント — 開くほど点が下がる").font(QS.text(11, weight: .bold)).foregroundStyle(QS.paperSub)
+                Text(String(localized: L10n.Games.hintHeading)).font(QS.text(11, weight: .bold)).foregroundStyle(QS.paperSub)
                     .padding(.leading, 8)
             }
             if let columns {

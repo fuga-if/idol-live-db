@@ -123,7 +123,7 @@ final class LiveMemoModel {
         } catch {
             Logger.database.error("live_memo_save_failed: \(error.localizedDescription)")
             isSaved = false
-            saveError = "端末に保存できませんでした。空き容量を確かめてください。"
+            saveError = String(localized: L10n.Events.liveMemoSaveFailed)
         }
         Task { await refresh() }
     }

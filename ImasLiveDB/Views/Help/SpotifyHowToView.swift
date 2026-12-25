@@ -23,11 +23,11 @@ struct SpotifyHowToView: View {
             NavigationLink {
                 SpotifySettingsView()
             } label: {
-                Label("Spotify の設定を開く", systemImage: "music.note.list")
+                Label(String(localized: L10n.Help.spotifyOpenSettings), systemImage: "music.note.list")
             }
             .buttonStyle(.imas(.primary, size: .large, fillsWidth: true))
         }
-        .navigationTitle("Spotify と連携する")
+        .navigationTitle(String(localized: L10n.Help.spotifyTitle))
         .navigationBarTitleDisplayMode(.inline)
         .trackScreen("spotify_how_to")
     }
@@ -37,7 +37,7 @@ struct SpotifyHowToView: View {
     private var header: some View {
         VStack(spacing: DS.Space.gap) {
             ImasIconTile(systemImage: "music.note.list", size: .s56, tone: .solid)
-            Text("Spotify と連携する").imasText(.cardTitle)
+            Text(String(localized: L10n.Help.spotifyTitle)).imasText(.cardTitle)
             Text(guide.lead)
                 .imasText(.note)
                 .multilineTextAlignment(.center)
@@ -73,14 +73,14 @@ struct SpotifyHowToView: View {
                 Text("Log in to Spotify").imasText(.rowTitle)
                 ImasMockButton(title: "Log in", isTarget: true)
             }
-            ImasButton(title: "アプリを作る画面を開く", systemImage: "safari", role: .secondary, size: .small) {
+            ImasButton(title: String(localized: L10n.Help.spotifyOpenCreate), systemImage: "safari", role: .secondary, size: .small) {
                 if let url = URL(string: guide.createAppUrl) { openURL(url) }
             }
         case 1:
             ImasMockBrowser(url: "developer.spotify.com/dashboard/create") {
                 Text("Create app").imasText(.rowTitle)
-                ImasMockField(label: "App name", value: "アイドルライブDB")
-                ImasMockField(label: "App description", value: "アイマスのライブの記録")
+                ImasMockField(label: "App name", value: String(localized: L10n.Help.spotifySampleName))
+                ImasMockField(label: "App description", value: String(localized: L10n.Help.spotifySampleDescription))
             }
         case 2:
             ImasMockBrowser(url: "developer.spotify.com/dashboard/create") {

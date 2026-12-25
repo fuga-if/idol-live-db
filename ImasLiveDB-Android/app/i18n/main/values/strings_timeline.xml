@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/timeline.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="ja" tools:ignore="MissingTranslation">
+    <!-- timeline.all_brands: 絞らない札 -->
+    <string name="timeline_all_brands">全ブランド</string>
+    <!-- timeline.empty.message: 年表 -->
+    <string name="timeline_empty_message">このブランドにはまだライブ・楽曲の日付が登録されていません。</string>
+    <!-- timeline.empty.title: 年表 -->
+    <string name="timeline_empty_title">年表を描けるデータがありません</string>
+    <!-- timeline.jump_now: 今日の位置へ動かす -->
+    <string name="timeline_jump_now">今へ</string>
+    <!-- timeline.title_brand: 画面の題 -->
+    <string name="timeline_title_brand">%1$sの年表</string>
+    <!-- timeline.zoom.a11y: 読み上げ -->
+    <string name="timeline_zoom_a11y">表示倍率</string>
+    <!-- timeline.zoom_default: 倍率のメニュー -->
+    <string name="timeline_zoom_default">標準</string>
+    <!-- timeline.zoom_fit: 倍率のメニュー -->
+    <string name="timeline_zoom_fit">全体を表示</string>
+    <!-- timeline.zoom_in: 倍率のメニュー -->
+    <string name="timeline_zoom_in">拡大</string>
+</resources>

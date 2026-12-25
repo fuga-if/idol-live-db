@@ -172,6 +172,7 @@ class ChannelPlacementTest(unittest.TestCase):
 
 class EscapeFunctionTest(unittest.TestCase):
     def test_android_escape(self):
+        self.assertEqual(emit_android.android_escape("1回\u300010回"), "1回\\u300010回")
         self.assertEqual(emit_android.android_escape("It's \"x\" & <y>\n\t\\"), "It\\'s \\\"x\\\" &amp; &lt;y&gt;\\n\\t\\\\")
 
     def test_kotlin_string(self):

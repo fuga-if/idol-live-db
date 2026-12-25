@@ -15,8 +15,17 @@ enum SortMakerSubject: String, Codable, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
-    /// ハブ・ナビタイトル・共有文の見出し。
+    /// ハブ・ナビタイトル・画像カードの見出し。
     var title: String {
+        switch self {
+        case .song: return String(localized: L10n.Sortmaker.titleSong)
+        case .idol: return String(localized: L10n.Sortmaker.titleIdol)
+        }
+    }
+
+    /// コアの共有文 (`sortMakerShareText`) の見出し。
+    /// 文そのものをコアが日本語で組むので、画面の言語には合わせず日本語のまま渡す。
+    var shareTitle: String {
         switch self {
         case .song: return "好きな曲ソート"
         case .idol: return "好きなアイドルソート"
@@ -26,16 +35,16 @@ enum SortMakerSubject: String, Codable, CaseIterable, Identifiable {
     /// ティアー表のナビタイトル。
     var tierTitle: String {
         switch self {
-        case .song: return "曲のティアー表"
-        case .idol: return "アイドルのティアー表"
+        case .song: return String(localized: L10n.Sortmaker.tierSongTitle)
+        case .idol: return String(localized: L10n.Sortmaker.tierIdolTitle)
         }
     }
 
     /// 「128曲」「52人」の助数詞。
     var counter: String {
         switch self {
-        case .song: return "曲"
-        case .idol: return "人"
+        case .song: return String(localized: L10n.Sortmaker.unitSongs)
+        case .idol: return String(localized: L10n.Sortmaker.unitPeople)
         }
     }
 
@@ -56,8 +65,8 @@ enum SortMakerDepth: Int, Codable, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .top10: return "ベスト10"
-        case .all: return "全順位"
+        case .top10: return String(localized: L10n.Sortmaker.depthTop10)
+        case .all: return String(localized: L10n.Sortmaker.depthAll)
         }
     }
 }

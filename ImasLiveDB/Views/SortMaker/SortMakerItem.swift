@@ -64,10 +64,10 @@ enum SortMakerSongType: String, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .any: return "すべて"
-        case .solo: return "ソロ曲"
-        case .unit: return "ユニット曲"
-        case .all: return "全体曲"
+        case .any: return String(localized: L10n.Sortmaker.typeAny)
+        case .solo: return String(localized: L10n.Sortmaker.typeSolo)
+        case .unit: return String(localized: L10n.Sortmaker.typeUnit)
+        case .all: return String(localized: L10n.Sortmaker.typeAll)
         }
     }
 }

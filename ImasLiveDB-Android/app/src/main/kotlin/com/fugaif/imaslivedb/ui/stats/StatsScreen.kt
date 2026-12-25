@@ -31,6 +31,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.components.BrandFilterChips
 import com.fugaif.imaslivedb.ui.components.BrandFilterItem
 import com.fugaif.imaslivedb.ui.designsystem.ImasArtwork
@@ -92,7 +95,7 @@ fun StatsScreen(onBack: (() -> Unit)? = null, onOpenRanking: (() -> Unit)? = nul
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("回収ダッシュボード") },
+                title = { Text(L10n.Stats.title.resolve()) },
                 navigationIcon = { BackOrMeButton(onBack) }
             )
         }
@@ -109,9 +112,9 @@ fun StatsScreen(onBack: (() -> Unit)? = null, onOpenRanking: (() -> Unit)? = nul
                 val brandProgress = state.brandProgress.filter { it.total > 0u }
                 if (brandProgress.isNotEmpty()) {
                     ImasSection(
-                        "ブランド別の回収率",
+                        L10n.Stats.byBrand.resolve(),
                         style = ImasSectionHeaderStyle.SMALL,
-                        footer = "ver違いは原曲にまとめて数えています。バーを押すと未回収の曲が見られます。"
+                        footer = L10n.Stats.byBrandFooter.resolve()
                     ) {
                         ImasCard {
                             Column {
@@ -132,7 +135,7 @@ fun StatsScreen(onBack: (() -> Unit)? = null, onOpenRanking: (() -> Unit)? = nul
                 }
 
                 if (state.catchChances.isNotEmpty()) {
-                    ImasSection("この公演で聴けるかも", style = ImasSectionHeaderStyle.SMALL) {
+                    ImasSection(L10n.Stats.chance.resolve(), style = ImasSectionHeaderStyle.SMALL) {
                         Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
                             state.catchChances.forEach { chance ->
                                 CatchChanceTicket(chance, onClick = { selectedShowId = chance.show.id })
@@ -160,7 +163,7 @@ fun StatsScreen(onBack: (() -> Unit)? = null, onOpenRanking: (() -> Unit)? = nul
                         Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
                             ImasCard {
                                 Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
-                                    ImasBoard(cells = listOf(ImasBoardCell(value = "${stats.tally.total}", unit = "本", label = stats.detail)))
+                                    ImasBoard(cells = listOf(ImasBoardCell(value = "${stats.tally.total}", unit = L10n.Stats.unitGlowsticks.resolve(), label = stats.detail)))
                                     ImasGlowstickTally(stats.tally.counts, stats.tally.accessibilityLabel, large = true)
                                 }
                             }
@@ -170,7 +173,7 @@ fun StatsScreen(onBack: (() -> Unit)? = null, onOpenRanking: (() -> Unit)? = nul
                                     title = s.title,
                                     sub = s.tally.label,
                                     metric = "${s.tally.total}",
-                                    unit = "本",
+                                    unit = L10n.Stats.unitGlowsticks.resolve(),
                                     brand = s.brandId,
                                     onClick = { selectedSongId = s.songId }
                                 ) {
@@ -191,7 +194,7 @@ fun StatsScreen(onBack: (() -> Unit)? = null, onOpenRanking: (() -> Unit)? = nul
                 }
 
                 CommunityRankingSection(
-                    title = "コミュニティの熱量",
+                    title = L10n.Stats.heat.resolve(),
                     kind = state.rankingKind,
                     onKindChange = viewModel::selectRankingKind,
                     brands = state.brands,
@@ -206,15 +209,15 @@ fun StatsScreen(onBack: (() -> Unit)? = null, onOpenRanking: (() -> Unit)? = nul
                 // iOS には無い Android 独自の区画 (マスタの規模を一目で)。
                 state.databaseStats?.let { db ->
                     ImasStatGrid(columns = 2) {
-                        ImasStatTile(Icons.Filled.LibraryMusic, "${db.songCount}", "楽曲")
-                        ImasStatTile(Icons.Filled.Groups, "${db.idolCount}", "アイドル")
-                        ImasStatTile(Icons.Filled.CalendarMonth, "${db.eventCount}", "イベント")
-                        ImasStatTile(Icons.Filled.Mic, "${db.showCount}", "公演")
+                        ImasStatTile(Icons.Filled.LibraryMusic, "${db.songCount}", L10n.Community.recordSong.resolve())
+                        ImasStatTile(Icons.Filled.Groups, "${db.idolCount}", L10n.Community.pickerIdol.resolve())
+                        ImasStatTile(Icons.Filled.CalendarMonth, "${db.eventCount}", L10n.Stats.dbEvents.resolve())
+                        ImasStatTile(Icons.Filled.Mic, "${db.showCount}", L10n.Community.recordShow.resolve())
                     }
                 }
 
                 if (state.songPlayCounts.isNotEmpty()) {
-                    ImasSection("活動量 ・ 披露回数", style = ImasSectionHeaderStyle.SMALL) {
+                    ImasSection(L10n.Stats.activitySongs.resolve(), style = ImasSectionHeaderStyle.SMALL) {
                         ImasCardList(items = state.songPlayCounts.withIndex().toList(), key = { it.index }) { (index, s) ->
                             ImasRankingRow(
                                 rank = index + 1,
@@ -230,9 +233,9 @@ fun StatsScreen(onBack: (() -> Unit)? = null, onOpenRanking: (() -> Unit)? = nul
                 }
 
                 if (state.castShowCounts.isNotEmpty()) {
-                    ImasSection("活動量 ・ 出演回数", style = ImasSectionHeaderStyle.SMALL) {
+                    ImasSection(L10n.Stats.activityCast.resolve(), style = ImasSectionHeaderStyle.SMALL) {
                         ImasCardList(items = state.castShowCounts.withIndex().toList(), key = { it.index }) { (index, c) ->
-                            ImasRankingRow(rank = index + 1, title = c.name, metric = "${c.showCount}", unit = "公演", seed = c.color, brand = c.brandId) {
+                            ImasRankingRow(rank = index + 1, title = c.name, metric = "${c.showCount}", unit = L10n.Stats.unitShows.resolve(), seed = c.color, brand = c.brandId) {
                                 // アイコンは写真か判子 (担当色)。ほかの画面と同じ。
                                 ImasAvatar(label = c.shortName ?: c.name, seed = c.color, brand = c.brandId, size = 44.dp, entityId = c.id)
                             }
@@ -242,7 +245,7 @@ fun StatsScreen(onBack: (() -> Unit)? = null, onOpenRanking: (() -> Unit)? = nul
 
                 if (state.brandSongCounts.isNotEmpty()) {
                     val max = state.brandSongCounts.maxOf { it.songCount }.coerceAtLeast(1)
-                    ImasSection("マスタ規模 ・ ブランド別楽曲数", style = ImasSectionHeaderStyle.SMALL) {
+                    ImasSection(L10n.Stats.scaleBrandSongs.resolve(), style = ImasSectionHeaderStyle.SMALL) {
                         ImasCard {
                             Column {
                                 state.brandSongCounts.forEach { b ->
@@ -263,7 +266,7 @@ fun StatsScreen(onBack: (() -> Unit)? = null, onOpenRanking: (() -> Unit)? = nul
                 // iOS には無い Android 独自の区画。
                 if (state.yearlyShowCounts.isNotEmpty()) {
                     val max = state.yearlyShowCounts.maxOf { it.showCount }.coerceAtLeast(1)
-                    ImasSection("年別 公演数", style = ImasSectionHeaderStyle.SMALL) {
+                    ImasSection(L10n.Stats.dbShowsByYear.resolve(), style = ImasSectionHeaderStyle.SMALL) {
                         ImasCard {
                             Column {
                                 state.yearlyShowCounts.forEach { y ->
@@ -323,14 +326,14 @@ private val InCardStatBarPadding = androidx.compose.foundation.layout.PaddingVal
 /** 「披露済み 120/253（47%）」(iOS `CollectionProgress.performedText`)。 */
 private fun performedText(collected: UInt, total: UInt): String {
     val percent = if (total > 0u) Math.round(collected.toDouble() / total.toDouble() * 100).toInt() else 0
-    return "披露済み $collected/$total（$percent%）"
+    return L10n.Models.collectionPerformed(collected = collected.toInt(), total = total.toInt(), percent = percent).text()
 }
 
 @Composable
 private fun CollectionSummarySection(collected: Int, total: Int, performedCollected: Int, performedTotal: Int) {
     var showShareCard by rememberSaveable { mutableStateOf(false) }
 
-    ImasSection("あなたの回収率", style = ImasSectionHeaderStyle.SMALL) {
+    ImasSection(L10n.Stats.collection.resolve(), style = ImasSectionHeaderStyle.SMALL) {
         ImasCard {
             Column(verticalArrangement = Arrangement.spacedBy(DS.Space.card)) {
                 androidx.compose.foundation.layout.Row(
@@ -339,9 +342,9 @@ private fun CollectionSummarySection(collected: Int, total: Int, performedCollec
                 ) {
                     ImasProgressRing(fraction = if (total > 0) collected.toDouble() / total else 0.0, size = 92.dp)
                     Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
-                        ImasBoard(cells = listOf(ImasBoardCell(value = "$collected / $total", unit = "曲", label = "現地ライブで聴けた曲")))
+                        ImasBoard(cells = listOf(ImasBoardCell(value = "$collected / $total", unit = L10n.Stats.unitSongs.resolve(), label = L10n.Stats.collectionHeard.resolve())))
                         ImasChip(
-                            text = "カードでシェア",
+                            text = L10n.Stats.collectionShare.resolve(),
                             icon = Icons.Filled.Share,
                             style = ImasChipStyle.SELECTED,
                             onClick = { showShareCard = true }
@@ -352,12 +355,12 @@ private fun CollectionSummarySection(collected: Int, total: Int, performedCollec
                 val performedPercent =
                     if (performedTotal > 0) Math.round(performedCollected.toDouble() / performedTotal * 100).toInt() else 0
                 ImasStatBar(
-                    label = "披露済みの曲",
+                    label = L10n.Stats.collectionPerformed.resolve(),
                     value = "$performedCollected/$performedTotal",
                     percent = performedPercent.toDouble(),
                     valueWidth = 84.dp,
                     contentPadding = InCardStatBarPadding,
-                    note = "ライブで披露された曲のうち $performedPercent% を回収"
+                    note = L10n.Stats.collectionPerformedNote(percent = performedPercent).resolve()
                 )
             }
         }
@@ -380,7 +383,7 @@ private fun CatchChanceTicket(chance: CatchChanceRecord, onClick: () -> Unit) {
         meta = chance.show.venue?.takeIf { it.isNotEmpty() },
         metaIcon = Icons.Filled.LocationOn,
         seed = chance.brandColor,
-        countdown = ImasTicketCountdown(value = "${chance.likelyCount}", prefix = "過去に披露", unit = "曲"),
+        countdown = ImasTicketCountdown(value = "${chance.likelyCount}", prefix = L10n.Stats.chancePrefix.resolve(), unit = L10n.Stats.unitSongs.resolve()),
         onOpen = onClick
     )
 }
@@ -400,13 +403,13 @@ private fun UncollectedSection(
     onSeeAll: () -> Unit
 ) {
     ImasSection(
-        "まだ生で聴けていない曲",
-        count = if (scope == UncollectedScope.MY_PICK && myPickTotal > 0) "担当 $myPickCollected/$myPickTotal" else null,
+        L10n.Stats.uncollected.resolve(),
+        count = if (scope == UncollectedScope.MY_PICK && myPickTotal > 0) L10n.Stats.uncollectedMyPickCount(collected = myPickCollected, total = myPickTotal).resolve() else null,
         style = ImasSectionHeaderStyle.SMALL
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
             ImasSegmented(
-                labels = listOf("担当のオリ曲", "全体"),
+                labels = listOf(L10n.Stats.scopeMyPick.resolve(), L10n.Stats.scopeAll.resolve()),
                 selection = scope.ordinal,
                 onSelect = { onScopeChange(if (it == 0) UncollectedScope.MY_PICK else UncollectedScope.ALL) }
             )
@@ -416,16 +419,16 @@ private fun UncollectedSection(
                 songs.isEmpty() -> ImasCard {
                     ImasEmptyState(
                         icon = Icons.Filled.CheckCircle,
-                        title = if (scope == UncollectedScope.MY_PICK) "担当曲はコンプリート！" else "未回収曲はありません",
-                        message = if (scope == UncollectedScope.MY_PICK) "参加ライブを記録すると、担当のオリ曲の回収状況がここに出ます。"
-                            else "参加ライブを記録すると、未回収曲がここに並びます。"
+                        title = if (scope == UncollectedScope.MY_PICK) L10n.Stats.uncollectedCompleteMyPick.resolve() else L10n.Stats.uncollectedNone.resolve(),
+                        message = if (scope == UncollectedScope.MY_PICK) L10n.Stats.uncollectedHintMyPick.resolve()
+                            else L10n.Stats.uncollectedHintAll.resolve()
                     )
                 }
                 else -> {
                     ImasCardList(items = songs.take(UNCOLLECTED_PREVIEW_LIMIT)) { item ->
                         val subtitle = listOfNotNull(
                             brands.firstOrNull { it.id == item.song.brandId }?.shortName,
-                            item.variants.takeIf { it.isNotEmpty() }?.let { "ver違い ${it.size}" }
+                            item.variants.takeIf { it.isNotEmpty() }?.let { L10n.Stats.variantsCount(count = it.size).resolve() }
                         ).joinToString(" ・ ").ifEmpty { null }
                         ImasSongRow(
                             title = item.song.title,
@@ -437,7 +440,7 @@ private fun UncollectedSection(
                         )
                     }
                     ImasCardList {
-                        ImasNavRow(title = "すべて見る", value = "${songs.size}曲", onClick = onSeeAll)
+                        ImasNavRow(title = L10n.Stats.seeAll.resolve(), value = L10n.Stats.songCount(songs = songs.size).resolve(), onClick = onSeeAll)
                     }
                 }
             }
@@ -454,10 +457,10 @@ private const val UNCOLLECTED_PREVIEW_LIMIT = 30
 private fun LatestSection(show: com.fugaif.imaslivedb.data.model.Show, songCount: Int, brandColor: String?, onClick: () -> Unit) {
     val venueLine = buildList {
         show.venue?.takeIf { it.isNotEmpty() }?.let { add(it) }
-        if (songCount > 0) add("セトリ ${songCount}曲")
+        if (songCount > 0) add(L10n.Stats.latestSetlistCount(count = songCount).resolve())
     }.joinToString(" ・ ")
 
-    ImasSection("最新の動き", style = ImasSectionHeaderStyle.SMALL) {
+    ImasSection(L10n.Stats.latest.resolve(), style = ImasSectionHeaderStyle.SMALL) {
         ImasShowRow(
             date = show.date,
             title = show.name,
@@ -465,11 +468,11 @@ private fun LatestSection(show: com.fugaif.imaslivedb.data.model.Show, songCount
             subtitle = venueLine.ifEmpty { null },
             subtitleIcon = Icons.Filled.LocationOn,
             seed = brandColor,
-            badges = listOf(ImasBadgeSpec("最新公演", kind = ImasBadgeKind.NEUTRAL)),
+            badges = listOf(ImasBadgeSpec(L10n.Stats.latestBadge.resolve(), kind = ImasBadgeKind.NEUTRAL)),
             subtitleLineLimit = 2,
-            detailAccessibilityLabel = "セトリを見る"
+            detailAccessibilityLabel = L10n.Stats.latestOpenSetlist.resolve()
         ) {
-            ImasChip(text = "セトリを見る", icon = Icons.Filled.MusicNote, style = ImasChipStyle.THEMED, seed = brandColor)
+            ImasChip(text = L10n.Stats.latestOpenSetlist.resolve(), icon = Icons.Filled.MusicNote, style = ImasChipStyle.THEMED, seed = brandColor)
         }
     }
 }

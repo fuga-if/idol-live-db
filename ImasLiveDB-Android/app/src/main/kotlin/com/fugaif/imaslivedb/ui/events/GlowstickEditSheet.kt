@@ -10,6 +10,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.designsystem.ImasFormCard
 import com.fugaif.imaslivedb.ui.designsystem.ImasFormField
 import com.fugaif.imaslivedb.ui.designsystem.ImasFormPage
@@ -69,13 +71,13 @@ fun GlowstickEditSheet(
                             ) {
                                 ImasPenlightStick(ImasPenlightFill.Solid(PenlightLook.rgbColor(kind.rgb)), height = 22.dp)
                                 Spacer(Modifier.weight(1f))
-                                ImasMetric("$value", unit = "本", emphasized = value > 0)
+                                ImasMetric("$value", unit = L10n.Events.glowstickUnit.resolve(), emphasized = value > 0)
                                 ImasStepper(kind.name, value, { counts[kind.key] = it }, 0..maxCount)
                             }
                         }
                     }
                 }
-                ImasNote("このセトリの「$songTitle」で折った本数です。この端末の中だけに残ります。")
+                ImasNote(L10n.Events.glowstickFooter(title = songTitle).resolve())
             }
         }
     }

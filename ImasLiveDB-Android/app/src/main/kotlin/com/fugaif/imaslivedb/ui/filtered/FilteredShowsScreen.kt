@@ -22,6 +22,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.components.AttendanceSwipeRow
 import com.fugaif.imaslivedb.ui.designsystem.ImasDateHeader
 import com.fugaif.imaslivedb.ui.designsystem.ImasListSummary
@@ -56,7 +58,7 @@ fun FilteredShowsScreen(
                 title = { Text(state.title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "戻る")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = L10n.Common.actionBack.resolve())
                     }
                 }
             )
@@ -65,9 +67,9 @@ fun FilteredShowsScreen(
         Box(Modifier.fillMaxSize().padding(padding)) {
             when {
                 state.isLoading -> ImasLoadingState()
-                state.groups.isEmpty() -> FilteredEmptyState(Icons.Filled.ConfirmationNumber, "公演が見つかりません")
+                state.groups.isEmpty() -> FilteredEmptyState(Icons.Filled.ConfirmationNumber, L10n.Components.filteredNoShows.resolve())
                 else -> LazyColumn(Modifier.fillMaxSize()) {
-                    item(key = "count") { ImasListSummary<Nothing>(count = state.showCount, unit = "公演") }
+                    item(key = "count") { ImasListSummary<Nothing>(count = state.showCount, unit = L10n.Songs.historyShowsUnit.resolve()) }
                     state.groups.forEach { group ->
                         item(key = "year_${group.label}") {
                             ImasDateHeader(big = group.label, modifier = Modifier.padding(horizontal = DS.Space.screen))
