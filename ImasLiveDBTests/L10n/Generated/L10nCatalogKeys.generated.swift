@@ -79,7 +79,22 @@ enum L10nCatalogKeys {
     }
 
     /// Info.plist の表のキー
-    static var infoPlist: [L10nInfoPlistSample] { [] }
+    static var infoPlist: [L10nInfoPlistSample] {
+        var all: [L10nInfoPlistSample] = []
+        all.append(L10nInfoPlistSample(catalogKey: "system.app.name", target: "app", key: "CFBundleDisplayName", values: ["ja": "アイドルライブDB", "ko": "아이돌 라이브 DB"]))
+        all.append(L10nInfoPlistSample(catalogKey: "system.permission.apple_music", target: "app", key: "NSAppleMusicUsageDescription", values: ["ja": "楽曲のジャケット写真の表示とプレビュー再生に使用します", "ko": "곡의 재킷 사진을 표시하고 미리듣기를 재생할 때 사용합니다"]))
+        all.append(L10nInfoPlistSample(catalogKey: "system.permission.bluetooth", target: "app", key: "NSBluetoothAlwaysUsageDescription", values: ["ja": "P名刺のすれちがいモードで、近くでオンにしている人と名刺を交換するために使用します", "ko": "P 명함의 엇갈림 모드에서, 가까이에서 이 모드를 켜 둔 사람과 명함을 교환하기 위해 사용합니다"]))
+        all.append(L10nInfoPlistSample(catalogKey: "system.permission.calendar_add", target: "app", key: "NSCalendarsWriteOnlyAccessUsageDescription", values: ["ja": "ライブの予定をカレンダーに追加するために使用します", "ko": "라이브 일정을 캘린더에 추가하기 위해 사용합니다"]))
+        all.append(L10nInfoPlistSample(catalogKey: "system.permission.calendar_read", target: "app", key: "NSCalendarsFullAccessUsageDescription", values: ["ja": "お手持ちのカレンダーの予定をアプリ内のスケジュールに重ねて表示するために使用します", "ko": "사용 중인 캘린더의 일정을 앱의 스케줄에 겹쳐 표시하기 위해 사용합니다"]))
+        all.append(L10nInfoPlistSample(catalogKey: "system.permission.camera", target: "app", key: "NSCameraUsageDescription", values: ["ja": "セットリストの写真から曲名を読み取るときと、P名刺の QR や紙の名刺を読み取るときに使用します", "ko": "세트리스트 사진에서 곡명을 읽을 때와 P 명함의 QR이나 종이 명함을 읽을 때 사용합니다"]))
+        all.append(L10nInfoPlistSample(catalogKey: "system.permission.local_network", target: "app", key: "NSLocalNetworkUsageDescription", values: ["ja": "P名刺を交換するとき、近くの iPhone に担当の画像を直接送るために使用します", "ko": "P 명함을 교환할 때 가까이 있는 iPhone에 담당 아이돌의 이미지를 직접 보내기 위해 사용합니다"]))
+        all.append(L10nInfoPlistSample(catalogKey: "system.permission.microphone", target: "app", key: "NSMicrophoneUsageDescription", values: ["ja": "イントロドンで曲名を音声で答えるときと、カラオケモードで鳴っている曲のどこを歌っているかを聞き取るときに使用します", "ko": "인트로돈에서 곡명을 음성으로 답할 때와, 노래방 모드에서 재생 중인 곡의 어느 부분인지 알아들을 때 사용합니다"]))
+        all.append(L10nInfoPlistSample(catalogKey: "system.permission.photo_library", target: "app", key: "NSPhotoLibraryUsageDescription", values: ["ja": "セットリストの写真を選択してOCRで曲名を認識します", "ko": "세트리스트 사진을 선택해 곡명을 문자 인식(OCR)으로 읽습니다"]))
+        all.append(L10nInfoPlistSample(catalogKey: "system.permission.photo_library_add", target: "app", key: "NSPhotoLibraryAddUsageDescription", values: ["ja": "ティアー表やセトリの画像を写真に保存します", "ko": "티어표나 세트리스트 이미지를 사진에 저장합니다"]))
+        all.append(L10nInfoPlistSample(catalogKey: "system.permission.speech", target: "app", key: "NSSpeechRecognitionUsageDescription", values: ["ja": "発声した曲名をテキスト化してクイズに回答するために使用します", "ko": "말한 곡명을 글자로 바꿔 퀴즈에 답하기 위해 사용합니다"]))
+        all.append(L10nInfoPlistSample(catalogKey: "system.widget.name", target: "widget", key: "CFBundleDisplayName", values: ["ja": "担当ウィジェット", "ko": "담당 위젯"]))
+        return all
+    }
 
     private static func samplesAppShell() -> [L10nCatalogSample] {
         var s: [L10nCatalogSample] = []

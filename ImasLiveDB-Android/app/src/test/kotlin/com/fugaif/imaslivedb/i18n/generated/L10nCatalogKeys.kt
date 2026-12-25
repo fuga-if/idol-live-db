@@ -33,7 +33,7 @@ object L10nCatalogKeys {
 
     /** 全キー × 見本 */
     val all: List<L10nCatalogSample>
-        get() = appShell0() + articles0() + assistant0() + assistant1() + calendar0() + callGuide0() + common0() + community0() + components0() + design0() + design1() + design2() + errors0() + events0() + events1() + events2() + gacha0() + games0() + games1() + games2() + help0() + help1() + i18n0() + idols0() + introdon0() + ledger0() + mastery0() + models0() + mypage0() + mypage1() + mypage2() + nav0() + notes0() + playlists0() + polls0() + polls1() + produce0() + producerCard0() + producerCard1() + producerCard2() + producerCard3() + search0() + songs0() + songs1() + songs2() + songs3() + sortmaker0() + sortmaker1() + stats0() + tags0() + timeline0() + units0() + widget0()
+        get() = appShell0() + articles0() + assistant0() + assistant1() + calendar0() + callGuide0() + common0() + community0() + components0() + design0() + design1() + design2() + errors0() + events0() + events1() + events2() + gacha0() + games0() + games1() + games2() + help0() + help1() + i18n0() + idols0() + introdon0() + ledger0() + mastery0() + models0() + mypage0() + mypage1() + mypage2() + nav0() + notes0() + playlists0() + polls0() + polls1() + produce0() + producerCard0() + producerCard1() + producerCard2() + producerCard3() + search0() + songs0() + songs1() + songs2() + songs3() + sortmaker0() + sortmaker1() + stats0() + system0() + tags0() + timeline0() + units0() + widget0()
 
     private fun appShell0(): List<L10nCatalogSample> = listOf(
         L10nCatalogSample("app_shell.app_name", "app_shell_app_name", listOf("ja", "ko"), "", { L10n.AppShell.appName }, mapOf("ja" to "アイドルライブDB", "ko" to "아이돌 라이브 DB")),
@@ -3700,6 +3700,21 @@ object L10nCatalogKeys {
         L10nCatalogSample("stats.variants_uncollected", "stats_variants_uncollected", listOf("ja", "ko"), "count=1", { L10n.Stats.variantsUncollected(count = 1) }, mapOf("ja" to "1曲・すべて未回収", "ko" to "1곡·모두 미회수")),
         L10nCatalogSample("stats.variants_uncollected", "stats_variants_uncollected", listOf("ja", "ko"), "count=3", { L10n.Stats.variantsUncollected(count = 3) }, mapOf("ja" to "3曲・すべて未回収", "ko" to "3곡·모두 미회수")),
         L10nCatalogSample("stats.variants_uncollected", "stats_variants_uncollected", listOf("ja", "ko"), "count=1234", { L10n.Stats.variantsUncollected(count = 1234) }, mapOf("ja" to "1,234曲・すべて未回収", "ko" to "1,234곡·모두 미회수")),
+    )
+
+    private fun system0(): List<L10nCatalogSample> = listOf(
+        L10nCatalogSample("system.app.label", "system_app_label", listOf("ja", "ko"), "", { L10n.System.appLabel }, mapOf("ja" to "アイドルライブDB", "ko" to "아이돌 라이브 DB")),
+        L10nCatalogSample("system.widget.next_live.description", "system_widget_next_live_description", listOf("ja", "ko"), "", { L10n.System.widgetNextLiveDescription }, mapOf("ja" to "次のライブまでの日数を表示します。", "ko" to "다음 라이브까지 남은 일수를 표시합니다.")),
+        L10nCatalogSample("system.widget.next_live.label", "system_widget_next_live_label", listOf("ja", "ko"), "", { L10n.System.widgetNextLiveLabel }, mapOf("ja" to "次のライブ", "ko" to "다음 라이브")),
+        L10nCatalogSample("system.widget.oshi_configure.label", "system_widget_oshi_configure_label", listOf("ja", "ko"), "", { L10n.System.widgetOshiConfigureLabel }, mapOf("ja" to "担当を選ぶ", "ko" to "담당 선택")),
+        L10nCatalogSample("system.widget.oshi_image.description", "system_widget_oshi_image_description", listOf("ja", "ko"), "", { L10n.System.widgetOshiImageDescription }, mapOf("ja" to "担当アイドルの取り込んだ画像をホーム画面に出します。タップで次の画像に切り替わります。", "ko" to "가져온 담당 아이돌 이미지를 홈 화면에 표시합니다. 탭하면 다음 이미지로 바뀝니다.")),
+        L10nCatalogSample("system.widget.oshi_image.label", "system_widget_oshi_image_label", listOf("ja", "ko"), "", { L10n.System.widgetOshiImageLabel }, mapOf("ja" to "担当の画像（タップで切替）", "ko" to "담당 이미지 (탭하면 전환)")),
+        L10nCatalogSample("system.widget.oshi_launcher.description", "system_widget_oshi_launcher_description", listOf("ja", "ko"), "", { L10n.System.widgetOshiLauncherDescription }, mapOf("ja" to "担当アイドルの取り込んだ画像をホーム画面に出します。タップするとアプリが開きます。", "ko" to "가져온 담당 아이돌 이미지를 홈 화면에 표시합니다. 탭하면 앱이 열립니다.")),
+        L10nCatalogSample("system.widget.oshi_launcher.label", "system_widget_oshi_launcher_label", listOf("ja", "ko"), "", { L10n.System.widgetOshiLauncherLabel }, mapOf("ja" to "担当の画像（タップでアプリ）", "ko" to "담당 이미지 (탭하면 앱 열기)")),
+        L10nCatalogSample("system.widget.ticket_deadline.description", "system_widget_ticket_deadline_description", listOf("ja", "ko"), "", { L10n.System.widgetTicketDeadlineDescription }, mapOf("ja" to "締切が近いチケットの先行受付を表示します。", "ko" to "마감이 가까운 티켓 선행 접수를 표시합니다.")),
+        L10nCatalogSample("system.widget.ticket_deadline.label", "system_widget_ticket_deadline_label", listOf("ja", "ko"), "", { L10n.System.widgetTicketDeadlineLabel }, mapOf("ja" to "チケット締切", "ko" to "티켓 마감")),
+        L10nCatalogSample("system.widget.today_song.description", "system_widget_today_song_description", listOf("ja", "ko"), "", { L10n.System.widgetTodaySongDescription }, mapOf("ja" to "日替わりで1曲をジャケット付きで表示します。", "ko" to "매일 바뀌는 한 곡을 재킷과 함께 표시합니다.")),
+        L10nCatalogSample("system.widget.today_song.label", "system_widget_today_song_label", listOf("ja", "ko"), "", { L10n.System.widgetTodaySongLabel }, mapOf("ja" to "今日の1曲", "ko" to "오늘의 한 곡")),
     )
 
     private fun tags0(): List<L10nCatalogSample> = listOf(

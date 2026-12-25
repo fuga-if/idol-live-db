@@ -130,7 +130,7 @@ android {
         // debug の merged assets だけ) ので、debug に足す。release の APK には入らない。
         getByName("debug") {
             assets.srcDirs("$projectDir/schemas")
-            // channel=dev/beta の言語 (今は ko) と xml/locale_config.xml (src/debug/AndroidManifest.xml が参照)。
+            // channel=dev/beta の言語と、それを含む xml/locale_config.xml (main のものを置き換える)。
             // Debug ビルドでだけ見える。JVM の単体テストは debug でだけ回る (下の androidComponents) ので、
             // Robolectric からも見える。
             res.srcDirs("$projectDir/i18n/debug")

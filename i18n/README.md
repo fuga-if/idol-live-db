@@ -100,7 +100,7 @@ python3 tools/i18n/i18n.py outputs --check-committed   # 生成物が git の索
 | `dev` | Debug だけ | Debug は言語を絞らない | `app/i18n/debug/values-xx/` |
 | `planned` | どれにも入らない | xcstrings に出さない | リソースを出さない |
 
-- 今は `ja` = release、`ko` = dev、`en`・`zh-Hans` = planned。Debug ビルドにだけ ko が入る。
+- 今は `ja`・`ko` = release、`en`・`zh-Hans` = planned。
 - planned の言語は、カタログ・用語集に値を書いてよく、`check` と `stats` の対象になるが、生成物
   (xcstrings・Android のリソース・`locale_config.xml`・テストの期待値) には出ない。
 - iOS の出荷ゲートは project.yml の **プロジェクト全体の** `settings.configs.Release.XCSTRINGS_LANGUAGES_TO_COMPILE`
@@ -113,13 +113,12 @@ python3 tools/i18n/i18n.py outputs --check-committed   # 生成物が git の索
 ### どの言語で出るか
 
 - **iOS**: ユーザーの「優先する言語」(アプリごとの言語があればそれ) を上から見て、バンドルに lproj がある最初の言語。
-  どれも無ければ開発言語 (`ja`)。Release は ja だけなので常に ja。
+  どれも無ければ開発言語 (`ja`)。日本語でも韓国語でもない端末では ja。
 - **Android**: OS の言語の一覧を上から見て、APK のリソースにある言語と最初に合う言語。ライブラリ (AppCompat・Material)
   の `values-xx` も数えることと、英語は常に合うと見なされることが iOS と違う。選ばれた言語にアプリの訳が無ければ
   既定の `values/` (= ja)。
 - **キー単位**: 選ばれた言語に訳の無いキーは、iOS は defaultValue、Android は既定の `values/` で、どちらも ja。
-- Debug の iOS では、端末の言語が ko ならアプリの言語 (`Locale.current`) も ko になる。まだカタログに移していない
-  画面の日付の書式 (`Date.formatted` など) も ko で出る。
+- 端末の言語が ko ならアプリの言語 (`Locale.current`) も ko になり、日付の書式 (`Date.formatted` など) も ko で出る。
 
 ### キーの使い回し
 
@@ -129,10 +128,11 @@ python3 tools/i18n/i18n.py outputs --check-committed   # 生成物が git の索
 
 ### 対象外
 
-- **データ** (アイドル名・曲名・ライブ名などの表記) はカタログの外。韓国語の訳は [names/](names/README.md) の表に集めている
-  (アプリからはまだ読まない)。DB に列を足すなら
+- **データ** (アイドル名・曲名・ライブ名などの表記) はカタログの外。韓国語の訳は [names/](names/README.md) の表に集め、
+  imas-core がビルドに含めて読む。DB に列を足すなら
   [CONTRIBUTING.md の 5.](../CONTRIBUTING.md#5-スキーマ-db-の構造-を変えたいとき) の流れに乗り、先に Issue で合意する。
-- **imas-core が作る文字列** (`core` 引数・`DisplayText.core`) は今は ja のまま出る。扱いはまだ決めていない。
+- **imas-core が作る文字列** (`core` 引数・`DisplayText.core`) は、コアが表示言語で作る。訳は
+  `i18n/core/ko.tsv` (検査は `tools/i18n/core_strings.py check`)、言語はアプリが起動時に `setDisplayLanguage` で渡す。
   例外: 行き先の名前 (`AppDestination::label`) のように、値の種類ごとに決まった文言は、種類からカタログのキーを引く
   (`nav`・`articles` の `empty.title.*`)。ja がコアとずれていないかは `ImasLiveDBTests/L10n/CoreLabelParityTests.swift` が見る。
 
@@ -188,8 +188,7 @@ python3 tools/i18n/i18n.py outputs --check-committed   # 生成物が git の索
   `Text("日本語")` は今までどおりキー = 日本語がそのまま出る)。project.yml で Xcode の文字列の抽出も止めている。
 - Android の `app/i18n/main` と `app/i18n/debug` は `app/build.gradle.kts` の sourceSets で足している。
 - `xml/locale_config.xml` (Android 13 以降の「アプリの言語」) は debug には常に、main には release の言語が 2 つ以上に
-  なったときだけ出す。参照しているのは `src/debug/AndroidManifest.xml` だけ (Release の端末の設定に、選べる言語が
-  ja しか無いアプリの言語の項目を出さないため)。release の言語が増えたら、参照を `src/main/AndroidManifest.xml` に移す。
+  なったときだけ出す。参照しているのは `src/main/AndroidManifest.xml`。
 - 生成物は `.gitattributes` の `linguist-generated` で PR の diff では畳まれる (`i18n/TRANSLATION.md` だけは畳まない)。
 - マージで生成物がぶつかったら、カタログだけ解決して `generate` し直す (生成物を手でマージしない)。
 

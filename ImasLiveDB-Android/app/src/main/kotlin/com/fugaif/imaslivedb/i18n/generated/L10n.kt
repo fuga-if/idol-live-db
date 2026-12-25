@@ -37,6 +37,7 @@ object L10n {
     val Songs: L10nSongs get() = L10nSongs
     val Sortmaker: L10nSortmaker get() = L10nSortmaker
     val Stats: L10nStats get() = L10nStats
+    val System: L10nSystem get() = L10nSystem
     val Tags: L10nTags get() = L10nTags
     val Timeline: L10nTimeline get() = L10nTimeline
     val Units: L10nUnits get() = L10nUnits
