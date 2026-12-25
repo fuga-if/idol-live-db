@@ -4,59 +4,14 @@
 // CloudKit は送られた型がスキーマと違うレコードを、HTTP 200 のままレコード単位の serverErrorCode で
 // 弾く。cloudKitModify はそれを ok: true のまま返す (cloudkit.test.ts) ので、型を取り違えると
 // 「編集は成功と返り、履歴にも残るのに CloudKit には入っていない」になる。
-// test/support/cloudkit.ts の模造は型を見ないので、ここで正本 (tools/cloudkit_schema.ckdb) と突き合わせる。
+// 型の表が tools/cloudkit_schema.ckdb と同じかどうかは ck_schema_sync.test.ts が全列を突き合わせる。
+// ここでは、その型が op にどう付くかを見る。
 
 import { describe, expect, it } from "vitest";
-import { ckFieldType, isKnownRecordType, type CKFieldType } from "../src/ck_schema";
+import { ckFieldType, isKnownRecordType } from "../src/ck_schema";
 import { buildForceUpdate, buildSoftDelete, flattenCkFields } from "../src/cloudkit";
 
-// tools/cloudkit_schema.ckdb (2026-12-11 時点) から、ログイン済みユーザー / admin が /edits で書ける型
-// (OPEN_EDIT_TYPES / ADMIN_ONLY_TYPES) の STRING 以外の列を写したもの。modifiedAt / deletedAt は共通なので除く。
-// ckdb に列を足したらここにも足すこと (ck_schema.ts の NON_STRING_FIELDS の写しではなく、ckdb の写し)。
-const CKDB_NON_STRING: Array<[recordType: string, field: string, type: CKFieldType]> = [
-  ["Brand", "sortOrder", "INT64"],
-  ["Event", "isSolo", "INT64"],
-  ["Event", "isStreaming", "INT64"],
-  ["Idol", "age", "INT64"],
-  ["Idol", "isExternal", "INT64"],
-  ["Idol", "sortOrder", "INT64"],
-  ["Idol", "bust", "DOUBLE"],
-  ["Idol", "height", "DOUBLE"],
-  ["Idol", "hip", "DOUBLE"],
-  ["Idol", "waist", "DOUBLE"],
-  ["Idol", "weight", "DOUBLE"],
-  ["IdolBrand", "isPrimary", "INT64"],
-  ["IdolCast", "isCurrent", "INT64"],
-  ["ImasUnit", "isPermanent", "INT64"],
-  ["Show", "sortOrder", "INT64"],
-  ["Song", "durationSec", "INT64"],
-  ["SetlistItem", "position", "INT64"],
-  ["SongVideo", "createdAt", "TIMESTAMP"],
-  ["TicketSale", "sortOrder", "INT64"],
-  ["Venue", "capacity", "INT64"],
-  ["Venue", "sortOrder", "INT64"],
-  ["VenueHall", "capacity", "INT64"],
-];
-
-// ckdb では INT64 なのに ck_schema.ts の NON_STRING_FIELDS に載っておらず STRING になる列。
-// 既知の不具合 (報告済み)。直したら it.fails を外して上の表へ移す。
-const CKDB_NON_STRING_MISSING: Array<[string, string, CKFieldType]> = [
-  ["Song", "isCollab", "INT64"],
-  ["Song", "hasKamisabiCard", "INT64"],
-];
-
 describe("ckFieldType", () => {
-  it.each(CKDB_NON_STRING)("%s.%s は ckdb どおり %s", (recordType, field, type) => {
-    expect(ckFieldType(recordType, field)).toBe(type);
-  });
-
-  for (const [recordType, field, type] of CKDB_NON_STRING_MISSING) {
-    // 既知の不具合: ck_schema.ts が Song.isCollab / hasKamisabiCard を知らず STRING を返す。
-    it.fails(`${recordType}.${field} は ckdb どおり ${type} (既知の不具合: STRING になる)`, () => {
-      expect(ckFieldType(recordType, field)).toBe(type);
-    });
-  }
-
   it("modifiedAt / deletedAt はどの型でも (知らない型でも) TIMESTAMP", () => {
     for (const recordType of ["Song", "SetlistItem", "Users", "NoSuchType"]) {
       expect(ckFieldType(recordType, "modifiedAt")).toBe("TIMESTAMP");
@@ -144,9 +99,8 @@ describe("buildForceUpdate", () => {
     expect(op.record.fields.position).toEqual({ value: 3, type: "INT64" });
   });
 
-  // 既知の不具合: CloudKit から読んだ Song (isCollab: 1) を admin が update すると、edits.ts の
-  // mergeUpdateFields が isCollab を書き戻し、ここで STRING 型が付く。
-  it.fails("CloudKit から読んだ Song.isCollab / hasKamisabiCard を書き戻すときも INT64 (既知の不具合)", () => {
+  // update は CloudKit の現状を全列書き戻すので、真偽の列も型を付けないとレコードごと弾かれる。
+  it("CloudKit から読んだ Song.isCollab / hasKamisabiCard を書き戻すときも INT64", () => {
     const op = buildForceUpdate("Song", "s1", { title: "t", isCollab: 1, hasKamisabiCard: 0 });
     expect(op.record.fields.isCollab).toEqual({ value: 1, type: "INT64" });
     expect(op.record.fields.hasKamisabiCard).toEqual({ value: 0, type: "INT64" });

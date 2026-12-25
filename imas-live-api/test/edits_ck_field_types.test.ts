@@ -101,10 +101,9 @@ describe("POST /edits — CloudKit へ送る型", () => {
     expect(fields.lyricist).toEqual({ value: "作詞者", type: "STRING" });
   });
 
-  // 既知の不具合: ck_schema.ts の NON_STRING_FIELDS に Song.isCollab / hasKamisabiCard が無い。
-  // update は before (CloudKit の現状) の全フィールドを書き戻すので、この 2 列を持つ曲は、曲名だけを
-  // 直す編集でも 2 列が STRING 型で送られ、本物の CloudKit ではレコードごと弾かれる。
-  it.fails("CloudKit に isCollab / hasKamisabiCard がある曲の update も INT64 で書き戻す (既知の不具合)", async () => {
+  // update は before (CloudKit の現状) の全フィールドを書き戻す。真偽の列も INT64 で送らないと、
+  // 曲名だけを直す編集でもレコードごと弾かれる。
+  it("CloudKit に isCollab / hasKamisabiCard がある曲の update も INT64 で書き戻す", async () => {
     ck.put("Song", "s2", { title: "曲", isCollab: 1, hasKamisabiCard: 0 });
     const res = await postEdits([{ op: "update", recordType: "Song", recordName: "s2", fields: { title: "新しい曲名" } }]);
     expect(res.status).toBe(200);

@@ -1,7 +1,7 @@
 // discord.ts の外向きの呼び出し (Discord / GitHub の REST)・Interactions の署名・結果ページを、
 // ルートを通さずに直接確かめる。ルート側の流れは discord.test.ts / discord_inquiries.test.ts。
 
-import { fetchMock } from "cloudflare:test";
+import { fetchMock } from "./support/fetch_mock";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   addGuildMember,

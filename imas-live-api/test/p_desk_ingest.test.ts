@@ -1,7 +1,7 @@
 // Pデスクの取り込みのうち、p_desk.test.ts が通っていない道 (失敗のまとめ方・スケジュールと動画の取り込み・
 // CloudKit の差分からアプリの更新を数えるところ・壊れた行の読み直し・掃除の残り)。
 
-import { env, fetchMock } from "cloudflare:test";
+import { env } from "cloudflare:test";
 import { beforeEach, describe, expect, it } from "vitest";
 import {
   addDeskUpdates,
@@ -18,6 +18,7 @@ import {
   videosFromFeed,
 } from "../src/p_desk";
 import { CK_ORIGIN, testCloudKitKey } from "./support/cloudkit";
+import { fetchMock } from "./support/fetch_mock";
 
 const CMS = "https://cmsapi-frontend.idolmaster-official.jp";
 const TOKEN_PATH = "/sitern/api/cmsbase/Token/get";

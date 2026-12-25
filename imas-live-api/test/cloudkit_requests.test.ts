@@ -4,7 +4,7 @@
 //   - lookup / query / 最新 modifiedAt / 差分読み (Pデスク) の応答の読み方とページ送り
 //   - forceUpdate の組み立てと、フィールドの平坦化
 
-import { fetchMock } from "cloudflare:test";
+import { fetchMock } from "./support/fetch_mock";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   buildForceUpdate,
