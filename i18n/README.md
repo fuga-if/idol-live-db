@@ -3,8 +3,8 @@
 iOS / Android の UI 文言の置き場。
 
 画面の文言・Info.plist の表示名と権限の説明・Android のウィジェットの名前と説明は、ここのカタログ
-(`i18n/catalog/<名前空間>.json`) を正にする。今のカタログは、仕組みで使う `i18n` と、
-ユニットの画面 (`units`)、画面をまたぐ短い文言 (`common`) だけで、ほかの画面の文言は画面ごとに分けて移す。iOS の String Catalog (`.xcstrings`)、Android の `strings_<ns>.xml`、両方のアクセサ
+(`i18n/catalog/<名前空間>.json`) を正にする。まだ移していない画面の文言は、
+画面ごとに分けて移す。iOS の String Catalog (`.xcstrings`)、Android の `strings_<ns>.xml`、両方のアクセサ
 (`L10n.<Ns>.<key>`) は `tools/i18n/i18n.py generate` がカタログから作る。**生成物は手で直さない**
 (Xcode・Android Studio の翻訳エディタは見るだけにする)。文言を変えるときは**ここを変えてから** generate して、
 生成物も同じ commit に入れる。
@@ -132,6 +132,8 @@ python3 tools/i18n/i18n.py outputs --check-committed   # 生成物が git の索
 - **データ** (アイドル名・曲名・ライブ名などの表記) はカタログの外。訳すなら DB に列を足すことになるので、
   [CONTRIBUTING.md の 5.](../CONTRIBUTING.md#5-スキーマ-db-の構造-を変えたいとき) の流れに乗り、先に Issue で合意する。
 - **imas-core が作る文字列** (`core` 引数・`DisplayText.core`) は今は ja のまま出る。扱いはまだ決めていない。
+  例外: 行き先の名前 (`AppDestination::label`) のように、値の種類ごとに決まった文言は、種類からカタログのキーを引く
+  (`nav`・`articles` の `empty.title.*`)。ja がコアとずれていないかは `ImasLiveDBTests/L10n/CoreLabelParityTests.swift` が見る。
 
 ## 翻訳の確認
 

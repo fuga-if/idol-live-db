@@ -7,7 +7,7 @@ import SwiftUI
 struct PollSubjectSection: View {
     /// 引く主役 (ライブはライブ自身と各公演)。先頭が「作る」で入れる主役。
     let subjects: [PollSubject]
-    var title: String = "このお題"
+    var title: String = String(localized: L10n.Polls.subjectTitle)
     /// 作るときの種類の既定 (公演の披露で作るなど)。nil なら作る画面の既定。
     var createTarget: PollTargetType? = nil
 
@@ -21,15 +21,16 @@ struct PollSubjectSection: View {
     private struct PollLink: Identifiable { let id: String }
 
     var body: some View {
-        ImasSection(title, count: polls.isEmpty ? nil : "\(polls.count)件", style: .large,
-                    actionTitle: "お題", actionSystemImage: "plus", onAction: {
+        ImasSection(title, count: polls.isEmpty ? nil : String(localized: L10n.Polls.subjectCount(count: polls.count)), style: .large,
+                    actionTitle: String(localized: L10n.Polls.subjectActionCreate), actionSystemImage: "plus", onAction: {
                         AppAnalytics.tap("poll_subject.create")
                         if AuthService.shared.isSignedIn { showCreate = true } else { showLogin = true }
                     }) {
             if !didLoad {
                 ImasInlineLoading()
             } else if polls.isEmpty {
-                ImasEmptyState(.empty, title: "まだお題がありません", message: "「＋ お題」から最初のお題を作れます。")
+                ImasEmptyState(.empty, title: String(localized: L10n.Polls.subjectEmptyTitle),
+                               message: String(localized: L10n.Polls.subjectEmptyMessage))
             } else {
                 ImasCardList {
                     ForEach(polls) { poll in

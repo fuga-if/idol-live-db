@@ -1,0 +1,27 @@
+{
+  "ios_bundles": [
+    "app"
+  ],
+  "kind": "ui",
+  "namespace": "search",
+  "platforms": [
+    "ios"
+  ],
+  "strings": {
+    "cross_tab.count": {
+      "args": [
+        {
+          "name": "tab",
+          "type": "string"
+        },
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "ja": "{tab}に {count}",
+      "ko": "{tab} {count}",
+      "note": "同じ語がほかのタブに何件あるかのチップ。tab はタブの名前"
+    }
+  }
+}

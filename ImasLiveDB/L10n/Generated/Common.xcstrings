@@ -1,6 +1,24 @@
 {
   "sourceLanguage" : "ja",
   "strings" : {
+    "common.action.login" : {
+      "comment" : "ログインの案内のボタン (i18n/catalog/common.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ログイン"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "로그인"
+          }
+        }
+      }
+    },
     "common.action.retry" : {
       "comment" : "読み込み失敗などの空状態に出す再試行ボタン (i18n/catalog/common.json)",
       "extractionState" : "manual",
@@ -15,6 +33,168 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "다시 시도"
+          }
+        }
+      }
+    },
+    "common.call_matrix.first_person.a11y" : {
+      "comment" : "呼称表のマスの読み上げ (i18n/catalog/common.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@の一人称 %2$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@의 1인칭 %2$@"
+          }
+        }
+      }
+    },
+    "common.call_matrix.legend.first_person" : {
+      "comment" : "呼称表の凡例。黒いマスは自分の呼び方 (i18n/catalog/common.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一人称"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1인칭"
+          }
+        }
+      }
+    },
+    "common.call_matrix.legend.selected" : {
+      "comment" : "呼称表の凡例。枠のマスは選んでいる 2 人 (i18n/catalog/common.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選んだ組"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "선택한 두 사람"
+          }
+        }
+      }
+    },
+    "common.call_matrix.producer.a11y" : {
+      "comment" : "呼称表の P の列の読み上げ (i18n/catalog/common.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プロデューサー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "프로듀서"
+          }
+        }
+      }
+    },
+    "common.call_matrix.row.a11y" : {
+      "comment" : "呼称表の行の読み上げ (i18n/catalog/common.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@の行"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 행"
+          }
+        }
+      }
+    },
+    "common.call_matrix.to_member.a11y" : {
+      "comment" : "呼称表のマスの読み上げ (i18n/catalog/common.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@から%2$@へ %3$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@에게 %3$@"
+          }
+        }
+      }
+    },
+    "common.call_matrix.to_producer.a11y" : {
+      "comment" : "呼称表のマスの読み上げ (i18n/catalog/common.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@からプロデューサーへ %2$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, 프로듀서에게 %2$@"
+          }
+        }
+      }
+    },
+    "common.call_matrix.unregistered.a11y" : {
+      "comment" : "呼び方が登録されていないマスの読み上げ (i18n/catalog/common.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未登録"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미등록"
+          }
+        }
+      }
+    },
+    "common.sign_in_prompt.message" : {
+      "comment" : "ログインの案内の既定の文 (i18n/catalog/common.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "投稿・投票にはログインが必要です"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "글을 올리거나 투표하려면 로그인해야 해요"
           }
         }
       }

@@ -209,7 +209,7 @@ struct ContentView: View {
             TabView(selection: $selection) {
                 ForEach(primaryItems, id: \.destination) { item in
                     DestinationScreen(destination: item.destination)
-                        .tabItem { Label(item.label, systemImage: item.destination.systemImage) }
+                        .tabItem { Label(item.destination.label, systemImage: item.destination.systemImage) }
                         .badge(item.destination == .produce ? PDeskModel.shared.unreadCount : 0)
                         .tag(item.destination)
                 }
@@ -220,7 +220,7 @@ struct ContentView: View {
     /// ハードウェアキーボードの ⌘1〜⌘5。番号の割り当てはコアが決める。
     private var destinationShortcuts: some View {
         ForEach(navSections.flatMap(\.items).filter { $0.shortcutDigit != nil }, id: \.destination) { item in
-            Button(item.label) { selection = item.destination }
+            Button(item.destination.label) { selection = item.destination }
                 .keyboardShortcut(KeyEquivalent(Character(String(item.shortcutDigit!))), modifiers: .command)
         }
         .opacity(0)
@@ -397,7 +397,7 @@ private struct AdaptiveRootTabs: View {
     }
 
     private func tab(_ item: NavItem) -> some TabContent<AppDestination> {
-        Tab(item.label, systemImage: item.destination.systemImage, value: item.destination) {
+        Tab(item.destination.label, systemImage: item.destination.systemImage, value: item.destination) {
             DestinationScreen(destination: item.destination)
         }
         // Pデスクの未読の数 (開く前から出す。ContentView が起動時に読む)。

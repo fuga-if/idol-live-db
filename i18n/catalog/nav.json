@@ -1,0 +1,77 @@
+{
+  "ios_bundles": [
+    "app"
+  ],
+  "kind": "ui",
+  "namespace": "nav",
+  "platforms": [
+    "ios"
+  ],
+  "strings": {
+    "destination.call_guide": {
+      "ja": "コールガイド",
+      "ko": "콜 가이드",
+      "note": "下のタブ・行き先の名前。imas-core の AppDestination::label と同じ文言にする (テストが見る)"
+    },
+    "destination.chat": {
+      "ja": "チャット",
+      "ko": "채팅",
+      "note": "下のタブ・行き先の名前。imas-core の AppDestination::label と同じ文言にする (テストが見る)"
+    },
+    "destination.community_activity": {
+      "ja": "みんなの動き",
+      "ko": "모두의 활동",
+      "note": "下のタブ・行き先の名前。imas-core の AppDestination::label と同じ文言にする (テストが見る)"
+    },
+    "destination.events": {
+      "ja": "ライブ",
+      "ko": "라이브",
+      "note": "下のタブ・行き先の名前。imas-core の AppDestination::label と同じ文言にする (テストが見る)"
+    },
+    "destination.games": {
+      "ja": "クイズ・ゲーム",
+      "ko": "퀴즈·게임",
+      "note": "下のタブ・行き先の名前。imas-core の AppDestination::label と同じ文言にする (テストが見る)"
+    },
+    "destination.idols": {
+      "ja": "アイドル",
+      "ko": "아이돌",
+      "note": "下のタブ・行き先の名前。imas-core の AppDestination::label と同じ文言にする (テストが見る)"
+    },
+    "destination.polls": {
+      "ja": "みんなの投票",
+      "ko": "모두의 투표",
+      "note": "下のタブ・行き先の名前。imas-core の AppDestination::label と同じ文言にする (テストが見る)"
+    },
+    "destination.produce": {
+      "ja": "Pデスク",
+      "ko": "P 데스크",
+      "note": "下のタブ・行き先の名前。imas-core の AppDestination::label と同じ文言にする (テストが見る)。P = プロデューサー"
+    },
+    "destination.schedule": {
+      "ja": "スケジュール",
+      "ko": "스케줄",
+      "note": "下のタブ・行き先の名前。imas-core の AppDestination::label と同じ文言にする (テストが見る)"
+    },
+    "destination.songs": {
+      "ja": "楽曲",
+      "ko": "곡",
+      "note": "下のタブ・行き先の名前。imas-core の AppDestination::label と同じ文言にする (テストが見る)"
+    },
+    "destination.stats": {
+      "ja": "調べる",
+      "ko": "찾아보기",
+      "note": "下のタブ・行き先の名前。imas-core の AppDestination::label と同じ文言にする (テストが見る)"
+    },
+    "destination.tag_activity": {
+      "ja": "タグの動き",
+      "ko": "태그 동향",
+      "note": "下のタブ・行き先の名前。imas-core の AppDestination::label と同じ文言にする (テストが見る)"
+    },
+    "destination.timeline": {
+      "ja": "年表",
+      "ko": "연표",
+      "note": "下のタブ・行き先の名前。imas-core の AppDestination::label と同じ文言にする (テストが見る)"
+    }
+  }
+}

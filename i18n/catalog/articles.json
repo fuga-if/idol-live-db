@@ -1,0 +1,107 @@
+{
+  "ios_bundles": [
+    "app"
+  ],
+  "kind": "ui",
+  "namespace": "articles",
+  "platforms": [
+    "ios"
+  ],
+  "strings": {
+    "body.action.edit": {
+      "ja": "記事を編集",
+      "ko": "글 편집",
+      "note": "記事の下のボタン"
+    },
+    "body.action.history": {
+      "ja": "編集履歴",
+      "ko": "편집 기록",
+      "note": "記事の下のボタン"
+    },
+    "body.credit": {
+      "args": [
+        {
+          "name": "revisions",
+          "type": "int"
+        },
+        {
+          "name": "editors",
+          "type": "int"
+        }
+      ],
+      "ja": "{revisions} 版・{editors} 人が書いています。他のサイトからの写しは載せません。",
+      "ko": "{revisions}개 판 · {editors}명이 썼어요. 다른 사이트의 글을 베껴 싣지 않아요.",
+      "note": "記事の下の注意。版の数と書いた人の数"
+    },
+    "empty.action": {
+      "ja": "最初に書く",
+      "ko": "첫 글 쓰기",
+      "note": "記事が無いときのボタン。編集の画面を開く"
+    },
+    "empty.message": {
+      "ja": "最初の一文を書いてみませんか。",
+      "ko": "첫 문장을 써 볼까요?",
+      "note": "記事が無いときの誘い"
+    },
+    "empty.sign_up_note": {
+      "ja": "書くにはユーザー登録が要ります。",
+      "ko": "글을 쓰려면 사용자 등록이 필요해요.",
+      "note": "記事が無いときのカードの下の注意"
+    },
+    "empty.title.event": {
+      "ja": "このライブの記事はまだありません",
+      "ko": "이 라이브의 글이 아직 없어요",
+      "note": "記事が無いときの見出し。imas-core の article_empty_title と同じ文言にする (テストが見る)"
+    },
+    "empty.title.idol": {
+      "ja": "このアイドルの記事はまだありません",
+      "ko": "이 아이돌의 글이 아직 없어요",
+      "note": "記事が無いときの見出し。imas-core の article_empty_title と同じ文言にする (テストが見る)"
+    },
+    "empty.title.song": {
+      "ja": "この曲の記事はまだありません",
+      "ko": "이 곡의 글이 아직 없어요",
+      "note": "記事が無いときの見出し。imas-core の article_empty_title と同じ文言にする (テストが見る)"
+    },
+    "empty.title.tag": {
+      "ja": "このタグの記事はまだありません",
+      "ko": "이 태그의 글이 아직 없어요",
+      "note": "記事が無いときの見出し。imas-core の article_empty_title と同じ文言にする (テストが見る)"
+    },
+    "empty.title.term": {
+      "ja": "この言葉の記事はまだありません",
+      "ko": "이 말의 글이 아직 없어요",
+      "note": "記事が無いときの見出し。imas-core の article_empty_title と同じ文言にする (テストが見る)"
+    },
+    "empty.title.unit": {
+      "ja": "このユニットの記事はまだありません",
+      "ko": "이 유닛의 글이 아직 없어요",
+      "note": "記事が無いときの見出し。imas-core の article_empty_title と同じ文言にする (テストが見る)"
+    },
+    "links.linked_from": {
+      "ja": "ここにリンクしている記事",
+      "ko": "여기로 연결된 글",
+      "note": "記事の下の節"
+    },
+    "links.related": {
+      "ja": "同じ言葉につながる記事",
+      "ko": "같은 말로 이어진 글",
+      "note": "記事の下の節"
+    },
+    "load_error.action": {
+      "ja": "もう一度",
+      "ko": "다시 시도",
+      "note": "読み込みに失敗したときのボタン"
+    },
+    "load_error.title": {
+      "ja": "記事を読み込めませんでした",
+      "ko": "글을 불러오지 못했어요",
+      "note": "記事の読み込みに失敗したとき"
+    },
+    "reading.header": {
+      "ja": "読みもの",
+      "ko": "읽을거리",
+      "note": "曲・アイドル・ユニット・ライブの詳細の節の見出し。その対象の記事 (みんなで書く) が入る"
+    }
+  }
+}

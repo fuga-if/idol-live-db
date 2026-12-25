@@ -252,7 +252,7 @@ struct ImasCallMatrix: View {
                     .font(.imasCaption.weight(.heavy))
                     .foregroundStyle(DS.ink)
                     .frame(width: cellWidth)
-                    .accessibilityLabel("プロデューサー")
+                    .accessibilityLabel(L10n.Common.callMatrixProducerA11y)
             }
             .padding(.vertical, DS.sp3)
             .overlay(alignment: .bottom) { Rectangle().fill(DS.ink).frame(height: 1.5) }
@@ -265,7 +265,7 @@ struct ImasCallMatrix: View {
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("\(m.name)の行")
+                    .accessibilityLabel(L10n.Common.callMatrixRowA11y(name: m.name))
                     ForEach(Array(rows[i].enumerated()), id: \.offset) { j, cell in
                         cellView(cell, row: i, column: j)
                     }
@@ -318,11 +318,11 @@ struct ImasCallMatrix: View {
 
     private func spoken(_ cell: Cell, row: Int, column: Int) -> String {
         let from = members[row].name
-        let value = cell.text ?? "未登録"
+        let value = cell.text ?? String(localized: L10n.Common.callMatrixUnregisteredA11y)
         switch cell.kind {
-        case .firstPerson: return "\(from)の一人称 \(value)"
-        case .producer: return "\(from)からプロデューサーへ \(value)"
-        case .member: return "\(from)から\(members[column].name)へ \(value)"
+        case .firstPerson: return String(localized: L10n.Common.callMatrixFirstPersonA11y(from: from, value: value))
+        case .producer: return String(localized: L10n.Common.callMatrixToProducerA11y(from: from, value: value))
+        case .member: return String(localized: L10n.Common.callMatrixToMemberA11y(from: from, to: members[column].name, value: value))
         }
     }
 
@@ -337,11 +337,11 @@ struct ImasCallMatrix: View {
         HStack(spacing: DS.Space.gapLoose) {
             HStack(spacing: DS.sp2) {
                 Rectangle().fill(DS.sys).frame(width: 12, height: 12)
-                Text("一人称")
+                Text(L10n.Common.callMatrixLegendFirstPerson)
             }
             HStack(spacing: DS.sp2) {
                 Rectangle().strokeBorder(DS.ink, lineWidth: 1.5).frame(width: 12, height: 12)
-                Text("選んだ組")
+                Text(L10n.Common.callMatrixLegendSelected)
             }
         }
         .font(.imasCaption2)

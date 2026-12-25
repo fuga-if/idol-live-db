@@ -1,0 +1,312 @@
+{
+  "sourceLanguage" : "ja",
+  "strings" : {
+    "articles.body.action.edit" : {
+      "comment" : "記事の下のボタン (i18n/catalog/articles.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記事を編集"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "글 편집"
+          }
+        }
+      }
+    },
+    "articles.body.action.history" : {
+      "comment" : "記事の下のボタン (i18n/catalog/articles.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "編集履歴"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "편집 기록"
+          }
+        }
+      }
+    },
+    "articles.body.credit" : {
+      "comment" : "記事の下の注意。版の数と書いた人の数 (i18n/catalog/articles.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 版・%2$@ 人が書いています。他のサイトからの写しは載せません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@개 판 · %2$@명이 썼어요. 다른 사이트의 글을 베껴 싣지 않아요."
+          }
+        }
+      }
+    },
+    "articles.empty.action" : {
+      "comment" : "記事が無いときのボタン。編集の画面を開く (i18n/catalog/articles.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最初に書く"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "첫 글 쓰기"
+          }
+        }
+      }
+    },
+    "articles.empty.message" : {
+      "comment" : "記事が無いときの誘い (i18n/catalog/articles.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最初の一文を書いてみませんか。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "첫 문장을 써 볼까요?"
+          }
+        }
+      }
+    },
+    "articles.empty.sign_up_note" : {
+      "comment" : "記事が無いときのカードの下の注意 (i18n/catalog/articles.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "書くにはユーザー登録が要ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "글을 쓰려면 사용자 등록이 필요해요."
+          }
+        }
+      }
+    },
+    "articles.empty.title.event" : {
+      "comment" : "記事が無いときの見出し。imas-core の article_empty_title と同じ文言にする (テストが見る) (i18n/catalog/articles.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このライブの記事はまだありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 라이브의 글이 아직 없어요"
+          }
+        }
+      }
+    },
+    "articles.empty.title.idol" : {
+      "comment" : "記事が無いときの見出し。imas-core の article_empty_title と同じ文言にする (テストが見る) (i18n/catalog/articles.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このアイドルの記事はまだありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 아이돌의 글이 아직 없어요"
+          }
+        }
+      }
+    },
+    "articles.empty.title.song" : {
+      "comment" : "記事が無いときの見出し。imas-core の article_empty_title と同じ文言にする (テストが見る) (i18n/catalog/articles.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この曲の記事はまだありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 곡의 글이 아직 없어요"
+          }
+        }
+      }
+    },
+    "articles.empty.title.tag" : {
+      "comment" : "記事が無いときの見出し。imas-core の article_empty_title と同じ文言にする (テストが見る) (i18n/catalog/articles.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このタグの記事はまだありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 태그의 글이 아직 없어요"
+          }
+        }
+      }
+    },
+    "articles.empty.title.term" : {
+      "comment" : "記事が無いときの見出し。imas-core の article_empty_title と同じ文言にする (テストが見る) (i18n/catalog/articles.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この言葉の記事はまだありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 말의 글이 아직 없어요"
+          }
+        }
+      }
+    },
+    "articles.empty.title.unit" : {
+      "comment" : "記事が無いときの見出し。imas-core の article_empty_title と同じ文言にする (テストが見る) (i18n/catalog/articles.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このユニットの記事はまだありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 유닛의 글이 아직 없어요"
+          }
+        }
+      }
+    },
+    "articles.links.linked_from" : {
+      "comment" : "記事の下の節 (i18n/catalog/articles.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ここにリンクしている記事"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여기로 연결된 글"
+          }
+        }
+      }
+    },
+    "articles.links.related" : {
+      "comment" : "記事の下の節 (i18n/catalog/articles.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同じ言葉につながる記事"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "같은 말로 이어진 글"
+          }
+        }
+      }
+    },
+    "articles.load_error.action" : {
+      "comment" : "読み込みに失敗したときのボタン (i18n/catalog/articles.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "もう一度"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다시 시도"
+          }
+        }
+      }
+    },
+    "articles.load_error.title" : {
+      "comment" : "記事の読み込みに失敗したとき (i18n/catalog/articles.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記事を読み込めませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "글을 불러오지 못했어요"
+          }
+        }
+      }
+    },
+    "articles.reading.header" : {
+      "comment" : "曲・アイドル・ユニット・ライブの詳細の節の見出し。その対象の記事 (みんなで書く) が入る (i18n/catalog/articles.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "読みもの"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "읽을거리"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

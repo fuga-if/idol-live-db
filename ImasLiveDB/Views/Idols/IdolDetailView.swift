@@ -709,7 +709,7 @@ struct IdolDetailView: View {
     private var gallerySection: some View {
         // Unit 詳細と共通の `GallerySectionView` (写真1枚目がアイコンになる・スライドショー対象の
         // 切り替えも idol kind では引き続き出す)。
-        GallerySectionView(kind: .idol, entityId: idol.id, entityLabel: "アイコン", onChange: syncWidget)
+        GallerySectionView(kind: .idol, entityId: idol.id, onChange: syncWidget)
     }
 
     /// ギャラリー変更後にウィジェットへ反映する (App Group ミラー + タイムライン再読込)。

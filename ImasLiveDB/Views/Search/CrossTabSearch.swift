@@ -88,7 +88,7 @@ struct CrossTabCountChips: View {
                     if !suggestions.isEmpty {
                         Text("別のタブ").imasText(.note)
                         ForEach(suggestions, id: \.tab) { item in
-                            ImasFilterChip(text: "\(item.tab.label)に \(item.count)", isSelected: false) {
+                            ImasFilterChip(text: String(localized: L10n.Search.crossTabCount(tab: item.tab.label, count: item.count)), isSelected: false) {
                                 AppAnalytics.tap("cross_tab_search.jump")
                                 CrossTabSearch.shared.hand(query, to: item.tab)
                             }

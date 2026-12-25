@@ -1,0 +1,258 @@
+{
+  "sourceLanguage" : "ja",
+  "strings" : {
+    "idols.gallery.action.add" : {
+      "comment" : "ギャラリーの見出し右の、画像を選んで足すボタン (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "追加"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "추가"
+          }
+        }
+      }
+    },
+    "idols.gallery.action.delete" : {
+      "comment" : "ギャラリーの画像の長押しメニュー。画像を消す (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "削除"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "삭제"
+          }
+        }
+      }
+    },
+    "idols.gallery.action.set_primary_label" : {
+      "comment" : "汎用ギャラリー (GallerySectionView、今はユニット詳細) の長押しメニュー。label は呼称 (既定は gallery.primary_badge =「アイコン」) (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@にする"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 설정"
+          }
+        }
+      }
+    },
+    "idols.gallery.empty_hint_label" : {
+      "comment" : "汎用ギャラリー (GallerySectionView) で画像が無いときの説明。label は呼称 (既定は「アイコン」) (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画像を追加すると、先頭の1枚が%1$@になります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이미지를 추가하면 첫 번째 이미지를 %1$@에 사용해요."
+          }
+        }
+      }
+    },
+    "idols.gallery.empty_hint_widget_label" : {
+      "comment" : "アイドルのギャラリーで画像が無いときの説明。label は呼称 (既定は「アイコン」) (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画像を追加すると、先頭の1枚が%1$@になります。ホーム画面ウィジェットにも使えます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이미지를 추가하면 첫 번째 이미지를 %1$@에 사용해요. 홈 화면 위젯에도 쓸 수 있어요."
+          }
+        }
+      }
+    },
+    "idols.gallery.header" : {
+      "comment" : "取り込んだ画像のギャラリーの節の見出し (右に枚数) (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ギャラリー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "갤러리"
+          }
+        }
+      }
+    },
+    "idols.gallery.long_press_hint_label" : {
+      "comment" : "汎用ギャラリー (GallerySectionView) の下の操作の案内。label は呼称 (既定は「アイコン」) (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "長押しで%1$@に設定・削除できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "길게 눌러 %1$@ 설정·삭제를 할 수 있어요."
+          }
+        }
+      }
+    },
+    "idols.gallery.long_press_hint_widget_label" : {
+      "comment" : "アイドルのギャラリーの下の操作の案内 (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "長押しで%1$@設定・ウィジェットのスライドショー対象を切り替えられます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "길게 눌러 %1$@ 설정·위젯 슬라이드쇼 대상을 바꿀 수 있어요."
+          }
+        }
+      }
+    },
+    "idols.gallery.primary_badge" : {
+      "comment" : "ギャラリーの先頭の画像に付くバッジ (その画像がアイコンになる)。iOS の GallerySectionView では呼称 (entityLabel) の既定値にも使う (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイコン"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아이콘"
+          }
+        }
+      }
+    },
+    "idols.gallery.slideshow.add" : {
+      "comment" : "ギャラリーの画像の長押しメニュー。ウィジェットのスライドショーに出す (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スライドショーに入れる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "슬라이드쇼에 넣기"
+          }
+        }
+      }
+    },
+    "idols.gallery.slideshow.excluded.a11y" : {
+      "comment" : "ギャラリーの画像の右下の印の読み上げ。ウィジェットのスライドショーに出さない画像 (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スライドショー対象外"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "슬라이드쇼 제외됨"
+          }
+        }
+      }
+    },
+    "idols.gallery.slideshow.remove" : {
+      "comment" : "ギャラリーの画像の長押しメニュー。ウィジェットのスライドショーに出さない (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スライドショーから外す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "슬라이드쇼에서 빼기"
+          }
+        }
+      }
+    },
+    "idols.list.tab.idols" : {
+      "comment" : "一覧の上の切り替え (アイドル / ユニット) (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイドル"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아이돌"
+          }
+        }
+      }
+    },
+    "idols.list.tab.units" : {
+      "comment" : "一覧の上の切り替え (アイドル / ユニット) (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ユニット"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "유닛"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

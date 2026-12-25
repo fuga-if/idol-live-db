@@ -258,7 +258,7 @@ struct ImasNotice: View {
 
 /// 区画の中の「〇〇にはログインが必要です」。押すとログインのシートを開く。
 struct ImasSignInPrompt: View {
-    var message: String = "投稿・投票にはログインが必要です"
+    var message: String = String(localized: L10n.Common.signInPromptMessage)
     @State private var showLogin = false
     @Environment(\.imasBackdrop) private var backdrop
 
@@ -280,7 +280,7 @@ struct ImasSignInPrompt: View {
                         .foregroundStyle(DS.ink2)
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: DS.Space.gap)
-                    ImasButton(title: "ログイン", role: .primary, size: .small) {}
+                    ImasButton(title: String(localized: L10n.Common.actionLogin), role: .primary, size: .small) {}
                         .allowsHitTesting(false)
                 }
                 .padding(.horizontal, DS.Space.rowH)

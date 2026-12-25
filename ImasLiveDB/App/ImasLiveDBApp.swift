@@ -127,6 +127,9 @@ struct ImasLiveDBApp: App {
                     }
                 }
             }
+            // 曲名・人名などのデータは日本語なので、日本語以外で表示しているときも日本語として組む
+            // (韓国語の端末では「ー」や「・」が韓国語用の字形になり、「ちゃん」の途中で行が折り返す)。
+            .typesettingLanguage(Locale.Language(identifier: "ja"), isEnabled: DisplayLocale.current.languageTag != "ja")
             .task { await boot.prepare() }
             .task {
                 guard !ProcessInfo.processInfo.isRunningTests else { return }

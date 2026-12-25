@@ -1,0 +1,43 @@
+{
+  "ios_bundles": [
+    "app"
+  ],
+  "kind": "ui",
+  "namespace": "polls",
+  "platforms": [
+    "ios"
+  ],
+  "strings": {
+    "subject.action.create": {
+      "ja": "お題",
+      "ko": "주제",
+      "note": "見出しの右の「＋ お題」。お題を作る"
+    },
+    "subject.count": {
+      "args": [
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "ja": "{count}件",
+      "ko": "{count}건",
+      "note": "見出しの横の件数"
+    },
+    "subject.empty.message": {
+      "ja": "「＋ お題」から最初のお題を作れます。",
+      "ko": "“+ 주제”에서 첫 주제를 만들 수 있어요.",
+      "note": "お題が無いときの説明。「＋ お題」は見出しの右のボタン"
+    },
+    "subject.empty.title": {
+      "ja": "まだお題がありません",
+      "ko": "아직 주제가 없어요",
+      "note": "お題が 1 件も無いとき"
+    },
+    "subject.title": {
+      "ja": "このお題",
+      "ko": "관련 주제",
+      "note": "アイドル・ユニット・曲・ライブの詳細の節の見出し。その対象についてのお題 (投票) が並ぶ"
+    }
+  }
+}

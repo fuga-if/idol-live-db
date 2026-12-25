@@ -1,0 +1,112 @@
+{
+  "ios_bundles": [
+    "app"
+  ],
+  "kind": "ui",
+  "namespace": "idols",
+  "platforms": [
+    "ios"
+  ],
+  "strings": {
+    "gallery.action.add": {
+      "ja": "追加",
+      "ko": "추가",
+      "note": "ギャラリーの見出し右の、画像を選んで足すボタン"
+    },
+    "gallery.action.delete": {
+      "ja": "削除",
+      "ko": "삭제",
+      "note": "ギャラリーの画像の長押しメニュー。画像を消す"
+    },
+    "gallery.action.set_primary_label": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ],
+      "ja": "{label}にする",
+      "ko": "{label} 설정",
+      "note": "汎用ギャラリー (GallerySectionView、今はユニット詳細) の長押しメニュー。label は呼称 (既定は gallery.primary_badge =「アイコン」)"
+    },
+    "gallery.empty_hint_label": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ],
+      "ja": "画像を追加すると、先頭の1枚が{label}になります。",
+      "ko": "이미지를 추가하면 첫 번째 이미지를 {label}에 사용해요.",
+      "note": "汎用ギャラリー (GallerySectionView) で画像が無いときの説明。label は呼称 (既定は「アイコン」)"
+    },
+    "gallery.empty_hint_widget_label": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ],
+      "ja": "画像を追加すると、先頭の1枚が{label}になります。ホーム画面ウィジェットにも使えます。",
+      "ko": "이미지를 추가하면 첫 번째 이미지를 {label}에 사용해요. 홈 화면 위젯에도 쓸 수 있어요.",
+      "note": "アイドルのギャラリーで画像が無いときの説明。label は呼称 (既定は「アイコン」)"
+    },
+    "gallery.header": {
+      "ja": "ギャラリー",
+      "ko": "갤러리",
+      "note": "取り込んだ画像のギャラリーの節の見出し (右に枚数)"
+    },
+    "gallery.long_press_hint_label": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ],
+      "ja": "長押しで{label}に設定・削除できます。",
+      "ko": "길게 눌러 {label} 설정·삭제를 할 수 있어요.",
+      "note": "汎用ギャラリー (GallerySectionView) の下の操作の案内。label は呼称 (既定は「アイコン」)"
+    },
+    "gallery.long_press_hint_widget_label": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ],
+      "ja": "長押しで{label}設定・ウィジェットのスライドショー対象を切り替えられます。",
+      "ko": "길게 눌러 {label} 설정·위젯 슬라이드쇼 대상을 바꿀 수 있어요.",
+      "note": "アイドルのギャラリーの下の操作の案内"
+    },
+    "gallery.primary_badge": {
+      "ja": "アイコン",
+      "ko": "아이콘",
+      "note": "ギャラリーの先頭の画像に付くバッジ (その画像がアイコンになる)。iOS の GallerySectionView では呼称 (entityLabel) の既定値にも使う"
+    },
+    "gallery.slideshow.add": {
+      "ja": "スライドショーに入れる",
+      "ko": "슬라이드쇼에 넣기",
+      "note": "ギャラリーの画像の長押しメニュー。ウィジェットのスライドショーに出す"
+    },
+    "gallery.slideshow.excluded.a11y": {
+      "ja": "スライドショー対象外",
+      "ko": "슬라이드쇼 제외됨",
+      "note": "ギャラリーの画像の右下の印の読み上げ。ウィジェットのスライドショーに出さない画像"
+    },
+    "gallery.slideshow.remove": {
+      "ja": "スライドショーから外す",
+      "ko": "슬라이드쇼에서 빼기",
+      "note": "ギャラリーの画像の長押しメニュー。ウィジェットのスライドショーに出さない"
+    },
+    "list.tab.idols": {
+      "ja": "アイドル",
+      "ko": "아이돌",
+      "note": "一覧の上の切り替え (アイドル / ユニット)"
+    },
+    "list.tab.units": {
+      "ja": "ユニット",
+      "ko": "유닛",
+      "note": "一覧の上の切り替え (アイドル / ユニット)"
+    }
+  }
+}
