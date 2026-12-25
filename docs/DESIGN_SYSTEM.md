@@ -538,9 +538,10 @@ ImasSection("ライブ歌唱曲", count: "42曲", action: .seeAll { ... }, foote
 - **構成** 上に切り取り線、面は `DS.surface`。[券 × 3 (残っている券は墨の線の紙、使った券は点線の空き枠)] [残り N 票 / 投票済み] …… [＋ 候補を足す (`ImasButton` secondary small)]。下に失敗の一言 (朱)。中身 (枚数・文言・足せるか) はコアの `pollVoteTray`。
 - **状態** `onAdd: nil` で「候補を足す」を出さない (指定候補のお題・残り 0)。`isBusy` で連打を止める。
 
-### 6.19 `ImasUnitFace` / `ImasPairAvatar` ユニットとペアの顔
+### 6.19 `ImasUnitFace` / `ImasPairAvatar` / `ImasFaceStack` ユニットとペアの顔・重ねた顔
 - **`ImasUnitFace`** みんなの投票のユニットの顔。端末の画像があれば `ImasUnitAvatar`、無ければ 48pt 以上は「集合」(メンバーの判子を円に寄せる。7 人以上は先頭 5 人 +「+N」)、未満は「縞」(メンバー色の縦縞の円)。どちらか・並べ方・縞の色はコア (`unitEmblemStyle` / `unitGatherLayout` / `unitStripeColors`)。メンバーが読めないときは `ImasUnitAvatar`。ユニットの一覧・名札は今の `ImasUnitAvatar` のまま。
 - **`ImasPairAvatar`** ペア (アイドル 2 人) の顔。2 人の `ImasAvatar` (写真か判子) を左上と右下に重ね、後ろの人に紙の色の縁。アイコンは消さない。
+- **`ImasFaceStack`** 顔を 3 つまで 48pt の枠に重ねる。締切まで順位を伏せるお題の一覧の行で、投票する前に選べる候補を見せる。円い顔は上に 1 つ・下に 2 つ、ジャケは左上から右下へずらす。2 人の組そのものには `ImasPairAvatar` を使う。
 
 ### 6.20 `ImasSubjectPlate` 主役の名札
 - **用途** お題の詳細の頭 (題の上) で主役 (アイドル・ユニット・曲・ライブ・公演) を見せ、押すと主役の詳細を開く。
@@ -561,6 +562,7 @@ ImasSection("ライブ歌唱曲", count: "42曲", action: .seeAll { ... }, foote
 
 **既存部品に足した種類 (みんなの投票 v2)**
 - `ImasRow(eyebrow:)` — 題の上の等幅の印字 (「SONG · 花海咲季のお題」)。
+- `ImasRow(rank:)` — 先頭の顔・ジャケの前に置く順位 (お題のランキング)。
 - `ImasForecastRow(measure: .hidden)` — 数も順位も出さない (締切まで順位を伏せるお題)。`customLeading:` で先頭の顔を差し替える (ペア・ユニットの顔)。
 - `ImasPodium(layout: .row)` — 2・1・3 位を横 1 列に、紙面のまま (みんなの投票の結果)。既定の `.stacked` はゲームの結果。
 - `IdolPickerView(exactCount:)` — ちょうどその人数を選ぶ (ペアは 2)。
@@ -603,7 +605,7 @@ ImasSection("ライブ歌唱曲", count: "42曲", action: .seeAll { ... }, foote
 ### 8.1 `ImasTabs` と `ImasSegmented`
 - **`ImasTabs`** 1 つの画面の中で表示を切り替える (詳細のタブ、今後/開催済み、アイドル/ユニット、セットリスト/予想)。
   文字 16pt 太字を左から並べ、選んだものは墨 + 下線 2pt (実体の色、無ければ墨)、ほかは薄灰。下に細い線。
-- **`ImasSegmented`** フォーム・設定の中で値を 1 つ選ぶ (期間、月/週、文字の大きさ)。OS の segmented control。
+- **`ImasSegmented`** フォーム・設定の中で値を 1 つ選ぶ (期間、月/週、文字の大きさ)。OS の segmented control。一覧の並びをワンタッチで替えるときにも使う (お題の一覧の「ランキング / 急上昇 / 新着 / 本日締切」。2026-12-25 オーナー判断)。
 - **決まり** 2〜5 個。1 つの文言は全角 6 文字まで。例外: Pデスクの種類の切り替えは 6 個 (すべて・ニュース・動画・予定・ノート・アプリ。2026-12-06 オーナー判断)。入りきらない幅では横に流れる。
 - **使わない** 一覧を絞る → `ImasFilterChip` / 別の画面へ行く → `ImasNavRow`。
 
@@ -974,6 +976,7 @@ ImasSection("ライブ歌唱曲", count: "42曲", action: .seeAll { ... }, foote
 | 一人称・P の呼び方を見せる | `ImasSpeechBoard` |
 | 投票の残りの票と「候補を足す」を下に固定する | `ImasVoteTray` |
 | ペア・ユニットの顔 (みんなの投票) | `ImasPairAvatar` / `ImasUnitFace` |
+| 順位を伏せたお題で、選べる候補を見せる | `ImasFaceStack` |
 | お題の主役を見せる | `ImasSubjectPlate` |
 | 区画の中身を見出しの右で絞る | `ImasHeaderMenu` |
 | 誰が誰をどう呼ぶかを並べる | `ImasCallPairRow` (列の題 `ImasCallPairHeader`) / ユニットの表は `ImasCallMatrix` + `ImasCallPairCard` |
