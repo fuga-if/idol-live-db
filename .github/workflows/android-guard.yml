@@ -91,6 +91,26 @@ jobs:
         working-directory: ImasLiveDB-Android
         run: ./gradlew --no-daemon assembleRelease
 
+      # Google Play の「DEX コード最適化」要件 (2027-02-15〜) の目安を毎回出す。
+      # 対象は DEX が 10MB を超えるアプリで、難読化・最適化・縮小の各 25% 以上が条件。
+      # Play は AGP 8.10 未満だと r8.json が無く、mapping.txt から難読化率を推定するので、
+      # ここでも同じやり方で「名前が変わったクラスの割合」を数える (正確な値は Play Console の
+      # App bundle explorer)。広い `-keep class パッケージ.** { *; }` があるとこの割合が落ちる。
+      - name: DEX size and obfuscation estimate (release)
+        working-directory: ImasLiveDB-Android
+        run: |
+          apk=$(ls app/build/outputs/apk/release/*.apk | head -1)
+          map=app/build/outputs/mapping/release/mapping.txt
+          dex_bytes=$(unzip -l "$apk" 'classes*.dex' | awk '/classes[0-9]*\.dex$/ {s+=$1} END {print s+0}')
+          dex_mb=$(awk -v b="$dex_bytes" 'BEGIN {printf "%.1f", b/1048576}')
+          read total renamed < <(awk '/^[^ #].* -> .*:$/ {t++; split($0,a," -> "); n=a[2]; sub(/:$/,"",n); if (a[1]!=n) r++} END {print t+0, r+0}' "$map")
+          pct=$(awk -v r="$renamed" -v t="$total" 'BEGIN {if (t>0) printf "%.0f", 100*r/t; else print "?"}')
+          {
+            echo "### DEX (release)"
+            echo "- DEX 合計 (非圧縮): **${dex_mb} MB** (要件の対象は 10 MB 超)"
+            echo "- 名前が変わったクラス: **${renamed} / ${total} (${pct}%)** (Play の推定と同じ数え方の目安。要件は 25% 以上)"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
       # Robolectric はテストの最中に android-all の jar を Maven Central から落とし、
       # ~/.m2/repository に置く。Gradle の依存ではないので setup-gradle の cache に
       # 入らず、取りに行くのに失敗するとテストが classMethod FAILED でまとめて落ちる
