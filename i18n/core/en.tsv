@@ -297,7 +297,6 @@ iTunes Store で買う	Buy on iTunes Store
 あなたも投票しよう	Vote too	
 あなたも投票しよう ・ {date}まで	Vote too · Until {date}	
 あり	Has	
-いい線いってる！次はもっと高みへ	Nice going. Aim even higher next time	
 いちばん会えたアイドル	Idol you saw most	
 いちばん聴いた曲	Song you heard most	
 いま {r}位	Now #{r}	
@@ -310,7 +309,6 @@ iTunes Store で買う	Buy on iTunes Store
 おまかせ (お気に入りのライブ)　{titles}	Auto (favorite concerts): {titles}	
 おまかせ (お気に入りの新しい順)　{titles}	Auto (newest favorites first): {titles}	
 お気に入り	Favorites	
-お見事！担当への愛が伝わる	Impressive. Your love for your idol shows	
 お題に Good / Bad	Rate a topic Good or Bad	
 お題にコメント	Comment on a topic	
 お題に投票	Vote on a topic	
@@ -370,7 +368,6 @@ iTunes Store で買う	Buy on iTunes Store
 この言葉	this word	
 この言葉はページにできません。	This word can't have a page.	
 この記事は AI が書いた最初の版のままです。間違いや足りないところがあれば、編集して直してください。	This article is still the first version, written by AI. If anything is wrong or missing, edit it.	
-これから一緒に覚えていこう	Let's learn them together	
 すでにある {name} さんの名刺と同じ人として受け取ろうとしています	You're about to receive this as the same person as {name}, whose card you already have	
 すべて	All	
 すべて（{n}枚）	All ({n})	
@@ -409,6 +406,7 @@ iTunes Store で買う	Buy on iTunes Store
 ほかの人が使っています	Someone else is using it	
 ほかの人が先に使いました。別の ID にしてください	Someone else took it first. Pick another ID	
 ほかの推し・ファンを下げている	Puts down other oshi or fans	
+ほぼ全問正解！	Almost all correct!	クイズの結果の一言
 まだコメントがありません	No comments yet	
 まだ何も届いていません	Nothing here yet	
 まだ投票していません	You haven't voted yet	
@@ -420,9 +418,11 @@ iTunes Store で買う	Buy on iTunes Store
 みんなの投票	Community polls	
 みんなの投票 ・ {name}	Community polls · {name}	
 みんなの投票 ・ ブランド別	Community polls · By brand	
+もう1回やってみる？	Try again?	クイズの結果の一言
 もうすぐライブ！	Concert coming up	
 よく歌われている	Performed often	
 よく歌われる順	Most performed	
+よく知ってる！	You know your stuff!	クイズの結果の一言
 よみ	Reading	
 わからなければ空けておけます。あとから入れられます。	Leave it blank if you're not sure. You can add it later.	
 わたしの投票	My votes	
@@ -731,6 +731,7 @@ iTunes Store で買う	Buy on iTunes Store
 全公演	All shows	
 全員	Everyone	
 全員（{n}人）	Everyone ({n})	
+全問正解！	All correct!	クイズの結果の一言
 全期間	All time	
 公式サイトで開く	Open on official site	
 公式スケジュール	Official schedule	
@@ -784,6 +785,7 @@ iTunes Store で買う	Buy on iTunes Store
 前髪	Bangs	
 動かして丸の中に収めてください。2 本の指で大きさを変えられます。	Drag to fit it inside the circle. Pinch to resize.	
 動画	Videos	
+半分以上正解	More than half correct	クイズの結果の一言
 半年ぶり	First in 6 mo	
 単発リリース	Standalone releases	
 原唱	Original singers	
@@ -1229,7 +1231,6 @@ iTunes Store で買う	Buy on iTunes Store
 顔・髪型・服・似合う景色や季節	Face, hairstyle, clothes, scenery or seasons that suit them	
 飲食代	Food and drinks	
 高い順	Tallest first	
-高得点！プロデューサーの貫禄	High score. A true Producer	
 髪型	Hairstyle	
 髪色 {colors}	Hair color: {colors}	
 髪飾り	Hair accessories	

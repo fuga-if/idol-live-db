@@ -968,12 +968,18 @@ pub struct QuizSessionResult {
 
 /// リザルトに添える一言。正答率の閾値 (95 / 80 / 50) で決まる — グレード (S〜D) とは
 /// 別の刻みなので、グレードから導かない。
-pub fn quiz_result_comment(rate_percent: u32) -> &'static str {
+///
+/// 全問正解 (`all_correct`) は率より先に見る。率は点で決まり、ヒントを開くと全問当てても
+/// 下がるので、率だけで選ぶと「10 / 10 正解」の下に「ほぼ全問正解！」が出る。
+pub fn quiz_result_comment(rate_percent: u32, all_correct: bool) -> &'static str {
+    if all_correct {
+        return tr("全問正解！");
+    }
     match rate_percent {
-        95.. => tr("お見事！担当への愛が伝わる"),
-        80..=94 => tr("高得点！プロデューサーの貫禄"),
-        50..=79 => tr("いい線いってる！次はもっと高みへ"),
-        _ => tr("これから一緒に覚えていこう"),
+        95.. => tr("ほぼ全問正解！"),
+        80..=94 => tr("よく知ってる！"),
+        50..=79 => tr("半分以上正解"),
+        _ => tr("もう1回やってみる？"),
     }
 }
 
@@ -1001,6 +1007,7 @@ pub fn quiz_session_result(
 ) -> QuizSessionResult {
     let max_points = quiz_session_max(session_length, per_question_max);
     let rate = rate_percent(tally.points, max_points);
+    let all_correct = session_length > 0 && tally.correct >= session_length;
     QuizSessionResult {
         points: tally.points,
         max_points,
@@ -1009,7 +1016,7 @@ pub fn quiz_session_result(
         questions: tally.asked,
         rate_percent: rate,
         grade: QuizGrade::from_rate(rate),
-        comment: quiz_result_comment(rate).to_string(),
+        comment: quiz_result_comment(rate, all_correct).to_string(),
     }
 }
 
@@ -1024,6 +1031,7 @@ pub fn accuracy_session_result(
     questions: u32,
 ) -> QuizSessionResult {
     let rate = rate_percent(points, out_of);
+    let all_correct = out_of > 0 && points >= out_of;
     QuizSessionResult {
         points,
         max_points: out_of,
@@ -1032,7 +1040,7 @@ pub fn accuracy_session_result(
         questions,
         rate_percent: rate,
         grade: QuizGrade::from_rate(rate),
-        comment: quiz_result_comment(rate).to_string(),
+        comment: quiz_result_comment(rate, all_correct).to_string(),
     }
 }
 
@@ -1079,7 +1087,8 @@ mod tests {
         assert_eq!((r.correct, r.questions), (3, 5));
         assert_eq!(r.rate_percent, 85);
         assert_eq!(r.grade, QuizGrade::A);
-        assert_eq!(r.comment, quiz_result_comment(85));
+        assert_eq!(r.comment, "よく知ってる！");
+        assert_eq!(accuracy_session_result(20, 20, 5, 5).comment, "全問正解！");
     }
 
     #[test]
@@ -1087,6 +1096,7 @@ mod tests {
         let r = accuracy_session_result(0, 0, 0, 0);
         assert_eq!(r.rate_percent, 0);
         assert_eq!(r.grade, QuizGrade::D);
+        assert_eq!(r.comment, "もう1回やってみる？");
     }
 
     // ---- テスト用ビルダ ----
@@ -1818,16 +1828,24 @@ mod tests {
     /// リザルトの一言の閾値 (両 OS の QuizComponents から移した 95 / 80 / 50)。
     #[test]
     fn result_comment_thresholds() {
-        assert_eq!(quiz_result_comment(100), "お見事！担当への愛が伝わる");
-        assert_eq!(quiz_result_comment(95), "お見事！担当への愛が伝わる");
-        assert_eq!(quiz_result_comment(94), "高得点！プロデューサーの貫禄");
-        assert_eq!(quiz_result_comment(80), "高得点！プロデューサーの貫禄");
-        assert_eq!(quiz_result_comment(79), "いい線いってる！次はもっと高みへ");
-        assert_eq!(quiz_result_comment(50), "いい線いってる！次はもっと高みへ");
-        assert_eq!(quiz_result_comment(49), "これから一緒に覚えていこう");
-        assert_eq!(quiz_result_comment(0), "これから一緒に覚えていこう");
+        assert_eq!(quiz_result_comment(95, false), "ほぼ全問正解！");
+        assert_eq!(quiz_result_comment(94, false), "よく知ってる！");
+        assert_eq!(quiz_result_comment(80, false), "よく知ってる！");
+        assert_eq!(quiz_result_comment(79, false), "半分以上正解");
+        assert_eq!(quiz_result_comment(50, false), "半分以上正解");
+        assert_eq!(quiz_result_comment(49, false), "もう1回やってみる？");
+        assert_eq!(quiz_result_comment(0, false), "もう1回やってみる？");
         let tally = QuizTally { points: 9, correct: 9, asked: 10 };
-        assert_eq!(quiz_session_result(&tally, 1, 10).comment, quiz_result_comment(90));
+        assert_eq!(quiz_session_result(&tally, 1, 10).comment, "よく知ってる！");
+    }
+
+    /// 全問当てたら、ヒントで点が下がっていても「全問正解！」。途中でやめた回は全問ではない。
+    #[test]
+    fn result_comment_says_all_correct_only_when_every_question_is_right() {
+        let hinted = QuizTally { points: 18, correct: 10, asked: 10 };
+        assert_eq!(quiz_session_result(&hinted, 3, 10).comment, "全問正解！");
+        let quit = QuizTally { points: 9, correct: 3, asked: 3 };
+        assert_eq!(quiz_session_result(&quit, 3, 10).comment, "もう1回やってみる？");
     }
 
     #[test]
