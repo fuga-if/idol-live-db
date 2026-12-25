@@ -149,9 +149,16 @@ def check_rows(rows, master):
                     bad("原文の「%s」が訳に無い" % token)
         if r.kind != "idol":
             for name, ko in idols.items():
-                if name in r.ja and ko.replace(" ", "") not in r.ko.replace(" ", ""):
+                if contains_name(r.ja, name) and ko.replace(" ", "") not in r.ko.replace(" ", ""):
                     bad("%s は %s と書く" % (name, ko))
     return problems, warnings
+
+
+def contains_name(text, name):
+    """片仮名だけの短い名前は、長い言葉の一部 (ライラ と ライラック) を数えない。"""
+    if re.fullmatch("[ァ-ヺー]+", name):
+        return re.search("(?<![ァ-ヺー])%s(?![ァ-ヺー])" % re.escape(name), text) is not None
+    return name in text
 
 
 def coverage(rows, master):

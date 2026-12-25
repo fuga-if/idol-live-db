@@ -866,6 +866,7 @@ declare_and_call_checksums! {
     uniffi_imas_core_checksum_func_youtube_player_event,
     uniffi_imas_core_checksum_func_disc_owned_mark_entity_type,
     uniffi_imas_core_checksum_func_disc_owned_mark_kind,
+    uniffi_imas_core_checksum_func_set_display_language,
     uniffi_imas_core_checksum_func_viewing_marks_offered,
     uniffi_imas_core_checksum_func_watched_mark_entity_type,
     uniffi_imas_core_checksum_func_watched_mark_kind,
