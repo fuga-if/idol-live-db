@@ -13,6 +13,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.fugaif.imaslivedb.data.model.AlbumSummary
 import com.fugaif.imaslivedb.data.model.SeriesSummary
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.designsystem.ImasArtworkCell
 import com.fugaif.imaslivedb.ui.designsystem.ImasEmptyState
 import com.fugaif.imaslivedb.ui.theme.DS
@@ -25,13 +27,13 @@ import com.fugaif.imaslivedb.ui.theme.imasPress
 @Composable
 fun AlbumGrid(albums: List<AlbumSummary>, onSelect: (AlbumSummary) -> Unit) {
     if (albums.isEmpty()) {
-        ImasEmptyState(icon = Icons.Filled.LibraryMusic, title = "アルバムが見つかりません")
+        ImasEmptyState(icon = Icons.Filled.LibraryMusic, title = L10n.Songs.listNoAlbum.resolve())
         return
     }
     SummaryGrid(items = albums, key = { it.cdSeries }) { album ->
         ImasArtworkCell(
             title = album.cdSeries,
-            subtitle = listOfNotNull("${album.songCount}曲", album.yearDisplay).joinToString(" / "),
+            subtitle = listOfNotNull(L10n.Songs.count(count = album.songCount).resolve(), album.yearDisplay).joinToString(" / "),
             brand = album.brandIds.firstOrNull(),
             imageUrl = album.artworkUrl,
             modifier = Modifier.imasPress { onSelect(album) }
@@ -45,13 +47,13 @@ fun AlbumGrid(albums: List<AlbumSummary>, onSelect: (AlbumSummary) -> Unit) {
 @Composable
 fun SeriesGrid(series: List<SeriesSummary>, onSelect: (SeriesSummary) -> Unit) {
     if (series.isEmpty()) {
-        ImasEmptyState(icon = Icons.Filled.LibraryMusic, title = "シリーズが見つかりません")
+        ImasEmptyState(icon = Icons.Filled.LibraryMusic, title = L10n.Songs.listNoSeries.resolve())
         return
     }
     SummaryGrid(items = series, key = { it.name }) { s ->
         ImasArtworkCell(
             title = s.name,
-            subtitle = listOfNotNull("${s.cdCount}枚 / ${s.songCount}曲", s.yearDisplay).joinToString(" · "),
+            subtitle = listOfNotNull(L10n.Models.seriesCounts(cds = s.cdCount, songs = s.songCount).resolve(), s.yearDisplay).joinToString(" · "),
             brand = s.brandIds.firstOrNull(),
             imageUrl = s.artworkUrl,
             modifier = Modifier.imasPress { onSelect(s) }

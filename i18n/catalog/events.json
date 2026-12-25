@@ -8,10 +8,7 @@
     "attendance.all_live": {
       "ja": "全公演に現地参加",
       "ko": "모든 공연 현장 참가",
-      "note": "全公演にまとめて現地参加を付ける行",
-      "platforms": [
-        "ios"
-      ]
+      "note": "全公演にまとめて現地参加を付ける行"
     },
     "attendance.footer": {
       "ja": "公演ごとに参加形態を選べます。現地と配信のように複数付けられます（配信・ライブビューイングは開催があった公演のみ）。回収率には現地参加だけが数えられます。",
@@ -19,6 +16,14 @@
       "note": "参加の記録のシートの説明",
       "platforms": [
         "ios"
+      ]
+    },
+    "attendance.footer_short": {
+      "ja": "公演ごとに参加形態を選べます。現地と配信のように複数付けられます。回収率には現地参加だけが数えられます。",
+      "ko": "공연마다 참가 형태를 고를 수 있어요. 현장과 스트리밍처럼 여러 개를 고를 수도 있어요. 회수율에는 현장 참가만 집계돼요.",
+      "note": "参加の記録のシートの説明",
+      "platforms": [
+        "android"
       ]
     },
     "attendance.per_show": {
@@ -43,34 +48,22 @@
       ],
       "ja": "{count}名",
       "ko": "{count}명",
-      "note": "人数",
-      "platforms": [
-        "ios"
-      ]
+      "note": "人数"
     },
     "cast.full": {
       "ja": "全員集合！",
       "ko": "전원 집합!",
-      "note": "ブランドの全員が出演したとき",
-      "platforms": [
-        "ios"
-      ]
+      "note": "ブランドの全員が出演したとき"
     },
     "cast.guest": {
       "ja": "ゲスト",
       "ko": "게스트",
-      "note": "出演者の役割",
-      "platforms": [
-        "ios"
-      ]
+      "note": "出演者の役割"
     },
     "cast.lead": {
       "ja": "主演",
       "ko": "주연",
-      "note": "出演者の役割",
-      "platforms": [
-        "ios"
-      ]
+      "note": "出演者の役割"
     },
     "cast.ratio": {
       "args": [
@@ -85,10 +78,7 @@
       ],
       "ja": "{present}/{all} 名",
       "ko": "{present}/{all}명",
-      "note": "出演した人数/ブランドの人数",
-      "platforms": [
-        "ios"
-      ]
+      "note": "出演した人数/ブランドの人数"
     },
     "cast.ratio_total": {
       "args": [
@@ -125,26 +115,17 @@
       ],
       "ja": "{count} 着",
       "ko": "{count}벌",
-      "note": "衣装の数",
-      "platforms": [
-        "ios"
-      ]
+      "note": "衣装の数"
     },
     "costume.header": {
       "ja": "衣装",
       "ko": "의상",
-      "note": "見出し",
-      "platforms": [
-        "ios"
-      ]
+      "note": "見出し"
     },
     "costume.individual": {
       "ja": "個別衣装",
       "ko": "개별 의상",
-      "note": "1 人だけの衣装をまとめた行",
-      "platforms": [
-        "ios"
-      ]
+      "note": "1 人だけの衣装をまとめた行"
     },
     "costume.show_count": {
       "args": [
@@ -155,10 +136,7 @@
       ],
       "ja": "{count} 公演で着用",
       "ko": "{count}회 공연에서 착용",
-      "note": "衣装を着た公演の数",
-      "platforms": [
-        "ios"
-      ]
+      "note": "衣装を着た公演の数"
     },
     "count": {
       "args": [
@@ -169,10 +147,7 @@
       ],
       "ja": "{count}件",
       "ko": "{count}건",
-      "note": "件数",
-      "platforms": [
-        "ios"
-      ]
+      "note": "件数"
     },
     "credit.footer": {
       "ja": "名前は、入れた人がマイページで「公演ページに名前を載せる」を選んだときだけ出ます。",
@@ -180,6 +155,14 @@
       "note": "公演ページの、セトリを入れた人の節",
       "platforms": [
         "ios"
+      ]
+    },
+    "credit.footer_settings": {
+      "ja": "名前は、入れた人が設定で「公演ページに名前を載せる」を選んだときだけ出ます。",
+      "ko": "입력한 사람이 설정에서 ‘공연 페이지에 이름 표시’를 골랐을 때만 이름이 나와요.",
+      "note": "セトリを入れた人の一覧の下の説明",
+      "platforms": [
+        "android"
       ]
     },
     "credit.names_and": {
@@ -195,42 +178,27 @@
       ],
       "ja": "{names} ほか {count} 人",
       "ko": "{names} 외 {count}명",
-      "note": "名前を載せる人と、載せない人の数",
-      "platforms": [
-        "ios"
-      ]
+      "note": "名前を載せる人と、載せない人の数"
     },
     "credit.role_lyrics": {
       "ja": "歌詞入力",
       "ko": "가사 입력",
-      "note": "公演ページの、セトリを入れた人の節",
-      "platforms": [
-        "ios"
-      ]
+      "note": "公演ページの、セトリを入れた人の節"
     },
     "credit.role_performers": {
       "ja": "歌唱者",
       "ko": "가창자",
-      "note": "公演ページの、セトリを入れた人の節",
-      "platforms": [
-        "ios"
-      ]
+      "note": "公演ページの、セトリを入れた人の節"
     },
     "credit.role_setlist": {
       "ja": "セトリ入力",
       "ko": "세트리스트 입력",
-      "note": "公演ページの、セトリを入れた人の節",
-      "platforms": [
-        "ios"
-      ]
+      "note": "公演ページの、セトリを入れた人の節"
     },
     "credit.title": {
       "ja": "このセトリを入れた人",
       "ko": "이 세트리스트를 입력한 사람",
-      "note": "見出し",
-      "platforms": [
-        "ios"
-      ]
+      "note": "見出し"
     },
     "credit.unnamed": {
       "args": [
@@ -241,34 +209,22 @@
       ],
       "ja": "{count} 人",
       "ko": "{count}명",
-      "note": "名前を載せない人だけのとき",
-      "platforms": [
-        "ios"
-      ]
+      "note": "名前を載せない人だけのとき"
     },
     "edit.bad_date": {
       "ja": "日付は YYYY-MM-DD 形式で入力してください",
       "ko": "날짜는 YYYY-MM-DD 형식으로 입력해 주세요",
-      "note": "保存できない理由",
-      "platforms": [
-        "ios"
-      ]
+      "note": "保存できない理由"
     },
     "edit.basic": {
       "ja": "基本情報",
       "ko": "기본 정보",
-      "note": "編集画面の見出し",
-      "platforms": [
-        "ios"
-      ]
+      "note": "編集画面の見出し"
     },
     "edit.delete": {
       "ja": "削除する",
       "ko": "삭제",
-      "note": "確かめのボタン",
-      "platforms": [
-        "ios"
-      ]
+      "note": "確かめのボタン"
     },
     "edit.delete_failed": {
       "args": [
@@ -295,10 +251,7 @@
     "edit.event_name": {
       "ja": "イベント名",
       "ko": "이벤트 이름",
-      "note": "入力欄",
-      "platforms": [
-        "ios"
-      ]
+      "note": "入力欄"
     },
     "edit.event_update": {
       "ja": "イベント編集",
@@ -308,12 +261,25 @@
         "ios"
       ]
     },
+    "edit.input_error.a11y": {
+      "ja": "入力エラー",
+      "ko": "입력 오류",
+      "note": "誤りのある入力欄の読み上げ",
+      "platforms": [
+        "android"
+      ]
+    },
     "edit.joint_brands": {
       "ja": "合同ブランド (カンマ区切り)",
       "ko": "합동 브랜드 (쉼표로 구분)",
-      "note": "入力欄",
+      "note": "入力欄"
+    },
+    "edit.joint_brands_footer": {
+      "ja": "合同ブランドはブランド ID をカンマ区切りで (例: 315,283)。",
+      "ko": "합동 브랜드는 브랜드 ID를 쉼표로 구분해 입력해 주세요 (예: 315,283).",
+      "note": "入力欄の下の説明",
       "platforms": [
-        "ios"
+        "android"
       ]
     },
     "edit.keep_kind": {
@@ -325,42 +291,43 @@
       ],
       "ja": "変更しない ({kind})",
       "ko": "변경 안 함 ({kind})",
-      "note": "kind はサーバの種別の値",
-      "platforms": [
-        "ios"
-      ]
+      "note": "kind はサーバの種別の値"
     },
     "edit.kind": {
       "ja": "種別",
       "ko": "종류",
-      "note": "入力欄",
+      "note": "入力欄"
+    },
+    "edit.live_create": {
+      "ja": "ライブを追加",
+      "ko": "라이브 추가",
+      "note": "画面の題・編集の種類",
       "platforms": [
-        "ios"
+        "android"
+      ]
+    },
+    "edit.live_update": {
+      "ja": "ライブ編集",
+      "ko": "라이브 편집",
+      "note": "画面の題",
+      "platforms": [
+        "android"
       ]
     },
     "edit.need_event_name": {
       "ja": "イベント名を入力してください",
       "ko": "이벤트 이름을 입력해 주세요",
-      "note": "保存できない理由",
-      "platforms": [
-        "ios"
-      ]
+      "note": "保存できない理由"
     },
     "edit.need_show_fields": {
       "ja": "公演名と日付は必須です",
       "ko": "공연 이름과 날짜를 입력해 주세요",
-      "note": "保存できない理由",
-      "platforms": [
-        "ios"
-      ]
+      "note": "保存できない理由"
     },
     "edit.no_id": {
       "ja": "保存に失敗しました (ID 未確定)",
       "ko": "저장하지 못했어요 (ID 미확정)",
-      "note": "保存の失敗",
-      "platforms": [
-        "ios"
-      ]
+      "note": "保存の失敗"
     },
     "edit.note": {
       "ja": "補足",
@@ -370,12 +337,41 @@
         "ios"
       ]
     },
+    "edit.official_ticket_url": {
+      "ja": "公式チケットページ URL",
+      "ko": "공식 티켓 페이지 URL",
+      "note": "入力欄",
+      "platforms": [
+        "android"
+      ]
+    },
     "edit.performer_type": {
       "ja": "出演形態",
       "ko": "출연 형태",
-      "note": "入力欄",
+      "note": "入力欄"
+    },
+    "edit.sales_empty": {
+      "ja": "受付は未登録です",
+      "ko": "등록된 접수가 없어요",
+      "note": "チケット受付の一覧が空のとき",
       "platforms": [
-        "ios"
+        "android"
+      ]
+    },
+    "edit.sales_footer": {
+      "ja": "受付ごとの日程・当落・申込リンクは各行から編集します。",
+      "ko": "접수별 일정·추첨 결과·신청 링크는 각 줄에서 편집할 수 있어요.",
+      "note": "チケット受付の一覧の下の説明",
+      "platforms": [
+        "android"
+      ]
+    },
+    "edit.saving": {
+      "ja": "保存中…",
+      "ko": "저장 중…",
+      "note": "保存している間の覆い",
+      "platforms": [
+        "android"
       ]
     },
     "edit.show_create": {
@@ -389,50 +385,32 @@
     "edit.show_date": {
       "ja": "日付 (YYYY-MM-DD)",
       "ko": "날짜 (YYYY-MM-DD)",
-      "note": "入力欄",
-      "platforms": [
-        "ios"
-      ]
+      "note": "入力欄"
     },
     "edit.show_name": {
       "ja": "公演名",
       "ko": "공연 이름",
-      "note": "入力欄",
-      "platforms": [
-        "ios"
-      ]
+      "note": "入力欄"
     },
     "edit.show_update": {
       "ja": "公演編集",
       "ko": "공연 편집",
-      "note": "画面の題",
-      "platforms": [
-        "ios"
-      ]
+      "note": "画面の題"
     },
     "edit.sort_order": {
       "ja": "並び順",
       "ko": "순서",
-      "note": "並べる順番の数字",
-      "platforms": [
-        "ios"
-      ]
+      "note": "並べる順番の数字"
     },
     "edit.start_time": {
       "ja": "開演時刻 (HH:mm)",
       "ko": "시작 시각 (HH:mm)",
-      "note": "入力欄",
-      "platforms": [
-        "ios"
-      ]
+      "note": "入力欄"
     },
     "edit.ticket": {
       "ja": "チケット",
       "ko": "티켓",
-      "note": "見出し",
-      "platforms": [
-        "ios"
-      ]
+      "note": "見出し"
     },
     "edit.ticket_url": {
       "ja": "案内 URL (イベント全体)",
@@ -445,42 +423,27 @@
     "edit.unset": {
       "ja": "未指定",
       "ko": "지정 안 함",
-      "note": "選んでいないとき",
-      "platforms": [
-        "ios"
-      ]
+      "note": "選んでいないとき"
     },
     "edit.venue_city": {
       "ja": "会場所在地",
       "ko": "공연장 소재지",
-      "note": "入力欄",
-      "platforms": [
-        "ios"
-      ]
+      "note": "入力欄"
     },
     "edit.venue_mode": {
       "ja": "会場の形態",
       "ko": "공연장 형태",
-      "note": "入力欄",
-      "platforms": [
-        "ios"
-      ]
+      "note": "入力欄"
     },
     "filter.attended": {
       "ja": "参加済み",
       "ko": "참가함",
-      "note": "絞り込みの札",
-      "platforms": [
-        "ios"
-      ]
+      "note": "絞り込みの札"
     },
     "filter.clear": {
       "ja": "フィルタを解除",
       "ko": "필터 해제",
-      "note": "絞り込みを全部外すボタン",
-      "platforms": [
-        "ios"
-      ]
+      "note": "絞り込みを全部外すボタン"
     },
     "filter.excluded": {
       "args": [
@@ -491,33 +454,69 @@
       ],
       "ja": "除外: {kind}",
       "ko": "제외: {kind}",
-      "note": "絞り込みの札。kind は種類の名前",
-      "platforms": [
-        "ios"
-      ]
+      "note": "絞り込みの札。kind は種類の名前"
     },
     "filter.favorite": {
       "ja": "お気に入り",
       "ko": "즐겨찾기",
-      "note": "絞り込みの札",
-      "platforms": [
-        "ios"
-      ]
+      "note": "絞り込みの札"
     },
     "filter.has_note": {
       "ja": "メモあり",
       "ko": "메모 있음",
-      "note": "絞り込みの札",
+      "note": "絞り込みの札"
+    },
+    "filter.hide_stream": {
+      "ja": "配信を除く",
+      "ko": "스트리밍 제외",
+      "note": "絞り込みのスイッチと札",
       "platforms": [
-        "ios"
+        "android"
+      ]
+    },
+    "filter.hide_stream_detail": {
+      "ja": "配信・番組だけのイベント (公演として開かれていないもの) を一覧から隠す",
+      "ko": "스트리밍·방송으로만 진행된 이벤트 (공연으로 열리지 않은 것)를 목록에서 숨겨요",
+      "note": "スイッチの説明",
+      "platforms": [
+        "android"
       ]
     },
     "filter.not_attended": {
       "ja": "未参加",
       "ko": "미참가",
-      "note": "絞り込みの札",
+      "note": "絞り込みの札"
+    },
+    "filter.note_only": {
+      "ja": "メモがあるライブのみ",
+      "ko": "메모가 있는 라이브만",
+      "note": "絞り込みのスイッチ",
       "platforms": [
-        "ios"
+        "android"
+      ]
+    },
+    "filter.show_empty": {
+      "ja": "セトリ情報がないライブも表示",
+      "ko": "세트리스트 정보가 없는 라이브도 표시",
+      "note": "絞り込みのスイッチ",
+      "platforms": [
+        "android"
+      ]
+    },
+    "filter.show_empty_chip": {
+      "ja": "空イベントも表示",
+      "ko": "빈 이벤트도 표시",
+      "note": "効いている絞り込みの札",
+      "platforms": [
+        "android"
+      ]
+    },
+    "filter.show_empty_detail": {
+      "ja": "公演がまだ登録されていないライブを一覧に出す",
+      "ko": "공연이 아직 등록되지 않은 라이브도 목록에 표시해요",
+      "note": "スイッチの説明",
+      "platforms": [
+        "android"
       ]
     },
     "glowstick.footer": {
@@ -529,34 +528,30 @@
       ],
       "ja": "このセトリの「{title}」で折った本数です。この端末の中だけに残ります。",
       "ko": "이 세트리스트의 ‘{title}’에서 꺾은 개수예요. 이 기기에만 남아요.",
-      "note": "サイリウムの本数を直すシートの説明",
-      "platforms": [
-        "ios"
-      ]
+      "note": "サイリウムの本数を直すシートの説明"
     },
     "glowstick.unit": {
       "ja": "本",
       "ko": "개",
-      "note": "サイリウムの本数の単位 (数字の横)",
+      "note": "サイリウムの本数の単位 (数字の横)"
+    },
+    "history.empty": {
+      "ja": "まだ編集されていません",
+      "ko": "아직 편집되지 않았어요",
+      "note": "セトリの編集履歴が空のとき",
       "platforms": [
-        "ios"
+        "android"
       ]
     },
     "info.brand": {
       "ja": "ブランド",
       "ko": "브랜드",
-      "note": "項目名",
-      "platforms": [
-        "ios"
-      ]
+      "note": "項目名"
     },
     "info.capacity": {
       "ja": "キャパ",
       "ko": "수용 인원",
-      "note": "項目名",
-      "platforms": [
-        "ios"
-      ]
+      "note": "項目名"
     },
     "info.capacity_value": {
       "args": [
@@ -567,26 +562,17 @@
       ],
       "ja": "{count}人",
       "ko": "{count}명",
-      "note": "会場に入る人数 (桁区切り済み)",
-      "platforms": [
-        "ios"
-      ]
+      "note": "会場に入る人数 (桁区切り済み)"
     },
     "info.cast": {
       "ja": "キャスト",
       "ko": "출연자",
-      "note": "数の札",
-      "platforms": [
-        "ios"
-      ]
+      "note": "数の札"
     },
     "info.date": {
       "ja": "日付",
       "ko": "날짜",
-      "note": "項目名",
-      "platforms": [
-        "ios"
-      ]
+      "note": "項目名"
     },
     "info.lottery_result": {
       "args": [
@@ -597,66 +583,42 @@
       ],
       "ja": "当落発表 {date}",
       "ko": "추첨 결과 발표 {date}",
-      "note": "date は日時",
-      "platforms": [
-        "ios"
-      ]
+      "note": "date は日時"
     },
     "info.open_official_ticket": {
       "ja": "公式チケットページを開く",
       "ko": "공식 티켓 페이지 열기",
-      "note": "公演ページの公演情報",
-      "platforms": [
-        "ios"
-      ]
+      "note": "公演ページの公演情報"
     },
     "info.open_sale": {
       "ja": "申込ページを開く",
       "ko": "신청 페이지 열기",
-      "note": "公演ページの公演情報",
-      "platforms": [
-        "ios"
-      ]
+      "note": "公演ページの公演情報"
     },
     "info.owns_disc": {
       "ja": "このライブの円盤を持っている",
       "ko": "이 라이브의 영상 디스크가 있어요",
-      "note": "印を付ける行",
-      "platforms": [
-        "ios"
-      ]
+      "note": "印を付ける行"
     },
     "info.price_estimated": {
       "ja": "推定含む",
       "ko": "추정 포함",
-      "note": "価格の注記",
-      "platforms": [
-        "ios"
-      ]
+      "note": "価格の注記"
     },
     "info.record_add": {
       "ja": "申込を記録",
       "ko": "신청 기록하기",
-      "note": "公演ページの公演情報",
-      "platforms": [
-        "ios"
-      ]
+      "note": "公演ページの公演情報"
     },
     "info.record_change": {
       "ja": "記録を変える",
       "ko": "기록 바꾸기",
-      "note": "公演ページの公演情報",
-      "platforms": [
-        "ios"
-      ]
+      "note": "公演ページの公演情報"
     },
     "info.record_remove": {
       "ja": "記録を外す",
       "ko": "기록 지우기",
-      "note": "公演ページの公演情報",
-      "platforms": [
-        "ios"
-      ]
+      "note": "公演ページの公演情報"
     },
     "info.sale_target": {
       "args": [
@@ -675,34 +637,22 @@
     "info.sales": {
       "ja": "チケット受付",
       "ko": "티켓 접수",
-      "note": "見出し",
-      "platforms": [
-        "ios"
-      ]
+      "note": "見出し"
     },
     "info.sales_add": {
       "ja": "受付を追加",
       "ko": "접수 추가",
-      "note": "公演ページの公演情報",
-      "platforms": [
-        "ios"
-      ]
+      "note": "公演ページの公演情報"
     },
     "info.sales_empty": {
       "ja": "チケット受付は未登録です",
       "ko": "등록된 티켓 접수가 없어요",
-      "note": "公演ページの公演情報",
-      "platforms": [
-        "ios"
-      ]
+      "note": "公演ページの公演情報"
     },
     "info.stream": {
       "ja": "配信",
       "ko": "스트리밍",
-      "note": "項目名",
-      "platforms": [
-        "ios"
-      ]
+      "note": "項目名"
     },
     "info.ticket_estimated": {
       "args": [
@@ -713,42 +663,27 @@
       ],
       "ja": "{name} (推定)",
       "ko": "{name} (추정)",
-      "note": "name は券の名前",
-      "platforms": [
-        "ios"
-      ]
+      "note": "name は券の名前"
     },
     "info.total_songs": {
       "ja": "曲（延べ）",
       "ko": "곡 (누적)",
-      "note": "数の札",
-      "platforms": [
-        "ios"
-      ]
+      "note": "数の札"
     },
     "info.unique_songs": {
       "ja": "ユニーク曲",
       "ko": "곡 종류",
-      "note": "数の札。重なりを除いた曲数",
-      "platforms": [
-        "ios"
-      ]
+      "note": "数の札。重なりを除いた曲数"
     },
     "info.venue": {
       "ja": "会場",
       "ko": "공연장",
-      "note": "項目名",
-      "platforms": [
-        "ios"
-      ]
+      "note": "項目名"
     },
     "info.year": {
       "ja": "年度",
       "ko": "연도",
-      "note": "項目名",
-      "platforms": [
-        "ios"
-      ]
+      "note": "項目名"
     },
     "info.year_value": {
       "args": [
@@ -759,10 +694,7 @@
       ],
       "ja": "{year}年",
       "ko": "{year}년",
-      "note": "公演ページの公演情報",
-      "platforms": [
-        "ios"
-      ]
+      "note": "公演ページの公演情報"
     },
     "list.add": {
       "ja": "イベントを追加",
@@ -772,13 +704,18 @@
         "ios"
       ]
     },
+    "list.clear_venue.a11y": {
+      "ja": "会場絞り込みを解除",
+      "ko": "공연장 필터 해제",
+      "note": "会場の札の × の読み上げ",
+      "platforms": [
+        "android"
+      ]
+    },
     "list.collapse": {
       "ja": "畳む",
       "ko": "접기",
-      "note": "広げた一覧を戻す行",
-      "platforms": [
-        "ios"
-      ]
+      "note": "広げた一覧を戻す行"
     },
     "list.filter_empty.message": {
       "ja": "フィルタ条件に合うライブが見つかりませんでした。",
@@ -791,50 +728,40 @@
     "list.more_archives": {
       "ja": "ほかのアーカイブ",
       "ko": "다른 아카이브",
-      "note": "隠れているアーカイブを広げる行",
-      "platforms": [
-        "ios"
-      ]
+      "note": "隠れているアーカイブを広げる行"
     },
     "list.more_sales": {
       "ja": "ほかの受付",
       "ko": "다른 접수",
-      "note": "隠れている受付を広げる行",
+      "note": "隠れている受付を広げる行"
+    },
+    "list.name_prompt": {
+      "ja": "ライブ名で絞り込み",
+      "ko": "라이브 이름으로 찾기",
+      "note": "一覧を絞る欄のヒント",
       "platforms": [
-        "ios"
+        "android"
       ]
     },
     "list.open_sales": {
       "ja": "受付中のチケット",
       "ko": "접수 중인 티켓",
-      "note": "見出し",
-      "platforms": [
-        "ios"
-      ]
+      "note": "見出し"
     },
     "list.past": {
       "ja": "開催済み",
       "ko": "지난 라이브",
-      "note": "ライブの一覧の切り替え",
-      "platforms": [
-        "ios"
-      ]
+      "note": "ライブの一覧の切り替え"
     },
     "list.past_empty.message": {
       "ja": "開催済みのライブはまだ登録されていません。",
       "ko": "지난 라이브가 아직 등록되지 않았어요.",
-      "note": "ライブの一覧",
-      "platforms": [
-        "ios"
-      ]
+      "note": "ライブの一覧"
     },
     "list.past_empty.title": {
       "ja": "開催済みのライブがありません",
       "ko": "지난 라이브가 없어요",
-      "note": "ライブの一覧",
-      "platforms": [
-        "ios"
-      ]
+      "note": "ライブの一覧"
     },
     "list.search_empty.action": {
       "ja": "絞り込みを解除",
@@ -861,10 +788,7 @@
     "list.search_empty.title": {
       "ja": "絞り込み結果がありません",
       "ko": "필터 결과가 없어요",
-      "note": "検索で 1 件も残らなかったとき",
-      "platforms": [
-        "ios"
-      ]
+      "note": "検索で 1 件も残らなかったとき"
     },
     "list.search_prompt": {
       "ja": "ライブ名・会場",
@@ -874,28 +798,35 @@
         "ios"
       ]
     },
+    "list.title": {
+      "ja": "ライブ",
+      "ko": "라이브",
+      "note": "画面の題",
+      "platforms": [
+        "android"
+      ]
+    },
     "list.upcoming": {
       "ja": "今後の予定",
       "ko": "예정",
-      "note": "ライブの一覧の切り替え",
-      "platforms": [
-        "ios"
-      ]
+      "note": "ライブの一覧の切り替え"
     },
     "list.upcoming_empty.message": {
       "ja": "現在、登録されている今後のライブはありません。「開催済み」タブもご確認ください。",
       "ko": "지금 등록된 예정 라이브가 없어요. ‘지난 라이브’ 탭도 확인해 주세요.",
-      "note": "ライブの一覧",
-      "platforms": [
-        "ios"
-      ]
+      "note": "ライブの一覧"
     },
     "list.upcoming_empty.title": {
       "ja": "今後の予定はありません",
       "ko": "예정된 라이브가 없어요",
-      "note": "ライブの一覧",
+      "note": "ライブの一覧"
+    },
+    "list.venue_prompt": {
+      "ja": "会場を絞り込み",
+      "ko": "공연장 찾기",
+      "note": "会場を選ぶシートの検索欄のヒント",
       "platforms": [
-        "ios"
+        "android"
       ]
     },
     "live_memo.apply": {
@@ -1078,13 +1009,34 @@
         "ios"
       ]
     },
+    "mark.note_placeholder": {
+      "ja": "この公演の思い出・持ち物・同行者など",
+      "ko": "이 공연의 추억·준비물·동행인 등",
+      "note": "メモの入力欄のヒント",
+      "platforms": [
+        "android"
+      ]
+    },
+    "mark.seat_placeholder": {
+      "ja": "例: アリーナ A6 ブロック 12番",
+      "ko": "예: 아레나 A6 블록 12번",
+      "note": "座席の入力欄のヒント",
+      "platforms": [
+        "android"
+      ]
+    },
+    "mark.watched": {
+      "ja": "視聴",
+      "ko": "시청",
+      "note": "配信を見た印",
+      "platforms": [
+        "android"
+      ]
+    },
     "menu.add_show": {
       "ja": "公演を追加",
       "ko": "공연 추가",
-      "note": "公演ページの右上のメニュー",
-      "platforms": [
-        "ios"
-      ]
+      "note": "公演ページの右上のメニュー"
     },
     "menu.apple_music": {
       "ja": "Apple Musicプレイリストに追加",
@@ -1097,10 +1049,7 @@
     "menu.copy_name": {
       "ja": "ライブ名をコピー",
       "ko": "라이브 이름 복사",
-      "note": "公演ページの右上のメニュー",
-      "platforms": [
-        "ios"
-      ]
+      "note": "公演ページの右上のメニュー"
     },
     "menu.display": {
       "ja": "表示",
@@ -1113,50 +1062,40 @@
     "menu.edit_event": {
       "ja": "ライブを編集",
       "ko": "라이브 편집",
-      "note": "公演ページの右上のメニュー",
-      "platforms": [
-        "ios"
-      ]
+      "note": "公演ページの右上のメニュー"
     },
     "menu.edit_setlist": {
       "ja": "セトリを編集",
       "ko": "세트리스트 편집",
-      "note": "公演ページの右上のメニュー",
-      "platforms": [
-        "ios"
-      ]
+      "note": "公演ページの右上のメニュー"
     },
     "menu.edit_show": {
       "ja": "公演を編集",
       "ko": "공연 편집",
-      "note": "公演ページの右上のメニュー",
-      "platforms": [
-        "ios"
-      ]
+      "note": "公演ページの右上のメニュー"
     },
     "menu.event_history": {
       "ja": "ライブの編集履歴",
       "ko": "라이브 편집 기록",
-      "note": "公演ページの右上のメニュー",
-      "platforms": [
-        "ios"
-      ]
+      "note": "公演ページの右上のメニュー"
     },
     "menu.make_poll": {
       "ja": "この公演の披露で投票を作る",
       "ko": "이 공연의 무대로 투표 만들기",
-      "note": "公演ページの右上のメニュー",
+      "note": "公演ページの右上のメニュー"
+    },
+    "menu.more.a11y": {
+      "ja": "その他",
+      "ko": "더보기",
+      "note": "右上のメニューのボタンの読み上げ",
       "platforms": [
-        "ios"
+        "android"
       ]
     },
     "menu.open_official": {
       "ja": "公式ページを開く",
       "ko": "공식 페이지 열기",
-      "note": "公演ページの右上のメニュー",
-      "platforms": [
-        "ios"
-      ]
+      "note": "公演ページの右上のメニュー"
     },
     "menu.play_previews": {
       "ja": "全曲プレビュー再生",
@@ -1169,10 +1108,7 @@
     "menu.setlist_history": {
       "ja": "セトリの編集履歴",
       "ko": "세트리스트 편집 기록",
-      "note": "公演ページの右上のメニュー",
-      "platforms": [
-        "ios"
-      ]
+      "note": "公演ページの右上のメニュー"
     },
     "menu.setlist_image": {
       "ja": "セトリ画像",
@@ -1193,18 +1129,12 @@
     "menu.share_show": {
       "ja": "この公演をシェア",
       "ko": "이 공연 공유하기",
-      "note": "公演ページの右上のメニュー",
-      "platforms": [
-        "ios"
-      ]
+      "note": "公演ページの右上のメニュー"
     },
     "menu.spotify": {
       "ja": "Spotifyプレイリストに追加",
       "ko": "Spotify 플레이리스트에 추가",
-      "note": "公演ページの右上のメニュー",
-      "platforms": [
-        "ios"
-      ]
+      "note": "公演ページの右上のメニュー"
     },
     "menu.stop": {
       "ja": "再生停止",
@@ -1217,73 +1147,62 @@
     "page.add_setlist": {
       "ja": "セトリを追加",
       "ko": "세트리스트 추가",
-      "note": "公演ページで、まだ登録が無いとき",
+      "note": "公演ページで、まだ登録が無いとき"
+    },
+    "page.banner_full.a11y": {
+      "ja": "全画面で見る",
+      "ko": "전체 화면으로 보기",
+      "note": "バナー画像を押したときの動作の読み上げ",
       "platforms": [
-        "ios"
+        "android"
       ]
     },
     "page.before_show.message": {
       "ja": "セトリは公演後に登録されます",
       "ko": "세트리스트는 공연 후에 등록돼요",
-      "note": "公演ページで、まだ登録が無いとき",
-      "platforms": [
-        "ios"
-      ]
+      "note": "公演ページで、まだ登録が無いとき"
     },
     "page.before_show.title": {
       "ja": "公演前です",
       "ko": "공연 전이에요",
-      "note": "公演ページで、まだ登録が無いとき",
-      "platforms": [
-        "ios"
-      ]
+      "note": "公演ページで、まだ登録が無いとき"
     },
     "page.no_cast.message": {
       "ja": "セトリ・出演者が登録されると表示されます",
       "ko": "세트리스트나 출연자가 등록되면 표시돼요",
-      "note": "公演ページで、まだ登録が無いとき",
-      "platforms": [
-        "ios"
-      ]
+      "note": "公演ページで、まだ登録が無いとき"
     },
     "page.no_cast.title": {
       "ja": "出演情報がありません",
       "ko": "출연 정보가 없어요",
-      "note": "公演ページで、まだ登録が無いとき",
-      "platforms": [
-        "ios"
-      ]
+      "note": "公演ページで、まだ登録が無いとき"
     },
     "page.no_setlist.message": {
       "ja": "このライブのセトリはまだ登録されていません。ログインして編集に参加できます",
       "ko": "이 라이브의 세트리스트가 아직 등록되지 않았어요. 로그인하면 함께 편집할 수 있어요",
-      "note": "公演ページで、まだ登録が無いとき",
-      "platforms": [
-        "ios"
-      ]
+      "note": "公演ページで、まだ登録が無いとき"
     },
     "page.no_setlist.title": {
       "ja": "セトリ未登録",
       "ko": "세트리스트 미등록",
-      "note": "公演ページで、まだ登録が無いとき",
-      "platforms": [
-        "ios"
-      ]
+      "note": "公演ページで、まだ登録が無いとき"
     },
     "page.no_show.message": {
       "ja": "「追加」から公演を登録できます",
       "ko": "‘추가’에서 공연을 등록할 수 있어요",
-      "note": "公演ページで、まだ登録が無いとき",
-      "platforms": [
-        "ios"
-      ]
+      "note": "公演ページで、まだ登録が無いとき"
     },
     "page.no_show.title": {
       "ja": "公演がまだありません",
       "ko": "아직 공연이 없어요",
-      "note": "公演ページで、まだ登録が無いとき",
+      "note": "公演ページで、まだ登録が無いとき"
+    },
+    "page.sign_in_required": {
+      "ja": "編集や 👍 での投票にはログインが必要です。",
+      "ko": "편집하거나 👍로 투표하려면 로그인해야 해요.",
+      "note": "ログインを促すダイアログの本文",
       "platforms": [
-        "ios"
+        "android"
       ]
     },
     "playlist.created": {
@@ -1371,10 +1290,7 @@
     "playlist.title": {
       "ja": "プレイリスト",
       "ko": "플레이리스트",
-      "note": "知らせの見出し",
-      "platforms": [
-        "ios"
-      ]
+      "note": "知らせの見出し"
     },
     "poll_image.copy": {
       "ja": "コピー",
@@ -1387,7 +1303,10 @@
     "poll_image.empty": {
       "ja": "開催中のお題がありません",
       "ko": "진행 중인 주제가 없어요",
-      "note": "シェアする画像の画面"
+      "note": "シェアする画像の画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "poll_image.load_failed": {
       "ja": "読み込みに失敗しました",
@@ -1468,10 +1387,7 @@
     "prediction.add": {
       "ja": "予想を追加",
       "ko": "예상 추가",
-      "note": "ボタン",
-      "platforms": [
-        "ios"
-      ]
+      "note": "ボタン"
     },
     "prediction.add_failed": {
       "args": [
@@ -1482,26 +1398,17 @@
       ],
       "ja": "{count}曲の追加に失敗しました",
       "ko": "{count}곡을 추가하지 못했어요",
-      "note": "投票の失敗",
-      "platforms": [
-        "ios"
-      ]
+      "note": "投票の失敗"
     },
     "prediction.empty.message": {
       "ja": "「予想を追加」から、来そうな曲に投票しよう",
       "ko": "‘예상 추가’에서 나올 것 같은 곡에 투표해 보세요",
-      "note": "空の画面の説明。「予想を追加」は events.prediction.add",
-      "platforms": [
-        "ios"
-      ]
+      "note": "空の画面の説明。「予想を追加」は events.prediction.add"
     },
     "prediction.empty.title": {
       "ja": "まだ予想がありません",
       "ko": "아직 예상이 없어요",
-      "note": "空の画面の題",
-      "platforms": [
-        "ios"
-      ]
+      "note": "空の画面の題"
     },
     "prediction.left": {
       "args": [
@@ -1516,26 +1423,17 @@
       ],
       "ja": "残り{left}/{max}",
       "ko": "{left}/{max}표 남음",
-      "note": "残りの票/上限",
-      "platforms": [
-        "ios"
-      ]
+      "note": "残りの票/上限"
     },
     "prediction.machine": {
       "ja": "機械予測",
       "ko": "기계 예측",
-      "note": "見出し",
-      "platforms": [
-        "ios"
-      ]
+      "note": "見出し"
     },
     "prediction.machine_note": {
       "ja": "過去のセトリから推定",
       "ko": "지난 세트리스트로 추정했어요",
-      "note": "機械予測の説明",
-      "platforms": [
-        "ios"
-      ]
+      "note": "機械予測の説明"
     },
     "prediction.make_playlist": {
       "ja": "Appleプレイリスト作成",
@@ -1614,10 +1512,7 @@
       ],
       "ja": "1公演{max}票までなので、{count}曲は投票できませんでした",
       "ko": "공연 하나에 {max}표까지라서 {count}곡은 투표하지 못했어요",
-      "note": "票の上限を超えた",
-      "platforms": [
-        "ios"
-      ]
+      "note": "票の上限を超えた"
     },
     "prediction.performers": {
       "ja": "歌唱メンバー予想",
@@ -1701,6 +1596,28 @@
         "ios"
       ]
     },
+    "prediction.promote": {
+      "ja": "予想に入れる",
+      "ko": "예상에 추가",
+      "note": "機械予測の曲を自分の予想に加えるボタン",
+      "platforms": [
+        "android"
+      ]
+    },
+    "prediction.promote.a11y": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "ja": "{name}を予想に入れる",
+      "ko": "{name} 예상에 추가",
+      "note": "機械予測の曲を自分の予想に加えるボタンの読み上げ",
+      "platforms": [
+        "android"
+      ]
+    },
     "prediction.reason": {
       "ja": "理由",
       "ko": "이유",
@@ -1736,26 +1653,25 @@
     "prediction.sign_in.title": {
       "ja": "ログインが必要です",
       "ko": "로그인이 필요해요",
-      "note": "空の画面の題",
-      "platforms": [
-        "ios"
-      ]
+      "note": "空の画面の題"
     },
     "prediction.sign_in_prompt": {
       "ja": "セトリ予想の投票にはログインが必要です",
       "ko": "세트리스트 예상에 투표하려면 로그인해야 해요",
-      "note": "ログインの案内",
+      "note": "ログインの案内"
+    },
+    "prediction.sign_in_required": {
+      "ja": "セトリ予想の投票にはログインが必要です。",
+      "ko": "세트리스트 예상에 투표하려면 로그인해야 해요.",
+      "note": "ログインを促すダイアログの本文",
       "platforms": [
-        "ios"
+        "android"
       ]
     },
     "prediction.title": {
       "ja": "セトリ予想",
       "ko": "세트리스트 예상",
-      "note": "見出し",
-      "platforms": [
-        "ios"
-      ]
+      "note": "見出し"
     },
     "prediction.unvote.a11y": {
       "args": [
@@ -1773,6 +1689,14 @@
       "note": "読み上げ",
       "platforms": [
         "ios"
+      ]
+    },
+    "prediction.vote": {
+      "ja": "予想",
+      "ko": "예상",
+      "note": "投票するボタン。せまい",
+      "platforms": [
+        "android"
       ]
     },
     "prediction.vote.a11y": {
@@ -1793,6 +1717,30 @@
         "ios"
       ]
     },
+    "prediction.vote_cancel.a11y": {
+      "ja": "投票を取り消す",
+      "ko": "투표 취소",
+      "note": "投票のボタンの読み上げ",
+      "platforms": [
+        "android"
+      ]
+    },
+    "prediction.vote_song.a11y": {
+      "ja": "この曲に投票",
+      "ko": "이 곡에 투표",
+      "note": "投票のボタンの読み上げ",
+      "platforms": [
+        "android"
+      ]
+    },
+    "prediction.voted": {
+      "ja": "投票済",
+      "ko": "투표함",
+      "note": "投票したあとのボタン",
+      "platforms": [
+        "android"
+      ]
+    },
     "prediction.votes": {
       "args": [
         {
@@ -1802,10 +1750,7 @@
       ],
       "ja": "{count}票",
       "ko": "{count}표",
-      "note": "票数",
-      "platforms": [
-        "ios"
-      ]
+      "note": "票数"
     },
     "prediction.who_sings": {
       "ja": "誰が歌う？ 押して予想",
@@ -1828,10 +1773,7 @@
       ],
       "ja": "あなたの予想 {voted}/{max}",
       "ko": "내 예상 {voted}/{max}",
-      "note": "自分が入れた票の数/上限",
-      "platforms": [
-        "ios"
-      ]
+      "note": "自分が入れた票の数/上限"
     },
     "releases.add.a11y": {
       "args": [
@@ -1922,50 +1864,48 @@
     "report.edit": {
       "ja": "直す",
       "ko": "수정",
-      "note": "公演ページの参戦レポ",
-      "platforms": [
-        "ios"
-      ]
+      "note": "公演ページの参戦レポ"
     },
     "report.mine": {
       "ja": "自分の参戦レポ",
       "ko": "내 참전 후기",
-      "note": "見出し",
-      "platforms": [
-        "ios"
-      ]
+      "note": "見出し"
     },
     "report.open_failed": {
       "ja": "開けませんでした",
       "ko": "열지 못했어요",
-      "note": "公演ページの参戦レポ",
-      "platforms": [
-        "ios"
-      ]
+      "note": "公演ページの参戦レポ"
     },
     "report.others": {
       "ja": "みんなの参戦レポ",
       "ko": "모두의 참전 후기",
-      "note": "見出し・画面の題",
+      "note": "見出し・画面の題"
+    },
+    "report.read_note.a11y": {
+      "ja": "ブログを読む",
+      "ko": "블로그 읽기",
+      "note": "参戦レポの行を押したときの動作の読み上げ",
       "platforms": [
-        "ios"
+        "android"
       ]
     },
     "report.show_all": {
       "ja": "すべて見る",
       "ko": "모두 보기",
-      "note": "公演ページの参戦レポ",
+      "note": "公演ページの参戦レポ"
+    },
+    "report.sign_in_required": {
+      "ja": "ブログを書く・通報するにはログインが必要です。",
+      "ko": "블로그를 쓰거나 신고하려면 로그인해야 해요.",
+      "note": "ログインを促すダイアログの本文",
       "platforms": [
-        "ios"
+        "android"
       ]
     },
     "report.write": {
       "ja": "参戦レポを書く",
       "ko": "참전 후기 쓰기",
-      "note": "公演ページの参戦レポ",
-      "platforms": [
-        "ios"
-      ]
+      "note": "公演ページの参戦レポ"
     },
     "sale_edit.all_shows": {
       "ja": "未選択 = 全公演が対象",
@@ -1975,13 +1915,18 @@
         "ios"
       ]
     },
+    "sale_edit.all_shows_footer": {
+      "ja": "選択が無ければ全公演が対象になります。",
+      "ko": "선택하지 않으면 모든 공연이 대상이에요.",
+      "note": "対象公演の説明",
+      "platforms": [
+        "android"
+      ]
+    },
     "sale_edit.dates": {
       "ja": "日程",
       "ko": "일정",
-      "note": "見出し",
-      "platforms": [
-        "ios"
-      ]
+      "note": "見出し"
     },
     "sale_edit.dates_footer": {
       "ja": "YYYY-MM-DD、または時刻つき YYYY-MM-DD HH:MM。1 つも入力が無いと保存できません。",
@@ -1991,12 +1936,33 @@
         "ios"
       ]
     },
+    "sale_edit.dates_format": {
+      "ja": "YYYY-MM-DD または YYYY-MM-DD HH:MM で入力してください。",
+      "ko": "YYYY-MM-DD 또는 YYYY-MM-DD HH:MM 형식으로 입력해 주세요.",
+      "note": "日程の説明",
+      "platforms": [
+        "android"
+      ]
+    },
     "sale_edit.delete": {
       "ja": "この受付を削除",
       "ko": "이 접수 삭제",
-      "note": "ボタン",
+      "note": "ボタン"
+    },
+    "sale_edit.delete_ask.message": {
+      "ja": "この操作は取り消せません。",
+      "ko": "이 작업은 되돌릴 수 없어요.",
+      "note": "確認の本文",
       "platforms": [
-        "ios"
+        "android"
+      ]
+    },
+    "sale_edit.delete_ask.title": {
+      "ja": "受付を削除しますか？",
+      "ko": "접수를 삭제할까요?",
+      "note": "確認の題",
+      "platforms": [
+        "android"
       ]
     },
     "sale_edit.delete_confirm.message": {
@@ -2024,10 +1990,7 @@
     "sale_edit.ends": {
       "ja": "申込締切",
       "ko": "신청 마감",
-      "note": "入力欄",
-      "platforms": [
-        "ios"
-      ]
+      "note": "入力欄"
     },
     "sale_edit.links": {
       "ja": "リンク・補足",
@@ -2045,6 +2008,14 @@
         "ios"
       ]
     },
+    "sale_edit.name_field": {
+      "ja": "受付名 (例: 先行抽選)",
+      "ko": "접수 이름 (예: 선행 추첨)",
+      "note": "入力欄",
+      "platforms": [
+        "android"
+      ]
+    },
     "sale_edit.no_shows": {
       "ja": "公演が未登録です",
       "ko": "등록된 공연이 없어요",
@@ -2059,6 +2030,14 @@
       "note": "入力欄",
       "platforms": [
         "ios"
+      ]
+    },
+    "sale_edit.result_field": {
+      "ja": "当落発表 (抽選のみ)",
+      "ko": "추첨 결과 발표 (추첨만)",
+      "note": "入力欄",
+      "platforms": [
+        "android"
       ]
     },
     "sale_edit.selected_shows": {
@@ -2078,42 +2057,35 @@
     "sale_edit.shows": {
       "ja": "対象公演",
       "ko": "대상 공연",
-      "note": "見出し",
+      "note": "見出し"
+    },
+    "sale_edit.shows_failed": {
+      "ja": "この公演の一覧を読み込めませんでした",
+      "ko": "공연 목록을 불러오지 못했어요",
+      "note": "対象公演の一覧が出せないとき",
       "platforms": [
-        "ios"
+        "android"
       ]
     },
     "sale_edit.source_url": {
       "ja": "出典 URL (必須)",
       "ko": "출처 URL (필수)",
-      "note": "入力欄",
-      "platforms": [
-        "ios"
-      ]
+      "note": "入力欄"
     },
     "sale_edit.starts": {
       "ja": "受付開始",
       "ko": "접수 시작",
-      "note": "入力欄",
-      "platforms": [
-        "ios"
-      ]
+      "note": "入力欄"
     },
     "sale_edit.update": {
       "ja": "受付を編集",
       "ko": "접수 편집",
-      "note": "画面の題",
-      "platforms": [
-        "ios"
-      ]
+      "note": "画面の題"
     },
     "sale_edit.url": {
       "ja": "申込 URL",
       "ko": "신청 URL",
-      "note": "入力欄",
-      "platforms": [
-        "ios"
-      ]
+      "note": "入力欄"
     },
     "setlist.all_cast": {
       "ja": "全員",
@@ -2126,18 +2098,12 @@
     "setlist.double_encore": {
       "ja": "ダブルアンコール",
       "ko": "더블 앙코르",
-      "note": "セトリの区切り",
-      "platforms": [
-        "ios"
-      ]
+      "note": "セトリの区切り"
     },
     "setlist.encore": {
       "ja": "アンコール",
       "ko": "앙코르",
-      "note": "セトリの区切り",
-      "platforms": [
-        "ios"
-      ]
+      "note": "セトリの区切り"
     },
     "setlist.glowsticks": {
       "ja": "折ったサイリウムの本数",
@@ -2150,26 +2116,17 @@
     "setlist.main_section": {
       "ja": "本編",
       "ko": "본편",
-      "note": "アンコールの前の部",
-      "platforms": [
-        "ios"
-      ]
+      "note": "アンコールの前の部"
     },
     "setlist.make_card": {
       "ja": "感想カードを作る",
       "ko": "감상 카드 만들기",
-      "note": "セトリの行",
-      "platforms": [
-        "ios"
-      ]
+      "note": "セトリの行"
     },
     "setlist.view_list": {
       "ja": "一覧",
       "ko": "목록",
-      "note": "セトリの見せ方の切り替え",
-      "platforms": [
-        "ios"
-      ]
+      "note": "セトリの見せ方の切り替え"
     },
     "setlist.view_matrix": {
       "ja": "歌唱表",
@@ -2182,10 +2139,7 @@
     "setlist_edit.add_song": {
       "ja": "曲を追加",
       "ko": "곡 추가",
-      "note": "行を足すボタン",
-      "platforms": [
-        "ios"
-      ]
+      "note": "行を足すボタン"
     },
     "setlist_edit.clear.message": {
       "args": [
@@ -2204,9 +2158,20 @@
     "setlist_edit.clear.title": {
       "ja": "セトリを全削除しますか?",
       "ko": "세트리스트를 모두 삭제할까요?",
-      "note": "確かめの題",
+      "note": "確かめの題"
+    },
+    "setlist_edit.clear_all.message": {
+      "args": [
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "ja": "この公演のセトリ {count} 件をすべて削除します。この操作は取り消せません。",
+      "ko": "이 공연의 세트리스트 {count}건을 모두 삭제해요. 이 작업은 되돌릴 수 없어요.",
+      "note": "確認の本文",
       "platforms": [
-        "ios"
+        "android"
       ]
     },
     "setlist_edit.load_failed": {
@@ -2218,18 +2183,12 @@
       ],
       "ja": "セトリ読み込み失敗: {reason}",
       "ko": "세트리스트를 불러오지 못했어요: {reason}",
-      "note": "reason は OS のエラー文",
-      "platforms": [
-        "ios"
-      ]
+      "note": "reason は OS のエラー文"
     },
     "setlist_edit.no_performers": {
       "ja": "(出演者なし — タップで追加)",
       "ko": "(출연자 없음 — 탭해서 추가)",
-      "note": "出演者をまだ選んでいない行",
-      "platforms": [
-        "ios"
-      ]
+      "note": "出演者をまだ選んでいない行"
     },
     "setlist_edit.performers": {
       "ja": "出演者",
@@ -2239,13 +2198,18 @@
         "ios"
       ]
     },
+    "setlist_edit.pick_performers": {
+      "ja": "出演者を選択",
+      "ko": "출연자 선택",
+      "note": "セトリの 1 行の出演者を選ぶシートの題。後ろに (人数) が付く",
+      "platforms": [
+        "android"
+      ]
+    },
     "setlist_edit.pick_song": {
       "ja": "(曲を選択)",
       "ko": "(곡 선택)",
-      "note": "曲をまだ選んでいない行",
-      "platforms": [
-        "ios"
-      ]
+      "note": "曲をまだ選んでいない行"
     },
     "setlist_edit.song_missing": {
       "args": [
@@ -2264,42 +2228,43 @@
     "setlist_edit.title": {
       "ja": "セトリ編集",
       "ko": "세트리스트 편집",
-      "note": "画面の題",
+      "note": "画面の題"
+    },
+    "setlist_edit.unselected_rows": {
+      "ja": "曲が未選択の行があります",
+      "ko": "곡을 고르지 않은 줄이 있어요",
+      "note": "保存できない理由",
       "platforms": [
-        "ios"
+        "android"
       ]
     },
     "share.action": {
       "ja": "シェアする",
       "ko": "공유하기",
-      "note": "ボタン",
+      "note": "ボタン"
+    },
+    "share.button.a11y": {
+      "ja": "シェア",
+      "ko": "공유",
+      "note": "シェアのボタンの読み上げ",
       "platforms": [
-        "ios"
+        "android"
       ]
     },
     "share.card_print_note": {
       "ja": "読み取るとアプリの名刺入れに入ります。アプリが無ければ Web で開きます。",
       "ko": "스캔하면 앱의 명함첩에 들어가요. 앱이 없으면 웹에서 열려요.",
-      "note": "紙の P名刺の裏、QR の横に刷る案内",
-      "platforms": [
-        "ios"
-      ]
+      "note": "紙の P名刺の裏、QR の横に刷る案内"
     },
     "share.collection.badge": {
       "ja": "楽曲回収率",
       "ko": "곡 회수율",
-      "note": "回収率カードの札",
-      "platforms": [
-        "ios"
-      ]
+      "note": "回収率カードの札"
     },
     "share.collection.heading": {
       "ja": "ライブで聴けた曲",
       "ko": "라이브에서 들은 곡",
-      "note": "回収率カードの見出し",
-      "platforms": [
-        "ios"
-      ]
+      "note": "回収率カードの見出し"
     },
     "share.collection.idol": {
       "args": [
@@ -2314,18 +2279,12 @@
       ],
       "ja": "{collected}/{all}曲",
       "ko": "{collected}/{all}곡",
-      "note": "回収率カードの担当の行",
-      "platforms": [
-        "ios"
-      ]
+      "note": "回収率カードの担当の行"
     },
     "share.collection.title": {
       "ja": "回収率をシェア",
       "ko": "회수율 공유하기",
-      "note": "シートの題",
-      "platforms": [
-        "ios"
-      ]
+      "note": "シートの題"
     },
     "share.collection.total": {
       "args": [
@@ -2340,50 +2299,119 @@
       ],
       "ja": "{collected} / {all} 曲を回収",
       "ko": "{collected} / {all}곡 회수",
-      "note": "回収率カード",
-      "platforms": [
-        "ios"
-      ]
+      "note": "回収率カード"
     },
     "share.comment.eyebrow": {
       "ja": "セトリの感想",
       "ko": "세트리스트 감상",
-      "note": "感想カードの見出し",
-      "platforms": [
-        "ios"
-      ]
+      "note": "感想カードの見出し"
     },
     "share.comment.heading": {
       "ja": "この曲の感想",
       "ko": "이 곡의 감상",
-      "note": "入力欄の見出し",
-      "platforms": [
-        "ios"
-      ]
+      "note": "入力欄の見出し"
     },
     "share.comment.placeholder": {
       "ja": "最高だった！ 泣いた…など",
       "ko": "최고였다! 울었다… 등",
-      "note": "入力欄の例",
-      "platforms": [
-        "ios"
-      ]
+      "note": "入力欄の例"
     },
     "share.comment.sample": {
       "ja": "ここに感想が入ります",
       "ko": "여기에 감상이 들어가요",
-      "note": "感想を書く前のカードの見本",
+      "note": "感想を書く前のカードの見本"
+    },
+    "share.intro.app": {
+      "ja": "もっと遊ぶなら 本家アプリ",
+      "ko": "더 즐기려면 원조 앱으로",
+      "note": "姉妹アプリの案内",
       "platforms": [
-        "ios"
+        "android"
+      ]
+    },
+    "share.intro.app_search": {
+      "ja": "Google Playで「イントロクイズ」",
+      "ko": "Google Play에서 “イントロクイズ”",
+      "note": "姉妹アプリの案内。「イントロクイズ」はストアでの検索語なので訳さない",
+      "platforms": [
+        "android"
+      ],
+      "verbatim_ok": true
+    },
+    "share.intro.combo": {
+      "ja": "最大コンボ",
+      "ko": "최대 콤보",
+      "note": "イントロドンの結果の画像",
+      "platforms": [
+        "android"
+      ]
+    },
+    "share.intro.grade_close": {
+      "ja": "もう少し！",
+      "ko": "조금만 더!",
+      "note": "4 割以上の評価",
+      "platforms": [
+        "android"
+      ]
+    },
+    "share.intro.grade_good": {
+      "ja": "なかなか！",
+      "ko": "꽤 잘했어요!",
+      "note": "6 割以上の評価",
+      "platforms": [
+        "android"
+      ]
+    },
+    "share.intro.grade_great": {
+      "ja": "すごい！",
+      "ko": "대단해요!",
+      "note": "8 割以上の評価",
+      "platforms": [
+        "android"
+      ]
+    },
+    "share.intro.grade_perfect": {
+      "ja": "パーフェクト！",
+      "ko": "퍼펙트!",
+      "note": "全問正解の評価",
+      "platforms": [
+        "android"
+      ]
+    },
+    "share.intro.grade_practice": {
+      "ja": "練習あるのみ！",
+      "ko": "더 연습해 봐요!",
+      "note": "4 割未満の評価",
+      "platforms": [
+        "android"
+      ]
+    },
+    "share.intro.more": {
+      "args": [
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "ja": "ほか {count}曲",
+      "ko": "외 {count}곡",
+      "note": "載せきれなかった曲の数",
+      "platforms": [
+        "android"
+      ]
+    },
+    "share.intro.rate": {
+      "ja": "正解率",
+      "ko": "정답률",
+      "note": "イントロドンの結果の画像",
+      "platforms": [
+        "android"
       ]
     },
     "share.other": {
       "ja": "その他でシェア",
       "ko": "다른 앱으로 공유",
-      "note": "メニュー",
-      "platforms": [
-        "ios"
-      ]
+      "note": "メニュー"
     },
     "share.photos_denied": {
       "ja": "写真への保存が許可されていません。設定アプリの「写真」から許可してください。",
@@ -2396,10 +2424,7 @@
     "share.post_to_x": {
       "ja": "X にポスト",
       "ko": "X에 게시",
-      "note": "メニュー",
-      "platforms": [
-        "ios"
-      ]
+      "note": "メニュー"
     },
     "share.preparing": {
       "ja": "画像を準備中…",
@@ -2409,90 +2434,57 @@
     "share.profile.career": {
       "ja": "P歴",
       "ko": "P 경력",
-      "note": "P名刺の画像の欄の名前。幅が狭い",
-      "platforms": [
-        "ios"
-      ]
+      "note": "P名刺の画像の欄の名前。幅が狭い"
     },
     "share.profile.contact": {
       "ja": "連絡先",
       "ko": "연락처",
-      "note": "P名刺の画像の欄の名前。幅が狭い",
-      "platforms": [
-        "ios"
-      ]
+      "note": "P名刺の画像の欄の名前。幅が狭い"
     },
     "share.profile.month": {
       "ja": "月",
       "ko": "월",
-      "note": "P名刺の画像の表の頭",
-      "platforms": [
-        "ios"
-      ]
+      "note": "P名刺の画像の表の頭"
     },
     "share.profile.name": {
       "ja": "氏名",
       "ko": "이름",
-      "note": "P名刺の画像 (履歴書の様式) の欄の名前。幅が狭い",
-      "platforms": [
-        "ios"
-      ]
+      "note": "P名刺の画像 (履歴書の様式) の欄の名前。幅が狭い"
     },
     "share.profile.photo": {
       "ja": "写真をはる位置",
       "ko": "사진 붙이는 곳",
-      "note": "証明写真の枠の中",
-      "platforms": [
-        "ios"
-      ]
+      "note": "証明写真の枠の中"
     },
     "share.profile.photo_size": {
       "ja": "縦 36〜40mm\n横 24〜30mm",
       "ko": "세로 36~40mm\n가로 24~30mm",
-      "note": "証明写真の枠の中",
-      "platforms": [
-        "ios"
-      ]
+      "note": "証明写真の枠の中"
     },
     "share.profile.year": {
       "ja": "年",
       "ko": "년",
-      "note": "P名刺の画像の表の頭",
-      "platforms": [
-        "ios"
-      ]
+      "note": "P名刺の画像の表の頭"
     },
     "share.rank_first": {
       "ja": "1 位",
       "ko": "1위",
-      "note": "年まとめの札",
-      "platforms": [
-        "ios"
-      ]
+      "note": "年まとめの札"
     },
     "share.ratio.portrait": {
       "ja": "縦長",
       "ko": "세로형",
-      "note": "画像の形",
-      "platforms": [
-        "ios"
-      ]
+      "note": "画像の形"
     },
     "share.ratio.square": {
       "ja": "正方形",
       "ko": "정사각형",
-      "note": "画像の形",
-      "platforms": [
-        "ios"
-      ]
+      "note": "画像の形"
     },
     "share.ratio.story": {
       "ja": "ストーリーズ",
       "ko": "스토리",
-      "note": "画像の形",
-      "platforms": [
-        "ios"
-      ]
+      "note": "画像の形"
     },
     "share.render_failed.message": {
       "ja": "もう一度試すか、アプリを再起動してください。",
@@ -2506,6 +2498,14 @@
       "ja": "シェア画像の生成に失敗しました",
       "ko": "공유 이미지를 만들지 못했어요",
       "note": "失敗の題"
+    },
+    "share.save_error": {
+      "ja": "保存に失敗しました",
+      "ko": "저장하지 못했어요",
+      "note": "画像の保存の失敗",
+      "platforms": [
+        "android"
+      ]
     },
     "share.save_failed": {
       "ja": "保存できませんでした。もう一度試してください。",
@@ -2529,6 +2529,22 @@
       "note": "シェアする画像の画面",
       "platforms": [
         "ios"
+      ]
+    },
+    "share.saved_file": {
+      "ja": "画像を保存しました",
+      "ko": "이미지를 저장했어요",
+      "note": "選んだ場所に画像を保存したとき",
+      "platforms": [
+        "android"
+      ]
+    },
+    "share.saved_pictures": {
+      "ja": "ピクチャに保存しました",
+      "ko": "사진 폴더에 저장했어요",
+      "note": "端末の Pictures フォルダに画像を保存したとき",
+      "platforms": [
+        "android"
       ]
     },
     "share.setlist.background": {
@@ -2598,26 +2614,17 @@
     "share.tag.added": {
       "ja": "タグを追加しました！",
       "ko": "태그를 추가했어요!",
-      "note": "カードの見出し",
-      "platforms": [
-        "ios"
-      ]
+      "note": "カードの見出し"
     },
     "share.tag.done": {
       "ja": "タグを付けました！",
       "ko": "태그를 달았어요!",
-      "note": "タグを付け終えた画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "タグを付け終えた画面"
     },
     "share.tag.prompt": {
       "ja": "せっかくなのでカードでシェアしませんか？",
       "ko": "카드로 공유해 볼까요?",
-      "note": "シェアする画像の画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "シェアする画像の画面"
     },
     "show_count": {
       "args": [
@@ -2628,25 +2635,24 @@
       ],
       "ja": "{count}公演",
       "ko": "공연 {count}회",
-      "note": "公演の数",
-      "platforms": [
-        "ios"
-      ]
+      "note": "公演の数"
     },
     "write.attendance": {
       "ja": "参加の記録",
       "ko": "참가 기록",
-      "note": "保存に失敗したときの「〇〇に失敗しました」に入る名前",
-      "platforms": [
-        "ios"
-      ]
+      "note": "保存に失敗したときの「〇〇に失敗しました」に入る名前"
     },
     "write.favorite": {
       "ja": "お気に入りの記録",
       "ko": "즐겨찾기 기록",
-      "note": "同上",
+      "note": "同上"
+    },
+    "write.glowsticks": {
+      "ja": "サイリウムの記録",
+      "ko": "사이리움 기록",
+      "note": "保存に失敗したときの「何の記録か」",
       "platforms": [
-        "ios"
+        "android"
       ]
     },
     "write.owned": {
@@ -2660,26 +2666,17 @@
     "write.owned_disc": {
       "ja": "円盤の記録",
       "ko": "영상 디스크 기록",
-      "note": "同上",
-      "platforms": [
-        "ios"
-      ]
+      "note": "同上"
     },
     "write.seat": {
       "ja": "座席の記録",
       "ko": "좌석 기록",
-      "note": "同上",
-      "platforms": [
-        "ios"
-      ]
+      "note": "同上"
     },
     "write.seen": {
       "ja": "見た記録",
       "ko": "관람 기록",
-      "note": "同上。会場や配信で見た記録",
-      "platforms": [
-        "ios"
-      ]
+      "note": "同上。会場や配信で見た記録"
     }
   }
 }

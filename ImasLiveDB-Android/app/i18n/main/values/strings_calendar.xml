@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/calendar.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="ja" tools:ignore="MissingTranslation">
+    <!-- calendar.all_day: 時刻の無い予定 -->
+    <string name="calendar_all_day">終日</string>
+    <!-- calendar.calendar_label: 端末のカレンダーのこと (横に払うボタン・予定の項目名) -->
+    <string name="calendar_calendar_label">カレンダー</string>
+    <!-- calendar.count: 予定や記録の数 -->
+    <plurals name="calendar_count">
+        <item quantity="other">%1$,d件</item>
+    </plurals>
+    <!-- calendar.day.action.setlist: 公演の行を横に払うと出るボタン。その公演のセトリを開く -->
+    <string name="calendar_day_action_setlist">セトリ</string>
+    <!-- calendar.day.anniversary_first: 記念日の行。始まった年の当日 -->
+    <string name="calendar_day_anniversary_first">%1$s (初日)</string>
+    <!-- calendar.day.anniversary_origin: 記念日の行の 2 行目。year は始まった年 -->
+    <string name="calendar_day_anniversary_origin">%1$s 起点</string>
+    <!-- calendar.day.anniversary_years: 記念日の行 -->
+    <string name="calendar_day_anniversary_years">%1$d周年 ・ %2$s</string>
+    <!-- calendar.day.birthday: 誕生日の行。name はアイドル・事務員の名前 -->
+    <string name="calendar_day_birthday">%1$s 誕生日</string>
+    <!-- calendar.day.empty.message: 選んだ日に何も無いときの説明 -->
+    <string name="calendar_day_empty_message">この日はライブ・リリース・誕生日の記録がありません</string>
+    <!-- calendar.day.empty.title: 選んだ日に何も無いとき -->
+    <string name="calendar_day_empty_title">イベントなし</string>
+    <!-- calendar.day.event_count: 選んだ日の見出しの下の数 -->
+    <plurals name="calendar_day_event_count">
+        <item quantity="other">%1$,d件のイベント</item>
+    </plurals>
+    <!-- calendar.day.ticket_archive_note: 配信の名前の下の説明 -->
+    <string name="calendar_day_ticket_archive_note">見逃し配信アーカイブ</string>
+    <!-- calendar.day.ticket_deadline_note: 受付の名前の下の説明 -->
+    <string name="calendar_day_ticket_deadline_note">チケット申込の締切</string>
+    <!-- calendar.day.ticket_lottery_note: 受付の名前の下の説明 -->
+    <string name="calendar_day_ticket_lottery_note">チケット当落発表</string>
+    <!-- calendar.export.title: 公演を端末のカレンダーへ足す確認の見出し -->
+    <string name="calendar_export_title">カレンダーに追加</string>
+    <!-- calendar.filter.anniversary: 絞り込みの名前、「何の日」の見出し -->
+    <string name="calendar_filter_anniversary">記念日</string>
+    <!-- calendar.filter.birthday: 絞り込みの名前、「何の日」の見出し -->
+    <string name="calendar_filter_birthday">誕生日</string>
+    <!-- calendar.filter.release: 絞り込みの名前、曲名が無いときの帯の文字 -->
+    <string name="calendar_filter_release">リリース</string>
+    <!-- calendar.filter.show: 絞り込みの名前 -->
+    <string name="calendar_filter_show">公演</string>
+    <!-- calendar.filter.staff: 絞り込みの名前。事務員の誕生日 -->
+    <string name="calendar_filter_staff">事務員</string>
+    <!-- calendar.full_date: 記念日が始まった日 -->
+    <string name="calendar_full_date">%1$s年%2$d月%3$d日</string>
+    <!-- calendar.mode.month: 月と週の切り替え -->
+    <string name="calendar_mode_month">月</string>
+    <!-- calendar.mode.week: 月と週の切り替え -->
+    <string name="calendar_mode_week">週</string>
+    <!-- calendar.month_title: 月のカレンダーの見出し -->
+    <string name="calendar_month_title">%1$s年 %2$d月</string>
+    <!-- calendar.next_day: 読み上げ -->
+    <string name="calendar_next_day">次の日</string>
+    <!-- calendar.next_month: 読み上げ -->
+    <string name="calendar_next_month">次の月</string>
+    <!-- calendar.next_week: 読み上げ -->
+    <string name="calendar_next_week">次の週</string>
+    <!-- calendar.on_this_day.action: 選んだ日の過去の出来事を開くボタン -->
+    <string name="calendar_on_this_day_action">何の日？</string>
+    <!-- calendar.on_this_day.empty.message: 「何の日」に何も無いときの説明 -->
+    <string name="calendar_on_this_day_empty_message">この日にあった記念日・ライブ・リリースはまだ記録がありません</string>
+    <!-- calendar.on_this_day.empty.title: 「何の日」に何も無いとき -->
+    <string name="calendar_on_this_day_empty_title">記録なし</string>
+    <!-- calendar.on_this_day.share.a11y: 共有のボタンの読み上げ -->
+    <string name="calendar_on_this_day_share_a11y">この日をシェア</string>
+    <!-- calendar.on_this_day.share_with_image: 共有のメニュー -->
+    <string name="calendar_on_this_day_share_with_image">画像を付けてシェア</string>
+    <!-- calendar.on_this_day.title: 画面の題 -->
+    <string name="calendar_on_this_day_title">何の日</string>
+    <!-- calendar.people_count: 誕生日のアイドルの数 -->
+    <plurals name="calendar_people_count">
+        <item quantity="other">%1$,d人</item>
+    </plurals>
+    <!-- calendar.previous_day: 読み上げ -->
+    <string name="calendar_previous_day">前の日</string>
+    <!-- calendar.previous_month: 読み上げ -->
+    <string name="calendar_previous_month">前の月</string>
+    <!-- calendar.previous_week: 読み上げ -->
+    <string name="calendar_previous_week">前の週</string>
+    <!-- calendar.selected.no_entries: 選んだ日に何もないとき -->
+    <string name="calendar_selected_no_entries">この日の記録はありません</string>
+    <!-- calendar.selected.open.a11y: 日付の行を押したときの動作の読み上げ -->
+    <string name="calendar_selected_open_a11y">この日の詳細</string>
+    <!-- calendar.song_count: この日に出た曲の数 -->
+    <plurals name="calendar_song_count">
+        <item quantity="other">%1$,d曲</item>
+    </plurals>
+    <!-- calendar.ticket.archives: 見出し。配信の見逃しを見られる公演 -->
+    <string name="calendar_ticket_archives">見られるアーカイブ</string>
+    <!-- calendar.ticket.awaiting: 見出し -->
+    <string name="calendar_ticket_awaiting">結果待ち</string>
+    <!-- calendar.ticket.none.message: チケットの一覧が空のとき -->
+    <string name="calendar_ticket_none_message">いま受付中・これから受付・結果待ち・見られるアーカイブのいずれもありません。</string>
+    <!-- calendar.ticket.none.title: チケットの一覧が空のとき -->
+    <string name="calendar_ticket_none_title">チケットの予定はありません</string>
+    <!-- calendar.ticket.open: 見出し -->
+    <string name="calendar_ticket_open">受付中</string>
+    <!-- calendar.ticket.title: チケットの一覧の題、絞り込みの名前 -->
+    <string name="calendar_ticket_title">チケット</string>
+    <!-- calendar.ticket.upcoming: 見出し -->
+    <string name="calendar_ticket_upcoming">これから受付</string>
+    <!-- calendar.year_report.a11y: 右上のボタンの読み上げ。year は西暦 -->
+    <string name="calendar_year_report_a11y">%1$s 年の P 活動報告</string>
+    <!-- calendar.years_ago: 「何の日」の行。year は西暦 -->
+    <string name="calendar_years_ago">%1$s年 ・ %2$d年前</string>
+</resources>

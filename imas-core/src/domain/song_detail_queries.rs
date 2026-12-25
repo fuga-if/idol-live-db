@@ -29,6 +29,7 @@
 use crate::domain::credit_names::{canonical_credit_key, split_credits};
 use crate::domain::date_display::year_range;
 use crate::domain::display_join::non_empty;
+use crate::domain::display_language::{tr, trf};
 use crate::domain::snapshot::{Snapshot, Song};
 use crate::domain::text_search_index::FoldedNeedle;
 use std::cmp::Reverse;
@@ -458,7 +459,7 @@ pub fn songs_by_creator(snap: &Snapshot, name: &str) -> Vec<SongWithRolesRecord>
         .into_iter()
         .filter_map(|i| {
             let s = &snap.songs[i as usize];
-            let roles: Vec<String> = [("作曲", &s.composer), ("作詞", &s.lyricist), ("編曲", &s.arranger)]
+            let roles: Vec<String> = [(tr("作曲"), &s.composer), (tr("作詞"), &s.lyricist), (tr("編曲"), &s.arranger)]
                 .into_iter()
                 .filter(|(_, field)| names_person(field))
                 .map(|(label, _)| label.to_string())
@@ -621,7 +622,7 @@ pub const FIRST_PERFORMANCE_LABEL: &str = "初披露";
 
 /// 何回目かの言い方 (1 は初披露)。
 pub fn performance_ordinal_label(ordinal: u32) -> String {
-    if ordinal <= 1 { FIRST_PERFORMANCE_LABEL.to_string() } else { format!("{ordinal} 回目") }
+    if ordinal <= 1 { tr(FIRST_PERFORMANCE_LABEL).to_string() } else { trf("{ordinal} 回目", &[("ordinal", &ordinal)]) }
 }
 
 /// CD シリーズ別アルバム一覧 (fetchAlbumsAsync)。MIN(release_date) 降順。

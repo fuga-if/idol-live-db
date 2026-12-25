@@ -15,6 +15,8 @@ import com.fugaif.imaslivedb.data.edit.putClearable
 import com.fugaif.imaslivedb.data.model.Brand
 import com.fugaif.imaslivedb.data.model.Idol
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import kotlinx.coroutines.launch
 import uniffi.imas_core.themeNormalizedHex
 
@@ -147,7 +149,7 @@ fun IdolEditScreen(
     }
 
     MasterEditScaffold(
-        title = "アイドル編集",
+        title = L10n.Idols.editScreen.resolve(),
         // iOS の保存ボタンは isSaving 以外で無効化しない。ここだけ厳しくすると
         // 「iOS では保存できるのに Android では保存できない」ズレになるので揃える。
         canSave = true,
@@ -155,24 +157,24 @@ fun IdolEditScreen(
         onCancel = onDismiss,
         onSave = { save() }
     ) {
-        EditSection("名前") {
+        EditSection(L10n.Idols.editName.resolve()) {
             EditReadonlyRow("ID", original.id)
-            EditTextField("名前", name, { name = it })
-            EditTextField("カナ", nameKana, { nameKana = it })
-            EditTextField("ローマ字", nameRomaji, { nameRomaji = it })
-            EditTextField("別名 (カンマ区切り)", aliases, { aliases = it })
+            EditTextField(L10n.Idols.editName.resolve(), name, { name = it })
+            EditTextField(L10n.Idols.editKana.resolve(), nameKana, { nameKana = it })
+            EditTextField(L10n.Idols.editRomaji.resolve(), nameRomaji, { nameRomaji = it })
+            EditTextField(L10n.Idols.editAliases.resolve(), aliases, { aliases = it })
         }
-        EditSection("分類") {
-            EditDropdownField("ブランド", brandOptions, brandId) { brandId = it }
-            EditTextField("属性 (cute/cool/passion 等)", attribute, { attribute = it })
-            EditStepperRow("並び順", sortOrder, 0..9999) { sortOrder = it }
+        EditSection(L10n.Idols.editCategory.resolve()) {
+            EditDropdownField(L10n.Events.infoBrand.resolve(), brandOptions, brandId) { brandId = it }
+            EditTextField(L10n.Idols.editAttribute.resolve(), attribute, { attribute = it })
+            EditStepperRow(L10n.Events.editSortOrder.resolve(), sortOrder, 0..9999) { sortOrder = it }
         }
-        EditSection("プロフィール", footer = "カラーは #RRGGBB。# を省いても保存時に補います。") {
-            EditTextField("カラー (#hex)", color, { color = it })
-            EditTextField("誕生日 (MM-DD)", birthday, { birthday = it })
-            EditTextField("血液型", bloodType, { bloodType = it })
-            EditTextField("出身地", birthPlace, { birthPlace = it })
-            EditTextField("実装日 (YYYY-MM-DD)", debutDate, { debutDate = it })
+        EditSection(L10n.Idols.tabProfile.resolve(), footer = L10n.Idols.editColorFooter.resolve()) {
+            EditTextField(L10n.Idols.editColor.resolve(), color, { color = it })
+            EditTextField(L10n.Idols.editBirthday.resolve(), birthday, { birthday = it })
+            EditTextField(L10n.Idols.editBloodType.resolve(), bloodType, { bloodType = it })
+            EditTextField(L10n.Idols.editBirthPlace.resolve(), birthPlace, { birthPlace = it })
+            EditTextField(L10n.Idols.editDebutDate.resolve(), debutDate, { debutDate = it })
         }
     }
 

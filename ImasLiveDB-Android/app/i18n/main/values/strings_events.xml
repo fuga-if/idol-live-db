@@ -1,12 +1,498 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 生成物: i18n/catalog/events.json → python3 tools/i18n/i18n.py generate。手で直さない -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="ja" tools:ignore="MissingTranslation">
+    <!-- events.attendance.all_live: 全公演にまとめて現地参加を付ける行 -->
+    <string name="events_attendance_all_live">全公演に現地参加</string>
+    <!-- events.attendance.footer_short: 参加の記録のシートの説明 -->
+    <string name="events_attendance_footer_short">公演ごとに参加形態を選べます。現地と配信のように複数付けられます。回収率には現地参加だけが数えられます。</string>
     <!-- events.attendance.title: シートの題 -->
     <string name="events_attendance_title">参加した公演</string>
-    <!-- events.poll_image.empty: シェアする画像の画面 -->
-    <string name="events_poll_image_empty">開催中のお題がありません</string>
+    <!-- events.cast.count: 人数 -->
+    <plurals name="events_cast_count">
+        <item quantity="other">%1$,d名</item>
+    </plurals>
+    <!-- events.cast.full: ブランドの全員が出演したとき -->
+    <string name="events_cast_full">全員集合！</string>
+    <!-- events.cast.guest: 出演者の役割 -->
+    <string name="events_cast_guest">ゲスト</string>
+    <!-- events.cast.lead: 出演者の役割 -->
+    <string name="events_cast_lead">主演</string>
+    <!-- events.cast.ratio: 出演した人数/ブランドの人数 -->
+    <string name="events_cast_ratio">%1$d/%2$d 名</string>
+    <!-- events.costume.count: 衣装の数 -->
+    <plurals name="events_costume_count">
+        <item quantity="other">%1$,d 着</item>
+    </plurals>
+    <!-- events.costume.header: 見出し -->
+    <string name="events_costume_header">衣装</string>
+    <!-- events.costume.individual: 1 人だけの衣装をまとめた行 -->
+    <string name="events_costume_individual">個別衣装</string>
+    <!-- events.costume.show_count: 衣装を着た公演の数 -->
+    <plurals name="events_costume_show_count">
+        <item quantity="other">%1$,d 公演で着用</item>
+    </plurals>
+    <!-- events.count: 件数 -->
+    <plurals name="events_count">
+        <item quantity="other">%1$,d件</item>
+    </plurals>
+    <!-- events.credit.footer_settings: セトリを入れた人の一覧の下の説明 -->
+    <string name="events_credit_footer_settings">名前は、入れた人が設定で「公演ページに名前を載せる」を選んだときだけ出ます。</string>
+    <!-- events.credit.names_and: 名前を載せる人と、載せない人の数 -->
+    <plurals name="events_credit_names_and">
+        <item quantity="other">%1$s ほか %2$,d 人</item>
+    </plurals>
+    <!-- events.credit.role_lyrics: 公演ページの、セトリを入れた人の節 -->
+    <string name="events_credit_role_lyrics">歌詞入力</string>
+    <!-- events.credit.role_performers: 公演ページの、セトリを入れた人の節 -->
+    <string name="events_credit_role_performers">歌唱者</string>
+    <!-- events.credit.role_setlist: 公演ページの、セトリを入れた人の節 -->
+    <string name="events_credit_role_setlist">セトリ入力</string>
+    <!-- events.credit.title: 見出し -->
+    <string name="events_credit_title">このセトリを入れた人</string>
+    <!-- events.credit.unnamed: 名前を載せない人だけのとき -->
+    <plurals name="events_credit_unnamed">
+        <item quantity="other">%1$,d 人</item>
+    </plurals>
+    <!-- events.edit.bad_date: 保存できない理由 -->
+    <string name="events_edit_bad_date">日付は YYYY-MM-DD 形式で入力してください</string>
+    <!-- events.edit.basic: 編集画面の見出し -->
+    <string name="events_edit_basic">基本情報</string>
+    <!-- events.edit.delete: 確かめのボタン -->
+    <string name="events_edit_delete">削除する</string>
+    <!-- events.edit.event_name: 入力欄 -->
+    <string name="events_edit_event_name">イベント名</string>
+    <!-- events.edit.input_error.a11y: 誤りのある入力欄の読み上げ -->
+    <string name="events_edit_input_error_a11y">入力エラー</string>
+    <!-- events.edit.joint_brands: 入力欄 -->
+    <string name="events_edit_joint_brands">合同ブランド (カンマ区切り)</string>
+    <!-- events.edit.joint_brands_footer: 入力欄の下の説明 -->
+    <string name="events_edit_joint_brands_footer">合同ブランドはブランド ID をカンマ区切りで (例: 315,283)。</string>
+    <!-- events.edit.keep_kind: kind はサーバの種別の値 -->
+    <string name="events_edit_keep_kind">変更しない (%1$s)</string>
+    <!-- events.edit.kind: 入力欄 -->
+    <string name="events_edit_kind">種別</string>
+    <!-- events.edit.live_create: 画面の題・編集の種類 -->
+    <string name="events_edit_live_create">ライブを追加</string>
+    <!-- events.edit.live_update: 画面の題 -->
+    <string name="events_edit_live_update">ライブ編集</string>
+    <!-- events.edit.need_event_name: 保存できない理由 -->
+    <string name="events_edit_need_event_name">イベント名を入力してください</string>
+    <!-- events.edit.need_show_fields: 保存できない理由 -->
+    <string name="events_edit_need_show_fields">公演名と日付は必須です</string>
+    <!-- events.edit.no_id: 保存の失敗 -->
+    <string name="events_edit_no_id">保存に失敗しました (ID 未確定)</string>
+    <!-- events.edit.official_ticket_url: 入力欄 -->
+    <string name="events_edit_official_ticket_url">公式チケットページ URL</string>
+    <!-- events.edit.performer_type: 入力欄 -->
+    <string name="events_edit_performer_type">出演形態</string>
+    <!-- events.edit.sales_empty: チケット受付の一覧が空のとき -->
+    <string name="events_edit_sales_empty">受付は未登録です</string>
+    <!-- events.edit.sales_footer: チケット受付の一覧の下の説明 -->
+    <string name="events_edit_sales_footer">受付ごとの日程・当落・申込リンクは各行から編集します。</string>
+    <!-- events.edit.saving: 保存している間の覆い -->
+    <string name="events_edit_saving">保存中…</string>
+    <!-- events.edit.show_date: 入力欄 -->
+    <string name="events_edit_show_date">日付 (YYYY-MM-DD)</string>
+    <!-- events.edit.show_name: 入力欄 -->
+    <string name="events_edit_show_name">公演名</string>
+    <!-- events.edit.show_update: 画面の題 -->
+    <string name="events_edit_show_update">公演編集</string>
+    <!-- events.edit.sort_order: 並べる順番の数字 -->
+    <string name="events_edit_sort_order">並び順</string>
+    <!-- events.edit.start_time: 入力欄 -->
+    <string name="events_edit_start_time">開演時刻 (HH:mm)</string>
+    <!-- events.edit.ticket: 見出し -->
+    <string name="events_edit_ticket">チケット</string>
+    <!-- events.edit.unset: 選んでいないとき -->
+    <string name="events_edit_unset">未指定</string>
+    <!-- events.edit.venue_city: 入力欄 -->
+    <string name="events_edit_venue_city">会場所在地</string>
+    <!-- events.edit.venue_mode: 入力欄 -->
+    <string name="events_edit_venue_mode">会場の形態</string>
+    <!-- events.filter.attended: 絞り込みの札 -->
+    <string name="events_filter_attended">参加済み</string>
+    <!-- events.filter.clear: 絞り込みを全部外すボタン -->
+    <string name="events_filter_clear">フィルタを解除</string>
+    <!-- events.filter.excluded: 絞り込みの札。kind は種類の名前 -->
+    <string name="events_filter_excluded">除外: %1$s</string>
+    <!-- events.filter.favorite: 絞り込みの札 -->
+    <string name="events_filter_favorite">お気に入り</string>
+    <!-- events.filter.has_note: 絞り込みの札 -->
+    <string name="events_filter_has_note">メモあり</string>
+    <!-- events.filter.hide_stream: 絞り込みのスイッチと札 -->
+    <string name="events_filter_hide_stream">配信を除く</string>
+    <!-- events.filter.hide_stream_detail: スイッチの説明 -->
+    <string name="events_filter_hide_stream_detail">配信・番組だけのイベント (公演として開かれていないもの) を一覧から隠す</string>
+    <!-- events.filter.not_attended: 絞り込みの札 -->
+    <string name="events_filter_not_attended">未参加</string>
+    <!-- events.filter.note_only: 絞り込みのスイッチ -->
+    <string name="events_filter_note_only">メモがあるライブのみ</string>
+    <!-- events.filter.show_empty: 絞り込みのスイッチ -->
+    <string name="events_filter_show_empty">セトリ情報がないライブも表示</string>
+    <!-- events.filter.show_empty_chip: 効いている絞り込みの札 -->
+    <string name="events_filter_show_empty_chip">空イベントも表示</string>
+    <!-- events.filter.show_empty_detail: スイッチの説明 -->
+    <string name="events_filter_show_empty_detail">公演がまだ登録されていないライブを一覧に出す</string>
+    <!-- events.glowstick.footer: サイリウムの本数を直すシートの説明 -->
+    <string name="events_glowstick_footer">このセトリの「%1$s」で折った本数です。この端末の中だけに残ります。</string>
+    <!-- events.glowstick.unit: サイリウムの本数の単位 (数字の横) -->
+    <string name="events_glowstick_unit">本</string>
+    <!-- events.history.empty: セトリの編集履歴が空のとき -->
+    <string name="events_history_empty">まだ編集されていません</string>
+    <!-- events.info.brand: 項目名 -->
+    <string name="events_info_brand">ブランド</string>
+    <!-- events.info.capacity: 項目名 -->
+    <string name="events_info_capacity">キャパ</string>
+    <!-- events.info.capacity_value: 会場に入る人数 (桁区切り済み) -->
+    <string name="events_info_capacity_value">%1$s人</string>
+    <!-- events.info.cast: 数の札 -->
+    <string name="events_info_cast">キャスト</string>
+    <!-- events.info.date: 項目名 -->
+    <string name="events_info_date">日付</string>
+    <!-- events.info.lottery_result: date は日時 -->
+    <string name="events_info_lottery_result">当落発表 %1$s</string>
+    <!-- events.info.open_official_ticket: 公演ページの公演情報 -->
+    <string name="events_info_open_official_ticket">公式チケットページを開く</string>
+    <!-- events.info.open_sale: 公演ページの公演情報 -->
+    <string name="events_info_open_sale">申込ページを開く</string>
+    <!-- events.info.owns_disc: 印を付ける行 -->
+    <string name="events_info_owns_disc">このライブの円盤を持っている</string>
+    <!-- events.info.price_estimated: 価格の注記 -->
+    <string name="events_info_price_estimated">推定含む</string>
+    <!-- events.info.record_add: 公演ページの公演情報 -->
+    <string name="events_info_record_add">申込を記録</string>
+    <!-- events.info.record_change: 公演ページの公演情報 -->
+    <string name="events_info_record_change">記録を変える</string>
+    <!-- events.info.record_remove: 公演ページの公演情報 -->
+    <string name="events_info_record_remove">記録を外す</string>
+    <!-- events.info.sales: 見出し -->
+    <string name="events_info_sales">チケット受付</string>
+    <!-- events.info.sales_add: 公演ページの公演情報 -->
+    <string name="events_info_sales_add">受付を追加</string>
+    <!-- events.info.sales_empty: 公演ページの公演情報 -->
+    <string name="events_info_sales_empty">チケット受付は未登録です</string>
+    <!-- events.info.stream: 項目名 -->
+    <string name="events_info_stream">配信</string>
+    <!-- events.info.ticket_estimated: name は券の名前 -->
+    <string name="events_info_ticket_estimated">%1$s (推定)</string>
+    <!-- events.info.total_songs: 数の札 -->
+    <string name="events_info_total_songs">曲（延べ）</string>
+    <!-- events.info.unique_songs: 数の札。重なりを除いた曲数 -->
+    <string name="events_info_unique_songs">ユニーク曲</string>
+    <!-- events.info.venue: 項目名 -->
+    <string name="events_info_venue">会場</string>
+    <!-- events.info.year: 項目名 -->
+    <string name="events_info_year">年度</string>
+    <!-- events.info.year_value: 公演ページの公演情報 -->
+    <string name="events_info_year_value">%1$s年</string>
+    <!-- events.list.clear_venue.a11y: 会場の札の × の読み上げ -->
+    <string name="events_list_clear_venue_a11y">会場絞り込みを解除</string>
+    <!-- events.list.collapse: 広げた一覧を戻す行 -->
+    <string name="events_list_collapse">畳む</string>
+    <!-- events.list.more_archives: 隠れているアーカイブを広げる行 -->
+    <string name="events_list_more_archives">ほかのアーカイブ</string>
+    <!-- events.list.more_sales: 隠れている受付を広げる行 -->
+    <string name="events_list_more_sales">ほかの受付</string>
+    <!-- events.list.name_prompt: 一覧を絞る欄のヒント -->
+    <string name="events_list_name_prompt">ライブ名で絞り込み</string>
+    <!-- events.list.open_sales: 見出し -->
+    <string name="events_list_open_sales">受付中のチケット</string>
+    <!-- events.list.past: ライブの一覧の切り替え -->
+    <string name="events_list_past">開催済み</string>
+    <!-- events.list.past_empty.message: ライブの一覧 -->
+    <string name="events_list_past_empty_message">開催済みのライブはまだ登録されていません。</string>
+    <!-- events.list.past_empty.title: ライブの一覧 -->
+    <string name="events_list_past_empty_title">開催済みのライブがありません</string>
+    <!-- events.list.search_empty.title: 検索で 1 件も残らなかったとき -->
+    <string name="events_list_search_empty_title">絞り込み結果がありません</string>
+    <!-- events.list.title: 画面の題 -->
+    <string name="events_list_title">ライブ</string>
+    <!-- events.list.upcoming: ライブの一覧の切り替え -->
+    <string name="events_list_upcoming">今後の予定</string>
+    <!-- events.list.upcoming_empty.message: ライブの一覧 -->
+    <string name="events_list_upcoming_empty_message">現在、登録されている今後のライブはありません。「開催済み」タブもご確認ください。</string>
+    <!-- events.list.upcoming_empty.title: ライブの一覧 -->
+    <string name="events_list_upcoming_empty_title">今後の予定はありません</string>
+    <!-- events.list.venue_prompt: 会場を選ぶシートの検索欄のヒント -->
+    <string name="events_list_venue_prompt">会場を絞り込み</string>
+    <!-- events.mark.note_placeholder: メモの入力欄のヒント -->
+    <string name="events_mark_note_placeholder">この公演の思い出・持ち物・同行者など</string>
+    <!-- events.mark.seat_placeholder: 座席の入力欄のヒント -->
+    <string name="events_mark_seat_placeholder">例: アリーナ A6 ブロック 12番</string>
+    <!-- events.mark.watched: 配信を見た印 -->
+    <string name="events_mark_watched">視聴</string>
+    <!-- events.menu.add_show: 公演ページの右上のメニュー -->
+    <string name="events_menu_add_show">公演を追加</string>
+    <!-- events.menu.copy_name: 公演ページの右上のメニュー -->
+    <string name="events_menu_copy_name">ライブ名をコピー</string>
+    <!-- events.menu.edit_event: 公演ページの右上のメニュー -->
+    <string name="events_menu_edit_event">ライブを編集</string>
+    <!-- events.menu.edit_setlist: 公演ページの右上のメニュー -->
+    <string name="events_menu_edit_setlist">セトリを編集</string>
+    <!-- events.menu.edit_show: 公演ページの右上のメニュー -->
+    <string name="events_menu_edit_show">公演を編集</string>
+    <!-- events.menu.event_history: 公演ページの右上のメニュー -->
+    <string name="events_menu_event_history">ライブの編集履歴</string>
+    <!-- events.menu.make_poll: 公演ページの右上のメニュー -->
+    <string name="events_menu_make_poll">この公演の披露で投票を作る</string>
+    <!-- events.menu.more.a11y: 右上のメニューのボタンの読み上げ -->
+    <string name="events_menu_more_a11y">その他</string>
+    <!-- events.menu.open_official: 公演ページの右上のメニュー -->
+    <string name="events_menu_open_official">公式ページを開く</string>
+    <!-- events.menu.setlist_history: 公演ページの右上のメニュー -->
+    <string name="events_menu_setlist_history">セトリの編集履歴</string>
+    <!-- events.menu.share_show: 公演ページの右上のメニュー -->
+    <string name="events_menu_share_show">この公演をシェア</string>
+    <!-- events.menu.spotify: 公演ページの右上のメニュー -->
+    <string name="events_menu_spotify">Spotifyプレイリストに追加</string>
+    <!-- events.page.add_setlist: 公演ページで、まだ登録が無いとき -->
+    <string name="events_page_add_setlist">セトリを追加</string>
+    <!-- events.page.banner_full.a11y: バナー画像を押したときの動作の読み上げ -->
+    <string name="events_page_banner_full_a11y">全画面で見る</string>
+    <!-- events.page.before_show.message: 公演ページで、まだ登録が無いとき -->
+    <string name="events_page_before_show_message">セトリは公演後に登録されます</string>
+    <!-- events.page.before_show.title: 公演ページで、まだ登録が無いとき -->
+    <string name="events_page_before_show_title">公演前です</string>
+    <!-- events.page.no_cast.message: 公演ページで、まだ登録が無いとき -->
+    <string name="events_page_no_cast_message">セトリ・出演者が登録されると表示されます</string>
+    <!-- events.page.no_cast.title: 公演ページで、まだ登録が無いとき -->
+    <string name="events_page_no_cast_title">出演情報がありません</string>
+    <!-- events.page.no_setlist.message: 公演ページで、まだ登録が無いとき -->
+    <string name="events_page_no_setlist_message">このライブのセトリはまだ登録されていません。ログインして編集に参加できます</string>
+    <!-- events.page.no_setlist.title: 公演ページで、まだ登録が無いとき -->
+    <string name="events_page_no_setlist_title">セトリ未登録</string>
+    <!-- events.page.no_show.message: 公演ページで、まだ登録が無いとき -->
+    <string name="events_page_no_show_message">「追加」から公演を登録できます</string>
+    <!-- events.page.no_show.title: 公演ページで、まだ登録が無いとき -->
+    <string name="events_page_no_show_title">公演がまだありません</string>
+    <!-- events.page.sign_in_required: ログインを促すダイアログの本文 -->
+    <string name="events_page_sign_in_required">編集や 👍 での投票にはログインが必要です。</string>
+    <!-- events.playlist.title: 知らせの見出し -->
+    <string name="events_playlist_title">プレイリスト</string>
+    <!-- events.prediction.add: ボタン -->
+    <string name="events_prediction_add">予想を追加</string>
+    <!-- events.prediction.add_failed: 投票の失敗 -->
+    <plurals name="events_prediction_add_failed">
+        <item quantity="other">%1$,d曲の追加に失敗しました</item>
+    </plurals>
+    <!-- events.prediction.empty.message: 空の画面の説明。「予想を追加」は events.prediction.add -->
+    <string name="events_prediction_empty_message">「予想を追加」から、来そうな曲に投票しよう</string>
+    <!-- events.prediction.empty.title: 空の画面の題 -->
+    <string name="events_prediction_empty_title">まだ予想がありません</string>
+    <!-- events.prediction.left: 残りの票/上限 -->
+    <string name="events_prediction_left">残り%1$d/%2$d</string>
+    <!-- events.prediction.machine: 見出し -->
+    <string name="events_prediction_machine">機械予測</string>
+    <!-- events.prediction.machine_note: 機械予測の説明 -->
+    <string name="events_prediction_machine_note">過去のセトリから推定</string>
+    <!-- events.prediction.over_limit: 票の上限を超えた -->
+    <plurals name="events_prediction_over_limit">
+        <item quantity="other">1公演%1$d票までなので、%2$,d曲は投票できませんでした</item>
+    </plurals>
+    <!-- events.prediction.promote: 機械予測の曲を自分の予想に加えるボタン -->
+    <string name="events_prediction_promote">予想に入れる</string>
+    <!-- events.prediction.promote.a11y: 機械予測の曲を自分の予想に加えるボタンの読み上げ -->
+    <string name="events_prediction_promote_a11y">%1$sを予想に入れる</string>
+    <!-- events.prediction.sign_in.title: 空の画面の題 -->
+    <string name="events_prediction_sign_in_title">ログインが必要です</string>
+    <!-- events.prediction.sign_in_prompt: ログインの案内 -->
+    <string name="events_prediction_sign_in_prompt">セトリ予想の投票にはログインが必要です</string>
+    <!-- events.prediction.sign_in_required: ログインを促すダイアログの本文 -->
+    <string name="events_prediction_sign_in_required">セトリ予想の投票にはログインが必要です。</string>
+    <!-- events.prediction.title: 見出し -->
+    <string name="events_prediction_title">セトリ予想</string>
+    <!-- events.prediction.vote: 投票するボタン。せまい -->
+    <string name="events_prediction_vote">予想</string>
+    <!-- events.prediction.vote_cancel.a11y: 投票のボタンの読み上げ -->
+    <string name="events_prediction_vote_cancel_a11y">投票を取り消す</string>
+    <!-- events.prediction.vote_song.a11y: 投票のボタンの読み上げ -->
+    <string name="events_prediction_vote_song_a11y">この曲に投票</string>
+    <!-- events.prediction.voted: 投票したあとのボタン -->
+    <string name="events_prediction_voted">投票済</string>
+    <!-- events.prediction.votes: 票数 -->
+    <plurals name="events_prediction_votes">
+        <item quantity="other">%1$,d票</item>
+    </plurals>
+    <!-- events.prediction.yours: 自分が入れた票の数/上限 -->
+    <string name="events_prediction_yours">あなたの予想 %1$d/%2$d</string>
+    <!-- events.report.edit: 公演ページの参戦レポ -->
+    <string name="events_report_edit">直す</string>
+    <!-- events.report.mine: 見出し -->
+    <string name="events_report_mine">自分の参戦レポ</string>
+    <!-- events.report.open_failed: 公演ページの参戦レポ -->
+    <string name="events_report_open_failed">開けませんでした</string>
+    <!-- events.report.others: 見出し・画面の題 -->
+    <string name="events_report_others">みんなの参戦レポ</string>
+    <!-- events.report.read_note.a11y: 参戦レポの行を押したときの動作の読み上げ -->
+    <string name="events_report_read_note_a11y">ブログを読む</string>
+    <!-- events.report.show_all: 公演ページの参戦レポ -->
+    <string name="events_report_show_all">すべて見る</string>
+    <!-- events.report.sign_in_required: ログインを促すダイアログの本文 -->
+    <string name="events_report_sign_in_required">ブログを書く・通報するにはログインが必要です。</string>
+    <!-- events.report.write: 公演ページの参戦レポ -->
+    <string name="events_report_write">参戦レポを書く</string>
+    <!-- events.sale_edit.all_shows_footer: 対象公演の説明 -->
+    <string name="events_sale_edit_all_shows_footer">選択が無ければ全公演が対象になります。</string>
+    <!-- events.sale_edit.dates: 見出し -->
+    <string name="events_sale_edit_dates">日程</string>
+    <!-- events.sale_edit.dates_format: 日程の説明 -->
+    <string name="events_sale_edit_dates_format">YYYY-MM-DD または YYYY-MM-DD HH:MM で入力してください。</string>
+    <!-- events.sale_edit.delete: ボタン -->
+    <string name="events_sale_edit_delete">この受付を削除</string>
+    <!-- events.sale_edit.delete_ask.message: 確認の本文 -->
+    <string name="events_sale_edit_delete_ask_message">この操作は取り消せません。</string>
+    <!-- events.sale_edit.delete_ask.title: 確認の題 -->
+    <string name="events_sale_edit_delete_ask_title">受付を削除しますか？</string>
+    <!-- events.sale_edit.ends: 入力欄 -->
+    <string name="events_sale_edit_ends">申込締切</string>
+    <!-- events.sale_edit.name_field: 入力欄 -->
+    <string name="events_sale_edit_name_field">受付名 (例: 先行抽選)</string>
+    <!-- events.sale_edit.result_field: 入力欄 -->
+    <string name="events_sale_edit_result_field">当落発表 (抽選のみ)</string>
+    <!-- events.sale_edit.shows: 見出し -->
+    <string name="events_sale_edit_shows">対象公演</string>
+    <!-- events.sale_edit.shows_failed: 対象公演の一覧が出せないとき -->
+    <string name="events_sale_edit_shows_failed">この公演の一覧を読み込めませんでした</string>
+    <!-- events.sale_edit.source_url: 入力欄 -->
+    <string name="events_sale_edit_source_url">出典 URL (必須)</string>
+    <!-- events.sale_edit.starts: 入力欄 -->
+    <string name="events_sale_edit_starts">受付開始</string>
+    <!-- events.sale_edit.update: 画面の題 -->
+    <string name="events_sale_edit_update">受付を編集</string>
+    <!-- events.sale_edit.url: 入力欄 -->
+    <string name="events_sale_edit_url">申込 URL</string>
+    <!-- events.setlist.double_encore: セトリの区切り -->
+    <string name="events_setlist_double_encore">ダブルアンコール</string>
+    <!-- events.setlist.encore: セトリの区切り -->
+    <string name="events_setlist_encore">アンコール</string>
+    <!-- events.setlist.main_section: アンコールの前の部 -->
+    <string name="events_setlist_main_section">本編</string>
+    <!-- events.setlist.make_card: セトリの行 -->
+    <string name="events_setlist_make_card">感想カードを作る</string>
+    <!-- events.setlist.view_list: セトリの見せ方の切り替え -->
+    <string name="events_setlist_view_list">一覧</string>
+    <!-- events.setlist_edit.add_song: 行を足すボタン -->
+    <string name="events_setlist_edit_add_song">曲を追加</string>
+    <!-- events.setlist_edit.clear.title: 確かめの題 -->
+    <string name="events_setlist_edit_clear_title">セトリを全削除しますか?</string>
+    <!-- events.setlist_edit.clear_all.message: 確認の本文 -->
+    <plurals name="events_setlist_edit_clear_all_message">
+        <item quantity="other">この公演のセトリ %1$,d 件をすべて削除します。この操作は取り消せません。</item>
+    </plurals>
+    <!-- events.setlist_edit.load_failed: reason は OS のエラー文 -->
+    <string name="events_setlist_edit_load_failed">セトリ読み込み失敗: %1$s</string>
+    <!-- events.setlist_edit.no_performers: 出演者をまだ選んでいない行 -->
+    <string name="events_setlist_edit_no_performers">(出演者なし — タップで追加)</string>
+    <!-- events.setlist_edit.pick_performers: セトリの 1 行の出演者を選ぶシートの題。後ろに (人数) が付く -->
+    <string name="events_setlist_edit_pick_performers">出演者を選択</string>
+    <!-- events.setlist_edit.pick_song: 曲をまだ選んでいない行 -->
+    <string name="events_setlist_edit_pick_song">(曲を選択)</string>
+    <!-- events.setlist_edit.title: 画面の題 -->
+    <string name="events_setlist_edit_title">セトリ編集</string>
+    <!-- events.setlist_edit.unselected_rows: 保存できない理由 -->
+    <string name="events_setlist_edit_unselected_rows">曲が未選択の行があります</string>
+    <!-- events.share.action: ボタン -->
+    <string name="events_share_action">シェアする</string>
+    <!-- events.share.button.a11y: シェアのボタンの読み上げ -->
+    <string name="events_share_button_a11y">シェア</string>
+    <!-- events.share.card_print_note: 紙の P名刺の裏、QR の横に刷る案内 -->
+    <string name="events_share_card_print_note">読み取るとアプリの名刺入れに入ります。アプリが無ければ Web で開きます。</string>
+    <!-- events.share.collection.badge: 回収率カードの札 -->
+    <string name="events_share_collection_badge">楽曲回収率</string>
+    <!-- events.share.collection.heading: 回収率カードの見出し -->
+    <string name="events_share_collection_heading">ライブで聴けた曲</string>
+    <!-- events.share.collection.idol: 回収率カードの担当の行 -->
+    <string name="events_share_collection_idol">%1$d/%2$d曲</string>
+    <!-- events.share.collection.title: シートの題 -->
+    <string name="events_share_collection_title">回収率をシェア</string>
+    <!-- events.share.collection.total: 回収率カード -->
+    <string name="events_share_collection_total">%1$d / %2$d 曲を回収</string>
+    <!-- events.share.comment.eyebrow: 感想カードの見出し -->
+    <string name="events_share_comment_eyebrow">セトリの感想</string>
+    <!-- events.share.comment.heading: 入力欄の見出し -->
+    <string name="events_share_comment_heading">この曲の感想</string>
+    <!-- events.share.comment.placeholder: 入力欄の例 -->
+    <string name="events_share_comment_placeholder">最高だった！ 泣いた…など</string>
+    <!-- events.share.comment.sample: 感想を書く前のカードの見本 -->
+    <string name="events_share_comment_sample">ここに感想が入ります</string>
+    <!-- events.share.intro.app: 姉妹アプリの案内 -->
+    <string name="events_share_intro_app">もっと遊ぶなら 本家アプリ</string>
+    <!-- events.share.intro.app_search: 姉妹アプリの案内。「イントロクイズ」はストアでの検索語なので訳さない -->
+    <string name="events_share_intro_app_search">Google Playで「イントロクイズ」</string>
+    <!-- events.share.intro.combo: イントロドンの結果の画像 -->
+    <string name="events_share_intro_combo">最大コンボ</string>
+    <!-- events.share.intro.grade_close: 4 割以上の評価 -->
+    <string name="events_share_intro_grade_close">もう少し！</string>
+    <!-- events.share.intro.grade_good: 6 割以上の評価 -->
+    <string name="events_share_intro_grade_good">なかなか！</string>
+    <!-- events.share.intro.grade_great: 8 割以上の評価 -->
+    <string name="events_share_intro_grade_great">すごい！</string>
+    <!-- events.share.intro.grade_perfect: 全問正解の評価 -->
+    <string name="events_share_intro_grade_perfect">パーフェクト！</string>
+    <!-- events.share.intro.grade_practice: 4 割未満の評価 -->
+    <string name="events_share_intro_grade_practice">練習あるのみ！</string>
+    <!-- events.share.intro.more: 載せきれなかった曲の数 -->
+    <plurals name="events_share_intro_more">
+        <item quantity="other">ほか %1$,d曲</item>
+    </plurals>
+    <!-- events.share.intro.rate: イントロドンの結果の画像 -->
+    <string name="events_share_intro_rate">正解率</string>
+    <!-- events.share.other: メニュー -->
+    <string name="events_share_other">その他でシェア</string>
+    <!-- events.share.post_to_x: メニュー -->
+    <string name="events_share_post_to_x">X にポスト</string>
     <!-- events.share.preparing: ボタン -->
     <string name="events_share_preparing">画像を準備中…</string>
+    <!-- events.share.profile.career: P名刺の画像の欄の名前。幅が狭い -->
+    <string name="events_share_profile_career">P歴</string>
+    <!-- events.share.profile.contact: P名刺の画像の欄の名前。幅が狭い -->
+    <string name="events_share_profile_contact">連絡先</string>
+    <!-- events.share.profile.month: P名刺の画像の表の頭 -->
+    <string name="events_share_profile_month">月</string>
+    <!-- events.share.profile.name: P名刺の画像 (履歴書の様式) の欄の名前。幅が狭い -->
+    <string name="events_share_profile_name">氏名</string>
+    <!-- events.share.profile.photo: 証明写真の枠の中 -->
+    <string name="events_share_profile_photo">写真をはる位置</string>
+    <!-- events.share.profile.photo_size: 証明写真の枠の中 -->
+    <string name="events_share_profile_photo_size">縦 36〜40mm\n横 24〜30mm</string>
+    <!-- events.share.profile.year: P名刺の画像の表の頭 -->
+    <string name="events_share_profile_year">年</string>
+    <!-- events.share.rank_first: 年まとめの札 -->
+    <string name="events_share_rank_first">1 位</string>
+    <!-- events.share.ratio.portrait: 画像の形 -->
+    <string name="events_share_ratio_portrait">縦長</string>
+    <!-- events.share.ratio.square: 画像の形 -->
+    <string name="events_share_ratio_square">正方形</string>
+    <!-- events.share.ratio.story: 画像の形 -->
+    <string name="events_share_ratio_story">ストーリーズ</string>
     <!-- events.share.render_failed.title: 失敗の題 -->
     <string name="events_share_render_failed_title">シェア画像の生成に失敗しました</string>
+    <!-- events.share.save_error: 画像の保存の失敗 -->
+    <string name="events_share_save_error">保存に失敗しました</string>
+    <!-- events.share.saved_file: 選んだ場所に画像を保存したとき -->
+    <string name="events_share_saved_file">画像を保存しました</string>
+    <!-- events.share.saved_pictures: 端末の Pictures フォルダに画像を保存したとき -->
+    <string name="events_share_saved_pictures">ピクチャに保存しました</string>
+    <!-- events.share.tag.added: カードの見出し -->
+    <string name="events_share_tag_added">タグを追加しました！</string>
+    <!-- events.share.tag.done: タグを付け終えた画面 -->
+    <string name="events_share_tag_done">タグを付けました！</string>
+    <!-- events.share.tag.prompt: シェアする画像の画面 -->
+    <string name="events_share_tag_prompt">せっかくなのでカードでシェアしませんか？</string>
+    <!-- events.show_count: 公演の数 -->
+    <plurals name="events_show_count">
+        <item quantity="other">%1$,d公演</item>
+    </plurals>
+    <!-- events.write.attendance: 保存に失敗したときの「〇〇に失敗しました」に入る名前 -->
+    <string name="events_write_attendance">参加の記録</string>
+    <!-- events.write.favorite: 同上 -->
+    <string name="events_write_favorite">お気に入りの記録</string>
+    <!-- events.write.glowsticks: 保存に失敗したときの「何の記録か」 -->
+    <string name="events_write_glowsticks">サイリウムの記録</string>
+    <!-- events.write.owned_disc: 同上 -->
+    <string name="events_write_owned_disc">円盤の記録</string>
+    <!-- events.write.seat: 同上 -->
+    <string name="events_write_seat">座席の記録</string>
+    <!-- events.write.seen: 同上。会場や配信で見た記録 -->
+    <string name="events_write_seen">見た記録</string>
 </resources>

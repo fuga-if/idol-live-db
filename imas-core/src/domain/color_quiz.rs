@@ -15,6 +15,7 @@ use crate::domain::color_match::{
     companions, hex_to_rgb, normalized_hex, same_color, ColorMatchDifficulty, ColorMatchIdol,
     MIN_POOL_SIZE,
 };
+use crate::domain::display_language::tr;
 use crate::domain::prng::SplitMix64;
 use crate::domain::quiz_generation::{quiz_answer, QuizAnswerOutcome, QuizTally};
 
@@ -132,7 +133,7 @@ pub fn color_family(hex: &str) -> String {
     let d = max - min;
     let s = if d == 0.0 { 0.0 } else { d / (1.0 - (2.0 * l - 1.0).abs()) };
     if s < 0.15 || d < 0.08 {
-        return if l > 0.8 { "白系" } else if l < 0.2 { "黒系" } else { "グレー系" }.to_string();
+        return if l > 0.8 { tr("白系") } else if l < 0.2 { tr("黒系") } else { tr("グレー系") }.to_string();
     }
     let h = if max == r {
         60.0 * (((g - b) / d).rem_euclid(6.0))
@@ -142,16 +143,16 @@ pub fn color_family(hex: &str) -> String {
         60.0 * ((r - g) / d + 4.0)
     };
     // 赤は明るいとピンクに見える (#EA5B76 など)。
-    let red = if l > 0.6 { "ピンク系" } else { "赤系" };
+    let red = if l > 0.6 { tr("ピンク系") } else { tr("赤系") };
     let name = match h {
         h if h < 15.0 => red,
-        h if h < 40.0 => "オレンジ系",
-        h if h < 70.0 => "黄色系",
-        h if h < 165.0 => "緑系",
-        h if h < 200.0 => "水色系",
-        h if h < 255.0 => "青系",
-        h if h < 290.0 => "紫系",
-        h if h < 345.0 => "ピンク系",
+        h if h < 40.0 => tr("オレンジ系"),
+        h if h < 70.0 => tr("黄色系"),
+        h if h < 165.0 => tr("緑系"),
+        h if h < 200.0 => tr("水色系"),
+        h if h < 255.0 => tr("青系"),
+        h if h < 290.0 => tr("紫系"),
+        h if h < 345.0 => tr("ピンク系"),
         _ => red,
     };
     name.to_string()

@@ -5,93 +5,90 @@
   "kind": "ui",
   "namespace": "produce",
   "strings": {
+    "collected.empty.message": {
+      "ja": "ライブに「参加」を付けると、そのセトリの曲がここに集まります。",
+      "ko": "라이브에 “참가”를 표시하면 그 세트리스트의 곡이 여기에 모여요.",
+      "note": "回収した曲の一覧が空のとき",
+      "platforms": [
+        "android"
+      ]
+    },
+    "collected.empty.title": {
+      "ja": "まだ回収した楽曲がありません",
+      "ko": "아직 회수한 곡이 없어요",
+      "note": "回収した曲の一覧が空のとき",
+      "platforms": [
+        "android"
+      ]
+    },
     "collected_songs": {
       "ja": "回収した楽曲",
       "ko": "회수한 곡",
-      "note": "一覧の題",
+      "note": "一覧の題"
+    },
+    "desk.brand_filter.a11y": {
+      "args": [
+        {
+          "name": "brands",
+          "type": "string"
+        }
+      ],
+      "ja": "ブランドを絞る: {brands}",
+      "ko": "브랜드 필터: {brands}",
+      "note": "Pデスクのブランドの札の読み上げ",
       "platforms": [
-        "ios"
+        "android"
       ]
     },
     "disc.empty.message": {
       "ja": "ライブの画面の「円盤」で記録できます。",
       "ko": "라이브 화면의 “영상 디스크”로 기록할 수 있어요.",
-      "note": "P デスクの画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "P デスクの画面"
     },
     "disc.empty.title": {
       "ja": "円盤の記録はまだありません",
       "ko": "영상 디스크 기록이 아직 없어요",
-      "note": "P デスクの画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "P デスクの画面"
     },
     "disc.subtitle": {
       "ja": "Blu-ray・DVD を持っているライブ",
       "ko": "Blu-ray·DVD를 가지고 있는 라이브",
-      "note": "P デスクの画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "P デスクの画面"
     },
     "disc.title": {
       "ja": "円盤を持っているライブ",
       "ko": "영상 디스크가 있는 라이브",
-      "note": "ライブの Blu-ray / DVD を持っているライブ",
-      "platforms": [
-        "ios"
-      ]
+      "note": "ライブの Blu-ray / DVD を持っているライブ"
     },
     "discord.link": {
       "ja": "Discord のロールを受け取る",
       "ko": "Discord 역할 받기",
-      "note": "サーバのロール",
-      "platforms": [
-        "ios"
-      ]
+      "note": "サーバのロール"
     },
     "discord.link_detail": {
       "ja": "編集の協力者のロール",
       "ko": "편집에 참여한 사람의 역할",
-      "note": "P デスクの画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "P デスクの画面"
     },
     "discord.link_failed": {
       "ja": "Discord と連携できませんでした",
       "ko": "Discord와 연동하지 못했어요",
-      "note": "P デスクの画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "P デスクの画面"
     },
     "discord.linking": {
       "ja": "Discord を開いています",
       "ko": "Discord 여는 중",
-      "note": "P デスクの画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "P デスクの画面"
     },
     "explore": {
       "ja": "しらべる",
       "ko": "찾아보기",
-      "note": "見出し。統計や年表などの入口",
-      "platforms": [
-        "ios"
-      ]
+      "note": "見出し。統計や年表などの入口"
     },
     "explore.call_guide": {
       "ja": "コールガイド",
       "ko": "콜 가이드",
-      "note": "P デスクの画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "P デスクの画面"
     },
     "explore.edits": {
       "ja": "編集の動き",
@@ -104,42 +101,27 @@
     "explore.glossary": {
       "ja": "用語辞典",
       "ko": "용어 사전",
-      "note": "P デスクの画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "P デスクの画面"
     },
     "explore.lyric_coverage": {
       "ja": "歌詞の投稿状況",
       "ko": "가사 등록 현황",
-      "note": "曲ごとに歌詞が投稿されているか",
-      "platforms": [
-        "ios"
-      ]
+      "note": "曲ごとに歌詞が投稿されているか"
     },
     "explore.stats": {
       "ja": "統計",
       "ko": "통계",
-      "note": "P デスクの画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "P デスクの画面"
     },
     "explore.tags": {
       "ja": "タグ",
       "ko": "태그",
-      "note": "P デスクの画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "P デスクの画面"
     },
     "explore.timeline": {
       "ja": "年表",
       "ko": "연표",
-      "note": "P デスクの画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "P デスクの画面"
     },
     "feedback.goods": {
       "args": [
@@ -150,10 +132,7 @@
       ],
       "ja": "あなたの編集に Good が {count} 件届きました",
       "ko": "내 편집에 Good이 {count}개 달렸어요",
-      "note": "Good は編集への「いいね」の名前",
-      "platforms": [
-        "ios"
-      ]
+      "note": "Good は編集への「いいね」の名前"
     },
     "feedback.lyric_likes": {
       "args": [
@@ -164,10 +143,7 @@
       ],
       "ja": "ここ好き {count}",
       "ko": "여기 좋아 {count}",
-      "note": "歌詞の好きな所に付ける印 (ここ好き) の合計",
-      "platforms": [
-        "ios"
-      ]
+      "note": "歌詞の好きな所に付ける印 (ここ好き) の合計"
     },
     "feedback.lyrics_published": {
       "args": [
@@ -178,10 +154,7 @@
       ],
       "ja": "あなたが投稿した歌詞が {count} 曲公開されました",
       "ko": "내가 올린 가사 {count}곡이 공개됐어요",
-      "note": "お知らせのカードの題",
-      "platforms": [
-        "ios"
-      ]
+      "note": "お知らせのカードの題"
     },
     "feedback.setlist_shows": {
       "args": [
@@ -192,10 +165,7 @@
       ],
       "ja": "{count} 公演のセトリ",
       "ko": "공연 {count}회의 세트리스트",
-      "note": "P デスクの画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "P デスクの画面"
     },
     "feedback.setlist_viewers": {
       "args": [
@@ -211,6 +181,20 @@
         "ios"
       ]
     },
+    "feedback.setlist_viewers_plain": {
+      "args": [
+        {
+          "name": "n",
+          "type": "int"
+        }
+      ],
+      "ja": "先週、あなたが入れたセトリが のべ {n} 人に見られました",
+      "ko": "지난주, 내가 등록한 세트리스트를 누적 {n}명이 봤어요",
+      "note": "P デスクの画面。Android は桁区切りを付けずに出す",
+      "platforms": [
+        "android"
+      ]
+    },
     "filter.a11y": {
       "ja": "ブランドを絞る",
       "ko": "브랜드로 필터",
@@ -222,26 +206,17 @@
     "filter.all.a11y": {
       "ja": "すべて",
       "ko": "전체",
-      "note": "絞っていないときの値の読み上げ",
-      "platforms": [
-        "ios"
-      ]
+      "note": "絞っていないときの値の読み上げ"
     },
     "filter.all_brands": {
       "ja": "すべてのブランド",
       "ko": "모든 브랜드",
-      "note": "P デスクの画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "P デスクの画面"
     },
     "filter.my_brands": {
       "ja": "担当ブランドに合わせる",
       "ko": "담당 브랜드에 맞추기",
-      "note": "P デスクの画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "P デスクの画面"
     },
     "inbox.a11y": {
       "ja": "お知らせ",
@@ -268,106 +243,139 @@
     "load_more": {
       "ja": "もっと前を見る",
       "ko": "이전 소식 더 보기",
-      "note": "さかのぼって読み込むボタン",
-      "platforms": [
-        "ios"
-      ]
+      "note": "さかのぼって読み込むボタン"
     },
     "loading": {
       "ja": "読み込んでいます",
       "ko": "불러오는 중",
-      "note": "P デスクの画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "P デスクの画面"
     },
     "menu.a11y": {
       "ja": "Pデスクのメニュー",
       "ko": "P 데스크 메뉴",
-      "note": "P デスクの画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "P デスクの画面"
     },
     "playlists": {
       "ja": "プレイリスト",
       "ko": "플레이리스트",
-      "note": "P デスクの画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "P デスクの画面"
     },
     "playlists.subtitle": {
       "ja": "曲を並べて Apple Music で続けて聴く",
       "ko": "곡을 골라 Apple Music에서 이어 듣기",
-      "note": "P デスクの画面",
+      "note": "P デスクの画面"
+    },
+    "poll.all_voted.subtitle": {
+      "ja": "結果や締め切ったお題は一覧から見られます",
+      "ko": "결과와 마감된 주제는 목록에서 볼 수 있어요",
+      "note": "お題のカード",
       "platforms": [
-        "ios"
+        "android"
+      ]
+    },
+    "poll.all_voted.title": {
+      "ja": "開催中のお題はすべて投票済みです",
+      "ko": "진행 중인 주제에 모두 투표했어요",
+      "note": "お題のカード",
+      "platforms": [
+        "android"
+      ]
+    },
+    "poll.failed.subtitle": {
+      "ja": "画面を開き直すと読み直します",
+      "ko": "화면을 다시 열면 다시 불러와요",
+      "note": "お題のカード",
+      "platforms": [
+        "android"
+      ]
+    },
+    "poll.failed.title": {
+      "ja": "お題を読み込めませんでした",
+      "ko": "주제를 불러오지 못했어요",
+      "note": "お題のカード",
+      "platforms": [
+        "android"
+      ]
+    },
+    "poll.loading.subtitle": {
+      "ja": "— 票 · — 候補",
+      "ko": "— 표 · 후보 —",
+      "note": "お題のカード。読み込み中 (数はまだ無い)",
+      "platforms": [
+        "android"
+      ]
+    },
+    "poll.loading.title": {
+      "ja": "お題を読み込んでいます",
+      "ko": "주제를 불러오고 있어요",
+      "note": "お題のカード。読み込み中",
+      "platforms": [
+        "android"
+      ]
+    },
+    "poll.none.subtitle": {
+      "ja": "締め切ったお題の結果や、新しいお題づくりは一覧から",
+      "ko": "마감된 주제의 결과를 보거나 새 주제를 만들려면 목록으로",
+      "note": "お題のカード",
+      "platforms": [
+        "android"
+      ]
+    },
+    "poll.none.title": {
+      "ja": "いま開催中のお題はありません",
+      "ko": "지금 진행 중인 주제가 없어요",
+      "note": "お題のカード",
+      "platforms": [
+        "android"
       ]
     },
     "read_all": {
       "ja": "すべて既読にする",
       "ko": "모두 읽음으로 표시",
-      "note": "P デスクの画面",
+      "note": "P デスクの画面"
+    },
+    "records": {
+      "ja": "あなたの記録",
+      "ko": "나의 기록",
+      "note": "プロデュースのタブの節の見出し",
       "platforms": [
-        "ios"
+        "android"
       ]
     },
     "records.attended": {
       "ja": "参加ライブ",
       "ko": "참가한 라이브",
-      "note": "記録のタイルの名前。上に数が出る",
-      "platforms": [
-        "ios"
-      ]
+      "note": "記録のタイルの名前。上に数が出る"
     },
     "records.card_case": {
       "ja": "名刺入れ",
       "ko": "명함첩",
-      "note": "記録のタイルの名前。受け取った P名刺",
-      "platforms": [
-        "ios"
-      ]
+      "note": "記録のタイルの名前。受け取った P名刺"
     },
     "records.collected": {
       "ja": "回収",
       "ko": "회수",
-      "note": "記録のタイルの名前。ライブで生で聴いた曲",
-      "platforms": [
-        "ios"
-      ]
+      "note": "記録のタイルの名前。ライブで生で聴いた曲"
     },
     "records.contributions": {
       "ja": "投稿",
       "ko": "게시물",
-      "note": "記録のタイルの名前。自分が投稿・編集したもの",
-      "platforms": [
-        "ios"
-      ]
+      "note": "記録のタイルの名前。自分が投稿・編集したもの"
     },
     "records.favorites": {
       "ja": "お気に入り",
       "ko": "즐겨찾기",
-      "note": "記録のタイルの名前",
-      "platforms": [
-        "ios"
-      ]
+      "note": "記録のタイルの名前"
     },
     "records.ledger": {
       "ja": "収支",
       "ko": "가계부",
-      "note": "記録のタイルの名前。上に使った額が出る",
-      "platforms": [
-        "ios"
-      ]
+      "note": "記録のタイルの名前。上に使った額が出る"
     },
     "records.mastery": {
       "ja": "習熟度",
       "ko": "숙련도",
-      "note": "記録のタイルの名前",
-      "platforms": [
-        "ios"
-      ]
+      "note": "記録のタイルの名前"
     },
     "records.predictions": {
       "ja": "予想",
@@ -380,50 +388,48 @@
     "records.votes": {
       "ja": "投票",
       "ko": "투표",
-      "note": "記録のタイルの名前",
+      "note": "記録のタイルの名前"
+    },
+    "shortcut.edits": {
+      "ja": "動き",
+      "ko": "편집 동향",
+      "note": "みんなの編集の履歴を開く札",
       "platforms": [
-        "ios"
+        "android"
+      ]
+    },
+    "shortcut.tags": {
+      "ja": "タグ一覧",
+      "ko": "태그 목록",
+      "note": "タグの一覧を開く札",
+      "platforms": [
+        "android"
       ]
     },
     "title": {
       "ja": "Pデスク",
       "ko": "P 데스크",
-      "note": "タブの画面の題",
-      "platforms": [
-        "ios"
-      ]
+      "note": "タブの画面の題"
     },
     "watched.empty.message": {
       "ja": "公演の画面の「視聴」で記録できます。アーカイブ・円盤・レンタル、見た手段は問いません。",
       "ko": "공연 화면의 “시청”으로 기록할 수 있어요. 아카이브·영상 디스크·대여 등 어떤 방법으로 봤든 괜찮아요.",
-      "note": "P デスクの画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "P デスクの画面"
     },
     "watched.empty.title": {
       "ja": "視聴したライブはまだありません",
       "ko": "시청한 라이브가 아직 없어요",
-      "note": "P デスクの画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "P デスクの画面"
     },
     "watched.subtitle": {
       "ja": "アーカイブ・円盤・レンタルで見たライブ",
       "ko": "아카이브·영상 디스크·대여로 본 라이브",
-      "note": "P デスクの画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "P デスクの画面"
     },
     "watched.title": {
       "ja": "視聴したライブ",
       "ko": "시청한 라이브",
-      "note": "アーカイブなどで見たライブ",
-      "platforms": [
-        "ios"
-      ]
+      "note": "アーカイブなどで見たライブ"
     }
   }
 }

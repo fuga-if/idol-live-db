@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/stats.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="ja" tools:ignore="MissingTranslation">
+    <!-- stats.activity.cast: 統計 (回収) の画面 -->
+    <string name="stats_activity_cast">活動量 ・ 出演回数</string>
+    <!-- stats.activity.songs: 統計 (回収) の画面 -->
+    <string name="stats_activity_songs">活動量 ・ 披露回数</string>
+    <!-- stats.by_brand: 統計 (回収) の画面 -->
+    <string name="stats_by_brand">ブランド別の回収率</string>
+    <!-- stats.by_brand.footer: 統計 (回収) の画面 -->
+    <string name="stats_by_brand_footer">ver違いは原曲にまとめて数えています。バーを押すと未回収の曲が見られます。</string>
+    <!-- stats.chance: 統計 (回収) の画面 -->
+    <string name="stats_chance">この公演で聴けるかも</string>
+    <!-- stats.chance.prefix: このあとに「12」「곡」と続く。その公演の出演者が過去に披露した未回収の曲 -->
+    <string name="stats_chance_prefix">過去に披露</string>
+    <!-- stats.collection: 統計 (回収) の画面 -->
+    <string name="stats_collection">あなたの回収率</string>
+    <!-- stats.collection.heard: 統計 (回収) の画面 -->
+    <string name="stats_collection_heard">現地ライブで聴けた曲</string>
+    <!-- stats.collection.performed: ライブで歌われたことのある曲 -->
+    <string name="stats_collection_performed">披露済みの曲</string>
+    <!-- stats.collection.performed_note: 統計 (回収) の画面 -->
+    <string name="stats_collection_performed_note">ライブで披露された曲のうち %1$d%% を回収</string>
+    <!-- stats.collection.share: 統計 (回収) の画面 -->
+    <string name="stats_collection_share">カードでシェア</string>
+    <!-- stats.db.events: データの件数の札 -->
+    <string name="stats_db_events">イベント</string>
+    <!-- stats.db.shows_by_year: 年ごとの公演の数の見出し -->
+    <string name="stats_db_shows_by_year">年別 公演数</string>
+    <!-- stats.heat: 見出し。人気・急上昇などの順位 -->
+    <string name="stats_heat">コミュニティの熱量</string>
+    <!-- stats.latest: 統計 (回収) の画面 -->
+    <string name="stats_latest">最新の動き</string>
+    <!-- stats.latest.badge: 統計 (回収) の画面 -->
+    <string name="stats_latest_badge">最新公演</string>
+    <!-- stats.latest.open_setlist: 統計 (回収) の画面 -->
+    <string name="stats_latest_open_setlist">セトリを見る</string>
+    <!-- stats.latest.setlist_count: 統計 (回収) の画面 -->
+    <plurals name="stats_latest_setlist_count">
+        <item quantity="other">セトリ %1$,d曲</item>
+    </plurals>
+    <!-- stats.ranking.empty: 統計 (回収) の画面 -->
+    <string name="stats_ranking_empty">まだデータがありません</string>
+    <!-- stats.ranking.empty_message_short: みんなの曲ランキングが空のとき -->
+    <string name="stats_ranking_empty_message_short">お気に入りや再生が増えるとここにランキングが表示されます。</string>
+    <!-- stats.ranking.failed_combined: みんなの曲ランキング -->
+    <string name="stats_ranking_failed_combined">ランキングを取得できませんでした。通信を確かめてもう一度開いてください。</string>
+    <!-- stats.ranking.favorites: 統計 (回収) の画面 -->
+    <string name="stats_ranking_favorites">お気に入り</string>
+    <!-- stats.ranking.full: 曲を最後まで再生した回数 -->
+    <string name="stats_ranking_full">フル再生</string>
+    <!-- stats.ranking.popular: 統計 (回収) の画面 -->
+    <string name="stats_ranking_popular">人気</string>
+    <!-- stats.ranking.preview: 統計 (回収) の画面 -->
+    <string name="stats_ranking_preview">試聴</string>
+    <!-- stats.ranking.section: みんなの曲ランキングの画面の見出し -->
+    <string name="stats_ranking_section">曲のランキング</string>
+    <!-- stats.ranking.since: 統計 (回収) の画面 -->
+    <string name="stats_ranking_since">%1$s年%2$d月%3$d日から集計</string>
+    <!-- stats.ranking.this_week: 急上昇の行の下の段 -->
+    <string name="stats_ranking_this_week">今週</string>
+    <!-- stats.ranking.title: 統計 (回収) の画面 -->
+    <string name="stats_ranking_title">みんなの曲ランキング</string>
+    <!-- stats.ranking.trending: 統計 (回収) の画面 -->
+    <string name="stats_ranking_trending">急上昇</string>
+    <!-- stats.scale.brand_songs: 統計 (回収) の画面 -->
+    <string name="stats_scale_brand_songs">マスタ規模 ・ ブランド別楽曲数</string>
+    <!-- stats.scope.all: 統計 (回収) の画面 -->
+    <string name="stats_scope_all">全体</string>
+    <!-- stats.scope.all_brands: 統計 (回収) の画面 -->
+    <string name="stats_scope_all_brands">全ブランド</string>
+    <!-- stats.scope.my_pick: 統計 (回収) の画面 -->
+    <string name="stats_scope_my_pick">担当のオリ曲</string>
+    <!-- stats.see_all: 統計 (回収) の画面 -->
+    <string name="stats_see_all">すべて見る</string>
+    <!-- stats.song_count: 未回収の曲の数 -->
+    <string name="stats_song_count">%1$d曲</string>
+    <!-- stats.title: 画面の題 -->
+    <string name="stats_title">回収ダッシュボード</string>
+    <!-- stats.uncollected: 統計 (回収) の画面 -->
+    <string name="stats_uncollected">まだ生で聴けていない曲</string>
+    <!-- stats.uncollected.all_percent: 回収率 -->
+    <string name="stats_uncollected_all_percent">全曲（%1$d%%）</string>
+    <!-- stats.uncollected.complete: 統計 (回収) の画面 -->
+    <string name="stats_uncollected_complete">コンプリート！</string>
+    <!-- stats.uncollected.complete_message: 統計 (回収) の画面 -->
+    <string name="stats_uncollected_complete_message">ここにある曲はすべて生で聴けています。</string>
+    <!-- stats.uncollected.complete_my_pick: 統計 (回収) の画面 -->
+    <string name="stats_uncollected_complete_my_pick">担当曲はコンプリート！</string>
+    <!-- stats.uncollected.failed: 統計 (回収) の画面 -->
+    <string name="stats_uncollected_failed">未回収曲を読み込めませんでした</string>
+    <!-- stats.uncollected.failed_message: 統計 (回収) の画面 -->
+    <string name="stats_uncollected_failed_message">もう一度開いてください。</string>
+    <!-- stats.uncollected.hint_all: 統計 (回収) の画面 -->
+    <string name="stats_uncollected_hint_all">参加ライブを記録すると、未回収曲がここに並びます。</string>
+    <!-- stats.uncollected.hint_my_pick: 統計 (回収) の画面 -->
+    <string name="stats_uncollected_hint_my_pick">参加ライブを記録すると、担当のオリ曲の回収状況がここに出ます。</string>
+    <!-- stats.uncollected.my_pick_count: 担当の曲の回収した数/全部の数 -->
+    <string name="stats_uncollected_my_pick_count">担当 %1$d/%2$d</string>
+    <!-- stats.uncollected.my_pick_note: 統計 (回収) の画面 -->
+    <string name="stats_uncollected_my_pick_note">担当がその曲の原曲を歌っているものを数えます。ソロVer. などの ver 違いだけで歌っている曲は入りません。</string>
+    <!-- stats.uncollected.none: 統計 (回収) の画面 -->
+    <string name="stats_uncollected_none">未回収曲はありません</string>
+    <!-- stats.uncollected.performed: 統計 (回収) の画面 -->
+    <string name="stats_uncollected_performed">回収できる曲</string>
+    <!-- stats.uncollected.performed_footer: 統計 (回収) の画面 -->
+    <string name="stats_uncollected_performed_footer">ライブで披露されたことのある曲です。披露の多い順。</string>
+    <!-- stats.uncollected.performed_percent: 回収率 -->
+    <string name="stats_uncollected_performed_percent">披露済み（%1$d%%）</string>
+    <!-- stats.uncollected.title: name はブランドの名前など -->
+    <string name="stats_uncollected_title">%1$sの未回収</string>
+    <!-- stats.uncollected.title_count: name はブランドの名前など -->
+    <string name="stats_uncollected_title_count">%1$sの未回収 %2$d曲</string>
+    <!-- stats.uncollected.unperformed: 統計 (回収) の画面 -->
+    <string name="stats_uncollected_unperformed">まだ披露されていない曲</string>
+    <!-- stats.uncollected.unperformed_footer: 統計 (回収) の画面 -->
+    <string name="stats_uncollected_unperformed_footer">リアルライブでまだ一度も披露されていない曲です。</string>
+    <!-- stats.uncollected.variants_note: 統計 (回収) の画面 -->
+    <string name="stats_uncollected_variants_note">ユニットVer.・Game Size などの ver 違いは原曲にまとめて数えます。どれか 1 つを生で聴けば回収です。</string>
+    <!-- stats.unit.glowsticks: 折ったサイリウムの本数の単位 -->
+    <string name="stats_unit_glowsticks">本</string>
+    <!-- stats.unit.performed: 披露回数の単位 -->
+    <string name="stats_unit_performed">回披露</string>
+    <!-- stats.unit.shows: 出演した公演の数の単位 -->
+    <string name="stats_unit_shows">公演</string>
+    <!-- stats.unit.songs: 数の単位 -->
+    <string name="stats_unit_songs">曲</string>
+    <!-- stats.unit.times: 数の単位 -->
+    <string name="stats_unit_times">回</string>
+    <!-- stats.unperformed: 一度も披露されていない曲の札 -->
+    <string name="stats_unperformed">未披露</string>
+    <!-- stats.variants: ソロVer. など、同じ原曲の別バージョン -->
+    <string name="stats_variants">ver違い</string>
+    <!-- stats.variants_count: ソロVer. など、同じ原曲の別バージョンの数 -->
+    <string name="stats_variants_count">ver違い %1$d</string>
+    <!-- stats.variants_uncollected: 統計 (回収) の画面 -->
+    <plurals name="stats_variants_uncollected">
+        <item quantity="other">%1$,d曲・すべて未回収</item>
+    </plurals>
+</resources>

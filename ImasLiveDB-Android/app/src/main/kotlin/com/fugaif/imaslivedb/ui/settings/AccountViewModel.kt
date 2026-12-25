@@ -3,6 +3,8 @@ package com.fugaif.imaslivedb.ui.settings
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -56,7 +58,7 @@ class AccountViewModel(app: Application) : AndroidViewModel(app) {
             _uiState.update { state ->
                 result.fold(
                     onSuccess = { state.copy(isSavingName = false, editingName = null) },
-                    onFailure = { state.copy(isSavingName = false, nameError = "表示名の保存に失敗しました") }
+                    onFailure = { state.copy(isSavingName = false, nameError = L10n.Mypage.profileNameSaveFailed.text()) }
                 )
             }
         }
@@ -69,7 +71,7 @@ class AccountViewModel(app: Application) : AndroidViewModel(app) {
         module.appScope.launch {
             val result = authService.deleteAccount()
             _uiState.update { state ->
-                state.copy(isDeleting = false, deleteError = if (result.isFailure) "削除に失敗しました" else null)
+                state.copy(isDeleting = false, deleteError = if (result.isFailure) L10n.Mypage.deleteAccountFailed.text() else null)
             }
         }
     }

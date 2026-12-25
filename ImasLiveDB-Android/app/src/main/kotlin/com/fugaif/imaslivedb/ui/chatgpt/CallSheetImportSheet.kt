@@ -36,6 +36,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.designsystem.ImasButton
 import com.fugaif.imaslivedb.ui.designsystem.ImasButtonRole
 import com.fugaif.imaslivedb.ui.designsystem.ImasButtonSize
@@ -86,11 +89,11 @@ fun CallSheetImportSheet(onUse: (CallSheetReading) -> Unit, onDismiss: () -> Uni
 
     fun start(uris: List<android.net.Uri>) {
         if (uris.isEmpty() || !session.canUsePlan || progress != null) return
-        progress = "画像を開いています…"
+        progress = L10n.Assistant.callSheetOpening.text()
         job = scope.launch {
             try {
                 val images = uris.mapNotNull { PaperCardCodeReader.loadBitmap(context, it) }
-                if (images.isEmpty()) throw com.fugaif.imaslivedb.data.chatgpt.ChatGptPlanTaskException("画像を開けませんでした")
+                if (images.isEmpty()) throw com.fugaif.imaslivedb.data.chatgpt.ChatGptPlanTaskException(L10n.Assistant.callSheetOpenFailed.text())
                 reading = module.callSheetRunner.read(images) { label -> progress = label }
             } catch (e: CancellationException) {
                 // やめた。
@@ -127,7 +130,7 @@ fun CallSheetImportSheet(onUse: (CallSheetReading) -> Unit, onDismiss: () -> Uni
     ) {
         ImasFormBackdrop {
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = DS.Space.section)) {
-                ImasSheetToolbar(ImasSheetToolbarKind.Read(onClose = { close() }), title = "コール表から下書き")
+                ImasSheetToolbar(ImasSheetToolbarKind.Read(onClose = { close() }), title = L10n.Assistant.callSheetTitle.resolve())
                 Column(
                     Modifier.padding(horizontal = DS.Space.screen),
                     verticalArrangement = Arrangement.spacedBy(DS.Space.gapLoose),
@@ -151,17 +154,17 @@ fun CallSheetImportSheet(onUse: (CallSheetReading) -> Unit, onDismiss: () -> Uni
             }
         }
     }
-    ImasErrorAlert(message = errorMessage, onDismiss = { errorMessage = null }, title = "読み取れませんでした")
+    ImasErrorAlert(message = errorMessage, onDismiss = { errorMessage = null }, title = L10n.Assistant.callSheetFailed.resolve())
 }
 
 @Composable
 private fun Intro(canUsePlan: Boolean, progress: String?, onCancel: () -> Unit, onPick: () -> Unit) {
     ImasNote(
-        "コール表の画像を ChatGPT に書き写してもらい、歌詞の下書きを作ります。できるのは下書きまでで、送る前にあなたが確かめます。",
+        L10n.Assistant.callSheetIntroLyricsOnly.resolve(),
         icon = Icons.Filled.DocumentScanner,
     )
     when {
-        !canUsePlan -> ImasNote("マイページで ChatGPT とつなぐと使えます。", icon = Icons.Filled.Link)
+        !canUsePlan -> ImasNote(L10n.Assistant.callSheetNeedConnect.resolve(), icon = Icons.Filled.Link)
         progress != null -> Column(
             Modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -169,10 +172,10 @@ private fun Intro(canUsePlan: Boolean, progress: String?, onCancel: () -> Unit, 
         ) {
             ImasInlineLoading(tint = DS.sys)
             ImasText(progress, role = ImasTextRole.NOTE)
-            ImasButton(title = "やめる", onClick = onCancel, icon = Icons.Filled.Close, role = ImasButtonRole.SECONDARY, size = ImasButtonSize.SMALL)
+            ImasButton(title = L10n.Assistant.stop.resolve(), onClick = onCancel, icon = Icons.Filled.Close, role = ImasButtonRole.SECONDARY, size = ImasButtonSize.SMALL)
         }
         else -> ImasButton(
-            title = "画像を選ぶ",
+            title = L10n.Assistant.callSheetPick.resolve(),
             onClick = onPick,
             icon = Icons.Filled.PhotoLibrary,
             role = ImasButtonRole.PRIMARY,
@@ -180,31 +183,31 @@ private fun Intro(canUsePlan: Boolean, progress: String?, onCancel: () -> Unit, 
         )
     }
     Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gapTight)) {
-        ImasText("選んだ画像は、あなたの ChatGPT のアカウントに送られます。", role = ImasTextRole.NOTE)
-        ImasText("自分で作ったコール表か、作った人が使ってよいと言っているものだけを選んでください。", role = ImasTextRole.NOTE)
-        ImasText("歌詞は、歌詞カードと見比べて直してから投稿してください (投稿ガイドラインは変わりません)。", role = ImasTextRole.NOTE)
+        ImasText(L10n.Assistant.callSheetCautionAccount.resolve(), role = ImasTextRole.NOTE)
+        ImasText(L10n.Assistant.callSheetCautionRights.resolve(), role = ImasTextRole.NOTE)
+        ImasText(L10n.Assistant.callSheetCautionLyrics.resolve(), role = ImasTextRole.NOTE)
     }
 }
 
 @Composable
 private fun Result(reading: CallSheetReading, onUse: () -> Unit, onRetry: () -> Unit) {
-    ImasNote("歌詞 ${reading.lines.size} 行・コール ${reading.callCount} 件を読みました。", icon = Icons.Filled.Check)
+    ImasNote(L10n.Assistant.callSheetRead(lines = reading.lines.size, calls = reading.callCount.toInt()).resolve(), icon = Icons.Filled.Check)
     if (!reading.ocrChecked) {
         ImasNotice(
             kind = ImasNoticeKind.WARNING,
-            message = "端末の文字認識で字を拾えなかったので、読んだ中身を確かめられていません。",
+            message = L10n.Assistant.callSheetUnchecked.resolve(),
         )
     } else if (reading.doubtfulLines > 0u) {
         ImasNotice(
             kind = ImasNoticeKind.WARNING,
-            message = "印の付いた ${reading.doubtfulLines} 行は、端末の文字認識で同じ字を確かめられませんでした。歌詞の下書きには入れません。",
+            message = L10n.Assistant.callSheetDoubtfulLyrics(count = reading.doubtfulLines.toInt()).resolve(),
         )
     }
     // 歌詞の下書きに入るのは、文字認識で同じ字を確かめられた行だけ (何行かはコアが決める)。
     val usable = callSheetLyricLineCount(reading).toInt()
     if (usable > 0) {
         ImasButton(
-            title = "歌詞の投稿に入れる",
+            title = L10n.Assistant.callSheetUseLyrics.resolve(),
             onClick = onUse,
             icon = Icons.Filled.TextSnippet,
             role = ImasButtonRole.PRIMARY,
@@ -212,19 +215,19 @@ private fun Result(reading: CallSheetReading, onUse: () -> Unit, onRetry: () -> 
             fillsWidth = true,
         )
         if (usable < reading.lines.size) {
-            ImasNote("確かめられた $usable 行だけを入れます。残りは歌詞カードを見て足してください。", icon = Icons.Filled.Warning)
+            ImasNote(L10n.Assistant.callSheetPartial(count = usable).resolve(), icon = Icons.Filled.Warning)
         }
     } else {
-        ImasNote("確かめられた行が無いので、歌詞の下書きは作れません。字がはっきり写った画像で試してください。", icon = Icons.Filled.Warning)
+        ImasNote(L10n.Assistant.callSheetNoneUsable.resolve(), icon = Icons.Filled.Warning)
     }
     ImasButton(
-        title = "別の画像で読み直す",
+        title = L10n.Assistant.callSheetReread.resolve(),
         onClick = onRetry,
         icon = Icons.Filled.Refresh,
         role = ImasButtonRole.SECONDARY,
         size = ImasButtonSize.SMALL,
     )
-    ImasSection("読んだ中身", style = ImasSectionHeaderStyle.SMALL) {
+    ImasSection(L10n.Assistant.callSheetContents.resolve(), style = ImasSectionHeaderStyle.SMALL) {
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
             reading.lines.forEach { line ->
                 LineRow(line, Modifier.padding(top = if (line.breakBefore) DS.Space.gap else androidx.compose.ui.unit.Dp(0f)))
@@ -240,7 +243,7 @@ private fun LineRow(line: SheetLine, modifier: Modifier = Modifier) {
             if (line.doubtful) {
                 androidx.compose.material3.Icon(
                     Icons.Filled.Warning,
-                    contentDescription = "確かめられなかった行",
+                    contentDescription = L10n.Assistant.callSheetDoubtfulA11y.resolve(),
                     tint = DS.danger,
                 )
             }

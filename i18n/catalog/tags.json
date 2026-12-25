@@ -14,10 +14,7 @@
       ],
       "ja": "「{name}」タグが付きました",
       "ko": "“{name}” 태그가 달렸어요",
-      "note": "タグの画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "タグの画面"
     },
     "activity.empty.any": {
       "ja": "タグを付けると、ここに反映されます。",
@@ -30,50 +27,32 @@
     "activity.empty.idol": {
       "ja": "アイドルにタグを付けると、ここに反映されます。",
       "ko": "아이돌에 태그를 달면 여기에 표시돼요.",
-      "note": "タグの画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "タグの画面"
     },
     "activity.empty.song": {
       "ja": "曲にタグを付けると、ここに反映されます。",
       "ko": "곡에 태그를 달면 여기에 표시돼요.",
-      "note": "タグの画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "タグの画面"
     },
     "activity.empty.title": {
       "ja": "まだ動きがありません",
       "ko": "아직 활동이 없어요",
-      "note": "タグの画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "タグの画面"
     },
     "activity.loading_idol": {
       "ja": "アイドルを読み込み中",
       "ko": "아이돌 불러오는 중",
-      "note": "タグの画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "タグの画面"
     },
     "activity.loading_song": {
       "ja": "曲を読み込み中",
       "ko": "곡 불러오는 중",
-      "note": "タグの画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "タグの画面"
     },
     "activity.recent": {
       "ja": "最近つけられたタグ",
       "ko": "최근 달린 태그",
-      "note": "タグの画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "タグの画面"
     },
     "activity.recent_count": {
       "args": [
@@ -89,6 +68,20 @@
         "ios"
       ]
     },
+    "activity.recent_count_plain": {
+      "args": [
+        {
+          "name": "n",
+          "type": "int"
+        }
+      ],
+      "ja": "直近{n}件",
+      "ko": "최근 {n}건",
+      "note": "タグの画面。Android は桁区切りを付けずに出す",
+      "platforms": [
+        "android"
+      ]
+    },
     "activity.rise_count": {
       "args": [
         {
@@ -98,10 +91,7 @@
       ],
       "ja": "{count}件",
       "ko": "{count}건",
-      "note": "タグの画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "タグの画面"
     },
     "activity.rise_name": {
       "args": [
@@ -120,26 +110,17 @@
     "activity.rising": {
       "ja": "タグが急増中",
       "ko": "태그 급증",
-      "note": "タグの画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "タグの画面"
     },
     "activity.tab_idol": {
       "ja": "アイドル",
       "ko": "아이돌",
-      "note": "切り替え (曲 / アイドル)",
-      "platforms": [
-        "ios"
-      ]
+      "note": "切り替え (曲 / アイドル)"
     },
     "activity.tab_song": {
       "ja": "曲",
       "ko": "곡",
-      "note": "切り替え (曲 / アイドル)",
-      "platforms": [
-        "ios"
-      ]
+      "note": "切り替え (曲 / アイドル)"
     },
     "activity.total_count": {
       "args": [
@@ -155,45 +136,44 @@
         "ios"
       ]
     },
+    "activity.total_count_plain": {
+      "args": [
+        {
+          "name": "n",
+          "type": "int"
+        }
+      ],
+      "ja": "累計{n}",
+      "ko": "누적 {n}",
+      "note": "タグの画面。Android は桁区切りを付けずに出す",
+      "platforms": [
+        "android"
+      ]
+    },
     "activity.trending": {
       "ja": "伸びてるタグ",
       "ko": "뜨는 태그",
-      "note": "タグの画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "タグの画面"
     },
     "attach.detach_failed": {
       "ja": "外せなかったものがあります",
       "ko": "떼지 못한 태그가 있어요",
-      "note": "タグの画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "タグの画面"
     },
     "attach.failed": {
       "ja": "タグを付けられませんでした",
       "ko": "태그를 달지 못했어요",
-      "note": "タグの画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "タグの画面"
     },
     "attach.title": {
       "ja": "タグを付ける",
       "ko": "태그 달기",
-      "note": "タグを付ける相手を選ぶ画面の題",
-      "platforms": [
-        "ios"
-      ]
+      "note": "タグを付ける相手を選ぶ画面の題"
     },
     "attach.undo": {
       "ja": "元に戻す",
       "ko": "되돌리기",
-      "note": "タグの画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "タグの画面"
     },
     "chip.add_hint": {
       "ja": "タップで追加",
@@ -222,10 +202,7 @@
     "create.failed": {
       "ja": "作成に失敗しました",
       "ko": "만들지 못했어요",
-      "note": "タグの画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "タグの画面"
     },
     "create.failed_reason": {
       "args": [
@@ -244,106 +221,97 @@
     "create.limit": {
       "ja": "1日10件まで作成できます。明日試してください",
       "ko": "하루에 10개까지 만들 수 있어요. 내일 다시 시도해 주세요",
-      "note": "タグの画面",
+      "note": "タグの画面"
+    },
+    "create.sign_in": {
+      "ja": "タグの作成にはサインインが必要です(設定画面からサインインしてください)",
+      "ko": "태그를 만들려면 로그인해야 해요 (설정 화면에서 로그인해 주세요)",
+      "note": "ログインしていないとき",
       "platforms": [
-        "ios"
+        "android"
       ]
     },
     "create.title": {
       "ja": "新規タグ作成",
       "ko": "새 태그 만들기",
-      "note": "タグの画面",
+      "note": "タグの画面"
+    },
+    "detach.action": {
+      "ja": "外す",
+      "ko": "떼기",
+      "note": "付いているタグを外すボタン",
       "platforms": [
-        "ios"
+        "android"
+      ]
+    },
+    "detach.confirm": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "ja": "「{name}」を外しますか？",
+      "ko": "“{name}” 태그를 뗄까요?",
+      "note": "付いているタグを外す前の確認。name はタグ名",
+      "platforms": [
+        "android"
       ]
     },
     "detail.attach_idol": {
       "ja": "アイドルに付ける",
       "ko": "아이돌에 달기",
-      "note": "このタグをアイドルに付けるボタンの読み上げ",
-      "platforms": [
-        "ios"
-      ]
+      "note": "このタグをアイドルに付けるボタンの読み上げ"
     },
     "detail.attach_song": {
       "ja": "曲に付ける",
       "ko": "곡에 달기",
-      "note": "このタグを曲に付けるボタンの読み上げ",
-      "platforms": [
-        "ios"
-      ]
+      "note": "このタグを曲に付けるボタンの読み上げ"
     },
     "detail.attach_unit": {
       "ja": "ユニットに付ける",
       "ko": "유닛에 달기",
-      "note": "このタグをユニットに付けるボタンの読み上げ",
-      "platforms": [
-        "ios"
-      ]
+      "note": "このタグをユニットに付けるボタンの読み上げ"
     },
     "detail.edit": {
       "ja": "タグの説明を編集",
       "ko": "태그 설명 편집",
-      "note": "タグの画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "タグの画面"
     },
     "detail.empty_idols": {
       "ja": "まだこのタグが付いたアイドルはいません",
       "ko": "아직 이 태그가 달린 아이돌이 없어요",
-      "note": "タグの画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "タグの画面"
     },
     "detail.empty_songs": {
       "ja": "まだこのタグが付いた曲はありません",
       "ko": "아직 이 태그가 달린 곡이 없어요",
-      "note": "タグの画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "タグの画面"
     },
     "detail.empty_units": {
       "ja": "まだこのタグが付いたユニットはいません",
       "ko": "아직 이 태그가 달린 유닛이 없어요",
-      "note": "タグの画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "タグの画面"
     },
     "detail.find_idol": {
       "ja": "アイドルを探して付ける",
       "ko": "아이돌을 찾아서 달기",
-      "note": "タグの画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "タグの画面"
     },
     "detail.find_song": {
       "ja": "曲を探して付ける",
       "ko": "곡을 찾아서 달기",
-      "note": "タグの画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "タグの画面"
     },
     "detail.find_unit": {
       "ja": "ユニットを探して付ける",
       "ko": "유닛을 찾아서 달기",
-      "note": "タグの画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "タグの画面"
     },
     "detail.history": {
       "ja": "タグの説明の編集履歴",
       "ko": "태그 설명 편집 기록",
-      "note": "タグの画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "タグの画面"
     },
     "detail.ranking_idols": {
       "args": [
@@ -361,6 +329,24 @@
       "note": "タグの画面",
       "platforms": [
         "ios"
+      ]
+    },
+    "detail.ranking_idols_list": {
+      "args": [
+        {
+          "name": "tag",
+          "type": "string"
+        },
+        {
+          "name": "n",
+          "type": "int"
+        }
+      ],
+      "ja": "「{tag}」なアイドルランキング ({n}人)",
+      "ko": "“{tag}” 아이돌 랭킹 ({n}명)",
+      "note": "タグの詳細の一覧の見出し",
+      "platforms": [
+        "android"
       ]
     },
     "detail.ranking_songs": {
@@ -381,6 +367,24 @@
         "ios"
       ]
     },
+    "detail.ranking_songs_list": {
+      "args": [
+        {
+          "name": "tag",
+          "type": "string"
+        },
+        {
+          "name": "n",
+          "type": "int"
+        }
+      ],
+      "ja": "「{tag}」な曲ランキング ({n}曲)",
+      "ko": "“{tag}” 곡 랭킹 ({n}곡)",
+      "note": "タグの詳細の一覧の見出し",
+      "platforms": [
+        "android"
+      ]
+    },
     "detail.ranking_units": {
       "args": [
         {
@@ -399,13 +403,28 @@
         "ios"
       ]
     },
+    "detail.ranking_units_list": {
+      "args": [
+        {
+          "name": "tag",
+          "type": "string"
+        },
+        {
+          "name": "n",
+          "type": "int"
+        }
+      ],
+      "ja": "「{tag}」なユニットランキング ({n}組)",
+      "ko": "“{tag}” 유닛 랭킹 ({n}팀)",
+      "note": "タグの詳細の一覧の見出し",
+      "platforms": [
+        "android"
+      ]
+    },
     "detail.report": {
       "ja": "不適切なタグを通報",
       "ko": "부적절한 태그 신고",
-      "note": "タグの画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "タグの画面"
     },
     "detail.tab_idols": {
       "args": [
@@ -416,10 +435,7 @@
       ],
       "ja": "付いたアイドル {n}",
       "ko": "태그된 아이돌 {n}",
-      "note": "タグ詳細の切り替え (記事 / 付いたアイドル)",
-      "platforms": [
-        "ios"
-      ]
+      "note": "タグ詳細の切り替え (記事 / 付いたアイドル)"
     },
     "detail.tab_songs": {
       "args": [
@@ -430,10 +446,7 @@
       ],
       "ja": "付いた曲 {n}",
       "ko": "태그된 곡 {n}",
-      "note": "タグ詳細の切り替え (記事 / 付いた曲)",
-      "platforms": [
-        "ios"
-      ]
+      "note": "タグ詳細の切り替え (記事 / 付いた曲)"
     },
     "detail.tab_units": {
       "args": [
@@ -444,17 +457,19 @@
       ],
       "ja": "付いたユニット {n}",
       "ko": "태그된 유닛 {n}",
-      "note": "タグ詳細の切り替え (記事 / 付いたユニット)",
-      "platforms": [
-        "ios"
-      ]
+      "note": "タグ詳細の切り替え (記事 / 付いたユニット)"
     },
     "edit.failed": {
       "ja": "保存に失敗しました",
       "ko": "저장하지 못했어요",
-      "note": "タグの画面",
+      "note": "タグの画面"
+    },
+    "edit.sign_in": {
+      "ja": "タグの編集にはサインインが必要です(設定画面からサインインしてください)",
+      "ko": "태그를 편집하려면 로그인해야 해요 (설정 화면에서 로그인해 주세요)",
+      "note": "ログインしていないとき",
       "platforms": [
-        "ios"
+        "android"
       ]
     },
     "edit.title": {
@@ -466,18 +481,12 @@
       ],
       "ja": "「{name}」を編集",
       "ko": "“{name}” 편집",
-      "note": "タグの画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "タグの画面"
     },
     "filter.empty": {
       "ja": "タグがありません",
       "ko": "태그가 없어요",
-      "note": "タグの画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "タグの画面"
     },
     "filter.popular": {
       "ja": "人気タグランキング",
@@ -498,10 +507,7 @@
     "filter.search": {
       "ja": "タグ名で検索",
       "ko": "태그 이름으로 검색",
-      "note": "タグの画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "タグの画面"
     },
     "filter.selected": {
       "args": [
@@ -512,10 +518,7 @@
       ],
       "ja": "選択中 ({count}) — すべてを含む曲に絞り込み",
       "ko": "선택 중 ({count}) — 모두 달린 곡만 필터",
-      "note": "タグの画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "タグの画面"
     },
     "filter.uses": {
       "args": [
@@ -526,10 +529,7 @@
       ],
       "ja": "{n}曲",
       "ko": "{n}곡",
-      "note": "そのタグが付いた曲の数",
-      "platforms": [
-        "ios"
-      ]
+      "note": "そのタグが付いた曲の数"
     },
     "form.category": {
       "ja": "カテゴリ（任意）",
@@ -537,6 +537,14 @@
       "note": "タグの画面",
       "platforms": [
         "ios"
+      ]
+    },
+    "form.category_form": {
+      "ja": "カテゴリ(任意)",
+      "ko": "카테고리 (선택)",
+      "note": "カテゴリの欄の名前 (括弧は半角)",
+      "platforms": [
+        "android"
       ]
     },
     "form.color": {
@@ -547,12 +555,36 @@
         "ios"
       ]
     },
+    "form.color_form": {
+      "ja": "色(任意)",
+      "ko": "색 (선택)",
+      "note": "色の欄の名前 (括弧は半角)",
+      "platforms": [
+        "android"
+      ]
+    },
     "form.description": {
       "ja": "説明文（任意）",
       "ko": "설명 (선택)",
       "note": "タグの画面",
       "platforms": [
         "ios"
+      ]
+    },
+    "form.description_form": {
+      "ja": "説明文(任意)",
+      "ko": "설명 (선택)",
+      "note": "説明文の欄の名前と薄い字 (括弧は半角)",
+      "platforms": [
+        "android"
+      ]
+    },
+    "form.description_plain": {
+      "ja": "説明文",
+      "ko": "설명",
+      "note": "タグの説明文を直す欄の名前と薄い字",
+      "platforms": [
+        "android"
       ]
     },
     "form.description_prompt": {
@@ -579,6 +611,20 @@
         "ios"
       ]
     },
+    "form.name_limit": {
+      "args": [
+        {
+          "name": "limit",
+          "type": "int"
+        }
+      ],
+      "ja": "タグ名(1〜{limit}文字)",
+      "ko": "태그 이름 (1~{limit}자)",
+      "note": "タグ名の欄の名前",
+      "platforms": [
+        "android"
+      ]
+    },
     "form.name_prompt": {
       "ja": "例: エモい",
       "ko": "예: 뭉클함",
@@ -598,10 +644,7 @@
     "history.empty": {
       "ja": "編集履歴はありません",
       "ko": "편집 기록이 없어요",
-      "note": "タグの画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "タグの画面"
     },
     "history.no_description": {
       "ja": "（説明なし）",
@@ -611,13 +654,18 @@
         "ios"
       ]
     },
+    "history.no_description_row": {
+      "ja": "(説明なし)",
+      "ko": "(설명 없음)",
+      "note": "編集履歴の行。説明文が空のとき (括弧は半角)",
+      "platforms": [
+        "android"
+      ]
+    },
     "history.title": {
       "ja": "編集履歴",
       "ko": "편집 기록",
-      "note": "タグの画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "タグの画面"
     },
     "list.category_all": {
       "ja": "全て",
@@ -670,34 +718,30 @@
     "list.empty.title": {
       "ja": "タグはまだありません",
       "ko": "아직 태그가 없어요",
-      "note": "タグの画面",
+      "note": "タグの画面"
+    },
+    "list.filter_category": {
+      "ja": "カテゴリで絞り込み",
+      "ko": "카테고리로 필터",
+      "note": "タグ一覧の右上のボタン",
       "platforms": [
-        "ios"
+        "android"
       ]
     },
     "list.layout_category": {
       "ja": "カテゴリ別",
       "ko": "카테고리별",
-      "note": "見せ方の切り替え",
-      "platforms": [
-        "ios"
-      ]
+      "note": "見せ方の切り替え"
     },
     "list.layout_flat": {
       "ja": "一覧",
       "ko": "목록",
-      "note": "見せ方の切り替え",
-      "platforms": [
-        "ios"
-      ]
+      "note": "見せ方の切り替え"
     },
     "list.name_filter": {
       "ja": "タグ名で絞り込み",
       "ko": "태그 이름으로 찾기",
-      "note": "タグの画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "タグの画面"
     },
     "list.no_match.message": {
       "args": [
@@ -708,10 +752,7 @@
       ],
       "ja": "「{query}」に一致するタグがありません",
       "ko": "“{query}”에 맞는 태그가 없어요",
-      "note": "タグの画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "タグの画面"
     },
     "list.no_match.title": {
       "ja": "絞り込み結果がありません",
@@ -730,50 +771,32 @@
       ],
       "ja": "タグ: {name}",
       "ko": "태그: {name}",
-      "note": "タグの画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "タグの画面"
     },
     "list.sort": {
       "ja": "並び順",
       "ko": "정렬",
-      "note": "タグの画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "タグの画面"
     },
     "list.sort_name": {
       "ja": "名前",
       "ko": "이름",
-      "note": "並び順",
-      "platforms": [
-        "ios"
-      ]
+      "note": "並び順"
     },
     "list.sort_popular": {
       "ja": "人気",
       "ko": "인기",
-      "note": "並び順",
-      "platforms": [
-        "ios"
-      ]
+      "note": "並び順"
     },
     "list.sort_recent": {
       "ja": "新着",
       "ko": "최신",
-      "note": "並び順",
-      "platforms": [
-        "ios"
-      ]
+      "note": "並び順"
     },
     "list.title": {
       "ja": "タグ",
       "ko": "태그",
-      "note": "タグの画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "タグの画面"
     },
     "list.uses": {
       "args": [
@@ -792,18 +815,12 @@
     "picker.candidates": {
       "ja": "候補",
       "ko": "후보",
-      "note": "検索に合ったタグ",
-      "platforms": [
-        "ios"
-      ]
+      "note": "検索に合ったタグ"
     },
     "picker.create_full": {
       "ja": "色やカテゴリを付けて新規作成",
       "ko": "색과 카테고리를 정해 새로 만들기",
-      "note": "タグの画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "タグの画面"
     },
     "picker.create_named": {
       "args": [
@@ -814,41 +831,34 @@
       ],
       "ja": "「{name}」を作成",
       "ko": "“{name}” 만들기",
-      "note": "検索した言葉で新しいタグを作る",
-      "platforms": [
-        "ios"
-      ]
+      "note": "検索した言葉で新しいタグを作る"
     },
     "picker.failed": {
       "ja": "タグの追加に失敗しました",
       "ko": "태그를 추가하지 못했어요",
-      "note": "タグの画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "タグの画面"
     },
     "picker.no_results": {
       "ja": "タグが見つかりません",
       "ko": "태그를 찾을 수 없어요",
-      "note": "タグの画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "タグの画面"
     },
     "picker.popular": {
       "ja": "よく使われるタグ",
       "ko": "자주 쓰는 태그",
-      "note": "タグの画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "タグの画面"
     },
     "picker.search": {
       "ja": "タグを検索 / 新規作成",
       "ko": "태그 검색 / 새로 만들기",
-      "note": "タグの画面",
+      "note": "タグの画面"
+    },
+    "picker.sign_in": {
+      "ja": "タグの追加にはサインインが必要です(設定画面からサインインしてください)",
+      "ko": "태그를 추가하려면 로그인해야 해요 (설정 화면에서 로그인해 주세요)",
+      "note": "ログインしていないとき",
       "platforms": [
-        "ios"
+        "android"
       ]
     },
     "picker.this_song": {
@@ -862,33 +872,29 @@
     "picker.title": {
       "ja": "タグを追加",
       "ko": "태그 추가",
-      "note": "タグの画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "タグの画面"
     },
     "report.action": {
       "ja": "通報する",
       "ko": "신고하기",
-      "note": "タグの画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "タグの画面"
     },
     "report.done.message": {
       "ja": "ご報告ありがとうございます。内容を確認します。",
       "ko": "알려 주셔서 고맙습니다. 내용을 확인할게요.",
-      "note": "タグの画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "タグの画面"
     },
     "report.done.title": {
       "ja": "通報しました",
       "ko": "신고했어요",
-      "note": "タグの画面",
+      "note": "タグの画面"
+    },
+    "report.error.failed": {
+      "ja": "通報に失敗しました。しばらくしてからお試しください。",
+      "ko": "신고하지 못했어요. 잠시 후 다시 시도해 주세요.",
+      "note": "タグの通報に失敗したとき",
       "platforms": [
-        "ios"
+        "android"
       ]
     },
     "report.error.limit": {
@@ -902,10 +908,7 @@
     "report.error.title": {
       "ja": "通報エラー",
       "ko": "신고 오류",
-      "note": "タグの画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "タグの画面"
     },
     "report.error.unknown": {
       "ja": "エラーが発生しました",
@@ -918,26 +921,33 @@
     "report.message": {
       "ja": "不適切なコンテンツとして通報します",
       "ko": "부적절한 콘텐츠로 신고해요",
-      "note": "タグの画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "タグの画面"
     },
     "report.title": {
       "ja": "タグを通報",
       "ko": "태그 신고",
-      "note": "タグの画面",
+      "note": "タグの画面"
+    },
+    "restricted": {
+      "ja": "この操作は制限されています。",
+      "ko": "이 기능은 사용이 제한되어 있어요.",
+      "note": "投稿を止められている利用者がタグを作る・直すとき",
       "platforms": [
-        "ios"
+        "android"
+      ]
+    },
+    "unit.chars": {
+      "ja": "文字",
+      "ko": "자",
+      "note": "入力欄の「N / 上限」の後に付ける単位",
+      "platforms": [
+        "android"
       ]
     },
     "unit.votes": {
       "ja": "票",
       "ko": "표",
-      "note": "票数の数字のすぐ後ろに付く単位",
-      "platforms": [
-        "ios"
-      ]
+      "note": "票数の数字のすぐ後ろに付く単位"
     }
   }
 }

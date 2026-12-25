@@ -1,12 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 生成物: i18n/catalog/common.json → python3 tools/i18n/i18n.py generate。手で直さない -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="ja" tools:ignore="MissingTranslation">
+    <!-- common.action.apply: 絞り込みを当てるボタン -->
+    <string name="common_action_apply">適用</string>
     <!-- common.action.back: 画面左上の戻るボタンの読み上げ (contentDescription)。iOS は OS が出すので Android だけ -->
     <string name="common_action_back">戻る</string>
     <!-- common.action.cancel: やめるボタン -->
     <string name="common_action_cancel">キャンセル</string>
+    <!-- common.action.close: 閉じるボタン -->
+    <string name="common_action_close">閉じる</string>
     <!-- common.action.collapse: 開いている節を閉じるボタンの読み上げ -->
     <string name="common_action_collapse">折りたたむ</string>
+    <!-- common.action.edit: 編集のボタン -->
+    <string name="common_action_edit">編集</string>
     <!-- common.action.expand: 閉じている節を開くボタンの読み上げ -->
     <string name="common_action_expand">展開</string>
     <!-- common.action.login: ログインの案内のボタン -->
@@ -29,12 +35,34 @@
     <string name="common_call_matrix_to_producer_a11y">%1$sからプロデューサーへ %2$s</string>
     <!-- common.call_matrix.unregistered.a11y: 呼び方が登録されていないマスの読み上げ -->
     <string name="common_call_matrix_unregistered_a11y">未登録</string>
+    <!-- common.error.save_failed: reason は OS のエラー文 -->
+    <string name="common_error_save_failed">保存に失敗しました: %1$s</string>
+    <!-- common.error.save_failed_short: reason は OS のエラー文 -->
+    <string name="common_error_save_failed_short">保存失敗: %1$s</string>
+    <!-- common.error.send_failed: 失敗の見出し -->
+    <string name="common_error_send_failed">送信できませんでした</string>
+    <!-- common.error.session_expired: 送れなかった理由 -->
+    <string name="common_error_session_expired">認証の有効期限が切れています。再度サインインしてください。</string>
     <!-- common.error.title: 失敗を知らせる見出し -->
     <string name="common_error_title">エラー</string>
+    <!-- common.error.too_many_posts: 送れなかった理由 -->
+    <string name="common_error_too_many_posts">投稿が多すぎます。しばらく待ってからお試しください。</string>
+    <!-- common.error.try_later: reason は OS のエラー文 -->
+    <string name="common_error_try_later">時間をおいてもう一度お試しください。(%1$s)</string>
+    <!-- common.filter_empty.message: 絞り込みで 1 件も残らなかったとき -->
+    <string name="common_filter_empty_message">フィルタ条件を変更するか、フィルタを解除してください。</string>
+    <!-- common.my_pick: 自分の担当アイドル -->
+    <string name="common_my_pick">担当</string>
+    <!-- common.optional: 入力しなくてもよい欄 -->
+    <string name="common_optional">任意</string>
     <!-- common.sign_in_prompt.message: ログインの案内の既定の文 -->
     <string name="common_sign_in_prompt_message">投稿・投票にはログインが必要です</string>
     <!-- common.state.collapsed: 閉じている節の状態の読み上げ -->
     <string name="common_state_collapsed">折りたたみ中</string>
     <!-- common.state.expanded: 開いている節の状態の読み上げ -->
     <string name="common_state_expanded">展開中</string>
+    <!-- common.status.saving: 保存している間の表示 -->
+    <string name="common_status_saving">保存中</string>
+    <!-- common.status.sending: 送っている間の表示 -->
+    <string name="common_status_sending">送信中</string>
 </resources>

@@ -16,6 +16,8 @@
 //! - アイコン (SF Symbols / Material は OS ごとに別物なので各 OS が行き先から引く)
 //! - 画面遷移の実行 (行き先の種類だけを返す)
 
+use crate::domain::display_language::tr;
+
 /// アプリの行き先。タブにもサイドバーにも同じ値を使う。
 #[derive(uniffi::Enum, Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum AppDestination {
@@ -44,19 +46,19 @@ impl AppDestination {
 
     pub fn label(self) -> &'static str {
         match self {
-            Self::Schedule => "スケジュール",
-            Self::Events => "ライブ",
-            Self::Songs => "楽曲",
-            Self::Idols => "アイドル",
-            Self::Produce => "Pデスク",
-            Self::Stats => "調べる",
-            Self::Timeline => "年表",
-            Self::Polls => "みんなの投票",
-            Self::CallGuide => "コールガイド",
-            Self::CommunityActivity => "みんなの動き",
-            Self::TagActivity => "タグの動き",
-            Self::Games => "クイズ・ゲーム",
-            Self::Chat => "チャット",
+            Self::Schedule => tr("スケジュール"),
+            Self::Events => tr("ライブ"),
+            Self::Songs => tr("楽曲"),
+            Self::Idols => tr("アイドル"),
+            Self::Produce => tr("Pデスク"),
+            Self::Stats => tr("調べる"),
+            Self::Timeline => tr("年表"),
+            Self::Polls => tr("みんなの投票"),
+            Self::CallGuide => tr("コールガイド"),
+            Self::CommunityActivity => tr("みんなの動き"),
+            Self::TagActivity => tr("タグの動き"),
+            Self::Games => tr("クイズ・ゲーム"),
+            Self::Chat => tr("チャット"),
         }
     }
 
@@ -285,7 +287,7 @@ pub fn app_navigation_with_tabs(
         .filter(|&d| is_available(d, lyrics_available, chat_connected) && !tabs.contains(&d))
         .map(|d| item(d, false, None))
         .collect();
-    let others = (!others.is_empty()).then(|| NavSection { title: Some(OTHERS_TITLE.to_string()), items: others });
+    let others = (!others.is_empty()).then(|| NavSection { title: Some(tr(OTHERS_TITLE).to_string()), items: others });
     let secondary = SECONDARY.iter().filter_map(|&(title, dests)| {
         let items: Vec<NavItem> = dests
             .iter()
@@ -293,7 +295,7 @@ pub fn app_navigation_with_tabs(
             .filter(|&d| is_available(d, lyrics_available, chat_connected) && !tabs.contains(&d))
             .map(|d| item(d, false, None))
             .collect();
-        (!items.is_empty()).then(|| NavSection { title: Some(title.to_string()), items })
+        (!items.is_empty()).then(|| NavSection { title: Some(tr(title).to_string()), items })
     });
     std::iter::once(primary).chain(others).chain(secondary).collect()
 }

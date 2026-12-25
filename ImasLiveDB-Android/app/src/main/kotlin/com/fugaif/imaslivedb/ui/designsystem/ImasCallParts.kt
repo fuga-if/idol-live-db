@@ -153,9 +153,9 @@ fun ImasCallPairRow(
     entityId: String? = null
 ) {
     val spoken = buildString {
-        append(outgoing?.let { "${selfName}から${name}へは「$it」" } ?: "${selfName}から${name}への呼び方は未登録")
+        append(outgoing?.let { L10n.Design.callNameToA11y(from = selfName, to = name, value = it).resolve() } ?: L10n.Design.callNameUnregisteredA11y(from = selfName, to = name).resolve())
         append("。")
-        append(incoming?.let { "${name}から${selfName}へは「$it」" } ?: "${name}から${selfName}への呼び方は未登録")
+        append(incoming?.let { L10n.Design.callNameToA11y(from = name, to = selfName, value = it).resolve() } ?: L10n.Design.callNameUnregisteredA11y(from = name, to = selfName).resolve())
     }
     Row(
         modifier

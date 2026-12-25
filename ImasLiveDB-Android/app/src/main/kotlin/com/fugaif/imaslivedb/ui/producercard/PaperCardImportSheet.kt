@@ -52,6 +52,9 @@ import com.fugaif.imaslivedb.data.producercard.ProducerCardFiles
 import com.fugaif.imaslivedb.data.producercard.ProducerCardInbox
 import com.fugaif.imaslivedb.data.repository.LedgerShowOption
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.designsystem.ImasAvatar
 import com.fugaif.imaslivedb.ui.designsystem.ImasCard
 import com.fugaif.imaslivedb.ui.designsystem.ImasCardStyle
@@ -238,7 +241,7 @@ fun PaperCardImportSheet(onDismiss: () -> Unit) {
                 ProducerCardInbox.changed()
                 onDismiss()
             } catch (e: Exception) {
-                error = e.message ?: "保存できませんでした"
+                error = e.message ?: L10n.ProducerCard.imageSaveFailed.text()
             } finally {
                 isSaving = false
             }
@@ -269,14 +272,14 @@ fun PaperCardImportSheet(onDismiss: () -> Unit) {
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = DS.Space.section)) {
                 ImasSheetToolbar(
                     ImasSheetToolbarKind.Edit(canSave = canSave, isSaving = isSaving, onCancel = onDismiss, onSave = { save() }),
-                    title = "紙の名刺"
+                    title = L10n.ProducerCard.paper.text()
                 )
                 Column(
                     Modifier.padding(horizontal = DS.Space.screen),
                     verticalArrangement = Arrangement.spacedBy(DS.Space.gapLoose)
                 ) {
                     ImasFormCard {
-                        ImasFormField(label = "表と裏", imprint = "PHOTO") {
+                        ImasFormField(label = L10n.ProducerCard.paperSides.text(), imprint = "PHOTO") {
                             Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gapLoose)) {
                                 if (photos.isNotEmpty()) {
                                     Row(horizontalArrangement = Arrangement.spacedBy(DS.Space.gap), verticalAlignment = Alignment.Top) {
@@ -286,7 +289,7 @@ fun PaperCardImportSheet(onDismiss: () -> Unit) {
                                                     style = ImasCardStyle.INSET,
                                                     padding = DS.Space.none,
                                                     modifier = Modifier.semantics {
-                                                        contentDescription = if (index == 0) "表の写真" else "裏の写真"
+                                                        contentDescription = if (index == 0) L10n.ProducerCard.paperFrontA11y.text() else L10n.ProducerCard.paperBackA11y.text()
                                                     }
                                                 ) {
                                                     Image(
@@ -298,9 +301,9 @@ fun PaperCardImportSheet(onDismiss: () -> Unit) {
                                                 }
                                                 val source = sources.getOrNull(index)
                                                 if (source != null) {
-                                                    IconLabel(Icons.Filled.Crop, "四隅を直す") { adjusting = index }
+                                                    IconLabel(Icons.Filled.Crop, L10n.ProducerCard.cornersTitle.text()) { adjusting = index }
                                                     if (source.corners == null) {
-                                                        Text("名刺の四隅が見つからないので写真のままです", style = ImasTextRole.NOTE.style, color = ImasTextRole.NOTE.color)
+                                                        Text(L10n.ProducerCard.paperNoCorners.text(), style = ImasTextRole.NOTE.style, color = ImasTextRole.NOTE.color)
                                                     }
                                                 }
                                             }
@@ -308,9 +311,9 @@ fun PaperCardImportSheet(onDismiss: () -> Unit) {
                                     }
                                 }
                                 if (cardCameraAvailable(context)) {
-                                    IconLabel(Icons.Filled.PhotoCamera, if (photos.isEmpty()) "カメラで撮る" else "撮り直す", onClick = openCamera)
+                                    IconLabel(Icons.Filled.PhotoCamera, if (photos.isEmpty()) L10n.ProducerCard.paperShoot.text() else L10n.ProducerCard.paperReshoot.text(), onClick = openCamera)
                                 }
-                                IconLabel(Icons.Filled.PhotoLibrary, "写真から選ぶ") {
+                                IconLabel(Icons.Filled.PhotoLibrary, L10n.ProducerCard.paperPickPhoto.text()) {
                                     pickPhotos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                                 }
                             }
@@ -322,11 +325,11 @@ fun PaperCardImportSheet(onDismiss: () -> Unit) {
                         if (appCard == null) {
                             ImasFormCard {
                                 ImasFormTextField(
-                                    label = "名前", imprint = "NAME", text = name, onTextChange = { name = it },
-                                    prompt = "かるたP",
-                                    error = if (name.length > limits.maxNameChars.toInt()) "${limits.maxNameChars}文字までです" else null
+                                    label = L10n.ProducerCard.name.text(), imprint = "NAME", text = name, onTextChange = { name = it },
+                                    prompt = L10n.ProducerCard.paperNamePrompt.text(),
+                                    error = if (name.length > limits.maxNameChars.toInt()) L10n.ProducerCard.nameTooLong(max = limits.maxNameChars.toInt()).text() else null
                                 )
-                                ImasFormField(label = "担当", imprint = "OSHI") {
+                                ImasFormField(label = L10n.ProducerCard.oshi.text(), imprint = "OSHI") {
                                     Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
                                         val byId = allIdols.associateBy { it.id }
                                         oshiIds.mapNotNull { byId[it] }.forEach { idol ->
@@ -338,7 +341,7 @@ fun PaperCardImportSheet(onDismiss: () -> Unit) {
                                                 Text(idol.name, style = ImasTextRole.ROW_TITLE.style, color = DS.ink)
                                             }
                                         }
-                                        IconLabel(Icons.Filled.Add, if (oshiIds.isEmpty()) "担当を付ける" else "担当を選び直す") {
+                                        IconLabel(Icons.Filled.Add, if (oshiIds.isEmpty()) L10n.ProducerCard.paperAddOshi.text() else L10n.ProducerCard.paperChangeOshi.text()) {
                                             pickingOshi = true
                                         }
                                     }
@@ -347,16 +350,16 @@ fun PaperCardImportSheet(onDismiss: () -> Unit) {
                         }
                         ImasFormCard {
                             ImasFormLink(
-                                label = "受け取った公演", imprint = "SHOW", icon = Icons.Filled.ConfirmationNumber,
-                                value = show?.label, placeholder = "公演に紐づけない", onClick = { pickingShow = true }
+                                label = L10n.ProducerCard.receivedShow.text(), imprint = "SHOW", icon = Icons.Filled.ConfirmationNumber,
+                                value = show?.label, placeholder = L10n.ProducerCard.receivedShowNone.text(), onClick = { pickingShow = true }
                             )
-                            ImasFormTextArea(label = "メモ", text = memo, onTextChange = { memo = it }, prompt = "どこで会ったか・何を話したか")
+                            ImasFormTextArea(label = L10n.ProducerCard.memo.text(), text = memo, onTextChange = { memo = it }, prompt = L10n.ProducerCard.paperMemoPrompt.text())
                         }
                     }
-                    ImasNote("写真は端末の中だけに置きます。文字は読み取らないので、名前は入力してください。")
+                    ImasNote(L10n.ProducerCard.paperNote.text())
                 }
             }
-            ImasSavingOverlay(isSaving = isSaving || isReading, label = if (isReading) "QR を探しています" else "保存中")
+            ImasSavingOverlay(isSaving = isSaving || isReading, label = if (isReading) L10n.ProducerCard.paperReading.text() else L10n.Common.statusSaving.text())
         }
     }
 
@@ -380,7 +383,7 @@ fun PaperCardImportSheet(onDismiss: () -> Unit) {
             )
         }
     }
-    ImasErrorAlert(message = error, onDismiss = { error = null }, title = "名刺入れに入れられませんでした")
+    ImasErrorAlert(message = error, onDismiss = { error = null }, title = L10n.ProducerCard.caseSaveFailed.text())
 }
 
 /** 写真から選んだ写真の元と見つけた四隅。 */
@@ -408,14 +411,14 @@ internal fun PaperCardCornerSheet(
                     onDone(corners)
                     onDismiss()
                 }),
-                title = "四隅を直す"
+                title = L10n.ProducerCard.cornersTitle.resolve()
             )
             Column(
                 Modifier.padding(horizontal = DS.Space.screen),
                 verticalArrangement = Arrangement.spacedBy(DS.Space.gapLoose)
             ) {
                 ImasCornerAdjuster(image = image, corners = corners, onCornersChange = { corners = it })
-                ImasNote("丸い取っ手を名刺の四隅に合わせると、真上から撮ったように平らにして切り抜きます。")
+                ImasNote(L10n.ProducerCard.cornersNote.resolve())
             }
         }
     }
@@ -424,16 +427,16 @@ internal fun PaperCardCornerSheet(
 @Composable
 private fun FoundCard(appCard: ProducerCard?, links: List<CardLink>, otherCodes: List<String>) {
     ImasFormCard {
-        ImasFormField(label = "読み取れたもの", imprint = "FOUND") {
+        ImasFormField(label = L10n.ProducerCard.paperFound.resolve(), imprint = "FOUND") {
             Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gapTight)) {
-                appCard?.let { Text("P名刺の QR: ${it.name}", style = ImasTextRole.VALUE.style, color = DS.ink) }
+                appCard?.let { Text(L10n.ProducerCard.paperFoundCard(name = it.name).resolve(), style = ImasTextRole.VALUE.style, color = DS.ink) }
                 links.forEach { link ->
                     val view = cardLinkView(link)
                     Text("${view.label} ${view.display}", style = ImasTextRole.VALUE.style, color = DS.ink)
                 }
                 otherCodes.forEach { Text(it, style = ImasTextRole.NOTE.style, color = ImasTextRole.NOTE.color, maxLines = 2) }
                 if (appCard == null && links.isEmpty() && otherCodes.isEmpty()) {
-                    Text("QR は見つかりませんでした", style = ImasTextRole.NOTE.style, color = ImasTextRole.NOTE.color)
+                    Text(L10n.ProducerCard.paperNoQr.resolve(), style = ImasTextRole.NOTE.style, color = ImasTextRole.NOTE.color)
                 }
             }
         }

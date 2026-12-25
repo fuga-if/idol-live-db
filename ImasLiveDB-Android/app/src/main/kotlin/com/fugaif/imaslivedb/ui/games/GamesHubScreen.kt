@@ -57,6 +57,9 @@ import com.fugaif.imaslivedb.data.games.hasPlayed
 import com.fugaif.imaslivedb.data.games.totalPlays
 import com.fugaif.imaslivedb.data.games.totalPoints
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.designsystem.ImasCardList
 import com.fugaif.imaslivedb.ui.designsystem.ImasCardListStyle
 import com.fugaif.imaslivedb.ui.designsystem.ImasIconTileTone
@@ -93,14 +96,14 @@ private data class GameEntry(
 )
 
 /** 並びは iOS と同じ。歌詞クイズは歌詞タブと同じ根拠 ([LyricsFeature]) で出し分ける。 */
-private val entries = listOf(
-    GameEntry(GameKind.idolQuiz, Icons.Filled.PersonSearch, "アイドル当て", "プロフィールから当てる"),
-    GameEntry(GameKind.songSingerQuiz, Icons.Filled.Mic, "ソロ曲クイズ", "曲名から歌っているアイドルを"),
-    GameEntry(GameKind.lyricsQuiz, Icons.Filled.FormatQuote, "歌詞クイズ", "曲名当て／続きの行当て"),
-    GameEntry(GameKind.setlistQuiz, Icons.Filled.FormatListNumbered, "セトリ当て", "セトリの空欄に入る曲を当てる"),
-    GameEntry(GameKind.songGuess, Icons.Filled.Checklist, "曲当て", "曲名で答えて、合っている項目から当てる"),
-    GameEntry(GameKind.introDon, Icons.AutoMirrored.Filled.QueueMusic, "イントロドン", "イントロを聴いて曲を当てる"),
-    GameEntry(GameKind.colorMatch, Icons.Filled.PersonSearch, "メンバーカラー合わせ", "名前からイメージカラーを")
+private val entries: List<GameEntry> get() = listOf(
+    GameEntry(GameKind.idolQuiz, Icons.Filled.PersonSearch, L10n.Games.idolShortTitle.text(), L10n.Games.idolBlurb.text()),
+    GameEntry(GameKind.songSingerQuiz, Icons.Filled.Mic, L10n.Games.soloTitle.text(), L10n.Games.soloBlurb.text()),
+    GameEntry(GameKind.lyricsQuiz, Icons.Filled.FormatQuote, L10n.Games.lyricsTitle.text(), L10n.Games.lyricsBlurb.text()),
+    GameEntry(GameKind.setlistQuiz, Icons.Filled.FormatListNumbered, L10n.Games.setlistTitle.text(), L10n.Games.setlistBlurb.text()),
+    GameEntry(GameKind.songGuess, Icons.Filled.Checklist, L10n.Games.songTitle.text(), L10n.Games.songBlurb.text()),
+    GameEntry(GameKind.introDon, Icons.AutoMirrored.Filled.QueueMusic, L10n.Games.introTitle.text(), L10n.Games.introBlurb.text()),
+    GameEntry(GameKind.colorMatch, Icons.Filled.PersonSearch, L10n.Games.colorTitle.text(), L10n.Games.colorBlurb.text())
 ).filter { it.kind != GameKind.lyricsQuiz || LyricsFeature.isAvailable }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -135,7 +138,7 @@ fun GamesHubScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("クイズ・ゲーム", fontWeight = FontWeight.Bold) },
+                title = { Text(L10n.Games.hubTitle.resolve(), fontWeight = FontWeight.Bold) },
                 navigationIcon = { BackOrMeButton(onBack) }
             )
         }
@@ -156,7 +159,7 @@ fun GamesHubScreen(
                 onResume = onResume
             )
             Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gapTight)) {
-                ImasSectionHeader(title = "ゲーム", count = "${entries.size}")
+                ImasSectionHeader(title = L10n.Games.hubGames.resolve(), count = "${entries.size}")
                 ImasCardList(style = ImasCardListStyle.PANEL) {
                     entries.forEachIndexed { i, entry ->
                         if (i > 0) ImasRowDivider(inset = HubRowDividerInset)
@@ -187,11 +190,11 @@ fun GamesHubScreen(
 @Composable
 private fun GachaSection(onOpen: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gapTight)) {
-        ImasSectionHeader(title = "称号ガチャ")
+        ImasSectionHeader(title = L10n.Games.hubGacha.resolve())
         ImasCardList(style = ImasCardListStyle.PANEL) {
             ImasRow(
-                title = "称号ガチャ",
-                subtitle = "Pポイントで引いて、曲・アイドル・ユニット・公演の称号を集める",
+                title = L10n.Games.hubGacha.resolve(),
+                subtitle = L10n.Games.hubGachaNote.resolve(),
                 titleLineLimit = 1,
                 subtitleLineLimit = 2,
                 leading = ImasRowLeading.Icon(Icons.Filled.ConfirmationNumber, tone = ImasIconTileTone.SOLID),
@@ -215,7 +218,7 @@ private fun SortMakerSection(
     onOpenTier: (SortMakerSubject) -> Unit
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gapTight)) {
-        ImasSectionHeader(title = "ソートメーカー・ティアー表")
+        ImasSectionHeader(title = L10n.Games.hubSortTier.resolve())
         ImasCardList(style = ImasCardListStyle.PANEL) {
             val subjects = SortMakerSubject.entries.toList()
             subjects.forEachIndexed { i, subject ->
@@ -234,7 +237,7 @@ private fun SortMakerSection(
 private fun TierListRow(subject: SortMakerSubject, savedCount: Int, onClick: () -> Unit) {
     ImasRow(
         title = subject.tierTitle,
-        subtitle = if (savedCount > 0) "保存 ${savedCount}件" else "段に振り分けて1枚の画像に",
+        subtitle = if (savedCount > 0) L10n.Games.hubSavedBoardsAndroid(count = savedCount).resolve() else L10n.Games.hubTierNote.resolve(),
         titleLineLimit = 1,
         leading = ImasRowLeading.Icon(Icons.Filled.Layers, tone = ImasIconTileTone.SOLID),
         trailing = ImasRowTrailing.Chevron,
@@ -268,10 +271,10 @@ private fun SortMakerRow(subject: SortMakerSubject, saved: SortMakerSession?, on
 
 private fun sortMakerBlurb(subject: SortMakerSubject, saved: SortMakerSession?): String {
     if (saved != null) {
-        if (saved.isFinished) saved.topNames.firstOrNull()?.let { return "前回の1位: $it" }
-        if (!saved.isFinished) return "つづきから"
+        if (saved.isFinished) saved.topNames.firstOrNull()?.let { return L10n.Games.hubLastTop(name = it).text() }
+        if (!saved.isFinished) return L10n.Games.hubResumeLabel.text()
     }
-    return if (subject == SortMakerSubject.SONG) "2曲ずつ選んで好きな曲の順位を決める" else "2人ずつ選んで好きなアイドルの順位を決める"
+    return if (subject == SortMakerSubject.SONG) L10n.Games.hubSortSongsNote.text() else L10n.Games.hubSortIdolsNote.text()
 }
 
 // MARK: - QUIZ STAGE チケット
@@ -306,9 +309,9 @@ private fun StageTicket(
             Row(verticalAlignment = Alignment.Bottom) {
                 Column(
                     verticalArrangement = Arrangement.spacedBy(DS.sp1),
-                    modifier = Modifier.semantics { contentDescription = "累計ポイント ${records.totalPoints}" }
+                    modifier = Modifier.semantics { contentDescription = L10n.Games.hubTotalPointsA11y(count = records.totalPoints).text() }
                 ) {
-                    Text("累計ポイント", style = QS.text(12, FontWeight.Bold), color = QS.dim)
+                    Text(L10n.Games.hubTotalPoints.resolve(), style = QS.text(12, FontWeight.Bold), color = QS.dim)
                     Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(DS.Space.note)) {
                         QSFitText("%,d".format(records.totalPoints), QS.num(56), QS.ink)
                         Text("pt", style = QS.text(14, FontWeight.Bold), color = QS.dim, modifier = Modifier.padding(bottom = DS.Space.gap))
@@ -317,12 +320,12 @@ private fun StageTicket(
                 Spacer(Modifier.weight(1f).width(DS.Space.gap))
                 Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(DS.Space.gapTight)) {
                     Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(DS.Space.gapTight)) {
-                        Text("プレイ", style = QS.text(12), color = QS.dim)
+                        Text(L10n.Games.hubPlays.resolve(), style = QS.text(12), color = QS.dim)
                         Text("${records.totalPlays}", style = QS.text(12, FontWeight.Bold), color = QS.ink)
-                        Text("回", style = QS.text(12), color = QS.dim)
+                        Text(L10n.Games.unitTimes.resolve(), style = QS.text(12), color = QS.dim)
                     }
                     Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(DS.Space.gapTight)) {
-                        Text("最高グレード", style = QS.text(12), color = QS.dim, modifier = Modifier.padding(bottom = DS.sp1))
+                        Text(L10n.Games.hubBestGrade.resolve(), style = QS.text(12), color = QS.dim, modifier = Modifier.padding(bottom = DS.sp1))
                         Text(topGrade?.label ?: "—", style = QS.num(18), color = QS.ink)
                     }
                 }
@@ -345,7 +348,7 @@ private fun ResumeRow(s: QuizSuspended, onResume: (GameKind) -> Unit) {
         modifier = Modifier.fillMaxWidth().heightIn(min = 68.dp).padding(start = DS.sp6, end = DS.Space.rowGap)
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(DS.sp1), modifier = Modifier.weight(1f)) {
-            Text("つづきから", style = QS.text(11), color = QS.dim)
+            Text(L10n.Games.hubResumeLabel.resolve(), style = QS.text(11), color = QS.dim)
             QSFitText(
                 "$title · " + "Q.%02d / %d".format(s.currentNumber, s.total),
                 QS.text(15, FontWeight.Bold), QS.ink, minScale = 0.8f
@@ -353,9 +356,9 @@ private fun ResumeRow(s: QuizSuspended, onResume: (GameKind) -> Unit) {
         }
         // 「再開」ボタン: ステージ固定色の小さい版 (iOS `QuizStagePrimaryButton(compact: true)` と同じ部品)。
         QuizStagePrimaryButton(
-            title = "再開",
+            title = L10n.Games.hubResume.resolve(),
             compact = true,
-            accessibilityLabel = "$title を再開",
+            accessibilityLabel = L10n.Games.hubResumeA11y(title = title).resolve(),
             onClick = { onResume(s.kind) }
         )
     }
@@ -369,9 +372,9 @@ private fun StreakRow(displayStreak: Int) {
         modifier = Modifier.fillMaxWidth().heightIn(min = 68.dp).padding(start = DS.sp6, end = DS.Space.rowGap)
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(DS.sp1)) {
-            Text("連続プレイ", style = QS.text(11), color = QS.dim)
+            Text(L10n.Games.hubStreak.resolve(), style = QS.text(11), color = QS.dim)
             QSFitText(
-                if (displayStreak > 0) "$displayStreak 日つづけて遊んでいます" else "今日の 1 ゲームで連続記録が始まります",
+                if (displayStreak > 0) L10n.Games.hubStreakDays(count = displayStreak).resolve() else L10n.Games.hubStreakStart.resolve(),
                 QS.text(15, FontWeight.Bold), QS.ink, minScale = 0.8f
             )
         }
@@ -408,13 +411,13 @@ private fun GameRow(entry: GameEntry, rec: GameRecord, suspended: QuizSuspended?
 private fun GameRowStatus(suspended: QuizSuspended?, grade: QuizGrade?, entry: GameEntry, rec: GameRecord) {
     Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(DS.sp1)) {
         if (suspended != null) {
-            Text("プレイ中", style = ImasTextRole.SECTION_LABEL.style, color = DS.ink2)
+            Text(L10n.Games.hubPlaying.resolve(), style = ImasTextRole.SECTION_LABEL.style, color = DS.ink2)
             Text("Q.%02d".format(suspended.currentNumber), style = ImasTextRole.BADGE.style, color = DS.ink3)
         } else if (grade != null) {
             Text(grade.label, style = QS.num(22), color = DS.ink)
             Text(bestLabel(entry.kind, rec), style = ImasTextRole.BADGE.style, color = DS.ink3)
         } else {
-            Text("未プレイ", style = ImasTextRole.SECTION_LABEL.style, color = DS.ink3)
+            Text(L10n.Games.hubNotPlayed.resolve(), style = ImasTextRole.SECTION_LABEL.style, color = DS.ink3)
         }
     }
 }
@@ -426,8 +429,8 @@ private fun GameRowStatus(suspended: QuizSuspended?, grade: QuizGrade?, entry: G
 private fun bestLabel(kind: GameKind, rec: GameRecord): String {
     if (kind.scoreIsPercent) {
         val pct = gameProgressBestRatePercent(rec) ?: return "—"
-        return "最高 $pct%"
+        return L10n.Games.hubBestPercent(percent = pct).text()
     }
     if (rec.bestOutOf <= 0) return "—"
-    return "最高 ${rec.bestScore} pt"
+    return L10n.Games.hubBestPoints(points = rec.bestScore).text()
 }

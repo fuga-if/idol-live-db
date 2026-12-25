@@ -20,6 +20,7 @@
 use crate::domain::card_meetings::{
     card_receive_via_from_key, jst_day, CardMeetingRecord, CardReceiveVia,
 };
+use crate::domain::display_language::{tr, trf};
 use crate::domain::producer_card::{decode_producer_card, CardShowRef};
 
 /// GATT のサービス (広告にも載せる。これで探す)。
@@ -315,56 +316,56 @@ pub fn streetpass_status(
     let limit_reached = !streetpass_accepts(today_count);
     let (title, detail) = if !has_card {
         (
-            "すれちがい",
-            "自分の名刺を作ると、すれちがいをオンにできます".to_string(),
+            tr("すれちがい"),
+            tr("自分の名刺を作ると、すれちがいをオンにできます").to_string(),
         )
     } else if active && radio == StreetpassRadio::PoweredOff {
         (
-            "すれちがい中 (止まっています)",
-            "Bluetooth をオンにすると、すれちがいが動きます".to_string(),
+            tr("すれちがい中 (止まっています)"),
+            tr("Bluetooth をオンにすると、すれちがいが動きます").to_string(),
         )
     } else if active && radio == StreetpassRadio::Unauthorized {
         (
-            "すれちがい中 (止まっています)",
-            "設定でこのアプリに Bluetooth を許可すると、すれちがいが動きます".to_string(),
+            tr("すれちがい中 (止まっています)"),
+            tr("設定でこのアプリに Bluetooth を許可すると、すれちがいが動きます").to_string(),
         )
     } else if active && radio == StreetpassRadio::Unsupported {
         (
-            "すれちがい中 (止まっています)",
-            "この端末では、すれちがいが使えません".to_string(),
+            tr("すれちがい中 (止まっています)"),
+            tr("この端末では、すれちがいが使えません").to_string(),
         )
     } else if active && radio == StreetpassRadio::LocationOff {
         (
-            "すれちがい中 (止まっています)",
-            "端末の位置情報をオンにすると、すれちがいが動きます".to_string(),
+            tr("すれちがい中 (止まっています)"),
+            tr("端末の位置情報をオンにすると、すれちがいが動きます").to_string(),
         )
     } else if active && radio == StreetpassRadio::AdvertiseFailed && !limit_reached {
         (
-            "すれちがい中",
-            "自分の名刺を出せていません。受け取りだけ続けています".to_string(),
+            tr("すれちがい中"),
+            tr("自分の名刺を出せていません。受け取りだけ続けています").to_string(),
         )
     } else if !active {
         (
-            "すれちがいはオフ",
-            format!("オンにすると、近くでオンにしている P と名刺を自動で交換します ({STREETPASS_ACTIVE_HOURS} 時間で自動でオフ)"),
+            tr("すれちがいはオフ"),
+            trf("オンにすると、近くでオンにしている P と名刺を自動で交換します ({hours} 時間で自動でオフ)", &[("hours", &STREETPASS_ACTIVE_HOURS)]),
         )
     } else if limit_reached {
         (
-            "すれちがい中",
-            format!("今日は {STREETPASS_DAILY_LIMIT} 人に届いたので、受け取りを止めています"),
+            tr("すれちがい中"),
+            trf("今日は {n} 人に届いたので、受け取りを止めています", &[("n", &STREETPASS_DAILY_LIMIT)]),
         )
     } else if today_count == 0 {
         (
-            "すれちがい中",
-            "近くでオンにしている P を探しています".to_string(),
+            tr("すれちがい中"),
+            tr("近くでオンにしている P を探しています").to_string(),
         )
     } else {
         (
-            "すれちがい中",
-            format!("今日すれちがった P: {today_count} 人"),
+            tr("すれちがい中"),
+            trf("今日すれちがった P: {n} 人", &[("n", &today_count)]),
         )
     };
-    let hint = (active && has_card).then(|| STREETPASS_HINT.to_string());
+    let hint = (active && has_card).then(|| tr(STREETPASS_HINT).to_string());
     StreetpassStatus {
         title: title.to_string(),
         detail,
@@ -396,9 +397,9 @@ pub fn streetpass_show_candidate(today: &str, my_attended: &[CardShowRef]) -> Op
 pub fn streetpass_notice_text(name: &str) -> String {
     let name = name.trim();
     if name.is_empty() {
-        "P とすれちがいました。名刺入れに入れました".to_string()
+        tr("P とすれちがいました。名刺入れに入れました").to_string()
     } else {
-        format!("{name} さんとすれちがいました。名刺入れに入れました")
+        trf("{name} さんとすれちがいました。名刺入れに入れました", &[("name", &name)])
     }
 }
 

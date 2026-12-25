@@ -13,6 +13,7 @@
 //! 行の名前は、どの CD にも付く作品名 (`THE IDOLM@STER CINDERELLA GIRLS ` など) を落とす。
 
 use crate::domain::display_join::non_empty;
+use crate::domain::display_language::{tr, trf};
 use crate::domain::entity_resolution::{resolve_with_total, EntityKind};
 use crate::domain::event_naming::event_short_name;
 use crate::domain::name_spellings;
@@ -142,7 +143,7 @@ fn cd_row_in_group(cd: &Cd) -> CdPickerRow {
         kind: CdPickerRowKind::Cd,
         value: cd.name.to_string(),
         title,
-        subtitle: format!("{}　{}曲", dotted(cd.latest), cd.songs.len()),
+        subtitle: trf("{date}　{n}曲", &[("date", &dotted(cd.latest)), ("n", &cd.songs.len())]),
     }
 }
 
@@ -183,7 +184,7 @@ fn series_sections(cds: &[Cd]) -> Vec<CdPickerSection> {
     let mut rows: Vec<(&str, u32, Option<&str>)> = groups.into_iter().map(|(g, (n, d))| (g, n, d)).collect();
     rows.sort_by(|a, b| b.2.cmp(&a.2).then(a.0.cmp(b.0)));
     let mut sections = vec![CdPickerSection {
-        title: "シリーズ".to_string(),
+        title: tr("シリーズ").to_string(),
         count: Some(rows.len() as u32),
         rows: rows
             .into_iter()
@@ -191,7 +192,7 @@ fn series_sections(cds: &[Cd]) -> Vec<CdPickerSection> {
                 kind: CdPickerRowKind::Series,
                 value: g.to_string(),
                 title: g.to_string(),
-                subtitle: format!("{n}枚　最新 {}", dotted(d)),
+                subtitle: trf("{n}枚　最新 {date}", &[("n", &n), ("date", &dotted(d))]),
             })
             .collect(),
     }];
@@ -202,7 +203,7 @@ fn series_sections(cds: &[Cd]) -> Vec<CdPickerSection> {
             rows: vec![CdPickerRow {
                 kind: CdPickerRowKind::Singles,
                 value: String::new(),
-                title: "配信のシングル".to_string(),
+                title: tr("配信のシングル").to_string(),
                 subtitle: format!("{singles}"),
             }],
         });
@@ -249,7 +250,7 @@ fn search_sections(snap: &Snapshot, cds: &[Cd], query: &str) -> Vec<CdPickerSect
             let mut list = cds_sung_by(snap, cds, idol);
             newest_first(&mut list);
             return vec![CdPickerSection {
-                title: format!("{}が歌っているCD", snap.idols[idol as usize].name),
+                title: trf("{name}が歌っているCD", &[("name", &snap.idols[idol as usize].name)]),
                 count: Some(list.len() as u32),
                 rows: list.into_iter().map(|cd| cd_row_in_search(snap, cd)).collect(),
             }];
@@ -307,14 +308,14 @@ fn search_sections(snap: &Snapshot, cds: &[Cd], query: &str) -> Vec<CdPickerSect
                 kind: CdPickerRowKind::Series,
                 value: g.to_string(),
                 title: g.to_string(),
-                subtitle: format!("{}　{n}枚", brand_label(snap, cd)),
+                subtitle: trf("{brand}　{n}枚", &[("brand", &brand_label(snap, cd)), ("n", n)]),
             })
             .collect()
     };
 
     let idol = unique_idol(snap, query.trim());
     let mut sections = vec![CdPickerSection {
-        title: if idol.is_some() { format!("CD名に「{}」", query.trim()) } else { "CD".to_string() },
+        title: if idol.is_some() { trf("CD名に「{query}」", &[("query", &query.trim())]) } else { "CD".to_string() },
         count: Some(hits.len() as u32),
         rows: hits.iter().map(|(cd, _)| cd_row_in_search(snap, cd)).collect(),
     }];
@@ -327,14 +328,14 @@ fn search_sections(snap: &Snapshot, cds: &[Cd], query: &str) -> Vec<CdPickerSect
                 rows: vec![CdPickerRow {
                     kind: CdPickerRowKind::SungBy,
                     value: snap.idols[idol as usize].id.clone(),
-                    title: format!("{}が歌っているCD", snap.idols[idol as usize].name),
-                    subtitle: format!("{n}枚"),
+                    title: trf("{name}が歌っているCD", &[("name", &snap.idols[idol as usize].name)]),
+                    subtitle: trf("{n}枚", &[("n", &n)]),
                 }],
             });
         }
     }
     if !series_rows.is_empty() {
-        sections.push(CdPickerSection { title: "シリーズ".to_string(), count: None, rows: series_rows });
+        sections.push(CdPickerSection { title: tr("シリーズ").to_string(), count: None, rows: series_rows });
     }
     sections
 }
@@ -344,14 +345,14 @@ pub fn cd_picker_group(snap: &Snapshot, brand_ids: &[String], kind: CdPickerRowK
     let cds = collect_cds(snap, brand_ids);
     let (title, mut list, series): (String, Vec<&Cd>, Option<String>) = match kind {
         CdPickerRowKind::Singles => (
-            "配信のシングル".to_string(),
+            tr("配信のシングル").to_string(),
             cds.iter().filter(|cd| cd.group.is_none() && is_streaming_single(cd.name)).collect(),
             None,
         ),
         CdPickerRowKind::SungBy => {
             let idol = snap.idol_index_by_id.get(value).copied();
             (
-                idol.map(|i| format!("{}が歌っているCD", snap.idols[i as usize].name)).unwrap_or_default(),
+                idol.map(|i| trf("{name}が歌っているCD", &[("name", &snap.idols[i as usize].name)])).unwrap_or_default(),
                 idol.map(|i| cds_sung_by(snap, &cds, i)).unwrap_or_default(),
                 None,
             )
@@ -366,13 +367,13 @@ pub fn cd_picker_group(snap: &Snapshot, brand_ids: &[String], kind: CdPickerRowK
     CdPickerGroup {
         title,
         all_label: if series.is_some() {
-            format!("このシリーズ全部（{}枚）", list.len())
+            trf("このシリーズ全部（{n}枚）", &[("n", &list.len())])
         } else {
-            format!("すべて（{}枚）", list.len())
+            trf("すべて（{n}枚）", &[("n", &list.len())])
         },
         all_cd_series: if series.is_some() { Vec::new() } else { list.iter().map(|cd| cd.name.to_string()).collect() },
         all_series_group: series,
-        order_label: "新しい順".to_string(),
+        order_label: tr("新しい順").to_string(),
         rows: list.into_iter().map(cd_row_in_group).collect(),
     }
 }

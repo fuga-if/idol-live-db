@@ -1320,14 +1320,6 @@ extension L10n {
         static var note: LocalizedStringResource {
             LocalizedStringResource("songs.note", defaultValue: "補足", table: "Songs", bundle: L10n.bundle)
         }
-        /// 補足を編集 — 編集の記録に残る題
-        static var noteEdit: LocalizedStringResource {
-            LocalizedStringResource("songs.note_edit", defaultValue: "補足を編集", table: "Songs", bundle: L10n.bundle)
-        }
-        /// 補足を編集 (出典: {source}) — 編集の記録に残る題 — 引数: source (string)
-        static func noteEditSource(source: String) -> LocalizedStringResource {
-            LocalizedStringResource("songs.note_edit_source", defaultValue: "補足を編集 (出典: \(source))", table: "Songs", bundle: L10n.bundle)
-        }
         /// 例: ミリシタ 1 周年記念楽曲 — 楽曲の画面
         static var noteExample: LocalizedStringResource {
             LocalizedStringResource("songs.note_example", defaultValue: "例: ミリシタ 1 周年記念楽曲", table: "Songs", bundle: L10n.bundle)

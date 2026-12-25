@@ -23,6 +23,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.fugaif.imaslivedb.data.model.Song
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.player.LyricsPlayback
 import com.fugaif.imaslivedb.ui.designsystem.ImasFormBackdrop
 import com.fugaif.imaslivedb.ui.designsystem.ImasIconButton
@@ -65,20 +67,20 @@ fun PlayQueueSheet(playback: LyricsPlayback, onDismiss: () -> Unit) {
         ImasFormBackdrop(Modifier.fillMaxWidth().fillMaxHeight(0.92f)) {
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
                 ImasText(
-                    "次に流れる曲",
+                    L10n.Songs.queueTitle.resolve(),
                     role = ImasTextRole.CARD_TITLE,
                     modifier = Modifier.padding(horizontal = DS.Space.rowH, vertical = DS.Space.gap)
                 )
 
                 ImasListSection {
                     ImasRow(
-                        title = "自動再生",
-                        subtitle = if (autoplayNext) "終わったら似た曲を続けて流します" else "積んだ曲で終わります",
+                        title = L10n.Songs.queueAutoplay.resolve(),
+                        subtitle = if (autoplayNext) L10n.Songs.queueAutoplayOnNote.resolve() else L10n.Songs.queueAutoplayOffNote.resolve(),
                         leading = ImasRowLeading.Icon(icon = Icons.Filled.AllInclusive, tone = ImasIconTileTone.NEUTRAL),
                         trailing = ImasRowTrailing.Custom {
                             ImasIconButton(
                                 icon = Icons.Filled.AllInclusive,
-                                label = if (autoplayNext) "自動再生: オン" else "自動再生: オフ",
+                                label = if (autoplayNext) L10n.Songs.queueAutoplayOn.resolve() else L10n.Songs.queueAutoplayOff.resolve(),
                                 size = ImasIconButtonSize.SMALL,
                                 style = if (autoplayNext) ImasIconButtonStyle.FILLED else ImasIconButtonStyle.PLAIN,
                                 onClick = { playback.setAutoplayNext(!autoplayNext) }
@@ -89,7 +91,7 @@ fun PlayQueueSheet(playback: LyricsPlayback, onDismiss: () -> Unit) {
                 }
 
                 if (upcoming.isNotEmpty()) {
-                    ImasListSection(title = "次に流れる曲") {
+                    ImasListSection(title = L10n.Songs.queueTitle.resolve()) {
                         upcoming.forEachIndexed { index, (id, label) ->
                             val song = songs[id]
                             val row = ImasRowLeading.Artwork(
@@ -98,7 +100,7 @@ fun PlayQueueSheet(playback: LyricsPlayback, onDismiss: () -> Unit) {
                                 imageUrl = song?.artworkUrl
                             )
                             ImasRow(
-                                title = song?.title ?: "次の曲",
+                                title = song?.title ?: L10n.Songs.playerNext.resolve(),
                                 subtitle = label,
                                 leading = row,
                                 density = ImasRowDensity.COMPACT,

@@ -78,6 +78,9 @@ import com.fugaif.imaslivedb.data.model.ImasUnit
 import com.fugaif.imaslivedb.data.model.Song
 import com.fugaif.imaslivedb.data.producercard.ProducerCardFiles
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.share.PosterShareScaffold
 import com.fugaif.imaslivedb.ui.share.ShareCardArtwork
 import com.fugaif.imaslivedb.ui.share.ShareCardRatio
@@ -181,7 +184,7 @@ fun PollShareSheet(
         set = if (includesComment) pollShareSet(input.copy(comment = pick?.comment)) else built
     }
 
-    ShareCardSheet(title = "シェア", onDismiss = onDismiss) {
+    ShareCardSheet(title = L10n.Polls.share.resolve(), onDismiss = onDismiss) {
         val ready = set
         if (ready == null) {
             Box(Modifier.fillMaxWidth().height(240.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
@@ -217,7 +220,7 @@ fun PollShareSheet(
             }
         }
         ImasButton(
-            title = if (ready == null) "画像を準備中…" else pollShareButtonLabel(selected.size.toUInt()),
+            title = if (ready == null) L10n.Polls.resultSharePreparing.resolve() else pollShareButtonLabel(selected.size.toUInt()),
             onClick = {
                 val images = ready?.images?.filter { it.key in selected } ?: return@ImasButton
                 scope.launch {
@@ -225,7 +228,7 @@ fun PollShareSheet(
                     val bitmaps = images.mapNotNull { captures[it.key]?.toBitmap() }
                     isBusy = false
                     if (bitmaps.size != images.size) {
-                        Toast.makeText(context, "シェア画像の生成に失敗しました", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, L10n.Polls.resultShareFailedTitle.text(), Toast.LENGTH_SHORT).show()
                         return@launch
                     }
                     when (bitmaps.size) {
@@ -276,7 +279,7 @@ private fun PollShareTile(
 ) {
     Column(
         modifier
-            .clickable(onClickLabel = "$label の画像", onClick = onToggle)
+            .clickable(onClickLabel = L10n.Polls.resultShareImageA11y(label = label).resolve(), onClick = onToggle)
             .semantics { selected = isSelected },
         verticalArrangement = Arrangement.spacedBy(DS.sp2)
     ) {
@@ -493,7 +496,7 @@ private fun CommentBlock(comment: PollCardComment, items: Map<String, PollResult
             )
             if (voted != null) {
                 Text(
-                    "・ ${voted.name}に投票", fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
+                    L10n.Polls.resultShareVotedFor(name = voted.name).resolve(), fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
                     color = Color.White.copy(alpha = 0.5f), maxLines = 1, overflow = TextOverflow.Ellipsis
                 )
             }
@@ -520,7 +523,7 @@ private fun PodiumSlot(row: PollCardRow, item: PollResultShareItem?, isFirst: Bo
         )
         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
             Text("${row.voteCount}", fontSize = if (isFirst) 26.sp else 20.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
-            Text("票", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = Color.White.copy(alpha = 0.6f), modifier = Modifier.padding(bottom = 3.dp))
+            Text(L10n.Polls.unitVotes.resolve(), fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = Color.White.copy(alpha = 0.6f), modifier = Modifier.padding(bottom = 3.dp))
         }
     }
 }

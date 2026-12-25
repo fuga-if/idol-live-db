@@ -25,6 +25,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.designsystem.ImasBadge
 import com.fugaif.imaslivedb.ui.designsystem.ImasBadgeKind
 import com.fugaif.imaslivedb.ui.designsystem.ImasCardList
@@ -75,7 +77,7 @@ fun CostumeShowsScreen(
                 title = { Text(costume?.name.orEmpty(), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "戻る")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = L10n.Common.actionBack.resolve())
                     }
                 }
             )
@@ -112,7 +114,7 @@ private fun Header(costume: CostumeRecord) {
         ImasText(costume.name, ImasTextRole.HERO_TITLE)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
             costume.attribution?.let { ImasBadge(text = it, kind = ImasBadgeKind.UNIT) }
-            ImasText("${costume.showCount} 公演で着用", ImasTextRole.VALUE, color = DS.ink2)
+            ImasText(L10n.Events.costumeShowCount(count = costume.showCount).resolve(), ImasTextRole.VALUE, color = DS.ink2)
         }
     }
 }

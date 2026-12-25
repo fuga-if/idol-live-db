@@ -59,6 +59,9 @@ import com.fugaif.imaslivedb.data.model.ReceivedProducerCard
 import com.fugaif.imaslivedb.data.producercard.ProducerCardAssembler
 import com.fugaif.imaslivedb.data.producercard.ProducerCardInbox
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.designsystem.ImasEmptyState
 import com.fugaif.imaslivedb.ui.designsystem.ImasErrorAlert
 import com.fugaif.imaslivedb.ui.designsystem.ImasFormCard
@@ -184,21 +187,21 @@ fun CardCaseScreen(onBack: () -> Unit, onOpenCard: (String) -> Unit, onOpenMyCar
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("名刺入れ") },
+                title = { Text(L10n.ProducerCard.caseTitle.text()) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "戻る") }
+                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = L10n.Common.actionBack.text()) }
                 },
                 actions = {
                     Box {
-                        IconButton(onClick = { addMenuOpen = true }) { Icon(Icons.Filled.Add, contentDescription = "名刺を足す") }
+                        IconButton(onClick = { addMenuOpen = true }) { Icon(Icons.Filled.Add, contentDescription = L10n.ProducerCard.caseAddA11y.text()) }
                         DropdownMenu(expanded = addMenuOpen, onDismissRequest = { addMenuOpen = false }) {
                             DropdownMenuItem(
-                                text = { Text("QR を読む") },
+                                text = { Text(L10n.ProducerCard.actionScanQr.text()) },
                                 leadingIcon = { Icon(Icons.Filled.QrCodeScanner, contentDescription = null) },
                                 onClick = { addMenuOpen = false; showingExchange = true }
                             )
                             DropdownMenuItem(
-                                text = { Text("紙の名刺を取り込む") },
+                                text = { Text(L10n.ProducerCard.caseImportPaper.text()) },
                                 leadingIcon = { Icon(Icons.Filled.PhotoCamera, contentDescription = null) },
                                 onClick = { addMenuOpen = false; showingPaper = true }
                             )
@@ -225,14 +228,14 @@ fun CardCaseScreen(onBack: () -> Unit, onOpenCard: (String) -> Unit, onOpenMyCar
                 cards.isEmpty() -> item {
                     ImasEmptyState(
                         icon = Icons.Filled.Inbox,
-                        title = "まだ名刺がありません",
-                        message = "会場で相手の P名刺の QR を読むか、紙の名刺を撮って取り込むと、受け取った公演ごとにここへしまわれます。",
-                        actionTitle = "QR を読む",
+                        title = L10n.ProducerCard.caseEmptyTitle.text(),
+                        message = L10n.ProducerCard.caseEmptyMessage.text(),
+                        actionTitle = L10n.ProducerCard.actionScanQr.text(),
                         onAction = { showingExchange = true }
                     )
                 }
                 else -> {
-                    item { ImasListSummary<String>(count = cards.size, unit = "枚") }
+                    item { ImasListSummary<String>(count = cards.size, unit = L10n.ProducerCard.caseUnit.text()) }
                     sections.forEach { section ->
                         item(key = "section_${section.showId ?: section.date}") { SectionHeader(section, directory) }
                         val rows = section.entryIds.mapNotNull { id ->
@@ -252,7 +255,7 @@ fun CardCaseScreen(onBack: () -> Unit, onOpenCard: (String) -> Unit, onOpenMyCar
                                 onDelete = {
                                     scope.launch {
                                         runCatching { ProducerCardInbox.delete(context, card) }
-                                            .onFailure { error = it.message ?: "削除できませんでした" }
+                                            .onFailure { error = it.message ?: L10n.ProducerCard.actionDeleteFailed.text() }
                                     }
                                 }
                             )
@@ -270,7 +273,7 @@ fun CardCaseScreen(onBack: () -> Unit, onOpenCard: (String) -> Unit, onOpenMyCar
     if (showingPaper) {
         PaperCardImportSheet(onDismiss = { showingPaper = false })
     }
-    ImasErrorAlert(message = error, onDismiss = { error = null }, title = "名刺を消せませんでした")
+    ImasErrorAlert(message = error, onDismiss = { error = null }, title = L10n.ProducerCard.caseDeleteFailed.text())
 }
 
 /**
@@ -321,10 +324,10 @@ private fun StreetPassRow(
 @Composable
 private fun SectionHeader(section: CardCaseSection, directory: ProducerCardDirectory) {
     val show = section.showId?.let { directory.shows[it] }
-    val count = "${section.entryIds.size}枚"
+    val count = L10n.ProducerCard.count(count = section.entryIds.size).resolve()
     ImasStubRow(
         date = ImasStubDate(section.date),
-        title = show?.label ?: "公演に紐づかない名刺",
+        title = show?.label ?: L10n.ProducerCard.caseNoShow.resolve(),
         subtitle = listOfNotNull(show?.venue, count).joinToString(" · "),
         modifier = Modifier
             .padding(start = DS.Space.screen, end = DS.Space.screen, top = DS.Space.gapLoose)
@@ -367,20 +370,20 @@ private fun CardCaseRow(
         else -> ImasRowLeading.Icon(if (paper) Icons.Filled.Description else Icons.Filled.Badge, tone = ImasIconTileTone.NEUTRAL)
     }
     var subtitle = content?.let { ProducerCardDisplay.summaryLine(it, directory) }.orEmpty()
-    if (paper) subtitle = if (subtitle.isEmpty()) "紙の名刺" else "紙の名刺 · $subtitle"
+    if (paper) subtitle = if (subtitle.isEmpty()) L10n.ProducerCard.paper.resolve() else L10n.ProducerCard.casePaperWithSummary(summary = subtitle).resolve()
     val memo = card.memo?.takeIf { it.isNotEmpty() }
 
     ImasSwipe(
-        leading = listOf(ImasSwipeAction(kind = ImasSwipeKind.MEMO, title = "メモ", action = onMemo)),
-        trailing = listOf(ImasSwipeAction(kind = ImasSwipeKind.DELETE, title = "削除", action = onDelete)),
+        leading = listOf(ImasSwipeAction(kind = ImasSwipeKind.MEMO, title = L10n.ProducerCard.memo.resolve(), action = onMemo)),
+        trailing = listOf(ImasSwipeAction(kind = ImasSwipeKind.DELETE, title = L10n.ProducerCard.actionDelete.resolve(), action = onDelete)),
         background = DS.surface
     ) {
         ImasRow(
-            title = content?.name ?: "読めない名刺",
+            title = content?.name ?: L10n.ProducerCard.caseUnreadable.resolve(),
             subtitle = subtitle.ifEmpty { null },
             leading = leading,
             leadBar = lead?.let { ImasRowLeadBar(seed = it.color, brand = it.brandId) },
-            trailing = if (shared) ImasRowTrailing.Badge("担当被り", ImasBadgeKind.NEW) else ImasRowTrailing.None,
+            trailing = if (shared) ImasRowTrailing.Badge(L10n.ProducerCard.caseSharedOshi.resolve(), ImasBadgeKind.NEW) else ImasRowTrailing.None,
             position = ImasRowPosition.FOLLOWING,
             modifier = Modifier.background(DS.surface).imasRowPress(onClick = onOpen),
             detail = if (memo == null && meeting?.badge == null && meeting?.ordinalLabel == null) null else {
@@ -414,7 +417,7 @@ fun CardMemoEditorSheet(card: ReceivedProducerCard, onDismiss: () -> Unit) {
             val trimmed = memo.trim()
             runCatching { ProducerCardInbox.update(context, card.copy(memo = trimmed.ifEmpty { null })) }
                 .onSuccess { onDismiss() }
-                .onFailure { error = it.message ?: "保存できませんでした" }
+                .onFailure { error = it.message ?: L10n.ProducerCard.imageSaveFailed.text() }
             isSaving = false
         }
     }
@@ -428,20 +431,20 @@ fun CardMemoEditorSheet(card: ReceivedProducerCard, onDismiss: () -> Unit) {
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = DS.Space.section)) {
                 ImasSheetToolbar(
                     ImasSheetToolbarKind.Edit(canSave = !isSaving, isSaving = isSaving, onCancel = onDismiss, onSave = { save() }),
-                    title = card.card?.name ?: "メモ"
+                    title = card.card?.name ?: L10n.ProducerCard.memo.text()
                 )
                 Column(Modifier.padding(horizontal = DS.Space.screen)) {
                     ImasFormCard {
                         ImasFormTextArea(
-                            label = "メモ", text = memo, onTextChange = { memo = it },
-                            prompt = "物販列で隣。蒼い鳥の話で盛り上がった", autofocus = true
+                            label = L10n.ProducerCard.memo.text(), text = memo, onTextChange = { memo = it },
+                            prompt = L10n.ProducerCard.memoPrompt.text(), autofocus = true
                         )
                     }
-                    ImasNote("メモは端末の中だけに置きます。相手には見えません。", Modifier.padding(top = DS.Space.gapLoose))
+                    ImasNote(L10n.ProducerCard.memoPrivateNote.text(), Modifier.padding(top = DS.Space.gapLoose))
                 }
             }
-            ImasSavingOverlay(isSaving = isSaving, label = "保存中")
+            ImasSavingOverlay(isSaving = isSaving, label = L10n.Common.statusSaving.text())
         }
     }
-    ImasErrorAlert(message = error, onDismiss = { error = null }, title = "メモを保存できませんでした")
+    ImasErrorAlert(message = error, onDismiss = { error = null }, title = L10n.ProducerCard.memoSaveFailed.text())
 }

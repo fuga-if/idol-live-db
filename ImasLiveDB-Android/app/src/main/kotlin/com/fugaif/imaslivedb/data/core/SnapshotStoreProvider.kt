@@ -4,6 +4,8 @@ import android.content.Context
 import android.util.Log
 import com.fugaif.imaslivedb.data.sync.CloudKitSyncEngine
 import com.fugaif.imaslivedb.i18n.DisplayLocale
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -89,7 +91,7 @@ class SnapshotStoreProvider(
             reloadMutex.withLock { if (!store.isLoaded()) loadLocked() }
         }
         if (!store.isLoaded()) {
-            throw SnapshotUnavailableException("マスタデータを読み込めませんでした", lastLoadFailure)
+            throw SnapshotUnavailableException(L10n.Errors.snapshotUnavailable.text(), lastLoadFailure)
         }
         return store
     }
@@ -120,7 +122,7 @@ class SnapshotStoreProvider(
         // Room は初回アクセスまでファイルを作らない。
         val dbFile = appContext.getDatabasePath(DB_NAME)
         if (!dbFile.exists()) {
-            lastLoadFailure = IllegalStateException("DB がまだ無い")
+            lastLoadFailure = IllegalStateException(L10n.Errors.snapshotNoDatabase.text())
             Log.i(TAG, "DB 未作成のため load をスキップ")
             return
         }

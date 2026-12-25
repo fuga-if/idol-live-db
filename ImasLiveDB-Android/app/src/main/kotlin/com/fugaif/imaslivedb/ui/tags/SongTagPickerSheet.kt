@@ -22,6 +22,9 @@ import androidx.compose.ui.platform.LocalContext
 import com.fugaif.imaslivedb.data.auth.startCommunityEdit
 import com.fugaif.imaslivedb.data.community.CommunityApi
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.designsystem.ImasActionRow
 import com.fugaif.imaslivedb.ui.designsystem.ImasCardList
 import com.fugaif.imaslivedb.ui.designsystem.ImasChipFlow
@@ -85,7 +88,7 @@ fun SongTagPickerSheet(
         // BAN 済みは何も起きない (押せる導線自体が出ていない)。
         module.authService.state.value.startCommunityEdit(
             promptLogin = {
-                errorMessage = "タグの追加にはサインインが必要です(設定画面からサインインしてください)"
+                errorMessage = L10n.Tags.pickerSignIn.text()
             }
         ) {
             isApplying = true
@@ -97,7 +100,7 @@ fun SongTagPickerSheet(
                     onApplied()
                     appliedTags = tags.filter { it.id in selected }
                 } else {
-                    errorMessage = "タグの追加に失敗しました"
+                    errorMessage = L10n.Tags.pickerFailed.text()
                 }
             }
         }
@@ -117,14 +120,14 @@ fun SongTagPickerSheet(
                     onCancel = onDismiss,
                     onSubmit = { submit() }
                 ),
-                title = "タグを追加"
+                title = L10n.Tags.pickerTitle.resolve()
             )
             ImasFormPage(Modifier.weight(1f)) {
-                ImasSearchField(prompt = "タグを検索 / 新規作成", text = query, onTextChange = { query = it })
+                ImasSearchField(prompt = L10n.Tags.pickerSearch.resolve(), text = query, onTextChange = { query = it })
 
                 if (trimmedQuery.isNotEmpty() && !exactMatchExists) {
                     ImasCardList {
-                        ImasActionRow(title = "「$trimmedQuery」を作成", icon = Icons.Filled.Add, onClick = { showCreateSheet = true })
+                        ImasActionRow(title = L10n.Tags.pickerCreateNamed(name = trimmedQuery).resolve(), icon = Icons.Filled.Add, onClick = { showCreateSheet = true })
                     }
                 }
 
@@ -153,16 +156,16 @@ fun SongTagPickerSheet(
                     }
                 } else {
                     Column(verticalArrangement = Arrangement.spacedBy(DS.Space.header)) {
-                        ImasSectionHeader(title = if (trimmedQuery.isEmpty()) "よく使われるタグ" else "候補", style = ImasSectionHeaderStyle.SMALL)
+                        ImasSectionHeader(title = if (trimmedQuery.isEmpty()) L10n.Tags.pickerPopular.resolve() else L10n.Tags.pickerCandidates.resolve(), style = ImasSectionHeaderStyle.SMALL)
                         when {
                             isLoading -> ImasInlineLoading()
-                            candidates.isEmpty() -> ImasNote("タグが見つかりません")
+                            candidates.isEmpty() -> ImasNote(L10n.Tags.pickerNoResults.resolve())
                             else -> chips(candidates)
                         }
                     }
                 }
 
-                ImasActionRow(title = "色やカテゴリを付けて新規作成", icon = Icons.Filled.Add, onClick = { showCreateSheet = true })
+                ImasActionRow(title = L10n.Tags.pickerCreateFull.resolve(), icon = Icons.Filled.Add, onClick = { showCreateSheet = true })
 
                 if (errorMessage != null) {
                     ImasNotice(kind = ImasNoticeKind.ERROR, message = errorMessage)

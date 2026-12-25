@@ -1,6 +1,8 @@
 package com.fugaif.imaslivedb.ui.timeline
 
 import androidx.compose.ui.graphics.Color
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.theme.ImasTheme
 import uniffi.imas_core.TimelineBarLane
 import uniffi.imas_core.TimelineBarPeriod
@@ -133,10 +135,10 @@ object TimelineMetrics {
 /** レーンの表示名 (左のレールに出す)。 */
 val TimelineBarLane.title: String
     get() = when (this) {
-        TimelineBarLane.MILESTONE -> "節目"
-        TimelineBarLane.LIVE -> "ライブ"
-        TimelineBarLane.MUSIC -> "楽曲"
-        TimelineBarLane.OTHER -> "その他"
+        TimelineBarLane.MILESTONE -> L10n.Models.timelineLaneMilestone.text()
+        TimelineBarLane.LIVE -> L10n.Models.timelineLaneLive.text()
+        TimelineBarLane.MUSIC -> L10n.Models.timelineLaneMusic.text()
+        TimelineBarLane.OTHER -> L10n.Models.timelineLaneOther.text()
     }
 
 private const val SECONDS_PER_DAY = 86_400.0

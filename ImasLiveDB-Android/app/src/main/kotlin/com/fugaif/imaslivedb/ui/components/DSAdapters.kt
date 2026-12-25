@@ -14,6 +14,8 @@ import com.fugaif.imaslivedb.data.model.iconText
 import com.fugaif.imaslivedb.data.model.Idol
 import com.fugaif.imaslivedb.data.model.Song
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.designsystem.ImasBrandOption
 import com.fugaif.imaslivedb.ui.designsystem.ImasBrandPicker
 import com.fugaif.imaslivedb.ui.designsystem.ImasIdolCell
@@ -49,7 +51,7 @@ fun ImasBrandPicker(
     onSelectionChange: (Set<String>) -> Unit,
     modifier: Modifier = Modifier,
     includesAll: Boolean = true,
-    allLabel: String = "全て",
+    allLabel: String = L10n.Components.all.resolve(),
     allowsMultiple: Boolean = true
 ) {
     val store = AppModule.from(LocalContext.current).customImageStore

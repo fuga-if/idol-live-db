@@ -46,6 +46,8 @@ import com.fugaif.imaslivedb.data.model.JstDay
 import com.fugaif.imaslivedb.data.model.ReceivedProducerCard
 import com.fugaif.imaslivedb.data.notification.NotificationScheduler
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import java.time.Instant
 import java.time.temporal.ChronoUnit
 import java.util.UUID
@@ -554,7 +556,7 @@ class StreetPassService(context: Context, private val module: AppModule) {
         if (inForeground || !NotificationScheduler.areNotificationsEnabled(app)) return
         val notifications = app.getSystemService(NotificationManager::class.java) ?: return
         notifications.createNotificationChannel(
-            NotificationChannel(CHANNEL_ID, CHANNEL_NAME, NotificationManager.IMPORTANCE_DEFAULT)
+            NotificationChannel(CHANNEL_ID, L10n.ProducerCard.streetpassChannel.text(), NotificationManager.IMPORTANCE_DEFAULT)
         )
         val open = PendingIntent.getActivity(
             app,
@@ -578,7 +580,6 @@ class StreetPassService(context: Context, private val module: AppModule) {
         const val PREFS_NAME = "streetpass"
         const val KEY_STARTED_AT = "started_at"
         const val CHANNEL_ID = "imas_streetpass"
-        const val CHANNEL_NAME = "すれちがい"
 
         /** 繋いだら広げてもらう MTU (欠片 480 バイトを 1 回で読めるように。BLE の上限)。 */
         const val MTU = 517

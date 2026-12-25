@@ -19,6 +19,9 @@ import com.fugaif.imaslivedb.data.model.Brand
 import com.fugaif.imaslivedb.data.model.Event
 import com.fugaif.imaslivedb.data.model.Vocab
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.designsystem.ImasActionRow
 import com.fugaif.imaslivedb.ui.designsystem.ImasFullScreenDialog
 import com.fugaif.imaslivedb.ui.designsystem.ImasNote
@@ -77,7 +80,7 @@ fun EventEditScreen(
     LaunchedEffect(Unit) {
         brands = runCatching { AppModule.from(context).statsRepository.fetchBrands() }.getOrDefault(emptyList())
     }
-    val brandOptions = remember(brands) { listOf("" to "未指定") + brands.map { it.id to it.name } }
+    val brandOptions = remember(brands) { listOf("" to L10n.Events.editUnset.text()) + brands.map { it.id to it.name } }
 
     fun save() {
         // 保存ボタンが無効に描き直される前の連打で 2 本目を送らない (追加だとサーバに 2 件できる)。
@@ -85,7 +88,7 @@ fun EventEditScreen(
         val trimmedName = name.trim()
         // iOS EventEditView.save() と同条件: イベント名だけが必須。
         if (trimmedName.isEmpty()) {
-            errorMessage = "イベント名を入力してください"; return
+            errorMessage = L10n.Events.editNeedEventName.text(); return
         }
 
         // 互換フィールド (isStreaming / isSolo) は既存値を維持し、新規は既定値。
@@ -149,32 +152,32 @@ fun EventEditScreen(
     }
 
     MasterEditScaffold(
-        title = if (isCreate) "ライブを追加" else "ライブ編集",
+        title = if (isCreate) L10n.Events.editLiveCreate.resolve() else L10n.Events.editLiveUpdate.resolve(),
         canSave = name.trim().isNotEmpty(),
         isSaving = isSaving,
         onCancel = onDismiss,
         onSave = { save() }
     ) {
-        EditSection("基本情報", footer = "合同ブランドはブランド ID をカンマ区切りで (例: 315,283)。") {
+        EditSection(L10n.Events.editBasic.resolve(), footer = L10n.Events.editJointBrandsFooter.resolve()) {
             if (original != null) EditReadonlyRow("ID", original.id)
-            EditTextField("イベント名", name, { name = it })
-            EditDropdownField("ブランド", brandOptions, brandId) { brandId = it }
-            EditDropdownField("種別", eventKindEditOptions(original?.kind), kind) { kind = it }
-            EditTextField("合同ブランド (カンマ区切り)", jointBrandIds, { jointBrandIds = it })
+            EditTextField(L10n.Events.editEventName.resolve(), name, { name = it })
+            EditDropdownField(L10n.Events.infoBrand.resolve(), brandOptions, brandId) { brandId = it }
+            EditDropdownField(L10n.Events.editKind.resolve(), eventKindEditOptions(original?.kind), kind) { kind = it }
+            EditTextField(L10n.Events.editJointBrands.resolve(), jointBrandIds, { jointBrandIds = it })
         }
-        EditSection("チケット") {
-            EditTextField("公式チケットページ URL", ticketUrl, { ticketUrl = it })
+        EditSection(L10n.Events.editTicket.resolve()) {
+            EditTextField(L10n.Events.editOfficialTicketUrl.resolve(), ticketUrl, { ticketUrl = it })
         }
         if (original != null) {
-            EditSection("チケット受付", footer = "受付ごとの日程・当落・申込リンクは各行から編集します。") {
+            EditSection(L10n.Events.infoSales.resolve(), footer = L10n.Events.editSalesFooter.resolve()) {
                 if (ticketSales.isEmpty()) {
-                    ImasNote("受付は未登録です")
+                    ImasNote(L10n.Events.editSalesEmpty.resolve())
                 } else {
                     ticketSales.forEach { sale ->
                         TicketSaleSummaryRow(sale, onClick = { editingSale = sale })
                     }
                 }
-                ImasActionRow(title = "受付を追加", onClick = { creatingSale = true }, icon = Icons.Filled.Add)
+                ImasActionRow(title = L10n.Events.infoSalesAdd.resolve(), onClick = { creatingSale = true }, icon = Icons.Filled.Add)
             }
         }
     }
@@ -242,7 +245,7 @@ private fun emptyEvent(id: String) = Event(
 internal fun eventKindEditOptions(originalKind: String?): List<Pair<String, String>> {
     val listed = Vocab.table.eventKinds.filter { it.value != OTHER_EVENT_KIND }.map { it.value to it.shortLabel }
     val unlisted = originalKind?.takeIf { raw -> listed.none { it.first == raw } }
-    return listed + listOfNotNull(unlisted?.let { it to "変更しない ($it)" })
+    return listed + listOfNotNull(unlisted?.let { it to L10n.Events.editKeepKind(kind = it).text() })
 }
 
 /** 語彙の「その他」(知らない種別の受け皿)。選択肢には出さない。 */

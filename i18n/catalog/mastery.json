@@ -5,29 +5,28 @@
   "kind": "ui",
   "namespace": "mastery",
   "strings": {
+    "all_set": {
+      "ja": "全部に段階が付いています",
+      "ko": "모든 곡에 단계를 정했어요",
+      "note": "習熟度の要約。未設定の曲が無いとき",
+      "platforms": [
+        "android"
+      ]
+    },
     "axis.cd_series": {
       "ja": "CDシリーズ",
       "ko": "CD 시리즈",
-      "note": "習熟度の画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "習熟度の画面"
     },
     "axis.era": {
       "ja": "年代",
       "ko": "연대",
-      "note": "曲のリリース年代",
-      "platforms": [
-        "ios"
-      ]
+      "note": "曲のリリース年代"
     },
     "axis.unit": {
       "ja": "ユニット",
       "ko": "유닛",
-      "note": "習熟度の画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "習熟度の画面"
     },
     "disc_count": {
       "args": [
@@ -38,50 +37,32 @@
       ],
       "ja": "{count}枚",
       "ko": "{count}장",
-      "note": "CD の枚数",
-      "platforms": [
-        "ios"
-      ]
+      "note": "CD の枚数"
     },
     "empty.message": {
       "ja": "絞り込みを緩めてください。",
       "ko": "필터 조건을 줄여 주세요.",
-      "note": "習熟度の画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "習熟度の画面"
     },
     "empty.title": {
       "ja": "該当するグループがありません",
       "ko": "해당하는 그룹이 없어요",
-      "note": "習熟度の画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "習熟度の画面"
     },
     "filter.a11y": {
       "ja": "フィルタ",
       "ko": "필터",
-      "note": "習熟度の画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "習熟度の画面"
     },
     "filter.all_brands": {
       "ja": "全て",
       "ko": "전체",
-      "note": "ブランドで絞らない",
-      "platforms": [
-        "ios"
-      ]
+      "note": "ブランドで絞らない"
     },
     "group.bulk.a11y": {
       "ja": "まとめて変える",
       "ko": "한꺼번에 바꾸기",
-      "note": "習熟度の画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "習熟度の画面"
     },
     "group.bulk_all": {
       "args": [
@@ -92,17 +73,19 @@
       ],
       "ja": "この {count} 曲すべて",
       "ko": "이 {count}곡 모두",
-      "note": "メニューの見出し",
-      "platforms": [
-        "ios"
-      ]
+      "note": "メニューの見出し"
     },
     "group.bulk_clear": {
       "ja": "未設定に戻す",
       "ko": "미설정으로 되돌리기",
-      "note": "習熟度の画面",
+      "note": "習熟度の画面"
+    },
+    "group.bulk_set": {
+      "ja": "まとめて付ける",
+      "ko": "한꺼번에 설정",
+      "note": "グループの行を右スワイプしたときのボタン",
       "platforms": [
-        "ios"
+        "android"
       ]
     },
     "group.bulk_unset": {
@@ -114,10 +97,7 @@
       ],
       "ja": "未設定の {count} 曲だけ",
       "ko": "미설정 {count}곡만",
-      "note": "メニューの見出し",
-      "platforms": [
-        "ios"
-      ]
+      "note": "メニューの見出し"
     },
     "group.empty.message": {
       "ja": "段階の絞り込みを外してください。",
@@ -153,26 +133,17 @@
       ],
       "ja": "{shown} / {count}曲",
       "ko": "{shown} / {count}곡",
-      "note": "絞り込み中の曲数 / 全部の曲数",
-      "platforms": [
-        "ios"
-      ]
+      "note": "絞り込み中の曲数 / 全部の曲数"
     },
     "group.songs": {
       "ja": "収録曲",
       "ko": "수록곡",
-      "note": "習熟度の画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "習熟度の画面"
     },
     "group.summary": {
       "ja": "このグループの習熟度",
       "ko": "이 그룹의 숙련도",
-      "note": "習熟度の画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "習熟度の画面"
     },
     "group.undo_label": {
       "args": [
@@ -187,18 +158,12 @@
       ],
       "ja": "{count}曲を「{level}」に",
       "ko": "{count}곡 → “{level}”",
-      "note": "まとめて変えたあとの知らせ",
-      "platforms": [
-        "ios"
-      ]
+      "note": "まとめて変えたあとの知らせ"
     },
     "groups": {
       "ja": "グループ別",
       "ko": "그룹별",
-      "note": "習熟度の画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "習熟度の画面"
     },
     "groups_count": {
       "args": [
@@ -214,13 +179,24 @@
         "ios"
       ]
     },
+    "groups_count_plain": {
+      "args": [
+        {
+          "name": "n",
+          "type": "int"
+        }
+      ],
+      "ja": "{n} 件",
+      "ko": "{n}건",
+      "note": "グループの数。Android は桁区切りを付けずに出す",
+      "platforms": [
+        "android"
+      ]
+    },
     "heard.a11y": {
       "ja": "現地で聴いた",
       "ko": "현장에서 들음",
-      "note": "習熟度の画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "習熟度の画面"
     },
     "heard_count": {
       "args": [
@@ -231,10 +207,7 @@
       ],
       "ja": "聴いた {count}",
       "ko": "들은 곡 {count}",
-      "note": "現地で聴いた曲の数",
-      "platforms": [
-        "ios"
-      ]
+      "note": "現地で聴いた曲の数"
     },
     "heard_unset_count": {
       "args": [
@@ -245,10 +218,7 @@
       ],
       "ja": "聴いたのに未設定 {count}",
       "ko": "들었지만 미설정 {count}",
-      "note": "現地で聴いたのに段階を付けていない曲の数",
-      "platforms": [
-        "ios"
-      ]
+      "note": "現地で聴いたのに段階を付けていない曲の数"
     },
     "level_count": {
       "args": [
@@ -268,6 +238,24 @@
         "ios"
       ]
     },
+    "level_count_plain": {
+      "args": [
+        {
+          "name": "level",
+          "type": "string"
+        },
+        {
+          "name": "n",
+          "type": "int"
+        }
+      ],
+      "ja": "{level} {n} 曲",
+      "ko": "{level} {n}곡",
+      "note": "level はいちばん上の段の名前 (利用者が決める)。Android は桁区切りを付けずに出す",
+      "platforms": [
+        "android"
+      ]
+    },
     "name_filter": {
       "args": [
         {
@@ -277,10 +265,7 @@
       ],
       "ja": "{axis}名で絞り込み",
       "ko": "{axis} 이름으로 찾기",
-      "note": "axis は CDシリーズ・ユニット・年代",
-      "platforms": [
-        "ios"
-      ]
+      "note": "axis は CDシリーズ・ユニット・年代"
     },
     "of_total": {
       "args": [
@@ -296,69 +281,59 @@
         "ios"
       ]
     },
+    "of_total_plain": {
+      "args": [
+        {
+          "name": "n",
+          "type": "int"
+        }
+      ],
+      "ja": "/ {n}曲",
+      "ko": "/ {n}곡",
+      "note": "左に付けた曲数が大きく出る。Android は桁区切りを付けずに出す",
+      "platforms": [
+        "android"
+      ]
+    },
     "progress": {
       "ja": "進み具合",
       "ko": "진행도",
-      "note": "習熟度の画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "習熟度の画面"
     },
     "progress.all": {
       "ja": "すべて",
       "ko": "전체",
-      "note": "進み具合で絞らない",
-      "platforms": [
-        "ios"
-      ]
+      "note": "進み具合で絞らない"
     },
     "progress.complete": {
       "ja": "完了",
       "ko": "완료",
-      "note": "習熟度の画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "習熟度の画面"
     },
     "progress.has_unset": {
       "ja": "未設定あり",
       "ko": "미설정 있음",
-      "note": "習熟度の画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "習熟度の画面"
     },
     "progress.heard_unset": {
       "ja": "聴いたのに未設定",
       "ko": "들었지만 미설정",
-      "note": "習熟度の画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "習熟度の画面"
     },
     "progress.untouched": {
       "ja": "手つかず",
       "ko": "손대지 않음",
-      "note": "習熟度の画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "習熟度の画面"
     },
     "scale.add": {
       "ja": "段を追加",
       "ko": "단계 추가",
-      "note": "習熟度の画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "習熟度の画面"
     },
     "scale.apply": {
       "ja": "この段階にする",
       "ko": "이 단계로 하기",
-      "note": "習熟度の画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "習熟度の画面"
     },
     "scale.footer": {
       "ja": "右の数字はいまその段にある曲数。削除できるのは最上段だけです。",
@@ -437,10 +412,7 @@
       ],
       "ja": "{count} 曲が「{level}」に移ります。記録は消えません。",
       "ko": "{count}곡이 “{level}” 단계로 옮겨져요. 기록은 지워지지 않아요.",
-      "note": "段を減らすときの注意",
-      "platforms": [
-        "ios"
-      ]
+      "note": "段を減らすときの注意"
     },
     "scale.title": {
       "ja": "習熟度の段階",
@@ -453,18 +425,12 @@
     "scale.top": {
       "ja": "最上段",
       "ko": "맨 위",
-      "note": "段の名前が引けないときの代わり",
-      "platforms": [
-        "ios"
-      ]
+      "note": "段の名前が引けないときの代わり"
     },
     "set_songs": {
       "ja": "段階を付けた曲",
       "ko": "단계를 정한 곡",
-      "note": "習熟度の画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "習熟度の画面"
     },
     "song_count": {
       "args": [
@@ -475,65 +441,55 @@
       ],
       "ja": "{count}曲",
       "ko": "{count}곡",
-      "note": "習熟度の画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "習熟度の画面"
     },
     "sort": {
       "ja": "並び",
       "ko": "정렬",
-      "note": "習熟度の画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "習熟度の画面"
     },
     "sort.name": {
       "ja": "名前順",
       "ko": "이름순",
-      "note": "習熟度の画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "習熟度の画面"
     },
     "sort.progress_asc": {
       "ja": "進み具合が低い順",
       "ko": "진행도 낮은 순",
-      "note": "習熟度の画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "習熟度の画面"
     },
     "sort.progress_desc": {
       "ja": "進み具合が高い順",
       "ko": "진행도 높은 순",
-      "note": "習熟度の画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "習熟度の画面"
     },
     "sort.song_count": {
       "ja": "曲数順",
       "ko": "곡 수순",
-      "note": "習熟度の画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "習熟度の画面"
     },
     "summary": {
       "ja": "あなたの習熟度",
       "ko": "나의 숙련도",
-      "note": "習熟度の画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "習熟度の画面"
     },
     "title": {
       "ja": "習熟度",
       "ko": "숙련도",
-      "note": "習熟度の画面",
+      "note": "習熟度の画面"
+    },
+    "unset_count": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "ja": "未設定 {count}",
+      "ko": "미설정 {count}",
+      "note": "グループの行の下の段",
       "platforms": [
-        "ios"
+        "android"
       ]
     },
     "write.bulk": {
@@ -555,18 +511,12 @@
     "write.set": {
       "ja": "習熟度の記録",
       "ko": "숙련도 기록",
-      "note": "失敗の知らせに入る操作の名前",
-      "platforms": [
-        "ios"
-      ]
+      "note": "失敗の知らせに入る操作の名前"
     },
     "write.undo": {
       "ja": "習熟度の取り消し",
       "ko": "숙련도 되돌리기",
-      "note": "失敗の知らせに入る操作の名前",
-      "platforms": [
-        "ios"
-      ]
+      "note": "失敗の知らせに入る操作の名前"
     }
   }
 }

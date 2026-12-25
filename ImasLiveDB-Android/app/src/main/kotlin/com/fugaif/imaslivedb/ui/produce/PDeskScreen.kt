@@ -65,6 +65,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fugaif.imaslivedb.data.model.Idol
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.designsystem.ImasArtwork
 import com.fugaif.imaslivedb.ui.designsystem.ImasAvatar
 import com.fugaif.imaslivedb.ui.designsystem.ImasButton
@@ -142,17 +145,17 @@ fun PDeskScreen(nav: PDeskNavigation, viewModel: PDeskViewModel = pDeskViewModel
         topBar = {
             Column {
             TopAppBar(
-                title = { Text("Pデスク", fontWeight = FontWeight.Bold) },
+                title = { Text(L10n.Produce.title.resolve(), fontWeight = FontWeight.Bold) },
                 // 左上は自分のアイコン (押すと横メニュー)。
                 navigationIcon = { MeTopBarButton() },
                 actions = {
                     Box {
                         IconButton(onClick = { menuOpen = true }) {
-                            Icon(Icons.Filled.MoreVert, contentDescription = "Pデスクのメニュー")
+                            Icon(Icons.Filled.MoreVert, contentDescription = L10n.Produce.menuA11y.resolve())
                         }
                         DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                             DropdownMenuItem(
-                                text = { Text("すべて既読にする") },
+                                text = { Text(L10n.Produce.readAll.resolve()) },
                                 enabled = state.unreadCount > 0,
                                 onClick = { menuOpen = false; viewModel.markAllRead() }
                             )
@@ -236,7 +239,7 @@ fun PDeskScreen(nav: PDeskNavigation, viewModel: PDeskViewModel = pDeskViewModel
                     val more = desk.moreDays
                     if (more != null && desk.days.isNotEmpty()) {
                         ImasButton(
-                            title = if (state.isLoadingMore) "読み込んでいます" else "もっと前を見る",
+                            title = if (state.isLoadingMore) L10n.Produce.loading.resolve() else L10n.Produce.loadMore.resolve(),
                             onClick = { viewModel.loadMore(more) },
                             role = ImasButtonRole.SECONDARY,
                             size = ImasButtonSize.MEDIUM,
@@ -286,19 +289,19 @@ private fun BrandMenu(state: PDeskUiState, onToggle: (String) -> Unit, onSet: (L
         ImasDeskBrandFilterLabel(
             brands = chosen.map { ImasDeskBrand(it.id, it.label, it.color) },
             modifier = Modifier.clickable { open = true }
-                .semantics { contentDescription = "ブランドを絞る: " + if (chosen.isEmpty()) "すべて" else chosen.joinToString("、") { it.label } }
+                .semantics { contentDescription = L10n.Produce.deskBrandFilterA11y(brands = if (chosen.isEmpty()) L10n.Produce.filterAllA11y.text() else chosen.joinToString("、") { it.label }).text() }
         )
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             state.brandOptions.forEach { b ->
                 DropdownMenuItem(
                     text = { Text(b.label) },
-                    leadingIcon = { if (b.id in state.brandIds) Icon(Icons.Filled.Check, contentDescription = "選択中") },
+                    leadingIcon = { if (b.id in state.brandIds) Icon(Icons.Filled.Check, contentDescription = L10n.Design.selectedA11y.resolve()) },
                     onClick = { onToggle(b.id) }
                 )
             }
             ImasRowDivider()
-            DropdownMenuItem(text = { Text("すべてのブランド") }, onClick = { open = false; onSet(emptyList()) })
-            DropdownMenuItem(text = { Text("担当ブランドに合わせる") }, onClick = { open = false; onSet(null) })
+            DropdownMenuItem(text = { Text(L10n.Produce.filterAllBrands.resolve()) }, onClick = { open = false; onSet(emptyList()) })
+            DropdownMenuItem(text = { Text(L10n.Produce.filterMyBrands.resolve()) }, onClick = { open = false; onSet(null) })
         }
     }
 }

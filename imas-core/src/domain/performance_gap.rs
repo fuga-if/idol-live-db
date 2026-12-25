@@ -18,6 +18,7 @@
 //! 絞ったら通算回数も絞った世界のものになる — 片方だけ元の世界の数を出すと、
 //! 「3 回目なのに初披露」のような行ができる。
 
+use crate::domain::display_language::{tr, trf};
 use crate::domain::event_detail_queries::{show_performer, ShowPerformer};
 use crate::domain::snapshot::Snapshot;
 use crate::domain::song_detail_queries::{performance_ordinal_label, FIRST_PERFORMANCE_LABEL};
@@ -81,11 +82,11 @@ fn parse_ymd(date: &str) -> Option<(i32, i32, i32)> {
 pub fn interval_label(months: u32) -> Option<String> {
     match months {
         0 => None,
-        6 => Some("半年ぶり".to_string()),
-        1..=11 => Some(format!("{months} か月ぶり")),
+        6 => Some(tr("半年ぶり").to_string()),
+        1..=11 => Some(trf("{months} か月ぶり", &[("months", &months)])),
         _ => Some(match (months / 12, months % 12) {
-            (years, 0) => format!("{years} 年ぶり"),
-            (years, rest) => format!("{years} 年 {rest} か月ぶり"),
+            (years, 0) => trf("{years} 年ぶり", &[("years", &years)]),
+            (years, rest) => trf("{years} 年 {rest} か月ぶり", &[("years", &years), ("rest", &rest)]),
         }),
     }
 }
@@ -117,7 +118,7 @@ pub fn since_label(previous_date: &str, date: &str) -> Option<String> {
         Some(months) if months > 0 => interval_label(months),
         _ => match days_between(previous_date, date)? {
             0 => None,
-            days => Some(format!("{days} 日ぶり")),
+            days => Some(trf("{days} 日ぶり", &[("days", &days)])),
         },
     }
 }
@@ -331,7 +332,7 @@ pub fn new_performer_debuts(snap: &Snapshot, item: u32) -> Vec<NewPerformerDebut
 
 /// 新しい演者での初披露の札 (`希水しおで初披露`)。**言い方はここ 1 箇所。**
 pub fn new_performer_debut_label(performer_name: &str) -> String {
-    format!("{performer_name}で{FIRST_PERFORMANCE_LABEL}")
+    trf("{name}で{first}", &[("name", &performer_name), ("first", &tr(FIRST_PERFORMANCE_LABEL))])
 }
 
 /// 古い順に並べるキー。同じ日の昼夜は `shows.sort_order` → セトリ内の `position` の順。

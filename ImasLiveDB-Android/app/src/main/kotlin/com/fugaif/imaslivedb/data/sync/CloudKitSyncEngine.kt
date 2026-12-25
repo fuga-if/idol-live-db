@@ -5,6 +5,8 @@ import android.util.Log
 import com.fugaif.imaslivedb.data.db.AppDatabase
 import com.fugaif.imaslivedb.data.db.dao.SyncDao
 import com.fugaif.imaslivedb.data.core.SQLITE_IN_CHUNK
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.CancellationException
@@ -623,7 +625,7 @@ class CloudKitSyncEngine(
             throw e
         } catch (e: Exception) {
             Log.e(TAG, "sync failed", e)
-            _state.value = SyncState.Error(e.message ?: "同期に失敗しました")
+            _state.value = SyncState.Error(e.message ?: L10n.Errors.syncFailed.text())
         }
     }
 

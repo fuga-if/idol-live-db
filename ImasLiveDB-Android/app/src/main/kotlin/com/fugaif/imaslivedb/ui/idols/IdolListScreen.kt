@@ -102,6 +102,7 @@ import com.fugaif.imaslivedb.ui.units.UnitListViewModel
 import com.fugaif.imaslivedb.ui.navigation.TopLevelTab
 import com.fugaif.imaslivedb.ui.search.CrossTabCountChips
 import androidx.compose.runtime.LaunchedEffect
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.search.CrossTabSearch
 import uniffi.imas_core.IdolSearchTargetCounts
 
@@ -143,7 +144,7 @@ fun IdolListScreen(
     }
 
     // 身長順・年齢順などブランドを跨ぐ並びのときだけの「通し」見出し (「身長順 ・ N人」)。
-    val flatHeader = if (state.sortOrder.keepsBrandGrouping) null else "${state.sortOrder.label}順 ・ ${filteredIdols.size}人"
+    val flatHeader = if (state.sortOrder.keepsBrandGrouping) null else L10n.Idols.listSortedCount(order = state.sortOrder.label, count = filteredIdols.size).resolve()
 
     fun displayName(idol: Idol): String =
         if (state.displayMode == IdolDisplayMode.CV_NAME) (state.castNames[idol.id] ?: idol.name) else idol.name
@@ -180,7 +181,7 @@ fun IdolListScreen(
                             BadgedBox(badge = {
                                 if (state.filterBadgeCount > 0) Badge { Text("${state.filterBadgeCount}") }
                             }) {
-                                Icon(Icons.Filled.FilterList, contentDescription = "フィルタ")
+                                Icon(Icons.Filled.FilterList, contentDescription = L10n.Design.filterTitle.resolve())
                             }
                         }
                     }
@@ -198,7 +199,7 @@ fun IdolListScreen(
                 UnitListBody(onNavigateToUnitDetail = onNavigateToUnitDetail, viewModel = unitListViewModel)
             } else {
             NameFilterField(
-                prompt = "アイドル・CV名で絞り込み",
+                prompt = L10n.Idols.listFilterPrompt.resolve(),
                 value = state.searchText,
                 onValueChange = viewModel::setSearchText
             )
@@ -234,21 +235,21 @@ fun IdolListScreen(
                         // もう片方でなら当たる。分けたせいで引けなくなったように見せない。
                         ImasEmptyState(
                             icon = Icons.Filled.Person,
-                            title = "${state.searchTarget.label}には見つかりません",
-                            message = "「${state.searchText}」は${other.label}で ${otherCount} 人見つかります",
-                            actionTitle = "${other.label}で探す",
+                            title = L10n.Idols.listTargetEmptyTitle(target = state.searchTarget.label).resolve(),
+                            message = L10n.Idols.listTargetEmptyMessage(query = state.searchText, target = other.label, count = otherCount).resolve(),
+                            actionTitle = L10n.Idols.listTargetEmptyAction(target = other.label).resolve(),
                             onAction = { viewModel.setSearchTarget(other) }
                         )
                     } else {
-                        ImasEmptyState(icon = Icons.Filled.Person, title = "見つかりませんでした", message = "「${state.searchText}」に一致するアイドルはいません。")
+                        ImasEmptyState(icon = Icons.Filled.Person, title = L10n.Errors.apiNotFound.resolve(), message = L10n.Idols.listFilterNoMatch(query = state.searchText).resolve())
                     }
                 }
                 filteredIdols.isEmpty() -> {
                     ImasEmptyState(
                         icon = Icons.Filled.FilterAltOff,
-                        title = "該当するアイドルがいません",
-                        message = "フィルタ条件を変更するか、フィルタを解除してください。",
-                        actionTitle = if (state.activeFilterCount > 0) "フィルタを解除" else null,
+                        title = L10n.Idols.listFilterEmpty.resolve(),
+                        message = L10n.Common.filterEmptyMessage.resolve(),
+                        actionTitle = if (state.activeFilterCount > 0) L10n.Events.filterClear.resolve() else null,
                         onAction = if (state.activeFilterCount > 0) { { viewModel.clearQuickFilters() } } else null
                     )
                 }
@@ -356,14 +357,14 @@ fun IdolListScreen(
 private fun BrandSectionHeader(brand: Brand, count: Int, expanded: Boolean, onToggle: () -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth()
-            .imasRowPress(onClickLabel = if (expanded) "折りたたむ" else "展開", onClick = onToggle)
+            .imasRowPress(onClickLabel = if (expanded) L10n.Common.actionCollapse.resolve() else L10n.Common.actionExpand.resolve(), onClick = onToggle)
             // 「ブランド名 人数」と開閉を 1 つの押せる項目として読ませる (前の Android と同じ)。
             .clearAndSetSemantics {
                 contentDescription = "${brand.shortName} $count"
-                stateDescription = if (expanded) "展開中" else "折りたたみ中"
+                stateDescription = if (expanded) L10n.Common.stateExpanded.text() else L10n.Common.stateCollapsed.text()
                 role = Role.Button
                 heading()
-                onClick(label = if (expanded) "折りたたむ" else "展開") { onToggle(); true }
+                onClick(label = if (expanded) L10n.Common.actionCollapse.text() else L10n.Common.actionExpand.text()) { onToggle(); true }
             }
             .padding(horizontal = DS.Space.screen, vertical = DS.Space.gapTight),
         verticalAlignment = Alignment.CenterVertically

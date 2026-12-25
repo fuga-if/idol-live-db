@@ -28,6 +28,9 @@ import com.fugaif.imaslivedb.ui.theme.DS
 import uniffi.imas_core.cardNameFonts
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.runtime.remember
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 
 /**
  * プライバシーポリシー / 利用規約 / サポート / オープンソースライセンス。
@@ -44,7 +47,7 @@ fun InfoScreenScaffold(title: String, onBack: () -> Unit, content: @Composable (
             TopAppBar(
                 title = { Text(title) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "戻る") }
+                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = L10n.Common.actionBack.resolve()) }
                 }
             )
         }
@@ -60,7 +63,7 @@ private const val TERMS_LAST_UPDATED = "最終更新日: 2026年12月2日"
 
 @Composable
 fun PrivacyPolicyScreen(onBack: () -> Unit) {
-    InfoScreenScaffold(title = "プライバシーポリシー", onBack = onBack) {
+    InfoScreenScaffold(title = L10n.Mypage.aboutPrivacy.resolve(), onBack = onBack) {
         ImasPage {
             ImasProse(
                 blocks = listOf(
@@ -105,7 +108,7 @@ fun PrivacyPolicyScreen(onBack: () -> Unit) {
 
 @Composable
 fun TermsOfServiceScreen(onBack: () -> Unit) {
-    InfoScreenScaffold(title = "利用規約", onBack = onBack) {
+    InfoScreenScaffold(title = L10n.Mypage.aboutTerms.resolve(), onBack = onBack) {
         ImasPage {
             ImasProse(
                 blocks = listOf(
@@ -198,20 +201,20 @@ fun TermsOfServiceScreen(onBack: () -> Unit) {
 
 @Composable
 fun SupportScreen(onBack: () -> Unit, onOpenGithubIssue: () -> Unit) {
-    InfoScreenScaffold(title = "サポート", onBack = onBack) {
+    InfoScreenScaffold(title = L10n.Mypage.aboutSupport.resolve(), onBack = onBack) {
         ImasFormBackdrop(modifier = Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-                ImasListSection("フィードバック・バグ報告") {
+                ImasListSection(L10n.Help.supportFeedback.resolve()) {
                     ImasActionRow(
-                        title = "GitHub Issue で報告する",
+                        title = L10n.Help.supportReport.resolve(),
                         onClick = onOpenGithubIssue,
                         icon = Icons.AutoMirrored.Filled.OpenInNew
                     )
                 }
-                ImasListSection("よくある質問") {
+                ImasListSection(L10n.Help.supportFaq.resolve()) {
                     ImasProse(
                         blocks = SUPPORT_FAQS.flatMap { (q, a) ->
-                            listOf(ImasProseBlock.Heading("Q. $q"), ImasProseBlock.Paragraph("A. $a"))
+                            listOf(ImasProseBlock.Heading("Q. ${q.resolve()}"), ImasProseBlock.Paragraph("A. ${a.resolve()}"))
                         },
                         modifier = Modifier.padding(horizontal = DS.Space.rowH, vertical = DS.Space.rowV)
                     )
@@ -222,10 +225,10 @@ fun SupportScreen(onBack: () -> Unit, onOpenGithubIssue: () -> Unit) {
 }
 
 private val SUPPORT_FAQS = listOf(
-    "データが古い・間違っている" to "GitHub Issue または コミュニティ機能の「修正提案」からご報告ください。確認後に反映します。",
-    "ジャケット画像が表示されない" to "配信ストアのデータベースに登録されていない楽曲は画像が表示されません。",
-    "同期に失敗する" to "通信環境をご確認のうえ、設定画面から「全データ同期」をお試しください。",
-    "アプリが公式アプリではないのですか?" to "はい、本アプリは非公式のファンメイドアプリです。バンダイナムコエンターテインメント等とは一切関係ありません。"
+    L10n.Help.supportDataQuestion to L10n.Help.supportDataAnswer,
+    L10n.Help.supportArtworkQuestion to L10n.Help.supportArtworkAnswerAndroid,
+    L10n.Help.supportSyncQuestionAndroid to L10n.Help.supportSyncAnswerAndroid,
+    L10n.Help.supportOfficialQuestion to L10n.Help.supportOfficialAnswer
 )
 
 /**
@@ -238,12 +241,11 @@ private val SUPPORT_FAQS = listOf(
  */
 @Composable
 fun OssLicensesScreen(onBack: () -> Unit) {
-    InfoScreenScaffold(title = "オープンソースライセンス", onBack = onBack) {
+    InfoScreenScaffold(title = L10n.Help.ossTitle.resolve(), onBack = onBack) {
         ImasFormBackdrop(modifier = Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                 ImasNote(
-                    "本アプリは以下のオープンソースソフトウェアを利用しています。各ライセンスの全文は" +
-                        "それぞれのプロジェクトの配布物に含まれます。",
+                    L10n.Help.ossLead.resolve(),
                     modifier = Modifier.padding(horizontal = DS.Space.screen, vertical = DS.Space.gap)
                 )
                 ImasListSection {
@@ -260,7 +262,7 @@ fun OssLicensesScreen(onBack: () -> Unit) {
                     val uriHandler = LocalUriHandler.current
                     remember { cardNameFonts() }.forEach { font ->
                         ImasNavRow(
-                            title = "${font.familyName} (P名刺の書体)",
+                            title = L10n.Help.aboutCardFont(font = font.familyName).resolve(),
                             subtitle = font.license,
                             titleLineLimit = Int.MAX_VALUE,
                             subtitleLineLimit = Int.MAX_VALUE,
@@ -275,7 +277,7 @@ fun OssLicensesScreen(onBack: () -> Unit) {
 
 private const val APACHE_2 = "Apache License 2.0"
 
-private val OSS_LICENSES = listOf(
+private val OSS_LICENSES: List<Triple<String, String, String>> get() = listOf(
     Triple("AndroidX (Core / Lifecycle / Activity / Navigation / Security / Credentials)", "Google", APACHE_2),
     Triple("Jetpack Compose (UI / Material 3 / Material Icons)", "Google", APACHE_2),
     Triple("Room", "Google", APACHE_2),
@@ -288,6 +290,6 @@ private val OSS_LICENSES = listOf(
     Triple("Gson", "Google", APACHE_2),
     Triple("Kotlin / kotlinx.coroutines", "JetBrains", APACHE_2),
     // JNA だけライセンスが違う。UniFFI が生成するバインディングが要求する実行時依存。
-    Triple("JNA (Java Native Access)", "JNA Contributors", "Apache License 2.0 / LGPL 2.1 のデュアルライセンス"),
-    Triple("imas-core", "本アプリの一部 (Rust)", "iOS 版と共有する自作のコアライブラリです。外部ライセンスはありません。")
+    Triple("JNA (Java Native Access)", "JNA Contributors", L10n.Help.ossDualLicense.text()),
+    Triple("imas-core", L10n.Help.ossCoreOwner.text(), L10n.Help.ossCoreLicense.text())
 )

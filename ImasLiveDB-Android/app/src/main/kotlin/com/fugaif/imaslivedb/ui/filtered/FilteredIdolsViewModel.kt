@@ -6,6 +6,8 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.fugaif.imaslivedb.data.model.Idol
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -45,18 +47,18 @@ class FilteredIdolsViewModel(
             IdolFilterKind.BRAND -> {
                 // 表示名が引けないブランド (同期前・未知 id) でも一覧そのものは出す。
                 val label = idols.fetchBrand(value)?.shortName ?: value
-                emit("${label}のアイドル", idols.fetchIdolsForList(value))
+                emit(L10n.Models.filterTitleIdols(label = label).text(), idols.fetchIdolsForList(value))
             }
             IdolFilterKind.CONSTELLATION ->
-                emit("${value}のアイドル", idols.fetchIdolsByConstellation(value))
+                emit(L10n.Models.filterTitleIdols(label = value).text(), idols.fetchIdolsByConstellation(value))
             IdolFilterKind.BIRTH_PLACE ->
-                emit("${value}出身のアイドル", idols.fetchIdolsByBirthPlace(value))
+                emit(L10n.Models.filterTitleIdolsPlace(place = value).text(), idols.fetchIdolsByBirthPlace(value))
             IdolFilterKind.BLOOD_TYPE ->
-                emit("${value}型のアイドル", idols.fetchIdolsByBloodType(value))
+                emit(L10n.Models.filterTitleIdolsBlood(type = value).text(), idols.fetchIdolsByBloodType(value))
             IdolFilterKind.SUB_ATTRIBUTE ->
-                emit("${idolSubAttributeFullName(value) ?: value}のアイドル", idols.fetchIdolsBySubAttribute(value))
+                emit(L10n.Models.filterTitleIdols(label = idolSubAttributeFullName(value) ?: value).text(), idols.fetchIdolsBySubAttribute(value))
             IdolFilterKind.HAIR_STYLE ->
-                emit("${value}のアイドル", idols.fetchIdolsByHairStyle(value))
+                emit(L10n.Models.filterTitleIdols(label = value).text(), idols.fetchIdolsByHairStyle(value))
             else -> emit(value, emptyList())
         }
     }

@@ -1,5 +1,277 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 生成物: i18n/catalog/games.json → python3 tools/i18n/i18n.py generate。手で直さない -->
 <resources>
+    <string name="games_color_all_correct">모두 정답!</string>
+    <string name="games_color_answers">정답 확인</string>
+    <string name="games_color_answers_note">동그라미 안이 고른 색, 이름 아래가 본인의 색</string>
+    <string name="games_color_blurb">이름을 보고 이미지 컬러 맞히기</string>
+    <string name="games_color_choice_note">이름을 보고 그 아이돌의 이미지 컬러를 4색 중에서 고르기</string>
+    <string name="games_color_hint_family">색 계열</string>
+    <string name="games_color_hint_fifty_open">2색으로</string>
+    <string name="games_color_judge">정답 확인하기</string>
+    <string name="games_color_lead">출제할 브랜드를 고르고 비슷한 색의 멤버 컬러를 맞혀 보세요.</string>
+    <string name="games_color_light_all">모두 맞히면 점등 · %1$s</string>
+    <string name="games_color_match_hint_android">색을 고른 뒤 이름을 탭해서 연결</string>
+    <string name="games_color_match_name">컬러 매치</string>
+    <string name="games_color_match_note_android">여러 명의 이름에 색을 탭해서 연결하기</string>
+    <string name="games_color_match_question">누구의 이미지 컬러?</string>
+    <string name="games_color_mode_match">짝 맞추기</string>
+    <plurals name="games_color_people_left">
+        <item quantity="other">%1$,d명 남음</item>
+    </plurals>
+    <string name="games_color_question">이 아이돌의 이미지 컬러는?</string>
+    <string name="games_color_short_title">멤버 컬러</string>
+    <string name="games_color_title">멤버 컬러 맞히기</string>
+    <string name="games_daily_idol">오늘의 아이돌</string>
+    <string name="games_daily_idol_lead">브랜드마다 오늘의 아이돌을 골랐어요. 성격, 머리 모양, 말버릇 등 떠오르는 태그를 달아 투표해 보세요 (여러 개 가능 · 같은 태그는 인원이 쌓여요).</string>
+    <string name="games_daily_song">오늘의 한 곡</string>
+    <string name="games_daily_song_lead">브랜드마다 오늘의 곡을 하나씩 골랐어요. 재킷을 탭하면 미리 듣기, 마음에 드는 곡에는 태그를 달아 투표해 보세요 (여러 개 가능 · 같은 태그는 인원이 쌓여요).</string>
+    <string name="games_daily_tag">태그</string>
+    <string name="games_daily_voted">투표함</string>
+    <string name="games_hint_closed_a11y">열지 않음</string>
+    <string name="games_hint_fifty">2지선다로</string>
+    <string name="games_hint_free">무료</string>
+    <string name="games_hint_heading">힌트 — 열수록 점수가 내려가요</string>
+    <string name="games_hint_locked_a11y">%1$s 힌트 (앞의 힌트를 열면 열 수 있어요)</string>
+    <string name="games_hint_meter">정답 시 받는 점수</string>
+    <plurals name="games_hint_meter_a11y">
+        <item quantity="other">정답 시 받는 점수 %1$,d점. %2$s</item>
+    </plurals>
+    <string name="games_hint_meter_note">힌트를 열면 줄어들어요</string>
+    <plurals name="games_hint_meter_used">
+        <item quantity="other">힌트 %1$,d장으로 −%2$d</item>
+    </plurals>
+    <string name="games_hint_open">열기</string>
+    <plurals name="games_hint_open_cost_a11y">
+        <item quantity="other">%1$s 힌트 열기. %2$,d점 내려가요</item>
+    </plurals>
+    <string name="games_hint_open_free_a11y">%1$s 힌트 열기. 점수는 내려가지 않아요</string>
+    <string name="games_hint_playing">재생 중</string>
+    <string name="games_hint_shown">표시 중</string>
+    <plurals name="games_hint_worth_a11y">
+        <item quantity="other">정답 시 %1$,d점</item>
+    </plurals>
+    <string name="games_hub_best_grade">최고 등급</string>
+    <string name="games_hub_best_percent">최고 %1$d%%</string>
+    <string name="games_hub_best_points">최고 %1$d pt</string>
+    <string name="games_hub_gacha">칭호 가챠</string>
+    <string name="games_hub_gacha_note">P포인트로 뽑아 곡·아이돌·유닛·공연 칭호 모으기</string>
+    <string name="games_hub_games">게임</string>
+    <string name="games_hub_last_top">지난 1위: %1$s</string>
+    <string name="games_hub_not_played">아직 안 함</string>
+    <string name="games_hub_playing">플레이 중</string>
+    <string name="games_hub_plays">플레이</string>
+    <string name="games_hub_resume">계속</string>
+    <string name="games_hub_resume_a11y">%1$s 이어하기</string>
+    <string name="games_hub_resume_label">이어하기</string>
+    <plurals name="games_hub_saved_boards_android">
+        <item quantity="other">저장 %1$,d건</item>
+    </plurals>
+    <string name="games_hub_sort_idols_note">두 명 중 한 명씩 골라 좋아하는 아이돌 순위 정하기</string>
+    <string name="games_hub_sort_songs_note">두 곡 중 하나씩 골라 좋아하는 곡 순위 정하기</string>
+    <string name="games_hub_sort_tier">소트 메이커·티어표</string>
+    <string name="games_hub_streak">연속 플레이</string>
+    <plurals name="games_hub_streak_days">
+        <item quantity="other">%1$,d일 연속 플레이 중</item>
+    </plurals>
+    <string name="games_hub_streak_start">오늘 한 게임 하면 연속 기록이 시작돼요</string>
+    <string name="games_hub_tier_note">티어로 나눠 이미지 한 장으로</string>
+    <string name="games_hub_title">퀴즈·게임</string>
+    <string name="games_hub_total_points">누적 포인트</string>
+    <plurals name="games_hub_total_points_a11y">
+        <item quantity="other">누적 포인트 %1$,d</item>
+    </plurals>
+    <string name="games_idol_blurb">프로필을 보고 맞히기</string>
+    <string name="games_idol_choice_note">4명 중에서 맞히기</string>
+    <string name="games_idol_empty">출제할 후보가 부족해요</string>
+    <string name="games_idol_hard_note">출제 후보 전원 중에서 고르기</string>
+    <string name="games_idol_lead">프로필 힌트를 단서로 누구인지 맞혀 보세요</string>
+    <string name="games_idol_need_more">4지선다를 내려면 아이돌이 최소 4명 필요해요. 브랜드를 더 선택해 주세요.</string>
+    <string name="games_idol_pick">아이돌 고르기</string>
+    <string name="games_idol_question">이 아이돌은 누구?</string>
+    <string name="games_idol_search">아이돌 이름으로 찾기</string>
+    <string name="games_idol_short_title">아이돌 맞히기</string>
+    <string name="games_idol_title">아이돌 맞히기 퀴즈</string>
+    <string name="games_intro_blurb">인트로를 듣고 곡 맞히기</string>
+    <string name="games_intro_title">인트로돈</string>
+    <string name="games_level_easy">쉬움</string>
+    <string name="games_level_hard">어려움</string>
+    <string name="games_level_normal">보통</string>
+    <string name="games_lyrics_blurb">곡명 맞히기 / 다음 줄 맞히기</string>
+    <string name="games_lyrics_counting">가사가 있는 곡 확인 중…</string>
+    <string name="games_lyrics_empty">출제할 가사가 부족해요</string>
+    <string name="games_lyrics_fetch_failed">가사를 불러오지 못했어요</string>
+    <string name="games_lyrics_fetch_failed_note">인터넷 연결을 확인하고 다시 시도해 주세요.</string>
+    <string name="games_lyrics_hint_fifty">2지선다로 줄이기</string>
+    <string name="games_lyrics_hint_fifty_open">2지선다로</string>
+    <string name="games_lyrics_hint_next">다음 줄</string>
+    <string name="games_lyrics_hint_previous">앞줄</string>
+    <string name="games_lyrics_hint_singer">가창</string>
+    <string name="games_lyrics_lead">가사 한 구절을 보고 곡명이나 다음 가사를 4지선다로 맞혀 보세요</string>
+    <string name="games_lyrics_load_failed">가사가 있는 곡을 확인하지 못했어요. 가사 퀴즈는 인터넷 연결이 필요해요.</string>
+    <string name="games_lyrics_loading_next">다음 가사 불러오는 중…</string>
+    <string name="games_lyrics_mode_next">다음 가사는?</string>
+    <string name="games_lyrics_mode_next_note">이어지는 가사 맞히기</string>
+    <string name="games_lyrics_mode_title">곡명 맞히기</string>
+    <string name="games_lyrics_mode_title_note">가사 한 줄을 보고 곡명 맞히기</string>
+    <plurals name="games_lyrics_need_more">
+        <item quantity="other">4지선다를 내려면 가사가 있는 곡이 최소 %1$,d곡 필요해요. 브랜드를 더 선택해 주세요.</item>
+    </plurals>
+    <string name="games_lyrics_next_line">다음: %1$s</string>
+    <string name="games_lyrics_next_title">가사 · 다음 가사는?</string>
+    <string name="games_lyrics_open">가사에서 출제된 부분 보기</string>
+    <string name="games_lyrics_open_note">곡의 가사를 열고 출제된 줄을 표시해요</string>
+    <string name="games_lyrics_pool_note">가사가 실린 곡에서 출제해요</string>
+    <string name="games_lyrics_question_next">이 가사의 다음은?</string>
+    <string name="games_lyrics_question_title">이 구절은 어느 곡?</string>
+    <string name="games_lyrics_sign_in_note">로그인하면 가사 퀴즈를 할 수 있어요.</string>
+    <string name="games_lyrics_title">가사 퀴즈</string>
+    <string name="games_mode_choice4">4지선다</string>
+    <string name="games_mode_hard">하드</string>
+    <string name="games_result_again">다시 하기</string>
+    <string name="games_result_correct">%1$s / %2$s 정답</string>
+    <plurals name="games_result_correct_streak">
+        <item quantity="other">%1$s / %2$s 정답 · 최대 %3$,d연속</item>
+    </plurals>
+    <plurals name="games_result_lit">
+        <item quantity="other">%1$,d개 점등</item>
+    </plurals>
+    <plurals name="games_result_lit_a11y">
+        <item quantity="other">%1$d문제 중 %2$,d문제 정답</item>
+    </plurals>
+    <string name="games_result_new_best">최고 기록 경신</string>
+    <string name="games_result_picked">내 답: %1$s</string>
+    <string name="games_result_review">다시 보기</string>
+    <string name="games_result_setlist">이번 세트리스트</string>
+    <plurals name="games_result_title">
+        <item quantity="other">%1$s · 총 %2$,d문제</item>
+    </plurals>
+    <string name="games_result_to_list">목록으로</string>
+    <plurals name="games_setlist_after">
+        <item quantity="other">뒤에 %1$,d곡</item>
+    </plurals>
+    <plurals name="games_setlist_before">
+        <item quantity="other">앞에 %1$,d곡</item>
+    </plurals>
+    <string name="games_setlist_blank_a11y">빈칸</string>
+    <string name="games_setlist_blurb">세트리스트의 빈칸에 들어갈 곡 맞히기</string>
+    <string name="games_setlist_empty">출제할 공연이 없어요</string>
+    <string name="games_setlist_hint_fifty_open">2곡으로</string>
+    <plurals name="games_setlist_hint_performers_open">
+        <item quantity="other">%1$,d명</item>
+    </plurals>
+    <string name="games_setlist_hint_wider">앞뒤 더 보기</string>
+    <plurals name="games_setlist_hint_wider_open">
+        <item quantity="other">전체 %1$,d곡</item>
+    </plurals>
+    <string name="games_setlist_lead">공연 세트리스트의 빈칸에 들어갈 곡을 4지선다로 맞혀 보세요</string>
+    <string name="games_setlist_need_more">이 브랜드에는 출제할 공연이 없어요. 브랜드를 더 선택해 주세요.</string>
+    <string name="games_setlist_performers">가창 멤버</string>
+    <string name="games_setlist_pool_note">세트리스트가 6곡 이상인 공연에서 출제해요</string>
+    <string name="games_setlist_question">빈칸에 들어갈 곡은?</string>
+    <string name="games_setlist_title">세트리스트 맞히기</string>
+    <string name="games_setup_answer_style">답 고르는 방식</string>
+    <string name="games_setup_brands">출제 브랜드</string>
+    <string name="games_setup_brands_footer">여러 개 선택 가능 · 미선택 시 전체 브랜드</string>
+    <string name="games_setup_brands_note">선택하지 않으면 모든 브랜드에서 출제</string>
+    <string name="games_setup_brands_reset">전체로 되돌리기</string>
+    <string name="games_setup_counting">후보 계산 중…</string>
+    <string name="games_setup_format">출제 형식</string>
+    <string name="games_setup_how_to_play">플레이 방식</string>
+    <string name="games_setup_level">난이도</string>
+    <string name="games_setup_pool">출제 후보</string>
+    <string name="games_setup_question_count">문제 수</string>
+    <plurals name="games_setup_questions">
+        <item quantity="other">%1$,d문제</item>
+    </plurals>
+    <string name="games_setup_start">시작</string>
+    <plurals name="games_setup_start_count">
+        <item quantity="other">시작하기 (총 %1$,d문제)</item>
+    </plurals>
+    <string name="games_share_app_name">아이돌 라이브 DB</string>
+    <string name="games_share_google_play">Google Play에서 다운로드</string>
+    <string name="games_share_image_a11y">결과를 이미지로 공유</string>
+    <plurals name="games_share_lit">
+        <item quantity="other">이번 세트리스트 %1$,d개 점등</item>
+    </plurals>
+    <plurals name="games_share_more">
+        <item quantity="other">외 %1$,d문제</item>
+    </plurals>
+    <string name="games_solo_blurb">곡명을 보고 부른 아이돌 맞히기</string>
+    <string name="games_solo_empty">출제할 솔로곡이 부족해요</string>
+    <string name="games_solo_hint_artwork">재킷</string>
+    <string name="games_solo_hint_brand">브랜드</string>
+    <string name="games_solo_hint_cd">수록 CD</string>
+    <string name="games_solo_hint_color">이미지 컬러</string>
+    <string name="games_solo_hint_preview">미리 듣기</string>
+    <string name="games_solo_lead">솔로곡을 듣고 가수를 4지선다로 맞혀 보세요</string>
+    <string name="games_solo_need_more">4지선다를 내려면 원곡 가수가 최소 4명 필요해요. 브랜드를 더 선택해 주세요.</string>
+    <string name="games_solo_pool_note">4지선다 보기는 가수 수를 기준으로 해요</string>
+    <string name="games_solo_question">이 곡을 부른 아이돌은?</string>
+    <string name="games_solo_title">솔로곡 퀴즈</string>
+    <string name="games_song_best">최고 기록</string>
+    <string name="games_song_blurb">곡명으로 답하고 겹치는 항목을 보며 맞히기</string>
+    <string name="games_song_board">답변 기록</string>
+    <string name="games_song_brands_footer">정답으로 나올 곡의 브랜드 · 답할 때는 모든 곡에서 고를 수 있어요</string>
+    <string name="games_song_credit">아이디어 출처</string>
+    <string name="games_song_credit_note">%1$s의 퀴즈를 참고해 만들었어요</string>
+    <string name="games_song_credit_title">아이디어 출처: %1$s</string>
+    <string name="games_song_earned">획득</string>
+    <string name="games_song_empty">출제할 곡이 없어요</string>
+    <string name="games_song_field">곡명 입력 (히라가나도 가능)</string>
+    <string name="games_song_give_up_a11y">포기하기</string>
+    <string name="games_song_give_up_hold">길게 눌러 포기</string>
+    <string name="games_song_guesses">답변</string>
+    <string name="games_song_lead">곡명으로 답하면 정답과 같은 항목이 켜져요. 브랜드·가창·첫 발표 연도·작곡·작사를 보고 맞혀 보세요</string>
+    <string name="games_song_mode_standard">10번까지</string>
+    <string name="games_song_mode_standard_note">10번 안에 맞히기</string>
+    <string name="games_song_mode_timed">30초</string>
+    <string name="games_song_mode_timed_note">한 번에 30초. 시간이 다 되면 아무 곡으로 답해요</string>
+    <string name="games_song_mode_unlimited">횟수 제한 없음</string>
+    <string name="games_song_mode_unlimited_note">맞힐 때까지 몇 번이든</string>
+    <string name="games_song_need_more">이 브랜드에는 출제할 곡이 없어요. 브랜드를 더 선택해 주세요.</string>
+    <string name="games_song_new_game">새 문제</string>
+    <string name="games_song_open_detail">곡 상세 보기</string>
+    <string name="games_song_pool_note">커버·리믹스는 출제하지 않아요</string>
+    <string name="games_song_reveal">정답은…</string>
+    <plurals name="games_song_solved_at">
+        <item quantity="other">%1$,d곡 만에 정답</item>
+    </plurals>
+    <string name="games_song_title">곡 맞히기</string>
+    <plurals name="games_stage_answered">
+        <item quantity="other">총 %1$d문제 중 %2$,d문제 답변</item>
+    </plurals>
+    <string name="games_stage_next">다음 문제</string>
+    <plurals name="games_stage_position_a11y">
+        <item quantity="other">%1$s 총 %3$,d문제 중 %2$d번</item>
+    </plurals>
+    <string name="games_stage_quit_a11y">퀴즈 끝내기</string>
+    <string name="games_stage_score">점수</string>
+    <plurals name="games_stage_score_a11y">
+        <item quantity="other">점수 %1$,d</item>
+    </plurals>
+    <string name="games_stage_see_result">결과 보기</string>
+    <plurals name="games_stage_streak">
+        <item quantity="other">%1$,d연속 정답 중</item>
+    </plurals>
+    <plurals name="games_stage_streak_broken">
+        <item quantity="other">연속 정답 %1$,d에서 멈춤</item>
+    </plurals>
+    <string name="games_stage_streak_label">연속 정답</string>
+    <string name="games_unit_names">명</string>
     <string name="games_unit_shows">공연</string>
+    <string name="games_unit_singers">명</string>
+    <string name="games_unit_songs">곡</string>
+    <string name="games_unit_times">회</string>
+    <string name="games_verdict_answer">정답은</string>
+    <string name="games_verdict_correct">정답!</string>
+    <string name="games_verdict_correct_a11y">정답. %1$s</string>
+    <plurals name="games_verdict_correct_points_a11y">
+        <item quantity="other">정답. %1$s. %2$,d점</item>
+    </plurals>
+    <string name="games_verdict_review_later">이 문제는 결과 화면에서 다시 볼 수 있어요</string>
+    <string name="games_verdict_streak_restart">다음 문제에서 정답을 맞히면 연속 기록이 다시 시작돼요</string>
+    <string name="games_verdict_wrong">오답</string>
+    <string name="games_verdict_wrong_a11y">오답. 정답은 %1$s</string>
+    <string name="games_verdict_your_answer">내 답</string>
 </resources>

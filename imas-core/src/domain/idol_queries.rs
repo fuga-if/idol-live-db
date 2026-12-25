@@ -33,6 +33,7 @@
 //!   (プラットフォーム間で同一結果を返すのが共有コアの目的なので、非決定性は残さない)。
 //! - user_marks はスナップショットに無い (このスライスのクエリは元々マーク非依存)。
 
+use crate::domain::display_language::{tr, trf};
 use crate::domain::snapshot::{Idol, Snapshot};
 use std::collections::{HashMap, HashSet};
 use crate::domain::screen_composition::IdolProfileInput;
@@ -562,13 +563,13 @@ fn profile_input(r: &IdolProfileSource) -> IdolProfileInput {
         birthday_display: birthday_display(r.birthday.as_deref()),
         birth_month: birth_month(r.birthday.as_deref()),
         age_height_weight: join_parts(&[
-            r.age.map(|a| format!("{a}歳")),
+            r.age.map(|a| trf("{age}歳", &[("age", &a)])),
             height_display(r.height),
             r.weight.map(|w| format!("{}kg", w as i64)),
         ]),
         three_size: three_size(r.bust, r.waist, r.hip),
         blood_constellation: join_parts(&[
-            r.blood_type.as_ref().map(|b| format!("{b}型")),
+            r.blood_type.as_ref().map(|b| trf("{b}型", &[("b", b)])),
             r.constellation.clone(),
         ]),
         birthplace_handedness: join_parts(&[
@@ -603,7 +604,7 @@ pub fn birthday_display(birthday: Option<&str>) -> Option<String> {
     let parts: Vec<&str> = rest.split('-').collect();
     match parts.as_slice() {
         [m, d] => match (m.parse::<i64>(), d.parse::<i64>()) {
-            (Ok(m), Ok(d)) => Some(format!("{m}月{d}日")),
+            (Ok(m), Ok(d)) => Some(trf("{m}月{d}日", &[("m", &m), ("d", &d)])),
             // 数字として読めない形はそのまま出す (原本も同じ)。
             _ => Some(birthday.to_string()),
         },
@@ -633,8 +634,8 @@ pub fn three_size(bust: Option<f64>, waist: Option<f64>, hip: Option<f64>) -> Op
 /// `right` / `left` だけ日本語にする。知らない値はそのまま出す (原本と同じ)。
 fn handedness_label(handedness: &str) -> String {
     match handedness {
-        "right" => "右".to_string(),
-        "left" => "左".to_string(),
+        "right" => tr("右").to_string(),
+        "left" => tr("左").to_string(),
         other => other.to_string(),
     }
 }

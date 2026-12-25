@@ -41,6 +41,10 @@
     <string name="units_detail_personal_tags_remove_hint">長押しで削除</string>
     <!-- units.detail.similar.header: タグが似ているユニット (サーバ算出のおすすめ) の節の見出し -->
     <string name="units_detail_similar_header">タグが似ているユニット</string>
+    <!-- units.detail.similar.shared_tags: おすすめのユニットの下に出す、共通するタグの数 -->
+    <plurals name="units_detail_similar_shared_tags">
+        <item quantity="other">タグ%1$,d個一致</item>
+    </plurals>
     <!-- units.detail.songs.empty.title: 楽曲が 1 曲も無いときの空状態の見出し -->
     <string name="units_detail_songs_empty_title">楽曲がありません</string>
     <!-- units.detail.songs.header: 楽曲の節の見出し (右に件数) -->

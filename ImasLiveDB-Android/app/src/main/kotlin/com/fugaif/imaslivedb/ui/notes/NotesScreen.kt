@@ -36,6 +36,8 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.fugaif.imaslivedb.data.community.NoteApi
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.components.CommunityLoginPromptDialog
 import com.fugaif.imaslivedb.ui.designsystem.ImasChoiceDialog
 import com.fugaif.imaslivedb.ui.designsystem.ImasCompletionAlert
@@ -141,12 +143,12 @@ fun NotesScreen(onBack: () -> Unit, initialTab: Int = 0) {
         containerColor = NotePaper.bg,
         topBar = {
             TopAppBar(
-                title = { Text("ブログ") },
+                title = { Text(L10n.Notes.listTitle.resolve()) },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = NotePaper.bg, scrolledContainerColor = NotePaper.bg),
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "戻る") } },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = L10n.Common.actionBack.resolve()) } },
                 actions = {
                     IconButton(onClick = { if (auth.isSignedIn) showsStart = true else showLogin = true }) {
-                        Icon(Icons.Filled.EditNote, contentDescription = "書く")
+                        Icon(Icons.Filled.EditNote, contentDescription = L10n.Notes.listWrite.resolve())
                     }
                 }
             )
@@ -155,13 +157,13 @@ fun NotesScreen(onBack: () -> Unit, initialTab: Int = 0) {
         PullToRefreshBox(isRefreshing = false, onRefresh = { scope.launch { load() } }, modifier = Modifier.fillMaxSize().padding(inner)) {
             LazyColumn(Modifier.fillMaxSize().background(NotePaper.bg).padding(horizontal = NotePaper.Space.side)) {
                 item(key = "tabs") {
-                    ImasTabs(labels = listOf("みんな", "自分"), selection = tab, onSelect = { tab = it }, modifier = Modifier.fillMaxWidth())
+                    ImasTabs(labels = listOf(L10n.Notes.listTabEveryone.resolve(), L10n.Notes.listTabMine.resolve()), selection = tab, onSelect = { tab = it }, modifier = Modifier.fillMaxWidth())
                 }
                 if (tab == 0) {
                     when {
-                        isLoading && latest.isEmpty() -> item { NoteQuietLine("読み込んでいます") }
+                        isLoading && latest.isEmpty() -> item { NoteQuietLine(L10n.Notes.listLoading.resolve()) }
                         loadError != null && latest.isEmpty() -> item { NoteQuietLine(loadError.orEmpty()) }
-                        latest.isEmpty() -> item { NoteQuietLine("まだブログがありません。最初の 1 本を書いてみませんか。") }
+                        latest.isEmpty() -> item { NoteQuietLine(L10n.Notes.listEmptyEveryone.resolve()) }
                         else -> items(latest, key = { "latest_${it.id}" }) { item ->
                             NoteRow(
                                 kind = item.kind, title = item.title, preview = item.preview, date = item.publishedAt,
@@ -179,27 +181,27 @@ fun NotesScreen(onBack: () -> Unit, initialTab: Int = 0) {
                     }
                 } else {
                     when {
-                        !auth.isSignedIn -> item { ImasSignInPrompt(message = "ブログを書くにはログインが必要です") }
-                        isLoading && mine.isEmpty() && drafts.isEmpty() -> item { NoteQuietLine("読み込んでいます") }
+                        !auth.isSignedIn -> item { ImasSignInPrompt(message = L10n.Notes.listSignIn.resolve()) }
+                        isLoading && mine.isEmpty() && drafts.isEmpty() -> item { NoteQuietLine(L10n.Notes.listLoading.resolve()) }
                         mine.isEmpty() && drafts.isEmpty() ->
-                            item { NoteQuietLine(loadError ?: "書いたブログと下書きがここに並びます。右上から書きはじめられます。") }
+                            item { NoteQuietLine(loadError ?: L10n.Notes.listEmptyMine.resolve()) }
                         else -> {
                             if (drafts.isNotEmpty()) {
-                                item(key = "drafts_label") { NoteSectionLabel("下書き") }
+                                item(key = "drafts_label") { NoteSectionLabel(L10n.Notes.editorDraft.resolve()) }
                                 items(drafts, key = { "draft_${it.id}" }) { d ->
                                     NoteRow(
-                                        kind = d.kind, title = d.title.ifEmpty { "（題なし）" }, preview = d.head.ifEmpty { null },
-                                        byline = if (d.noteId == null) null else "公開中のブログの書き直し", date = d.updatedAt,
+                                        kind = d.kind, title = d.title.ifEmpty { L10n.Notes.listUntitled.resolve() }, preview = d.head.ifEmpty { null },
+                                        byline = if (d.noteId == null) null else L10n.Notes.listRewriting.resolve(), date = d.updatedAt,
                                         modifier = Modifier.combinedClickable(onClick = { openDraft(d) }, onLongClick = { menuDraft = d })
                                     )
                                 }
                             }
                             if (mine.isNotEmpty()) {
-                                item(key = "mine_label") { NoteSectionLabel("公開したブログ") }
+                                item(key = "mine_label") { NoteSectionLabel(L10n.Notes.listPublished.resolve()) }
                                 items(mine, key = { "mine_${it.id}" }) { item ->
                                     NoteRow(
                                         kind = item.kind, title = item.title, preview = item.preview, date = item.publishedAt,
-                                        byline = if (item.status == "hidden") "通報が集まったため伏せられています" else null,
+                                        byline = if (item.status == "hidden") L10n.Notes.listHidden.resolve() else null,
                                         modifier = Modifier.combinedClickable(onClick = { openNote(item) }, onLongClick = { menuNote = item })
                                     )
                                 }
@@ -222,7 +224,7 @@ fun NotesScreen(onBack: () -> Unit, initialTab: Int = 0) {
             NoteWritingScreen(request, onDismiss = { editing = null; scope.launch { load() } }, onChange = { scope.launch { load() } })
         }
     }
-    if (showLogin) CommunityLoginPromptDialog(message = "ブログを書く・通報するにはログインが必要です。", onDismiss = { showLogin = false })
+    if (showLogin) CommunityLoginPromptDialog(message = L10n.Notes.listSignInOrReport.resolve(), onDismiss = { showLogin = false })
     reporting?.let { NoteReportSheet(noteId = it.id, onDismiss = { reporting = null }, onReported = { showsReported = true }) }
     ImasCompletionAlert(title = moderation.reportTitle, message = moderation.reported.takeIf { showsReported }, onDismiss = { showsReported = false })
 
@@ -230,7 +232,7 @@ fun NotesScreen(onBack: () -> Unit, initialTab: Int = 0) {
     ImasChoiceDialog(
         title = note?.title.orEmpty(),
         isPresented = note != null,
-        options = listOf("open" to "ページを見る", "share" to "共有する", "delete" to moderation.deleteAction),
+        options = listOf("open" to L10n.Notes.openPage.resolve(), "share" to L10n.Notes.share.resolve(), "delete" to moderation.deleteAction),
         onPick = { key ->
             menuNote = null
             val target = note ?: return@ImasChoiceDialog
@@ -245,15 +247,15 @@ fun NotesScreen(onBack: () -> Unit, initialTab: Int = 0) {
     )
     val draft = menuDraft
     ImasConfirmDestructive(
-        title = "下書きを消す",
+        title = L10n.Notes.listDeleteDraft.resolve(),
         isPresented = draft != null,
         onDismiss = { menuDraft = null },
         onConfirm = {
             menuDraft = null
             draft?.let { d -> scope.launch { api.deleteDraft(d.id); load() } }
         },
-        actionTitle = "消す",
-        message = draft?.title?.ifEmpty { "（題なし）" }
+        actionTitle = L10n.Design.memoClearA11y.resolve(),
+        message = draft?.title?.ifEmpty { L10n.Notes.listUntitled.resolve() }
     )
     val target = withdrawing
     ImasConfirmDestructive(
@@ -275,6 +277,6 @@ fun NotesScreen(onBack: () -> Unit, initialTab: Int = 0) {
         },
         actionTitle = moderation.deleteButton
     )
-    ImasErrorAlert(message = errorMessage, onDismiss = { errorMessage = null }, title = "開けませんでした")
+    ImasErrorAlert(message = errorMessage, onDismiss = { errorMessage = null }, title = L10n.Notes.listOpenFailed.resolve())
     ImasErrorAlert(message = withdrawError, onDismiss = { withdrawError = null }, title = moderation.deleteFailedTitle)
 }

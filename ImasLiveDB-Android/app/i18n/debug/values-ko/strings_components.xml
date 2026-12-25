@@ -1,9 +1,47 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 生成物: i18n/catalog/components.json → python3 tools/i18n/i18n.py generate。手で直さない -->
 <resources>
-    <string name="components_attendance_clear">취소</string>
+    <string name="components_all">전체</string>
+    <string name="components_attendance_add">참가 등록</string>
+    <string name="components_attendance_add_kind_a11y">%1$s 참가</string>
+    <string name="components_attendance_cancel">참가 취소</string>
+    <string name="components_attendance_current">%1$s 참가 중</string>
+    <string name="components_attendance_sheet_note">참가 형태 선택 (현장과 스트리밍처럼 여러 개를 고를 수 있어요)</string>
+    <string name="components_attendance_sheet_title">이 공연 참가</string>
+    <string name="components_copy">복사</string>
+    <string name="components_filter_attendance">참가 상태</string>
+    <string name="components_filter_attribute">속성</string>
     <string name="components_filter_category">카테고리</string>
+    <string name="components_filter_display">표시 설정</string>
+    <string name="components_filter_idol_note_only">메모가 있는 아이돌만</string>
+    <string name="components_filter_kinds_all">모두 표시 중</string>
+    <string name="components_filter_my_pick_only">담당만</string>
+    <string name="components_filter_no_brand_groups">브랜드로 나누지 않고 이어서 정렬해요</string>
+    <string name="components_filter_show_cv">CV 이름 함께 표시</string>
+    <string name="components_filtered_no_events">라이브를 찾을 수 없어요</string>
+    <string name="components_filtered_no_idols">아이돌을 찾을 수 없어요</string>
+    <string name="components_filtered_no_shows">공연을 찾을 수 없어요</string>
+    <string name="components_filtered_no_songs">곡을 찾을 수 없어요</string>
+    <string name="components_history_field_sort_order">정렬 순서</string>
+    <string name="components_history_title">편집 기록</string>
     <string name="components_idol_picker_search_prompt">아이돌 이름 / CV 이름으로 검색</string>
+    <string name="components_login_community_message">태그를 달거나 영상을 올리거나 투표하려면 로그인해야 해요.</string>
+    <string name="components_login_failed">로그인하지 못했어요. 잠시 후 다시 시도해 주세요</string>
+    <string name="components_login_google">Google로 로그인</string>
+    <string name="components_mastery_unset">미설정</string>
+    <string name="components_note">메모</string>
+    <string name="components_picker_commit">완료</string>
+    <string name="components_spotify_failed">Spotify에서 재생하지 못했어요</string>
+    <string name="components_spotify_open">Spotify 열기</string>
+    <string name="components_unit_people">명</string>
     <string name="components_unit_picker_search_prompt">유닛 이름으로 검색</string>
     <string name="components_unit_picker_title">유닛 선택</string>
+    <string name="components_venue_picker_former">옛 이름: %1$s</string>
+    <string name="components_venue_picker_no_match">“%1$s”에 해당하는 공연장이 없어요</string>
+    <string name="components_video_close_a11y">작은 창 닫기</string>
+    <string name="components_video_open_youtube">YouTube에서 열기</string>
+    <string name="components_video_resize_a11y">크기 바꾸기</string>
+    <string name="components_video_title">참고 영상</string>
+    <string name="components_write_mark">마크 전환</string>
+    <string name="components_write_mastery">숙련도 기록</string>
 </resources>

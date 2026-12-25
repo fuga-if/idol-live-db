@@ -64,6 +64,9 @@ import com.fugaif.imaslivedb.data.games.streakBrokeAt
 import com.fugaif.imaslivedb.data.model.Brand
 import com.fugaif.imaslivedb.data.model.Idol
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.designsystem.ImasAvatar
 import com.fugaif.imaslivedb.ui.designsystem.ImasButton
 import com.fugaif.imaslivedb.ui.designsystem.ImasButtonSize
@@ -118,8 +121,8 @@ import com.fugaif.imaslivedb.ui.theme.QS
 // ここに残すのは Compose の描画とシードの調達、id → Idol の解決だけ。
 // =============================================================================
 
-private val PLAY_MODE_LABELS = listOf("4択", "並べる")
-private val LEVEL_LABELS = listOf("やさしい", "ふつう", "むずい")
+private val playModeLabels: List<String> get() = listOf(L10n.Games.modeChoice4.text(), L10n.Games.colorModeMatch.text())
+private val levelLabels: List<String> get() = listOf(L10n.Games.levelEasy.text(), L10n.Games.levelNormal.text(), L10n.Games.levelHard.text())
 private val QUESTION_COUNT_OPTIONS = listOf(5, 10)
 
 /**
@@ -507,9 +510,9 @@ fun ColorMatchGameScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("メンバーカラー合わせ", fontWeight = FontWeight.Bold) },
+                title = { Text(L10n.Games.colorTitle.resolve(), fontWeight = FontWeight.Bold) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "戻る") }
+                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, L10n.Common.actionBack.text()) }
                 }
             )
         }
@@ -529,31 +532,31 @@ fun ColorMatchGameScreen(
 
 @Composable
 private fun ColorMatchSetup(state: ColorMatchUiState, viewModel: ColorMatchViewModel) {
-    ImasText("出題ブランドを選んで、似た色のメンバーの色を当てよう。", ImasTextRole.NOTE)
+    ImasText(L10n.Games.colorLead.resolve(), ImasTextRole.NOTE)
     Column(verticalArrangement = Arrangement.spacedBy(DS.sp3)) {
-        ImasText("遊び方", ImasTextRole.SECTION_LABEL)
-        ImasSegmented(labels = PLAY_MODE_LABELS, selection = state.playMode, onSelect = { viewModel.setPlayMode(it) })
+        ImasText(L10n.Games.setupHowToPlay.resolve(), ImasTextRole.SECTION_LABEL)
+        ImasSegmented(labels = playModeLabels, selection = state.playMode, onSelect = { viewModel.setPlayMode(it) })
         ImasText(
-            if (state.isChoiceMode) "名前を見て、その子のイメージカラーを 4 色から選ぶ"
-            else "何人かの名前に、色をタップで割り当てる",
+            if (state.isChoiceMode) L10n.Games.colorChoiceNote.resolve()
+            else L10n.Games.colorMatchNoteAndroid.resolve(),
             ImasTextRole.META
         )
     }
     Column(verticalArrangement = Arrangement.spacedBy(DS.sp3)) {
-        ImasText("難易度", ImasTextRole.SECTION_LABEL)
-        ImasSegmented(labels = LEVEL_LABELS, selection = state.difficulty, onSelect = { viewModel.setDifficulty(it) })
+        ImasText(L10n.Games.setupLevel.resolve(), ImasTextRole.SECTION_LABEL)
+        ImasSegmented(labels = levelLabels, selection = state.difficulty, onSelect = { viewModel.setDifficulty(it) })
     }
     Column(verticalArrangement = Arrangement.spacedBy(DS.sp3)) {
-        ImasText("問題数", ImasTextRole.SECTION_LABEL)
+        ImasText(L10n.Games.setupQuestionCount.resolve(), ImasTextRole.SECTION_LABEL)
         val idx = QUESTION_COUNT_OPTIONS.indexOf(state.questionCount).coerceAtLeast(0)
         ImasSegmented(
-            labels = QUESTION_COUNT_OPTIONS.map { "${it}問" }, selection = idx,
+            labels = QUESTION_COUNT_OPTIONS.map { L10n.Games.setupQuestions(count = it).resolve() }, selection = idx,
             onSelect = { viewModel.setQuestionCount(QUESTION_COUNT_OPTIONS[it]) }
         )
     }
     Column(verticalArrangement = Arrangement.spacedBy(DS.sp4)) {
-        ImasText("出題ブランド", ImasTextRole.SECTION_LABEL)
-        ImasText("未選択なら全ブランドから出題", ImasTextRole.META)
+        ImasText(L10n.Games.setupBrands.resolve(), ImasTextRole.SECTION_LABEL)
+        ImasText(L10n.Games.setupBrandsNote.resolve(), ImasTextRole.META)
         com.fugaif.imaslivedb.ui.components.ImasBrandPicker(
             brands = state.brands, selection = state.selectedBrandIds,
             onSelectionChange = { next ->
@@ -569,7 +572,7 @@ private fun ColorMatchSetup(state: ColorMatchUiState, viewModel: ColorMatchViewM
         )
     }
     ImasButton(
-        title = "はじめる（全${state.questionCount}問）",
+        title = L10n.Games.setupStartCount(count = state.questionCount).resolve(),
         onClick = { viewModel.startSession() },
         size = ImasButtonSize.LARGE,
         fillsWidth = true,
@@ -596,16 +599,16 @@ private fun ColorMatchStage(state: ColorMatchUiState, viewModel: ColorMatchViewM
     val answering = if (state.isChoiceMode) state.choiceVerdict == null else !state.judged
 
     QuizStageScaffold(
-        title = "メンバーカラー",
+        title = L10n.Games.colorShortTitle.resolve(),
         header = header,
         onClose = { if (result == null) viewModel.resetToSetup() else onBack() },
         scrollKey = state.plays.size to answering,
         trailing = {
             if (result != null) {
                 QuizStageShareButton(
-                    cardTitle = "メンバーカラー合わせ", shareName = "メンバーカラー合わせ", result = result,
+                    cardTitle = L10n.Games.colorTitle.resolve(), shareName = QuizShareName.COLOR_MATCH, result = result,
                     plays = state.plays, isNewBest = state.isNewBest, fileNamePrefix = "color_match",
-                    subtitle = "${if (state.isChoiceMode) "4択" else "並べる"} · ${LEVEL_LABELS[state.difficulty]}"
+                    subtitle = "${playModeLabels[state.playMode]} · ${levelLabels[state.difficulty]}"
                 )
             }
         }
@@ -621,7 +624,7 @@ private fun ColorMatchStage(state: ColorMatchUiState, viewModel: ColorMatchViewM
             else -> {
                 QuizStageProgress(
                     slots = state.plays.penlights(total = state.questionCount, answering = !state.judged),
-                    caption = "全員当てると点灯 · ${LEVEL_LABELS[state.difficulty]}",
+                    caption = L10n.Games.colorLightAll(level = levelLabels[state.difficulty]).resolve(),
                     streak = state.plays.streak, streakBrokeAt = state.plays.streakBrokeAt
                 )
                 state.judgement?.let { RoundVerdict(it, state.roundIndex) }
@@ -635,7 +638,7 @@ private fun ColorMatchStage(state: ColorMatchUiState, viewModel: ColorMatchViewM
                 } else {
                     val ready = state.members.isNotEmpty() && state.assignments.size == state.members.size
                     QuizStagePrimaryButton(
-                        title = if (ready) "判定する" else "あと ${state.members.size - state.assignments.size} 人",
+                        title = if (ready) L10n.Games.colorJudge.resolve() else L10n.Games.colorPeopleLeft(count = state.members.size - state.assignments.size).resolve(),
                         enabled = ready,
                         modifier = Modifier.padding(top = 4.dp)
                     ) { viewModel.judge() }
@@ -676,7 +679,7 @@ private fun ChoiceTicket(state: ColorMatchUiState, q: ColorQuizQuestion, hint: C
     val idol = state.idolsById[q.answer.id]
     QuizTicket {
         QuizTicketTitleBlock(
-            label = "IMAGE COLOR", question = "この子のイメージカラーはどれ？",
+            label = "IMAGE COLOR", question = L10n.Games.colorQuestion.resolve(),
             value = hint.currentValue.toInt(), base = hint.baseValue.toInt()
         ) {
             Row(
@@ -698,18 +701,18 @@ private fun ChoiceTicket(state: ColorMatchUiState, q: ColorQuizQuestion, hint: C
         }
         QuizTicketNotch()
         val tiles = buildList {
-            hint.familyLabel?.let { add(QuizHintTileSpec("family-open", "色の系統", QuizHintPhase.Open(it))) }
+            hint.familyLabel?.let { add(QuizHintTileSpec("family-open", L10n.Games.colorHintFamily.text(), QuizHintPhase.Open(it))) }
             hint.hints.forEach { option ->
                 add(
                     QuizHintTileSpec(
                         key = option.kind.name,
-                        title = if (option.kind == ColorQuizHintKind.FAMILY) "色の系統" else "2択にする",
+                        title = if (option.kind == ColorQuizHintKind.FAMILY) L10n.Games.colorHintFamily.text() else L10n.Games.hintFifty.text(),
                         phase = QuizHintPhase.Available(option.cost.toInt()) { viewModel.openChoiceHint(option.kind) }
                     )
                 )
             }
             if (ColorQuizHintKind.FIFTY_FIFTY in state.choiceOpened) {
-                add(QuizHintTileSpec("fifty-open", "2択にする", QuizHintPhase.Open("2色に")))
+                add(QuizHintTileSpec("fifty-open", L10n.Games.hintFifty.text(), QuizHintPhase.Open(L10n.Games.colorHintFiftyOpen.text())))
             }
         }
         QuizTicketHintTiles(tiles = tiles)
@@ -750,7 +753,7 @@ private fun RoundVerdict(j: ColorMatchJudgement, roundIndex: Int) {
     ImasStagePartialVerdictCard(
         number = roundIndex + 1,
         isPerfect = cleared,
-        headline = if (cleared) "全員正解！" else "${j.score} / ${j.outOf} 正解",
+        headline = if (cleared) L10n.Games.colorAllCorrect.resolve() else L10n.Games.resultCorrect(correct = j.score.toString(), total = j.outOf.toString()).resolve(),
         score = j.score.toInt()
     )
 }
@@ -760,10 +763,10 @@ private fun MatchTicket(state: ColorMatchUiState, viewModel: ColorMatchViewModel
     QuizTicket {
         QuizTicketHeading(
             label = "IMAGE COLOR",
-            question = if (state.judged) "答え合わせ" else "だれのイメージカラー？"
+            question = if (state.judged) L10n.Games.colorAnswers.resolve() else L10n.Games.colorMatchQuestion.resolve()
         )
         Text(
-            if (state.judged) "丸の中が選んだ色、名前の下が本人の色" else "色を選んでから、名前をタップで割り当て",
+            if (state.judged) L10n.Games.colorAnswersNote.resolve() else L10n.Games.colorMatchHintAndroid.resolve(),
             style = QS.text(12, FontWeight.Bold), color = QS.paperSub,
             modifier = Modifier.padding(start = 18.dp, end = 18.dp, bottom = 8.dp)
         )

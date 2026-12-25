@@ -30,6 +30,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import uniffi.imas_core.normalizeTabBarKeys
 import uniffi.imas_core.tabBarChoices
 
@@ -51,27 +53,28 @@ fun TabBarSettingsSection() {
 
     Column {
         ImasListSection(
-            "タブバー",
+            L10n.AppShell.tabBarTitle.resolve(),
             count = "${tabs.size} / $max",
-            footer = "プロデュースは外せません (設定と、タブから外した画面の入口があるため)。外した画面はプロデュースの「そのほか」から開けます。"
+            footer = L10n.AppShell.tabBarFooterProduce.resolve()
         ) {
             tabs.forEachIndexed { index, key ->
                 val nav = item(key) ?: return@forEachIndexed
+                val label = nav.destination.displayLabel.resolve()
                 ImasRow(
-                    title = nav.label,
+                    title = label,
                     leading = ImasRowLeading.Icon(nav.destination.icon, tone = ImasIconTileTone.NEUTRAL),
                     density = ImasRowDensity.COMPACT,
                     trailing = ImasRowTrailing.Custom {
                         Row {
                             IconButton(onClick = { save(tabs.toMutableList().apply { add(index - 1, removeAt(index)) }) }, enabled = index > 0) {
-                                Icon(Icons.Filled.KeyboardArrowUp, contentDescription = "${nav.label}を左へ", tint = DS.ink2)
+                                Icon(Icons.Filled.KeyboardArrowUp, contentDescription = L10n.AppShell.tabBarMoveLeftA11y(name = label).resolve(), tint = DS.ink2)
                             }
                             IconButton(onClick = { save(tabs.toMutableList().apply { add(index + 1, removeAt(index)) }) }, enabled = index < tabs.lastIndex) {
-                                Icon(Icons.Filled.KeyboardArrowDown, contentDescription = "${nav.label}を右へ", tint = DS.ink2)
+                                Icon(Icons.Filled.KeyboardArrowDown, contentDescription = L10n.AppShell.tabBarMoveRightA11y(name = label).resolve(), tint = DS.ink2)
                             }
                             if (nav.destination != AppDestination.PRODUCE) {
                                 IconButton(onClick = { save(tabs - key) }) {
-                                    Icon(Icons.Filled.Remove, contentDescription = "${nav.label}をタブバーから外す", tint = DS.danger)
+                                    Icon(Icons.Filled.Remove, contentDescription = L10n.AppShell.tabBarRemoveA11y(name = label).resolve(), tint = DS.danger)
                                 }
                             }
                         }
@@ -84,18 +87,19 @@ fun TabBarSettingsSection() {
         if (rest.isNotEmpty()) {
             val full = tabs.size >= max
             ImasListSection(
-                "追加できる画面",
-                footer = if (full) "タブバーは $max つまでです。追加するには先にどれかを外してください。" else null
+                L10n.AppShell.tabBarAddable.resolve(),
+                footer = if (full) L10n.AppShell.tabBarFull(max = max).resolve() else null
             ) {
                 rest.forEach { nav ->
+                    val label = nav.destination.displayLabel.resolve()
                     ImasRow(
-                        title = nav.label,
+                        title = label,
                         modifier = Modifier.alpha(if (full) 0.45f else 1f),
                         leading = ImasRowLeading.Icon(nav.destination.icon, tone = ImasIconTileTone.NEUTRAL),
                         density = ImasRowDensity.COMPACT,
                         trailing = ImasRowTrailing.Custom {
                             IconButton(onClick = { save(tabs + nav.analyticsKey) }, enabled = !full) {
-                                Icon(Icons.Filled.Add, contentDescription = "${nav.label}をタブバーに追加", tint = DS.ink2)
+                                Icon(Icons.Filled.Add, contentDescription = L10n.AppShell.tabBarAddA11y(name = label).resolve(), tint = DS.ink2)
                             }
                         }
                     )
@@ -104,7 +108,7 @@ fun TabBarSettingsSection() {
         }
 
         ImasListSection {
-            ImasActionRow(title = "最初の並びに戻す", onClick = { AppPreferences.setTabBarKeys(emptyList()) }, icon = Icons.Filled.Restore)
+            ImasActionRow(title = L10n.AppShell.tabBarReset.resolve(), onClick = { AppPreferences.setTabBarKeys(emptyList()) }, icon = Icons.Filled.Restore)
         }
     }
 }

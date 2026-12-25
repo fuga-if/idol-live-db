@@ -57,6 +57,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.ImasTextRole
 import com.fugaif.imaslivedb.ui.theme.QS
@@ -195,9 +198,9 @@ fun ImasGachaPointPanel(dateLabel: String, balance: Int?, today: Int?, dailyCap:
     ) {
         Text("P POINT · $dateLabel", style = QS.mono(10, tracking = 1.5f), color = QS.dim)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            PointCell("持っている", balance?.toString(), "pt", Modifier.weight(1f))
-            PointCell("今日", today?.toString(), "/$dailyCap", Modifier.weight(1f))
-            PointCell("称号", titleCount?.toString(), null, Modifier.weight(1f))
+            PointCell(L10n.Design.gachaBalance.resolve(), balance?.toString(), "pt", Modifier.weight(1f))
+            PointCell(L10n.Design.gachaToday.resolve(), today?.toString(), "/$dailyCap", Modifier.weight(1f))
+            PointCell(L10n.Design.gachaTitles.resolve(), titleCount?.toString(), null, Modifier.weight(1f))
         }
     }
 }
@@ -233,7 +236,7 @@ fun ImasGachaDrawButtons(
         buttons.forEachIndexed { i, b ->
             val filled = i == buttons.lastIndex && surface == ImasGachaSurface.PAGE
             val enabled = !disabled && b.affordable
-            val title = if (again) (if (b.count == 1u) "もう1回" else "もう${b.count}回") else b.title
+            val title = if (again) (if (b.count == 1u) L10n.Design.gachaAgain.resolve() else L10n.Design.gachaAgainCount(count = b.count.toInt()).resolve()) else b.title
             val shape = RoundedCornerShape(12.dp)
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -284,11 +287,11 @@ fun ImasGachaPreviewBar(title: String, isPlaying: Boolean, onToggle: () -> Unit)
         ImasGachaEqualizer(isPlaying)
         Text(title, style = QS.text(14, FontWeight.Bold), color = QS.paperInk, maxLines = 1, overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f, fill = false))
-        Text("試聴", style = QS.text(12), color = QS.paperSub)
+        Text(L10n.Design.previewLabel.resolve(), style = QS.text(12), color = QS.paperSub)
         Spacer(Modifier.weight(1f))
         Box(
             contentAlignment = Alignment.Center,
-            modifier = Modifier.size(44.dp).clickable(onClickLabel = if (isPlaying) "試聴を止める" else "試聴する") { onToggle() }
+            modifier = Modifier.size(44.dp).clickable(onClickLabel = if (isPlaying) L10n.Design.previewStopA11y.resolve() else L10n.Design.previewPlayA11y.resolve()) { onToggle() }
         ) {
             Box(Modifier.size(32.dp).background(QS.paperInk, CircleShape), contentAlignment = Alignment.Center) {
                 Icon(if (isPlaying) Icons.Filled.Stop else Icons.Filled.PlayArrow, null, tint = QS.paper, modifier = Modifier.size(16.dp))
@@ -318,7 +321,7 @@ fun ImasGachaEqualizer(isPlaying: Boolean) {
 fun ImasGachaResultTicket(
     model: ImasGachaTicketModel,
     modifier: Modifier = Modifier,
-    wearLabel: String = "名刺に付ける",
+    wearLabel: String = L10n.Design.gachaWear.resolve(),
     preview: (@Composable () -> Unit)? = null,
     onWear: (() -> Unit)?
 ) {
@@ -411,13 +414,14 @@ fun ImasGachaTitleGroupCard(group: GachaTitleGroup, onSelect: (GachaTitleRow) ->
             Row(
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
                 modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable(
-                    onClickLabel = "${row.title} ${gachaRarityLabel(row.rarity)}${if (row.isWorn) " 名刺に付けている" else ""}"
+                    onClickLabel = if (row.isWorn) L10n.Design.gachaWornRowA11y(title = row.title, rarity = gachaRarityLabel(row.rarity)).resolve()
+                    else L10n.Design.gachaRowA11y(title = row.title, rarity = gachaRarityLabel(row.rarity)).resolve()
                 ) { onSelect(row) }.padding(horizontal = 16.dp)
             ) {
                 Box(Modifier.width(4.dp).height(22.dp).background(GachaInk.hex(row.color, QS.faint)))
                 Text(row.title, style = QS.text(15, if (row.isWorn) FontWeight.Bold else FontWeight.Normal), color = p.ink,
                     maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                if (row.isWorn) Text("名刺", style = QS.text(11, FontWeight.Bold), color = QS.paper,
+                if (row.isWorn) Text(L10n.Design.gachaWorn.resolve(), style = QS.text(11, FontWeight.Bold), color = QS.paper,
                     modifier = Modifier.background(QS.paperInk, RoundedCornerShape(4.dp)).padding(horizontal = 6.dp, vertical = 1.dp))
                 row.dupLabel?.let { Text(it, style = QS.text(12), color = p.sub) }
                 ImasGachaKindTag(row.kindTag, p.sub)
@@ -646,7 +650,7 @@ fun ImasGachaPillars(pillars: List<ImasGachaPillarState>, onTap: ((Int) -> Unit)
                 Box(
                     contentAlignment = Alignment.BottomCenter,
                     modifier = Modifier.width(slot).fillMaxHeight()
-                        .clickable(enabled = onTap != null && !p.flipped, onClickLabel = "${i + 1}枚目をめくる") { onTap?.invoke(i) }
+                        .clickable(enabled = onTap != null && !p.flipped, onClickLabel = L10n.Design.gachaFlipA11y(number = i + 1).resolve()) { onTap?.invoke(i) }
                 ) {
                     val ph = h * p.rise
                     Box(Modifier.width(pw * 2).height(8.dp).offset(y = 4.dp).background(p.colors.first().copy(alpha = 0.5f), CircleShape))
@@ -682,7 +686,7 @@ fun ImasMeishiTitlePlate(
         horizontalArrangement = Arrangement.spacedBy((3 * scale).dp),
         modifier = Modifier.widthIn(max = (170 * scale).dp).background(paper, shape).border((0.5f * scale).dp, line, shape)
             .padding(horizontal = (5 * scale).dp, vertical = (2 * scale).dp)
-            .clearAndSetSemantics { contentDescription = "称号 $label $rarity" }
+            .clearAndSetSemantics { contentDescription = L10n.Design.cardTitleA11y(title = label, rarity = rarity).text() }
     ) {
         Text("♪", fontSize = (7 * scale).sp, color = ink)
         Text(label, fontSize = (7.5f * scale).sp, fontWeight = FontWeight.Bold, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis,

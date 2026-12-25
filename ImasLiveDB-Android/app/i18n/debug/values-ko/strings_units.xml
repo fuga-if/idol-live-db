@@ -21,6 +21,9 @@
     <string name="units_detail_personal_tags_placeholder">마이 태그 추가 (예: 들었음)</string>
     <string name="units_detail_personal_tags_remove_hint">길게 눌러 삭제</string>
     <string name="units_detail_similar_header">태그가 비슷한 유닛</string>
+    <plurals name="units_detail_similar_shared_tags">
+        <item quantity="other">태그 %1$,d개 일치</item>
+    </plurals>
     <string name="units_detail_songs_empty_title">곡이 없어요</string>
     <string name="units_detail_songs_header">곡</string>
     <string name="units_detail_tab_calls">호칭표</string>

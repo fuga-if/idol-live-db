@@ -21,6 +21,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.fugaif.imaslivedb.data.model.Song
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.player.LyricsPlayback
 import com.fugaif.imaslivedb.ui.designsystem.ImasEmptyState
 import com.fugaif.imaslivedb.ui.designsystem.ImasIconButton
@@ -40,10 +42,10 @@ fun NoLyricsFullPlayerScreen(song: Song?, playback: LyricsPlayback, onClose: () 
     Column(Modifier.fillMaxSize().background(DS.bg).padding(DS.sp5)) {
         Row(Modifier.fillMaxWidth()) {
             Spacer(Modifier.weight(1f))
-            ImasIconButton(icon = Icons.Filled.ExpandMore, label = "閉じる", onClick = onClose, style = ImasIconButtonStyle.PLAIN)
+            ImasIconButton(icon = Icons.Filled.ExpandMore, label = L10n.Common.actionClose.resolve(), onClick = onClose, style = ImasIconButtonStyle.PLAIN)
         }
         Spacer(Modifier.weight(1f))
-        ImasEmptyState(icon = Icons.AutoMirrored.Filled.TextSnippet, title = song?.title ?: "この曲の歌詞はまだありません")
+        ImasEmptyState(icon = Icons.AutoMirrored.Filled.TextSnippet, title = song?.title ?: L10n.Songs.playerNoLyrics.resolve())
         Spacer(Modifier.weight(1f))
         Row(
             Modifier.fillMaxWidth(),
@@ -52,16 +54,16 @@ fun NoLyricsFullPlayerScreen(song: Song?, playback: LyricsPlayback, onClose: () 
         ) {
             Spacer(Modifier.weight(1f))
             if (hasQueue) {
-                ImasIconButton(icon = Icons.Filled.SkipPrevious, label = "前の曲", onClick = { playback.skipPrevious() })
+                ImasIconButton(icon = Icons.Filled.SkipPrevious, label = L10n.Songs.playerPrevious.resolve(), onClick = { playback.skipPrevious() })
             }
             ImasIconButton(
                 icon = if (isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
-                label = if (isPlaying) "一時停止" else "再生",
+                label = if (isPlaying) L10n.Songs.playerPause.resolve() else L10n.Songs.playerPlay.resolve(),
                 style = ImasIconButtonStyle.FILLED,
                 onClick = { playback.togglePlay() }
             )
             if (hasQueue) {
-                ImasIconButton(icon = Icons.Filled.SkipNext, label = "次の曲", enabled = canSkipNext, onClick = { playback.skipNext() })
+                ImasIconButton(icon = Icons.Filled.SkipNext, label = L10n.Songs.playerNext.resolve(), enabled = canSkipNext, onClick = { playback.skipNext() })
             }
             Spacer(Modifier.weight(1f))
         }

@@ -8,10 +8,7 @@
     "action.apply": {
       "ja": "適用",
       "ko": "적용",
-      "note": "絞り込みを当てるボタン",
-      "platforms": [
-        "ios"
-      ]
+      "note": "絞り込みを当てるボタン"
     },
     "action.back": {
       "ja": "戻る",
@@ -29,10 +26,7 @@
     "action.close": {
       "ja": "閉じる",
       "ko": "닫기",
-      "note": "閉じるボタン",
-      "platforms": [
-        "ios"
-      ]
+      "note": "閉じるボタン"
     },
     "action.collapse": {
       "ja": "折りたたむ",
@@ -45,10 +39,7 @@
     "action.edit": {
       "ja": "編集",
       "ko": "편집",
-      "note": "編集のボタン",
-      "platforms": [
-        "ios"
-      ]
+      "note": "編集のボタン"
     },
     "action.expand": {
       "ja": "展開",
@@ -173,10 +164,7 @@
       ],
       "ja": "保存に失敗しました: {reason}",
       "ko": "저장하지 못했어요: {reason}",
-      "note": "reason は OS のエラー文",
-      "platforms": [
-        "ios"
-      ]
+      "note": "reason は OS のエラー文"
     },
     "error.save_failed_short": {
       "args": [
@@ -187,18 +175,12 @@
       ],
       "ja": "保存失敗: {reason}",
       "ko": "저장 실패: {reason}",
-      "note": "reason は OS のエラー文",
-      "platforms": [
-        "ios"
-      ]
+      "note": "reason は OS のエラー文"
     },
     "error.send_failed": {
       "ja": "送信できませんでした",
       "ko": "보내지 못했어요",
-      "note": "失敗の見出し",
-      "platforms": [
-        "ios"
-      ]
+      "note": "失敗の見出し"
     },
     "error.send_failed_reason": {
       "args": [
@@ -217,10 +199,7 @@
     "error.session_expired": {
       "ja": "認証の有効期限が切れています。再度サインインしてください。",
       "ko": "로그인이 만료됐어요. 다시 로그인해 주세요.",
-      "note": "送れなかった理由",
-      "platforms": [
-        "ios"
-      ]
+      "note": "送れなかった理由"
     },
     "error.title": {
       "ja": "エラー",
@@ -230,10 +209,7 @@
     "error.too_many_posts": {
       "ja": "投稿が多すぎます。しばらく待ってからお試しください。",
       "ko": "게시물이 너무 많아요. 잠시 후 다시 시도해 주세요.",
-      "note": "送れなかった理由",
-      "platforms": [
-        "ios"
-      ]
+      "note": "送れなかった理由"
     },
     "error.try_later": {
       "args": [
@@ -244,34 +220,22 @@
       ],
       "ja": "時間をおいてもう一度お試しください。({reason})",
       "ko": "잠시 후 다시 시도해 주세요. ({reason})",
-      "note": "reason は OS のエラー文",
-      "platforms": [
-        "ios"
-      ]
+      "note": "reason は OS のエラー文"
     },
     "filter_empty.message": {
       "ja": "フィルタ条件を変更するか、フィルタを解除してください。",
       "ko": "필터 조건을 바꾸거나 필터를 해제해 주세요.",
-      "note": "絞り込みで 1 件も残らなかったとき",
-      "platforms": [
-        "ios"
-      ]
+      "note": "絞り込みで 1 件も残らなかったとき"
     },
     "my_pick": {
       "ja": "担当",
       "ko": "담당",
-      "note": "自分の担当アイドル",
-      "platforms": [
-        "ios"
-      ]
+      "note": "自分の担当アイドル"
     },
     "optional": {
       "ja": "任意",
       "ko": "선택 사항",
-      "note": "入力しなくてもよい欄",
-      "platforms": [
-        "ios"
-      ]
+      "note": "入力しなくてもよい欄"
     },
     "sign_in_prompt.message": {
       "ja": "投稿・投票にはログインが必要です",
@@ -297,18 +261,12 @@
     "status.saving": {
       "ja": "保存中",
       "ko": "저장 중",
-      "note": "保存している間の表示",
-      "platforms": [
-        "ios"
-      ]
+      "note": "保存している間の表示"
     },
     "status.sending": {
       "ja": "送信中",
       "ko": "보내는 중",
-      "note": "送っている間の表示",
-      "platforms": [
-        "ios"
-      ]
+      "note": "送っている間の表示"
     }
   }
 }

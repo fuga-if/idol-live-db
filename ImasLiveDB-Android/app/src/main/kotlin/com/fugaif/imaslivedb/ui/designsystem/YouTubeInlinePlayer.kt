@@ -41,6 +41,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.ImasText
 import com.fugaif.imaslivedb.ui.theme.ImasTextRole
@@ -65,7 +68,7 @@ fun YouTubeInlinePlayer(player: YouTubeEmbedPlayer, onUnplayable: () -> Unit, mo
         modifier
             .fillMaxWidth()
             .background(Color.Black)
-            .semantics { contentDescription = "動画プレーヤー" },
+            .semantics { contentDescription = L10n.Design.videoPlayerA11y.text() },
         contentAlignment = Alignment.Center
     ) {
         AndroidView(
@@ -129,10 +132,10 @@ fun YouTubeUnplayableNotice(onOpen: () -> Unit, modifier: Modifier = Modifier) {
         contentAlignment = Alignment.Center
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(DS.sp2)) {
-            ImasText("この動画はアプリ内で再生できません", ImasTextRole.META, color = DS.ink2, textAlign = TextAlign.Center)
+            ImasText(L10n.Design.videoUnavailable.resolve(), ImasTextRole.META, color = DS.ink2, textAlign = TextAlign.Center)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DS.sp2)) {
                 Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, tint = DS.danger, modifier = Modifier.size(18.dp))
-                ImasText("YouTube で開く", ImasTextRole.VALUE, color = DS.danger)
+                ImasText(L10n.Design.videoOpenYoutube.resolve(), ImasTextRole.VALUE, color = DS.danger)
             }
         }
     }

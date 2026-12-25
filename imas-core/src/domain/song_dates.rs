@@ -18,6 +18,7 @@
 //! 食い違いが必ず出るので、行の組み立てまでここで決める。
 
 use crate::domain::date_display;
+use crate::domain::display_language::{tr, trf};
 use crate::domain::snapshot::{Show, Snapshot};
 use crate::domain::song_streams::{self, SubscriptionStatus};
 
@@ -70,7 +71,7 @@ pub fn song_date_rows(snap: &Snapshot, song_id: &str) -> Vec<SongDateRow> {
         (Some(r), _) => {
             let mut first = row(SongDateKind::FirstAppearance, FIRST_APPEARANCE_LABEL, r);
             if let Some(note) = non_empty(&song.first_appearance_note) {
-                first.display = format!("{}（{note}）", date_display::ymd_ja(r));
+                first.display = trf("{date}（{note}）", &[("date", &date_display::ymd_ja(r)), ("note", &note)]);
                 first.detail = Some(note.to_string());
             }
             rows.push(first);
@@ -95,15 +96,15 @@ pub fn song_date_rows(snap: &Snapshot, song_id: &str) -> Vec<SongDateRow> {
 /// 出すと「その日からサブスクで聴ける」と読めてしまう。
 fn subscription_row(snap: &Snapshot, si: u32, streaming_date: Option<&str>) -> Option<SongDateRow> {
     let (date, display) = match (streaming_date, song_streams::subscription_status_of(snap, si, None)) {
-        (Some(d), SubscriptionStatus::NotStreaming) => (d.to_string(), song_streams::NOT_STREAMING_LABEL.to_string()),
-        (Some(d), _) => (d.to_string(), format!("{}〜", date_display::ymd_ja(d))),
-        (None, SubscriptionStatus::Streaming) => (String::new(), song_streams::STREAMING_NOW_LABEL.to_string()),
-        (None, SubscriptionStatus::NotStreaming) => (String::new(), song_streams::NOT_STREAMING_LABEL.to_string()),
+        (Some(d), SubscriptionStatus::NotStreaming) => (d.to_string(), tr(song_streams::NOT_STREAMING_LABEL).to_string()),
+        (Some(d), _) => (d.to_string(), trf("{date}〜", &[("date", &date_display::ymd_ja(d))])),
+        (None, SubscriptionStatus::Streaming) => (String::new(), tr(song_streams::STREAMING_NOW_LABEL).to_string()),
+        (None, SubscriptionStatus::NotStreaming) => (String::new(), tr(song_streams::NOT_STREAMING_LABEL).to_string()),
         (None, SubscriptionStatus::Unknown) => return None,
     };
     Some(SongDateRow {
         kind: SongDateKind::Streaming,
-        label: song_streams::SUBSCRIPTION_LABEL.to_string(),
+        label: tr(song_streams::SUBSCRIPTION_LABEL).to_string(),
         date,
         detail: None,
         display,
@@ -123,8 +124,8 @@ fn live_row(snap: &Snapshot, show: &Show) -> SongDateRow {
     let name = live_name(snap, show);
     SongDateRow {
         kind: SongDateKind::FirstPerformance,
-        label: FIRST_APPEARANCE_LABEL.to_string(),
-        display: format!("{}（{name}）", date_display::ymd_ja(&show.date)),
+        label: tr(FIRST_APPEARANCE_LABEL).to_string(),
+        display: trf("{date}（{note}）", &[("date", &date_display::ymd_ja(&show.date)), ("note", &name)]),
         date: show.date.clone(),
         detail: Some(name),
     }
@@ -146,10 +147,10 @@ fn non_empty(v: &Option<String>) -> Option<&str> {
     v.as_deref().filter(|s| !s.is_empty())
 }
 
-fn row(kind: SongDateKind, label: &str, date: &str) -> SongDateRow {
+fn row(kind: SongDateKind, label: &'static str, date: &str) -> SongDateRow {
     SongDateRow {
         kind,
-        label: label.to_string(),
+        label: tr(label).to_string(),
         date: date.to_string(),
         detail: None,
         display: date_display::ymd_ja(date),

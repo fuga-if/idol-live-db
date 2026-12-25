@@ -25,6 +25,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.designsystem.ImasCard
 import com.fugaif.imaslivedb.ui.designsystem.ImasIconTile
 import com.fugaif.imaslivedb.ui.designsystem.ImasIconTileSize
@@ -79,7 +81,7 @@ fun IntroDonElapsedLabel(isRunning: Boolean, resetKey: Any, modifier: Modifier =
 
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DS.Space.gapTight)) {
         ImasIconTile(Icons.Filled.MusicNote, size = ImasIconTileSize.S28, tone = ImasIconTileTone.NEUTRAL)
-        ImasText(String.format("再生 %.1f秒", seconds), ImasTextRole.META)
+        ImasText(L10n.Introdon.gameElapsed(label = L10n.Introdon.gamePlaying.resolve(), seconds = String.format("%.1f", seconds)).resolve(), ImasTextRole.META)
     }
 }
 

@@ -18,6 +18,8 @@ import com.fugaif.imaslivedb.data.model.CalendarEntry
 import com.fugaif.imaslivedb.data.model.TicketCalendarRow
 import com.fugaif.imaslivedb.data.model.TicketDateKind
 import com.fugaif.imaslivedb.data.repository.CalendarShowDetail
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.designsystem.ImasRowLeadBar
 import com.fugaif.imaslivedb.ui.designsystem.ImasIconTileTone
 import com.fugaif.imaslivedb.ui.designsystem.ImasRow
@@ -72,7 +74,7 @@ internal fun CalendarEntryRow(
             tone = ImasIconTileTone.THEMED,
             leadBar = ImasRowLeadBar(brand = entry.row.brandId),
             title = entry.row.name,
-            subtitle = "誕生日",
+            subtitle = L10n.Calendar.filterBirthday.resolve(),
             trailing = trailing,
             onClick = { onNavigateToIdol(entry.row.id) }
         )
@@ -83,7 +85,7 @@ internal fun CalendarEntryRow(
             icon = Icons.Filled.Person,
             seed = CalendarThemeSeed.STAFF_BIRTHDAY,
             leadBar = ImasRowLeadBar(brand = entry.row.brandId),
-            title = "${entry.row.name} 誕生日",
+            title = L10n.Calendar.dayBirthday(name = entry.row.name).resolve(),
             subtitle = entry.row.role,
             trailing = trailing
         )
@@ -92,8 +94,8 @@ internal fun CalendarEntryRow(
             icon = Icons.Filled.AutoAwesome,
             seed = CalendarThemeSeed.ANNIVERSARY,
             leadBar = ImasRowLeadBar(brand = entry.row.brandId),
-            title = if (entry.years == 0) "${entry.row.label} (初日)" else "${entry.years}周年 ・ ${entry.row.label}",
-            subtitle = "${entry.row.date.take(4)} 起点",
+            title = if (entry.years == 0) L10n.Calendar.dayAnniversaryFirst(label = entry.row.label).resolve() else L10n.Calendar.dayAnniversaryYears(years = entry.years, label = entry.row.label).resolve(),
+            subtitle = L10n.Calendar.dayAnniversaryOrigin(year = entry.row.date.take(4)).resolve(),
             showsChevron = false,
             trailing = trailing
         )
@@ -120,10 +122,10 @@ private fun TicketRow(row: TicketCalendarRow, trailing: (@Composable () -> Unit)
         // ライブ名が分かるように、コアが組んだ label (`"{event_name} ({sale_name})"`) をそのまま使う (M2)。
         title = if (isArchiveEnd) "${row.kind.label} ・ ${row.eventName}" else "${row.kind.label} ・ ${row.label}",
         subtitle = when (row.kind) {
-            TicketDateKind.DEADLINE -> "チケット申込の締切"
-            TicketDateKind.LOTTERY -> "チケット当落発表"
+            TicketDateKind.DEADLINE -> L10n.Calendar.dayTicketDeadlineNote.resolve()
+            TicketDateKind.LOTTERY -> L10n.Calendar.dayTicketLotteryNote.resolve()
             // アーカイブの label は「{ライブ名} (DAY1 アーカイブ)」なので、対象公演は副題に回す。
-            TicketDateKind.ARCHIVE_END -> row.saleName.ifEmpty { "見逃し配信アーカイブ" }
+            TicketDateKind.ARCHIVE_END -> row.saleName.ifEmpty { L10n.Calendar.dayTicketArchiveNote.resolve() }
         },
         trailing = trailing,
         onClick = onClick
@@ -171,7 +173,7 @@ private fun ReleaseRows(rows: List<CalReleaseRow>, trailing: (@Composable () -> 
             tone = ImasIconTileTone.ATTENTION,
             leadBar = ImasRowLeadBar(brand = song.brandId),
             title = song.title,
-            subtitle = "リリース",
+            subtitle = L10n.Calendar.filterRelease.resolve(),
             trailing = trailing,
             onClick = { onSong(song.id) }
         )

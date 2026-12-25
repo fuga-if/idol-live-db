@@ -32,6 +32,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.ImasTextRole
 import com.fugaif.imaslivedb.ui.theme.ImasType
@@ -111,7 +114,7 @@ private fun PodiumSlot(entry: ImasPodiumEntry, first: Boolean, modifier: Modifie
     Column(
         modifier
             .clearAndSetSemantics {
-                contentDescription = "${entry.rank}位 ${entry.title}"
+                contentDescription = L10n.Design.podiumA11y(rank = entry.rank, title = entry.title).text()
                 role = Role.Button
                 onClick { entry.onClick(); true }
             }
@@ -145,7 +148,7 @@ private fun PodiumCard(entry: ImasPodiumEntry, large: Boolean, modifier: Modifie
     val theme = imasThemeForBrand(entry.seed, entry.brand)
     val shape = RoundedCornerShape(DS.rCard)
     // 副題 (歌唱名義 / CV) があれば読み上げにも足す (無ければ順位・題だけ)。
-    val spoken = listOfNotNull("${entry.rank}位 ${entry.title}", entry.subtitle).joinToString(" ")
+    val spoken = listOfNotNull(L10n.Design.podiumA11y(rank = entry.rank, title = entry.title).resolve(), entry.subtitle).joinToString(" ")
     Column(
         modifier
             .clearAndSetSemantics {

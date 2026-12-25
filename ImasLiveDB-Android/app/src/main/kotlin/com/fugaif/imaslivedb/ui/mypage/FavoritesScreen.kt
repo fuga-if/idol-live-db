@@ -36,6 +36,9 @@ import com.fugaif.imaslivedb.data.model.EventWithDateRange
 import com.fugaif.imaslivedb.data.model.Idol
 import com.fugaif.imaslivedb.data.model.Song
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.components.SongRow
 import com.fugaif.imaslivedb.ui.designsystem.ImasEmptyState
 import com.fugaif.imaslivedb.ui.designsystem.ImasEventRow
@@ -81,8 +84,15 @@ class FavoritesViewModel(app: Application) : AndroidViewModel(app) {
     }
 }
 
-private enum class FavoritesTab(val label: String) {
-    SONG("曲"), IDOL("アイドル"), EVENT("ライブ")
+private enum class FavoritesTab {
+    SONG, IDOL, EVENT;
+
+    val label: String
+        get() = when (this) {
+            SONG -> L10n.Mypage.favoritesSongs.text()
+            IDOL -> L10n.Mypage.favoritesIdols.text()
+            EVENT -> L10n.Mypage.favoritesEvents.text()
+        }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -101,10 +111,10 @@ fun FavoritesScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("お気に入り") },
+                title = { Text(L10n.Mypage.favoritesTitle.resolve()) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "戻る")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = L10n.Common.actionBack.resolve())
                     }
                 }
             )
@@ -136,8 +146,8 @@ private fun SongsTab(songs: List<Song>, onClick: (String) -> Unit) {
     EntityListSection(
         isEmpty = songs.isEmpty(),
         emptyIcon = Icons.Filled.MusicNote,
-        emptyTitle = "お気に入りの曲がありません",
-        sectionTitle = "${songs.size}曲"
+        emptyTitle = L10n.Mypage.favoritesNoSongs.resolve(),
+        sectionTitle = L10n.Mypage.songCount(count = songs.size).resolve()
     ) {
         songs.forEach { song ->
             SongRow(
@@ -160,8 +170,8 @@ private fun IdolsTab(idols: List<Idol>, onClick: (String) -> Unit) {
     EntityListSection(
         isEmpty = idols.isEmpty(),
         emptyIcon = Icons.Filled.Person,
-        emptyTitle = "お気に入りのアイドルがいません",
-        sectionTitle = "${idols.size}人"
+        emptyTitle = L10n.Mypage.favoritesNoIdols.resolve(),
+        sectionTitle = L10n.Mypage.peopleCount(count = idols.size).resolve()
     ) {
         idols.forEach { idol ->
             ImasIdolRow(
@@ -178,8 +188,8 @@ private fun EventsTab(events: List<EventWithDateRange>, onClick: (String) -> Uni
     EntityListSection(
         isEmpty = events.isEmpty(),
         emptyIcon = Icons.Filled.MusicNote,
-        emptyTitle = "お気に入りのライブがありません",
-        sectionTitle = "${events.size}件"
+        emptyTitle = L10n.Mypage.favoritesNoEvents.resolve(),
+        sectionTitle = L10n.Mypage.itemCount(count = events.size).resolve()
     ) {
         events.forEach { ew ->
             ImasEventRow(event = ew.event, date = ew.firstDate, subtitle = ew.dateRange, rainbow = ew.isJoint, onClick = { onClick(ew.event.id) })

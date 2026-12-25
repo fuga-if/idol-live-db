@@ -21,6 +21,7 @@
 //!   実際の遷移は各OSが自分の navigation で行う)
 
 use crate::domain::collection_gap::{collection_interval_label, CollectionGap};
+use crate::domain::display_language::{tr, trf};
 use crate::domain::performance_gap::{
     new_performer_debut_label, NewPerformerDebut, OriginalSingerOrdinal, OriginalSingers,
     PerformanceGap, OUTSIDE_RELEASE_EVENTS_NOTE,
@@ -75,9 +76,9 @@ impl SetlistDisplayMode {
     /// 切替 UI に出す文言。
     pub fn label(self) -> &'static str {
         match self {
-            Self::Simple => "シンプル表示",
-            Self::Normal => "普通表示",
-            Self::Detailed => "詳細表示",
+            Self::Simple => tr("シンプル表示"),
+            Self::Normal => tr("普通表示"),
+            Self::Detailed => tr("詳細表示"),
         }
     }
 
@@ -201,7 +202,7 @@ pub fn setlist_row_note_groups(
     let mine_notes = collection_notes(is_real_live, mine);
     if !mine_notes.is_empty() {
         groups.push(SetlistRowNoteGroupRecord {
-            label: COLLECTION_AXIS.to_string(),
+            label: tr(COLLECTION_AXIS).to_string(),
             notes: mine_notes,
             opens_performers: false,
         });
@@ -248,8 +249,8 @@ pub fn setlist_original_note_group(singers: &OriginalSingers) -> Option<SetlistR
     }
     // 誰が歌っていないかは行に書かず、押して開く歌唱者の一覧で見せる (一覧の下に「歌っていないオリメン」)。
     Some(SetlistRowNoteGroupRecord {
-        label: ORIGINAL_AXIS.to_string(),
-        notes: vec![SetlistRowNoteRecord::new(&names.join("・"), RowNoteTone::Value)],
+        label: tr(ORIGINAL_AXIS).to_string(),
+        notes: vec![SetlistRowNoteRecord::new(&names.join(tr("・")), RowNoteTone::Value)],
         opens_performers: true,
     })
 }
@@ -305,18 +306,26 @@ pub fn setlist_singer_note_group(
     }
     // 「13 人 初歌唱」だけでは誰か分からないので、この段は押すと歌唱者の一覧を開く。
     (!notes.is_empty()).then(|| SetlistRowNoteGroupRecord {
-        label: SINGER_AXIS.to_string(),
+        label: tr(SINGER_AXIS).to_string(),
         notes,
         opens_performers: true,
     })
 }
 
+/// `翼・美希 初歌唱`。
+fn first_singing_text(subject: &str) -> String {
+    trf("{subject} {first}", &[("subject", &subject), ("first", &tr(FIRST_SINGING_NOTE))])
+}
+
 /// 回数 1 つぶんの値。1 回目は `初歌唱` (初披露と同じ強さ)。
 fn singer_ordinal_note(subject: &str, ordinal: u32) -> SetlistRowNoteRecord {
     if ordinal <= 1 {
-        SetlistRowNoteRecord::new(&format!("{subject} {FIRST_SINGING_NOTE}"), RowNoteTone::Debut)
+        SetlistRowNoteRecord::new(&first_singing_text(subject), RowNoteTone::Debut)
     } else {
-        SetlistRowNoteRecord::new(&format!("{subject} {ordinal} 回目"), RowNoteTone::Value)
+        SetlistRowNoteRecord::new(
+            &trf("{subject} {ordinal} 回目", &[("subject", &subject), ("ordinal", &ordinal)]),
+            RowNoteTone::Value,
+        )
     }
 }
 
@@ -340,7 +349,7 @@ fn named_original_notes(
     if performance.is_first {
         let names: Vec<&str> = sung.iter().map(|s| s.name.as_str()).collect();
         return vec![SetlistRowNoteRecord::new(
-            &format!("{ALL_ORIGINALS} {}", names.join("・")),
+            &format!("{} {}", tr(ALL_ORIGINALS), names.join(tr("・"))),
             RowNoteTone::Value,
         )];
     }
@@ -348,8 +357,8 @@ fn named_original_notes(
         .iter()
         .enumerate()
         .map(|(i, (o, names))| {
-            let names = names.join("・");
-            let subject = if i == 0 { format!("{ALL_ORIGINALS} {names}") } else { names };
+            let names = names.join(tr("・"));
+            let subject = if i == 0 { format!("{} {names}", tr(ALL_ORIGINALS)) } else { names };
             singer_ordinal_note(&subject, *o)
         })
         .collect()
@@ -368,18 +377,21 @@ fn original_count_notes(
     let min = sung.iter().map(|s| s.ordinal).min().unwrap_or(0);
     let max = sung.iter().map(|s| s.ordinal).max().unwrap_or(0);
     if sung.len() == singers.original_count && min == max {
-        let subject = if singers.original_count == 1 { SOLO_ORIGINAL } else { ALL_ORIGINALS };
+        let subject = tr(if singers.original_count == 1 { SOLO_ORIGINAL } else { ALL_ORIGINALS });
         vec![singer_ordinal_note(subject, min)]
     } else if sung.len() <= NAMED_SINGERS_MAX {
         ordinal_buckets(sung)
             .iter()
-            .map(|(o, names)| singer_ordinal_note(&names.join("・"), *o))
+            .map(|(o, names)| singer_ordinal_note(&names.join(tr("・")), *o))
             .collect()
     } else if min == max {
-        vec![singer_ordinal_note(ALL_ORIGINALS, min)]
+        vec![singer_ordinal_note(tr(ALL_ORIGINALS), min)]
     } else {
         vec![SetlistRowNoteRecord::new(
-            &format!("{ALL_ORIGINALS} {min}〜{max} 回目"),
+            &trf(
+                "{subject} {min}〜{max} 回目",
+                &[("subject", &tr(ALL_ORIGINALS)), ("min", &min), ("max", &max)],
+            ),
             RowNoteTone::Value,
         )]
     }
@@ -391,11 +403,11 @@ fn first_time_others_note(names: &[String]) -> Option<SetlistRowNoteRecord> {
         return None;
     }
     let subject = if names.len() <= NAMED_SINGERS_MAX {
-        names.join("・")
+        names.join(tr("・"))
     } else {
-        format!("{} 人", names.len())
+        trf("{n} 人", &[("n", &names.len())])
     };
-    Some(SetlistRowNoteRecord::new(&format!("{subject} {FIRST_SINGING_NOTE}"), RowNoteTone::Debut))
+    Some(SetlistRowNoteRecord::new(&first_singing_text(&subject), RowNoteTone::Debut))
 }
 
 /// 歌唱者 1 人ぶんの札 (歌唱者の一覧で名前の横に並べる)。
@@ -415,10 +427,10 @@ pub fn setlist_performer_notes(
 ) -> Vec<SetlistRowNoteRecord> {
     let mut notes = Vec::new();
     if is_original {
-        notes.push(SetlistRowNoteRecord::new(ALL_ORIGINALS, RowNoteTone::Value));
+        notes.push(SetlistRowNoteRecord::new(tr(ALL_ORIGINALS), RowNoteTone::Value));
     }
     if ordinal <= 1 && !performance.is_first {
-        notes.push(SetlistRowNoteRecord::new(FIRST_SINGING_NOTE, RowNoteTone::Debut));
+        notes.push(SetlistRowNoteRecord::new(tr(FIRST_SINGING_NOTE), RowNoteTone::Debut));
     }
     notes
 }
@@ -432,7 +444,7 @@ pub const NAMED_SINGERS_MAX: usize = 3;
 /// 「回収対象でない催し」の区別を呼び手が偽装することになるので、軸を分けて出す。
 pub fn setlist_performance_note_group(performance: &PerformanceGap) -> SetlistRowNoteGroupRecord {
     SetlistRowNoteGroupRecord {
-        label: PERFORMANCE_AXIS.to_string(),
+        label: tr(PERFORMANCE_AXIS).to_string(),
         notes: performance_notes(performance),
         opens_performers: false,
     }
@@ -446,8 +458,8 @@ fn performance_notes(performance: &PerformanceGap) -> Vec<SetlistRowNoteRecord> 
     let mut notes = Vec::new();
     // リリイベでしか歌っていなかった曲: `初披露` の印に `（リリイベ以外）` を小さく添え、回数と間隔は残す。
     if performance.is_first_outside_release_events {
-        notes.push(SetlistRowNoteRecord::new(FIRST_PERFORMANCE_LABEL, RowNoteTone::Debut));
-        notes.push(SetlistRowNoteRecord::new(OUTSIDE_RELEASE_EVENTS_NOTE, RowNoteTone::Detail));
+        notes.push(SetlistRowNoteRecord::new(tr(FIRST_PERFORMANCE_LABEL), RowNoteTone::Debut));
+        notes.push(SetlistRowNoteRecord::new(tr(OUTSIDE_RELEASE_EVENTS_NOTE), RowNoteTone::Detail));
     }
     notes.push(SetlistRowNoteRecord::new(&performance.ordinal_label, RowNoteTone::Value));
     // 間隔は回数の補足。1 年に満たなければ言わない。
@@ -472,7 +484,7 @@ fn collection_notes(is_real_live: bool, mine: &CollectionGap) -> Vec<SetlistRowN
     }
     if !mine.attended {
         return if mine.collected_count == 0 {
-            vec![SetlistRowNoteRecord::new(UNCOLLECTED_NOTE, RowNoteTone::Missing)]
+            vec![SetlistRowNoteRecord::new(tr(UNCOLLECTED_NOTE), RowNoteTone::Missing)]
         } else {
             Vec::new()
         };
@@ -1003,20 +1015,20 @@ pub fn idol_profile_rows(input: &IdolProfileInput) -> Vec<ScreenRow> {
         }
     }
 
-    push(&mut rows, "よみ", &input.name_kana, RowStyle::Plain, RowAction::ToggleExpansion);
-    push(&mut rows, "ローマ字", &input.name_romaji, RowStyle::Monospaced, RowAction::None);
+    push(&mut rows, tr("よみ"), &input.name_kana, RowStyle::Plain, RowAction::ToggleExpansion);
+    push(&mut rows, tr("ローマ字"), &input.name_romaji, RowStyle::Monospaced, RowAction::None);
     // 属性の行は、サブ属性が分かるときに「同じサブ属性のアイドル」へ飛べる。
     let attribute_action = match input.sub_attribute.as_deref().filter(|t| !t.is_empty()) {
         Some(sub_attribute) => RowAction::FilterBySubAttribute { sub_attribute: sub_attribute.to_string() },
         None => RowAction::None,
     };
-    push(&mut rows, "属性", &input.attribute_display, RowStyle::Plain, attribute_action);
+    push(&mut rows, tr("属性"), &input.attribute_display, RowStyle::Plain, attribute_action);
 
     // 誕生日だけは、月が分かるときに「同じ誕生月のアイドル」へ飛べる。
     if let Some(bday) = &input.birthday_display {
         if !bday.is_empty() {
             rows.push(ScreenRow {
-                label: "誕生日".to_string(),
+                label: tr("誕生日").to_string(),
                 value: bday.clone(),
                 style: RowStyle::Plain,
                 action: match input.birth_month {
@@ -1027,13 +1039,13 @@ pub fn idol_profile_rows(input: &IdolProfileInput) -> Vec<ScreenRow> {
         }
     }
 
-    push(&mut rows, "年齢 / 身長 / 体重", &input.age_height_weight, RowStyle::Plain, RowAction::None);
-    push(&mut rows, "スリーサイズ", &input.three_size, RowStyle::Monospaced, RowAction::None);
-    push(&mut rows, "血液型 / 星座", &input.blood_constellation, RowStyle::Plain, RowAction::None);
-    push(&mut rows, "出身 / 利き手", &input.birthplace_handedness, RowStyle::Plain, RowAction::None);
-    push(&mut rows, "趣味 / 特技", &input.hobby_talent, RowStyle::Plain, RowAction::ToggleExpansion);
+    push(&mut rows, tr("年齢 / 身長 / 体重"), &input.age_height_weight, RowStyle::Plain, RowAction::None);
+    push(&mut rows, tr("スリーサイズ"), &input.three_size, RowStyle::Monospaced, RowAction::None);
+    push(&mut rows, tr("血液型 / 星座"), &input.blood_constellation, RowStyle::Plain, RowAction::None);
+    push(&mut rows, tr("出身 / 利き手"), &input.birthplace_handedness, RowStyle::Plain, RowAction::None);
+    push(&mut rows, tr("趣味 / 特技"), &input.hobby_talent, RowStyle::Plain, RowAction::ToggleExpansion);
     // カラーは押すと写せる (配信や実況で使う人が居る)。
-    push(&mut rows, "カラー", &input.color, RowStyle::ColorSwatch, RowAction::CopyValue);
+    push(&mut rows, tr("カラー"), &input.color, RowStyle::ColorSwatch, RowAction::CopyValue);
 
     rows
 }

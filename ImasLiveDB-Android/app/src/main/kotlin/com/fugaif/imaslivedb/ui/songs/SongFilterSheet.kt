@@ -37,6 +37,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fugaif.imaslivedb.data.model.Brand
 import com.fugaif.imaslivedb.data.model.Idol
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.components.ImasBrandPicker
 import com.fugaif.imaslivedb.ui.designsystem.ImasSheetToolbar
 import com.fugaif.imaslivedb.ui.designsystem.ImasSheetToolbarKind
@@ -74,19 +77,19 @@ import uniffi.imas_core.songSearchDefaultQuery
 import uniffi.imas_core.songSearchSortOptions
 
 /** 曲タイプの札の字 (並びは押しやすい順。語はコアの曲タイプの名前と同じ)。 */
-private val SONG_TYPE_LABELS: List<Pair<SongTypeFilter, String>> = listOf(
-    SongTypeFilter.SOLO to "ソロ",
-    SongTypeFilter.UNIT to "ユニット",
-    SongTypeFilter.ALL to "全体曲",
-    SongTypeFilter.COVER to "カバー",
-    SongTypeFilter.TIE_IN to "タイアップ"
+private val SONG_TYPE_LABELS: List<Pair<SongTypeFilter, String>> get() = listOf(
+    SongTypeFilter.SOLO to L10n.Songs.typeSolo.text(),
+    SongTypeFilter.UNIT to L10n.Articles.glossaryTabUnit.text(),
+    SongTypeFilter.ALL to L10n.Songs.typeAll.text(),
+    SongTypeFilter.COVER to L10n.Songs.typeCover.text(),
+    SongTypeFilter.TIE_IN to L10n.Songs.typeTieIn.text()
 )
 
 /** サブスクの区画 (すべて・配信中・未解禁)。 */
-private val STREAMING_STATES: List<Pair<StreamingState, String>> = listOf(
-    StreamingState.ANY to "すべて",
-    StreamingState.AVAILABLE to "配信中",
-    StreamingState.UNRELEASED to "未解禁"
+private val STREAMING_STATES: List<Pair<StreamingState, String>> get() = listOf(
+    StreamingState.ANY to L10n.Songs.filterAll.text(),
+    StreamingState.AVAILABLE to L10n.Songs.filterAvailable.text(),
+    StreamingState.UNRELEASED to L10n.Songs.filterUnreleased.text()
 )
 
 private val STREAMING_SERVICES: List<Pair<StreamingService, String>> = listOf(
@@ -98,7 +101,7 @@ private val STREAMING_SERVICES: List<Pair<StreamingService, String>> = listOf(
 )
 
 /** 並び順のメニューの「おまかせ」(鍵が空 = 条件に合わせてコアが決める)。 */
-private val SORT_AUTO = SongSearchSortOption(key = "", label = "おまかせ", defaultAscending = false)
+private val SORT_AUTO: SongSearchSortOption get() = SongSearchSortOption(key = "", label = L10n.Songs.filterSortAuto.text(), defaultAscending = false)
 
 /** シートの中で開いている「ページ」。[FilterPickerPage] の push/pop 相当。 */
 private enum class FilterPage { MAIN, SINGERS, CREATORS, CD_SERIES, LIVE, VENUE }
@@ -248,7 +251,7 @@ fun SongFilterSheet(
 /** 上の帯: 左に ×、真ん中に「絞り込み」、右に ✓。 */
 @Composable
 private fun SheetToolbar(onClose: () -> Unit, onApply: () -> Unit) {
-    ImasSheetToolbar(ImasSheetToolbarKind.Filter(onClose = onClose, onApply = onApply), title = "絞り込み")
+    ImasSheetToolbar(ImasSheetToolbarKind.Filter(onClose = onClose, onApply = onApply), title = L10n.Songs.filterTitle.resolve())
 }
 
 @Composable
@@ -266,9 +269,9 @@ private fun MainPage(
     val chipPadding = Modifier.fillMaxWidth().padding(horizontal = DS.Space.rowH, vertical = DS.Space.gap)
 
     if (songsMode) {
-        ImasListSection("曲タイプ") {
+        ImasListSection(L10n.Songs.filterType.resolve()) {
             ImasChipFlow(chipPadding) {
-                ImasFilterChip(label = "すべて", selected = q.songTypes.isEmpty(), onClick = { onChange(q.copy(songTypes = emptyList())) })
+                ImasFilterChip(label = L10n.Songs.filterAll.resolve(), selected = q.songTypes.isEmpty(), onClick = { onChange(q.copy(songTypes = emptyList())) })
                 SONG_TYPE_LABELS.forEach { (type, label) ->
                     val on = type in q.songTypes
                     ImasFilterChip(
@@ -280,7 +283,7 @@ private fun MainPage(
             }
         }
 
-        ImasListSection("サブスク") {
+        ImasListSection(L10n.Songs.filterStreaming.resolve()) {
             ImasSegmented(
                 labels = STREAMING_STATES.map { it.second },
                 selection = STREAMING_STATES.indexOfFirst { it.first == q.streaming.state },
@@ -289,7 +292,7 @@ private fun MainPage(
             )
         }
 
-        ImasListSection("サービス") {
+        ImasListSection(L10n.Songs.filterService.resolve()) {
             ImasChipFlow(chipPadding) {
                 STREAMING_SERVICES.forEach { (service, label) ->
                     val on = service in q.streaming.services
@@ -306,20 +309,20 @@ private fun MainPage(
         }
 
         // 名前で選ぶ。値は文から拾った札も含めて出す (札はコアが組む。ここは鍵の形で行に振り分けるだけ)。
-        ImasListSection("名前で選ぶ") {
-            NameRow("歌唱", chips.namesWhere { it.startsWith("singer:") || it.contains(":by:") }) { onOpen(FilterPage.SINGERS) }
-            NameRow("作詞・作曲・編曲", chips.namesWhere { it.startsWith("creator:") }) { onOpen(FilterPage.CREATORS) }
-            NameRow("CDシリーズ", chips.namesWhere { it.startsWith("cd:") || it.startsWith("series:") }) { onOpen(FilterPage.CD_SERIES) }
-            NameRow("ライブ", chips.namesWhere { it.startsWith("performed:") && (it.contains(":live:") || it.endsWith(":joint")) }) {
+        ImasListSection(L10n.Songs.filterByName.resolve()) {
+            NameRow(L10n.Songs.filterSinger.resolve(), chips.namesWhere { it.startsWith("singer:") || it.contains(":by:") }) { onOpen(FilterPage.SINGERS) }
+            NameRow(L10n.Songs.filterCreators.resolve(), chips.namesWhere { it.startsWith("creator:") }) { onOpen(FilterPage.CREATORS) }
+            NameRow(L10n.Songs.filterCdSeries.resolve(), chips.namesWhere { it.startsWith("cd:") || it.startsWith("series:") }) { onOpen(FilterPage.CD_SERIES) }
+            NameRow(L10n.Models.timelineLaneLive.resolve(), chips.namesWhere { it.startsWith("performed:") && (it.contains(":live:") || it.endsWith(":joint")) }) {
                 onOpen(FilterPage.LIVE)
             }
-            NameRow("会場", chips.namesWhere { it.contains(":venue:") }) { onOpen(FilterPage.VENUE) }
+            NameRow(L10n.Events.infoVenue.resolve(), chips.namesWhere { it.contains(":venue:") }) { onOpen(FilterPage.VENUE) }
         }
     }
 
-    ImasListSection("表示形式") {
+    ImasListSection(L10n.Songs.filterListMode.resolve()) {
         ImasSegmented(
-            labels = listOf("楽曲", "アルバム", "シリーズ"),
+            labels = listOf(L10n.Community.recordSong.resolve(), L10n.Songs.filterAlbums.resolve(), L10n.Songs.filterSeries.resolve()),
             selection = SongListMode.entries.indexOf(listMode),
             onSelect = { onListMode(SongListMode.entries[it]) },
             modifier = chipPadding
@@ -327,9 +330,9 @@ private fun MainPage(
     }
 
     if (songsMode) {
-        ImasListSection("現地回収") {
+        ImasListSection(L10n.Songs.historyCollectedLive.resolve()) {
             ImasChipFlow(chipPadding) {
-                listOf(null to "すべて", true to "回収済のみ", false to "未回収のみ").forEach { (value, label) ->
+                listOf(null to L10n.Songs.filterAll.resolve(), true to L10n.Models.collectFilterCollected.resolve(), false to L10n.Models.collectFilterUncollected.resolve()).forEach { (value, label) ->
                     ImasFilterChip(
                         label = label,
                         selected = q.mine.collected == value,
@@ -339,37 +342,37 @@ private fun MainPage(
             }
         }
 
-        ImasListSection("マイマーク", footer = "チェック ON で AND 条件絞り込み") {
+        ImasListSection(L10n.Songs.filterMyMarks.resolve(), footer = L10n.Songs.filterMyMarksFooter.resolve()) {
             ImasToggleRow(
-                title = "担当アイドルの曲のみ",
-                subtitle = "担当アイドルが歌唱者にいる曲だけ表示",
+                title = L10n.Songs.filterMyPickOnly.resolve(),
+                subtitle = L10n.Songs.filterMyPickOnlyNote.resolve(),
                 isOn = q.mine.myPick,
                 onCheckedChange = { onChange(q.copy(mine = q.mine.copy(myPick = it))) }
             )
             ImasToggleRow(
-                title = "お気に入りのみ",
+                title = L10n.Songs.filterFavoriteOnly.resolve(),
                 isOn = q.mine.favorite,
                 onCheckedChange = { onChange(q.copy(mine = q.mine.copy(favorite = it))) }
             )
             ImasToggleRow(
-                title = "メモがある曲のみ",
+                title = L10n.Songs.filterNoteOnly.resolve(),
                 isOn = q.mine.note,
                 onCheckedChange = { onChange(q.copy(mine = q.mine.copy(note = it))) }
             )
         }
 
-        ImasListSection("歌詞", footer = "歌詞が登録されている曲だけを表示します (通信が必要)。") {
+        ImasListSection(L10n.Songs.lyrics.resolve(), footer = L10n.Songs.filterLyricsOnlyFooter.resolve()) {
             ImasToggleRow(
-                title = "歌詞がある曲のみ",
+                title = L10n.Songs.filterLyricsOnly.resolve(),
                 isOn = q.has.lyrics,
                 onCheckedChange = { onChange(q.copy(has = q.has.copy(lyrics = it))) }
             )
         }
 
-        ImasListSection("並び順") {
+        ImasListSection(L10n.Songs.filterSort.resolve()) {
             val options = remember { listOf(SORT_AUTO) + songSearchSortOptions(true) }
             ImasMenuRow(
-                title = "並び順",
+                title = L10n.Songs.filterSort.resolve(),
                 options = options,
                 selection = options.firstOrNull { it.key == q.sort.key } ?: SORT_AUTO,
                 onSelect = {
@@ -385,7 +388,7 @@ private fun MainPage(
         }
     }
 
-    ImasListSection("ブランド") {
+    ImasListSection(L10n.Design.guessBrand.resolve()) {
         ImasBrandPicker(
             brands = brands,
             selection = q.brands.toSet(),
@@ -397,30 +400,30 @@ private fun MainPage(
     if (songsMode) {
         ImasListSection {
             ImasToggleRow(
-                title = "ライブ限定曲を隠す",
-                subtitle = "セトリにしか無い曲(カバー等)を一覧から隠します。既定 ON",
+                title = L10n.Songs.filterHideLiveOnly.resolve(),
+                subtitle = L10n.Songs.filterHideLiveOnlyNote.resolve(),
                 isOn = q.hidden.excludeLiveOnly,
                 onCheckedChange = { onChange(q.copy(hidden = q.hidden.copy(excludeLiveOnly = it))) }
             )
             ImasToggleRow(
-                title = "「その他」を表示",
-                subtitle = "歌枠で歌っただけのカバー等。既定では隠しています",
+                title = L10n.Songs.filterShowOther.resolve(),
+                subtitle = L10n.Songs.filterShowOtherNote.resolve(),
                 isOn = q.hidden.includeOtherBrand,
                 onCheckedChange = { onChange(q.copy(hidden = q.hidden.copy(includeOtherBrand = it))) }
             )
         }
         ImasListSection {
             ImasToggleRow(
-                title = "リミックスを含む",
-                subtitle = "アレンジ・リミックス曲を表示",
+                title = L10n.Songs.filterRemixes.resolve(),
+                subtitle = L10n.Songs.filterRemixesNote.resolve(),
                 isOn = q.hidden.includeRemixes,
                 onCheckedChange = { onChange(q.copy(hidden = q.hidden.copy(includeRemixes = it))) }
             )
         }
         ImasListSection {
             ImasToggleRow(
-                title = "KAMISABI収録のみ",
-                subtitle = "音楽カードゲーム KAMISABI にカードがある曲だけ表示",
+                title = L10n.Songs.filterKamisabiIncluded.resolve(),
+                subtitle = L10n.Songs.filterKamisabiIncludedNote.resolve(),
                 isOn = q.hidden.kamisabiOnly,
                 onCheckedChange = { onChange(q.copy(hidden = q.hidden.copy(kamisabiOnly = it))) }
             )
@@ -428,7 +431,7 @@ private fun MainPage(
     }
 
     ImasCardList(modifier = Modifier.padding(horizontal = DS.Space.screen, vertical = DS.Space.gap)) {
-        ImasActionRow(title = "リセット", onClick = onReset)
+        ImasActionRow(title = L10n.Design.filterReset.resolve(), onClick = onReset)
     }
 }
 
@@ -438,9 +441,9 @@ private fun NameRow(title: String, names: List<String>, onClick: () -> Unit) {
     ImasNavRow(
         title = title,
         value = when {
-            names.isEmpty() -> "なし"
+            names.isEmpty() -> L10n.Songs.filterNone.resolve()
             names.size <= 2 -> names.joinToString("・")
-            else -> "${names.take(2).joinToString("・")} 他${names.size - 2}"
+            else -> L10n.Songs.filterNamesMore(names = names.take(2).joinToString("・"), count = names.size - 2).resolve()
         },
         onClick = onClick
     )
@@ -473,11 +476,11 @@ private fun SortDirectionRow(sortAscending: Boolean?, onChange: (Boolean?) -> Un
         modifier = Modifier.fillMaxWidth().heightIn(min = DS.Size.touch).padding(horizontal = DS.Space.rowH, vertical = DS.Space.rowVCompact),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        ImasText("方向", ImasTextRole.ROW_LABEL, modifier = Modifier.weight(1f))
+        ImasText(L10n.Songs.filterDirection.resolve(), ImasTextRole.ROW_LABEL, modifier = Modifier.weight(1f))
         Row(horizontalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
-            ImasFilterChip(label = "既定", selected = sortAscending == null, onClick = { onChange(null) })
-            ImasFilterChip(label = "昇順", selected = sortAscending == true, onClick = { onChange(true) })
-            ImasFilterChip(label = "降順", selected = sortAscending == false, onClick = { onChange(false) })
+            ImasFilterChip(label = L10n.Songs.filterDirectionDefault.resolve(), selected = sortAscending == null, onClick = { onChange(null) })
+            ImasFilterChip(label = L10n.Songs.filterAscending.resolve(), selected = sortAscending == true, onClick = { onChange(true) })
+            ImasFilterChip(label = L10n.Songs.filterDescending.resolve(), selected = sortAscending == false, onClick = { onChange(false) })
         }
     }
 }
@@ -489,12 +492,12 @@ private fun CreatorPickerPage(
     onBack: () -> Unit,
     onChange: (CreatorCondition?) -> Unit
 ) {
-    val roles = listOf(CreatorRole.ANY to "すべて", CreatorRole.LYRICIST to "作詞", CreatorRole.COMPOSER to "作曲", CreatorRole.ARRANGER to "編曲")
+    val roles = listOf(CreatorRole.ANY to L10n.Songs.filterAll.resolve(), CreatorRole.LYRICIST to L10n.Songs.lyricist.resolve(), CreatorRole.COMPOSER to L10n.Songs.composer.resolve(), CreatorRole.ARRANGER to L10n.Songs.arranger.resolve())
     var name by remember { mutableStateOf(initial?.name.orEmpty()) }
     var role by remember { mutableStateOf(initial?.role ?: CreatorRole.ANY) }
     fun emit() = onChange(name.trim().takeIf { it.isNotEmpty() }?.let { CreatorCondition(name = it, role = role) })
 
-    FilterPickerPage(title = "作詞・作曲・編曲", onBack = onBack) {
+    FilterPickerPage(title = L10n.Songs.filterCreators.resolve(), onBack = onBack) {
         ImasSegmented(
             labels = roles.map { it.second },
             selection = roles.indexOfFirst { it.first == role },
@@ -502,7 +505,7 @@ private fun CreatorPickerPage(
             modifier = Modifier.fillMaxWidth().padding(horizontal = DS.Space.screen, vertical = DS.Space.gap)
         )
         com.fugaif.imaslivedb.ui.components.NameFilterField(
-            prompt = "名前を入力",
+            prompt = L10n.Songs.filterNamePrompt.resolve(),
             value = name,
             onValueChange = { name = it; emit() }
         )

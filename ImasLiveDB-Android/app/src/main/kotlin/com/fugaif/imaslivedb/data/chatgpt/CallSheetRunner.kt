@@ -5,6 +5,8 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Rect
 import android.util.Base64
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.lyrics.LyricsCardOcr
 import java.io.ByteArrayOutputStream
 import kotlin.math.max
@@ -28,16 +30,16 @@ class CallSheetRunner(private val tasks: ChatGptPlanTaskRunner) {
     suspend fun read(images: List<Bitmap>, onProgress: (String) -> Unit): CallSheetReading {
         val picked = images.take(callSheetMaxImages().toInt())
         // 端末の中の文字認識。モデルが画像に無い歌詞を覚えで補っていないかを、コアがこれと突き合わせる。
-        onProgress("画像の字を確かめています…")
+        onProgress(L10n.Models.callSheetChecking.text())
         val ocrText = LyricsCardOcr.read(picked).text
         currentCoroutineContext().ensureActive()
 
         val encoded = withContext(Dispatchers.Default) { picked.mapNotNull(::jpegBase64) }
-        val request = callSheetRequest(encoded) ?: throw ChatGptPlanTaskException("画像を読み込めませんでした")
-        onProgress("ChatGPT が書き写しています…")
+        val request = callSheetRequest(encoded) ?: throw ChatGptPlanTaskException(L10n.Errors.chatgptImage.text())
+        onProgress(L10n.Models.callSheetTranscribing.text())
         return tasks.run(request, onProgress) { _, _, text ->
             val reading = callSheetAnswer(text, ocrText)
-                ?: throw ChatGptPlanTaskException("歌詞とコールを読み取れませんでした。字がはっきり写った画像で試してください")
+                ?: throw ChatGptPlanTaskException(L10n.Errors.chatgptCallSheet.text())
             ChatGptPlanTaskRunner.Outcome.Finished(reading)
         }
     }

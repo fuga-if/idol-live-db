@@ -8,6 +8,8 @@ import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.lifecycle.lifecycleScope
 import com.fugaif.imaslivedb.data.auth.AuthService
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
@@ -21,7 +23,7 @@ import kotlinx.coroutines.launch
 suspend fun AuthService.signInWithFeedback(activityContext: Context) {
     signIn(activityContext).onFailure { e ->
         if (e is GetCredentialCancellationException) return@onFailure
-        Toast.makeText(activityContext, "ログインできませんでした。時間をおいてもう一度お試しください", Toast.LENGTH_LONG).show()
+        Toast.makeText(activityContext, L10n.Components.loginFailed.text(), Toast.LENGTH_LONG).show()
     }
 }
 

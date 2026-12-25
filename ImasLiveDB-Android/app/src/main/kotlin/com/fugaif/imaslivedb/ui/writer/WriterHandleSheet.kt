@@ -33,6 +33,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import com.fugaif.imaslivedb.data.auth.WriterHandleService
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.designsystem.ImasErrorAlert
 import com.fugaif.imaslivedb.ui.designsystem.ImasFormBackdrop
 import com.fugaif.imaslivedb.ui.designsystem.ImasFormCard
@@ -128,24 +131,24 @@ fun WriterHandleSheet(mode: WriterHandleMode, onFinish: (String?) -> Unit) {
     }
 
     val title = when (mode) {
-        WriterHandleMode.Welcome -> "書き手の ID を決める"
-        WriterHandleMode.BeforePublish -> "公開の前に ID を決める"
-        is WriterHandleMode.Change -> "書き手の ID を変える"
+        WriterHandleMode.Welcome -> L10n.Songs.writerTitle.resolve()
+        WriterHandleMode.BeforePublish -> L10n.Songs.writerTitlePublish.resolve()
+        is WriterHandleMode.Change -> L10n.Songs.writerTitleChange.resolve()
     }
     val message = when (mode) {
-        WriterHandleMode.Welcome -> "ブログを書くと、あなたのページができます。そのページの住所になる ID です。"
-        WriterHandleMode.BeforePublish -> "ブログを公開すると、あなたのページができます。そのページの住所になる ID を決めてください。"
+        WriterHandleMode.Welcome -> L10n.Songs.writerMessage.resolve()
+        WriterHandleMode.BeforePublish -> L10n.Songs.writerMessagePublish.resolve()
         is WriterHandleMode.Change -> changeNote?.text.orEmpty()
     }
     val points = buildList {
-        add(ImasPoint(Icons.Filled.Link, "あなたの書き手のページの住所 (URL) になり、ページの名前の下にも出ます"))
+        add(ImasPoint(Icons.Filled.Link, L10n.Songs.writerPointUrl.resolve()))
         when (mode) {
             WriterHandleMode.Welcome -> {
-                add(ImasPoint(Icons.Filled.SyncAlt, "決めたあと 1 回はすぐに変えられます。そのあとは 30 日に 1 回です"))
-                add(ImasPoint(Icons.Filled.Schedule, "あとで決めてもかまいません。ブログを初めて公開するときに、もう一度聞きます"))
+                add(ImasPoint(Icons.Filled.SyncAlt, L10n.Songs.writerPointChange.resolve()))
+                add(ImasPoint(Icons.Filled.Schedule, L10n.Songs.writerPointLater.resolve()))
             }
             WriterHandleMode.BeforePublish ->
-                add(ImasPoint(Icons.Filled.SyncAlt, "決めたあと 1 回はすぐに変えられます。そのあとは 30 日に 1 回です"))
+                add(ImasPoint(Icons.Filled.SyncAlt, L10n.Songs.writerPointChange.resolve()))
             is WriterHandleMode.Change -> add(ImasPoint(Icons.AutoMirrored.Filled.Undo, writerHandleChangeCaution()))
         }
     }
@@ -174,17 +177,17 @@ fun WriterHandleSheet(mode: WriterHandleMode, onFinish: (String?) -> Unit) {
                     ImasSetupHeader(icon = Icons.Filled.AlternateEmail, title = title, message = message)
                     ImasPass(
                         leftImprint = "WRITER PASS",
-                        rightImprint = "ブログ",
+                        rightImprint = L10n.Songs.writerBlog.resolve(),
                         title = if (shown.isEmpty()) "@" else "@$shown",
                         subtitle = shown.takeIf { it.isNotEmpty() }?.let { writerHandlePageUrl(it).removePrefix("https://") },
                         modifier = Modifier.semantics {
-                            contentDescription = if (shown.isEmpty()) "書き手の ID はまだありません" else "書き手の ID、$shown"
+                            contentDescription = if (shown.isEmpty()) L10n.Songs.writerNoneA11y.text() else L10n.Songs.writerCurrentA11y(id = shown).text()
                         }
                     )
                     Column(verticalArrangement = Arrangement.spacedBy(DS.Space.note)) {
                         ImasFormCard {
                             ImasFormTextField(
-                                label = "書き手の ID",
+                                label = L10n.Songs.writerId.resolve(),
                                 imprint = "ID",
                                 text = handle,
                                 onTextChange = { handle = writerHandleClampInput(it) },
@@ -216,7 +219,7 @@ fun WriterHandleSheet(mode: WriterHandleMode, onFinish: (String?) -> Unit) {
             }
         }
     }
-    ImasErrorAlert(saveError, onDismiss = { saveError = null }, title = "ID を決められませんでした")
+    ImasErrorAlert(saveError, onDismiss = { saveError = null }, title = L10n.Songs.writerFailed.resolve())
 }
 
 /**

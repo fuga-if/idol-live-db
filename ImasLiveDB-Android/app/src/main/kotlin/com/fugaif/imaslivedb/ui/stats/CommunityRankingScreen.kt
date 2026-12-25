@@ -20,6 +20,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fugaif.imaslivedb.data.model.Brand
 import com.fugaif.imaslivedb.data.repository.CommunityRanking
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.components.BrandFilterChips
 import com.fugaif.imaslivedb.ui.components.BrandFilterItem
 import com.fugaif.imaslivedb.ui.designsystem.ImasArtwork
@@ -45,18 +48,18 @@ val CommunityRankingKinds: List<CommunityRankingKind> = listOf(
 )
 
 private fun CommunityRankingKind.label(): String = when (this) {
-    CommunityRankingKind.POPULAR -> "人気"
-    CommunityRankingKind.TRENDING -> "急上昇"
-    CommunityRankingKind.FAVORITES -> "お気に入り"
-    CommunityRankingKind.PREVIEW -> "試聴"
-    CommunityRankingKind.FULL -> "フル再生"
+    CommunityRankingKind.POPULAR -> L10n.Stats.rankingPopular.text()
+    CommunityRankingKind.TRENDING -> L10n.Stats.rankingTrending.text()
+    CommunityRankingKind.FAVORITES -> L10n.Stats.rankingFavorites.text()
+    CommunityRankingKind.PREVIEW -> L10n.Stats.rankingPreview.text()
+    CommunityRankingKind.FULL -> L10n.Stats.rankingFull.text()
 }
 
 /** 数の単位。人気は点、お気に入りは ★、それ以外は回 (急上昇は行の補足に「今週」)。 */
 private fun CommunityRankingKind.unit(): String = when (this) {
     CommunityRankingKind.POPULAR -> "pt"
     CommunityRankingKind.FAVORITES -> "★"
-    else -> "回"
+    else -> L10n.Stats.unitTimes.text()
 }
 
 /** 再生回数に関わる順位表か (「○年○月○日から集計」を添える)。 */
@@ -69,7 +72,7 @@ private fun playsSinceLabel(raw: String): String? {
     val y = c[0].toIntOrNull() ?: return null
     val m = c[1].toIntOrNull() ?: return null
     val d = c[2].toIntOrNull() ?: return null
-    return "${y}年${m}月${d}日から集計"
+    return L10n.Stats.rankingSince(year = y.toString(), month = m, day = d).text()
 }
 
 /**
@@ -114,11 +117,11 @@ fun CommunityRankingSection(
                 ranking == null || ranking.items.isEmpty() -> ImasCard {
                     ImasEmptyState(
                         icon = Icons.Filled.Favorite,
-                        title = "まだデータがありません",
+                        title = L10n.Stats.rankingEmpty.resolve(),
                         message = if (ranking == null) {
-                            "ランキングを取得できませんでした。通信を確かめてもう一度開いてください。"
+                            L10n.Stats.rankingFailedCombined.resolve()
                         } else {
-                            "お気に入りや再生が増えるとここにランキングが表示されます。"
+                            L10n.Stats.rankingEmptyMessageShort.resolve()
                         }
                     )
                 }
@@ -128,7 +131,7 @@ fun CommunityRankingSection(
                         title = item.title,
                         metric = "%,d".format(item.value),
                         unit = kind.unit(),
-                        sub = if (kind == CommunityRankingKind.TRENDING) "今週" else null,
+                        sub = if (kind == CommunityRankingKind.TRENDING) L10n.Stats.rankingThisWeek.resolve() else null,
                         brand = item.brandId,
                         onClick = { onSongClick(item.songId) }
                     ) {
@@ -152,16 +155,16 @@ fun CommunityRankingScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("みんなの曲ランキング") },
+                title = { Text(L10n.Stats.rankingTitle.resolve()) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "戻る") }
+                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, L10n.Common.actionBack.resolve()) }
                 }
             )
         }
     ) { padding ->
         ImasPage(modifier = Modifier.padding(padding)) {
             CommunityRankingSection(
-                title = "曲のランキング",
+                title = L10n.Stats.rankingSection.resolve(),
                 kind = state.kind,
                 onKindChange = viewModel::selectKind,
                 brands = state.brands,

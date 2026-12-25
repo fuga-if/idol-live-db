@@ -16,6 +16,7 @@
 //! で読み替える)。
 
 use crate::domain::display_join::non_empty;
+use crate::domain::display_language::{tr, trf};
 use crate::domain::event_list_queries::show_indexes_at_venue;
 use crate::domain::event_naming::event_short_name;
 use crate::domain::snapshot::{split_csv, Snapshot};
@@ -59,11 +60,11 @@ impl SongTypeFilter {
 
     pub fn label(self) -> &'static str {
         match self {
-            Self::Solo => "ソロ",
-            Self::Unit => "ユニット",
-            Self::All => "全体曲",
-            Self::Cover => "カバー",
-            Self::TieIn => "タイアップ",
+            Self::Solo => tr("ソロ"),
+            Self::Unit => tr("ユニット"),
+            Self::All => tr("全体曲"),
+            Self::Cover => tr("カバー"),
+            Self::TieIn => tr("タイアップ"),
         }
     }
 
@@ -119,9 +120,9 @@ pub enum StreamingState {
 impl StreamingState {
     pub fn label(self) -> &'static str {
         match self {
-            Self::Any => "すべて",
-            Self::Available => "配信中",
-            Self::Unreleased => "未解禁",
+            Self::Any => tr("すべて"),
+            Self::Available => tr("配信中"),
+            Self::Unreleased => tr("未解禁"),
         }
     }
 }
@@ -195,9 +196,9 @@ impl DateRange {
         let t = self.to.as_deref().map(display_date);
         match (f, t) {
             (Some(a), Some(b)) if a == b => a,
-            (Some(a), Some(b)) => format!("{a}〜{b}"),
-            (Some(a), None) => format!("{a}〜"),
-            (None, Some(b)) => format!("〜{b}"),
+            (Some(a), Some(b)) => trf("{from}〜{to}", &[("from", &a), ("to", &b)]),
+            (Some(a), None) => trf("{from}〜", &[("from", &a)]),
+            (None, Some(b)) => trf("〜{to}", &[("to", &b)]),
             (None, None) => String::new(),
         }
     }
@@ -610,8 +611,8 @@ impl SongSearchSort {
 
     pub fn label(self) -> &'static str {
         match self {
-            Self::ReleaseDate => "リリース順",
-            Self::FirstPerformance => "初披露の新しい順",
+            Self::ReleaseDate => tr("リリース順"),
+            Self::FirstPerformance => tr("初披露の新しい順"),
             other => other.list_sort().expect("初披露以外は SongListSort にある").label(),
         }
     }
@@ -1024,7 +1025,7 @@ pub fn song_search(snap: &Snapshot, q: &SongSearchQuery, ctx: &SongSearchContext
                 (matched.get(&song).and_then(|m| first_time_note(snap, m)), None)
             } else if matched.contains_key(&song) || sort == SongSearchSort::PerformanceCount {
                 let n = count_of(song);
-                (Some(format!("{n} 回")), Some(n))
+                (Some(trf("{n} 回", &[("n", &n)])), Some(n))
             } else {
                 (None, None)
             };
@@ -1045,7 +1046,10 @@ fn first_time_note(snap: &Snapshot, items: &[u32]) -> Option<String> {
         .map(|&t| &snap.shows[snap.setlist_items[t as usize].show as usize])
         .min_by(|a, b| a.date.cmp(&b.date).then(a.sort_order.cmp(&b.sort_order)))?;
     let event = &snap.events[show.event as usize];
-    Some(format!("初披露 {} {}", display_date(&show.date), event_short_name(&event.name)))
+    Some(trf(
+        "初披露 {date} {event}",
+        &[("date", &display_date(&show.date)), ("event", &event_short_name(&event.name))],
+    ))
 }
 
 /// `2025-03-30` → `2025.03.30`。
@@ -1072,8 +1076,9 @@ pub struct SearchChip {
 }
 
 impl SearchChip {
-    pub(crate) fn new(key: impl Into<String>, kind: &str, name: impl Into<String>) -> Self {
-        Self { key: key.into(), kind: kind.to_string(), name: name.into(), detail: None, from_text: false }
+    /// `kind` は日本語で渡す (ここで表示言語にする)。`name` は呼び出し側が表示言語にしておく。
+    pub(crate) fn new(key: impl Into<String>, kind: &'static str, name: impl Into<String>) -> Self {
+        Self { key: key.into(), kind: tr(kind).to_string(), name: name.into(), detail: None, from_text: false }
     }
 }
 
@@ -1117,10 +1122,10 @@ pub fn query_chips(snap: &Snapshot, q: &SongSearchQuery) -> Vec<SearchChip> {
             out.push(SearchChip::new(format!("performed:{n}:when"), "年", w.label()));
         }
         if p.joint {
-            out.push(SearchChip::new(format!("performed:{n}:joint"), "ライブ", "合同"));
+            out.push(SearchChip::new(format!("performed:{n}:joint"), "ライブ", tr("合同")));
         }
         if p.first_time {
-            out.push(SearchChip::new(format!("performed:{n}:first_time"), "", "初披露"));
+            out.push(SearchChip::new(format!("performed:{n}:first_time"), "", tr("初披露")));
         }
     }
     for c in &q.creators {
@@ -1146,10 +1151,10 @@ pub fn query_chips(snap: &Snapshot, q: &SongSearchQuery) -> Vec<SearchChip> {
     }
     if let Some(r) = &q.performed_count {
         let label = match (r.min, r.max) {
-            (Some(a), Some(b)) if a == b => format!("{a} 回"),
-            (Some(a), Some(b)) => format!("{a}〜{b} 回"),
-            (Some(a), None) => format!("{a} 回以上"),
-            (None, Some(b)) => format!("{b} 回以下"),
+            (Some(a), Some(b)) if a == b => trf("{n} 回", &[("n", &a)]),
+            (Some(a), Some(b)) => trf("{min}〜{max} 回", &[("min", &a), ("max", &b)]),
+            (Some(a), None) => trf("{n} 回以上", &[("n", &a)]),
+            (None, Some(b)) => trf("{n} 回以下", &[("n", &b)]),
             (None, None) => String::new(),
         };
         if !label.is_empty() {
@@ -1160,34 +1165,34 @@ pub fn query_chips(snap: &Snapshot, q: &SongSearchQuery) -> Vec<SearchChip> {
         out.push(SearchChip::new("lyrics", "歌詞", l));
     }
     match q.mine.collected {
-        Some(true) => out.push(SearchChip::new("mine:collected", "マイマーク", "回収済み")),
-        Some(false) => out.push(SearchChip::new("mine:collected", "マイマーク", "未回収")),
+        Some(true) => out.push(SearchChip::new("mine:collected", "マイマーク", tr("回収済み"))),
+        Some(false) => out.push(SearchChip::new("mine:collected", "マイマーク", tr("未回収"))),
         None => {}
     }
     if q.mine.favorite {
-        out.push(SearchChip::new("mine:favorite", "マイマーク", "お気に入り"));
+        out.push(SearchChip::new("mine:favorite", "マイマーク", tr("お気に入り")));
     }
     if q.mine.note {
-        out.push(SearchChip::new("mine:note", "マイマーク", "メモあり"));
+        out.push(SearchChip::new("mine:note", "マイマーク", tr("メモあり")));
     }
     if q.mine.my_pick {
-        out.push(SearchChip::new("mine:my_pick", "マイマーク", "担当"));
+        out.push(SearchChip::new("mine:my_pick", "マイマーク", tr("担当")));
     }
     for t in &q.mine.tags {
         out.push(SearchChip::new(format!("tag:{t}"), "タグ", t.clone()));
     }
     for (key, on, label) in [
-        ("has:call_guide", q.has.call_guide, "コールガイド"),
-        ("has:lyric_timing", q.has.lyric_timing, "歌詞タイミング"),
-        ("has:parts", q.has.parts, "パート分け"),
-        ("has:lyrics", q.has.lyrics, "歌詞"),
+        ("has:call_guide", q.has.call_guide, tr("コールガイド")),
+        ("has:lyric_timing", q.has.lyric_timing, tr("歌詞タイミング")),
+        ("has:parts", q.has.parts, tr("パート分け")),
+        ("has:lyrics", q.has.lyrics, tr("歌詞")),
     ] {
         if on {
             out.push(SearchChip::new(key, "あり", label));
         }
     }
     if q.hidden.kamisabi_only {
-        out.push(SearchChip::new("kamisabi", "", "KAMISABI 収録"));
+        out.push(SearchChip::new("kamisabi", "", tr("KAMISABI 収録")));
     }
     out
 }

@@ -7,6 +7,44 @@
     <string name="articles_body_action_history">編集履歴</string>
     <!-- articles.body.credit: 記事の下の注意。版の数と書いた人の数 -->
     <string name="articles_body_credit">%1$d 版・%2$d 人が書いています。他のサイトからの写しは載せません。</string>
+    <!-- articles.editor.body: 段落の種類を変えるボタン -->
+    <string name="articles_editor_body">本文</string>
+    <!-- articles.editor.conflict.message: 記事の画面 -->
+    <string name="articles_editor_conflict_message">あなたの文は下書きに残っています。今の版を読み込み直すと、書いた文は消えます。</string>
+    <!-- articles.editor.conflict.overwrite: 記事の画面 -->
+    <string name="articles_editor_conflict_overwrite">自分の文で上書きする</string>
+    <!-- articles.editor.conflict.reload: 記事の画面 -->
+    <string name="articles_editor_conflict_reload">今の版を読み込み直す</string>
+    <!-- articles.editor.conflict.reopen: 記事の画面 -->
+    <string name="articles_editor_conflict_reopen">ほかの人の書き換えと重なりました。もう一度開き直してください。</string>
+    <!-- articles.editor.conflict.title: 記事の画面 -->
+    <string name="articles_editor_conflict_title">先にほかの人が書き換えていました</string>
+    <!-- articles.editor.failed.offline: 記事の画面 -->
+    <string name="articles_editor_failed_offline">通信できませんでした。電波のよいところでもう一度試してください。</string>
+    <!-- articles.editor.failed.retry: 記事の画面 -->
+    <string name="articles_editor_failed_retry">公開できませんでした。もう一度試してください。</string>
+    <!-- articles.editor.failed.title: 記事の画面 -->
+    <string name="articles_editor_failed_title">公開できませんでした</string>
+    <!-- articles.editor.heading: 段落の種類を変えるボタン -->
+    <string name="articles_editor_heading">小見出し</string>
+    <!-- articles.editor.link: 記事の画面 -->
+    <string name="articles_editor_link">リンク</string>
+    <!-- articles.editor.list: 段落の種類を変えるボタン -->
+    <string name="articles_editor_list">箇条書き</string>
+    <!-- articles.editor.publishing: 公開の処理をしている間 -->
+    <string name="articles_editor_publishing">公開中</string>
+    <!-- articles.editor.resumed: 記事の画面 -->
+    <string name="articles_editor_resumed">書きかけの下書きから続けています。</string>
+    <!-- articles.editor.rule: 記事の画面 -->
+    <string name="articles_editor_rule">他のサイト（百科事典・Wiki・ブログ）からの写しと、歌詞の引用は書けません。編集はあなたの名前で履歴に残ります。</string>
+    <!-- articles.editor.summary: 編集の要約を書く欄 -->
+    <string name="articles_editor_summary">変えたところ（任意）</string>
+    <!-- articles.editor.summary_prompt: 記事の画面 -->
+    <string name="articles_editor_summary_prompt">例: 由来を書き足した</string>
+    <!-- articles.editor.title: 画面の題。name は曲・アイドル・タグなどの名前 -->
+    <string name="articles_editor_title">「%1$s」の記事</string>
+    <!-- articles.editor.unlink: 記事の画面 -->
+    <string name="articles_editor_unlink">リンクを外す</string>
     <!-- articles.empty.action: 記事が無いときのボタン。編集の画面を開く -->
     <string name="articles_empty_action">最初に書く</string>
     <!-- articles.empty.message: 記事が無いときの誘い -->
@@ -25,8 +63,60 @@
     <string name="articles_empty_title_term">この言葉の記事はまだありません</string>
     <!-- articles.empty.title.unit: 記事が無いときの見出し。imas-core の article_empty_title と同じ文言にする (テストが見る) -->
     <string name="articles_empty_title_unit">このユニットの記事はまだありません</string>
+    <!-- articles.glossary.count: 言葉・タグの数と、そのうち記事があるもの -->
+    <string name="articles_glossary_count">%1$d 語・記事あり %2$d 語</string>
+    <!-- articles.glossary.empty.title: 記事の画面 -->
+    <string name="articles_glossary_empty_title">まだありません</string>
+    <!-- articles.glossary.empty_term.message: 記事の画面 -->
+    <string name="articles_glossary_empty_term_message">記事の中で [[言葉]] と書くと、ここに並びます。</string>
+    <!-- articles.glossary.empty_term.title: 記事の画面 -->
+    <string name="articles_glossary_empty_term_title">まだ言葉のページはありません</string>
+    <!-- articles.glossary.load_failed: 記事の画面 -->
+    <string name="articles_glossary_load_failed">読み込めませんでした</string>
+    <!-- articles.glossary.tab_idol: 切り替え -->
+    <string name="articles_glossary_tab_idol">アイドル</string>
+    <!-- articles.glossary.tab_song: 切り替え (曲 / アイドル / ユニット / 言葉) -->
+    <string name="articles_glossary_tab_song">曲</string>
+    <!-- articles.glossary.tab_term: 切り替え -->
+    <string name="articles_glossary_tab_term">言葉</string>
+    <!-- articles.glossary.tab_unit: 切り替え -->
+    <string name="articles_glossary_tab_unit">ユニット</string>
+    <!-- articles.glossary.title: 画面の題・開くボタンの読み上げ -->
+    <string name="articles_glossary_title">用語辞典</string>
+    <!-- articles.glossary.unit_idol: タグが付いたアイドルの数のすぐ後ろに付く単位 -->
+    <string name="articles_glossary_unit_idol">人</string>
     <!-- articles.glossary.unit_song: タグが付いた曲の数のすぐ後ろに付く単位 -->
     <string name="articles_glossary_unit_song">曲</string>
+    <!-- articles.glossary.unit_unit: タグが付いたユニットの数のすぐ後ろに付く単位 -->
+    <string name="articles_glossary_unit_unit">組</string>
+    <!-- articles.history.empty: 記事の画面 -->
+    <string name="articles_history_empty">まだ版がありません</string>
+    <!-- articles.history.hidden: 記事の画面 -->
+    <string name="articles_history_hidden">運営が伏せた版</string>
+    <!-- articles.history.load_failed: 記事の画面 -->
+    <string name="articles_history_load_failed">履歴を読み込めませんでした</string>
+    <!-- articles.history.older: 記事の画面 -->
+    <string name="articles_history_older">もっと古い版</string>
+    <!-- articles.history.reverted: id は版の番号 -->
+    <string name="articles_history_reverted">版 %1$d に戻した</string>
+    <!-- articles.history.section: 記事の版 (リビジョン) の一覧の見出し -->
+    <string name="articles_history_section">版</string>
+    <!-- articles.link.idol_tags: 記事の画面 -->
+    <string name="articles_link_idol_tags">アイドルのタグ</string>
+    <!-- articles.link.search: 記事の画面 -->
+    <string name="articles_link_search">言葉やタグを探す</string>
+    <!-- articles.link.song_tags: 記事の画面 -->
+    <string name="articles_link_song_tags">曲のタグ</string>
+    <!-- articles.link.term_note: 記事の画面 -->
+    <string name="articles_link_term_note">まだ記事が無くてもリンクできます</string>
+    <!-- articles.link.term_row: 記事の画面 -->
+    <string name="articles_link_term_row">「%1$s」のページ</string>
+    <!-- articles.link.term_section: 見出し -->
+    <string name="articles_link_term_section">言葉のページ</string>
+    <!-- articles.link.title: 記事の画面 -->
+    <string name="articles_link_title">リンク先を選ぶ</string>
+    <!-- articles.link.unit_tags: 記事の画面 -->
+    <string name="articles_link_unit_tags">ユニットのタグ</string>
     <!-- articles.links.linked_from: 記事の下の節 -->
     <string name="articles_links_linked_from">ここにリンクしている記事</string>
     <!-- articles.links.related: 記事の下の節 -->
@@ -37,4 +127,24 @@
     <string name="articles_load_error_title">記事を読み込めませんでした</string>
     <!-- articles.reading.header: 曲・アイドル・ユニット・ライブの詳細の節の見出し。その対象の記事 (みんなで書く) が入る -->
     <string name="articles_reading_header">読みもの</string>
+    <!-- articles.revision.body: 切り替え -->
+    <string name="articles_revision_body">この版の本文</string>
+    <!-- articles.revision.diff: 切り替え -->
+    <string name="articles_revision_diff">前の版との違い</string>
+    <!-- articles.revision.failed.conflict: 記事の画面 -->
+    <string name="articles_revision_failed_conflict">ほかの人が先に書き換えました。履歴を開き直してください。</string>
+    <!-- articles.revision.failed.retry: 記事の画面 -->
+    <string name="articles_revision_failed_retry">戻せませんでした。もう一度試してください。</string>
+    <!-- articles.revision.failed.title: 記事の画面 -->
+    <string name="articles_revision_failed_title">戻せませんでした</string>
+    <!-- articles.revision.revert: 記事の画面 -->
+    <string name="articles_revision_revert">この版に戻す</string>
+    <!-- articles.revision.revert_note: 記事の画面 -->
+    <string name="articles_revision_revert_note">この版の本文を、新しい版として積みます。今までの版は履歴に残ります。</string>
+    <!-- articles.revision.reverting: 記事の画面 -->
+    <string name="articles_revision_reverting">戻しています</string>
+    <!-- articles.revision.title: editor は書いた人の名前 -->
+    <string name="articles_revision_title">%1$s の版</string>
+    <!-- articles.tab: タグ詳細の切り替え (記事 / 付いた曲) -->
+    <string name="articles_tab">記事</string>
 </resources>

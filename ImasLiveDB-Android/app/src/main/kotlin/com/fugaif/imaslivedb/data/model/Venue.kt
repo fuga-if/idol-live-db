@@ -4,6 +4,8 @@ import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 
 /**
  * ライブ会場 (施設)。iOS `Venue` の 1:1 移植。
@@ -56,7 +58,7 @@ data class Venue(
 
     /** 「14,500人」。キャパ未登録なら null。 */
     val capacityLabel: String?
-        get() = capacity?.let { "%,d人".format(it) }
+        get() = capacity?.let { L10n.Events.infoCapacityValue(count = "%,d".format(it)).text() }
 }
 
 /**

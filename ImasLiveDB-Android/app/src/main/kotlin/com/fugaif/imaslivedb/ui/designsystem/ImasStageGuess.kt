@@ -98,6 +98,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.text.input.ImeAction
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.theme.rememberImasHaptics
 
 // =============================================================================
@@ -161,19 +164,19 @@ fun ImasStageHatch(modifier: Modifier = Modifier, color: Color = QS.paperInk) {
 
 val SongGuessClueKind.label: String
     get() = when (this) {
-        SongGuessClueKind.BRAND -> "ブランド"
-        SongGuessClueKind.SINGERS -> "歌唱"
-        SongGuessClueKind.YEAR -> "初出年"
-        SongGuessClueKind.COMPOSER -> "作曲"
-        SongGuessClueKind.LYRICIST -> "作詞"
+        SongGuessClueKind.BRAND -> L10n.Design.guessBrand.text()
+        SongGuessClueKind.SINGERS -> L10n.Design.guessSingers.text()
+        SongGuessClueKind.YEAR -> L10n.Design.guessYear.text()
+        SongGuessClueKind.COMPOSER -> L10n.Design.guessComposer.text()
+        SongGuessClueKind.LYRICIST -> L10n.Design.guessLyricist.text()
     }
 
 internal val SongGuessVerdict.spokenLabel: String
     get() = when (this) {
-        SongGuessVerdict.MATCH -> "一致"
-        SongGuessVerdict.PARTIAL -> "一部一致"
-        SongGuessVerdict.MISS -> "不一致"
-        SongGuessVerdict.UNKNOWN -> "情報なし"
+        SongGuessVerdict.MATCH -> L10n.Design.guessMatchA11y.text()
+        SongGuessVerdict.PARTIAL -> L10n.Design.guessPartialA11y.text()
+        SongGuessVerdict.MISS -> L10n.Design.guessMissA11y.text()
+        SongGuessVerdict.UNKNOWN -> L10n.Design.guessUnknownA11y.text()
     }
 
 /** 1 項目の行 (印 + 項目名 + 回答した曲の値)。 */
@@ -181,7 +184,7 @@ internal val SongGuessVerdict.spokenLabel: String
 fun ImasStageGuessClueRow(clue: SongGuessClue) {
     val spoken = buildString {
         append("${clue.kind.label} ${clue.verdict.spokenLabel} ${clue.tokens.joinToString("、") { it.label }}")
-        clue.direction?.let { append(if (it == SongGuessDirection.LATER) " 正解はもっと後" else " 正解はもっと前") }
+        clue.direction?.let { append(" ").append((if (it == SongGuessDirection.LATER) L10n.Design.guessLater else L10n.Design.guessEarlier).resolve()) }
     }
     Row(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -212,7 +215,7 @@ fun ImasStageGuessClueRow(clue: SongGuessClue) {
                         contentDescription = null, tint = QS.stamp, modifier = Modifier.size(14.dp)
                     )
                     Text(
-                        if (direction == SongGuessDirection.LATER) "正解はもっと後" else "正解はもっと前",
+                        if (direction == SongGuessDirection.LATER) L10n.Design.guessLater.resolve() else L10n.Design.guessEarlier.resolve(),
                         style = QS.text(12, FontWeight.Black), color = QS.stamp
                     )
                 }
@@ -231,7 +234,7 @@ fun ImasStageGuessClueRow(clue: SongGuessClue) {
 // =============================================================================
 
 private val TileShape = RoundedCornerShape(6.dp)
-private val BoardColumns = listOf("ブランド", "歌唱", "初出年", "作曲", "作詞")
+private val BoardColumns: List<String> get() = listOf(L10n.Design.guessBrand.text(), L10n.Design.guessSingers.text(), L10n.Design.guessYear.text(), L10n.Design.guessComposer.text(), L10n.Design.guessLyricist.text())
 
 /** 盤面の 1 マス。[delayMs] だけ待ってからめくれて点く。 */
 @Composable
@@ -308,8 +311,10 @@ private fun isReduceMotion(): Boolean {
 /** 盤面の 1 行 (番号・ジャケ・曲名 + 5 マス)。タップで名前の内訳を開く。 */
 @Composable
 private fun ImasStageGuessRow(row: SongGuessRow, number: String, isOpen: Boolean, onToggle: () -> Unit) {
-    val spoken = "${row.title}${if (row.isCorrect) " 正解" else ""}。" +
-        row.clues.joinToString("、") { "${it.kind.label} ${it.verdict.spokenLabel} ${it.summary}" }
+    val spoken = L10n.Design.guessRowA11y(
+        title = if (row.isCorrect) L10n.Design.guessCorrectTitleA11y(title = row.title).resolve() else row.title,
+        clues = row.clues.joinToString("、") { "${it.kind.label} ${it.verdict.spokenLabel} ${it.summary}" }
+    ).resolve()
     Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Column(
             verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -328,7 +333,7 @@ private fun ImasStageGuessRow(row: SongGuessRow, number: String, isOpen: Boolean
                 )
                 if (row.isCorrect) {
                     Text(
-                        "正解", style = QS.text(11, FontWeight.Black), color = QS.bg,
+                        L10n.Design.guessCorrect.resolve(), style = QS.text(11, FontWeight.Black), color = QS.bg,
                         modifier = Modifier.clip(RoundedCornerShape(4.dp)).background(QS.ink)
                             .padding(horizontal = 6.dp, vertical = 2.dp)
                     )
@@ -392,20 +397,20 @@ fun ImasStageGuessBoard(rows: List<SongGuessRow>, opening: SongGuessRow?) {
 fun ImasStageGuessMemo(notes: List<SongGuessNote>, remaining: Int?) {
     QuizTicket {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-            Box(Modifier.weight(1f)) { QuizTicketHeading(label = "MEMO", question = "答えの曲は…") }
+            Box(Modifier.weight(1f)) { QuizTicketHeading(label = "MEMO", question = L10n.Design.guessAnswerIs.resolve()) }
             // まだ答えの候補として残っている曲の数 (数えている間は「—」)。
             Column(
                 horizontalAlignment = Alignment.End,
                 modifier = Modifier
                     .padding(end = 18.dp)
                     .clearAndSetSemantics {
-                        contentDescription = remaining?.let { "候補は残り${it}曲" } ?: "候補を数えています"
+                        contentDescription = remaining?.let { L10n.Design.guessRemainingA11y(number = it).text() } ?: L10n.Design.guessCountingA11y.text()
                     }
             ) {
-                Text("残り", style = QS.mono(11, tracking = 1.2f), color = QS.paperSub)
+                Text(L10n.Design.guessRemaining.resolve(), style = QS.mono(11, tracking = 1.2f), color = QS.paperSub)
                 Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                     Text(remaining?.let { "%,d".format(it) } ?: "—", style = QS.num(30), color = QS.paperInk)
-                    Text("曲", style = QS.text(12, FontWeight.Bold), color = QS.paperSub, modifier = Modifier.padding(bottom = 4.dp))
+                    Text(L10n.Design.unitSongs.resolve(), style = QS.text(12, FontWeight.Bold), color = QS.paperSub, modifier = Modifier.padding(bottom = 4.dp))
                 }
             }
         }
@@ -471,9 +476,9 @@ fun ImasStageTurnMeter(used: Int, total: Int?, secondsLeft: Int? = null, timeLim
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             Text(
                 when {
-                    total != null -> "あと ${maxOf(0, total - used)} 回"
-                    used == 0 -> "回数の上限はありません"
-                    else -> "$used 曲答えました"
+                    total != null -> L10n.Design.guessTurnsLeft(count = maxOf(0, total - used)).resolve()
+                    used == 0 -> L10n.Design.guessNoLimit.resolve()
+                    else -> L10n.Design.guessAnswered(count = used).resolve()
                 },
                 style = QS.text(12, FontWeight.Bold), color = QS.dim, modifier = Modifier.weight(1f)
             )
@@ -481,7 +486,7 @@ fun ImasStageTurnMeter(used: Int, total: Int?, secondsLeft: Int? = null, timeLim
                 val tint = if (urgent) QS.stamp else QS.dim
                 Icon(Icons.Filled.Timer, null, tint = tint, modifier = Modifier.size(14.dp))
                 Text(" $secondsLeft", style = QS.num(15), color = tint)
-                Text("秒", style = QS.text(12, FontWeight.Bold), color = tint)
+                Text(L10n.Design.unitSeconds.resolve(), style = QS.text(12, FontWeight.Bold), color = tint)
             }
         }
         if (secondsLeft != null && timeLimit != null) {
@@ -532,7 +537,7 @@ fun ImasStageSearchField(
         }
         if (text.isNotEmpty()) {
             Icon(
-                Icons.Filled.Cancel, "入力を消す", tint = QS.faint,
+                Icons.Filled.Cancel, L10n.Design.clearInputA11y.resolve(), tint = QS.faint,
                 modifier = Modifier.size(20.dp).quizPress { onTextChange("") }
             )
         }

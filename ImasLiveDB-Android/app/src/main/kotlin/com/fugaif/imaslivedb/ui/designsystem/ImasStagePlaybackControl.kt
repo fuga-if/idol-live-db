@@ -50,6 +50,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.theme.QS
 import com.fugaif.imaslivedb.ui.theme.imasPress
 import kotlinx.coroutines.withTimeoutOrNull
@@ -108,9 +110,9 @@ fun ImasStagePlaybackControl(
     onHoldEnd: () -> Unit,
     modifier: Modifier = Modifier,
     style: ImasStagePlaybackStyle = ImasStagePlaybackStyle.TILE,
-    playingLabel: String = "再生中",
-    pausedLabel: String = "続きから",
-    accessibilityHintText: String = "タップで続きを流す。長押しの間は流し続けます"
+    playingLabel: String = L10n.Design.playing.resolve(),
+    pausedLabel: String = L10n.Design.stageResume.resolve(),
+    accessibilityHintText: String = L10n.Design.stagePlayHintA11y.resolve()
 ) {
     var isHolding by remember { mutableStateOf(false) }
     val tap by rememberUpdatedState(onTap)
@@ -165,7 +167,7 @@ fun ImasStagePlaybackControl(
         ) {
             val fg = if (isPlaying) QS.bg else QS.ink
             Icon(if (isPlaying) Icons.Filled.GraphicEq else Icons.Filled.PlayArrow, contentDescription = null, tint = fg, modifier = Modifier.size(18.dp))
-            Text(if (isPlaying) "再生中" else "続きから", style = QS.text(12, FontWeight.Bold), color = fg)
+            Text(if (isPlaying) L10n.Design.playing.resolve() else L10n.Design.stageResume.resolve(), style = QS.text(12, FontWeight.Bold), color = fg)
         }
     } else {
         Row(
@@ -189,7 +191,7 @@ fun ImasStagePlaybackControl(
                     modifier = Modifier.size(18.dp)
                 )
             }
-            Text("長押しでもう少し", style = QS.text(10, FontWeight.SemiBold), color = QS.faint)
+            Text(L10n.Design.stageHoldMore.resolve(), style = QS.text(10, FontWeight.SemiBold), color = QS.faint)
         }
     }
 }

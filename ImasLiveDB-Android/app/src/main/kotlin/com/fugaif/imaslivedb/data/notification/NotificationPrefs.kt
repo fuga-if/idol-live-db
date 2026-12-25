@@ -1,6 +1,8 @@
 package com.fugaif.imaslivedb.data.notification
 
 import android.content.Context
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 
 /**
  * 通知の 4 カテゴリ。iOS `NotificationService` / `MyPageView.notificationSection` と 1:1。
@@ -15,34 +17,42 @@ import android.content.Context
  */
 enum class NotificationCategory(
     val prefKey: String,
-    val channelId: String,
-    val channelName: String,
-    val channelDescription: String
+    val channelId: String
 ) {
     OSHI_BIRTHDAY(
         prefKey = "notif_oshi_birthday",
-        channelId = "imas_oshi_birthday",
-        channelName = "担当アイドルの誕生日",
-        channelDescription = "担当マークしたアイドルの誕生日に 9:00 にお知らせします。"
+        channelId = "imas_oshi_birthday"
     ),
     LIVE_WEEK(
         prefKey = "notif_live_week",
-        channelId = "imas_live_week",
-        channelName = "ライブ1週間前",
-        channelDescription = "お気に入り/参加マークしたライブの初日 1 週間前に 10:00 にお知らせします。"
+        channelId = "imas_live_week"
     ),
     TICKET(
         prefKey = "notif_ticket",
-        channelId = "imas_ticket",
-        channelName = "チケット締切・当落",
-        channelDescription = "チケット申込締切の前日 18:00 と、当落発表日の 9:00 にお知らせします。"
+        channelId = "imas_ticket"
     ),
     MONDAY(
         prefKey = "notif_monday",
-        channelId = "imas_monday",
-        channelName = "月曜が近いよ",
-        channelDescription = "日曜 20:00 に月曜が近いことをお知らせします。"
-    )
+        channelId = "imas_monday"
+    );
+
+    /** 端末の設定に出るチャンネルの名前。作り直すたびに今の言語で上書きされる。 */
+    val channelName: String
+        get() = when (this) {
+            OSHI_BIRTHDAY -> L10n.Mypage.notificationBirthday.text()
+            LIVE_WEEK -> L10n.Mypage.notificationLiveWeek.text()
+            TICKET -> L10n.Mypage.notificationTicketChannel.text()
+            MONDAY -> L10n.Mypage.notificationMondayChannel.text()
+        }
+
+    /** 端末の設定に出るチャンネルの説明。 */
+    val channelDescription: String
+        get() = when (this) {
+            OSHI_BIRTHDAY -> L10n.Mypage.notificationBirthdayDetail.text()
+            LIVE_WEEK -> L10n.Mypage.notificationLiveWeekDetail.text()
+            TICKET -> L10n.Mypage.notificationTicketDetail.text()
+            MONDAY -> L10n.Mypage.notificationMondayDetail.text()
+        }
 }
 
 /**

@@ -7,6 +7,9 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.runtime.Composable
 import com.fugaif.imaslivedb.data.community.CommunityApi
 import com.fugaif.imaslivedb.data.model.Vocab
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.designsystem.ImasConfirmDestructive
 import com.fugaif.imaslivedb.ui.designsystem.ImasFilterChip
 import com.fugaif.imaslivedb.ui.theme.hexToColor
@@ -72,7 +75,15 @@ fun List<CommunityApi.CommunityTag>.groupedByCategory(
 }
 
 /** タグの一覧の並べ方。1 本の一覧 (今の並び順のまま) か、カテゴリごとの見出しに分けるか。iOS `TagListLayout`。 */
-enum class TagListLayout(val label: String) { FLAT("一覧"), BY_CATEGORY("カテゴリ別") }
+enum class TagListLayout {
+    FLAT, BY_CATEGORY;
+
+    val label: String
+        get() = when (this) {
+            FLAT -> L10n.Tags.listLayoutFlat
+            BY_CATEGORY -> L10n.Tags.listLayoutCategory
+        }.text()
+}
 
 /**
  * タグピッカー (曲・アイドル・ユニット) 共通のタグ選択チップ (iOS `TagSelectChip`)。
@@ -109,10 +120,10 @@ fun <T> TagRemovalConfirm(tag: T?, name: (T) -> String, onDismiss: () -> Unit, o
     // ImasConfirmDestructive は onDismiss → onConfirm の順に呼ぶ。閉じた後も対象を失わないよう先に掴む。
     val target = tag ?: return
     ImasConfirmDestructive(
-        title = "「${name(target)}」を外しますか？",
+        title = L10n.Tags.detachConfirm(name = name(target)).resolve(),
         isPresented = true,
         onDismiss = onDismiss,
         onConfirm = { onConfirm(target) },
-        actionTitle = "外す"
+        actionTitle = L10n.Tags.detachAction.resolve()
     )
 }

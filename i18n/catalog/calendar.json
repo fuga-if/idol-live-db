@@ -8,18 +8,12 @@
     "all_day": {
       "ja": "終日",
       "ko": "하루 종일",
-      "note": "時刻の無い予定",
-      "platforms": [
-        "ios"
-      ]
+      "note": "時刻の無い予定"
     },
     "calendar_label": {
       "ja": "カレンダー",
       "ko": "캘린더",
-      "note": "端末のカレンダーのこと (横に払うボタン・予定の項目名)",
-      "platforms": [
-        "ios"
-      ]
+      "note": "端末のカレンダーのこと (横に払うボタン・予定の項目名)"
     },
     "count": {
       "args": [
@@ -30,10 +24,7 @@
       ],
       "ja": "{count}件",
       "ko": "{count}건",
-      "note": "予定や記録の数",
-      "platforms": [
-        "ios"
-      ]
+      "note": "予定や記録の数"
     },
     "daily_pick.hint": {
       "ja": "各ブランドの日替わりピックにタグを付けて投票します",
@@ -46,10 +37,7 @@
     "day.action.setlist": {
       "ja": "セトリ",
       "ko": "세트리스트",
-      "note": "公演の行を横に払うと出るボタン。その公演のセトリを開く",
-      "platforms": [
-        "ios"
-      ]
+      "note": "公演の行を横に払うと出るボタン。その公演のセトリを開く"
     },
     "day.anniversary_first": {
       "args": [
@@ -60,10 +48,7 @@
       ],
       "ja": "{label} (初日)",
       "ko": "{label} (첫날)",
-      "note": "記念日の行。始まった年の当日",
-      "platforms": [
-        "ios"
-      ]
+      "note": "記念日の行。始まった年の当日"
     },
     "day.anniversary_origin": {
       "args": [
@@ -74,10 +59,7 @@
       ],
       "ja": "{year} 起点",
       "ko": "{year}년 시작",
-      "note": "記念日の行の 2 行目。year は始まった年",
-      "platforms": [
-        "ios"
-      ]
+      "note": "記念日の行の 2 行目。year は始まった年"
     },
     "day.anniversary_years": {
       "args": [
@@ -92,10 +74,7 @@
       ],
       "ja": "{years}周年 ・ {label}",
       "ko": "{years}주년 ・ {label}",
-      "note": "記念日の行",
-      "platforms": [
-        "ios"
-      ]
+      "note": "記念日の行"
     },
     "day.birthday": {
       "args": [
@@ -106,26 +85,17 @@
       ],
       "ja": "{name} 誕生日",
       "ko": "{name} 생일",
-      "note": "誕生日の行。name はアイドル・事務員の名前",
-      "platforms": [
-        "ios"
-      ]
+      "note": "誕生日の行。name はアイドル・事務員の名前"
     },
     "day.empty.message": {
       "ja": "この日はライブ・リリース・誕生日の記録がありません",
       "ko": "이날은 라이브·발매·생일 기록이 없어요",
-      "note": "選んだ日に何も無いときの説明",
-      "platforms": [
-        "ios"
-      ]
+      "note": "選んだ日に何も無いときの説明"
     },
     "day.empty.title": {
       "ja": "イベントなし",
       "ko": "이벤트 없음",
-      "note": "選んだ日に何も無いとき",
-      "platforms": [
-        "ios"
-      ]
+      "note": "選んだ日に何も無いとき"
     },
     "day.event_count": {
       "args": [
@@ -136,10 +106,7 @@
       ],
       "ja": "{count}件のイベント",
       "ko": "이벤트 {count}건",
-      "note": "選んだ日の見出しの下の数",
-      "platforms": [
-        "ios"
-      ]
+      "note": "選んだ日の見出しの下の数"
     },
     "day.release_kind": {
       "ja": "CDリリース",
@@ -167,6 +134,14 @@
         "ios"
       ]
     },
+    "day.ticket_archive_note": {
+      "ja": "見逃し配信アーカイブ",
+      "ko": "다시보기 아카이브",
+      "note": "配信の名前の下の説明",
+      "platforms": [
+        "android"
+      ]
+    },
     "day.ticket_deadline": {
       "args": [
         {
@@ -181,6 +156,14 @@
         "ios"
       ]
     },
+    "day.ticket_deadline_note": {
+      "ja": "チケット申込の締切",
+      "ko": "티켓 신청 마감",
+      "note": "受付の名前の下の説明",
+      "platforms": [
+        "android"
+      ]
+    },
     "day.ticket_lottery": {
       "args": [
         {
@@ -193,6 +176,14 @@
       "note": "チケットの行の 2 行目。name は受付の名前",
       "platforms": [
         "ios"
+      ]
+    },
+    "day.ticket_lottery_note": {
+      "ja": "チケット当落発表",
+      "ko": "티켓 추첨 결과 발표",
+      "note": "受付の名前の下の説明",
+      "platforms": [
+        "android"
       ]
     },
     "export.action.add": {
@@ -302,26 +293,17 @@
     "export.title": {
       "ja": "カレンダーに追加",
       "ko": "캘린더에 추가",
-      "note": "公演を端末のカレンダーへ足す確認の見出し",
-      "platforms": [
-        "ios"
-      ]
+      "note": "公演を端末のカレンダーへ足す確認の見出し"
     },
     "filter.anniversary": {
       "ja": "記念日",
       "ko": "기념일",
-      "note": "絞り込みの名前、「何の日」の見出し",
-      "platforms": [
-        "ios"
-      ]
+      "note": "絞り込みの名前、「何の日」の見出し"
     },
     "filter.birthday": {
       "ja": "誕生日",
       "ko": "생일",
-      "note": "絞り込みの名前、「何の日」の見出し",
-      "platforms": [
-        "ios"
-      ]
+      "note": "絞り込みの名前、「何の日」の見出し"
     },
     "filter.off.a11y": {
       "ja": "非表示",
@@ -350,26 +332,17 @@
     "filter.release": {
       "ja": "リリース",
       "ko": "발매",
-      "note": "絞り込みの名前、曲名が無いときの帯の文字",
-      "platforms": [
-        "ios"
-      ]
+      "note": "絞り込みの名前、曲名が無いときの帯の文字"
     },
     "filter.show": {
       "ja": "公演",
       "ko": "공연",
-      "note": "絞り込みの名前",
-      "platforms": [
-        "ios"
-      ]
+      "note": "絞り込みの名前"
     },
     "filter.staff": {
       "ja": "事務員",
       "ko": "사무원",
-      "note": "絞り込みの名前。事務員の誕生日",
-      "platforms": [
-        "ios"
-      ]
+      "note": "絞り込みの名前。事務員の誕生日"
     },
     "full_date": {
       "args": [
@@ -388,26 +361,17 @@
       ],
       "ja": "{year}年{month}月{day}日",
       "ko": "{year}년 {month}월 {day}일",
-      "note": "記念日が始まった日",
-      "platforms": [
-        "ios"
-      ]
+      "note": "記念日が始まった日"
     },
     "mode.month": {
       "ja": "月",
       "ko": "월",
-      "note": "月と週の切り替え",
-      "platforms": [
-        "ios"
-      ]
+      "note": "月と週の切り替え"
     },
     "mode.week": {
       "ja": "週",
       "ko": "주",
-      "note": "月と週の切り替え",
-      "platforms": [
-        "ios"
-      ]
+      "note": "月と週の切り替え"
     },
     "month_title": {
       "args": [
@@ -422,82 +386,52 @@
       ],
       "ja": "{year}年 {month}月",
       "ko": "{year}년 {month}월",
-      "note": "月のカレンダーの見出し",
-      "platforms": [
-        "ios"
-      ]
+      "note": "月のカレンダーの見出し"
     },
     "next_day": {
       "ja": "次の日",
       "ko": "다음 날",
-      "note": "読み上げ",
-      "platforms": [
-        "ios"
-      ]
+      "note": "読み上げ"
     },
     "next_month": {
       "ja": "次の月",
       "ko": "다음 달",
-      "note": "読み上げ",
-      "platforms": [
-        "ios"
-      ]
+      "note": "読み上げ"
     },
     "next_week": {
       "ja": "次の週",
       "ko": "다음 주",
-      "note": "読み上げ",
-      "platforms": [
-        "ios"
-      ]
+      "note": "読み上げ"
     },
     "on_this_day.action": {
       "ja": "何の日？",
       "ko": "무슨 날?",
-      "note": "選んだ日の過去の出来事を開くボタン",
-      "platforms": [
-        "ios"
-      ]
+      "note": "選んだ日の過去の出来事を開くボタン"
     },
     "on_this_day.empty.message": {
       "ja": "この日にあった記念日・ライブ・リリースはまだ記録がありません",
       "ko": "이날의 기념일·라이브·발매 기록이 아직 없어요",
-      "note": "「何の日」に何も無いときの説明",
-      "platforms": [
-        "ios"
-      ]
+      "note": "「何の日」に何も無いときの説明"
     },
     "on_this_day.empty.title": {
       "ja": "記録なし",
       "ko": "기록 없음",
-      "note": "「何の日」に何も無いとき",
-      "platforms": [
-        "ios"
-      ]
+      "note": "「何の日」に何も無いとき"
     },
     "on_this_day.share.a11y": {
       "ja": "この日をシェア",
       "ko": "이날 공유하기",
-      "note": "共有のボタンの読み上げ",
-      "platforms": [
-        "ios"
-      ]
+      "note": "共有のボタンの読み上げ"
     },
     "on_this_day.share_with_image": {
       "ja": "画像を付けてシェア",
       "ko": "이미지와 함께 공유",
-      "note": "共有のメニュー",
-      "platforms": [
-        "ios"
-      ]
+      "note": "共有のメニュー"
     },
     "on_this_day.title": {
       "ja": "何の日",
       "ko": "무슨 날",
-      "note": "画面の題",
-      "platforms": [
-        "ios"
-      ]
+      "note": "画面の題"
     },
     "people_count": {
       "args": [
@@ -508,10 +442,7 @@
       ],
       "ja": "{count}人",
       "ko": "{count}명",
-      "note": "誕生日のアイドルの数",
-      "platforms": [
-        "ios"
-      ]
+      "note": "誕生日のアイドルの数"
     },
     "personal.all_day": {
       "args": [
@@ -588,26 +519,17 @@
     "previous_day": {
       "ja": "前の日",
       "ko": "이전 날",
-      "note": "読み上げ",
-      "platforms": [
-        "ios"
-      ]
+      "note": "読み上げ"
     },
     "previous_month": {
       "ja": "前の月",
       "ko": "이전 달",
-      "note": "読み上げ",
-      "platforms": [
-        "ios"
-      ]
+      "note": "読み上げ"
     },
     "previous_week": {
       "ja": "前の週",
       "ko": "이전 주",
-      "note": "読み上げ",
-      "platforms": [
-        "ios"
-      ]
+      "note": "読み上げ"
     },
     "selected.empty.title": {
       "ja": "予定なし",
@@ -615,6 +537,22 @@
       "note": "カレンダーの下の、選んだ日に何も無いとき",
       "platforms": [
         "ios"
+      ]
+    },
+    "selected.no_entries": {
+      "ja": "この日の記録はありません",
+      "ko": "이날의 기록이 없어요",
+      "note": "選んだ日に何もないとき",
+      "platforms": [
+        "android"
+      ]
+    },
+    "selected.open.a11y": {
+      "ja": "この日の詳細",
+      "ko": "이날 상세 보기",
+      "note": "日付の行を押したときの動作の読み上げ",
+      "platforms": [
+        "android"
       ]
     },
     "song_count": {
@@ -626,26 +564,17 @@
       ],
       "ja": "{count}曲",
       "ko": "{count}곡",
-      "note": "この日に出た曲の数",
-      "platforms": [
-        "ios"
-      ]
+      "note": "この日に出た曲の数"
     },
     "ticket.archives": {
       "ja": "見られるアーカイブ",
       "ko": "볼 수 있는 아카이브",
-      "note": "見出し。配信の見逃しを見られる公演",
-      "platforms": [
-        "ios"
-      ]
+      "note": "見出し。配信の見逃しを見られる公演"
     },
     "ticket.awaiting": {
       "ja": "結果待ち",
       "ko": "결과 대기",
-      "note": "見出し",
-      "platforms": [
-        "ios"
-      ]
+      "note": "見出し"
     },
     "ticket.empty.message": {
       "ja": "受付中・これから受付・結果待ち・見られるアーカイブのいずれもありません",
@@ -663,29 +592,36 @@
         "ios"
       ]
     },
+    "ticket.none.message": {
+      "ja": "いま受付中・これから受付・結果待ち・見られるアーカイブのいずれもありません。",
+      "ko": "지금 접수 중·접수 예정·결과 대기·볼 수 있는 아카이브가 모두 없어요.",
+      "note": "チケットの一覧が空のとき",
+      "platforms": [
+        "android"
+      ]
+    },
+    "ticket.none.title": {
+      "ja": "チケットの予定はありません",
+      "ko": "티켓 일정이 없어요",
+      "note": "チケットの一覧が空のとき",
+      "platforms": [
+        "android"
+      ]
+    },
     "ticket.open": {
       "ja": "受付中",
       "ko": "접수 중",
-      "note": "見出し",
-      "platforms": [
-        "ios"
-      ]
+      "note": "見出し"
     },
     "ticket.title": {
       "ja": "チケット",
       "ko": "티켓",
-      "note": "チケットの一覧の題、絞り込みの名前",
-      "platforms": [
-        "ios"
-      ]
+      "note": "チケットの一覧の題、絞り込みの名前"
     },
     "ticket.upcoming": {
       "ja": "これから受付",
       "ko": "접수 예정",
-      "note": "見出し",
-      "platforms": [
-        "ios"
-      ]
+      "note": "見出し"
     },
     "today_suffix": {
       "ja": " ・ 今日",
@@ -705,10 +641,7 @@
       ],
       "ja": "{year} 年の P 活動報告",
       "ko": "{year}년 P 활동 보고",
-      "note": "右上のボタンの読み上げ。year は西暦",
-      "platforms": [
-        "ios"
-      ]
+      "note": "右上のボタンの読み上げ。year は西暦"
     },
     "years_ago": {
       "args": [
@@ -723,10 +656,7 @@
       ],
       "ja": "{year}年 ・ {years}年前",
       "ko": "{year}년 ・ {years}년 전",
-      "note": "「何の日」の行。year は西暦",
-      "platforms": [
-        "ios"
-      ]
+      "note": "「何の日」の行。year は西暦"
     }
   }
 }

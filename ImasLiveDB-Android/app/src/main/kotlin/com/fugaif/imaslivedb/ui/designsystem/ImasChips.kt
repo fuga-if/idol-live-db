@@ -55,6 +55,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.ImasTextRole
 import com.fugaif.imaslivedb.ui.theme.ImasTheme
@@ -232,7 +235,7 @@ fun ImasFilterChip(
             val xSize = with(LocalDensity.current) { 18.sp.toDp() }
             Icon(
                 Icons.Filled.Close,
-                contentDescription = clearContentDescription ?: "$label を解除",
+                contentDescription = clearContentDescription ?: L10n.Design.chipClearA11y(label = label).resolve(),
                 tint = tint,
                 modifier = Modifier
                     .size(xSize)
@@ -288,8 +291,8 @@ fun ImasRemovableChip(
     val xSize = with(LocalDensity.current) { 11.sp.toDp() }
     Row(
         modifier
-            .imasPress(onClickLabel = "$text を外す", onClick = onRemove)
-            .semantics(mergeDescendants = true) { contentDescription = "$text を外す" }
+            .imasPress(onClickLabel = L10n.Design.chipRemoveA11y(name = text).resolve(), onClick = onRemove)
+            .semantics(mergeDescendants = true) { contentDescription = L10n.Design.chipRemoveA11y(name = text).text() }
             .heightIn(min = DS.Size.chip)
             .background(DS.fill, shape)
             .padding(start = if (lead == null) 12.dp else 10.dp, end = 10.dp),
@@ -445,7 +448,7 @@ fun ImasSelectionMark(
 @Composable
 fun ImasAwardChip(title: String, rank: Int, modifier: Modifier = Modifier) {
     val isWinner = rank == 1
-    val rankLabel = if (isWinner) "優勝" else "第${rank}位"
+    val rankLabel = if (isWinner) L10n.Design.pollRankWinner.resolve() else L10n.Design.pollRankPlace(rank = rank).resolve()
     val shape = RoundedCornerShape(DS.rControl(DS.Size.chip))
     val iconSize = with(LocalDensity.current) { 13.sp.toDp() }
     Row(
@@ -454,7 +457,7 @@ fun ImasAwardChip(title: String, rank: Int, modifier: Modifier = Modifier) {
             .background(if (isWinner) DS.sys else Color.Transparent, shape)
             .then(if (!isWinner) Modifier.border(1.dp, DS.line, shape) else Modifier)
             .padding(horizontal = 12.dp)
-            .semantics(mergeDescendants = true) { contentDescription = "$title で$rankLabel" },
+            .semantics(mergeDescendants = true) { contentDescription = L10n.Design.pollRankA11y(title = title, rank = rankLabel).text() },
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

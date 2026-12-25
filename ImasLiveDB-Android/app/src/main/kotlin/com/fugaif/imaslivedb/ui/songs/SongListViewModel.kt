@@ -12,6 +12,8 @@ import com.fugaif.imaslivedb.data.model.SeriesSummary
 import com.fugaif.imaslivedb.data.model.UserMark
 import com.fugaif.imaslivedb.data.repository.SongSearchItem
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.theme.AppPreferences
 import com.fugaif.imaslivedb.ui.theme.MasteryScale
 import kotlinx.coroutines.CancellationException
@@ -275,7 +277,7 @@ class SongListViewModel : ViewModel() {
     fun setMastery(songId: String, level: UByte) {
         val ctx = appContext ?: return
         viewModelScope.launch {
-            localWrite("習熟度の記録") { AppModule.from(ctx).userMarkRepository.setMastery(songId, level) }
+            localWrite(L10n.Components.writeMastery.text()) { AppModule.from(ctx).userMarkRepository.setMastery(songId, level) }
                 ?: return@launch
             _uiState.value = _uiState.value.copy(
                 masteryLevels = _uiState.value.masteryLevels + (songId to level)

@@ -61,6 +61,8 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.ImasNumeralSize
 import com.fugaif.imaslivedb.ui.theme.ImasTextRole
@@ -500,7 +502,7 @@ fun ImasProgressRing(
     Box(
         modifier
             .size(size)
-            .clearAndSetSemantics { contentDescription = "${pct}パーセント" },
+            .clearAndSetSemantics { contentDescription = L10n.Design.percentA11y(percent = pct).text() },
         contentAlignment = Alignment.Center
     ) {
         Canvas(Modifier.size(size)) {

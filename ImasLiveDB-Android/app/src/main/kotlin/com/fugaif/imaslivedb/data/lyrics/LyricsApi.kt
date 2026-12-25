@@ -1,6 +1,8 @@
 package com.fugaif.imaslivedb.data.lyrics
 
 import com.fugaif.imaslivedb.data.net.WorkerHttpClient
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -36,12 +38,12 @@ class LyricsApi(private val client: WorkerHttpClient) {
                 401 -> LyricsResult.NeedsLogin
                 404 -> LyricsResult.NotFound
                 451 -> LyricsResult.NotLicensed
-                else -> LyricsResult.Failed("歌詞を読み込めませんでした (${res.code})")
+                else -> LyricsResult.Failed(L10n.Errors.lyricsLoadFailedStatus(status = res.code).text())
             }
         } catch (e: IOException) {
-            LyricsResult.Failed("通信できませんでした")
+            LyricsResult.Failed(L10n.Errors.lyricsOffline.text())
         } catch (e: org.json.JSONException) {
-            LyricsResult.Failed("歌詞を読み込めませんでした")
+            LyricsResult.Failed(L10n.Errors.lyricsLoadFailed.text())
         }
     }
 
@@ -108,13 +110,13 @@ class LyricsApi(private val client: WorkerHttpClient) {
         val body = JSONObject()
             .put("lines", JSONArray(lines.map { it.toJson(withLayer = true) }))
             .put("calls", JSONArray(calls.map { it.toJson(withLayer = false) }))
-        check(client.request("PUT", "/songs/${seg(songId)}/timings", body), "タイミングを保存できませんでした")
+        check(client.request("PUT", "/songs/${seg(songId)}/timings", body), L10n.Errors.lyricsTiming.text())
     }
 
     /** 行の「ここ好き」を付け外しし、付け外し後のみんなの人数を返す。 */
     suspend fun setLike(songId: String, lineId: String, liked: Boolean): Int = withContext(Dispatchers.IO) {
         val res = client.request(if (liked) "PUT" else "DELETE", "/songs/${seg(songId)}/lyric-likes/${seg(lineId)}")
-        check(res, "ここ好きを送れませんでした")
+        check(res, L10n.Errors.lyricsLike.text())
         JSONObject(res.body ?: "{}").optInt("likeCount", 0)
     }
 
@@ -136,7 +138,7 @@ class LyricsApi(private val client: WorkerHttpClient) {
                 }
             })
         )
-        check(client.request("PUT", "/songs/${seg(songId)}/parts", body), "パート分けを保存できませんでした")
+        check(client.request("PUT", "/songs/${seg(songId)}/parts", body), L10n.Errors.lyricsParts.text())
     }
 
     /**
@@ -155,7 +157,7 @@ class LyricsApi(private val client: WorkerHttpClient) {
             .put("agreed_to_guideline", true)
             .put("text", text)
         val res = client.request("POST", "/songs/${seg(songId)}/lyric-submissions", body)
-        check(res, "歌詞を送信できませんでした")
+        check(res, L10n.Errors.lyricsSubmit.text())
         JSONObject(res.body ?: "{}").optBoolean("published", false)
     }
 
@@ -164,7 +166,7 @@ class LyricsApi(private val client: WorkerHttpClient) {
         val body = JSONObject()
             .put("agreed_to_guideline", true)
             .put("text", text)
-        check(client.request("PUT", "/songs/${seg(songId)}/lyric-lines/${seg(lineId)}", body), "行を直せませんでした")
+        check(client.request("PUT", "/songs/${seg(songId)}/lyric-lines/${seg(lineId)}", body), L10n.Errors.lyricsEditLine.text())
     }
 
     /** 行をくっつける / 切り離す (POST /songs/:id/lyric-structure)。文字は変わらない。 */
@@ -178,13 +180,13 @@ class LyricsApi(private val client: WorkerHttpClient) {
             is StructureChange.RubyBase -> JSONObject().put("op", "rubyBase").put("lineId", change.lineId)
                 .put("at", change.at).put("base", change.base)
         }
-        check(client.request("POST", "/songs/${seg(songId)}/lyric-structure", body), "行の区切りを変えられませんでした")
+        check(client.request("POST", "/songs/${seg(songId)}/lyric-structure", body), L10n.Errors.lyricsStructure.text())
     }
 
     /** 歌詞の報告 (POST /songs/:id/lyrics-report)。運営の GitHub の issue になる。本文は送らない。 */
     suspend fun report(songId: String, reason: String, note: String = "") = withContext(Dispatchers.IO) {
         val body = JSONObject().put("reason", reason).put("note", note)
-        check(client.request("POST", "/songs/${seg(songId)}/lyrics-report", body), "報告を送れませんでした")
+        check(client.request("POST", "/songs/${seg(songId)}/lyrics-report", body), L10n.Errors.lyricsReport.text())
     }
 
     /** モデレーター: 公開 ⇄ 非公開 (POST /admin/lyrics/status)。本文は消さない。 */
@@ -192,12 +194,12 @@ class LyricsApi(private val client: WorkerHttpClient) {
         val body = JSONObject()
             .put("song_ids", JSONArray(listOf(songId)))
             .put("status", if (isPublished) "published" else "draft")
-        check(client.request("POST", "/admin/lyrics/status", body), "公開状態を変えられませんでした")
+        check(client.request("POST", "/admin/lyrics/status", body), L10n.Errors.lyricsPublish.text())
     }
 
     /** モデレーター: 投稿で上書きされる前の版に 1 つ戻す (POST /admin/lyrics/:id/restore)。 */
     suspend fun restorePrevious(songId: String) = withContext(Dispatchers.IO) {
-        check(client.request("POST", "/admin/lyrics/${seg(songId)}/restore"), "前の版に戻せませんでした")
+        check(client.request("POST", "/admin/lyrics/${seg(songId)}/restore"), L10n.Errors.lyricsRestore.text())
     }
 
     private fun check(res: com.fugaif.imaslivedb.data.net.WorkerResponse, message: String) {
@@ -220,10 +222,17 @@ data class TimingEntry(val id: String, val startMs: Int?, val layer: String? = n
 }
 
 /** くっつけるときに挟む空白。 */
-enum class LyricJoiner(val raw: String, val label: String) {
-    NONE("", "空白なしでくっつける"),
-    HALF(" ", "半角空白でくっつける"),
-    FULL("　", "全角空白でくっつける"),
+enum class LyricJoiner(val raw: String) {
+    NONE(""),
+    HALF(" "),
+    FULL("　");
+
+    val label: String
+        get() = when (this) {
+            NONE -> L10n.Models.lyricJoinerNone.text()
+            HALF -> L10n.Models.lyricJoinerHalf.text()
+            FULL -> L10n.Models.lyricJoinerFull.text()
+        }
 }
 
 sealed interface StructureChange {
@@ -293,14 +302,14 @@ data class CallGuideDashboard(
                     SongSummary(
                         songId = s.getString("songId"), callLines = s.optInt("callLines"),
                         callCount = s.optInt("callCount"), updatedAt = s.optLong("updatedAt"),
-                        updatedBy = s.optString("updatedBy", "匿名")
+                        updatedBy = s.optString("updatedBy", L10n.Models.authorAnonymous.text())
                     )
                 },
                 recentEdits = (0 until edits.length()).map {
                     val e = edits.getJSONObject(it)
                     EditEntry(
                         id = e.optLong("id"), songId = e.getString("songId"), at = e.optLong("at"),
-                        by = e.optString("by", "匿名"), callLinesAfter = e.optInt("callLinesAfter"),
+                        by = e.optString("by", L10n.Models.authorAnonymous.text()), callLinesAfter = e.optInt("callLinesAfter"),
                         callCountBefore = e.optInt("callCountBefore"), callCountAfter = e.optInt("callCountAfter")
                     )
                 },

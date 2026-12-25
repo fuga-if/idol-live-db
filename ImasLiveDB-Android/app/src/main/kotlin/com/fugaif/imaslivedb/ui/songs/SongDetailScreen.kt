@@ -107,6 +107,9 @@ import com.fugaif.imaslivedb.data.model.Vocab
 import com.fugaif.imaslivedb.player.AppleMusicState
 import com.fugaif.imaslivedb.ui.components.rememberSongRowPlay
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.designsystem.ImasErrorAlert
 import com.fugaif.imaslivedb.ui.components.ArtworkImage
 import com.fugaif.imaslivedb.ui.components.CommunityLoginPromptDialog
@@ -255,15 +258,15 @@ fun SongDetailScreen(
             TopAppBar(
                 title = { Text(uiState.song?.title ?: "", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = {
-                    ImasToolbarButton(icon = Icons.AutoMirrored.Filled.ArrowBack, label = "戻る", onClick = onBack)
+                    ImasToolbarButton(icon = Icons.AutoMirrored.Filled.ArrowBack, label = L10n.Common.actionBack.resolve(), onClick = onBack)
                 },
                 actions = {
                     val song = uiState.song
-                    ImasToolbarButton(icon = Icons.Filled.MoreVert, label = "その他", onClick = { showMenu = true })
+                    ImasToolbarButton(icon = Icons.Filled.MoreVert, label = L10n.ProducerCard.detailMoreA11y.resolve(), onClick = { showMenu = true })
                     DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
                         if (!song?.appleMusicId.isNullOrEmpty()) {
                             DropdownMenuItem(
-                                text = { Text("Apple Musicで開く") },
+                                text = { Text(L10n.Songs.detailOpenAppleMusic.resolve()) },
                                 onClick = {
                                     showMenu = false
                                     openUrl(context, "https://music.apple.com/jp/song/${song!!.appleMusicId}")
@@ -273,14 +276,14 @@ fun SongDetailScreen(
                         // 名義と曲名で突き合わせるので、見分けられなければ開かない (iOS と同じ)。
                         if (song != null && spotifyState.isConnected) {
                             DropdownMenuItem(
-                                text = { Text("Spotifyで開く") },
+                                text = { Text(L10n.Songs.detailOpenSpotify.resolve()) },
                                 onClick = {
                                     showMenu = false
                                     spotifyScope.launch {
                                         try {
                                             val url = spotify.trackUrl(song.id)
                                             if (url != null) openUrl(context, url)
-                                            else spotifyMessage = "Spotify でこの曲が見つかりませんでした。"
+                                            else spotifyMessage = L10n.Songs.detailSpotifyNotFound.text()
                                         } catch (e: SpotifyException) {
                                             spotifyMessage = e.message
                                         }
@@ -291,7 +294,7 @@ fun SongDetailScreen(
                         // 編集導線。BAN 済みには出さない (押しても 403 になるだけ)。判定はコア。
                         if (song != null && canEditHere) {
                             DropdownMenuItem(
-                                text = { Text("この楽曲を編集") },
+                                text = { Text(L10n.Songs.detailEdit.resolve()) },
                                 onClick = {
                                     showMenu = false
                                     startCommunityEdit { showSongEdit = true }
@@ -300,7 +303,7 @@ fun SongDetailScreen(
                         }
                         if (song != null && canEditHere) {
                             DropdownMenuItem(
-                                text = { Text(if (song.note.isNullOrBlank()) "補足を書く" else "補足を直す") },
+                                text = { Text(if (song.note.isNullOrBlank()) L10n.Songs.noteWrite.resolve() else L10n.Songs.noteFix.resolve()) },
                                 onClick = {
                                     showMenu = false
                                     startCommunityEdit { showNoteEdit = true }
@@ -308,7 +311,7 @@ fun SongDetailScreen(
                             )
                         }
                         DropdownMenuItem(
-                            text = { Text("編集履歴") },
+                            text = { Text(L10n.Components.historyTitle.resolve()) },
                             onClick = {
                                 showMenu = false
                                 showRecordHistory = true
@@ -319,7 +322,7 @@ fun SongDetailScreen(
             )
         }
     ) { padding ->
-        ImasErrorAlert(message = spotifyMessage, onDismiss = { spotifyMessage = null }, title = "Spotifyで開けませんでした")
+        ImasErrorAlert(message = spotifyMessage, onDismiss = { spotifyMessage = null }, title = L10n.Songs.detailSpotifyFailed.resolve())
         val song = uiState.song
         if (uiState.isLoading || song == null) {
             com.fugaif.imaslivedb.ui.designsystem.ImasLoadingState(modifier = Modifier.fillMaxSize().padding(padding))
@@ -504,9 +507,9 @@ private fun SongSheetContent(
     // 受け付けていればタブ自体は出す (中身は投稿の入口だけ。canSubmitLyrics 参照)。
     val showsLyricsTab = LyricsFeature.isAvailable || LyricsFeature.acceptsSubmissions
     val tabLabels = if (showsLyricsTab) {
-        listOf("情報・歌唱", "披露履歴", "コミュニティ", "歌詞")
+        listOf(L10n.Songs.detailTabInfo.resolve(), L10n.Idols.songHistoryTitle.resolve(), L10n.Units.detailTabCommunity.resolve(), L10n.Songs.lyrics.resolve())
     } else {
-        listOf("情報・歌唱", "披露履歴", "コミュニティ")
+        listOf(L10n.Songs.detailTabInfo.resolve(), L10n.Idols.songHistoryTitle.resolve(), L10n.Units.detailTabCommunity.resolve())
     }
     // この曲に歌詞を投稿できるか (投稿の受付中で、アイマス系ブランドのオリジナル曲)。
     val canSubmitLyrics = LyricsFeature.acceptsSubmissions &&
@@ -538,7 +541,7 @@ private fun SongSheetContent(
         state.communityCounts?.let { counts ->
             ImasText(
                 // お気に入りの数は ★ ボタンの横に出す (押す所と数を同じ所に)。
-                "試聴 ${"%,d".format(counts.preview.toLong())} 回 · フル ${"%,d".format(counts.full.toLong())} 回",
+                L10n.Songs.detailPlayCountsLine(preview = "%,d".format(counts.preview.toLong()), full = "%,d".format(counts.full.toLong())).resolve(),
                 ImasTextRole.ROW_SUBTITLE,
                 modifier = Modifier.padding(start = DS.sp5, end = DS.sp5, bottom = DS.sp4)
             )
@@ -620,13 +623,13 @@ private fun SongSheetContent(
 
 /** 披露・回収・最終披露 (今ある数をそのまま電光掲示板で)。 */
 private fun boardCells(state: SongDetailUiState): List<ImasBoardCell> = buildList {
-    add(ImasBoardCell(value = "${state.performanceHistory.size}", unit = "回", label = "披露"))
+    add(ImasBoardCell(value = "${state.performanceHistory.size}", unit = L10n.Songs.timesUnit.text(), label = L10n.Songs.historyPerformed.text()))
     if (state.collectedShows.isNotEmpty()) {
-        add(ImasBoardCell(value = "${state.collectedShows.size}", unit = "公演", label = "回収"))
+        add(ImasBoardCell(value = "${state.collectedShows.size}", unit = L10n.Songs.historyShowsUnit.text(), label = L10n.Songs.historyCollected.text()))
     }
     // 並び順を仮定せず、日付の最大値を直接取る (配信順が将来変わっても壊れない)。
     state.performanceHistory.maxOfOrNull { it.date }?.let { last ->
-        add(ImasBoardCell(value = shortYearMonth(date = last), label = "最終披露"))
+        add(ImasBoardCell(value = shortYearMonth(date = last), label = L10n.Songs.historyLast.text()))
     }
 }
 
@@ -685,7 +688,7 @@ private fun Hero(
                     if (artistLine.isCompact && state.originalArtists.isNotEmpty()) {
                         // 畳んだ名義を押すと「歌唱アイドル」(全員のアイコン) まで送る (iOS と同じ)。
                         Row(
-                            modifier = Modifier.clickable(onClickLabel = "歌唱アイドル ${state.originalArtists.size} 人を見る") {
+                            modifier = Modifier.clickable(onClickLabel = L10n.Songs.detailOpenSingersA11y(count = state.originalArtists.size).resolve()) {
                                 onShowSingers()
                             },
                             verticalAlignment = Alignment.CenterVertically,
@@ -724,7 +727,7 @@ private fun Hero(
         verticalAlignment = Alignment.CenterVertically
     ) {
         ImasButton(
-            title = if (isPreviewing) "停止" else "再生",
+            title = if (isPreviewing) L10n.Songs.playerStop.resolve() else L10n.Songs.playerPlay.resolve(),
             onClick = { if (canPlay) play.onTap() },
             icon = if (isPreviewing) Icons.Filled.Stop else Icons.Filled.PlayArrow,
             role = ImasButtonRole.PRIMARY,
@@ -738,7 +741,7 @@ private fun Hero(
         )
         ImasIconButton(
             icon = Icons.AutoMirrored.Filled.PlaylistAdd,
-            label = "プレイリストに追加",
+            label = L10n.Songs.playerAddToPlaylist.resolve(),
             style = ImasIconButtonStyle.PLAIN,
             onClick = onAddToPlaylist
         )
@@ -747,10 +750,10 @@ private fun Hero(
         if (song.hasKamisabiCard) {
             ImasMarkTile(
                 icon = if (isCardOwned) Icons.Filled.Inventory2 else Icons.Outlined.Inventory2,
-                label = "カード所持",
+                label = L10n.Songs.detailCard.resolve(),
                 isOn = isCardOwned,
                 onClick = onToggleCardOwned,
-                accessibilityText = if (isCardOwned) "カード所持済み" else "カード所持を記録"
+                accessibilityText = if (isCardOwned) L10n.Songs.detailCardOwnedA11y.resolve() else L10n.Songs.detailCardAddA11y.resolve()
             )
         }
     }
@@ -788,13 +791,13 @@ private fun InfoTab(
         // 披露 / 現地回収
         Column(verticalArrangement = Arrangement.spacedBy(DS.sp4)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(DS.sp3)) {
-                ImasStatTile(Icons.Filled.Mic, "${state.performanceHistory.size}", "披露回数", unit = "回",
+                ImasStatTile(Icons.Filled.Mic, "${state.performanceHistory.size}", L10n.Songs.historyTimes.resolve(), unit = L10n.Songs.timesUnit.resolve(),
                     seed = seed, brand = song.brandId, modifier = Modifier.weight(1f))
-                ImasStatTile(Icons.Filled.CheckCircle, "${state.collectedShows.size}", "現地回収", unit = "公演",
+                ImasStatTile(Icons.Filled.CheckCircle, "${state.collectedShows.size}", L10n.Songs.historyCollectedLive.resolve(), unit = L10n.Songs.historyShowsUnit.resolve(),
                     seed = seed, brand = song.brandId, modifier = Modifier.weight(1f))
             }
             ImasButton(
-                title = "参加ライブを登録して現地回収",
+                title = L10n.Songs.historyRegister.resolve(),
                 onClick = onRegisterAttendance,
                 icon = Icons.Filled.Add,
                 role = ImasButtonRole.SECONDARY,
@@ -819,19 +822,19 @@ private fun InfoTab(
         }
         // 楽曲情報
         Column(verticalArrangement = Arrangement.spacedBy(DS.sp3)) {
-            ImasSectionHeader("楽曲情報", tight = true)
+            ImasSectionHeader(L10n.Songs.infoTitle.resolve(), tight = true)
             val rows = buildList<@Composable () -> Unit> {
                 // 「よみ」は検索で使う値。画面に出しておかないと、間違っていても
                 // 「この曲が出てこない」としか思われず直しようがない (機械生成ぶんが混ざっている)。
-                song.titleKana?.takeIf { it.isNotEmpty() }?.let { v -> add { FieldRow(key = "よみ", value = v) } }
-                artistLine?.takeIf { it.isNotEmpty() }?.let { v -> add { FieldRow(key = "アーティスト", value = v) } }
+                song.titleKana?.takeIf { it.isNotEmpty() }?.let { v -> add { FieldRow(key = L10n.Songs.infoKana.resolve(), value = v) } }
+                artistLine?.takeIf { it.isNotEmpty() }?.let { v -> add { FieldRow(key = L10n.Songs.infoArtist.resolve(), value = v) } }
                 // 以降、値そのものが「同じ条件の曲の集合」を指す行は一覧へ抜けられるようにする。
                 // ここが唯一の入口の条件もある (シリーズや作家は一覧の絞り込み UI に無い)。
                 state.brand?.let { brand ->
-                    add { FieldRow(key = "ブランド", value = brand.shortName, onClick = { onFilteredSongsClick(SongFilterKind.BRAND, brand.id) }) }
+                    add { FieldRow(key = L10n.Design.guessBrand.resolve(), value = brand.shortName, onClick = { onFilteredSongsClick(SongFilterKind.BRAND, brand.id) }) }
                 }
                 if (song.songType.isNotEmpty() && song.songType != "unknown") {
-                    add { FieldRow(key = "タイプ", value = songTypeLabel(song.songType), onClick = { onFilteredSongsClick(SongFilterKind.SONG_TYPE, song.songType) }) }
+                    add { FieldRow(key = L10n.Songs.infoType.resolve(), value = songTypeLabel(song.songType), onClick = { onFilteredSongsClick(SongFilterKind.SONG_TYPE, song.songType) }) }
                 }
                 // 日付の行 (初出・CD 発売日・配信開始日) はコアが決めた並びのまま出す。
                 // release_date の初出の行だけ、「YYYY-...」から年が取れたら年の一覧へ飛べる
@@ -850,21 +853,21 @@ private fun InfoTab(
                         }
                     }
                 }
-                formatDuration(song.durationSec)?.let { v -> add { FieldRow(key = "再生時間", value = v) } }
+                formatDuration(song.durationSec)?.let { v -> add { FieldRow(key = L10n.Songs.infoDuration.resolve(), value = v) } }
                 // クレジットは 1 欄に複数名が入るので、行ごとではなく名前ごとに押せるようにする。
                 // 欄の割り方はコア (splitCreditNames) が唯一の正。
-                song.composer?.let { v -> add { CreditRow("作曲", v, seed, song.brandId, onFilteredSongsClick) } }
-                song.lyricist?.let { v -> add { CreditRow("作詞", v, seed, song.brandId, onFilteredSongsClick) } }
-                song.arranger?.let { v -> add { CreditRow("編曲", v, seed, song.brandId, onFilteredSongsClick) } }
+                song.composer?.let { v -> add { CreditRow(L10n.Songs.composer.resolve(), v, seed, song.brandId, onFilteredSongsClick) } }
+                song.lyricist?.let { v -> add { CreditRow(L10n.Songs.lyricist.resolve(), v, seed, song.brandId, onFilteredSongsClick) } }
+                song.arranger?.let { v -> add { CreditRow(L10n.Songs.arranger.resolve(), v, seed, song.brandId, onFilteredSongsClick) } }
                 song.seriesGroup?.takeIf { it.isNotEmpty() }?.let { series ->
-                    add { FieldRow(key = "シリーズ", value = series, onClick = { onFilteredSongsClick(SongFilterKind.SERIES_GROUP, series) }) }
+                    add { FieldRow(key = L10n.Songs.filterSeries.resolve(), value = series, onClick = { onFilteredSongsClick(SongFilterKind.SERIES_GROUP, series) }) }
                 }
                 song.cdSeries?.takeIf { it.isNotEmpty() }?.let { cdSeries ->
-                    add { FieldRow(key = "CDシリーズ", value = cdSeries, onClick = { onFilteredSongsClick(SongFilterKind.CD_SERIES, cdSeries) }) }
+                    add { FieldRow(key = L10n.Songs.filterCdSeries.resolve(), value = cdSeries, onClick = { onFilteredSongsClick(SongFilterKind.CD_SERIES, cdSeries) }) }
                 }
-                song.cdTitle?.takeIf { it.isNotEmpty() }?.let { v -> add { FieldRow(key = "収録", value = v) } }
+                song.cdTitle?.takeIf { it.isNotEmpty() }?.let { v -> add { FieldRow(key = L10n.Songs.infoCd.resolve(), value = v) } }
                 state.unit?.let { unit ->
-                    add { FieldRow(key = "ユニット", value = unit.name, onClick = { onUnitClick(unit.id) }) }
+                    add { FieldRow(key = L10n.Articles.glossaryTabUnit.resolve(), value = unit.name, onClick = { onUnitClick(unit.id) }) }
                 }
             }
             ImasCardList {
@@ -880,17 +883,17 @@ private fun InfoTab(
         // 歌唱アイドル
         if (state.originalArtists.isNotEmpty()) {
             IdolGridSection(
-                "歌唱アイドル", state.originalArtists, onIdolClick,
+                L10n.Songs.editSingers.resolve(), state.originalArtists, onIdolClick,
                 modifier = Modifier.onGloballyPositioned { onSingersPositioned(it.positionInRoot().y.toInt()) }
             )
         }
         // ライブ歌唱歴
         if (state.performerArtists.isNotEmpty()) {
-            IdolGridSection("ライブ歌唱歴", state.performerArtists, onIdolClick)
+            IdolGridSection(L10n.Songs.infoLiveSingers.resolve(), state.performerArtists, onIdolClick)
         }
         // 関連楽曲 (同シリーズ/ユニット/原唱共有)
         if (state.relatedSongs.isNotEmpty()) {
-            RelatedSongsSection("関連楽曲", state.relatedSongs, seed, song.brandId, badge = null, onSongClick = onSongClick)
+            RelatedSongsSection(L10n.Songs.infoRelated.resolve(), state.relatedSongs, seed, song.brandId, badge = null, onSongClick = onSongClick)
         }
     }
 }
@@ -997,7 +1000,7 @@ private fun RelatedSongRow(song: Song, seed: String?, brand: String?, badge: Int
         trailing = if (badge != null) {
             ImasRowTrailing.Custom {
                 Row(horizontalArrangement = Arrangement.spacedBy(DS.Space.gapTight), verticalAlignment = Alignment.CenterVertically) {
-                    ImasText("タグ${badge}個一致", ImasTextRole.META)
+                    ImasText(L10n.Units.detailSimilarSharedTags(count = badge).resolve(), ImasTextRole.META)
                     com.fugaif.imaslivedb.ui.designsystem.ImasRowChevron()
                 }
             }
@@ -1016,10 +1019,10 @@ private fun NoteEntry(note: String?, seed: String?, brandId: String?, onEdit: ((
         // ある曲は本文が主役。直す導線は見出しの右に小さく添える (iOS SongInfoTab と同じ)。
         ImasCard {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                ImasText("この曲の補足", ImasTextRole.SECTION_LABEL, modifier = Modifier.weight(1f))
+                ImasText(L10n.Songs.infoNote.resolve(), ImasTextRole.SECTION_LABEL, modifier = Modifier.weight(1f))
                 if (onEdit != null) {
                     ImasText(
-                        "直す", ImasTextRole.EYEBROW, color = t.accent,
+                        L10n.Songs.infoNoteFix.resolve(), ImasTextRole.EYEBROW, color = t.accent,
                         modifier = Modifier.clickable(onClick = onEdit)
                     )
                 }
@@ -1033,8 +1036,8 @@ private fun NoteEntry(note: String?, seed: String?, brandId: String?, onEdit: ((
     if (onEdit == null) return
     ImasEntryCard(
         icon = Icons.Filled.Edit,
-        title = "補足を書く",
-        preview = "「◯周年記念楽曲」「アニメ◯話の挿入歌」など、この曲の由来を 1 文で",
+        title = L10n.Songs.noteWrite.resolve(),
+        preview = L10n.Songs.infoNotePrompt.resolve(),
         seed = seed,
         brand = brandId,
         onClick = onEdit
@@ -1056,9 +1059,9 @@ private fun LyricSubmissionInvite(
     if (canSubmit) {
         ImasEmptyState(
             icon = Icons.Filled.FormatQuote,
-            title = "歌詞を募集しています",
-            message = "CD の歌詞カードなどを見て、この曲の歌詞を入力してください。送った歌詞はすぐに公開され、運営があとから確認します。",
-            actionTitle = "歌詞を投稿",
+            title = L10n.Songs.lyricInviteTitle.resolve(),
+            message = L10n.Songs.lyricInviteMessage.resolve(),
+            actionTitle = L10n.Songs.lyricSubmitTitle.resolve(),
             onAction = onSubmitLyrics,
             seed = seed, brand = brand,
             modifier = modifier
@@ -1066,8 +1069,8 @@ private fun LyricSubmissionInvite(
     } else {
         ImasEmptyState(
             icon = Icons.Filled.FormatQuote,
-            title = "この曲は歌詞の投稿の対象外です",
-            message = "歌詞の投稿は、アイドルマスターシリーズのオリジナル曲だけ受け付けています。",
+            title = L10n.Songs.lyricClosedTitle.resolve(),
+            message = L10n.Songs.lyricClosedMessage.resolve(),
             seed = seed, brand = brand,
             modifier = modifier
         )
@@ -1092,8 +1095,8 @@ private fun HistoryTab(
     onIdolClick: (String) -> Unit
 ) {
     if (history.isEmpty()) {
-        ImasEmptyState(Icons.Filled.MusicNote, "披露履歴はまだありません",
-            "この曲がライブで披露されると、ここに記録されます。", seed = seed, brand = brand,
+        ImasEmptyState(Icons.Filled.MusicNote, L10n.Songs.historyEmptyTitle.resolve(),
+            L10n.Songs.historyEmptyMessage.resolve(), seed = seed, brand = brand,
             modifier = Modifier.padding(top = DS.sp4))
         return
     }
@@ -1103,12 +1106,12 @@ private fun HistoryTab(
     ) {
         val sortedByDateAsc = remember(history) { history.sortedBy { it.date } }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(DS.sp3)) {
-            ImasStatTile(Icons.Filled.Mic, "${history.size}", "総披露", unit = "回", seed = seed, brand = brand, modifier = Modifier.weight(1f))
-            ImasStatTile(Icons.Filled.CalendarMonth, shortYearMonth(date = sortedByDateAsc.first().date), "初披露", seed = seed, brand = brand, modifier = Modifier.weight(1f))
-            ImasStatTile(Icons.Filled.CalendarMonth, shortYearMonth(date = sortedByDateAsc.last().date), "最終披露", seed = seed, brand = brand, modifier = Modifier.weight(1f))
+            ImasStatTile(Icons.Filled.Mic, "${history.size}", L10n.Songs.historyTotal.resolve(), unit = L10n.Songs.timesUnit.resolve(), seed = seed, brand = brand, modifier = Modifier.weight(1f))
+            ImasStatTile(Icons.Filled.CalendarMonth, shortYearMonth(date = sortedByDateAsc.first().date), L10n.Songs.historyFirst.resolve(), seed = seed, brand = brand, modifier = Modifier.weight(1f))
+            ImasStatTile(Icons.Filled.CalendarMonth, shortYearMonth(date = sortedByDateAsc.last().date), L10n.Songs.historyLast.resolve(), seed = seed, brand = brand, modifier = Modifier.weight(1f))
         }
         Column(verticalArrangement = Arrangement.spacedBy(DS.sp3)) {
-            ImasSectionHeader("ライブ披露履歴", count = "${history.size}回", tight = true)
+            ImasSectionHeader(L10n.Songs.historyList.resolve(), count = L10n.Songs.historyCount(count = history.size).resolve(), tight = true)
             // 人気曲は百行を超える。開いた最初のフレームで全部は組まない (行は減らさない)。
             val shownHistory = rememberProgressiveCount(history.size)
             ImasCardList {
@@ -1140,16 +1143,16 @@ private fun HistoryTab(
 private fun SingersSection(rows: List<SongSingerTally>, onIdolClick: (String) -> Unit) {
     if (rows.isEmpty()) return
     Column(verticalArrangement = Arrangement.spacedBy(DS.sp3)) {
-        ImasSectionHeader("この曲を歌った人", tight = true)
+        ImasSectionHeader(L10n.Songs.historySingers.resolve(), tight = true)
         // 分母 (全 N 回) は上のサマリタイル「総披露」と同じ数え方。同じ画面に単位の違う
         // 数字 (共起節は公演数) が並ぶので、どちらなのかを言っておく。
-        ImasNote("セトリに残っている歌唱の集計です。分母は上の「総披露」と同じ回数です。")
+        ImasNote(L10n.Songs.historySingersNote.resolve())
         ImasCardList {
             rows.forEachIndexed { idx, row ->
                 if (idx > 0) ImasRowDivider(inset = DS.sp5 + 36.dp)
                 ImasIdolRow(
                     idol = row.idol,
-                    subtitle = "${row.times}回 ／ 全${row.total}回",
+                    subtitle = L10n.Songs.historySingerTimes(times = row.times, total = row.total).resolve(),
                     density = ImasRowDensity.COMPACT,
                     onClick = { onIdolClick(row.idol.id) }
                 )
@@ -1166,17 +1169,17 @@ private fun SingersSection(rows: List<SongSingerTally>, onIdolClick: (String) ->
 private fun CoOccurringSection(rows: List<CoOccurringSong>, seed: String?, brand: String?, onSongClick: (String) -> Unit) {
     if (rows.isEmpty()) return
     Column(verticalArrangement = Arrangement.spacedBy(DS.sp3)) {
-        ImasSectionHeader("同じ公演で歌われた曲", tight = true)
+        ImasSectionHeader(L10n.Songs.historyTogether.resolve(), tight = true)
         // ⚠️ ここだけ単位が「公演」。1 公演で 2 回演奏されても 1 と数えるため、相手の曲を
         // 開いた先の「総披露 N 回」(セトリ行数) より小さい数になる。単位を書かないと
         // 「どちらが本当の回数か」が読み手に判断できない。
-        ImasNote("同じ公演に両方あった公演数です (1 公演で 2 回歌っても 1 公演)。次のライブで一緒に来るとは限りません。")
+        ImasNote(L10n.Songs.historyTogetherNote.resolve())
         ImasCardList {
             rows.forEachIndexed { idx, row ->
                 if (idx > 0) ImasRowDivider(inset = DS.sp5 + 44.dp)
                 RelatedSongRow(
                     song = row.song, seed = seed, brand = brand, badge = null,
-                    subtitle = "いっしょに${row.together}公演 ／ 全${row.performances}公演",
+                    subtitle = L10n.Songs.historyTogetherCount(together = row.together, total = row.performances).resolve(),
                     onClick = { onSongClick(row.song.id) }
                 )
             }
@@ -1217,18 +1220,18 @@ private fun CommunityTab(
         // shouldPromptLogin は BAN 済みを「無反応」に倒す (iOS の .ignore と同じ)。
         // ImasSignInPrompt 自身の isSignedIn チェックはこのゲートの内側でだけ働く。
         if (needsLogin) {
-            ImasSignInPrompt(message = "タグ・動画・投票にはログインが必要です")
+            ImasSignInPrompt(message = L10n.Songs.communitySignIn.resolve())
         }
         // タグ (集計系コミュニティ・Worker D1)。タップで自分の投票をトグル、長押しでタグ詳細、+ で全タグから追加。
         Column(verticalArrangement = Arrangement.spacedBy(DS.sp3)) {
             ImasSectionHeader(
-                "タグ", count = "${state.tags.size}",
-                actionTitle = if (canEditHere) "タグを追加" else null,
+                L10n.Songs.tag.resolve(), count = "${state.tags.size}",
+                actionTitle = if (canEditHere) L10n.Idols.tagsAdd.resolve() else null,
                 actionIcon = if (canEditHere) Icons.Filled.Add else null,
                 onAction = if (canEditHere) onOpenTagPicker else null
             )
             if (state.tags.isEmpty()) {
-                ImasEmptyState(Icons.Filled.Sell, "タグはまだありません", seed = seed, brand = brand)
+                ImasEmptyState(Icons.Filled.Sell, L10n.Idols.tagsEmptyTitle.resolve(), seed = seed, brand = brand)
             } else {
                 com.fugaif.imaslivedb.ui.designsystem.ImasChipFlow {
                     state.tags.forEach { tag ->
@@ -1246,7 +1249,7 @@ private fun CommunityTab(
                             trailing = { tint ->
                                 androidx.compose.material3.Icon(
                                     Icons.Filled.NorthEast,
-                                    contentDescription = "「${tag.name}」の記事を読む",
+                                    contentDescription = L10n.Songs.communityTagArticleA11y(tag = tag.name).resolve(),
                                     tint = tint,
                                     modifier = Modifier
                                         .size(16.dp)
@@ -1260,20 +1263,20 @@ private fun CommunityTab(
         }
         // この曲が好きな人にはこれも (タグが似ている楽曲, サーバ算出)
         if (state.similarTagSongs.isNotEmpty()) {
-            RelatedSongsSection("この曲が好きな人にはこれも", state.similarTagSongs, seed, brand, state.similarSharedTags, onSongClick)
+            RelatedSongsSection(L10n.Songs.communitySimilarTitle.resolve(), state.similarTagSongs, seed, brand, state.similarSharedTags, onSongClick)
         }
         // ペンライト投票 (集計系・Worker D1)
         Column(verticalArrangement = Arrangement.spacedBy(DS.sp3)) {
             ImasSectionHeader(
-                "ペンライト", count = state.penlight?.totalVotes?.let { "${it}票" },
-                actionTitle = if (canEditHere) "投票する" else null,
+                L10n.Songs.callPenlight.resolve(), count = state.penlight?.totalVotes?.let { L10n.Events.predictionVotes(count = it).resolve() },
+                actionTitle = if (canEditHere) L10n.Songs.penlightVote.resolve() else null,
                 actionIcon = if (canEditHere) Icons.Filled.Add else null,
                 onAction = if (canEditHere) onOpenPenlightVote else null
             )
             val sets = state.penlight?.topSets ?: emptyList()
             if (sets.isEmpty()) {
-                ImasEmptyState(Icons.Filled.Star, "まだ投票がありません",
-                    "あなたが思うこの曲のペンライト色を投票しませんか？", seed = seed, brand = brand)
+                ImasEmptyState(Icons.Filled.Star, L10n.Songs.penlightEmptyTitle.resolve(),
+                    L10n.Songs.penlightEmptyMessage.resolve(), seed = seed, brand = brand)
             } else {
                 ImasCardList {
                     sets.take(5).forEachIndexed { idx, ps ->
@@ -1286,14 +1289,14 @@ private fun CommunityTab(
         // 参考動画 (構造化コミュニティ・CloudKit 直書き。POST /edits 経由で全ユーザーが投稿/編集可能)
         Column(verticalArrangement = Arrangement.spacedBy(DS.sp3)) {
             ImasSectionHeader(
-                "参考動画", count = "${state.songVideos.size}",
-                actionTitle = if (canEditHere) "参考動画を追加" else null,
+                L10n.Components.videoTitle.resolve(), count = "${state.songVideos.size}",
+                actionTitle = if (canEditHere) L10n.Songs.videoAdd.resolve() else null,
                 actionIcon = if (canEditHere) Icons.Filled.Add else null,
                 onAction = if (canEditHere) onCreateVideo else null
             )
             if (state.songVideos.isEmpty()) {
-                ImasEmptyState(Icons.Filled.OndemandVideo, "参考動画はまだありません",
-                    "ライブ映像などの参考動画を共有しませんか？", seed = seed, brand = brand)
+                ImasEmptyState(Icons.Filled.OndemandVideo, L10n.Songs.videoEmptyTitle.resolve(),
+                    L10n.Songs.videoEmptyShare.resolve(), seed = seed, brand = brand)
             } else {
                 // id とサムネイルの URL はコアが読む (一覧で 1 回)。
                 val refs = remember(state.songVideos) { youtubeVideoRefs(state.songVideos.map { it.youtubeUrl }) }
@@ -1339,7 +1342,7 @@ private fun VideoRow(
             .combinedClickable(
                 onClick = onRowClick,
                 onLongClick = { haptics.performHapticFeedback(HapticFeedbackType.LongPress); showMenu = true },
-                onLongClickLabel = "メニュー"
+                onLongClickLabel = L10n.Mypage.menuA11y.resolve()
             )
             .padding(horizontal = DS.Space.rowH, vertical = DS.Space.rowV),
         verticalAlignment = Alignment.CenterVertically
@@ -1378,30 +1381,30 @@ private fun VideoRow(
         Column(Modifier.weight(1f).padding(start = DS.Space.rowGap), verticalArrangement = Arrangement.spacedBy(DS.Space.gapTight)) {
             ImasText(video.videoTitle ?: video.youtubeUrl, ImasTextRole.VALUE, maxLines = 1, overflow = TextOverflow.Ellipsis)
             video.note?.takeIf { it.isNotEmpty() }?.let { note -> ImasText(note, ImasTextRole.META, maxLines = 1, overflow = TextOverflow.Ellipsis) }
-            video.authorDisplayName?.takeIf { it.isNotEmpty() }?.let { author -> ImasText("投稿者: $author", ImasTextRole.META, color = DS.ink3) }
+            video.authorDisplayName?.takeIf { it.isNotEmpty() }?.let { author -> ImasText(L10n.Songs.videoAuthor(name = author).resolve(), ImasTextRole.META, color = DS.ink3) }
         }
         if (player != null) {
             // その場で再生するようになったので、YouTube アプリで見たい人の口を残す。
             ImasIconButton(
-                icon = Icons.AutoMirrored.Filled.OpenInNew, label = "YouTube で開く", size = ImasIconButtonSize.SMALL,
+                icon = Icons.AutoMirrored.Filled.OpenInNew, label = L10n.Components.videoOpenYoutube.resolve(), size = ImasIconButtonSize.SMALL,
                 style = ImasIconButtonStyle.PLAIN, onClick = onOpenVideo
             )
         }
         if (canEditHere) {
             ImasIconButton(
-                icon = Icons.Filled.Edit, label = "参考動画を編集", size = ImasIconButtonSize.SMALL,
+                icon = Icons.Filled.Edit, label = L10n.Songs.videoEdit.resolve(), size = ImasIconButtonSize.SMALL,
                 style = ImasIconButtonStyle.PLAIN, onClick = { onEditVideo(video) }
             )
         }
     }
     DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
         DropdownMenuItem(
-            text = { Text("YouTube で開く") },
+            text = { Text(L10n.Components.videoOpenYoutube.resolve()) },
             leadingIcon = { androidx.compose.material3.Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null) },
             onClick = { showMenu = false; onOpenVideo() }
         )
         DropdownMenuItem(
-            text = { Text("リンクをコピー") },
+            text = { Text(L10n.Songs.videoCopyLink.resolve()) },
             leadingIcon = { androidx.compose.material3.Icon(Icons.Filled.ContentCopy, contentDescription = null) },
             onClick = { showMenu = false; clipboard.setText(AnnotatedString(video.youtubeUrl)) }
         )

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生成物: i18n/catalog/search.json → python3 tools/i18n/i18n.py generate。手で直さない -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="ja" tools:ignore="MissingTranslation">
+    <!-- search.ask_chat: 検索 -->
+    <string name="search_ask_chat">チャットで聞く</string>
+    <!-- search.cross_tab.count: 同じ語がほかのタブに何件あるかのチップ。tab はタブの名前 -->
+    <string name="search_cross_tab_count">%1$sに %2$d</string>
+    <!-- search.cross_tab.title: ほかのタブで見つかった件数の見出し -->
+    <string name="search_cross_tab_title">別のタブ</string>
+</resources>

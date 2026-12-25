@@ -43,6 +43,7 @@ use std::collections::{HashMap, HashSet};
 
 use unicode_normalization::{is_nfc_quick, IsNormalized, UnicodeNormalization};
 
+use crate::domain::display_language::{tr, trf};
 use crate::domain::prng::SplitMix64;
 
 // ---------------------------------------------------------------------------
@@ -199,14 +200,14 @@ impl IdolQuizFactKind {
     /// 表示ラベル (原本の文言)。
     fn label(self) -> &'static str {
         match self {
-            Self::BloodType => "血液型",
-            Self::BirthPlace => "出身",
-            Self::Height => "身長",
-            Self::Age => "年齢",
-            Self::Hobbies => "趣味",
-            Self::Talents => "特技",
-            Self::Birthday => "誕生日",
-            Self::MemberColor => "メンバーカラー",
+            Self::BloodType => tr("血液型"),
+            Self::BirthPlace => tr("出身"),
+            Self::Height => tr("身長"),
+            Self::Age => tr("年齢"),
+            Self::Hobbies => tr("趣味"),
+            Self::Talents => tr("特技"),
+            Self::Birthday => tr("誕生日"),
+            Self::MemberColor => tr("メンバーカラー"),
             Self::VoiceActor => "CV",
         }
     }
@@ -260,7 +261,7 @@ fn birthday_display(birthday: &Option<String>) -> Option<String> {
     let parts: Vec<&str> = rest.split('-').filter(|p| !p.is_empty()).collect();
     match parts.as_slice() {
         [m, d] => match (m.parse::<i32>(), d.parse::<i32>()) {
-            (Ok(m), Ok(d)) => Some(format!("{m}月{d}日")),
+            (Ok(m), Ok(d)) => Some(trf("{m}月{d}日", &[("m", &m), ("d", &d)])),
             _ => Some(raw.to_string()),
         },
         _ => Some(raw.to_string()),
@@ -287,13 +288,13 @@ pub fn idol_quiz_facts(idol: &IdolQuizIdolRef) -> Vec<IdolQuizFact> {
     );
     // 特定グループ (一気に絞れる)
     facts.extend(text_fact(BirthPlace, &idol.birth_place));
-    facts.extend(idol.age.map(|a| IdolQuizFact::new(Age, format!("{a}歳"))));
+    facts.extend(idol.age.map(|a| IdolQuizFact::new(Age, trf("{n}歳", &[("n", &a)]))));
     facts.extend(text_fact(Hobbies, &idol.hobbies));
     facts.extend(text_fact(Talents, &idol.talents));
     facts.extend(text_fact(MemberColor, &idol.color));
     facts.push(IdolQuizFact::new(
         VoiceActor,
-        idol.voice_actor.as_deref().filter(|v| !v.is_empty()).unwrap_or(VOICE_ACTOR_UNANNOUNCED),
+        idol.voice_actor.as_deref().filter(|v| !v.is_empty()).unwrap_or(tr(VOICE_ACTOR_UNANNOUNCED)),
     ));
     // ヒントの 1 枚目は減点なし (満点のまま 1 つ開けられる)。
     if let Some(first_hint) = facts.get_mut(1) {
@@ -968,10 +969,10 @@ pub struct QuizSessionResult {
 /// 別の刻みなので、グレードから導かない。
 pub fn quiz_result_comment(rate_percent: u32) -> &'static str {
     match rate_percent {
-        95.. => "お見事！担当への愛が伝わる",
-        80..=94 => "高得点！プロデューサーの貫禄",
-        50..=79 => "いい線いってる！次はもっと高みへ",
-        _ => "これから一緒に覚えていこう",
+        95.. => tr("お見事！担当への愛が伝わる"),
+        80..=94 => tr("高得点！プロデューサーの貫禄"),
+        50..=79 => tr("いい線いってる！次はもっと高みへ"),
+        _ => tr("これから一緒に覚えていこう"),
     }
 }
 

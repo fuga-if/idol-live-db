@@ -2,6 +2,8 @@ package com.fugaif.imaslivedb.ui.lyrics
 
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.designsystem.ImasPage
 import com.fugaif.imaslivedb.ui.designsystem.ImasProse
 import com.fugaif.imaslivedb.ui.designsystem.ImasProseBlock
@@ -16,7 +18,7 @@ import uniffi.imas_core.lyricSubmissionGuideline
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LyricSubmissionGuideScreen(onBack: () -> Unit) {
-    InfoScreenScaffold(title = "投稿ガイドライン", onBack = onBack) {
+    InfoScreenScaffold(title = L10n.Songs.lyricGuideline.resolve(), onBack = onBack) {
         ImasPage {
             ImasProse(blocks = lyricSubmissionGuideline().map(::toProseBlock))
         }

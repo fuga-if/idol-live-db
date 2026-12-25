@@ -8,18 +8,12 @@
     "all": {
       "ja": "全て",
       "ko": "전체",
-      "note": "絞らない",
-      "platforms": [
-        "ios"
-      ]
+      "note": "絞らない"
     },
     "attendance.add": {
       "ja": "参加を登録",
       "ko": "참가 등록",
-      "note": "スワイプのボタン",
-      "platforms": [
-        "ios"
-      ]
+      "note": "スワイプのボタン"
     },
     "attendance.add_kind.a11y": {
       "args": [
@@ -30,15 +24,37 @@
       ],
       "ja": "{kind}で参加",
       "ko": "{kind} 참가",
-      "note": "kind は参加の形 (現地・配信など)。読み上げ",
+      "note": "kind は参加の形 (現地・配信など)。読み上げ"
+    },
+    "attendance.cancel": {
+      "ja": "参加を取り消す",
+      "ko": "참가 취소",
+      "note": "参加の記録を消すボタン",
       "platforms": [
-        "ios"
+        "android"
       ]
     },
     "attendance.clear": {
       "ja": "取消",
       "ko": "취소",
-      "note": "参加の記録を消すスワイプのボタン"
+      "note": "参加の記録を消すスワイプのボタン",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "attendance.current": {
+      "args": [
+        {
+          "name": "kinds",
+          "type": "string"
+        }
+      ],
+      "ja": "{kinds}で参加中",
+      "ko": "{kinds} 참가 중",
+      "note": "公演の行を引いたときのボタン。kinds は 現地・配信 など",
+      "platforms": [
+        "android"
+      ]
     },
     "attendance.edit_shows.a11y": {
       "ja": "参加した公演を編集",
@@ -70,6 +86,22 @@
         "ios"
       ]
     },
+    "attendance.sheet_note": {
+      "ja": "参加形態を選ぶ (現地と配信のように複数付けられます)",
+      "ko": "참가 형태 선택 (현장과 스트리밍처럼 여러 개를 고를 수 있어요)",
+      "note": "参加形態を選ぶシートの説明",
+      "platforms": [
+        "android"
+      ]
+    },
+    "attendance.sheet_title": {
+      "ja": "この公演への参加",
+      "ko": "이 공연 참가",
+      "note": "参加形態を選ぶシートの題 (公演名が無いとき)",
+      "platforms": [
+        "android"
+      ]
+    },
     "color.a11y": {
       "args": [
         {
@@ -87,10 +119,7 @@
     "copy": {
       "ja": "コピー",
       "ko": "복사",
-      "note": "長押しメニュー",
-      "platforms": [
-        "ios"
-      ]
+      "note": "長押しメニュー"
     },
     "disc.not_owned.a11y": {
       "ja": "円盤を持っている印を付ける",
@@ -135,18 +164,12 @@
     "filter.attendance": {
       "ja": "参加状態",
       "ko": "참가 상태",
-      "note": "共通の部品",
-      "platforms": [
-        "ios"
-      ]
+      "note": "共通の部品"
     },
     "filter.attribute": {
       "ja": "属性",
       "ko": "속성",
-      "note": "アイドルの属性 (キュートなど)",
-      "platforms": [
-        "ios"
-      ]
+      "note": "アイドルの属性 (キュートなど)"
     },
     "filter.category": {
       "ja": "カテゴリ",
@@ -156,10 +179,7 @@
     "filter.display": {
       "ja": "表示設定",
       "ko": "표시 설정",
-      "note": "共通の部品",
-      "platforms": [
-        "ios"
-      ]
+      "note": "共通の部品"
     },
     "filter.event_note_only": {
       "ja": "メモがあるイベントのみ",
@@ -172,10 +192,7 @@
     "filter.idol_note_only": {
       "ja": "メモがあるアイドルのみ",
       "ko": "메모가 있는 아이돌만",
-      "note": "共通の部品",
-      "platforms": [
-        "ios"
-      ]
+      "note": "共通の部品"
     },
     "filter.kind_excluded.a11y": {
       "args": [
@@ -208,10 +225,7 @@
     "filter.kinds_all": {
       "ja": "全て表示中",
       "ko": "모두 표시 중",
-      "note": "共通の部品",
-      "platforms": [
-        "ios"
-      ]
+      "note": "共通の部品"
     },
     "filter.multi": {
       "ja": "複数選択可能",
@@ -224,26 +238,17 @@
     "filter.my_pick_only": {
       "ja": "担当のみ",
       "ko": "담당만",
-      "note": "共通の部品",
-      "platforms": [
-        "ios"
-      ]
+      "note": "共通の部品"
     },
     "filter.no_brand_groups": {
       "ja": "ブランドの区切りを外して通しで並べます",
       "ko": "브랜드로 나누지 않고 이어서 정렬해요",
-      "note": "共通の部品",
-      "platforms": [
-        "ios"
-      ]
+      "note": "共通の部品"
     },
     "filter.show_cv": {
       "ja": "CV名を併記",
       "ko": "CV 이름 함께 표시",
-      "note": "共通の部品",
-      "platforms": [
-        "ios"
-      ]
+      "note": "共通の部品"
     },
     "filter.show_empty": {
       "ja": "セトリ情報がないイベントも表示",
@@ -264,34 +269,22 @@
     "filtered.no_events": {
       "ja": "ライブが見つかりません",
       "ko": "라이브를 찾을 수 없어요",
-      "note": "共通の部品",
-      "platforms": [
-        "ios"
-      ]
+      "note": "共通の部品"
     },
     "filtered.no_idols": {
       "ja": "アイドルが見つかりません",
       "ko": "아이돌을 찾을 수 없어요",
-      "note": "共通の部品",
-      "platforms": [
-        "ios"
-      ]
+      "note": "共通の部品"
     },
     "filtered.no_shows": {
       "ja": "公演が見つかりません",
       "ko": "공연을 찾을 수 없어요",
-      "note": "共通の部品",
-      "platforms": [
-        "ios"
-      ]
+      "note": "共通の部品"
     },
     "filtered.no_songs": {
       "ja": "楽曲が見つかりません",
       "ko": "곡을 찾을 수 없어요",
-      "note": "共通の部品",
-      "platforms": [
-        "ios"
-      ]
+      "note": "共通の部品"
     },
     "filtered.shows_at": {
       "args": [
@@ -486,10 +479,7 @@
     "history.field.sort_order": {
       "ja": "並び順",
       "ko": "정렬 순서",
-      "note": "編集履歴の項目の名前",
-      "platforms": [
-        "ios"
-      ]
+      "note": "編集履歴の項目の名前"
     },
     "history.field.start_date": {
       "ja": "開始日",
@@ -558,10 +548,7 @@
     "history.title": {
       "ja": "編集履歴",
       "ko": "편집 기록",
-      "note": "共通の部品",
-      "platforms": [
-        "ios"
-      ]
+      "note": "共通の部品"
     },
     "history.updated": {
       "ja": "内容が更新されました",
@@ -591,6 +578,30 @@
       "ja": "アイドル名 / CV名で検索",
       "ko": "아이돌 이름 / CV 이름으로 검색",
       "note": "検索欄の薄い文字"
+    },
+    "login.community_message": {
+      "ja": "タグ・動画・投票にはログインが必要です。",
+      "ko": "태그를 달거나 영상을 올리거나 투표하려면 로그인해야 해요.",
+      "note": "ログインを促すダイアログの本文",
+      "platforms": [
+        "android"
+      ]
+    },
+    "login.failed": {
+      "ja": "ログインできませんでした。時間をおいてもう一度お試しください",
+      "ko": "로그인하지 못했어요. 잠시 후 다시 시도해 주세요",
+      "note": "ログインに失敗したときの一言",
+      "platforms": [
+        "android"
+      ]
+    },
+    "login.google": {
+      "ja": "Googleでログイン",
+      "ko": "Google로 로그인",
+      "note": "ログインを促すダイアログのボタン",
+      "platforms": [
+        "android"
+      ]
     },
     "login_to_edit.history": {
       "ja": "変更履歴が残り、間違えてもいつでも戻せます",
@@ -649,10 +660,7 @@
     "mastery.unset": {
       "ja": "未設定",
       "ko": "미설정",
-      "note": "習熟度を付けていない状態に戻すボタン",
-      "platforms": [
-        "ios"
-      ]
+      "note": "習熟度を付けていない状態に戻すボタン"
     },
     "more_actions": {
       "ja": "その他の操作",
@@ -665,10 +673,7 @@
     "note": {
       "ja": "メモ",
       "ko": "메모",
-      "note": "見出し・ボタン",
-      "platforms": [
-        "ios"
-      ]
+      "note": "見出し・ボタン"
     },
     "performers.a11y": {
       "args": [
@@ -687,10 +692,7 @@
     "picker.commit": {
       "ja": "決定",
       "ko": "완료",
-      "note": "選んだものを決めるボタン",
-      "platforms": [
-        "ios"
-      ]
+      "note": "選んだものを決めるボタン"
     },
     "picker.done": {
       "ja": "完了",
@@ -793,18 +795,12 @@
     "spotify.failed": {
       "ja": "Spotify で鳴らせませんでした",
       "ko": "Spotify에서 재생하지 못했어요",
-      "note": "共通の部品",
-      "platforms": [
-        "ios"
-      ]
+      "note": "共通の部品"
     },
     "spotify.open": {
       "ja": "Spotify を開く",
       "ko": "Spotify 열기",
-      "note": "共通の部品",
-      "platforms": [
-        "ios"
-      ]
+      "note": "共通の部品"
     },
     "unit.items": {
       "ja": "件",
@@ -817,10 +813,7 @@
     "unit.people": {
       "ja": "人",
       "ko": "명",
-      "note": "数の後ろに付く単位",
-      "platforms": [
-        "ios"
-      ]
+      "note": "数の後ろに付く単位"
     },
     "unit_picker.search_prompt": {
       "ja": "ユニット名で検索",
@@ -841,10 +834,7 @@
       ],
       "ja": "旧: {name}",
       "ko": "옛 이름: {name}",
-      "note": "会場の前の名前",
-      "platforms": [
-        "ios"
-      ]
+      "note": "会場の前の名前"
     },
     "venue_picker.no_match": {
       "args": [
@@ -855,10 +845,7 @@
       ],
       "ja": "「{query}」に一致する会場がありません",
       "ko": "“{query}”에 해당하는 공연장이 없어요",
-      "note": "共通の部品",
-      "platforms": [
-        "ios"
-      ]
+      "note": "共通の部品"
     },
     "venue_picker.search_prompt": {
       "ja": "会場名・旧名・地域で検索",
@@ -871,34 +858,22 @@
     "video.close.a11y": {
       "ja": "小窓を閉じる",
       "ko": "작은 창 닫기",
-      "note": "読み上げ",
-      "platforms": [
-        "ios"
-      ]
+      "note": "読み上げ"
     },
     "video.open_youtube": {
       "ja": "YouTube で開く",
       "ko": "YouTube에서 열기",
-      "note": "共通の部品",
-      "platforms": [
-        "ios"
-      ]
+      "note": "共通の部品"
     },
     "video.resize.a11y": {
       "ja": "大きさを切り替える",
       "ko": "크기 바꾸기",
-      "note": "小窓の大きさ。読み上げ",
-      "platforms": [
-        "ios"
-      ]
+      "note": "小窓の大きさ。読み上げ"
     },
     "video.title": {
       "ja": "参考動画",
       "ko": "참고 영상",
-      "note": "見出し・題の無い動画の名前",
-      "platforms": [
-        "ios"
-      ]
+      "note": "見出し・題の無い動画の名前"
     },
     "watched.edit_shows.a11y": {
       "ja": "視聴した公演を編集",
@@ -916,13 +891,18 @@
         "ios"
       ]
     },
+    "write.mark": {
+      "ja": "マークの切り替え",
+      "ko": "마크 전환",
+      "note": "保存に失敗したときの知らせに入る操作の名前",
+      "platforms": [
+        "android"
+      ]
+    },
     "write.mastery": {
       "ja": "習熟度の記録",
       "ko": "숙련도 기록",
-      "note": "保存できなかった操作の名前",
-      "platforms": [
-        "ios"
-      ]
+      "note": "保存できなかった操作の名前"
     },
     "write.note": {
       "ja": "メモの保存",

@@ -32,6 +32,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.designsystem.ImasIconButton
 import com.fugaif.imaslivedb.ui.designsystem.ImasIconButtonStyle
 import com.fugaif.imaslivedb.ui.theme.DS
@@ -127,7 +129,7 @@ fun SocialShareMenu(
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             leadingItems { expanded = false }
             DropdownMenuItem(
-                text = { Text("X にポスト") },
+                text = { Text(L10n.Events.sharePostToX.resolve()) },
                 leadingIcon = { Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null) },
                 onClick = {
                     expanded = false
@@ -135,7 +137,7 @@ fun SocialShareMenu(
                 }
             )
             DropdownMenuItem(
-                text = { Text("その他でシェア") },
+                text = { Text(L10n.Events.shareOther.resolve()) },
                 leadingIcon = { Icon(Icons.Filled.Share, contentDescription = null) },
                 onClick = {
                     expanded = false
@@ -150,7 +152,7 @@ fun SocialShareMenu(
 @Composable
 fun SocialShareIconButton(
     payload: SharePayload,
-    contentDescription: String = "シェア",
+    contentDescription: String = L10n.Events.shareButtonA11y.resolve(),
     style: ImasIconButtonStyle = ImasIconButtonStyle.PLAIN,
     leadingItems: @Composable ColumnScope.(close: () -> Unit) -> Unit = {}
 ) {

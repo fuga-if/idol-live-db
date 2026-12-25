@@ -84,6 +84,8 @@ import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.OndemandVideo
 import androidx.compose.material.icons.filled.Album
 import androidx.compose.material.icons.filled.FormatQuote
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.designsystem.ImasTicket
 import com.fugaif.imaslivedb.ui.designsystem.ImasTicketRow
 import com.fugaif.imaslivedb.ui.designsystem.ImasButton
@@ -108,25 +110,25 @@ internal fun ResearchShortcutGroup(
     onNavigateToLyricCoverage: () -> Unit
 ) {
     val articleNavigator = LocalArticleNavigator.current
-    ImasShortcutGroup("しらべる") {
-        ImasShortcutTile(Icons.Filled.BarChart, "統計", seed = pickSeed, onClick = onNavigateToStats)
+    ImasShortcutGroup(L10n.Produce.explore.resolve()) {
+        ImasShortcutTile(Icons.Filled.BarChart, L10n.Produce.exploreStats.resolve(), seed = pickSeed, onClick = onNavigateToStats)
         // 年表は担当アイドルのブランドから開く (見たい歴史はたいてい担当の歴史)。
-        ImasShortcutTile(Icons.Filled.Timeline, "年表", seed = pickSeed, onClick = onNavigateToTimeline)
+        ImasShortcutTile(Icons.Filled.Timeline, L10n.Produce.exploreTimeline.resolve(), seed = pickSeed, onClick = onNavigateToTimeline)
         if (articleNavigator != null) {
-            ImasShortcutTile(Icons.AutoMirrored.Outlined.MenuBook, "用語辞典", seed = pickSeed, onClick = { articleNavigator.openGlossary() })
+            ImasShortcutTile(Icons.AutoMirrored.Outlined.MenuBook, L10n.Produce.exploreGlossary.resolve(), seed = pickSeed, onClick = { articleNavigator.openGlossary() })
         }
         // 歌詞タブと同じ根拠 (JASRAC 許諾) で出し分ける。歌詞が出ないビルドでは
         // コールガイドを書く場所そのものが無いので、入口も出さない。
         if (LyricsFeature.isAvailable) {
-            ImasShortcutTile(Icons.Filled.Campaign, "コールガイド", seed = pickSeed, onClick = onNavigateToCallGuide)
+            ImasShortcutTile(Icons.Filled.Campaign, L10n.Produce.exploreCallGuide.resolve(), seed = pickSeed, onClick = onNavigateToCallGuide)
         }
         if (LyricsFeature.acceptsSubmissions) {
-            ImasShortcutTile(Icons.Filled.FormatQuote, "歌詞の投稿状況", seed = pickSeed, onClick = onNavigateToLyricCoverage)
+            ImasShortcutTile(Icons.Filled.FormatQuote, L10n.Produce.exploreLyricCoverage.resolve(), seed = pickSeed, onClick = onNavigateToLyricCoverage)
         }
-        ImasShortcutTile(Icons.Filled.LocalFireDepartment, "タグ", seed = pickSeed, onClick = onNavigateToTagActivity)
-        ImasShortcutTile(Icons.Filled.History, "動き", seed = pickSeed, onClick = onNavigateToEditHistory)
+        ImasShortcutTile(Icons.Filled.LocalFireDepartment, L10n.Produce.exploreTags.resolve(), seed = pickSeed, onClick = onNavigateToTagActivity)
+        ImasShortcutTile(Icons.Filled.History, L10n.Produce.shortcutEdits.resolve(), seed = pickSeed, onClick = onNavigateToEditHistory)
         // iOS のタグの行き先 (TagActivityView) から辿るタグ一覧。Android はここから開く。
-        ImasShortcutTile(Icons.Filled.Sell, "タグ一覧", seed = pickSeed, onClick = onNavigateToTagList)
+        ImasShortcutTile(Icons.Filled.Sell, L10n.Produce.shortcutTags.resolve(), seed = pickSeed, onClick = onNavigateToTagList)
     }
 }
 
@@ -154,17 +156,17 @@ internal fun ActivitySection(
     onDiscOwnedClick: () -> Unit
 ) {
     val tiles = listOf(
-        ActivityTile(Icons.Filled.Mic, "${state.attendedCount}", "参加ライブ", onAttendedClick),
-        ActivityTile(Icons.Filled.Star, "${state.favoriteCount}", "お気に入り", onFavoritesClick),
-        ActivityTile(Icons.AutoMirrored.Filled.ListAlt, "${state.contributionCount}", "投稿", onContributionsClick),
-        ActivityTile(Icons.Filled.HowToVote, "${state.voteCount}", "投票", onVotesClick),
-        ActivityTile(Icons.Filled.MusicNote, "${state.collectedCount}", "回収", onCollectedClick),
-        ActivityTile(Icons.Filled.BarChart, "${state.masteryCount}", "習熟度", onMasteryClick),
+        ActivityTile(Icons.Filled.Mic, "${state.attendedCount}", L10n.Produce.recordsAttended.resolve(), onAttendedClick),
+        ActivityTile(Icons.Filled.Star, "${state.favoriteCount}", L10n.Produce.recordsFavorites.resolve(), onFavoritesClick),
+        ActivityTile(Icons.AutoMirrored.Filled.ListAlt, "${state.contributionCount}", L10n.Produce.recordsContributions.resolve(), onContributionsClick),
+        ActivityTile(Icons.Filled.HowToVote, "${state.voteCount}", L10n.Produce.recordsVotes.resolve(), onVotesClick),
+        ActivityTile(Icons.Filled.MusicNote, "${state.collectedCount}", L10n.Produce.recordsCollected.resolve(), onCollectedClick),
+        ActivityTile(Icons.Filled.BarChart, "${state.masteryCount}", L10n.Produce.recordsMastery.resolve(), onMasteryClick),
         // 件数ではなく金額を出す — 「いくら使ったか」は件数では読めない。
-        ActivityTile(Icons.Filled.AttachMoney, state.ledgerTotalLabel, "収支", onLedgerClick),
-        ActivityTile(Icons.Filled.Inbox, "${state.cardCaseCount}", "名刺入れ", onCardCaseClick)
+        ActivityTile(Icons.Filled.AttachMoney, state.ledgerTotalLabel, L10n.Produce.recordsLedger.resolve(), onLedgerClick),
+        ActivityTile(Icons.Filled.Inbox, "${state.cardCaseCount}", L10n.Produce.recordsCardCase.resolve(), onCardCaseClick)
     )
-    ImasSection("あなたの記録", style = ImasSectionHeaderStyle.SMALL) {
+    ImasSection(L10n.Produce.records.resolve(), style = ImasSectionHeaderStyle.SMALL) {
         // 数の格子・手応えのカード・プレイリストの行は、どれも角丸の面 1 枚ずつ。面どうしは同じ間隔で積む
         // (ImasSection は中身を詰めて重ねるので、ここで間を取らないと面がくっついて見える)。
         Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
@@ -186,8 +188,8 @@ internal fun ActivitySection(
             if (lyrics != null && lyrics.newPublishedCount > 0) {
                 ImasEntryCard(
                     icon = Icons.Filled.FormatQuote,
-                    title = "あなたが投稿した歌詞が ${lyrics.newPublishedCount} 曲公開されました",
-                    preview = if (lyrics.likeTotal > 0) "ここ好き ${lyrics.likeTotal}" else null,
+                    title = L10n.Produce.feedbackLyricsPublished(count = lyrics.newPublishedCount).resolve(),
+                    preview = if (lyrics.likeTotal > 0) L10n.Produce.feedbackLyricLikes(count = lyrics.likeTotal).resolve() else null,
                     seed = state.pickSeed,
                     onClick = onContributionsClick
                 )
@@ -195,7 +197,7 @@ internal fun ActivitySection(
             if (feedback != null && feedback.newGoodTotal > 0) {
                 ImasEntryCard(
                     icon = Icons.Filled.ThumbUp,
-                    title = "あなたの編集に Good が ${feedback.newGoodTotal} 件届きました",
+                    title = L10n.Produce.feedbackGoods(count = feedback.newGoodTotal).resolve(),
                     preview = feedback.goods.firstOrNull { it.newGoodCount > 0 }?.summary,
                     seed = state.pickSeed,
                     onClick = onContributionsClick
@@ -205,8 +207,8 @@ internal fun ActivitySection(
             if (reach != null && reach.viewers > 0) {
                 ImasEntryCard(
                     icon = Icons.Filled.Visibility,
-                    title = "先週、あなたが入れたセトリが のべ ${reach.viewers} 人に見られました",
-                    preview = "${reach.shows} 公演のセトリ",
+                    title = L10n.Produce.feedbackSetlistViewersPlain(n = reach.viewers).resolve(),
+                    preview = L10n.Produce.feedbackSetlistShows(count = reach.shows).resolve(),
                     seed = state.pickSeed,
                     onClick = onContributionsClick
                 )
@@ -215,24 +217,24 @@ internal fun ActivitySection(
             ImasCardList {
                 // 視聴・円盤は参加 (回収) と別の記録なので、数の格子には混ぜず行で並べる (iOS と同じ)。
                 ImasNavRow(
-                    title = "視聴したライブ",
-                    subtitle = "アーカイブ・円盤・レンタルで見たライブ",
+                    title = L10n.Produce.watchedTitle.resolve(),
+                    subtitle = L10n.Produce.watchedSubtitle.resolve(),
                     icon = Icons.Filled.OndemandVideo,
                     seed = state.pickSeed,
                     value = "${state.watchedCount}",
                     onClick = onWatchedClick
                 )
                 ImasNavRow(
-                    title = "円盤を持っているライブ",
-                    subtitle = "Blu-ray・DVD を持っているライブ",
+                    title = L10n.Produce.discTitle.resolve(),
+                    subtitle = L10n.Produce.discSubtitle.resolve(),
                     icon = Icons.Filled.Album,
                     seed = state.pickSeed,
                     value = "${state.discOwnedCount}",
                     onClick = onDiscOwnedClick
                 )
                 ImasNavRow(
-                    title = "プレイリスト",
-                    subtitle = "曲を並べて Apple Music で続けて聴く",
+                    title = L10n.Produce.playlists.resolve(),
+                    subtitle = L10n.Produce.playlistsSubtitle.resolve(),
                     icon = Icons.Filled.MusicNote,
                     seed = state.pickSeed,
                     onClick = onPlaylistsClick

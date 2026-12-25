@@ -31,6 +31,7 @@ use std::collections::{HashMap, HashSet};
 use crate::domain::attendance::{attendance_types, LOCAL_ATTENDANCE};
 use crate::domain::card_meetings::CardMeetingRecord;
 use crate::domain::collection_gap::{collection_attendance_types, is_real_live};
+use crate::domain::display_language::{tr, trf};
 use crate::domain::event_list_queries::AttendanceMarkRecord;
 use crate::domain::glowsticks::{glowstick_counts, GlowstickMark};
 use crate::domain::idol_facets::PREFECTURES;
@@ -417,8 +418,8 @@ fn show_rows(
                 venue: first.venue.clone(),
                 brand_id: show_brand(snap, shows[0]),
                 stream_label: match local {
-                    0 => Some("配信".to_string()),
-                    n if n < shows.len() => Some("一部配信".to_string()),
+                    0 => Some(tr("配信").to_string()),
+                    n if n < shows.len() => Some(tr("一部配信").to_string()),
                     _ => None,
                 },
             }
@@ -562,9 +563,9 @@ pub fn year_report(snap: &Snapshot, input: &YearReportInput) -> YearReport {
     let local_count = year_shows.iter().filter(|&&s| is_local(s)).count() as u32;
     let stream_count = show_count - local_count;
     let shows_caption = match (local_count, stream_count) {
-        (_, 0) => "公演 · すべて現地".to_string(),
-        (0, _) => "公演 · すべて配信".to_string(),
-        (l, s) => format!("公演 · 現地 {l} · 配信 {s}"),
+        (_, 0) => tr("公演 · すべて現地").to_string(),
+        (0, _) => tr("公演 · すべて配信").to_string(),
+        (l, s) => trf("公演 · 現地 {local} · 配信 {stream}", &[("local", &l), ("stream", &s)]),
     };
     let brand_ids: Vec<String> = {
         let year_brands: Vec<String> = year_shows
@@ -629,16 +630,16 @@ pub fn year_report(snap: &Snapshot, input: &YearReportInput) -> YearReport {
     let venue_count = venue_rows.len() as u32;
     let travel_title = match prefectures.len() {
         0 if venue_count == 0 => String::new(),
-        0 => format!("{venue_count} 会場へ"),
-        1 => format!("{}の {venue_count} 会場へ", prefectures[0].name),
-        n => format!("{n} 都道府県、{venue_count} 会場へ"),
+        0 => trf("{n} 会場へ", &[("n", &venue_count)]),
+        1 => trf("{pref}の {n} 会場へ", &[("pref", &prefectures[0].name), ("n", &venue_count)]),
+        n => trf("{n} 都道府県、{venues} 会場へ", &[("n", &n), ("venues", &venue_count)]),
     };
     let travel_note = venue_rows
         .iter()
         .enumerate()
         .filter(|(_, (.., n))| *n >= 2)
         .max_by(|(ia, (.., a)), (ib, (.., b))| a.cmp(b).then(ib.cmp(ia)))
-        .map(|(_, (_, name, _, n))| format!("最多 {name} {n} 回"));
+        .map(|(_, (_, name, _, n))| trf("最多 {name} {n} 回", &[("name", &name), ("n", &n)]));
     // sort_by は安定なので、同数は初めて行った順のまま。
     let mut venues: Vec<(String, Option<String>, u32)> = venue_rows
         .into_iter()
@@ -775,9 +776,9 @@ pub fn year_report(snap: &Snapshot, input: &YearReportInput) -> YearReport {
     let first_live_song_count = songs_in(&mut year_shows.iter().copied().filter(|&s| is_local(s)))
         .difference(&heard_live_before)
         .count() as u32;
-    let mut song_note_parts = vec![format!("はじめて生で聴いた曲 {first_live_song_count} 曲")];
+    let mut song_note_parts = vec![trf("はじめて生で聴いた曲 {n} 曲", &[("n", &first_live_song_count)])];
     if !oshi.is_empty() {
-        song_note_parts.push(format!("担当の歌 {oshi_song_count} 回"));
+        song_note_parts.push(trf("担当の歌 {n} 回", &[("n", &oshi_song_count)]));
     }
     let song_note = song_note_parts.join(" · ");
 
@@ -964,7 +965,7 @@ pub fn year_report(snap: &Snapshot, input: &YearReportInput) -> YearReport {
             YearReportCardShow {
                 rank: 0,
                 show_id: String::new(),
-                title: CARDS_WITHOUT_SHOW.into(),
+                title: tr(CARDS_WITHOUT_SHOW).into(),
                 brand_id: None,
                 count: unlinked,
             },
@@ -979,9 +980,9 @@ pub fn year_report(snap: &Snapshot, input: &YearReportInput) -> YearReport {
     // 画像と「ぜんぶ」の見出し
     let is_empty = show_count == 0;
     let region_unit = if prefectures.iter().any(|p| p.code == 1) {
-        "都道府県"
+        tr("都道府県")
     } else {
-        "都府県"
+        tr("都府県")
     };
     let money_total = expense_total.filter(|&t| t > 0);
     let yen = |amount: i64| format_yen(amount).trim_start_matches('¥').to_string();
@@ -995,46 +996,46 @@ pub fn year_report(snap: &Snapshot, input: &YearReportInput) -> YearReport {
     if !is_empty {
         share_cards.push(card(
             YearShareCardKind::Shows,
-            "参加した公演",
+            tr("参加した公演"),
             show_count.to_string(),
-            "公演",
+            tr("公演"),
         ));
         if let Some(song) = &top_song {
             share_cards.push(card(
                 YearShareCardKind::Songs,
-                "いちばん聴いた曲",
+                tr("いちばん聴いた曲"),
                 song.count.to_string(),
-                "回",
+                tr("回"),
             ));
         }
         if let Some(idol) = idols.first() {
             share_cards.push(card(
                 YearShareCardKind::Idols,
-                "いちばん会えたアイドル",
+                tr("いちばん会えたアイドル"),
                 idol.count.to_string(),
-                "公演",
+                tr("公演"),
             ));
         }
         if collected_song_count > 0 {
             share_cards.push(card(
                 YearShareCardKind::Collected,
-                "はじめて回収した曲",
+                tr("はじめて回収した曲"),
                 collected_song_count.to_string(),
-                "曲",
+                tr("曲"),
             ));
         }
         if let Some(total) = money_total {
             share_cards.push(card(
                 YearShareCardKind::Money,
-                "使った金額",
+                tr("使った金額"),
                 yen(total),
-                "円",
+                tr("円"),
             ));
         }
         if !prefectures.is_empty() {
             share_cards.push(card(
                 YearShareCardKind::Travel,
-                &format!("遠征した{region_unit}"),
+                &trf("遠征した{region}", &[("region", &region_unit)]),
                 prefectures.len().to_string(),
                 region_unit,
             ));
@@ -1042,17 +1043,17 @@ pub fn year_report(snap: &Snapshot, input: &YearReportInput) -> YearReport {
         if glowstick_total > 0 {
             share_cards.push(card(
                 YearShareCardKind::Glowsticks,
-                "折った UO",
+                tr("折った UO"),
                 glowstick_total.to_string(),
-                "本",
+                tr("本"),
             ));
         }
         if exchanged_card_count > 0 {
             share_cards.push(card(
                 YearShareCardKind::Cards,
-                "交換した P名刺",
+                tr("交換した P名刺"),
                 exchanged_card_count.to_string(),
-                "枚",
+                tr("枚"),
             ));
         }
     }
@@ -1066,64 +1067,64 @@ pub fn year_report(snap: &Snapshot, input: &YearReportInput) -> YearReport {
     if !is_empty {
         detail_sections.push(section(
             YearDetailKind::Shows,
-            "参加した公演",
+            tr("参加した公演"),
             show_count.to_string(),
-            "公演",
+            tr("公演"),
         ));
         if heard_song_count > 0 {
             detail_sections.push(section(
                 YearDetailKind::Songs,
-                "聴いた曲",
+                tr("聴いた曲"),
                 heard_song_count.to_string(),
-                "曲",
+                tr("曲"),
             ));
         }
         if !idols.is_empty() {
             detail_sections.push(section(
                 YearDetailKind::Idols,
-                "会えたアイドル",
+                tr("会えたアイドル"),
                 idols.len().to_string(),
-                "人",
+                tr("人"),
             ));
         }
         if let Some(total) = money_total {
             detail_sections.push(section(
                 YearDetailKind::Money,
-                "使った金額",
+                tr("使った金額"),
                 yen(total),
-                "円",
+                tr("円"),
             ));
         }
         if !venues.is_empty() {
             detail_sections.push(section(
                 YearDetailKind::Venues,
-                "行った会場",
+                tr("行った会場"),
                 venues.len().to_string(),
-                "会場",
+                tr("会場"),
             ));
         }
         if glowstick_total > 0 {
             detail_sections.push(section(
                 YearDetailKind::Glowsticks,
-                "折った UO",
+                tr("折った UO"),
                 glowstick_total.to_string(),
-                "本",
+                tr("本"),
             ));
         }
         if exchanged_card_count > 0 {
             detail_sections.push(section(
                 YearDetailKind::Cards,
-                "交換した P名刺",
+                tr("交換した P名刺"),
                 exchanged_card_count.to_string(),
-                "枚",
+                tr("枚"),
             ));
         }
         if collected_song_count > 0 {
             detail_sections.push(section(
                 YearDetailKind::Collected,
-                "はじめて回収した曲",
+                tr("はじめて回収した曲"),
                 collected_song_count.to_string(),
-                "曲",
+                tr("曲"),
             ));
         }
     }
@@ -1151,7 +1152,7 @@ pub fn year_report(snap: &Snapshot, input: &YearReportInput) -> YearReport {
         year,
         is_empty,
         pages,
-        imprint: format!("P 活動報告 · {year}"),
+        imprint: trf("P 活動報告 · {year}", &[("year", &year)]),
         name: (!name.is_empty()).then(|| name.to_string()),
         brand_ids,
         show_rows,
@@ -1159,7 +1160,7 @@ pub fn year_report(snap: &Snapshot, input: &YearReportInput) -> YearReport {
         show_count,
         local_count,
         stream_count,
-        shows_title: format!("{year} 年に参加した公演"),
+        shows_title: trf("{year} 年に参加した公演", &[("year", &year)]),
         shows_caption,
         prefectures,
         venue_count,
@@ -1190,7 +1191,7 @@ pub fn year_report(snap: &Snapshot, input: &YearReportInput) -> YearReport {
         share_cards,
         share_max_cards: YEAR_SHARE_MAX_CARDS,
         share_text: format!("#P活動報告{year} {HASHTAG}\n{WEB_ORIGIN}/"),
-        detail_title: format!("{year} 年のぜんぶ"),
+        detail_title: trf("{year} 年のぜんぶ", &[("year", &year)]),
         detail_sections,
     }
 }

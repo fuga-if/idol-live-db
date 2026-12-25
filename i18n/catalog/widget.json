@@ -70,10 +70,7 @@
       ],
       "ja": "あと{days}日",
       "ko": "{days}일 남음",
-      "note": "次のライブまでの残り",
-      "platforms": [
-        "ios"
-      ]
+      "note": "次のライブまでの残り"
     },
     "next_live.description": {
       "ja": "直近のライブまでのカウントダウンを表示します。",
@@ -86,18 +83,12 @@
     "next_live.empty": {
       "ja": "次のライブ情報なし",
       "ko": "다음 라이브 정보 없음",
-      "note": "次のライブが無いとき",
-      "platforms": [
-        "ios"
-      ]
+      "note": "次のライブが無いとき"
     },
     "next_live.title": {
       "ja": "次のライブ",
       "ko": "다음 라이브",
-      "note": "次のライブのウィジェットの名前と見出し",
-      "platforms": [
-        "ios"
-      ]
+      "note": "次のライブのウィジェットの名前と見出し"
     },
     "next_live.today": {
       "ja": "今日！",
@@ -107,12 +98,25 @@
         "ios"
       ]
     },
+    "next_live.today_short": {
+      "ja": "今日",
+      "ko": "오늘",
+      "note": "次のライブまでの残り (当日。Android)",
+      "platforms": [
+        "android"
+      ]
+    },
     "oshi.add_image": {
       "ja": "アプリで画像を追加",
       "ko": "앱에서 이미지 추가",
+      "note": "担当の画像のウィジェットに画像が無いとき"
+    },
+    "oshi.add_image_hint": {
+      "ja": "アイドル詳細から取り込めます",
+      "ko": "아이돌 상세에서 가져올 수 있어요",
       "note": "担当の画像のウィジェットに画像が無いとき",
       "platforms": [
-        "ios"
+        "android"
       ]
     },
     "oshi.choose": {
@@ -121,6 +125,46 @@
       "note": "担当の画像のウィジェットで担当を選んでいないとき",
       "platforms": [
         "ios"
+      ]
+    },
+    "oshi.configure.empty.message": {
+      "ja": "アプリのアイドル詳細から画像を取り込むと、ここに並びます。",
+      "ko": "앱의 아이돌 상세에서 이미지를 가져오면 여기에 표시돼요.",
+      "note": "担当の画像のウィジェットの設定画面 (Android)",
+      "platforms": [
+        "android"
+      ]
+    },
+    "oshi.configure.empty.title": {
+      "ja": "表示できるアイドルがいません。",
+      "ko": "표시할 수 있는 아이돌이 없어요.",
+      "note": "担当の画像のウィジェットの設定画面 (Android)",
+      "platforms": [
+        "android"
+      ]
+    },
+    "oshi.configure.note": {
+      "ja": "ウィジェットに出すアイドルを選びます。画像を取り込んであるアイドルが並びます。",
+      "ko": "위젯에 보여 줄 아이돌을 골라요. 이미지를 가져온 아이돌이 표시돼요.",
+      "note": "担当の画像のウィジェットの設定画面 (Android)",
+      "platforms": [
+        "android"
+      ]
+    },
+    "oshi.configure.search": {
+      "ja": "名前・ブランドで絞り込む",
+      "ko": "이름·브랜드로 찾기",
+      "note": "担当の画像のウィジェットの設定画面 (Android)",
+      "platforms": [
+        "android"
+      ]
+    },
+    "oshi.configure.title": {
+      "ja": "担当を選ぶ",
+      "ko": "담당 고르기",
+      "note": "担当の画像のウィジェットの設定画面 (Android)",
+      "platforms": [
+        "android"
       ]
     },
     "oshi.launch.description": {
@@ -166,18 +210,12 @@
     "ticket.empty": {
       "ja": "締切近いチケットなし",
       "ko": "마감이 가까운 티켓 없음",
-      "note": "チケット締切のウィジェットに出すものが無いとき",
-      "platforms": [
-        "ios"
-      ]
+      "note": "チケット締切のウィジェットに出すものが無いとき"
     },
     "ticket.title": {
       "ja": "チケット締切",
       "ko": "티켓 마감",
-      "note": "チケット締切のウィジェットの名前と見出し",
-      "platforms": [
-        "ios"
-      ]
+      "note": "チケット締切のウィジェットの名前と見出し"
     },
     "today_song.description": {
       "ja": "日替わりで1曲をピックして表示します。",
@@ -190,18 +228,20 @@
     "today_song.preparing": {
       "ja": "今日の1曲を準備中",
       "ko": "오늘의 한 곡 준비 중",
-      "note": "まだ曲が決まっていないとき",
+      "note": "まだ曲が決まっていないとき"
+    },
+    "today_song.preparing_hint": {
+      "ja": "データの取得が終わると出ます",
+      "ko": "데이터를 다 받으면 보여요",
+      "note": "今日の1曲がまだ無いときの説明",
       "platforms": [
-        "ios"
+        "android"
       ]
     },
     "today_song.title": {
       "ja": "今日の1曲",
       "ko": "오늘의 한 곡",
-      "note": "今日の1曲のウィジェットの名前と見出し",
-      "platforms": [
-        "ios"
-      ]
+      "note": "今日の1曲のウィジェットの名前と見出し"
     }
   }
 }

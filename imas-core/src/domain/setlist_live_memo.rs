@@ -14,8 +14,9 @@
 //!
 //! メモそのものの保存と送信 (`POST /edits`) はアプリが持つ。
 
+use crate::domain::display_language::{tr, trf};
 use crate::domain::event_detail_queries::show_presence;
-use crate::domain::setlist_sections::ENCORE_LABEL;
+use crate::domain::setlist_sections::{display_heading, DOUBLE_ENCORE_LABEL, ENCORE_LABEL, TRIPLE_ENCORE_LABEL};
 use crate::domain::show_page::{show_page_tabs, ShowPageTab, ShowPageTabItem};
 use crate::domain::snapshot::Snapshot;
 use std::collections::{BTreeSet, HashSet};
@@ -144,28 +145,32 @@ pub struct LiveMemoTexts {
 /// 画面の文言 (iOS / Android で同じ言葉にする)。
 pub fn live_memo_texts() -> LiveMemoTexts {
     LiveMemoTexts {
-        entry_title: "セトリはまだありません".into(),
-        entry_message: "見ながら曲をメモしておくと、\n終演後にそのまま反映できます。".into(),
-        entry_button: "セトリをメモする".into(),
-        entry_resume_button: "メモの続きを書く".into(),
-        memo_title: "セトリをメモ".into(),
-        saved: "保存済み".into(),
+        entry_title: tr("セトリはまだありません").into(),
+        entry_message: format!(
+            "{}\n{}",
+            tr("見ながら曲をメモしておくと、"),
+            tr("終演後にそのまま反映できます。")
+        ),
+        entry_button: tr("セトリをメモする").into(),
+        entry_resume_button: tr("メモの続きを書く").into(),
+        memo_title: tr("セトリをメモ").into(),
+        saved: tr("保存済み").into(),
         mc: MC_LABEL.into(),
-        encore: ENCORE_LABEL.into(),
-        announcement: ANNOUNCEMENT_LABEL.into(),
-        costume_change: COSTUME_CHANGE_LABEL.into(),
-        note_placeholder: "補足 (例: Piano ver.・サプライズ)".into(),
-        units_heading: "ユニットで選ぶ".into(),
-        pick_individually: "ひとりずつ選ぶ".into(),
-        reset_singers: "元の歌唱メンバーに戻す".into(),
-        undo: "1つ戻す".into(),
-        search_placeholder: "曲名やよみで探す".into(),
-        search_heading: "探した曲".into(),
-        to_review: "確認へ".into(),
-        review_title: "反映する前の確認".into(),
-        review_note: "歌った人は元の歌唱メンバーで入れてあります。違う曲だけ直してください。".into(),
-        pick_singers: "歌った人を選ぶ".into(),
-        submit: "まとめて反映する".into(),
+        encore: tr(ENCORE_LABEL).into(),
+        announcement: tr(ANNOUNCEMENT_LABEL).into(),
+        costume_change: tr(COSTUME_CHANGE_LABEL).into(),
+        note_placeholder: tr("補足 (例: Piano ver.・サプライズ)").into(),
+        units_heading: tr("ユニットで選ぶ").into(),
+        pick_individually: tr("ひとりずつ選ぶ").into(),
+        reset_singers: tr("元の歌唱メンバーに戻す").into(),
+        undo: tr("1つ戻す").into(),
+        search_placeholder: tr("曲名やよみで探す").into(),
+        search_heading: tr("探した曲").into(),
+        to_review: tr("確認へ").into(),
+        review_title: tr("反映する前の確認").into(),
+        review_note: tr("歌った人は元の歌唱メンバーで入れてあります。違う曲だけ直してください。").into(),
+        pick_singers: tr("歌った人を選ぶ").into(),
+        submit: tr("まとめて反映する").into(),
     }
 }
 
@@ -180,18 +185,26 @@ pub fn live_memo_available(show_date: &str, today: &str, has_setlist: bool, is_a
 pub fn live_memo_show_tabs(is_upcoming: bool, has_setlist: bool, memo_available: bool) -> Vec<ShowPageTabItem> {
     let mut tabs = show_page_tabs(is_upcoming, has_setlist);
     if memo_available && !tabs.iter().any(|t| t.tab == ShowPageTab::Setlist) {
-        tabs.insert(0, ShowPageTabItem { tab: ShowPageTab::Setlist, label: "セットリスト".into() });
+        tabs.insert(0, ShowPageTabItem { tab: ShowPageTab::Setlist, label: tr("セットリスト").into() });
     }
     tabs
 }
 
-/// n 回目のアンコールの見出し (1 = アンコール、2 = ダブルアンコール、3 = トリプルアンコール)。
+/// n 回目のアンコールの見出し。`setlist_items.section` として送るので日本語のまま (1 = アンコール、2 = ダブルアンコール、3 = トリプルアンコール)。
 fn encore_label(count: u32) -> String {
     match count {
         0 | 1 => ENCORE_LABEL.to_string(),
-        2 => format!("ダブル{ENCORE_LABEL}"),
-        3 => format!("トリプル{ENCORE_LABEL}"),
+        2 => DOUBLE_ENCORE_LABEL.to_string(),
+        3 => TRIPLE_ENCORE_LABEL.to_string(),
         n => format!("{ENCORE_LABEL}{n}"),
+    }
+}
+
+/// [`encore_label`] を画面に出すときの言葉。
+fn encore_heading(count: u32) -> String {
+    match count {
+        0..=3 => display_heading(&encore_label(count)),
+        n => format!("{}{n}", tr(ENCORE_LABEL)),
     }
 }
 
@@ -235,11 +248,11 @@ pub fn live_memo_rows(snap: &Snapshot, show_id: &str, entries: &[LiveMemoEntry])
                     }
                 }
                 LiveMemoEntryKind::Mc => divider(MC_LABEL.into()),
-                LiveMemoEntryKind::Announcement => divider(ANNOUNCEMENT_LABEL.into()),
-                LiveMemoEntryKind::CostumeChange => divider(COSTUME_CHANGE_LABEL.into()),
+                LiveMemoEntryKind::Announcement => divider(tr(ANNOUNCEMENT_LABEL).into()),
+                LiveMemoEntryKind::CostumeChange => divider(tr(COSTUME_CHANGE_LABEL).into()),
                 LiveMemoEntryKind::Encore => {
                     encores += 1;
-                    divider(encore_label(encores))
+                    divider(encore_heading(encores))
                 }
             }
         })
@@ -306,7 +319,7 @@ fn reference_show(snap: &Snapshot, show: u32) -> Option<(u32, String)> {
         .map(|s| {
             let date = &snap.shows[s as usize].date;
             let md = crate::domain::show_page::show_page_day_date(date);
-            (s, format!("{md}の公演"))
+            (s, trf("{md}の公演", &[("md", &md)]))
         })
 }
 
@@ -345,7 +358,7 @@ pub fn live_memo_candidates(
     // 安定ソート: 同じ差なら前の曲が先。
     sung.sort_by_key(|&(index, _)| index.abs_diff(next));
     LiveMemoCandidates {
-        heading: format!("{name} で同じころに歌った曲"),
+        heading: trf("{name} で同じころに歌った曲", &[("name", &name)]),
         songs: sung.into_iter().take(limit as usize).map(|(_, song)| memo_song(snap, song)).collect(),
     }
 }
@@ -404,7 +417,7 @@ pub fn live_memo_draft(snap: &Snapshot, show_id: &str, entries: &[LiveMemoEntry]
             LiveMemoEntryKind::Encore => {
                 encores += 1;
                 rows.push(LiveMemoDraftRow {
-                    divider: Some(encore_label(encores)),
+                    divider: Some(encore_heading(encores)),
                     number: 0,
                     song_id: String::new(),
                     title: String::new(),
@@ -461,7 +474,7 @@ pub fn live_memo_singers_line(snap: &Snapshot, show_id: &str, idol_ids: &[String
         && presence.len() == chosen.len()
         && presence.iter().all(|i| chosen.contains(i))
     {
-        return format!("全員（{}人）", presence.len());
+        return trf("全員（{n}人）", &[("n", &presence.len())]);
     }
     // ユニットのメンバー全員とちょうど一致すればユニット名 (共有画像と同じ判定)。
     if let Some(ui) = (0..snap.units.len() as u32).find(|&ui| {
@@ -475,7 +488,7 @@ pub fn live_memo_singers_line(snap: &Snapshot, show_id: &str, idol_ids: &[String
     let mut rest: Vec<u32> = chosen.iter().copied().filter(|i| !presence.contains(i)).collect();
     rest.sort();
     ordered.extend(rest);
-    ordered.iter().map(|&i| snap.idols[i as usize].name.clone()).collect::<Vec<_>>().join("、")
+    ordered.iter().map(|&i| snap.idols[i as usize].name.clone()).collect::<Vec<_>>().join(tr("、"))
 }
 
 #[cfg(test)]

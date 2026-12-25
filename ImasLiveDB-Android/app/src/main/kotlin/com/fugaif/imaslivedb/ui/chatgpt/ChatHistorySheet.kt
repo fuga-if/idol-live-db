@@ -24,6 +24,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import com.fugaif.imaslivedb.data.chatgpt.ChatSessionStore
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.designsystem.ImasActionRow
 import com.fugaif.imaslivedb.ui.designsystem.ImasActionRowKind
 import com.fugaif.imaslivedb.ui.designsystem.ImasConfirmDestructive
@@ -78,24 +81,24 @@ fun ChatHistorySheet(
     ) {
         ImasFormBackdrop {
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = DS.Space.section)) {
-                ImasSheetToolbar(ImasSheetToolbarKind.Read(onClose = onDismiss), title = "会話の履歴")
+                ImasSheetToolbar(ImasSheetToolbarKind.Read(onClose = onDismiss), title = L10n.Assistant.historyTitle.resolve())
                 when {
                     list == null -> Unit
                     list.isEmpty() -> ImasEmptyState(
                         icon = Icons.Filled.History,
-                        title = "まだ会話がありません",
-                        message = "送った会話は、この端末の中に残ります",
+                        title = L10n.Assistant.historyEmptyTitle.resolve(),
+                        message = L10n.Assistant.historyEmptyMessage.resolve(),
                     )
                     else -> {
                         ImasListSection(
-                            "これまでの会話",
-                            count = "${list.size}件",
-                            footer = "会話はこの端末の中にだけ残ります (バックアップにも入れません)。添えた画像は残しません。行を左に引くと消せます。",
+                            L10n.Assistant.historySection.resolve(),
+                            count = L10n.Assistant.count(count = list.size).resolve(),
+                            footer = L10n.Assistant.historyFooterSwipe.resolve(),
                         ) {
                             list.forEach { summary ->
                                 ImasSwipe(
                                     trailing = listOf(
-                                        ImasSwipeAction(kind = ImasSwipeKind.DELETE, title = "削除") {
+                                        ImasSwipeAction(kind = ImasSwipeKind.DELETE, title = L10n.Design.delete.resolve()) {
                                             scope.launch {
                                                 deleteFiles { ChatSessionStore.delete(context, summary.id) }
                                                 sessions = sessions?.filter { it.id != summary.id }
@@ -117,7 +120,7 @@ fun ChatHistorySheet(
                         }
                         ImasListSection {
                             ImasActionRow(
-                                title = "すべて消す",
+                                title = L10n.Assistant.historyDeleteAll.resolve(),
                                 icon = Icons.Filled.Delete,
                                 kind = ImasActionRowKind.DESTRUCTIVE,
                                 onClick = { confirmsDeleteAll = true },
@@ -129,11 +132,11 @@ fun ChatHistorySheet(
         }
     }
     ImasConfirmDestructive(
-        title = "これまでの会話をすべて消しますか？",
+        title = L10n.Assistant.historyDeleteConfirm.resolve(),
         isPresented = confirmsDeleteAll,
         onDismiss = { confirmsDeleteAll = false },
-        actionTitle = "すべて消す",
-        dismissTitle = "やめる",
+        actionTitle = L10n.Assistant.historyDeleteAll.resolve(),
+        dismissTitle = L10n.Assistant.stop.resolve(),
         onConfirm = {
             val ids = sessions.orEmpty().map { it.id }
             scope.launch {
@@ -147,5 +150,5 @@ fun ChatHistorySheet(
 
 private fun subtitle(summary: ChatSessionSummary): String {
     val date = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(summary.updatedAt * 1000))
-    return "$date・${summary.turnCount} 往復"
+    return L10n.Assistant.historySubtitle(date = date, turns = summary.turnCount.toInt()).text()
 }

@@ -7,7 +7,8 @@
 //! 画面は文言と描画だけを持つ。髪色の見本の色・項目の並び・どの項目が「同じ髪型の一覧」へ行けるかはここで決める。
 
 use crate::domain::call_sheet::{idol_call_summary, IdolCallSummary};
-use crate::domain::idol_facets::{EYE_COLORS, HAIR_COLORS};
+use crate::domain::display_language::{tr, trf};
+use crate::domain::idol_facets::{BANGS, EYE_COLORS, HAIR_ACCESSORIES, HAIR_COLORS, HAIR_LENGTHS};
 use crate::domain::personas::{self, Form};
 use crate::domain::snapshot::{IdolHairstyleRow, Snapshot};
 
@@ -99,11 +100,11 @@ pub fn idol_look(snap: &Snapshot, idol_id: &str) -> IdolLook {
     // 髪型によらない項目。眼鏡は「かけている」ときだけ出す (かけていないのは書くほどのことでない)。
     let mut shared: Vec<IdolLookItem> = Vec::new();
     if facet_values("glasses").iter().any(|v| matches!(v.as_str(), "true" | "1")) {
-        shared.push(item(IdolLookItemKind::Glasses, "眼鏡", vec!["かけている".to_string()]));
+        shared.push(item(IdolLookItemKind::Glasses, tr("眼鏡"), vec![tr("かけている").to_string()]));
     }
-    let eyes: Vec<String> = facet_values("eye_color").into_iter().filter(|v| EYE_COLORS.contains(&v.as_str())).take(1).collect();
+    let eyes: Vec<String> = facet_values("eye_color").into_iter().filter(|v| EYE_COLORS.contains(&v.as_str())).take(1).map(|v| display_word(EYE_COLORS, &v)).collect();
     if !eyes.is_empty() {
-        shared.push(item(IdolLookItemKind::EyeColor, "目の色", eyes));
+        shared.push(item(IdolLookItemKind::EyeColor, tr("目の色"), eyes));
     }
 
     let mut rows: Vec<&IdolHairstyleRow> = snap
@@ -129,6 +130,15 @@ pub fn idol_look(snap: &Snapshot, idol_id: &str) -> IdolLook {
     IdolLook { versions }
 }
 
+/// 語彙にある値を表示言語で。語彙に無い値はそのまま。
+fn display_word(vocabulary: &'static [&'static str], value: &str) -> String {
+    vocabulary.iter().find(|v| **v == value).map_or_else(|| value.to_string(), |v| tr(v).to_string())
+}
+
+fn words(vocabulary: &'static [&'static str], values: Vec<String>) -> Vec<String> {
+    values.iter().map(|v| display_word(vocabulary, v)).collect()
+}
+
 fn item(kind: IdolLookItemKind, label: &str, values: Vec<String>) -> IdolLookItem {
     IdolLookItem { kind, label: label.to_string(), values, opens_idol_list: kind == IdolLookItemKind::HairStyle }
 }
@@ -143,9 +153,14 @@ fn version_of(r: &IdolHairstyleRow, shared: &[IdolLookItem]) -> IdolLookVersion 
     let swatches: Vec<IdolLookSwatch> = colors
         .iter()
         .filter(|c| HAIR_COLORS.contains(c))
-        .filter_map(|c| hair_color_hex(c).map(|hex| IdolLookSwatch { name: c.to_string(), hex: hex.to_string() }))
+        .filter_map(|c| hair_color_hex(c).map(|hex| IdolLookSwatch { name: display_word(HAIR_COLORS, c), hex: hex.to_string() }))
         .collect();
-    let swatch_caption = if colors.is_empty() { String::new() } else { format!("髪色 {}", colors.join("／")) };
+    let swatch_caption = if colors.is_empty() {
+        String::new()
+    } else {
+        let names: Vec<String> = colors.iter().map(|c| display_word(HAIR_COLORS, c)).collect();
+        trf("髪色 {colors}", &[("colors", &names.join("／"))])
+    };
 
     let mut items = Vec::new();
     let one = |v: &Option<String>| -> Vec<String> {
@@ -153,10 +168,11 @@ fn version_of(r: &IdolHairstyleRow, shared: &[IdolLookItem]) -> IdolLookVersion 
     };
     let many = |v: &[String]| -> Vec<String> { v.iter().map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).collect() };
     for (kind, label, values) in [
-        (IdolLookItemKind::HairLength, "長さ", one(&r.hair_length)),
-        (IdolLookItemKind::HairStyle, "髪型", many(&r.styles)),
-        (IdolLookItemKind::Bangs, "前髪", one(&r.bangs)),
-        (IdolLookItemKind::HairAccessory, "髪飾り", many(&r.accessories)),
+        (IdolLookItemKind::HairLength, tr("長さ"), words(HAIR_LENGTHS, one(&r.hair_length))),
+        // 髪型の値は「同じ髪型のアイドル」を引く鍵を兼ねるので、DB の値のまま渡す。
+        (IdolLookItemKind::HairStyle, tr("髪型"), many(&r.styles)),
+        (IdolLookItemKind::Bangs, tr("前髪"), words(BANGS, one(&r.bangs))),
+        (IdolLookItemKind::HairAccessory, tr("髪飾り"), words(HAIR_ACCESSORIES, many(&r.accessories))),
     ] {
         if !values.is_empty() {
             items.push(item(kind, label, values));

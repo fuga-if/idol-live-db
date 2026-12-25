@@ -5,53 +5,89 @@
   "kind": "ui",
   "namespace": "community",
   "strings": {
+    "edit_request.message": {
+      "ja": "この編集はすぐには反映されず、承認後に反映されます。",
+      "ko": "이 편집은 바로 반영되지 않고 승인된 뒤에 반영돼요.",
+      "note": "編集リクエストを送ったあとの説明",
+      "platforms": [
+        "android"
+      ]
+    },
+    "edit_request.progress": {
+      "ja": "進捗を見る",
+      "ko": "진행 상황 보기",
+      "note": "依頼のページ (GitHub) を開くリンク",
+      "platforms": [
+        "android"
+      ]
+    },
+    "edit_request.title": {
+      "ja": "編集リクエストを送信しました",
+      "ko": "편집 요청을 보냈어요",
+      "note": "一般の利用者の編集が、承認待ちの依頼として送られたときのダイアログの題",
+      "platforms": [
+        "android"
+      ]
+    },
+    "edits.banned": {
+      "ja": "この操作は利用できません。",
+      "ko": "이 기능은 이용할 수 없어요.",
+      "note": "編集を止められている人へのエラー",
+      "platforms": [
+        "android"
+      ]
+    },
     "edits.empty.all": {
       "ja": "誰かがデータを編集すると、ここに新着順で表示されます。",
       "ko": "누군가 데이터를 편집하면 여기에 최신순으로 표시돼요.",
-      "note": "みんなの編集・データを選ぶ画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの編集・データを選ぶ画面"
     },
     "edits.empty.mine": {
       "ja": "ライブ・楽曲・セトリを編集すると、ここに履歴が残ります。",
       "ko": "라이브·곡·세트리스트를 편집하면 여기에 기록이 남아요.",
-      "note": "みんなの編集・データを選ぶ画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの編集・データを選ぶ画面"
     },
     "edits.empty.title": {
       "ja": "まだ編集がありません",
       "ko": "아직 편집이 없어요",
-      "note": "みんなの編集・データを選ぶ画面",
+      "note": "みんなの編集・データを選ぶ画面"
+    },
+    "edits.everyone": {
+      "ja": "みんなの編集",
+      "ko": "모두의 편집",
+      "note": "「最近の編集」の画面の切り替え。もう一方は「自分の編集」",
       "platforms": [
-        "ios"
+        "android"
       ]
     },
     "edits.good_add": {
       "ja": "Good を付ける",
       "ko": "Good 누르기",
-      "note": "読み上げ",
+      "note": "読み上げ"
+    },
+    "edits.good_count.a11y": {
+      "args": [
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "ja": "、{count} 件",
+      "ko": ", {count}개",
+      "note": "Good のボタンの読み上げの後ろに足す数",
       "platforms": [
-        "ios"
+        "android"
       ]
     },
     "edits.good_remove": {
       "ja": "Good を取り消す",
       "ko": "Good 취소",
-      "note": "読み上げ",
-      "platforms": [
-        "ios"
-      ]
+      "note": "読み上げ"
     },
     "edits.history": {
       "ja": "変更履歴",
       "ko": "변경 기록",
-      "note": "みんなの編集・データを選ぶ画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの編集・データを選ぶ画面"
     },
     "edits.load_failed": {
       "args": [
@@ -67,6 +103,14 @@
         "ios"
       ]
     },
+    "edits.load_failed_short": {
+      "ja": "読み込みに失敗しました。",
+      "ko": "불러오지 못했어요.",
+      "note": "エラー",
+      "platforms": [
+        "android"
+      ]
+    },
     "edits.loading": {
       "ja": "読み込み中...",
       "ko": "불러오는 중...",
@@ -75,37 +119,65 @@
         "ios"
       ]
     },
+    "edits.need_sign_in": {
+      "ja": "ログインが必要です。",
+      "ko": "로그인이 필요해요.",
+      "note": "エラー",
+      "platforms": [
+        "android"
+      ]
+    },
+    "edits.propose": {
+      "ja": "編集を提案",
+      "ko": "편집 제안",
+      "note": "編集の種類を選ぶシートを開くボタン",
+      "platforms": [
+        "android"
+      ]
+    },
+    "edits.sign_in.action": {
+      "ja": "Googleでログイン",
+      "ko": "Google로 로그인",
+      "note": "ボタン",
+      "platforms": [
+        "android"
+      ]
+    },
+    "edits.sign_in.message": {
+      "ja": "自分の編集履歴を見るにはログインしてください。",
+      "ko": "내 편집 기록을 보려면 로그인해 주세요.",
+      "note": "ログインしていないとき",
+      "platforms": [
+        "android"
+      ]
+    },
+    "edits.sign_in_prompt": {
+      "ja": "編集の提案や Good にはログインが必要です。",
+      "ko": "편집을 제안하거나 Good을 누르려면 로그인해야 해요.",
+      "note": "ログインを促すダイアログの本文",
+      "platforms": [
+        "android"
+      ]
+    },
     "edits.title": {
       "ja": "最近の編集",
       "ko": "최근 편집",
-      "note": "画面の題",
-      "platforms": [
-        "ios"
-      ]
+      "note": "画面の題"
     },
     "edits.title_mine": {
       "ja": "自分の編集",
       "ko": "내 편집",
-      "note": "画面の題",
-      "platforms": [
-        "ios"
-      ]
+      "note": "画面の題"
     },
     "edits.too_many": {
       "ja": "操作が多すぎます。しばらく待ってからお試しください。",
       "ko": "요청이 너무 많아요. 잠시 후 다시 시도해 주세요.",
-      "note": "みんなの編集・データを選ぶ画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの編集・データを選ぶ画面"
     },
     "edits.yours": {
       "ja": "あなたの編集",
       "ko": "내 편집",
-      "note": "自分が編集した記録の札",
-      "platforms": [
-        "ios"
-      ]
+      "note": "自分が編集した記録の札"
     },
     "error.unknown": {
       "ja": "不明なエラーが発生しました",
@@ -118,42 +190,27 @@
     "op.create": {
       "ja": "追加",
       "ko": "추가",
-      "note": "編集の内容の札",
-      "platforms": [
-        "ios"
-      ]
+      "note": "編集の内容の札"
     },
     "op.delete": {
       "ja": "削除",
       "ko": "삭제",
-      "note": "編集の内容の札",
-      "platforms": [
-        "ios"
-      ]
+      "note": "編集の内容の札"
     },
     "op.revert": {
       "ja": "差戻し",
       "ko": "되돌림",
-      "note": "編集の内容の札",
-      "platforms": [
-        "ios"
-      ]
+      "note": "編集の内容の札"
     },
     "op.snapshot": {
       "ja": "セトリ更新",
       "ko": "세트리스트 수정",
-      "note": "編集の内容の札",
-      "platforms": [
-        "ios"
-      ]
+      "note": "編集の内容の札"
     },
     "op.update": {
       "ja": "更新",
       "ko": "수정",
-      "note": "編集の内容の札",
-      "platforms": [
-        "ios"
-      ]
+      "note": "編集の内容の札"
     },
     "penlight.color.a11y": {
       "args": [
@@ -164,34 +221,22 @@
       ],
       "ja": "色: {name}",
       "ko": "색: {name}",
-      "note": "みんなの編集・データを選ぶ画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの編集・データを選ぶ画面"
     },
     "penlight.intro": {
       "ja": "ペンライトの色を選んで投票してください。複数選択できます。",
       "ko": "펜라이트 색을 골라 투표해 주세요. 여러 개 고를 수 있어요.",
-      "note": "みんなの編集・データを選ぶ画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの編集・データを選ぶ画面"
     },
     "penlight.load_error.message": {
       "ja": "通信状況を確認して再度お試しください",
       "ko": "통신 상태를 확인하고 다시 시도해 주세요",
-      "note": "みんなの編集・データを選ぶ画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの編集・データを選ぶ画面"
     },
     "penlight.load_error.title": {
       "ja": "カラーを取得できません",
       "ko": "색을 불러올 수 없어요",
-      "note": "みんなの編集・データを選ぶ画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの編集・データを選ぶ画面"
     },
     "penlight.load_failed": {
       "ja": "カラーを取得できませんでした",
@@ -204,18 +249,12 @@
     "penlight.loading": {
       "ja": "読み込み中…",
       "ko": "불러오는 중…",
-      "note": "みんなの編集・データを選ぶ画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの編集・データを選ぶ画面"
     },
     "penlight.pick": {
       "ja": "カラーを選択",
       "ko": "색 선택",
-      "note": "みんなの編集・データを選ぶ画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの編集・データを選ぶ画面"
     },
     "penlight.selected": {
       "ja": "選択中のセット",
@@ -228,15 +267,15 @@
     "penlight.title": {
       "ja": "ペンライトカラーを投票",
       "ko": "펜라이트 색 투표",
-      "note": "みんなの編集・データを選ぶ画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの編集・データを選ぶ画面"
     },
     "penlight.vote_failed": {
       "ja": "投票できませんでした",
       "ko": "투표하지 못했어요",
-      "note": "みんなの編集・データを選ぶ画面"
+      "note": "みんなの編集・データを選ぶ画面",
+      "platforms": [
+        "ios"
+      ]
     },
     "picker.add": {
       "ja": "追加",
@@ -308,10 +347,7 @@
     "picker.filter": {
       "ja": "フィルター",
       "ko": "필터",
-      "note": "ボタンの読み上げ",
-      "platforms": [
-        "ios"
-      ]
+      "note": "ボタンの読み上げ"
     },
     "picker.filter_title": {
       "ja": "フィルター / 並び順",
@@ -332,10 +368,7 @@
     "picker.idol": {
       "ja": "アイドル",
       "ko": "아이돌",
-      "note": "絞り込みの見出し・選ぶ画面の題",
-      "platforms": [
-        "ios"
-      ]
+      "note": "絞り込みの見出し・選ぶ画面の題"
     },
     "picker.live_only_footer": {
       "ja": "「ライブ履歴のみ」は、セトリ追加で生まれただけでカタログ情報が無い曲 (カバー・歌枠等) を隠します。",
@@ -373,10 +406,7 @@
       ],
       "ja": "「{query}」に一致する公演がありません",
       "ko": "“{query}”에 맞는 공연이 없어요",
-      "note": "みんなの編集・データを選ぶ画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの編集・データを選ぶ画面"
     },
     "picker.no_song": {
       "args": [
@@ -387,10 +417,7 @@
       ],
       "ja": "「{query}」に一致する楽曲がありません",
       "ko": "“{query}”에 해당하는 곡이 없어요",
-      "note": "みんなの編集・データを選ぶ画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの編集・データを選ぶ画面"
     },
     "picker.no_song_hint": {
       "ja": "右上のフィルターか曲名で絞り込めます",
@@ -403,10 +430,7 @@
     "picker.none": {
       "ja": "選択なし",
       "ko": "선택 안 함",
-      "note": "みんなの編集・データを選ぶ画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの編集・データを選ぶ画面"
     },
     "picker.remixes": {
       "ja": "リミックスを含める",
@@ -491,18 +515,20 @@
     "picker.show_prompt": {
       "ja": "公演名・イベント名で検索",
       "ko": "공연·이벤트 이름으로 검색",
-      "note": "みんなの編集・データを選ぶ画面",
+      "note": "みんなの編集・データを選ぶ画面"
+    },
+    "picker.show_recent": {
+      "ja": "最近の公演がここに表示されます",
+      "ko": "최근 공연이 여기에 표시돼요",
+      "note": "公演を選ぶシートの、検索する前の空の表示",
       "platforms": [
-        "ios"
+        "android"
       ]
     },
     "picker.show_title": {
       "ja": "公演を選択",
       "ko": "공연 선택",
-      "note": "みんなの編集・データを選ぶ画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "みんなの編集・データを選ぶ画面"
     },
     "picker.song_prompt": {
       "ja": "曲名で検索",
@@ -533,13 +559,50 @@
         "ios"
       ]
     },
+    "propose.event_detail": {
+      "ja": "まだ登録されていないライブ・イベントを作る",
+      "ko": "아직 등록되지 않은 라이브·이벤트 만들기",
+      "note": "「ライブを追加」の下の説明",
+      "platforms": [
+        "android"
+      ]
+    },
+    "propose.footer": {
+      "ja": "既存の楽曲・アイドル・ライブの修正、公演の追加は、それぞれの詳細画面から行えます。",
+      "ko": "이미 등록된 곡·아이돌·라이브 수정과 공연 추가는 각 상세 화면에서 할 수 있어요.",
+      "note": "編集の種類の一覧の下の説明",
+      "platforms": [
+        "android"
+      ]
+    },
+    "propose.setlist_detail": {
+      "ja": "公演の楽曲・出演者の追加/修正/削除",
+      "ko": "공연의 곡·출연자 추가/수정/삭제",
+      "note": "「セトリを編集」の下の説明",
+      "platforms": [
+        "android"
+      ]
+    },
+    "propose.song_detail": {
+      "ja": "まだ登録されていない楽曲を作る",
+      "ko": "아직 등록되지 않은 곡 만들기",
+      "note": "「曲を追加」の下の説明",
+      "platforms": [
+        "android"
+      ]
+    },
+    "propose.title": {
+      "ja": "編集の種類を選択",
+      "ko": "편집 종류 선택",
+      "note": "シートの題",
+      "platforms": [
+        "android"
+      ]
+    },
     "record.event": {
       "ja": "ライブ・イベント",
       "ko": "라이브·이벤트",
-      "note": "編集したデータの種類",
-      "platforms": [
-        "ios"
-      ]
+      "note": "編集したデータの種類"
     },
     "record.idol": {
       "ja": "アイドル",
@@ -552,57 +615,60 @@
     "record.setlist": {
       "ja": "セットリスト",
       "ko": "세트리스트",
-      "note": "編集したデータの種類",
-      "platforms": [
-        "ios"
-      ]
+      "note": "編集したデータの種類"
     },
     "record.setlist_performer": {
       "ja": "セトリ出演者",
       "ko": "세트리스트 출연자",
-      "note": "編集したデータの種類",
-      "platforms": [
-        "ios"
-      ]
+      "note": "編集したデータの種類"
     },
     "record.show": {
       "ja": "公演",
       "ko": "공연",
-      "note": "編集したデータの種類",
-      "platforms": [
-        "ios"
-      ]
+      "note": "編集したデータの種類"
     },
     "record.show_cast": {
       "ja": "出演キャスト",
       "ko": "출연 캐스트",
-      "note": "編集したデータの種類",
-      "platforms": [
-        "ios"
-      ]
+      "note": "編集したデータの種類"
     },
     "record.song": {
       "ja": "楽曲",
       "ko": "곡",
-      "note": "編集したデータの種類",
-      "platforms": [
-        "ios"
-      ]
+      "note": "編集したデータの種類"
     },
     "record.song_artist": {
       "ja": "楽曲アーティスト",
       "ko": "곡 아티스트",
-      "note": "編集したデータの種類",
-      "platforms": [
-        "ios"
-      ]
+      "note": "編集したデータの種類"
     },
     "record.song_call": {
       "ja": "コーレス (終了)",
       "ko": "콜 앤 리스폰스 (종료)",
-      "note": "編集したデータの種類。もう受け付けていない",
+      "note": "編集したデータの種類。もう受け付けていない"
+    },
+    "record_history.empty": {
+      "ja": "履歴がありません",
+      "ko": "기록이 없어요",
+      "note": "1 件のデータの変更履歴",
       "platforms": [
-        "ios"
+        "android"
+      ]
+    },
+    "record_history.failed": {
+      "ja": "変更履歴の取得に失敗しました",
+      "ko": "변경 기록을 불러오지 못했어요",
+      "note": "1 件のデータの変更履歴",
+      "platforms": [
+        "android"
+      ]
+    },
+    "record_history.reverted": {
+      "ja": "(差戻し済み)",
+      "ko": "(되돌림 완료)",
+      "note": "履歴の行の札",
+      "platforms": [
+        "android"
       ]
     }
   }

@@ -15,6 +15,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import com.fugaif.imaslivedb.data.local.localWrite
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import kotlinx.coroutines.launch
 
 /**
@@ -40,7 +42,7 @@ fun MarkToggleAction(
     }
     IconButton(onClick = {
         scope.launch {
-            localWrite("マークの切り替え") { AppModule.from(ctx).userMarkRepository.toggle(entityType, entityId, kind) }
+            localWrite(L10n.Components.writeMark.text()) { AppModule.from(ctx).userMarkRepository.toggle(entityType, entityId, kind) }
                 ?.let { on = it }
         }
     }) {

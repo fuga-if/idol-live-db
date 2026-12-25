@@ -6243,42 +6243,6 @@
         }
       }
     },
-    "songs.note_edit" : {
-      "comment" : "編集の記録に残る題 (i18n/catalog/songs.json)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "補足を編集"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "보충 설명 편집"
-          }
-        }
-      }
-    },
-    "songs.note_edit_source" : {
-      "comment" : "編集の記録に残る題 (i18n/catalog/songs.json)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "補足を編集 (出典: %1$@)"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "보충 설명 편집 (출처: %1$@)"
-          }
-        }
-      }
-    },
     "songs.note_example" : {
       "comment" : "楽曲の画面 (i18n/catalog/songs.json)",
       "extractionState" : "manual",

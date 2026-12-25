@@ -162,7 +162,7 @@ struct ImasSetlistRow: View {
     }
 
     /// 事実のうち、墨で強める言葉。
-    static let firstPerformance = "初披露"
+    static var firstPerformance: String { String(localized: L10n.Songs.historyFirst) }
 
     /// 歌唱者。アイドルのアイコン (写真か判子) が分かる人がいれば束ねて見せる (アイコンを消さない)。
     /// アイコンが分からない人だけのときは名前のチップ、人数だけ多いときはペンライト + 人数。

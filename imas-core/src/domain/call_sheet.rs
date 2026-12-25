@@ -8,6 +8,7 @@
 
 use std::collections::{BTreeMap, HashSet};
 
+use crate::domain::display_language::{tr, trf};
 use crate::domain::personas::{self, Form};
 use crate::domain::snapshot::Snapshot;
 use crate::domain::text_search_index::FoldedNeedle;
@@ -87,8 +88,8 @@ fn grouped_pairs(snap: &Snapshot, idol_id: &str) -> Vec<IdolCallGroup> {
         let other = &snap.idols[other_ii as usize];
         let (outgoing, incoming) = by_other.get(&other.id)?.clone();
         let copy_text = [
-            outgoing.as_ref().map(|c| format!("{}→{}「{c}」", me.name, other.name)),
-            incoming.as_ref().map(|c| format!("{}→{}「{c}」", other.name, me.name)),
+            outgoing.as_ref().map(|c| trf("{from}→{to}「{call}」", &[("from", &me.name), ("to", &other.name), ("call", c)])),
+            incoming.as_ref().map(|c| trf("{from}→{to}「{call}」", &[("from", &other.name), ("to", &me.name), ("call", c)])),
         ]
         .into_iter()
         .flatten()
@@ -159,9 +160,9 @@ fn grouped_pairs(snap: &Snapshot, idol_id: &str) -> Vec<IdolCallGroup> {
         }
         let short = b.as_deref().and_then(|id| snap.brand(id)).map(|br| br.short_name.clone());
         let title = match (&b, short) {
-            (Some(id), Some(short)) if Some(id) == me.brand_id.as_ref() => format!("ほかの {short}"),
+            (Some(id), Some(short)) if Some(id) == me.brand_id.as_ref() => trf("ほかの {short}", &[("short", &short)]),
             (_, Some(short)) => short,
-            _ => "そのほか".to_string(),
+            _ => tr("そのほか").to_string(),
         };
         groups.push(IdolCallGroup { title, pairs });
     }

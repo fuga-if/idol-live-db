@@ -8,6 +8,8 @@ import com.fugaif.imaslivedb.data.model.Brand
 import com.fugaif.imaslivedb.data.model.DatabaseStats
 import com.fugaif.imaslivedb.data.model.Idol
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.theme.AppPreferences
 import uniffi.imas_core.OshiThemePickIdol
 import uniffi.imas_core.resolveOshiTheme
@@ -43,8 +45,8 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun load() {
         viewModelScope.launch {
-            val schemaVersion = statsRepo.fetchMetaValue("schema_version") ?: "不明"
-            val dataVersion = statsRepo.fetchMetaValue("data_version") ?: "不明"
+            val schemaVersion = statsRepo.fetchMetaValue("schema_version") ?: L10n.Mypage.dataUnknown.text()
+            val dataVersion = statsRepo.fetchMetaValue("data_version") ?: L10n.Mypage.dataUnknown.text()
             val databaseStats = statsRepo.fetchDatabaseStats()
             val brands = statsRepo.fetchBrands()
             val pickIdols = module.userMarkRepository.pickedIdols()

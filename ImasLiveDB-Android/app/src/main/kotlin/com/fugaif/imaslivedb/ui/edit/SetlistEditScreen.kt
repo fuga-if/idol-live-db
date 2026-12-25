@@ -44,6 +44,9 @@ import com.fugaif.imaslivedb.data.model.SetlistPerformer
 import com.fugaif.imaslivedb.data.model.SetlistRow
 import com.fugaif.imaslivedb.data.model.Show
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.designsystem.ImasActionRow
 import com.fugaif.imaslivedb.ui.designsystem.ImasConfirmDestructive
 import com.fugaif.imaslivedb.ui.designsystem.ImasFormCard
@@ -76,7 +79,7 @@ data class EditableSetlistRow(
     val rowId: String = UUID.randomUUID().toString(),
     val existingItemId: String? = null,
     val songId: String = "",
-    val songTitle: String = "(曲を選択)",
+    val songTitle: String = L10n.Events.setlistEditPickSong.text(),
     val section: String? = null,
     val castIds: Set<String> = emptySet()
 )
@@ -147,7 +150,7 @@ class SetlistEditViewModel(app: Application, private val show: Show) : AndroidVi
                 isLoading = false
             )
         } catch (e: Exception) {
-            _uiState.value = _uiState.value.copy(isLoading = false, errorMessage = "セトリ読み込み失敗: ${e.message}")
+            _uiState.value = _uiState.value.copy(isLoading = false, errorMessage = L10n.Events.setlistEditLoadFailed(reason = e.message.toString()).text())
         }
     }
 
@@ -204,7 +207,7 @@ class SetlistEditViewModel(app: Application, private val show: Show) : AndroidVi
     fun save() {
         val state = _uiState.value
         if (state.rows.any { it.songId.isEmpty() }) {
-            _uiState.value = state.copy(errorMessage = "曲が未選択の行があります")
+            _uiState.value = state.copy(errorMessage = L10n.Events.setlistEditUnselectedRows.text())
             return
         }
         _uiState.value = state.copy(isSaving = true)
@@ -334,7 +337,7 @@ class SetlistEditViewModel(app: Application, private val show: Show) : AndroidVi
             } catch (e: EditApi.ApiException) {
                 _uiState.value = _uiState.value.copy(isSaving = false, errorMessage = e.friendlyMessage())
             } catch (e: Exception) {
-                _uiState.value = _uiState.value.copy(isSaving = false, errorMessage = "保存失敗: ${e.message}")
+                _uiState.value = _uiState.value.copy(isSaving = false, errorMessage = L10n.Common.errorSaveFailedShort(reason = e.message.toString()).text())
             }
         }
     }
@@ -403,7 +406,7 @@ fun SetlistEditScreen(
                         }
                     }
                 ),
-                title = "セトリ編集"
+                title = L10n.Events.setlistEditTitle.resolve()
             )
         }
     ) { padding ->
@@ -436,7 +439,7 @@ fun SetlistEditScreen(
                                 modifier = Modifier.padding(horizontal = DS.Space.screen, vertical = DS.Space.gapTight)
                             ) {
                                 ImasActionRow(
-                                    title = "曲を追加",
+                                    title = L10n.Events.setlistEditAddSong.resolve(),
                                     onClick = { songPickerForRow = NEW_ROW_MARKER },
                                     icon = Icons.Filled.AddCircle
                                 )
@@ -446,7 +449,7 @@ fun SetlistEditScreen(
                 }
             }
 
-            ImasSavingOverlay(state.isSaving, label = "保存中…")
+            ImasSavingOverlay(state.isSaving, label = L10n.Events.editSaving.resolve())
         }
     }
 
@@ -457,12 +460,12 @@ fun SetlistEditScreen(
     }
 
     ImasConfirmDestructive(
-        title = "セトリを全削除しますか?",
+        title = L10n.Events.setlistEditClearTitle.resolve(),
         isPresented = showClearConfirm,
         onDismiss = { showClearConfirm = false },
         onConfirm = { viewModel.save() },
-        actionTitle = "削除する",
-        message = "この公演のセトリ ${state.initialItemIds.size} 件をすべて削除します。この操作は取り消せません。"
+        actionTitle = L10n.Events.editDelete.resolve(),
+        message = L10n.Events.setlistEditClearAllMessage(count = state.initialItemIds.size).resolve()
     )
 
     if (songPickerForRow != null) {
@@ -507,7 +510,17 @@ private class SetlistEditViewModelFactory(
     }
 }
 
+/** 保存値 (日本語のまま)。画面に出す名前は [sectionLabels]。 */
 private val sections = listOf("本編", "アンコール", "MC", "ダブルアンコール")
+
+/** [sections] と同じ並びの、画面に出す名前。 */
+@Composable
+private fun sectionLabels(): List<String> = listOf(
+    L10n.Events.setlistMainSection.resolve(),
+    L10n.Events.setlistEncore.resolve(),
+    "MC",
+    L10n.Events.setlistDoubleEncore.resolve()
+)
 
 @Composable
 private fun SetlistEditRowView(
@@ -537,18 +550,18 @@ private fun SetlistEditRowView(
                     titleRole = ImasTextRole.ROW_LABEL
                 )
                 IconButton(onClick = onMoveUp, enabled = !isFirst) {
-                    Icon(Icons.Filled.KeyboardArrowUp, contentDescription = "上へ")
+                    Icon(Icons.Filled.KeyboardArrowUp, contentDescription = L10n.Design.noteUp.resolve())
                 }
                 IconButton(onClick = onMoveDown, enabled = !isLast) {
-                    Icon(Icons.Filled.KeyboardArrowDown, contentDescription = "下へ")
+                    Icon(Icons.Filled.KeyboardArrowDown, contentDescription = L10n.Design.noteDown.resolve())
                 }
                 IconButton(onClick = onRemove) {
-                    Icon(Icons.Filled.Close, contentDescription = "削除", tint = DS.danger)
+                    Icon(Icons.Filled.Close, contentDescription = L10n.Community.opDelete.resolve(), tint = DS.danger)
                 }
             }
 
             ImasSegmented(
-                labels = sections,
+                labels = sectionLabels(),
                 // 4 択以外の値は -1 のまま渡す (coerceAtLeast(0) で「本編」扱いにすると、
                 // 実際には本編ではないのに「本編」をタップしても選択済み扱いで反応しなくなる)。
                 selection = sections.indexOf(row.section ?: "本編"),
@@ -557,7 +570,7 @@ private fun SetlistEditRowView(
 
             ImasRow(
                 title = if (row.castIds.isEmpty()) {
-                    "(出演者なし — タップで追加)"
+                    L10n.Events.setlistEditNoPerformers.resolve()
                 } else {
                     row.castIds.mapNotNull { idolById[it]?.name }.sorted().joinToString(" / ")
                 },

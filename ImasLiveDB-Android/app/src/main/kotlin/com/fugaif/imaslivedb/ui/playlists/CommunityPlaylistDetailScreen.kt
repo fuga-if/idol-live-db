@@ -41,6 +41,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fugaif.imaslivedb.data.community.CommunityPlaylistApi
 import com.fugaif.imaslivedb.data.model.Song
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.player.PlaylistPlayback
 import com.fugaif.imaslivedb.ui.components.ImasSongRow
 import com.fugaif.imaslivedb.ui.designsystem.ImasButton
@@ -137,35 +140,35 @@ fun CommunityPlaylistDetailScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(state.playlist?.title ?: "プレイリスト") },
+                title = { Text(state.playlist?.title ?: L10n.Playlists.title.resolve()) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "戻る")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = L10n.Common.actionBack.resolve())
                     }
                 },
                 actions = {
                     IconButton(onClick = { showMenu = true }) {
-                        Icon(Icons.Filled.MoreVert, contentDescription = "そのほか")
+                        Icon(Icons.Filled.MoreVert, contentDescription = L10n.Playlists.more.resolve())
                     }
                     DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
                         DropdownMenuItem(
-                            text = { Text("自分のプレイリストに保存") },
+                            text = { Text(L10n.Playlists.communitySaveCopy.resolve()) },
                             leadingIcon = { Icon(Icons.Filled.Download, contentDescription = null) },
                             onClick = {
                                 showMenu = false
                                 scope.launch {
-                                    message = if (viewModel.saveCopy()) "自分のプレイリストに保存しました。" else "保存できませんでした。"
+                                    message = if (viewModel.saveCopy()) L10n.Playlists.communitySaved.text() else L10n.Playlists.communitySaveFailed.text()
                                 }
                             }
                         )
                         if (state.isOwn || authState.isAdmin) {
                             DropdownMenuItem(
-                                text = { Text(if (state.isOwn) "公開をやめる" else "非表示にする (モデレーター)") },
+                                text = { Text(if (state.isOwn) L10n.Playlists.publishStop.resolve() else L10n.Playlists.communityHide.resolve()) },
                                 leadingIcon = { Icon(Icons.Filled.VisibilityOff, contentDescription = null) },
                                 onClick = {
                                     showMenu = false
                                     scope.launch {
-                                        if (viewModel.remove()) onBack() else message = "取り下げられませんでした。"
+                                        if (viewModel.remove()) onBack() else message = L10n.Playlists.communityRemoveFailedShort.text()
                                     }
                                 }
                             )
@@ -188,7 +191,7 @@ fun CommunityPlaylistDetailScreen(
                                     ImasNote(it, modifier = Modifier.padding(bottom = DS.Space.header))
                                 }
                                 ImasButton(
-                                    title = "再生",
+                                    title = L10n.Playlists.play.resolve(),
                                     icon = Icons.Filled.PlayArrow,
                                     role = ImasButtonRole.PRIMARY,
                                     size = ImasButtonSize.LARGE,
@@ -196,23 +199,23 @@ fun CommunityPlaylistDetailScreen(
                                     modifier = Modifier.fillMaxWidth()
                                 )
                                 if (playFailed) {
-                                    ImasNote("プレイリストの再生には Apple Music の契約が要ります。", modifier = Modifier.padding(top = DS.Space.header))
+                                    ImasNote(L10n.Playlists.playNeedSubscription.resolve(), modifier = Modifier.padding(top = DS.Space.header))
                                 }
                                 if (unplayable > 0) {
-                                    ImasNote("Apple Music で聴けない $unplayable 曲は飛ばします。", modifier = Modifier.padding(top = DS.Space.header))
+                                    ImasNote(L10n.Playlists.playSkips(count = unplayable).resolve(), modifier = Modifier.padding(top = DS.Space.header))
                                 }
                                 if (missing > 0) {
                                     // 端末のカタログにまだ無い曲 (新曲の取り込み待ち) は出せない。
-                                    ImasNote("この端末にまだ無い $missing 曲は表示していません。", modifier = Modifier.padding(top = DS.Space.header))
+                                    ImasNote(L10n.Playlists.communityMissing(count = missing).resolve(), modifier = Modifier.padding(top = DS.Space.header))
                                 }
                             }
                         }
-                        item(key = "count") { ImasListSummary<Unit>(count = state.songs.size, unit = "曲") }
+                        item(key = "count") { ImasListSummary<Unit>(count = state.songs.size, unit = L10n.Playlists.spotifySongs.resolve()) }
                         itemsIndexed(state.songs, key = { _, song -> song.id }) { index, song ->
                             val skips = PlaylistPlayback.skips(playback, song.appleMusicId, unstreamable)
                             ImasSongRow(
                                 song = song,
-                                trailing = if (skips) ImasRowTrailing.Value("聴けない") else ImasRowTrailing.None,
+                                trailing = if (skips) ImasRowTrailing.Value(L10n.Playlists.songUnplayable.resolve()) else ImasRowTrailing.None,
                                 density = ImasRowDensity.COMPACT,
                                 emphasis = if (skips) ImasRowEmphasis.DIMMED else ImasRowEmphasis.NORMAL,
                                 modifier = Modifier.fillMaxWidth().padding(horizontal = DS.Space.screen),
@@ -226,5 +229,5 @@ fun CommunityPlaylistDetailScreen(
         }
     }
 
-    ImasErrorAlert(message = message, onDismiss = { message = null }, title = "みんなのプレイリスト")
+    ImasErrorAlert(message = message, onDismiss = { message = null }, title = L10n.Playlists.communityAlertTitle.resolve())
 }

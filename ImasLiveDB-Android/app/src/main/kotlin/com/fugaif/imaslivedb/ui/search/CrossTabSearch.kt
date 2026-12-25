@@ -26,6 +26,8 @@ import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.ImasText
 import com.fugaif.imaslivedb.ui.theme.ImasTextRole
 import androidx.compose.runtime.mutableIntStateOf
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 
 /**
  * タブを跨いだ検索の引き継ぎ。iOS `Views/Search/CrossTabSearch.swift` の移植。
@@ -127,18 +129,18 @@ fun CrossTabCountChips(query: String, from: TopLevelTab, offersNaturalSearch: Bo
         if (suggestions.isNotEmpty()) {
             // 上のスコープ列と同じ形の見出し。見出しが無いと、同じ見た目のチップ列が
             // 2 段あるだけになり、「絞り込む対象を変える」のか「別の画面へ移る」のかが読めない。
-            ImasText("別のタブ", role = ImasTextRole.NOTE)
+            ImasText(L10n.Search.crossTabTitle.resolve(), role = ImasTextRole.NOTE)
             suggestions.forEach { (tab, n) ->
-                ImasFilterChip(label = "${tab.label}に $n", selected = false, onClick = {
+                ImasFilterChip(label = L10n.Search.crossTabCount(tab = tab.label, count = n).resolve(), selected = false, onClick = {
                     CrossTabSearch.hand(query, tab)
                 })
             }
         }
         if (showsNaturalSearch) {
-            ImasFilterChip(label = "文で探す", selected = false, icon = Icons.Filled.Search, onClick = { naturalSearch = query })
+            ImasFilterChip(label = L10n.Assistant.searchTitle.resolve(), selected = false, icon = Icons.Filled.Search, onClick = { naturalSearch = query })
         }
         if (offersAssistant) {
-            ImasFilterChip(label = "チャットで聞く", selected = false, icon = Icons.Outlined.ChatBubbleOutline, onClick = { assistantOrder = query })
+            ImasFilterChip(label = L10n.Search.askChat.resolve(), selected = false, icon = Icons.Outlined.ChatBubbleOutline, onClick = { assistantOrder = query })
         }
     }
 }

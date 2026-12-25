@@ -8,8 +8,10 @@
 use super::short_year_month::ymd_components;
 use chrono::{Datelike, NaiveDate};
 
-/// 曜日の日本語 1 文字。`Weekday::num_days_from_monday()` の順。
-const WEEKDAYS_JA: [&str; 7] = ["月", "火", "水", "木", "金", "土", "日"];
+use crate::domain::display_language::{tr, trf};
+
+/// 曜日の 1 文字を月曜から並べたもの。`Weekday::num_days_from_monday()` の順。
+const WEEKDAYS_JA: &str = "月火水木金土日";
 
 /// 分解した日付。
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -27,8 +29,11 @@ fn parse_ymd(date: &str) -> Option<NaiveDate> {
     NaiveDate::parse_from_str(date, "%Y-%m-%d").ok()
 }
 
+/// 曜日の 1 文字 (`土` / `토`)。
 pub(crate) fn weekday_of(date: NaiveDate) -> &'static str {
-    WEEKDAYS_JA[date.weekday().num_days_from_monday() as usize]
+    let letters = tr(WEEKDAYS_JA);
+    let index = date.weekday().num_days_from_monday() as usize;
+    letters.char_indices().nth(index).map_or("", |(at, c)| &letters[at..at + c.len_utf8()])
 }
 
 /// 日付ブロック用に分ける。
@@ -45,7 +50,7 @@ pub fn date_parts(date: &str) -> DateParts {
     match (comps.as_slice(), month) {
         ([y, _], Some(m)) if is_year(y) && (1..=12).contains(&m) => DateParts {
             year: (*y).to_string(),
-            month_day: format!("{m}月"),
+            month_day: trf("{m}月", &[("m", &m)]),
             weekday: None,
         },
         ([y], _) if is_year(y) => {
@@ -84,10 +89,13 @@ fn is_year(s: &str) -> bool {
 /// 「9/19 土 2026」と聞こえるので、支援技術にはこちらを渡す。部分日付は読める所まで。
 pub fn spoken(date: &str) -> String {
     if let Some(d) = parse_ymd(date) {
-        return format!("{}年{}月{}日 {}曜日", d.year(), d.month(), d.day(), weekday_of(d));
+        return trf(
+            "{y}年{m}月{d}日 {w}曜日",
+            &[("y", &d.year()), ("m", &d.month()), ("d", &d.day()), ("w", &weekday_of(d))],
+        );
     }
     let parts = date_parts(date);
-    if parts.year.is_empty() { parts.month_day } else { format!("{}年{}", parts.year, parts.month_day) }
+    if parts.year.is_empty() { parts.month_day } else { year_and_rest(&parts) }
 }
 
 /// `"2026-09-19"` → `"2026-09-19 (土)"`。曜日が決まらない入力は原文のまま。
@@ -109,6 +117,21 @@ pub fn short_with_weekday(date: &str) -> String {
     }
 }
 
+/// `2024年11月7日(土)`。
+fn full_date_ja(d: NaiveDate) -> String {
+    trf("{y}年{m}月{d}日({w})", &[("y", &d.year()), ("m", &d.month()), ("d", &d.day()), ("w", &weekday_of(d))])
+}
+
+/// `11月7日(土)`。
+fn month_day_ja(d: NaiveDate) -> String {
+    trf("{m}月{d}日({w})", &[("m", &d.month()), ("d", &d.day()), ("w", &weekday_of(d))])
+}
+
+/// 年月までの部分日付 (`2024年8月`)。
+fn year_and_rest(parts: &DateParts) -> String {
+    trf("{y}年{md}", &[("y", &parts.year), ("md", &parts.month_day)])
+}
+
 /// アプリの画面に置く日付 (`11月7日(土)`)。今年でない日付は年を付ける (`2024年11月7日(土)`)。
 ///
 /// 画面に ISO の日付 (`2026-11-07`) を出さないための 1 本 (docs/DESIGN_SYSTEM.md §16)。
@@ -117,13 +140,12 @@ pub fn short_with_weekday(date: &str) -> String {
 pub fn label_ja(date: &str, today: &str) -> String {
     let this_year = today.get(..4).filter(|y| is_year(y));
     if let Some(d) = parse_ymd(date) {
-        let md = format!("{}月{}日({})", d.month(), d.day(), weekday_of(d));
-        return if this_year == Some(d.year().to_string().as_str()) { md } else { format!("{}年{md}", d.year()) };
+        return if this_year == Some(d.year().to_string().as_str()) { month_day_ja(d) } else { full_date_ja(d) };
     }
     let parts = date_parts(date);
     match (parts.year.is_empty(), parts.month_day.is_empty()) {
-        (false, false) => format!("{}年{}", parts.year, parts.month_day),
-        (false, true) => format!("{}年", parts.year),
+        (false, false) => year_and_rest(&parts),
+        (false, true) => trf("{y}年", &[("y", &parts.year)]),
         _ => date.to_string(),
     }
 }
@@ -132,12 +154,12 @@ pub fn label_ja(date: &str, today: &str) -> String {
 /// 中身そのものの行に使う。部分日付は `2024年8月` / `2024年`、読めない入力は原文のまま。
 pub fn ymd_ja(date: &str) -> String {
     if let Some(d) = parse_ymd(date) {
-        return format!("{}年{}月{}日({})", d.year(), d.month(), d.day(), weekday_of(d));
+        return full_date_ja(d);
     }
     let parts = date_parts(date);
     match (parts.year.is_empty(), parts.month_day.is_empty()) {
-        (false, false) => format!("{}年{}", parts.year, parts.month_day),
-        (false, true) => format!("{}年", parts.year),
+        (false, false) => year_and_rest(&parts),
+        (false, true) => trf("{y}年", &[("y", &parts.year)]),
         _ => date.to_string(),
     }
 }
@@ -151,16 +173,16 @@ pub fn range_label_ja(first: Option<&str>, last: Option<&str>, today: &str) -> O
         return Some(label_ja(f, today));
     };
     let (Some(fd), Some(ld)) = (parse_ymd(f), parse_ymd(l)) else {
-        return Some(format!("{}〜{}", label_ja(f, today), label_ja(l, today)));
+        return Some(trf("{from}〜{to}", &[("from", &label_ja(f, today)), ("to", &label_ja(l, today))]));
     };
     let tail = if fd.year() != ld.year() {
-        format!("{}年{}月{}日({})", ld.year(), ld.month(), ld.day(), weekday_of(ld))
+        full_date_ja(ld)
     } else if fd.month() != ld.month() {
-        format!("{}月{}日({})", ld.month(), ld.day(), weekday_of(ld))
+        month_day_ja(ld)
     } else {
-        format!("{}日({})", ld.day(), weekday_of(ld))
+        trf("{d}日({w})", &[("d", &ld.day()), ("w", &weekday_of(ld))])
     };
-    Some(format!("{}〜{tail}", label_ja(f, today)))
+    Some(trf("{from}〜{to}", &[("from", &label_ja(f, today)), ("to", &tail)]))
 }
 
 /// 曜日の種類。土日を色で分けるため (祝日は持たない)。
@@ -242,7 +264,7 @@ pub fn range_end<'a>(first: Option<&str>, last: Option<&'a str>) -> Option<&'a s
 /// 1 日で終わるライブは 1 つだけ、片方しか無ければそれだけ。
 pub fn range_with_weekday(first: Option<&str>, last: Option<&str>) -> Option<String> {
     match (first, range_end(first, last)) {
-        (Some(f), Some(l)) => Some(format!("{} 〜 {}", with_weekday(f), with_weekday(l))),
+        (Some(f), Some(l)) => Some(trf("{from} 〜 {to}", &[("from", &with_weekday(f)), ("to", &with_weekday(l))])),
         (Some(f), None) => Some(with_weekday(f)),
         (None, _) => last.map(with_weekday),
     }
@@ -251,7 +273,7 @@ pub fn range_with_weekday(first: Option<&str>, last: Option<&str>) -> Option<Str
 /// 行に添える終端 (`〜 9/13 (日)`)。初日は日付ブロックが持つので、ここは終端だけ。
 /// 1 日で終わるライブでは `None`。
 pub fn until_display(first: Option<&str>, last: Option<&str>) -> Option<String> {
-    range_end(first, last).map(|l| format!("〜 {}", short_with_weekday(l)))
+    range_end(first, last).map(|l| trf("〜 {to}", &[("to", &short_with_weekday(l))]))
 }
 
 /// 年の幅 (`2019` / `2019 – 2021`)。アルバムと CD シリーズの札に出す (Q-08e)。
@@ -278,6 +300,18 @@ mod tests {
         assert_eq!(ymd_ja("2024-08"), "2024年8月");
         assert_eq!(ymd_ja("2024"), "2024年");
         assert_eq!(ymd_ja("未定"), "未定");
+    }
+
+    #[test]
+    fn dates_follow_the_display_language() {
+        crate::domain::display_language::tests::in_korean(|| {
+            assert_eq!(ymd_ja("2026-09-23"), "2026년 9월 23일(수)");
+            assert_eq!(ymd_ja("2024-08"), "2024년 8월");
+            assert_eq!(spoken("2026-09-19"), "2026년 9월 19일 토요일");
+            assert_eq!(short_with_weekday("2026-09-13"), "9/13 (일)");
+            let range = range_label_ja(Some("2026-11-07"), Some("2026-11-08"), "2026-10-31");
+            assert_eq!(range.as_deref(), Some("11월 7일(토)~8일(일)"));
+        });
     }
 
     #[test]

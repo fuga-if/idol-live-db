@@ -39,6 +39,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.fugaif.imaslivedb.data.producercard.YearReportSource
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.designsystem.ImasButton
 import com.fugaif.imaslivedb.ui.designsystem.ImasButtonRole
 import com.fugaif.imaslivedb.ui.designsystem.ImasButtonSize
@@ -227,8 +230,8 @@ fun YearReportScreen(initialYear: Int, onDismiss: () -> Unit) {
                     Modifier.weight(1f).fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(DS.Space.gap, Alignment.CenterVertically)
                 ) {
-                    ImasYearTitle("$year 年に参加した公演はまだありません")
-                    ImasYearNote("公演に参加の印を付けると、1 年の記録がここにまとまります。")
+                    ImasYearTitle(L10n.ProducerCard.reportEmptyTitle(year = year.toString()).text())
+                    ImasYearNote(L10n.ProducerCard.reportEmptyMessage.text())
                 }
             }
         }
@@ -276,12 +279,12 @@ private fun TopBar(
                 var open by remember { mutableStateOf(false) }
                 Box {
                     ImasYearImprint(
-                        "$year 年 ▾",
-                        Modifier.clickable(onClickLabel = "ほかの年を開く") { open = true }
+                        L10n.ProducerCard.reportYearMenu(year = year.toString()).resolve(),
+                        Modifier.clickable(onClickLabel = L10n.ProducerCard.reportYearMenuA11y.text()) { open = true }
                     )
                     DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
                         loaded.years.forEach { y ->
-                            DropdownMenuItem(text = { Text("$y 年") }, onClick = {
+                            DropdownMenuItem(text = { Text(L10n.ProducerCard.reportYear(year = y.toString()).resolve()) }, onClick = {
                                 open = false
                                 onYear(y)
                             })
@@ -289,7 +292,7 @@ private fun TopBar(
                     }
                 }
             } else {
-                ImasYearImprint("$year 年")
+                ImasYearImprint(L10n.ProducerCard.reportYear(year = year.toString()).resolve())
             }
             Box(Modifier.weight(1f))
             CloseButton(onClose)
@@ -299,7 +302,7 @@ private fun TopBar(
 
 @Composable
 private fun CloseButton(onClose: () -> Unit) {
-    ImasToolbarButton(Icons.Filled.Close, label = "閉じる", onClick = onClose, tint = DS.boardInk)
+    ImasToolbarButton(Icons.Filled.Close, label = L10n.Common.actionClose.resolve(), onClick = onClose, tint = DS.boardInk)
 }
 
 // MARK: - ページ
@@ -310,7 +313,7 @@ private fun Page(page: YearReportPage, loaded: YearReportSource.Loaded, onScroll
     val imprint = "${r.year}"
     when (page) {
         YearReportPage.SHOWS -> Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
-            ImasYearImprint("$imprint · 参加公演")
+            ImasYearImprint(L10n.ProducerCard.reportImprintShows(imprint = imprint).resolve())
             ImasYearTitle(r.showsTitle)
             Row(horizontalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
                 ImasYearCountUp(value = r.showCount.toInt(), animate = true, modifier = Modifier.alignByBaseline())
@@ -324,7 +327,7 @@ private fun Page(page: YearReportPage, loaded: YearReportSource.Loaded, onScroll
             }
         }
         YearReportPage.TRAVEL -> Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
-            ImasYearImprint("$imprint · 遠征")
+            ImasYearImprint(L10n.ProducerCard.reportImprintTravel(imprint = imprint).resolve())
             ImasYearTitle(r.travelTitle)
             val ink = ImasMeishiInk.screen(loaded.accentSeed, loaded.accentBrand)
             ImasJapanTileMap(
@@ -339,22 +342,22 @@ private fun Page(page: YearReportPage, loaded: YearReportSource.Loaded, onScroll
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(DS.Space.gapLoose)
         ) {
-            ImasYearImprint("$imprint · いちばん聴いた曲", Modifier.fillMaxWidth())
+            ImasYearImprint(L10n.ProducerCard.reportImprintSong(imprint = imprint).resolve(), Modifier.fillMaxWidth())
             r.topSong?.let { song ->
                 ImasJacketFlip(
                     title = song.title, imageUrl = song.artworkUrl, animate = true, seed = loaded.accentSeed,
                     modifier = Modifier.padding(top = DS.Space.gapLoose)
                 )
-                ImasYearTitle("「${song.title}」 ${song.count} 回", textAlign = TextAlign.Center)
+                ImasYearTitle(L10n.ProducerCard.reportTopSong(title = song.title, count = song.count.toInt()).resolve(), textAlign = TextAlign.Center)
             }
             ImasYearNote(r.songNote, textAlign = TextAlign.Center)
         }
         YearReportPage.COLLECTED -> Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
-            ImasYearImprint("$imprint · 回収")
-            ImasYearTitle("はじめて回収した曲")
+            ImasYearImprint(L10n.ProducerCard.reportImprintCollected(imprint = imprint).resolve())
+            ImasYearTitle(L10n.ProducerCard.reportCollectedTitle.resolve())
             Row(horizontalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
                 ImasYearCountUp(value = r.collectedSongCount.toInt(), animate = true, modifier = Modifier.alignByBaseline())
-                ImasYearNote("曲", Modifier.alignByBaseline())
+                ImasYearNote(L10n.ProducerCard.statSongsUnit.resolve(), Modifier.alignByBaseline())
             }
             ImasYearJacketGrid(
                 items = r.collectedJackets.map { ImasYearJacket(it.songId, it.title, it.artworkUrl) },
@@ -362,12 +365,12 @@ private fun Page(page: YearReportPage, loaded: YearReportSource.Loaded, onScroll
             )
         }
         YearReportPage.MONEY -> Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
-            ImasYearImprint("$imprint · 収支")
-            ImasYearTitle("使った金額")
+            ImasYearImprint(L10n.ProducerCard.reportImprintMoney(imprint = imprint).resolve())
+            ImasYearTitle(L10n.ProducerCard.reportMoneyTitle.resolve())
             r.expenseTotalLabel?.let { total ->
                 Row(horizontalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
                     Text(total, style = ImasYearReportStyle.mid, color = DS.boardInk, maxLines = 1, modifier = Modifier.alignByBaseline())
-                    ImasYearNote("円", Modifier.alignByBaseline())
+                    ImasYearNote(L10n.ProducerCard.reportYen.resolve(), Modifier.alignByBaseline())
                 }
             }
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
@@ -396,9 +399,9 @@ private fun SharePage(
     val limit = r.shareMaxCards.toInt()
     LaunchedEffect(Unit) { onAppear() }
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
-        ImasYearImprint("${r.year} · シェア")
-        ImasYearTitle("投稿する画像を選ぶ")
-        ImasYearNote("$limit 枚まで選んで、まとめて投稿できます。画像を押すと 1 枚ずつ保存できます。")
+        ImasYearImprint(L10n.ProducerCard.reportImprintShare(year = r.year.toString()).resolve())
+        ImasYearTitle(L10n.ProducerCard.reportShareTitle.resolve())
+        ImasYearNote(L10n.ProducerCard.reportShareNote(count = limit).resolve())
         // 全部を常に組んでおく (まとめてシェアのとき、画面の外の画像も撮れるように)。
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()),
@@ -426,16 +429,16 @@ private fun SharePage(
                 }
             }
             ImasNavRow(
-                title = r.detailTitle, subtitle = "公演・曲・アイドル・会場をすべて並べる",
+                title = r.detailTitle, subtitle = L10n.ProducerCard.reportDetailSubtitle.resolve(),
                 icon = Icons.Filled.FormatListBulleted, onClick = onShowDetail,
                 modifier = Modifier.padding(top = DS.Space.gapLoose)
             )
         }
         ImasButton(
             title = when {
-                !assetsReady -> "画像を準備中…"
-                selected.isEmpty() -> "画像を選んでください"
-                else -> "${selected.size} 枚をシェア"
+                !assetsReady -> L10n.ProducerCard.reportPreparing.resolve()
+                selected.isEmpty() -> L10n.ProducerCard.reportPickImage.resolve()
+                else -> L10n.ProducerCard.reportShareCount(count = selected.size).resolve()
             },
             onClick = onShare,
             icon = if (selected.isEmpty() || !assetsReady) null else Icons.Filled.Share,
@@ -457,7 +460,7 @@ private suspend fun shareSelected(
     val kinds = YearReportSelection.inOrder(report.shareCards.map { it.kind }, selected)
     val bitmaps = kinds.mapNotNull { captures[it]?.toBitmap() }
     if (bitmaps.isEmpty() || bitmaps.size != kinds.size) {
-        Toast.makeText(context, "画像を作れませんでした。もう一度試すか、アプリを再起動してください。", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, L10n.ProducerCard.reportShareFailedRetry.text(), Toast.LENGTH_SHORT).show()
         return
     }
     val ok = if (bitmaps.size == 1) {
@@ -465,5 +468,5 @@ private suspend fun shareSelected(
     } else {
         ShareCardFiles.shareAll(context, bitmaps, "year_report", report.shareText)
     }
-    if (!ok) Toast.makeText(context, "シェアを開けませんでした", Toast.LENGTH_SHORT).show()
+    if (!ok) Toast.makeText(context, L10n.ProducerCard.reportShareOpenFailed.text(), Toast.LENGTH_SHORT).show()
 }

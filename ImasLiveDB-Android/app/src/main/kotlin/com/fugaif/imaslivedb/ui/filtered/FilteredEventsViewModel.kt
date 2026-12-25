@@ -7,6 +7,8 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.fugaif.imaslivedb.data.model.EventWithDateRange
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -44,12 +46,12 @@ class FilteredEventsViewModel(
             EventFilterKind.BRAND -> {
                 // 表示名が引けないブランド (同期前・未知 id) でも一覧そのものは出す。
                 val label = events.fetchBrand(value)?.shortName ?: value
-                emit("${label}のライブ", events.fetchEventsWithDateByBrand(value))
+                emit(L10n.Models.filterTitleEvents(label = label).text(), events.fetchEventsWithDateByBrand(value))
             }
             EventFilterKind.YEAR -> {
                 val year = value.toIntOrNull()
                 if (year == null) emit(value, emptyList())
-                else emit("${year}年のライブ", events.fetchEventsWithDateByYear(year))
+                else emit(L10n.Models.filterTitleEventsYear(year = year).text(), events.fetchEventsWithDateByYear(year))
             }
             EventFilterKind.TOUR -> {
                 // ツアーのまとまりは表に無いので、ライブを名前で束ねる (分け方はコアの showPageTitle)。

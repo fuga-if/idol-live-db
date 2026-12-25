@@ -10,6 +10,8 @@ import androidx.core.content.edit
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
 import com.fugaif.imaslivedb.MainActivity
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import java.security.SecureRandom
 import java.util.UUID
 import kotlinx.coroutines.CancellationException
@@ -53,7 +55,7 @@ import uniffi.imas_core.naturalSearchPickModel
 /** セッションの失敗。文言は表示用。 */
 class ChatGptSessionException(message: String) : Exception(message) {
     companion object {
-        fun notSignedIn() = ChatGptSessionException("ChatGPT にログインしていません")
+        fun notSignedIn() = ChatGptSessionException(L10n.Errors.chatgptNotSignedIn.text())
     }
 }
 
@@ -138,7 +140,7 @@ class ChatGptPlanService(context: Context) {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _state.update { it.copy(signInError = e.message ?: "ChatGPT とつなげませんでした") }
+                _state.update { it.copy(signInError = e.message ?: L10n.Assistant.connectFailed.text()) }
             }
         }
     }
@@ -171,7 +173,7 @@ class ChatGptPlanService(context: Context) {
             server.start()
 
             if (!openBrowser(context, Uri.parse(attempt.authorizeUrl))) {
-                throw LoopbackServerException.ListenerFailed("ブラウザを開けませんでした")
+                throw LoopbackServerException.ListenerFailed(L10n.Errors.chatgptBrowser.text())
             }
             val target = server.waitForCallback()
             bringAppToFront()
@@ -311,7 +313,7 @@ class ChatGptPlanService(context: Context) {
     suspend fun resolvedModel(): String {
         loadModelsIfNeeded()
         return naturalSearchPickModel(_state.value.models.map { it.slug }, savedModel)
-            ?: throw ChatGptSessionException("この ChatGPT アカウントで使えるモデルがありません")
+            ?: throw ChatGptSessionException(L10n.Errors.chatgptNoModel.text())
     }
 
     // MARK: - サインアウト

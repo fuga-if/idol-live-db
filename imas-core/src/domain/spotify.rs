@@ -20,6 +20,7 @@
 //! 1 つ以上ある**ものだけを採る。手がかりが無ければ「見つからない」と返す
 //! (間違った曲がプレイリストに入るより、入らない方がまし)。
 
+use crate::domain::display_language::{tr, trf};
 use crate::domain::snapshot::Snapshot;
 
 /// 利用者が Spotify のアプリに登録するリダイレクト先。iOS・Android 共通。
@@ -92,9 +93,9 @@ pub fn setup_guide(platform: SpotifyGuidePlatform) -> SpotifySetupGuide {
         label: label.to_string(),
         value: value.to_string(),
     };
-    let step = |title: &str, detail: &str, values: Vec<SpotifyGuideValue>| SpotifyGuideStep {
-        title: title.to_string(),
-        detail: detail.to_string(),
+    let step = |title: &'static str, detail: &'static str, values: Vec<SpotifyGuideValue>| SpotifyGuideStep {
+        title: tr(title).to_string(),
+        detail: tr(detail).to_string(),
         values,
     };
     let (sdk_step, sdk_values) = match platform {
@@ -119,22 +120,25 @@ pub fn setup_guide(platform: SpotifyGuidePlatform) -> SpotifySetupGuide {
         create_app_url: CREATE_APP_URL.to_string(),
         redirect_uri: REDIRECT_URI.to_string(),
         scopes: SCOPES.to_string(),
-        lead: "自分の Spotify アカウントで「アプリ」を作り、その Client ID を貼ると、曲を Spotify でフル尺で鳴らして歌詞を追いかけたり、セトリやプレイリストを Spotify のプレイリストに書き出したりできます。作るのは最初の 1 回だけです。".to_string(),
+        lead: tr("自分の Spotify アカウントで「アプリ」を作り、その Client ID を貼ると、曲を Spotify でフル尺で鳴らして歌詞を追いかけたり、セトリやプレイリストを Spotify のプレイリストに書き出したりできます。作るのは最初の 1 回だけです。").to_string(),
         steps: vec![
             step(
                 "アプリを作る画面を開く",
                 "下の「アプリを作る画面を開く」から、いつもの Spotify アカウントでログインします。ログインすると、そのままアプリを作る画面になります。初めてのときは利用規約への同意とメールアドレスの確認を求められます。",
                 vec![],
             ),
-            step(
-                "名前を入れる",
-                &format!(
-                    "App name と App description は何でもかまいません (例: アイドルライブDB)。Website は空のままで大丈夫です。\n\
-                     アプリを作る画面にならず Dashboard が出たときは、「Create app」を押します。スマホでは画面が狭いとこのボタンが出ません。{}",
-                    desktop_site_hint(platform)
+            SpotifyGuideStep {
+                title: tr("名前を入れる").to_string(),
+                detail: format!(
+                    "{}\n{}",
+                    tr("App name と App description は何でもかまいません (例: アイドルライブDB)。Website は空のままで大丈夫です。"),
+                    trf(
+                        "アプリを作る画面にならず Dashboard が出たときは、「Create app」を押します。スマホでは画面が狭いとこのボタンが出ません。{hint}",
+                        &[("hint", &desktop_site_hint(platform))],
+                    )
                 ),
-                vec![],
-            ),
+                values: vec![],
+            },
             step(
                 "Redirect URI を貼って「Add」",
                 "下の値をコピーして Redirect URIs の欄に貼り、「Add」を押します。1 文字でも違うとログインできません。",
@@ -148,14 +152,14 @@ pub fn setup_guide(platform: SpotifyGuidePlatform) -> SpotifySetupGuide {
             ),
         ],
         notes: vec![
-            "Spotify の決まりで、アプリを作った人が Spotify Premium に入っている必要があります。曲を鳴らすには、聴く人も Premium に入っている必要があります。".to_string(),
-            "曲を鳴らすには、この端末に Spotify アプリが入っている必要があります (音は Spotify アプリから出ます)。".to_string(),
-            "家族など自分以外のアカウントで使うときは、アプリの「User Management」にその人のメールアドレスを足します (5 人まで)。".to_string(),
+            tr("Spotify の決まりで、アプリを作った人が Spotify Premium に入っている必要があります。曲を鳴らすには、聴く人も Premium に入っている必要があります。").to_string(),
+            tr("曲を鳴らすには、この端末に Spotify アプリが入っている必要があります (音は Spotify アプリから出ます)。").to_string(),
+            tr("家族など自分以外のアカウントで使うときは、アプリの「User Management」にその人のメールアドレスを足します (5 人まで)。").to_string(),
         ],
         troubleshooting: vec![
-            "「INVALID_CLIENT: Invalid redirect URI」と出たら、手順 3 の Redirect URI が 1 文字でも違っています。".to_string(),
-            "「INVALID_CLIENT: Invalid client」と出たら、Client ID の貼り間違いです。".to_string(),
-            "曲を鳴らすときに Spotify アプリで断られたら、手順 4 の値が 1 文字でも違っていないかを確かめてください。".to_string(),
+            tr("「INVALID_CLIENT: Invalid redirect URI」と出たら、手順 3 の Redirect URI が 1 文字でも違っています。").to_string(),
+            tr("「INVALID_CLIENT: Invalid client」と出たら、Client ID の貼り間違いです。").to_string(),
+            tr("曲を鳴らすときに Spotify アプリで断られたら、手順 4 の値が 1 文字でも違っていないかを確かめてください。").to_string(),
         ],
     }
 }
@@ -164,8 +168,8 @@ pub fn setup_guide(platform: SpotifyGuidePlatform) -> SpotifySetupGuide {
 /// 「Create app」のボタンを出さない。直リンク ([`CREATE_APP_URL`]) で開けなかったときの逃げ道として手順 2 で案内する。
 fn desktop_site_hint(platform: SpotifyGuidePlatform) -> &'static str {
     match platform {
-        SpotifyGuidePlatform::Ios => "Safari ならアドレス欄の「ぁあ」から「デスクトップ用 Web サイトを表示」を選ぶと出てきます (パソコンで作ってもかまいません)。",
-        SpotifyGuidePlatform::Android => "Chrome なら右上の「⋮」から「PC 版サイト」にチェックを入れると出てきます (パソコンで作ってもかまいません)。",
+        SpotifyGuidePlatform::Ios => tr("Safari ならアドレス欄の「ぁあ」から「デスクトップ用 Web サイトを表示」を選ぶと出てきます (パソコンで作ってもかまいません)。"),
+        SpotifyGuidePlatform::Android => tr("Chrome なら右上の「⋮」から「PC 版サイト」にチェックを入れると出てきます (パソコンで作ってもかまいません)。"),
     }
 }
 
@@ -201,9 +205,9 @@ pub fn check_client_id(input: &str) -> SpotifyClientIdCheck {
         };
     }
     let problem = if cleaned.len() == 32 {
-        "Client ID は 0〜9 と a〜f の 32 文字です。Client secret を貼っていないか確かめてください。"
+        tr("Client ID は 0〜9 と a〜f の 32 文字です。Client secret を貼っていないか確かめてください。")
     } else {
-        "Client ID は 32 文字です。途中で切れていないか確かめてください。"
+        tr("Client ID は 32 文字です。途中で切れていないか確かめてください。")
     };
     SpotifyClientIdCheck {
         normalized: None,
@@ -417,16 +421,16 @@ pub enum SpotifyFailure {
 
 pub fn failure_message(failure: SpotifyFailure) -> String {
     match failure {
-        SpotifyFailure::NotRegistered => "このアカウントは Spotify のアプリに登録されていません。アプリを作った人なら Premium に入っているか、ほかの人ならアプリの「User Management」に足されているかを確かめてください。",
-        SpotifyFailure::SessionExpired => "Spotify のログインが切れました。設定の「Spotify」からもう一度ログインしてください。",
-        SpotifyFailure::RateLimited => "Spotify が混み合っています。少し待ってからもう一度試してください。",
-        SpotifyFailure::Network => "Spotify に繋がりませんでした。通信できる所でもう一度試してください。",
-        SpotifyFailure::NoDevice => "鳴らす先の Spotify アプリが見つかりません。Spotify アプリを一度開いてから戻ると、そこで鳴らせます。",
-        SpotifyFailure::AppNotInstalled => "この端末に Spotify アプリが入っていません。Spotify アプリを入れると、そこで鳴らせます。",
-        SpotifyFailure::ConnectionFailed => "Spotify アプリに繋がりませんでした。Spotify アプリでログインしているか、設定の「Spotify」の手順 4 の値が合っているかを確かめてください。",
-        SpotifyFailure::PremiumRequired => "Spotify で曲を選んで鳴らすには Spotify Premium が要ります。",
-        SpotifyFailure::PlaybackNotAllowed => "Spotify で鳴らす許可がまだありません。設定の「Spotify」からもう一度ログインしてください。",
-        SpotifyFailure::Other => "Spotify とのやりとりに失敗しました。もう一度試してください。",
+        SpotifyFailure::NotRegistered => tr("このアカウントは Spotify のアプリに登録されていません。アプリを作った人なら Premium に入っているか、ほかの人ならアプリの「User Management」に足されているかを確かめてください。"),
+        SpotifyFailure::SessionExpired => tr("Spotify のログインが切れました。設定の「Spotify」からもう一度ログインしてください。"),
+        SpotifyFailure::RateLimited => tr("Spotify が混み合っています。少し待ってからもう一度試してください。"),
+        SpotifyFailure::Network => tr("Spotify に繋がりませんでした。通信できる所でもう一度試してください。"),
+        SpotifyFailure::NoDevice => tr("鳴らす先の Spotify アプリが見つかりません。Spotify アプリを一度開いてから戻ると、そこで鳴らせます。"),
+        SpotifyFailure::AppNotInstalled => tr("この端末に Spotify アプリが入っていません。Spotify アプリを入れると、そこで鳴らせます。"),
+        SpotifyFailure::ConnectionFailed => tr("Spotify アプリに繋がりませんでした。Spotify アプリでログインしているか、設定の「Spotify」の手順 4 の値が合っているかを確かめてください。"),
+        SpotifyFailure::PremiumRequired => tr("Spotify で曲を選んで鳴らすには Spotify Premium が要ります。"),
+        SpotifyFailure::PlaybackNotAllowed => tr("Spotify で鳴らす許可がまだありません。設定の「Spotify」からもう一度ログインしてください。"),
+        SpotifyFailure::Other => tr("Spotify とのやりとりに失敗しました。もう一度試してください。"),
     }
     .to_string()
 }
@@ -554,18 +558,18 @@ pub fn full_playback_failed_note(
     need: FullPlaybackNeed,
 ) -> String {
     match service {
-        Some(FullPlaybackService::AppleMusic) => "この曲は Apple Music で鳴らせませんでした。".to_string(),
+        Some(FullPlaybackService::AppleMusic) => tr("この曲は Apple Music で鳴らせませんでした。").to_string(),
         Some(FullPlaybackService::Spotify) => {
-            "この曲は Spotify で見つからないか、鳴らせませんでした。".to_string()
+            tr("この曲は Spotify で見つからないか、鳴らせませんでした。").to_string()
         }
         None => match need {
             FullPlaybackNeed::Listen => {
-                "追いかけるには Apple Music か Spotify でのフル再生が必要です。".to_string()
+                tr("追いかけるには Apple Music か Spotify でのフル再生が必要です。").to_string()
             }
             FullPlaybackNeed::RecordTimings => {
-                "記録には Apple Music か Spotify でのフル再生が必要です。".to_string()
+                tr("記録には Apple Music か Spotify でのフル再生が必要です。").to_string()
             }
-            FullPlaybackNeed::PaintParts => "聴きながら塗るには Apple Music か Spotify でのフル再生が必要です。一覧なら聴かずに塗れます。".to_string(),
+            FullPlaybackNeed::PaintParts => tr("聴きながら塗るには Apple Music か Spotify でのフル再生が必要です。一覧なら聴かずに塗れます。").to_string(),
         },
     }
 }
@@ -575,19 +579,22 @@ pub fn full_playback_failed_note(
 /// `spotify_connected` は連携済みか (鳴らす許可が無いログインも含む。そのときはログインし直しを促す)。
 pub fn apple_music_unavailable_notice(spotify_connected: bool) -> String {
     if spotify_connected {
-        "この端末では Apple Music で鳴らせません。Spotify にもう一度ログインすると、Spotify でフル尺で鳴らして歌詞を追いかけられます (曲を鳴らす許可を足すため)。".to_string()
+        tr("この端末では Apple Music で鳴らせません。Spotify にもう一度ログインすると、Spotify でフル尺で鳴らして歌詞を追いかけられます (曲を鳴らす許可を足すため)。").to_string()
     } else {
-        "この端末では Apple Music で鳴らせません。設定から Spotify と連携すると、フル尺で鳴らして歌詞を追いかけられます。歌詞はこのまま読めます。".to_string()
+        tr("この端末では Apple Music で鳴らせません。設定から Spotify と連携すると、フル尺で鳴らして歌詞を追いかけられます。歌詞はこのまま読めます。").to_string()
     }
 }
 
 /// 書き出しの結果の文。見つからなかった曲の数を必ず言う (黙って抜けると欠けたまま気付かない)。
 pub fn export_summary(added: u32, missing: u32) -> String {
     match (added, missing) {
-        (0, _) => "Spotify で見つかる曲がありませんでした。".to_string(),
-        (a, 0) => format!("{a} 曲を Spotify のプレイリストに入れました。"),
+        (0, _) => tr("Spotify で見つかる曲がありませんでした。").to_string(),
+        (a, 0) => trf("{n} 曲を Spotify のプレイリストに入れました。", &[("n", &a)]),
         (a, m) => {
-            format!("{a} 曲を入れました。Spotify で見つからなかった {m} 曲は入っていません。")
+            trf(
+                "{n} 曲を入れました。Spotify で見つからなかった {missing} 曲は入っていません。",
+                &[("n", &a), ("missing", &m)],
+            )
         }
     }
 }

@@ -63,6 +63,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.ImasAlwaysDark
 import com.fugaif.imaslivedb.ui.theme.ImasType
@@ -104,7 +107,7 @@ fun ImasStoryProgress(count: Int, index: Int, progress: Float, modifier: Modifie
     Row(
         modifier
             .fillMaxWidth()
-            .semantics { contentDescription = "$count ページ中 ${index + 1} ページ目" },
+            .semantics { contentDescription = L10n.Design.pageA11y(total = count, page = index + 1).text() },
         horizontalArrangement = Arrangement.spacedBy(DS.Space.gapTight)
     ) {
         repeat(count) { i ->
@@ -352,7 +355,7 @@ fun ImasJapanTileMap(lit: List<Int>, accent: Color, animate: Boolean, modifier: 
         modifier
             .fillMaxWidth()
             .aspectRatio(1f)
-            .semantics { contentDescription = "行った都道府県の地図 ${lit.size} 都道府県" }
+            .semantics { contentDescription = L10n.Design.prefectureMapA11y(number = lit.size).text() }
     ) {
         val cell = maxWidth / 13
         ImasJapanTileMap.tiles.keys.sorted().forEach { code ->
@@ -441,7 +444,7 @@ fun ImasYearShareTile(
                 .fillMaxWidth()
                 .clip(shape)
                 .border(if (isSelected) 2.dp else 1.dp, if (isSelected) DS.boardInk else DS.boardLine, shape)
-                .clickable(onClickLabel = "$title の画像を開く", onClick = onOpen)
+                .clickable(onClickLabel = L10n.Design.openImageA11y(title = title).resolve(), onClick = onOpen)
         ) { card() }
         Box(
             Modifier
@@ -451,7 +454,7 @@ fun ImasYearShareTile(
                 .size(DS.Size.touch)
                 .clearAndSetSemantics {
                     contentDescription = title
-                    stateDescription = if (isSelected) "選択中" else "未選択"
+                    stateDescription = if (isSelected) L10n.Design.selectedA11y.text() else L10n.Design.unselectedA11y.text()
                     selected = isSelected
                 }
                 .imasPress(onClick = onToggle),

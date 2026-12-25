@@ -2,6 +2,8 @@ package com.fugaif.imaslivedb.data.gacha
 
 import android.util.Log
 import com.fugaif.imaslivedb.data.net.WorkerHttpClient
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -134,7 +136,7 @@ class GachaRepository(private val http: WorkerHttpClient) {
         val response = try {
             http.request("POST", "/gacha/draw", body)
         } catch (e: Exception) {
-            throw DrawFailure("引けませんでした。通信を確かめてもう一度どうぞ")
+            throw DrawFailure(L10n.Gacha.errorDraw.text())
         }
         val json = response.body?.takeIf { it.isNotEmpty() }?.let { runCatching { JSONObject(it) }.getOrNull() }
         if (response.code == 409 && json != null) {
@@ -143,7 +145,7 @@ class GachaRepository(private val http: WorkerHttpClient) {
                 gachaNotEnoughText(json.optInt("balance").coerceAtLeast(0).toUInt(), json.optInt("cost").coerceAtLeast(0).toUInt())
             )
         }
-        if (!response.isSuccess || json == null) throw DrawFailure("引けませんでした。通信を確かめてもう一度どうぞ")
+        if (!response.isSuccess || json == null) throw DrawFailure(L10n.Gacha.errorDraw.text())
         val draw = json.getJSONObject("draw")
         val effect = json.getJSONObject("effect")
         val result = GachaDrawResult(

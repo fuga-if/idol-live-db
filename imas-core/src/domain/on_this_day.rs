@@ -15,6 +15,7 @@
 //! 残りは「ほか N 件」に畳む。本文を切られると末尾のハッシュタグと URL まで消えるため。
 
 use crate::domain::calendar_queries::month_day_in_year;
+use crate::domain::display_language::{tr, trf};
 use crate::domain::share_text::{SharePayload, HASHTAG, WEB_ORIGIN};
 use crate::domain::show_naming::distinguishing_show_name;
 use crate::domain::snapshot::Snapshot;
@@ -137,6 +138,7 @@ pub fn on_this_day(snap: &Snapshot, day: &str) -> OnThisDay {
     };
     let mut out = OnThisDay {
         day: day.to_string(),
+        // 共有文は日本語で組むので、画面に出す言葉へ直すのは最後。
         title: format!("{month}月{d}日は何の日？"),
         anniversaries: collect_anniversaries(snap, day, target_year),
         birthdays: collect_birthdays(snap, day, target_year),
@@ -147,7 +149,20 @@ pub fn on_this_day(snap: &Snapshot, day: &str) -> OnThisDay {
     if !out.is_empty() {
         out.share = Some(share_payload(&out));
     }
+    out.title = trf("{m}月{d}日は何の日？", &[("m", &month), ("d", &d)]);
+    for a in &mut out.anniversaries {
+        a.unit = if a.unit == "年" { trf("{y}年", &[("y", &"")]) } else { tr("周年").to_string() };
+    }
     out
+}
+
+/// 記念日の年数に付ける単位。終わったサービスは「N年」、ほかは「N周年」。
+fn anniversary_unit(ended: bool) -> &'static str {
+    if ended {
+        "年"
+    } else {
+        "周年"
+    }
 }
 
 /// 記念日 (起点日の古い順)。
@@ -163,7 +178,7 @@ fn collect_anniversaries(snap: &Snapshot, day: &str, target_year: i32) -> Vec<On
                 label: ann.label.clone(),
                 origin_date: ann.date.clone(),
                 years,
-                unit: if ann.kind == "service_end" { "年" } else { "周年" }.to_string(),
+                unit: anniversary_unit(ann.kind == "service_end").to_string(),
             })
         })
         .collect()

@@ -46,6 +46,8 @@ object L10nUnits {
     val detailPersonalTagsRemoveHint: DisplayText get() = DisplayText.Res(R.string.units_detail_personal_tags_remove_hint)
     /** タグが似ているユニット — タグが似ているユニット (サーバ算出のおすすめ) の節の見出し */
     val detailSimilarHeader: DisplayText get() = DisplayText.Res(R.string.units_detail_similar_header)
+    /** タグ{count}個一致 — おすすめのユニットの下に出す、共通するタグの数 — 引数: count (count) */
+    fun detailSimilarSharedTags(count: Int): DisplayText = DisplayText.Plural(R.plurals.units_detail_similar_shared_tags, count, listOf(count))
     /** 楽曲がありません — 楽曲が 1 曲も無いときの空状態の見出し */
     val detailSongsEmptyTitle: DisplayText get() = DisplayText.Res(R.string.units_detail_songs_empty_title)
     /** 楽曲 — 楽曲の節の見出し (右に件数) */

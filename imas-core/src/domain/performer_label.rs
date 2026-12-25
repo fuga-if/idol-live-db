@@ -22,6 +22,7 @@
 //! 空文字は「値が無い」として扱う (DB には `''` と `NULL` が混在している)。
 
 use crate::domain::display_join::non_empty;
+use crate::domain::display_language::tr;
 
 /// 名義を組むのに要るぶんだけの射影。
 ///
@@ -56,7 +57,7 @@ pub fn performer_label(naming: &PerformerNaming) -> Option<String> {
     if let Some(label) = non_empty(&naming.singer_label) {
         return Some(label.to_string());
     }
-    let joined = join_names(&naming.performer_names, PERFORMER_SEPARATOR);
+    let joined = join_names(&naming.performer_names, tr(PERFORMER_SEPARATOR));
     (!joined.is_empty()).then_some(joined)
 }
 
@@ -298,7 +299,7 @@ pub fn setlist_performer_label(naming: &SetlistNaming) -> Option<SetlistLabel> {
     }
     if naming.is_full_cast {
         return Some(SetlistLabel {
-            text: crate::domain::setlist_lineup::FULL_CAST_LABEL.to_string(),
+            text: tr(crate::domain::setlist_lineup::FULL_CAST_LABEL).to_string(),
             source: SetlistLabelSource::FullCast,
             unit_names: Vec::new(),
         });

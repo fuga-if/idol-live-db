@@ -1,6 +1,116 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 生成物: i18n/catalog/mastery.json → python3 tools/i18n/i18n.py generate。手で直さない -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="ja" tools:ignore="MissingTranslation">
+    <!-- mastery.all_set: 習熟度の要約。未設定の曲が無いとき -->
+    <string name="mastery_all_set">全部に段階が付いています</string>
+    <!-- mastery.axis.cd_series: 習熟度の画面 -->
+    <string name="mastery_axis_cd_series">CDシリーズ</string>
+    <!-- mastery.axis.era: 曲のリリース年代 -->
+    <string name="mastery_axis_era">年代</string>
+    <!-- mastery.axis.unit: 習熟度の画面 -->
+    <string name="mastery_axis_unit">ユニット</string>
+    <!-- mastery.disc_count: CD の枚数 -->
+    <plurals name="mastery_disc_count">
+        <item quantity="other">%1$,d枚</item>
+    </plurals>
+    <!-- mastery.empty.message: 習熟度の画面 -->
+    <string name="mastery_empty_message">絞り込みを緩めてください。</string>
+    <!-- mastery.empty.title: 習熟度の画面 -->
+    <string name="mastery_empty_title">該当するグループがありません</string>
+    <!-- mastery.filter.a11y: 習熟度の画面 -->
+    <string name="mastery_filter_a11y">フィルタ</string>
+    <!-- mastery.filter.all_brands: ブランドで絞らない -->
+    <string name="mastery_filter_all_brands">全て</string>
+    <!-- mastery.group.bulk.a11y: 習熟度の画面 -->
+    <string name="mastery_group_bulk_a11y">まとめて変える</string>
+    <!-- mastery.group.bulk_all: メニューの見出し -->
+    <plurals name="mastery_group_bulk_all">
+        <item quantity="other">この %1$,d 曲すべて</item>
+    </plurals>
+    <!-- mastery.group.bulk_clear: 習熟度の画面 -->
+    <string name="mastery_group_bulk_clear">未設定に戻す</string>
+    <!-- mastery.group.bulk_set: グループの行を右スワイプしたときのボタン -->
+    <string name="mastery_group_bulk_set">まとめて付ける</string>
+    <!-- mastery.group.bulk_unset: メニューの見出し -->
+    <plurals name="mastery_group_bulk_unset">
+        <item quantity="other">未設定の %1$,d 曲だけ</item>
+    </plurals>
     <!-- mastery.group.empty.title: 習熟度の画面 -->
     <string name="mastery_group_empty_title">該当する曲がありません</string>
+    <!-- mastery.group.shown_count: 絞り込み中の曲数 / 全部の曲数 -->
+    <plurals name="mastery_group_shown_count">
+        <item quantity="other">%1$d / %2$,d曲</item>
+    </plurals>
+    <!-- mastery.group.songs: 習熟度の画面 -->
+    <string name="mastery_group_songs">収録曲</string>
+    <!-- mastery.group.summary: 習熟度の画面 -->
+    <string name="mastery_group_summary">このグループの習熟度</string>
+    <!-- mastery.group.undo_label: まとめて変えたあとの知らせ -->
+    <plurals name="mastery_group_undo_label">
+        <item quantity="other">%1$,d曲を「%2$s」に</item>
+    </plurals>
+    <!-- mastery.groups: 習熟度の画面 -->
+    <string name="mastery_groups">グループ別</string>
+    <!-- mastery.groups_count_plain: グループの数。Android は桁区切りを付けずに出す -->
+    <string name="mastery_groups_count_plain">%1$d 件</string>
+    <!-- mastery.heard.a11y: 習熟度の画面 -->
+    <string name="mastery_heard_a11y">現地で聴いた</string>
+    <!-- mastery.heard_count: 現地で聴いた曲の数 -->
+    <string name="mastery_heard_count">聴いた %1$d</string>
+    <!-- mastery.heard_unset_count: 現地で聴いたのに段階を付けていない曲の数 -->
+    <string name="mastery_heard_unset_count">聴いたのに未設定 %1$d</string>
+    <!-- mastery.level_count_plain: level はいちばん上の段の名前 (利用者が決める)。Android は桁区切りを付けずに出す -->
+    <string name="mastery_level_count_plain">%1$s %2$d 曲</string>
+    <!-- mastery.name_filter: axis は CDシリーズ・ユニット・年代 -->
+    <string name="mastery_name_filter">%1$s名で絞り込み</string>
+    <!-- mastery.of_total_plain: 左に付けた曲数が大きく出る。Android は桁区切りを付けずに出す -->
+    <string name="mastery_of_total_plain">/ %1$d曲</string>
+    <!-- mastery.progress: 習熟度の画面 -->
+    <string name="mastery_progress">進み具合</string>
+    <!-- mastery.progress.all: 進み具合で絞らない -->
+    <string name="mastery_progress_all">すべて</string>
+    <!-- mastery.progress.complete: 習熟度の画面 -->
+    <string name="mastery_progress_complete">完了</string>
+    <!-- mastery.progress.has_unset: 習熟度の画面 -->
+    <string name="mastery_progress_has_unset">未設定あり</string>
+    <!-- mastery.progress.heard_unset: 習熟度の画面 -->
+    <string name="mastery_progress_heard_unset">聴いたのに未設定</string>
+    <!-- mastery.progress.untouched: 習熟度の画面 -->
+    <string name="mastery_progress_untouched">手つかず</string>
+    <!-- mastery.scale.add: 習熟度の画面 -->
+    <string name="mastery_scale_add">段を追加</string>
+    <!-- mastery.scale.apply: 習熟度の画面 -->
+    <string name="mastery_scale_apply">この段階にする</string>
+    <!-- mastery.scale.shrink_warning: 段を減らすときの注意 -->
+    <plurals name="mastery_scale_shrink_warning">
+        <item quantity="other">%1$,d 曲が「%2$s」に移ります。記録は消えません。</item>
+    </plurals>
+    <!-- mastery.scale.top: 段の名前が引けないときの代わり -->
+    <string name="mastery_scale_top">最上段</string>
+    <!-- mastery.set_songs: 習熟度の画面 -->
+    <string name="mastery_set_songs">段階を付けた曲</string>
+    <!-- mastery.song_count: 習熟度の画面 -->
+    <plurals name="mastery_song_count">
+        <item quantity="other">%1$,d曲</item>
+    </plurals>
+    <!-- mastery.sort: 習熟度の画面 -->
+    <string name="mastery_sort">並び</string>
+    <!-- mastery.sort.name: 習熟度の画面 -->
+    <string name="mastery_sort_name">名前順</string>
+    <!-- mastery.sort.progress_asc: 習熟度の画面 -->
+    <string name="mastery_sort_progress_asc">進み具合が低い順</string>
+    <!-- mastery.sort.progress_desc: 習熟度の画面 -->
+    <string name="mastery_sort_progress_desc">進み具合が高い順</string>
+    <!-- mastery.sort.song_count: 習熟度の画面 -->
+    <string name="mastery_sort_song_count">曲数順</string>
+    <!-- mastery.summary: 習熟度の画面 -->
+    <string name="mastery_summary">あなたの習熟度</string>
+    <!-- mastery.title: 習熟度の画面 -->
+    <string name="mastery_title">習熟度</string>
+    <!-- mastery.unset_count: グループの行の下の段 -->
+    <string name="mastery_unset_count">未設定 %1$d</string>
+    <!-- mastery.write.set: 失敗の知らせに入る操作の名前 -->
+    <string name="mastery_write_set">習熟度の記録</string>
+    <!-- mastery.write.undo: 失敗の知らせに入る操作の名前 -->
+    <string name="mastery_write_undo">習熟度の取り消し</string>
 </resources>

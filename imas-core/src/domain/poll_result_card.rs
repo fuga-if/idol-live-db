@@ -8,6 +8,8 @@ use std::collections::{BTreeMap, HashMap};
 
 use chrono::{DateTime, Datelike, FixedOffset};
 
+use crate::domain::display_language::{tr, trf};
+
 /// 表彰台に上げる数 (1〜3 位の 3 つ)。
 const PODIUM_COUNT: usize = 3;
 /// 画像に載せる上限 (表彰台 + 下の 2 列で 10)。
@@ -136,18 +138,18 @@ fn poll_result_card_with(input: &PollResultCardInput, comment: Option<PollCardCo
     let (podium, rest) = rows.split_at(rows.len().min(PODIUM_COUNT));
 
     let total = input.total_votes.unwrap_or_else(|| votes.iter().sum());
-    let counts = format!("{}{}に{}票", input.entries.len(), input.target.counter(), total);
+    let counts = trf("{n}{unit}に{votes}票", &[("n", &input.entries.len()), ("unit", &input.target.counter()), ("votes", &total)]);
     let (imprint, when) = if input.is_active {
-        ("INTERIM RESULT", format!("{} 時点の途中経過", dotted_date(input.now_epoch_ms, input.tz_offset_seconds)))
+        ("INTERIM RESULT", trf("{date} 時点の途中経過", &[("date", &dotted_date(input.now_epoch_ms, input.tz_offset_seconds))]))
     } else {
-        ("FINAL RESULT", format!("{} 締切", dotted_date(input.ends_at_epoch_ms, input.tz_offset_seconds)))
+        ("FINAL RESULT", trf("{date} 締切", &[("date", &dotted_date(input.ends_at_epoch_ms, input.tz_offset_seconds))]))
     };
 
     PollResultCard {
-        kicker: "みんなの投票".to_string(),
+        kicker: tr("みんなの投票").to_string(),
         imprint: imprint.to_string(),
         title: input.title.clone(),
-        subtitle: format!("{counts} ・ {when}"),
+        subtitle: format!("{counts}{}{when}", tr(" ・ ")),
         podium: podium.to_vec(),
         rest: rest.to_vec(),
         comment,
@@ -250,11 +252,11 @@ pub fn poll_share_set(input: &PollShareSetInput) -> PollShareSet {
         .map(|id| names.get(id.as_str()).copied().unwrap_or(id.as_str()).to_string())
         .collect();
     if let Some(label) = crate::domain::share_text::poll_scope_brand_label(&scope_names) {
-        all_card.kicker = format!("みんなの投票 ・ {label}");
+        all_card.kicker = trf("みんなの投票 ・ {name}", &[("name", &label)]);
     }
     let mut images = vec![PollShareImage {
         key: "all".to_string(),
-        label: "全体".to_string(),
+        label: tr("全体").to_string(),
         brand_id: None,
         card: all_card,
         digest: None,
@@ -274,8 +276,8 @@ pub fn poll_share_set(input: &PollShareSetInput) -> PollShareSet {
                 entries,
                 ..input.card.clone()
             });
-            card.kicker = format!("みんなの投票 ・ {name}");
-            card.subtitle = format!("{name}の{}", card.subtitle);
+            card.kicker = trf("みんなの投票 ・ {name}", &[("name", &name)]);
+            card.subtitle = trf("{name}の{subtitle}", &[("name", &name), ("subtitle", &card.subtitle)]);
             PollShareImage {
                 key: brand_id.clone(),
                 label: name,
@@ -298,11 +300,11 @@ pub fn poll_share_set(input: &PollShareSetInput) -> PollShareSet {
         })
         .collect();
     let mut digest_card = poll_result_card(&PollResultCardInput { entries: vec![], ..input.card.clone() });
-    digest_card.kicker = "みんなの投票 ・ ブランド別".to_string();
-    digest_card.subtitle = format!("{}ブランドの上位 ・ {}", digest.len(), digest_card.subtitle.split(" ・ ").last().unwrap_or(""));
+    digest_card.kicker = tr("みんなの投票 ・ ブランド別").to_string();
+    digest_card.subtitle = trf("{n}ブランドの上位 ・ {when}", &[("n", &digest.len()), ("when", &digest_card.subtitle.split(tr(" ・ ")).last().unwrap_or(""))]);
     images.push(PollShareImage {
         key: "brands".to_string(),
-        label: "ブランド別まとめ".to_string(),
+        label: tr("ブランド別まとめ").to_string(),
         brand_id: None,
         card: digest_card,
         digest: Some(digest),
@@ -315,16 +317,19 @@ pub fn poll_share_set(input: &PollShareSetInput) -> PollShareSet {
 /// シェアのボタンの文言 (選んだ枚数で変わる)。
 pub fn poll_share_button_label(selected_count: u32) -> String {
     if selected_count == 0 {
-        "本文だけシェア".to_string()
+        tr("本文だけシェア").to_string()
     } else {
-        format!("{selected_count} 枚をシェア")
+        trf("{n} 枚をシェア", &[("n", &selected_count)])
     }
 }
 
 /// 選んだ枚数への添え書き。X に渡せる数を超えたときだけ出す。
 pub fn poll_share_note(selected_count: u32) -> Option<String> {
     (selected_count > X_IMAGE_LIMIT)
-        .then(|| format!("X に渡せるのは {X_IMAGE_LIMIT} 枚まで、{} 枚以上だと共有先に X が出ないので保存向け", X_IMAGE_LIMIT + 1))
+        .then(|| trf(
+            "X に渡せるのは {limit} 枚まで、{over} 枚以上だと共有先に X が出ないので保存向け",
+            &[("limit", &X_IMAGE_LIMIT), ("over", &(X_IMAGE_LIMIT + 1))],
+        ))
 }
 
 // ---------------------------------------------------------------------------
@@ -375,7 +380,7 @@ pub fn poll_share_comment(input: &PollShareCommentInput) -> Option<PollShareComm
             author_name: top.author_name.clone(),
             entity_id: top.entity_id.clone(),
         },
-        label: "上位のコメントを載せる".to_string(),
+        label: tr("上位のコメントを載せる").to_string(),
         caption: if top.like_count > 0 { format!("♥ {}", top.like_count) } else { String::new() },
         selected_by_default: true,
     })
@@ -444,8 +449,8 @@ pub fn poll_vote_card(input: &PollVoteCardInput) -> PollVoteCard {
             let rank = found.map(|i| ranks[i]);
             let vote_count = found.map(|i| input.entries[i].vote_count).unwrap_or(0);
             let rank_label = match rank {
-                Some(r) if input.is_active => format!("いま {r}位"),
-                Some(r) => format!("{r}位"),
+                Some(r) if input.is_active => trf("いま {r}位", &[("r", &r)]),
+                Some(r) => trf("{r}位", &[("r", &r)]),
                 None => String::new(),
             };
             PollVotePick { entity_id: id.clone(), rank, vote_count, rank_label }
@@ -459,19 +464,19 @@ pub fn poll_vote_card(input: &PollVoteCardInput) -> PollVoteCard {
     let tz = input.tz_offset_seconds;
     let deadline = input
         .ends_at_epoch_ms
-        .map(|ms| format!(" ・ {} 締切", dotted_date(ms, tz)))
+        .map(|ms| trf(" ・ {date} 締切", &[("date", &dotted_date(ms, tz))]))
         .unwrap_or_default();
     let call_to_action = input.is_active.then(|| match input.ends_at_epoch_ms {
-        Some(ms) => format!("あなたも投票しよう ・ {}まで", crate::domain::share_text::month_day(ms, tz)),
-        None => "あなたも投票しよう".to_string(),
+        Some(ms) => trf("あなたも投票しよう ・ {date}まで", &[("date", &crate::domain::share_text::month_day_label(ms, tz))]),
+        None => tr("あなたも投票しよう").to_string(),
     });
 
     PollVoteCard {
-        kicker: "みんなの投票".to_string(),
+        kicker: tr("みんなの投票").to_string(),
         imprint: "MY VOTE".to_string(),
         title: input.title.clone(),
-        subtitle: format!("{count}{}に投票しました{deadline}", input.target.counter()),
-        section_label: "わたしの投票".to_string(),
+        subtitle: trf("{n}{unit}に投票しました{deadline}", &[("n", &count), ("unit", &input.target.counter()), ("deadline", &deadline)]),
+        section_label: tr("わたしの投票").to_string(),
         picks,
         call_to_action,
     }

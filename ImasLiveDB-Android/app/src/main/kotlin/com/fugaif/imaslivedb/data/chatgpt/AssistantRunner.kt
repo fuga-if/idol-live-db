@@ -11,6 +11,8 @@ import com.fugaif.imaslivedb.data.producercard.ProducerCardFiles
 import com.fugaif.imaslivedb.data.repository.PlaylistRepository
 import com.fugaif.imaslivedb.data.repository.ProducerCardRepository
 import com.fugaif.imaslivedb.data.repository.UserMarkRepository
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import com.fugaif.imaslivedb.ui.theme.AppPreferences
 import uniffi.imas_core.AiAttendanceRef
 import uniffi.imas_core.AiDeviceContext
@@ -89,9 +91,9 @@ class AssistantRunner(
             images.take(assistantMaxImages().toInt()).map { jpegBase64(it) }
         }
         // 1 枚でも変換できなかったら、黙って落とさず止める (添えたつもりの画像が無いまま答えさせない)。
-        if (encoded.any { it == null }) throw ChatGptPlanTaskException("画像を読み込めませんでした。別の画像で試してください")
+        if (encoded.any { it == null }) throw ChatGptPlanTaskException(L10n.Errors.chatgptImageRetry.text())
         val request = assistantRequest(history, order, encoded.filterNotNull(), today, device)
-            ?: throw ChatGptPlanTaskException("会話が長くなりました。新しい会話を始めてください")
+            ?: throw ChatGptPlanTaskException(L10n.Errors.chatgptTooLong.text())
         // 描かれた画像は往復ごとに来る (次の往復には積み直さない)。
         val generated = mutableListOf<String>()
         val plan = tasks.run(request, onProgress) { input, items, text ->

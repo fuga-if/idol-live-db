@@ -17,6 +17,8 @@ import uniffi.imas_core.pollTargetMeta
 import uniffi.imas_core.communityStatsParse
 import android.util.Log
 import com.fugaif.imaslivedb.data.net.WorkerHttpClient
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -120,9 +122,9 @@ class CommunityApi(private val http: WorkerHttpClient) : PollCommenting, Article
 
         /** メニューと並び替えボタンの文言。締切は開催中だと行の「残りN日」と結び付く残り日数で呼ぶ。 */
         fun label(active: Boolean): String = when (this) {
-            DEADLINE -> if (active) "残り日数順" else "締切日順"
-            CREATED -> "作成日順"
-            VOTES -> "票数順"
+            DEADLINE -> if (active) L10n.Models.pollSortRemaining.text() else L10n.Models.pollSortDeadline.text()
+            CREATED -> L10n.Models.pollSortCreated.text()
+            VOTES -> L10n.Models.pollSortVotes.text()
         }
 
         /** 軸を選んだ直後の向き。開催中の締切は近い順 (昇順)、終了の締切は新しい順 (降順)、作成日・票数は降順。 */
@@ -230,7 +232,7 @@ class CommunityApi(private val http: WorkerHttpClient) : PollCommenting, Article
         val voteCount: Int,
         val rank: Int
     ) {
-        val rankLabel: String get() = if (rank == 1) "優勝" else "第${rank}位"
+        val rankLabel: String get() = if (rank == 1) L10n.Models.pollRankWinner.text() else L10n.Models.pollRankPlace(rank = rank).text()
     }
     data class PenlightSet(val key: String, val colors: List<String>, val count: Int)
     data class PenlightResult(val topSets: List<PenlightSet>, val totalVotes: Int)
@@ -953,8 +955,8 @@ class CommunityApi(private val http: WorkerHttpClient) : PollCommenting, Article
                     ?: PollCreateResult.Error(null)
             // 401/403 は「作れない理由」が利用者側にある唯一のケースなので個別に案内する。
             // それ以外 (通信断・5xx) はサーバが本文を返さないこともあるので呼び出し側の既定文言に任せる。
-            code == 401 -> PollCreateResult.Error("お題の作成にはサインインが必要です")
-            code == 403 -> PollCreateResult.Error("この操作は制限されています。")
+            code == 401 -> PollCreateResult.Error(L10n.Errors.pollUnauthorized.text())
+            code == 403 -> PollCreateResult.Error(L10n.Errors.apiBanned.text())
             else -> PollCreateResult.Error(null)
         }
     }

@@ -5,6 +5,14 @@
   "kind": "ui",
   "namespace": "app_shell",
   "strings": {
+    "app_name": {
+      "ja": "アイドルライブDB",
+      "ko": "아이돌 라이브 DB",
+      "note": "設定の頭に出すアプリの名前",
+      "platforms": [
+        "android"
+      ]
+    },
     "boot.failed.detail": {
       "args": [
         {
@@ -14,33 +22,39 @@
       ],
       "ja": "詳細: {detail}",
       "ko": "자세한 내용: {detail}",
-      "note": "起動できなかったときの画面。detail は OS のエラー文",
-      "platforms": [
-        "ios"
-      ]
+      "note": "起動できなかったときの画面。detail は OS のエラー文"
     },
     "boot.failed.message": {
       "ja": "端末に保存しているデータを開く途中で問題が起きました。データは消えていません。もう一度試しても開けないときは、アプリを最新版に更新してください。",
       "ko": "기기에 저장된 데이터를 여는 중에 문제가 생겼어요. 데이터는 지워지지 않았어요. 다시 시도해도 열리지 않으면 앱을 최신 버전으로 업데이트해 주세요.",
-      "note": "起動できなかったときの画面の説明",
-      "platforms": [
-        "ios"
-      ]
+      "note": "起動できなかったときの画面の説明"
     },
     "boot.failed.retry": {
       "ja": "もう一度試す",
       "ko": "다시 시도",
-      "note": "起動できなかったときの画面のボタン",
-      "platforms": [
-        "ios"
-      ]
+      "note": "起動できなかったときの画面のボタン"
     },
     "boot.failed.title": {
       "ja": "データを開けませんでした",
       "ko": "데이터를 열지 못했어요",
-      "note": "起動できなかったときの画面",
+      "note": "起動できなかったときの画面"
+    },
+    "boot.load_failed": {
+      "args": [
+        {
+          "name": "message",
+          "type": "string"
+        },
+        {
+          "name": "detail",
+          "type": "string"
+        }
+      ],
+      "ja": "{message}\n(詳細: {detail})",
+      "ko": "{message}\n(자세한 내용: {detail})",
+      "note": "起動時にデータを読み込めなかったときの説明。detail は OS のエラー文",
       "platforms": [
-        "ios"
+        "android"
       ]
     },
     "boot.preparing": {
@@ -51,21 +65,23 @@
         "ios"
       ]
     },
+    "boot.unknown": {
+      "ja": "不明",
+      "ko": "알 수 없음",
+      "note": "起動時の失敗の詳細が分からないとき",
+      "platforms": [
+        "android"
+      ]
+    },
     "card_file.message": {
       "ja": "P名刺のファイルではないか、壊れています。もう一度送ってもらってください。",
       "ko": "P 명함 파일이 아니거나 손상됐어요. 다시 보내 달라고 해 주세요.",
-      "note": "受け取った P名刺のファイルの知らせ",
-      "platforms": [
-        "ios"
-      ]
+      "note": "受け取った P名刺のファイルの知らせ"
     },
     "card_file.title": {
       "ja": "名刺ファイルを開けませんでした",
       "ko": "명함 파일을 열지 못했어요",
-      "note": "受け取った P名刺のファイルの知らせ",
-      "platforms": [
-        "ios"
-      ]
+      "note": "受け取った P名刺のファイルの知らせ"
     },
     "force_update.message": {
       "ja": "このバージョンは使えなくなりました。App Store で最新版に更新してください。端末に保存しているデータは、更新しても消えません。",
@@ -73,6 +89,22 @@
       "note": "古い版で開いたときの画面の説明",
       "platforms": [
         "ios"
+      ]
+    },
+    "force_update.message_play": {
+      "ja": "このバージョンは使えなくなりました。Google Play で最新版に更新してください。端末に保存しているデータは、更新しても消えません。",
+      "ko": "이 버전은 더 이상 쓸 수 없어요. Google Play에서 최신 버전으로 업데이트해 주세요. 기기에 저장된 데이터는 업데이트해도 지워지지 않아요.",
+      "note": "アプリの更新が必要な画面 (Android)",
+      "platforms": [
+        "android"
+      ]
+    },
+    "force_update.open_play": {
+      "ja": "Google Play を開く",
+      "ko": "Google Play 열기",
+      "note": "アプリの更新が必要な画面のボタン (Android)",
+      "platforms": [
+        "android"
       ]
     },
     "force_update.open_store": {
@@ -86,10 +118,7 @@
     "force_update.title": {
       "ja": "アプリの更新が必要です",
       "ko": "앱 업데이트가 필요해요",
-      "note": "古い版で開いたときの画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "古い版で開いたときの画面"
     },
     "link_failed.message": {
       "ja": "リンク先の読み込み中にエラーが発生しました。もう一度お試しください。",
@@ -128,6 +157,44 @@
         "ios"
       ]
     },
+    "sync.failed.title": {
+      "ja": "データの取得に失敗しました",
+      "ko": "데이터를 불러오지 못했어요",
+      "note": "初回のデータ取得の失敗の題",
+      "platforms": [
+        "android"
+      ]
+    },
+    "sync.preparing": {
+      "ja": "データを準備中…",
+      "ko": "데이터 준비 중…",
+      "note": "初回のデータ取得を待つ画面",
+      "platforms": [
+        "android"
+      ]
+    },
+    "sync.progress": {
+      "args": [
+        {
+          "name": "name",
+          "type": "core"
+        },
+        {
+          "name": "step",
+          "type": "int"
+        },
+        {
+          "name": "total",
+          "type": "int"
+        }
+      ],
+      "ja": "{name} を取得中… ({step}/{total})",
+      "ko": "{name} 받는 중… ({step}/{total})",
+      "note": "初回のデータ取得の進み。name はコアが返す種類の名前",
+      "platforms": [
+        "android"
+      ]
+    },
     "tab_bar.add": {
       "ja": "追加",
       "ko": "추가",
@@ -145,18 +212,12 @@
       ],
       "ja": "{name}をタブバーに追加",
       "ko": "{name}, 탭 바에 추가",
-      "note": "設定のタブバーの画面の行の読み上げ。name は画面の名前",
-      "platforms": [
-        "ios"
-      ]
+      "note": "設定のタブバーの画面の行の読み上げ。name は画面の名前"
     },
     "tab_bar.addable": {
       "ja": "追加できる画面",
       "ko": "추가할 수 있는 화면",
-      "note": "設定のタブバーの画面の見出し",
-      "platforms": [
-        "ios"
-      ]
+      "note": "設定のタブバーの画面の見出し"
     },
     "tab_bar.footer": {
       "ja": "Pデスクは外せません (タブから外した画面の入口があるため)。外した画面は Pデスクの「そのほか」から開けます。",
@@ -164,6 +225,14 @@
       "note": "設定のタブバーの画面",
       "platforms": [
         "ios"
+      ]
+    },
+    "tab_bar.footer_produce": {
+      "ja": "プロデュースは外せません (設定と、タブから外した画面の入口があるため)。外した画面はプロデュースの「そのほか」から開けます。",
+      "ko": "P 데스크는 뺄 수 없어요 (설정과 탭에서 뺀 화면으로 가는 입구가 있기 때문이에요). 뺀 화면은 P 데스크의 ‘기타’에서 열 수 있어요.",
+      "note": "設定のタブバーの説明 (Android)",
+      "platforms": [
+        "android"
       ]
     },
     "tab_bar.full": {
@@ -175,42 +244,69 @@
       ],
       "ja": "タブバーは {max} つまでです。追加するには先にどれかを外してください。",
       "ko": "탭 바에는 {max}개까지 넣을 수 있어요. 추가하려면 먼저 하나를 빼 주세요.",
-      "note": "設定のタブバーの画面",
+      "note": "設定のタブバーの画面"
+    },
+    "tab_bar.move_left.a11y": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "ja": "{name}を左へ",
+      "ko": "{name}, 왼쪽으로",
+      "note": "タブバーの並べ替えの読み上げ",
       "platforms": [
-        "ios"
+        "android"
+      ]
+    },
+    "tab_bar.move_right.a11y": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "ja": "{name}を右へ",
+      "ko": "{name}, 오른쪽으로",
+      "note": "タブバーの並べ替えの読み上げ",
+      "platforms": [
+        "android"
+      ]
+    },
+    "tab_bar.remove.a11y": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "ja": "{name}をタブバーから外す",
+      "ko": "{name}, 탭 바에서 빼기",
+      "note": "タブバーから外すボタンの読み上げ",
+      "platforms": [
+        "android"
       ]
     },
     "tab_bar.reset": {
       "ja": "最初の並びに戻す",
       "ko": "처음 순서로 되돌리기",
-      "note": "設定のタブバーの画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "設定のタブバーの画面"
     },
     "tab_bar.title": {
       "ja": "タブバー",
       "ko": "탭 바",
-      "note": "設定のタブバーの画面",
-      "platforms": [
-        "ios"
-      ]
+      "note": "設定のタブバーの画面"
     },
     "update.action": {
       "ja": "更新",
       "ko": "업데이트",
-      "note": "新しい版の知らせのボタン",
-      "platforms": [
-        "ios"
-      ]
+      "note": "新しい版の知らせのボタン"
     },
     "update.later": {
       "ja": "後で",
       "ko": "나중에",
-      "note": "新しい版の知らせのボタン",
-      "platforms": [
-        "ios"
-      ]
+      "note": "新しい版の知らせのボタン"
     },
     "update.message": {
       "args": [
@@ -226,13 +322,18 @@
         "ios"
       ]
     },
+    "update.message_play": {
+      "ja": "新しいバージョンが Google Play で公開されています。",
+      "ko": "Google Play에 새 버전이 나왔어요.",
+      "note": "新しい版の案内の本文",
+      "platforms": [
+        "android"
+      ]
+    },
     "update.title": {
       "ja": "新しいバージョンがあります",
       "ko": "새 버전이 있어요",
-      "note": "新しい版の知らせ",
-      "platforms": [
-        "ios"
-      ]
+      "note": "新しい版の知らせ"
     }
   }
 }

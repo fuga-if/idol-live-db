@@ -12,6 +12,8 @@ import com.fugaif.imaslivedb.data.net.SessionRenewer
 import com.fugaif.imaslivedb.data.net.UrlConnectionTransport
 import com.fugaif.imaslivedb.data.net.WorkerHttpClient
 import com.fugaif.imaslivedb.data.net.WorkerTransport
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.text
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import kotlinx.coroutines.Dispatchers
@@ -467,7 +469,7 @@ class AuthService(
         withContext(Dispatchers.IO) {
             // 保存先が開けない端末では、セッションを持てないのでサインインを完了させない。
             val prefs = prefs ?: return@withContext Result.failure(
-                IllegalStateException("この端末ではサインイン情報を保存できません")
+                IllegalStateException(L10n.Errors.signInStorage.text())
             )
             try {
                 // サインインそのものなので、手元のセッションは付けない。

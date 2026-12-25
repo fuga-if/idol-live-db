@@ -1,12 +1,128 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 生成物: i18n/catalog/community.json → python3 tools/i18n/i18n.py generate。手で直さない -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="ja" tools:ignore="MissingTranslation">
-    <!-- community.penlight.vote_failed: みんなの編集・データを選ぶ画面 -->
-    <string name="community_penlight_vote_failed">投票できませんでした</string>
+    <!-- community.edit_request.message: 編集リクエストを送ったあとの説明 -->
+    <string name="community_edit_request_message">この編集はすぐには反映されず、承認後に反映されます。</string>
+    <!-- community.edit_request.progress: 依頼のページ (GitHub) を開くリンク -->
+    <string name="community_edit_request_progress">進捗を見る</string>
+    <!-- community.edit_request.title: 一般の利用者の編集が、承認待ちの依頼として送られたときのダイアログの題 -->
+    <string name="community_edit_request_title">編集リクエストを送信しました</string>
+    <!-- community.edits.banned: 編集を止められている人へのエラー -->
+    <string name="community_edits_banned">この操作は利用できません。</string>
+    <!-- community.edits.empty.all: みんなの編集・データを選ぶ画面 -->
+    <string name="community_edits_empty_all">誰かがデータを編集すると、ここに新着順で表示されます。</string>
+    <!-- community.edits.empty.mine: みんなの編集・データを選ぶ画面 -->
+    <string name="community_edits_empty_mine">ライブ・楽曲・セトリを編集すると、ここに履歴が残ります。</string>
+    <!-- community.edits.empty.title: みんなの編集・データを選ぶ画面 -->
+    <string name="community_edits_empty_title">まだ編集がありません</string>
+    <!-- community.edits.everyone: 「最近の編集」の画面の切り替え。もう一方は「自分の編集」 -->
+    <string name="community_edits_everyone">みんなの編集</string>
+    <!-- community.edits.good_add: 読み上げ -->
+    <string name="community_edits_good_add">Good を付ける</string>
+    <!-- community.edits.good_count.a11y: Good のボタンの読み上げの後ろに足す数 -->
+    <plurals name="community_edits_good_count_a11y">
+        <item quantity="other">、%1$,d 件</item>
+    </plurals>
+    <!-- community.edits.good_remove: 読み上げ -->
+    <string name="community_edits_good_remove">Good を取り消す</string>
+    <!-- community.edits.history: みんなの編集・データを選ぶ画面 -->
+    <string name="community_edits_history">変更履歴</string>
+    <!-- community.edits.load_failed_short: エラー -->
+    <string name="community_edits_load_failed_short">読み込みに失敗しました。</string>
+    <!-- community.edits.need_sign_in: エラー -->
+    <string name="community_edits_need_sign_in">ログインが必要です。</string>
+    <!-- community.edits.propose: 編集の種類を選ぶシートを開くボタン -->
+    <string name="community_edits_propose">編集を提案</string>
+    <!-- community.edits.sign_in.action: ボタン -->
+    <string name="community_edits_sign_in_action">Googleでログイン</string>
+    <!-- community.edits.sign_in.message: ログインしていないとき -->
+    <string name="community_edits_sign_in_message">自分の編集履歴を見るにはログインしてください。</string>
+    <!-- community.edits.sign_in_prompt: ログインを促すダイアログの本文 -->
+    <string name="community_edits_sign_in_prompt">編集の提案や Good にはログインが必要です。</string>
+    <!-- community.edits.title: 画面の題 -->
+    <string name="community_edits_title">最近の編集</string>
+    <!-- community.edits.title_mine: 画面の題 -->
+    <string name="community_edits_title_mine">自分の編集</string>
+    <!-- community.edits.too_many: みんなの編集・データを選ぶ画面 -->
+    <string name="community_edits_too_many">操作が多すぎます。しばらく待ってからお試しください。</string>
+    <!-- community.edits.yours: 自分が編集した記録の札 -->
+    <string name="community_edits_yours">あなたの編集</string>
+    <!-- community.op.create: 編集の内容の札 -->
+    <string name="community_op_create">追加</string>
+    <!-- community.op.delete: 編集の内容の札 -->
+    <string name="community_op_delete">削除</string>
+    <!-- community.op.revert: 編集の内容の札 -->
+    <string name="community_op_revert">差戻し</string>
+    <!-- community.op.snapshot: 編集の内容の札 -->
+    <string name="community_op_snapshot">セトリ更新</string>
+    <!-- community.op.update: 編集の内容の札 -->
+    <string name="community_op_update">更新</string>
+    <!-- community.penlight.color.a11y: みんなの編集・データを選ぶ画面 -->
+    <string name="community_penlight_color_a11y">色: %1$s</string>
+    <!-- community.penlight.intro: みんなの編集・データを選ぶ画面 -->
+    <string name="community_penlight_intro">ペンライトの色を選んで投票してください。複数選択できます。</string>
+    <!-- community.penlight.load_error.message: みんなの編集・データを選ぶ画面 -->
+    <string name="community_penlight_load_error_message">通信状況を確認して再度お試しください</string>
+    <!-- community.penlight.load_error.title: みんなの編集・データを選ぶ画面 -->
+    <string name="community_penlight_load_error_title">カラーを取得できません</string>
+    <!-- community.penlight.loading: みんなの編集・データを選ぶ画面 -->
+    <string name="community_penlight_loading">読み込み中…</string>
+    <!-- community.penlight.pick: みんなの編集・データを選ぶ画面 -->
+    <string name="community_penlight_pick">カラーを選択</string>
+    <!-- community.penlight.title: みんなの編集・データを選ぶ画面 -->
+    <string name="community_penlight_title">ペンライトカラーを投票</string>
     <!-- community.picker.all: 曲タイプを絞らない -->
     <string name="community_picker_all">全て</string>
+    <!-- community.picker.filter: ボタンの読み上げ -->
+    <string name="community_picker_filter">フィルター</string>
+    <!-- community.picker.idol: 絞り込みの見出し・選ぶ画面の題 -->
+    <string name="community_picker_idol">アイドル</string>
     <!-- community.picker.no_results: みんなの編集・データを選ぶ画面 -->
     <string name="community_picker_no_results">見つかりません</string>
+    <!-- community.picker.no_show: みんなの編集・データを選ぶ画面 -->
+    <string name="community_picker_no_show">「%1$s」に一致する公演がありません</string>
+    <!-- community.picker.no_song: みんなの編集・データを選ぶ画面 -->
+    <string name="community_picker_no_song">「%1$s」に一致する楽曲がありません</string>
+    <!-- community.picker.none: みんなの編集・データを選ぶ画面 -->
+    <string name="community_picker_none">選択なし</string>
+    <!-- community.picker.show_prompt: みんなの編集・データを選ぶ画面 -->
+    <string name="community_picker_show_prompt">公演名・イベント名で検索</string>
+    <!-- community.picker.show_recent: 公演を選ぶシートの、検索する前の空の表示 -->
+    <string name="community_picker_show_recent">最近の公演がここに表示されます</string>
+    <!-- community.picker.show_title: みんなの編集・データを選ぶ画面 -->
+    <string name="community_picker_show_title">公演を選択</string>
     <!-- community.picker.song_prompt: みんなの編集・データを選ぶ画面 -->
     <string name="community_picker_song_prompt">曲名で検索</string>
+    <!-- community.propose.event_detail: 「ライブを追加」の下の説明 -->
+    <string name="community_propose_event_detail">まだ登録されていないライブ・イベントを作る</string>
+    <!-- community.propose.footer: 編集の種類の一覧の下の説明 -->
+    <string name="community_propose_footer">既存の楽曲・アイドル・ライブの修正、公演の追加は、それぞれの詳細画面から行えます。</string>
+    <!-- community.propose.setlist_detail: 「セトリを編集」の下の説明 -->
+    <string name="community_propose_setlist_detail">公演の楽曲・出演者の追加/修正/削除</string>
+    <!-- community.propose.song_detail: 「曲を追加」の下の説明 -->
+    <string name="community_propose_song_detail">まだ登録されていない楽曲を作る</string>
+    <!-- community.propose.title: シートの題 -->
+    <string name="community_propose_title">編集の種類を選択</string>
+    <!-- community.record.event: 編集したデータの種類 -->
+    <string name="community_record_event">ライブ・イベント</string>
+    <!-- community.record.setlist: 編集したデータの種類 -->
+    <string name="community_record_setlist">セットリスト</string>
+    <!-- community.record.setlist_performer: 編集したデータの種類 -->
+    <string name="community_record_setlist_performer">セトリ出演者</string>
+    <!-- community.record.show: 編集したデータの種類 -->
+    <string name="community_record_show">公演</string>
+    <!-- community.record.show_cast: 編集したデータの種類 -->
+    <string name="community_record_show_cast">出演キャスト</string>
+    <!-- community.record.song: 編集したデータの種類 -->
+    <string name="community_record_song">楽曲</string>
+    <!-- community.record.song_artist: 編集したデータの種類 -->
+    <string name="community_record_song_artist">楽曲アーティスト</string>
+    <!-- community.record.song_call: 編集したデータの種類。もう受け付けていない -->
+    <string name="community_record_song_call">コーレス (終了)</string>
+    <!-- community.record_history.empty: 1 件のデータの変更履歴 -->
+    <string name="community_record_history_empty">履歴がありません</string>
+    <!-- community.record_history.failed: 1 件のデータの変更履歴 -->
+    <string name="community_record_history_failed">変更履歴の取得に失敗しました</string>
+    <!-- community.record_history.reverted: 履歴の行の札 -->
+    <string name="community_record_history_reverted">(差戻し済み)</string>
 </resources>

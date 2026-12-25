@@ -31,6 +31,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.theme.DS
 import com.fugaif.imaslivedb.ui.theme.ImasNumeralSize
 import com.fugaif.imaslivedb.ui.theme.ImasTextRole
@@ -73,7 +75,7 @@ fun ImasRankingRow(
     rank: Int,
     title: String,
     metric: String?,
-    unit: String = "回",
+    unit: String = L10n.Design.unitTimes.resolve(),
     sub: String? = null,
     seed: String? = null,
     brand: String? = null,

@@ -1,5 +1,40 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 生成物: i18n/catalog/call_guide.json → python3 tools/i18n/i18n.py generate。手で直さない -->
 <resources>
-    <string name="call_guide_network_error">통신 오류</string>
+    <string name="call_guide_about">가사 한 줄마다 ‘여기서 이렇게 외친다’를 적어 두는 것이 콜 가이드예요. 가사 탭에서 바로 달 수 있어요.</string>
+    <string name="call_guide_as_of">%1$s 기준 정보예요 (최대 30분 정도 늦을 수 있어요).</string>
+    <plurals name="call_guide_dropped">
+        <item quantity="other">%1$,d곡은 이 기기의 곡 목록에 나오지 않는 곡 (다른 버전 등)이라서 표시하지 않았어요.</item>
+    </plurals>
+    <string name="call_guide_edit_added">콜 추가 (%1$d건 · %2$d줄)</string>
+    <string name="call_guide_edit_removed">콜 삭제 (%1$d건→0)</string>
+    <string name="call_guide_edit_updated">콜 수정 (%1$d→%2$d건)</string>
+    <string name="call_guide_load_failed_network">콜 가이드 정보를 불러오지 못했어요 (통신 오류)</string>
+    <string name="call_guide_open_tag">‘%1$s’ 태그 보기</string>
+    <string name="call_guide_recent_empty_message">누군가 콜을 달면 여기에 남아요.</string>
+    <string name="call_guide_recent_empty_title">아직 편집이 없어요</string>
+    <string name="call_guide_recent_title">최근 편집</string>
+    <string name="call_guide_row_detail">%1$d줄 · 콜 %2$d개</string>
+    <string name="call_guide_sign_in_message">콜 가이드를 쓰려면 로그인해야 해요.</string>
+    <string name="call_guide_sign_in_to_write">로그인하고 쓰기</string>
+    <string name="call_guide_stat_tagged">콜 곡 태그</string>
+    <string name="call_guide_stat_wanted">작성자 모집</string>
+    <string name="call_guide_stat_with_guide">가이드 있음</string>
+    <string name="call_guide_wanted_empty_message">“コール曲” (콜 곡) 태그가 달린 곡은 지금 모두 작성되어 있어요.</string>
+    <string name="call_guide_wanted_empty_title">콜이 비어 있는 곡이 없어요</string>
+    <string name="call_guide_wanted_title">콜 곡 태그가 있지만 콜이 없는 곡</string>
+    <plurals name="call_guide_wanted_title_count">
+        <item quantity="other">콜 곡 태그가 있지만 콜이 없는 곡 (%1$,d곡)</item>
+    </plurals>
+    <string name="call_guide_wanted_truncated">태그 표가 많은 순으로 상위 100건만 보여요.</string>
+    <plurals name="call_guide_wanted_without_lyrics">
+        <item quantity="other">가사가 등록되지 않은 %1$,d곡은 가사가 들어올 때까지 쓸 수 없어요.</item>
+    </plurals>
+    <string name="call_guide_with_calls_empty_message">“コール曲” (콜 곡) 태그가 달린 곡부터 쓸 수 있어요.</string>
+    <string name="call_guide_with_calls_empty_title">아직 콜 가이드가 없어요</string>
+    <plurals name="call_guide_with_calls_title">
+        <item quantity="other">콜 가이드가 있는 곡 (%1$,d곡)</item>
+    </plurals>
+    <string name="call_guide_with_calls_truncated">최근에 업데이트된 200곡만 보여요.</string>
+    <string name="call_guide_write">쓰기</string>
 </resources>

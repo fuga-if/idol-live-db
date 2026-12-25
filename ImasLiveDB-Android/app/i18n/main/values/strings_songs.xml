@@ -1,6 +1,760 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 生成物: i18n/catalog/songs.json → python3 tools/i18n/i18n.py generate。手で直さない -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="ja" tools:ignore="MissingTranslation">
+    <!-- songs.add: 楽曲の画面 -->
+    <string name="songs_add">曲を追加</string>
+    <!-- songs.arranger: 楽曲の画面 -->
+    <string name="songs_arranger">編曲</string>
+    <!-- songs.call.clap_set.a11y: 読み上げ -->
+    <string name="songs_call_clap_set_a11y">手拍子を指定</string>
+    <!-- songs.call.from_image: ファンが作ったコール表の画像を読む -->
+    <string name="songs_call_from_image">コール表の画像から下書き</string>
+    <!-- songs.call.line_end: 行の終わりに付いたコールの札 -->
+    <string name="songs_call_line_end">行末</string>
+    <!-- songs.call.penlight: 曲の詳細 -->
+    <string name="songs_call_penlight">ペンライト</string>
+    <!-- songs.call.stale_badge: 歌詞が変わって掛かる場所がずれたコールの札 -->
+    <string name="songs_call_stale_badge">ズレ</string>
+    <!-- songs.call.title: 曲の詳細 -->
+    <string name="songs_call_title">コール</string>
+    <!-- songs.colophon.note: 曲の詳細 -->
+    <string name="songs_colophon_note">歌詞サイトや他のサービスから写した歌詞は、公開後でも削除します。</string>
+    <!-- songs.colophon.publish: 曲の詳細 -->
+    <string name="songs_colophon_publish">公開する</string>
+    <!-- songs.colophon.report: 曲の詳細 -->
+    <string name="songs_colophon_report">この歌詞を報告</string>
+    <!-- songs.colophon.report_message: 曲の詳細 -->
+    <string name="songs_colophon_report_message">運営が確認し、必要なら非公開にします。</string>
+    <!-- songs.colophon.restore: 曲の詳細 -->
+    <string name="songs_colophon_restore">1 つ前の版に戻す</string>
+    <!-- songs.colophon.send_failed: 失敗の見出し -->
+    <string name="songs_colophon_send_failed">送れませんでした</string>
+    <!-- songs.colophon.sent: 曲の詳細 -->
+    <string name="songs_colophon_sent">報告を送りました</string>
+    <!-- songs.colophon.sent_message: 曲の詳細 -->
+    <string name="songs_colophon_sent_message">ありがとうございます。運営が確認します。</string>
+    <!-- songs.colophon.unpublish: 曲の詳細 -->
+    <string name="songs_colophon_unpublish">非公開にする</string>
+    <!-- songs.community.sign_in: 曲の詳細 -->
+    <string name="songs_community_sign_in">タグ・動画・投票にはログインが必要です</string>
+    <!-- songs.community.similar_title: 曲の詳細 -->
+    <string name="songs_community_similar_title">この曲が好きな人にはこれも</string>
+    <!-- songs.community.tag_article.a11y: 読み上げ -->
+    <string name="songs_community_tag_article_a11y">「%1$s」の記事を読む</string>
+    <!-- songs.composer: 楽曲の画面 -->
+    <string name="songs_composer">作曲</string>
+    <!-- songs.count: 楽曲の画面 -->
+    <plurals name="songs_count">
+        <item quantity="other">%1$,d曲</item>
+    </plurals>
+    <!-- songs.coverage.by_brand: 曲の詳細 -->
+    <string name="songs_coverage_by_brand">ブランド別の掲載率</string>
+    <!-- songs.coverage.by_brand_note: 曲の詳細 -->
+    <string name="songs_coverage_by_brand_note">歌詞のある曲 / 投稿できる曲。ブランドを押すと、歌詞のある曲の一覧が開きます。</string>
+    <!-- songs.coverage.eligible: 曲の詳細 -->
+    <string name="songs_coverage_eligible">投稿できる曲</string>
+    <!-- songs.coverage.failed: 曲の詳細 -->
+    <string name="songs_coverage_failed">歌詞の投稿状況を取得できませんでした。</string>
+    <!-- songs.coverage.note_eligible: 曲の詳細 -->
+    <string name="songs_coverage_note_eligible">投稿できるのはアイドルマスターシリーズのオリジナル曲です (カバー曲と別バージョンは数えていません)。公開の反映は 30 分ほど遅れることがあります。</string>
+    <!-- songs.coverage.note_post: 曲の詳細 -->
+    <string name="songs_coverage_note_post">歌詞はみんなの投稿で増えています。曲の歌詞タブから、CD の歌詞カードなどを見て投稿できます。</string>
+    <!-- songs.coverage.rate: 投稿できる曲のうち歌詞のある曲の割合 -->
+    <string name="songs_coverage_rate">掲載率</string>
+    <!-- songs.coverage.share: 曲の詳細 -->
+    <string name="songs_coverage_share">公開された歌詞の内訳</string>
+    <!-- songs.coverage.share_note: 曲の詳細 -->
+    <string name="songs_coverage_share_note">歌詞のある %1$d 曲のうち、そのブランドの曲の割合</string>
+    <!-- songs.coverage.songs: 一覧の題 -->
+    <string name="songs_coverage_songs">歌詞のある曲</string>
+    <!-- songs.coverage.songs_brand: 一覧の題 -->
+    <string name="songs_coverage_songs_brand">歌詞のある曲（%1$s）</string>
+    <!-- songs.coverage.title: 画面の題 -->
+    <string name="songs_coverage_title">歌詞の投稿状況</string>
+    <!-- songs.coverage.with_lyrics: 曲の詳細 -->
+    <string name="songs_coverage_with_lyrics">歌詞あり</string>
+    <!-- songs.detail.card: KAMISABI のカードを持っている印。幅が狭い -->
+    <string name="songs_detail_card">カード所持</string>
+    <!-- songs.detail.card_add.a11y: 読み上げ -->
+    <string name="songs_detail_card_add_a11y">カード所持を記録</string>
+    <!-- songs.detail.card_owned.a11y: 読み上げ -->
+    <string name="songs_detail_card_owned_a11y">カード所持済み</string>
+    <!-- songs.detail.edit: 曲の詳細 -->
+    <string name="songs_detail_edit">この楽曲を編集</string>
+    <!-- songs.detail.open_apple_music: 曲の詳細 -->
+    <string name="songs_detail_open_apple_music">Apple Musicで開く</string>
+    <!-- songs.detail.open_singers.a11y: 畳んだ名義を押したときの操作の読み上げ -->
+    <plurals name="songs_detail_open_singers_a11y">
+        <item quantity="other">歌唱アイドル %1$,d 人を見る</item>
+    </plurals>
+    <!-- songs.detail.open_spotify: 曲の詳細 -->
+    <string name="songs_detail_open_spotify">Spotifyで開く</string>
+    <!-- songs.detail.play_counts_line: みんなが曲を鳴らした回数。数は桁区切り済み -->
+    <string name="songs_detail_play_counts_line">試聴 %1$s 回 · フル %2$s 回</string>
+    <!-- songs.detail.spotify_failed: 曲の詳細 -->
+    <string name="songs_detail_spotify_failed">Spotifyで開けませんでした</string>
+    <!-- songs.detail.spotify_not_found: 曲の詳細 -->
+    <string name="songs_detail_spotify_not_found">Spotify でこの曲が見つかりませんでした。</string>
+    <!-- songs.detail.tab_info: 曲詳細のタブ -->
+    <string name="songs_detail_tab_info">情報・歌唱</string>
+    <!-- songs.edit.bad_date: label は項目の名前 -->
+    <string name="songs_edit_bad_date">%1$sは YYYY-MM-DD 形式で入力してください</string>
+    <!-- songs.edit.bad_duration: 楽曲の画面 -->
+    <string name="songs_edit_bad_duration">再生時間は秒数 (整数) で入力してください</string>
+    <!-- songs.edit.basic: 楽曲の画面 -->
+    <string name="songs_edit_basic">基本情報</string>
+    <!-- songs.edit.cd_date: 楽曲の画面 -->
+    <string name="songs_edit_cd_date">CD 発売日</string>
+    <!-- songs.edit.cd_date_field: 入力欄 -->
+    <string name="songs_edit_cd_date_field">CD 発売日 (YYYY-MM-DD)</string>
+    <!-- songs.edit.cd_other: 楽曲の画面 -->
+    <string name="songs_edit_cd_other">CD / その他</string>
+    <!-- songs.edit.clear_apple: 楽曲の画面 -->
+    <string name="songs_edit_clear_apple">Apple Music 関連を全て空にする</string>
+    <!-- songs.edit.clear_apple_footer: 楽曲の画面 -->
+    <string name="songs_edit_clear_apple_footer">誤紐付けで他の曲が再生されるときに使う。サブスク未配信の曲はクリアすべき。</string>
+    <!-- songs.edit.clear_apple_header: 別の曲の Apple Music の情報が付いているときに消す欄の見出し -->
+    <string name="songs_edit_clear_apple_header">誤紐付けの修正</string>
+    <!-- songs.edit.credits: 楽曲の画面 -->
+    <string name="songs_edit_credits">制作情報</string>
+    <!-- songs.edit.duration: 楽曲の画面 -->
+    <string name="songs_edit_duration">再生時間 (秒)</string>
+    <!-- songs.edit.first_appearance: 楽曲の画面 -->
+    <string name="songs_edit_first_appearance">初出</string>
+    <!-- songs.edit.first_appearance_date: 入力欄 -->
+    <string name="songs_edit_first_appearance_date">初出 (YYYY-MM-DD)</string>
+    <!-- songs.edit.first_appearance_note_field: 入力欄 -->
+    <string name="songs_edit_first_appearance_note_field">初出の補足 (例: TVアニメ第14話 新OP)</string>
+    <!-- songs.edit.lyrics_url: 楽曲の画面 -->
+    <string name="songs_edit_lyrics_url">歌詞 URL</string>
+    <!-- songs.edit.need_artwork: 楽曲の画面 -->
+    <string name="songs_edit_need_artwork">Apple Music ID を設定する場合は artwork URL も必須です (一覧のジャケ写表示に使います)</string>
+    <!-- songs.edit.need_singer: 楽曲の画面 -->
+    <string name="songs_edit_need_singer">歌唱アイドルを 1 名以上選択してください</string>
+    <!-- songs.edit.need_title: 楽曲の画面 -->
+    <string name="songs_edit_need_title">タイトルを入力してください</string>
+    <!-- songs.edit.note_field: 入力欄 -->
+    <string name="songs_edit_note_field">補足 (例: ミリシタ 1 周年記念楽曲)</string>
+    <!-- songs.edit.recorded_footer: 画面の下の説明 -->
+    <string name="songs_edit_recorded_footer">保存すると、この編集は「最近の編集」に記録されます。</string>
+    <!-- songs.edit.screen: 楽曲の画面 -->
+    <string name="songs_edit_screen">曲編集</string>
+    <!-- songs.edit.singer_label_field: 入力欄 -->
+    <string name="songs_edit_singer_label_field">歌唱表記 (例: 春香・千早)</string>
+    <!-- songs.edit.singers: 楽曲の画面 -->
+    <string name="songs_edit_singers">歌唱アイドル</string>
+    <!-- songs.edit.singers_count: 選んだ人数を付けた入力欄の名前 -->
+    <string name="songs_edit_singers_count">歌唱アイドル (%1$d)</string>
+    <!-- songs.edit.singers_footer: 楽曲の画面 -->
+    <string name="songs_edit_singers_footer">一覧でアイコンを出すために必要です。ソロ曲なら 1 名、ユニット曲なら全員を選んでください。</string>
+    <!-- songs.edit.singers_pick: まだ選んでいないときの表示 -->
+    <string name="songs_edit_singers_pick">歌唱アイドルを選択</string>
+    <!-- songs.edit.streaming_date: 楽曲の画面 -->
+    <string name="songs_edit_streaming_date">配信開始日</string>
+    <!-- songs.edit.streaming_date_field: 入力欄 -->
+    <string name="songs_edit_streaming_date_field">配信開始日 (YYYY-MM-DD)</string>
+    <!-- songs.edit.title: 楽曲の画面 -->
+    <string name="songs_edit_title">タイトル</string>
+    <!-- songs.edit.title_kana: 楽曲の画面 -->
+    <string name="songs_edit_title_kana">タイトル (カナ)</string>
+    <!-- songs.edit.type: 楽曲の画面 -->
+    <string name="songs_edit_type">種別</string>
+    <!-- songs.edit.unit_name: 楽曲の画面 -->
+    <string name="songs_edit_unit_name">ユニット名</string>
+    <!-- songs.edit.unset: 楽曲の画面 -->
+    <string name="songs_edit_unset">未指定</string>
+    <!-- songs.filter.albums: 楽曲の画面 -->
+    <string name="songs_filter_albums">アルバム</string>
+    <!-- songs.filter.all: 絞らない -->
+    <string name="songs_filter_all">すべて</string>
+    <!-- songs.filter.all_lives: 楽曲の画面 -->
+    <string name="songs_filter_all_lives">すべてのライブ</string>
+    <!-- songs.filter.ascending: 楽曲の画面 -->
+    <string name="songs_filter_ascending">昇順</string>
+    <!-- songs.filter.available: 楽曲の画面 -->
+    <string name="songs_filter_available">配信中</string>
+    <!-- songs.filter.back.a11y: 絞り込みの中のページの戻るボタン -->
+    <string name="songs_filter_back_a11y">フィルタに戻る</string>
+    <!-- songs.filter.by_cd: 画面の題 -->
+    <string name="songs_filter_by_cd">CDシリーズで絞る</string>
+    <!-- songs.filter.by_live: 画面の題 -->
+    <string name="songs_filter_by_live">ライブで絞る</string>
+    <!-- songs.filter.by_name: 楽曲の画面 -->
+    <string name="songs_filter_by_name">名前で選ぶ</string>
     <!-- songs.filter.by_tag: 楽曲の画面 -->
     <string name="songs_filter_by_tag">タグで絞り込み</string>
+    <!-- songs.filter.cd_prompt: 検索欄の薄い文字 -->
+    <string name="songs_filter_cd_prompt">CD名・シリーズ名</string>
+    <!-- songs.filter.cd_series: 楽曲の画面 -->
+    <string name="songs_filter_cd_series">CDシリーズ</string>
+    <!-- songs.filter.clear_selection: 選んだアイドルを全部外す行 -->
+    <string name="songs_filter_clear_selection">選択をすべて解除</string>
+    <!-- songs.filter.creators: 楽曲の画面 -->
+    <string name="songs_filter_creators">作詞・作曲・編曲</string>
+    <!-- songs.filter.descending: 楽曲の画面 -->
+    <string name="songs_filter_descending">降順</string>
+    <!-- songs.filter.direction: 楽曲の画面 -->
+    <string name="songs_filter_direction">方向</string>
+    <!-- songs.filter.direction_default: 並びの向き。昇順・降順 と並ぶ -->
+    <string name="songs_filter_direction_default">既定</string>
+    <!-- songs.filter.favorite_only: 楽曲の画面 -->
+    <string name="songs_filter_favorite_only">お気に入りのみ</string>
+    <!-- songs.filter.hide_live_only: 楽曲の画面 -->
+    <string name="songs_filter_hide_live_only">ライブ限定曲を隠す</string>
+    <!-- songs.filter.hide_live_only_note: 楽曲の画面 -->
+    <string name="songs_filter_hide_live_only_note">セトリにしか無い曲(カバー等)を一覧から隠します。既定 ON</string>
+    <!-- songs.filter.idol_prompt: アイドルを探す欄の案内 -->
+    <string name="songs_filter_idol_prompt">アイドル名 / CV名で絞り込み</string>
+    <!-- songs.filter.kamisabi_included: 絞り込みの切り替え -->
+    <string name="songs_filter_kamisabi_included">KAMISABI収録のみ</string>
+    <!-- songs.filter.kamisabi_included_note: 絞り込みの説明 -->
+    <string name="songs_filter_kamisabi_included_note">音楽カードゲーム KAMISABI にカードがある曲だけ表示</string>
+    <!-- songs.filter.list_mode: 楽曲の画面 -->
+    <string name="songs_filter_list_mode">表示形式</string>
+    <!-- songs.filter.live_prompt: 検索欄の薄い文字 -->
+    <string name="songs_filter_live_prompt">ライブ名・会場・年</string>
+    <!-- songs.filter.lyrics_only: 楽曲の画面 -->
+    <string name="songs_filter_lyrics_only">歌詞がある曲のみ</string>
+    <!-- songs.filter.lyrics_only_footer: 絞り込みの説明 -->
+    <string name="songs_filter_lyrics_only_footer">歌詞が登録されている曲だけを表示します (通信が必要)。</string>
+    <!-- songs.filter.my_marks: 自分で付けた印 (担当・お気に入り・メモ) -->
+    <string name="songs_filter_my_marks">マイマーク</string>
+    <!-- songs.filter.my_marks_footer: 楽曲の画面 -->
+    <string name="songs_filter_my_marks_footer">チェック ON で AND 条件絞り込み</string>
+    <!-- songs.filter.my_pick_only: 楽曲の画面 -->
+    <string name="songs_filter_my_pick_only">担当アイドルの曲のみ</string>
+    <!-- songs.filter.my_pick_only_note: 絞り込みの説明 -->
+    <string name="songs_filter_my_pick_only_note">担当アイドルが歌唱者にいる曲だけ表示</string>
+    <!-- songs.filter.name: 楽曲の画面 -->
+    <string name="songs_filter_name">名前</string>
+    <!-- songs.filter.name_prompt: 楽曲の画面 -->
+    <string name="songs_filter_name_prompt">名前を入力</string>
+    <!-- songs.filter.names_more: 選んだ名前の要約。2 つより多いとき -->
+    <string name="songs_filter_names_more">%1$s 他%2$d</string>
+    <!-- songs.filter.none: 絞らない -->
+    <string name="songs_filter_none">なし</string>
+    <!-- songs.filter.note_only: 楽曲の画面 -->
+    <string name="songs_filter_note_only">メモがある曲のみ</string>
+    <!-- songs.filter.remixes: 絞り込みの切り替え -->
+    <string name="songs_filter_remixes">リミックスを含む</string>
+    <!-- songs.filter.remixes_note: 絞り込みの説明 -->
+    <string name="songs_filter_remixes_note">アレンジ・リミックス曲を表示</string>
+    <!-- songs.filter.series: 楽曲の画面 -->
+    <string name="songs_filter_series">シリーズ</string>
+    <!-- songs.filter.service: 楽曲の画面 -->
+    <string name="songs_filter_service">サービス</string>
+    <!-- songs.filter.show_other: 楽曲の画面 -->
+    <string name="songs_filter_show_other">「その他」を表示</string>
+    <!-- songs.filter.show_other_note: 楽曲の画面 -->
+    <string name="songs_filter_show_other_note">歌枠で歌っただけのカバー等。既定では隠しています</string>
+    <!-- songs.filter.singer: 楽曲の画面 -->
+    <string name="songs_filter_singer">歌唱</string>
+    <!-- songs.filter.singers_count: 歌唱アイドルを選ぶページの題。count は選んだ数 -->
+    <string name="songs_filter_singers_count">アイドル (%1$d)</string>
+    <!-- songs.filter.sort: 楽曲の画面 -->
+    <string name="songs_filter_sort">並び順</string>
+    <!-- songs.filter.sort_auto: 楽曲の画面 -->
+    <string name="songs_filter_sort_auto">おまかせ</string>
+    <!-- songs.filter.streaming: Apple Music などで聴けるか -->
+    <string name="songs_filter_streaming">サブスク</string>
+    <!-- songs.filter.title: 画面の題 -->
+    <string name="songs_filter_title">絞り込み</string>
+    <!-- songs.filter.type: 楽曲の画面 -->
+    <string name="songs_filter_type">曲タイプ</string>
+    <!-- songs.filter.unreleased: 楽曲の画面 -->
+    <string name="songs_filter_unreleased">未解禁</string>
+    <!-- songs.filter.venue_prompt: 会場を探す欄の案内 -->
+    <string name="songs_filter_venue_prompt">会場を絞り込み</string>
+    <!-- songs.history.collected: 現地で聴いた公演の数の見出し -->
+    <string name="songs_history_collected">回収</string>
+    <!-- songs.history.collected_live: 曲の詳細 -->
+    <string name="songs_history_collected_live">現地回収</string>
+    <!-- songs.history.count: 曲の詳細 -->
+    <plurals name="songs_history_count">
+        <item quantity="other">%1$,d回</item>
+    </plurals>
+    <!-- songs.history.empty_message: 曲の詳細 -->
+    <string name="songs_history_empty_message">この曲がライブで披露されると、ここに記録されます。</string>
+    <!-- songs.history.empty_title: 曲の詳細 -->
+    <string name="songs_history_empty_title">披露履歴はまだありません</string>
+    <!-- songs.history.first: 曲の詳細 -->
+    <string name="songs_history_first">初披露</string>
+    <!-- songs.history.last: 曲の詳細 -->
+    <string name="songs_history_last">最終披露</string>
+    <!-- songs.history.list: 曲の詳細 -->
+    <string name="songs_history_list">ライブ披露履歴</string>
+    <!-- songs.history.performed: ライブで歌われた回数の見出し -->
+    <string name="songs_history_performed">披露</string>
+    <!-- songs.history.register: 曲の詳細 -->
+    <string name="songs_history_register">参加ライブを登録して現地回収</string>
+    <!-- songs.history.shows_unit: 回収した公演の数の後ろに付く単位 -->
+    <string name="songs_history_shows_unit">公演</string>
+    <!-- songs.history.singer_times: 曲の詳細 -->
+    <string name="songs_history_singer_times">%1$d回 ／ 全%2$d回</string>
+    <!-- songs.history.singers: 曲の詳細 -->
+    <string name="songs_history_singers">この曲を歌った人</string>
+    <!-- songs.history.singers_note: 曲の詳細 -->
+    <string name="songs_history_singers_note">セトリに残っている歌唱の集計です。分母は上の「総披露」と同じ回数です。</string>
+    <!-- songs.history.times: 曲の詳細 -->
+    <string name="songs_history_times">披露回数</string>
+    <!-- songs.history.together: 曲の詳細 -->
+    <string name="songs_history_together">同じ公演で歌われた曲</string>
+    <!-- songs.history.together_count: 曲の詳細 -->
+    <string name="songs_history_together_count">いっしょに%1$d公演 ／ 全%2$d公演</string>
+    <!-- songs.history.together_note: 曲の詳細 -->
+    <string name="songs_history_together_note">同じ公演に両方あった公演数です (1 公演で 2 回歌っても 1 公演)。次のライブで一緒に来るとは限りません。</string>
+    <!-- songs.history.total: ライブで歌われた回数の合計 -->
+    <string name="songs_history_total">総披露</string>
+    <!-- songs.info.artist: 曲の詳細 -->
+    <string name="songs_info_artist">アーティスト</string>
+    <!-- songs.info.cd: 曲の情報の行。値は CD 名 -->
+    <string name="songs_info_cd">収録</string>
+    <!-- songs.info.duration: 曲の長さ -->
+    <string name="songs_info_duration">再生時間</string>
+    <!-- songs.info.kana: 曲名の読み -->
+    <string name="songs_info_kana">よみ</string>
+    <!-- songs.info.live_singers: ライブでこの曲を歌ったアイドル -->
+    <string name="songs_info_live_singers">ライブ歌唱歴</string>
+    <!-- songs.info.note: 曲の詳細 -->
+    <string name="songs_info_note">この曲の補足</string>
+    <!-- songs.info.note_fix: 補足を直すボタン -->
+    <string name="songs_info_note_fix">直す</string>
+    <!-- songs.info.note_prompt: 曲の詳細 -->
+    <string name="songs_info_note_prompt">「◯周年記念楽曲」「アニメ◯話の挿入歌」など、この曲の由来を 1 文で</string>
+    <!-- songs.info.related: 曲の詳細 -->
+    <string name="songs_info_related">関連楽曲</string>
+    <!-- songs.info.title: 曲の詳細 -->
+    <string name="songs_info_title">楽曲情報</string>
+    <!-- songs.info.type: ソロ・ユニットなどの曲の種類 -->
+    <string name="songs_info_type">タイプ</string>
+    <!-- songs.like.add: 歌詞の好きな行に付ける印 -->
+    <string name="songs_like_add">ここ好き</string>
+    <!-- songs.like.everyone: 行ごとの「ここ好き」の多さを表す帯の見出し -->
+    <string name="songs_like_everyone">みんなのここ好き</string>
+    <!-- songs.like.hint: 曲の詳細 -->
+    <string name="songs_like_hint">好きな行をダブルタップで「ここ好き」。長押しでその部分へのリンクを共有</string>
+    <!-- songs.list.add_sign_in: ログインを促すダイアログの本文 -->
+    <string name="songs_list_add_sign_in">楽曲の追加にはログインが必要です。</string>
+    <!-- songs.list.ask_chatgpt: 楽曲の画面 -->
+    <string name="songs_list_ask_chatgpt">ChatGPTに聞く</string>
+    <!-- songs.list.failed_lyrics: 楽曲の画面 -->
+    <string name="songs_list_failed_lyrics">歌詞のある曲の情報を取得できませんでした。表示中の一覧には歌詞の条件が反映されていません。</string>
+    <!-- songs.list.failed_tag: 楽曲の画面 -->
+    <string name="songs_list_failed_tag">タグ絞り込みの取得に失敗しました。表示中の一覧にはタグ条件が反映されていません。</string>
+    <!-- songs.list.filter_empty.message: 絞り込みで 0 曲のとき。札は検索欄の下の条件のチップ -->
+    <string name="songs_list_filter_empty_message">絞り込みの条件を変えるか、札を外してください。</string>
+    <!-- songs.list.filter_empty.title: 楽曲の画面 -->
+    <string name="songs_list_filter_empty_title">条件に一致する楽曲がありません</string>
+    <!-- songs.list.narrowed_to_zero: rest は「(외すと N 曲)」か空 -->
+    <string name="songs_list_narrowed_to_zero">%1$s で絞っているため 0 曲です%2$s</string>
+    <!-- songs.list.near: 語の一部だけが当たった曲 -->
+    <string name="songs_list_near">近い曲</string>
+    <!-- songs.list.no_album: 楽曲の画面 -->
+    <string name="songs_list_no_album">アルバムが見つかりません</string>
+    <!-- songs.list.no_series: 楽曲の画面 -->
+    <string name="songs_list_no_series">シリーズが見つかりません</string>
+    <!-- songs.list.remove_filters: 楽曲の画面 -->
+    <string name="songs_list_remove_filters">絞り込みを外す</string>
+    <!-- songs.list.search_empty: 楽曲の画面 -->
+    <string name="songs_list_search_empty">「%1$s」に一致する楽曲がありません</string>
+    <!-- songs.list.without_filters: 楽曲の画面 -->
+    <plurals name="songs_list_without_filters">
+        <item quantity="other">（外すと %1$,d 曲）</item>
+    </plurals>
+    <!-- songs.list.without_filters_zero: 楽曲の画面 -->
+    <string name="songs_list_without_filters_zero">（外しても 0 曲）</string>
+    <!-- songs.lyric.closed_message: 曲の詳細 -->
+    <string name="songs_lyric_closed_message">歌詞の投稿は、アイドルマスターシリーズのオリジナル曲だけ受け付けています。</string>
+    <!-- songs.lyric.closed_title: 曲の詳細 -->
+    <string name="songs_lyric_closed_title">この曲は歌詞の投稿の対象外です</string>
+    <!-- songs.lyric.confirm: 見出し -->
+    <string name="songs_lyric_confirm">確認</string>
+    <!-- songs.lyric.confirm_label: 楽曲の画面 -->
+    <string name="songs_lyric_confirm_label">投稿ガイドラインを読み、それに沿って入力しました</string>
+    <!-- songs.lyric.guideline: 楽曲の画面 -->
+    <string name="songs_lyric_guideline">投稿ガイドライン</string>
+    <!-- songs.lyric.guideline_detail: 楽曲の画面 -->
+    <string name="songs_lyric_guideline_detail">投稿できるもの・できないもの</string>
+    <!-- songs.lyric.invite_message: 曲の詳細 -->
+    <string name="songs_lyric_invite_message">CD の歌詞カードなどを見て、この曲の歌詞を入力してください。送った歌詞はすぐに公開され、運営があとから確認します。</string>
+    <!-- songs.lyric.invite_title: 曲の詳細 -->
+    <string name="songs_lyric_invite_title">歌詞を募集しています</string>
+    <!-- songs.lyric.line_footer: 楽曲の画面 -->
+    <string name="songs_lyric_line_footer">直した行はすぐに公開され、運営があとから確認します。この行のタイミング・パート分け・コールはそのまま残ります。</string>
+    <!-- songs.lyric.line_title: 画面の題 -->
+    <string name="songs_lyric_line_title">この行を直す</string>
+    <!-- songs.lyric.placeholder: 楽曲の画面 -->
+    <string name="songs_lyric_placeholder">1 行ずつ改行して入力してください</string>
+    <!-- songs.lyric.preview: 入力した歌詞の見え方 -->
+    <string name="songs_lyric_preview">見本</string>
+    <!-- songs.lyric.proposed: 楽曲の画面 -->
+    <string name="songs_lyric_proposed">この曲には歌詞があるので、直しの提案として運営が確認します。ありがとうございました。</string>
+    <!-- songs.lyric.published: 楽曲の画面 -->
+    <string name="songs_lyric_published">歌詞を公開しました。運営があとから確認します。ありがとうございました。</string>
+    <!-- songs.lyric.remove_line: 楽曲の画面 -->
+    <string name="songs_lyric_remove_line">この行を消す</string>
+    <!-- songs.lyric.ruby: 歌詞の漢字に付ける読み -->
+    <string name="songs_lyric_ruby">読み仮名</string>
+    <!-- songs.lyric.ruby_add: 楽曲の画面 -->
+    <string name="songs_lyric_ruby_add">読み仮名を付ける</string>
+    <!-- songs.lyric.ruby_add_selected: 楽曲の画面 -->
+    <string name="songs_lyric_ruby_add_selected">選んだ字に読み仮名を付ける</string>
+    <!-- songs.lyric.ruby_apply: 楽曲の画面 -->
+    <string name="songs_lyric_ruby_apply">付ける</string>
+    <!-- songs.lyric.ruby_button: 選んだ字に読み仮名を付けるボタン -->
+    <string name="songs_lyric_ruby_button">ルビを付ける</string>
+    <!-- songs.lyric.ruby_footer: 楽曲の画面 -->
+    <string name="songs_lyric_ruby_footer">歌詞カードに振られている読み仮名だけを付けてください。</string>
+    <!-- songs.lyric.ruby_missing: 楽曲の画面 -->
+    <string name="songs_lyric_ruby_missing">歌詞に見つかりません</string>
+    <!-- songs.lyric.ruby_prompt: 楽曲の画面 -->
+    <string name="songs_lyric_ruby_prompt">歌詞カードに振られている読み</string>
+    <!-- songs.lyric.ruby_remove.a11y: 楽曲の画面 -->
+    <string name="songs_lyric_ruby_remove_a11y">%1$s の読み仮名を外す</string>
+    <!-- songs.lyric.ruby_select_first: 楽曲の画面 -->
+    <string name="songs_lyric_ruby_select_first">歌詞の字を選んでください</string>
+    <!-- songs.lyric.ruby_short: 本文の上の小さな読み -->
+    <string name="songs_lyric_ruby_short">ルビ</string>
+    <!-- songs.lyric.scan_check: 楽曲の画面 -->
+    <string name="songs_lyric_scan_check">写真から読んだ字は、形の似た別の字 (嵐→風 など) になっていることがあります。送る前に 1 行ずつ見直してください。</string>
+    <!-- songs.lyric.scan_failed: 楽曲の画面 -->
+    <string name="songs_lyric_scan_failed">文字を読み取れませんでした</string>
+    <!-- songs.lyric.scan_failed_hint: 楽曲の画面 -->
+    <string name="songs_lyric_scan_failed_hint">歌詞カードが画面いっぱいに写った、明るい写真を選んでください。</string>
+    <!-- songs.lyric.scan_photo: 楽曲の画面 -->
+    <string name="songs_lyric_scan_photo">写真から読む</string>
+    <!-- songs.lyric.scan_privacy: 楽曲の画面 -->
+    <string name="songs_lyric_scan_privacy">文字の読み取りは端末の中だけで行い、映像や写真はどこにも送りません。</string>
+    <!-- songs.lyric.scan_privacy_photo: 歌詞カードの読み取りの説明 -->
+    <string name="songs_lyric_scan_privacy_photo">文字の読み取りは端末の中だけで行い、写真はどこにも送りません。</string>
+    <!-- songs.lyric.scan_take_hint: 歌詞カードの文字を読み取れなかったとき -->
+    <string name="songs_lyric_scan_take_hint">明るい所で、歌詞カードが画面いっぱいに写るように撮ってください。</string>
+    <!-- songs.lyric.scan_unsure: 写真から読んだ歌詞の注意。下に行を並べる -->
+    <string name="songs_lyric_scan_unsure">読み取りに自信の無い行があります。歌詞カードと見比べてください:\n%1$s</string>
+    <!-- songs.lyric.scanned_lines: 楽曲の画面 -->
+    <string name="songs_lyric_scanned_lines">読み取った行</string>
+    <!-- songs.lyric.scanning: 楽曲の画面 -->
+    <string name="songs_lyric_scanning">読み取り中</string>
+    <!-- songs.lyric.sent: 楽曲の画面 -->
+    <string name="songs_lyric_sent">歌詞を送りました</string>
+    <!-- songs.lyric.size: 楽曲の画面 -->
+    <string name="songs_lyric_size">%1$d 行 · %2$d / %3$d 字</string>
+    <!-- songs.lyric.submit_footer: 楽曲の画面 -->
+    <string name="songs_lyric_submit_footer">送った歌詞はすぐに公開され、運営があとから確認します。歌詞サイトや他のサービスから写した歌詞は、公開後でも削除し、投稿した人のアカウントを止めることがあります。聴き取りの書き起こしも投稿できません。</string>
+    <!-- songs.lyric.submit_title: 楽曲の画面 -->
+    <string name="songs_lyric_submit_title">歌詞を投稿</string>
+    <!-- songs.lyric.take_photo: 歌詞カードをカメラで撮って読み取るボタン -->
+    <string name="songs_lyric_take_photo">歌詞カードを撮る</string>
+    <!-- songs.lyric.this_line: 直す歌詞の行の見出し -->
+    <string name="songs_lyric_this_line">この行</string>
+    <!-- songs.lyricist: 楽曲の画面 -->
+    <string name="songs_lyricist">作詞</string>
+    <!-- songs.lyrics: 楽曲の画面 -->
+    <string name="songs_lyrics">歌詞</string>
+    <!-- songs.lyrics_tab.draft: 曲の詳細 -->
+    <string name="songs_lyrics_tab_draft">下書き（未公開）。この表示は管理者のみ</string>
+    <!-- songs.lyrics_tab.empty_message: 曲の詳細 -->
+    <string name="songs_lyrics_tab_empty_message">この曲の歌詞はまだ登録されていません。</string>
+    <!-- songs.lyrics_tab.empty_title: 曲の詳細 -->
+    <string name="songs_lyrics_tab_empty_title">歌詞はまだありません</string>
+    <!-- songs.lyrics_tab.extend_share: 曲の詳細 -->
+    <string name="songs_lyrics_tab_extend_share">ここまで範囲を広げる</string>
+    <!-- songs.lyrics_tab.failed: 曲の詳細 -->
+    <string name="songs_lyrics_tab_failed">歌詞を表示できません</string>
+    <!-- songs.lyrics_tab.quiz_line.a11y: 読み上げ -->
+    <string name="songs_lyrics_tab_quiz_line_a11y">クイズで出題された行</string>
+    <!-- songs.lyrics_tab.quiz_part: 曲の詳細 -->
+    <string name="songs_lyrics_tab_quiz_part">クイズで出題された箇所</string>
+    <!-- songs.lyrics_tab.reselect_share: 共有する歌詞の行を長押しで選び直す操作の読み上げ -->
+    <string name="songs_lyrics_tab_reselect_share">ここから選び直す</string>
+    <!-- songs.lyrics_tab.share_line: 曲の詳細 -->
+    <string name="songs_lyrics_tab_share_line">この行へのリンクを共有</string>
+    <!-- songs.lyrics_tab.share_link: 曲の詳細 -->
+    <string name="songs_lyrics_tab_share_link">この部分へのリンク</string>
+    <!-- songs.lyrics_tab.share_more: 曲の詳細 -->
+    <string name="songs_lyrics_tab_share_more">ほかの行をタップで範囲を広げる</string>
+    <!-- songs.lyrics_tab.sign_in: 曲の詳細 -->
+    <string name="songs_lyrics_tab_sign_in">歌詞の表示にはログインが必要です</string>
+    <!-- songs.lyrics_tab.sign_in_message: 曲の詳細 -->
+    <string name="songs_lyrics_tab_sign_in_message">ログインすると、登録済みの曲の歌詞を表示できます。</string>
+    <!-- songs.lyrics_tab.source: 曲の詳細 -->
+    <string name="songs_lyrics_tab_source">出典: %1$s</string>
+    <!-- songs.lyrics_tab.unsupported: 歌詞タブの案内 -->
+    <string name="songs_lyrics_tab_unsupported">この曲の歌詞は Android ではまだ表示できません</string>
+    <!-- songs.note: 見出し -->
+    <string name="songs_note">補足</string>
+    <!-- songs.note_example: 楽曲の画面 -->
+    <string name="songs_note_example">例: ミリシタ 1 周年記念楽曲</string>
+    <!-- songs.note_fix: 楽曲の画面 -->
+    <string name="songs_note_fix">補足を直す</string>
+    <!-- songs.note_footer: 楽曲の画面 -->
+    <string name="songs_note_footer">由来や位置づけを 1 文で。曲詳細の曲名の下に表示されます。</string>
+    <!-- songs.note_write: 楽曲の画面 -->
+    <string name="songs_note_write">補足を書く</string>
+    <!-- songs.penlight.empty_message: 曲の詳細 -->
+    <string name="songs_penlight_empty_message">あなたが思うこの曲のペンライト色を投票しませんか？</string>
+    <!-- songs.penlight.empty_title: 曲の詳細 -->
+    <string name="songs_penlight_empty_title">まだ投票がありません</string>
+    <!-- songs.penlight.vote: 曲の詳細 -->
+    <string name="songs_penlight_vote">投票する</string>
+    <!-- songs.picker.title: 曲の詳細 -->
+    <string name="songs_picker_title">曲を選択</string>
+    <!-- songs.player.add_to_playlist: 曲の詳細 -->
+    <string name="songs_player_add_to_playlist">プレイリストに追加</string>
+    <!-- songs.player.apple_reopen: サインインのページをブラウザでもう一度開くボタン -->
+    <string name="songs_player_apple_reopen">もう一度開く</string>
+    <!-- songs.player.apple_sign_in: Apple Music へのサインインのボタン -->
+    <string name="songs_player_apple_sign_in">サインイン</string>
+    <!-- songs.player.apple_sign_in_message: 歌詞プレイヤーの案内 -->
+    <string name="songs_player_apple_sign_in_message">サインインすると、曲をフル尺で鳴らして歌詞を追いかけられます。</string>
+    <!-- songs.player.apple_sign_in_title: 歌詞プレイヤーの案内の見出し -->
+    <string name="songs_player_apple_sign_in_title">Apple Music にサインイン</string>
+    <!-- songs.player.apple_signing_in_message: Apple Music のサインインの途中の案内 -->
+    <string name="songs_player_apple_signing_in_message">サインインを終えてアプリに戻ると、再生が始まります。</string>
+    <!-- songs.player.apple_signing_in_title: Apple Music のサインインの途中の見出し -->
+    <string name="songs_player_apple_signing_in_title">ブラウザでサインインしています</string>
+    <!-- songs.player.back_10: 曲の詳細 -->
+    <string name="songs_player_back_10">10 秒戻す</string>
+    <!-- songs.player.back_5: 曲の詳細 -->
+    <string name="songs_player_back_5">5 秒戻す</string>
+    <!-- songs.player.forward_10: 曲の詳細 -->
+    <string name="songs_player_forward_10">10 秒進める</string>
+    <!-- songs.player.forward_5: 曲の詳細 -->
+    <string name="songs_player_forward_5">5 秒進める</string>
+    <!-- songs.player.haptics_off: 曲の詳細 -->
+    <string name="songs_player_haptics_off">コールで震わせる: オフ</string>
+    <!-- songs.player.haptics_on: 曲の詳細 -->
+    <string name="songs_player_haptics_on">コールで震わせる: オン</string>
+    <!-- songs.player.lyrics: 歌詞を曲に合わせて出す画面 -->
+    <string name="songs_player_lyrics">歌詞プレイヤー</string>
+    <!-- songs.player.next: 曲の詳細 -->
+    <string name="songs_player_next">次の曲</string>
+    <!-- songs.player.no_lyrics: 曲の詳細 -->
+    <string name="songs_player_no_lyrics">この曲の歌詞はまだありません</string>
+    <!-- songs.player.no_timing: 曲の詳細 -->
+    <string name="songs_player_no_timing">この曲はまだ行の時刻が記録されていないので、追従できません。</string>
+    <!-- songs.player.pause: 曲の詳細 -->
+    <string name="songs_player_pause">一時停止</string>
+    <!-- songs.player.pip_start: 曲の詳細 -->
+    <string name="songs_player_pip_start">ピクチャ・イン・ピクチャで歌詞を出す</string>
+    <!-- songs.player.play: 曲の詳細 -->
+    <string name="songs_player_play">再生</string>
+    <!-- songs.player.previous: 曲の詳細 -->
+    <string name="songs_player_previous">前の曲</string>
+    <!-- songs.player.spotify_sign_in_again: 歌詞プレイヤーの案内のボタン -->
+    <string name="songs_player_spotify_sign_in_again">Spotify にもう一度ログイン</string>
+    <!-- songs.player.stop: 曲の詳細 -->
+    <string name="songs_player_stop">停止</string>
+    <!-- songs.player.together: 歌詞をそのまま一緒に歌うコール。小さい窓に出る -->
+    <string name="songs_player_together">一緒に</string>
+    <!-- songs.queue.autoplay: 曲の詳細 -->
+    <string name="songs_queue_autoplay">自動再生</string>
+    <!-- songs.queue.autoplay_off: 曲の詳細 -->
+    <string name="songs_queue_autoplay_off">自動再生: オフ</string>
+    <!-- songs.queue.autoplay_off_note: 曲の詳細 -->
+    <string name="songs_queue_autoplay_off_note">積んだ曲で終わります</string>
+    <!-- songs.queue.autoplay_on: 曲の詳細 -->
+    <string name="songs_queue_autoplay_on">自動再生: オン</string>
+    <!-- songs.queue.autoplay_on_note: 曲の詳細 -->
+    <string name="songs_queue_autoplay_on_note">終わったら似た曲を続けて流します</string>
+    <!-- songs.queue.title: 曲の詳細 -->
+    <string name="songs_queue_title">次に流れる曲</string>
+    <!-- songs.save: 曲の詳細 -->
+    <string name="songs_save">保存</string>
+    <!-- songs.save_failed: 失敗の見出し -->
+    <string name="songs_save_failed">保存できませんでした</string>
+    <!-- songs.search.examples: 楽曲の画面 -->
+    <string name="songs_search_examples">こんな探し方も</string>
+    <!-- songs.search.prompt: 検索欄の案内 -->
+    <string name="songs_search_prompt">曲名・アイドル・会場・年</string>
+    <!-- songs.search.recent: 楽曲の画面 -->
+    <string name="songs_search_recent">最近</string>
+    <!-- songs.song: 見出し・数の単位 -->
+    <string name="songs_song">曲</string>
+    <!-- songs.source: 楽曲の画面 -->
+    <string name="songs_source">出典</string>
+    <!-- songs.source_footer: 楽曲の画面 -->
+    <string name="songs_source_footer">公式の告知や CD のクレジットなど、確かめられるものを書いてください。確認の目安にします。</string>
+    <!-- songs.source_prompt: 楽曲の画面 -->
+    <string name="songs_source_prompt">公式サイトの URL など</string>
+    <!-- songs.structure.failed: 歌詞の行の編集の失敗 -->
+    <string name="songs_structure_failed">行の区切りを変えられませんでした</string>
+    <!-- songs.structure.finish: 曲の詳細 -->
+    <string name="songs_structure_finish">行の編集を終了</string>
+    <!-- songs.structure.hint: 曲の詳細 -->
+    <string name="songs_structure_hint">語をタップすると、その語の前で行を切り離します。行の右下の鎖のボタンで次の行とくっつけます。歌詞の文字は変わりません。</string>
+    <!-- songs.structure.join_next: 曲の詳細 -->
+    <string name="songs_structure_join_next">次の行とくっつける</string>
+    <!-- songs.structure.ruby_current: ルビを振る字の候補。いま振っている字 -->
+    <string name="songs_structure_ruby_current">%1$s (いま)</string>
+    <!-- songs.structure.ruby_off: 読み仮名を普通の文字に戻す -->
+    <string name="songs_structure_ruby_off">「%1$s」をルビにしない</string>
+    <!-- songs.structure.ruby_on: 括弧の中の読みを漢字の上に出す -->
+    <string name="songs_structure_ruby_on">「%1$s」をルビにする</string>
+    <!-- songs.structure.ruby_pick: 読み仮名を付ける漢字を選ぶ -->
+    <string name="songs_structure_ruby_pick">「%1$s」を振る字を選ぶ</string>
+    <!-- songs.structure.start: 曲の詳細 -->
+    <string name="songs_structure_start">歌詞の行を直す・区切る</string>
+    <!-- songs.tag: 楽曲の画面 -->
+    <string name="songs_tag">タグ</string>
+    <!-- songs.times_unit: 披露の回数の単位 -->
+    <string name="songs_times_unit">回</string>
+    <!-- songs.timing.all_singers: 曲の詳細 -->
+    <string name="songs_timing_all_singers">全員を選ぶ</string>
+    <!-- songs.timing.brush.a11y: 読み上げ -->
+    <string name="songs_timing_brush_a11y">%1$sで塗る</string>
+    <!-- songs.timing.cursor_done: 曲の詳細 -->
+    <string name="songs_timing_cursor_done">最後まで記録しました。行をタップすると、そこから押し直せます。</string>
+    <!-- songs.timing.cursor_empty: 曲の詳細 -->
+    <string name="songs_timing_cursor_empty">まだ時刻がありません</string>
+    <!-- songs.timing.cursor_next: 曲の詳細 -->
+    <string name="songs_timing_cursor_next">次の行にする</string>
+    <!-- songs.timing.cursor_overwrite: 曲の詳細 -->
+    <string name="songs_timing_cursor_overwrite">記録済み・押すと上書き</string>
+    <!-- songs.timing.cursor_previous: 曲の詳細 -->
+    <string name="songs_timing_cursor_previous">前の行にする</string>
+    <!-- songs.timing.cursor_title: 曲の詳細 -->
+    <string name="songs_timing_cursor_title">次に記録する行</string>
+    <!-- songs.timing.discard: 曲の詳細 -->
+    <string name="songs_timing_discard">保存せずに閉じる</string>
+    <!-- songs.timing.discard_title: 曲の詳細 -->
+    <string name="songs_timing_discard_title">保存せずに閉じますか？</string>
+    <!-- songs.timing.done: 曲の詳細 -->
+    <string name="songs_timing_done">最後まで記録しました</string>
+    <!-- songs.timing.earlier: 曲の詳細 -->
+    <string name="songs_timing_earlier">-0.1秒</string>
+    <!-- songs.timing.erase_bracket.a11y: パート分けの塗り。括弧の中を消すボタンの読み上げ -->
+    <string name="songs_timing_erase_bracket_a11y">括弧の中「%1$s」を消す</string>
+    <!-- songs.timing.erase_call.a11y: 読み上げ -->
+    <string name="songs_timing_erase_call_a11y">コール「%1$s」の所を消す</string>
+    <!-- songs.timing.erase_line: 曲の詳細 -->
+    <string name="songs_timing_erase_line">行まるごと消す</string>
+    <!-- songs.timing.eraser: 曲の詳細 -->
+    <string name="songs_timing_eraser">消しゴム</string>
+    <!-- songs.timing.hint_band: 曲の詳細 -->
+    <string name="songs_timing_hint_band">帯をタップして選ぶと、前後に寄せられます。地をなぞって戻すと、そこから押し直せます。</string>
+    <!-- songs.timing.hint_calls: 曲の詳細 -->
+    <string name="songs_timing_hint_calls">コールをタップして選ぶと、前後に寄せられます。</string>
+    <!-- songs.timing.hint_lines: 曲の詳細 -->
+    <string name="songs_timing_hint_lines">行をタップすると、その行から記録します。押すたびに次の行へ進みます。</string>
+    <!-- songs.timing.hint_parts_list: 曲の詳細 -->
+    <string name="songs_timing_hint_parts_list">行をタップして選び、語をタップ・なぞるか、括弧・コールの印か刷毛で塗ります。もう一度で外れます。</string>
+    <!-- songs.timing.hint_parts_live: 曲の詳細 -->
+    <string name="songs_timing_hint_parts_live">いま歌っている行を塗ります。過ぎた行はタップするとそこへ戻って聴き直せます。語をタップ・なぞるか、括弧・コールの印か刷毛で塗ります。</string>
+    <!-- songs.timing.keep_editing: 曲の詳細 -->
+    <string name="songs_timing_keep_editing">編集を続ける</string>
+    <!-- songs.timing.lane_parts: 誰が歌うかを塗る段 -->
+    <string name="songs_timing_lane_parts">パート</string>
+    <!-- songs.timing.later: 曲の詳細 -->
+    <string name="songs_timing_later">+0.1秒</string>
+    <!-- songs.timing.live: 再生に合わせて塗る見方 -->
+    <string name="songs_timing_live">リアルタイム</string>
+    <!-- songs.timing.main: 被せの行を主の行に戻す -->
+    <string name="songs_timing_main">メインに戻す</string>
+    <!-- songs.timing.next_mark: 次に時刻を記録する行の印 -->
+    <string name="songs_timing_next_mark">次に記録</string>
+    <!-- songs.timing.one_singer: 曲の詳細 -->
+    <string name="songs_timing_one_singer">1 人に戻す</string>
+    <!-- songs.timing.overlay: 主の歌に重なって歌う行にする -->
+    <string name="songs_timing_overlay">被せにする</string>
+    <!-- songs.timing.paint_bracket.a11y: パート分けの塗り。括弧の中を塗るボタンの読み上げ -->
+    <string name="songs_timing_paint_bracket_a11y">括弧の中「%1$s」を塗る</string>
+    <!-- songs.timing.paint_call.a11y: 読み上げ -->
+    <string name="songs_timing_paint_call_a11y">コール「%1$s」の所を塗る</string>
+    <!-- songs.timing.paint_line: 曲の詳細 -->
+    <string name="songs_timing_paint_line">行まるごと塗る</string>
+    <!-- songs.timing.press_call: 曲の詳細 -->
+    <string name="songs_timing_press_call">コールの頭で押す</string>
+    <!-- songs.timing.press_call_again: 曲の詳細 -->
+    <string name="songs_timing_press_call_again">コールの頭で押し直す</string>
+    <!-- songs.timing.press_line: 曲の詳細 -->
+    <string name="songs_timing_press_line">歌い出しで押す</string>
+    <!-- songs.timing.press_line_again: 曲の詳細 -->
+    <string name="songs_timing_press_line_again">歌い出しで押し直す</string>
+    <!-- songs.timing.record: 曲の詳細 -->
+    <string name="songs_timing_record">タイミングを記録する</string>
+    <!-- songs.timing.record_from_here.a11y: タイミングの記録を始める行を選ぶ操作の読み上げ -->
+    <string name="songs_timing_record_from_here_a11y">この行から記録する</string>
+    <!-- songs.timing.redo: 戻した操作をもう一度行う -->
+    <string name="songs_timing_redo">やり直す</string>
+    <!-- songs.timing.retake: 曲の詳細 -->
+    <string name="songs_timing_retake">この行から再生して押し直す</string>
+    <!-- songs.timing.same_as_previous: 曲の詳細 -->
+    <string name="songs_timing_same_as_previous">前の行と同じ人にする</string>
+    <!-- songs.timing.sing_together: 2 人以上で歌う所を塗る -->
+    <string name="songs_timing_sing_together">一緒に歌う</string>
+    <!-- songs.timing.start: 曲の詳細 -->
+    <string name="songs_timing_start">タイミング・パートを編集</string>
+    <!-- songs.timing.title: 曲の詳細 -->
+    <string name="songs_timing_title">タイミング編集</string>
+    <!-- songs.timing.to_playhead: 曲の詳細 -->
+    <string name="songs_timing_to_playhead">再生位置に合わせる</string>
+    <!-- songs.timing.toggle_singer.a11y: 読み上げ -->
+    <string name="songs_timing_toggle_singer_a11y">一緒に歌う人に足す・外す</string>
+    <!-- songs.timing.unavailable: 曲の詳細 -->
+    <string name="songs_timing_unavailable">タイミングを記録できません</string>
+    <!-- songs.timing.undo: 直前の操作を 1 つ戻す -->
+    <string name="songs_timing_undo">取り消す</string>
+    <!-- songs.type.all: 全員で歌う曲 -->
+    <string name="songs_type_all">全体曲</string>
+    <!-- songs.type.cover: 楽曲の画面 -->
+    <string name="songs_type_cover">カバー</string>
+    <!-- songs.type.solo: 楽曲の画面 -->
+    <string name="songs_type_solo">ソロ</string>
+    <!-- songs.type.tie_in: 楽曲の画面 -->
+    <string name="songs_type_tie_in">タイアップ</string>
+    <!-- songs.video.add: 編集の記録に残る題 -->
+    <string name="songs_video_add">参考動画を追加</string>
+    <!-- songs.video.author: 曲の詳細 -->
+    <string name="songs_video_author">投稿者: %1$s</string>
+    <!-- songs.video.copy_link: 曲の詳細 -->
+    <string name="songs_video_copy_link">リンクをコピー</string>
+    <!-- songs.video.edit: 楽曲の画面 -->
+    <string name="songs_video_edit">参考動画を編集</string>
+    <!-- songs.video.empty_share: 参考動画が無いときの案内 -->
+    <string name="songs_video_empty_share">ライブ映像などの参考動画を共有しませんか？</string>
+    <!-- songs.video.empty_title: 曲の詳細 -->
+    <string name="songs_video_empty_title">参考動画はまだありません</string>
+    <!-- songs.video.note: 楽曲の画面 -->
+    <string name="songs_video_note">メモ (任意)</string>
+    <!-- songs.video.note_footer: 楽曲の画面 -->
+    <string name="songs_video_note_footer">どの公演の映像かなどの補足。メモ %1$d/%2$d 文字</string>
+    <!-- songs.video.note_prompt: メモの入力欄のヒント -->
+    <string name="songs_video_note_prompt">どの公演の映像かなどの補足</string>
+    <!-- songs.video.post: 楽曲の画面 -->
+    <string name="songs_video_post">参考動画を投稿</string>
+    <!-- songs.video.title_field: 入力欄 -->
+    <string name="songs_video_title_field">動画タイトル (任意)</string>
+    <!-- songs.video.url_footer: 楽曲の画面 -->
+    <string name="songs_video_url_footer">YouTube の watch / youtu.be / shorts / embed URL に対応。</string>
+    <!-- songs.write.card: 保存できなかった操作の名前 -->
+    <string name="songs_write_card">カード所持の記録</string>
+    <!-- songs.write.favorite: 保存できなかった操作の名前 -->
+    <string name="songs_write_favorite">お気に入りの切り替え</string>
+    <!-- songs.writer.blog: 曲の詳細 -->
+    <string name="songs_writer_blog">ブログ</string>
+    <!-- songs.writer.current.a11y: 読み上げ -->
+    <string name="songs_writer_current_a11y">書き手の ID、%1$s</string>
+    <!-- songs.writer.failed: 曲の詳細 -->
+    <string name="songs_writer_failed">ID を決められませんでした</string>
+    <!-- songs.writer.id: 曲の詳細 -->
+    <string name="songs_writer_id">書き手の ID</string>
+    <!-- songs.writer.message: 曲の詳細 -->
+    <string name="songs_writer_message">ブログを書くと、あなたのページができます。そのページの住所になる ID です。</string>
+    <!-- songs.writer.message_publish: 曲の詳細 -->
+    <string name="songs_writer_message_publish">ブログを公開すると、あなたのページができます。そのページの住所になる ID を決めてください。</string>
+    <!-- songs.writer.none.a11y: 読み上げ -->
+    <string name="songs_writer_none_a11y">書き手の ID はまだありません</string>
+    <!-- songs.writer.point_change: 曲の詳細 -->
+    <string name="songs_writer_point_change">決めたあと 1 回はすぐに変えられます。そのあとは 30 日に 1 回です</string>
+    <!-- songs.writer.point_later: 曲の詳細 -->
+    <string name="songs_writer_point_later">あとで決めてもかまいません。ブログを初めて公開するときに、もう一度聞きます</string>
+    <!-- songs.writer.point_url: 曲の詳細 -->
+    <string name="songs_writer_point_url">あなたの書き手のページの住所 (URL) になり、ページの名前の下にも出ます</string>
+    <!-- songs.writer.title: ブログを書く人の ID -->
+    <string name="songs_writer_title">書き手の ID を決める</string>
+    <!-- songs.writer.title_change: 曲の詳細 -->
+    <string name="songs_writer_title_change">書き手の ID を変える</string>
+    <!-- songs.writer.title_publish: 曲の詳細 -->
+    <string name="songs_writer_title_publish">公開の前に ID を決める</string>
 </resources>

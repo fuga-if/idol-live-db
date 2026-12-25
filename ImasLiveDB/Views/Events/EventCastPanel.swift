@@ -244,7 +244,8 @@ struct EventCastPanel: View {
                 ImasSectionHeader(group.label, count: String(localized: L10n.Events.castCount(count: group.idols.count)), style: .small)
             }
             ImasCard {
-                avatarGrid(idols: group.idols, isAbsent: { _ in group.label == "欠席" })
+                let present = presentIds
+                avatarGrid(idols: group.idols, isAbsent: { !present.contains($0.id) })
             }
         }
     }

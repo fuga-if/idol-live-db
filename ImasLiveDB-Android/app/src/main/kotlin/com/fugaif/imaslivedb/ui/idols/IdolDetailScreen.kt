@@ -139,6 +139,9 @@ import uniffi.imas_core.RowStyle
 import uniffi.imas_core.idolProfileRowsFromSource
 import java.io.File
 import com.fugaif.imaslivedb.data.local.localWrite
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
+import com.fugaif.imaslivedb.i18n.text
 
 /**
  * アイドル詳細。iOS IdolDetailView の構成を 1:1 で写す。
@@ -207,18 +210,18 @@ fun IdolDetailScreen(
                 title = { Text(idol?.name ?: "", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "戻る")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = L10n.Common.actionBack.resolve())
                     }
                 },
                 actions = {
                     IconButton(onClick = { showMenu = true }) {
-                        Icon(Icons.Filled.MoreVert, contentDescription = "その他")
+                        Icon(Icons.Filled.MoreVert, contentDescription = L10n.Idols.detailMoreA11y.resolve())
                     }
                     DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
                         // BAN 済みには編集導線を出さない (押しても 403 になるだけ)。判定はコア。
                         if (idol != null && canEditHere) {
                             DropdownMenuItem(
-                                text = { Text("編集") },
+                                text = { Text(L10n.Common.actionEdit.resolve()) },
                                 onClick = {
                                     showMenu = false
                                     startCommunityEdit { showIdolEdit = true }
@@ -226,7 +229,7 @@ fun IdolDetailScreen(
                             )
                         }
                         DropdownMenuItem(
-                            text = { Text("編集履歴") },
+                            text = { Text(L10n.Components.historyTitle.resolve()) },
                             onClick = { showMenu = false; showRecordHistory = true }
                         )
                     }
@@ -241,7 +244,7 @@ fun IdolDetailScreen(
             Column(Modifier.fillMaxSize().padding(padding).verticalScroll(scroll)) {
                 Hero(idol, state.brand?.shortName, state.castShows.size, state.performedSongs.size)
                 ImasSegmented(
-                    labels = listOf("ライブ", "楽曲・ユニット", "プロフィール", "お題", "コミュニティ"),
+                    labels = listOf(L10n.Models.timelineLaneLive.resolve(), L10n.Idols.tabSongsUnits.resolve(), L10n.Idols.tabProfile.resolve(), L10n.Mypage.menuPolls.resolve(), L10n.Units.detailTabCommunity.resolve()),
                     selection = segment, onSelect = { segment = it },
                     modifier = imasResetScrollOnTabChange(scroll, segment)
                         .fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)
@@ -336,7 +339,7 @@ fun IdolDetailScreen(
 
     if (showLoginPrompt) {
         CommunityLoginPromptDialog(
-            message = "タグ付け・投票にはログインが必要です。",
+            message = L10n.Units.detailCommunityLoginDialog.resolve(),
             onDismiss = { showLoginPrompt = false }
         )
     }
@@ -366,17 +369,17 @@ private fun CommunityBody(
         com.fugaif.imaslivedb.ui.polls.PollAchievementBadges(entityId = idolId, onOpenPoll = onPollClick)
         ImasSignInPrompt(
             modifier = Modifier.padding(horizontal = DS.Space.screen),
-            message = "タグ付け・投票にはログインが必要です"
+            message = L10n.Idols.tagsSignIn.resolve()
         )
         Column {
             ImasSectionHeader(
-                "タグ", count = "${tags.size}",
-                actionTitle = if (canEditHere) "タグを追加" else null,
+                L10n.Games.dailyTag.resolve(), count = "${tags.size}",
+                actionTitle = if (canEditHere) L10n.Idols.tagsAdd.resolve() else null,
                 actionIcon = if (canEditHere) Icons.Filled.Add else null,
                 onAction = if (canEditHere) onOpenTagPicker else null
             )
             if (tags.isEmpty()) {
-                ImasEmptyState(icon = Icons.Filled.Sell, title = "タグはまだありません")
+                ImasEmptyState(icon = Icons.Filled.Sell, title = L10n.Idols.tagsEmptyTitle.resolve())
             } else {
                 ImasChipFlow(modifier = Modifier.fillMaxWidth().padding(horizontal = DS.Space.screen)) {
                     tags.forEach { tag ->
@@ -398,7 +401,7 @@ private fun CommunityBody(
         }
         // タグが似ているアイドル (この人が好きな人にはこの人も, サーバ算出)
         if (similarTagIdols.isNotEmpty()) {
-            IdolGridSection("タグが似ているアイドル", similarTagIdols, onIdolClick, badge = similarSharedTags)
+            IdolGridSection(L10n.Idols.similarTitle.resolve(), similarTagIdols, onIdolClick, badge = similarSharedTags)
         }
     }
 }
@@ -439,22 +442,22 @@ private fun Hero(idol: Idol, brandShortName: String?, castShowCount: Int, perfor
             iconLabel = idol.shortName,
             entityId = idol.id,
             onIconTap = pickAvatar,
-            iconTapLabel = "アイコン写真を変更",
+            iconTapLabel = L10n.Idols.iconChangeA11y.resolve(),
             onTogglePick = {
-                scope.launch { localWrite("担当の切り替え") { marks.toggle(UserMark.IDOL, idol.id, UserMark.PICK) }?.let { pick = it } }
+                scope.launch { localWrite(L10n.Idols.writeMyPick.text()) { marks.toggle(UserMark.IDOL, idol.id, UserMark.PICK) }?.let { pick = it } }
             },
-            copyItems = listOf(CopyItem("アイドル名をコピー", idol.name), CopyItem("よみをコピー", idol.nameKana)),
+            copyItems = listOf(CopyItem(L10n.Idols.copyName.resolve(), idol.name), CopyItem(L10n.Idols.copyKana.resolve(), idol.nameKana)),
             stats = listOf(
-                ImasBoardCell(value = "${castShowCount}", label = "出演"),
-                ImasBoardCell(value = "${performedSongCount}", label = "歌唱曲")
+                ImasBoardCell(value = "${castShowCount}", label = L10n.Idols.statsAppearances.resolve()),
+                ImasBoardCell(value = "${performedSongCount}", label = L10n.Idols.statsSongs.resolve())
             ),
             iconAccessory = {
                 ImasIconBadge(
                     icon = Icons.Filled.PhotoCamera,
-                    label = "アイコン写真を変更",
+                    label = L10n.Idols.iconChangeA11y.resolve(),
                     seed = idol.color,
                     brand = idol.brandId,
-                    modifier = Modifier.imasRowPress(onClickLabel = "アイコン写真を変更", onClick = pickAvatar)
+                    modifier = Modifier.imasRowPress(onClickLabel = L10n.Idols.iconChangeA11y.resolve(), onClick = pickAvatar)
                 )
             }
         )
@@ -464,11 +467,11 @@ private fun Hero(idol: Idol, brandShortName: String?, castShowCount: Int, perfor
             ImasMarkBar(modifier = Modifier.padding(horizontal = DS.Space.screen).padding(top = DS.Space.gap, bottom = DS.Space.gap)) {
                 ImasMarkTile(
                     icon = Icons.Filled.Star,
-                    label = "お気に入り",
+                    label = L10n.Events.filterFavorite.resolve(),
                     isOn = fav,
-                    accessibilityText = "お気に入り",
+                    accessibilityText = L10n.Events.filterFavorite.resolve(),
                     onClick = {
-                        scope.launch { localWrite("お気に入りの切り替え") { marks.toggle(UserMark.IDOL, idol.id, UserMark.FAVORITE) }?.let { fav = it } }
+                        scope.launch { localWrite(L10n.Songs.writeFavorite.text()) { marks.toggle(UserMark.IDOL, idol.id, UserMark.FAVORITE) }?.let { fav = it } }
                     }
                 )
             }
@@ -488,15 +491,15 @@ private fun LiveBody(
     onSongHistory: (String) -> Unit
 ) {
     if (state.performedSongs.isEmpty() && state.castShows.isEmpty()) {
-        ImasEmptyState(Icons.Filled.MusicNote, "ライブ記録はまだありません",
-            "このアイドルのライブ出演・歌唱記録はまだ登録されていません。", seed = idol.color, brand = idol.brandId)
+        ImasEmptyState(Icons.Filled.MusicNote, L10n.Idols.liveEmptyTitleRecords.resolve(),
+            L10n.Idols.liveEmptyMessage.resolve(), seed = idol.color, brand = idol.brandId)
         return
     }
     Column(verticalArrangement = Arrangement.spacedBy(DS.Space.section / 2)) {
         // 次の出演。紙のチケットで見せる (iOS `ImasTicket` と同じ)。
         state.nextShow?.let { next ->
             ImasTicket(
-                label = "次の出演",
+                label = L10n.Idols.nextShow.resolve(),
                 imprint = null,
                 title = next.eventName,
                 metaImprint = monthDay(next.date),
@@ -510,7 +513,7 @@ private fun LiveBody(
         }
         if (state.performedSongs.isNotEmpty()) {
             Column {
-                ImasSectionHeader("ライブ歌唱曲", count = "${state.performedSongs.size}", tight = true)
+                ImasSectionHeader(L10n.Idols.liveSongs.resolve(), count = "${state.performedSongs.size}", tight = true)
                 ImasCardList(
                     items = state.performedSongs,
                     modifier = Modifier.padding(horizontal = DS.Space.screen),
@@ -523,14 +526,14 @@ private fun LiveBody(
                         playsPreview = false,
                         onClick = { onSongHistory(item.song.id) }
                     ) {
-                        if (item.performCount != null) ImasMetric("${item.performCount}", unit = "回", size = ImasNumeralSize.SMALL)
+                        if (item.performCount != null) ImasMetric("${item.performCount}", unit = L10n.Design.unitTimes.resolve(), size = ImasNumeralSize.SMALL)
                     }
                 }
             }
         }
         if (state.castShows.isNotEmpty()) {
             Column {
-                ImasSectionHeader("出演履歴", count = "${state.castShows.size}", tight = true)
+                ImasSectionHeader(L10n.Idols.history.resolve(), count = "${state.castShows.size}", tight = true)
                 // 年ごとに区切る (行の日付の札は月日だけなので、年は見出しで示す)。区切り方はコア。
                 val yearGroups = remember(state.castShows) { groupIndicesByYearDesc(state.castShows.map { it.date }) }
                 // 出演の多いアイドルは数百行。年の区切りをまたいで、開いた最初のフレームでは
@@ -553,8 +556,8 @@ private fun LiveBody(
                         subtitle = listOf(row.venue, row.showName).mapNotNull { it?.takeIf { s -> s.isNotEmpty() } }.joinToString(" ・ "),
                         seed = idol.color,
                         brand = idol.brandId,
-                        badges = if (row.isLead) listOf(ImasBadgeSpec("主演", kind = ImasBadgeKind.LEAD))
-                            else if (row.isGuest) listOf(ImasBadgeSpec("ゲスト", kind = ImasBadgeKind.GUEST))
+                        badges = if (row.isLead) listOf(ImasBadgeSpec(L10n.Events.castLead.resolve(), kind = ImasBadgeKind.LEAD))
+                            else if (row.isGuest) listOf(ImasBadgeSpec(L10n.Events.castGuest.resolve(), kind = ImasBadgeKind.GUEST))
                             else emptyList(),
                         modifier = Modifier.imasRowPress(onClick = { onShow(row.showId) })
                     )
@@ -570,8 +573,8 @@ private fun LiveBody(
 @Composable
 private fun SongsBody(state: IdolDetailUiState, idol: Idol, onUnit: (String) -> Unit, onSong: (String) -> Unit) {
     if (state.unitsWithSongs.isEmpty() && state.unitsWithoutSongs.isEmpty() && state.originalSongSections.isEmpty()) {
-        ImasEmptyState(Icons.Filled.MusicNote, "楽曲・ユニットがありません",
-            "原曲・所属ユニットの情報はまだ登録されていません。", seed = idol.color, brand = idol.brandId)
+        ImasEmptyState(Icons.Filled.MusicNote, L10n.Idols.songsEmptyTitleUnits.resolve(),
+            L10n.Idols.songsEmptyMessageUnits.resolve(), seed = idol.color, brand = idol.brandId)
         return
     }
     var showEmptyUnits by rememberSaveable(idol.id) { mutableStateOf(false) }
@@ -582,7 +585,7 @@ private fun SongsBody(state: IdolDetailUiState, idol: Idol, onUnit: (String) -> 
     Column(verticalArrangement = Arrangement.spacedBy(DS.Space.section / 2)) {
         if (state.unitsWithSongs.isNotEmpty()) {
             Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gap)) {
-                ImasSectionHeader("所属ユニット", count = "${state.unitsWithSongs.size}", tight = true)
+                ImasSectionHeader(L10n.Idols.units.resolve(), count = "${state.unitsWithSongs.size}", tight = true)
                 ImasChipFlow(modifier = Modifier.padding(horizontal = DS.Space.screen)) {
                     state.unitsWithSongs.forEach { unit ->
                         ImasChip(text = unit.displayName, style = ImasChipStyle.THEMED, seed = idol.color, brand = idol.brandId, onClick = { onUnit(unit.id) })
@@ -593,7 +596,7 @@ private fun SongsBody(state: IdolDetailUiState, idol: Idol, onUnit: (String) -> 
         if (state.unitsWithoutSongs.isNotEmpty()) {
             Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gap), modifier = Modifier.padding(horizontal = DS.Space.screen)) {
                 ImasDisclosureRow(
-                    title = "曲なしユニット",
+                    title = L10n.Idols.unitsWithoutSongs.resolve(),
                     isExpanded = showEmptyUnits,
                     onToggle = { showEmptyUnits = !showEmptyUnits },
                     count = "${state.unitsWithoutSongs.size}"
@@ -676,7 +679,7 @@ private fun ProfileBody(
         )
     }
     Column {
-        ImasSectionHeader("プロフィール", tight = true)
+        ImasSectionHeader(L10n.Idols.tabProfile.resolve(), tight = true)
         // ImasLabeledRow に位置 (position) を渡さなければ ImasCardList(items) が 2 行目以降の
         // 区切り線を自動で引く (ImasValueRow と同じ仕組みを足した。DESIGN_SYSTEM.md §15)。
         ImasCardList(items = rows, modifier = Modifier.padding(horizontal = DS.Space.screen), key = { it.label }) { row ->
@@ -740,8 +743,8 @@ private fun LookSection(idol: Idol, look: uniffi.imas_core.IdolLook?, onFiltered
     val current = versions[index]
     Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gap), modifier = Modifier.padding(horizontal = DS.Space.screen)) {
         ImasSectionHeader(
-            "見た目",
-            count = if (versions.size == 1 && current.label.isNotEmpty()) "${current.label}の髪型" else null,
+            L10n.Idols.look.resolve(),
+            count = if (versions.size == 1 && current.label.isNotEmpty()) L10n.Idols.lookHairstyle(label = current.label).resolve() else null,
             tight = true
         )
         if (versions.size > 1) {
@@ -766,12 +769,12 @@ private fun SpeechSection(speech: uniffi.imas_core.IdolSpeech?) {
     if (speech == null) return
     val columns = listOfNotNull(
         speech.firstPerson.takeIf { it.isNotEmpty() }
-            ?.let { ImasSpeechColumn("一人称", it.map { f -> ImasSpeechForm(f.form, f.scene) }) },
+            ?.let { ImasSpeechColumn(L10n.Common.callMatrixLegendFirstPerson.resolve(), it.map { f -> ImasSpeechForm(f.form, f.scene) }) },
         speech.producerCall.takeIf { it.isNotEmpty() }
-            ?.let { ImasSpeechColumn("Pの呼び方", it.map { f -> ImasSpeechForm(f.form, f.scene) }) }
+            ?.let { ImasSpeechColumn(L10n.Idols.speechProducer.resolve(), it.map { f -> ImasSpeechForm(f.form, f.scene) }) }
     )
     Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gap), modifier = Modifier.padding(horizontal = DS.Space.screen)) {
-        ImasSectionHeader("話し方", tight = true)
+        ImasSectionHeader(L10n.Idols.speechTitle.resolve(), tight = true)
         if (columns.isNotEmpty()) ImasSpeechBoard(columns)
         speech.toneNotes?.let { ImasNote(it) }
     }
@@ -789,11 +792,11 @@ private fun CallSection(
     if (calls.total == 0u) return
     Column(verticalArrangement = Arrangement.spacedBy(DS.Space.gap), modifier = Modifier.padding(horizontal = DS.Space.screen)) {
         ImasSectionHeader(
-            "呼び方", count = "${calls.total}", tight = true,
-            onSeeAll = onSeeAllCalls, seeAllTitle = "全員"
+            L10n.Idols.callsTitle.resolve(), count = "${calls.total}", tight = true,
+            onSeeAll = onSeeAllCalls, seeAllTitle = L10n.Idols.callsSeeAll.resolve()
         )
         ImasCardList {
-            ImasCallPairHeader(outgoingTitle = "${idol.shortName} → 相手", incomingTitle = "相手 → ${idol.shortName}")
+            ImasCallPairHeader(outgoingTitle = L10n.Idols.callsOutgoingHeader(name = idol.shortName).resolve(), incomingTitle = L10n.Idols.callsIncomingHeader(name = idol.shortName).resolve())
             calls.preview.forEachIndexed { index, pair ->
                 if (index > 0) ImasRowDivider(inset = DS.Space.gapLoose)
                 val other = state.callPartners[pair.otherId]
@@ -827,12 +830,12 @@ private fun SameProfileSection(idol: Idol, brand: Brand?, onFilteredIdolsClick: 
     val chips = buildList {
         brand?.let { add(Triple(IdolFilterKind.BRAND, it.id, it.shortName)) }
         idol.constellation?.takeIf { it.isNotEmpty() }?.let { add(Triple(IdolFilterKind.CONSTELLATION, it, it)) }
-        idol.birthPlace?.takeIf { it.isNotEmpty() }?.let { add(Triple(IdolFilterKind.BIRTH_PLACE, it, "${it}出身")) }
-        idol.bloodType?.takeIf { it.isNotEmpty() }?.let { add(Triple(IdolFilterKind.BLOOD_TYPE, it, "${it}型")) }
+        idol.birthPlace?.takeIf { it.isNotEmpty() }?.let { add(Triple(IdolFilterKind.BIRTH_PLACE, it, L10n.Idols.profileBirthPlace(place = it).resolve())) }
+        idol.bloodType?.takeIf { it.isNotEmpty() }?.let { add(Triple(IdolFilterKind.BLOOD_TYPE, it, L10n.Idols.profileBloodType(type = it).resolve())) }
     }
     if (chips.isEmpty()) return
     Column {
-        ImasSectionHeader("同じプロフィールのアイドル", tight = true)
+        ImasSectionHeader(L10n.Idols.profileSame.resolve(), tight = true)
         FlowRow(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -909,12 +912,12 @@ private fun GallerySection(idolId: String) {
 
     Column {
         ImasSectionHeader(
-            "ギャラリー", count = "${files.size}", tight = true,
-            actionTitle = "追加", actionIcon = Icons.Filled.Add, onAction = addImages
+            L10n.Idols.galleryHeader.resolve(), count = "${files.size}", tight = true,
+            actionTitle = L10n.Idols.galleryActionAdd.resolve(), actionIcon = Icons.Filled.Add, onAction = addImages
         )
         if (files.isEmpty()) {
             Text(
-                "画像を追加すると、先頭の1枚がアイコンになります。画像はこの端末の中だけに保存され、どこにも送信されません。",
+                L10n.Idols.galleryEmptyHintLocal.resolve(),
                 fontSize = 12.sp, color = DS.ink2,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
             )
@@ -937,7 +940,7 @@ private fun GallerySection(idolId: String) {
                 }
             }
             Text(
-                "長押しでアイコン設定・ウィジェットのスライドショー対象・削除を切り替えられます。",
+                L10n.Idols.galleryLongPressHintAll.resolve(),
                 fontSize = 11.sp, color = DS.ink3,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
             )
@@ -979,14 +982,14 @@ private fun GalleryThumb(
             ) {
                 Icon(Icons.Filled.Star, contentDescription = null, tint = Color.White,
                     modifier = Modifier.size(9.dp))
-                Text("アイコン", fontSize = 9.sp, fontWeight = FontWeight.Bold, color = Color.White,
+                Text(L10n.Idols.galleryPrimaryBadge.resolve(), fontSize = 9.sp, fontWeight = FontWeight.Bold, color = Color.White,
                     modifier = Modifier.padding(start = 3.dp))
             }
         }
         DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
             if (!isPrimary) {
                 DropdownMenuItem(
-                    text = { Text("アイコンにする") },
+                    text = { Text(L10n.Idols.galleryActionSetIcon.resolve()) },
                     onClick = {
                         menuOpen = false
                         scope.launch { store.setPrimary(file, idolId) }
@@ -994,14 +997,14 @@ private fun GalleryThumb(
                 )
             }
             DropdownMenuItem(
-                text = { Text(if (inSlideshow) "スライドショーから外す" else "スライドショーに入れる") },
+                text = { Text(if (inSlideshow) L10n.Idols.gallerySlideshowRemove.resolve() else L10n.Idols.gallerySlideshowAdd.resolve()) },
                 onClick = {
                     menuOpen = false
                     scope.launch { store.setInSlideshow(!inSlideshow, file, idolId) }
                 }
             )
             DropdownMenuItem(
-                text = { Text("削除", color = DS.danger) },
+                text = { Text(L10n.Idols.galleryActionDelete.resolve(), color = DS.danger) },
                 onClick = {
                     menuOpen = false
                     scope.launch { store.deleteImage(file, idolId) }

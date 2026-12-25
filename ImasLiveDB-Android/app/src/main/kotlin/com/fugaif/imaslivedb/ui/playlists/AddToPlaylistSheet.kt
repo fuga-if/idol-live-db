@@ -19,6 +19,8 @@ import androidx.compose.ui.platform.LocalContext
 import com.fugaif.imaslivedb.data.model.PlaylistSummary
 import com.fugaif.imaslivedb.data.model.Song
 import com.fugaif.imaslivedb.di.AppModule
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.designsystem.ImasNavRow
 import com.fugaif.imaslivedb.ui.designsystem.ImasSelectableRow
 import com.fugaif.imaslivedb.ui.designsystem.ImasSheetToolbar
@@ -57,11 +59,11 @@ fun AddToPlaylistSheet(song: Song, onDismiss: () -> Unit) {
 
     Surface {
         Column(Modifier.fillMaxWidth()) {
-            ImasSheetToolbar(kind = ImasSheetToolbarKind.Read(onClose = onDismiss), title = "プレイリストに追加")
+            ImasSheetToolbar(kind = ImasSheetToolbarKind.Read(onClose = onDismiss), title = L10n.Playlists.addTitle.resolve())
             LazyColumn(Modifier.fillMaxWidth()) {
                 item {
                     ImasNavRow(
-                        title = "新しいプレイリスト",
+                        title = L10n.Playlists.createTitle.resolve(),
                         icon = Icons.Filled.Add,
                         showsChevron = false,
                         onClick = { isNaming = true }
@@ -71,7 +73,7 @@ fun AddToPlaylistSheet(song: Song, onDismiss: () -> Unit) {
                     val added = summary.id in containing
                     ImasSelectableRow(
                         title = summary.playlist.name,
-                        subtitle = "${summary.songCount}曲",
+                        subtitle = L10n.Playlists.songs(n = summary.songCount).resolve(),
                         isSelected = added,
                         isDisabled = added,
                         onClick = { add(summary.id) }
@@ -83,8 +85,8 @@ fun AddToPlaylistSheet(song: Song, onDismiss: () -> Unit) {
 
     if (isNaming) {
         ImasTextInputDialog(
-            title = "新しいプレイリスト",
-            confirmLabel = "作って足す",
+            title = L10n.Playlists.createTitle.resolve(),
+            confirmLabel = L10n.Playlists.addCreate.resolve(),
             onDismiss = { isNaming = false },
             onConfirm = { name ->
                 isNaming = false

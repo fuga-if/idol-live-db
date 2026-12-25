@@ -36,6 +36,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fugaif.imaslivedb.data.games.SortMakerSubject
+import com.fugaif.imaslivedb.i18n.generated.L10n
+import com.fugaif.imaslivedb.i18n.resolve
 import com.fugaif.imaslivedb.ui.designsystem.ImasButton
 import com.fugaif.imaslivedb.ui.designsystem.ImasButtonRole
 import com.fugaif.imaslivedb.ui.designsystem.ImasButtonSize
@@ -54,6 +56,12 @@ import uniffi.imas_core.sortMakerShareText
 // 結果の共有シート。画像カード (ランキングのポスター) と、文字だけの共有。
 // iOS SortMakerShareCard.swift (design(sort-maker) 2023e85d/d8475fef) の移植。
 // =============================================================================
+
+/** 共有文の見出し。文はコアが日本語で組むので、日本語のまま渡す (iOS `SortMakerSubject.shareTitle`)。 */
+private fun shareTitle(subject: SortMakerSubject): String = when (subject) {
+    SortMakerSubject.SONG -> "好きな曲ソート"
+    SortMakerSubject.IDOL -> "好きなアイドルソート"
+}
 
 @Composable
 fun SortMakerShareSheet(
@@ -80,13 +88,13 @@ fun SortMakerShareSheet(
 
     val shareText = remember(subject, scopeLabel, rows) {
         sortMakerShareText(
-            title = subject.title,
+            title = shareTitle(subject),
             scopeLabel = scopeLabel,
             rows = rows.map { (rank, item) -> SortMakerShareRow(rank = rank.toUInt(), name = item.title) }
         )
     }
 
-    ShareCardSheet(title = "結果をシェア", onDismiss = onDismiss) {
+    ShareCardSheet(title = L10n.Sortmaker.resultShare.resolve(), onDismiss = onDismiss) {
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             ShareCardActionPane(
                 ratios = listOf(ShareCardRatio.PORTRAIT),
@@ -97,7 +105,7 @@ fun SortMakerShareSheet(
             }
 
             ImasButton(
-                title = "テキストでシェア",
+                title = L10n.Sortmaker.shareText.resolve(),
                 onClick = { SocialShare.shareText(context, shareText) },
                 icon = Icons.Filled.TextSnippet,
                 role = ImasButtonRole.SECONDARY,
