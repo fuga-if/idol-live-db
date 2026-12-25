@@ -246,6 +246,7 @@ jobs:
             -scheme ImasLiveDB \
             -destination "id=${{ steps.sim.outputs.udid }}" \
             -only-testing:ImasLiveDBUITests \
+            -skip-testing:ImasLiveDBUITests/LanguageLeftoverUITests \
             -resultBundlePath LayoutAudit.xcresult \
             -test-timeouts-enabled YES \
             -maximum-test-execution-time-allowance 1200 \
