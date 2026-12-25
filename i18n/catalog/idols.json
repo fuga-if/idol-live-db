@@ -6,26 +6,31 @@
   "namespace": "idols",
   "strings": {
     "calls.both": {
+      "en": "Both",
       "ja": "両方",
       "ko": "양쪽",
       "note": "アイドルの画面"
     },
     "calls.copy": {
+      "en": "Copy names used",
       "ja": "呼び方をコピー",
       "ko": "호칭 복사",
       "note": "アイドルの画面"
     },
     "calls.credit": {
+      "en": "Names used come from the name chart on Niconico Pedia, im@sparql (MIT License), and others. Names that change by scene or time are separated with “/”.",
       "ja": "呼び方はニコニコ大百科の呼称表・im@sparql (MIT License) などから。場面や時期で変わる呼び方は「／」で並べています。",
       "ko": "호칭은 니코니코 대백과의 호칭표·im@sparql (MIT License) 등을 참고했어요. 장면이나 시기에 따라 바뀌는 호칭은 ‘／’로 나열했어요.",
       "note": "アイドルの画面"
     },
     "calls.empty.message": {
+      "en": "No names have been added in this direction yet.",
       "ja": "この向きの呼び方はまだ登録されていません。",
       "ko": "이 방향의 호칭은 아직 등록되지 않았어요.",
       "note": "アイドルの画面"
     },
     "calls.empty.title": {
+      "en": "No names used",
       "ja": "呼び方がありません",
       "ko": "호칭이 없어요",
       "note": "アイドルの画面"
@@ -37,6 +42,7 @@
           "type": "string"
         }
       ],
+      "en": "Calls {name}",
       "ja": "{name}を呼ぶ",
       "ko": "상대 → {name}",
       "note": "向きの切り替え。相手がその人を呼ぶ"
@@ -48,6 +54,7 @@
           "type": "string"
         }
       ],
+      "en": "Others → {name}",
       "ja": "相手 → {name}",
       "ko": "상대 → {name}",
       "note": "列の題"
@@ -59,6 +66,7 @@
           "type": "string"
         }
       ],
+      "en": "View {name}",
       "ja": "{name}を見る",
       "ko": "{name} 보기",
       "note": "アイドルの画面"
@@ -70,6 +78,7 @@
           "type": "string"
         }
       ],
+      "en": "{name} calls",
       "ja": "{name}が呼ぶ",
       "ko": "{name} → 상대",
       "note": "向きの切り替え。その人が相手を呼ぶ"
@@ -81,6 +90,7 @@
           "type": "string"
         }
       ],
+      "en": "{name} → Others",
       "ja": "{name} → 相手",
       "ko": "{name} → 상대",
       "note": "列の題"
@@ -92,36 +102,43 @@
           "type": "string"
         }
       ],
+      "en": "Names used by {name}",
       "ja": "{name}の呼び方",
       "ko": "{name}의 호칭",
       "note": "アイドルの画面"
     },
     "calls.search_empty.message": {
+      "en": "Try a different name, reading, or name used.",
       "ja": "名前・読み・呼び方を変えてみてください。",
       "ko": "이름·읽는 법·호칭을 바꿔 보세요.",
       "note": "アイドルの画面"
     },
     "calls.search_empty.title": {
+      "en": "No results",
       "ja": "見つかりません",
       "ko": "찾을 수 없어요",
       "note": "アイドルの画面"
     },
     "calls.search_prompt": {
+      "en": "Search by name or name used",
       "ja": "名前・呼び方で探す",
       "ko": "이름·호칭으로 찾기",
       "note": "アイドルの画面"
     },
     "calls.see_all": {
+      "en": "Everyone",
       "ja": "全員",
       "ko": "전원",
       "note": "呼び方の一覧を開くボタン"
     },
     "calls.title": {
+      "en": "Names used",
       "ja": "呼び方",
       "ko": "호칭",
       "note": "アイドルの画面"
     },
     "collected": {
+      "en": "Heard live",
       "ja": "回収済",
       "ko": "회수함",
       "note": "現地で聴いた曲の札",
@@ -130,6 +147,7 @@
       ]
     },
     "copy.cv": {
+      "en": "Copy CV name",
       "ja": "CV名をコピー",
       "ko": "CV 이름 복사",
       "note": "アイドルの画面",
@@ -138,16 +156,19 @@
       ]
     },
     "copy.kana": {
+      "en": "Copy reading",
       "ja": "よみをコピー",
       "ko": "읽는 법 복사",
       "note": "アイドルの画面"
     },
     "copy.name": {
+      "en": "Copy idol name",
       "ja": "アイドル名をコピー",
       "ko": "아이돌 이름 복사",
       "note": "アイドルの画面"
     },
     "detail.more.a11y": {
+      "en": "More",
       "ja": "その他",
       "ko": "더보기",
       "note": "アイドルの詳細の右上の ⋮ の読み上げ",
@@ -156,41 +177,49 @@
       ]
     },
     "edit.aliases": {
+      "en": "Alternate names (comma-separated)",
       "ja": "別名 (カンマ区切り)",
       "ko": "별명 (쉼표로 구분)",
       "note": "アイドルの画面"
     },
     "edit.attribute": {
+      "en": "Attribute (cute/cool/passion, etc.)",
       "ja": "属性 (cute/cool/passion 等)",
       "ko": "속성 (cute/cool/passion 등)",
       "note": "アイドルの画面"
     },
     "edit.birth_place": {
+      "en": "Birthplace",
       "ja": "出身地",
       "ko": "출신지",
       "note": "アイドルの画面"
     },
     "edit.birthday": {
+      "en": "Birthday (MM-DD)",
       "ja": "誕生日 (MM-DD)",
       "ko": "생일 (MM-DD)",
       "note": "アイドルの画面"
     },
     "edit.blood_type": {
+      "en": "Blood type",
       "ja": "血液型",
       "ko": "혈액형",
       "note": "アイドルの画面"
     },
     "edit.category": {
+      "en": "Category",
       "ja": "分類",
       "ko": "분류",
       "note": "アイドルの画面"
     },
     "edit.color": {
+      "en": "Color (#hex)",
       "ja": "カラー (#hex)",
       "ko": "컬러 (#hex)",
       "note": "アイドルの画面"
     },
     "edit.color_footer": {
+      "en": "Use #RRGGBB for the color. If you leave out #, it's added when you save.",
       "ja": "カラーは #RRGGBB。# を省いても保存時に補います。",
       "ko": "컬러는 #RRGGBB 형식이에요. #을 빼도 저장할 때 채워 줘요.",
       "note": "入力欄の下の説明",
@@ -199,16 +228,19 @@
       ]
     },
     "edit.debut_date": {
+      "en": "Date added (YYYY-MM-DD)",
       "ja": "実装日 (YYYY-MM-DD)",
       "ko": "실장일 (YYYY-MM-DD)",
       "note": "ゲームに登場した日"
     },
     "edit.kana": {
+      "en": "Kana",
       "ja": "カナ",
       "ko": "가나",
       "note": "アイドルの画面"
     },
     "edit.name": {
+      "en": "Name",
       "ja": "名前",
       "ko": "이름",
       "note": "編集画面の見出しと入力欄",
@@ -217,16 +249,19 @@
       ]
     },
     "edit.romaji": {
+      "en": "Romaji",
       "ja": "ローマ字",
       "ko": "로마자",
       "note": "アイドルの画面"
     },
     "edit.screen": {
+      "en": "Edit idol",
       "ja": "アイドル編集",
       "ko": "아이돌 편집",
       "note": "アイドルの画面"
     },
     "filter.show_cv_note": {
+      "en": "Show CV names on a separate line when idol names are shown",
       "ja": "アイドル名表示中、CV名を別行で表示する",
       "ko": "아이돌 이름을 표시할 때 CV 이름을 다른 줄에 표시해요",
       "note": "「CV名を併記」の説明",
@@ -235,16 +270,19 @@
       ]
     },
     "gallery.action.add": {
+      "en": "Add",
       "ja": "追加",
       "ko": "추가",
       "note": "ギャラリーの見出し右の、画像を選んで足すボタン"
     },
     "gallery.action.delete": {
+      "en": "Delete",
       "ja": "削除",
       "ko": "삭제",
       "note": "ギャラリーの画像の長押しメニュー。画像を消す"
     },
     "gallery.action.set_icon": {
+      "en": "Make icon",
       "ja": "アイコンにする",
       "ko": "아이콘으로 설정",
       "note": "ギャラリーの画像の長押しのメニュー",
@@ -259,6 +297,7 @@
           "type": "string"
         }
       ],
+      "en": "Make {label}",
       "ja": "{label}にする",
       "ko": "{label} 설정",
       "note": "汎用ギャラリー (GallerySectionView、今はユニット詳細) の長押しメニュー。label は呼称 (既定は gallery.primary_badge =「アイコン」)",
@@ -273,6 +312,7 @@
           "type": "string"
         }
       ],
+      "en": "When you add images, the first one becomes the {label}.",
       "ja": "画像を追加すると、先頭の1枚が{label}になります。",
       "ko": "이미지를 추가하면 첫 번째 이미지를 {label}에 사용해요.",
       "note": "汎用ギャラリー (GallerySectionView) で画像が無いときの説明。label は呼称 (既定は「アイコン」)",
@@ -281,6 +321,7 @@
       ]
     },
     "gallery.empty_hint_local": {
+      "en": "When you add images, the first one becomes the icon. Images are saved only on this device and never sent anywhere.",
       "ja": "画像を追加すると、先頭の1枚がアイコンになります。画像はこの端末の中だけに保存され、どこにも送信されません。",
       "ko": "이미지를 추가하면 첫 번째 이미지를 아이콘에 사용해요. 이미지는 이 기기에만 저장되고 어디에도 전송되지 않아요.",
       "note": "ギャラリーが空のときの説明",
@@ -295,6 +336,7 @@
           "type": "string"
         }
       ],
+      "en": "When you add images, the first one becomes the {label}. You can also use them in the Home Screen widget.",
       "ja": "画像を追加すると、先頭の1枚が{label}になります。ホーム画面ウィジェットにも使えます。",
       "ko": "이미지를 추가하면 첫 번째 이미지를 {label}에 사용해요. 홈 화면 위젯에도 쓸 수 있어요.",
       "note": "アイドルのギャラリーで画像が無いときの説明。label は呼称 (既定は「アイコン」)",
@@ -303,11 +345,13 @@
       ]
     },
     "gallery.header": {
+      "en": "Gallery",
       "ja": "ギャラリー",
       "ko": "갤러리",
       "note": "取り込んだ画像のギャラリーの節の見出し (右に枚数)"
     },
     "gallery.long_press_hint_all": {
+      "en": "Touch and hold to set the icon, include in the widget slideshow, or delete.",
       "ja": "長押しでアイコン設定・ウィジェットのスライドショー対象・削除を切り替えられます。",
       "ko": "길게 눌러 아이콘 설정·위젯 슬라이드쇼 대상 변경·삭제를 할 수 있어요.",
       "note": "ギャラリーの下の説明",
@@ -322,6 +366,7 @@
           "type": "string"
         }
       ],
+      "en": "Touch and hold to set as {label} or delete.",
       "ja": "長押しで{label}に設定・削除できます。",
       "ko": "길게 눌러 {label} 설정·삭제를 할 수 있어요.",
       "note": "汎用ギャラリー (GallerySectionView) の下の操作の案内。label は呼称 (既定は「アイコン」)",
@@ -336,6 +381,7 @@
           "type": "string"
         }
       ],
+      "en": "Touch and hold to set as {label} or include in the widget slideshow.",
       "ja": "長押しで{label}設定・ウィジェットのスライドショー対象を切り替えられます。",
       "ko": "길게 눌러 {label} 설정·위젯 슬라이드쇼 대상을 바꿀 수 있어요.",
       "note": "アイドルのギャラリーの下の操作の案内",
@@ -344,16 +390,19 @@
       ]
     },
     "gallery.primary_badge": {
+      "en": "Icon",
       "ja": "アイコン",
       "ko": "아이콘",
       "note": "ギャラリーの先頭の画像に付くバッジ (その画像がアイコンになる)。iOS の GallerySectionView では呼称 (entityLabel) の既定値にも使う"
     },
     "gallery.slideshow.add": {
+      "en": "Add to slideshow",
       "ja": "スライドショーに入れる",
       "ko": "슬라이드쇼에 넣기",
       "note": "ギャラリーの画像の長押しメニュー。ウィジェットのスライドショーに出す"
     },
     "gallery.slideshow.excluded.a11y": {
+      "en": "Not in slideshow",
       "ja": "スライドショー対象外",
       "ko": "슬라이드쇼 제외됨",
       "note": "ギャラリーの画像の右下の印の読み上げ。ウィジェットのスライドショーに出さない画像",
@@ -362,11 +411,13 @@
       ]
     },
     "gallery.slideshow.remove": {
+      "en": "Remove from slideshow",
       "ja": "スライドショーから外す",
       "ko": "슬라이드쇼에서 빼기",
       "note": "ギャラリーの画像の長押しメニュー。ウィジェットのスライドショーに出さない"
     },
     "history": {
+      "en": "Appearance history",
       "ja": "出演履歴",
       "ko": "출연 기록",
       "note": "アイドルの画面"
@@ -378,6 +429,10 @@
           "type": "count"
         }
       ],
+      "en": {
+        "one": "{count} appearance",
+        "other": "{count} appearances"
+      },
       "ja": "{count} 件",
       "ko": "{count}건",
       "note": "アイドルの画面",
@@ -386,6 +441,7 @@
       ]
     },
     "icon.change.a11y": {
+      "en": "Change icon photo",
       "ja": "アイコン写真を変更",
       "ko": "아이콘 사진 변경",
       "note": "顔のアイコンを押すと写真を選べることの読み上げ",
@@ -394,6 +450,7 @@
       ]
     },
     "list.filter_empty": {
+      "en": "No matching idols",
       "ja": "該当するアイドルがいません",
       "ko": "해당하는 아이돌이 없어요",
       "note": "アイドルの画面"
@@ -405,6 +462,7 @@
           "type": "string"
         }
       ],
+      "en": "No idols match “{query}”.",
       "ja": "「{query}」に一致するアイドルはいません。",
       "ko": "“{query}”에 해당하는 아이돌이 없어요.",
       "note": "名前で絞り込んだ結果が空のとき",
@@ -413,6 +471,7 @@
       ]
     },
     "list.filter_prompt": {
+      "en": "Filter by idol or CV name",
       "ja": "アイドル・CV名で絞り込み",
       "ko": "아이돌·CV 이름으로 찾기",
       "note": "アイドル一覧の名前の欄の薄い字",
@@ -427,6 +486,7 @@
           "type": "string"
         }
       ],
+      "en": "No idols match “{query}”",
       "ja": "「{query}」に一致するアイドルがいません",
       "ko": "“{query}”에 해당하는 아이돌이 없어요",
       "note": "アイドルの画面",
@@ -435,6 +495,7 @@
       ]
     },
     "list.search_prompt": {
+      "en": "Idol or CV name",
       "ja": "アイドル名・CV名",
       "ko": "아이돌 이름·CV 이름",
       "note": "アイドルの画面",
@@ -449,6 +510,7 @@
           "type": "string"
         }
       ],
+      "en": "By {order}",
       "ja": "{order}順",
       "ko": "{order}순",
       "note": "order は「年齢」「身長」など",
@@ -467,16 +529,22 @@
           "type": "count"
         }
       ],
+      "en": {
+        "one": "By {order} · {count} person",
+        "other": "By {order} · {count} people"
+      },
       "ja": "{order}順 ・ {count}人",
       "ko": "{order}순 ・ {count}명",
       "note": "order は「年齢」「身長」など"
     },
     "list.tab.idols": {
+      "en": "Idols",
       "ja": "アイドル",
       "ko": "아이돌",
       "note": "一覧の上の切り替え (アイドル / ユニット)"
     },
     "list.tab.units": {
+      "en": "Units",
       "ja": "ユニット",
       "ko": "유닛",
       "note": "一覧の上の切り替え (アイドル / ユニット)"
@@ -488,6 +556,7 @@
           "type": "string"
         }
       ],
+      "en": "Search by {target}",
       "ja": "{target}で探す",
       "ko": "{target}으로 찾기",
       "note": "アイドルの画面"
@@ -507,6 +576,10 @@
           "type": "count"
         }
       ],
+      "en": {
+        "one": "“{query}” matches {count} person by {target}",
+        "other": "“{query}” matches {count} people by {target}"
+      },
       "ja": "「{query}」は{target}で {count} 人見つかります",
       "ko": "“{query}”은(는) {target}에서 {count}명 찾았어요",
       "note": "アイドルの画面"
@@ -518,16 +591,19 @@
           "type": "string"
         }
       ],
+      "en": "Not found by {target}",
       "ja": "{target}には見つかりません",
       "ko": "{target}에서는 찾을 수 없어요",
       "note": "target は「アイドル名」か「CV名」"
     },
     "live_empty.message": {
+      "en": "This idol's concert appearances and songs sung haven't been added yet.",
       "ja": "このアイドルのライブ出演・歌唱記録はまだ登録されていません。",
       "ko": "이 아이돌의 라이브 출연·가창 기록이 아직 등록되지 않았어요.",
       "note": "アイドルの画面"
     },
     "live_empty.title": {
+      "en": "No concert info",
       "ja": "ライブ情報がありません",
       "ko": "라이브 정보가 없어요",
       "note": "アイドルの画面",
@@ -536,6 +612,7 @@
       ]
     },
     "live_empty.title_records": {
+      "en": "No concert records yet",
       "ja": "ライブ記録はまだありません",
       "ko": "아직 라이브 기록이 없어요",
       "note": "アイドルの詳細のライブのタブが空のとき",
@@ -544,11 +621,13 @@
       ]
     },
     "live_songs": {
+      "en": "Songs sung at concerts",
       "ja": "ライブ歌唱曲",
       "ko": "라이브 가창곡",
       "note": "アイドルの画面"
     },
     "look": {
+      "en": "Look",
       "ja": "見た目",
       "ko": "외모",
       "note": "アイドルの画面"
@@ -560,16 +639,19 @@
           "type": "string"
         }
       ],
+      "en": "Hairstyle: {label}",
       "ja": "{label}の髪型",
       "ko": "{label} 헤어스타일",
       "note": "label は衣装や時期の名前"
     },
     "next_show": {
+      "en": "Next appearance",
       "ja": "次の出演",
       "ko": "다음 출연",
       "note": "アイドルの画面"
     },
     "pick_photo.a11y": {
+      "en": "Pick photo",
       "ja": "写真を選ぶ",
       "ko": "사진 고르기",
       "note": "アイドルの画面",
@@ -578,6 +660,7 @@
       ]
     },
     "picker.search_prompt": {
+      "en": "Search by idol name",
       "ja": "アイドル名で検索",
       "ko": "아이돌 이름으로 검색",
       "note": "検索欄のヒント",
@@ -592,6 +675,7 @@
           "type": "string"
         }
       ],
+      "en": "From {place}",
       "ja": "{place}出身",
       "ko": "{place} 출신",
       "note": "同じ出身地のアイドルを探す札。place は出身地の名前 (データ)",
@@ -606,6 +690,7 @@
           "type": "string"
         }
       ],
+      "en": "Type {type}",
       "ja": "{type}型",
       "ko": "{type}형",
       "note": "同じ血液型のアイドルを探す札",
@@ -614,6 +699,7 @@
       ]
     },
     "profile.same": {
+      "en": "Idols with the same profile",
       "ja": "同じプロフィールのアイドル",
       "ko": "프로필이 같은 아이돌",
       "note": "出身地・血液型などが同じアイドルを探す札の見出し",
@@ -622,6 +708,7 @@
       ]
     },
     "similar.caption": {
+      "en": "Idols with similar tags added",
       "ja": "つけられたタグが似ているアイドル",
       "ko": "달린 태그가 비슷한 아이돌",
       "note": "アイドルの画面",
@@ -630,6 +717,7 @@
       ]
     },
     "similar.title": {
+      "en": "Idols with similar tags",
       "ja": "タグが似ているアイドル",
       "ko": "태그가 비슷한 아이돌",
       "note": "アイドルの画面"
@@ -645,21 +733,25 @@
           "type": "string"
         }
       ],
+      "en": "No records of {name} performing “{title}”",
       "ja": "{name} による「{title}」の披露記録はありません",
       "ko": "{name}의 ‘{title}’ 공연 기록이 없어요",
       "note": "アイドルの画面"
     },
     "song_history.empty.title": {
+      "en": "No performance history",
       "ja": "披露履歴がありません",
       "ko": "공연 기록이 없어요",
       "note": "アイドルの画面"
     },
     "song_history.title": {
+      "en": "Performance history",
       "ja": "披露履歴",
       "ko": "공연 기록",
       "note": "アイドルの画面"
     },
     "songs_empty.message": {
+      "en": "Original song info hasn't been added yet.",
       "ja": "原曲の情報はまだ登録されていません。",
       "ko": "원곡 정보가 아직 등록되지 않았어요.",
       "note": "アイドルの画面",
@@ -668,6 +760,7 @@
       ]
     },
     "songs_empty.message_units": {
+      "en": "Original song and unit info hasn't been added yet.",
       "ja": "原曲・所属ユニットの情報はまだ登録されていません。",
       "ko": "원곡·소속 유닛 정보가 아직 등록되지 않았어요.",
       "note": "アイドルの詳細の楽曲・ユニットのタブが空のとき",
@@ -676,6 +769,7 @@
       ]
     },
     "songs_empty.title": {
+      "en": "No songs",
       "ja": "楽曲がありません",
       "ko": "곡이 없어요",
       "note": "アイドルの画面",
@@ -684,6 +778,7 @@
       ]
     },
     "songs_empty.title_units": {
+      "en": "No songs or units",
       "ja": "楽曲・ユニットがありません",
       "ko": "곡·유닛이 없어요",
       "note": "アイドルの詳細の楽曲・ユニットのタブが空のとき",
@@ -692,6 +787,7 @@
       ]
     },
     "sort.age": {
+      "en": "Age",
       "ja": "年齢",
       "ko": "나이",
       "note": "アイドルの一覧の並び順。「{order}順」にも入る",
@@ -700,6 +796,7 @@
       ]
     },
     "sort.birthday": {
+      "en": "Birthday",
       "ja": "誕生日",
       "ko": "생일",
       "note": "アイドルの一覧の並び順。「{order}順」にも入る",
@@ -708,6 +805,7 @@
       ]
     },
     "sort.debut": {
+      "en": "Debut date",
       "ja": "デビュー日",
       "ko": "데뷔일",
       "note": "アイドルの一覧の並び順。「{order}順」にも入る",
@@ -716,6 +814,7 @@
       ]
     },
     "sort.height": {
+      "en": "Height",
       "ja": "身長",
       "ko": "키",
       "note": "アイドルの一覧の並び順。「{order}順」にも入る",
@@ -724,6 +823,7 @@
       ]
     },
     "sort.kana": {
+      "en": "Japanese kana order",
       "ja": "五十音順",
       "ko": "50음순",
       "note": "アイドルの一覧の並び順。「{order}順」にも入る",
@@ -732,6 +832,7 @@
       ]
     },
     "sort.official": {
+      "en": "Official order",
       "ja": "公式順",
       "ko": "공식순",
       "note": "アイドルの一覧の並び順。「{order}順」にも入る",
@@ -740,6 +841,7 @@
       ]
     },
     "sort.weight": {
+      "en": "Weight",
       "ja": "体重",
       "ko": "몸무게",
       "note": "アイドルの一覧の並び順。「{order}順」にも入る",
@@ -748,31 +850,37 @@
       ]
     },
     "speech.producer": {
+      "en": "Name for Producer",
       "ja": "Pの呼び方",
       "ko": "P 호칭",
       "note": "アイドルの画面"
     },
     "speech.title": {
+      "en": "Way of speaking",
       "ja": "話し方",
       "ko": "말투",
       "note": "アイドルの画面"
     },
     "stats.appearances": {
+      "en": "Appearances",
       "ja": "出演",
       "ko": "출연",
       "note": "数の札"
     },
     "stats.songs": {
+      "en": "Songs sung",
       "ja": "歌唱曲",
       "ko": "가창곡",
       "note": "数の札"
     },
     "tab.profile": {
+      "en": "Profile",
       "ja": "プロフィール",
       "ko": "프로필",
       "note": "アイドルの画面"
     },
     "tab.songs_units": {
+      "en": "Songs and units",
       "ja": "楽曲・ユニット",
       "ko": "곡·유닛",
       "note": "アイドルの詳細のタブ",
@@ -781,11 +889,13 @@
       ]
     },
     "tags.add": {
+      "en": "Add tag",
       "ja": "タグを追加",
       "ko": "태그 추가",
       "note": "アイドルの画面"
     },
     "tags.empty.message": {
+      "en": "Want to add a tag that sums up this idol?",
       "ja": "このアイドルを一言で表すタグを付けてみませんか？",
       "ko": "이 아이돌을 한마디로 나타내는 태그를 달아 볼까요?",
       "note": "アイドルの画面",
@@ -794,11 +904,13 @@
       ]
     },
     "tags.empty.title": {
+      "en": "No tags yet",
       "ja": "タグはまだありません",
       "ko": "아직 태그가 없어요",
       "note": "アイドルの画面"
     },
     "tags.open": {
+      "en": "View tag details",
       "ja": "タグ詳細を見る",
       "ko": "태그 상세 보기",
       "note": "アイドルの画面",
@@ -807,6 +919,7 @@
       ]
     },
     "tags.remove": {
+      "en": "Remove tag",
       "ja": "タグを外す",
       "ko": "태그 떼기",
       "note": "アイドルの画面",
@@ -815,31 +928,37 @@
       ]
     },
     "tags.sign_in": {
+      "en": "Sign in to tag and vote",
       "ja": "タグ付け・投票にはログインが必要です",
       "ko": "태그를 달거나 투표하려면 로그인해야 해요",
       "note": "アイドルの画面"
     },
     "target.cv": {
+      "en": "CV name",
       "ja": "CV名",
       "ko": "CV 이름",
       "note": "一覧の検索と表示で、アイドルの名前と声優の名前のどちらを使うか"
     },
     "target.name": {
+      "en": "Idol name",
       "ja": "アイドル名",
       "ko": "아이돌 이름",
       "note": "一覧の検索と表示で、アイドルの名前と声優の名前のどちらを使うか"
     },
     "units": {
+      "en": "Units",
       "ja": "所属ユニット",
       "ko": "소속 유닛",
       "note": "アイドルの画面"
     },
     "units_without_songs": {
+      "en": "Units without songs",
       "ja": "曲なしユニット",
       "ko": "곡이 없는 유닛",
       "note": "アイドルの画面"
     },
     "write.my_pick": {
+      "en": "Changing my idol",
       "ja": "担当の切り替え",
       "ko": "담당 전환",
       "note": "保存に失敗したときの「〇〇に失敗しました」に入る名前"

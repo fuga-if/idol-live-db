@@ -6,6 +6,7 @@
   "namespace": "search",
   "strings": {
     "ask_chat": {
+      "en": "Ask in chat",
       "ja": "チャットで聞く",
       "ko": "채팅으로 묻기",
       "note": "検索"
@@ -21,16 +22,19 @@
           "type": "int"
         }
       ],
+      "en": "{count} in {tab}",
       "ja": "{tab}に {count}",
       "ko": "{tab} {count}",
       "note": "同じ語がほかのタブに何件あるかのチップ。tab はタブの名前"
     },
     "cross_tab.title": {
+      "en": "Other tabs",
       "ja": "別のタブ",
       "ko": "다른 탭",
       "note": "ほかのタブで見つかった件数の見出し"
     },
     "natural": {
+      "en": "Search by sentence",
       "ja": "文で探す",
       "ko": "문장으로 찾기",
       "note": "「去年の合同ライブに出たアイドル」のような文で探す",

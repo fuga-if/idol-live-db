@@ -6,11 +6,13 @@
   "namespace": "components",
   "strings": {
     "all": {
+      "en": "All",
       "ja": "全て",
       "ko": "전체",
       "note": "絞らない"
     },
     "attendance.add": {
+      "en": "Record attendance",
       "ja": "参加を登録",
       "ko": "참가 등록",
       "note": "スワイプのボタン"
@@ -22,11 +24,13 @@
           "type": "string"
         }
       ],
+      "en": "Attended: {kind}",
       "ja": "{kind}で参加",
       "ko": "{kind} 참가",
       "note": "kind は参加の形 (現地・配信など)。読み上げ"
     },
     "attendance.cancel": {
+      "en": "Remove attendance",
       "ja": "参加を取り消す",
       "ko": "참가 취소",
       "note": "参加の記録を消すボタン",
@@ -35,6 +39,7 @@
       ]
     },
     "attendance.clear": {
+      "en": "Remove",
       "ja": "取消",
       "ko": "취소",
       "note": "参加の記録を消すスワイプのボタン",
@@ -49,6 +54,7 @@
           "type": "string"
         }
       ],
+      "en": "Attended: {kinds}",
       "ja": "{kinds}で参加中",
       "ko": "{kinds} 참가 중",
       "note": "公演の行を引いたときのボタン。kinds は 現地・配信 など",
@@ -57,6 +63,7 @@
       ]
     },
     "attendance.edit_shows.a11y": {
+      "en": "Edit attended shows",
       "ja": "参加した公演を編集",
       "ko": "참가한 공연 편집",
       "note": "読み上げ",
@@ -65,6 +72,7 @@
       ]
     },
     "attendance.pick_shows.a11y": {
+      "en": "Pick attended shows",
       "ja": "参加した公演を選ぶ",
       "ko": "참가한 공연 고르기",
       "note": "読み上げ",
@@ -79,6 +87,7 @@
           "type": "string"
         }
       ],
+      "en": "Remove {kind}",
       "ja": "{kind}を外す",
       "ko": "{kind} 해제",
       "note": "kind は参加の形 (現地・配信など)。読み上げ",
@@ -87,6 +96,7 @@
       ]
     },
     "attendance.sheet_note": {
+      "en": "Pick how you attended (you can add more than one, such as in person and stream)",
       "ja": "参加形態を選ぶ (現地と配信のように複数付けられます)",
       "ko": "참가 형태 선택 (현장과 스트리밍처럼 여러 개를 고를 수 있어요)",
       "note": "参加形態を選ぶシートの説明",
@@ -95,6 +105,7 @@
       ]
     },
     "attendance.sheet_title": {
+      "en": "Attendance for this show",
       "ja": "この公演への参加",
       "ko": "이 공연 참가",
       "note": "参加形態を選ぶシートの題 (公演名が無いとき)",
@@ -109,6 +120,7 @@
           "type": "string"
         }
       ],
+      "en": "Color: {name}",
       "ja": "カラー: {name}",
       "ko": "컬러: {name}",
       "note": "name は色の名前。読み上げ",
@@ -117,11 +129,13 @@
       ]
     },
     "copy": {
+      "en": "Copy",
       "ja": "コピー",
       "ko": "복사",
       "note": "長押しメニュー"
     },
     "disc.not_owned.a11y": {
+      "en": "Mark Blu-ray/DVD as owned",
       "ja": "円盤を持っている印を付ける",
       "ko": "디스크 소장 표시하기",
       "note": "読み上げ",
@@ -130,6 +144,7 @@
       ]
     },
     "disc.owned.a11y": {
+      "en": "Blu-ray/DVD owned. Tap to remove",
       "ja": "円盤を持っている。押すと外す",
       "ko": "디스크를 가지고 있어요. 누르면 해제돼요",
       "note": "読み上げ",
@@ -138,6 +153,7 @@
       ]
     },
     "disc.title": {
+      "en": "Disc",
       "ja": "円盤",
       "ko": "디스크",
       "note": "ライブの Blu-ray / DVD を持っている印。幅が狭い",
@@ -146,6 +162,7 @@
       ]
     },
     "edit_request.message": {
+      "en": "It will appear once our team has checked it. Thank you for your help!",
       "ja": "運営の確認後に反映されます。ご協力ありがとうございます！",
       "ko": "운영진이 확인한 뒤 반영돼요. 도와주셔서 고맙습니다!",
       "note": "共通の部品",
@@ -154,6 +171,7 @@
       ]
     },
     "edit_request.title": {
+      "en": "Correction request sent",
       "ja": "修正リクエストを送信しました",
       "ko": "수정 요청을 보냈어요",
       "note": "共通の部品",
@@ -162,26 +180,31 @@
       ]
     },
     "filter.attendance": {
+      "en": "Attendance",
       "ja": "参加状態",
       "ko": "참가 상태",
       "note": "共通の部品"
     },
     "filter.attribute": {
+      "en": "Attribute",
       "ja": "属性",
       "ko": "속성",
       "note": "アイドルの属性 (キュートなど)"
     },
     "filter.category": {
+      "en": "Category",
       "ja": "カテゴリ",
       "ko": "카테고리",
       "note": "タグの分類"
     },
     "filter.display": {
+      "en": "Display settings",
       "ja": "表示設定",
       "ko": "표시 설정",
       "note": "共通の部品"
     },
     "filter.event_note_only": {
+      "en": "Only events with notes",
       "ja": "メモがあるイベントのみ",
       "ko": "메모가 있는 이벤트만",
       "note": "共通の部品",
@@ -190,6 +213,7 @@
       ]
     },
     "filter.idol_note_only": {
+      "en": "Only idols with notes",
       "ja": "メモがあるアイドルのみ",
       "ko": "메모가 있는 아이돌만",
       "note": "共通の部品"
@@ -201,6 +225,7 @@
           "type": "string"
         }
       ],
+      "en": "{kind}, excluded",
       "ja": "{kind} 除外",
       "ko": "{kind} 제외",
       "note": "kind はライブの種別。読み上げ",
@@ -215,6 +240,7 @@
           "type": "string"
         }
       ],
+      "en": "{kind}, shown",
       "ja": "{kind} 表示",
       "ko": "{kind} 표시",
       "note": "kind はライブの種別。読み上げ",
@@ -223,11 +249,13 @@
       ]
     },
     "filter.kinds_all": {
+      "en": "Showing all",
       "ja": "全て表示中",
       "ko": "모두 표시 중",
       "note": "共通の部品"
     },
     "filter.multi": {
+      "en": "Select one or more",
       "ja": "複数選択可能",
       "ko": "여러 개 고를 수 있어요",
       "note": "共通の部品",
@@ -236,21 +264,25 @@
       ]
     },
     "filter.my_pick_only": {
+      "en": "Only my idols",
       "ja": "担当のみ",
       "ko": "담당만",
       "note": "共通の部品"
     },
     "filter.no_brand_groups": {
+      "en": "Show one continuous list without brand sections",
       "ja": "ブランドの区切りを外して通しで並べます",
       "ko": "브랜드로 나누지 않고 이어서 정렬해요",
       "note": "共通の部品"
     },
     "filter.show_cv": {
+      "en": "Show CV names too",
       "ja": "CV名を併記",
       "ko": "CV 이름 함께 표시",
       "note": "共通の部品"
     },
     "filter.show_empty": {
+      "en": "Show events without setlists",
       "ja": "セトリ情報がないイベントも表示",
       "ko": "세트리스트 정보가 없는 이벤트도 표시",
       "note": "共通の部品",
@@ -259,6 +291,7 @@
       ]
     },
     "filter.venue_footer": {
+      "en": "Shows concerts with a show at that venue",
       "ja": "その会場で公演があったライブに絞ります",
       "ko": "그 공연장에서 공연이 있었던 라이브만 표시해요",
       "note": "共通の部品",
@@ -267,21 +300,25 @@
       ]
     },
     "filtered.no_events": {
+      "en": "No concerts found",
       "ja": "ライブが見つかりません",
       "ko": "라이브를 찾을 수 없어요",
       "note": "共通の部品"
     },
     "filtered.no_idols": {
+      "en": "No idols found",
       "ja": "アイドルが見つかりません",
       "ko": "아이돌을 찾을 수 없어요",
       "note": "共通の部品"
     },
     "filtered.no_shows": {
+      "en": "No shows found",
       "ja": "公演が見つかりません",
       "ko": "공연을 찾을 수 없어요",
       "note": "共通の部品"
     },
     "filtered.no_songs": {
+      "en": "No songs found",
       "ja": "楽曲が見つかりません",
       "ko": "곡을 찾을 수 없어요",
       "note": "共通の部品"
@@ -293,6 +330,7 @@
           "type": "string"
         }
       ],
+      "en": "Shows at {venue}",
       "ja": "{venue}での公演",
       "ko": "{venue} 공연",
       "note": "画面の題",
@@ -301,6 +339,7 @@
       ]
     },
     "grid.empty": {
+      "en": "No items found",
       "ja": "アイテムが見つかりません",
       "ko": "항목을 찾을 수 없어요",
       "note": "共通の部品",
@@ -309,6 +348,7 @@
       ]
     },
     "history.by_admin": {
+      "en": "Admin",
       "ja": "運営",
       "ko": "운영진",
       "note": "編集した人が運営",
@@ -317,6 +357,7 @@
       ]
     },
     "history.created": {
+      "en": "Newly added",
       "ja": "新規追加されました",
       "ko": "새로 추가됐어요",
       "note": "共通の部品",
@@ -325,6 +366,7 @@
       ]
     },
     "history.deleted": {
+      "en": "Deleted",
       "ja": "削除されました",
       "ko": "삭제됐어요",
       "note": "共通の部品",
@@ -333,6 +375,7 @@
       ]
     },
     "history.empty.message": {
+      "en": "This data hasn't been edited yet, or an edit is still pending.",
       "ja": "このデータがまだ一度も編集されていないか、編集が反映待ちです。",
       "ko": "아직 한 번도 편집되지 않았거나 편집 내용이 반영되기를 기다리는 중이에요.",
       "note": "共通の部品",
@@ -341,6 +384,7 @@
       ]
     },
     "history.empty.title": {
+      "en": "No edit history",
       "ja": "編集履歴はありません",
       "ko": "편집 기록이 없어요",
       "note": "共通の部品",
@@ -349,6 +393,7 @@
       ]
     },
     "history.field.artwork": {
+      "en": "Cover art",
       "ja": "ジャケット画像",
       "ko": "재킷 이미지",
       "note": "編集履歴の項目の名前",
@@ -357,6 +402,7 @@
       ]
     },
     "history.field.block": {
+      "en": "Section",
       "ja": "ブロック",
       "ko": "블록",
       "note": "セトリの区切り",
@@ -365,6 +411,7 @@
       ]
     },
     "history.field.cast": {
+      "en": "Cast",
       "ja": "キャスト",
       "ko": "캐스트",
       "note": "声優",
@@ -373,6 +420,7 @@
       ]
     },
     "history.field.city": {
+      "en": "City",
       "ja": "都市",
       "ko": "도시",
       "note": "編集履歴の項目の名前",
@@ -381,6 +429,7 @@
       ]
     },
     "history.field.color": {
+      "en": "Image color",
       "ja": "イメージカラー",
       "ko": "이미지 컬러",
       "note": "編集履歴の項目の名前",
@@ -389,6 +438,7 @@
       ]
     },
     "history.field.day_label": {
+      "en": "Show label",
       "ja": "公演ラベル",
       "ko": "공연 라벨",
       "note": "DAY1 など",
@@ -397,6 +447,7 @@
       ]
     },
     "history.field.deleted": {
+      "en": "Deleted flag",
       "ja": "削除フラグ",
       "ko": "삭제 여부",
       "note": "編集履歴の項目の名前",
@@ -405,6 +456,7 @@
       ]
     },
     "history.field.encore": {
+      "en": "Encore",
       "ja": "アンコール",
       "ko": "앙코르",
       "note": "編集履歴の項目の名前",
@@ -413,6 +465,7 @@
       ]
     },
     "history.field.end_date": {
+      "en": "End date",
       "ja": "終了日",
       "ko": "종료일",
       "note": "編集履歴の項目の名前",
@@ -421,6 +474,7 @@
       ]
     },
     "history.field.kana": {
+      "en": "Reading (kana)",
       "ja": "読み (かな)",
       "ko": "읽는 법 (가나)",
       "note": "編集履歴の項目の名前",
@@ -429,6 +483,7 @@
       ]
     },
     "history.field.name": {
+      "en": "Name",
       "ja": "名称",
       "ko": "이름",
       "note": "編集履歴の項目の名前",
@@ -437,6 +492,7 @@
       ]
     },
     "history.field.official_url": {
+      "en": "Official URL",
       "ja": "公式URL",
       "ko": "공식 URL",
       "note": "編集履歴の項目の名前",
@@ -445,6 +501,7 @@
       ]
     },
     "history.field.open_time": {
+      "en": "Doors open",
       "ja": "開場",
       "ko": "입장 시작",
       "note": "開場の時刻",
@@ -453,6 +510,7 @@
       ]
     },
     "history.field.position": {
+      "en": "Order",
       "ja": "順番",
       "ko": "순서",
       "note": "セトリの何曲目か",
@@ -461,6 +519,7 @@
       ]
     },
     "history.field.setlist_item": {
+      "en": "Setlist item",
       "ja": "セトリ項目",
       "ko": "세트리스트 항목",
       "note": "編集履歴の項目の名前",
@@ -469,6 +528,7 @@
       ]
     },
     "history.field.show_date": {
+      "en": "Show date",
       "ja": "公演日",
       "ko": "공연일",
       "note": "編集履歴の項目の名前",
@@ -477,11 +537,13 @@
       ]
     },
     "history.field.sort_order": {
+      "en": "Sort order",
       "ja": "並び順",
       "ko": "정렬 순서",
       "note": "編集履歴の項目の名前"
     },
     "history.field.start_date": {
+      "en": "Start date",
       "ja": "開始日",
       "ko": "시작일",
       "note": "編集履歴の項目の名前",
@@ -490,6 +552,7 @@
       ]
     },
     "history.field.start_time": {
+      "en": "Show starts",
       "ja": "開演",
       "ko": "공연 시작",
       "note": "開演の時刻",
@@ -498,6 +561,7 @@
       ]
     },
     "history.field.updated_at": {
+      "en": "Last updated",
       "ja": "更新日時",
       "ko": "수정 일시",
       "note": "編集履歴の項目の名前",
@@ -506,6 +570,7 @@
       ]
     },
     "history.loading": {
+      "en": "Loading...",
       "ja": "読み込み中...",
       "ko": "불러오는 중...",
       "note": "共通の部品",
@@ -514,6 +579,7 @@
       ]
     },
     "history.no_value": {
+      "en": "(None)",
       "ja": "(なし)",
       "ko": "(없음)",
       "note": "変わる前・後の値が無い",
@@ -522,6 +588,7 @@
       ]
     },
     "history.reverted": {
+      "en": "Reverted",
       "ja": "差戻し済み",
       "ko": "되돌림 완료",
       "note": "取り消された編集の札",
@@ -530,6 +597,7 @@
       ]
     },
     "history.rollback": {
+      "en": "Rollback",
       "ja": "巻き戻し",
       "ko": "되돌리기",
       "note": "前の内容に戻した編集",
@@ -538,6 +606,7 @@
       ]
     },
     "history.setlist_updated": {
+      "en": "The entire setlist was updated",
       "ja": "セットリスト全体が更新されました",
       "ko": "세트리스트 전체가 바뀌었어요",
       "note": "共通の部品",
@@ -546,11 +615,13 @@
       ]
     },
     "history.title": {
+      "en": "Edit history",
       "ja": "編集履歴",
       "ko": "편집 기록",
       "note": "共通の部品"
     },
     "history.updated": {
+      "en": "Details updated",
       "ja": "内容が更新されました",
       "ko": "내용이 바뀌었어요",
       "note": "共通の部品",
@@ -559,6 +630,7 @@
       ]
     },
     "idol_picker.add_from_unit": {
+      "en": "Add from unit",
       "ja": "ユニットから追加",
       "ko": "유닛에서 추가",
       "note": "ユニットのメンバーをまとめて選ぶ",
@@ -567,6 +639,7 @@
       ]
     },
     "idol_picker.empty_brand": {
+      "en": "No matching idols in this brand",
       "ja": "このブランドに該当するアイドルがいません",
       "ko": "이 브랜드에 해당하는 아이돌이 없어요",
       "note": "共通の部品",
@@ -575,11 +648,13 @@
       ]
     },
     "idol_picker.search_prompt": {
+      "en": "Search by idol or CV name",
       "ja": "アイドル名 / CV名で検索",
       "ko": "아이돌 이름 / CV 이름으로 검색",
       "note": "検索欄の薄い文字"
     },
     "login.community_message": {
+      "en": "You need to sign in to use tags, videos, and voting.",
       "ja": "タグ・動画・投票にはログインが必要です。",
       "ko": "태그를 달거나 영상을 올리거나 투표하려면 로그인해야 해요.",
       "note": "ログインを促すダイアログの本文",
@@ -588,6 +663,7 @@
       ]
     },
     "login.failed": {
+      "en": "Couldn't sign in. Try again later",
       "ja": "ログインできませんでした。時間をおいてもう一度お試しください",
       "ko": "로그인하지 못했어요. 잠시 후 다시 시도해 주세요",
       "note": "ログインに失敗したときの一言",
@@ -596,6 +672,7 @@
       ]
     },
     "login.google": {
+      "en": "Sign in with Google",
       "ja": "Googleでログイン",
       "ko": "Google로 로그인",
       "note": "ログインを促すダイアログのボタン",
@@ -604,6 +681,7 @@
       ]
     },
     "login_to_edit.history": {
+      "en": "Changes are kept in the history, so mistakes can always be undone",
       "ja": "変更履歴が残り、間違えてもいつでも戻せます",
       "ko": "변경 기록이 남아서 잘못 고쳐도 언제든 되돌릴 수 있어요",
       "note": "共通の部品",
@@ -612,6 +690,7 @@
       ]
     },
     "login_to_edit.instant": {
+      "en": "Edits need no approval. Everyone sees them right away",
       "ja": "編集は承認待ちなし。すぐ全員に反映されます",
       "ko": "편집은 승인을 기다리지 않고 바로 모두에게 반영돼요",
       "note": "共通の部品",
@@ -620,6 +699,7 @@
       ]
     },
     "login_to_edit.message": {
+      "en": "Anyone who's signed in can edit concert, show, setlist, and song info. Help out by fixing mistakes and adding new concerts.",
       "ja": "ライブ・公演・セトリ・楽曲の情報は、ログインしたユーザーみんなで編集できます。誤りの修正や新しいライブの追加に、ぜひ協力してください。",
       "ko": "라이브·공연·세트리스트·곡 정보는 로그인한 사용자라면 누구나 편집할 수 있어요. 틀린 정보를 고치거나 새 라이브를 추가하는 데 함께해 주세요.",
       "note": "共通の部品",
@@ -628,6 +708,7 @@
       ]
     },
     "login_to_edit.title": {
+      "en": "Sign in to help edit",
       "ja": "ログインして編集に参加",
       "ko": "로그인하고 함께 편집하기",
       "note": "共通の部品",
@@ -636,6 +717,7 @@
       ]
     },
     "login_to_edit.view_free": {
+      "en": "No sign-in needed to browse. Sign in only to edit",
       "ja": "閲覧はログイン不要。編集する時だけログインします",
       "ko": "보기만 할 때는 로그인하지 않아도 돼요. 편집할 때만 로그인해요",
       "note": "共通の部品",
@@ -650,6 +732,7 @@
           "type": "string"
         }
       ],
+      "en": "Familiarity: {level}",
       "ja": "習熟度 {level}",
       "ko": "숙련도 {level}",
       "note": "level は段の名前。読み上げ",
@@ -658,11 +741,13 @@
       ]
     },
     "mastery.unset": {
+      "en": "Not set",
       "ja": "未設定",
       "ko": "미설정",
       "note": "習熟度を付けていない状態に戻すボタン"
     },
     "more_actions": {
+      "en": "More actions",
       "ja": "その他の操作",
       "ko": "더 보기",
       "note": "「…」のメニューの読み上げ",
@@ -671,6 +756,7 @@
       ]
     },
     "note": {
+      "en": "Note",
       "ja": "メモ",
       "ko": "메모",
       "note": "見出し・ボタン"
@@ -682,6 +768,10 @@
           "type": "count"
         }
       ],
+      "en": {
+        "one": "{count} performer",
+        "other": "{count} performers"
+      },
       "ja": "出演者 {count}名",
       "ko": "출연자 {count}명",
       "note": "顔が並んだ所の読み上げ",
@@ -690,11 +780,13 @@
       ]
     },
     "picker.commit": {
+      "en": "Done",
       "ja": "決定",
       "ko": "완료",
       "note": "選んだものを決めるボタン"
     },
     "picker.done": {
+      "en": "Done",
       "ja": "完了",
       "ko": "완료",
       "note": "入力を終えるボタン",
@@ -703,6 +795,7 @@
       ]
     },
     "picker.empty": {
+      "en": "No results",
       "ja": "見つかりません",
       "ko": "찾을 수 없어요",
       "note": "検索で 1 件も当たらない",
@@ -717,6 +810,7 @@
           "type": "string"
         }
       ],
+      "en": "No items match “{query}”",
       "ja": "「{query}」に一致する項目がありません",
       "ko": "“{query}”에 해당하는 항목이 없어요",
       "note": "共通の部品",
@@ -725,6 +819,7 @@
       ]
     },
     "picker.none": {
+      "en": "None",
       "ja": "選択なし",
       "ko": "선택 안 함",
       "note": "絞り込みを外す行",
@@ -739,6 +834,7 @@
           "type": "string"
         }
       ],
+      "en": "Search {title}",
       "ja": "{title}を検索",
       "ko": "{title} 검색",
       "note": "title は選ぶものの名前。検索欄の薄い文字",
@@ -747,6 +843,7 @@
       ]
     },
     "seat.add.a11y": {
+      "en": "Record seat",
       "ja": "座席を記録",
       "ko": "좌석 기록하기",
       "note": "読み上げ",
@@ -755,6 +852,7 @@
       ]
     },
     "seat.example": {
+      "en": "e.g. Arena A6, row 12, seat 34",
       "ja": "例: アリーナ A6 12列 34番",
       "ko": "예: 아레나 A6 12열 34번",
       "note": "共通の部品",
@@ -763,6 +861,7 @@
       ]
     },
     "seat.footer": {
+      "en": "Record your block, row, number, or anything else.",
       "ja": "ブロック・列・番号など、自由に記録できます。",
       "ko": "구역·열·번호 등을 자유롭게 적을 수 있어요.",
       "note": "共通の部品",
@@ -771,6 +870,7 @@
       ]
     },
     "seat.title": {
+      "en": "Seat",
       "ja": "座席",
       "ko": "좌석",
       "note": "自分の座席の記録",
@@ -785,6 +885,7 @@
           "type": "string"
         }
       ],
+      "en": "Seat: {seat}",
       "ja": "座席: {seat}",
       "ko": "좌석: {seat}",
       "note": "読み上げ",
@@ -793,16 +894,19 @@
       ]
     },
     "spotify.failed": {
+      "en": "Couldn't play on Spotify",
       "ja": "Spotify で鳴らせませんでした",
       "ko": "Spotify에서 재생하지 못했어요",
       "note": "共通の部品"
     },
     "spotify.open": {
+      "en": "Open Spotify",
       "ja": "Spotify を開く",
       "ko": "Spotify 열기",
       "note": "共通の部品"
     },
     "unit.items": {
+      "en": "items",
       "ja": "件",
       "ko": "건",
       "note": "数の後ろに付く単位",
@@ -811,16 +915,19 @@
       ]
     },
     "unit.people": {
+      "en": "people",
       "ja": "人",
       "ko": "명",
       "note": "数の後ろに付く単位"
     },
     "unit_picker.search_prompt": {
+      "en": "Search by unit name",
       "ja": "ユニット名で検索",
       "ko": "유닛 이름으로 검색",
       "note": "検索欄の薄い文字"
     },
     "unit_picker.title": {
+      "en": "Select unit",
       "ja": "ユニットを選択",
       "ko": "유닛 선택",
       "note": "共通の部品"
@@ -832,6 +939,7 @@
           "type": "string"
         }
       ],
+      "en": "Formerly {name}",
       "ja": "旧: {name}",
       "ko": "옛 이름: {name}",
       "note": "会場の前の名前"
@@ -843,11 +951,13 @@
           "type": "string"
         }
       ],
+      "en": "No venues match “{query}”",
       "ja": "「{query}」に一致する会場がありません",
       "ko": "“{query}”에 해당하는 공연장이 없어요",
       "note": "共通の部品"
     },
     "venue_picker.search_prompt": {
+      "en": "Search by venue, former name, or area",
       "ja": "会場名・旧名・地域で検索",
       "ko": "공연장 이름·옛 이름·지역으로 검색",
       "note": "検索欄の薄い文字",
@@ -856,26 +966,31 @@
       ]
     },
     "video.close.a11y": {
+      "en": "Close mini player",
       "ja": "小窓を閉じる",
       "ko": "작은 창 닫기",
       "note": "読み上げ"
     },
     "video.open_youtube": {
+      "en": "Open in YouTube",
       "ja": "YouTube で開く",
       "ko": "YouTube에서 열기",
       "note": "共通の部品"
     },
     "video.resize.a11y": {
+      "en": "Change size",
       "ja": "大きさを切り替える",
       "ko": "크기 바꾸기",
       "note": "小窓の大きさ。読み上げ"
     },
     "video.title": {
+      "en": "Reference video",
       "ja": "参考動画",
       "ko": "참고 영상",
       "note": "見出し・題の無い動画の名前"
     },
     "watched.edit_shows.a11y": {
+      "en": "Edit watched shows",
       "ja": "視聴した公演を編集",
       "ko": "본 공연 편집",
       "note": "あとから映像で見た公演。読み上げ",
@@ -884,6 +999,7 @@
       ]
     },
     "watched.pick_shows.a11y": {
+      "en": "Pick watched shows",
       "ja": "視聴した公演を選ぶ",
       "ko": "본 공연 고르기",
       "note": "あとから映像で見た公演。読み上げ",
@@ -892,6 +1008,7 @@
       ]
     },
     "write.mark": {
+      "en": "Changing the mark",
       "ja": "マークの切り替え",
       "ko": "마크 전환",
       "note": "保存に失敗したときの知らせに入る操作の名前",
@@ -900,11 +1017,13 @@
       ]
     },
     "write.mastery": {
+      "en": "Recording familiarity",
       "ja": "習熟度の記録",
       "ko": "숙련도 기록",
       "note": "保存できなかった操作の名前"
     },
     "write.note": {
+      "en": "Saving the note",
       "ja": "メモの保存",
       "ko": "메모 저장",
       "note": "保存できなかった操作の名前",
@@ -913,6 +1032,7 @@
       ]
     },
     "write.seat": {
+      "en": "Saving the seat",
       "ja": "座席の保存",
       "ko": "좌석 저장",
       "note": "保存できなかった操作の名前",
@@ -927,6 +1047,7 @@
           "type": "string"
         }
       ],
+      "en": "Changing {kind}",
       "ja": "{kind}の切り替え",
       "ko": "{kind} 전환",
       "note": "kind は印の名前 (お気に入り・担当など)。保存できなかった操作の名前",

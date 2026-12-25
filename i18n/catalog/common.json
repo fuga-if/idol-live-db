@@ -6,11 +6,13 @@
   "namespace": "common",
   "strings": {
     "action.apply": {
+      "en": "Apply",
       "ja": "適用",
       "ko": "적용",
       "note": "絞り込みを当てるボタン"
     },
     "action.back": {
+      "en": "Back",
       "ja": "戻る",
       "ko": "뒤로",
       "note": "画面左上の戻るボタンの読み上げ (contentDescription)。iOS は OS が出すので Android だけ",
@@ -19,16 +21,19 @@
       ]
     },
     "action.cancel": {
+      "en": "Cancel",
       "ja": "キャンセル",
       "ko": "취소",
       "note": "やめるボタン"
     },
     "action.close": {
+      "en": "Close",
       "ja": "閉じる",
       "ko": "닫기",
       "note": "閉じるボタン"
     },
     "action.collapse": {
+      "en": "Collapse",
       "ja": "折りたたむ",
       "ko": "접기",
       "note": "開いている節を閉じるボタンの読み上げ",
@@ -37,11 +42,13 @@
       ]
     },
     "action.edit": {
+      "en": "Edit",
       "ja": "編集",
       "ko": "편집",
       "note": "編集のボタン"
     },
     "action.expand": {
+      "en": "Expand",
       "ja": "展開",
       "ko": "펼치기",
       "note": "閉じている節を開くボタンの読み上げ",
@@ -50,11 +57,13 @@
       ]
     },
     "action.login": {
+      "en": "Sign in",
       "ja": "ログイン",
       "ko": "로그인",
       "note": "ログインの案内のボタン"
     },
     "action.open_settings": {
+      "en": "Open Settings",
       "ja": "設定を開く",
       "ko": "설정 열기",
       "note": "端末の設定アプリを開くボタン",
@@ -63,11 +72,13 @@
       ]
     },
     "action.retry": {
+      "en": "Try again",
       "ja": "再試行",
       "ko": "다시 시도",
       "note": "読み込み失敗などの空状態に出す再試行ボタン"
     },
     "action.select": {
+      "en": "Select",
       "ja": "選択",
       "ko": "선택",
       "note": "選ぶボタン",
@@ -86,21 +97,25 @@
           "type": "string"
         }
       ],
+      "en": "{from}'s first person: {value}",
       "ja": "{from}の一人称 {value}",
       "ko": "{from}의 1인칭 {value}",
       "note": "呼称表のマスの読み上げ"
     },
     "call_matrix.legend.first_person": {
+      "en": "First person",
       "ja": "一人称",
       "ko": "1인칭",
       "note": "呼称表の凡例。黒いマスは自分の呼び方"
     },
     "call_matrix.legend.selected": {
+      "en": "Selected pair",
       "ja": "選んだ組",
       "ko": "선택한 두 사람",
       "note": "呼称表の凡例。枠のマスは選んでいる 2 人"
     },
     "call_matrix.producer.a11y": {
+      "en": "Producer",
       "ja": "プロデューサー",
       "ko": "프로듀서",
       "note": "呼称表の P の列の読み上げ"
@@ -112,6 +127,7 @@
           "type": "string"
         }
       ],
+      "en": "{name}'s row",
       "ja": "{name}の行",
       "ko": "{name} 행",
       "note": "呼称表の行の読み上げ"
@@ -131,6 +147,7 @@
           "type": "string"
         }
       ],
+      "en": "{from} to {to}: {value}",
       "ja": "{from}から{to}へ {value}",
       "ko": "{from}, {to}에게 {value}",
       "note": "呼称表のマスの読み上げ"
@@ -146,11 +163,13 @@
           "type": "string"
         }
       ],
+      "en": "{from} to Producer: {value}",
       "ja": "{from}からプロデューサーへ {value}",
       "ko": "{from}, 프로듀서에게 {value}",
       "note": "呼称表のマスの読み上げ"
     },
     "call_matrix.unregistered.a11y": {
+      "en": "Not added",
       "ja": "未登録",
       "ko": "미등록",
       "note": "呼び方が登録されていないマスの読み上げ"
@@ -162,6 +181,7 @@
           "type": "string"
         }
       ],
+      "en": "Couldn't save: {reason}",
       "ja": "保存に失敗しました: {reason}",
       "ko": "저장하지 못했어요: {reason}",
       "note": "reason は OS のエラー文"
@@ -173,11 +193,13 @@
           "type": "string"
         }
       ],
+      "en": "Couldn't save: {reason}",
       "ja": "保存失敗: {reason}",
       "ko": "저장 실패: {reason}",
       "note": "reason は OS のエラー文"
     },
     "error.send_failed": {
+      "en": "Couldn't send",
       "ja": "送信できませんでした",
       "ko": "보내지 못했어요",
       "note": "失敗の見出し"
@@ -189,6 +211,7 @@
           "type": "string"
         }
       ],
+      "en": "Couldn't send: {reason}",
       "ja": "送信に失敗しました: {reason}",
       "ko": "보내지 못했어요: {reason}",
       "note": "reason は OS のエラー文",
@@ -197,16 +220,19 @@
       ]
     },
     "error.session_expired": {
+      "en": "Your session has expired. Sign in again.",
       "ja": "認証の有効期限が切れています。再度サインインしてください。",
       "ko": "로그인이 만료됐어요. 다시 로그인해 주세요.",
       "note": "送れなかった理由"
     },
     "error.title": {
+      "en": "Error",
       "ja": "エラー",
       "ko": "오류",
       "note": "失敗を知らせる見出し"
     },
     "error.too_many_posts": {
+      "en": "Too many posts. Wait a while and try again.",
       "ja": "投稿が多すぎます。しばらく待ってからお試しください。",
       "ko": "게시물이 너무 많아요. 잠시 후 다시 시도해 주세요.",
       "note": "送れなかった理由"
@@ -218,31 +244,37 @@
           "type": "string"
         }
       ],
+      "en": "Try again later. ({reason})",
       "ja": "時間をおいてもう一度お試しください。({reason})",
       "ko": "잠시 후 다시 시도해 주세요. ({reason})",
       "note": "reason は OS のエラー文"
     },
     "filter_empty.message": {
+      "en": "Change or clear the filters.",
       "ja": "フィルタ条件を変更するか、フィルタを解除してください。",
       "ko": "필터 조건을 바꾸거나 필터를 해제해 주세요.",
       "note": "絞り込みで 1 件も残らなかったとき"
     },
     "my_pick": {
+      "en": "My idol",
       "ja": "担当",
       "ko": "담당",
       "note": "自分の担当アイドル"
     },
     "optional": {
+      "en": "Optional",
       "ja": "任意",
       "ko": "선택 사항",
       "note": "入力しなくてもよい欄"
     },
     "sign_in_prompt.message": {
+      "en": "Sign in to post and vote",
       "ja": "投稿・投票にはログインが必要です",
       "ko": "글을 올리거나 투표하려면 로그인해야 해요",
       "note": "ログインの案内の既定の文"
     },
     "state.collapsed": {
+      "en": "Collapsed",
       "ja": "折りたたみ中",
       "ko": "접힘",
       "note": "閉じている節の状態の読み上げ",
@@ -251,6 +283,7 @@
       ]
     },
     "state.expanded": {
+      "en": "Expanded",
       "ja": "展開中",
       "ko": "펼쳐짐",
       "note": "開いている節の状態の読み上げ",
@@ -259,11 +292,13 @@
       ]
     },
     "status.saving": {
+      "en": "Saving",
       "ja": "保存中",
       "ko": "저장 중",
       "note": "保存している間の表示"
     },
     "status.sending": {
+      "en": "Sending",
       "ja": "送信中",
       "ko": "보내는 중",
       "note": "送っている間の表示"

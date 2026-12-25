@@ -6,51 +6,61 @@
   "namespace": "polls",
   "strings": {
     "category": {
+      "en": "Category",
       "ja": "カテゴリ",
       "ko": "카테고리",
       "note": "みんなの投票"
     },
     "comment.delete_failed": {
+      "en": "Couldn't delete. Wait a while and try again.",
       "ja": "消せませんでした。時間をおいてもう一度試してください",
       "ko": "지우지 못했어요. 잠시 후 다시 시도해 주세요",
       "note": "みんなの投票"
     },
     "comment.like_failed": {
+      "en": "Couldn't add ♥. Wait a while and try again.",
       "ja": "♥ を付けられませんでした。時間をおいてもう一度試してください",
       "ko": "♥를 누르지 못했어요. 잠시 후 다시 시도해 주세요",
       "note": "みんなの投票"
     },
     "comment.offline": {
+      "en": "Couldn't connect. Try sending again where you have a good signal.",
       "ja": "通信できませんでした。電波のよい所でもう一度送ってください",
       "ko": "연결하지 못했어요. 통신이 잘되는 곳에서 다시 보내 주세요",
       "note": "みんなの投票"
     },
     "comment.report_failed": {
+      "en": "Couldn't report",
       "ja": "通報できませんでした",
       "ko": "신고하지 못했어요",
       "note": "みんなの投票"
     },
     "comment.report_failed_retry": {
+      "en": "Couldn't report. Wait a while and try again.",
       "ja": "通報できませんでした。時間をおいてもう一度試してください",
       "ko": "신고하지 못했어요. 잠시 후 다시 시도해 주세요",
       "note": "みんなの投票"
     },
     "comment.send_failed": {
+      "en": "Couldn't send",
       "ja": "送れませんでした",
       "ko": "보내지 못했어요",
       "note": "コメントを送れなかった"
     },
     "comment.voted_for": {
+      "en": "Their pick",
       "ja": "投票先",
       "ko": "투표한 후보",
       "note": "コメントを書いた人の投票先の名前が引けないとき"
     },
     "create.add_candidate": {
+      "en": "Add candidates",
       "ja": "候補を追加",
       "ko": "후보 추가",
       "note": "みんなの投票"
     },
     "create.candidate_idols": {
+      "en": "Candidate idols",
       "ja": "候補アイドル",
       "ko": "후보 아이돌",
       "note": "画面の題",
@@ -59,11 +69,13 @@
       ]
     },
     "create.candidates": {
+      "en": "Poll candidates",
       "ja": "投票候補",
       "ko": "투표 후보",
       "note": "みんなの投票"
     },
     "create.candidates_empty": {
+      "en": "Pick from “Add candidates”",
       "ja": "「候補を追加」から選んでください",
       "ko": "“후보 추가”에서 골라 주세요",
       "note": "みんなの投票",
@@ -78,11 +90,16 @@
           "type": "count"
         }
       ],
+      "en": {
+        "one": "{count} day",
+        "other": "{count} days"
+      },
       "ja": "{count}日間",
       "ko": "{count}일",
       "note": "投票を受け付ける日数"
     },
     "create.description_prompt": {
+      "en": "Notes or rules, if any (optional)",
       "ja": "補足やルールがあれば（任意）",
       "ko": "덧붙일 말이나 규칙이 있다면 (선택)",
       "note": "みんなの投票",
@@ -91,6 +108,7 @@
       ]
     },
     "create.description_prompt_form": {
+      "en": "Notes or rules, if any",
       "ja": "補足やルールがあれば",
       "ko": "덧붙일 말이나 규칙이 있다면",
       "note": "説明の欄の薄い字",
@@ -99,11 +117,13 @@
       ]
     },
     "create.failed": {
+      "en": "Couldn't create. Wait a while and try again.",
       "ja": "作成に失敗しました。時間をおいて再試行してください。",
       "ko": "만들지 못했어요. 잠시 후 다시 시도해 주세요.",
       "note": "みんなの投票"
     },
     "create.field_description": {
+      "en": "Description (optional)",
       "ja": "説明（任意）",
       "ko": "설명 (선택)",
       "note": "みんなの投票",
@@ -112,6 +132,7 @@
       ]
     },
     "create.field_description_form": {
+      "en": "Description (optional)",
       "ja": "説明(任意)",
       "ko": "설명 (선택)",
       "note": "お題を作る用紙の欄の名前 (括弧は半角)",
@@ -120,6 +141,7 @@
       ]
     },
     "create.field_subject": {
+      "en": "Featured (optional)",
       "ja": "主役（任意）",
       "ko": "주인공 (선택)",
       "note": "お題の主役 (このアイドル・この曲についてのお題)",
@@ -128,6 +150,7 @@
       ]
     },
     "create.field_subject_form": {
+      "en": "Featured (optional)",
       "ja": "主役(任意)",
       "ko": "주인공 (선택)",
       "note": "お題の主役を選ぶ欄の名前 (括弧は半角)",
@@ -136,11 +159,13 @@
       ]
     },
     "create.field_title": {
+      "en": "Title",
       "ja": "タイトル",
       "ko": "제목",
       "note": "お題の題を入れる欄"
     },
     "create.hide_rank_note": {
+      "en": "If hidden, no one can see vote counts or rankings until the deadline.",
       "ja": "伏せると、締切まで票数と順位が誰にも見えません。",
       "ko": "숨기면 마감 때까지 득표수와 순위가 아무에게도 보이지 않아요.",
       "note": "みんなの投票"
@@ -152,11 +177,13 @@
           "type": "int"
         }
       ],
+      "en": "Create a topic and have everyone vote for their oshi. While it's open, anyone can cast up to {max} votes.",
       "ja": "お題を作って、みんなに推しを投票してもらおう。期間中は誰でも{max}票まで投票できます。",
       "ko": "주제를 만들고 모두에게 최애를 투표받아 보세요. 기간 중에는 누구나 {max}표까지 투표할 수 있어요.",
       "note": "みんなの投票"
     },
     "create.limit": {
+      "en": "You've reached today's limit for creating topics. Try again tomorrow.",
       "ja": "本日のお題作成上限に達しました。明日また試してください。",
       "ko": "오늘은 주제를 더 만들 수 없어요. 내일 다시 시도해 주세요.",
       "note": "1 日に作れるお題の数を超えたとき",
@@ -165,31 +192,37 @@
       ]
     },
     "create.need_two": {
+      "en": "At least 2 candidates are required.",
       "ja": "候補は2件以上必要です。",
       "ko": "후보는 2개 이상 필요해요.",
       "note": "みんなの投票"
     },
     "create.period": {
+      "en": "Voting period",
       "ja": "募集期間",
       "ko": "투표 기간",
       "note": "みんなの投票"
     },
     "create.pick_one": {
+      "en": "Pick one",
       "ja": "1つ選んでください",
       "ko": "하나를 골라 주세요",
       "note": "みんなの投票"
     },
     "create.pick_some": {
+      "en": "Pick at least one",
       "ja": "1つ以上選択してください",
       "ko": "하나 이상 골라 주세요",
       "note": "みんなの投票"
     },
     "create.rank": {
+      "en": "Ranking",
       "ja": "順位",
       "ko": "순위",
       "note": "順位を伏せるかの欄の見出し"
     },
     "create.remove_candidate": {
+      "en": "Remove from candidates",
       "ja": "候補から外す",
       "ko": "후보에서 빼기",
       "note": "みんなの投票",
@@ -198,16 +231,19 @@
       ]
     },
     "create.sample_kind": {
+      "en": "Pick a type and it'll appear here",
       "ja": "種類を選ぶと、ここに出ます",
       "ko": "종류를 고르면 여기에 표시돼요",
       "note": "みんなの投票"
     },
     "create.sample_title": {
+      "en": "Topic title",
       "ja": "お題のタイトル",
       "ko": "주제 제목",
       "note": "見本に出す仮の題"
     },
     "create.scope_all": {
+      "en": "All",
       "ja": "全て",
       "ko": "전체",
       "note": "候補の範囲"
@@ -219,6 +255,7 @@
           "type": "core"
         }
       ],
+      "en": "People can vote for any {target}.",
       "ja": "全{target}から自由に投票できます。",
       "ko": "모든 {target}에 자유롭게 투표할 수 있어요.",
       "note": "target は投票対象の種類の名前 (コアの語)"
@@ -230,6 +267,7 @@
           "type": "core"
         }
       ],
+      "en": "Candidates ({target}) are limited to the checked brands. You can pick more than one.",
       "ja": "チェックしたブランドの{target}だけが候補になります。複数選択可。",
       "ko": "체크한 브랜드의 {target}만 후보가 돼요. 여러 개 고를 수 있어요.",
       "note": "target は投票対象の種類の名前 (コアの語)",
@@ -244,6 +282,7 @@
           "type": "core"
         }
       ],
+      "en": "Candidates ({target}) are limited to the selected brands. You can pick more than one.",
       "ja": "選んだブランドの{target}だけが候補になります。複数選択可。",
       "ko": "고른 브랜드의 {target}만 후보가 돼요. 여러 개 고를 수 있어요.",
       "note": "ブランドを選ぶ欄の上の説明。target は投票対象の種類の名前 (コアの語)",
@@ -252,6 +291,7 @@
       ]
     },
     "create.scope_manual": {
+      "en": "Specific candidates",
       "ja": "候補指定",
       "ko": "후보 지정",
       "note": "候補の範囲"
@@ -263,16 +303,22 @@
           "type": "count"
         }
       ],
+      "en": {
+        "one": "{count} selected",
+        "other": "{count} selected"
+      },
       "ja": "{count}件選択中",
       "ko": "{count}개 선택 중",
       "note": "みんなの投票"
     },
     "create.subject": {
+      "en": "Featured",
       "ja": "主役",
       "ko": "주인공",
       "note": "主役を選ぶ画面の題"
     },
     "create.subject_kind": {
+      "en": "Featured type",
       "ja": "主役の種類",
       "ko": "주인공 종류",
       "note": "みんなの投票",
@@ -281,11 +327,13 @@
       ]
     },
     "create.subject_none": {
+      "en": "None",
       "ja": "選ばない",
       "ko": "고르지 않음",
       "note": "みんなの投票"
     },
     "create.subject_remove": {
+      "en": "Remove featured",
       "ja": "主役を外す",
       "ko": "주인공 빼기",
       "note": "みんなの投票"
@@ -301,6 +349,7 @@
           "type": "core"
         }
       ],
+      "en": "{name} ({kind})",
       "ja": "{name}（{kind}）",
       "ko": "{name} ({kind})",
       "note": "選んだ主役。kind は種類の名前 (コアの語)",
@@ -309,76 +358,91 @@
       ]
     },
     "create.target": {
+      "en": "Vote on",
       "ja": "投票対象",
       "ko": "투표 대상",
       "note": "みんなの投票"
     },
     "create.target_hint": {
+      "en": "Pick what people vote on",
       "ja": "何に投票してもらうか選んでください",
       "ko": "무엇에 투표받을지 골라 주세요",
       "note": "みんなの投票"
     },
     "create.title": {
+      "en": "Post a topic",
       "ja": "お題を投稿",
       "ko": "주제 올리기",
       "note": "画面の題"
     },
     "create.title_prompt": {
+      "en": "Example: What song do you want to hear in summer?",
       "ja": "例: 夏に聴きたい曲は？",
       "ko": "예: 여름에 듣고 싶은 곡은?",
       "note": "みんなの投票"
     },
     "delete.a11y": {
+      "en": "Delete this topic",
       "ja": "このお題を削除",
       "ko": "이 주제 삭제",
       "note": "みんなの投票"
     },
     "delete.action": {
+      "en": "Delete",
       "ja": "削除",
       "ko": "삭제",
       "note": "みんなの投票"
     },
     "delete.confirm": {
+      "en": "Delete this topic?",
       "ja": "このお題を削除しますか？",
       "ko": "이 주제를 삭제할까요?",
       "note": "みんなの投票"
     },
     "delete.failed": {
+      "en": "Couldn't delete. Wait a while and try again.",
       "ja": "削除に失敗しました。時間をおいて再試行してください。",
       "ko": "삭제하지 못했어요. 잠시 후 다시 시도해 주세요.",
       "note": "みんなの投票"
     },
     "delete.message": {
+      "en": "Its ranking and votes will be deleted too. This can't be undone.",
       "ja": "ランキング・投票データも一緒に削除され、元に戻せません。",
       "ko": "랭킹과 투표 데이터도 함께 삭제되고 되돌릴 수 없어요.",
       "note": "みんなの投票"
     },
     "deleted": {
+      "en": "(Deleted)",
       "ja": "(削除済み)",
       "ko": "(삭제됨)",
       "note": "候補・お題の元のデータがもう無いときの名前"
     },
     "detail.candidates": {
+      "en": "Candidates",
       "ja": "候補",
       "ko": "후보",
       "note": "みんなの投票"
     },
     "detail.deadline": {
+      "en": "Deadline",
       "ja": "締切",
       "ko": "마감",
       "note": "みんなの投票"
     },
     "detail.empty.message": {
+      "en": "Cast the first vote",
       "ja": "最初の一票を入れましょう！",
       "ko": "첫 표를 던져 보세요!",
       "note": "みんなの投票"
     },
     "detail.empty.title": {
+      "en": "No votes yet",
       "ja": "まだ票がありません",
       "ko": "아직 표가 없어요",
       "note": "みんなの投票"
     },
     "detail.hidden_note": {
+      "en": "Vote counts and rankings are hidden until the deadline.",
       "ja": "締切まで票数と順位は伏せてあります。",
       "ko": "마감 때까지 득표수와 순위는 숨겨져 있어요.",
       "note": "みんなの投票"
@@ -394,6 +458,7 @@
           "type": "int"
         }
       ],
+      "en": "Your votes: {votes}/{max}",
       "ja": "あなたの投票 {votes}/{max}",
       "ko": "내 투표 {votes}/{max}",
       "note": "みんなの投票"
@@ -405,11 +470,13 @@
           "type": "int"
         }
       ],
+      "en": "From #{rank}",
       "ja": "{rank} 位から",
       "ko": "{rank}위부터",
       "note": "表彰台の下の、続きの順位の見出し"
     },
     "detail.ranking": {
+      "en": "Ranking",
       "ja": "ランキング",
       "ko": "랭킹",
       "note": "みんなの投票"
@@ -421,6 +488,7 @@
           "type": "string"
         }
       ],
+      "en": "Eligible brands: {brands}",
       "ja": "対象ブランド: {brands}",
       "ko": "대상 브랜드: {brands}",
       "note": "お題を限ったブランドの名前を並べる",
@@ -435,6 +503,10 @@
           "type": "count"
         }
       ],
+      "en": {
+        "one": "Pick from {count} candidate",
+        "other": "Pick from {count} candidates"
+      },
       "ja": "候補{count}件から選択",
       "ko": "후보 {count}개 중에서 선택",
       "note": "みんなの投票",
@@ -443,11 +515,13 @@
       ]
     },
     "detail.share_image": {
+      "en": "Share as image",
       "ja": "画像でシェア",
       "ko": "이미지로 공유",
       "note": "みんなの投票"
     },
     "detail.sign_in": {
+      "en": "Sign in to vote",
       "ja": "投票にはログインが必要です",
       "ko": "투표하려면 로그인해야 해요",
       "note": "みんなの投票"
@@ -459,21 +533,25 @@
           "type": "core"
         }
       ],
+      "en": "Featured · {kind}",
       "ja": "主役 · {kind}",
       "ko": "주인공 · {kind}",
       "note": "kind は主役の種類の名前 (コアの語)"
     },
     "detail.tab_brand": {
+      "en": "By brand",
       "ja": "ブランド別",
       "ko": "브랜드별",
       "note": "結果の切り替え"
     },
     "detail.tab_overall": {
+      "en": "Overall",
       "ja": "全体",
       "ko": "전체",
       "note": "結果の切り替え"
     },
     "detail.title": {
+      "en": "Topic",
       "ja": "お題",
       "ko": "주제",
       "note": "お題の題が読めるまでの画面の題",
@@ -482,6 +560,7 @@
       ]
     },
     "detail.voters": {
+      "en": "Voters",
       "ja": "投票した人",
       "ko": "투표한 사람",
       "note": "みんなの投票"
@@ -497,6 +576,7 @@
           "type": "int"
         }
       ],
+      "en": "{votes} votes · {candidates} candidates",
       "ja": "{votes}票 ・ {candidates}件の候補",
       "ko": "{votes}표 · 후보 {candidates}개",
       "note": "お題の説明の下。総票数と候補の数",
@@ -505,71 +585,85 @@
       ]
     },
     "error.failed": {
+      "en": "Something went wrong",
       "ja": "できませんでした",
       "ko": "처리하지 못했어요",
       "note": "失敗を知らせる見出し"
     },
     "error.network": {
+      "en": "Connection error",
       "ja": "通信エラー",
       "ko": "통신 오류",
       "note": "みんなの投票"
     },
     "error.unvote_failed": {
+      "en": "Couldn't undo vote",
       "ja": "取消できませんでした",
       "ko": "취소하지 못했어요",
       "note": "みんなの投票"
     },
     "error.vote_failed": {
+      "en": "Couldn't vote",
       "ja": "投票できませんでした",
       "ko": "투표하지 못했어요",
       "note": "みんなの投票"
     },
     "hide_rank": {
+      "en": "Hide ranking until the deadline",
       "ja": "締切まで順位を伏せる",
       "ko": "마감까지 순위 숨기기",
       "note": "お題の設定。詳細の札にも出る"
     },
     "list.active": {
+      "en": "Open topics",
       "ja": "開催中のお題",
       "ko": "진행 중인 주제",
       "note": "みんなの投票"
     },
     "list.category_all": {
+      "en": "All categories",
       "ja": "すべてのカテゴリ",
       "ko": "모든 카테고리",
       "note": "みんなの投票"
     },
     "list.create": {
+      "en": "Create topic",
       "ja": "お題を作成",
       "ko": "주제 만들기",
       "note": "みんなの投票"
     },
     "list.empty_active.message": {
+      "en": "Post a new topic from “+” at the top right.",
       "ja": "右上の「＋」から新しいお題を投稿できます。",
       "ko": "오른쪽 위 “+”에서 새 주제를 게시할 수 있어요.",
       "note": "みんなの投票"
     },
     "list.empty_active.title": {
+      "en": "No open topics",
       "ja": "開催中のお題がありません",
       "ko": "진행 중인 주제가 없어요",
       "note": "みんなの投票"
     },
     "list.empty_ended.title": {
+      "en": "No ended topics",
       "ja": "終了したお題がありません",
       "ko": "종료된 주제가 없어요",
       "note": "みんなの投票"
     },
     "list.ended": {
+      "en": "Ended topics",
       "ja": "終了したお題",
       "ko": "종료된 주제",
       "note": "みんなの投票"
     },
     "list.filter_all": {
+      "en": "All",
       "ja": "すべて",
       "ko": "전체",
       "note": "絞り込みのボタン。何も絞っていないとき"
     },
     "list.images": {
+      "en": "Topic images",
       "ja": "お題の画像",
       "ko": "주제 이미지",
       "note": "運営だけに出るボタン",
@@ -578,11 +672,13 @@
       ]
     },
     "list.kind": {
+      "en": "Type",
       "ja": "種類",
       "ko": "종류",
       "note": "みんなの投票"
     },
     "list.kind_all": {
+      "en": "All types",
       "ja": "すべての種類",
       "ko": "모든 종류",
       "note": "みんなの投票"
@@ -594,16 +690,22 @@
           "type": "count"
         }
       ],
+      "en": {
+        "one": "{count} topic",
+        "other": "{count} topics"
+      },
       "ja": "{count} 件",
       "ko": "{count}건",
       "note": "みんなの投票"
     },
     "list.my_pick": {
+      "en": "My idols' topics",
       "ja": "担当のお題",
       "ko": "담당 관련 주제",
       "note": "担当アイドルが主役のお題"
     },
     "list.screen_title": {
+      "en": "Polls and predictions",
       "ja": "投票・予想",
       "ko": "투표·예상",
       "note": "投票とセトリ予想をまとめた画面の題",
@@ -612,11 +714,13 @@
       ]
     },
     "list.tab_active": {
+      "en": "Open",
       "ja": "開催中",
       "ko": "진행 중",
       "note": "みんなの投票"
     },
     "list.tab_ended": {
+      "en": "Ended",
       "ja": "終了",
       "ko": "종료",
       "note": "みんなの投票"
@@ -628,6 +732,10 @@
           "type": "count"
         }
       ],
+      "en": {
+        "one": "{count} vote total",
+        "other": "{count} votes total"
+      },
       "ja": "計{count}票",
       "ko": "총 {count}표",
       "note": "みんなの投票",
@@ -642,6 +750,7 @@
           "type": "int"
         }
       ],
+      "en": "{n} votes total",
       "ja": "計{n}票",
       "ko": "총 {n}표",
       "note": "みんなの投票。Android は桁区切りを付けずに出す",
@@ -656,6 +765,7 @@
           "type": "string"
         }
       ],
+      "en": "#1 {name}",
       "ja": "1位 {name}",
       "ko": "1위 {name}",
       "note": "みんなの投票"
@@ -671,56 +781,67 @@
           "type": "int"
         }
       ],
+      "en": "#1 {name} · {votes} votes",
       "ja": "1位 {name} · {votes}票",
       "ko": "1위 {name} · {votes}표",
       "note": "みんなの投票"
     },
     "live.all_events": {
+      "en": "All concerts",
       "ja": "すべてのライブ",
       "ko": "모든 라이브",
       "note": "みんなの投票"
     },
     "live.all_shows": {
+      "en": "All shows",
       "ja": "すべての公演",
       "ko": "모든 공연",
       "note": "みんなの投票"
     },
     "live.attended_events": {
+      "en": "Concerts attended",
       "ja": "参加したライブ",
       "ko": "참가한 라이브",
       "note": "みんなの投票"
     },
     "live.attended_shows": {
+      "en": "Shows attended",
       "ja": "参加した公演",
       "ko": "참가한 공연",
       "note": "みんなの投票"
     },
     "live.events": {
+      "en": "Concerts",
       "ja": "ライブ",
       "ko": "라이브",
       "note": "画面の題"
     },
     "live.no_results": {
+      "en": "No results",
       "ja": "見つかりません",
       "ko": "찾을 수 없어요",
       "note": "みんなの投票"
     },
     "live.search_events": {
+      "en": "Search by concert or venue",
       "ja": "ライブ名・会場で検索",
       "ko": "라이브명·공연장으로 검색",
       "note": "みんなの投票"
     },
     "live.search_shows": {
+      "en": "Search by show, concert, or venue",
       "ja": "公演名・ライブ名・会場で検索",
       "ko": "공연명·라이브명·공연장으로 검색",
       "note": "みんなの投票"
     },
     "live.shows": {
+      "en": "Shows",
       "ja": "公演",
       "ko": "공연",
       "note": "画面の題"
     },
     "loading": {
+      "en": "Loading…",
       "ja": "読み込み中",
       "ko": "불러오는 중",
       "note": "候補の名前を引いている間",
@@ -729,26 +850,31 @@
       ]
     },
     "my_votes.empty.message": {
+      "en": "Vote on topics in Community polls and your history appears here",
       "ja": "みんなの投票でお題に投票すると、ここに履歴が残ります",
       "ko": "모두의 투표에서 주제에 투표하면 여기에 기록이 남아요",
       "note": "みんなの投票"
     },
     "my_votes.empty.title": {
+      "en": "You haven't voted yet",
       "ja": "まだ投票していません",
       "ko": "아직 투표하지 않았어요",
       "note": "みんなの投票"
     },
     "my_votes.title": {
+      "en": "My votes",
       "ja": "マイ投票",
       "ko": "내 투표",
       "note": "みんなの投票"
     },
     "pair": {
+      "en": "Pair",
       "ja": "ペア",
       "ko": "페어",
       "note": "2 人組を選ぶ画面の題"
     },
     "performance.empty": {
+      "en": "No performances yet",
       "ja": "まだ披露がありません",
       "ko": "아직 공연 기록이 없어요",
       "note": "みんなの投票"
@@ -760,16 +886,19 @@
           "type": "string"
         }
       ],
+      "en": "Performances of {title}",
       "ja": "{title} の披露",
       "ko": "{title} 공연 기록",
       "note": "みんなの投票"
     },
     "performance.title": {
+      "en": "Performances",
       "ja": "披露",
       "ko": "공연 기록",
       "note": "曲がどの公演で歌われたかを選ぶ画面の題"
     },
     "pick.advanced": {
+      "en": "Advanced search",
       "ja": "詳細検索",
       "ko": "상세 검색",
       "note": "作詞・作曲・編曲者で探す欄を開くボタン",
@@ -778,6 +907,7 @@
       ]
     },
     "pick.credits": {
+      "en": "Lyricist, composer, arranger",
       "ja": "作詞・作曲・編曲者",
       "ko": "작사·작곡·편곡",
       "note": "曲を作った人で探す欄の名前",
@@ -786,6 +916,7 @@
       ]
     },
     "pick.credits_prompt": {
+      "en": "Search by lyricist, composer, or arranger",
       "ja": "作詞・作曲・編曲者で検索",
       "ko": "작사·작곡·편곡자로 검색",
       "note": "曲を作った人で探す欄の薄い字",
@@ -794,6 +925,7 @@
       ]
     },
     "pick.idols": {
+      "en": "Select performers",
       "ja": "出演者を選択",
       "ko": "출연자 선택",
       "note": "投票の候補のアイドルを選ぶ画面の題",
@@ -812,6 +944,7 @@
           "type": "int"
         }
       ],
+      "en": "You can pick {remaining} more (now +{added})",
       "ja": "残り{remaining}件まで選べます (現在+{added}件)",
       "ko": "{remaining}개 더 고를 수 있어요 (현재 +{added}개)",
       "note": "投票の候補を選ぶ画面の上の知らせ (ユニット)",
@@ -830,6 +963,7 @@
           "type": "int"
         }
       ],
+      "en": "You can pick {remaining} more (now +{added})",
       "ja": "残り{remaining}人まで選べます (現在+{added}人)",
       "ko": "{remaining}명 더 고를 수 있어요 (현재 +{added}명)",
       "note": "投票の候補を選ぶ画面の上の知らせ (アイドル)",
@@ -848,6 +982,7 @@
           "type": "int"
         }
       ],
+      "en": "You can pick {remaining} more (now +{added})",
       "ja": "残り{remaining}曲まで選べます (現在+{added}曲)",
       "ko": "{remaining}곡 더 고를 수 있어요 (현재 +{added}곡)",
       "note": "投票の候補を選ぶ画面の上の知らせ (曲)",
@@ -856,6 +991,7 @@
       ]
     },
     "pick.songs": {
+      "en": "Select songs",
       "ja": "楽曲を選択",
       "ko": "곡 선택",
       "note": "投票の候補の曲を選ぶ画面の題。後ろに選んだ数が付く",
@@ -864,6 +1000,7 @@
       ]
     },
     "result_share.failed.message": {
+      "en": "Try again or restart the app.",
       "ja": "もう一度試すか、アプリを再起動してください。",
       "ko": "다시 시도하거나 앱을 다시 실행해 주세요.",
       "note": "みんなの投票",
@@ -872,6 +1009,7 @@
       ]
     },
     "result_share.failed.title": {
+      "en": "Couldn't create the image to share",
       "ja": "シェア画像の生成に失敗しました",
       "ko": "공유 이미지를 만들지 못했어요",
       "note": "みんなの投票"
@@ -883,11 +1021,13 @@
           "type": "core"
         }
       ],
+      "en": "{label} image",
       "ja": "{label} の画像",
       "ko": "{label} 이미지",
       "note": "みんなの投票"
     },
     "result_share.preparing": {
+      "en": "Preparing image…",
       "ja": "画像を準備中…",
       "ko": "이미지 준비 중…",
       "note": "みんなの投票"
@@ -899,11 +1039,13 @@
           "type": "string"
         }
       ],
+      "en": "· Voted for {name}",
       "ja": "・ {name}に投票",
       "ko": "· {name} 투표",
       "note": "結果の画像に載るコメントの、書いた人の投票先"
     },
     "scope.brand": {
+      "en": "Brand only",
       "ja": "ブランド限定",
       "ko": "브랜드 한정",
       "note": "候補の範囲・一覧の札"
@@ -915,6 +1057,10 @@
           "type": "count"
         }
       ],
+      "en": {
+        "one": "{count} brand only",
+        "other": "{count} brands only"
+      },
       "ja": "ブランド限定×{count}",
       "ko": "브랜드 한정×{count}",
       "note": "みんなの投票"
@@ -926,21 +1072,28 @@
           "type": "count"
         }
       ],
+      "en": {
+        "one": "{count} specific candidate",
+        "other": "{count} specific candidates"
+      },
       "ja": "指定候補{count}件",
       "ko": "지정 후보 {count}개",
       "note": "みんなの投票"
     },
     "selected": {
+      "en": "Selected",
       "ja": "選択中",
       "ko": "선택됨",
       "note": "みんなの投票"
     },
     "share": {
+      "en": "Share",
       "ja": "シェア",
       "ko": "공유",
       "note": "みんなの投票"
     },
     "share_this.a11y": {
+      "en": "Share this topic",
       "ja": "このお題をシェア",
       "ko": "이 주제 공유",
       "note": "お題のカードのシェアのボタンの読み上げ",
@@ -949,6 +1102,7 @@
       ]
     },
     "sign_in_google": {
+      "en": "Sign in with Google",
       "ja": "Googleでログイン",
       "ko": "Google로 로그인",
       "note": "ログインを促す札のボタン",
@@ -957,6 +1111,7 @@
       ]
     },
     "subject.action.create": {
+      "en": "Topic",
       "ja": "お題",
       "ko": "주제",
       "note": "見出しの右の「＋ お題」。お題を作る"
@@ -968,21 +1123,28 @@
           "type": "count"
         }
       ],
+      "en": {
+        "one": "{count} topic",
+        "other": "{count} topics"
+      },
       "ja": "{count}件",
       "ko": "{count}건",
       "note": "見出しの横の件数"
     },
     "subject.empty.message": {
+      "en": "Create the first topic from “+ Topic”.",
       "ja": "「＋ お題」から最初のお題を作れます。",
       "ko": "“+ 주제”에서 첫 주제를 만들 수 있어요.",
       "note": "お題が無いときの説明。「＋ お題」は見出しの右のボタン"
     },
     "subject.empty.title": {
+      "en": "No topics yet",
       "ja": "まだお題がありません",
       "ko": "아직 주제가 없어요",
       "note": "お題が 1 件も無いとき"
     },
     "subject.sign_in": {
+      "en": "Sign in to create topics",
       "ja": "お題を作るにはログインが必要です",
       "ko": "주제를 만들려면 로그인해야 해요",
       "note": "未ログインで「＋ お題」を押したときの案内",
@@ -991,11 +1153,13 @@
       ]
     },
     "subject.title": {
+      "en": "Topics about this",
       "ja": "このお題",
       "ko": "관련 주제",
       "note": "アイドル・ユニット・曲・ライブの詳細の節の見出し。その対象についてのお題 (投票) が並ぶ"
     },
     "unit.chars": {
+      "en": "characters",
       "ja": "文字",
       "ko": "자",
       "note": "入力欄の「N / 上限」の後に付ける単位",
@@ -1004,26 +1168,31 @@
       ]
     },
     "unit.items": {
+      "en": "items",
       "ja": "件",
       "ko": "건",
       "note": "件数の数字のすぐ後ろに付く単位"
     },
     "unit.items_or_more": {
+      "en": "or more",
       "ja": "件以上",
       "ko": "건 이상",
       "note": "件数の数字のすぐ後ろ。まだ続きがあるとき"
     },
     "unit.people": {
+      "en": "people",
       "ja": "人",
       "ko": "명",
       "note": "人数の数字のすぐ後ろに付く単位"
     },
     "unit.votes": {
+      "en": "votes",
       "ja": "票",
       "ko": "표",
       "note": "票数の数字のすぐ後ろに付く単位"
     },
     "unselected": {
+      "en": "Not selected",
       "ja": "未選択",
       "ko": "선택 안 됨",
       "note": "みんなの投票",
@@ -1032,31 +1201,37 @@
       ]
     },
     "vote.action": {
+      "en": "Vote",
       "ja": "投票する",
       "ko": "투표하기",
       "note": "みんなの投票"
     },
     "vote.done": {
+      "en": "Voted",
       "ja": "投票済み",
       "ko": "투표함",
       "note": "みんなの投票"
     },
     "vote.noun": {
+      "en": "Vote",
       "ja": "投票",
       "ko": "투표",
       "note": "ボタンの読み上げ・スワイプ・結果の板の見出し"
     },
     "vote.undo": {
+      "en": "Undo vote",
       "ja": "投票を取消",
       "ko": "투표 취소",
       "note": "みんなの投票"
     },
     "vote.undo_short": {
+      "en": "Undo",
       "ja": "取消",
       "ko": "취소",
       "note": "スワイプで自分の票を取り消す"
     },
     "vote_share.a11y": {
+      "en": "Share my votes",
       "ja": "自分の投票をシェア",
       "ko": "내 투표 공유",
       "note": "みんなの投票",
@@ -1065,46 +1240,55 @@
       ]
     },
     "vote_share.title": {
+      "en": "Share votes",
       "ja": "投票をシェア",
       "ko": "투표 공유",
       "note": "みんなの投票"
     },
     "voter.age": {
+      "en": "Age group",
       "ja": "年代",
       "ko": "연령대",
       "note": "みんなの投票"
     },
     "voter.career": {
+      "en": "Year you became a Producer",
       "ja": "Pになった年",
       "ko": "P가 된 해",
       "note": "P = プロデューサー (ファン)"
     },
     "voter.footer": {
+      "en": "This is saved to your account and attached to all your future votes. You can change it anytime from Account in Settings. You can vote without answering any of it. After the deadline, results are also shown by group, such as “#1 among women Producers” or “#1 among Producers of 10+ years”. Groups with fewer than 10 people aren't shown.",
       "ja": "アカウントに保存して、これからの投票すべてに添えます。設定のアカウントからいつでも変えられます。どれも答えなくても投票できます。締切のあとに「女性P の 1 位」「P歴 10 年以上の 1 位」のように分けた結果が出ます。10 人に満たない区分は出しません。",
       "ko": "계정에 저장하고 앞으로 하는 모든 투표에 함께 보내요. 설정의 계정에서 언제든지 바꿀 수 있어요. 답하지 않아도 투표할 수 있어요. 마감 후에 “여성P 1위”, “P 경력 10년 이상 1위”처럼 나눈 결과가 나와요. 10명이 안 되는 구분은 표시하지 않아요.",
       "note": "みんなの投票"
     },
     "voter.gender": {
+      "en": "Gender",
       "ja": "性別",
       "ko": "성별",
       "note": "みんなの投票"
     },
     "voter.section": {
+      "en": "About you",
       "ja": "あなたについて",
       "ko": "나에 대해",
       "note": "みんなの投票"
     },
     "voter.share_brands": {
+      "en": "Include my brands",
       "ja": "担当ブランドを添える",
       "ko": "담당 브랜드 함께 보내기",
       "note": "みんなの投票"
     },
     "voter.share_brands_note": {
+      "en": "Includes your main brands from My brands in Settings",
       "ja": "設定の担当ブランドのメインを添えます",
       "ko": "설정에서 고른 담당 브랜드 중 메인을 함께 보내요",
       "note": "みんなの投票"
     },
     "voter.title": {
+      "en": "Details shared with votes",
       "ja": "投票に添える属性",
       "ko": "투표에 함께 보내는 정보",
       "note": "性別・年代など。画面の題"
@@ -1116,6 +1300,7 @@
           "type": "int"
         }
       ],
+      "en": "{votes} votes",
       "ja": "{votes}票",
       "ko": "{votes}표",
       "note": "みんなの投票"

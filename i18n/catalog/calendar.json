@@ -6,11 +6,13 @@
   "namespace": "calendar",
   "strings": {
     "all_day": {
+      "en": "All day",
       "ja": "終日",
       "ko": "하루 종일",
       "note": "時刻の無い予定"
     },
     "calendar_label": {
+      "en": "Calendar",
       "ja": "カレンダー",
       "ko": "캘린더",
       "note": "端末のカレンダーのこと (横に払うボタン・予定の項目名)"
@@ -22,11 +24,16 @@
           "type": "count"
         }
       ],
+      "en": {
+        "one": "{count} item",
+        "other": "{count} items"
+      },
       "ja": "{count}件",
       "ko": "{count}건",
       "note": "予定や記録の数"
     },
     "daily_pick.hint": {
+      "en": "Tag and vote on the daily picks from each brand",
       "ja": "各ブランドの日替わりピックにタグを付けて投票します",
       "ko": "브랜드별 오늘의 픽에 태그를 달아 투표해요",
       "note": "右上のボタンの読み上げの説明",
@@ -35,6 +42,7 @@
       ]
     },
     "day.action.setlist": {
+      "en": "Setlist",
       "ja": "セトリ",
       "ko": "세트리스트",
       "note": "公演の行を横に払うと出るボタン。その公演のセトリを開く"
@@ -46,6 +54,7 @@
           "type": "string"
         }
       ],
+      "en": "{label} (first day)",
       "ja": "{label} (初日)",
       "ko": "{label} (첫날)",
       "note": "記念日の行。始まった年の当日"
@@ -57,6 +66,7 @@
           "type": "string"
         }
       ],
+      "en": "Since {year}",
       "ja": "{year} 起点",
       "ko": "{year}년 시작",
       "note": "記念日の行の 2 行目。year は始まった年"
@@ -72,6 +82,7 @@
           "type": "string"
         }
       ],
+      "en": "{years}-year anniversary · {label}",
       "ja": "{years}周年 ・ {label}",
       "ko": "{years}주년 ・ {label}",
       "note": "記念日の行"
@@ -83,16 +94,19 @@
           "type": "string"
         }
       ],
+      "en": "{name}'s birthday",
       "ja": "{name} 誕生日",
       "ko": "{name} 생일",
       "note": "誕生日の行。name はアイドル・事務員の名前"
     },
     "day.empty.message": {
+      "en": "No concerts, releases, or birthdays on this day",
       "ja": "この日はライブ・リリース・誕生日の記録がありません",
       "ko": "이날은 라이브·발매·생일 기록이 없어요",
       "note": "選んだ日に何も無いときの説明"
     },
     "day.empty.title": {
+      "en": "No events",
       "ja": "イベントなし",
       "ko": "이벤트 없음",
       "note": "選んだ日に何も無いとき"
@@ -104,11 +118,16 @@
           "type": "count"
         }
       ],
+      "en": {
+        "one": "{count} event",
+        "other": "{count} events"
+      },
       "ja": "{count}件のイベント",
       "ko": "이벤트 {count}건",
       "note": "選んだ日の見出しの下の数"
     },
     "day.release_kind": {
+      "en": "CD release",
       "ja": "CDリリース",
       "ko": "CD 발매",
       "note": "リリースの行の 2 行目",
@@ -127,6 +146,10 @@
           "type": "string"
         }
       ],
+      "en": {
+        "one": "{count} song released: {title}",
+        "other": "{count} songs released: {title} and more"
+      },
       "ja": "{count}曲リリース: {title} 他",
       "ko": "{count}곡 발매: {title} 외",
       "note": "同じ日に出た曲の行。title は 1 曲目の曲名",
@@ -135,6 +158,7 @@
       ]
     },
     "day.ticket_archive_note": {
+      "en": "Stream archive",
       "ja": "見逃し配信アーカイブ",
       "ko": "다시보기 아카이브",
       "note": "配信の名前の下の説明",
@@ -149,6 +173,7 @@
           "type": "string"
         }
       ],
+      "en": "{name} · Application deadline",
       "ja": "{name} ・ 申込締切",
       "ko": "{name} ・ 신청 마감",
       "note": "チケットの行の 2 行目。name は受付の名前",
@@ -157,6 +182,7 @@
       ]
     },
     "day.ticket_deadline_note": {
+      "en": "Ticket application deadline",
       "ja": "チケット申込の締切",
       "ko": "티켓 신청 마감",
       "note": "受付の名前の下の説明",
@@ -171,6 +197,7 @@
           "type": "string"
         }
       ],
+      "en": "{name} · Lottery results",
       "ja": "{name} ・ 当落発表",
       "ko": "{name} ・ 추첨 결과 발표",
       "note": "チケットの行の 2 行目。name は受付の名前",
@@ -179,6 +206,7 @@
       ]
     },
     "day.ticket_lottery_note": {
+      "en": "Ticket lottery results",
       "ja": "チケット当落発表",
       "ko": "티켓 추첨 결과 발표",
       "note": "受付の名前の下の説明",
@@ -193,6 +221,7 @@
           "type": "string"
         }
       ],
+      "en": "Add “{name}”",
       "ja": "「{name}」を追加する",
       "ko": "‘{name}’ 추가",
       "note": "端末のカレンダーへ足すボタン。name はライブの名前",
@@ -201,6 +230,7 @@
       ]
     },
     "export.action.add_again": {
+      "en": "Add again",
       "ja": "もう一度追加",
       "ko": "다시 추가",
       "note": "もう足してある公演を、もう一度足すボタン",
@@ -215,6 +245,7 @@
           "type": "string"
         }
       ],
+      "en": "Added “{name}” to your calendar.",
       "ja": "「{name}」をカレンダーに追加しました。",
       "ko": "‘{name}’을(를) 캘린더에 추가했어요.",
       "note": "name はライブの名前",
@@ -223,6 +254,7 @@
       ]
     },
     "export.added.title": {
+      "en": "Added",
       "ja": "追加しました",
       "ko": "추가했어요",
       "note": "端末のカレンダーへ足し終えたとき",
@@ -237,6 +269,7 @@
           "type": "string"
         }
       ],
+      "en": "“{name}” is already in your calendar.",
       "ja": "「{name}」はすでにカレンダーに追加されています。",
       "ko": "‘{name}’은(는) 이미 캘린더에 추가되어 있어요.",
       "note": "name はライブの名前",
@@ -245,6 +278,7 @@
       ]
     },
     "export.already.title": {
+      "en": "Already added",
       "ja": "追加済み",
       "ko": "이미 추가됨",
       "note": "もう端末のカレンダーに足してあるとき",
@@ -253,6 +287,7 @@
       ]
     },
     "export.denied.message": {
+      "en": "To add concerts to your calendar, allow calendar access in the Settings app.",
       "ja": "ライブの予定をカレンダーに追加するには、設定アプリでカレンダーへのアクセスを許可してください。",
       "ko": "라이브 일정을 캘린더에 추가하려면 설정 앱에서 캘린더 접근을 허용해 주세요.",
       "note": "カレンダーの権限が無いときの説明",
@@ -261,6 +296,7 @@
       ]
     },
     "export.denied.title": {
+      "en": "Calendar access is denied",
       "ja": "カレンダーへのアクセスが拒否されています",
       "ko": "캘린더 접근이 거부되어 있어요",
       "note": "カレンダーの権限が無いとき",
@@ -269,6 +305,7 @@
       ]
     },
     "export.load_failed": {
+      "en": "Couldn't load the event info.",
       "ja": "イベント情報の取得に失敗しました。",
       "ko": "이벤트 정보를 불러오지 못했어요.",
       "note": "公演を足そうとして、ライブの情報を読めなかったとき",
@@ -283,6 +320,7 @@
           "type": "string"
         }
       ],
+      "en": "Add “{name}” to the calendar on your device.",
       "ja": "「{name}」をデバイスのカレンダーに追加します。",
       "ko": "‘{name}’을(를) 기기 캘린더에 추가해요.",
       "note": "端末のカレンダーへ足す確認。name はライブの名前",
@@ -291,21 +329,25 @@
       ]
     },
     "export.title": {
+      "en": "Add to calendar",
       "ja": "カレンダーに追加",
       "ko": "캘린더에 추가",
       "note": "公演を端末のカレンダーへ足す確認の見出し"
     },
     "filter.anniversary": {
+      "en": "Anniversaries",
       "ja": "記念日",
       "ko": "기념일",
       "note": "絞り込みの名前、「何の日」の見出し"
     },
     "filter.birthday": {
+      "en": "Birthdays",
       "ja": "誕生日",
       "ko": "생일",
       "note": "絞り込みの名前、「何の日」の見出し"
     },
     "filter.off.a11y": {
+      "en": "Hidden",
       "ja": "非表示",
       "ko": "숨김",
       "note": "絞り込みの読み上げ",
@@ -314,6 +356,7 @@
       ]
     },
     "filter.on.a11y": {
+      "en": "Shown",
       "ja": "表示",
       "ko": "표시",
       "note": "絞り込みの読み上げ",
@@ -322,6 +365,7 @@
       ]
     },
     "filter.personal": {
+      "en": "My plans",
       "ja": "マイ予定",
       "ko": "내 일정",
       "note": "絞り込みの名前。端末のカレンダーの予定",
@@ -330,16 +374,19 @@
       ]
     },
     "filter.release": {
+      "en": "Releases",
       "ja": "リリース",
       "ko": "발매",
       "note": "絞り込みの名前、曲名が無いときの帯の文字"
     },
     "filter.show": {
+      "en": "Shows",
       "ja": "公演",
       "ko": "공연",
       "note": "絞り込みの名前"
     },
     "filter.staff": {
+      "en": "Office staff",
       "ja": "事務員",
       "ko": "사무원",
       "note": "絞り込みの名前。事務員の誕生日"
@@ -359,16 +406,19 @@
           "type": "int"
         }
       ],
+      "en": "{year}/{month}/{day}",
       "ja": "{year}年{month}月{day}日",
       "ko": "{year}년 {month}월 {day}일",
       "note": "記念日が始まった日"
     },
     "mode.month": {
+      "en": "Month",
       "ja": "月",
       "ko": "월",
       "note": "月と週の切り替え"
     },
     "mode.week": {
+      "en": "Week",
       "ja": "週",
       "ko": "주",
       "note": "月と週の切り替え"
@@ -384,51 +434,61 @@
           "type": "int"
         }
       ],
+      "en": "{year}/{month}",
       "ja": "{year}年 {month}月",
       "ko": "{year}년 {month}월",
       "note": "月のカレンダーの見出し"
     },
     "next_day": {
+      "en": "Next day",
       "ja": "次の日",
       "ko": "다음 날",
       "note": "読み上げ"
     },
     "next_month": {
+      "en": "Next month",
       "ja": "次の月",
       "ko": "다음 달",
       "note": "読み上げ"
     },
     "next_week": {
+      "en": "Next week",
       "ja": "次の週",
       "ko": "다음 주",
       "note": "読み上げ"
     },
     "on_this_day.action": {
+      "en": "On this day",
       "ja": "何の日？",
       "ko": "무슨 날?",
       "note": "選んだ日の過去の出来事を開くボタン"
     },
     "on_this_day.empty.message": {
+      "en": "No anniversaries, concerts, or releases recorded for this day yet",
       "ja": "この日にあった記念日・ライブ・リリースはまだ記録がありません",
       "ko": "이날의 기념일·라이브·발매 기록이 아직 없어요",
       "note": "「何の日」に何も無いときの説明"
     },
     "on_this_day.empty.title": {
+      "en": "No records",
       "ja": "記録なし",
       "ko": "기록 없음",
       "note": "「何の日」に何も無いとき"
     },
     "on_this_day.share.a11y": {
+      "en": "Share this day",
       "ja": "この日をシェア",
       "ko": "이날 공유하기",
       "note": "共有のボタンの読み上げ"
     },
     "on_this_day.share_with_image": {
+      "en": "Share with image",
       "ja": "画像を付けてシェア",
       "ko": "이미지와 함께 공유",
       "note": "共有のメニュー"
     },
     "on_this_day.title": {
+      "en": "On this day",
       "ja": "何の日",
       "ko": "무슨 날",
       "note": "画面の題"
@@ -440,6 +500,10 @@
           "type": "count"
         }
       ],
+      "en": {
+        "one": "{count} person",
+        "other": "{count} people"
+      },
       "ja": "{count}人",
       "ko": "{count}명",
       "note": "誕生日のアイドルの数"
@@ -451,6 +515,7 @@
           "type": "string"
         }
       ],
+      "en": "{date}, all day",
       "ja": "{date} 終日",
       "ko": "{date} 하루 종일",
       "note": "1 日の予定の日時",
@@ -469,6 +534,7 @@
           "type": "string"
         }
       ],
+      "en": "{from} – {to}, all day",
       "ja": "{from} 〜 {to} 終日",
       "ko": "{from} ~ {to} 하루 종일",
       "note": "何日か続く予定の日時",
@@ -477,6 +543,7 @@
       ]
     },
     "personal.date": {
+      "en": "Date and time",
       "ja": "日時",
       "ko": "일시",
       "note": "予定の項目名",
@@ -485,6 +552,7 @@
       ]
     },
     "personal.denied.message": {
+      "en": "To show my plans on the calendar, allow Full Access to your calendar in the Settings app.",
       "ja": "マイ予定を重ねて表示するには、設定アプリでカレンダーへの「フルアクセス」を許可してください。",
       "ko": "내 일정을 함께 보려면 설정 앱에서 캘린더 ‘전체 접근’을 허용해 주세요.",
       "note": "自分の予定を重ねるとき、権限が無いときの説明",
@@ -493,6 +561,7 @@
       ]
     },
     "personal.denied.title": {
+      "en": "Calendar access needed",
       "ja": "カレンダーへのアクセスが必要です",
       "ko": "캘린더 접근 권한이 필요해요",
       "note": "自分の予定を重ねるとき、権限が無い",
@@ -501,6 +570,7 @@
       ]
     },
     "personal.load_failed": {
+      "en": "Couldn't load my plans",
       "ja": "マイ予定を読み込めませんでした",
       "ko": "내 일정을 불러오지 못했어요",
       "note": "端末のカレンダーを読めなかったとき",
@@ -509,6 +579,7 @@
       ]
     },
     "personal.place": {
+      "en": "Location",
       "ja": "場所",
       "ko": "장소",
       "note": "予定の項目名",
@@ -517,21 +588,25 @@
       ]
     },
     "previous_day": {
+      "en": "Previous day",
       "ja": "前の日",
       "ko": "이전 날",
       "note": "読み上げ"
     },
     "previous_month": {
+      "en": "Previous month",
       "ja": "前の月",
       "ko": "이전 달",
       "note": "読み上げ"
     },
     "previous_week": {
+      "en": "Previous week",
       "ja": "前の週",
       "ko": "이전 주",
       "note": "読み上げ"
     },
     "selected.empty.title": {
+      "en": "No plans",
       "ja": "予定なし",
       "ko": "일정 없음",
       "note": "カレンダーの下の、選んだ日に何も無いとき",
@@ -540,6 +615,7 @@
       ]
     },
     "selected.no_entries": {
+      "en": "No records for this day",
       "ja": "この日の記録はありません",
       "ko": "이날의 기록이 없어요",
       "note": "選んだ日に何もないとき",
@@ -548,6 +624,7 @@
       ]
     },
     "selected.open.a11y": {
+      "en": "Details for this day",
       "ja": "この日の詳細",
       "ko": "이날 상세 보기",
       "note": "日付の行を押したときの動作の読み上げ",
@@ -562,21 +639,28 @@
           "type": "count"
         }
       ],
+      "en": {
+        "one": "{count} song",
+        "other": "{count} songs"
+      },
       "ja": "{count}曲",
       "ko": "{count}곡",
       "note": "この日に出た曲の数"
     },
     "ticket.archives": {
+      "en": "Available archives",
       "ja": "見られるアーカイブ",
       "ko": "볼 수 있는 아카이브",
       "note": "見出し。配信の見逃しを見られる公演"
     },
     "ticket.awaiting": {
+      "en": "Awaiting results",
       "ja": "結果待ち",
       "ko": "결과 대기",
       "note": "見出し"
     },
     "ticket.empty.message": {
+      "en": "No open applications, upcoming applications, pending results, or available archives",
       "ja": "受付中・これから受付・結果待ち・見られるアーカイブのいずれもありません",
       "ko": "접수 중·접수 예정·결과 대기·볼 수 있는 아카이브가 모두 없어요",
       "note": "チケットの一覧に何も無いときの説明",
@@ -585,6 +669,7 @@
       ]
     },
     "ticket.empty.title": {
+      "en": "No tickets",
       "ja": "チケットなし",
       "ko": "티켓 없음",
       "note": "チケットの一覧に何も無いとき",
@@ -593,6 +678,7 @@
       ]
     },
     "ticket.none.message": {
+      "en": "No open applications, upcoming applications, pending results, or available archives.",
       "ja": "いま受付中・これから受付・結果待ち・見られるアーカイブのいずれもありません。",
       "ko": "지금 접수 중·접수 예정·결과 대기·볼 수 있는 아카이브가 모두 없어요.",
       "note": "チケットの一覧が空のとき",
@@ -601,6 +687,7 @@
       ]
     },
     "ticket.none.title": {
+      "en": "No upcoming tickets",
       "ja": "チケットの予定はありません",
       "ko": "티켓 일정이 없어요",
       "note": "チケットの一覧が空のとき",
@@ -609,21 +696,25 @@
       ]
     },
     "ticket.open": {
+      "en": "Applications open",
       "ja": "受付中",
       "ko": "접수 중",
       "note": "見出し"
     },
     "ticket.title": {
+      "en": "Tickets",
       "ja": "チケット",
       "ko": "티켓",
       "note": "チケットの一覧の題、絞り込みの名前"
     },
     "ticket.upcoming": {
+      "en": "Upcoming applications",
       "ja": "これから受付",
       "ko": "접수 예정",
       "note": "見出し"
     },
     "today_suffix": {
+      "en": " · Today",
       "ja": " ・ 今日",
       "keep_whitespace": true,
       "ko": " ・ 오늘",
@@ -639,6 +730,7 @@
           "type": "string"
         }
       ],
+      "en": "{year} Producer activity report",
       "ja": "{year} 年の P 活動報告",
       "ko": "{year}년 P 활동 보고",
       "note": "右上のボタンの読み上げ。year は西暦"
@@ -654,6 +746,7 @@
           "type": "int"
         }
       ],
+      "en": "{year} · {years} years ago",
       "ja": "{year}年 ・ {years}年前",
       "ko": "{year}년 ・ {years}년 전",
       "note": "「何の日」の行。year は西暦"

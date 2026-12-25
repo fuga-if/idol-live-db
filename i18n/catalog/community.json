@@ -6,6 +6,7 @@
   "namespace": "community",
   "strings": {
     "edit_request.message": {
+      "en": "This edit won't show right away. It will appear once it's approved.",
       "ja": "この編集はすぐには反映されず、承認後に反映されます。",
       "ko": "이 편집은 바로 반영되지 않고 승인된 뒤에 반영돼요.",
       "note": "編集リクエストを送ったあとの説明",
@@ -14,6 +15,7 @@
       ]
     },
     "edit_request.progress": {
+      "en": "See progress",
       "ja": "進捗を見る",
       "ko": "진행 상황 보기",
       "note": "依頼のページ (GitHub) を開くリンク",
@@ -22,6 +24,7 @@
       ]
     },
     "edit_request.title": {
+      "en": "Edit request sent",
       "ja": "編集リクエストを送信しました",
       "ko": "편집 요청을 보냈어요",
       "note": "一般の利用者の編集が、承認待ちの依頼として送られたときのダイアログの題",
@@ -30,6 +33,7 @@
       ]
     },
     "edits.banned": {
+      "en": "This action isn't available.",
       "ja": "この操作は利用できません。",
       "ko": "이 기능은 이용할 수 없어요.",
       "note": "編集を止められている人へのエラー",
@@ -38,21 +42,25 @@
       ]
     },
     "edits.empty.all": {
+      "en": "When someone edits data, it shows up here, newest first.",
       "ja": "誰かがデータを編集すると、ここに新着順で表示されます。",
       "ko": "누군가 데이터를 편집하면 여기에 최신순으로 표시돼요.",
       "note": "みんなの編集・データを選ぶ画面"
     },
     "edits.empty.mine": {
+      "en": "When you edit concerts, songs, or setlists, your history shows up here.",
       "ja": "ライブ・楽曲・セトリを編集すると、ここに履歴が残ります。",
       "ko": "라이브·곡·세트리스트를 편집하면 여기에 기록이 남아요.",
       "note": "みんなの編集・データを選ぶ画面"
     },
     "edits.empty.title": {
+      "en": "No edits yet",
       "ja": "まだ編集がありません",
       "ko": "아직 편집이 없어요",
       "note": "みんなの編集・データを選ぶ画面"
     },
     "edits.everyone": {
+      "en": "Everyone's edits",
       "ja": "みんなの編集",
       "ko": "모두의 편집",
       "note": "「最近の編集」の画面の切り替え。もう一方は「自分の編集」",
@@ -61,6 +69,7 @@
       ]
     },
     "edits.good_add": {
+      "en": "Mark as Good",
       "ja": "Good を付ける",
       "ko": "Good 누르기",
       "note": "読み上げ"
@@ -72,6 +81,10 @@
           "type": "count"
         }
       ],
+      "en": {
+        "one": ", {count} Good",
+        "other": ", {count} Goods"
+      },
       "ja": "、{count} 件",
       "ko": ", {count}개",
       "note": "Good のボタンの読み上げの後ろに足す数",
@@ -80,11 +93,13 @@
       ]
     },
     "edits.good_remove": {
+      "en": "Remove Good",
       "ja": "Good を取り消す",
       "ko": "Good 취소",
       "note": "読み上げ"
     },
     "edits.history": {
+      "en": "Change history",
       "ja": "変更履歴",
       "ko": "변경 기록",
       "note": "みんなの編集・データを選ぶ画面"
@@ -96,6 +111,7 @@
           "type": "string"
         }
       ],
+      "en": "Couldn't load: {reason}",
       "ja": "読み込みに失敗しました: {reason}",
       "ko": "불러오지 못했어요: {reason}",
       "note": "reason は OS のエラー文",
@@ -104,6 +120,7 @@
       ]
     },
     "edits.load_failed_short": {
+      "en": "Couldn't load.",
       "ja": "読み込みに失敗しました。",
       "ko": "불러오지 못했어요.",
       "note": "エラー",
@@ -112,6 +129,7 @@
       ]
     },
     "edits.loading": {
+      "en": "Loading...",
       "ja": "読み込み中...",
       "ko": "불러오는 중...",
       "note": "みんなの編集・データを選ぶ画面",
@@ -120,6 +138,7 @@
       ]
     },
     "edits.need_sign_in": {
+      "en": "You need to sign in.",
       "ja": "ログインが必要です。",
       "ko": "로그인이 필요해요.",
       "note": "エラー",
@@ -128,6 +147,7 @@
       ]
     },
     "edits.propose": {
+      "en": "Suggest an edit",
       "ja": "編集を提案",
       "ko": "편집 제안",
       "note": "編集の種類を選ぶシートを開くボタン",
@@ -136,6 +156,7 @@
       ]
     },
     "edits.sign_in.action": {
+      "en": "Sign in with Google",
       "ja": "Googleでログイン",
       "ko": "Google로 로그인",
       "note": "ボタン",
@@ -144,6 +165,7 @@
       ]
     },
     "edits.sign_in.message": {
+      "en": "Sign in to see your edit history.",
       "ja": "自分の編集履歴を見るにはログインしてください。",
       "ko": "내 편집 기록을 보려면 로그인해 주세요.",
       "note": "ログインしていないとき",
@@ -152,6 +174,7 @@
       ]
     },
     "edits.sign_in_prompt": {
+      "en": "You need to sign in to suggest edits or mark them as Good.",
       "ja": "編集の提案や Good にはログインが必要です。",
       "ko": "편집을 제안하거나 Good을 누르려면 로그인해야 해요.",
       "note": "ログインを促すダイアログの本文",
@@ -160,26 +183,31 @@
       ]
     },
     "edits.title": {
+      "en": "Recent edits",
       "ja": "最近の編集",
       "ko": "최근 편집",
       "note": "画面の題"
     },
     "edits.title_mine": {
+      "en": "My edits",
       "ja": "自分の編集",
       "ko": "내 편집",
       "note": "画面の題"
     },
     "edits.too_many": {
+      "en": "Too many actions. Wait a while and try again.",
       "ja": "操作が多すぎます。しばらく待ってからお試しください。",
       "ko": "요청이 너무 많아요. 잠시 후 다시 시도해 주세요.",
       "note": "みんなの編集・データを選ぶ画面"
     },
     "edits.yours": {
+      "en": "Your edit",
       "ja": "あなたの編集",
       "ko": "내 편집",
       "note": "自分が編集した記録の札"
     },
     "error.unknown": {
+      "en": "An unknown error occurred",
       "ja": "不明なエラーが発生しました",
       "ko": "알 수 없는 오류가 발생했어요",
       "note": "みんなの編集・データを選ぶ画面",
@@ -188,26 +216,31 @@
       ]
     },
     "op.create": {
+      "en": "Added",
       "ja": "追加",
       "ko": "추가",
       "note": "編集の内容の札"
     },
     "op.delete": {
+      "en": "Deleted",
       "ja": "削除",
       "ko": "삭제",
       "note": "編集の内容の札"
     },
     "op.revert": {
+      "en": "Reverted",
       "ja": "差戻し",
       "ko": "되돌림",
       "note": "編集の内容の札"
     },
     "op.snapshot": {
+      "en": "Setlist updated",
       "ja": "セトリ更新",
       "ko": "세트리스트 수정",
       "note": "編集の内容の札"
     },
     "op.update": {
+      "en": "Updated",
       "ja": "更新",
       "ko": "수정",
       "note": "編集の内容の札"
@@ -219,26 +252,31 @@
           "type": "string"
         }
       ],
+      "en": "Color: {name}",
       "ja": "色: {name}",
       "ko": "색: {name}",
       "note": "みんなの編集・データを選ぶ画面"
     },
     "penlight.intro": {
+      "en": "Pick the penlight colors to vote for. You can select more than one.",
       "ja": "ペンライトの色を選んで投票してください。複数選択できます。",
       "ko": "펜라이트 색을 골라 투표해 주세요. 여러 개 고를 수 있어요.",
       "note": "みんなの編集・データを選ぶ画面"
     },
     "penlight.load_error.message": {
+      "en": "Check your connection and try again",
       "ja": "通信状況を確認して再度お試しください",
       "ko": "통신 상태를 확인하고 다시 시도해 주세요",
       "note": "みんなの編集・データを選ぶ画面"
     },
     "penlight.load_error.title": {
+      "en": "Can't load colors",
       "ja": "カラーを取得できません",
       "ko": "색을 불러올 수 없어요",
       "note": "みんなの編集・データを選ぶ画面"
     },
     "penlight.load_failed": {
+      "en": "Couldn't load colors",
       "ja": "カラーを取得できませんでした",
       "ko": "색을 불러오지 못했어요",
       "note": "みんなの編集・データを選ぶ画面",
@@ -247,16 +285,19 @@
       ]
     },
     "penlight.loading": {
+      "en": "Loading…",
       "ja": "読み込み中…",
       "ko": "불러오는 중…",
       "note": "みんなの編集・データを選ぶ画面"
     },
     "penlight.pick": {
+      "en": "Pick colors",
       "ja": "カラーを選択",
       "ko": "색 선택",
       "note": "みんなの編集・データを選ぶ画面"
     },
     "penlight.selected": {
+      "en": "Selected set",
       "ja": "選択中のセット",
       "ko": "선택한 색 조합",
       "note": "みんなの編集・データを選ぶ画面",
@@ -265,11 +306,13 @@
       ]
     },
     "penlight.title": {
+      "en": "Vote on penlight colors",
       "ja": "ペンライトカラーを投票",
       "ko": "펜라이트 색 투표",
       "note": "みんなの編集・データを選ぶ画面"
     },
     "penlight.vote_failed": {
+      "en": "Couldn't vote",
       "ja": "投票できませんでした",
       "ko": "투표하지 못했어요",
       "note": "みんなの編集・データを選ぶ画面",
@@ -278,6 +321,7 @@
       ]
     },
     "picker.add": {
+      "en": "Add",
       "ja": "追加",
       "ko": "추가",
       "note": "選んだ曲を足すボタンの読み上げ",
@@ -292,6 +336,10 @@
           "type": "count"
         }
       ],
+      "en": {
+        "one": "Add ({count} song)",
+        "other": "Add ({count} songs)"
+      },
       "ja": "追加 ({count}件)",
       "ko": "추가 ({count}곡)",
       "note": "選んだ曲を足すボタンの読み上げ",
@@ -300,11 +348,13 @@
       ]
     },
     "picker.all": {
+      "en": "All",
       "ja": "全て",
       "ko": "전체",
       "note": "曲タイプを絞らない"
     },
     "picker.cast_original": {
+      "en": "Only performers' original songs",
       "ja": "出演者のオリ曲のみ",
       "ko": "출연자의 오리지널 곡만",
       "note": "みんなの編集・データを選ぶ画面",
@@ -313,6 +363,7 @@
       ]
     },
     "picker.credits": {
+      "en": "Lyricist / Composer / Arranger",
       "ja": "作詞 / 作曲 / 編曲者",
       "ko": "작사 / 작곡 / 편곡",
       "note": "みんなの編集・データを選ぶ画面",
@@ -321,6 +372,7 @@
       ]
     },
     "picker.done": {
+      "en": "Done",
       "ja": "完了",
       "ko": "완료",
       "note": "みんなの編集・データを選ぶ画面",
@@ -329,6 +381,7 @@
       ]
     },
     "picker.event_prompt": {
+      "en": "Search by event name",
       "ja": "イベント名で検索",
       "ko": "이벤트 이름으로 검색",
       "note": "みんなの編集・データを選ぶ画面",
@@ -337,6 +390,7 @@
       ]
     },
     "picker.event_title": {
+      "en": "Select event",
       "ja": "イベントを選択",
       "ko": "이벤트 선택",
       "note": "みんなの編集・データを選ぶ画面",
@@ -345,11 +399,13 @@
       ]
     },
     "picker.filter": {
+      "en": "Filter",
       "ja": "フィルター",
       "ko": "필터",
       "note": "ボタンの読み上げ"
     },
     "picker.filter_title": {
+      "en": "Filter / Sort",
       "ja": "フィルター / 並び順",
       "ko": "필터 / 정렬",
       "note": "画面の題",
@@ -358,6 +414,7 @@
       ]
     },
     "picker.hide_live_only": {
+      "en": "Hide songs with only a concert history",
       "ja": "ライブ履歴のみの曲を隠す",
       "ko": "라이브 기록만 있는 곡 숨기기",
       "note": "みんなの編集・データを選ぶ画面",
@@ -366,11 +423,13 @@
       ]
     },
     "picker.idol": {
+      "en": "Idol",
       "ja": "アイドル",
       "ko": "아이돌",
       "note": "絞り込みの見出し・選ぶ画面の題"
     },
     "picker.live_only_footer": {
+      "en": "“Only a concert history” hides songs that were created by adding them to a setlist and have no catalog info (covers, singing streams, etc.).",
       "ja": "「ライブ履歴のみ」は、セトリ追加で生まれただけでカタログ情報が無い曲 (カバー・歌枠等) を隠します。",
       "ko": "“라이브 기록만 있는 곡”은 세트리스트에 추가되기만 하고 카탈로그 정보가 없는 곡 (커버·노래 방송 등)이에요. 켜면 숨겨요.",
       "note": "みんなの編集・データを選ぶ画面",
@@ -385,6 +444,7 @@
           "type": "string"
         }
       ],
+      "en": "No events match “{query}”",
       "ja": "「{query}」に一致するイベントがありません",
       "ko": "“{query}”에 맞는 이벤트가 없어요",
       "note": "みんなの編集・データを選ぶ画面",
@@ -393,6 +453,7 @@
       ]
     },
     "picker.no_results": {
+      "en": "No results",
       "ja": "見つかりません",
       "ko": "찾을 수 없어요",
       "note": "みんなの編集・データを選ぶ画面"
@@ -404,6 +465,7 @@
           "type": "string"
         }
       ],
+      "en": "No shows match “{query}”",
       "ja": "「{query}」に一致する公演がありません",
       "ko": "“{query}”에 맞는 공연이 없어요",
       "note": "みんなの編集・データを選ぶ画面"
@@ -415,11 +477,13 @@
           "type": "string"
         }
       ],
+      "en": "No songs match “{query}”",
       "ja": "「{query}」に一致する楽曲がありません",
       "ko": "“{query}”에 해당하는 곡이 없어요",
       "note": "みんなの編集・データを選ぶ画面"
     },
     "picker.no_song_hint": {
+      "en": "Narrow it down by title or with the filter at the top right",
       "ja": "右上のフィルターか曲名で絞り込めます",
       "ko": "오른쪽 위 필터나 곡명으로 찾을 수 있어요",
       "note": "みんなの編集・データを選ぶ画面",
@@ -428,11 +492,13 @@
       ]
     },
     "picker.none": {
+      "en": "None",
       "ja": "選択なし",
       "ko": "선택 안 함",
       "note": "みんなの編集・データを選ぶ画面"
     },
     "picker.remixes": {
+      "en": "Include remixes",
       "ja": "リミックスを含める",
       "ko": "리믹스 포함",
       "note": "みんなの編集・データを選ぶ画面",
@@ -441,6 +507,7 @@
       ]
     },
     "picker.reset": {
+      "en": "Reset",
       "ja": "リセット",
       "ko": "초기화",
       "note": "みんなの編集・データを選ぶ画面",
@@ -455,6 +522,7 @@
           "type": "int"
         }
       ],
+      "en": "{n} songs",
       "ja": "{n}曲",
       "ko": "{n}곡",
       "note": "検索で見つかった曲の数",
@@ -473,6 +541,7 @@
           "type": "int"
         }
       ],
+      "en": "{n} songs · {selected} selected",
       "ja": "{n}曲 ・ {selected}曲選択中",
       "ko": "{n}곡 · {selected}곡 선택 중",
       "note": "みんなの編集・データを選ぶ画面",
@@ -481,6 +550,7 @@
       ]
     },
     "picker.search_event": {
+      "en": "Search events",
       "ja": "イベントを検索",
       "ko": "이벤트 검색",
       "note": "みんなの編集・データを選ぶ画面",
@@ -489,6 +559,7 @@
       ]
     },
     "picker.search_event_hint": {
+      "en": "Enter an event name to search",
       "ja": "イベント名を入力して検索してください",
       "ko": "이벤트 이름을 입력해 검색해 주세요",
       "note": "みんなの編集・データを選ぶ画面",
@@ -497,6 +568,7 @@
       ]
     },
     "picker.search_show": {
+      "en": "Search shows",
       "ja": "公演を検索",
       "ko": "공연 검색",
       "note": "みんなの編集・データを選ぶ画面",
@@ -505,6 +577,7 @@
       ]
     },
     "picker.search_show_hint": {
+      "en": "Enter a show or event name to search",
       "ja": "公演名またはイベント名を入力して検索してください",
       "ko": "공연 이름이나 이벤트 이름을 입력해 검색해 주세요",
       "note": "みんなの編集・データを選ぶ画面",
@@ -513,11 +586,13 @@
       ]
     },
     "picker.show_prompt": {
+      "en": "Search by show or event name",
       "ja": "公演名・イベント名で検索",
       "ko": "공연·이벤트 이름으로 검색",
       "note": "みんなの編集・データを選ぶ画面"
     },
     "picker.show_recent": {
+      "en": "Recent shows appear here",
       "ja": "最近の公演がここに表示されます",
       "ko": "최근 공연이 여기에 표시돼요",
       "note": "公演を選ぶシートの、検索する前の空の表示",
@@ -526,16 +601,19 @@
       ]
     },
     "picker.show_title": {
+      "en": "Select show",
       "ja": "公演を選択",
       "ko": "공연 선택",
       "note": "みんなの編集・データを選ぶ画面"
     },
     "picker.song_prompt": {
+      "en": "Search by song title",
       "ja": "曲名で検索",
       "ko": "곡명으로 검색",
       "note": "みんなの編集・データを選ぶ画面"
     },
     "picker.tag_failed": {
+      "en": "Couldn't load the tag filter. Check your connection.",
       "ja": "タグ絞り込みの取得に失敗しました。電波状況をご確認ください。",
       "ko": "태그 필터를 불러오지 못했어요. 통신 상태를 확인해 주세요.",
       "note": "みんなの編集・データを選ぶ画面",
@@ -544,6 +622,7 @@
       ]
     },
     "picker.tag_failed_partial": {
+      "en": "Couldn't load the tag filter (not applied to the results shown)",
       "ja": "タグ絞り込みの取得に失敗しました (表示中の結果には未反映です)",
       "ko": "태그 필터를 불러오지 못했어요 (지금 결과에는 반영되지 않았어요)",
       "note": "みんなの編集・データを選ぶ画面",
@@ -552,6 +631,7 @@
       ]
     },
     "picker.tags_footer": {
+      "en": "If you select several tags, only songs with all of them are shown.",
       "ja": "複数選択時は全てのタグを含む曲だけに絞り込みます。",
       "ko": "여러 개 고르면 태그가 모두 달린 곡만 필터해요.",
       "note": "みんなの編集・データを選ぶ画面",
@@ -560,6 +640,7 @@
       ]
     },
     "propose.event_detail": {
+      "en": "Create a concert or event that isn't listed yet",
       "ja": "まだ登録されていないライブ・イベントを作る",
       "ko": "아직 등록되지 않은 라이브·이벤트 만들기",
       "note": "「ライブを追加」の下の説明",
@@ -568,6 +649,7 @@
       ]
     },
     "propose.footer": {
+      "en": "To fix an existing song, idol, or concert, or to add a show, go to its details screen.",
       "ja": "既存の楽曲・アイドル・ライブの修正、公演の追加は、それぞれの詳細画面から行えます。",
       "ko": "이미 등록된 곡·아이돌·라이브 수정과 공연 추가는 각 상세 화면에서 할 수 있어요.",
       "note": "編集の種類の一覧の下の説明",
@@ -576,6 +658,7 @@
       ]
     },
     "propose.setlist_detail": {
+      "en": "Add, fix, or delete a show's songs and performers",
       "ja": "公演の楽曲・出演者の追加/修正/削除",
       "ko": "공연의 곡·출연자 추가/수정/삭제",
       "note": "「セトリを編集」の下の説明",
@@ -584,6 +667,7 @@
       ]
     },
     "propose.song_detail": {
+      "en": "Create a song that isn't listed yet",
       "ja": "まだ登録されていない楽曲を作る",
       "ko": "아직 등록되지 않은 곡 만들기",
       "note": "「曲を追加」の下の説明",
@@ -592,6 +676,7 @@
       ]
     },
     "propose.title": {
+      "en": "Select edit type",
       "ja": "編集の種類を選択",
       "ko": "편집 종류 선택",
       "note": "シートの題",
@@ -600,11 +685,13 @@
       ]
     },
     "record.event": {
+      "en": "Concert/event",
       "ja": "ライブ・イベント",
       "ko": "라이브·이벤트",
       "note": "編集したデータの種類"
     },
     "record.idol": {
+      "en": "Idol",
       "ja": "アイドル",
       "ko": "아이돌",
       "note": "編集したデータの種類",
@@ -613,41 +700,49 @@
       ]
     },
     "record.setlist": {
+      "en": "Setlist",
       "ja": "セットリスト",
       "ko": "세트리스트",
       "note": "編集したデータの種類"
     },
     "record.setlist_performer": {
+      "en": "Setlist performers",
       "ja": "セトリ出演者",
       "ko": "세트리스트 출연자",
       "note": "編集したデータの種類"
     },
     "record.show": {
+      "en": "Show",
       "ja": "公演",
       "ko": "공연",
       "note": "編集したデータの種類"
     },
     "record.show_cast": {
+      "en": "Show cast",
       "ja": "出演キャスト",
       "ko": "출연 캐스트",
       "note": "編集したデータの種類"
     },
     "record.song": {
+      "en": "Song",
       "ja": "楽曲",
       "ko": "곡",
       "note": "編集したデータの種類"
     },
     "record.song_artist": {
+      "en": "Song artist",
       "ja": "楽曲アーティスト",
       "ko": "곡 아티스트",
       "note": "編集したデータの種類"
     },
     "record.song_call": {
+      "en": "Call and response (discontinued)",
       "ja": "コーレス (終了)",
       "ko": "콜 앤 리스폰스 (종료)",
       "note": "編集したデータの種類。もう受け付けていない"
     },
     "record_history.empty": {
+      "en": "No history",
       "ja": "履歴がありません",
       "ko": "기록이 없어요",
       "note": "1 件のデータの変更履歴",
@@ -656,6 +751,7 @@
       ]
     },
     "record_history.failed": {
+      "en": "Couldn't load the change history",
       "ja": "変更履歴の取得に失敗しました",
       "ko": "변경 기록을 불러오지 못했어요",
       "note": "1 件のデータの変更履歴",
@@ -664,6 +760,7 @@
       ]
     },
     "record_history.reverted": {
+      "en": "(Reverted)",
       "ja": "(差戻し済み)",
       "ko": "(되돌림 완료)",
       "note": "履歴の行の札",

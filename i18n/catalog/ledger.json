@@ -6,6 +6,7 @@
   "namespace": "ledger",
   "strings": {
     "backfill.banner": {
+      "en": "Import ticket costs from past attendance",
       "ja": "過去の参加からチケット代を取り込む",
       "ko": "지난 참가 기록에서 티켓값 가져오기",
       "note": "家計簿の画面"
@@ -17,96 +18,118 @@
           "type": "count"
         }
       ],
+      "en": {
+        "one": "{count} show has no ticket cost recorded",
+        "other": "{count} shows have no ticket cost recorded"
+      },
       "ja": "チケット代が未記録の公演が{count}件あります",
       "ko": "티켓값을 기록하지 않은 공연이 {count}건 있어요",
       "note": "家計簿の画面"
     },
     "backfill.footer": {
+      "en": "For shows with more than one ticket type, only the one you pick is recorded. You can change the amount later in the details.",
       "ja": "券種が複数ある公演は、選んだものだけ記録します。金額はあとから明細で直せます。",
       "ko": "티켓 종류가 여러 개인 공연은 고른 것만 기록해요. 금액은 나중에 내역에서 고칠 수 있어요.",
       "note": "家計簿の画面"
     },
     "backfill.include.a11y": {
+      "en": "Record",
       "ja": "記録する",
       "ko": "기록하기",
       "note": "家計簿の画面"
     },
     "backfill.pick_ticket": {
+      "en": "Pick a ticket type",
       "ja": "券種を選ぶ",
       "ko": "티켓 종류 고르기",
       "note": "家計簿の画面"
     },
     "backfill.skip": {
+      "en": "Don't record",
       "ja": "記録しない",
       "ko": "기록 안 함",
       "note": "家計簿の画面"
     },
     "backfill.title": {
+      "en": "Import ticket costs",
       "ja": "チケット代を取り込む",
       "ko": "티켓값 가져오기",
       "note": "家計簿の画面"
     },
     "delete": {
+      "en": "Delete",
       "ja": "削除",
       "ko": "삭제",
       "note": "家計簿の画面"
     },
     "edit.amount": {
+      "en": "Amount",
       "ja": "金額",
       "ko": "금액",
       "note": "家計簿の画面"
     },
     "edit.category": {
+      "en": "Category",
       "ja": "費目",
       "ko": "항목",
       "note": "支出の分類"
     },
     "edit.date": {
+      "en": "Date",
       "ja": "日付",
       "ko": "날짜",
       "note": "家計簿の画面"
     },
     "edit.error.amount": {
+      "en": "Enter an amount",
       "ja": "金額を入れてください",
       "ko": "금액을 입력해 주세요",
       "note": "家計簿の画面"
     },
     "edit.error.date": {
+      "en": "Pick a date",
       "ja": "日付を選んでください",
       "ko": "날짜를 골라 주세요",
       "note": "家計簿の画面"
     },
     "edit.error.too_large": {
+      "en": "Too many digits (must be under 100 million yen)",
       "ja": "桁が多すぎます (1 億円未満)",
       "ko": "금액이 너무 커요 (1억 엔 미만)",
       "note": "家計簿の画面"
     },
     "edit.link_note": {
+      "en": "Link it to see how much you spent on this trip. You don't need to link in-game purchases or online merch.",
       "ja": "紐づけると「この遠征でいくら使ったか」が出ます。課金やグッズの通販は紐づけなくて構いません。",
       "ko": "공연에 연결하면 “이 원정에 얼마를 썼는지”를 볼 수 있어요. 게임 과금이나 굿즈 통판은 연결하지 않아도 괜찮아요.",
       "note": "家計簿の画面"
     },
     "edit.memo": {
+      "en": "Note",
       "ja": "メモ",
       "ko": "메모",
       "note": "家計簿の画面"
     },
     "edit.show": {
+      "en": "Show",
       "ja": "公演",
       "ko": "공연",
       "note": "家計簿の画面"
     },
     "edit.title": {
+      "en": "Edit expense",
       "ja": "支出を直す",
       "ko": "지출 수정",
       "note": "家計簿の画面"
     },
     "edit.title_new": {
+      "en": "Add expense",
       "ja": "支出を足す",
       "ko": "지출 추가",
       "note": "家計簿の画面"
     },
     "edit.unlink": {
+      "en": "Unlink from show",
       "ja": "公演との紐づけを外す",
       "ko": "공연 연결 해제",
       "note": "家計簿の画面",
@@ -115,26 +138,31 @@
       ]
     },
     "empty.message": {
+      "en": "Tap + at the top right to add ticket and travel costs. For ASOBI STORE merch, you can import your purchase history all at once from “Enter ASOBI STORE purchases”.",
       "ja": "右上の + から、チケット代や遠征費を足してください。アソビストアのグッズ代は「アソビストアの明細を入力」から購入履歴をまとめて取り込めます。",
       "ko": "오른쪽 위 +에서 티켓값이나 원정비를 추가해 주세요. ASOBI STORE 굿즈값은 “ASOBI STORE 내역 입력”에서 구매 내역을 한꺼번에 가져올 수 있어요.",
       "note": "家計簿の画面"
     },
     "empty.title": {
+      "en": "No records yet",
       "ja": "まだ記録がありません",
       "ko": "아직 기록이 없어요",
       "note": "家計簿の画面"
     },
     "filter.all": {
+      "en": "All",
       "ja": "すべて",
       "ko": "전체",
       "note": "家計簿の画面"
     },
     "filter.linked": {
+      "en": "With show",
       "ja": "公演あり",
       "ko": "공연 있음",
       "note": "公演に紐づけた支出だけ"
     },
     "filter.unlinked": {
+      "en": "Without show",
       "ja": "公演なし",
       "ko": "공연 없음",
       "note": "公演に紐づけていない支出だけ"
@@ -146,36 +174,43 @@
           "type": "string"
         }
       ],
+      "en": "{year}",
       "ja": "{year}年",
       "ko": "{year}년",
       "note": "家計簿の画面"
     },
     "menu.add": {
+      "en": "Enter expense",
       "ja": "支出を入力",
       "ko": "지출 입력",
       "note": "家計簿の画面"
     },
     "menu.store": {
+      "en": "Enter ASOBI STORE purchases",
       "ja": "アソビストアの明細を入力",
       "ko": "ASOBI STORE 내역 입력",
       "note": "アソビストア = 公式の通販サイト"
     },
     "period.all": {
+      "en": "All time",
       "ja": "全期間",
       "ko": "전체 기간",
       "note": "家計簿の画面"
     },
     "period.month": {
+      "en": "By month",
       "ja": "月別",
       "ko": "월별",
       "note": "家計簿の画面"
     },
     "period.year": {
+      "en": "By year",
       "ja": "年別",
       "ko": "연도별",
       "note": "家計簿の画面"
     },
     "record": {
+      "en": "Record",
       "ja": "記録",
       "ko": "기록",
       "note": "家計簿の画面"
@@ -187,11 +222,16 @@
           "type": "count"
         }
       ],
+      "en": {
+        "one": "Record {count} item",
+        "other": "Record {count} items"
+      },
       "ja": "{count}件を記録",
       "ko": "{count}건 기록",
       "note": "記録するボタン"
     },
     "show.empty.combined": {
+      "en": "No attended shows. Mark concerts as “Attended” to see them here.",
       "ja": "参加した公演がありません。ライブに「参加」を付けると、ここに並びます。",
       "ko": "참가한 공연이 없어요. 라이브에 “참가”를 표시하면 여기에 나와요.",
       "note": "支出を紐づける公演の一覧が空のとき",
@@ -200,6 +240,7 @@
       ]
     },
     "show.empty.message": {
+      "en": "Mark concerts as “Attended” to see them here.",
       "ja": "ライブに「参加」を付けると、ここに並びます。",
       "ko": "라이브에 “참가”를 표시하면 여기에 나와요.",
       "note": "家計簿の画面",
@@ -208,6 +249,7 @@
       ]
     },
     "show.empty.title": {
+      "en": "No attended shows",
       "ja": "参加した公演がありません",
       "ko": "참가한 공연이 없어요",
       "note": "家計簿の画面",
@@ -216,6 +258,7 @@
       ]
     },
     "show.linked": {
+      "en": "Linked show",
       "ja": "紐づけた公演",
       "ko": "연결한 공연",
       "note": "名前が引けないときの代わり",
@@ -224,46 +267,55 @@
       ]
     },
     "show.none": {
+      "en": "Don't link to a show",
       "ja": "公演に紐づけない",
       "ko": "공연에 연결 안 함",
       "note": "家計簿の画面"
     },
     "show.pick": {
+      "en": "Pick a show",
       "ja": "公演を選ぶ",
       "ko": "공연 고르기",
       "note": "家計簿の画面"
     },
     "show.search": {
+      "en": "Find a show",
       "ja": "公演を探す",
       "ko": "공연 검색",
       "note": "家計簿の画面"
     },
     "store.adjustment.discount": {
+      "en": "Points and discounts",
       "ja": "ポイント・値引き",
       "ko": "포인트·할인",
       "note": "家計簿の画面"
     },
     "store.adjustment.fee": {
+      "en": "Shipping and fees",
       "ja": "送料・手数料",
       "ko": "배송비·수수료",
       "note": "家計簿の画面"
     },
     "store.adjustment.note": {
+      "en": "Recorded under the largest category",
       "ja": "一番多い費目に含めて記録します",
       "ko": "금액이 가장 큰 항목에 포함해서 기록해요",
       "note": "家計簿の画面"
     },
     "store.adjustment.unread": {
+      "en": "Other items, shipping, etc.",
       "ja": "その他の品目・送料など",
       "ko": "그 밖의 상품·배송비 등",
       "note": "家計簿の画面"
     },
     "store.already_recorded": {
+      "en": "This order is already recorded",
       "ja": "この注文は記録済みです",
       "ko": "이미 기록한 주문이에요",
       "note": "家計簿の画面"
     },
     "store.amount_note": {
+      "en": "Records the amount you actually paid, including shipping and point discounts. Ticket costs are recorded from the shows you attended, so tickets start out excluded.",
       "ja": "送料やポイントの値引きも含めて、実際に払った額で記録します。チケット代は公演の参加から記録するので、チケットは最初から外してあります。",
       "ko": "배송비와 포인트 할인을 포함해 실제로 낸 금액으로 기록해요. 티켓값은 공연 참가에서 기록하므로 티켓은 처음부터 빼 두었어요.",
       "note": "家計簿の画面"
@@ -275,6 +327,7 @@
           "type": "core"
         }
       ],
+      "en": "Category: {category}",
       "ja": "費目: {category}",
       "ko": "항목: {category}",
       "note": "家計簿の画面"
@@ -294,32 +347,38 @@
           "type": "int"
         }
       ],
+      "en": "{year}/{month}/{day}",
       "ja": "{year}年{month}月{day}日",
       "ko": "{year}년 {month}월 {day}일",
       "note": "家計簿の画面"
     },
     "store.exclude.a11y": {
+      "en": "Exclude from record",
       "ja": "記録から外す",
       "ko": "기록에서 빼기",
       "note": "家計簿の画面"
     },
     "store.guide": {
+      "en": "How to import",
       "ja": "取り込み方",
       "ko": "가져오는 방법",
       "note": "家計簿の画面"
     },
     "store.include.a11y": {
+      "en": "Include in record",
       "ja": "記録に含める",
       "ko": "기록에 넣기",
       "note": "家計簿の画面"
     },
     "store.mail_note": {
+      "en": "You can also paste the body of the “購入完了のご連絡” (purchase complete) email. Emails include item names too.",
       "ja": "「購入完了のご連絡」メールの本文を貼っても読めます。メールなら品名まで入ります。",
       "ko": "“購入完了のご連絡” 메일의 본문을 붙여넣어도 읽을 수 있어요. 메일에서는 상품명까지 들어가요.",
       "note": "購入完了のご連絡 はメールの件名",
       "verbatim_ok": true
     },
     "store.open_history": {
+      "en": "Open purchase history",
       "ja": "購入履歴を開く",
       "ko": "구매 내역 열기",
       "note": "家計簿の画面"
@@ -331,22 +390,26 @@
           "type": "string"
         }
       ],
+      "en": "Order number {number}",
       "ja": "注文番号 {number}",
       "ko": "주문 번호 {number}",
       "note": "家計簿の画面"
     },
     "store.parse_failed": {
+      "en": "Couldn't read the order. For purchase history, paste from the table's header row. For emails, paste everything from “【注文番号】” to “【お買上金額】”.",
       "ja": "注文を読み取れませんでした。購入履歴は表の見出しの行から、メールは「【注文番号】」から「【お買上金額】」までが入るように貼ってください。",
       "ko": "주문을 읽지 못했어요. 구매 내역은 표의 제목 줄부터, 메일은 “【注文番号】”부터 “【お買上金額】”까지 들어가도록 붙여넣어 주세요.",
       "note": "【…】はアソビストアのメールの文字",
       "verbatim_ok": true
     },
     "store.paste": {
+      "en": "Paste",
       "ja": "貼り付け",
       "ko": "붙여넣기",
       "note": "家計簿の画面"
     },
     "store.paste_button": {
+      "en": "Paste",
       "ja": "ペースト",
       "ko": "붙여넣기",
       "note": "クリップボードから貼るボタン。上の手順の「ペースト」がこのボタンを指す",
@@ -355,6 +418,7 @@
       ]
     },
     "store.paste_prompt": {
+      "en": "Or paste directly here",
       "ja": "または、ここに直接貼り付け",
       "ko": "또는 여기에 직접 붙여넣기",
       "note": "家計簿の画面"
@@ -370,51 +434,61 @@
           "type": "core"
         }
       ],
+      "en": "Qty {quantity} · {amount}",
       "ja": "{quantity}点 {amount}",
       "ko": "{quantity}개 {amount}",
       "note": "数量と小計"
     },
     "store.quantity_unit": {
+      "en": "pcs",
       "ja": "点",
       "ko": "개",
       "note": "商品の個数の単位"
     },
     "store.record_quantity": {
+      "en": "Quantity to record",
       "ja": "記録する数",
       "ko": "기록할 개수",
       "note": "家計簿の画面"
     },
     "store.reset": {
+      "en": "Paste different order details",
       "ja": "別の明細を貼り直す",
       "ko": "다른 내역 붙여넣기",
       "note": "家計簿の画面"
     },
     "store.step_copy": {
+      "en": "Select and copy the “購入履歴一覧” (purchase history) table, from the header to the last row",
       "ja": "「購入履歴一覧」の表を、見出しから最後の行まで選んでコピーする",
       "ko": "“購入履歴一覧” 표를 제목 줄부터 마지막 줄까지 선택해 복사하기",
       "note": "購入履歴一覧 はアソビストアの画面の文字"
     },
     "store.step_open": {
+      "en": "Open your ASOBI STORE purchase history",
       "ja": "アソビストアの購入履歴を開く",
       "ko": "ASOBI STORE 구매 내역 열기",
       "note": "家計簿の画面"
     },
     "store.step_paste": {
+      "en": "Tap “Paste” below",
       "ja": "下の「ペースト」を押す",
       "ko": "아래 “붙여넣기” 누르기",
       "note": "ペースト は iOS の標準のボタン"
     },
     "store.title": {
+      "en": "ASOBI STORE order details",
       "ja": "アソビストアの明細",
       "ko": "ASOBI STORE 내역",
       "note": "家計簿の画面"
     },
     "store.total": {
+      "en": "Amount to record",
       "ja": "記録する額",
       "ko": "기록할 금액",
       "note": "家計簿の画面"
     },
     "store.unread_items": {
+      "en": "Some items couldn't be read. Their amounts are included in the total.",
       "ja": "読み取れなかった品目があります。額は合計に含めています",
       "ko": "읽지 못한 상품이 있어요. 금액은 합계에 포함돼 있어요",
       "note": "家計簿の画面"
@@ -426,31 +500,40 @@
           "type": "count"
         }
       ],
+      "en": {
+        "one": "{count} record",
+        "other": "{count} records"
+      },
       "ja": "{count}件",
       "ko": "{count}건",
       "note": "記録の件数"
     },
     "summary.per_show": {
+      "en": "Per show",
       "ja": "1公演あたり",
       "ko": "공연 1회당",
       "note": "家計簿の画面"
     },
     "summary.shows": {
+      "en": "Shows",
       "ja": "公演数",
       "ko": "공연 수",
       "note": "家計簿の画面"
     },
     "summary.title": {
+      "en": "Amount spent",
       "ja": "使った額",
       "ko": "쓴 금액",
       "note": "家計簿の画面"
     },
     "summary.travel": {
+      "en": "Travel costs",
       "ja": "遠征費",
       "ko": "원정비",
       "note": "家計簿の画面"
     },
     "ticket.amount": {
+      "en": "Amount to record",
       "ja": "記録する金額",
       "ko": "기록할 금액",
       "note": "家計簿の画面"
@@ -462,16 +545,19 @@
           "type": "core"
         }
       ],
+      "en": "Attended: {kind}",
       "ja": "{kind}で参加",
       "ko": "{kind} 참가",
       "note": "kind は 現地・配信 など"
     },
     "ticket.estimate": {
+      "en": "Estimate",
       "ja": "推定",
       "ko": "추정",
       "note": "チケット代の推定額の印"
     },
     "ticket.kinds": {
+      "en": "Ticket types",
       "ja": "券種",
       "ko": "티켓 종류",
       "note": "チケット代を記録する画面の見出し",
@@ -480,26 +566,31 @@
       ]
     },
     "ticket.note": {
+      "en": "To include fees or presale price differences, change the amount here.",
       "ja": "手数料や先行の差額を含めたいときは、ここで直してください。",
       "ko": "수수료나 선예매 차액을 포함하려면 여기서 고쳐 주세요.",
       "note": "家計簿の画面"
     },
     "ticket.this_show": {
+      "en": "This show",
       "ja": "この公演",
       "ko": "이 공연",
       "note": "公演の名前が引けないときの代わり"
     },
     "ticket.title": {
+      "en": "Record ticket cost",
       "ja": "チケット代を記録",
       "ko": "티켓값 기록",
       "note": "家計簿の画面"
     },
     "title": {
+      "en": "Expenses",
       "ja": "収支",
       "ko": "가계부",
       "note": "家計簿の画面の題"
     },
     "write.delete": {
+      "en": "Deleting the expense entry",
       "ja": "家計簿の削除",
       "ko": "가계부 삭제",
       "note": "失敗の知らせに入る操作の名前",
@@ -508,6 +599,7 @@
       ]
     },
     "write.expense_delete": {
+      "en": "Deleting the expense",
       "ja": "支出の削除",
       "ko": "지출 삭제",
       "note": "保存できなかったときの知らせに入る操作の名前",
@@ -516,6 +608,7 @@
       ]
     },
     "write.expense_save": {
+      "en": "Saving the expense",
       "ja": "支出の保存",
       "ko": "지출 저장",
       "note": "保存できなかったときの知らせに入る操作の名前",
@@ -524,6 +617,7 @@
       ]
     },
     "write.save": {
+      "en": "Saving the expense entry",
       "ja": "家計簿の保存",
       "ko": "가계부 저장",
       "note": "失敗の知らせに入る操作の名前",
@@ -532,6 +626,7 @@
       ]
     },
     "write.store_import": {
+      "en": "Importing the order details",
       "ja": "明細の取り込み",
       "ko": "내역 가져오기",
       "note": "保存できなかったときの知らせに入る操作の名前",
@@ -540,6 +635,7 @@
       ]
     },
     "write.ticket": {
+      "en": "Recording the ticket cost",
       "ja": "チケット代の記録",
       "ko": "티켓값 기록",
       "note": "失敗の知らせに入る操作の名前"

@@ -6,6 +6,7 @@
   "namespace": "produce",
   "strings": {
     "collected.empty.message": {
+      "en": "Mark a concert as “Attended” and the songs from its setlist collect here.",
       "ja": "ライブに「参加」を付けると、そのセトリの曲がここに集まります。",
       "ko": "라이브에 “참가”를 표시하면 그 세트리스트의 곡이 여기에 모여요.",
       "note": "回収した曲の一覧が空のとき",
@@ -14,6 +15,7 @@
       ]
     },
     "collected.empty.title": {
+      "en": "No songs heard live yet",
       "ja": "まだ回収した楽曲がありません",
       "ko": "아직 회수한 곡이 없어요",
       "note": "回収した曲の一覧が空のとき",
@@ -22,6 +24,7 @@
       ]
     },
     "collected_songs": {
+      "en": "Songs heard live",
       "ja": "回収した楽曲",
       "ko": "회수한 곡",
       "note": "一覧の題"
@@ -33,6 +36,7 @@
           "type": "string"
         }
       ],
+      "en": "Filter by brand: {brands}",
       "ja": "ブランドを絞る: {brands}",
       "ko": "브랜드 필터: {brands}",
       "note": "Pデスクのブランドの札の読み上げ",
@@ -41,56 +45,67 @@
       ]
     },
     "disc.empty.message": {
+      "en": "Record them from “Disc” on the concert screen.",
       "ja": "ライブの画面の「円盤」で記録できます。",
       "ko": "라이브 화면의 “영상 디스크”로 기록할 수 있어요.",
       "note": "P デスクの画面"
     },
     "disc.empty.title": {
+      "en": "No Blu-ray/DVD records yet",
       "ja": "円盤の記録はまだありません",
       "ko": "영상 디스크 기록이 아직 없어요",
       "note": "P デスクの画面"
     },
     "disc.subtitle": {
+      "en": "Concerts you own on Blu-ray or DVD",
       "ja": "Blu-ray・DVD を持っているライブ",
       "ko": "Blu-ray·DVD를 가지고 있는 라이브",
       "note": "P デスクの画面"
     },
     "disc.title": {
+      "en": "Concerts owned on Blu-ray/DVD",
       "ja": "円盤を持っているライブ",
       "ko": "영상 디스크가 있는 라이브",
       "note": "ライブの Blu-ray / DVD を持っているライブ"
     },
     "discord.link": {
+      "en": "Get a Discord role",
       "ja": "Discord のロールを受け取る",
       "ko": "Discord 역할 받기",
       "note": "サーバのロール"
     },
     "discord.link_detail": {
+      "en": "Role for edit contributors",
       "ja": "編集の協力者のロール",
       "ko": "편집에 참여한 사람의 역할",
       "note": "P デスクの画面"
     },
     "discord.link_failed": {
+      "en": "Couldn't connect to Discord",
       "ja": "Discord と連携できませんでした",
       "ko": "Discord와 연동하지 못했어요",
       "note": "P デスクの画面"
     },
     "discord.linking": {
+      "en": "Opening Discord…",
       "ja": "Discord を開いています",
       "ko": "Discord 여는 중",
       "note": "P デスクの画面"
     },
     "explore": {
+      "en": "Explore",
       "ja": "しらべる",
       "ko": "찾아보기",
       "note": "見出し。統計や年表などの入口"
     },
     "explore.call_guide": {
+      "en": "Call guide",
       "ja": "コールガイド",
       "ko": "콜 가이드",
       "note": "P デスクの画面"
     },
     "explore.edits": {
+      "en": "Edit activity",
       "ja": "編集の動き",
       "ko": "편집 동향",
       "note": "みんなの最近の編集",
@@ -99,26 +114,31 @@
       ]
     },
     "explore.glossary": {
+      "en": "Glossary",
       "ja": "用語辞典",
       "ko": "용어 사전",
       "note": "P デスクの画面"
     },
     "explore.lyric_coverage": {
+      "en": "Lyrics coverage",
       "ja": "歌詞の投稿状況",
       "ko": "가사 등록 현황",
       "note": "曲ごとに歌詞が投稿されているか"
     },
     "explore.stats": {
+      "en": "Stats",
       "ja": "統計",
       "ko": "통계",
       "note": "P デスクの画面"
     },
     "explore.tags": {
+      "en": "Tags",
       "ja": "タグ",
       "ko": "태그",
       "note": "P デスクの画面"
     },
     "explore.timeline": {
+      "en": "Timeline",
       "ja": "年表",
       "ko": "연표",
       "note": "P デスクの画面"
@@ -130,6 +150,10 @@
           "type": "count"
         }
       ],
+      "en": {
+        "one": "Your edits received {count} Good",
+        "other": "Your edits received {count} Goods"
+      },
       "ja": "あなたの編集に Good が {count} 件届きました",
       "ko": "내 편집에 Good이 {count}개 달렸어요",
       "note": "Good は編集への「いいね」の名前"
@@ -141,6 +165,7 @@
           "type": "int"
         }
       ],
+      "en": "Lyric likes: {count}",
       "ja": "ここ好き {count}",
       "ko": "여기 좋아 {count}",
       "note": "歌詞の好きな所に付ける印 (ここ好き) の合計"
@@ -152,6 +177,10 @@
           "type": "count"
         }
       ],
+      "en": {
+        "one": "Lyrics you posted for {count} song were published",
+        "other": "Lyrics you posted for {count} songs were published"
+      },
       "ja": "あなたが投稿した歌詞が {count} 曲公開されました",
       "ko": "내가 올린 가사 {count}곡이 공개됐어요",
       "note": "お知らせのカードの題"
@@ -163,6 +192,10 @@
           "type": "count"
         }
       ],
+      "en": {
+        "one": "Setlist for {count} show",
+        "other": "Setlists for {count} shows"
+      },
       "ja": "{count} 公演のセトリ",
       "ko": "공연 {count}회의 세트리스트",
       "note": "P デスクの画面"
@@ -174,6 +207,10 @@
           "type": "count"
         }
       ],
+      "en": {
+        "one": "Last week, setlists you added got {count} view",
+        "other": "Last week, setlists you added got {count} views"
+      },
       "ja": "先週、あなたが入れたセトリが のべ {count} 人に見られました",
       "ko": "지난주, 내가 등록한 세트리스트를 누적 {count}명이 봤어요",
       "note": "P デスクの画面",
@@ -188,6 +225,7 @@
           "type": "int"
         }
       ],
+      "en": "Last week, setlists you added got {n} views",
       "ja": "先週、あなたが入れたセトリが のべ {n} 人に見られました",
       "ko": "지난주, 내가 등록한 세트리스트를 누적 {n}명이 봤어요",
       "note": "P デスクの画面。Android は桁区切りを付けずに出す",
@@ -196,6 +234,7 @@
       ]
     },
     "filter.a11y": {
+      "en": "Filter by brand",
       "ja": "ブランドを絞る",
       "ko": "브랜드로 필터",
       "note": "P デスクの画面",
@@ -204,21 +243,25 @@
       ]
     },
     "filter.all.a11y": {
+      "en": "All",
       "ja": "すべて",
       "ko": "전체",
       "note": "絞っていないときの値の読み上げ"
     },
     "filter.all_brands": {
+      "en": "All brands",
       "ja": "すべてのブランド",
       "ko": "모든 브랜드",
       "note": "P デスクの画面"
     },
     "filter.my_brands": {
+      "en": "Match my brands",
       "ja": "担当ブランドに合わせる",
       "ko": "담당 브랜드에 맞추기",
       "note": "P デスクの画面"
     },
     "inbox.a11y": {
+      "en": "News",
       "ja": "お知らせ",
       "ko": "공지",
       "note": "受信箱を開くボタンの読み上げ",
@@ -233,6 +276,10 @@
           "type": "count"
         }
       ],
+      "en": {
+        "one": "News ({count} unread)",
+        "other": "News ({count} unread)"
+      },
       "ja": "お知らせ (未読{count}件)",
       "ko": "공지 (안 읽음 {count}건)",
       "note": "P デスクの画面",
@@ -241,31 +288,37 @@
       ]
     },
     "load_more": {
+      "en": "See earlier",
       "ja": "もっと前を見る",
       "ko": "이전 소식 더 보기",
       "note": "さかのぼって読み込むボタン"
     },
     "loading": {
+      "en": "Loading…",
       "ja": "読み込んでいます",
       "ko": "불러오는 중",
       "note": "P デスクの画面"
     },
     "menu.a11y": {
+      "en": "P Desk menu",
       "ja": "Pデスクのメニュー",
       "ko": "P 데스크 메뉴",
       "note": "P デスクの画面"
     },
     "playlists": {
+      "en": "Playlists",
       "ja": "プレイリスト",
       "ko": "플레이리스트",
       "note": "P デスクの画面"
     },
     "playlists.subtitle": {
+      "en": "Line up songs and play them back to back on Apple Music",
       "ja": "曲を並べて Apple Music で続けて聴く",
       "ko": "곡을 골라 Apple Music에서 이어 듣기",
       "note": "P デスクの画面"
     },
     "poll.all_voted.subtitle": {
+      "en": "See results and closed topics in the list",
       "ja": "結果や締め切ったお題は一覧から見られます",
       "ko": "결과와 마감된 주제는 목록에서 볼 수 있어요",
       "note": "お題のカード",
@@ -274,6 +327,7 @@
       ]
     },
     "poll.all_voted.title": {
+      "en": "You've voted on all open topics",
       "ja": "開催中のお題はすべて投票済みです",
       "ko": "진행 중인 주제에 모두 투표했어요",
       "note": "お題のカード",
@@ -282,6 +336,7 @@
       ]
     },
     "poll.failed.subtitle": {
+      "en": "Reopen this screen to reload",
       "ja": "画面を開き直すと読み直します",
       "ko": "화면을 다시 열면 다시 불러와요",
       "note": "お題のカード",
@@ -290,6 +345,7 @@
       ]
     },
     "poll.failed.title": {
+      "en": "Couldn't load topics",
       "ja": "お題を読み込めませんでした",
       "ko": "주제를 불러오지 못했어요",
       "note": "お題のカード",
@@ -298,6 +354,7 @@
       ]
     },
     "poll.loading.subtitle": {
+      "en": "— votes · — candidates",
       "ja": "— 票 · — 候補",
       "ko": "— 표 · 후보 —",
       "note": "お題のカード。読み込み中 (数はまだ無い)",
@@ -306,6 +363,7 @@
       ]
     },
     "poll.loading.title": {
+      "en": "Loading topics…",
       "ja": "お題を読み込んでいます",
       "ko": "주제를 불러오고 있어요",
       "note": "お題のカード。読み込み中",
@@ -314,6 +372,7 @@
       ]
     },
     "poll.none.subtitle": {
+      "en": "See closed topic results or create a new topic from the list",
       "ja": "締め切ったお題の結果や、新しいお題づくりは一覧から",
       "ko": "마감된 주제의 결과를 보거나 새 주제를 만들려면 목록으로",
       "note": "お題のカード",
@@ -322,6 +381,7 @@
       ]
     },
     "poll.none.title": {
+      "en": "No open topics right now",
       "ja": "いま開催中のお題はありません",
       "ko": "지금 진행 중인 주제가 없어요",
       "note": "お題のカード",
@@ -330,11 +390,13 @@
       ]
     },
     "read_all": {
+      "en": "Mark all as read",
       "ja": "すべて既読にする",
       "ko": "모두 읽음으로 표시",
       "note": "P デスクの画面"
     },
     "records": {
+      "en": "Your records",
       "ja": "あなたの記録",
       "ko": "나의 기록",
       "note": "プロデュースのタブの節の見出し",
@@ -343,41 +405,49 @@
       ]
     },
     "records.attended": {
+      "en": "Concerts attended",
       "ja": "参加ライブ",
       "ko": "참가한 라이브",
       "note": "記録のタイルの名前。上に数が出る"
     },
     "records.card_case": {
+      "en": "Card holder",
       "ja": "名刺入れ",
       "ko": "명함첩",
       "note": "記録のタイルの名前。受け取った P名刺"
     },
     "records.collected": {
+      "en": "Heard live",
       "ja": "回収",
       "ko": "회수",
       "note": "記録のタイルの名前。ライブで生で聴いた曲"
     },
     "records.contributions": {
+      "en": "Posts",
       "ja": "投稿",
       "ko": "게시물",
       "note": "記録のタイルの名前。自分が投稿・編集したもの"
     },
     "records.favorites": {
+      "en": "Favorites",
       "ja": "お気に入り",
       "ko": "즐겨찾기",
       "note": "記録のタイルの名前"
     },
     "records.ledger": {
+      "en": "Expenses",
       "ja": "収支",
       "ko": "가계부",
       "note": "記録のタイルの名前。上に使った額が出る"
     },
     "records.mastery": {
+      "en": "Familiarity",
       "ja": "習熟度",
       "ko": "숙련도",
       "note": "記録のタイルの名前"
     },
     "records.predictions": {
+      "en": "Predictions",
       "ja": "予想",
       "ko": "예상",
       "note": "記録のタイルの名前。セトリ予想",
@@ -386,11 +456,13 @@
       ]
     },
     "records.votes": {
+      "en": "Votes",
       "ja": "投票",
       "ko": "투표",
       "note": "記録のタイルの名前"
     },
     "shortcut.edits": {
+      "en": "Activity",
       "ja": "動き",
       "ko": "편집 동향",
       "note": "みんなの編集の履歴を開く札",
@@ -399,6 +471,7 @@
       ]
     },
     "shortcut.tags": {
+      "en": "Tag list",
       "ja": "タグ一覧",
       "ko": "태그 목록",
       "note": "タグの一覧を開く札",
@@ -407,26 +480,31 @@
       ]
     },
     "title": {
+      "en": "P Desk",
       "ja": "Pデスク",
       "ko": "P 데스크",
       "note": "タブの画面の題"
     },
     "watched.empty.message": {
+      "en": "Record them from “Watched” on the show screen. Archive, disc, or rental, any way you watched counts.",
       "ja": "公演の画面の「視聴」で記録できます。アーカイブ・円盤・レンタル、見た手段は問いません。",
       "ko": "공연 화면의 “시청”으로 기록할 수 있어요. 아카이브·영상 디스크·대여 등 어떤 방법으로 봤든 괜찮아요.",
       "note": "P デスクの画面"
     },
     "watched.empty.title": {
+      "en": "No concerts watched yet",
       "ja": "視聴したライブはまだありません",
       "ko": "시청한 라이브가 아직 없어요",
       "note": "P デスクの画面"
     },
     "watched.subtitle": {
+      "en": "Concerts you watched by archive, disc, or rental",
       "ja": "アーカイブ・円盤・レンタルで見たライブ",
       "ko": "아카이브·영상 디스크·대여로 본 라이브",
       "note": "P デスクの画面"
     },
     "watched.title": {
+      "en": "Concerts watched",
       "ja": "視聴したライブ",
       "ko": "시청한 라이브",
       "note": "アーカイブなどで見たライブ"

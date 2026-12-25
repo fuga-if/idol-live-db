@@ -6,6 +6,7 @@
   "namespace": "app_shell",
   "strings": {
     "app_name": {
+      "en": "Idol Live DB",
       "ja": "アイドルライブDB",
       "ko": "아이돌 라이브 DB",
       "note": "設定の頭に出すアプリの名前",
@@ -20,21 +21,25 @@
           "type": "string"
         }
       ],
+      "en": "Details: {detail}",
       "ja": "詳細: {detail}",
       "ko": "자세한 내용: {detail}",
       "note": "起動できなかったときの画面。detail は OS のエラー文"
     },
     "boot.failed.message": {
+      "en": "Something went wrong while opening the data saved on your device. Your data hasn't been deleted. If it still won't open after you try again, update the app to the latest version.",
       "ja": "端末に保存しているデータを開く途中で問題が起きました。データは消えていません。もう一度試しても開けないときは、アプリを最新版に更新してください。",
       "ko": "기기에 저장된 데이터를 여는 중에 문제가 생겼어요. 데이터는 지워지지 않았어요. 다시 시도해도 열리지 않으면 앱을 최신 버전으로 업데이트해 주세요.",
       "note": "起動できなかったときの画面の説明"
     },
     "boot.failed.retry": {
+      "en": "Try again",
       "ja": "もう一度試す",
       "ko": "다시 시도",
       "note": "起動できなかったときの画面のボタン"
     },
     "boot.failed.title": {
+      "en": "Couldn't open your data",
       "ja": "データを開けませんでした",
       "ko": "데이터를 열지 못했어요",
       "note": "起動できなかったときの画面"
@@ -50,6 +55,7 @@
           "type": "string"
         }
       ],
+      "en": "{message}\n(Details: {detail})",
       "ja": "{message}\n(詳細: {detail})",
       "ko": "{message}\n(자세한 내용: {detail})",
       "note": "起動時にデータを読み込めなかったときの説明。detail は OS のエラー文",
@@ -58,6 +64,7 @@
       ]
     },
     "boot.preparing": {
+      "en": "Preparing your data",
       "ja": "データを準備しています",
       "ko": "데이터를 준비하고 있어요",
       "note": "起動に時間がかかっているとき",
@@ -66,6 +73,7 @@
       ]
     },
     "boot.unknown": {
+      "en": "Unknown",
       "ja": "不明",
       "ko": "알 수 없음",
       "note": "起動時の失敗の詳細が分からないとき",
@@ -74,16 +82,19 @@
       ]
     },
     "card_file.message": {
+      "en": "This isn't a Producer card file, or it's damaged. Ask the sender to send it again.",
       "ja": "P名刺のファイルではないか、壊れています。もう一度送ってもらってください。",
       "ko": "P 명함 파일이 아니거나 손상됐어요. 다시 보내 달라고 해 주세요.",
       "note": "受け取った P名刺のファイルの知らせ"
     },
     "card_file.title": {
+      "en": "Couldn't open the card file",
       "ja": "名刺ファイルを開けませんでした",
       "ko": "명함 파일을 열지 못했어요",
       "note": "受け取った P名刺のファイルの知らせ"
     },
     "force_update.message": {
+      "en": "This version is no longer supported. Update to the latest version on the App Store. The data saved on your device stays when you update.",
       "ja": "このバージョンは使えなくなりました。App Store で最新版に更新してください。端末に保存しているデータは、更新しても消えません。",
       "ko": "이 버전은 더 이상 쓸 수 없어요. App Store에서 최신 버전으로 업데이트해 주세요. 기기에 저장된 데이터는 업데이트해도 지워지지 않아요.",
       "note": "古い版で開いたときの画面の説明",
@@ -92,6 +103,7 @@
       ]
     },
     "force_update.message_play": {
+      "en": "This version is no longer supported. Update to the latest version on Google Play. The data saved on your device stays when you update.",
       "ja": "このバージョンは使えなくなりました。Google Play で最新版に更新してください。端末に保存しているデータは、更新しても消えません。",
       "ko": "이 버전은 더 이상 쓸 수 없어요. Google Play에서 최신 버전으로 업데이트해 주세요. 기기에 저장된 데이터는 업데이트해도 지워지지 않아요.",
       "note": "アプリの更新が必要な画面 (Android)",
@@ -100,6 +112,7 @@
       ]
     },
     "force_update.open_play": {
+      "en": "Open Google Play",
       "ja": "Google Play を開く",
       "ko": "Google Play 열기",
       "note": "アプリの更新が必要な画面のボタン (Android)",
@@ -108,6 +121,7 @@
       ]
     },
     "force_update.open_store": {
+      "en": "Open the App Store",
       "ja": "App Store を開く",
       "ko": "App Store 열기",
       "note": "古い版で開いたときの画面のボタン",
@@ -116,11 +130,13 @@
       ]
     },
     "force_update.title": {
+      "en": "App update required",
       "ja": "アプリの更新が必要です",
       "ko": "앱 업데이트가 필요해요",
       "note": "古い版で開いたときの画面"
     },
     "link_failed.message": {
+      "en": "Something went wrong while loading the link. Try again.",
       "ja": "リンク先の読み込み中にエラーが発生しました。もう一度お試しください。",
       "ko": "링크를 불러오는 중에 오류가 발생했어요. 다시 시도해 주세요.",
       "note": "共有リンクからの起動の知らせ",
@@ -129,11 +145,13 @@
       ]
     },
     "link_failed.title": {
+      "en": "Couldn't load",
       "ja": "読み込みに失敗しました",
       "ko": "불러오지 못했어요",
       "note": "共有リンクからの起動の知らせ"
     },
     "link_missing.message": {
+      "en": "This event or show may not be synced yet. Wait a while, then try again.",
       "ja": "このイベント・公演はまだ同期されていない可能性があります。しばらくしてからもう一度お試しください。",
       "ko": "이 이벤트·공연이 아직 동기화되지 않았을 수 있어요. 잠시 후 다시 시도해 주세요.",
       "note": "共有リンクからの起動の知らせ",
@@ -142,6 +160,7 @@
       ]
     },
     "link_missing.title": {
+      "en": "Couldn't find the linked page",
       "ja": "リンク先が見つかりません",
       "ko": "링크 대상을 찾을 수 없어요",
       "note": "共有リンクからの起動の知らせ",
@@ -150,6 +169,7 @@
       ]
     },
     "reseed_failed.title": {
+      "en": "Couldn't update data",
       "ja": "データ更新に失敗しました",
       "ko": "데이터를 업데이트하지 못했어요",
       "note": "起動のときの知らせの題 (本文は errors.reseed.message)",
@@ -158,6 +178,7 @@
       ]
     },
     "sync.failed.title": {
+      "en": "Couldn't get data",
       "ja": "データの取得に失敗しました",
       "ko": "데이터를 불러오지 못했어요",
       "note": "初回のデータ取得の失敗の題",
@@ -166,6 +187,7 @@
       ]
     },
     "sync.preparing": {
+      "en": "Preparing data…",
       "ja": "データを準備中…",
       "ko": "데이터 준비 중…",
       "note": "初回のデータ取得を待つ画面",
@@ -188,6 +210,7 @@
           "type": "int"
         }
       ],
+      "en": "Getting {name}… ({step}/{total})",
       "ja": "{name} を取得中… ({step}/{total})",
       "ko": "{name} 받는 중… ({step}/{total})",
       "note": "初回のデータ取得の進み。name はコアが返す種類の名前",
@@ -196,6 +219,7 @@
       ]
     },
     "tab_bar.add": {
+      "en": "Add",
       "ja": "追加",
       "ko": "추가",
       "note": "設定のタブバーの画面の行の右",
@@ -210,16 +234,19 @@
           "type": "core"
         }
       ],
+      "en": "Add {name} to the tab bar",
       "ja": "{name}をタブバーに追加",
       "ko": "{name}, 탭 바에 추가",
       "note": "設定のタブバーの画面の行の読み上げ。name は画面の名前"
     },
     "tab_bar.addable": {
+      "en": "Screens you can add",
       "ja": "追加できる画面",
       "ko": "추가할 수 있는 화면",
       "note": "設定のタブバーの画面の見出し"
     },
     "tab_bar.footer": {
+      "en": "You can't remove P Desk, because it's how you get to screens that aren't in the tab bar. Open those screens from “More” in P Desk.",
       "ja": "Pデスクは外せません (タブから外した画面の入口があるため)。外した画面は Pデスクの「そのほか」から開けます。",
       "ko": "P 데스크는 뺄 수 없어요 (탭에서 뺀 화면으로 가는 입구가 있기 때문이에요). 뺀 화면은 P 데스크의 ‘기타’에서 열 수 있어요.",
       "note": "設定のタブバーの画面",
@@ -228,6 +255,7 @@
       ]
     },
     "tab_bar.footer_produce": {
+      "en": "You can't remove Produce, because it's how you get to settings and to screens that aren't in the tab bar. Open those screens from “More” in Produce.",
       "ja": "プロデュースは外せません (設定と、タブから外した画面の入口があるため)。外した画面はプロデュースの「そのほか」から開けます。",
       "ko": "P 데스크는 뺄 수 없어요 (설정과 탭에서 뺀 화면으로 가는 입구가 있기 때문이에요). 뺀 화면은 P 데스크의 ‘기타’에서 열 수 있어요.",
       "note": "設定のタブバーの説明 (Android)",
@@ -242,6 +270,7 @@
           "type": "int"
         }
       ],
+      "en": "The tab bar holds up to {max} items. To add one, remove another first.",
       "ja": "タブバーは {max} つまでです。追加するには先にどれかを外してください。",
       "ko": "탭 바에는 {max}개까지 넣을 수 있어요. 추가하려면 먼저 하나를 빼 주세요.",
       "note": "設定のタブバーの画面"
@@ -253,6 +282,7 @@
           "type": "string"
         }
       ],
+      "en": "Move {name} left",
       "ja": "{name}を左へ",
       "ko": "{name}, 왼쪽으로",
       "note": "タブバーの並べ替えの読み上げ",
@@ -267,6 +297,7 @@
           "type": "string"
         }
       ],
+      "en": "Move {name} right",
       "ja": "{name}を右へ",
       "ko": "{name}, 오른쪽으로",
       "note": "タブバーの並べ替えの読み上げ",
@@ -281,6 +312,7 @@
           "type": "string"
         }
       ],
+      "en": "Remove {name} from the tab bar",
       "ja": "{name}をタブバーから外す",
       "ko": "{name}, 탭 바에서 빼기",
       "note": "タブバーから外すボタンの読み上げ",
@@ -289,21 +321,25 @@
       ]
     },
     "tab_bar.reset": {
+      "en": "Reset to default order",
       "ja": "最初の並びに戻す",
       "ko": "처음 순서로 되돌리기",
       "note": "設定のタブバーの画面"
     },
     "tab_bar.title": {
+      "en": "Tab bar",
       "ja": "タブバー",
       "ko": "탭 바",
       "note": "設定のタブバーの画面"
     },
     "update.action": {
+      "en": "Update",
       "ja": "更新",
       "ko": "업데이트",
       "note": "新しい版の知らせのボタン"
     },
     "update.later": {
+      "en": "Later",
       "ja": "後で",
       "ko": "나중에",
       "note": "新しい版の知らせのボタン"
@@ -315,6 +351,7 @@
           "type": "string"
         }
       ],
+      "en": "Version {version} is available on the App Store.",
       "ja": "バージョン {version} が App Store で公開されています。",
       "ko": "App Store에 {version} 버전이 나왔어요.",
       "note": "新しい版の知らせ",
@@ -323,6 +360,7 @@
       ]
     },
     "update.message_play": {
+      "en": "A new version is available on Google Play.",
       "ja": "新しいバージョンが Google Play で公開されています。",
       "ko": "Google Play에 새 버전이 나왔어요.",
       "note": "新しい版の案内の本文",
@@ -331,6 +369,7 @@
       ]
     },
     "update.title": {
+      "en": "New version available",
       "ja": "新しいバージョンがあります",
       "ko": "새 버전이 있어요",
       "note": "新しい版の知らせ"

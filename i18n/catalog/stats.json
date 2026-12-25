@@ -6,21 +6,25 @@
   "namespace": "stats",
   "strings": {
     "activity.cast": {
+      "en": "Activity · Appearances",
       "ja": "活動量 ・ 出演回数",
       "ko": "활동량 · 출연 횟수",
       "note": "統計 (回収) の画面"
     },
     "activity.songs": {
+      "en": "Activity · Times performed",
       "ja": "活動量 ・ 披露回数",
       "ko": "활동량 · 공연 횟수",
       "note": "統計 (回収) の画面"
     },
     "by_brand": {
+      "en": "Heard-live rate by brand",
       "ja": "ブランド別の回収率",
       "ko": "브랜드별 회수율",
       "note": "統計 (回収) の画面"
     },
     "by_brand.footer": {
+      "en": "Other versions are counted with the original song. Tap a bar to see the songs you haven't heard live.",
       "ja": "ver違いは原曲にまとめて数えています。バーを押すと未回収の曲が見られます。",
       "ko": "다른 버전은 원곡에 합쳐서 집계해요. 막대를 누르면 미회수 곡을 볼 수 있어요.",
       "note": "統計 (回収) の画面"
@@ -32,6 +36,7 @@
           "type": "string"
         }
       ],
+      "en": "See {brand} songs you haven't heard live",
       "ja": "{brand}の未回収曲を見る",
       "ko": "{brand} 미회수 곡 보기",
       "note": "統計 (回収) の画面",
@@ -40,26 +45,31 @@
       ]
     },
     "chance": {
+      "en": "You might hear these at this show",
       "ja": "この公演で聴けるかも",
       "ko": "이 공연에서 들을 수 있을지도",
       "note": "統計 (回収) の画面"
     },
     "chance.prefix": {
+      "en": "Performed before:",
       "ja": "過去に披露",
       "ko": "공연한 적 있는",
       "note": "このあとに「12」「곡」と続く。その公演の出演者が過去に披露した未回収の曲"
     },
     "collection": {
+      "en": "Your heard-live rate",
       "ja": "あなたの回収率",
       "ko": "나의 회수율",
       "note": "統計 (回収) の画面"
     },
     "collection.heard": {
+      "en": "Songs heard in person at concerts",
       "ja": "現地ライブで聴けた曲",
       "ko": "현장에서 들은 곡",
       "note": "統計 (回収) の画面"
     },
     "collection.performed": {
+      "en": "Songs performed live",
       "ja": "披露済みの曲",
       "ko": "공연된 곡",
       "note": "ライブで歌われたことのある曲"
@@ -71,16 +81,19 @@
           "type": "int"
         }
       ],
+      "en": "You've heard {percent}% of the songs performed at concerts live",
       "ja": "ライブで披露された曲のうち {percent}% を回収",
       "ko": "라이브에서 공연된 곡 중 {percent}% 회수",
       "note": "統計 (回収) の画面"
     },
     "collection.share": {
+      "en": "Share as a card",
       "ja": "カードでシェア",
       "ko": "카드로 공유",
       "note": "統計 (回収) の画面"
     },
     "db.events": {
+      "en": "Events",
       "ja": "イベント",
       "ko": "이벤트",
       "note": "データの件数の札",
@@ -89,6 +102,7 @@
       ]
     },
     "db.shows_by_year": {
+      "en": "Shows by year",
       "ja": "年別 公演数",
       "ko": "연도별 공연 수",
       "note": "年ごとの公演の数の見出し",
@@ -97,21 +111,25 @@
       ]
     },
     "heat": {
+      "en": "Community buzz",
       "ja": "コミュニティの熱量",
       "ko": "커뮤니티 열기",
       "note": "見出し。人気・急上昇などの順位"
     },
     "latest": {
+      "en": "Latest updates",
       "ja": "最新の動き",
       "ko": "최신 소식",
       "note": "統計 (回収) の画面"
     },
     "latest.badge": {
+      "en": "Latest show",
       "ja": "最新公演",
       "ko": "최신 공연",
       "note": "統計 (回収) の画面"
     },
     "latest.open_setlist": {
+      "en": "View setlist",
       "ja": "セトリを見る",
       "ko": "세트리스트 보기",
       "note": "統計 (回収) の画面"
@@ -123,11 +141,16 @@
           "type": "count"
         }
       ],
+      "en": {
+        "one": "Setlist: {count} song",
+        "other": "Setlist: {count} songs"
+      },
       "ja": "セトリ {count}曲",
       "ko": "세트리스트 {count}곡",
       "note": "統計 (回収) の画面"
     },
     "ranking.all_brands": {
+      "en": "All",
       "ja": "すべて",
       "ko": "전체",
       "note": "ブランドで絞らない",
@@ -136,11 +159,13 @@
       ]
     },
     "ranking.empty": {
+      "en": "No data yet",
       "ja": "まだデータがありません",
       "ko": "아직 데이터가 없어요",
       "note": "統計 (回収) の画面"
     },
     "ranking.empty_message": {
+      "en": "Rankings appear here as songs get more favorites and plays.",
       "ja": "お気に入りや再生が増えると、ここにランキングが表示されます。",
       "ko": "즐겨찾기나 재생이 늘어나면 여기에 랭킹이 표시돼요.",
       "note": "統計 (回収) の画面",
@@ -149,6 +174,7 @@
       ]
     },
     "ranking.empty_message_short": {
+      "en": "Rankings appear here as songs get more favorites and plays.",
       "ja": "お気に入りや再生が増えるとここにランキングが表示されます。",
       "ko": "즐겨찾기나 재생이 늘어나면 여기에 랭킹이 표시돼요.",
       "note": "みんなの曲ランキングが空のとき",
@@ -157,6 +183,7 @@
       ]
     },
     "ranking.failed": {
+      "en": "Couldn't load the ranking",
       "ja": "ランキングを取得できませんでした",
       "ko": "랭킹을 불러오지 못했어요",
       "note": "統計 (回収) の画面",
@@ -165,6 +192,7 @@
       ]
     },
     "ranking.failed_combined": {
+      "en": "Couldn't load the ranking. Check your connection and open this page again.",
       "ja": "ランキングを取得できませんでした。通信を確かめてもう一度開いてください。",
       "ko": "랭킹을 불러오지 못했어요. 통신 상태를 확인하고 다시 열어 주세요.",
       "note": "みんなの曲ランキング",
@@ -173,6 +201,7 @@
       ]
     },
     "ranking.failed_message": {
+      "en": "Check your connection and open this page again.",
       "ja": "通信を確かめてもう一度開いてください。",
       "ko": "통신 상태를 확인하고 다시 열어 주세요.",
       "note": "統計 (回収) の画面",
@@ -181,26 +210,31 @@
       ]
     },
     "ranking.favorites": {
+      "en": "Favorites",
       "ja": "お気に入り",
       "ko": "즐겨찾기",
       "note": "統計 (回収) の画面"
     },
     "ranking.full": {
+      "en": "Full plays",
       "ja": "フル再生",
       "ko": "전곡 재생",
       "note": "曲を最後まで再生した回数"
     },
     "ranking.popular": {
+      "en": "Popular",
       "ja": "人気",
       "ko": "인기",
       "note": "統計 (回収) の画面"
     },
     "ranking.preview": {
+      "en": "Previews",
       "ja": "試聴",
       "ko": "미리 듣기",
       "note": "統計 (回収) の画面"
     },
     "ranking.section": {
+      "en": "Song rankings",
       "ja": "曲のランキング",
       "ko": "곡 랭킹",
       "note": "みんなの曲ランキングの画面の見出し",
@@ -223,11 +257,13 @@
           "type": "int"
         }
       ],
+      "en": "Since {year}/{month}/{day}",
       "ja": "{year}年{month}月{day}日から集計",
       "ko": "{year}년 {month}월 {day}일부터 집계",
       "note": "統計 (回収) の画面"
     },
     "ranking.this_week": {
+      "en": "This week",
       "ja": "今週",
       "ko": "이번 주",
       "note": "急上昇の行の下の段",
@@ -236,16 +272,19 @@
       ]
     },
     "ranking.title": {
+      "en": "Community song rankings",
       "ja": "みんなの曲ランキング",
       "ko": "모두의 곡 랭킹",
       "note": "統計 (回収) の画面"
     },
     "ranking.trending": {
+      "en": "Trending",
       "ja": "急上昇",
       "ko": "급상승",
       "note": "統計 (回収) の画面"
     },
     "ranking.unit_week": {
+      "en": "this week",
       "ja": "回/今週",
       "ko": "회/이번 주",
       "note": "数の単位",
@@ -254,26 +293,31 @@
       ]
     },
     "scale.brand_songs": {
+      "en": "Database size · Songs by brand",
       "ja": "マスタ規模 ・ ブランド別楽曲数",
       "ko": "데이터 규모 · 브랜드별 곡 수",
       "note": "統計 (回収) の画面"
     },
     "scope.all": {
+      "en": "All",
       "ja": "全体",
       "ko": "전체",
       "note": "統計 (回収) の画面"
     },
     "scope.all_brands": {
+      "en": "All brands",
       "ja": "全ブランド",
       "ko": "전체 브랜드",
       "note": "統計 (回収) の画面"
     },
     "scope.my_pick": {
+      "en": "My idol's original songs",
       "ja": "担当のオリ曲",
       "ko": "담당의 오리지널 곡",
       "note": "統計 (回収) の画面"
     },
     "see_all": {
+      "en": "See all",
       "ja": "すべて見る",
       "ko": "모두 보기",
       "note": "統計 (回収) の画面"
@@ -285,16 +329,19 @@
           "type": "int"
         }
       ],
+      "en": "Songs: {songs}",
       "ja": "{songs}曲",
       "ko": "{songs}곡",
       "note": "未回収の曲の数"
     },
     "title": {
+      "en": "Heard-live dashboard",
       "ja": "回収ダッシュボード",
       "ko": "회수 대시보드",
       "note": "画面の題"
     },
     "uncollected": {
+      "en": "Songs you haven't heard live yet",
       "ja": "まだ生で聴けていない曲",
       "ko": "아직 라이브에서 듣지 못한 곡",
       "note": "統計 (回収) の画面"
@@ -306,41 +353,49 @@
           "type": "int"
         }
       ],
+      "en": "All songs ({percent}%)",
       "ja": "全曲（{percent}%）",
       "ko": "모든 곡 ({percent}%)",
       "note": "回収率"
     },
     "uncollected.complete": {
+      "en": "Complete",
       "ja": "コンプリート！",
       "ko": "컴플리트!",
       "note": "統計 (回収) の画面"
     },
     "uncollected.complete_message": {
+      "en": "You've heard every song here live.",
       "ja": "ここにある曲はすべて生で聴けています。",
       "ko": "여기 있는 곡을 모두 라이브에서 들었어요.",
       "note": "統計 (回収) の画面"
     },
     "uncollected.complete_my_pick": {
+      "en": "Your idol's songs are complete",
       "ja": "担当曲はコンプリート！",
       "ko": "담당 곡 컴플리트!",
       "note": "統計 (回収) の画面"
     },
     "uncollected.failed": {
+      "en": "Couldn't load songs you haven't heard live",
       "ja": "未回収曲を読み込めませんでした",
       "ko": "미회수 곡을 불러오지 못했어요",
       "note": "統計 (回収) の画面"
     },
     "uncollected.failed_message": {
+      "en": "Open this page again.",
       "ja": "もう一度開いてください。",
       "ko": "다시 열어 주세요.",
       "note": "統計 (回収) の画面"
     },
     "uncollected.hint_all": {
+      "en": "Record the concerts you attend to see the songs you haven't heard live here.",
       "ja": "参加ライブを記録すると、未回収曲がここに並びます。",
       "ko": "참가한 라이브를 기록하면 미회수 곡이 여기에 나와요.",
       "note": "統計 (回収) の画面"
     },
     "uncollected.hint_my_pick": {
+      "en": "Record the concerts you attend to see how many of your idol's original songs you've heard live.",
       "ja": "参加ライブを記録すると、担当のオリ曲の回収状況がここに出ます。",
       "ko": "참가한 라이브를 기록하면 담당의 오리지널 곡 회수 현황이 여기에 나와요.",
       "note": "統計 (回収) の画面"
@@ -356,26 +411,31 @@
           "type": "int"
         }
       ],
+      "en": "My idol {collected}/{total}",
       "ja": "担当 {collected}/{total}",
       "ko": "담당 {collected}/{total}",
       "note": "担当の曲の回収した数/全部の数"
     },
     "uncollected.my_pick_note": {
+      "en": "Counts songs whose original version your idol sings. Songs your idol sings only in another version, such as a solo version, aren't included.",
       "ja": "担当がその曲の原曲を歌っているものを数えます。ソロVer. などの ver 違いだけで歌っている曲は入りません。",
       "ko": "담당이 원곡을 부른 곡만 집계해요. 솔로Ver. 등 다른 버전으로만 부른 곡은 들어가지 않아요.",
       "note": "統計 (回収) の画面"
     },
     "uncollected.none": {
+      "en": "No songs left to hear live",
       "ja": "未回収曲はありません",
       "ko": "미회수 곡이 없어요",
       "note": "統計 (回収) の画面"
     },
     "uncollected.performed": {
+      "en": "Songs you can hear live",
       "ja": "回収できる曲",
       "ko": "회수할 수 있는 곡",
       "note": "統計 (回収) の画面"
     },
     "uncollected.performed_footer": {
+      "en": "Songs that have been performed at concerts, most performed first.",
       "ja": "ライブで披露されたことのある曲です。披露の多い順。",
       "ko": "라이브에서 공연된 적이 있는 곡이에요. 공연 횟수가 많은 순.",
       "note": "統計 (回収) の画面"
@@ -387,6 +447,7 @@
           "type": "int"
         }
       ],
+      "en": "Performed ({percent}%)",
       "ja": "披露済み（{percent}%）",
       "ko": "공연된 곡 ({percent}%)",
       "note": "回収率"
@@ -398,6 +459,7 @@
           "type": "string"
         }
       ],
+      "en": "Not heard live: {name}",
       "ja": "{name}の未回収",
       "ko": "{name} 미회수",
       "note": "name はブランドの名前など"
@@ -413,56 +475,67 @@
           "type": "int"
         }
       ],
+      "en": "Not heard live: {name} ({count})",
       "ja": "{name}の未回収 {count}曲",
       "ko": "{name} 미회수 {count}곡",
       "note": "name はブランドの名前など"
     },
     "uncollected.unperformed": {
+      "en": "Songs not performed yet",
       "ja": "まだ披露されていない曲",
       "ko": "아직 공연되지 않은 곡",
       "note": "統計 (回収) の画面"
     },
     "uncollected.unperformed_footer": {
+      "en": "Songs that have never been performed at an in-person concert.",
       "ja": "リアルライブでまだ一度も披露されていない曲です。",
       "ko": "오프라인 라이브에서 아직 한 번도 공연되지 않은 곡이에요.",
       "note": "統計 (回収) の画面"
     },
     "uncollected.variants_note": {
+      "en": "Unit versions, Game Size, and other versions are counted together with the original song. Hearing any one of them live counts as heard live.",
       "ja": "ユニットVer.・Game Size などの ver 違いは原曲にまとめて数えます。どれか 1 つを生で聴けば回収です。",
       "ko": "유닛Ver.·Game Size 등 다른 버전은 원곡에 합쳐서 집계해요. 그중 하나만 라이브에서 들어도 회수로 쳐요.",
       "note": "統計 (回収) の画面"
     },
     "unit.glowsticks": {
+      "en": "glow sticks",
       "ja": "本",
       "ko": "개",
       "note": "折ったサイリウムの本数の単位"
     },
     "unit.performed": {
+      "en": "performances",
       "ja": "回披露",
       "ko": "회 공연",
       "note": "披露回数の単位"
     },
     "unit.shows": {
+      "en": "shows",
       "ja": "公演",
       "ko": "회",
       "note": "出演した公演の数の単位"
     },
     "unit.songs": {
+      "en": "songs",
       "ja": "曲",
       "ko": "곡",
       "note": "数の単位"
     },
     "unit.times": {
+      "en": "times",
       "ja": "回",
       "ko": "회",
       "note": "数の単位"
     },
     "unperformed": {
+      "en": "Not performed yet",
       "ja": "未披露",
       "ko": "미공연",
       "note": "一度も披露されていない曲の札"
     },
     "variants": {
+      "en": "Other versions",
       "ja": "ver違い",
       "ko": "다른 버전",
       "note": "ソロVer. など、同じ原曲の別バージョン"
@@ -474,6 +547,7 @@
           "type": "int"
         }
       ],
+      "en": "Other versions: {count}",
       "ja": "ver違い {count}",
       "ko": "다른 버전 {count}",
       "note": "ソロVer. など、同じ原曲の別バージョンの数"
@@ -485,6 +559,10 @@
           "type": "count"
         }
       ],
+      "en": {
+        "one": "{count} song · Not heard live",
+        "other": "{count} songs · None heard live"
+      },
       "ja": "{count}曲・すべて未回収",
       "ko": "{count}곡·모두 미회수",
       "note": "統計 (回収) の画面"

@@ -6,6 +6,7 @@
   "namespace": "sortmaker",
   "strings": {
     "boards.delete": {
+      "en": "Delete",
       "ja": "削除",
       "ko": "삭제",
       "note": "ソートメーカー・ティアー表"
@@ -17,11 +18,13 @@
           "type": "string"
         }
       ],
+      "en": "Delete “{title}”?",
       "ja": "「{title}」を削除しますか？",
       "ko": "“{title}” 표를 삭제할까요?",
       "note": "title はティアー表の名前"
     },
     "boards.delete_note": {
+      "en": "Touch and hold to delete.",
       "ja": "長押しで削除できます。",
       "ko": "길게 눌러 삭제할 수 있어요.",
       "note": "ソートメーカー・ティアー表"
@@ -41,31 +44,37 @@
           "type": "string"
         }
       ],
+      "en": "{placed} / {total} placed · {date}",
       "ja": "{placed} / {total} 振り分け済み · {date}",
       "ko": "{placed} / {total} 배치함 · {date}",
       "note": "date は保存した日時"
     },
     "boards.title": {
+      "en": "Saved tier lists",
       "ja": "保存したティアー表",
       "ko": "저장한 티어표",
       "note": "ソートメーカー・ティアー表"
     },
     "depth.all": {
+      "en": "Full ranking",
       "ja": "全順位",
       "ko": "전체 순위",
       "note": "ソートメーカー・ティアー表"
     },
     "depth.top10": {
+      "en": "Top 10",
       "ja": "ベスト10",
       "ko": "베스트 10",
       "note": "ソートメーカー・ティアー表"
     },
     "edit.add_tier": {
+      "en": "Add tier",
       "ja": "段を追加",
       "ko": "티어 추가",
       "note": "ソートメーカー・ティアー表"
     },
     "edit.color.a11y": {
+      "en": "Change color",
       "ja": "色を変える",
       "ko": "색 바꾸기",
       "note": "ソートメーカー・ティアー表",
@@ -74,6 +83,7 @@
       ]
     },
     "edit.name": {
+      "en": "List name",
       "ja": "表の名前",
       "ko": "티어표 이름",
       "note": "見出し"
@@ -85,6 +95,7 @@
           "type": "string"
         }
       ],
+      "en": "Used as the heading of the image. Leave it blank to go back to “{title}”.",
       "ja": "画像の見出しになります。空にすると「{title}」に戻ります。",
       "ko": "이미지 제목으로 쓰여요. 비워 두면 “{title}” 이름으로 돌아가요.",
       "note": "title は既定の表の名前"
@@ -96,16 +107,19 @@
           "type": "int"
         }
       ],
+      "en": "The {count} in deleted tiers will go back to Unsorted.",
       "ja": "削除する段にいる {count} 件は未分類に戻ります。",
       "ko": "삭제할 티어에 있는 {count}건은 미분류로 돌아가요.",
       "note": "ソートメーカー・ティアー表"
     },
     "edit.save": {
+      "en": "Save",
       "ja": "保存",
       "ko": "저장",
       "note": "ソートメーカー・ティアー表"
     },
     "edit.tier_name": {
+      "en": "Tier name",
       "ja": "段の名前",
       "ko": "티어 이름",
       "note": "ソートメーカー・ティアー表"
@@ -121,6 +135,10 @@
           "type": "int"
         }
       ],
+      "en": {
+        "one": "Tiers ({count} / {max})",
+        "other": "Tiers ({count} / {max})"
+      },
       "ja": "段 ({count} / {max})",
       "ko": "티어 ({count} / {max})",
       "note": "見出し。今の段の数 / 上限"
@@ -132,6 +150,7 @@
           "type": "int"
         }
       ],
+      "en": "Tap a color tag to change the color. Names can be up to {max} characters (“God”, “Hooked”, “Love”, etc.). Reorder with the three lines on the right, and delete with the red circle on the left.",
       "ja": "色の札をタップすると色が変わります。名前は{max}文字まで (「神」「沼」「好き」など)。右の三本線で並べ替え、左の赤丸で削除できます。",
       "ko": "색 카드를 탭하면 색이 바뀌어요. 이름은 {max}자까지 (“신”, “입덕”, “좋음” 등). 오른쪽 세 줄로 순서를 바꾸고 왼쪽 빨간 동그라미로 삭제할 수 있어요.",
       "note": "ソートメーカー・ティアー表",
@@ -146,6 +165,7 @@
           "type": "int"
         }
       ],
+      "en": "Tap a color tag to change the color. Names can be up to {max} characters (“God”, “Hooked”, “Love”, etc.). Reorder with the up and down arrows, and delete with the trash can.",
       "ja": "色の札をタップすると色が変わります。名前は{max}文字まで (「神」「沼」「好き」など)。上下の矢印で並べ替え、ゴミ箱で削除できます。",
       "ko": "색 카드를 탭하면 색이 바뀌어요. 이름은 {max}자까지 (“신”, “입덕”, “좋음” 등). 위아래 화살표로 순서를 바꾸고 휴지통으로 삭제할 수 있어요.",
       "note": "段の編集の下の説明",
@@ -154,6 +174,7 @@
       ]
     },
     "export.photos_denied": {
+      "en": "Saving to Photos isn't allowed. Allow it under “Photos” in the Settings app.",
       "ja": "写真への保存が許可されていません。設定アプリの「写真」から許可してください。",
       "ko": "사진에 저장할 권한이 없어요. 설정 앱의 “사진”에서 허용해 주세요.",
       "note": "ソートメーカー・ティアー表",
@@ -162,31 +183,37 @@
       ]
     },
     "export.rendering": {
+      "en": "Creating image…",
       "ja": "画像を作っています…",
       "ko": "이미지 만드는 중…",
       "note": "ソートメーカー・ティアー表"
     },
     "export.save": {
+      "en": "Save to Photos",
       "ja": "写真に保存",
       "ko": "사진에 저장",
       "note": "ソートメーカー・ティアー表"
     },
     "export.save_failed": {
+      "en": "Couldn't save. Try again.",
       "ja": "保存できませんでした。もう一度試してください。",
       "ko": "저장하지 못했어요. 다시 시도해 주세요.",
       "note": "ソートメーカー・ティアー表"
     },
     "export.saved": {
+      "en": "Saved to Photos",
       "ja": "写真に保存しました",
       "ko": "사진에 저장했어요",
       "note": "ソートメーカー・ティアー表"
     },
     "export.share": {
+      "en": "Share",
       "ja": "シェア",
       "ko": "공유",
       "note": "ソートメーカー・ティアー表"
     },
     "export.title": {
+      "en": "Make an image",
       "ja": "画像にする",
       "ko": "이미지로 만들기",
       "note": "ソートメーカー・ティアー表"
@@ -198,16 +225,19 @@
           "type": "int"
         }
       ],
+      "en": "The {count} in Unsorted won't be in the image.",
       "ja": "未分類の {count} 件は画像に入りません。",
       "ko": "미분류 {count}건은 이미지에 들어가지 않아요.",
       "note": "ソートメーカー・ティアー表"
     },
     "missing": {
+      "en": "(Not found)",
       "ja": "（見つかりません）",
       "ko": "(찾을 수 없음)",
       "note": "データから無くなった曲・アイドルの名前の代わり"
     },
     "play.choose.a11y": {
+      "en": "I like this one more",
       "ja": "こちらが好き",
       "ko": "이쪽이 더 좋아요",
       "note": "ソートメーカー・ティアー表",
@@ -222,31 +252,40 @@
           "type": "count"
         }
       ],
+      "en": {
+        "one": "{count} of your picks is no longer found after a data update. If that bothers you, start over from setup.",
+        "other": "{count} of your picks are no longer found after a data update. If that bothers you, start over from setup."
+      },
       "ja": "対象のうち {count} 件がデータの更新で見つからなくなりました。気になるときは設定から作り直してください。",
       "ko": "대상 중 {count}건을 데이터 업데이트 후 찾을 수 없게 됐어요. 필요하면 설정에서 다시 만들어 주세요.",
       "note": "ソートメーカー・ティアー表"
     },
     "play.preview": {
+      "en": "Preview",
       "ja": "試聴",
       "ko": "미리 듣기",
       "note": "ソートメーカー・ティアー表"
     },
     "play.preview_stop": {
+      "en": "Stop",
       "ja": "停止",
       "ko": "정지",
       "note": "試聴を止めるボタン"
     },
     "play.provisional": {
+      "en": "Ranking so far",
       "ja": "いまの順位",
       "ko": "현재 순위",
       "note": "ソートメーカー・ティアー表"
     },
     "play.provisional_note": {
+      "en": "A provisional ranking based only on the matchups so far.",
       "ja": "ここまでの対戦で並んだ分だけの暫定順位です。",
       "ko": "지금까지의 대결로 정해진 임시 순위예요.",
       "note": "ソートメーカー・ティアー表"
     },
     "play.question": {
+      "en": "Which do you like more?",
       "ja": "どっちが好き？",
       "ko": "어느 쪽이 더 좋아요?",
       "note": "ソートメーカー・ティアー表"
@@ -262,6 +301,10 @@
           "type": "int"
         }
       ],
+      "en": {
+        "one": "About {count} matchup left · {percent}%",
+        "other": "About {count} matchups left · {percent}%"
+      },
       "ja": "残り約{count}戦 · {percent}%",
       "ko": "약 {count}번 남음 · {percent}%",
       "note": "ソートメーカー・ティアー表"
@@ -273,16 +316,22 @@
           "type": "count"
         }
       ],
+      "en": {
+        "one": "Matchup {count}",
+        "other": "Matchup {count}"
+      },
       "ja": "第{count}戦",
       "ko": "{count}번째 대결",
       "note": "ソートメーカー・ティアー表"
     },
     "play.tie": {
+      "en": "Tie",
       "ja": "引き分け",
       "ko": "무승부",
       "note": "ソートメーカー・ティアー表"
     },
     "play.tie.a11y": {
+      "en": "I like both about the same",
       "ja": "どちらも同じくらい好き",
       "ko": "둘 다 비슷하게 좋아요",
       "note": "ソートメーカー・ティアー表",
@@ -291,41 +340,49 @@
       ]
     },
     "play.undo": {
+      "en": "Go back one",
       "ja": "1つ戻る",
       "ko": "하나 뒤로",
       "note": "直前の答えを取り消すボタン"
     },
     "result.again": {
+      "en": "Play again",
       "ja": "もう一度",
       "ko": "다시 하기",
       "note": "ソートメーカー・ティアー表"
     },
     "result.empty": {
+      "en": "No ranking yet",
       "ja": "まだ順位はありません",
       "ko": "아직 순위가 없어요",
       "note": "ソートメーカー・ティアー表"
     },
     "result.idol_title": {
+      "en": "Your favorite idol ranking",
       "ja": "あなたの好きなアイドルランキング",
       "ko": "내가 좋아하는 아이돌 랭킹",
       "note": "ソートメーカー・ティアー表"
     },
     "result.restart": {
+      "en": "Go back to setup and start over",
       "ja": "設定に戻ってやり直す",
       "ko": "설정으로 돌아가 다시 하기",
       "note": "ソートメーカー・ティアー表"
     },
     "result.restart_confirm": {
+      "en": "Delete this result and start over with the same picks?",
       "ja": "この結果を消して、同じ対象でやり直しますか？",
       "ko": "이 결과를 지우고 같은 대상으로 다시 할까요?",
       "note": "ソートメーカー・ティアー表"
     },
     "result.share": {
+      "en": "Share results",
       "ja": "結果をシェア",
       "ko": "결과 공유",
       "note": "ソートメーカー・ティアー表"
     },
     "result.song_title": {
+      "en": "Your favorite song ranking",
       "ja": "あなたの好きな曲ランキング",
       "ko": "내가 좋아하는 곡 랭킹",
       "note": "ソートメーカー・ティアー表"
@@ -341,16 +398,22 @@
           "type": "count"
         }
       ],
+      "en": {
+        "one": "{scope} · Decided in {count} matchup",
+        "other": "{scope} · Decided in {count} matchups"
+      },
       "ja": "{scope} · {count}戦で決定",
       "ko": "{scope} · {count}번 대결로 결정",
       "note": "scope は対象の説明"
     },
     "result.to_tier": {
+      "en": "Create a tier list from this ranking",
       "ja": "この順位でティアー表をつくる",
       "ko": "이 순위로 티어표 만들기",
       "note": "ソートメーカー・ティアー表"
     },
     "result.undo_last": {
+      "en": "Redo the last matchup",
       "ja": "最後の1戦をやり直す",
       "ko": "마지막 대결 다시 하기",
       "note": "ソートメーカー・ティアー表"
@@ -362,11 +425,13 @@
           "type": "string"
         }
       ],
+      "en": "Full ranking from {scope}",
       "ja": "{scope}から全順位",
       "ko": "{scope} 전체 순위",
       "note": "対象の説明。scope は「シャイニーカラーズ・ソロ曲 28曲」"
     },
     "scope.all_brands": {
+      "en": "All brands",
       "ja": "全ブランド",
       "ko": "전체 브랜드",
       "note": "対象の説明の部品"
@@ -378,11 +443,13 @@
           "type": "string"
         }
       ],
+      "en": "{name} and more",
       "ja": "{name}ほか",
       "ko": "{name} 외",
       "note": "対象の説明の部品。3 人以上を選んだとき、1 人目の名前"
     },
     "scope.separator": {
+      "en": " · ",
       "ja": "・",
       "keep_whitespace": true,
       "ko": " · ",
@@ -395,6 +462,7 @@
           "type": "string"
         }
       ],
+      "en": "Top 10 from {scope}",
       "ja": "{scope}からベスト10",
       "ko": "{scope} 중 베스트 10",
       "note": "対象の説明。scope は「シャイニーカラーズ・ソロ曲 28曲」"
@@ -406,66 +474,79 @@
           "type": "int"
         }
       ],
+      "en": "About {number}",
       "ja": "約{number}",
       "ko": "약 {number}",
       "note": "対戦の回数の目安。右に単位が付く"
     },
     "setup.battles": {
+      "en": "Estimated matchups",
       "ja": "対戦の目安",
       "ko": "예상 대결 수",
       "note": "ソートメーカー・ティアー表"
     },
     "setup.brands": {
+      "en": "Brands",
       "ja": "ブランド",
       "ko": "브랜드",
       "note": "ソートメーカー・ティアー表"
     },
     "setup.brands_note": {
+      "en": "Pick any number · Blank = all brands",
       "ja": "複数選択可 · 空=全ブランド",
       "ko": "여러 개 선택 가능 · 미선택 시 전체 브랜드",
       "note": "ソートメーカー・ティアー表"
     },
     "setup.by_singer": {
+      "en": "Filter by singer",
       "ja": "歌っているアイドルで絞る",
       "ko": "부른 아이돌로 필터",
       "note": "ソートメーカー・ティアー表"
     },
     "setup.depth": {
+      "en": "Ranks to decide",
       "ja": "決める順位",
       "ko": "정할 순위",
       "note": "見出し"
     },
     "setup.depth_all_note": {
+      "en": "Ranks everything",
       "ja": "全部に順位をつけます",
       "ko": "전부 순위를 매겨요",
       "note": "ソートメーカー・ティアー表"
     },
     "setup.depth_top_note": {
+      "en": "Fewer matchups, since only the top ranks are decided",
       "ja": "上位だけ決めるので対戦が少なく済みます",
       "ko": "상위권만 정해서 대결 수가 적어요",
       "note": "ソートメーカー・ティアー表"
     },
     "setup.last_result": {
+      "en": "Last result",
       "ja": "前回の結果",
       "ko": "지난 결과",
       "note": "ソートメーカー・ティアー表"
     },
     "setup.long": {
+      "en": "This one is long. Progress is saved as you go, so you can do it a little at a time.",
       "ja": "長めです。途中保存されるので、少しずつ進めても大丈夫です。",
       "ko": "조금 길어요. 중간에 저장되니 조금씩 해도 괜찮아요.",
       "note": "ソートメーカー・ティアー表"
     },
     "setup.many_idols": {
+      "en": "You can filter Unsorted by name, so you can find and place idols even from the full list.",
       "ja": "未分類は名前で絞り込めるので、全人からでも探して振り分けられます。",
       "ko": "미분류는 이름으로 찾을 수 있어서, 모든 아이돌을 넣어도 찾아서 배치할 수 있어요.",
       "note": "ソートメーカー・ティアー表"
     },
     "setup.many_songs": {
+      "en": "You can filter Unsorted by name, so you can find and place songs even from the full list.",
       "ja": "未分類は名前で絞り込めるので、全曲からでも探して振り分けられます。",
       "ko": "미분류는 이름으로 찾을 수 있어서, 모든 곡을 넣어도 찾아서 배치할 수 있어요.",
       "note": "ソートメーカー・ティアー表"
     },
     "setup.open_result": {
+      "en": "View",
       "ja": "見る",
       "ko": "보기",
       "note": "前回の結果を開くボタン"
@@ -481,41 +562,52 @@
           "type": "count"
         }
       ],
+      "en": {
+        "one": "{percent}% · {count} matchup done",
+        "other": "{percent}% · {count} matchups done"
+      },
       "ja": "{percent}% · {count}戦 済み",
       "ko": "{percent}% · {count}번 대결함",
       "note": "ソートメーカー・ティアー表"
     },
     "setup.remixes": {
+      "en": "Include remixes and other versions",
       "ja": "リミックス・別バージョンも入れる",
       "ko": "리믹스·다른 버전도 포함",
       "note": "ソートメーカー・ティアー表"
     },
     "setup.restart": {
+      "en": "Start over",
       "ja": "最初から始める",
       "ko": "처음부터 시작",
       "note": "ソートメーカー・ティアー表"
     },
     "setup.restart_finished": {
+      "en": "Delete the last result and start a new one?",
       "ja": "前回の結果を消して新しく始めますか？",
       "ko": "지난 결과를 지우고 새로 시작할까요?",
       "note": "ソートメーカー・ティアー表"
     },
     "setup.restart_unfinished": {
+      "en": "Delete your saved progress and start over?",
       "ja": "前回の続きを消して最初から始めますか？",
       "ko": "하던 진행을 지우고 처음부터 시작할까요?",
       "note": "ソートメーカー・ティアー表"
     },
     "setup.resume": {
+      "en": "Resume",
       "ja": "再開",
       "ko": "계속",
       "note": "途中のものを続けるボタン"
     },
     "setup.resume_label": {
+      "en": "Continue",
       "ja": "つづきから",
       "ko": "이어하기",
       "note": "ソートメーカー・ティアー表"
     },
     "setup.singer": {
+      "en": "Singers",
       "ja": "歌唱",
       "ko": "가창",
       "note": "アイドルを選ぶ画面の題",
@@ -524,51 +616,61 @@
       ]
     },
     "setup.singer_clear": {
+      "en": "Clear idol selection",
       "ja": "アイドルの指定を外す",
       "ko": "아이돌 지정 해제",
       "note": "ソートメーカー・ティアー表"
     },
     "setup.singer_none": {
+      "en": "Not specified",
       "ja": "指定なし",
       "ko": "지정 안 함",
       "note": "ソートメーカー・ティアー表"
     },
     "setup.sort_idols_lead": {
+      "en": "Go through the matchups to build your favorite idol ranking. You can stop partway and pick up where you left off.",
       "ja": "対戦を重ねると、あなたの好きなアイドルランキングができあがります。途中でやめても続きから遊べます。",
       "ko": "대결을 거듭하면 내가 좋아하는 아이돌 랭킹이 완성돼요. 중간에 그만둬도 이어서 할 수 있어요.",
       "note": "ソートメーカー・ティアー表"
     },
     "setup.sort_songs_lead": {
+      "en": "Go through the matchups to build your favorite song ranking. You can stop partway and pick up where you left off.",
       "ja": "対戦を重ねると、あなたの好きな曲ランキングができあがります。途中でやめても続きから遊べます。",
       "ko": "대결을 거듭하면 내가 좋아하는 곡 랭킹이 완성돼요. 중간에 그만둬도 이어서 할 수 있어요.",
       "note": "ソートメーカー・ティアー表"
     },
     "setup.sort_title": {
+      "en": "Just pick the one you like more",
       "ja": "2つから好きな方を選ぶだけ",
       "ko": "둘 중 더 좋은 쪽을 고르기만",
       "note": "ソートメーカー・ティアー表"
     },
     "setup.start": {
+      "en": "Start",
       "ja": "はじめる",
       "ko": "시작하기",
       "note": "ソートメーカー・ティアー表"
     },
     "setup.start_tier": {
+      "en": "Create a tier list",
       "ja": "ティアー表をつくる",
       "ko": "티어표 만들기",
       "note": "ソートメーカー・ティアー表"
     },
     "setup.target": {
+      "en": "Picks",
       "ja": "対象",
       "ko": "대상",
       "note": "対象の数の見出し"
     },
     "setup.tier_lead": {
+      "en": "Everything you picked starts in Unsorted. You can freely change the number, names, and colors of the tiers, and save as many lists as you like on your device.",
       "ja": "選んだ対象がぜんぶ未分類に並びます。段の数・名前・色は自由に変えられ、何枚でも端末に保存できます。",
       "ko": "고른 대상이 모두 미분류에 표시돼요. 티어의 수·이름·색은 자유롭게 바꿀 수 있고, 몇 장이든 기기에 저장할 수 있어요.",
       "note": "ソートメーカー・ティアー表"
     },
     "setup.tier_title": {
+      "en": "Sort into tiers and make one image",
       "ja": "段に振り分けて1枚の画像に",
       "ko": "티어로 나눠 이미지 한 장으로",
       "note": "ソートメーカー・ティアー表"
@@ -580,6 +682,7 @@
           "type": "string"
         }
       ],
+      "en": "Loosen the filters so there are at least 2 {unit}.",
       "ja": "2{unit}以上になるように絞り込みをゆるめてください。",
       "ko": "2{unit} 이상이 되도록 필터를 풀어 주세요.",
       "note": "unit は 曲 / 人"
@@ -591,86 +694,103 @@
           "type": "string"
         }
       ],
+      "en": "#1 {name}",
       "ja": "1位 {name}",
       "ko": "1위 {name}",
       "note": "name は曲名かアイドル名"
     },
     "setup.type": {
+      "en": "Song type",
       "ja": "曲の種類",
       "ko": "곡 종류",
       "note": "ソートメーカー・ティアー表"
     },
     "setup.very_long": {
+      "en": "This will take quite a while. Filtering by brand or picking “Top 10” is recommended. Progress is saved as you go, so you can do it a little at a time.",
       "ja": "かなり長くなります。ブランドを絞るか「ベスト10」がおすすめです。途中保存されるので少しずつでも大丈夫です。",
       "ko": "꽤 오래 걸려요. 브랜드를 필터로 줄이거나 “베스트 10”을 추천해요. 중간에 저장되니 조금씩 해도 괜찮아요.",
       "note": "ソートメーカー・ティアー表"
     },
     "share.text": {
+      "en": "Share as text",
       "ja": "テキストでシェア",
       "ko": "텍스트로 공유",
       "note": "ソートメーカー・ティアー表"
     },
     "tier.all_placed": {
+      "en": "Everything is placed",
       "ja": "全部振り分けました",
       "ko": "모두 배치했어요",
       "note": "ソートメーカー・ティアー表"
     },
     "tier.clear": {
+      "en": "Move everything back to Unsorted",
       "ja": "全部を未分類に戻す",
       "ko": "모두 미분류로 되돌리기",
       "note": "ソートメーカー・ティアー表"
     },
     "tier.clear_action": {
+      "en": "Move back to Unsorted",
       "ja": "未分類に戻す",
       "ko": "미분류로 되돌리기",
       "note": "ソートメーカー・ティアー表"
     },
     "tier.clear_confirm": {
+      "en": "Move everything back to Unsorted?",
       "ja": "全部を未分類に戻しますか？",
       "ko": "모두 미분류로 되돌릴까요?",
       "note": "ソートメーカー・ティアー表"
     },
     "tier.drop_here": {
+      "en": "Move here",
       "ja": "ここへ移す",
       "ko": "여기로 옮기기",
       "note": "ソートメーカー・ティアー表"
     },
     "tier.edit": {
+      "en": "Edit name and tiers",
       "ja": "名前と段を編集",
       "ko": "이름과 티어 편집",
       "note": "ソートメーカー・ティアー表"
     },
     "tier.edit_tiers": {
+      "en": "Edit tiers",
       "ja": "段を編集",
       "ko": "티어 편집",
       "note": "ソートメーカー・ティアー表"
     },
     "tier.filter_idols": {
+      "en": "Filter by name",
       "ja": "名前で絞り込み",
       "ko": "이름으로 찾기",
       "note": "入力欄の薄い文字"
     },
     "tier.filter_songs": {
+      "en": "Filter by title or singer",
       "ja": "曲名・歌唱で絞り込み",
       "ko": "곡명·가창으로 찾기",
       "note": "入力欄の薄い文字"
     },
     "tier.how_to": {
+      "en": "Tap to select, then pick a tier with the buttons below, or touch and hold to drag to a tier. Drop on a tag in a tier to insert it to the left. Every change is saved on your device.",
       "ja": "タップで選んで下のボタンで段を選ぶか、長押しでつかんで段まで運んでください。段の中の札の上に落とすと、その左に入ります。変えるたびに端末に保存されます。",
       "ko": "탭해서 고른 뒤 아래 버튼으로 티어를 선택하거나, 길게 눌러 티어로 끌어다 놓으세요. 티어 안의 카드 위에 놓으면 그 왼쪽에 들어가요. 바꿀 때마다 기기에 저장돼요.",
       "note": "ソートメーカー・ティアー表"
     },
     "tier.idol_default": {
+      "en": "Favorite idols tier list",
       "ja": "好きなアイドルティアー表",
       "ko": "좋아하는 아이돌 티어표",
       "note": "名前を付けていない表の名前"
     },
     "tier.idol_title": {
+      "en": "Idol tier list",
       "ja": "アイドルのティアー表",
       "ko": "아이돌 티어표",
       "note": "ソートメーカー・ティアー表"
     },
     "tier.insert_left.a11y": {
+      "en": "Move the selection to the left of this",
       "ja": "選んだものをこの左へ移す",
       "ko": "고른 항목을 이 왼쪽으로 옮기기",
       "note": "ソートメーカー・ティアー表",
@@ -679,6 +799,7 @@
       ]
     },
     "tier.more.a11y": {
+      "en": "More",
       "ja": "その他",
       "ko": "더보기",
       "note": "メニューのボタンの読み上げ"
@@ -690,16 +811,19 @@
           "type": "string"
         }
       ],
+      "en": "Where should “{title}” go?",
       "ja": "「{title}」をどこへ？",
       "ko": "“{title}” 어디로 옮길까요?",
       "note": "title は曲名かアイドル名"
     },
     "tier.no_match": {
+      "en": "No matches",
       "ja": "当てはまるものがありません",
       "ko": "해당하는 항목이 없어요",
       "note": "ソートメーカー・ティアー表"
     },
     "tier.open_detail": {
+      "en": "View details",
       "ja": "詳細を見る",
       "ko": "상세 보기",
       "note": "ソートメーカー・ティアー表",
@@ -708,6 +832,7 @@
       ]
     },
     "tier.reset_to_sort": {
+      "en": "Go back to the sort results",
       "ja": "ソート結果のたたき台に戻す",
       "ko": "소트 결과 초안으로 되돌리기",
       "note": "ソートメーカー・ティアー表"
@@ -723,11 +848,13 @@
           "type": "int"
         }
       ],
+      "en": "{name}: {count}",
       "ja": "{name} {count}件",
       "ko": "{name} {count}건",
       "note": "name は段の名前"
     },
     "tier.select.a11y": {
+      "en": "Select, then pick a tier",
       "ja": "選んでから段を指定",
       "ko": "고른 뒤 티어를 지정",
       "note": "ソートメーカー・ティアー表",
@@ -736,11 +863,13 @@
       ]
     },
     "tier.song_default": {
+      "en": "Favorite songs tier list",
       "ja": "好きな曲ティアー表",
       "ko": "좋아하는 곡 티어표",
       "note": "名前を付けていない表の名前"
     },
     "tier.song_title": {
+      "en": "Song tier list",
       "ja": "曲のティアー表",
       "ko": "곡 티어표",
       "note": "ソートメーカー・ティアー表"
@@ -760,11 +889,13 @@
           "type": "int"
         }
       ],
+      "en": "{scope} · {placed} / {total} placed",
       "ja": "{scope} · {placed} / {total} 振り分け済み",
       "ko": "{scope} · {placed} / {total} 배치함",
       "note": "scope は対象の説明"
     },
     "tier.unplace.a11y": {
+      "en": "Move the selection back to Unsorted",
       "ja": "選んだものを未分類へ戻す",
       "ko": "고른 항목을 미분류로 되돌리기",
       "note": "ソートメーカー・ティアー表",
@@ -773,56 +904,67 @@
       ]
     },
     "tier.unplaced": {
+      "en": "Unsorted",
       "ja": "未分類",
       "ko": "미분류",
       "note": "まだ段に入れていないもの"
     },
     "title.idol": {
+      "en": "Favorite idol sort",
       "ja": "好きなアイドルソート",
       "ko": "좋아하는 아이돌 소트",
       "note": "機能名。2 人ずつ選んで好きな順に並べる"
     },
     "title.song": {
+      "en": "Favorite song sort",
       "ja": "好きな曲ソート",
       "ko": "좋아하는 곡 소트",
       "note": "機能名。2 曲ずつ選んで好きな順に並べる"
     },
     "type.all": {
+      "en": "All-member songs",
       "ja": "全体曲",
       "ko": "전체곡",
       "note": "曲の種類の絞り込み。全員で歌う曲"
     },
     "type.any": {
+      "en": "All",
       "ja": "すべて",
       "ko": "전체",
       "note": "曲の種類の絞り込み"
     },
     "type.solo": {
+      "en": "Solo songs",
       "ja": "ソロ曲",
       "ko": "솔로곡",
       "note": "曲の種類の絞り込み"
     },
     "type.unit": {
+      "en": "Unit songs",
       "ja": "ユニット曲",
       "ko": "유닛곡",
       "note": "曲の種類の絞り込み"
     },
     "unit.battles": {
+      "en": "matchups",
       "ja": "戦",
       "ko": "번",
       "note": "対戦の回数に付く単位"
     },
     "unit.people": {
+      "en": "idols",
       "ja": "人",
       "ko": "명",
       "note": "数の横に付く単位"
     },
     "unit.songs": {
+      "en": "songs",
       "ja": "曲",
       "ko": "곡",
       "note": "数の横に付く単位"
     },
     "unknown.a11y": {
+      "en": "Unknown",
       "ja": "不明",
       "ko": "알 수 없음",
       "note": "データから無くなった曲・アイドルの読み上げ"

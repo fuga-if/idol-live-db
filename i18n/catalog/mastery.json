@@ -6,6 +6,7 @@
   "namespace": "mastery",
   "strings": {
     "all_set": {
+      "en": "Every song has a level",
       "ja": "全部に段階が付いています",
       "ko": "모든 곡에 단계를 정했어요",
       "note": "習熟度の要約。未設定の曲が無いとき",
@@ -14,16 +15,19 @@
       ]
     },
     "axis.cd_series": {
+      "en": "CD series",
       "ja": "CDシリーズ",
       "ko": "CD 시리즈",
       "note": "習熟度の画面"
     },
     "axis.era": {
+      "en": "Era",
       "ja": "年代",
       "ko": "연대",
       "note": "曲のリリース年代"
     },
     "axis.unit": {
+      "en": "Unit",
       "ja": "ユニット",
       "ko": "유닛",
       "note": "習熟度の画面"
@@ -35,31 +39,40 @@
           "type": "count"
         }
       ],
+      "en": {
+        "one": "{count} CD",
+        "other": "{count} CDs"
+      },
       "ja": "{count}枚",
       "ko": "{count}장",
       "note": "CD の枚数"
     },
     "empty.message": {
+      "en": "Try fewer filters.",
       "ja": "絞り込みを緩めてください。",
       "ko": "필터 조건을 줄여 주세요.",
       "note": "習熟度の画面"
     },
     "empty.title": {
+      "en": "No matching groups",
       "ja": "該当するグループがありません",
       "ko": "해당하는 그룹이 없어요",
       "note": "習熟度の画面"
     },
     "filter.a11y": {
+      "en": "Filter",
       "ja": "フィルタ",
       "ko": "필터",
       "note": "習熟度の画面"
     },
     "filter.all_brands": {
+      "en": "All",
       "ja": "全て",
       "ko": "전체",
       "note": "ブランドで絞らない"
     },
     "group.bulk.a11y": {
+      "en": "Change all at once",
       "ja": "まとめて変える",
       "ko": "한꺼번에 바꾸기",
       "note": "習熟度の画面"
@@ -71,16 +84,22 @@
           "type": "count"
         }
       ],
+      "en": {
+        "one": "This {count} song",
+        "other": "All {count} songs"
+      },
       "ja": "この {count} 曲すべて",
       "ko": "이 {count}곡 모두",
       "note": "メニューの見出し"
     },
     "group.bulk_clear": {
+      "en": "Reset to not set",
       "ja": "未設定に戻す",
       "ko": "미설정으로 되돌리기",
       "note": "習熟度の画面"
     },
     "group.bulk_set": {
+      "en": "Set all",
       "ja": "まとめて付ける",
       "ko": "한꺼번에 설정",
       "note": "グループの行を右スワイプしたときのボタン",
@@ -95,11 +114,16 @@
           "type": "count"
         }
       ],
+      "en": {
+        "one": "Only the {count} song not set",
+        "other": "Only the {count} songs not set"
+      },
       "ja": "未設定の {count} 曲だけ",
       "ko": "미설정 {count}곡만",
       "note": "メニューの見出し"
     },
     "group.empty.message": {
+      "en": "Remove the level filter.",
       "ja": "段階の絞り込みを外してください。",
       "ko": "단계 필터를 해제해 주세요.",
       "note": "習熟度の画面",
@@ -108,11 +132,13 @@
       ]
     },
     "group.empty.title": {
+      "en": "No matching songs",
       "ja": "該当する曲がありません",
       "ko": "해당하는 곡이 없어요",
       "note": "習熟度の画面"
     },
     "group.row_hint.a11y": {
+      "en": "Tap to go up 1 level. Swipe left on the row to pick a level.",
       "ja": "押すと 1 段上がります。行を左スワイプすると段を選べます",
       "ko": "누르면 한 단계 올라가요. 줄을 왼쪽으로 밀면 단계를 고를 수 있어요",
       "note": "習熟度の画面",
@@ -131,16 +157,22 @@
           "type": "count"
         }
       ],
+      "en": {
+        "one": "{shown} / {count} song",
+        "other": "{shown} / {count} songs"
+      },
       "ja": "{shown} / {count}曲",
       "ko": "{shown} / {count}곡",
       "note": "絞り込み中の曲数 / 全部の曲数"
     },
     "group.songs": {
+      "en": "Songs",
       "ja": "収録曲",
       "ko": "수록곡",
       "note": "習熟度の画面"
     },
     "group.summary": {
+      "en": "Familiarity for this group",
       "ja": "このグループの習熟度",
       "ko": "이 그룹의 숙련도",
       "note": "習熟度の画面"
@@ -156,11 +188,16 @@
           "type": "string"
         }
       ],
+      "en": {
+        "one": "{count} song set to “{level}”",
+        "other": "{count} songs set to “{level}”"
+      },
       "ja": "{count}曲を「{level}」に",
       "ko": "{count}곡 → “{level}”",
       "note": "まとめて変えたあとの知らせ"
     },
     "groups": {
+      "en": "By group",
       "ja": "グループ別",
       "ko": "그룹별",
       "note": "習熟度の画面"
@@ -172,6 +209,10 @@
           "type": "count"
         }
       ],
+      "en": {
+        "one": "{count} group",
+        "other": "{count} groups"
+      },
       "ja": "{count} 件",
       "ko": "{count}건",
       "note": "グループの数",
@@ -186,6 +227,7 @@
           "type": "int"
         }
       ],
+      "en": "{n} groups",
       "ja": "{n} 件",
       "ko": "{n}건",
       "note": "グループの数。Android は桁区切りを付けずに出す",
@@ -194,6 +236,7 @@
       ]
     },
     "heard.a11y": {
+      "en": "Heard live",
       "ja": "現地で聴いた",
       "ko": "현장에서 들음",
       "note": "習熟度の画面"
@@ -205,6 +248,7 @@
           "type": "int"
         }
       ],
+      "en": "Heard live: {count}",
       "ja": "聴いた {count}",
       "ko": "들은 곡 {count}",
       "note": "現地で聴いた曲の数"
@@ -216,6 +260,7 @@
           "type": "int"
         }
       ],
+      "en": "Heard live, not set: {count}",
       "ja": "聴いたのに未設定 {count}",
       "ko": "들었지만 미설정 {count}",
       "note": "現地で聴いたのに段階を付けていない曲の数"
@@ -231,6 +276,10 @@
           "type": "count"
         }
       ],
+      "en": {
+        "one": "{level}: {count} song",
+        "other": "{level}: {count} songs"
+      },
       "ja": "{level} {count} 曲",
       "ko": "{level} {count}곡",
       "note": "level はいちばん上の段の名前 (利用者が決める)",
@@ -249,6 +298,7 @@
           "type": "int"
         }
       ],
+      "en": "{level}: {n} songs",
       "ja": "{level} {n} 曲",
       "ko": "{level} {n}곡",
       "note": "level はいちばん上の段の名前 (利用者が決める)。Android は桁区切りを付けずに出す",
@@ -263,6 +313,7 @@
           "type": "string"
         }
       ],
+      "en": "Filter by name ({axis})",
       "ja": "{axis}名で絞り込み",
       "ko": "{axis} 이름으로 찾기",
       "note": "axis は CDシリーズ・ユニット・年代"
@@ -274,6 +325,10 @@
           "type": "count"
         }
       ],
+      "en": {
+        "one": "/ {count} song",
+        "other": "/ {count} songs"
+      },
       "ja": "/ {count}曲",
       "ko": "/ {count}곡",
       "note": "左に付けた曲数が大きく出る",
@@ -288,6 +343,7 @@
           "type": "int"
         }
       ],
+      "en": "/ {n} songs",
       "ja": "/ {n}曲",
       "ko": "/ {n}곡",
       "note": "左に付けた曲数が大きく出る。Android は桁区切りを付けずに出す",
@@ -296,46 +352,55 @@
       ]
     },
     "progress": {
+      "en": "Progress",
       "ja": "進み具合",
       "ko": "진행도",
       "note": "習熟度の画面"
     },
     "progress.all": {
+      "en": "All",
       "ja": "すべて",
       "ko": "전체",
       "note": "進み具合で絞らない"
     },
     "progress.complete": {
+      "en": "Done",
       "ja": "完了",
       "ko": "완료",
       "note": "習熟度の画面"
     },
     "progress.has_unset": {
+      "en": "Some not set",
       "ja": "未設定あり",
       "ko": "미설정 있음",
       "note": "習熟度の画面"
     },
     "progress.heard_unset": {
+      "en": "Heard live, not set",
       "ja": "聴いたのに未設定",
       "ko": "들었지만 미설정",
       "note": "習熟度の画面"
     },
     "progress.untouched": {
+      "en": "Not started",
       "ja": "手つかず",
       "ko": "손대지 않음",
       "note": "習熟度の画面"
     },
     "scale.add": {
+      "en": "Add level",
       "ja": "段を追加",
       "ko": "단계 추가",
       "note": "習熟度の画面"
     },
     "scale.apply": {
+      "en": "Set to this level",
       "ja": "この段階にする",
       "ko": "이 단계로 하기",
       "note": "習熟度の画面"
     },
     "scale.footer": {
+      "en": "The number on the right is how many songs are at that level now. Only the top level can be deleted.",
       "ja": "右の数字はいまその段にある曲数。削除できるのは最上段だけです。",
       "ko": "오른쪽 숫자는 지금 그 단계에 있는 곡 수예요. 맨 위 단계만 삭제할 수 있어요.",
       "note": "習熟度の画面",
@@ -344,6 +409,7 @@
       ]
     },
     "scale.invalid": {
+      "en": "Levels can't be blank or share the same name.",
       "ja": "空の段と同じ名前の段は置けません。",
       "ko": "빈 단계나 이름이 같은 단계는 둘 수 없어요.",
       "note": "習熟度の画面",
@@ -352,6 +418,7 @@
       ]
     },
     "scale.name_prompt": {
+      "en": "Level name",
       "ja": "段の名前",
       "ko": "단계 이름",
       "note": "習熟度の画面",
@@ -360,6 +427,7 @@
       ]
     },
     "scale.order": {
+      "en": "Builds up from the bottom",
       "ja": "下から順に積み上がる",
       "ko": "아래부터 차례로 쌓여요",
       "note": "習熟度の画面",
@@ -368,6 +436,7 @@
       ]
     },
     "scale.preset": {
+      "en": "Presets",
       "ja": "プリセット",
       "ko": "프리셋",
       "note": "習熟度の画面",
@@ -376,6 +445,7 @@
       ]
     },
     "scale.preset_footer": {
+      "en": "Keep labels short so they aren't cut off when you swipe in the list.",
       "ja": "どのラベルも 4 文字以内にしておくと、一覧のスワイプで切れずに出ます。",
       "ko": "라벨을 4자 이내로 하면 목록을 밀었을 때 잘리지 않고 보여요.",
       "note": "習熟度の画面",
@@ -384,6 +454,7 @@
       ]
     },
     "scale.remove_top.a11y": {
+      "en": "Delete top level",
       "ja": "最上段を削除",
       "ko": "맨 위 단계 삭제",
       "note": "習熟度の画面",
@@ -392,6 +463,7 @@
       ]
     },
     "scale.revert": {
+      "en": "Undo",
       "ja": "元に戻す",
       "ko": "되돌리기",
       "note": "習熟度の画面",
@@ -410,11 +482,16 @@
           "type": "string"
         }
       ],
+      "en": {
+        "one": "{count} song will move to “{level}”. No records are deleted.",
+        "other": "{count} songs will move to “{level}”. No records are deleted."
+      },
       "ja": "{count} 曲が「{level}」に移ります。記録は消えません。",
       "ko": "{count}곡이 “{level}” 단계로 옮겨져요. 기록은 지워지지 않아요.",
       "note": "段を減らすときの注意"
     },
     "scale.title": {
+      "en": "Familiarity levels",
       "ja": "習熟度の段階",
       "ko": "숙련도 단계",
       "note": "習熟度の画面",
@@ -423,11 +500,13 @@
       ]
     },
     "scale.top": {
+      "en": "Top level",
       "ja": "最上段",
       "ko": "맨 위",
       "note": "段の名前が引けないときの代わり"
     },
     "set_songs": {
+      "en": "Songs with a level",
       "ja": "段階を付けた曲",
       "ko": "단계를 정한 곡",
       "note": "習熟度の画面"
@@ -439,41 +518,52 @@
           "type": "count"
         }
       ],
+      "en": {
+        "one": "{count} song",
+        "other": "{count} songs"
+      },
       "ja": "{count}曲",
       "ko": "{count}곡",
       "note": "習熟度の画面"
     },
     "sort": {
+      "en": "Sort",
       "ja": "並び",
       "ko": "정렬",
       "note": "習熟度の画面"
     },
     "sort.name": {
+      "en": "Name",
       "ja": "名前順",
       "ko": "이름순",
       "note": "習熟度の画面"
     },
     "sort.progress_asc": {
+      "en": "Progress: low to high",
       "ja": "進み具合が低い順",
       "ko": "진행도 낮은 순",
       "note": "習熟度の画面"
     },
     "sort.progress_desc": {
+      "en": "Progress: high to low",
       "ja": "進み具合が高い順",
       "ko": "진행도 높은 순",
       "note": "習熟度の画面"
     },
     "sort.song_count": {
+      "en": "Song count",
       "ja": "曲数順",
       "ko": "곡 수순",
       "note": "習熟度の画面"
     },
     "summary": {
+      "en": "Your familiarity",
       "ja": "あなたの習熟度",
       "ko": "나의 숙련도",
       "note": "習熟度の画面"
     },
     "title": {
+      "en": "Familiarity",
       "ja": "習熟度",
       "ko": "숙련도",
       "note": "習熟度の画面"
@@ -485,6 +575,7 @@
           "type": "int"
         }
       ],
+      "en": "Not set: {count}",
       "ja": "未設定 {count}",
       "ko": "미설정 {count}",
       "note": "グループの行の下の段",
@@ -493,6 +584,7 @@
       ]
     },
     "write.bulk": {
+      "en": "Recording familiarity in bulk",
       "ja": "習熟度のまとめての記録",
       "ko": "숙련도 일괄 기록",
       "note": "失敗の知らせに入る操作の名前",
@@ -501,6 +593,7 @@
       ]
     },
     "write.scale": {
+      "en": "Saving the familiarity levels",
       "ja": "習熟度の段階の保存",
       "ko": "숙련도 단계 저장",
       "note": "失敗の知らせに入る操作の名前",
@@ -509,11 +602,13 @@
       ]
     },
     "write.set": {
+      "en": "Recording familiarity",
       "ja": "習熟度の記録",
       "ko": "숙련도 기록",
       "note": "失敗の知らせに入る操作の名前"
     },
     "write.undo": {
+      "en": "Undoing the familiarity change",
       "ja": "習熟度の取り消し",
       "ko": "숙련도 되돌리기",
       "note": "失敗の知らせに入る操作の名前"

@@ -6,11 +6,13 @@
   "namespace": "articles",
   "strings": {
     "body.action.edit": {
+      "en": "Edit article",
       "ja": "記事を編集",
       "ko": "글 편집",
       "note": "記事の下のボタン"
     },
     "body.action.history": {
+      "en": "Edit history",
       "ja": "編集履歴",
       "ko": "편집 기록",
       "note": "記事の下のボタン"
@@ -26,91 +28,109 @@
           "type": "int"
         }
       ],
+      "en": "Revisions: {revisions} · Writers: {editors}. Text copied from other sites isn't allowed.",
       "ja": "{revisions} 版・{editors} 人が書いています。他のサイトからの写しは載せません。",
       "ko": "{revisions}개 판 · {editors}명이 썼어요. 다른 사이트의 글을 베껴 싣지 않아요.",
       "note": "記事の下の注意。版の数と書いた人の数"
     },
     "editor.body": {
+      "en": "Body",
       "ja": "本文",
       "ko": "본문",
       "note": "段落の種類を変えるボタン"
     },
     "editor.conflict.message": {
+      "en": "Your text is still in your draft. If you reload the current revision, what you wrote will be deleted.",
       "ja": "あなたの文は下書きに残っています。今の版を読み込み直すと、書いた文は消えます。",
       "ko": "내 글은 임시 저장에 남아 있어요. 지금 판을 다시 불러오면 쓴 글이 사라져요.",
       "note": "記事の画面"
     },
     "editor.conflict.overwrite": {
+      "en": "Overwrite with my text",
       "ja": "自分の文で上書きする",
       "ko": "내 글로 덮어쓰기",
       "note": "記事の画面"
     },
     "editor.conflict.reload": {
+      "en": "Reload current revision",
       "ja": "今の版を読み込み直す",
       "ko": "지금 판 다시 불러오기",
       "note": "記事の画面"
     },
     "editor.conflict.reopen": {
+      "en": "Your edit overlapped with someone else's. Close this and open it again.",
       "ja": "ほかの人の書き換えと重なりました。もう一度開き直してください。",
       "ko": "다른 사람의 편집과 겹쳤어요. 다시 열어 주세요.",
       "note": "記事の画面"
     },
     "editor.conflict.title": {
+      "en": "Someone else edited this first",
       "ja": "先にほかの人が書き換えていました",
       "ko": "다른 사람이 먼저 고쳤어요",
       "note": "記事の画面"
     },
     "editor.failed.offline": {
+      "en": "Couldn't connect. Try again somewhere with a better signal.",
       "ja": "通信できませんでした。電波のよいところでもう一度試してください。",
       "ko": "연결하지 못했어요. 통신이 잘되는 곳에서 다시 시도해 주세요.",
       "note": "記事の画面"
     },
     "editor.failed.retry": {
+      "en": "Couldn't publish. Try again.",
       "ja": "公開できませんでした。もう一度試してください。",
       "ko": "공개하지 못했어요. 다시 시도해 주세요.",
       "note": "記事の画面"
     },
     "editor.failed.title": {
+      "en": "Couldn't publish",
       "ja": "公開できませんでした",
       "ko": "공개하지 못했어요",
       "note": "記事の画面"
     },
     "editor.heading": {
+      "en": "Subheading",
       "ja": "小見出し",
       "ko": "소제목",
       "note": "段落の種類を変えるボタン"
     },
     "editor.link": {
+      "en": "Link",
       "ja": "リンク",
       "ko": "링크",
       "note": "記事の画面"
     },
     "editor.list": {
+      "en": "Bulleted list",
       "ja": "箇条書き",
       "ko": "글머리표",
       "note": "段落の種類を変えるボタン"
     },
     "editor.publishing": {
+      "en": "Publishing",
       "ja": "公開中",
       "ko": "공개하는 중",
       "note": "公開の処理をしている間"
     },
     "editor.resumed": {
+      "en": "Continuing from your unfinished draft.",
       "ja": "書きかけの下書きから続けています。",
       "ko": "쓰던 임시 저장 글에서 이어 쓰고 있어요.",
       "note": "記事の画面"
     },
     "editor.rule": {
+      "en": "Don't copy from other sites (encyclopedias, wikis, blogs) or quote lyrics. Your edit stays in the history under your name.",
       "ja": "他のサイト（百科事典・Wiki・ブログ）からの写しと、歌詞の引用は書けません。編集はあなたの名前で履歴に残ります。",
       "ko": "다른 사이트 (백과사전·Wiki·블로그)의 글을 베끼거나 가사를 인용할 수 없어요. 편집은 내 이름으로 기록에 남아요.",
       "note": "記事の画面"
     },
     "editor.summary": {
+      "en": "What you changed (optional)",
       "ja": "変えたところ（任意）",
       "ko": "바꾼 부분 (선택)",
       "note": "編集の要約を書く欄"
     },
     "editor.summary_prompt": {
+      "en": "Example: Added the origin",
       "ja": "例: 由来を書き足した",
       "ko": "예: 유래를 덧붙임",
       "note": "記事の画面"
@@ -122,56 +142,67 @@
           "type": "string"
         }
       ],
+      "en": "Article: {name}",
       "ja": "「{name}」の記事",
       "ko": "“{name}” 글",
       "note": "画面の題。name は曲・アイドル・タグなどの名前"
     },
     "editor.unlink": {
+      "en": "Remove link",
       "ja": "リンクを外す",
       "ko": "링크 해제",
       "note": "記事の画面"
     },
     "empty.action": {
+      "en": "Start writing",
       "ja": "最初に書く",
       "ko": "첫 글 쓰기",
       "note": "記事が無いときのボタン。編集の画面を開く"
     },
     "empty.message": {
+      "en": "Want to write the first sentence?",
       "ja": "最初の一文を書いてみませんか。",
       "ko": "첫 문장을 써 볼까요?",
       "note": "記事が無いときの誘い"
     },
     "empty.sign_up_note": {
+      "en": "You need to sign up to write.",
       "ja": "書くにはユーザー登録が要ります。",
       "ko": "글을 쓰려면 사용자 등록이 필요해요.",
       "note": "記事が無いときのカードの下の注意"
     },
     "empty.title.event": {
+      "en": "No article for this concert yet",
       "ja": "このライブの記事はまだありません",
       "ko": "이 라이브의 글이 아직 없어요",
       "note": "記事が無いときの見出し。imas-core の article_empty_title と同じ文言にする (テストが見る)"
     },
     "empty.title.idol": {
+      "en": "No article for this idol yet",
       "ja": "このアイドルの記事はまだありません",
       "ko": "이 아이돌의 글이 아직 없어요",
       "note": "記事が無いときの見出し。imas-core の article_empty_title と同じ文言にする (テストが見る)"
     },
     "empty.title.song": {
+      "en": "No article for this song yet",
       "ja": "この曲の記事はまだありません",
       "ko": "이 곡의 글이 아직 없어요",
       "note": "記事が無いときの見出し。imas-core の article_empty_title と同じ文言にする (テストが見る)"
     },
     "empty.title.tag": {
+      "en": "No article for this tag yet",
       "ja": "このタグの記事はまだありません",
       "ko": "이 태그의 글이 아직 없어요",
       "note": "記事が無いときの見出し。imas-core の article_empty_title と同じ文言にする (テストが見る)"
     },
     "empty.title.term": {
+      "en": "No article for this term yet",
       "ja": "この言葉の記事はまだありません",
       "ko": "이 말의 글이 아직 없어요",
       "note": "記事が無いときの見出し。imas-core の article_empty_title と同じ文言にする (テストが見る)"
     },
     "empty.title.unit": {
+      "en": "No article for this unit yet",
       "ja": "このユニットの記事はまだありません",
       "ko": "이 유닛의 글이 아직 없어요",
       "note": "記事が無いときの見出し。imas-core の article_empty_title と同じ文言にする (テストが見る)"
@@ -187,86 +218,103 @@
           "type": "int"
         }
       ],
+      "en": "Total: {total} · With articles: {written}",
       "ja": "{total} 語・記事あり {written} 語",
       "ko": "{total}개 · 글 있음 {written}개",
       "note": "言葉・タグの数と、そのうち記事があるもの"
     },
     "glossary.empty.title": {
+      "en": "Nothing here yet",
       "ja": "まだありません",
       "ko": "아직 없어요",
       "note": "記事の画面"
     },
     "glossary.empty_term.message": {
+      "en": "Write [[term]] in an article, and it appears here.",
       "ja": "記事の中で [[言葉]] と書くと、ここに並びます。",
       "ko": "글에 [[용어]]처럼 쓰면 여기에 표시돼요.",
       "note": "記事の画面"
     },
     "glossary.empty_term.title": {
+      "en": "No term pages yet",
       "ja": "まだ言葉のページはありません",
       "ko": "아직 용어 페이지가 없어요",
       "note": "記事の画面"
     },
     "glossary.load_failed": {
+      "en": "Couldn't load",
       "ja": "読み込めませんでした",
       "ko": "불러오지 못했어요",
       "note": "記事の画面"
     },
     "glossary.tab_idol": {
+      "en": "Idols",
       "ja": "アイドル",
       "ko": "아이돌",
       "note": "切り替え"
     },
     "glossary.tab_song": {
+      "en": "Songs",
       "ja": "曲",
       "ko": "곡",
       "note": "切り替え (曲 / アイドル / ユニット / 言葉)"
     },
     "glossary.tab_term": {
+      "en": "Terms",
       "ja": "言葉",
       "ko": "용어",
       "note": "切り替え"
     },
     "glossary.tab_unit": {
+      "en": "Units",
       "ja": "ユニット",
       "ko": "유닛",
       "note": "切り替え"
     },
     "glossary.title": {
+      "en": "Glossary",
       "ja": "用語辞典",
       "ko": "용어 사전",
       "note": "画面の題・開くボタンの読み上げ"
     },
     "glossary.unit_idol": {
+      "en": "idols",
       "ja": "人",
       "ko": "명",
       "note": "タグが付いたアイドルの数のすぐ後ろに付く単位"
     },
     "glossary.unit_song": {
+      "en": "songs",
       "ja": "曲",
       "ko": "곡",
       "note": "タグが付いた曲の数のすぐ後ろに付く単位"
     },
     "glossary.unit_unit": {
+      "en": "units",
       "ja": "組",
       "ko": "팀",
       "note": "タグが付いたユニットの数のすぐ後ろに付く単位"
     },
     "history.empty": {
+      "en": "No revisions yet",
       "ja": "まだ版がありません",
       "ko": "아직 판이 없어요",
       "note": "記事の画面"
     },
     "history.hidden": {
+      "en": "Revision hidden by the app team",
       "ja": "運営が伏せた版",
       "ko": "운영진이 숨긴 판",
       "note": "記事の画面"
     },
     "history.load_failed": {
+      "en": "Couldn't load the history",
       "ja": "履歴を読み込めませんでした",
       "ko": "기록을 불러오지 못했어요",
       "note": "記事の画面"
     },
     "history.older": {
+      "en": "Older revisions",
       "ja": "もっと古い版",
       "ko": "더 오래된 판",
       "note": "記事の画面"
@@ -278,16 +326,19 @@
           "type": "int"
         }
       ],
+      "en": "Restored revision {id}",
       "ja": "版 {id} に戻した",
       "ko": "판 {id} 내용으로 되돌림",
       "note": "id は版の番号"
     },
     "history.section": {
+      "en": "Revisions",
       "ja": "版",
       "ko": "판",
       "note": "記事の版 (リビジョン) の一覧の見出し"
     },
     "history.title": {
+      "en": "Edit history",
       "ja": "編集履歴",
       "ko": "편집 기록",
       "note": "記事の画面",
@@ -296,21 +347,25 @@
       ]
     },
     "link.idol_tags": {
+      "en": "Idol tags",
       "ja": "アイドルのタグ",
       "ko": "아이돌 태그",
       "note": "記事の画面"
     },
     "link.search": {
+      "en": "Search terms and tags",
       "ja": "言葉やタグを探す",
       "ko": "용어·태그 찾기",
       "note": "記事の画面"
     },
     "link.song_tags": {
+      "en": "Song tags",
       "ja": "曲のタグ",
       "ko": "곡 태그",
       "note": "記事の画面"
     },
     "link.term_note": {
+      "en": "You can link to it even if there's no article yet",
       "ja": "まだ記事が無くてもリンクできます",
       "ko": "아직 글이 없어도 링크할 수 있어요",
       "note": "記事の画面"
@@ -322,86 +377,103 @@
           "type": "string"
         }
       ],
+      "en": "“{term}” page",
       "ja": "「{term}」のページ",
       "ko": "“{term}” 페이지",
       "note": "記事の画面"
     },
     "link.term_section": {
+      "en": "Term pages",
       "ja": "言葉のページ",
       "ko": "용어 페이지",
       "note": "見出し"
     },
     "link.title": {
+      "en": "Choose a link",
       "ja": "リンク先を選ぶ",
       "ko": "링크할 곳 고르기",
       "note": "記事の画面"
     },
     "link.unit_tags": {
+      "en": "Unit tags",
       "ja": "ユニットのタグ",
       "ko": "유닛 태그",
       "note": "記事の画面"
     },
     "links.linked_from": {
+      "en": "Articles that link here",
       "ja": "ここにリンクしている記事",
       "ko": "여기로 연결된 글",
       "note": "記事の下の節"
     },
     "links.related": {
+      "en": "Articles linking to the same terms",
       "ja": "同じ言葉につながる記事",
       "ko": "같은 말로 이어진 글",
       "note": "記事の下の節"
     },
     "load_error.action": {
+      "en": "Try again",
       "ja": "もう一度",
       "ko": "다시 시도",
       "note": "読み込みに失敗したときのボタン"
     },
     "load_error.title": {
+      "en": "Couldn't load the article",
       "ja": "記事を読み込めませんでした",
       "ko": "글을 불러오지 못했어요",
       "note": "記事の読み込みに失敗したとき"
     },
     "reading.header": {
+      "en": "Reading",
       "ja": "読みもの",
       "ko": "읽을거리",
       "note": "曲・アイドル・ユニット・ライブの詳細の節の見出し。その対象の記事 (みんなで書く) が入る"
     },
     "revision.body": {
+      "en": "This revision",
       "ja": "この版の本文",
       "ko": "이 판의 본문",
       "note": "切り替え"
     },
     "revision.diff": {
+      "en": "Changes",
       "ja": "前の版との違い",
       "ko": "이전 판과 비교",
       "note": "切り替え"
     },
     "revision.failed.conflict": {
+      "en": "Someone else edited this first. Close the history and open it again.",
       "ja": "ほかの人が先に書き換えました。履歴を開き直してください。",
       "ko": "다른 사람이 먼저 고쳤어요. 기록을 다시 열어 주세요.",
       "note": "記事の画面"
     },
     "revision.failed.retry": {
+      "en": "Couldn't restore. Try again.",
       "ja": "戻せませんでした。もう一度試してください。",
       "ko": "되돌리지 못했어요. 다시 시도해 주세요.",
       "note": "記事の画面"
     },
     "revision.failed.title": {
+      "en": "Couldn't restore",
       "ja": "戻せませんでした",
       "ko": "되돌리지 못했어요",
       "note": "記事の画面"
     },
     "revision.revert": {
+      "en": "Restore this revision",
       "ja": "この版に戻す",
       "ko": "이 판으로 되돌리기",
       "note": "記事の画面"
     },
     "revision.revert_note": {
+      "en": "This revision's text is added as a new revision. Earlier revisions stay in the history.",
       "ja": "この版の本文を、新しい版として積みます。今までの版は履歴に残ります。",
       "ko": "이 판의 본문을 새 판으로 추가해요. 지금까지의 판은 기록에 남아요.",
       "note": "記事の画面"
     },
     "revision.reverting": {
+      "en": "Restoring",
       "ja": "戻しています",
       "ko": "되돌리는 중",
       "note": "記事の画面"
@@ -413,11 +485,13 @@
           "type": "core"
         }
       ],
+      "en": "Revision by {editor}",
       "ja": "{editor} の版",
       "ko": "{editor} 판",
       "note": "editor は書いた人の名前"
     },
     "tab": {
+      "en": "Article",
       "ja": "記事",
       "ko": "글",
       "note": "タグ詳細の切り替え (記事 / 付いた曲)"
