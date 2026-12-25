@@ -26,6 +26,11 @@ const ROTATION_DAYS: i64 = 14;
 /// 埋める。k を使う日の翌日に k-1 を使うと 2 日続けて同じお題が出るので、隣り合う数は離して置く。
 const FILL_ORDER: [i64; ROTATION_DAYS as usize] = [0, 7, 3, 10, 5, 12, 8, 4, 11, 6, 13, 9, 2, 1];
 
+/// 投稿の文に入れるお題の数。
+const POST_PICKS: usize = 3;
+/// X の 1 投稿の上限 (数え方は `x_length`)。
+const POST_MAX_LENGTH: usize = 280;
+
 const HOUR_MS: i64 = 3_600_000;
 const DAY_MS: i64 = 24 * HOUR_MS;
 /// `0001-01-01` を 1 とする通し日 (Python の `date.toordinal`) と epoch 日の差。
@@ -81,7 +86,7 @@ pub struct DailyPollPost {
     pub taken_at_label: String,
     /// 載せるお題がある画像だけ。並び順のまま投稿する。
     pub sheets: Vec<DailyPollSheet>,
-    /// 投稿の文 (最後の行が URL)。
+    /// 投稿の文。
     pub text: String,
 }
 
@@ -124,7 +129,7 @@ pub fn daily_poll_post(polls: &[DailyPollInput], removed: &[String], now_ms: i64
     DailyPollPost {
         taken_at_label: format!("{month}/{date} {} の時点", clock(now_ms)),
         sheets,
-        text: post_text(&selection),
+        text: post_text(&selection, &format!("{month}/{date}"), now_ms),
     }
 }
 
@@ -283,44 +288,94 @@ fn month_and_day(day: &str) -> (u32, u32) {
 
 // ── 投稿の文 ───────────────────────────────────────────
 
-/// X に出す文。件数や票数は入れない。
-fn post_text(selection: &Selection) -> String {
-    let quotable = |polls: &[&'_ Candidate]| -> Vec<usize> {
-        (0..polls.len()).filter(|i| is_quotable(&polls[*i].title)).collect()
-    };
-    let today: Vec<_> = quotable(&selection.today).into_iter().map(|i| selection.today[i]).collect();
-    let evening = today.iter().filter(|c| {
-        let (hour, _) = hour_and_minute(c.poll.ends_at_ms);
-        hour >= 18 || hour == 0
-    });
-    let tonight = evening.max_by_key(|c| (c.poll.votes, &c.poll.id)).or(today.last());
-    let lead = if let Some(c) = tonight {
-        format!("{}、今日までです。ほかのお題もどうぞ。", quote(&c.title))
-    } else if let Some(i) = quotable(&selection.new).first() {
-        format!("{}が新しく来ました。ほかのお題もどうぞ。", quote(&selection.new[*i].title))
-    } else {
-        "受付中のお題です。気になるものがあればどうぞ。".into()
-    };
-    format!("{lead}\n{WEB_ORIGIN}/polls/")
+/// X に出す文 (2026-12-25 に fuga が決めた形)。題は画像のとおりに写し、件数や票数は入れない。
+fn post_text(selection: &Selection, day_label: &str, now_ms: i64) -> String {
+    let titles: Vec<&str> = post_picks(selection, day_label, now_ms).iter().map(|c| c.title.as_str()).collect();
+    compose(&titles, day_label)
 }
 
-/// 題を文に入れてよいか。知らない人への通知・別のリンク・タグになってしまう題は引用しない。
-fn is_quotable(title: &str) -> bool {
+fn compose(titles: &[&str], day_label: &str) -> String {
+    let mut blocks = vec!["【開催中のお題一覧】".to_string(), format!("{day_label} 時点の開催中お題です")];
+    if !titles.is_empty() {
+        blocks.push(titles.iter().map(|t| format!("・{t}")).collect::<Vec<_>>().join("\n"));
+    }
+    blocks.push("投票お願いします！".into());
+    blocks.push(format!("{WEB_ORIGIN}/polls/"));
+    blocks.push("#アイドルライブDB".into());
+    blocks.join("\n\n")
+}
+
+/// 文に入れるお題。今夜締め切るもの (18 時以降) から先に、足りなければ新しいお題などから足す。
+/// 先の 2 つが曲のお題だけ・アイドルのお題だけなら、3 つ目はもう一方から選ぶ。
+fn post_picks<'a>(selection: &Selection<'a>, day_label: &str, now_ms: i64) -> Vec<&'a Candidate<'a>> {
+    let evening = jst_day_number(now_ms) * DAY_MS + 18 * HOUR_MS - JST_OFFSET_SECONDS as i64 * 1000;
+    let (mut tonight, mut daytime): (Vec<_>, Vec<_>) =
+        selection.today.iter().copied().partition(|c| c.poll.ends_at_ms >= evening);
+    tonight.sort_by(|a, b| (b.poll.votes, &b.poll.id).cmp(&(a.poll.votes, &a.poll.id)));
+    daytime.reverse();
+    let mut ranked = Vec::new();
+    for mut group in [tonight, selection.new.clone(), selection.others.clone(), daytime] {
+        group.retain(|c| is_safe_in_post(&c.title));
+        // 一目で分かる題を先に (並びは保つ)。
+        group.sort_by_key(|c| !c.easy_to_read);
+        ranked.extend(group);
+    }
+
+    let mut picks: Vec<&'a Candidate<'a>> = Vec::new();
+    while picks.len() < POST_PICKS {
+        let mut titles: Vec<&str> = picks.iter().map(|c| c.title.as_str()).collect();
+        let fits: Vec<&'a Candidate<'a>> = ranked
+            .iter()
+            .copied()
+            .filter(|c| {
+                titles.push(&c.title);
+                let ok = x_length(&compose(&titles, day_label)) <= POST_MAX_LENGTH;
+                titles.pop();
+                ok && !picks.iter().any(|p| p.poll.id == c.poll.id)
+            })
+            .collect();
+        let is_last = picks.len() == POST_PICKS - 1;
+        let other_kind = match picks.first() {
+            Some(first) if is_last && picks.iter().all(|p| p.poll.is_song == first.poll.is_song) => {
+                fits.iter().find(|c| c.poll.is_song != first.poll.is_song)
+            }
+            _ => None,
+        };
+        let Some(next) = other_kind.or(fits.first()) else { break };
+        picks.push(next);
+    }
+    picks
+}
+
+/// X の数え方での長さ (全角は 2、半角は 1、URL は長さによらず 23)。
+fn x_length(text: &str) -> usize {
+    text.split_inclusive(char::is_whitespace)
+        .map(|word| {
+            let body = word.trim_end();
+            if body.starts_with("https://") {
+                return 23 + word.chars().count() - body.chars().count();
+            }
+            word.chars()
+                .map(|c| match c as u32 {
+                    0..=0x10FF | 0x2000..=0x200D | 0x2010..=0x201F | 0x2032..=0x2037 => 1,
+                    _ => 2,
+                })
+                .sum()
+        })
+        .sum()
+}
+
+/// 題を文に入れてよいか。知らない人への通知・別のリンク・タグになってしまう題は入れない。
+fn is_safe_in_post(title: &str) -> bool {
     let chars: Vec<char> = title.chars().collect();
     let lower = title.to_ascii_lowercase();
     let looks_like_domain = chars.windows(4).any(|w| {
         (w[0].is_alphanumeric() || w[0] == '_') && w[1] == '.' && w[2].is_ascii_alphabetic() && w[3].is_ascii_alphabetic()
     });
-    chars.len() <= 40
-        && !chars.iter().any(|c| "@＠#＃$".contains(*c))
+    !chars.iter().any(|c| "@＠#＃$".contains(*c))
         && !lower.contains("http:")
         && !lower.contains("https:")
         && !looks_like_domain
-}
-
-/// 題の中のかぎかっこは二重にする。
-fn quote(title: &str) -> String {
-    format!("「{}」", title.replace('「', "『").replace('」', "』"))
 }
 
 // ── 大きく見せる言葉 (核) ───────────────────────────────
@@ -841,7 +896,8 @@ mod tests {
     fn tomorrow_afternoon_waits_for_tomorrow() {
         let post = daily_poll_post(&[poll("a", "トンチキソングと言えば", NOON + 30 * HOUR)], &[], NOON);
         assert!(post.sheets.is_empty());
-        assert_eq!(post.text, "受付中のお題です。気になるものがあればどうぞ。\nhttps://idollivedb.fugaapp.site/polls/");
+        assert!(picks(&post).is_empty());
+        assert!(post.text.contains("お題です\n\n投票お願いします！"));
     }
 
     #[test]
@@ -856,7 +912,6 @@ mod tests {
         polls.push(DailyPollInput { created_at_ms: NOON - 2 * DAY, ..poll("b", "こおりタイプ", NOON + 10 * DAY) });
         let post = daily_poll_post(&polls, &[], NOON);
         assert_eq!(ids(&post, "new"), ["n4", "n3", "n2", "b"]);
-        assert!(post.text.starts_with("「あくタイプのアイドル」が新しく来ました。ほかのお題もどうぞ。\n"));
         // 外すと、同じ人の次のお題が入る。
         let post = daily_poll_post(&polls, &["n3".into()], NOON);
         assert_eq!(ids(&post, "new"), ["n4", "n2", "n1", "b"]);
@@ -911,33 +966,74 @@ mod tests {
         assert_eq!(keys(&daily_poll_post(&closing[..14], &[], NOON)), ["today"]);
     }
 
+    fn picks(post: &DailyPollPost) -> Vec<&str> {
+        post.text.lines().filter_map(|l| l.strip_prefix('・')).collect()
+    }
+
+    fn idol(p: DailyPollInput) -> DailyPollInput {
+        DailyPollInput { is_song: false, ..p }
+    }
+
+    fn voted(votes: u32, p: DailyPollInput) -> DailyPollInput {
+        DailyPollInput { votes, ..p }
+    }
+
     #[test]
-    fn text_quotes_the_popular_one_closing_tonight() {
-        let with_votes = |votes, p: DailyPollInput| DailyPollInput { votes, ..p };
+    fn text_names_three_polls_closing_tonight_first() {
         let post = daily_poll_post(
             &[
-                with_votes(99, poll("a", "昼に終わる曲", NOON + 2 * HOUR)),
-                with_votes(5, poll("b", "夜に終わる曲", NOON + 7 * HOUR)),
-                with_votes(7, poll("c", "「推し」といえば？", NOON + 12 * HOUR)),
+                voted(99, poll("a", "昼に締め切るお題の曲", NOON + 2 * HOUR)),
+                voted(5, idol(poll("b", "こたつで寝ると叱ってくれるアイドル", NOON + 7 * HOUR))),
+                voted(7, poll("c", "「三拍子」といえば思い浮かぶ曲は？", NOON + 12 * HOUR)),
+                voted(6, poll("d", "トンチキソングと言えば", NOON + 6 * HOUR)),
             ],
             &[],
             NOON,
         );
         assert_eq!(
             post.text,
-            "「『推し』といえば？」、今日までです。ほかのお題もどうぞ。\nhttps://idollivedb.fugaapp.site/polls/"
+            "【開催中のお題一覧】\n\n12/23 時点の開催中お題です\n\n\
+             ・「三拍子」といえば思い浮かぶ曲は？\n・トンチキソングと言えば\n・こたつで寝ると叱ってくれるアイドル\n\n\
+             投票お願いします！\n\nhttps://idollivedb.fugaapp.site/polls/\n\n#アイドルライブDB"
         );
     }
 
     #[test]
-    fn text_does_not_quote_mentions_links_or_tags() {
-        for bad in ["@someone が歌う曲", "#推し の曲", "example.com の曲", "HTTPS://a の曲", &"あ".repeat(60)] {
+    fn text_mixes_songs_and_idols_and_follows_removals() {
+        let mut polls: Vec<_> = (0..4u32)
+            .map(|i| voted(9 - i, poll(&format!("t{i}"), &format!("トンチキソング{i}と言えば"), NOON + 7 * HOUR)))
+            .collect();
+        polls.push(idol(DailyPollInput { created_at_ms: NOON - DAY, ..poll("n", "あくタイプのアイドル", NOON + 10 * DAY) }));
+        let of = |removed: &[&str]| {
+            let removed: Vec<String> = removed.iter().map(|r| r.to_string()).collect();
+            picks(&daily_poll_post(&polls, &removed, NOON)).iter().map(|t| t.to_string()).collect::<Vec<_>>()
+        };
+        assert_eq!(of(&[]), ["トンチキソング0と言えば", "トンチキソング1と言えば", "あくタイプのアイドル"]);
+        // 画像から外したお題は、文からも消える。
+        assert_eq!(of(&["t0"]), ["トンチキソング1と言えば", "トンチキソング2と言えば", "あくタイプのアイドル"]);
+        assert_eq!(of(&["n"]), ["トンチキソング0と言えば", "トンチキソング1と言えば", "トンチキソング2と言えば"]);
+    }
+
+    #[test]
+    fn text_leaves_out_mentions_links_and_tags() {
+        for bad in ["@someone が歌う曲", "#推し の曲", "example.com の曲", "HTTPS://a の曲"] {
             let post = daily_poll_post(
                 &[poll("x", bad, NOON + 7 * HOUR), poll("y", "普通の曲", NOON + 6 * HOUR + 1)],
                 &[],
                 NOON,
             );
-            assert!(post.text.starts_with("「普通の曲」"), "{bad}");
+            assert_eq!(picks(&post), ["普通の曲"], "{bad}");
         }
+    }
+
+    #[test]
+    fn text_stays_within_the_limit_of_x() {
+        assert_eq!(x_length("あa！\nhttps://idollivedb.fugaapp.site/polls/\n"), 5 + 1 + 23 + 1);
+        let polls: Vec<_> = (0..3)
+            .map(|i| poll(&format!("l{i}"), &format!("{}{i}", "あ".repeat(60)), NOON + 7 * HOUR))
+            .collect();
+        let post = daily_poll_post(&polls, &[], NOON);
+        assert_eq!(picks(&post).len(), 1);
+        assert!(x_length(&post.text) <= POST_MAX_LENGTH);
     }
 }

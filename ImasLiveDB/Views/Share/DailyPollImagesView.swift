@@ -135,15 +135,16 @@ struct DailyPollImagesView: View {
         }
     }
 
-    /// 文は墨、最後の行の URL は灰。
+    /// 文は墨、URL の行は灰。
     private func postText(_ text: String) -> some View {
-        let lines = text.split(separator: "\n").map(String.init)
-        return VStack(alignment: .leading, spacing: DS.sp2) {
-            Text(lines.dropLast().joined(separator: "\n")).foregroundStyle(DS.ink)
-            Text(verbatim: lines.last ?? "").foregroundStyle(DS.ink2)
+        var styled = AttributedString(text)
+        styled.foregroundColor = DS.ink
+        for line in text.split(separator: "\n") where line.hasPrefix("https://") {
+            if let range = styled.range(of: String(line)) { styled[range].foregroundColor = DS.ink2 }
         }
-        .font(.imasCallout)
-        .textSelection(.enabled)
+        return Text(styled)
+            .font(.imasCallout)
+            .textSelection(.enabled)
     }
 
     // MARK: - ボタン

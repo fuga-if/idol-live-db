@@ -85,7 +85,7 @@ def main() -> int:
         if page:
             draw(title, page, at.date(), show_time).save(args.out / name, optimize=True)
             print(f"{name}: {len(page)} 件")
-    text = pick.post_text(sel)
+    text = pick.post_text(sel, at.date())
     (args.out / "post.txt").write_text(text, encoding="utf-8")
     print(text)
     return 0
