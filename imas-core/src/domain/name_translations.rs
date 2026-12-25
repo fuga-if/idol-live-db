@@ -35,6 +35,8 @@ pub enum NameKind {
     Venue,
     Costume,
     Creator,
+    /// 名前ではない短い文。プロフィールの値・紹介文・記念日・事務員・曲とセトリの注記・髪型。
+    Profile,
 }
 
 struct Tables {
@@ -49,6 +51,7 @@ struct Tables {
     /// 公演の会場欄の生文字列・ホール・改名前の名前・都道府県。
     place: Table,
     costume: Table,
+    profile: Table,
     creator: Table,
 }
 
@@ -68,6 +71,7 @@ fn tables(language: DisplayLanguage) -> Option<&'static Tables> {
                 venue: parse(include_str!("../../../i18n/names/ko/venue.tsv")),
                 place: parse(include_str!("../../../i18n/names/ko/place.tsv")),
                 costume: parse(include_str!("../../../i18n/names/ko/costume.tsv")),
+                profile: parse(include_str!("../../../i18n/names/ko/profile.tsv")),
                 creator: parse(include_str!("../../../i18n/names/ko/creator.tsv")),
             }))
         }
@@ -98,6 +102,7 @@ impl Tables {
             NameKind::Show => &self.show,
             NameKind::Venue => &self.venue,
             NameKind::Costume => &self.costume,
+            NameKind::Profile => &self.profile,
             NameKind::Creator => &self.creator,
         }
     }
@@ -290,6 +295,16 @@ pub fn translate_names(raw: &mut RawTables, language: &str) -> OriginalNames {
     for costume in &mut raw.costumes {
         originals.swap(t, NameKind::Costume, &costume.id, &mut costume.name);
     }
+    // 画面に出すだけの文。出身地・星座・血液型・髪型は、同じ値のアイドルを引く鍵なので原文のまま持ち、出すときに訳す。
+    let texts = raw.idols.iter_mut().flat_map(|i| [&mut i.hobbies, &mut i.talents, &mut i.description])
+        .chain(raw.songs.iter_mut().flat_map(|s| [&mut s.note, &mut s.first_appearance_note]))
+        .chain(raw.setlist_items.iter_mut().map(|i| &mut i.notes));
+    for text in texts.flatten() {
+        replace(&t.profile, text);
+    }
+    for text in raw.anniversaries.iter_mut().map(|a| &mut a.label).chain(raw.staff.iter_mut().map(|s| &mut s.name)) {
+        replace(&t.profile, text);
+    }
     originals
 }
 
@@ -342,6 +357,11 @@ pub fn display_name(kind: NameKind, name: &str) -> String {
     }
     .map(str::to_string));
     found.unwrap_or_else(|| name.to_string())
+}
+
+/// プロフィールの値 (出身地・趣味など) を、表示言語の表記にする。
+pub fn display_profile(value: &str) -> String {
+    display_name(NameKind::Profile, value)
 }
 
 /// クレジットの欄 (`songs.composer` など。複数人のこともある) を、表示言語の表記にする。

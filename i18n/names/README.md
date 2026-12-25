@@ -7,6 +7,9 @@
 DB は日本語のままで、表に無い名前は日本語で出る。DB を直に読む画面は、読んだ行を
 `withDisplayNames()` (iOS `DisplayNames.swift` / Android `DisplayNames.kt`) に通す。
 
+`profile.tsv` だけは名前ではなく文の表で、プロフィールの値・紹介文・記念日・事務員・曲とセトリの注記・髪型を
+**文の全体**で引く (一部だけ同じ文には当たらない)。
+
 ⚠️ 訳した名前を DB やサーバーへ書き戻さない。名前を直す画面は DB の行から始める
 (iOS `masterRow` / Android `rememberMasterRow` と DAO の `master…`)。
 

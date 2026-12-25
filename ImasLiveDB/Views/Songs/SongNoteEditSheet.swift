@@ -24,6 +24,8 @@ struct SongNoteEditSheet: View {
     private static let maxLength = 200
 
     init(song: Song, onApplied: @escaping (String?) -> Void) {
+        // 補足も訳して出しているので、直すのは DB の文にする。
+        let song = song.masterRow
         self.song = song
         self.onApplied = onApplied
         _note = State(initialValue: song.note ?? "")
@@ -81,7 +83,7 @@ struct SongNoteEditSheet: View {
         do {
             switch try await EditService.shared.submitMaster(ops: [op], summary: summary) {
             case .applied:
-                var saved = song.masterRow
+                var saved = song
                 saved.note = newNote
                 try await AppContainer.shared.songWriting.upsertSongs([saved])
                 Logger.database.notice("song_note_edited id=\(song.id, privacy: .public)")

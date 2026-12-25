@@ -33,13 +33,11 @@ extension AppDatabase {
                                  arguments: StatementArguments(ids))
     }
 
-    /// セトリの行の unit_name の DB の表記 (行の id → 名前)。直す画面が、表示言語の表記で書き戻さないために読む。
-    func fetchSetlistUnitNames(showId: String) throws -> [String: String] {
+    /// セトリの行の DB の値 (行の id → 行)。直す画面が、表示言語の表記で書き戻さないために読む。
+    func fetchMasterSetlistItems(showId: String) throws -> [String: SetlistItem] {
         try dbQueue.read { db in
-            let rows = try Row.fetchAll(
-                db, sql: "SELECT id, unit_name FROM setlist_items WHERE show_id = ? AND unit_name IS NOT NULL",
-                arguments: [showId])
-            return Dictionary(rows.map { ($0["id"] as String, $0["unit_name"] as String) }, uniquingKeysWith: { a, _ in a })
+            let rows = try SetlistItem.filter(Column("show_id") == showId).fetchAll(db)
+            return Dictionary(rows.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         }
     }
 

@@ -421,9 +421,9 @@ enum IdolFilterCriterion: Hashable, Sendable {
         switch self {
         case .brand(_, let label): return String(localized: L10n.Models.filterTitleIdols(label: label))
         case .birthMonth(let m): return String(localized: L10n.Models.filterTitleIdolsMonth(month: m))
-        case .constellation(let c): return String(localized: L10n.Models.filterTitleIdols(label: c))
-        case .birthPlace(let p): return String(localized: L10n.Models.filterTitleIdolsPlace(place: p))
-        case .bloodType(let t): return String(localized: L10n.Models.filterTitleIdolsBlood(type: t))
+        case .constellation(let c): return String(localized: L10n.Models.filterTitleIdols(label: ImasLiveDB.displayName(.profile, c)))
+        case .birthPlace(let p): return String(localized: L10n.Models.filterTitleIdolsPlace(place: ImasLiveDB.displayName(.profile, p)))
+        case .bloodType(let t): return String(localized: L10n.Models.filterTitleIdolsBlood(type: ImasLiveDB.displayName(.profile, t)))
         case .subAttribute(_, let label): return String(localized: L10n.Models.filterTitleIdols(label: label))
         case .hairStyle(let s): return String(localized: L10n.Models.filterTitleIdols(label: s))
         }

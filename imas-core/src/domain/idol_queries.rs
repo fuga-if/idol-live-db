@@ -33,6 +33,7 @@
 //!   (プラットフォーム間で同一結果を返すのが共有コアの目的なので、非決定性は残さない)。
 //! - user_marks はスナップショットに無い (このスライスのクエリは元々マーク非依存)。
 
+use crate::domain::name_translations::display_profile;
 use crate::domain::display_language::{tr, trf};
 use crate::domain::snapshot::{Idol, Snapshot};
 use std::collections::{HashMap, HashSet};
@@ -569,14 +570,14 @@ fn profile_input(r: &IdolProfileSource) -> IdolProfileInput {
         ]),
         three_size: three_size(r.bust, r.waist, r.hip),
         blood_constellation: join_parts(&[
-            r.blood_type.as_ref().map(|b| trf("{b}型", &[("b", b)])),
-            r.constellation.clone(),
+            r.blood_type.as_ref().map(|b| trf("{b}型", &[("b", &display_profile(b))])),
+            r.constellation.as_deref().map(display_profile),
         ]),
         birthplace_handedness: join_parts(&[
-            r.birth_place.clone(),
+            r.birth_place.as_deref().map(display_profile),
             r.handedness.as_deref().map(handedness_label),
         ]),
-        hobby_talent: join_parts(&[r.hobbies.clone(), r.talents.clone()]),
+        hobby_talent: join_parts(&[r.hobbies.as_deref().map(display_profile), r.talents.as_deref().map(display_profile)]),
         color: r.color.clone(),
         attribute_display: crate::domain::idol_attributes::attribute_display(
             r.attribute.as_deref(),

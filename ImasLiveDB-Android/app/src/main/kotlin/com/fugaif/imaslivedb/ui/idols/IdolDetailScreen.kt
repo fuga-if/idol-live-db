@@ -1,5 +1,6 @@
 package com.fugaif.imaslivedb.ui.idols
 
+import com.fugaif.imaslivedb.data.core.profileDisplayValue
 import com.fugaif.imaslivedb.ui.designsystem.rememberProgressiveCount
 import com.fugaif.imaslivedb.ui.designsystem.ImasFullScreenDialog
 import com.fugaif.imaslivedb.ui.components.singerLine
@@ -829,9 +830,9 @@ private fun CallSection(
 private fun SameProfileSection(idol: Idol, brand: Brand?, onFilteredIdolsClick: (String, String) -> Unit) {
     val chips = buildList {
         brand?.let { add(Triple(IdolFilterKind.BRAND, it.id, it.shortName)) }
-        idol.constellation?.takeIf { it.isNotEmpty() }?.let { add(Triple(IdolFilterKind.CONSTELLATION, it, it)) }
-        idol.birthPlace?.takeIf { it.isNotEmpty() }?.let { add(Triple(IdolFilterKind.BIRTH_PLACE, it, L10n.Idols.profileBirthPlace(place = it).resolve())) }
-        idol.bloodType?.takeIf { it.isNotEmpty() }?.let { add(Triple(IdolFilterKind.BLOOD_TYPE, it, L10n.Idols.profileBloodType(type = it).resolve())) }
+        idol.constellation?.takeIf { it.isNotEmpty() }?.let { add(Triple(IdolFilterKind.CONSTELLATION, it, profileDisplayValue(it))) }
+        idol.birthPlace?.takeIf { it.isNotEmpty() }?.let { add(Triple(IdolFilterKind.BIRTH_PLACE, it, L10n.Idols.profileBirthPlace(place = profileDisplayValue(it)).resolve())) }
+        idol.bloodType?.takeIf { it.isNotEmpty() }?.let { add(Triple(IdolFilterKind.BLOOD_TYPE, it, L10n.Idols.profileBloodType(type = profileDisplayValue(it)).resolve())) }
     }
     if (chips.isEmpty()) return
     Column {

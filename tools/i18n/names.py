@@ -60,6 +60,13 @@ KINDS = OrderedDict([
                " UNION SELECT DISTINCT prefecture, NULL FROM venues WHERE prefecture IS NOT NULL", False)),
     ("creator", ("SELECT name, name_kana FROM creators", True)),
     ("costume", ("SELECT name, name_kana FROM costumes", False)),
+    # 名前ではないデータの文: プロフィールの値と紹介文・記念日・事務員・曲とセトリの注記・髪型 (1 つずつ)
+    ("profile", (" UNION ".join("SELECT DISTINCT %s, NULL FROM %s WHERE %s IS NOT NULL" % (c, t, c) for t, c in (
+        ("idols", "birth_place"), ("idols", "constellation"), ("idols", "blood_type"), ("idols", "hobbies"),
+        ("idols", "talents"), ("idols", "description"), ("anniversaries", "label"), ("staff", "name"),
+        ("idol_facets", "value"),
+        ("songs", "note"), ("songs", "first_appearance_note"), ("setlist_items", "notes"),
+        ("idol_hairstyles", "label"), ("idol_hairstyles", "styles"), ("idol_hairstyles", "accessories"))), False)),
 ])
 
 Row = namedtuple("Row", "path line kind ja ko state kana note loan")

@@ -11,11 +11,13 @@ extension Array where Element == Song {
         let titles = displayNames(kind: .song, names: map(\.title))
         let units = displayNames(kind: .unit, names: map { $0.unitName ?? "" })
         let singers = displaySingerLabels(labels: map { $0.singerLabel ?? "" })
+        let notes = displayNames(kind: .profile, names: map { $0.note ?? "" })
         return enumerated().map { index, row in
             var song = row
             song.title = titles[index]
             if song.unitName != nil { song.unitName = units[index] }
             if song.singerLabel != nil { song.singerLabel = singers[index] }
+            if song.note != nil { song.note = notes[index] }
             return song
         }
     }
@@ -46,6 +48,26 @@ extension Array where Element == Brand {
             brand.name = names[index]
             brand.shortName = shortNames[index]
             return brand
+        }
+    }
+}
+
+extension Array where Element == Staff {
+    func withDisplayNames() -> [Staff] {
+        zip(self, displayNames(kind: .profile, names: map(\.name))).map { row, name in
+            var staff = row
+            staff.name = name
+            return staff
+        }
+    }
+}
+
+extension Array where Element == Anniversary {
+    func withDisplayNames() -> [Anniversary] {
+        zip(self, displayNames(kind: .profile, names: map(\.label))).map { row, label in
+            var anniversary = row
+            anniversary.label = label
+            return anniversary
         }
     }
 }

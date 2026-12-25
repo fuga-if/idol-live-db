@@ -6,6 +6,7 @@
 //!
 //! 画面は文言と描画だけを持つ。髪色の見本の色・項目の並び・どの項目が「同じ髪型の一覧」へ行けるかはここで決める。
 
+use crate::domain::name_translations::display_profile;
 use crate::domain::call_sheet::{idol_call_summary, IdolCallSummary};
 use crate::domain::display_language::{tr, trf};
 use crate::domain::idol_facets::{BANGS, EYE_COLORS, HAIR_ACCESSORIES, HAIR_COLORS, HAIR_LENGTHS};
@@ -169,8 +170,8 @@ fn version_of(r: &IdolHairstyleRow, shared: &[IdolLookItem]) -> IdolLookVersion 
     let many = |v: &[String]| -> Vec<String> { v.iter().map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).collect() };
     for (kind, label, values) in [
         (IdolLookItemKind::HairLength, tr("長さ"), words(HAIR_LENGTHS, one(&r.hair_length))),
-        // 髪型の値は「同じ髪型のアイドル」を引く鍵を兼ねるので、DB の値のまま渡す。
-        (IdolLookItemKind::HairStyle, tr("髪型"), many(&r.styles)),
+        // 髪型の値は「同じ髪型のアイドル」を引く鍵を兼ねる ([`idol_indices_with_hair_style`] は訳した値でも引ける)。
+        (IdolLookItemKind::HairStyle, tr("髪型"), many(&r.styles).iter().map(|s| display_profile(s)).collect()),
         (IdolLookItemKind::Bangs, tr("前髪"), words(BANGS, one(&r.bangs))),
         (IdolLookItemKind::HairAccessory, tr("髪飾り"), words(HAIR_ACCESSORIES, many(&r.accessories))),
     ] {
@@ -179,7 +180,7 @@ fn version_of(r: &IdolHairstyleRow, shared: &[IdolLookItem]) -> IdolLookVersion 
         }
     }
     items.extend(shared.iter().cloned());
-    IdolLookVersion { label: r.label.trim().to_string(), is_main: r.is_main, swatches, swatch_caption, items }
+    IdolLookVersion { label: display_profile(r.label.trim()), is_main: r.is_main, swatches, swatch_caption, items }
 }
 
 // ---------------------------------------------------------------------------
@@ -242,7 +243,7 @@ pub fn idol_indices_with_hair_style(snap: &Snapshot, style: &str) -> Vec<u32> {
                 .get(ii as usize)
                 .into_iter()
                 .flatten()
-                .any(|&hi| snap.idol_hairstyles[hi as usize].styles.iter().any(|s| s == style))
+                .any(|&hi| snap.idol_hairstyles[hi as usize].styles.iter().any(|s| s == style || display_profile(s) == style))
         })
         .collect()
 }

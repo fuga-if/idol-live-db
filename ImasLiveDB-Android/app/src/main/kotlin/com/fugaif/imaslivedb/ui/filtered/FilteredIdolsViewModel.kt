@@ -1,5 +1,6 @@
 package com.fugaif.imaslivedb.ui.filtered
 
+import com.fugaif.imaslivedb.data.core.profileDisplayValue
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -50,11 +51,11 @@ class FilteredIdolsViewModel(
                 emit(L10n.Models.filterTitleIdols(label = label).text(), idols.fetchIdolsForList(value))
             }
             IdolFilterKind.CONSTELLATION ->
-                emit(L10n.Models.filterTitleIdols(label = value).text(), idols.fetchIdolsByConstellation(value))
+                emit(L10n.Models.filterTitleIdols(label = profileDisplayValue(value)).text(), idols.fetchIdolsByConstellation(value))
             IdolFilterKind.BIRTH_PLACE ->
-                emit(L10n.Models.filterTitleIdolsPlace(place = value).text(), idols.fetchIdolsByBirthPlace(value))
+                emit(L10n.Models.filterTitleIdolsPlace(place = profileDisplayValue(value)).text(), idols.fetchIdolsByBirthPlace(value))
             IdolFilterKind.BLOOD_TYPE ->
-                emit(L10n.Models.filterTitleIdolsBlood(type = value).text(), idols.fetchIdolsByBloodType(value))
+                emit(L10n.Models.filterTitleIdolsBlood(type = profileDisplayValue(value)).text(), idols.fetchIdolsByBloodType(value))
             IdolFilterKind.SUB_ATTRIBUTE ->
                 emit(L10n.Models.filterTitleIdols(label = idolSubAttributeFullName(value) ?: value).text(), idols.fetchIdolsBySubAttribute(value))
             IdolFilterKind.HAIR_STYLE ->

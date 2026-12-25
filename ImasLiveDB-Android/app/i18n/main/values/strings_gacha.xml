@@ -26,7 +26,7 @@
     <!-- gacha.rates.cost: 称号ガチャ -->
     <string name="gacha_rates_cost">1回の値段</string>
     <!-- gacha.rates.cost_value: 1 回と 10 回の値段 -->
-    <string name="gacha_rates_cost_value">%1$dpt　10回 %2$dpt</string>
+    <string name="gacha_rates_cost_value">%1$dpt\u300010回 %2$dpt</string>
     <!-- gacha.rates.kinds: 称号ガチャ -->
     <string name="gacha_rates_kinds">出るもの</string>
     <!-- gacha.rates.rarity: 称号ガチャ -->

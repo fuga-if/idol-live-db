@@ -32,6 +32,17 @@ fun SongNoteEditScreen(
     onDismiss: () -> Unit,
     onSaved: () -> Unit
 ) {
+    // 補足も訳して出しているので、直すのは DB の文にする。
+    val master = rememberMasterRow(song, song.id) { db, id -> db.songDao().masterSong(id) } ?: return
+    SongNoteEditForm(master, onDismiss, onSaved)
+}
+
+@Composable
+private fun SongNoteEditForm(
+    song: Song,
+    onDismiss: () -> Unit,
+    onSaved: () -> Unit
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
@@ -68,9 +79,8 @@ fun SongNoteEditScreen(
                 summary = if (trimmedSource.isEmpty()) "補足を編集" else "補足を編集 (出典: $trimmedSource)",
                 fallbackRecordName = song.id
             ) { resolvedId ->
-                val module = AppModule.from(context)
-                module.masterEditRepository.applySong(
-                    (module.database.songDao().masterSong(song.id) ?: song).copy(id = resolvedId, note = newNote),
+                AppModule.from(context).masterEditRepository.applySong(
+                    song.copy(id = resolvedId, note = newNote),
                     newArtists = emptyList()
                 )
             }

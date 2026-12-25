@@ -3,12 +3,14 @@ package com.fugaif.imaslivedb.data.core
 import com.fugaif.imaslivedb.data.db.dao.LedgerShowOptionRow
 import com.fugaif.imaslivedb.data.db.dao.ProducerCardShowRow
 import com.fugaif.imaslivedb.data.model.AllPerformerRow
+import com.fugaif.imaslivedb.data.model.Anniversary
 import com.fugaif.imaslivedb.data.model.Brand
 import com.fugaif.imaslivedb.data.model.Idol
 import com.fugaif.imaslivedb.data.model.ImasUnit
 import com.fugaif.imaslivedb.data.model.SetlistRow
 import com.fugaif.imaslivedb.data.model.Show
 import com.fugaif.imaslivedb.data.model.Song
+import com.fugaif.imaslivedb.data.model.Staff
 import uniffi.imas_core.NameKind
 import uniffi.imas_core.displaySingerLabels
 import uniffi.imas_core.idolNameParts
@@ -32,17 +34,23 @@ private fun displayNames(kind: NameKind, names: List<String?>): List<String> =
 fun creatorDisplayName(name: String): String =
     if (NameDisplay.isTranslated) coreDisplayNames(NameKind.CREATOR, listOf(name)).first() else name
 
+/** プロフィールの値 (出身地・星座など) の表記。絞り込みの鍵には原文を使い、画面に出すときだけ通す。 */
+fun profileDisplayValue(value: String): String =
+    if (NameDisplay.isTranslated) coreDisplayNames(NameKind.PROFILE, listOf(value)).first() else value
+
 @JvmName("songsWithDisplayNames")
 fun List<Song>.withDisplayNames(): List<Song> {
     if (!NameDisplay.isTranslated || isEmpty()) return this
     val titles = displayNames(NameKind.SONG, map { it.title })
     val units = displayNames(NameKind.UNIT, map { it.unitName })
     val singers = displaySingerLabels(map { it.singerLabel.orEmpty() })
+    val notes = displayNames(NameKind.PROFILE, map { it.note })
     return mapIndexed { i, song ->
         song.copy(
             title = titles[i],
             unitName = song.unitName?.let { units[i] },
-            singerLabel = song.singerLabel?.let { singers[i] }
+            singerLabel = song.singerLabel?.let { singers[i] },
+            note = song.note?.let { notes[i] }
         )
     }
 }
@@ -50,9 +58,13 @@ fun List<Song>.withDisplayNames(): List<Song> {
 @JvmName("idolsWithDisplayNames")
 fun List<Idol>.withDisplayNames(): List<Idol> {
     if (!NameDisplay.isTranslated || isEmpty()) return this
-    return zip(idolNameParts(map { it.name })) { idol, parts ->
-        if (parts == null) idol
-        else idol.copy(name = parts.name, familyName = parts.familyName, givenName = parts.givenName, nickname = null)
+    val names = idolNameParts(map { it.name })
+    val descriptions = displayNames(NameKind.PROFILE, map { it.description })
+    return mapIndexed { i, idol ->
+        val shown = idol.copy(description = idol.description?.let { descriptions[i] })
+        val parts = names[i]
+        if (parts == null) shown
+        else shown.copy(name = parts.name, familyName = parts.familyName, givenName = parts.givenName, nickname = null)
     }
 }
 
@@ -84,7 +96,24 @@ fun List<SetlistRow>.withDisplayNames(): List<SetlistRow> {
     if (!NameDisplay.isTranslated || isEmpty()) return this
     val titles = displayNames(NameKind.SONG, map { it.songTitle })
     val units = displayNames(NameKind.UNIT, map { it.unitName })
-    return mapIndexed { i, row -> row.copy(songTitle = titles[i], unitName = row.unitName?.let { units[i] }) }
+    val notes = displayNames(NameKind.PROFILE, map { it.notes })
+    return mapIndexed { i, row ->
+        row.copy(songTitle = titles[i], unitName = row.unitName?.let { units[i] }, notes = row.notes?.let { notes[i] })
+    }
+}
+
+@JvmName("staffWithDisplayNames")
+fun List<Staff>.withDisplayNames(): List<Staff> {
+    if (!NameDisplay.isTranslated || isEmpty()) return this
+    val names = displayNames(NameKind.PROFILE, map { it.name })
+    return mapIndexed { i, staff -> staff.copy(name = names[i]) }
+}
+
+@JvmName("anniversariesWithDisplayNames")
+fun List<Anniversary>.withDisplayNames(): List<Anniversary> {
+    if (!NameDisplay.isTranslated || isEmpty()) return this
+    val labels = displayNames(NameKind.PROFILE, map { it.label })
+    return mapIndexed { i, anniversary -> anniversary.copy(label = labels[i]) }
 }
 
 @JvmName("performersWithDisplayNames")

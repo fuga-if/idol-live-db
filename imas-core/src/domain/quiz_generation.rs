@@ -38,6 +38,7 @@
 //!      **記録後**の `GameRecord::best_rate_percent()` (記録が無ければ今回の率で代用)
 //! - リザルトの講評文・進捗バーの割合・履歴行の組み立てなど、計算を伴わない表示は各 OS。
 
+use crate::domain::name_translations::display_profile;
 use std::borrow::Cow;
 use std::collections::{HashMap, HashSet};
 
@@ -241,7 +242,7 @@ impl IdolQuizFact {
 
 /// 空文字は「無い」と同じ扱い (原本の `!$0.isEmpty` ガード)。
 fn text_fact(kind: IdolQuizFactKind, value: &Option<String>) -> Option<IdolQuizFact> {
-    value.as_deref().filter(|v| !v.is_empty()).map(|v| IdolQuizFact::new(kind, v))
+    value.as_deref().filter(|v| !v.is_empty()).map(|v| IdolQuizFact::new(kind, display_profile(v)))
 }
 
 /// 身長表示 (iOS `Idol.heightDisplay`)。整数なら `160cm`、端数があれば `160.5cm`。
