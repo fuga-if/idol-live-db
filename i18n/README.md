@@ -129,11 +129,18 @@ python3 tools/i18n/i18n.py outputs --check-committed   # 生成物が git の索
 
 ### 対象外
 
-- **データ** (アイドル名・曲名・ライブ名などの表記) はカタログの外。訳すなら DB に列を足すことになるので、
+- **データ** (アイドル名・曲名・ライブ名などの表記) はカタログの外。韓国語の訳は [names/](names/README.md) の表に集めている
+  (アプリからはまだ読まない)。DB に列を足すなら
   [CONTRIBUTING.md の 5.](../CONTRIBUTING.md#5-スキーマ-db-の構造-を変えたいとき) の流れに乗り、先に Issue で合意する。
 - **imas-core が作る文字列** (`core` 引数・`DisplayText.core`) は今は ja のまま出る。扱いはまだ決めていない。
   例外: 行き先の名前 (`AppDestination::label`) のように、値の種類ごとに決まった文言は、種類からカタログのキーを引く
   (`nav`・`articles` の `empty.title.*`)。ja がコアとずれていないかは `ImasLiveDBTests/L10n/CoreLabelParityTests.swift` が見る。
+
+## 残っている日本語を探す
+
+`python3 tools/i18n/leftover.py` が、カタログへ移していない日本語を画面のまとまりごとに数える
+(`--list Units` で 1 件ずつ)。1 ファイル移し終えたら `python3 tools/i18n/leftover.py check --update` で
+`leftover_done.txt` に足す。載ったファイルに日本語を直に書き足すと i18n-guard が落ちる。
 
 ## 翻訳の確認
 

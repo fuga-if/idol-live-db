@@ -1,0 +1,18 @@
+# 文言をカタログへ移し終えたファイル。日本語をコードに書き足すと CI (i18n-guard) が落ちる。
+# 足すときは python3 tools/i18n/leftover.py check --update
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/i18n/DisplayLocale.kt
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/i18n/DisplayText.kt
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/articles/ArticleSections.kt
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/components/PersonalTagsSection.kt
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/navigation/BottomNavBar.kt
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/polls/PollSubjectSection.kt
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/units/UnitDetailScreen.kt
+ImasLiveDB-Android/app/src/main/kotlin/com/fugaif/imaslivedb/ui/units/UnitListScreen.kt
+ImasLiveDB/App/AppDestination+Icon.swift
+ImasLiveDB/Shared/L10n/DisplayLocale.swift
+ImasLiveDB/Shared/L10n/DisplayText.swift
+ImasLiveDB/Shared/L10n/L10n.swift
+ImasLiveDB/Views/Components/GallerySectionView.swift
+ImasLiveDB/Views/Units/UnitDetailView.swift
+ImasLiveDB/Views/Units/UnitDetailViewModel.swift
+ImasLiveDB/Views/Units/UnitListView.swift
