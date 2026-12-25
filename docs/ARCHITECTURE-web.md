@@ -76,7 +76,7 @@
 
 - **INV-1** `web/src/**/*.ts|astro` に「どのレコードを出すか / どう並べるか / どう畳むか / どんな色にするか」を決める式が 1 つも無い。TS がやってよいのは *JSON のフィールドを HTML の要素に置く* ことだけ。
 - **INV-2** `web-export` bin にもビジネスルールを書かない。bin がやってよいのは (a) domain 関数を呼ぶ / (b) 返り値を serde 構造体に詰め替える / (c) 文字列整形 (hex 化・URL セグメント化) の 3 つだけ。判断が要るものは domain に `pub fn` を足してから呼ぶ。
-- **INV-3** 新しい `#[uniffi::export]` を追加しない (`imas-core/tests/ffi_surface.rs` の一覧は不変)。
+- **INV-3** Web のために新しい `#[uniffi::export]` を追加しない。
 - **INV-4** `imas-core/Cargo.toml` の rusqlite の `target cfg` 2 ブロック (Apple = system / それ以外 = bundled) は 1 文字も触らない。
 - **INV-5** `imas-live-api/`, `ImasLiveDB/`, `ImasLiveDB-Android/` のファイルを変更しない (`imas-text-fold/**` を CI の `paths` に加える 3 ワークフローの 1 行だけが例外)。
   - **例外 (2026-12):** ノートとお題のために `imas-live-api/` の Web 向けの口 (`WebReader` で読める道 `WEB_READABLE` と、それが読む読み取り専用の口) を足すこと。アプリが使う口の形は変えない。

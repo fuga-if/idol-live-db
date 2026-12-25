@@ -13,11 +13,15 @@ on:
     paths:
       - 'imas-live-api/**'
       - 'imas-article/**'
+      # ck_schema_sync.test.ts が中身を読む
+      - 'tools/cloudkit_schema.ckdb'
       - '.github/workflows/worker-guard.yml'
   pull_request:
     paths:
       - 'imas-live-api/**'
       - 'imas-article/**'
+      # ck_schema_sync.test.ts が中身を読む
+      - 'tools/cloudkit_schema.ckdb'
       - '.github/workflows/worker-guard.yml'
   workflow_dispatch:
 
