@@ -224,7 +224,7 @@ struct LyricSubmissionSheet: View {
         let check = check
         return VStack(alignment: .leading, spacing: DS.Space.gapTight) {
             if check.lineCount > 0 {
-                Text(String(localized: L10n.Songs.lyricSize(lines: check.lineCount, chars: check.charCount, max: lyricSubmissionMaxChars())))
+                Text(String(localized: L10n.Songs.lyricSize(lines: Int(check.lineCount), chars: Int(check.charCount), max: Int(lyricSubmissionMaxChars()))))
                     .font(.imasFootnote)
                     .foregroundStyle(DS.ink3)
             }
