@@ -1,5 +1,6 @@
 package com.fugaif.imaslivedb.ui.filtered
 
+import com.fugaif.imaslivedb.data.core.creatorDisplayName
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -55,7 +56,7 @@ class FilteredSongsViewModel(
             SongFilterKind.CREATOR -> {
                 val withRoles = songs.fetchSongsByCreator(value)
                 emit(
-                    title = L10n.Models.filterTitleSongsCreator(name = value).text(),
+                    title = L10n.Models.filterTitleSongsCreator(name = creatorDisplayName(value)).text(),
                     songs = withRoles.map { SongWithArtists(it.song, it.song.singerLabel ?: "") },
                     roles = withRoles.associate { it.song.id to it.rolesLabel }
                 )

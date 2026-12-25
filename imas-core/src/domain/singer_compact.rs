@@ -22,6 +22,7 @@
 //!
 //! どれにも当たらなければそのまま返す (ソロ・少人数の曲は今の見え方のまま)。
 
+use crate::domain::name_translations::display_punctuation;
 use crate::domain::display_join::join_capped;
 use crate::domain::display_language::tr;
 
@@ -113,6 +114,10 @@ fn is_ascii_name(s: &str) -> bool {
 
 /// 1 行に出す歌唱者表記。畳む必要が無ければ元の値 (前後の空白だけ落とす) を返す。
 pub fn compact_singer_label(label: &str) -> String {
+    display_punctuation(compact(label))
+}
+
+fn compact(label: &str) -> String {
     let label = label.trim();
     // 少人数の表記 (`Altessimo（都築圭、神楽麗）`) は畳まない。今ある名前を消さないため、
     // 畳むのは名前が [`COMPACT_FROM`] 人以上並ぶ (= 行を埋める) ときだけ。

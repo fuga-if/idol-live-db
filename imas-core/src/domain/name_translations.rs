@@ -12,6 +12,7 @@
 //! ⚠️ 作家 (`creators`) と曲のクレジット欄はここでは触らない。クレジットの文字列から人を引き当てる鍵なので、
 //! 片方だけ変えると結び付きが切れる。画面に出す直前に [`display_name`] を通す。
 
+use crate::domain::credit_names::{canonical_credit_key, split_credits};
 use crate::domain::display_language::{self, DisplayLanguage};
 use crate::domain::snapshot::Snapshot;
 use crate::domain::snapshot_build::RawTables;
@@ -107,6 +108,19 @@ impl Tables {
     }
 
     /// 歌唱者の表記 (「ユニット名（A、B）」「A・B」)。知っている名前だけを置き換え、区切りはそのまま残す。
+    /// 作家 1 人の表記。所属つき (「BNEI(佐藤貴文)」) は人の名前だけを置き換える。
+    fn credit(&self, name: &str) -> String {
+        if let Some(to) = self.creator.get(name) {
+            return to.to_string();
+        }
+        let person = canonical_credit_key(name);
+        match self.creator.get(person.as_str()) {
+            Some(to) if name.contains(&person) => name.replace(&person, to),
+            Some(to) => to.to_string(),
+            None => name.to_string(),
+        }
+    }
+
     fn singers(&self, label: &str) -> String {
         let known = |name: &str| {
             self.unit.get(name).or_else(|| self.idol.get(name)).or_else(|| self.cast.get(name)).copied()
@@ -151,6 +165,8 @@ fn split_keeping<'a>(text: &'a str, separators: &[char]) -> Vec<&'a str> {
 /// 置き換えた行の原文 (行の id → DB の表記)。置き換えていない行は入らない。
 #[derive(Debug, Default, Clone)]
 pub struct OriginalNames {
+    /// 置き換えた先の言語。置き換えていなければ `None`。
+    language: Option<DisplayLanguage>,
     by_kind: HashMap<NameKind, HashMap<String, String>>,
     /// 曲の id → `songs.unit_name` / `songs.singer_label` の原文。
     song_unit: HashMap<String, String>,
@@ -194,7 +210,9 @@ impl OriginalNames {
 /// 名前を置き換え、原文を返す。訳の表が無い言語 (日本語を含む) では何もしない。
 pub fn translate_names(raw: &mut RawTables, language: &str) -> OriginalNames {
     let mut originals = OriginalNames::default();
-    let Some(t) = tables(DisplayLanguage::from_tag(language)) else { return originals };
+    let language = DisplayLanguage::from_tag(language);
+    let Some(t) = tables(language) else { return originals };
+    originals.language = Some(language);
 
     for idol in &mut raw.idols {
         let Some(original) = originals.swap(t, NameKind::Idol, &idol.id, &mut idol.name) else { continue };
@@ -303,6 +321,14 @@ pub fn add_original_spellings(snap: &mut Snapshot, originals: OriginalNames) {
             index.add(original);
         }
     }
+    // 作家は原文のまま持つ (曲の欄から人を引く鍵なので)。訳した名前でも引けるよう、綴りにだけ足す。
+    if let Some(t) = originals.language.and_then(tables) {
+        for (creator, spellings) in snap.creators.iter().zip(&mut snap.creator_spellings) {
+            if let Some(to) = t.creator.get(creator.name.as_str()) {
+                spellings.push(to.to_string());
+            }
+        }
+    }
     snap.original_names = originals;
 }
 
@@ -311,9 +337,27 @@ pub fn display_name(kind: NameKind, name: &str) -> String {
     let found = tables(display_language::current()).and_then(|t| match kind {
         NameKind::Show => t.show.get(name).or_else(|| t.event.get(name)).copied(),
         NameKind::Venue => t.place(name),
+        NameKind::Creator => return Some(t.credit(name)),
         _ => t.of(kind).get(name).copied(),
-    });
-    found.map_or_else(|| name.to_string(), str::to_string)
+    }
+    .map(str::to_string));
+    found.unwrap_or_else(|| name.to_string())
+}
+
+/// クレジットの欄 (`songs.composer` など。複数人のこともある) を、表示言語の表記にする。
+pub fn display_credits(field: &str) -> String {
+    match tables(display_language::current()) {
+        None => field.to_string(),
+        Some(t) => split_credits(field).iter().map(|name| t.credit(name)).collect::<Vec<_>>().join(", "),
+    }
+}
+
+/// 日本語の読点と全角の括弧を、表示言語の約物にする。
+pub fn display_punctuation(text: String) -> String {
+    if tables(display_language::current()).is_none() {
+        return text;
+    }
+    text.replace("、", ", ").replace('（', " (").replace('）', ")").replace("  ", " ")
 }
 
 /// 歌唱者の表記 (`songs.singer_label`) を、表示言語の表記にする。
@@ -426,6 +470,19 @@ mod tests {
         let t = tables(DisplayLanguage::Korean).unwrap();
         assert_eq!(t.singers("月岡恋鐘、だれか"), "츠키오카 코가네、だれか");
         assert_eq!(t.singers("アンティーカ（月岡恋鐘、田中摩美々）"), "안티카（츠키오카 코가네、타나카 마미미）");
+    }
+
+    #[test]
+    fn 作家の名前は所属を残して置き換える() {
+        use crate::domain::display_language::tests::in_korean;
+        assert_eq!(display_credits("佐藤貴文、だれか"), "佐藤貴文、だれか");
+        in_korean(|| {
+            let sato = display_name(NameKind::Creator, "佐藤貴文");
+            assert_ne!(sato, "佐藤貴文");
+            assert_eq!(display_name(NameKind::Creator, "BNEI(佐藤貴文)"), format!("BNEI({sato})"));
+            assert_eq!(display_credits("佐藤貴文、だれか"), format!("{sato}, だれか"));
+            assert_eq!(display_punctuation("A、B（C）".into()), "A, B (C)");
+        });
     }
 
     #[test]

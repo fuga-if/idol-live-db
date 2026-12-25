@@ -35,7 +35,7 @@
 
 use std::collections::HashSet;
 
-use crate::domain::name_translations::NameKind;
+use crate::domain::name_translations::{display_name, NameKind};
 use crate::domain::credit_names::{canonical_credit_key, split_credits};
 use crate::domain::display_language::{tr, trf};
 use crate::domain::prng::SplitMix64;
@@ -243,7 +243,7 @@ fn credit_people(raw: Option<&str>) -> Vec<Keyed> {
         .into_iter()
         .filter_map(|name| {
             let key = canonical_credit_key(&name);
-            (!key.is_empty() && seen.insert(key.clone())).then(|| Keyed { label: key.clone(), key })
+            (!key.is_empty() && seen.insert(key.clone())).then(|| Keyed { label: display_name(NameKind::Creator, &key), key })
         })
         .collect()
 }

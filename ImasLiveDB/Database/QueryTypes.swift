@@ -369,7 +369,7 @@ enum SongFilterCriterion: Hashable, Sendable {
         case .seriesGroup(let s): return s
         case .songType(let t): return String(localized: L10n.Models.filterTitleSongs(label: t))
         case .releaseYear(let y): return String(localized: L10n.Models.filterTitleSongsYear(year: y))
-        case .creator(let n): return String(localized: L10n.Models.filterTitleSongsCreator(name: n))
+        case .creator(let n): return String(localized: L10n.Models.filterTitleSongsCreator(name: ImasLiveDB.displayName(.creator, n)))
         case .songIds(_, let title): return title
         }
     }

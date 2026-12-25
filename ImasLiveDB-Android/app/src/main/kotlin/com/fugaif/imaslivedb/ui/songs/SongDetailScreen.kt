@@ -1,5 +1,6 @@
 package com.fugaif.imaslivedb.ui.songs
 
+import com.fugaif.imaslivedb.data.core.creatorDisplayName
 import androidx.compose.material.icons.filled.NorthEast
 import com.fugaif.imaslivedb.ui.designsystem.rememberProgressiveCount
 import com.fugaif.imaslivedb.data.lyrics.LyricsFeature
@@ -958,7 +959,7 @@ private fun CreditRow(
             names.forEachIndexed { index, name ->
                 if (index > 0) ImasText("/", ImasTextRole.VALUE, color = DS.ink3)
                 ImasText(
-                    name, ImasTextRole.VALUE, color = t.accent,
+                    creatorDisplayName(name), ImasTextRole.VALUE, color = t.accent,
                     modifier = Modifier.clickable { onFilteredSongsClick(SongFilterKind.CREATOR, name) }
                 )
             }

@@ -22,7 +22,7 @@
 //! 名前の切れは、どれか 1 種類の中で**完全一致**するか、**1 件だけに当たる** (2 文字以上) ときに取る。
 //! 「千早」は 如月千早 1 人にしか当たらないので取り、「10th」はライブが多すぎるので取らない。
 
-use crate::domain::name_translations::NameKind;
+use crate::domain::name_translations::{display_name, NameKind};
 use crate::domain::cd_series_picker::cd_display_name;
 use crate::domain::display_language::{tr, trf};
 use crate::domain::phonetic::{PhoneticName, PhoneticNeedle};
@@ -1086,7 +1086,7 @@ fn name_chip(snap: &Snapshot, n: &Name) -> (String, &'static str, String) {
         }
         Name::Creator(c) => {
             let d = &snap.creators[*c as usize];
-            (format!("text:creator:{}", d.id), "作家", d.name.clone())
+            (format!("text:creator:{}", d.id), "作家", display_name(NameKind::Creator, &d.name))
         }
         Name::Brand(b) => {
             let d = &snap.brands[*b as usize];

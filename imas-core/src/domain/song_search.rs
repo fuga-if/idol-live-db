@@ -15,7 +15,7 @@
 //! [`SongSearchQuery::from_json`] はどちらの形も読む (旧い形は [`SongSearchQuery::from_legacy`]
 //! で読み替える)。
 
-use crate::domain::name_translations::NameKind;
+use crate::domain::name_translations::{display_name, NameKind};
 use crate::domain::display_join::non_empty;
 use crate::domain::display_language::{tr, trf};
 use crate::domain::event_list_queries::show_indexes_at_venue;
@@ -1137,7 +1137,7 @@ pub fn query_chips(snap: &Snapshot, q: &SongSearchQuery) -> Vec<SearchChip> {
         }
     }
     for c in &q.creators {
-        out.push(SearchChip::new(format!("creator:{}:{}", creator_role_key(c.role), c.name), c.role.label(), c.name.clone()));
+        out.push(SearchChip::new(format!("creator:{}:{}", creator_role_key(c.role), c.name), c.role.label(), display_name(NameKind::Creator, &c.name)));
     }
     for cd in &q.cd_series {
         out.push(SearchChip::new(format!("cd:{cd}"), "CD", crate::domain::cd_series_picker::cd_display_name(cd)));

@@ -172,7 +172,7 @@ struct SongInfoTab: View {
                 ForEach(Array(names.enumerated()), id: \.offset) { idx, name in
                     if idx > 0 { Text("/").imasText(.value, color: DS.ink3) }
                     Button { navigate(.filteredSongs(.creator(name))) } label: {
-                        Text(name).imasText(.value, color: ImasTheme.derive(seed: seed, scheme: scheme).accent)
+                        Text(displayName(.creator, name)).imasText(.value, color: ImasTheme.derive(seed: seed, scheme: scheme).accent)
                     }
                     .buttonStyle(.plain)
                 }

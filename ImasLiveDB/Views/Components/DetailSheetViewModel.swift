@@ -416,7 +416,7 @@ struct SongInfoRow: Identifiable {
         switch kind {
         case .plain(let value, _): return value
         case .navigate(let value, _): return value
-        case .credit(let names): return names.joined(separator: "、")
+        case .credit(let names): return displayNames(kind: .creator, names: names).joined(separator: "、")
         case .unit(let value, _): return value
         case .external: return key
         }

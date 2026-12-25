@@ -822,7 +822,7 @@ pub struct NoteSong {
 /// 大きい曲のカードの添え書き (「作詞 A ／ 作曲 B」。同じ人なら「作詞・作曲 A」)。どちらも無ければ空。
 /// 読む側の曲の札 (web_export の `cards.rs`) もこれで作る。
 pub fn note_song_detail(lyricist: Option<&str>, composer: Option<&str>) -> String {
-    let clean = |v: Option<&str>| v.map(str::trim).filter(|v| !v.is_empty()).map(str::to_string);
+    let clean = |v: Option<&str>| v.map(str::trim).filter(|v| !v.is_empty()).map(crate::domain::name_translations::display_credits);
     match (clean(lyricist), clean(composer)) {
         (Some(l), Some(c)) if l == c => trf("作詞・作曲 {l}", &[("l", &l)]),
         (Some(l), Some(c)) => trf("作詞 {l} ／ 作曲 {c}", &[("l", &l), ("c", &c)]),

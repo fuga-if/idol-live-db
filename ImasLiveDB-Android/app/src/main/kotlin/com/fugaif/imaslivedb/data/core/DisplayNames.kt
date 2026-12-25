@@ -28,6 +28,10 @@ object NameDisplay {
 private fun displayNames(kind: NameKind, names: List<String?>): List<String> =
     coreDisplayNames(kind, names.map { it.orEmpty() })
 
+/** 作詞・作曲・編曲の 1 人の表記。絞り込みの行き先には原文を渡し、画面に出すときだけ通す。 */
+fun creatorDisplayName(name: String): String =
+    if (NameDisplay.isTranslated) coreDisplayNames(NameKind.CREATOR, listOf(name)).first() else name
+
 @JvmName("songsWithDisplayNames")
 fun List<Song>.withDisplayNames(): List<Song> {
     if (!NameDisplay.isTranslated || isEmpty()) return this
