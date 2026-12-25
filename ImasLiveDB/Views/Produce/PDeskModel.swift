@@ -67,6 +67,7 @@ final class PDeskModel {
         }
         async let json = DeskService.desk(days: days)
         async let serverReads = DeskService.reads()
+        async let pollResults = DeskService.pollResults(days: days)
         await loadLocal()
         brandOptions = (try? await Self.brandOptions(snapshot: AppContainer.shared.coreSnapshot)) ?? brandOptions
         await loadNextLive()
@@ -75,6 +76,7 @@ final class PDeskModel {
         personal.newMyLyrics = UInt32(max(0, feedback.newLyricsCount))
         personal.newMyGoods = UInt32(max(0, feedback.newGoodTotal))
         personal.votedPollIds = LocalPollVoteLog.shared.pollIds
+        personal.pollResultsJson = await pollResults
         if let fetched = await json { deskJSON = fetched }
         if let server = await serverReads { merge(server) }
         await rebuild()
@@ -83,9 +85,11 @@ final class PDeskModel {
     func loadMore(days next: UInt32) async {
         isLoadingMore = true
         defer { isLoadingMore = false }
+        async let results = DeskService.pollResults(days: next)
         guard let json = await DeskService.desk(days: next) else { return }
         days = next
         deskJSON = json
+        if let r = await results { personal.pollResultsJson = r }
         await rebuild()
     }
 

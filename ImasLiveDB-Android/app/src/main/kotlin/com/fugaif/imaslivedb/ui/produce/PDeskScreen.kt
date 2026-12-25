@@ -119,6 +119,8 @@ data class PDeskNavigation(
     val onSongs: (title: String, ids: List<String>) -> Unit,
     val onPoll: (String) -> Unit,
     val onMyContributions: () -> Unit,
+    /** 投票の記録 (お題の結果を「ほか N件」にまとめた行から)。 */
+    val onMyVotes: () -> Unit,
     /** 次のライブ → その公演のセトリを予想タブで。 */
     val onPredictSetlist: (String) -> Unit
 )
@@ -203,6 +205,7 @@ fun PDeskScreen(nav: PDeskNavigation, viewModel: PDeskViewModel = pDeskViewModel
                                             is PDeskLink.Note -> runCatching { uriHandler.openUri(noteWebUrlFor(link.noteId)) }
                                             is PDeskLink.Poll -> nav.onPoll(link.pollId)
                                             is PDeskLink.MyContributions -> nav.onMyContributions()
+                                            is PDeskLink.MyVotes -> nav.onMyVotes()
                                             is PDeskLink.Songs -> nav.onSongs(link.title, link.songIds)
                                             is PDeskLink.Show -> nav.onShow(link.showId)
                                             is PDeskLink.Event -> nav.onEvent(link.eventId)

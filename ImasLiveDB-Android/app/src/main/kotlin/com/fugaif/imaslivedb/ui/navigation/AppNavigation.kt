@@ -624,6 +624,7 @@ internal fun NavGraphBuilder.produceNavGraph(navController: NavHostController) {
                 },
                 onPoll = { navController.navigate(NavRoutes.PollDetail.createRoute(it)) },
                 onMyContributions = { navController.navigate(NavRoutes.MyContributions.route) },
+                onMyVotes = { navController.navigate(NavRoutes.MyVotes.route) },
                 onPredictSetlist = { navController.navigate(NavRoutes.Setlist.createRoute(it, predict = true)) }
             )
         )

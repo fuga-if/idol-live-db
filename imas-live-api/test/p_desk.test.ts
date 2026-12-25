@@ -40,6 +40,7 @@ beforeEach(async () => {
     env.DB.prepare("DELETE FROM song_lyrics"),
     env.DB.prepare("DELETE FROM polls"),
     env.DB.prepare("DELETE FROM poll_entries"),
+    env.DB.prepare("DELETE FROM poll_votes"),
     env.DB.prepare("DELETE FROM desk_reads"),
     env.DB.prepare("DELETE FROM desk_videos"),
     env.DB.prepare("DELETE FROM official_schedule"),
@@ -299,5 +300,65 @@ describe("既読 (/me/desk-reads)", () => {
     const got = await callJson("GET", "/me/desk-reads", { headers: me });
     expect(got.body).toEqual({ readIds: ["news:01_1", "setlist:sh|2026-12-05|3", "news:01_2"], readBefore: 50, lastSeen: 100 });
     expect((await callJson("GET", "/me/desk-reads", { headers: await bearer("someone_else") })).body.readIds).toEqual([]);
+  });
+});
+
+describe("自分が投票したお題の結果 (/me/poll-results)", () => {
+  async function seed() {
+    const P = (id: string, title: string, ends: string, hide: number, status: string, subject = false) =>
+      env.DB.prepare(
+        `INSERT INTO polls (id, title, target_type, created_by, ends_at, hide_interim, status, subject_type, subject_id)
+         VALUES (?, ?, 'song', 'u', datetime('now', ?), ?, ?, ?, ?)`
+      ).bind(id, title, ends, hide, status, subject ? "idol" : null, subject ? "idol_x" : null);
+    const E = (poll: string, entity: string, n: number) =>
+      env.DB.prepare("INSERT INTO poll_entries (poll_id, entity_id, vote_count) VALUES (?, ?, ?)").bind(poll, entity, n);
+    const V = (poll: string, entity: string, user: string) =>
+      env.DB.prepare("INSERT INTO poll_votes (poll_id, entity_id, user_id) VALUES (?, ?, ?)").bind(poll, entity, user);
+    await env.DB.batch([
+      P("done", "締め切った", "-2 hours", 0, "active", true),
+      P("hidden_votes", "伏せていた", "-1 day", 1, "active"),
+      P("open", "受付中", "+1 day", 0, "active"),
+      P("old", "古い", "-30 days", 0, "active"),
+      P("removed", "消した", "-1 hour", 0, "removed"),
+      P("skipped", "投票していない", "-1 hour", 0, "active"),
+      E("done", "a", 10), E("done", "b", 7), E("done", "c", 7), E("done", "d", 3),
+      E("hidden_votes", "x", 4), E("hidden_votes", "y", 9),
+      E("open", "a", 1), E("old", "a", 1), E("removed", "a", 1), E("skipped", "a", 1),
+      V("done", "b", "u_res"), V("done", "d", "u_res"), V("done", "a", "someone"),
+      V("hidden_votes", "x", "u_res"),
+      V("open", "a", "u_res"), V("old", "a", "u_res"), V("removed", "a", "u_res"),
+    ]);
+  }
+
+  it("ログインしていなければ 401", async () => {
+    expect((await callJson("GET", "/me/poll-results")).status).toBe(401);
+  });
+
+  it("締め切られた自分のお題だけを、締切の新しい順に、投票先の順位 (同率は同じ順位) と返す", async () => {
+    await seed();
+    const res = await callJson("GET", "/me/poll-results?days=14", { headers: await bearer("u_res") });
+    expect(res.status).toBe(200);
+    const polls = res.body.polls as any[];
+    expect(polls.map((p) => p.id)).toEqual(["done", "hidden_votes"]);
+    expect(polls[0]).toMatchObject({
+      title: "締め切った",
+      hideInterim: false,
+      targetType: "song",
+      subjectType: "idol",
+      subjectId: "idol_x",
+      scopeBrandIds: [],
+      picks: [
+        { entityId: "b", rank: 2, tied: true },
+        { entityId: "d", rank: 4, tied: false },
+      ],
+    });
+    expect(typeof polls[0].endsAt).toBe("number");
+    expect(polls[1]).toMatchObject({ hideInterim: true, picks: [{ entityId: "x", rank: 2, tied: false }] });
+  });
+
+  it("ほかの人の票は返さない", async () => {
+    await seed();
+    const res = await callJson("GET", "/me/poll-results", { headers: await bearer("nobody") });
+    expect(res.body.polls).toEqual([]);
   });
 });
