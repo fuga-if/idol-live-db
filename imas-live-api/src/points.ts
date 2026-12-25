@@ -107,6 +107,26 @@ export async function queuePointsMany(
   else await p;
 }
 
+/** 運営 (admin) の残高がこれを下回ったら、ここまで戻す。 */
+export const ADMIN_BALANCE = 10_000;
+
+/**
+ * 運営 (admin) はポイントが尽きない (2026-12-25 fuga「adminはポイント無限に稼げるようにしておいて。テスト用にね」)。
+ * 残高が ADMIN_BALANCE 未満なら、足りない分を 1 行足して戻す。値段や引いた記録は一般の人と同じ。
+ * jst_day は日付にしない ("admin")。今日ついた点と 1 日の上限に数えないため。
+ * 呼ぶ側が admin だと確かめてから呼ぶこと。
+ */
+export async function refillAdminPoints(db: D1Database, uid: string, now: number = Date.now()): Promise<void> {
+  await db
+    .prepare(
+      `INSERT INTO point_events (uid, kind, target, points, jst_day, created_at)
+       SELECT ?1, 'admin_grant', ?2, ?3 - b, 'admin', ?4
+         FROM (SELECT COALESCE(SUM(points), 0) AS b FROM point_events WHERE uid = ?1) WHERE b < ?3`
+    )
+    .bind(uid, crypto.randomUUID(), ADMIN_BALANCE, new Date(now).toISOString())
+    .run();
+}
+
 /** 残高 (今までについた点から使った点を引いたもの)。 */
 export async function pointBalance(db: D1Database, uid: string): Promise<number> {
   const row = await db.prepare("SELECT COALESCE(SUM(points), 0) AS b FROM point_events WHERE uid = ?").bind(uid).first<{ b: number }>();
