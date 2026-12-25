@@ -856,7 +856,7 @@ pub fn poll_vote_tray(my_vote_count: u32, is_manual_scope: bool) -> PollVoteTray
 // 締切
 // ---------------------------------------------------------------------------
 
-/// お題の状態の札。一覧は日単位 (`precise = false`: 「残り3日」「本日締切」)、
+/// お題の状態の札。一覧は日本時間の日単位 (`precise = false`: 「残り3日」「明日締切」「本日締切」)、
 /// 詳細は分まで (`precise = true`: 「残り 2日5時間」「残り 5時間12分」「残り 12分」)。
 /// 締切を過ぎた・サーバが閉じたお題は「終了」。
 pub fn poll_status_label(is_active: bool, ends_at_ms: i64, now_ms: i64, precise: bool) -> String {
@@ -868,8 +868,12 @@ pub fn poll_status_label(is_active: bool, ends_at_ms: i64, now_ms: i64, precise:
     const HOUR: i64 = 60 * MINUTE;
     const DAY: i64 = 24 * HOUR;
     if !precise {
-        let days = left_ms / DAY;
-        return if days == 0 { "本日締切".into() } else { format!("残り{days}日") };
+        // 残り 24 時間を切ったかではなく、日本時間の日付で数える (明日の夕方の締切を「本日」と言わない)。
+        return match crate::domain::poll_feed::days_until_deadline(ends_at_ms, now_ms) {
+            0 => "本日締切".into(),
+            1 => "明日締切".into(),
+            days => format!("残り{days}日"),
+        };
     }
     // 切り捨てで数える (「残り 1分」の間に締切が来る。切り上げると締切の瞬間まで 1 分が残る)。
     let days = left_ms / DAY;
@@ -1198,9 +1202,11 @@ mod tests {
 
     #[test]
     fn status_label_is_daily_in_lists() {
-        let now = 1_000_000_000_000;
+        let now = 1_798_130_400_000; // 2026-12-25 01:40 JST
         let h = 3_600_000;
-        assert_eq!(poll_status_label(true, now + 23 * h, now, false), "本日締切");
+        assert_eq!(poll_status_label(true, now + 22 * h, now, false), "本日締切");
+        // 残り 24 時間を切っていても、日付が変わっていれば明日。
+        assert_eq!(poll_status_label(true, now + 23 * h, now, false), "明日締切");
         assert_eq!(poll_status_label(true, now + 50 * h, now, false), "残り2日");
         assert_eq!(poll_status_label(true, now - 1, now, false), "終了");
     }
