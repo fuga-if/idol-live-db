@@ -299,7 +299,12 @@ struct SongListView: View {
                     .environment(database)
                     .presentationDetents([.medium, .large])
                     // 何も変えずに閉じたときは読み直さない (全曲を引き直して一覧が一瞬消える)。
-                    .onDisappear { if vm.lastLoadedRequest != loadRequest { reload() } }
+                    .onDisappear {
+                        #if PERF_MEASURE
+                        PerfProbe.shared.begin("filter.closed")
+                        #endif
+                        if vm.lastLoadedRequest != loadRequest { reload() }
+                    }
                 }
                 .sheet(item: $playlistTarget) { AddToPlaylistSheet(song: $0) }
                 .sheet(item: $naturalSearch) { q in
@@ -862,6 +867,7 @@ struct SongListView: View {
         // 空状態は自分では縦に伸びないので、そのままだと上下に白帯を残して
         // 画面の真ん中に浮く (スコープの件数チップまで一緒に下がる)。
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .perfShown("tab.songs", when: !vm.songs.isEmpty, key: vm.lastLoadedRequest)
     }
 
     /// 件数 + ソートコントロール (デザインの csort 行)。

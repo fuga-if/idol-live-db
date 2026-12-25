@@ -448,6 +448,9 @@ struct SongSheetContent: View {
         .sheet(isPresented: $showCommunityLoginPrompt) {
             LoginToEditSheet()
         }
+        .perfShown("song.open")
+        .perfShown("song.local", when: vm.dateRows != nil)
+        .perfShown("song.server", when: vm.serverDataState != .loading)
         .imasLoadAfterTransition { await vm.loadData(song: song) }
         .onChange(of: tab) { _, newTab in
             // 旧「歌詞を見る」は別画面だったので screen として計測できていた。

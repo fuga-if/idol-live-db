@@ -377,6 +377,7 @@ struct EventListView: View {
                         .listRowSeparator(.hidden)
                 }
                 .imasList()
+                .perfShown("tab.events", when: !vm.isLoading && !vm.groupedByYear.isEmpty)
                 .readableContentMargins()
                 .environment(\.defaultMinListRowHeight, 0)
                 .scrollDismissesKeyboard(.immediately)

@@ -124,10 +124,12 @@ struct ContentView: View {
             // 聞くのは「参加ライブを登録した次に立ち上げたとき」になる。作業の途中や
             // 登録直後に被せず、落ち着いてタブ画面を見ている場面で1度だけ出す。
             // 条件を満たしていなければ ReviewPrompt 側が false を返して何も起きない。
+            #if !PERF_MEASURE
             if ReviewPrompt.shouldAsk() {
                 AppAnalytics.tap("review_prompt.shown")
                 requestReview()
             }
+            #endif
         }
         .onChange(of: selection) { _, dest in AppAnalytics.screen(dest.analyticsKey) }
         // 「他のタブに N 件」を押されたら、そのタブへ移る。語の受け渡しは

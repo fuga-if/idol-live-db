@@ -33,6 +33,7 @@ struct FilteredSongsView: View {
         }
         .navigationTitle(criterion.navigationTitle)
         .navigationBarTitleDisplayMode(.inline)
+        .perfShown("records.collected", when: !isLoading)
         .task { await loadSongs() }
         .trackScreen("filtered_songs")
     }

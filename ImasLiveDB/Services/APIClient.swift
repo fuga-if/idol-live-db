@@ -271,6 +271,10 @@ actor APIClient {
         contentType: String = "application/json",
         progress: (@Sendable (Double) -> Void)? = nil
     ) async throws -> Data {
+        #if PERF_MEASURE
+        // 計測用のビルドは本番へ何も書き込まない (電波が無いときと同じ失敗にする)。
+        if method != "GET" { throw APIClientError.transport(URLError(.notConnectedToInternet)) }
+        #endif
         var components = URLComponents(
             url: APIEndpoints.baseURL.appendingPathComponent(path),
             resolvingAgainstBaseURL: false

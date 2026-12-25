@@ -68,6 +68,7 @@ struct StatsView: View {
             .navigationDestination(item: $debugBrandList) { item in
                 UncollectedSongsView(scope: .brand(id: item.brandId, name: item.shortName, color: item.color))
             }
+            .perfShown("research.stats", when: overall.total > 0)
             .task { await loadStats() }
             .task(id: UserMarkService.shared.changeToken) {
                 glowstickStats = try? await AppContainer.shared.statsReading.glowstickStats(

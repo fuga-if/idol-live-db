@@ -136,6 +136,8 @@ struct IdolDetailView: View {
                 selectedPhoto = nil
             }
         }
+        .perfShown("idol.open")
+        .perfShown("idol.local", when: vm.hasLoadedDetails)
         .imasLoadAfterTransition { await vm.loadDetails(idol: idol) }
         .onAppear { if initialSegment != 0 { segment = initialSegment } }
         .trackScreen("idol_detail")

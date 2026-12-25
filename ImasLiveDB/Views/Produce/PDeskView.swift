@@ -71,6 +71,7 @@ struct PDeskView: View {
                 await syncEngine.performIncrementalSync(database: database)
                 await model.load()
             }
+            .perfShown("tab.pdesk", when: !(model.desk?.days.isEmpty ?? true))
             .task { await model.load() }
             .onAppear { model.beginVisit() }
             // 設定の担当ブランドが変わったら、絞り込みの既定も変わる。

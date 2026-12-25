@@ -91,6 +91,7 @@ struct AttendedEventsListView: View {
                 filterIndex = includeStream ? AttendanceFilter.all.rawValue : AttendanceFilter.live.rawValue
             }
         }
+        .perfShown("records.attended", when: loaded)
         .trackScreen("attended_events")
         // navigationDestination(for: Event.self) は親 (MyPageView の NavigationStack 直下)
         // に登録済み。ここで再登録すると同一スタックに同型 destination が二重になり、

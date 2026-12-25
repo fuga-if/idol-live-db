@@ -219,10 +219,14 @@ final class AuthService {
     /// sessionToken を優先的に捨て、フォールバックで使われていた identityToken も併せて破棄。
     /// userId は保持して、再ログインを促す UI を出せるようにしておく。
     func invalidateToken() {
+        #if PERF_MEASURE
+        return  // 計測で端末のログインを外さない
+        #else
         sessionToken = nil
         identityToken = nil
         KeychainStore.delete(key: sessionTokenKey)
         KeychainStore.delete(key: identityTokenKey)
+        #endif
     }
 
     /// 自動リフレッシュも失敗してセッションが完全に失効した時 (401) に呼ぶ。
@@ -234,8 +238,10 @@ final class AuthService {
         // 見た目確認のサンプルのアカウント (トークンが無いので 401 になる) を落とさない。
         if MePreviewHarness.isActive { return }
         #endif
+        #if !PERF_MEASURE
         invalidateToken()
         isSignedIn = false
+        #endif
     }
 
     /// 編集系 API が 403 (BAN) を返した時に呼ぶ。ローカルに BAN を反映して

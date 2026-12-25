@@ -71,7 +71,13 @@ struct SongSearchModeView: View {
         }
         .background(DS.bg)
         .onAppear { draft = initialText; read(initialText) }
-        .onChange(of: draft) { _, text in read(text) }
+        .onChange(of: draft) { _, text in
+            #if PERF_MEASURE
+            PerfProbe.shared.begin("type")
+            #endif
+            read(text)
+        }
+        .perfShown("songs.suggest", when: !highlightsText.isEmpty, key: highlightsText)
         .onDisappear { readTask?.cancel() }
         .trackScreen("song_search_mode")
     }
@@ -129,8 +135,12 @@ enum SongSearchHistory {
     }
 
     static func add(_ text: String) {
+        #if PERF_MEASURE
+        return  // 計測で打った語を「最近の検索」に残さない
+        #else
         var list = load().filter { $0 != text }
         list.insert(text, at: 0)
         UserDefaults.standard.set(Array(list.prefix(limit)), forKey: key)
+        #endif
     }
 }

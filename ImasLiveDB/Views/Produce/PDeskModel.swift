@@ -263,7 +263,11 @@ final class PDeskModel {
         }
 
         func save() {
+            #if PERF_MEASURE
+            return  // 計測で P デスクの既読を変えない
+            #else
             if let data = try? JSONEncoder().encode(self) { UserDefaults.standard.set(data, forKey: Self.key) }
+            #endif
         }
 
         /// 足し方 (重複・上限) はコア (API と同じ)。

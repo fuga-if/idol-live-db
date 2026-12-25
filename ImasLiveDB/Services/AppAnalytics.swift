@@ -25,7 +25,7 @@ enum AppAnalytics {
     /// 呼ぶと `FIRInstallations` が NSException を投げて**テストが起動前に abort する**。
     /// Swift から ObjC の例外は捕まえられないので、呼ばないことでしか防げない。
     static func start() {
-        #if canImport(FirebaseAnalytics)
+        #if canImport(FirebaseAnalytics) && !PERF_MEASURE
         guard !ProcessInfo.processInfo.isRunningTests else {
             logger.info("analytics: テスト実行中 → 計測は OSLog のみ")
             return
@@ -55,7 +55,7 @@ enum AppAnalytics {
 
     /// 画面表示。`name` は安定したスクリーン識別子 (例 "events", "event_detail")。
     static func screen(_ name: String) {
-        #if canImport(FirebaseAnalytics)
+        #if canImport(FirebaseAnalytics) && !PERF_MEASURE
         Analytics.logEvent(AnalyticsEventScreenView, parameters: [AnalyticsParameterScreenName: name])
         #endif
         logger.debug("screen: \(name, privacy: .public)")
@@ -71,7 +71,7 @@ enum AppAnalytics {
     /// 任意イベント (フリクション計測等)。`params` は非個人の軽量値のみ。
     /// イベント名・キーは英小文字スネークケース (Firebase 制約)。
     static func event(_ name: String, _ params: [String: Any] = [:]) {
-        #if canImport(FirebaseAnalytics)
+        #if canImport(FirebaseAnalytics) && !PERF_MEASURE
         Analytics.logEvent(name, parameters: params.isEmpty ? nil : params)
         #endif
         logger.debug("event: \(name, privacy: .public)")

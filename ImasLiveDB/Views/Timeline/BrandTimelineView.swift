@@ -93,6 +93,7 @@ struct BrandTimelineView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) { zoomMenu }
         }
+        .perfShown("research.timeline", when: !viewModel.isLoading && viewModel.periodLabel != nil)
         .task { await viewModel.loadIfNeeded() }
         // 年表からの遷移はハーフモーダルに統一する。年表は「見比べる」画面なので、
         // 押した先が全画面 push だと戻るまで俯瞰が失われる。半分だけ開けば、

@@ -345,6 +345,8 @@ struct ShowPageView: View {
                 ? String(localized: L10n.Events.playlistProgress(done: playlistProgress.current, all: playlistProgress.total))
                 : String(localized: L10n.Events.playlistCreating)
         )
+        .perfShown("show.open")
+        .perfShown("show.setlist", when: !setlist.isEmpty)
         .imasLoadAfterTransition { await loadEvent() }
         .task(id: show?.id) {
             await loadShow()

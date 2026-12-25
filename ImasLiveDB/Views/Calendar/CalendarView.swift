@@ -220,6 +220,7 @@ struct CalendarView: View {
                     }
                 }
             }
+            .perfShown("tab.schedule", when: !allEntriesByDate.isEmpty)
             .onChange(of: visibleMonth) { _, newMonth in
                 Task { await loadEntries(for: newMonth) }
             }

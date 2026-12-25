@@ -53,11 +53,15 @@ actor AppAttestService {
     /// 持っている token を捨てる。サーバに断られた (401) ときに呼ぶ。
     /// 保存した token が何かの理由で無効になっていても、期限まで使い続けて締め出されないように。
     func invalidate() {
+        #if PERF_MEASURE
+        return  // 計測で端末の証明を捨てない
+        #else
         restored = true
         cachedToken = nil
         cachedExpiry = .distantPast
         KeychainStore.delete(key: tokenKeychainKey)
         UserDefaults.standard.removeObject(forKey: expiryDefaultsKey)
+        #endif
     }
 
     private var keyId: String? {
@@ -71,6 +75,9 @@ actor AppAttestService {
         if let t = cachedToken, cachedExpiry > Date().addingTimeInterval(60 * 60) {
             return t
         }
+        #if PERF_MEASURE
+        return cachedToken  // 証明の取り直し (POST) はしない
+        #else
         guard service.isSupported, !refreshing else { return cachedToken }
         refreshing = true
         defer { refreshing = false }
@@ -80,6 +87,7 @@ actor AppAttestService {
             logger.debug("refresh failed: \(String(describing: error))")
         }
         return cachedToken
+        #endif
     }
 
     /// 起動時などに先回りで token を温めておく。

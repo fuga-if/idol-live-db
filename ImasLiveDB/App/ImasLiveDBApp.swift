@@ -37,6 +37,9 @@ struct ImasLiveDBApp: App {
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
+        #if PERF_MEASURE
+        PerfProbe.shared.start()
+        #endif
         // コア (Rust) が作る文言の言語。どの画面よりも先に決める。
         setDisplayLanguage(tag: DisplayLocale.current.languageTag)
 
@@ -69,7 +72,7 @@ struct ImasLiveDBApp: App {
         // App init 時の 1 回だけ初期値を確定させる。
         let screenshot = ProcessInfo.processInfo.environment["SCREENSHOT_MODE"] == "1"
         let seen = UserDefaults.standard.bool(forKey: Self.onboardingStorageKey)
-        if screenshot || Self.opensPreviewDirectly {
+        if screenshot || Self.opensPreviewDirectly || Self.isPerfMeasure {
             _launchSheet = State(initialValue: nil)
         } else if !seen {
             _launchSheet = State(initialValue: .onboarding)
@@ -102,6 +105,15 @@ struct ImasLiveDBApp: App {
 
     /// 画面を直接開いて撮る起動か (DEBUG のハーネス)。起動時のシートを重ねない。
     /// `SCREENSHOT_MODE` と違って設定は書き換えないので、実機の自分のデータのままでも使える。
+    /// 計測用のビルドか。起動時のシートを出さず、「今日はもう出した」の記録も書かない。
+    private static var isPerfMeasure: Bool {
+        #if PERF_MEASURE
+        true
+        #else
+        false
+        #endif
+    }
+
     private static var opensPreviewDirectly: Bool {
         #if DEBUG
         ShowPagePreviewHarness.envTarget != nil

@@ -296,6 +296,7 @@ struct IdolListView: View {
             .environment(database)
             .presentationDetents([.medium, .large])
         }
+        .perfShown("tab.idols", when: !vm.isLoading && !vm.idols.isEmpty)
         .task { await vm.loadData(filter: filterContext, sortOrder: sortOrder, ascending: sortAscending) }
         // フィルタ変化時のみ再計算
         .task(id: filterKey) {
