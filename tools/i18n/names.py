@@ -53,6 +53,11 @@ KINDS = OrderedDict([
     ("event", ("SELECT name, name_kana FROM events", False)),
     ("show", ("SELECT DISTINCT name, NULL FROM shows", False)),
     ("venue", ("SELECT name, name_kana FROM venues", False)),
+    # 公演の会場欄の生文字列 (「千葉・幕張メッセ国際展示場」)・ホール・改名前の名前・都道府県
+    ("place", ("SELECT DISTINCT venue, NULL FROM shows WHERE venue NOT IN (SELECT name FROM venues)"
+               " UNION SELECT DISTINCT name, NULL FROM venue_halls"
+               " UNION SELECT name, NULL FROM venue_names WHERE name NOT IN (SELECT name FROM venues)"
+               " UNION SELECT DISTINCT prefecture, NULL FROM venues WHERE prefecture IS NOT NULL", False)),
     ("creator", ("SELECT name, name_kana FROM creators", True)),
     ("costume", ("SELECT name, name_kana FROM costumes", False)),
 ])
