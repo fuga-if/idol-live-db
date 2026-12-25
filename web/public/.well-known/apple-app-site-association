@@ -5,7 +5,16 @@
         "appIDs": ["GQ3WP34LFW.com.fugaif.ImasLiveDB"],
         "components": [
           { "/": "/p/*" },
-          { "/": "/polls/", "#": "poll-*" }
+          { "/": "/polls/", "#": "poll-*" },
+          { "/": "/events/upcoming*", "exclude": true },
+          { "/": "/events/past*", "exclude": true },
+          { "/": "/events/brand*", "exclude": true },
+          { "/": "/songs/all*", "exclude": true },
+          { "/": "/songs/brand*", "exclude": true },
+          { "/": "/songs/*", "#": "lyric-*", "exclude": true },
+          { "/": "/events/?*" },
+          { "/": "/shows/?*" },
+          { "/": "/songs/?*" }
         ]
       }
     ]
