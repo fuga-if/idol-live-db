@@ -215,3 +215,14 @@ enum WidgetDay {
             ?? now.addingTimeInterval(3600)
     }
 }
+
+/// ウィジェットのタップ先 (`imaslivedb://{kind}/{id}`)。アプリの `DeeplinkRouter` が受ける。
+/// id に `/` や日本語が入っても URL が作れるよう、パスの 1 段として percent-encode する。
+/// id が無ければ nil (呼び出し側はアプリを開くだけにする)。
+func widgetDeeplink(_ kind: String, _ id: String?) -> URL? {
+    guard let id, !id.isEmpty else { return nil }
+    var allowed = CharacterSet.urlPathAllowed
+    allowed.remove("/")
+    guard let encoded = id.addingPercentEncoding(withAllowedCharacters: allowed) else { return nil }
+    return URL(string: "imaslivedb://\(kind)/\(encoded)")
+}

@@ -10,7 +10,9 @@ import androidx.glance.GlanceModifier
 import androidx.glance.Image
 import androidx.glance.ImageProvider
 import androidx.glance.LocalSize
+import androidx.glance.LocalContext
 import androidx.glance.action.actionStartActivity
+import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.SizeMode
@@ -31,6 +33,8 @@ import androidx.glance.layout.size
 import androidx.glance.layout.width
 import androidx.glance.text.Text
 import com.fugaif.imaslivedb.MainActivity
+import com.fugaif.imaslivedb.data.applink.DetailLink
+import com.fugaif.imaslivedb.data.applink.DetailLinks
 import com.fugaif.imaslivedb.data.model.JstDay
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
@@ -38,10 +42,9 @@ import java.time.temporal.ChronoUnit
 // =============================================================================
 // 情報ウィジェット 3 種。iOS `ImasLiveDBWidget/InfoWidgets.swift` の移植。
 //
-// タップ先はどれもアプリの起動 (iOS の imaslivedb://open 相当)。iOS はイベント詳細へ
-// 直接飛ばしているが、Android 側にはまだアプリ内画面を URL で開く口が無い。
-// ナビゲーションに受け口を作るのはウィジェットの担当範囲を越えるので、
-// ここでは起動までにとどめてある。
+// タップ先 (iOS と同じ): 次のライブ → そのライブ、今日の1曲 → その曲、
+// チケット締切 → 行ごとにそのライブ (見出しはアプリを開くだけ)。
+// 詳細を開くのは DetailLinks.widgetIntent → MainActivity → AppNavigation。
 // =============================================================================
 
 // MARK: - 共通ユーティリティ
@@ -94,8 +97,10 @@ private fun NextLiveContent(info: NextShowInfo?) {
     }
     val accent = WidgetTheme.brandAccent(info.brandColorHex)
     val small = LocalSize.current.width.value < MEDIUM_WIDTH_THRESHOLD_DP
+    val context = LocalContext.current
+    val open = actionStartActivity(DetailLinks.widgetIntent(context, DetailLink.Event(info.eventId)))
     WidgetSurface {
-        Row(modifier = GlanceModifier.fillMaxSize().clickable(actionStartActivity<MainActivity>())) {
+        Row(modifier = GlanceModifier.fillMaxSize().clickable(open)) {
             // ブランド色のリードバー。アプリの一覧 (ImasLeadBar) と同じ「色は左の細帯で示す」
             // 作法。面全体を塗ると壁紙の上でうるさく、文字色の確保も難しくなる。
             Box(
@@ -150,9 +155,11 @@ private fun TodaySongContent(info: TodaySongInfo?, artwork: Bitmap?) {
     val accent = WidgetTheme.brandAccent(info.brandColorHex)
     val small = LocalSize.current.width.value < MEDIUM_WIDTH_THRESHOLD_DP
     val artworkSize = if (small) 48.dp else 56.dp
+    val context = LocalContext.current
+    val open = actionStartActivity(DetailLinks.widgetIntent(context, DetailLink.Song(info.songId)))
     WidgetSurface {
         Row(
-            modifier = GlanceModifier.fillMaxSize().clickable(actionStartActivity<MainActivity>()),
+            modifier = GlanceModifier.fillMaxSize().clickable(open),
             verticalAlignment = Alignment.Vertical.CenterVertically
         ) {
             Box(
@@ -208,6 +215,7 @@ private fun TicketDeadlineContent(deadlines: List<TicketDeadlineInfo>) {
         WidgetPlaceholder("締切近いチケットなし")
         return
     }
+    val context = LocalContext.current
     WidgetSurface {
         Column(modifier = GlanceModifier.fillMaxSize().clickable(actionStartActivity<MainActivity>())) {
             Text(text = "チケット締切", style = WidgetTheme.caption(WidgetTheme.warning), maxLines = 1)
@@ -221,7 +229,9 @@ private fun TicketDeadlineContent(deadlines: List<TicketDeadlineInfo>) {
                     WidgetTheme.warning
                 }
                 Row(
-                    modifier = GlanceModifier.fillMaxWidth(),
+                    modifier = GlanceModifier.fillMaxWidth().clickable(
+                        actionStartActivity(DetailLinks.widgetIntent(context, DetailLink.Event(item.eventId)))
+                    ),
                     verticalAlignment = Alignment.Vertical.CenterVertically
                 ) {
                     Text(
