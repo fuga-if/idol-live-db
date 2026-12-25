@@ -46,6 +46,7 @@ pub mod daily_pick;
 pub mod date_display;
 pub mod detail_tabs;
 pub mod display_language;
+mod display_language_tables;
 pub mod display_join;
 pub mod edit_permission_rules;
 pub mod event_detail_queries;

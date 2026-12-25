@@ -18,7 +18,7 @@ iOS / Android の UI 文言の置き場。
 |---|---|
 | `config.json` | 言語と出荷チャネル |
 | `catalog/<ns>.json` | 名前空間 (= 機能のまとまり) ごとの文言。キー・原文 (ja)・訳・引数・翻訳者メモ |
-| `glossary.json` | 用語集と言語ごとの文体 (今は ko だけ。ほかの言語の語と文体は、その言語の訳を入れるときに足す) |
+| `glossary.json` | 用語集と言語ごとの文体 (語は `translate.py` が言語ごとに訳す。文体は人が書く) |
 | `TRANSLATION.md` | 翻訳者 (人と AI) への手引き。**生成物** |
 
 ## カタログの書き方
@@ -108,7 +108,26 @@ python3 tools/i18n/i18n.py outputs --check-committed   # 生成物が git の索
 - `beta` / `release` に上げる言語は、`ui` / `system` の名前空間に訳の欠落が 1 件も無いこと (`check` が見る)。ほかの条件は [TRANSLATION.md](TRANSLATION.md) の「言語を上げる条件」。
 - 言語を足すときは `tools/i18n/cldr.py` に複数形の範疇と桁区切りがあるか確かめてから、`config.json` に 1 行
   (`"<言語>": {"channel": "planned"}`) 足して `generate` する。ディレクトリ名・言語コード (`values-ko/`・
-  `values-b+zh+Hans/`・`ko.lproj` など) は生成器が作る。
+  `values-b+zh+Hans/`・`ko.lproj` など) は生成器が作る。人の名前の順など、その言語の性質は `tools/i18n/languages.py` に 1 件足す。
+
+### まとめて訳す
+
+どの言語でも同じ手順で、画面の文言・コアの文言・名前とデータの文・用語集の全部を訳す。
+用語と人の名前を先に訳し、あとの束にはそこに出てくる用語と名前の訳を付ける。
+
+```sh
+python3 tools/i18n/translate.py start en                       # 空の表を用意する (初めての言語だけ)
+python3 tools/i18n/translate.py run en --command "claude -p"   # 残りを全部訳す。訳の無いものだけが対象
+python3 tools/i18n/translate.py status en                      # 種類ごとの残り
+```
+
+`--command` は、束 (Markdown) を標準入力で受け取って `{"番号": "訳"}` を標準出力へ返す命令なら何でもよい。
+人や別の道具に渡すときは `export` で `build/i18n/<言語>/` に束を書き出し、`<束>.out.json` を置いて `import` する。
+取り込みは 1 件ずつ検査し (穴・数字・長さ・人名の読み・日本語の残り)、落ちたものは理由を付けて次の束に入る。
+新しい曲やライブが増えたときも、各言語で同じ命令を流せば、増えた分だけが訳される。
+
+ビルドに入れるときは `config.json` の channel を上げて `generate` する。imas-core に入る表の一覧も作り直されるので、
+アプリのコードは直さない。
 
 ### どの言語で出るか
 
@@ -128,11 +147,11 @@ python3 tools/i18n/i18n.py outputs --check-committed   # 生成物が git の索
 
 ### 対象外
 
-- **データ** (アイドル名・曲名・ライブ名などの表記) はカタログの外。韓国語の訳は [names/](names/README.md) の表に集め、
+- **データ** (アイドル名・曲名・ライブ名などの表記) はカタログの外。訳は [names/](names/README.md) の表に集め、
   imas-core がビルドに含めて読む。DB に列を足すなら
   [CONTRIBUTING.md の 5.](../CONTRIBUTING.md#5-スキーマ-db-の構造-を変えたいとき) の流れに乗り、先に Issue で合意する。
 - **imas-core が作る文字列** (`core` 引数・`DisplayText.core`) は、コアが表示言語で作る。訳は
-  `i18n/core/ko.tsv` (検査は `tools/i18n/core_strings.py check`)、言語はアプリが起動時に `setDisplayLanguage` で渡す。
+  `i18n/core/<言語>.tsv` (検査は `tools/i18n/core_strings.py check`)、言語はアプリが起動時に `setDisplayLanguage` で渡す。
   例外: 行き先の名前 (`AppDestination::label`) のように、値の種類ごとに決まった文言は、種類からカタログのキーを引く
   (`nav`・`articles` の `empty.title.*`)。ja がコアとずれていないかは `ImasLiveDBTests/L10n/CoreLabelParityTests.swift` が見る。
 

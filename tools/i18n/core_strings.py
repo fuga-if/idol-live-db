@@ -8,23 +8,37 @@
 - `tr("…")`・`trf("…"` に書いた文言が表にあるか
 - 表の原文が、いまも imas-core のコードにあるか (無くなった訳を残さない)
 - 穴 (`{名前}`) が原文と訳でそろっているか
-- 訳に仮名が残っていないか
+- 訳に日本語が残っていないか (漢字を使う言語では仮名だけ)
 """
 
+import glob
 import os
 import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import languages  # noqa: E402
 import leftover  # noqa: E402
+import model  # noqa: E402
+import source_json  # noqa: E402
 
 REPO = leftover.REPO
-TABLES = {"ko": "i18n/core/ko.tsv"}
+FOLDER = "i18n/core"
 SOURCE = "imas-core/src"
-HEADER = "ja\tko\tnote"
 HOLE = re.compile(r"\{\w+\}")
-KANA = re.compile("[ぁ-ゖァ-ヺ]")
 CALL = re.compile(r"\btrf?\(\s*$")
+
+
+def header(lang):
+    return "ja\t%s\tnote" % lang
+
+
+def table_path(lang):
+    return "%s/%s.tsv" % (FOLDER, lang)
+
+
+def tables(root):
+    return sorted(os.path.basename(p)[:-4] for p in glob.glob(os.path.join(root, FOLDER, "*.tsv")))
 
 
 def unescape(literal):
@@ -51,31 +65,43 @@ def source_literals(root):
     return called, every
 
 
-def read_table(root, rel):
+def read_table(root, lang):
+    rel = table_path(lang)
     with open(os.path.join(root, rel), encoding="utf-8") as f:
         lines = f.read().split("\n")
-    if lines[0] != HEADER:
-        raise SystemExit("✗ %s: 1 行目は「%s」にする" % (rel, HEADER.replace("\t", "⇥")))
+    if lines[0] != header(lang):
+        raise SystemExit("✗ %s: 1 行目は「%s」にする" % (rel, header(lang).replace("\t", "⇥")))
     return [line.split("\t") for line in lines[1:] if line]
 
 
-def problems(rows, called, every, rel):
+def write_table(root, lang, rows):
+    """rows ([原文, 訳, メモ]) を原文の順に書く。重なりは後ろのものを残す。"""
+    path = os.path.join(root, table_path(lang))
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    unique = {r[0]: r for r in rows}
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(header(lang) + "\n" + "".join("\t".join((list(r) + ["", ""])[:3]) + "\n" for _, r in sorted(unique.items())))
+
+
+def problems(rows, called, every, lang, missing=True):
+    """missing が False なら、表に無い文言は数えない (まだビルドに入れない言語の途中の表)。"""
+    rel, language = table_path(lang), languages.get(lang)
     out, seen = [], set()
     for row in rows:
         if len(row) < 2 or not row[0] or not row[1]:
             out.append("%s: 原文か訳が空: %r" % (rel, row))
             continue
-        ja, ko = row[0], row[1]
+        ja, to = row[0], row[1]
         if ja in seen:
             out.append("%s: 同じ原文が 2 行ある: %s" % (rel, ja))
         seen.add(ja)
         if ja not in every:
             out.append("%s: コードに無い原文: %s" % (rel, ja))
-        if set(HOLE.findall(ja)) != set(HOLE.findall(ko)):
-            out.append("%s: 穴がそろっていない: %s / %s" % (rel, ja, ko))
-        if KANA.search(ko) and "残す" not in "".join(row[2:]):
-            out.append("%s: 訳に仮名が残っている: %s" % (rel, ko))
-    for ja, where in sorted(called.items()):
+        if set(HOLE.findall(ja)) != set(HOLE.findall(to)):
+            out.append("%s: 穴がそろっていない: %s / %s" % (rel, ja, to))
+        if language.leftover.search(to) and "残す" not in "".join(row[2:]):
+            out.append("%s: 訳に日本語が残っている: %s" % (rel, to))
+    for ja, where in sorted(called.items()) if missing else ():
         if leftover.JA.search(ja) and ja not in seen:
             out.append("%s: 訳の表に無い: %s" % (where, ja))
     return out
@@ -84,20 +110,19 @@ def problems(rows, called, every, rel):
 def main(argv):
     command = argv[0] if argv else "check"
     if command == "sort":
-        for rel in TABLES.values():
-            rows = {r[0]: r for r in read_table(REPO, rel)}
-            with open(os.path.join(REPO, rel), "w", encoding="utf-8") as f:
-                f.write(HEADER + "\n" + "".join("\t".join((r + ["", ""])[:3]) + "\n" for _, r in sorted(rows.items())))
+        for lang in tables(REPO):
+            write_table(REPO, lang, read_table(REPO, lang))
         return 0
     called, every = source_literals(REPO)
+    built = model.build_config(model.CONFIG_PATH, source_json.load_json(REPO, model.CONFIG_PATH), []).built_languages()
     bad = 0
-    for rel in TABLES.values():
-        rows = read_table(REPO, rel)
-        found = problems(rows, called, every, rel)
+    for lang in tables(REPO):
+        rows = read_table(REPO, lang)
+        found = problems(rows, called, every, lang, missing=lang in built)
         bad += len(found)
         for p in found:
             print("✗ " + p)
-        print("%s %s: %d 件" % ("✗" if found else "✓", rel, len(rows)))
+        print("%s %s: %d 件" % ("✗" if found else "✓", table_path(lang), len(rows)))
     return 1 if bad else 0
 
 

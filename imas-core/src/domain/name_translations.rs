@@ -13,14 +13,12 @@
 //! 片方だけ変えると結び付きが切れる。画面に出す直前に [`display_name`] を通す。
 
 use crate::domain::credit_names::{canonical_credit_key, split_credits};
-use crate::domain::display_language::{self, DisplayLanguage};
+use crate::domain::display_language::{self, parse, DisplayLanguage, LanguageFiles, Table};
+use crate::domain::display_language_tables::LANGUAGES;
 use crate::domain::snapshot::Snapshot;
 use crate::domain::snapshot_build::RawTables;
 use std::collections::HashMap;
 use std::sync::OnceLock;
-
-/// 原文 → 訳。
-type Table = HashMap<&'static str, &'static str>;
 
 /// 名前の種類。
 #[derive(uniffi::Enum, Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -40,6 +38,9 @@ pub enum NameKind {
 }
 
 struct Tables {
+    language: &'static LanguageFiles,
+    /// 詰めて書いた人の名前 → 姓と名。
+    splits: HashMap<&'static str, (&'static str, &'static str)>,
     idol: Table,
     cast: Table,
     brand: Table,
@@ -55,42 +56,65 @@ struct Tables {
     creator: Table,
 }
 
+/// 表示言語の名前の表。使う言語の表だけを、最初に使うときに読む。
 fn tables(language: DisplayLanguage) -> Option<&'static Tables> {
-    match language {
-        DisplayLanguage::Japanese => None,
-        DisplayLanguage::Korean => {
-            static KOREAN: OnceLock<Tables> = OnceLock::new();
-            Some(KOREAN.get_or_init(|| Tables {
-                idol: parse(include_str!("../../../i18n/names/ko/idol.tsv")),
-                cast: parse(include_str!("../../../i18n/names/ko/cast.tsv")),
-                brand: parse(include_str!("../../../i18n/names/ko/brand.tsv")),
-                unit: parse(include_str!("../../../i18n/names/ko/unit.tsv")),
-                song: parse(include_str!("../../../i18n/names/ko/song.tsv")),
-                event: parse(include_str!("../../../i18n/names/ko/event.tsv")),
-                show: parse(include_str!("../../../i18n/names/ko/show.tsv")),
-                venue: parse(include_str!("../../../i18n/names/ko/venue.tsv")),
-                place: parse(include_str!("../../../i18n/names/ko/place.tsv")),
-                costume: parse(include_str!("../../../i18n/names/ko/costume.tsv")),
-                profile: parse(include_str!("../../../i18n/names/ko/profile.tsv")),
-                creator: parse(include_str!("../../../i18n/names/ko/creator.tsv")),
-            }))
-        }
-    }
-}
-
-/// 1 行目は見出し。列は 原文・訳・状態・読み・メモ。
-fn parse(tsv: &'static str) -> Table {
-    tsv.lines()
-        .skip(1)
-        .filter_map(|line| {
-            let mut cells = line.split('\t');
-            let (from, to) = (cells.next()?, cells.next()?);
-            (!from.is_empty() && !to.is_empty()).then_some((from, to))
-        })
-        .collect()
+    static TABLES: [OnceLock<Tables>; LANGUAGES.len()] = [const { OnceLock::new() }; LANGUAGES.len()];
+    let files = language.files()?;
+    Some(TABLES[language.index()?].get_or_init(|| Tables::new(files)))
 }
 
 impl Tables {
+    fn new(language: &'static LanguageFiles) -> Self {
+        let names = &language.names;
+        let mut splits = HashMap::new();
+        // 詰めて書く言語の人の名前は、表の空白で姓と名に分け、出すときは空白を取る。
+        let mut people = |tsv: &'static str| -> Table {
+            let mut table = parse(tsv);
+            if language.joined_names {
+                for to in table.values_mut() {
+                    if let Some((family, given)) = to.split_once(' ') {
+                        *to = Box::leak(format!("{family}{given}").into_boxed_str());
+                        splits.insert(*to, (family, given));
+                    }
+                }
+            }
+            table
+        };
+        let (idol, cast, creator) = (people(names.idol), people(names.cast), people(names.creator));
+        Tables {
+            language,
+            splits,
+            idol,
+            cast,
+            creator,
+            brand: parse(names.brand),
+            unit: parse(names.unit),
+            song: parse(names.song),
+            event: parse(names.event),
+            show: parse(names.show),
+            venue: parse(names.venue),
+            place: parse(names.place),
+            costume: parse(names.costume),
+            profile: parse(names.profile),
+        }
+    }
+
+    /// 訳した人の名前を、名字と名前に分ける。
+    fn name_parts(&self, name: &str) -> NameParts {
+        let split = if let Some(&split) = self.splits.get(name) {
+            Some(split)
+        } else if self.language.given_first {
+            name.rsplit_once(' ').map(|(given, family)| (family, given))
+        } else {
+            name.split_once(' ')
+        };
+        let (family_name, given_name) = match split {
+            Some((family, given)) => (Some(family.to_string()), given.to_string()),
+            None => (None, name.to_string()),
+        };
+        NameParts { name: name.to_string(), family_name, given_name }
+    }
+
     fn of(&self, kind: NameKind) -> &Table {
         match kind {
             NameKind::Idol => &self.idol,
@@ -221,7 +245,7 @@ pub fn translate_names(raw: &mut RawTables, language: &str) -> OriginalNames {
 
     for idol in &mut raw.idols {
         let Some(original) = originals.swap(t, NameKind::Idol, &idol.id, &mut idol.name) else { continue };
-        let parts = name_parts(&idol.name);
+        let parts = t.name_parts(&idol.name);
         // アイコンの丸に入れる短い名前。日本語のあだ名は訳が無いので外し、名前だけにする。
         idol.nickname = None;
         idol.family_name = parts.family_name;
@@ -372,9 +396,9 @@ pub fn display_credits(field: &str) -> String {
     }
 }
 
-/// 日本語の読点と全角の括弧を、表示言語の約物にする。
+/// 日本語の読点と全角の括弧を、表示言語の約物にする (中国語はそのまま使う)。
 pub fn display_punctuation(text: String) -> String {
-    if tables(display_language::current()).is_none() {
+    if display_language::current().files().is_none_or(|l| l.cjk_punctuation) {
         return text;
     }
     text.replace("、", ", ").replace('（', " (").replace('）', ")").replace("  ", " ")
@@ -385,7 +409,7 @@ pub fn display_singers(label: &str) -> String {
     tables(display_language::current()).map_or_else(|| label.to_string(), |t| t.singers(label))
 }
 
-/// 名字と名前。訳した名前は間を空けて書いてある。
+/// 名字と名前。
 #[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
 pub struct NameParts {
     pub name: String,
@@ -393,17 +417,10 @@ pub struct NameParts {
     pub given_name: String,
 }
 
-fn name_parts(name: &str) -> NameParts {
-    let (family_name, given_name) = match name.split_once(' ') {
-        Some((family, given)) => (Some(family.to_string()), given.to_string()),
-        None => (None, name.to_string()),
-    };
-    NameParts { name: name.to_string(), family_name, given_name }
-}
-
 /// DB から直に読んだアイドルの名前。訳が無ければ (日本語で出すなら) `None` で、行の値をそのまま使う。
 pub fn idol_name_parts(name: &str) -> Option<NameParts> {
-    tables(display_language::current())?.idol.get(name).map(|to| name_parts(to))
+    let t = tables(display_language::current())?;
+    t.idol.get(name).map(|to| t.name_parts(to))
 }
 
 fn replace(table: &Table, name: &mut String) {
@@ -487,9 +504,28 @@ mod tests {
 
     #[test]
     fn 歌唱者の表記は知っている名前だけ置き換える() {
-        let t = tables(DisplayLanguage::Korean).unwrap();
+        let t = tables(DisplayLanguage::from_tag("ko")).unwrap();
         assert_eq!(t.singers("月岡恋鐘、だれか"), "츠키오카 코가네、だれか");
         assert_eq!(t.singers("アンティーカ（月岡恋鐘、田中摩美々）"), "안티카（츠키오카 코가네、타나카 마미미）");
+    }
+
+    #[test]
+    fn 姓と名の順と詰め方は言語の性質で決まる() {
+        let parts = |given_first, joined_names, idol: &'static str, name: &str| {
+            let ko = &LANGUAGES[0];
+            let empty = "";
+            let names = crate::domain::display_language::NameFiles {
+                idol, cast: empty, brand: empty, unit: empty, song: empty, event: empty, show: empty,
+                venue: empty, place: empty, creator: empty, costume: empty, profile: empty,
+            };
+            let files = Box::leak(Box::new(LanguageFiles { tag: "xx", given_first, joined_names, cjk_punctuation: false, core: ko.core, names }));
+            let t = Tables::new(files);
+            let p = t.name_parts(t.idol[name]);
+            (p.name, p.family_name.unwrap(), p.given_name)
+        };
+        let own = |a: &str, b: &str, c: &str| (a.to_string(), b.to_string(), c.to_string());
+        assert_eq!(parts(true, false, "ja\ten\n天海春香\tHaruka Amami", "天海春香"), own("Haruka Amami", "Amami", "Haruka"));
+        assert_eq!(parts(false, true, "ja\tzh\n天海春香\t天海 春香", "天海春香"), own("天海春香", "天海", "春香"));
     }
 
     #[test]

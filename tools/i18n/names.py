@@ -32,16 +32,17 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
+import en_reading  # noqa: E402
 import ko_reading  # noqa: E402
+import languages  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(HERE))
 MASTER = "db/master.sql"
 FOLDER = "i18n/names"
-HEADER = ("ja", "ko", "state", "kana", "note")
+READINGS = {"ko": ko_reading, "en": en_reading}  # 読みと照らせる言語
 STATES = ("draft", "checked", "official")
 
 JA = re.compile("[ぁ-ゖァ-ヺー一-鿿々]")
-HANGUL = re.compile("[가-힣]")
 
 # 種類 → (名前と読みを出す SQL, 読みと照らすか)
 KINDS = OrderedDict([
@@ -69,7 +70,25 @@ KINDS = OrderedDict([
         ("idol_hairstyles", "label"), ("idol_hairstyles", "styles"), ("idol_hairstyles", "accessories"))), False)),
 ])
 
-Row = namedtuple("Row", "path line kind ja ko state kana note loan")
+Row = namedtuple("Row", "path line kind ja to state kana note loan")
+
+
+def header(lang):
+    return ("ja", lang, "state", "kana", "note")
+
+
+def table_path(lang, kind):
+    return "%s/%s/%s.tsv" % (FOLDER, lang, kind)
+
+
+def write_table(root, lang, kind, rows):
+    """rows を原文の順に並べて書く (同じ中身なら、いつも同じファイルになる)。"""
+    path = os.path.join(root, table_path(lang, kind))
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write("\t".join(header(lang)) + "\n")
+        for r in sorted(rows, key=lambda r: r.ja):
+            f.write("\t".join((r.ja, r.to, r.state + ("!" if r.loan else ""), r.kana, r.note)) + "\n")
 
 
 def needs_translation(text):
@@ -87,6 +106,7 @@ def load_master(root):
         for ja, kana in db.execute(sql):
             if needs_translation(ja):
                 names.setdefault(ja, kana or "")
+    db.close()
     return result
 
 
@@ -100,18 +120,18 @@ def load_tables(root, lang, problems):
             continue
         with open(path, encoding="utf-8", newline="") as f:
             lines = f.read().split("\n")
-        if tuple(lines[0].split("\t")) != HEADER:
-            problems.append((rel, 1, "1 行目は %s" % "\\t".join(HEADER)))
+        if tuple(lines[0].split("\t")) != header(lang):
+            problems.append((rel, 1, "1 行目は %s" % "\\t".join(header(lang))))
             continue
         for number, line in enumerate(lines[1:], 2):
             if not line:
                 continue
             cells = line.split("\t")
-            if len(cells) != len(HEADER):
-                problems.append((rel, number, "列が %d 個 (%d 個のはず)" % (len(cells), len(HEADER))))
+            if len(cells) != len(header(lang)):
+                problems.append((rel, number, "列が %d 個 (%d 個のはず)" % (len(cells), len(header(lang)))))
                 continue
-            ja, ko, state, kana, note = cells
-            rows.append(Row(rel, number, kind, ja, ko, state.rstrip("!"), kana, note, state.endswith("!")))
+            ja, to, state, kana, note = cells
+            rows.append(Row(rel, number, kind, ja, to, state.rstrip("!"), kana, note, state.endswith("!")))
     return rows
 
 
@@ -121,48 +141,49 @@ def _tokens(text):
     return re.findall(r"\d+|[A-Za-z]{2,}", text)
 
 
-def check_rows(rows, master):
+def check_rows(rows, master, lang="ko"):
+    language, reading = languages.get(lang), READINGS.get(lang)
     problems, warnings = [], []
     seen, by_ja = {}, {}
-    idols = {r.ja: r.ko for r in rows if r.kind == "idol" and len(r.ja) >= 3}
+    idols = {r.ja: r.to for r in rows if r.kind == "idol" and len(r.ja) >= 3}
     for r in rows:
         def bad(message, r=r):
-            problems.append((r.path, r.line, "%s → %s: %s" % (r.ja, r.ko or "(空)", message)))
+            problems.append((r.path, r.line, "%s → %s: %s" % (r.ja, r.to or "(空)", message)))
         if r.state not in STATES:
             bad("状態は %s のどれか" % "・".join(STATES))
         if (r.kind, r.ja) in seen:
             bad("同じ原文が %d 行目にもある" % seen[(r.kind, r.ja)])
             continue
         seen[(r.kind, r.ja)] = r.line
-        if not r.ko.strip() or r.ko != r.ko.strip():
+        if not r.to.strip() or r.to != r.to.strip():
             bad("訳が空か、前後に空白がある")
             continue
-        if JA.search(r.ko):
+        if language.leftover.search(r.to):
             bad("訳に日本語が残っている")
         other = by_ja.setdefault(r.ja, r)
-        if other.ko != r.ko:
-            bad("%s では %s になっている" % (other.path, other.ko))
+        if other.to != r.to:
+            bad("%s では %s になっている" % (other.path, other.to))
         known = master.get(r.kind, {})
         if r.ja not in known:
             warnings.append((r.path, r.line, "%s: DB に無い名前" % r.ja))
-        if KINDS[r.kind][1] and not r.loan:
+        if reading and KINDS[r.kind][1] and not r.loan:
             kana = r.kana or known.get(r.ja, "")
             if not kana:
                 bad("読みが無くて照らせない (読みの列に書く)")
-            elif not ko_reading.matches(kana, r.ko):
-                bad("読み「%s」と合わない (普通の書き方は %s)" % (kana, ko_reading.safe_draft(kana)))
+            elif not reading.matches(kana, r.to):
+                bad("読み「%s」と合わない (普通の書き方は %s)" % (kana, reading.safe_draft(kana)))
         # 外国の名前や造語は、数字や英字ごと書き換えることがある
         if not r.loan:
-            left = _tokens(r.ko)
+            left = _tokens(r.to)
             for token in _tokens(r.ja):
                 if token in left:
                     left.remove(token)
                 else:
                     bad("原文の「%s」が訳に無い" % token)
         if r.kind != "idol":
-            for name, ko in idols.items():
-                if contains_name(r.ja, name) and ko.replace(" ", "") not in r.ko.replace(" ", ""):
-                    bad("%s は %s と書く" % (name, ko))
+            for name, to in idols.items():
+                if contains_name(r.ja, name) and to.replace(" ", "") not in r.to.replace(" ", ""):
+                    bad("%s は %s と書く" % (name, to))
     return problems, warnings
 
 
@@ -181,17 +202,17 @@ def coverage(rows, master):
             for kind, names in master.items()]
 
 
-def languages(root):
+def language_folders(root):
     base = os.path.join(root, FOLDER)
     return sorted(d for d in os.listdir(base) if os.path.isdir(os.path.join(base, d))) if os.path.isdir(base) else []
 
 
 def cmd_check(root):
     master, failed = load_master(root), 0
-    for lang in languages(root):
+    for lang in language_folders(root):
         problems = []
         rows = load_tables(root, lang, problems)
-        more, warnings = check_rows(rows, master)
+        more, warnings = check_rows(rows, master, lang)
         problems += more
         for path, line, message in warnings:
             print("⚠ %s:%d: %s" % (path, line, message))

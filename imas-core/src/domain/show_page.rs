@@ -329,10 +329,10 @@ pub const ROW_LONG_GAP_MONTHS: u32 = 6;
 /// 名前の入る言葉 (`希水しおで初披露`) には使わない — 名前の中の空白まで消える。
 /// 分かち書きの言語では詰めない。
 fn tight(label: &str) -> String {
-    match current() {
-        DisplayLanguage::Japanese => label.replace(' ', ""),
-        DisplayLanguage::Korean => label.to_string(),
+    if current() == DisplayLanguage::JAPANESE {
+        return label.replace(' ', "");
     }
+    label.to_string()
 }
 
 /// 詳細表示の行 (案A) の 3 行目に並べる印。出すものが無ければ空 (行は 2 行のまま)。

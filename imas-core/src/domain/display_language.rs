@@ -1,29 +1,68 @@
 //! コアが作る文言 (種別の名前・相対時刻・案内文など) を、アプリが表示している言語で返す。
 //!
 //! 原文は今までどおりコードに日本語で書き、画面に出す直前に [`tr`] / [`trf`] を通す。訳の表は
-//! `i18n/core/<言語>.tsv` (検査は `tools/i18n/core_strings.py`)。表に無い文言と、訳の表が無い
+//! `i18n/core/<言語>.tsv` (検査は `tools/i18n/core_strings.py`、一覧は生成物の `display_language_tables.rs`)。表に無い文言と、訳の表が無い
 //! 言語では日本語のまま返すので、Web とこれまでの呼び出しの結果は変わらない。
 //!
 //! ⚠️ 保存・送信・比較・検索に使う文字列は通さない (言語を変えると結び付きが切れる)。
 
+use super::display_language_tables::LANGUAGES;
 use std::collections::HashMap;
 use std::fmt::Display;
 use std::sync::atomic::{AtomicU8, Ordering};
 use std::sync::OnceLock;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum DisplayLanguage {
-    Japanese,
-    Korean,
+/// 1 つの言語の訳の表と、その言語の性質 (`tools/i18n/languages.py`)。
+pub(super) struct LanguageFiles {
+    pub tag: &'static str,
+    /// 人の名前を 名・姓 の順で書く。
+    pub given_first: bool,
+    /// 人の名前を詰めて書く (表には姓と名の間に空白がある)。
+    pub joined_names: bool,
+    /// 読点と全角の括弧をそのまま使う。
+    pub cjk_punctuation: bool,
+    pub core: &'static str,
+    pub names: NameFiles,
 }
 
+/// 名前の訳の表 (`i18n/names/<言語>/<種類>.tsv`)。
+pub(super) struct NameFiles {
+    pub idol: &'static str,
+    pub cast: &'static str,
+    pub brand: &'static str,
+    pub unit: &'static str,
+    pub song: &'static str,
+    pub event: &'static str,
+    pub show: &'static str,
+    pub venue: &'static str,
+    pub place: &'static str,
+    pub creator: &'static str,
+    pub costume: &'static str,
+    pub profile: &'static str,
+}
+
+/// 表示言語。0 は日本語 (原文)、ほかは [`LANGUAGES`] の位置 + 1。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct DisplayLanguage(u8);
+
 impl DisplayLanguage {
-    /// 言語タグの先頭だけで選ぶ (`ko-KR` も `ko`)。知らない言語は日本語。
+    pub const JAPANESE: Self = Self(0);
+
+    /// 言語タグで選ぶ。後ろに地域などが付いていてもよい (`ko-KR` も `ko`)。訳の表が無い言語は日本語。
     pub fn from_tag(tag: &str) -> Self {
-        match tag.split(['-', '_']).next() {
-            Some("ko") => Self::Korean,
-            _ => Self::Japanese,
-        }
+        let matches = |own: &str| {
+            tag.strip_prefix(own).is_some_and(|rest| rest.is_empty() || rest.starts_with(['-', '_']))
+        };
+        LANGUAGES.iter().position(|l| matches(l.tag)).map_or(Self::JAPANESE, |i| Self(i as u8 + 1))
+    }
+
+    /// 訳の表の位置。日本語なら `None`。
+    pub(super) fn index(self) -> Option<usize> {
+        (self.0 as usize).checked_sub(1)
+    }
+
+    pub(super) fn files(self) -> Option<&'static LanguageFiles> {
+        LANGUAGES.get(self.index()?)
     }
 }
 
@@ -31,7 +70,7 @@ impl DisplayLanguage {
 static CURRENT: AtomicU8 = AtomicU8::new(0);
 
 pub fn set_current(language: DisplayLanguage) {
-    CURRENT.store((language == DisplayLanguage::Korean) as u8, Ordering::Relaxed);
+    CURRENT.store(language.0, Ordering::Relaxed);
 }
 
 pub fn current() -> DisplayLanguage {
@@ -39,21 +78,20 @@ pub fn current() -> DisplayLanguage {
     if let Some(language) = tests::OVERRIDE.with(|o| o.get()) {
         return language;
     }
-    match CURRENT.load(Ordering::Relaxed) {
-        1 => DisplayLanguage::Korean,
-        _ => DisplayLanguage::Japanese,
-    }
+    DisplayLanguage(CURRENT.load(Ordering::Relaxed))
 }
 
-type Table = HashMap<&'static str, &'static str>;
+pub(super) type Table = HashMap<&'static str, &'static str>;
 
-fn korean() -> &'static Table {
-    static TABLE: OnceLock<Table> = OnceLock::new();
-    TABLE.get_or_init(|| parse(include_str!("../../../i18n/core/ko.tsv")))
+/// 表示言語の、コアの文言の表。使う言語の表だけを、最初に使うときに読む。
+fn table(language: DisplayLanguage) -> Option<&'static Table> {
+    static TABLES: [OnceLock<Table>; LANGUAGES.len()] = [const { OnceLock::new() }; LANGUAGES.len()];
+    let files = language.files()?;
+    Some(TABLES[language.index()?].get_or_init(|| parse(files.core)))
 }
 
-/// 1 行目は見出し。列は 原文・訳・メモ。
-fn parse(tsv: &'static str) -> Table {
+/// 1 行目は見出し。列は 原文・訳・(以降は使わない)。
+pub(super) fn parse(tsv: &'static str) -> Table {
     tsv.lines()
         .skip(1)
         .filter_map(|line| {
@@ -66,10 +104,7 @@ fn parse(tsv: &'static str) -> Table {
 
 /// 決まった文言を表示言語で返す。
 pub fn tr(ja: &'static str) -> &'static str {
-    match current() {
-        DisplayLanguage::Japanese => ja,
-        DisplayLanguage::Korean => korean().get(ja).copied().unwrap_or(ja),
-    }
+    table(current()).and_then(|t| t.get(ja).copied()).unwrap_or(ja)
 }
 
 /// `{名前}` の穴に値を入れる文言。`trf("{n}分前", &[("n", &minutes)])`。
@@ -102,7 +137,7 @@ pub(crate) mod tests {
 
     /// このスレッドの中だけ、韓国語で表示しているものとして試す。
     pub(crate) fn in_korean<T>(body: impl FnOnce() -> T) -> T {
-        OVERRIDE.with(|o| o.set(Some(DisplayLanguage::Korean)));
+        OVERRIDE.with(|o| o.set(Some(DisplayLanguage::from_tag("ko"))));
         let result = body();
         OVERRIDE.with(|o| o.set(None));
         result
@@ -130,8 +165,18 @@ pub(crate) mod tests {
 
     #[test]
     fn language_tag_uses_the_first_part() {
-        assert_eq!(DisplayLanguage::from_tag("ko-KR"), DisplayLanguage::Korean);
-        assert_eq!(DisplayLanguage::from_tag("ja"), DisplayLanguage::Japanese);
-        assert_eq!(DisplayLanguage::from_tag(""), DisplayLanguage::Japanese);
+        assert_eq!(DisplayLanguage::from_tag("ko-KR").files().unwrap().tag, "ko");
+        for japanese in ["ja", "", "kok", "xx"] {
+            assert_eq!(DisplayLanguage::from_tag(japanese), DisplayLanguage::JAPANESE);
+        }
+    }
+
+    #[test]
+    fn every_language_has_its_own_table() {
+        for files in &LANGUAGES {
+            let language = DisplayLanguage::from_tag(files.tag);
+            assert_eq!(language.files().unwrap().tag, files.tag);
+            assert!(!table(language).unwrap().is_empty(), "{}", files.tag);
+        }
     }
 }
