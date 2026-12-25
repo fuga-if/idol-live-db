@@ -5,6 +5,14 @@
   "kind": "ui",
   "namespace": "common",
   "strings": {
+    "action.apply": {
+      "ja": "適用",
+      "ko": "적용",
+      "note": "絞り込みを当てるボタン",
+      "platforms": [
+        "ios"
+      ]
+    },
     "action.back": {
       "ja": "戻る",
       "ko": "뒤로",
@@ -37,6 +45,14 @@
         "android"
       ]
     },
+    "action.edit": {
+      "ja": "編集",
+      "ko": "편집",
+      "note": "編集のボタン",
+      "platforms": [
+        "ios"
+      ]
+    },
     "action.expand": {
       "ja": "展開",
       "ko": "펼치기",
@@ -62,6 +78,14 @@
       "ja": "再試行",
       "ko": "다시 시도",
       "note": "読み込み失敗などの空状態に出す再試行ボタン"
+    },
+    "action.select": {
+      "ja": "選択",
+      "ko": "선택",
+      "note": "選ぶボタン",
+      "platforms": [
+        "ios"
+      ]
     },
     "call_matrix.first_person.a11y": {
       "args": [
@@ -143,10 +167,114 @@
       "ko": "미등록",
       "note": "呼び方が登録されていないマスの読み上げ"
     },
+    "error.save_failed": {
+      "args": [
+        {
+          "name": "reason",
+          "type": "string"
+        }
+      ],
+      "ja": "保存に失敗しました: {reason}",
+      "ko": "저장하지 못했어요: {reason}",
+      "note": "reason は OS のエラー文",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "error.save_failed_short": {
+      "args": [
+        {
+          "name": "reason",
+          "type": "string"
+        }
+      ],
+      "ja": "保存失敗: {reason}",
+      "ko": "저장 실패: {reason}",
+      "note": "reason は OS のエラー文",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "error.send_failed": {
+      "ja": "送信できませんでした",
+      "ko": "보내지 못했어요",
+      "note": "失敗の見出し",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "error.send_failed_reason": {
+      "args": [
+        {
+          "name": "reason",
+          "type": "string"
+        }
+      ],
+      "ja": "送信に失敗しました: {reason}",
+      "ko": "보내지 못했어요: {reason}",
+      "note": "reason は OS のエラー文",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "error.session_expired": {
+      "ja": "認証の有効期限が切れています。再度サインインしてください。",
+      "ko": "로그인이 만료됐어요. 다시 로그인해 주세요.",
+      "note": "送れなかった理由",
+      "platforms": [
+        "ios"
+      ]
+    },
     "error.title": {
       "ja": "エラー",
       "ko": "오류",
       "note": "失敗を知らせる見出し",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "error.too_many_posts": {
+      "ja": "投稿が多すぎます。しばらく待ってからお試しください。",
+      "ko": "게시물이 너무 많아요. 잠시 후 다시 시도해 주세요.",
+      "note": "送れなかった理由",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "error.try_later": {
+      "args": [
+        {
+          "name": "reason",
+          "type": "string"
+        }
+      ],
+      "ja": "時間をおいてもう一度お試しください。({reason})",
+      "ko": "잠시 후 다시 시도해 주세요. ({reason})",
+      "note": "reason は OS のエラー文",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "filter_empty.message": {
+      "ja": "フィルタ条件を変更するか、フィルタを解除してください。",
+      "ko": "필터 조건을 바꾸거나 필터를 해제해 주세요.",
+      "note": "絞り込みで 1 件も残らなかったとき",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "my_pick": {
+      "ja": "担当",
+      "ko": "담당",
+      "note": "自分の担当アイドル",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "optional": {
+      "ja": "任意",
+      "ko": "선택 사항",
+      "note": "入力しなくてもよい欄",
       "platforms": [
         "ios"
       ]
@@ -170,6 +298,22 @@
       "note": "開いている節の状態の読み上げ",
       "platforms": [
         "android"
+      ]
+    },
+    "status.saving": {
+      "ja": "保存中",
+      "ko": "저장 중",
+      "note": "保存している間の表示",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "status.sending": {
+      "ja": "送信中",
+      "ko": "보내는 중",
+      "note": "送っている間の表示",
+      "platforms": [
+        "ios"
       ]
     }
   }

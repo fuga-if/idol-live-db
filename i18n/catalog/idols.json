@@ -5,6 +5,290 @@
   "kind": "ui",
   "namespace": "idols",
   "strings": {
+    "calls.both": {
+      "ja": "両方",
+      "ko": "양쪽",
+      "note": "アイドルの画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "calls.copy": {
+      "ja": "呼び方をコピー",
+      "ko": "호칭 복사",
+      "note": "アイドルの画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "calls.credit": {
+      "ja": "呼び方はニコニコ大百科の呼称表・im@sparql (MIT License) などから。場面や時期で変わる呼び方は「／」で並べています。",
+      "ko": "호칭은 니코니코 대백과의 호칭표·im@sparql (MIT License) 등을 참고했어요. 장면이나 시기에 따라 바뀌는 호칭은 ‘／’로 나열했어요.",
+      "note": "アイドルの画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "calls.empty.message": {
+      "ja": "この向きの呼び方はまだ登録されていません。",
+      "ko": "이 방향의 호칭은 아직 등록되지 않았어요.",
+      "note": "アイドルの画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "calls.empty.title": {
+      "ja": "呼び方がありません",
+      "ko": "호칭이 없어요",
+      "note": "アイドルの画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "calls.incoming": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "ja": "{name}を呼ぶ",
+      "ko": "상대 → {name}",
+      "note": "向きの切り替え。相手がその人を呼ぶ",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "calls.incoming_header": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "ja": "相手 → {name}",
+      "ko": "상대 → {name}",
+      "note": "列の題",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "calls.open": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "ja": "{name}を見る",
+      "ko": "{name} 보기",
+      "note": "アイドルの画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "calls.outgoing": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "ja": "{name}が呼ぶ",
+      "ko": "{name} → 상대",
+      "note": "向きの切り替え。その人が相手を呼ぶ",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "calls.outgoing_header": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "ja": "{name} → 相手",
+      "ko": "{name} → 상대",
+      "note": "列の題",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "calls.screen_title": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "ja": "{name}の呼び方",
+      "ko": "{name}의 호칭",
+      "note": "アイドルの画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "calls.search_empty.message": {
+      "ja": "名前・読み・呼び方を変えてみてください。",
+      "ko": "이름·읽는 법·호칭을 바꿔 보세요.",
+      "note": "アイドルの画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "calls.search_empty.title": {
+      "ja": "見つかりません",
+      "ko": "찾을 수 없어요",
+      "note": "アイドルの画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "calls.search_prompt": {
+      "ja": "名前・呼び方で探す",
+      "ko": "이름·호칭으로 찾기",
+      "note": "アイドルの画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "calls.see_all": {
+      "ja": "全員",
+      "ko": "전원",
+      "note": "呼び方の一覧を開くボタン",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "calls.title": {
+      "ja": "呼び方",
+      "ko": "호칭",
+      "note": "アイドルの画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "collected": {
+      "ja": "回収済",
+      "ko": "회수함",
+      "note": "現地で聴いた曲の札",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "copy.cv": {
+      "ja": "CV名をコピー",
+      "ko": "CV 이름 복사",
+      "note": "アイドルの画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "copy.kana": {
+      "ja": "よみをコピー",
+      "ko": "읽는 법 복사",
+      "note": "アイドルの画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "copy.name": {
+      "ja": "アイドル名をコピー",
+      "ko": "아이돌 이름 복사",
+      "note": "アイドルの画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "edit.aliases": {
+      "ja": "別名 (カンマ区切り)",
+      "ko": "별명(쉼표로 구분)",
+      "note": "アイドルの画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "edit.attribute": {
+      "ja": "属性 (cute/cool/passion 等)",
+      "ko": "속성(cute/cool/passion 등)",
+      "note": "アイドルの画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "edit.birth_place": {
+      "ja": "出身地",
+      "ko": "출신지",
+      "note": "アイドルの画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "edit.birthday": {
+      "ja": "誕生日 (MM-DD)",
+      "ko": "생일(MM-DD)",
+      "note": "アイドルの画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "edit.blood_type": {
+      "ja": "血液型",
+      "ko": "혈액형",
+      "note": "アイドルの画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "edit.category": {
+      "ja": "分類",
+      "ko": "분류",
+      "note": "アイドルの画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "edit.color": {
+      "ja": "カラー (#hex)",
+      "ko": "컬러(#hex)",
+      "note": "アイドルの画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "edit.debut_date": {
+      "ja": "実装日 (YYYY-MM-DD)",
+      "ko": "실장일(YYYY-MM-DD)",
+      "note": "ゲームに登場した日",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "edit.kana": {
+      "ja": "カナ",
+      "ko": "가나",
+      "note": "アイドルの画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "edit.romaji": {
+      "ja": "ローマ字",
+      "ko": "로마자",
+      "note": "アイドルの画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "edit.screen": {
+      "ja": "アイドル編集",
+      "ko": "아이돌 편집",
+      "note": "アイドルの画面",
+      "platforms": [
+        "ios"
+      ]
+    },
     "gallery.action.add": {
       "ja": "追加",
       "ko": "추가",
@@ -131,6 +415,90 @@
         "ios"
       ]
     },
+    "history": {
+      "ja": "出演履歴",
+      "ko": "출연 기록",
+      "note": "アイドルの画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "history_count": {
+      "args": [
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "ja": "{count} 件",
+      "ko": "{count}건",
+      "note": "アイドルの画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "list.filter_empty": {
+      "ja": "該当するアイドルがいません",
+      "ko": "해당하는 아이돌이 없어요",
+      "note": "アイドルの画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "list.search_empty": {
+      "args": [
+        {
+          "name": "query",
+          "type": "string"
+        }
+      ],
+      "ja": "「{query}」に一致するアイドルがいません",
+      "ko": "“{query}”에 해당하는 아이돌이 없어요",
+      "note": "アイドルの画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "list.search_prompt": {
+      "ja": "アイドル名・CV名",
+      "ko": "아이돌 이름·CV 이름",
+      "note": "アイドルの画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "list.sorted": {
+      "args": [
+        {
+          "name": "order",
+          "type": "string"
+        }
+      ],
+      "ja": "{order}順",
+      "ko": "{order}순",
+      "note": "order は「年齢」「身長」など",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "list.sorted_count": {
+      "args": [
+        {
+          "name": "order",
+          "type": "string"
+        },
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "ja": "{order}順 ・ {count}人",
+      "ko": "{order}순 ・ {count}명",
+      "note": "order は「年齢」「身長」など",
+      "platforms": [
+        "ios"
+      ]
+    },
     "list.tab.idols": {
       "ja": "アイドル",
       "ko": "아이돌",
@@ -140,6 +508,368 @@
       "ja": "ユニット",
       "ko": "유닛",
       "note": "一覧の上の切り替え (アイドル / ユニット)"
+    },
+    "list.target_empty.action": {
+      "args": [
+        {
+          "name": "target",
+          "type": "string"
+        }
+      ],
+      "ja": "{target}で探す",
+      "ko": "{target}으로 찾기",
+      "note": "アイドルの画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "list.target_empty.message": {
+      "args": [
+        {
+          "name": "query",
+          "type": "string"
+        },
+        {
+          "name": "target",
+          "type": "string"
+        },
+        {
+          "name": "count",
+          "type": "count"
+        }
+      ],
+      "ja": "「{query}」は{target}で {count} 人見つかります",
+      "ko": "“{query}”은(는) {target}에서 {count}명 찾았어요",
+      "note": "アイドルの画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "list.target_empty.title": {
+      "args": [
+        {
+          "name": "target",
+          "type": "string"
+        }
+      ],
+      "ja": "{target}には見つかりません",
+      "ko": "{target}에서는 찾을 수 없어요",
+      "note": "target は「アイドル名」か「CV名」",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "live_empty.message": {
+      "ja": "このアイドルのライブ出演・歌唱記録はまだ登録されていません。",
+      "ko": "이 아이돌의 라이브 출연·가창 기록이 아직 등록되지 않았어요.",
+      "note": "アイドルの画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "live_empty.title": {
+      "ja": "ライブ情報がありません",
+      "ko": "라이브 정보가 없어요",
+      "note": "アイドルの画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "live_songs": {
+      "ja": "ライブ歌唱曲",
+      "ko": "라이브 가창곡",
+      "note": "アイドルの画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "look": {
+      "ja": "見た目",
+      "ko": "외모",
+      "note": "アイドルの画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "look_hairstyle": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ],
+      "ja": "{label}の髪型",
+      "ko": "{label} 헤어스타일",
+      "note": "label は衣装や時期の名前",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "next_show": {
+      "ja": "次の出演",
+      "ko": "다음 출연",
+      "note": "アイドルの画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "pick_photo.a11y": {
+      "ja": "写真を選ぶ",
+      "ko": "사진 고르기",
+      "note": "アイドルの画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "similar.caption": {
+      "ja": "つけられたタグが似ているアイドル",
+      "ko": "달린 태그가 비슷한 아이돌",
+      "note": "アイドルの画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "similar.title": {
+      "ja": "タグが似ているアイドル",
+      "ko": "태그가 비슷한 아이돌",
+      "note": "アイドルの画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "song_history.empty.message": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ],
+      "ja": "{name} による「{title}」の披露記録はありません",
+      "ko": "{name}의 ‘{title}’ 공연 기록이 없어요",
+      "note": "アイドルの画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "song_history.empty.title": {
+      "ja": "披露履歴がありません",
+      "ko": "공연 기록이 없어요",
+      "note": "アイドルの画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "song_history.title": {
+      "ja": "披露履歴",
+      "ko": "공연 기록",
+      "note": "アイドルの画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "songs_empty.message": {
+      "ja": "原曲の情報はまだ登録されていません。",
+      "ko": "원곡 정보가 아직 등록되지 않았어요.",
+      "note": "アイドルの画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "songs_empty.title": {
+      "ja": "楽曲がありません",
+      "ko": "곡이 없어요",
+      "note": "アイドルの画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "sort.age": {
+      "ja": "年齢",
+      "ko": "나이",
+      "note": "アイドルの一覧の並び順。「{order}順」にも入る",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "sort.birthday": {
+      "ja": "誕生日",
+      "ko": "생일",
+      "note": "アイドルの一覧の並び順。「{order}順」にも入る",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "sort.debut": {
+      "ja": "デビュー日",
+      "ko": "데뷔일",
+      "note": "アイドルの一覧の並び順。「{order}順」にも入る",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "sort.height": {
+      "ja": "身長",
+      "ko": "키",
+      "note": "アイドルの一覧の並び順。「{order}順」にも入る",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "sort.kana": {
+      "ja": "五十音順",
+      "ko": "50음순",
+      "note": "アイドルの一覧の並び順。「{order}順」にも入る",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "sort.official": {
+      "ja": "公式順",
+      "ko": "공식순",
+      "note": "アイドルの一覧の並び順。「{order}順」にも入る",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "sort.weight": {
+      "ja": "体重",
+      "ko": "몸무게",
+      "note": "アイドルの一覧の並び順。「{order}順」にも入る",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "speech.producer": {
+      "ja": "Pの呼び方",
+      "ko": "P 호칭",
+      "note": "アイドルの画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "speech.title": {
+      "ja": "話し方",
+      "ko": "말투",
+      "note": "アイドルの画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "stats.appearances": {
+      "ja": "出演",
+      "ko": "출연",
+      "note": "数の札",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "stats.songs": {
+      "ja": "歌唱曲",
+      "ko": "가창곡",
+      "note": "数の札",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "tab.profile": {
+      "ja": "プロフィール",
+      "ko": "프로필",
+      "note": "アイドルの画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "tags.add": {
+      "ja": "タグを追加",
+      "ko": "태그 추가",
+      "note": "アイドルの画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "tags.empty.message": {
+      "ja": "このアイドルを一言で表すタグを付けてみませんか？",
+      "ko": "이 아이돌을 한마디로 나타내는 태그를 달아 볼까요?",
+      "note": "アイドルの画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "tags.empty.title": {
+      "ja": "タグはまだありません",
+      "ko": "아직 태그가 없어요",
+      "note": "アイドルの画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "tags.open": {
+      "ja": "タグ詳細を見る",
+      "ko": "태그 상세 보기",
+      "note": "アイドルの画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "tags.remove": {
+      "ja": "タグを外す",
+      "ko": "태그 떼기",
+      "note": "アイドルの画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "tags.sign_in": {
+      "ja": "タグ付け・投票にはログインが必要です",
+      "ko": "태그를 달거나 투표하려면 로그인해야 해요",
+      "note": "アイドルの画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "target.cv": {
+      "ja": "CV名",
+      "ko": "CV 이름",
+      "note": "一覧の検索と表示で、アイドルの名前と声優の名前のどちらを使うか",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "target.name": {
+      "ja": "アイドル名",
+      "ko": "아이돌 이름",
+      "note": "一覧の検索と表示で、アイドルの名前と声優の名前のどちらを使うか",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "units": {
+      "ja": "所属ユニット",
+      "ko": "소속 유닛",
+      "note": "アイドルの画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "units_without_songs": {
+      "ja": "曲なしユニット",
+      "ko": "곡이 없는 유닛",
+      "note": "アイドルの画面",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "write.my_pick": {
+      "ja": "担当の切り替え",
+      "ko": "담당 전환",
+      "note": "保存に失敗したときの「〇〇に失敗しました」に入る名前",
+      "platforms": [
+        "ios"
+      ]
     }
   }
 }

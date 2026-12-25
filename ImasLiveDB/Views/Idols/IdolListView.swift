@@ -106,7 +106,7 @@ struct IdolListView: View {
         var actions: [ListToolbarAction] = [
             ListToolbarAction(
                 id: "grid",
-                title: idolListMode == .grid ? "リスト表示" : "グリッド表示",
+                title: idolListMode == .grid ? String(localized: L10n.Units.listViewModeListA11y) : String(localized: L10n.Units.listViewModeGridA11y),
                 systemImage: idolListMode == .grid ? "list.bullet" : "square.grid.3x2"
             ) {
                 AppAnalytics.tap("idol_list.grid_toggle")
@@ -114,7 +114,7 @@ struct IdolListView: View {
             }
         ]
         if filterBadgeCount > 0 {
-            actions.append(ListToolbarAction(id: "clear", title: "フィルタを解除",
+            actions.append(ListToolbarAction(id: "clear", title: String(localized: L10n.Events.filterClear),
                                              systemImage: "xmark.circle", isDestructive: true) {
                 AppAnalytics.tap("idol_list.filter_clear")
                 clearAllFilters()
@@ -183,17 +183,17 @@ struct IdolListView: View {
                     // もう片方でなら当たる。分けたせいで引けなくなったように見せない。
                     ImasEmptyState(
                         systemImage: "line.3.horizontal.decrease",
-                        title: "\(searchTarget.rawValue)には見つかりません",
-                        message: "「\(searchText)」は\(other.rawValue)で \(count(for: other)) 人見つかります",
-                        actionTitle: "\(other.rawValue)で探す",
+                        title: String(localized: L10n.Idols.listTargetEmptyTitle(target: searchTarget.displayName)),
+                        message: String(localized: L10n.Idols.listTargetEmptyMessage(query: searchText, target: other.displayName, count: count(for: other))),
+                        actionTitle: String(localized: L10n.Idols.listTargetEmptyAction(target: other.displayName)),
                         action: { selectSearchTarget(other) }
                     )
                 } else {
                     ImasEmptyState(
                         systemImage: "line.3.horizontal.decrease",
-                        title: "絞り込み結果がありません",
-                        message: "「\(searchText)」に一致するアイドルがいません",
-                        actionTitle: "絞り込みを解除",
+                        title: String(localized: L10n.Events.listSearchEmptyTitle),
+                        message: String(localized: L10n.Idols.listSearchEmpty(query: searchText)),
+                        actionTitle: String(localized: L10n.Events.listSearchEmptyAction),
                         action: { searchText = "" }
                     )
                 }
@@ -202,9 +202,9 @@ struct IdolListView: View {
                 Spacer()
                 ImasEmptyState(
                     systemImage: "line.3.horizontal.decrease.circle",
-                    title: "該当するアイドルがいません",
-                    message: "フィルタ条件を変更するか、フィルタを解除してください。",
-                    actionTitle: activeFilterCount > 0 ? "フィルタを解除" : nil,
+                    title: String(localized: L10n.Idols.listFilterEmpty),
+                    message: String(localized: L10n.Common.filterEmptyMessage),
+                    actionTitle: activeFilterCount > 0 ? String(localized: L10n.Events.filterClear) : nil,
                     action: activeFilterCount > 0 ? {
                         AppAnalytics.tap("idol_list.filter_clear")
                         clearAllFilters()
@@ -219,7 +219,7 @@ struct IdolListView: View {
                     metricLabels: vm.metricLabels,
                     flatHeader: sortOrder.keepsBrandGrouping
                         ? nil
-                        : "\(sortOrder.rawValue)順 ・ \(vm.filteredIdols.count)人"
+                        : String(localized: L10n.Idols.listSortedCount(order: sortOrder.displayName, count: vm.filteredIdols.count))
                 ) { idol in
                     sheetIdol = idol
                 }
@@ -235,7 +235,7 @@ struct IdolListView: View {
         // 絞り込み欄がナビバーの中にあるので `.searchable` のキャンセルボタンが無い。
         // スクロールでキーボードを閉じられないと、打った後に一覧が半分隠れたままになる。
         .scrollDismissesKeyboard(.immediately)
-        .navigationTitle("アイドル")
+        .navigationTitle(String(localized: L10n.Nav.destinationIdols))
         // 絞り込みフィールドはナビバーの中 (standardListToolbar の principal)。
         // 大タイトルを出すと 2 行になってしまうので inline 固定。
         .navigationBarTitleDisplayMode(.inline)
@@ -261,7 +261,7 @@ struct IdolListView: View {
                 },
                 menuActions: idolMenuActions
             ) {
-                ImasSearchField(prompt: "アイドル名・CV名", text: $searchText)
+                ImasSearchField(prompt: String(localized: L10n.Idols.listSearchPrompt), text: $searchText)
             }
         }
         .navigationDestination(for: Idol.self) { idol in
@@ -320,7 +320,7 @@ struct IdolListView: View {
     /// 各行には並び替えのキー値を併記して、何順に並んでいるか行から読めるようにする。
     private var flatListSection: some View {
         VStack(alignment: .leading, spacing: DS.sp3) {
-            ImasSectionHeader("\(sortOrder.rawValue)順", count: "\(vm.filteredIdols.count)人", style: .small)
+            ImasSectionHeader(String(localized: L10n.Idols.listSorted(order: sortOrder.displayName)), count: String(localized: L10n.Calendar.peopleCount(count: vm.filteredIdols.count)), style: .small)
                 .padding(.horizontal, DS.sp2)
 
             ImasCardList {
@@ -425,7 +425,7 @@ struct IdolListView: View {
             ImasTabs(
                 options: IdolSearchTarget.allCases,
                 selection: Binding(get: { searchTarget }, set: { selectSearchTarget($0) })
-            ) { target in "\(target.rawValue) \(count(for: target))" }
+            ) { target in "\(target.displayName) \(count(for: target))" }
                 .padding(.horizontal, DS.sp5)
                 .padding(.vertical, DS.sp2)
         }

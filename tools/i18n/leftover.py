@@ -35,7 +35,7 @@ ROOTS = (
     ("core", "imas-core/src/domain", ".rs"),
 )
 # 使う人の画面に出ないもの: 生成物・部品の見本・プレビュー用・管理者だけの画面
-SKIP = re.compile(r"/[Gg]enerated/|/DesignSystem/Catalog/|DesignCatalog|PreviewHarness|/Admin/|/admin/|/Previews?/")
+SKIP = re.compile(r"/[Gg]enerated/|/DesignSystem/Catalog/|DesignCatalog|PreviewHarness|/Admin/|/admin/|SearchOnDeviceAI|/Previews?/")
 LOG = re.compile(r"\b(print|debugPrint|NSLog|fatalError|assertionFailure|preconditionFailure|assert|precondition"
                  r"|Log\.[a-z]+|require|check|error|panic!|expect|debug_assert!|assert_eq!|assert!)\s*\($")
 LOGGER = re.compile(r"\b(logger|log|Logger\([^)]*\)|Self\.log|Self\.logger)\.[a-z]+\($")

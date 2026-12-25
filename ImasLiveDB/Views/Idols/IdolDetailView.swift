@@ -178,21 +178,21 @@ struct IdolDetailView: View {
             isPick: isPick,
             onTogglePick: togglePick,
             copyItems: [
-                CopyItem("アイドル名をコピー", idol.name, key: "idol_name"),
-                CopyItem("よみをコピー", idol.nameKana, key: "kana"),
-                CopyItem("CV名をコピー", VoiceActorDirectory.shared.current(for: idol.id), key: "voice_actor"),
+                CopyItem(String(localized: L10n.Idols.copyName), idol.name, key: "idol_name"),
+                CopyItem(String(localized: L10n.Idols.copyKana), idol.nameKana, key: "kana"),
+                CopyItem(String(localized: L10n.Idols.copyCv), VoiceActorDirectory.shared.current(for: idol.id), key: "voice_actor"),
             ],
             // 読み込みが終わるまでは出さない (0 / 0 の瞬間表示を防ぐ)。
             stats: vm.hasLoadedDetails ? [
-                ImasBoard.Cell(value: "\(vm.castShows.count)", label: "出演"),
-                ImasBoard.Cell(value: "\(vm.performedSongs.count)", label: "歌唱曲"),
+                ImasBoard.Cell(value: "\(vm.castShows.count)", label: String(localized: L10n.Idols.statsAppearances)),
+                ImasBoard.Cell(value: "\(vm.performedSongs.count)", label: String(localized: L10n.Idols.statsSongs)),
             ] : []
         ) {
             // PhotosPicker の label は Sendable の closure なので、MainActor の値は先に取り出して渡す。
             let badgeSeed = seed
             let badgeBrand = brandColor
             PhotosPicker(selection: $selectedPhoto, matching: .images) {
-                ImasIconBadge(systemImage: "camera.fill", label: "写真を選ぶ", seed: badgeSeed, brand: badgeBrand)
+                ImasIconBadge(systemImage: "camera.fill", label: String(localized: L10n.Idols.pickPhotoA11y), seed: badgeSeed, brand: badgeBrand)
             }
         }
         .padding(.horizontal, DS.Space.screen)
@@ -204,13 +204,13 @@ struct IdolDetailView: View {
         do {
             try markService.toggle(.myPick, entity: .idol, id: idol.id)
         } catch {
-            LocalWriteFailure.report(error, action: "担当の切り替え")
+            LocalWriteFailure.report(error, action: String(localized: L10n.Idols.writeMyPick))
         }
     }
 
     private var segmentedBar: some View {
         ImasTabs(
-            labels: ["ライブ", "楽曲", "プロフィール", "お題", "コミュニティ"],
+            labels: [String(localized: L10n.Nav.destinationEvents), String(localized: L10n.Nav.destinationSongs), String(localized: L10n.Idols.tabProfile), String(localized: L10n.Polls.subjectActionCreate), String(localized: L10n.Units.detailTabCommunity)],
             selection: $segment,
             seed: seed,
             brand: brandColor
@@ -244,7 +244,7 @@ struct IdolDetailView: View {
 
             if !vm.performedSongs.isEmpty {
                 VStack(spacing: DS.sp3) {
-                    ImasSectionHeader(title: "ライブ歌唱曲", count: "\(vm.performedSongs.count)", tight: true)
+                    ImasSectionHeader(title: String(localized: L10n.Idols.liveSongs), count: "\(vm.performedSongs.count)", tight: true)
                     ImasCardList {
                         ForEach(Array(vm.performedSongs.enumerated()), id: \.element.id) { idx, item in
                             if idx > 0 { ImasRowDivider(inset: 66) }
@@ -263,9 +263,9 @@ struct IdolDetailView: View {
 
             if !vm.castShows.isEmpty {
                 VStack(alignment: .leading, spacing: DS.sp3) {
-                    ImasSectionHeader(title: "出演履歴", count: "\(vm.castShows.count)", tight: true)
+                    ImasSectionHeader(title: String(localized: L10n.Idols.history), count: "\(vm.castShows.count)", tight: true)
                     ForEach(castShowYearGroups, id: \.year) { group in
-                        ImasDateHeader(big: group.year, imprint: "\(group.rows.count) 件")
+                        ImasDateHeader(big: group.year, imprint: String(localized: L10n.Idols.historyCount(count: group.rows.count)))
                         ImasCardList {
                             ForEach(Array(group.rows.enumerated()), id: \.offset) { idx, row in
                                 if idx > 0 { ImasRowDivider(inset: DS.sp4) }
@@ -280,8 +280,8 @@ struct IdolDetailView: View {
             if vm.performedSongs.isEmpty && vm.castShows.isEmpty && nextShow == nil {
                 ImasEmptyState(
                     systemImage: "music.mic",
-                    title: "ライブ情報がありません",
-                    message: "このアイドルのライブ出演・歌唱記録はまだ登録されていません。",
+                    title: String(localized: L10n.Idols.liveEmptyTitle),
+                    message: String(localized: L10n.Idols.liveEmptyMessage),
                     seed: seed,
                     brand: brandColor
                 )
@@ -293,7 +293,7 @@ struct IdolDetailView: View {
     /// 次の出演。紙のチケットで見せる。
     private func upcomingCard(_ row: CastShowRow) -> some View {
         ImasTicket(
-            label: "次の出演",
+            label: String(localized: L10n.Idols.nextShow),
             imprint: nil,
             title: eventDisplayName(row.eventName),
             metaImprint: dateLabel(date: row.date, today: JSTDay.today()),
@@ -367,8 +367,8 @@ struct IdolDetailView: View {
             } else {
                 ImasEmptyState(
                     systemImage: "music.note.list",
-                    title: "楽曲がありません",
-                    message: "原曲の情報はまだ登録されていません。",
+                    title: String(localized: L10n.Idols.songsEmptyTitle),
+                    message: String(localized: L10n.Idols.songsEmptyMessage),
                     seed: seed,
                     brand: brandColor
                 )
@@ -389,7 +389,7 @@ struct IdolDetailView: View {
         VStack(spacing: DS.sp6) {
             if !vm.unitsWithSongs.isEmpty {
                 VStack(alignment: .leading, spacing: DS.sp3) {
-                    ImasSectionHeader(title: "所属ユニット", count: "\(vm.unitsWithSongs.count)", tight: true)
+                    ImasSectionHeader(title: String(localized: L10n.Idols.units), count: "\(vm.unitsWithSongs.count)", tight: true)
                     FlowChips(units: vm.unitsWithSongs, seed: seed, brand: brandColor) { unit in
                         go(.unit(unit))
                     }
@@ -403,7 +403,7 @@ struct IdolDetailView: View {
                         withAnimation(.imasStandard) { showEmptyUnits.toggle() }
                     } label: {
                         HStack(spacing: DS.Space.gapTight) {
-                            Text("曲なしユニット").imasText(.sectionLabel)
+                            Text(String(localized: L10n.Idols.unitsWithoutSongs)).imasText(.sectionLabel)
                             Text("\(vm.unitsWithoutSongs.count)").imasText(.meta)
                             Spacer(minLength: DS.Space.gapTight)
                             ImasRowChevron()
@@ -456,7 +456,7 @@ struct IdolDetailView: View {
         if let versions = vm.extras?.look.versions, !versions.isEmpty {
             let current = versions[min(lookVersion, versions.count - 1)]
             VStack(alignment: .leading, spacing: DS.sp3) {
-                ImasSectionHeader(title: "見た目", count: versions.count == 1 && !current.label.isEmpty ? "\(current.label)の髪型" : nil, tight: true)
+                ImasSectionHeader(title: String(localized: L10n.Idols.look), count: versions.count == 1 && !current.label.isEmpty ? String(localized: L10n.Idols.lookHairstyle(label: current.label)) : nil, tight: true)
                 if versions.count > 1 {
                     ImasSegmented(options: Array(versions.indices), selection: $lookVersion) { versions[$0].label }
                 }
@@ -477,11 +477,11 @@ struct IdolDetailView: View {
     private var speechSection: some View {
         if let speech = vm.extras?.speech {
             let columns = [
-                ImasSpeechBoard.Column(title: "一人称", forms: speech.firstPerson.map { .init(text: $0.form, scene: $0.scene) }),
-                ImasSpeechBoard.Column(title: "Pの呼び方", forms: speech.producerCall.map { .init(text: $0.form, scene: $0.scene) }),
+                ImasSpeechBoard.Column(title: String(localized: L10n.Common.callMatrixLegendFirstPerson), forms: speech.firstPerson.map { .init(text: $0.form, scene: $0.scene) }),
+                ImasSpeechBoard.Column(title: String(localized: L10n.Idols.speechProducer), forms: speech.producerCall.map { .init(text: $0.form, scene: $0.scene) }),
             ].filter { !$0.forms.isEmpty }
             VStack(alignment: .leading, spacing: DS.sp3) {
-                ImasSectionHeader(title: "話し方", tight: true)
+                ImasSectionHeader(title: String(localized: L10n.Idols.speechTitle), tight: true)
                 if !columns.isEmpty { ImasSpeechBoard(columns: columns) }
                 if let notes = speech.toneNotes { ImasNote(notes) }
             }
@@ -494,10 +494,10 @@ struct IdolDetailView: View {
     private var callSection: some View {
         if let calls = vm.extras?.calls, calls.total > 0 {
             VStack(alignment: .leading, spacing: DS.sp3) {
-                ImasSectionHeader("呼び方", count: "\(calls.total)", style: .small, seeAllTitle: "全員",
+                ImasSectionHeader(String(localized: L10n.Idols.callsTitle), count: "\(calls.total)", style: .small, seeAllTitle: String(localized: L10n.Idols.callsSeeAll),
                                   seeAll: { go(.idolCalls(idol)) })
                 ImasCardList {
-                    ImasCallPairHeader(outgoingTitle: "\(idol.shortName) → 相手", incomingTitle: "相手 → \(idol.shortName)")
+                    ImasCallPairHeader(outgoingTitle: String(localized: L10n.Idols.callsOutgoingHeader(name: idol.shortName)), incomingTitle: String(localized: L10n.Idols.callsIncomingHeader(name: idol.shortName)))
                     ForEach(calls.preview, id: \.otherId) { pair in
                         ImasRowDivider(inset: DS.Space.gapLoose)
                         let other = vm.callPartners[pair.otherId]
@@ -536,7 +536,7 @@ struct IdolDetailView: View {
     private var communityBody: some View {
         VStack(spacing: DS.sp5) {
             PollAchievementBadges(entityId: idol.id)
-            ImasSignInPrompt(message: "タグ付け・投票にはログインが必要です")
+            ImasSignInPrompt(message: String(localized: L10n.Idols.tagsSignIn))
             ArticleReadingSection(targetType: "idol", targetId: idol.id, title: idol.name, navigate: { go($0) })
             communityIdolTags
             personalIdolTags
@@ -560,14 +560,14 @@ struct IdolDetailView: View {
     private var communityIdolTags: some View {
         VStack(alignment: .leading, spacing: DS.sp3) {
             HStack(alignment: .firstTextBaseline) {
-                Text("タグ").font(.imasTitle3.weight(.bold)).foregroundStyle(DS.ink)
+                Text(String(localized: L10n.Songs.tag)).font(.imasTitle3.weight(.bold)).foregroundStyle(DS.ink)
                 Spacer(minLength: 12)
                 if EditPermission.showEditAffordance {
                     Button {
                         AppAnalytics.tap("idol_detail.tag_action")
                         startCommunityEdit { showIdolTagPicker = true }
                     } label: {
-                        Label("タグ", systemImage: "plus")
+                        Label(String(localized: L10n.Songs.tag), systemImage: "plus")
                     }
                     .buttonStyle(.imas(.plain, size: .small))
                 }
@@ -589,16 +589,16 @@ struct IdolDetailView: View {
                                         try? await AppContainer.shared.communityTagWriting.removeIdolTag(idolId: idol.id, tagId: tag.id)
                                         await loadIdolTags()
                                     }
-                                } label: { Label("タグを外す", systemImage: "tag.slash") }
+                                } label: { Label(String(localized: L10n.Idols.tagsRemove), systemImage: "tag.slash") }
                             }
-                            Button { sheetDestination = .idolTagDetail(tag) } label: { Label("タグ詳細を見る", systemImage: "tag") }
+                            Button { sheetDestination = .idolTagDetail(tag) } label: { Label(String(localized: L10n.Idols.tagsOpen), systemImage: "tag") }
                         }
                     }
                 }
             } else {
-                ImasEmptyState(systemImage: "tag", title: "タグはまだありません",
-                               message: "このアイドルを一言で表すタグを付けてみませんか？",
-                               actionTitle: EditPermission.showEditAffordance ? "タグを追加" : nil,
+                ImasEmptyState(systemImage: "tag", title: String(localized: L10n.Idols.tagsEmptyTitle),
+                               message: String(localized: L10n.Idols.tagsEmptyMessage),
+                               actionTitle: EditPermission.showEditAffordance ? String(localized: L10n.Idols.tagsAdd) : nil,
                                action: EditPermission.showEditAffordance ? { startCommunityEdit { showIdolTagPicker = true } } : nil,
                                seed: seed)
             }
@@ -615,9 +615,9 @@ struct IdolDetailView: View {
             VStack(alignment: .leading, spacing: DS.sp1) {
                 HStack(spacing: DS.Space.gapTight) {
                     Image(systemName: "lock.fill").imasText(.note)
-                    Text("マイタグ").imasText(.cardTitle)
+                    Text(String(localized: L10n.Units.detailPersonalTagsHeader)).imasText(.cardTitle)
                 }
-                Text("自分だけに表示されます (コミュニティには公開されません)").imasText(.note)
+                Text(String(localized: L10n.Units.detailPersonalTagsCaption)).imasText(.note)
             }
             if !tags.isEmpty {
                 FlowLayout(spacing: DS.sp3) {
@@ -626,13 +626,13 @@ struct IdolDetailView: View {
                             .contextMenu {
                                 Button(role: .destructive) {
                                     personalTagService.removeTag(entityType: "idol", entityId: idol.id, name: tag.tagName)
-                                } label: { Label("マイタグを削除", systemImage: "trash") }
+                                } label: { Label(String(localized: L10n.Units.detailPersonalTagsActionRemove), systemImage: "trash") }
                             }
                     }
                 }
             }
-            ImasChipInputField(text: $newPersonalTagName, prompt: "マイタグを追加 (例: 聞いた)", limit: 30,
-                              isEnabled: canAddPersonalTag, submitAccessibilityLabel: "マイタグを追加",
+            ImasChipInputField(text: $newPersonalTagName, prompt: String(localized: L10n.Units.detailPersonalTagsPlaceholder), limit: 30,
+                              isEnabled: canAddPersonalTag, submitAccessibilityLabel: String(localized: L10n.Units.detailPersonalTagsAddA11y),
                               onSubmit: addPersonalTag)
         }
     }
@@ -666,8 +666,8 @@ struct IdolDetailView: View {
     private var communitySimilarIdols: some View {
         VStack(alignment: .leading, spacing: DS.sp3) {
             VStack(alignment: .leading, spacing: DS.sp1) {
-                Text("タグが似ているアイドル").imasText(.cardTitle)
-                Text("つけられたタグが似ているアイドル").imasText(.note)
+                Text(String(localized: L10n.Idols.similarTitle)).imasText(.cardTitle)
+                Text(String(localized: L10n.Idols.similarCaption)).imasText(.note)
             }
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(alignment: .top, spacing: DS.Space.gapLoose) {
@@ -677,7 +677,7 @@ struct IdolDetailView: View {
                         } label: {
                             // metric の枠を借りて「タグ N 個一致」を名札の下段に出す。
                             ImasIdolCell(idol: other, isPick: false,
-                                        metric: similarSharedTags[other.id].map { "タグ\($0)個一致" })
+                                        metric: similarSharedTags[other.id].map { String(localized: L10n.Units.detailSimilarSharedTags(count: $0)) })
                                 .frame(width: similarIdolCellWidth)
                         }
                         .buttonStyle(.plain)
@@ -820,8 +820,8 @@ struct IdolDetailView: View {
             ) {
                 if collected || performCount != nil {
                     HStack(spacing: DS.Space.gap) {
-                        if collected { ImasBadge(text: "回収済", kind: .positive) }
-                        if let performCount { ImasMetric(value: "\(performCount)", unit: "回", size: .small) }
+                        if collected { ImasBadge(text: String(localized: L10n.Idols.collected), kind: .positive) }
+                        if let performCount { ImasMetric(value: "\(performCount)", unit: String(localized: L10n.Songs.timesUnit), size: .small) }
                     }
                 }
             }
@@ -852,8 +852,8 @@ struct IdolDetailView: View {
                 subtitle: [row.venue, row.showName].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "),
                 seed: seed,
                 brand: brandColor,
-                badges: row.isLead ? [ImasBadgeSpec(text: "主演", kind: .lead)]
-                    : row.isGuest ? [ImasBadgeSpec(text: "ゲスト", kind: .guest)] : [],
+                badges: row.isLead ? [ImasBadgeSpec(text: String(localized: L10n.Events.castLead), kind: .lead)]
+                    : row.isGuest ? [ImasBadgeSpec(text: String(localized: L10n.Events.castGuest), kind: .guest)] : [],
                 spokenDate: spokenDate(date: row.date)
             )
         }
@@ -868,13 +868,13 @@ struct IdolDetailView: View {
             Menu {
                 if EditPermission.showEditAffordance {
                     Button { startEdit() } label: {
-                        Label("編集", systemImage: "pencil")
+                        Label(String(localized: L10n.Common.actionEdit), systemImage: "pencil")
                     }
                 }
                 NavigationLink {
                     EditHistoryView(recordType: "Idol", recordName: idol.id, title: idol.name)
                 } label: {
-                    Label("編集履歴", systemImage: "clock.arrow.circlepath")
+                    Label(String(localized: L10n.Articles.bodyActionHistory), systemImage: "clock.arrow.circlepath")
                 }
             } label: {
                 Image(systemName: "ellipsis.circle")

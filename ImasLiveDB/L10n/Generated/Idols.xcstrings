@@ -1,6 +1,564 @@
 {
   "sourceLanguage" : "ja",
   "strings" : {
+    "idols.calls.both" : {
+      "comment" : "アイドルの画面 (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "両方"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "양쪽"
+          }
+        }
+      }
+    },
+    "idols.calls.copy" : {
+      "comment" : "アイドルの画面 (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "呼び方をコピー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "호칭 복사"
+          }
+        }
+      }
+    },
+    "idols.calls.credit" : {
+      "comment" : "アイドルの画面 (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "呼び方はニコニコ大百科の呼称表・im@sparql (MIT License) などから。場面や時期で変わる呼び方は「／」で並べています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "호칭은 니코니코 대백과의 호칭표·im@sparql (MIT License) 등을 참고했어요. 장면이나 시기에 따라 바뀌는 호칭은 ‘／’로 나열했어요."
+          }
+        }
+      }
+    },
+    "idols.calls.empty.message" : {
+      "comment" : "アイドルの画面 (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この向きの呼び方はまだ登録されていません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 방향의 호칭은 아직 등록되지 않았어요."
+          }
+        }
+      }
+    },
+    "idols.calls.empty.title" : {
+      "comment" : "アイドルの画面 (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "呼び方がありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "호칭이 없어요"
+          }
+        }
+      }
+    },
+    "idols.calls.incoming" : {
+      "comment" : "向きの切り替え。相手がその人を呼ぶ (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@を呼ぶ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "상대 → %1$@"
+          }
+        }
+      }
+    },
+    "idols.calls.incoming_header" : {
+      "comment" : "列の題 (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "相手 → %1$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "상대 → %1$@"
+          }
+        }
+      }
+    },
+    "idols.calls.open" : {
+      "comment" : "アイドルの画面 (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@を見る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 보기"
+          }
+        }
+      }
+    },
+    "idols.calls.outgoing" : {
+      "comment" : "向きの切り替え。その人が相手を呼ぶ (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@が呼ぶ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ → 상대"
+          }
+        }
+      }
+    },
+    "idols.calls.outgoing_header" : {
+      "comment" : "列の題 (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ → 相手"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ → 상대"
+          }
+        }
+      }
+    },
+    "idols.calls.screen_title" : {
+      "comment" : "アイドルの画面 (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@の呼び方"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@의 호칭"
+          }
+        }
+      }
+    },
+    "idols.calls.search_empty.message" : {
+      "comment" : "アイドルの画面 (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名前・読み・呼び方を変えてみてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이름·읽는 법·호칭을 바꿔 보세요."
+          }
+        }
+      }
+    },
+    "idols.calls.search_empty.title" : {
+      "comment" : "アイドルの画面 (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "見つかりません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "찾을 수 없어요"
+          }
+        }
+      }
+    },
+    "idols.calls.search_prompt" : {
+      "comment" : "アイドルの画面 (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名前・呼び方で探す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이름·호칭으로 찾기"
+          }
+        }
+      }
+    },
+    "idols.calls.see_all" : {
+      "comment" : "呼び方の一覧を開くボタン (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全員"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전원"
+          }
+        }
+      }
+    },
+    "idols.calls.title" : {
+      "comment" : "アイドルの画面 (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "呼び方"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "호칭"
+          }
+        }
+      }
+    },
+    "idols.collected" : {
+      "comment" : "現地で聴いた曲の札 (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回収済"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "회수함"
+          }
+        }
+      }
+    },
+    "idols.copy.cv" : {
+      "comment" : "アイドルの画面 (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CV名をコピー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CV 이름 복사"
+          }
+        }
+      }
+    },
+    "idols.copy.kana" : {
+      "comment" : "アイドルの画面 (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "よみをコピー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "읽는 법 복사"
+          }
+        }
+      }
+    },
+    "idols.copy.name" : {
+      "comment" : "アイドルの画面 (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイドル名をコピー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아이돌 이름 복사"
+          }
+        }
+      }
+    },
+    "idols.edit.aliases" : {
+      "comment" : "アイドルの画面 (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "別名 (カンマ区切り)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "별명(쉼표로 구분)"
+          }
+        }
+      }
+    },
+    "idols.edit.attribute" : {
+      "comment" : "アイドルの画面 (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "属性 (cute/cool/passion 等)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "속성(cute/cool/passion 등)"
+          }
+        }
+      }
+    },
+    "idols.edit.birth_place" : {
+      "comment" : "アイドルの画面 (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出身地"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "출신지"
+          }
+        }
+      }
+    },
+    "idols.edit.birthday" : {
+      "comment" : "アイドルの画面 (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "誕生日 (MM-DD)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "생일(MM-DD)"
+          }
+        }
+      }
+    },
+    "idols.edit.blood_type" : {
+      "comment" : "アイドルの画面 (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "血液型"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "혈액형"
+          }
+        }
+      }
+    },
+    "idols.edit.category" : {
+      "comment" : "アイドルの画面 (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分類"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "분류"
+          }
+        }
+      }
+    },
+    "idols.edit.color" : {
+      "comment" : "アイドルの画面 (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カラー (#hex)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "컬러(#hex)"
+          }
+        }
+      }
+    },
+    "idols.edit.debut_date" : {
+      "comment" : "ゲームに登場した日 (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "実装日 (YYYY-MM-DD)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "실장일(YYYY-MM-DD)"
+          }
+        }
+      }
+    },
+    "idols.edit.kana" : {
+      "comment" : "アイドルの画面 (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カナ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가나"
+          }
+        }
+      }
+    },
+    "idols.edit.romaji" : {
+      "comment" : "アイドルの画面 (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ローマ字"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "로마자"
+          }
+        }
+      }
+    },
+    "idols.edit.screen" : {
+      "comment" : "アイドルの画面 (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイドル編集"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아이돌 편집"
+          }
+        }
+      }
+    },
     "idols.gallery.action.add" : {
       "comment" : "ギャラリーの見出し右の、画像を選んで足すボタン (i18n/catalog/idols.json)",
       "extractionState" : "manual",
@@ -217,6 +775,196 @@
         }
       }
     },
+    "idols.history" : {
+      "comment" : "アイドルの画面 (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出演履歴"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "출연 기록"
+          }
+        }
+      }
+    },
+    "idols.history_count" : {
+      "comment" : "アイドルの画面 (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg 件"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg건"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "idols.list.filter_empty" : {
+      "comment" : "アイドルの画面 (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "該当するアイドルがいません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "해당하는 아이돌이 없어요"
+          }
+        }
+      }
+    },
+    "idols.list.search_empty" : {
+      "comment" : "アイドルの画面 (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%1$@」に一致するアイドルがいません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@”에 해당하는 아이돌이 없어요"
+          }
+        }
+      }
+    },
+    "idols.list.search_prompt" : {
+      "comment" : "アイドルの画面 (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイドル名・CV名"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아이돌 이름·CV 이름"
+          }
+        }
+      }
+    },
+    "idols.list.sorted" : {
+      "comment" : "order は「年齢」「身長」など (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@順"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@순"
+          }
+        }
+      }
+    },
+    "idols.list.sorted_count" : {
+      "comment" : "order は「年齢」「身長」など (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%1$@順 ・ %arg人"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%1$@순 ・ %arg명"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "idols.list.tab.idols" : {
       "comment" : "一覧の上の切り替え (アイドル / ユニット) (i18n/catalog/idols.json)",
       "extractionState" : "manual",
@@ -249,6 +997,758 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "유닛"
+          }
+        }
+      }
+    },
+    "idols.list.target_empty.action" : {
+      "comment" : "アイドルの画面 (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@で探す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@으로 찾기"
+          }
+        }
+      }
+    },
+    "idols.list.target_empty.message" : {
+      "comment" : "アイドルの画面 (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 3,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "「%1$@」は%2$@で %arg 人見つかります"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 3,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "“%1$@”은(는) %2$@에서 %arg명 찾았어요"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "idols.list.target_empty.title" : {
+      "comment" : "target は「アイドル名」か「CV名」 (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@には見つかりません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@에서는 찾을 수 없어요"
+          }
+        }
+      }
+    },
+    "idols.live_empty.message" : {
+      "comment" : "アイドルの画面 (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このアイドルのライブ出演・歌唱記録はまだ登録されていません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 아이돌의 라이브 출연·가창 기록이 아직 등록되지 않았어요."
+          }
+        }
+      }
+    },
+    "idols.live_empty.title" : {
+      "comment" : "アイドルの画面 (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブ情報がありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "라이브 정보가 없어요"
+          }
+        }
+      }
+    },
+    "idols.live_songs" : {
+      "comment" : "アイドルの画面 (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブ歌唱曲"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "라이브 가창곡"
+          }
+        }
+      }
+    },
+    "idols.look" : {
+      "comment" : "アイドルの画面 (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "見た目"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "외모"
+          }
+        }
+      }
+    },
+    "idols.look_hairstyle" : {
+      "comment" : "label は衣装や時期の名前 (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@の髪型"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 헤어스타일"
+          }
+        }
+      }
+    },
+    "idols.next_show" : {
+      "comment" : "アイドルの画面 (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次の出演"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음 출연"
+          }
+        }
+      }
+    },
+    "idols.pick_photo.a11y" : {
+      "comment" : "アイドルの画面 (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写真を選ぶ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사진 고르기"
+          }
+        }
+      }
+    },
+    "idols.similar.caption" : {
+      "comment" : "アイドルの画面 (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "つけられたタグが似ているアイドル"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "달린 태그가 비슷한 아이돌"
+          }
+        }
+      }
+    },
+    "idols.similar.title" : {
+      "comment" : "アイドルの画面 (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タグが似ているアイドル"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "태그가 비슷한 아이돌"
+          }
+        }
+      }
+    },
+    "idols.song_history.empty.message" : {
+      "comment" : "アイドルの画面 (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ による「%2$@」の披露記録はありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@의 ‘%2$@’ 공연 기록이 없어요"
+          }
+        }
+      }
+    },
+    "idols.song_history.empty.title" : {
+      "comment" : "アイドルの画面 (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "披露履歴がありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공연 기록이 없어요"
+          }
+        }
+      }
+    },
+    "idols.song_history.title" : {
+      "comment" : "アイドルの画面 (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "披露履歴"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공연 기록"
+          }
+        }
+      }
+    },
+    "idols.songs_empty.message" : {
+      "comment" : "アイドルの画面 (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原曲の情報はまだ登録されていません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "원곡 정보가 아직 등록되지 않았어요."
+          }
+        }
+      }
+    },
+    "idols.songs_empty.title" : {
+      "comment" : "アイドルの画面 (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "楽曲がありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡이 없어요"
+          }
+        }
+      }
+    },
+    "idols.sort.age" : {
+      "comment" : "アイドルの一覧の並び順。「{order}順」にも入る (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "年齢"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "나이"
+          }
+        }
+      }
+    },
+    "idols.sort.birthday" : {
+      "comment" : "アイドルの一覧の並び順。「{order}順」にも入る (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "誕生日"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "생일"
+          }
+        }
+      }
+    },
+    "idols.sort.debut" : {
+      "comment" : "アイドルの一覧の並び順。「{order}順」にも入る (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "デビュー日"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "데뷔일"
+          }
+        }
+      }
+    },
+    "idols.sort.height" : {
+      "comment" : "アイドルの一覧の並び順。「{order}順」にも入る (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "身長"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "키"
+          }
+        }
+      }
+    },
+    "idols.sort.kana" : {
+      "comment" : "アイドルの一覧の並び順。「{order}順」にも入る (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "五十音順"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "50음순"
+          }
+        }
+      }
+    },
+    "idols.sort.official" : {
+      "comment" : "アイドルの一覧の並び順。「{order}順」にも入る (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公式順"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공식순"
+          }
+        }
+      }
+    },
+    "idols.sort.weight" : {
+      "comment" : "アイドルの一覧の並び順。「{order}順」にも入る (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "体重"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "몸무게"
+          }
+        }
+      }
+    },
+    "idols.speech.producer" : {
+      "comment" : "アイドルの画面 (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pの呼び方"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "P 호칭"
+          }
+        }
+      }
+    },
+    "idols.speech.title" : {
+      "comment" : "アイドルの画面 (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "話し方"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "말투"
+          }
+        }
+      }
+    },
+    "idols.stats.appearances" : {
+      "comment" : "数の札 (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出演"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "출연"
+          }
+        }
+      }
+    },
+    "idols.stats.songs" : {
+      "comment" : "数の札 (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌唱曲"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가창곡"
+          }
+        }
+      }
+    },
+    "idols.tab.profile" : {
+      "comment" : "アイドルの画面 (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プロフィール"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "프로필"
+          }
+        }
+      }
+    },
+    "idols.tags.add" : {
+      "comment" : "アイドルの画面 (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タグを追加"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "태그 추가"
+          }
+        }
+      }
+    },
+    "idols.tags.empty.message" : {
+      "comment" : "アイドルの画面 (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このアイドルを一言で表すタグを付けてみませんか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 아이돌을 한마디로 나타내는 태그를 달아 볼까요?"
+          }
+        }
+      }
+    },
+    "idols.tags.empty.title" : {
+      "comment" : "アイドルの画面 (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タグはまだありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 태그가 없어요"
+          }
+        }
+      }
+    },
+    "idols.tags.open" : {
+      "comment" : "アイドルの画面 (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タグ詳細を見る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "태그 상세 보기"
+          }
+        }
+      }
+    },
+    "idols.tags.remove" : {
+      "comment" : "アイドルの画面 (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タグを外す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "태그 떼기"
+          }
+        }
+      }
+    },
+    "idols.tags.sign_in" : {
+      "comment" : "アイドルの画面 (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タグ付け・投票にはログインが必要です"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "태그를 달거나 투표하려면 로그인해야 해요"
+          }
+        }
+      }
+    },
+    "idols.target.cv" : {
+      "comment" : "一覧の検索と表示で、アイドルの名前と声優の名前のどちらを使うか (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CV名"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CV 이름"
+          }
+        }
+      }
+    },
+    "idols.target.name" : {
+      "comment" : "一覧の検索と表示で、アイドルの名前と声優の名前のどちらを使うか (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイドル名"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아이돌 이름"
+          }
+        }
+      }
+    },
+    "idols.units" : {
+      "comment" : "アイドルの画面 (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所属ユニット"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "소속 유닛"
+          }
+        }
+      }
+    },
+    "idols.units_without_songs" : {
+      "comment" : "アイドルの画面 (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲なしユニット"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡이 없는 유닛"
+          }
+        }
+      }
+    },
+    "idols.write.my_pick" : {
+      "comment" : "保存に失敗したときの「〇〇に失敗しました」に入る名前 (i18n/catalog/idols.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "担当の切り替え"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "담당 전환"
           }
         }
       }

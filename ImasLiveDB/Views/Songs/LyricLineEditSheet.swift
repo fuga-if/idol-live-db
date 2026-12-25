@@ -51,9 +51,9 @@ struct LyricLineEditSheet: View {
         NavigationStack {
             ImasFormPage {
                 ImasFormCard {
-                    ImasFormTextField(label: "この行", imprint: "LINE", systemImage: "text.quote", text: $plain)
+                    ImasFormTextField(label: String(localized: L10n.Songs.lyricThisLine), imprint: "LINE", systemImage: "text.quote", text: $plain)
                     if !plain.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                        ImasFormField(label: "見本", imprint: "PREVIEW", systemImage: "eye") {
+                        ImasFormField(label: String(localized: L10n.Songs.lyricPreview), imprint: "PREVIEW", systemImage: "eye") {
                             ImasRubyPreview(text: markup)
                         }
                     }
@@ -62,18 +62,18 @@ struct LyricLineEditSheet: View {
                 ocrSection
 
                 ImasFormCard {
-                    ImasFormLink(label: "投稿ガイドライン", imprint: "GUIDE", systemImage: "book",
-                                 value: "投稿できるもの・できないもの") { showGuide = true }
-                    ImasFormToggle(label: "確認", imprint: "CHECK", title: "投稿ガイドラインを読み、それに沿って入力しました",
+                    ImasFormLink(label: String(localized: L10n.Songs.lyricGuideline), imprint: "GUIDE", systemImage: "book",
+                                 value: String(localized: L10n.Songs.lyricGuidelineDetail)) { showGuide = true }
+                    ImasFormToggle(label: String(localized: L10n.Songs.lyricConfirm), imprint: "CHECK", title: String(localized: L10n.Songs.lyricConfirmLabel),
                                    isOn: $agreed)
                 }
 
-                Text("直した行はすぐに公開され、運営があとから確認します。この行のタイミング・パート分け・コールはそのまま残ります。")
+                Text(String(localized: L10n.Songs.lyricLineFooter))
                     .font(.imasFootnote)
                     .foregroundStyle(DS.ink2)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .navigationTitle("この行を直す")
+            .navigationTitle(String(localized: L10n.Songs.lyricLineTitle))
             .navigationBarTitleDisplayMode(.inline)
             .navigationDestination(isPresented: $showGuide) { LyricSubmissionGuideView() }
             .imasSheetToolbar(.submit(
@@ -82,7 +82,7 @@ struct LyricLineEditSheet: View {
                 onCancel: { dismiss() },
                 onSubmit: { AppAnalytics.tap("lyric_line_edit.submit"); Task { await submit() } }
             ))
-            .imasSavingOverlay(isSaving || isReading, label: isReading ? "読み取り中" : "送信中")
+            .imasSavingOverlay(isSaving || isReading, label: isReading ? String(localized: L10n.Songs.lyricScanning) : String(localized: L10n.Common.statusSending))
             .fullScreenCover(isPresented: $showLineScanner) {
                 LyricLineScannerView { scanned in take(scanned) }
             }
@@ -96,14 +96,14 @@ struct LyricLineEditSheet: View {
                     let text = await LyricsCardOCR.read(images).text
                     isReading = false
                     if text.isEmpty {
-                        ocrMessage = "歌詞カードが画面いっぱいに写った、明るい写真を選んでください。"
+                        ocrMessage = String(localized: L10n.Songs.lyricScanFailedHint)
                     } else {
                         take(text)
                     }
                 }
             }
-            .imasErrorAlert("文字を読み取れませんでした", message: $ocrMessage)
-            .imasErrorAlert("送信できませんでした", message: $errorMessage)
+            .imasErrorAlert(String(localized: L10n.Songs.lyricScanFailed), message: $ocrMessage)
+            .imasErrorAlert(String(localized: L10n.Common.errorSendFailed), message: $errorMessage)
             .interactiveDismissDisabled(isChanged)
         }
         .trackScreen("lyric_line_edit")
@@ -117,17 +117,17 @@ struct LyricLineEditSheet: View {
                     AppAnalytics.tap("lyric_line_edit.line_scanner")
                     showLineScanner = true
                 } label: {
-                    Label("歌詞カードを読み取る", systemImage: "text.viewfinder")
+                    Label(String(localized: L10n.Songs.lyricScanCamera), systemImage: "text.viewfinder")
                 }
                 .buttonStyle(.imas(.secondary, fillsWidth: true))
             }
             PhotosPicker(selection: $photoPicks, maxSelectionCount: 1, matching: .images) {
-                Label("写真から読む", systemImage: "photo.on.rectangle")
+                Label(String(localized: L10n.Songs.lyricScanPhoto), systemImage: "photo.on.rectangle")
             }
             .buttonStyle(.imas(.secondary, fillsWidth: true))
             if !scannedLines.isEmpty {
                 ImasFormCard {
-                    ImasFormField(label: "読み取った行", imprint: "SCAN", systemImage: "text.viewfinder") {
+                    ImasFormField(label: String(localized: L10n.Songs.lyricScannedLines), imprint: "SCAN", systemImage: "text.viewfinder") {
                         VStack(alignment: .leading, spacing: 0) {
                             ForEach(Array(scannedLines.enumerated()), id: \.offset) { _, candidate in
                                 Button {
@@ -144,7 +144,7 @@ struct LyricLineEditSheet: View {
                     }
                 }
             }
-            Text("文字の読み取りは端末の中だけで行い、映像や写真はどこにも送りません。")
+            Text(String(localized: L10n.Songs.lyricScanPrivacy))
                 .font(.imasFootnote)
                 .foregroundStyle(DS.ink3)
                 .fixedSize(horizontal: false, vertical: true)
@@ -189,7 +189,7 @@ struct LyricLineEditSheet: View {
             onSaved()
             dismiss()
         } catch {
-            errorMessage = "時間をおいてもう一度お試しください。(\(error.localizedDescription))"
+            errorMessage = String(localized: L10n.Common.errorTryLater(reason: error.localizedDescription))
         }
     }
 }

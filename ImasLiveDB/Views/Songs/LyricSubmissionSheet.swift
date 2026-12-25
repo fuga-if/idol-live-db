@@ -52,7 +52,7 @@ struct LyricSubmissionSheet: View {
         NavigationStack {
             ImasFormPage {
                 ImasFormCard {
-                    ImasFormField(label: "曲", imprint: "SONG", systemImage: "music.note") {
+                    ImasFormField(label: String(localized: L10n.Songs.song), imprint: "SONG", systemImage: "music.note") {
                         VStack(alignment: .leading, spacing: DS.Space.gapTight) {
                             Text(song.title)
                             if let singer = song.singerLabel, !singer.isEmpty {
@@ -63,8 +63,8 @@ struct LyricSubmissionSheet: View {
                 }
 
                 ImasFormCard {
-                    ImasFormLink(label: "投稿ガイドライン", imprint: "GUIDE", systemImage: "book",
-                                 value: "投稿できるもの・できないもの") { showGuide = true }
+                    ImasFormLink(label: String(localized: L10n.Songs.lyricGuideline), imprint: "GUIDE", systemImage: "book",
+                                 value: String(localized: L10n.Songs.lyricGuidelineDetail)) { showGuide = true }
                 }
 
                 ImasFormCard {
@@ -81,16 +81,16 @@ struct LyricSubmissionSheet: View {
                 previewSection
 
                 ImasFormCard {
-                    ImasFormToggle(label: "確認", imprint: "CHECK", title: "投稿ガイドラインを読み、それに沿って入力しました",
+                    ImasFormToggle(label: String(localized: L10n.Songs.lyricConfirm), imprint: "CHECK", title: String(localized: L10n.Songs.lyricConfirmLabel),
                                    isOn: agreedBinding)
                 }
 
-                Text("送った歌詞はすぐに公開され、運営があとから確認します。歌詞サイトや他のサービスから写した歌詞は、公開後でも削除し、投稿した人のアカウントを止めることがあります。聴き取りの書き起こしも投稿できません。")
+                Text(String(localized: L10n.Songs.lyricSubmitFooter))
                     .font(.imasFootnote)
                     .foregroundStyle(DS.ink2)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .navigationTitle("歌詞を投稿")
+            .navigationTitle(String(localized: L10n.Songs.lyricSubmitTitle))
             .navigationDestination(isPresented: $showGuide) { LyricSubmissionGuideView() }
             .navigationBarTitleDisplayMode(.inline)
             .imasSheetToolbar(.submit(
@@ -99,7 +99,7 @@ struct LyricSubmissionSheet: View {
                 onCancel: { isDirty ? (confirmDiscard = true) : dismiss() },
                 onSubmit: { AppAnalytics.tap("lyric_submission.submit"); Task { await submit() } }
             ))
-            .imasSavingOverlay(isSaving || isReading, label: isReading ? "読み取り中" : "送信中")
+            .imasSavingOverlay(isSaving || isReading, label: isReading ? String(localized: L10n.Songs.lyricScanning) : String(localized: L10n.Common.statusSending))
             .onChange(of: photoPicks) { _, picks in
                 guard !picks.isEmpty else { return }
                 Task {
@@ -108,17 +108,17 @@ struct LyricSubmissionSheet: View {
                     await read(images)
                 }
             }
-            .imasErrorAlert("文字を読み取れませんでした", message: $ocrMessage)
+            .imasErrorAlert(String(localized: L10n.Songs.lyricScanFailed), message: $ocrMessage)
             .fullScreenCover(isPresented: $showLineScanner) {
                 LyricLineScannerView { scanned in
                     let songId = song.id
                     drafts.setText(songId, lyricOcrAppend(draft: drafts.draft(for: songId).text, recognized: scanned))
                 }
             }
-            .imasErrorAlert("送信できませんでした", message: $errorMessage)
+            .imasErrorAlert(String(localized: L10n.Common.errorSendFailed), message: $errorMessage)
             .imasDiscardConfirmation(isPresented: $confirmDiscard) { drafts.clear(song.id); dismiss() }
             .interactiveDismissDisabled(isDirty)
-            .alert("歌詞を送りました", isPresented: Binding(get: { sentMessage != nil }, set: { if !$0 { sentMessage = nil } })) {
+            .alert(String(localized: L10n.Songs.lyricSent), isPresented: Binding(get: { sentMessage != nil }, set: { if !$0 { sentMessage = nil } })) {
                 Button("OK") { dismiss() }
             } message: {
                 Text(sentMessage ?? "")
@@ -138,18 +138,18 @@ struct LyricSubmissionSheet: View {
                     AppAnalytics.tap("lyric_submission.line_scanner")
                     showLineScanner = true
                 } label: {
-                    Label("歌詞カードを読み取る", systemImage: "text.viewfinder")
+                    Label(String(localized: L10n.Songs.lyricScanCamera), systemImage: "text.viewfinder")
                 }
                 .buttonStyle(.imas(.secondary, fillsWidth: true))
             }
             PhotosPicker(selection: $photoPicks, maxSelectionCount: 10, matching: .images) {
-                Label("写真から読む", systemImage: "photo.on.rectangle")
+                Label(String(localized: L10n.Songs.lyricScanPhoto), systemImage: "photo.on.rectangle")
             }
             .buttonStyle(.imas(.secondary, fillsWidth: true))
             ImasStepList(steps: lyricOcrSteps(tapScanner: LyricLineScannerView.isAvailable)
                 .map { .init(title: $0.title, detail: $0.detail) })
                 .padding(.top, DS.Space.gapTight)
-            Text("文字の読み取りは端末の中だけで行い、映像や写真はどこにも送りません。")
+            Text(String(localized: L10n.Songs.lyricScanPrivacy))
                 .font(.imasFootnote)
                 .foregroundStyle(DS.ink3)
                 .fixedSize(horizontal: false, vertical: true)
@@ -164,7 +164,7 @@ struct LyricSubmissionSheet: View {
         defer { isReading = false }
         let recognized = await LyricsCardOCR.read(images).text
         if recognized.isEmpty {
-            ocrMessage = "歌詞カードが画面いっぱいに写った、明るい写真を選んでください。"
+            ocrMessage = String(localized: L10n.Songs.lyricScanFailedHint)
         } else {
             let songId = song.id
             drafts.setText(songId, lyricOcrAppend(draft: drafts.draft(for: songId).text, recognized: recognized))
@@ -176,18 +176,18 @@ struct LyricSubmissionSheet: View {
     private var rubySection: some View {
         if !rubies.isEmpty {
             ImasFormCard {
-                ImasFormField(label: "読み仮名", imprint: "RUBY", systemImage: "character.textbox") {
+                ImasFormField(label: String(localized: L10n.Songs.lyricRuby), imprint: "RUBY", systemImage: "character.textbox") {
                     VStack(alignment: .leading, spacing: DS.Space.gapTight) {
                         ForEach(Array(rubies.enumerated()), id: \.offset) { index, mark in
                             HStack(spacing: DS.Space.gap) {
                                 Text("\(mark.base) → \(mark.reading)")
                                 if !lyricRubyMarkFound(plain: text, mark: mark) {
-                                    Text("歌詞に見つかりません")
+                                    Text(String(localized: L10n.Songs.lyricRubyMissing))
                                         .font(.imasFootnote.weight(.semibold))
                                         .foregroundStyle(DS.danger)
                                 }
                                 Spacer(minLength: DS.Space.gap)
-                                ImasIconButton(systemImage: "xmark", label: "\(mark.base) の読み仮名を外す", size: .small) {
+                                ImasIconButton(systemImage: "xmark", label: String(localized: L10n.Songs.lyricRubyRemoveA11y(text: mark.base)), size: .small) {
                                     let songId = song.id
                                     drafts.update(songId) { d in
                                         if d.rubies.indices.contains(index) { d.rubies.remove(at: index) }
@@ -206,10 +206,10 @@ struct LyricSubmissionSheet: View {
     private var previewSection: some View {
         if isDirty {
             ImasFormCard {
-                ImasFormField(label: "見本", imprint: "PREVIEW", systemImage: "eye") {
+                ImasFormField(label: String(localized: L10n.Songs.lyricPreview), imprint: "PREVIEW", systemImage: "eye") {
                     VStack(alignment: .leading, spacing: DS.Space.note) {
                         ImasRubyPreview(text: markup)
-                        Text("写真から読んだ字は、形の似た別の字 (嵐→風 など) になっていることがあります。送る前に 1 行ずつ見直してください。")
+                        Text(String(localized: L10n.Songs.lyricScanCheck))
                             .font(.imasFootnote)
                             .foregroundStyle(DS.ink3)
                             .fixedSize(horizontal: false, vertical: true)
@@ -224,7 +224,7 @@ struct LyricSubmissionSheet: View {
         let check = check
         return VStack(alignment: .leading, spacing: DS.Space.gapTight) {
             if check.lineCount > 0 {
-                Text("\(check.lineCount) 行 · \(check.charCount) / \(lyricSubmissionMaxChars()) 字")
+                Text(String(localized: L10n.Songs.lyricSize(lines: check.lineCount, chars: check.charCount, max: lyricSubmissionMaxChars())))
                     .font(.imasFootnote)
                     .foregroundStyle(DS.ink3)
             }
@@ -235,7 +235,7 @@ struct LyricSubmissionSheet: View {
                         .foregroundStyle(lyricSubmissionIssueBlocks(issue: issue) ? DS.danger : DS.ink2)
                         .fixedSize(horizontal: false, vertical: true)
                     if case .rubyLikeLines = issue {
-                        Button("この行を消す") {
+                        Button(String(localized: L10n.Songs.lyricRemoveLine)) {
                             AppAnalytics.tap("lyric_submission.remove_ruby_lines")
                             drafts.update(song.id) {
                                 $0.text = lyricRemoveLines(text: $0.text, indices: lyricRubyLikeLines(text: $0.text))
@@ -259,10 +259,10 @@ struct LyricSubmissionSheet: View {
             drafts.clear(song.id)
             Logger.database.notice("lyric_submitted song=\(song.id, privacy: .public)")
             sentMessage = published
-                ? "歌詞を公開しました。運営があとから確認します。ありがとうございました。"
-                : "この曲には歌詞があるので、直しの提案として運営が確認します。ありがとうございました。"
+                ? String(localized: L10n.Songs.lyricPublished)
+                : String(localized: L10n.Songs.lyricProposed)
         } catch {
-            errorMessage = "時間をおいてもう一度お試しください。(\(error.localizedDescription))"
+            errorMessage = String(localized: L10n.Common.errorTryLater(reason: error.localizedDescription))
         }
     }
 }
@@ -277,35 +277,35 @@ private struct LyricsRubyEditor: View {
     @State private var reading = ""
 
     var body: some View {
-        ImasFormSelectableTextArea(label: "歌詞", imprint: "LYRICS", systemImage: "text.quote",
+        ImasFormSelectableTextArea(label: String(localized: L10n.Songs.lyrics), imprint: "LYRICS", systemImage: "text.quote",
                                    text: $text, selection: $selection,
-                                   prompt: "1 行ずつ改行して入力してください",
+                                   prompt: String(localized: L10n.Songs.lyricPlaceholder),
                                    selectionActions: [
-                                       ImasTextSelectionAction(title: "ルビ", systemImage: "character.textbox") { range in
+                                       ImasTextSelectionAction(title: String(localized: L10n.Songs.lyricRubyShort), systemImage: "character.textbox") { range in
                                            AppAnalytics.tap("lyric_submission.add_ruby_menu")
                                            ask(range)
                                        },
                                    ])
-        ImasFormField(label: "読み仮名を付ける", imprint: "RUBY", systemImage: "character.textbox") {
+        ImasFormField(label: String(localized: L10n.Songs.lyricRubyAdd), imprint: "RUBY", systemImage: "character.textbox") {
             Button {
                 AppAnalytics.tap("lyric_submission.add_ruby")
                 if let selection { ask(selection) }
             } label: {
-                Label(selection == nil ? "歌詞の字を選んでください" : "選んだ字に読み仮名を付ける", systemImage: "plus")
+                Label(selection == nil ? String(localized: L10n.Songs.lyricRubySelectFirst) : String(localized: L10n.Songs.lyricRubyAddSelected), systemImage: "plus")
             }
             .buttonStyle(.imas(.secondary, size: .small))
             .disabled(selection == nil)
         }
-        .alert("読み仮名", isPresented: Binding(get: { pending != nil }, set: { if !$0 { pending = nil } })) {
-            TextField("歌詞カードに振られている読み", text: $reading)
-            Button("付ける") {
+        .alert(String(localized: L10n.Songs.lyricRuby), isPresented: Binding(get: { pending != nil }, set: { if !$0 { pending = nil } })) {
+            TextField(String(localized: L10n.Songs.lyricRubyPrompt), text: $reading)
+            Button(String(localized: L10n.Songs.lyricRubyApply)) {
                 if let range = pending { onAdd(range.lowerBound, range.upperBound, reading) }
                 pending = nil
                 selection = nil
             }
-            Button("キャンセル", role: .cancel) { pending = nil }
+            Button(String(localized: L10n.Common.actionCancel), role: .cancel) { pending = nil }
         } message: {
-            Text("歌詞カードに振られている読み仮名だけを付けてください。")
+            Text(String(localized: L10n.Songs.lyricRubyFooter))
         }
     }
 

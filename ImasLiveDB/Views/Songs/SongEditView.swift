@@ -112,45 +112,45 @@ struct SongEditView: View {
     var body: some View {
         NavigationStack {
             Form {
-                ImasListSection("基本情報") {
+                ImasListSection(String(localized: L10n.Songs.editBasic)) {
                     if let original = mode.original {
                         ImasValueRow(key: "ID", value: original.id, expandable: true)
                     }
-                    ImasTextFieldRow(title: "タイトル", text: $title)
-                    ImasTextFieldRow(title: "タイトル (カナ)", text: $titleKana)
-                    ImasMenuRow(title: "ブランド", options: [""] + allBrands.map(\.id), selection: $brandId) { id in
-                        id.isEmpty ? "未指定" : (allBrands.first { $0.id == id }?.name ?? id)
+                    ImasTextFieldRow(title: String(localized: L10n.Songs.editTitle), text: $title)
+                    ImasTextFieldRow(title: String(localized: L10n.Songs.editTitleKana), text: $titleKana)
+                    ImasMenuRow(title: String(localized: L10n.Events.infoBrand), options: [""] + allBrands.map(\.id), selection: $brandId) { id in
+                        id.isEmpty ? String(localized: L10n.Songs.editUnset) : (allBrands.first { $0.id == id }?.name ?? id)
                     }
-                    ImasMenuRow(title: "種別", options: songTypes.map(\.value), selection: $songType) { value in
+                    ImasMenuRow(title: String(localized: L10n.Songs.editType), options: songTypes.map(\.value), selection: $songType) { value in
                         songTypes.first { $0.value == value }?.shortLabel ?? value
                     }
-                    ImasTextFieldRow(title: "ユニット名", text: $unitName)
+                    ImasTextFieldRow(title: String(localized: L10n.Songs.editUnitName), text: $unitName)
                 }
 
                 if mode.isCreate {
                     artistSection
                 }
 
-                ImasListSection("制作情報") {
-                    ImasTextFieldRow(title: "作詞", text: $lyricist)
-                    ImasTextFieldRow(title: "作曲", text: $composer)
-                    ImasTextFieldRow(title: "編曲", text: $arranger)
-                    ImasTextFieldRow(title: "初出", text: $releaseDate, prompt: "YYYY-MM-DD",
+                ImasListSection(String(localized: L10n.Songs.editCredits)) {
+                    ImasTextFieldRow(title: String(localized: L10n.Songs.lyricist), text: $lyricist)
+                    ImasTextFieldRow(title: String(localized: L10n.Songs.composer), text: $composer)
+                    ImasTextFieldRow(title: String(localized: L10n.Songs.arranger), text: $arranger)
+                    ImasTextFieldRow(title: String(localized: L10n.Songs.editFirstAppearance), text: $releaseDate, prompt: "YYYY-MM-DD",
                                      keyboard: .numbersAndPunctuation)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
-                    ImasTextFieldRow(title: "初出の補足", text: $firstAppearanceNote, prompt: "例: TVアニメ第14話 新OP")
-                    ImasTextFieldRow(title: "CD 発売日", text: $cdReleaseDate, prompt: "YYYY-MM-DD",
+                    ImasTextFieldRow(title: String(localized: L10n.Songs.editFirstAppearanceNote), text: $firstAppearanceNote, prompt: String(localized: L10n.Songs.editFirstAppearanceExample))
+                    ImasTextFieldRow(title: String(localized: L10n.Songs.editCdDate), text: $cdReleaseDate, prompt: "YYYY-MM-DD",
                                      keyboard: .numbersAndPunctuation)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
-                    ImasTextFieldRow(title: "配信開始日", text: $streamingDate, prompt: "YYYY-MM-DD",
+                    ImasTextFieldRow(title: String(localized: L10n.Songs.editStreamingDate), text: $streamingDate, prompt: "YYYY-MM-DD",
                                      keyboard: .numbersAndPunctuation)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
-                    ImasTextFieldRow(title: "歌唱表記", text: $singerLabel, prompt: "例: 春香・千早")
-                    ImasTextFieldRow(title: "補足", text: $note, prompt: "例: ミリシタ 1 周年記念楽曲")
-                    ImasTextFieldRow(title: "再生時間 (秒)", text: $durationSecText, keyboard: .numberPad)
+                    ImasTextFieldRow(title: String(localized: L10n.Songs.editSingerLabel), text: $singerLabel, prompt: String(localized: L10n.Songs.editSingerExample))
+                    ImasTextFieldRow(title: String(localized: L10n.Songs.note), text: $note, prompt: String(localized: L10n.Songs.noteExample))
+                    ImasTextFieldRow(title: String(localized: L10n.Songs.editDuration), text: $durationSecText, keyboard: .numberPad)
                 }
 
                 ImasListSection("Apple Music") {
@@ -163,19 +163,19 @@ struct SongEditView: View {
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                 }
-                ImasListSection("CD / その他") {
+                ImasListSection(String(localized: L10n.Songs.editCdOther)) {
                     ImasTextFieldRow(title: "cd_series", text: $cdSeries)
                     ImasTextFieldRow(title: "cd_title", text: $cdTitle)
                     ImasTextFieldRow(title: "ISRC", text: $isrc)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
-                    ImasTextFieldRow(title: "歌詞 URL", text: $lyricsUrl, keyboard: .URL)
+                    ImasTextFieldRow(title: String(localized: L10n.Songs.editLyricsUrl), text: $lyricsUrl, keyboard: .URL)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                 }
                 if !mode.isCreate {
-                    ImasListSection(footer: "誤紐付けで他の曲が再生されるときに使う。サブスク未配信の曲はクリアすべき。") {
-                        ImasActionRow(title: "Apple Music 関連を全て空にする", kind: .destructive) {
+                    ImasListSection(footer: String(localized: L10n.Songs.editClearAppleFooter)) {
+                        ImasActionRow(title: String(localized: L10n.Songs.editClearApple), kind: .destructive) {
                             appleMusicId = ""
                             appleMusicAlbumId = ""
                             artworkUrl = ""
@@ -185,18 +185,18 @@ struct SongEditView: View {
                 }
             }
             .imasForm()
-            .navigationTitle(mode.isCreate ? "曲を追加" : "曲編集")
+            .navigationTitle(mode.isCreate ? String(localized: L10n.Songs.add) : String(localized: L10n.Songs.editScreen))
             .navigationBarTitleDisplayMode(.inline)
             .imasSheetToolbar(.edit(
                 canSave: !isSaving && !title.trimmingCharacters(in: .whitespaces).isEmpty,
                 onCancel: { dismiss() },
                 onSave: { AppAnalytics.tap("song_edit.save"); Task { await save() } }
             ))
-            .imasSavingOverlay(isSaving, label: "保存中")
-            .imasErrorAlert("エラー", message: $errorMessage)
+            .imasSavingOverlay(isSaving, label: String(localized: L10n.Common.statusSaving))
+            .imasErrorAlert(String(localized: L10n.Common.errorTitle), message: $errorMessage)
             .editRequestSentAlert(isPresented: $requestSent, onDismiss: { dismiss() })
             .sheet(isPresented: $showArtistPicker) {
-                IdolPickerView(title: "歌唱アイドル", idols: allIdols, selected: artistIdolIds) { newSelection in
+                IdolPickerView(title: String(localized: L10n.Songs.editSingers), idols: allIdols, selected: artistIdolIds) { newSelection in
                     artistIdolIds = newSelection
                     showArtistPicker = false
                 }
@@ -215,8 +215,8 @@ struct SongEditView: View {
 
     @ViewBuilder
     private var artistSection: some View {
-        ImasListSection("歌唱アイドル",
-                        footer: "一覧でアイコンを出すために必要です。ソロ曲なら 1 名、ユニット曲なら全員を選んでください。") {
+        ImasListSection(String(localized: L10n.Songs.editSingers),
+                        footer: String(localized: L10n.Songs.editSingersFooter)) {
             Button {
                 showArtistPicker = true
             } label: {
@@ -224,7 +224,7 @@ struct SongEditView: View {
                 // 1 行に収まらないので、ImasRow 直書きで題の行数を広げて全員を折り返す
                 // (616eb4a3 の EventEditView/SetlistEditView と同じ形)。
                 ImasRow(
-                    title: artistIdolIds.isEmpty ? "選択" : artistNames(),
+                    title: artistIdolIds.isEmpty ? String(localized: L10n.Common.actionSelect) : artistNames(),
                     leading: .icon("person.2", tone: .neutral),
                     trailing: .chevron,
                     density: .compact,
@@ -251,36 +251,36 @@ struct SongEditView: View {
 
         let trimmedTitle = title.trimmingCharacters(in: .whitespaces)
         guard !trimmedTitle.isEmpty else {
-            errorMessage = "タイトルを入力してください"
+            errorMessage = String(localized: L10n.Songs.editNeedTitle)
             return
         }
         // appleMusicId を設定するなら artworkUrl 必須 (一覧ジャケ写は songs.artwork_url 直参照)。
         // MEMORY: feedback_song_artwork_required。RedTeam Medium に従い警告ではなくブロック。
         let trimmedAmId = appleMusicId.trimmingCharacters(in: .whitespaces)
         if !trimmedAmId.isEmpty && artworkUrl.trimmingCharacters(in: .whitespaces).isEmpty {
-            errorMessage = "Apple Music ID を設定する場合は artwork URL も必須です (一覧のジャケ写表示に使います)"
+            errorMessage = String(localized: L10n.Songs.editNeedArtwork)
             return
         }
         // 新規作成は歌唱アイドル必須 (一覧アイコンの根拠データ)。
         if mode.isCreate && artistIdolIds.isEmpty {
-            errorMessage = "歌唱アイドルを 1 名以上選択してください"
+            errorMessage = String(localized: L10n.Songs.editNeedSinger)
             return
         }
         // リリース日はサーバ validator (YYYY-MM-DD) と一致する形式のみ許可。
         let trimmedReleaseDate = releaseDate.trimmingCharacters(in: .whitespaces)
         let trimmedStreamingDate = streamingDate.trimmingCharacters(in: .whitespaces)
         let trimmedCdReleaseDate = cdReleaseDate.trimmingCharacters(in: .whitespaces)
-        for (label, value) in [("初出", trimmedReleaseDate), ("CD 発売日", trimmedCdReleaseDate),
-                               ("配信開始日", trimmedStreamingDate)]
+        for (label, value) in [(String(localized: L10n.Songs.editFirstAppearance), trimmedReleaseDate), (String(localized: L10n.Songs.editCdDate), trimmedCdReleaseDate),
+                               (String(localized: L10n.Songs.editStreamingDate), trimmedStreamingDate)]
         where !value.isEmpty && !isValidISODate(value) {
-            errorMessage = "\(label)は YYYY-MM-DD 形式で入力してください"
+            errorMessage = String(localized: L10n.Songs.editBadDate(label: label))
             return
         }
         // 再生時間は秒数 (非負整数) のみ許可。
         let trimmedDuration = durationSecText.trimmingCharacters(in: .whitespaces)
         let parsedDuration = Int(trimmedDuration)
         if !trimmedDuration.isEmpty && (parsedDuration ?? -1) < 0 {
-            errorMessage = "再生時間は秒数 (整数) で入力してください"
+            errorMessage = String(localized: L10n.Songs.editBadDuration)
             return
         }
 
@@ -350,7 +350,7 @@ struct SongEditView: View {
         }
 
         do {
-            let outcome = try await EditService.shared.submitMaster(ops: ops, summary: mode.isCreate ? "曲を追加" : "曲編集")
+            let outcome = try await EditService.shared.submitMaster(ops: ops, summary: mode.isCreate ? String(localized: L10n.Songs.add) : String(localized: L10n.Songs.editScreen))
             switch outcome {
             case .applied(let resp):
                 // Song は ops[0]。ローカル upsert はサーバ確定 recordName を使う (契約 #3)。
@@ -367,7 +367,7 @@ struct SongEditView: View {
                 requestSent = true
             }
         } catch {
-            errorMessage = "保存失敗: \(error.localizedDescription)"
+            errorMessage = String(localized: L10n.Common.errorSaveFailedShort(reason: error.localizedDescription))
         }
     }
 

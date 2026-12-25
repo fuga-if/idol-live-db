@@ -37,26 +37,26 @@ struct SongNoteEditSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                ImasListSection("補足", footer: "由来や位置づけを 1 文で。曲詳細の曲名の下に表示されます。") {
-                    ImasTextAreaRow(text: $note, prompt: "例: ミリシタ 1 周年記念楽曲", minHeight: 80, limit: Self.maxLength)
+                ImasListSection(String(localized: L10n.Songs.note), footer: String(localized: L10n.Songs.noteFooter)) {
+                    ImasTextAreaRow(text: $note, prompt: String(localized: L10n.Songs.noteExample), minHeight: 80, limit: Self.maxLength)
                 }
 
-                ImasListSection("出典", footer: "公式の告知や CD のクレジットなど、確かめられるものを書いてください。確認の目安にします。") {
-                    ImasTextAreaRow(text: $source, prompt: "公式サイトの URL など", minHeight: 60)
+                ImasListSection(String(localized: L10n.Songs.source), footer: String(localized: L10n.Songs.sourceFooter)) {
+                    ImasTextAreaRow(text: $source, prompt: String(localized: L10n.Songs.sourcePrompt), minHeight: 60)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                 }
             }
             .imasForm()
-            .navigationTitle(song.note == nil ? "補足を書く" : "補足を直す")
+            .navigationTitle(song.note == nil ? String(localized: L10n.Songs.noteWrite) : String(localized: L10n.Songs.noteFix))
             .navigationBarTitleDisplayMode(.inline)
             .imasSheetToolbar(.submit(
                 canSubmit: !isSaving && !isUnchanged && !isTooLong,
                 onCancel: { dismiss() },
                 onSubmit: { AppAnalytics.tap("song_note.submit"); Task { await submit() } }
             ))
-            .imasSavingOverlay(isSaving, label: "送信中")
-            .imasErrorAlert("エラー", message: $errorMessage)
+            .imasSavingOverlay(isSaving, label: String(localized: L10n.Common.statusSending))
+            .imasErrorAlert(String(localized: L10n.Common.errorTitle), message: $errorMessage)
             .editRequestSentAlert(isPresented: $requestSent, onDismiss: { dismiss() })
         }
         .trackScreen("song_note_edit")
@@ -76,7 +76,7 @@ struct SongNoteEditSheet: View {
             // 空にしたら null を送って消す (楽曲編集の clearable と同じ意味)。
             fields: ["note": newNote.map { AnyEncodable($0) } ?? .null]
         )
-        let summary = trimmedSource.isEmpty ? "補足を編集" : "補足を編集 (出典: \(trimmedSource))"
+        let summary = trimmedSource.isEmpty ? String(localized: L10n.Songs.noteEdit) : String(localized: L10n.Songs.noteEditSource(source: trimmedSource))
 
         do {
             switch try await EditService.shared.submitMaster(ops: [op], summary: summary) {
@@ -91,7 +91,7 @@ struct SongNoteEditSheet: View {
                 requestSent = true
             }
         } catch {
-            errorMessage = "送信に失敗しました: \(error.localizedDescription)"
+            errorMessage = String(localized: L10n.Common.errorSendFailedReason(reason: error.localizedDescription))
         }
     }
 }

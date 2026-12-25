@@ -26,7 +26,7 @@ struct SongSearchModeView: View {
         VStack(spacing: 0) {
             HStack {
                 Spacer()
-                Button("キャンセル") {
+                Button(String(localized: L10n.Common.actionCancel)) {
                     AppAnalytics.tap("song_list.search_cancel")
                     onCancel()
                 }
@@ -47,9 +47,9 @@ struct SongSearchModeView: View {
                 LazyVStack(alignment: .leading, spacing: 0) {
                     if draft.trimmingCharacters(in: .whitespaces).isEmpty {
                         if !history.isEmpty {
-                            textSection("最近", history)
+                            textSection(String(localized: L10n.Songs.searchRecent), history)
                         }
-                        textSection("こんな探し方も", songSearchExamples())
+                        textSection(String(localized: L10n.Songs.searchExamples), songSearchExamples())
                     } else {
                         ForEach(Array(suggestions.enumerated()), id: \.offset) { _, s in
                             Button {

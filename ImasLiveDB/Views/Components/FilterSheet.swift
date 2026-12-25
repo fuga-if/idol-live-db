@@ -241,7 +241,7 @@ struct IdolFilterSheet: View {
         NavigationStack {
             List {
                 ImasListSection("表示形式") {
-                    ImasSegmented(options: IdolDisplayMode.allCases, selection: $localDisplayMode) { $0.rawValue }
+                    ImasSegmented(options: IdolDisplayMode.allCases, selection: $localDisplayMode) { $0.displayName }
                         .padding(.horizontal, DS.Space.rowH)
                         .padding(.vertical, DS.Space.gap)
 
@@ -253,7 +253,7 @@ struct IdolFilterSheet: View {
                 ImasListSection("並び順", footer: localSortOrder.keepsBrandGrouping
                                 ? nil : "ブランドの区切りを外して通しで並べます") {
                     ImasMenuRow(title: "並び順", options: IdolSortOrder.allCases, selection: $localSortOrder) {
-                        $0.rawValue
+                        $0.displayName
                     }
                     sortDirectionRow
                 }

@@ -46,38 +46,38 @@ struct IdolEditView: View {
     var body: some View {
         NavigationStack {
             Form {
-                ImasListSection("名前") {
+                ImasListSection(String(localized: L10n.Songs.filterName)) {
                     ImasValueRow(key: "ID", value: original.id, expandable: true)
-                    ImasTextFieldRow(title: "名前", text: $name)
-                    ImasTextFieldRow(title: "カナ", text: $nameKana)
-                    ImasTextFieldRow(title: "ローマ字", text: $nameRomaji)
-                    ImasTextFieldRow(title: "別名 (カンマ区切り)", text: $aliases)
+                    ImasTextFieldRow(title: String(localized: L10n.Songs.filterName), text: $name)
+                    ImasTextFieldRow(title: String(localized: L10n.Idols.editKana), text: $nameKana)
+                    ImasTextFieldRow(title: String(localized: L10n.Idols.editRomaji), text: $nameRomaji)
+                    ImasTextFieldRow(title: String(localized: L10n.Idols.editAliases), text: $aliases)
                 }
-                ImasListSection("分類") {
-                    ImasMenuRow(title: "ブランド", options: allBrands.map(\.id), selection: $brandId) { id in
+                ImasListSection(String(localized: L10n.Idols.editCategory)) {
+                    ImasMenuRow(title: String(localized: L10n.Events.infoBrand), options: allBrands.map(\.id), selection: $brandId) { id in
                         allBrands.first { $0.id == id }?.name ?? id
                     }
-                    ImasTextFieldRow(title: "属性 (cute/cool/passion 等)", text: $attribute)
-                    ImasStepperRow(title: "並び順", value: $sortOrder, range: 0...9999)
+                    ImasTextFieldRow(title: String(localized: L10n.Idols.editAttribute), text: $attribute)
+                    ImasStepperRow(title: String(localized: L10n.Songs.filterSort), value: $sortOrder, range: 0...9999)
                 }
-                ImasListSection("プロフィール") {
-                    ImasTextFieldRow(title: "カラー (#hex)", text: $color)
+                ImasListSection(String(localized: L10n.Idols.tabProfile)) {
+                    ImasTextFieldRow(title: String(localized: L10n.Idols.editColor), text: $color)
                         .autocapitalization(.none).autocorrectionDisabled()
-                    ImasTextFieldRow(title: "誕生日 (MM-DD)", text: $birthday)
-                    ImasTextFieldRow(title: "血液型", text: $bloodType)
-                    ImasTextFieldRow(title: "出身地", text: $birthPlace)
-                    ImasTextFieldRow(title: "実装日 (YYYY-MM-DD)", text: $debutDate)
+                    ImasTextFieldRow(title: String(localized: L10n.Idols.editBirthday), text: $birthday)
+                    ImasTextFieldRow(title: String(localized: L10n.Idols.editBloodType), text: $bloodType)
+                    ImasTextFieldRow(title: String(localized: L10n.Idols.editBirthPlace), text: $birthPlace)
+                    ImasTextFieldRow(title: String(localized: L10n.Idols.editDebutDate), text: $debutDate)
                 }
             }
             .imasForm()
-            .navigationTitle("アイドル編集")
+            .navigationTitle(String(localized: L10n.Idols.editScreen))
             .navigationBarTitleDisplayMode(.inline)
             .imasSheetToolbar(.edit(canSave: !isSaving, onCancel: { dismiss() }, onSave: {
                 AppAnalytics.tap("idol_edit.save")
                 Task { await save() }
             }))
-            .imasSavingOverlay(isSaving, label: "保存中")
-            .imasErrorAlert("エラー", message: $errorMessage)
+            .imasSavingOverlay(isSaving, label: String(localized: L10n.Common.statusSaving))
+            .imasErrorAlert(String(localized: L10n.Common.errorTitle), message: $errorMessage)
             .editRequestSentAlert(isPresented: $requestSent, onDismiss: { dismiss() })
             .task { allBrands = (try? await AppContainer.shared.brandReading.brands()) ?? [] }
             .trackScreen("idol_edit")
@@ -135,7 +135,7 @@ struct IdolEditView: View {
         )
 
         do {
-            let outcome = try await EditService.shared.submitMaster(ops: [op], summary: "アイドル編集")
+            let outcome = try await EditService.shared.submitMaster(ops: [op], summary: String(localized: L10n.Idols.editScreen))
             switch outcome {
             case .applied(let resp):
                 var saved = updated
@@ -147,7 +147,7 @@ struct IdolEditView: View {
                 requestSent = true
             }
         } catch {
-            errorMessage = "保存失敗: \(error.localizedDescription)"
+            errorMessage = String(localized: L10n.Common.errorSaveFailedShort(reason: error.localizedDescription))
         }
     }
 }
