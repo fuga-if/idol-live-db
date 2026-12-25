@@ -12,7 +12,8 @@ import XCTest
 /// 起動すると、崩れた面が赤枠で囲まれる。
 ///
 /// 検知を持つのは `ImasPage` で組んだ画面だけ (OS の List の画面は対象外)。検知の無い画面は
-/// ログに「検知なしの画面」と出して飛ばす。
+/// ログに「検知なしの画面」と出して飛ばす。そこで確かめているのは、落ちずに開けることだけ。
+/// `audited` の画面から検知が消えたときは落とす (何も見ないまま緑にしない)。
 @MainActor
 final class LayoutAuditUITests: XCTestCase {
     private var app: XCUIApplication!
@@ -33,6 +34,11 @@ final class LayoutAuditUITests: XCTestCase {
     private static let researchDestinations = [
         ["用語辞典", "統計", "年表"],
         ["タグ", "コールガイド", "歌詞の投稿状況"],
+    ]
+
+    /// 検知を持っているはずの画面。`ImasPage` で組んだ画面を巡回に足したら、ここにも足す。
+    private static let audited: Set<String> = [
+        "Pデスク", "記録 › 投稿", "しらべる › 統計", "しらべる › コールガイド", "しらべる › 歌詞の投稿状況",
     ]
 
     override func setUp() async throws {
@@ -141,6 +147,7 @@ final class LayoutAuditUITests: XCTestCase {
     private func sweep(screen: String, maxSwipes: Int = 14) -> [String] {
         guard probe.waitForExistence(timeout: 5) else {
             print("LAYOUT-AUDIT 検知なしの画面: \(screen)")
+            XCTAssertFalse(Self.audited.contains(screen), "「\(screen)」から崩れの検知が消えた。何も確かめていない")
             return []
         }
         print("LAYOUT-AUDIT 見た画面: \(screen)")
