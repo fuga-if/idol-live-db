@@ -4,9 +4,21 @@ import Foundation
 extension L10n {
     /// i18n/catalog/common.json の文言 (表 Common)
     enum Common {
+        /// キャンセル — やめるボタン
+        static var actionCancel: LocalizedStringResource {
+            LocalizedStringResource("common.action.cancel", defaultValue: "キャンセル", table: "Common", bundle: L10n.bundle)
+        }
+        /// 閉じる — 閉じるボタン
+        static var actionClose: LocalizedStringResource {
+            LocalizedStringResource("common.action.close", defaultValue: "閉じる", table: "Common", bundle: L10n.bundle)
+        }
         /// ログイン — ログインの案内のボタン
         static var actionLogin: LocalizedStringResource {
             LocalizedStringResource("common.action.login", defaultValue: "ログイン", table: "Common", bundle: L10n.bundle)
+        }
+        /// 設定を開く — 端末の設定アプリを開くボタン
+        static var actionOpenSettings: LocalizedStringResource {
+            LocalizedStringResource("common.action.open_settings", defaultValue: "設定を開く", table: "Common", bundle: L10n.bundle)
         }
         /// 再試行 — 読み込み失敗などの空状態に出す再試行ボタン
         static var actionRetry: LocalizedStringResource {
@@ -43,6 +55,10 @@ extension L10n {
         /// 未登録 — 呼び方が登録されていないマスの読み上げ
         static var callMatrixUnregisteredA11y: LocalizedStringResource {
             LocalizedStringResource("common.call_matrix.unregistered.a11y", defaultValue: "未登録", table: "Common", bundle: L10n.bundle)
+        }
+        /// エラー — 失敗を知らせる見出し
+        static var errorTitle: LocalizedStringResource {
+            LocalizedStringResource("common.error.title", defaultValue: "エラー", table: "Common", bundle: L10n.bundle)
         }
         /// 投稿・投票にはログインが必要です — ログインの案内の既定の文
         static var signInPromptMessage: LocalizedStringResource {

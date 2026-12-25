@@ -1,6 +1,42 @@
 {
   "sourceLanguage" : "ja",
   "strings" : {
+    "common.action.cancel" : {
+      "comment" : "やめるボタン (i18n/catalog/common.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キャンセル"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "취소"
+          }
+        }
+      }
+    },
+    "common.action.close" : {
+      "comment" : "閉じるボタン (i18n/catalog/common.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "閉じる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "닫기"
+          }
+        }
+      }
+    },
     "common.action.login" : {
       "comment" : "ログインの案内のボタン (i18n/catalog/common.json)",
       "extractionState" : "manual",
@@ -15,6 +51,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "로그인"
+          }
+        }
+      }
+    },
+    "common.action.open_settings" : {
+      "comment" : "端末の設定アプリを開くボタン (i18n/catalog/common.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定を開く"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설정 열기"
           }
         }
       }
@@ -177,6 +231,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "미등록"
+          }
+        }
+      }
+    },
+    "common.error.title" : {
+      "comment" : "失敗を知らせる見出し (i18n/catalog/common.json)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "エラー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오류"
           }
         }
       }

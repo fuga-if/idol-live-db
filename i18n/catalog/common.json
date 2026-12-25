@@ -13,6 +13,22 @@
         "android"
       ]
     },
+    "action.cancel": {
+      "ja": "キャンセル",
+      "ko": "취소",
+      "note": "やめるボタン",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "action.close": {
+      "ja": "閉じる",
+      "ko": "닫기",
+      "note": "閉じるボタン",
+      "platforms": [
+        "ios"
+      ]
+    },
     "action.collapse": {
       "ja": "折りたたむ",
       "ko": "접기",
@@ -33,6 +49,14 @@
       "ja": "ログイン",
       "ko": "로그인",
       "note": "ログインの案内のボタン"
+    },
+    "action.open_settings": {
+      "ja": "設定を開く",
+      "ko": "설정 열기",
+      "note": "端末の設定アプリを開くボタン",
+      "platforms": [
+        "ios"
+      ]
     },
     "action.retry": {
       "ja": "再試行",
@@ -118,6 +142,14 @@
       "ja": "未登録",
       "ko": "미등록",
       "note": "呼び方が登録されていないマスの読み上げ"
+    },
+    "error.title": {
+      "ja": "エラー",
+      "ko": "오류",
+      "note": "失敗を知らせる見出し",
+      "platforms": [
+        "ios"
+      ]
     },
     "sign_in_prompt.message": {
       "ja": "投稿・投票にはログインが必要です",

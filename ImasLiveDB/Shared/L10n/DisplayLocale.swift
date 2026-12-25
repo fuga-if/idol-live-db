@@ -23,3 +23,12 @@ struct DisplayLocale: Sendable, Equatable {
         return DisplayLocale(languageTag: tag, formattingLocale: Locale(components: components))
     }
 }
+
+extension DisplayLocale {
+    /// 日曜始まりの曜日の 1 文字 (「日」「일」)。
+    var weekdaySymbols: [String] {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.locale = formattingLocale
+        return calendar.veryShortStandaloneWeekdaySymbols
+    }
+}

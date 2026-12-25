@@ -12,6 +12,13 @@ ImasLiveDB/App/AppDestination+Icon.swift
 ImasLiveDB/Shared/L10n/DisplayLocale.swift
 ImasLiveDB/Shared/L10n/DisplayText.swift
 ImasLiveDB/Shared/L10n/L10n.swift
+ImasLiveDB/Views/Calendar/CalendarDayDetailView.swift
+ImasLiveDB/Views/Calendar/CalendarView.swift
+ImasLiveDB/Views/Calendar/MonthCalendarView.swift
+ImasLiveDB/Views/Calendar/OnThisDaySheet.swift
+ImasLiveDB/Views/Calendar/PersonalEventDetailView.swift
+ImasLiveDB/Views/Calendar/TicketBoardView.swift
+ImasLiveDB/Views/Calendar/WeekTimeGridView.swift
 ImasLiveDB/Views/Components/GallerySectionView.swift
 ImasLiveDB/Views/Units/UnitDetailView.swift
 ImasLiveDB/Views/Units/UnitDetailViewModel.swift
