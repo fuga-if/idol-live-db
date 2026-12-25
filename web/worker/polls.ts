@@ -36,7 +36,34 @@ export type PollRow = {
   entry_count: number | null;
   top_entity_id: string | null;
   top_vote_count: number | null;
+  /** 直近 48 時間に初めて投票した人数 (sort=hot のときだけ。古い API では無い)。 */
+  recent_voters?: number | null;
 };
+
+/**
+ * 開催中の一覧の 4 つの並び。名前・並べる順・最初に開く並びはアプリと同じ
+ * (imas-core の domain/poll_feed.rs)。並べるのは API の `sort`。
+ */
+export type PollFeed = "ranking" | "hot" | "new" | "today";
+export const POLL_FEEDS: { feed: PollFeed; label: string; query: string }[] = [
+  { feed: "ranking", label: "ランキング", query: "sort=votes&order=desc" },
+  { feed: "hot", label: "急上昇", query: "sort=hot&order=desc" },
+  { feed: "new", label: "新着", query: "sort=created&order=desc" },
+  { feed: "today", label: "本日締切", query: "sort=ends&order=asc" },
+];
+export const DEFAULT_POLL_FEED: PollFeed = "hot";
+
+/** 一覧の住所。既定の並びは `/polls/` のまま (同じ中身を 2 つの住所に置かない)。 */
+export function listPath(past: boolean, feed: PollFeed = DEFAULT_POLL_FEED): string {
+  if (past) return "/polls/?status=past";
+  return feed === DEFAULT_POLL_FEED ? "/polls/" : `/polls/?feed=${feed}`;
+}
+
+/** 一覧を組むために読む API の道。 */
+export function listApiPath(past: boolean, feed: PollFeed): string {
+  const query = past ? "status=past" : POLL_FEEDS.find((f) => f.feed === feed)!.query;
+  return `/polls?kinds=v2&limit=100&${query}`;
+}
 
 export type PollDetail = {
   votes_hidden?: boolean;
@@ -55,7 +82,7 @@ export type PollDetail = {
   entries: { entity_id: string; vote_count: number }[];
 };
 
-export type PollRoute = { kind: "list"; past: boolean } | { kind: "poll"; id: string } | { kind: "create" };
+export type PollRoute = { kind: "list"; past: boolean; feed: PollFeed } | { kind: "poll"; id: string } | { kind: "create" };
 
 /** コメント 1 件 (API の GET /polls/:id/comments。WebReader には隠した本文が空で届く)。 */
 export type PollComment = {
@@ -85,7 +112,10 @@ export function matchSegments(path: string): string | null {
 
 export function matchPoll(path: string, search: URLSearchParams): PollRoute | "slash" | null {
   if (path === "/polls") return "slash";
-  if (path === "/polls/") return { kind: "list", past: search.get("status") === "past" };
+  if (path === "/polls/") {
+    const feed = POLL_FEEDS.find((f) => f.feed === search.get("feed"))?.feed ?? DEFAULT_POLL_FEED;
+    return { kind: "list", past: search.get("status") === "past", feed };
+  }
   // お題を作るページ。お題の id は UUID なので "new" とは重ならない。
   if (path === "/polls/new/") return { kind: "create" };
   const m = path.match(/^\/polls\/([A-Za-z0-9_-]{1,64})(\/?)$/);
@@ -99,6 +129,12 @@ export function endsDisplay(epoch: number): string {
   return `${d.getUTCFullYear()}.${p(d.getUTCMonth() + 1)}.${p(d.getUTCDate())} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}`;
 }
 
+/** 今日 (日本時間) のうちに締め切るか。 */
+export function endsToday(endsAt: number, nowMs: number): boolean {
+  const day = (sec: number) => Math.floor((sec + 9 * 3600) / 86400);
+  return endsAt * 1000 > nowMs && day(endsAt) === day(Math.floor(nowMs / 1000));
+}
+
 export function isOpen(status: string, endsAt: number, nowMs: number): boolean {
   return status === "active" && endsAt * 1000 > nowMs;
 }
@@ -110,14 +146,17 @@ function crumbs(items: { name: string; path?: string }[]): string {
   return `<nav class="crumbs" aria-label="パンくず"><ol>${li}</ol></nav>`;
 }
 
-export function endsLine(open: boolean, endsAt: number): string {
-  return `<p class="poll__sub">${open ? "締切" : "終了"} <time datetime="${new Date(endsAt * 1000).toISOString()}">${endsDisplay(endsAt)}</time></p>`;
+export function endsLine(open: boolean, endsAt: number, extra: string | null = null): string {
+  return `<p class="poll__sub">${open ? "締切" : "終了"} <time datetime="${new Date(endsAt * 1000).toISOString()}">${endsDisplay(endsAt)}</time>${extra ? ` · ${esc(extra)}` : ""}</p>`;
 }
 
-/** 一覧 (/polls/ と /polls/?status=past)。題・票数・1 位だけを出し、詳しくは 1 件のページへ。 */
-export function listPage(rows: PollRow[], cards: Record<string, Card>, past: boolean, nowMs: number): Page {
-  const sections = rows
-    .map((p) => {
+/**
+ * 一覧 (/polls/ と /polls/?status=past)。題・票数・1 位だけを出し、詳しくは 1 件のページへ。
+ * 開催中は 4 つの並びを切り替えられる。「本日締切」は今日 (日本時間) のぶんの下に明日以降を続ける。
+ */
+export function listPage(rows: PollRow[], cards: Record<string, Card>, past: boolean, nowMs: number, feed: PollFeed = DEFAULT_POLL_FEED): Page {
+  const list = (part: PollRow[]) => part
+    .map((p, i) => {
       const open = isOpen(p.status, p.ends_at, nowMs);
       const hidden = !!p.hide_interim && open;
       const top = !hidden && p.top_entity_id ? entryView(p.target_type, p.top_entity_id, cards) : null;
@@ -125,33 +164,50 @@ export function listPage(rows: PollRow[], cards: Record<string, Card>, past: boo
         id: p.id,
         title: p.title,
         target: p.target_type,
+        ...(!past && feed === "ranking" ? { mark: `${i + 1}位 · ${TARGET_LABEL[p.target_type] ?? ""}` } : {}),
         description: p.description,
         totalVotes: p.total_votes,
         open,
-        endsHtml: endsLine(open, p.ends_at),
+        endsHtml: endsLine(open, p.ends_at, !past && feed === "hot" && p.recent_voters ? `2日で${num(p.recent_voters)}人` : null),
         topHtml: top ? rowHtml(top, 1, p.top_vote_count ?? 0) : null,
         hidden,
         link: true,
       });
     })
     .join("");
+  const today = !past && feed === "today" ? rows.filter((p) => endsToday(p.ends_at, nowMs)) : null;
+  const wrap = (part: PollRow[]) => `<div class="poll-list" data-poll-list>${list(part)}</div>`;
+  let body: string;
+  if (!rows.length) body = `<p class="u-muted">${past ? "終了したお題はまだありません。" : "開催中のお題はありません。"}</p>`;
+  else if (today) {
+    const later = rows.filter((p) => !today.includes(p));
+    body =
+      (today.length ? wrap(today) : `<p class="u-muted">今日締め切るお題はありません</p>`) +
+      (later.length ? `<h2 class="poll-list__later">明日以降</h2>${wrap(later)}` : "");
+  } else body = wrap(rows);
+  const feeds = past
+    ? ""
+    : `<nav class="poll-feeds" aria-label="並び">` +
+      POLL_FEEDS.map((f) => (f.feed === feed ? `<span aria-current="page">${f.label}</span>` : `<a href="${listPath(false, f.feed)}">${f.label}</a>`)).join("") +
+      `</nav>`;
   const tabs =
     `<nav class="poll-tabs" aria-label="お題の絞り込み">` +
     (past ? `<a href="/polls/">開催中</a><span aria-current="page">終了</span>` : `<span aria-current="page">開催中</span><a href="/polls/?status=past">終了</a>`) +
     `</nav>`;
   const main =
     `<div class="list-body"><div class="list-head">${crumbs([{ name: "ホーム", path: "/" }, { name: "みんなのお題" }])}` +
-    `<div class="list-head__title"><h1>みんなのお題</h1><span class="list-head__count"><span class="num num--medium">${num(rows.length)}</span><span class="num__unit">件</span></span></div>` +
+    `<div class="list-head__title"><h1>みんなのお題</h1><span class="list-head__count"><span class="num num--medium">${num(today ? today.length : rows.length)}</span><span class="num__unit">件</span></span></div>` +
     tabs +
     `<p class="u-muted">アプリと Web の利用者が出し合ったお題です。ログインすると 1 お題に ${VOTE_LIMIT} 票まで入れられます。</p>` +
-    `<a class="btn poll-list__create" href="/polls/new/">お題を作る</a></div>` +
-    (rows.length ? `<div class="poll-list" data-poll-list>${sections}</div>` : `<p class="u-muted">${past ? "終了したお題はまだありません。" : "開催中のお題はありません。"}</p>`) +
+    `<a class="btn poll-list__create" href="/polls/new/">お題を作る</a>${feeds}</div>` +
+    body +
     `</div>`;
   return {
     head: {
       title: `みんなのお題${past ? " (終了)" : ""} | アイドルライブDB`,
       description: "アイマスのプロデューサーが出し合ったお題と、いまの得票。",
-      canonical: past ? "/polls/?status=past" : "/polls/",
+      // 並びが違うだけの一覧は、既定の並びの住所に寄せる。
+      canonical: listPath(past),
       robots: "index,follow",
     },
     main,

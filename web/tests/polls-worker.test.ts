@@ -1,6 +1,6 @@
 // お題のページ (docs/WEB-POLLS.md): Worker が組む一覧と 1 件、中継の口、島の判断。
 import { describe, expect, it } from "vitest";
-import { cachedCards, cardKeys, commentsHtml, createPage, entryView, listPage, matchPoll, matchSegments, parseCardsQuery, pollPage, rowHtml, type CardCache, type PollComments, type PollDetail, type PollRow, type PollTexts } from "../worker/polls";
+import { cachedCards, cardKeys, commentsHtml, createPage, entryView, listApiPath, listPage, listPath, matchPoll, matchSegments, parseCardsQuery, pollPage, rowHtml, type CardCache, type PollComments, type PollDetail, type PollRow, type PollTexts } from "../worker/polls";
 import { tabHtml } from "../src/lib/poll-segments";
 import { apiAllowed, safeNext } from "../worker/auth";
 import { buttonState, failureMessage, meLine, shareTarget } from "../src/lib/poll-vote";
@@ -43,8 +43,10 @@ function detail(over: Partial<PollDetail["poll"]> = {}, entries = [{ entity_id: 
 
 describe("道", () => {
   it("一覧・終了の一覧・1 件を見分け、末尾の / を寄せる", () => {
-    expect(matchPoll("/polls/", new URLSearchParams())).toEqual({ kind: "list", past: false });
-    expect(matchPoll("/polls/", new URLSearchParams("status=past"))).toEqual({ kind: "list", past: true });
+    expect(matchPoll("/polls/", new URLSearchParams())).toEqual({ kind: "list", past: false, feed: "hot" });
+    expect(matchPoll("/polls/", new URLSearchParams("feed=today"))).toEqual({ kind: "list", past: false, feed: "today" });
+    expect(matchPoll("/polls/", new URLSearchParams("feed=x"))).toEqual({ kind: "list", past: false, feed: "hot" });
+    expect(matchPoll("/polls/", new URLSearchParams("status=past"))).toEqual({ kind: "list", past: true, feed: "hot" });
     expect(matchPoll("/polls/abc-123/", new URLSearchParams())).toEqual({ kind: "poll", id: "abc-123" });
     expect(matchPoll("/polls", new URLSearchParams())).toBe("slash");
     expect(matchPoll("/polls/abc", new URLSearchParams())).toBe("slash");
@@ -291,6 +293,34 @@ describe("一覧", () => {
   it("伏せたお題は 1 位を出さない。終了の一覧は「結果を見る」", () => {
     expect(listPage([row({ hide_interim: 1 })], cards, false, NOW).main).not.toContain("曲&lt;1&gt;");
     expect(listPage([row({ ends_at: EARLIER })], cards, true, NOW).main).toContain("結果を見る");
+  });
+
+  it("開催中は 4 つの並びを切り替えられ、既定の急上昇は /polls/ のまま", () => {
+    const { main, head } = listPage([row({ recent_voters: 14 })], cards, false, NOW);
+    expect(main).toContain('<span aria-current="page">急上昇</span>');
+    expect(main).toContain('<a href="/polls/?feed=ranking">ランキング</a>');
+    expect(main).toContain("2日で14人");
+    expect(head.canonical).toBe("/polls/");
+    expect(listPath(false, "hot")).toBe("/polls/");
+    expect(listApiPath(false, "hot")).toBe("/polls?kinds=v2&limit=100&sort=hot&order=desc");
+    expect(listApiPath(true, "hot")).toBe("/polls?kinds=v2&limit=100&status=past");
+    const ranking = listPage([row(), row({ id: "p2" })], cards, false, NOW, "ranking");
+    expect(ranking.main).toContain("2位 · 曲");
+    expect(ranking.main).toContain('<a href="/polls/">急上昇</a>');
+    expect(ranking.head.canonical).toBe("/polls/");
+    expect(listPage([row({ ends_at: EARLIER })], cards, true, NOW).main).not.toContain("poll-feeds");
+  });
+
+  it("本日締切は日本時間の日付で分け、明日以降を下に続ける", () => {
+    // NOW は 12:00 JST。11 時間後は今日、13 時間後は明日。
+    const at = (h: number) => Math.floor(NOW / 1000) + h * 3600;
+    const { main } = listPage([row({ id: "today", ends_at: at(11) }), row({ id: "later", ends_at: at(13) })], cards, false, NOW, "today");
+    expect(main).toContain('<span class="num num--medium">1</span>');
+    const cut = main.indexOf("明日以降");
+    expect(main.indexOf("poll-today")).toBeLessThan(cut);
+    expect(main.indexOf("poll-later")).toBeGreaterThan(cut);
+    const none = listPage([row({ ends_at: at(13) })], cards, false, NOW, "today").main;
+    expect(none).toContain("今日締め切るお題はありません");
   });
 });
 

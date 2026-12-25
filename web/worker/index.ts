@@ -18,7 +18,9 @@ import {
   cardKeys,
   createPage,
   fetchCards,
+  listApiPath as pollListApiPath,
   listPage as pollListPage,
+  listPath as pollListPath,
   matchPoll,
   matchSegments,
   parseCardsQuery,
@@ -435,8 +437,8 @@ async function servePolls(request: Request, url: URL, env: Env, ctx: ExecutionCo
   if (route === "slash") return Response.redirect(`${url.origin}${url.pathname}/${url.search}`, 308);
   if (!route) return notFound(env, 404);
   const cache = (caches as unknown as CacheStorage).default;
-  // 一覧は ?status=past だけを鍵に入れる (ほかのクエリで鍵を増やさない)。
-  const keyUrl = route.kind === "list" ? `${url.origin}/polls/${route.past ? "?status=past" : ""}` : `${url.origin}${url.pathname}`;
+  // 一覧は終了と 4 つの並びだけを鍵に入れる (ほかのクエリで鍵を増やさない)。
+  const keyUrl = route.kind === "list" ? `${url.origin}${pollListPath(route.past, route.feed)}` : `${url.origin}${url.pathname}`;
   const key = new Request(keyUrl, { method: "GET" });
   const hit = await cache.match(key);
   if (hit) return hit;
@@ -451,11 +453,11 @@ async function buildPoll(route: PollRoute, env: Env): Promise<Response> {
   try {
     if (route.kind === "create") return shell(env, createPage(Date.now(), await createDays(env)), 200, "website", true, POLLS_FRAME);
     if (route.kind === "list") {
-      const r = await api<PollRow[]>(env, `/polls?kinds=v2&limit=100${route.past ? "&status=past" : ""}`);
+      const r = await api<PollRow[]>(env, pollListApiPath(route.past, route.feed));
       if (typeof r === "number") return pollsUnavailable(env);
       const keys = r.flatMap((p) => (p.top_entity_id ? cardKeys(p.target_type, p.top_entity_id) : []));
       const cards = await fetchCards(read, keys);
-      return shell(env, pollListPage(r, cards, route.past, Date.now()), 200, "website", true, POLLS_FRAME);
+      return shell(env, pollListPage(r, cards, route.past, Date.now(), route.feed), 200, "website", true, POLLS_FRAME);
     }
     const id = encodeURIComponent(route.id);
     const [r, comments, texts] = await Promise.all([

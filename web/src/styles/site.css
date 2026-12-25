@@ -603,6 +603,34 @@ a.tl-list__row::before {
   color: var(--ds-ink);
   border-block-end: 2px solid var(--ds-pick);
 }
+/* 開催中の 4 つの並び (アプリの切り替えと同じ形。リンク 4 本で、今いる並びは文字だけ)。 */
+.poll-feeds {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 3px;
+  border-radius: var(--r-md);
+  background: var(--ds-fill);
+  font-size: var(--fs-footnote);
+  font-weight: 700;
+  text-align: center;
+}
+.poll-feeds > * {
+  display: grid;
+  place-items: center;
+  min-block-size: 40px;
+  border-radius: calc(var(--r-md) - 3px);
+  color: var(--ds-ink2);
+  white-space: nowrap;
+}
+.poll-feeds [aria-current] {
+  background: var(--ds-ink);
+  color: var(--ds-surface);
+}
+.poll-list__later {
+  margin: var(--sp7) 0 var(--sp3);
+  font-size: var(--fs-subhead);
+  color: var(--ds-ink2);
+}
 /* 伏せている・まだ票が無い・失敗の知らせ。行と同じ左右の余白で区切り線の下に。 */
 .poll__note,
 .poll__error {
