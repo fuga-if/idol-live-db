@@ -121,7 +121,11 @@ const PollRow = v.object({
   ...pollFields,
   entry_count: v.nullable(v.number()),
   my_vote_count: v.number(),
+  /** 自分が最初に入れた候補。順位を伏せたお題の行で、本人にだけその絵を見せる。未投票・未ログインは null。 */
+  my_first_entity_id: v.nullable(v.string()),
   reported_by_me: v.boolean(),
+  /** 直近 48 時間にはじめて投票した人数。sort=hot のときだけ入り、ほかは null。 */
+  recent_voters: v.nullable(v.number()),
   top_entity_id: v.nullable(v.string()),
   top_vote_count: v.nullable(v.number()),
 });
@@ -166,7 +170,7 @@ const docs = {
     query: {
       status: { description: "active (開催中、既定) か past (終了)", schema: v.string() },
       month: { description: "締切が日本時間でその月のものだけ (YYYY-MM)。付けると limit の既定は 100", schema: v.string() },
-      sort: { description: "ends (締切、既定)・created (作った日時)・votes (票の合計)", schema: v.string() },
+      sort: { description: "ends (締切、既定)・created (作った日時)・votes (票の合計)・hot (急上昇、開催中だけ)", schema: v.string() },
       order: { description: "asc か desc。省くと軸ごとの既定", schema: v.string() },
       category: { description: "そのカテゴリのお題だけ", schema: v.string() },
       limit: { description: "件数 (既定 20、上限 100)", schema: v.string() },
@@ -441,13 +445,13 @@ async function getPollQuota(ctx: RouteContext, { user }: { user: AuthUser }): Pr
 }
 
 // ----------------------------------------------------------------
-// GET /polls?status=active|past&month=YYYY-MM&sort=ends|created|votes&order=asc|desc&limit&offset
+// GET /polls?status=active|past&month=YYYY-MM&sort=ends|created|votes|hot&order=asc|desc&limit&offset
 //   — 投票一覧 (auth任意)
 // ----------------------------------------------------------------
 // active = status='active' AND ends_at > now
 // past   = status='active' AND ends_at <= now
 // month  = 締切が日本時間でその月のものだけ (past の月送り用)。指定時は limit の既定を 100 にする
-// sort   = 並びの軸。ends=締切 (既定) / created=作った日時 / votes=票の合計。知らない値は ends
+// sort   = 並びの軸。ends=締切 (既定) / created=作った日時 / votes=票の合計 / hot=急上昇 (開催中だけ)。知らない値は ends
 // order  = asc / desc。省略時は今までと同じ (active は締切の近い順 = asc、past は新しい順 = desc)。
 //          軸を指定して order を省くと、その軸の既定 (created / votes は desc = 新しい順・多い順)
 async function getPolls(ctx: RouteContext, { user: authUser }: { user: AuthUser | null }): Promise<Response | null> {
@@ -1162,7 +1166,7 @@ async function cachedShared(ctx: RouteContext, key: Request, fetcher: () => Prom
 /** 共有部分に人ごとの値 (自分の票数・自分のお題か) を足し、伏せるお題の 1 位を消す。 */
 async function personalizePollRows(db: D1Database, shared: any[], uid: string): Promise<any[]> {
   // 自分の票数: ページのお題だけを (poll_id, user_id) の索引で数える。未ログインは 0。
-  const myVotes = new Map<string, number>();
+  const myVotes = new Map<string, { count: number; first: string }>();
   const reported = new Set<string>();
   if (uid !== "" && shared.length > 0) {
     // お題の id は JSON の配列 1 つで渡す。D1 は 1 つの文に値を 100 個までしか結べず、
@@ -1170,16 +1174,17 @@ async function personalizePollRows(db: D1Database, shared: any[], uid: string): 
     const ids = JSON.stringify(shared.map((r) => r.id));
     // 自分の票数と、自分が通報したお題 (アプリは一覧から外して出す。ページの数は変えない)。
     const { results: mine } = await db.prepare(
-      `SELECT poll_id, COUNT(*) AS c, 0 AS reported FROM poll_votes
+      // entity_id は MIN(voted_at) の行の値になる (SQLite は MIN / MAX が 1 つなら、ほかの列をその行から取る)。
+      `SELECT poll_id, COUNT(*) AS c, entity_id AS first_entity_id, MIN(voted_at) AS first_at, 0 AS reported FROM poll_votes
         WHERE user_id = ?1 AND poll_id IN (SELECT value FROM json_each(?2))
         GROUP BY poll_id
        UNION ALL
-       SELECT poll_id, 0 AS c, 1 AS reported FROM poll_reports
+       SELECT poll_id, 0 AS c, NULL AS first_entity_id, NULL AS first_at, 1 AS reported FROM poll_reports
         WHERE reporter_id = ?1 AND poll_id IN (SELECT value FROM json_each(?2))`
     ).bind(uid, ids).all<any>();
     for (const m of mine) {
       if (m.reported === 1) reported.add(m.poll_id);
-      else myVotes.set(m.poll_id, m.c);
+      else myVotes.set(m.poll_id, { count: m.c, first: m.first_entity_id });
     }
   }
   // この応答は Cache-Control を付けない (エッジの共有キャッシュに載らない) ので、人ごとの値を入れてよい。
@@ -1189,7 +1194,8 @@ async function personalizePollRows(db: D1Database, shared: any[], uid: string): 
       ...r,
       // 呼び出した人のお題か (削除の導線を出す判定)。アプリはこれに移り、created_by は後で消す。
       is_own_poll: uid !== "" && r.created_by === uid,
-      my_vote_count: myVotes.get(r.id) ?? 0,
+      my_vote_count: myVotes.get(r.id)?.count ?? 0,
+      my_first_entity_id: myVotes.get(r.id)?.first ?? null,
       reported_by_me: reported.has(r.id),
       // 開催中に順位を伏せるお題は 1 位も出さない。
       ...(hidden ? { top_entity_id: null, top_vote_count: null, entry_count: null } : {}),
@@ -1198,15 +1204,24 @@ async function personalizePollRows(db: D1Database, shared: any[], uid: string): 
 }
 
 /** GET /polls の並び。`key` は軸、`ascending` は向き。 */
-export type PollListSort = { key: "ends" | "created" | "votes"; ascending: boolean };
+export type PollListSort = { key: "ends" | "created" | "votes" | "hot"; ascending: boolean };
+
+/** 急上昇 (sort=hot) で「最近」とみなす時間。 */
+export const HOT_WINDOW_HOURS = 48;
+/**
+ * 急上昇の点 = 直近の人数 ÷ √(票の合計 + これ)。伸びた割合 (直近 ÷ 合計) に、票が多いほど大きい係数を掛けた形。
+ * 足す数が小さいほど、数票しか無いお題が割合だけで上に来る (本番の 2026-12-25 のデータで 30 に決めた)。
+ */
+export const HOT_VOTE_BASE = 30;
 
 /**
  * `sort` / `order` を読む。知らない軸は締切 (ends) に倒す (古いアプリ・打ち間違いでも一覧は出す)。
  * order を省いたときの向きは、締切なら今まで通り (開催中は近い順 = 昇順、終了は新しい順 = 降順)、
- * 作った日時・票数は新しい順・多い順 (降順)。
+ * 作った日時・票数・急上昇は新しい順・多い順・点の高い順 (降順)。急上昇は開催中だけで、終了では締切に倒す。
  */
 export function parsePollListSort(sortParam: string | null, orderParam: string | null, isActive: boolean): PollListSort {
-  const key: PollListSort["key"] = sortParam === "created" || sortParam === "votes" ? sortParam : "ends";
+  const key: PollListSort["key"] =
+    sortParam === "created" || sortParam === "votes" || (sortParam === "hot" && isActive) ? sortParam : "ends";
   const defaultAscending = key === "ends" ? isActive : false;
   const ascending = orderParam === "asc" ? true : orderParam === "desc" ? false : defaultAscending;
   return { key, ascending };
@@ -1220,11 +1235,15 @@ export function parsePollListSort(sortParam: string | null, orderParam: string |
 function pollListOrderBy(sort: PollListSort, alias?: string): string {
   const dir = sort.ascending ? "ASC" : "DESC";
   const c = (column: string) => (alias ? `${alias}.${column}` : column);
+  // 点は 2 乗して比べる (人数は 0 以上なので順は同じ。平方根の関数に頼らない)。
+  const hot = `(${c("recent_voters")} * ${c("recent_voters")} * 1.0 / (${c("sort_votes")} + ${HOT_VOTE_BASE}))`;
   switch (sort.key) {
     case "created":
       return `${c("created_at")} ${dir}, ${c("id")} ${dir}`;
     case "votes":
       return `${c("sort_votes")} ${dir}, ${c("ends_at")} ASC, ${c("id")} ASC`;
+    case "hot":
+      return `${hot} ${dir}, ${c("sort_votes")} ${dir}, ${c("ends_at")} ASC, ${c("id")} ASC`;
     default:
       return `${c("ends_at")} ${dir}, ${c("id")} ${dir}`;
   }
@@ -1238,8 +1257,9 @@ function pollListOrderBy(sort: PollListSort, alias?: string): string {
  * 旧実装は polls と poll_entries を JOIN して GROUP BY してから LIMIT していたので、
  * 条件に合う全お題の候補を毎回読んでいた (1 回 4,000〜7,000 行。D1 の読みの 7 割)。
  *
- * 票数順だけは並べる前に合計が要るので、条件に合うお題 (開催中、または終了の 1 か月) の候補を
+ * 票数順と急上昇だけは並べる前に合計が要るので、条件に合うお題 (開催中、または終了の 1 か月) の候補を
  * 合計してからページを切る。終了タブは月で絞った後なので、全期間をなめることはない。
+ * 急上昇は直近の票だけを voted_at の索引 (migration 0073) で読む。
  */
 function fetchPollListShared(
   db: D1Database,
@@ -1260,8 +1280,25 @@ function fetchPollListShared(
   // category は呼び出し側で ALL_POLL_CATEGORIES と照合済みの値だけが来る。
   const categoryCondition = category && ALL_POLL_CATEGORIES.includes(category) ? `AND p.category = '${category}'` : "";
   const where = `p.status = 'active' AND ${timeCondition} ${monthCondition} ${categoryCondition} ${v2 ? "" : `AND ${LEGACY_KINDS_SQL}`}`;
+  // 急上昇の人数: 直近にはじめて投票した人。前から投票していた人が票を足しても数えない。1 人 3 票まで入るので票では数えない。
+  const since = `datetime('now', '-${HOT_WINDOW_HOURS} hours')`;
+  const recent =
+    sort.key === "hot"
+      ? `
+    recent AS (
+      SELECT v.poll_id, COUNT(DISTINCT v.user_id) AS voters
+      FROM poll_votes v
+      WHERE v.voted_at >= ${since}
+        AND v.poll_id IN (SELECT id FROM scoped)
+        AND NOT EXISTS (
+          SELECT 1 FROM poll_votes o
+          WHERE o.poll_id = v.poll_id AND o.user_id = v.user_id AND o.voted_at < ${since}
+        )
+      GROUP BY v.poll_id
+    ),`
+      : "";
   const page =
-    sort.key === "votes"
+    sort.key === "votes" || sort.key === "hot"
       ? `
     scoped AS (SELECT id FROM polls p WHERE ${where}),
     totals AS (
@@ -1269,18 +1306,19 @@ function fetchPollListShared(
       FROM poll_entries
       WHERE poll_id IN (SELECT id FROM scoped)
       GROUP BY poll_id
-    ),
+    ),${recent}
     page AS (
-      SELECT p.*, COALESCE(t.votes, 0) AS sort_votes
+      SELECT p.*, COALESCE(t.votes, 0) AS sort_votes, ${recent ? "COALESCE(rv.voters, 0)" : "NULL"} AS recent_voters
       FROM polls p
       LEFT JOIN totals t ON t.poll_id = p.id
+      ${recent ? "LEFT JOIN recent rv ON rv.poll_id = p.id" : ""}
       WHERE p.id IN (SELECT id FROM scoped)
       ORDER BY ${pollListOrderBy(sort)}
       LIMIT ? OFFSET ?
     )`
       : `
     page AS (
-      SELECT p.*, 0 AS sort_votes FROM polls p
+      SELECT p.*, 0 AS sort_votes, NULL AS recent_voters FROM polls p
       WHERE ${where}
       ORDER BY ${pollListOrderBy(sort)}
       LIMIT ? OFFSET ?
@@ -1302,7 +1340,7 @@ function fetchPollSubjectsShared(
     : "p.ends_at ASC";
   const page = `
     page AS (
-      SELECT p.*, 0 AS sort_votes FROM polls p
+      SELECT p.*, 0 AS sort_votes, NULL AS recent_voters FROM polls p
       WHERE p.status = 'active' AND (${subjectCondition}) ${includeEnded ? "" : `AND ${open}`} ${v2 ? "" : `AND ${LEGACY_KINDS_SQL}`}
       ORDER BY ${orderBy}
       LIMIT ? OFFSET ?
@@ -1354,7 +1392,8 @@ async function fetchPollRows(
       COALESCE(agg.entry_count, 0) AS entry_count,
       (SELECT pe2.entity_id FROM poll_entries pe2 WHERE pe2.poll_id = p.id AND pe2.vote_count > 0
          ORDER BY pe2.vote_count DESC LIMIT 1) AS top_entity_id,
-      agg.top_vote_count AS top_vote_count
+      agg.top_vote_count AS top_vote_count,
+      p.recent_voters
     FROM page p
     LEFT JOIN agg ON agg.poll_id = p.id
     ORDER BY ${orderBy}
@@ -1382,6 +1421,7 @@ async function fetchPollRows(
     total_votes: r.total_votes,
     entry_count: r.entry_count,
     my_vote_count: 0,
+    recent_voters: r.recent_voters ?? null,
     // 一覧行に現在1位の曲/アイドルの写真を出すための ID (まだ無投票なら null → クライアント側で汎用表示)。
     top_entity_id: r.top_entity_id,
     // 1 位の票数 (終了タブの行に「1位 ○○ · N票」と出す)。
